@@ -52,13 +52,13 @@ public:
 	void set(
 		const casacore::Quantity& major, const casacore::Quantity& minor,
 		const casacore::Quantity& pa, const casacore::Record& rec,
-	    casacore::Int channel, casacore::Int polarization
+	    int channel, int polarization
 	);
 
 	// set all beams in one go
 	void set(const casacore::ImageBeamSet& beamSet);
 
-	void setVerbose(casacore::Bool v);
+	void setVerbose(bool v);
 
 private:
 	SPIIT _image;

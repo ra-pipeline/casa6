@@ -38,7 +38,7 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-VisVector::VisVector(const VisType& vistype, const Bool& owner) :
+VisVector::VisVector(const VisType& vistype, const bool& owner) :
   vistype_(vistype),
   owner_(owner),
   v0_(NULL),
@@ -48,7 +48,7 @@ VisVector::VisVector(const VisType& vistype, const Bool& owner) :
 {
   if (owner_) {
     v0_ = new Complex[vistype];
-    f0_ = new Bool[vistype];
+    f0_ = new bool[vistype];
     origin();
   }
 }
@@ -68,7 +68,7 @@ void VisVector::setType(const VisVector::VisType& type) {
     delete[] v0_;
     delete[] f0_;
     v0_ = new Complex[vistype_];
-    f0_ = new Bool[vistype_];
+    f0_ = new bool[vistype_];
   }
 
   origin();
@@ -81,7 +81,7 @@ void VisVector::polznMap() {
   v_[2]=v_[3];
   v_[3]=vswap;
   if (f0_) {
-    Bool fswap(f_[1]);
+    bool fswap(f_[1]);
     f_[1]=f_[2];
     f_[2]=f_[3];
     f_[3]=fswap;
@@ -94,7 +94,7 @@ void VisVector::polznUnMap() {
   v_[2]=v_[1];
   v_[1]=vswap;
   if (f0_) {
-    Bool fswap(f_[3]);
+    bool fswap(f_[3]);
     f_[3]=f_[2];
     f_[2]=f_[1];
     f_[1]=fswap;
@@ -102,7 +102,7 @@ void VisVector::polznUnMap() {
 }
 
 
-VisVector::VisType visType(const Int& ncorr) {
+VisVector::VisType visType(const int& ncorr) {
 
   switch (ncorr) {
   case 4:
@@ -125,12 +125,12 @@ ostream& operator<<(ostream& os, const VisVector& vec) {
   vi=vec.v_;
   cout << "[" << *vi;
   ++vi;
-  for (Int i=1;i<vec.vistype_;++i,++vi) cout << ", " << *vi;
+  for (int i=1;i<vec.vistype_;++i,++vi) cout << ", " << *vi;
   if (vec.f0_) {
     cout << " fl=";
-    Bool *fi;
+    bool *fi;
     fi=vec.f_;
-    for (Int i=0;i<vec.vistype_;++i,++fi) cout << (*fi ? "T" : "F");
+    for (int i=0;i<vec.vistype_;++i,++fi) cout << (*fi ? "T" : "F");
   }
   cout << "]";
   return os;

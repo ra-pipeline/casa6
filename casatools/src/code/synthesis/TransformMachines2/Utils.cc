@@ -58,7 +58,7 @@ namespace casa{
   //
   //--------------------------------------------------------------------------------------------
   //  
-  void storeImg(String fileName,ImageInterface<Complex>& theImg, Bool writeReIm)
+  void storeImg(String fileName,ImageInterface<Complex>& theImg, bool writeReIm)
   {
     PagedImage<Complex> ctmp(theImg.shape(), theImg.coordinates(), fileName);
     LatticeExpr<Complex> le(theImg);
@@ -69,23 +69,23 @@ namespace casa{
 	reName << "re" << fileName;
 	imName << "im" << fileName;
 	{
-	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName.str());
+	  PagedImage<float> tmp(theImg.shape(), theImg.coordinates(), reName.str());
 	  //LatticeExpr<Float> le(abs(theImg));
-	  LatticeExpr<Float> le(real(theImg));
+	  LatticeExpr<float> le(real(theImg));
 	  tmp.copyData(le);
 	}
 	{
-	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName.str());
-	  LatticeExpr<Float> le(arg(theImg));
+	  PagedImage<float> tmp(theImg.shape(), theImg.coordinates(), imName.str());
+	  LatticeExpr<float> le(arg(theImg));
 	  tmp.copyData(le);
 	}
       }
   }
   
-  void storeImg(String fileName,ImageInterface<Float>& theImg)
+  void storeImg(String fileName,ImageInterface<float>& theImg)
   {
-    PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), fileName);
-    LatticeExpr<Float> le(theImg);
+    PagedImage<float> tmp(theImg.shape(), theImg.coordinates(), fileName);
+    LatticeExpr<float> le(theImg);
     tmp.copyData(le);
   }
 
@@ -102,9 +102,9 @@ namespace casa{
     ctmp.put(theImg);
   }
   void storeArrayAsImage(String fileName, const CoordinateSystem& coord,
-			 const Array<Float>& theImg)
+			 const Array<float>& theImg)
   {
-    PagedImage<Float> ctmp(theImg.shape(), coord, fileName);
+    PagedImage<float> ctmp(theImg.shape(), coord, fileName);
     ctmp.put(theImg);
   }
   //
@@ -118,12 +118,12 @@ namespace casa{
   // first timestamp of a row corresponding to an unflagged
   // cross-correlation.
   //
-  Double getCurrentTimeStamp(const VisBuffer2& vb)
+  double getCurrentTimeStamp(const VisBuffer2& vb)
   {
     //LogIO os(LogOrigin("Utils", "getCurrentTimeStamp", WHERE));
 
-    Int N=vb.nRows();
-    for(Int i=0;i<N;i++)
+    int N=vb.nRows();
+    for(int i=0;i<N;i++)
       {
 	if ((!vb.flagRow()(i)) && (vb.antenna1()(i) != vb.antenna2()(i)))
 	  return vb.time()(i);
@@ -136,10 +136,10 @@ namespace casa{
   // Compute the Parallactic Angle for the give VisBuffer
   //
   void getHADec(MeasurementSet& ms, const VisBuffer2& vb, 
-		Double& HA, Double& RA, Double& Dec)
+		double& HA, double& RA, double& Dec)
   {
     MEpoch last;
-    Double time = getCurrentTimeStamp(vb);
+    double time = getCurrentTimeStamp(vb);
     
     Unit Second("s"), Day("d");
     MEpoch epoch(Quantity(time,Second),MEpoch::TAI);
@@ -158,7 +158,7 @@ namespace casa{
     Dec=vb.direction1()(0).getAngle().getValue()(1);    
 
     last = toLAST(epoch);
-    Double LST   = last.get(Day).getValue();
+    double LST   = last.get(Day).getValue();
     LST -= floor(LST); // Extract the fractional day
     LST *= 2*M_PI;// Convert to Raidan
 
@@ -170,9 +170,9 @@ namespace casa{
   //---------------------------------------------------------------------
   // Compute the Parallactic Angle for the give VisBuffer
   //
-  Double getPA(const vi::VisBuffer2& vb)
+  double getPA(const vi::VisBuffer2& vb)
   {
-    return (Double)(vb.feedPa(getCurrentTimeStamp(vb))(0));
+    return (double)(vb.feedPa(getCurrentTimeStamp(vb))(0));
     // Double pa=0;
     // Int n=0;
     // Vector<Float> antPA = vb.feed_pa(getCurrentTimeStamp(vb));
@@ -191,7 +191,7 @@ namespace casa{
   //
   // Make stokes axis, given the polarization types.
   //
-  void makeStokesAxis(Int npol_p, Vector<String>& polType, Vector<Int>& whichStokes)
+  void makeStokesAxis(int npol_p, Vector<String>& polType, Vector<int>& whichStokes)
   {
     //    Vector<String> polType=msc.feed().polarizationType()(0);
     StokesImageUtil::PolRep polRep_p;
@@ -261,10 +261,10 @@ namespace casa{
   //
   //--------------------------------------------------------------------------------------------
   //  
-  Bool isVBNaN(const VisBuffer2 &vb,String& mesg)
+  bool isVBNaN(const VisBuffer2 &vb,String& mesg)
   {
     IPosition ndx(3,0);
-    Int N = vb.nRows();
+    int N = vb.nRows();
     for(ndx(2)=0;ndx(2)<N;ndx(2)++)
       if (std::isnan(vb.visCubeModel()(ndx).real()) ||
 	  std::isnan(vb.visCubeModel()(ndx).imag())
@@ -291,7 +291,7 @@ namespace casa{
   
   // return true if a change occurs somewhere in the buffer
   using namespace vi;
-  Bool IChangeDetector::changed(const VisBuffer2 &vb) const
+  bool IChangeDetector::changed(const VisBuffer2 &vb) const
   {
      for (rownr_t i=0;i<vb.nRows();++i)
           if (changed(vb,i)) return true;
@@ -301,8 +301,8 @@ namespace casa{
   // return true if a change occurs somewhere in the buffer starting from row1
   // up to row2 (row2=-1 means up to the end of the buffer). The row number,
   // where the change occurs is returned in the row2 parameter
-  Bool IChangeDetector::changedBuffer(const VisBuffer2 &vb, Int row1, 
-		   Int &row2) const
+  bool IChangeDetector::changedBuffer(const VisBuffer2 &vb, int row1, 
+		   int &row2) const
   {
     if (row1<0) row1=0;
     int jrow = row2;
@@ -362,18 +362,18 @@ namespace casa{
   
   // return true if a change occurs in the given row since the last call 
   // of update
-  Bool ParAngleChangeDetector::changed(const VisBuffer2 &vb, Int row) const
+  bool ParAngleChangeDetector::changed(const VisBuffer2 &vb, int row) const
   {
      if (row<0) row=0;
      //     const Double feed1_pa=vb.feed1_pa()[row];
-     Double feed1_pa=getPA(vb);
+     double feed1_pa=getPA(vb);
      if (abs(feed1_pa-last_pa_p) > pa_tolerance_p) 
        {
 //  	 cout << "Utils: " << feed1_pa*57.295 << " " << last_pa_p*57.295 << " " << abs(feed1_pa-last_pa_p)*57.295 << " " << ttt*57.295 << " " << vb.time()(0)-4.51738e+09 << endl;
 	 return true;
        }
      //     const Double feed2_pa=vb.feed2_pa()[row];
-     Double feed2_pa = getPA(vb);
+     double feed2_pa = getPA(vb);
      if (abs(feed2_pa-last_pa_p) > pa_tolerance_p) 
        {
 //  	 cout << "Utils: " << feed2_pa*57.295 << " " 
@@ -385,11 +385,11 @@ namespace casa{
   }
   
   // start looking for a change from the given row of the VisBuffer
-  void ParAngleChangeDetector::update(const VisBuffer2 &vb, Int row) 
+  void ParAngleChangeDetector::update(const VisBuffer2 &vb, int row) 
   {
      if (row<0) row=0;
-     const Double feed1_pa=vb.feedPa1()[row];
-     const Double feed2_pa=vb.feedPa2()[row];
+     const double feed1_pa=vb.feedPa1()[row];
+     const double feed2_pa=vb.feedPa2()[row];
      if (abs(feed1_pa-feed2_pa)>pa_tolerance_p) {
 	 LogIO os;
 	 os<<LogIO::WARN << LogOrigin("ParAngleChangeDetector","update") 
@@ -400,7 +400,7 @@ namespace casa{
      last_pa_p=(feed1_pa+feed2_pa)/2.;
   }
 
-  Int getPhaseCenter(MeasurementSet& ms, MDirection& dir0, Int whichField)
+  int getPhaseCenter(MeasurementSet& ms, MDirection& dir0, int whichField)
   {
     MSFieldColumns msfc(ms.field());
     if (whichField < 0)
@@ -409,19 +409,19 @@ namespace casa{
 	//
 	// An array of shape [2,1,1]!
 	//
-	Vector<Int> fieldId;
+	Vector<int> fieldId;
 	fieldId = msr.range(MSS::FIELD_ID).asArrayInt(RecordFieldId(0));
 	
-	Array<Double> phaseDir = msfc.phaseDir().getColumn();
+	Array<double> phaseDir = msfc.phaseDir().getColumn();
 	
 	if (fieldId.nelements() <= 0)
 	  throw(AipsError("getPhaseCenter: No fields found in the selected MS."));
 	
 	IPosition ndx0(3,0,0,0),ndx1(3,1,0,0);
 	
-	Double maxRA, maxDec, RA,Dec,RA0,Dec0, dist0;
+	double maxRA, maxDec, RA,Dec,RA0,Dec0, dist0;
 	maxRA = maxDec=0;
-	for(uInt i=0;i<fieldId.nelements();i++)
+	for(unsigned int i=0;i<fieldId.nelements();i++)
 	  {
 	    RA   = phaseDir(IPosition(3,0,0,fieldId(i)));
 	    Dec  = phaseDir(IPosition(3,1,0,fieldId(i)));
@@ -430,12 +430,12 @@ namespace casa{
 	RA0=maxRA/fieldId.nelements(); Dec0=maxDec/fieldId.nelements();
 	
 	dist0=10000;
-	Int field0=0;
-	for(uInt i=0;i<fieldId.nelements();i++)
+	int field0=0;
+	for(unsigned int i=0;i<fieldId.nelements();i++)
 	  {
 	    RA   = RA0-phaseDir(IPosition(3,0,0,fieldId(i)));
 	    Dec  = Dec0-phaseDir(IPosition(3,1,0,fieldId(i)));
-	    Double dist=sqrt(RA*RA + Dec*Dec);
+	    double dist=sqrt(RA*RA + Dec*Dec);
 	    if (dist < dist0) {field0=fieldId(i);dist0=dist;};
 	  }
 	dir0=msfc.phaseDirMeasCol()(field0)(IPosition(1,0));
@@ -451,8 +451,8 @@ namespace casa{
   //
   //------------------------------------------------------------------
   //
-  Bool findMaxAbsLattice(const ImageInterface<Float>& lattice,
-			 Float& maxAbs,IPosition& posMaxAbs) 
+  bool findMaxAbsLattice(const ImageInterface<float>& lattice,
+			 float& maxAbs,IPosition& posMaxAbs) 
   {
     posMaxAbs = IPosition(lattice.shape().nelements(), 0);
     maxAbs=0.0;
@@ -460,13 +460,13 @@ namespace casa{
     const IPosition tileShape = lattice.niceCursorShape();
     TiledLineStepper ls(lattice.shape(), tileShape, 0);
     {
-      RO_LatticeIterator<Float> li(lattice, ls);
+      RO_LatticeIterator<float> li(lattice, ls);
       for(li.reset();!li.atEnd();li++)
 	{
 	  IPosition posMax=li.position();
 	  IPosition posMin=li.position();
-	  Float maxVal=0.0;
-	  Float minVal=0.0;
+	  float maxVal=0.0;
+	  float minVal=0.0;
 	  
 	  minMax(minVal, maxVal, posMin, posMax, li.cursor());
 	  if((maxVal)>(maxAbs)) 
@@ -483,15 +483,15 @@ namespace casa{
   //
   //------------------------------------------------------------------
   //
-  Bool findMaxAbsLattice(const ImageInterface<Float>& masklat,
-			 const Lattice<Float>& lattice,
-			 Float& maxAbs,IPosition& posMaxAbs, 
-			 Bool flip)
+  bool findMaxAbsLattice(const ImageInterface<float>& masklat,
+			 const Lattice<float>& lattice,
+			 float& maxAbs,IPosition& posMaxAbs, 
+			 bool flip)
   {
     
     AlwaysAssert(masklat.shape()==lattice.shape(), AipsError);
 
-    Array<Float> msk;
+    Array<float> msk;
   
     posMaxAbs = IPosition(lattice.shape().nelements(), 0);
     maxAbs=0.0;
@@ -500,17 +500,17 @@ namespace casa{
     TiledLineStepper ls(lattice.shape(), tileShape, 0);
     TiledLineStepper lsm(masklat.shape(), tileShape, 0);
     {
-      RO_LatticeIterator<Float> li(lattice, ls);
-      RO_LatticeIterator<Float> lim(masklat, lsm);
+      RO_LatticeIterator<float> li(lattice, ls);
+      RO_LatticeIterator<float> lim(masklat, lsm);
       for(li.reset(),lim.reset();!li.atEnd();li++,lim++) 
 	{
 	  IPosition posMax=li.position();
 	  IPosition posMin=li.position();
-	  Float maxVal=0.0;
-	  Float minVal=0.0;
+	  float maxVal=0.0;
+	  float minVal=0.0;
 	  
 	  msk = lim.cursor();
-	  if(flip) msk = (Float)1.0 - msk;
+	  if(flip) msk = (float)1.0 - msk;
 	  
 	  //minMaxMasked(minVal, maxVal, posMin, posMax, li.cursor(),lim.cursor());
 	  minMaxMasked(minVal, maxVal, posMin, posMax, li.cursor(),msk);
@@ -541,9 +541,9 @@ namespace casa{
   void SynthesisUtils::rotateComplexArray(LogIO& logio, Array<Complex>& inArray, 
 					  CoordinateSystem& inCS,
 					  Array<Complex>& outArray,
-					  Double dAngleRad,
+					  double dAngleRad,
 					  String interpMethod,
-					  Bool modifyInCS)
+					  bool modifyInCS)
   {
 //     logio << LogOrigin("SynthesisUtils", "rotateComplexArray")
 // 	  << "Rotating CF using " << interpMethod << " interpolation." 
@@ -566,20 +566,20 @@ namespace casa{
     //
     // Re-grid inImage onto outImage
     //
-    Vector<Int> pixelAxes;
-    Int coordInd = -1;
+    Vector<int> pixelAxes;
+    int coordInd = -1;
     // Extract LINRAR coords from inCS.
     // Extract axes2
 
     if(modifyInCS){
-      Vector<Double> refPix = inCS.referencePixel();
-      refPix(0) = (Int)((inArray.shape()(0))/2.0);
-      refPix(1) = (Int)((inArray.shape()(1))/2.0);
+      Vector<double> refPix = inCS.referencePixel();
+      refPix(0) = (int)((inArray.shape()(0))/2.0);
+      refPix(1) = (int)((inArray.shape()(1))/2.0);
       inCS.setReferencePixel(refPix);
     }
 
     coordInd = inCS.findCoordinate(Coordinate::LINEAR);
-    Bool haveLinear = true;
+    bool haveLinear = true;
 
     if(coordInd == -1){ // no linear coordinate found, look for DIRECTION instead
       coordInd = inCS.findCoordinate(Coordinate::DIRECTION);
@@ -594,8 +594,8 @@ namespace casa{
 
     CoordinateSystem outCS(inCS);
 
-    Matrix<Double> xf = outCS.coordinate(coordInd).linearTransform();
-    Matrix<Double> rotm(2,2);
+    Matrix<double> xf = outCS.coordinate(coordInd).linearTransform();
+    Matrix<double> rotm(2,2);
     rotm(0,0) = cos(dAngleRad); rotm(0,1) = sin(dAngleRad);
     rotm(1,0) = -rotm(0,1);     rotm(1,1) = rotm(0,0);
 
@@ -605,7 +605,7 @@ namespace casa{
     // rotm(1,0) = -s; rotm(1,1) = c;
 
     // Create new linear transform matrix
-    Matrix<Double> xform(2,2);
+    Matrix<double> xform(2,2);
     xform(0,0) = rotm(0,0)*xf(0,0)+rotm(0,1)*xf(1,0);
     xform(0,1) = rotm(0,0)*xf(0,1)+rotm(0,1)*xf(1,1);
     xform(1,0) = rotm(1,0)*xf(0,0)+rotm(1,1)*xf(1,0);
@@ -629,14 +629,14 @@ namespace casa{
     //
     //    TempImage<Complex> inImage(inArray.shape(), inCS);
     {
-      TempImage<Float> inImage(inArray.shape(),inCS);
-      TempImage<Float> outImage(outArray.shape(), outCS);
-      ImageRegrid<Float> ir;
+      TempImage<float> inImage(inArray.shape(),inCS);
+      TempImage<float> outImage(outArray.shape(), outCS);
+      ImageRegrid<float> ir;
       Interpolate2D::Method interpolationMethod = Interpolate2D::stringToMethod(interpMethod);
       //------------------------------------------------------------------------
       // Rotated the real part
       //
-      inImage.copyData(LatticeExpr<Float>(real(ArrayLattice<Complex>(inArray))));
+      inImage.copyData(LatticeExpr<float>(real(ArrayLattice<Complex>(inArray))));
       outImage.set(0.0);
 
       ir.regrid(outImage, interpolationMethod, axes2, inImage);
@@ -644,7 +644,7 @@ namespace casa{
       //------------------------------------------------------------------------
       // Rotated the imaginary part
       //
-      inImage.copyData(LatticeExpr<Float>(imag(ArrayLattice<Complex>(inArray))));
+      inImage.copyData(LatticeExpr<float>(imag(ArrayLattice<Complex>(inArray))));
       outImage.set(0.0);
 
       ir.regrid(outImage, interpolationMethod, axes2, inImage);
@@ -655,20 +655,20 @@ namespace casa{
   //---------------------------------------------------------------
   //
   void SynthesisUtils::findLatticeMax(const ImageInterface<Complex>& lattice,
-				      Vector<Float>& maxAbs,
+				      Vector<float>& maxAbs,
 				      Vector<IPosition>& posMaxAbs) 
   {
     IPosition lshape(lattice.shape());
     IPosition ndx(lshape);
-    Int nPol=lshape(2);
+    int nPol=lshape(2);
     posMaxAbs.resize(nPol);
-    for(Int i=0;i<nPol;i++)
+    for(int i=0;i<nPol;i++)
       posMaxAbs(i)=IPosition(lattice.shape().nelements(), 0);
     maxAbs.resize(nPol);
     ndx=0;
     
-    for(Int s2=0;s2<lshape(2);s2++)
-      for(Int s3=0;s3<lshape(3);s3++)
+    for(int s2=0;s2<lshape(2);s2++)
+      for(int s3=0;s3<lshape(3);s3++)
 	{
 	  ndx(2) = s2; ndx(3)=s3;
 	  {
@@ -689,20 +689,20 @@ namespace casa{
   //---------------------------------------------------------------
   //
   void SynthesisUtils::findLatticeMax(const Array<Complex>& lattice,
-				      Vector<Float>& maxAbs,
+				      Vector<float>& maxAbs,
 				      Vector<IPosition>& posMaxAbs) 
   {
     IPosition lshape(lattice.shape());
     IPosition ndx(lshape);
-    Int nPol=lshape(2);
+    int nPol=lshape(2);
     posMaxAbs.resize(nPol);
-    for(Int i=0;i<nPol;i++)
+    for(int i=0;i<nPol;i++)
       posMaxAbs(i)=IPosition(lattice.shape().nelements(), 0);
     maxAbs.resize(nPol);
     ndx=0;
     
-    for(Int s2=0;s2<lshape(2);s2++)
-      for(Int s3=0;s3<lshape(3);s3++)
+    for(int s2=0;s2<lshape(2);s2++)
+      for(int s3=0;s3<lshape(3);s3++)
 	{
 	  ndx(2) = s2; ndx(3)=s3;
 	  {
@@ -722,21 +722,21 @@ namespace casa{
   //
   //---------------------------------------------------------------
   //
-  void SynthesisUtils::findLatticeMax(const ImageInterface<Float>& lattice,
-				      Vector<Float>& maxAbs,
+  void SynthesisUtils::findLatticeMax(const ImageInterface<float>& lattice,
+				      Vector<float>& maxAbs,
 				      Vector<IPosition>& posMaxAbs) 
   {
     IPosition lshape(lattice.shape());
     IPosition ndx(lshape);
-    Int nPol=lshape(2);
+    int nPol=lshape(2);
     posMaxAbs.resize(nPol);
-    for(Int i=0;i<nPol;i++)
+    for(int i=0;i<nPol;i++)
       posMaxAbs(i)=IPosition(lattice.shape().nelements(), 0);
     maxAbs.resize(nPol);
     ndx=0;
     
-    for(Int s2=0;s2<lshape(2);s2++)
-      for(Int s3=0;s3<lshape(3);s3++)
+    for(int s2=0;s2<lshape(2);s2++)
+      for(int s3=0;s3<lshape(3);s3++)
 	{
 	  ndx(2) = s2; ndx(3)=s3;
 	  {
@@ -789,30 +789,30 @@ namespace casa{
       return val;
     }
     template 
-    Int SynthesisUtils::getenv(const char *name, const Int defaultVal);
+    int SynthesisUtils::getenv(const char *name, const int defaultVal);
     template 
-    Bool SynthesisUtils::getenv(const char *name, const Bool defaultVal);
+    bool SynthesisUtils::getenv(const char *name, const bool defaultVal);
     template 
-    Float SynthesisUtils::getenv(const char *name, const Float defaultVal);
+    float SynthesisUtils::getenv(const char *name, const float defaultVal);
     template 
     double SynthesisUtils::getenv(const char *name, const double defaultVal);
   template 
     String SynthesisUtils::getenv(const char *name, const String defaultVal);
 
-  Float SynthesisUtils::libreSpheroidal(Float nu) 
+  float SynthesisUtils::libreSpheroidal(float nu) 
   {
-    Double top, bot, nuend, delnusq;
-    uInt part;
+    double top, bot, nuend, delnusq;
+    unsigned int part;
     if (nu <= 0) return 1.0;
     else 
       if (nu >= 1.0) 
 	return 0.0;
       else 
 	{
-	  uInt np = 5;
-	  uInt nq = 3;
-	  Matrix<Double> p(np, 2);
-	  Matrix<Double> q(nq, 2);
+	  unsigned int np = 5;
+	  unsigned int nq = 3;
+	  Matrix<double> p(np, 2);
+	  Matrix<double> q(nq, 2);
 	  p(0,0) = 8.203343e-2;
 	  p(1,0) = -3.644705e-1;
 	  p(2,0) =  6.278660e-1;
@@ -845,18 +845,18 @@ namespace casa{
 	  
 	  top = p(0,part);
 	  delnusq = pow(nu,2.0) - pow(nuend,2.0);
-	  for (uInt k=1; k<np; k++) 
-	    top += p(k, part) * pow(delnusq, (Double)k);
+	  for (unsigned int k=1; k<np; k++) 
+	    top += p(k, part) * pow(delnusq, (double)k);
 
 	  bot = q(0, part);
-	  for (uInt k=1; k<nq; k++) 
-	    bot += q(k,part) * pow(delnusq, (Double)k);
+	  for (unsigned int k=1; k<nq; k++) 
+	    bot += q(k,part) * pow(delnusq, (double)k);
 	  
 	  if (bot != 0.0) return (top/bot);
 	  else            return 0.0;
 	}
   }
-    Double SynthesisUtils::getRefFreq(const VisBuffer2& /*vb*/)
+    double SynthesisUtils::getRefFreq(const VisBuffer2& /*vb*/)
   {
     throw(AipsError("SynthesisUtils::getRefFreq() depricated due to VI2/VB2 move"));
     // return max((vb.getVi()->ms())//vb.msColumns()
@@ -864,11 +864,11 @@ namespace casa{
   }
   
   void SynthesisUtils::makeFTCoordSys(const CoordinateSystem& coords,
-				      const Int& convSize,
-				      const Vector<Double>& ftRef,
+				      const int& convSize,
+				      const Vector<double>& ftRef,
 				      CoordinateSystem& ftCoords)
   {
-    Int directionIndex;
+    int directionIndex;
 
     ftCoords = coords;
     directionIndex=ftCoords.findCoordinate(Coordinate::DIRECTION);
@@ -880,14 +880,14 @@ namespace casa{
     DirectionCoordinate dc;//=coords.directionCoordinate(directionIndex);
     //	AlwaysAssert(directionIndex>=0, AipsError);
     dc=coords.directionCoordinate(directionIndex);
-    Vector<Bool> axes(2); axes(0)=axes(1)=true;//axes(2)=true;
-    Vector<Int> shape(2,convSize);
+    Vector<bool> axes(2); axes(0)=axes(1)=true;//axes(2)=true;
+    Vector<int> shape(2,convSize);
 
-    Vector<Double>ref(4);
+    Vector<double>ref(4);
     ref(0)=ref(1)=ref(2)=ref(3)=0;
     dc.setReferencePixel(ref);
     Coordinate* ftdc=dc.makeFourierCoordinate(axes,shape);
-    Vector<Double> refVal;
+    Vector<double> refVal;
     refVal=ftdc->referenceValue();
     //    refVal(0)=refVal(1)=0;
     //    ftdc->setReferenceValue(refVal);
@@ -909,21 +909,21 @@ namespace casa{
   // of MSSelection), expand the list to a list of channel freqs. and
   // conjugate freqs. per SPW.
   //
-  void SynthesisUtils::expandFreqSelection(const Matrix<Double>& freqSelection, 
-					   Matrix<Double>& expandedFreqList,
-					   Matrix<Double>& expandedConjFreqList)
+  void SynthesisUtils::expandFreqSelection(const Matrix<double>& freqSelection, 
+					   Matrix<double>& expandedFreqList,
+					   Matrix<double>& expandedConjFreqList)
   {
-    Int nSpw = freqSelection.shape()(0), maxSlots=0;
-    Double freq;
+    int nSpw = freqSelection.shape()(0), maxSlots=0;
+    double freq;
 
-    for (Int s=0;s<nSpw;s++)
+    for (int s=0;s<nSpw;s++)
 	maxSlots=max(maxSlots,SynthesisUtils::nint((freqSelection(s,2)-freqSelection(s,1))/freqSelection(s,3))+1);
 
     expandedFreqList.resize(nSpw,maxSlots);
     expandedConjFreqList.resize(nSpw,maxSlots);
 
-    for (Int s=0,cs=(nSpw-1);s<nSpw;s++,cs--)
-      for (Int i=0,ci=(maxSlots-1);i<maxSlots;i++,ci--)
+    for (int s=0,cs=(nSpw-1);s<nSpw;s++,cs--)
+      for (int i=0,ci=(maxSlots-1);i<maxSlots;i++,ci--)
 	{
 	  freq = freqSelection(s,1)+i*freqSelection(s,3);
 	  expandedFreqList(s,i) = (freq <= freqSelection(s,2)) ? freq : 0;
@@ -963,13 +963,13 @@ namespace casa{
   }
 
 
-  Double SynthesisUtils::nearestValue(const Vector<Double>& list, const Double& val, Int& index)
+  double SynthesisUtils::nearestValue(const Vector<double>& list, const double& val, int& index)
   {
-    Vector<Double> diff = fabs(list - val);
-    Double minVal=1e20; 
-    Int i=0;
+    Vector<double> diff = fabs(list - val);
+    double minVal=1e20; 
+    int i=0;
 
-    for (index=0;index<(Int)diff.nelements();index++)
+    for (index=0;index<(int)diff.nelements();index++)
       if (diff[index] < minVal) {minVal=diff[index];i=index;}
     index=i;
     return list(index);
@@ -994,20 +994,20 @@ namespace casa{
   }
 
   template <class T>
-  T SynthesisUtils::stdNearestValue(const vector<T>& list, const T& val, Int& index)
+  T SynthesisUtils::stdNearestValue(const vector<T>& list, const T& val, int& index)
   {
     // auto const it = std::lower_bound(list.begin(), list.end(), val);
     // if (it == list.begin()) return list[0];
     // else return list[*(it-1)];
 
     vector<T> diff=list;
-    for (uInt i=0;i<list.size();i++)
+    for (unsigned int i=0;i<list.size();i++)
       diff[i] = fabs(list[i] - val);
     
     T minVal=std::numeric_limits<T>::max();//1e20; 
-    Int i=0;
+    int i=0;
 
-    for (index=0;index<(Int)diff.size();index++)
+    for (index=0;index<(int)diff.size();index++)
       if (diff[index] < minVal) {minVal=diff[index];i=index;}
     index=i;
     return list[index];
@@ -1018,10 +1018,10 @@ namespace casa{
   {
     CoordinateSystem FTCoords = imageCoordSys;
     
-    Int dirIndex=FTCoords.findCoordinate(Coordinate::DIRECTION);
+    int dirIndex=FTCoords.findCoordinate(Coordinate::DIRECTION);
     DirectionCoordinate dc=imageCoordSys.directionCoordinate(dirIndex);
-    Vector<Bool> axes(2); axes=true;
-    Vector<Int> dirShape(2); dirShape(0)=shape(0);dirShape(1)=shape(1);
+    Vector<bool> axes(2); axes=true;
+    Vector<int> dirShape(2); dirShape(0)=shape(0);dirShape(1)=shape(1);
     Coordinate* FTdc=dc.makeFourierCoordinate(axes,dirShape);
     FTCoords.replaceCoordinate(*FTdc,dirIndex);
     delete FTdc;
@@ -1029,16 +1029,16 @@ namespace casa{
     return FTCoords;
   }
 
-  Vector<Int> SynthesisUtils::mapSpwIDToDDID(const VisBuffer2& vb, const Int& spwID)
+  Vector<int> SynthesisUtils::mapSpwIDToDDID(const VisBuffer2& vb, const int& spwID)
   {
-    Vector<Int> ddidList;
+    Vector<int> ddidList;
     //Int nDDRows = vb.msColumns().dataDescription().nrow();
-    Int nDDRows = (vb.ms()).dataDescription().nrow();
-    for (Int i=0; i<nDDRows; i++)
+    int nDDRows = (vb.ms()).dataDescription().nrow();
+    for (int i=0; i<nDDRows; i++)
       {
 	if((vb.subtableColumns()).dataDescription().spectralWindowId().get(i) == spwID)
 	  {
-	    Int n=ddidList.nelements();
+	    int n=ddidList.nelements();
 	    ddidList.resize(n+1,true);
 	    ddidList(n) = i;
 	  }
@@ -1046,13 +1046,13 @@ namespace casa{
     return ddidList;
   }
 
-  Vector<Int> SynthesisUtils::mapSpwIDToPolID(const VisBuffer2& vb, const Int& spwID)
+  Vector<int> SynthesisUtils::mapSpwIDToPolID(const VisBuffer2& vb, const int& spwID)
   {
-    Vector<Int> polIDList, ddIDList;
+    Vector<int> polIDList, ddIDList;
     ddIDList = SynthesisUtils::mapSpwIDToDDID(vb, spwID);
-    Int n=ddIDList.nelements();
+    int n=ddIDList.nelements();
     polIDList.resize(n);
-    for (Int i=0; i<n; i++)
+    for (int i=0; i<n; i++)
       polIDList(i) = (vb.subtableColumns()).dataDescription().polarizationId().get(ddIDList(i));
       
     return polIDList;
@@ -1062,13 +1062,13 @@ namespace casa{
   // 
   // Calcualte the BLC, TRC of the intersection of two rectangles (courtesy U.Rau)
   //
-  void SynthesisUtils::calcIntersection(const Int blc1[2], const Int trc1[2], 
-					const Float blc2[2], const Float trc2[2],
-					Float blc[2], Float trc[2])
+  void SynthesisUtils::calcIntersection(const int blc1[2], const int trc1[2], 
+					const float blc2[2], const float trc2[2],
+					float blc[2], float trc[2])
   {
     //    cerr << blc1[0] << " " << blc1[1] << " " << trc1[0] << " " << trc1[1] << " " << blc2[0] << " " << blc2[1] << " " << trc2[0] << " " << trc2[1] << endl;
-    Float dblc, dtrc;
-    for (Int i=0;i<2;i++)
+    float dblc, dtrc;
+    for (int i=0;i<2;i++)
       {
         dblc = blc2[i] - blc1[i];
         dtrc = trc2[i] - trc1[i];
@@ -1098,7 +1098,7 @@ namespace casa{
   //
   // Check if the two rectangles interset (courtesy U.Rau).
   //
-  Bool SynthesisUtils::checkIntersection(const Int blc1[2], const Int trc1[2], const Float blc2[2], const Float trc2[2])
+  bool SynthesisUtils::checkIntersection(const int blc1[2], const int trc1[2], const float blc2[2], const float trc2[2])
   {
     // blc1[2] = {xmin1, ymin1}; 
     // blc2[2] = {xmin2, ymin2};
@@ -1220,13 +1220,13 @@ namespace casa{
 						    casacore::IPosition& cfShape,
 						    casacore::Array<Complex>& pixelBuffer,
 						    casacore::CoordinateSystem& coordSys, 
-						    casacore::Double& sampling,
-						    casacore::Double& paVal,
-						    casacore::Int& xSupport, casacore::Int& ySupport,
-						    casacore::Double& fVal, casacore::Double& wVal, casacore::Int& mVal,
-						    casacore::Double& conjFreq, casacore::Int& conjPoln,
-						    casacore::Bool loadPixels,
-						    casacore::Bool loadMiscInfo)
+						    double& sampling,
+						    double& paVal,
+						    int& xSupport, int& ySupport,
+						    double& fVal, double& wVal, int& mVal,
+						    double& conjFreq, int& conjPoln,
+						    bool loadPixels,
+						    bool loadMiscInfo)
   {
     try
       {
@@ -1247,10 +1247,10 @@ namespace casa{
 	    miscinfo.get("Sampling", sampling);
 	    miscinfo.get("ConjFreq", conjFreq);
 	    miscinfo.get("ConjPoln", conjPoln);
-	    casacore::Int index= thisCF.coordinates().findCoordinate(casacore::Coordinate::SPECTRAL);
+	    int index= thisCF.coordinates().findCoordinate(casacore::Coordinate::SPECTRAL);
 	    coordSys = thisCF.coordinates();
 	    casacore::SpectralCoordinate spCS = coordSys.spectralCoordinate(index);
-	    fVal=static_cast<Float>(spCS.referenceValue()(0));
+	    fVal=static_cast<float>(spCS.referenceValue()(0));
 	  }
 	return miscinfo;
       }
@@ -1375,7 +1375,7 @@ namespace casa{
 
       modelImageGrid  = casacore::TempImage<casacore::DComplex> (fImage->shape(), fImage->coordinates());
 
-      Bool d0,d1;
+      bool d0,d1;
       casacore::Array<casacore::DComplex> dcArray=modelImageGrid.get();
       casacore::Array<casacore::Complex> fcArray=tmp.get();
 
@@ -1457,18 +1457,18 @@ namespace casa{
 
 
   template
-  std::vector<Double>::iterator SynthesisUtils::Unique(std::vector<Double>::iterator first, std::vector<Double>::iterator last);
+  std::vector<double>::iterator SynthesisUtils::Unique(std::vector<double>::iterator first, std::vector<double>::iterator last);
   template
-  std::vector<Float>::iterator SynthesisUtils::Unique(std::vector<Float>::iterator first, std::vector<Float>::iterator last);
+  std::vector<float>::iterator SynthesisUtils::Unique(std::vector<float>::iterator first, std::vector<float>::iterator last);
   template
-  std::vector<Int>::iterator SynthesisUtils::Unique(std::vector<Int>::iterator first, std::vector<Int>::iterator last);
+  std::vector<int>::iterator SynthesisUtils::Unique(std::vector<int>::iterator first, std::vector<int>::iterator last);
 
   template 
-  Double SynthesisUtils::stdNearestValue(const vector<Double>& list, const Double& val, Int& index);
+  double SynthesisUtils::stdNearestValue(const vector<double>& list, const double& val, int& index);
   template 
-  Float SynthesisUtils::stdNearestValue(const vector<Float>& list, const Float& val, Int& index);
+  float SynthesisUtils::stdNearestValue(const vector<float>& list, const float& val, int& index);
   template 
-  Int SynthesisUtils::stdNearestValue(const vector<Int>& list, const Int& val, Int& index);
+  int SynthesisUtils::stdNearestValue(const vector<int>& list, const int& val, int& index);
 
 /////===========
    MathUtils::MathUtils(){
@@ -1477,19 +1477,19 @@ namespace casa{
     initSincCache();
     //tim.show("Calculating 16000 sines");
   }
-  Array<Complex> MathUtils::resample(const Array<Complex>& inarray, const Double factorX, const Double factorY) {
+  Array<Complex> MathUtils::resample(const Array<Complex>& inarray, const double factorX, const double factorY) {
 
     if(factorX == 1.0 && factorY==1.0)
       return inarray;
-    Double nx=Double(inarray.shape()(0));
-    Double ny=Double(inarray.shape()(1));
+    double nx=double(inarray.shape()(0));
+    double ny=double(inarray.shape()(1));
     IPosition shp=inarray.shape();
     //cerr <<  "shp " <<  shp <<  endl;
 
-    shp(0)=Int(ceil(nx*factorX/8.0))*8;
-    shp(1)=Int(ceil(ny*factorY/8.0))*8;
-    Int newNx=shp(0);
-    Int newNy=shp(1);
+    shp(0)=int(ceil(nx*factorX/8.0))*8;
+    shp(1)=int(ceil(ny*factorY/8.0))*8;
+    int newNx=shp(0);
+    int newNy=shp(1);
    //cerr << "SHP " << shp << endl;
 
     Array<Complex> out(shp, Complex(0.0));
@@ -1501,8 +1501,8 @@ namespace casa{
     outcursor[0]=shp[0];
     outcursor[1]=shp[1];
     */
-    ArrayIterator<Complex> inIt(inarray, IPosition(2,0,1), True);
-    ArrayIterator<Complex> outIt(out, IPosition(2,0,1),True);
+    ArrayIterator<Complex> inIt(inarray, IPosition(2,0,1), true);
+    ArrayIterator<Complex> outIt(out, IPosition(2,0,1),true);
     inIt.origin();
     outIt.origin();
     //for (zzz=0; zzz< shp.(4); ++zzz){
@@ -1514,33 +1514,33 @@ namespace casa{
         inmat=inIt.array();    
         //Matrix<Float> leReal=real(Matrix<Complex>(inIt.array()));
         //Matrix<Float> leImag=imag(Matrix<Complex>(inIt.array()));
-        Matrix<Float> leReal=real(inmat);
-        Matrix<Float> leImag=imag(inmat);
-        Bool leRealCopy, leImagCopy;
-        Float *realptr=leReal.getStorage(leRealCopy);
-        Float *imagptr=leImag.getStorage(leImagCopy);
-        Bool isCopy;
+        Matrix<float> leReal=real(inmat);
+        Matrix<float> leImag=imag(inmat);
+        bool leRealCopy, leImagCopy;
+        float *realptr=leReal.getStorage(leRealCopy);
+        float *imagptr=leImag.getStorage(leImagCopy);
+        bool isCopy;
         Matrix<Complex> outMat(outIt.array());
         Complex *intPtr=outMat.getStorage(isCopy);
-        Float realval, imagval;
+        float realval, imagval;
 #ifdef _OPENMP
         omp_set_nested(0);
 #endif
         #pragma omp parallel for default(none) private(realval, imagval) firstprivate(intPtr, realptr, imagptr, nx, ny, newNx, newNy) shared(leReal, leImag)
 
-        for (Int k =0; k < newNy; ++k) {
-            Double y =Double(k)/Double(newNy)*Double(ny);
+        for (int k =0; k < newNy; ++k) {
+            double y =double(k)/double(newNy)*double(ny);
 
-            for (Int j=0; j < newNx; ++j) {
+            for (int j=0; j < newNx; ++j) {
                 //      Interpolate2D interp(Interpolate2D::LANCZOS);
-                Double x=Double(j)/Double(newNx)*Double(nx);
+                double x=double(j)/double(newNx)*double(nx);
                 //interp.interp(realval, where, leReal);
                 realval=interpLanczos(x , y, nx, ny,
                                       realptr, 3);
                 imagval=interpLanczos(x , y, nx, ny,
                                       imagptr, 3);
                 //interp.interp(imagval, where, leImag);
-                intPtr[k*Int(newNx)+j]=Complex(realval, imagval);
+                intPtr[k*int(newNx)+j]=Complex(realval, imagval);
             }
 
         }
@@ -1553,8 +1553,8 @@ namespace casa{
     return out;
 }
     void MathUtils::initSincCache(){
-     for (Float u=-4000; u<4000; ++u){ 
-      Float ux=u/1000.0;
+     for (float u=-4000; u<4000; ++u){ 
+      float ux=u/1000.0;
       if (ux == 0) {
         sincCache_p[u+4000]=1.0;
       }
@@ -1565,24 +1565,24 @@ namespace casa{
     sincCachePtr_p=sincCache_p.data(); 
       
     }
-    Float MathUtils::sinc(const Float x)  {
-        Int index=x*1000+4000;
+    float MathUtils::sinc(const float x)  {
+        int index=x*1000+4000;
  
     
         return sincCachePtr_p[index];
 
     }
-    casacore::Float MathUtils::interpLanczos( const casacore::Double& x , const casacore::Double& y, const casacore::Double& nx, const casacore::Double& ny,   const casacore::Float* data, const casacore::Float a){
-          Double floorx = floor(x);
-          Double floory = floor(y);
-          Float result=0.0;
+    float MathUtils::interpLanczos( const double& x , const double& y, const double& nx, const double& ny,   const float* data, const float a){
+          double floorx = floor(x);
+          double floory = floor(y);
+          float result=0.0;
           if (floorx < a || floorx >= nx - a || floory < a || floory >= ny - a) {
             result = 0;
             return result;
           }
-    for (Float i = floorx - a + 1; i <= floorx + a; ++i) {
-      for (Float j = floory - a + 1; j <= floory + a; ++j) {
-        result += Float(Double(data[Int(j*nx+i)]) * sinc(x - i)*sinc((x-i)/ a) * sinc(y - j)*sinc((y-j)/ a));
+    for (float i = floorx - a + 1; i <= floorx + a; ++i) {
+      for (float j = floory - a + 1; j <= floory + a; ++j) {
+        result += float(double(data[int(j*nx+i)]) * sinc(x - i)*sinc((x-i)/ a) * sinc(y - j)*sinc((y-j)/ a));
       }
     }
     return result;
@@ -1613,8 +1613,8 @@ namespace casa{
     }
      
     void MathUtils::putMiddle(Array<Complex>& outArr, const Array<Complex>& inArr) {
-     Int nx = inArr.shape()[0];
-     Int ny = inArr.shape()[1];
+     int nx = inArr.shape()[0];
+     int ny = inArr.shape()[1];
      if(nx < outArr.shape()[0] && ny < outArr.shape()[1]){
        IPosition blc(2,  (outArr.shape()[0]-nx)/2,  (outArr.shape()[1]-ny)/2);
        IPosition trc(2,  (outArr.shape()[0]+nx)/2-1,  (outArr.shape()[1]+ny)/2-1);
@@ -1658,18 +1658,18 @@ namespace casa{
        
     }
       
-    Array<Complex> MathUtils::resampleViaFFT(const Array<Complex>& inarray, const Double factorX, const Double factorY) {
+    Array<Complex> MathUtils::resampleViaFFT(const Array<Complex>& inarray, const double factorX, const double factorY) {
 
       if(factorX==1.0 && factorY==1.0)
         return inarray;
-    Double nx=Double(inarray.shape()(0));
-    Double ny=Double(inarray.shape()(1));
+    double nx=double(inarray.shape()(0));
+    double ny=double(inarray.shape()(1));
     IPosition shp=inarray.shape();
     //cerr <<  "shp " <<  shp <<  endl;
-    shp(0)=Int(std::ceil(nx*factorX/8.0))*8;
-    shp(1)=Int(std::ceil(ny*factorY/8.0))*8;
-    Int newNx=shp(0);
-    Int newNy=shp(1);
+    shp(0)=int(std::ceil(nx*factorX/8.0))*8;
+    shp(1)=int(std::ceil(ny*factorY/8.0))*8;
+    int newNx=shp(0);
+    int newNy=shp(1);
     /* cerr << "SHP " << shp << endl;
     Array<Complex> out(shp, Complex(0.0));  
     ArrayIterator<Complex> inIt(inarray, IPosition(2,0,1), True);
@@ -1701,11 +1701,11 @@ namespace casa{
   
     return resampleViaFFT(inarray,  newNx,  newNy);
     }
-    Array<Complex> MathUtils::resampleViaFFT(const Array<Complex>& inarray, const Int newNx, const Int newNy) {
+    Array<Complex> MathUtils::resampleViaFFT(const Array<Complex>& inarray, const int newNx, const int newNy) {
 
      
-    Double nx=Double(inarray.shape()(0));
-    Double ny=Double(inarray.shape()(1));
+    double nx=double(inarray.shape()(0));
+    double ny=double(inarray.shape()(1));
     if (newNx == nx && newNy == ny)
        return inarray;
     IPosition shp=inarray.shape();
@@ -1715,8 +1715,8 @@ namespace casa{
     shp(1) = newNy;
     //cerr << "SHP " << shp << endl;
     Array<Complex> out(shp, Complex(0.0));  
-    ArrayIterator<Complex> inIt(inarray, IPosition(2,0,1), True);
-    ArrayIterator<Complex> outIt(out, IPosition(2,0,1),True);
+    ArrayIterator<Complex> inIt(inarray, IPosition(2,0,1), true);
+    ArrayIterator<Complex> outIt(out, IPosition(2,0,1),true);
     inIt.origin();
     outIt.origin();
     FFT2D ftsmall;
@@ -1726,16 +1726,16 @@ namespace casa{
        // cerr << "Iter shape " << inIt.array().shape() << endl;
         Matrix<Complex> inmat;
         inmat=inIt.array();    
-        Bool isCopy;
+        bool isCopy;
         Complex * inmatptr=inmat.getStorage(isCopy);
-        ftsmall.c2cFFT(inmatptr, nx, ny, True);
+        ftsmall.c2cFFT(inmatptr, nx, ny, true);
         inmat.putStorage(inmatptr,isCopy);
         Matrix<Complex> outMat(outIt.array());
         putMiddle(outMat, inmat);
         Complex *intPtr=outMat.getStorage(isCopy);
-        ftlarge.c2cFFT(intPtr, newNx, newNy, False);
+        ftlarge.c2cFFT(intPtr, newNx, newNy, false);
         outMat.putStorage(intPtr, isCopy);
-        Float fac=Float(newNx)*Float(newNy)/Float(nx*ny);
+        float fac=float(newNx)*float(newNy)/float(nx*ny);
         outMat *= fac; 
         inIt.next();
         outIt.next();

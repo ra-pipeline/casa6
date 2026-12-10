@@ -104,7 +104,7 @@ FluxRep(const casacore::Vector<T>& flux)
    itsUnit("Jy"),
    itsErr(4, typename casacore::NumericTraits<T>::ConjugateType(0,0))
 {
-  for (casacore::uInt i = 0 ; i < 4; i++) {
+  for (unsigned int i = 0 ; i < 4; i++) {
     itsVal(i) = flux(i);
   }
 }
@@ -183,7 +183,7 @@ template<class T> void FluxRep<T>::
 convertUnit(const casacore::Unit& unit) {
   if (unit.getName() != itsUnit.getName()) {
     T factor = itsUnit.getValue().getFac()/unit.getValue().getFac();
-    for (casacore::uInt i = 0; i < 4; i++) {
+    for (unsigned int i = 0; i < 4; i++) {
       itsVal(i) *= factor;
       itsErr(i) *= factor;
     }
@@ -258,16 +258,16 @@ value() const {
 
 template<class T>
 const typename casacore::NumericTraits<T>::ConjugateType& FluxRep<T>::
-value(casacore::uInt p) const {
+value(unsigned int p) const {
   return itsVal(p);
 }
 
 template<class T> void FluxRep<T>::
 value(casacore::Vector<T>& value) {
-  const casacore::uInt len = value.nelements();
+  const unsigned int len = value.nelements();
   if (len == 0) value.resize(4);
   convertPol(ComponentType::STOKES);
-  for (casacore::uInt s = 0 ; s < 4; s++) {
+  for (unsigned int s = 0 ; s < 4; s++) {
     value(s) = itsVal(s).real();
   }
 }
@@ -286,13 +286,13 @@ value(casacore::Quantum<casacore::Vector<T> >& value) {
   convertPol(ComponentType::STOKES);
   casacore::Vector<T>& newValue = value.getValue();
   if (newValue.nelements() != 4) newValue.resize(4);
-  for (casacore::uInt s = 0 ; s < 4; s++) {
+  for (unsigned int s = 0 ; s < 4; s++) {
     newValue(s) = itsVal(s).real();
   }
 }
 
 template<class T> casacore::Quantum<T>  FluxRep<T>::
-value (casacore::Stokes::StokesTypes stokes, casacore::Bool toJy) 
+value (casacore::Stokes::StokesTypes stokes, bool toJy) 
 {
    casacore::LogIO os(casacore::LogOrigin("FluxRep", "value(Stokes::StokesTypes)"));
 
@@ -345,14 +345,14 @@ value(casacore::Quantum<casacore::Vector<typename casacore::NumericTraits<T>::Co
   }
   casacore::Vector<typename casacore::NumericTraits<T>::ConjugateType>& newValue = value.getValue();
   if (newValue.nelements() != 4) newValue.resize(4);
-  for (casacore::uInt s = 0 ; s < 4; s++) {
+  for (unsigned int s = 0 ; s < 4; s++) {
     newValue(s) = itsVal(s);
   }
 }
 
 template<class T> void FluxRep<T>::
 setValue(T value) {
-  for (casacore::uInt i = 0; i < 4; i++) {
+  for (unsigned int i = 0; i < 4; i++) {
     itsVal(i) = 0.0;
   }
   itsVal(0) = value;
@@ -361,7 +361,7 @@ setValue(T value) {
 
 template<class T> void FluxRep<T>::
 setValue(const casacore::Vector<T>& value) {
-  for (casacore::uInt i = 0; i < 4; i++) {
+  for (unsigned int i = 0; i < 4; i++) {
     itsVal(i) = value(i);
   }
   itsPol = ComponentType::STOKES;
@@ -375,7 +375,7 @@ setValue(const casacore::Vector<typename casacore::NumericTraits<T>::ConjugateTy
 template<class T> void FluxRep<T>::
 setValue(const casacore::Quantum<casacore::Vector<T> >& value) {
   const casacore::Vector<T>& val = value.getValue();
-  for (casacore::uInt s = 0; s < 4; s++) {
+  for (unsigned int s = 0; s < 4; s++) {
     itsVal(s) = val(s);
   }
   itsUnit = value.getFullUnit();
@@ -486,7 +486,7 @@ casacore::Vector<typename casacore::NumericTraits<T>::ConjugateType>& FluxRep<T>
   return itsErr;
 }
 
-template<class T> casacore::Bool FluxRep<T>::
+template<class T> bool FluxRep<T>::
 fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& record) {
   ComponentType::Polarisation newPol = ComponentType::UNKNOWN_POLARISATION;
   {
@@ -528,7 +528,7 @@ fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& reco
     }
     if (qh.isScalar() && pol() == ComponentType::STOKES) {
       if (qh.isReal()) {
-	const casacore::Quantum<casacore::Double>& qVal = qh.asQuantumDouble();
+	const casacore::Quantum<double>& qVal = qh.asQuantumDouble();
 	setValue(qVal.getValue());
 	setUnit(qVal.getFullUnit());
       } else {
@@ -552,7 +552,7 @@ fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& reco
 	return false;
       }
       if (qh.isQuantumVectorDouble()) {
-	const casacore::Quantum<casacore::Vector<casacore::Double> > qVal = qh.asQuantumVectorDouble();
+	const casacore::Quantum<casacore::Vector<double> > qVal = qh.asQuantumVectorDouble();
 	setUnit(qVal.getFullUnit());
 	casacore::Vector<typename casacore::NumericTraits<T>::ConjugateType> val(4);
 	convertArray(val, qVal.getValue());
@@ -570,13 +570,13 @@ fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& reco
 	convertArray(val, qVal.getValue());
 	setValue(val);
       } else if (qh.isQuantumVectorFloat()) {
-	const casacore::Quantum<casacore::Vector<casacore::Float> >& qVal = qh.asQuantumVectorFloat();
+	const casacore::Quantum<casacore::Vector<float> >& qVal = qh.asQuantumVectorFloat();
 	setUnit(qVal.getFullUnit());
 	casacore::Vector<typename casacore::NumericTraits<T>::ConjugateType> val(4);
 	convertArray(val, qVal.getValue());
 	setValue(val);
       } else if (qh.isQuantumVectorInt()) {
-	const casacore::Quantum<casacore::Vector<casacore::Int> >& qVal = qh.asQuantumVectorInt();
+	const casacore::Quantum<casacore::Vector<int> >& qVal = qh.asQuantumVectorInt();
 	setUnit(qVal.getFullUnit());
 	casacore::Vector<typename casacore::NumericTraits<T>::ConjugateType> val(4);
 	convertArray(val, qVal.getValue());
@@ -621,7 +621,7 @@ fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& reco
   return true;
 }
 
-template<class T> casacore::Bool FluxRep<T>::
+template<class T> bool FluxRep<T>::
 toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) const {
   if (!ok()) {
     errorMessage += "Inconsistancies in the FluxRep object\n";
@@ -654,7 +654,7 @@ toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) cons
 }
 
 
-template<class T> casacore::Bool FluxRep<T>::ok() const {
+template<class T> bool FluxRep<T>::ok() const {
 	// The casacore::LogIO class is only constructed if an Error is detected for
 	// performance reasons. Both function static and file static variables
 	// where considered and rejected for this purpose.
@@ -787,7 +787,7 @@ casacore::Vector<typename casacore::NumericTraits<T>::ConjugateType>& Flux<T>::v
 }
 
 template<class T> const typename casacore::NumericTraits<T>::ConjugateType& Flux<T>::
-value(casacore::uInt p) const {
+value(unsigned int p) const {
   return itsFluxPtr->value(p);
 }
 
@@ -813,7 +813,7 @@ value(casacore::Quantum<casacore::Vector<typename casacore::NumericTraits<T>::Co
 }
 
 template<class T> casacore::Quantum<T>  Flux<T>::
-value (casacore::Stokes::StokesTypes stokes, casacore::Bool toJy) 
+value (casacore::Stokes::StokesTypes stokes, bool toJy) 
 {
   return itsFluxPtr->value(stokes, toJy);
 }
@@ -897,17 +897,17 @@ casacore::Vector<typename casacore::NumericTraits<T>::ConjugateType>& Flux<T>::e
   return itsFluxPtr->errors();
 }
 
-template<class T> casacore::Bool Flux<T>::
+template<class T> bool Flux<T>::
 fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& record) {
   return itsFluxPtr->fromRecord(errorMessage, record);
 }
 
-template<class T> casacore::Bool Flux<T>::
+template<class T> bool Flux<T>::
 toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) const {
   return itsFluxPtr->toRecord(errorMessage, record);
 }
 
-template<class T> casacore::Bool Flux<T>::
+template<class T> bool Flux<T>::
 ok() const {
   if ((itsFluxPtr == nullptr) == true) {
     casacore::LogIO logErr(casacore::LogOrigin("Flux", "ok()"));

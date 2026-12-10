@@ -109,24 +109,24 @@ void VisEquation::setapply(PtrBlock<VisCal*>& vcin) {
       lvc=vc();
       
       // Sorted index will go here
-      Vector<uInt> order(napp_,0);
+      Vector<unsigned int> order(napp_,0);
       
       // Fill in the sort key
-      Vector<Int> key(napp_,0);
-      for (Int i=0;i<napp_;i++)
-	key(i)=Int(vc()[i]->type());
+      Vector<int> key(napp_,0);
+      for (int i=0;i<napp_;i++)
+	key(i)=int(vc()[i]->type());
       
       // Do the sort
       {
 	Sort sort;
 	sort.sortKey(&key(0),TpInt);
-	sort.sort(order,uInt(napp_));
+	sort.sort(order,static_cast<unsigned int>(napp_));
       }
       
       // Assign VisCals in sorted order
       if (prtlev()>2) cout << "Sorted VisCals:" << endl;
       vc().set(NULL);
-      for (Int i=0;i<napp_;i++) {
+      for (int i=0;i<napp_;i++) {
 	vc()[i]=lvc[order(i)];
 	
 	if (prtlev()>2) cout << vc()[i]->typeName() << " (" << vc()[i]->type() << ")" << endl;
@@ -172,7 +172,7 @@ void VisEquation::setPivot(VisCal::Type pivot) {
   
 
 //----------------------------------------------------------------------
-void VisEquation::setModel(const Vector<Float>& stokes) {
+void VisEquation::setModel(const Vector<float>& stokes) {
 
   if (prtlev()>0) cout << "VE::setModel()" << endl;
 
@@ -189,7 +189,7 @@ void VisEquation::setModel(const Vector<Float>& stokes) {
 Vector<VisCal::Type> VisEquation::listTypes() const {
 
   Vector<VisCal::Type> typelist(nTerms());
-  for (Int i=0;i<napp_;++i)
+  for (int i=0;i<napp_;++i)
     typelist(i)=(*vcpb_)[i]->type();
 
   return typelist;
@@ -199,11 +199,11 @@ Vector<VisCal::Type> VisEquation::listTypes() const {
 
 //----------------------------------------------------------------------
 // Get spwOK for a single spw by aggregating from the vc's
-Bool VisEquation::spwOK(const Int& spw) {
+bool VisEquation::spwOK(const int& spw) {
   if (napp_<1) return true;  // if there are none, all is ok
   // otherwise, accumulate from the VisCals
-  Bool spwok=vc()[0]->spwOK(spw);
-  for (Int i=1;i<napp_;++i) 
+  bool spwok=vc()[0]->spwOK(spw);
+  for (int i=1;i<napp_;++i) 
     spwok = spwok && vc()[i]->spwOK(spw);
   return spwok;
 }
@@ -213,10 +213,10 @@ Bool VisEquation::spwOK(const Int& spw) {
 // Report if calibration is collectively calibrateable by all VCs 
 //   (including possible agnosticism by somein CalLibrary context; 
 //    see SolvableVisCal::VBOKforCalApply)
-Bool VisEquation::VBOKforCalApply(vi::VisBuffer2& vb) {
+bool VisEquation::VBOKforCalApply(vi::VisBuffer2& vb) {
 
-  Bool okForCal(True); // nominal
-  for (Int i=0;i<napp_;++i) 
+  bool okForCal(true); // nominal
+  for (int i=0;i<napp_;++i) 
     okForCal = okForCal && vc()[i]->VBOKforCalApply(vb);
     
   return okForCal;
@@ -227,7 +227,7 @@ Bool VisEquation::VBOKforCalApply(vi::VisBuffer2& vb) {
 
 //----------------------------------------------------------------------
 // Correct in place the OBSERVED visibilities in a VisBuffer
-void VisEquation::correct(VisBuffer& vb, Bool trial) {
+void VisEquation::correct(VisBuffer& vb, bool trial) {
 
   if (prtlev()>0) cout << "VE::correct()" << endl;
 
@@ -243,7 +243,7 @@ void VisEquation::correct(VisBuffer& vb, Bool trial) {
   nVisTotal_+=(vb.nCorr()*vb.nChannel()*vb.nRow());
 
   // Apply each VisCal in left-to-right order 
-  for (Int iapp=0;iapp<napp_;iapp++)
+  for (int iapp=0;iapp<napp_;iapp++)
     vc()[iapp]->correct(vb,trial);
 
   // Ensure correlations restored to original order
@@ -253,7 +253,7 @@ void VisEquation::correct(VisBuffer& vb, Bool trial) {
 }
 //----------------------------------------------------------------------
 // Correct in place the OBSERVED visibilities in a VisBuffer
-void VisEquation::correct2(vi::VisBuffer2& vb, Bool trial, Bool doWtSp) {
+void VisEquation::correct2(vi::VisBuffer2& vb, bool trial, bool doWtSp) {
 
   if (prtlev()>0) cout << "VE::correct2()" << endl;
 
@@ -265,7 +265,7 @@ void VisEquation::correct2(vi::VisBuffer2& vb, Bool trial, Bool doWtSp) {
   nVisTotal_+=(vb.nCorrelations()*vb.nChannels()*vb.nRows());
 
   // Apply each VisCal in left-to-right order 
-  for (Int iapp=0;iapp<napp_;iapp++)
+  for (int iapp=0;iapp<napp_;iapp++)
     vc()[iapp]->correct2(vb,trial,doWtSp);
 
 }
@@ -275,7 +275,7 @@ void VisEquation::correct2(vi::VisBuffer2& vb, Bool trial, Bool doWtSp) {
 Record VisEquation::actionRec() {
   Record cf;
   // Add in each VisCal's record
-  for (Int iapp=0;iapp<napp_;iapp++)
+  for (int iapp=0;iapp<napp_;iapp++)
     cf.defineRecord(iapp,vc()[iapp]->actionRec());
 
   // The TOTAL number of visibilities that passed through the VisEquationp
@@ -299,7 +299,7 @@ void VisEquation::corrupt(VisBuffer& vb) {
   vb.sortCorr();
 
   // Apply each VisCal in right-to-left order
-  for (Int iapp=(napp_-1);iapp>-1;iapp--)
+  for (int iapp=(napp_-1);iapp>-1;iapp--)
     vc()[iapp]->corrupt(vb);
 
   // Ensure correlations restored to original order
@@ -319,7 +319,7 @@ void VisEquation::corrupt2(vi::VisBuffer2& vb) {
   if (napp_==0) throw(AipsError("Nothing to Apply"));
 
   // Apply each VisCal in right-to-left order
-  for (Int iapp=(napp_-1);iapp>-1;iapp--)
+  for (int iapp=(napp_-1);iapp>-1;iapp--)
     vc()[iapp]->corrupt2(vb);
 
 }
@@ -358,8 +358,8 @@ void VisEquation::collapse(VisBuffer& vb) {
   // TBD: When warranted, do freqAve before setUpForPolSolve?
   
   // initialize LHS/RHS indices
-  Int lidx=0;
-  Int ridx=napp_-1;
+  int lidx=0;
+  int ridx=napp_-1;
 
   // If solve NOT freqDep, and data is, we want
   //  to freqAve as soon as possible before solve;
@@ -402,12 +402,12 @@ void VisEquation::collapse(VisBuffer& vb) {
 //----------------------------------------------------------------------
 void VisEquation::diffModelStokes(vi::VisBuffer2& vb, std::map<String,Cube<Complex> > dMdS) {
 
-  Int nCorr(vb.nCorrelations());
+  int nCorr(vb.nCorrelations());
   if (nCorr<4)
     throw(AipsError("Cannot differentiate w.r.t. Model Stokes unless data has four correlations"));
 
-  Int nChan(vb.nChannels());
-  Int nRow(vb.nRows());
+  int nChan(vb.nChannels());
+  int nRow(vb.nRows());
 
   // Incoming map should be empty
   dMdS.clear();
@@ -415,7 +415,7 @@ void VisEquation::diffModelStokes(vi::VisBuffer2& vb, std::map<String,Cube<Compl
   // Basis-dependent indexing
   Slice Isl(0,2,3);  // not basis-specific
   Slice Qsl0,Qsl1,Usl0,Usl1,Vsl0,Vsl1;
-  Bool doCirc(true);
+  bool doCirc(true);
   if (vb.correlationTypes()(0)==5) {
     // Circular
     doCirc=true;  
@@ -464,7 +464,7 @@ void VisEquation::diffModelStokes(vi::VisBuffer2& vb, std::map<String,Cube<Compl
   dMdV(Vsl0,Slice(),Slice()).set( (doCirc ? cOne : cIm) );
   dMdV(Vsl1,Slice(),Slice()).set( (doCirc ? -cOne : -cIm) );
 
-  Int ridx=napp_-1;
+  int ridx=napp_-1;
  
   // Corrupt MODEL down to solved-for term (incl. same type as solved-for term)
   while (ridx>-1    && vc()[ridx]->type() >= svc().type()) {
@@ -495,9 +495,9 @@ void VisEquation::collapse2(vi::VisBuffer2& vb) {
 
     //cout << "UNCALIBRATEABLE VB2 in VE::collapse2" << endl;
 
-    Cube<Bool> fl(vb.flagCube());          fl.set(true);
-    Cube<Float> wtsp(vb.weightSpectrum()); wtsp.set(0.0f);
-    Matrix<Float> wt(vb.weight());         wt.set(0.0f);
+    Cube<bool> fl(vb.flagCube());          fl.set(true);
+    Cube<float> wtsp(vb.weightSpectrum()); wtsp.set(0.0f);
+    Matrix<float> wt(vb.weight());         wt.set(0.0f);
     return;
   }    
 
@@ -517,12 +517,12 @@ void VisEquation::collapse2(vi::VisBuffer2& vb) {
     svc().setUpForPolSolve(vb);
 
   // initialize LHS/RHS indices
-  Int lidx=0;
-  Int ridx=napp_-1;
+  int lidx=0;
+  int ridx=napp_-1;
 
   // Correct DATA up to solved-for term
   while (lidx<napp_ && vc()[lidx]->type() < svc().type()) {
-    vc()[lidx]->correct2(vb,False,True);
+    vc()[lidx]->correct2(vb,false,true);
     lidx++;
   }
   
@@ -551,8 +551,8 @@ void VisEquation::divideCorrByModel(vi::VisBuffer2& vb) {
 
   Cube<Complex> c(vb.visCubeCorrected());
   Cube<Complex> m(vb.visCubeModel());
-  Cube<Bool> fl(vb.flagCube());
-  Cube<Float> w(vb.weightSpectrum());
+  Cube<bool> fl(vb.flagCube());
+  Cube<float> w(vb.weightSpectrum());
 
   Complex cOne(1.0);
 
@@ -561,23 +561,23 @@ void VisEquation::divideCorrByModel(vi::VisBuffer2& vb) {
       // Row flagged, make sure cube also flagged, weight/data zeroed
       c(Slice(),Slice(),Slice(irow,1,1))=0.0f;
       w(Slice(),Slice(),Slice(irow,1,1))=0.0f;
-      fl(Slice(),Slice(),Slice(irow,1,1))=True;
+      fl(Slice(),Slice(),Slice(irow,1,1))=true;
     }
     else {
-      Bool *flp=&fl(0,0,irow);
-      Float *wtp=&w(0,0,irow);
+      bool *flp=&fl(0,0,irow);
+      float *wtp=&w(0,0,irow);
       Complex *cvp=&c(0,0,irow);
       Complex *mvp=&m(0,0,irow);
 
-      for (Int ichan=0;ichan<vb.nChannels();++ichan) {
-	for (Int icorr=0;icorr<vb.nCorrelations();++icorr) {
-	  Bool& Fl(*flp);
-	  Float& W(*wtp);
+      for (int ichan=0;ichan<vb.nChannels();++ichan) {
+	for (int icorr=0;icorr<vb.nCorrelations();++icorr) {
+	  bool& Fl(*flp);
+	  float& W(*wtp);
 	  //Bool& Fl(fl(icorr,ichan,irow));
 	  //Float& W(w(icorr,ichan,irow));
 	  if (!Fl) {
 	    // Not flagged...
-	    Float A=abs(*mvp);
+	    float A=abs(*mvp);
 	    //Float A=abs(m(icorr,ichan,irow));
 	    if (A >0.0f) {
 	      // ...and model non-zero
@@ -598,7 +598,7 @@ void VisEquation::divideCorrByModel(vi::VisBuffer2& vb) {
 	  }
 	  else {
 	    // be sure it is flagged and weightless
-	    Fl=True;
+	    Fl=true;
 	    W=0.0f;
 	  }
 	  ++cvp;
@@ -615,22 +615,22 @@ void VisEquation::divideCorrByModel(vi::VisBuffer2& vb) {
   // NB: use of mean increases cost by ~50%
   //  ...but both are inaccurate if some channels flagged,
   //  and it should not be necessary to do this here
-  vb.setWeight(partialMedians(vb.weightSpectrum(),IPosition(1,1),True));
+  vb.setWeight(partialMedians(vb.weightSpectrum(),IPosition(1,1),true));
   //vb.setWeight(partialMeans(vb.weightSpectrum(),IPosition(1,1)));
 
 }
 
 void VisEquation::divideByStokesIModel(vi::VisBuffer2& vb) {
 
-  Int nCorr(vb.nCorrelations());
+  int nCorr(vb.nCorrelations());
 
   // This divides corrected data and model by the Stokes I model 
   //  ... and updates weightspec accordingly
 
   Cube<Complex> c(vb.visCubeCorrected());
   Cube<Complex> m(vb.visCubeModel());
-  Cube<Bool> fl(vb.flagCube());
-  Cube<Float> w(vb.weightSpectrum());
+  Cube<bool> fl(vb.flagCube());
+  Cube<float> w(vb.weightSpectrum());
 
   //Complex cOne(1.0);
 
@@ -639,23 +639,23 @@ void VisEquation::divideByStokesIModel(vi::VisBuffer2& vb) {
       // Row flagged, make sure cube also flagged, weight/data zeroed
       c(Slice(),Slice(),Slice(irow,1,1))=0.0f;
       w(Slice(),Slice(),Slice(irow,1,1))=0.0f;
-      fl(Slice(),Slice(),Slice(irow,1,1))=True;
+      fl(Slice(),Slice(),Slice(irow,1,1))=true;
     }
     else {
       // Bool *flp=&fl(0,0,irow);
-      Float *wtp=&w(0,0,irow);
+      float *wtp=&w(0,0,irow);
       Complex *cvp=&c(0,0,irow);
       Complex *mvp=&m(0,0,irow);
 
-      for (Int ichan=0;ichan<vb.nChannels();++ichan) {
+      for (int ichan=0;ichan<vb.nChannels();++ichan) {
 	Complex Imod(0.0);
-	Float Iamp2(1.0);
+	float Iamp2(1.0);
 	if (!fl(0,ichan,irow) && !fl(nCorr-1,ichan,irow)) {
 	  Imod=(m(0,ichan,irow) + m(nCorr-1,ichan,irow))/2.0f;
 	  Iamp2=real(Imod*conj(Imod));  // squared model amp (for weight adjust)
 	  if (Iamp2>0.0f) {
-	    for (Int icorr=0;icorr<nCorr;++icorr) {
-	      Float& W(*wtp);
+	    for (int icorr=0;icorr<nCorr;++icorr) {
+	      float& W(*wtp);
 	      Complex& C(*cvp);
 	      Complex& M(*mvp);
 	      C/=Imod;
@@ -676,7 +676,7 @@ void VisEquation::divideByStokesIModel(vi::VisBuffer2& vb) {
   // NB: use of mean increases cost by ~50%
   //  ...but both are inaccurate if some channels flagged,
   //  and it should not be necessary to do this here
-  vb.setWeight(partialMedians(vb.weightSpectrum(),IPosition(1,1),True));
+  vb.setWeight(partialMedians(vb.weightSpectrum(),IPosition(1,1),true));
   //vb.setWeight(partialMeans(vb.weightSpectrum(),IPosition(1,1)));
 
 }
@@ -700,11 +700,11 @@ void VisEquation::collapseForSim(VisBuffer& vb) {
   if (prtlev()>0) cout << "Number of correlations: " << vb.nCorr() << endl;
   
   // initialize LHS/RHS indices
-  Int lidx=0;
-  Int ridx=napp_-1;
+  int lidx=0;
+  int ridx=napp_-1;
 
 #ifdef DP_DEBUG
-  for (Int icor=0; icor<vb.nCorr(); icor++){
+  for (int icor=0; icor<vb.nCorr(); icor++){
     cout << "vb.visCube    original corr "<<icor<<": " << vb.visCube()(icor,0,500) <<  vb.visCube()(icor,0,1216) <<  vb.visCube()(icor,0,1224) << endl;
     cout << "vb.model      original corr "<<icor<<": " << vb.modelVisCube()(icor,0,500) <<  vb.modelVisCube()(icor,0,1216) <<  vb.modelVisCube()(icor,0,1224) << endl;
   }
@@ -721,7 +721,7 @@ void VisEquation::collapseForSim(VisBuffer& vb) {
   vb.setVisCube(0.0);
    
 #ifdef DP_DEBUG
-  for (Int icor=0; icor<vb.nCorr(); icor++){
+  for (int icor=0; icor<vb.nCorr(); icor++){
     cout << "vb.visCube before crct corr "<<icor<<": " << vb.visCube()(icor,0,500) <<  vb.visCube()(icor,0,1216) <<  vb.visCube()(icor,0,1224) << endl;
   }
 #endif
@@ -738,7 +738,7 @@ void VisEquation::collapseForSim(VisBuffer& vb) {
   }
 
 #ifdef DP_DEBUG
-  for (Int icor=0; icor<vb.nCorr(); icor++){
+  for (int icor=0; icor<vb.nCorr(); icor++){
     cout << "vb.visCube  after crct corr "<<icor<<": " << vb.visCube()(icor,0,500) <<  vb.visCube()(icor,0,1216) <<  vb.visCube()(icor,0,1224) << endl;
     cout << "vb.model   before crpt corr "<<icor<<": " << vb.modelVisCube()(icor,0,500) <<  vb.modelVisCube()(icor,0,1216) <<  vb.modelVisCube()(icor,0,1224) << endl;
   }
@@ -765,7 +765,7 @@ void VisEquation::collapseForSim(VisBuffer& vb) {
   }
 
 #ifdef DP_DEBUG
-  for (Int icor=0; icor<vb.nCorr(); icor++){
+  for (int icor=0; icor<vb.nCorr(); icor++){
     cout << "vb.model    after crpt corr "<<icor<<": " << vb.modelVisCube()(icor,0,500) <<  vb.modelVisCube()(icor,0,1216) <<  vb.modelVisCube()(icor,0,1224) << endl;
     cout << "vb.visCube  after crpt corr "<<icor<<": " << vb.visCube()(icor,0,500) <<  vb.visCube()(icor,0,1216) <<  vb.visCube()(icor,0,1224) << endl << endl;
   }
@@ -779,7 +779,7 @@ void VisEquation::collapseForSim(VisBuffer& vb) {
   vb.visCube()+=vb.modelVisCube();
 
 #ifdef DP_DEBUG
-  for (Int icor=0; icor<vb.nCorr(); icor++){
+  for (int icor=0; icor<vb.nCorr(); icor++){
     cout << "vb.model    after final add corr "<<icor<<": " << vb.modelVisCube()(icor,0,500) <<  vb.modelVisCube()(icor,0,1216) <<  vb.modelVisCube()(icor,0,1224) << endl;
     cout << "vb.visCube  after final add corr "<<icor<<": " << vb.visCube()(icor,0,500) <<  vb.visCube()(icor,0,1216) <<  vb.visCube()(icor,0,1224) << endl << endl;
   }
@@ -800,7 +800,7 @@ void VisEquation::state() {
   // Order in which DATA is corrected
   cout << "Correct order:" << endl;
   if (napp_>0) {
-    for (Int iapp=0;iapp<napp_;iapp++)
+    for (int iapp=0;iapp<napp_;iapp++)
       cout << "  " << iapp << " " 
 	   << vc()[iapp]->typeName() << " (" 
 	   << vc()[iapp]->type() << ")" << endl;
@@ -812,7 +812,7 @@ void VisEquation::state() {
   
   cout << "Corrupt order:" << endl;
   if (napp_>0) {
-    for (Int iapp=(napp_-1);iapp>-1;iapp--)
+    for (int iapp=(napp_-1);iapp>-1;iapp--)
       cout << "  " << iapp << " " 
 	   << vc()[iapp]->typeName() << " (" 
 	   << vc()[iapp]->type() << ")" << endl;
@@ -834,8 +834,8 @@ void VisEquation::state() {
   cout << "  freqAveOK_ = " << freqAveOK_ << endl;
   
   if (svc_) {
-    Int lidx=0;
-    Int ridx=napp_-1;
+    int lidx=0;
+    int ridx=napp_-1;
 
     if ( freqAveOK_ && !svc().freqDepMat() ) {
       // Correct DATA up to last freqDep term on LHS
@@ -908,7 +908,7 @@ void VisEquation::state() {
 // Determine residuals of VisBuffer data w.r.t. svc_
 void VisEquation::residuals(VisBuffer& vb,
 			    Cube<Complex>& R,
-			    const Int chan) {
+			    const int chan) {
 
 
   if (prtlev()>3) cout << "VE::residuals()" << endl;
@@ -963,7 +963,7 @@ void VisEquation::differentiate(SolveDataBuffer& sdb) {
 void VisEquation::diffResiduals(VisBuffer& vb, 
 				Cube<Complex>& R, 
 				Array<Complex>& dR,
-				Matrix<Bool>& Rflg) {
+				Matrix<bool>& Rflg) {
 
   if (prtlev()>3) cout << "VE::diffResiduals()" << endl;
 
@@ -978,9 +978,9 @@ void VisEquation::diffResiduals(VisBuffer& vb,
   // Now, subtract obs'd data from trial model corruption
 
   // Shape info
-  Int nCorr(vb.corrType().nelements());
-  Int& nChan(vb.nChannel());
-  Int& nRow(vb.nRow());
+  int nCorr(vb.corrType().nelements());
+  int& nChan(vb.nChannel());
+  int& nRow(vb.nRow());
   IPosition blc(3,0,0,0);
   IPosition trc(3,nCorr-1,nChan-1,nRow-1);
 
@@ -1001,7 +1001,7 @@ void VisEquation::diffResiduals(VisBuffer& vb,
 void VisEquation::diffResiduals(VisBuffer& R,
                                 VisBuffer& dR0,
                                 VisBuffer& dR1,
-                                Matrix<Bool>& Rflg)
+                                Matrix<bool>& Rflg)
 {
   if (prtlev()>3) cout << "VE::diffResiduals()" << endl;
 
@@ -1016,9 +1016,9 @@ void VisEquation::diffResiduals(VisBuffer& R,
   // Now, subtract obs'd data from trial model corruption
 
   // Shape info
-  Int nCorr(R.corrType().nelements());
-  Int& nChan(R.nChannel());
-  Int& nRow(R.nRow());
+  int nCorr(R.corrType().nelements());
+  int& nChan(R.nChannel());
+  int& nRow(R.nRow());
   IPosition blc(3,0,0,0);
   IPosition trc(3,nCorr-1,nChan-1,nRow-1);
 
@@ -1080,11 +1080,11 @@ void VisEquation::setFreqDep() {
   if (svc_ && napp_>0) {
 
     // freqdep to LEFT of solvable type
-    for (Int idx=0;         (idx<napp_ && vc()[idx]->type()<svc().type()); idx++)
+    for (int idx=0;         (idx<napp_ && vc()[idx]->type()<svc().type()); idx++)
       if (vc()[idx]->freqDepMat()) lfd_=idx;
     
     // freqdep to RIGHT of solvable type
-    for (Int idx=(napp_-1); (idx>-1    && vc()[idx]->type()>=svc().type()); idx--)
+    for (int idx=(napp_-1); (idx>-1    && vc()[idx]->type()>=svc().type()); idx--)
       if (vc()[idx]->freqDepMat()) {
 	rfd_=idx;
 	// If we will corrupt the model with something freqdep, we can't
@@ -1097,9 +1097,9 @@ void VisEquation::setFreqDep() {
 
 }
 
-Bool VisEquation::ok() {
+bool VisEquation::ok() {
 
-  if (napp_ != Int(vc().nelements()))
+  if (napp_ != int(vc().nelements()))
     return false;
 
   return(true);

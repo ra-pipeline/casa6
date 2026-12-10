@@ -94,18 +94,18 @@ protected:
   Flagger            &flagger;
   
   casacore::IPosition visshape;  
-  casacore::uInt counts[Num_StatEnums];
-  casacore::Matrix<casacore::uInt> nf_ifr_time,nf_chan_ifr;
-  casacore::Vector<casacore::uInt> rows_per_ifr;
-  casacore::Vector<casacore::uInt> nrf_ifr,nrf_time;
-  casacore::Vector<casacore::Int>  ifr_nums;
-  casacore::Vector<casacore::Int>  feed_nums;
-  casacore::Vector<casacore::Int>  corrtypes;
-  casacore::Vector<casacore::Double> freq;
+  unsigned int counts[Num_StatEnums];
+  casacore::Matrix<unsigned int> nf_ifr_time,nf_chan_ifr;
+  casacore::Vector<unsigned int> rows_per_ifr;
+  casacore::Vector<unsigned int> nrf_ifr,nrf_time;
+  casacore::Vector<int>  ifr_nums;
+  casacore::Vector<int>  feed_nums;
+  casacore::Vector<int>  corrtypes;
+  casacore::Vector<double> freq;
   casacore::String       corr_string;
-  casacore::Double       start_time,end_time,current_time;
-  casacore::uInt chunk_no,pass_no;
-  casacore::Int itime;
+  double       start_time,end_time,current_time;
+  unsigned int chunk_no,pass_no;
+  int itime;
 
 //  casacore::Matrix<casacore::uInt> nf_corr_ifr, nf_chan_corr, nf_chan_time, nf_corr_time;
   
@@ -153,30 +153,30 @@ public:
 // loads data for new chunk, resets all flag stat counters
   void newChunk (bool init_quack);
 // loads data for new pass
-  void newPass (casacore::uInt npass);
+  void newPass (unsigned int npass);
 // loads data for new iteration
   void newTime ();
 
 // returns current chunk number
-  casacore::uInt nchunk() const { return chunk_no; };
+  unsigned int nchunk() const { return chunk_no; };
 // returns current pass number
-  casacore::uInt npass()  const { return pass_no; };
+  unsigned int npass()  const { return pass_no; };
 // returns current time slot
-  casacore::Int  iTime()  const { return itime; };
+  int  iTime()  const { return itime; };
 
 // returns a data dimension (POL, CHAN, IFR, etc.)
-  casacore::uInt num ( StatEnums which ) const { return counts[which]; }
+  unsigned int num ( StatEnums which ) const { return counts[which]; }
 // returns vector of frequencies (one per channel)
-  const casacore::Vector<casacore::Double> & frequency ();
+  const casacore::Vector<double> & frequency ();
   
 // returns time of currently iterated time slot
-  casacore::Double currentMJD () const     
+  double currentMJD () const     
     { return current_time; }
 // return first time slot in chunk
-  casacore::Double startMJD () const     
+  double startMJD () const     
     { return start_time; }
 // return last time slot in chunk
-  casacore::Double endMJD () const       
+  double endMJD () const       
     { return end_time; }
 
 // returns corr mask corresponding to specified casacore::Stokes types
@@ -189,44 +189,44 @@ public:
   const casacore::String & getCorrString () { return corr_string; }
 
 // returns IFR index corresponding to current VisBuffer rows
-  casacore::uInt ifrNum( casacore::uInt nr )  { return ifr_nums(nr); };
+  unsigned int ifrNum( unsigned int nr )  { return ifr_nums(nr); };
 // returns IFR index corresponding to current VisBuffer rows
-  const casacore::Vector<casacore::Int> & ifrNums ()  { return ifr_nums; };
+  const casacore::Vector<int> & ifrNums ()  { return ifr_nums; };
 
 // returns FEED index corresponding to current VisBuffer rows
-  casacore::uInt feedNum( casacore::uInt nr )  { return feed_nums(nr); };
+  unsigned int feedNum( unsigned int nr )  { return feed_nums(nr); };
 // returns FEED index corresponding to current VisBuffer rows
-  const casacore::Vector<casacore::Int> & feedNums ()  { return feed_nums; };
+  const casacore::Vector<int> & feedNums ()  { return feed_nums; };
 
 // converts antenna indices into IFR index
-  casacore::uInt antToIfr ( casacore::uInt ant1,casacore::uInt ant2 );
+  unsigned int antToIfr ( unsigned int ant1,unsigned int ant2 );
 // converts IFR index back to antenna numbers
-  void ifrToAnt ( casacore::uInt &ant1,casacore::uInt &ant2,casacore::uInt ifr );
+  void ifrToAnt ( unsigned int &ant1,unsigned int &ant2,unsigned int ifr );
 // converts IFR index to standard ID string 
-  casacore::String ifrString ( casacore::uInt ifr ); 
+  casacore::String ifrString ( unsigned int ifr ); 
   
 // data availability stats, per IFR
-  casacore::uInt nrowPerIfr ( casacore::uInt ifr )            { return rows_per_ifr(ifr); }
-  const casacore::Vector<casacore::uInt> & nrowPerIfr () const { return rows_per_ifr; }
+  unsigned int nrowPerIfr ( unsigned int ifr )            { return rows_per_ifr(ifr); }
+  const casacore::Vector<unsigned int> & nrowPerIfr () const { return rows_per_ifr; }
 
 // accessors to various flagging stats
-  casacore::uInt & nfIfrTime ( casacore::uInt ifr,casacore::uInt itime )  
+  unsigned int & nfIfrTime ( unsigned int ifr,unsigned int itime )  
                                           { return nf_ifr_time(ifr,itime); }
-  const casacore::Matrix<casacore::uInt> & nfIfrTime () const    
+  const casacore::Matrix<unsigned int> & nfIfrTime () const    
                                           { return nf_ifr_time; }
-  casacore::uInt & nfChanIfr ( casacore::uInt ich,casacore::uInt ifr   )  // flags per channel and ifr
+  unsigned int & nfChanIfr ( unsigned int ich,unsigned int ifr   )  // flags per channel and ifr
                                           { return nf_chan_ifr(ich,ifr); }
-  const casacore::Matrix<casacore::uInt> & nfChanIfr () const   
+  const casacore::Matrix<unsigned int> & nfChanIfr () const   
                                           { return nf_chan_ifr; }        
-  casacore::Matrix<casacore::uInt> & nfChanIfr ()
+  casacore::Matrix<unsigned int> & nfChanIfr ()
                                           { return nf_chan_ifr; }        
-  casacore::uInt & nrfIfr  (casacore::uInt i)                  
+  unsigned int & nrfIfr  (unsigned int i)                  
                                           { return nrf_ifr(i); }
-  casacore::uInt & nrfTime (casacore::uInt i)                  
+  unsigned int & nrfTime (unsigned int i)                  
                                           { return nrf_time(i); }
-  const casacore::Vector<casacore::uInt> & nrfIfr  () const     
+  const casacore::Vector<unsigned int> & nrfIfr  () const     
                                           { return nrf_ifr; };
-  const casacore::Vector<casacore::uInt> & nrfTime () const     
+  const casacore::Vector<unsigned int> & nrfTime () const     
                                           { return nrf_time; };
 
   //casacore::Matrix<casacore::uInt> nf_corr_ifr, nf_chan_corr, nf_chan_time, nf_corr_time;
@@ -245,10 +245,10 @@ public:
 
 // enums for which stats are actually collected
 const RFChunkStats::StatEnums active_stats[] = { RFChunkStats::CHAN,RFChunkStats::IFR,RFChunkStats::TIME };
-const casacore::uInt num_active_stats = 3;
+const unsigned int num_active_stats = 3;
 
 // global function for finding polarization by index
-casacore::Int findCorrType( casacore::Stokes::StokesTypes type,const casacore::Vector<casacore::Int> &corr );
+int findCorrType( casacore::Stokes::StokesTypes type,const casacore::Vector<int> &corr );
 
 
 } //# NAMESPACE CASA - END

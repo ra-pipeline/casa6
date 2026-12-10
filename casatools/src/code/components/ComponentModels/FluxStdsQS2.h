@@ -71,7 +71,7 @@ class FluxStdBaars : public virtual FluxCalcVQS,
 	private FluxCalcLogFreqPolynomial 
 {
 private:
-  virtual casacore::Bool setSourceCoeffs();
+  virtual bool setSourceCoeffs();
 };
 
 // <summary> 
@@ -108,7 +108,7 @@ class FluxStdPerley90 : public virtual FluxCalcVQS,
 	private FluxCalcLogFreqPolynomial 
 {
 private:
-  virtual casacore::Bool setSourceCoeffs();
+  virtual bool setSourceCoeffs();
 };
 
 // <summary> 
@@ -145,7 +145,7 @@ class FluxStdPerleyTaylor95 : public virtual FluxCalcVQS,
 	private FluxCalcLogFreqPolynomial 
 {
 private:
-  virtual casacore::Bool setSourceCoeffs();
+  virtual bool setSourceCoeffs();
 };
 
 // <summary> 
@@ -182,7 +182,7 @@ class FluxStdPerleyTaylor99 : public virtual FluxCalcVQS,
 	private FluxCalcLogFreqBrokenPolynomial 
 {
 private:
-  virtual casacore::Bool setSourceCoeffs();
+  virtual bool setSourceCoeffs();
 };
 
 // <summary> 
@@ -219,7 +219,7 @@ class FluxStdPerleyButler2010 : public virtual FluxCalcVQS,
                                 private FluxCalcLogFreqBrokenPolynomial 
 {
 private:
-  virtual casacore::Bool setSourceCoeffs();
+  virtual bool setSourceCoeffs();
 };
 // <summary>
 // FluxStdPerleyButler2013: The PerleyButler2013 flux standard.
@@ -263,7 +263,7 @@ Bool operator()(casacore::Vector<Flux<casacore::Double> >& values,
                   const casacore::MEpoch& mtime);
 **/ 
 private:
-  virtual casacore::Bool setSourceCoeffs();
+  virtual bool setSourceCoeffs();
 };
 
 // <summary>
@@ -300,7 +300,7 @@ class FluxStdScaifeHeald2012 : public virtual FluxCalcVQS,
                                private FluxCalcLogFreqPolynomialSH
 {
 private:
-  virtual casacore::Bool setSourceCoeffs();
+  virtual bool setSourceCoeffs();
 };
 
 // <summary>
@@ -337,7 +337,7 @@ class FluxStdStevensReynolds2016 : public virtual FluxCalcVQS,
                                   private FluxCalcLogFreqBrokenPolynomial
 {
 private:
-  virtual casacore::Bool setSourceCoeffs();
+  virtual bool setSourceCoeffs();
 };
 //
 // <summary>
@@ -375,7 +375,7 @@ class FluxStdPerleyButler2017 : public virtual FluxCalcVQS,
                                 private FluxCalcLogFreqPolynomial
 {
 private:
-  virtual casacore::Bool setSourceCoeffs();
+  virtual bool setSourceCoeffs();
 };
 
 } //# NAMESPACE NSTDS -END

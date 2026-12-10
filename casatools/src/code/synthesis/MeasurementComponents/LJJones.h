@@ -71,7 +71,7 @@ public:
   virtual casacore::String typeName()     { return "LJ Jones"; };
   virtual casacore::String longTypeName() { return "LeakyJ Jones"; };
   // Frequency-dependent Parameters?  Nominally not.
-  virtual casacore::Bool freqDepPar() { return false; };
+  virtual bool freqDepPar() { return false; };
 
   // Type of Jones matrix according to nPar()
   Jones::JonesType jonesType() { return Jones::General; };
@@ -85,9 +85,9 @@ public:
   // Set the solving parameters
   virtual void setSolve();
   virtual void setSolve(const casacore::Record& solve);
-  virtual void setNiter(const casacore::Int& niter) {niter_p=niter;}
-  virtual void setTolerance(const casacore::Float& tol) {tolerance_p = tol;}
-  virtual void setGain(const casacore::Float& gain) {gain_p = gain;}
+  virtual void setNiter(const int& niter) {niter_p=niter;}
+  virtual void setTolerance(const float& tol) {tolerance_p = tol;}
+  virtual void setGain(const float& gain) {gain_p = gain;}
 
   // Arrange to apply (corrupt only)
   using SolvableVisCal::setApply;
@@ -105,12 +105,12 @@ public:
   virtual void differentiate(VisBuffer& vb,
 			     casacore::Cube<casacore::Complex>& Mout,
 			     casacore::Array<casacore::Complex>& dMout,
-			     casacore::Matrix<casacore::Bool>& Mflg);
+			     casacore::Matrix<bool>& Mflg);
   // Differentiate a VisBuffer w.r.t. pointng parameters
   virtual void differentiate(VisBuffer& vb,
 			     VisBuffer& dvb0,
 			     VisBuffer& dvb1,
-			     casacore::Matrix<casacore::Bool>& Mflg);
+			     casacore::Matrix<bool>& Mflg);
   //
   // This one averages the residuals and the derivatives in time.
   //
@@ -118,63 +118,63 @@ public:
 			    VisBuffer& residuals, 
 			    VisBuffer& dVr1, 
 			    VisBuffer& dVr2, 
-			    casacore::Matrix<casacore::Bool>& flags);  
+			    casacore::Matrix<bool>& flags);  
   // Guess (throws error because we don't yet solve for this)
   virtual void guessPar(VisBuffer& vb);
   virtual void guessPar() {pointPar_=0;}
   
   virtual casacore::Cube<casacore::Complex>& solvePar() {return pointPar_;}
   virtual void setRPar(casacore::Cube<casacore::Complex>& val) {pointPar_.resize(val.shape());pointPar_=val;}
-  virtual void setRPar(casacore::Double val) {pointPar_=val;}
+  virtual void setRPar(double val) {pointPar_=val;}
   
   //  virtual void keep(const casacore::Int& slot);
 
-  virtual casacore::Bool normalizable() { return false; };
+  virtual bool normalizable() { return false; };
 
   //  virtual BaseCalSet& cs() {return *cs_;};
-  virtual void keep(const casacore::Int& slot);
+  virtual void keep(const int& slot);
   
   inline virtual CalSet<casacore::Complex>& cs() {return *cs_;};
 
-  virtual void inflate(const casacore::Vector<casacore::Int>& nChan,
-		       const casacore::Vector<casacore::Int>& startChan,
-		       const casacore::Vector<casacore::Int>& nSlot);
+  virtual void inflate(const casacore::Vector<int>& nChan,
+		       const casacore::Vector<int>& startChan,
+		       const casacore::Vector<int>& nSlot);
   void initSolve(VisSet& vs);
   void initSolvePar();
   void store();
-  void store(const casacore::String& table,const casacore::Bool& append);
-  casacore::Bool verifyForSolve(VisBuffer& vb);
+  void store(const casacore::String& table,const bool& append);
+  bool verifyForSolve(VisBuffer& vb);
   virtual void postSolveMassage(const VisBuffer&);
   virtual void selfGatherAndSolve(VisSet& vs,VisEquation& ve);
-  virtual casacore::Bool useGenericGatherForSolve() { return false; };
-  virtual casacore::Float printFraction(const casacore::Int& /*nSlots*/) {return 0.1;};
-  casacore::Array<casacore::Complex> getOffsets(const casacore::Int& spw) {return cs().par(spw);}
-  casacore::Array<casacore::Double> getTime(const casacore::Int& spw) {return cs().time(spw);}
-  void nearest(const casacore::Double time, casacore::Array<casacore::Complex>& vals);
+  virtual bool useGenericGatherForSolve() { return false; };
+  virtual float printFraction(const int& /*nSlots*/) {return 0.1;};
+  casacore::Array<casacore::Complex> getOffsets(const int& spw) {return cs().par(spw);}
+  casacore::Array<double> getTime(const int& spw) {return cs().time(spw);}
+  void nearest(const double time, casacore::Array<casacore::Complex>& vals);
   void printRPar();  
 
-  void setByPassMode(casacore::Int& b) {byPass_p = b;}
+  void setByPassMode(int& b) {byPass_p = b;}
   void getAvgVB(VisIter& vi, VisEquation& ve, VisBuffer& vb);
 protected:
 
   // EP has a pair of real parameters per feed
-  virtual casacore::Int nPar() { return 4; };
+  virtual int nPar() { return 4; };
 
   // Jones matrix elements are NOT trivial
-  virtual casacore::Bool trivialJonesElem() { return false; };
+  virtual bool trivialJonesElem() { return false; };
 
   // Fill-in a complex grid with the image values in prepration for 
   // computing it's FT
   virtual void makeComplexGrid(casacore::TempImage<casacore::Complex>& Grid, 
-					casacore::PagedImage<casacore::Float>& ModelImage,
+					casacore::PagedImage<float>& ModelImage,
 					VisBuffer& vb);
-  void printActivity(const casacore::Int slotNo, const casacore::Int fieldId, const casacore::Int spw, const casacore::Int nSolutions);
+  void printActivity(const int slotNo, const int fieldId, const int spw, const int nSolutions);
   //  inline virtual CalSet<casacore::Float> cs() {return *cs_;}
 
-  void reformVisibilities(const VisBuffer& vb, const casacore::Int whichChan, const casacore::Int whichPol,
-			  casacore::Array<casacore::Complex>& visArray, casacore::Array<casacore::Float>& visWts);
+  void reformVisibilities(const VisBuffer& vb, const int whichChan, const int whichPol,
+			  casacore::Array<casacore::Complex>& visArray, casacore::Array<float>& visWts);
 
-  casacore::Int getRefAnt(const casacore::Array<casacore::Float>& visWts);
+  int getRefAnt(const casacore::Array<float>& visWts);
 private:
 
   // Local casacore::Matrix for referencing pointing pars in a convenient way
@@ -185,11 +185,11 @@ private:
   //  casacore::Array<casacore::Float> azOff, elOff;
   casacore::TempImage<casacore::Complex> targetVisModel_;
   CalSet<casacore::Complex> *cs_;
-  casacore::Double maxTimePerSolution, minTimePerSolution, avgTimePerSolution;
+  double maxTimePerSolution, minTimePerSolution, avgTimePerSolution;
   casacore::Timer timer;
-  casacore::Vector<casacore::Int> polMap_p;
-  casacore::Float tolerance_p, gain_p;
-  casacore::Int niter_p,byPass_p;
+  casacore::Vector<int> polMap_p;
+  float tolerance_p, gain_p;
+  int niter_p,byPass_p;
   casacore::String modelImageName_p;
 };
 

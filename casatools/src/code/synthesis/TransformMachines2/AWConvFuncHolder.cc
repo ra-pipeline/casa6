@@ -116,9 +116,9 @@ AWConvFuncHolder& AWConvFuncHolder::operator=(const AWConvFuncHolder& other) {
   }
   return *this;
 }
-bool AWConvFuncHolder::addConvFunc(const casacore::Vector<casacore::Double>& freqs, const casacore::Vector<Double>& wVals,  const casacore::Double& paMax) {
+bool AWConvFuncHolder::addConvFunc(const casacore::Vector<double>& freqs, const casacore::Vector<double>& wVals,  const double& paMax) {
   
-  Vector<Double> freqsToCalc;
+  Vector<double> freqsToCalc;
  if (freqVals_p.nelements() == 0) {
    freqVals_p = freqs;
    freqsToCalc = freqs;
@@ -142,7 +142,7 @@ bool AWConvFuncHolder::addConvFunc(const casacore::Vector<casacore::Double>& fre
  }
  else{
    cerr << "paMax " << paMax << " painc " << painc_p << endl;
-   Vector<Double> pavals(int(std::ceil(2 * paMax / painc_p)));
+   Vector<double> pavals(int(std::ceil(2 * paMax / painc_p)));
    // setting pavals from -paMax to paMax
    for (uint k = 0; k < pavals.nelements(); ++k)
      pavals[k] = double(k) * painc_p - paMax;
@@ -167,7 +167,7 @@ bool AWConvFuncHolder::addConvFunc(const casacore::Vector<casacore::Double>& fre
     calcCsys_p = outcsys_p;
     Array<Complex> aWConv;
     Array<Complex> aWwtconv;
-    Matrix<Int> awSupport;
+    Matrix<int> awSupport;
     a.makeAWConvFunc(aWConv, aWwtconv, calcCsys_p, awSupport, calcNpix_p,
                      freqsToCalc, wVals_p, dosquint_p, paVals_p[k],
                      isSingleField_p);
@@ -178,8 +178,8 @@ bool AWConvFuncHolder::addConvFunc(const casacore::Vector<casacore::Double>& fre
     if (k == 0 && paVals_p.nelements() > 1) {
       IPosition shp = convFunc_p.shape();
       shp[4] = wVals.nelements() * paVals_p.nelements();
-      Double memAmt = Double(shp.product()) * 16.0;
-      Double memAvl = Double(HostInfo::memoryFree()) * 1024.0;
+      double memAmt = double(shp.product()) * 16.0;
+      double memAvl = double(HostInfo::memoryFree()) * 1024.0;
       //cerr << "Memory needed " << memAmt << " available " << memAvl << endl;
       if (memAmt > 0.8 * memAvl) {
         throw(AipsError(
@@ -193,8 +193,8 @@ bool AWConvFuncHolder::addConvFunc(const casacore::Vector<casacore::Double>& fre
 
  return true;;
 }
-void AWConvFuncHolder::appendConvFuncs(const Array<Complex>& awConv,  const Array<Complex>& aWwtConv,  const Matrix<Int>& awsupport,  const Vector<Double>& newFreqs,  const Double paVal, const int startrow) {
-  Int nfreqs = awConv.shape()[3];
+void AWConvFuncHolder::appendConvFuncs(const Array<Complex>& awConv,  const Array<Complex>& aWwtConv,  const Matrix<int>& awsupport,  const Vector<double>& newFreqs,  const double paVal, const int startrow) {
+  int nfreqs = awConv.shape()[3];
   // Make sure the polVals are in the stokes used in making convfun
   polVals_p.resize(4);
   // for now antpairVals are for all pair of possible antenna combination
@@ -209,43 +209,43 @@ void AWConvFuncHolder::appendConvFuncs(const Array<Complex>& awConv,  const Arra
      throw(AipsError("Not implemented appending different freqs yet to conv"));
   }
   else{
-    freqVals_p.resize(freqVals_p.nelements()+nfreqs,  True);
+    freqVals_p.resize(freqVals_p.nelements()+nfreqs,  true);
     freqVals_p(blc, trc) = newFreqs;
   }
-  Int indPA = -1;
+  int indPA = -1;
   for (uint k = 0; k < paVals_p.nelements(); ++k) {
    if (fabs(paVal-paVals_p[k]) < 1e-4)
      indPA = k;
   }
   if (indPA <0) {
-    paVals_p.resize(paVals_p.nelements()+1,  True);
+    paVals_p.resize(paVals_p.nelements()+1,  true);
     indPA =  paVals_p.nelements()-1;
    paVals_p[indPA] = paVal;
    
   }
   blc[0] = rowAxisPAVals_p.nelements();
   trc[0] = blc[0]+wVals_p.nelements()-1;
-  rowAxisPAVals_p.resize(trc[0]+1,  True);
+  rowAxisPAVals_p.resize(trc[0]+1,  true);
   rowAxisPAVals_p(blc,  trc).set(indPA);
-  rowAxisWVals_p.resize(trc[0]+1,  True);
-  Vector<Int> waxis(wVals_p.nelements());
+  rowAxisWVals_p.resize(trc[0]+1,  true);
+  Vector<int> waxis(wVals_p.nelements());
   indgen(waxis);
   rowAxisWVals_p(blc, trc) = waxis;
   //cerr << "rowAxisWVals " << rowAxisWVals_p << endl;
-  rowAxisAntennaPair_p.resize(trc[0] + 1, True);
+  rowAxisAntennaPair_p.resize(trc[0] + 1, true);
   rowAxisAntennaPair_p(blc, trc).set(0);
   /// Let us rescale convolution function to match nx, ny and incr of image that makes 
   /// uvgrid
   //cerr << "npixes " << nx_p << "   " << calcNpix_p << " incrs "
   //     << outcsys_p.increment()[0] << "   " << calcCsys_p.increment()[0] << endl;
-  Float fovRatioX = fabs(calcCsys_p.increment()(0) * Float(calcNpix_p) /
+  float fovRatioX = fabs(calcCsys_p.increment()(0) * float(calcNpix_p) /
                          outcsys_p.increment()(0)) /
-                    Float(nx_p);
-  Float fovRatioY=fabs(calcCsys_p.increment()(1)*Float(calcNpix_p)/outcsys_p.increment()(1))/Float(ny_p);
+                    float(nx_p);
+  float fovRatioY=fabs(calcCsys_p.increment()(1)*float(calcNpix_p)/outcsys_p.increment()(1))/float(ny_p);
   
   //cerr << "####FovRatio X, Y  " << fovRatioX << "   " << fovRatioY << endl;
-  Float factorX = Float(oversamp_p)/fovRatioX;
-  Float factorY = Float(oversamp_p)/fovRatioY;
+  float factorX = float(oversamp_p)/fovRatioX;
+  float factorY = float(oversamp_p)/fovRatioY;
   // cerr <<  "factors " <<  factorX <<  "   " <<  factorY <<  "nx,  ny" << nx_p
   // << "   " << ny_p << " calcNpix " << calcNpix_p << " oversamp " <<
   // oversamp_p << endl;
@@ -266,7 +266,7 @@ void AWConvFuncHolder::appendConvFuncs(const Array<Complex>& awConv,  const Arra
     newWtConv = m.resampleViaFFT(aWwtConv,  factorX, factorY);
   }
   //cerr << "Shape after " << newAWConv.shape() << endl;
-  Float correcfac =
+  float correcfac =
       float(awConv.shape()(0) * awConv.shape()(1) * oversamp_p * oversamp_p) /
       float(newAWConv.shape()(0) * newAWConv.shape()(1));
 
@@ -290,7 +290,7 @@ void AWConvFuncHolder::appendConvFuncs(const Array<Complex>& awConv,  const Arra
   //cerr << "convFunc nelements " << convFunc_p.nelements() << endl;
   if (convFunc_p.nelements() == 0) {
 
-    Int npix = min(newAWConv.shape()[0], newAWConv.shape()[1]);
+    int npix = min(newAWConv.shape()[0], newAWConv.shape()[1]);
     //cerr << "####npix " << npix << " " << 2*max(awsupport)*oversamp_p << " oversamp " << oversamp_p << endl;
     if(npix < (2*max(awsupport+1)*oversamp_p)){
       npix=2*(max(awsupport)+1)*oversamp_p;
@@ -337,14 +337,14 @@ void AWConvFuncHolder::appendConvFuncs(const Array<Complex>& awConv,  const Arra
     }
       // asumming same freqs for now
       newshp(4) = startrow + awConv.shape()(4);
-    Int npix = min(newAWConv.shape()[0],  newAWConv.shape()[1]);
+    int npix = min(newAWConv.shape()[0],  newAWConv.shape()[1]);
     if (npix <= newshp[0]) {
       IPosition blcadded(5, 0, 0, 0, 0, startrow);
       IPosition trcadded = newshp - 1;
       
       if(convFunc_p.shape()(4)< newshp[4]){
-        convFunc_p.resize(newshp, True);  
-        wgtConvFunc_p.resize(newshp, True);
+        convFunc_p.resize(newshp, true);  
+        wgtConvFunc_p.resize(newshp, true);
       }
       convFunc_p(blcadded, trcadded).set(0.0);
       wgtConvFunc_p(blcadded, trcadded).set(0.0);
@@ -363,8 +363,8 @@ void AWConvFuncHolder::appendConvFuncs(const Array<Complex>& awConv,  const Arra
         npix=newshp[0];
       IPosition trcadded = newshp-1;
       if (convFunc_p.shape()(4) < newshp[4]) {
-        convFunc_p.resize(newshp, True);
-        wgtConvFunc_p.resize(newshp, True);
+        convFunc_p.resize(newshp, true);
+        wgtConvFunc_p.resize(newshp, true);
       }
       convFunc_p(blcadded, trcadded) =
           MathUtils::getMiddle(newAWConv, npix, npix);
@@ -386,10 +386,10 @@ Array<Complex>& AWConvFuncHolder::getWeightConvFunc() {
   return wgtConvFunc_p;
   
 }
-Vector<Int> AWConvFuncHolder::getConvSizes() {
+Vector<int> AWConvFuncHolder::getConvSizes() {
   return convSizes_p;
 }
-Vector<Int> AWConvFuncHolder::getConvSupports() {
+Vector<int> AWConvFuncHolder::getConvSupports() {
   
  return convSupport_p; 
 }
@@ -400,9 +400,9 @@ void AWConvFuncHolder::resetHPGConvFuncs(const vi::VisBuffer2 &vb){
   // A given set for hph will hold all w's
   wValsHPG_p.resize();
   wValsHPG_p = wVals_p;
-  freqValsHPG_p.resize(freqVals_p.nelements(), False);
-  Double fmin = min(vb.getFrequencies(0));
-  Double fmax = max(vb.getFrequencies(0));
+  freqValsHPG_p.resize(freqVals_p.nelements(), false);
+  double fmin = min(vb.getFrequencies(0));
+  double fmax = max(vb.getFrequencies(0));
   uint indx = 0;
   vector<bool> usedfreq(freqVals_p.nelements());
   std::fill(usedfreq.begin(), usedfreq.end(), false);
@@ -417,7 +417,7 @@ void AWConvFuncHolder::resetHPGConvFuncs(const vi::VisBuffer2 &vb){
     
   }
   if(indx==0){ //some single channel spw will do this
-    Double diffFreq=1e40;
+    double diffFreq=1e40;
     for (uint k = 0; k < freqVals_p.nelements(); ++k) {
       if(abs(fmax-freqVals_p[k]) < diffFreq){
         diffFreq=abs(fmax-freqVals_p[k]);
@@ -436,7 +436,7 @@ void AWConvFuncHolder::resetHPGConvFuncs(const vi::VisBuffer2 &vb){
     indx=1;
 
   }
-  freqValsHPG_p.resize(indx, True);
+  freqValsHPG_p.resize(indx, true);
   IPosition cshap = convFunc_p.shape();
   cshap[3] = indx;
   wgtConvFuncHPG_p.resize(cshap);
@@ -467,43 +467,43 @@ void AWConvFuncHolder::resetHPGConvFuncs(const vi::VisBuffer2 &vb){
 }
 
 /////////////////////
-void AWConvFuncHolder::getConvFuncs(Vector<Int> &polMap, Vector<Int> &chanMap,
-                                    Vector<Int> &rowMap,
+void AWConvFuncHolder::getConvFuncs(Vector<int> &polMap, Vector<int> &chanMap,
+                                    Vector<int> &rowMap,
                                     Array<Complex> &convFunc,
                                     Array<Complex> &wgtConvFunc,
                                     const vi::VisBuffer2 &vb,
-                                    const Matrix<Double> &rotuvw,
-                                    const Vector<Double> & interpFreqs,
-                                    const Bool predictMode, 
+                                    const Matrix<double> &rotuvw,
+                                    const Vector<double> & interpFreqs,
+                                    const bool predictMode, 
                                     const bool ispsf) {
 
-  Vector<Int> cmap;
-  Vector<Int> pmap;
-  Vector<Int> rmap;
+  Vector<int> cmap;
+  Vector<int> pmap;
+  Vector<int> rmap;
 
   getConvIndices(pmap, cmap, rmap, vb, rotuvw, interpFreqs, predictMode, ispsf);
   //cerr << "pmap "<< pmap << endl;
   //cerr << "MIN Max rmap" << min(rmap) << "  " << max(rmap) << endl;
-  std::vector<Int> pmapused = pmap.tovector();
+  std::vector<int> pmapused = pmap.tovector();
   {
     std::sort(pmapused.begin(), pmapused.end());
     auto last = std::unique(pmapused.begin(), pmapused.end());
     pmapused.erase(last, pmapused.end());
   }
-  std::vector<Int> cmapused = cmap.tovector();
+  std::vector<int> cmapused = cmap.tovector();
   {
     std::sort(cmapused.begin(), cmapused.end());
     auto last = std::unique(cmapused.begin(), cmapused.end());
     cmapused.erase(last, cmapused.end());
   }
-  std::vector<Int> rmapused = rmap.tovector();
+  std::vector<int> rmapused = rmap.tovector();
   {
     std::sort(rmapused.begin(), rmapused.end());
     auto last = std::unique(rmapused.begin(), rmapused.end());
     rmapused.erase(last, rmapused.end());
   }
   {
-    vector<Int> cpRmapUsed = rmapused;
+    vector<int> cpRmapUsed = rmapused;
 
     // lets move the -ve values to the end  -ve means -w which means we have to
     // conjugate the plane
@@ -581,8 +581,8 @@ void AWConvFuncHolder::getConvFuncs(Vector<Int> &polMap, Vector<Int> &chanMap,
 
 //////////////////////  
 
-void AWConvFuncHolder::getConvIndices(Vector<Int>& polMap, Vector<Int>& chanMap, Vector<Int>& rowMap,  const vi::VisBuffer2& vb, const Matrix<Double>& rotuvw, const Vector<Double>& interpFreqs, 
-  const Bool predictMode, const bool ispsf) {
+void AWConvFuncHolder::getConvIndices(Vector<int>& polMap, Vector<int>& chanMap, Vector<int>& rowMap,  const vi::VisBuffer2& vb, const Matrix<double>& rotuvw, const Vector<double>& interpFreqs, 
+  const bool predictMode, const bool ispsf) {
   // Lets do the polmap
   Vector<Stokes::StokesTypes> visPolMap(vb.getCorrelationTypesSelected());
   polMap.resize(visPolMap.nelements());
@@ -600,10 +600,10 @@ void AWConvFuncHolder::getConvIndices(Vector<Int>& polMap, Vector<Int>& chanMap,
   // Lets do chanMap
   chanMap.resize(interpFreqs.nelements());
   chanMap.set(-1);
-  Vector<Double>visFreq = interpFreqs;
+  Vector<double>visFreq = interpFreqs;
   for (uint k = 0; k < chanMap.nelements(); ++k) {
-    Double minDiff = 1e40;
-    Int indexF = -1;
+    double minDiff = 1e40;
+    int indexF = -1;
     for (uint j = 0; j < freqVals_p.nelements(); ++j) {
       if (fabs(freqVals_p[j] -visFreq[k]) < minDiff) {
         minDiff = fabs(freqVals_p[j] -visFreq[k]);
@@ -614,18 +614,18 @@ void AWConvFuncHolder::getConvIndices(Vector<Int>& polMap, Vector<Int>& chanMap,
         
   }
   // Now to the complicated rowMap
-  Vector<Int> antPairIndex(vb.nRows(), -1);
-  Vector<Int> wIndex(vb.nRows(), -1);
-  Vector<Int> paIndex(vb.nRows(), -1);
+  Vector<int> antPairIndex(vb.nRows(), -1);
+  Vector<int> wIndex(vb.nRows(), -1);
+  Vector<int> paIndex(vb.nRows(), -1);
   //Assuming pa is the same for this vb which is usually associated with time.
   // using utils.cc global function
-  Double paval = refim::getPA(vb);
+  double paval = refim::getPA(vb);
   if(predictMode){
     paval -= M_PI;
     paval = atan2(sin(paval), cos(paval));
   }
-  Int tmpPAInd = -1;
-  Double minDiff = 1e40;
+  int tmpPAInd = -1;
+  double minDiff = 1e40;
   for (uint k = 0; k <paVals_p.nelements(); ++k) {
     if (fabs(paval-paVals_p[k]) < minDiff) {
         tmpPAInd = k;
@@ -648,11 +648,11 @@ void AWConvFuncHolder::getConvIndices(Vector<Int>& polMap, Vector<Int>& chanMap,
          
       }
   }
-  Double invlamda = mean(vb.getFrequencies(0))/C::c;
+  double invlamda = mean(vb.getFrequencies(0))/C::c;
   for (uint k = 0; k < vb.nRows();++k) {
     minDiff = 1e40;
-    Int tmpWInd = -1;
-    Double w = ispsf ? 0 : rotuvw.row(2)[k] *invlamda;
+    int tmpWInd = -1;
+    double w = ispsf ? 0 : rotuvw.row(2)[k] *invlamda;
     for (uint j =0; j < wVals_p.nelements();++j ) {
       if (fabs(fabs(w)-wVals_p[j]) < minDiff) {
        minDiff = fabs(fabs(w)-wVals_p[j]);
@@ -676,10 +676,10 @@ void AWConvFuncHolder::getConvIndices(Vector<Int>& polMap, Vector<Int>& chanMap,
 }
 
 
-void AWConvFuncHolder::getConvIndicesHPG(Vector<Int> &polMap, Vector<Int> &chanMap,
-                                     Vector<Int> &rowMap,
+void AWConvFuncHolder::getConvIndicesHPG(Vector<int> &polMap, Vector<int> &chanMap,
+                                     Vector<int> &rowMap,
                                      const vi::VisBuffer2 &vb,
-                                     const Matrix<Double> &rotuvw) {
+                                     const Matrix<double> &rotuvw) {
   Vector<Stokes::StokesTypes> visPolMap(vb.getCorrelationTypesSelected());
   polMap.resize(visPolMap.nelements());
   //HPG is doing I single plane gridding
@@ -687,10 +687,10 @@ void AWConvFuncHolder::getConvIndicesHPG(Vector<Int> &polMap, Vector<Int> &chanM
   // Lets do chanMap 
   chanMap.resize(vb.nChannels());
   chanMap.set(-1);
-  Vector<Double> visFreq = vb.getFrequencies(0);
+  Vector<double> visFreq = vb.getFrequencies(0);
   for (uint k = 0; k < chanMap.nelements(); ++k) {
-    Double minDiff = 1e40;
-    Int indexF = -1;
+    double minDiff = 1e40;
+    int indexF = -1;
     for (uint j = 0; j < freqValsHPG_p.nelements(); ++j) {
       if (fabs(freqValsHPG_p[j] - visFreq[k]) < minDiff) {
         minDiff = fabs(freqValsHPG_p[j] - visFreq[k]);
@@ -700,12 +700,12 @@ void AWConvFuncHolder::getConvIndicesHPG(Vector<Int> &polMap, Vector<Int> &chanM
     chanMap[k] = indexF;
   }
   //As there is no PA or antenna pair to deal with HPG...windex should be rowMap
-  Vector<Int> wIndex(vb.nRows(), 0);
-  Double invlamda = mean(vb.getFrequencies(0)) / C::c;
+  Vector<int> wIndex(vb.nRows(), 0);
+  double invlamda = mean(vb.getFrequencies(0)) / C::c;
   for (uint k = 0; k < vb.nRows(); ++k) {
-    Double minDiff = 1e40;
-    Int tmpWInd = -1;
-    Double w = rotuvw.row(2)[k] * invlamda;
+    double minDiff = 1e40;
+    int tmpWInd = -1;
+    double w = rotuvw.row(2)[k] * invlamda;
     for (uint j = 0; j < wValsHPG_p.nelements(); ++j) {
       if (fabs(fabs(w) - wValsHPG_p[j]) < minDiff) {
         minDiff = fabs(fabs(w) - wValsHPG_p[j]);
@@ -719,9 +719,9 @@ void AWConvFuncHolder::getConvIndicesHPG(Vector<Int> &polMap, Vector<Int> &chanM
   //cerr << "FID " << vb.fieldId()(0) << " SPID " << vb.spectralWindows()(0) << " winDex " << wIndex << endl;
 }
 
-  Vector<Double> AWConvFuncHolder::getPointingPhaseShift(
+  Vector<double> AWConvFuncHolder::getPointingPhaseShift(
       const vi::VisBuffer2 &vb, bool usePointingTable) {
-    Bool hasValidPointing = False;
+    bool hasValidPointing = false;
     if (vbutil_p.use_count() == 0)
       vbutil_p = std::make_shared<VisBufferUtil>(vb);
     MDirection ant1PointVal;
@@ -762,15 +762,15 @@ void AWConvFuncHolder::getConvIndicesHPG(Vector<Int> &polMap, Vector<Int> &chanM
     
     }
     
-    Vector<Double> thePix(2);
+    Vector<double> thePix(2);
     dc.toPixel(thePix, dirOnImage);
     //shift from center
-    thePix(0) = thePix(0) - Double(nx_p / 2);
-    thePix(1) = thePix(1) - Double(ny_p / 2);
+    thePix(0) = thePix(0) - double(nx_p / 2);
+    thePix(1) = thePix(1) - double(ny_p / 2);
 
     //phase gradient per pixel to apply
-    thePix(0) = -thePix(0)*2.0*M_PI/Double(nx_p)/Double(oversamp_p);
-    thePix(1) = -thePix(1) * 2.0 * M_PI / Double(ny_p) / Double(oversamp_p);
+    thePix(0) = -thePix(0)*2.0*M_PI/double(nx_p)/double(oversamp_p);
+    thePix(1) = -thePix(1) * 2.0 * M_PI / double(ny_p) / double(oversamp_p);
     //cerr << std::setprecision(12) << "fid " << vb.fieldId()(0) << " POINT shift " << thePix << endl;
 
     return thePix;

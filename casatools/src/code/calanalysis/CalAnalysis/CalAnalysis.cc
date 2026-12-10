@@ -592,7 +592,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<uInt> CalAnalysis::field( void ) const {
+Vector<unsigned int> CalAnalysis::field( void ) const {
 
   // Copy the private variable containing the field numbers and return it
 
@@ -628,7 +628,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<uInt> CalAnalysis::antenna( void ) const {
+Vector<unsigned int> CalAnalysis::antenna( void ) const {
 
   // Return a copy of the private variable containing the antenna numbers
 
@@ -664,7 +664,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<uInt> CalAnalysis::antenna1( void ) const {
+Vector<unsigned int> CalAnalysis::antenna1( void ) const {
 
   // Copy the private variable containing the antenna 1 numbers and return it
 
@@ -700,7 +700,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<Int> CalAnalysis::antenna2( void ) const {
+Vector<int> CalAnalysis::antenna2( void ) const {
 
   // Copy the private variable containing the antenna 2 numbers and return it
 
@@ -736,7 +736,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<Double> CalAnalysis::time( void ) const {
+Vector<double> CalAnalysis::time( void ) const {
 
   // Copy the private variable containing the times and return it
 
@@ -810,7 +810,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-uInt CalAnalysis::numspw( void ) const {
+unsigned int CalAnalysis::numspw( void ) const {
 
   // Return the variable containing the number of spectral windows
 
@@ -848,7 +848,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<uInt> CalAnalysis::spw( void ) const {
+Vector<unsigned int> CalAnalysis::spw( void ) const {
 
   // Copy the private variable containing the spectral windows and return it
 
@@ -884,7 +884,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<uInt> CalAnalysis::numChannel( void ) const {
+Vector<unsigned int> CalAnalysis::numChannel( void ) const {
 
   // Copy the private variable containing the number of channels for each
   // spectral window and return it
@@ -921,16 +921,16 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<Vector<Double> > CalAnalysis::freq( void ) const {
+Vector<Vector<double> > CalAnalysis::freq( void ) const {
 
   // Copy the private variable containing the frequencies for each spectral
   // window and return it
 
-  uInt uiNumSPW = oSPWInfo.uiNumSPW;
+  unsigned int uiNumSPW = oSPWInfo.uiNumSPW;
 
-  Vector<Vector<Double> > freq( uiNumSPW );
+  Vector<Vector<double> > freq( uiNumSPW );
 
-  for ( uInt s=0; s<uiNumSPW; s++ ) {
+  for ( unsigned int s=0; s<uiNumSPW; s++ ) {
     freq[s] = oSPWInfo.oFrequency[s].copy();
   }
 
@@ -1067,7 +1067,7 @@ String CalAnalysis::msNameGet( const String& oTableName ) {
 
   // Get the associated MS name and return it
 
-  uInt uiIndex = oR.fieldNumber( String( "MSName" ) );
+  unsigned int uiIndex = oR.fieldNumber( String( "MSName" ) );
   String poMSName = RecordFieldPtr<String>(oR,uiIndex).get();
 
   return poMSName;
@@ -1152,7 +1152,7 @@ String CalAnalysis::visCalGet( const String& oTableName ) {
 
   // Get the visibility calibration type and return it
 
-  uInt uiIndex = oR.fieldNumber( String( "VisCal" ) );
+  unsigned int uiIndex = oR.fieldNumber( String( "VisCal" ) );
   String poVisCal = RecordFieldPtr<String>(oR,uiIndex).get();
 
   return poVisCal;
@@ -1240,7 +1240,7 @@ String CalAnalysis::parTypeGet( const String& oTableName ) {
 
   // Get the parameter column type and return it
 
-  uInt uiIndex = oR.fieldNumber( String( "ParType" ) );
+  unsigned int uiIndex = oR.fieldNumber( String( "ParType" ) );
   String poParType = RecordFieldPtr<String>(oR,uiIndex).get();
 
   return poParType;
@@ -1328,7 +1328,7 @@ String CalAnalysis::polBasisGet( const String& oTableName ) {
   // Get the polarization basis, make it upper case, keep only the initial
   // letter, and return it
 
-  uInt uiIndex = oR.fieldNumber( String( "PolBasis" ) );
+  unsigned int uiIndex = oR.fieldNumber( String( "PolBasis" ) );
   String poPolBasis = RecordFieldPtr<String>(oR,uiIndex).get();
 
   casacore::ToUpperCaseInPlace(poPolBasis);
@@ -1409,21 +1409,21 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<uInt> CalAnalysis::fieldGet( const String& oTableName ) {
+Vector<unsigned int> CalAnalysis::fieldGet( const String& oTableName ) {
 
   // Get the field numbers from the new format calibration table
 
   Table oTable( oTableName, Table::Old );
-  ScalarColumn<Int> oROSC( oTable, String("FIELD_ID") );
+  ScalarColumn<int> oROSC( oTable, String("FIELD_ID") );
 
-  Vector<Int> oFieldInt;
+  Vector<int> oFieldInt;
   oROSC.getColumn( oFieldInt, true );
 
-  Vector<Int> oFieldUnique;
-  unique<Int>(oFieldInt, oFieldUnique);
+  Vector<int> oFieldUnique;
+  unique<int>(oFieldInt, oFieldUnique);
 
-  Vector<uInt> field( oFieldUnique.nelements() );
-  convertArray<uInt,Int>( field, oFieldUnique );
+  Vector<unsigned int> field( oFieldUnique.nelements() );
+  convertArray<unsigned int,int>( field, oFieldUnique );
 
   return field;
 
@@ -1456,12 +1456,12 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-void CalAnalysis::fieldSet( const Vector<uInt>& oFieldIn ) {
+void CalAnalysis::fieldSet( const Vector<unsigned int>& oFieldIn ) {
 
   // Set the number of fields and fields and return
 
   uiNumField = oFieldIn.nelements();
-  oField = Vector<uInt>( oFieldIn.copy() );
+  oField = Vector<unsigned int>( oFieldIn.copy() );
 
   return;
 
@@ -1498,12 +1498,12 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Bool CalAnalysis::fieldCheck( const Vector<uInt>& oFieldIn,
-    Vector<uInt>& oFieldOut ) const {
+bool CalAnalysis::fieldCheck( const Vector<unsigned int>& oFieldIn,
+    Vector<unsigned int>& oFieldOut ) const {
 
   // Declare the success boolean
 
-  Bool success = false;
+  bool success = false;
 
 
   // Check the input field numbers and return the fixed field numbers
@@ -1513,11 +1513,11 @@ Bool CalAnalysis::fieldCheck( const Vector<uInt>& oFieldIn,
     return success;
   }
 
-  uInt uiNumFieldOut = 0;
+  unsigned int uiNumFieldOut = 0;
   oFieldOut.resize();
 
-  for ( uInt f=0; f<oFieldIn.nelements(); f++ ) {
-    if ( exists<uInt>( oFieldIn[f], oField ) ) {
+  for ( unsigned int f=0; f<oFieldIn.nelements(); f++ ) {
+    if ( exists<unsigned int>( oFieldIn[f], oField ) ) {
       uiNumFieldOut += 1;
       oFieldOut.resize( uiNumFieldOut, true );
       oFieldOut[uiNumFieldOut-1] = oFieldIn[f];
@@ -1568,19 +1568,19 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<uInt> CalAnalysis::antennaGet( const String& oTableName ) {
+Vector<unsigned int> CalAnalysis::antennaGet( const String& oTableName ) {
 
   // Create a temporary antenna subtable instance and get the number of antennas
   // (the number of rows)
 
   Table oTableAntenna( oTableName+"/ANTENNA", Table::Old );
-  uInt uiNumRow = oTableAntenna.nrow();
+  unsigned int uiNumRow = oTableAntenna.nrow();
 
 
   // Create the vector containing the antenna numbers and return it
 
-  Vector<uInt> antenna( uiNumRow );
-  indgen<uInt>( antenna, 0 );
+  Vector<unsigned int> antenna( uiNumRow );
+  indgen<unsigned int>( antenna, 0 );
 
   return antenna;
 
@@ -1615,12 +1615,12 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-void CalAnalysis::antennaSet( const Vector<uInt>& oAntennaIn ) {
+void CalAnalysis::antennaSet( const Vector<unsigned int>& oAntennaIn ) {
 
   // Set the number of antennas and antennas and return
 
   uiNumAntenna = oAntennaIn.nelements();
-  oAntenna = Vector<uInt>( oAntennaIn.copy() );
+  oAntenna = Vector<unsigned int>( oAntennaIn.copy() );
 
   return;
 
@@ -1656,21 +1656,21 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<uInt> CalAnalysis::antenna1Get( const String& oTableName ) {
+Vector<unsigned int> CalAnalysis::antenna1Get( const String& oTableName ) {
 
   // Get the antenna 1 numbers from the new format calibration table
 
   Table oTable( oTableName, Table::Old );
-  ScalarColumn<Int> oROSC( oTable, String("ANTENNA1") );
+  ScalarColumn<int> oROSC( oTable, String("ANTENNA1") );
 
-  Vector<Int> oAntenna1Int;
+  Vector<int> oAntenna1Int;
   oROSC.getColumn( oAntenna1Int, true );
 
-  Vector<Int> oAntenna1Unique;
-  unique<Int>(oAntenna1Int, oAntenna1Unique);
+  Vector<int> oAntenna1Unique;
+  unique<int>(oAntenna1Int, oAntenna1Unique);
 
-  Vector<uInt> antenna1( oAntenna1Unique.nelements() );
-  convertArray<uInt,Int>( antenna1, oAntenna1Unique );
+  Vector<unsigned int> antenna1( oAntenna1Unique.nelements() );
+  convertArray<unsigned int,int>( antenna1, oAntenna1Unique );
 
   return antenna1;
 
@@ -1704,12 +1704,12 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-void CalAnalysis::antenna1Set( const Vector<uInt>& oAntenna1In ) {
+void CalAnalysis::antenna1Set( const Vector<unsigned int>& oAntenna1In ) {
 
   // Set the number of antenna 1 and antenna 1 numbers and return
 
   uiNumAntenna1 = oAntenna1In.nelements();
-  oAntenna1 = Vector<uInt>( oAntenna1In.copy() );
+  oAntenna1 = Vector<unsigned int>( oAntenna1In.copy() );
 
   return;
 
@@ -1751,12 +1751,12 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Bool CalAnalysis::antenna1Check( const Vector<uInt>& oAntenna1In,
-    Vector<uInt>& oAntenna1Out ) const {
+bool CalAnalysis::antenna1Check( const Vector<unsigned int>& oAntenna1In,
+    Vector<unsigned int>& oAntenna1Out ) const {
 
   // Declare the success boolean
 
-  Bool success(false);
+  bool success(false);
 
 
   // Check the input antenna 1 numbers and return the fixed antenna 1 numbers
@@ -1766,11 +1766,11 @@ Bool CalAnalysis::antenna1Check( const Vector<uInt>& oAntenna1In,
     return success;
   }
 
-  uInt uiNumAntenna1Out = 0;
+  unsigned int uiNumAntenna1Out = 0;
   oAntenna1Out.resize();
 
-  for ( uInt a=0; a<oAntenna1In.nelements(); a++ ) {
-    if ( exists<uInt>( oAntenna1In[a], oAntenna1 ) ) {
+  for ( unsigned int a=0; a<oAntenna1In.nelements(); a++ ) {
+    if ( exists<unsigned int>( oAntenna1In[a], oAntenna1 ) ) {
       uiNumAntenna1Out += 1;
       oAntenna1Out.resize( uiNumAntenna1Out, true );
       oAntenna1Out[uiNumAntenna1Out-1] = oAntenna1In[a];
@@ -1821,21 +1821,21 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<Int> CalAnalysis::antenna2Get( const String& oTableName ) {
+Vector<int> CalAnalysis::antenna2Get( const String& oTableName ) {
 
   // Get the antenna 2 numbers from the new format calibration table
 
   Table oTable( oTableName, Table::Old );
-  ScalarColumn<Int> oROSC( oTable, String("ANTENNA2") );
+  ScalarColumn<int> oROSC( oTable, String("ANTENNA2") );
 
-  Vector<Int> oAntenna2Int;
+  Vector<int> oAntenna2Int;
   oROSC.getColumn( oAntenna2Int, true );
 
 
-  Vector<Int> uniqueA2;
-  unique<Int>(oAntenna2Int, uniqueA2);
+  Vector<int> uniqueA2;
+  unique<int>(oAntenna2Int, uniqueA2);
 
-  Vector<Int> antenna2( uniqueA2 );
+  Vector<int> antenna2( uniqueA2 );
 
   return antenna2;
 
@@ -1869,12 +1869,12 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-void CalAnalysis::antenna2Set( const Vector<Int>& oAntenna2In ) {
+void CalAnalysis::antenna2Set( const Vector<int>& oAntenna2In ) {
 
   // Set the number of antenna 2 and antenna 2 numbers and return
 
   uiNumAntenna2 = oAntenna2In.nelements();
-  oAntenna2 = Vector<Int>( oAntenna2In.copy() );
+  oAntenna2 = Vector<int>( oAntenna2In.copy() );
 
   return;
 
@@ -1914,12 +1914,12 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Bool CalAnalysis::antenna2Check( const Vector<Int>& oAntenna2In,
-    Vector<Int>& oAntenna2Out ) const {
+bool CalAnalysis::antenna2Check( const Vector<int>& oAntenna2In,
+    Vector<int>& oAntenna2Out ) const {
 
   // Declare the success boolean
 
-  Bool success( false );
+  bool success( false );
 
 
   // Check the input antenna 1 numbers and return the fixed antenna 1 numbers
@@ -1929,11 +1929,11 @@ Bool CalAnalysis::antenna2Check( const Vector<Int>& oAntenna2In,
     return success;
   }
 
-  uInt uiNumAntenna2Out = 0;
+  unsigned int uiNumAntenna2Out = 0;
   oAntenna2Out.resize();
 
-  for ( uInt a=0; a<oAntenna2In.nelements(); a++ ) {
-    if ( oAntenna2In[a] == -1 || exists<Int>( oAntenna2In[a], oAntenna2 ) ) {
+  for ( unsigned int a=0; a<oAntenna2In.nelements(); a++ ) {
+    if ( oAntenna2In[a] == -1 || exists<int>( oAntenna2In[a], oAntenna2 ) ) {
       uiNumAntenna2Out += 1;
       oAntenna2Out.resize( uiNumAntenna2Out, true );
       oAntenna2Out[uiNumAntenna2Out-1] = oAntenna2In[a];
@@ -1983,21 +1983,21 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<Double> CalAnalysis::timeGet( const String& oTableName ) {
+Vector<double> CalAnalysis::timeGet( const String& oTableName ) {
 
   // Create a temporary new format calibration table instance
 
   Table oTable( oTableName, Table::Old );
-  ScalarColumn<Double> oROSC( oTable, String("TIME") );
+  ScalarColumn<double> oROSC( oTable, String("TIME") );
 
 
   // Get the sorted and unique time stamps
 
-  Vector<Double> oTimeTemp;
+  Vector<double> oTimeTemp;
   oROSC.getColumn( oTimeTemp, true );
 
-  Vector<Double> timev( 0 );
-  unique<Double>( oTimeTemp, timev );
+  Vector<double> timev( 0 );
+  unique<double>( oTimeTemp, timev );
 
 
   // Return the time stamps
@@ -2033,12 +2033,12 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-void CalAnalysis::timeSet( const Vector<Double>& oTimeIn ) {
+void CalAnalysis::timeSet( const Vector<double>& oTimeIn ) {
 
   // Set the number of times and times and return
 
   uiNumTime = oTimeIn.nelements();
-  oTime = Vector<Double>( oTimeIn.copy() );
+  oTime = Vector<double>( oTimeIn.copy() );
 
   return;
 
@@ -2080,13 +2080,13 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Bool CalAnalysis::timeCheck( const Double& dStartTimeIn,
-    const Double& dStopTimeIn, Double& dStartTimeOut, Double& dStopTimeOut,
-    Vector<Double>& oTimeOut ) const {
+bool CalAnalysis::timeCheck( const double& dStartTimeIn,
+    const double& dStopTimeIn, double& dStartTimeOut, double& dStopTimeOut,
+    Vector<double>& oTimeOut ) const {
 
   // Declare the success boolean
 
-  Bool success( false );
+  bool success( false );
 
 
   // Check the start and stop times
@@ -2109,10 +2109,10 @@ Bool CalAnalysis::timeCheck( const Double& dStartTimeIn,
 
   // Get the unique time values and the new start and stop times
 
-  uInt uiNumTimeOut = 0;
+  unsigned int uiNumTimeOut = 0;
   oTimeOut.resize();
 
-  for ( uInt t=0; t<uiNumTime; t++ ) {
+  for ( unsigned int t=0; t<uiNumTime; t++ ) {
     if ( oTime[t] >= dStartTimeIn && oTime[t] <= dStopTimeIn ) {
       oTimeOut.resize( ++uiNumTimeOut, true );
       oTimeOut[uiNumTimeOut-1] = oTime[t];
@@ -2177,11 +2177,11 @@ Vector<String> CalAnalysis::feedGet( const String& oTableName ) {
 
   Table oTable( oTableName, Table::Old );
 
-  Array<Float> oParamErrCell0;
+  Array<float> oParamErrCell0;
 
   try {
 
-    ArrayColumn<Float> oROAC( oTable, String("PARAMERR") );
+    ArrayColumn<float> oROAC( oTable, String("PARAMERR") );
 
     oParamErrCell0.resize( oROAC(0).shape() );
     oParamErrCell0 = oROAC( 0 );
@@ -2195,7 +2195,7 @@ Vector<String> CalAnalysis::feedGet( const String& oTableName ) {
 
   // Set the feeds
 
-  uInt uiNumFeedTemp = oParamErrCell0.shape()[0];
+  unsigned int uiNumFeedTemp = oParamErrCell0.shape()[0];
   Vector<String> feed( uiNumFeedTemp, "" );
 
   if ( uiNumFeedTemp == 1 ) {
@@ -2292,12 +2292,12 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Bool CalAnalysis::feedCheck( const Vector<String>& oFeedIn,
+bool CalAnalysis::feedCheck( const Vector<String>& oFeedIn,
     Vector<String>& oFeedOut ) const {
 
   // Declare the success boolean
 
-  Bool success( false );
+  bool success( false );
 
 
   // Check the input feed values
@@ -2307,10 +2307,10 @@ Bool CalAnalysis::feedCheck( const Vector<String>& oFeedIn,
     return success;
   }
 
-  uInt uiNumFeedOut = 0;
+  unsigned int uiNumFeedOut = 0;
   oFeedOut.resize();
 
-  for ( uInt f=0; f<oFeedIn.nelements(); f++ ) {
+  for ( unsigned int f=0; f<oFeedIn.nelements(); f++ ) {
     if ( exists<String>( oFeedIn[f], oFeed ) ) {
       uiNumFeedOut += 1;
       oFeedOut.resize( uiNumFeedOut, true );
@@ -2496,12 +2496,12 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Bool CalAnalysis::statsCheckInput( const CalAnalysis::INPUT& oInputIn,
+bool CalAnalysis::statsCheckInput( const CalAnalysis::INPUT& oInputIn,
     CalAnalysis::INPUT& oInputOut ) {
 
   // Declare the success boolean
 
-  Bool success( false );
+  bool success( false );
 
 
   // Check the fields and create a new field vector
@@ -2533,7 +2533,7 @@ Bool CalAnalysis::statsCheckInput( const CalAnalysis::INPUT& oInputIn,
 
   // Check the time range and create the corresponding time vector
 
-  Bool bTimeCheck = timeCheck( oInputIn.dStartTime, oInputIn.dStopTime,
+  bool bTimeCheck = timeCheck( oInputIn.dStartTime, oInputIn.dStopTime,
       oInputOut.dStartTime, oInputOut.dStopTime, oInputOut.oTime );
 
   if ( !bTimeCheck ) {
@@ -2556,13 +2556,13 @@ Bool CalAnalysis::statsCheckInput( const CalAnalysis::INPUT& oInputIn,
 
   // Check the spectral window info and create the frequency vector
 
-  Vector<uInt> oSPWOld( oInputIn.oSPW );
-  Vector<Vector<uInt> > oChannelOld( oInputIn.oChannel );
+  Vector<unsigned int> oSPWOld( oInputIn.oSPW );
+  Vector<Vector<unsigned int> > oChannelOld( oInputIn.oChannel );
 
-  Vector<uInt> oSPWNew;
-  Vector<Vector<uInt> > oChannelNew;
+  Vector<unsigned int> oSPWNew;
+  Vector<Vector<unsigned int> > oChannelNew;
 
-  Bool bSPWCheck = oSPWInfo.spwInfoCheck( oInputIn.oSPW, oInputIn.oChannel,
+  bool bSPWCheck = oSPWInfo.spwInfoCheck( oInputIn.oSPW, oInputIn.oChannel,
       oInputOut.oSPW, oInputOut.oChannel );
 
   if ( !bSPWCheck ) {
@@ -2697,22 +2697,22 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Bool CalAnalysis::getGroup( const NewCalTable& oNCT,
-    const CalAnalysis::INPUT& oInput, Vector<uInt>& oFieldGroup,
-    Vector<uInt>& oAntenna1Group, Vector<Int>& oAntenna2Group,
-    Vector<Vector<Double> >& oTimeUniqueGroup,
-    Vector<Vector<Double> >& oFreqGroup, Vector<Cube<DComplex> >& oCParamGroup,
-    Vector<Cube<Double> >& oFParamGroup, Vector<Cube<Double> >& oParamErrGroup,
-    Vector<Cube<Bool> >& oFlagGroup ) const {
+bool CalAnalysis::getGroup( const NewCalTable& oNCT,
+    const CalAnalysis::INPUT& oInput, Vector<unsigned int>& oFieldGroup,
+    Vector<unsigned int>& oAntenna1Group, Vector<int>& oAntenna2Group,
+    Vector<Vector<double> >& oTimeUniqueGroup,
+    Vector<Vector<double> >& oFreqGroup, Vector<Cube<DComplex> >& oCParamGroup,
+    Vector<Cube<double> >& oFParamGroup, Vector<Cube<double> >& oParamErrGroup,
+    Vector<Cube<bool> >& oFlagGroup ) const {
 
   // Declare the success boolean
 
-  Bool success( false );
+  bool success( false );
 
 
   // Get the selected rows
 
-  Vector<uInt> oRowSelect;
+  Vector<unsigned int> oRowSelect;
 
   if ( !rowSelect( oNCT, oInput, oRowSelect ) ) {
     LogIO log( LogOrigin( "CalAnalysis", "getGroup()", WHERE ) );
@@ -2725,14 +2725,14 @@ Bool CalAnalysis::getGroup( const NewCalTable& oNCT,
   // Group the selected rows according to unique combinations of field, antenna
   // 1, and antenna 2
 
-  Vector<Vector<uInt> > oRowGroup;
+  Vector<Vector<unsigned int> > oRowGroup;
 
-  Vector<Vector<uInt> > oSPWGroup;
-  Vector<Vector<uInt> > oSPWUniqueGroup;
+  Vector<Vector<unsigned int> > oSPWGroup;
+  Vector<Vector<unsigned int> > oSPWUniqueGroup;
 
-  Vector<Vector<Double> > oTimeGroup;
+  Vector<Vector<double> > oTimeGroup;
 
-  Bool bRowGroup = rowGroup( oNCT, oRowSelect, oRowGroup, oFieldGroup,
+  bool bRowGroup = rowGroup( oNCT, oRowSelect, oRowGroup, oFieldGroup,
     oAntenna1Group, oAntenna2Group, oSPWGroup, oSPWUniqueGroup, oTimeGroup,
     oTimeUniqueGroup );
 
@@ -2747,7 +2747,7 @@ Bool CalAnalysis::getGroup( const NewCalTable& oNCT,
   // Get the frequency vector, start channel vector, and relative channel vector
   // for each group
 
-  Bool bFreqGroup = freqGroup( oInput, oSPWUniqueGroup, oFreqGroup );
+  bool bFreqGroup = freqGroup( oInput, oSPWUniqueGroup, oFreqGroup );
 
   if ( !bFreqGroup ) {
     LogIO log( LogOrigin( "CalAnalysis", "getGroup()", WHERE ) );
@@ -2759,7 +2759,7 @@ Bool CalAnalysis::getGroup( const NewCalTable& oNCT,
 
   // Get the cubes for each group
 
-  Bool bCubeGroup = cubeGroup( oNCT, oInput, oRowGroup, oSPWGroup,
+  bool bCubeGroup = cubeGroup( oNCT, oInput, oRowGroup, oSPWGroup,
       oSPWUniqueGroup, oTimeGroup, oTimeUniqueGroup, oFreqGroup, oCParamGroup,
       oFParamGroup, oParamErrGroup, oFlagGroup );
 
@@ -2810,51 +2810,51 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Bool CalAnalysis::rowSelect( const NewCalTable& oNCT,
-    const CalAnalysis::INPUT& oInput, Vector<uInt>& oRowSelect ) const {
+bool CalAnalysis::rowSelect( const NewCalTable& oNCT,
+    const CalAnalysis::INPUT& oInput, Vector<unsigned int>& oRowSelect ) const {
 
   // Declare the success boolean
 
-  Bool success( false );
+  bool success( false );
 
 
   // Create the column accessors
 
-  ScalarColumn<Int> oFieldCol( oNCT, String("FIELD_ID") );
-  ScalarColumn<Int> oAntenna1Col( oNCT, String("ANTENNA1") );
-  ScalarColumn<Int> oAntenna2Col( oNCT, String("ANTENNA2") );
-  ScalarColumn<Int> oSPWCol( oNCT, String("SPECTRAL_WINDOW_ID") );
-  ScalarColumn<Double> oTimeCol( oNCT, String("TIME") );
+  ScalarColumn<int> oFieldCol( oNCT, String("FIELD_ID") );
+  ScalarColumn<int> oAntenna1Col( oNCT, String("ANTENNA1") );
+  ScalarColumn<int> oAntenna2Col( oNCT, String("ANTENNA2") );
+  ScalarColumn<int> oSPWCol( oNCT, String("SPECTRAL_WINDOW_ID") );
+  ScalarColumn<double> oTimeCol( oNCT, String("TIME") );
 
 
   // Initialize the number of rows in the new format calibration table, the
   // number of selected rows, and the Vector<uInt> instance containing the
   // selected rows
 
-  uInt uiNumRow = oNCT.nrow();
-  uInt uiNumRowSelect = 0;
+  unsigned int uiNumRow = oNCT.nrow();
+  unsigned int uiNumRowSelect = 0;
 
   oRowSelect.resize();
 
 
   // Loop over rows and record the selected ones
 
-  for ( uInt r=0; r<uiNumRow; r++ ) {
+  for ( unsigned int r=0; r<uiNumRow; r++ ) {
 
     // Get the information from each column for the present row
-    uInt uiField = (uInt) oFieldCol( r );
-    uInt uiAntenna1 = (uInt) oAntenna1Col( r );
-    Int iAntenna2 = oAntenna2Col( r );
-    uInt uiSPW = (uInt) oSPWCol( r );
-    Double dTime = (Double) oTimeCol( r );
+    unsigned int uiField = (unsigned int) oFieldCol( r );
+    unsigned int uiAntenna1 = (unsigned int) oAntenna1Col( r );
+    int iAntenna2 = oAntenna2Col( r );
+    unsigned int uiSPW = (unsigned int) oSPWCol( r );
+    double dTime = (double) oTimeCol( r );
 
     // Are all of the quantities in the present row present in the input
     // parameters?  If not, don't do anything and increment the loop
-    if ( !exists<uInt>( uiField, oInput.oField ) ) continue;
-    if ( !exists<uInt>( uiAntenna1, oInput.oAntenna1 ) ) continue;
-    if ( !exists<Int>( iAntenna2, oInput.oAntenna2 ) ) continue;
-    if ( !exists<uInt>( uiSPW, oInput.oSPW ) ) continue;
-    if ( !exists<Double>( dTime, oInput.oTime ) ) continue;
+    if ( !exists<unsigned int>( uiField, oInput.oField ) ) continue;
+    if ( !exists<unsigned int>( uiAntenna1, oInput.oAntenna1 ) ) continue;
+    if ( !exists<int>( iAntenna2, oInput.oAntenna2 ) ) continue;
+    if ( !exists<unsigned int>( uiSPW, oInput.oSPW ) ) continue;
+    if ( !exists<double>( dTime, oInput.oTime ) ) continue;
 
     // Record the selected row
     oRowSelect.resize( ++uiNumRowSelect, true );
@@ -2928,21 +2928,21 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Bool CalAnalysis::rowGroup( const NewCalTable& oNCT,
-    const Vector<uInt>& oRowSelect, Vector<Vector<uInt> >& oRowGroup,
-    Vector<uInt>& oFieldGroup, Vector<uInt>& oAntenna1Group,
-    Vector<Int>& oAntenna2Group, Vector<Vector<uInt> >& oSPWGroup,
-    Vector<Vector<uInt> >& oSPWUniqueGroup, Vector<Vector<Double> >& oTimeGroup,
-    Vector<Vector<Double> >& oTimeUniqueGroup ) const {
+bool CalAnalysis::rowGroup( const NewCalTable& oNCT,
+    const Vector<unsigned int>& oRowSelect, Vector<Vector<unsigned int> >& oRowGroup,
+    Vector<unsigned int>& oFieldGroup, Vector<unsigned int>& oAntenna1Group,
+    Vector<int>& oAntenna2Group, Vector<Vector<unsigned int> >& oSPWGroup,
+    Vector<Vector<unsigned int> >& oSPWUniqueGroup, Vector<Vector<double> >& oTimeGroup,
+    Vector<Vector<double> >& oTimeUniqueGroup ) const {
 
   // Declare the success boolean
 
-  Bool success( false );
+  bool success( false );
 
 
   // If there are no rows, return false
 
-  uInt uiNumRow = oRowSelect.nelements();
+  unsigned int uiNumRow = oRowSelect.nelements();
 
   if ( uiNumRow == 0 ) {
     success = false;
@@ -2952,18 +2952,18 @@ Bool CalAnalysis::rowGroup( const NewCalTable& oNCT,
 
   // Create the column accessors
 
-  ScalarColumn<Int> oFieldCol( oNCT, String("FIELD_ID") );
-  ScalarColumn<Int> oAntenna1Col( oNCT, String("ANTENNA1") );
-  ScalarColumn<Int> oAntenna2Col( oNCT, String("ANTENNA2") );
-  ScalarColumn<Int> oSPWCol( oNCT, String("SPECTRAL_WINDOW_ID") );
-  ScalarColumn<Double> oTimeCol( oNCT, String("TIME") );
+  ScalarColumn<int> oFieldCol( oNCT, String("FIELD_ID") );
+  ScalarColumn<int> oAntenna1Col( oNCT, String("ANTENNA1") );
+  ScalarColumn<int> oAntenna2Col( oNCT, String("ANTENNA2") );
+  ScalarColumn<int> oSPWCol( oNCT, String("SPECTRAL_WINDOW_ID") );
+  ScalarColumn<double> oTimeCol( oNCT, String("TIME") );
 
 
   // Initialize the number of groups according to unique values of
   // (field,antenna1,antenna2) and the Vector<Vector<T> > instances containing
   // the groups
 
-  uInt uiNumGroup = 0;
+  unsigned int uiNumGroup = 0;
 
   oRowGroup.resize( uiNumGroup, false );
 
@@ -2980,19 +2980,19 @@ Bool CalAnalysis::rowGroup( const NewCalTable& oNCT,
 
   // Loop over the rows and form the groups
 
-  for ( uInt r=0; r<uiNumRow; r++ ) {
+  for ( unsigned int r=0; r<uiNumRow; r++ ) {
 
     // Get the field, antenna 1, antenna2, spectral window, and time for the
     // present row
-    uInt uiField = oFieldCol( oRowSelect[r] );
-    uInt uiAntenna1 = oAntenna1Col( oRowSelect[r] );
-    Int iAntenna2 = oAntenna2Col( oRowSelect[r] );
-    uInt uiSPW = oSPWCol( oRowSelect[r] );
-    Double dTime = oTimeCol( oRowSelect[r] );
+    unsigned int uiField = oFieldCol( oRowSelect[r] );
+    unsigned int uiAntenna1 = oAntenna1Col( oRowSelect[r] );
+    int iAntenna2 = oAntenna2Col( oRowSelect[r] );
+    unsigned int uiSPW = oSPWCol( oRowSelect[r] );
+    double dTime = oTimeCol( oRowSelect[r] );
 
     // Is this combination of field, antenna 1, and antenna 2 unique?  If so
     // create a new group, otherwise record the existing group.
-    uInt g;
+    unsigned int g;
     for ( g=0; g<uiNumGroup; g++ ) {
       if ( uiField == oFieldGroup[g] && uiAntenna1 == oAntenna1Group[g] &&
            iAntenna2 == oAntenna2Group[g] ) {
@@ -3035,7 +3035,7 @@ Bool CalAnalysis::rowGroup( const NewCalTable& oNCT,
     } else { // Existing group
  
       // Increment the number of rows in the group
-      uInt uiNumRowGroup = oRowGroup[g].nelements() + 1;
+      unsigned int uiNumRowGroup = oRowGroup[g].nelements() + 1;
 
       // Add the row to the group
       oRowGroup[g].resize( uiNumRowGroup, true );
@@ -3059,11 +3059,11 @@ Bool CalAnalysis::rowGroup( const NewCalTable& oNCT,
   oSPWUniqueGroup.resize( uiNumGroup, false );
   oTimeUniqueGroup.resize( uiNumGroup, false );
 
-  for ( uInt g=0; g<uiNumGroup; g++ ) {
+  for ( unsigned int g=0; g<uiNumGroup; g++ ) {
     oSPWUniqueGroup[g].resize();
-    unique<uInt>( oSPWGroup[g], oSPWUniqueGroup[g] );
+    unique<unsigned int>( oSPWGroup[g], oSPWUniqueGroup[g] );
     oTimeUniqueGroup[g].resize();
-    unique<Double>( oTimeGroup[g], oTimeUniqueGroup[g] );
+    unique<double>( oTimeGroup[g], oTimeUniqueGroup[g] );
   }
 
 
@@ -3111,18 +3111,18 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Bool CalAnalysis::chanSPW( const Vector<uInt>& oSPW, const INPUT& oInput,
-    Vector<uInt>& oSPWMap, Vector<uInt>& oChanStart ) const {
+bool CalAnalysis::chanSPW( const Vector<unsigned int>& oSPW, const INPUT& oInput,
+    Vector<unsigned int>& oSPWMap, Vector<unsigned int>& oChanStart ) const {
 
   // Declare the success boolean
 
-  Bool success( false );
+  bool success( false );
 
 
   // Initialize the number of spectral windows, the spectral window map and
   // start instances
 
-  uInt uiNumSPW = oSPW.nelements();
+  unsigned int uiNumSPW = oSPW.nelements();
 
   oSPWMap.resize( uiNumSPW, false );
   oChanStart.resize( uiNumSPW, false );
@@ -3130,7 +3130,7 @@ Bool CalAnalysis::chanSPW( const Vector<uInt>& oSPW, const INPUT& oInput,
 
   // Load the spectral window map
 
-  for ( uInt s=0; s<uiNumSPW; s++ ) {
+  for ( unsigned int s=0; s<uiNumSPW; s++ ) {
     if ( !where( oSPW[s], oInput.oSPW, oSPWMap[s] ) ) {
       success = false;
       return success;
@@ -3141,7 +3141,7 @@ Bool CalAnalysis::chanSPW( const Vector<uInt>& oSPW, const INPUT& oInput,
   // Load the start channels
 
   oChanStart[0] = 0;
-  for ( uInt s=1; s<uiNumSPW; s++ ) {
+  for ( unsigned int s=1; s<uiNumSPW; s++ ) {
     oChanStart[s] = oChanStart[s-1];
     oChanStart[s] += oInput.oChannel[oSPWMap[s-1]].nelements();
   }
@@ -3189,13 +3189,13 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Bool CalAnalysis::freqGroup( const INPUT& oInput,
-    const Vector<Vector<uInt> >& oSPWUniqueGroup,
-    Vector<Vector<Double> >& oFreqGroup ) const {
+bool CalAnalysis::freqGroup( const INPUT& oInput,
+    const Vector<Vector<unsigned int> >& oSPWUniqueGroup,
+    Vector<Vector<double> >& oFreqGroup ) const {
 
   // Declare the success boolean
 
-  Bool success = false;
+  bool success = false;
 
 
   // Create the instance for the spectral window subtable of the new format
@@ -3203,44 +3203,44 @@ Bool CalAnalysis::freqGroup( const INPUT& oInput,
 
   Table oTableSPW( oCalName+String("/SPECTRAL_WINDOW"), Table::Old );
 
-  ArrayColumn<Double> oChanFreqCol( oTableSPW, String("CHAN_FREQ") );
+  ArrayColumn<double> oChanFreqCol( oTableSPW, String("CHAN_FREQ") );
 
 
   // Initialize the number of groups and the output instance
 
-  uInt uiNumGroup = oSPWUniqueGroup.nelements();
+  unsigned int uiNumGroup = oSPWUniqueGroup.nelements();
 
   oFreqGroup.resize( uiNumGroup, false );
 
 
   // Load the output instances
 
-  for ( uInt g=0; g<uiNumGroup; g++ ) {
+  for ( unsigned int g=0; g<uiNumGroup; g++ ) {
 
     // Get the start channels for all spectral windows in the group
-    Vector<uInt> oSPWMap;
-    Vector<uInt> oChanStart;
+    Vector<unsigned int> oSPWMap;
+    Vector<unsigned int> oChanStart;
     if ( !chanSPW( oSPWUniqueGroup[g], oInput, oSPWMap, oChanStart ) ) {
       success = false;
       return success;
     }
 
-    for ( uInt s=0; s<oSPWUniqueGroup[g].nelements(); s++ ) {
+    for ( unsigned int s=0; s<oSPWUniqueGroup[g].nelements(); s++ ) {
 
       // Get the number of channels for the mapped spectral window
-      uInt uiNumChannelInput = oInput.oChannel[oSPWMap[s]].nelements();
+      unsigned int uiNumChannelInput = oInput.oChannel[oSPWMap[s]].nelements();
 
       // Resize the frequency vector for the group
       oFreqGroup[g].resize( oChanStart[s]+uiNumChannelInput, true );
 
       // Get the channels for the group and spectral window from the spectral
       // window subtable of the new format calibration table
-      Vector<Double> oFreqTemp( oChanFreqCol(oSPWUniqueGroup[g][s]) );
+      Vector<double> oFreqTemp( oChanFreqCol(oSPWUniqueGroup[g][s]) );
 
       // Load the frequency vector for the group
-      for ( uInt c=0; c<uiNumChannelInput; c++ ) {
-        uInt uiChanGroup = oChanStart[s] + c;
-	uInt uiChanTemp = oInput.oChannel[oSPWMap[s]][c];
+      for ( unsigned int c=0; c<uiNumChannelInput; c++ ) {
+        unsigned int uiChanGroup = oChanStart[s] + c;
+	unsigned int uiChanTemp = oInput.oChannel[oSPWMap[s]][c];
         oFreqGroup[g][uiChanGroup] = oFreqTemp[uiChanTemp];
       }
 
@@ -3310,41 +3310,41 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Bool CalAnalysis::cubeGroup( const NewCalTable& oNCT, const INPUT& oInput,
-    const Vector<Vector<uInt> >& oRowGroup,
-    const Vector<Vector<uInt> >& oSPWGroup,
-    const Vector<Vector<uInt> >& oSPWUniqueGroup,
-    const Vector<Vector<Double> >& oTimeGroup,
-    const Vector<Vector<Double> >& oTimeUniqueGroup,
-    const Vector<Vector<Double> >& oFreqGroup,
-    Vector<Cube<DComplex> >& oCParamGroup, Vector<Cube<Double> >& oFParamGroup,
-    Vector<Cube<Double> >& oParamErrGroup,
-    Vector<Cube<Bool> >& oFlagGroup ) const {
+bool CalAnalysis::cubeGroup( const NewCalTable& oNCT, const INPUT& oInput,
+    const Vector<Vector<unsigned int> >& oRowGroup,
+    const Vector<Vector<unsigned int> >& oSPWGroup,
+    const Vector<Vector<unsigned int> >& oSPWUniqueGroup,
+    const Vector<Vector<double> >& oTimeGroup,
+    const Vector<Vector<double> >& oTimeUniqueGroup,
+    const Vector<Vector<double> >& oFreqGroup,
+    Vector<Cube<DComplex> >& oCParamGroup, Vector<Cube<double> >& oFParamGroup,
+    Vector<Cube<double> >& oParamErrGroup,
+    Vector<Cube<bool> >& oFlagGroup ) const {
 
   // Declare the success boolean
 
-  Bool success( false );
+  bool success( false );
 
 
   // Create accessors for the CPARAM/FPARAM, PARAMERR, and FLAG columns
 
   ArrayColumn<Complex> poCParamCol;
-  ArrayColumn<Float> poFParamCol;
+  ArrayColumn<float> poFParamCol;
 
   if ( oParType == String("Complex") ) {
     poCParamCol = ArrayColumn<Complex>( oNCT, String("CPARAM") );
   } else {
-    poFParamCol = ArrayColumn<Float>( oNCT, String("FPARAM") );
+    poFParamCol = ArrayColumn<float>( oNCT, String("FPARAM") );
   }
 
-  ArrayColumn<Float> oParamErrCol( oNCT, String("PARAMERR") );
+  ArrayColumn<float> oParamErrCol( oNCT, String("PARAMERR") );
 
-  ArrayColumn<Bool> oFlagCol( oNCT, String("FLAG") );
+  ArrayColumn<bool> oFlagCol( oNCT, String("FLAG") );
 
 
   // Initialize the number of groups and the output instances
 
-  uInt uiNumGroup = oRowGroup.nelements();
+  unsigned int uiNumGroup = oRowGroup.nelements();
 
   oCParamGroup.resize( uiNumGroup, false );
   oFParamGroup.resize( uiNumGroup, false );
@@ -3354,19 +3354,19 @@ Bool CalAnalysis::cubeGroup( const NewCalTable& oNCT, const INPUT& oInput,
 
   // Load the output instances for each group
 
-  for ( uInt g=0; g<uiNumGroup; g++ ) { // Loop over group
+  for ( unsigned int g=0; g<uiNumGroup; g++ ) { // Loop over group
 
     // Get the spectral window maps and start channels for the group
-    Vector<uInt> oSPWMap;
-    Vector<uInt> oChanStart;
+    Vector<unsigned int> oSPWMap;
+    Vector<unsigned int> oChanStart;
     if ( !chanSPW( oSPWUniqueGroup[g], oInput, oSPWMap, oChanStart ) ) {
       success = false;
       return success;
     }
 
     // Initialize the shape of the output instances for the group
-    uInt uiNumFreq = oFreqGroup[g].nelements();
-    uInt uiNumTimeUnique = oTimeUniqueGroup[g].nelements();
+    unsigned int uiNumFreq = oFreqGroup[g].nelements();
+    unsigned int uiNumTimeUnique = oTimeUniqueGroup[g].nelements();
     IPosition oShape( 3, uiNumFeed, uiNumFreq, uiNumTimeUnique );
 
     // Allocate the output instances for the group
@@ -3382,21 +3382,21 @@ Bool CalAnalysis::cubeGroup( const NewCalTable& oNCT, const INPUT& oInput,
     oFlagGroup[g] = true;
 
     // Get the number of rows for the group
-    uInt uiNumRow = oRowGroup[g].nelements();
+    unsigned int uiNumRow = oRowGroup[g].nelements();
 
-    for ( uInt r=0; r<uiNumRow; r++ ) { // Loop over rows for the group
+    for ( unsigned int r=0; r<uiNumRow; r++ ) { // Loop over rows for the group
 
       // Get the row number in the new format calibration table
-      uInt uiRow = oRowGroup[g][r];
+      unsigned int uiRow = oRowGroup[g][r];
 
       // Get the CPARAM or FPARAM cell from the new format calibration table
       Array<Complex> oCParamCube;
-      Array<Float> oFParamCube;
+      Array<float> oFParamCube;
       if ( oParType == String("Complex") ) {
         IPosition oShape( poCParamCol( uiRow ).shape() );
         oCParamCube.resize( oShape, false );
         oCParamCube = poCParamCol( uiRow );
-        oFParamCube = Array<Float>( oShape, 0.0F );
+        oFParamCube = Array<float>( oShape, 0.0F );
       } else {
         IPosition oShape( poFParamCol(uiRow).shape() );
         oFParamCube.resize( oShape, false );
@@ -3405,15 +3405,15 @@ Bool CalAnalysis::cubeGroup( const NewCalTable& oNCT, const INPUT& oInput,
       }
 
       // Get the PARAMERR cell from the new format calibration table
-      Array<Float> oParamErrCube( oParamErrCol(uiRow).shape(), 0.0F );
+      Array<float> oParamErrCube( oParamErrCol(uiRow).shape(), 0.0F );
       oParamErrCube = oParamErrCol( uiRow );
 
       // Get the FLAG cell from the new format calibration table
-      Array<Bool> oFlagCube( oFlagCol(uiRow).shape(), false );
+      Array<bool> oFlagCube( oFlagCol(uiRow).shape(), false );
       oFlagCube = oFlagCol( uiRow );
 
       // Map the spectral window
-      uInt s = 0;
+      unsigned int s = 0;
       if ( !where( oSPWGroup[g][r], oSPWUniqueGroup[g], s ) ) {
         success = false;
         return success;
@@ -3421,11 +3421,11 @@ Bool CalAnalysis::cubeGroup( const NewCalTable& oNCT, const INPUT& oInput,
 
       // Get the number of input channels and the channels for the mapped
       // spectral window
-      uInt uiNumChannelC = oInput.oChannel[oSPWMap[s]].nelements();
-      Vector<uInt> oChannelC( oInput.oChannel[oSPWMap[s]] );
+      unsigned int uiNumChannelC = oInput.oChannel[oSPWMap[s]].nelements();
+      Vector<unsigned int> oChannelC( oInput.oChannel[oSPWMap[s]] );
 
       // Map the time
-      uInt t = 0;
+      unsigned int t = 0;
       if ( !where( oTimeGroup[g][r], oTimeUniqueGroup[g], t ) ) {
         success = false;
         return success;
@@ -3433,13 +3433,13 @@ Bool CalAnalysis::cubeGroup( const NewCalTable& oNCT, const INPUT& oInput,
 
       // Map the cubes from the new format calibration tables to the output
       // instances for each group
-      for ( uInt f=0; f<uiNumFeed; f++ ) { // Loop over feeds
-        for ( uInt c=0; c<uiNumChannelC; c++ ) { // Loop over channnels
+      for ( unsigned int f=0; f<uiNumFeed; f++ ) { // Loop over feeds
+        for ( unsigned int c=0; c<uiNumChannelC; c++ ) { // Loop over channnels
           IPosition oPosG( 3, f, oChanStart[s]+c, t );
           IPosition oPosC( 2, f, oChannelC[c] );
           oCParamGroup[g](oPosG) = (DComplex) oCParamCube(oPosC);
-          oFParamGroup[g](oPosG) = (Double) oFParamCube(oPosC);
-          oParamErrGroup[g](oPosG) = (Double) oParamErrCube(oPosC);
+          oFParamGroup[g](oPosG) = (double) oFParamCube(oPosC);
+          oParamErrGroup[g](oPosG) = (double) oParamErrCube(oPosC);
           oFlagGroup[g](oPosG) = oFlagCube(oPosC);
         }
       }

@@ -125,8 +125,8 @@ public:
     VisBufferComponents2 & operator+= (VisBufferComponent2 componentToAdd);
 
     const_iterator begin () const;
-    casacore::Bool contains (VisBufferComponent2 component) const;
-    casacore::Bool empty () const;
+    bool contains (VisBufferComponent2 component) const;
+    bool empty () const;
     const_iterator end () const;
     casacore::String toString () const;
 

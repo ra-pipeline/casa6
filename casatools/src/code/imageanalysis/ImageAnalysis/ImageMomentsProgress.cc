@@ -43,13 +43,13 @@ ImageMomentsProgress::~ImageMomentsProgress()
 void ImageMomentsProgress::initDerived()
 {
     delete itsMeter;
-    itsMeter = new ProgressMeter(0.0, Double(expectedNsteps()), String("Compute Moments"),
+    itsMeter = new ProgressMeter(0.0, double(expectedNsteps()), String("Compute Moments"),
                                  String("Vectors extracted"), String(""), String(""),
-                                 true, max(1,Int(expectedNsteps()/20)));
+                                 true, max(1,int(expectedNsteps()/20)));
     maxReported = false;
 }
 
-void ImageMomentsProgress::nstepsDone (uInt nsteps)
+void ImageMomentsProgress::nstepsDone (unsigned int nsteps)
 {
     itsMeter->update (nsteps);
     if ( progressMonitor != NULL ){

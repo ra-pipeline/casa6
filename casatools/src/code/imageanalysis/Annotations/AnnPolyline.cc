@@ -34,8 +34,8 @@ AnnPolyline::AnnPolyline(
 	const String& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
-	const Bool annotationOnly,
-	const Bool requireImageRegion
+	const bool annotationOnly,
+	const bool requireImageRegion
 ) : AnnRegion(
 		POLYLINE, dirRefFrameString, csys, imShape, beginFreq,
 		endFreq, freqRefFrameString, dopplerString,
@@ -50,7 +50,7 @@ AnnPolyline::AnnPolyline(
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
 	const Vector<Stokes::StokesTypes>& stokes,
-	const Bool requireImageRegion
+	const bool requireImageRegion
 ) : AnnRegion(POLYGON, csys, imShape, stokes, requireImageRegion),
 	_origXPos(xPositions), _origYPos(yPositions) {
 	_init();
@@ -77,7 +77,7 @@ Vector<MDirection> AnnPolyline::getCorners() const {
 ostream& AnnPolyline::print(ostream &os) const {
 	_printPrefix(os);
 	os << "poly [";
-	for (uInt i=0; i<_origXPos.size(); i++) {
+	for (unsigned int i=0; i<_origXPos.size(); i++) {
 		os << "[" << _printDirection(_origXPos[i], _origYPos[i]) << "]";
 		if (i < _origXPos.size()-1) {
 			os << ", ";
@@ -96,18 +96,18 @@ void AnnPolyline::worldVertices(vector<Quantity>& x, vector<Quantity>& y) const 
 	Vector<MDirection> corners = getConvertedDirections();
 	x.resize(corners.size());
 	y.resize(corners.size());
-	for (uInt i=0; i<corners.size(); i++) {
+	for (unsigned int i=0; i<corners.size(); i++) {
 		x[i] = Quantity(corners[i].getAngle(xUnit).getValue(xUnit)[0], xUnit);
 		y[i] = Quantity(corners[i].getAngle(yUnit).getValue(yUnit)[1], yUnit);
 	}
 }
 
-void AnnPolyline::pixelVertices(vector<Double>& x, vector<Double>& y) const {
+void AnnPolyline::pixelVertices(vector<double>& x, vector<double>& y) const {
 	vector<Quantity> xx, xy;
 	worldVertices(xx, xy);
 
 	const CoordinateSystem csys = getCsys();
-	Vector<Double> world = csys.referenceValue();
+	Vector<double> world = csys.referenceValue();
 	const IPosition dirAxes = _getDirectionAxes();
 	String xUnit = csys.worldAxisUnits()[dirAxes[0]];
 	String yUnit = csys.worldAxisUnits()[dirAxes[1]];
@@ -115,10 +115,10 @@ void AnnPolyline::pixelVertices(vector<Double>& x, vector<Double>& y) const {
 	x.resize(xx.size());
 	y.resize(xx.size());
 
-	for (uInt i=0; i<xx.size(); i++) {
+	for (unsigned int i=0; i<xx.size(); i++) {
 		world[dirAxes[0]] = xx[i].getValue(xUnit);
 		world[dirAxes[1]] = xy[i].getValue(yUnit);
-		Vector<Double> pixel;
+		Vector<double> pixel;
 		csys.toPixel(pixel, world);
 		x[i] = pixel[dirAxes[0]];
 		y[i] = pixel[dirAxes[1]];
@@ -133,19 +133,19 @@ void AnnPolyline::_init() {
 		);
 	}
 	AnnotationBase::Direction corners(_origXPos.size());
-	for (uInt i=0; i<_origXPos.size(); i++) {
+	for (unsigned int i=0; i<_origXPos.size(); i++) {
 		corners[i].first = _origXPos[i];
 		corners[i].second = _origYPos[i];
 	}
 	_checkAndConvertDirections(String(__FUNCTION__), corners);
-	Vector<Double> xv(_origXPos.size()), yv(_origYPos.size());
-	for (uInt i=0; i<xv.size(); i++) {
-		Vector<Double> coords = getConvertedDirections()[i].getAngle("rad").getValue();
+	Vector<double> xv(_origXPos.size()), yv(_origYPos.size());
+	for (unsigned int i=0; i<xv.size(); i++) {
+		Vector<double> coords = getConvertedDirections()[i].getAngle("rad").getValue();
 		xv[i] = coords[0];
 		yv[i] = coords[1];
 	}
-	Quantum<Vector<Double> > x(xv, "rad");
-	Quantum<Vector<Double> > y(yv, "rad");
+	Quantum<Vector<double> > x(xv, "rad");
+	Quantum<Vector<double> > y(yv, "rad");
 	try {
 		WCPolygon wpoly(
 			x, y, IPosition(_getDirectionAxes()),

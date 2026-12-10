@@ -64,7 +64,7 @@ namespace casa{
   class WPConvFunc 
     {
     public:
-      WPConvFunc(const casacore::Double minW=-1.0, const casacore::Double maxW=-1.0, const casacore::Double rmsW=-1.0);
+      WPConvFunc(const double minW=-1.0, const double maxW=-1.0, const double rmsW=-1.0);
       WPConvFunc(const casacore::RecordInterface& rec);
       //Copy constructor
       WPConvFunc(const WPConvFunc& other);
@@ -78,57 +78,57 @@ namespace casa{
       // visbuffer and number of w conv plane
       void findConvFunction(const casacore::ImageInterface<casacore::Complex>& iimage, 
 			    const VisBuffer& vb,
-			    const casacore::Int& wConvSize,
-			    const casacore::Vector<casacore::Double>& uvScale,
-			    const casacore::Vector<casacore::Double>& uvOffset,
-			    const casacore::Float& padding, 
-			    casacore::Int& convSampling,
+			    const int& wConvSize,
+			    const casacore::Vector<double>& uvScale,
+			    const casacore::Vector<double>& uvOffset,
+			    const float& padding, 
+			    int& convSampling,
 			    casacore::Cube<casacore::Complex>& convFunc, 
-			    casacore::Int& convsize,
-			    casacore::Vector<casacore::Int>& convSupport,
-			    casacore::Double& wScale);
+			    int& convsize,
+			    casacore::Vector<int>& convSupport,
+			    double& wScale);
        void findConvFunction2(const casacore::ImageInterface<casacore::Complex>& iimage, 
 			    const VisBuffer& vb,
-			    const casacore::Int& wConvSize,
-			    const casacore::Vector<casacore::Double>& uvScale,
-			    const casacore::Vector<casacore::Double>& uvOffset,
-			    const casacore::Float& padding, 
-			    casacore::Int& convSampling,
+			    const int& wConvSize,
+			    const casacore::Vector<double>& uvScale,
+			    const casacore::Vector<double>& uvOffset,
+			    const float& padding, 
+			    int& convSampling,
 			    casacore::Cube<casacore::Complex>& convFunc, 
-			    casacore::Int& convsize,
-			    casacore::Vector<casacore::Int>& convSupport,
-			    casacore::Double& wScale);
+			    int& convsize,
+			    casacore::Vector<int>& convSupport,
+			    double& wScale);
 
-      casacore::Bool findSupport(casacore::Array<casacore::Complex>& /*func*/, casacore::Float& /*threshold*/,casacore::Int& /*origin*/, casacore::Int& /*R*/) 
+      bool findSupport(casacore::Array<casacore::Complex>& /*func*/, float& /*threshold*/,int& /*origin*/, int& /*R*/) 
     {throw(casacore::AipsError("IlluminationConvFunc::findSupport() not implemented"));};
-      virtual casacore::Bool makeAverageResponse(const VisBuffer& /*vb*/, 
+      virtual bool makeAverageResponse(const VisBuffer& /*vb*/, 
 				       const casacore::ImageInterface<casacore::Complex>& /*image*/,
 				     //				     casacore::TempImage<casacore::Float>& theavgPB,
-				       casacore::ImageInterface<casacore::Float>& /*theavgPB*/,
-				       casacore::Bool /*reset=true*/)
+				       casacore::ImageInterface<float>& /*theavgPB*/,
+				       bool /*reset=true*/)
     {throw(casacore::AipsError("WPConvFunc::makeAverageRes() called"));};
       //Serialization
-      casacore::Bool toRecord(casacore::RecordInterface& rec);
-      casacore::Bool fromRecord(casacore::String& err, const casacore::RecordInterface& rec);
+      bool toRecord(casacore::RecordInterface& rec);
+      bool fromRecord(casacore::String& err, const casacore::RecordInterface& rec);
       
       
     private:
-      casacore::Bool checkCenterPix(const casacore::ImageInterface<casacore::Complex>& image);
-      void makeGWplane(casacore::Matrix<casacore::Complex>& screen, const casacore::Int iw, casacore::Double s0, casacore::Double s1, casacore::Float *& wsaveptr, casacore::Int& lsav, casacore::Int& inner, casacore::Complex*& cor, casacore::Double&cpWscale);
+      bool checkCenterPix(const casacore::ImageInterface<casacore::Complex>& image);
+      void makeGWplane(casacore::Matrix<casacore::Complex>& screen, const int iw, double s0, double s1, float *& wsaveptr, int& lsav, int& inner, casacore::Complex*& cor, double&cpWscale);
       casacore::Block <std::shared_ptr<casacore::Cube<casacore::Complex> > > convFunctions_p;
-      casacore::Block <std::shared_ptr<casacore::Vector<casacore::Int> > > convSupportBlock_p;
-      std::map <casacore::String, casacore::Int> convFunctionMap_p;
+      casacore::Block <std::shared_ptr<casacore::Vector<int> > > convSupportBlock_p;
+      std::map <casacore::String, int> convFunctionMap_p;
 
-      casacore::Vector<casacore::Int> convSizes_p;
+      casacore::Vector<int> convSizes_p;
 
-      casacore::Int actualConvIndex_p;
-      casacore::Int convSize_p;
-      casacore::Vector<casacore::Int> convSupport_p;
+      int actualConvIndex_p;
+      int convSize_p;
+      casacore::Vector<int> convSupport_p;
       casacore::Cube<casacore::Complex> convFunc_p;
-      casacore::Double wScaler_p;
-      casacore::Int convSampling_p;
-      casacore::Int nx_p, ny_p;
-      casacore::Double minW_p, maxW_p, rmsW_p;
+      double wScaler_p;
+      int convSampling_p;
+      int nx_p, ny_p;
+      double minW_p, maxW_p, rmsW_p;
       
 
     };

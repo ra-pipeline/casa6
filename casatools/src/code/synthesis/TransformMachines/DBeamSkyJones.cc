@@ -58,7 +58,7 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
 DBeamSkyJones::DBeamSkyJones(MeasurementSet& ms,
-			     Bool makePBs,
+			     bool makePBs,
 			     const Quantity &parAngleInc,
 			     BeamSquint::SquintType doSquint) 
   : BeamSkyJones(parAngleInc, doSquint)
@@ -69,7 +69,7 @@ DBeamSkyJones::DBeamSkyJones(MeasurementSet& ms,
     MSColumns msc(ms);
     ScalarColumn<String> telescopesCol(msc.observation().telescopeName());
         
-    for (uInt i=0; i < telescopesCol.nrow(); i++) {
+    for (unsigned int i=0; i < telescopesCol.nrow(); i++) {
       String telescope_p = telescopesCol(i); // access to protected member of
                           // the base class (not a good style, but left as is)
       // if operator condition checks that the names are not redundant

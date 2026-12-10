@@ -89,29 +89,29 @@ class SkyEquation;
 class MFCleanImageSkyModel : public CleanImageSkyModel {
 public:
 
-  virtual casacore::Int add(casacore::ImageInterface<casacore::Float>& image, const casacore::Int maxNumXfr=100);
+  virtual int add(casacore::ImageInterface<float>& image, const int maxNumXfr=100);
 
-  virtual casacore::Bool addResidual(casacore::Int image, casacore::ImageInterface<casacore::Float>& residual);
+  virtual bool addResidual(int image, casacore::ImageInterface<float>& residual);
 
-  virtual casacore::Bool addMask(casacore::Int image, casacore::ImageInterface<casacore::Float>& mask);
+  virtual bool addMask(int image, casacore::ImageInterface<float>& mask);
 
   // Solve for this SkyModel
-  virtual casacore::Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
 
   // Make mask and locate bounding boxes
 
-casacore::Matrix<casacore::Float>* makeMaskMatrix(const casacore::Int& nx,
-			      const casacore::Int& ny, 
-			      casacore::RO_LatticeIterator<casacore::Float>& maskIter,
-			      casacore::Int& xbeg,
-			      casacore::Int& xend,
-			      casacore::Int& ybeg,
-			      casacore::Int& yend); 
+casacore::Matrix<float>* makeMaskMatrix(const int& nx,
+			      const int& ny, 
+			      casacore::RO_LatticeIterator<float>& maskIter,
+			      int& xbeg,
+			      int& xend,
+			      int& ybeg,
+			      int& yend); 
 
 protected:
   // Return maximum abs outer sidelobe, more than nCenter pixels from the center
-  casacore::Float maxOuter(casacore::Lattice<casacore::Float> & lat, const casacore::uInt nCenter );
+  float maxOuter(casacore::Lattice<float> & lat, const unsigned int nCenter );
   // Pointer to the progress display object
   ClarkCleanProgress *progress_p;
   //Allow only one model to be valid in overlapping regions

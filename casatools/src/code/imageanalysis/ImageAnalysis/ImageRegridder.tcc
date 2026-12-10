@@ -43,7 +43,7 @@ template<class T> const String  ImageRegridder<T>::_class = "ImageRegridder";
 template<class T> ImageRegridder<T>::ImageRegridder(
     const SPCIIT image, const casacore::Record *const regionRec,
     const casacore::String& maskInp, const casacore::String& outname,
-    casacore::Bool overwrite, const casacore::CoordinateSystem& csysTo,
+    bool overwrite, const casacore::CoordinateSystem& csysTo,
     const casacore::IPosition& axes, const casacore::IPosition& shape
 ) : ImageRegridderBase<T>(
         image, regionRec, maskInp, outname,
@@ -54,7 +54,7 @@ template<class T> ImageRegridder<T>::ImageRegridder(
     const SPCIIT image, const casacore::String& outname,
     const SPCIIT templateIm, const casacore::IPosition& axes,
     const casacore::Record *const regionRec, const casacore::String& maskInp,
-    casacore::Bool overwrite, const casacore::IPosition& shape
+    bool overwrite, const casacore::IPosition& shape
 )  : ImageRegridderBase<T>(
         image, regionRec, maskInp, outname, overwrite,
         templateIm->coordinates(), axes, shape
@@ -92,7 +92,7 @@ template<class T> SPIIT ImageRegridder<T>::regrid() const {
         }
         else {
             auto specAxis = csys.spectralAxisNumber();
-            for (uInt i=0; i<axes.size(); ++i) {
+            for (unsigned int i=0; i<axes.size(); ++i) {
                 if (axes[i] == specAxis) {
                     ThrowIf(
                         hasMultipleBeams,
@@ -201,18 +201,18 @@ template<class T> SPIIT ImageRegridder<T>::_regrid() const {
         // and spectral coordinate of the template needs to be copied to the
         // output.
         IPosition finalShape = this->_getKludgedShape();
-        Int specAxisNumber = workIm->coordinates().spectralAxisNumber(false);
+        int specAxisNumber = workIm->coordinates().spectralAxisNumber(false);
         auto fillerPixels = workIm->get();
         const auto fillerMask = workIm->pixelMask().get();
         finalShape[specAxisNumber] = this->_getNReplicatedChans();
         SPIIT replicatedIm(new casacore::TempImage<T>(finalShape, csys));
         std::dynamic_pointer_cast<casacore::TempImage<T>>(replicatedIm)->attachMask(
-            casacore::ArrayLattice<Bool>(finalShape)
+            casacore::ArrayLattice<bool>(finalShape)
         );
         auto& pixelMask = replicatedIm->pixelMask();
         auto n = this->_getNReplicatedChans();
         IPosition where(finalShape.size(), 0);
-        for (uInt i=0; i<n; ++i) {
+        for (unsigned int i=0; i<n; ++i) {
             where[specAxisNumber] = i;
             replicatedIm->putSlice(fillerPixels, where);
             pixelMask.putSlice(fillerMask, where);
@@ -233,7 +233,7 @@ template<class T> SPIIT ImageRegridder<T>::_decimateStokes(SPIIT workIm) const {
     }
     CasacRegionManager rm(workIm->coordinates());
     casacore::String diagnostics;
-    casacore::uInt nSelectedChannels = 0;
+    unsigned int nSelectedChannels = 0;
     if (this->_getOutputStokes().size() == 1) {
         auto stokes = this->_getOutputStokes()[0];
         auto region = rm.fromBCS(
@@ -278,17 +278,17 @@ template<class T> void ImageRegridder<T>::_checkOutputShape(
     auto inputShape = subImage.shape();
     auto axes = this->_getAxes();
     auto outputAxisOrder = axes;
-    for (uInt i=axes.size(); i<this->_getKludgedShape().size(); ++i) {
+    for (unsigned int i=axes.size(); i<this->_getKludgedShape().size(); ++i) {
         outputAxisOrder.append(casacore::IPosition(1, i));
     }
     const auto coordsToRegridEnd = coordsToRegrid.end();
-    for (uInt i=0; i<nCoordinates; ++i) {
+    for (unsigned int i=0; i<nCoordinates; ++i) {
         const auto coordType = csysFrom.coordinate(i).type();
         if (coordsToRegrid.find(coordType) == coordsToRegridEnd) {
             auto coordAxes = csysFrom.worldAxes(i);
-            for(casacore::uInt oldAxis: coordAxes) {
-                casacore::uInt count = 0;
-                for(casacore::uInt newAxis: outputAxisOrder) {
+            for(unsigned int oldAxis: coordAxes) {
+                unsigned int count = 0;
+                for(unsigned int newAxis: outputAxisOrder) {
                     ThrowIf(
                         newAxis == oldAxis
                         && inputShape[oldAxis]
@@ -345,17 +345,17 @@ template<class T> SPIIT ImageRegridder<T>::_regridByVelocity() const {
         )
     );
     auto newSpecCoord = coordClone->spectralCoordinate();
-    casacore::Double newVelRefVal = 0;
-    std::pair<casacore::Double, casacore::Double> toVelLimits;
+    double newVelRefVal = 0;
+    std::pair<double, double> toVelLimits;
     auto inSpecAxis = coordClone->spectralAxisNumber(false);
-    casacore::Double newVelInc = 0.0;
-    for (casacore::uInt i=0; i<2; ++i) {
+    double newVelInc = 0.0;
+    for (unsigned int i=0; i<2; ++i) {
         // i == 0 => csysTo, i == 1 => csysFrom
         auto *cs = i == 0 ? csys.get() : coordClone.get();
         // create and replace the coordinate system's spectral coordinate with
         // a linear coordinate which describes the velocity axis. In this way
         // we can regrid by velocity.
-        Int specCoordNum = cs->spectralCoordinateNumber();
+        int specCoordNum = cs->spectralCoordinateNumber();
         auto specCoord = cs->spectralCoordinate();
         if (
             specCoord.frequencySystem(false) != specCoord.frequencySystem(true)
@@ -363,15 +363,15 @@ template<class T> SPIIT ImageRegridder<T>::_regridByVelocity() const {
             // the underlying conversion system is different from the overlying
             // one, so this is pretty confusing. We want the underlying one also
             // be the overlying one before we regrid.
-            casacore::Vector<casacore::Double> newRefVal;
+            casacore::Vector<double> newRefVal;
             auto newRefPix = specCoord.referencePixel()[0];
             specCoord.toWorld(
                 newRefVal,
-                casacore::Vector<casacore::Double>(1, newRefPix)
+                casacore::Vector<double>(1, newRefPix)
             );
-            casacore::Vector<casacore::Double> newVal;
+            casacore::Vector<double> newVal;
             specCoord.toWorld(
-                newVal, casacore::Vector<casacore::Double>(1, newRefPix+1)
+                newVal, casacore::Vector<double>(1, newRefPix+1)
             );
             specCoord = SpectralCoordinate(
                 specCoord.frequencySystem(true), newRefVal[0],
@@ -381,14 +381,14 @@ template<class T> SPIIT ImageRegridder<T>::_regridByVelocity() const {
                 newSpecCoord = specCoord;
             }
         }
-        casacore::Double freqRefVal = specCoord.referenceValue()[0];
-        casacore::Double velRefVal;
+        double freqRefVal = specCoord.referenceValue()[0];
+        double velRefVal;
         ThrowIf(
             ! specCoord.frequencyToVelocity(velRefVal, freqRefVal),
             "Unable to determine reference velocity"
         );
-        casacore::Double vel0 = 0;
-        casacore::Double vel1 = 0;
+        double vel0 = 0;
+        double vel1 = 0;
         ThrowIf(
             ! specCoord.pixelToVelocity(vel0, 0.0)
             || ! specCoord.pixelToVelocity(vel1, 1.0),
@@ -404,7 +404,7 @@ template<class T> SPIIT ImageRegridder<T>::_regridByVelocity() const {
             }
         }
         if (i == 1) {
-            std::pair<casacore::Double, casacore::Double> fromVelLimits;
+            std::pair<double, double> fromVelLimits;
             specCoord.pixelToVelocity(fromVelLimits.first, 0);
             specCoord.pixelToVelocity(
                 fromVelLimits.second, _subimage->shape()[inSpecAxis] - 1
@@ -425,13 +425,13 @@ template<class T> SPIIT ImageRegridder<T>::_regridByVelocity() const {
                 "coordinates do not overlap"
             );
         }
-        casacore::Matrix<casacore::Double> pc(1, 1, 0);
+        casacore::Matrix<double> pc(1, 1, 0);
         pc.diagonal() = 1.0;
         casacore::LinearCoordinate lin(
             casacore::Vector<casacore::String>(1, "velocity"),
             specCoord.worldAxisUnits(),
-            casacore::Vector<casacore::Double>(1, velRefVal),
-            casacore::Vector<casacore::Double>(1, vel1 - vel0),
+            casacore::Vector<double>(1, velRefVal),
+            casacore::Vector<double>(1, vel1 - vel0),
             pc, specCoord.referencePixel()
         );
         // don't bother checking the return value of the replaceCoordinate call
@@ -471,7 +471,7 @@ template<class T> SPIIT ImageRegridder<T>::_regridByVelocity() const {
         )
     );
     // make frequencies correct
-    casacore::Double newRefFreq;
+    double newRefFreq;
     ThrowIf(
         ! newSpecCoord.velocityToFrequency(
             newRefFreq, newVelRefVal
@@ -479,17 +479,17 @@ template<class T> SPIIT ImageRegridder<T>::_regridByVelocity() const {
         "Unable to determine new reference frequency"
     );
     // get the new frequency increment
-    casacore::Double newFreq;
+    double newFreq;
     ThrowIf (
         ! newSpecCoord.velocityToFrequency(newFreq, newVelRefVal + newVelInc),
         "Unable to determine new frequency increment"
     );
     ThrowIf (
-        ! newSpecCoord.setReferenceValue(Vector<Double>(1, newRefFreq)),
+        ! newSpecCoord.setReferenceValue(Vector<double>(1, newRefFreq)),
         "Unable to set new reference frequency"
     );
     ThrowIf (
-        ! newSpecCoord.setIncrement((Vector<Double>(1, newFreq - newRefFreq))),
+        ! newSpecCoord.setIncrement((Vector<double>(1, newFreq - newRefFreq))),
         "Unable to set new frequency increment"
     );
     ThrowIf(
@@ -508,7 +508,7 @@ template<class T> SPIIT ImageRegridder<T>::_regridByVelocity() const {
     return outImage;
 }
 
-template<class T> Bool ImageRegridder<T>::_doImagesOverlap(
+template<class T> bool ImageRegridder<T>::_doImagesOverlap(
     SPCIIT image0, SPCIIT image1
 ) const {
     const auto csys0 = image0->coordinates();
@@ -517,7 +517,7 @@ template<class T> Bool ImageRegridder<T>::_doImagesOverlap(
     auto shape1 = image1->shape();
     ImageMetaData<T> md0(image0);
     ImageMetaData<T> md1(image1);
-    Bool overlap = false;
+    bool overlap = false;
     if (
         csys0.hasDirectionCoordinate()
         && csys1.hasDirectionCoordinate()
@@ -533,7 +533,7 @@ template<class T> Bool ImageRegridder<T>::_doImagesOverlap(
         auto reallyBig = false;
         casacore::Quantity extent;
         casacore::Quantity oneDeg(1, "deg");
-        for (uInt i=0; i<2; ++i) {
+        for (unsigned int i=0; i<2; ++i) {
             extent = casacore::Quantity(dirShape0[i]*abs(inc0[i]), units0[i]);
             if (extent > oneDeg) {
                 reallyBig = true;
@@ -572,7 +572,7 @@ template<class T> Bool ImageRegridder<T>::_doImagesOverlap(
         const auto sp1 = csys1.spectralCoordinate();
         auto nChan0 = md0.nChannels();
         auto nChan1 = md1.nChannels();
-        casacore::Double world;
+        double world;
         sp0.toWorld(world, 0);
         auto end00 = world;
         sp0.toWorld(world, nChan0 - 1);
@@ -600,17 +600,17 @@ template<class T> Bool ImageRegridder<T>::_doImagesOverlap(
 }
 
 template<class T>
-casacore::Vector<std::pair<casacore::Double, casacore::Double>>
+casacore::Vector<std::pair<double, double>>
 ImageRegridder<T>::_getDirectionCorners(
     const casacore::DirectionCoordinate& dc,
     const casacore::IPosition& directionShape
 ) {
-    casacore::Vector<casacore::Double> world;
-    casacore::Vector<casacore::Double> pixel(2, 0);
+    casacore::Vector<double> world;
+    casacore::Vector<double> pixel(2, 0);
     auto units = dc.worldAxisUnits();
     dc.toWorld(world, pixel);
-    casacore::Vector<std::pair<casacore::Double, casacore::Double> > corners(4);
-    for (uInt i=0; i<4; ++i) {
+    casacore::Vector<std::pair<double, double> > corners(4);
+    for (unsigned int i=0; i<4; ++i) {
         switch(i) {
         case 0:
             // blcx, blcy
@@ -661,12 +661,12 @@ ImageRegridder<T>::_getDirectionCorners(
     return corners;
 }
 
-template<class T> casacore::Bool ImageRegridder<T>::_doRectanglesIntersect(
+template<class T> bool ImageRegridder<T>::_doRectanglesIntersect(
     const casacore::Vector<
-        std::pair<casacore::Double, casacore::Double>
+        std::pair<double, double>
     >& corners0,
     const casacore::Vector<
-        std::pair<casacore::Double, casacore::Double>
+        std::pair<double, double>
     >& corners1
 ) {
     auto minx0 = corners0[0].first;
@@ -677,7 +677,7 @@ template<class T> casacore::Bool ImageRegridder<T>::_doRectanglesIntersect(
     auto maxx1 = minx1;
     auto miny1 = corners1[0].second;
     auto maxy1 = miny1;
-    for (casacore::uInt i=1; i<4; ++i) {
+    for (unsigned int i=1; i<4; ++i) {
         minx0 = min(minx0, corners0[i].first);
         maxx0 = max(maxx0, corners0[i].first);
         miny0 = min(miny0, corners0[i].second);
@@ -707,20 +707,20 @@ template<class T> casacore::Bool ImageRegridder<T>::_doRectanglesIntersect(
         // FIXME There are more efficient algorithms. See eg
         // the Shamos-Hoey Algorithm
         // http://geomalgorithms.com/a09-_intersect-3.html#Pseudo-Code%3a%20S-H
-        for (casacore::uInt i=0; i<4; ++i) {
-            casacore::Vector<casacore::Double> start0(2, corners0[i].first);
+        for (unsigned int i=0; i<4; ++i) {
+            casacore::Vector<double> start0(2, corners0[i].first);
             start0[1] = corners0[i].second;
-            casacore::Vector<casacore::Double> end0(
+            casacore::Vector<double> end0(
                 2,
                 i == 3 ? corners0[0].first
                     : corners0[i+1].first
             );
             end0[1] = i == 3 ? corners0[0].second : corners0[i+1].second;
 
-            for (uInt j=0; j<4; ++j) {
-                casacore::Vector<casacore::Double> start1(2, corners1[j].first);
+            for (unsigned int j=0; j<4; ++j) {
+                casacore::Vector<double> start1(2, corners1[j].first);
                 start1[1] = corners1[j].second;
-                casacore::Vector<casacore::Double> end1(
+                casacore::Vector<double> end1(
                     2,
                     j == 3 ? corners1[0].first
                         : corners1[j+1].first

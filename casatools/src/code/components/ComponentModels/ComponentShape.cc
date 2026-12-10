@@ -114,8 +114,8 @@ const MDirection& ComponentShape::refDirection() const {
 
 void 
 ComponentShape::setRefDirectionError(
-	const Quantum<Double>& newRefDirErrLat,
-	const Quantum<Double>& newRefDirErrLong
+	const Quantum<double>& newRefDirErrLat,
+	const Quantum<double>& newRefDirErrLong
 ) {
 	ThrowIf(
 		badError(newRefDirErrLat) || badError(newRefDirErrLong),
@@ -126,58 +126,58 @@ ComponentShape::setRefDirectionError(
 	DebugAssert(ComponentShape::ok(), AipsError);
 }
 
-const Quantum<Double>& ComponentShape::refDirectionErrorLat() const {
+const Quantum<double>& ComponentShape::refDirectionErrorLat() const {
   return itsDirErrLat;
 }
 
-const Quantum<Double>& ComponentShape::refDirectionErrorLong() const {
+const Quantum<double>& ComponentShape::refDirectionErrorLong() const {
   return itsDirErrLong;
 }
 
-void ComponentShape::sample(Vector<Double>& scale, 
+void ComponentShape::sample(Vector<double>& scale, 
 			    const Vector<MDirection::MVType>& directions, 
 			    const MDirection::Ref& refFrame,
 			    const MVAngle& pixelLatSize,
 			    const MVAngle& pixelLongSize) const {
   DebugAssert(ComponentShape::ok(), AipsError);
-  const uInt nSamples = directions.nelements();
+  const unsigned int nSamples = directions.nelements();
   DebugAssert(scale.nelements() == nSamples, AipsError);
 
-  for (uInt i = 0; i < nSamples; i++) {
+  for (unsigned int i = 0; i < nSamples; i++) {
     scale(i) = sample(MDirection(directions(i), refFrame), 
 		      pixelLatSize, pixelLongSize);
   }
 }
 
 void ComponentShape::visibility(Vector<DComplex>& scale, 
-				const Matrix<Double>& uvw,
-				const Double& frequency) const {
+				const Matrix<double>& uvw,
+				const double& frequency) const {
   DebugAssert(ComponentShape::ok(), AipsError);
-  const uInt nSamples = scale.nelements();
+  const unsigned int nSamples = scale.nelements();
   DebugAssert(uvw.ncolumn() == nSamples, AipsError);
   DebugAssert(uvw.nrow() == 3, AipsError);
 
-  for (uInt i = 0; i < nSamples; i++) {
+  for (unsigned int i = 0; i < nSamples; i++) {
     scale(i) = visibility(uvw.column(i), frequency);
   }
 }
 
 void ComponentShape::visibility(Matrix<DComplex>& scale, 
-				const Matrix<Double>& uvw,
-				const Vector<Double>& frequencies) const {
+				const Matrix<double>& uvw,
+				const Vector<double>& frequencies) const {
   DebugAssert(ComponentShape::ok(), AipsError);
-  const uInt nuvw = uvw.ncolumn();
-  const uInt nfreq=frequencies.nelements();
+  const unsigned int nuvw = uvw.ncolumn();
+  const unsigned int nfreq=frequencies.nelements();
   DebugAssert(nfreq >0 , AipsError);
   scale.resize(nuvw, nfreq);
-  for (uInt j =0 ; j < nfreq; ++j){
-    for (uInt i = 0; i < nuvw; i++) {
+  for (unsigned int j =0 ; j < nfreq; ++j){
+    for (unsigned int i = 0; i < nuvw; i++) {
       scale(i,j) = visibility(uvw.column(i), frequencies[j]);
     }
   }  
 }
 
-Bool ComponentShape::fromRecord(String& errorMessage,
+bool ComponentShape::fromRecord(String& errorMessage,
 				const RecordInterface& record) {
   const String dirString("direction");
   if (!record.isDefined(dirString)) {
@@ -212,7 +212,7 @@ Bool ComponentShape::fromRecord(String& errorMessage,
   }
   const Record& errRecord = dirRecord.asRecord(error);
 
-  Quantum<Double> longErr, latErr;
+  Quantum<double> longErr, latErr;
   if (!fromAngQRecord(longErr, errorMessage, "longitude", errRecord) ||
       !fromAngQRecord(latErr, errorMessage, "latitude", errRecord)) {
     errorMessage += "Direction error not changed\n";
@@ -223,7 +223,7 @@ Bool ComponentShape::fromRecord(String& errorMessage,
   return true;
 }
 
-Bool ComponentShape::toRecord(String& errorMessage,
+bool ComponentShape::toRecord(String& errorMessage,
 			      RecordInterface& record) const {
   DebugAssert(ComponentShape::ok(), AipsError);
   record.define(RecordFieldId("type"), ComponentType::name(type()));
@@ -252,7 +252,7 @@ Bool ComponentShape::toRecord(String& errorMessage,
   return true;
 }
 
-Bool ComponentShape::ok() const {
+bool ComponentShape::ok() const {
   if (ComponentShape::badError(itsDirErrLat)) {
     LogIO logErr(LogOrigin("ComponentShape", "ok()"));
     logErr << LogIO::SEVERE << "The latitude error is bad." << LogIO::POST;
@@ -289,9 +289,9 @@ ComponentType::Shape ComponentShape::getType(String& errorMessage,
   return ComponentType::shape(typeVal);
 }
 
-Vector<Double> ComponentShape::toPixel (const DirectionCoordinate& dirCoord) const
+Vector<double> ComponentShape::toPixel (const DirectionCoordinate& dirCoord) const
 {
-   Vector<Double> pixelCen(2);
+   Vector<double> pixelCen(2);
    if (!dirCoord.toPixel(pixelCen, itsDir)) {
       LogIO os(LogOrigin("ComponentShape", "toPixel(...)"));
       os << "DirectionCoordinate conversion to pixel failed because "
@@ -301,7 +301,7 @@ Vector<Double> ComponentShape::toPixel (const DirectionCoordinate& dirCoord) con
 }
 
 
-Bool ComponentShape::fromPixel (const Vector<Double>& parameters,
+bool ComponentShape::fromPixel (const Vector<double>& parameters,
                                 const DirectionCoordinate& dirCoord) 
 {
    LogIO os(LogOrigin("ComponentShape", "fromPixel(...)"));
@@ -317,7 +317,7 @@ Bool ComponentShape::fromPixel (const Vector<Double>& parameters,
 }
 
 
-Bool ComponentShape::differentRefs(const MeasRef<MDirection>& ref1,
+bool ComponentShape::differentRefs(const MeasRef<MDirection>& ref1,
 				   const MeasRef<MDirection>& ref2) {
   if (ref1.getType() != ref2.getType()) return true;
   //# The MeasRef<T>::getFrame function should really be const.
@@ -329,11 +329,11 @@ Bool ComponentShape::differentRefs(const MeasRef<MDirection>& ref1,
   //# them out of the MeasRef<T> class
 }
 
-Bool ComponentShape::badError(const Quantum<Double>& quantum) {
+bool ComponentShape::badError(const Quantum<double>& quantum) {
   return !(quantum.check(UnitVal::ANGLE)) || (quantum.getValue() < 0.0);
 }
 
-Bool ComponentShape::fromAngQRecord(Quantum<Double>& retVal, 
+bool ComponentShape::fromAngQRecord(Quantum<double>& retVal, 
 				    String& errorMessage,
 				    const String& fieldString, 
 				    const RecordInterface& record) {

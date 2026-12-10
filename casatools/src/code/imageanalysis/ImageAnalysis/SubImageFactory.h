@@ -93,7 +93,7 @@ public:
 		casacore::ImageInterface<T>& inImage, const casacore::Record& region,
 		const casacore::String& mask, casacore::LogIO *const &os,
 		const casacore::AxesSpecifier& axesSpecifier=casacore::AxesSpecifier(),
-		casacore::Bool extendMask=false, casacore::Bool preserveAxesOrder=false
+		bool extendMask=false, bool preserveAxesOrder=false
 	);
 
 	// variant on previous method where caller doesn't have to worry
@@ -102,7 +102,7 @@ public:
 		casacore::ImageInterface<T>& inImage, const casacore::Record& region,
 		const casacore::String& mask, casacore::LogIO *const &os,
 		const casacore::AxesSpecifier& axesSpecifier=casacore::AxesSpecifier(),
-		casacore::Bool extendMask=false, casacore::Bool preserveAxesOrder=false
+		bool extendMask=false, bool preserveAxesOrder=false
 	);
 
 	// The const casacore::ImageInterface versions where the resulting casacore::SubImage is not
@@ -112,7 +112,7 @@ public:
 		const casacore::ImageInterface<T>& inImage, const casacore::Record& region,
 		const casacore::String& mask, casacore::LogIO *const &os,
 		const casacore::AxesSpecifier& axesSpecifier=casacore::AxesSpecifier(),
-		casacore::Bool extendMask=false, casacore::Bool preserveAxesOrder=false
+		bool extendMask=false, bool preserveAxesOrder=false
 	);
 
 	// variant on previous method where caller doesn't have to worry
@@ -121,7 +121,7 @@ public:
 		const casacore::ImageInterface<T>& inImage, const casacore::Record& region,
 		const casacore::String& mask, casacore::LogIO *const &os,
 		const casacore::AxesSpecifier& axesSpecifier=casacore::AxesSpecifier(),
-		casacore::Bool extendMask=false, casacore::Bool preserveAxesOrder=false
+		bool extendMask=false, bool preserveAxesOrder=false
 	);
 
 	// <group>
@@ -138,17 +138,17 @@ public:
 	static SPIIT createImage(
 		const casacore::ImageInterface<T>& image,
 		const casacore::String& outfile, const casacore::Record& region,
-		const casacore::String& mask, casacore::Bool dropDegenerateAxes,
-		casacore::Bool overwrite, casacore::Bool list, casacore::Bool extendMask,
-		casacore::Bool attachMask=false, const casacore::Lattice<T> *const data=nullptr
+		const casacore::String& mask, bool dropDegenerateAxes,
+		bool overwrite, bool list, bool extendMask,
+		bool attachMask=false, const casacore::Lattice<T> *const data=nullptr
 	);
 
 	static SPIIT createImage(
 		const casacore::ImageInterface<T>& image,
 		const casacore::String& outfile, const casacore::Record& region,
 		const casacore::String& mask, const casacore::AxesSpecifier& axesSpec,
-		casacore::Bool overwrite, casacore::Bool list, casacore::Bool extendMask,
-		casacore::Bool attachMask=false, const casacore::Lattice<T> *const data=nullptr
+		bool overwrite, bool list, bool extendMask,
+		bool attachMask=false, const casacore::Lattice<T> *const data=nullptr
 	);
 	// </group>
 
@@ -156,7 +156,7 @@ private:
 
 	static void _getMask(
 		std::shared_ptr<casacore::ImageRegion>& outMask, const casacore::String& mask,
-		casacore::Bool extendMask, const casacore::IPosition& imageShape,
+		bool extendMask, const casacore::IPosition& imageShape,
 		const casacore::CoordinateSystem& csys
 	);
 };

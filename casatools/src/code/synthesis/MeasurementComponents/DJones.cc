@@ -80,7 +80,7 @@ DJones::DJones(VisSet& vs) :
 }
 
 
-DJones::DJones(String msname,Int MSnAnt,Int MSnSpw) :
+DJones::DJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisJones(msname,MSnAnt,MSnSpw),   // immediate parent
@@ -99,7 +99,7 @@ DJones::DJones(const MSMetaInfoForCal& msmc) :
 }
 
 
-DJones::DJones(const Int& nAnt) :
+DJones::DJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   SolvableVisJones(nAnt),
@@ -159,8 +159,8 @@ void DJones::setSolve(const Record& solvepar) {
 }
 
 
-void DJones::calcOneJones(Vector<Complex>& mat, Vector<Bool>& mOk,
-			  const Vector<Complex>& par, const Vector<Bool>& pOk) {
+void DJones::calcOneJones(Vector<Complex>& mat, Vector<bool>& mOk,
+			  const Vector<Complex>& par, const Vector<bool>& pOk) {
 
   if (prtlev()>10) cout << "   D::calcOneJones(vb)" << endl;
 
@@ -209,18 +209,18 @@ void DJones::guessPar(VisBuffer& vb) {
     Vector<Complex> ce(2);
     ce(0)=Complex(1.0);
     Complex d,md;
-    Float wt,a(0.0);
-    for (Int irow=0;irow<vb.nRow();++irow) {
+    float wt,a(0.0);
+    for (int irow=0;irow<vb.nRow();++irow) {
       if (!vb.flagRow()(irow)  &&
 	  vb.antenna1()(irow)!=vb.antenna2()(irow)) {
-	for (Int ich=0;ich<vb.nChannel();++ich) {
+	for (int ich=0;ich<vb.nChannel();++ich) {
 	  if (!vb.flag()(ich,irow)) {
-	    for (Int icorr=1;icorr<3;++icorr) {
+	    for (int icorr=1;icorr<3;++icorr) {
 	      md=vb.modelVisCube()(icorr,ich,irow);
 	      if (icorr==2) md=conj(md);
 	      a=abs(md);
 	      if (a>0.0) {
-		wt=Double(vb.weightMat()(icorr,irow));
+		wt=double(vb.weightMat()(icorr,irow));
 		if (wt>0.0) {
 		  d=vb.visCube()(icorr,ich,irow);
 		  if (icorr==2) d=conj(d);
@@ -238,8 +238,8 @@ void DJones::guessPar(VisBuffer& vb) {
       } // !flagRow
     } // row
 
-    uInt rank;
-    Bool ok = fit.invert(rank);
+    unsigned int rank;
+    bool ok = fit.invert(rank);
 
     Complex sol[2];
     if (ok)
@@ -277,18 +277,18 @@ void DJones::setUpForPolSolve(vi::VisBuffer2& vb) {
   //  (leave cross-hands alone if just solving for X)
   if (solvePol()>1) {
 
-    Int nCorr(vb.nCorrelations());
-    Vector<Float> ampCorr(nCorr);
-    Vector<Int> n(nCorr,0);
+    int nCorr(vb.nCorrelations());
+    Vector<float> ampCorr(nCorr);
+    Vector<int> n(nCorr,0);
     Complex sI(0.0);
     for (rownr_t irow=0;irow<vb.nRows();++irow) {
       if (!vb.flagRow()(irow)) {
 	ampCorr=0.0f;
 	n=0;
-	for (Int ich=0;ich<vb.nChannels();++ich) {
+	for (int ich=0;ich<vb.nChannels();++ich) {
 
-	  Vector<Bool> fl(vb.flagCube()(Slice(),Slice(ich,1,1),Slice(irow,1,1)));
-	  Vector<Float> wt(vb.weightSpectrum()(Slice(),Slice(ich,1,1),Slice(irow,1,1)));
+	  Vector<bool> fl(vb.flagCube()(Slice(),Slice(ich,1,1),Slice(irow,1,1)));
+	  Vector<float> wt(vb.weightSpectrum()(Slice(),Slice(ich,1,1),Slice(irow,1,1)));
 	  Vector<Complex> vCM(vb.visCubeModel()(Slice(),Slice(ich,1,1),Slice(irow,1,1)));
 	  Vector<Complex> vCC(vb.visCubeCorrected()(Slice(),Slice(ich,1,1),Slice(irow,1,1)));
 
@@ -324,7 +324,7 @@ void DJones::setUpForPolSolve(vi::VisBuffer2& vb) {
 
 }
 
-void DJones::guessPar(SDBList& sdbs,const casacore::Bool& corrDepFlags) {
+void DJones::guessPar(SDBList& sdbs,const bool& corrDepFlags) {
 
   if (prtlev()>4) cout << "   D::guessPar(sdbs,corrDepFlags)" << endl;
 
@@ -349,16 +349,16 @@ void DJones::guessPar(SDBList& sdbs) {
     // Zero p-hand weights
     for (int isdb=0;isdb<sdbs.nSDB();++isdb) {
       SolveDataBuffer& sdb(sdbs(isdb));
-      Cube<Float> wtS(sdb.weightSpectrum());
+      Cube<float> wtS(sdb.weightSpectrum());
       wtS(Slice(0,2,3),Slice(),Slice())=0.0;
     }
   }
 
   if (solvePol()) {
 
-    Int nSDB=sdbs.nSDB();
+    int nSDB=sdbs.nSDB();
 
-    Int nChan=sdbs.nChannels(); // insists on uniformity over SDBs
+    int nChan=sdbs.nChannels(); // insists on uniformity over SDBs
 
     // solvePol() tells us how many source pol parameters
     srcPolPar().resize(solvePol());
@@ -370,20 +370,20 @@ void DJones::guessPar(SDBList& sdbs) {
     Vector<Complex> ce(2);
     ce(0)=Complex(1.0);
     Complex d,md;
-    Float wt,a(0.0);
+    float wt,a(0.0);
     for (int isdb=0;isdb<nSDB;++isdb) {
       SolveDataBuffer& sdb(sdbs(isdb));
-    for (Int irow=0;irow<sdb.nRows();++irow) {
+    for (int irow=0;irow<sdb.nRows();++irow) {
       if (!sdb.flagRow()(irow)  &&
 	  sdb.antenna1()(irow)!=sdb.antenna2()(irow)) {
-	for (Int ich=0;ich<nChan;++ich) {
-	  for (Int icorr=1;icorr<3;++icorr) {
+	for (int ich=0;ich<nChan;++ich) {
+	  for (int icorr=1;icorr<3;++icorr) {
 	    if (!sdb.flagCube()(icorr,ich,irow)) {
 	      md=sdb.visCubeModel()(icorr,ich,irow);
 	      if (icorr==2) md=conj(md);
 	      a=abs(md);
 	      if (a>0.0) {
-		wt=Double(sdb.weightSpectrum()(icorr,ich,irow));
+		wt=double(sdb.weightSpectrum()(icorr,ich,irow));
 		if (wt>0.0) {
 		  d=sdb.visCubeCorrected()(icorr,ich,irow);
 		  if (icorr==2) d=conj(d);
@@ -402,8 +402,8 @@ void DJones::guessPar(SDBList& sdbs) {
     } // row
     } // isdb
 
-    uInt rank;
-    Bool ok = fit.invert(rank);
+    unsigned int rank;
+    bool ok = fit.invert(rank);
 
     Complex sol[2];
     if (ok)
@@ -455,8 +455,8 @@ void DJones::formSolveSNR() {
 
   solveParSNR()=0.0;
 
-  for (Int iant=0;iant<nAnt();++iant)
-    for (Int ipar=0;ipar<nPar();++ipar) {
+  for (int iant=0;iant<nAnt();++iant)
+    for (int ipar=0;ipar<nPar();++ipar) {
       if (solveParOK()(ipar,0,iant) &&
 	  solveParErr()(ipar,0,iant)>0.0f) {
 	solveParSNR()(ipar,0,iant)=1.0f/solveParErr()(ipar,0,iant);
@@ -507,15 +507,15 @@ void DJones::logResults() {
   cols[2]="ANTENNA1";
   ROCTIter ctiter(*ct_,cols);
 
-  Int lastspw(-1);
-  Double lasttime(-1.0);
+  int lastspw(-1);
+  double lasttime(-1.0);
   while (!ctiter.pastEnd()) {
-    Int ispw=ctiter.thisSpw();
-    Double time=ctiter.thisTime();
-    Int a1=ctiter.thisAntenna1();
+    int ispw=ctiter.thisSpw();
+    double time=ctiter.thisTime();
+    int a1=ctiter.thisAntenna1();
     Vector<Complex> sol;
     sol=ctiter.cparam().xyPlane(0).column(0);
-    Vector<Bool> fl;
+    Vector<bool> fl;
     fl=ctiter.flag().xyPlane(0).column(0);
 
     if (ispw!=lastspw)    
@@ -526,7 +526,7 @@ void DJones::logResults() {
     logSink().output().setf(ios::left, ios::adjustfield);
 
     logSink() << "  Ant=" << antNames(a1) << ": ";
-    for (Int ipar=0;ipar<2;++ipar) {
+    for (int ipar=0;ipar<2;++ipar) {
       logSink() << rl(ipar);
       if (!fl(ipar)) {
 	logSink() << "A="; 
@@ -581,7 +581,7 @@ void DJones::initTrivDJ() {
 
 
 
-void DJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int nSim)
+void DJones::createCorruptor(const VisIter& vi, const Record& simpar, const int nSim)
 {
   
   LogIO os(LogOrigin("D", "createCorruptor()", WHERE));  
@@ -597,7 +597,7 @@ void DJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
   // call generic parent to set corr,spw,etc info
   SolvableVisCal::createCorruptor(vi,simpar,nSim);
   
-  Int Seed(1234);
+  int Seed(1234);
   if (simpar.isDefined("seed")) {    
     Seed=simpar.asInt("seed");
   }
@@ -630,7 +630,7 @@ DfJones::DfJones(VisSet& vs) :
   if (prtlev()>2) cout << "Df::Df(vs)" << endl;
 }
 
-DfJones::DfJones(String msname,Int MSnAnt,Int MSnSpw) :
+DfJones::DfJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   DJones(msname,MSnAnt,MSnSpw)              // immediate parent
@@ -646,7 +646,7 @@ DfJones::DfJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "Df::Df(msmc)" << endl;
 }
 
-DfJones::DfJones(const Int& nAnt) :
+DfJones::DfJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   DJones(nAnt)
@@ -673,7 +673,7 @@ DlinJones::DlinJones(VisSet& vs)  :
   if (prtlev()>2) cout << "Dlin::Dlin(vs)" << endl;
 }
 
-DlinJones::DlinJones(String msname,Int MSnAnt,Int MSnSpw) :
+DlinJones::DlinJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   DJones(msname,MSnAnt,MSnSpw)              // immediate parent
@@ -689,7 +689,7 @@ DlinJones::DlinJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "Dlin::Dlin(msmc)" << endl;
 }
 
-DlinJones::DlinJones(const Int& nAnt) :
+DlinJones::DlinJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   DJones(nAnt)
@@ -715,7 +715,7 @@ DflinJones::DflinJones(VisSet& vs)  :
   if (prtlev()>2) cout << "Dflin::Dflin(vs)" << endl;
 }
 
-DflinJones::DflinJones(String msname,Int MSnAnt,Int MSnSpw) :
+DflinJones::DflinJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   DlinJones(msname,MSnAnt,MSnSpw)             // immediate parent
@@ -731,7 +731,7 @@ DflinJones::DflinJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "Dflin::Dflin(msmc)" << endl;
 }
 
-DflinJones::DflinJones(const Int& nAnt) :
+DflinJones::DflinJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   DlinJones(nAnt)
@@ -759,7 +759,7 @@ DllsJones::DllsJones(VisSet& vs)  :
   if (prtlev()>2) cout << "Dlls::Dlls(vs)" << endl;
 }
 
-DllsJones::DllsJones(String msname,Int MSnAnt,Int MSnSpw) :
+DllsJones::DllsJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   DJones(msname,MSnAnt,MSnSpw)              // immediate parent
@@ -775,7 +775,7 @@ DllsJones::DllsJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "Dlls::Dlls(msmc)" << endl;
 }
 
-DllsJones::DllsJones(const Int& nAnt) :
+DllsJones::DllsJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   DJones(nAnt)
@@ -789,17 +789,17 @@ DllsJones::~DllsJones() {
 
 void DllsJones::solveOneVB(const VisBuffer& vb) {
 
-  Int nChan=vb.nChannel();
+  int nChan=vb.nChannel();
 
   solveAllCPar()=Complex(0.0);
   solveAllParOK()=false;
 
   // Solve per chan
   Vector<Complex> cEq(2);
-  Vector<uInt> cEqIdx(2);
+  Vector<unsigned int> cEqIdx(2);
   Vector<Complex> obs(2);
-  Vector<Float> wt(2);
-  for (Int ich=0;ich<nChan;++ich) {
+  Vector<float> wt(2);
+  for (int ich=0;ich<nChan;++ich) {
     //Int currCh=vb.channel()(ich);
     //cout << "Ch=" << currCh;
 
@@ -809,13 +809,13 @@ void DllsJones::solveOneVB(const VisBuffer& vb) {
 
     LSQFit lsq(2*nAnt(),LSQComplex(),0);
 
-    Int ng(0);
-    for (Int irow=0;irow<vb.nRow();++irow) {
+    int ng(0);
+    for (int irow=0;irow<vb.nRow();++irow) {
       if (!vb.flagRow()(irow)) {
 	
 	// Discern this row's antennas, avoid ACs
-	Int a1=vb.antenna1()(irow);
-	Int a2=vb.antenna2()(irow);
+	int a1=vb.antenna1()(irow);
+	int a2=vb.antenna2()(irow);
 	if (a1!=a2) {
 	  
 	  // If not flagged...
@@ -827,10 +827,10 @@ void DllsJones::solveOneVB(const VisBuffer& vb) {
 	    solveParOK().xyPlane(a2).set(true);
 
 	    // Discern D indices for this baseline
-	    Int xi=2*a1;
-	    Int yi=2*a1+1;
-	    Int xj=2*a2;
-	    Int yj=2*a2+1;
+	    int xi=2*a1;
+	    int yi=2*a1+1;
+	    int xj=2*a2;
+	    int yj=2*a2+1;
 	    /*
 	    cout << "currCh="<<currCh 
 		 << " irow="<<irow 
@@ -862,7 +862,7 @@ void DllsJones::solveOneVB(const VisBuffer& vb) {
     if (ng>0) {
 
       // Turn the crank on the solver
-      uInt rank;
+      unsigned int rank;
       lsq.invert(rank,false);  // true);  // SVD?
       Cube<Complex> Dest(2,1,nAnt());
 
@@ -886,17 +886,17 @@ void DllsJones::solveOneVB(const VisBuffer& vb) {
 
 void DllsJones::solveOneSDB(SolveDataBuffer& sdb) {
 
-  Int nChan=sdb.nChannels();
+  int nChan=sdb.nChannels();
 
   solveAllCPar()=Complex(0.0);
   solveAllParOK()=false;
 
   // Solve per chan
   Vector<Complex> cEq(2);
-  Vector<uInt> cEqIdx(2);
+  Vector<unsigned int> cEqIdx(2);
   Vector<Complex> obs(2);
-  Vector<Float> wt(2);
-  for (Int ich=0;ich<nChan;++ich) {
+  Vector<float> wt(2);
+  for (int ich=0;ich<nChan;++ich) {
 
     solveCPar().reference(solveAllCPar()(Slice(),Slice(ich,1,1),Slice()));
     solveParOK().reference(solveAllParOK()(Slice(),Slice(ich,1,1),Slice()));
@@ -904,13 +904,13 @@ void DllsJones::solveOneSDB(SolveDataBuffer& sdb) {
 
     LSQFit lsq(2*nAnt(),LSQComplex(),0);
 
-    Int ng(0);
-    for (Int irow=0;irow<sdb.nRows();++irow) {
+    int ng(0);
+    for (int irow=0;irow<sdb.nRows();++irow) {
       if (!sdb.flagRow()(irow)) {
 	
 	// Discern this row's antennas, avoid ACs
-	Int a1=sdb.antenna1()(irow);
-	Int a2=sdb.antenna2()(irow);
+	int a1=sdb.antenna1()(irow);
+	int a2=sdb.antenna2()(irow);
 	if (a1!=a2) {
 	  
 	  // If not flagged...
@@ -925,10 +925,10 @@ void DllsJones::solveOneSDB(SolveDataBuffer& sdb) {
 	    solveParOK().xyPlane(a2).set(true);
 
 	    // Discern D indices for this baseline
-	    Int xi=2*a1;
-	    Int yi=2*a1+1;
-	    Int xj=2*a2;
-	    Int yj=2*a2+1;
+	    int xi=2*a1;
+	    int yi=2*a1+1;
+	    int xj=2*a2;
+	    int yj=2*a2+1;
 	    /*
 	    cout << "currCh="<<currCh 
 		 << " irow="<<irow 
@@ -960,7 +960,7 @@ void DllsJones::solveOneSDB(SolveDataBuffer& sdb) {
     if (ng>0) {
 
       // Turn the crank on the solver
-      uInt rank;
+      unsigned int rank;
       lsq.invert(rank,false);  // true);  // SVD?
       Cube<Complex> Dest(2,1,nAnt());
 
@@ -990,22 +990,22 @@ void DllsJones::solveOne(SDBList& sdbs) {
   //  about what we mean by nChan below....)
 
   // The number of SDBs in the SDBList
-  Int nSDB=sdbs.nSDB();
+  int nSDB=sdbs.nSDB();
 
   //cout << "nSDB=" << nSDB << endl;
 
   // This will insist on uniformity over SDBs (usually the same spw)
-  Int nChan=sdbs.nChannels();
+  int nChan=sdbs.nChannels();
 
   solveAllCPar()=Complex(0.0);
   solveAllParOK()=false;
 
   // Solve per chan
   Vector<Complex> cEq(2);
-  Vector<uInt> cEqIdx(2);
+  Vector<unsigned int> cEqIdx(2);
   Vector<Complex> obs(2);
-  Vector<Float> wt(2);
-  for (Int ich=0;ich<nChan;++ich) {
+  Vector<float> wt(2);
+  for (int ich=0;ich<nChan;++ich) {
 
     solveCPar().reference(solveAllCPar()(Slice(),Slice(ich,1,1),Slice()));
     solveParOK().reference(solveAllParOK()(Slice(),Slice(ich,1,1),Slice()));
@@ -1013,16 +1013,16 @@ void DllsJones::solveOne(SDBList& sdbs) {
 
     LSQFit lsq(2*nAnt(),LSQComplex(),0);
 
-    Int ng(0);
-    Float wtsum(0.0);
-    for (Int isdb=0;isdb<nSDB;++isdb) {
+    int ng(0);
+    float wtsum(0.0);
+    for (int isdb=0;isdb<nSDB;++isdb) {
       SolveDataBuffer& sdb(sdbs(isdb));
-    for (Int irow=0;irow<sdb.nRows();++irow) {
+    for (int irow=0;irow<sdb.nRows();++irow) {
       if (!sdb.flagRow()(irow)) {
 	
 	// Discern this row's antennas, avoid ACs
-	Int a1=sdb.antenna1()(irow);
-	Int a2=sdb.antenna2()(irow);
+	int a1=sdb.antenna1()(irow);
+	int a2=sdb.antenna2()(irow);
 	if (a1!=a2) {
 	  
 	  // If not flagged...
@@ -1037,10 +1037,10 @@ void DllsJones::solveOne(SDBList& sdbs) {
 	    solveParOK().xyPlane(a2).set(true);
 
 	    // Discern D indices for this baseline
-	    Int xi=2*a1;
-	    Int yi=2*a1+1;
-	    Int xj=2*a2;
-	    Int yj=2*a2+1;
+	    int xi=2*a1;
+	    int yi=2*a1+1;
+	    int xj=2*a2;
+	    int yj=2*a2+1;
 	    /*
 	    cout << "currCh="<<currCh 
 		 << " irow="<<irow 
@@ -1078,7 +1078,7 @@ void DllsJones::solveOne(SDBList& sdbs) {
     if (ng>0) {
 
       // Turn the crank on the solver
-      uInt rank;
+      unsigned int rank;
       lsq.invert(rank,false);  // true);  // SVD?
       Cube<Complex> Dest(2,1,nAnt());
 
@@ -1114,7 +1114,7 @@ DfllsJones::DfllsJones(VisSet& vs)  :
   if (prtlev()>2) cout << "Dflls::Dflls(vs)" << endl;
 }
 
-DfllsJones::DfllsJones(String msname,Int MSnAnt,Int MSnSpw) :
+DfllsJones::DfllsJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   DllsJones(msname,MSnAnt,MSnSpw)           // immediate parent
@@ -1130,7 +1130,7 @@ DfllsJones::DfllsJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "Dflls::Dflls(msmc)" << endl;
 }
 
-DfllsJones::DfllsJones(const Int& nAnt) :
+DfllsJones::DfllsJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   DllsJones(nAnt)

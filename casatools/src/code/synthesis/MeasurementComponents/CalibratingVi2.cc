@@ -20,6 +20,7 @@
 //#  MA 02111-1307  USA
 //# $Id: $
 
+#include <cstdint>
 #include <synthesis/MeasurementComponents/CalibratingVi2.h>
 #include <synthesis/MeasurementComponents/Calibrater.h>
 #include <synthesis/CalLibrary/CalLibraryTools.h>
@@ -78,7 +79,7 @@ CalibratingParameters::CalibratingParameters(const String& callib) :
   validate();
 }
 
-CalibratingParameters::CalibratingParameters(Float corrFactor) :
+CalibratingParameters::CalibratingParameters(float corrFactor) :
   byCalLib_p(false),
   calLibRecord_p(Record()),
   corrFactor_p(corrFactor)  // temporary, for initial testing
@@ -102,7 +103,7 @@ CalibratingParameters& CalibratingParameters::operator=(const CalibratingParamet
   return *this;
 }
 
-Bool CalibratingParameters::byCalLib() const
+bool CalibratingParameters::byCalLib() const
 {
   return byCalLib_p;
 }
@@ -113,7 +114,7 @@ const Record& CalibratingParameters::getCalLibRecord() const
 }
 
 // temporary, for initial testing
-Float CalibratingParameters::getCorrFactor() const
+float CalibratingParameters::getCorrFactor() const
 {
   return corrFactor_p;
 }
@@ -125,7 +126,7 @@ void CalibratingParameters::setCalLibRecord(const Record& calLibRecord)
 }
 
 // temporary, for initial testing
-void CalibratingParameters::setCorrFactor(Float corrFactor)
+void CalibratingParameters::setCorrFactor(float corrFactor)
 {
   corrFactor_p = corrFactor;
 }
@@ -144,7 +145,7 @@ CalibratingVi2::CalibratingVi2(	vi::ViImplementation2 * inputVii,
   cb_p(0),
   ve_p(0),
   corrFactor_p(calpar.getCorrFactor()), // temporary
-  visCalibrationOK_p(False)
+  visCalibrationOK_p(false)
 {
 
   // Initialize underlying ViImpl2
@@ -165,7 +166,7 @@ CalibratingVi2::CalibratingVi2( vi::ViImplementation2 * inputVii,
   cb_p(Calibrater::factory(msname)),
   ve_p(0),
   corrFactor_p(1.0),
-  visCalibrationOK_p(False)
+  visCalibrationOK_p(false)
 {
 
   if (calpar.byCalLib()) {
@@ -196,7 +197,7 @@ CalibratingVi2::CalibratingVi2( vi::ViImplementation2 * inputVii,
   cb_p(0),
   ve_p(ve),
   corrFactor_p(1.0),
-  visCalibrationOK_p(False)
+  visCalibrationOK_p(false)
 {
 
   // Initialize underlying ViImpl2
@@ -240,7 +241,7 @@ CalibratingVi2::origin()
   configureNewSubchunk();
 
   // Data/wts not yet corrected
-  visCalibrationOK_p=False;
+  visCalibrationOK_p=false;
 }
 
 // -----------------------------------------------------------------------
@@ -257,14 +258,14 @@ void CalibratingVi2::next()
   configureNewSubchunk();
 
   // Data/wts not yet corrected
-  visCalibrationOK_p=False;
+  visCalibrationOK_p=false;
 
 }
 
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void CalibratingVi2::flag(Cube<Bool>& flagC) const
+void CalibratingVi2::flag(Cube<bool>& flagC) const
 {
   //  cout << "CVI2::flag(Cube)...";
 
@@ -280,7 +281,7 @@ void CalibratingVi2::flag(Cube<Bool>& flagC) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void CalibratingVi2::weight(Matrix<Float>& wt) const
+void CalibratingVi2::weight(Matrix<float>& wt) const
 {
  
   //  cout << "CVI2::weight...";
@@ -298,7 +299,7 @@ void CalibratingVi2::weight(Matrix<Float>& wt) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void CalibratingVi2::weightSpectrum(Cube<Float>& wtsp) const
+void CalibratingVi2::weightSpectrum(Cube<float>& wtsp) const
 {
 
   //  cout << "CVI2::weightSpectrum...";
@@ -350,9 +351,9 @@ void CalibratingVi2::visibilityCorrected(Cube<Complex>& vis) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Bool CalibratingVi2::existsColumn(VisBufferComponent2 id) const
+bool CalibratingVi2::existsColumn(VisBufferComponent2 id) const
 {
-    Bool result;
+    bool result;
     switch (id){
 
     case VisBufferComponent2::VisibilityCorrected:
@@ -392,7 +393,7 @@ void CalibratingVi2::calibrateCurrentVB() const
     VisBuffer2 *vb = getVii()->getVisBuffer();
 
     // sense if WEIGHT_SPECTRUM exists
-    Bool doWtSp = getVii()->weightSpectrumExists();
+    bool doWtSp = getVii()->weightSpectrumExists();
 
     // Fill current flags, raw weights, and raw vis
     vb->flagCube();
@@ -404,7 +405,7 @@ void CalibratingVi2::calibrateCurrentVB() const
     // If the VisEquation is set, use it, otherwise use the corrFactor_p
     if (ve_p) {
       // Apply calibration via the VisEquation
-      ve_p->correct2(*vb,False,doWtSp);
+      ve_p->correct2(*vb,false,doWtSp);
 
       // Set unchan'd weights, in case they are requested
       if (doWtSp)
@@ -420,7 +421,7 @@ void CalibratingVi2::calibrateCurrentVB() const
       
       if (doWtSp) {
 	// Calibrate the WS
-	Cube<Float> wS(vb->weightSpectrum());   // Was set above
+	Cube<float> wS(vb->weightSpectrum());   // Was set above
 	wS/=(corrFactor_p*corrFactor_p);
 	vb->setWeightSpectrum(wS);
 	// Set W via median on chan axis
@@ -428,14 +429,14 @@ void CalibratingVi2::calibrateCurrentVB() const
       }
       else {
 	// Just calibrate the W
-	Matrix<Float> w(vb->weight());          // Was set above
+	Matrix<float> w(vb->weight());          // Was set above
 	w/=(corrFactor_p*corrFactor_p);
 	vb->setWeight(w);
       }
     }
 
     // Signal that we have applied the correction, to avoid unnecessary redundancy
-    visCalibrationOK_p=True;
+    visCalibrationOK_p=true;
 
     //    cout << "-->" << visCalibrationOK_p;
 
@@ -447,7 +448,7 @@ void CalibratingVi2::initCorrected(casa::vi::VisBuffer2* vb) const {
 
   if (getVii()->existsColumn(VisBufferComponent2::VisibilityCubeFloat)) {
     // Convert FLOAT_DATA to Complex, and assign
-    Cube<Float> f(vb->visCubeFloat());
+    Cube<float> f(vb->visCubeFloat());
     Cube<Complex> c;
     c.resize(f.shape());
     convertArray(c,f);
@@ -499,7 +500,7 @@ CalSolvingVi2::CalSolvingVi2( vi::ViImplementation2 * inputVii,
 // -----------------------------------------------------------------------
 CalSolvingVi2::CalSolvingVi2( vi::ViImplementation2 * inputVii,
 			      VisEquation *ve,
-			      const Bool& corrDepFlags) :
+			      const bool& corrDepFlags) :
   CalibratingVi2 (inputVii,ve),
   corrDepFlags_(corrDepFlags)
 {
@@ -533,11 +534,11 @@ CalSolvingVi2::~CalSolvingVi2()
        << endl;
   cout << "  Samples=" 
        << " total=" << ntotal_ 
-       << " flagged=" << nflagged_ << " (" << Double(nflagged_)/Double(ntotal_) << " of total)"
-       << " skippable=" << nskipped_ << " (" << Double(nskipped_)/Double(nflagged_) << " of flagged)"
+       << " flagged=" << nflagged_ << " (" << double(nflagged_)/double(ntotal_) << " of total)"
+       << " skippable=" << nskipped_ << " (" << double(nskipped_)/double(nflagged_) << " of flagged)"
        << endl;
-  cout << " spurious fraction=" << Double(nflagged_-nskipped_)/Double(ntotal_-nskipped_) << endl;
-  cout << " good     fraction=" << Double(ntotal_-nflagged_)/Double(ntotal_-nskipped_) << endl;
+  cout << " spurious fraction=" << double(nflagged_-nskipped_)/double(ntotal_-nskipped_) << endl;
+  cout << " good     fraction=" << double(ntotal_-nflagged_)/double(ntotal_-nskipped_) << endl;
 #endif
 
 
@@ -547,7 +548,7 @@ CalSolvingVi2::~CalSolvingVi2()
 //
 // -----------------------------------------------------------------------
 void
-CalSolvingVi2::originChunks(casacore::Bool forceRewind) 
+CalSolvingVi2::originChunks(bool forceRewind) 
 {
 
   // Zero counters/timers
@@ -604,7 +605,7 @@ CalSolvingVi2::origin()
   configureNewSubchunk();
 
   // Data/wts not yet corrected
-  visCalibrationOK_p=False;
+  visCalibrationOK_p=false;
 }
 
 // -----------------------------------------------------------------------
@@ -641,7 +642,7 @@ void CalSolvingVi2::next()
   configureNewSubchunk();
 
   // Data/wts not yet corrected
-  visCalibrationOK_p=False;
+  visCalibrationOK_p=false;
 
   /*
   cout << "Samples (next)   =" 
@@ -682,7 +683,7 @@ void CalSolvingVi2::calibrateCurrentVB() const
   if (!visCalibrationOK_p) {
 
 #ifdef _OPENMP
-    Double time0=omp_get_wtime();
+    double time0=omp_get_wtime();
 #endif
 
     // Count the VBs that we are processing
@@ -693,10 +694,10 @@ void CalSolvingVi2::calibrateCurrentVB() const
 
     // sense if WEIGHT_SPECTRUM exists
     //  (should be true in CalSolvingVi2!)
-    Bool doWtSp = this->weightSpectrumExists();
+    bool doWtSp = this->weightSpectrumExists();
 
     // Fill flags
-    Cube<Bool> fl(vb->flagCube());
+    Cube<bool> fl(vb->flagCube());
 
     // Fill model
     // NB:  model-filling handled below, in ve_p (or on-demand)
@@ -711,7 +712,7 @@ void CalSolvingVi2::calibrateCurrentVB() const
     initCorrected(vb);
 
     // Counting
-    Int64 nsamp=fl.nelements();
+    std::int64_t nsamp=fl.nelements();
     if (nfalse(fl)==0) {
       nskipped_+=nsamp;
       ++nVB0_;
@@ -720,14 +721,14 @@ void CalSolvingVi2::calibrateCurrentVB() const
     nflagged_+=ntrue(fl);
 
 #ifdef _OPENMP
-    Double time1a=omp_get_wtime();
+    double time1a=omp_get_wtime();
 #endif
 
     // Ensure we got weightSpectrum (fill it, if not)
     verifyWeightSpectrum(vb);
 
 #ifdef _OPENMP
-    Double time1b=omp_get_wtime();
+    double time1b=omp_get_wtime();
 #endif
 
     // Set old-style flags, FOR NOW
@@ -735,7 +736,7 @@ void CalSolvingVi2::calibrateCurrentVB() const
       corrIndepFlags(vb);
     
 #ifdef _OPENMP
-    Double time2=omp_get_wtime();
+    double time2=omp_get_wtime();
 #endif
 
     // If the VisEquation is set, use it, otherwise use the corrFactor_p
@@ -764,12 +765,12 @@ void CalSolvingVi2::calibrateCurrentVB() const
       vCM/=corrFactor_p;
       vb->setVisCubeModel(vCM);
 
-      Cube<Float> modA2(square(amplitude(vCM)));
-      Cube<Bool> modmask(modA2>0.0f);
+      Cube<float> modA2(square(amplitude(vCM)));
+      Cube<bool> modmask(modA2>0.0f);
 
       MaskedArray<Complex> vCCm=vCC(modmask);
       MaskedArray<Complex> vCMm=vCM(modmask);
-      MaskedArray<Float> modA2m(modA2(modmask));
+      MaskedArray<float> modA2m(modA2(modmask));
 
       // Divide corr data by mod data (where mod non-zero)
       vCCm=vCCm/vCMm;
@@ -778,11 +779,11 @@ void CalSolvingVi2::calibrateCurrentVB() const
      
       if (doWtSp) {
 	// Calibrate the WS
-	Cube<Float> wS(vb->weightSpectrum());   // Was set above
+	Cube<float> wS(vb->weightSpectrum());   // Was set above
 	wS/=(corrFactor_p*corrFactor_p);
 
 	// adjust for model division
-	MaskedArray<Float> wSm(wS(modmask));
+	MaskedArray<float> wSm(wS(modmask));
 	wSm=wSm*modA2m;
 
 	vb->setWeightSpectrum(wS);
@@ -791,22 +792,22 @@ void CalSolvingVi2::calibrateCurrentVB() const
       }
       else {
 	// Just calibrate the W
-	Matrix<Float> w(vb->weight());          // Was set above
+	Matrix<float> w(vb->weight());          // Was set above
 	w/=(corrFactor_p*corrFactor_p);
 	vb->setWeight(w);
       }
     }
 
     // Signal that we have applied the correction, to avoid unnecessary redundancy
-    visCalibrationOK_p=True;
+    visCalibrationOK_p=true;
     
 #ifdef _OPENMP
-    Double time3=omp_get_wtime();
+    double time3=omp_get_wtime();
 
-    Double dTio=time1a-time0;
-    Double dTcalws=time1b-time1a;
-    Double dTcalfl=time2-time1b;
-    Double dTcal2=time3-time2;
+    double dTio=time1a-time0;
+    double dTcalws=time1b-time1a;
+    double dTcalfl=time2-time1b;
+    double dTcal2=time3-time2;
     Tio_+=dTio;
     Tcalws_+=dTcalws;
     Tcalfl_+=dTcalfl;
@@ -837,13 +838,13 @@ void CalSolvingVi2::corrIndepFlags(casa::vi::VisBuffer2* vb) const {
     return;
 
   // If more than one correlation, if any is flagged, all are (per row, chan)
-  Cube<Bool> flc(vb->flagCube());
+  Cube<bool> flc(vb->flagCube());
 
-  VectorIterator<Bool> fvi(flc,0);
-  Vector<Bool>& fviv(fvi.vector());  // stays sync'd!
-  Int nCor=fviv.nelements();
+  VectorIterator<bool> fvi(flc,0);
+  Vector<bool>& fviv(fvi.vector());  // stays sync'd!
+  int nCor=fviv.nelements();
   while (!fvi.pastEnd()) {
-    for (Int icor=0;icor<nCor;++icor) {
+    for (int icor=0;icor<nCor;++icor) {
       if (fviv(icor)) {
 	fviv.set(true);
 	continue;  // jump out of icor loop if flag=T found
@@ -860,15 +861,15 @@ void CalSolvingVi2::verifyWeightSpectrum(casa::vi::VisBuffer2* vb) const {
   // If we didn't get WS from below, populate it in the specified vb
   if (!getVii()->weightSpectrumExists()) {
     IPosition sh=vb->getShape();
-    Cube<Float> wtsp(sh,0.0f);
+    Cube<float> wtsp(sh,0.0f);
 
     // Unchan'd weight as Cube w/ degenerate chan axis
-    Cube<Float> wtsp0(vb->weight().reform(IPosition(3,sh(0),1,sh(2))));
+    Cube<float> wtsp0(vb->weight().reform(IPosition(3,sh(0),1,sh(2))));
     
-    VectorIterator<Float> ivi(wtsp0,1);
-    Vector<Float>& iviv(ivi.vector());   // stays sync'd!
-    VectorIterator<Float> ovi(wtsp,1);
-    Vector<Float>& oviv(ovi.vector());   // stays sync'd!
+    VectorIterator<float> ivi(wtsp0,1);
+    Vector<float>& iviv(ivi.vector());   // stays sync'd!
+    VectorIterator<float> ovi(wtsp,1);
+    Vector<float>& oviv(ovi.vector());   // stays sync'd!
     
     while (!ivi.pastEnd()) {
       oviv.set(iviv(0));
@@ -882,7 +883,7 @@ void CalSolvingVi2::verifyWeightSpectrum(casa::vi::VisBuffer2* vb) const {
   
   // In all cases set flagged cells' weights to zero
   //  (This is ok in solving context.)
-  Cube<Float> wtsp(vb->weightSpectrum());
+  Cube<float> wtsp(vb->weightSpectrum());
   wtsp(vb->flagCube())=0.0;
 
 }
@@ -901,7 +902,7 @@ ViImplementation2 * CalSolvingVi2LayerFactory::createInstance (ViImplementation2
 
 
 
-CalSolvingVi2LayerFactoryByVE::CalSolvingVi2LayerFactoryByVE(VisEquation *ve,const casacore::Bool& corrDepFlags)
+CalSolvingVi2LayerFactoryByVE::CalSolvingVi2LayerFactoryByVE(VisEquation *ve,const bool& corrDepFlags)
   : ViiLayerFactory(),
     ve_p(ve),
     corrDepFlags_(corrDepFlags)

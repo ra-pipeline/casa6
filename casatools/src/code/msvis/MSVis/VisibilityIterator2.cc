@@ -51,7 +51,7 @@ namespace casa {
 
 namespace vi {
 
-SortColumns::SortColumns (const Block<Int> & columnIds, Bool addDefaultColumns)
+SortColumns::SortColumns (const Block<int> & columnIds, bool addDefaultColumns)
 : addDefaultColumns_p (addDefaultColumns),
   columnIds_p (columnIds),
   usingDefaultSortingFunctions_p (true)
@@ -61,7 +61,7 @@ SortColumns::SortColumns (const Block<Int> & columnIds, Bool addDefaultColumns)
             std::make_pair(MS::columnName(casacore::MS::PredefinedColumns(colId)), nullptr));
 }
 
-SortColumns::SortColumns (Bool usingDefaultSortingFunctions)
+SortColumns::SortColumns (bool usingDefaultSortingFunctions)
 : usingDefaultSortingFunctions_p (usingDefaultSortingFunctions)
 {
 }
@@ -104,7 +104,7 @@ void SortColumns::addSortingColumn(casacore::String colName,
     usingDefaultSortingFunctions_p = false;
 }
 
-Bool
+bool
 SortColumns::shouldAddDefaultColumns () const
 {
     return addDefaultColumns_p;
@@ -116,7 +116,7 @@ SortColumns::usingDefaultSortingFunctions () const
     return usingDefaultSortingFunctions_p;
 }
 
-const Block<Int> &
+const Block<int> &
 SortColumns::getColumnIds () const
 {
     return columnIds_p;
@@ -146,9 +146,9 @@ WeightScaling::generateSquareWeightScaling ()
     return  generateWeightScaling (WeightScaling::square);
 }
 
-Float WeightScaling::unity (Float) { return 1.0;}
-Float WeightScaling::identity (Float x) { return x;}
-Float WeightScaling::square (Float x) { return x * x;}
+float WeightScaling::unity (float) { return 1.0;}
+float WeightScaling::identity (float x) { return x;}
+float WeightScaling::square (float x) { return x * x;}
 
 VisibilityIterator2::VisibilityIterator2()
 : impl_p (0)
@@ -157,9 +157,9 @@ VisibilityIterator2::VisibilityIterator2()
 
 VisibilityIterator2::VisibilityIterator2(const MeasurementSet& ms,
                                          const SortColumns & sortColumns,
-                                         Bool isWritable,
+                                         bool isWritable,
                                          const VisBufferComponents2 * prefetchColumns,
-                                         Double timeInterval)
+                                         double timeInterval)
 {
     Block<const MeasurementSet *> mss (1, & ms);
     construct (prefetchColumns, mss, sortColumns,
@@ -168,9 +168,9 @@ VisibilityIterator2::VisibilityIterator2(const MeasurementSet& ms,
 
 VisibilityIterator2::VisibilityIterator2 (const Block<const MeasurementSet *>& mss,
                                           const SortColumns & sortColumns,
-                                          Bool isWritable,
+                                          bool isWritable,
                                           const VisBufferComponents2 * prefetchColumns,
-                                          Double timeInterval)
+                                          double timeInterval)
 {
     construct (prefetchColumns, mss, sortColumns, timeInterval, isWritable);
 }
@@ -187,7 +187,7 @@ VisibilityIterator2::VisibilityIterator2 (const Vector<ViiLayerFactory*> & facto
 : impl_p (0)
 {
 
-    Int nfactory=factories.nelements();
+    int nfactory=factories.nelements();
 
     if(factories(nfactory-1) == nullptr)
         throw(AipsError("ViiLayerFactory in factories is null"));
@@ -202,14 +202,14 @@ void
 VisibilityIterator2::construct (const VisBufferComponents2 * prefetchColumns,
                                 const Block<const MeasurementSet *>& mss,
                                 const SortColumns & sortColumns,
-                                Double timeInterval,
-                                Bool writable)
+                                double timeInterval,
+                                bool writable)
 {
 
     // Factory didn't create the read implementation so decide whether to create a
     // synchronous or asynchronous read implementation.
 
-    Bool createAsAsynchronous = prefetchColumns != NULL && isAsynchronousIoEnabled ();
+    bool createAsAsynchronous = prefetchColumns != NULL && isAsynchronousIoEnabled ();
 
     if (createAsAsynchronous){
         //            impl_p = new ViImplAsync2 (mss, * prefetchColumns, sortColumns,
@@ -247,7 +247,7 @@ VisibilityIterator2::ms () const
     return impl_p->ms ();
 }
 
-Bool
+bool
 VisibilityIterator2::existsColumn (VisBufferComponent2 id) const
 {
     CheckImplementationPointer ();
@@ -255,7 +255,7 @@ VisibilityIterator2::existsColumn (VisBufferComponent2 id) const
     return impl_p->existsColumn (id);
 }
 
-Bool
+bool
 VisibilityIterator2::weightSpectrumExists () const
 {
     CheckImplementationPointer ();
@@ -268,14 +268,14 @@ VisibilityIterator2::getImpl () const
     return impl_p;
 }
 
-Int
+int
 VisibilityIterator2::getReportingFrameOfReference () const
 {
     return impl_p->getReportingFrameOfReference ();
 }
 
 void
-VisibilityIterator2::setReportingFrameOfReference (Int frame)
+VisibilityIterator2::setReportingFrameOfReference (int frame)
 {
     impl_p->setReportingFrameOfReference (frame);
 }
@@ -295,7 +295,7 @@ VisibilityIterator2::getVisBuffer ()
     return impl_p->getVisBuffer(this);
 }
 
-Bool
+bool
 VisibilityIterator2::isAsynchronous () const
 {
 //    Bool isAsync = impl_p != NULL && dynamic_cast<const ViImplAsync2 *> (impl_p) != NULL;
@@ -306,26 +306,26 @@ VisibilityIterator2::isAsynchronous () const
 }
 
 
-Bool
+bool
 VisibilityIterator2::isAsynchronousIoEnabled()
 {
     // Determines whether asynchronous I/O is enabled by looking for the
     // expected AipsRc value.  If not found then async i/o is disabled.
 
-    Bool isEnabled;
-    AipsrcValue<Bool>::find (isEnabled, getAipsRcBase () + "async.enabled", false);
+    bool isEnabled;
+    AipsrcValue<bool>::find (isEnabled, getAipsRcBase () + "async.enabled", false);
 
     return isEnabled;
 }
 
-Bool
+bool
 VisibilityIterator2::more () const
 {
     CheckImplementationPointer ();
     return impl_p->more ();
 }
 
-Bool
+bool
 VisibilityIterator2::moreChunks () const
 {
     CheckImplementationPointer ();
@@ -356,21 +356,21 @@ String VisibilityIterator2::keyChange() const
 
 
 
-Int
+int
 VisibilityIterator2::nDataDescriptionIds () const
 {
     CheckImplementationPointer ();
     return impl_p->nDataDescriptionIds ();
 }
 //
-Int
+int
 VisibilityIterator2::nPolarizationIds () const
 {
     CheckImplementationPointer ();
     return impl_p->nPolarizationIds ();
 }
 //
-Int
+int
 VisibilityIterator2::nSpectralWindows () const
 {
     CheckImplementationPointer ();
@@ -392,7 +392,7 @@ VisibilityIterator2::originChunks ()
 }
 
 void
-VisibilityIterator2::originChunks (Bool forceRewind)
+VisibilityIterator2::originChunks (bool forceRewind)
 {
     CheckImplementationPointer ();
     impl_p->originChunks (forceRewind);
@@ -462,21 +462,21 @@ VisibilityIterator2::getImagingWeightGenerator () const
 }
 
 void
-VisibilityIterator2::writeFlag (const Cube<Bool>& flag)
+VisibilityIterator2::writeFlag (const Cube<bool>& flag)
 {
     CheckImplementationPointer ();
     impl_p->writeFlag (flag);
 }
 
 void
-VisibilityIterator2::writeFlagRow (const Vector<Bool>& rowflags)
+VisibilityIterator2::writeFlagRow (const Vector<bool>& rowflags)
 {
     CheckImplementationPointer ();
     impl_p->writeFlagRow (rowflags);
 }
 
 void
-VisibilityIterator2::writeWeightSpectrum (const Cube<Float>& wtsp)
+VisibilityIterator2::writeWeightSpectrum (const Cube<float>& wtsp)
 {
     CheckImplementationPointer ();
     impl_p->writeWeightSpectrum (wtsp);
@@ -514,7 +514,7 @@ VisibilityIterator2::writeVisObserved (const Cube<Complex>& ObservedCube)
 
 //
 void
-VisibilityIterator2::initWeightSpectrum (const Cube<Float>& wtsp)
+VisibilityIterator2::initWeightSpectrum (const Cube<float>& wtsp)
 {
     CheckImplementationPointer ();
     impl_p->initWeightSpectrum (wtsp);
@@ -528,7 +528,7 @@ VisibilityIterator2::setWeightScaling (std::shared_ptr<WeightScaling> weightScal
   impl_p->setWeightScaling (weightScaling);
 }
 
-Bool
+bool
 VisibilityIterator2::hasWeightScaling () const
 {
   CheckImplementationPointer ();

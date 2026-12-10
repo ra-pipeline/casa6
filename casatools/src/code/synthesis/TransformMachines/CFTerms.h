@@ -60,22 +60,22 @@ namespace casa{
     virtual ~CFTerms () {};
 
     virtual void setOpCode(OpCodes code) {opCode_p = code;}
-    virtual casacore::Bool isNoOp() {return opCode_p==NOOP;};
+    virtual bool isNoOp() {return opCode_p==NOOP;};
 
     virtual casacore::String name() = 0;
 
-    virtual void applySky(casacore::ImageInterface<casacore::Float>& outputImages,
+    virtual void applySky(casacore::ImageInterface<float>& outputImages,
 			  const VisBuffer& vb, 
-			  const casacore::Bool doSquint=true,
-			  const casacore::Int& cfKey=0,
-			  const casacore::Int& muellerTerms=0,
-			  const casacore::Double freqVal=-1) = 0;
+			  const bool doSquint=true,
+			  const int& cfKey=0,
+			  const int& muellerTerms=0,
+			  const double freqVal=-1) = 0;
     virtual void applySky(casacore::ImageInterface<casacore::Complex>& outputImages,
 			  const VisBuffer& vb, 
-			  const casacore::Bool doSquint=true,
-			  const casacore::Int& cfKey=0,
-			  const casacore::Int& muellerTerms=0,
-			  const casacore::Double freqVal=-1) = 0;
+			  const bool doSquint=true,
+			  const int& cfKey=0,
+			  const int& muellerTerms=0,
+			  const double freqVal=-1) = 0;
     //
     // Not sure if the following method is requried.  Leaving it in
     // the code for now with an implementation that does nothing.
@@ -98,21 +98,21 @@ namespace casa{
     // and for all arrays where not all antenna aperture illuminations
     // can be treated as identical.
     //
-    virtual casacore::Vector<casacore::Int> vbRow2CFKeyMap(const VisBuffer& vb, casacore::Int& nUnique) = 0;
-    virtual casacore::Int makePBPolnCoords(const VisBuffer& vb,
-				 const casacore::Int& convSize,
-				 const casacore::Int& convSampling,
+    virtual casacore::Vector<int> vbRow2CFKeyMap(const VisBuffer& vb, int& nUnique) = 0;
+    virtual int makePBPolnCoords(const VisBuffer& vb,
+				 const int& convSize,
+				 const int& convSampling,
 				 const casacore::CoordinateSystem& skyCoord,
-				 const casacore::Int& skyNx, const casacore::Int& skyNy,
+				 const int& skyNx, const int& skyNy,
 				 casacore::CoordinateSystem& feedCoord) = 0;
 
-    virtual casacore::Int getConvSize() = 0;
-    virtual casacore::Int getOversampling() = 0;
-    virtual casacore::Float getConvWeightSizeFactor() = 0;
-    virtual casacore::Float getSupportThreshold() = 0;
+    virtual int getConvSize() = 0;
+    virtual int getOversampling() = 0;
+    virtual float getConvWeightSizeFactor() = 0;
+    virtual float getSupportThreshold() = 0;
     
     virtual void normalizeImage(casacore::Lattice<casacore::Complex>& skyImage,
-				const casacore::Matrix<casacore::Float>& weights) = 0;
+				const casacore::Matrix<float>& weights) = 0;
 
     virtual int getVisParams(const VisBuffer& vb, const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem()) = 0;
     //
@@ -123,15 +123,15 @@ namespace casa{
     // The map is available in the FTMachine which uses this method to
     // set the map for the CFTerms object.
     //
-    virtual void setPolMap(const casacore::Vector<casacore::Int>& polMap) {polMap_p_base.resize(0);polMap_p_base=polMap;}
-    virtual void getPolMap(casacore::Vector<casacore::Int>& polMap) {polMap.resize(0); polMap = polMap_p_base;};
+    virtual void setPolMap(const casacore::Vector<int>& polMap) {polMap_p_base.resize(0);polMap_p_base=polMap;}
+    virtual void getPolMap(casacore::Vector<int>& polMap) {polMap.resize(0); polMap = polMap_p_base;};
 
-    virtual casacore::Bool rotationallySymmetric() = 0;
+    virtual bool rotationallySymmetric() = 0;
 
   protected:
     casacore::LogIO& logIO() {return logIO_p;}
     casacore::LogIO logIO_p;
-    casacore::Vector<casacore::Int> polMap_p_base;
+    casacore::Vector<int> polMap_p_base;
     OpCodes opCode_p;
   };
 

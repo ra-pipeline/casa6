@@ -128,32 +128,32 @@ public:
 // its logger, and the number of output lattices it has created.
    MomentFit(MomentsBase<T>& iMom,
              casacore::LogIO& os,
-             const casacore::uInt nLatticeOut);
+             const unsigned int nLatticeOut);
 
 // Destructor (does nothing).
   virtual ~MomentFit();
 
 // This function is not implemented and throws an exception.
    virtual void process(T& out,
-                        casacore::Bool& outMask,
+                        bool& outMask,
                         const casacore::Vector<T>& in,
-                        const casacore::Vector<casacore::Bool>& inMask,
+                        const casacore::Vector<bool>& inMask,
                         const casacore::IPosition& pos);
 
 // This function returns a vector of numbers from each input vector.
 // the output vector contains the moments known to the ImageMoments
 // or MSMoments object passed into the constructor.
    virtual void multiProcess(casacore::Vector<T>& out,
-                             casacore::Vector<casacore::Bool>& outMask,
+                             casacore::Vector<bool>& outMask,
                              const casacore::Vector<T>& in,
-                             const casacore::Vector<casacore::Bool>& inMask,
+                             const casacore::Vector<bool>& inMask,
                              const casacore::IPosition& pos);
 
 private:
    MomentsBase<T>& iMom_p;
    casacore::LogIO os_p;
    T stdDeviation_p, peakSNR_p;
-   casacore::Bool doFit_p;
+   bool doFit_p;
    casacore::Gaussian1D<T> gauss_p;
 
   //# Make members of parent class known.

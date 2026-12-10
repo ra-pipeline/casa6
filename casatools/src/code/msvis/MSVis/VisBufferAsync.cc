@@ -119,15 +119,15 @@ VisBufferAsync::operator= (const VisBufferAsync & other)
 }
 
 void
-VisBufferAsync::allSelectedSpectralWindows(Vector<Int> & spectralWindows,
-                                           Vector<Int>& nVisibilityChannels)
+VisBufferAsync::allSelectedSpectralWindows(Vector<int> & spectralWindows,
+                                           Vector<int>& nVisibilityChannels)
 {
     spectralWindows.assign (selectedSpectralWindows_p);
     nVisibilityChannels.assign (selectedNVisibilityChannels_p);
 }
 
 VisBufferAsync &
-VisBufferAsync::assign (const VisBuffer & other, Bool copy)
+VisBufferAsync::assign (const VisBuffer & other, bool copy)
 {
     if (this != & other){
 
@@ -173,7 +173,7 @@ VisBufferAsync::attachToVisIter(ROVisibilityIterator & iter)
 }
 
 Vector<MDirection>
-VisBufferAsync::azel(Double time) const
+VisBufferAsync::azel(double time) const
 {
     if (time != azelCachedTime_p){
 
@@ -186,7 +186,7 @@ VisBufferAsync::azel(Double time) const
 }
 
 MDirection
-VisBufferAsync::azel0(Double time) const
+VisBufferAsync::azel0(double time) const
 {
     MDirection azel0;
     //MSDerivedValues msd;
@@ -359,7 +359,7 @@ VisBufferAsync::construct ()
 }
 
 void
-VisBufferAsync::copyCache (const VisBuffer & other, Bool force)
+VisBufferAsync::copyCache (const VisBuffer & other, bool force)
 {
     assert (! force);
     UnusedVariable (force);
@@ -496,8 +496,8 @@ VisBufferAsync::detachFromVisIter ()
 }
 
 
-Vector<Float>
-VisBufferAsync::feed_pa(Double time) const
+Vector<float>
+VisBufferAsync::feed_pa(double time) const
 {
     if (time != feedpaCachedTime_p){
 
@@ -524,7 +524,7 @@ VisBufferAsync::feed_pa(Double time) const
     return feedpaCached_p;
 }
 
-Bool
+bool
 VisBufferAsync::fillAllBeamOffsetsZero ()
 {
     allBeamOffsetsZero_p = visIter_p->allBeamOffsetsZero();
@@ -540,7 +540,7 @@ VisBufferAsync::fillAntennaMounts ()
     return antennaMounts_p;
 }
 
-Cube <RigidVector <Double, 2> >
+Cube <RigidVector <double, 2> >
 VisBufferAsync::fillBeamOffsets ()
 {
     beamOffsets_p = visIter_p->getBeamOffsets ();
@@ -548,7 +548,7 @@ VisBufferAsync::fillBeamOffsets ()
     return beamOffsets_p;
 }
 
-Cube <Double>
+Cube <double>
 VisBufferAsync::fillReceptorAngles ()
 {
     receptorAngles_p = visIter_p->receptorAngles();
@@ -624,7 +624,7 @@ VisBufferAsync::fillPhaseCenter()
     return phaseCenter_p;
 }
 
-Bool
+bool
 VisBufferAsync::getAllBeamOffsetsZero () const
 {
     return allBeamOffsetsZero_p;
@@ -636,7 +636,7 @@ VisBufferAsync::getAntennaMounts () const
     return antennaMounts_p;
 }
 
-const Cube <RigidVector <Double, 2> > &
+const Cube <RigidVector <double, 2> > &
 VisBufferAsync::getBeamOffsets () const
 {
     return beamOffsets_p;
@@ -649,7 +649,7 @@ VisBufferAsync::getMs () const
     return * measurementSet_p;
 }
 
-Int
+int
 VisBufferAsync::getNSpw () const
 {
     return nSpw_p;
@@ -663,19 +663,19 @@ VisBufferAsync::getPhaseCenter () const
 }
 
 
-const Cube <Double> &
+const Cube <double> &
 VisBufferAsync::getReceptorAngles () const
 {
     return receptorAngles_p;
 }
 
-Double
-VisBufferAsync::hourang(Double time) const
+double
+VisBufferAsync::hourang(double time) const
 {
     //MSDerivedValues msd;
     //msd.setMeasurementSet (* measurementSet_p);
 
-    Double hourang = ROVisibilityIterator::hourangCalculate (time, * msd_p, mEpoch_p);
+    double hourang = ROVisibilityIterator::hourangCalculate (time, * msd_p, mEpoch_p);
 
     return hourang;
 }
@@ -722,7 +722,7 @@ VisBufferAsync::invalidateAsync ()
 }
 
 void
-VisBufferAsync::lsrFrequency (const Int& spw, Vector<Double>& freq, Bool& convert) const
+VisBufferAsync::lsrFrequency (const int& spw, Vector<double>& freq, bool& convert) const
 {
     if (velSelection_p) {
         freq.assign (lsrFrequency_p);
@@ -730,8 +730,8 @@ VisBufferAsync::lsrFrequency (const Int& spw, Vector<Double>& freq, Bool& conver
         return;
     }
 
-    const ArrayColumn <Double> & chanFreqs = msColumns().spectralWindow().chanFreq();
-    const ScalarColumn<Int> & obsMFreqTypes= msColumns().spectralWindow().measFreqRef();
+    const ArrayColumn <double> & chanFreqs = msColumns().spectralWindow().chanFreq();
+    const ScalarColumn<int> & obsMFreqTypes= msColumns().spectralWindow().measFreqRef();
 
     MPosition obsPos = observatoryPosition_p;
     MDirection dir = phaseCenter_p;
@@ -761,53 +761,53 @@ VisBufferAsync::msColumns() const
     }
 }
 
-Int
+int
 VisBufferAsync::msId () const
 {
     return oldMSId_p;
 }
 
-Bool
+bool
 VisBufferAsync::newArrayId () const
 {
     return newArrayId_p;
 }
 
-Bool
+bool
 VisBufferAsync::newFieldId () const
 {
     return newFieldId_p;
 }
 
-Bool
+bool
 VisBufferAsync::newSpectralWindow () const
 {
     return newSpectralWindow_p;
 }
 
 
-Bool
+bool
 VisBufferAsync::newMS() const
 {
     return newMS_p;
 }
 
 
-Int
+int
 VisBufferAsync::numberAnt () const
 {
   return nAntennas_p;
 }
 
-Int
+int
 VisBufferAsync::numberCoh () const
 {
     return nCoh_p;
 }
 
 
-Vector<Float>
-VisBufferAsync::parang(Double time) const
+Vector<float>
+VisBufferAsync::parang(double time) const
 {
     if (time != parangCachedTime_p){
 
@@ -819,18 +819,18 @@ VisBufferAsync::parang(Double time) const
     return parangCached_p;
 }
 
-Float
-VisBufferAsync::parang0(Double time) const
+float
+VisBufferAsync::parang0(double time) const
 {
     //MSDerivedValues msd;
     //msd.setMeasurementSet (* measurementSet_p);
 
-    Float parang0 = ROVisibilityIterator::parang0Calculate (time, * msd_p, mEpoch_p);
+    float parang0 = ROVisibilityIterator::parang0Calculate (time, * msd_p, mEpoch_p);
 
     return parang0;
 }
 
-Int
+int
 VisBufferAsync::polarizationId() const
 {
     return polarizationId_p;
@@ -872,32 +872,32 @@ VisBufferAsync::setModelVisCube (const Cube<Complex> & vis)
 }
 
 void
-VisBufferAsync::setModelVisCube (const Vector<Float> & stokes)
+VisBufferAsync::setModelVisCube (const Vector<float> & stokes)
 {
     VisBuffer::setModelVisCube (stokes);
 }
 
 void
-VisBufferAsync::setNRowChunk (Int nRowChunk)
+VisBufferAsync::setNRowChunk (int nRowChunk)
 {
     nRowChunk_p = nRowChunk;
 }
 
 
 void
-VisBufferAsync::setFilling (Bool isFilling)
+VisBufferAsync::setFilling (bool isFilling)
 {
     isFilling_p = isFilling;
 }
 
 void
-VisBufferAsync::setLsrInfo (const Block <Int> & channelGroupNumber,
-                            const Block <Int> & channelIncrement,
-                            const Block <Int> & channelStart,
-                            const Block <Int> & channelWidth,
+VisBufferAsync::setLsrInfo (const Block <int> & channelGroupNumber,
+                            const Block <int> & channelIncrement,
+                            const Block <int> & channelStart,
+                            const Block <int> & channelWidth,
                             const MPosition & observatoryPosition,
                             const MDirection & phaseCenter,
-                            Bool velocitySelection)
+                            bool velocitySelection)
 {
     channelGroupNumber_p = channelGroupNumber;
     channelIncrement_p = channelIncrement;
@@ -917,7 +917,7 @@ VisBufferAsync::setMeasurementSet (const MeasurementSet & ms)
 }
 
 void
-VisBufferAsync::setMeasurementSetId (Int id, Bool isNew)
+VisBufferAsync::setMeasurementSetId (int id, bool isNew)
 {
     oldMSId_p = id;
     msOK_p = true;
@@ -969,13 +969,13 @@ VisBufferAsync::setMSD (const MSDerivedValues & msd)
 
 
 void
-VisBufferAsync::setNAntennas (Int nAntennas)
+VisBufferAsync::setNAntennas (int nAntennas)
 {
     nAntennas_p = nAntennas;
 }
 
 void
-VisBufferAsync::setNCoh (Int nCoh)
+VisBufferAsync::setNCoh (int nCoh)
 {
     nCoh_p = nCoh;
 }
@@ -989,20 +989,20 @@ VisBufferAsync::setNewEntityFlags (bool newArrayId, bool newFieldId, bool newSpe
 }
 
 void
-VisBufferAsync::setNSpw (Int nSpw)
+VisBufferAsync::setNSpw (int nSpw)
 {
     nSpw_p = nSpw;
 }
 
 
 void
-VisBufferAsync::setPolarizationId (Int pId)
+VisBufferAsync::setPolarizationId (int pId)
 {
     polarizationId_p = pId;
 }
 
 void
-VisBufferAsync::setReceptor0Angle (const Vector<Float> & angles)
+VisBufferAsync::setReceptor0Angle (const Vector<float> & angles)
 {
     receptor0Angle_p = angles;
 }
@@ -1014,20 +1014,20 @@ VisBufferAsync::setRowIds (const Vector<rownr_t> & rowIds)
 }
 
 void
-VisBufferAsync::setSelectedNVisibilityChannels (const Vector<Int> & nVisibilityChannels)
+VisBufferAsync::setSelectedNVisibilityChannels (const Vector<int> & nVisibilityChannels)
 {
     selectedNVisibilityChannels_p.assign (nVisibilityChannels);
 }
 
 void
-VisBufferAsync::setSelectedSpectralWindows (const Vector<Int> & spectralWindows)
+VisBufferAsync::setSelectedSpectralWindows (const Vector<int> & spectralWindows)
 {
     selectedSpectralWindows_p.assign (spectralWindows);
 }
 
 
 void
-VisBufferAsync::setTopoFreqs (const Vector<Double> & lsrFreq, const Vector<Double> & selFreq)
+VisBufferAsync::setTopoFreqs (const Vector<double> & lsrFreq, const Vector<double> & selFreq)
 {
     lsrFrequency_p.assign (lsrFreq);
     selFreq_p.assign (selFreq);
@@ -1118,7 +1118,7 @@ VisBufferAsync::unsharedCopyPosition (const MPosition & position)
 }
 
 void
-VisBufferAsync::updateCoordInfo(const VisBuffer * other, const Bool dirDepend)
+VisBufferAsync::updateCoordInfo(const VisBuffer * other, const bool dirDepend)
 {
     clear ();
     copyVector (other->antenna1_p, antenna1_p);

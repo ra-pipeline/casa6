@@ -10,7 +10,7 @@ template<class T> ImageDecimator<T>::ImageDecimator(
     const SPCIIT image,
     const casacore::Record *const region,
     const casacore::String& maskInp,
-    const casacore::String& outname, casacore::Bool overwrite
+    const casacore::String& outname, bool overwrite
 ) : ImageTask<T>(
         image, "", region, "", "", "",
         maskInp, outname, overwrite
@@ -19,7 +19,7 @@ template<class T> ImageDecimator<T>::ImageDecimator(
     this->_construct();
 }
 
-template<class T> void ImageDecimator<T>::setFactor(casacore::uInt n) {
+template<class T> void ImageDecimator<T>::setFactor(unsigned int n) {
     ThrowIf(n == 0, "The decimation factor must be positive");
     _factor = n;
 }
@@ -34,8 +34,8 @@ template<class T> void ImageDecimator<T>::setFunction(
     _function = f;
 }
 
-template<class T> void ImageDecimator<T>::setAxis(casacore::uInt n) {
-    casacore::uInt ndim = this->_getImage()->ndim();
+template<class T> void ImageDecimator<T>::setAxis(unsigned int n) {
+    unsigned int ndim = this->_getImage()->ndim();
     ThrowIf(
         n >= ndim,
         "The axis number along which the decimation "
@@ -68,7 +68,7 @@ template<class T> SPIIT ImageDecimator<T>::decimate() const {
     auto refPix = csys.referencePixel();
     refPix[_axis] /= _factor;
     csys.setReferencePixel(refPix);
-    casacore::Vector<casacore::Double> inc = csys.increment();
+    casacore::Vector<double> inc = csys.increment();
     inc[_axis] *= _factor;
     csys.setIncrement(inc);
     auto subShape = subImage->shape();
@@ -91,16 +91,16 @@ template<class T> SPIIT ImageDecimator<T>::decimate() const {
     auto ndim = subImage->ndim();
     casacore::IPosition begin(ndim, 0);
     auto end = cursorShape - 1;
-    std::shared_ptr<casacore::ArrayLattice<casacore::Bool>> outMask(
-        isMasked ? new casacore::ArrayLattice<casacore::Bool>(out.shape()) : nullptr
+    std::shared_ptr<casacore::ArrayLattice<bool>> outMask(
+        isMasked ? new casacore::ArrayLattice<bool>(out.shape()) : nullptr
     );
     auto outPos = begin;
     if (_function == ImageDecimatorData::COPY) {
         end[_axis] = 0;
         while(! inIter.atEnd() && outPos[_axis]<shape[_axis]) {
             if (isMasked) {
-                const casacore::Array<casacore::Bool> mask = inIter.getMask();
-                casacore::Array<casacore::Bool> maskSlice = mask(begin, end);
+                const casacore::Array<bool> mask = inIter.getMask();
+                casacore::Array<bool> maskSlice = mask(begin, end);
                 outMask->putSlice(maskSlice, outPos);
             }
             const casacore::Array<T> data = inIter.cursor();
@@ -117,10 +117,10 @@ template<class T> SPIIT ImageDecimator<T>::decimate() const {
             ImageCollapserData::MEAN, "", false
         );
         std::unique_ptr<casacore::Record> reg;
-        casacore::Vector<casacore::Double> start(ndim);
-        casacore::Vector<casacore::Int> lattShape(ndim);
-        casacore::Vector<casacore::Double> stop(ndim);
-        for (casacore::uInt i=0; i<ndim; i++) {
+        casacore::Vector<double> start(ndim);
+        casacore::Vector<int> lattShape(ndim);
+        casacore::Vector<double> stop(ndim);
+        for (unsigned int i=0; i<ndim; i++) {
             start[i] = begin[i];
             stop[i] = begin[i] + cursorShape[i] - 1;
             lattShape[i] = subShape[i];
@@ -136,11 +136,11 @@ template<class T> SPIIT ImageDecimator<T>::decimate() const {
             collapsed = collapser.collapse();
             if (isMasked) {
                 if (collapsed->isMasked()) {
-                    casacore::Array<casacore::Bool> mask = collapsed->pixelMask().get();
+                    casacore::Array<bool> mask = collapsed->pixelMask().get();
                     outMask->putSlice(mask, outPos);
                 }
                 else {
-                    casacore::Array<casacore::Bool> mask(collapsed->shape(), true);
+                    casacore::Array<bool> mask(collapsed->shape(), true);
                     outMask->putSlice(mask, outPos);
                 }
             }

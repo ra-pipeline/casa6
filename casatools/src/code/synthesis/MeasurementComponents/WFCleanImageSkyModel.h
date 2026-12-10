@@ -94,19 +94,19 @@ public:
 
   virtual ~WFCleanImageSkyModel();
 
-  WFCleanImageSkyModel(const casacore::Int nfacets, casacore::Bool largeMemory=false);
+  WFCleanImageSkyModel(const int nfacets, bool largeMemory=false);
 
-  virtual casacore::Int add(casacore::ImageInterface<casacore::Float>& image, const casacore::Int maxNumXfr=100);
+  virtual int add(casacore::ImageInterface<float>& image, const int maxNumXfr=100);
 
-  virtual casacore::Bool addResidual(casacore::Int image, casacore::ImageInterface<casacore::Float>& residual);
+  virtual bool addResidual(int image, casacore::ImageInterface<float>& residual);
 
-  virtual casacore::Bool addMask(casacore::Int image, casacore::ImageInterface<casacore::Float>& mask);
+  virtual bool addMask(int image, casacore::ImageInterface<float>& mask);
 
   // Solve for this SkyModel
-  virtual casacore::Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
   //This will return for model 0 the main residual image i.e nxn facets
-  virtual casacore::ImageInterface<casacore::Float>& getResidual(casacore::Int physImageID);
+  virtual casacore::ImageInterface<float>& getResidual(int physImageID);
 
   //void makeApproxPSFs(SkyEquation& se);
   
@@ -117,30 +117,30 @@ public:
 protected:
 
   // Make a facet
-  casacore::SubImage<casacore::Float>* makeFacet(casacore::Int facet, casacore::ImageInterface<casacore::Float>& image);
+  casacore::SubImage<float>* makeFacet(int facet, casacore::ImageInterface<float>& image);
 
   // Make the slicers
-  casacore::Bool makeSlicers(const casacore::Int facet, const casacore::IPosition& imageShape, 
+  bool makeSlicers(const int facet, const casacore::IPosition& imageShape, 
 		   casacore::IPosition& facetShape,
 		   casacore::Slicer& imageSlicer);
   // Number of facets
-  casacore::Int nfacets_p;
+  int nfacets_p;
 
 
 private:
 
-  std::shared_ptr<casacore::ImageInterface<casacore::Float> > imageImage_p;
-  std::shared_ptr<casacore::ImageInterface<casacore::Float> > residualImage_p;
-  std::shared_ptr<casacore::ImageInterface<casacore::Float> > maskImage_p;
+  std::shared_ptr<casacore::ImageInterface<float> > imageImage_p;
+  std::shared_ptr<casacore::ImageInterface<float> > residualImage_p;
+  std::shared_ptr<casacore::ImageInterface<float> > maskImage_p;
 
-  casacore::Int facets_p;
+  int facets_p;
   //casacore::Bool largeMem_p;
 
   // Here we store the facets for the various images: Model, Mask
   // and Residual
-  casacore::Block<std::shared_ptr<casacore::SubImage<casacore::Float> > > facetImages_p;
-  casacore::Block<std::shared_ptr<casacore::SubImage<casacore::Float> > > facetMaskImages_p;
-  casacore::Block<std::shared_ptr<casacore::SubImage<casacore::Float> > > facetResidualImages_p;
+  casacore::Block<std::shared_ptr<casacore::SubImage<float> > > facetImages_p;
+  casacore::Block<std::shared_ptr<casacore::SubImage<float> > > facetMaskImages_p;
+  casacore::Block<std::shared_ptr<casacore::SubImage<float> > > facetResidualImages_p;
   
 };
 

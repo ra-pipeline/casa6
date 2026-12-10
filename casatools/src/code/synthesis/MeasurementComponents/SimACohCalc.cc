@@ -43,11 +43,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // coordinates. Thus applyInv will only work correctly if
 // called from a separate object in the exact same sequence as apply.
 
-SimACohCalc::SimACohCalc(const Int seed, 
-			 const Float antefficiency,
-			 const Float correfficiency,
-			 const Float spillefficiency,
-			 const Float tau, 
+SimACohCalc::SimACohCalc(const int seed, 
+			 const float antefficiency,
+			 const float correfficiency,
+			 const float spillefficiency,
+			 const float tau, 
 			 const Quantity& trx,
 			 const Quantity& tatmos,
 			 const Quantity& tcmb) : 
@@ -79,31 +79,31 @@ VisBuffer& SimACohCalc::apply(VisBuffer& vb)
     //    Int nAverage = 0;
 
     // In case you are confused, the 1e-4 converts the Diam from cm to m
-    Double fact = 4 * M_SQRT2 * 1.38062e-16 * 1e23 * 1e-4 /
+    double fact = 4 * M_SQRT2 * 1.38062e-16 * 1e23 * 1e-4 /
       ( antefficiency_p * correfficiency_p * M_PI );
     
-    Double lasttime = 0.0;
-    Double time = 0.0;
+    double lasttime = 0.0;
+    double time = 0.0;
     Vector<MDirection> azel;
-    Int ant1, ant2;
-    Double el1=0.0, el2=0.0, airmass1=0.0, airmass2=0.0;
-    Double tsys=0.0, sigma = 1.0;
-    Double diam1, diam2;
-    Float deltaNu;
-    Double tint;
-    Vector<Double> antDiams;
+    int ant1, ant2;
+    double el1=0.0, el2=0.0, airmass1=0.0, airmass2=0.0;
+    double tsys=0.0, sigma = 1.0;
+    double diam1, diam2;
+    float deltaNu;
+    double tint;
+    Vector<double> antDiams;
 
-    Double trx_k = trx_p.getValue("K");
-    Double tatmos_k = tatmos_p.getValue("K");
-    Double tcmb_k = tcmb_p.getValue("K");
-    Bool zeroSpacing = false;
+    double trx_k = trx_p.getValue("K");
+    double tatmos_k = tatmos_p.getValue("K");
+    double tcmb_k = tcmb_p.getValue("K");
+    bool zeroSpacing = false;
 
     LogIO os(LogOrigin("SimACohCalc", "apply()", WHERE));
 
     {
-      Int iSpW=vb.spectralWindow();
+      int iSpW=vb.spectralWindow();
       deltaNu = vb.msColumns().spectralWindow().totalBandwidth()(iSpW) / 
-	Float(vb.msColumns().spectralWindow().numChan()(iSpW));
+	float(vb.msColumns().spectralWindow().numChan()(iSpW));
 
       // live dangerously: assume all vis have the same tint
       tint = vb.msColumns().exposure()(0);  
@@ -111,7 +111,7 @@ VisBuffer& SimACohCalc::apply(VisBuffer& vb)
       antDiams = vb.msColumns().antenna().dishDiameter().getColumn();
     }
 
-    for (Int row=0; row<vb.nRow(); row++) {
+    for (int row=0; row<vb.nRow(); row++) {
 
       ant1=vb.antenna1()(row);
       ant2=vb.antenna2()(row);
@@ -147,16 +147,16 @@ VisBuffer& SimACohCalc::apply(VisBuffer& vb)
 	  zeroSpacing = true;
 	}
 
-	for (Int chn=0; chn<vb.nChannel(); chn++) {
-	  for (Int i=0; i<4; i++) { 	    
+	for (int chn=0; chn<vb.nChannel(); chn++) {
+	  for (int i=0; i<4; i++) { 	    
 	    if (zeroSpacing) {
-              Float re = 1.41421356*noiseDist_p();
-	      c[i]= Float(sigma) * Complex(re, 0.0);
+              float re = 1.41421356*noiseDist_p();
+	      c[i]= float(sigma) * Complex(re, 0.0);
 	    } else {
 	      // huh.  why would one use a Bessel function (product of normals) here?
               // Float re = noiseDist_p()*noiseDist_p();	      
 	      // c[i]= Float(sigma) * Complex(re);
-	      c[i]= Float(sigma) * Complex(noiseDist_p(),noiseDist_p());
+	      c[i]= float(sigma) * Complex(noiseDist_p(),noiseDist_p());
 	    }
 	    //	    nAverage++;  averageNoise += sigma;
 	  }
@@ -182,9 +182,9 @@ VisBuffer& SimACohCalc::apply(VisBuffer& vb)
 VisBuffer& SimACohCalc::applyInv(VisBuffer& vb)
 {
     Complex c[4];
-    for (Int row=0; row<vb.nRow(); row++) {
-      for (Int chn=0; chn<vb.nChannel(); chn++) {
-	for (Int i=0; i<4; i++) c[i]=Complex(noiseDist_p(),noiseDist_p());
+    for (int row=0; row<vb.nRow(); row++) {
+      for (int chn=0; chn<vb.nChannel(); chn++) {
+	for (int i=0; i<4; i++) c[i]=Complex(noiseDist_p(),noiseDist_p());
 	CStokesVector noiseCoh(c);
 	vb.visibility()(chn,row)-=noiseCoh;
       }

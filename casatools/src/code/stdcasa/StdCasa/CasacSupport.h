@@ -33,18 +33,18 @@ casacore::Quantity          casaQuantity(const casac::Quantity &);
 // generate a default casacore::Quantity (0.0) for unhandled variants.
 casacore::Quantity          casaQuantity(const casac::variant &);
 
- casacore::Quantum<casacore::Vector<casacore::Double> > casaQuantumVector(const casac::variant &);
+ casacore::Quantum<casacore::Vector<double> > casaQuantumVector(const casac::variant &);
 
 ::casac::Quantity casacQuantity(const casacore::Quantity &);
 
 // See note in implementation about possible memory leak.
 ::casac::record  *fromRecord(const casacore::Record &);
 // makes a casacore::Vector of casacore::Quantity out of strings or vector of such or later records
- casacore::Bool toCasaVectorQuantity(const ::casac::variant& theval, 
+ bool toCasaVectorQuantity(const ::casac::variant& theval, 
 			   casacore::Vector<casacore::Quantity>& theQuants);
 
 ::casac::record* recordFromQuantity(const casacore::Quantity q);
-::casac::record* recordFromQuantity(const casacore::Quantum<casacore::Vector<casacore::Double> >& q);
+::casac::record* recordFromQuantity(const casacore::Quantum<casacore::Vector<double> >& q);
 
 casacore::Record           *toRecord(const casac::record &);
 casacore::ValueHolder      *toValueHolder(const casac::variant&);
@@ -52,7 +52,7 @@ casacore::ValueHolder      *toValueHolder(const casac::variant&);
 bool             casaMDirection(const ::casac::variant& theVar,
 				            casacore::MDirection& theMeas);
 bool             ang_as_formatted_str(std::string& out, const casacore::Quantity& qang,
-                                      const std::string& format, const casacore::Int precision);
+                                      const std::string& format, const int precision);
 bool             MDirection2str(const casacore::MDirection& in, std::string& out);
 bool             casaMFrequency(const ::casac::variant& theVar,
                                 casacore::MFrequency& theMeas);
@@ -64,10 +64,10 @@ bool             casaMEpoch(const ::casac::variant& theVar,
                             casacore::MEpoch& theMeas);
  //utility to split a single string to multiple if they are , or empty space 
  //seperated. if commaOnly = true, only seperate on commas, not empty space
- casacore::Int sepCommaEmptyToVectorStrings(casacore::Vector<casacore::String>& retStr, 
+ int sepCommaEmptyToVectorStrings(casacore::Vector<casacore::String>& retStr, 
 				  const std::string& str);
 
- casacore::Int sepCommaToVectorStrings(casacore::Vector<casacore::String>& retStr,
+ int sepCommaToVectorStrings(casacore::Vector<casacore::String>& retStr,
  				  const std::string& str);
 
  // allow variant types DOUBLE, DOUBLEVEC, INT, INVEC. An empty string or a BOOLVEC

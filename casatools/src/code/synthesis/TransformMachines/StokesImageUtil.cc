@@ -104,29 +104,29 @@ namespace casa {
 // </todo>
 
 // In-place convolve. image is 4 dimensional. RA and Dec first.
-void StokesImageUtil::Convolve(ImageInterface<Float>& image,
-			       ImageInterface<Float>& psf) {
+void StokesImageUtil::Convolve(ImageInterface<float>& image,
+			       ImageInterface<float>& psf) {
 
 
-  Double availablemem=Double(HostInfo::memoryFree())*1024.0;
+  double availablemem=double(HostInfo::memoryFree())*1024.0;
   //Do an in memory if x-y complex can fit in remaining memory
-  if(availablemem < Double(image.shape()(0)*image.shape()(1))*6.0*8.0 ){
-    LatticeConvolver<Float> lattCon(psf);
+  if(availablemem < double(image.shape()(0)*image.shape()(1))*6.0*8.0 ){
+    LatticeConvolver<float> lattCon(psf);
     lattCon.linear(image);
   }
   else{
     
-    Vector<Int> map;
+    Vector<int> map;
     AlwaysAssert(StokesMap(map, image.coordinates()), AipsError);
     
-    Vector<Int> psfmap;
+    Vector<int> psfmap;
     AlwaysAssert(StokesMap(psfmap, psf.coordinates()), AipsError);
     
-    Int nx = image.shape()(map(0));
-    Int ny = image.shape()(map(1));
+    int nx = image.shape()(map(0));
+    int ny = image.shape()(map(1));
     
     // Make FFT machine
-    FFTServer<Float,Complex> fft(IPosition(2, nx, ny));
+    FFTServer<float,Complex> fft(IPosition(2, nx, ny));
     
     // Get the image into a Matrix for Fourier transformation
     Array<Complex> xfr;
@@ -134,12 +134,12 @@ void StokesImageUtil::Convolve(ImageInterface<Float>& image,
     
     LatticeStepper ls(image.shape(), IPosition(4, nx, ny, 1, 1),
 		      IPosition(4, map(0), map(1), map(2), map(3)));
-    LatticeIterator<Float> li(image, ls);
+    LatticeIterator<float> li(image, ls);
     
     // Get the PSF into a Matrix for Fourier transformation
     LatticeStepper psfls(psf.shape(), IPosition(4, nx, ny, 1, 1),
 			 IPosition(4, map(0), map(1), map(2), map(3)));
-    RO_LatticeIterator<Float> psfli(psf, psfls);
+    RO_LatticeIterator<float> psfli(psf, psfls);
     psfli.reset();
     //fft.fft(xfr, psfli.matrixCursor());
     fft.fft0(xfr, psfli.matrixCursor());
@@ -156,13 +156,13 @@ void StokesImageUtil::Convolve(ImageInterface<Float>& image,
   } 
 };
 
-void StokesImageUtil::Convolve(ImageInterface<Float>& image, 
-				 ImageBeamSet& beams, Bool normalizeVolume){
+void StokesImageUtil::Convolve(ImageInterface<float>& image, 
+				 ImageBeamSet& beams, bool normalizeVolume){
 
-  Int nbeams=beams.shape()(0);
+  int nbeams=beams.shape()(0);
   
-  Int freqAx=CoordinateUtil::findSpectralAxis(image.coordinates());
-  Int nchan=image.shape()(freqAx);
+  int freqAx=CoordinateUtil::findSpectralAxis(image.coordinates());
+  int nchan=image.shape()(freqAx);
   if((nchan != nbeams) || (nchan==1)){
     GaussianBeam elbeam=beams(0, 0);
     Convolve(image, elbeam, normalizeVolume);     
@@ -171,11 +171,11 @@ void StokesImageUtil::Convolve(ImageInterface<Float>& image,
     IPosition blc=image.shape();
     blc=0;
     IPosition trc=image.shape()-1;
-    for (Int k=0; k < nchan; ++k){
+    for (int k=0; k < nchan; ++k){
       blc[freqAx]=k;
       trc[freqAx]=k;
       Slicer slc(blc, trc, Slicer::endIsLast);
-      SubImage<Float> subim(image, slc, true);
+      SubImage<float> subim(image, slc, true);
       GaussianBeam elbeam=beams(k,0);
       Convolve(subim, elbeam, normalizeVolume);
 
@@ -183,9 +183,9 @@ void StokesImageUtil::Convolve(ImageInterface<Float>& image,
   }
 }
 
-void StokesImageUtil::Convolve(ImageInterface<Float>& image,
+void StokesImageUtil::Convolve(ImageInterface<float>& image,
 			       GaussianBeam& beam,
-			       Bool normalizeVolume)
+			       bool normalizeVolume)
 {
   Convolve(image, beam.getMajor().get("arcsec").getValue(),
 	   beam.getMinor().get("arcsec").getValue(),
@@ -193,15 +193,15 @@ void StokesImageUtil::Convolve(ImageInterface<Float>& image,
 	   normalizeVolume);
 }
 
-void StokesImageUtil::Convolve(ImageInterface<Float>& image, Float bmaj,
-			       Float bmin, Float bpa,
-			       Bool normalizeVolume) {
+void StokesImageUtil::Convolve(ImageInterface<float>& image, float bmaj,
+			       float bmin, float bpa,
+			       bool normalizeVolume) {
   
-  Vector<Float> beam(3);
+  Vector<float> beam(3);
   beam(0)=bmaj*C::arcsec;
   beam(1)=bmin*C::arcsec;
   beam(2)=(bpa+90.0)*C::degree;
-  PagedImage<Float>
+  PagedImage<float>
     cleanpsf(IPosition(4, image.shape()(0), image.shape()(1), 1, 1),
 	     image.coordinates(),
 	     File::newUniqueName("./","imagesolver::cleanpsf").originalName());
@@ -210,12 +210,12 @@ void StokesImageUtil::Convolve(ImageInterface<Float>& image, Float bmaj,
   Convolve(image, cleanpsf);
 }
 
-void StokesImageUtil::MakeGaussianPSF(ImageInterface<Float>& psf,
+void StokesImageUtil::MakeGaussianPSF(ImageInterface<float>& psf,
 				      Quantity& bmaj, Quantity& bmin,
 				      Quantity& bpa,
-				      Bool normalizeVolume) 
+				      bool normalizeVolume) 
 {
-  Vector<Float> beam(3);
+  Vector<float> beam(3);
   beam(0)=bmaj.get("arcsec").getValue();
   beam(1)=bmin.get("arcsec").getValue();
   beam(2)=bpa.get("deg").getValue();
@@ -223,22 +223,22 @@ void StokesImageUtil::MakeGaussianPSF(ImageInterface<Float>& psf,
 }
 
 // Make an image into a Gaussian PSF
-void StokesImageUtil::MakeGaussianPSF(ImageInterface<Float>& psf, Vector<Float>& beam,
-				      Bool normalizeVolume) {
+void StokesImageUtil::MakeGaussianPSF(ImageInterface<float>& psf, Vector<float>& beam,
+				      bool normalizeVolume) {
   
-  Int nx=psf.shape()(0);
-  Int ny=psf.shape()(1);
-  Matrix<Float> ipsf(nx, ny);
+  int nx=psf.shape()(0);
+  int ny=psf.shape()(1);
+  Matrix<float> ipsf(nx, ny);
   
-  Double cospa=cos(beam(2));
-  Double sinpa=sin(beam(2));
-  Vector<Double> rp=psf.coordinates().referencePixel();
-  Vector<Double> d=psf.coordinates().increment();
-  Double refi=rp(0);
-  Double refj=rp(1);
+  double cospa=cos(beam(2));
+  double sinpa=sin(beam(2));
+  Vector<double> rp=psf.coordinates().referencePixel();
+  Vector<double> d=psf.coordinates().increment();
+  double refi=rp(0);
+  double refj=rp(1);
   AlwaysAssert(beam(0)>0.0,AipsError);
   AlwaysAssert(beam(1)>0.0,AipsError);
-  Double sbmaj, sbmin;
+  double sbmaj, sbmin;
   
   // ---old
   // Assumes that the cell sizes are the same in both directions!
@@ -250,18 +250,18 @@ void StokesImageUtil::MakeGaussianPSF(ImageInterface<Float>& psf, Vector<Float>&
   sbmaj=4.0*log(2.0)*square(1.0/beam(0));
   sbmin=4.0*log(2.0)*square(1.0/beam(1));
 
-  Vector<Double>fd(fabs(d));
+  Vector<double>fd(fabs(d));
 
-  Float volume=0.0;
-  for (Int j=0;j<ny;j++) {
-    for (Int i=0;i<nx;i++) {
+  float volume=0.0;
+  for (int j=0;j<ny;j++) {
+    for (int i=0;i<nx;i++) {
       //   ---old
       //      Double x =   cospa * (Double(i)-refi) + sinpa * (Double(j)-refj);
       //      Double y = - sinpa * (Double(i)-refi) + cospa * (Double(j)-refj);
       //   ---old
-      Double x =   cospa * (Double(i)-refi)*fd(0) + sinpa * (Double(j)-refj)*fd(1);
-      Double y = - sinpa * (Double(i)-refi)*fd(0) + cospa * (Double(j)-refj)*fd(1);
-      Double radius = sbmaj*square(x) + sbmin*square(y);
+      double x =   cospa * (double(i)-refi)*fd(0) + sinpa * (double(j)-refj)*fd(1);
+      double y = - sinpa * (double(i)-refi)*fd(0) + cospa * (double(j)-refj)*fd(1);
+      double radius = sbmaj*square(x) + sbmin*square(y);
       if (radius<20.) {
 	ipsf(i,j) = exp(-radius);
         volume+=ipsf(i,j);
@@ -276,18 +276,18 @@ void StokesImageUtil::MakeGaussianPSF(ImageInterface<Float>& psf, Vector<Float>&
   
 }
 
-Float  StokesImageUtil::normalizePSF(casacore::ImageInterface<casacore::Float>& psf){
+float  StokesImageUtil::normalizePSF(casacore::ImageInterface<float>& psf){
   AlwaysAssert(psf.ndim()==4,AipsError);
   
-  Float retval=-1e10;
-  Vector<Int> map;
+  float retval=-1e10;
+  Vector<int> map;
   AlwaysAssert(StokesMap(map, psf.coordinates()), AipsError);
-  Int nx = psf.shape()(map(0));
-  Int ny = psf.shape()(map(1));
+  int nx = psf.shape()(map(0));
+  int ny = psf.shape()(map(1));
   if(nx < 32 || ny < 32)
     throw(AipsError("Will not normalize images less than 32 pixels"));
-  Int npol = psf.shape()(map(2));
-  Int nchan = psf.shape()(map(3));
+  int npol = psf.shape()(map(2));
+  int nchan = psf.shape()(map(3));
   IPosition blc(4);
   IPosition trc(4);
   IPosition blc8(4,0,0,0,0);
@@ -297,19 +297,19 @@ Float  StokesImageUtil::normalizePSF(casacore::ImageInterface<casacore::Float>& 
   blc8(map(0))=nx/2-nx/16; blc8(map(1))=ny/2-ny/16;
   trc8(map(0))=nx/2+nx/16; trc8(map(1))=ny/2+ny/16;
   Slicer inner8(blc8, trc8,  Slicer::endIsLast);
-  for (Int k=0; k < nchan ; ++k){
+  for (int k=0; k < nchan ; ++k){
     blc(map(3))=k;
     trc(map(3))=k;
-    for (Int j=0; j < npol; ++j){
+    for (int j=0; j < npol; ++j){
       blc(map(2))=j;
       trc(map(2))=j;
       Slicer sl(blc, trc, Slicer::endIsLast);
-      SubImage<Float> psfSub(psf, sl, True);
-      Float maxCenter=max(psfSub.getSlice(inner8));
+      SubImage<float> psfSub(psf, sl, true);
+      float maxCenter=max(psfSub.getSlice(inner8));
       if(maxCenter > retval)
 	retval=maxCenter;
       if(maxCenter !=0){
-	psfSub.copyData( (LatticeExpr<Float>)(psfSub/maxCenter));
+	psfSub.copyData( (LatticeExpr<float>)(psfSub/maxCenter));
       }
       else{
 	psfSub.set(0.0);
@@ -321,28 +321,28 @@ Float  StokesImageUtil::normalizePSF(casacore::ImageInterface<casacore::Float>& 
 
 
 // Zero specified elements of a Stokes image
-void StokesImageUtil::Zero(ImageInterface<Float>& image, Vector<Bool>& mask) {
+void StokesImageUtil::Zero(ImageInterface<float>& image, Vector<bool>& mask) {
   
   AlwaysAssert(image.ndim()==4,AipsError);
   AlwaysAssert(mask.shape()(0)==4,AipsError);
   
-  Vector<Int> map;
+  Vector<int> map;
   AlwaysAssert(StokesMap(map, image.coordinates()), AipsError);
   
-  Int nx = image.shape()(map(0));
-  Int ny = image.shape()(map(1));
-  Int npol = image.shape()(map(2));
-  Int nchan = image.shape()(map(3));
+  int nx = image.shape()(map(0));
+  int ny = image.shape()(map(1));
+  int npol = image.shape()(map(2));
+  int nchan = image.shape()(map(3));
   
   LatticeStepper ls(image.shape(), IPosition(4, nx, 1, 1, 1),
 		    IPosition(4, map(0), map(1), map(2), map(3)));
-  LatticeIterator<Float> li(image, ls);
+  LatticeIterator<float> li(image, ls);
   
   // Loop over all planes
   li.reset();
-  for (Int chan=0;chan<nchan;chan++) {
-    for(Int pol=0;pol<npol;pol++) {
-      for(Int iy=0;iy<ny;iy++,li++) {
+  for (int chan=0;chan<nchan;chan++) {
+    for(int pol=0;pol<npol;pol++) {
+      for(int iy=0;iy<ny;iy++,li++) {
 	if(mask(pol)) {
 	  li.woVectorCursor()=0.0;
 	}
@@ -352,44 +352,44 @@ void StokesImageUtil::Zero(ImageInterface<Float>& image, Vector<Bool>& mask) {
   
 }
 
-void StokesImageUtil::MaskFrom(ImageInterface<Float>& mask,
-			       ImageInterface<Float>& image,
+void StokesImageUtil::MaskFrom(ImageInterface<float>& mask,
+			       ImageInterface<float>& image,
 			       const Quantity& threshold) 
 {
   MaskFrom(mask, image, threshold.get("Jy").getValue());
 }
 
-void StokesImageUtil::MaskFrom(ImageInterface<Float>& mask,
-			       ImageInterface<Float>& image,
-			       const Double thres) 
+void StokesImageUtil::MaskFrom(ImageInterface<float>& mask,
+			       ImageInterface<float>& image,
+			       const double thres) 
 {
   AlwaysAssert(image.ndim()==4,AipsError);
   AlwaysAssert(mask.shape()==image.shape(),AipsError);
   
-  Vector<Int> map;
+  Vector<int> map;
   AlwaysAssert(StokesMap(map, image.coordinates()), AipsError);
   
-  Int nx = image.shape()(map(0));
-  Int npol = image.shape()(map(2));
+  int nx = image.shape()(map(0));
+  int npol = image.shape()(map(2));
   
   LatticeStepper ls(image.shape(), IPosition(4, nx, 1, npol, 1),
 		    IPosition(4, map(0), map(1), map(2), map(3)));
-  RO_LatticeIterator<Float> li(image, ls);
-  LatticeIterator<Float> mli(mask, ls);
+  RO_LatticeIterator<float> li(image, ls);
+  LatticeIterator<float> mli(mask, ls);
   
   // Loop over all planes
   for (li.reset(),mli.reset();!li.atEnd()&&!mli.atEnd();li++,mli++) {
     if(npol>1) {
       mli.rwMatrixCursor()=0.0;
-      for (Int ix=0;ix<nx;ix++) {
+      for (int ix=0;ix<nx;ix++) {
 	if(li.matrixCursor()(ix,0)>thres) {
-	  for (Int pol=0;pol<npol;pol++) mli.rwMatrixCursor()(ix,pol)=1.0;
+	  for (int pol=0;pol<npol;pol++) mli.rwMatrixCursor()(ix,pol)=1.0;
 	}
       }
     }
     else {
       mli.rwVectorCursor()=0.0;
-      for (Int ix=0;ix<nx;ix++) {
+      for (int ix=0;ix<nx;ix++) {
 	if(li.vectorCursor()(ix)>thres) {
 	  mli.rwVectorCursor()(ix)=1.0;
 	}
@@ -398,30 +398,30 @@ void StokesImageUtil::MaskFrom(ImageInterface<Float>& mask,
   }
 }
 
-void StokesImageUtil::MaskOnStokesI(ImageInterface<Float>& image,
+void StokesImageUtil::MaskOnStokesI(ImageInterface<float>& image,
 				    const Quantity& threshold) 
 {
   
-  Double thres=threshold.get("Jy").getValue();
+  double thres=threshold.get("Jy").getValue();
   
   AlwaysAssert(image.ndim()==4,AipsError);
   
-  Vector<Int> map;
+  Vector<int> map;
   AlwaysAssert(StokesMap(map, image.coordinates()), AipsError);
   
-  Int nx = image.shape()(map(0));
-  Int npol = image.shape()(map(2));
+  int nx = image.shape()(map(0));
+  int npol = image.shape()(map(2));
   
   LatticeStepper ls(image.shape(), IPosition(4, nx, 1, npol, 1),
 		    IPosition(4, map(0), map(1), map(2), map(3)));
-  LatticeIterator<Float> li(image, ls);
+  LatticeIterator<float> li(image, ls);
   
   // Loop over all planes
   for (li.reset();!li.atEnd();li++) {
-    for (Int ix=0;ix<nx;ix++) {
+    for (int ix=0;ix<nx;ix++) {
       if(npol>1) {
 	if(li.matrixCursor()(ix,0)<thres) {
-	  for (Int pol=0;pol<npol;pol++) li.rwMatrixCursor()(ix,pol)=0.0;
+	  for (int pol=0;pol<npol;pol++) li.rwMatrixCursor()(ix,pol)=0.0;
 	}
       }
       else {
@@ -436,29 +436,29 @@ void StokesImageUtil::MaskOnStokesI(ImageInterface<Float>& image,
 
 // Constrain (a) Stokes I to be > 0 and (b) I > abs(V) and
 // (c) fractional pol<1.0
-void StokesImageUtil::Constrain(ImageInterface<Float>& image) {
+void StokesImageUtil::Constrain(ImageInterface<float>& image) {
   
   AlwaysAssert(image.ndim()==4,AipsError);
   
-  Vector<Int> map;
+  Vector<int> map;
   AlwaysAssert(StokesMap(map, image.coordinates()), AipsError);
   
-  Int nx = image.shape()(map(0));
-  Int npol = image.shape()(map(2));
+  int nx = image.shape()(map(0));
+  int npol = image.shape()(map(2));
   
   LatticeStepper ls(image.shape(), IPosition(4, nx, 1, npol, 1),
 		    IPosition(4, map(0), map(2), map(1), map(3)));
-  LatticeIterator<Float> li(image, ls);
+  LatticeIterator<float> li(image, ls);
   
   // Loop over all planes
   for (li.reset();!li.atEnd();li++) {
     
     // Make a copy of the cursor
-    Matrix<Float>& limage=li.rwMatrixCursor();
+    Matrix<float>& limage=li.rwMatrixCursor();
     
-    for (Int ix=0;ix<nx;ix++) {
+    for (int ix=0;ix<nx;ix++) {
       // I >=0
-      Bool zero=false;
+      bool zero=false;
       if(limage(ix,0)<0.0) {
 	zero=true;
       }
@@ -472,19 +472,19 @@ void StokesImageUtil::Constrain(ImageInterface<Float>& image) {
 			limage(ix,2),limage(ix,3));
 	if(sv.minEigenValue()<0.0) zero=true;
       }
-      if(zero) for (Int pol=0;pol<npol;pol++) limage(ix,pol)=0.0;
+      if(zero) for (int pol=0;pol<npol;pol++) limage(ix,pol)=0.0;
     }
   }
 }
 
 //See CAS-13022 for FitGaussianPSF algorithm details
-Bool StokesImageUtil::FitGaussianPSF(ImageInterface<Float>& psf, ImageBeamSet& elbeam, Float psfcutoff){
+bool StokesImageUtil::FitGaussianPSF(ImageInterface<float>& psf, ImageBeamSet& elbeam, float psfcutoff){
   
-  Bool retval=true;
-  Int freqAx=CoordinateUtil::findSpectralAxis(psf.coordinates());
+  bool retval=true;
+  int freqAx=CoordinateUtil::findSpectralAxis(psf.coordinates());
   Vector<Stokes::StokesTypes> whichPols;
-  Int polAx=CoordinateUtil::findStokesAxis(whichPols, psf.coordinates());
-  Int nchan=psf.shape()(freqAx);
+  int polAx=CoordinateUtil::findStokesAxis(whichPols, psf.coordinates());
+  int nchan=psf.shape()(freqAx);
   IPosition blc=psf.shape();
   blc=0;
   IPosition trc=psf.shape()-1;
@@ -492,18 +492,18 @@ Bool StokesImageUtil::FitGaussianPSF(ImageInterface<Float>& psf, ImageBeamSet& e
   elbeam=ImageBeamSet(nchan, 1);
   IPosition ipos(2,0,0);
   Matrix<GaussianBeam> tempBeam(nchan,1);
-  Vector<Bool> fitted(nchan, false);
+  Vector<bool> fitted(nchan, false);
 
-  for (Int k=0; k < nchan;++k){ 
+  for (int k=0; k < nchan;++k){ 
     blc[freqAx]=k;
     trc[freqAx]=k;
     Slicer slc(blc, trc, Slicer::endIsLast);
-    SubImage<Float> subpsf(psf, slc, false);
+    SubImage<float> subpsf(psf, slc, false);
     try{
       fitted(k)=FitGaussianPSF(subpsf, tempBeam(k,0), psfcutoff);
     }
     catch (AipsError x_error){
-      Int ik=k;
+      int ik=k;
       fitted(k)=false;
       while ((ik > 0) && !fitted(k)){
 	if(fitted(ik-1)){
@@ -515,12 +515,12 @@ Bool StokesImageUtil::FitGaussianPSF(ImageInterface<Float>& psf, ImageBeamSet& e
     } 
     ipos(0)=k;
   }
-  Float maxMaj=0.0;
-  Float minMaj=FLT_MAX;
-  Int posMax=0;
+  float maxMaj=0.0;
+  float minMaj=FLT_MAX;
+  int posMax=0;
   DirectionCoordinate directionCoord=psf.coordinates().directionCoordinate(psf.coordinates().findCoordinate(Coordinate::DIRECTION));
   String dirunit=directionCoord.worldAxisUnits()(0);
-  for(Int k=0; k < nchan; ++k){
+  for(int k=0; k < nchan; ++k){
 	  if(fitted(k) && (maxMaj < tempBeam(k,0).getMajor(dirunit))){
 		  maxMaj=tempBeam(k,0).getMajor(dirunit);
 		  posMax=k;
@@ -544,7 +544,7 @@ Bool StokesImageUtil::FitGaussianPSF(ImageInterface<Float>& psf, ImageBeamSet& e
       throw(AipsError("No valid fits were found to PSF"));
   }
   if(!allTrue(fitted)){
-     for (Int k=0; k < nchan;++k){ 
+     for (int k=0; k < nchan;++k){ 
        int ik=k;
        while((ik < (nchan-1)) && !fitted(k)){
 	 if(fitted(ik+1)){
@@ -561,11 +561,11 @@ Bool StokesImageUtil::FitGaussianPSF(ImageInterface<Float>& psf, ImageBeamSet& e
   return retval;
 }
 
-Bool StokesImageUtil::FitGaussianPSF(ImageInterface<Float>& psf, 
-				     GaussianBeam& beam, Float psfcutoff)
+bool StokesImageUtil::FitGaussianPSF(ImageInterface<float>& psf, 
+				     GaussianBeam& beam, float psfcutoff)
 {
-	Vector<Float> vbeam(3, 0.0);
-  Bool status=true;
+	Vector<float> vbeam(3, 0.0);
+  bool status=true;
   if(!FitGaussianPSF(psf, vbeam, psfcutoff)) status=false;
   beam = GaussianBeam(
 		  Quantity(abs(vbeam[0]),"arcsec"),
@@ -577,11 +577,11 @@ Bool StokesImageUtil::FitGaussianPSF(ImageInterface<Float>& psf,
 }
 
 
-void StokesImageUtil::FindNpoints(Int& npoints, IPosition& blc,  IPosition& trc, Int nrow, Float amin, Int px, Int py, Vector<Double>& deltas, Matrix<Double>& x , Vector<Double>& y, Vector<Double>& sigma,  Matrix<Float>& lpsf){
+void StokesImageUtil::FindNpoints(int& npoints, IPosition& blc,  IPosition& trc, int nrow, float amin, int px, int py, Vector<double>& deltas, Matrix<double>& x , Vector<double>& y, Vector<double>& sigma,  Matrix<float>& lpsf){
     
-    Int maxnpoints=(2*nrow+1)*(2*nrow+1);
-    Matrix<Double> ix(maxnpoints,2);
-    Vector<Double> iy(maxnpoints), isigma(maxnpoints);
+    int maxnpoints=(2*nrow+1)*(2*nrow+1);
+    Matrix<double> ix(maxnpoints,2);
+    Vector<double> iy(maxnpoints), isigma(maxnpoints);
     ix=0.0; iy=0.0; isigma=0.0;
     npoints = 0;
     
@@ -597,21 +597,21 @@ void StokesImageUtil::FindNpoints(Int& npoints, IPosition& blc,  IPosition& trc,
 
     //we sample the central part of a, 2*nrow+1 by 2*nrow+1
     
-    Int iflip = 1;
-    Int jflip = 1;
+    int iflip = 1;
+    int jflip = 1;
     // loop through rows. Include both above and below in case
     // we are fitting an image feature
     
-    for(Int jlo = 0;jlo<2;jlo++) {
+    for(int jlo = 0;jlo<2;jlo++) {
       jflip*=-1;
       // loop from 0 to nrow then from 1 to nrow
-      for(Int j = jlo;j<=nrow;j++) {
+      for(int j = jlo;j<=nrow;j++) {
         // the current row under consideration
-        Int jrow = py + j*jflip;
+        int jrow = py + j*jflip;
         // loop down row doing alternate halves. work our way
         // out from the center until we cross threshold
         // don't include any sidelobes!
-        for(Int ilo=0;ilo<2;ilo++) {
+        for(int ilo=0;ilo<2;ilo++) {
       iflip*=-1;
       // start at center row this may or may not be in the lobe,
       // if it's narrow and the pa is near 45 degrees
@@ -619,12 +619,12 @@ void StokesImageUtil::FindNpoints(Int& npoints, IPosition& blc,  IPosition& trc,
       
       if((jrow > (psf_shape(1)-1)) || (jrow < 0 ) ) break;
       //cout << "11.** " << maxnpoints << ",*,"<< npoints << ",*," << px << ",*," << jrow << endl;
-      Bool inlobe = lpsf(px,jrow)>amin;
+      bool inlobe = lpsf(px,jrow)>amin;
     
       //cout << "12.** " << maxnpoints << ",*,"<< npoints << ",*," << px << ",*," << jrow << endl;
-      for(Int i = ilo;i<=nrow;i++) {
+      for(int i = ilo;i<=nrow;i++) {
         if(npoints < maxnpoints){
-          Int irow = px + i*iflip;
+          int irow = px + i*iflip;
           // did we step out of the lobe?
          
           if((irow > (psf_shape(0)-1)) || (irow < 0 ) ) break;
@@ -678,7 +678,7 @@ void StokesImageUtil::FindNpoints(Int& npoints, IPosition& blc,  IPosition& trc,
     
     //cout << "2. findNPoints " << npoints << " " << amin << endl;
     
-    for (Int ip=0;ip<npoints;ip++) {
+    for (int ip=0;ip<npoints;ip++) {
       x(ip,0)=ix(ip,0); x(ip,1)=ix(ip,1);
       y(ip)=iy(ip);
       sigma(ip)=isigma(ip);
@@ -701,14 +701,14 @@ void StokesImageUtil::FindNpoints(Int& npoints, IPosition& blc,  IPosition& trc,
     
 }
 
-void StokesImageUtil::ResamplePSF(Matrix<Float>& psf, Int& oversampling, Matrix<Float>& resampledPsf, String& InterpMethod)
+void StokesImageUtil::ResamplePSF(Matrix<float>& psf, int& oversampling, Matrix<float>& resampledPsf, String& InterpMethod)
 {
-    Int nx = psf.shape()(0);
-    Int ny = psf.shape()(1);
-    Int nxRe = nx*oversampling - oversampling + 1;
-    Int nyRe = ny*oversampling - oversampling + 1;
+    int nx = psf.shape()(0);
+    int ny = psf.shape()(1);
+    int nxRe = nx*oversampling - oversampling + 1;
+    int nyRe = ny*oversampling - oversampling + 1;
     
-    Vector<Double> pos(2);
+    Vector<double> pos(2);
     resampledPsf.resize(nxRe,nyRe);
     
     Interpolate2D::Method method;
@@ -720,13 +720,13 @@ void StokesImageUtil::ResamplePSF(Matrix<Float>& psf, Int& oversampling, Matrix<
     Interpolate2D resampleInterp(method);
 //Interpolate2D resampleInterp(Interpolate2D::CUBIC);
     
-    Bool ok;
-    Float result;
+    bool ok;
+    float result;
     
-    for (Int i=0; i < nxRe ; ++i){
-        for (Int j=0; j < nyRe ; ++j){
-            pos(0) = (Float) i/(Float) oversampling;
-            pos(1) = (Float) j/(Float) oversampling;
+    for (int i=0; i < nxRe ; ++i){
+        for (int j=0; j < nyRe ; ++j){
+            pos(0) = (float) i/(float) oversampling;
+            pos(1) = (float) j/(float) oversampling;
             
             ok = resampleInterp.interp(result, pos, psf);
 //cout << "pos is" << pos << " result " << result << " psf " << psf(i,j)<< endl;
@@ -738,31 +738,31 @@ void StokesImageUtil::ResamplePSF(Matrix<Float>& psf, Int& oversampling, Matrix<
 }
 
 
-Bool StokesImageUtil::FitGaussianPSF(ImageInterface<Float>& psf, Vector<Float>& beam, Float psfcutoff) {
+bool StokesImageUtil::FitGaussianPSF(ImageInterface<float>& psf, Vector<float>& beam, float psfcutoff) {
   
   LogIO os(LogOrigin("StokesImageUtil", "FitGaussianPSF()",WHERE));
   os << LogIO::DEBUG1 << "Psfcutoff is  " << psfcutoff << LogIO::POST;
     
-  Float npix = 20;
-  Int expand_pixel = 5;
-  Int target_npoints = 3001;
+  float npix = 20;
+  int expand_pixel = 5;
+  int target_npoints = 3001;
   String InterpMethod = "CUBIC";
 
   //##########################################################
   
-  Vector<Double> deltas;
+  Vector<double> deltas;
   deltas=psf.coordinates().increment();
   
-  Vector<Int> map;
+  Vector<int> map;
   AlwaysAssert(StokesMap(map, psf.coordinates()), AipsError);
   
-  Int nx = psf.shape()(map(0));
-  Int ny = psf.shape()(map(1));
+  int nx = psf.shape()(map(0));
+  int ny = psf.shape()(map(1));
   //// Int nchan = psf.shape()(map(3)); // apparently not used and no side effects
-  Int px=0;
-  Int py=0;
-  Float bamp=0;
-  Matrix<Float> lpsf;
+  int px=0;
+  int py=0;
+  float bamp=0;
+  Matrix<float> lpsf;
   locatePeakPSF(psf, px, py, bamp, lpsf);
 
   //check if peak is ZERO
@@ -780,7 +780,7 @@ Bool StokesImageUtil::FitGaussianPSF(ImageInterface<Float>& psf, Vector<Float>& 
     os << LogIO::WARN << "Peak of PSF is " << bamp << LogIO::POST;
 
 
-  static const Float fdiam = 2.5*abs(deltas(0))/C::arcsec;
+  static const float fdiam = 2.5*abs(deltas(0))/C::arcsec;
 try{  
 
 
@@ -804,19 +804,19 @@ try{
   // sharply ringing beams inclined at 45 degrees will confuse it, but 
   // that's even more pathological than most VLBI beams.
   
-  Float amin=psfcutoff;
-  Int nrow=npix;
+  float amin=psfcutoff;
+  int nrow=npix;
   
   //we sample the central part of a, 2*nrow+1 by 2*nrow+1
-  Bool converg=false;
-  Vector<Double> solution;
-  Int kounter=0;
+  bool converg=false;
+  Vector<double> solution;
+  int kounter=0;
     
  while(amin > 0.009 && !converg && (kounter < 50)){
   kounter+=1;
-  Int npoints=0;
-  Vector<Double> y, sigma;
-  Matrix<Double> x;
+  int npoints=0;
+  Vector<double> y, sigma;
+  Matrix<double> x;
   IPosition blc(2), trc(2);
      
   FindNpoints(npoints, blc, trc, nrow, amin, px, py, deltas, x , y, sigma, lpsf);
@@ -830,11 +830,11 @@ try{
   if(trc(0) >= lpsf.shape()(0)) trc(0)=lpsf.shape()(0)-1;
   if(trc(1) >= lpsf.shape()(1)) trc(1)=lpsf.shape()(1)-1;
      
-  Matrix<Float> lpsfWindowed = lpsf(blc,trc);
+  Matrix<float> lpsfWindowed = lpsf(blc,trc);
   os << LogIO::DEBUG1 << "The windowed Psf shape is " << lpsfWindowed.shape() << LogIO::POST;
-  Matrix<Float> resampledPsf;
+  Matrix<float> resampledPsf;
      
-  Int oversampling = (Int) sqrt(target_npoints/(lpsfWindowed.shape()(0)*lpsfWindowed.shape()(1)));
+  int oversampling = (int) sqrt(target_npoints/(lpsfWindowed.shape()(0)*lpsfWindowed.shape()(1)));
    if(oversampling == 0){
          oversampling = 1;
    }
@@ -843,26 +843,26 @@ try{
   ResamplePSF(lpsfWindowed, oversampling, resampledPsf,InterpMethod);
   os << LogIO::DEBUG1 << "The resampled windowed Psf shape is " << lpsfWindowed.shape() << LogIO::POST;
      
-  Float minVal, maxVal;
+  float minVal, maxVal;
   IPosition minPos(2);
   IPosition maxPos(2);
   minMax(minVal, maxVal, minPos, maxPos, resampledPsf);
   resampledPsf = resampledPsf/maxVal;
     
-  Vector<Double> resampledDeltas = deltas/ (Double) oversampling;
+  Vector<double> resampledDeltas = deltas/ (double) oversampling;
      
-  Int minLen;
+  int minLen;
   if((trc(0) - blc(0)) > (trc(1) - blc(1)) ){
     minLen = trc(1) - blc(1) + 1;
   }else{
     minLen = trc(0) - blc(0) + 1;
   }
      
-  Int nrowRe = (Int) (oversampling*minLen - 1)/2;
+  int nrowRe = (int) (oversampling*minLen - 1)/2;
   FindNpoints(npoints, blc, trc, nrowRe, amin,  maxPos(0), maxPos(1), resampledDeltas, x , y, sigma, resampledPsf);
   os << LogIO::DEBUG1 << "Second FindNpoints is " << npoints << LogIO::POST;
 
-  Gaussian2D<AutoDiff<Double> > gauss2d;
+  Gaussian2D<AutoDiff<double> > gauss2d;
   gauss2d[0] = 1.0; //Height of Gaussian
   gauss2d[1] = 0.0; //The center of the Gaussian in the x direction
   gauss2d[2] = 0.0; //The center of the Gaussian in the y direction.
@@ -877,14 +877,14 @@ try{
   
   // CAS-13515: Fitting sometimes fails with "NonLinearFitLM: error in loop solution". This occurs in casacore/scimath/Fitting/NonLinearFitLM.tcc LSQFit::invertRect() due to a matrix that can not be inverted.
   // This problem is solved by retrying fit with a different position angle.
-  Bool loopSolutionFound=false;
-  Int retryCounter = 0;
-  Double posAng = 1.0; //Initial position angle.
-  Int nRetries = 10;
+  bool loopSolutionFound=false;
+  int retryCounter = 0;
+  double posAng = 1.0; //Initial position angle.
+  int nRetries = 10;
   while(!loopSolutionFound && retryCounter < nRetries){
       //Create casacore fitter and fit Gaussian to subset of PSF interpolated values.
       gauss2d[5] = posAng; //The position angle.
-      NonLinearFitLM<Double> fitter;
+      NonLinearFitLM<double> fitter;
       // Set maximum number of iterations to 1000
       fitter.setMaxIter(1000);
       
@@ -935,7 +935,7 @@ try{
      beam(2)=solution(5)/C::degree;
    }
    
-   beam(2)=fmod(beam(2), Float(360.0));
+   beam(2)=fmod(beam(2), float(360.0));
    //while (abs(beam(2)/180.0)> 1) {
    //  if (beam(2) > 180.0) beam(2)-=360.0;
    //  else beam(2)+=360.0;
@@ -965,16 +965,16 @@ try{
 
 }
 
-void StokesImageUtil::locatePeakPSF(ImageInterface<Float>& in, Int& xpos, Int& ypos, Float& amp, Matrix<Float>& lpsf){
-  Vector<Int> map;
+void StokesImageUtil::locatePeakPSF(ImageInterface<float>& in, int& xpos, int& ypos, float& amp, Matrix<float>& lpsf){
+  Vector<int> map;
   AlwaysAssert(StokesMap(map, in.coordinates()), AipsError);
   
-  Int nx = in.shape()(map(0));
-  Int ny = in.shape()(map(1));
-  Int nchan = in.shape()(map(3));
+  int nx = in.shape()(map(0));
+  int ny = in.shape()(map(1));
+  int nchan = in.shape()(map(3));
   xpos=0;
   ypos=0;
-  Float psfmax;
+  float psfmax;
 
   amp=0;
 
@@ -982,13 +982,13 @@ void StokesImageUtil::locatePeakPSF(ImageInterface<Float>& in, Int& xpos, Int& y
   IPosition oneplane(in.ndim(), nx, ny, 1, 1);
   LatticeStepper psfls(in.shape(), oneplane,
 		       IPosition(4,map(0),map(1),map(3),map(2)));
-  RO_LatticeIterator<Float> psfli(in,psfls);
+  RO_LatticeIterator<float> psfli(in,psfls);
   while (nchan >= 1 && amp < 0.9){
     lpsf=psfli.matrixCursor();
     
     IPosition psfposmax(lpsf.ndim());
     IPosition psfposmin(lpsf.ndim());
-    Float psfmin;
+    float psfmin;
     
     minMax(psfmin, psfmax, psfposmin, psfposmax, lpsf); 
     
@@ -1005,26 +1005,26 @@ void StokesImageUtil::locatePeakPSF(ImageInterface<Float>& in, Int& xpos, Int& y
 
 }
 
-void StokesImageUtil::directCFromR(ImageInterface<Complex>& out, const ImageInterface<Float>& in) {
+void StokesImageUtil::directCFromR(ImageInterface<Complex>& out, const ImageInterface<float>& in) {
   AlwaysAssert(in.shape()(0)==out.shape()(0), AipsError);
   AlwaysAssert(in.shape()(1)==out.shape()(1), AipsError);
   AlwaysAssert(in.shape()(3)==out.shape()(3), AipsError);
   
-  Vector<Int> inmap;
+  Vector<int> inmap;
   AlwaysAssert(StokesMap(inmap, in.coordinates()), AipsError);
-  Vector<Int> outmap;
+  Vector<int> outmap;
   AlwaysAssert(StokesMap(outmap, out.coordinates()), AipsError);
   
-  Int innpol = in.shape()(inmap(2));
-  Int outnpol = out.shape()(outmap(2));
+  int innpol = in.shape()(inmap(2));
+  int outnpol = out.shape()(outmap(2));
   if(innpol != outnpol){
     throw(AipsError("Cannot convert directly between images of different polarization shape"));
   }
-  Vector<Int> inMap(innpol), outMap(outnpol); 
+  Vector<int> inMap(innpol), outMap(outnpol); 
   StokesImageUtil::PolRep outPolFrame;
-  Int nStokesOut=CStokesPolMap(outMap, outPolFrame, out.coordinates());
+  int nStokesOut=CStokesPolMap(outMap, outPolFrame, out.coordinates());
   StokesImageUtil::PolRep inPolFrame;
-  Int nStokesIn=CStokesPolMap(inMap, inPolFrame, in.coordinates());
+  int nStokesIn=CStokesPolMap(inMap, inPolFrame, in.coordinates());
   AlwaysAssert(nStokesOut, AipsError);
   AlwaysAssert(nStokesIn, AipsError);
 
@@ -1044,11 +1044,11 @@ void StokesImageUtil::directCFromR(ImageInterface<Complex>& out, const ImageInte
   outtrc(outmap(2))=0;
   outtrc(outmap(3))= in.shape()(outmap(3))-1;
   
-  for (Int k=0; k < innpol ; ++k){
+  for (int k=0; k < innpol ; ++k){
     inblc(inmap(2))=k;
     intrc(inmap(2))=k;
-    Int outindex=-1;
-    for ( Int j=0; j < innpol; ++j){
+    int outindex=-1;
+    for ( int j=0; j < innpol; ++j){
       if(inMap[k]==outMap[j])
 	outindex=j;
     }
@@ -1060,7 +1060,7 @@ void StokesImageUtil::directCFromR(ImageInterface<Complex>& out, const ImageInte
     Slicer slin(inblc, intrc, Slicer::endIsLast);
     Slicer slout(outblc, outtrc, Slicer::endIsLast);
     SubImage<Complex> sliceout(out, slout, true);
-    SubImage<Float> slicein(in, slin);
+    SubImage<float> slicein(in, slin);
     sliceout.copyData(LatticeExpr<Complex>(toComplex(slicein)));
   }
 
@@ -1069,26 +1069,26 @@ void StokesImageUtil::directCFromR(ImageInterface<Complex>& out, const ImageInte
 
 }
 
-void StokesImageUtil::directCToR(ImageInterface<Float>& out, ImageInterface<Complex>& in) {
+void StokesImageUtil::directCToR(ImageInterface<float>& out, ImageInterface<Complex>& in) {
   AlwaysAssert(in.shape()(0)==out.shape()(0), AipsError);
   AlwaysAssert(in.shape()(1)==out.shape()(1), AipsError);
   AlwaysAssert(in.shape()(3)==out.shape()(3), AipsError);
   
-  Vector<Int> inmap;
+  Vector<int> inmap;
   AlwaysAssert(StokesMap(inmap, in.coordinates()), AipsError);
-  Vector<Int> outmap;
+  Vector<int> outmap;
   AlwaysAssert(StokesMap(outmap, out.coordinates()), AipsError);
   
-  Int innpol = in.shape()(inmap(2));
-  Int outnpol = out.shape()(outmap(2));
+  int innpol = in.shape()(inmap(2));
+  int outnpol = out.shape()(outmap(2));
   if(innpol != outnpol){
     throw(AipsError("Cannot convert directly between images of different polarization shape"));
   }
-  Vector<Int> inMap(innpol), outMap(outnpol); 
+  Vector<int> inMap(innpol), outMap(outnpol); 
   StokesImageUtil::PolRep outPolFrame;
-  Int nStokesOut=CStokesPolMap(outMap, outPolFrame, out.coordinates());
+  int nStokesOut=CStokesPolMap(outMap, outPolFrame, out.coordinates());
   StokesImageUtil::PolRep inPolFrame;
-  Int nStokesIn=CStokesPolMap(inMap, inPolFrame, in.coordinates());
+  int nStokesIn=CStokesPolMap(inMap, inPolFrame, in.coordinates());
 
 
   AlwaysAssert(nStokesOut, AipsError);
@@ -1109,11 +1109,11 @@ void StokesImageUtil::directCToR(ImageInterface<Float>& out, ImageInterface<Comp
   outtrc(outmap(2))=0;
   outtrc(outmap(3))= in.shape()(outmap(3))-1;
 
-  for (Int k=0; k < innpol ; ++k){
+  for (int k=0; k < innpol ; ++k){
     inblc(inmap(2))=k;
     intrc(inmap(2))=k;
-    Int outindex=-1;
-    for ( Int j=0; j < innpol; ++j){
+    int outindex=-1;
+    for ( int j=0; j < innpol; ++j){
       if(inMap[k]==outMap[j])
 	outindex=j;
     }
@@ -1124,28 +1124,28 @@ void StokesImageUtil::directCToR(ImageInterface<Float>& out, ImageInterface<Comp
     outtrc(outmap(2))=outindex;
     Slicer slin(inblc, intrc, Slicer::endIsLast);
     Slicer slout(outblc, outtrc, Slicer::endIsLast);
-    SubImage<Float> sliceout(out, slout, true);
+    SubImage<float> sliceout(out, slout, true);
     SubImage<Complex> slicein(in, slin);
-    sliceout.copyData(LatticeExpr<Float>(real(slicein)));
+    sliceout.copyData(LatticeExpr<float>(real(slicein)));
   }
   
   
 }
 
-void StokesImageUtil::To(ImageInterface<Float>& out, ImageInterface<Complex>& in) {
+void StokesImageUtil::To(ImageInterface<float>& out, ImageInterface<Complex>& in) {
   
   AlwaysAssert(in.shape()(0)==out.shape()(0), AipsError);
   AlwaysAssert(in.shape()(1)==out.shape()(1), AipsError);
   AlwaysAssert(in.shape()(3)==out.shape()(3), AipsError);
   
-  Vector<Int> map;
+  Vector<int> map;
   AlwaysAssert(StokesMap(map, in.coordinates()), AipsError);
-  Vector<Int> outmap;
+  Vector<int> outmap;
   AlwaysAssert(StokesMap(outmap, out.coordinates()), AipsError);
 
-  Int nx = in.shape()(map(0));
-  Int innpol = in.shape()(map(2));
-  Int outnpol = out.shape()(outmap(2));
+  int nx = in.shape()(map(0));
+  int innpol = in.shape()(map(2));
+  int outnpol = out.shape()(outmap(2));
   
   // Loop over all planes
   LatticeStepper inls(in.shape(), IPosition(4, nx, 1, innpol, 1),
@@ -1153,12 +1153,12 @@ void StokesImageUtil::To(ImageInterface<Float>& out, ImageInterface<Complex>& in
   LatticeStepper outls(out.shape(), IPosition(4, nx, 1, outnpol, 1),
 		       IPosition(4, map(0), map(2), map(1), map(3)));
   RO_LatticeIterator<Complex> inli(in,  inls);
-  LatticeIterator<Float>  outli(out, outls);
+  LatticeIterator<float>  outli(out, outls);
   
-  Vector<Int> inMap(innpol), outMap(outnpol);
+  Vector<int> inMap(innpol), outMap(outnpol);
   StokesImageUtil::PolRep polFrame=StokesImageUtil::CIRCULAR;
-  Int nStokesIn=CStokesPolMap(inMap, polFrame, in.coordinates());
-  Int nStokesOut=StokesPolMap(outMap, out.coordinates());
+  int nStokesIn=CStokesPolMap(inMap, polFrame, in.coordinates());
+  int nStokesOut=StokesPolMap(outMap, out.coordinates());
   
   if(nStokesOut <=0){
     directCToR(out, in);
@@ -1169,7 +1169,7 @@ void StokesImageUtil::To(ImageInterface<Float>& out, ImageInterface<Complex>& in
   if(nStokesIn==0) {
     nStokesIn=StokesPolMap(inMap, in.coordinates());
     if(nStokesIn==nStokesOut) {
-      outli=LatticeIterator<Float>  (out, inls); 
+      outli=LatticeIterator<float>  (out, inls); 
       //replaced copyData with iteration as it seems to load the whole array in memory
        for (inli.reset(), outli.reset(); !inli.atEnd() && !outli.atEnd();
 	 inli++,outli++) {
@@ -1188,11 +1188,11 @@ void StokesImageUtil::To(ImageInterface<Float>& out, ImageInterface<Complex>& in
   cs=Complex(0.0);
   CStokesVector csv(0.0, 0.0, 0.0, 0.0);
   StokesVector sv(0.0, 0.0, 0.0, 0.0);
-  Int pol;
+  int pol;
   if(nStokesIn==1) {
     for (inli.reset(), outli.reset(); !inli.atEnd() && !outli.atEnd();
 	 inli++,outli++) {
-      for (Int ix=0;ix<nx;ix++) {
+      for (int ix=0;ix<nx;ix++) {
         cs(inMap(0))=inli.vectorCursor()(ix);
 	csv=CStokesVector(cs(0), cs(1), cs(2), cs(3));
 	if(polFrame==StokesImageUtil::LINEAR) {
@@ -1213,7 +1213,7 @@ void StokesImageUtil::To(ImageInterface<Float>& out, ImageInterface<Complex>& in
   }
   else {
     for (inli.reset(), outli.reset(); !inli.atEnd() && !outli.atEnd(); inli++,outli++) {
-      for (Int ix=0;ix<nx;ix++) {
+      for (int ix=0;ix<nx;ix++) {
 	cs=Complex(0.0);
         for (pol=0;pol<innpol;pol++) cs(inMap(pol))=inli.matrixCursor()(ix,pol);
 	csv=CStokesVector(cs(0), cs(1), cs(2), cs(3));
@@ -1236,20 +1236,20 @@ void StokesImageUtil::To(ImageInterface<Float>& out, ImageInterface<Complex>& in
   }
 };
 
-void StokesImageUtil::ToStokesPSF(ImageInterface<Float>& out, ImageInterface<Complex>& in) {
+void StokesImageUtil::ToStokesPSF(ImageInterface<float>& out, ImageInterface<Complex>& in) {
   
   AlwaysAssert(in.shape()(0)==out.shape()(0), AipsError);
   AlwaysAssert(in.shape()(1)==out.shape()(1), AipsError);
   AlwaysAssert(in.shape()(3)==out.shape()(3), AipsError);
   
-  Vector<Int> map;
+  Vector<int> map;
   AlwaysAssert(StokesMap(map, in.coordinates()), AipsError);
-  Vector<Int> outmap;
+  Vector<int> outmap;
   AlwaysAssert(StokesMap(outmap, out.coordinates()), AipsError);
   
-  Int nx = in.shape()(map(0));
-  Int innpol = in.shape()(map(2));
-  Int outnpol = out.shape()(outmap(2));
+  int nx = in.shape()(map(0));
+  int innpol = in.shape()(map(2));
+  int outnpol = out.shape()(outmap(2));
   
   // Loop over all planes
   LatticeStepper inls(in.shape(), IPosition(4, nx, 1, innpol, 1),
@@ -1257,12 +1257,12 @@ void StokesImageUtil::ToStokesPSF(ImageInterface<Float>& out, ImageInterface<Com
   LatticeStepper outls(out.shape(), IPosition(4, nx, 1, outnpol, 1),
 		       IPosition(4, map(0), map(2), map(1), map(3)));
   RO_LatticeIterator<Complex> inli(in,  inls);
-  LatticeIterator<Float>  outli(out, outls);
+  LatticeIterator<float>  outli(out, outls);
   
-  Vector<Int> inMap(innpol), outMap(outnpol);
+  Vector<int> inMap(innpol), outMap(outnpol);
   StokesImageUtil::PolRep polFrame=StokesImageUtil::CIRCULAR;
-  Int nStokesIn=CStokesPolMap(inMap, polFrame, in.coordinates());
-  Int nStokesOut=StokesPolMap(outMap, out.coordinates());
+  int nStokesIn=CStokesPolMap(inMap, polFrame, in.coordinates());
+  int nStokesOut=StokesPolMap(outMap, out.coordinates());
   if(nStokesOut <=0){
     directCToR(out, in);
     return;
@@ -1273,7 +1273,7 @@ void StokesImageUtil::ToStokesPSF(ImageInterface<Float>& out, ImageInterface<Com
     nStokesIn=StokesPolMap(inMap, in.coordinates());
     if(nStokesIn==nStokesOut) {
       //replaced copyData with iteration as it seems to load the whole array in memory
-      outli=LatticeIterator<Float>  (out, inls);
+      outli=LatticeIterator<float>  (out, inls);
       for (inli.reset(), outli.reset(); !inli.atEnd() && !outli.atEnd();
 	 inli++,outli++) {
 	 outli.woCursor()=real(inli.cursor());
@@ -1289,18 +1289,18 @@ void StokesImageUtil::ToStokesPSF(ImageInterface<Float>& out, ImageInterface<Com
   /* STOKESDBG */  //cout << "ToStokesPSF - nstokesIn :  " <<  nStokesIn << " inmap : " << inMap << "  nstokesOut : " << nStokesOut << " outmap : " << outMap << endl;
   /* STOKESDBG */  //cout << "IN (data) stokesCoord : " << ( (in.coordinates()).stokesCoordinate( (in.coordinates()).findCoordinate(Coordinate::STOKES)  ) ).stokes() << "     OUT (image) stokesCoord : " << ( (out.coordinates()).stokesCoordinate( (out.coordinates()).findCoordinate(Coordinate::STOKES)  ) ).stokes() << endl;
 
-  Vector<Int> inST =  ( (in.coordinates()).stokesCoordinate( (in.coordinates()).findCoordinate(Coordinate::STOKES)  ) ).stokes();
-  Vector<Int> outST = ( (out.coordinates()).stokesCoordinate( (out.coordinates()).findCoordinate(Coordinate::STOKES)  ) ).stokes();
+  Vector<int> inST =  ( (in.coordinates()).stokesCoordinate( (in.coordinates()).findCoordinate(Coordinate::STOKES)  ) ).stokes();
+  Vector<int> outST = ( (out.coordinates()).stokesCoordinate( (out.coordinates()).findCoordinate(Coordinate::STOKES)  ) ).stokes();
 
   Vector<Complex> cs(4);
   cs=Complex(0.0);
   CStokesVector csv(0.0, 0.0, 0.0, 0.0);
   StokesVector sv(0.0, 0.0, 0.0, 0.0);
-  Int pol;
+  int pol;
   if(nStokesIn==1) {
     for (inli.reset(), outli.reset(); !inli.atEnd() && !outli.atEnd();
 	 inli++,outli++) {
-      for (Int ix=0;ix<nx;ix++) {
+      for (int ix=0;ix<nx;ix++) {
         cs(inMap(0))=inli.vectorCursor()(ix);
 	csv=CStokesVector(cs(0), cs(1), cs(2), cs(3));
 	if(polFrame==StokesImageUtil::LINEAR) {
@@ -1360,7 +1360,7 @@ void StokesImageUtil::ToStokesPSF(ImageInterface<Float>& out, ImageInterface<Com
   }
   else {
     for (inli.reset(), outli.reset(); !inli.atEnd() && !outli.atEnd(); inli++,outli++) {
-      for (Int ix=0;ix<nx;ix++) {
+      for (int ix=0;ix<nx;ix++) {
 	cs=Complex(0.0);
         for (pol=0;pol<innpol;pol++) cs(inMap(pol))=inli.matrixCursor()(ix,pol);
 	csv=CStokesVector(cs(0), cs(1), cs(2), cs(3));
@@ -1421,24 +1421,24 @@ void StokesImageUtil::ToStokesPSF(ImageInterface<Float>& out, ImageInterface<Com
   }
 };
 
-void StokesImageUtil::ToStokesSumWt(Matrix<Float> sumwtStokes, Matrix<Float> sumwtCorr, const CoordinateSystem& outcoord, const CoordinateSystem& incoord)
+void StokesImageUtil::ToStokesSumWt(Matrix<float> sumwtStokes, Matrix<float> sumwtCorr, const CoordinateSystem& outcoord, const CoordinateSystem& incoord)
 {
 
   AlwaysAssert( sumwtStokes.shape()[1] == sumwtCorr.shape()(1) , AipsError );
-  Vector<Int> inmap;
+  Vector<int> inmap;
   AlwaysAssert(StokesMap(inmap, incoord), AipsError);
-  Vector<Int> outmap;
+  Vector<int> outmap;
   AlwaysAssert(StokesMap(outmap, outcoord), AipsError);
 
   
-  Int innpol = sumwtCorr.shape()[0];
-  Int outnpol = sumwtStokes.shape()[0];
+  int innpol = sumwtCorr.shape()[0];
+  int outnpol = sumwtStokes.shape()[0];
   
   
-  Vector<Int> inMap(innpol), outMap(outnpol);
+  Vector<int> inMap(innpol), outMap(outnpol);
   StokesImageUtil::PolRep polFrame=StokesImageUtil::CIRCULAR;
-  Int nStokesIn=CStokesPolMap(inMap, polFrame, incoord);
-  Int nStokesOut=StokesPolMap(outMap, outcoord);
+  int nStokesIn=CStokesPolMap(inMap, polFrame, incoord);
+  int nStokesOut=StokesPolMap(outMap, outcoord);
   if(nStokesOut <=0  || nStokesIn==0)  {
     if(innpol != outnpol)
       throw(AipsError("Cannot copy sumwt as input and output have different pol axis length"));
@@ -1447,14 +1447,14 @@ void StokesImageUtil::ToStokesSumWt(Matrix<Float> sumwtStokes, Matrix<Float> sum
   }
   if( nStokesOut==1 && nStokesIn==2){
     
-    for(uInt chan=0;chan<sumwtStokes.shape()[1];chan++)
+    for(unsigned int chan=0;chan<sumwtStokes.shape()[1];chan++)
       {
         sumwtStokes(0,chan) = min(sumwtCorr(0,chan),sumwtCorr(1, chan));
       }     
   }
  if( nStokesOut==2 && nStokesIn==2){
     
-    for(uInt chan=0;chan<sumwtStokes.shape()[1];chan++)
+    for(unsigned int chan=0;chan<sumwtStokes.shape()[1];chan++)
       {
         sumwtStokes(0,chan) = min(sumwtCorr(0,chan),sumwtCorr(1, chan));
         sumwtStokes(1,chan) = min(sumwtCorr(1,chan),sumwtCorr(1, chan));
@@ -1462,7 +1462,7 @@ void StokesImageUtil::ToStokesSumWt(Matrix<Float> sumwtStokes, Matrix<Float> sum
   } 
  if( nStokesOut==4 && nStokesIn==4){
     
-   for(uInt chan=0;chan<sumwtStokes.shape()[1];chan++)
+   for(unsigned int chan=0;chan<sumwtStokes.shape()[1];chan++)
      {
        if(polFrame==StokesImageUtil::LINEAR){
          sumwtStokes(0,chan) = min(sumwtCorr(0,chan),sumwtCorr(3, chan));
@@ -1482,16 +1482,16 @@ void StokesImageUtil::ToStokesSumWt(Matrix<Float> sumwtStokes, Matrix<Float> sum
 
 }
 
-void StokesImageUtil::ToStokesSumWt(Matrix<Float> sumwtStokes, Matrix<Float> sumwtCorr)
+void StokesImageUtil::ToStokesSumWt(Matrix<float> sumwtStokes, Matrix<float> sumwtCorr)
 {
   AlwaysAssert( sumwtStokes.shape()[1] == sumwtCorr.shape()(1) , AipsError ); //same nchan
   AlwaysAssert( sumwtCorr.shape()[0] > 0, AipsError ); // at least one correlation gridded.
 
   /// Pick the value from the first correlation plane, and fill it into all stokes planes.
   /// This is valid when the same weights are used across correlations.
-  for(uInt pol=0;pol<sumwtStokes.shape()[0];pol++)
+  for(unsigned int pol=0;pol<sumwtStokes.shape()[0];pol++)
     {
-      for(uInt chan=0;chan<sumwtStokes.shape()[1];chan++)
+      for(unsigned int chan=0;chan<sumwtStokes.shape()[1];chan++)
 	{
 	  sumwtStokes(pol,chan) = sumwtCorr(0,chan);
 	}
@@ -1501,21 +1501,21 @@ void StokesImageUtil::ToStokesSumWt(Matrix<Float> sumwtStokes, Matrix<Float> sum
 
 
 #if 0
-void StokesImageUtil::ToStokesPSF(ImageInterface<Float>& out, ImageInterface<Complex>& in) {
+void StokesImageUtil::ToStokesPSF(ImageInterface<float>& out, ImageInterface<Complex>& in) {
   
   AlwaysAssert(in.shape()(0)==out.shape()(0), AipsError);
   AlwaysAssert(in.shape()(1)==out.shape()(1), AipsError);
   AlwaysAssert(out.shape()(2)==out.shape()(3), AipsError);
   AlwaysAssert(in.shape()(3)==out.shape()(4), AipsError);
   
-  Vector<Int> map;
+  Vector<int> map;
   AlwaysAssert(StokesMap(map, in.coordinates()), AipsError);
-  Vector<Int> outmap;
+  Vector<int> outmap;
   AlwaysAssert(StokesMap(outmap, out.coordinates()), AipsError);
   
-  Int nx = in.shape()(map(0));
-  Int innpol = in.shape()(map(2));
-  Int outnpol = out.shape()(outmap(2));
+  int nx = in.shape()(map(0));
+  int innpol = in.shape()(map(2));
+  int outnpol = out.shape()(outmap(2));
   
   // Loop over all planes. For the input we get a line of complex pixels
   // for the output we put a line of float matrices
@@ -1524,13 +1524,13 @@ void StokesImageUtil::ToStokesPSF(ImageInterface<Float>& out, ImageInterface<Com
   LatticeStepper outls(out.shape(), IPosition(5, nx, 1, outnpol, outnpol, 1),
 		       IPosition(5, map(0), map(3), map(1), map(2), 4));
   RO_LatticeIterator<Complex> inli(in,  inls);
-  LatticeIterator<Float>  outli(out, outls);
+  LatticeIterator<float>  outli(out, outls);
   
-  Vector<Int> inMap(innpol), outMap(outnpol);
+  Vector<int> inMap(innpol), outMap(outnpol);
   StokesImageUtil::PolRep polFrame;
-  Int nStokesIn=CStokesPolMap(inMap, polFrame, in.coordinates());
+  int nStokesIn=CStokesPolMap(inMap, polFrame, in.coordinates());
   AlwaysAssert(nStokesIn, AipsError);
-  Int nStokesOut=StokesPolMap(outMap, out.coordinates());
+  int nStokesOut=StokesPolMap(outMap, out.coordinates());
   AlwaysAssert(nStokesOut, AipsError);
   
   Matrix<Complex> s(4,4), sAdjoint(4,4);
@@ -1560,10 +1560,10 @@ void StokesImageUtil::ToStokesPSF(ImageInterface<Float>& out, ImageInterface<Com
   Matrix<Complex> lambda(4,4);
   lambda=Complex(0.0);
   
-  Matrix<Float> stokesPSF(4,4);
-  Int i, j;
+  Matrix<float> stokesPSF(4,4);
+  int i, j;
   for (inli.reset(), outli.reset(); !inli.atEnd() && !outli.atEnd(); inli++,outli++) {
-    for (Int ix=0;ix<nx;ix++) {
+    for (int ix=0;ix<nx;ix++) {
       // Get the channel
       // Fill in the weight vector
       if(innpol==1) {
@@ -1590,31 +1590,31 @@ void StokesImageUtil::ToStokesPSF(ImageInterface<Float>& out, ImageInterface<Com
 #endif
 
 void StokesImageUtil::From(ImageInterface<Complex>& out,
-			   const ImageInterface<Float>& in) {
+			   const ImageInterface<float>& in) {
   
   AlwaysAssert(in.shape()(0)==out.shape()(0), AipsError);
   AlwaysAssert(in.shape()(1)==out.shape()(1), AipsError);
   AlwaysAssert(in.shape()(3)==out.shape()(3), AipsError);
   
   
-  Vector<Int> map;
+  Vector<int> map;
   AlwaysAssert(StokesMap(map, in.coordinates()), AipsError);
-  Vector<Int> outmap;
+  Vector<int> outmap;
   AlwaysAssert(StokesMap(outmap, out.coordinates()), AipsError);
   
-  Int nx = in.shape()(map(0));
-  Int innpol = in.shape()(map(2));
-  Int outnpol = out.shape()(outmap(2));
+  int nx = in.shape()(map(0));
+  int innpol = in.shape()(map(2));
+  int outnpol = out.shape()(outmap(2));
   
-  Vector<Int> inMap(innpol), outMap(outnpol);
+  Vector<int> inMap(innpol), outMap(outnpol);
   StokesImageUtil::PolRep polFrame=StokesImageUtil::LINEAR;
-  Int nStokesIn=StokesPolMap(inMap, in.coordinates());
+  int nStokesIn=StokesPolMap(inMap, in.coordinates());
   if(nStokesIn <=0){
     directCFromR(out, in);
     return;
   }
   AlwaysAssert(nStokesIn, AipsError);
-  Int nStokesOut=CStokesPolMap(outMap, polFrame, out.coordinates());
+  int nStokesOut=CStokesPolMap(outMap, polFrame, out.coordinates());
   if(nStokesOut==0) {
     nStokesOut=StokesPolMap(outMap, out.coordinates());
     if(nStokesIn==nStokesOut) {
@@ -1629,16 +1629,16 @@ void StokesImageUtil::From(ImageInterface<Complex>& out,
 		      IPosition(4, map(0), map(2), map(1), map(3)));
   LatticeStepper outls(out.shape(), IPosition(4, nx, 1, outnpol, 1),
 		       IPosition(4, map(0), map(2), map(1), map(3)));
-  RO_LatticeIterator<Float> inli(in,  inls);
+  RO_LatticeIterator<float> inli(in,  inls);
   LatticeIterator<Complex>  outli(out, outls);
   
-  Vector<Float> s(4);
+  Vector<float> s(4);
   CStokesVector csv(0.0, 0.0, 0.0, 0.0);
   StokesVector sv(0.0, 0.0, 0.0, 0.0);
-  Int pol;
+  int pol;
   if(nStokesIn==1) {
     for (inli.reset(), outli.reset(); !inli.atEnd() && !outli.atEnd(); inli++,outli++) {
-      for (Int ix=0;ix<nx;ix++) {
+      for (int ix=0;ix<nx;ix++) {
 	s=0.0;
 	s(inMap(0))=inli.vectorCursor()(ix);
 	sv=StokesVector(s(0), s(1), s(2), s(3));
@@ -1661,7 +1661,7 @@ void StokesImageUtil::From(ImageInterface<Complex>& out,
   }
   else {
     for (inli.reset(), outli.reset(); !inli.atEnd() && !outli.atEnd(); inli++,outli++) {
-      for (Int ix=0;ix<nx;ix++) {
+      for (int ix=0;ix<nx;ix++) {
 	s=0.0;
 	for(pol=0;pol<innpol;pol++) s(inMap(pol))=inli.matrixCursor()(ix,pol);
 	sv=StokesVector(s(0), s(1), s(2), s(3));
@@ -1686,20 +1686,20 @@ void StokesImageUtil::From(ImageInterface<Complex>& out,
 
 // map(axis) is the polarization in the sequence I,Q,U,V
 // This is the sequence used by StokesVector
-Int StokesImageUtil::StokesPolMap(Vector<Int>& map, const CoordinateSystem& coord) {
+int StokesImageUtil::StokesPolMap(Vector<int>& map, const CoordinateSystem& coord) {
   
   map=-1;
-  Int stokesIndex;
+  int stokesIndex;
   stokesIndex= coord.findCoordinate(Coordinate::STOKES);
   StokesCoordinate stokesCoord=coord.stokesCoordinate(stokesIndex);
-  Int pol, p;
-  Bool Found= stokesCoord.toPixel(p, Stokes::I)||
+  int pol, p;
+  bool Found= stokesCoord.toPixel(p, Stokes::I)||
     stokesCoord.toPixel(p, Stokes::Q)||
     stokesCoord.toPixel(p, Stokes::U)||
     stokesCoord.toPixel(p, Stokes::V);
   if(Found) {
     pol=0;
-    Int found=0;
+    int found=0;
     if(stokesCoord.toPixel(p, Stokes::I)) {map(p)=pol;found++;} pol++;
     if(stokesCoord.toPixel(p, Stokes::Q)) {map(p)=pol;found++;} pol++;
     if(stokesCoord.toPixel(p, Stokes::U)) {map(p)=pol;found++;} pol++;
@@ -1711,16 +1711,16 @@ Int StokesImageUtil::StokesPolMap(Vector<Int>& map, const CoordinateSystem& coor
 
 // map(axis) is the polarization in the sequence XX,XY,YX,YY or RR,RL,LR,LL.
 // This is the sequence used by CStokesVector
-Int StokesImageUtil::CStokesPolMap(Vector<Int>& map, StokesImageUtil::PolRep& polFrame,
+int StokesImageUtil::CStokesPolMap(Vector<int>& map, StokesImageUtil::PolRep& polFrame,
 				   const CoordinateSystem& coord) {
   
   map=-1;
-  Int stokesIndex;
+  int stokesIndex;
   stokesIndex=coord.findCoordinate(Coordinate::STOKES);
   StokesCoordinate stokesCoord=coord.stokesCoordinate(stokesIndex);
-  Int pol, p;
-  Int found=0;
-  Bool Linear= stokesCoord.toPixel(p, Stokes::XX)||
+  int pol, p;
+  int found=0;
+  bool Linear= stokesCoord.toPixel(p, Stokes::XX)||
     stokesCoord.toPixel(p, Stokes::XY)||
     stokesCoord.toPixel(p, Stokes::YX)||
     stokesCoord.toPixel(p, Stokes::YY);
@@ -1733,7 +1733,7 @@ Int StokesImageUtil::CStokesPolMap(Vector<Int>& map, StokesImageUtil::PolRep& po
     polFrame=StokesImageUtil::LINEAR;
     return found;
   }
-  Bool Circular= stokesCoord.toPixel(p, Stokes::LL)||
+  bool Circular= stokesCoord.toPixel(p, Stokes::LL)||
     stokesCoord.toPixel(p, Stokes::LR)||
     stokesCoord.toPixel(p, Stokes::RL)||
     stokesCoord.toPixel(p, Stokes::RR);
@@ -1751,29 +1751,29 @@ Int StokesImageUtil::CStokesPolMap(Vector<Int>& map, StokesImageUtil::PolRep& po
   return 0;
 }
 
-CoordinateSystem StokesImageUtil::StokesCoordFromMS(const IPosition& shape, Vector<Double>& deltas,
+CoordinateSystem StokesImageUtil::StokesCoordFromMS(const IPosition& shape, Vector<double>& deltas,
 						    MeasurementSet& ms) {
-  Vector<Int> whichStokes(0);
+  Vector<int> whichStokes(0);
   return StokesCoordFromMS(shape, deltas, ms, whichStokes);
 }
 
-CoordinateSystem StokesImageUtil::StokesCoordFromMS(const IPosition& shape, Vector<Double>& deltas,
-						    MeasurementSet& ms, Vector<Int>& whichStokes,
-						    Bool doCStokes, Int fieldID, Int SPWID, Int feedID) {
+CoordinateSystem StokesImageUtil::StokesCoordFromMS(const IPosition& shape, Vector<double>& deltas,
+						    MeasurementSet& ms, Vector<int>& whichStokes,
+						    bool doCStokes, int fieldID, int SPWID, int feedID) {
   
   MSColumns msc(ms);
   
-  Int nx=shape(0);
-  Int ny=shape(1);
-  Int npol=shape(2);
-  Int nchan=shape(3);
+  int nx=shape(0);
+  int ny=shape(1);
+  int npol=shape(2);
+  int nchan=shape(3);
   
-  Vector<Double> refCoord=msc.field().phaseDir()(fieldID); 
-  Vector<Double> refPixel(2); 
-  refPixel(0)=Double(nx/2);
-  refPixel(1)=Double(ny/2);
+  Vector<double> refCoord=msc.field().phaseDir()(fieldID); 
+  Vector<double> refPixel(2); 
+  refPixel(0)=double(nx/2);
+  refPixel(1)=double(ny/2);
   
-  Matrix<Double> xform(2,2);
+  Matrix<double> xform(2,2);
   xform=0.0;xform.diagonal()=1.0;
   DirectionCoordinate myRaDec(MDirection::J2000,
 			      Projection::SIN,
@@ -1783,15 +1783,15 @@ CoordinateSystem StokesImageUtil::StokesCoordFromMS(const IPosition& shape, Vect
 			      refPixel(0), refPixel(1));
   
   // Frequency
-  Vector<Double> chanFreq=msc.spectralWindow().chanFreq()(SPWID); 
+  Vector<double> chanFreq=msc.spectralWindow().chanFreq()(SPWID); 
   if(nchan==0) nchan=chanFreq.shape()(SPWID);
-  Double refChan=0.0;
-  Vector<Double> freqResolution=msc.spectralWindow().resolution()(SPWID); 
+  double refChan=0.0;
+  Vector<double> freqResolution=msc.spectralWindow().resolution()(SPWID); 
 
   // Retrieve the first rest frequency used with this SPW_ID (for now)
   MSDopplerUtil msdoppler(ms);
-  Vector<Double> restFreqArray;
-  Double restFreq;
+  Vector<double> restFreqArray;
+  double restFreq;
   if (msdoppler.dopplerInfo(restFreqArray,SPWID,fieldID)) {
     restFreq=restFreqArray(0);
   } else {
@@ -1804,7 +1804,7 @@ CoordinateSystem StokesImageUtil::StokesCoordFromMS(const IPosition& shape, Vect
   
   // Polarization: If the specified whichStokes are ok, we use them
   // otherwise we guess
-  if(Int(whichStokes.nelements())!=npol) {
+  if(int(whichStokes.nelements())!=npol) {
     Vector<String> polType=msc.feed().polarizationType()(feedID);
     whichStokes.resize(npol);
     // Polarization
@@ -1910,7 +1910,7 @@ CoordinateSystem StokesImageUtil::StokesCoordFromMS(const IPosition& shape, Vect
 */
 CoordinateSystem StokesImageUtil::CStokesCoord(//const IPosition& shape,
 					       const CoordinateSystem& coord,
-					       Vector<Int>& whichStokes,
+					       Vector<int>& whichStokes,
 					       StokesImageUtil::PolRep polRep) {
   /*  
   Int nx=shape(0);
@@ -1923,13 +1923,13 @@ CoordinateSystem StokesImageUtil::CStokesCoord(//const IPosition& shape,
   AlwaysAssert(nchan>0, AipsError);
   */
 
-  Int directionIndex=coord.findCoordinate(Coordinate::DIRECTION);
+  int directionIndex=coord.findCoordinate(Coordinate::DIRECTION);
   DirectionCoordinate directionCoord=coord.directionCoordinate(directionIndex);
   
-  Int spectralIndex=coord.findCoordinate(Coordinate::SPECTRAL);
+  int spectralIndex=coord.findCoordinate(Coordinate::SPECTRAL);
   SpectralCoordinate spectralCoord=coord.spectralCoordinate(spectralIndex);
  
-  Int stokesIndex=coord.findCoordinate(Coordinate::STOKES);
+  int stokesIndex=coord.findCoordinate(Coordinate::STOKES);
   StokesCoordinate
     stokesCoord=coord.stokesCoordinate(stokesIndex);
 
@@ -1978,10 +1978,10 @@ CoordinateSystem StokesImageUtil::CStokesCoord(//const IPosition& shape,
 */
 void StokesImageUtil::changeLabelsStokesToCorrStokes(StokesCoordinate &stokesCoord, 
 						     StokesImageUtil::PolRep polRep, //Int npol,
-                                                 Vector<Int>&whichStokes)
+                                                 Vector<int>&whichStokes)
 {
-    Int inputNPol = (stokesCoord.stokes()).nelements();
-    Vector<Int> svec = stokesCoord.stokes();
+    int inputNPol = (stokesCoord.stokes()).nelements();
+    Vector<int> svec = stokesCoord.stokes();
     AlwaysAssert( (inputNPol==1 || inputNPol==2 || inputNPol==3 || inputNPol), AipsError );
 
     switch( inputNPol )
@@ -2065,24 +2065,24 @@ void StokesImageUtil::changeLabelsStokesToCorrStokes(StokesCoordinate &stokesCoo
 #if 0
 CoordinateSystem
 StokesImageUtil::CStokesCoordFromImage(const ImageInterface<Complex>& image,
-				       Vector<Int>& whichStokes,
+				       Vector<int>& whichStokes,
 				       StokesImageUtil::PolRep polRep) {
 
   IPosition shape=image.shape();
 
-  Int npol=shape(2);
+  int npol=shape(2);
   
   CoordinateSystem coord=image.coordinates();
 
-  Int directionIndex=coord.findCoordinate(Coordinate::DIRECTION);
+  int directionIndex=coord.findCoordinate(Coordinate::DIRECTION);
   DirectionCoordinate directionCoord=coord.directionCoordinate(directionIndex);
 
-  Int spectralIndex=coord.findCoordinate(Coordinate::SPECTRAL);
+  int spectralIndex=coord.findCoordinate(Coordinate::SPECTRAL);
   SpectralCoordinate spectralCoord=coord.spectralCoordinate(spectralIndex);
 
   // Polarization: If the specified whichStokes are ok, we use them
   // otherwise we guess
-  if(Int(whichStokes.nelements())!=npol) {
+  if(int(whichStokes.nelements())!=npol) {
     whichStokes.resize(npol);
     // Polarization
     if (polRep==StokesImageUtil::LINEAR) {
@@ -2138,14 +2138,14 @@ StokesImageUtil::CStokesCoordFromImage(const ImageInterface<Complex>& image,
 
 // Return a map to RA, DEC, pol, chan. 0 is RA, 1 is Dec, 2 is
 // polarization, and 3 is Channel
-Bool StokesImageUtil::StokesMap(Vector<Int>& map, const CoordinateSystem& coord) {
+bool StokesImageUtil::StokesMap(Vector<int>& map, const CoordinateSystem& coord) {
   
   map.resize(4);
   map=-1;
 
-  Int dirIndex=coord.findCoordinate(Coordinate::DIRECTION);
+  int dirIndex=coord.findCoordinate(Coordinate::DIRECTION);
   if(dirIndex>-1) {
-    Vector<Int> dirAxes=coord.pixelAxes(dirIndex);
+    Vector<int> dirAxes=coord.pixelAxes(dirIndex);
     if(dirAxes.nelements()>2) {
       return false;
     }
@@ -2156,9 +2156,9 @@ Bool StokesImageUtil::StokesMap(Vector<Int>& map, const CoordinateSystem& coord)
     return false;
   }
 
-  Int stokesIndex=coord.findCoordinate(Coordinate::STOKES);
+  int stokesIndex=coord.findCoordinate(Coordinate::STOKES);
   if(stokesIndex>-1) {
-    Vector<Int> stokesAxes=coord.pixelAxes(stokesIndex);
+    Vector<int> stokesAxes=coord.pixelAxes(stokesIndex);
     if(stokesAxes.nelements()>1) {
       return false;
     }
@@ -2168,9 +2168,9 @@ Bool StokesImageUtil::StokesMap(Vector<Int>& map, const CoordinateSystem& coord)
     return false;
   }
 
-  Int spectralIndex=coord.findCoordinate(Coordinate::SPECTRAL);
+  int spectralIndex=coord.findCoordinate(Coordinate::SPECTRAL);
   if(spectralIndex>-1) {
-    Vector<Int> spectralAxes=coord.pixelAxes(spectralIndex);
+    Vector<int> spectralAxes=coord.pixelAxes(spectralIndex);
     if(spectralAxes.nelements()>1) {
       return false;
     }
@@ -2183,14 +2183,14 @@ Bool StokesImageUtil::StokesMap(Vector<Int>& map, const CoordinateSystem& coord)
   return true;
 }
 
-void StokesImageUtil::BoxMask(ImageInterface<Float>& mask,
+void StokesImageUtil::BoxMask(ImageInterface<float>& mask,
 			      const IPosition& blc,
-			      const IPosition& trc, const Float value) 
+			      const IPosition& trc, const float value) 
 {
   LatticeStepper ls(mask.shape(), IPosition(4, mask.shape()(0), 1, 1, 1),
 		    IPosition(4, 0, 1, 2, 3));
   ls.subSection(blc, trc);
-  LatticeIterator<Float> mli(mask, ls);
+  LatticeIterator<float> mli(mask, ls);
   
   // Loop over all planes
   for (mli.reset();!mli.atEnd();mli++) {
@@ -2206,7 +2206,7 @@ void StokesImageUtil::changeCStokesRep(ImageInterface<Complex>& image,
 
   CoordinateSystem coords=image.coordinates();
 
-  Int stokesIndex=coords.findCoordinate(Coordinate::STOKES);
+  int stokesIndex=coords.findCoordinate(Coordinate::STOKES);
   StokesCoordinate
     stokesCoord=coords.stokesCoordinate(stokesIndex);
 
@@ -2214,7 +2214,7 @@ void StokesImageUtil::changeCStokesRep(ImageInterface<Complex>& image,
  
   /* STOKESDBG */ //cout << "Util::changeCStokesRep - input - stokescoord : " << stokesCoord.stokes() << "   npol : " << npol << endl;
 
-  Vector<Int> whichStokes(0);
+  Vector<int> whichStokes(0);
   //whichStokes=0;
   changeLabelsStokesToCorrStokes(stokesCoord, polRep,  whichStokes);
 
@@ -2224,21 +2224,21 @@ void StokesImageUtil::changeCStokesRep(ImageInterface<Complex>& image,
   /* STOKESDBG */ //cout << "Util::changeCStokesRep - output - stokescoord : " << newStokesCoord.stokes() << endl;
 }
 
-Bool StokesImageUtil::
+bool StokesImageUtil::
 standardImageCoordinates(const ImageInterface<Complex>& image) {
   return (standardImageCoordinates(image.coordinates()));
 };
 
-Bool StokesImageUtil::
-standardImageCoordinates(const ImageInterface<Float>& image) {
+bool StokesImageUtil::
+standardImageCoordinates(const ImageInterface<float>& image) {
   return (standardImageCoordinates(image.coordinates()));
 };
 
-Bool StokesImageUtil::
+bool StokesImageUtil::
 standardImageCoordinates(const CoordinateSystem& coords) {
-  Bool isStandard = true;
+  bool isStandard = true;
   {
-    Int ind=coords.findCoordinate(Coordinate::DIRECTION);
+    int ind=coords.findCoordinate(Coordinate::DIRECTION);
     if (ind != 0) isStandard = false;
     ind=coords.findCoordinate(Coordinate::STOKES);
     if (ind != 1) isStandard = false;

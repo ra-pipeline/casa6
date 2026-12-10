@@ -66,15 +66,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 #define hclean hclean_
 #endif
 extern "C" {
-  void hclean(Float*, Float*, Float*, int*, Float*, int*, int*, int*,
-              int*, int*, int*, int*, int*, int*, int*, Float*, Float*,
-              Float*, void *, void *);
+  void hclean(float*, float*, float*, int*, float*, int*, int*, int*,
+              int*, int*, int*, int*, int*, int*, int*, float*, float*,
+              float*, void *, void *);
    };
 
 
 
   ////////////////// Global functions ? 
-void REFHogbomCleanImageSkyModelstopnow (Int *yes) {
+void REFHogbomCleanImageSkyModelstopnow (int *yes) {
 
   *yes=0;
   return;
@@ -100,8 +100,8 @@ void REFHogbomCleanImageSkyModelstopnow (Int *yes) {
 
 }
 
-void REFHogbomCleanImageSkyModelmsgput(Int *npol, Int* /*pol*/, Int* iter, Int* px, Int* py,
-				    Float* fMaxVal) {
+void REFHogbomCleanImageSkyModelmsgput(int *npol, int* /*pol*/, int* iter, int* px, int* py,
+				    float* fMaxVal) {
   LogIO os(LogOrigin("REFHogbomCleanImageSkyModel","solve"));
    std::ostringstream o;
 //  LogSink logSink(LogMessage::NORMAL2);
@@ -131,7 +131,7 @@ void REFHogbomCleanImageSkyModelmsgput(Int *npol, Int* /*pol*/, Int* iter, Int* 
     }
   }
   else {
-    Float maxVal(fMaxVal[0]);
+    float maxVal(fMaxVal[0]);
     if(*iter==0) {
       //      o<<stokes<<": Before iteration, peak is "<<maxVal<<" at "<<*px-1<<","<<*py-1;
       o<<"Before iteration, peak is "<<maxVal<<" at "<<*px-1<<","<<*py-1;
@@ -200,26 +200,26 @@ void REFHogbomCleanImageSkyModelmsgput(Int *npol, Int* /*pol*/, Int* iter, Int* 
   }
 
 
-  void SDAlgorithmHogbomClean::takeOneStep( Float loopgain, 
-					    Int cycleNiter, 
-					    Float cycleThreshold, 
-					    Float &peakresidual, 
-					    Float &modelflux, 
-					    Int &iterdone)
+  void SDAlgorithmHogbomClean::takeOneStep( float loopgain, 
+					    int cycleNiter, 
+					    float cycleThreshold, 
+					    float &peakresidual, 
+					    float &modelflux, 
+					    int &iterdone)
   {
 
-    Bool delete_iti, delete_its, delete_itp, delete_itm;
-    const Float *lpsf_data, *lmask_data;
-    Float *limage_data, *limageStep_data;
+    bool delete_iti, delete_its, delete_itp, delete_itm;
+    const float *lpsf_data, *lmask_data;
+    float *limage_data, *limageStep_data;
 
     limage_data = itsMatModel.getStorage( delete_iti );
     limageStep_data = itsMatResidual.getStorage( delete_its );
     lpsf_data = itsMatPsf.getStorage( delete_itp );
     lmask_data = itsMatMask.getStorage( delete_itm );
 
-    Int niter= cycleNiter;
-    Float g = loopgain;
-    Float thres = cycleThreshold;
+    int niter= cycleNiter;
+    float g = loopgain;
+    float thres = cycleThreshold;
 
     IPosition shp = itsMatPsf.shape();
     /*
@@ -229,30 +229,30 @@ void REFHogbomCleanImageSkyModelmsgput(Int *npol, Int* /*pol*/, Int* iter, Int* 
     Int yend = 3*shp[1]/4;
     */
     
-    Int xbeg = 0;
-    Int xend = shp[0]-1;
-    Int ybeg = 0;
-    Int yend = shp[1]-1;
+    int xbeg = 0;
+    int xend = shp[0]-1;
+    int ybeg = 0;
+    int yend = shp[1]-1;
     
 
-    Int newNx = shp[0];
-    Int newNy = shp[1];
-    Int npol = 1;
+    int newNx = shp[0];
+    int newNy = shp[1];
+    int npol = 1;
     
     // Fortran indexes at 1
-    Int fxbeg=xbeg+1;
-    Int fxend=xend+1;
-    Int fybeg=ybeg+1;
-    Int fyend=yend+1;
+    int fxbeg=xbeg+1;
+    int fxend=xend+1;
+    int fybeg=ybeg+1;
+    int fyend=yend+1;
     
-    Int domaskI = 1;
+    int domaskI = 1;
     
-    Int starting_iteration = 0;  
-    Int ending_iteration=0;         
-    Float cycleSpeedup = -1; // ie, ignore it
+    int starting_iteration = 0;  
+    int ending_iteration=0;         
+    float cycleSpeedup = -1; // ie, ignore it
     
     hclean(limage_data, limageStep_data,
-	   (Float*)lpsf_data, &domaskI, (Float*)lmask_data,
+	   (float*)lpsf_data, &domaskI, (float*)lmask_data,
 	   &newNx, &newNy, &npol,
 	   &fxbeg, &fxend, &fybeg, &fyend, &niter,
 	   &starting_iteration, &ending_iteration,

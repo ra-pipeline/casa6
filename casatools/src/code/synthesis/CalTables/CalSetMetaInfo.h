@@ -66,18 +66,18 @@ public:
     return fullSubTableName(subTableName,rootName);};
 
   void reset(const casacore::String& root);
-  casacore::String getAntName(casacore::Int ant);
-  casacore::String getFieldName(casacore::Int field);
-  casacore::String getSpwName(casacore::Int spw);
-  casacore::Double  getSpwRefFreq(casacore::Int spw);
+  casacore::String getAntName(int ant);
+  casacore::String getFieldName(int field);
+  casacore::String getSpwName(int spw);
+  double  getSpwRefFreq(int spw);
   // casacore::Vector<casacore::Double>  getSpwChanWidth(casacore::Int spw);
-  casacore::Double  getSpwTotalBandwidth(casacore::Int spw);
+  double  getSpwTotalBandwidth(int spw);
 
   casacore::Vector<casacore::String> getFieldNames();
   casacore::Vector<casacore::String> getAntNames();
   casacore::Vector<casacore::String> getSpwNames();
-  casacore::Vector<casacore::Double> getSpwRefFreqs();
-  casacore::Bool verify(CalSetMetaInfo& otherCSMI);
+  casacore::Vector<double> getSpwRefFreqs();
+  bool verify(CalSetMetaInfo& otherCSMI);
 
   void copyMetaTables(const casacore::String& target);
 

@@ -19,6 +19,7 @@
 //#  Foundation, Inc., 59 Temple Place, Suite 330, Boston,
 //#  MA 02111-1307  USA
 
+#include <cstdint>
 #include <mstransform/MSTransform/StatWt.h>
 
 #include <casacore/casa/Containers/ValueHolder.h>
@@ -61,7 +62,7 @@ void StatWt::setTimeBinWidth(const casacore::Quantity& binWidth) {
     _timeBinWidth = vi::StatWtTVI::getTimeBinWidthInSec(binWidth);
 }
 
-void StatWt::setTimeBinWidth(Double binWidth) {
+void StatWt::setTimeBinWidth(double binWidth) {
     vi::StatWtTVI::checkTimeBinWidth(binWidth);
     _timeBinWidth = binWidth;
 }
@@ -70,7 +71,7 @@ void StatWt::setCombine(const String& combine) {
     _combine = downcase(combine);
 }
 
-void StatWt::setPreview(casacore::Bool preview) {
+void StatWt::setPreview(bool preview) {
     _preview = preview;
 }
 
@@ -79,10 +80,10 @@ void StatWt::setTVIConfig(const Record& config) {
 }
 
 Record StatWt::writeWeights() {
-    auto mustWriteWt = False;
-    auto mustWriteWtSp = False;
-    auto mustWriteSig = False;
-    auto mustWriteSigSp = False;
+    auto mustWriteWt = false;
+    auto mustWriteWtSp = false;
+    auto mustWriteSig = false;
+    auto mustWriteSigSp = false;
     _statwtColConfig->getColWriteFlags(
         mustWriteWt, mustWriteWtSp, mustWriteSig, mustWriteSigSp
     );
@@ -91,7 +92,7 @@ Record StatWt::writeWeights() {
     _constructVi(vi, factory);
     vi::VisBuffer2 *vb = vi->getVisBuffer();
     ProgressMeter pm(0, _ms->nrow(), "StatWt Progress");
-    uInt64 count = 0;
+    std::uint64_t count = 0;
     for (vi->originChunks(); vi->moreChunks(); vi->nextChunk()) {
         for (vi->origin(); vi->more(); vi->next()) {
             auto nrow = vb->nRows();
@@ -140,7 +141,7 @@ Record StatWt::writeWeights() {
             << LogIO::POST;
     }
     factory->getTVI()->summarizeFlagging();
-    Double mean, variance;
+    double mean, variance;
     factory->getTVI()->summarizeStats(mean, variance);
     Record ret;
     ret.define("mean", mean);
@@ -157,7 +158,7 @@ void StatWt::_constructVi(
     // the statwt requirements, by default, scan and state changes should mark
     // boundaries in the weights computation.
     // ORDER MATTERS. Columns are sorted in the order they appear in the vector.
-    std::vector<Int> scs;
+    std::vector<int> scs;
     scs.push_back(MS::ARRAY_ID);
     scs.push_back(MS::DATA_DESC_ID);
     scs.push_back(MS::TIME);
@@ -171,14 +172,14 @@ void StatWt::_constructVi(
         scs.push_back(MS::FIELD_ID);
     }
     Block<int> sort(scs.size());
-    uInt i = 0;
+    unsigned int i = 0;
     for (const auto& col: scs) {
         sort[i] = col;
         ++i;
     }
-    vi::SortColumns sc(sort, False);
+    vi::SortColumns sc(sort, false);
     vi::IteratingParameters ipar(_timeBinWidth, sc);
-    vi::VisIterImpl2LayerFactory data(_ms, ipar, True);
+    vi::VisIterImpl2LayerFactory data(_ms, ipar, true);
     std::unique_ptr<Record> config(dynamic_cast<Record*>(_tviConfig.clone()));
     factory.reset(new vi::StatWtTVILayerFactory(*config));
     Vector<vi::ViiLayerFactory*> facts(2);

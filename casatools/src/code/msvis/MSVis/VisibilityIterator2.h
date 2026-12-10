@@ -67,8 +67,8 @@ class MSFreqOffsetColumns;
 class MSSourceColumns;
 class MSSysCalColumns;
 class MSWeatherColumns;
-template <typename T, Int N> class RigidVector;
-template <typename T, Int N> class SquareMatrix;
+template <typename T, int N> class RigidVector;
+template <typename T, int N> class SquareMatrix;
 }
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -142,26 +142,26 @@ private:
 //    zero after VisibilityIterator::origin is called and is increment
 //    until ROVI::more returns false.
 
-class Subchunk : public std::pair<casacore::Int, casacore::Int>{
+class Subchunk : public std::pair<int, int>{
 
 public:
 
     // First component is Chunk and second is Subchunk
 
     Subchunk () { resetToOrigin ();}
-    Subchunk (casacore::Int a , casacore::Int b) : std::pair<casacore::Int,casacore::Int> (a,b) {}
+    Subchunk (int a , int b) : std::pair<int,int> (a,b) {}
 
-    casacore::Bool operator== (const Subchunk & other){
+    bool operator== (const Subchunk & other){
         return first == other.first && second == other.second;
     }
 
-    casacore::Bool operator< (const Subchunk & other){
+    bool operator< (const Subchunk & other){
         return first < other.first ||
                (first == other.first && second < other.second);
     }
 
-    casacore::Bool atOrigin () const { return * this == Subchunk ();}
-    casacore::Int chunk () const { return first;}
+    bool atOrigin () const { return * this == Subchunk ();}
+    int chunk () const { return first;}
     void incrementSubChunk () { second ++;}
     void incrementChunk () { first ++; second = 0; }
 
@@ -171,7 +171,7 @@ public:
        // Make a subchunk pair that is positioned to the first subchunk of the
        // first chunk (i.e., 0,0)
 
-    casacore::Int subchunk () const { return second;}
+    int subchunk () const { return second;}
     casacore::String toString () const;
 
     static Subchunk noMoreData ();
@@ -196,7 +196,7 @@ class WeightScaling {
 public:
 
     virtual ~WeightScaling () {}
-    casacore::Float operator() (casacore::Float x) { return apply (x);}
+    float operator() (float x) { return apply (x);}
 
     static std::shared_ptr<WeightScaling> generateUnityWeightScaling ();
     static std::shared_ptr<WeightScaling> generateIdentityWeightScaling ();
@@ -204,10 +204,10 @@ public:
 
 protected:
 
-    virtual casacore::Float apply (casacore::Float) = 0;
-    static casacore::Float unity (casacore::Float);
-    static casacore::Float identity (casacore::Float x);
-    static casacore::Float square (casacore::Float x);
+    virtual float apply (float) = 0;
+    static float unity (float);
+    static float identity (float x);
+    static float square (float x);
 };
 
 template<typename F>
@@ -219,7 +219,7 @@ public:
 
     WeightScalingImpl (F f) : function_p (f) {}
 
-    casacore::Float apply (casacore::Float f) { return function_p (f);}
+    float apply (float f) { return function_p (f);}
 
 private:
 
@@ -233,9 +233,9 @@ std::shared_ptr <WeightScaling> generateWeightScaling (F f) { return std::make_s
 class SortColumns {
 public:
 
-    explicit SortColumns (const casacore::Block<casacore::Int> & columnIds = casacore::Block<casacore::Int> (), casacore::Bool addDefaultColumns = true);
+    explicit SortColumns (const casacore::Block<int> & columnIds = casacore::Block<int> (), bool addDefaultColumns = true);
 
-    explicit SortColumns (casacore::Bool usingDefaultSortingFunctions);
+    explicit SortColumns (bool usingDefaultSortingFunctions);
 
     // Constructor from a list of (column Ids, comparison function)
     // The column Ids are actually MSMainEnums enums.
@@ -262,17 +262,17 @@ public:
 
     bool usingDefaultSortingFunctions () const;
 
-    casacore::Bool shouldAddDefaultColumns () const;
+    bool shouldAddDefaultColumns () const;
 
-    const casacore::Block<casacore::Int> & getColumnIds () const;
+    const casacore::Block<int> & getColumnIds () const;
 
     // Get the sorting definitions, including the comparison functions
     const std::vector<std::pair<casacore::String, std::shared_ptr<casacore::BaseCompare>>> & sortingDefinition() const;
 
 private:
 
-    casacore::Bool addDefaultColumns_p;
-    casacore::Block<casacore::Int> columnIds_p;
+    bool addDefaultColumns_p;
+    casacore::Block<int> columnIds_p;
     std::vector<std::pair<casacore::String, std::shared_ptr<casacore::BaseCompare>>> sortingDefinition_p;
     bool usingDefaultSortingFunctions_p;
 };
@@ -435,9 +435,9 @@ public:
       virtual ViImplementation2 *
       operator() (const VisBufferComponents2 * /*prefetchColumns*/,
                   const casacore::Block<casacore::MeasurementSet>& /*mss*/,
-                  const casacore::Block<casacore::Int>& /*sortColumns*/,
-                  const casacore::Bool /*addDefaultSortCols*/,
-                  casacore::Double /*timeInterval*/) const
+                  const casacore::Block<int>& /*sortColumns*/,
+                  const bool /*addDefaultSortCols*/,
+                  double /*timeInterval*/) const
       {
           return NULL;
       }
@@ -475,15 +475,15 @@ public:
 
   VisibilityIterator2 (const casacore::MeasurementSet& ms,
                        const SortColumns & sortColumns = SortColumns (),
-                       casacore::Bool isWritable = false,
+                       bool isWritable = false,
                        const VisBufferComponents2 * prefetchColumns = 0,
-                       casacore::Double timeInterval = 0);
+                       double timeInterval = 0);
 
   VisibilityIterator2 (const casacore::Block<const casacore::MeasurementSet *>& mss,
                        const SortColumns & sortColumns = SortColumns (),
-                       casacore::Bool isWritable = false,
+                       bool isWritable = false,
                        const VisBufferComponents2 * prefetchColumns = 0,
-                       casacore::Double timeInterval = 0);
+                       double timeInterval = 0);
 
   VisibilityIterator2 (const ViFactory & factory);
 
@@ -564,11 +564,11 @@ public:
 
   void origin(); // Reset to start of the chunk
   void next ();
-  casacore::Bool more() const;
+  bool more() const;
 
   void originChunks();
   void nextChunk();
-  casacore::Bool moreChunks() const;
+  bool moreChunks() const;
 
   virtual void result(casacore::Record& res) const;
 
@@ -607,7 +607,7 @@ public:
   // numbers of frequencies, etc.).  The latter case will mainly occur
   // when the row visibility shape changes from one row to the next.
 
-  casacore::Int getRowBlocking() const;
+  int getRowBlocking() const;
   void setRowBlocking(casacore::rownr_t nRows=0);
 
   // In this context the interval determines what rows will be contained
@@ -618,8 +618,8 @@ public:
   //
   // *** This value is unrelated to the interval field of the casacore::MS main table.
 
-  casacore::Double getInterval() const;
-  void setInterval(casacore::Double timeInterval);
+  double getInterval() const;
+  void setInterval(double timeInterval);
 
   // Call to use the slurp i/o method for all scalar columns. This
   // will set the casacore::BucketCache cache size to the full column length
@@ -640,16 +640,16 @@ public:
 
   // Returns true if this is an asynchronous VI
 
-  casacore::Bool isAsynchronous () const;
+  bool isAsynchronous () const;
 
   // Returns true if async I/O is globally enabled.
 
-  static casacore::Bool isAsynchronousIoEnabled();
+  static bool isAsynchronousIoEnabled();
 
   // Returns true if this VI is writable (always false for ROVI and
   // true for VI; see VisibilityIterator class).
 
-  casacore::Bool isWritable () const;
+  bool isWritable () const;
 
   // Returns the columns that the VisibilityIterator2 is sorting by.  These are
   // defined in MSMainEnums.h.  These can be specified as casacore::MS::ANTENNA1,
@@ -682,22 +682,22 @@ public:
   // doing so will still cause hasWeightScaling to return true.
 
   virtual void setWeightScaling (std::shared_ptr<WeightScaling> weightscaling);
-  virtual casacore::Bool hasWeightScaling () const;
+  virtual bool hasWeightScaling () const;
 
   // Return number of spws, polids, ddids for the current MS
 
-  casacore::Int nSpectralWindows () const;
-  casacore::Int nPolarizationIds () const; // number of different polarization configurations
+  int nSpectralWindows () const;
+  int nPolarizationIds () const; // number of different polarization configurations
                                  // (i.e., length of polarization subtable)
-  casacore::Int nDataDescriptionIds () const;
+  int nDataDescriptionIds () const;
 
   // Determine whether WEIGHT_SPECTRUM exists.
 
-  casacore::Bool weightSpectrumExists() const;
+  bool weightSpectrumExists() const;
 
   // Determine whether WEIGHT_SPECTRUM exists.
 
-  casacore::Bool sigmaSpectrumExists() const;
+  bool sigmaSpectrumExists() const;
 
   //reference to actual ms in interator
 
@@ -716,8 +716,8 @@ public:
   //
   // These *do not* change the selection in any way.
 
-  casacore::Int getReportingFrameOfReference () const;
-  void setReportingFrameOfReference (casacore::Int);
+  int getReportingFrameOfReference () const;
+  void setReportingFrameOfReference (int);
 
   // Return the numbers of rows in the current chunk
 
@@ -739,13 +739,13 @@ public:
   // where nrow is the number of rows in the current iteration (given by
   // nRow()).
 
-  virtual void writeFlag(const casacore::Cube<casacore::Bool>& flag);
+  virtual void writeFlag(const casacore::Cube<bool>& flag);
 
   // Write/modify the flag row column; dimension casacore::Vector(nrow)
 
-  virtual void writeFlagRow(const casacore::Vector<casacore::Bool>& rowflags);
+  virtual void writeFlagRow(const casacore::Vector<bool>& rowflags);
 
-  void writeFlagCategory(const casacore::Array<casacore::Bool>& fc);
+  void writeFlagCategory(const casacore::Array<bool>& fc);
 
   // Write/modify the visibilities.
   // This is possibly only for a 'reference' casacore::MS which has a new DATA column.
@@ -767,7 +767,7 @@ public:
 
   // Write/modify the weights
 
-  void writeWeight(const casacore::Matrix<casacore::Float>& wt);
+  void writeWeight(const casacore::Matrix<float>& wt);
 
   // Write/modify the weightMat
 
@@ -775,15 +775,15 @@ public:
 
   // Write/modify the weightSpectrum
 
-  virtual void writeWeightSpectrum(const casacore::Cube<casacore::Float>& wtsp);
+  virtual void writeWeightSpectrum(const casacore::Cube<float>& wtsp);
 
 
   // Initialize the weightSpectrum
-  virtual void initWeightSpectrum(const casacore::Cube<casacore::Float>& wtsp);
+  virtual void initWeightSpectrum(const casacore::Cube<float>& wtsp);
 
   // Write/modify the Sigma
 
-  void writeSigma(const casacore::Matrix<casacore::Float>& sig);
+  void writeSigma(const casacore::Matrix<float>& sig);
 
   // Write/modify the ncorr x nrow SigmaMat.
 
@@ -798,8 +798,8 @@ public:
   // model will be replaced.
 
   void writeModel(const casacore::RecordInterface & record,
-                  casacore::Bool isComponentList = true,
-                  casacore::Bool addToExistingModel = false);
+                  bool isComponentList = true,
+                  bool addToExistingModel = false);
 
   // Requests that the modified VisBuffer2 be written back to the visibility
   // at the same spot that it came from.  The dirtyComponents feature of
@@ -878,12 +878,12 @@ protected:
   void construct (const VisBufferComponents2 * prefetchColumns,
                   const casacore::Block<const casacore::MeasurementSet *>& mss,
                   const SortColumns & sortColumns,
-                  casacore::Double timeInterval,
-                  casacore::Bool writable);
+                  double timeInterval,
+                  bool writable);
 
 // advance the iteration
 
-  void originChunks(casacore::Bool forceRewind);
+  void originChunks(bool forceRewind);
 
 
 private:

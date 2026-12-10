@@ -25,7 +25,7 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-FlagAgentQuack::FlagAgentQuack(FlagDataHandler *dh, Record config, Bool writePrivateFlagCube, Bool flag):
+FlagAgentQuack::FlagAgentQuack(FlagDataHandler *dh, Record config, bool writePrivateFlagCube, bool flag):
 		FlagAgentBase(dh,config,ROWS,writePrivateFlagCube,flag)
 {
 	setAgentParameters(config);
@@ -128,12 +128,12 @@ FlagAgentQuack::setAgentParameters(Record config)
 }
 
 bool
-FlagAgentQuack::computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &/*flags*/, uInt row)
+FlagAgentQuack::computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &/*flags*/, unsigned int row)
 {
 	logger_p->origin(LogOrigin(agentName_p,__FUNCTION__,WHERE));
 
 	// Get scan for each particular row to cover for the "combine scans" case
-	Int scan = visBuffer.scan()[row];
+	int scan = visBuffer.scan()[row];
 
 	// First of all check if this scan is in the scan start/stop map
 	if ( (*flagDataHandler_p->getMapScanStartStop()).find(scan) == (*flagDataHandler_p->getMapScanStartStop()).end())
@@ -144,9 +144,9 @@ FlagAgentQuack::computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &/*f
 	}
 
 	// If the scan is available in the map, then we proceed with the algorithm
-	Double scan_start = (*flagDataHandler_p->getMapScanStartStop())[scan].at(0);
-	Double scan_stop = (*flagDataHandler_p->getMapScanStartStop())[scan].at(1);
-	Double row_time = visBuffer.time()[row];
+	double scan_start = (*flagDataHandler_p->getMapScanStartStop())[scan].at(0);
+	double scan_stop = (*flagDataHandler_p->getMapScanStartStop())[scan].at(1);
+	double row_time = visBuffer.time()[row];
 	bool flagRow = false;
 
 	switch (quackmode_p)

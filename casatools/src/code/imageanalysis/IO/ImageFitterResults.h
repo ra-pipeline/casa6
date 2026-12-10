@@ -70,7 +70,7 @@ public:
 
 	~ImageFitterResults();
 
-	void setChannels(std::vector<casacore::uInt> chans) { _channels = chans; }
+	void setChannels(std::vector<unsigned int> chans) { _channels = chans; }
 
 	void setConvolvedList(const ComponentList& list) {
 		_convolvedList = list;
@@ -115,18 +115,18 @@ public:
 	) const;
 
 	casacore::String resultsHeader(
-		const casacore::String& chans, const casacore::Vector<casacore::uInt>& chanVec,
+		const casacore::String& chans, const casacore::Vector<unsigned int>& chanVec,
 		const casacore::String& region, const casacore::String& mask,
 		std::shared_ptr<std::pair<T, T>> includePixelRange,
 		std::shared_ptr<std::pair<T, T>> excludePixelRange,
 		const casacore::String& estimates
 	) const;
 
-	static std::vector<casacore::String> unitPrefixes(casacore::Bool includeC);
+	static std::vector<casacore::String> unitPrefixes(bool includeC);
 
 	void setStokes(const casacore::String& s) { _stokes = s; }
 
-	casacore::String fluxToString(casacore::uInt compNumber, casacore::Bool hasBeam) const;
+	casacore::String fluxToString(unsigned int compNumber, bool hasBeam) const;
 
 	void setFixed(const casacore::Vector<casacore::String>& s) { _fixed = s; }
 
@@ -142,7 +142,7 @@ private:
 		_majorAxes, _minorAxes, _positionAngles, _fluxDensities, _fluxDensityErrors;
 	casacore::String _bUnit, _stokes;
 	casacore::Vector<casacore::String> _fixed;
-	std::vector<casacore::uInt> _channels{};
+	std::vector<unsigned int> _channels{};
 	const static casacore::String _class;
 	static std::vector<casacore::String> _prefixes, _prefixesWithCenti;
 };

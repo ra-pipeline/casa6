@@ -56,9 +56,9 @@ public:
 
   // Constructor
   EVLASwPow(VisSet& vs);
-  EVLASwPow(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  EVLASwPow(casacore::String msname,int MSnAnt,int MSnSpw);
   EVLASwPow(const MSMetaInfoForCal& msmc);
-  EVLASwPow(const casacore::Int& nAnt);
+  EVLASwPow(const int& nAnt);
 
   virtual ~EVLASwPow();
 
@@ -80,16 +80,16 @@ public:
   virtual void specify(const casacore::Record& specify);
 
   // In general, we are freq-dep
-  virtual casacore::Bool freqDepPar() { return false; };
+  virtual bool freqDepPar() { return false; };
 
 
 protected:
 
   // There are 4 parameters (Gain and Tsys for each pol)
-  virtual casacore::Int nPar() { return 4; };  
+  virtual int nPar() { return 4; };  
 
   // The parameter array is not (just) the Jones matrix element array
-  virtual casacore::Bool trivialJonesElem() { return false; };
+  virtual bool trivialJonesElem() { return false; };
 
   // Calculate Jones matrix elements (slice out the gains)
   virtual void calcAllJones();
@@ -110,15 +110,15 @@ private:
   casacore::String sysPowTabName_,calDevTabName_;
 
   // Tcal storage
-  casacore::Cube<casacore::Float> tcals_;
+  casacore::Cube<float> tcals_;
 
   // Digital factors for the EVLA
-  casacore::Float correff_;      // net corr efficiency (lossy)
-  casacore::Float frgrotscale_;  // fringe rotation scale (lossless)
+  float correff_;      // net corr efficiency (lossy)
+  float frgrotscale_;  // fringe rotation scale (lossless)
   //casacore::Float nyquist_;      // 2*dt*dv
 
   // Effective per-chan BW, per spw for weight calculation
-  casacore::Vector<casacore::Double> effChBW_;
+  casacore::Vector<double> effChBW_;
 
 };
 

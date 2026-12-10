@@ -71,9 +71,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //---------------------------------------------------------------------- 
   //-------------------- constructors and descructors ---------------------- 
   //---------------------------------------------------------------------- 
-  MultiTermFTNew::MultiTermFTNew(std::shared_ptr<FTMachine>&subftm,  Int nterms, Bool forward)
+  MultiTermFTNew::MultiTermFTNew(std::shared_ptr<FTMachine>&subftm,  int nterms, bool forward)
     :FTMachine(), nterms_p(nterms), 
-     reffreq_p(0.0), imweights_p(Matrix<Float>(0,0)), machineName_p("MultiTermFTNew")
+     reffreq_p(0.0), imweights_p(Matrix<float>(0,0)), machineName_p("MultiTermFTNew")
      //     donePSF_p(false)
   {
     
@@ -84,7 +84,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else psfnterms_p = 2*nterms_p-1;
 
     subftms_p.resize(psfnterms_p);
-    for(uInt termindex=0;termindex<psfnterms_p;termindex++)
+    for(unsigned int termindex=0;termindex<psfnterms_p;termindex++)
       {
 	//        cout << "Creating new FTM of type : " << subftm->name() << endl;
 	if( termindex==0 ){ subftms_p[termindex] = subftm; }
@@ -131,7 +131,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	// Make the list of subftms
 	subftms_p.resize(other.subftms_p.nelements());
-	for (uInt termindex=0;termindex<other.subftms_p.nelements();termindex++)
+	for (unsigned int termindex=0;termindex<other.subftms_p.nelements();termindex++)
 	  {
 	    subftms_p[termindex] = getNewFTM(  (other.subftms_p[termindex]) );
 	    subftms_p[termindex]->setMiscInfo(termindex);
@@ -192,7 +192,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // Multiply the imaging weights by Taylor functions - in place
   // This function MUST be called in ascending Taylor-term order
   // NOTE : Add checks to ensure this.
-  Bool MultiTermFTNew::modifyVisWeights(VisBuffer& vb,uInt thisterm)
+  bool MultiTermFTNew::modifyVisWeights(VisBuffer& vb,unsigned int thisterm)
   {
     {
       
@@ -200,15 +200,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	imweights_p.resize(vb.imagingWeight().shape());
       imweights_p = vb.imagingWeight();
       
-      Float freq=0.0,mulfactor=1.0;
-      Vector<Double> selfreqlist(vb.frequency());
+      float freq=0.0,mulfactor=1.0;
+      Vector<double> selfreqlist(vb.frequency());
       
-      for (Int row=0; row<vb.nRow(); row++)
-	for (Int chn=0; chn<vb.nChannel(); chn++)
+      for (int row=0; row<vb.nRow(); row++)
+	for (int chn=0; chn<vb.nChannel(); chn++)
 	  {
 	    freq = selfreqlist(IPosition(1,chn));
 	    mulfactor = ((freq-reffreq_p)/reffreq_p);
-	    (vb.imagingWeight())(chn,row) *= pow( mulfactor,(Int)thisterm);
+	    (vb.imagingWeight())(chn,row) *= pow( mulfactor,(int)thisterm);
 	    //	      sumwt_p += (vb.imagingWeight())(chn,row);
 	  }
     }
@@ -226,7 +226,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
   
   void MultiTermFTNew::initMaps(const VisBuffer& vb){
-    for (uInt k=0;  k < subftms_p.nelements(); ++k)
+    for (unsigned int k=0;  k < subftms_p.nelements(); ++k)
       (subftms_p[k])->initMaps(vb);
   }
   // Reset the imaging weights back to their original values
@@ -239,21 +239,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
   
   // Multiply the model visibilities by the Taylor functions - in place.
-  Bool MultiTermFTNew::modifyModelVis(VisBuffer& vb, uInt thisterm)
+  bool MultiTermFTNew::modifyModelVis(VisBuffer& vb, unsigned int thisterm)
   {
-    Float freq=0.0,mulfactor=1.0;
-    Vector<Double> selfreqlist(vb.frequency());
+    float freq=0.0,mulfactor=1.0;
+    Vector<double> selfreqlist(vb.frequency());
     
     // DComplex modcount=0.0;
 
-    for (uInt pol=0; pol< uInt((vb.modelVisCube()).shape()[0]); pol++)
-      for (uInt chn=0; chn< uInt(vb.nChannel()); chn++)
-	for (uInt row=0; row< uInt(vb.nRow()); row++)
+    for (unsigned int pol=0; pol< static_cast<unsigned int>((vb.modelVisCube()).shape()[0]); pol++)
+      for (unsigned int chn=0; chn< static_cast<unsigned int>(vb.nChannel()); chn++)
+	for (unsigned int row=0; row< static_cast<unsigned int>(vb.nRow()); row++)
 	  {
 	    // modcount += ( vb.modelVisCube())(pol,chn,row);
 	    freq = selfreqlist(IPosition(1,chn));
 	    mulfactor = ((freq-reffreq_p)/reffreq_p);
-	    (vb.modelVisCube())(pol,chn,row) *= pow(mulfactor, (Int) thisterm);
+	    (vb.modelVisCube())(pol,chn,row) *= pow(mulfactor, (int) thisterm);
 	  }
     
     // cout << "field : " << vb.fieldId() << " spw : " 
@@ -275,7 +275,7 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer& vb,
 {
   
   // Convert Stokes planes to correlation planes..
-  for(uInt taylor=0;taylor<nterms_p;taylor++)
+  for(unsigned int taylor=0;taylor<nterms_p;taylor++)
     {
       stokesToCorrelation( *(imstore->model(taylor)) , *(imstore->forwardGrid(taylor) ) );
       
@@ -288,7 +288,7 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer& vb,
       
   reffreq_p = imstore->getReferenceFrequency();
   
-  for(uInt taylor=0;taylor<nterms_p;taylor++)
+  for(unsigned int taylor=0;taylor<nterms_p;taylor++)
     {
       subftms_p[taylor]->initializeToVis(*(imstore->forwardGrid(taylor)),vb);
     }
@@ -297,7 +297,7 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer& vb,
 
   
   
-  void MultiTermFTNew::get(VisBuffer& vb, Int row)
+  void MultiTermFTNew::get(VisBuffer& vb, int row)
   {
     
     // De-grid the model for the zeroth order Taylor term
@@ -305,7 +305,7 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer& vb,
     // Save the model visibilities in a local cube
     modviscube_p.assign( vb.modelVisCube() );
     
-    for(uInt tix=1;tix<nterms_p;tix++) // Only nterms.... not 2nterms-1
+    for(unsigned int tix=1;tix<nterms_p;tix++) // Only nterms.... not 2nterms-1
       {
 	// Reset the model visibilities to zero
 	vb.setModelVisCube(Complex(0.0,0.0));
@@ -323,13 +323,13 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer& vb,
   void MultiTermFTNew::finalizeToVis()
   {
     AlwaysAssert(subftms_p.nelements() >= nterms_p , AipsError);
-    for(uInt taylor=0;taylor<nterms_p;taylor++) subftms_p[taylor]->finalizeToVis();
+    for(unsigned int taylor=0;taylor<nterms_p;taylor++) subftms_p[taylor]->finalizeToVis();
   }
 
   //---------------------------------------------------------------------------------------------------
   //----------------------  Calculate Residual Visibilities -------------------------------
   //---------------------------------------------------------------------------------------------------
-  void MultiTermFTNew::ComputeResiduals(VisBuffer &vb, Bool useCorrected)
+  void MultiTermFTNew::ComputeResiduals(VisBuffer &vb, bool useCorrected)
   {
     
     if(subftms_p[0]->canComputeResiduals()) subftms_p[0]->ComputeResiduals(vb,useCorrected);
@@ -344,7 +344,7 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer& vb,
 ///  void MultiTermFTNew::initializeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageV
 //ec, Block<Matrix<Float> >& weightsVec, const VisBuffer& vb, const Bool dopsf)
 
-void MultiTermFTNew::initializeToSkyNew(const Bool dopsf, 
+void MultiTermFTNew::initializeToSkyNew(const bool dopsf, 
 					const VisBuffer& vb, 
 					std::shared_ptr<SIImageStore> imstore)
 {
@@ -371,8 +371,8 @@ void MultiTermFTNew::initializeToSkyNew(const Bool dopsf,
   
   reffreq_p = imstore->getReferenceFrequency();
  
-  Matrix<Float> sumWeight;
-  for(uInt taylor=0;taylor< (dopsf ? psfnterms_p : nterms_p);taylor++) 
+  Matrix<float> sumWeight;
+  for(unsigned int taylor=0;taylor< (dopsf ? psfnterms_p : nterms_p);taylor++) 
     {
       subftms_p[taylor]->initializeToSky(*(imstore->backwardGrid(taylor) ), sumWeight,vb);
     }
@@ -381,14 +381,14 @@ void MultiTermFTNew::initializeToSkyNew(const Bool dopsf,
   
 
 
-void MultiTermFTNew::put(VisBuffer& vb, Int row, Bool dopsf, FTMachine::Type type) 
+void MultiTermFTNew::put(VisBuffer& vb, int row, bool dopsf, FTMachine::Type type) 
   {
     
     subftms_p[0]->put(vb,row,dopsf,type);
     
     if (!dryRun())
       {
-	Int gridnterms=nterms_p;
+	int gridnterms=nterms_p;
 	if(dopsf==true) // && donePSF_p==false) 
 	  {
 	    gridnterms=2*nterms_p-1;
@@ -396,7 +396,7 @@ void MultiTermFTNew::put(VisBuffer& vb, Int row, Bool dopsf, FTMachine::Type typ
 	
 	//cout << "  Calling put for " << gridnterms << " terms, nelements :  " << subftms_p.nelements() << "  and dopsf " << dopsf << endl;
 	
-	for(Int tix=1;tix<gridnterms;tix++)
+	for(int tix=1;tix<gridnterms;tix++)
 	  {
 	    modifyVisWeights(vb,tix);
 	    subftms_p[tix]->put(vb,row,dopsf,type); 
@@ -411,15 +411,15 @@ void MultiTermFTNew::put(VisBuffer& vb, Int row, Bool dopsf, FTMachine::Type typ
 
 //  void MultiTermFTNew::finalizeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec, PtrBlock<SubImage<Float> *> & resImageVec, PtrBlock<SubImage<Float> *>& weightImageVec, PtrBlock<SubImage<Float> *>& fluxScaleVec, Bool dopsf, Block<Matrix<Float> >& weightsVec, const VisBuffer& /*vb*/)
 
-void MultiTermFTNew::finalizeToSkyNew(Bool dopsf, 
+void MultiTermFTNew::finalizeToSkyNew(bool dopsf, 
 				   const VisBuffer& /*vb*/,
 				   std::shared_ptr<SIImageStore> imstore  )
   {
     
     // Collect images and weights from all FTMs
-    for(uInt taylor=0;taylor< (dopsf ? psfnterms_p : nterms_p) ;taylor++) 
+    for(unsigned int taylor=0;taylor< (dopsf ? psfnterms_p : nterms_p) ;taylor++) 
       {
-	Matrix<Float> sumWeights;
+	Matrix<float> sumWeights;
 	subftms_p[taylor]->finalizeToSky();
 	correlationToStokes( subftms_p[taylor]->getImage(sumWeights, false) , ( dopsf ? *(imstore->psf(taylor)) : *(imstore->residual(taylor)) ), dopsf);
 
@@ -428,7 +428,7 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
 	}
 
 	// Take sumWeights from corrToStokes here....
-	Matrix<Float> sumWeightStokes( (imstore->sumwt())->shape()[2], (imstore->sumwt())->shape()[3]   );
+	Matrix<float> sumWeightStokes( (imstore->sumwt())->shape()[2], (imstore->sumwt())->shape()[3]   );
 	StokesImageUtil::ToStokesSumWt( sumWeightStokes, sumWeights );
 
 	AlwaysAssert( ( (imstore->sumwt(taylor))->shape()[2] == sumWeightStokes.shape()[0] ) && 
@@ -450,7 +450,7 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
   //---------------------------------------------------------------------------------------------------
   //----------------------------------------------------------------------
   void MultiTermFTNew::makeImage(FTMachine::Type type, VisSet& vs,
-				 ImageInterface<Complex>& theImage,  Matrix<Float>& weight) 
+				 ImageInterface<Complex>& theImage,  Matrix<float>& weight) 
   {
     //    cout << "MTFT :: makeImage for taylor 0 only "<< endl;
     subftms_p[0]->makeImage(type, vs, theImage, weight);
@@ -460,10 +460,10 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
   //---------------------------------------------------------------------------------------------------
   //------------------------ To / From Records ---------------------------------------------------------
   //---------------------------------------------------------------------------------------------------
-  Bool MultiTermFTNew::toRecord(String& error, RecordInterface& outRec, Bool withImage, const String diskimage) 
+  bool MultiTermFTNew::toRecord(String& error, RecordInterface& outRec, bool withImage, const String diskimage) 
   {
     //    cout << "MTFTNew :: toRecord for " << subftms_p.nelements() << " subftms" << endl;
-    Bool retval = true;
+    bool retval = true;
     outRec.define("name", this->name());
     outRec.define("nterms",nterms_p);
     outRec.define("reffreq",reffreq_p);
@@ -471,9 +471,9 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
     outRec.define("psfnterms",psfnterms_p);
     //    outRec.define("donePSF_p",donePSF_p);
 
-    outRec.define("numfts", (Int)subftms_p.nelements() ); // Since the forward and reverse ones are different.
+    outRec.define("numfts", (int)subftms_p.nelements() ); // Since the forward and reverse ones are different.
 
-    for(uInt tix=0;tix<subftms_p.nelements();tix++)
+    for(unsigned int tix=0;tix<subftms_p.nelements();tix++)
       {
 	Record subFTContainer;
 	String elimage="";
@@ -488,10 +488,10 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
   }
   
   //---------------------------------------------------------------------------------------------------
-  Bool MultiTermFTNew::fromRecord(String& error, const RecordInterface& inRec)
+  bool MultiTermFTNew::fromRecord(String& error, const RecordInterface& inRec)
   {
     //    cout << "MTFTNew :: fromRecord "<< endl;
-    Bool retval = true;
+    bool retval = true;
     
     inRec.get("nterms",nterms_p);
     inRec.get("reffreq",reffreq_p);
@@ -499,11 +499,11 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
     inRec.get("psfnterms",psfnterms_p);
     //    inRec.get("donePSF_p",donePSF_p);
 
-    Int nftms=1;
+    int nftms=1;
     inRec.get("numfts",nftms);
     
     subftms_p.resize(nftms);
-    for(Int tix=0;tix<nftms;tix++)
+    for(int tix=0;tix<nftms;tix++)
       {
 	Record subFTMRec=inRec.asRecord("subftm_"+casacore::String(casacore::ValueToString(tix)));
 	subftms_p[tix].reset(VisModelData::NEW_FT(subFTMRec));
@@ -515,10 +515,10 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
   }
   //---------------------------------------------------------------------------------------------------
   
-  Bool MultiTermFTNew::storeAsImg(String fileName, ImageInterface<Float>& theImg)
+  bool MultiTermFTNew::storeAsImg(String fileName, ImageInterface<float>& theImg)
   {
-    PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), fileName);
-    LatticeExpr<Float> le(theImg);
+    PagedImage<float> tmp(theImg.shape(), theImg.coordinates(), fileName);
+    LatticeExpr<float> le(theImg);
     tmp.copyData(le);
     return true;
   }

@@ -280,7 +280,7 @@ PlotLoggerFilter::~PlotLoggerFilter() { }
 LogFilterInterface* PlotLoggerFilter::clone() const {
     return new PlotLoggerFilter(m_eventFlags, m_minPriority); }
 
-Bool PlotLoggerFilter::pass(const LogMessage& message) const {
+bool PlotLoggerFilter::pass(const LogMessage& message) const {
     if(message.priority() < m_minPriority) return false;
     
     /*
@@ -446,7 +446,7 @@ public:
     LogFilterInterface* clone()   const { 
             return new NullLogFilter(); 
             }
-    Bool pass(const LogMessage& message) const   {
+    bool pass(const LogMessage& message) const   {
             (void)message;
             return false; 
             }

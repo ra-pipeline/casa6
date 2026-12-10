@@ -33,7 +33,7 @@ namespace casa {
 
 template <class T> ImageStatsBase<T>::ImageStatsBase(
     const SPCIIT image, const Record *const &regionPtr, const String& maskInp,
-    const casacore::String& outname, casacore::Bool overwrite
+    const casacore::String& outname, bool overwrite
 ) : ImageTask<T>(
         image, regionPtr, maskInp, outname, overwrite
     ), _statistics(), _algConf() {
@@ -42,7 +42,7 @@ template <class T> ImageStatsBase<T>::ImageStatsBase(
 
 template <class T> ImageStatsBase<T>::~ImageStatsBase() {}
 
-template <class T> void ImageStatsBase<T>::configureBiweight(Int maxIter) {
+template <class T> void ImageStatsBase<T>::configureBiweight(int maxIter) {
     if (
         _algConf.algorithm != StatisticsData::BIWEIGHT
         || maxIter != _algConf.mi
@@ -54,7 +54,7 @@ template <class T> void ImageStatsBase<T>::configureBiweight(Int maxIter) {
 }
 
 template <class T> void ImageStatsBase<T>::configureChauvenet(
-    casacore::Double zscore, casacore::Int maxIterations
+    double zscore, int maxIterations
 ) {
     if (
         _algConf.algorithm != StatisticsData::CHAUVENETCRITERION
@@ -84,7 +84,7 @@ template <class T> void ImageStatsBase<T>::configureClassical(
 template <class T> void ImageStatsBase<T>::configureFitToHalf(
     FitToHalfStatisticsData::CENTER centerType,
     FitToHalfStatisticsData::USE_DATA useData,
-    casacore::Double centerValue
+    double centerValue
 ) {
     if (
         _algConf.algorithm != StatisticsData::FITTOHALF
@@ -104,7 +104,7 @@ template <class T> void ImageStatsBase<T>::configureFitToHalf(
 }
 
 template <class T>
-void ImageStatsBase<T>::configureHingesFences(casacore::Double f) {
+void ImageStatsBase<T>::configureHingesFences(double f) {
     if (
         _algConf.algorithm != StatisticsData::HINGESFENCES
         || ! casacore::near(_algConf.hf, f)

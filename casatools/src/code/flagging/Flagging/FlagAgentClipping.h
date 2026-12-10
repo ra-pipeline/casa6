@@ -31,7 +31,7 @@ class FlagAgentClipping : public FlagAgentBase {
 
 public:
 
-	FlagAgentClipping(FlagDataHandler *dh, casacore::Record config, casacore::Bool writePrivateFlagCube = false, casacore::Bool flag = true);
+	FlagAgentClipping(FlagDataHandler *dh, casacore::Record config, bool writePrivateFlagCube = false, bool flag = true);
 	~FlagAgentClipping();
 
 protected:
@@ -42,15 +42,15 @@ protected:
 	// void preProcessBuffer(const vi::VisBuffer2 &visBuffer);
 
 	// Compute flags afor a given mapped visibility point
-	bool computeInRowFlags(const vi::VisBuffer2 &visBuffer, VisMapper &visibilities,FlagMapper &flags, casacore::uInt row);
+	bool computeInRowFlags(const vi::VisBuffer2 &visBuffer, VisMapper &visibilities,FlagMapper &flags, unsigned int row);
 
 	// Specialization of the different clipping cases
-	bool checkVisForClipOutside(casacore::Float visExpression);
-	bool checkVisForClipInside(casacore::Float visExpression);
-	bool checkVisForClipOutsideAndZeros(casacore::Float visExpression);
-	bool checkVisForClipInsideAndZeros(casacore::Float visExpression);
-	bool checkVisForNaNs(casacore::Float visExpression);
-	bool checkVisForNaNsAndZeros(casacore::Float visExpression);
+	bool checkVisForClipOutside(float visExpression);
+	bool checkVisForClipInside(float visExpression);
+	bool checkVisForClipOutsideAndZeros(float visExpression);
+	bool checkVisForClipInsideAndZeros(float visExpression);
+	bool checkVisForNaNs(float visExpression);
+	bool checkVisForNaNsAndZeros(float visExpression);
 
 	// Parse configuration parameters
 	void setAgentParameters(casacore::Record config);
@@ -58,17 +58,17 @@ protected:
 private:
 
 	/// casacore::Input parameters ///
-	casacore::Bool clipminmax_p;
-	casacore::Bool clipoutside_p;
-	casacore::Bool clipzeros_p;
-	casacore::Bool weightcol_p;
-	casacore::Float clipmin_p;
-	casacore::Float clipmax_p;
-	casacore::Float original_clipmin_p;
-	casacore::Float original_clipmax_p;
+	bool clipminmax_p;
+	bool clipoutside_p;
+	bool clipzeros_p;
+	bool weightcol_p;
+	float clipmin_p;
+	float clipmax_p;
+	float original_clipmin_p;
+	float original_clipmax_p;
 
 	// Specialization for the clipping case
-	bool (casa::FlagAgentClipping::*checkVis_p)(casacore::Float);
+	bool (casa::FlagAgentClipping::*checkVis_p)(float);
 
 };
 

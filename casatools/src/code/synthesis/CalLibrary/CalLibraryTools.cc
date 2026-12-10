@@ -47,8 +47,8 @@ int CalLibraryGramwrap()
 using namespace casacore;
 namespace casa {
 
-static Int callib_linenum = 0;
-static const Char* strpCalLibraryGram = 0;
+static int callib_linenum = 0;
+static const char* strpCalLibraryGram = 0;
 
 Record callibSetParams(const String& calLibrary) {
     Record callibRec;
@@ -130,7 +130,7 @@ void CalLibraryGramerror(const char* s) {
     throw (AipsError(ss.str()));
 }
 
-Int& calLibLineNum() {
+int& calLibLineNum() {
     return callib_linenum;
 }
 

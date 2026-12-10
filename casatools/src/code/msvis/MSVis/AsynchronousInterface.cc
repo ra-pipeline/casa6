@@ -27,8 +27,8 @@ namespace casa {
 
 namespace asyncio {
 
-Bool AsynchronousInterface::loggingInitialized_p = false;
-Int AsynchronousInterface::logLevel_p = -1;
+bool AsynchronousInterface::loggingInitialized_p = false;
+int AsynchronousInterface::logLevel_p = -1;
 
 AsynchronousInterface::AsynchronousInterface (int maxNBuffers)
 : lookaheadTerminationRequested_p (false),
@@ -91,7 +91,7 @@ AsynchronousInterface::initialize ()
     vlat_p = new VLAT (this);
 }
 
-Bool
+bool
 AsynchronousInterface::initializeLogging ()
 {
     if (loggingInitialized_p){
@@ -107,7 +107,7 @@ AsynchronousInterface::initializeLogging ()
     const String logLevelVariable = "Casa_VIA_LogLevel";
 
     String logFilename;
-    Bool logFileFound = AipsrcValue<String>::find (logFilename,
+    bool logFileFound = AipsrcValue<String>::find (logFilename,
                                                    ROVisibilityIterator::getAsyncRcBase () + ".debug.logFile",
                                                    "");
 
@@ -117,7 +117,7 @@ AsynchronousInterface::initializeLogging ()
         downcase (logFilename) != "none"){
 
         Logger::get()->start (logFilename.c_str());
-        AipsrcValue<Int>::find (logLevel_p, ROVisibilityIterator::getAsyncRcBase () + ".debug.logLevel", 1);
+        AipsrcValue<int>::find (logLevel_p, ROVisibilityIterator::getAsyncRcBase () + ".debug.logLevel", 1);
         Logger::get()->log ("VlaData log-level is %d; async I/O: %s; nBuffers=%d\n",
                             logLevel_p,
                             ROVisibilityIterator::isAsynchronousIoEnabled() ? "enabled" : "disabled",
@@ -130,21 +130,21 @@ AsynchronousInterface::initializeLogging ()
     return false;
 }
 
-Bool
+bool
 AsynchronousInterface::isLookaheadTerminationRequested () const
 {
     return lookaheadTerminationRequested_p;
 }
 
 
-Bool
+bool
 AsynchronousInterface::isSweepTerminationRequested () const
 {
     return sweepTerminationRequested_p;
 }
 
-Bool
-AsynchronousInterface::logThis (Int level)
+bool
+AsynchronousInterface::logThis (int level)
 {
     return loggingInitialized_p && level <= logLevel_p;
 }
@@ -236,7 +236,7 @@ AsynchronousInterface::viResetComplete ()
     notifyAllInterfaceChanged();
 }
 
-Bool
+bool
 AsynchronousInterface::viResetRequested ()
 {
     ////Assert (mutex_p.isLockedByThisThread());
@@ -250,11 +250,11 @@ AsynchronousInterface::waitForInterfaceChange (async::UniqueLock & uniqueLock) c
     interfaceDataChanged_p.wait (uniqueLock);
 }
 
-ChannelSelection::ChannelSelection (const Block< Vector<Int> > & blockNGroup,
-                                    const Block< Vector<Int> > & blockStart,
-                                    const Block< Vector<Int> > & blockWidth,
-                                    const Block< Vector<Int> > & blockIncr,
-                                    const Block< Vector<Int> > & blockSpw)
+ChannelSelection::ChannelSelection (const Block< Vector<int> > & blockNGroup,
+                                    const Block< Vector<int> > & blockStart,
+                                    const Block< Vector<int> > & blockWidth,
+                                    const Block< Vector<int> > & blockIncr,
+                                    const Block< Vector<int> > & blockSpw)
 {
     blockNGroup_p = blockNGroup;
     blockStart_p = blockStart;
@@ -285,8 +285,8 @@ ChannelSelection::operator= (const ChannelSelection & other)
 }
 
 void
-ChannelSelection::copyBlock (const Block <Vector<Int> > & src,
-                             Block <Vector<Int> > & to) const
+ChannelSelection::copyBlock (const Block <Vector<int> > & src,
+                             Block <Vector<int> > & to) const
 {
     // Since this is a Block of Vector, we need to wipe out
     // the original contents of "to"; otherwise the semantics
@@ -299,11 +299,11 @@ ChannelSelection::copyBlock (const Block <Vector<Int> > & src,
 
 
 void
-ChannelSelection::get (Block< Vector<Int> > & blockNGroup,
-                       Block< Vector<Int> > & blockStart,
-                       Block< Vector<Int> > & blockWidth,
-                       Block< Vector<Int> > & blockIncr,
-                       Block< Vector<Int> > & blockSpw) const
+ChannelSelection::get (Block< Vector<int> > & blockNGroup,
+                       Block< Vector<int> > & blockStart,
+                       Block< Vector<int> > & blockWidth,
+                       Block< Vector<int> > & blockIncr,
+                       Block< Vector<int> > & blockSpw) const
 {
     copyBlock (blockNGroup_p, blockNGroup);
     copyBlock (blockStart_p, blockStart);
@@ -369,7 +369,7 @@ RoviaModifiers::transferModifiers ()
     return result;
 }
 
-SelectChannelModifier::SelectChannelModifier (Int nGroup, Int start, Int width, Int increment, Int spectralWindow)
+SelectChannelModifier::SelectChannelModifier (int nGroup, int start, int width, int increment, int spectralWindow)
 : channelBlocks_p (false),
   increment_p (increment),
   nGroup_p (nGroup),
@@ -378,11 +378,11 @@ SelectChannelModifier::SelectChannelModifier (Int nGroup, Int start, Int width, 
   width_p (width)
 {}
 
-SelectChannelModifier::SelectChannelModifier (const Block< Vector<Int> > & blockNGroup,
-                                              const Block< Vector<Int> > & blockStart,
-                                              const Block< Vector<Int> > & blockWidth,
-                                              const Block< Vector<Int> > & blockIncr,
-                                              const Block< Vector<Int> > & blockSpw)
+SelectChannelModifier::SelectChannelModifier (const Block< Vector<int> > & blockNGroup,
+                                              const Block< Vector<int> > & blockStart,
+                                              const Block< Vector<int> > & blockWidth,
+                                              const Block< Vector<int> > & blockIncr,
+                                              const Block< Vector<int> > & blockSpw)
 : channelBlocks_p (true),
   channelSelection_p (blockNGroup, blockStart, blockWidth, blockIncr, blockSpw)
 {}
@@ -394,11 +394,11 @@ SelectChannelModifier::apply (ROVisibilityIterator * rovi) const
         rovi->selectChannel (nGroup_p, start_p, width_p, increment_p, spectralWindow_p);
     }
     else{
-        Block< Vector<Int> > blockNGroup;
-        Block< Vector<Int> > blockStart;
-        Block< Vector<Int> > blockWidth;
-        Block< Vector<Int> > blockIncr;
-        Block< Vector<Int> > blockSpw;
+        Block< Vector<int> > blockNGroup;
+        Block< Vector<int> > blockStart;
+        Block< Vector<int> > blockWidth;
+        Block< Vector<int> > blockIncr;
+        Block< Vector<int> > blockSpw;
 
         channelSelection_p.get (blockNGroup, blockStart, blockWidth, blockIncr, blockSpw);
         rovi->selectChannel (blockNGroup, blockStart, blockWidth, blockIncr, blockSpw);
@@ -411,11 +411,11 @@ SelectChannelModifier::print (ostream & os) const
     os << "SelectChannel::{";
 
     if (channelBlocks_p){
-        Block< Vector<Int> > blockNGroup;
-        Block< Vector<Int> > blockStart;
-        Block< Vector<Int> > blockWidth;
-        Block< Vector<Int> > blockIncr;
-        Block< Vector<Int> > blockSpw;
+        Block< Vector<int> > blockNGroup;
+        Block< Vector<int> > blockStart;
+        Block< Vector<int> > blockWidth;
+        Block< Vector<int> > blockIncr;
+        Block< Vector<int> > blockSpw;
 
         channelSelection_p.get (blockNGroup, blockStart, blockWidth, blockIncr, blockSpw);
 
@@ -436,11 +436,11 @@ SelectChannelModifier::print (ostream & os) const
 }
 
 String
-SelectChannelModifier::toCsv (const Block< Vector<Int> > & bv) const
+SelectChannelModifier::toCsv (const Block< Vector<int> > & bv) const
 {
     String result = "{";
 
-    for (Block<Vector<Int> >::const_iterator v = bv.begin(); v != bv.end(); ++ v){
+    for (Block<Vector<int> >::const_iterator v = bv.begin(); v != bv.end(); ++ v){
         if (result.size() != 1)
             result += ",";
 
@@ -455,10 +455,10 @@ SelectChannelModifier::toCsv (const Block< Vector<Int> > & bv) const
 }
 
 String
-SelectChannelModifier::toCsv (const Vector<Int> & v) const
+SelectChannelModifier::toCsv (const Vector<int> & v) const
 {
     String result = "";
-    for (Vector<Int>::const_iterator i = v.begin(); i != v.end(); ++ i){
+    for (Vector<int>::const_iterator i = v.begin(); i != v.end(); ++ i){
         if (! result.empty())
             result += ",";
         result +=  casacore::ValueToString (* i);
@@ -468,8 +468,8 @@ SelectChannelModifier::toCsv (const Vector<Int> & v) const
 }
 
 
-SelectVelocityModifier::SelectVelocityModifier (Int nChan, const MVRadialVelocity& vStart, const MVRadialVelocity& vInc,
-                                                MRadialVelocity::Types rvType, MDoppler::Types dType, Bool precise)
+SelectVelocityModifier::SelectVelocityModifier (int nChan, const MVRadialVelocity& vStart, const MVRadialVelocity& vInc,
+                                                MRadialVelocity::Types rvType, MDoppler::Types dType, bool precise)
 
 : dType_p (dType),
   nChan_p (nChan),
@@ -499,7 +499,7 @@ SelectVelocityModifier::print (std::ostream & os) const
        << "}";
 }
 
-SetIntervalModifier::SetIntervalModifier (Double timeInterval)
+SetIntervalModifier::SetIntervalModifier (double timeInterval)
 : timeInterval_p (timeInterval)
 {}
 
@@ -517,7 +517,7 @@ SetIntervalModifier::print (std::ostream & os) const
 
 
 
-SetRowBlockingModifier::SetRowBlockingModifier (Int nRows)
+SetRowBlockingModifier::SetRowBlockingModifier (int nRows)
 : nRows_p (nRows)
 {}
 
@@ -548,7 +548,7 @@ SetRowBlockingModifier::print (std::ostream & os) const
 
 //Semaphore VlaData::debugBlockSemaphore_p (0); // used to block a thread for debugging
 
-VlaData::VlaData (Int maxNBuffers, async::Mutex & mutex)
+VlaData::VlaData (int maxNBuffers, async::Mutex & mutex)
 : MaxNBuffers_p (maxNBuffers),
   mutex_p (mutex)
 {
@@ -573,10 +573,10 @@ VlaData::~VlaData ()
 }
 
 
-Int
-VlaData::clock (Int arg, Int base)
+int
+VlaData::clock (int arg, int base)
 {
-    Int r = arg % base;
+    int r = arg % base;
 
     if (r < 0){
         r += base;
@@ -625,17 +625,17 @@ VlaData::fillComplete (VlaDatum * datum)
 
     Log (2, "VlaData::fillComplete on %s\n", datum->getSubChunkPair ().toString().c_str());
 
-    assert ((Int)data_p.size() <= MaxNBuffers_p);
+    assert ((int)data_p.size() <= MaxNBuffers_p);
 
     interface_p->notifyAllInterfaceChanged();
 }
 
-Bool
+bool
 VlaData::fillCanStart () const
 {
     // Caller must lock
 
-    Bool canStart = (int) data_p.size() < MaxNBuffers_p;
+    bool canStart = (int) data_p.size() < MaxNBuffers_p;
 
     return canStart;
 }
@@ -689,7 +689,7 @@ VlaData::initialize (const AsynchronousInterface * interface)
 
 
 void
-VlaData::insertValidChunk (Int chunkNumber)
+VlaData::insertValidChunk (int chunkNumber)
 {
     ////Assert (mutex_p.isLockedByThisThread ()); // Caller locks mutex.
 
@@ -714,8 +714,8 @@ VlaData::insertValidSubChunk (SubChunkPair subchunk)
 //    return sweepTerminationRequested_p;
 //}
 
-Bool
-VlaData::isValidChunk (Int chunkNumber) const
+bool
+VlaData::isValidChunk (int chunkNumber) const
 {
     bool validChunk = false;
 
@@ -746,7 +746,7 @@ VlaData::isValidChunk (Int chunkNumber) const
     return validChunk;
 }
 
-Bool
+bool
 VlaData::isValidSubChunk (SubChunkPair subchunk) const
 {
     SubChunkPair s;
@@ -796,8 +796,8 @@ VlaData::makeReport ()
     report += "...FillOperate: " + timing_p.fillOperate_p.formatAverage () + "\n";
     report += "...FillCycle:   " + timing_p.fillCycle_p.formatAverage () + "\n";
 
-    Double syncCycle = timing_p.fillOperate_p.elapsedAvg() + timing_p.readOperate_p.elapsedAvg();
-    Double asyncCycle = max (timing_p.fillCycle_p.elapsedAvg(), timing_p.readCycle_p.elapsedAvg());
+    double syncCycle = timing_p.fillOperate_p.elapsedAvg() + timing_p.readOperate_p.elapsedAvg();
+    double asyncCycle = max (timing_p.fillCycle_p.elapsedAvg(), timing_p.readCycle_p.elapsedAvg());
     report += casacore::FormatString ("...Sync cycle would be %6.1f ms\n", syncCycle * 1000);
     report += casacore::FormatString ("...Speedup is %5.1f%%\n", (syncCycle / asyncCycle  - 1) * 100);
     report += casacore::FormatString ("...Total time savings estimate is %7.3f seconds\n",
@@ -891,14 +891,14 @@ VlaData::setNoMoreData ()
     insertValidSubChunk (SubChunkPair::noMoreData ());
 }
 
-Bool
+bool
 VlaData::statsEnabled () const
 {
     // Determines whether asynchronous I/O is enabled by looking for the
     // expected AipsRc value.  If not found then async i/o is disabled.
 
-    Bool doStats;
-    AipsrcValue<Bool>::find (doStats, ROVisibilityIterator::getAsyncRcBase () + ".doStats", false);
+    bool doStats;
+    AipsrcValue<bool>::find (doStats, ROVisibilityIterator::getAsyncRcBase () + ".doStats", false);
 
     return doStats;
 }
@@ -949,7 +949,7 @@ VlaDatum::getVisBuffer ()
 //    return visBuffer_p;
 //}
 
-Bool
+bool
 VlaDatum::isSubChunk (SubChunkPair subchunk) const
 {
     return subchunk == subchunk_p;
@@ -989,10 +989,10 @@ WriteQueue::dequeue ()
     return result;
 }
 
-Bool
-WriteQueue::empty (Bool alreadyLocked)
+bool
+WriteQueue::empty (bool alreadyLocked)
 {
-    Bool isEmpty;
+    bool isEmpty;
 
     if (alreadyLocked){
         isEmpty = queue_p.empty();

@@ -72,47 +72,47 @@ public:
   RFASelector ( RFChunkStats &ch,const casacore::RecordInterface &parm ); 
   virtual ~RFASelector ();
   
-  virtual casacore::uInt estimateMemoryUse () { return RFAFlagCubeBase::estimateMemoryUse()+2; }
-  virtual casacore::Bool newChunk ( casacore::Int &maxmem );
-  virtual IterMode iterTime ( casacore::uInt it );
-  virtual void endRows(casacore::uInt itime);
-  virtual IterMode iterRow  ( casacore::uInt ir );
-  virtual void iterFlag(casacore::uInt itime);
+  virtual unsigned int estimateMemoryUse () { return RFAFlagCubeBase::estimateMemoryUse()+2; }
+  virtual bool newChunk ( int &maxmem );
+  virtual IterMode iterTime ( unsigned int it );
+  virtual void endRows(unsigned int itime);
+  virtual IterMode iterRow  ( unsigned int ir );
+  virtual void iterFlag(unsigned int itime);
   virtual void startData(bool verbose);
 
   virtual casacore::String getDesc ();
   static const casacore::RecordInterface & getDefaults ();
 
-  casacore::Bool fortestingonly_parseMinMax( casacore::Float &vmin,casacore::Float &vmax,const casacore::RecordInterface &spec,casacore::uInt f0 );
-  void fortestingonly_parseClipField( const casacore::RecordInterface &spec,casacore::Bool clip );
+  bool fortestingonly_parseMinMax( float &vmin,float &vmax,const casacore::RecordInterface &spec,unsigned int f0 );
+  void fortestingonly_parseClipField( const casacore::RecordInterface &spec,bool clip );
 
 protected:
   typedef struct ClipInfo {
       RFDataMapper *mapper; 
-      casacore::Float vmin, vmax; 
-      casacore::Bool channel_average; // average data over channels?
-      casacore::Bool clip;            // flag outside range if true (otherwise flag inside)
-      casacore::Float offset;         // offset added to value (used for angles, etc.)
+      float vmin, vmax; 
+      bool channel_average; // average data over channels?
+      bool clip;            // flag outside range if true (otherwise flag inside)
+      float offset;         // offset added to value (used for angles, etc.)
   } ClipInfo;
   
     
-  template<class T> casacore::Bool reformRange( casacore::Matrix<T> &rng,const casacore::Array<T> &arr );
-  template<class T> casacore::Bool parseRange( casacore::Matrix<T> &rng,const casacore::RecordInterface &parm,const casacore::String &id );
-  template<class T> casacore::Bool find( casacore::uInt &index,const T &obj,const casacore::Vector<T> &arr );
+  template<class T> bool reformRange( casacore::Matrix<T> &rng,const casacore::Array<T> &arr );
+  template<class T> bool parseRange( casacore::Matrix<T> &rng,const casacore::RecordInterface &parm,const casacore::String &id );
+  template<class T> bool find( unsigned int &index,const T &obj,const casacore::Vector<T> &arr );
   
-  casacore::Bool parseTimes  ( casacore::Array<casacore::Double> &times,const casacore::RecordInterface &parm,const casacore::String &id,casacore::Bool secs=false );
+  bool parseTimes  ( casacore::Array<double> &times,const casacore::RecordInterface &parm,const casacore::String &id,bool secs=false );
   void addString   ( casacore::String &str,const casacore::String &s1,const char *sep=" " );
-  virtual void processRow  ( casacore::uInt ifr,casacore::uInt it );
-  casacore::Bool parseMinMax ( casacore::Float &vmin,casacore::Float &vmax,const casacore::RecordInterface &spec,casacore::uInt f0 );
-  void addClipInfo ( const casacore::Vector<casacore::String> &expr,casacore::Float vmin,casacore::Float vmax,casacore::Bool clip, casacore::Bool channel_average );
-  void parseClipField  ( const casacore::RecordInterface &spec,casacore::Bool clip );
+  virtual void processRow  ( unsigned int ifr,unsigned int it );
+  bool parseMinMax ( float &vmin,float &vmax,const casacore::RecordInterface &spec,unsigned int f0 );
+  void addClipInfo ( const casacore::Vector<casacore::String> &expr,float vmin,float vmax,bool clip, bool channel_average );
+  void parseClipField  ( const casacore::RecordInterface &spec,bool clip );
   void addClipInfoDesc ( const casacore::Block<ClipInfo> &clip );
 
   // shadow mode
-  casacore::Double diameter;   /* diameter to use. If negative use 
+  double diameter;   /* diameter to use. If negative use 
                         the diameters array (true antenna diameters)
                      */
-  casacore::Vector< casacore::Double > diameters;
+  casacore::Vector< double > diameters;
   casacore::MSAntennaColumns *ac;
 
   // elevation
@@ -122,22 +122,22 @@ protected:
 // description of agent
   casacore::String desc_str;
 // selection arguments
-  casacore::Matrix<casacore::Double> sel_freq,sel_time,sel_timerng,sel_uvrange;
-  casacore::Matrix<casacore::Int>    sel_chan;
-  casacore::Vector<casacore::Int>    sel_corr,sel_spwid,sel_fieldid, sel_stateid;
+  casacore::Matrix<double> sel_freq,sel_time,sel_timerng,sel_uvrange;
+  casacore::Matrix<int>    sel_chan;
+  casacore::Vector<int>    sel_corr,sel_spwid,sel_fieldid, sel_stateid;
   casacore::Vector<casacore::String>  sel_fieldnames;
   casacore::LogicalVector  sel_ifr,flagchan,sel_feed;
-  casacore::Bool          sel_autocorr,unflag;
+  bool          sel_autocorr,unflag;
   casacore::Block<ClipInfo> sel_clip,sel_clip_row;
   casacore::LogicalVector  sel_clip_active;
-  casacore::Bool            sum_sel_clip_active;
-  casacore::Double        quack_si, quack_dt;
+  bool            sum_sel_clip_active;
+  double        quack_si, quack_dt;
   casacore::String        quack_mode;
-  casacore::Bool          quack_increment;
-  casacore::Vector<casacore::Int>   sel_scannumber,sel_arrayid,sel_observation;
+  bool          quack_increment;
+  casacore::Vector<int>   sel_scannumber,sel_arrayid,sel_observation;
   casacore::String        sel_column;
 
-  casacore::Bool select_fullrow,flag_everything, shadow, elevation;
+  bool select_fullrow,flag_everything, shadow, elevation;
 
 };
 

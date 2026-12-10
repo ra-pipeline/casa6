@@ -75,7 +75,7 @@ public:
 */
 	// Construct with the given parameters. See above constructor for order in which the parameters should
 	// be supplied.
-	PowerLogPolynomialSpectralElement(const casacore::Vector<casacore::Double> &param);
+	PowerLogPolynomialSpectralElement(const casacore::Vector<double> &param);
 
 	// Copy constructor (deep copy)
 	PowerLogPolynomialSpectralElement(const PowerLogPolynomialSpectralElement &other);

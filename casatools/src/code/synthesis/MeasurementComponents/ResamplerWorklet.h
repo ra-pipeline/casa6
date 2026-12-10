@@ -54,28 +54,28 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual ~ResamplerWorklet(){terminate();}
     ResamplerWorklet& operator=(const ResamplerWorklet& other);
 
-    void setID(const casacore::Int& id) {myID_p=id;}
-    void initThread(casacore::Int& id, std::shared_ptr<ThreadCoordinator<casacore::Int> >& threadClerk,
+    void setID(const int& id) {myID_p=id;}
+    void initThread(int& id, std::shared_ptr<ThreadCoordinator<int> >& threadClerk,
 		    VisibilityResamplerBase* resampler);
     void initToVis(VBStore* vbs, const casacore::Array<casacore::Complex>* skyFTGrid) ;
-    void initToSky(VBStore* vbs,casacore::Array<casacore::DComplex>* griddedData, casacore::Matrix<casacore::Double>* sumwt) ;
-    void initToSky(VBStore* vbs,casacore::Array<casacore::Complex>* griddedData, casacore::Matrix<casacore::Double>* sumwt) ;
+    void initToSky(VBStore* vbs,casacore::Array<casacore::DComplex>* griddedData, casacore::Matrix<double>* sumwt) ;
+    void initToSky(VBStore* vbs,casacore::Array<casacore::Complex>* griddedData, casacore::Matrix<double>* sumwt) ;
 
-    void init(casacore::Int& id, 
-	      std::shared_ptr<ThreadCoordinator<casacore::Int> >& threadClerk,
+    void init(int& id, 
+	      std::shared_ptr<ThreadCoordinator<int> >& threadClerk,
 	      VisibilityResamplerBase* resampler, VBStore* vbs,
-	      casacore::Array<casacore::DComplex>* griddedData, casacore::Matrix<casacore::Double>* sumwt,
+	      casacore::Array<casacore::DComplex>* griddedData, casacore::Matrix<double>* sumwt,
 	      casacore::Array<casacore::Complex>* skyFTGrid=NULL);
-    void init(casacore::Int& id, 
-	      std::shared_ptr<ThreadCoordinator<casacore::Int> >& threadClerk,
+    void init(int& id, 
+	      std::shared_ptr<ThreadCoordinator<int> >& threadClerk,
 	      VisibilityResamplerBase* resampler, VBStore* vbs,
-	      casacore::Array<casacore::Complex>* griddedData, casacore::Matrix<casacore::Double>* sumwt,
+	      casacore::Array<casacore::Complex>* griddedData, casacore::Matrix<double>* sumwt,
 	      casacore::Array<casacore::Complex>* skyFTGrid=NULL);
     void* run();
     void setPID();
     pid_t getPID() {return myPID_p;}
     pid_t getTID() {return myTID_p;}
-    casacore::Int getID () {return myID_p;}
+    int getID () {return myID_p;}
 
     //
     //------------------------------------------------------------------------------
@@ -83,13 +83,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //------------------------------------------------------------------------------
     //
   private:
-    casacore::Int myID_p;
-    std::shared_ptr<ThreadCoordinator<casacore::Int> > myThreadClerk_p;
+    int myID_p;
+    std::shared_ptr<ThreadCoordinator<int> > myThreadClerk_p;
     VisibilityResamplerBase *myResampler_p;
     VBStore* myVBStore_p;
     casacore::Array<casacore::DComplex>* myGriddedDataDouble_p;
     casacore::Array<casacore::Complex>* myGriddedDataSingle_p;
-    casacore::Matrix<casacore::Double>* mySumWt_p;
+    casacore::Matrix<double>* mySumWt_p;
     pid_t myPID_p, myTID_p;
     const casacore::Array<casacore::Complex>* mySkyFTGrid_p;
     pid_t gettid_p () {return syscall (SYS_gettid);};

@@ -40,19 +40,19 @@ namespace casa
     class AWProjectWBFTHPG : public AWProjectWBFT
     {
     public:
-      AWProjectWBFTHPG(casacore::Int nFacets, casacore::Long cachesize,
+      AWProjectWBFTHPG(int nFacets, long cachesize,
 		       std::shared_ptr<CFCache>& cfcache,
 		       std::shared_ptr<ConvolutionFunction>& cf,
 		       std::shared_ptr<VisibilityResamplerBase>& visResampler,
-		       casacore::Bool applyPointingOffset=true,
+		       bool applyPointingOffset=true,
 		       vector<float> pointingOffsetSigDev = {10,10},
-		       casacore::Bool doPBCorr=true,
-		       casacore::Int tilesize=16, 
-		       casacore::Float paSteps=5.0, 
-		       casacore::Float pbLimit=5e-4,
-		       casacore::Bool usezero=false,
-		       casacore::Bool conjBeams_p=true,
-		       casacore::Bool doublePrecGrid=false):
+		       bool doPBCorr=true,
+		       int tilesize=16, 
+		       float paSteps=5.0, 
+		       float pbLimit=5e-4,
+		       bool usezero=false,
+		       bool conjBeams_p=true,
+		       bool doublePrecGrid=false):
 	AWProjectWBFT(nFacets, cachesize, cfcache, cf, visResampler,
 		      applyPointingOffset, pointingOffsetSigDev,
 		      doPBCorr, tilesize, paSteps, pbLimit, usezero,
@@ -80,17 +80,17 @@ namespace casa
       // from DP to SP image is done.
       //
       virtual casacore::ImageInterface<casacore::Complex>&
-      getImage(casacore::Matrix<casacore::Float>& weights,
-	       casacore::Bool normalize=false);
+      getImage(casacore::Matrix<float>& weights,
+	       bool normalize=false);
 
-      virtual void getWeightImage(casacore::ImageInterface<casacore::Float>& weightImage, casacore::Matrix<casacore::Float>& weights);
+      virtual void getWeightImage(casacore::ImageInterface<float>& weightImage, casacore::Matrix<float>& weights);
 
       virtual casacore::String name() const { return "AWProjectWBFTHPG";};
 
       virtual void resampleDataToGrid(casacore::Array<casacore::Complex>& griddedData,VBStore& vbs,
-				      const VisBuffer2& vb, casacore::Bool& dopsf);
+				      const VisBuffer2& vb, bool& dopsf);
       virtual void resampleDataToGrid(casacore::Array<casacore::DComplex>& griddedData,VBStore& vbs,
-				      const VisBuffer2& vb, casacore::Bool& dopsf);
+				      const VisBuffer2& vb, bool& dopsf);
 
 
       ///re implement the initializetoVis as there is no FFT needed for model on gpu
@@ -98,27 +98,27 @@ namespace casa
 					     std::shared_ptr<SIImageStore> imstore);
 	  
 	  virtual void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,
-				 casacore::Matrix<casacore::Float>& weight,
+				 casacore::Matrix<float>& weight,
 				 const VisBuffer2& vb);
 
       
     protected:
       virtual void setupVBStore(VBStore& vbs,
 			      const vi::VisBuffer2& vb,
-			      const casacore::Matrix<casacore::Float>& imagingweight,
+			      const casacore::Matrix<float>& imagingweight,
 			      const casacore::Cube<casacore::Complex>& visData,
-			      const casacore::Matrix<casacore::Double>& uvw,
-			      const casacore::Cube<casacore::Int>& flagCube,
-			      const casacore::Vector<casacore::Double>& dphase,
-			      const casacore::Bool& doPSF,
-			      const casacore::Vector<casacore::Int> &gridShape);
+			      const casacore::Matrix<double>& uvw,
+			      const casacore::Cube<int>& flagCube,
+			      const casacore::Vector<double>& dphase,
+			      const bool& doPSF,
+			      const casacore::Vector<int> &gridShape);
 	  virtual void findConvFunction(const casacore::ImageInterface<casacore::Complex>& image,
 			  const vi::VisBuffer2& vb);
       virtual void init(const vi::VisBuffer2& vb);
       std::shared_ptr<AWConvFuncHolder> awConvs_p;
     private:
       
-      Bool applyFFT_p;
+      bool applyFFT_p;
     };
   } //# NAMESPACE CASA - END
 };

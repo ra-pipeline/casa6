@@ -68,10 +68,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //---------------------------------------------------------------------- 
   //-------------------- constructors and descructors ---------------------- 
   //---------------------------------------------------------------------- 
-  NewMultiTermFT::NewMultiTermFT(FTMachine *subftm,  Int nterms, Double reffreq)
+  NewMultiTermFT::NewMultiTermFT(FTMachine *subftm,  int nterms, double reffreq)
     :FTMachine(), nterms_p(nterms), donePSF_p(false),doingPSF_p(false),
-     reffreq_p(reffreq), imweights_p(Matrix<Float>(0,0)), machineName_p("NewMultiTermFT"),
-     pblimit_p((Float)1e-04), doWideBandPBCorrection_p(false), cacheDir_p("."), 
+     reffreq_p(reffreq), imweights_p(Matrix<float>(0,0)), machineName_p("NewMultiTermFT"),
+     pblimit_p((float)1e-04), doWideBandPBCorrection_p(false), cacheDir_p("."), 
      donePBTaylor_p(false), useConjBeams_p(true)
   {
     dbg_p=false;
@@ -81,7 +81,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(dbg_p) cout << "MTFT :: constructor with subftm : "<< subftm->name() << ". It can compute residuals : " << canComputeResiduals_p << endl;
     
     subftms_p.resize(2*nterms_p-1);
-    for(uInt termindex=0;termindex<2*nterms_p-1;termindex++)
+    for(unsigned int termindex=0;termindex<2*nterms_p-1;termindex++)
       {
         if(dbg_p) cout << "Creating new FTM of type : " << subftm->name() << endl;
 	subftms_p[termindex].reset(getNewFTM(subftm));
@@ -166,7 +166,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	
 	// Make the list of subftms
 	subftms_p.resize(other.subftms_p.nelements());
-	for (uInt termindex=0;termindex<other.subftms_p.nelements();termindex++)
+	for (unsigned int termindex=0;termindex<other.subftms_p.nelements();termindex++)
 	  {
 	    subftms_p[termindex].reset(getNewFTM(  &(*(other.subftms_p[termindex])) ));
 	    subftms_p[termindex]->setMiscInfo(termindex);
@@ -221,7 +221,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // Multiply the imaging weights by Taylor functions - in place
   // This function MUST be called in ascending Taylor-term order
   // NOTE : Add checks to ensure this.
-  Bool NewMultiTermFT::modifyVisWeights(VisBuffer& vb,uInt thisterm)
+  bool NewMultiTermFT::modifyVisWeights(VisBuffer& vb,unsigned int thisterm)
   {
     {
       
@@ -229,15 +229,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	imweights_p.resize(vb.imagingWeight().shape());
       imweights_p = vb.imagingWeight();
       
-      Float freq=0.0,mulfactor=1.0;
-      Vector<Double> selfreqlist(vb.frequency());
+      float freq=0.0,mulfactor=1.0;
+      Vector<double> selfreqlist(vb.frequency());
       
-      for (Int row=0; row<vb.nRow(); row++)
-	for (Int chn=0; chn<vb.nChannel(); chn++)
+      for (int row=0; row<vb.nRow(); row++)
+	for (int chn=0; chn<vb.nChannel(); chn++)
 	  {
 	    freq = selfreqlist(IPosition(1,chn));
 	    mulfactor = ((freq-reffreq_p)/reffreq_p);
-	    (vb.imagingWeight())(chn,row) *= pow( mulfactor,(Int)thisterm);
+	    (vb.imagingWeight())(chn,row) *= pow( mulfactor,(int)thisterm);
 	    //	      sumwt_p += (vb.imagingWeight())(chn,row);
 	  }
     }
@@ -264,21 +264,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
   
   // Multiply the model visibilities by the Taylor functions - in place.
-  Bool NewMultiTermFT::modifyModelVis(VisBuffer& vb, uInt thisterm)
+  bool NewMultiTermFT::modifyModelVis(VisBuffer& vb, unsigned int thisterm)
   {
-    Float freq=0.0,mulfactor=1.0;
-    Vector<Double> selfreqlist(vb.frequency());
+    float freq=0.0,mulfactor=1.0;
+    Vector<double> selfreqlist(vb.frequency());
     
     // DComplex modcount=0.0;
 
-    for (uInt pol=0; pol< uInt((vb.modelVisCube()).shape()[0]); pol++)
-      for (uInt chn=0; chn< uInt(vb.nChannel()); chn++)
-	for (uInt row=0; row< uInt(vb.nRow()); row++)
+    for (unsigned int pol=0; pol< static_cast<unsigned int>((vb.modelVisCube()).shape()[0]); pol++)
+      for (unsigned int chn=0; chn< static_cast<unsigned int>(vb.nChannel()); chn++)
+	for (unsigned int row=0; row< static_cast<unsigned int>(vb.nRow()); row++)
 	  {
 	    // modcount += ( vb.modelVisCube())(pol,chn,row);
 	    freq = selfreqlist(IPosition(1,chn));
 	    mulfactor = ((freq-reffreq_p)/reffreq_p);
-	    (vb.modelVisCube())(pol,chn,row) *= pow(mulfactor, (Int) thisterm);
+	    (vb.modelVisCube())(pol,chn,row) *= pow(mulfactor, (int) thisterm);
 	  }
     
     // cout << "field : " << vb.fieldId() << " spw : " 
@@ -293,7 +293,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //----------------------  Prediction and De-gridding -----------------------------------
   //---------------------------------------------------------------------------------------------------
   
-  void NewMultiTermFT::initializeToVis(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,PtrBlock<SubImage<Float> *> & modelImageVec, PtrBlock<SubImage<Float> *>& weightImageVec, PtrBlock<SubImage<Float> *>& fluxScaleVec,Block<Matrix<Float> >& weightsVec, const VisBuffer& vb)
+  void NewMultiTermFT::initializeToVis(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,PtrBlock<SubImage<float> *> & modelImageVec, PtrBlock<SubImage<float> *>& weightImageVec, PtrBlock<SubImage<float> *>& fluxScaleVec,Block<Matrix<float> >& weightsVec, const VisBuffer& vb)
   {
     if(dbg_p) cout << "MTFT::initializeToVis " << endl;
     AlwaysAssert(compImageVec.nelements()==nterms_p, AipsError);
@@ -301,7 +301,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     AlwaysAssert(weightImageVec.nelements()==nterms_p, AipsError);
     AlwaysAssert(fluxScaleVec.nelements()==nterms_p, AipsError);
     AlwaysAssert(weightsVec.nelements()==nterms_p, AipsError);
-    Matrix<Float> tempWts;
+    Matrix<float> tempWts;
 
     // Use doWideBandPBCorrection_p to trigger whether or not to do a wideband PB correction before prediction, for the first go ( i.e. simulation )
 
@@ -312,7 +312,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(PSOURCE) cout << "------ model, before de-gridding norm : " << modelImageVec[0]->getAt(psource) << "," << modelImageVec[1]->getAt(psource) << endl;
 
         
-    for(uInt taylor=0;taylor<nterms_p;taylor++)
+    for(unsigned int taylor=0;taylor<nterms_p;taylor++)
       {
 	// Make the sensitivity Image if applicable
 	subftms_p[taylor]->findConvFunction(*(compImageVec[taylor]), vb);
@@ -331,12 +331,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// Model contains only avgPB scaling, but no PB frequency dependence
 	// Divide all terms of the model image by the sensitivity image only (from Taylor0)
 	if (doWideBandPBCorrection_p)
-	  for(uInt taylor=0;taylor<nterms_p;taylor++)
+	  for(unsigned int taylor=0;taylor<nterms_p;taylor++)
 	    {
 	      // Divide by PB  ////// PBWeight
 	      //normalizeImage( *(modelImageVec[taylor]) , weightsVec[0], *(weightImageVec[0]) , false, (Float)pblimit_p, (Int)1);// normtype 1 divides by weightImageVec and ignores wegithsVec
 	      // Divide by sqrt(PB)  ////// PBSQWeight
-	      normalizeImage( *(modelImageVec[taylor]) , weightsVec[0], *(weightImageVec[0]) , false, (Float)pblimit_p, (Int)4);
+	      normalizeImage( *(modelImageVec[taylor]) , weightsVec[0], *(weightImageVec[0]) , false, (float)pblimit_p, (int)4);
 	    }
       }
     else 
@@ -344,13 +344,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	cout << "NewMultiTermFT::inittoVis --> Prediction normalization of model will be wrong....... " << endl;
 	// The model contains avgPB scaling and twice the frequency-dependence of the PB in it. 
 	// Multiply all terms of the model by pbcoeffs_0. Divide TWICE by the wideband PB.
-	for(uInt taylor=0;taylor<nterms_p;taylor++)
+	for(unsigned int taylor=0;taylor<nterms_p;taylor++)
 	  {
-	    normalizeImage( *(modelImageVec[taylor]) , weightsVec[0], *(weightImageVec[0]) , false, (Float)pblimit_p, (Int)3); // normtype 3 multiplies the model image with the pb
+	    normalizeImage( *(modelImageVec[taylor]) , weightsVec[0], *(weightImageVec[0]) , false, (float)pblimit_p, (int)3); // normtype 3 multiplies the model image with the pb
 	  }
 	// Connect pbcoeffs_p to fluxScaleVec. This is where PB Taylor coefficients were put in by the 'iftm'.
 	if(pbcoeffs_p.nelements() != nterms_p) pbcoeffs_p.resize(nterms_p);
-	for(uInt taylor=0;taylor<nterms_p;taylor++)
+	for(unsigned int taylor=0;taylor<nterms_p;taylor++)
 	  { 
 	    pbcoeffs_p[taylor] = &(*(fluxScaleVec[taylor])); 
 	  }
@@ -367,13 +367,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     
     // Convert Stokes planes to correlation planes..
-    for(uInt taylor=0;taylor<nterms_p;taylor++)
+    for(unsigned int taylor=0;taylor<nterms_p;taylor++)
       {
 	stokesToCorrelation( *(modelImageVec[taylor]) , *(compImageVec[taylor]) );
       }
     
     // Call initializeToVis for all sub ftms..
-    for(uInt taylor=0;taylor<nterms_p;taylor++)
+    for(unsigned int taylor=0;taylor<nterms_p;taylor++)
       {
 	subftms_p[taylor]->initializeToVis(*(compImageVec[taylor]),vb);
       }
@@ -385,12 +385,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if( useConjBeams_p == true )
       {
 	
-	for(uInt taylor=0;taylor<nterms_p;taylor++)
+	for(unsigned int taylor=0;taylor<nterms_p;taylor++)
 	  {
 	    //Mulitply by PB  ///// PBWeight
 	    //normalizeImage( *(modelImageVec[taylor]) , weightsVec[0], *(weightImageVec[0]) , false, (Float)pblimit_p, (Int)3); // normtype 3 multiplies the model image with the pb
 	    //Mulitply by sqrt(PB) //// PBSQWeight
-	    normalizeImage( *(modelImageVec[taylor]) , weightsVec[0], *(weightImageVec[0]) , false, (Float)pblimit_p, (Int)5); 
+	    normalizeImage( *(modelImageVec[taylor]) , weightsVec[0], *(weightImageVec[0]) , false, (float)pblimit_p, (int)5); 
 	    
 	  }
       }
@@ -401,9 +401,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	applyWideBandPB( String("multiply") , modelImageVec );
 
 	// Divide by the avg PB 0
-	for(uInt taylor=0;taylor<nterms_p;taylor++)
+	for(unsigned int taylor=0;taylor<nterms_p;taylor++)
 	  {
-	    normalizeImage( *(modelImageVec[taylor]) , weightsVec[0], *(weightImageVec[0]) , false, (Float)pblimit_p, (Int)1);
+	    normalizeImage( *(modelImageVec[taylor]) , weightsVec[0], *(weightImageVec[0]) , false, (float)pblimit_p, (int)1);
 	  }
 
 
@@ -416,7 +416,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
   
   
-  void NewMultiTermFT::get(VisBuffer& vb, Int row)
+  void NewMultiTermFT::get(VisBuffer& vb, int row)
   {
     
     // De-grid the model for the zeroth order Taylor term
@@ -424,7 +424,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Save the model visibilities in a local cube
     modviscube_p.assign( vb.modelVisCube() );
     
-    for(uInt tix=1;tix<nterms_p;tix++) // Only nterms.... not 2nterms-1
+    for(unsigned int tix=1;tix<nterms_p;tix++) // Only nterms.... not 2nterms-1
       {
 	// Reset the model visibilities to zero
 	vb.setModelVisCube(Complex(0.0,0.0));
@@ -443,14 +443,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     if(dbg_p) cout << "MTFT::finalizeToVis for " << nterms_p << " terms "<<endl;
     AlwaysAssert(subftms_p.nelements() >= nterms_p , AipsError);
-    for(uInt taylor=0;taylor<nterms_p;taylor++) subftms_p[taylor]->finalizeToVis();
+    for(unsigned int taylor=0;taylor<nterms_p;taylor++) subftms_p[taylor]->finalizeToVis();
   }
   
   
   //---------------------------------------------------------------------------------------------------
   //----------------------  Calculate Residual Visibilities -------------------------------
   //---------------------------------------------------------------------------------------------------
-  void NewMultiTermFT::ComputeResiduals(VisBuffer &vb, Bool useCorrected)
+  void NewMultiTermFT::ComputeResiduals(VisBuffer &vb, bool useCorrected)
   {
     
     if(subftms_p[0]->canComputeResiduals()) subftms_p[0]->ComputeResiduals(vb,useCorrected);
@@ -462,7 +462,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //----------------------  Gridding --------------------------------------------------------------
   //---------------------------------------------------------------------------------------------------
   
-  void NewMultiTermFT::initializeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec, Block<Matrix<Float> >& weightsVec, const VisBuffer& vb, const Bool dopsf)
+  void NewMultiTermFT::initializeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec, Block<Matrix<float> >& weightsVec, const VisBuffer& vb, const bool dopsf)
   {
     if(dbg_p) cout << "MTFT::initializeToSky with dopsf :  " << dopsf << endl;
     
@@ -481,7 +481,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    if(dbg_p) cout << "MTFT::initializeToSky : resizing to " << nterms_p << " terms" << endl;
 	  }
       }
-    uInt gridnterms=nterms_p;
+    unsigned int gridnterms=nterms_p;
     if(dopsf){ gridnterms=2*nterms_p-1; }
     
     AlwaysAssert(gridnterms <= subftms_p.nelements() , AipsError);
@@ -490,7 +490,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     
     if(dbg_p) cout << "MTFT : Calling subft initializeToSky for " << gridnterms << " terms  " << endl;
-    for(uInt taylor=0;taylor<gridnterms;taylor++) 
+    for(unsigned int taylor=0;taylor<gridnterms;taylor++) 
       {
 	subftms_p[taylor]->initializeToSky(*(compImageVec[taylor]),weightsVec[taylor],vb);
       }
@@ -499,12 +499,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
   
   
-  void NewMultiTermFT::put(VisBuffer& vb, Int row, Bool dopsf, FTMachine::Type type) 
+  void NewMultiTermFT::put(VisBuffer& vb, int row, bool dopsf, FTMachine::Type type) 
   {
     
     subftms_p[0]->put(vb,row,dopsf,type);
     
-    Int gridnterms=nterms_p;
+    int gridnterms=nterms_p;
     if(dopsf==true && donePSF_p==false) 
       {
 	gridnterms=2*nterms_p-1;
@@ -513,7 +513,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     //cout << "  Calling put for " << gridnterms << " terms, nelements :  " << subftms_p.nelements() << "  and dopsf " << dopsf << endl;
     
-    for(Int tix=1;tix<gridnterms;tix++)
+    for(int tix=1;tix<gridnterms;tix++)
       {
 	modifyVisWeights(vb,tix);
 	subftms_p[tix]->put(vb,row,dopsf,type); 
@@ -524,9 +524,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }// end of put
   
   //----------------------------------------------------------------------
-  void NewMultiTermFT::finalizeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec, PtrBlock<SubImage<Float> *> & resImageVec, PtrBlock<SubImage<Float> *>& weightImageVec, PtrBlock<SubImage<Float> *>& fluxScaleVec, Bool dopsf, Block<Matrix<Float> >& weightsVec, const VisBuffer& /*vb*/)
+  void NewMultiTermFT::finalizeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec, PtrBlock<SubImage<float> *> & resImageVec, PtrBlock<SubImage<float> *>& weightImageVec, PtrBlock<SubImage<float> *>& fluxScaleVec, bool dopsf, Block<Matrix<float> >& weightsVec, const VisBuffer& /*vb*/)
   {
-    uInt gridnterms=nterms_p;
+    unsigned int gridnterms=nterms_p;
     if(dopsf==true) { gridnterms=2*nterms_p-1; }
     
     if(dbg_p) cout << "MTFT : finalizeToSky for " << gridnterms << " terms  and dopsf : " << dopsf << endl;
@@ -539,7 +539,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     AlwaysAssert(weightsVec.nelements()==gridnterms, AipsError);
     
     // Collect images and weights from all FTMs
-    for(uInt taylor=0;taylor<gridnterms;taylor++) 
+    for(unsigned int taylor=0;taylor<gridnterms;taylor++) 
       {
 	// Call finalizeToSky for subftm
 	subftms_p[taylor]->finalizeToSky();
@@ -555,10 +555,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //UU    normAvgPBs(weightImageVec);
 
     // Norm by sumwt for PSFs and Residuals.
-    for(uInt taylor=0;taylor<gridnterms;taylor++)
+    for(unsigned int taylor=0;taylor<gridnterms;taylor++)
       {
 	normalizeImage( *(resImageVec[taylor]) , weightsVec[0] , *(weightImageVec[0]) , 
-			dopsf , (Float)pblimit_p, (Int)0);
+			dopsf , (float)pblimit_p, (int)0);
 	
       }// end for taylor  
     
@@ -577,12 +577,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    
 	    // Gather normalized sumweights for the Hessian matrix.
 	    sumweights_p.resize(gridnterms);
-	    for(uInt taylor=0;taylor<gridnterms;taylor++)
+	    for(unsigned int taylor=0;taylor<gridnterms;taylor++)
 	      { sumweights_p[taylor] = weightsVec[taylor]/weightsVec[0]; }
 	    
 	    // Connect pbcoeffs_p to fluxScaleVec. This is where PB Taylor coefficients will end up.
 	    if(pbcoeffs_p.nelements() != nterms_p) pbcoeffs_p.resize(nterms_p);
-	    for(uInt taylor=0;taylor<nterms_p;taylor++)
+	    for(unsigned int taylor=0;taylor<nterms_p;taylor++)
 	      { 
 		pbcoeffs_p[taylor] = &(*(fluxScaleVec[taylor])); 
 	      }
@@ -632,21 +632,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //---------------------------------------------------------------------------------------------------
   //----------------------------------------------------------------------
   void NewMultiTermFT::makeImage(FTMachine::Type type, VisSet& vs,
-				 ImageInterface<Complex>& theImage,  Matrix<Float>& weight) 
+				 ImageInterface<Complex>& theImage,  Matrix<float>& weight) 
   {
     if(dbg_p) cout << "MTFT :: makeImage for taylor 0 only "<< endl;
     subftms_p[0]->makeImage(type, vs, theImage, weight);
   }
   
   // Connect sensitivitymaps_p to weightImages, and normalize all by peak of 0th one. 
-  void NewMultiTermFT::normAvgPBs(PtrBlock<SubImage<Float> *>& weightImageVec)
+  void NewMultiTermFT::normAvgPBs(PtrBlock<SubImage<float> *>& weightImageVec)
   {  
     AlwaysAssert( weightImageVec.nelements() >= nterms_p , AipsError );
-    Matrix<Float> tempMat;
-    Array<Float> tempArr;
+    Matrix<float> tempMat;
+    Array<float> tempArr;
     ( *(weightImageVec[0]) ).get(tempArr,true);
     tempMat.reference(tempArr);
-    Float maxval = max(tempMat);
+    float maxval = max(tempMat);
     
     /*
       if(sensitivitymaps_p.nelements()==0 && weightImageVec.nelements() == 2*nterms_p-1) 
@@ -664,10 +664,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     */
     
     // Normalize weightImageVecs in-place
-    for(uInt taylor=0;taylor<weightImageVec.nelements();taylor++)
+    for(unsigned int taylor=0;taylor<weightImageVec.nelements();taylor++)
       {
 	//cout << "MTFT :: Normalizing wtimg : " << taylor << " by peak of zeroth : " << maxval << endl;
-	weightImageVec[taylor]->copyData( (LatticeExpr<Float>) ( (*(weightImageVec[taylor]))/maxval ) );
+	weightImageVec[taylor]->copyData( (LatticeExpr<float>) ( (*(weightImageVec[taylor]))/maxval ) );
       }
     
   }
@@ -676,12 +676,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //---------------------------------------------------------------------------------------------------
   //------------------------ To / From Records ---------------------------------------------------------
   //---------------------------------------------------------------------------------------------------
-  Bool NewMultiTermFT::toRecord(String& error, RecordInterface& outRec, Bool withImage, const String diskimage) 
+  bool NewMultiTermFT::toRecord(String& error, RecordInterface& outRec, bool withImage, const String diskimage) 
   {
     if(dbg_p) cout << "MTFT :: toRecord for " << nterms_p << endl;
-    Bool retval = true;
+    bool retval = true;
     
-    for(uInt tix=0;tix<nterms_p;tix++)
+    for(unsigned int tix=0;tix<nterms_p;tix++)
       {
 	Record subFTContainer;
 	String elimage="";
@@ -703,10 +703,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
   
   //---------------------------------------------------------------------------------------------------
-  Bool NewMultiTermFT::fromRecord(String& error, const RecordInterface& inRec)
+  bool NewMultiTermFT::fromRecord(String& error, const RecordInterface& inRec)
   {
     if(dbg_p) cout << "MTFT :: fromRecord "<< endl;
-    Bool retval = true;
+    bool retval = true;
     
     //    Record subFTMRec=inRec.asRecord("subftm");
     //  retval = (retval || subftm_p->fromRecord(error, subFTMRec));    
@@ -715,7 +715,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     inRec.get("reffreq",reffreq_p);
     
     subftms_p.resize(nterms_p);
-    for(uInt tix=0;tix<nterms_p;tix++)
+    for(unsigned int tix=0;tix<nterms_p;tix++)
       {
 	Record subFTMRec=inRec.asRecord("subftm_"+casacore::String(casacore::ValueToString(tix)));
 	retval = (retval || subftms_p[tix]->fromRecord(error, subFTMRec));    
@@ -726,10 +726,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
   //---------------------------------------------------------------------------------------------------
   
-  Bool NewMultiTermFT::storeAsImg(String fileName, ImageInterface<Float>& theImg)
+  bool NewMultiTermFT::storeAsImg(String fileName, ImageInterface<float>& theImg)
   {
-    PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), fileName);
-    LatticeExpr<Float> le(theImg);
+    PagedImage<float> tmp(theImg.shape(), theImg.coordinates(), fileName);
+    LatticeExpr<float> le(theImg);
     tmp.copyData(le);
     return true;
   }
@@ -737,29 +737,29 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
   //---------------------------------------------------------------------------------------------------
   // Make pixel-by-pixel matrices from pbcoeffs, (invert), and multiply with the given vector (in place)
-  void NewMultiTermFT::applyWideBandPB(String action, PtrBlock<SubImage<Float> *> &imageVec)
+  void NewMultiTermFT::applyWideBandPB(String action, PtrBlock<SubImage<float> *> &imageVec)
   {
     //readAvgPBs(); // Should read only once.
     AlwaysAssert( pbcoeffs_p.nelements()==nterms_p , AipsError );
     AlwaysAssert( imageVec.nelements()==nterms_p , AipsError );
     
-    Int nX=imageVec[0]->shape()(0);
-    Int nY=imageVec[0]->shape()(1);
-    Int npol=imageVec[0]->shape()(2);
-    Int nchan=imageVec[0]->shape()(3);
+    int nX=imageVec[0]->shape()(0);
+    int nY=imageVec[0]->shape()(1);
+    int npol=imageVec[0]->shape()(2);
+    int nchan=imageVec[0]->shape()(3);
     
     AlwaysAssert(nchan==1,AipsError);
     AlwaysAssert(npol==1,AipsError);
     
-    Double deter=0.0;
-    Matrix<Double> mat( IPosition(2,nterms_p,nterms_p) );
-    Matrix<Double> invmat( IPosition(2,nterms_p,nterms_p) );
+    double deter=0.0;
+    Matrix<double> mat( IPosition(2,nterms_p,nterms_p) );
+    Matrix<double> invmat( IPosition(2,nterms_p,nterms_p) );
 
     mat.set(0.0);
     invmat.set(0.0);
 
     // Go over all pixels for which coeffPB_0 is above pblimit_p
-    Vector<Float> pbvec(nterms_p), invec(nterms_p), outvec(nterms_p);
+    Vector<float> pbvec(nterms_p), invec(nterms_p), outvec(nterms_p);
     IPosition tip(4,0,0,0,0);
     for(tip[0]=0;tip[0]<nX;tip[0]++)
       {
@@ -769,9 +769,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    if(fabs(pbcoeffs_p[0]->getAt(tip)) > pblimit_p )
 	      {
 		// Fill in the single-pixel Hessian, and RHS and LHS vectors
-		for(uInt taylor1=0;taylor1<nterms_p;taylor1++)
+		for(unsigned int taylor1=0;taylor1<nterms_p;taylor1++)
 		  {
-		    for(uInt taylor2=0;taylor2<=taylor1;taylor2++)
+		    for(unsigned int taylor2=0;taylor2<=taylor1;taylor2++)
 		      {
 			mat(taylor1,taylor2) = (pbcoeffs_p[ taylor1 - taylor2 ])->getAt(tip);
 		      }
@@ -801,10 +801,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  }
 	
 		// Multiply invhess_p by RHS and fill in LHS vector
-		for(uInt taylor1=0;taylor1<nterms_p;taylor1++)
+		for(unsigned int taylor1=0;taylor1<nterms_p;taylor1++)
 		  {
 		    outvec[taylor1]=0.0;
-		    for(uInt taylor2=0;taylor2<nterms_p;taylor2++)
+		    for(unsigned int taylor2=0;taylor2<nterms_p;taylor2++)
 		      {
 			if( action == String("divide") )
 			  {
@@ -825,15 +825,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		*/
 		
 		// Put the solution into the residual images.
-		for(uInt taylor=0;taylor<nterms_p;taylor++)
+		for(unsigned int taylor=0;taylor<nterms_p;taylor++)
 		  imageVec[taylor]->putAt(outvec[taylor], tip);
 		
 	      }// if larger than pblimit
 	    else // if smaller than pblimit
 	      {
 		// Put 0.0 into the residual images for un-normalizable parts
-		for(uInt taylor=0;taylor<nterms_p;taylor++)
-		  imageVec[taylor]->putAt((Float)0.0, tip);
+		for(unsigned int taylor=0;taylor<nterms_p;taylor++)
+		  imageVec[taylor]->putAt((float)0.0, tip);
 	      }
 	    
 	  }//end of for y
@@ -933,12 +933,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //---------------------------------------------------------------------------------------------------
   // Use sumwts to make a Hessian, invert it, apply to weight images, fill in pbcoeffs_p
   // This should get called only once, while making PSFs, when there are 2n-1 terms.
-  void NewMultiTermFT::calculateTaylorPBs(PtrBlock<SubImage<Float> *> & weightImageVec)
+  void NewMultiTermFT::calculateTaylorPBs(PtrBlock<SubImage<float> *> & weightImageVec)
   {
 
     AlwaysAssert( weightImageVec.nelements() == 2*nterms_p-1 , AipsError );
 
-	for(uInt taylor=0;taylor<2*nterms_p-1;taylor++)
+	for(unsigned int taylor=0;taylor<2*nterms_p-1;taylor++)
 	  {
 	    storeImg( cacheDir_p+"/sensitivityPB_"+casacore::String(casacore::ValueToString(taylor)) , *weightImageVec[taylor] );
 	  }
@@ -948,22 +948,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	AlwaysAssert( pbcoeffs_p.nelements()==nterms_p, AipsError );
 	AlwaysAssert( sumweights_p.nelements()==2*nterms_p-1, AipsError );
 	
-	Int npol=weightImageVec[0]->shape()(2);
-	Int nchan=weightImageVec[0]->shape()(3);
+	int npol=weightImageVec[0]->shape()(2);
+	int nchan=weightImageVec[0]->shape()(3);
 	
 	AlwaysAssert(nchan==1,AipsError);
 	AlwaysAssert(npol==1,AipsError);
 	
-	Double deter=0.0;
+	double deter=0.0;
 	hess_p.resize(IPosition(2,nterms_p,nterms_p) );
 	invhess_p.resize(IPosition(2,nterms_p,nterms_p) );
 	
 	// Fill  hess_p from sumweights_p;
-	for(uInt taylor1=0;taylor1<nterms_p;taylor1++)
+	for(unsigned int taylor1=0;taylor1<nterms_p;taylor1++)
 	  {
-	    for(uInt taylor2=0;taylor2<nterms_p;taylor2++)
+	    for(unsigned int taylor2=0;taylor2<nterms_p;taylor2++)
 	      {
-		hess_p(taylor1,taylor2) = (Double)( (sumweights_p[taylor1+taylor2])(0,0) );
+		hess_p(taylor1,taylor2) = (double)( (sumweights_p[taylor1+taylor2])(0,0) );
 	      }// for taylor2
 	  }// for taylor1
 	cout << "Hessian : " << hess_p << endl;
@@ -1001,9 +1001,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return;
   }
 
-  void NewMultiTermFT::multiplyHMatrix( Matrix<Double> &hmat, 
-					PtrBlock<SubImage<Float>* > &invec, 
-					PtrBlock<SubImage<Float>* > &outvec,
+  void NewMultiTermFT::multiplyHMatrix( Matrix<double> &hmat, 
+					PtrBlock<SubImage<float>* > &invec, 
+					PtrBlock<SubImage<float>* > &outvec,
 					String saveImagePrefix )
   {
     AlwaysAssert( hmat.shape().nelements()==2 && 
@@ -1012,15 +1012,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     AlwaysAssert( invec.nelements() >= nterms_p , AipsError );
     AlwaysAssert( outvec.nelements() >= nterms_p, AipsError );
 
-    for(uInt taylor1=0;taylor1<nterms_p;taylor1++)
+    for(unsigned int taylor1=0;taylor1<nterms_p;taylor1++)
       {
 	LatticeExprNode len(0.0);
-	for(uInt taylor2=0;taylor2<nterms_p;taylor2++)
+	for(unsigned int taylor2=0;taylor2<nterms_p;taylor2++)
 	  {
 	    len = len + LatticeExprNode(hmat(taylor1,taylor2) * (*(invec[taylor2])) );
 	  } // for taylor2
 	
-	outvec[taylor1]->copyData(LatticeExpr<Float> (iif( abs(len)<pblimit_p*pblimit_p , 0.0 , len   )) );
+	outvec[taylor1]->copyData(LatticeExpr<float> (iif( abs(len)<pblimit_p*pblimit_p , 0.0 , len   )) );
 
 	if( saveImagePrefix.length() > 0 )
 	  {

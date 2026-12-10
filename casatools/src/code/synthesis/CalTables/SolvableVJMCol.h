@@ -79,14 +79,14 @@ class ROSolvableVisJonesMCol : public ROTimeVarVisJonesMCol
   virtual ~ROSolvableVisJonesMCol() {};
 
   // Read-only column accessors
-  const casacore::ScalarColumn<casacore::Bool>& totalSolnOk() const {return totalSolnOk_p;};
-  const casacore::ScalarColumn<casacore::Float>& totalFit() const {return totalFit_p;};
-  const casacore::ScalarColumn<casacore::Float>& totalFitWgt() const {return totalFitWgt_p;};
-  const casacore::ArrayColumn<casacore::Bool>& solnOk() const {return solnOk_p;};
-  const casacore::ArrayColumn<casacore::Float>& fit() const {return fit_p;};
-  const casacore::ArrayColumn<casacore::Float>& fitWgt() const {return fitWgt_p;};
-  const casacore::ArrayColumn<casacore::Bool>& flag() const {return flag_p;};
-  const casacore::ArrayColumn<casacore::Float>& snr() const {return snr_p;};
+  const casacore::ScalarColumn<bool>& totalSolnOk() const {return totalSolnOk_p;};
+  const casacore::ScalarColumn<float>& totalFit() const {return totalFit_p;};
+  const casacore::ScalarColumn<float>& totalFitWgt() const {return totalFitWgt_p;};
+  const casacore::ArrayColumn<bool>& solnOk() const {return solnOk_p;};
+  const casacore::ArrayColumn<float>& fit() const {return fit_p;};
+  const casacore::ArrayColumn<float>& fitWgt() const {return fitWgt_p;};
+  const casacore::ArrayColumn<bool>& flag() const {return flag_p;};
+  const casacore::ArrayColumn<float>& snr() const {return snr_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -99,14 +99,14 @@ class ROSolvableVisJonesMCol : public ROTimeVarVisJonesMCol
   ROSolvableVisJonesMCol& operator= (const ROSolvableVisJonesMCol&);
 
   // Private column accessors
-  casacore::ScalarColumn<casacore::Bool> totalSolnOk_p;
-  casacore::ScalarColumn<casacore::Float> totalFit_p;
-  casacore::ScalarColumn<casacore::Float> totalFitWgt_p;
-  casacore::ArrayColumn<casacore::Bool> solnOk_p;
-  casacore::ArrayColumn<casacore::Float> fit_p;
-  casacore::ArrayColumn<casacore::Float> fitWgt_p;
-  casacore::ArrayColumn<casacore::Bool> flag_p;
-  casacore::ArrayColumn<casacore::Float> snr_p;
+  casacore::ScalarColumn<bool> totalSolnOk_p;
+  casacore::ScalarColumn<float> totalFit_p;
+  casacore::ScalarColumn<float> totalFitWgt_p;
+  casacore::ArrayColumn<bool> solnOk_p;
+  casacore::ArrayColumn<float> fit_p;
+  casacore::ArrayColumn<float> fitWgt_p;
+  casacore::ArrayColumn<bool> flag_p;
+  casacore::ArrayColumn<float> snr_p;
 };
 
 // <summary> 
@@ -154,14 +154,14 @@ class SolvableVisJonesMCol : public TimeVarVisJonesMCol
   virtual ~SolvableVisJonesMCol() {};
 
   // Read-write column accessors
-  casacore::ScalarColumn<casacore::Bool>& totalSolnOk() {return totalSolnOk_p;};
-  casacore::ScalarColumn<casacore::Float>& totalFit() {return totalFit_p;};
-  casacore::ScalarColumn<casacore::Float>& totalFitWgt() {return totalFitWgt_p;};
-  casacore::ArrayColumn<casacore::Bool>& solnOk() {return solnOk_p;};
-  casacore::ArrayColumn<casacore::Float>& fit() {return fit_p;};
-  casacore::ArrayColumn<casacore::Float>& fitWgt() {return fitWgt_p;};
-  casacore::ArrayColumn<casacore::Bool>& flag() {return flag_p;};
-  casacore::ArrayColumn<casacore::Float>& snr() {return snr_p;};
+  casacore::ScalarColumn<bool>& totalSolnOk() {return totalSolnOk_p;};
+  casacore::ScalarColumn<float>& totalFit() {return totalFit_p;};
+  casacore::ScalarColumn<float>& totalFitWgt() {return totalFitWgt_p;};
+  casacore::ArrayColumn<bool>& solnOk() {return solnOk_p;};
+  casacore::ArrayColumn<float>& fit() {return fit_p;};
+  casacore::ArrayColumn<float>& fitWgt() {return fitWgt_p;};
+  casacore::ArrayColumn<bool>& flag() {return flag_p;};
+  casacore::ArrayColumn<float>& snr() {return snr_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -174,14 +174,14 @@ class SolvableVisJonesMCol : public TimeVarVisJonesMCol
   SolvableVisJonesMCol& operator= (const SolvableVisJonesMCol&);
 
   // Private column accessors
-  casacore::ScalarColumn<casacore::Bool> totalSolnOk_p;
-  casacore::ScalarColumn<casacore::Float> totalFit_p;
-  casacore::ScalarColumn<casacore::Float> totalFitWgt_p;
-  casacore::ArrayColumn<casacore::Bool> solnOk_p;
-  casacore::ArrayColumn<casacore::Float> fit_p;
-  casacore::ArrayColumn<casacore::Float> fitWgt_p;
-  casacore::ArrayColumn<casacore::Bool> flag_p;
-  casacore::ArrayColumn<casacore::Float> snr_p;
+  casacore::ScalarColumn<bool> totalSolnOk_p;
+  casacore::ScalarColumn<float> totalFit_p;
+  casacore::ScalarColumn<float> totalFitWgt_p;
+  casacore::ArrayColumn<bool> solnOk_p;
+  casacore::ArrayColumn<float> fit_p;
+  casacore::ArrayColumn<float> fitWgt_p;
+  casacore::ArrayColumn<bool> flag_p;
+  casacore::ArrayColumn<float> snr_p;
 };
 
 // <summary> 

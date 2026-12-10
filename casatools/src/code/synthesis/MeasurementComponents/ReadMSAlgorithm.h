@@ -59,7 +59,7 @@ class ReadMSAlgorithm : public Algorithm {
   //casacore::Int          msid;
   casacore::String       myName;
   casacore::String       msName;
-  casacore::Int         status;
+  int         status;
   //casacore::Int cache_p;
 
   // Read the MSset

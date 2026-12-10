@@ -42,14 +42,14 @@ namespace casac {
 static void
 get_statistics_1d(casacore::Record &result, 
                   const std::string keyname,
-                  const casacore::Vector<casacore::Float> data_float)
+                  const casacore::Vector<float> data_float)
 {   
     unsigned long number_of_values = data_float.nelements();
            
-    casacore::ArrayLattice<casacore::Float> al(data_float);
+    casacore::ArrayLattice<float> al(data_float);
     
-    casacore::SubLattice<casacore::Float> sl(al);
-    casacore::LatticeStatistics<casacore::Float> ls(sl);
+    casacore::SubLattice<float> sl(al);
+    casacore::LatticeStatistics<float> ls(sl);
     
     struct {
         casacore::LatticeStatsBase::StatisticsTypes type;
@@ -74,7 +74,7 @@ get_statistics_1d(casacore::Record &result,
     casacore::Record rec;
     
     for (unsigned i = 0 ; i < sizeof(stats_types) / sizeof(*stats_types); i++) {
-        casacore::Array<casacore::Double> the_stats;
+        casacore::Array<double> the_stats;
         ls.getStatistic(the_stats, stats_types[i].type);
       
         if (0) cout << stats_types[i].descr << " [" 
@@ -83,7 +83,7 @@ get_statistics_1d(casacore::Record &result,
                    the_stats(casacore::IPosition(1, 0)));
     }
     
-    rec.define("npts", (casacore::Double) number_of_values);
+    rec.define("npts", (double) number_of_values);
 
     result.defineRecord(keyname, rec);
 
@@ -126,8 +126,8 @@ reform_array(casacore::TableColumn &rotc,
 
 static
 void
-apply_flags(casacore::Vector<casacore::Float> &v,
-            const casacore::Vector<casacore::Bool> flags)
+apply_flags(casacore::Vector<float> &v,
+            const casacore::Vector<bool> flags)
 {
     casacore::IPosition unflagged(1);
     casacore::IPosition indx(1);
@@ -149,7 +149,7 @@ apply_flags(casacore::Vector<casacore::Float> &v,
 template <class T>
 casacore::Record
 Statistics<T>::get_stats(const casacore::Vector<T> v,
-                         const casacore::Vector<casacore::Bool> flags,
+                         const casacore::Vector<bool> flags,
                          const std::string &column,
                          bool &supported)
 {
@@ -162,7 +162,7 @@ Statistics<T>::get_stats(const casacore::Vector<T> v,
     casacore::Record result;
     if (supported) {
 
-        casacore::Vector<casacore::Float> data_float(v.shape());
+        casacore::Vector<float> data_float(v.shape());
 
         casacore::IPosition indx(1);
 
@@ -190,7 +190,7 @@ Statistics<T>::get_stats(const casacore::Vector<T> v,
           bool &supported)
 {
   return get_stats(v, 
-                   casacore::Vector<casacore::Bool>(v.nelements(), false),
+                   casacore::Vector<bool>(v.nelements(), false),
                    column, 
                    supported);
 }
@@ -199,7 +199,7 @@ Statistics<T>::get_stats(const casacore::Vector<T> v,
 template<class T>
 casacore::Record
 Statistics<T>::get_stats_complex(const casacore::Vector<casacore::Complex> v,
-                                 const casacore::Vector<casacore::Bool> flags,
+                                 const casacore::Vector<bool> flags,
                                  const std::string &column,
                                  bool &supported,
                                  const std::string complex_value)
@@ -221,7 +221,7 @@ Statistics<T>::get_stats_complex(const casacore::Vector<casacore::Complex> v,
     
     if (supported) {
 
-      casacore::Vector<casacore::Float> data_float(v.shape());
+      casacore::Vector<float> data_float(v.shape());
 
       casacore::IPosition indx(1);
 
@@ -274,7 +274,7 @@ Statistics<T>::get_stats_complex(const casacore::Vector<casacore::Complex> v,
                                  const std::string complex_value)
 {
   return get_stats_complex(v, 
-                           casacore::Vector<casacore::Bool>(v.nelements(), false),
+                           casacore::Vector<bool>(v.nelements(), false),
                            column,
                            supported,
                            complex_value);
@@ -295,7 +295,7 @@ get_stats_array_table(const casacore::Table &t,
     casacore::Matrix<T> v = ro_col.getColumn();
 
     result = Statistics<T>::get_stats_array(v,
-                                            casacore::Vector<casacore::Bool>(v.shape()(1), false),
+                                            casacore::Vector<bool>(v.shape()(1), false),
                                             column,
                                             supported);
 
@@ -305,7 +305,7 @@ get_stats_array_table(const casacore::Table &t,
 template <class T>
 casacore::Record
 Statistics<T>::get_stats_array(const casacore::Matrix<T> v,
-                               const casacore::Vector<casacore::Bool> flags,
+                               const casacore::Vector<bool> flags,
                                const std::string &column,
                                bool &)
 {
@@ -318,7 +318,7 @@ Statistics<T>::get_stats_array(const casacore::Matrix<T> v,
       throw casacore::AipsError(ss.str());
     }
 
-    casacore::Vector<casacore::Float> data_float(casacore::IPosition(1, v.shape()(1)));
+    casacore::Vector<float> data_float(casacore::IPosition(1, v.shape()(1)));
 
     casacore::IPosition indx(2);
 
@@ -435,29 +435,29 @@ Statistics<T>::get_statistics(const casacore::Table &table,
            compute statistics for each index
         */
         if (dt1 == casacore::TpDouble) {
-            get_stats_array_table<casacore::Double>(table, result, column, supported);
+            get_stats_array_table<double>(table, result, column, supported);
         }
         else if (dt1 == casacore::TpFloat) {
-            get_stats_array_table<casacore::Float>(table, result, column, supported);
+            get_stats_array_table<float>(table, result, column, supported);
         }
     }
     else {
       /* Scalar or multi-dimensional array */
 
       if (dt1 == casacore::TpBool) {
-        result = Statistics<casacore::Bool>::get_stats(reform_array<casacore::Bool>(rotc, table, column, supported),
+        result = Statistics<bool>::get_stats(reform_array<bool>(rotc, table, column, supported),
                                  column, supported);
       }
       else if (dt1 == casacore::TpInt) {
-        result = Statistics<casacore::Int>::get_stats(reform_array<casacore::Int>(rotc, table, column, supported),
+        result = Statistics<int>::get_stats(reform_array<int>(rotc, table, column, supported),
                                 column, supported);
       }
       else if (dt1 == casacore::TpFloat) {
-        result = Statistics<casacore::Float>::get_stats(reform_array<casacore::Float>(rotc, table, column, supported),
+        result = Statistics<float>::get_stats(reform_array<float>(rotc, table, column, supported),
                                   column, supported);
       }
       else if (dt1 == casacore::TpDouble) {
-        result = Statistics<casacore::Double>::get_stats(reform_array<casacore::Double>(rotc, table, column, supported),
+        result = Statistics<double>::get_stats(reform_array<double>(rotc, table, column, supported),
                                    column, supported);
       }
       else if (dt1 == casacore::TpComplex) {

@@ -89,36 +89,36 @@ class MSCleanImageSkyModel : public CleanImageSkyModel {
 public:
 
   // Create a MSCleanImageSkyModel with nScales, we figure out what they are
-  MSCleanImageSkyModel(const casacore::Int nscales, const casacore::Int stoplargenegatives=2,
-			 const casacore::Int stoppointmode=-1, const casacore::Float smallScaleBias=0.6);
+  MSCleanImageSkyModel(const int nscales, const int stoplargenegatives=2,
+			 const int stoppointmode=-1, const float smallScaleBias=0.6);
 
   // Create a MSCleanImageSkyModel, you provide the scale sizes, IN PIXELS
   // for example:  casacore::Vector<casacore::Float> scales(4); scales(0) = 0.0;  scales(1) = 3.0;  
   // scales(2) = 10.0;  scales(3) = 30.0; 
-  MSCleanImageSkyModel(const casacore::Vector<casacore::Float>& useScaleSize, const casacore::Int stoplargenegatives=2,
-			 const casacore::Int stoppointmode=-1, const casacore::Float smallScaleBias=0.6);
+  MSCleanImageSkyModel(const casacore::Vector<float>& useScaleSize, const int stoplargenegatives=2,
+			 const int stoppointmode=-1, const float smallScaleBias=0.6);
  
   // destructor
   ~MSCleanImageSkyModel();
 
   // Solve for this SkyModel
-  virtual casacore::Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
 private:
   enum Scale_Method{NSCALES, USERVECTOR};
   Scale_Method method_p;
 
-  casacore::Int nscales_p;
-  casacore::Vector<casacore::Float> userScaleSizes_p;
+  int nscales_p;
+  casacore::Vector<float> userScaleSizes_p;
   // parameter to stop the cycle (for the first N cycles) if you get a 
   // negative on the largest scale;
   // To disable, use < 0
-  casacore::Int stopLargeNegatives_p;
+  int stopLargeNegatives_p;
 
   // parameter which stops the cycle if you hit the smallest scale this many
   // consecutive times; if < 0, don't stop for this
-  casacore::Int stopPointMode_p;
-  casacore::Float smallScaleBias_p; 
+  int stopPointMode_p;
+  float smallScaleBias_p; 
 
   //casacore::LatticeCleanProgress  *progress_p;
 

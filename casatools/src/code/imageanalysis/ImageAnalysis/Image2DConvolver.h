@@ -99,7 +99,7 @@ public:
     Image2DConvolver(
         const SPCIIT image, const casacore::Record *const &regionPtr,
         const casacore::String& mask, const casacore::String& outname,
-        const casacore::Bool overwrite
+        const bool overwrite
     );
     
     Image2DConvolver(const Image2DConvolver<T> &other) = delete;
@@ -117,17 +117,17 @@ public:
         const casacore::Quantity& minor, const casacore::Quantity& pa
     );
 
-    void setScale(casacore::Double d) { _scale = d; }
+    void setScale(double d) { _scale = d; }
 
-    void setAxes(const std::pair<casacore::uInt, casacore::uInt>& axes);
+    void setAxes(const std::pair<unsigned int, unsigned int>& axes);
 
-    void setTargetRes(casacore::Bool b) { _targetres = b; }
+    void setTargetRes(bool b) { _targetres = b; }
 
     casacore::String getClass() const { return CLASS_NAME; }
 
     // if true, do not log certain info/warning messages which would normally
     // be logged during convolution
-    void setSuppressWarnings(casacore::Bool b) { _suppressWarnings = b; }
+    void setSuppressWarnings(bool b) { _suppressWarnings = b; }
 
 protected:
 
@@ -139,15 +139,15 @@ protected:
         return std::vector<casacore::Coordinate::Type>();
     }
 
-    inline casacore::Bool _supportsMultipleRegions() const {return true;}
+    inline bool _supportsMultipleRegions() const {return true;}
 
 private:
     casacore::VectorKernel::KernelTypes _type;
-    casacore::Double _scale;
+    double _scale;
     casacore::Quantity _major, _minor, _pa;
     casacore::IPosition _axes;
-    casacore::Bool _targetres = casacore::False;
-    casacore::Bool _suppressWarnings = casacore::False;
+    bool _targetres = false;
+    bool _suppressWarnings = false;
 
     void _checkKernelParameters(
         casacore::VectorKernel::KernelTypes kernelType,
@@ -160,51 +160,51 @@ private:
     ) const;
 
     // returns the value by which pixel values will be scaled
-    Double _dealWithRestoringBeam (
+    double _dealWithRestoringBeam (
         casacore::String& brightnessUnitOut, casacore::GaussianBeam& beamOut,
-        const casacore::Array<Double>& kernelArray, Double kernelVolume,
+        const casacore::Array<double>& kernelArray, double kernelVolume,
         const casacore::VectorKernel::KernelTypes kernelType,
         const casacore::Vector<casacore::Quantity>& parameters,
         const casacore::CoordinateSystem& cSys,
         const casacore::GaussianBeam& beamIn,
-        const casacore::Unit& brightnessUnit, casacore::Bool emitMessage
+        const casacore::Unit& brightnessUnit, bool emitMessage
     ) const;
 
     void _doMultipleBeams(
-        ImageInfo& iiOut, Double& kernelVolume, SPIIT imageOut,
-        String& brightnessUnitOut, GaussianBeam& beamOut, Double factor1,
+        ImageInfo& iiOut, double& kernelVolume, SPIIT imageOut,
+        String& brightnessUnitOut, GaussianBeam& beamOut, double factor1,
         const ImageInterface<T>& imageIn, const std::vector<Quantity>& originalParms,
-        std::vector<Quantity>& kernelParms, Array<Double>& kernel,
-        VectorKernel::KernelTypes kernelType, Bool logFactors, Double pixelArea
+        std::vector<Quantity>& kernelParms, Array<double>& kernel,
+        VectorKernel::KernelTypes kernelType, bool logFactors, double pixelArea
     ) const;
 
     // The kernel is currently always real-valued, so make it Double at this
     // point to avoid unnecessary templating issues if the image has is
     // complex valued
     void _doSingleBeam(
-        ImageInfo& iiOut, Double& kernelVolume, std::vector<Quantity>& kernelParms,
-        Array<Double>& kernel, String& brightnessUnitOut, GaussianBeam& beamOut,
+        ImageInfo& iiOut, double& kernelVolume, std::vector<Quantity>& kernelParms,
+        Array<double>& kernel, String& brightnessUnitOut, GaussianBeam& beamOut,
         SPIIT imageOut, const ImageInterface<T>& imageIn,
         const std::vector<Quantity>& originalParms,
-        VectorKernel::KernelTypes kernelType, Bool logFactors, Double factor1,
-        Double pixelArea
+        VectorKernel::KernelTypes kernelType, bool logFactors, double factor1,
+        double pixelArea
     ) const;
 
-    Double _fillKernel (
-        casacore::Matrix<Double>& kernelMatrix,
+    double _fillKernel (
+        casacore::Matrix<double>& kernelMatrix,
         casacore::VectorKernel::KernelTypes kernelType,
         const casacore::IPosition& kernelShape,
-        const casacore::Vector<casacore::Double>& parameters
+        const casacore::Vector<double>& parameters
     ) const;
 
     void _fillGaussian(
-        Double& maxVal, Double& volume, casacore::Matrix<Double>& pixels,
-        Double height, Double xCentre, Double yCentre,
-        Double majorAxis, Double ratio, Double positionAngle
+        double& maxVal, double& volume, casacore::Matrix<double>& pixels,
+        double height, double xCentre, double yCentre,
+        double majorAxis, double ratio, double positionAngle
     ) const;
 
-    Double _makeKernel(
-        casacore::Array<Double>& kernel,
+    double _makeKernel(
+        casacore::Array<double>& kernel,
         casacore::VectorKernel::KernelTypes kernelType,
         const std::vector<casacore::Quantity>& parameters,
         const casacore::ImageInterface<T>& inImage
@@ -212,12 +212,12 @@ private:
 
     casacore::IPosition _shapeOfKernel(
         const casacore::VectorKernel::KernelTypes kernelType,
-        const casacore::Vector<casacore::Double>& parameters,
-        const casacore::uInt ndim
+        const casacore::Vector<double>& parameters,
+        const unsigned int ndim
     ) const;
 
-    casacore::uInt _sizeOfGaussian(
-        const casacore::Double width, const casacore::Double nSigma
+    unsigned int _sizeOfGaussian(
+        const double width, const double nSigma
     ) const;
 
     std::vector<casacore::Quantity> _getConvolvingBeamForTargetResolution(

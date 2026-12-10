@@ -90,25 +90,25 @@ public:
 	casacore::String getClass() const { return CLASS_NAME; }
 
 	// set cursor axes
-	void setAxes(const std::vector<casacore::uInt>& axes) { _axes = axes; };
+	void setAxes(const std::vector<unsigned int>& axes) { _axes = axes; };
 
 	// should the histogram be cumulative
-	void setCumulative(casacore::Bool b) { _cumulative = b; }
+	void setCumulative(bool b) { _cumulative = b; }
 
 	// If true, force the storage lattice to be written to disk.
-	void setDisk(casacore::Bool b) { _disk = b; }
+	void setDisk(bool b) { _disk = b; }
 
 	// If true, the counts should be returned as log10 of the actual counts
-	void setDoLog10(casacore::Bool b) { _doLog10 = b; }
+	void setDoLog10(bool b) { _doLog10 = b; }
 
 	// set include range
 	void setIncludeRange(const std::vector<double>& r) { _includeRange = r; }
 
 	// If true list stats to logger
-	void setListStats(casacore::Bool b) { _listStats = b; }
+	void setListStats(bool b) { _listStats = b; }
 
 	// set number of bins
-	void setNBins(casacore::uInt n) { _nbins = n; }
+	void setNBins(unsigned int n) { _nbins = n; }
 
 protected:
 
@@ -120,15 +120,15 @@ protected:
     	return std::vector<casacore::Coordinate::Type>();
     }
 
-    inline casacore::Bool _supportsMultipleRegions() const {return true;}
+    inline bool _supportsMultipleRegions() const {return true;}
 
 private:
-    casacore::Bool _disk = false;
-    casacore::Bool _cumulative = false;
-    casacore::Bool _listStats = false;
-    casacore::Bool _doLog10 = false;
-    std::vector<casacore::uInt> _axes;
-    casacore::uInt _nbins = 25;
+    bool _disk = false;
+    bool _cumulative = false;
+    bool _listStats = false;
+    bool _doLog10 = false;
+    std::vector<unsigned int> _axes;
+    unsigned int _nbins = 25;
     std::vector<double> _includeRange;
 
 };

@@ -98,22 +98,22 @@ public:
 
 // Set the required field Ids
    void setField(const casacore::String& field);
-   void setFields(const casacore::Vector<casacore::Int>& fieldIds);
+   void setFields(const casacore::Vector<int>& fieldIds);
 
 // Set the channels to use in the fit
    void setFitSpw(const casacore::String& fitspw);
    void setSubSpw(const casacore::String& subspw);
 // Set the required spws (ddids)
-   void setDataDescriptionIds(const casacore::Vector<casacore::Int>& ddIds);
+   void setDataDescriptionIds(const casacore::Vector<int>& ddIds);
 
 // Set the solution interval in seconds, the value zero implies scan averaging
-   void setSolutionInterval(casacore::Float solInt);
+   void setSolutionInterval(float solInt);
 
 // Set the solution interval in seconds, the value zero implies scan averaging
    void setSolutionInterval(casacore::String solInt);
 
 // Set the order of the fit (1=linear)
-   void setOrder(casacore::Int order);
+   void setOrder(int order);
 
 // Set the processing mode: subtract, model or replace
    void setMode(const casacore::String& mode);
@@ -126,21 +126,21 @@ private:
 // Pointer to MS
    casacore::MeasurementSet* ms_p;
 // DataDescription Ids to process
-   casacore::Vector<casacore::Int> itsDDIds;
+   casacore::Vector<int> itsDDIds;
 // Field Ids to process
-   casacore::Vector<casacore::Int> itsFieldIds;
+   casacore::Vector<int> itsFieldIds;
 // Channels to use in fit
-   casacore::Matrix<casacore::Int> itsFitChans;
+   casacore::Matrix<int> itsFitChans;
 // Channels to subtract from
-   casacore::Matrix<casacore::Int> itsSubChans;
+   casacore::Matrix<int> itsSubChans;
 // Solution interval for fit
-   casacore::Float itsSolInt;
+   float itsSolInt;
 // Order of the fit
-   casacore::Int itsOrder;
+   int itsOrder;
 // Processing mode
    casacore::String itsMode;
 // Number of spws
-   casacore::Int nSpw_;
+   int nSpw_;
 
 
 };

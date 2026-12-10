@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <string>
 #include <sstream>
 //# FlagAgentSummary.cc: This file contains the implementation of the FlagAgentSummary class.
@@ -240,8 +241,8 @@ FlagAgentSummary::preProcessBuffer(const vi::VisBuffer2 &visBuffer)
     // Read in channel-frequencies.
     // RVU : I'm not sure if this should go here, or in the FlagDataHandler so that all agents get it.
     if (spwChannelCounts) {
-        Vector<Double> flist(visBuffer.getFrequencies(0,MFrequency::TOPO));
-        for(Int i=0;i<(Int) flist.nelements();i++)
+        Vector<double> flist(visBuffer.getFrequencies(0,MFrequency::TOPO));
+        for(int i=0;i<(int) flist.nelements();i++)
             frequencyList[spw].push_back(flist[i]);
     }
 
@@ -265,10 +266,10 @@ FlagAgentSummary::preProcessBuffer(const vi::VisBuffer2 &visBuffer)
 
 bool
 FlagAgentSummary::computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &flags,
-                                  uInt row)
+                                  unsigned int row)
 {
-    const Int antenna1 = visBuffer.antenna1()[row];
-    const Int antenna2 = visBuffer.antenna2()[row];
+    const int antenna1 = visBuffer.antenna1()[row];
+    const int antenna2 = visBuffer.antenna2()[row];
     const auto antenna1Name = flagDataHandler_p->antennaNames_p->operator()(antenna1);
     const auto antenna2Name = flagDataHandler_p->antennaNames_p->operator()(antenna2);
 
@@ -277,21 +278,21 @@ FlagAgentSummary::computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &f
     const auto scan_str = std::to_string(scan);
 
     // Compute totals
-    Int nChannels, nRows;
+    int nChannels, nRows;
     flags.shape(nChannels,nRows);
-    const vector< vector<uInt> > polarizations = flags.getSelectedCorrelations();
-    const Int nPolarizations = polarizations.size();
-    const uInt64 rowTotal = nChannels*nPolarizations;
+    const vector< vector<unsigned int> > polarizations = flags.getSelectedCorrelations();
+    const int nPolarizations = polarizations.size();
+    const std::uint64_t rowTotal = nChannels*nPolarizations;
 
     // Initialize polarization counts
-    Int pol_i = 0;;
-    vector<uInt64> polarizationsBreakdownFlags(nPolarizations, 0);
+    int pol_i = 0;;
+    vector<std::uint64_t> polarizationsBreakdownFlags(nPolarizations, 0);
 
     // Iterate through channels
-    Bool flag;
-    Int channel_i = 0;
-    uInt64 rowFlags = 0;
-    uInt64 channelFlags = 0;
+    bool flag;
+    int channel_i = 0;
+    std::uint64_t rowFlags = 0;
+    std::uint64_t channelFlags = 0;
     for (channel_i=0; channel_i<nChannels; ++channel_i)
     {
         channelFlags = 0;
@@ -428,10 +429,10 @@ FlagAgentSummary::buildFlagCountPlots()
 
         for (const auto  &key1 : currentSummary->accumChanneltotal)
         {
-            Int nCh=currentSummary->accumChanneltotal[key1.first].size();
+            int nCh=currentSummary->accumChanneltotal[key1.first].size();
 
-            Vector<Float> freqVals(nCh), flagPercent(nCh);
-            uInt chCount=0;
+            Vector<float> freqVals(nCh), flagPercent(nCh);
+            unsigned int chCount=0;
             for (const auto &key2 : key1.second)
             {
                 // read the frequency value for this channel.
@@ -441,8 +442,8 @@ FlagAgentSummary::buildFlagCountPlots()
                 if( key2.second > 0 )
                 {
                     flagPercent[chCount] = 100.0 *
-                            (Double) currentSummary->accumChannelflags[key1.first][key2.first] /
-                            (Double) key2.second;
+                            (double) currentSummary->accumChannelflags[key1.first][key2.first] /
+                            (double) key2.second;
                 }
                 else
                 {
@@ -453,7 +454,7 @@ FlagAgentSummary::buildFlagCountPlots()
                 chCount++;
             }
 
-            subRep1.addData("line", freqVals,flagPercent,"",Vector<Float>(),
+            subRep1.addData("line", freqVals,flagPercent,"",Vector<float>(),
                     "spw"+casacore::ValueToString(key1.first));
 
         }
@@ -462,11 +463,11 @@ FlagAgentSummary::buildFlagCountPlots()
     }
 
     // (2) Plot of fraction flagged vs antenna-position
-    Int nAnt=currentSummary->accumtotal["antenna"].size();
+    int nAnt=currentSummary->accumtotal["antenna"].size();
     if(nAnt>0) // Perhaps put a parameter to control this ?
     {
-        Vector<Float> antPosX(nAnt), antPosY(nAnt), radius(nAnt);
-        Int antCount=0;
+        Vector<float> antPosX(nAnt), antPosY(nAnt), radius(nAnt);
+        int antCount=0;
         const Vector<double> xyzOrigin = (flagDataHandler_p->antennaPositions_p->operator()(0))
                                                                                .getValue().getValue();
 
@@ -475,8 +476,8 @@ FlagAgentSummary::buildFlagCountPlots()
 
         for (const auto antkey : currentSummary->accumtotal["antenna"])
         {
-            Int antId = 0; //antCount; // this needs to find the antenna-id for the antenna name.... aaaaah.
-            for(antId=0; antId<(Int) flagDataHandler_p->antennaNames_p->nelements(); antId++)
+            int antId = 0; //antCount; // this needs to find the antenna-id for the antenna name.... aaaaah.
+            for(antId=0; antId<(int) flagDataHandler_p->antennaNames_p->nelements(); antId++)
             {
                 if( flagDataHandler_p->antennaNames_p->operator()(antId)
                     == String(antkey.first) ) break;
@@ -487,32 +488,32 @@ FlagAgentSummary::buildFlagCountPlots()
             antPosX[antCount] = xyz[0]-xyzOrigin[0];
             antPosY[antCount] = xyz[1]-xyzOrigin[1];
             radius[antCount] = 200.0 *
-                    (Double) currentSummary->accumflags["antenna"][antkey.first]/
-                    (Double) antkey.second;
+                    (double) currentSummary->accumflags["antenna"][antkey.first]/
+                    (double) antkey.second;
             antCount++;
         }
         subRep2.addData("scatter", antPosX,antPosY,"circle",radius,"");
         countRepList.addReport( subRep2 );
     }
 
-    Int nBase= baselineCounts? 0:currentSummary->accumtotal["baseline"].size();
+    int nBase= baselineCounts? 0:currentSummary->accumtotal["baseline"].size();
 
     // (3) Plot of fraction flagged vs baseline-length
     if(nBase>0) // Perhaps put a parameter to control this ?
     {
-        Vector<Float> baselineLength(nBase), flagFraction(nBase);
-        Int baseCount=0;
+        Vector<float> baselineLength(nBase), flagFraction(nBase);
+        int baseCount=0;
         FlagReport subRep3 = FlagReport("plotpoints",summaryName_p,"Percentage Flagged per baseline",
                 "Baseline Length (m)", "% Flagged");
 
         for (const auto &basekey : currentSummary->accumtotal["baseline"])
         {
-            Int antId1 = 0, antId2=0;
+            int antId1 = 0, antId2=0;
             String antName1,antName2;
             antName1 = antName2 = String(basekey.first);
             antName1 = std::string(casacore::GetStringUpToExcluding(antName1, "&&"));
             antName2 = std::string(casacore::GetStringAfter(antName2, "&&"));
-            for(Int antId=0; antId<(Int) flagDataHandler_p->antennaNames_p->nelements(); antId++)
+            for(int antId=0; antId<(int) flagDataHandler_p->antennaNames_p->nelements(); antId++)
             {
                 if( flagDataHandler_p->antennaNames_p->operator()(antId) == antName1 ) antId1 = antId;
                 if( flagDataHandler_p->antennaNames_p->operator()(antId) == antName2 ) antId2 = antId;
@@ -526,28 +527,28 @@ FlagAgentSummary::buildFlagCountPlots()
                     (xyz1[1]-xyz2[1])*(xyz1[1]-xyz2[1]) +
                     (xyz1[2]-xyz2[2])*(xyz1[2]-xyz2[2]) ) );
             flagFraction[baseCount] = 100.0 *
-                    (Double) currentSummary->accumflags["baseline"][basekey.first]/
-                    (Double) basekey.second;
+                    (double) currentSummary->accumflags["baseline"][basekey.first]/
+                    (double) basekey.second;
             baseCount++;
         }
-        subRep3.addData("scatter", baselineLength,flagFraction,"",Vector<Float>(),"");
+        subRep3.addData("scatter", baselineLength,flagFraction,"",Vector<float>(),"");
         countRepList.addReport( subRep3 );
     }
 
     // jagonzal: CAS-3450
     if(nBase>0)
     {
-        Int totalNAnt = flagDataHandler_p->antennaNames_p->size();
+        int totalNAnt = flagDataHandler_p->antennaNames_p->size();
         // Add ant1xant2 summary views
         FlagReport subRep4 = FlagReport("plotraster",summaryName_p,"% Flagged per baseline", "Antenna 1", "Antenna 2");
-        Array<Float> ant1ant2View( IPosition(2, totalNAnt, totalNAnt) , (Float)0);
-        std::pair<Int,Int> ant1ant2;
-        Float percentageFlagged;
+        Array<float> ant1ant2View( IPosition(2, totalNAnt, totalNAnt) , (float)0);
+        std::pair<int,int> ant1ant2;
+        float percentageFlagged;
         for (const auto &basekey : currentSummary->accumtotal["baseline"])
         {
             ant1ant2 = flagDataHandler_p->baselineToAnt1Ant2_p[basekey.first];
-            percentageFlagged = (Float)100*((Double)currentSummary->accumflags["baseline"][basekey.first] /
-                                            (Double)currentSummary->accumtotal["baseline"][basekey.first]);
+            percentageFlagged = (float)100*((double)currentSummary->accumflags["baseline"][basekey.first] /
+                                            (double)currentSummary->accumtotal["baseline"][basekey.first]);
             ant1ant2View(IPosition(2, ant1ant2.first, ant1ant2.second)) = percentageFlagged;
             ant1ant2View(IPosition(2, ant1ant2.second, ant1ant2.first)) = percentageFlagged;
 
@@ -560,19 +561,19 @@ FlagAgentSummary::buildFlagCountPlots()
         FlagReport subRep5 = FlagReport("plotraster",summaryName_p,"% Flagged per antenna and scan", "Scan relative index", "% Flagged per antenna");
 
         // NOTE: We need to handle directly the storage array, because it seems that the dimension steps are switched
-        Array<Float> antScanView( IPosition(2, currentSummary->accumflags["scan"].size(),totalNAnt) , (Float)0);
-        Bool deleteIt = false;
-        Float* antScanViewPtr = antScanView.getStorage(deleteIt);
+        Array<float> antScanView( IPosition(2, currentSummary->accumflags["scan"].size(),totalNAnt) , (float)0);
+        bool deleteIt = false;
+        float* antScanViewPtr = antScanView.getStorage(deleteIt);
 
 
-        uInt scanIdx,antennaIdx = 0;
+        unsigned int scanIdx,antennaIdx = 0;
         for (const auto &antkey : currentSummary->accumAntScantotal)
         {
             scanIdx = 0;
             for (const auto scankey : antkey.second)
             {
-                percentageFlagged = (Float)100*((Double)currentSummary->accumAntScanflags[antkey.first][scankey.first] /
-                                                (Double)currentSummary->accumAntScantotal[antkey.first][scankey.first]);
+                percentageFlagged = (float)100*((double)currentSummary->accumAntScanflags[antkey.first][scankey.first] /
+                                                (double)currentSummary->accumAntScantotal[antkey.first][scankey.first]);
                 antScanViewPtr[totalNAnt*scanIdx + antkey.first] = percentageFlagged;
                 scanIdx += 1;
             }
@@ -639,8 +640,8 @@ FlagAgentSummary::getResultCore(Record &result)
             {
                 Record stats_key2;
 
-                stats_key2.define("flagged", (Double) currentSummary->accumChannelflags[key1.first][key2.first]);
-                stats_key2.define("total", (Double) key2.second);
+                stats_key2.define("flagged", (double) currentSummary->accumChannelflags[key1.first][key2.first]);
+                stats_key2.define("total", (double) key2.second);
 
                 // Transform channel id into string
                 std::stringstream channel_stringStream;
@@ -655,14 +656,14 @@ FlagAgentSummary::getResultCore(Record &result)
                 if( key2.second > 0 )
                 {
                     percentage << " (" << 100.0 *
-                            (Double) currentSummary->accumChannelflags[key1.first][key2.first]/
-                            (Double) key2.second << "%)";
+                            (double) currentSummary->accumChannelflags[key1.first][key2.first]/
+                            (double) key2.second << "%)";
                 }
 
                 *logger_p 	<< LogIO::NORMAL
                         << " Spw:" << key1.first << " Channel:" << key2.first
-                        << " flagged: " <<  (Double) currentSummary->accumChannelflags[key1.first][key2.first]
-                                         << " total: " <<  (Double) key2.second
+                        << " flagged: " <<  (double) currentSummary->accumChannelflags[key1.first][key2.first]
+                                         << " total: " <<  (double) key2.second
                                          << percentage.str()
                                          << LogIO::POST;
             }
@@ -686,8 +687,8 @@ FlagAgentSummary::getResultCore(Record &result)
             {
                 Record stats_key2;
 
-                stats_key2.define("flagged", (Double) currentSummary->accumPolarizationflags[key1.first][key2.first]);
-                stats_key2.define("total", (Double) key2.second);
+                stats_key2.define("flagged", (double) currentSummary->accumPolarizationflags[key1.first][key2.first]);
+                stats_key2.define("total", (double) key2.second);
 
                 // Construct spw:correlation string as first key (Polarization already comes as a string)
                 stats_key1.defineRecord(spw_stringStream.str() + ":" + key2.first, stats_key2);
@@ -699,14 +700,14 @@ FlagAgentSummary::getResultCore(Record &result)
                 if( key2.second > 0 )
                 {
                     percentage << " (" << 100.0 *
-                            (Double) currentSummary->accumPolarizationflags[key1.first][key2.first]/
-                            (Double) key2.second << "%)";
+                            (double) currentSummary->accumPolarizationflags[key1.first][key2.first]/
+                            (double) key2.second << "%)";
                 }
 
                 *logger_p 	<< LogIO::NORMAL
                         << " Spw:" << key1.first << " Correlation:" << key2.first
-                        << " flagged: " <<  (Double) currentSummary->accumPolarizationflags[key1.first][key2.first]
-                                            << " total: " <<  (Double) key2.second
+                        << " flagged: " <<  (double) currentSummary->accumPolarizationflags[key1.first][key2.first]
+                                            << " total: " <<  (double) key2.second
                                             << percentage.str()
                                             << LogIO::POST;
             }
@@ -734,8 +735,8 @@ FlagAgentSummary::getResultCore(Record &result)
 
                 Record stats_key2;
 
-                stats_key2.define("flagged", (Double) currentSummary->accumAntScanflags[key1.first][key2.first]);
-                stats_key2.define("total", (Double) key2.second);
+                stats_key2.define("flagged", (double) currentSummary->accumAntScanflags[key1.first][key2.first]);
+                stats_key2.define("total", (double) key2.second);
 
                 // Construct spw:correlation string as first key (Polarization already comes as a string)
                 stats_key1.defineRecord(antenna_stringStream.str() + ":" + scan_stringStream.str(), stats_key2);
@@ -747,14 +748,14 @@ FlagAgentSummary::getResultCore(Record &result)
                 if( key2.second > 0 )
                 {
                     percentage << " (" << 100.0 *
-                            (Double) currentSummary->accumAntScanflags[key1.first][key2.first]/
-                            (Double) key2.second << "%)";
+                            (double) currentSummary->accumAntScanflags[key1.first][key2.first]/
+                            (double) key2.second << "%)";
                 }
 
                 *logger_p 	<< LogIO::NORMAL
                         << " Antenna:" << antennaName << " Scan:" << key2.first
-                        << " flagged: " <<  (Double) currentSummary->accumAntScanflags[key1.first][key2.first]
-                                         << " total: " <<  (Double) key2.second
+                        << " flagged: " <<  (double) currentSummary->accumAntScanflags[key1.first][key2.first]
+                                         << " total: " <<  (double) key2.second
                                          << percentage.str()
                                          << LogIO::POST;
             }
@@ -770,8 +771,8 @@ FlagAgentSummary::getResultCore(Record &result)
         {
             Record stats_key2;
 
-            stats_key2.define("flagged", (Double) currentSummary->accumflags[key1.first][key2.first]);
-            stats_key2.define("total", (Double) key2.second);
+            stats_key2.define("flagged", (double) currentSummary->accumflags[key1.first][key2.first]);
+            stats_key2.define("total", (double) key2.second);
             stats_key1.defineRecord(key2.first, stats_key2);
 
             // Calculate percentage flagged
@@ -781,14 +782,14 @@ FlagAgentSummary::getResultCore(Record &result)
             if( key2.second > 0 )
             {
                 percentage << " (" << 100.0 *
-                        (Double) currentSummary->accumflags[key1.first][key2.first] /
-                        (Double) key2.second << "%)";
+                        (double) currentSummary->accumflags[key1.first][key2.first] /
+                        (double) key2.second << "%)";
             }
 
             *logger_p 	<< LogIO::NORMAL
                     << " " << key1.first << " " << key2.first
-                    << " flagged: " <<  (Double) currentSummary->accumflags[key1.first][key2.first]
-                                     << " total: " <<  (Double) key2.second
+                    << " flagged: " <<  (double) currentSummary->accumflags[key1.first][key2.first]
+                                     << " total: " <<  (double) key2.second
                                      << percentage.str()
                                      << LogIO::POST;
         }
@@ -796,8 +797,8 @@ FlagAgentSummary::getResultCore(Record &result)
         result.defineRecord(key1.first, stats_key1);
     }
 
-    result.define("flagged", (Double) currentSummary->accumTotalFlags);
-    result.define("total"  , (Double) currentSummary->accumTotalCount);
+    result.define("flagged", (double) currentSummary->accumTotalFlags);
+    result.define("total"  , (double) currentSummary->accumTotalCount);
 
     // Calculate percentage flagged
     std::stringstream percentage;
@@ -806,12 +807,12 @@ FlagAgentSummary::getResultCore(Record &result)
     if( currentSummary->accumTotalCount > 0 )
     {
         percentage << " (" << 100.0 *
-                (Double) currentSummary->accumTotalFlags /
-                (Double) currentSummary->accumTotalCount << "%)";
+                (double) currentSummary->accumTotalFlags /
+                (double) currentSummary->accumTotalCount << "%)";
     }
     *logger_p 	<< LogIO::NORMAL
-            << " Total Flagged: " <<  (Double) currentSummary->accumTotalFlags
-            << " Total Counts: " <<  (Double) currentSummary->accumTotalCount
+            << " Total Flagged: " <<  (double) currentSummary->accumTotalFlags
+            << " Total Counts: " <<  (double) currentSummary->accumTotalCount
             << percentage.str()
             << LogIO::POST;
 

@@ -99,7 +99,7 @@ public:
 
 
 	// Constructor
-	SepImageConvolver (const casacore::ImageInterface<T>& image, casacore::LogIO &os, casacore::Bool showProgress);
+	SepImageConvolver (const casacore::ImageInterface<T>& image, casacore::LogIO &os, bool showProgress);
 
 	// Copy constructor.  Uses reference semantics.
 	SepImageConvolver(const SepImageConvolver<T> &other);
@@ -112,7 +112,7 @@ public:
 
 	// Set convolution kernel vector.  The specified axis is convolved
 	// by the given kernel.
-	void setKernel(casacore::uInt axis, const casacore::Vector<T>& kernel);
+	void setKernel(unsigned int axis, const casacore::Vector<T>& kernel);
 
 	// Set convolution kernel.  The specified axis is convolved
 	// by the given kernel.  If autoScale is true then kernel volume is unity,
@@ -121,23 +121,23 @@ public:
 	// to accomodate the kernel width (e.g. +/- 5sigma for Gaussian)
 	// <group>
 	void setKernel(
-		casacore::uInt axis, casacore::VectorKernel::KernelTypes kernelType,
-		const casacore::Quantum<casacore::Double>& width, casacore::Bool autoScale,
-		casacore::Bool useImageShapeExactly=true, casacore::Double scale=1.0
+		unsigned int axis, casacore::VectorKernel::KernelTypes kernelType,
+		const casacore::Quantum<double>& width, bool autoScale,
+		bool useImageShapeExactly=true, double scale=1.0
 	);
 
 	void setKernel(
-		casacore::uInt axis, casacore::VectorKernel::KernelTypes kernelType,
-		casacore::Double width, casacore::Bool autoScale,
-		casacore::Bool useImageShapeExactly=true, casacore::Double scale=1.0
+		unsigned int axis, casacore::VectorKernel::KernelTypes kernelType,
+		double width, bool autoScale,
+		bool useImageShapeExactly=true, double scale=1.0
 	);
 	// </group>
 
 	// Get the convolution kernel for the specified axis
-	casacore::Vector<T> getKernel(casacore::uInt axis);
+	casacore::Vector<T> getKernel(unsigned int axis);
 
 	// Get the convolution kernel shape for the specified axis
-	casacore::uInt  getKernelShape(casacore::uInt axis);
+	unsigned int  getKernelShape(unsigned int axis);
 
 	// Perform the convolution either outputting to a new image
 	// or in-situ.    The error checking for the
@@ -152,14 +152,14 @@ public:
 private:
 	casacore::ImageInterface<T>* itsImagePtr;
 	casacore::LogIO itsOs;
-	casacore::Vector<casacore::uInt> itsAxes;
+	casacore::Vector<unsigned int> itsAxes;
 	casacore::PtrBlock<casacore::Vector<T>* > itsVectorKernels;
-	casacore::Bool itsShowProgress;
+	bool itsShowProgress;
 
-	void _checkAxis(casacore::uInt axis);
+	void _checkAxis(unsigned int axis);
 	void _zero();
 	void _smoothProfiles(
-		casacore::ImageInterface<T>& in, const casacore::Int& axis,
+		casacore::ImageInterface<T>& in, const int& axis,
 		const casacore::Vector<T>& psf
 	);
 };

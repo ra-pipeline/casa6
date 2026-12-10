@@ -39,8 +39,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 namespace denoising { //# NAMESPACE DENOISING - BEGIN
 
-void GslVectorWrap(Vector<Double> casa_vector, gsl_vector &wrapper);
-void GslMatrixWrap(Matrix<Double> &casa_matrix, gsl_matrix &wrapper, size_t ncols=0);
+void GslVectorWrap(Vector<double> casa_vector, gsl_vector &wrapper);
+void GslMatrixWrap(Matrix<double> &casa_matrix, gsl_matrix &wrapper, size_t ncols=0);
 
 //////////////////////////////////////////////////////////////////////////
 // GslLinearModelBase class
@@ -129,7 +129,7 @@ public:
 		}
 	}
 
-	Vector<Float>& getLinearComponentFloat()
+	Vector<float>& getLinearComponentFloat()
 	{
 		if (linear_component_float_p.size() != ndata_p) initLinearComponentFloat();
 		return linear_component_float_p;
@@ -146,7 +146,7 @@ private:
 		}
 	}
 
-	Vector<Float> linear_component_float_p; // Float-compatibility
+	Vector<float> linear_component_float_p; // Float-compatibility
 
 };
 
@@ -160,15 +160,15 @@ class GslMultifitLinearBase
 public:
 
 	GslMultifitLinearBase();
-	GslMultifitLinearBase(GslLinearModelBase<Double> &model);
+	GslMultifitLinearBase(GslLinearModelBase<double> &model);
 
 	~GslMultifitLinearBase();
 
-	void resetModel(GslLinearModelBase<Double> &model);
+	void resetModel(GslLinearModelBase<double> &model);
 
 	void resetNComponents(size_t ncomponents);
 
-	void setDebug(Bool debug) {debug_p = debug;};
+	void setDebug(bool debug) {debug_p = debug;};
 
 	std::pair<std::vector<Complex>, Complex> calcFitCoeff(Vector<Complex> &data);
 	template<class T> std::pair<std::vector<T>, double> calcFitCoeff(Vector<T> &data)
@@ -223,13 +223,13 @@ protected:
 	void allocGslResources();
 	void freeGslResources();
 
-	virtual void setModel(GslLinearModelBase<Double> &model);
+	virtual void setModel(GslLinearModelBase<double> &model);
 
-	void setData(Vector<Float> &data);
-	void setData(Vector<Double> &data);
+	void setData(Vector<float> &data);
+	void setData(Vector<double> &data);
 	void setData(Vector<Complex> &data);
 
-	virtual double calcFitCoeffCore(Vector<Double> data, gsl_vector* coeff);
+	virtual double calcFitCoeffCore(Vector<double> data, gsl_vector* coeff);
 
 	template<class T> void calcFitModelStdCore(	Vector<T> &model, Vector<T> &std, gsl_vector *coeff)
 	{
@@ -238,8 +238,8 @@ protected:
 		double y, yerr;
 		for (size_t data_idx=0;data_idx<ndata_p;data_idx++)
 		{
-			Vector<Double> xCASA = model_p->getModelAt(data_idx);
-			if (xCASA.size() != ncomponents_p) xCASA.resize(ncomponents_p,True);
+			Vector<double> xCASA = model_p->getModelAt(data_idx);
+			if (xCASA.size() != ncomponents_p) xCASA.resize(ncomponents_p,true);
 			GslVectorWrap(xCASA,xGSL);
 
 			y = 0;
@@ -255,8 +255,8 @@ protected:
 
 	template<class T> void calcFitModelCore(Vector<T> &model, gsl_vector *coeff)
 	{
-		Double coeff_i;
-		Matrix<Double> &modelMatrix = model_p->getModelMatrix();
+		double coeff_i;
+		Matrix<double> &modelMatrix = model_p->getModelMatrix();
 
 		coeff_i = gsl_vector_get(coeff,0);
 		for (size_t data_idx=0; data_idx<ndata_p; data_idx++)
@@ -281,7 +281,7 @@ protected:
 	size_t ncomponents_p;
 	size_t max_ncomponents_p;
 	gsl_matrix gsl_model_p;
-	GslLinearModelBase<Double> *model_p;
+	GslLinearModelBase<double> *model_p;
 
 	// GSL Resources
 	gsl_vector *gsl_coeff_real_p;
@@ -290,14 +290,14 @@ protected:
 	gsl_multifit_linear_workspace *gsl_workspace_p;
 
 	// Data
-	Matrix<Double> data_p;
+	Matrix<double> data_p;
 
 	// Fit result
 	int errno_p;
 	double chisq_p;
 
 	// Misc
-	Bool debug_p;
+	bool debug_p;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -310,20 +310,20 @@ class GslMultifitWeightedLinear : public GslMultifitLinearBase
 public:
 
 	GslMultifitWeightedLinear();
-	GslMultifitWeightedLinear(GslLinearModelBase<Double> &model);
+	GslMultifitWeightedLinear(GslLinearModelBase<double> &model);
 	~GslMultifitWeightedLinear();
 
-	void setWeights(Vector<Float> &weights);
-	void setFlags(Vector<Bool> &flags,Bool goodIsTrue=True);
-	void setWeightsAndFlags(Vector<Float> &weights, Vector<Bool> &flags, Bool goodIsTrue=True);
+	void setWeights(Vector<float> &weights);
+	void setFlags(Vector<bool> &flags,bool goodIsTrue=true);
+	void setWeightsAndFlags(Vector<float> &weights, Vector<bool> &flags, bool goodIsTrue=true);
 
 protected:
 
-	void setModel(GslLinearModelBase<Double> &model);
-	virtual double calcFitCoeffCore(Vector<Double> data, gsl_vector* coeff);
+	void setModel(GslLinearModelBase<double> &model);
+	virtual double calcFitCoeffCore(Vector<double> data, gsl_vector* coeff);
 
 	// Weights
-	Vector<Double> weights_p;
+	Vector<double> weights_p;
 	gsl_vector gls_weights_p;
 };
 
@@ -337,13 +337,13 @@ class IterativelyReweightedLeastSquares : public GslMultifitWeightedLinear
 public:
 
 	IterativelyReweightedLeastSquares();
-	IterativelyReweightedLeastSquares(GslLinearModelBase<Double> &model,size_t nIter);
+	IterativelyReweightedLeastSquares(GslLinearModelBase<double> &model,size_t nIter);
 	~IterativelyReweightedLeastSquares();
 
 	void setNIter(size_t nIter) {nIter_p = nIter;};
 
-	virtual double calcFitCoeffCore(Vector<Double> data, gsl_vector* coeff);
-	virtual void updateWeights(Vector<Double> &data, Vector<Double> &model,  Vector<Double> &weights);
+	virtual double calcFitCoeffCore(Vector<double> data, gsl_vector* coeff);
+	virtual void updateWeights(Vector<double> &data, Vector<double> &model,  Vector<double> &weights);
 
 protected:
 

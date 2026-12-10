@@ -84,21 +84,21 @@ class MFCEMemImageSkyModel : public CEMemImageSkyModel {
 public:
 
   // constructor
-  MFCEMemImageSkyModel(casacore::Float sigma, 
-		       casacore::Float targetFlux,
-		       casacore::Bool constrainFlux,
+  MFCEMemImageSkyModel(float sigma, 
+		       float targetFlux,
+		       bool constrainFlux,
 		       const casacore::Vector<casacore::String>& priors,
 		       const casacore::String& entropy);
 
 
   // Solve for this SkyModel
-  virtual casacore::Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
 private:
   // Return the maximum absolute value per field
-  casacore::Float maxField(casacore::Vector<casacore::Float>& imagemax, casacore::Vector<casacore::Float>& imagemin);
+  float maxField(casacore::Vector<float>& imagemax, casacore::Vector<float>& imagemin);
   // Return maximum abs outer sidelobe, more than nCenter pixels from the center
-  casacore::Float maxOuter(casacore::Lattice<casacore::Float> & lat, const casacore::uInt nCenter );
+  float maxOuter(casacore::Lattice<float> & lat, const unsigned int nCenter );
 
 };
 

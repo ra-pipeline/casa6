@@ -64,8 +64,8 @@ public:
 		const casacore::String& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes> stokes,
-		const casacore::Bool annotationOnly,
-		const casacore::Bool requireImageRegion=true
+		const bool annotationOnly,
+		const bool requireImageRegion=true
 	);
 
 	// Simplified constructor.
@@ -81,7 +81,7 @@ public:
 		const casacore::CoordinateSystem& csys,
 		const casacore::IPosition& imShape,
 		const casacore::Vector<casacore::Stokes::StokesTypes>& stokes,
-		const casacore::Bool requireImageRegion=true
+		const bool requireImageRegion=true
 	);
 
 	// implicit copy constructor and destructor are fine

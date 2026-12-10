@@ -96,7 +96,7 @@ class SpectralEstimate {
  public:
   //# Constants
   // Default maximum number of components to be found
-  static const casacore::uInt MAXPAR = 200;
+  static const unsigned int MAXPAR = 200;
   //# Enumerations
   //# Friends
 
@@ -105,15 +105,15 @@ class SpectralEstimate {
   // of components to be found is 200) with the given maximum number
   // of components that will be found. A value of zero will indicate
   // an unlimited number.
-  explicit SpectralEstimate(const casacore::uInt maxpar=MAXPAR);
+  explicit SpectralEstimate(const unsigned int maxpar=MAXPAR);
   // Create an estimator with the given maximum number of possible
   // elements. A value of zero will indicate an unlimited number.
   // Construct with a given rms in profiles, a cutoff for amplitudes
   // found, and a minimum width. Cutoff and minsigma default to 0.0, maximum
   // size of list produced to 200.
-  explicit SpectralEstimate(const casacore::Double rms,
-			    const casacore::Double cutoff=0.0, const casacore::Double minsigma=0.0,
-			    const casacore::uInt maxpar=MAXPAR);
+  explicit SpectralEstimate(const double rms,
+			    const double cutoff=0.0, const double minsigma=0.0,
+			    const unsigned int maxpar=MAXPAR);
   // Copy constructor (deep copy)
   SpectralEstimate(const SpectralEstimate &other);
 
@@ -150,62 +150,62 @@ class SpectralEstimate {
   // Set estimation parameters
   // <group>
   // Set the profile's estimated rms (forced to abs(rms))
-  void setRMS(const casacore::Double rms=0.0);
+  void setRMS(const double rms=0.0);
   // Set the amplitude cutoff for valid estimate (forced to max(0,cutoff))
-  void setCutoff(const casacore::Double cutoff=0.0);
+  void setCutoff(const double cutoff=0.0);
   // Set the minimum width allowed (forced to max(0,minsigma))
-  void setMinSigma(const casacore::Double minsigma=0.0);
+  void setMinSigma(const double minsigma=0.0);
   // Set the number of points consider at each side of test point (i.e. a
   // width of 2q+1 is taken). Default internally is 2; max(1,q) taken.
-  void setQ(const casacore::uInt q=2);
+  void setQ(const unsigned int q=2);
   // Set a region [lo,hi] over which to estimate. Lo and hi are given as
   // zero-based vector indices.
-  void setRegion(const casacore::Int lo, const casacore::Int hi);
+  void setRegion(const int lo, const int hi);
   // Do you want to look in an automatically determined window with signal?
   // Default is false, meaning the full (possibly regioned) profile.
-  void setWindowing(const casacore::Bool win=false);
+  void setWindowing(const bool win=false);
   // Set the maximum number of estimates to find (forced to >=1; 200 default)
-  void setMaxN(const casacore::uInt maxpar=MAXPAR);
+  void setMaxN(const unsigned int maxpar=MAXPAR);
   // </group>
 
  private:
   //#Data
   // Use window search
-  casacore::Bool useWindow_p;
+  bool useWindow_p;
   // rms estimate in profile
-  casacore::Double rms_p;
+  double rms_p;
   // Source cutoff amplitude
-  casacore::Double cutoff_p;
+  double cutoff_p;
   // Window low and end value
   // <group>
-  casacore::Int windowLow_p;
-  casacore::Int windowEnd_p;
+  int windowLow_p;
+  int windowEnd_p;
   // </group>
   // Region low and high value
   // <group>
-  casacore::Int regionLow_p;
-  casacore::Int regionEnd_p;
+  int regionLow_p;
+  int regionEnd_p;
   // </group>
   // Smoothing parameter. I.e. 2q+1 points are taken
-  casacore::Int q_p;
+  int q_p;
   // Internal cashing of calculated values based on q
   // <group>
-  casacore::Double a_p;
-  casacore::Double b_p;
+  double a_p;
+  double b_p;
   // </group>
   // The minimum Gaussian width
-  casacore::Double sigmin_p;
+  double sigmin_p;
   // The second derivatives
-  casacore::Double *deriv_p;
+  double *deriv_p;
   // The list of components
   SpectralList slist_p;
   // The length of the current profile being estimated
-  casacore::uInt lprof_p;
+  unsigned int lprof_p;
 
   //# Member functions
   // Get the window or the total spectrum
   template <class MT>
-    casacore::uInt window(const casacore::Vector<MT> &prof);
+    unsigned int window(const casacore::Vector<MT> &prof);
   // Get the second derivatives
   template <class MT>
     void findc2(const casacore::Vector<MT> &prof);

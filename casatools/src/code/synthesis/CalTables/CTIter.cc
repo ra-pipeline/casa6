@@ -98,64 +98,64 @@ void ROCTIter::setCTColumns(const NewCalTable& tab) {
   calCol_ = new ROCTColumns(tab);
 }
 
-Double ROCTIter::thisTime() const { return iROCTMainCols_->time()(0); };
-Vector<Double> ROCTIter::time() const { return iROCTMainCols_->time().getColumn(); };
-void ROCTIter::time(Vector<Double>& v) const { iROCTMainCols_->time().getColumn(v); };
+double ROCTIter::thisTime() const { return iROCTMainCols_->time()(0); };
+Vector<double> ROCTIter::time() const { return iROCTMainCols_->time().getColumn(); };
+void ROCTIter::time(Vector<double>& v) const { iROCTMainCols_->time().getColumn(v); };
 
-Int ROCTIter::thisField() const { return iROCTMainCols_->fieldId()(0); };
-Vector<Int> ROCTIter::field() const { return iROCTMainCols_->fieldId().getColumn(); };
-void ROCTIter::field(Vector<Int>& v) const { iROCTMainCols_->fieldId().getColumn(v); };
+int ROCTIter::thisField() const { return iROCTMainCols_->fieldId()(0); };
+Vector<int> ROCTIter::field() const { return iROCTMainCols_->fieldId().getColumn(); };
+void ROCTIter::field(Vector<int>& v) const { iROCTMainCols_->fieldId().getColumn(v); };
 
-Int ROCTIter::thisSpw() const { return iROCTMainCols_->spwId()(0); };
-Vector<Int> ROCTIter::spw() const { return iROCTMainCols_->spwId().getColumn(); };
-void ROCTIter::spw(Vector<Int>& v) const { iROCTMainCols_->spwId().getColumn(v); };
+int ROCTIter::thisSpw() const { return iROCTMainCols_->spwId()(0); };
+Vector<int> ROCTIter::spw() const { return iROCTMainCols_->spwId().getColumn(); };
+void ROCTIter::spw(Vector<int>& v) const { iROCTMainCols_->spwId().getColumn(v); };
 
-Int ROCTIter::thisScan() const { return iROCTMainCols_->scanNo()(0); };
-Vector<Int> ROCTIter::scan() const { return iROCTMainCols_->scanNo().getColumn(); };
-void ROCTIter::scan(Vector<Int>& v) const { iROCTMainCols_->scanNo().getColumn(v); };
+int ROCTIter::thisScan() const { return iROCTMainCols_->scanNo()(0); };
+Vector<int> ROCTIter::scan() const { return iROCTMainCols_->scanNo().getColumn(); };
+void ROCTIter::scan(Vector<int>& v) const { iROCTMainCols_->scanNo().getColumn(v); };
 
-Int ROCTIter::thisObs() const { return iROCTMainCols_->obsId()(0); };
-Vector<Int> ROCTIter::obs() const { return iROCTMainCols_->obsId().getColumn(); };
-void ROCTIter::obs(Vector<Int>& v) const { iROCTMainCols_->obsId().getColumn(v); };
+int ROCTIter::thisObs() const { return iROCTMainCols_->obsId()(0); };
+Vector<int> ROCTIter::obs() const { return iROCTMainCols_->obsId().getColumn(); };
+void ROCTIter::obs(Vector<int>& v) const { iROCTMainCols_->obsId().getColumn(v); };
 
-Int ROCTIter::thisAntenna1() const { return iROCTMainCols_->antenna1()(0); };
-Vector<Int> ROCTIter::antenna1() const { return iROCTMainCols_->antenna1().getColumn(); };
-void ROCTIter::antenna1(Vector<Int>& v) const { iROCTMainCols_->antenna1().getColumn(v); };
-Int ROCTIter::thisAntenna2() const { return iROCTMainCols_->antenna2()(0); };
-Vector<Int> ROCTIter::antenna2() const { return iROCTMainCols_->antenna2().getColumn(); };
-void ROCTIter::antenna2(Vector<Int>& v) const { iROCTMainCols_->antenna2().getColumn(v); };
+int ROCTIter::thisAntenna1() const { return iROCTMainCols_->antenna1()(0); };
+Vector<int> ROCTIter::antenna1() const { return iROCTMainCols_->antenna1().getColumn(); };
+void ROCTIter::antenna1(Vector<int>& v) const { iROCTMainCols_->antenna1().getColumn(v); };
+int ROCTIter::thisAntenna2() const { return iROCTMainCols_->antenna2()(0); };
+Vector<int> ROCTIter::antenna2() const { return iROCTMainCols_->antenna2().getColumn(); };
+void ROCTIter::antenna2(Vector<int>& v) const { iROCTMainCols_->antenna2().getColumn(v); };
 
-Double ROCTIter::thisInterval() const { return iROCTMainCols_->interval()(0); };
-Vector<Double> ROCTIter::interval() const { return iROCTMainCols_->interval().getColumn(); };
-void ROCTIter::interval(Vector<Double>& v) const { iROCTMainCols_->interval().getColumn(v); };
+double ROCTIter::thisInterval() const { return iROCTMainCols_->interval()(0); };
+Vector<double> ROCTIter::interval() const { return iROCTMainCols_->interval().getColumn(); };
+void ROCTIter::interval(Vector<double>& v) const { iROCTMainCols_->interval().getColumn(v); };
 
 Cube<Complex> ROCTIter::cparam() const { return iROCTMainCols_->cparam().getColumn(); };
 void ROCTIter::cparam(Cube<Complex>& c) const { iROCTMainCols_->cparam().getColumn(c); };
-Cube<Float> ROCTIter::fparam() const { return iROCTMainCols_->fparam().getColumn(); };
-void ROCTIter::fparam(Cube<Float>& f) const { iROCTMainCols_->fparam().getColumn(f); };
+Cube<float> ROCTIter::fparam() const { return iROCTMainCols_->fparam().getColumn(); };
+void ROCTIter::fparam(Cube<float>& f) const { iROCTMainCols_->fparam().getColumn(f); };
 
 // Complex as Float
-Cube<Float> ROCTIter::casfparam(String what) const { return iROCTMainCols_->fparamArray(what); };
-void ROCTIter::casfparam(Cube<Float>& f,String what) const { iROCTMainCols_->fparamArray(f,what); };
+Cube<float> ROCTIter::casfparam(String what) const { return iROCTMainCols_->fparamArray(what); };
+void ROCTIter::casfparam(Cube<float>& f,String what) const { iROCTMainCols_->fparamArray(f,what); };
 
-Cube<Float> ROCTIter::paramErr() const { return iROCTMainCols_->paramerr().getColumn(); };
-void ROCTIter::paramErr(Cube<Float>& c) const { iROCTMainCols_->paramerr().getColumn(c); };
+Cube<float> ROCTIter::paramErr() const { return iROCTMainCols_->paramerr().getColumn(); };
+void ROCTIter::paramErr(Cube<float>& c) const { iROCTMainCols_->paramerr().getColumn(c); };
 
-Cube<Float> ROCTIter::snr() const { return iROCTMainCols_->snr().getColumn(); };
-void ROCTIter::snr(Cube<Float>& c) const { iROCTMainCols_->snr().getColumn(c); };
-Cube<Float> ROCTIter::wt() const { return iROCTMainCols_->weight().getColumn(); };
-void ROCTIter::wt(Cube<Float>& c) const { iROCTMainCols_->weight().getColumn(c); };
+Cube<float> ROCTIter::snr() const { return iROCTMainCols_->snr().getColumn(); };
+void ROCTIter::snr(Cube<float>& c) const { iROCTMainCols_->snr().getColumn(c); };
+Cube<float> ROCTIter::wt() const { return iROCTMainCols_->weight().getColumn(); };
+void ROCTIter::wt(Cube<float>& c) const { iROCTMainCols_->weight().getColumn(c); };
 
-Cube<Bool> ROCTIter::flag() const { return iROCTMainCols_->flag().getColumn(); };
-void ROCTIter::flag(Cube<Bool>& c) const { iROCTMainCols_->flag().getColumn(c); };
+Cube<bool> ROCTIter::flag() const { return iROCTMainCols_->flag().getColumn(); };
+void ROCTIter::flag(Cube<bool>& c) const { iROCTMainCols_->flag().getColumn(c); };
 
-Vector<Int> ROCTIter::chan() const {
-  Vector<Int> chans;
+Vector<int> ROCTIter::chan() const {
+  Vector<int> chans;
   this->chan(chans);
   return chans;
 }
 
-Int ROCTIter::nchan() const {
+int ROCTIter::nchan() const {
   if (singleSpw_)
     return calCol_->spectralWindow().numChan()(this->thisSpw());
   else
@@ -163,7 +163,7 @@ Int ROCTIter::nchan() const {
     throw(AipsError("Please sort by spw."));
 }
 
-void ROCTIter::chan(Vector<Int>& v) const {
+void ROCTIter::chan(Vector<int>& v) const {
   if (singleSpw_) {
     v.resize(calCol_->spectralWindow().numChan()(this->thisSpw()));
     // TBD: observe channel selection here:
@@ -174,13 +174,13 @@ void ROCTIter::chan(Vector<Int>& v) const {
     throw(AipsError("Please sort by spw."));
 }
 
-Vector<Double> ROCTIter::freq() const {
-  Vector<Double> freqs;
+Vector<double> ROCTIter::freq() const {
+  Vector<double> freqs;
   this->freq(freqs);
   return freqs;
 }
 
-void ROCTIter::freq(Vector<Double>& v) const {
+void ROCTIter::freq(Vector<double>& v) const {
   if (singleSpw_) {
     v.resize();
     calCol_->spectralWindow().chanFreq().get(this->thisSpw(),v);
@@ -204,7 +204,7 @@ void ROCTIter::attach() {
   iROCTMainCols_ = new ROCTMainColumns(*inct_);
 }
 
-casacore::MDirection ROCTIter::azel0(casacore::Double time) {
+casacore::MDirection ROCTIter::azel0(double time) {
   if (!init_epoch_) {
     initEpoch();
   }
@@ -224,7 +224,7 @@ casacore::MDirection ROCTIter::azel0(casacore::Double time) {
   return azel;
 }
 
-casacore::Double ROCTIter::hourang(casacore::Double time) {
+double ROCTIter::hourang(double time) {
   if (!init_epoch_) {
     initEpoch();
   }
@@ -242,7 +242,7 @@ casacore::Double ROCTIter::hourang(casacore::Double time) {
   return vi::ViImplementation2::hourangCalculate(time, msd, epoch_);
 }
 
-casacore::Float ROCTIter::parang0(casacore::Double time) {
+float ROCTIter::parang0(double time) {
   if (!init_epoch_) {
     initEpoch();
   }
@@ -260,19 +260,19 @@ casacore::Float ROCTIter::parang0(casacore::Double time) {
   return vi::ViImplementation2::parang0Calculate(time, msd, epoch_);
 }
 
-casacore::Matrix<casacore::Double> ROCTIter::uvw() {
-  casacore::Vector<casacore::Int> ant2 = antenna2();
+casacore::Matrix<double> ROCTIter::uvw() {
+  casacore::Vector<int> ant2 = antenna2();
   if (ant2(0) == -1) {
     throw(AipsError("UVW axes cannot be calculated for antenna-based calibration tables."));  
   }
 
   updateAntennaUVW();
 
-  casacore::Vector<casacore::Int> ant1 = antenna1();
+  casacore::Vector<int> ant1 = antenna1();
   auto nbaseline = ant1.size();
-  casacore::Matrix<casacore::Double> uvw(3, nbaseline);
+  casacore::Matrix<double> uvw(3, nbaseline);
 
-  for (uInt i = 0; i < nbaseline; ++i) {
+  for (unsigned int i = 0; i < nbaseline; ++i) {
     uvw.column(i) = antennaUVW_[ant2(i)] - antennaUVW_[ant1(i)];
   }
 
@@ -305,7 +305,7 @@ void ROCTIter::initUVW() {
 
   mvbaselines_.resize(nAnt_);
 
-  for (Int ant = 0; ant < nAnt_; ++ant) {
+  for (int ant = 0; ant < nAnt_; ++ant) {
     // MVBaselines are basically xyz Vectors, not Measures
     mvbaselines_[ant] = MVBaseline(refAntPosValue, antPosMeas(ant).getValue());    
   }
@@ -337,7 +337,7 @@ void ROCTIter::updateAntennaUVW() {
   MBaseline::Convert baselineConv(baselineMeas, uvwRef);
 
   // WSRT convention: phase opposite to VLA (l increases toward increasing RA)
-  Int obsId = thisObs();
+  int obsId = thisObs();
   if (obsId < 0) obsId = 0;
   casacore::String telescope = calCol_->observation().telescopeName()(obsId);
   bool wsrtConvention = (telescope == "WSRT");
@@ -376,30 +376,30 @@ CTIter::~CTIter() {
 }
 
 // Set fieldid
-void CTIter::setfield(Int fieldid) {
+void CTIter::setfield(int fieldid) {
   iRWCTMainCols_->fieldId().fillColumn(fieldid); 
 }
 
 // Set scan number
-void CTIter::setscan(Int scan) {
+void CTIter::setscan(int scan) {
   iRWCTMainCols_->scanNo().fillColumn(scan); 
 }
 
 // Set obsid
-void CTIter::setobs(Int obs) {
+void CTIter::setobs(int obs) {
   iRWCTMainCols_->obsId().fillColumn(obs); 
 }
 
 // Set antenna2 (e.g., used for setting refant)
-void CTIter::setantenna2(const Vector<Int>& a2) {
+void CTIter::setantenna2(const Vector<int>& a2) {
   iRWCTMainCols_->antenna2().putColumn(a2); 
 }
 
-void CTIter::setflag(const Cube<Bool>& fl) {
+void CTIter::setflag(const Cube<bool>& fl) {
   iRWCTMainCols_->flag().putColumn(fl); 
 }
 
-void CTIter::setfparam(const Cube<Float>& f) {
+void CTIter::setfparam(const Cube<float>& f) {
   iRWCTMainCols_->fparam().putColumn(f); 
 };
 

@@ -31,7 +31,7 @@ namespace casa {
 const String LinearPolarizationCalculator::CLASS_NAME = "LinearPolarizationCalculator";
 
 LinearPolarizationCalculator::LinearPolarizationCalculator(
-    const SPCIIF image, const String& outname, Bool overwrite
+    const SPCIIF image, const String& outname, bool overwrite
 ) : ImagePolTask(image, outname, overwrite) {}
 
 LinearPolarizationCalculator::~LinearPolarizationCalculator() {}
@@ -45,10 +45,10 @@ SPIIF LinearPolarizationCalculator::compute() {
         "This image does not have Stokes Q and/or U so cannot compute linear polarization"
     );
     _checkQUBeams(false);
-    auto node = _makePolIntNode(_debias, _clip, _sigma, True, False);
+    auto node = _makePolIntNode(_debias, _clip, _sigma, true, false);
     // Make expression
-    LatticeExpr<Float> le(node);
-    ImageExpr<Float> ie(le, String("LinearlyPolarizedIntensity"));
+    LatticeExpr<float> le(node);
+    ImageExpr<float> ie(le, String("LinearlyPolarizedIntensity"));
     ie.setUnits(_getImage()->units());
     _setInfo(ie, Q);
     // Fiddle Stokes coordinate in ImageExpr
@@ -65,15 +65,15 @@ String LinearPolarizationCalculator::getClass() const {
 }
 
 
-void LinearPolarizationCalculator::setClip(Float clip) {
+void LinearPolarizationCalculator::setClip(float clip) {
     _clip = clip;
 }
 
-void LinearPolarizationCalculator::setDebias(Bool debias) {
+void LinearPolarizationCalculator::setDebias(bool debias) {
     _debias = debias;
 }
 
-void LinearPolarizationCalculator::setSigma(Float sigma) {
+void LinearPolarizationCalculator::setSigma(float sigma) {
     _sigma = sigma;
 }
 

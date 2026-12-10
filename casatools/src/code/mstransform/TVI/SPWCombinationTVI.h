@@ -54,19 +54,19 @@ public:
     // Structural changes
     casacore::rownr_t nShapes() const override;
     const casacore::Vector<casacore::rownr_t>& nRowsPerShape() const override;
-    const casacore::Vector<casacore::Int>& nChannelsPerShape() const override;
-    void spectralWindows(casacore::Vector<casacore::Int>& spws) const override;
-    casacore::Vector<double> getFrequencies(double time, casacore::Int frameOfReference,
-                                            casacore::Int spectralWindowId,
-                                            casacore::Int msId) const override;
+    const casacore::Vector<int>& nChannelsPerShape() const override;
+    void spectralWindows(casacore::Vector<int>& spws) const override;
+    casacore::Vector<double> getFrequencies(double time, int frameOfReference,
+                                            int spectralWindowId,
+                                            int msId) const override;
 
     // Transformation of the flags
-    void flag(casacore::Cube<casacore::Bool>& flagCube) const override;
-    void flag(casacore::Vector<casacore::Cube<casacore::Bool>>& flagCubes) const override;
+    void flag(casacore::Cube<bool>& flagCube) const override;
+    void flag(casacore::Vector<casacore::Cube<bool>>& flagCubes) const override;
 
     // Transformation of float data
-    void floatData(casacore::Cube<casacore::Float> & vis) const override;
-    void floatData(casacore::Vector<casacore::Cube<casacore::Float>> & vis) const override;
+    void floatData(casacore::Cube<float> & vis) const override;
+    void floatData(casacore::Vector<casacore::Cube<float>> & vis) const override;
 
     // Transformation of observed visibilities
     void visibilityObserved(casacore::Cube<casacore::Complex> & vis) const override;
@@ -81,28 +81,28 @@ public:
     void visibilityModel(casacore::Vector<casacore::Cube<casacore::Complex>> & vis) const override;
 
     // Transformation of weight 
-    void weight(casacore::Matrix<casacore::Float> &weight) const override;
-    void weight(casacore::Vector<casacore::Matrix<casacore::Float>> &weight) const override;
-    void weightSpectrum(casacore::Cube<casacore::Float> &weightSp) const override;
-    void weightSpectrum(casacore::Vector<casacore::Cube<casacore::Float>> &weightSp) const override;
+    void weight(casacore::Matrix<float> &weight) const override;
+    void weight(casacore::Vector<casacore::Matrix<float>> &weight) const override;
+    void weightSpectrum(casacore::Cube<float> &weightSp) const override;
+    void weightSpectrum(casacore::Vector<casacore::Cube<float>> &weightSp) const override;
 
     // Transformation of sigma
-    void sigma(casacore::Matrix<casacore::Float> &sigma) const override;
-    void sigma(casacore::Vector<casacore::Matrix<casacore::Float>> &sigma) const override;
-    void sigmaSpectrum(casacore::Cube<casacore::Float> &sigmaSp) const override;
-    void sigmaSpectrum(casacore::Vector<casacore::Cube<casacore::Float>> &sigmaSp) const override;
+    void sigma(casacore::Matrix<float> &sigma) const override;
+    void sigma(casacore::Vector<casacore::Matrix<float>> &sigma) const override;
+    void sigmaSpectrum(casacore::Cube<float> &sigmaSp) const override;
+    void sigmaSpectrum(casacore::Vector<casacore::Cube<float>> &sigmaSp) const override;
 
     // Transformation of several scalar quantities
-    void antenna1(casacore::Vector<casacore::Int> & ant1) const override;
-    void antenna2(casacore::Vector<casacore::Int> & ant2) const override;
-    void arrayIds (casacore::Vector<casacore::Int>& arrayIds) const override;
+    void antenna1(casacore::Vector<int> & ant1) const override;
+    void antenna2(casacore::Vector<int> & ant2) const override;
+    void arrayIds (casacore::Vector<int>& arrayIds) const override;
     void exposure(casacore::Vector<double> & exp) const override;
-    void feed1 (casacore::Vector<casacore::Int> & fd1) const override;
-    void feed2 (casacore::Vector<casacore::Int> & fd2) const override;
-    void fieldIds (casacore::Vector<casacore::Int>& fieldId) const override;
-    void observationId (casacore::Vector<casacore::Int> & obsids) const override;
-    void processorId (casacore::Vector<casacore::Int> & procids) const override;
-    void stateId (casacore::Vector<casacore::Int> & stateids) const override;
+    void feed1 (casacore::Vector<int> & fd1) const override;
+    void feed2 (casacore::Vector<int> & fd2) const override;
+    void fieldIds (casacore::Vector<int>& fieldId) const override;
+    void observationId (casacore::Vector<int> & obsids) const override;
+    void processorId (casacore::Vector<int> & procids) const override;
+    void stateId (casacore::Vector<int> & stateids) const override;
     void time(casacore::Vector<double> & t) const override;
     void timeCentroid(casacore::Vector<double> & t) const override;
     void timeInterval(casacore::Vector<double> & t) const override;
@@ -124,13 +124,13 @@ protected:
     // Variables that depend on the subchunk we are in
     casacore::Vector<casacore::rownr_t> nRowsPerShape_p;
 
-    casacore::Vector<casacore::Int> nChannelsPerShape_p;
+    casacore::Vector<int> nChannelsPerShape_p;
 
-    casacore::Vector<casacore::Int> currentSubchunkSpwIds_p;
+    casacore::Vector<int> currentSubchunkSpwIds_p;
 
-    casacore::Vector<casacore::Int> currentSubchunkInnerPolIds_p;
+    casacore::Vector<int> currentSubchunkInnerPolIds_p;
 
-    casacore::Vector<casacore::Int> currentSubchunkInnerSpwIds_p;
+    casacore::Vector<int> currentSubchunkInnerSpwIds_p;
 
     // map[outSpwStartIdx_p... outSpwStartIdx_p+nSpW] map[key:inpSpwId] vector-> inp chann idx, same as spwInpChanIdxMap, value: outputChannel
     std::map<int, std::map<int, std::vector<int>>> spwInpChanOutMap_p;
@@ -139,7 +139,7 @@ protected:
     // Start of te output SPW indexes.
     // This assumes that there is no reindexing performed by this TVI, i.e., the output
     // SPW is added to the list of input SPWs. With reindexing this would have been 0.
-    casacore::Int outSpwStartIdx_p;
+    int outSpwStartIdx_p;
 
     template <class T>
     void transformCubesVector(const casacore::Vector<casacore::Cube<T>> & inCubesVector,
@@ -168,7 +168,7 @@ protected:
             // cube with equal shape is not supported yet.
             // By construction of the rest of VB2 (VisibilityIteratorImpl2,
             // SimpleSimVI2, rest of TVIs) this doesn't happen yet anyway.
-            casacore::Int thisCubePolId = currentSubchunkInnerPolIds_p[inputRowsProcessed];
+            int thisCubePolId = currentSubchunkInnerPolIds_p[inputRowsProcessed];
             auto thisSpw = currentSubchunkInnerSpwIds_p[inputRowsProcessed];
             auto thisOutputSpw = thisCubePolId + outSpwStartIdx_p;
 
@@ -208,7 +208,7 @@ protected:
             // cube with equal shape is not supported yet.
             // By construction of the rest of VB2 (VisibilityIteratorImpl2,
             // SimpleSimVI2, rest of TVIs) this doesn't happen yet anyway.
-            casacore::Int thisMatrixPolId = currentSubchunkInnerPolIds_p[inputRowsProcessed];
+            int thisMatrixPolId = currentSubchunkInnerPolIds_p[inputRowsProcessed];
 
             casacore::IPosition blcOutput(2, 0, 0);
             casacore::IPosition trcOutput(2, inputMat.shape()(0)-1, inputMat.shape()(1)-1);

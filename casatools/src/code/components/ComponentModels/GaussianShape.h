@@ -166,12 +166,12 @@ public:
   // the widths & position angle.
   // <group>
   GaussianShape(const casacore::MDirection& direction,
-		const casacore::Quantum<casacore::Double>& majorAxis,
-		const casacore::Quantum<casacore::Double>& minorAxis,
-		const casacore::Quantum<casacore::Double>& positionAngle);
-  GaussianShape(const casacore::MDirection& direction, const casacore::Quantum<casacore::Double>& width,
-		const casacore::Double axialRatio,
-		const casacore::Quantum<casacore::Double>& positionAngle);
+		const casacore::Quantum<double>& majorAxis,
+		const casacore::Quantum<double>& minorAxis,
+		const casacore::Quantum<double>& positionAngle);
+  GaussianShape(const casacore::MDirection& direction, const casacore::Quantum<double>& width,
+		const double axialRatio,
+		const casacore::Quantum<double>& positionAngle);
   // </group>
 
   // The copy constructor uses copy semantics.
@@ -191,26 +191,26 @@ public:
   // values are in radians. There are also functions in the base class for
   // doing this with other angular units.
   // <group>
-  virtual void setWidthInRad(const casacore::Double majorAxis,
-			     const casacore::Double minorAxis, 
-			     const casacore::Double positionAngle);
-  virtual casacore::Double majorAxisInRad() const;
-  virtual casacore::Double minorAxisInRad() const;
-  virtual casacore::Double positionAngleInRad() const;
-  virtual casacore::Double axialRatio() const;
+  virtual void setWidthInRad(const double majorAxis,
+			     const double minorAxis, 
+			     const double positionAngle);
+  virtual double majorAxisInRad() const;
+  virtual double minorAxisInRad() const;
+  virtual double positionAngleInRad() const;
+  virtual double axialRatio() const;
   // </group>
 
   // Calculate the proportion of the flux that is in a pixel of specified size
   // centered in the specified direction. The returned value will always be
   // between zero and one (inclusive).
-  virtual casacore::Double sample(const casacore::MDirection& direction, 
+  virtual double sample(const casacore::MDirection& direction, 
 			const casacore::MVAngle& pixelLatSize,
 			const casacore::MVAngle& pixelLongSize) const;
 
   // Same as the previous function except that many directions can be sampled
   // at once. The reference frame and pixel size must be the same for all the
   // specified directions.
-  virtual void sample(casacore::Vector<casacore::Double>& scale, 
+  virtual void sample(casacore::Vector<double>& scale, 
 		      const casacore::Vector<casacore::MDirection::MVType>& directions, 
 		      const casacore::MDirection::Ref& refFrame,
 		      const casacore::MVAngle& pixelLatSize,
@@ -226,19 +226,19 @@ public:
   // The reference position for the transform is the direction of the
   // component. As this component is symmetric about this point the transform
   // is always a real value.
-  virtual casacore::DComplex visibility(const casacore::Vector<casacore::Double>& uvw,
-			      const casacore::Double& frequency) const;
+  virtual casacore::DComplex visibility(const casacore::Vector<double>& uvw,
+			      const double& frequency) const;
 
   // Same as the previous function except that many (u,v,w) points can be
   // sampled at once. The uvw casacore::Matrix must have a first dimension of three, and
   // a second dimension that is the same as the length of the scale
   // Vector. Otherwise and exception is thrown (when compiled in debug mode).
-  virtual void visibility(casacore::Vector<casacore::DComplex>& scale, const casacore::Matrix<casacore::Double>& uvw,
-			  const casacore::Double& frequency) const;
+  virtual void visibility(casacore::Vector<casacore::DComplex>& scale, const casacore::Matrix<double>& uvw,
+			  const double& frequency) const;
 
   // as above but with many frequencies
-  virtual void visibility(casacore::Matrix<casacore::DComplex>& scale, const casacore::Matrix<casacore::Double>& uvw,
-			  const casacore::Vector<casacore::Double>& frequency) const;
+  virtual void visibility(casacore::Matrix<casacore::DComplex>& scale, const casacore::Matrix<double>& uvw,
+			  const casacore::Vector<double>& frequency) const;
 
   // Return a pointer to a copy of this object upcast to a ComponentShape
   // object. The class that uses this function is responsible for deleting the
@@ -248,7 +248,7 @@ public:
   // casacore::Function which checks the internal data of this class for correct
   // dimensionality and consistent values. Returns true if everything is fine
   // otherwise returns false.
-  virtual casacore::Bool ok() const;
+  virtual bool ok() const;
 
   // return a pointer to this object.
   virtual const ComponentShape* getPtr() const; 
@@ -264,9 +264,9 @@ private:
   //# Updates the parameters of the itsFT object
   void updateFT();
   //# A generic Gaussian function
-  casacore::Gaussian2D<casacore::Double> itsShape;
+  casacore::Gaussian2D<double> itsShape;
   //# The FT of a Gaussian is also a Gaussian. Its parameters are stored here
-  casacore::Gaussian2D<casacore::Double> itsFT;
+  casacore::Gaussian2D<double> itsFT;
 };
 
 } //# NAMESPACE CASA - END

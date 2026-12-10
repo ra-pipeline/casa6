@@ -29,7 +29,7 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-uInt RFABase::indexing_base = 0;
+unsigned int RFABase::indexing_base = 0;
  
 // -----------------------------------------------------------------------
 // RFABase constructor
@@ -109,7 +109,7 @@ String RFAFlagCubeBase::getStats ()
 // -----------------------------------------------------------------------
 // RFAFlagCubeBase::estimateMemoryUse
 // -----------------------------------------------------------------------
-uInt RFAFlagCubeBase::estimateMemoryUse ()
+unsigned int RFAFlagCubeBase::estimateMemoryUse ()
 {
   return 0;
 // NB: RedFlagger check the flag cube memoery usage manually!
@@ -120,7 +120,7 @@ uInt RFAFlagCubeBase::estimateMemoryUse ()
 // RFAFlagCubeBase::newChunk
 // Sets up for new chunk of data
 // -----------------------------------------------------------------------
-Bool RFAFlagCubeBase::newChunk (Int &)
+bool RFAFlagCubeBase::newChunk (int &)
 {
   flag.init(corrmask, nAgent, only_selector, name());
   return active=true;
@@ -168,7 +168,7 @@ void RFAFlagCubeBase::startFlag (bool)
 // Default version of iter time just keeps the diff and flag lattices
 // in sync with the time slot.
 // -----------------------------------------------------------------------
-RFA::IterMode RFAFlagCubeBase::iterTime (uInt it)
+RFA::IterMode RFAFlagCubeBase::iterTime (unsigned int it)
 {
   flag.advance(it,true);
   return RFA::CONT;
@@ -178,7 +178,7 @@ RFA::IterMode RFAFlagCubeBase::iterTime (uInt it)
 // RFAFlagCubeBase::iterDry
 // Dry run iterator: recomputes the AAD and does flagging
 // -----------------------------------------------------------------------
-RFA::IterMode RFAFlagCubeBase::iterDry ( uInt it )
+RFA::IterMode RFAFlagCubeBase::iterDry ( unsigned int it )
 {
   flag.advance(it);
   return RFA::CONT;
@@ -188,7 +188,7 @@ RFA::IterMode RFAFlagCubeBase::iterDry ( uInt it )
 // RFAFlagCubeBase::iterFlag
 // Advance flag lattice and copy out flags
 // -----------------------------------------------------------------------
-void RFAFlagCubeBase::iterFlag (uInt it)
+void RFAFlagCubeBase::iterFlag (unsigned int it)
 {
   flag.advance(it);
   flag.setMSFlags(it);

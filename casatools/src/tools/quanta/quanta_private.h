@@ -14,10 +14,10 @@ static casacore::Record mapit(const casacore::String &tp);
 static casacore::Quantity constants(const casacore::String &in);
 
 // Make time format from casacore::String array
-static casacore::Int makeFormT(const casacore::Vector<casacore::String> &in);
+static int makeFormT(const casacore::Vector<casacore::String> &in);
 
 // Make angle format from casacore::String array
-static casacore::Int makeFormA(const casacore::Vector<casacore::String> &in);
+static int makeFormA(const casacore::Vector<casacore::String> &in);
 
 // Add a unit name entry to table
 static void mapInsert(casacore::Record &out,
@@ -34,14 +34,14 @@ frqcv(const casacore::Quantity val, const casacore::Quantity arg);
 
 // tfreq - table freq formatter
 casacore::Vector<casacore::String>
-tfreq(const casacore::Quantum<casacore::Vector<casacore::Double> > &val,
-      const casacore::Vector<casacore::Int> &arg,
-      const casacore::String &form, const casacore::Bool form2);
+tfreq(const casacore::Quantum<casacore::Vector<double> > &val,
+      const casacore::Vector<int> &arg,
+      const casacore::String &form, const bool form2);
 
 //// Some useless classes???
 // unitv - unit(vector)
-casacore::Quantum<casacore::Array<casacore::Double> >
-unitv(const casacore::Array<casacore::Double> v, const casacore::String &unitname);
+casacore::Quantum<casacore::Array<double> >
+unitv(const casacore::Array<double> v, const casacore::String &unitname);
 
 // quant
 casacore::Array<casacore::QuantumHolder>

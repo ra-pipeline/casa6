@@ -70,11 +70,11 @@ public:
 	//   <li> casacore::AipsError if fwhm == 0.0 or amp == 0.0
 	// </thrown>
 	LorentzianSpectralElement(
-		const casacore::Double ampl, const casacore::Double center,
-		const casacore::Double fwhm
+		const double ampl, const double center,
+		const double fwhm
 	);
 
-	LorentzianSpectralElement(const casacore::Vector<casacore::Double>& param);
+	LorentzianSpectralElement(const casacore::Vector<double>& param);
 
 	// Copy constructor (deep copy)
 	LorentzianSpectralElement(const LorentzianSpectralElement& other);
@@ -86,14 +86,14 @@ public:
 	// Assignment (copy semantics)
 	LorentzianSpectralElement& operator=(const LorentzianSpectralElement& other);
 
-	void setFWHM(casacore::Double fwhm) { setWidth(fwhm); }
+	void setFWHM(double fwhm) { setWidth(fwhm); }
 
-	casacore::Double getFWHM() const { return getWidth(); }
+	double getFWHM() const { return getWidth(); }
 
-	casacore::Double getFWHMErr() const { return getWidthErr(); }
+	double getFWHMErr() const { return getWidthErr(); }
 
 	// get the integral of the function
-	casacore::Double getIntegral() const;
+	double getIntegral() const;
 
 private:
 	// has amp = 1, center = 0, and fwhm = 1

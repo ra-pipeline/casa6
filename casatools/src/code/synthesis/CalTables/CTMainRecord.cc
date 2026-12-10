@@ -83,7 +83,7 @@ void CTMainRecord::addRec (const Record& newRec)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::defineTime (const Double& time)
+void CTMainRecord::defineTime (const double& time)
 {
 // Define the TIME field value (expressed as a Double)
 // Input:
@@ -113,7 +113,7 @@ void CTMainRecord::defineTime (const MEpoch& time)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::defineInterval (const Double& interval)
+void CTMainRecord::defineInterval (const double& interval)
 {
 // Define the INTERVAL field value
 // Input:
@@ -128,7 +128,7 @@ void CTMainRecord::defineInterval (const Double& interval)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::defineAntenna1 (const Int& antenna1)
+void CTMainRecord::defineAntenna1 (const int& antenna1)
 {
 // Define the ANTENNA1 field value
 // Input:
@@ -143,7 +143,7 @@ void CTMainRecord::defineAntenna1 (const Int& antenna1)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::defineAntenna2 (const Int& antenna2)
+void CTMainRecord::defineAntenna2 (const int& antenna2)
 {
 // Define the ANTENNA2 field value
 // Input:
@@ -158,7 +158,7 @@ void CTMainRecord::defineAntenna2 (const Int& antenna2)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::defineFieldId (const Int& fieldId)
+void CTMainRecord::defineFieldId (const int& fieldId)
 {
 // Define the FIELD_ID field value
 // Input:
@@ -173,7 +173,7 @@ void CTMainRecord::defineFieldId (const Int& fieldId)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::defineSpwId (const Int& spwId)
+void CTMainRecord::defineSpwId (const int& spwId)
 {
 // Define the SPECTRAL_WINDOW_ID field value
 // Input:
@@ -188,7 +188,7 @@ void CTMainRecord::defineSpwId (const Int& spwId)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::defineScanNo (const Int& scanNo)
+void CTMainRecord::defineScanNo (const int& scanNo)
 {
 // Define the SCAN_NUMBER field value
 // Input:
@@ -203,7 +203,7 @@ void CTMainRecord::defineScanNo (const Int& scanNo)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::defineObsId (const Int& obsId)
+void CTMainRecord::defineObsId (const int& obsId)
 {
 // Define the OBSERVATION_ID field value
 // Input:
@@ -233,7 +233,7 @@ void CTMainRecord::defineCParam (const Array<Complex>& param)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::defineFParam (const Array<Float>& param)
+void CTMainRecord::defineFParam (const Array<float>& param)
 {
 // Define the FPARAM field value
 // Input:
@@ -249,7 +249,7 @@ void CTMainRecord::defineFParam (const Array<Float>& param)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::defineParamerr (const Array<Float>& paramerr)
+void CTMainRecord::defineParamerr (const Array<float>& paramerr)
 {
 // Define the PARAMERR field value
 // Input:
@@ -264,7 +264,7 @@ void CTMainRecord::defineParamerr (const Array<Float>& paramerr)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::defineFlag (const Array<Bool>& flag)
+void CTMainRecord::defineFlag (const Array<bool>& flag)
 {
 // Define the FLAG field value
 // Input:
@@ -279,7 +279,7 @@ void CTMainRecord::defineFlag (const Array<Bool>& flag)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::defineSnr (const Array<Float>& snr)
+void CTMainRecord::defineSnr (const Array<float>& snr)
 {
 // Define the SNR field value
 // Input:
@@ -294,7 +294,7 @@ void CTMainRecord::defineSnr (const Array<Float>& snr)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::defineWeight (const Array<Float>& weight)
+void CTMainRecord::defineWeight (const Array<float>& weight)
 {
 // Define the Weight field value
 // Input:
@@ -309,7 +309,7 @@ void CTMainRecord::defineWeight (const Array<Float>& weight)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::getTime (Double& time)
+void CTMainRecord::getTime (double& time)
 {
 // Get the TIME field value
 // Output:
@@ -322,7 +322,7 @@ void CTMainRecord::getTime (Double& time)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::getInterval (Double& interval)
+void CTMainRecord::getInterval (double& interval)
 {
 // Get the INTERVAL field value
 // Output:
@@ -335,7 +335,7 @@ void CTMainRecord::getInterval (Double& interval)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::getAntenna1 (Int& antenna1)
+void CTMainRecord::getAntenna1 (int& antenna1)
 {
 // Get the ANTENNA1 field value
 // Output:
@@ -348,7 +348,7 @@ void CTMainRecord::getAntenna1 (Int& antenna1)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::getAntenna2 (Int& antenna2)
+void CTMainRecord::getAntenna2 (int& antenna2)
 {
 // Get the ANTENNA2 field value
 // Output:
@@ -361,7 +361,7 @@ void CTMainRecord::getAntenna2 (Int& antenna2)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::getFieldId (Int& fieldId)
+void CTMainRecord::getFieldId (int& fieldId)
 {
 // Get the FIELD_ID field value
 // Output:
@@ -374,7 +374,7 @@ void CTMainRecord::getFieldId (Int& fieldId)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::getSpwId (Int& spwId)
+void CTMainRecord::getSpwId (int& spwId)
 {
 // Get the SPECTRAL_WINDOW_ID field value
 // Output:
@@ -387,7 +387,7 @@ void CTMainRecord::getSpwId (Int& spwId)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::getScanNo (Int& scanNo)
+void CTMainRecord::getScanNo (int& scanNo)
 {
 // Get the SCAN_NUMBER field value
 // Output:
@@ -413,7 +413,7 @@ void CTMainRecord::getParam (Array<Complex>& param)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::getParamerr (Array<Float>& paramerr)
+void CTMainRecord::getParamerr (Array<float>& paramerr)
 {
 // Get the PARAMERR field value
 // Output:
@@ -426,7 +426,7 @@ void CTMainRecord::getParamerr (Array<Float>& paramerr)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::getFlag (Array<Bool>& flag)
+void CTMainRecord::getFlag (Array<bool>& flag)
 {
 // Get the FLAG field value
 // Output:
@@ -439,7 +439,7 @@ void CTMainRecord::getFlag (Array<Bool>& flag)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::getSnr (Array<Float>& snr)
+void CTMainRecord::getSnr (Array<float>& snr)
 {
 // Get the FLAG field value
 // Output:
@@ -452,7 +452,7 @@ void CTMainRecord::getSnr (Array<Float>& snr)
 
 //----------------------------------------------------------------------------
 
-void CTMainRecord::getWeight (Array<Float>& weight)
+void CTMainRecord::getWeight (Array<float>& weight)
 {
 // Get the WEIGHT field value
 // Output:

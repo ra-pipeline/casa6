@@ -31,7 +31,7 @@ class FlagAgentShadow : public FlagAgentBase {
 
 public:
 
-	FlagAgentShadow(FlagDataHandler *dh, casacore::Record config, casacore::Bool writePrivateFlagCube = false, casacore::Bool flag = true);
+	FlagAgentShadow(FlagDataHandler *dh, casacore::Record config, bool writePrivateFlagCube = false, bool flag = true);
 	~FlagAgentShadow();
 
 protected:
@@ -43,7 +43,7 @@ protected:
 	void preProcessBufferCore(const vi::VisBuffer2 &visBuffer);
 
 	// Compute flags afor a given mapped visibility point
-	bool computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &flags, casacore::uInt row);
+	bool computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &flags, unsigned int row);
 
 	// Parse configuration parameters
 	void setAgentParameters(casacore::Record config);
@@ -51,36 +51,36 @@ protected:
 private:
 
         // casacore::Function to compute antenna UVW values for the current timestep
-        casacore::Bool computeAntUVW(const vi::VisBuffer2 &vb, casacore::Int rownr);
+        bool computeAntUVW(const vi::VisBuffer2 &vb, int rownr);
         // casacore::Function to compute shadowed antennas, given a list of antenna UVWs.
-        void calculateShadowedAntennas(const vi::VisBuffer2 &visBuffer, casacore::Int rownr);
+        void calculateShadowedAntennas(const vi::VisBuffer2 &visBuffer, int rownr);
         // casacore::Function to decide if the 'behind' antenna is shadowed or not, for one baseline
-        void decideBaselineShadow(casacore::Double uvDistance, casacore::Double w, casacore::Int antenna1, casacore::Int antenna2);
+        void decideBaselineShadow(double uvDistance, double w, int antenna1, int antenna2);
         // casacore::Function to return baseline index.
-        casacore::uInt baselineIndex(casacore::uInt nAnt, casacore::uInt a1, casacore::uInt a2);
+        unsigned int baselineIndex(unsigned int nAnt, unsigned int a1, unsigned int a2);
  
 	/// casacore::Input parameters ///
-	casacore::Double shadowTolerance_p;
+	double shadowTolerance_p;
         casacore::Record additionalAntennas_p;
 
         // Copies of antenna-information lists, containing extra antennas if specified.
         ///casacore::Vector<casacore::String> shadowAntennaNames_p;
-        casacore::Vector<casacore::Double> shadowAntennaDiameters_p;
+        casacore::Vector<double> shadowAntennaDiameters_p;
         casacore::Vector<casacore::MPosition> shadowAntennaPositions_p;
 
 	// Declaration of static members for common pre-processing
-	casacore::uShort agentNumber_p;
-	static std::vector<casacore::Int> shadowedAntennas_p;
+	unsigned short agentNumber_p;
+	static std::vector<int> shadowedAntennas_p;
 	static casa::async::Mutex staticMembersMutex_p;
 	static std::vector<bool> startedProcessing_p;
 	static bool preProcessingDone_p;
-	static casacore::uShort nAgents_p;
+	static unsigned short nAgents_p;
         
         // Private variables that change with each timestep
-        casacore::Matrix<casacore::Double> uvwAnt_p;
-        casacore::Double currTime_p;
+        casacore::Matrix<double> uvwAnt_p;
+        double currTime_p;
 
-        casacore::Bool firststep_p; // helper variable to control a debug print statement
+        bool firststep_p; // helper variable to control a debug print statement
     
 };
 

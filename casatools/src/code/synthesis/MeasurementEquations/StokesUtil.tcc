@@ -43,14 +43,14 @@ unpackStokes(casacore::Array<U>& output, const casacore::Array<T>& input){
   }
   // Create a reference to the arrays that allows the data to be accessed
   // linearly
-  casacore::uInt nelements = input.nelements();
+  unsigned int nelements = input.nelements();
   casacore::Vector<T> linput(input.reform(casacore::IPosition(1,nelements), casacore::IPosition(1,0)));
   casacore::Vector<U> loutput(output.reform(casacore::IPosition(1,output.nelements()), 
 				  casacore::IPosition(1,0)));
   // Now copy the data
-  casacore::uInt j = 0;
-  for (casacore::uInt pol = 0; pol < 4; pol++){
-    for (casacore::uInt i = 0; i < nelements; i++){
+  unsigned int j = 0;
+  for (unsigned int pol = 0; pol < 4; pol++){
+    for (unsigned int i = 0; i < nelements; i++){
       loutput(j++) = linput(i)(pol);
     }
   }
@@ -59,7 +59,7 @@ unpackStokes(casacore::Array<U>& output, const casacore::Array<T>& input){
 template<class T, class U> void
 repackStokes(casacore::Array<U>& output, const casacore::Array<T>& input){
   // Find which axis is the stokes axis
-  casacore::uInt stokesAxis;
+  unsigned int stokesAxis;
   casacore::IPosition inputSize = input.shape();
   // First remove any trailing degenerate axes
   stokesAxis = inputSize.nelements();
@@ -84,10 +84,10 @@ repackStokes(casacore::Array<U>& output, const casacore::Array<T>& input){
   casacore::Vector<U> loutput(output.reform(casacore::IPosition(1,output.nelements()), 
 				  casacore::IPosition(1,0)));
   // Now copy the data
-  casacore::uInt nelements = output.nelements();
-  casacore::uInt j = 0;
-  for (casacore::uInt pol = 0; pol < 4; pol++){
-    for (casacore::uInt i = 0; i < nelements; i++){
+  unsigned int nelements = output.nelements();
+  unsigned int j = 0;
+  for (unsigned int pol = 0; pol < 4; pol++){
+    for (unsigned int i = 0; i < nelements; i++){
       loutput(i)(pol) = linput(j++);
     }
   }

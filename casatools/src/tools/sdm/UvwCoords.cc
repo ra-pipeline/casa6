@@ -97,8 +97,8 @@ namespace casac {
         MEpoch    epoch( Quantity(timeCentroid,"s"),
                          MEpoch::UTC);
 
-        casacore::Double dirx=phaseDir[0][0].get();
-        casacore::Double diry=phaseDir[0][1].get();
+        double dirx=phaseDir[0][0].get();
+        double diry=phaseDir[0][1].get();
         MVDirection mvd( Quantity(dirx,"rad"),
                          Quantity(diry,"rad") );
         MDirection phasedir( mvd,
@@ -155,10 +155,10 @@ namespace casac {
     void UvwCoords::uvw_bl( const vector<Tag>& v_antennaId,
                             unsigned int nrep,
                             bool reverse,
-                            vector<Vector<casacore::Double> >& v_uvw){
+                            vector<Vector<double> >& v_uvw){
 
-        Vector<casacore::Double> uvw; uvw.resize(3);
-        Vector<casacore::Double> uvw_i, uvw_j;
+        Vector<double> uvw; uvw.resize(3);
+        Vector<double> uvw_i, uvw_j;
 
         if (getenv ("ASDM_DEBUG")) { 
             cout << "Entering UvwCoords::uvw_bl" << endl;
@@ -220,7 +220,7 @@ namespace casac {
                             double timeCentroid,
                             Enum<CorrelationModeMod::CorrelationMode> correlationMode,
                             bool reverse, bool autoTrailing, 
-                            vector<Vector<casacore::Double> >& v_uvw,
+                            vector<Vector<double> >& v_uvw,
                             casacore::MSFieldColumns* /* msfc_p */){
 
         map<Tag,ArrayParam>::const_iterator itf=m_array_.find(configDescriptionId);
@@ -248,7 +248,7 @@ namespace casac {
             uvw_bl( itf->second.v_ant, itf->second.nrepeat, reverse, v_uvw );
             if(correlationMode[CorrelationModeMod::CROSS_AND_AUTO]){
                 // the auto baselines
-                vector<Vector<casacore::Double> > vV_sd;
+                vector<Vector<double> > vV_sd;
                 vV_sd.assign( itf->second.v_ant.size() * itf->second.nrepeat, 
                               sduvw_ );
                 // append the auto to the cross baselines
@@ -261,7 +261,7 @@ namespace casac {
                               sduvw_ );
             }
             // the cross baselines
-            vector<Vector<casacore::Double> > vV_bl;
+            vector<Vector<double> > vV_bl;
             uvw_bl( itf->second.v_ant, itf->second.nrepeat, reverse, vV_bl );
             // append the cross to the auto baselines
             v_uvw.insert( v_uvw.end(), vV_bl.begin(),  vV_bl.end() );
@@ -274,7 +274,7 @@ namespace casac {
                             const vector<double>& v_timeCentroid,
                             Enum<CorrelationModeMod::CorrelationMode> correlationMode,
                             bool reverse, bool autoTrailing, 
-                            vector<Vector<casacore::Double> >& v_uvw,
+                            vector<Vector<double> >& v_uvw,
                             casacore::MSFieldColumns* /* msfc_p */){
 
         map<Tag,ArrayParam>::const_iterator itf=m_array_.find(configDescriptionId);
@@ -292,7 +292,7 @@ namespace casac {
                           sduvw_ );
         }
 
-        casacore::Vector<casacore::Double> V_bl; V_bl.resize(3);
+        casacore::Vector<double> V_bl; V_bl.resize(3);
         vector<Tag> v_a; v_a.reserve(2); v_a.resize(2);
 
         unsigned int k=0;
@@ -335,7 +335,7 @@ namespace casac {
         }
         if(correlationMode[CorrelationModeMod::CROSS_AND_AUTO] && autoTrailing){
             // the auto baselines
-            vector<Vector<casacore::Double> > vV_sd;
+            vector<Vector<double> > vV_sd;
             vV_sd.assign( itf->second.v_ant.size() * itf->second.nrepeat, 
                           sduvw_ );
             // append these auto to the cross baselines
@@ -346,11 +346,11 @@ namespace casac {
 
     void UvwCoords::uvw_bl( asdm::MainRow* mainRow, vector<pair<unsigned int,double> > v_tci, 
                             Enum<CorrelationModeMod::CorrelationMode> correlationMode,
-                            pair<bool,bool> dataOrder, vector<Vector<casacore::Double> >& v_uvw){
+                            pair<bool,bool> dataOrder, vector<Vector<double> >& v_uvw){
 
         vector<double> v_timeCentroid;
         for(unsigned int n=0;n<v_tci.size();n++)v_timeCentroid.push_back(v_tci[n].second);
-        vector<Vector<casacore::Double> > vV;
+        vector<Vector<double> > vV;
         uvw_bl( mainRow, v_timeCentroid, correlationMode, dataOrder, vV);
         v_uvw.clear(); v_uvw.resize(vV.size());
         //for(unsigned int n=0;n<v_tci.size();n++)v_uvw[v_tci[n].first]=vV[n++];
@@ -360,7 +360,7 @@ namespace casac {
 
 
     void UvwCoords::uvw_bl( asdm::MainRow* mainRow, vector<double> v_timeCentroid, Enum<CorrelationModeMod::CorrelationMode> correlationMode,
-                            pair<bool,bool> dataOrder, vector<Vector<casacore::Double> >& v_uvw, casacore::MSFieldColumns* /* msfc_p */){
+                            pair<bool,bool> dataOrder, vector<Vector<double> >& v_uvw, casacore::MSFieldColumns* /* msfc_p */){
 
         bool coutest=false;
 
@@ -415,7 +415,7 @@ namespace casac {
         if(autoTrailing){
 
             if(!correlationMode[CorrelationModeMod::AUTO_ONLY]){                   // The cross data
-                vector<Vector<casacore::Double> > v_bluvw;
+                vector<Vector<double> > v_bluvw;
                 for(unsigned int nt=0; nt<ndump; nt++){
                     unsigned int cnt=0;
                     for(unsigned int n=0; n<nbl*nrepeat; n++){
@@ -445,7 +445,7 @@ namespace casac {
                 }
             }
             if(!correlationMode[CorrelationModeMod::CROSS_ONLY]){                  // The single dish:
-                vector<Vector<casacore::Double> > v_sduvw;
+                vector<Vector<double> > v_sduvw;
                 v_sduvw.assign( ndump*nant*nrepeat, sduvw_ ); 
                 v_uvw.insert( v_uvw.end(),v_sduvw.begin(), v_sduvw.end() ); 
             }
@@ -456,7 +456,7 @@ namespace casac {
                 v_uvw.assign( ndump*nant*nrepeat, sduvw_ ); 
 
             if(!correlationMode[CorrelationModeMod::AUTO_ONLY]){                   // The cross data
-                vector<Vector<casacore::Double> > v_bluvw;
+                vector<Vector<double> > v_bluvw;
                 for(unsigned int nt=0; nt<ndump; nt++){
                     unsigned int cnt=0;                            //  cout<<"nt="<<nt<<" nbl="<<nbl<<" nrepeat="<<nrepeat<<endl;
                     for(unsigned int n=0; n<nbl*nrepeat; n++){

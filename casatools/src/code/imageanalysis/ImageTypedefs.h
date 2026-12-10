@@ -47,12 +47,12 @@ namespace casacore{
 
 namespace casa {
 
-    using SPCIIF = std::shared_ptr<const casacore::ImageInterface<casacore::Float> >;
-	using SPIIF = std::shared_ptr<casacore::ImageInterface<casacore::Float> >;
+    using SPCIIF = std::shared_ptr<const casacore::ImageInterface<float> >;
+	using SPIIF = std::shared_ptr<casacore::ImageInterface<float> >;
 	using SPCIIC = std::shared_ptr<const casacore::ImageInterface<casacore::Complex> >;
 	using SPIIC = std::shared_ptr<casacore::ImageInterface<casacore::Complex> >;
-	using SPCIID = std::shared_ptr<const casacore::ImageInterface<casacore::Double> >;
-	using SPIID = std::shared_ptr<casacore::ImageInterface<casacore::Double> >;
+	using SPCIID = std::shared_ptr<const casacore::ImageInterface<double> >;
+	using SPIID = std::shared_ptr<casacore::ImageInterface<double> >;
 	using SPCIIDC = std::shared_ptr<const casacore::ImageInterface<casacore::DComplex> >;
 	using SPIIDC = std::shared_ptr<casacore::ImageInterface<casacore::DComplex> >;
 	using ITUPLE = std::tuple<SPIIF, SPIIC, SPIID, SPIIDC>;

@@ -37,9 +37,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 class AccorJones : public SolvableVisJones {
 public:
   AccorJones(VisSet& vs);
-  AccorJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  AccorJones(casacore::String msname,int MSnAnt,int MSnSpw);
   AccorJones(const MSMetaInfoForCal& msmc);
-  AccorJones(const casacore::Int& nAnt);
+  AccorJones(const int& nAnt);
 
   virtual ~AccorJones();
 
@@ -54,14 +54,14 @@ public:
   virtual Jones::JonesType jonesType() { return Jones::Diagonal; };
 
   // This type is smoothable
-  virtual casacore::Bool smoothable() { return true; };
+  virtual bool smoothable() { return true; };
 
   // Nominally, we will only use parallel hands for now
-  virtual casacore::Bool phandonly() { return true; };
+  virtual bool phandonly() { return true; };
 
-  virtual casacore::Bool normalizable() { return true; };
+  virtual bool normalizable() { return true; };
 
-  virtual casacore::Bool useGenericSolveOne() { return false; }
+  virtual bool useGenericSolveOne() { return false; }
 
   // Hazard a guess at parameters (unneeded here)
   virtual void guessPar(VisBuffer&) {};
@@ -75,13 +75,13 @@ public:
 protected:
 
   // G has two trivial casacore::Complex parameters
-  virtual casacore::Int nPar() { return 2; };
+  virtual int nPar() { return 2; };
 
   // Jones matrix elements are trivial
-  virtual casacore::Bool trivialJonesElem() { return true; };
+  virtual bool trivialJonesElem() { return true; };
 
   // dG/dp are trivial
-  virtual casacore::Bool trivialDJ() { return true; };
+  virtual bool trivialDJ() { return true; };
 
   // Initialize trivial dJs
   virtual void initTrivDJ();

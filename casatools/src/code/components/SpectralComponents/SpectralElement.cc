@@ -44,7 +44,7 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-SpectralElement::SpectralElement(SpectralElement::Types type, const Vector<Double>& parms)
+SpectralElement::SpectralElement(SpectralElement::Types type, const Vector<double>& parms)
 	: _type(type), _params(parms), _errors(parms.size(), 0),
 	  _fixed(parms.size(), false) {}
 
@@ -53,7 +53,7 @@ SpectralElement::SpectralElement(const SpectralElement &other)
 : _type(other._type), _params(other._params.copy()), _errors(other._errors.copy()),
   _fixed(other._fixed.copy()),
   _function(
-		std::shared_ptr<Function<Double, Double> >(
+		std::shared_ptr<Function<double, double> >(
 			other._function->clone()
 		)
 	) {}
@@ -65,28 +65,28 @@ SpectralElement &SpectralElement::operator=(
 ) {
 	if (this != &other) {
 		_type = other._type;
-		uInt n = other._params.size();
+		unsigned int n = other._params.size();
 		_params.resize(n);
 		_params = other._params.copy();
 		_errors.resize(n);
 		_errors = other._errors.copy();
 		_fixed.resize(n);
 		_fixed = other._fixed.copy();
-		_function = std::shared_ptr<Function<Double, Double> >(
+		_function = std::shared_ptr<Function<double, double> >(
 			other._function->clone()
 		);
 	}
 	return *this;
 }
 
-Double SpectralElement::operator[](const uInt n) const {
+double SpectralElement::operator[](const unsigned int n) const {
 	if (n >= _params.size()) {
 		throw(AipsError("SpectralElement: Illegal index for parameter"));
 	}
 	return _params[n];
 }
 
-Bool SpectralElement::operator==(
+bool SpectralElement::operator==(
 	const SpectralElement& other
 ) const {
 	if (this == &other) {
@@ -100,7 +100,7 @@ Bool SpectralElement::operator==(
 }
 
 const String* SpectralElement::allTypes(
-	Int &nall, const SpectralElement::Types *&typ
+	int &nall, const SpectralElement::Types *&typ
 ) {
 	static const String tname[SpectralElement::N_Types] = {
 		String("GAUSSIAN"),
@@ -129,9 +129,9 @@ const String* SpectralElement::allTypes(
 	return tname;
 }
 
-void SpectralElement::_set(const Vector<Double>& params) {
+void SpectralElement::_set(const Vector<double>& params) {
 	_params = params.copy();
-	for (uInt i=0; i<params.size(); i++) {
+	for (unsigned int i=0; i<params.size(); i++) {
 		(*_function)[i] = params[i];
 	}
 }
@@ -141,22 +141,22 @@ void SpectralElement::_setType(const SpectralElement::Types type) {
 }
 
 const String &SpectralElement::fromType(SpectralElement::Types tp) {
-	Int nall;
+	int nall;
 	const SpectralElement::Types *typ;
 	const String *const tname = SpectralElement::allTypes(nall, typ);
 	return tname[tp];
 }
 
-Bool SpectralElement::toType(
+bool SpectralElement::toType(
 	SpectralElement::Types &tp, const String &typname
 ) {
-	Int nall;
+	int nall;
 	const SpectralElement::Types *typ;
 	const String *const tname = SpectralElement::allTypes(nall, typ);
 
 	// Make sure a value returned
 	tp = typ[0];
-	Int i = MUString::minimaxNC(typname, SpectralElement::N_Types, tname);
+	int i = MUString::minimaxNC(typname, SpectralElement::N_Types, tname);
 	if (i >= nall) {
 		return false;
 	}
@@ -165,32 +165,32 @@ Bool SpectralElement::toType(
 }
 
 void SpectralElement::_setFunction(
-	const std::shared_ptr<Function<Double, Double> >& f
+	const std::shared_ptr<Function<double, double> >& f
 ) {
 	_function = f;
 }
 
-Double SpectralElement::operator()(const Double x) const {
+double SpectralElement::operator()(const double x) const {
 	return (*_function)(x);
 }
 
-void SpectralElement::get(Vector<Double> &param) const {
+void SpectralElement::get(Vector<double> &param) const {
 	param = _params.copy();
 }
 
-Vector<Double> SpectralElement::get() const {
+Vector<double> SpectralElement::get() const {
 	return _params.copy();
 }
 
-void SpectralElement::getError(Vector<Double> &err) const {
+void SpectralElement::getError(Vector<double> &err) const {
 	err = _errors.copy();
 }
 
-Vector<Double> SpectralElement::getError() const {
+Vector<double> SpectralElement::getError() const {
 	return _errors.copy();
 }
 
-void SpectralElement::setError(const Vector<Double> &err) {
+void SpectralElement::setError(const Vector<double> &err) {
 	if (err.nelements() != _params.nelements()) {
 		throw(
 			AipsError(
@@ -202,7 +202,7 @@ void SpectralElement::setError(const Vector<Double> &err) {
 	_errors = err.copy();
 }
 
-void SpectralElement::fix(const Vector<Bool> &fix) {
+void SpectralElement::fix(const Vector<bool> &fix) {
 	if (fix.nelements() != _params.nelements()) {
 		throw(
 			AipsError(
@@ -212,26 +212,26 @@ void SpectralElement::fix(const Vector<Bool> &fix) {
 		);
 	}
 	_fixed = fix.copy();
-	for (uInt i=0; i<_fixed.size(); i++) {
+	for (unsigned int i=0; i<_fixed.size(); i++) {
 		_function->mask(i) = fix[i];
 	}
 }
 
-const Vector<Bool>& SpectralElement::fixed() const {
+const Vector<bool>& SpectralElement::fixed() const {
 	return _fixed;
 }
 
-Bool SpectralElement::toRecord(RecordInterface &out) const {
+bool SpectralElement::toRecord(RecordInterface &out) const {
 	out.define(RecordFieldId("type"), fromType(_type));
-	Vector<Double> ptmp(_params);
-	Vector<Double> etmp(_params);
+	Vector<double> ptmp(_params);
+	Vector<double> etmp(_params);
 	out.define(RecordFieldId("parameters"), _params);
 	out.define(RecordFieldId("errors"), _errors);
 	out.define(RecordFieldId("fixed"), _fixed);
 	return true;
 }
 
-void SpectralElement::set(const Vector<Double>& params) {
+void SpectralElement::set(const Vector<double>& params) {
 	if (params.size() != get().size()) {
 		throw AipsError(
 			"Input number of parameters does not match "

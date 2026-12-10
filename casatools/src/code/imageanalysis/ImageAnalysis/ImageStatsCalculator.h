@@ -63,7 +63,7 @@ public:
     ImageStatsCalculator(
         const SPCIIT image, const casacore::Record *const &regionPtr,
         const casacore::String& maskInp,
-        casacore::Bool beVerboseDuringConstruction=false
+        bool beVerboseDuringConstruction=false
     );
 
     ~ImageStatsCalculator();
@@ -74,11 +74,11 @@ public:
 
     inline casacore::String getClass() const {return _class;}
 
-    inline void setAxes(const casacore::Vector<casacore::Int>& axes) {
-        _axes.assign(axes); casacore::GenSort<casacore::Int>::sort(_axes);
+    inline void setAxes(const casacore::Vector<int>& axes) {
+        _axes.assign(axes); casacore::GenSort<int>::sort(_axes);
     }
 
-    void setDisk(casacore::Bool d);
+    void setDisk(bool d);
 
     // Set range of pixel values to include in the
     // calculation. Should be a two element Vector
@@ -94,11 +94,11 @@ public:
 
     // casacore::List stats to logger? If you want no logging you should set this to false in addition to
     // calling setVerbosity()
-    inline void setList(casacore::Bool l) {_list = l;}
+    inline void setList(bool l) {_list = l;}
 
-    void setRobust(casacore::Bool r);
+    void setRobust(bool r);
 
-    void setVerbose(casacore::Bool v);
+    void setVerbose(bool v);
 
     // moved from ImageAnalysis
     // if messageStore != 0, log messages, stripped of time stampe and priority, will also
@@ -123,27 +123,27 @@ protected:
         return std::vector<casacore::Coordinate::Type>(0);
     }
 
-    casacore::Bool _hasLogfileSupport() const { return true; }
+    bool _hasLogfileSupport() const { return true; }
 
-    inline casacore::Bool _supportsMultipleRegions() const {return true;}
+    inline bool _supportsMultipleRegions() const {return true;}
 
 private:
     std::shared_ptr<casacore::ImageRegion> _oldStatsRegion = nullptr;
     std::shared_ptr<casacore::ImageRegion> _oldStatsMask = nullptr;
-    casacore::Vector<casacore::Int> _axes = casacore::Vector<casacore::Int>();
+    casacore::Vector<int> _axes = casacore::Vector<int>();
     casacore::Vector<T> _includepix = casacore::Vector<T>();
     casacore::Vector<T> _excludepix = casacore::Vector<T>();
-    casacore::Bool _list = casacore::False;
-    casacore::Bool _disk = casacore::False;
-    casacore::Bool _robust = casacore::False;
-    casacore::Bool _verbose = casacore::False;
+    bool _list = false;
+    bool _disk = false;
+    bool _robust = false;
+    bool _verbose = false;
     std::shared_ptr<const casacore::SubImage<T>> _subImage = nullptr;
     static const casacore::String _class;
 
     // moved from ImageAnalysis
     // See if the combination of the 'region' and
     // 'mask' ImageRegions have changed
-    static casacore::Bool _haveRegionsChanged (
+    static bool _haveRegionsChanged (
         casacore::ImageRegion* newRegion,
         casacore::ImageRegion* newMask,
         casacore::ImageRegion* oldRegion,
@@ -162,7 +162,7 @@ private:
     );
 
     template <class U> void _removePlanes(
-        Array<U>& arr, uInt axis, const std::set<uInt>& planes
+        Array<U>& arr, unsigned int axis, const std::set<unsigned int>& planes
     ) const;
 
     // remove values for which there were no points, CAS-10183

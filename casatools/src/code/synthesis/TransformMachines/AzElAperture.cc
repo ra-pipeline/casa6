@@ -31,17 +31,17 @@
 using namespace casacore;
 namespace casa{
   //
-  void AzElAperture::rotate(const VisBuffer& vb, CFCell& cfc, const Double& rotAngleIncr) 
+  void AzElAperture::rotate(const VisBuffer& vb, CFCell& cfc, const double& rotAngleIncr) 
     {
       LogIO log_l(LogOrigin("AzElAperture", "rotate"));
-      Double R2D = 57.2957795131;
+      double R2D = 57.2957795131;
       // If the A-Term is a No-Op, the resulting CF is rotationally
       // symmetric.
       if (isNoOp()) return;
 
-      Double actualPA = getPA(vb), currentCFPA = cfc.pa_p.getValue("rad");
+      double actualPA = getPA(vb), currentCFPA = cfc.pa_p.getValue("rad");
       cerr << "AzEL: ######### " << cfc.pa_p.getValue("deg") << " " << actualPA*R2D << " " << cfc.getStorage()->shape() << endl;
-      Double dPA = currentCFPA-actualPA;
+      double dPA = currentCFPA-actualPA;
       //Double dPA = cachedCFCPA_p-actualPA;
       if (fabs(dPA) > fabs(rotAngleIncr))
 	//      if (fabs(actualPA-currentCFPA) > 0.0)
@@ -81,7 +81,7 @@ namespace casa{
 	}
     };
 
-  void AzElAperture::rotate2(const VisBuffer& vb, CFCell& baseCFC, CFCell& cfc, const Double& rotAngleIncr) 
+  void AzElAperture::rotate2(const VisBuffer& vb, CFCell& baseCFC, CFCell& cfc, const double& rotAngleIncr) 
     {
       LogIO log_l(LogOrigin("AzElAperture", "rotate"));
 
@@ -91,10 +91,10 @@ namespace casa{
 
       (void)baseCFC;
 
-      Double actualPA = getPA(vb), currentCFPA = cfc.pa_p.getValue("rad");
+      double actualPA = getPA(vb), currentCFPA = cfc.pa_p.getValue("rad");
       //Double baseCFCPA=baseCFC.pa_p.getValue("rad");
 
-      Double dPA = currentCFPA-actualPA;
+      double dPA = currentCFPA-actualPA;
 
       if (fabs(dPA) > fabs(rotAngleIncr))
 	{

@@ -58,10 +58,10 @@ extern Applicator applicator;
 PWFCleanImageSkyModel::PWFCleanImageSkyModel() : WFCleanImageSkyModel() {
  };
 
-PWFCleanImageSkyModel::PWFCleanImageSkyModel(const Int facets): WFCleanImageSkyModel(facets)  {
+PWFCleanImageSkyModel::PWFCleanImageSkyModel(const int facets): WFCleanImageSkyModel(facets)  {
  };
 
-Bool PWFCleanImageSkyModel::solve(SkyEquation& se) {
+bool PWFCleanImageSkyModel::solve(SkyEquation& se) {
   // Solve for the sky model
 
   LogIO os(LogOrigin("PWFCleanImageSkyModel","solve"));
@@ -93,20 +93,20 @@ void PWFCleanImageSkyModel::makeApproxPSFs(SkyEquation& se){
 
   LogIO os(LogOrigin("PWFCleanImageSkyModel", "makeApproxPSFs"));
   MakeApproxPSFAlgorithm makepsf ;
-  Int rank;
-  Bool allDone, assigned; 
-  std::map<Int, Int> psfNo;
-  Int gotten=0;
+  int rank;
+  bool allDone, assigned; 
+  std::map<int, int> psfNo;
+  int gotten=0;
 
   try{
 
-    for (Int thismodel=0; thismodel<nmodels_p; thismodel++) {
+    for (int thismodel=0; thismodel<nmodels_p; thismodel++) {
       assigned=applicator.nextAvailProcess(makepsf, rank);
       while(!assigned){
 	rank= applicator.nextProcessDone(makepsf, allDone);
 	// Receive PSF and fit to PSF info
        	//applicator.get(beam(psfNo(rank)));
-	Array<Float> psfArray;
+	Array<float> psfArray;
 	applicator.get(psfArray);
 	PSF(psfNo.at(rank)).putSlice(psfArray, IPosition(4, 0, 0, 0, 0));	 
 	++gotten;
@@ -132,7 +132,7 @@ void PWFCleanImageSkyModel::makeApproxPSFs(SkyEquation& se){
       Record image_container;
       cImage(thismodel).toRecord(errorString, image_container);
       applicator.put(image_container);
-      psfNo.insert( std::pair<Int,Int>(rank, thismodel) );
+      psfNo.insert( std::pair<int,int>(rank, thismodel) );
    
       //Serial transport execution
       applicator.apply(makepsf);
@@ -143,7 +143,7 @@ void PWFCleanImageSkyModel::makeApproxPSFs(SkyEquation& se){
  
     while (!allDone) {
       //applicator.get(beam(psfNo(rank)));
-      Array<Float> psfArray;
+      Array<float> psfArray;
       applicator.get(psfArray);
       PSF(psfNo.at(rank)).putSlice(psfArray, IPosition(4, 0, 0, 0, 0));   
       /*if((*beam_p[psfNo(rank)])(0)== Float(-1.0)){

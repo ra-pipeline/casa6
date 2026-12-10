@@ -276,7 +276,7 @@ public:
     casacore::LogFilterInterface* clone() const;
     
     // Implements casacore::LogFilterInterface::pass().
-    casacore::Bool pass(const casacore::LogMessage& message) const;
+    bool pass(const casacore::LogMessage& message) const;
     
     // Gets/Sets the event flags.
     // <group>

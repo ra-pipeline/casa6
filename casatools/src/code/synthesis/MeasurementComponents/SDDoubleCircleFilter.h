@@ -88,7 +88,7 @@ private:
 
   // parameter for filtering
   bool smooth_;
-  casacore::Double central_disk_radius_;
+  double central_disk_radius_;
 
   // time range list that observed central region
   std::map<TimeRangeKey, TimeRangeList, TimeRangeKey::Less> timerange_list_;

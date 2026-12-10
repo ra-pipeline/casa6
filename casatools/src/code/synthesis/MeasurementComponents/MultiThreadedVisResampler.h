@@ -60,12 +60,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //      nelements_p=DEFAULTNOOFCORES;
     };
 
-    MultiThreadedVisibilityResampler(const casacore::Bool& doublePrecision, 
-				     const casacore::Int& n=DEFAULTNOOFCORES);
+    MultiThreadedVisibilityResampler(const bool& doublePrecision, 
+				     const int& n=DEFAULTNOOFCORES);
 
-    MultiThreadedVisibilityResampler(const casacore::Bool& doublePrecision, 
+    MultiThreadedVisibilityResampler(const bool& doublePrecision, 
 				     std::shared_ptr<VisibilityResamplerBase>& visResampler,
-				     const casacore::Int& n=DEFAULTNOOFCORES);
+				     const int& n=DEFAULTNOOFCORES);
     virtual ~MultiThreadedVisibilityResampler()
     {
       cleanup();
@@ -94,17 +94,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     void copy(const MultiThreadedVisibilityResampler& other);
 
-    virtual casacore::Int nelements() {return nelements_p;};
-    virtual void setParams(const casacore::Vector<casacore::Double>& uvwScale, const casacore::Vector<casacore::Double>& offset,
-			   const casacore::Vector<casacore::Double>& dphase);
+    virtual int nelements() {return nelements_p;};
+    virtual void setParams(const casacore::Vector<double>& uvwScale, const casacore::Vector<double>& offset,
+			   const casacore::Vector<double>& dphase);
 
-    virtual void setMaps(const casacore::Vector<casacore::Int>& chanMap, const casacore::Vector<casacore::Int>& polMap);
-    virtual void setCFMaps(const casacore::Vector<casacore::Int>& cfMap, const casacore::Vector<casacore::Int>& conjCFMap);
-    virtual void setFreqMaps(const casacore::Matrix<casacore::Double>& spwChanFreqs, const casacore::Matrix<casacore::Double>& spwChanConjFreqs);
+    virtual void setMaps(const casacore::Vector<int>& chanMap, const casacore::Vector<int>& polMap);
+    virtual void setCFMaps(const casacore::Vector<int>& cfMap, const casacore::Vector<int>& conjCFMap);
+    virtual void setFreqMaps(const casacore::Matrix<double>& spwChanFreqs, const casacore::Matrix<double>& spwChanConjFreqs);
 
     virtual void setConvFunc(const CFStore& cfs);
     virtual void setPATolerance(const double& dPA) {paTolerance_p = dPA;}
-    void init(const casacore::Bool& doublePrecision);
+    void init(const bool& doublePrecision);
     //
     //------------------------------------------------------------------------------
     //
@@ -116,14 +116,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     virtual void DataToGrid(casacore::Array<casacore::DComplex>& griddedData,  
 			    VBStore& vbs, 
-			    casacore::Matrix<casacore::Double>& sumwt,
-			    const casacore::Bool& dopsf,casacore::Bool /*useConjFreqCF*/=false)
+			    casacore::Matrix<double>& sumwt,
+			    const bool& dopsf,bool /*useConjFreqCF*/=false)
     {DataToGridImpl_p(griddedData, vbs, sumwt,dopsf);}
 
     virtual void DataToGrid(casacore::Array<casacore::Complex>& griddedData, 
 			    VBStore& vbs, 
-    			    casacore::Matrix<casacore::Double>& sumwt,
-			    const casacore::Bool& dopsf,casacore::Bool /*useConjFreqCF*/=false)
+    			    casacore::Matrix<double>& sumwt,
+			    const bool& dopsf,bool /*useConjFreqCF*/=false)
     {
       DataToGridImpl_p(griddedData, vbs, sumwt,dopsf);
     }
@@ -131,12 +131,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // This is the gather operation on griddedData for nelements > 1
     //
-    void GatherGrids(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt);
-    void GatherGrids(casacore::Array<casacore::Complex>& griddedData, casacore::Matrix<casacore::Double>& sumwt);
+    void GatherGrids(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<double>& sumwt);
+    void GatherGrids(casacore::Array<casacore::Complex>& griddedData, casacore::Matrix<double>& sumwt);
     void initializePutBuffers(const casacore::Array<casacore::DComplex>& griddedData,
-			      const casacore::Matrix<casacore::Double>& sumwt);
+			      const casacore::Matrix<double>& sumwt);
     void initializePutBuffers(const casacore::Array<casacore::Complex>& griddedData,
-			      const casacore::Matrix<casacore::Double>& sumwt);
+			      const casacore::Matrix<double>& sumwt);
     void initializeDataBuffers(VBStore& /*vbs*/) {};
 
     //
@@ -156,7 +156,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   private:
     template <class T>
     void DataToGridImpl_p(casacore::Array<T>& griddedData, VBStore& vb,  
-			  casacore::Matrix<casacore::Double>& sumwt,const casacore::Bool& dopsf,casacore::Bool useConjFreqCF=false);
+			  casacore::Matrix<double>& sumwt,const bool& dopsf,bool useConjFreqCF=false);
     // template <class T>
     // void GatherGrids_p(const casacore::Array<T>& griddedData, 
     // 		       const casacore::Matrix<casacore::Double>& sumwt);
@@ -165,31 +165,31 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // void initializeBuffers(const casacore::Array<T>& griddedData,
     // 			   const casacore::Matrix<casacore::Double>& sumwt);
 
-    void allocateBuffers(casacore::Bool newDataBuffers=true);
+    void allocateBuffers(bool newDataBuffers=true);
     void makeInfrastructureContainers();
-    casacore::Double allocateDataBuffers();
+    double allocateDataBuffers();
     void startThreads();
     void scatter(casacore::Matrix<VBStore>& vbsStores,const VBStore& vbs);
 
-    casacore::Int nelements_p;
-    casacore::Bool doublePrecision_p;
+    int nelements_p;
+    bool doublePrecision_p;
     casacore::Vector<std::shared_ptr<VisibilityResamplerBase> > resamplers_p;
     casacore::Vector<std::shared_ptr<casacore::Array<casacore::DComplex> > > doubleGriddedData_p;
     casacore::Vector<std::shared_ptr<casacore::Array<casacore::Complex> > > singleGriddedData_p;
-    casacore::Vector<std::shared_ptr<casacore::Matrix<casacore::Double> > > sumwt_p;
+    casacore::Vector<std::shared_ptr<casacore::Matrix<double> > > sumwt_p;
     casacore::Vector<std::shared_ptr<ResamplerWorklet> > gridderWorklets_p;
     //    casacore::Vector<VBStore> vbsVec_p;
     casacore::Matrix<VBStore> vbsVec_p;
 
-    std::shared_ptr<ThreadCoordinator<casacore::Int> > threadClerk_p;
-    casacore::Bool threadStarted_p;
+    std::shared_ptr<ThreadCoordinator<int> > threadClerk_p;
+    bool threadStarted_p;
     casa::utilj::DeltaThreadTimes tSetupG, tSendDataG, tWaitForWorkG, tOutsideG;
     casa::utilj::DeltaThreadTimes tSetupDG, tSendDataDG, tWaitForWorkDG, tOutsideDG;
     casa::utilj::ThreadTimes t4G_p,t4DG_p;
     //    async::Mutex *mutexForResamplers_p;
     std::shared_ptr<VisibilityResamplerBase> visResamplerCtor_p;
-    casacore::Int whoLoadedVB_p;
-    casacore::Int currentVBS_p;
+    int whoLoadedVB_p;
+    int currentVBS_p;
  };
 }; //# NAMESPACE CASA - END
 

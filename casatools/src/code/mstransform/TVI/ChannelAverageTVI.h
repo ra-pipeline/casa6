@@ -46,7 +46,7 @@ public:
 	virtual casacore::String ViiType() const override { return casacore::String("ChannelAverage( ")+getVii()->ViiType()+" )"; };
 
 #ifdef _OPENMP
-  virtual void originChunks(casacore::Bool forceRewind) {  
+  virtual void originChunks(bool forceRewind) {  
     Tfl_=Tws_=Tss_=Tcd_=Tmd_=Tchave_=0.0;  getVii()->originChunks(forceRewind); } 
  #ifdef REPORT_TIMING
   virtual ~ChannelAverageTVI() {
@@ -62,38 +62,38 @@ public:
  #endif
 #endif
 
-    void flag(casacore::Cube<casacore::Bool>& flagCube) const override;
-    void floatData (casacore::Cube<casacore::Float> & vis) const override;
+    void flag(casacore::Cube<bool>& flagCube) const override;
+    void floatData (casacore::Cube<float> & vis) const override;
     void visibilityObserved (casacore::Cube<casacore::Complex> & vis) const override;
     void visibilityCorrected (casacore::Cube<casacore::Complex> & vis) const override;
     void visibilityModel (casacore::Cube<casacore::Complex> & vis) const override;
-    void weightSpectrum(casacore::Cube<casacore::Float> &weightSp) const override;
-    void sigmaSpectrum (casacore::Cube<casacore::Float> &sigmaSp) const override;
+    void weightSpectrum(casacore::Cube<float> &weightSp) const override;
+    void sigmaSpectrum (casacore::Cube<float> &sigmaSp) const override;
 
-    casacore::Bool weightSpectrumExists () const override {return true;}
-    casacore::Bool sigmaSpectrumExists () const override {return true;}
+    bool weightSpectrumExists () const override {return true;}
+    bool sigmaSpectrumExists () const override {return true;}
     
-    casacore::Vector<casacore::Double> getFrequencies (	casacore::Double time, casacore::Int frameOfReference,
-    								casacore::Int spectralWindowId, casacore::Int msId) const override;
-    casacore::Vector<casacore::Double> getChanWidths ( casacore::Double time, casacore::Int frameOfReference,
-    								casacore::Int spectralWindowId, casacore::Int msId) const override;
+    casacore::Vector<double> getFrequencies (	double time, int frameOfReference,
+    								int spectralWindowId, int msId) const override;
+    casacore::Vector<double> getChanWidths ( double time, int frameOfReference,
+    								int spectralWindowId, int msId) const override;
 
 
-    void writeFlag (const casacore::Cube<casacore::Bool> & flag) override;
+    void writeFlag (const casacore::Cube<bool> & flag) override;
 
 protected:
 
-    void propagateChanAvgFlags (const casacore::Cube<casacore::Bool> &avgFlagCube, casacore::Cube<casacore::Bool> &expandedFlagCube);
-    casacore::Bool parseConfiguration(const casacore::Record &configuration);
+    void propagateChanAvgFlags (const casacore::Cube<bool> &avgFlagCube, casacore::Cube<bool> &expandedFlagCube);
+    bool parseConfiguration(const casacore::Record &configuration);
     void initialize();
 
-	casacore::Vector<casacore::Int> chanbin_p;
+	casacore::Vector<int> chanbin_p;
 	// (back)propagate flags as flagdata likes it (CAS-12737): existing ones are always preserved
 	bool flagdataFlagPropagation_p;
-	mutable std::map<casacore::Int,casacore::uInt > spwChanbinMap_p; // Must be accessed from const methods
+	mutable std::map<int,unsigned int > spwChanbinMap_p; // Must be accessed from const methods
 
 #ifdef _OPENMP
-  mutable casacore::Double Tfl_,Tws_,Tcd_,Tmd_,Tss_,Tchave_;
+  mutable double Tfl_,Tws_,Tcd_,Tmd_,Tss_,Tchave_;
 #endif
 };
 
@@ -157,7 +157,7 @@ public:
 	ChannelAverageTransformEngine	(	ChannelAverageKernel<T> *kernel,
 										DataCubeMap *inputData,
 										DataCubeMap *outputData,
-										casacore::uInt width);
+										unsigned int width);
 
   // package transformation of all corr,row spectra in the in/outputData_p
   // gmoellen (2017Mar06)
@@ -167,7 +167,7 @@ public:
 
 protected:
 
-	casacore::uInt width_p;
+	unsigned int width_p;
 	// This member has to be a pointer, otherwise there
 	// are compile time problems due to the fact that
 	// it is a pure virtual class.
@@ -185,9 +185,9 @@ public:
 
 	virtual void kernel(DataCubeMap *inputData,
 						DataCubeMap *outputData,
-						casacore::uInt startInputPos,
-						casacore::uInt outputPos,
-						casacore::uInt width) = 0;
+						unsigned int startInputPos,
+						unsigned int outputPos,
+						unsigned int width) = 0;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -202,9 +202,9 @@ public:
 
 	void kernel(	DataCubeMap *inputData,
 					DataCubeMap *outputData,
-					casacore::uInt startInputPos,
-					casacore::uInt outputPos,
-					casacore::uInt width);
+					unsigned int startInputPos,
+					unsigned int outputPos,
+					unsigned int width);
 
 };
 
@@ -220,9 +220,9 @@ public:
 
 	void kernel(DataCubeMap *inputData,
 				DataCubeMap *outputData,
-				casacore::uInt startInputPos,
-				casacore::uInt outputPos,
-				casacore::uInt width);
+				unsigned int startInputPos,
+				unsigned int outputPos,
+				unsigned int width);
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -237,9 +237,9 @@ public:
 
 	void kernel(DataCubeMap *inputData,
 				DataCubeMap *outputData,
-				casacore::uInt startInputPos,
-				casacore::uInt outputPos,
-				casacore::uInt width);
+				unsigned int startInputPos,
+				unsigned int outputPos,
+				unsigned int width);
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -253,9 +253,9 @@ public:
 
 	void kernel(DataCubeMap *inputData,
 				DataCubeMap *outputData,
-				casacore::uInt startInputPos,
-				casacore::uInt outputPos,
-				casacore::uInt width);
+				unsigned int startInputPos,
+				unsigned int outputPos,
+				unsigned int width);
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -270,9 +270,9 @@ public:
 
 	void kernel(DataCubeMap *inputData,
 				DataCubeMap *outputData,
-				casacore::uInt startInputPos,
-				casacore::uInt outputPos,
-				casacore::uInt width);
+				unsigned int startInputPos,
+				unsigned int outputPos,
+				unsigned int width);
 };
 
 } //# NAMESPACE VI - END

@@ -49,7 +49,7 @@ public:
 
  
 
-  AWPLPG(SkyJones* sj, const casacore::Int nw,  const casacore::Bool dosquint, const casacore::Double painc, casacore::MPosition mloc, casacore::String stokes,  const casacore::Bool usezero=true, const casacore::Bool useDoublePrec=true,  const casacore::Bool usePointing=false);
+  AWPLPG(SkyJones* sj, const int nw,  const bool dosquint, const double painc, casacore::MPosition mloc, casacore::String stokes,  const bool usezero=true, const bool useDoublePrec=true,  const bool usePointing=false);
   AWPLPG(const AWPLPG &other);
   AWPLPG& operator=(const AWPLPG& other);
   virtual refim::FTMachine* cloneFTM();
@@ -66,13 +66,13 @@ public:
 protected:     
   
   virtual void findConvFunction(const casacore::ImageInterface<casacore::Complex>& image,
-			const vi::VisBuffer2& vb, const casacore::Matrix<casacore::Double>& rotuvw, const bool ispsf=False);
+			const vi::VisBuffer2& vb, const casacore::Matrix<double>& rotuvw, const bool ispsf=false);
   virtual void init(const vi::VisBuffer2& vb);
   
   std::shared_ptr<AWConvFuncHolder> awConvs_p;
-  casacore::Bool doSquint_p;
-  casacore::Double paInc_p;
-  casacore::Int nw_p;
+  bool doSquint_p;
+  double paInc_p;
+  int nw_p;
   
 };
   } //refim ends

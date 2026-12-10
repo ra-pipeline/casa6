@@ -54,8 +54,8 @@ namespace casa{
     return *this;
   }
   
-  void ResamplerWorklet::initThread(Int& id, 
-				    std::shared_ptr<ThreadCoordinator<Int> >& threadClerk,
+  void ResamplerWorklet::initThread(int& id, 
+				    std::shared_ptr<ThreadCoordinator<int> >& threadClerk,
 				    VisibilityResamplerBase* resampler)
   {
     //      LogIO log_p(LogOrigin("ResamplerWorklet","initThread"));
@@ -69,24 +69,24 @@ namespace casa{
     myVBStore_p = vbs;
     mySkyFTGrid_p = skyFTGrid;
   }
-  void ResamplerWorklet::initToSky(VBStore* vbs,Array<DComplex>* griddedData, Matrix<Double>* sumwt) 
+  void ResamplerWorklet::initToSky(VBStore* vbs,Array<DComplex>* griddedData, Matrix<double>* sumwt) 
   {
     //    LogIO log_p(LogOrigin("ResamplerWorklet","init (double precision)"));
     myVBStore_p = vbs;
     myGriddedDataDouble_p = griddedData;
     mySumWt_p = sumwt;
   }
-  void ResamplerWorklet::initToSky(VBStore* vbs,Array<Complex>* griddedData, Matrix<Double>* sumwt) 
+  void ResamplerWorklet::initToSky(VBStore* vbs,Array<Complex>* griddedData, Matrix<double>* sumwt) 
   {
     //    LogIO log_p(LogOrigin("ResamplerWorklet","init (single precision)"));
     myVBStore_p = vbs;
     myGriddedDataSingle_p = griddedData;
     mySumWt_p = sumwt;
   }
-  void ResamplerWorklet::init(Int& id, 
-			      std::shared_ptr<ThreadCoordinator<Int> >& threadClerk,
+  void ResamplerWorklet::init(int& id, 
+			      std::shared_ptr<ThreadCoordinator<int> >& threadClerk,
 			      VisibilityResamplerBase* resampler, VBStore* vbs,
-			      Array<DComplex>* griddedData, Matrix<Double>* sumwt,
+			      Array<DComplex>* griddedData, Matrix<double>* sumwt,
 			      Array<Complex>* skyFTGrid)
     {
       //      LogIO log_p(LogOrigin("ResamplerWorklet","init (double precision)"));
@@ -100,10 +100,10 @@ namespace casa{
       mySkyFTGrid_p = skyFTGrid;
       //      log_p << "Gridder worklet # " << id << " ready." << LogIO::POST;
     };
-  void ResamplerWorklet::init(Int& id, 
-			      std::shared_ptr<ThreadCoordinator<Int> >& threadClerk,
+  void ResamplerWorklet::init(int& id, 
+			      std::shared_ptr<ThreadCoordinator<int> >& threadClerk,
 			      VisibilityResamplerBase* resampler, VBStore* vbs,
-			      Array<Complex>* griddedData, Matrix<Double>* sumwt,
+			      Array<Complex>* griddedData, Matrix<double>* sumwt,
 			      Array<Complex>* skyFTGrid)
     {
       //      LogIO log_p(LogOrigin("ResamplerWorklet","init (single precision)"));
@@ -134,7 +134,7 @@ namespace casa{
     //    DT tCycleG, tWaitG, tWorkG,tCycleDG, tWaitDG, tWorkDG, tWorkR, tWaitR, tCycleR;
 
     //    T t1,t2,t3;
-    Int *doDataToGrid;
+    int *doDataToGrid;
     while(true)
       {
 	//	Timers t1 = Timers::getTime();

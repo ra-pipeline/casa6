@@ -115,7 +115,7 @@ public:
   ~FixVis();
 
 // Set the required field Ids and return the # of selected fields.
-  casacore::uInt setFields(const casacore::Vector<casacore::Int>& fieldIds);
+  unsigned int setFields(const casacore::Vector<int>& fieldIds);
 
   //// Select by observationIDs (problematic at best)
   //void setObsIDs(const casacore::String& obs) {obsString_p = obs;}
@@ -128,10 +128,10 @@ public:
   // an exception if distances.nelements() != nsel_p.
   // Because of the way refocus() works, zeroes are ignored (no refocusing
   // done), but negative distances are accepted!
-  void setDistances(const casacore::Vector<casacore::Double>& distances);
+  void setDistances(const casacore::Vector<double>& distances);
 
   // Calculate the (u, v, w)s and store them in ms_p.
-  casacore::Bool calc_uvw(const casacore::String& refcode, const casacore::Bool reuse=true);
+  bool calc_uvw(const casacore::String& refcode, const bool reuse=true);
 
   // Convert the UVW column to a new reference frame by rotating the old
   // baselines instead of calculating fresh ones.
@@ -140,18 +140,18 @@ public:
   // For things like rotation, differential aberration correction, etc., when
   // there already is a UVW column, using FTMachine.  Returns true if _any_
   // fields are modified.
-  casacore::Bool fixvis(const casacore::String& refcode);
-  virtual void setMiscInfo(const casacore::Int qualifier){(void)qualifier;};
-  virtual void ComputeResiduals(VisBuffer&, casacore::Bool //useCorrected
+  bool fixvis(const casacore::String& refcode);
+  virtual void setMiscInfo(const int qualifier){(void)qualifier;};
+  virtual void ComputeResiduals(VisBuffer&, bool //useCorrected
                                 ) {}
   virtual casacore::String name() const { return "FixVis";};
 
 private:
   // Interpret field indices (casacore::MSSelection)
-  casacore::Vector<casacore::Int> getFieldIdx(const casacore::String& fields);
+  casacore::Vector<int> getFieldIdx(const casacore::String& fields);
   
   // Makes sure msc_p is ready, and returns false if it fails.
-  casacore::Bool ready_msc_p();
+  bool ready_msc_p();
   
   // Convert the directions (phase tracking centers, + DELAY_DIR and
   // REFERENCE_DIR if they start in the same frame) in the FIELD table to
@@ -163,27 +163,27 @@ private:
   // Private worker function for convertFieldDirs().
   void convertFieldCols(casacore::MSFieldColumns& msfcs,
                         const casacore::MDirection::Ref& newFrame,
-                        const casacore::Bool doAll3);
+                        const bool doAll3);
 
   // Calls ready_msc_p() as a side effect.
-  casacore::Bool makeSelection(const casacore::Int selectedField);
+  bool makeSelection(const int selectedField);
   
   // Does phase tracking center and distance adjustment for mssel_p.
-  void processSelected(casacore::uInt numInSel);
+  void processSelected(unsigned int numInSel);
 
   // FTMachine declares a LOT of pure virtual functions which FixVis does not
   // need.  They are declared as no-ops here for now.
-  casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<float>&, casacore::Bool) {return *image;}
+  casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<float>&, bool) {return *image;}
   virtual void normalizeImage(casacore::Lattice<casacore::Complex>&,// skyImage,
-			      const casacore::Matrix<casacore::Double>&,// sumOfWts,
-			      casacore::Lattice<casacore::Float>&,// sensitivityImage,
-			      casacore::Bool //fftNorm
+			      const casacore::Matrix<double>&,// sumOfWts,
+			      casacore::Lattice<float>&,// sensitivityImage,
+			      bool //fftNorm
                               )
   {throw(casacore::AipsError("normalizeImage::normalizeImage() called"));}
 
   void getWeightImage(casacore::ImageInterface<float>&, casacore::Matrix<float>&) {}
-  void get(VisBuffer&, casacore::Int) {}
-  void put(const VisBuffer& , casacore::Int , casacore::Bool , FTMachine::Type) {};
+  void get(VisBuffer&, int) {}
+  void put(const VisBuffer& , int , bool , FTMachine::Type) {};
 
   // casacore::Bool getRestFreq(casacore::Vector<casacore::Double>& restFreq, const casacore::Int spw, const casacore::Int fldID);
   //  void setObsInfo(casacore::ObsInfo& obsinfo);
@@ -200,18 +200,18 @@ private:
   void finalizeToVis();
 
   // Initialize transform to Sky plane: initializes the image
-  void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,  casacore::Matrix<casacore::Float>& weight,
+  void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,  casacore::Matrix<float>& weight,
 		       const VisBuffer& vb);
   
   // Defined here only because FTMachine declares it purely virtual.
   void finalizeToSky() {}
 
   // TODO?: trackDir.
-  casacore::Bool setImageField(const casacore::Int fieldid,
-                     const casacore::Bool dotrackDir=false //, const casacore::MDirection& trackDir
+  bool setImageField(const int fieldid,
+                     const bool dotrackDir=false //, const casacore::MDirection& trackDir
                      );
 
-  casacore::Bool lock();
+  bool lock();
   void unlock();
 
   // Log functions and variables
@@ -221,38 +221,38 @@ private:
   // Initialized in ctor.  Make sure the order there matches with the order here.
   casacore::MeasurementSet ms_p;			// casacore::Input/Output MS
   casacore::MSColumns      *msc_p;		// Ptr. to columns of mssel_p.
-  casacore::uInt           nsel_p;		// Number of selected fields.
-  casacore::uInt           nAllFields_p;	        // The total # of fields in the MS.
-  const casacore::uInt       npix_p;              // Not that there are any real pixels.
+  unsigned int           nsel_p;		// Number of selected fields.
+  unsigned int           nAllFields_p;	        // The total # of fields in the MS.
+  const unsigned int       npix_p;              // Not that there are any real pixels.
   const casacore::IPosition  cimageShape_p;       // No image will be made, but
   const casacore::IPosition  tileShape_p;         // the coords are stored in a fake one.
   const casacore::TiledShape tiledShape_p;
-  casacore::Bool             antennaSel_p;        // Is selection being done by antenna?
-  casacore::Bool             freqFrameValid_p;    // Freq frame is good and valid
+  bool             antennaSel_p;        // Is selection being done by antenna?
+  bool             freqFrameValid_p;    // Freq frame is good and valid
                                         // conversions can be done (or not)
   //casacore::String           obsString_p;       // obsID selection
-  casacore::Vector<casacore::Int>      antennaId_p;         // casacore::MSSelection::indexExprStr() doesn't
+  casacore::Vector<int>      antennaId_p;         // casacore::MSSelection::indexExprStr() doesn't
                                         // work with casacore::Vector<casacore::uInt>.
   casacore::Vector<casacore::String>   antennaSelStr_p;
-  casacore::Vector<casacore::Double>   distances_p;	        // new distances (m) for each selected
+  casacore::Vector<double>   distances_p;	        // new distances (m) for each selected
                                         // field
   casacore::Vector<casacore::MS::PredefinedColumns> dataCols_p;
-  casacore::uInt             nDataCols_p;
-  casacore::uInt             nchan_p;
-  casacore::Vector<casacore::Int>      spectralwindowids_p;
-  casacore::uInt             lockCounter_p;
+  unsigned int             nDataCols_p;
+  unsigned int             nchan_p;
+  casacore::Vector<int>      spectralwindowids_p;
+  unsigned int             lockCounter_p;
   
   // Not initialized in ctor.
   casacore::MeasurementSet     mssel_p;           // The selected part of ms_p.
   casacore::ObsInfo            latestObsInfo_p;  
-  casacore::Vector<casacore::Int>        DDIds_p;	        // DataDescription Ids to process
-  casacore::Vector<casacore::Int>        FieldIds_p;        // Field Ids to process
+  casacore::Vector<int>        DDIds_p;	        // DataDescription Ids to process
+  casacore::Vector<int>        FieldIds_p;        // Field Ids to process
   casacore::Vector<casacore::MDirection> phaseDirs_p;       // new phase centers for each selected
                                         // field
-  casacore::Int                nSpw_p;	        // Number of spws
+  int                nSpw_p;	        // Number of spws
   casacore::MPosition          mLocation_p;
-  casacore::Bool               doTrackSource_p;
-  casacore::Int                fieldid_p;
+  bool               doTrackSource_p;
+  int                fieldid_p;
 };
   
 } //# NAMESPACE CASA - END

@@ -49,9 +49,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 PowerLogPoly::PowerLogPoly() : SpectralModel() {}
 
 PowerLogPoly::PowerLogPoly(
-  const MFrequency& refFreq, const Vector<Double> coeffs
+  const MFrequency& refFreq, const Vector<double> coeffs
 ) : SpectralModel(refFreq), _coeffs(coeffs.copy()),
-_errors(Vector<Double>(coeffs.size(), 0)) {}
+_errors(Vector<double>(coeffs.size(), 0)) {}
 
 PowerLogPoly::PowerLogPoly(const PowerLogPoly& other) 
   : SpectralModel(other), _coeffs(other._coeffs.copy()),
@@ -74,7 +74,7 @@ ComponentType::SpectralShape PowerLogPoly::type() const {
   return ComponentType::PLP;
 }
 
-Double PowerLogPoly::_getNu0(const MFrequency::Ref& refFrame) const {
+double PowerLogPoly::_getNu0(const MFrequency::Ref& refFrame) const {
   const MFrequency& refFreq(refFrequency());
   const auto nu0 = refFrame == refFreq.getRef()
     ? refFreq.getValue().getValue()
@@ -83,10 +83,10 @@ Double PowerLogPoly::_getNu0(const MFrequency::Ref& refFrame) const {
   return nu0;
 }
 
-Double PowerLogPoly::_getIntensityRatio(Double x) const {
+double PowerLogPoly::_getIntensityRatio(double x) const {
   const auto logx = log(x);
-  Double exponent = 0;
-  for(uInt i=0; i<_coeffs.size(); ++i) {
+  double exponent = 0;
+  for(unsigned int i=0; i<_coeffs.size(); ++i) {
     if (i == 0) {
       exponent = _coeffs[i];
     }
@@ -103,13 +103,13 @@ Double PowerLogPoly::_getIntensityRatio(Double x) const {
   return pow(x, exponent);
 }
 
-Double PowerLogPoly::sample(const MFrequency& centerFreq) const {
+double PowerLogPoly::sample(const MFrequency& centerFreq) const {
     const auto x = centerFreq.getValue()/_getNu0(centerFreq.getRef());
     return _getIntensityRatio(x);
 }
 
 void PowerLogPoly::sampleStokes(
-    const MFrequency& centerFreq, Vector<Double>& iquv
+    const MFrequency& centerFreq, Vector<double>& iquv
 ) const {
     ThrowIf(iquv.size() != 4, "Four stokes parameters in iquv are expected");
     iquv[0] *= sample(centerFreq);
@@ -117,7 +117,7 @@ void PowerLogPoly::sampleStokes(
 }
 
 void PowerLogPoly::sample(
-    Vector<Double>& scale,  const Vector<MFrequency::MVType>& frequencies, 
+    Vector<double>& scale,  const Vector<MFrequency::MVType>& frequencies, 
     const MFrequency::Ref& refFrame
 ) const {
     const auto nSamples = frequencies.size();
@@ -126,13 +126,13 @@ void PowerLogPoly::sample(
         "A Vector of length " + casacore::ValueToString(nSamples) + " is required"
     );
     const auto nu0 = _getNu0(refFrame);
-    for (uInt i=0; i<nSamples; ++i) {
+    for (unsigned int i=0; i<nSamples; ++i) {
         scale[i] = _getIntensityRatio(frequencies[i].getValue()/nu0);
     }
 }
 
 void PowerLogPoly::sampleStokes(
-    Matrix<Double>& iquv, const Vector<MFrequency::MVType>& frequencies, 
+    Matrix<double>& iquv, const Vector<MFrequency::MVType>& frequencies, 
 	const MFrequency::Ref& refFrame
 ) const {
     ThrowIf(
@@ -141,7 +141,7 @@ void PowerLogPoly::sampleStokes(
     );
     const auto nSamples = frequencies.size();
     const auto nu0 = _getNu0(refFrame);
-    for (uInt i=0; i<nSamples; ++i) {
+    for (unsigned int i=0; i<nSamples; ++i) {
         iquv(i, 0) *= _getIntensityRatio(frequencies[i].getValue()/nu0);
     }
     // TODO full polarization implementation to come
@@ -153,38 +153,38 @@ SpectralModel* PowerLogPoly::clone() const {
   return tmpPtr;
 }
 
-uInt PowerLogPoly::nParameters() const {
+unsigned int PowerLogPoly::nParameters() const {
   return _coeffs.size();
 }
 
-void PowerLogPoly::setParameters(const Vector<Double>& newSpectralParms) {
+void PowerLogPoly::setParameters(const Vector<double>& newSpectralParms) {
     _coeffs.resize(0);
     _coeffs = newSpectralParms.copy();
     const auto s = _coeffs.size();
     if (_errors.size() != s) {
-        _errors.resize(s, True);
+        _errors.resize(s, true);
     }
 }
 
-Vector<Double> PowerLogPoly::parameters() const {
+Vector<double> PowerLogPoly::parameters() const {
   return _coeffs.copy();
 }
 
-void PowerLogPoly::setErrors(const Vector<Double>& newSpectralErrs) {
+void PowerLogPoly::setErrors(const Vector<double>& newSpectralErrs) {
     ThrowIf(anyLT(newSpectralErrs, 0.0), "The errors must be non-negative.");
     _errors.resize(newSpectralErrs.size());
     _errors = newSpectralErrs.copy();
     const auto s = _errors.size();
     if (_coeffs.size() != s) {
-        _coeffs.resize(s, True);
+        _coeffs.resize(s, true);
     }
 }
 
-Vector<Double> PowerLogPoly::errors() const {
+Vector<double> PowerLogPoly::errors() const {
   return _errors.copy();
 }
 
-Bool PowerLogPoly::fromRecord(
+bool PowerLogPoly::fromRecord(
   String& errorMessage,  const RecordInterface& record) {
   if (! SpectralModel::fromRecord(errorMessage, record)) {
     return false;
@@ -195,7 +195,7 @@ Bool PowerLogPoly::fromRecord(
   }
   {
      const RecordFieldId coeffs("coeffs");
-     Vector<Double> coeffVal;
+     Vector<double> coeffVal;
      switch (record.dataType(coeffs)) {
      case TpArrayDouble:
      case TpArrayFloat:
@@ -210,7 +210,7 @@ Bool PowerLogPoly::fromRecord(
   }
   // TODO full stokes implementation to come
   {
-      Vector<Double> errorVals(nParameters(), 0.0);
+      Vector<double> errorVals(nParameters(), 0.0);
       if (record.isDefined("error")) {
         const RecordFieldId error("error");
         switch (record.dataType(error)) {
@@ -236,7 +236,7 @@ Bool PowerLogPoly::fromRecord(
   return true;
 }
 
-Bool PowerLogPoly::toRecord(
+bool PowerLogPoly::toRecord(
   String& errorMessage, RecordInterface& record) const {
   if (! SpectralModel::toRecord(errorMessage, record)) {
     return false;
@@ -247,14 +247,14 @@ Bool PowerLogPoly::toRecord(
   return true;
 }
 
-Bool PowerLogPoly::convertUnit(
+bool PowerLogPoly::convertUnit(
   String&, const RecordInterface& 
 ) {
   // parameters are dimensionless, no conversion can be done
   return true;
 }
 
-Bool PowerLogPoly::ok() const {
+bool PowerLogPoly::ok() const {
   if (! SpectralModel::ok()) {
     return false;
   }

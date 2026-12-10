@@ -37,8 +37,8 @@ AnnCircle::AnnCircle(
 	const String& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
-	const Bool annotationOnly,
-	const Bool requireImageRegion
+	const bool annotationOnly,
+	const bool requireImageRegion
 ) : AnnRegion(
 		CIRCLE, dirRefFrameString, csys, imShape, beginFreq,
 		endFreq, freqRefFrameString, dopplerString,
@@ -54,7 +54,7 @@ AnnCircle::AnnCircle(
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
 	const Vector<Stokes::StokesTypes>& stokes,
-	const Bool requireImageRegion
+	const bool requireImageRegion
 ) : AnnRegion(CIRCLE, csys, imShape, stokes, requireImageRegion),
 	_inputCenter(AnnotationBase::Direction(1)), _inputRadius(radius) {
 	_init(xcenter, ycenter);
@@ -105,7 +105,7 @@ void AnnCircle::_init(const Quantity& xcenter, const Quantity& ycenter) {
 
 	_checkAndConvertDirections(String(__FUNCTION__), _inputCenter);
 
-	Vector<Double> coords = getConvertedDirections()[0].getAngle("rad").getValue();
+	Vector<double> coords = getConvertedDirections()[0].getAngle("rad").getValue();
 
 	Vector<Quantity> center(2);
 

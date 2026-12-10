@@ -48,14 +48,14 @@ PeakIntensityFluxDensityConverter<T>::~PeakIntensityFluxDensityConverter() {}
 
 template<class T>
 void PeakIntensityFluxDensityConverter<T>::setBeam(
-    casacore::Int channel, casacore::Int polarization
+    int channel, int polarization
 ) {
 	_beam = this->_getImage()->imageInfo().restoringBeam(channel, polarization);
 }
 
 template<class T>
 casacore::Quantity PeakIntensityFluxDensityConverter<T>::fluxDensityToPeakIntensity(
-	casacore::Bool& hadToMakeFakeBeam, const casacore::Quantity& fluxDensity
+	bool& hadToMakeFakeBeam, const casacore::Quantity& fluxDensity
 ) const {
 
 	hadToMakeFakeBeam = false;
@@ -77,7 +77,7 @@ casacore::Quantity PeakIntensityFluxDensityConverter<T>::fluxDensityToPeakIntens
 
 template<class T>
 casacore::Quantity PeakIntensityFluxDensityConverter<T>::peakIntensityToFluxDensity(
-	casacore::Bool& hadToMakeFakeBeam, const casacore::Quantity& peakIntensity
+	bool& hadToMakeFakeBeam, const casacore::Quantity& peakIntensity
 ) const {
 	hadToMakeFakeBeam = false;
 	const auto& brightnessUnit = this->_getImage()->units();

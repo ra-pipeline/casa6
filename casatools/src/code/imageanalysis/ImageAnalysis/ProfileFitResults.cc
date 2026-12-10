@@ -30,10 +30,10 @@
 using namespace casacore;
 namespace casa {
 
-ProfileFitResults::ProfileFitResults(const ImageFit1D<Float>& fitter) :
+ProfileFitResults::ProfileFitResults(const ImageFit1D<float>& fitter) :
 	_spectralList(fitter.getList(true)), _converged(fitter.converged()),
 	_isValid(fitter.isValid()), _succeeded(fitter.succeeded()),
-    _iterations((uInt)fitter.getNumberIterations())
+    _iterations((unsigned int)fitter.getNumberIterations())
 {}
 
 }

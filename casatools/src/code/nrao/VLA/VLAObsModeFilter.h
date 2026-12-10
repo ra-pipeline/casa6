@@ -107,7 +107,7 @@ public:
 
   // returns true if the supplied record has an obs mode that matches 
   // one of the obs modes specified (or implicit) in the constructor.
-  virtual casacore::Bool passThru(const VLALogicalRecord& record) const;
+  virtual bool passThru(const VLALogicalRecord& record) const;
 
   // Return a pointer to a copy of the VLAObsModeFilter object upcast to a
   // VLAFilter object. The class that uses this function is responsible for
@@ -118,7 +118,7 @@ public:
   // casacore::Function which checks the internal data of this class for correct
   // dimensionality and consistant values. Returns true if everything is fine
   // otherwise returns false.
-  virtual casacore::Bool ok() const;
+  virtual bool ok() const;
 
 private:
   casacore::Vector<casacore::String> itsObsModes;

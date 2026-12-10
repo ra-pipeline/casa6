@@ -158,18 +158,18 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-CalStatsFitter::FIT CalStatsFitter::fit( const Vector<Double>& oAbs,
-    const Vector<Double>& oValue, const Vector<Double>& oValueErr,
-    Vector<Bool>& oFlag, const ORDER& eOrder, const TYPE& eType,
+CalStatsFitter::FIT CalStatsFitter::fit( const Vector<double>& oAbs,
+    const Vector<double>& oValue, const Vector<double>& oValueErr,
+    Vector<bool>& oFlag, const ORDER& eOrder, const TYPE& eType,
     const WEIGHT& eWeight ) {
 
   // Calculate the desired fit and populate the pointer to the FIT structure
 
   CalStatsFitter::FIT fit;
 
-  switch ((uInt) eType) {
+  switch ((unsigned int) eType) {
 
-    case (uInt) LSQ:
+    case (unsigned int) LSQ:
       try {
         fit = CalStatsFitter::FIT( lsqFit( oAbs, oValue, oValueErr, oFlag,
                                            eOrder, eWeight ) );
@@ -182,10 +182,10 @@ CalStatsFitter::FIT CalStatsFitter::fit( const Vector<Double>& oAbs,
       fit.eWeight = eWeight;
       break;
 
-    case (uInt) ROBUST:
-      switch ((uInt) eOrder) {
-        case (uInt) AVERAGE:
-        case (uInt) LINEAR:
+    case (unsigned int) ROBUST:
+      switch ((unsigned int) eOrder) {
+        case (unsigned int) AVERAGE:
+        case (unsigned int) LINEAR:
           try {
             fit = CalStatsFitter::FIT( robustFit( oAbs, oValue, oValueErr, oFlag, eOrder,
                                                   eWeight, 5.0 ) );
@@ -197,7 +197,7 @@ CalStatsFitter::FIT CalStatsFitter::fit( const Vector<Double>& oAbs,
           fit.eType = eType;
           fit.eWeight = eWeight;
 	  break;
-        case (uInt) QUADRATIC:
+        case (unsigned int) QUADRATIC:
         default:
           throw( AipsError( "No quadratic robust fit available" ) );
           break;
@@ -251,14 +251,14 @@ String CalStatsFitter::orderName( const CalStatsFitter::ORDER& eOrder ) {
 
   String orderName;
 
-  switch ((uInt) eOrder) {
-    case (uInt) CalStatsFitter::AVERAGE:
+  switch ((unsigned int) eOrder) {
+    case (unsigned int) CalStatsFitter::AVERAGE:
       orderName = String( "AVERAGE" );
       break;
-    case (uInt) CalStatsFitter::LINEAR:
+    case (unsigned int) CalStatsFitter::LINEAR:
       orderName = String( "LINEAR" );
       break;
-    case (uInt) CalStatsFitter::QUADRATIC:
+    case (unsigned int) CalStatsFitter::QUADRATIC:
       orderName = String( "QUADRATIC" );
       break;
     default:
@@ -303,11 +303,11 @@ String CalStatsFitter::typeName( const CalStatsFitter::TYPE& eType ) {
 
   String typeName;
 
-  switch ((uInt) eType) {
-    case (uInt) CalStatsFitter::LSQ:
+  switch ((unsigned int) eType) {
+    case (unsigned int) CalStatsFitter::LSQ:
       typeName = String( "LSQ" );
       break;
-    case (uInt) CalStatsFitter::ROBUST:
+    case (unsigned int) CalStatsFitter::ROBUST:
       typeName = String( "ROBUST" );
       break;
     default:
@@ -353,11 +353,11 @@ String CalStatsFitter::weightName( const CalStatsFitter::WEIGHT& eWeight ) {
 
   String weightName;
 
-  switch ((uInt) eWeight) {
-    case (uInt) CalStatsFitter::NO:
+  switch ((unsigned int) eWeight) {
+    case (unsigned int) CalStatsFitter::NO:
       weightName = String( "NO" );
       break;
-    case (uInt) CalStatsFitter::YES:
+    case (unsigned int) CalStatsFitter::YES:
       weightName = String( "YES" );
       break;
     default:
@@ -444,34 +444,34 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-CalStatsFitter::FIT CalStatsFitter::lsqFit( const Vector<Double>& oAbs,
-    const Vector<Double>& oValue, const Vector<Double>& oValueErr,
-    Vector<Bool>& oFlag, const ORDER& eOrder, const WEIGHT& eWeight ) {
+CalStatsFitter::FIT CalStatsFitter::lsqFit( const Vector<double>& oAbs,
+    const Vector<double>& oValue, const Vector<double>& oValueErr,
+    Vector<bool>& oFlag, const ORDER& eOrder, const WEIGHT& eWeight ) {
 
   // Get the length of the input arrays
 
-  uInt uiNumData = oAbs.nelements();
+  unsigned int uiNumData = oAbs.nelements();
 
 
   // Eliminate the flagged abscissae, value, and value errors
 
-  MaskedArray<Double> oAbsM( oAbs, !oFlag );
-  Vector<Double> oAbsC( oAbsM.getCompressedArray() );
+  MaskedArray<double> oAbsM( oAbs, !oFlag );
+  Vector<double> oAbsC( oAbsM.getCompressedArray() );
 
-  MaskedArray<Double> oValueM( oValue, !oFlag );
-  Vector<Double> oValueC( oValueM.getCompressedArray() );
+  MaskedArray<double> oValueM( oValue, !oFlag );
+  Vector<double> oValueC( oValueM.getCompressedArray() );
 
-  MaskedArray<Double> oValueErrM( oValueErr, !oFlag );
-  Vector<Double> oValueErrC( oValueErrM.getCompressedArray() );
-  if ( !(Bool) eWeight ) oValueErrC = (Double) 1.0;
+  MaskedArray<double> oValueErrM( oValueErr, !oFlag );
+  Vector<double> oValueErrC( oValueErrM.getCompressedArray() );
+  if ( !(bool) eWeight ) oValueErrC = (double) 1.0;
 
 
   // Check to see if there are a sufficient number of data.  The absolute
   // minimum number of data is allowed, which may or may not be a good idea
   // (TBD).
 
-  uInt uiNumDataC = oAbsC.nelements();
-  Int iDoF = ((Int) uiNumDataC) - ((Int) eOrder);
+  unsigned int uiNumDataC = oAbsC.nelements();
+  int iDoF = ((int) uiNumDataC) - ((int) eOrder);
 
   if ( iDoF <= 0 ) {
     throw( AipsError( "Insufficient number of data for least-squares fit" ) );
@@ -480,34 +480,34 @@ CalStatsFitter::FIT CalStatsFitter::lsqFit( const Vector<Double>& oAbs,
 
   // Set the scaling (to eliminate round off) and weighting
 
-  Double dScaleX = abs( max(oAbsC) ) + abs( min(oAbsC) );
+  double dScaleX = abs( max(oAbsC) ) + abs( min(oAbsC) );
   oAbsC /= dScaleX;
 
-  Double dScaleY = abs( max(oValueC) ) + abs( min(oValueC) );
+  double dScaleY = abs( max(oValueC) ) + abs( min(oValueC) );
   oValueC /= dScaleY;
   oValueErrC /= dScaleY;
 
 
   // Initialize the SVD linear fit object
 
-  LinearFitSVD<Double> oFitter;
+  LinearFitSVD<double> oFitter;
 
   oFitter.asSVD( true );
 
 
   // Initialize the basis functions and feed them to the SVD linear fit object
 
-  Polynomial< AutoDiff<Double> > oBasisFuncs( (uInt) eOrder );
-  for ( uInt o=0; o<=(uInt)eOrder; o++ ) oBasisFuncs[o] = 1.0;
+  Polynomial< AutoDiff<double> > oBasisFuncs( (unsigned int) eOrder );
+  for ( unsigned int o=0; o<=(unsigned int)eOrder; o++ ) oBasisFuncs[o] = 1.0;
 
   oFitter.setFunction( oBasisFuncs );
 
 
   // Calculate the fit 
 
-  Vector<Double> oPars( (uInt) eOrder+1 );
+  Vector<double> oPars( (unsigned int) eOrder+1 );
 
-  Bool bValid = oFitter.fit( oPars, oAbsC, oValueC, oValueErrC );
+  bool bValid = oFitter.fit( oPars, oAbsC, oValueC, oValueErrC );
 
 
   // Initialize the CalStatsFitter::FIT structure
@@ -522,34 +522,34 @@ CalStatsFitter::FIT CalStatsFitter::lsqFit( const Vector<Double>& oAbs,
 
     fit.bValid = bValid;
 
-    fit.oPars = Vector<Double>( oPars );
-    for ( uInt o=0; o<=(uInt)eOrder; o++ ) {
-      Double dScale = pow(dScaleX,(Int)o) / dScaleY;
+    fit.oPars = Vector<double>( oPars );
+    for ( unsigned int o=0; o<=(unsigned int)eOrder; o++ ) {
+      double dScale = pow(dScaleX,(int)o) / dScaleY;
       fit.oPars[o] /= dScale;
     }
 
-    fit.oModel = Vector<Double>( uiNumData, (Double) 0.0 );
-    for ( uInt o=0; o<=(uInt)eOrder; o++ ) {
-      fit.oModel += fit.oPars[o] * pow(oAbs,(Double)o);
+    fit.oModel = Vector<double>( uiNumData, (double) 0.0 );
+    for ( unsigned int o=0; o<=(unsigned int)eOrder; o++ ) {
+      fit.oModel += fit.oPars[o] * pow(oAbs,(double)o);
     }
 
-    fit.oRes = Vector<Double>( oValue - fit.oModel );
+    fit.oRes = Vector<double>( oValue - fit.oModel );
 
-    fit.dResMean = mean<Double>( fit.oRes );
-    fit.dResVar = variance<Double>( fit.oRes, fit.dResMean );
+    fit.dResMean = mean<double>( fit.oRes );
+    fit.dResVar = variance<double>( fit.oRes, fit.dResMean );
 
-    Double dMetric = oFitter.chiSquare() / ((Double) iDoF);
+    double dMetric = oFitter.chiSquare() / ((double) iDoF);
 
-    fit.oCovars = Matrix<Double>( oFitter.compuCovariance() );
-    for ( uInt o1=0; o1<=(uInt)eOrder; o1++ ) {
-      for ( uInt o2=0; o2<=(uInt)eOrder; o2++ ) {
-        Double dScale = pow(dScaleX,(Int)o1) * pow(dScaleX,(Int)o2);
+    fit.oCovars = Matrix<double>( oFitter.compuCovariance() );
+    for ( unsigned int o1=0; o1<=(unsigned int)eOrder; o1++ ) {
+      for ( unsigned int o2=0; o2<=(unsigned int)eOrder; o2++ ) {
+        double dScale = pow(dScaleX,(int)o1) * pow(dScaleX,(int)o2);
 	dScale /= pow(dScaleY,2);
         fit.oCovars(o1,o2) /= dScale;
       }
     }
 
-    if ( (Bool) eWeight ) {
+    if ( (bool) eWeight ) {
       fit.dRedChi2 = dMetric;
     } else {
       fit.oCovars *= dMetric;
@@ -652,31 +652,31 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-CalStatsFitter::FIT CalStatsFitter::robustFit( const Vector<Double>& oAbs,
-    const Vector<Double>& oValue, const Vector<Double>& oValueErr,
-    Vector<Bool>& oFlag, const ORDER& eOrder, const WEIGHT& eWeight,
-    const Double& dTrim ) {
+CalStatsFitter::FIT CalStatsFitter::robustFit( const Vector<double>& oAbs,
+    const Vector<double>& oValue, const Vector<double>& oValueErr,
+    Vector<bool>& oFlag, const ORDER& eOrder, const WEIGHT& eWeight,
+    const double& dTrim ) {
 
   // Eliminate the flagged abscissae, value, and value errors
 
-  MaskedArray<Double> oAbsM( oAbs, !oFlag );
-  Vector<Double> oAbsC( oAbsM.getCompressedArray() );
+  MaskedArray<double> oAbsM( oAbs, !oFlag );
+  Vector<double> oAbsC( oAbsM.getCompressedArray() );
 
-  MaskedArray<Double> oValueM( oValue, !oFlag );
-  Vector<Double> oValueC( oValueM.getCompressedArray() );
+  MaskedArray<double> oValueM( oValue, !oFlag );
+  Vector<double> oValueC( oValueM.getCompressedArray() );
 
-  MaskedArray<Double> oValueErrM( oValueErr, !oFlag );
-  Vector<Double> oDataErrC( oValueErrM.getCompressedArray() );
+  MaskedArray<double> oValueErrM( oValueErr, !oFlag );
+  Vector<double> oDataErrC( oValueErrM.getCompressedArray() );
 
 
   // Minimize the mean absolute deviations to calculate the robust fit
   // parameters
 
-  Double dSlope, dMedian;
+  double dSlope, dMedian;
 
-  switch ((uInt) eOrder) {
+  switch ((unsigned int) eOrder) {
 
-    case (uInt) AVERAGE:
+    case (unsigned int) AVERAGE:
       dSlope = 0.0;
       try {
         dMedian = median( oValueC );
@@ -686,9 +686,9 @@ CalStatsFitter::FIT CalStatsFitter::robustFit( const Vector<Double>& oAbs,
       }
       break;
 
-    case (uInt) LINEAR:
+    case (unsigned int) LINEAR:
       try {
-        Double dSlopeT, dSlopeTErr;
+        double dSlopeT, dSlopeTErr;
         theil( oAbsC, oValueC, dSlopeT, dSlopeTErr );
         dSlope = slope( oAbsC, oValueC, dSlopeT, dSlopeTErr, 10.0, 20, 30 );
         dMedian = median( oValueC - dSlope*oAbsC );
@@ -708,11 +708,11 @@ CalStatsFitter::FIT CalStatsFitter::robustFit( const Vector<Double>& oAbs,
   // Trim the data to make them more robust.  See the ICD of this member
   // function for more details.
 
-  Vector<Double> oModel = Vector<Double>( dSlope*oAbs + dMedian );
-  Vector<Double> oRes = Vector<Double>( oValue - oModel );
+  Vector<double> oModel = Vector<double>( dSlope*oAbs + dMedian );
+  Vector<double> oRes = Vector<double>( oValue - oModel );
 
-  Vector<Bool> oFlagTrim;
-  if ( !(Bool) eWeight ) {
+  Vector<bool> oFlagTrim;
+  if ( !(bool) eWeight ) {
     oFlagTrim = fabs(oRes) >= dTrim*avdev(oRes);
   } else {
     oFlagTrim = fabs(oRes/oValueErr) >= dTrim*avdev(oRes/oValueErr);
@@ -813,31 +813,31 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Double& CalStatsFitter::slope( const Vector<Double>& oAbs,
-    const Vector<Double>& oValue, const Double& dSlope, const Double& dSlopeErr,
-    const Double& dFudge, const uInt& uiNumSlope, const uInt& uiNumIter ) {
+double& CalStatsFitter::slope( const Vector<double>& oAbs,
+    const Vector<double>& oValue, const double& dSlope, const double& dSlopeErr,
+    const double& dFudge, const unsigned int& uiNumSlope, const unsigned int& uiNumIter ) {
 
   // Initialize the slope range
 
-  Double dSlopeMin = dSlope - dFudge*dSlopeErr;
-  Double dSlopeMax = dSlope + dFudge*dSlopeErr;
+  double dSlopeMin = dSlope - dFudge*dSlopeErr;
+  double dSlopeMax = dSlope + dFudge*dSlopeErr;
 
 
   // Perform the bisections iteratively to refine the robust slope range bracket
 
-  for ( uInt i=0; i<uiNumIter; i++ ) {
+  for ( unsigned int i=0; i<uiNumIter; i++ ) {
 
-    Bool bFlag = false;
+    bool bFlag = false;
 
-    Double dSlopeInt = (dSlopeMax-dSlopeMin) / ((Double) uiNumSlope);
+    double dSlopeInt = (dSlopeMax-dSlopeMin) / ((double) uiNumSlope);
 
-    Vector<Double> oIndgen( uiNumSlope+1 ); indgen( oIndgen );
-    Vector<Double> oSlopes( oIndgen*dSlopeInt + dSlopeMin );
+    Vector<double> oIndgen( uiNumSlope+1 ); indgen( oIndgen );
+    Vector<double> oSlopes( oIndgen*dSlopeInt + dSlopeMin );
 
-    Double dValueMin = brackFunc( oAbs, oValue, oSlopes[0] );
+    double dValueMin = brackFunc( oAbs, oValue, oSlopes[0] );
 
-    for ( uInt s=1; s<=uiNumSlope; s++ ) {
-      Double dValue = brackFunc( oAbs, oValue, oSlopes[s] );
+    for ( unsigned int s=1; s<=uiNumSlope; s++ ) {
+      double dValue = brackFunc( oAbs, oValue, oSlopes[s] );
       if ( dValue == 0.0 ) return( oSlopes[s] );
       if ( signum( dValue ) != signum( dValueMin ) ) {
         bFlag = true;
@@ -857,7 +857,7 @@ Double& CalStatsFitter::slope( const Vector<Double>& oAbs,
   // Calculate the robust slope estimate (average of the last range bracket) and
   // return the reference to it
 
-  Double* pdSlopeEst = new Double( 0.5 * ( dSlopeMin + dSlopeMax ) );
+  double* pdSlopeEst = new double( 0.5 * ( dSlopeMin + dSlopeMax ) );
 
   return( *pdSlopeEst );
 
@@ -897,17 +897,17 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Double& CalStatsFitter::brackFunc( const Vector<Double>& oAbs,
-    const Vector<Double>& oValue, const Double& dSlope ) {
+double& CalStatsFitter::brackFunc( const Vector<double>& oAbs,
+    const Vector<double>& oValue, const double& dSlope ) {
 
   // Calculate the median (from Arraymath.h), which corresponds to the y offset
 
-  Double dOffset = median( oValue - dSlope*oAbs );
+  double dOffset = median( oValue - dSlope*oAbs );
 
 
   // Calculate the bracketing function value and return the reference to it
 
-  Double* pdBrackFunc = new Double( 0.0 );
+  double* pdBrackFunc = new double( 0.0 );
   *pdBrackFunc = sum( oAbs * signum( oValue - dSlope*oAbs - dOffset ) );
 
   return( *pdBrackFunc );
@@ -942,11 +942,11 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Double& CalStatsFitter::signum( const Double& dValue ) {
+double& CalStatsFitter::signum( const double& dValue ) {
 
   // Calculate the signum value
 
-  Double* pdSignum = new Double( 0.0 );
+  double* pdSignum = new double( 0.0 );
 
   if ( dValue > 0.0 ) {
     *pdSignum = 1.0;
@@ -990,14 +990,14 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<Double>& CalStatsFitter::signum( const Vector<Double>& oValue ) {
+Vector<double>& CalStatsFitter::signum( const Vector<double>& oValue ) {
 
   // Calculate the signum values for all of the input vector values
 
-  uInt uiNumValue = oValue.nelements();
-  Vector<Double>* poSignum = new Vector<Double>( uiNumValue );
+  unsigned int uiNumValue = oValue.nelements();
+  Vector<double>* poSignum = new Vector<double>( uiNumValue );
 
-  for ( uInt v=0; v<uiNumValue; v++ ) {
+  for ( unsigned int v=0; v<uiNumValue; v++ ) {
     poSignum->operator[](v) = signum( oValue[v] );
   }
 
@@ -1044,15 +1044,15 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-void CalStatsFitter::theil( const Vector<Double>& oAbs,
-    const Vector<Double>& oValue, Double& dSlope, Double& dSlopeErr ) {
+void CalStatsFitter::theil( const Vector<double>& oAbs,
+    const Vector<double>& oValue, double& dSlope, double& dSlopeErr ) {
 
   // Calculate the slope and slope error estimate using Theil's method
 
-  Vector<Double> oSlope;
+  Vector<double> oSlope;
 
-  for ( uInt e1=0,s=0; e1<oAbs.nelements(); e1++ ) {
-    for ( uInt e2=e1+1; e2<oAbs.nelements(); e2++ ) {
+  for ( unsigned int e1=0,s=0; e1<oAbs.nelements(); e1++ ) {
+    for ( unsigned int e2=e1+1; e2<oAbs.nelements(); e2++ ) {
       if ( oValue[e2] == oValue[e1] && oAbs[e2] == oAbs[e1] ) continue;
       oSlope.resize( ++s, true );
       oSlope[s-1] = (oValue[e2]-oValue[e1]) / (oAbs[e2]-oAbs[e1]);

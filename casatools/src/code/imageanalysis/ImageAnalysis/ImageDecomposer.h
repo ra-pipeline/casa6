@@ -146,7 +146,7 @@ public:
 // Tells the program whether or not to use the contour-based deblender. If not,
 // the program will instead perform a single thresholding followed by a
 // local maximum scan before fitting.
-   void setDeblend(casacore::Bool deblendIt=true);
+   void setDeblend(bool deblendIt=true);
 
 // Specifies deblending options:
 // <ul>
@@ -160,13 +160,13 @@ public:
 //      of pixels are contiguous - see identifyRegions for details.
 // </ul>
 // See decomposeImage for more information on the deblending process.
-   void setDeblendOptions(T thresholdVal=0.1, casacore::uInt nContour=11, 
-                          casacore::Int minRange=2, casacore::Int nAxis=2);
+   void setDeblendOptions(T thresholdVal=0.1, unsigned int nContour=11, 
+                          int minRange=2, int nAxis=2);
 
 // Tells the program whether or not to perform fitting.  If not, the component
 // list will be dstermined by estimation from the values of the first and 
 // second order moments of each component.
-   void setFit(casacore::Bool fitIt=true);
+   void setFit(bool fitIt=true);
 
 // Specifies fitting options:
 // <ul>
@@ -181,7 +181,7 @@ public:
 // <li> convCriteria: criterion to establish convergence: see NonLinearFitLM.
 // </ul>
 // Additional information on these parameters can be found in FitGaussian.
-   void setFitOptions(T maximumRMS=0.1, casacore::Int maxRetries=-1, casacore::uInt maxIter=256,
+   void setFitOptions(T maximumRMS=0.1, int maxRetries=-1, unsigned int maxIter=256,
                       T convCriteria=0.0001);
 
 
@@ -195,24 +195,24 @@ public:
 // in this code is a subset of the image of contiguous pixels whose values
 // are greater than the threshold value specified in decomposeImage. A region
 // may contain one or more components.
-  casacore::uInt numRegions() const;
+  unsigned int numRegions() const;
 
 // Returns the number of components found in the image.  A 'component' as
 // defined in this code is a source that can be described as a single Gaussian.
 // This can only be determined after deblending.
-  casacore::uInt numComponents() const;
+  unsigned int numComponents() const;
 
 // Returns the shape of the component map.
   casacore::IPosition shape() const;                
 
 // Returns the length of a specific axis.
-  casacore::Int shape(casacore::uInt axis) const;            
+  int shape(unsigned int axis) const;            
 
 // Returns true if the image has been thresholded (split up into regions.)
-  casacore::Bool isDerived() const;
+  bool isDerived() const;
 
 // Returns true if the image has been decomposed (split up into components.)
-  casacore::Bool isDecomposed() const;  
+  bool isDecomposed() const;  
 
 // Returns the component parameters as a Matrix.  (Ideally, this should be
 // a ComponentList.)
@@ -235,23 +235,23 @@ public:
   void boundRegions(casacore::Block<casacore::IPosition>& blc, casacore::Block<casacore::IPosition>& trc);
 private:
   casacore::ImageInterface<T> *itsImagePtr;// Points to the target image.
-  casacore::Lattice<casacore::Int> *itsMapPtr;       // The actual component map.  
+  casacore::Lattice<int> *itsMapPtr;       // The actual component map.  
   casacore::IPosition itsShape;            // Component map shape
-  casacore::uInt itsDim;                   // Component map number of dimensions
-  casacore::uInt itsNRegions;              // Number of distinct regions in component map
-  casacore::uInt itsNComponents;           // Number of components that have been fitted
+  unsigned int itsDim;                   // Component map number of dimensions
+  unsigned int itsNRegions;              // Number of distinct regions in component map
+  unsigned int itsNComponents;           // Number of components that have been fitted
   casacore::Matrix<T> itsList;             // The component list (Gaussian parameters for
                                  // each component.)  
-  casacore::Bool itsDeblendIt;
+  bool itsDeblendIt;
   T itsThresholdVal;
-  casacore::uInt itsNContour;              // Decomposition options
-  casacore::Int itsMinRange;               // IMPR: maybe use a struct?
-  casacore::Int itsNAxis;
+  unsigned int itsNContour;              // Decomposition options
+  int itsMinRange;               // IMPR: maybe use a struct?
+  int itsNAxis;
   
-  casacore::Bool itsFitIt;
+  bool itsFitIt;
   T itsMaximumRMS; 
-  casacore::Int itsMaxRetries;             // Fitting options
-  casacore::uInt itsMaxIter;
+  int itsMaxRetries;             // Fitting options
+  unsigned int itsMaxIter;
   T itsConvCriteria;
 
 
@@ -265,22 +265,22 @@ private:
 // Used as an N-dimensional interator.  This should probably be replaced by
 // LatticeIterators...?
 // <group>
-  casacore::Bool increment(casacore::IPosition& pos, const casacore::IPosition& shape) const;
+  bool increment(casacore::IPosition& pos, const casacore::IPosition& shape) const;
   void decrement(casacore::IPosition& pos) const;
 // </group>
 
 // Returns the component to which the specified cell belongs
 // <group>
-  casacore::Int getCell(casacore::Int x, casacore::Int y) const;             
-  casacore::Int getCell(casacore::Int x, casacore::Int y, casacore::Int z) const;    
-  casacore::Int getCell(const casacore::IPosition& coord) const;
+  int getCell(int x, int y) const;             
+  int getCell(int x, int y, int z) const;    
+  int getCell(const casacore::IPosition& coord) const;
 // </group>
 
 // Assigns the specified cell to the specified component
 // <group>
-  void setCell(casacore::Int x, casacore::Int y, casacore::Int sval);       
-  void setCell(casacore::Int x, casacore::Int y, casacore::Int z, casacore::Int sval); 
-  void setCell(const casacore::IPosition& coord, casacore::Int sval);
+  void setCell(int x, int y, int sval);       
+  void setCell(int x, int y, int z, int sval); 
+  void setCell(const casacore::IPosition& coord, int sval);
 // </group>
 
 // Semi-automatic way to set contour levels: at the given increment counting
@@ -290,7 +290,7 @@ private:
 // Linearly spaces contours between minvalue and just below the
 // maximum value in the target region of the target image, and returns
 // the contour values as a Vector.
-  casacore::Vector<T> autoContour(casacore::Int nContours=11, T minValue=0) const;
+  casacore::Vector<T> autoContour(int nContours=11, T minValue=0) const;
 
 // Nonlinear spacing option for contouring; spaces contours according to the
 // function given.  The domain of the function is 0 <-> ncontours-1; the
@@ -298,14 +298,14 @@ private:
 // should be nondecreasing in the domain such that each contour is greater
 // than the last.
   casacore::Vector<T> autoContour(const casacore::Function1D<T>& fn,
-                        casacore::Int nContours = 11, T minValue = 0) const;
+                        int nContours = 11, T minValue = 0) const;
 
 
 //Eliminates any regions whose corresponding values in killRegion are true
 // by setting all pixel values in the componentmap set to that region to
 // zero.  Zero-oriented; there is an offset of one between the index in
 // killRegion and the actual region in the componentmap.
-  void destroyRegions(const casacore::Vector<casacore::Bool>& killRegion);
+  void destroyRegions(const casacore::Vector<bool>& killRegion);
 
 // Eliminates regions with no cells by replacing them with higher-numbered 
 // regions.
@@ -333,19 +333,19 @@ private:
   T findAreaGlobalMax(casacore::IPosition blc, casacore::IPosition trc) const;
   void findAreaGlobalMax(T& maxval, casacore::IPosition& maxvalpos, 
                          casacore::IPosition blc, casacore::IPosition trc) const;
-  casacore::Vector<T> findAreaGlobalMax(casacore::IPosition blc, casacore::IPosition trc, casacore::Int naxis) const;
+  casacore::Vector<T> findAreaGlobalMax(casacore::IPosition blc, casacore::IPosition trc, int naxis) const;
   void findAreaGlobalMax(casacore::Vector<T>& maxvals,
                          casacore::Block<casacore::IPosition>& maxvalpos,
                          casacore::IPosition blc, casacore::IPosition trc,
-                         casacore::Int naxis) const;
+                         int naxis) const;
 // </group>
 
 // Finds all local maxima inside the specified rectangular area of the
 // target image.
 // <group>
-  casacore::Vector<T> findAreaLocalMax(casacore::IPosition blc, casacore::IPosition trc, casacore::Int naxis) const;
+  casacore::Vector<T> findAreaLocalMax(casacore::IPosition blc, casacore::IPosition trc, int naxis) const;
   void findAreaLocalMax(casacore::Vector<T>& maxvals,casacore::Block<casacore::IPosition>& maxvalpos, 
-                        casacore::IPosition blc, casacore::IPosition trc, casacore::Int naxis) const;
+                        casacore::IPosition blc, casacore::IPosition trc, int naxis) const;
 // </group>
 
 // Finds the maximum value of the target image in each region of the
@@ -360,9 +360,9 @@ private:
 // Finds all local maxima of the target image inside the specifed region
 // of the componentmap.
 // <group>
-  casacore::Vector<T> findRegionLocalMax(casacore::Int nregion, casacore::Int naxis) const;
+  casacore::Vector<T> findRegionLocalMax(int nregion, int naxis) const;
   void findRegionLocalMax(casacore::Vector<T>& maxvals, casacore::Block<casacore::IPosition>& maxvalpos, 
-                          casacore::Int nregion, casacore::Int naxis) const;
+                          int nregion, int naxis) const;
 // </group>
 
 
@@ -376,9 +376,9 @@ private:
 //naxis = 2: compare to 18 adjacent pixels (axes and 2-axis diagonals)
 //naxis = 3: compare to 26 adjacent pixels (axes and 2/3-axis diagonals)
 // <group>
-  casacore::Bool isLocalMax(const casacore::IPosition& pos, casacore::Int naxis) const;
-  casacore::Bool isLocalMax(casacore::Int x, casacore::Int y, casacore::Int naxis) const;
-  casacore::Bool isLocalMax(casacore::Int x, casacore::Int y, casacore::Int z, casacore::Int naxis) const;
+  bool isLocalMax(const casacore::IPosition& pos, int naxis) const;
+  bool isLocalMax(int x, int y, int naxis) const;
+  bool isLocalMax(int x, int y, int z, int naxis) const;
 // </group>
 
 // Finds a rough estimate of the width of each component by scanning to find
@@ -391,7 +391,7 @@ private:
                                const casacore::Block<casacore::IPosition>& maxvalpos) const;
 
 // Calculates the 0th-2nd order moments of a region.
-  casacore::Array<T> calculateMoments(casacore::Int region) const;
+  casacore::Array<T> calculateMoments(int region) const;
 
 
 // Performs a single threshold scan on the image.  In other words,
@@ -399,33 +399,33 @@ private:
 // threshold value thrval, assigning each unique block to an integer,
 // starting at one.  All pixels with target image values below thrval are set
 // to zero.
-  casacore::uInt identifyRegions(T thrval, casacore::Int naxis=2);
+  unsigned int identifyRegions(T thrval, int naxis=2);
 
 // Performs the contour decomposition on a blended image to generate a 
 // component map that can detect components blended above any threshold(s),
 // by performing threshold scans at each contour level and recognizing
 // as individual any components that are distinct above any such level.
-  void deblendRegions(const casacore::Vector<T>& contours, casacore::Int minRange=1, casacore::Int naxis=2);
+  void deblendRegions(const casacore::Vector<T>& contours, int minRange=1, int naxis=2);
 
 // Retrieves the target image's value at the given location.
 // <group>
   T getImageVal(casacore::IPosition coord) const;
-  T getImageVal(casacore::Int x, casacore::Int y) const;
-  T getImageVal(casacore::Int x, casacore::Int y, casacore::Int z) const;
+  T getImageVal(int x, int y) const;
+  T getImageVal(int x, int y, int z) const;
 // </group>
 
 // Retrieves the number of the highest contour with a value less then the
 // target image's value at the given location.
 // <group>
-  casacore::Int getContourVal(casacore::IPosition coord, const casacore::Vector<T>& clevels) const;
-  casacore::Int getContourVal(casacore::Int x, casacore::Int y, casacore::Int z, const casacore::Vector<T>& clevels) const;
-  casacore::Int getContourVal(casacore::Int x, casacore::Int y, const casacore::Vector<T>& clevels) const;
-  casacore::Int getContourVal(T val, const casacore::Vector<T>& clevels) const;
+  int getContourVal(casacore::IPosition coord, const casacore::Vector<T>& clevels) const;
+  int getContourVal(int x, int y, int z, const casacore::Vector<T>& clevels) const;
+  int getContourVal(int x, int y, const casacore::Vector<T>& clevels) const;
+  int getContourVal(T val, const casacore::Vector<T>& clevels) const;
 // </group>
 
 // Fits multiple gaussians to a single region.  First performs a local 
 // maximum scan to estimate the number of components in the region.
-  casacore::Matrix<T> fitRegion(casacore::Int region);
+  casacore::Matrix<T> fitRegion(int region);
 
 // Fits gaussians to an image; multiple gaussians per region in the component
 // map.  The regions are fit sequentially and independently, so this function 

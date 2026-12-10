@@ -70,37 +70,37 @@ public:
   RFASpectralRej  ( RFChunkStats &ch,const casacore::RecordInterface &parm ); 
   virtual ~RFASpectralRej () {};
   
-  virtual casacore::uInt estimateMemoryUse () { return RFAFlagCubeBase::estimateMemoryUse()+2; }
-  virtual casacore::Bool newChunk (casacore::Int &maxmem);
+  virtual unsigned int estimateMemoryUse () { return RFAFlagCubeBase::estimateMemoryUse()+2; }
+  virtual bool newChunk (int &maxmem);
   virtual void endChunk ();
   virtual void startData (bool verbose);
-  virtual IterMode iterTime (casacore::uInt it);
-  virtual IterMode iterRow  (casacore::uInt ir);
+  virtual IterMode iterTime (unsigned int it);
+  virtual IterMode iterRow  (unsigned int ir);
   virtual IterMode endData  ();
 
   virtual casacore::String getDesc ();
   static const casacore::RecordInterface & getDefaults ();
   
 protected:
-  void addSegment  ( casacore::Int spwid,casacore::Double fq0,casacore::Double fq1,casacore::Int ch0,casacore::Int ch1 );
+  void addSegment  ( int spwid,double fq0,double fq1,int ch0,int ch1 );
   void parseRegion ( const casacore::RecordInterface &parm );
     
   // spectral region specifications
-  typedef struct Segment { casacore::Int spwid; casacore::Double fq0,fq1; casacore::Int ch0,ch1; } Segment;
+  typedef struct Segment { int spwid; double fq0,fq1; int ch0,ch1; } Segment;
   
   casacore::Block<Segment> segments;
   casacore::LogicalVector fitchan;
-  casacore::uInt num_fitchan;
+  unsigned int num_fitchan;
 
-  casacore::uInt       ndeg,halfwin;
-  casacore::Double     threshold;  
+  unsigned int       ndeg,halfwin;
+  double     threshold;  
   
   RFRowClipper rowclipper; // row clipper object
 
-  casacore::Polynomial<casacore::AutoDiff<casacore::Float> > poly; // fitted polynomial
-  casacore::LinearFit<casacore::Float> fitter;     // fitter object
+  casacore::Polynomial<casacore::AutoDiff<float> > poly; // fitted polynomial
+  casacore::LinearFit<float> fitter;     // fitter object
   
-  casacore::Double     xnorm;
+  double     xnorm;
 };
 
 

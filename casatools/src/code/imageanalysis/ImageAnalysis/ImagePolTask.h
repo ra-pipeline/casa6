@@ -80,7 +80,7 @@ namespace casa {
 //   <li> some assessment of the curvature of pa-l**2
 // </todo>
 
-class ImagePolTask : public ImageTask<casacore::Float> {
+class ImagePolTask : public ImageTask<float> {
 public:
 
     enum StokesTypes {I, Q, U, V};
@@ -103,8 +103,8 @@ public:
     );
     */
 
-    casacore::Float sigmaLinPolInt(
-        casacore::Float clip=10.0, casacore::Float sigma=-1.0
+    float sigmaLinPolInt(
+        float clip=10.0, float sigma=-1.0
     );
     // </group>
 
@@ -112,17 +112,17 @@ protected:
 
     ImagePolTask(
         const SPCIIF image, const casacore::String& outname,
-        casacore::Bool overwrite
+        bool overwrite
     );
 
-    casacore::Bool _checkQUBeams(
-        casacore::Bool requireChannelEquality, casacore::Bool throws=casacore::True
+    bool _checkQUBeams(
+        bool requireChannelEquality, bool throws=true
     ) const;
 
     // Change the casacore::Stokes casacore::Coordinate for the given
     // complex image to be of the specified casacore::Stokes type
     void _fiddleStokesCoordinate(
-        casacore::ImageInterface<casacore::Float>& ie,
+        casacore::ImageInterface<float>& ie,
         casacore::Stokes::StokesTypes type
     ) const;
 
@@ -139,19 +139,19 @@ protected:
 
     // Make a LEN for the give types of polarized intensity
     casacore::LatticeExprNode _makePolIntNode(
-        casacore::Bool debias, casacore::Float clip, casacore::Float sigma,
-        casacore::Bool doLin, casacore::Bool doCirc
+        bool debias, float clip, float sigma,
+        bool doLin, bool doCirc
     );
 
     void _maskAndZeroNaNs(SPIIF out);
 
     void _setDoLinDoCirc(
-        casacore::Bool& doLin, casacore::Bool& doCirc,
-        casacore::Bool requireI
+        bool& doLin, bool& doCirc,
+        bool requireI
     ) const;
 
     void _setInfo(
-        casacore::ImageInterface<Float>& im, const StokesTypes stokes
+        casacore::ImageInterface<float>& im, const StokesTypes stokes
     ) const;
 
 private:
@@ -159,26 +159,26 @@ private:
     // These blocks are always size 4, with IQUV in slots 0,1,2,3
     // If your image is IV only, they still use slots 0 and 3
     std::vector<SPIIF> _stokesImage = std::vector<SPIIF>(4);
-    std::vector<std::shared_ptr<casacore::LatticeStatistics<casacore::Float>>> _stokesStats
-        = std::vector<std::shared_ptr<casacore::LatticeStatistics<casacore::Float>>>(4);
-    casacore::Matrix<casacore::Bool> _beamsEqMat
-        = casacore::Matrix<casacore::Bool>(4, 4, casacore::False);
-    Float _oldClip = 0.0;
+    std::vector<std::shared_ptr<casacore::LatticeStatistics<float>>> _stokesStats
+        = std::vector<std::shared_ptr<casacore::LatticeStatistics<float>>>(4);
+    casacore::Matrix<bool> _beamsEqMat
+        = casacore::Matrix<bool>(4, 4, false);
+    float _oldClip = 0.0;
 
     static const casacore::String CLASS_NAME;
 
-    casacore::Bool _checkBeams(
+    bool _checkBeams(
         const std::vector<StokesTypes>& stokes,
-        casacore::Bool requireChannelEquality,
-        casacore::Bool throws=true
+        bool requireChannelEquality,
+        bool throws=true
     ) const;
 
-    casacore::Bool _checkIQUBeams(
-        casacore::Bool requireChannelEquality, casacore::Bool throws=casacore::True
+    bool _checkIQUBeams(
+        bool requireChannelEquality, bool throws=true
     ) const;
 
-    casacore::Bool _checkIVBeams(
-        casacore::Bool requireChannelEquality, casacore::Bool throws=casacore::True
+    bool _checkIVBeams(
+        bool requireChannelEquality, bool throws=true
     ) const;
 
     void _createBeamsEqMat();
@@ -195,7 +195,7 @@ private:
     // along the specified pixel axis
     SPIIF _makeSubImage(
         casacore::IPosition& blc, casacore::IPosition& trc,
-        casacore::Int axis, casacore::Int pix
+        int axis, int pix
     ) const;
 
     // Get the best estimate of the statistical noise. This gives you
@@ -204,10 +204,10 @@ private:
     // Generally casacore::Stokes V is empty of sources (not always), then Q and U are generally
     // less bright than I.  So this function first tries V, then Q and U
     // and lastly I to give you its noise estimate
-    casacore::Float _sigma (casacore::Float clip=10.0);
+    float _sigma (float clip=10.0);
 
     // Find the standard deviation for the casacore::Stokes image specified by the integer index
-    casacore::Float _sigma(StokesTypes index, casacore::Float clip);
+    float _sigma(StokesTypes index, float clip);
 
     // Return I, Q, U or V for specified integer index (0-3)
     casacore::String _stokesName (StokesTypes index) const;

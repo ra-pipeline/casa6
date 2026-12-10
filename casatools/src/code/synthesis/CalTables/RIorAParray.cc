@@ -67,7 +67,7 @@ RIorAPArray::RIorAPArray(const Array<Complex>& c) :
 }
 
 // Construct from external Float Array
-RIorAPArray::RIorAPArray(const Array<Float>& f) :
+RIorAPArray::RIorAPArray(const Array<float>& f) :
   c_ok_(false),
   f_ok_(false),
   phaseTracked_(false),
@@ -101,7 +101,7 @@ void RIorAPArray::setData(const Array<Complex>& c) {
   c_ok_=true;
 }
 
-void RIorAPArray::setData(const Array<Float>& f) {
+void RIorAPArray::setData(const Array<float>& f) {
 
   // Discard any existing complex part; will be created on-demand, if nec.
   c_.resize();
@@ -117,7 +117,7 @@ void RIorAPArray::setData(const Array<Float>& f) {
 }
 
 // State
-void RIorAPArray::state(Bool verbose) {
+void RIorAPArray::state(bool verbose) {
 
   cout << boolalpha;
   cout << "--state--" << endl;
@@ -145,7 +145,7 @@ Array<Complex> RIorAPArray::c() {
 
 
 // Render Float version (calc from Complex, if necessary)
-Array<Float> RIorAPArray::f(Bool trackphase) {
+Array<float> RIorAPArray::f(bool trackphase) {
   // form it, if not already calculated or phase needs tracking
   //  TBD optimize already-calc'd/needs phasetracked case
   if (!f_ok_ || (trackphase && !phaseTracked_)) { 
@@ -181,9 +181,9 @@ void RIorAPArray::calc_c() {
   if (!f_ok_) 
     throw(AipsError("RIorAParray::f(): Can't calculate complex version from absent float version."));
 
-  Int ndim=f_.ndim();
-  Array<Float> amp;
-  Array<Float> ph;
+  int ndim=f_.ndim();
+  Array<float> amp;
+  Array<float> ph;
   IPosition blc(ndim,0),trc(f_.endPosition()),stp(ndim,1);
   stp(0)=2;  // by 2 in first axis
   amp=f_(blc,trc,stp);
@@ -191,7 +191,7 @@ void RIorAPArray::calc_c() {
   ph=f_(blc,trc,stp);
 
   // Form Float array with real/imag parts (not amp/phase)
-  Array<Float> ftmp(f_.shape());
+  Array<float> ftmp(f_.shape());
   blc(0)=0;
   ftmp(blc,trc,stp)=amp*cos(ph);
   blc(0)=1;
@@ -206,19 +206,19 @@ void RIorAPArray::calc_c() {
 
 // Calc Float version from Complex info
 //   (assumes f_ already correct size)
-void RIorAPArray::calc_f(Bool trackphase) {
+void RIorAPArray::calc_f(bool trackphase) {
 
   if (RIORAPVERB) cout << "calc_f(" << boolalpha << trackphase << ")" << endl;
 
   if (!c_ok_) 
     throw(AipsError("RIorAParray::f(): Can't calculate float version from absent complex version."));
 
-  Int ndim=f_.ndim();
+  int ndim=f_.ndim();
   IPosition blc(ndim,0),trc(f_.endPosition()),stp(ndim,1);
   stp(0)=2;  // by 2 in first axis
-  Array<Float> amp(f_(blc,trc,stp));
+  Array<float> amp(f_(blc,trc,stp));
   blc(0)=1;   // phase is 2nd value on first axis
-  Array<Float> ph(f_(blc,trc,stp));
+  Array<float> ph(f_(blc,trc,stp));
 
   amp=amplitude(c_).reform(amp.shape());
   ph=phase(c_).reform(amp.shape());
@@ -232,16 +232,16 @@ void RIorAPArray::calc_f(Bool trackphase) {
 }
 
 // Track phase _on_last_axis_
-void RIorAPArray::trackPhase(Array<Float>& ph) {
+void RIorAPArray::trackPhase(Array<float>& ph) {
 
   if (RIORAPVERB) cout << "trackPhase()" << endl;
 
   IPosition phsh(ph.shape());
-  ArrayIterator<Float> phiter(ph,IPosition(1,ph.ndim()-1));
-  Vector<Float> ph1;
+  ArrayIterator<float> phiter(ph,IPosition(1,ph.ndim()-1));
+  Vector<float> ph1;
   while (!phiter.pastEnd()) {
     ph1.reference(phiter.array());
-    for (uInt j=1;j<ph1.nelements();++j) {
+    for (unsigned int j=1;j<ph1.nelements();++j) {
       if (ph1(j)>ph1(j-1)) 
 	while (ph1(j)>(ph1(j-1)+M_PI)) ph1(j)-=(2.0*M_PI);
       if (ph1(j)<ph1(j-1)) 

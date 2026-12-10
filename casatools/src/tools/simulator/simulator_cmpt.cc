@@ -55,7 +55,7 @@ simulator::~simulator()
 bool
 simulator::open(const std::string& ms)
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
 
     // In case already open, close it!
@@ -81,7 +81,7 @@ bool
 simulator::openfromms(const std::string& ms)
 {
 
-  Bool rstat(false);
+  bool rstat(false);
 
   try {
 
@@ -107,7 +107,7 @@ simulator::openfromms(const std::string& ms)
 bool
 simulator::close()
 {
-  Bool rstat(false);
+  bool rstat(false);
   
   try {
   
@@ -132,7 +132,7 @@ bool
 simulator::done()
 {
 
-Bool rstat(false);
+bool rstat(false);
   
   try {
   
@@ -178,7 +178,7 @@ bool
 simulator::summary()
 {
 
- Bool rstat(false);
+ bool rstat(false);
   
   try {
   
@@ -205,7 +205,7 @@ simulator::type()
 bool
 simulator::settimes(const ::casac::variant& integrationtime, const bool usehourangle, const ::casac::variant& referencetime)
 {
- Bool rstat(false);
+ bool rstat(false);
   
   try {
   
@@ -255,7 +255,7 @@ simulator::observe(const std::string& sourcename, const std::string& spwname, co
 //		   const int state_sub_scan=0,
 //		   const std::string& state_obs_mode="OBSERVE_TARGET.ON_SOURCE")
 {
-Bool rstat(false);
+bool rstat(false);
   
   try {
   
@@ -291,7 +291,7 @@ simulator::observemany(const std::vector<std::string>& sourcenames, const std::s
 		       const std::string& observername,
 		       const std::string& projectname)
 {
-Bool rstat(false);
+bool rstat(false);
   
   try {
   
@@ -314,7 +314,7 @@ Bool rstat(false);
       Vector<String> sstoptimes(toVectorString(stoptimes));
       Vector<String> sdirections(toVectorString(directions));
 
-      uInt nptg=sstarttimes.nelements();
+      unsigned int nptg=sstarttimes.nelements();
       AlwaysAssert(sstoptimes.nelements() == nptg, AipsError);
       if (ssourcenames.nelements() == 1 ) {
 	ssourcenames.resize(nptg,true);
@@ -330,7 +330,7 @@ Bool rstat(false);
       casacore::Vector<casacore::Quantity> qstoptimes(nptg);
       casacore::Vector<casacore::MDirection> mdirections(nptg);
       casacore::MDirection mdir,northPole;
-      for (uInt i=0; i<nptg; i++) {
+      for (unsigned int i=0; i<nptg; i++) {
 	qstarttimes[i]=casaQuantity(sstarttimes[i]);
 	qstoptimes[i]=casaQuantity(sstoptimes[i]);
 	if (sdirections[i].length() >0) {
@@ -363,7 +363,7 @@ bool
 simulator::setlimits(const double shadowlimit, const ::casac::variant& elevationlimit)
 {
 
-  Bool rstat(false);
+  bool rstat(false);
   try {
   
     if(itsSim !=0){
@@ -386,7 +386,7 @@ bool
 simulator::setauto(const double autocorrwt)
 {
 
-  Bool rstat(false);
+  bool rstat(false);
   try {
   
     if(itsSim !=0){
@@ -408,7 +408,7 @@ simulator::setauto(const double autocorrwt)
 bool
 simulator::setconfig(const std::string& telescopename, const std::vector<double>& x, const std::vector<double>& y, const std::vector<double>& z, const std::vector<double>& dishdiameter, const std::vector<double>& offset, const std::vector<std::string>& mount, const std::vector<std::string>& antname, const std::vector<std::string>& padname, const std::string& coordsystem, const ::casac::variant& referencelocation)
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
   
     if(itsSim !=0){
@@ -421,11 +421,11 @@ simulator::setconfig(const std::string& telescopename, const std::vector<double>
 
 	
       }
-      Vector<Double> const xV(x);
-      Vector<Double> const yV(y);
-      Vector<Double> const zV(z);
-      Vector<Double> const dishdiameterV(dishdiameter);
-      Vector<Double> const offsetV(offset);
+      Vector<double> const xV(x);
+      Vector<double> const yV(y);
+      Vector<double> const zV(z);
+      Vector<double> const dishdiameterV(dishdiameter);
+      Vector<double> const offsetV(offset);
       rstat=itsSim->setconfig(telescopename, xV, yV, zV, dishdiameterV, offsetV,
 			      toVectorString(mount), toVectorString(antname), 
 			      toVectorString(padname), 
@@ -450,13 +450,13 @@ bool
 simulator::setfeed(const std::string& mode, const std::vector<double>& x, const std::vector<double>& y, const std::vector<std::string>& pol)
 {
 
-Bool rstat(false);
+bool rstat(false);
   try {
     
     if(itsSim !=0){
       
-      Vector<Double> const xV(x);
-      Vector<Double> const yV(y);
+      Vector<double> const xV(x);
+      Vector<double> const yV(y);
       rstat=itsSim->setfeed(mode,xV,yV,toVectorString(pol));
     }
     
@@ -476,7 +476,7 @@ bool
 simulator::setfield(const std::string& sourcename, const ::casac::variant& sourcedirection, const std::string& calcode, const ::casac::variant& distance)
 {
 
-  Bool rstat(false);
+  bool rstat(false);
   try {
     
     if(itsSim !=0){
@@ -514,7 +514,7 @@ simulator::setmosaicfield(const std::string& sourcename,
 {
 
 
-Bool rstat(false);
+bool rstat(false);
  try {
     
    if(itsSim !=0){
@@ -552,7 +552,7 @@ simulator::setspwindow(const std::string& spwname,
 		       const long nchannels, const std::string& stokes)
 {
 
-Bool rstat(false);
+bool rstat(false);
  try {
     
    if(itsSim !=0){
@@ -590,12 +590,12 @@ bool
 simulator::setdata(const std::vector<long>& spwid, const std::vector<long>& fieldid, const std::string& msselect)
 {
 
- Bool rstat(false);
+ bool rstat(false);
  try {
    
    if(itsSim !=0){
-     Vector<Int> const spwidV(spwid);
-     Vector<Int> const fieldidV(fieldid);
+     Vector<int> const spwidV(spwid);
+     Vector<int> const fieldidV(fieldid);
      rstat=itsSim->setdata(spwidV, fieldidV, msselect);
    }
     
@@ -615,10 +615,10 @@ bool
 simulator::predict(const std::vector<std::string>& modelImage, const std::string& complist, const bool incremental)
 {
 
-  Bool rstat(false);
+  bool rstat(false);
   try {
     
-    for (uInt i=0; i<modelImage.size(); i++) { 
+    for (unsigned int i=0; i<modelImage.size(); i++) { 
       if (!modelImage[i].empty()) {
 	_imageF.reset();
 	_imageC.reset();
@@ -670,7 +670,7 @@ simulator::setoptions(const std::string& ftmachine, const long cache,
 		      const long wprojplanes)
 {
 
-  Bool rstat(false);
+  bool rstat(false);
   try {
     
     if(itsSim !=0){
@@ -703,7 +703,7 @@ simulator::setvp(const bool dovp, const bool usedefaultvp,
 		 const ::casac::variant& skyposthreshold, const double pblimit)
 {
 
-  Bool rstat(false);
+  bool rstat(false);
   try {
     
     if(itsSim !=0){
@@ -738,7 +738,7 @@ bool
 simulator::corrupt()
 {
 
-  Bool rstat(false);
+  bool rstat(false);
   try {
     
     if(itsSim !=0){
@@ -758,7 +758,7 @@ simulator::corrupt()
 bool
 simulator::reset()
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
     
     if(itsSim !=0){
@@ -783,13 +783,13 @@ simulator::setbandpass(const std::string& mode, const std::string& table,
 		       const std::vector<double>& amplitude)
 {
 
-  Bool rstat(false);
+  bool rstat(false);
   try {
     
     if(itsSim !=0){
       
       casacore::Quantity qinter(casaQuantity(interval));
-      Vector<Double> const amplitudeV(amplitude);
+      Vector<double> const amplitudeV(amplitude);
       rstat=itsSim->setbandpass(mode, table, qinter, amplitudeV);
     }
     
@@ -815,14 +815,14 @@ simulator::setapply(const std::string& table,
 		    const std::vector<long>& spwmap,
 		    const double opacity)
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
     
     LogIO os(LogOrigin("simulator", "setapply"));
     os << "Beginning setapply--------------------------" << LogIO::POST;
 
     // Forward to the Simulator object
-    Vector<Int> const spwmapV(spwmap);
+    Vector<int> const spwmapV(spwmap);
     if (itsSim)
       rstat = itsSim->setapply(type,t,table,
 			       "",toCasaString(field),
@@ -848,7 +848,7 @@ simulator::settrop(const std::string& mode, const std::string& table,
 		   const double beta, const double windspeed,
 		   const double simint)
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
     
     if(itsSim !=0){  
@@ -877,13 +877,13 @@ simulator::setgain(const std::string& mode, const std::string& table,
 		   const ::casac::variant& interval, 
 		   const std::vector<double>& amplitude)
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
     
     if(itsSim !=0){
       
       casacore::Quantity qint(casaQuantity(interval));
-      Vector<Double> const amplitudeV(amplitude);
+      Vector<double> const amplitudeV(amplitude);
       rstat=itsSim->setgain(mode, table, qint, amplitudeV);
     }
     
@@ -906,7 +906,7 @@ simulator::setpointingerror(const std::string& epjtablename,
 			    const bool applypointingoffsets, 
 			    const bool dopbcorrection){
 
-  Bool rstat(false);
+  bool rstat(false);
   try {
     
     if(itsSim !=0){
@@ -935,15 +935,15 @@ simulator::setleakage(const std::string& mode, const std::string& table,
 		      const std::vector<double>& offset)
 {
 
-  Bool rstat(false);
+  bool rstat(false);
   try {
     
     if(itsSim !=0){
       
       //casacore::Quantity qinter(casaQuantity(interval));
       //rstat=itsSim->setleakage(mode, table, qinter, amplitude);
-      Vector<Double> const amplitudeV(amplitude);
-      Vector<Double> const offsetV(offset);
+      Vector<double> const amplitudeV(amplitude);
+      Vector<double> const offsetV(offset);
       rstat=itsSim->setleakage(mode, table, amplitudeV, offsetV);
     }
     
@@ -966,7 +966,7 @@ simulator::oldsetnoise(const std::string& mode, const std::string& table,
 		    const double spillefficiency, const double tau, 
 		    const double trx, const double tatmos, const double tcmb)
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
     
     if(itsSim !=0){
@@ -1012,7 +1012,7 @@ simulator::setnoise(const std::string& mode,
 		    const double senscoeff, 
 		    const long rxtype
 		    ) {
-  Bool rstat(false);
+  bool rstat(false);
   try {
     if(itsSim !=0){      
       casacore::Quantity qnoise(casaQuantity(simplenoise));
@@ -1045,7 +1045,7 @@ simulator::setpa(const std::string& mode, const std::string& table,
 {
 
 
-  Bool rstat(false);
+  bool rstat(false);
   try {
     
     if(itsSim !=0){
@@ -1070,7 +1070,7 @@ bool
 simulator::setseed(const long seed)
 {
 
-  Bool rstat(false);
+  bool rstat(false);
   try {
     
     if(itsSim !=0){

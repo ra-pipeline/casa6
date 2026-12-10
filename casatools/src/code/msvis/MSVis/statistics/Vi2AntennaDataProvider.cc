@@ -34,7 +34,7 @@ namespace casa {
 Vi2Antenna1DataProvider::Vi2Antenna1DataProvider(
 	vi::VisibilityIterator2 *vi2,
 	const std::set<MSMainEnums::PredefinedColumns> &mergedColumns,
-	Bool omit_flagged_data)
+	bool omit_flagged_data)
 	: Vi2DataProvider(
 		vi2,
 		mergedColumns,
@@ -42,7 +42,7 @@ Vi2Antenna1DataProvider::Vi2Antenna1DataProvider(
 		omit_flagged_data,
 		false) {}
 
-const Vector<Int>&
+const Vector<int>&
 Vi2Antenna1DataProvider::dataArray() {
 	return vi2->getVisBuffer()->antenna1();
 }
@@ -50,7 +50,7 @@ Vi2Antenna1DataProvider::dataArray() {
 Vi2Antenna2DataProvider::Vi2Antenna2DataProvider(
 	vi::VisibilityIterator2 *vi2,
 	const std::set<MSMainEnums::PredefinedColumns> &mergedColumns,
-	Bool omit_flagged_data)
+	bool omit_flagged_data)
 	: Vi2DataProvider(
 		vi2,
 		mergedColumns,
@@ -58,7 +58,7 @@ Vi2Antenna2DataProvider::Vi2Antenna2DataProvider(
 		omit_flagged_data,
 		false) {}
 
-const Vector<Int>&
+const Vector<int>&
 Vi2Antenna2DataProvider::dataArray() {
 	return vi2->getVisBuffer()->antenna2();
 }

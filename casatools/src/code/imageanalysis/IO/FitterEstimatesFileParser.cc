@@ -63,7 +63,7 @@ void FitterEstimatesFileParser::_parseFile(
 
 	RegularFileIO fileIO(myFile);
 	// I doubt a genuine estimates file will ever have this many characters
-	Int bufSize = 4096;
+	int bufSize = 4096;
 	char *buffer = new char[bufSize];
 	int nRead;
 
@@ -79,7 +79,7 @@ void FitterEstimatesFileParser::_parseFile(
 
 	Vector<String> lines = stringToVector(_contents, '\n');
 	Regex blankLine("^[ \n\t\r\v\f]+$",1000);
-	uInt componentIndex = 0;
+	unsigned int componentIndex = 0;
 	Vector<String>::iterator end = lines.end();
 	String filename = myFile.path().dirName() + "/" + myFile.path().baseName();
 	for(Vector<String>::iterator iter=lines.begin(); iter!=end; iter++) {
@@ -87,7 +87,7 @@ void FitterEstimatesFileParser::_parseFile(
 			// ignore comments and blank lines
 			continue;
 		}
-		uInt commaCount = std::count((*iter).begin(), (*iter).end(), ',');
+		unsigned int commaCount = std::count((*iter).begin(), (*iter).end(), ',');
 		ThrowIf(
 			commaCount < 5 || commaCount > 6,
 			"bad format for line " + *iter

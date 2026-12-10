@@ -79,42 +79,42 @@ void TwoSidedShape::setWidth(const Quantity& majorAxis,
   DebugAssert(ok(), AipsError);
 }
 
-void TwoSidedShape::setWidth(const Quantum<Double>& majorAxis,
-			     const Double axialRatio, 
-			     const Quantum<Double>& positionAngle) {
+void TwoSidedShape::setWidth(const Quantum<double>& majorAxis,
+			     const double axialRatio, 
+			     const Quantum<double>& positionAngle) {
   itsMinUnit = itsMajUnit = majorAxis.getFullUnit();
   itsPaUnit = positionAngle.getFullUnit();
   const Unit rad("rad");
-  const Double majWidth = majorAxis.getValue(rad);
+  const double majWidth = majorAxis.getValue(rad);
   setWidthInRad(majWidth, majWidth*axialRatio, positionAngle.getValue(rad));
   DebugAssert(ok(), AipsError);
 }
 
-Quantum<Double> TwoSidedShape::majorAxis() const {
-  Quantum<Double> retVal(majorAxisInRad(), Unit("rad"));
+Quantum<double> TwoSidedShape::majorAxis() const {
+  Quantum<double> retVal(majorAxisInRad(), Unit("rad"));
   retVal.convert(itsMajUnit);
   return retVal;
 }
 
-Quantum<Double> TwoSidedShape::minorAxis() const {
-  Quantum<Double> retVal(minorAxisInRad(), Unit("rad"));
+Quantum<double> TwoSidedShape::minorAxis() const {
+  Quantum<double> retVal(minorAxisInRad(), Unit("rad"));
   retVal.convert(itsMinUnit);
   return retVal;
 }
 
-Quantum<Double> TwoSidedShape::positionAngle() const {
-  Quantum<Double> retVal(positionAngleInRad(), Unit("rad"));
+Quantum<double> TwoSidedShape::positionAngle() const {
+  Quantum<double> retVal(positionAngleInRad(), Unit("rad"));
   retVal.convert(itsPaUnit);
   return retVal;
 }
 
-Double TwoSidedShape::axialRatio() const {
+double TwoSidedShape::axialRatio() const {
   return minorAxisInRad()/majorAxisInRad();
 }
 
-void TwoSidedShape::setErrors(const Quantum<Double>& majorAxisError,
-			      const Quantum<Double>& minorAxisError, 
-			      const Quantum<Double>& positionAngleError) {
+void TwoSidedShape::setErrors(const Quantum<double>& majorAxisError,
+			      const Quantum<double>& minorAxisError, 
+			      const Quantum<double>& positionAngleError) {
   if (ComponentShape::badError(majorAxisError) || 
       ComponentShape::badError(minorAxisError) || 
       ComponentShape::badError(positionAngleError)) {
@@ -127,26 +127,26 @@ void TwoSidedShape::setErrors(const Quantum<Double>& majorAxisError,
   itsPaErr = positionAngleError;
 }
 
-const Quantum<Double>& TwoSidedShape::majorAxisError() const {
+const Quantum<double>& TwoSidedShape::majorAxisError() const {
   return itsMajErr;
 }
 
-const Quantum<Double>& TwoSidedShape::minorAxisError() const {
+const Quantum<double>& TwoSidedShape::minorAxisError() const {
   return itsMinErr;
 }
 
-const Quantum<Double>& TwoSidedShape::positionAngleError() const {
+const Quantum<double>& TwoSidedShape::positionAngleError() const {
   return itsPaErr;
 }
 
-Double TwoSidedShape::axialRatioError() const {
+double TwoSidedShape::axialRatioError() const {
   const Unit rad("rad");
-  const Double relErr = itsMajErr.getValue(rad)/majorAxisInRad() + 
+  const double relErr = itsMajErr.getValue(rad)/majorAxisInRad() + 
     itsMinErr.getValue(rad)/minorAxisInRad();
   return axialRatio() * relErr;
 }
 
-void TwoSidedShape::sample(Vector<Double>& scale, 
+void TwoSidedShape::sample(Vector<double>& scale, 
 			   const Vector<MDirection::MVType>& directions, 
 			   const MDirection::Ref& refFrame,
 			   const MVAngle& pixelLatSize,
@@ -156,28 +156,28 @@ void TwoSidedShape::sample(Vector<Double>& scale,
 }
 
 void TwoSidedShape::visibility(Vector<DComplex>& scale,
-			       const Matrix<Double>& uvw,
-			       const Double& frequency) const {
+			       const Matrix<double>& uvw,
+			       const double& frequency) const {
   ComponentShape::visibility(scale, uvw, frequency);
 }
 
 void TwoSidedShape::visibility(Matrix<DComplex>& scale,
-			       const Matrix<Double>& uvw,
-			       const Vector<Double>& frequency) const {
+			       const Matrix<double>& uvw,
+			       const Vector<double>& frequency) const {
   ComponentShape::visibility(scale, uvw, frequency);
 }
 
-Bool TwoSidedShape::isSymmetric() const {
+bool TwoSidedShape::isSymmetric() const {
   DebugAssert(ok(), AipsError);
   return true;
 }
 
-uInt TwoSidedShape::nParameters() const {
+unsigned int TwoSidedShape::nParameters() const {
   DebugAssert(ok(), AipsError);
   return 3;
 }
 
-void TwoSidedShape::setParameters(const Vector<Double>& newParms) {
+void TwoSidedShape::setParameters(const Vector<double>& newParms) {
   DebugAssert(newParms.nelements() == nParameters(), AipsError);
   DebugAssert(newParms(0) >= newParms(1), AipsError);
   DebugAssert(abs(newParms(2)) <= (2.0*M_PI), AipsError);
@@ -185,16 +185,16 @@ void TwoSidedShape::setParameters(const Vector<Double>& newParms) {
   DebugAssert(ok(), AipsError);
 }
 
-Vector<Double> TwoSidedShape::parameters() const {
+Vector<double> TwoSidedShape::parameters() const {
   DebugAssert(ok(), AipsError);
-  Vector<Double> compParms(3);
+  Vector<double> compParms(3);
   compParms(0) = majorAxisInRad();
   compParms(1) = minorAxisInRad();
   compParms(2) = positionAngleInRad();
   return compParms;
 }
 
-void TwoSidedShape::setErrors(const Vector<Double>& newErrors) {
+void TwoSidedShape::setErrors(const Vector<double>& newErrors) {
   DebugAssert(newErrors.nelements() == nParameters(), AipsError);
   DebugAssert(allGE(newErrors, 0.0), AipsError);
   const Unit rad("rad");
@@ -207,30 +207,30 @@ void TwoSidedShape::setErrors(const Vector<Double>& newErrors) {
   DebugAssert(ok(), AipsError);
 }
 
-Vector<Double> TwoSidedShape::errors() const {
+Vector<double> TwoSidedShape::errors() const {
   DebugAssert(ok(), AipsError);
-  Vector<Double> compErrors(3);
+  Vector<double> compErrors(3);
   compErrors(0) = itsMajErr.getBaseValue();
   compErrors(1) = itsMinErr.getBaseValue();
   compErrors(2) = itsPaErr.getBaseValue();
   return compErrors;
 }
 
-Vector<Double> TwoSidedShape::optParameters() const {
+Vector<double> TwoSidedShape::optParameters() const {
   DebugAssert(ok(), AipsError);
-  return Vector<Double>(0);
+  return Vector<double>(0);
 }
 
-void TwoSidedShape::setOptParameters(const Vector<Double>& newOptParms){
+void TwoSidedShape::setOptParameters(const Vector<double>& newOptParms){
   DebugAssert(ok(), AipsError);
   // squash compiler warning, maybe just get rid of DebugAssert statement
   if (newOptParms.empty()) {};
 }
 
-Bool TwoSidedShape::fromRecord(String& errorMessage,
+bool TwoSidedShape::fromRecord(String& errorMessage,
 			       const RecordInterface& record) {
   if (!ComponentShape::fromRecord(errorMessage, record)) return false;
-  Quantum<Double> majorAxis, minorAxis, pa;
+  Quantum<double> majorAxis, minorAxis, pa;
   if (!fromAngQRecord(majorAxis, errorMessage, "majoraxis", record) ||
       !fromAngQRecord(minorAxis, errorMessage, "minoraxis", record) ||
       !fromAngQRecord(pa, errorMessage, "positionangle", record)) {
@@ -238,8 +238,8 @@ Bool TwoSidedShape::fromRecord(String& errorMessage,
     return false;
   }
   const Unit rad("rad");
-  const Double majorAxisInRad = majorAxis.getValue(rad);
-  const Double minorAxisInRad = minorAxis.getValue(rad);
+  const double majorAxisInRad = majorAxis.getValue(rad);
+  const double minorAxisInRad = minorAxis.getValue(rad);
 //   // The near function is necessary for Intel processors (and doesn't hurt for
 //   // other architectures) because of the extra precision that floating point
 //   // variables have when returned in floating point registers. See
@@ -263,7 +263,7 @@ Bool TwoSidedShape::fromRecord(String& errorMessage,
   return true;
 }
 
-Bool TwoSidedShape::toRecord(String& errorMessage,
+bool TwoSidedShape::toRecord(String& errorMessage,
 			     RecordInterface& record) const {
   DebugAssert(ok(), AipsError);
   if (!ComponentShape::toRecord(errorMessage, record)) return false;
@@ -324,7 +324,7 @@ Bool TwoSidedShape::toRecord(String& errorMessage,
   return true;
 }
 
-Bool TwoSidedShape::convertUnit(String& errorMessage,
+bool TwoSidedShape::convertUnit(String& errorMessage,
  				const RecordInterface& record) {
   const Unit deg("deg");
   {
@@ -394,7 +394,7 @@ Bool TwoSidedShape::convertUnit(String& errorMessage,
   return true;
 }
 
-Bool TwoSidedShape::ok() const {
+bool TwoSidedShape::ok() const {
   // The LogIO class is only constructed if an error is detected for
   // performance reasons. Both function static and file static variables
   // where considered and rejected for this purpose.
@@ -460,7 +460,7 @@ TwoSidedShape::TwoSidedShape(const TwoSidedShape& other)
 }
 
 
-Vector<Double> TwoSidedShape::toPixel (const DirectionCoordinate& dirCoord)  const
+Vector<double> TwoSidedShape::toPixel (const DirectionCoordinate& dirCoord)  const
 //
 // pars(0) = long cen   abs pix
 // pars(1) = lat  cen   abs pix
@@ -470,21 +470,21 @@ Vector<Double> TwoSidedShape::toPixel (const DirectionCoordinate& dirCoord)  con
 //
 {
    LogIO os(LogOrigin("TwoSidedShape", "toPixel"));
-   Vector<Double> parameters(5);
+   Vector<double> parameters(5);
 
 // Do locations
 
-   Vector<Double> pixelCen = ComponentShape::toPixel (dirCoord);
+   Vector<double> pixelCen = ComponentShape::toPixel (dirCoord);
    parameters(0) = pixelCen(0);
    parameters(1) = pixelCen(1);
 
 // Now convert the tip of the major axis to x/y pixel coordinates
 
    const MDirection dirRef = refDirection();
-   Quantum<Double> majorWorld = majorAxis();
-   Quantum<Double> paMajor = positionAngle();
+   Quantum<double> majorWorld = majorAxis();
+   Quantum<double> paMajor = positionAngle();
    majorWorld.scale(0.5);
-   Vector<Double> majorCart = widthToCartesian (majorWorld, paMajor, dirRef, dirCoord, pixelCen);
+   Vector<double> majorCart = widthToCartesian (majorWorld, paMajor, dirRef, dirCoord, pixelCen);
 
 // Position angle of major axis.  
 // atan2 gives pos +x (long) -> +y (lat).   put in range +/- pi
@@ -498,22 +498,22 @@ Vector<Double> TwoSidedShape::toPixel (const DirectionCoordinate& dirCoord)  con
 // the tip of the minor axis iteratively.  The algorithm
 // below could be much smarter/faster with a binary search.
 
-   Quantum<Double> minorWorld = minorAxis();
-   Quantum<Double> paMinor = paMajor + Quantum<Double>(M_PI/2.0, Unit("rad"));
+   Quantum<double> minorWorld = minorAxis();
+   Quantum<double> paMinor = paMajor + Quantum<double>(M_PI/2.0, Unit("rad"));
    minorWorld.scale(0.5);
 //
-   Double dX = sin(pa.radian());
-   Double dY = cos(pa.radian());
+   double dX = sin(pa.radian());
+   double dY = cos(pa.radian());
 //
-   Vector<Double> posPix = pixelCen.copy();
+   Vector<double> posPix = pixelCen.copy();
    MDirection posWorld;
    MVDirection mvdRef = dirRef.getValue();
-   Vector<Double> prevPosPix(2);
+   Vector<double> prevPosPix(2);
 //
-   Double minorWorldRad = minorWorld.getValue(Unit("rad"));
-   Double sep = 0.0;
-   Double prevSep = 0.0;
-   Bool more = true;
+   double minorWorldRad = minorWorld.getValue(Unit("rad"));
+   double sep = 0.0;
+   double prevSep = 0.0;
+   bool more = true;
    while (more) {
       dirCoord.toWorld(posWorld, posPix);
       MVDirection mvd = posWorld.getValue();
@@ -526,16 +526,16 @@ Vector<Double> TwoSidedShape::toPixel (const DirectionCoordinate& dirCoord)  con
       posPix(0) += dX;
       posPix(1) += dY;
    }
-   Double frac = (minorWorldRad - prevSep) / (sep - prevSep);
-   Double fracX = dX * frac;
-   Double fracY = dY * frac;
+   double frac = (minorWorldRad - prevSep) / (sep - prevSep);
+   double fracX = dX * frac;
+   double fracY = dY * frac;
 //
-   Vector<Double> minorCart(2);
+   Vector<double> minorCart(2);
    minorCart(0) = prevPosPix(0) + fracX - pixelCen(0);
    minorCart(1) = prevPosPix(1) + fracY - pixelCen(1);
 //
-   Double tmp1 =  2.0 * hypot(majorCart(0), majorCart(1));
-   Double tmp2 =  2.0 * hypot(minorCart(0), minorCart(1));
+   double tmp1 =  2.0 * hypot(majorCart(0), majorCart(1));
+   double tmp2 =  2.0 * hypot(minorCart(0), minorCart(1));
 //
    parameters(2) = max(tmp1,tmp2);
    parameters(3) = min(tmp1,tmp2);
@@ -544,7 +544,7 @@ Vector<Double> TwoSidedShape::toPixel (const DirectionCoordinate& dirCoord)  con
    return parameters;
 }
  
-Bool TwoSidedShape::fromPixel (const Vector<Double>& parameters,
+bool TwoSidedShape::fromPixel (const Vector<double>& parameters,
                                const DirectionCoordinate& dirCoord)
 //
 // pars(0) = long cen   abs pix
@@ -556,13 +556,13 @@ Bool TwoSidedShape::fromPixel (const Vector<Double>& parameters,
 {
 // Direction first
 
-   Vector<Double> pixelCen(2);
+   Vector<double> pixelCen(2);
    pixelCen(0) = parameters(0);
    pixelCen(1) = parameters(1);
    ComponentShape::fromPixel (pixelCen, dirCoord);
 // Shape.  First put x/y p.a. into +y -> -x system
 
-   Double pa0 = parameters(4) - M_PI_2; 
+   double pa0 = parameters(4) - M_PI_2; 
    MDirection tipMajor = directionFromCartesian (parameters(2), pa0, dirCoord, pixelCen);
 //
    pa0 += M_PI_2;                      // minor axis position angle
@@ -576,12 +576,12 @@ Bool TwoSidedShape::fromPixel (const Vector<Double>& parameters,
 
 // Separations
 
-   Double tmp1 = 2 * mvdRef.separation(mvdMajor) * 3600 * 180.0 / M_PI;
-   Double tmp2 = 2 * mvdRef.separation(mvdMinor) * 3600 * 180.0 / M_PI;
+   double tmp1 = 2 * mvdRef.separation(mvdMajor) * 3600 * 180.0 / M_PI;
+   double tmp2 = 2 * mvdRef.separation(mvdMinor) * 3600 * 180.0 / M_PI;
 
    Quantity majorAxis(max(tmp1,tmp2), Unit("arcsec"));
    Quantity minorAxis(min(tmp1,tmp2), Unit("arcsec"));
-   Bool flipped = tmp2 > tmp1;
+   bool flipped = tmp2 > tmp1;
    Quantity pa;
    if (!flipped) {
       pa = mvdRef.positionAngle(mvdMajor, Unit("deg"));
@@ -592,11 +592,11 @@ Bool TwoSidedShape::fromPixel (const Vector<Double>& parameters,
    return flipped;
 }
 
-Vector<Double> TwoSidedShape::widthToCartesian (const Quantum<Double>& width,
-                                                const Quantum<Double>& pa,
+Vector<double> TwoSidedShape::widthToCartesian (const Quantum<double>& width,
+                                                const Quantum<double>& pa,
                                                 const MDirection& dirRef,
                                                 const DirectionCoordinate& dirCoord,
-                                                const Vector<Double>& pixelCen) const
+                                                const Vector<double>& pixelCen) const
 {
 
 // Find MDirection of tip of axis
@@ -606,7 +606,7 @@ Vector<Double> TwoSidedShape::widthToCartesian (const Quantum<Double>& width,
 
 // Convert to pixel 
 
-   Vector<Double> pixelTip(2);
+   Vector<double> pixelTip(2);
    if (!dirCoord.toPixel(pixelTip, dirTip)) {
       LogIO os(LogOrigin("TwoSidedShape", "widthToCartesian"));
       os << "DirectionCoordinate conversion to pixel failed because "
@@ -615,25 +615,25 @@ Vector<Double> TwoSidedShape::widthToCartesian (const Quantum<Double>& width,
 
 // Find offset cartesian components
    
-   Vector<Double> cart(2);
+   Vector<double> cart(2);
    cart(0) = pixelTip(0) - pixelCen(0);
    cart(1) = pixelTip(1) - pixelCen(1);
    return cart;
 }
 
-MDirection TwoSidedShape::directionFromCartesian (Double width, Double pa,
+MDirection TwoSidedShape::directionFromCartesian (double width, double pa,
                                                   const DirectionCoordinate& dirCoord,
-                                                  const Vector<Double>& pixelCen) const
+                                                  const Vector<double>& pixelCen) const
 {
 
 // Now find tips of major and minor axes in pixel coordinates
 // and convert to world
 
-   Double z = width / 2.0;
-   Double x = -z * sin(pa);
-   Double y =  z * cos(pa);
+   double z = width / 2.0;
+   double x = -z * sin(pa);
+   double y =  z * cos(pa);
    MDirection dir;
-   Vector<Double> pixelTip(2);
+   Vector<double> pixelTip(2);
    pixelTip(0) = pixelCen(0) + x;
    pixelTip(1) = pixelCen(1) + y;
    ThrowIf(
@@ -646,7 +646,7 @@ MDirection TwoSidedShape::directionFromCartesian (Double width, Double pa,
 
 String TwoSidedShape::sizeToString(
 		Quantity major, Quantity minor, Quantity posangle,
-		Bool includeUncertainties, Quantity majorErr,
+		bool includeUncertainties, Quantity majorErr,
 		Quantity minorErr, Quantity posanErr
 ) {
 	// Inputs all as angle quanta
@@ -664,7 +664,7 @@ String TwoSidedShape::sizeToString(
 	String prefUnits;
 	Quantity vmax(max(fabs(major.getValue("arcsec")), fabs(minor.getValue("arcsec"))), "arcsec");
 
-	for (uInt i=0; i<angUnits.size(); i++) {
+	for (unsigned int i=0; i<angUnits.size(); i++) {
 		prefUnits = angUnits[i];
 		if(vmax.getValue(prefUnits) > 1) {
 			break;
@@ -675,26 +675,26 @@ String TwoSidedShape::sizeToString(
 	majorErr.convert(prefUnits);
 	minorErr.convert(prefUnits);
 
-	Double vmaj = major.getValue();
-	Double vmin = minor.getValue();
+	double vmaj = major.getValue();
+	double vmin = minor.getValue();
 
 	// Formatting as "value +/- err" for symmetric errors
 
-	Double dmaj = majorErr.getValue();
-	Double dmin = minorErr.getValue();
+	double dmaj = majorErr.getValue();
+	double dmin = minorErr.getValue();
 	// position angle is always in degrees cuz users like that
-	Double pa  = posangle.getValue("deg");
-	Double dpa = posanErr.getValue("deg");
+	double pa  = posangle.getValue("deg");
+	double dpa = posanErr.getValue("deg");
 
-	Vector<Double> majVec(2), minVec(2), paVec(2);
+	Vector<double> majVec(2), minVec(2), paVec(2);
 	majVec[0] = vmaj;
 	majVec[1] = dmaj;
 	minVec[0] = vmin;
 	minVec[1] = dmin;
 	paVec[0] = pa;
 	paVec[1] = dpa;
-	uInt precision1 = precisionForValueErrorPairs(majVec, minVec);
-	uInt precision2 = precisionForValueErrorPairs(paVec, Vector<Double>(0));
+	unsigned int precision1 = precisionForValueErrorPairs(majVec, minVec);
+	unsigned int precision2 = precisionForValueErrorPairs(paVec, Vector<double>(0));
 
 	std::ostringstream summary;
 	summary << std::fixed << std::setprecision(precision1);

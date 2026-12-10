@@ -63,8 +63,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 class DDMapper
 {
 protected:
-  casacore::Bool valid;
-  casacore::uShort corrmask; // mask of affected correlations
+  bool valid;
+  unsigned short corrmask; // mask of affected correlations
   
 public:
   DDMapper ()         { valid=false; }
@@ -72,21 +72,21 @@ public:
   
   // Given a vector of correlation types, recomputes internal indices.
   // returns true if all indices were found successfully.
-  virtual casacore::Bool reset ( const casacore::Vector<casacore::Int> &corr ) =0;
+  virtual bool reset ( const casacore::Vector<int> &corr ) =0;
   
   // Maps a slice of visibilities at (*,ich,irow) from the given 
   // viscube into a the derived value. 
-  virtual casacore::Float map  ( const casacore::Cube<casacore::Complex> &vis,casacore::uInt ich,casacore::uInt irow ) const =0;
+  virtual float map  ( const casacore::Cube<casacore::Complex> &vis,unsigned int ich,unsigned int irow ) const =0;
   
   // Returns the "mask" of correlations which are used by this mapper.
   // by this mapper. Bit "i" is set if corr. "i" is used.
-  casacore::uShort  corrMask () const         { return corrmask; }
+  unsigned short  corrMask () const         { return corrmask; }
 
   // Returns true if given correlations is masked
-  casacore::Bool    masked (casacore::uInt icorr) const  { return (corrmask&(1<<icorr)) != 0; }
+  bool    masked (unsigned int icorr) const  { return (corrmask&(1<<icorr)) != 0; }
   
   // Tells if mapper is valid
-  casacore::Bool    isValid () { return valid; }
+  bool    isValid () { return valid; }
 };
 
 // <summary>
@@ -102,9 +102,9 @@ public:
   virtual void puke () const
               { throw(casacore::AipsError("Uninitialized DDMapper used")); }
   
-  virtual casacore::Bool  reset ( const casacore::Vector<casacore::Int> & )
+  virtual bool  reset ( const casacore::Vector<int> & )
               { puke(); return false; }
-  virtual casacore::Float map   ( const casacore::Cube<casacore::Complex> &,casacore::uInt,casacore::uInt ) const
+  virtual float map   ( const casacore::Cube<casacore::Complex> &,unsigned int,unsigned int ) const
               { puke(); return 0.; }
 
 };
@@ -116,18 +116,18 @@ public:
 class DDFunc : public DDMapper
 {
 public:
-  typedef casacore::Float (*FuncSignature)(const casacore::Complex &);
+  typedef float (*FuncSignature)(const casacore::Complex &);
   
   DDFunc ( FuncSignature fsig,const casacore::String &corr );
   ~DDFunc() {};
   
-  virtual casacore::Bool  reset ( const casacore::Vector<casacore::Int> &corr );
-  virtual casacore::Float map   ( const casacore::Cube<casacore::Complex> &vis,casacore::uInt ich,casacore::uInt irow ) const;
+  virtual bool  reset ( const casacore::Vector<int> &corr );
+  virtual float map   ( const casacore::Cube<casacore::Complex> &vis,unsigned int ich,unsigned int irow ) const;
 
 // Define these functions, because using std::real/imag in getFunction
 // matches multiple functions.
-  static casacore::Float real (const casacore::Complex&);
-  static casacore::Float imag (const casacore::Complex&);
+  static float real (const casacore::Complex&);
+  static float imag (const casacore::Complex&);
 
 // Static function to map a function name into a function pointer
 // Functions currently recognized: ABS ARG NORM RE IM 
@@ -140,10 +140,10 @@ public:
 //   DIFF <FUNC> <CC> <CC>
 //   <FUNC> SUM <CC> <CC>
 //   <FUNC> DIFF <CC> <CC>
-  static DDMapper * getMapper ( casacore::String &desc,const casacore::Vector<casacore::String> &expr,casacore::Bool throw_excp=false );
+  static DDMapper * getMapper ( casacore::String &desc,const casacore::Vector<casacore::String> &expr,bool throw_excp=false );
   
 protected:
-  casacore::Int icorr;
+  int icorr;
   casacore::Stokes::StokesTypes corrtype;
   FuncSignature func;
 };
@@ -158,11 +158,11 @@ public:
   DDSumFunc ( FuncSignature fsig,const casacore::String &corr1,const casacore::String &corr2 );
   virtual ~DDSumFunc() {};
   
-  virtual casacore::Bool  reset ( const casacore::Vector<casacore::Int> &corr );
-  virtual casacore::Float map   ( const casacore::Cube<casacore::Complex> &vis,casacore::uInt ich,casacore::uInt irow ) const;
+  virtual bool  reset ( const casacore::Vector<int> &corr );
+  virtual float map   ( const casacore::Cube<casacore::Complex> &vis,unsigned int ich,unsigned int irow ) const;
 
 protected:
-  casacore::Int icorr2;
+  int icorr2;
   casacore::Stokes::StokesTypes corrtype2;
 };
 
@@ -176,7 +176,7 @@ public:
   DDFuncSum ( FuncSignature fsig,const casacore::String &corr1,const casacore::String &corr2 );
   virtual ~DDFuncSum() {};
   
-  virtual casacore::Float map   ( const casacore::Cube<casacore::Complex> &vis,casacore::uInt ich,casacore::uInt irow ) const;
+  virtual float map   ( const casacore::Cube<casacore::Complex> &vis,unsigned int ich,unsigned int irow ) const;
 };
 
 // <summary>
@@ -189,7 +189,7 @@ public:
   DDFuncDiff ( FuncSignature fsig,const casacore::String &corr1,const casacore::String &corr2 );
   virtual ~DDFuncDiff() {};
   
-  virtual casacore::Float map   ( const casacore::Cube<casacore::Complex> &vis,casacore::uInt ich,casacore::uInt irow ) const;
+  virtual float map   ( const casacore::Cube<casacore::Complex> &vis,unsigned int ich,unsigned int irow ) const;
 };
 
 // <summary>
@@ -202,7 +202,7 @@ public:
   DDDiffFunc ( FuncSignature fsig,const casacore::String &corr1,const casacore::String &corr2 );
   virtual ~DDDiffFunc() {};
   
-  virtual casacore::Float map   ( const casacore::Cube<casacore::Complex> &vis,casacore::uInt ich,casacore::uInt irow ) const;
+  virtual float map   ( const casacore::Cube<casacore::Complex> &vis,unsigned int ich,unsigned int irow ) const;
 };
 
 // helper function to split an expression into elements

@@ -97,21 +97,21 @@ public:
   ~ClarkCleanImageSkyModel();
 
   // Solve for this SkyModel
-  virtual casacore::Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
   //Do the image-based clean
   //iterused and maxresidual are return values
-  static casacore::Bool clean(casacore::ImageInterface<casacore::Float>& image, casacore::ImageInterface<casacore::Float> & residual, casacore::ImageInterface<casacore::Float>& psf, 
-		    casacore::ImageInterface<casacore::Float>& mask, casacore::Float& maxresidual, casacore::Int& iterused, casacore::Float gain, casacore::Int numIter,  casacore::Float thresh, casacore::Float cycleFactor, casacore::Bool useMask=false, casacore::Bool doPolJoint=true);
+  static bool clean(casacore::ImageInterface<float>& image, casacore::ImageInterface<float> & residual, casacore::ImageInterface<float>& psf, 
+		    casacore::ImageInterface<float>& mask, float& maxresidual, int& iterused, float gain, int numIter,  float thresh, float cycleFactor, bool useMask=false, bool doPolJoint=true);
  
 private:
    //make a mask sub-lattice
 
-  static casacore::Lattice<casacore::Float>* makeMaskSubLat(const casacore::Int& nx, 
-				 const casacore::Int& ny, casacore::Int& newNx, casacore::Int& newNy,
-				    casacore::RO_LatticeIterator<casacore::Float>& maskIter,
-				    casacore::Int& xbeg, casacore::Int& xend, 
-				    casacore::Int& ybeg, casacore::Int& yend);
+  static casacore::Lattice<float>* makeMaskSubLat(const int& nx, 
+				 const int& ny, int& newNx, int& newNy,
+				    casacore::RO_LatticeIterator<float>& maskIter,
+				    int& xbeg, int& xend, 
+				    int& ybeg, int& yend);
 
   ClarkCleanProgress *itsProgress;
 

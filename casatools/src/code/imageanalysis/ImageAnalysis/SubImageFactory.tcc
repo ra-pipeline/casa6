@@ -52,7 +52,7 @@ template<class T> std::shared_ptr<casacore::SubImage<T> > SubImageFactory<T>::cr
     casacore::ImageInterface<T>& inImage, const casacore::Record& region,
     const casacore::String& mask, casacore::LogIO *const &os,
     const casacore::AxesSpecifier& axesSpecifier,
-    casacore::Bool extendMask, casacore::Bool preserveAxesOrder
+    bool extendMask, bool preserveAxesOrder
 ) {
     if (! mask.empty()) {
         _getMask(outMask, mask, extendMask, inImage.shape(), inImage.coordinates());
@@ -108,7 +108,7 @@ template<class T> std::shared_ptr<casacore::SubImage<T> > SubImageFactory<T>::cr
     casacore::ImageInterface<T>& inImage, const casacore::Record& region,
     const casacore::String& mask, casacore::LogIO *const &os,
     const casacore::AxesSpecifier& axesSpecifier,
-    casacore::Bool extendMask, casacore::Bool preserveAxesOrder
+    bool extendMask, bool preserveAxesOrder
 ) {
     std::shared_ptr<casacore::ImageRegion> pRegion;
     std::shared_ptr<casacore::ImageRegion> pMask;
@@ -124,7 +124,7 @@ template<class T> std::shared_ptr<const casacore::SubImage<T> > SubImageFactory<
     const casacore::ImageInterface<T>& inImage, const casacore::Record& region,
     const casacore::String& mask, casacore::LogIO *const &os,
     const casacore::AxesSpecifier& axesSpecifier,
-    casacore::Bool extendMask, casacore::Bool preserveAxesOrder
+    bool extendMask, bool preserveAxesOrder
 ) {
     if (! mask.empty()) {
         _getMask(outMask, mask, extendMask, inImage.shape(), inImage.coordinates());
@@ -181,7 +181,7 @@ template<class T> std::shared_ptr<const casacore::SubImage<T> > SubImageFactory<
     const casacore::ImageInterface<T>& inImage, const casacore::Record& region,
     const casacore::String& mask, casacore::LogIO *const &os,
     const casacore::AxesSpecifier& axesSpecifier,
-    casacore::Bool extendMask, casacore::Bool preserveAxesOrder
+    bool extendMask, bool preserveAxesOrder
 ) {
     std::shared_ptr<casacore::ImageRegion> pRegion;
     std::shared_ptr<casacore::ImageRegion> pMask;
@@ -195,8 +195,8 @@ template<class T> std::shared_ptr<const casacore::SubImage<T> > SubImageFactory<
 template<class T> SPIIT SubImageFactory<T>::createImage(
     const casacore::ImageInterface<T>& image,
     const casacore::String& outfile, const casacore::Record& region,
-    const casacore::String& mask, casacore::Bool dropDegenerateAxes,
-    casacore::Bool overwrite, casacore::Bool list, casacore::Bool extendMask, casacore::Bool attachMask,
+    const casacore::String& mask, bool dropDegenerateAxes,
+    bool overwrite, bool list, bool extendMask, bool attachMask,
     const casacore::Lattice<T> *const data
 ) {
     return createImage(
@@ -209,7 +209,7 @@ template<class T> SPIIT SubImageFactory<T>::createImage(
     const casacore::ImageInterface<T>& image,
     const casacore::String& outfile, const casacore::Record& region,
     const casacore::String& mask, const casacore::AxesSpecifier& axesSpec,
-    casacore::Bool overwrite, casacore::Bool list, casacore::Bool extendMask, casacore::Bool attachMask,
+    bool overwrite, bool list, bool extendMask, bool attachMask,
     const casacore::Lattice<T> *const data
 ) {
     casacore::LogIO log;
@@ -273,11 +273,11 @@ template<class T> SPIIT SubImageFactory<T>::createImage(
 
 template<class T> void SubImageFactory<T>::_getMask(
     std::shared_ptr<casacore::ImageRegion>& outMask, const casacore::String& mask,
-    casacore::Bool extendMask, const casacore::IPosition& imageShape,
+    bool extendMask, const casacore::IPosition& imageShape,
     const casacore::CoordinateSystem& csys
 ) {
     casacore::String mymask = mask;
-    for (casacore::uInt i=0; i<2; i++) {
+    for (unsigned int i=0; i<2; i++) {
         try {
             outMask.reset(casacore::ImageRegion::fromLatticeExpression(mymask));
             break;
@@ -292,7 +292,7 @@ template<class T> void SubImageFactory<T>::_getMask(
         }
     }
     if (outMask && outMask->asWCRegion().type() == "WCLELMask") {
-        const casacore::ImageExpr<casacore::Bool> *myExpression = dynamic_cast<const casacore::WCLELMask*>(
+        const casacore::ImageExpr<bool> *myExpression = dynamic_cast<const casacore::WCLELMask*>(
             outMask->asWCRegionPtr()
         )->getImageExpr();
         if (
@@ -308,7 +308,7 @@ template<class T> void SubImageFactory<T>::_getMask(
                 ThrowCc(os.str());
             }
             try {
-                casacore::ExtendImage<casacore::Bool> exIm(*myExpression, imageShape, csys);
+                casacore::ExtendImage<bool> exIm(*myExpression, imageShape, csys);
                 outMask = std::make_shared<casacore::ImageRegion>(casacore::LCMask(exIm));
             }
             catch ( const std::exception &x ) {

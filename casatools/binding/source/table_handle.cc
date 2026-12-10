@@ -23,6 +23,7 @@
 //#                        520 Edgemont Road
 //#                        Charlottesville, VA 22903-2475 USA
 //#
+#include <cstdint>
 #include <iterator>
 #include <casacore/tables/Tables/TableColumn.h>
 #include <casacore/casa/Containers/ValueHolder.h>
@@ -37,10 +38,10 @@ namespace casac {
                                         rownr_t row, rownr_t nrow, ssize_t incr ) {
         // check the number of rows requested based upon the starting row and the row increment
         // (getRowsCheck is provided by the TableProxy class)
-        casacore::Int64 nrows = getRowsCheck( columnName, row, nrow, incr, "fillColumnValues" );
+        std::int64_t nrows = getRowsCheck( columnName, row, nrow, incr, "fillColumnValues" );
         casacore::TableColumn tabcol( table_p, columnName );
 
-        for ( casacore::Int64 i=0; i < nrows; i++ ) {
+        for ( std::int64_t i=0; i < nrows; i++ ) {
             if ( tabcol.isDefined(row) ) {
                 // Add the result to the destination
                 // (getValueFromTable is provided by the TableProxy class)

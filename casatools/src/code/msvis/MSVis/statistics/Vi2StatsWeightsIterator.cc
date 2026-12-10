@@ -76,7 +76,7 @@ Vi2StatsWeightsCubeIterator::operator!=(const Vi2StatsWeightsCubeIterator& rhs)
 	        || row != rhs.row);
 }
 
-Float
+float
 Vi2StatsWeightsCubeIterator::operator*()
 {
 	return vb2->getWeightScaled(correlation, channel, row);
@@ -124,7 +124,7 @@ Vi2StatsWeightsRowIterator::operator!=(const Vi2StatsWeightsRowIterator& rhs)
 	return row != rhs.row;
 }
 
-Float
+float
 Vi2StatsWeightsRowIterator::operator*()
 {
 	return vb2->getWeightScaled(row);

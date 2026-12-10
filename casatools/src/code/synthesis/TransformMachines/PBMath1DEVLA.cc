@@ -42,10 +42,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     maxRad_p=casacore::Quantity(1.0, "deg");
   }
 
-  PBMath1DEVLA::PBMath1DEVLA(Quantity maxRad, Bool useSymmetricBeam, Double freqToUse): pbMathPoly_p(0), maxRad_p(maxRad), useSymmetric_p(useSymmetricBeam){
-    wideFit_p=True;
+  PBMath1DEVLA::PBMath1DEVLA(Quantity maxRad, bool useSymmetricBeam, double freqToUse): pbMathPoly_p(0), maxRad_p(maxRad), useSymmetric_p(useSymmetricBeam){
+    wideFit_p=true;
     init();
-    nearestVPArray(freqToUse, False);
+    nearestVPArray(freqToUse, false);
   }
 
   PBMathInterface::PBClass PBMath1DEVLA::whichPBClass(){
@@ -58,11 +58,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void PBMath1DEVLA::fillPBArray(){
     ///This is a dummy to make compiler happy
     ///as in this class we recalculate vp_p when needed
-    nearestVPArray(1.425e9, False);
+    nearestVPArray(1.425e9, false);
     
   }
  
-  void PBMath1DEVLA::nearestVPArray(Double freq, bool printINFO){
+  void PBMath1DEVLA::nearestVPArray(double freq, bool printINFO){
     LogIO os(LogOrigin("PBMATH1DEVLA", "nearestVPArray"));
 	String band="";
 	
@@ -73,11 +73,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	if(band==""){
        band=feed(freq);
 	}
-	Double origFreq=freq;
+	double origFreq=freq;
 	limitFreqForBand(band, freq);
 	
     auto confiter=feedConf_p.find(band);
-    Float mag = 1.21;
+    float mag = 1.21;
     if(confiter != feedConf_p.end()){
       squint_p=BeamSquint(MDirection(Quantity((mag*cos(confiter->second)), "'"),
 				     Quantity((mag*sin(confiter->second)), "'"),
@@ -91,18 +91,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					      MDirection::Ref(MDirection::AZEL)),
 			  Quantity(1.0, "GHz"));
     }
-    Vector<Double> coeff;
-    Double freqMHz=freq*1e-6;
-    Double freqUsed=freq*1e-6;
-    std::map<Double, std::vector<Double> >::iterator low, prev;
+    Vector<double> coeff;
+    double freqMHz=freq*1e-6;
+    double freqUsed=freq*1e-6;
+    std::map<double, std::vector<double> >::iterator low, prev;
     low = coeffmap_p.lower_bound(freqMHz);
     if (low == coeffmap_p.end()) {
       --low;
-      coeff=Vector<Double>(low->second);
+      coeff=Vector<double>(low->second);
       freqUsed=low->first;
     } 
     else if (low == coeffmap_p.begin()) {
-      coeff=Vector<Double>(low->second);
+      coeff=Vector<double>(low->second);
       freqUsed=low->first;
     }
     else{
@@ -110,18 +110,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       --prev;
       //cerr << "freqMHz " << freqMHz <<  " prev " << prev->first << " low " <<low->first  << endl; 
       if (fabs(freqMHz - prev->first) < fabs(low->first - freqMHz)){
-        coeff=Vector<Double>(prev->second);
+        coeff=Vector<double>(prev->second);
 	freqUsed=prev->first;
       }
       else{
-	coeff=Vector<Double>(low->second);
+	coeff=Vector<double>(low->second);
 	freqUsed=low->first;
       }
       
     }
     if(printINFO)
         os << LogIO::NORMAL1 << "Using EVLA "+band+" band beam model of frequency  " << freqUsed << " MHz scaled to original frequency "<< origFreq*1e-6 << LogIO::POST;
-    pbMathPoly_p.reset(new PBMath1DPoly(coeff, maxRad_p, Quantity(1.0, "GHz"), False,  squint_p, useSymmetric_p));
+    pbMathPoly_p.reset(new PBMath1DPoly(coeff, maxRad_p, Quantity(1.0, "GHz"), false,  squint_p, useSymmetric_p));
     (this->vp_p).resize();
     (this->vp_p)=pbMathPoly_p->vp_p;
     //cerr << "vp_p " << vp_p << endl;
@@ -133,7 +133,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     composite_p=pbMathPoly_p->composite_p;
     //cerr << "maximumRad " << maximumRadius_p << " inverse " << inverseIncrementRadius_p << endl;
   }
-  String PBMath1DEVLA::feed(const Double freq, const Double freqCenter){
+  String PBMath1DEVLA::feed(const double freq, const double freqCenter){
     if((freqCenter > 224e6 && freqCenter<480e6) ||  (freq > 224e6 && freq<480e6))
       return "P";
      if((freqCenter > 900e6 && freqCenter<2003.0e6) ||  (freq > 900e6 && freq<2003e6))
@@ -155,7 +155,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     return "";
   }
-  void PBMath1DEVLA::limitFreqForBand(const casacore::String& band, casacore::Double& freq){
+  void PBMath1DEVLA::limitFreqForBand(const casacore::String& band, double& freq){
 	  
 	if(band=="P"){
 		if(freq <= 224e6) freq=232e6;
@@ -196,8 +196,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   void PBMath1DEVLA::init(){
-    wFreqs_p=Vector<Double>(
-        std::vector<Double>({232., 246., 281., 296., 312., 328., 344., 357., 382., 392., 403., 421., 458., 470., 1040, 1104, 1168, 1232, 1296, 1360, 1424, 1488, 1552, 1680, 1744, 1808, 1872, 1936, 2000})
+    wFreqs_p=Vector<double>(
+        std::vector<double>({232., 246., 281., 296., 312., 328., 344., 357., 382., 392., 403., 421., 458., 470., 1040, 1104, 1168, 1232, 1296, 1360, 1424, 1488, 1552, 1680, 1744, 1808, 1872, 1936, 2000})
     );
     wFreqs_p *=1e6;
     //Float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)

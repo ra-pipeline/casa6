@@ -101,8 +101,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  SynthesisImager::SynthesisImager() : itsMappers(SIMapperCollection()), writeAccess_p(True),
-				       gridpars_p(), impars_p(), movingSource_p(""), doingCubeGridding_p(True)
+  SynthesisImager::SynthesisImager() : itsMappers(SIMapperCollection()), writeAccess_p(true),
+				       gridpars_p(), impars_p(), movingSource_p(""), doingCubeGridding_p(true)
   {
 
      imwgt_p=VisImagingWeight("natural");
@@ -145,7 +145,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   
-  Bool SynthesisImager::selectData(const String& msname, 
+  bool SynthesisImager::selectData(const String& msname, 
 				   const String& spw, 
 				   const String& freqBeg, 
 				   const String& freqEnd, 
@@ -158,9 +158,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				   const String& state,
 				   const String& uvdist, 
 				   const String& taql,
-				   const Bool usescratch, 
-				   const Bool readonly, 
-				   const Bool incrModel)
+				   const bool usescratch, 
+				   const bool readonly, 
+				   const bool incrModel)
   {
     SynthesisParamsSelect pars;
     pars.msname=msname;
@@ -190,7 +190,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return true;
   }
   
-  Bool SynthesisImager::selectData(const SynthesisParamsSelect& selpars)
+  bool SynthesisImager::selectData(const SynthesisParamsSelect& selpars)
   {
     LogIO os( LogOrigin("SynthesisImager","selectData",WHERE) );
 
@@ -295,14 +295,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // replace below if/when viFrquencySelectionUsingChannels takes in a MSSelection
     // rather than the following gymnastics
     {
-      Matrix<Int> chanlist = thisSelection.getChanList(  & mss4vi_p[mss4vi_p.nelements()-1] );
+      Matrix<int> chanlist = thisSelection.getChanList(  & mss4vi_p[mss4vi_p.nelements()-1] );
       
       IPosition shape = chanlist.shape();
-      uInt nSelections = shape[0];
-      Int spw=0,chanStart=0,chanEnd=0,chanStep=1;
+      unsigned int nSelections = shape[0];
+      int spw=0,chanStart=0,chanEnd=0,chanStep=1;
 
       ///////////////Temporary revert to using Vi/vb
-      Int msin=mss4vi_p.nelements();
+      int msin=mss4vi_p.nelements();
       blockNChan_p.resize(msin, false, true);
       blockStart_p.resize(msin, false, true);
       blockStep_p.resize(msin, false, true);
@@ -318,16 +318,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //set up Cube for storing the 'flags' for all MSes
       //find max no. channels from the current ms 
       const MSSpWindowColumns spwc(thisms.spectralWindow());
-      uInt nspw = spwc.nrow();
-      const ScalarColumn<Int> spwNchans(spwc.numChan());
-      Vector<Int> nchanvec = spwNchans.getColumn();
-      Int maxnchan = 0;
-      for (uInt i=0;i<nchanvec.nelements();i++) {
+      unsigned int nspw = spwc.nrow();
+      const ScalarColumn<int> spwNchans(spwc.numChan());
+      Vector<int> nchanvec = spwNchans.getColumn();
+      int maxnchan = 0;
+      for (unsigned int i=0;i<nchanvec.nelements();i++) {
         maxnchan=max(nchanvec[i],maxnchan);
       }
-      uInt maxnspw = 0;
+      unsigned int maxnspw = 0;
       // msin is now zero based index
-      for (Int i=0;i<msin+1;i++) {
+      for (int i=0;i<msin+1;i++) {
         maxnspw=max(maxnspw,nspw);
       }
       //maxnspw=max(nspw,maxnspw);
@@ -338,13 +338,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if(selpars.freqbeg==""){
 	  //re-initialize to false 
           chanSel_p.yzPlane(msin)=0;
-          Vector<Int> loChans(nspw, -1);
+          Vector<int> loChans(nspw, -1);
     	  /////So this gymnastic is needed
-          Int nUsedSpw = 0;
-          Vector<Int> chanStepPerSpw(nspw,-1);
-          Vector<Int> maxChanEnd(nspw,0); 
-          Vector<Int> usedSpw(nspw,-1);
-    	  for(uInt k=0; k < nSelections; ++k)
+          int nUsedSpw = 0;
+          Vector<int> chanStepPerSpw(nspw,-1);
+          Vector<int> maxChanEnd(nspw,0); 
+          Vector<int> usedSpw(nspw,-1);
+    	  for(unsigned int k=0; k < nSelections; ++k)
     	  {
 
     		  spw = chanlist(k,0);
@@ -383,20 +383,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
            blockStart_p[msin].resize(nUsedSpw);
            blockStep_p[msin].resize(nUsedSpw);
            blockSpw_p[msin].resize(nUsedSpw);
-           for(uInt j=0; j < (uInt) nUsedSpw; ++j)
+           for(unsigned int j=0; j < (unsigned int) nUsedSpw; ++j)
            {
-                  Int ispw = usedSpw(j);
+                  int ispw = usedSpw(j);
                   if(loChans(ispw)!=-1) 
                   {
-                    blockNChan_p[msin][j] = Int(ceil(Double(maxChanEnd(ispw)-loChans(ispw)+1)/Double(chanStepPerSpw(ispw))));
+                    blockNChan_p[msin][j] = int(ceil(double(maxChanEnd(ispw)-loChans(ispw)+1)/double(chanStepPerSpw(ispw))));
                     blockStart_p[msin][j] = loChans(ispw);
                     blockStep_p[msin][j] = chanStepPerSpw(ispw);
                     blockSpw_p[msin][j] = ispw; 
                   }
            }
  
-           Int relStart=0;
-    	   for(uInt k=0; k < nSelections; ++k)
+           int relStart=0;
+    	   for(unsigned int k=0; k < nSelections; ++k)
            {
     		  spw = chanlist(k,0);
     		  chanStart = chanlist(k,1);
@@ -412,7 +412,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                   else {
                     relStart = chanStart - loChans(spw);
                   }
-                  for (uInt k=relStart;k<(uInt)(chanEnd-loChans(spw)+1);k+=chanStep) {
+                  for (unsigned int k=relStart;k<(unsigned int)(chanEnd-loChans(spw)+1);k+=chanStep) {
                     chanSel_p(msin,spw,k)=1;
                     //cerr<<"chanselflag spw="<<spw<<" chan="<<k<<endl;
                   }
@@ -424,35 +424,35 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       else{
     	  Quantity freq;
     	  Quantity::read(freq, selpars.freqbeg);
-    	  Double lowfreq=freq.getValue("Hz");
+    	  double lowfreq=freq.getValue("Hz");
     	  Quantity::read(freq, selpars.freqend);
-    	  Double topfreq=freq.getValue("Hz");
+    	  double topfreq=freq.getValue("Hz");
     	  //////////OLD VI/VB
     	  //ImagerMultiMS im;
-    	  Vector<Int> elspw, elstart, elnchan;
+    	  Vector<int> elspw, elstart, elnchan;
           // Intent can be used to select a field id so check
           // field ids actually present in the selection-applied MS
-    	  Vector<Int>fields=thisSelection.getFieldList( & mss4vi_p[msin]);
+    	  Vector<int>fields=thisSelection.getFieldList( & mss4vi_p[msin]);
           MSColumns tmpmsc(mss4vi_p[msin]);
-          Vector<Int> fldidv=tmpmsc.fieldId().getColumn();
-          std::set<Int> ufldids(fldidv.begin(),fldidv.end());
-          std::vector<Int> tmpv(ufldids.begin(), ufldids.end());
+          Vector<int> fldidv=tmpmsc.fieldId().getColumn();
+          std::set<int> ufldids(fldidv.begin(),fldidv.end());
+          std::vector<int> tmpv(ufldids.begin(), ufldids.end());
           fields.resize(tmpv.size());
-          uInt count=0;
+          unsigned int count=0;
           for (std::vector<int>::const_iterator it=tmpv.begin();it != tmpv.end(); it++)
             {
                fields(count) = *it;
                count++;
             }
 
-    	  Int fieldid=fields.nelements() ==0 ? 0: fields[0];
-          Vector<Int> chanSteps = chanlist.column(3); 
-          Vector<Int> spws = chanlist.column(0);
-          Int nspw = genSort( spws, Sort::Ascending, (Sort::QuickSort | Sort::NoDuplicates ));
-          Vector<Int> chanStepPerSpw(nspw);
-          uInt icount = 0; 
-          Int prevspw = -1;
-          for (uInt j=0; j < spws.nelements(); j++ ) {
+    	  int fieldid=fields.nelements() ==0 ? 0: fields[0];
+          Vector<int> chanSteps = chanlist.column(3); 
+          Vector<int> spws = chanlist.column(0);
+          int nspw = genSort( spws, Sort::Ascending, (Sort::QuickSort | Sort::NoDuplicates ));
+          Vector<int> chanStepPerSpw(nspw);
+          unsigned int icount = 0; 
+          int prevspw = -1;
+          for (unsigned int j=0; j < spws.nelements(); j++ ) {
             if (spws[j] != prevspw) {
               chanStepPerSpw[icount] =  chanSteps[j];
               prevspw = spws[j];
@@ -467,11 +467,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     	  // Refine elspw if there is spw selection
     	  if ( elspw.nelements()==0 || elstart.nelements()==0 || elnchan.nelements()==0 )
             throw(AipsError("Failed to select vis. data by frequency range"));
-          Vector<Int> tempspwlist, tempnchanlist, tempstartlist;
-          uInt nselspw=0;
+          Vector<int> tempspwlist, tempnchanlist, tempstartlist;
+          unsigned int nselspw=0;
     	  if (selpars.spw != "") {
-            Vector<Int> spwids = thisSelection.getSpwList( & mss4vi_p[msin]);
-            for (uInt k=0; k < elspw.nelements(); k++ ) {
+            Vector<int> spwids = thisSelection.getSpwList( & mss4vi_p[msin]);
+            for (unsigned int k=0; k < elspw.nelements(); k++ ) {
               if (std::find(spwids.begin(), spwids.end(), elspw[k]) != spwids.end()) {
                 tempspwlist.resize(tempspwlist.nelements()+1,true);
                 tempnchanlist.resize(tempnchanlist.nelements()+1,true);
@@ -557,7 +557,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void SynthesisImager::unlockMSs()
   {
     LogIO os( LogOrigin("SynthesisImager","unlockMSs",WHERE) );
-    for(uInt i=0;i<mss4vi_p.nelements();i++)
+    for(unsigned int i=0;i<mss4vi_p.nelements();i++)
       { 
 	os << LogIO::NORMAL2 << "Unlocking : " << mss4vi_p[i].tableName() << LogIO::POST;
 	MeasurementSet &ms_l = 	const_cast<MeasurementSet& >(mss4vi_p[i]);
@@ -593,50 +593,50 @@ bool SynthesisImager::unlockImages()
   }
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  Bool SynthesisImager::defineImage(const String& imagename, const Int nx, const Int ny,
+  bool SynthesisImager::defineImage(const String& imagename, const int nx, const int ny,
 				    const Quantity& cellx, const Quantity& celly,
 				    const String& stokes,
 				    const MDirection& phaseCenter, 
-				    const Int nchan,
+				    const int nchan,
 				    const Quantity&freqStart,
 				    const Quantity& freqStep, 
 				    const Vector<Quantity>& restFreq,
-				    const Int facets,
+				    const int facets,
 				    //s				    const Int chanchunks,
 				    const String ftmachine, 
-				    const Int nTaylorTerms,
+				    const int nTaylorTerms,
 				    const Quantity& refFreq,
 				    const Projection& projection,
 				    const Quantity& distance,
 				    const MFrequency::Types& freqFrame,
-				    const Bool trackSource, 
+				    const bool trackSource, 
 				    const MDirection& trackDir, 
-				    const Bool overwrite,
-				    const Float padding, 
-				    const Bool useAutocorr, 
-				    const Bool useDoublePrec, 
-				    const Int wprojplanes, 
+				    const bool overwrite,
+				    const float padding, 
+				    const bool useAutocorr, 
+				    const bool useDoublePrec, 
+				    const int wprojplanes, 
 				    const String convFunc, 
 				    //				    const String vpTable,
 				    const String startmodel,
 				    // The extra params for WB-AWP
-				    const Bool aTermOn,//    = true,
-				    const Bool psTermOn,//   = true,
-				    const Bool mTermOn,//    = false,
-				    const Bool wbAWP,//      = true,
+				    const bool aTermOn,//    = true,
+				    const bool psTermOn,//   = true,
+				    const bool mTermOn,//    = false,
+				    const bool wbAWP,//      = true,
 				    const String cfCache,//  = "",
-				    const Bool usePointing,// = false,
-				    const Bool doPBCorr,//   = true,
-				    const Bool conjBeams,//  = true,
-				    const Float computePAStep,         //=360.0
-				    const Float rotatePAStep          //=5.0
+				    const bool usePointing,// = false,
+				    const bool doPBCorr,//   = true,
+				    const bool conjBeams,//  = true,
+				    const float computePAStep,         //=360.0
+				    const float rotatePAStep          //=5.0
 				    )
 {
   String err("");
   LogIO os( LogOrigin("SynthesisImager","defineImage",WHERE) );
   SynthesisParamsImage impars;
   impars.imageName=imagename;
-  Vector<Int> ims(2);ims[0]=nx; ims[1]=ny;
+  Vector<int> ims(2);ims[0]=nx; ims[1]=ny;
   impars.imsize=ims;
   Vector<Quantity> cells(2); cells[0]=cellx, cells[1]=celly;
   impars.cellsize=cells;
@@ -693,7 +693,7 @@ bool SynthesisImager::unlockImages()
   return true;
 }
 
-  Bool SynthesisImager::defineImage(SynthesisParamsImage& impars, 
+  bool SynthesisImager::defineImage(SynthesisParamsImage& impars, 
 			   const SynthesisParamsGrid& gridpars)
   {
 
@@ -747,7 +747,7 @@ bool SynthesisImager::unlockImages()
 
 	itsVpTable=gridpars.vpTable;
 	itsMakeVP= ( casacore::StringContains(gridpars.ftmachine, "mosaicft") ||
-		             casacore::StringContains(gridpars.ftmachine, "awprojectft") )?False:True;
+		             casacore::StringContains(gridpars.ftmachine, "awprojectft") )?false:true;
 
 	createFTMachine(ftm, iftm, gridpars.ftmachine, impars.nTaylorTerms, gridpars.mType, 
 			gridpars.facets, gridpars.wprojplanes,
@@ -782,8 +782,8 @@ bool SynthesisImager::unlockImages()
     return true;
   }
 
-  Long SynthesisImager::estimateRAM(){
-    Long mem=0;
+  long SynthesisImager::estimateRAM(){
+    long mem=0;
     LogIO os( LogOrigin("SynthesisImager","estimateRAM",WHERE) );
     if(itsMappers.nMappers()==0)
       os << "SynthesisImage has not been setup to get an estimate of memory usage" << LogIO::WARN << LogIO::POST;
@@ -791,7 +791,7 @@ bool SynthesisImager::unlockImages()
     return mem;
   }
   
-  Bool SynthesisImager::defineImage(std::shared_ptr<SIImageStore> imstor,
+  bool SynthesisImager::defineImage(std::shared_ptr<SIImageStore> imstor,
 				    const String& ftmachine)
   {
     std::shared_ptr<FTMachine> ftm, iftm;
@@ -804,10 +804,10 @@ bool SynthesisImager::unlockImages()
     //
     createFTMachine(ftm, iftm, ftmachine);
     
-    Int id=itsMappers.nMappers();
+    int id=itsMappers.nMappers();
     CoordinateSystem csys =imstor->residual()->coordinates();
     IPosition imshape=imstor->residual()->shape();
-    Int nx=imshape[0], ny=imshape[1];
+    int nx=imshape[0], ny=imshape[1];
     if( (id==0) || (nx*ny > itsMaxShape[0]*itsMaxShape[1]))
       {
 	itsMaxShape=imshape;
@@ -844,21 +844,21 @@ bool SynthesisImager::unlockImages()
 		   selpars.defineRecord("ms"+casacore::String(casacore::ValueToString(k)), inSelRec);
 	   }
 	   */
-	   Int nchannel=itsMaxShape[3];
+	   int nchannel=itsMaxShape[3];
 	   CoordinateSystem cs=itsMaxCoordSys;
-	   MFrequency::Types freqframe=cs.spectralCoordinate(cs.findCoordinate(Coordinate::SPECTRAL)).frequencySystem(False);
+	   MFrequency::Types freqframe=cs.spectralCoordinate(cs.findCoordinate(Coordinate::SPECTRAL)).frequencySystem(false);
 	   if(freqframe != MFrequency::REST &&  freqframe != MFrequency::Undefined)
 	     cs.setSpectralConversion("LSRK");
-	   Vector<Double> pix(4);
+	   Vector<double> pix(4);
            //increase edge part a bit  vi/vb2 is making lots of grief for selecting properly if the channel are negative
 	   // specially...
 	   pix[0]=0; pix[1]=0; pix[2]=0; pix[3]=-1.5;
-	   Double freq1=cs.toWorld(pix)[3];
-	   pix[3]=Double(nchannel)+0.5;
-	   Double freq2=cs.toWorld(pix)[3];
+	   double freq1=cs.toWorld(pix)[3];
+	   pix[3]=double(nchannel)+0.5;
+	   double freq2=cs.toWorld(pix)[3];
 	   String units=cs.worldAxisUnits()[3];
 	   if(freq2 < freq1){
-		   Double tmp=freq1;
+		   double tmp=freq1;
 		   freq1=freq2;
 		   freq2=tmp;
 	   }
@@ -871,7 +871,7 @@ bool SynthesisImager::unlockImages()
 	   //Record partRec=outRec.asRecord("0");
 
 	   if(mss_p.nelements() >0){
-	     for (uInt k=0; k < mss_p.nelements(); ++k){
+	     for (unsigned int k=0; k < mss_p.nelements(); ++k){
 	       if(mss_p[k])
 		 delete mss_p[k];
 	     }
@@ -885,7 +885,7 @@ bool SynthesisImager::unlockImages()
 	   if(rvi_p) delete rvi_p;
 	   rvi_p=NULL;
 
-	   for(uInt k=0; k< origDatSel.nelements(); ++k){
+	   for(unsigned int k=0; k< origDatSel.nelements(); ++k){
 		   SynthesisParamsSelect outsel=origDatSel[k];
 		   outsel.freqbeg=freqbeg;
 		   outsel.freqend=freqend;
@@ -899,7 +899,7 @@ bool SynthesisImager::unlockImages()
 
    ///////////////////////////////////////////////////////////////////////////////////////////
   ///////////////////////////////////////////////////////////////////////////////////////////
-  void SynthesisImager::setComponentList(const ComponentList& cl, Bool sdgrid){
+  void SynthesisImager::setComponentList(const ComponentList& cl, bool sdgrid){
 	  String cft="SimpleComponentFTMachine";
 	  if(sdgrid)
 		  cft="SimpCompGridFTMachine";
@@ -921,7 +921,7 @@ bool SynthesisImager::unlockImages()
   }
 //////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////
-  std::shared_ptr<SIImageStore> SynthesisImager::imageStore(const Int id)
+  std::shared_ptr<SIImageStore> SynthesisImager::imageStore(const int id)
   {
     AlwaysAssert( ! ( facetsStore_p>1 && chanChunksStore_p>1 ) , AipsError);
 
@@ -965,7 +965,7 @@ bool SynthesisImager::unlockImages()
     if(controlRecord.isDefined("nmajorcycles"))
       controlRecord.get("nmajorcycles", nMajorCycles);
     Record outRec=controlRecord;
-    Bool lastcycle=false;
+    bool lastcycle=false;
 
     
     if( controlRecord.isDefined("lastcycle") )
@@ -1076,13 +1076,13 @@ bool SynthesisImager::unlockImages()
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  Bool SynthesisImager::weight(const String& type, const String& rmode,
-			       const Quantity& noise, const Double robust,
+  bool SynthesisImager::weight(const String& type, const String& rmode,
+			       const Quantity& noise, const double robust,
 			       const Quantity& fieldofview,
-			       const Int npixels, const Bool multiField,
-			       const Bool /*useCubeBriggs*/,
+			       const int npixels, const bool multiField,
+			       const bool /*useCubeBriggs*/,
 			       const String& filtertype, const Quantity& filterbmaj,
-			       const Quantity& filterbmin, const Quantity& filterbpa, Double /*fracBW*/   )
+			       const Quantity& filterbmin, const Quantity& filterbpa, double /*fracBW*/   )
   {
     LogIO os(LogOrigin("SynthesisImager", "weight()", WHERE));
 
@@ -1106,13 +1106,13 @@ bool SynthesisImager::unlockImages()
       else{
     	  if(!imageDefined_p)
     		  throw(AipsError("Need to define image"));
-    	  Int nx=itsMaxShape[0];
-    	  Int ny=itsMaxShape[1];
+    	  int nx=itsMaxShape[0];
+    	  int ny=itsMaxShape[1];
     	  Quantity cellx=Quantity(itsMaxCoordSys.increment()[0], itsMaxCoordSys.worldAxisUnits()[0]);
     	  Quantity celly=Quantity(itsMaxCoordSys.increment()[1], itsMaxCoordSys.worldAxisUnits()[1]);
     	  if(type=="superuniform"){
     		  if(!imageDefined_p) throw(AipsError("Please define image first"));
-    		  Int actualNpix=npixels;
+    		  int actualNpix=npixels;
     		  if(actualNpix <=0)
     			  actualNpix=3;
     		  os << LogIO::NORMAL // Loglevel INFO
@@ -1126,7 +1126,7 @@ bool SynthesisImager::unlockImages()
     	  else if ((type=="robust")||(type=="uniform")||(type=="briggs")) {
     		  if(!imageDefined_p) throw(AipsError("Please define image first"));
     		  Quantity actualFieldOfView_x(fieldofview), actualFieldOfView_y(fieldofview) ;
-    		  Int actualNPixels_x(npixels),actualNPixels_y(npixels) ;
+    		  int actualNPixels_x(npixels),actualNPixels_y(npixels) ;
     		  String wtype;
     		  if(type=="briggs") {
     			  wtype = "Briggs";
@@ -1246,14 +1246,14 @@ bool SynthesisImager::unlockImages()
           return outname;
         }
 	IPosition newshape;
-	Vector<Int> shpOfGrid=imwgt_p.shapeOfdensityGrid();
+	Vector<int> shpOfGrid=imwgt_p.shapeOfdensityGrid();
 	if(shpOfGrid(2) > 1){
 	  newshape=IPosition(5,shpOfGrid[0], shpOfGrid[1],1,1,shpOfGrid[2]);
 	}
         else{
           newshape=IPosition(4,shpOfGrid[0], shpOfGrid[1],1,1);
         }
-	IPosition where=	IPosition(Vector<Int>((itsMappers.imageStore(0)->gridwt(newshape))->shape().nelements(),0));
+	IPosition where=	IPosition(Vector<int>((itsMappers.imageStore(0)->gridwt(newshape))->shape().nelements(),0));
 	if ( shpOfGrid[2] > 0 )
 	  {
 	    imwgt_p.toImageInterface(*(itsMappers.imageStore(0)->gridwt(newshape)));	    	  }
@@ -1270,7 +1270,7 @@ bool SynthesisImager::unlockImages()
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /// todo : do for full mapper list, and taylor terms.
   
-  Bool SynthesisImager::setWeightDensity(const String& weightimagename)
+  bool SynthesisImager::setWeightDensity(const String& weightimagename)
   {
     LogIO os(LogOrigin("SynthesisImager", "setWeightDensity()", WHERE));
     try
@@ -1280,8 +1280,8 @@ bool SynthesisImager::unlockImages()
 	///Use image 0 for weight density shape
 	//itsMappers.imageStore(0)->gridwt()->get(arr,true);
 	if(weightimagename.size() !=0){
-	  Table::isReadable(weightimagename, True);
-	  PagedImage<Float> im(weightimagename);
+	  Table::isReadable(weightimagename, true);
+	  PagedImage<float> im(weightimagename);
 	  imwgt_p=VisImagingWeight(im);
 	}
 	else{
@@ -1312,16 +1312,16 @@ bool SynthesisImager::unlockImages()
     String imageName,
     CoordinateSystem& cSys,
     IPosition imShape,
-    const Bool overwrite,
+    const bool overwrite,
     MSColumns& msc,
     String mappertype,
-    uInt ntaylorterms,
+    unsigned int ntaylorterms,
     Quantity distance,
     const TcleanProcessingInfo& procInfo,
-    uInt facets,
-    Bool useweightimage,
+    unsigned int facets,
+    bool useweightimage,
     const Vector<String> &startmodel,
-    const Bool makeSingleDishStore)
+    const bool makeSingleDishStore)
   {
     LogIO os( LogOrigin("SynthesisImager","createIMStore",WHERE) );
 
@@ -1399,11 +1399,11 @@ bool SynthesisImager::unlockImages()
       // cout << "In SI, set starting model to : " << startmodel << endl;
       
       if (startmodel.nelements() > 0) {
-        for (uInt k=0; k < startmodel.nelements(); ++k){
+        for (unsigned int k=0; k < startmodel.nelements(); ++k){
           if(startmodel[k] != ""){
             //Not a condition required for single dish
             if(Table::isReadable(startmodel[k]) && !makeSingleDishStore){
-              PagedImage<Float> googoo(startmodel[k]);
+              PagedImage<float> googoo(startmodel[k]);
               if(!(casacore::StringContains(googoo.units().getName(), "Jy/pixel"))){
                 throw(AipsError("Model image "+startmodel[k]+" is not in units of Jy/pixel"));
 
@@ -1435,7 +1435,7 @@ bool SynthesisImager::unlockImages()
 							   std::shared_ptr<SIImageStore> imagestore,
 							   std::shared_ptr<FTMachine> ftmachine,
 							   std::shared_ptr<FTMachine> iftmachine,
-						       uInt /*ntaylorterms*/)
+						       unsigned int /*ntaylorterms*/)
   {
     LogIO os( LogOrigin("SynthesisImager","createSIMapper",WHERE) );
     
@@ -1467,7 +1467,7 @@ bool SynthesisImager::unlockImages()
 
   Block<std::shared_ptr<SIImageStore> > SynthesisImager::createFacetImageStoreList(
 									      std::shared_ptr<SIImageStore> imagestore,
-									      Int facets)
+									      int facets)
   {
       LogIO os(LogOrigin("SynthesisImager", "createFacetImageStoreList"));
 
@@ -1487,7 +1487,7 @@ bool SynthesisImager::unlockImages()
     
     // Note : facets : Number of facets on a side.
     // Note : facet : index from range(0, facets*facets)
-    for (Int facet=0; facet< facets*facets; ++facet){
+    for (int facet=0; facet< facets*facets; ++facet){
 	facetList[facet] = unFacettedImStore_p->getSubImageStore(facet, facets);
       }
     
@@ -1535,13 +1535,13 @@ bool SynthesisImager::unlockImages()
 
   Block<std::shared_ptr<SIImageStore> > SynthesisImager::createChanChunkImageStoreList(
 									      std::shared_ptr<SIImageStore> imagestore,
-									      Int chanchunks)
+									      int chanchunks)
   {
       LogIO os(LogOrigin("SynthesisImager", "createChanChunkImageStoreList"));
 
-      Int extrachunks=0;
-      Int chunksize=imagestore->getShape()[3]/chanchunks;
-      Int rem=imagestore->getShape()[3] % chanchunks;
+      int extrachunks=0;
+      int chunksize=imagestore->getShape()[3]/chanchunks;
+      int rem=imagestore->getShape()[3] % chanchunks;
       ///Avoid an extra chunk with 1 channel as it cause bumps in linear interpolation
       ///See CAS-12625
       while((rem==1) && (chunksize >1)){
@@ -1580,7 +1580,7 @@ bool SynthesisImager::unlockImages()
     unChanChunkedImStore_p = imagestore;
     chanChunksStore_p = chanchunks;
     
-    for (Int chunk=0; chunk< chanchunks+extrachunks; ++chunk){
+    for (int chunk=0; chunk< chanchunks+extrachunks; ++chunk){
       chunkList[chunk] = unChanChunkedImStore_p->getSubImageStore(0,1,chunk, chanchunks);
       }
     
@@ -1596,12 +1596,12 @@ bool SynthesisImager::unlockImages()
 					   std::shared_ptr<FTMachine>& ftm,
 					   std::shared_ptr<FTMachine>& iftm,
 					   Quantity distance, 
-					   Int facets,
-					   Int chanchunks,
-					   const Bool overwrite,
+					   int facets,
+					   int chanchunks,
+					   const bool overwrite,
 					   String mappertype,
-					   Float padding,
-					   uInt ntaylorterms,
+					   float padding,
+					   unsigned int ntaylorterms,
 					   const Vector<String> &startmodel)
     {
       LogIO log_l(LogOrigin("SynthesisImager", "appendToMapperList(ftm)"));
@@ -1621,7 +1621,7 @@ bool SynthesisImager::unlockImages()
 	  // This runs once per cube partition, and will see only its own partition's shape
 	  chanchunks=1;
 
-          CompositeNumber cn(uInt(imshape[0] * 2));
+          CompositeNumber cn(static_cast<unsigned int>(imshape[0] * 2));
           // heuristic factors multiplied to imshape based on gridder
           size_t fudge_factor = 15;
           if (ftm->name()=="MosaicFTNew") {
@@ -1631,11 +1631,11 @@ bool SynthesisImager::unlockImages()
               fudge_factor = 9;
           }
 
-          Double required_mem = fudge_factor * sizeof(Float);
+          double required_mem = fudge_factor * sizeof(float);
           for (size_t i = 0; i < imshape.nelements(); i++) {
               // gridding pads image and increases to composite number
               if (i < 2) {
-                  required_mem *= cn.nextLargerEven(Int(padding*Float(imshape[i])-0.5));
+                  required_mem *= cn.nextLargerEven(int(padding*float(imshape[i])-0.5));
               }
               else {
                   required_mem *= imshape[i];
@@ -1650,19 +1650,19 @@ bool SynthesisImager::unlockImages()
           }
           // assumes all processes need the same amount of memory
           required_mem *= nlocal_procs;
-          Double usr_memfrac, usr_mem;
-          AipsrcValue<Double>::find(usr_memfrac, "system.resources.memfrac", 80.);
-          AipsrcValue<Double>::find(usr_mem, "system.resources.memory", -1024.);
-          Double memory_avail;
+          double usr_memfrac, usr_mem;
+          AipsrcValue<double>::find(usr_memfrac, "system.resources.memfrac", 80.);
+          AipsrcValue<double>::find(usr_mem, "system.resources.memory", -1024.);
+          double memory_avail;
           if (usr_mem > 0.) {
               memory_avail = usr_mem * 1024. * 1024.;
           }
           else {
-	    memory_avail = Double(HostInfo::memoryFree()) * (usr_memfrac / 100.) * 1024.;
+	    memory_avail = double(HostInfo::memoryFree()) * (usr_memfrac / 100.) * 1024.;
           }
 
           // compute required chanchunks to fit into the available memory
-          chanchunks = (int)std::ceil((Double)required_mem / memory_avail);
+          chanchunks = (int)std::ceil((double)required_mem / memory_avail);
           if (imshape.nelements() == 4 && imshape[3] < chanchunks) {
               chanchunks = imshape[3];
               // TODO make chanchunks a divisor of nchannels?
@@ -1714,7 +1714,7 @@ bool SynthesisImager::unlockImages()
 	    {
 	      // Make and connect the list.
 	      Block<std::shared_ptr<SIImageStore> > imstorList = createFacetImageStoreList( imstor, facets );
-	      for( uInt facet=0; facet<imstorList.nelements(); facet++)
+	      for( unsigned int facet=0; facet<imstorList.nelements(); facet++)
 		{
 		  std::shared_ptr<FTMachine> new_ftm, new_iftm;
 		  if(facet==0){ new_ftm = ftm;  new_iftm = iftm; }
@@ -1726,7 +1726,7 @@ bool SynthesisImager::unlockImages()
 	    {
 	      // Make and connect the list.
 	      Block<std::shared_ptr<SIImageStore> > imstorList = createChanChunkImageStoreList( imstor, chanchunks );
-	      for( uInt chunk=0; chunk<imstorList.nelements(); chunk++)
+	      for( unsigned int chunk=0; chunk<imstorList.nelements(); chunk++)
 		{
 		  std::shared_ptr<FTMachine> new_ftm, new_iftm;
 		  if(chunk==0){ new_ftm = ftm;  new_iftm = iftm; }
@@ -1758,30 +1758,30 @@ bool SynthesisImager::unlockImages()
   void SynthesisImager::createFTMachine(std::shared_ptr<FTMachine>& theFT,
 					std::shared_ptr<FTMachine>& theIFT,
 					const String& ftname,
-					const uInt nTaylorTerms,
+					const unsigned int nTaylorTerms,
 					const String mType,
-					const Int facets,            //=1
+					const int facets,            //=1
 					//------------------------------
-					const Int wprojplane,        //=1,
-					const Float padding,         //=1.0,
-					const Bool useAutocorr,      //=false,
-					const Bool useDoublePrec,    //=true,
+					const int wprojplane,        //=1,
+					const float padding,         //=1.0,
+					const bool useAutocorr,      //=false,
+					const bool useDoublePrec,    //=true,
 					const String gridFunction,   //=String("SF"),
 					//------------------------------
-					const Bool aTermOn,          //= true,
-					const Bool psTermOn,         //= true,
-					const Bool mTermOn,          //= false,
-					const Bool wbAWP,            //= true,
+					const bool aTermOn,          //= true,
+					const bool psTermOn,         //= true,
+					const bool mTermOn,          //= false,
+					const bool wbAWP,            //= true,
 					const String cfCache,        //= "",
-					const Bool usePointing,       //= false,
-					const Bool doPBCorr,         //= true,
-					const Bool conjBeams,        //= true,
-					const Float computePAStep,         //=360.0
-					const Float rotatePAStep,          //=5.0
+					const bool usePointing,       //= false,
+					const bool doPBCorr,         //= true,
+					const bool conjBeams,        //= true,
+					const float computePAStep,         //=360.0
+					const float rotatePAStep,          //=5.0
 					const String interpolation,  //="linear"
-					const Bool freqFrameValid, //=true
-					const Int cache,             //=1000000000,
-					const Int tile,               //=16
+					const bool freqFrameValid, //=true
+					const int cache,             //=1000000000,
+					const int tile,               //=16
 					const String stokes, //=I
 					const String imageNamePrefix
 					)
@@ -1801,9 +1801,9 @@ bool SynthesisImager::unlockImages()
       }
     }
     else if(ftname== "wprojectft"){
-     Double maxW=-1.0;
-     Double minW=-1.0;
-     Double rmsW=-1.0;
+     double maxW=-1.0;
+     double minW=-1.0;
+     double rmsW=-1.0;
      if(wprojplane <1)
 	WProjectFT::wStat(*rvi_p, minW, maxW, rmsW);
     if(facets >1){
@@ -1877,7 +1877,7 @@ bool SynthesisImager::unlockImages()
 
     //// For mode=cubedata, set the freq frame to invalid..
     // get this info from buildCoordSystem
-    Vector<Int> tspws(0);
+    Vector<int> tspws(0);
     //theFT->setSpw( tspws, false );
     //theIFT->setSpw( tspws, false );
     theFT->setSpw( tspws, freqFrameValid );
@@ -1897,26 +1897,26 @@ bool SynthesisImager::unlockImages()
 
   void SynthesisImager::createAWPFTMachine(std::shared_ptr<FTMachine>& theFT, std::shared_ptr<FTMachine>& theIFT,
 					   const String&,// ftmName,
-					   const Int,// facets,            //=1
+					   const int,// facets,            //=1
 					   //------------------------------
-					   const Int wprojPlane,        //=1,
-					   const Float,// padding,         //=1.0,
-					   const Bool,// useAutocorr,      //=false,
-					   const Bool useDoublePrec,    //=true,
+					   const int wprojPlane,        //=1,
+					   const float,// padding,         //=1.0,
+					   const bool,// useAutocorr,      //=false,
+					   const bool useDoublePrec,    //=true,
 					   const String,// gridFunction,   //=String("SF"),
 					   //------------------------------
-					   const Bool aTermOn,          //= true,
-					   const Bool psTermOn,         //= true,
-					   const Bool mTermOn,          //= false,
-					   const Bool wbAWP,            //= true,
+					   const bool aTermOn,          //= true,
+					   const bool psTermOn,         //= true,
+					   const bool mTermOn,          //= false,
+					   const bool wbAWP,            //= true,
 					   const String cfCache,        //= "",
-					   const Bool usePointing,       //= false,
-					   const Bool doPBCorr,         //= true,
-					   const Bool conjBeams,        //= true,
-					   const Float computePAStep,   //=360.0
-					   const Float rotatePAStep,    //=5.0
-					   const Int cache,             //=1000000000,
-					   const Int tile,               //=16
+					   const bool usePointing,       //= false,
+					   const bool doPBCorr,         //= true,
+					   const bool conjBeams,        //= true,
+					   const float computePAStep,   //=360.0
+					   const float rotatePAStep,    //=5.0
+					   const int cache,             //=1000000000,
+					   const int tile,               //=16
 					   const String imageNamePrefix
 					)
 
@@ -1993,7 +1993,7 @@ bool SynthesisImager::unlockImages()
     // Finally construct the FTMachine with the CFCache, ConvFunc and
     // Re-sampler objects.  
     //
-    Float pbLimit_l=1e-2;
+    float pbLimit_l=1e-2;
     theFT.reset(new AWProjectWBFTNew(wprojPlane, cache/2,
 			      cfCacheObj, awConvFunc, 
 			      visResampler,
@@ -2044,7 +2044,7 @@ bool SynthesisImager::unlockImages()
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  ATerm* SynthesisImager::createTelescopeATerm(const MeasurementSet& ms, const Bool& isATermOn)
+  ATerm* SynthesisImager::createTelescopeATerm(const MeasurementSet& ms, const bool& isATermOn)
   {
     LogIO os(LogOrigin("SynthesisImager", "createTelescopeATerm",WHERE));
     
@@ -2113,7 +2113,7 @@ bool SynthesisImager::unlockImages()
   }// get VPRecord
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  void SynthesisImager:: createMosFTMachine(std::shared_ptr<FTMachine>& theFT,std::shared_ptr<FTMachine>&  theIFT, const Float /*padding*/, const Bool useAutoCorr, const Bool useDoublePrec, const Float rotatePAStep, const String stokes, const Bool /*doConjBeam*/){
+  void SynthesisImager:: createMosFTMachine(std::shared_ptr<FTMachine>& theFT,std::shared_ptr<FTMachine>&  theIFT, const float /*padding*/, const bool useAutoCorr, const bool useDoublePrec, const float rotatePAStep, const String stokes, const bool /*doConjBeam*/){
     
     LogIO os(LogOrigin("SynthesisImager", "createMosFTMachine",WHERE));
    
@@ -2121,10 +2121,10 @@ bool SynthesisImager::unlockImages()
     MSColumns msc(rvi_p->ms());
     String telescop=msc.observation().telescopeName()(0);
     ///Multi ms with different telescop
-    Bool multiTel=False;
+    bool multiTel=false;
     for(rvi_p->originChunks(); rvi_p->moreChunks(); rvi_p->nextChunk()){
       if(rvi_p->newMS() && telescop !=  MSColumns(rvi_p->ms()).observation().telescopeName()(0))
-	multiTel=True;
+	multiTel=true;
     }
     rvi_p->originChunks();
   
@@ -2200,12 +2200,12 @@ bool SynthesisImager::unlockImages()
 
   // Do MS-Selection and set up vi/vb. 
   // Only this functions needs to know anything about the MS 
-  void SynthesisImager::createVisSet(const Bool writeAccess)
+  void SynthesisImager::createVisSet(const bool writeAccess)
   {
     LogIO os( LogOrigin("SynthesisImager","createVisSet",WHERE) );
 
     ////////////Temporary revert to vi/vb
-    Block<Int> sort(0);
+    Block<int> sort(0);
     Block<MeasurementSet> msblock(mss4vi_p.nelements());
     //for (uInt k=0; k< msblock.nelements(); ++k){
     //	msblock[k]=*mss_p[k];
@@ -2225,8 +2225,8 @@ bool SynthesisImager::unlockImages()
       wvi_p=new VisibilityIterator(mss4vi_p, sort);
       rvi_p=wvi_p;
     }
-    Block<Vector<Int> > blockGroup(msblock.nelements());
-    for (uInt k=0; k < msblock.nelements(); ++k){
+    Block<Vector<int> > blockGroup(msblock.nelements());
+    for (unsigned int k=0; k < msblock.nelements(); ++k){
     	blockGroup[k].resize(blockSpw_p[k].nelements());
     	blockGroup[k].set(1);
         //    	cerr << "start " << blockStart_p[k] << " nchan " << blockNChan_p[k] << " step " << blockStep_p[k] << " spw "<< blockSpw_p[k] <<endl;
@@ -2242,15 +2242,15 @@ bool SynthesisImager::unlockImages()
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-  void SynthesisImager::runMajorCycle(const Bool dopsf, 
-				      const Bool savemodel)
+  void SynthesisImager::runMajorCycle(const bool dopsf, 
+				      const bool savemodel)
   {
     LogIO os( LogOrigin("SynthesisImager","runMajorCycle",WHERE) );
 
     //    cout << "Savemodel : " << savemodel << "   readonly : " << readOnly_p << "   usescratch : " << useScratch_p << endl;
 
-    Bool savemodelcolumn = savemodel && !readOnly_p && useScratch_p;
-    Bool savevirtualmodel = savemodel && !readOnly_p && !useScratch_p;
+    bool savemodelcolumn = savemodel && !readOnly_p && useScratch_p;
+    bool savevirtualmodel = savemodel && !readOnly_p && !useScratch_p;
 
     if( savemodelcolumn ) os << "Saving model column" << LogIO::POST;
     if( savevirtualmodel ) os << "Saving virtual model" << LogIO::POST;
@@ -2264,9 +2264,9 @@ bool SynthesisImager::unlockImages()
     	rvi_p->originChunks();
     	rvi_p->origin();
 
-	ProgressMeter pm(1.0, Double(vb->numberCoh()), 
+	ProgressMeter pm(1.0, double(vb->numberCoh()), 
 			 dopsf?"Gridding Weights and PSF":"Major Cycle", "","","",true);
-	Int cohDone=0;
+	int cohDone=0;
 
 
     	if(!dopsf)itsMappers.initializeDegrid(*vb);
@@ -2293,7 +2293,7 @@ bool SynthesisImager::unlockImages()
     			}
     			itsMappers.grid(*vb, dopsf, datacol_p);
 			cohDone += vb->nRow();
-			pm.update(Double(cohDone));
+			pm.update(double(cohDone));
 		    }
     		}
     	}
@@ -2320,33 +2320,33 @@ bool SynthesisImager::unlockImages()
   /// The mapper loop is outside the data iterator loop.
   /// This is for cases where the image size is large compared to the RAM and
   /// where data I/O is the relatively minor cost.
-  void SynthesisImager::runMajorCycle2(const Bool dopsf, 
-				      const Bool savemodel)
+  void SynthesisImager::runMajorCycle2(const bool dopsf, 
+				      const bool savemodel)
   {
     LogIO os( LogOrigin("SynthesisImager","runMajorCycle2",WHERE) );
 
     //    cout << "Savemodel : " << savemodel << "   readonly : " << readOnly_p << "   usescratch : " << useScratch_p << endl;
 
-    Bool savemodelcolumn = savemodel && !readOnly_p && useScratch_p;
-    Bool savevirtualmodel = savemodel && !readOnly_p && !useScratch_p;
+    bool savemodelcolumn = savemodel && !readOnly_p && useScratch_p;
+    bool savevirtualmodel = savemodel && !readOnly_p && !useScratch_p;
 
     if( savemodelcolumn ) os << "Saving model column" << LogIO::POST;
     if( savevirtualmodel ) os << "Saving virtual model" << LogIO::POST;
 
     itsMappers.checkOverlappingModels("blank");
 
-    Bool resetModel=False;
+    bool resetModel=false;
     if( savemodelcolumn && writeAccess_p)
       {
-	resetModel=True;
+	resetModel=true;
 	os << "Iterating through the model column to reset it to zero" << LogIO::POST;
     	VisBufferAutoPtr vb(rvi_p);
     	rvi_p->originChunks();
     	rvi_p->origin();
 
-	ProgressMeter pm(1.0, Double(vb->numberCoh()), 
-			 dopsf?"Seting model column to zero":"pre-Major Cycle", "","","",True);
-	Int cohDone=0;
+	ProgressMeter pm(1.0, double(vb->numberCoh()), 
+			 dopsf?"Seting model column to zero":"pre-Major Cycle", "","","",true);
+	int cohDone=0;
     	for (rvi_p->originChunks(); rvi_p->moreChunks();rvi_p->nextChunk())
 	  {
 	    
@@ -2358,12 +2358,12 @@ bool SynthesisImager::unlockImages()
 		    wvi_p->setVis(vb->modelVisCube(),VisibilityIterator::Model);
 		  }
 		cohDone += vb->nRow();
-		pm.update(Double(cohDone));
+		pm.update(double(cohDone));
 	      }
 	  }
       }// setting model to zero
     
-    for(Int gmap=0;gmap<itsMappers.nMappers();gmap++)
+    for(int gmap=0;gmap<itsMappers.nMappers();gmap++)
        {
 	 os << "Running major cycle for chunk : " << gmap << LogIO::POST;
 
@@ -2372,9 +2372,9 @@ bool SynthesisImager::unlockImages()
     	rvi_p->originChunks();
     	rvi_p->origin();
 
-	ProgressMeter pm(1.0, Double(vb->numberCoh()), 
+	ProgressMeter pm(1.0, double(vb->numberCoh()), 
 			 dopsf?"Gridding Weights and PSF":"Major Cycle", "","","",true);
-	Int cohDone=0;
+	int cohDone=0;
 
     	if(!dopsf){
 	  itsMappers.initializeDegrid(*vb, gmap);
@@ -2395,7 +2395,7 @@ bool SynthesisImager::unlockImages()
 		  if (SynthesisUtilMethods::validate(*vb)!=SynthesisUtilMethods::NOVALIDROWS)
 		    {
     			if(!dopsf) {
-			  if(resetModel==False) {   vb->setModelVisCube(Complex(0.0, 0.0)); }
+			  if(resetModel==false) {   vb->setModelVisCube(Complex(0.0, 0.0)); }
 			  itsMappers.degrid(*vb, savevirtualmodel, gmap );
 			  //itsMappers.getMapper(gmap)->degrid(*vb); //, savevirtualmodel );
     				if(savemodelcolumn && writeAccess_p )
@@ -2404,7 +2404,7 @@ bool SynthesisImager::unlockImages()
 			itsMappers.grid(*vb, dopsf, datacol_p, gmap);
     			//itsMappers.getMapper(gmap)->grid(*vb, dopsf, datacol_p);
 			cohDone += vb->nRow();
-			pm.update(Double(cohDone));
+			pm.update(double(cohDone));
 		    }
     		}
     	}
@@ -2446,8 +2446,8 @@ bool SynthesisImager::unlockImages()
 
     os << "---------------------------------------------------- Predict Model ---------------------------------------------" << LogIO::POST;
     
-    Bool savemodelcolumn = !readOnly_p && useScratch_p;
-    Bool savevirtualmodel = !readOnly_p && !useScratch_p;
+    bool savemodelcolumn = !readOnly_p && useScratch_p;
+    bool savevirtualmodel = !readOnly_p && !useScratch_p;
 
     if( savemodelcolumn ) os << "Saving model column" << LogIO::POST;
     if( savevirtualmodel ) os << "Saving virtual model" << LogIO::POST;
@@ -2460,9 +2460,9 @@ bool SynthesisImager::unlockImages()
       rvi_p->originChunks();
       rvi_p->origin();
 
-      ProgressMeter pm(1.0, Double(vb->numberCoh()), 
+      ProgressMeter pm(1.0, double(vb->numberCoh()), 
 		       "Predict Model", "","","",true);
-      Int cohDone=0;
+      int cohDone=0;
 
       itsMappers.initializeDegrid(*vb);
       for (rvi_p->originChunks(); rvi_p->moreChunks();rvi_p->nextChunk())
@@ -2479,7 +2479,7 @@ bool SynthesisImager::unlockImages()
 
 	      //	      cout << "nRows "<< vb->nRow() << "   " << max(vb->modelVisCube()) <<  endl;
 	      cohDone += vb->nRow();
-	      pm.update(Double(cohDone));
+	      pm.update(double(cohDone));
 
 	    }
 	}
@@ -2492,7 +2492,7 @@ bool SynthesisImager::unlockImages()
   }// end of predictModel
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  void SynthesisImager::makeSdImage(Bool dopsf)
+  void SynthesisImager::makeSdImage(bool dopsf)
   {
     LogIO os( LogOrigin("SynthesisImager","makeSdImage",WHERE) );
 
@@ -2504,9 +2504,9 @@ bool SynthesisImager::unlockImages()
     	rvi_p->originChunks();
     	rvi_p->origin();
 
-	ProgressMeter pm(1.0, Double(vb->numberCoh()), 
+	ProgressMeter pm(1.0, double(vb->numberCoh()), 
 			 String(1, datacol_p), "","","",true);
-	Int cohDone=0;
+	int cohDone=0;
 
     	itsMappers.initializeGrid(*vb,dopsf);
     	for (rvi_p->originChunks(); rvi_p->moreChunks();rvi_p->nextChunk())
@@ -2516,7 +2516,7 @@ bool SynthesisImager::unlockImages()
     		{
     			itsMappers.grid(*vb, dopsf, datacol_p);
 			cohDone += vb->nRow();
-			pm.update(Double(cohDone));
+			pm.update(double(cohDone));
     		}
     	}
     	itsMappers.finalizeGrid(*vb, dopsf);
@@ -2528,7 +2528,7 @@ bool SynthesisImager::unlockImages()
   }// end makeSdImage
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  void SynthesisImager::makeImage(String type, const String& imagename, const String& complexImage, const Int whichModel)
+  void SynthesisImager::makeImage(String type, const String& imagename, const String& complexImage, const int whichModel)
   {
     LogIO os( LogOrigin("SynthesisImager","makeImage",WHERE) );
 
@@ -2595,11 +2595,11 @@ bool SynthesisImager::unlockImages()
 
     String imageName=(itsMappers.imageStore(whichModel))->getName();
     String cImageName(complexImage);
-    Bool keepComplexImage=(complexImage!="")||(casacore::StringContains(type, "holography"));
+    bool keepComplexImage=(complexImage!="")||(casacore::StringContains(type, "holography"));
     if(complexImage=="") {
       cImageName=imageName+".compleximage";
     }
-    PagedImage<Float> theImage((itsMappers.imageStore(whichModel))->getShape(), (itsMappers.imageStore(whichModel))->getCSys(), imagename);
+    PagedImage<float> theImage((itsMappers.imageStore(whichModel))->getShape(), (itsMappers.imageStore(whichModel))->getCSys(), imagename);
     PagedImage<Complex> cImageImage(theImage.shape(),
 				    theImage.coordinates(),
 				    cImageName);
@@ -2607,7 +2607,7 @@ bool SynthesisImager::unlockImages()
       cImageImage.table().markForDelete();
 
 
-    Matrix<Float> weight;
+    Matrix<float> weight;
     (itsMappers.getFTM(whichModel))->makeImage(seType, *rvi_p, cImageImage, weight);
    
  if(seType==FTMachine::PSF){
@@ -2641,7 +2641,7 @@ bool SynthesisImager::unlockImages()
   void SynthesisImager::dryGridding(const Vector<String>& cfList)
   {
     LogIO os( LogOrigin("SynthesisImager","dryGridding",WHERE) );
-    Int cohDone=0, whichFTM=0;
+    int cohDone=0, whichFTM=0;
     (void)cfList;
     // If not an AWProject-class FTM, make this call a NoOp.  Might be
     // useful to extend it to other projection FTMs -- but later.
@@ -2661,16 +2661,16 @@ bool SynthesisImager::unlockImages()
       rvi_p->originChunks();
       rvi_p->origin();
 
-      ProgressMeter pm(1.0, Double(vb->numberCoh()), "dryGridding", "","","",true);
+      ProgressMeter pm(1.0, double(vb->numberCoh()), "dryGridding", "","","",true);
 
       itsMappers.initializeGrid(*vb);
     
       // Set the gridder (iFTM) to run in dry-gridding mode
       (itsMappers.getFTM(whichFTM,true))->setDryRun(true);
 
-      Bool aTermIsOff=False;
+      bool aTermIsOff=false;
       {
-	std::shared_ptr<FTMachine> ftm(itsMappers.getFTM(whichFTM,True));
+	std::shared_ptr<FTMachine> ftm(itsMappers.getFTM(whichFTM,true));
 	std::shared_ptr<ConvolutionFunction> cf(ftm->getAWConvFunc());
 	//      Bool aTermIsOff =	  (((static_cast<AWConvFunc &> (*cf)).getTerm("ATerm")))->isNoOp();
 	aTermIsOff = cf->getTerm("ATerm")->isNoOp();
@@ -2692,7 +2692,7 @@ bool SynthesisImager::unlockImages()
 		{
 		  itsMappers.grid(*vb, true, FTMachine::OBSERVED, whichFTM);
 		  cohDone += vb->nRow();
-		  pm.update(Double(cohDone));
+		  pm.update(double(cohDone));
 		  // If there is no term that depends on time, don't iterate over the entire data base
 		  if (aTermIsOff) break;
 		}
@@ -2716,9 +2716,9 @@ bool SynthesisImager::unlockImages()
   void SynthesisImager::fillCFCache(const Vector<String>& cfList,
 				    const String& ftmName,
 				    const String& cfcPath,
-				    const Bool& psTermOn,
-				    const Bool& aTermOn,
-				    const Bool& conjBeams)
+				    const bool& psTermOn,
+				    const bool& aTermOn,
+				    const bool& conjBeams)
     {
       LogIO os( LogOrigin("SynthesisImager","fillCFCache",WHERE) );
       // If not an AWProject-class FTM, make this call a NoOp.  Might be
@@ -2738,7 +2738,7 @@ bool SynthesisImager::unlockImages()
       // std::shared_ptr<AWProjectWBFTNew> tmpFT = new AWProjectWBFTNew(static_cast<AWProjectWBFTNew &> (*(itsMappers.getFTM(whichFTM))));
 
 
-      Float dPA=360.0,selectedPA=2*360.0;
+      float dPA=360.0,selectedPA=2*360.0;
       if (cfList.nelements() > 0)
       {
 	  std::shared_ptr<CFCache> cfCacheObj (new CFCache());
@@ -2748,7 +2748,7 @@ bool SynthesisImager::unlockImages()
 	  Vector<String> cfList_p=cfList;//dir.find(Regex(Regex::fromPattern("CFS*")));
 	  Vector<String> wtCFList_p;
 	  wtCFList_p.resize(cfList_p.nelements());
-	  for (Int i=0; i<(Int)wtCFList_p.nelements(); i++) wtCFList_p[i]="WT"+cfList_p[i];
+	  for (int i=0; i<(int)wtCFList_p.nelements(); i++) wtCFList_p[i]="WT"+cfList_p[i];
 
 	  //cerr << cfList_p << endl;
       	  cfCacheObj->setCacheDir(cfcPath.data());
@@ -2758,8 +2758,8 @@ bool SynthesisImager::unlockImages()
       	  cfCacheObj->initCacheFromList2(cfcPath, cfList_p, wtCFList_p,
       					 selectedPA, dPA,1);
 	  // tmpFT->setCFCache(cfCacheObj);
-	  Vector<Double> uvScale, uvOffset;
-	  Matrix<Double> vbFreqSelection;
+	  Vector<double> uvScale, uvOffset;
+	  Matrix<double> vbFreqSelection;
 	  std::shared_ptr<CFStore2> cfs2 (std::shared_ptr<CFStore2>(&cfCacheObj->memCache2_p[0], [](auto*) {}));//new CFStore2;
 	  std::shared_ptr<CFStore2> cfwts2 (std::shared_ptr<CFStore2>(&cfCacheObj->memCacheWt2_p[0], [](auto*) {}));//new CFStore2;
 
@@ -2788,7 +2788,7 @@ bool SynthesisImager::unlockImages()
   void SynthesisImager::reloadCFCache()
   {
       LogIO os( LogOrigin("SynthesisImager","reloadCFCache",WHERE) );
-      Int whichFTM=0;
+      int whichFTM=0;
       String ftmName = ((*(itsMappers.getFTM(whichFTM)))).name();
       if (!casacore::StringContains(ftmName, "AWProject")) return;
 
@@ -2812,7 +2812,7 @@ bool SynthesisImager::unlockImages()
 
   //Utility function to properly convert Double to String.
   //With C++11 we can probably use STL to_string() function instead...
-  String SynthesisImager::doubleToString(const Double& df) {
+  String SynthesisImager::doubleToString(const double& df) {
     std::ostringstream ss;
     ss.precision(std::numeric_limits<double>::digits10+2);
     ss << df;
@@ -2822,20 +2822,20 @@ bool SynthesisImager::unlockImages()
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  Bool SynthesisImager::makePB()
+  bool SynthesisImager::makePB()
   {
       LogIO os( LogOrigin("SynthesisImager","makePB",WHERE) );
 
-      if( itsMakeVP==False )
+      if( itsMakeVP==false )
 	{
 	  os << LogIO::NORMAL1 << "Not making .pb by direct evaluation. The gridder will make a .weight and a .pb will be computed from it." << LogIO::POST;
 	  // Check that the .weight exists.. ?
 
-	  return False;
+	  return false;
 	}
       else
 	{
-	  Bool doDefaultVP = itsVpTable.length()>0 ? False : True;
+	  bool doDefaultVP = itsVpTable.length()>0 ? false : true;
 
 	  CoordinateSystem coordsys=itsMappers.imageStore(0)->getCSys();
 	  String telescope=coordsys.obsInfo().telescope();
@@ -2843,23 +2843,23 @@ bool SynthesisImager::unlockImages()
 	  if (doDefaultVP) {
 	    
 	    MSAntennaColumns ac(mss4vi_p[0].antenna());
-	    Double dishDiam=ac.dishDiameter()(0);
+	    double dishDiam=ac.dishDiameter()(0);
 	    if(!allEQ(ac.dishDiameter().getColumn(), dishDiam))
 	      os << LogIO::WARN
 		 << "The MS has multiple antenna diameters ..PB could be wrong "
 		 << LogIO::POST;
-	    return makePBImage( telescope, False, dishDiam);
+	    return makePBImage( telescope, false, dishDiam);
 	  }
 	  else{
 	    return makePBImage(telescope );	
 	  }
 	  
 	}
-      return False;
+      return false;
   }
   
   bool SynthesisImager::makePBImage(const String& telescopeName,
-				    Bool useSymmetricBeam, Double diam){
+				    bool useSymmetricBeam, double diam){
     
     LogIO os(LogOrigin("SynthesisImager", "makePBImage()", WHERE));
     
@@ -2868,16 +2868,16 @@ bool SynthesisImager::unlockImages()
     
   CoordinateSystem imageCoord=itsMappers.imageStore(0)->getCSys();
 
-  Int spectralIndex=imageCoord.findCoordinate(Coordinate::SPECTRAL);
+  int spectralIndex=imageCoord.findCoordinate(Coordinate::SPECTRAL);
   SpectralCoordinate
     spectralCoord=imageCoord.spectralCoordinate(spectralIndex);
   Vector<String> units(1); units = "Hz";
   spectralCoord.setWorldAxisUnits(units);	
-  Vector<Double> spectralWorld(1);
-  Vector<Double> spectralPixel(1);
+  Vector<double> spectralWorld(1);
+  Vector<double> spectralPixel(1);
   spectralPixel(0) = 0;
   spectralCoord.toWorld(spectralWorld, spectralPixel);  
-  Double freq  = spectralWorld(0);
+  double freq  = spectralWorld(0);
   Quantity qFreq( freq, "Hz" );
   String telName=telescopeName;
   if(telName=="ALMA" &&  diam < 12.0)
@@ -2902,7 +2902,7 @@ bool SynthesisImager::unlockImages()
   return makePrimaryBeam(myPB );
 }
 
-  Bool SynthesisImager::makePBImage(const String telescop){
+  bool SynthesisImager::makePBImage(const String telescop){
 
   /*
   ScalarColumn<TableRecord> recCol(vpTable, (String)"pbdescription");
@@ -2914,7 +2914,7 @@ bool SynthesisImager::unlockImages()
   Record rec;
   getVPRecord( rec, kpb, telescop );
 
-  Bool ret=False;
+  bool ret=false;
   if(rec.empty())
     {os << LogIO::WARN << "Not making PB. Cannot use pbcor option later." << LogIO::POST; }
   else
@@ -2926,7 +2926,7 @@ bool SynthesisImager::unlockImages()
   }
   
 
-  Bool SynthesisImager::makePrimaryBeam(PBMath& pbMath)
+  bool SynthesisImager::makePrimaryBeam(PBMath& pbMath)
   {
     LogIO os( LogOrigin("SynthesisImager","makePrimaryBeam",WHERE) );
 
@@ -2935,12 +2935,12 @@ bool SynthesisImager::unlockImages()
     itsMappers.initPB();
 
     VisBuffer vb(*rvi_p);
-    Int fieldCounter=0;
-    Vector<Int> fieldsDone;
+    int fieldCounter=0;
+    Vector<int> fieldsDone;
   
     for(rvi_p->originChunks(); rvi_p->moreChunks(); rvi_p->nextChunk()){
-      Bool fieldDone=false;
-      for (uInt k=0;  k < fieldsDone.nelements(); ++k){
+      bool fieldDone=false;
+      for (unsigned int k=0;  k < fieldsDone.nelements(); ++k){
 	fieldDone=fieldDone || (vb.fieldId()==fieldsDone(k));
       }
       if(!fieldDone){
@@ -2956,7 +2956,7 @@ bool SynthesisImager::unlockImages()
     itsMappers.releaseImageLocks();
     unlockMSs();
 
-      return True;
+      return true;
   }// end makePB
 
   /////===========
@@ -2965,18 +2965,18 @@ bool SynthesisImager::unlockImages()
   }
   
   bool SynthesisImager::isSpectralCube(){
-    bool retval=False;
-    for (Int k=0; k < itsMappers.nMappers(); ++k){
+    bool retval=false;
+    for (int k=0; k < itsMappers.nMappers(); ++k){
       //For some reason imstore sometime returns 0 shape
       //trying to test with with psf size breaks parallel = true in some cases...go figure
       //if((((itsMappers.imageStore(k))->psf())->shape()[3]) != ((itsMappers.imageStore(k))->getShape()[3])){
       //cerr << "shapes " << ((itsMappers.imageStore(k))->psf())->shape() << "   " <<  ((itsMappers.imageStore(k))->getShape()) << endl;
       //throw(AipsError("images shape seem insistent "));
       if((itsMappers.imageStore(k))->getShape()(3) ==0)
-	return True;
+	return true;
       //}
     if((itsMappers.imageStore(k))->getShape()(3) > 1)
-      retval=True;
+      retval=true;
     }
     return retval;
 

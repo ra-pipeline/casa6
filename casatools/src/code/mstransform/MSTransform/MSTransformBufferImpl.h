@@ -38,17 +38,17 @@ public:
 
 	DataCubeHolderBase() {}
 	virtual ~DataCubeHolderBase() {}
-	virtual void setMatrixIndex(casacore::uInt matrixIndex) = 0;
-	virtual void setVectorIndex(casacore::uInt vectorIndex) = 0;
-	casacore::uInt getMatrixIndex() {return matrixIndex_p;}
-	casacore::uInt getVectorIndex() {return vectorIndex_p;}
+	virtual void setMatrixIndex(unsigned int matrixIndex) = 0;
+	virtual void setVectorIndex(unsigned int vectorIndex) = 0;
+	unsigned int getMatrixIndex() {return matrixIndex_p;}
+	unsigned int getVectorIndex() {return vectorIndex_p;}
 	casacore::IPosition & getMatrixShape() {return matrixShape_p;}
 	casacore::IPosition & getVectorShape() {return vectorShape_p;}
 
 protected:
 
-	casacore::uInt matrixIndex_p;
-	casacore::uInt vectorIndex_p;
+	unsigned int matrixIndex_p;
+	unsigned int vectorIndex_p;
 	casacore::IPosition matrixShape_p;
 	casacore::IPosition vectorShape_p;
 };
@@ -64,7 +64,7 @@ public:
 	casacore::Matrix<T> & getMatrix() {return matrix_p;}
 	casacore::Vector<T> & getVector() {return vector_p;}
 
-	void setMatrixIndex(casacore::uInt matrixIndex)
+	void setMatrixIndex(unsigned int matrixIndex)
 	{
 		matrix_p.resize(); // Resize to 0 to avoid shape conformance problems
 		matrixIndex_p = matrixIndex;
@@ -72,7 +72,7 @@ public:
 		matrixShape_p = matrix_p.shape();
 	}
 
-	void setVectorIndex(casacore::uInt vectorIndex)
+	void setVectorIndex(unsigned int vectorIndex)
 	{
 		vector_p.resize(); // Resize to 0 to avoid shape conformance problems
 		vectorIndex_p = vectorIndex;
@@ -112,7 +112,7 @@ public:
 		return flagCubeHolder->getVector();
 	}
 
-	void setMatrixIndex(casacore::uInt rowIndex)
+	void setMatrixIndex(unsigned int rowIndex)
 	{
 		for (dataCubeMapIter_p = dataCubeMap_p.begin();dataCubeMapIter_p!= dataCubeMap_p.end();dataCubeMapIter_p++)
 		{
@@ -120,7 +120,7 @@ public:
 		}
 	}
 
-	void setVectorIndex(casacore::uInt vectorIndex)
+	void setVectorIndex(unsigned int vectorIndex)
 	{
 		for (dataCubeMapIter_p = dataCubeMap_p.begin();dataCubeMapIter_p!= dataCubeMap_p.end();dataCubeMapIter_p++)
 		{
@@ -160,9 +160,9 @@ typedef void (casa::MSTransformBufferImpl::*TransformKernel)(	vi::VisBuffer2 *vb
 typedef void (casa::MSTransformBufferImpl::*TransformKernel1D)(	vi::VisBuffer2 *vb,
 																DataCubeMap &inputDataMap,
 																DataCubeMap &outputDataMap,
-																casacore::uInt &inputPos,
-																casacore::uInt &outputPos,
-																casacore::uInt &kernelSize) const;
+																unsigned int &inputPos,
+																unsigned int &outputPos,
+																unsigned int &kernelSize) const;
 
 class MSTransformBufferImpl : public vi::VisBufferImpl2
 {
@@ -173,85 +173,85 @@ public:
 	~MSTransformBufferImpl() {};
 
 	void resetState();
-	void setRowIdOffset(casacore::uInt rowOffset) {rowIdOffset_p = rowOffset;}
-	void shiftRowIdOffset(casacore::Int nRows) {rowIdOffset_p += nRows;}
+	void setRowIdOffset(unsigned int rowOffset) {rowIdOffset_p = rowOffset;}
+	void shiftRowIdOffset(int nRows) {rowIdOffset_p += nRows;}
 
 	void generateWeights() const;
 
 	// Re-indexable Vectors
-    const casacore::Vector<casacore::Int> & dataDescriptionIds () const; // [nR]
-    const casacore::Vector<casacore::Int> & spectralWindows () const; // [nR]
-    const casacore::Vector<casacore::Int> & observationId () const; // [nR]
-    const casacore::Vector<casacore::Int> & arrayId () const; // [nR]
-    const casacore::Vector<casacore::Int> & fieldId () const; // [nR]
-    const casacore::Vector<casacore::Int> & stateId () const; // [nR]
-    const casacore::Vector<casacore::Int> & antenna1 () const; // [nR]
-    const casacore::Vector<casacore::Int> & antenna2 () const; // [nR]
+    const casacore::Vector<int> & dataDescriptionIds () const; // [nR]
+    const casacore::Vector<int> & spectralWindows () const; // [nR]
+    const casacore::Vector<int> & observationId () const; // [nR]
+    const casacore::Vector<int> & arrayId () const; // [nR]
+    const casacore::Vector<int> & fieldId () const; // [nR]
+    const casacore::Vector<int> & stateId () const; // [nR]
+    const casacore::Vector<int> & antenna1 () const; // [nR]
+    const casacore::Vector<int> & antenna2 () const; // [nR]
 
 	// Not-Re-indexable Vectors
-    const casacore::Vector<casacore::Int> & scan () const; // [nR]
-    const casacore::Vector<casacore::Int> & processorId () const; // [nR]
-    const casacore::Vector<casacore::Int> & feed1 () const; // [nR]
-    const casacore::Vector<casacore::Int> & feed2 () const; // [nR]
-    const casacore::Vector<casacore::Double> & time () const; // [nR]
-    const casacore::Vector<casacore::Double> & timeCentroid () const; // [nR]
-    const casacore::Vector<casacore::Double> & timeInterval () const; // [nR]
+    const casacore::Vector<int> & scan () const; // [nR]
+    const casacore::Vector<int> & processorId () const; // [nR]
+    const casacore::Vector<int> & feed1 () const; // [nR]
+    const casacore::Vector<int> & feed2 () const; // [nR]
+    const casacore::Vector<double> & time () const; // [nR]
+    const casacore::Vector<double> & timeCentroid () const; // [nR]
+    const casacore::Vector<double> & timeInterval () const; // [nR]
 
     // Average-able vectors
-    const casacore::Vector<casacore::Double> & exposure () const; // [nR]
-    const casacore::Vector<casacore::Bool> & flagRow () const; // [nR]
+    const casacore::Vector<double> & exposure () const; // [nR]
+    const casacore::Vector<bool> & flagRow () const; // [nR]
 
-    const casacore::Matrix<casacore::Double> & uvw () const; // [3,nR]
-    const casacore::Matrix<casacore::Float> & weight () const; // [nC, nR]
-    const casacore::Matrix<casacore::Float> & sigma () const; // [nC, nR]
-    const casacore::Cube<casacore::Bool> & flagCube () const; // [nC,nF,nR]
+    const casacore::Matrix<double> & uvw () const; // [3,nR]
+    const casacore::Matrix<float> & weight () const; // [nC, nR]
+    const casacore::Matrix<float> & sigma () const; // [nC, nR]
+    const casacore::Cube<bool> & flagCube () const; // [nC,nF,nR]
     const casacore::Cube<casacore::Complex> & visCube () const; // [nC,nF,nR]
     const casacore::Cube<casacore::Complex> & visCubeCorrected () const; // [nC,nF,nR]
     const casacore::Cube<casacore::Complex> & visCubeModel () const; // [nC,nF,nR]
-    const casacore::Cube<casacore::Float> & visCubeFloat () const; // [nC,nF,nR]
-    const casacore::Cube<casacore::Float> & weightSpectrum () const; // [nC,nF,nR]
-    const casacore::Cube<casacore::Float> & sigmaSpectrum () const; // [nC,nF,nR]
-    const casacore::Array<casacore::Bool> & flagCategory () const; // [nC,nF,nCategories,nR]
+    const casacore::Cube<float> & visCubeFloat () const; // [nC,nF,nR]
+    const casacore::Cube<float> & weightSpectrum () const; // [nC,nF,nR]
+    const casacore::Cube<float> & sigmaSpectrum () const; // [nC,nF,nR]
+    const casacore::Array<bool> & flagCategory () const; // [nC,nF,nCategories,nR]
 
 	casacore::IPosition getShape () const;
 	casacore::rownr_t nRows () const;
-	casacore::Int nChannels () const;
-	casacore::Int nCorrelations () const;
-	casacore::Int nAntennas () const;
+	int nChannels () const;
+	int nCorrelations () const;
+	int nAntennas () const;
 
 	// For plotms
-    const casacore::Vector<casacore::Float> & feedPa (casacore::Double time) const; // [nA]
-    casacore::Float parang0(casacore::Double time) const;
-    const casacore::Vector<casacore::Float> & parang(casacore::Double time) const; // [nA]
-    casacore::MDirection azel0(casacore::Double time) const;
-    const casacore::Vector<casacore::MDirection> & azel(casacore::Double time) const; // [nA]
-    casacore::Double hourang(casacore::Double time) const;
+    const casacore::Vector<float> & feedPa (double time) const; // [nA]
+    float parang0(double time) const;
+    const casacore::Vector<float> & parang(double time) const; // [nA]
+    casacore::MDirection azel0(double time) const;
+    const casacore::Vector<casacore::MDirection> & azel(double time) const; // [nA]
+    double hourang(double time) const;
     const casacore::Vector<casacore::MDirection> & direction1() const; // ??
 
-    casacore::Vector<casacore::Int> getCorrelationTypes () const;
-    const casacore::Vector<casacore::Int> & correlationTypes () const;
+    casacore::Vector<int> getCorrelationTypes () const;
+    const casacore::Vector<int> & correlationTypes () const;
     casacore::Vector<casacore::Stokes::StokesTypes> getCorrelationTypesDefined () const;
     casacore::Vector<casacore::Stokes::StokesTypes> getCorrelationTypesSelected () const;
 
-    casacore::Double getFrequency (casacore::Int rowInBuffer, casacore::Int frequencyIndex, casacore::Int frame = FrameNotSpecified) const;
-    const casacore::Vector<casacore::Double> & getFrequencies (casacore::Int rowInBuffer,casacore::Int frame = FrameNotSpecified) const;
-    casacore::Int getChannelNumber (casacore::Int rowInBuffer, casacore::Int frequencyIndex) const;
-    const casacore::Vector<casacore::Int> & getChannelNumbers (casacore::Int rowInBuffer) const;
-    casacore::Vector<casacore::Int> getChannelNumbersSelected (casacore::Int outputChannelIndex) const;
+    double getFrequency (int rowInBuffer, int frequencyIndex, int frame = FrameNotSpecified) const;
+    const casacore::Vector<double> & getFrequencies (int rowInBuffer,int frame = FrameNotSpecified) const;
+    int getChannelNumber (int rowInBuffer, int frequencyIndex) const;
+    const casacore::Vector<int> & getChannelNumbers (int rowInBuffer) const;
+    casacore::Vector<int> getChannelNumbersSelected (int outputChannelIndex) const;
 
     const casacore::Vector<casacore::rownr_t> & rowIds () const;
 
     // Rotate visibility phase for given vector (dim = nrow of vb) of phases (metres)
-    void phaseCenterShift(const casacore::Vector<casacore::Double>& phase);
+    void phaseCenterShift(const casacore::Vector<double>& phase);
     // Rotate visibility phase for phase center offsets (arcsecs)
-    void phaseCenterShift(casacore::Double dx, casacore::Double dy);
+    void phaseCenterShift(double dx, double dy);
 
     const casacore::MDirection& phaseCenter () const;
     const casacore::MFrequency::Types & freqRefFrameType () const;
 
 protected:
 
-    casacore::MFrequency::Convert generateFreqRefTranEngine (casacore::Double time,casacore::Int outputRefFrame,casacore::Bool toObservedFrame) const;
+    casacore::MFrequency::Convert generateFreqRefTranEngine (double time,int outputRefFrame,bool toObservedFrame) const;
 
     void transformDataCube(	vi::VisBuffer2 *vb,
     						DataCubeMap &inputDataCubeMap,
@@ -270,16 +270,16 @@ protected:
     void flagAverageKernel(	vi::VisBuffer2 *vb,
     						DataCubeMap &inputDataCubeMap,
     						DataCubeMap &outputDataCubeMap,
-    						casacore::uInt &inputPos,
-    						casacore::uInt &outputPos,
-    						casacore::uInt &kernelSize) const;
+    						unsigned int &inputPos,
+    						unsigned int &outputPos,
+    						unsigned int &kernelSize) const;
 
 private:
 
 	MSTransformManager *manager_p;
-	casacore::ArrayColumn<casacore::Double> spwFrequencies_p;
-	map<casacore::uInt,casacore::uInt> inputOutputSPWIndexMap_p;
-	casacore::uInt rowIdOffset_p;
+	casacore::ArrayColumn<double> spwFrequencies_p;
+	map<unsigned int,unsigned int> inputOutputSPWIndexMap_p;
+	unsigned int rowIdOffset_p;
 
 	// OTF frequency transformation
 	casacore::MDirection phaseCenter_p;
@@ -287,122 +287,122 @@ private:
 	casacore::ArrayMeasColumn<casacore::MFrequency> spwRefRame_p;
 
 	// Phase shifting
-	casacore::Bool applyPhaseShifting_p;
-	casacore::Double dx_p, dy_p;
+	bool applyPhaseShifting_p;
+	double dx_p, dy_p;
 
 	// NONE datacol handling
-	casacore::Bool noneDataCol_p;
+	bool noneDataCol_p;
 
-	mutable casacore::Vector<casacore::Int> observationId_p;
-	mutable casacore::Vector<casacore::Int> arrayId_p;
-	mutable casacore::Vector<casacore::Int> scan_p;
-	mutable casacore::Vector<casacore::Int> stateId_p;
-	mutable casacore::Vector<casacore::Int> fieldId_p;
-	mutable casacore::Vector<casacore::Int> dataDescriptionIds_p;
-	mutable casacore::Vector<casacore::Int> spectralWindows_p;
-	mutable casacore::Vector<casacore::Int> processorId_p;
-	mutable casacore::Vector<casacore::Int> antenna1_p;
-	mutable casacore::Vector<casacore::Int> antenna2_p;
-	mutable casacore::Vector<casacore::Int> feed1_p;
-	mutable casacore::Vector<casacore::Int> feed2_p;
-	mutable casacore::Vector<casacore::Bool> flagRow_p;
-	mutable casacore::Vector<casacore::Double> time_p;
-	mutable casacore::Vector<casacore::Double> timeCentroid_p;
-	mutable casacore::Vector<casacore::Double> timeInterval_p;
-	mutable casacore::Vector<casacore::Double> exposure_p;
-	mutable casacore::Matrix< casacore::Double> uvw_p;
-	mutable casacore::Matrix<casacore::Float> weight_p;
-	mutable casacore::Matrix<casacore::Float> sigma_p;
-	mutable casacore::Cube<casacore::Bool> flagCube_p;
+	mutable casacore::Vector<int> observationId_p;
+	mutable casacore::Vector<int> arrayId_p;
+	mutable casacore::Vector<int> scan_p;
+	mutable casacore::Vector<int> stateId_p;
+	mutable casacore::Vector<int> fieldId_p;
+	mutable casacore::Vector<int> dataDescriptionIds_p;
+	mutable casacore::Vector<int> spectralWindows_p;
+	mutable casacore::Vector<int> processorId_p;
+	mutable casacore::Vector<int> antenna1_p;
+	mutable casacore::Vector<int> antenna2_p;
+	mutable casacore::Vector<int> feed1_p;
+	mutable casacore::Vector<int> feed2_p;
+	mutable casacore::Vector<bool> flagRow_p;
+	mutable casacore::Vector<double> time_p;
+	mutable casacore::Vector<double> timeCentroid_p;
+	mutable casacore::Vector<double> timeInterval_p;
+	mutable casacore::Vector<double> exposure_p;
+	mutable casacore::Matrix< double> uvw_p;
+	mutable casacore::Matrix<float> weight_p;
+	mutable casacore::Matrix<float> sigma_p;
+	mutable casacore::Cube<bool> flagCube_p;
 	mutable casacore::Cube<casacore::Complex> visCube_p;
 	mutable casacore::Cube<casacore::Complex> visCubeCorrected_p;
 	mutable casacore::Cube<casacore::Complex> visCubeModel_p;
-	mutable casacore::Cube<casacore::Float> visCubeFloat_p;
-	mutable casacore::Cube<casacore::Float> weightSpectrum_p;
-	mutable casacore::Cube<casacore::Float> sigmaSpectrum_p;
-	mutable casacore::Array<casacore::Bool> flagCategory_p;
-	mutable casacore::Vector<casacore::Float> feedPa_p;
-	mutable casacore::Vector<casacore::Float> parang_p;
+	mutable casacore::Cube<float> visCubeFloat_p;
+	mutable casacore::Cube<float> weightSpectrum_p;
+	mutable casacore::Cube<float> sigmaSpectrum_p;
+	mutable casacore::Array<bool> flagCategory_p;
+	mutable casacore::Vector<float> feedPa_p;
+	mutable casacore::Vector<float> parang_p;
 	mutable casacore::Vector<casacore::MDirection> azel_p;
-	mutable casacore::Vector<casacore::Double> frequencies_p;
-	mutable casacore::Vector<casacore::Int> channelNumbers_p;
-	mutable map< casacore::Int,casacore::Vector<casacore::Int> > outputInputChannelMap_p;
+	mutable casacore::Vector<double> frequencies_p;
+	mutable casacore::Vector<int> channelNumbers_p;
+	mutable map< int,casacore::Vector<int> > outputInputChannelMap_p;
 	mutable casacore::Vector<casacore::rownr_t> rowIds_p;
 	mutable casacore::IPosition shape_p;
-	mutable casacore::uInt nRows_p;
-	mutable casacore::uInt nChannels_p;
-	mutable casacore::uInt nCorrelations_p;
-	mutable casacore::uInt nAntennas_p;
+	mutable unsigned int nRows_p;
+	mutable unsigned int nChannels_p;
+	mutable unsigned int nCorrelations_p;
+	mutable unsigned int nAntennas_p;
 	mutable casacore::MFrequency::Types freqRefFrameType_p;
 
-	mutable casacore::Bool observationIdOk_p;
-	mutable casacore::Bool arrayIdOk_p;
-	mutable casacore::Bool scanOk_p;
-	mutable casacore::Bool stateIdOk_p;
-	mutable casacore::Bool fieldIdOk_p;
-	mutable casacore::Bool dataDescIdOk_p;
-	mutable casacore::Bool spectralWindowsOk_p;
-	mutable casacore::Bool processorIdOk_p;
-	mutable casacore::Bool antenna1Ok_p;
-	mutable casacore::Bool antenna2Ok_p;
-	mutable casacore::Bool feed1Ok_p;
-	mutable casacore::Bool feed2Ok_p;
-	mutable casacore::Bool flagRowOk_p;
-	mutable casacore::Bool timeOk_p;
-	mutable casacore::Bool timeCentroidOk_p;
-	mutable casacore::Bool timeIntervalOk_p;
-	mutable casacore::Bool exposureOk_p;
-	mutable casacore::Bool uvwOk_p;
-	mutable casacore::Bool weightOk_p;
-	mutable casacore::Bool sigmaOk_p;
-	mutable casacore::Bool flagCubeOk_p;
-	mutable casacore::Bool visCubeOk_p;
-	mutable casacore::Bool visCubeCorrectedOk_p;
-	mutable casacore::Bool visCubeModelOk_p;
-	mutable casacore::Bool visCubeFloatOk_p;
-	mutable casacore::Bool weightSpectrumOk_p;
-	mutable casacore::Bool sigmaSpectrumOk_p;
-	mutable casacore::Bool flagCategoryOk_p;
-	mutable casacore::Bool feedPaOk_p;
-	mutable casacore::Bool parangOk_p;
-	mutable casacore::Bool azelOk_p;
-	mutable casacore::Bool frequenciesOk_p;
-	mutable casacore::Bool channelNumbersOk_p;
-	mutable casacore::Bool channelNumbersSelectedOk_p;
-	mutable casacore::Bool rowIdsOk_p;
-	mutable casacore::Bool shapeOk_p;
-	mutable casacore::Bool nRowsOk_p;
-	mutable casacore::Bool nChannelsOk_p;
-	mutable casacore::Bool nCorrelationsOk_p;
-	mutable casacore::Bool nAntennasOk_p;
-	mutable casacore::Bool freqRefFrameTypeOk_p;
+	mutable bool observationIdOk_p;
+	mutable bool arrayIdOk_p;
+	mutable bool scanOk_p;
+	mutable bool stateIdOk_p;
+	mutable bool fieldIdOk_p;
+	mutable bool dataDescIdOk_p;
+	mutable bool spectralWindowsOk_p;
+	mutable bool processorIdOk_p;
+	mutable bool antenna1Ok_p;
+	mutable bool antenna2Ok_p;
+	mutable bool feed1Ok_p;
+	mutable bool feed2Ok_p;
+	mutable bool flagRowOk_p;
+	mutable bool timeOk_p;
+	mutable bool timeCentroidOk_p;
+	mutable bool timeIntervalOk_p;
+	mutable bool exposureOk_p;
+	mutable bool uvwOk_p;
+	mutable bool weightOk_p;
+	mutable bool sigmaOk_p;
+	mutable bool flagCubeOk_p;
+	mutable bool visCubeOk_p;
+	mutable bool visCubeCorrectedOk_p;
+	mutable bool visCubeModelOk_p;
+	mutable bool visCubeFloatOk_p;
+	mutable bool weightSpectrumOk_p;
+	mutable bool sigmaSpectrumOk_p;
+	mutable bool flagCategoryOk_p;
+	mutable bool feedPaOk_p;
+	mutable bool parangOk_p;
+	mutable bool azelOk_p;
+	mutable bool frequenciesOk_p;
+	mutable bool channelNumbersOk_p;
+	mutable bool channelNumbersSelectedOk_p;
+	mutable bool rowIdsOk_p;
+	mutable bool shapeOk_p;
+	mutable bool nRowsOk_p;
+	mutable bool nChannelsOk_p;
+	mutable bool nCorrelationsOk_p;
+	mutable bool nAntennasOk_p;
+	mutable bool freqRefFrameTypeOk_p;
 
-	mutable casacore::Bool observationIdTransformed_p;
-	mutable casacore::Bool arrayIdTransformed_p;
-	mutable casacore::Bool scanTransformed_p;
-	mutable casacore::Bool stateIdTransformed_p;
-	mutable casacore::Bool fieldIdTransformed_p;
-	mutable casacore::Bool dataDescIdTransformed_p;
-	mutable casacore::Bool spectralWindowsTransformed_p;
-	mutable casacore::Bool processorIdTransformed_p;
-	mutable casacore::Bool antenna1Transformed_p;
-	mutable casacore::Bool antenna2Transformed_p;
-	mutable casacore::Bool feed1Transformed_p;
-	mutable casacore::Bool feed2Transformed_p;
-	mutable casacore::Bool flagRowTransformed_p;
-	mutable casacore::Bool uvwTransformed_p;
-	mutable casacore::Bool weightTransformed_p;
-	mutable casacore::Bool sigmaTransformed_p;
-	mutable casacore::Bool timeTransformed_p;
-	mutable casacore::Bool timeCentroidTransformed_p;
-	mutable casacore::Bool timeIntervalTransformed_p;
-	mutable casacore::Bool exposureTransformed_p;
-	mutable casacore::Bool feedPaTransformed_p;
-	mutable casacore::Bool parangTransformed_p;
-	mutable casacore::Bool azelTransformed_p;
-	mutable casacore::Bool frequenciesTransformed_p;
-	mutable casacore::Bool channelNumbersTransformed_p;
-	mutable casacore::Bool rowIdsTransformed_p;
+	mutable bool observationIdTransformed_p;
+	mutable bool arrayIdTransformed_p;
+	mutable bool scanTransformed_p;
+	mutable bool stateIdTransformed_p;
+	mutable bool fieldIdTransformed_p;
+	mutable bool dataDescIdTransformed_p;
+	mutable bool spectralWindowsTransformed_p;
+	mutable bool processorIdTransformed_p;
+	mutable bool antenna1Transformed_p;
+	mutable bool antenna2Transformed_p;
+	mutable bool feed1Transformed_p;
+	mutable bool feed2Transformed_p;
+	mutable bool flagRowTransformed_p;
+	mutable bool uvwTransformed_p;
+	mutable bool weightTransformed_p;
+	mutable bool sigmaTransformed_p;
+	mutable bool timeTransformed_p;
+	mutable bool timeCentroidTransformed_p;
+	mutable bool timeIntervalTransformed_p;
+	mutable bool exposureTransformed_p;
+	mutable bool feedPaTransformed_p;
+	mutable bool parangTransformed_p;
+	mutable bool azelTransformed_p;
+	mutable bool frequenciesTransformed_p;
+	mutable bool channelNumbersTransformed_p;
+	mutable bool rowIdsTransformed_p;
 
 };
 

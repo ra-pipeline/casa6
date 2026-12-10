@@ -50,7 +50,7 @@ class SIMapperCollection
   ~SIMapperCollection();
 
   void addMapper(std::shared_ptr <SIMapper> map);
-  casacore::Int nMappers();
+  int nMappers();
   casacore::Vector<casacore::String> getImageNames();
 
   /*  // No need for now.
@@ -68,70 +68,70 @@ class SIMapperCollection
 		  casacore::IPosition imShape, 
 		  const casacore::Bool overwrite );
   */
-  void initializeGrid(vi::VisBuffer2& vb, casacore::Bool dopsf=false,const casacore::Int mapperid=-1);
+  void initializeGrid(vi::VisBuffer2& vb, bool dopsf=false,const int mapperid=-1);
   ///This version is for initializing BriggsCubeWeightor
-  void initializeGrid(vi::VisibilityIterator2& vi, casacore::Bool dopsf=false, const casacore::Int mapperid=-1);
-  void handleNewMs(const casacore::MeasurementSet &ms, const casacore::Int mapperid=-1);
-  void grid(vi::VisBuffer2& vb, casacore::Bool dopsf=false, refim::FTMachine::Type col=refim::FTMachine::CORRECTED,
-	    const casacore::Int mapperid=-1);
-  void finalizeGrid(vi::VisBuffer2& vb, casacore::Bool dopsf=false,const casacore::Int mapperid=-1);
-  void initializeDegrid(vi::VisBuffer2& vb,const casacore::Int mapperid=-1);
-  void degrid(vi::VisBuffer2& vb, casacore::Bool saveVirtualMod=false,const casacore::Int mapperid=-1);
+  void initializeGrid(vi::VisibilityIterator2& vi, bool dopsf=false, const int mapperid=-1);
+  void handleNewMs(const casacore::MeasurementSet &ms, const int mapperid=-1);
+  void grid(vi::VisBuffer2& vb, bool dopsf=false, refim::FTMachine::Type col=refim::FTMachine::CORRECTED,
+	    const int mapperid=-1);
+  void finalizeGrid(vi::VisBuffer2& vb, bool dopsf=false,const int mapperid=-1);
+  void initializeDegrid(vi::VisBuffer2& vb,const int mapperid=-1);
+  void degrid(vi::VisBuffer2& vb, bool saveVirtualMod=false,const int mapperid=-1);
   void saveVirtualModel(vi::VisBuffer2& vb);
-  void finalizeDegrid(vi::VisBuffer2& vb,const casacore::Int mapperid=-1);
-  void addPB(vi::VisBuffer2& vb, PBMath& pbMath, const casacore::MDirection& altDir=casacore::MDirection(), const casacore::Bool useAltDir=False);
+  void finalizeDegrid(vi::VisBuffer2& vb,const int mapperid=-1);
+  void addPB(vi::VisBuffer2& vb, PBMath& pbMath, const casacore::MDirection& altDir=casacore::MDirection(), const bool useAltDir=false);
 
   //////////// OLD VI/VB : Version that use old vi/vb can be removed the vi2/vb2 works
-  void initializeGrid(VisBuffer& vb, casacore::Bool dopsf=false,const casacore::Int mapperid=-1);
-  void grid(VisBuffer& vb, casacore::Bool dopsf=false, FTMachine::Type col=FTMachine::CORRECTED,
-	    const casacore::Int mapperid=-1);
-  void finalizeGrid(VisBuffer& vb, casacore::Bool dopsf=false,const casacore::Int mapperid=-1);
-  void initializeDegrid(VisBuffer& vb,const casacore::Int mapperid=-1);
-  void degrid(VisBuffer& vb, casacore::Bool saveVirtualMod=false,const casacore::Int mapperid=-1);
+  void initializeGrid(VisBuffer& vb, bool dopsf=false,const int mapperid=-1);
+  void grid(VisBuffer& vb, bool dopsf=false, FTMachine::Type col=FTMachine::CORRECTED,
+	    const int mapperid=-1);
+  void finalizeGrid(VisBuffer& vb, bool dopsf=false,const int mapperid=-1);
+  void initializeDegrid(VisBuffer& vb,const int mapperid=-1);
+  void degrid(VisBuffer& vb, bool saveVirtualMod=false,const int mapperid=-1);
   void saveVirtualModel(VisBuffer& vb);
-  void finalizeDegrid(VisBuffer& vb,const casacore::Int mapperid=-1);
+  void finalizeDegrid(VisBuffer& vb,const int mapperid=-1);
   void addPB(VisBuffer& vb, PBMath& pbMath);
   ////////////////////////////////////////////////////
-  casacore::Record getFTMRecord(casacore::Int mapperid);
+  casacore::Record getFTMRecord(int mapperid);
 
-  std::shared_ptr<SIImageStore> imageStore(const casacore::Int id=0);
-  casacore::Bool releaseImageLocks();
+  std::shared_ptr<SIImageStore> imageStore(const int id=0);
+  bool releaseImageLocks();
   std::vector<casacore::String> cleanupTempFiles(const casacore::String& mes=casacore::String(""));
   void checkOverlappingModels(casacore::String action); // action='blank' or 'restore'
 
-  casacore::Bool anyNonZeroModels();
+  bool anyNonZeroModels();
 
-  const std::shared_ptr<FTMachine> getFTM(casacore::Int which, const casacore::Bool ift=true)
+  const std::shared_ptr<FTMachine> getFTM(int which, const bool ift=true)
   {
-    AlwaysAssert(which>=0 && which<(casacore::Int)itsMappers.nelements(),casacore::AipsError);
+    AlwaysAssert(which>=0 && which<(int)itsMappers.nelements(),casacore::AipsError);
     return itsMappers[which]->getFTM(ift);
   };
-  const std::shared_ptr<refim::FTMachine>& getFTM2(casacore::Int which, const casacore::Bool ift=true)
+  const std::shared_ptr<refim::FTMachine>& getFTM2(int which, const bool ift=true)
   {
-    AlwaysAssert(which>=0 && which<(casacore::Int)itsMappers.nelements(),casacore::AipsError);
+    AlwaysAssert(which>=0 && which<(int)itsMappers.nelements(),casacore::AipsError);
     return itsMappers[which]->getFTM2(ift);
   };
   ////Have to reset the ftmachine for the 1 shot FTM like AWPHPG
-  void setFTM2(const casacore::Int which, std::shared_ptr<refim::FTMachine>& ftm, const casacore::Bool ift=true){
-    AlwaysAssert(which>=0 && which<(casacore::Int)itsMappers.nelements(),casacore::AipsError);
+  void setFTM2(const int which, std::shared_ptr<refim::FTMachine>& ftm, const bool ift=true){
+    AlwaysAssert(which>=0 && which<(int)itsMappers.nelements(),casacore::AipsError);
     itsMappers[which]->setFTM2(ftm, ift);
   }
   
   void initPB();
 
-  const std::shared_ptr<SIMapper> getMapper(casacore::Int which)
-  {AlwaysAssert(which>=0 && which<(casacore::Int)itsMappers.nelements(),casacore::AipsError);
+  const std::shared_ptr<SIMapper> getMapper(int which)
+  {AlwaysAssert(which>=0 && which<(int)itsMappers.nelements(),casacore::AipsError);
     return itsMappers[which];};
-  virtual casacore::Long estimateRAM();
+  virtual long estimateRAM();
   
 protected:
 
   ///////////////////// Member Objects
 
   casacore::Block<std::shared_ptr<SIMapper> >  itsMappers;
-  casacore::Int oldMsId_p;
+  int oldMsId_p;
 
-  casacore::Bool itsIsNonZeroModel;
+  bool itsIsNonZeroModel;
 
 };
 

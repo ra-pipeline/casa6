@@ -45,27 +45,27 @@ public:
   // From NewCalTable
   CTRateAwareTimeInterp1(NewCalTable& ct,
 			 const casacore::String& timetype,
-			 casacore::Array<casacore::Float>& result,
-			 casacore::Array<casacore::Bool>& rflag);
+			 casacore::Array<float>& result,
+			 casacore::Array<bool>& rflag);
 
   // Destructor
   virtual ~CTRateAwareTimeInterp1();
 
   // Interpolate, given timestamp; returns T if new result
-  virtual casacore::Bool interpolate(casacore::Double time);
+  virtual bool interpolate(double time);
 
   // static factory method to make CTRateAwareTimeInterp1
   // NB: returns pointer to a _generic_ CTTimeInterp1
   static CTTimeInterp1* factory(NewCalTable& ct,
 				const casacore::String& timetype,
-				casacore::Array<casacore::Float>& result,
-				casacore::Array<casacore::Bool>& rflag) {
+				casacore::Array<float>& result,
+				casacore::Array<bool>& rflag) {
     return new casa::CTRateAwareTimeInterp1(ct,timetype,result,rflag); }
 
 private:
 
   // Refine time-dep phase with rate info
-  void applyPhaseRate(casacore::Bool single);
+  void applyPhaseRate(bool single);
 
   // Default ctor is unusable
   //  CTRateAwareTimeInterp1(); 
@@ -79,9 +79,9 @@ public:
   // Constructor
   //  TBD:  MSMetaInfoForCal-aware version; deprecate older ones
   FringeJones(VisSet& vs);
-  FringeJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  FringeJones(casacore::String msname,int MSnAnt,int MSnSpw);
   FringeJones(const MSMetaInfoForCal& msmc);
-  FringeJones(casacore::Int nAnt);
+  FringeJones(int nAnt);
 
   virtual ~FringeJones();
 
@@ -101,9 +101,9 @@ public:
   virtual bool timeDepMat() { return true; };
 
   // Freq dependence (delays)
-  virtual casacore::Bool freqDepPar() { return false; };
+  virtual bool freqDepPar() { return false; };
   // If the following is false frequency spectrum is squashed to one point.
-  virtual casacore::Bool freqDepMat() { return true; };
+  virtual bool freqDepMat() { return true; };
 
   // Local setApply to enforce calWt=F for delays
   virtual void setApply(const casacore::Record& apply);
@@ -123,10 +123,10 @@ public:
   virtual void specify(const casacore::Record& specify);
   
   // This type is not yet accumulatable
-  virtual casacore::Bool accumulatable() { return false; };
+  virtual bool accumulatable() { return false; };
 
   // This type is smoothable
-  virtual casacore::Bool smoothable() { return true; };
+  virtual bool smoothable() { return true; };
 
   // Delay to phase calculator
   virtual void calcAllJones();
@@ -136,8 +136,8 @@ public:
   virtual void guessPar(VisBuffer& ) {};
 
   // FringeJones uses generic gather, but solves for itself per solution
-  virtual casacore::Bool useGenericGatherForSolve() { return true; };
-  virtual casacore::Bool useGenericSolveOne() { return false; }
+  virtual bool useGenericGatherForSolve() { return true; };
+  virtual bool useGenericSolveOne() { return false; }
 
   // Post solve tinkering
   virtual void globalPostSolveTinker();
@@ -151,43 +151,43 @@ public:
   // SolveDataBuffer is being phased out; we no longer support it.
   // virtual void solveOneSDB(const SolveDataBuffer&);
 
-  virtual casacore::Bool& zeroRates() { return zeroRates_; }
-  virtual casacore::Bool& globalSolve() { return globalSolve_; } 
-  virtual casacore::Int& maxits() { return maxits_; }
-  virtual casacore::Array<casacore::Double>& delayWindow() { return delayWindow_; }
-  virtual casacore::Array<casacore::Double>& rateWindow() { return rateWindow_; }
-  virtual casacore::Array<casacore::Bool>& paramActive() { return paramActive_; }
-  virtual casacore::Bool& concatSPWs() { return concatspws_; }
+  virtual bool& zeroRates() { return zeroRates_; }
+  virtual bool& globalSolve() { return globalSolve_; } 
+  virtual int& maxits() { return maxits_; }
+  virtual casacore::Array<double>& delayWindow() { return delayWindow_; }
+  virtual casacore::Array<double>& rateWindow() { return rateWindow_; }
+  virtual casacore::Array<bool>& paramActive() { return paramActive_; }
+  virtual bool& concatSPWs() { return concatspws_; }
   
-  virtual void smooth(casacore::Vector<casacore::Int>& fields,
+  virtual void smooth(casacore::Vector<int>& fields,
                       const casacore::String& smtype,
-                      const casacore::Double& smtime,
+                      const double& smtime,
                       const bool ratesmooth);
   
   // Apply reference antenna
   virtual void applyRefAnt();
 
-  virtual casacore::Int& refant() { return refant_; }
+  virtual int& refant() { return refant_; }
   
 protected:
 
   // phase, delay, rate
   //  TBD:  Need to cater for parameter opt-out  (e.g., no rate solve, etc.)
-  virtual casacore::Int nPar() { return 8; };
+  virtual int nPar() { return 8; };
 
   // Jones matrix elements are NOT trivial
-  virtual casacore::Bool trivialJonesElem() { return false; };
+  virtual bool trivialJonesElem() { return false; };
 
   // dJ/dp are trivial
   //  TBD: make this default in SVC?
-  virtual casacore::Bool trivialDJ() { return false; };
+  virtual bool trivialDJ() { return false; };
 
   // Initialize trivial dJs
   //  TBD: make this default in SVC?
   virtual void initTrivDJ() {};
 
   // Reference frequencies
-  casacore::Vector<casacore::Double> KrefFreqs_;
+  casacore::Vector<double> KrefFreqs_;
 
   
   
@@ -196,23 +196,23 @@ private:
   // Pointer to CTRateAwareTimeInterp1 factory method
   // This ensures the rates are incorporated into the time-dep interpolation
   virtual CTTIFactoryPtr cttifactoryptr() { return &CTRateAwareTimeInterp1::factory; };
-  void calculateSNR(casacore::Int, casa::DelayRateFFT&);
+  void calculateSNR(int, casa::DelayRateFFT&);
 
-  casacore::Int refant_; // Override
-  casacore::Bool zeroRates_;
-  casacore::Bool globalSolve_;
-  casacore::Array<casacore::Double> delayWindow_;
-  casacore::Array<casacore::Double> rateWindow_;
-  casacore::Array<casacore::Bool> paramActive_;
-  casacore::Int maxits_;
-  casacore::Bool concatspws_;
-  casacore::Double fftAggTime_p, srchAggTime_p, glsAggTime_p, totalAggTime_p;
+  int refant_; // Override
+  bool zeroRates_;
+  bool globalSolve_;
+  casacore::Array<double> delayWindow_;
+  casacore::Array<double> rateWindow_;
+  casacore::Array<bool> paramActive_;
+  int maxits_;
+  bool concatspws_;
+  double fftAggTime_p, srchAggTime_p, glsAggTime_p, totalAggTime_p;
 };
 
 void smoothCTFringe(NewCalTable ct,
                     const casacore::String& smtype,
-                    const casacore::Double& smtime,
-                    casacore::Vector<casacore::Int> selfields);
+                    const double& smtime,
+                    casacore::Vector<int> selfields);
 
 } //# NAMESPACE CASA - END
 

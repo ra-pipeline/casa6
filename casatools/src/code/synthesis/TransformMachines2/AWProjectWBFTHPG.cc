@@ -50,8 +50,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 namespace refim {
 //---------------------------------------------------------------
 //
-ImageInterface<Complex> &AWProjectWBFTHPG::getImage(Matrix<Float> &weights,
-                                                    Bool normalize) {
+ImageInterface<Complex> &AWProjectWBFTHPG::getImage(Matrix<float> &weights,
+                                                    bool normalize) {
   LogIO log_l(LogOrigin("AWProjectWBFTHPG", "getImage[R&D]"));
   //
   AlwaysAssert(image, AipsError);
@@ -115,22 +115,22 @@ ImageInterface<Complex> &AWProjectWBFTHPG::getImage(Matrix<Float> &weights,
 
   // nx ny normalization from GridFT...
   {
-    Int inx = lattice->shape()(0);
-    Int iny = lattice->shape()(1);
+    int inx = lattice->shape()(0);
+    int iny = lattice->shape()(1);
     Vector<Complex> correction(inx);
     correction = Complex(1.0, 0.0);
-    Vector<Float> sincConvX(inx);
-    for (Int ix = 0; ix < inx; ix++) {
-      Float x = M_PI * Float(ix - inx / 2) / (Float(nx) * Float(convSampling));
+    Vector<float> sincConvX(inx);
+    for (int ix = 0; ix < inx; ix++) {
+      float x = M_PI * float(ix - inx / 2) / (float(nx) * float(convSampling));
       if (ix == inx / 2) {
         sincConvX(ix) = 1.0;
       } else {
         sincConvX(ix) = sin(x) / x;
       }
     }
-    Vector<Float> sincConvY(iny);
-    for (Int ix = 0; ix < iny; ix++) {
-      Float x = M_PI * Float(ix - iny / 2) / (Float(ny) * Float(convSampling));
+    Vector<float> sincConvY(iny);
+    for (int ix = 0; ix < iny; ix++) {
+      float x = M_PI * float(ix - iny / 2) / (float(ny) * float(convSampling));
       if (ix == iny / 2) {
         sincConvY(ix) = 1.0;
       } else {
@@ -147,17 +147,17 @@ ImageInterface<Complex> &AWProjectWBFTHPG::getImage(Matrix<Float> &weights,
     LatticeIterator<Complex> lix(*lattice, lsx);
 
     for (lix.reset(); !lix.atEnd(); lix++) {
-      Int pol = lix.position()(2);
-      Int chan = lix.position()(3);
+      int pol = lix.position()(2);
+      int chan = lix.position()(3);
       if (weights(pol, chan) != 0.0) {
-        Int iy = lix.position()(1);
-        for (Int ix = 0; ix < nx; ix++)
+        int iy = lix.position()(1);
+        for (int ix = 0; ix < nx; ix++)
           correction(ix) = 1 / (sincConvX(ix) * sincConvY(iy));
         // cerr <<"Min max correction " << min(correction) << "     " <<
         // max(correction) << endl;
         lix.rwVectorCursor() *= correction;
         if (normalize) {
-          Complex rnorm(Float(inx) * Float(iny) / weights(pol, chan));
+          Complex rnorm(float(inx) * float(iny) / weights(pol, chan));
           lix.rwCursor() *= rnorm;
         }
       } else {
@@ -211,8 +211,8 @@ ImageInterface<Complex> &AWProjectWBFTHPG::getImage(Matrix<Float> &weights,
 }
 //////////////////////////////////////////
 
-void AWProjectWBFTHPG::getWeightImage(ImageInterface<Float> &weightImage,
-                                      Matrix<Float> &weights) {
+void AWProjectWBFTHPG::getWeightImage(ImageInterface<float> &weightImage,
+                                      Matrix<float> &weights) {
   /// This is a mess nothing is initialized properly..
   // lets make a guess :)
   // SB: Review the guess below (not by SB) to see if it is still
@@ -226,8 +226,8 @@ void AWProjectWBFTHPG::getWeightImage(ImageInterface<Float> &weightImage,
     LatticeStepper lsx(image->shape(), cursorShape, axisPath);
     LatticeIterator<Complex> lix(*image, lsx);
     for (lix.reset(); !lix.atEnd(); lix++) {
-      Int pol = lix.position()(2);
-      Int chan = lix.position()(3);
+      int pol = lix.position()(2);
+      int chan = lix.position()(3);
       if (weights(pol, chan) != 0.0) {
         Complex rnorm(1 / weights(pol, chan));
         lix.rwCursor() *= rnorm;
@@ -243,7 +243,7 @@ void AWProjectWBFTHPG::getWeightImage(ImageInterface<Float> &weightImage,
     weights.resize(sumWeight.shape());
     convertArray(weights, sumWeight);
   }
-  avgPBReady_p = True;
+  avgPBReady_p = true;
 }
 //
 //---------------------------------------------------------------
@@ -257,7 +257,7 @@ void AWProjectWBFTHPG::getWeightImage(ImageInterface<Float> &weightImage,
 //
 void AWProjectWBFTHPG::resampleDataToGrid(Array<Complex> &griddedData_l,
                                           VBStore &vbs, const VisBuffer2 &vb,
-                                          Bool &dopsf) {
+                                          bool &dopsf) {
   if (vbs.ftmType_p != casa::refim::FTMachine::WEIGHT)
     AWProjectFT::resampleDataToGrid(griddedData_l, vbs, vb, dopsf);
   // if (!avgPBReady_p)
@@ -271,9 +271,9 @@ void AWProjectWBFTHPG::resampleDataToGrid(Array<Complex> &griddedData_l,
     //griddedWeights.get(gwts, removeDegenerateAxis);
     //resampleCFToGrid(gwts, vbs, vb);
     vbs.ftmType_p=casa::refim::FTMachine::WEIGHT;  
-    Int nDataChan = vbs.flagCube_p.shape()[1];
+    int nDataChan = vbs.flagCube_p.shape()[1];
     vbs.startChan_p = 0; vbs.endChan_p = nDataChan;
-    Bool locdopsf=true;
+    bool locdopsf=true;
      AWProjectFT::resampleDataToGrid(griddedData_l, vbs, vb, locdopsf);
     
   }
@@ -283,7 +283,7 @@ void AWProjectWBFTHPG::resampleDataToGrid(Array<Complex> &griddedData_l,
 //
 void AWProjectWBFTHPG::resampleDataToGrid(Array<DComplex> &griddedData_l,
                                           VBStore &vbs, const VisBuffer2 &vb,
-                                          Bool &dopsf) {
+                                          bool &dopsf) {
   if (vbs.ftmType_p != casa::refim::FTMachine::WEIGHT)
     AWProjectFT::resampleDataToGrid(griddedData_l, vbs, vb, dopsf);
   // if (!avgPBReady_p)
@@ -298,9 +298,9 @@ void AWProjectWBFTHPG::resampleDataToGrid(Array<DComplex> &griddedData_l,
     //griddedWeights_D.get(gwts, removeDegenerateAxis);
     //resampleCFToGrid(griddedData_l, vbs, vb);
     vbs.ftmType_p=casa::refim::FTMachine::WEIGHT;  
-    Int nDataChan = vbs.flagCube_p.shape()[1];
+    int nDataChan = vbs.flagCube_p.shape()[1];
     vbs.startChan_p = 0; vbs.endChan_p = nDataChan;
-    Bool locdopsf=true;
+    bool locdopsf=true;
     AWProjectFT::resampleDataToGrid(griddedData_l, vbs, vb, locdopsf);
   }
 };
@@ -310,7 +310,7 @@ void AWProjectWBFTHPG::resampleDataToGrid(Array<DComplex> &griddedData_l,
 void AWProjectWBFTHPG::initializeToVisNew(const VisBuffer2 &vb,
                                           std::shared_ptr<SIImageStore> imstore) {
 
-  Matrix<Float> tempWts;
+  Matrix<float> tempWts;
 
   if (!(imstore->forwardGrid()).get())
     throw(AipsError("FTMAchine::InitializeToVisNew error imagestore has no "
@@ -335,13 +335,13 @@ void AWProjectWBFTHPG::initializeToVisNew(const VisBuffer2 &vb,
   //  
   void AWProjectWBFTHPG::setupVBStore(VBStore& vbs,
 				 const VisBuffer2& vb, 
-				 const Matrix<Float>& imagingweight,
+				 const Matrix<float>& imagingweight,
 				 const Cube<Complex>& visData,
-				 const Matrix<Double>& uvw,
-				 const Cube<Int>& flagCube,
-				 const Vector<Double>& dphase,
-				 const Bool& dopsf,
-				 const Vector<Int>& /*gridShape*/)
+				 const Matrix<double>& uvw,
+				 const Cube<int>& flagCube,
+				 const Vector<double>& dphase,
+				 const bool& dopsf,
+				 const Vector<int>& /*gridShape*/)
   {
     vbs.vb_p = &vb;
     vbs.wbAWP_p=wbAWP_p;
@@ -377,7 +377,7 @@ void AWProjectWBFTHPG::initializeToVisNew(const VisBuffer2 &vb,
 
     vbs.rowFlag_p.reference(vb.flagRow());
     if(!usezero_p) 
-      for (Int rownr=0; rownr<vbs.nRow_p; rownr++) 
+      for (int rownr=0; rownr<vbs.nRow_p; rownr++) 
 	if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) vbs.rowFlag_p(rownr)=true;
 
     vbs.flagCube_p.resize(flagCube.shape());  vbs.flagCube_p = false; vbs.flagCube_p(flagCube!=0) = true;
@@ -410,11 +410,11 @@ void AWProjectWBFTHPG::initializeToVisNew(const VisBuffer2 &vb,
     CoordinateSystem cs=image->coordinates();
     uvScale.resize(3);
     uvScale=0.0;
-    uvScale(0)=Float(nx)*cs.increment()(0); 
-    uvScale(1)=Float(ny)*cs.increment()(1); 
-    uvScale(2)=Float(wConvSize)*abs(cs.increment()(0));
+    uvScale(0)=float(nx)*cs.increment()(0); 
+    uvScale(1)=float(ny)*cs.increment()(1); 
+    uvScale(2)=float(wConvSize)*abs(cs.increment()(0));
     
-    Int index= cs.findCoordinate(Coordinate::SPECTRAL);
+    int index= cs.findCoordinate(Coordinate::SPECTRAL);
     SpectralCoordinate spCS = cs.spectralCoordinate(index);
     imRefFreq_p = spCS.referenceValue()(0);
     double f1, f2;
@@ -428,7 +428,7 @@ void AWProjectWBFTHPG::initializeToVisNew(const VisBuffer2 &vb,
     
     if(gridder) delete gridder;
     gridder=0;
-    gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
+    gridder = new ConvolveGridder<double, Complex>(IPosition(2, nx, ny),
 						   uvScale, uvOffset,
 						   "SF");
     makingPSF = false;
@@ -445,23 +445,23 @@ void AWProjectWBFTHPG::initializeToVisNew(const VisBuffer2 &vb,
     ///////
 
     // we are not doing parallactiv angle here
-    Double painc=2*M_PI;
+    double painc=2*M_PI;
 
   if(awConvs_p.use_count()==0){
      String observatory=(vb.subtableColumns().observation()).telescopeName()(0);
     awConvs_p=std::make_shared<AWConvFuncHolder>((*image).coordinates(), nx, ny, 
-                   False, painc, observatory, convSampling);
+                   false, painc, observatory, convSampling);
     vi::VisibilityIterator2 *vi= const_cast<VisibilityIterator2 *>(vb.getVi());
     
     
-    std::vector<Double> freqs;
-    std::set<Int> fields;
-    std::vector<Double> pAs={0.0};
+    std::vector<double> freqs;
+    std::set<int> fields;
+    std::vector<double> pAs={0.0};
     //int validspw=-1;
-    Double maxW=0.0;
+    double maxW=0.0;
     for (vi->originChunks(); vi->moreChunks(); vi->nextChunk()) {
           for (vi->origin(); vi->more(); vi->next()) {
-              std::vector<Double> chunkfreq;
+              std::vector<double> chunkfreq;
               fields.insert(vb.fieldId()(0));
               //matchChannel(vb);
               //cerr << "MAX chanMap" << chanMap << endl;
@@ -502,15 +502,15 @@ void AWProjectWBFTHPG::initializeToVisNew(const VisBuffer2 &vb,
 
     if (nWPlanes_p == 0)
       nWPlanes_p = 1;
-    Vector<Double> wVals(nWPlanes_p,0);
+    Vector<double> wVals(nWPlanes_p,0);
     if(nWPlanes_p >1){
-      Double st=maxW/(Double(nWPlanes_p-1)*Double(nWPlanes_p-1));
+      double st=maxW/(double(nWPlanes_p-1)*double(nWPlanes_p-1));
       for (int k=0; k <nWPlanes_p; ++k)
-        wVals[k]=Double(k*k)*st;
+        wVals[k]=double(k*k)*st;
     }
     //cerr << "XXXXXINIT wVals " << wVals << endl;
     //cerr << "XXXXXfreqs " << Vector<Double>(freqs) << endl; 
-    (*awConvs_p).addConvFunc(Vector<Double>(freqs), wVals, 0.0);
+    (*awConvs_p).addConvFunc(Vector<double>(freqs), wVals, 0.0);
     /////TESTOO
    /*{
 		Vector<Double>pixW(wVals.nelements());
@@ -537,7 +537,7 @@ void AWProjectWBFTHPG::initializeToVisNew(const VisBuffer2 &vb,
   }
 }
  void AWProjectWBFTHPG::initializeToSky(ImageInterface<Complex>& iimage,
-				   Matrix<Float>& weight,
+				   Matrix<float>& weight,
 				   const VisBuffer2& vb)
   {
     LogIO log_l(LogOrigin("AWProjectWBFT2","initializeToSky[R&D]"));

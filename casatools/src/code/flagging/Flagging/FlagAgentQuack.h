@@ -39,13 +39,13 @@ class FlagAgentQuack : public FlagAgentBase {
 
 public:
 
-	FlagAgentQuack(FlagDataHandler *dh, casacore::Record config, casacore::Bool writePrivateFlagCube = false, casacore::Bool flag = true);
+	FlagAgentQuack(FlagDataHandler *dh, casacore::Record config, bool writePrivateFlagCube = false, bool flag = true);
 	~FlagAgentQuack();
 
 protected:
 
 	// Compute flags afor a given mapped visibility point
-	bool computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &flags, casacore::uInt row);
+	bool computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &flags, unsigned int row);
 
 	// Parse configuration parameters
 	void setAgentParameters(casacore::Record config);
@@ -53,9 +53,9 @@ protected:
 private:
 
 	/// casacore::Input parameters ///
-	casacore::Double quackinterval_p;
-	casacore::uShort quackmode_p;
-	casacore::Bool quackincrement_p;
+	double quackinterval_p;
+	unsigned short quackmode_p;
+	bool quackincrement_p;
 };
 
 

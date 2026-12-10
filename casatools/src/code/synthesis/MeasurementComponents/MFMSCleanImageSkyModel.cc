@@ -66,10 +66,10 @@ MFMSCleanImageSkyModel::MFMSCleanImageSkyModel()
 
 };
 
-MFMSCleanImageSkyModel::MFMSCleanImageSkyModel(const Int nscales, 
-					       const Int sln,
-					       const Int spm,
-                                               const Float inbias)
+MFMSCleanImageSkyModel::MFMSCleanImageSkyModel(const int nscales, 
+					       const int sln,
+					       const int spm,
+                                               const float inbias)
 : method_p(NSCALES), nscales_p(nscales), progress_p(0),
   stopLargeNegatives_p(sln), stopPointMode_p(spm),smallScaleBias_p(inbias)
 {
@@ -80,10 +80,10 @@ MFMSCleanImageSkyModel::MFMSCleanImageSkyModel(const Int nscales,
 
 };
 
-MFMSCleanImageSkyModel::MFMSCleanImageSkyModel(const Vector<Float>& userScaleSizes, 
-					       const Int sln,
-					       const Int spm,
-                                               const Float inbias)
+MFMSCleanImageSkyModel::MFMSCleanImageSkyModel(const Vector<float>& userScaleSizes, 
+					       const int sln,
+					       const int spm,
+                                               const float inbias)
 : method_p(USERVECTOR), userScaleSizes_p(userScaleSizes), progress_p(0),
   stopLargeNegatives_p(sln), stopPointMode_p(spm), smallScaleBias_p(inbias)
 {
@@ -101,12 +101,12 @@ MFMSCleanImageSkyModel::~MFMSCleanImageSkyModel()
   }
 
   if(componentList_p) delete componentList_p; componentList_p=0;
-  for (Int thismodel=0;thismodel<nmodels_p;thismodel++) {
+  for (int thismodel=0;thismodel<nmodels_p;thismodel++) {
     if(residualImage_p[thismodel]) delete residualImage_p[thismodel]; 
     residualImage_p[thismodel]=0;
     if(cimage_p[thismodel]) delete cimage_p[thismodel]; 
     cimage_p[thismodel]=0;
-    for(Int numXFR=0;numXFR<maxNumXFR_p;numXFR++) {
+    for(int numXFR=0;numXFR<maxNumXFR_p;numXFR++) {
       if(cxfr_p[thismodel*maxNumXFR_p+numXFR])
         delete cxfr_p[thismodel*maxNumXFR_p+numXFR];
       cxfr_p[thismodel*maxNumXFR_p+numXFR]=0;
@@ -127,7 +127,7 @@ MFMSCleanImageSkyModel::~MFMSCleanImageSkyModel()
 
 
 // Clean solver
-Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
+bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
 
   LogIO os(LogOrigin("MFMSCleanImageSkyModel","solve"));
   /*backed out for now
@@ -146,17 +146,17 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
     makeApproxPSFs(se);
   }
 
-  Int converged=true;
-  Int converging=0;
+  int converged=true;
+  int converging=0;
   
   // Validate PSFs for each field
-  Vector<Float> psfmax(numberOfModels()); psfmax=0.0;
-  Vector<Float> psfmin(numberOfModels()); psfmin=1.0;
-  Vector<Float> resmax(numberOfModels());
-  Vector<Float> resmin(numberOfModels());
+  Vector<float> psfmax(numberOfModels()); psfmax=0.0;
+  Vector<float> psfmin(numberOfModels()); psfmin=1.0;
+  Vector<float> resmax(numberOfModels());
+  Vector<float> resmin(numberOfModels());
 
-  Float maxSidelobe=0.0;
-  Int model;
+  float maxSidelobe=0.0;
+  int model;
   for (model=0;model<numberOfModels();model++) {
     if(isSolveable(model)) {
       IPosition blc(PSF(model).shape().nelements(), 0);
@@ -164,16 +164,16 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
       blc(2) = 0;  trc(2) = 0;
       blc(3) = 0;  trc(3) = 0;
 
-      SubImage<Float> subPSF;
-      Int k =0;
-      Int numchan= PSF(model).shape()(3);
+      SubImage<float> subPSF;
+      int k =0;
+      int numchan= PSF(model).shape()(3);
       //PSF of first non zero plane
       while(psfmax(model) < 0.1 && k< numchan){
         blc(3)= k;
 	trc(3)=k;
 	LCBox onePlane(blc, trc, PSF(model).shape());
 
-	subPSF=SubImage<Float> ( PSF(model), onePlane, true);
+	subPSF=SubImage<float> ( PSF(model), onePlane, true);
 	{
 	  LatticeExprNode node = max(subPSF);
 	  psfmax(model) = node.getFloat();
@@ -192,10 +192,10 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
   }
   os << LogIO::POST;
 	
-  Float absmax=threshold();
-  Block< Matrix<Int> > iterations(numberOfModels());
-  Int maxIterations=0;
-  Int oldMaxIterations=-1;
+  float absmax=threshold();
+  Block< Matrix<int> > iterations(numberOfModels());
+  int maxIterations=0;
+  int oldMaxIterations=-1;
     
   // Loop over major cycles
   /*if (displayProgress_p) {
@@ -207,9 +207,9 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
   Block<std::shared_ptr<ImageMSCleaner > > cleaner(numberOfModels());
   cleaner=0;
 
-  Int cycle=0;
-  Bool stop=false;
-  Bool lastCycleWriteModel=false;
+  int cycle=0;
+  bool stop=false;
+  bool lastCycleWriteModel=false;
 
   while(absmax>=threshold()&&maxIterations<numberIterations()&&!stop) {
 
@@ -221,14 +221,14 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
     // Make the residual images. We do an incremental update
     // for cycles after the first one. If we have only one
     // model then we use convolutions to speed the processing
-    Bool incremental(cycle>1);
+    bool incremental(cycle>1);
     if(modified_p){
       if (!incremental||(itsSubAlgorithm == "full")) {
 	
 	os << LogIO::NORMAL1    // Loglevel INFO
            << "Using visibility-subtraction for residual calculation"
 	   << LogIO::POST;
-	makeNewtonRaphsonStep(se, false, (numberIterations()<1)?true:False);
+	makeNewtonRaphsonStep(se, false, (numberIterations()<1)?true:false);
 	
       }
       else {
@@ -264,7 +264,7 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
     }
     else {
       // Calculate the threshold for this cycle. Add a safety factor
-      Float fudge = cycleFactor_p*maxSidelobe;
+      float fudge = cycleFactor_p*maxSidelobe;
       if (fudge > 0.8) fudge = 0.8;   // painfully slow!
       Quantity fThreshold(fudge*100, "%");
       Quantity aThreshold(threshold(), "Jy");
@@ -276,8 +276,8 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
       
       for (model=0;model<numberOfModels();model++) {
 
-	Int nchan=image(model).shape()(3);
-	Int npol=image(model).shape()(2);
+	int nchan=image(model).shape()(3);
+	int npol=image(model).shape()(2);
  
 	IPosition blcDirty(image(model).shape().nelements(), 0);
 	IPosition trcDirty(image(model).shape()-1);
@@ -298,9 +298,9 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
 	  
 	  // If mask exists, use it;
 	  // If not, use the fluxScale image to figure out
-	  Bool doMask = false;
-	  Bool mustDeleteMask = false;
-	  ImageInterface<Float> *maskPointer = 0;
+	  bool doMask = false;
+	  bool mustDeleteMask = false;
+	  ImageInterface<float> *maskPointer = 0;
 	  
 	  if (hasMask(model)) {
 	    doMask = true;
@@ -309,14 +309,14 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
 	    doMask = true;
 	    mustDeleteMask = true;
 	    
-	    maskPointer = new TempImage<Float> ( fluxScale(model).shape(),
+	    maskPointer = new TempImage<float> ( fluxScale(model).shape(),
 						 fluxScale(model).coordinates());
-	    maskPointer->copyData( (LatticeExpr<Float>)
+	    maskPointer->copyData( (LatticeExpr<float>)
 				   (iif( (fluxScale(model) > 0.0), 1.0, 0.0)) );
 	  }
 	  
 	  // Now clean each channel and each pol
-	  for (Int chan=0; chan<nchan; chan++) {
+	  for (int chan=0; chan<nchan; chan++) {
 	    if(psfmax(model)>0.0) {
 	      // We could keep a cleaner per channel but for the moment
 	      // we simply make a new one for each channel
@@ -330,9 +330,9 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
 	      trcDirty(3) = chan;
 	      blcDirty(2) = 0; trcDirty(2) = 0;
 	      LCBox firstPlane(blcDirty, trcDirty, image(model).shape());
-              SubImage<Float> subPSF( PSF(model), firstPlane);
+              SubImage<float> subPSF( PSF(model), firstPlane);
 	      
-	      for (Int pol=0; pol<npol; pol++) {
+	      for (int pol=0; pol<npol; pol++) {
 		blcDirty(2) = pol; trcDirty(2) = pol;
 		// The PSF should be the same for each polarization so we
 		// can use the existing cleaner (unlike the spectral case)
@@ -343,13 +343,13 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
 		}
 		LCBox onePlane(blcDirty, trcDirty, image(model).shape());
 		
-		SubImage<Float> subImage( image(model), onePlane, true);
-		SubImage<Float> subResid( residual(model), onePlane);
-		SubImage<Float> subDeltaImage( deltaImage(model), onePlane, true);
-		SubImage<Float>  subMask;
-		Bool skipThisPlane=false;
+		SubImage<float> subImage( image(model), onePlane, true);
+		SubImage<float> subResid( residual(model), onePlane);
+		SubImage<float> subDeltaImage( deltaImage(model), onePlane, true);
+		SubImage<float>  subMask;
+		bool skipThisPlane=false;
 		if (doMask) {
-		  subMask = SubImage<Float> ( *maskPointer, onePlane, true);
+		  subMask = SubImage<float> ( *maskPointer, onePlane, true);
 		  if(max(subMask).getFloat() <= 0.0){
 		    skipThisPlane=true;
 		  }
@@ -411,7 +411,7 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
 		     << LogIO::POST;
 		  modified_p=true;
 		  
-		  subImage.copyData( LatticeExpr<Float>( subImage + subDeltaImage));
+		  subImage.copyData( LatticeExpr<float>( subImage + subDeltaImage));
 		 
 		  if (cleaner[model]->queryStopPointMode()) {
 		    stop = true;		
@@ -448,7 +448,7 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
     os << LogIO::NORMAL    // Loglevel PROGRESS?
        << "Finalizing residual images for all fields" << LogIO::POST;
     makeNewtonRaphsonStep(se, false, true);
-    Float finalabsmax=maxField(resmax, resmin);
+    float finalabsmax=maxField(resmax, resmin);
     setNumberIterations(numberIterations()-maxIterations);
     converged=(finalabsmax < 1.05 * threshold());
     setThreshold(finalabsmax);
@@ -486,13 +486,13 @@ MFMSCleanImageSkyModel::getScales()
   }
   else {
     if (nscales_p <= 0) nscales_p = 1;
-    Vector<Float> scaleSizes(nscales_p);  
+    Vector<float> scaleSizes(nscales_p);  
     os << "Creating " << nscales_p << 
       " scales from powerlaw nscales method" << LogIO::POST;
     scaleSizes(0) = 0.0;
-    Float scaleInc = 2.0;
-    for(uInt scale = 1; scale < nscales_p; ++scale)
-      scaleSizes[scale] = scaleInc * pow(10.0, (Float(scale) - 2.0)/2.0);
+    float scaleInc = 2.0;
+    for(unsigned int scale = 1; scale < nscales_p; ++scale)
+      scaleSizes[scale] = scaleInc * pow(10.0, (float(scale) - 2.0)/2.0);
   
     //store the scales as user setscales..in case we need to reduce scales
     userScaleSizes_p.resize();
@@ -500,7 +500,7 @@ MFMSCleanImageSkyModel::getScales()
     method_p=USERVECTOR;
   }
 
-  for(uInt scale = 0; scale < userScaleSizes_p.nelements(); ++scale)
+  for(unsigned int scale = 0; scale < userScaleSizes_p.nelements(); ++scale)
     os << LogIO::NORMAL << 
       "scale " << scale+1 << " = " << userScaleSizes_p(scale)
        << " pixels"

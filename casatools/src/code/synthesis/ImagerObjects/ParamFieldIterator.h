@@ -37,7 +37,7 @@ class ParamFieldIterator
 	: public std::iterator<std::forward_iterator_tag, casacore::Record *, int> {
 	casacore::Record *record;
 	casacore::String prefix;
-	casacore::uInt field_index;
+	unsigned int field_index;
 
 public:
 	ParamFieldIterator()

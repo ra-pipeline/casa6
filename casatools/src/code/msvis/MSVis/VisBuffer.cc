@@ -103,7 +103,7 @@ VisBuffer & VisBuffer::operator=(const VisBuffer & other)
 }
 
 VisBuffer &
-VisBuffer::assign(const VisBuffer & other, Bool copy)
+VisBuffer::assign(const VisBuffer & other, bool copy)
 {
     if (not (other.visModelData_p == nullptr)) visModelData_p.reset(other.visModelData_p->clone());
 
@@ -142,7 +142,7 @@ VisBuffer::assign(const VisBuffer & other, Bool copy)
 }
 
 
-void VisBuffer::copyCoordInfo(const VisBuffer& other, Bool force)
+void VisBuffer::copyCoordInfo(const VisBuffer& other, bool force)
 {
   // Just do the nominally non-row-dep values
   cacheCopyNormal(arrayIdOK_p, other.arrayIdOK(), arrayId_p, other, &VisBuffer::arrayId, force);
@@ -156,7 +156,7 @@ void VisBuffer::copyCoordInfo(const VisBuffer& other, Bool force)
 }
 
 void
-VisBuffer::copyCache (const VisBuffer & other, Bool force)
+VisBuffer::copyCache (const VisBuffer & other, bool force)
 {
     // Copies cache status from the other VisBuffer and if the status is true
     // then the cached values are copied over from the other VisBuffer as well.
@@ -244,14 +244,14 @@ VisBuffer::operator-=(const VisBuffer & vb)
     // flagCategory?
 
     // do the subtraction, or'ing the flags
-    Int nRows = nRow ();
-    Int nChannels = nChannel ();
-    for (Int row = 0; row < nRows; row++) {
+    int nRows = nRow ();
+    int nChannels = nChannel ();
+    for (int row = 0; row < nRows; row++) {
         if (vb.flagRow()(row)) {
             flagRow_p(row) = true;
         }
         if (!flagRow_p(row)) {
-            for (Int chn = 0; chn < nChannels; chn++) {
+            for (int chn = 0; chn < nChannels; chn++) {
                 if (vb.flag()(chn, row)) {
                     flag_p(chn, row) = true;
                 }
@@ -297,13 +297,13 @@ void VisBuffer::validate()
     setAllCacheStatuses (true);
 }
 
-Int
+int
 VisBuffer::getOldMsId () const
 {
     return oldMSId_p;
 }
 
-String VisBuffer::msName(Bool stripPath) const{
+String VisBuffer::msName(bool stripPath) const{
   String name="";
   if(visIter_p != NULL){
     name=visIter_p->ms().antenna().tableName();
@@ -324,7 +324,7 @@ VisBuffer::getVisibilityIterator () const
     return visIter_p;
 }
 
-Matrix<Float> &
+Matrix<float> &
 VisBuffer::imagingWeight ()
 {
     static_cast<const VisBuffer *> (this) -> imagingWeight ();
@@ -332,7 +332,7 @@ VisBuffer::imagingWeight ()
     return imagingWeight_p;
 }
 
-const Matrix<Float> &
+const Matrix<float> &
 VisBuffer::imagingWeight () const
 {
     const VisImagingWeight & weightGenerator = getVisibilityIterator()->getImagingWeightGenerator ();
@@ -340,7 +340,7 @@ VisBuffer::imagingWeight () const
     return imagingWeight (weightGenerator);
 }
 
-const Matrix<Float> &
+const Matrix<float> &
 VisBuffer::imagingWeight (const VisImagingWeight & weightGenerator) const
 {
     if (imagingWeightOK_p){
@@ -353,17 +353,17 @@ VisBuffer::imagingWeight (const VisImagingWeight & weightGenerator) const
 
     // Extract data weights correctly [nchan,nrow]
     //   NB:  VB::weight() yields corr-,chan-indep row weights
-    Matrix<Float> wtm;
+    Matrix<float> wtm;
     if (weightSpectrum().nelements()==0) 
       wtm.reference(weight().reform(IPosition(2,1,nRow()))); // add degenerate chan axis
     else 
       weightGenerator.unPolChanWeight(wtm,weightSpectrum());  
 
-    Matrix<Bool> flagmat = flag ();
+    Matrix<bool> flagmat = flag ();
     imagingWeight_p.resize (flagmat.shape ());
 
-    Vector<Double> fvec;
-    Matrix<Double> uvwmat;
+    Vector<double> fvec;
+    Matrix<double> uvwmat;
 
     String type = weightGenerator.getType();
     if (weightGenerator.doFilter() || type == "uniform" || type == "radial"){
@@ -401,21 +401,21 @@ VisBuffer::imagingWeight (const VisImagingWeight & weightGenerator) const
 //    return imagingWeight ();
 //}
 
-Bool
+bool
 VisBuffer::newArrayId () const
 {
     CheckVisIter ();
     return visIter_p->newArrayId ();
 }
 
-Bool
+bool
 VisBuffer::newFieldId () const
 {
     CheckVisIter ();
     return visIter_p->newFieldId ();
 }
 
-Bool
+bool
 VisBuffer::newSpectralWindow () const
 {
     CheckVisIter ();
@@ -515,16 +515,16 @@ const Cube<Complex>& VisBuffer::dataCube(const MS::PredefinedColumns whichcol) c
 void VisBuffer::freqAverage()
 {
     Matrix<CStokesVector> newVisibility(1, nRow());
-    Matrix<Bool> newFlag(1, nRow());
+    Matrix<bool> newFlag(1, nRow());
     newFlag = true;
-    Double newFrequency;
+    double newFrequency;
     newFrequency = 0;
-    Int nfreq = 0;
-    Int nChan = nChannel();
-    for (Int row = 0; row < nRow(); row++) {
+    int nfreq = 0;
+    int nChan = nChannel();
+    for (int row = 0; row < nRow(); row++) {
         if (!flagRow()(row)) {
-            Int n = 0;
-            for (Int chn = 0; chn < nChan; chn++) {
+            int n = 0;
+            for (int chn = 0; chn < nChan; chn++) {
                 if (!flag()(chn, row)) {
                     newVisibility(0, row) += visibility()(chn, row);
                     newFlag(0, row) = false;
@@ -543,7 +543,7 @@ void VisBuffer::freqAverage()
     }
     // Average frequency for this buffer (should really be row based)
     if (nfreq > 0) {
-        newFrequency /= Double(nfreq);
+        newFrequency /= double(nfreq);
     }
     nChannel_p = 1;
     flag_p.reference(newFlag);
@@ -566,21 +566,21 @@ void VisBuffer::freqAveCubes()
 
     Cube<Complex> newVisCube(csh);
     newVisCube = Complex(0.0);
-    Matrix<Bool> newFlag(1, nRow());
+    Matrix<bool> newFlag(1, nRow());
     newFlag = true;
-    Double newFrequency;
+    double newFrequency;
     newFrequency = 0;
-    Int nfreq = 0;
-    Int nChan = nChannel();
-    Int nCor = nCorr();
-    for (Int row = 0; row < nRow(); row++) {
+    int nfreq = 0;
+    int nChan = nChannel();
+    int nCor = nCorr();
+    for (int row = 0; row < nRow(); row++) {
         if (!flagRow()(row)) {
-            Int n = 0;
-            for (Int chn = 0; chn < nChan; chn++) {
+            int n = 0;
+            for (int chn = 0; chn < nChan; chn++) {
                 if (!flag()(chn, row)) {
                     newFlag(0, row) = false;
                     newFrequency += frequency()(chn);
-                    for (Int cor = 0; cor < nCor; cor++) {
+                    for (int cor = 0; cor < nCor; cor++) {
                         newVisCube(cor, 0, row) += visCube()(cor, chn, row);
                     }
                     n++;
@@ -619,14 +619,14 @@ void VisBuffer::freqAveCubes()
 
         Cube<Complex> newModelVisCube(csh);
         newModelVisCube = Complex(0.0);
-        for (Int row = 0; row < nRow(); row++) {
+        for (int row = 0; row < nRow(); row++) {
             if (!flagRow()(row)) {
-                Int n = 0;
-                for (Int chn = 0; chn < nChan; chn++) {
+                int n = 0;
+                for (int chn = 0; chn < nChan; chn++) {
                     if (!flag()(chn, row)) {
 
                         n++;
-                        for (Int cor = 0; cor < nCor; cor++) {
+                        for (int cor = 0; cor < nCor; cor++) {
                             newModelVisCube(cor, 0, row) += modelVisCube()(cor, chn, row);
                         }
 
@@ -663,7 +663,7 @@ void VisBuffer::freqAveCubes()
     //  (Strictly, this should really be row based, but doing this
     //   average here suggests frequency precision isn't so important)
     if (nfreq > 0) {
-        newFrequency /= Double(nfreq);
+        newFrequency /= double(nfreq);
     }
     nChannel_p = 1;
     frequency_p.resize(1);
@@ -696,8 +696,8 @@ void VisBuffer::formStokes()
 }
 
 void
-VisBuffer::lsrFrequency(const Int & spw, Vector<Double>& freq, Bool & convert,
-			const Bool ignoreconv) const
+VisBuffer::lsrFrequency(const int & spw, Vector<double>& freq, bool & convert,
+			const bool ignoreconv) const
 {
     CheckVisIter ();
     visIter_p->lsrFrequency(spw, freq, convert, ignoreconv);
@@ -726,12 +726,12 @@ void VisBuffer::formStokesWeightandFlag()
             c = Slice(3, 1, 1); // V
         }
 
-        Matrix<Float> newWtMat(weightMat_p.shape());
+        Matrix<float> newWtMat(weightMat_p.shape());
         newWtMat(a, all) = newWtMat(d, all) = (weightMat_p(pp, all) + weightMat_p(qq, all));
         newWtMat(b, all) = newWtMat(c, all) = (weightMat_p(pq, all) + weightMat_p(qp, all));
         weightMat_p.reference(newWtMat);
 
-        Cube<Bool> newFlagCube(flagCube_p.shape());
+        Cube<bool> newFlagCube(flagCube_p.shape());
         newFlagCube(a, all, all) = newFlagCube(d, all, all) = (flagCube_p(pp, all, all) | flagCube_p(qq, all, all));
         newFlagCube(b, all, all) = newFlagCube(c, all, all) = (flagCube_p(pq, all, all) | flagCube_p(qp, all, all));
         flagCube_p.reference(newFlagCube);
@@ -749,11 +749,11 @@ void VisBuffer::formStokesWeightandFlag()
         Slice pp(0, 1, 1), qq(1, 1, 1);
         Slice a(0, 1, 1), d(1, 1, 1);
 
-        Matrix<Float> newWtMat(weightMat_p.shape());
+        Matrix<float> newWtMat(weightMat_p.shape());
         newWtMat(a, all) = newWtMat(d, all) = weightMat_p(pp, all) + weightMat_p(qq, all);
         weightMat_p.reference(newWtMat);
 
-        Cube<Bool> newFlagCube(flagCube_p.shape());
+        Cube<bool> newFlagCube(flagCube_p.shape());
         newFlagCube(a, all, all) = newFlagCube(d, all, all) = flagCube_p(pp, all, all) | flagCube_p(qq, all, all);
         flagCube_p.reference(newFlagCube);
 
@@ -832,9 +832,9 @@ void VisBuffer::formStokes(Cube<Complex>& vis)
     }
 }
 
-void VisBuffer::formStokes(Cube<Float>& fcube)
+void VisBuffer::formStokes(Cube<float>& fcube)
 {
-    Cube<Float> newfcube(fcube.shape());
+    Cube<float> newfcube(fcube.shape());
     newfcube.set(0.0);
     Slice all = Slice();
 
@@ -865,7 +865,7 @@ void VisBuffer::formStokes(Cube<Float>& fcube)
         newfcube(c, all, all) = (fcube(pq, all, all) - fcube(qp, all, all));
 
         // The cast is necessary to stop the compiler from promoting it to a Complex.
-        newfcube *= static_cast<Float>(0.5);
+        newfcube *= static_cast<float>(0.5);
 
         fcube.reference(newfcube);
 
@@ -880,7 +880,7 @@ void VisBuffer::formStokes(Cube<Float>& fcube)
         newfcube(d, all, all) = (fcube(pp, all, all) - fcube(qq, all, all)); //  V / Q
 
         // The cast is necessary to stop the compiler from promoting it to a Complex.
-        newfcube *= static_cast<Float>(0.5);
+        newfcube *= static_cast<float>(0.5);
 
         fcube.reference(newfcube);
 
@@ -897,7 +897,7 @@ void VisBuffer::formStokes(Cube<Float>& fcube)
     }
 }
 
-void VisBuffer::channelAve(const Matrix<Int>& chanavebounds,Bool calmode)
+void VisBuffer::channelAve(const Matrix<int>& chanavebounds,bool calmode)
 {
 
     // TBD:
@@ -916,17 +916,17 @@ void VisBuffer::channelAve(const Matrix<Int>& chanavebounds,Bool calmode)
 
         // Examine chanAveBounds_p for consistency, detect nChanAve
         //   TBD: improve actual examination...
-        Int nChanAve = abs(chanAveBounds_p(0,1)-chanAveBounds_p(0,0))+1;
+        int nChanAve = abs(chanAveBounds_p(0,1)-chanAveBounds_p(0,0))+1;
         nChanAve = max(1,nChanAve);  // ensure >0
 
-        Int nChanOut(chanAveBounds_p.nrow());
-        Vector<Int> chans(channel()); // Ensure channels pre-filled
+        int nChanOut(chanAveBounds_p.nrow());
+        Vector<int> chans(channel()); // Ensure channels pre-filled
 
         // Row weight and sigma currently refer to the number of channels in the
         // MS, regardless of any selection.
         //Int nAllChan0 = visIter_p->msColumns().spectralWindow().numChan()(spectralWindow());
 
-        const Bool doWtSp(visIter_p->existsWeightSpectrum());
+        const bool doWtSp(visIter_p->existsWeightSpectrum());
 
         // Apply averaging to whatever data is present
         if (visCubeOK_p)          chanAveVisCube(visCube(),nChanOut);
@@ -934,20 +934,20 @@ void VisBuffer::channelAve(const Matrix<Int>& chanavebounds,Bool calmode)
         if (correctedVisCubeOK_p) chanAveVisCube(correctedVisCube(),nChanOut);
         if (floatDataCubeOK_p)    chanAveVisCube(floatDataCube(), nChanOut);
 
-        uInt nCor = nCorr();
-        uInt nrows = nRow();
-        Matrix<Float> rowWtFac(nCor, nrows);
+        unsigned int nCor = nCorr();
+        unsigned int nrows = nRow();
+        Matrix<float> rowWtFac(nCor, nrows);
 
-        uInt nch = flagCube().shape()(1);   // # of selected channels
+        unsigned int nch = flagCube().shape()(1);   // # of selected channels
         //Double selChanFac;
 
         if(doWtSp){                                    // Get the total weight spectrum
-            const Cube<Float>& wtsp(weightSpectrum());   // while it is unaveraged.
+            const Cube<float>& wtsp(weightSpectrum());   // while it is unaveraged.
 
-            for(uInt row = 0; row < nrows; ++row){
-                for(uInt icor = 0; icor < nCor; ++icor){
+            for(unsigned int row = 0; row < nrows; ++row){
+                for(unsigned int icor = 0; icor < nCor; ++icor){
                     rowWtFac(icor, row) = 0.0;
-                    for(uInt ichan = 0; ichan < nch; ++ichan)
+                    for(unsigned int ichan = 0; ichan < nch; ++ichan)
                         // Presumably the input row weight was set without taking flagging
                         // into account.
                         rowWtFac(icor, row) += wtsp(icor, ichan, row);
@@ -966,14 +966,14 @@ void VisBuffer::channelAve(const Matrix<Int>& chanavebounds,Bool calmode)
         // Collapse the frequency values themselves, and count the number of
         // selected channels.
         // TBD: move this up to bounds calculation loop?
-        Vector<Double> newFreq(nChanOut,0.0);
-        Vector<Int> newChan(nChanOut,0);
+        Vector<double> newFreq(nChanOut,0.0);
+        Vector<int> newChan(nChanOut,0);
         frequency(); // Ensure frequencies pre-filled
-        Int nChan0(chans.nelements());
-        Int ichan=0;
-        Int totn = 0;
-        for(Int ochan = 0; ochan < nChanOut; ++ochan){
-            Int n = 0;
+        int nChan0(chans.nelements());
+        int ichan=0;
+        int totn = 0;
+        for(int ochan = 0; ochan < nChanOut; ++ochan){
+            int n = 0;
 
             while(chans[ichan] >= chanAveBounds_p(ochan, 0) &&
                     chans[ichan] <= chanAveBounds_p(ochan, 1) &&
@@ -996,15 +996,15 @@ void VisBuffer::channelAve(const Matrix<Int>& chanavebounds,Bool calmode)
 
         if(doWtSp){
             // chanAccCube(weightSpectrum(), nChanOut); already done.
-            const Cube<Float>& wtsp(weightSpectrum());
+            const Cube<float>& wtsp(weightSpectrum());
 
-            for(uInt row = 0; row < nrows; ++row){
-                for(uInt icor = 0; icor < nCor; ++icor){
-                    Float totwtsp = rowWtFac(icor, row);
+            for(unsigned int row = 0; row < nrows; ++row){
+                for(unsigned int icor = 0; icor < nCor; ++icor){
+                    float totwtsp = rowWtFac(icor, row);
 
                     rowWtFac(icor, row) = 0.0;
-                    for(Int ochan = 0; ochan < nChanOut; ++ochan){
-                        Float oswt = wtsp(icor, ochan, row);       // output spectral
+                    for(int ochan = 0; ochan < nChanOut; ++ochan){
+                        float oswt = wtsp(icor, ochan, row);       // output spectral
                         // weight
                         if(oswt > 0.0)
                             rowWtFac(icor, row) += oswt;
@@ -1021,8 +1021,8 @@ void VisBuffer::channelAve(const Matrix<Int>& chanavebounds,Bool calmode)
         // weightSpectrum, we can't get at the unselected channel weights.
         //Float selChanFac = static_cast<Float>(totn) / nAllChan0;
 
-        for(uInt row = 0; row < nrows; ++row){
-            for(uInt icor = 0; icor < nCor; ++icor){
+        for(unsigned int row = 0; row < nrows; ++row){
+            for(unsigned int icor = 0; icor < nCor; ++icor){
                 // Float rwfcr = rowWtFac(icor, row);
 
                 if (calmode) {
@@ -1047,21 +1047,21 @@ void VisBuffer::channelAve(const Matrix<Int>& chanavebounds,Bool calmode)
 
                     if (visCubeOK_p || floatDataCubeOK_p) {
                         // update sigmaMat by inverse sqrt of number of channels averaged
-                        sigmaMat()(icor,row) /= sqrt(Double(nChanAve));   // nChanAve>0 already ensured
+                        sigmaMat()(icor,row) /= sqrt(double(nChanAve));   // nChanAve>0 already ensured
 
                         if (!correctedVisCubeOK_p) {
                             // calc weightMat from sigmaMat
-                            Float &s= sigmaMat()(icor,row);
+                            float &s= sigmaMat()(icor,row);
                             weightMat()(icor,row)= (s>0.0 ? 1./square(s) : FLT_EPSILON);
                         }
                     }
 
                     if (correctedVisCubeOK_p || modelVisCubeOK_p) {
                         // update weightMat
-                        weightMat()(icor,row)*=Double(nChanAve);
+                        weightMat()(icor,row)*=double(nChanAve);
                         if (!visCubeOK_p) {
                             // calc sigmaMat from weightMat
-                            Float &w = weightMat()(icor,row);
+                            float &w = weightMat()(icor,row);
                             sigmaMat()(icor,row)= ( w>0.0 ? 1./sqrt(w) : FLT_MAX );
                         }
                     }
@@ -1076,11 +1076,11 @@ void VisBuffer::channelAve(const Matrix<Int>& chanavebounds,Bool calmode)
 
 }
 
-void VisBuffer::chanAveFlagCube(Cube<Bool>& flagcube, Int nChanOut,
-                                const Bool restoreWeightSpectrum)
+void VisBuffer::chanAveFlagCube(Cube<bool>& flagcube, int nChanOut,
+                                const bool restoreWeightSpectrum)
 {
   IPosition csh(flagcube.shape());
-  Int nChan0 = csh(1);
+  int nChan0 = csh(1);
   csh(1) = nChanOut;
 
   if(nChan0 < nChanOut)
@@ -1090,29 +1090,29 @@ void VisBuffer::chanAveFlagCube(Cube<Bool>& flagcube, Int nChanOut,
     throw(AipsError("Can't average " + String(1, nChan0) + " channels to " +
                     String(1, nChanOut) + " channels!"));
 
-  Vector<Int>& chans(channel());
+  Vector<int>& chans(channel());
   if(nChan0 == nChanOut && chans.nelements() > 0 && chans[0] == 0)
     return;    // No-op.
 
-  Cube<Bool> newFlag(csh);
+  Cube<bool> newFlag(csh);
   newFlag = true;
 
-  const Bool doWtSp(visIter_p->existsWeightSpectrum());
+  const bool doWtSp(visIter_p->existsWeightSpectrum());
 
   // weightSpectrum could be either averaged or unaveraged.  Choose averaged.
   if(doWtSp && weightSpectrum().shape()[1] > nChanOut)
     chanAccCube(weightSpectrum(), nChanOut);
 
-  Int nCor = nCorr();
-  Int ichan;
-  for (Int row=0; row<nRow(); row++) {
+  int nCor = nCorr();
+  int ichan;
+  for (int row=0; row<nRow(); row++) {
     if (!flagRow()(row)) {
       ichan = 0;
-      for (Int ochan = 0; ochan < nChanOut; ++ochan) {
+      for (int ochan = 0; ochan < nChanOut; ++ochan) {
 	while (chans[ichan] >= chanAveBounds_p(ochan, 0) &&
 	       chans[ichan] <= chanAveBounds_p(ochan, 1) &&
 	       ichan < nChan0) {
-	  for(Int icor = 0; icor < nCor; ++icor){
+	  for(int icor = 0; icor < nCor; ++icor){
 	    if(!flagcube(icor, ichan, row)) 
 	      newFlag(icor, ochan, row) = false;
           }
@@ -1128,13 +1128,13 @@ void VisBuffer::chanAveFlagCube(Cube<Bool>& flagcube, Int nChanOut,
     fillWeightSpectrum();
 }
 
-void VisBuffer::chanAveFlagCategory(Array<Bool>& flagcat, const Int nChanOut)
+void VisBuffer::chanAveFlagCategory(Array<bool>& flagcat, const int nChanOut)
 {
   if(flagcat.nelements() == 0)      // Averaging a degenerate Array is fast,
     return;                         // and avoids the conformance check below.
 
   IPosition csh(flagcat.shape());
-  Int nChan0 = csh(1);
+  int nChan0 = csh(1);
   csh(1) = nChanOut;
 
   if(nChan0 < nChanOut)
@@ -1144,24 +1144,24 @@ void VisBuffer::chanAveFlagCategory(Array<Bool>& flagcat, const Int nChanOut)
     throw(AipsError("Can't average " + String(1, nChan0) + " channels to " +
                     String(1, nChanOut) + " channels!"));
 
-  Vector<Int>& chans(channel());
+  Vector<int>& chans(channel());
   if(nChan0 == nChanOut && chans.nelements() > 0 && chans[0] == 0)
     return;    // No-op.
 
-  Array<Bool> newFC(csh);
+  Array<bool> newFC(csh);
   newFC = true;
 
-  Int nCor = nCorr();
-  Int nCat = csh(2);
-  Int ichan;
-  for(Int row = 0; row < nRow(); ++row){
+  int nCor = nCorr();
+  int nCat = csh(2);
+  int ichan;
+  for(int row = 0; row < nRow(); ++row){
     ichan = 0;
-    for(Int ochan = 0; ochan < nChanOut; ++ochan){
+    for(int ochan = 0; ochan < nChanOut; ++ochan){
       while(chans[ichan] >= chanAveBounds_p(ochan, 0) &&
             chans[ichan] <= chanAveBounds_p(ochan, 1) &&
             ichan < nChan0) {
-        for(Int icor = 0; icor < nCor; ++icor){
-          for(Int icat = 0; icat < nCat; ++icat){
+        for(int icor = 0; icor < nCor; ++icor){
+          for(int icat = 0; icat < nCat; ++icat){
             if(!flagcat(IPosition(4, icor, ichan, icat, row))) 
               newFC(IPosition(4, icor, ochan, icat, row)) = false;
           }
@@ -1200,8 +1200,8 @@ void VisBuffer::sortCorr()
     {
       weightMat();    // (ensures it is filled)
 
-      Vector<Float> wtmp(nRow());
-      Vector<Float> w1, w2, w3;
+      Vector<float> wtmp(nRow());
+      Vector<float> w1, w2, w3;
       IPosition wblc(2, 0, 0), wtrc(2, 0, nRow() - 1), vec(1, nRow());
 
       wblc(0) = wtrc(0) = 1;
@@ -1264,8 +1264,8 @@ void VisBuffer::sortCorr()
     }
     // Do floatDataCube if present
     if (floatDataCubeOK_p && floatDataCube_p.nelements() > 0) {
-      Matrix<Float> tmp(nChannel(), nRow());
-      Matrix<Float> p1, p2, p3;
+      Matrix<float> tmp(nChannel(), nRow());
+      Matrix<float> p1, p2, p3;
 
       blc(0) = trc(0) = 1;
       p1.reference(floatDataCube_p(blc, trc).reform(mat));
@@ -1304,8 +1304,8 @@ void VisBuffer::unSortCorr()
 
     // First, do weights
     {
-      Vector<Float> wtmp(nRow());
-      Vector<Float> w1, w2, w3;
+      Vector<float> wtmp(nRow());
+      Vector<float> w1, w2, w3;
       IPosition wblc(1, 0, 0), wtrc(3, 0, nRow() - 1), vec(1, nRow());
 
       wblc(0) = wtrc(0) = 1;
@@ -1367,8 +1367,8 @@ void VisBuffer::unSortCorr()
     }
     // Do floatDataCube if present
     if (floatDataCubeOK_p && floatDataCube_p.nelements() > 0) {
-      Matrix<Float> tmp(nChannel(), nRow());
-      Matrix<Float> p1, p2, p3;
+      Matrix<float> tmp(nChannel(), nRow());
+      Matrix<float> p1, p2, p3;
 
       blc(0) = trc(0) = 1;
       p1.reference(floatDataCube_p(blc, trc).reform(mat));
@@ -1388,9 +1388,9 @@ void VisBuffer::unSortCorr()
 
 }
 
-Bool VisBuffer::nonCanonCorr()
+bool VisBuffer::nonCanonCorr()
 {
-  Vector<Int>& corrs(corrType());
+  Vector<int>& corrs(corrType());
   // Only a meaningful question is all 4 corrs present
   if (corrs.nelements() == 4)
     // (assumes corrs(0) is RR or XX)
@@ -1412,14 +1412,14 @@ void VisBuffer::resetWeightMat()
   IPosition ip(sigmaMat_p.shape());
   weightMat_p.resize(ip);
 
-  Int nPol(ip(0));
-  Int nRow(ip(1));
+  int nPol(ip(0));
+  int nRow(ip(1));
 
   // Weight is inverse square of sigma (or zero[?])
-  Float * w = weightMat_p.data();
-  Float * s = sigmaMat_p.data();
-  for (Int irow = 0; irow < nRow; ++irow)
-    for (Int ipol = 0; ipol < nPol; ++ipol, ++w, ++s)
+  float * w = weightMat_p.data();
+  float * s = sigmaMat_p.data();
+  for (int irow = 0; irow < nRow; ++irow)
+    for (int ipol = 0; ipol < nPol; ++ipol, ++w, ++s)
       if (*s > 0.0f) {
         *w = 1.0f / square(*s);
       } else {
@@ -1439,31 +1439,31 @@ void VisBuffer::resetWeightMat()
 
 
 // Rotate visibility phase for phase center offsets
-void VisBuffer::phaseCenterShift(const Vector<Double>& phase)
+void VisBuffer::phaseCenterShift(const Vector<double>& phase)
 {
 
-  AlwaysAssert(static_cast<Int>(phase.nelements()) == nRow(), AipsError);
+  AlwaysAssert(static_cast<int>(phase.nelements()) == nRow(), AipsError);
 
   // phase is in metres 
   // phase*(-2*pi*f/c) gives phase for the channel of the given baseline in radian
   //   sign convention will _correct_ data
 
-  Vector<Double> freq(frequency());
-  Double ph, udx;
+  Vector<double> freq(frequency());
+  double ph, udx;
   Complex cph;
 
-  for (Int irow = 0; irow < nRow(); ++irow){
+  for (int irow = 0; irow < nRow(); ++irow){
 
     udx = phase(irow) * -2.0 * M_PI/C::c; // in radian/Hz
 
-    for (Int ichn = 0; ichn < nChannel(); ++ichn) {
+    for (int ichn = 0; ichn < nChannel(); ++ichn) {
       // Calculate the Complex factor for this row and channel
       ph = udx * freq(ichn);
 
       if(ph!=0.){
 	cph = Complex(cos(ph), sin(ph));
 	// Shift each correlation:
-	for (Int icor = 0; icor < nCorr(); ++icor) {
+	for (int icor = 0; icor < nCorr(); ++icor) {
 	  if (visCubeOK_p) {
 	    visCube_p(icor, ichn, irow) *= cph;
 	  }
@@ -1483,7 +1483,7 @@ void VisBuffer::phaseCenterShift(const Vector<Double>& phase)
 }
 
 // Rotate visibility phase for phase center offsets
-void VisBuffer::phaseCenterShift(Double dx, Double dy)
+void VisBuffer::phaseCenterShift(double dx, double dy)
 {
 
   // no-op if no net shift
@@ -1496,9 +1496,9 @@ void VisBuffer::phaseCenterShift(Double dx, Double dy)
   dy *= (M_PI / 180.0 / 3600.0);
 
   // Extra path as fraction of U and V
-  Vector<Double> udx;
+  Vector<double> udx;
   udx = uvwMat().row(0);
-  Vector<Double> vdy;
+  Vector<double> vdy;
   vdy = uvwMat().row(1);
   udx *= dx;  // in m
   vdy *= dy;
@@ -1513,7 +1513,7 @@ void VisBuffer::phaseCenterShift(Double dx, Double dy)
 
 
 // Divide visCube by modelVisCube
-void VisBuffer::normalize(const Bool & /* phaseOnly */)
+void VisBuffer::normalize(const bool & /* phaseOnly */)
 {
 
   // NB: phase-only now handled by SolvableVisCal
@@ -1529,23 +1529,23 @@ void VisBuffer::normalize(const Bool & /* phaseOnly */)
 
     //    cout << "Normalizing!----------------------------" << endl;
 
-    Int nCor = nCorr();
+    int nCor = nCorr();
 
     // Amplitude data
-    Float amp(1.0);
-    Vector<Float> ampCorr(nCor);
-    Vector<Int> n(nCor);
+    float amp(1.0);
+    Vector<float> ampCorr(nCor);
+    Vector<int> n(nCor);
 
-    Bool * flR = flagRow().data();
-    Bool * fl = flag().data();
+    bool * flR = flagRow().data();
+    bool * fl = flag().data();
 
-    for (Int irow = 0; irow < nRow(); irow++, flR++) {
+    for (int irow = 0; irow < nRow(); irow++, flR++) {
       if (!*flR) {
         ampCorr = 0.0f;
         n = 0;
-        for (Int ich = 0; ich < nChannel(); ich++, fl++) {
+        for (int ich = 0; ich < nChannel(); ich++, fl++) {
           if (!*fl) {
-            for (Int icorr = 0; icorr < nCor; icorr++) {
+            for (int icorr = 0; icorr < nCor; icorr++) {
               amp = abs(modelVisCube_p(icorr, ich, irow));
               if (amp > 0.0f) {
                 visCube_p(icorr, ich, irow) = Complex( DComplex(visCube_p(icorr, ich, irow)) /
@@ -1563,9 +1563,9 @@ void VisBuffer::normalize(const Bool & /* phaseOnly */)
           }
         }
 
-        for (Int icorr = 0; icorr < nCor; icorr++) {
+        for (int icorr = 0; icorr < nCor; icorr++) {
           if (n(icorr) > 0) {
-            weightMat_p(icorr, irow) *= square(ampCorr(icorr) / Float(n(icorr)));
+            weightMat_p(icorr, irow) *= square(ampCorr(icorr) / float(n(icorr)));
           } else {
             weightMat_p(icorr, irow) = 0.0f;
           }
@@ -1584,88 +1584,88 @@ void VisBuffer::normalize(const Bool & /* phaseOnly */)
   }
 }
 
-Vector<Int> VisBuffer::vecIntRange(const MSCalEnums::colDef & calEnum) const
+Vector<int> VisBuffer::vecIntRange(const MSCalEnums::colDef & calEnum) const
 {
   // Return a column range for a generic integer column as
   // identified by the enum specification in class MSCalEnums
 
   // Prepare the flag column masking
   LogicalArray mask(!flagRow());
-  MaskedArray<Int>* maskArray;
+  MaskedArray<int>* maskArray;
 
   // A dummy vector for columns not yet supported (returns a value of [-1]);
-  Vector<Int> nullIndex(antenna1().shape(), -1);
+  Vector<int> nullIndex(antenna1().shape(), -1);
 
   switch (calEnum) {
     // ANTENNA1
   case MSC::ANTENNA1: {
-    maskArray = new MaskedArray<Int>(antenna1(), mask);
+    maskArray = new MaskedArray<int>(antenna1(), mask);
     break;
   };
     // ANTENNA2
   case MSC::ANTENNA2: {
-    maskArray = new MaskedArray<Int>(antenna2(), mask);
+    maskArray = new MaskedArray<int>(antenna2(), mask);
     break;
   };
     // FEED1
   case MSC::FEED1: {
-    maskArray = new MaskedArray<Int>(feed1(), mask);
+    maskArray = new MaskedArray<int>(feed1(), mask);
     break;
   };
     // FIELD_ID
   case MSC::FIELD_ID: {
-    Vector<Int> fieldIdVec(antenna1().shape(), fieldId());
-    maskArray = new MaskedArray<Int>(fieldIdVec, mask);
+    Vector<int> fieldIdVec(antenna1().shape(), fieldId());
+    maskArray = new MaskedArray<int>(fieldIdVec, mask);
     break;
   };
     // ARRAY_ID
   case MSC::ARRAY_ID: {
-    maskArray = new MaskedArray<Int>(nullIndex, mask);
+    maskArray = new MaskedArray<int>(nullIndex, mask);
     break;
   };
     // OBSERVATION_ID
   case MSC::OBSERVATION_ID: {
-    maskArray = new MaskedArray<Int>(nullIndex, mask);
+    maskArray = new MaskedArray<int>(nullIndex, mask);
     break;
   };
     // SCAN_NUMBER
   case MSC::SCAN_NUMBER: {
-    maskArray = new MaskedArray<Int>(nullIndex, mask);
+    maskArray = new MaskedArray<int>(nullIndex, mask);
     break;
   };
     // PROCESSOR_ID
   case MSC::PROCESSOR_ID: {
-    maskArray = new MaskedArray<Int>(nullIndex, mask);
+    maskArray = new MaskedArray<int>(nullIndex, mask);
     break;
   };
     // PHASE_ID
   case MSC::PHASE_ID: {
-    maskArray = new MaskedArray<Int>(nullIndex, mask);
+    maskArray = new MaskedArray<int>(nullIndex, mask);
     break;
   };
     // STATE_ID
   case MSC::STATE_ID: {
-    maskArray = new MaskedArray<Int>(nullIndex, mask);
+    maskArray = new MaskedArray<int>(nullIndex, mask);
     break;
   };
     // PULSAR_BIN
   case MSC::PULSAR_BIN: {
-    maskArray = new MaskedArray<Int>(nullIndex, mask);
+    maskArray = new MaskedArray<int>(nullIndex, mask);
     break;
   };
     // PULSAR_GATE_ID
   case MSC::PULSAR_GATE_ID: {
-    maskArray = new MaskedArray<Int>(nullIndex, mask);
+    maskArray = new MaskedArray<int>(nullIndex, mask);
     break;
   };
     // FREQ_GROUP
   case MSC::FREQ_GROUP: {
-    maskArray = new MaskedArray<Int>(nullIndex, mask);
+    maskArray = new MaskedArray<int>(nullIndex, mask);
     break;
   };
     // CALIBRATION_GROUP
   case MSC::CALIBRATION_GROUP: {
-    maskArray = new MaskedArray<Int>(nullIndex, mask);
+    maskArray = new MaskedArray<int>(nullIndex, mask);
     break;
   };
 
@@ -1675,7 +1675,7 @@ Vector<Int> VisBuffer::vecIntRange(const MSCalEnums::colDef & calEnum) const
   };
 
   // Return only unique indices
-  Vector<Int> retval = unique(maskArray->getCompressedArray());
+  Vector<int> retval = unique(maskArray->getCompressedArray());
   if (maskArray) {
     delete(maskArray);
   }
@@ -1683,20 +1683,20 @@ Vector<Int> VisBuffer::vecIntRange(const MSCalEnums::colDef & calEnum) const
   return retval;
 };
 
-Vector<Int> VisBuffer::antIdRange() const
+Vector<int> VisBuffer::antIdRange() const
 {
   // Return a column range for ANTENNA_ID, including the
   // union of the ANTENNA1 and ANTENNA2 columns indices
 
-  Vector<Int> ant1 = vecIntRange(MSC::ANTENNA1);
-  Vector<Int> ant2 = vecIntRange(MSC::ANTENNA2);
-  Vector<Int> ant12 = concatenateArray(ant1, ant2);
+  Vector<int> ant1 = vecIntRange(MSC::ANTENNA1);
+  Vector<int> ant2 = vecIntRange(MSC::ANTENNA2);
+  Vector<int> ant12 = concatenateArray(ant1, ant2);
 
   // Return only unique index values
   return unique(ant12);
 };
 
-Bool VisBuffer::timeRange(MEpoch & rTime, MVEpoch & rTimeEP,
+bool VisBuffer::timeRange(MEpoch & rTime, MVEpoch & rTimeEP,
                           MVEpoch & rInterval) const
 {
   // Return the time range of data in the vis buffer
@@ -1704,14 +1704,14 @@ Bool VisBuffer::timeRange(MEpoch & rTime, MVEpoch & rTimeEP,
   // interval information for now)
 
   // Initialization
-  Bool retval = false;
+  bool retval = false;
 
   if (nRow() > 0) {
     retval = true;
     LogicalArray mask(!flagRow());
-    MaskedArray<Double> maskTime(time(), mask);
-    Double minTime = min(maskTime);
-    Double maxTime = max(maskTime);
+    MaskedArray<double> maskTime(time(), mask);
+    double minTime = min(maskTime);
+    double maxTime = max(maskTime);
     // Mean time
     rTime = MEpoch(Quantity((minTime + maxTime) / 2, "s"));
     // Extra precision time is always null for now
@@ -1735,7 +1735,7 @@ Vector<casacore::rownr_t>& VisBuffer::rowIds()
 
 
 void
-VisBuffer::updateCoordInfo(const VisBuffer * vb, const  Bool dirDependent )
+VisBuffer::updateCoordInfo(const VisBuffer * vb, const  bool dirDependent )
 {
     updateCoord (vb, vb->antenna1OK (), & VisBuffer::antenna1, antenna1_p, antenna1OK_p);
     updateCoord (vb, vb->antenna2OK (), & VisBuffer::antenna2, antenna2_p, antenna2OK_p);
@@ -1792,7 +1792,7 @@ void VisBuffer::setModelVisCube(const Cube<Complex>& vis)
   modelVisCubeOK_p = true;
 }
 
-void VisBuffer::setModelVisCube(const Vector<Float>& stokes)
+void VisBuffer::setModelVisCube(const Vector<float>& stokes)
 {
 
   /*
@@ -1805,10 +1805,10 @@ void VisBuffer::setModelVisCube(const Vector<Float>& stokes)
   */
 
   // Stokes parameters, nominally unpolarized, unit I
-  Float I(1.0), Q(0.0), U(0.0), V(0.0);
+  float I(1.0), Q(0.0), U(0.0), V(0.0);
 
   // Only fill as many as are specified, up to 4 (unspecified will be assumed zero)
-  for (uInt i = 0; i < stokes.nelements(); ++i)
+  for (unsigned int i = 0; i < stokes.nelements(); ++i)
     switch (i) {
     case 0: {
       I = stokes(i);
@@ -1854,7 +1854,7 @@ void VisBuffer::setModelVisCube(const Vector<Float>& stokes)
   }
 
   // A map onto the actual correlations in the VisBuffer
-  Vector<Int> corrmap;
+  Vector<int> corrmap;
   corrmap = corrType();
   corrmap -= corrmap(0);
   // This MUST yield indices < 4
@@ -1866,7 +1866,7 @@ void VisBuffer::setModelVisCube(const Vector<Float>& stokes)
   // Set the modelVisCube accordingly
   modelVisCube_p.resize(visIter_p->visibilityShape());
   modelVisCube_p.set(0.0);
-  for (Int icorr = 0; icorr < nCorr(); ++icorr)
+  for (int icorr = 0; icorr < nCorr(); ++icorr)
     if (abs(stkvis(corrmap(icorr))) > 0.0) {
       modelVisCube_p(Slice(icorr, 1, 1), Slice(), Slice()).set(stkvis(corrmap(icorr)));
     }
@@ -1878,7 +1878,7 @@ void VisBuffer::setModelVisCube(const Vector<Float>& stokes)
 
 }
 
-Int
+int
 VisBuffer::nRowChunk() const
 {
     CheckVisIter ();
@@ -1886,7 +1886,7 @@ VisBuffer::nRowChunk() const
 }
 
 
-Int VisBuffer::numberCoh () const
+int VisBuffer::numberCoh () const
 {
   CheckVisIter ();
 
@@ -1917,7 +1917,7 @@ void VisBuffer::setCorrectedVisCube(const Cube<Complex>& vis)
   correctedVisCubeOK_p = true;
 }
 
-void VisBuffer::setFloatDataCube(const Cube<Float>& fcube)
+void VisBuffer::setFloatDataCube(const Cube<float>& fcube)
 {
   floatDataCube_p.resize(fcube.shape());
   floatDataCube_p = fcube;
@@ -1940,7 +1940,7 @@ void VisBuffer::removeScratchCols()
   correctedVisibilityOK_p = false;
 }
 
-Int& VisBuffer::fillnCorr()
+int& VisBuffer::fillnCorr()
 {
   CheckVisIter ();
   nCorrOK_p = true;
@@ -1948,35 +1948,35 @@ Int& VisBuffer::fillnCorr()
   return nCorr_p;
 }
 
-Vector<Int>& VisBuffer::fillObservationId()
+Vector<int>& VisBuffer::fillObservationId()
 {
   CheckVisIter();
   observationIdOK_p = true;
   return visIter_p->observationId(observationId_p);
 }
 
-Vector<Int>& VisBuffer::fillProcessorId()
+Vector<int>& VisBuffer::fillProcessorId()
 {
   CheckVisIter();
   processorIdOK_p = true;
   return visIter_p->processorId(processorId_p);
 }
 
-Vector<Int>& VisBuffer::fillStateId()
+Vector<int>& VisBuffer::fillStateId()
 {
   CheckVisIter();
   stateIdOK_p = true;
   return visIter_p->stateId(stateId_p);
 }
 
-Array<Bool>& VisBuffer::fillFlagCategory()
+Array<bool>& VisBuffer::fillFlagCategory()
 {
   CheckVisIter();
   flagCategoryOK_p = true;
   return visIter_p->flagCategory(flagCategory_p);
 }
 
-Int& VisBuffer::fillnChannel()
+int& VisBuffer::fillnChannel()
 {
   CheckVisIter ();
   nChannelOK_p = true;
@@ -1985,14 +1985,14 @@ Int& VisBuffer::fillnChannel()
   return nChannel_p;
 }
 
-Vector<Int>& VisBuffer::fillChannel()
+Vector<int>& VisBuffer::fillChannel()
 {
   CheckVisIter ();
   channelOK_p = true;
   return visIter_p->channel(channel_p);
 }
 
-Int& VisBuffer::fillnRow()
+int& VisBuffer::fillnRow()
 {
   CheckVisIter ();
   nRowOK_p = true;
@@ -2000,28 +2000,28 @@ Int& VisBuffer::fillnRow()
   return nRow_p;
 }
 
-Vector<Int>& VisBuffer::fillAnt1()
+Vector<int>& VisBuffer::fillAnt1()
 {
   CheckVisIter ();
   antenna1OK_p = true;
   return visIter_p->antenna1(antenna1_p);
 }
 
-Vector<Int>& VisBuffer::fillAnt2()
+Vector<int>& VisBuffer::fillAnt2()
 {
   CheckVisIter ();
   antenna2OK_p = true;
   return visIter_p->antenna2(antenna2_p);
 }
 
-Vector<Int>& VisBuffer::fillFeed1()
+Vector<int>& VisBuffer::fillFeed1()
 {
   CheckVisIter ();
   feed1OK_p = true;
   return visIter_p->feed1(feed1_p);
 }
 
-Vector<Int>& VisBuffer::fillFeed2()
+Vector<int>& VisBuffer::fillFeed2()
 {
   CheckVisIter ();
   feed2OK_p = true;
@@ -2035,7 +2035,7 @@ Vector<SquareMatrix<Complex, 2> >& VisBuffer::fillCjones()
   return visIter_p->CJones(cjones_p);
 }
 
-Vector<Int>& VisBuffer::fillCorrType()
+Vector<int>& VisBuffer::fillCorrType()
 {
   CheckVisIter ();
   corrTypeOK_p = true;
@@ -2044,7 +2044,7 @@ Vector<Int>& VisBuffer::fillCorrType()
 
 // calling fillFeed1_pa or fillFeed2_pa will fill antenna, feed
 // and time caches automatically
-Vector<Float>& VisBuffer::fillFeed1_pa()
+Vector<float>& VisBuffer::fillFeed1_pa()
 {
   CheckVisIterBase ();
 
@@ -2056,13 +2056,13 @@ Vector<Float>& VisBuffer::fillFeed1_pa()
   feed1_pa_p.resize(antenna1_p.nelements()); // could also use nRow()
 
   // now actual calculations
-  for (uInt row = 0; row < feed1_pa_p.nelements(); ++row) {
-    const Vector<Float>& ant_pa = feed_pa(time_p(row)); // caching inside
+  for (unsigned int row = 0; row < feed1_pa_p.nelements(); ++row) {
+    const Vector<float>& ant_pa = feed_pa(time_p(row)); // caching inside
     // ROVisibilityIterator, if the time doesn't change. Otherwise
     // we should probably fill both buffers for feed1 and feed2
     // simultaneously to speed up things.
 
-    DebugAssert((uInt(antenna1_p(row)) < ant_pa.nelements()), AipsError);
+    DebugAssert((static_cast<unsigned int>(antenna1_p(row)) < ant_pa.nelements()), AipsError);
     DebugAssert(antenna1_p(row) >= 0, AipsError);
     feed1_pa_p(row) = ant_pa(antenna1_p(row));
     // currently feed_pa returns only the first feed position angle
@@ -2078,7 +2078,7 @@ Vector<Float>& VisBuffer::fillFeed1_pa()
   return feed1_pa_p;
 }
 
-Vector<Float>& VisBuffer::fillFeed2_pa()
+Vector<float>& VisBuffer::fillFeed2_pa()
 {
   CheckVisIterBase ();
 
@@ -2090,12 +2090,12 @@ Vector<Float>& VisBuffer::fillFeed2_pa()
   feed2_pa_p.resize(antenna2_p.nelements()); // could also use nRow()
 
   // now actual calculations
-  for (uInt row = 0; row < feed2_pa_p.nelements(); ++row) {
-    const Vector<Float>& ant_pa = feed_pa(time_p(row)); // caching inside
+  for (unsigned int row = 0; row < feed2_pa_p.nelements(); ++row) {
+    const Vector<float>& ant_pa = feed_pa(time_p(row)); // caching inside
     // ROVisibilityIterator, if the time doesn't change. Otherwise
     // we should probably fill both buffers for feed1 and feed2
     // simultaneously to speed up things.
-    DebugAssert((uInt(antenna2_p(row)) < ant_pa.nelements()), AipsError);
+    DebugAssert((static_cast<unsigned int>(antenna2_p(row)) < ant_pa.nelements()), AipsError);
     DebugAssert(antenna2_p(row) >= 0, AipsError);
     feed2_pa_p(row) = ant_pa(antenna2_p(row));
     // currently feed_pa returns only the first feed position angle
@@ -2136,10 +2136,10 @@ Vector<MDirection>& VisBuffer::fillDirection1()
     lastPointTableRow_p = 0;
     return direction1_p;
   }
-  for (uInt row = 0; row < antenna1_p.nelements(); ++row) {
+  for (unsigned int row = 0; row < antenna1_p.nelements(); ++row) {
     DebugAssert(antenna1_p(row) >= 0, AipsError);
     DebugAssert(feed1_p(row) >= 0, AipsError);
-    Int pointIndex1 = mspc.pointingIndex(antenna1()(row), time()(row), lastPointTableRow_p);
+    int pointIndex1 = mspc.pointingIndex(antenna1()(row), time()(row), lastPointTableRow_p);
 
     //cout << "POINTINDEX " << pointIndex1 << endl;
     // if no true pointing information is found
@@ -2153,15 +2153,15 @@ Vector<MDirection>& VisBuffer::fillDirection1()
     if (!visIter_p->allBeamOffsetsZero()) {
       //Now we can calculate the Par-angles
       feed1_pa();
-      RigidVector<Double, 2> beamOffset =
+      RigidVector<double, 2> beamOffset =
         visIter_p->getBeamOffsets()(0, antenna1_p(row), feed1_p(row));
       if (visIter_p->antennaMounts()(antenna1_p(row)) == "ALT-AZ" ||
           visIter_p->antennaMounts()(antenna1_p(row)) == "alt-az") {
-        SquareMatrix<Double, 2> xform(SquareMatrix<Double, 2>::General);
+        SquareMatrix<double, 2> xform(SquareMatrix<double, 2>::General);
         // SquareMatrix' default constructor is a bit strange.
         // We will probably need to change it in the future
-        Double cpa = cos(feed1_pa_p(row));
-        Double spa = sin(feed1_pa_p(row));
+        double cpa = cos(feed1_pa_p(row));
+        double spa = sin(feed1_pa_p(row));
         xform(0, 0) = cpa;
         xform(1, 1) = cpa;
         xform(0, 1) = -spa;
@@ -2201,7 +2201,7 @@ MDirection& VisBuffer::fillFirstDirection1()
     return firstDirection1_p;
   }
 
-  Int pointIndex1=lastPointTableRow_p;
+  int pointIndex1=lastPointTableRow_p;
 
     //cout << "POINTINDEX " << pointIndex1 << endl;
     // if no true pointing information is found
@@ -2214,15 +2214,15 @@ MDirection& VisBuffer::fillFirstDirection1()
   }
   if (!visIter_p->allBeamOffsetsZero()) {
     feed1_pa();
-    RigidVector<Double, 2> beamOffset =
+    RigidVector<double, 2> beamOffset =
       visIter_p->getBeamOffsets()(0, antenna1_p(0), feed1_p(0));
     if (visIter_p->antennaMounts()(antenna1_p(0)) == "ALT-AZ" ||
 	visIter_p->antennaMounts()(antenna1_p(0)) == "alt-az") {
-      SquareMatrix<Double, 2> xform(SquareMatrix<Double, 2>::General);
+      SquareMatrix<double, 2> xform(SquareMatrix<double, 2>::General);
       // SquareMatrix' default constructor is a bit strange.
       // We will probably need to change it in the future
-      Double cpa = cos(feed1_pa_p(0));
-      Double spa = sin(feed1_pa_p(0));
+      double cpa = cos(feed1_pa_p(0));
+      double spa = sin(feed1_pa_p(0));
       xform(0, 0) = cpa;
       xform(1, 1) = cpa;
       xform(0, 1) = -spa;
@@ -2251,10 +2251,10 @@ Vector<MDirection>& VisBuffer::fillDirection2()
     lastPointTableRow_p = 0;
     return direction2_p;
   }
-  for (uInt row = 0; row < antenna2_p.nelements(); ++row) {
+  for (unsigned int row = 0; row < antenna2_p.nelements(); ++row) {
     DebugAssert(antenna2_p(row) >= 0, AipsError);
     DebugAssert(feed2_p(row) >= 0, AipsError);
-    Int pointIndex2 = mspc.pointingIndex(antenna2()(row), time()(row), lastPointTableRow_p);
+    int pointIndex2 = mspc.pointingIndex(antenna2()(row), time()(row), lastPointTableRow_p);
     // if no true pointing information is found
     // use the phase center from the field table
     if (pointIndex2 >= 0) {
@@ -2264,15 +2264,15 @@ Vector<MDirection>& VisBuffer::fillDirection2()
       direction2_p(row) = phaseCenter();
     }
     if (!visIter_p->allBeamOffsetsZero()) {
-      RigidVector<Double, 2> beamOffset =
+      RigidVector<double, 2> beamOffset =
         visIter_p->getBeamOffsets()(0, antenna2_p(row), feed2_p(row));
       if (visIter_p->antennaMounts()(antenna2_p(row)) == "ALT-AZ" ||
           visIter_p->antennaMounts()(antenna2_p(row)) == "alt-az") {
-        SquareMatrix<Double, 2> xform(SquareMatrix<Double, 2>::General);
+        SquareMatrix<double, 2> xform(SquareMatrix<double, 2>::General);
         // SquareMatrix' default constructor is a bit strange.
         // We will probably need to change it in the future
-        Double cpa = cos(feed2_pa_p(row));
-        Double spa = sin(feed2_pa_p(row));
+        double cpa = cos(feed2_pa_p(row));
+        double spa = sin(feed2_pa_p(row));
         xform(0, 0) = cpa;
         xform(1, 1) = cpa;
         xform(0, 1) = -spa;
@@ -2286,7 +2286,7 @@ Vector<MDirection>& VisBuffer::fillDirection2()
   return direction2_p;
 }
 
-Int& VisBuffer::fillFieldId()
+int& VisBuffer::fillFieldId()
 {
   CheckVisIter ();
   fieldIdOK_p = true;
@@ -2294,7 +2294,7 @@ Int& VisBuffer::fillFieldId()
   return fieldId_p;
 }
 
-Int& VisBuffer::fillArrayId()
+int& VisBuffer::fillArrayId()
 {
   CheckVisIter ();
   arrayIdOK_p = true;
@@ -2302,7 +2302,7 @@ Int& VisBuffer::fillArrayId()
   return arrayId_p;
 }
 
-Int& VisBuffer::fillDataDescriptionId ()
+int& VisBuffer::fillDataDescriptionId ()
 {
   CheckVisIter ();
   dataDescriptionIdOK_p = true;
@@ -2310,35 +2310,35 @@ Int& VisBuffer::fillDataDescriptionId ()
   return dataDescriptionId_p;
 }
 
-Matrix<Bool>& VisBuffer::fillFlag()
+Matrix<bool>& VisBuffer::fillFlag()
 {
   CheckVisIter ();
   flagOK_p = true;
   return visIter_p->flag(flag_p);
 }
 
-Cube<Bool>& VisBuffer::fillFlagCube()
+Cube<bool>& VisBuffer::fillFlagCube()
 {
   CheckVisIter ();
   flagCubeOK_p = true;
   return visIter_p->flag(flagCube_p);
 }
 
-Vector<Bool>& VisBuffer::fillFlagRow()
+Vector<bool>& VisBuffer::fillFlagRow()
 {
   CheckVisIter ();
   flagRowOK_p = true;
   return visIter_p->flagRow(flagRow_p);
 }
 
-Vector<Int>& VisBuffer::fillScan()
+Vector<int>& VisBuffer::fillScan()
 {
   CheckVisIter ();
   scanOK_p = true;
   return visIter_p->scan(scan_p);
 }
 
-Vector<Double>& VisBuffer::fillFreq()
+Vector<double>& VisBuffer::fillFreq()
 {
   CheckVisIter ();
   frequencyOK_p = true;
@@ -2358,20 +2358,20 @@ MDirection& VisBuffer::fillPhaseCenter()
   phaseCenterOK_p = true;
   return phaseCenter_p = visIter_p->phaseCenter();
 }
-const MDirection VisBuffer::phaseCenter(const Double time) const 
+const MDirection VisBuffer::phaseCenter(const double time) const 
 {
   CheckVisIter ();
   
   return This->phaseCenter(This->fieldId(), time);
 }
-const MDirection VisBuffer::phaseCenter(const Int field, const Double time) const 
+const MDirection VisBuffer::phaseCenter(const int field, const double time) const 
 {
   CheckVisIter ();
  
   return visIter_p->phaseCenter(field, time);
 }
 
-Int& VisBuffer::fillPolFrame()
+int& VisBuffer::fillPolFrame()
 {
   CheckVisIter ();
   polFrameOK_p = true;
@@ -2379,21 +2379,21 @@ Int& VisBuffer::fillPolFrame()
   return polFrame_p;
 }
 
-Vector<Float>& VisBuffer::fillSigma()
+Vector<float>& VisBuffer::fillSigma()
 {
   CheckVisIter ();
   sigmaOK_p = true;
   return visIter_p->sigma(sigma_p);
 }
 
-Matrix<Float>& VisBuffer::fillSigmaMat()
+Matrix<float>& VisBuffer::fillSigmaMat()
 {
   CheckVisIter ();
   sigmaMatOK_p = true;
   return visIter_p->sigmaMat(sigmaMat_p);
 }
 
-Int& VisBuffer::fillSpW()
+int& VisBuffer::fillSpW()
 {
   CheckVisIter ();
   spectralWindowOK_p = true;
@@ -2401,28 +2401,28 @@ Int& VisBuffer::fillSpW()
   return spectralWindow_p;
 }
 
-Vector<Double>& VisBuffer::fillTime()
+Vector<double>& VisBuffer::fillTime()
 {
   CheckVisIter ();
   timeOK_p = true;
   return visIter_p->time(time_p);
 }
 
-Vector<Double>& VisBuffer::fillTimeCentroid()
+Vector<double>& VisBuffer::fillTimeCentroid()
 {
   CheckVisIter ();
   timeCentroidOK_p = true;
   return visIter_p->timeCentroid(timeCentroid_p);
 }
 
-Vector<Double>& VisBuffer::fillTimeInterval()
+Vector<double>& VisBuffer::fillTimeInterval()
 {
   CheckVisIter ();
   timeIntervalOK_p = true;
   return visIter_p->timeInterval(timeInterval_p);
 }
 
-Vector<Double>& VisBuffer::fillExposure()
+Vector<double>& VisBuffer::fillExposure()
 {
   CheckVisIter ();
   exposureOK_p = true;
@@ -2430,14 +2430,14 @@ Vector<Double>& VisBuffer::fillExposure()
 }
 
 
-Vector<RigidVector<Double, 3> >& VisBuffer::filluvw()
+Vector<RigidVector<double, 3> >& VisBuffer::filluvw()
 {
   CheckVisIter ();
   uvwOK_p = true;
   return visIter_p->uvw(uvw_p);
 }
 
-Matrix<Double>& VisBuffer::filluvwMat()
+Matrix<double>& VisBuffer::filluvwMat()
 {
   CheckVisIter ();
   uvwMatOK_p = true;
@@ -2474,8 +2474,8 @@ Cube<Complex>& VisBuffer::fillVisCube(VisibilityIterator::DataColumn whichOne)
 	  CheckVisIter1 (" (Model)");
       modelVisCubeOK_p = true;
 	  String modelkey; //=String("definedmodel_field_")+casacore::String(casacore::ValueToString(fieldId()));
-	  Int snum;
-	  Bool hasmodkey = False;
+	  int snum;
+	  bool hasmodkey = false;
 	  if (not (visModelData_p == nullptr)) hasmodkey = visModelData_p->isModelDefinedI(fieldId(), visIter_p->ms(), modelkey, snum);
 	  if( hasmodkey || !(visIter_p->ms().tableDesc().isColumn("MODEL_DATA")))
 	  {
@@ -2489,7 +2489,7 @@ Cube<Complex>& VisBuffer::fillVisCube(VisibilityIterator::DataColumn whichOne)
 				  //String whichrec=visIter_p->ms().keywordSet().asString(modelkey);
 				  TableRecord modrec;
 				  if(visModelData_p->getModelRecordI(modelkey, modrec, visIter_p->ms())){
-					  visModelData_p->addModel(modrec, Vector<Int>(1, msId()), *this);
+					  visModelData_p->addModel(modrec, Vector<int>(1, msId()), *this);
 				  }
 			  }
 		  }
@@ -2518,28 +2518,28 @@ Cube<Complex>& VisBuffer::fillVisCube(VisibilityIterator::DataColumn whichOne)
   }
 }
 
-Cube<Float>& VisBuffer::fillFloatDataCube()
+Cube<float>& VisBuffer::fillFloatDataCube()
 {
   CheckVisIter ();
   floatDataCubeOK_p = true;
   return visIter_p->floatData(floatDataCube_p);
 }
 
-Vector<Float>& VisBuffer::fillWeight()
+Vector<float>& VisBuffer::fillWeight()
 {
   CheckVisIter ();
   weightOK_p = true;
   return visIter_p->weight(weight_p);
 }
 
-Matrix<Float>& VisBuffer::fillWeightMat()
+Matrix<float>& VisBuffer::fillWeightMat()
 {
   CheckVisIter ();
   weightMatOK_p = true;
   return visIter_p->weightMat(weightMat_p);
 }
 
-Cube<Float>& VisBuffer::fillWeightSpectrum()
+Cube<float>& VisBuffer::fillWeightSpectrum()
 {
   CheckVisIter ();
   weightSpectrumOK_p = true;
@@ -2553,32 +2553,32 @@ Cube<Float>& VisBuffer::fillWeightSpectrum()
 //  return visIter_p->imagingWeight(imagingWeight_p);
 //}
 
-Vector<Float> VisBuffer::feed_pa(Double time) const
+Vector<float> VisBuffer::feed_pa(double time) const
 {
   return visIter_p->feed_pa(time);
 }
 
-Float VisBuffer::parang0(Double time) const
+float VisBuffer::parang0(double time) const
 {
   return visIter_p->parang0(time);
 }
 
-Vector<Float> VisBuffer::parang(Double time) const
+Vector<float> VisBuffer::parang(double time) const
 {
   return visIter_p->parang(time);
 }
 
-Int VisBuffer::numberAnt () const
+int VisBuffer::numberAnt () const
 {
   return msColumns().antenna().nrow(); /* for single (sub)array only.*/
 }
 
-MDirection VisBuffer::azel0(Double time) const
+MDirection VisBuffer::azel0(double time) const
 {
   return visIter_p->azel0(time);
 }
 
-Vector<Double>& VisBuffer::azel0Vec(Double time, Vector<Double>& azelVec) const
+Vector<double>& VisBuffer::azel0Vec(double time, Vector<double>& azelVec) const
 {
   MDirection azelMeas = This->azel0(time);
   azelVec.resize(2);
@@ -2586,42 +2586,42 @@ Vector<Double>& VisBuffer::azel0Vec(Double time, Vector<Double>& azelVec) const
   return azelVec;
 }
 
-Vector<MDirection> VisBuffer::azel(Double time) const
+Vector<MDirection> VisBuffer::azel(double time) const
 {
   return visIter_p->azel(time);
 }
 
-Matrix<Double>& VisBuffer::azelMat(Double time, Matrix<Double>& azelMat) const
+Matrix<double>& VisBuffer::azelMat(double time, Matrix<double>& azelMat) const
 {
   Vector<MDirection> azelMeas = This->azel(time);
   azelMat.resize(2, azelMeas.nelements());
-  for (uInt iant = 0; iant < azelMeas.nelements(); ++iant) {
+  for (unsigned int iant = 0; iant < azelMeas.nelements(); ++iant) {
     azelMat.column(iant) = (azelMeas(iant).getAngle("deg").getValue());
   }
   return azelMat;
 
 }
 
-Double VisBuffer::hourang(Double time) const
+double VisBuffer::hourang(double time) const
 {
   return visIter_p->hourang(time);
 }
 
-Vector<Int> VisBuffer::unique(const Vector<Int>& indices) const
+Vector<int> VisBuffer::unique(const Vector<int>& indices) const
 {
   // Filter integer index arrays for unique values
   //
-  uInt n = indices.nelements();
-  Vector<Int> uniqIndices(n);
+  unsigned int n = indices.nelements();
+  Vector<int> uniqIndices(n);
   if (n > 0) {
     // Sort temporary array in place
-    Vector<Int> sortedIndices = indices.copy();
-    GenSort<Int>::sort(sortedIndices);
+    Vector<int> sortedIndices = indices.copy();
+    GenSort<int>::sort(sortedIndices);
 
     // Extract unique elements
     uniqIndices(0) = sortedIndices(0);
-    uInt nUniq = 1;
-    for (uInt i = 1; i < n; i++) {
+    unsigned int nUniq = 1;
+    for (unsigned int i = 1; i < n; i++) {
       if (sortedIndices(i) != uniqIndices(nUniq - 1)) {
         uniqIndices(nUniq++) = sortedIndices(i);
       };
@@ -2632,7 +2632,7 @@ Vector<Int> VisBuffer::unique(const Vector<Int>& indices) const
 }
 
 void
-VisBuffer::copyMsInfo (Int & msID, Bool & msOk, Bool & newMs) const
+VisBuffer::copyMsInfo (int & msID, bool & msOk, bool & newMs) const
 {
     msID = msId();
     msOk = msOK_p;
@@ -2640,7 +2640,7 @@ VisBuffer::copyMsInfo (Int & msID, Bool & msOk, Bool & newMs) const
 }
 
 
-Bool VisBuffer::checkMSId()
+bool VisBuffer::checkMSId()
 {
   //if this is not a new iteration then don't even check;
   //Let the state be
@@ -2712,9 +2712,9 @@ VisBuffer::dirtyComponentsSet (VisBufferComponents::EnumType component)
     dirtyComponents_p = VbDirtyComponents::singleton (component);
 }
 
-Bool VisBuffer::fetch(const asyncio::PrefetchColumns *pfc)
+bool VisBuffer::fetch(const asyncio::PrefetchColumns *pfc)
 {
-  Bool success = true;
+  bool success = true;
 
   for(asyncio::PrefetchColumns::const_iterator c = pfc->begin();
       c != pfc->end(); ++c){
@@ -2936,7 +2936,7 @@ VisBufferAutoPtr::operator-> () const
 }
 
 void
-VisBufferAutoPtr::construct (ROVisibilityIterator * rovi, Bool attachVi)
+VisBufferAutoPtr::construct (ROVisibilityIterator * rovi, bool attachVi)
 {
     if (rovi->isAsynchronous ()){
 
@@ -3021,14 +3021,14 @@ VisBufferAutoPtr::set (VisBuffer * vb)
 }
 
 void
-VisBufferAutoPtr::set (ROVisibilityIterator * rovi, Bool attachIt)
+VisBufferAutoPtr::set (ROVisibilityIterator * rovi, bool attachIt)
 {
     delete visBuffer_p;
     construct (rovi, attachIt);
 }
 
 void
-VisBufferAutoPtr::set (ROVisibilityIterator & rovi, Bool attachIt)
+VisBufferAutoPtr::set (ROVisibilityIterator & rovi, bool attachIt)
 {
     set (& rovi, attachIt);
 }
@@ -3053,7 +3053,7 @@ VbDirtyComponents::begin () const
     return set_p.begin();
 }
 
-Bool
+bool
 VbDirtyComponents::contains (VisBufferComponents::EnumType component) const
 {
     return utilj::containsKey (component, set_p);
@@ -3086,7 +3086,7 @@ VbDirtyComponents::exceptThese (VisBufferComponents::EnumType component, ...)
         ThrowIf (! all().contains (c), "Not a writable VB component: " + casacore::ValueToString (c));
 
         dirtyComponents.set_p.erase (c);
-        c = (VisBufferComponents::EnumType) va_arg (vaList, Int);
+        c = (VisBufferComponents::EnumType) va_arg (vaList, int);
     }
 
     va_end (vaList);
@@ -3117,7 +3117,7 @@ VbDirtyComponents::initializeAll ()
                              VisBufferComponents::WeightMat,
                              VisBufferComponents::Unknown};
 
-    for (Int i = 0; ; i++){
+    for (int i = 0; ; i++){
 
         if (writableComponents [i] == VisBufferComponents::Unknown){
             break;
@@ -3160,7 +3160,7 @@ VbDirtyComponents::these (VisBufferComponents::EnumType component, ...)
         ThrowIf (! all().contains (c), "Not a writable VB component: " + casacore::ValueToString (c));
 
         dirtyComponents.set_p.insert (c);
-        c = (VisBufferComponents::EnumType ) va_arg (vaList, Int);
+        c = (VisBufferComponents::EnumType ) va_arg (vaList, int);
     }
 
     va_end (vaList);

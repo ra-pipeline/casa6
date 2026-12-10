@@ -123,17 +123,17 @@ public:
     // Did the fit converge for the specified channel?
     // Throw casacore::AipsError if the fit has not yet been done.
     // <src>plane</src> is relative to the first plane in the image chosen to be fit.
-    casacore::Bool converged(casacore::uInt plane) const;
+    bool converged(unsigned int plane) const;
 
     // Did the fit converge?
     // Throw casacore::AipsError if the fit has not yet been done.
     // <src>plane</src> is relative to the first plane in the image chosen to be fit.
-    casacore::Vector<casacore::Bool> converged() const;
+    casacore::Vector<bool> converged() const;
 
     // set the zero level estimate. Implies fitting of zero level should be done. Must be
     // called before fit() to have an effect.
     void setZeroLevelEstimate(
-        casacore::Double estimate, casacore::Bool isFixed
+        double estimate, bool isFixed
     );
 
     // Unset zero level (resets to zero). Implies fitting of zero level should not be done.
@@ -143,7 +143,7 @@ public:
     // get the fitted result and error. Throws
     // an exception if the zero level was not fit for.
     void getZeroLevelSolution(
-        std::vector<casacore::Double>& solution, std::vector<casacore::Double>& error
+        std::vector<double>& solution, std::vector<double>& error
     );
 
     // set rms level for calculating uncertainties. If not positive, an exception is thrown.
@@ -167,7 +167,7 @@ public:
     void setNoiseFWHM(const casacore::Quantity& q);
 
     // in pixel widths
-    void setNoiseFWHM(casacore::Double d);
+    void setNoiseFWHM(double d);
 
     // clear noise FWHM, if the image has no beam, use the uncorrelated noise equations.
     // If the image has a beam(s) use the correlated noise equations with theta_N =
@@ -182,9 +182,9 @@ public:
 
 protected:
 
-    virtual casacore::Bool _hasLogfileSupport() const { return true; }
+    virtual bool _hasLogfileSupport() const { return true; }
 
-    virtual inline casacore::Bool _supportsMultipleRegions() const {
+    virtual inline bool _supportsMultipleRegions() const {
         return true;
     }
 
@@ -198,9 +198,9 @@ private:
     std::shared_ptr<std::pair<T, T>> _includePixelRange{}, _excludePixelRange{};
     ComponentList _estimates{}, _curConvolvedList, _curDeconvolvedList;
     casacore::Vector<casacore::String> _fixed{}, _deconvolvedMessages;
-    casacore::Bool _fitDone{false}, _noBeam{false}, _doZeroLevel{false},
+    bool _fitDone{false}, _noBeam{false}, _doZeroLevel{false},
         _zeroLevelIsFixed{false}, _correlatedNoise, _useBeamForNoise;
-    casacore::Vector<casacore::Bool> _fitConverged{};
+    casacore::Vector<bool> _fitConverged{};
     std::vector<casacore::Quantity> _peakIntensities{}, _peakIntensityErrors{},
         _fluxDensityErrors{}, _fluxDensities{}, _majorAxes{},
         _majorAxisErrors{}, _minorAxes{}, _minorAxisErrors{}, _positionAngles{},
@@ -208,24 +208,24 @@ private:
     std::vector<casacore::Quantity> _allConvolvedPeakIntensities{},
         _allConvolvedPeakIntensityErrors{}, _allSums{}, _allFluxDensities{},
         _allFluxDensityErrors{};
-    std::vector<std::shared_ptr<casacore::Vector<casacore::Double>>>
+    std::vector<std::shared_ptr<casacore::Vector<double>>>
         _pixelCoords{};
     std::vector<casacore::GaussianBeam> _allBeams;
-    std::vector<casacore::Double> _allBeamsPix, _allBeamsSter;
-    std::vector<casacore::uInt> _allChanNums;
-    std::vector<casacore::Bool> _isPoint;
+    std::vector<double> _allBeamsPix, _allBeamsSter;
+    std::vector<unsigned int> _allChanNums;
+    std::vector<bool> _isPoint;
     casacore::Record _residStats, inputStats, _output;
-    casacore::Double _rms = -1;
+    double _rms = -1;
     casacore::String _kludgedStokes;
     typename ImageFitterResults<T>::CompListWriteControl _writeControl{
         ImageFitterResults<T>::NO_WRITE
     };
-    casacore::Vector<casacore::uInt> _chanVec;
-    casacore::uInt _curChan;
-    casacore::Double _zeroLevelOffsetEstimate = 0;
-    std::vector<casacore::Double> _zeroLevelOffsetSolution,
+    casacore::Vector<unsigned int> _chanVec;
+    unsigned int _curChan;
+    double _zeroLevelOffsetEstimate = 0;
+    std::vector<double> _zeroLevelOffsetSolution,
         _zeroLevelOffsetError;
-    casacore::Int _stokesPixNumber = -1, _chanPixNumber = -1;
+    int _stokesPixNumber = -1, _chanPixNumber = -1;
     ImageFitterResults<T> _results;
     std::unique_ptr<casacore::Quantity> _noiseFWHM{};
     casacore::Quantity _pixWidth{0, "arcsec"};
@@ -233,7 +233,7 @@ private:
     const static casacore::String _class;
 
     void _fitLoop(
-        casacore::Bool& anyConverged, ComponentList& convolvedList,
+        bool& anyConverged, ComponentList& convolvedList,
         ComponentList& deconvolvedList, SPIIT templateImage,
         SPIIT residualImage, SPIIT modelImage, casacore::String& resultsString
     );
@@ -247,23 +247,23 @@ private:
     void _finishConstruction(const casacore::String& estimatesFilename);
 
     // summarize the results in a nicely formatted string
-    casacore::String _resultsToString(casacore::uInt nPixels);
+    casacore::String _resultsToString(unsigned int nPixels);
 
     //summarize the size details in a nicely formatted string
-    casacore::String _sizeToString(const casacore::uInt compNumber) const;
+    casacore::String _sizeToString(const unsigned int compNumber) const;
 
-    casacore::String _spectrumToString(casacore::uInt compNumber) const;
+    casacore::String _spectrumToString(unsigned int compNumber) const;
 
     void _setDeconvolvedSizes();
 
     void _getStandardDeviations(
-        casacore::Double& inputStdDev, casacore::Double& residStdDev
+        double& inputStdDev, double& residStdDev
     ) const;
 
-    void _getRMSs(casacore::Double& inputRMS, casacore::Double& residRMS) const;
+    void _getRMSs(double& inputRMS, double& residRMS) const;
 
-    casacore::Double _getStatistic(
-        const casacore::String& type, const casacore::uInt index,
+    double _getStatistic(
+        const casacore::String& type, const unsigned int index,
         const casacore::Record& stats
     ) const;
 
@@ -277,16 +277,16 @@ private:
 
     void _fitsky(
         casacore::Fit2D& fitter, casacore::Array<T>& pixels,
-        casacore::Array<casacore::Bool>& pixelMask, casacore::Bool& converged,
-        casacore::Double& zeroLevelOffsetSolution,
-        casacore::Double& zeroLevelOffsetError,
-        std::pair<casacore::Int, casacore::Int>& pixelOffsets,
-        const casacore::Vector<casacore::String>& models, casacore::Bool fitIt,
-        casacore::Bool deconvolveIt,
-        casacore::Double zeroLevelEstimate
+        casacore::Array<bool>& pixelMask, bool& converged,
+        double& zeroLevelOffsetSolution,
+        double& zeroLevelOffsetError,
+        std::pair<int, int>& pixelOffsets,
+        const casacore::Vector<casacore::String>& models, bool fitIt,
+        bool deconvolveIt,
+        double zeroLevelEstimate
     );
 
-    casacore::Vector<casacore::Double> _singleParameterEstimate(
+    casacore::Vector<double> _singleParameterEstimate(
         casacore::Fit2D& fitter, casacore::Fit2D::Types model,
         const casacore::MaskedArray<T>& pixels, T minVal, T maxVal,
         const casacore::IPosition& minPos, const casacore::IPosition& maxPos
@@ -295,32 +295,32 @@ private:
     ComponentType::Shape _convertModelType(casacore::Fit2D::Types typeIn) const;
 
     void _fitskyExtractBeam(
-        casacore::Vector<casacore::Double>& parameters,
-        const casacore::ImageInfo& imageInfo, const casacore::Bool xIsLong,
+        casacore::Vector<double>& parameters,
+        const casacore::ImageInfo& imageInfo, const bool xIsLong,
         const casacore::CoordinateSystem& cSys
     ) const;
 
     void _encodeSkyComponentError(
-        SkyComponent& sky, casacore::Double facToJy,
+        SkyComponent& sky, double facToJy,
         const casacore::CoordinateSystem& csys,
-        const casacore::Vector<casacore::Double>& parameters,
-        const casacore::Vector<casacore::Double>& errors,
-        casacore::Stokes::StokesTypes stokes, casacore::Bool xIsLong
+        const casacore::Vector<double>& parameters,
+        const casacore::Vector<double>& errors,
+        casacore::Stokes::StokesTypes stokes, bool xIsLong
     ) const;
 
     void _doConverged(
         ComponentList& convolvedList, ComponentList& deconvolvedList,
-        casacore::Double& zeroLevelOffsetEstimate,
-        std::pair<casacore::Int, casacore::Int>& pixelOffsets,
+        double& zeroLevelOffsetEstimate,
+        std::pair<int, int>& pixelOffsets,
         SPIIT& residualImage, SPIIT& modelImage,
         std::shared_ptr<casacore::TempImage<T>>& tImage,
-        std::shared_ptr<casacore::ArrayLattice<casacore::Bool> >& initMask,
-        casacore::Double zeroLevelOffsetSolution,
-        casacore::Double zeroLevelOffsetError, casacore::Bool hasSpectralAxis,
-        casacore::Int spectralAxisNumber, casacore::Bool outputImages,
+        std::shared_ptr<casacore::ArrayLattice<bool> >& initMask,
+        double zeroLevelOffsetSolution,
+        double zeroLevelOffsetError, bool hasSpectralAxis,
+        int spectralAxisNumber, bool outputImages,
         const casacore::IPosition& planeShape,
         const casacore::Array<T>& pixels,
-        const casacore::Array<casacore::Bool>& pixelMask,
+        const casacore::Array<bool>& pixelMask,
         const casacore::Fit2D& fitter
     );
 
@@ -328,11 +328,11 @@ private:
 
     void _calculateErrors();
 
-    casacore::Double _getRMS() const;
+    double _getRMS() const;
 
-    casacore::Double _correlatedOverallSNR(
-        casacore::uInt comp, casacore::Double a, casacore::Double b,
-        casacore::Double signalToNoise
+    double _correlatedOverallSNR(
+        unsigned int comp, double a, double b,
+        double signalToNoise
     ) const;
 
     casacore::GaussianBeam _getCurrentBeam() const;
@@ -343,10 +343,10 @@ private:
 
     void _setSum(
         const SkyComponent& comp, const casacore::SubImage<T>& im,
-        casacore::uInt compNum
+        unsigned int compNum
     );
 
-    void _setBeam(casacore::GaussianBeam& beam, casacore::uInt ngauss);
+    void _setBeam(casacore::GaussianBeam& beam, unsigned int ngauss);
 };
 
 }

@@ -89,10 +89,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // <todo asof="">
 // </todo>
 
-typedef casacore::uInt Antenna;
-typedef casacore::Double Frequency;
-typedef casacore::RigidVector<casacore::Float,3> Position;
-typedef casacore::RigidVector<casacore::Double,3> Direction;
+typedef unsigned int Antenna;
+typedef double Frequency;
+typedef casacore::RigidVector<float,3> Position;
+typedef casacore::RigidVector<double,3> Direction;
 
 typedef casacore::Vector<CStokesVector> vvCoh;
 
@@ -120,23 +120,23 @@ public:
   // Note that the contents of these columns are NOT initialized,
   // you should fill them before trying to read the data.
   // The casacore::MS calibration scratch columns can be optionally compressed.
-  VisSet(casacore::MeasurementSet & ms, const casacore::Block<casacore::Int>& columns, 
-	 const casacore::Matrix<casacore::Int>& chanSelection, casacore::Double timeInterval=0,
-	 casacore::Bool compress=false, casacore::Bool doModelData=true);
+  VisSet(casacore::MeasurementSet & ms, const casacore::Block<int>& columns, 
+	 const casacore::Matrix<int>& chanSelection, double timeInterval=0,
+	 bool compress=false, bool doModelData=true);
 
   // Same as above, but provide scratch column option
-  VisSet(casacore::MeasurementSet& ms,const casacore::Block<casacore::Int>& columns, 
-	 const casacore::Matrix<casacore::Int>& chanSelection, 
-	 casacore::Bool addScratch,
-	 casacore::Double timeInterval=0,casacore::Bool compress=false, casacore::Bool doModelData=true);
+  VisSet(casacore::MeasurementSet& ms,const casacore::Block<int>& columns, 
+	 const casacore::Matrix<int>& chanSelection, 
+	 bool addScratch,
+	 double timeInterval=0,bool compress=false, bool doModelData=true);
 
   // This is a constructor for multiple MS...but everything is same as the one 
   // above
 
 
-  VisSet(casacore::Block<casacore::MeasurementSet>& mss, const casacore::Block<casacore::Int>& columns, 
-         const casacore::Block< casacore::Matrix<casacore::Int> >& chanSelections, casacore::Bool addStratch=false, casacore::Double timeInterval=0,
-         casacore::Bool compress=false, casacore::Bool doModelData=true);
+  VisSet(casacore::Block<casacore::MeasurementSet>& mss, const casacore::Block<int>& columns, 
+         const casacore::Block< casacore::Matrix<int> >& chanSelections, bool addStratch=false, double timeInterval=0,
+         bool compress=false, bool doModelData=true);
 
 
 
@@ -146,8 +146,8 @@ public:
   // no scratch columns is made even if they don't exist. So if you use
   // this constructor and plan to use the scratch columns make sure 
   // that they exist prior to constructing the VisSet this way.
-  VisSet(casacore::MeasurementSet & ms, const casacore::Matrix<casacore::Int>& chanSelection, 
-	 casacore::Double timeInterval=0);
+  VisSet(casacore::MeasurementSet & ms, const casacore::Matrix<int>& chanSelection, 
+	 double timeInterval=0);
 
   //Constructor from visibility iterator ....a temporary fix 
   //as EPJones as Imager stops using VisSet 
@@ -155,7 +155,7 @@ public:
   // Construct from an existing VisSet, this references the underlying
   // casacore::MeasurementSet(s) but allows a new iteration order and time interval
   // to be specified.
-  VisSet(const VisSet & vs, const casacore::Block<casacore::Int>& columns, casacore::Double timeInterval=0);
+  VisSet(const VisSet & vs, const casacore::Block<int>& columns, double timeInterval=0);
 
   // Destructor, flushes the data to disk
   ~VisSet();
@@ -163,11 +163,11 @@ public:
   VisSet& operator=(const VisSet& other);
 
   // Re-initialize the VisibilityIterator (cf copy ctor)
-  void resetVisIter(const casacore::Block<casacore::Int>& columns, casacore::Double timeInterval = 0,
+  void resetVisIter(const casacore::Block<int>& columns, double timeInterval = 0,
                     asyncio::PrefetchColumns * prefetchColumns = NULL);
 
   // Initializes scratch columns
-  void initCalSet(casacore::Int calSet=0);
+  void initCalSet(int calSet=0);
 
   // Flushes the data to disk
   void flush();
@@ -177,35 +177,35 @@ public:
   // Reset the channel selection. Only subsets of the original selection
   // (set in constructor) can be specified.
   // Note: this calls origin on the iterator.
-  void selectChannel(casacore::Int nGroup,casacore::Int start, casacore::Int width, casacore::Int increment, 
-		     casacore::Int spectralWindow);
+  void selectChannel(int nGroup,int start, int width, int increment, 
+		     int spectralWindow);
   // call to VisIter origin optional:
-  void selectChannel(casacore::Int nGroup,casacore::Int start, casacore::Int width, casacore::Int increment, 
-		     casacore::Int spectralWindow, casacore::Bool callOrigin);
+  void selectChannel(int nGroup,int start, int width, int increment, 
+		     int spectralWindow, bool callOrigin);
 
   // Collective selection via casacore::MSSelection channel selection Matrix
-  void selectChannel(const casacore::Matrix<casacore::Int>& chansel);
+  void selectChannel(const casacore::Matrix<int>& chansel);
 
   // Set nominal selection to ALL channels
   void selectAllChans();
 
   // number of antennas
-  casacore::Int numberAnt();
+  int numberAnt();
 
   // number of fields
-  casacore::Int numberFld();
+  int numberFld();
 
   // number of spectral windows
-  casacore::Int numberSpw();
+  int numberSpw();
 
   // number of channels in each spectral window
-  casacore::Vector<casacore::Int> numberChan() const;
+  casacore::Vector<int> numberChan() const;
 
   // start channel of VisSet selection in each spectral window
-  casacore::Vector<casacore::Int> startChan() const;
+  casacore::Vector<int> startChan() const;
 
   // number of coherences
-  casacore::Int numberCoh() const;
+  int numberCoh() const;
 
   // Lock and unlock the associated MS
   void lock() {ms_p.lock();};
@@ -232,20 +232,20 @@ public:
 private:
 
   //Add the scratch columns
-  void addScratchCols(casacore::MeasurementSet& ms, casacore::Bool compress=false, casacore::Bool doModelData=true);
+  void addScratchCols(casacore::MeasurementSet& ms, bool compress=false, bool doModelData=true);
 
   // Add a calibration set (comprising a set of CORRECTED_DATA and MODEL_DATA)
   // to the casacore::MeasurementSet (casacore::MS). Optionally compress these columns using the 
   // casacore::CompressComplex column engine.
-  void addCalSet(casacore::MeasurementSet& ms, casacore::Bool compress=true, casacore::Bool doModelData=true);
-  void addCalSet2(casacore::MeasurementSet& ms, casacore::Bool compress=false, casacore::Bool doModelData=true);
+  void addCalSet(casacore::MeasurementSet& ms, bool compress=true, bool doModelData=true);
+  void addCalSet2(casacore::MeasurementSet& ms, bool compress=false, bool doModelData=true);
 
  
   casacore::MeasurementSet ms_p;
   VisIter* iter_p;
-  casacore::Matrix<casacore::Int> selection_p;
+  casacore::Matrix<int> selection_p;
   casacore::Block<casacore::MeasurementSet> *blockOfMS_p;
-  casacore::Bool multims_p;
+  bool multims_p;
 
 };
 

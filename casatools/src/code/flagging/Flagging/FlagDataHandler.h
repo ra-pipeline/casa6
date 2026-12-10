@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <string>
 //# FlagDataHandler.h: This file contains the interface definition of the FlagDataHandler class.
 //#
@@ -51,16 +52,16 @@ namespace casacore {
 namespace casa { //# NAMESPACE CASA - BEGIN
 
 // Type definitions
-typedef std::map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::uInt> >::iterator antennaPairMapIterator;
-typedef std::map< casacore::Double,std::vector<casacore::uInt> >::iterator subIntegrationMapIterator;
-typedef std::map< casacore::uShort,casacore::uShort >::iterator polartizationMapIterator;
-typedef std::map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::uInt> > antennaPairMap;
-typedef std::map< casacore::Double,std::vector<casacore::uInt> > subIntegrationMap;
-typedef std::map< casacore::uShort,casacore::uShort > polarizationMap;
-typedef std::map< casacore::uInt,casacore::String > polarizationIndexMap;
-typedef std::vector< std::vector<casacore::Double> > antennaPointingMap;
-typedef std::map< casacore::Int,std::vector<casacore::Double> > scanStartStopMap;
-typedef std::map< casacore::Int,casacore::Double > lambdaMap;
+typedef std::map< std::pair<int,int>,std::vector<unsigned int> >::iterator antennaPairMapIterator;
+typedef std::map< double,std::vector<unsigned int> >::iterator subIntegrationMapIterator;
+typedef std::map< unsigned short,unsigned short >::iterator polartizationMapIterator;
+typedef std::map< std::pair<int,int>,std::vector<unsigned int> > antennaPairMap;
+typedef std::map< double,std::vector<unsigned int> > subIntegrationMap;
+typedef std::map< unsigned short,unsigned short > polarizationMap;
+typedef std::map< unsigned int,casacore::String > polarizationIndexMap;
+typedef std::vector< std::vector<double> > antennaPointingMap;
+typedef std::map< int,std::vector<double> > scanStartStopMap;
+typedef std::map< int,double > lambdaMap;
 
 const casacore::Complex ImaginaryUnit = casacore::Complex(0,1);
 
@@ -70,7 +71,7 @@ template<class T> class CubeView
 
 public:
 
-	CubeView(casacore::Cube<T> *parentCube, std::vector<casacore::uInt> *rows = NULL, std::vector<casacore::uInt> *channels = NULL, std::vector<casacore::uInt> *polarizations = NULL)
+	CubeView(casacore::Cube<T> *parentCube, std::vector<unsigned int> *rows = NULL, std::vector<unsigned int> *channels = NULL, std::vector<unsigned int> *polarizations = NULL)
 	{
 		parentCube_p = parentCube;
 		casacore::IPosition baseCubeShape = parentCube_p->shape();
@@ -148,7 +149,7 @@ public:
 		}
 	}
 
-    T &operator()(casacore::uInt i1, casacore::uInt i2, casacore::uInt i3)
+    T &operator()(unsigned int i1, unsigned int i2, unsigned int i3)
     {
     	return (*this.*access_p)(i1,i2,i3);
     }
@@ -158,7 +159,7 @@ public:
     	return reducedLength_p;
     }
 
-    void shape(casacore::Int &s1, casacore::Int &s2, casacore::Int &s3) const
+    void shape(int &s1, int &s2, int &s3) const
     {
     	s1 = reducedLength_p(0);
     	s2 = reducedLength_p(1);
@@ -168,83 +169,83 @@ public:
 
 protected:
 
-    std::vector<casacore::uInt> *createIndex(casacore::uInt size)
+    std::vector<unsigned int> *createIndex(unsigned int size)
     {
-        std::vector<casacore::uInt> *index = new std::vector<casacore::uInt>(size);
+        std::vector<unsigned int> *index = new std::vector<unsigned int>(size);
     	index->clear();
-    	for (casacore::uInt i=0; i<size; i++ )
+    	for (unsigned int i=0; i<size; i++ )
     	{
     		index->push_back(i);
     	}
     	return index;
     }
 
-    T &accessUnmapped(casacore::uInt i1, casacore::uInt i2, casacore::uInt i3)
+    T &accessUnmapped(unsigned int i1, unsigned int i2, unsigned int i3)
     {
     	return (*parentCube_p)(i1,i2,i3);
     }
 
-    T &accessMapped(casacore::uInt i1, casacore::uInt i2, casacore::uInt i3)
+    T &accessMapped(unsigned int i1, unsigned int i2, unsigned int i3)
     {
-    	casacore::uInt i1_index = polarizations_p->at(i1);
-    	casacore::uInt i2_index = channels_p->at(i2);
-    	casacore::uInt i3_index = rows_p->at(i3);
+    	unsigned int i1_index = polarizations_p->at(i1);
+    	unsigned int i2_index = channels_p->at(i2);
+    	unsigned int i3_index = rows_p->at(i3);
     	return (*parentCube_p)(i1_index,i2_index,i3_index);
     }
 
-    T &accessIndex1Mapped(casacore::uInt i1, casacore::uInt i2, casacore::uInt i3)
+    T &accessIndex1Mapped(unsigned int i1, unsigned int i2, unsigned int i3)
     {
-    	casacore::uInt i1_index = polarizations_p->at(i1);
+    	unsigned int i1_index = polarizations_p->at(i1);
     	return (*parentCube_p)(i1_index,i2,i3);
     }
 
-    T &accessIndex2Mapped(casacore::uInt i1, casacore::uInt i2, casacore::uInt i3)
+    T &accessIndex2Mapped(unsigned int i1, unsigned int i2, unsigned int i3)
     {
-    	casacore::uInt i2_index = channels_p->at(i2);
+    	unsigned int i2_index = channels_p->at(i2);
     	return (*parentCube_p)(i1,i2_index,i3);
     }
 
-    T &accessIndex3Mapped(casacore::uInt i1, casacore::uInt i2, casacore::uInt i3)
+    T &accessIndex3Mapped(unsigned int i1, unsigned int i2, unsigned int i3)
     {
-    	casacore::uInt i3_index = rows_p->at(i3);
+    	unsigned int i3_index = rows_p->at(i3);
     	return (*parentCube_p)(i1,i2,i3_index);
     }
 
-    T &accessIndex12Mapped(casacore::uInt i1, casacore::uInt i2, casacore::uInt i3)
+    T &accessIndex12Mapped(unsigned int i1, unsigned int i2, unsigned int i3)
     {
-    	casacore::uInt i1_index = polarizations_p->at(i1);
-    	casacore::uInt i2_index = channels_p->at(i2);
+    	unsigned int i1_index = polarizations_p->at(i1);
+    	unsigned int i2_index = channels_p->at(i2);
     	return (*parentCube_p)(i1_index,i2_index,i3);
     }
 
-    T &accessIndex13Mapped(casacore::uInt i1, casacore::uInt i2, casacore::uInt i3)
+    T &accessIndex13Mapped(unsigned int i1, unsigned int i2, unsigned int i3)
     {
-    	casacore::uInt i1_index = polarizations_p->at(i1);
-    	casacore::uInt i3_index = rows_p->at(i3);
+    	unsigned int i1_index = polarizations_p->at(i1);
+    	unsigned int i3_index = rows_p->at(i3);
     	return (*parentCube_p)(i1_index,i2,i3_index);
     }
 
-    T &accessIndex23Mapped(casacore::uInt i1, casacore::uInt i2, casacore::uInt i3)
+    T &accessIndex23Mapped(unsigned int i1, unsigned int i2, unsigned int i3)
     {
-    	casacore::uInt i2_index = channels_p->at(i2);
-    	casacore::uInt i3_index = rows_p->at(i3);
+    	unsigned int i2_index = channels_p->at(i2);
+    	unsigned int i3_index = rows_p->at(i3);
     	return (*parentCube_p)(i1,i2_index,i3_index);
     }
 
 private:
     casacore::Cube<T> *parentCube_p;
-	std::vector<casacore::uInt> *rows_p;
-	std::vector<casacore::uInt> *channels_p;
-	std::vector<casacore::uInt> *polarizations_p;
+	std::vector<unsigned int> *rows_p;
+	std::vector<unsigned int> *channels_p;
+	std::vector<unsigned int> *polarizations_p;
 	casacore::IPosition reducedLength_p;
-	T &(casa::CubeView<T>::*access_p)(casacore::uInt,casacore::uInt,casacore::uInt);
+	T &(casa::CubeView<T>::*access_p)(unsigned int,unsigned int,unsigned int);
 };
 
 template<class T> class VectorView
 {
 
 public:
-	VectorView(casacore::Vector<T> *parentVector, std::vector<casacore::uInt> *rows = NULL)
+	VectorView(casacore::Vector<T> *parentVector, std::vector<unsigned int> *rows = NULL)
 	{
 		casacore::IPosition parentVectorShape = parentVector->shape();
 		parentVector_p = parentVector;
@@ -271,7 +272,7 @@ public:
 		}
 	}
 
-    T &operator()(casacore::uInt i1)
+    T &operator()(unsigned int i1)
     {
     	return (*this.*access_p)(i1);
     }
@@ -281,7 +282,7 @@ public:
     	return reducedLength_p;
     }
 
-    void shape(casacore::Int &s1) const
+    void shape(int &s1) const
     {
     	s1 = reducedLength_p(0);
     	return;
@@ -289,38 +290,38 @@ public:
 
 protected:
 
-    std::vector<casacore::uInt> *createIndex(casacore::uInt size)
+    std::vector<unsigned int> *createIndex(unsigned int size)
     {
-    	std::vector<casacore::uInt> *index = new std::vector<casacore::uInt>(size);
+    	std::vector<unsigned int> *index = new std::vector<unsigned int>(size);
     	index->clear();
-    	for (casacore::uInt i=0; i<size; i++ )
+    	for (unsigned int i=0; i<size; i++ )
     	{
     		index->push_back(i);
     	}
     	return index;
     }
 
-    T &accessUnmapped(casacore::uInt i1)
+    T &accessUnmapped(unsigned int i1)
     {
     	return parentVector_p->operator()(i1);
     }
 
-    T &accessMapped(casacore::uInt i1)
+    T &accessMapped(unsigned int i1)
     {
-    	casacore::uInt i1_index = rows_p->at(i1);
+    	unsigned int i1_index = rows_p->at(i1);
     	return parentVector_p->operator()(i1_index);
     }
 
 private:
     casacore::Vector<T> *parentVector_p;
-	std::vector<casacore::uInt> *rows_p;
+	std::vector<unsigned int> *rows_p;
 	casacore::IPosition reducedLength_p;
-	T &(casa::VectorView<T>::*access_p)(casacore::uInt);
+	T &(casa::VectorView<T>::*access_p)(unsigned int);
 };
 
 class VisMapper
 {
-	typedef casacore::Complex (casa::VisMapper::*corrProduct)(casacore::uInt,casacore::uInt);
+	typedef casacore::Complex (casa::VisMapper::*corrProduct)(unsigned int,unsigned int);
 
 public:
 
@@ -338,14 +339,14 @@ public:
 
     void setParentCubes(CubeView<casacore::Complex> *leftVis,CubeView<casacore::Complex> *rightVis=NULL);
 
-    std::vector< std::vector<casacore::uInt> > getSelectedCorrelations() { return selectedCorrelations_p;}
+    std::vector< std::vector<unsigned int> > getSelectedCorrelations() { return selectedCorrelations_p;}
     std::vector< std::string > getSelectedCorrelationStrings() { return selectedCorrelationStrings_p;}
 
-	casacore::Float operator()(casacore::uInt chan, casacore::uInt row);
-	casacore::Float operator()(casacore::uInt pol, casacore::uInt chan, casacore::uInt row);
+	float operator()(unsigned int chan, unsigned int row);
+	float operator()(unsigned int pol, unsigned int chan, unsigned int row);
 
 	// Direct access to the complex correlation product
-	casacore::Complex correlationProduct(casacore::uInt pol, casacore::uInt chan, casacore::uInt row);
+	casacore::Complex correlationProduct(unsigned int pol, unsigned int chan, unsigned int row);
 
     // NOTE: reducedLength_p is defined as [chan,row,pol]
     const casacore::IPosition &shape() const
@@ -353,14 +354,14 @@ public:
     	return reducedLength_p;
     }
 
-    void shape(casacore::Int &chan, casacore::Int &row) const
+    void shape(int &chan, int &row) const
     {
     	chan = reducedLength_p(0);
     	row = reducedLength_p(1);
     	return;
     }
 
-    void shape(casacore::Int &pol, casacore::Int &chan, casacore::Int &row) const
+    void shape(int &pol, int &chan, int &row) const
     {
     	chan = reducedLength_p(0);
     	row = reducedLength_p(1);
@@ -371,45 +372,45 @@ public:
 
 protected:
     void setExpressionMapping(casacore::String expression,polarizationMap *polMap);
-	casacore::Float real(casacore::Complex val) {return val.real();}
-	casacore::Float imag(casacore::Complex val) {return val.imag();}
-	casacore::Float abs(casacore::Complex val) {return std::abs(val);}
-	casacore::Float arg(casacore::Complex val) {return std::arg(val);}
-	casacore::Float norm(casacore::Complex val) {return std::norm(val);}
-	casacore::Complex leftVis(casacore::uInt pol, casacore::uInt chan, casacore::uInt row);
-	casacore::Complex diffVis(casacore::uInt pol, casacore::uInt chan, casacore::uInt row);
-	casacore::Complex stokes_i(casacore::uInt pol, casacore::uInt chan);
-	casacore::Complex stokes_q(casacore::uInt pol, casacore::uInt chan);
-	casacore::Complex stokes_u(casacore::uInt pol, casacore::uInt chan);
-	casacore::Complex stokes_v(casacore::uInt pol, casacore::uInt chan);
-	casacore::Complex linear_xx(casacore::uInt pol, casacore::uInt chan);
-	casacore::Complex linear_yy(casacore::uInt pol, casacore::uInt chan);
-	casacore::Complex linear_xy(casacore::uInt pol, casacore::uInt chan);
-	casacore::Complex linear_yx(casacore::uInt pol, casacore::uInt chan);
-	casacore::Complex circular_rr(casacore::uInt pol, casacore::uInt chan);
-	casacore::Complex circular_ll(casacore::uInt pol, casacore::uInt chan);
-	casacore::Complex circular_rl(casacore::uInt pol, casacore::uInt chan);
-	casacore::Complex circular_lr(casacore::uInt pol, casacore::uInt chan);
-	casacore::Complex stokes_i_from_linear(casacore::uInt chan, casacore::uInt row);
-	casacore::Complex stokes_q_from_linear(casacore::uInt chan, casacore::uInt row);
-	casacore::Complex stokes_u_from_linear(casacore::uInt chan, casacore::uInt row);
-	casacore::Complex stokes_v_from_linear(casacore::uInt chan, casacore::uInt row);
-	casacore::Complex stokes_i_from_circular(casacore::uInt chan, casacore::uInt row);
-	casacore::Complex stokes_q_from_circular(casacore::uInt chan, casacore::uInt row);
-	casacore::Complex stokes_u_from_circular(casacore::uInt chan, casacore::uInt row);
-	casacore::Complex stokes_v_from_circular(casacore::uInt chan, casacore::uInt row);
-	casacore::Complex calsol1(casacore::uInt chan, casacore::uInt row);
-	casacore::Complex calsol2(casacore::uInt chan, casacore::uInt row);
-	casacore::Complex calsol3(casacore::uInt chan, casacore::uInt row);
-	casacore::Complex calsol4(casacore::uInt chan, casacore::uInt row);
+	float real(casacore::Complex val) {return val.real();}
+	float imag(casacore::Complex val) {return val.imag();}
+	float abs(casacore::Complex val) {return std::abs(val);}
+	float arg(casacore::Complex val) {return std::arg(val);}
+	float norm(casacore::Complex val) {return std::norm(val);}
+	casacore::Complex leftVis(unsigned int pol, unsigned int chan, unsigned int row);
+	casacore::Complex diffVis(unsigned int pol, unsigned int chan, unsigned int row);
+	casacore::Complex stokes_i(unsigned int pol, unsigned int chan);
+	casacore::Complex stokes_q(unsigned int pol, unsigned int chan);
+	casacore::Complex stokes_u(unsigned int pol, unsigned int chan);
+	casacore::Complex stokes_v(unsigned int pol, unsigned int chan);
+	casacore::Complex linear_xx(unsigned int pol, unsigned int chan);
+	casacore::Complex linear_yy(unsigned int pol, unsigned int chan);
+	casacore::Complex linear_xy(unsigned int pol, unsigned int chan);
+	casacore::Complex linear_yx(unsigned int pol, unsigned int chan);
+	casacore::Complex circular_rr(unsigned int pol, unsigned int chan);
+	casacore::Complex circular_ll(unsigned int pol, unsigned int chan);
+	casacore::Complex circular_rl(unsigned int pol, unsigned int chan);
+	casacore::Complex circular_lr(unsigned int pol, unsigned int chan);
+	casacore::Complex stokes_i_from_linear(unsigned int chan, unsigned int row);
+	casacore::Complex stokes_q_from_linear(unsigned int chan, unsigned int row);
+	casacore::Complex stokes_u_from_linear(unsigned int chan, unsigned int row);
+	casacore::Complex stokes_v_from_linear(unsigned int chan, unsigned int row);
+	casacore::Complex stokes_i_from_circular(unsigned int chan, unsigned int row);
+	casacore::Complex stokes_q_from_circular(unsigned int chan, unsigned int row);
+	casacore::Complex stokes_u_from_circular(unsigned int chan, unsigned int row);
+	casacore::Complex stokes_v_from_circular(unsigned int chan, unsigned int row);
+	casacore::Complex calsol1(unsigned int chan, unsigned int row);
+	casacore::Complex calsol2(unsigned int chan, unsigned int row);
+	casacore::Complex calsol3(unsigned int chan, unsigned int row);
+	casacore::Complex calsol4(unsigned int chan, unsigned int row);
 
 
 private:
-	casacore::Float (casa::VisMapper::*applyVisExpr_p)(casacore::Complex);
-	casacore::Complex (casa::VisMapper::*getVis_p)(casacore::uInt,casacore::uInt,casacore::uInt);
+	float (casa::VisMapper::*applyVisExpr_p)(casacore::Complex);
+	casacore::Complex (casa::VisMapper::*getVis_p)(unsigned int,unsigned int,unsigned int);
 	// casacore::Complex (casa::VisMapper::*getCorr_p)(casacore::uInt,casacore::uInt);
     std::vector<corrProduct> selectedCorrelationProducts_p;
-    std::vector< std::vector<casacore::uInt> > selectedCorrelations_p;
+    std::vector< std::vector<unsigned int> > selectedCorrelations_p;
     std::vector<std::string> selectedCorrelationStrings_p;
 	CubeView<casacore::Complex> *leftVis_p;
 	CubeView<casacore::Complex> *rightVis_p;
@@ -423,53 +424,53 @@ class FlagMapper
 
 public:
 
-	FlagMapper(casacore::Bool flag,	std::vector < std::vector<casacore::uInt> > selectedCorrelations,
-							CubeView<casacore::Bool> *commonFlagsView,
-							CubeView<casacore::Bool> *originalFlagsView,
-							CubeView<casacore::Bool> *privateFlagsView=NULL,
-							VectorView<casacore::Bool> *commonFlagRowView=NULL,
-							VectorView<casacore::Bool> *originalFlagRowView=NULL,
-							VectorView<casacore::Bool> *privateFlagRowView=NULL);
-	FlagMapper(casacore::Bool flag,std::vector< std::vector<casacore::uInt> > selectedCorrelations);
+	FlagMapper(bool flag,	std::vector < std::vector<unsigned int> > selectedCorrelations,
+							CubeView<bool> *commonFlagsView,
+							CubeView<bool> *originalFlagsView,
+							CubeView<bool> *privateFlagsView=NULL,
+							VectorView<bool> *commonFlagRowView=NULL,
+							VectorView<bool> *originalFlagRowView=NULL,
+							VectorView<bool> *privateFlagRowView=NULL);
+	FlagMapper(bool flag,std::vector< std::vector<unsigned int> > selectedCorrelations);
 	~FlagMapper();
 
-	void setParentCubes(CubeView<casacore::Bool> *commonFlagsView,CubeView<casacore::Bool> *originalFlagsView,CubeView<casacore::Bool> *privateFlagsView=NULL);
-	void setParentFlagRow(VectorView<casacore::Bool> *commonFlagRowView,VectorView<casacore::Bool> *originalFlagRowView,VectorView<casacore::Bool> *privateFlagRowView=NULL);
+	void setParentCubes(CubeView<bool> *commonFlagsView,CubeView<bool> *originalFlagsView,CubeView<bool> *privateFlagsView=NULL);
+	void setParentFlagRow(VectorView<bool> *commonFlagRowView,VectorView<bool> *originalFlagRowView,VectorView<bool> *privateFlagRowView=NULL);
 
-	void applyFlag(casacore::uInt chan, casacore::uInt row);
-	void applyFlag(casacore::uInt pol, casacore::uInt channel, casacore::uInt row);
-	void applyFlagRow(casacore::uInt row);
-	void applyFlagInRow(casacore::uInt row);
+	void applyFlag(unsigned int chan, unsigned int row);
+	void applyFlag(unsigned int pol, unsigned int channel, unsigned int row);
+	void applyFlagRow(unsigned int row);
+	void applyFlagInRow(unsigned int row);
 
-	casacore::Bool getOriginalFlags(casacore::uInt chan, casacore::uInt row);
-	casacore::Bool getModifiedFlags(casacore::uInt chan, casacore::uInt row);
-	casacore::Bool getPrivateFlags(casacore::uInt chan, casacore::uInt row);
+	bool getOriginalFlags(unsigned int chan, unsigned int row);
+	bool getModifiedFlags(unsigned int chan, unsigned int row);
+	bool getPrivateFlags(unsigned int chan, unsigned int row);
 
-	casacore::Bool getOriginalFlags(casacore::uInt pol, casacore::uInt channel, casacore::uInt row);
-	casacore::Bool getModifiedFlags(casacore::uInt pol, casacore::uInt channel, casacore::uInt row);
-	casacore::Bool getPrivateFlags(casacore::uInt pol, casacore::uInt channel, casacore::uInt row);
+	bool getOriginalFlags(unsigned int pol, unsigned int channel, unsigned int row);
+	bool getModifiedFlags(unsigned int pol, unsigned int channel, unsigned int row);
+	bool getPrivateFlags(unsigned int pol, unsigned int channel, unsigned int row);
 
 	// These methods are needed for flag extension
-	void setModifiedFlags(casacore::uInt pol, casacore::uInt channel, casacore::uInt row);
-	void setPrivateFlags(casacore::uInt pol, casacore::uInt channel, casacore::uInt row);
+	void setModifiedFlags(unsigned int pol, unsigned int channel, unsigned int row);
+	void setPrivateFlags(unsigned int pol, unsigned int channel, unsigned int row);
 
-	casacore::Bool getOriginalFlagRow(casacore::uInt row);
-	casacore::Bool getModifiedFlagRow(casacore::uInt row);
-	casacore::Bool getPrivateFlagRow(casacore::uInt row);
+	bool getOriginalFlagRow(unsigned int row);
+	bool getModifiedFlagRow(unsigned int row);
+	bool getPrivateFlagRow(unsigned int row);
 
     const casacore::IPosition &shape() const
     {
     	return reducedLength_p;
     }
 
-    void shape(casacore::Int &chan, casacore::Int &row) const
+    void shape(int &chan, int &row) const
     {
     	chan = reducedLength_p(0);
     	row = reducedLength_p(1);
     	return;
     }
 
-    void shape(casacore::Int &pol, casacore::Int &chan, casacore::Int &row) const
+    void shape(int &pol, int &chan, int &row) const
     {
     	chan = reducedLength_p(0);
     	row = reducedLength_p(1);
@@ -477,44 +478,44 @@ public:
     	return;
     }
 
-    std::vector< std::vector<casacore::uInt> > getSelectedCorrelations() {return selectedCorrelations_p;}
+    std::vector< std::vector<unsigned int> > getSelectedCorrelations() {return selectedCorrelations_p;}
 
     void activateCheckMode() {applyFlag_p = &FlagMapper::checkCommonFlags;}
 
-    casacore::uInt nSelectedCorrelations() {return nSelectedCorrelations_p;}
-    casacore::uInt flagsPerRow() {return flagsPerRow_p;}
+    unsigned int nSelectedCorrelations() {return nSelectedCorrelations_p;}
+    unsigned int flagsPerRow() {return flagsPerRow_p;}
 
 protected:
 
-	void setExpressionMapping(std::vector< std::vector<casacore::uInt> > selectedCorrelations);
+	void setExpressionMapping(std::vector< std::vector<unsigned int> > selectedCorrelations);
 
 	// Apply flags to common flag cube
-	void applyCommonFlags(casacore::uInt pol, casacore::uInt channel, casacore::uInt row);
+	void applyCommonFlags(unsigned int pol, unsigned int channel, unsigned int row);
 	// Apply flags to common and private flag cubes
-	void applyPrivateFlags(casacore::uInt pol, casacore::uInt channel, casacore::uInt row);
+	void applyPrivateFlags(unsigned int pol, unsigned int channel, unsigned int row);
 	// Apply flags to common and private flag cubes
-	void checkCommonFlags(casacore::uInt pol, casacore::uInt channel, casacore::uInt row);
+	void checkCommonFlags(unsigned int pol, unsigned int channel, unsigned int row);
 
 	// Apply flags to common flag rows
-	void applyCommonFlagRow(casacore::uInt row);
+	void applyCommonFlagRow(unsigned int row);
 	// Apply flags to common and private flag rows
-	void applyPrivateFlagRow(casacore::uInt row);
+	void applyPrivateFlagRow(unsigned int row);
 
 private:
 
-	casacore::Bool flag_p;
+	bool flag_p;
     casacore::IPosition reducedLength_p;
-	CubeView<casacore::Bool> *commonFlagsView_p;
-	CubeView<casacore::Bool> *originalFlagsView_p;
-	CubeView<casacore::Bool> *privateFlagsView_p;
-	VectorView<casacore::Bool> *commonFlagRowView_p;
-	VectorView<casacore::Bool> *originalFlagRowView_p;
-	VectorView<casacore::Bool> *privateFlagRowView_p;
-    std::vector< std::vector<casacore::uInt> > selectedCorrelations_p;
-	casacore::uInt nSelectedCorrelations_p;
-	casacore::uInt flagsPerRow_p;
-	void (casa::FlagMapper::*applyFlag_p)(casacore::uInt,casacore::uInt,casacore::uInt);
-	void (casa::FlagMapper::*applyFlagRow_p)(casacore::uInt);
+	CubeView<bool> *commonFlagsView_p;
+	CubeView<bool> *originalFlagsView_p;
+	CubeView<bool> *privateFlagsView_p;
+	VectorView<bool> *commonFlagRowView_p;
+	VectorView<bool> *originalFlagRowView_p;
+	VectorView<bool> *privateFlagRowView_p;
+    std::vector< std::vector<unsigned int> > selectedCorrelations_p;
+	unsigned int nSelectedCorrelations_p;
+	unsigned int flagsPerRow_p;
+	void (casa::FlagMapper::*applyFlag_p)(unsigned int,unsigned int,unsigned int);
+	void (casa::FlagMapper::*applyFlagRow_p)(unsigned int);
 };
 
 // <summary>
@@ -817,7 +818,7 @@ public:
 
 	// Default constructor
 	// NOTE: casacore::Time interval 0 groups all time steps together in one chunk.
-	FlagDataHandler(std::string msname, casacore::uShort iterationApproach = SUB_INTEGRATION, casacore::Double timeInterval = 0);
+	FlagDataHandler(std::string msname, unsigned short iterationApproach = SUB_INTEGRATION, double timeInterval = 0);
 
 	// Default destructor
 	virtual ~FlagDataHandler();
@@ -837,16 +838,16 @@ public:
 	virtual bool summarySignal() = 0;
 
 	// Set the iteration approach
-	void setIterationApproach(casacore::uShort iterationApproach);
+	void setIterationApproach(unsigned short iterationApproach);
 
 	// Set casacore::Data Selection parameters
 	bool setDataSelection(casacore::Record record);
 
 	// Set time interval (also known as ntime)
-	void setTimeInterval(casacore::Double timeInterval);
+	void setTimeInterval(double timeInterval);
 
 	// Methods to switch on/off async i/o
-	void enableAsyncIO(casacore::Bool enable);
+	void enableAsyncIO(bool enable);
 
 	// Pre-Load columns (in order to avoid parallelism problems when not using
 	// async i/o, and also to know what columns to pre-fetch in async i/o mode)
@@ -857,10 +858,10 @@ public:
 	void stopIteration() {stopIteration_p = true;};
 
 	// As requested by Urvashi R.V. provide access to the original and modified flag cubes
-	casacore::Cube<casacore::Bool> * getModifiedFlagCube() {return &modifiedFlagCube_p;}
-	casacore::Cube<casacore::Bool> * getOriginalFlagCube() {return &originalFlagCube_p;}
-	casacore::Vector<casacore::Bool> * getModifiedFlagRow() {return &modifiedFlagRow_p;}
-	casacore::Vector<casacore::Bool> * getOriginalFlagRow() {return &originalFlagRow_p;}
+	casacore::Cube<bool> * getModifiedFlagCube() {return &modifiedFlagCube_p;}
+	casacore::Cube<bool> * getOriginalFlagCube() {return &originalFlagCube_p;}
+	casacore::Vector<bool> * getModifiedFlagRow() {return &modifiedFlagRow_p;}
+	casacore::Vector<bool> * getOriginalFlagRow() {return &originalFlagRow_p;}
 
 	// Functions to switch on/off mapping functions
 	void setMapAntennaPairs(bool activated);
@@ -870,7 +871,7 @@ public:
 	void setScanStartStopMap(bool activated);
 	void setScanStartStopFlaggedMap(bool activated);
     void setTimeAverageIter(bool activated);
-    void setChanAverageIter(casacore::Vector<casacore::Int> chanbin);
+    void setChanAverageIter(casacore::Vector<int> chanbin);
 
 	// Accessors for the mapping functions
 	antennaPairMap * getAntennaPairMap() {return antennaPairMap_p;}
@@ -881,7 +882,7 @@ public:
 	scanStartStopMap * getMapScanStartStop() {return scanStartStopMap_p;}
 	lambdaMap * getLambdaMap() {return lambdaMap_p;}
 
-	void setProfiling(casacore::Bool value) {profiling_p=value;}
+	void setProfiling(bool value) {profiling_p=value;}
 
 	// Get a casacore::Float visCube and return a casacore::Complex one
 	casacore::Cube<casacore::Complex>& weightVisCube();
@@ -894,10 +895,10 @@ public:
 	casacore::String tablename_p;
 	casacore::MSSelection *measurementSetSelection_p;
 	casacore::Vector<casacore::String> *antennaNames_p;
-	std::map< std::string, std::pair<casacore::Int,casacore::Int> > baselineToAnt1Ant2_p;
-	std::map< std::pair<casacore::Int,casacore::Int>, std::string > Ant1Ant2ToBaseline_p;
+	std::map< std::string, std::pair<int,int> > baselineToAnt1Ant2_p;
+	std::map< std::pair<int,int>, std::string > Ant1Ant2ToBaseline_p;
 	casacore::ScalarMeasColumn<casacore::MPosition> *antennaPositions_p;
-	casacore::Vector<casacore::Double> *antennaDiameters_p;
+	casacore::Vector<double> *antennaDiameters_p;
 	casacore::Vector<casacore::String> *fieldNames_p;
 	std::vector<casacore::String> *corrProducts_p;
 
@@ -912,21 +913,21 @@ public:
 	bool flushFlags_p;
 	bool flushFlagRow_p;
         // per-chunk flag count
-	casacore::uInt64 chunkCounts_p;
+	std::uint64_t chunkCounts_p;
         // cummulative counter throughout chunks (flagged so far)
-	casacore::uInt64 progressCounts_p;
-	casacore::uInt64 msCounts_p;
+	std::uint64_t progressCounts_p;
+	std::uint64_t msCounts_p;
 	bool printChunkSummary_p;
 
 	// control report/logging frequency for the per-agent partial (ongoing) summaries
-	casacore::uInt summaryThreshold_p;
-	const casacore::uInt summaryThresholdInc_p = 10;
+	unsigned int summaryThreshold_p;
+	const unsigned int summaryThresholdInc_p = 10;
 	// control report/logging frequency for the per-chunk progress report lines
-	casacore::uInt chunkLineThreshold_p;
-	const casacore::uInt chunkLineThresholdInc_p = 10;
+	unsigned int chunkLineThreshold_p;
+	const unsigned int chunkLineThresholdInc_p = 10;
 
-	casacore::uShort tableTye_p;
-	casacore::Bool loadProcessorTable_p;
+	unsigned short tableTye_p;
+	bool loadProcessorTable_p;
 
 	// PROCESSOR sub-table section
 	casacore::Vector<bool> isCorrelatorType_p;
@@ -945,10 +946,10 @@ public:
 	casacore::Block<int> sortOrder_p;
 
     // casacore::Time average iterator parameters
-    casacore::Bool enableTimeAvg_p;
-    casacore::Bool enableChanAvg_p;
-    casacore::Double timeAverageBin_p;
-    casacore::Vector <casacore::Int> chanAverageBin_p;
+    bool enableTimeAvg_p;
+    bool enableChanAvg_p;
+    double timeAverageBin_p;
+    casacore::Vector <int> chanAverageBin_p;
     casacore::String dataColumnType_p;
     vi::AveragingOptions timeAvgOptions_p;
     casacore::Record chanAvgOptions_p;
@@ -983,8 +984,8 @@ protected:
     std::vector<VisBufferComponent2> preLoadColumns_p;
 
 	// Iteration parameters
-	casacore::uShort iterationApproach_p;
-	casacore::Double timeInterval_p;
+	unsigned short iterationApproach_p;
+	double timeInterval_p;
 	// Slurp flag
 	bool slurp_p;
 	// Iteration initialization parameters
@@ -994,12 +995,12 @@ protected:
 	bool stopIteration_p;
 
 	// Flag Cubes
-	casacore::Cube<casacore::Bool> originalFlagCube_p;
-	casacore::Cube<casacore::Bool> modifiedFlagCube_p;
+	casacore::Cube<bool> originalFlagCube_p;
+	casacore::Cube<bool> modifiedFlagCube_p;
 
 	// FlagRows
-	casacore::Vector<casacore::Bool> originalFlagRow_p;
-	casacore::Vector<casacore::Bool> modifiedFlagRow_p;
+	casacore::Vector<bool> originalFlagRow_p;
+	casacore::Vector<bool> modifiedFlagRow_p;
 
 	// Mapping members
 	antennaPairMap *antennaPairMap_p;
@@ -1018,9 +1019,9 @@ protected:
 
 	// Stats members
 	bool stats_p;
-	casacore::uLong cubeAccessCounter_p;
+	unsigned long cubeAccessCounter_p;
 	double cubeAccessTime_p;
-	casacore::uLong cubeAccessCounterTotal_p;
+	unsigned long cubeAccessCounterTotal_p;
 	double cubeAccessTimeTotal_p;
 
 	// Profiling

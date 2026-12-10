@@ -39,10 +39,10 @@ public:
 	virtual casacore::String getClass() const { const static casacore::String s = "Image1DSmoother"; return s; }
 
 	// Keep only every nth plane
-	void setDecimate(casacore::Bool b) {_decimate = b; }
+	void setDecimate(bool b) {_decimate = b; }
 
 	// Set the pixel axis number along which the smoothing will occur
-	void setAxis(casacore::uInt n);
+	void setAxis(unsigned int n);
 
 	// Set the decimation function.
 	inline void setDecimationFunction(ImageDecimatorData::Function f) {
@@ -55,7 +55,7 @@ protected:
 		const SPCIIT image,
 		const casacore::Record *const region,
 		const casacore::String& maskInp,
-		const casacore::String& outname, casacore::Bool overwrite
+		const casacore::String& outname, bool overwrite
 	);
 
 	virtual SPIIT _smooth(const casacore::ImageInterface<T>& image) const = 0;
@@ -68,20 +68,20 @@ protected:
 		return std::vector<casacore::Coordinate::Type>();
 	}
 
-    inline casacore::Bool _supportsMultipleBeams() const {return false;}
+    inline bool _supportsMultipleBeams() const {return false;}
 
-    inline casacore::Bool _getDecimate() const { return _decimate; }
+    inline bool _getDecimate() const { return _decimate; }
 
     inline ImageDecimatorData::Function _getDecimationFunction() const {
     	return _decimationFunction;
     }
 
-    inline casacore::uInt _getAxis() const { return _axis; }
+    inline unsigned int _getAxis() const { return _axis; }
 
-    inline void _setNMinPixels(casacore::uInt n) { _nMinPixels = n; }
+    inline void _setNMinPixels(unsigned int n) { _nMinPixels = n; }
 private:
-	casacore::uInt _axis, _nMinPixels;
-	casacore::Bool _decimate;
+	unsigned int _axis, _nMinPixels;
+	bool _decimate;
 	ImageDecimatorData::Function _decimationFunction;
 
 };

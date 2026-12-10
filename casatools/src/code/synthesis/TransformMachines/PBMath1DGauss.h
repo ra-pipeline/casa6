@@ -104,12 +104,12 @@ public:
   // width = Half-Width-Half-max
   // maxRad = half-width at zero intensity
   PBMath1DGauss( casacore::Quantity halfWidth, casacore::Quantity maxRad, casacore::Quantity refFreq, 
-		 casacore::Bool isThisVP=false,
+		 bool isThisVP=false,
 		 BeamSquint squint=BeamSquint(casacore::MDirection(casacore::Quantity(0.0, "deg"),
 							 casacore::Quantity(0.0, "deg"),
 							 casacore::MDirection::Ref(casacore::MDirection::AZEL)),
 					      casacore::Quantity(1.0, "GHz")),
-		 casacore::Bool useSymmetricBeam=false);
+		 bool useSymmetricBeam=false);
 
   // Instantiation from a row in the Beam subTable
   //  PBMath1DGauss(const casacore::Table& BeamSubTable, casacore::Int row, 
@@ -134,7 +134,7 @@ public:
   // casacore::Bool flushToTable(casacore::Table& beamSubTable, casacore::Int iRow);
 
   // Summarize the construction data for this primary beam
-  void summary(casacore::Int nValues=0);
+  void summary(int nValues=0);
 
 protected:
 

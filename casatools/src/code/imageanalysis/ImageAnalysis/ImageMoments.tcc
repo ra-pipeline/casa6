@@ -42,7 +42,7 @@ namespace casa {
 template <class T> 
 ImageMoments<T>::ImageMoments (
     const casacore::ImageInterface<T>& image, casacore::LogIO &os,
-    casacore::Bool overWriteOutput, casacore::Bool showProgressU
+    bool overWriteOutput, bool showProgressU
 ) : MomentsBase<T>(os, overWriteOutput, showProgressU) {
     setNewImage(image);
 }
@@ -51,7 +51,7 @@ template <class T>
 ImageMoments<T>::~ImageMoments () {}
 
 template <class T> 
-Bool ImageMoments<T>::setNewImage(const casacore::ImageInterface<T>& image) {
+bool ImageMoments<T>::setNewImage(const casacore::ImageInterface<T>& image) {
     DataType imageType = whatType<T>();
 
     ThrowIf(
@@ -65,7 +65,7 @@ Bool ImageMoments<T>::setNewImage(const casacore::ImageInterface<T>& image) {
 }
 
 template <class T>
-Bool ImageMoments<T>::setMomentAxis(const casacore::Int momentAxisU) {
+bool ImageMoments<T>::setMomentAxis(const int momentAxisU) {
     if (!goodParameterStatus_p) {
         throw casacore::AipsError("Internal class status is bad");
     }
@@ -80,7 +80,7 @@ Bool ImageMoments<T>::setMomentAxis(const casacore::Int momentAxisU) {
         }
     }
     else {
-        if (momentAxis_p < 0 || momentAxis_p > casacore::Int(_image->ndim()-1)) {
+        if (momentAxis_p < 0 || momentAxis_p > int(_image->ndim()-1)) {
             goodParameterStatus_p = false;
             throw casacore::AipsError("Illegal moment axis; out of range");
         }
@@ -97,7 +97,7 @@ Bool ImageMoments<T>::setMomentAxis(const casacore::Int momentAxisU) {
         os_p << casacore::LogIO::NORMAL << "The input image has multiple beams so each "
             << "plane will be convolved to the largest beam size " << maxBeam
             << " prior to calculating moments" << casacore::LogIO::POST;
-        Image2DConvolver<casacore::Float> convolver(_image, nullptr, "", "", false);
+        Image2DConvolver<float> convolver(_image, nullptr, "", "", false);
         auto dirAxes = _image->coordinates().directionAxesNumbers();
         convolver.setAxes(std::make_pair(dirAxes[0], dirAxes[1]));
         convolver.setKernel(
@@ -116,10 +116,10 @@ Bool ImageMoments<T>::setMomentAxis(const casacore::Int momentAxisU) {
 }
 
 template <class T>
-Bool ImageMoments<T>::setSmoothMethod(
-    const casacore::Vector<casacore::Int>& smoothAxesU,
-    const casacore::Vector<casacore::Int>& kernelTypesU,
-    const casacore::Vector<casacore::Quantum<casacore::Double> >& kernelWidthsU
+bool ImageMoments<T>::setSmoothMethod(
+    const casacore::Vector<int>& smoothAxesU,
+    const casacore::Vector<int>& kernelTypesU,
+    const casacore::Vector<casacore::Quantum<double> >& kernelWidthsU
 ) {
     //
     // Assign the desired smoothing parameters.
@@ -132,11 +132,11 @@ Bool ImageMoments<T>::setSmoothMethod(
 
     // First check the smoothing axes
 
-    casacore::Int i;
+    int i;
     if (smoothAxesU.nelements() > 0) {
         smoothAxes_p = smoothAxesU;
-        for (i=0; i<casacore::Int(smoothAxes_p.nelements()); i++) {
-            if (smoothAxes_p(i) < 0 || smoothAxes_p(i) > casacore::Int(_image->ndim()-1)) {
+        for (i=0; i<int(smoothAxes_p.nelements()); i++) {
+            if (smoothAxes_p(i) < 0 || smoothAxes_p(i) > int(_image->ndim()-1)) {
                 error_p = "Illegal smoothing axis given";
                 goodParameterStatus_p = false;
                 return false;
@@ -153,7 +153,7 @@ Bool ImageMoments<T>::setSmoothMethod(
 
     if (kernelTypesU.nelements() > 0) {
         kernelTypes_p = kernelTypesU;
-        for (i=0; i<casacore::Int(kernelTypes_p.nelements()); i++) {
+        for (i=0; i<int(kernelTypes_p.nelements()); i++) {
             if (kernelTypes_p(i) < 0 || kernelTypes_p(i) > casacore::VectorKernel::NKERNELS-1) {
                 error_p = "Illegal smoothing kernel types given";
                 goodParameterStatus_p = false;
@@ -181,8 +181,8 @@ Bool ImageMoments<T>::setSmoothMethod(
     // to not be given as it is always 1/4, 1/2, 1/4
 
     kernelWidths_p.resize(smoothAxes_p.nelements());
-    casacore::Int nK = kernelWidthsU.size();
-    for (i=0; i<casacore::Int(smoothAxes_p.nelements()); i++) {
+    int nK = kernelWidthsU.size();
+    for (i=0; i<int(smoothAxes_p.nelements()); i++) {
         if (kernelTypes_p(i) == casacore::VectorKernel::HANNING) {
 
             // For Hanning, width is always 3pix
@@ -223,16 +223,16 @@ Bool ImageMoments<T>::setSmoothMethod(
 }
 
 template <class T>
-Bool ImageMoments<T>::setSmoothMethod(
-    const casacore::Vector<casacore::Int>& smoothAxesU,
-    const casacore::Vector<casacore::Int>& kernelTypesU,
-    const casacore::Vector<casacore::Double> & kernelWidthsPix) {
+bool ImageMoments<T>::setSmoothMethod(
+    const casacore::Vector<int>& smoothAxesU,
+    const casacore::Vector<int>& kernelTypesU,
+    const casacore::Vector<double> & kernelWidthsPix) {
     return MomentsBase<T>::setSmoothMethod(smoothAxesU, kernelTypesU, kernelWidthsPix);
 }
 
 template <class T>
 vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMoments(
-    casacore::Bool doTemp, const casacore::String& outName, casacore::Bool removeAxis
+    bool doTemp, const casacore::String& outName, bool removeAxis
 ) {
     casacore::LogOrigin myOrigin("ImageMoments", __func__);
     os_p << myOrigin;
@@ -246,7 +246,7 @@ vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMom
     // _image will change and hence a reference to its casacore::CoordinateSystem will disappear
     // causing a seg fault.
     casacore::CoordinateSystem cSys = _image->coordinates();
-    casacore::Int spectralAxis = cSys.spectralAxisNumber(false);
+    int spectralAxis = cSys.spectralAxisNumber(false);
     if (momentAxis_p == momentAxisDefault_p) {
         this->setMomentAxis(spectralAxis);
         if (_image->shape()(momentAxis_p) <= 1) {
@@ -307,10 +307,10 @@ vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMom
     vector<std::shared_ptr<casacore::MaskedLattice<T> > > outPt(nMoments);
     // Loop over desired output moments
     casacore::String suffix;
-    casacore::Bool goodUnits;
-    casacore::Bool giveMessage = true;
+    bool goodUnits;
+    bool giveMessage = true;
     const auto imageUnits = _image->units();
-    for (casacore::uInt i=0; i<nMoments; ++i) {
+    for (unsigned int i=0; i<nMoments; ++i) {
         // Set moment image units and assign pointer to output moments array
         // Value of goodUnits is the same for each output moment image
         casacore::Unit momentUnits;
@@ -416,9 +416,9 @@ vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMom
             pProgressMeter->setProgressMonitor(_progressMonitor);
         }
     }
-    casacore::uInt n = outPt.size();
+    unsigned int n = outPt.size();
     casacore::PtrBlock<casacore::MaskedLattice<T>* > ptrBlock(n);
-    for (casacore::uInt i=0; i<n; ++i) {
+    for (unsigned int i=0; i<n; ++i) {
         ptrBlock[i] = outPt[i].get();
     }
     casacore::LatticeApply<T>::lineMultiApply(
@@ -444,7 +444,7 @@ template <class T> SPIIT ImageMoments<T>::_smoothImage() {
     // the input mask.
     auto axMax = max(smoothAxes_p) + 1;
     ThrowIf(
-        axMax > casacore::Int(_image->ndim()),
+        axMax > int(_image->ndim()),
         "You have specified an illegal smoothing axis"
     );
     SPIIT smoothedImage;
@@ -470,10 +470,10 @@ template <class T> SPIIT ImageMoments<T>::_smoothImage() {
     // Do the convolution.  Conserve flux.
     SepImageConvolver<T> sic(*_image, os_p, true);
     auto n = smoothAxes_p.size();
-    for (casacore::uInt i=0; i<n; ++i) {
+    for (unsigned int i=0; i<n; ++i) {
         casacore::VectorKernel::KernelTypes type = casacore::VectorKernel::KernelTypes(kernelTypes_p[i]);
         sic.setKernel(
-            casacore::uInt(smoothAxes_p[i]), type, kernelWidths_p[i],
+            static_cast<unsigned int>(smoothAxes_p[i]), type, kernelWidths_p[i],
             true, false, 1.0
         );
     }
@@ -489,7 +489,7 @@ void ImageMoments<T>::_whatIsTheNoise (
     // the image, then fitting a Gaussian between the 25% levels to give sigma
     // Find a histogram of the image
     ImageHistograms<T> histo(image, false);
-    const casacore::uInt nBins = 100;
+    const unsigned int nBins = 100;
     histo.setNBins(nBins);
     // It is safe to use casacore::Vector rather than casacore::Array because
     // we are binning the whole image and ImageHistograms will only resize
@@ -504,22 +504,22 @@ void ImageMoments<T>::_whatIsTheNoise (
     T xMin, xMax, yMin, yMax;
     xMin = values(0) - binWidth;
     xMax = values(nBins-1) + binWidth;
-    casacore::Float xMinF = casacore::Float(real(xMin));
-    casacore::Float xMaxF = casacore::Float(real(xMax));
+    float xMinF = float(real(xMin));
+    float xMaxF = float(real(xMax));
     casacore::LatticeStatsBase::stretchMinMax(xMinF, xMaxF);
     casacore::IPosition yMinPos(1), yMaxPos(1);
     minMax (yMin, yMax, yMinPos, yMaxPos, counts);
-    casacore::Float yMaxF = casacore::Float(real(yMax));
+    float yMaxF = float(real(yMax));
     yMaxF += yMaxF/20;
     auto first = true;
     auto more = true;
     while (more) {
-        casacore::Int iMin = 0;
-        casacore::Int iMax = 0;
+        int iMin = 0;
+        int iMax = 0;
         if (first) {
             first = false;
             iMax = yMaxPos(0);
-            casacore::uInt i;
+            unsigned int i;
             for (i=yMaxPos(0); i<nBins; i++) {
                 if (counts(i) < yMax/4) {
                     iMax = i;
@@ -542,10 +542,10 @@ void ImageMoments<T>::_whatIsTheNoise (
         }
         // Now generate the distribution we want to fit.  Normalize to
         // peak 1 to help fitter.
-        const casacore::uInt nPts2 = iMax - iMin + 1;
+        const unsigned int nPts2 = iMax - iMin + 1;
         casacore::Vector<T> xx(nPts2);
         casacore::Vector<T> yy(nPts2);
-        casacore::Int i;
+        int i;
         for (i=iMin; i<=iMax; i++) {
             xx(i-iMin) = values(i);
             yy(i-iMin) = counts(i)/yMax;
@@ -567,7 +567,7 @@ void ImageMoments<T>::_whatIsTheNoise (
         casacore::Vector<T> resultSigma(nPts2);
         resultSigma = 1;
         casacore::Vector<T> solution;
-        casacore::Bool fail = false;
+        bool fail = false;
         try {
             solution = fitter.fit(xx, yy, resultSigma);
         }

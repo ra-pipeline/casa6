@@ -49,7 +49,7 @@ namespace casa {
 
 template <class T> 
 MomentsBase<T>::MomentsBase(
-    casacore::LogIO &os, casacore::Bool overWriteOutput, casacore::Bool showProgressU
+    casacore::LogIO &os, bool overWriteOutput, bool showProgressU
 ) : os_p(os), showProgress_p(showProgressU),
     overWriteOutput_p(overWriteOutput) {
     casacore::UnitMap::putUser("pix",casacore::UnitVal(1.0), "pixel units");
@@ -62,7 +62,7 @@ MomentsBase<T>::~MomentsBase ()
 }
 
 template <class T>
-casacore::Bool MomentsBase<T>::setMoments(const casacore::Vector<casacore::Int>& momentsU)
+bool MomentsBase<T>::setMoments(const casacore::Vector<int>& momentsU)
 //
 // Assign the desired moments
 //
@@ -78,7 +78,7 @@ casacore::Bool MomentsBase<T>::setMoments(const casacore::Vector<casacore::Int>&
 
 // Check number of moments
 
-   casacore::uInt nMom = moments_p.nelements();
+   unsigned int nMom = moments_p.nelements();
    if (nMom == 0) {
       error_p = "No moments requested";
       goodParameterStatus_p = false;
@@ -89,7 +89,7 @@ casacore::Bool MomentsBase<T>::setMoments(const casacore::Vector<casacore::Int>&
       return false;
    }
 
-   for (casacore::uInt i=0; i<nMom; i++) {
+   for (unsigned int i=0; i<nMom; i++) {
       if (moments_p(i) < 0 || moments_p(i) > NMOMENTS-1) {
          error_p = "Illegal moment requested";
          goodParameterStatus_p = false;
@@ -100,7 +100,7 @@ casacore::Bool MomentsBase<T>::setMoments(const casacore::Vector<casacore::Int>&
 }
 
 template <class T>
-casacore::Bool MomentsBase<T>::setWinFitMethod(const casacore::Vector<casacore::Int>& methodU)
+bool MomentsBase<T>::setWinFitMethod(const casacore::Vector<int>& methodU)
 //
 // Assign the desired windowing and fitting methods
 //
@@ -118,7 +118,7 @@ casacore::Bool MomentsBase<T>::setWinFitMethod(const casacore::Vector<casacore::
 
 // Check legality
 
-   for (casacore::uInt i = 0; i<casacore::uInt(methodU.nelements()); i++) {
+   for (unsigned int i = 0; i<static_cast<unsigned int>(methodU.nelements()); i++) {
       if (methodU(i) < 0 || methodU(i) > NMETHODS-1) {
          error_p = "Illegal method given";
          goodParameterStatus_p = false;
@@ -129,20 +129,20 @@ casacore::Bool MomentsBase<T>::setWinFitMethod(const casacore::Vector<casacore::
 
 // Assign Boooools
 
-   linearSearch(doWindow_p, methodU, casacore::Int(WINDOW), methodU.nelements());
-   linearSearch(doFit_p, methodU, casacore::Int(FIT), methodU.nelements());
+   linearSearch(doWindow_p, methodU, int(WINDOW), methodU.nelements());
+   linearSearch(doFit_p, methodU, int(FIT), methodU.nelements());
    return true;
 }
 
 template <class T>
-casacore::Bool MomentsBase<T>::setSmoothMethod(const casacore::Vector<casacore::Int>& smoothAxesU,
-                                      const casacore::Vector<casacore::Int>& kernelTypesU,
-                                      const casacore::Vector<casacore::Double>& kernelWidthsU)
+bool MomentsBase<T>::setSmoothMethod(const casacore::Vector<int>& smoothAxesU,
+                                      const casacore::Vector<int>& kernelTypesU,
+                                      const casacore::Vector<double>& kernelWidthsU)
 {
-   const casacore::uInt n = kernelWidthsU.nelements();
-   casacore::Vector<casacore::Quantum<casacore::Double> > t(n);
-   for (casacore::uInt i=0; i<n; i++) {
-      t(i) = casacore::Quantum<casacore::Double>(kernelWidthsU(i),casacore::String("pix"));
+   const unsigned int n = kernelWidthsU.nelements();
+   casacore::Vector<casacore::Quantum<double> > t(n);
+   for (unsigned int i=0; i<n; i++) {
+      t(i) = casacore::Quantum<double>(kernelWidthsU(i),casacore::String("pix"));
    }
    return setSmoothMethod(smoothAxesU, kernelTypesU, t);
 }
@@ -180,7 +180,7 @@ template <class T> void MomentsBase<T>::setSnr(
 
 
 template <class T>
-casacore::Bool MomentsBase<T>::setSmoothOutName(const casacore::String& smoothOutU)
+bool MomentsBase<T>::setSmoothOutName(const casacore::String& smoothOutU)
 //
 // Assign the desired smoothed image output file name
 // 
@@ -211,7 +211,7 @@ void MomentsBase<T>::setVelocityType(casacore::MDoppler::Types velocityType)
 
 
 template <class T>
-casacore::Vector<casacore::Int> MomentsBase<T>::toMethodTypes (const casacore::String& methods)
+casacore::Vector<int> MomentsBase<T>::toMethodTypes (const casacore::String& methods)
 // 
 // Helper function to convert a string containing a list of desired smoothed kernel types
 // to the correct <src>casacore::Vector<casacore::Int></src> required for the <src>setSmooth</src> function.
@@ -220,12 +220,12 @@ casacore::Vector<casacore::Int> MomentsBase<T>::toMethodTypes (const casacore::S
 //   methods     SHould contain some of "win", "fit", "inter"
 //
 {
-   casacore::Vector<casacore::Int> methodTypes(3);
+   casacore::Vector<int> methodTypes(3);
    if (!methods.empty()) {
       casacore::String tMethods = methods;
       casacore::ToUpperCaseInPlace(tMethods);
 
-      casacore::Int i = 0;
+      int i = 0;
       if (casacore::StringContains(tMethods, "WIN")) {
          methodTypes(i) = WINDOW;
          i++;
@@ -246,13 +246,13 @@ template <class T> void MomentsBase<T>::_checkMethod () {
     using std::endl;
 
     // Only can have the median coordinate under certain conditions
-    casacore::Bool found;
+    bool found;
     if(
         linearSearch(
-            found, moments_p, casacore::Int(MEDIAN_COORDINATE), moments_p.nelements()
+            found, moments_p, int(MEDIAN_COORDINATE), moments_p.nelements()
         ) != -1
     ) {
-        casacore::Bool noGood = false;
+        bool noGood = false;
         if (doWindow_p || doFit_p || doSmooth_p) {
             noGood = true;
         }
@@ -372,10 +372,10 @@ template <class T> void MomentsBase<T>::_checkMethod () {
     os_p << endl << endl << casacore::LogIO::POST;
 }
 
-template <class T> casacore::Bool MomentsBase<T>::_setOutThings(
+template <class T> bool MomentsBase<T>::_setOutThings(
     casacore::String& suffix, casacore::Unit& momentUnits,
     const casacore::Unit& imageUnits, const casacore::String& momentAxisUnits,
-    const casacore::Int moment, casacore::Bool convertToVelocity
+    const int moment, bool convertToVelocity
 ) {
     // Set the output image suffixes and units
     //
@@ -486,7 +486,7 @@ template <class T> casacore::Bool MomentsBase<T>::_setOutThings(
 }
 
 template <class T> void MomentsBase<T>::_setIncludeExclude(
-    casacore::Vector<T>& range, casacore::Bool& noInclude, casacore::Bool& noExclude,
+    casacore::Vector<T>& range, bool& noInclude, bool& noExclude,
     const casacore::Vector<T>& include, const casacore::Vector<T>& exclude
 ) {
     // Take the user's data inclusion and exclusion data ranges and
@@ -552,14 +552,14 @@ template <class T> void MomentsBase<T>::_setIncludeExclude(
 
 template <class T> casacore::CoordinateSystem MomentsBase<T>::_makeOutputCoordinates (
     casacore::IPosition& outShape, const casacore::CoordinateSystem& cSysIn,
-    const casacore::IPosition& inShape, casacore::Int momentAxis, casacore::Bool removeAxis
+    const casacore::IPosition& inShape, int momentAxis, bool removeAxis
 ) {
     casacore::CoordinateSystem cSysOut;
     cSysOut.setObsInfo(cSysIn.obsInfo());
 
     // Find the casacore::Coordinate corresponding to the moment axis
 
-    casacore::Int coord, axisInCoord;
+    int coord, axisInCoord;
     cSysIn.findPixelAxis(coord, axisInCoord, momentAxis);
     const casacore::Coordinate& c = cSysIn.coordinate(coord);
 
@@ -567,19 +567,19 @@ template <class T> casacore::CoordinateSystem MomentsBase<T>::_makeOutputCoordin
 
     if (removeAxis) {
         // Shape with moment axis removed
-        casacore::uInt dimIn = inShape.size();
-        casacore::uInt dimOut = dimIn - 1;
+        unsigned int dimIn = inShape.size();
+        unsigned int dimOut = dimIn - 1;
         outShape.resize(dimOut);
-        casacore::uInt k = 0;
-        for (casacore::uInt i=0; i<dimIn; ++i) {
-            if (casacore::Int(i) != momentAxis) {
+        unsigned int k = 0;
+        for (unsigned int i=0; i<dimIn; ++i) {
+            if (int(i) != momentAxis) {
                 outShape(k) = inShape(i);
                 ++k;
             }
         }
         if (c.nPixelAxes()==1 && c.nWorldAxes()==1) {
             // We can physically remove the coordinate and axis
-            for (casacore::uInt i=0; i<cSysIn.nCoordinates(); ++i) {
+            for (unsigned int i=0; i<cSysIn.nCoordinates(); ++i) {
                 // If this coordinate is not the moment axis coordinate,
                 // and it has not been virtually removed in the input
                 // we add it to the output.  We don't cope with transposed
@@ -587,7 +587,7 @@ template <class T> casacore::CoordinateSystem MomentsBase<T>::_makeOutputCoordin
                 auto pixelAxes = cSysIn.pixelAxes(i);
                 auto worldAxes = cSysIn.worldAxes(i);
                 if (
-                    casacore::Int(i) != coord && pixelAxes[0] >= 0
+                    int(i) != coord && pixelAxes[0] >= 0
                     && worldAxes[0] >= 0
                 ) {
                     cSysOut.addCoordinate(cSysIn.coordinate(i));
@@ -597,7 +597,7 @@ template <class T> casacore::CoordinateSystem MomentsBase<T>::_makeOutputCoordin
         else {
             // Remove just world and pixel axis but not the coordinate
             cSysOut = cSysIn;
-            casacore::Int worldAxis = cSysOut.pixelAxisToWorldAxis(momentAxis);
+            int worldAxis = cSysOut.pixelAxisToWorldAxis(momentAxis);
             cSysOut.removeWorldAxis(worldAxis, cSysIn.referenceValue()(worldAxis));
         }
     }

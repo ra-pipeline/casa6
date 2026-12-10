@@ -60,13 +60,13 @@ VisBufferComponents2::begin () const
     return set_p.begin();
 }
 
-Bool
+bool
 VisBufferComponents2::contains (VisBufferComponent2 component) const
 {
     return utilj::containsKey (component, set_p);
 }
 
-Bool
+bool
 VisBufferComponents2::empty () const
 {
     return set_p.empty();
@@ -112,7 +112,7 @@ VisBufferComponents2::initializeAll ()
 //                             WeightMat,
 //                             Unknown};
 
-    for (Int i = 0; i < static_cast<int> (VisBufferComponent2::N_VisBufferComponents2); i++){
+    for (int i = 0; i < static_cast<int> (VisBufferComponent2::N_VisBufferComponents2); i++){
 
         all.set_p.insert (static_cast<VisBufferComponent2> (i));
     }

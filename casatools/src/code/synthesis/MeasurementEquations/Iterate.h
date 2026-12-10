@@ -50,27 +50,27 @@ public:
     {free_=true;};
   void setNotFree()
     {free_=false;};
-  casacore::Bool free()
+  bool free()
     {return(free_);};
 
-  void setNumberIterations(const casacore::Int n) {numberIterations_=n;};
-  void setGain(const casacore::Float g) {gain_=g;};
-  void setTolerance(const casacore::Float t) {tolerance_=t;};
-  void setThreshold(const casacore::Float t) {threshold_=t;};
+  void setNumberIterations(const int n) {numberIterations_=n;};
+  void setGain(const float g) {gain_=g;};
+  void setTolerance(const float t) {tolerance_=t;};
+  void setThreshold(const float t) {threshold_=t;};
   void setMode(const casacore::String m) {mode_=m;};
 
-  casacore::Int numberIterations() {return numberIterations_;};
-  casacore::Float gain() {return gain_;};
-  casacore::Float tolerance() {return tolerance_;};
-  virtual casacore::Float threshold() {return threshold_;};
+  int numberIterations() {return numberIterations_;};
+  float gain() {return gain_;};
+  float tolerance() {return tolerance_;};
+  virtual float threshold() {return threshold_;};
   const casacore::String mode() {return mode_;};
 
 private:    
-  casacore::Int numberIterations_;
-  casacore::Double gain_;
-  casacore::Double tolerance_;
-  casacore::Double threshold_;
-  casacore::Bool free_;
+  int numberIterations_;
+  double gain_;
+  double tolerance_;
+  double threshold_;
+  bool free_;
   casacore::String mode_;
 };
 

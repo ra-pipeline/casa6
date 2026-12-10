@@ -31,7 +31,7 @@ class FlagAgentManual : public FlagAgentBase {
 
 public:
 
-	FlagAgentManual(FlagDataHandler *dh, casacore::Record config, casacore::Bool writePrivateFlagCube = false, casacore::Bool flag = true);
+	FlagAgentManual(FlagDataHandler *dh, casacore::Record config, bool writePrivateFlagCube = false, bool flag = true);
 	~FlagAgentManual();
 
 protected:
@@ -39,7 +39,7 @@ protected:
 	void initialize(casacore::Record config);
 
 	// Flag entire row
-	bool computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &flags, casacore::uInt row);
+	bool computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &flags, unsigned int row);
 
 private:
 

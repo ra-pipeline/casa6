@@ -63,25 +63,25 @@ public:
 
     LinearPolarizationCalculator(
         const SPCIIF image, const casacore::String& outname,
-        casacore::Bool overwrite
+        bool overwrite
     );
 
     virtual ~LinearPolarizationCalculator();
 
     String getClass() const;
 
-    void setClip(casacore::Float clip);
+    void setClip(float clip);
 
-    void setDebias(casacore::Bool debias);
+    void setDebias(bool debias);
 
-    void setSigma(casacore::Float sigma);
+    void setSigma(float sigma);
 
     SPIIF compute();
 
 private:
-    casacore::Bool _debias = False;
-    casacore::Float _clip = 10.0;
-    casacore::Float _sigma = -1;
+    bool _debias = false;
+    float _clip = 10.0;
+    float _sigma = -1;
 
     const static String CLASS_NAME;
 

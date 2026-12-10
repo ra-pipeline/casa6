@@ -80,9 +80,7 @@ using namespace asdmbinaries;
 using namespace casacore;
 namespace casa {
 
-  using casacore::Double;
   using casacore::Complex;
-  using casacore::Float;
   
   MS2ASDM::MS2ASDM(MeasurementSet& ms) :
     MSColumns(ms),
@@ -140,7 +138,7 @@ namespace casa {
     return str; 
   }
 
-  Bool MS2ASDM::incrementUid()
+  bool MS2ASDM::incrementUid()
   {
     static char cstr[20];
     runningId_p++;
@@ -154,10 +152,10 @@ namespace casa {
     }
   }
 
-  Bool MS2ASDM::writeASDM(const String& asdmfile, const String& datacolumn, 
-			  const String& archiveid, const String& rangeid, Bool verbose,
-			  const casacore::Double subscanDuration, const casacore::Double schedBlockDuration,
-			  const Bool msDataIsAPCorrected)
+  bool MS2ASDM::writeASDM(const String& asdmfile, const String& datacolumn, 
+			  const String& archiveid, const String& rangeid, bool verbose,
+			  const double subscanDuration, const double schedBlockDuration,
+			  const bool msDataIsAPCorrected)
   {
 
     LogIO os(LogOrigin("MS2ASDM", "writeASDM()"));
@@ -314,7 +312,7 @@ namespace casa {
 
   }
 
-  Bool MS2ASDM::setDirectory(const String& asdmfile){
+  bool MS2ASDM::setDirectory(const String& asdmfile){
 
     LogIO os(LogOrigin("MS2ASDM", "setDirectory()"));
 
@@ -349,10 +347,10 @@ namespace casa {
   }
 
 
-  Int MS2ASDM::writeMainBinSubScanForOneDDIdFIdPair(const Int theDDId, const Int theFieldId, 
+  int MS2ASDM::writeMainBinSubScanForOneDDIdFIdPair(const int theDDId, const int theFieldId, 
 						    const String& datacolumn, 
-						    const uInt theScan, const uInt theSubScan,
-						    const uInt startRow, const uInt endRow,
+						    const unsigned int theScan, const unsigned int theSubScan,
+						    const unsigned int startRow, const unsigned int endRow,
 						    const Tag eBlockId,
 						    int& datasize, asdm::EntityRef& dataOid, 
 						    vector< asdm::Tag >& stateIdV){
@@ -360,7 +358,7 @@ namespace casa {
     LogIO os(LogOrigin("MS2ASDM", "writeMainBinForOneDDIdAndSubScan()"));
 
     // return values
-    Int numIntegrations = 0;
+    int numIntegrations = 0;
     datasize = 0;
     dataOid = EntityRef();
     stateIdV.resize(0);
@@ -369,12 +367,12 @@ namespace casa {
     std::string eBlockUID = eBlockRow->getExecBlockUID().getEntityId ().toString();
     int eBlockNum = eBlockRow->getExecBlockNum();
 
-    Bool warned=false; // use later to avoid repetitive warnings
-    Bool warned2=false; // use later to avoid repetitive warnings
+    bool warned=false; // use later to avoid repetitive warnings
+    bool warned2=false; // use later to avoid repetitive warnings
 
     try{
 
-      uInt nMainTabRows = ms_p.nrow();
+      unsigned int nMainTabRows = ms_p.nrow();
 
       unsigned int subscanNum = theSubScan;
 
@@ -390,14 +388,14 @@ namespace casa {
 	return -1;
       }
 
-      Int DDId = dataDescId()(startRow);
+      int DDId = dataDescId()(startRow);
       if(DDId != theDDId){ // check Data Description Id
 	os << LogIO::SEVERE << "Internal error: input parameters to this routine are inconsistent.\n"
 	   << " DDId in start row should be as given in input parameters ==" << theDDId << LogIO::POST;
 	return -1;
       }
       
-      Int FId = fieldId()(startRow);
+      int FId = fieldId()(startRow);
       if(FId != theFieldId){ // check Field Id
 	os << LogIO::SEVERE << "Internal error: input parameters to this routine are inconsistent.\n"
 	   << " FieldId in start row should be as given in input parameters ==" << theFieldId << LogIO::POST;
@@ -416,13 +414,13 @@ namespace casa {
       // Assume MS main table is sorted in time. 
       
       // Get first timestamp.
-      Double subScanStartTime = time()(startRow);
-      Double subScanEndTime = time()(endRow); 
+      double subScanStartTime = time()(startRow);
+      double subScanEndTime = time()(endRow); 
       
       // determine number of different timestamps in this subscan 
       unsigned int numTimestampsCorr = 0;
       unsigned int numTimestampsAuto = 0;
-      for(uInt i=startRow; i<=endRow; i++){
+      for(unsigned int i=startRow; i<=endRow; i++){
 
 	DDId = dataDescId()(i);
 	if(DDId != theDDId){ // skip all other Data Description Ids
@@ -481,11 +479,11 @@ namespace casa {
       }
 
       // find the first occurence of the timestamp which has the most baselines
-      uInt theSampleStartRow = 0;
+      unsigned int theSampleStartRow = 0;
       {
-	uInt maxNRows = 0;
+	unsigned int maxNRows = 0;
 	
-	uInt mainTabRowX=startRow; 
+	unsigned int mainTabRowX=startRow; 
 
 	while(mainTabRowX <= endRow){
 	
@@ -500,9 +498,9 @@ namespace casa {
 	    continue;
 	  }
 	  
-	  Double theTStamp = time()(mainTabRowX);
-	  uInt sRow = mainTabRowX;
-	  uInt nRows = 0;
+	  double theTStamp = time()(mainTabRowX);
+	  unsigned int sRow = mainTabRowX;
+	  unsigned int nRows = 0;
 	  while(mainTabRowX < nMainTabRows 
 		&& time()(mainTabRowX)==theTStamp){
 	    DDId = dataDescId()(mainTabRowX);
@@ -530,10 +528,10 @@ namespace casa {
       unsigned int numAutoCorrs = 0;
       unsigned int numBaselines = 0;
       unsigned int numAntennas = 0;
-      vector<Int> ant;
+      vector<int> ant;
       {
-	uInt i = theSampleStartRow;
-	Double thisTStamp = time()(i); 
+	unsigned int i = theSampleStartRow;
+	double thisTStamp = time()(i); 
 	while(i<nMainTabRows && time()(i)== thisTStamp){
 	  
 	  DDId = dataDescId()(i);
@@ -554,8 +552,8 @@ namespace casa {
 	    numBaselines++;
 	  }
 	  
-	  Bool found = false;
-	  for(uInt j=0;j<ant.size();j++){
+	  bool found = false;
+	  for(unsigned int j=0;j<ant.size();j++){
 	    if(antenna1()(i) == ant[j]){
 	      found = true;
 	      break;
@@ -566,7 +564,7 @@ namespace casa {
 	    stateIdV.push_back( asdmStateId_p[stateId()(i)] );
 	  }
 	  found = false;
-	  for(uInt j=0;j<ant.size();j++){
+	  for(unsigned int j=0;j<ant.size();j++){
 	    if(antenna2()(i) == ant[j]){
 	      found = true;
 	      break;
@@ -608,17 +606,17 @@ namespace casa {
       vector<SDMDataObject::SpectralWindow> spectralWindows;
       
       // for creating a Spectral Window
-      uInt PolId = dataDescription().polarizationId()(theDDId);
-      uInt numStokesMS = polarization().numCorr()(PolId);
+      unsigned int PolId = dataDescription().polarizationId()(theDDId);
+      unsigned int numStokesMS = polarization().numCorr()(PolId);
 
       asdm::PolarizationRow* PR = (ASDM_p->getPolarization()).getRowByKey(asdmPolarizationId_p[PolId]);
-      uInt numStokes = PR->getNumCorr();
-      Array<Int> corrT = polarization().corrType()(PolId);
+      unsigned int numStokes = PR->getNumCorr();
+      Array<int> corrT = polarization().corrType()(PolId);
       vector<StokesParameterMod::StokesParameter> crossPolProducts = PR->getCorrType();
 
       vector<StokesParameterMod::StokesParameter> sdPolProduct;
       float scaleFactor = 1.;
-      uInt spwId = dataDescription().spectralWindowId()(theDDId);
+      unsigned int spwId = dataDescription().spectralWindowId()(theDDId);
       unsigned int numSpectralPoint = spectralWindow().numChan()(spwId);
 
       OptionalSpectralResolutionType spectralResolution = SpectralResolutionTypeMod::FULL_RESOLUTION; 
@@ -743,7 +741,7 @@ namespace casa {
       //////////////////////////////////////////////////////
       // write the integrations until timestamp exceeds limit
       unsigned int integrationNum = 1;
-      uInt mainTabRow=startRow; 
+      unsigned int mainTabRow=startRow; 
 
       while(mainTabRow <= endRow){
 	
@@ -771,16 +769,16 @@ namespace casa {
 	
 	////////////////////////////////////////////////////////
 	// fill data, time, and flag vectors for this timestamp
-	Double theTStamp = time()(mainTabRow);
+	double theTStamp = time()(mainTabRow);
 	
 	// SORT the data by baseline and antenna resp.!!!!!!!!!!!!
 
 	// create a list of the row numbers in this timestamp sorted by baseline in BDF style,
 	// i.e., e.g., for antennas (1,2,3,4): ['(1,1)', '(1,2)', '(2,2)', '(1,3)', '(2,3)', '(3,3)', '(1,4)', 
         //                             '(2,4)', '(3,4)', '(4,4)', '(1,5)', '(2,5)', '(3,5)', '(4,5)', '(5,5)']
-	vector< uInt > rowsSorted;
+	vector< unsigned int > rowsSorted;
 	{
-	  vector< uInt > rows;
+	  vector< unsigned int > rows;
 	  while(mainTabRow < nMainTabRows 
 		&& time()(mainTabRow)==theTStamp){
 	    DDId = dataDescId()(mainTabRow);
@@ -797,11 +795,11 @@ namespace casa {
 	    mainTabRow++;
 	  }
 
-	  uInt nRows = rows.size();
-	  vector<Int> bLine(nRows);
-	  uInt maxAnt = 0;
-	  for(uInt i=0; i<nRows; i++){
-	    uInt a2 = antenna2()(rows[i]);
+	  unsigned int nRows = rows.size();
+	  vector<int> bLine(nRows);
+	  unsigned int maxAnt = 0;
+	  for(unsigned int i=0; i<nRows; i++){
+	    unsigned int a2 = antenna2()(rows[i]);
 	    bLine[i] = antenna1()(rows[i])*1000 + a2;
 	    if(maxAnt<a2){
 	      maxAnt=a2;
@@ -809,9 +807,9 @@ namespace casa {
 	  }	
 
 	  rowsSorted.resize(nRows);
-	  uInt expNRows = maxAnt*(maxAnt+1)/2; // (zero-based counting)
-	  uInt expNRowsWAuto = maxAnt*(maxAnt+1)/2 + maxAnt+1; // (zero-based counting)
-	  Bool haveAuto = false;
+	  unsigned int expNRows = maxAnt*(maxAnt+1)/2; // (zero-based counting)
+	  unsigned int expNRowsWAuto = maxAnt*(maxAnt+1)/2 + maxAnt+1; // (zero-based counting)
+	  bool haveAuto = false;
 	  if(nRows==expNRowsWAuto){
 	    haveAuto=true;
 	  }
@@ -820,11 +818,11 @@ namespace casa {
 	    oss << "Expected " << expNRows << " rows in integration but found " << nRows << endl;
 	    throw(asdmbinaries::SDMDataObjectWriterException(oss.str()));
 	  }
-	  uInt count=0;
-	  for(uInt i= (haveAuto ? 0 : 1) ; i<maxAnt+1; i++){
-	    for(uInt j=0; j< (haveAuto ? i+1 : i); j++){
-	      Int myBLine = j*1000 + i;
-	      for(uInt ii=0; ii<nRows; ii++){
+	  unsigned int count=0;
+	  for(unsigned int i= (haveAuto ? 0 : 1) ; i<maxAnt+1; i++){
+	    for(unsigned int j=0; j< (haveAuto ? i+1 : i); j++){
+	      int myBLine = j*1000 + i;
+	      for(unsigned int ii=0; ii<nRows; ii++){
 		if(bLine[ii]==myBLine){
 		  rowsSorted[count] = rows[ii];
 		  break;
@@ -841,15 +839,15 @@ namespace casa {
 
 	}
 	
-	for(uInt ii=0; ii<rowsSorted.size(); ii++){
+	for(unsigned int ii=0; ii<rowsSorted.size(); ii++){
 	  
-	  uInt iRow = rowsSorted[ii];
+	  unsigned int iRow = rowsSorted[ii];
 
 	  DDId = dataDescId()(iRow);
 	  FId = fieldId()(iRow);
 	  
 	  Matrix<casacore::Complex> dat;
-	  Matrix<Bool> flagsm;
+	  Matrix<bool> flagsm;
 	  String dataColumn(datacolumn);
 	  casacore::ToUpperCaseInPlace(dataColumn);
 	  if(dataColumn == "MODEL"){
@@ -865,13 +863,13 @@ namespace casa {
 	  
 	  //cout << " ii row a1 a2 " << ii << " " << iRow << " " << antenna1()(iRow) << " " << antenna2()(iRow) << endl;
 
-	  Bool haveAuto = (antenna1()(iRow) == antenna2()(iRow));
+	  bool haveAuto = (antenna1()(iRow) == antenna2()(iRow));
 
 	  if(haveAuto){
 	    Complex x;  
 	    float a;
-	    for(uInt i=0; i<numSpectralPoint; i++){
-	      for(uInt j=0; j<numStokesMS; j++){
+	    for(unsigned int i=0; i<numSpectralPoint; i++){
+	      for(unsigned int j=0; j<numStokesMS; j++){
 		if(skipCorr_p[PolId][j]){
 		  continue;
 		}
@@ -887,8 +885,8 @@ namespace casa {
 	    casacore::Complex x;
 	    float a,b;
 	    // int a,b;
-	    for(uInt i=0; i<numSpectralPoint; i++){
-	      for(uInt j=0; j<numStokesMS; j++){
+	    for(unsigned int i=0; i<numSpectralPoint; i++){
+	      for(unsigned int j=0; j<numStokesMS; j++){
 		x = dat(j,i);
 		a = x.real();
 		b = x.imag();
@@ -899,8 +897,8 @@ namespace casa {
 	  }
 
 	  unsigned int ul;
-	  for(uInt i=0; i<numSpectralPoint; i++){
-	    for(uInt j=0; j<numStokesMS; j++){
+	  for(unsigned int i=0; i<numSpectralPoint; i++){
+	    for(unsigned int j=0; j<numStokesMS; j++){
 	      if(haveAuto && skipCorr_p[PolId][j]){
 		continue;
 	      }
@@ -922,46 +920,46 @@ namespace casa {
 	
 
 	// fill with flagged entries in case there are missing baselines in the MS
-	uInt nToAdd1 = 0;
-	uInt nToAdd2 = 0;
-	uInt nToAdd3 = 0;
-	uInt nToAdd4 = 0;
-	uInt nToAdd5 = 0;
-	uInt nToAdd6 = 0;
+	unsigned int nToAdd1 = 0;
+	unsigned int nToAdd2 = 0;
+	unsigned int nToAdd3 = 0;
+	unsigned int nToAdd4 = 0;
+	unsigned int nToAdd5 = 0;
+	unsigned int nToAdd6 = 0;
 
 	if(flags.size()<bpFlagsSize){
 	  nToAdd1 = bpFlagsSize - flags.size();
-	  for(uInt i=0; i<nToAdd1; i++){
+	  for(unsigned int i=0; i<nToAdd1; i++){
 	    flags.push_back(1);
 	  }
 	}	
 	if(actualTimes.size()<bpTimesSize){
 	  nToAdd2 = bpTimesSize-actualTimes.size();
-	  for(uInt i=0; i<nToAdd2; i++){
+	  for(unsigned int i=0; i<nToAdd2; i++){
 	    actualTimes.push_back(0);
 	  }
 	}
 	if(actualDurations.size()<bpDurSize){
 	  nToAdd3 = bpDurSize-actualDurations.size();
-	  for(uInt i=0; i<nToAdd3; i++){
+	  for(unsigned int i=0; i<nToAdd3; i++){
 	    actualDurations.push_back(0);
 	  }
 	}
 	if(zeroLags.size()<bpLagsSize){
 	  nToAdd4 = bpLagsSize-zeroLags.size();
-	  for(uInt i=0; i<nToAdd4; i++){
+	  for(unsigned int i=0; i<nToAdd4; i++){
 	    zeroLags.push_back(0.);
 	  }
 	}
 	if(crossData.size()<bpCrossSize){
 	  nToAdd5 = bpCrossSize-crossData.size();
-	  for(uInt i=0; i<nToAdd5; i++){
+	  for(unsigned int i=0; i<nToAdd5; i++){
 	    crossData.push_back(0.);
 	  }
 	}
 	if(autoData.size()<bpAutoSize){
 	  nToAdd6 = bpAutoSize-autoData.size();
-	  for(uInt i=0; i<nToAdd6; i++){
+	  for(unsigned int i=0; i<nToAdd6; i++){
 	    autoData.push_back(0.);
 	  }
 	}
@@ -1082,10 +1080,10 @@ namespace casa {
   //     return rstat;
   //   }
 
-  Bool MS2ASDM::writeStation(){ // create asdm station table and fill station id map
+  bool MS2ASDM::writeStation(){ // create asdm station table and fill station id map
     LogIO os(LogOrigin("MS2ASDM", "writeStation()"));
 
-    Bool rstat = true;
+    bool rstat = true;
 
     asdm::StationTable& tT = ASDM_p->getStation();
 
@@ -1093,7 +1091,7 @@ namespace casa {
 
     // MS has no station table; get information from the antenna table
 
-    for(uInt irow=0; irow<antenna().nrow(); irow++){
+    for(unsigned int irow=0; irow<antenna().nrow(); irow++){
 
       // parameters for the new station row
       StationTypeMod::StationType type = StationTypeMod::ANTENNA_PAD; 
@@ -1103,9 +1101,9 @@ namespace casa {
       std::string name = antenna().station()(irow).c_str();
 
       vector<Length > position; // take the antenna position (!), (later set the ASDM antenna postion to 0,0,0)
-      Vector<Double > v; // aux. vector
+      Vector<double > v; // aux. vector
       v.reference(antenna().position()(irow));
-      for(uInt i=0; i<v.size(); i++){
+      for(unsigned int i=0; i<v.size(); i++){
 	position.push_back(Length(v[i]));
       }
 
@@ -1139,16 +1137,16 @@ namespace casa {
     return rstat;
   }
 
-  Bool MS2ASDM::writeAntenna(){ // create asdm antenna table and fill antenna id map
+  bool MS2ASDM::writeAntenna(){ // create asdm antenna table and fill antenna id map
     LogIO os(LogOrigin("MS2ASDM", "writeAntenna()"));
 
-    Bool rstat = true;
+    bool rstat = true;
 
     asdm::AntennaTable& tT = ASDM_p->getAntenna();
 
     asdm::AntennaRow* tR = 0;
 
-    for(uInt irow=0; irow<antenna().nrow(); irow++){
+    for(unsigned int irow=0; irow<antenna().nrow(); irow++){
 
       // parameters of the new row
       std::string name = antenna().name()(irow).c_str();
@@ -1157,14 +1155,14 @@ namespace casa {
       Length dishDiameter = Length( antenna().dishDiameter()(irow) );
 
       vector<Length > position;
-      for(uInt i=0; i<3; i++){
+      for(unsigned int i=0; i<3; i++){
 	position.push_back(Length(0.)); // the antenna position in the ASDM is the sum of station pos and antenna pos.
       }
 
       vector<Length > offset;
-      Vector<Double > v; // aux. vector
+      Vector<double > v; // aux. vector
       v.reference(antenna().offset()(irow));
-      for(uInt i=0; i<v.size(); i++){
+      for(unsigned int i=0; i<v.size(); i++){
 	offset.push_back(Length(v[i]));
       }
 
@@ -1206,16 +1204,16 @@ namespace casa {
     return rstat;
   }
 
-  Bool MS2ASDM::writeSpectralWindow(){
+  bool MS2ASDM::writeSpectralWindow(){
     LogIO os(LogOrigin("MS2ASDM", "writeSpectralWindow()"));
 
-    Bool rstat = true;
+    bool rstat = true;
 
     asdm::SpectralWindowTable& tT = ASDM_p->getSpectralWindow();
 
     asdm::SpectralWindowRow* tR = 0;
 
-    for(uInt irow=0; irow<spectralWindow().nrow(); irow++){
+    for(unsigned int irow=0; irow<spectralWindow().nrow(); irow++){
 
       // parameters of the new row
       BasebandNameMod::BasebandName basebandName = BasebandNameMod::NOBB;
@@ -1232,31 +1230,31 @@ namespace casa {
 
       tR = tT.newRow(basebandName, netSideband, numChan, refFreq, sidebandProcessingMode, totBandwidth, windowFunction);
 
-      Vector< Quantum<Double> > v;
+      Vector< Quantum<double> > v;
       vector< Frequency > chanFreqArray;
       v.reference( spectralWindow().chanFreqQuant()(irow) );
-      for(uInt i=0; i<v.nelements(); i++){ 
+      for(unsigned int i=0; i<v.nelements(); i++){ 
 	chanFreqArray.push_back( Frequency( v[i].getValue(unitASDMFreq()) ) );
       }
       tR->setChanFreqArray(chanFreqArray);
 
       vector< Frequency > chanWidthArray;
       v.reference( spectralWindow().chanWidthQuant()(irow) );
-      for(uInt i=0; i<v.nelements(); i++){ 
+      for(unsigned int i=0; i<v.nelements(); i++){ 
 	chanWidthArray.push_back( Frequency( v[i].getValue(unitASDMFreq()) ) );
       }
       tR->setChanWidthArray(chanWidthArray);
 
       vector< Frequency > effectiveBwArray;
       v.reference( spectralWindow().effectiveBWQuant()(irow) );
-      for(uInt i=0; i<v.nelements(); i++){ 
+      for(unsigned int i=0; i<v.nelements(); i++){ 
 	effectiveBwArray.push_back( Frequency( v[i].getValue(unitASDMFreq()) ) );
       }
       tR->setEffectiveBwArray(effectiveBwArray);
 
       vector< Frequency > resolutionArray;
       v.reference( spectralWindow().resolutionQuant()(irow) );
-      for(uInt i=0; i<v.nelements(); i++){ 
+      for(unsigned int i=0; i<v.nelements(); i++){ 
 	resolutionArray.push_back( Frequency( v[i].getValue(unitASDMFreq()) ) );
       }      
       tR->setResolutionArray( resolutionArray );
@@ -1298,10 +1296,10 @@ namespace casa {
     return rstat;
   }
 
-  Bool MS2ASDM::writeSource(){ // create asdm source table and fill source id map
+  bool MS2ASDM::writeSource(){ // create asdm source table and fill source id map
     LogIO os(LogOrigin("MS2ASDM", "writeSource()"));
     
-    Bool rstat = true;
+    bool rstat = true;
     
     asdm::SourceTable& tT = ASDM_p->getSource();
     
@@ -1313,9 +1311,9 @@ namespace casa {
       rstat = true; // not an error
     }
     else {
-      for(uInt irow=0; irow<source().nrow(); irow++){
+      for(unsigned int irow=0; irow<source().nrow(); irow++){
 
-	Int sId = source().sourceId()(irow);
+	int sId = source().sourceId()(irow);
 
 	// parameters of the new row
 
@@ -1323,7 +1321,7 @@ namespace casa {
 	//cout << "in writeSource: timeInterval " << source().time()(irow) << ", " << source().interval()(irow) << endl;
 	//cout << "                timeInterval " << timeInterval.getStartInNanoSeconds() << ", " << timeInterval.getDurationInNanoSeconds() << endl;
 
-	Int spwId = source().spectralWindowId()(irow);
+	int spwId = source().spectralWindowId()(irow);
 	Tag spectralWindowId;
 	if( asdmSpectralWindowId_p.find(spwId) == asdmSpectralWindowId_p.end( ) ){
 	  os << LogIO::SEVERE << "Undefined SPW id " << spwId << " in MS Source table row "<< irow << LogIO::POST;
@@ -1404,33 +1402,33 @@ namespace casa {
 
 
 
-  Bool MS2ASDM::writePolarization(){
+  bool MS2ASDM::writePolarization(){
     LogIO os(LogOrigin("MS2ASDM", "writePolarization()"));
 
-    Bool rstat = true;
+    bool rstat = true;
     asdm::PolarizationTable& tT = ASDM_p->getPolarization();
 
     asdm::PolarizationRow* tR = 0;
 
     skipCorr_p.resize(0); 
 
-    for(uInt irow=0; irow<polarization().nrow(); irow++){
+    for(unsigned int irow=0; irow<polarization().nrow(); irow++){
 
       if(polarization().flagRow()(irow)){
 	continue;
       }
 
-      vector< Bool > skipCorr;
+      vector< bool > skipCorr;
 
       // parameters of the new row
 
       vector< StokesParameterMod::StokesParameter > corrTypeV;
       vector< vector< PolarizationTypeMod::PolarizationType > > corrProduct;
       
-      Vector< Int > v; // aux. vector
+      Vector< int > v; // aux. vector
       v.reference( polarization().corrType()(irow) );
-      for(uInt i=0; i<v.nelements(); i++){
-	Bool skip = true;
+      for(unsigned int i=0; i<v.nelements(); i++){
+	bool skip = true;
 	Stokes::StokesTypes st = static_cast<Stokes::StokesTypes>(v[i]);
 	if(st == Stokes::LR){ // only add if RL is not also present
 	  if(!stokesTypePresent(v, Stokes::RL)){
@@ -1452,7 +1450,7 @@ namespace casa {
       skipCorr_p.push_back(skipCorr);
 
       // now read the just created corrTypeV and write the correlation products accordingly
-      for(uInt i=0; i<corrTypeV.size(); i++){
+      for(unsigned int i=0; i<corrTypeV.size(); i++){
 	vector< PolarizationTypeMod::PolarizationType > w;
 	switch(corrTypeV[i]){
 	case StokesParameterMod::RR:
@@ -1564,10 +1562,10 @@ namespace casa {
     return rstat;
   }
 
-  Bool MS2ASDM::writeCorrelatorMode(){
+  bool MS2ASDM::writeCorrelatorMode(){
     LogIO os(LogOrigin("MS2ASDM", "writeCorrelatorMode()"));
 
-    Bool rstat = true;
+    bool rstat = true;
     asdm::CorrelatorModeTable& tT = ASDM_p->getCorrelatorMode();
 
     asdm::CorrelatorModeRow* tR = 0;
@@ -1626,10 +1624,10 @@ namespace casa {
     return rstat;
   }
 
-  Bool MS2ASDM::writeAlmaRadiometer(){
+  bool MS2ASDM::writeAlmaRadiometer(){
     LogIO os(LogOrigin("MS2ASDM", "writeAlmaRadiometer()"));
 
-    Bool rstat = true;
+    bool rstat = true;
     asdm::AlmaRadiometerTable& tT = ASDM_p->getAlmaRadiometer();
 
     asdm::AlmaRadiometerRow* tR = 0;
@@ -1650,10 +1648,10 @@ namespace casa {
     return rstat;
   }
 
-  Bool MS2ASDM::writeHolography(){
+  bool MS2ASDM::writeHolography(){
     LogIO os(LogOrigin("MS2ASDM", "writeHolography()"));
 
-    Bool rstat = true;
+    bool rstat = true;
     asdm::HolographyTable& tT = ASDM_p->getHolography();
 
     asdm::HolographyRow* tR = 0;
@@ -1674,18 +1672,18 @@ namespace casa {
     return rstat;
   }
 
-  Bool MS2ASDM::writeProcessor(){
+  bool MS2ASDM::writeProcessor(){
     LogIO os(LogOrigin("MS2ASDM", "writeProcessor()"));
 
-    Bool rstat = true;
+    bool rstat = true;
     asdm::ProcessorTable& tT = ASDM_p->getProcessor();
 
     asdm::ProcessorRow* tR = 0;
 
-    uInt nPRows = processor().nrow();
+    unsigned int nPRows = processor().nrow();
 
     if(nPRows > 0){ // need to test because MS processor table is obligatory but may be empty
-      for(uInt irow=0; irow<nPRows; irow++){
+      for(unsigned int irow=0; irow<nPRows; irow++){
 	// parameters of the new row
 	Tag modeId;
 	ProcessorTypeMod::ProcessorType processorType;
@@ -1822,15 +1820,15 @@ namespace casa {
   }
 
 
-  Bool MS2ASDM::writeField(){
+  bool MS2ASDM::writeField(){
     LogIO os(LogOrigin("MS2ASDM", "writeField()"));
 
-    Bool rstat = true;
+    bool rstat = true;
     asdm::FieldTable& tT = ASDM_p->getField();
 
     asdm::FieldRow* tR = 0;
 
-    for(uInt irow=0; irow<field().nrow(); irow++){
+    for(unsigned int irow=0; irow<field().nrow(); irow++){
 
       // parameters of the new row
       std::string fieldName = field().name()(irow).c_str();
@@ -1843,10 +1841,10 @@ namespace casa {
 	os << LogIO::SEVERE << "Internal error: MS Field table with NUM_POLY > 0 not yet supported." << LogIO::POST;
 	return false;
       }
-      Int numpol = 0;
+      int numpol = 0;
 
       String msAngUnit = "rad"; // MS uses radians here
-      Matrix< Double > mdir; // aux. matrix
+      Matrix< double > mdir; // aux. matrix
 
 
       MDirection::Types phaseDirRef;
@@ -1905,7 +1903,7 @@ namespace casa {
       tR->setDirectionCode(directionCode);
       tR->setTime(ASDMArrayTime(field().timeQuant()(irow).getValue("s")));
 
-      Int sId = field().sourceId()(irow);
+      int sId = field().sourceId()(irow);
       if ( asdmSourceId_p.find(sId) != asdmSourceId_p.end( ) ) {
           tR->setSourceId(asdmSourceId_p[sId]);	
       }
@@ -1964,10 +1962,10 @@ namespace casa {
   }
 
 
-  Bool MS2ASDM::writeReceiver(){
+  bool MS2ASDM::writeReceiver(){
     LogIO os(LogOrigin("MS2ASDM", "writeReceiver()"));
 
-    Bool rstat = true;
+    bool rstat = true;
     asdm::ReceiverTable& tT = ASDM_p->getReceiver();
 
     asdm::ReceiverRow* tR = 0;
@@ -1977,9 +1975,9 @@ namespace casa {
     // loop over ASDM SPW table
     vector< asdm::SpectralWindowRow* > SPWRows = (ASDM_p->getSpectralWindow()).get();
 
-    Bool informed = false;
+    bool informed = false;
 
-    for(uInt irow=0; irow<SPWRows.size(); irow++){
+    for(unsigned int irow=0; irow<SPWRows.size(); irow++){
    
       // parameters for the new Recevier table row
       Tag spectralWindowId = SPWRows[irow]->getSpectralWindowId();
@@ -2020,23 +2018,23 @@ namespace casa {
     return rstat;
   }
 
-  Bool MS2ASDM::writeFeed(){
+  bool MS2ASDM::writeFeed(){
     LogIO os(LogOrigin("MS2ASDM", "writeFeed()"));
 
-    Bool rstat = true;
+    bool rstat = true;
     asdm::FeedTable& tT = ASDM_p->getFeed();
 
     asdm::FeedRow* tR = 0;
 
-    Bool warned = false;
-    Bool warned2 = false;
-    Bool warned3 = false;
+    bool warned = false;
+    bool warned2 = false;
+    bool warned3 = false;
 
-    for(uInt irow=0; irow<feed().nrow(); irow++){
+    for(unsigned int irow=0; irow<feed().nrow(); irow++){
 
       // parameters of the new feed row
       Tag antennaId;
-      Int aid = feed().antennaId()(irow);
+      int aid = feed().antennaId()(irow);
       if( asdmAntennaId_p.find(aid) != asdmAntennaId_p.end( ) ){
           antennaId = asdmAntennaId_p[aid];
       }
@@ -2055,7 +2053,7 @@ namespace casa {
       vector< Angle > receptorAngleV;
       vector< int > receiverIdV;
 
-      Matrix< Double > mboffset; // aux. matrix
+      Matrix< double > mboffset; // aux. matrix
       mboffset.reference(feed().beamOffset()(irow));
 
       Vector< String > polT; // aux. vector
@@ -2067,7 +2065,7 @@ namespace casa {
       Vector< Quantity > receptA;
       receptA.reference(feed().receptorAngleQuant()(irow));
 
-      for(uInt rnum=0; rnum<(uInt)numReceptor; rnum++){ // loop over all receptors
+      for(unsigned int rnum=0; rnum<(unsigned int)numReceptor; rnum++){ // loop over all receptors
 	vector< double > abo;
 	abo.push_back(mboffset(0,rnum));
 	abo.push_back(mboffset(1,rnum));
@@ -2095,7 +2093,7 @@ namespace casa {
 	}      	
 	
 	vector< asdm::Complex > apr;
-	for(uInt rnum2=0; rnum2<(uInt)numReceptor; rnum2++){
+	for(unsigned int rnum2=0; rnum2<(unsigned int)numReceptor; rnum2++){
 	  apr.push_back( ASDMComplex( polR(rnum,rnum2) ) );
 	}
 	polResponseV.push_back(apr);
@@ -2117,10 +2115,10 @@ namespace casa {
       // look at SPW Id parameter last!
       Tag spectralWindowId;
       vector< Tag > spwIdV; // the spw ids fow which to insert rows for this feed
-      Int spwid = feed().spectralWindowId()(irow);
+      int spwid = feed().spectralWindowId()(irow);
       if(spwid == -1){ // this means the MS Feed row is valid for all SPWs => need to insert same row for each SPW!
 	// loop over all SPWs
-	for(Int ispw=0; ispw<(Int)spectralWindow().nrow(); ispw++){
+	for(int ispw=0; ispw<(int)spectralWindow().nrow(); ispw++){
 	  if( asdmSpectralWindowId_p.find(ispw) != asdmSpectralWindowId_p.end( ) ){
 	    spectralWindowId = asdmSpectralWindowId_p[ispw];
 	    spwIdV.push_back(spectralWindowId); 
@@ -2154,7 +2152,7 @@ namespace casa {
       vector< Length > positionV;
       Vector< Quantity > pos;
       pos.reference(feed().positionQuant()(irow));
-      for(uInt i=0; i<3; i++){
+      for(unsigned int i=0; i<3; i++){
 	positionV.push_back( Length( pos[0].getValue( unitASDMLength() ) ) );
       }
       tR->setPosition(positionV);
@@ -2168,7 +2166,7 @@ namespace casa {
       tT.add(tR);	
 
       int asdmFId = tR->getFeedId(); // the determination of the feed id is done internally by the add() method
-      Int fId = feed().feedId()(irow);
+      int fId = feed().feedId()(irow);
       if( asdmFeedId_p.find(fId) != asdmFeedId_p.end( ) ){ // there is already a mapping
 	if(asdmFId!=asdmFeedId_p[fId]){ // but it doesn't agree with the newly defined id
 	  os << LogIO::WARN << "Internal problem: field id map inconsistent for MS feed table row:" << irow 
@@ -2203,21 +2201,21 @@ namespace casa {
   }
 
 
-  Bool MS2ASDM::writeDataDescription(){
+  bool MS2ASDM::writeDataDescription(){
     LogIO os(LogOrigin("MS2ASDM", "writeDataDescription()"));
 
-    Bool rstat = true;
+    bool rstat = true;
     asdm::DataDescriptionTable& tT = ASDM_p->getDataDescription();
 
     asdm::DataDescriptionRow* tR = 0;
 
     // loop over MS data description table
-    for(uInt irow=0; irow<dataDescription().nrow(); irow++){
+    for(unsigned int irow=0; irow<dataDescription().nrow(); irow++){
       // parameters for the new row
       Tag polOrHoloId;
       Tag spectralWindowId;
-      Int polId = dataDescription().polarizationId()(irow);
-      Int spwId = dataDescription().spectralWindowId()(irow);
+      int polId = dataDescription().polarizationId()(irow);
+      int spwId = dataDescription().spectralWindowId()(irow);
       if( asdmPolarizationId_p.find(polId) != asdmPolarizationId_p.end( ) ){
 	polOrHoloId = asdmPolarizationId_p[polId];
       }
@@ -2261,10 +2259,10 @@ namespace casa {
     return rstat;
   }
 
-  Bool MS2ASDM::writeSwitchCycle(){ 
+  bool MS2ASDM::writeSwitchCycle(){ 
     LogIO os(LogOrigin("MS2ASDM", "writeSwitchCycle()"));
     
-    Bool rstat = true;
+    bool rstat = true;
     
     asdm::SwitchCycleTable& tT = ASDM_p->getSwitchCycle();
     
@@ -2315,10 +2313,10 @@ namespace casa {
     return rstat;
   }
 
-  Bool MS2ASDM::writeState(){ 
+  bool MS2ASDM::writeState(){ 
     LogIO os(LogOrigin("MS2ASDM", "writeState()"));
 
-    Bool rstat = true;
+    bool rstat = true;
 
     asdm::StateTable& tT = ASDM_p->getState();
 
@@ -2345,12 +2343,12 @@ namespace casa {
       asdmStateId_p[-1] = tR->getStateId();
     }
     else{ // MS State table exists
-      for(uInt irow=0; irow<state().nrow(); irow++){
+      for(unsigned int irow=0; irow<state().nrow(); irow++){
 	// parameters of the new row
 	bool bSig = state().sig()(irow);
 	bool bRef = state().ref()(irow);
-	Double loadT = state().load()(irow);
-	Double noiseT = state().cal()(irow);
+	double loadT = state().load()(irow);
+	double noiseT = state().cal()(irow);
 	bool bOnSky = bSig || bRef; 
 	CalibrationDeviceMod::CalibrationDevice calDeviceName;
 	if(0.<loadT && loadT<270.){
@@ -2401,52 +2399,52 @@ namespace casa {
     return rstat;
   }
 
-  Bool MS2ASDM::writeSysCal(){ 
+  bool MS2ASDM::writeSysCal(){ 
     LogIO os(LogOrigin("MS2ASDM", "writeSysCal()"));
 
-    Bool rstat = true;
+    bool rstat = true;
 
     asdm::SysCalTable& tT = ASDM_p->getSysCal();
 
     asdm::SysCalRow* tR = 0;
 
-    uInt nSysCalRows = sysCal().nrow();
+    unsigned int nSysCalRows = sysCal().nrow();
 
     if(nSysCalRows<1){ // SysCal table not filled
       os << LogIO::WARN << "MS SysCal table doesn't exist or is empty. Creating ASDM SysCal table with default entries." 
 	 << LogIO::POST;
     
       // loop over the main table
-      uInt nMainTabRows = ms_p.nrow();
-      for(uInt mainTabRow=0; mainTabRow<nMainTabRows; mainTabRow++){
+      unsigned int nMainTabRows = ms_p.nrow();
+      for(unsigned int mainTabRow=0; mainTabRow<nMainTabRows; mainTabRow++){
 
 	// get DDId and feed id
-	Int f1Id = feed1()(mainTabRow);
-	Int f2Id = feed2()(mainTabRow);
-	Int DDId = dataDescId()(mainTabRow);	
+	int f1Id = feed1()(mainTabRow);
+	int f2Id = feed2()(mainTabRow);
+	int DDId = dataDescId()(mainTabRow);	
 	// get start time stamp
-	Double startTime = timestampStartSecs(mainTabRow);
+	double startTime = timestampStartSecs(mainTabRow);
 	// create vectors of info for each antenna
-	vector< Int > aIdV;
-	vector< Int > SPWIdV;
-	vector< Int > feedIdV;
+	vector< int > aIdV;
+	vector< int > SPWIdV;
+	vector< int > feedIdV;
 	vector< int > nRecV;
 	vector< int > nChanV;
-        MapWithDefault<Int, Int> antennaDone(-1);
+        MapWithDefault<int, int> antennaDone(-1);
 
-	uInt irow = mainTabRow;
+	unsigned int irow = mainTabRow;
 	// while ddid and feed id remain the same
 	while(irow<nMainTabRows &&
 	      dataDescId()(irow) == DDId &&
 	      feed1()(irow) == f1Id &&
 	      feed2()(irow) == f2Id
 	      ){
-	  Int aId = antenna1()(irow);
+	  int aId = antenna1()(irow);
 	  //   if info for given antenna not yet filled
 	  if( antennaDone.find(aId) == antennaDone.end( ) ){
 	    //       get info for antenna and fill vectors
 	    aIdV.push_back(aId);
-	    Int spwId = dataDescription().spectralWindowId()(DDId);
+	    int spwId = dataDescription().spectralWindowId()(DDId);
 	    SPWIdV.push_back(spwId);
 	    feedIdV.push_back(f1Id);
 	    nRecV.push_back(feed().numReceptors()(f1Id)); 
@@ -2458,7 +2456,7 @@ namespace casa {
 	  if( antennaDone.find(aId) == antennaDone.end( ) ){
 	    //       get info for antenna and fill vectors
 	    aIdV.push_back(aId);
-	    Int spwId = dataDescription().spectralWindowId()(DDId);
+	    int spwId = dataDescription().spectralWindowId()(DDId);
 	    SPWIdV.push_back(spwId);
 	    feedIdV.push_back(f2Id);
 	    nRecV.push_back(feed().numReceptors()(f2Id)); 
@@ -2468,12 +2466,12 @@ namespace casa {
 	  irow++;
 	} // end while
 	// get end timestamp
-	Double endTime = timestampEndSecs(irow-1);
+	double endTime = timestampEndSecs(irow-1);
 	// create ArrayTimeInterval
 	asdm::ArrayTimeInterval timeInterval( ASDMArrayTime(startTime),
 					      ASDMInterval(endTime-startTime) );
 	// create new rows in syscal table based on the vectors
-	for(uInt i=0; i<aIdV.size(); i++){
+	for(unsigned int i=0; i<aIdV.size(); i++){
 	  // parameters of the new SysCal row
 	  Tag antennaId = asdmAntennaId_p[aIdV[i]];
 	  Tag spectralWindowId = asdmSpectralWindowId_p[SPWIdV[i]];
@@ -2490,16 +2488,16 @@ namespace casa {
       } // end loop over main table
     }
     else{ // MS SysCal table exists
-      for(uInt irow=0; irow<nSysCalRows; irow++){
+      for(unsigned int irow=0; irow<nSysCalRows; irow++){
 	// parameters of the new row
 	Tag antennaId = asdmAntennaId_p[ sysCal().antennaId()(irow) ];
-	Int spwId = sysCal().spectralWindowId()(irow);
+	int spwId = sysCal().spectralWindowId()(irow);
 	Tag spectralWindowId = asdmSpectralWindowId_p[ spwId ];
 	int feedId = sysCal().feedId()(irow);
 	ArrayTimeInterval timeInterval( ASDMTimeInterval(sysCal().timeQuant()(irow), sysCal().intervalQuant()(irow)) );
 
-	uInt numReceptor = feed().numReceptors()(feedId); 
-	uInt nChan = spectralWindow().numChan()(spwId); 
+	unsigned int numReceptor = feed().numReceptors()(feedId); 
+	unsigned int nChan = spectralWindow().numChan()(spwId); 
 
 	tR = tT.newRow(antennaId, spectralWindowId, timeInterval, feedId, (int)numReceptor, (int)nChan);
 
@@ -2511,22 +2509,22 @@ namespace casa {
 	  tR->setTantFlag(sysCal().tantFlag()(irow));
 	}
 	if(!sysCal().tantSpectrumQuant().isNull()){
-	  Matrix< Quantum< Float > > sM;
+	  Matrix< Quantum< float > > sM;
 	  sM.reference(sysCal().tantSpectrumQuant()(irow));
-	  if(sM.shape()(0) != (Int)numReceptor){
+	  if(sM.shape()(0) != (int)numReceptor){
 	    os << LogIO::SEVERE << "Inconsistent MS: TANT spectrum in syscal table row " << irow
 	       << " should have number of receptors as in Feed table: " << numReceptor << LogIO::POST;
 	    return false;
 	  } 
-	  if(sM.shape()(1) != (Int)nChan){
+	  if(sM.shape()(1) != (int)nChan){
 	    os << LogIO::SEVERE << "Inconsistent MS: TANT spectrum in syscal table row " << irow
 	       << " should have second dimension as referenced SPW." << LogIO::POST;
 	    return false;
 	  } 
 	  vector< vector< float > > fVV; // presently a float but should be a Temperature ???
-	  for(uInt i=0; i<numReceptor; i++){
+	  for(unsigned int i=0; i<numReceptor; i++){
 	    vector< float > fV;
-	    for(uInt j=0; j<nChan; j++){
+	    for(unsigned int j=0; j<nChan; j++){
 	      fV.push_back( sM(i,j).getValue(unitASDMTemp()) ); 
 	    }
 	    fVV.push_back(fV);
@@ -2534,7 +2532,7 @@ namespace casa {
 	  tR->setTantSpectrum(fVV);
 	}
 	else if(!sysCal().tantQuant().isNull()){
-	  Vector< Quantum< Float > > sV;
+	  Vector< Quantum< float > > sV;
 	  sV.reference(sysCal().tantQuant()(irow));
 	  vector< vector< float > > fVV; // presently a float but should be a Temperature ???
 	  if(sV.size() != numReceptor){
@@ -2542,9 +2540,9 @@ namespace casa {
 	       << " should have number of receptors as in Feed table: " << numReceptor << LogIO::POST;
 	    return false;
 	  } 
-	  for(uInt i=0; i<numReceptor; i++){
+	  for(unsigned int i=0; i<numReceptor; i++){
 	    vector< float > fV;
-	    for(uInt j=0; j<nChan; j++){
+	    for(unsigned int j=0; j<nChan; j++){
 	      fV.push_back( sV[i].getValue(unitASDMTemp()) );
 	    }
 	    fVV.push_back(fV);
@@ -2557,22 +2555,22 @@ namespace casa {
 	  tR->setTantTsysFlag(sysCal().tantTsysFlag()(irow));
 	}
 	if(!sysCal().tantTsysSpectrum().isNull()){
-	  Matrix< Float > sM;
+	  Matrix< float > sM;
 	  sM.reference(sysCal().tantTsysSpectrum()(irow));
-	  if(sM.shape()(0) != (Int)numReceptor){
+	  if(sM.shape()(0) != (int)numReceptor){
 	    os << LogIO::SEVERE << "Inconsistent MS: TANT_TSYS spectrum in syscal table row " << irow
 	       << " should have number of receptors as in Feed table: " << numReceptor << LogIO::POST;
 	    return false;
 	  } 
-	  if(sM.shape()(1) != (Int)nChan){
+	  if(sM.shape()(1) != (int)nChan){
 	    os << LogIO::SEVERE << "Inconsistent MS: TANT_TSYS spectrum in syscal table row " << irow
 	       << " should have second dimension as referenced SPW." << LogIO::POST;
 	    return false;
 	  } 
 	  vector< vector< float > > fVV; 
-	  for(uInt i=0; i<numReceptor; i++){
+	  for(unsigned int i=0; i<numReceptor; i++){
 	    vector< float > fV;
-	    for(uInt j=0; j<nChan; j++){
+	    for(unsigned int j=0; j<nChan; j++){
 	      fV.push_back( sM(i,j) ); 
 	    }
 	    fVV.push_back(fV);
@@ -2580,7 +2578,7 @@ namespace casa {
 	  tR->setTantTsysSpectrum(fVV);
 	}
 	else if(!sysCal().tantTsys().isNull()){
-	  Vector< Float > sV;
+	  Vector< float > sV;
 	  sV.reference(sysCal().tantTsys()(irow));
 	  vector< vector< float > > fVV; 
 	  if(sV.size() != numReceptor){
@@ -2588,9 +2586,9 @@ namespace casa {
 	       << " should have number of receptors as in Feed table: " << numReceptor << LogIO::POST;
 	    return false;
 	  } 
-	  for(uInt i=0; i<numReceptor; i++){
+	  for(unsigned int i=0; i<numReceptor; i++){
 	    vector< float > fV;
-	    for(uInt j=0; j<nChan; j++){
+	    for(unsigned int j=0; j<nChan; j++){
 	      fV.push_back( sV[i] );
 	    }
 	    fVV.push_back(fV);
@@ -2603,22 +2601,22 @@ namespace casa {
 	  tR->setTcalFlag(sysCal().tcalFlag()(irow));
 	}
 	if(!sysCal().tcalSpectrumQuant().isNull()){
-	  Matrix< Quantum< Float > > sM;
+	  Matrix< Quantum< float > > sM;
 	  sM.reference(sysCal().tcalSpectrumQuant()(irow));
-	  if(sM.shape()(0) != (Int)numReceptor){
+	  if(sM.shape()(0) != (int)numReceptor){
 	    os << LogIO::SEVERE << "Inconsistent MS: TCAL spectrum in syscal table row " << irow
 	       << " should have number of receptors as in Feed table: " << numReceptor << LogIO::POST;
 	    return false;
 	  } 
-	  if(sM.shape()(1) != (Int)nChan){
+	  if(sM.shape()(1) != (int)nChan){
 	    os << LogIO::SEVERE << "Inconsistent MS: TCAL spectrum in syscal table row " << irow
 	       << " should have second dimension as referenced SPW." << LogIO::POST;
 	    return false;
 	  } 
 	  vector< vector< Temperature > > fVV; 
-	  for(uInt i=0; i<numReceptor; i++){
+	  for(unsigned int i=0; i<numReceptor; i++){
 	    vector< Temperature > fV;
-	    for(uInt j=0; j<nChan; j++){
+	    for(unsigned int j=0; j<nChan; j++){
 	      fV.push_back( Temperature(sM(i,j).getValue(unitASDMTemp())) ); 
 	    }
 	    fVV.push_back(fV);
@@ -2626,7 +2624,7 @@ namespace casa {
 	  tR->setTcalSpectrum(fVV);
 	}
 	else if(!sysCal().tcalQuant().isNull()){
-	  Vector< Quantum< Float > > sV;
+	  Vector< Quantum< float > > sV;
 	  sV.reference(sysCal().tcalQuant()(irow));
 	  vector< vector< Temperature > > fVV; 
 	  if(sV.size() != numReceptor){
@@ -2634,9 +2632,9 @@ namespace casa {
 	       << " should have number of receptors as in Feed table: " << numReceptor << LogIO::POST;
 	    return false;
 	  } 
-	  for(uInt i=0; i<numReceptor; i++){
+	  for(unsigned int i=0; i<numReceptor; i++){
 	    vector< Temperature > fV;
-	    for(uInt j=0; j<nChan; j++){
+	    for(unsigned int j=0; j<nChan; j++){
 	      fV.push_back( Temperature(sV[i].getValue(unitASDMTemp())) );
 	    }
 	    fVV.push_back(fV);
@@ -2649,22 +2647,22 @@ namespace casa {
 	  tR->setTrxFlag(sysCal().trxFlag()(irow));
 	}
 	if(!sysCal().trxSpectrumQuant().isNull()){
-	  Matrix< Quantum< Float > > sM;
+	  Matrix< Quantum< float > > sM;
 	  sM.reference(sysCal().trxSpectrumQuant()(irow));
-	  if(sM.shape()(0) != (Int)numReceptor){
+	  if(sM.shape()(0) != (int)numReceptor){
 	    os << LogIO::SEVERE << "Inconsistent MS: TRX spectrum in syscal table row " << irow
 	       << " should have number of receptors as in Feed table: " << numReceptor << LogIO::POST;
 	    return false;
 	  } 
-	  if(sM.shape()(1) != (Int)nChan){
+	  if(sM.shape()(1) != (int)nChan){
 	    os << LogIO::SEVERE << "Inconsistent MS: TRX spectrum in syscal table row " << irow
 	       << " should have second dimension as referenced SPW." << LogIO::POST;
 	    return false;
 	  } 
 	  vector< vector< Temperature > > fVV; 
-	  for(uInt i=0; i<numReceptor; i++){
+	  for(unsigned int i=0; i<numReceptor; i++){
 	    vector< Temperature > fV;
-	    for(uInt j=0; j<nChan; j++){
+	    for(unsigned int j=0; j<nChan; j++){
 	      fV.push_back( Temperature(sM(i,j).getValue(unitASDMTemp())) ); 
 	    }
 	    fVV.push_back(fV);
@@ -2672,7 +2670,7 @@ namespace casa {
 	  tR->setTrxSpectrum(fVV);
 	}
 	else if(!sysCal().trxQuant().isNull()){
-	  Vector< Quantum< Float > > sV;
+	  Vector< Quantum< float > > sV;
 	  sV.reference(sysCal().trxQuant()(irow));
 	  vector< vector< Temperature > > fVV; 
 	  if(sV.size() != numReceptor){
@@ -2680,9 +2678,9 @@ namespace casa {
 	       << " should have number of receptors as in Feed table: " << numReceptor << LogIO::POST;
 	    return false;
 	  } 
-	  for(uInt i=0; i<numReceptor; i++){
+	  for(unsigned int i=0; i<numReceptor; i++){
 	    vector< Temperature > fV;
-	    for(uInt j=0; j<nChan; j++){
+	    for(unsigned int j=0; j<nChan; j++){
 	      fV.push_back( Temperature(sV[i].getValue(unitASDMTemp())) );
 	    }
 	    fVV.push_back(fV);
@@ -2695,22 +2693,22 @@ namespace casa {
 	  tR->setTskyFlag(sysCal().tskyFlag()(irow));
 	}
 	if(!sysCal().tskySpectrumQuant().isNull()){
-	  Matrix< Quantum< Float > > sM;
+	  Matrix< Quantum< float > > sM;
 	  sM.reference(sysCal().tskySpectrumQuant()(irow));
-	  if(sM.shape()(0) != (Int)numReceptor){
+	  if(sM.shape()(0) != (int)numReceptor){
 	    os << LogIO::SEVERE << "Inconsistent MS: TSKY spectrum in syscal table row " << irow
 	       << " should have number of receptors as in Feed table: " << numReceptor << LogIO::POST;
 	    return false;
 	  } 
-	  if(sM.shape()(1) != (Int)nChan){
+	  if(sM.shape()(1) != (int)nChan){
 	    os << LogIO::SEVERE << "Inconsistent MS: TSKY spectrum in syscal table row " << irow
 	       << " should have second dimension as referenced SPW." << LogIO::POST;
 	    return false;
 	  } 
 	  vector< vector< Temperature > > fVV; 
-	  for(uInt i=0; i<numReceptor; i++){
+	  for(unsigned int i=0; i<numReceptor; i++){
 	    vector< Temperature > fV;
-	    for(uInt j=0; j<nChan; j++){
+	    for(unsigned int j=0; j<nChan; j++){
 	      fV.push_back( Temperature(sM(i,j).getValue(unitASDMTemp())) ); 
 	    }
 	    fVV.push_back(fV);
@@ -2718,7 +2716,7 @@ namespace casa {
 	  tR->setTskySpectrum(fVV);
 	}
 	else if(!sysCal().tskyQuant().isNull()){
-	  Vector< Quantum< Float > > sV;
+	  Vector< Quantum< float > > sV;
 	  sV.reference(sysCal().tskyQuant()(irow));
 	  vector< vector< Temperature > > fVV; 
 	  if(sV.size() != numReceptor){
@@ -2726,9 +2724,9 @@ namespace casa {
 	       << " should have number of receptors as in Feed table: " << numReceptor << LogIO::POST;
 	    return false;
 	  } 
-	  for(uInt i=0; i<numReceptor; i++){
+	  for(unsigned int i=0; i<numReceptor; i++){
 	    vector< Temperature > fV;
-	    for(uInt j=0; j<nChan; j++){
+	    for(unsigned int j=0; j<nChan; j++){
 	      fV.push_back( Temperature(sV[i].getValue(unitASDMTemp())) );
 	    }
 	    fVV.push_back(fV);
@@ -2741,22 +2739,22 @@ namespace casa {
 	  tR->setTsysFlag(sysCal().tsysFlag()(irow));
 	}
 	if(!sysCal().tsysSpectrumQuant().isNull()){
-	  Matrix< Quantum< Float > > sM;
+	  Matrix< Quantum< float > > sM;
 	  sM.reference(sysCal().tsysSpectrumQuant()(irow));
-	  if(sM.shape()(0) != (Int)numReceptor){
+	  if(sM.shape()(0) != (int)numReceptor){
 	    os << LogIO::SEVERE << "Inconsistent MS: TSYS spectrum in syscal table row " << irow
 	       << " should have number of receptors as in Feed table: " << numReceptor << LogIO::POST;
 	    return false;
 	  } 
-	  if(sM.shape()(1) != (Int)nChan){
+	  if(sM.shape()(1) != (int)nChan){
 	    os << LogIO::SEVERE << "Inconsistent MS: TSYS spectrum in syscal table row " << irow
 	       << " should have second dimension as referenced SPW." << LogIO::POST;
 	    return false;
 	  } 
 	  vector< vector< Temperature > > fVV; 
-	  for(uInt i=0; i<numReceptor; i++){
+	  for(unsigned int i=0; i<numReceptor; i++){
 	    vector< Temperature > fV;
-	    for(uInt j=0; j<nChan; j++){
+	    for(unsigned int j=0; j<nChan; j++){
 	      fV.push_back( Temperature(sM(i,j).getValue(unitASDMTemp())) ); 
 	    }
 	    fVV.push_back(fV);
@@ -2764,7 +2762,7 @@ namespace casa {
 	  tR->setTsysSpectrum(fVV);
 	}
 	else if(!sysCal().tsysQuant().isNull()){
-	  Vector< Quantum< Float > > sV;
+	  Vector< Quantum< float > > sV;
 	  sV.reference(sysCal().tsysQuant()(irow));
 	  vector< vector< Temperature > > fVV; 
 	  if(sV.size() != numReceptor){
@@ -2772,9 +2770,9 @@ namespace casa {
 	       << " should have number of receptors as in Feed table: " << numReceptor << LogIO::POST;
 	    return false;
 	  } 
-	  for(uInt i=0; i<numReceptor; i++){
+	  for(unsigned int i=0; i<numReceptor; i++){
 	    vector< Temperature > fV;
-	    for(uInt j=0; j<nChan; j++){
+	    for(unsigned int j=0; j<nChan; j++){
 	      fV.push_back( Temperature(sV[i].getValue(unitASDMTemp())) );
 	    }
 	    fVV.push_back(fV);
@@ -2789,9 +2787,9 @@ namespace casa {
 	if(!sysCal().phaseDiffQuant().isNull()){
 	  float pD = sysCal().phaseDiffQuant()(irow).getValue(unitASDMAngle());
 	  vector< vector< float > > fVV;
-	  for(uInt i=0; i<numReceptor; i++){
+	  for(unsigned int i=0; i<numReceptor; i++){
 	    vector< float > fV;
-	    for(uInt j=0; j<nChan; j++){
+	    for(unsigned int j=0; j<nChan; j++){
 	      fV.push_back(pD); 
 	    }
 	    fVV.push_back(fV);
@@ -2822,11 +2820,11 @@ namespace casa {
   }
 
 
-  Bool MS2ASDM::writeConfigDescription(){
+  bool MS2ASDM::writeConfigDescription(){
 
    LogIO os(LogOrigin("MS2ASDM", "writeConfigDesc()"));
 
-    Bool rstat = true;
+    bool rstat = true;
 
     asdm::ConfigDescriptionTable& tT = ASDM_p->getConfigDescription();
 
@@ -2836,9 +2834,9 @@ namespace casa {
     vector< asdm::SwitchCycleRow * > swcRV = swcT.get();
     Tag swcTag = swcRV[0]->getSwitchCycleId(); // preliminary implementation: get tag from first (and only) row
     
-    uInt nMainTabRows = ms_p.nrow();	
-    uInt nProcTabRows =  processor().nrow();
-    Int dummyProcId = -1;
+    unsigned int nMainTabRows = ms_p.nrow();	
+    unsigned int nProcTabRows =  processor().nrow();
+    int dummyProcId = -1;
     if(nProcTabRows<1){ // processor table not filled, all data should have proc id == -1
       os <<  LogIO::WARN << "MS Processor table is empty. Will assume processor type is CORRELATOR." << LogIO::POST;
       nProcTabRows = 1;
@@ -2850,13 +2848,13 @@ namespace casa {
     }
 
     // temprorarily needed until all processor types are supported
-    vector<Int> goodSpwV;
-    vector<Int> badSpwV;
+    vector<int> goodSpwV;
+    vector<int> badSpwV;
 
     // loop over MS processor table (typically, this loop will only be executed once)
-    for(uInt uprocId=0; uprocId<nProcTabRows; uprocId++){
+    for(unsigned int uprocId=0; uprocId<nProcTabRows; uprocId++){
       
-      Int procId = uprocId;
+      int procId = uprocId;
       
       if(processor().nrow()<1){
 	procId = dummyProcId;
@@ -2886,12 +2884,12 @@ namespace casa {
       ProcessorTypeMod::ProcessorType processorType = procT.getRowByKey(procIdTag)->getProcessorType();
       
       // loop over data description table
-      for(Int iDDId=0; iDDId<(Int)dataDescription().nrow(); iDDId++){
+      for(int iDDId=0; iDDId<(int)dataDescription().nrow(); iDDId++){
 
 	// find first row in main table with this proc ID and extract spectral type
 	SpectralResolutionTypeMod::SpectralResolutionType spectralType = SpectralResolutionTypeMod::FULL_RESOLUTION;
 	
-	uInt jrow=0;
+	unsigned int jrow=0;
 	while(jrow<nMainTabRows){
 	  if(processorId()(jrow)==procId && dataDescId()(jrow)==iDDId){
 	    break;
@@ -2917,7 +2915,7 @@ namespace casa {
 	  return false;
 	}
 	
-	uInt spwId = dataDescription().spectralWindowId()(iDDId);
+	unsigned int spwId = dataDescription().spectralWindowId()(iDDId);
 	if(spectralWindow().numChan()(spwId)<5){
 // 	  spectralType = SpectralResolutionTypeMod::CHANNEL_AVERAGE;
  	  if(verbosity_p>1){
@@ -2930,7 +2928,7 @@ namespace casa {
       
 	// loop over MS Main table
 	Tag previousTag = Tag();
-	for(uInt mainTabRow=jrow; mainTabRow<nMainTabRows; mainTabRow++){
+	for(unsigned int mainTabRow=jrow; mainTabRow<nMainTabRows; mainTabRow++){
 
 	  if(dataDescId()(mainTabRow)!=iDDId || processorId()(mainTabRow)!=procId){
 	    continue;
@@ -2940,11 +2938,11 @@ namespace casa {
 	    cout << "proc id " << procId << " used at main table row " << mainTabRow << endl;
 	  } 
 	  
-	  vector<Int> msAntennaIdV;
-	  vector<Int> msDDIdV;
+	  vector<int> msAntennaIdV;
+	  vector<int> msDDIdV;
 	  msDDIdV.push_back(iDDId); // always just this one entry
-	  vector<Int> msFeedIdV;
-	  vector<Int> msFeedKeyV;
+	  vector<int> msFeedIdV;
+	  vector<int> msFeedKeyV;
 	  
 	  vector<Tag> antennaId;
 	  vector<Tag> dataDId;
@@ -2959,11 +2957,11 @@ namespace casa {
 	  // loop over MS main table and find for this proc id, DDId, and timestamp
 	  //  a) all used antennas
 	  //  b) all used feed IDs
-	  uInt numAutoCorrs = 0;
-	  uInt numBaselines = 0;
+	  unsigned int numAutoCorrs = 0;
+	  unsigned int numBaselines = 0;
 	  
-	  uInt irow = mainTabRow;
-	  Double thisTStamp = time()(irow); 
+	  unsigned int irow = mainTabRow;
+	  double thisTStamp = time()(irow); 
 	  
 	  while(irow<nMainTabRows && time()(irow)==thisTStamp){
 	    
@@ -2982,9 +2980,9 @@ namespace casa {
 	    
 	    // antenna ids
 	    
-	    Int aId = antenna1()(irow); 
-	    Bool found = false;
-	    for(uInt j=0; j<msAntennaIdV.size(); j++){
+	    int aId = antenna1()(irow); 
+	    bool found = false;
+	    for(unsigned int j=0; j<msAntennaIdV.size(); j++){
 	      if(aId == msAntennaIdV[j]){
 		found = true;
 		break;
@@ -3000,7 +2998,7 @@ namespace casa {
 	    }
 	    aId = antenna2()(irow); 
 	    found = false;
-	    for(uInt j=0; j<msAntennaIdV.size(); j++){
+	    for(unsigned int j=0; j<msAntennaIdV.size(); j++){
 	      if(aId == msAntennaIdV[j]){
 		found = true;
 		break;
@@ -3017,10 +3015,10 @@ namespace casa {
 	    
 	    
 	    // feed ids
-	    Int fIdi = feed1()(irow);
-	    Int fKeyi = fIdi + 10000*antenna1()(irow);
+	    int fIdi = feed1()(irow);
+	    int fKeyi = fIdi + 10000*antenna1()(irow);
 	    found = false;	      
-	    for(uInt j=0;j<msFeedKeyV.size();j++){
+	    for(unsigned int j=0;j<msFeedKeyV.size();j++){
 	      if(fKeyi == msFeedKeyV[j]){
 		found = true;
 		break;
@@ -3038,7 +3036,7 @@ namespace casa {
 	    fIdi = feed2()(irow);
 	    fKeyi = fIdi + 10000*antenna2()(irow);
 	    found = false;	      
-	    for(uInt j=0;j<msFeedKeyV.size();j++){
+	    for(unsigned int j=0;j<msFeedKeyV.size();j++){
 	      if(fKeyi == msFeedKeyV[j]){
 		found = true;
 		break;
@@ -3059,7 +3057,7 @@ namespace casa {
 	  
 	    // sort the  antenna ids before entering them into the ConfigDescription table
 	  std::sort(msAntennaIdV.begin(), msAntennaIdV.end());
-	  for(uInt i=0; i<msAntennaIdV.size(); i++){
+	  for(unsigned int i=0; i<msAntennaIdV.size(); i++){
               antennaId.push_back(asdmAntennaId_p[msAntennaIdV[i]]);
 	  }
 	  numAntenna = antennaId.size();
@@ -3070,7 +3068,7 @@ namespace casa {
 	  
 	  // sort the feed ids before entering them into the ConfigDescription table
 	  std::sort(msFeedIdV.begin(), msFeedIdV.end());
-	  for(uInt i=0; i<msFeedIdV.size(); i++){
+	  for(unsigned int i=0; i<msFeedIdV.size(); i++){
 	    feedId.push_back(asdmFeedId_p[msFeedIdV[i]]);
 	  }
 	  numFeed = feedId.size();
@@ -3153,7 +3151,7 @@ namespace casa {
       os << LogIO::SEVERE << "Input MS contains data which is not of processor type CORRELATOR.\n" 
 	 << "Writing this data to an ASDM is not yet properly supported by exportasdm.\n"
 	 << "As a temporary solution please create an input MS containing only the following SPWs" << LogIO::POST;
-      for(uInt ii=0; ii<goodSpwV.size(); ii++){
+      for(unsigned int ii=0; ii<goodSpwV.size(); ii++){
 	os <<  LogIO::SEVERE <<  "    " << goodSpwV[ii] << "  " << LogIO::POST;
       }
       os <<  LogIO::SEVERE << "using task \"split\"." << LogIO::POST;
@@ -3173,10 +3171,10 @@ namespace casa {
 
   }
 
-  Bool MS2ASDM::writeSBSummaryAndExecBlockStubs(){
+  bool MS2ASDM::writeSBSummaryAndExecBlockStubs(){
     LogIO os(LogOrigin("MS2ASDM", "writeSBSummaryAndExecBlockStubs()"));
     
-    Bool rstat = true;
+    bool rstat = true;
     
     asdm::SBSummaryTable& tT = ASDM_p->getSBSummary();
     
@@ -3186,16 +3184,16 @@ namespace casa {
     
     asdm::ExecBlockRow* tER = 0;
 
-    MapWithDefault <asdm::Tag, Double> execBlockStartTime(-1.); // map from SBSummaryID to current execblock start time
-    MapWithDefault <asdm::Tag, Double> execBlockEndTime(-1.); // map from SBSummaryID to current execblock end time
+    MapWithDefault <asdm::Tag, double> execBlockStartTime(-1.); // map from SBSummaryID to current execblock start time
+    MapWithDefault <asdm::Tag, double> execBlockEndTime(-1.); // map from SBSummaryID to current execblock end time
     MapWithDefault <asdm::Tag, asdm::ConfigDescriptionRow*> correspConfigDescRow(0); // map from SBSummaryID to the 
                                                                              // ConfigDescription row of current exec block
-    MapWithDefault <asdm::Tag, Int> execBlockNumber(0); // map from SBSummaryID to current execblock number
-    MapWithDefault <asdm::Tag, Int> obsIdFromSBSum(-1); // map from SBSummaryID to current obs ID
-    MapWithDefault <asdm::Tag, Double> minBaseline(0.); // map from SBSummaryID to minimum baseline of current exec block
-    MapWithDefault <asdm::Tag, Double> maxBaseline(0.); // map from SBSummaryID to maximum baseline of current exec block
+    MapWithDefault <asdm::Tag, int> execBlockNumber(0); // map from SBSummaryID to current execblock number
+    MapWithDefault <asdm::Tag, int> obsIdFromSBSum(-1); // map from SBSummaryID to current obs ID
+    MapWithDefault <asdm::Tag, double> minBaseline(0.); // map from SBSummaryID to minimum baseline of current exec block
+    MapWithDefault <asdm::Tag, double> maxBaseline(0.); // map from SBSummaryID to maximum baseline of current exec block
 
-    MapWithDefault <Int, Int> firstFieldIdFromObsId(-1); // map from obsId to first field id (for the representative direction)
+    MapWithDefault <int, int> firstFieldIdFromObsId(-1); // map from obsId to first field id (for the representative direction)
 
     // unfortunately, we have to loop over the main table to get the information
 
@@ -3233,28 +3231,28 @@ namespace casa {
     ////Angle siteLatitude = Angle(hlonlat(2));
 
     // loop over main table
-    Bool warned = false; // aux. var. to avoid warning repetition  
-    uInt nMainTabRows = ms_p.nrow();
+    bool warned = false; // aux. var. to avoid warning repetition  
+    unsigned int nMainTabRows = ms_p.nrow();
 
-    Int prevSBKey = -1;
+    int prevSBKey = -1;
     double prevReprFreq = (163.+211.)/2.*1E9;
     ReceiverBandMod::ReceiverBand prevFrequencyBand = ReceiverBandMod::ALMA_RB_05; 
     ReceiverSidebandMod::ReceiverSideband prevRSB = ReceiverSidebandMod::TSB;
-    Int nProcTabRows =  processor().nrow();
+    int nProcTabRows =  processor().nrow();
 
-    for(uInt mainTabRow=0; mainTabRow<nMainTabRows; mainTabRow++){
+    for(unsigned int mainTabRow=0; mainTabRow<nMainTabRows; mainTabRow++){
 
       // Step 1: determine SBSummary ID and fill SBSummary table row
       // (duplicate rows will automatically be taken care of by the row adding method)
 
-      Int obsId = observationId()(mainTabRow);
+      int obsId = observationId()(mainTabRow);
 
       // parameters of the new SBSummary row
-      Int ddId = dataDescId()(mainTabRow);
-      Int spwId = dataDescription().spectralWindowId()(ddId);
-      Int procId = processorId()(mainTabRow);
+      int ddId = dataDescId()(mainTabRow);
+      int spwId = dataDescription().spectralWindowId()(ddId);
+      int procId = processorId()(mainTabRow);
 
-      Bool isWVR = false;
+      bool isWVR = false;
       if(procId>=0 && nProcTabRows>0 && procId < nProcTabRows){
 	if(processor().type()(procId) == "RADIOMETER"){
 	  //cout << "Found WVR data" << endl;
@@ -3268,10 +3266,10 @@ namespace casa {
       ReceiverBandMod::ReceiverBand frequencyBand; // get from frequency
       ReceiverSidebandMod::ReceiverSideband rSB;
       double reprFreq = 0.;
-      Int bandNum = setRecBands(Frequency(frequency), reprFreq, frequencyBand, rSB); 
+      int bandNum = setRecBands(Frequency(frequency), reprFreq, frequencyBand, rSB); 
       //cout << "Band " << bandNum << endl;
 
-      Int sbKey = obsId;
+      int sbKey = obsId;
       
       if(bandNum >= 0){
 	if(isWVR){// special case: WVR data is observed in a (potentially) different band but no separate SB is created for it
@@ -3282,10 +3280,10 @@ namespace casa {
 	    rSB = prevRSB;
 	  }
 	  else{ // we need to peek forward until non-WVR data is found
-	    Bool foundNonWVR = false;
-	    uInt mainTabRowB = 0;
+	    bool foundNonWVR = false;
+	    unsigned int mainTabRowB = 0;
 	    for(mainTabRowB=mainTabRow+1; mainTabRowB<nMainTabRows; mainTabRowB++){
-	      Int procIdB = processorId()(mainTabRowB);
+	      int procIdB = processorId()(mainTabRowB);
 	      if(procIdB>=0 && nProcTabRows>0 && procIdB < nProcTabRows){
 		if(processor().type()(procIdB) == "RADIOMETER"){
 		  //cout << "Found WVR data again" << endl;
@@ -3338,9 +3336,9 @@ namespace casa {
       EntityRef obsUnitSetId("uid://SAFFEC0C0/X1/X3", "", "ASDM", asdmVersion_p); // dto. 
 
       SBTypeMod::SBType sbType = SBTypeMod::OBSERVATORY; //???
-      Vector< Quantum< Double > > tRange;
+      Vector< Quantum< double > > tRange;
       tRange.reference(observation().timeRangeQuant()(obsId)); 
-      Double durationSecs = tRange[1].getValue("s") - tRange[0].getValue("s"); 
+      double durationSecs = tRange[1].getValue("s") - tRange[0].getValue("s"); 
       if(durationSecs == 0){ // try to derive the sched block duration in a different way
 	if(!warned){
 	  os << LogIO::WARN << "Observation time range is zero length for obs ID "
@@ -3359,7 +3357,7 @@ namespace casa {
 	durationSecs = schedBlockDuration_p;
       }
       vector< Angle > centerDirection;
-      Int fId = fieldId()(mainTabRow);
+      int fId = fieldId()(mainTabRow);
       // an observation (and an SB) can have many fields. use the first one as representative direction
       if(firstFieldIdFromObsId.find(obsId) != firstFieldIdFromObsId.end( )){
 	fId = firstFieldIdFromObsId[obsId];
@@ -3411,7 +3409,7 @@ namespace casa {
       if(execBlockStartTime.find(sBSummaryTag) != execBlockStartTime.end( )){ // yes
 
 	// continue accumulation of min and max baseline
-	Double baseLine = MVBaseline( (antenna().positionMeas()(antenna1()(mainTabRow))).getValue(),
+	double baseLine = MVBaseline( (antenna().positionMeas()(antenna1()(mainTabRow))).getValue(),
 				      (antenna().positionMeas()(antenna2()(mainTabRow))).getValue()
 				      ).getLength().getValue(unitASDMLength());
 	if(baseLine>maxBaseline[sBSummaryTag]){
@@ -3422,7 +3420,7 @@ namespace casa {
 	}
 
 	// is the exec block complete?
-	Double endT = timestampEndSecs(mainTabRow);
+	double endT = timestampEndSecs(mainTabRow);
 	if(endT > execBlockEndTime[sBSummaryTag]){ // integration intervals may be different for different DD Ids, take max endT
         execBlockEndTime[sBSummaryTag] = endT;
 	}
@@ -3463,7 +3461,7 @@ namespace casa {
 	    sV.reference(observation().log()(obsId)); // the observation log is an array of strings
 	    observingLog.resize(sV.size());
 	    numObservingLog = observingLog.size();
-	    for(uInt i=0; i<sV.size(); i++){
+	    for(unsigned int i=0; i<sV.size(); i++){
 	      observingLog[i] = std::string(sV[i].c_str());
 	    }
 	  }
@@ -3535,7 +3533,7 @@ namespace casa {
           execBlockStartTime[sBSummaryTag] = timestampStartSecs(mainTabRow);
           execBlockEndTime[sBSummaryTag] = timestampEndSecs(mainTabRow); // will be updated
 
-	Int oldNum = 0;
+	int oldNum = 0;
     auto numptr = execBlockNumber.find(sBSummaryTag);
 	if( numptr != execBlockNumber.end( ) ){ 
 	  // increment exec block number
@@ -3564,14 +3562,14 @@ namespace casa {
 	correspConfigDescRow[sBSummaryTag] = cDR; // remember the config description row for this exec block
 
 	// start accumulation of min and max baseline
-	Double bLine = MVBaseline( (antenna().positionMeas()(antenna1()(mainTabRow))).getValue(),
+	double bLine = MVBaseline( (antenna().positionMeas()(antenna1()(mainTabRow))).getValue(),
 				   (antenna().positionMeas()(antenna2()(mainTabRow))).getValue()
 				   ).getLength().getValue(unitASDMLength());
 	minBaseline[sBSummaryTag] = bLine;
 	maxBaseline[sBSummaryTag] = bLine;
       }
       // skip rest of this timestamp
-      Double tStamp = time()(mainTabRow);
+      double tStamp = time()(mainTabRow);
       while(mainTabRow<nMainTabRows 
 	    && time()(mainTabRow)==tStamp
 	    && dataDescId()(mainTabRow)==ddId){
@@ -3584,7 +3582,7 @@ namespace casa {
     while(execBlockStartTime.size()>0){ // yes
       Tag sBSummaryTag = execBlockStartTime.begin( )->first;
       tR = tT.getRowByKey(sBSummaryTag);
-      Int obsId = obsIdFromSBSum[sBSummaryTag];
+      int obsId = obsIdFromSBSum[sBSummaryTag];
       // parameters for a new row      
       ArrayTime startTime = ASDMArrayTime(execBlockStartTime[sBSummaryTag]);
       ArrayTime endTime = ASDMArrayTime(execBlockEndTime[sBSummaryTag]);
@@ -3617,7 +3615,7 @@ namespace casa {
 	sV.reference(observation().log()(obsId)); // the observation log is an array of strings
 	observingLog.resize(sV.size());
 	numObservingLog = observingLog.size();
-	for(uInt i=0; i<sV.size(); i++){
+	for(unsigned int i=0; i<sV.size(); i++){
 	  observingLog[i] = std::string(sV[i].c_str());
 	}
       }
@@ -3690,10 +3688,10 @@ namespace casa {
     
   }
 
-  Bool MS2ASDM::writeMainAndScanAndSubScan(const String& datacolumn){
+  bool MS2ASDM::writeMainAndScanAndSubScan(const String& datacolumn){
     LogIO os(LogOrigin("MS2ASDM", "writeMainAndScanAndSubScan()"));
     
-    Bool rstat = true;
+    bool rstat = true;
     
     // check if datacolumn exists
     
@@ -3757,7 +3755,7 @@ namespace casa {
     
     ////////////////////////////////////////////////
     // Prepare loop over main table
-    Double scanStart;
+    double scanStart;
     
     Tag execBlockId = Tag();
     int subscanNumber = 0;
@@ -3772,10 +3770,10 @@ namespace casa {
     vector< bool > scanCalibrationOnLine;
     ////bool scanFlagRow = false; // always false ???
     
-    uInt nMainTabRows = ms_p.nrow();
-    for(uInt mainTabRow=0; mainTabRow<nMainTabRows; mainTabRow++){
+    unsigned int nMainTabRows = ms_p.nrow();
+    for(unsigned int mainTabRow=0; mainTabRow<nMainTabRows; mainTabRow++){
       
-      Double rowTime = timestampStartSecs(mainTabRow);
+      double rowTime = timestampStartSecs(mainTabRow);
       
       //   asdmExecBlockId_p defined for this timestamp?
       if(asdmExecBlockId_p.find(rowTime) != asdmExecBlockId_p.end( )){ // a new exec block has started
@@ -3808,11 +3806,11 @@ namespace casa {
 	   << endl << "Will try to continue ..." << LogIO::POST;
 	// search back to see if the execblock start can be found
 
-	Double searchIntervalSecs = 60.;
+	double searchIntervalSecs = 60.;
 
-	uInt mainTabRowB = mainTabRow;
-	Bool foundEBStart = false;
-	Double rowTimeB = rowTime;
+	unsigned int mainTabRowB = mainTabRow;
+	bool foundEBStart = false;
+	double rowTimeB = rowTime;
 	while(rowTime - rowTimeB < searchIntervalSecs && mainTabRowB>0){
 	  rowTimeB = timestampStartSecs(--mainTabRowB);
 	  if(asdmExecBlockId_p.find(rowTimeB) != asdmExecBlockId_p.end( )){
@@ -3848,17 +3846,17 @@ namespace casa {
 	     MSTimeSecs(scanEndTime) - (rowTime = timestampStartSecs(mainTabRow)) > 1E-3 ){ // presently one scan per exec block ???
 
 	// parameters for the new SubScan table row
-	Double subScanEnd = rowTime + subscanDuration_p; 
+	double subScanEnd = rowTime + subscanDuration_p; 
 	if(subScanEnd > MSTimeSecs(scanEndTime)){
 	  subScanEnd = MSTimeSecs(scanEndTime);
 	}
 	
 	// find all DDIds in the time between now and end of subscan
-	uInt irow = mainTabRow;
-	std::map< Int, uInt > subScanDDIdStartRows;
+	unsigned int irow = mainTabRow;
+	std::map< int, unsigned int > subScanDDIdStartRows;
 	while(irow<nMainTabRows &&
 	      timestampStartSecs(irow) < subScanEnd){
-	  Int ddId = dataDescId()(irow);
+	  int ddId = dataDescId()(irow);
 	  if(subScanDDIdStartRows.find(ddId) == subScanDDIdStartRows.end( )){
           subScanDDIdStartRows[ddId] = irow;    // memorize their start rows
 	  }
@@ -3867,16 +3865,16 @@ namespace casa {
 	
 	// for each DDId found
 	for( auto iter = subScanDDIdStartRows.begin( ); iter != subScanDDIdStartRows.end( ); ++iter ){
-	  Int theDDId = iter->first;
+	  int theDDId = iter->first;
 
 	  // find all FieldIds in the time between now and now+subscanduration or until Scan ends	  
-	  uInt irow2 = mainTabRow;
-	  std::map< Int, uInt > subScanStartRows;
-	  std::map< Int, uInt > subScanEndRows;
+	  unsigned int irow2 = mainTabRow;
+	  std::map< int, unsigned int > subScanStartRows;
+	  std::map< int, unsigned int > subScanEndRows;
 	  while(irow2<nMainTabRows &&
 		timestampStartSecs(irow2) < subScanEnd){
-	    Int ddId = dataDescId()(irow2);
-	    Int fId = fieldId()(irow2);
+	    int ddId = dataDescId()(irow2);
+	    int fId = fieldId()(irow2);
 	    if(ddId == theDDId){
             if( subScanEndRows.find(fId) != subScanEndRows.end( ) ){
                 subScanEndRows[fId] = irow2;    // update end row
@@ -3890,9 +3888,9 @@ namespace casa {
 	  }
 	  // for each FieldId
 	  for( auto iter = subScanStartRows.begin( ); iter != subScanStartRows.end( ); ++iter ) {
-	    Int theFId = iter->first;
-	    uInt startRow = subScanStartRows[theFId];
-	    uInt endRow = subScanEndRows[theFId];
+	    int theFId = iter->first;
+	    unsigned int startRow = subScanStartRows[theFId];
+	    unsigned int endRow = subScanEndRows[theFId];
 	    // write subscan
 	    // parameters for the new SubScan table row
 	    ArrayTime subScanStartArrayTime = ASDMArrayTime(timestampStartSecs(startRow)); 
@@ -3943,7 +3941,7 @@ namespace casa {
 	      return false;
 	    }
 
-	    for(uInt i=0; i<(uInt)numIntegration; i++){
+	    for(unsigned int i=0; i<(unsigned int)numIntegration; i++){
 	      numberSubintegration.push_back(0); // no subintegrations for the moment, no channel averaging (???)
 	    }
 	  
@@ -3976,7 +3974,7 @@ namespace casa {
       mainTabRow--; // return to the last row of the scan
       scanEndTime = ASDMArrayTime( timestampEndSecs(mainTabRow) );	  
       scanNumIntent = 1; // hardwired (???)
-      for(uInt i=0; i<(uInt)scanNumIntent; i++){
+      for(unsigned int i=0; i<(unsigned int)scanNumIntent; i++){
 	scanIntent.push_back(ScanIntentMod::OBSERVE_TARGET); // hardwired for the moment (???)
 	scanCalDataType.push_back(CalDataOriginMod::FULL_RESOLUTION_CROSS); // hardwired for the moment (???)
 	scanCalibrationOnLine.push_back(false); // hardwired for the moment (???)
@@ -4022,10 +4020,10 @@ namespace casa {
     return rstat;
   }
 
-  Bool MS2ASDM::writePointingModel(){ // create asdm PointingModel table 
+  bool MS2ASDM::writePointingModel(){ // create asdm PointingModel table 
     LogIO os(LogOrigin("MS2ASDM", "writePointingModel()"));
     
-    Bool rstat = true;
+    bool rstat = true;
     
     asdm::PointingModelTable& tT = ASDM_p->getPointingModel();
     
@@ -4038,14 +4036,14 @@ namespace casa {
     // loop over ASDM Feed table and create Pointing model rows for each
     // receptor of each Feed table row 
 
-    for(uInt feedRow=0; feedRow<feedRowV.size(); feedRow++){
+    for(unsigned int feedRow=0; feedRow<feedRowV.size(); feedRow++){
       
 
-      uInt numRec = feedRowV[feedRow]->getNumReceptor();
+      unsigned int numRec = feedRowV[feedRow]->getNumReceptor();
       vector< PolarizationTypeMod::PolarizationType > polTypeV = feedRowV[feedRow]->getPolarizationTypes();
       vector< int > receivIdV = feedRowV[feedRow]->getReceiverId(); 
 
-      for(uInt iRec=0; iRec<numRec; iRec++){ // loop over all receptors
+      for(unsigned int iRec=0; iRec<numRec; iRec++){ // loop over all receptors
 
 	const vector< asdm::ReceiverRow * > recRowV = feedRowV[feedRow]->getReceivers(receivIdV[iRec]);
 	
@@ -4099,26 +4097,26 @@ namespace casa {
     return rstat;
   }
 
-  Bool MS2ASDM::writePointing(){ // create asdm pointing table
+  bool MS2ASDM::writePointing(){ // create asdm pointing table
     LogIO os(LogOrigin("MS2ASDM", "writePointing()"));
 
-    Bool rstat = true;
+    bool rstat = true;
     
     asdm::PointingTable& tT = ASDM_p->getPointing();
     
     asdm::PointingRow* tR = 0;
 
-    uInt nPointingRows = pointing().nrow();
+    unsigned int nPointingRows = pointing().nrow();
 
     if(nPointingRows==0){
       os << LogIO::WARN << "MS Pointing table doesn't exist or is empty." << LogIO::POST;	
       return true; // not an error
     }
 
-    Bool warned = false; // aux. var. to avoid repetition of warnings
+    bool warned = false; // aux. var. to avoid repetition of warnings
 
     // loop over MS antenna table
-    for(Int aId=0; aId<(Int)antenna().nrow(); aId++){
+    for(int aId=0; aId<(int)antenna().nrow(); aId++){
 
       if(asdmAntennaId_p.find(aId) == asdmAntennaId_p.end( )){
 	os << LogIO::SEVERE << "Internal error: no tag defined for antenna id " 
@@ -4126,13 +4124,13 @@ namespace casa {
 	return false;
       }
 
-      uInt irow=0;
-      uInt totNumRows=0; // total of MS Pointing table rows for this antenna
+      unsigned int irow=0;
+      unsigned int totNumRows=0; // total of MS Pointing table rows for this antenna
 
       while(irow<nPointingRows){
 
 	// find next pointing entry for this antenna in MS pointing table (== beginning of a new ASDM pointing table entry)
-	Int firstRow=-1;
+	int firstRow=-1;
 	while(irow<nPointingRows){
 	  if(pointing().antennaId()(irow) == aId){
 	    firstRow = irow;
@@ -4145,7 +4143,7 @@ namespace casa {
 	  break;
 	}
 
-	uInt numRows=1; // number of rows with contiguous timestamps for this antenna 
+	unsigned int numRows=1; // number of rows with contiguous timestamps for this antenna 
 	
 	// parameters for the next pointing table row
 	Tag antennaId = asdmAntennaId_p[aId];
@@ -4170,12 +4168,12 @@ namespace casa {
 	  pointingDirection.push_back(ASDMAngleV(dirV[0]));
 	}
 	else{
-	  if(numTerm != (Int)dirV.size()){
+	  if(numTerm != (int)dirV.size()){
 	    os << LogIO::SEVERE << "Inconsistent MS: in pointing table row " << firstRow
 	       << ": numpoly + 1 should be == dimension of array DIRECTION." << LogIO::POST;	
 	    return false;
 	  }	    
-	  for(uInt i=0; i<(uInt)numTerm; i++){
+	  for(unsigned int i=0; i<(unsigned int)numTerm; i++){
 	    pointingDirection.push_back(ASDMAngleV(dirV[i]));
 	  }
 	}	     
@@ -4214,12 +4212,12 @@ namespace casa {
 	  target.push_back(ASDMAngleV(dirV[0]));
 	}
 	else{
-	  if(numTerm != (Int)dirV.size()){
+	  if(numTerm != (int)dirV.size()){
 	    os << LogIO::SEVERE << "Inconsistent MS: in pointing table row " << firstRow
 	       << ": numpoly + 1 should be == dimension of array TARGET." << LogIO::POST;	
 	    return false;
 	  }	    
-	  for(uInt i=0; i<(uInt)numTerm; i++){
+	  for(unsigned int i=0; i<(unsigned int)numTerm; i++){
 	    target.push_back(ASDMAngleV(dirV[i]));
 	  }
 	}	     
@@ -4232,7 +4230,7 @@ namespace casa {
 	  angV.push_back(Angle(0.));
 	  offset.push_back(angV);
 	  if(numTerm>0){
-	    for(uInt i=1; i<(uInt)numTerm; i++){
+	    for(unsigned int i=1; i<(unsigned int)numTerm; i++){
 	      offset.push_back(angV);
 	    }
 	  }
@@ -4243,12 +4241,12 @@ namespace casa {
 	    offset.push_back(ASDMAngleV(dirV[0]));
 	  }
 	  else{
-	    if(numTerm != (Int)dirV.size()){
+	    if(numTerm != (int)dirV.size()){
 	      os << LogIO::SEVERE << "Inconsistent MS: in pointing table row " << firstRow
 		 << ": numpoly + 1 should be == dimension of array POINTING_OFFSET." << LogIO::POST;	
 	      return false;
 	    }	    
-	    for(uInt i=0; i<(uInt)numTerm; i++){
+	    for(unsigned int i=0; i<(unsigned int)numTerm; i++){
 	      offset.push_back(ASDMAngleV(dirV[i]));
 	    }
 	  }
@@ -4261,12 +4259,12 @@ namespace casa {
 	    sourceOffset.push_back(ASDMAngleV(dirV[0]));
 	  }
 	  else{
-	    if(numTerm != (Int)dirV.size()){
+	    if(numTerm != (int)dirV.size()){
 	      os << LogIO::SEVERE << "Inconsistent MS: in pointing table row " << firstRow
 		 << ": numpoly + 1 should be == dimension of array SOURCE_OFFSET." << LogIO::POST;	
 	      return false;
 	    }	    
-	    for(uInt i=0; i<(uInt)numTerm; i++){
+	    for(unsigned int i=0; i<(unsigned int)numTerm; i++){
 	      sourceOffset.push_back(ASDMAngleV(dirV[i]));
 	    }
 	  }
@@ -4430,7 +4428,7 @@ namespace casa {
     case Stokes::Pangle:  	return StokesParameterMod::PANGLE; 
     case Stokes::Undefined:
     default:    
-      throw(AipsError("Undefined stokes parameter."+String(1, (Int)s)) );
+      throw(AipsError("Undefined stokes parameter."+String(1, (int)s)) );
     }
   }
 
@@ -4449,8 +4447,8 @@ namespace casa {
   } 
 
     ArrayTimeInterval MS2ASDM::ASDMTimeInterval( const Quantity midpoint, const Quantity interval){
-        Double sTime = midpoint.getValue("s");  
-        Double sInterval = interval.getValue("s");
+        double sTime = midpoint.getValue("s");  
+        double sInterval = interval.getValue("s");
 
         // watch for sInterval==0 which means these correspond to a constant value over the whole MS
         if (sInterval == 0.) {
@@ -4526,7 +4524,7 @@ namespace casa {
   }
 
 
-  BasebandNameMod::BasebandName MS2ASDM::ASDMBBName( Int BBCNo ){
+  BasebandNameMod::BasebandName MS2ASDM::ASDMBBName( int BBCNo ){
     switch(BBCNo){
     case 1: return BasebandNameMod::BB_1;
     case 2: return BasebandNameMod::BB_2;
@@ -4542,7 +4540,7 @@ namespace casa {
     }
   }
 
-  NetSidebandMod::NetSideband MS2ASDM::ASDMNetSideBand( Int netSideB ){
+  NetSidebandMod::NetSideband MS2ASDM::ASDMNetSideBand( int netSideB ){
     switch(netSideB){
     case 1: return NetSidebandMod::LSB;
     case 2: return NetSidebandMod::USB;
@@ -4570,11 +4568,11 @@ namespace casa {
     }
   }
 
-  Bool MS2ASDM::stokesTypePresent( const Vector< Int > corrT, 
+  bool MS2ASDM::stokesTypePresent( const Vector< int > corrT, 
 				   const Stokes::StokesTypes st ){
-    Bool rval = false;
-    for(uInt j=0; j<corrT.size(); j++){
-      if(corrT[j]==static_cast<Int>(st)){
+    bool rval = false;
+    for(unsigned int j=0; j<corrT.size(); j++){
+      if(corrT[j]==static_cast<int>(st)){
 	 rval = true;
 	 break;
       }
@@ -4582,22 +4580,22 @@ namespace casa {
     return rval;
   }
 
-  Int MS2ASDM::setRecBands( const asdm::Frequency refFreq, 
+  int MS2ASDM::setRecBands( const asdm::Frequency refFreq, 
 			    double& repFreq,
 			    ReceiverBandMod::ReceiverBand& frequencyBand,
 			    ReceiverSidebandMod::ReceiverSideband& receiverSideband){
 
     // return the band number as an Int, -1 means failure, 0 means unknown observatory
-    Int rval = -1;
+    int rval = -1;
 
     Quantity theFreq( refFreq.get(), String(Frequency::unit()) );
-    Double theFreqGHz = theFreq.getValue("GHz");
+    double theFreqGHz = theFreq.getValue("GHz");
     
     //cout << "tel " << telName_p << endl;
     //cout << "Freq (GHz) " << theFreqGHz << endl; 
 
     // default values
-    Quantity tempQ( ((Int)theFreqGHz)*1E9, "Hz");
+    Quantity tempQ( ((int)theFreqGHz)*1E9, "Hz");
     repFreq =  tempQ.getValue(unitASDMFreq());
     frequencyBand = ReceiverBandMod::UNSPECIFIED;
     receiverSideband = ReceiverSidebandMod::NOSB;

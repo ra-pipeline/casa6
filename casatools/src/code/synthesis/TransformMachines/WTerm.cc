@@ -36,22 +36,22 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
   
   void WTerm::applySky(Matrix<Complex>& screen, 
-		       const Vector<Double>& sampling,
-		       const Double wValue,
-		       const Int inner)
+		       const Vector<double>& sampling,
+		       const double wValue,
+		       const int inner)
   {
-    Int convSize = screen.shape()(0);
-    Double twoPiW=2.0*M_PI*Double(wValue);
+    int convSize = screen.shape()(0);
+    double twoPiW=2.0*M_PI*double(wValue);
 #ifdef _OPENMP
-    Int Nth=max(omp_get_max_threads()-2,1);
+    int Nth=max(omp_get_max_threads()-2,1);
 #endif
 
     if (!isNoOp())
       {
-	for (Int iy=-inner/2;iy<inner/2;iy++) 
+	for (int iy=-inner/2;iy<inner/2;iy++) 
 	  {
-	    Double m=sampling(1)*Double(iy);
-	    Double msq=m*m;
+	    double m=sampling(1)*double(iy);
+	    double msq=m*m;
 #ifdef _OPENMP
 //#pragma omp parallel default(none) firstprivate(msq,iy) shared(screen, sampling, twoPiW,convSize) num_threads(Nth)
 #pragma omp parallel firstprivate(msq,iy) shared(twoPiW,convSize) num_threads(Nth)
@@ -60,13 +60,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 #ifdef _OPENMP
 #pragma omp for
 #endif
-	    for (Int ix=-inner/2;ix<inner/2;ix++) 
+	    for (int ix=-inner/2;ix<inner/2;ix++) 
 	      {
-		Double l=sampling(0)*Double(ix);
-		Double rsq=l*l+msq;
+		double l=sampling(0)*double(ix);
+		double rsq=l*l+msq;
 		if(rsq<1.0) 
 		  {
-		    Double phase=twoPiW*(sqrt(1.0-rsq)-1.0), sp, cp;
+		    double phase=twoPiW*(sqrt(1.0-rsq)-1.0), sp, cp;
 		    SINCOS(phase, sp, cp);
 		    screen(ix+convSize/2,iy+convSize/2)*=Complex(cp, sp);
 		  }
@@ -77,15 +77,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   void WTerm::applySky(Matrix<Complex>& screen, 
-		       const Int wPixel, 
-		       const Vector<Double>& sampling,
-		       const Double wScale,
-		       const Int inner)
+		       const int wPixel, 
+		       const Vector<double>& sampling,
+		       const double wScale,
+		       const int inner)
   {
     //UNUSED: Int convSize = screen.shape()(0);
     if(wPixel>0) 
       {
-	Double wValue=(wPixel*wPixel)/wScale;
+	double wValue=(wPixel*wPixel)/wScale;
 	applySky(screen, sampling, wValue, inner);
       }
   }

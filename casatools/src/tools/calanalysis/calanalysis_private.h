@@ -4,49 +4,49 @@ CalAnalysis* poCA;
 
 std::string uint2string( const unsigned int &number );
 
-casacore::Bool parseInput( const ::casac::variant& field, const ::casac::variant& antenna,
+bool parseInput( const ::casac::variant& field, const ::casac::variant& antenna,
     const ::casac::variant& timerange, const ::casac::variant& spw,
     const ::casac::variant& feed, const std::string& axis,
     const std::string& ap, const bool& norm, const bool& unwrap,
     const double& jumpmax, CalAnalysis::INPUT& oInput );
 
-casacore::Bool parseField( const ::casac::variant& field, casacore::Vector<casacore::uInt>& oField );
+bool parseField( const ::casac::variant& field, casacore::Vector<unsigned int>& oField );
 
-casacore::Bool parseAntenna( const ::casac::variant& antenna, casacore::Vector<casacore::uInt>& oAntenna1,
-    casacore::Vector<casacore::Int>& oAntenna2 );
+bool parseAntenna( const ::casac::variant& antenna, casacore::Vector<unsigned int>& oAntenna1,
+    casacore::Vector<int>& oAntenna2 );
 
-casacore::Bool parseTimeRange( const ::casac::variant& timerange, casacore::Double& dStartTime,
-    casacore::Double& dStopTime, casacore::Vector<casacore::Double>& oTime );
+bool parseTimeRange( const ::casac::variant& timerange, double& dStartTime,
+    double& dStopTime, casacore::Vector<double>& oTime );
 
-casacore::Bool parseSPW( const ::casac::variant& spw, casacore::Vector<casacore::uInt>& oSPW,
-    casacore::Vector<casacore::Vector<casacore::uInt> >& oChannel );
+bool parseSPW( const ::casac::variant& spw, casacore::Vector<unsigned int>& oSPW,
+    casacore::Vector<casacore::Vector<unsigned int> >& oChannel );
 
-casacore::Bool parseFeed( const ::casac::variant& feed, casacore::Vector<casacore::String>& oFeed );
+bool parseFeed( const ::casac::variant& feed, casacore::Vector<casacore::String>& oFeed );
 
-casacore::Bool parseAxis( const std::string& axis, CalStats::AXIS& eAxisIterUserID );
+bool parseAxis( const std::string& axis, CalStats::AXIS& eAxisIterUserID );
 
-casacore::Bool parseRAP( const std::string& ap, CalAnalysis::RAP& eRAP );
+bool parseRAP( const std::string& ap, CalAnalysis::RAP& eRAP );
 
-casacore::Bool parseJumpMax( const double& jumpmax, casacore::Double& dJumpMax );
+bool parseJumpMax( const double& jumpmax, double& dJumpMax );
 
-casacore::Bool parseArg( const std::string& order, const std::string& type,
+bool parseArg( const std::string& order, const std::string& type,
     const bool& weight, CalStats::ARG<CalStatsFitter::FIT>& oArg );
 
-casacore::Bool parseOrder( const std::string& order, CalStatsFitter::ORDER& eOrder );
+bool parseOrder( const std::string& order, CalStatsFitter::ORDER& eOrder );
 
-casacore::Bool parseType( const std::string& type, CalStatsFitter::TYPE& eType );
+bool parseType( const std::string& type, CalStatsFitter::TYPE& eType );
 
-casacore::Bool parseWeight( const bool& weight, CalStatsFitter::WEIGHT& eWeight );
-
-template <typename T>
-casacore::Bool writeInput( const CalAnalysis::OUTPUT<T>& oOutput, const casacore::uInt& row,
-    const casacore::uInt& col, ::casac::record& oRecIter );
+bool parseWeight( const bool& weight, CalStatsFitter::WEIGHT& eWeight );
 
 template <typename T>
-casacore::Bool writeData( const CalAnalysis::OUTPUT<T>& oOutput, const casacore::uInt& row,
-    const casacore::uInt& col, ::casac::record& oRecIter );
+bool writeInput( const CalAnalysis::OUTPUT<T>& oOutput, const unsigned int& row,
+    const unsigned int& col, ::casac::record& oRecIter );
 
 template <typename T>
-casacore::Bool writeFit( const CalStats::ARG<T>& oArg,
-    const CalAnalysis::OUTPUT<T>& oOutput, const casacore::uInt& row, const casacore::uInt& col,
+bool writeData( const CalAnalysis::OUTPUT<T>& oOutput, const unsigned int& row,
+    const unsigned int& col, ::casac::record& oRecIter );
+
+template <typename T>
+bool writeFit( const CalStats::ARG<T>& oArg,
+    const CalAnalysis::OUTPUT<T>& oOutput, const unsigned int& row, const unsigned int& col,
     ::casac::record& oRecIter );

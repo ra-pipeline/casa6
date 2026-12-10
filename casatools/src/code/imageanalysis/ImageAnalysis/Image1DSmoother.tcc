@@ -9,7 +9,7 @@ template<class T> Image1DSmoother<T>::Image1DSmoother(
     const SPCIIT image,
     const casacore::Record *const region,
     const casacore::String& maskInp,
-    const casacore::String& outname, casacore::Bool overwrite
+    const casacore::String& outname, bool overwrite
 ) : ImageTask<T>(
         image, "", region, "", "", "",
         maskInp, outname, overwrite
@@ -17,8 +17,8 @@ template<class T> Image1DSmoother<T>::Image1DSmoother(
     _axis(0), _nMinPixels(2), _decimate(false),
     _decimationFunction(ImageDecimatorData::COPY) {}
 
-template<class T> void Image1DSmoother<T>::setAxis(casacore::uInt n) {
-    casacore::uInt ndim = this->_getImage()->ndim();
+template<class T> void Image1DSmoother<T>::setAxis(unsigned int n) {
+    unsigned int ndim = this->_getImage()->ndim();
     ThrowIf(
         n >= ndim,
         "The axis number along which the smoothing "

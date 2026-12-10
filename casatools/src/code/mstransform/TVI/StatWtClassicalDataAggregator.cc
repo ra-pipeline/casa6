@@ -37,23 +37,23 @@ namespace vi {
 StatWtClassicalDataAggregator::StatWtClassicalDataAggregator(
     ViImplementation2 *const vii,
     // shared_ptr<Bool>& mustComputeWtSp,
-    const map<Int, vector<StatWtTypes::ChanBin>>& chanBins,
-    std::shared_ptr<map<uInt, pair<uInt, uInt>>>& samples,
-    StatWtTypes::Column column, Bool noModel,
-    const map<uInt, Cube<Bool>>& chanSelFlags,
+    const map<int, vector<StatWtTypes::ChanBin>>& chanBins,
+    std::shared_ptr<map<unsigned int, pair<unsigned int, unsigned int>>>& samples,
+    StatWtTypes::Column column, bool noModel,
+    const map<unsigned int, Cube<bool>>& chanSelFlags,
     shared_ptr<
         ClassicalStatistics<
-            Double, Array<Float>::const_iterator,
-            Array<Bool>::const_iterator
+            double, Array<float>::const_iterator,
+            Array<bool>::const_iterator
         >
     >& wtStats,
-    shared_ptr<const pair<Double, Double>> wtrange, Bool combineCorr,
+    shared_ptr<const pair<double, double>> wtrange, bool combineCorr,
     shared_ptr<
         StatisticsAlgorithm<
-            Double, Array<Float>::const_iterator, Array<Bool>::const_iterator,
-            Array<Double>::const_iterator
+            double, Array<float>::const_iterator, Array<bool>::const_iterator,
+            Array<double>::const_iterator
         >
-    >& statAlg, Int minSamp
+    >& statAlg, int minSamp
 ) : StatWtDataAggregator(
        vii, chanBins, samples, column, noModel, chanSelFlags, /* mustComputeWtSp,*/
        wtStats, wtrange, combineCorr, statAlg, minSamp
@@ -70,22 +70,22 @@ void StatWtClassicalDataAggregator::aggregate() {
     _variances.clear();
     auto* vb = _vii->getVisBuffer();
     std::map<StatWtTypes::BaselineChanBin, Cube<Complex>> data;
-    std::map<StatWtTypes::BaselineChanBin, Cube<Bool>> flags;
-    std::map<StatWtTypes::BaselineChanBin, Vector<Double>> exposures;
+    std::map<StatWtTypes::BaselineChanBin, Cube<bool>> flags;
+    std::map<StatWtTypes::BaselineChanBin, Vector<double>> exposures;
     IPosition blc(3, 0);
     auto trc = blc;
-    auto initChanSelTemplate = True;
-    Cube<Bool> chanSelFlagTemplate, chanSelFlags;
-    auto firstTime = True;
+    auto initChanSelTemplate = true;
+    Cube<bool> chanSelFlagTemplate, chanSelFlags;
+    auto firstTime = true;
     // we cannot know the spw until we are in the subchunks loop
-    Int spw = -1;
+    int spw = -1;
     for (_vii->origin(); _vii->more(); _vii->next()) {
         if (_checkFirstSubChunk(spw, firstTime, vb)) {
             return;
         }
         if (! _mustComputeWtSp) {
             _mustComputeWtSp.reset(
-                new Bool(
+                new bool(
                     vb->existsColumn(VisBufferComponent2::WeightSpectrum)
                 )
             );
@@ -124,15 +124,15 @@ void StatWtClassicalDataAggregator::aggregate() {
                 if (data.find(blcb) == data.end()) {
                     data[blcb] = dataSlice;
                     flags[blcb] = flagSlice;
-                    exposures[blcb] = Vector<Double>(1, exposureVector[row]);
+                    exposures[blcb] = Vector<double>(1, exposureVector[row]);
                 }
                 else {
                     auto myshape = data[blcb].shape();
                     auto nplane = myshape[2];
                     auto nchan = myshape[1];
-                    data[blcb].resize(npol, nchan, nplane+1, True);
-                    flags[blcb].resize(npol, nchan, nplane+1, True);
-                    exposures[blcb].resize(nplane+1, True);
+                    data[blcb].resize(npol, nchan, nplane+1, true);
+                    flags[blcb].resize(npol, nchan, nplane+1, true);
+                    exposures[blcb].resize(nplane+1, true);
                     trc = myshape - 1;
                     // because we've extended the cube by one plane since
                     // myshape was determined.
@@ -149,10 +149,10 @@ void StatWtClassicalDataAggregator::aggregate() {
 }
 
 void StatWtClassicalDataAggregator::weightSingleChanBin(
-    Matrix<Float>& wtmat, Int nrows
+    Matrix<float>& wtmat, int nrows
 ) const {
-    Vector<Int> ant1, ant2, spws;
-    Vector<Double> exposures;
+    Vector<int> ant1, ant2, spws;
+    Vector<double> exposures;
     _vii->antenna1(ant1);
     _vii->antenna2(ant2);
     _vii->spectralWindows(spws);
@@ -161,7 +161,7 @@ void StatWtClassicalDataAggregator::weightSingleChanBin(
     auto spw = *spws.begin();
     StatWtTypes::BaselineChanBin blcb;
     blcb.spw = spw;
-    for (Int i=0; i<nrows; ++i) {
+    for (int i=0; i<nrows; ++i) {
         auto bins = _chanBins.find(spw)->second;
         blcb.baseline = _baseline(ant1[i], ant2[i]);
         blcb.chanBin = bins[0];
@@ -181,8 +181,8 @@ void StatWtClassicalDataAggregator::weightSingleChanBin(
 
 void StatWtClassicalDataAggregator::_computeVariances(
     const map<StatWtTypes::BaselineChanBin, Cube<Complex>>& data,
-    const map<StatWtTypes::BaselineChanBin, Cube<Bool>>& flags,
-    const map<StatWtTypes::BaselineChanBin, Vector<Double>>& exposures
+    const map<StatWtTypes::BaselineChanBin, Cube<bool>>& flags,
+    const map<StatWtTypes::BaselineChanBin, Vector<double>>& exposures
 ) const {
     auto diter = data.cbegin();
     auto dend = data.cend();
@@ -225,9 +225,9 @@ void StatWtClassicalDataAggregator::_computeVariances(
 }
 
 void StatWtClassicalDataAggregator::weightSpectrumFlags(
-    Cube<Float>& wtsp, Cube<Bool>& flagCube, Bool& checkFlags,
-    const Vector<Int>& ant1, const Vector<Int>& ant2, const Vector<Int>& spws,
-    const Vector<Double>& exposures, const Vector<rownr_t>&
+    Cube<float>& wtsp, Cube<bool>& flagCube, bool& checkFlags,
+    const Vector<int>& ant1, const Vector<int>& ant2, const Vector<int>& spws,
+    const Vector<double>& exposures, const Vector<rownr_t>&
 ) const {
     Slicer slice(IPosition(3, 0), flagCube.shape(), Slicer::endIsLength);
     auto sliceStart = slice.start();
@@ -247,7 +247,7 @@ void StatWtClassicalDataAggregator::weightSpectrumFlags(
             blcb.chanBin = bin;
             auto variances = _variances.find(blcb)->second;
             auto ncorr = variances.size();
-            Vector<Double> weights(ncorr);
+            Vector<double> weights(ncorr);
             for (size_t corr=0; corr<ncorr; ++corr) {
                 if (! _combineCorr) {
                     sliceStart[0] = corr;

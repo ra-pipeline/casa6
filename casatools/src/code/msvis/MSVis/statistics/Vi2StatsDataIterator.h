@@ -29,6 +29,7 @@
 #ifndef MSVIS_STATISTICS_VI2_STATS_DATA_ITERATOR_H_
 #define MSVIS_STATISTICS_VI2_STATS_DATA_ITERATOR_H_
 
+#include <cstdint>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Array.h>
 #include <iterator>
@@ -83,7 +84,7 @@ public:
 		return array_iter == end_iter;
 	}
 
-	casacore::uInt64 getCount() {
+	std::uint64_t getCount() {
 		return array->size();
 	}
 
@@ -116,13 +117,13 @@ public:
 	}
 };
 
-typedef DataIteratorMixin< Vi2StatsDataIterator<casacore::Double,casacore::Float> >
+typedef DataIteratorMixin< Vi2StatsDataIterator<double,float> >
 Vi2StatsFloatIterator;
 
-typedef DataIteratorMixin< Vi2StatsDataIterator<casacore::Double,casacore::Double> >
+typedef DataIteratorMixin< Vi2StatsDataIterator<double,double> >
 Vi2StatsDoubleIterator;
 
-typedef DataIteratorMixin< Vi2StatsDataIterator<casacore::Double,casacore::Int> >
+typedef DataIteratorMixin< Vi2StatsDataIterator<double,int> >
 Vi2StatsIntIterator;
 
 }

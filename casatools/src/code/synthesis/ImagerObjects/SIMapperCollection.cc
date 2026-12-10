@@ -87,10 +87,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //////////////////////////////////////////////////////////////////////////////////////////////////////
   //////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  Bool SIMapperCollection::releaseImageLocks()
+  bool SIMapperCollection::releaseImageLocks()
   {
-    Bool validflag=true;
-    for(Int mapperid=0;mapperid<nMappers();mapperid++ )
+    bool validflag=true;
+    for(int mapperid=0;mapperid<nMappers();mapperid++ )
       {
 	validflag &= itsMappers[mapperid]->releaseImageLocks();
       }
@@ -104,11 +104,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     std::vector<String> outstr;
     auto appvectors = [](std::vector<String>&  a, const std::vector<String> b) {  a.insert(std::end(a), std::begin(b), std::end(b));};
-    for(Int mapperid=0;mapperid<nMappers();mapperid++ )
+    for(int mapperid=0;mapperid<nMappers();mapperid++ )
       {
         if((itsMappers[mapperid]->getFTM2())){
-          appvectors( outstr, (itsMappers[mapperid]->getFTM2(True)->cleanupTempFiles(mess)).tovector());
-          appvectors(outstr, (itsMappers[mapperid]->getFTM2(False)->cleanupTempFiles(mess)).tovector());
+          appvectors( outstr, (itsMappers[mapperid]->getFTM2(true)->cleanupTempFiles(mess)).tovector());
+          appvectors(outstr, (itsMappers[mapperid]->getFTM2(false)->cleanupTempFiles(mess)).tovector());
         }
       }
     return outstr;
@@ -157,12 +157,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   //////////////////////////////////////////////////////////////////////////////////////////////////////
   void SIMapperCollection::addMapper( std::shared_ptr<SIMapper> map){
-    Int nMappers = itsMappers.nelements();
+    int nMappers = itsMappers.nelements();
     itsMappers.resize(nMappers+1, true);
     itsMappers[nMappers]=map;
   }
 
-  Int SIMapperCollection::nMappers()
+  int SIMapperCollection::nMappers()
   {
     return itsMappers.nelements();
   }
@@ -174,7 +174,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     Vector<String> names( nMappers() );
 
-    for(Int mapperid=0;mapperid<nMappers();mapperid++ )
+    for(int mapperid=0;mapperid<nMappers();mapperid++ )
       {
 	names[mapperid] = itsMappers[mapperid]->getImageName();
       }
@@ -184,34 +184,34 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   //////////////////////////////////////////////////////////////////////////////////////////////////////
   ///////////////////  Start VB dependent code /////////////////////////////////////////////
-  void SIMapperCollection::initializeGrid(vi::VisBuffer2& vb, Bool dopsf, const Int mapperid)
+  void SIMapperCollection::initializeGrid(vi::VisBuffer2& vb, bool dopsf, const int mapperid)
   {
     if(mapperid<0)
       {
-	for (uInt k=0; k < itsMappers.nelements(); ++k)
+	for (unsigned int k=0; k < itsMappers.nelements(); ++k)
 	  {
 	    (itsMappers[k])->initializeGrid(vb,dopsf,true);
   	  }
       }
     else
       {
-	if (mapperid > (Int)itsMappers.nelements())
+	if (mapperid > (int)itsMappers.nelements())
 	  throw ( AipsError("Internal Error : SIMapperCollection::initializeGrid(): mapperid out of range") );
 	else itsMappers[mapperid]->initializeGrid(vb, dopsf, true);
       }
   }
 
-  void SIMapperCollection::initializeGrid(vi::VisibilityIterator2& vi, Bool dopsf, const Int mapperid)
+  void SIMapperCollection::initializeGrid(vi::VisibilityIterator2& vi, bool dopsf, const int mapperid)
   {
 
     vi::VisBuffer2 *vb=vi.getVisBuffer();
     initializeGrid(*vb, dopsf, mapperid);
     if (mapperid < 0) {
-      for (uInt k=0; k < itsMappers.nelements(); ++k) {
+      for (unsigned int k=0; k < itsMappers.nelements(); ++k) {
         ((itsMappers[k])->getFTM2())->initBriggsWeightor(vi);
       }
     }
-    else if (mapperid > (Int)itsMappers.nelements()) {
+    else if (mapperid > (int)itsMappers.nelements()) {
       throw (
         AipsError("Internal Error : "
           "SIMapperCollection::initializeGrid(): mapperid out of range")
@@ -224,14 +224,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   ////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////OLD vi/vb //////////////////////////////////////////////
-  void SIMapperCollection::initializeGrid(VisBuffer& vb, Bool dopsf, const Int mapperid)
+  void SIMapperCollection::initializeGrid(VisBuffer& vb, bool dopsf, const int mapperid)
   {
     if (mapperid < 0) {
-      for (uInt k=0; k < itsMappers.nelements(); ++k) {
+      for (unsigned int k=0; k < itsMappers.nelements(); ++k) {
         (itsMappers[k])->initializeGrid(vb,dopsf,true);
       }
     }
-    else if (mapperid > (Int)itsMappers.nelements()) {
+    else if (mapperid > (int)itsMappers.nelements()) {
       throw (
         AipsError("Internal Error : "
           "SIMapperCollection::initializeGrid(): mapperid out of range")
@@ -244,14 +244,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   //////////////////////////////////////////////////////////////////////////////
 
-  void SIMapperCollection::handleNewMs(const MeasurementSet &ms, const Int mapperid)
+  void SIMapperCollection::handleNewMs(const MeasurementSet &ms, const int mapperid)
   {
     if (mapperid < 0) {
-      for (uInt k=0; k < itsMappers.nelements(); ++k) {
+      for (unsigned int k=0; k < itsMappers.nelements(); ++k) {
         (itsMappers[k])->handleNewMs(ms);
       }
     }
-    else if (mapperid > (Int)itsMappers.nelements()) {
+    else if (mapperid > (int)itsMappers.nelements()) {
       throw (
         AipsError("Internal Error : "
           "SIMapperCollection::handleNewMs(): mapperid out of range")
@@ -262,8 +262,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
   }
 
-  void SIMapperCollection::grid(vi::VisBuffer2& vb, Bool dopsf, refim::FTMachine::Type col,
-				Int mapperid)
+  void SIMapperCollection::grid(vi::VisBuffer2& vb, bool dopsf, refim::FTMachine::Type col,
+				int mapperid)
   {
     if( itsIsNonZeroModel == true ) // Try to subtract model visibilities only if a model exists.
 	{
@@ -292,14 +292,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (mapperid < 0)
       {
 	//cout << "Using column : " << col << endl;
-	for (uInt k=0; k < itsMappers.nelements(); ++k)
+	for (unsigned int k=0; k < itsMappers.nelements(); ++k)
 	  {
 	    (itsMappers[k])->grid(vb, dopsf, col);
 	  }
       }
     else
       {
-	if (mapperid > (Int)itsMappers.nelements())
+	if (mapperid > (int)itsMappers.nelements())
 	  throw ( AipsError("Internal Error : SIMapperCollection::grid(): mapperid out of range") );
 	else itsMappers[mapperid]->grid(vb, dopsf, col);
       }
@@ -307,8 +307,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 ///////////////////
   ///////////////////////////////////////OLD VI/VB ///////////////////////////////////
-  void SIMapperCollection::grid(VisBuffer& vb, Bool dopsf, FTMachine::Type col,
-				Int mapperid)
+  void SIMapperCollection::grid(VisBuffer& vb, bool dopsf, FTMachine::Type col,
+				int mapperid)
   {
     if( itsIsNonZeroModel == true ) // Try to subtract model visibilities only if a model exists.
 	{
@@ -332,7 +332,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if (mapperid < 0)
       {
-	for (uInt k=0; k < itsMappers.nelements(); ++k)
+	for (unsigned int k=0; k < itsMappers.nelements(); ++k)
 	  {
 	    (itsMappers[k])->grid(vb, dopsf, col);
 
@@ -340,25 +340,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
     else
       {
-	if (mapperid > (Int)itsMappers.nelements())
+	if (mapperid > (int)itsMappers.nelements())
 	  throw ( AipsError("Internal Error : SIMapperCollection::grid(): mapperid out of range") );
 	else itsMappers[mapperid]->grid(vb, dopsf, col);
       }
   }
   ///////////////////////////////
   ////////////////////////////////
-  void SIMapperCollection::finalizeGrid(vi::VisBuffer2& vb, Bool dopsf,const Int mapperid)
+  void SIMapperCollection::finalizeGrid(vi::VisBuffer2& vb, bool dopsf,const int mapperid)
   {
     if(mapperid<0)
       {
-	for (uInt k=0; k < itsMappers.nelements(); ++k)
+	for (unsigned int k=0; k < itsMappers.nelements(); ++k)
       	  {
 	    (itsMappers[k])->finalizeGrid(vb, dopsf);
       	  }
       }
     else
       {
-	if (mapperid > (Int)itsMappers.nelements())
+	if (mapperid > (int)itsMappers.nelements())
 	  throw ( AipsError("Internal Error : SIMapperCollection::finalizeGrid(): mapperid out of range") );
 	else itsMappers[mapperid]->finalizeGrid(vb, dopsf);
       }
@@ -367,18 +367,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////////OLD VI/VB////////////////////////////////////////////////
-  void SIMapperCollection::finalizeGrid(VisBuffer& vb, Bool dopsf,const Int mapperid)
+  void SIMapperCollection::finalizeGrid(VisBuffer& vb, bool dopsf,const int mapperid)
   {
     if(mapperid<0)
       {
-	for (uInt k=0; k < itsMappers.nelements(); ++k)
+	for (unsigned int k=0; k < itsMappers.nelements(); ++k)
       	  {
 	    (itsMappers[k])->finalizeGrid(vb, dopsf);
       	  }
       }
     else
       {
-	if (mapperid > (Int)itsMappers.nelements())
+	if (mapperid > (int)itsMappers.nelements())
 	  throw ( AipsError("Internal Error : SIMapperCollection::finalizeGrid(): mapperid out of range") );
 	else itsMappers[mapperid]->finalizeGrid(vb, dopsf);
       }
@@ -386,7 +386,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
-  void SIMapperCollection::initializeDegrid(vi::VisBuffer2& vb, const Int mapperid)
+  void SIMapperCollection::initializeDegrid(vi::VisBuffer2& vb, const int mapperid)
     {
 
       itsIsNonZeroModel = anyNonZeroModels();
@@ -397,14 +397,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	  if(mapperid<0)
 	    {
-	      for (uInt k=0; k < itsMappers.nelements(); ++k)
+	      for (unsigned int k=0; k < itsMappers.nelements(); ++k)
 		{
     		  (itsMappers[k])->initializeDegrid(vb);
 		}
 	    }
 	  else
 	    {
-	      if (mapperid > (Int)itsMappers.nelements())
+	      if (mapperid > (int)itsMappers.nelements())
 		throw ( AipsError("Internal Error : SIMapperCollection::initializeDegrid(): mapperid out of range") );
 	      else itsMappers[mapperid]->initializeDegrid(vb);
 	    }
@@ -415,7 +415,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 ///////////////////////////////////////OLD VI/VB ///////////////////////////////////////////////////
-  void SIMapperCollection::initializeDegrid(VisBuffer& vb, const Int mapperid)
+  void SIMapperCollection::initializeDegrid(VisBuffer& vb, const int mapperid)
     {
 
       itsIsNonZeroModel = anyNonZeroModels();
@@ -426,14 +426,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	  if(mapperid<0)
 	    {
-	      for (uInt k=0; k < itsMappers.nelements(); ++k)
+	      for (unsigned int k=0; k < itsMappers.nelements(); ++k)
 		{
     		  (itsMappers[k])->initializeDegrid(vb);
 		}
 	    }
 	  else
 	    {
-	      if (mapperid > (Int)itsMappers.nelements())
+	      if (mapperid > (int)itsMappers.nelements())
 		throw ( AipsError("Internal Error : SIMapperCollection::initializeDegrid(): mapperid out of range") );
 	      else itsMappers[mapperid]->initializeDegrid(vb);
 	    }
@@ -442,20 +442,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
   ////////////////////////////////////////////////////////////////////////////////////////////////
-  void SIMapperCollection::degrid(vi::VisBuffer2& vb, Bool saveVirtualMod, const Int mapperid)
+  void SIMapperCollection::degrid(vi::VisBuffer2& vb, bool saveVirtualMod, const int mapperid)
     {
       if( itsIsNonZeroModel == true )
 	{
 	  if(mapperid<0)
 	    {
-	      for (uInt k=0; k < itsMappers.nelements(); ++k)
+	      for (unsigned int k=0; k < itsMappers.nelements(); ++k)
 		{
 		  (itsMappers[k])->degrid(vb);
 		}
 	    }
 	  else
 	    {
-	      if (mapperid > (Int)itsMappers.nelements())
+	      if (mapperid > (int)itsMappers.nelements())
 		throw ( AipsError("Internal Error : SIMapperCollection::degrid(): mapperid out of range") );
 	      else itsMappers[mapperid]->degrid(vb);
 	    }
@@ -466,9 +466,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	}// if non zero model
     }
 
-  void SIMapperCollection::addPB(vi::VisBuffer2& vb, PBMath& pbMath, const MDirection& altDir, const Bool useAltDir)
+  void SIMapperCollection::addPB(vi::VisBuffer2& vb, PBMath& pbMath, const MDirection& altDir, const bool useAltDir)
   {
-    for (uInt k=0; k < itsMappers.nelements(); ++k)
+    for (unsigned int k=0; k < itsMappers.nelements(); ++k)
       {
 	(itsMappers[k])->addPB(vb,pbMath, altDir, useAltDir);
 
@@ -477,20 +477,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   /////////////////////////////////////OLD VI/VB ////////////////////////////////////////////////////
-  void SIMapperCollection::degrid(VisBuffer& vb, Bool saveVirtualMod, const Int mapperid)
+  void SIMapperCollection::degrid(VisBuffer& vb, bool saveVirtualMod, const int mapperid)
     {
       if( itsIsNonZeroModel == true )
 	{
 	  if(mapperid<0)
 	    {
-	      for (uInt k=0; k < itsMappers.nelements(); ++k)
+	      for (unsigned int k=0; k < itsMappers.nelements(); ++k)
 		{
 		  (itsMappers[k])->degrid(vb);
 		}
 	    }
 	  else
 	    {
-	      if (mapperid > (Int)itsMappers.nelements())
+	      if (mapperid > (int)itsMappers.nelements())
 		throw ( AipsError("Internal Error : SIMapperCollection::degrid(): mapperid out of range") );
 	      else itsMappers[mapperid]->degrid(vb);
 	    }
@@ -527,13 +527,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		   */
 		  //Int msid = vb.msId();
 		  ROVisibilityIterator *viloc=vb.getVisibilityIterator();
-		  for (uInt k=0; k < itsMappers.nelements(); ++k){
+		  for (unsigned int k=0; k < itsMappers.nelements(); ++k){
 			  Record rec;
 			  String modImage=viloc->ms().getPartNames()[0];
 			  if(!((viloc->ms()).source().isNull()))
 			    modImage=(viloc->ms()).source().tableName();
 			  modImage=File::newUniqueName(modImage, "FT_MODEL").absoluteName();
-			  Bool iscomp=itsMappers[k]->getCLRecord(rec);
+			  bool iscomp=itsMappers[k]->getCLRecord(rec);
 			  if(iscomp || itsMappers[k]->getFTMRecord(rec, modImage)){
 
 				  //VisModelData::putModel(vb.getVisibilityIterator()->ms(), rec, fields, blockSpw[msid], blockStart[msid],
@@ -562,13 +562,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  if(vb.msId() != oldMsId_p){
 	    oldMsId_p=vb.msId();
 
-	    for (uInt k=0; k < itsMappers.nelements(); ++k){
+	    for (unsigned int k=0; k < itsMappers.nelements(); ++k){
 	      Record rec;
 	      String modImage=vb.ms().getPartNames()[0];
 	      if(!((vb.ms()).source().isNull()))
 		modImage=(vb.ms()).source().tableName();
 	      modImage=File::newUniqueName(modImage, "FT_MODEL").absoluteName();
-	      Bool iscomp=itsMappers[k]->getCLRecord(rec);
+	      bool iscomp=itsMappers[k]->getCLRecord(rec);
 	      if(iscomp || itsMappers[k]->getFTMRecord(rec, modImage)){
 
 		////Darn not implemented
@@ -603,13 +603,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   /////////////////////////////////////////////////////////
-  void SIMapperCollection::finalizeDegrid(vi::VisBuffer2& /*vb*/, const Int mapperid)
+  void SIMapperCollection::finalizeDegrid(vi::VisBuffer2& /*vb*/, const int mapperid)
     {
       if( itsIsNonZeroModel == true )
 	{
 	  if(mapperid<0)
 	    {
-	      for (uInt k=0; k < itsMappers.nelements(); ++k)
+	      for (unsigned int k=0; k < itsMappers.nelements(); ++k)
 		{
   		  (itsMappers[k])->finalizeDegrid();
 
@@ -617,7 +617,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    }
 	  else
 	    {
-	      if (mapperid > (Int)itsMappers.nelements())
+	      if (mapperid > (int)itsMappers.nelements())
 		throw ( AipsError("Internal Error : SIMapperCollection::finalizeDegrid(): mapperid out of range") );
 	      else itsMappers[mapperid]->finalizeDegrid();
 	    }
@@ -625,13 +625,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
  ////////////////////////////////////////////////////////
-  void SIMapperCollection::finalizeDegrid(VisBuffer& /*vb*/, const Int mapperid)
+  void SIMapperCollection::finalizeDegrid(VisBuffer& /*vb*/, const int mapperid)
     {
       if( itsIsNonZeroModel == true )
 	{
 	  if(mapperid<0)
 	    {
-	      for (uInt k=0; k < itsMappers.nelements(); ++k)
+	      for (unsigned int k=0; k < itsMappers.nelements(); ++k)
 		{
   		  (itsMappers[k])->finalizeDegrid();
 
@@ -639,7 +639,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    }
 	  else
 	    {
-	      if (mapperid > (Int)itsMappers.nelements())
+	      if (mapperid > (int)itsMappers.nelements())
 		throw ( AipsError("Internal Error : SIMapperCollection::finalizeDegrid(): mapperid out of range") );
 	      else itsMappers[mapperid]->finalizeDegrid();
 	    }
@@ -649,7 +649,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   void SIMapperCollection::initPB()
   {
-    for (uInt k=0; k < itsMappers.nelements(); ++k)
+    for (unsigned int k=0; k < itsMappers.nelements(); ++k)
       {
 	(itsMappers[k])->initPB();
       }
@@ -657,7 +657,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   void SIMapperCollection::addPB(VisBuffer& vb, PBMath& pbMath)
   {
-    for (uInt k=0; k < itsMappers.nelements(); ++k)
+    for (unsigned int k=0; k < itsMappers.nelements(); ++k)
       {
 	(itsMappers[k])->addPB(vb,pbMath);
 
@@ -672,9 +672,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   ///////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////
-  std::shared_ptr<SIImageStore> SIMapperCollection::imageStore(Int id)
+  std::shared_ptr<SIImageStore> SIMapperCollection::imageStore(int id)
   {
-	if(uInt(id) < itsMappers.nelements())
+	if(static_cast<unsigned int>(id) < itsMappers.nelements())
 	{
 		return (itsMappers[id])->imageStore();
 	}
@@ -682,7 +682,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 /////////////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////////////
-  Record SIMapperCollection::getFTMRecord(Int mapperid)
+  Record SIMapperCollection::getFTMRecord(int mapperid)
   {
     AlwaysAssert( mapperid >=0 && mapperid < nMappers() , AipsError );
     //return itsMappers[mapperid]->getFTMRecord();
@@ -698,11 +698,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // If nothing that overlaps, don't check.
     if(nMappers()==1) return;
 
-    Int nmodels = nMappers();
+    int nmodels = nMappers();
 
     // If there is no model image (i.e. first major cycle with no starting model), don't check.
-    Bool hasmodel=true;
-    for (Int model=0;model<(nmodels-1); ++model)
+    bool hasmodel=true;
+    for (int model=0;model<(nmodels-1); ++model)
       { hasmodel = hasmodel && ((itsMappers[model])->imageStore())->hasModel();  }
     if( hasmodel==false ) {
       //cout << "No model images to check overlap for." << endl;
@@ -712,32 +712,32 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Internal check
     AlwaysAssert( action=="blank" || action=="restore" , AipsError );
 
-    for (Int model=0;model<(nmodels-1); ++model)
+    for (int model=0;model<(nmodels-1); ++model)
       {
 	// Connect to one image for aux info.
         LatticeLocker lockmodel (*(((itsMappers[model])->imageStore())->model()), FileLocker::Write);
-	SubImage<Float> modelimage( *(((itsMappers[model])->imageStore())->model()), true );
+	SubImage<float> modelimage( *(((itsMappers[model])->imageStore())->model()), true );
 
-	uInt nTaylor0 = ((itsMappers[model])->imageStore())->getNTaylorTerms();
+	unsigned int nTaylor0 = ((itsMappers[model])->imageStore())->getNTaylorTerms();
 
 	CoordinateSystem cs0=modelimage.coordinates();
 	IPosition iblc0(modelimage.shape().nelements(),0);
 	IPosition itrc0(modelimage.shape());
-	itrc0=itrc0-Int(1);
+	itrc0=itrc0-int(1);
 	LCBox lbox0(iblc0, itrc0, modelimage.shape());
 	ImageRegion imagreg0(WCBox(lbox0, cs0));
 
-	for (Int nextmodel=model+1; nextmodel < nmodels; ++nextmodel)
+	for (int nextmodel=model+1; nextmodel < nmodels; ++nextmodel)
 	  {
             LatticeLocker nextlockmodel (*(((itsMappers[nextmodel])->imageStore())->model()), FileLocker::Write);
-	    SubImage<Float> nextmodelimage( *(((itsMappers[nextmodel])->imageStore())->model()) , true);
+	    SubImage<float> nextmodelimage( *(((itsMappers[nextmodel])->imageStore())->model()) , true);
 
-	    uInt nTaylor1 = ((itsMappers[nextmodel])->imageStore())->getNTaylorTerms();
+	    unsigned int nTaylor1 = ((itsMappers[nextmodel])->imageStore())->getNTaylorTerms();
 
 	    CoordinateSystem cs=nextmodelimage.coordinates();
 	    IPosition iblc(nextmodelimage.shape().nelements(),0);
 	    IPosition itrc(nextmodelimage.shape());
-	    itrc=itrc-Int(1);
+	    itrc=itrc-int(1);
 	    LCBox lbox(iblc, itrc, nextmodelimage.shape());
 	    ImageRegion imagreg(WCBox(lbox, cs));
 
@@ -750,13 +750,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 		  LatticeRegion latReg=imagreg.toLatticeRegion(modelimage.coordinates(), modelimage.shape());
 
-		  for(uInt taylor=0;taylor<min(nTaylor0,nTaylor1);taylor++)
+		  for(unsigned int taylor=0;taylor<min(nTaylor0,nTaylor1);taylor++)
 		    { // loop for taylor term
-		      SubImage<Float> modelim( *(((itsMappers[model])->imageStore())->model(taylor)), true );
-		      SubImage<Float> partToMask(modelim, imagreg, true);
+		      SubImage<float> modelim( *(((itsMappers[model])->imageStore())->model(taylor)), true );
+		      SubImage<float> partToMask(modelim, imagreg, true);
                       LatticeLocker lock1 (partToMask, FileLocker::Write);
-		      ArrayLattice<Bool> pixmask(latReg.get());
-		      LatticeExpr<Float> myexpr(iif(pixmask, 0.0, partToMask) );
+		      ArrayLattice<bool> pixmask(latReg.get());
+		      LatticeExpr<float> myexpr(iif(pixmask, 0.0, partToMask) );
 		      partToMask.copyData(myexpr);
 		    }
 
@@ -767,19 +767,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                   //cerr << "rsetore MODEL image shape " << modelimage.shape() << "  " << nextmodelimage.shape() << endl;
 		LatticeRegion latReg0=imagreg0.toLatticeRegion(nextmodelimage.coordinates(), nextmodelimage.shape());
 		LatticeRegion latReg=imagreg.toLatticeRegion(modelimage.coordinates(), modelimage.shape());
-		ArrayLattice<Bool> pixmask(latReg.get());
+		ArrayLattice<bool> pixmask(latReg.get());
 
 
-		for(uInt taylor=0;taylor<min(nTaylor0,nTaylor1);taylor++)
+		for(unsigned int taylor=0;taylor<min(nTaylor0,nTaylor1);taylor++)
 		  {// loop for taylor term
-		    SubImage<Float> modelim( *(((itsMappers[model])->imageStore())->model(taylor)), true );
-		    SubImage<Float> nextmodelim( *(((itsMappers[nextmodel])->imageStore())->model(taylor)), true );
+		    SubImage<float> modelim( *(((itsMappers[model])->imageStore())->model(taylor)), true );
+		    SubImage<float> nextmodelim( *(((itsMappers[nextmodel])->imageStore())->model(taylor)), true );
 
-		    SubImage<Float> partToMerge(nextmodelim, imagreg0, true);
-		    SubImage<Float> partToUnmask(modelim, imagreg, true);
+		    SubImage<float> partToMerge(nextmodelim, imagreg0, true);
+		    SubImage<float> partToUnmask(modelim, imagreg, true);
                     LatticeLocker lock1 (partToUnmask, FileLocker::Write);
                     LatticeLocker lock2 (partToMerge, FileLocker::Write);
-		    LatticeExpr<Float> myexpr0(iif(pixmask,partToMerge,partToUnmask));
+		    LatticeExpr<float> myexpr0(iif(pixmask,partToMerge,partToUnmask));
 		    partToUnmask.copyData(myexpr0);
 		  }
 
@@ -802,9 +802,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////
   ///////////////////////////////////////////////////////////////////////////////////////////////////
-  Long SIMapperCollection::estimateRAM(){
-    Long mem=0;
-    	for (uInt k=0; k < itsMappers.nelements(); ++k)
+  long SIMapperCollection::estimateRAM(){
+    long mem=0;
+    	for (unsigned int k=0; k < itsMappers.nelements(); ++k)
 	  {
             if(! ((itsMappers[k])->getFTM2()))
               throw(AipsError("No VI/VB2 FTMachine set"));
@@ -812,7 +812,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             if(((itsMappers[k])->getFTM2())->estimateRAM(((itsMappers[k])->imageStore()))> 0){
               mem+=((itsMappers[k])->getFTM2())->estimateRAM(((itsMappers[k])->imageStore()));
             //FT
-              mem+=((itsMappers[k])->getFTM2(False))->estimateRAM(((itsMappers[k])->imageStore()));
+              mem+=((itsMappers[k])->getFTM2(false))->estimateRAM(((itsMappers[k])->imageStore()));
             }
             else{
               //Assuming double precision...ignoring padding etc.
@@ -827,11 +827,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //////////////////////////////////////////////////////////////////////////////////////////////////////
   //////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  Bool SIMapperCollection::anyNonZeroModels()
+  bool SIMapperCollection::anyNonZeroModels()
   {
-    Bool validmodel=false;
+    bool validmodel=false;
     // If any one Mapper has a valid and nonzero model, return true.
-    for (Int model=0;model<nMappers(); ++model)
+    for (int model=0;model<nMappers(); ++model)
       {
 	validmodel |= (! ( ((itsMappers[model])->imageStore())->isModelEmpty() ));
       }

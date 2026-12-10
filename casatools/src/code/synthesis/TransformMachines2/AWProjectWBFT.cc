@@ -54,23 +54,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     template
     void AWProjectWBFT::ftWeightImage(Lattice<casacore::Complex>& wtImage, 
-				      const Matrix<Float>& sumWt,
-				      const Bool& doFFTNorm);
+				      const Matrix<float>& sumWt,
+				      const bool& doFFTNorm);
     template
     void AWProjectWBFT::makeWBSensitivityImage(Lattice<casacore::Complex>& wtImage,
-					       ImageInterface<Float>& sensitivityImage,
-					       const Matrix<Float>& sumWt,
-					       const Bool& doFFTNorm);
+					       ImageInterface<float>& sensitivityImage,
+					       const Matrix<float>& sumWt,
+					       const bool& doFFTNorm);
     //==================================================================================================
     template
     void AWProjectWBFT::ftWeightImage(Lattice<casacore::DComplex>& wtImage, 
-				      const Matrix<Float>& sumWt,
-				      const Bool& doFFTNorm);
+				      const Matrix<float>& sumWt,
+				      const bool& doFFTNorm);
     template
     void AWProjectWBFT::makeWBSensitivityImage(Lattice<casacore::DComplex>& wtImage,
-					       ImageInterface<Float>& sensitivityImage,
-					       const Matrix<Float>& sumWt,
-					       const Bool& doFFTNorm);
+					       ImageInterface<float>& sensitivityImage,
+					       const Matrix<float>& sumWt,
+					       const bool& doFFTNorm);
     //==================================================================================================
     template 
     void AWProjectWBFT::resampleCFToGrid(Array<casacore::Complex>& gwts, 
@@ -83,19 +83,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //---------------------------------------------------------------
   //
-  AWProjectWBFT::AWProjectWBFT(Int nWPlanes, Long icachesize, 
+  AWProjectWBFT::AWProjectWBFT(int nWPlanes, long icachesize, 
 			       std::shared_ptr<CFCache>& cfcache,
 			       std::shared_ptr<ConvolutionFunction>& cf,
 			       std::shared_ptr<VisibilityResamplerBase>& visResampler,
-			       Bool applyPointingOffset,
+			       bool applyPointingOffset,
 			       vector<float> pointingOffsetSigDev,
-			       Bool doPBCorr,
-			       Int itilesize, 
-			       Float paSteps,
-			       Float pbLimit,
-			       Bool usezero,
-			       Bool conjBeams,
-			       Bool doublePrecGrid)
+			       bool doPBCorr,
+			       int itilesize, 
+			       float paSteps,
+			       float pbLimit,
+			       bool usezero,
+			       bool conjBeams,
+			       bool doublePrecGrid)
     : AWProjectFT(nWPlanes,icachesize,cfcache,cf,visResampler,applyPointingOffset,pointingOffsetSigDev,doPBCorr, itilesize,pbLimit,usezero,conjBeams,doublePrecGrid),
       //avgPBReady_p(false),
       resetPBs_p(true),wtImageFTDone_p(false),fieldIds_p(0),rotatedCFWts_p(),visResamplerWt_p(nullptr),oneTimeMessage_p(false)
@@ -114,8 +114,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Set up the Conv. Func. disk cache manager object.
     //
     //use memory size defined in aipsrc if exists
-    Long hostRAM = (HostInfo::memoryTotal(true)*1024); // In bytes
-    hostRAM = hostRAM/(sizeof(Float)*2); // In complex pixels
+    long hostRAM = (HostInfo::memoryTotal(true)*1024); // In bytes
+    hostRAM = hostRAM/(sizeof(float)*2); // In complex pixels
     if (cachesize > hostRAM) cachesize=hostRAM;
 
     lastPAUsedForWtImg = MAGICPAVALUE;
@@ -170,13 +170,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //----------------------------------------------------------------------
   //
-  Int AWProjectWBFT::findPointingOffsets(const VisBuffer2& vb, 
-					 Array<Float> &l_off,
-					 Array<Float> &m_off,
-					 Bool Evaluate)
+  int AWProjectWBFT::findPointingOffsets(const VisBuffer2& vb, 
+					 Array<float> &l_off,
+					 Array<float> &m_off,
+					 bool Evaluate)
   {
     LogIO log_l(LogOrigin("AWProjectWBFT2","findPointingOffsets[R&D]"));
-    Int NAnt=0;
+    int NAnt=0;
     //
     // This will return 0 if EPJ Table is not given.  Otherwise will
     // return the number of antennas it detected (from the EPJ table)
@@ -211,26 +211,26 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //  MDirection diff=vb.mDirection()-directionCoord.mDirection();
     // 
     CoordinateSystem coords(image->coordinates());
-    Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
     AlwaysAssert(directionIndex>=0, AipsError);
     DirectionCoordinate directionCoord=coords.directionCoordinate(directionIndex);
     MDirection vbMDir(vb.direction1()(0)),skyMDir, diff;
     directionCoord.toWorld(skyMDir, directionCoord.referencePixel());
 
     diff = MDirection(skyMDir.getAngle()-vbMDir.getAngle());
-    l_off = l_off - (Float)diff.getAngle().getValue()(0);
-    m_off = m_off - (Float)diff.getAngle().getValue()(1);
+    l_off = l_off - (float)diff.getAngle().getValue()(0);
+    m_off = m_off - (float)diff.getAngle().getValue()(1);
 
     static int firstPass=0;
     //    static int fieldID=-1;
-    static Vector<Float> offsets0,offsets1;
+    static Vector<float> offsets0,offsets1;
     if (firstPass==0)
       {
 	offsets0.resize(NAnt);
 	offsets1.resize(NAnt);
 	offsets0 = offsets1 = 0.0;
       }
-    for(Int i=0;i<NAnt;i++)
+    for(int i=0;i<NAnt;i++)
       {
 	l_off(IPosition(3,0,0,i)) = l_off(IPosition(3,0,0,i)) + offsets0(i)/2.062642e+05;
 	m_off(IPosition(3,0,0,i)) = m_off(IPosition(3,0,0,i)) + offsets1(i)/2.062642e+05;
@@ -274,7 +274,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   void AWProjectWBFT::makeSensitivityImage(const VisBuffer2&,
 					   const ImageInterface<Complex>& /*Complex imageTemplate*/,
-					   ImageInterface<Float>& /*sensitivityImage*/)
+					   ImageInterface<float>& /*sensitivityImage*/)
   {
     if (avgPBReady_p == false)
       {
@@ -293,7 +293,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
     void AWProjectWBFT::makeSensitivityImage(const VisBuffer2&,
 					     const ImageInterface<DComplex>& /* DComplex imageTemplate*/,
-					     ImageInterface<Float>& /*sensitivityImage*/)
+					     ImageInterface<float>& /*sensitivityImage*/)
     {
       if (avgPBReady_p == false)
 	{
@@ -315,8 +315,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // 
     template <class T>
   void AWProjectWBFT::ftWeightImage(Lattice<T>& wtImage, 
-				    const Matrix<Float>& sumWt,
-				    const Bool& doFFTNorm)
+				    const Matrix<float>& sumWt,
+				    const bool& doFFTNorm)
   {
     LogIO log_l(LogOrigin("AWProjectWBFT2", "ftWeightImage[R&D]"));
     if (wtImageFTDone_p) return;
@@ -334,7 +334,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LatticeFFT::cfft2d(wtImage,false);
     wtImageFTDone_p=true;
 
-    Int sizeX=wtImage.shape()(0), sizeY=wtImage.shape()(1);
+    int sizeX=wtImage.shape()(0), sizeY=wtImage.shape()(1);
 
     Array<T> wtBuf; wtImage.get(wtBuf,false);
     ArrayLattice<T> wtLat(wtBuf,true);
@@ -365,7 +365,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     for(wtImIter.reset(); !wtImIter.atEnd(); wtImIter++)
       {
 	wtImIter.rwCursor() = (wtImIter.rwCursor()
-			       *Float(sizeX)*Float(sizeY));
+			       *float(sizeX)*float(sizeY));
       }
   }
   //
@@ -373,9 +373,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // 
     template <class T>
   void AWProjectWBFT::makeWBSensitivityImage(Lattice<T>& wtImage,
-					     ImageInterface<Float>& sensitivityImage,
-					     const Matrix<Float>& sumWt,
-					     const Bool& doFFTNorm)
+					     ImageInterface<float>& sensitivityImage,
+					     const Matrix<float>& sumWt,
+					     const bool& doFFTNorm)
   {
     if (avgPBReady_p) return;
     LogIO log_l(LogOrigin("AWProjectWBFT2", "makeWBSensitivityImage[R&D]"));
@@ -426,7 +426,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     IPosition cursorShape(4, sensitivityImage.shape()(0), sensitivityImage.shape()(1), 1, 1);
     LatticeStepper senImStepper(sensitivityImage.shape(), cursorShape, axisPath);
-    LatticeIterator<Float> senImIter(sensitivityImage, senImStepper);
+    LatticeIterator<float> senImIter(sensitivityImage, senImStepper);
     //
     // Copy the real part of the average of all planes of the wtImage
     // to all the planes of the sensitivity image (senImage).
@@ -441,9 +441,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	for(int i=0;i<sensitivityImage.shape()(2);i++)
 	  {
 	    // // Now replace the polarization planes with their average.  REVIEW THIS FOR FM CASE.
-	    Matrix<Float> tmp;tmp.reference(senImIter.rwMatrixCursor().nonDegenerate());
-	    ArrayLattice<Float> tt(tmp,true); //Make ArrayLattice from Array by refence
-	    LatticeExpr<Float> le(abs(p0));
+	    Matrix<float> tmp;tmp.reference(senImIter.rwMatrixCursor().nonDegenerate());
+	    ArrayLattice<float> tt(tmp,true); //Make ArrayLattice from Array by refence
+	    LatticeExpr<float> le(abs(p0));
 	    tt.copyData(le); 
 
 	    senImIter++;
@@ -473,8 +473,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // in-turn calls normalizeImage() with the sensitivityImage and the
   // sum of weights.
   //
-  ImageInterface<Complex>& AWProjectWBFT::getImage(Matrix<Float>& weights,
-						   Bool fftNormalization) 
+  ImageInterface<Complex>& AWProjectWBFT::getImage(Matrix<float>& weights,
+						   bool fftNormalization) 
   {
     AlwaysAssert(image, AipsError);
     LogIO log_l(LogOrigin("AWProjectWBFT2", "getImage[R&D]"));
@@ -509,7 +509,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // initialize the grid.
   //
   void AWProjectWBFT::initializeToSky(ImageInterface<Complex>& iimage,
-				   Matrix<Float>& weight,
+				   Matrix<float>& weight,
 				   const VisBuffer2& vb)
   {
     LogIO log_l(LogOrigin("AWProjectWBFT2","initializeToSky[R&D]"));
@@ -551,7 +551,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     if(avgPBReady_p){
         LatticeExprNode le( max( *avgPB_p ) );
-        Float avgPB_max=le.getFloat();
+        float avgPB_max=le.getFloat();
         
         if(avgPB_max <= 0.0) avgPBReady_p = false;
     }
@@ -564,13 +564,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     	visResamplerWt_p->setMaps(chanMap, polMap);
     	if (useDoubleGrid_p)
     	  {
-    	    Array<DComplex> gwts; Bool removeDegenerateAxis=false;
+    	    Array<DComplex> gwts; bool removeDegenerateAxis=false;
     	    griddedWeights_D.get(gwts, removeDegenerateAxis);
     	    visResamplerWt_p->initializeToSky(gwts, sumCFWeight); //A NoOp right now.
     	  }
     	else
     	  {
-    	    Array<Complex> gwts; Bool removeDegenerateAxis=false;
+    	    Array<Complex> gwts; bool removeDegenerateAxis=false;
     	    griddedWeights.get(gwts, removeDegenerateAxis);
     	    visResamplerWt_p->initializeToSky(gwts, sumCFWeight); //A NoOp right now.
     	  }
@@ -603,14 +603,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
 	if (useDoubleGrid_p)
 	  {
-	    Array<DComplex> gwts; Bool removeDegenerateAxis=false;
+	    Array<DComplex> gwts; bool removeDegenerateAxis=false;
 	    griddedWeights_D.get(gwts, removeDegenerateAxis);
 	    visResamplerWt_p->finalizeToSky(gwts, sumCFWeight);
 	    visResamplerWt_p->releaseBuffers();
 	  }
 	else
 	  {
-	    Array<Complex> gwts; Bool removeDegenerateAxis=false;
+	    Array<Complex> gwts; bool removeDegenerateAxis=false;
 	    griddedWeights.get(gwts, removeDegenerateAxis);
 	    visResamplerWt_p->finalizeToSky(gwts, sumCFWeight);
 	    visResamplerWt_p->releaseBuffers();
@@ -653,12 +653,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // that CF*Wts are accumulated (as against CF*Wts*Vis).
       //
       // Receive the sum-of-weights in a dummy array.
-      Matrix<Double> uvwOrigin;
+      Matrix<double> uvwOrigin;
       vbs.uvw_p.reference(uvwOrigin); 
-      Bool dopsf_l=true;
+      bool dopsf_l=true;
       vbs.accumCFs_p=((vbs.uvw_p.nelements() == 0) && dopsf_l);
       vbs.ftmType_p=casa::refim::FTMachine::WEIGHT;  
-      Int nDataChan = vbs.flagCube_p.shape()[1];
+      int nDataChan = vbs.flagCube_p.shape()[1];
       
       visResamplerWt_p->setVB2CFMap(vb2CFBMap_p);
       vbs.startChan_p = 0; vbs.endChan_p = nDataChan;
@@ -672,7 +672,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   void AWProjectWBFT::resampleDataToGrid(Array<Complex>& griddedData_l,
 					 VBStore& vbs, const VisBuffer2& vb, 
-					 Bool& dopsf) 
+					 bool& dopsf) 
   {
     AWProjectFT::resampleDataToGrid(griddedData_l,vbs,vb,dopsf);
     if (!avgPBReady_p)
@@ -681,7 +681,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// Get a reference to the pixels of griddedWeights (a
 	// TempImage!)
 	//
-	Array<Complex> gwts; Bool removeDegenerateAxis=false;
+	Array<Complex> gwts; bool removeDegenerateAxis=false;
 	griddedWeights.get(gwts, removeDegenerateAxis);
 	resampleCFToGrid(gwts, vbs, vb);
       }
@@ -691,7 +691,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   void AWProjectWBFT::resampleDataToGrid(Array<DComplex>& griddedData_l,
 					 VBStore& vbs, const VisBuffer2& vb, 
-					 Bool& dopsf) 
+					 bool& dopsf) 
   {
     AWProjectFT::resampleDataToGrid(griddedData_l,vbs,vb,dopsf);
     
@@ -701,7 +701,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// Get a reference to the pixels of griddedWeights (a
 	// TempImage!)
 	//
-	Array<DComplex> gwts; Bool removeDegenerateAxis=false;
+	Array<DComplex> gwts; bool removeDegenerateAxis=false;
 	griddedWeights_D.get(gwts, removeDegenerateAxis);
 	resampleCFToGrid(gwts, vbs, vb);
       }
@@ -770,7 +770,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    // }
  }
   
-  void AWProjectWBFT::setCFCache(std::shared_ptr<CFCache>& cfc, const Bool resetCFC)
+  void AWProjectWBFT::setCFCache(std::shared_ptr<CFCache>& cfc, const bool resetCFC)
   {
     if (resetCFC) cfCache_p = cfc;
     if (cfCache_p != nullptr)

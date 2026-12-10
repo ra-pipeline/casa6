@@ -51,31 +51,31 @@ using namespace casacore;
 namespace casa {
 
 Complex
-dotMatrixWithModel(const Matrix<Complex>& data, Double k, Double l, Double offset);
+dotMatrixWithModel(const Matrix<Complex>& data, double k, double l, double offset);
 
 Complex
-dotMatrixWithModel2(const Matrix<Complex>& f, Double k, Double l, Double offset);
+dotMatrixWithModel2(const Matrix<Complex>& f, double k, double l, double offset);
 
 Complex
-dotWithOffsets(const Cube<Complex>& ft, const Vector<Float>& offsets, double k, double l);
+dotWithOffsets(const Cube<Complex>& ft, const Vector<float>& offsets, double k, double l);
 
-tuple<Double, Double, Double, Double>
-multibandFFTs(const Array<Complex>& ffts, const Vector<Float>& offsets);
+tuple<double, double, double, double>
+multibandFFTs(const Array<Complex>& ffts, const Vector<float>& offsets);
 
-Double
-multibandFFT(const Vector<Complex>& peaks, const Vector<Float>& offsets);
+double
+multibandFFT(const Vector<Complex>& peaks, const Vector<float>& offsets);
 
-tuple<Double, Double, Double, Double>
-refineSearch2(const Cube<Complex>& ft,  const Vector<Float>& offsets, Double ipkt0, Double ipkch0);
+tuple<double, double, double, double>
+refineSearch2(const Cube<Complex>& ft,  const Vector<float>& offsets, double ipkt0, double ipkch0);
 
-tuple<Double, Double, Double, Double>
-bruteForceDelay(const Cube<Complex>& ft,  const Vector<Float>& offsets, Int ipkt, Int ipkch);
+tuple<double, double, double, double>
+bruteForceDelay(const Cube<Complex>& ft,  const Vector<float>& offsets, int ipkt, int ipkch);
 
 
 
 static void unitize(Array<Complex>& vC) 
 {
-    Array<Float> vCa(amplitude(vC));
+    Array<float> vCa(amplitude(vC));
     // Divide by non-zero amps
     vCa(vCa<FLT_EPSILON)=1.0;
     vC /= vCa;
@@ -85,8 +85,8 @@ SDBListGridManagerCombo::SDBListGridManagerCombo(SDBList& sdbs) :
     SDBListGridManager(sdbs),
     nchan_(0)
 {
-    std::set<Double> fmaxes_;
-    std::set<Double> fmins_;
+    std::set<double> fmaxes_;
+    std::set<double> fmins_;
 
     if (sdbs.nSDB()==0) {
         // The for loop is fine with an empty list, but code below it
@@ -97,14 +97,14 @@ SDBListGridManagerCombo::SDBListGridManagerCombo(SDBList& sdbs) :
         return;
     }
     
-    for (Int i=0; i != sdbs_.nSDB(); i++) {
+    for (int i=0; i != sdbs_.nSDB(); i++) {
         SolveDataBuffer& sdb = sdbs_(i);
-        Int pspw = sdb.spectralWindow()(0);
-        Double t = sdbs_(i).time()(0);
+        int pspw = sdb.spectralWindow()(0);
+        double t = sdbs_(i).time()(0);
         times_.insert(t); 
         if (spwins_.find(pspw) == spwins_.end()) {
             spwins_.insert(pspw);
-            const Vector<Double>& fs = sdb.freqs();
+            const Vector<double>& fs = sdb.freqs();
             df_ = fs[1] - fs[0];
             pspwIdToFreqMap_[pspw] = &(sdb.freqs());
             nchan_ = max(nchan_, sdb.nChannels());
@@ -135,17 +135,17 @@ SDBListGridManagerCombo::SDBListGridManagerCombo(SDBList& sdbs) :
 
 
 
-Float
-SDBListGridManagerCombo::getRefFreqFromLSPW(Int lspw) {
+float
+SDBListGridManagerCombo::getRefFreqFromLSPW(int lspw) {
     auto p = spwins_.begin();
     std::advance(p, lspw);
-    Int pspw = *p;
-    const Vector<Double>& fs = *(pspwIdToFreqMap_[pspw]);
+    int pspw = *p;
+    const Vector<double>& fs = *(pspwIdToFreqMap_[pspw]);
     return fs[0];
 }
    
-DelayRateFFT::DelayRateFFT(SDBList& sdbs, Int refant, const std::vector<Bool>& paramFlags,
-                           Array<Double>& delayWindow, Array<Double>& rateWindow, LogIO& logSink) :
+DelayRateFFT::DelayRateFFT(SDBList& sdbs, int refant, const std::vector<bool>& paramFlags,
+                           Array<double>& delayWindow, Array<double>& rateWindow, LogIO& logSink) :
     f0_(sdbs.centroidFreq() / 1.e9),      // GHz, for delayrate calc
     refant_(refant),
     paramFlags_(paramFlags),
@@ -162,10 +162,10 @@ DelayRateFFT::DelayRateFFT(SDBList& sdbs, Int refant, const std::vector<Bool>& p
 
 DelayRateFFT *
 DelayRateFFT::makeAChild(int concat, SDBList& sdbs,
-                         Int refant,
-			 const std::vector<Bool>& paramFlags_,
-                         Array<Double>& delayWindow_,
-                         Array<Double>& rateWindow_,
+                         int refant,
+			 const std::vector<bool>& paramFlags_,
+                         Array<double>& delayWindow_,
+                         Array<double>& rateWindow_,
                          LogIO& logSink)
 {
     if (concat) {
@@ -175,7 +175,7 @@ DelayRateFFT::makeAChild(int concat, SDBList& sdbs,
     }
 }
 
-Matrix<Float>
+Matrix<float>
 DelayRateFFT::delay() const {
     IPosition start(2, 1, 0);
     IPosition stop(2, 3*nCorr_-1, nElem_-1);
@@ -184,7 +184,7 @@ DelayRateFFT::delay() const {
     return param_(sl);
 }
 
-Matrix<Float>
+Matrix<float>
 DelayRateFFT::rate() const {
     IPosition start(2, 2, 0);
     IPosition stop(2, 3*nCorr_-1, nElem_-1);
@@ -194,18 +194,18 @@ DelayRateFFT::rate() const {
 }
 
 
-void DelayRateFFT::removeAntennasCorrelation(Int icor, std::set< Int > s) {
-    std::set< Int > & as = activeAntennas_.find(icor)->second;
-    for (std::set< Int >::iterator it=s.begin(); it!=s.end(); it++) {
+void DelayRateFFT::removeAntennasCorrelation(int icor, std::set< int > s) {
+    std::set< int > & as = activeAntennas_.find(icor)->second;
+    for (std::set< int >::iterator it=s.begin(); it!=s.end(); it++) {
         as.erase(*it);
     }
 }
 
 void
 DelayRateFFT::printActive() {
-    for (Int icorr=0; icorr != nCorr_; icorr++) {
+    for (int icorr=0; icorr != nCorr_; icorr++) {
         cerr << "Antennas found for correlation " << icorr << ": ";
-        for (std::set<Int>::iterator it = activeAntennas_[icorr].begin();
+        for (std::set<int>::iterator it = activeAntennas_[icorr].begin();
              it != activeAntennas_[icorr].end(); it++) {
             cerr << *it << ", ";
         }
@@ -217,8 +217,8 @@ DelayRateFFT::printActive() {
 
 
 // DelayRateFFTCombo is modeled on DelayFFT in KJones.{cc|h}
-DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, const std::vector<Bool>& paramFlags0,
-				     Array<Double>& delayWindow, Array<Double>& rateWindow, LogIO& logSink) :
+DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, int refant, const std::vector<bool>& paramFlags0,
+				     Array<double>& delayWindow, Array<double>& rateWindow, LogIO& logSink) :
     DelayRateFFT(sdbs, refant, paramFlags0, delayWindow, rateWindow, logSink),
     gm_(sdbs)
 {
@@ -250,19 +250,19 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, const std::vecto
     if (rs.size()!=1 || rs.nelements() != 1) {
         throw AipsError("ratewindow must be a list of length 2.");
     }
-    Int nCorrOrig(sdbs(0).nCorrelations());
+    int nCorrOrig(sdbs(0).nCorrelations());
     nCorr_ = (nCorrOrig> 1 ? 2 : 1); // number of p-hands
-    for (Int i=0; i<nCorr_; i++) {
+    for (int i=0; i<nCorr_; i++) {
         activeAntennas_[i].insert(refant_);
     }
     // when we get the visCubecorrected it is already
     // reduced to parallel hands, but there isn't a
     // corresponding method for flags.
-    Int corrStep = (nCorrOrig > 2 ? 3 : 1); // step for p-hands
-    for (Int ibuf=0; ibuf != sdbs.nSDB(); ibuf++) {
+    int corrStep = (nCorrOrig > 2 ? 3 : 1); // step for p-hands
+    for (int ibuf=0; ibuf != sdbs.nSDB(); ibuf++) {
         SolveDataBuffer& s(sdbs(ibuf));
-        for (Int irow=0; irow!=s.nRows(); irow++) {
-            Int a1(s.antenna1()(irow)), a2(s.antenna2()(irow));
+        for (int irow=0; irow!=s.nRows(); irow++) {
+            int a1(s.antenna1()(irow)), a2(s.antenna2()(irow));
             allActiveAntennas_.insert(a1);
             allActiveAntennas_.insert(a2);
         }
@@ -280,35 +280,35 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, const std::vecto
     sumww_ = 0.0;
     IPosition dataSize(5, nCorr_, nElem_, nspw_, nPadT_, nPadChan_);
     Vall_.resize(dataSize);
-    Int totalRows = 0;   // used?
-    Int goodRows = 0;    // used?
+    int totalRows = 0;   // used?
+    int goodRows = 0;    // used?
 
     if (DEVDEBUG) {
       cerr << "DelayRateFFTCombo constructor: Here" << endl;
     }
-    for (Int ibuf=0; ibuf != sdbs.nSDB(); ibuf++) {
+    for (int ibuf=0; ibuf != sdbs.nSDB(); ibuf++) {
         SolveDataBuffer& s(sdbs(ibuf));
         totalRows += s.nRows();
         if (!s.Ok())
             continue;
 
-        Int nr = 0;   // used?
-        for (Int irow=0; irow!=s.nRows(); irow++) {
+        int nr = 0;   // used?
+        for (int irow=0; irow!=s.nRows(); irow++) {
             if (s.flagRow()(irow))
                 continue;
-            Int iant;
-            Int a1(s.antenna1()(irow)), a2(s.antenna2()(irow));
+            int iant;
+            int a1(s.antenna1()(irow)), a2(s.antenna2()(irow));
             if (a1 == a2) { continue; } // we don't do autocorrelations
             else if (a1 == refant_) { iant = a2; }
             else if (a2 == refant_) { iant = a1; }
             else { continue; } // not a baseline to reference antenna
             // v has shape (nelems, ?, nrows, nchannels); can't be a reference.
             Cube<Complex> v = s.visCubeCorrected();
-            const Cube<Float>& w( s.weightSpectrum() );
-            const Cube<Bool>& fl( s.flagCube() );
-            Int pspw = s.spectralWindow()(0);
-            Int ispw = gm_.getLSPW(pspw);
-            Int t_index = gm_.getTimeIndex(s.time()(0));
+            const Cube<float>& w( s.weightSpectrum() );
+            const Cube<bool>& fl( s.flagCube() );
+            int pspw = s.spectralWindow()(0);
+            int ispw = gm_.getLSPW(pspw);
+            int t_index = gm_.getTimeIndex(s.time()(0));
             // FIXME! ispw is the Measurement Set spectral window; it
             // doesn't follow that that is addressible in our array
             // which is dimensioned for logical spectral
@@ -344,24 +344,24 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, const std::vecto
                              IPosition(3, corrStep,       1, 1), Slicer::endIsLength);
             nr++;
             Array<Complex>rhs( v(source_slice).nonDegenerate(1) );
-            const Array<Float>& weights( w(source_slice).nonDegenerate(1) );
+            const Array<float>& weights( w(source_slice).nonDegenerate(1) );
             unitize(rhs); 
             Vall_(target_slice).nonDegenerate(1) = rhs * weights;
-            const Array<Bool>& flagged( fl(flagSlice).nonDegenerate(1) );
+            const Array<bool>& flagged( fl(flagSlice).nonDegenerate(1) );
 
             // Zero flagged entries.
             Vall_(target_slice).nonDegenerate(1)(flagged) = Complex(0.0);
 
             if (!allTrue(flagged)) {
-                for (Int icorr=0; icorr<nCorr_; ++icorr) {
+                for (int icorr=0; icorr<nCorr_; ++icorr) {
                     // Book keeping now done per spw!
                     IPosition p(3, icorr, iant, ispw);
-                    Bool actually = false;
+                    bool actually = false;
                     activeAntennas_[icorr].insert(iant);
-                    for (Int ichan=0; ichan != (Int) nChan_; ichan++) {
+                    for (int ichan=0; ichan != (int) nChan_; ichan++) {
                         IPosition pchan(2, icorr, ichan);
                         if (!flagged(pchan)) {
-                            Float wv = weights(pchan);
+                            float wv = weights(pchan);
                             xcount_(p)++;
                             sumw_(p) += wv;
                             sumww_(p) += wv*wv;
@@ -380,9 +380,9 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, const std::vecto
 
 
 // What even *is* this?
-DelayRateFFTCombo::DelayRateFFTCombo(Array<Complex>& data, Float f0, Float df, Float dt, SDBList& s, 
-				     const std::vector<Bool>& paramFlags,
-                                     Array<Double>& delayWindow, Array<Double>& rateWindow, LogIO& logSink) :
+DelayRateFFTCombo::DelayRateFFTCombo(Array<Complex>& data, float f0, float df, float dt, SDBList& s, 
+				     const std::vector<bool>& paramFlags,
+                                     Array<double>& delayWindow, Array<double>& rateWindow, LogIO& logSink) :
     DelayRateFFT(s, -1, paramFlags, delayWindow, rateWindow, logSink),
     gm_(s)
 {
@@ -414,7 +414,7 @@ DelayRateFFTCombo::FFT() {
     }
     // Axes are 0: correlation (i.e., hand of polarization), 1: antenna, 2: spectral window, 3: time, 4: channel
     // the machinery is there to say that we only want to FFT the last two axes
-    Vector<Bool> ax(5, false);
+    Vector<bool> ax(5, false);
     ax(3) = true;
     ax(4) = true;
     // Also copied from DelayFFT in KJones.
@@ -442,12 +442,12 @@ DelayRateFFTCombo::searchPeak() {
     flag_.resize(3*nCorr_, nElem_);
     flag_.set(true);  // all flagged initially
 
-    Double bw = Float(nChan_)*df_;
-    for (Int icorr=0; icorr<nCorr_; ++icorr) {
+    double bw = float(nChan_)*df_;
+    for (int icorr=0; icorr<nCorr_; ++icorr) {
         flag_(icorr*3 + 0, refant()) = false; 
         flag_(icorr*3 + 1, refant()) = false;
         flag_(icorr*3 + 2, refant()) = false;
-        for (Int ielem=0; ielem<nElem_; ++ielem) {
+        for (int ielem=0; ielem<nElem_; ++ielem) {
             if (ielem==refant()) {
                 continue;
             }
@@ -456,9 +456,9 @@ DelayRateFFTCombo::searchPeak() {
             }
 
             // Below is the gory details for turning delay window into index range
-            Int sgn = (ielem < refant()) ? 1 : -1;
-            Double d0 = sgn*delayWindow_(IPosition(1, 0));
-            Double d1 = sgn*delayWindow_(IPosition(1, 1));
+            int sgn = (ielem < refant()) ? 1 : -1;
+            double d0 = sgn*delayWindow_(IPosition(1, 0));
+            double d1 = sgn*delayWindow_(IPosition(1, 1));
             if (d0 > d1) std::swap(d0, d1);
             d0 = max(d0, -0.5/df_);
             d1 = min(d1, (0.5-1/nChan_)/df_);
@@ -468,21 +468,21 @@ DelayRateFFTCombo::searchPeak() {
             // indices. Recall that the FFT result returned has indices
             // that run from 0 to nChan_/2 -1 and then from
             // -nChan/2 to -1, so far as our delay is concerned.
-            Int i0 = bw*d0;
-            Int i1 = bw*d1;
+            int i0 = bw*d0;
+            int i1 = bw*d1;
             i0 *= nPadFactor_;
             i1 *= nPadFactor_;
             if (i1==i0) i1++;
             // Now for the gory details for turning rate window into index range
-            Double width = nt_*dt_*1e9*f0_;
-            Double r0 = sgn*rateWindow_(IPosition(1,0));
-            Double r1 = sgn*rateWindow_(IPosition(1,1));
+            double width = nt_*dt_*1e9*f0_;
+            double r0 = sgn*rateWindow_(IPosition(1,0));
+            double r1 = sgn*rateWindow_(IPosition(1,1));
             if (r0 > r1) std::swap(r0, r1);
             r0 = max(r0, -0.5/(dt_*1e9*f0_));
             r1 = min(r1, (0.5 - 1/nt_)/(dt_*1e9*f0_));
     
-            Int j0 = width*r0;
-            Int j1 = width*r1;
+            int j0 = width*r0;
+            int j1 = width*r1;
             j0 *= nPadFactor_;
             j1 *= nPadFactor_;
             if (j1==j0) j1++;
@@ -493,30 +493,30 @@ DelayRateFFTCombo::searchPeak() {
                           IPosition(5,     1,     1,     1,   1,      1),
                           Slicer::endIsLength)).nonDegenerate(IPosition(1,2)));
 
-            Vector<Float> offsets(nspw_);
-            Double bw = gm_.nchan_ * gm_.df_;
+            Vector<float> offsets(nspw_);
+            double bw = gm_.nchan_ * gm_.df_;
             for (size_t lspw=0; lspw!=size_t(nspw_); lspw++) {
-                Double f = gm_.getRefFreqFromLSPW(lspw);
-                Double f0 = gm_.getRefFreqFromLSPW(0);
+                double f = gm_.getRefFreqFromLSPW(lspw);
+                double f0 = gm_.getRefFreqFromLSPW(0);
                 offsets(lspw) = (f - f0)/bw;
             }
 
             // Get the DFT estimates of peak location instead
-            tuple<Double, Double, Double, Double> mp = multibandFFTs(blVis , offsets);
-            Double mpkt  = std::get<0>(mp);
-            Double mpkch = std::get<1>(mp);
-            Double mpeak = std::get<2>(mp);   // used?
-            Double marg  = std::get<3>(mp);   // used?
+            tuple<double, double, double, double> mp = multibandFFTs(blVis , offsets);
+            double mpkt  = std::get<0>(mp);
+            double mpkch = std::get<1>(mp);
+            double mpeak = std::get<2>(mp);   // used?
+            double marg  = std::get<3>(mp);   // used?
 
             Complex c0 = dotWithOffsets(blVis, offsets, mpkt, mpkch);
             if (DEVDEBUG) {
                 cerr << "DelayRateFFTCombo: abs(c1) " << abs(c0) << endl;
             }
-            tuple<Double, Double, Double, Double> p = refineSearch(blVis, offsets, mpkt, mpkch);
-            Double pkt   = std::get<0>(p);
-            Double pkch  = std::get<1>(p);
-            Double peak  = std::get<2>(p);
-            Double phase = std::get<3>(p);
+            tuple<double, double, double, double> p = refineSearch(blVis, offsets, mpkt, mpkch);
+            double pkt   = std::get<0>(p);
+            double pkch  = std::get<1>(p);
+            double peak  = std::get<2>(p);
+            double phase = std::get<3>(p);
 
             if (DEVDEBUG) {
                 cerr << "[DelayRateFFTCombo::SearchPeak] " << "icorr " << icorr << " ielem " << ielem
@@ -527,15 +527,15 @@ DelayRateFFTCombo::searchPeak() {
             }
             peak_(IPosition(2, icorr, ielem)) = peak;
             param_(icorr*3 + 0, ielem) = sgn*phase;
-            Double delay = (pkch)/Double(nChan_);
+            double delay = (pkch)/double(nChan_);
             if (delay > 0.5) delay -= 1.0;           // fold
             delay /= df_;                            // nsec
             param_(icorr*3 + 1, ielem) = sgn*delay; 
-            Double rate = (pkt)/Double(nt_);
+            double rate = (pkt)/double(nt_);
             if (rate > 0.5) rate -= 1.0;
-            Double rate0 = rate/dt_;
-            Double rate1 = rate0/(1e9 * f0_); 
-            param_(icorr*3 + 2, ielem) = Double(sgn*rate1);
+            double rate0 = rate/dt_;
+            double rate1 = rate0/(1e9 * f0_); 
+            param_(icorr*3 + 2, ielem) = double(sgn*rate1);
             if (DEVDEBUG) {
                 cerr << "delay " << sgn*delay << " rate1 " << sgn*rate1 << endl;
             }
@@ -552,8 +552,8 @@ DelayRateFFTCombo::searchPeak() {
 }
 
 
-tuple<Double, Double, Double, Double>
-multibandFFTs(const Array<Complex>& ffts, const Vector<Float>& offsets) {
+tuple<double, double, double, double>
+multibandFFTs(const Array<Complex>& ffts, const Vector<float>& offsets) {
     if (DEVDEBUG) {
         cerr << "multibandFFTs() " << endl;
     }
@@ -568,16 +568,16 @@ multibandFFTs(const Array<Complex>& ffts, const Vector<Float>& offsets) {
     // reliably get the peaks first.
     
     IPosition shp = ffts.shape();
-    Int nspw = shp(0);
-    Int nt = shp(1);
-    Int nchan = shp(2);
+    int nspw = shp(0);
+    int nt = shp(1);
+    int nchan = shp(2);
 
-    Int binScale = 1;
+    int binScale = 1;
     size_t nbins= size_t(binScale*max(offsets)+1+0.5);
-    Vector<Double> freqs(nbins);
+    Vector<double> freqs(nbins);
     freqs = 0;
     for (size_t k=0; k!=nbins; k++) {
-        freqs[k] = (Double(k) - nbins/2)/float(nbins);
+        freqs[k] = (double(k) - nbins/2)/float(nbins);
     }
     // We need to store out results in an (nt, nchan, nbins) array this time
     // We do the loop manually because array arithmetic in Casacore is beyond me
@@ -587,7 +587,7 @@ multibandFFTs(const Array<Complex>& ffts, const Vector<Float>& offsets) {
     for (size_t ispw=0; ispw!=size_t(nspw); ispw++) {
         for (size_t it=0; it != nt; it++) {
             for (size_t ichan=0; ichan != nchan; ichan++) {
-                Double x = abs(ffts(IPosition(3, ispw, 0, 0)));
+                double x = abs(ffts(IPosition(3, ispw, 0, 0)));
                 if (std::isnan(x)) {cerr << "Skipping FFT " << ispw << endl;
                     continue;
                 }
@@ -641,15 +641,15 @@ multibandFFTs(const Array<Complex>& ffts, const Vector<Float>& offsets) {
          << endl;
  */
     // We search for the maximum ourself, by brute force.
-    Int itmax = -1;
-    Int ichanmax = -1;
-    Int ibinmax = -1;
-    Double zmax = -1.0;
-    for (Int ibin=0; ibin != nbins; ibin++) {
-        for (Int it = 0; it != nt; it++) {
-            for (Int ichan=0; ichan != nchan; ichan++) {
+    int itmax = -1;
+    int ichanmax = -1;
+    int ibinmax = -1;
+    double zmax = -1.0;
+    for (int ibin=0; ibin != nbins; ibin++) {
+        for (int it = 0; it != nt; it++) {
+            for (int ichan=0; ichan != nchan; ichan++) {
                 Complex c = X(IPosition(3, ibin, it, ichan));
-                Double a = abs(c);
+                double a = abs(c);
                 if (a>zmax) {
                     itmax = it;
                     ichanmax = ichan;
@@ -668,10 +668,10 @@ multibandFFTs(const Array<Complex>& ffts, const Vector<Float>& offsets) {
     //}
     
     Complex c = X(IPosition(3, ibinmax, itmax, ichanmax));
-    Double dpkch = freqs(ibinmax);
+    double dpkch = freqs(ibinmax);
     
-    tuple<Double, Double, Double, Double> t;
-    t = std::make_tuple(Double(itmax), Double(ichanmax) + dpkch, abs(c), arg(c));
+    tuple<double, double, double, double> t;
+    t = std::make_tuple(double(itmax), double(ichanmax) + dpkch, abs(c), arg(c));
     // t = std::make_tuple(Double(itmax), Double(ichanmax), abs(c), arg(c));
     if (DEVDEBUG) {
         cerr << "itmax " << itmax << " ichanmax " << ichanmax << " ibinmax " << ibinmax
@@ -682,19 +682,19 @@ multibandFFTs(const Array<Complex>& ffts, const Vector<Float>& offsets) {
     return t;
 }
     
-Double
-multibandFFT(const Vector<Complex>& peaks, const Vector<Float>& offsets) {
+double
+multibandFFT(const Vector<Complex>& peaks, const Vector<float>& offsets) {
     // We take the individual band phases from the peaks of the SPWs
     // and assume they are the peculiar phases for their SPW; then we
     // calculate the Direct Discrete FT of those phases on their
     // offsets and read the peak off of that
-    Int nspw = peaks.size();
+    int nspw = peaks.size();
 
-    Vector<Float> amps( amplitude(peaks) );
-    Int len;
+    Vector<float> amps( amplitude(peaks) );
+    int len;
     amps.shape(len);
 
-    Float eps = 1e-10;
+    float eps = 1e-10;
     std::set<size_t> badInds;
     for (size_t i=0; i!=size_t(len); i++) {
         if (amps[i] < eps) {
@@ -716,10 +716,10 @@ multibandFFT(const Vector<Complex>& peaks, const Vector<Float>& offsets) {
     // size_t nbins=2*size_t(max(offsets)+1+0.5);
     size_t nbins= size_t(max(offsets)+1+0.5);
 
-    Vector<Float> freqs(nbins);
+    Vector<float> freqs(nbins);
     freqs = 0;
     for (size_t k=0; k!=nbins; k++) {
-        freqs[k] = (Float(k) - nbins/2)/float(nbins);
+        freqs[k] = (float(k) - nbins/2)/float(nbins);
     }
     Vector<Complex> X(nbins);
     X = 0;
@@ -736,11 +736,11 @@ multibandFFT(const Vector<Complex>& peaks, const Vector<Float>& offsets) {
             // X[k] += phasors[n]*exp(-Complex(0,1)*Complex((2.0*M_PI)*offsets(n)*freqs(k)));
         }
     }
-    Int k_max = -1;
-    Float zmax = -1.0;
+    int k_max = -1;
+    float zmax = -1.0;
     for (size_t k=0; k!=nbins; k++) {
         Complex z = X[k];
-        Float a = abs(z);
+        float a = abs(z);
         if (DEVDEBUG) {
             cerr << "DFT Bin " << k << " freq " << freqs(k) << " coeff " << a << endl;
         }
@@ -759,17 +759,17 @@ multibandFFT(const Vector<Complex>& peaks, const Vector<Float>& offsets) {
 
 // Auxilliary function
 Complex
-dotWithOffsets(const Cube<Complex>& ft, const Vector<Float>& offsets, double k, double l) {
-    Int nspw = ft.nrow();
-    Int ni = ft.ncolumn();
-    Int nj = ft.nplane();
+dotWithOffsets(const Cube<Complex>& ft, const Vector<float>& offsets, double k, double l) {
+    int nspw = ft.nrow();
+    int ni = ft.ncolumn();
+    int nj = ft.nplane();
 
     if (k<0) k += (ni);
     if (l<0) l += (nj);
     Complex p(0.0, 0.0);
-    for (Int s=0; s!=nspw; s++) {
+    for (int s=0; s!=nspw; s++) {
         const Matrix<Complex>& ft_s = ft.yzPlane(s);
-        Double f_off = offsets(s);
+        double f_off = offsets(s);
         Complex r = dotMatrixWithModel(ft_s, k, l, f_off);
         p += r;
     }    
@@ -781,14 +781,14 @@ dotWithOffsets(const Cube<Complex>& ft, const Vector<Float>& offsets, double k, 
 // so we factor out the complex version...
 Complex
 c_peak_fn(const gsl_vector *x, void *vparams) {
-    std::pair< Cube<Complex> const *, Vector<Float> const * > *params =
-        (std::pair< Cube<Complex> const *, Vector<Float> const * > *)(vparams );
+    std::pair< Cube<Complex> const *, Vector<float> const * > *params =
+        (std::pair< Cube<Complex> const *, Vector<float> const * > *)(vparams );
 
     double k = gsl_vector_get(x, 0);
     double l = gsl_vector_get(x, 1);
 
     const Cube<Complex>& ft ( *(params->first ));
-    const Vector<Float>& offsets ( *(params->second));
+    const Vector<float>& offsets ( *(params->second));
     return dotWithOffsets(ft, offsets, k, l);
 }
 
@@ -801,16 +801,16 @@ my_peak_fn(const gsl_vector *x, void *vparams) {
     return -abs(p);
 }
 
-tuple<Double, Double, Double, Double>
-bruteForceDelay(const Cube<Complex>& ft,  const Vector<Float>& offsets, Int ipkt, Int ipkch) {
-    Double k(ipkt);
-    Double l(ipkch);
-    Int n = 10;
+tuple<double, double, double, double>
+bruteForceDelay(const Cube<Complex>& ft,  const Vector<float>& offsets, int ipkt, int ipkch) {
+    double k(ipkt);
+    double l(ipkch);
+    int n = 10;
 
-    Double l_p = l;
+    double l_p = l;
     Complex peak = Complex(0, 0);
-    for (Int i=-n; i!=n+1; i++) {
-        Double dch = double(i)/(2*n);
+    for (int i=-n; i!=n+1; i++) {
+        double dch = double(i)/(2*n);
         Complex p = dotWithOffsets(ft, offsets, k, l+dch);
         if (abs(p) > abs(peak)) {
             if (DEVDEBUG) {
@@ -821,13 +821,13 @@ bruteForceDelay(const Cube<Complex>& ft,  const Vector<Float>& offsets, Int ipkt
             
         }
     }            
-    tuple<Double, Double, Double, Double> t;
+    tuple<double, double, double, double> t;
     t = std::make_tuple(k, l_p, abs(peak), arg(peak));
     return t;
 }
 
-tuple<Double, Double, Double, Double>
-DelayRateFFTCombo::refineSearch(const Cube<Complex>& ft,  const Vector<Float>& offsets, Double pkt, Double pkch) {
+tuple<double, double, double, double>
+DelayRateFFTCombo::refineSearch(const Cube<Complex>& ft,  const Vector<float>& offsets, double pkt, double pkch) {
     // small@jive.eu: I borrowed most of this code from the GSL documentation of multimin:
     // <https://www.gnu.org/software/gsl/doc/html/multimin.html>
     if (DEVDEBUG) {
@@ -849,7 +849,7 @@ DelayRateFFTCombo::refineSearch(const Cube<Complex>& ft,  const Vector<Float>& o
     /* Initialize method and iterate */
     
     gsl_multimin_function minex_func;
-    std::pair< Cube<Complex> const * , Vector<Float> const * > par = make_pair(&ft, &offsets);
+    std::pair< Cube<Complex> const * , Vector<float> const * > par = make_pair(&ft, &offsets);
      
     minex_func.n = 2;
     minex_func.f = my_peak_fn;
@@ -884,12 +884,12 @@ DelayRateFFTCombo::refineSearch(const Cube<Complex>& ft,  const Vector<Float>& o
         }
     } while (status == GSL_CONTINUE && iter < 5);
     // while (status == GSL_CONTINUE && iter < 100);
-    tuple<Double, Double, Double, Double> p;
+    tuple<double, double, double, double> p;
     // if (status == GSL_SUCCESS) {
     if (1) {
         // Double peak = gsl_multimin_fminimizer_minimum(s);
-        Double ipkt  = gsl_vector_get(s->x, 0);
-        Double ipkch = gsl_vector_get(s->x, 1);
+        double ipkt  = gsl_vector_get(s->x, 0);
+        double ipkch = gsl_vector_get(s->x, 1);
         Complex c = c_peak_fn(s->x, &par);
         p = std::make_tuple(ipkt, ipkch, abs(c), arg(c));
     } else {
@@ -902,15 +902,15 @@ DelayRateFFTCombo::refineSearch(const Cube<Complex>& ft,  const Vector<Float>& o
     return p;
 }
 
-Float
-DelayRateFFTCombo::snr(Int icorr, Int ielem, Float delay, Float rate) {
+float
+DelayRateFFTCombo::snr(int icorr, int ielem, float delay, float rate) {
     // We calculate a signal-to-noise ration for the 2D FFT fringefit
     // using a formula transcribed from AIPS FRING.
     //
     // Have to convert delay and rate back into indices on the padded 2D grid.
 
     IPosition p(2, icorr, ielem);
-    Float peak = peak_(p);
+    float peak = peak_(p);
     if (peak > 0.999*sumw_(p)) {
       //cerr << "Clipping peak for element " << ielem << " from " << peak << " to " << 0.999*sumw_(p) << endl;
         peak=0.999*sumw_(p);
@@ -918,14 +918,14 @@ DelayRateFFTCombo::snr(Int icorr, Int ielem, Float delay, Float rate) {
     // xcount is number of data points for baseline to ielem
     // sumw is sum of weights,
     // sumww is sum of squares of weights
-    Float cwt;
+    float cwt;
     if (fabs(sumw_(p))<FLT_EPSILON) {
         cwt = 0;
         if (DEVDEBUG) {
             cerr << "Correlation " << icorr << " antenna " << ielem << ": sum of weights is zero." << endl;
         }
     } else {
-        Float x = M_PI/2*peak/sumw_(p);
+        float x = M_PI/2*peak/sumw_(p);
         // The magic numbers in the following formula are from AIPS FRING
         cwt = (pow(tan(x), 1.163) * sqrt(sumw_(p)/sqrt(sumww_(p)/xcount_(p))));
         if (DEVDEBUG) {
@@ -939,37 +939,37 @@ DelayRateFFTCombo::snr(Int icorr, Int ielem, Float delay, Float rate) {
     
 
 // There isn't a usable sinc lying around that I can see
-Double sinc(Double x) {
-    Double p = M_PI*x;
+double sinc(double x) {
+    double p = M_PI*x;
     return sin(p)/p;
 }
 
 // This implements a Fancy Sinc strategy for finding the peak of a
 // single SPW. I no longer know if this can be extended to multiple
 // SPWs.
-tuple<Double, Double, Double, Double>
-refineSearch2(const Cube<Complex>& ft, const Vector<Float>& offsets, Int ipkt0, Int ipkch0) {
-    Double imax, jmax;
+tuple<double, double, double, double>
+refineSearch2(const Cube<Complex>& ft, const Vector<float>& offsets, int ipkt0, int ipkch0) {
+    double imax, jmax;
     // FIXME! We need to do a single SPW first
     if (ft.nrow() > 1) {
         throw AipsError("Only one spw for now");
     }
-    Int s = 0;
+    int s = 0;
     const Matrix<Complex>& ft_s(ft.yzPlane(s));
     size_t ni = ft_s.nrow();
     size_t nj = ft_s.ncolumn();
     // we need to do a roll left/down and sum but Casacore doesn't have a matrix roll so we may as well do it by hand
-    Float pmax = -1;
+    float pmax = -1;
     size_t ipkt(0);
     size_t ipkch(0);
-    Matrix<Float> sumAbs(ni, nj);
+    Matrix<float> sumAbs(ni, nj);
     for (size_t i=0; i!=ni; i++) {
         // FIXME: The variable i1 is unused!
         // Either use it or lose it!
         // size_t i1 = (i==ni-1) ? 0 : i+1;
         for (size_t j=0; j!=nj; j++) {
             size_t j1 = (j==nj-1) ? 0 : j+1;
-            Float sumAbs = (abs(ft_s(i, j)) + abs(ft_s(i, j1)));
+            float sumAbs = (abs(ft_s(i, j)) + abs(ft_s(i, j1)));
             if ((sumAbs) > pmax) {
                 ipkt = i;
                 ipkch = j;
@@ -977,31 +977,31 @@ refineSearch2(const Cube<Complex>& ft, const Vector<Float>& offsets, Int ipkt0, 
             }
         }
     }
-    Double y0 = abs(ft_s(ipkt, ipkch));
-    Double y1 = abs(ft_s(ipkt, (ipkch==nj-1)? 0 : ipkch+1));
-    Double ym1 = abs(ft_s(ipkt, (ipkch==0)? nj-1 : ipkch-1));
+    double y0 = abs(ft_s(ipkt, ipkch));
+    double y1 = abs(ft_s(ipkt, (ipkch==nj-1)? 0 : ipkch+1));
+    double ym1 = abs(ft_s(ipkt, (ipkch==0)? nj-1 : ipkch-1));
 
-    Double z1 =  abs(ft_s((ipkt==ni-1) ? 0 : ipkt+1, ipkch));
-    Double zm1 =  abs(ft_s((ipkt==0) ? ni-1 : ipkt-1, ipkch));
+    double z1 =  abs(ft_s((ipkt==ni-1) ? 0 : ipkt+1, ipkch));
+    double zm1 =  abs(ft_s((ipkt==0) ? ni-1 : ipkt-1, ipkch));
     
     
-    Double d0 = y1/(y0+y1);
-    Double peak( y0/sinc(d0) );
+    double d0 = y1/(y0+y1);
+    double peak( y0/sinc(d0) );
     if (DEVDEBUG) {
         cerr << "y0 " << y0 << " y1 " << y1 << " ym1 " << ym1 << " d0 " << d0 << " sinc(d0) "
              << sinc(d0) << " peak " << peak << endl;
         cerr << "y0 " << y0 << " z1 " << z1 << " zm1 " << zm1 << endl;
         cerr << real(abs(ft_s.row(ipkt)))/y0 << endl;
     }
-    Double phase( 0.0 );
-    imax = Double(ipkt);
-    jmax = Double(ipkch) + d0;
-    tuple<Double, Double, Double, Double> p = std::make_tuple(imax, jmax, peak, phase);
+    double phase( 0.0 );
+    imax = double(ipkt);
+    jmax = double(ipkch) + d0;
+    tuple<double, double, double, double> p = std::make_tuple(imax, jmax, peak, phase);
     return p;
 }
 
 Complex
-dotMatrixWithModel(const Matrix<Complex>& data, Double k, Double l, Double offset)
+dotMatrixWithModel(const Matrix<Complex>& data, double k, double l, double offset)
 {
     size_t ni = data.nrow();
     size_t nj = data.ncolumn();
@@ -1009,13 +1009,13 @@ dotMatrixWithModel(const Matrix<Complex>& data, Double k, Double l, Double offse
 
     // Note that k is the time index of the array, l is the frequency index.
     // Offsets correspond to frequencies
-    Double eps = 1e-8;
-    Int k_int = floor(k);
-    Double k_del = k - k_int;
-    Bool k_flag =  (fabs(k_del) < eps);
-    Int l_int = floor(l);
-    Double l_del = l - l_int;
-    Bool l_flag = (fabs(l_del) < eps);
+    double eps = 1e-8;
+    int k_int = floor(k);
+    double k_del = k - k_int;
+    bool k_flag =  (fabs(k_del) < eps);
+    int l_int = floor(l);
+    double l_del = l - l_int;
+    bool l_flag = (fabs(l_del) < eps);
     Complex t0;
     Complex t1;
     // FIXME! We're messing with reversing signs
@@ -1024,7 +1024,7 @@ dotMatrixWithModel(const Matrix<Complex>& data, Double k, Double l, Double offse
             t0 = Complex(i==k);
         } else { // if k isn't an integer!
             t0 = ( (1-exp(Complex(0, -1.0*(2.0*M_PI)*(k-i))))/
-                   (1-exp(Complex(0, -1.0*(2.0*M_PI)*(k-i)/Double(ni)))) );
+                   (1-exp(Complex(0, -1.0*(2.0*M_PI)*(k-i)/double(ni)))) );
             t0 /= ni;
         }
         for (size_t j=0; j!=nj; j++) {
@@ -1032,7 +1032,7 @@ dotMatrixWithModel(const Matrix<Complex>& data, Double k, Double l, Double offse
                 t1 = Complex(j==l);
             } else { // if l isn't an integer!
                 t1 = ( (1-exp(Complex(0, -1.0*(2.0*M_PI)*(l-j))))/
-                       (1-exp(Complex(0, -1.0*(2.0*M_PI)*(l-j)/Double(nj)))) );
+                       (1-exp(Complex(0, -1.0*(2.0*M_PI)*(l-j)/double(nj)))) );
                 t1 /= nj;
             }
             model(i, j) = exp(Complex(0, -1.0*(2.0*M_PI)*offset*l_del))*t0*t1;
@@ -1044,36 +1044,36 @@ dotMatrixWithModel(const Matrix<Complex>& data, Double k, Double l, Double offse
 
 
 Complex
-dotMatrixWithModel2(const Matrix<Complex>& data, Double k0, Double l0, Double offset)
+dotMatrixWithModel2(const Matrix<Complex>& data, double k0, double l0, double offset)
 {
     size_t ni = data.nrow();
     size_t nj = data.ncolumn();
     Matrix<Complex> model(ni, nj);
     model = 0.0;
     
-    Double eps = 1e-8;
-    Int k_int = Int(ceil(k0));
-    Int l_int = Int(ceil(l0));
+    double eps = 1e-8;
+    int k_int = int(ceil(k0));
+    int l_int = int(ceil(l0));
     
-    Double d0 = k_int - k0;
-    Double d1 = l_int - l0;
+    double d0 = k_int - k0;
+    double d1 = l_int - l0;
 
-    Bool k_flag = (fabs(d0) < eps);
-    Bool l_flag = (fabs(d1) < eps);
+    bool k_flag = (fabs(d0) < eps);
+    bool l_flag = (fabs(d1) < eps);
 
     Complex c0, c1;
 
     Complex s (0.0);
     Complex t0 = Complex(sin(M_PI*d0)/M_PI)*exp(Complex(0, M_PI*d0));
     Complex t1 = Complex(sin(M_PI*d1)/M_PI)*exp(Complex(0, M_PI*d1));
-    for (Int dk=-2; dk!=2; dk++) {
+    for (int dk=-2; dk!=2; dk++) {
         size_t k = (k_int + dk + ni) % ni;
         if (k_flag) {
             c0 = Complex(dk==0);
         } else { // if k isn't an integer!
             c0 = Complex(1/(d0+dk))*t0;
         }
-        for (Int dl=-2; dl!=2; dl++) {
+        for (int dl=-2; dl!=2; dl++) {
             size_t l = (l_int+dl+nj) % nj;
             if (l_flag) {
                 c1 = Complex(dl==0);
@@ -1091,10 +1091,10 @@ dotMatrixWithModel2(const Matrix<Complex>& data, Double k0, Double l0, Double of
 SDBListGridManagerConcat::SDBListGridManagerConcat(SDBList& sdbs) :
   SDBListGridManager(sdbs)
 {
-    std::set<Double> fmaxes;
-    std::set<Double> fmins;
-    Float dfn(0.0);
-    Int totalChans0(0);
+    std::set<double> fmaxes;
+    std::set<double> fmins;
+    float dfn(0.0);
+    int totalChans0(0);
 
     if (sdbs_.nSDB()==0) {
         // The for loop is fine with an empty list, but code below it
@@ -1102,18 +1102,18 @@ SDBListGridManagerConcat::SDBListGridManagerConcat(SDBList& sdbs) :
         return;
     }
         
-    for (Int i=0; i != sdbs_.nSDB(); i++) {
+    for (int i=0; i != sdbs_.nSDB(); i++) {
         SolveDataBuffer& sdb = sdbs_(i);
 
-        Int spw = sdb.spectralWindow()(0);
-        Double t = sdbs_(i).time()(0);
+        int spw = sdb.spectralWindow()(0);
+        double t = sdbs_(i).time()(0);
         times_.insert(t);
 	// If we haven't seen this spectral window before, handle it
         if (spwins_.find(spw) == spwins_.end()) {
 	    spwins_.insert(spw);
-	    Int nActualChannels = sdb.nChannels();
+	    int nActualChannels = sdb.nChannels();
             setNChans(spw, nActualChannels);
-            const Vector<Double>& fs = sdb.freqs();
+            const Vector<double>& fs = sdb.freqs();
             spwIdToFreqMap_[spw] = &(sdb.freqs());
             fmaxes.insert(fs(nActualChannels-1));
             fmins.insert(fs(0));
@@ -1159,15 +1159,15 @@ SDBListGridManagerConcat::SDBListGridManagerConcat(SDBList& sdbs) :
 // latent.
 void
 SDBListGridManagerConcat::checkAllGridpoints() {
-    map<Int, Vector<Double> const *>::iterator it;
+    map<int, Vector<double> const *>::iterator it;
     for (it = spwIdToFreqMap_.begin(); it != spwIdToFreqMap_.end(); it++) {
-        Int spwid = it->first;
-        Vector<Double> const* fs = it->second;
-        Int length;
+        int spwid = it->first;
+        Vector<double> const* fs = it->second;
+        int length;
         fs->shape(length);
-        for (Int i=0; i!=length; i++) {
-            Double f = (*fs)(i);
-            Int j = bigFreqGridIndex(f);
+        for (int i=0; i!=length; i++) {
+            double f = (*fs)(i);
+            int j = bigFreqGridIndex(f);
             if (DEVDEBUG) {
                 cerr << "spwid, i = (" << spwid << ", " << i << ") => " << j << " (" << f << ")" << endl;
             }
@@ -1178,15 +1178,15 @@ SDBListGridManagerConcat::checkAllGridpoints() {
     }
 }
 
-Int
-SDBListGridManagerConcat::swStartIndex(Int spw) {
-    Vector<Double> const* fs = spwIdToFreqMap_[spw];
-    Double f0 = (*fs)(0);
+int
+SDBListGridManagerConcat::swStartIndex(int spw) {
+    Vector<double> const* fs = spwIdToFreqMap_[spw];
+    double f0 = (*fs)(0);
     return bigFreqGridIndex(f0);
 }
    
-DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vector<Bool>& paramFlags0,
-				       Array<Double>& delayWindow, Array<Double>& rateWindow, LogIO& logSink) :
+DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, int refant, const std::vector<bool>& paramFlags0,
+				       Array<double>& delayWindow, Array<double>& rateWindow, LogIO& logSink) :
     DelayRateFFT(sdbs, refant, paramFlags0, delayWindow, rateWindow, logSink),
     gm_(sdbs)
 {
@@ -1226,9 +1226,9 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
         throw AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps.");
     }
 
-    Int nCorrOrig(sdbs(0).nCorrelations());
+    int nCorrOrig(sdbs(0).nCorrelations());
     nCorr_ = (nCorrOrig> 1 ? 2 : 1); // number of p-hands
-    for (Int i=0; i<nCorr_; i++) {
+    for (int i=0; i<nCorr_; i++) {
         activeAntennas_[i].insert(refant_);
     }
 
@@ -1236,14 +1236,14 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
     // when we get the visCubecorrected it is already
     // reduced to parallel hands, but there isn't a
     // corresponding method for flags.
-    Int corrStep = (nCorrOrig > 2 ? 3 : 1); // step for p-hands
-    for (Int ibuf=0; ibuf != sdbs.nSDB(); ibuf++) {
+    int corrStep = (nCorrOrig > 2 ? 3 : 1); // step for p-hands
+    for (int ibuf=0; ibuf != sdbs.nSDB(); ibuf++) {
         SolveDataBuffer& s(sdbs(ibuf));
         if (!s.Ok()) continue;
-        for (Int irow=0; irow!=s.nRows(); irow++) {
+        for (int irow=0; irow!=s.nRows(); irow++) {
             if (s.flagRow()(irow))
                 continue;
-            Int a1(s.antenna1()(irow)), a2(s.antenna2()(irow));
+            int a1(s.antenna1()(irow)), a2(s.antenna2()(irow));
 	    if (a1==a2) continue; // Don't care about autos
             allActiveAntennas_.insert(a1);
             allActiveAntennas_.insert(a2);
@@ -1252,7 +1252,7 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
         }
     }
 
-    Int nElem0 = 1 + *(allActiveAntennas_.rbegin());
+    int nElem0 = 1 + *(allActiveAntennas_.rbegin());
     for (auto pair : activeAnts) {
       if ((pair.second/float(nElem0)) < 2.5 and nt_>=2) {
          logSink_ << "Antenna " << pair.first << " has  "
@@ -1275,9 +1275,9 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
 
     // Accumulate weight sums in Double;
     //   copy to persistent Matrix<Float>s at the end.
-    Matrix<Double> sumw2(nCorr_,nElem_);
+    Matrix<double> sumw2(nCorr_,nElem_);
     sumw2.set(0.0);
-    Matrix<Double> sumww2(nCorr_,nElem_);
+    Matrix<double> sumww2(nCorr_,nElem_);
     sumww2.set(0.0);
 
     if (DEVDEBUG) {
@@ -1290,9 +1290,9 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
     Vpad_.resize(paddedDataSize);
 
 
-    Int totalRows = 0;
-    Int goodRows = 0;
-    for (Int ibuf=0; ibuf != sdbs.nSDB(); ibuf++) {
+    int totalRows = 0;
+    int goodRows = 0;
+    for (int ibuf=0; ibuf != sdbs.nSDB(); ibuf++) {
         SolveDataBuffer& s(sdbs(ibuf));
         totalRows += s.nRows();
         if (!s.Ok())
@@ -1300,10 +1300,10 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
 
 	// Current buffer info
 	//  (Each SDB is a single timestamp, and single spw)
-	Int spw = s.spectralWindow()(0);
-	Int f_index = gm_.swStartIndex(spw);  
-	Int t_index = gm_.getTimeIndex(s.time()(0));
-	Int spwchans = gm_.getNChans(spw);
+	int spw = s.spectralWindow()(0);
+	int f_index = gm_.swStartIndex(spw);  
+	int t_index = gm_.getTimeIndex(s.time()(0));
+	int spwchans = gm_.getNChans(spw);
 
 	// For indexing the input data/wts/flags from the current SDB
 	//  [icorr,chans,irow]
@@ -1322,19 +1322,19 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
 
 	//  References to the data/wts/flags
 	const Cube<Complex> v(s.visCubeCorrected());
-	const Cube<Float> w(s.weightSpectrum());
-	const Cube<Bool> fl(s.flagCube());
+	const Cube<float> w(s.weightSpectrum());
+	const Cube<bool> fl(s.flagCube());
 	
-        Int nr = 0;  // used?
-        for (Int irow=0; irow!=s.nRows(); irow++) {
+        int nr = 0;  // used?
+        for (int irow=0; irow!=s.nRows(); irow++) {
             if (s.flagRow()(irow))
                 continue;
 
 	    nr++;
 	    
 	    // Is this baseline to the refant_ and not an AC?
-            Int iant;
-            Int a1(s.antenna1()(irow)), a2(s.antenna2()(irow));
+            int iant;
+            int a1(s.antenna1()(irow)), a2(s.antenna2()(irow));
 	    if (allActiveAntennas_.find(a1) == allActiveAntennas_.end()) {
 	      continue;
 	    }
@@ -1366,7 +1366,7 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
 	    startIn(2)=irow;
 	    startOut(3)=iant;
 	   
-	    for (Int icorr=0; icorr<nCorr_; ++icorr) {
+	    for (int icorr=0; icorr<nCorr_; ++icorr) {
 
 	      // in/out corrs
 	      startIn(0)=icorr*corrStep;  // ensures parallel-hands only
@@ -1377,8 +1377,8 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
 	      Slicer insl(startIn,lengthIn,strideIn,Slicer::endIsLength);
 	      IPosition inigax(1,1);  // Ignore channel axis in nonDeg so it is kept
 	      Array<Complex> vis = v(insl).nonDegenerate(inigax);  
-	      Array<Bool> flg = fl(insl).nonDegenerate(inigax);
-	      Array<Float> wts = w(insl).nonDegenerate(inigax);
+	      Array<bool> flg = fl(insl).nonDegenerate(inigax);
+	      Array<float> wts = w(insl).nonDegenerate(inigax);
 
 	      
 	      // Set flags for negative weights, and then zero all flagged weights
@@ -1393,7 +1393,7 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
 	      if (!allTrue(flg) ) {  
 
 		// (Temporary) Double version of weights, for accumulation
-		Array<Double> wts2(wts.shape());
+		Array<double> wts2(wts.shape());
 		convertArray(wts2,wts);
 
 		// Copy weighted data into the padded array
@@ -1430,8 +1430,8 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
 		xcount_(countpos)+=nfalse(flg);   // the number of unflagged channels
 
 		// Accumulate Double weight sums
-		sumw2(countpos)+=Double(sum(wts2));  // NB: flagged channels already have zero weights
-		sumww2(countpos)+=Double(sum(square(wts2)));
+		sumw2(countpos)+=double(sum(wts2));  // NB: flagged channels already have zero weights
+		sumww2(countpos)+=double(sum(square(wts2)));
 
 		activeAntennas_[icorr].insert(iant);
 		goodRows++;   // NB: double-counts for nCorr=2
@@ -1468,13 +1468,13 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
       cerr << "xcount_ " << xcount_ << endl;
       cerr << "sumw_   " << sumw_ << endl;
       
-      Array<Double> sumwf2d(sumw_.shape());
+      Array<double> sumwf2d(sumw_.shape());
       convertArray(sumwf2d,sumw_);
       cerr << "sumw f/d: " << sumwf2d/sumw2 << endl;
       
       cerr << "sumww_  " << sumww_ << endl;
       
-      Array<Double> sumwwf2d(sumw_.shape());
+      Array<double> sumwwf2d(sumw_.shape());
       convertArray(sumwwf2d,sumww_);
       cerr << "sumww f/d: " << sumwwf2d/sumww2 << endl;
       
@@ -1492,8 +1492,8 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
     
 }
 
-DelayRateFFTConcat::DelayRateFFTConcat(Array<Complex>& data, Int nPadFactor, Float f0, Float df, Float dt, SDBList& s,
-				       const std::vector<Bool>& paramFlags, Array<Double>& delayWindow, Array<Double>& rateWindow, LogIO& logSink) :
+DelayRateFFTConcat::DelayRateFFTConcat(Array<Complex>& data, int nPadFactor, float f0, float df, float dt, SDBList& s,
+				       const std::vector<bool>& paramFlags, Array<double>& delayWindow, Array<double>& rateWindow, LogIO& logSink) :
     DelayRateFFT(s, 0, paramFlags, delayWindow, rateWindow, logSink),
     gm_(s),
     nPadFactor_(nPadFactor),
@@ -1532,15 +1532,15 @@ DelayRateFFTConcat::FFT() {
     IPosition Vsh(Vpad_.shape());
 
     if (DEVDEBUG) {
-      Int vol=Vsh.product();
-      cout << "Vpad_memory (Complex)  = " << vol*Double(sizeof(Complex))/1024/1024/1024 << "  (" << Vsh << "=" << vol << ")" << endl;
+      int vol=Vsh.product();
+      cout << "Vpad_memory (Complex)  = " << vol*double(sizeof(Complex))/1024/1024/1024 << "  (" << Vsh << "=" << vol << ")" << endl;
     }
 
-    Bool oldWay(false);
+    bool oldWay(false);
     if (oldWay) {
       cout << "   Old Way ";
       // time,freq on first 2 axes
-      Vector<Bool> ax0(4,false);
+      Vector<bool> ax0(4,false);
       ax0(0)=true;
       ax0(1)=true;
       ArrayLattice<Complex> c0(Vpad_);
@@ -1561,7 +1561,7 @@ DelayRateFFTConcat::FFT() {
       int dist=Vsh(0)*Vsh(1);       // sample vol per FFT
       
       // use threads
-      Int numThreads=HostInfo::numCPUs(true);
+      int numThreads=HostInfo::numCPUs(true);
       fftwf_init_threads();
       fftwf_plan_with_nthreads(numThreads>0 ? numThreads : 1);
       
@@ -1586,14 +1586,14 @@ DelayRateFFTConcat::FFT() {
         
 }
 
-std::pair<Bool, Float>
-DelayRateFFTConcat::xinterp(Float alo, Float amax, Float ahi) {
+std::pair<bool, float>
+DelayRateFFTConcat::xinterp(float alo, float amax, float ahi) {
     if (amax > 0.0 && alo == amax && amax == ahi)
         return std::make_pair(true, 0.5);
 
-    Float denom(alo-2.0*amax+ahi);
-    Bool cond = amax>0.0 && abs(denom)>0.0 ;
-    Float fpk = cond ? 0.5-(ahi-amax)/denom : 0.0;
+    float denom(alo-2.0*amax+ahi);
+    bool cond = amax>0.0 && abs(denom)>0.0 ;
+    float fpk = cond ? 0.5-(ahi-amax)/denom : 0.0;
     return std::make_pair(cond, fpk);
 }
     
@@ -1618,11 +1618,11 @@ DelayRateFFTConcat::searchPeak() {
 
     }
     
-    for (Int icorr=0; icorr<nCorr_; ++icorr) {
+    for (int icorr=0; icorr<nCorr_; ++icorr) {
         flag_(icorr*3 + 0, refant()) = false; 
         flag_(icorr*3 + 1, refant()) = false;
         flag_(icorr*3 + 2, refant()) = false;
-        for (Int ielem=0; ielem<nElem_; ++ielem) {
+        for (int ielem=0; ielem<nElem_; ++ielem) {
             if (ielem==refant()) {
                 continue;
             }
@@ -1636,12 +1636,12 @@ DelayRateFFTConcat::searchPeak() {
 	    aS.reference(Vpad_(sl).nonDegenerate(2));
 
 	    // Handle soluton sign (negate when ielem is 2nd antenna in baseline)
-	    Int sgn = (ielem < refant()) ? 1 : -1;
+	    int sgn = (ielem < refant()) ? 1 : -1;
 
             // Below is the gory details for turning delay window into index range
-            Double bw = Float(nPadChan_)*df_;
-            Double d0 = sgn*delayWindow_(IPosition(1, 0));
-            Double d1 = sgn*delayWindow_(IPosition(1, 1));
+            double bw = float(nPadChan_)*df_;
+            double d0 = sgn*delayWindow_(IPosition(1, 0));
+            double d1 = sgn*delayWindow_(IPosition(1, 1));
             if (d0 > d1) std::swap(d0, d1);
             d0 = max(d0, -0.5/df_);
             d1 = min(d1, (0.5-1/nPadChan_)/df_);
@@ -1651,19 +1651,19 @@ DelayRateFFTConcat::searchPeak() {
             // indices. Recall that the FFT result returned has indices
             // that run from 0 to nPadChan_/2 -1 and then from
             // -nPadChan/2 to -1, so far as our delay is concerned.
-            Int i0 = bw*d0;
-            Int i1 = bw*d1;
+            int i0 = bw*d0;
+            int i1 = bw*d1;
             if (i1==i0) i1++;
             // Now for the gory details for turning rate window into index range
-            Double width = nPadT_*dt_*1e9*f0_;
-            Double r0 = sgn*rateWindow_(IPosition(1,0));
-            Double r1 = sgn*rateWindow_(IPosition(1,1));
+            double width = nPadT_*dt_*1e9*f0_;
+            double r0 = sgn*rateWindow_(IPosition(1,0));
+            double r1 = sgn*rateWindow_(IPosition(1,1));
             if (r0 > r1) std::swap(r0, r1);
             r0 = max(r0, -0.5/(dt_*1e9*f0_));
             r1 = min(r1, (0.5 - 1/nPadT_)/(dt_*1e9*f0_));
             
-            Int j0 = width*r0;
-            Int j1 = width*r1;
+            int j0 = width*r0;
+            int j1 = width*r1;
             if (j1==j0) j1++;
             if (DEVDEBUG) {
                 cerr << "Checking the windows for delay and rate search." << endl;
@@ -1673,15 +1673,15 @@ DelayRateFFTConcat::searchPeak() {
                 cerr << "r0 " << r0 << " r1 " << r1 << endl;
                 cerr << "j0 " << j0 << " j1 " << j1 << endl; 
             }
-            Matrix<Float> amp(amplitude(aS));
-            Int ipkch(0);
-            Int ipkt(0);
-            Float amax(-1.0);
+            Matrix<float> amp(amplitude(aS));
+            int ipkch(0);
+            int ipkt(0);
+            float amax(-1.0);
             // Unlike KJones we have to iterate in time too
-            for (Int itime0=j0; itime0 != j1; itime0++) {
-                Int itime = (itime0 < 0) ? itime0 + nPadT_ : itime0;
-                for (Int ich0=i0; ich0 != i1; ich0++) {
-                    Int ich = (ich0 < 0) ? ich0 + nPadChan_ : ich0;
+            for (int itime0=j0; itime0 != j1; itime0++) {
+                int itime = (itime0 < 0) ? itime0 + nPadT_ : itime0;
+                for (int ich0=i0; ich0 != i1; ich0++) {
+                    int ich = (ich0 < 0) ? ich0 + nPadChan_ : ich0;
                     // cerr << "Gridpoint " << itime << ", " << ich << "->" << amp(itime, ich) << endl;
                     if (amp(itime, ich) > amax) {
                         ipkch = ich;
@@ -1702,11 +1702,11 @@ DelayRateFFTConcat::searchPeak() {
 	    // Find amps at pixels bracketing peak on both axes
             //   (NB: handling when peak is at the edge) 
 
-            Float alo_ch = amp(ipkt, (ipkch > 0) ? ipkch-1 : nPadChan_-1);
-            Float ahi_ch = amp(ipkt, ipkch<(nPadChan_-1) ? ipkch+1 : 0);
+            float alo_ch = amp(ipkt, (ipkch > 0) ? ipkch-1 : nPadChan_-1);
+            float ahi_ch = amp(ipkt, ipkch<(nPadChan_-1) ? ipkch+1 : 0);
 
-            Float alo_t = amp(ipkt > 0 ? ipkt-1 : nPadT_ -1,     ipkch);
-            Float ahi_t = amp(ipkt < (nPadT_ -1) ? ipkt+1 : 0,   ipkch);
+            float alo_t = amp(ipkt > 0 ? ipkt-1 : nPadT_ -1,     ipkch);
+            float ahi_t = amp(ipkt < (nPadT_ -1) ? ipkt+1 : 0,   ipkch);
             if (DEVDEBUG) {
                 cerr << "For element " << ielem << endl;
                 cerr << "In channel dimension ipkch " << ipkch << " alo " << alo_ch
@@ -1715,35 +1715,35 @@ DelayRateFFTConcat::searchPeak() {
                      << " amax " << amax << " ahi " << ahi_t << endl;
             }
 
-            std::pair<Bool, Float> maybeFpkch = xinterp(alo_ch, amax, ahi_ch);
-            std::pair<Bool, Float> maybeFpkt = xinterp(alo_t, amax, ahi_t);
+            std::pair<bool, float> maybeFpkch = xinterp(alo_ch, amax, ahi_ch);
+            std::pair<bool, float> maybeFpkt = xinterp(alo_t, amax, ahi_t);
 
             if (maybeFpkch.first and maybeFpkt.first) {
                 // Phase
                 Complex c = aS(ipkt, ipkch);
-                Float phase = arg(c);
+                float phase = arg(c);
                 param_(icorr*3 + 0, ielem) = sgn*phase;
 
-		Float delay;
+		float delay;
 		if (gm_.nChannels() == 1) {
 		  delay = 0;
 		} else {
-		  delay = (ipkch)/Float(nPadChan_);
+		  delay = (ipkch)/float(nPadChan_);
 		  if (delay > 0.5) delay -= 1.0;           // fold
 		  delay /= df_;                           // nsec
 		}
                 param_(icorr*3 + 1, ielem) = sgn*delay; //
 
-                Double rate;
+                double rate;
 		if (gm_.nTimes() == 1) {
 		  rate = 0;
 		} else {
-		  rate = (ipkt)/Float(nPadT_);
+		  rate = (ipkt)/float(nPadT_);
 		}
                 if (rate > 0.5) rate -= 1.0;
-                Double rate0 = rate/dt_;
-                Double rate1 = rate0/(1e9 * f0_); 
-                param_(icorr*3 + 2, ielem) = Float(sgn*rate1); 
+                double rate0 = rate/dt_;
+                double rate1 = rate0/(1e9 * f0_); 
+                param_(icorr*3 + 2, ielem) = float(sgn*rate1); 
 
 		
                 if (DEVDEBUG) {
@@ -1783,8 +1783,8 @@ DelayRateFFTConcat::searchPeak() {
 }
 
 
-Float
-DelayRateFFTConcat::snr(Int icorr, Int ielem, Float delay, Float rate) {
+float
+DelayRateFFTConcat::snr(int icorr, int ielem, float delay, float rate) {
     if (DEVDEBUG) {
         cerr << "DelayRateFFTConcat::snr"<< endl;
     }
@@ -1793,20 +1793,20 @@ DelayRateFFTConcat::snr(Int icorr, Int ielem, Float delay, Float rate) {
     //
 
     IPosition p(2, icorr, ielem);
-    Float peak = peak_(p);
+    float peak = peak_(p);
     if (peak > 0.999*sumw_(p)) peak=0.999*sumw_(p);
     // xcount is number of data points for baseline to ielem
     // sumw is sum of weights,
     // sumww is sum of squares of weights
 
-    Float cwt;
+    float cwt;
     if (fabs(sumw_(p))<FLT_EPSILON) {
         cwt = 0;
         if (DEVDEBUG) {
             cerr << "Correlation " << icorr << " antenna " << ielem << ": sum of weights is zero." << endl;
         }
     } else {
-        Float x = M_PI/2*peak/sumw_(p);
+        float x = M_PI/2*peak/sumw_(p);
         // The magic numbers in the following formula are from AIPS FRING
         cwt = (pow(tan(x), 1.163) * sqrt(sumw_(p)/sqrt(sumww_(p)/xcount_(p))));
         if (DEVDEBUG) {

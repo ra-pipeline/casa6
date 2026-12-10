@@ -61,7 +61,7 @@ const Vector<String> & RFChunkStats::antNames () const
   return flagger.antNames(); 
 } 
 
-const Vector<Double> & RFChunkStats::frequency () 
+const Vector<double> & RFChunkStats::frequency () 
 { 
   return visiter.frequency(freq); 
 }
@@ -111,7 +111,7 @@ void RFChunkStats::newChunk(bool init_quack)
       
 // build up description of correlations
   corr_string = "";
-  for( uInt i=0; i<corrtypes.nelements(); i++ )
+  for( unsigned int i=0; i<corrtypes.nelements(); i++ )
     corr_string += " " + Stokes::name( Stokes::type(corrtypes(i)) );
   char s[256];
   
@@ -135,14 +135,14 @@ void RFChunkStats::newChunk(bool init_quack)
             s = ss.str();
 	    throw AipsError("Scan number must be non-negative, is " + s);
           }
-          const Vector<Double> &times(visbuf.time());
+          const Vector<double> &times(visbuf.time());
 
           double t0 = times(0);
 
           /* Figure out if anything is flagged in this buffer */
-          Bool any_unflagged = false;
-          casacore::Bool dataIsAcopy;
-          casacore::Bool * flags = visbuf.flagCube().getStorage(dataIsAcopy);
+          bool any_unflagged = false;
+          bool dataIsAcopy;
+          bool * flags = visbuf.flagCube().getStorage(dataIsAcopy);
           
           unsigned n = visbuf.flagCube().nelements();
           for (unsigned i = 0; i < n; i++) {
@@ -202,7 +202,7 @@ void RFChunkStats::newChunk(bool init_quack)
   }
 }
 
-void RFChunkStats::newPass (uInt npass)
+void RFChunkStats::newPass (unsigned int npass)
 {
   itime = -1;
   pass_no = npass;
@@ -220,11 +220,11 @@ void RFChunkStats::newTime ()
   feed_nums = flagger.ifrNumbers( visbuf.feed1(),visbuf.feed2() );
 
   // reset stats
-  for( uInt i=0; i<ifr_nums.nelements(); i++ ) {
+  for( unsigned int i=0; i<ifr_nums.nelements(); i++ ) {
 
-      Int baseline_num = ifr_nums(i);
+      int baseline_num = ifr_nums(i);
       
-      if (baseline_num >= (Int) rows_per_ifr.nelements()) {
+      if (baseline_num >= (int) rows_per_ifr.nelements()) {
           std::stringstream ss;
           ss << "Internal error: Baseline number is " << baseline_num
              << ", but there are only " << rows_per_ifr.nelements() << " baselines" << endl;
@@ -245,19 +245,19 @@ void RFChunkStats::newTime ()
   //  dprintf(os,"newTime: %d\n",itime);
 }
 
-uInt RFChunkStats::antToIfr ( uInt ant1,uInt ant2 )
+unsigned int RFChunkStats::antToIfr ( unsigned int ant1,unsigned int ant2 )
 {
-  return flagger.ifrNumber((Int)ant1,(Int)ant2);
+  return flagger.ifrNumber((int)ant1,(int)ant2);
 }
 
-void RFChunkStats::ifrToAnt ( uInt &ant1,uInt &ant2,uInt ifr )
+void RFChunkStats::ifrToAnt ( unsigned int &ant1,unsigned int &ant2,unsigned int ifr )
 { 
   flagger.ifrToAnt(ant1,ant2,ifr); 
 }
 
-String RFChunkStats::ifrString ( uInt ifr )
+String RFChunkStats::ifrString ( unsigned int ifr )
 {
-  uInt a1,a2;
+  unsigned int a1,a2;
   ifrToAnt(a1,a2,ifr);
   char s[32];
   sprintf(s,"%d-%d",a1,a2);
@@ -267,25 +267,25 @@ String RFChunkStats::ifrString ( uInt ifr )
 void RFChunkStats::printStats ()
 {
 // collapse 2D stats into 1D arrays
-  Vector<uInt> nf_ifr(num(IFR)),nf_chan(num(CHAN)),nf_time(num(TIME));
-  for( uInt i=0; i<num(TIME); i++)
+  Vector<unsigned int> nf_ifr(num(IFR)),nf_chan(num(CHAN)),nf_time(num(TIME));
+  for( unsigned int i=0; i<num(TIME); i++)
     nf_time(i) = sum(nf_ifr_time.column(i));
-  for( uInt i=0; i<num(IFR); i++)
+  for( unsigned int i=0; i<num(IFR); i++)
     nf_ifr(i) = sum(nf_ifr_time.row(i));
-  for( uInt i=0; i<num(CHAN); i++)
+  for( unsigned int i=0; i<num(CHAN); i++)
     nf_chan(i) = sum(nf_chan_ifr.row(i));
     
-  uInt n = sum(nf_ifr);
+  unsigned int n = sum(nf_ifr);
   fprintf( stderr,"%d pixel flags have been raised\n",n );
   fprintf( stderr,"(%f%% of pixels flagged)\n",n*100.0/(num(ROW)*num(CHAN)*num(CORR)));
   n = sum(nrf_ifr);
   fprintf( stderr,"%d row flags have been raised\n",n );
   fprintf( stderr,"(%f%% of rows flagged)\n",n*100.0/num(ROW));
 // accumulate per-antenna flags 
-  Vector<uInt> flperant(num(ANT),0u),rowperant(num(ANT),0u);
-  for( uInt i=0; i<num(IFR); i++ )
+  Vector<unsigned int> flperant(num(ANT),0u),rowperant(num(ANT),0u);
+  for( unsigned int i=0; i<num(IFR); i++ )
   {
-    uInt a1,a2;
+    unsigned int a1,a2;
     ifrToAnt(a1,a2,i);
     if( nf_ifr(i) )
     {
@@ -311,12 +311,12 @@ void RFChunkStats::printStats ()
 // -----------------------------------------------------------------------
 // findCorrType
 // -----------------------------------------------------------------------
-Int findCorrType( Stokes::StokesTypes type,const Vector<Int> &corr )
+int findCorrType( Stokes::StokesTypes type,const Vector<int> &corr )
 {
   if( type == Stokes::Undefined )
     return -1;
   // find this type in current polarizations
-  for( uInt j=0; j<corr.nelements(); j++ )
+  for( unsigned int j=0; j<corr.nelements(); j++ )
     if( type == corr(j) )
       return j;
   return -1;

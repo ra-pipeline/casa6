@@ -56,8 +56,8 @@ EPointMBuf::EPointMBuf() : TimeVarVisJonesMBuf()
 
 //----------------------------------------------------------------------------
 
-EPointMBuf::EPointMBuf (const Vector<Int>& calIndices,
-			const Block<Vector<Int> >& 
+EPointMBuf::EPointMBuf (const Vector<int>& calIndices,
+			const Block<Vector<int> >& 
 			indexValues) : 
   TimeVarVisJonesMBuf (calIndices, indexValues)
 {
@@ -97,7 +97,7 @@ EPointMBuf::EPointMBuf (CalIterBase& calIter)
 
 //----------------------------------------------------------------------------
 
-Int EPointMBuf::append (CalTable& calTable)
+int EPointMBuf::append (CalTable& calTable)
 {
 // Append the current calibration buffer to a calibration table
 // Input:
@@ -106,11 +106,11 @@ Int EPointMBuf::append (CalTable& calTable)
 //    append             Int                  No. of rows appended
 //
   // Extend the inherited parent method
-  Int nAdded = CalMainBuffer::append(calTable);
+  int nAdded = CalMainBuffer::append(calTable);
 
   // Compute the rows added in the parent class
-  Int endRow = calTable.nRowMain() - 1;
-  Int startRow = endRow - nAdded + 1;
+  int endRow = calTable.nRowMain() - 1;
+  int startRow = endRow - nAdded + 1;
 
   // Attach a cal table columns accessor
   EPointMCol epointMainCol
@@ -125,7 +125,7 @@ Int EPointMBuf::append (CalTable& calTable)
 
 //----------------------------------------------------------------------------
 
-Int EPointMBuf::nRow()
+int EPointMBuf::nRow()
 {
 // Return the maximum number of rows in the cal buffer
 // Input from private data:
@@ -145,11 +145,11 @@ Int EPointMBuf::nRow()
 //    nRow               Int                  Max. no. of rows in the buffer
 //
   // Extend the inherited parent method
-  Int nRowParent = CalMainBuffer::nRow();
+  int nRowParent = CalMainBuffer::nRow();
 
   // Process each local column individually
-  Vector<Int> colLength(2);
-  Int n = 0;
+  Vector<int> colLength(2);
+  int n = 0;
   colLength(n++) = nRowParent;
   colLength(n++) = pointingOffset().nelements();
 
@@ -158,7 +158,7 @@ Int EPointMBuf::nRow()
 
 //----------------------------------------------------------------------------
 
-Array<Float>& EPointMBuf::pointingOffset()
+Array<float>& EPointMBuf::pointingOffset()
 {
 // TOTAL_SOLUTION_OK data field accessor
 // Input from private data:
@@ -197,7 +197,7 @@ void EPointMBuf::invalidate()
 
 //----------------------------------------------------------------------------
 
-  void EPointMBuf::fillAttributes (const Vector<Int>& /*calIndices*/)
+  void EPointMBuf::fillAttributes (const Vector<int>& /*calIndices*/)
 {
 // Resize all attribute columns and set to their default values
 // Input:
@@ -208,7 +208,7 @@ void EPointMBuf::invalidate()
 //    pointingOffset_p      Array<Float>      Antenna pointing offsets
 
   // Use the maximum number of rows currently defined in the cal buffer
-  uInt nrow = nRow();
+  unsigned int nrow = nRow();
 
   // Process each local column separately
   //

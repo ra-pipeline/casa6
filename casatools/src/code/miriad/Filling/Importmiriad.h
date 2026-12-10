@@ -170,24 +170,24 @@ class Importmiriad
   // during the filling process.
 public:
   // Create from a miriad dataset (a directory)
-  Importmiriad(casacore::String& infile, casacore::Int debug=0, 
-              casacore::Bool Qtsys=false,
-              casacore::Bool Qarrays=false,
-              casacore::Bool Qlinecal=false);
+  Importmiriad(casacore::String& infile, int debug=0, 
+              bool Qtsys=false,
+              bool Qarrays=false,
+              bool Qlinecal=false);
 
   // Standard destructor
   ~Importmiriad();
   
   // Check some of the contents of the data and header read
-  void checkInput(casacore::Block<casacore::Int>& spw, casacore::Block<casacore::Int>& wide);
+  void checkInput(casacore::Block<int>& spw, casacore::Block<int>& wide);
 
   // Debug output level
-  casacore::Bool Debug(int level);
+  bool Debug(int level);
 
   // Set up the casacore::MeasurementSet, including StorageManagers and fixed columns.
   // If useTSM is true, the Tiled Storage Manager will be used to store
   // DATA, FLAG and WEIGHT_SPECTRUM
-  void setupMeasurementSet(const casacore::String& MSFileName, casacore::Bool useTSM=true);
+  void setupMeasurementSet(const casacore::String& MSFileName, bool useTSM=true);
 
   // Fill the main table by reading in all the visibilities
   void fillMSMainTable();
@@ -219,7 +219,7 @@ public:
 
   void Tracking(int record);
   void check_window();
-  casacore::Bool compareWindows(WINDOW& w1, WINDOW& w2);
+  bool compareWindows(WINDOW& w1, WINDOW& w2);
   void Error(char *msg);
   void Warning(char *msg);
   void show();
@@ -227,10 +227,10 @@ public:
 
 private:
   casacore::String                 infile_p;     // filename
-  casacore::Int                    uv_handle_p;  // miriad handle 
+  int                    uv_handle_p;  // miriad handle 
   casacore::MeasurementSet         ms_p;         // the casacore::MS itself
   casacore::MSColumns             *msc_p;        // handy pointer to the columns in an casacore::MS  
-  casacore::Int                    debug_p;      // debug level
+  int                    debug_p;      // debug level
   casacore::String                 array_p, 
                          project_p, 
                          object_p, 
@@ -238,19 +238,19 @@ private:
                          observer_p, 
                          version_p,
                          timsys_p;
-  casacore::Vector<casacore::Int>            nPixel_p, corrType_p, corrIndex_p;
-  casacore::Matrix<casacore::Int>            corrProduct_p;
-  casacore::Double                 epoch_p;
+  casacore::Vector<int>            nPixel_p, corrType_p, corrIndex_p;
+  casacore::Matrix<int>            corrProduct_p;
+  double                 epoch_p;
   casacore::MDirection::Types      epochRef_p;
-  casacore::Int                    nArray_p;      // number of arrays (nAnt_p.nelements())
-  casacore::Block<casacore::Int>             nAnt_p;        // number of antennas per array
-  casacore::Block<casacore::Vector<casacore::Double> > receptorAngle_p;
-  casacore::Vector<casacore::Double>         arrayXYZ_p;    // needs to be made with 3 elements
-  casacore::Vector<casacore::Double>         ras_p, decs_p; // ra/dec for source list (source_p)
+  int                    nArray_p;      // number of arrays (nAnt_p.nelements())
+  casacore::Block<int>             nAnt_p;        // number of antennas per array
+  casacore::Block<casacore::Vector<double> > receptorAngle_p;
+  casacore::Vector<double>         arrayXYZ_p;    // needs to be made with 3 elements
+  casacore::Vector<double>         ras_p, decs_p; // ra/dec for source list (source_p)
   casacore::Vector<casacore::String>         source_p,      // list of source names (?? object_p ??)
                          purpose_p;     // purpose of this source 
   casacore::LogIO                  os_p;          // logger
-  casacore::Vector<casacore::Bool>   keep_p; // keep this window for output to MS
+  casacore::Vector<bool>   keep_p; // keep this window for output to MS
 
 
   // the following variables are for miriad, hence not casacore::Double/casacore::Int/Float
@@ -270,23 +270,23 @@ private:
 
 
   // The following items more or less follow the uv variables in a dataset
-  casacore::Int    nants_p, nants_offset_p, nchan_p, nwide_p, npol_p;
-  casacore::Double antpos[3*MAXANT];
-  casacore::Float  phasem1[MAXANT];
-  casacore::Double ra_p, dec_p;       // current pointing center RA,DEC at EPOCH 
-  casacore::Float  inttime_p, jyperk_p;
-  casacore::Double freq_p;            // rest frequency of the primary line
-  casacore::Int    mount_p;
-  casacore::Double time_p;            // current MJD time
-  casacore::Double timeFirst_p;       // First MJD time encountered
+  int    nants_p, nants_offset_p, nchan_p, nwide_p, npol_p;
+  double antpos[3*MAXANT];
+  float  phasem1[MAXANT];
+  double ra_p, dec_p;       // current pointing center RA,DEC at EPOCH 
+  float  inttime_p, jyperk_p;
+  double freq_p;            // rest frequency of the primary line
+  int    mount_p;
+  double time_p;            // current MJD time
+  double timeFirst_p;       // First MJD time encountered
 
   // MIRIAD spectral window definition
-  casacore::Int    freqSet_p,nFreqSet_p,ddid_p;
+  int    freqSet_p,nFreqSet_p,ddid_p;
   WINDOW win[MAXFSET];  // allow for 16 different frequency setups
   
-  casacore::Bool   Qtsys_p;    /* tsys weight's */
-  casacore::Bool   Qarrays_p;  /* write separate arrays */
-  casacore::Bool   Qlinecal_p; /* do linecal */
+  bool   Qtsys_p;    /* tsys weight's */
+  bool   Qarrays_p;  /* write separate arrays */
+  bool   Qlinecal_p; /* do linecal */
 
   // casacore::Data buffers.... again in MIRIAD format
   

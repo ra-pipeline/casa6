@@ -61,9 +61,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   VisImagingWeight::VisImagingWeight(ROVisibilityIterator& vi, const String& rmode, const Quantity& noise,
-                                     const Double robust, const Int nx, const Int ny,
+                                     const double robust, const int nx, const int ny,
                                      const Quantity& cellx, const Quantity& celly,
-                                     const Int uBox, const Int vBox, const Bool multiField) : doFilter_p(false), robust_p(robust), rmode_p(rmode), noise_p(noise), activeFieldIndex_p(-1) {
+                                     const int uBox, const int vBox, const bool multiField) : doFilter_p(false), robust_p(robust), rmode_p(rmode), noise_p(noise), activeFieldIndex_p(-1) {
 
       LogIO os(LogOrigin("VisSetUtil", "VisImagingWeight()", WHERE));
 
@@ -71,7 +71,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       wgtType_p="uniform";
       // Float uscale, vscale;
       //Int uorigin, vorigin;
-      Vector<Double> deltas;
+      Vector<double> deltas;
       uscale_p=(nx*cellx.get("rad").getValue());
       vscale_p=(ny*celly.get("rad").getValue());
       uorigin_p=nx/2;
@@ -86,16 +86,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       vi.origin();
       
       // Detect usable WEIGHT_SPECTRUM
-      Bool doWtSp=(vb->weightSpectrum().nelements()>0);
+      bool doWtSp=(vb->weightSpectrum().nelements()>0);
 
       String mapid=casacore::ValueToString(vb->msId())+"_"+casacore::ValueToString(vb->fieldId());
-      multiFieldMap_p.insert(std::pair<casacore::String, casacore::Int>(mapid, 0));
-      gwt_p[0].reset(new TempLattice<Float>(IPosition(2, nx,ny), 0));
+      multiFieldMap_p.insert(std::pair<casacore::String, int>(mapid, 0));
+      gwt_p[0].reset(new TempLattice<float>(IPosition(2, nx,ny), 0));
       gwt_p[0]->set(0.0);
       a_gwt_p.resize(nx_p, ny_p);
       a_gwt_p.set(0.0);
 
-      Int fields=0;
+      int fields=0;
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
           for (vi.origin();vi.more();vi++) {
         
@@ -105,22 +105,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                       if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) ){
                           fields+=1;
                           gwt_p.resize(fields+1);
-                          gwt_p[fields].reset(new TempLattice<Float>(IPosition(2, nx_p,ny_p),0));
+                          gwt_p[fields].reset(new TempLattice<float>(IPosition(2, nx_p,ny_p),0));
                           gwt_p[fields]->set(0.0);
                       }
                   }
 
                   if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) )
-                      multiFieldMap_p.insert(std::pair<casacore::String, casacore::Int>(mapid, fields));
+                      multiFieldMap_p.insert(std::pair<casacore::String, int>(mapid, fields));
               }
           }
       }
 
-      Float u, v;
-      Vector<Double> sumwt(fields+1,0.0);
+      float u, v;
+      Vector<double> sumwt(fields+1,0.0);
       f2_p.resize(fields+1);
       d2_p.resize(fields+1);
-      Int fid=0;
+      int fid=0;
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
           for (vi.origin();vi.more();vi++) {
         if(vb->newFieldId()){
@@ -138,11 +138,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         }
             auto mapvp = multiFieldMap_p.find(mapid);
             fid= mapvp != multiFieldMap_p.end( ) ? mapvp->second : -1;
-              Int nRow=vb->nRow();
-              Int nChan=vb->nChannel();
+              int nRow=vb->nRow();
+              int nChan=vb->nChannel();
 
           // Extract weights correctly (use WEIGHT_SPECTRUM, if available)
-          Matrix<Float> wtm;
+          Matrix<float> wtm;
           ////////////////
           doWtSp=(vb->weightSpectrum().nelements()>0);
           //////////////
@@ -154,31 +154,31 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         wtm.reference(vb->weight().reform(IPosition(2,1,nRow))); // use vb.weight() (corr-collapsed, w/ 1 channel)
 
           // Use this to mod the channel indexing below
-          Int nChanWt=wtm.shape()(0);
+          int nChanWt=wtm.shape()(0);
 
-              for (Int row=0; row<nRow; row++) {
-                  for (Int chn=0; chn<nChan; chn++) {
+              for (int row=0; row<nRow; row++) {
+                  for (int chn=0; chn<nChan; chn++) {
                       if(!vb->flag()(chn,row)) {
-              Float currwt=wtm(chn%nChanWt,row);  // the weight for this chan,row
-                          Float f=vb->frequency()(chn)/C::c;
+              float currwt=wtm(chn%nChanWt,row);  // the weight for this chan,row
+                          float f=vb->frequency()(chn)/C::c;
                           u=vb->uvw()(row)(0)*f;
                           v=vb->uvw()(row)(1)*f;
-                          Int ucell=Int(uscale_p*u+uorigin_p);
-                          Int vcell=Int(vscale_p*v+vorigin_p);
+                          int ucell=int(uscale_p*u+uorigin_p);
+                          int vcell=int(vscale_p*v+vorigin_p);
              
                           if(((ucell-uBox)>0)&&((ucell+uBox)<nx)&&((vcell-vBox)>0)&&((vcell+vBox)<ny)) {
-                              for (Int iv=-vBox;iv<=vBox;iv++) {
-                                  for (Int iu=-uBox;iu<=uBox;iu++) {
+                              for (int iv=-vBox;iv<=vBox;iv++) {
+                                  for (int iu=-uBox;iu<=uBox;iu++) {
                       a_gwt_p(ucell+iu,vcell+iv)+=currwt;
                                       sumwt[fid]+=currwt;
                                   }
                               }
                           }
-                          ucell=Int(-uscale_p*u+uorigin_p);
-                          vcell=Int(-vscale_p*v+vorigin_p);
+                          ucell=int(-uscale_p*u+uorigin_p);
+                          vcell=int(-vscale_p*v+vorigin_p);
                           if(((ucell-uBox)>0)&&((ucell+uBox)<nx)&&((vcell-vBox)>0)&&((vcell+vBox)<ny)) {
-                              for (Int iv=-vBox;iv<=vBox;iv++) {
-                                  for (Int iu=-uBox;iu<=uBox;iu++) {
+                              for (int iv=-vBox;iv<=vBox;iv++) {
+                                  for (int iu=-uBox;iu<=uBox;iu++) {
                                       a_gwt_p(ucell+iu,vcell+iv)+=currwt;
                                       sumwt[fid]+=currwt;
                                   }
@@ -198,20 +198,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // to be exact, since any given case will require some experimentation.
 
       //Float f2, d2;
-      for(fid=0; fid < Int(gwt_p.nelements()); ++fid){
+      for(fid=0; fid < int(gwt_p.nelements()); ++fid){
     gwt_p[fid]->get(a_gwt_p);
     activeFieldIndex_p=fid;
     if (rmode=="norm") {
               os << "Normal robustness, robust = " << robust << LogIO::POST;
-              Double sumlocwt = 0.;
-              for(Int vgrid=0;vgrid<ny;vgrid++) {
-                  for(Int ugrid=0;ugrid<nx;ugrid++) {
+              double sumlocwt = 0.;
+              for(int vgrid=0;vgrid<ny;vgrid++) {
+                  for(int ugrid=0;ugrid<nx;ugrid++) {
                       if(a_gwt_p(ugrid, vgrid)>0.0) sumlocwt+=square(a_gwt_p(ugrid,vgrid));
                   }
               }
               f2_p[fid]=0.0;
               if(sumlocwt !=0.0 && sumwt[fid] != 0.0)
-                f2_p[fid] = square(5.0*pow(10.0,Double(-robust))) / (sumlocwt / sumwt[fid]);
+                f2_p[fid] = square(5.0*pow(10.0,double(-robust))) / (sumlocwt / sumwt[fid]);
               d2_p[fid] = 1.0;
 
           }
@@ -230,16 +230,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  VisImagingWeight::VisImagingWeight(ROVisibilityIterator& vi, Block<std::shared_ptr<TempLattice<Float> > >& grids, const String& rmode, const Quantity& noise,
-                                     const Double robust, const Quantity& cellx, const Quantity& celly,
-                                     const Bool multiField) : doFilter_p(false), robust_p(robust), rmode_p(rmode), noise_p(noise) {
+  VisImagingWeight::VisImagingWeight(ROVisibilityIterator& vi, Block<std::shared_ptr<TempLattice<float> > >& grids, const String& rmode, const Quantity& noise,
+                                     const double robust, const Quantity& cellx, const Quantity& celly,
+                                     const bool multiField) : doFilter_p(false), robust_p(robust), rmode_p(rmode), noise_p(noise) {
 
    LogIO os(LogOrigin("VisSetUtil", "VisImagingWeight()", WHERE));
 
       VisBufferAutoPtr vb (vi);
       wgtType_p="uniform";
       gwt_p.resize(grids.nelements(), true, false);
-      for (uInt k =0; k < gwt_p.nelements(); ++k)
+      for (unsigned int k =0; k < gwt_p.nelements(); ++k)
     gwt_p[k]=grids[k];
       nx_p=gwt_p[0]->shape()[0];
       ny_p=gwt_p[0]->shape()[1];
@@ -249,7 +249,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       vorigin_p=ny_p/2;
       
       multiFieldMap_p.clear();
-      Int fields=0;
+      int fields=0;
       String mapid;
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
     for (vi.origin();vi.more();vi++) {
@@ -262,27 +262,27 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           }
         }
         if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) )
-          multiFieldMap_p.insert(std::pair<casacore::String, casacore::Int>(mapid, fields));
+          multiFieldMap_p.insert(std::pair<casacore::String, int>(mapid, fields));
       }
     }
       }
       f2_p.resize(gwt_p.nelements());
       d2_p.resize(gwt_p.nelements());
-      for(uInt fid=0; fid < gwt_p.nelements(); ++fid){
+      for(unsigned int fid=0; fid < gwt_p.nelements(); ++fid){
     activeFieldIndex_p=fid;
     gwt_p[fid]->get(a_gwt_p);
     if (rmode_p=="norm") {
       os << "Normal robustness, robust = " << robust_p << LogIO::POST;
-      Double sumlocwt = 0.;
-      for(Int vgrid=0;vgrid<ny_p;vgrid++) {
-        for(Int ugrid=0;ugrid<nx_p;ugrid++) {
+      double sumlocwt = 0.;
+      for(int vgrid=0;vgrid<ny_p;vgrid++) {
+        for(int ugrid=0;ugrid<nx_p;ugrid++) {
           if(a_gwt_p(ugrid, vgrid)>0.0) sumlocwt+=square(a_gwt_p(ugrid,vgrid));
         }
       }
-      Double sumwt_fid=sum(a_gwt_p);
+      double sumwt_fid=sum(a_gwt_p);
       f2_p[fid]=0.0;
       if(sumlocwt !=0.0 && sumwt_fid != 0)
-        f2_p[fid] = square(5.0*pow(10.0,Double(-robust_p))) / (sumlocwt / sumwt_fid);
+        f2_p[fid] = square(5.0*pow(10.0,double(-robust_p))) / (sumlocwt / sumwt_fid);
       d2_p[fid] = 1.0;
 
     }
@@ -302,9 +302,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   VisImagingWeight::VisImagingWeight(vi::VisibilityIterator2& visIter,
                      const String& rmode, const Quantity& noise,
-                                     const Double robust, const Int nx, const Int ny,
+                                     const double robust, const int nx, const int ny,
                                      const Quantity& cellx, const Quantity& celly,
-                                     const Int uBox, const Int vBox, const Bool multiField) : doFilter_p(false), robust_p(robust), rmode_p(rmode), noise_p(noise), activeFieldIndex_p(-1) {
+                                     const int uBox, const int vBox, const bool multiField) : doFilter_p(false), robust_p(robust), rmode_p(rmode), noise_p(noise), activeFieldIndex_p(-1) {
 
       LogIO os(LogOrigin("VisSetUtil", "VisImagingWeight()", WHERE));
 
@@ -314,7 +314,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       wgtType_p="uniform";
       // Float uscale, vscale;
       //Int uorigin, vorigin;
-      Vector<Double> deltas;
+      Vector<double> deltas;
       uscale_p=(nx*cellx.get("rad").getValue());
       vscale_p=(ny*celly.get("rad").getValue());
       uorigin_p=nx/2;
@@ -329,17 +329,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       visIter.origin();
       String mapid=casacore::ValueToString(vb->msId())+"_"+casacore::ValueToString(vb->fieldId()[0]);
 
-      multiFieldMap_p.insert( std::pair<casacore::String, casacore::Int>(mapid, 0) );
-      gwt_p[0].reset(new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0));
+      multiFieldMap_p.insert( std::pair<casacore::String, int>(mapid, 0) );
+      gwt_p[0].reset(new TempLattice<float>(IPosition(2,nx_p, ny_p), 0));
       gwt_p[0]->set(0.0);
       a_gwt_p.resize(nx_p, ny_p);
       a_gwt_p.set(0.0);
 
 
       // Discover if weightSpectrum non-trivially available
-      Bool doWtSp=visIter.weightSpectrumExists();
+      bool doWtSp=visIter.weightSpectrumExists();
 
-      Int fields=0;
+      int fields=0;
       for (visIter.originChunks();visIter.moreChunks();visIter.nextChunk()) {
           for (visIter.origin();visIter.more();visIter.next()) {
               if(vb->isNewFieldId()){
@@ -348,21 +348,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                       if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) ){
                           fields+=1;
                           gwt_p.resize(fields+1);
-                          gwt_p[fields].reset(new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0));
+                          gwt_p[fields].reset(new TempLattice<float>(IPosition(2,nx_p, ny_p), 0));
                           gwt_p[fields]->set(0.0);
                       }
                   }
                   if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) )
-                      multiFieldMap_p.insert(std::pair<casacore::String, casacore::Int>(mapid, fields));
+                      multiFieldMap_p.insert(std::pair<casacore::String, int>(mapid, fields));
               }
           }
       }
 
-      Float u, v;
-      Vector<Double> sumwt(fields+1,0.0);
+      float u, v;
+      Vector<double> sumwt(fields+1,0.0);
       f2_p.resize(fields+1);
       d2_p.resize(fields+1);
-      Int fid=0;
+      int fid=0;
       for (visIter.originChunks();visIter.moreChunks();visIter.nextChunk()) {
           for (visIter.origin();visIter.more();visIter.next()) {
         if(vb->isNewFieldId()){
@@ -379,52 +379,52 @@ namespace casa { //# NAMESPACE CASA - BEGIN
            
               auto mapvp = multiFieldMap_p.find(mapid);
               fid= mapvp != multiFieldMap_p.end( ) ? mapvp->second : -1;
-              Int nRow=vb->nRows();
-              Int nChan=vb->nChannels();
+              int nRow=vb->nRows();
+              int nChan=vb->nChannels();
 
           // Extract weights correctly (use WEIGHT_SPECTRUM, if available)
-          Matrix<Float> wtm;
-          Cube<Float> wtc;
+          Matrix<float> wtm;
+          Cube<float> wtc;
           if (doWtSp)
         // WS available [nCorr,nChan,nRow]
         wtc.reference(vb->weightSpectrum());
           else {
-        Int nCorr=vb->nCorrelations();
+        int nCorr=vb->nCorrelations();
         // WS UNavailable weight()[nCorr,nRow] --> [nCorr,nChan,nRow]
             wtc.reference(vb->weight().reform(IPosition(3,nCorr,1,nRow)));  // unchan'd weight as single-chan
           }
           unPolChanWeight(wtm,wtc);   // Collapse on corr axis
 
           // Used for mod of chn index below
-          Int nChanWt=wtm.shape()(0);
+          int nChanWt=wtm.shape()(0);
 
           //Oww !!! temporary implementation of old vb.flag just to see if things work
-          Matrix<Bool> flag;
+          Matrix<bool> flag;
           cube2Matrix(vb->flagCube(), flag);
-              for (Int row=0; row<nRow; row++) {
-                  for (Int chn=0; chn<nChan; chn++) {
+              for (int row=0; row<nRow; row++) {
+                  for (int chn=0; chn<nChan; chn++) {
                       
-            Float currwt=wtm(chn%nChanWt,row);  // the weight for this chan,row
+            float currwt=wtm(chn%nChanWt,row);  // the weight for this chan,row
             
                       if(!flag(chn,row)) {
-                          Float f=vb->getFrequency(row, chn)/C::c;
+                          float f=vb->getFrequency(row, chn)/C::c;
                           u=vb->uvw()(0,row)*f;
                           v=vb->uvw()(1,row)*f;
-                          Int ucell=Int(uscale_p*u+uorigin_p);
-                          Int vcell=Int(vscale_p*v+vorigin_p);
+                          int ucell=int(uscale_p*u+uorigin_p);
+                          int vcell=int(vscale_p*v+vorigin_p);
                           if(((ucell-uBox)>0)&&((ucell+uBox)<nx)&&((vcell-vBox)>0)&&((vcell+vBox)<ny)) {
-                              for (Int iv=-vBox;iv<=vBox;iv++) {
-                                  for (Int iu=-uBox;iu<=uBox;iu++) {
+                              for (int iv=-vBox;iv<=vBox;iv++) {
+                                  for (int iu=-uBox;iu<=uBox;iu++) {
                       a_gwt_p(ucell+iu,vcell+iv)+=currwt;
                                       sumwt[fid]+=currwt;
                                   }
                               }
                           }
-                          ucell=Int(-uscale_p*u+uorigin_p);
-                          vcell=Int(-vscale_p*v+vorigin_p);
+                          ucell=int(-uscale_p*u+uorigin_p);
+                          vcell=int(-vscale_p*v+vorigin_p);
                           if(((ucell-uBox)>0)&&((ucell+uBox)<nx)&&((vcell-vBox)>0)&&((vcell+vBox)<ny)) {
-                              for (Int iv=-vBox;iv<=vBox;iv++) {
-                                  for (Int iu=-uBox;iu<=uBox;iu++) {
+                              for (int iv=-vBox;iv<=vBox;iv++) {
+                                  for (int iu=-uBox;iu<=uBox;iu++) {
                                       a_gwt_p(ucell+iu,vcell+iv)+=currwt;
                                       sumwt[fid]+=currwt;
                                   }
@@ -445,20 +445,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // to be exact, since any given case will require some experimentation.
 
       //Float f2, d2;
-      for(fid=0; fid < Int(gwt_p.nelements()); ++fid){
+      for(fid=0; fid < int(gwt_p.nelements()); ++fid){
     gwt_p[fid]->get(a_gwt_p);
     activeFieldIndex_p=fid;
     if (rmode=="norm") {
               os << "Normal robustness, robust = " << robust << LogIO::POST;
-              Double sumlocwt = 0.;
-              for(Int vgrid=0;vgrid<ny;vgrid++) {
-                  for(Int ugrid=0;ugrid<nx;ugrid++) {
+              double sumlocwt = 0.;
+              for(int vgrid=0;vgrid<ny;vgrid++) {
+                  for(int ugrid=0;ugrid<nx;ugrid++) {
                       if(a_gwt_p(ugrid, vgrid)>0.0) sumlocwt+=square(a_gwt_p(ugrid,vgrid));
                   }
               }
               f2_p[fid]=0.0;
               if(sumlocwt != 0.0 && sumwt[fid] != 0.0)
-                f2_p[fid] = square(5.0*pow(10.0,Double(-robust))) / (sumlocwt / sumwt[fid]);
+                f2_p[fid] = square(5.0*pow(10.0,double(-robust))) / (sumlocwt / sumwt[fid]);
                 
               d2_p[fid] = 1.0;
 
@@ -478,45 +478,45 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  VisImagingWeight::VisImagingWeight(ImageInterface<Float>& im) :  robust_p(0.0), rmode_p(""), noise_p(Quantity(0.0, "Jy")) {
+  VisImagingWeight::VisImagingWeight(ImageInterface<float>& im) :  robust_p(0.0), rmode_p(""), noise_p(Quantity(0.0, "Jy")) {
 
       LogIO os(LogOrigin("VisSetUtil", "VisImagingWeight()", WHERE));
 
-      doFilter_p=False;
+      doFilter_p=false;
 
       wgtType_p="uniform";
       nx_p=im.shape()(0);
       ny_p=im.shape()(1);
       DirectionCoordinate dc=im.coordinates().directionCoordinate(0);
       dc.setWorldAxisUnits(Vector<String>(2, "rad"));
-      Double cellx=dc.increment()(0);
-      Double celly=dc.increment()(1);
+      double cellx=dc.increment()(0);
+      double celly=dc.increment()(1);
       uscale_p=nx_p*cellx;
       vscale_p=ny_p*celly;
       uorigin_p=nx_p/2;
       vorigin_p=ny_p/2;
       //Now to recover from image density and other parameters
-      Int nplanes=1;
+      int nplanes=1;
       if(im.shape().nelements()==5)
         nplanes=im.shape()[4];
-      gwt_p.resize(nplanes, True, False);
+      gwt_p.resize(nplanes, true, false);
       if(im.shape().nelements()==5){
-      IPosition blc(Vector<Int>(5,0));
+      IPosition blc(Vector<int>(5,0));
      
-      for (Int fid=0;fid<nplanes;fid++)
+      for (int fid=0;fid<nplanes;fid++)
         {
-          gwt_p[fid].reset(new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0));
-          Array<Float> lala;
+          gwt_p[fid].reset(new TempLattice<float>(IPosition(2,nx_p, ny_p), 0));
+          Array<float> lala;
           blc[4]=fid;
-          im.getSlice(lala, blc, IPosition(5, nx_p, ny_p,1,1,1), True);
+          im.getSlice(lala, blc, IPosition(5, nx_p, ny_p,1,1,1), true);
           gwt_p[fid]->put( lala.reform(IPosition(2, nx_p, ny_p)));
 
         }
     }
     else{
-      Array<Float> lala;
-      im.get(lala, True);
-      gwt_p[0].reset(new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0));
+      Array<float> lala;
+      im.get(lala, true);
+      gwt_p[0].reset(new TempLattice<float>(IPosition(2,nx_p, ny_p), 0));
       gwt_p[0]->put( lala.reform(IPosition(2, nx_p, ny_p)));
 
     }
@@ -527,14 +527,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     f2_p.resize();
     rec.get("f2", f2_p);
     multiFieldMap_p.clear();
-    Int mapsize;
+    int mapsize;
     rec.get("multimapsize", mapsize);
-    for(Int k=0; k < mapsize; ++k){
+    for(int k=0; k < mapsize; ++k){
       String key;
-      Int val;
+      int val;
       rec.get("key"+casacore::String(casacore::ValueToString(k)), key);
       rec.get("val"+casacore::String(casacore::ValueToString(k)), val);
-      multiFieldMap_p.insert(std::pair<casacore::String, casacore::Int>(key, val));
+      multiFieldMap_p.insert(std::pair<casacore::String, int>(key, val));
     }
     
 
@@ -560,8 +560,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
   }
 
-    Vector<Int> VisImagingWeight::shapeOfdensityGrid(){
-      Vector<Int> retval(3, 0);
+    Vector<int> VisImagingWeight::shapeOfdensityGrid(){
+      Vector<int> retval(3, 0);
       retval(2)=gwt_p.nelements();
       if(retval(2) > 0){
     retval[0]=gwt_p[0]->shape()(0);
@@ -571,14 +571,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
       return retval;
     }
-    void VisImagingWeight::toImageInterface(casacore::ImageInterface<casacore::Float>& im){
+    void VisImagingWeight::toImageInterface(casacore::ImageInterface<float>& im){
 
       if( wgtType_p != "uniform")
     throw(AipsError("cannot save weight density for non-Briggs' weighting schemes"));
       
       IPosition where=    IPosition(im.shape().nelements(),0);
-      Int lastAx=where.nelements()-1;
-      for (uInt fid=0;fid<gwt_p.nelements(); ++fid){
+      int lastAx=where.nelements()-1;
+      for (unsigned int fid=0;fid<gwt_p.nelements(); ++fid){
     activeFieldIndex_p=fid;
     gwt_p[fid]->get(a_gwt_p);
     where[lastAx]=fid;
@@ -588,8 +588,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Record rec(im.miscInfo());
       rec.define("d2", d2_p);
       rec.define("f2", f2_p);
-      rec.define("numfield", Int(multiFieldMap_p.size()));
-      uInt keycount=0;
+      rec.define("numfield", int(multiFieldMap_p.size()));
+      unsigned int keycount=0;
       for (auto iter = multiFieldMap_p.begin( ); iter != multiFieldMap_p.end( ); ++iter, ++keycount){
     rec.define("key"+casacore::String(casacore::ValueToString(keycount)), iter->first);
     rec.define("val"+casacore::String(casacore::ValueToString(keycount)), iter->second);
@@ -629,7 +629,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // sigma_uv = FWHM_uv / (2 sqrt(2 log2))
       // xx = 1 / ( 2 sigma_uv^2) = (log2) / (beam_lambda)^2
 
-        Bool lambdafilt=false;
+        bool lambdafilt=false;
       
         if( casacore::StringContains(bmaj.getUnit(), "lambda"))
             lambdafilt=true;
@@ -658,12 +658,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             << bpa.get("deg").getValue() << " (degrees)" << LogIO::POST;
     
             // Convert to values that we can use
-            Double fact = M_PI*M_PI/(4.0*log(2.0));
+            double fact = M_PI*M_PI/(4.0*log(2.0));
             rbmaj_p = fact*square(bmaj.get("rad").getValue());
             rbmin_p = fact*square(bmin.get("rad").getValue());
           }
 
-       Double rbpa  = MVAngle(bpa).get("rad").getValue();
+       double rbpa  = MVAngle(bpa).get("rad").getValue();
        cospa_p = sin(rbpa);
        sinpa_p = cos(rbpa);
 
@@ -681,36 +681,36 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  Bool VisImagingWeight::doFilter() const{
+  bool VisImagingWeight::doFilter() const{
 
     return doFilter_p;
   }
 
 
-  void VisImagingWeight::filter(Matrix<Float>& imWeight, const Matrix<Bool>& flag,
-                const Matrix<Double>& uvw,
-                const Vector<Double>& frequency, const Matrix<Float>& weight) const{
+  void VisImagingWeight::filter(Matrix<float>& imWeight, const Matrix<bool>& flag,
+                const Matrix<double>& uvw,
+                const Vector<double>& frequency, const Matrix<float>& weight) const{
 
     // Expecting weight[nchan,nrow], where nchan=1 or nChan (data)
     // If nchan=1 (i.e., WEIGHT_SPECTRUM unavailable), then the
     //  following will be handle the channel degeneracy correctly, using %.
 
 
-    Int nRow=imWeight.shape()(1);
-    Int nChan=imWeight.shape()(0);
-    Int nChanWt=weight.shape()(0);
-    for (Int row=0; row<nRow; row++) {
-      for (Int chn=0; chn<nChan; chn++) {
-    Double invLambdaC=frequency(chn)/C::c;
-    Double u = uvw(0,row);
-    Double v = uvw(1,row);
+    int nRow=imWeight.shape()(1);
+    int nChan=imWeight.shape()(0);
+    int nChanWt=weight.shape()(0);
+    for (int row=0; row<nRow; row++) {
+      for (int chn=0; chn<nChan; chn++) {
+    double invLambdaC=frequency(chn)/C::c;
+    double u = uvw(0,row);
+    double v = uvw(1,row);
     if(!flag(chn,row) && (weight(chn%nChanWt,row)>0.0) ) {
       // Rotate the u,v values of each cell, so that 'ru' and 'rv' are aligned with the Major and Minor axie of the uvtaper Gaussian. 
       // If the uvtaper Gaussian has positionangle=0, then ru=u, rv=v.
       // If the uvtaper Gaussian has positionangle=90, then ru=v,  rv= -u 
-      Double ru = invLambdaC*(  cospa_p * u + sinpa_p * v);
-      Double rv = invLambdaC*(- sinpa_p * u + cospa_p * v);
-      Double filter = exp(-rbmaj_p*square(ru) - rbmin_p*square(rv));
+      double ru = invLambdaC*(  cospa_p * u + sinpa_p * v);
+      double rv = invLambdaC*(- sinpa_p * u + cospa_p * v);
+      double filter = exp(-rbmaj_p*square(ru) - rbmin_p*square(rv));
       imWeight(chn,row)*=filter;
     }
     else {
@@ -723,9 +723,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-    void VisImagingWeight::weightUniform(Matrix<Float>& imWeight, const Matrix<Bool>& flag, const Matrix<Double>& uvw,
-                                         const Vector<Double>& frequency,
-                                         const Matrix<Float>& weight, const Int msId, const Int fieldId) const{
+    void VisImagingWeight::weightUniform(Matrix<float>& imWeight, const Matrix<bool>& flag, const Matrix<double>& uvw,
+                                         const Vector<double>& frequency,
+                                         const Matrix<float>& weight, const int msId, const int fieldId) const{
 
 
       //cout << " WEIG " << nx_p << "  " << ny_p << "   " << gwt_p[0].shape() << endl;
@@ -737,25 +737,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     throw(AipsError("Imaging weight calculation is requested for a data that was not selected"));
       
       auto mapvp = multiFieldMap_p.find(mapid);
-      Int fid = mapvp != multiFieldMap_p.end( ) ? mapvp->second : -1;
+      int fid = mapvp != multiFieldMap_p.end( ) ? mapvp->second : -1;
       //Int ndrop=0;
       if(activeFieldIndex_p != fid){
     a_gwt_p=gwt_p[fid]->get();
     activeFieldIndex_p=fid;
       }
-      Double sumwt=0.0;
-      Int nRow=imWeight.shape()(1);
-      Int nChannel=imWeight.shape()(0);
-      Int nChanWt=weight.shape()(0);
-      Float u, v;
-      for (Int row=0; row<nRow; row++) {
-    for (Int chn=0; chn<nChannel; chn++) {
+      double sumwt=0.0;
+      int nRow=imWeight.shape()(1);
+      int nChannel=imWeight.shape()(0);
+      int nChanWt=weight.shape()(0);
+      float u, v;
+      for (int row=0; row<nRow; row++) {
+    for (int chn=0; chn<nChannel; chn++) {
       if (!flag(chn,row)) {
-        Float f=frequency(chn)/C::c;
+        float f=frequency(chn)/C::c;
         u=uvw(0, row)*f;
         v=uvw(1, row)*f;
-        Int ucell=Int(uscale_p*u+uorigin_p);
-        Int vcell=Int(vscale_p*v+vorigin_p);
+        int ucell=int(uscale_p*u+uorigin_p);
+        int vcell=int(vscale_p*v+vorigin_p);
         imWeight(chn,row)=weight(chn%nChanWt,row);
         if((ucell>0)&&(ucell<nx_p)&&(vcell>0)&&(vcell<ny_p) &&a_gwt_p(ucell,vcell)>0.0) {
         imWeight(chn,row)/=a_gwt_p(ucell,vcell)*f2_p[fid]+d2_p[fid];
@@ -791,16 +791,16 @@ void VisImagingWeight::weightNatural(Matrix<Float>& imagingWeight, const Matrix<
 
     }
   */
-    void VisImagingWeight::weightNatural(Matrix<Float>& imagingWeight, const Matrix<Bool>& flag,
-                                         const Matrix<Float>& weight) const{
+    void VisImagingWeight::weightNatural(Matrix<float>& imagingWeight, const Matrix<bool>& flag,
+                                         const Matrix<float>& weight) const{
 
-        Double sumwt=0.0;
+        double sumwt=0.0;
     //cerr << "shape of weight " << weight.shape() << " max " << max (weight.column(0) ) << " max " << min(weight.column(0)) << " " << weight.column(0).shape() << endl;
-        Int nRow=imagingWeight.shape()(1);
-        Int nChan=imagingWeight.shape()(0);
-        Int nChanWt=weight.shape()(0);
-        for (Int row=0; row<nRow; row++) {
-            for (Int chn=0; chn<nChan; chn++) {
+        int nRow=imagingWeight.shape()(1);
+        int nChan=imagingWeight.shape()(0);
+        int nChanWt=weight.shape()(0);
+        for (int row=0; row<nRow; row++) {
+            for (int chn=0; chn<nChan; chn++) {
                 if( !flag(chn,row) ) {
              imagingWeight(chn,row)=weight(chn%nChanWt,row);
                     sumwt+=imagingWeight(chn,row);
@@ -815,20 +815,20 @@ void VisImagingWeight::weightNatural(Matrix<Float>& imagingWeight, const Matrix<
     }
 
 
-    void VisImagingWeight::weightRadial(Matrix<Float>& imagingWeight,
-                                        const Matrix<Bool>& flag,
-                                        const Matrix<Double>& uvw,
-                                        const Vector<Double>& frequency,
-                                        const Matrix<Float>& weight) const{
+    void VisImagingWeight::weightRadial(Matrix<float>& imagingWeight,
+                                        const Matrix<bool>& flag,
+                                        const Matrix<double>& uvw,
+                                        const Vector<double>& frequency,
+                                        const Matrix<float>& weight) const{
 
-        Double sumwt=0.0;
-        Int nRow=imagingWeight.shape()(1);
-        Int nChan=imagingWeight.shape()(0);
-    Int nChanWt=weight.shape()(0);
+        double sumwt=0.0;
+        int nRow=imagingWeight.shape()(1);
+        int nChan=imagingWeight.shape()(0);
+    int nChanWt=weight.shape()(0);
 
-        for (Int row=0; row<nRow; row++) {
-            for (Int chn=0; chn< nChan; chn++) {
-                Float f=frequency(chn)/C::c;
+        for (int row=0; row<nRow; row++) {
+            for (int chn=0; chn< nChan; chn++) {
+                float f=frequency(chn)/C::c;
                 if( !flag(chn,row) ) {
                     imagingWeight(chn,row)=
               f*sqrt(square(uvw(0, row))+square(uvw(1, row)))
@@ -849,7 +849,7 @@ void VisImagingWeight::weightNatural(Matrix<Float>& imagingWeight, const Matrix<
       //            gwt_p=other.gwt_p;
 
         gwt_p.resize(other.gwt_p.nelements(), true, false);
-        for (uInt k=0; k < gwt_p.nelements(); ++k){
+        for (unsigned int k=0; k < gwt_p.nelements(); ++k){
           //gwt_p[k].resize();
           gwt_p[k]=other.gwt_p[k];
         }
@@ -883,24 +883,24 @@ void VisImagingWeight::weightNatural(Matrix<Float>& imagingWeight, const Matrix<
         return wgtType_p;
 
     }
-  Bool VisImagingWeight::getWeightDensity (Block<Matrix<Float> >& density){
+  bool VisImagingWeight::getWeightDensity (Block<Matrix<float> >& density){
     if(wgtType_p != "uniform"){
       density.resize(0, true, false);
       return false;
     }
     density.resize(gwt_p.nelements(), true, false);
-    for (uInt k=0; k < gwt_p.nelements(); ++k){
+    for (unsigned int k=0; k < gwt_p.nelements(); ++k){
       density[k].resize(gwt_p[k]->shape());
       density[k]=gwt_p[k]->get();
     }
     return true;
   }
-  void VisImagingWeight::setWeightDensity(const Block<Matrix<Float> >& density){
+  void VisImagingWeight::setWeightDensity(const Block<Matrix<float> >& density){
     if(wgtType_p=="uniform"){
       gwt_p.resize(density.nelements(), true, false);
-      for (uInt k=0; k < gwt_p.nelements(); ++k){
+      for (unsigned int k=0; k < gwt_p.nelements(); ++k){
     //gwt_p[k].resize();
-    gwt_p[k].reset(new TempLattice<Float>(IPosition(2, density[k].shape()[0],  density[k].shape()[1]),0));
+    gwt_p[k].reset(new TempLattice<float>(IPosition(2, density[k].shape()[0],  density[k].shape()[1]),0));
     gwt_p[k]->put(density[k]);
       }
       //break any old reference
@@ -911,20 +911,20 @@ void VisImagingWeight::weightNatural(Matrix<Float>& imagingWeight, const Matrix<
       f2_p.set(1.0);
       d2_p.set(0.0);
        //Float f2, d2;
-      for(uInt fid=0; fid < gwt_p.nelements(); ++fid){
+      for(unsigned int fid=0; fid < gwt_p.nelements(); ++fid){
     activeFieldIndex_p=fid;
     a_gwt_p=gwt_p[fid]->get();
     if (rmode_p=="norm") {
-      Double sumlocwt = 0.;
-      for(Int vgrid=0;vgrid<a_gwt_p.shape()(1);vgrid++) {
-          for(Int ugrid=0;ugrid<a_gwt_p.shape()(0);ugrid++) {
+      double sumlocwt = 0.;
+      for(int vgrid=0;vgrid<a_gwt_p.shape()(1);vgrid++) {
+          for(int ugrid=0;ugrid<a_gwt_p.shape()(0);ugrid++) {
         if(a_gwt_p(ugrid, vgrid)>0.0) sumlocwt+=square(a_gwt_p(ugrid,vgrid));
           }
       }
-      Double sumwt_fid=sum(a_gwt_p);
+      double sumwt_fid=sum(a_gwt_p);
       f2_p[fid]=0.0;
       if(sumlocwt != 0.0 && sumwt_fid != 0.0)
-        f2_p[fid] = square(5.0*pow(10.0,Double(-robust_p))) / (sumlocwt / sumwt_fid);
+        f2_p[fid] = square(5.0*pow(10.0,double(-robust_p))) / (sumlocwt / sumwt_fid);
       d2_p[fid] = 1.0;
     }
     else if (rmode_p=="abs") {
@@ -942,17 +942,17 @@ void VisImagingWeight::weightNatural(Matrix<Float>& imagingWeight, const Matrix<
     
     
   }
-  void VisImagingWeight::cube2Matrix(const Cube<Bool>& fcube, Matrix<Bool>& fMat)
+  void VisImagingWeight::cube2Matrix(const Cube<bool>& fcube, Matrix<bool>& fMat)
   {
       fMat.resize(fcube.shape()[1], fcube.shape()[2]);
-      Bool deleteIt1;
-      Bool deleteIt2;
-      const Bool * pcube = fcube.getStorage (deleteIt1);
-      Bool * pflags = fMat.getStorage (deleteIt2);
-      for (uInt row = 0; row < fcube.shape()[2]; row++) {
-          for (Int chn = 0; chn < fcube.shape()[1]; chn++) {
+      bool deleteIt1;
+      bool deleteIt2;
+      const bool * pcube = fcube.getStorage (deleteIt1);
+      bool * pflags = fMat.getStorage (deleteIt2);
+      for (unsigned int row = 0; row < fcube.shape()[2]; row++) {
+          for (int chn = 0; chn < fcube.shape()[1]; chn++) {
               *pflags = *pcube++;
-              for (Int pol = 1; pol < fcube.shape()[0]; pol++, pcube++) {
+              for (int pol = 1; pol < fcube.shape()[0]; pol++, pcube++) {
                   *pflags = *pcube ? *pcube : *pflags;
               }
               pflags++;
@@ -963,7 +963,7 @@ void VisImagingWeight::weightNatural(Matrix<Float>& imagingWeight, const Matrix<
   }
 
 
-  void VisImagingWeight::unPolChanWeight(Matrix<Float>& chanRowWt, const Cube<Float>& corrChanRowWt)  {
+  void VisImagingWeight::unPolChanWeight(Matrix<float>& chanRowWt, const Cube<float>& corrChanRowWt)  {
 
     //cout << "VIW::uPCW" << endl;
 
@@ -973,7 +973,7 @@ void VisImagingWeight::weightNatural(Matrix<Float>& imagingWeight, const Matrix<
     chanRowWt.resize(sh2);
     //cout << "assign..." << endl;
     chanRowWt=corrChanRowWt(Slice(0,1,1),Slice(),Slice()).reform(sh2);
-    const Int& nPol=sh3[0];
+    const int& nPol=sh3[0];
     if (nPol>1) {
       chanRowWt += corrChanRowWt(Slice(nPol-1,1,1),Slice(),Slice()).reform(sh2);
       chanRowWt /= 2.0f;

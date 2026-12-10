@@ -39,8 +39,8 @@ OutputDestinationChecker::~OutputDestinationChecker() {}
 void OutputDestinationChecker::checkOutput(OutputStruct& output, LogIO& log) {
 	String label = output.label;
 	String name = *(output.outputFile);
-	Bool required = output.required;
-	Bool replaceable = output.replaceable;
+	bool required = output.required;
+	bool replaceable = output.replaceable;
 	if (name.empty()) {
 		ThrowIf(
 			required, label + " cannot be blank"

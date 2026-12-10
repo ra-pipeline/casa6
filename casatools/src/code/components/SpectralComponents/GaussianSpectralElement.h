@@ -75,7 +75,7 @@ public:
 
 	//# Constants
 	// Sigma to FWHM conversion factor
-	static const casacore::Double SigmaToFWHM;
+	static const double SigmaToFWHM;
 
 	//# Constructors
 
@@ -85,8 +85,8 @@ public:
 	//   <li> casacore::AipsError if type not GAUSSIAN
 	// </thrown>
 	GaussianSpectralElement(
-		const casacore::Double ampl, const casacore::Double center,
-		const casacore::Double sigma
+		const double ampl, const double center,
+		const double sigma
 	);
 
 	// Construct the given tp with the given param
@@ -94,7 +94,7 @@ public:
 	//   <li> casacore::AipsError if incorrect number of parameters (e.g. not 3 for GAUSSIAN)
 	//   <li> casacore::AipsError if sigma == 0.0
 	// </thrown>
-	GaussianSpectralElement(const casacore::Vector<casacore::Double> &param);
+	GaussianSpectralElement(const casacore::Vector<double> &param);
 	// Copy constructor (deep copy)
 	// <thrown>
 	//   <li> casacore::AipsError if sigma == 0.0
@@ -115,41 +115,41 @@ public:
 	// Evaluate the value of the element at x
 	//casacore::Double operator()(const casacore::Double x) const;
 
-	casacore::Double getSigma() const;
-	casacore::Double getFWHM() const;
+	double getSigma() const;
+	double getFWHM() const;
 
-	casacore::Double getSigmaErr() const;
-	casacore::Double getFWHMErr() const;
+	double getSigmaErr() const;
+	double getFWHMErr() const;
 
 
-	void setSigma(casacore::Double sigma);
-	void setFWHM(casacore::Double fwhm);
+	void setSigma(double sigma);
+	void setFWHM(double fwhm);
 
-	void fixSigma(const casacore::Bool fix=true);
+	void fixSigma(const bool fix=true);
 
-	casacore::Bool fixedSigma() const;
+	bool fixedSigma() const;
 
-	casacore::Double getIntegral() const;
+	double getIntegral() const;
 
 	// Save to a record.   For Gaussian elements,
 	// the width is defined as a FWHM in the record interface.
-	casacore::Bool toRecord(casacore::RecordInterface &out) const;
+	bool toRecord(casacore::RecordInterface &out) const;
 
 	// Sigma to FWHM
 	// Convert from sigma to FWHM and vice versa
 	// <group>
-	static casacore::Double sigmaFromFWHM (const casacore::Double fwhm);
+	static double sigmaFromFWHM (const double fwhm);
 
-	static casacore::Double sigmaToFWHM (const casacore::Double sigma);
+	static double sigmaToFWHM (const double sigma);
 	// </group>
 
-	void set(const casacore::Vector<casacore::Double>& v);
+	void set(const casacore::Vector<double>& v);
 
 private:
 	// need to overrride SpectralElement::_set() because _param[2] is sigma
 	// but the second param of the corresponding casacore::Gaussian1D function is the
 	// FWHM :(
-	void _set(const casacore::Vector<casacore::Double>& v);
+	void _set(const casacore::Vector<double>& v);
 
 };
 

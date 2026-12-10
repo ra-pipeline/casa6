@@ -130,16 +130,16 @@ public:
     MomentClip(shared_ptr<casacore::Lattice<T>> pAncilliaryLattice,
             MomentsBase<T>& iMom,
             casacore::LogIO& os,
-            const casacore::uInt nLatticeOut);
+            const unsigned int nLatticeOut);
 
     // Destructor (does nothing).
     virtual ~MomentClip();
 
     // This function is not implemented and throws an exception.
     virtual void process(
-        T& out, casacore::Bool& outMask,
+        T& out, bool& outMask,
         const casacore::Vector<T>& in,
-        const casacore::Vector<casacore::Bool>& inMask,
+        const casacore::Vector<bool>& inMask,
         const casacore::IPosition& pos
     );
 
@@ -147,14 +147,14 @@ public:
     // the output vector contains the moments known to the ImageMoments
     // or MSMoments object passed into the constructor.
     virtual void multiProcess(
-        casacore::Vector<T>& out, casacore::Vector<casacore::Bool>& outMask,
+        casacore::Vector<T>& out, casacore::Vector<bool>& outMask,
         const casacore::Vector<T>& in,
-        const casacore::Vector<casacore::Bool>& inMask,
+        const casacore::Vector<bool>& inMask,
         const casacore::IPosition& pos
     );
 
     // Can handle null mask
-    virtual casacore::Bool canHandleNullMask() const {return true;};
+    virtual bool canHandleNullMask() const {return true;};
 
 private:
 
@@ -165,8 +165,8 @@ private:
     const casacore::Vector<T>* pProfileSelect_p = nullptr;
     casacore::Vector<T> ancilliarySliceRef_p;
     casacore::Vector<T> selectedData_p;
-    casacore::Vector<casacore::Int> selectedDataIndex_p;
-    casacore::Bool doInclude_p, doExclude_p;
+    casacore::Vector<int> selectedDataIndex_p;
+    bool doInclude_p, doExclude_p;
     casacore::Vector<T> range_p;
     casacore::IPosition sliceShape_p;
 

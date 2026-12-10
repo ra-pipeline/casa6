@@ -83,8 +83,8 @@ class SolvableVisJonesMBuf : public TimeVarVisJonesMBuf
   // their specified values. Non-index columns will be set 
   // to default values, and there is no connection to an 
   // underlying calibration table iterator in this case.
-  SolvableVisJonesMBuf (const casacore::Vector<casacore::Int>& calIndices, 
-			const casacore::Block<casacore::Vector<casacore::Int> >& indexValues);
+  SolvableVisJonesMBuf (const casacore::Vector<int>& calIndices, 
+			const casacore::Block<casacore::Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.
@@ -92,20 +92,20 @@ class SolvableVisJonesMBuf : public TimeVarVisJonesMBuf
 
   // Write the current buffer at the end of a specified cal table;
   // returns the number of rows appended
-  virtual casacore::Int append (CalTable& calTable);
+  virtual int append (CalTable& calTable);
 
   // Maximum number of rows in the calibration buffer
-  virtual casacore::Int nRow();
+  virtual int nRow();
 
   // casacore::Data field accessors
-  virtual casacore::Vector<casacore::Bool>& totalSolnOk();
-  virtual casacore::Vector<casacore::Float>& totalFit();
-  virtual casacore::Vector<casacore::Float>& totalFitWgt();
-  virtual casacore::Array<casacore::Bool>& solnOk();
-  virtual casacore::Array<casacore::Float>& fit();
-  virtual casacore::Array<casacore::Float>& fitWgt();
-  virtual casacore::Array<casacore::Bool>& flag();
-  virtual casacore::Array<casacore::Float>& snr();
+  virtual casacore::Vector<bool>& totalSolnOk();
+  virtual casacore::Vector<float>& totalFit();
+  virtual casacore::Vector<float>& totalFitWgt();
+  virtual casacore::Array<bool>& solnOk();
+  virtual casacore::Array<float>& fit();
+  virtual casacore::Array<float>& fitWgt();
+  virtual casacore::Array<bool>& flag();
+  virtual casacore::Array<float>& snr();
 
  protected:
   // Factory method to create a columns accessor object of the appropriate type
@@ -127,33 +127,33 @@ class SolvableVisJonesMBuf : public TimeVarVisJonesMBuf
   // as non-attribute columns
   //
   // Use a visibility buffer to define the attribute values (NYI)
-  virtual void fillAttributes(const casacore::Vector<casacore::Int>& /*calIndices*/,
+  virtual void fillAttributes(const casacore::Vector<int>& /*calIndices*/,
 			      const VisBuffer& /*vb*/) {};
   //
   // Set default attribute values
-  virtual void fillAttributes(const casacore::Vector<casacore::Int>& calIndices);
+  virtual void fillAttributes(const casacore::Vector<int>& calIndices);
   // </group>
 
  private:
   // Buffer fields
-  casacore::Vector<casacore::Bool> totalSolnOk_p;
-  casacore::Vector<casacore::Float> totalFit_p;
-  casacore::Vector<casacore::Float> totalFitWgt_p;
-  casacore::Array<casacore::Bool> solnOk_p;
-  casacore::Array<casacore::Float> fit_p;
-  casacore::Array<casacore::Float> fitWgt_p;
-  casacore::Array<casacore::Bool> flag_p;
-  casacore::Array<casacore::Float> snr_p;
+  casacore::Vector<bool> totalSolnOk_p;
+  casacore::Vector<float> totalFit_p;
+  casacore::Vector<float> totalFitWgt_p;
+  casacore::Array<bool> solnOk_p;
+  casacore::Array<float> fit_p;
+  casacore::Array<float> fitWgt_p;
+  casacore::Array<bool> flag_p;
+  casacore::Array<float> snr_p;
 
   // Buffer field status flags
-  casacore::Bool totalSolnOkOK_p;
-  casacore::Bool totalFitOK_p;
-  casacore::Bool totalFitWgtOK_p;
-  casacore::Bool solnOkOK_p;
-  casacore::Bool fitOK_p;
-  casacore::Bool fitWgtOK_p;
-  casacore::Bool flagOK_p;
-  casacore::Bool snrOK_p;
+  bool totalSolnOkOK_p;
+  bool totalFitOK_p;
+  bool totalFitWgtOK_p;
+  bool solnOkOK_p;
+  bool fitOK_p;
+  bool fitWgtOK_p;
+  bool flagOK_p;
+  bool snrOK_p;
 };
 
 // <summary> 
@@ -203,19 +203,19 @@ class GJonesMBuf : public SolvableVisJonesMBuf
   // their specified values. Non-index columns will be set 
   // to default values, and there is no connection to an 
   // underlying calibration table iterator in this case.
-  GJonesMBuf (const casacore::Vector<casacore::Int>& calIndices, 
-	      const casacore::Block<casacore::Vector<casacore::Int> >& indexValues);
+  GJonesMBuf (const casacore::Vector<int>& calIndices, 
+	      const casacore::Block<casacore::Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.
   GJonesMBuf (CalIterBase& calIter);
 
   // Update the calibration solution in each of a set of buffer rows
-  virtual casacore::Bool fillMatchingRows (const casacore::Vector<casacore::Int>& matchingRows,
+  virtual bool fillMatchingRows (const casacore::Vector<int>& matchingRows,
 				 const casacore::String& sFreqGrpName,
 				 const casacore::Complex& sGain,
 				 const casacore::MFrequency& sRefFreq,
-				 const casacore::Int& sRefAnt);
+				 const int& sRefAnt);
  protected:
 
  private:
@@ -268,8 +268,8 @@ class DJonesMBuf : public SolvableVisJonesMBuf
   // their specified values. Non-index columns will be set 
   // to default values, and there is no connection to an 
   // underlying calibration table iterator in this case.
-  DJonesMBuf (const casacore::Vector<casacore::Int>& calIndices, 
-	      const casacore::Block<casacore::Vector<casacore::Int> >& indexValues);
+  DJonesMBuf (const casacore::Vector<int>& calIndices, 
+	      const casacore::Block<casacore::Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.
@@ -327,8 +327,8 @@ class TJonesMBuf : public SolvableVisJonesMBuf
   // their specified values. Non-index columns will be set 
   // to default values, and there is no connection to an 
   // underlying calibration table iterator in this case.
-  TJonesMBuf (const casacore::Vector<casacore::Int>& calIndices, 
-	      const casacore::Block<casacore::Vector<casacore::Int> >& indexValues);
+  TJonesMBuf (const casacore::Vector<int>& calIndices, 
+	      const casacore::Block<casacore::Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.

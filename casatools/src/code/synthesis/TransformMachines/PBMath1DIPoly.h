@@ -110,28 +110,28 @@ public:
   // Instantiation from arguments; default = no squint
   // squint is the offset from pointing center if the casacore::Stokes R beam
   // useSymmetricBeam forces a fit to the squinted beam
-  PBMath1DIPoly(const casacore::Vector<casacore::Double>& coeff, casacore::Quantity maxRad, 
+  PBMath1DIPoly(const casacore::Vector<double>& coeff, casacore::Quantity maxRad, 
 		casacore::Quantity refFreq, 
-		casacore::Bool isThisVP=false,
+		bool isThisVP=false,
 		BeamSquint squint=BeamSquint(casacore::MDirection(casacore::Quantity(0.0, "deg"),
 							casacore::Quantity(0.0, "deg"),
 							casacore::MDirection::Ref(casacore::MDirection::AZEL)),
 					     casacore::Quantity(1.0, "GHz")),
-		casacore::Bool useSymmetricBeam=false);
+		bool useSymmetricBeam=false);
 
   // Instantiation from arguments; default = no squint
   // squint is the offset from pointing center if the casacore::Stokes R beam
   // useSymmetricBeam forces a fit to the squinted beam
   // Each column in coeff corresponds to a frequency in freqs
-  PBMath1DIPoly(const casacore::Matrix<casacore::Double>& coeff, const casacore::Vector<casacore::Double>& freqs,
+  PBMath1DIPoly(const casacore::Matrix<double>& coeff, const casacore::Vector<double>& freqs,
 		casacore::Quantity maxRad, 
 		casacore::Quantity refFreq, 
-		casacore::Bool isThisVP=false,
+		bool isThisVP=false,
 		BeamSquint squint=BeamSquint(casacore::MDirection(casacore::Quantity(0.0, "deg"),
 							casacore::Quantity(0.0, "deg"),
 							casacore::MDirection::Ref(casacore::MDirection::AZEL)),
 					     casacore::Quantity(1.0, "GHz")),
-		casacore::Bool useSymmetricBeam=false);
+		bool useSymmetricBeam=false);
 
   // Instantiation from a row in the Beam subTable
   // PBMath1DIPoly(const casacore::Table& BeamSubTable, casacore::Int row,
@@ -156,7 +156,7 @@ public:
   // casacore::Bool flushToTable(casacore::Table& beamSubTable, casacore::Int iRow);
 
   // Summarize the construction data for this primary beam
-  void summary(casacore::Int nValues=0);
+  void summary(int nValues=0);
 
 protected:
 
@@ -165,8 +165,8 @@ protected:
 
 private:    
 
-  casacore::Vector<casacore::Double> coeff_p;
-  casacore::Matrix<casacore::Double> wbcoeff_p;
+  casacore::Vector<double> coeff_p;
+  casacore::Matrix<double> wbcoeff_p;
 
 };
 

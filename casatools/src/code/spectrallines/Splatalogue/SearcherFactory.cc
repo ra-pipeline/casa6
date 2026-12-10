@@ -40,7 +40,7 @@ String SearcherFactory::getLocation( bool local ) {
 		//own library, finding the location of the database should be
 		//removed from here and put into the DatabaseConnector.
 		const string splatdb = "ephemerides/splatalogue.db";
-		Bool foundDatabase = false;
+		bool foundDatabase = false;
 		string resolvepath;
 		resolvepath = casatools::get_state( ).resolve(splatdb);
 		if ( resolvepath != splatdb ) {

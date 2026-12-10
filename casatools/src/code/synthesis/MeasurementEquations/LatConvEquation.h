@@ -118,27 +118,27 @@ template <class Domain> class LinearModel;
 // </todo>
 
 class LatConvEquation: 
-  public LinearEquation< casacore::Lattice<casacore::Float>, casacore::Lattice<casacore::Float> >
+  public LinearEquation< casacore::Lattice<float>, casacore::Lattice<float> >
 {
 public:
 
   // Construct the LatConvEquation setting the psf and measured data
-  LatConvEquation(casacore::Lattice<casacore::Float> & psf, 
-		  casacore::Lattice<casacore::Float> & dirtyImage);
+  LatConvEquation(casacore::Lattice<float> & psf, 
+		  casacore::Lattice<float> & dirtyImage);
 
   // destroy
   virtual ~LatConvEquation();
   
   // Do the convolution of the model supplied by the LinearModel class with
   // the internal psf. Return the answer in result .
-  virtual casacore::Bool evaluate(casacore::Lattice<casacore::Float> & result, 
-			const LinearModel< casacore::Lattice<casacore::Float> > & model);
+  virtual bool evaluate(casacore::Lattice<float> & result, 
+			const LinearModel< casacore::Lattice<float> > & model);
 
   // Do the convolution of the a point source model at position 'position'
   // with amplitude 'amplitude' and the internal psf. Return the answer in
   // result. 
-  casacore::Lattice<casacore::Float> * evaluate(const casacore::IPosition & position, 
-			    const casacore::Float amplitude, 
+  casacore::Lattice<float> * evaluate(const casacore::IPosition & position, 
+			    const float amplitude, 
 			    const casacore::IPosition & modelShape);
 
   // Do the convolution of the a point source model at position 'position'
@@ -146,28 +146,28 @@ public:
   // result, which is an array
   // Calling this will result in throwing away creating a new PSF owned by
   // this object;
-  casacore::Bool evaluate(casacore::Array<casacore::Float> & result, const casacore::IPosition & position, 
-		const casacore::Float amplitude, 
+  bool evaluate(casacore::Array<float> & result, const casacore::IPosition & position, 
+		const float amplitude, 
 		const casacore::IPosition & modelShape);
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution.  
-  virtual casacore::Bool residual(casacore::Lattice<casacore::Float> & result, 
-			const LinearModel< casacore::Lattice<casacore::Float> > & model);
+  virtual bool residual(casacore::Lattice<float> & result, 
+			const LinearModel< casacore::Lattice<float> > & model);
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution.   Also return chisq.
-  virtual casacore::Bool residual(casacore::Lattice<casacore::Float> & result, casacore::Float & chisq, 
-			const LinearModel< casacore::Lattice<casacore::Float> > & model);
+  virtual bool residual(casacore::Lattice<float> & result, float & chisq, 
+			const LinearModel< casacore::Lattice<float> > & model);
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution.   Also return chisq, considering mask
-  virtual casacore::Bool residual(casacore::Lattice<casacore::Float> & result, casacore::Float & chisq, 
-			casacore::Lattice<casacore::Float> & mask,
-			const LinearModel< casacore::Lattice<casacore::Float> > & model);
+  virtual bool residual(casacore::Lattice<float> & result, float & chisq, 
+			casacore::Lattice<float> & mask,
+			const LinearModel< casacore::Lattice<float> > & model);
 
   // return the psf size used in the convolution. The returned size does not
   // include any zero padding  
@@ -177,12 +177,12 @@ protected:
 
   // Don't use this one, due to the casacore::Lattice<casacore::Float> &
   LatConvEquation();
-  casacore::Lattice<casacore::Float> * itsMeas;
-  casacore::Lattice<casacore::Float> * itsPsf;
-  casacore::LatticeConvolver<casacore::Float> itsConv;
+  casacore::Lattice<float> * itsMeas;
+  casacore::Lattice<float> * itsPsf;
+  casacore::LatticeConvolver<float> itsConv;
   casacore::IPosition itsPsfOrigin;
   casacore::IPosition itsRealPsfSize;
-  casacore::Bool itsVirgin;
+  bool itsVirgin;
 };
 
 

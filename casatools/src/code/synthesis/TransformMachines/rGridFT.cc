@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <memory>
 //# GridFT.cc: Implementation of GridFT class
 //# Copyright (C) 1997-2012
@@ -79,8 +80,8 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 using namespace casacore;
   //  using namespace casa::async;
-rGridFT::rGridFT(Long icachesize, Int itilesize, String iconvType, Float padding,
-	       Bool usezero, Bool useDoublePrec)
+rGridFT::rGridFT(long icachesize, int itilesize, String iconvType, float padding,
+	       bool usezero, bool useDoublePrec)
 : FTMachine(), padding_p(padding), imageCache(0), cachesize(icachesize), tilesize(itilesize),
   gridder(0), isTiled(false), convType(iconvType),
   maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
@@ -91,8 +92,8 @@ rGridFT::rGridFT(Long icachesize, Int itilesize, String iconvType, Float padding
   //  peek=NULL;
 }
 
-rGridFT::rGridFT(Long icachesize, Int itilesize, String iconvType,
-	       MPosition mLocation, Float padding, Bool usezero, Bool useDoublePrec)
+rGridFT::rGridFT(long icachesize, int itilesize, String iconvType,
+	       MPosition mLocation, float padding, bool usezero, bool useDoublePrec)
 : FTMachine(), padding_p(padding), imageCache(0), cachesize(icachesize),
   tilesize(itilesize), gridder(0), isTiled(false), convType(iconvType), maxAbsData(0.0), centerLoc(IPosition(4,0)),
   offsetLoc(IPosition(4,0)), usezero_p(usezero), noPadding_p(false), 
@@ -104,8 +105,8 @@ rGridFT::rGridFT(Long icachesize, Int itilesize, String iconvType,
   //  peek=NULL;
 }
 
-rGridFT::rGridFT(Long icachesize, Int itilesize, String iconvType,
-	       MDirection mTangent, Float padding, Bool usezero, Bool useDoublePrec)
+rGridFT::rGridFT(long icachesize, int itilesize, String iconvType,
+	       MDirection mTangent, float padding, bool usezero, bool useDoublePrec)
 : FTMachine(), padding_p(padding), imageCache(0), cachesize(icachesize),
   tilesize(itilesize), gridder(0), isTiled(false), convType(iconvType), maxAbsData(0.0), centerLoc(IPosition(4,0)),
   offsetLoc(IPosition(4,0)), usezero_p(usezero), noPadding_p(false), 
@@ -117,9 +118,9 @@ rGridFT::rGridFT(Long icachesize, Int itilesize, String iconvType,
   //  peek=NULL;
 }
 
-rGridFT::rGridFT(Long icachesize, Int itilesize, String iconvType,
-	       MPosition mLocation, MDirection mTangent, Float padding,
-	       Bool usezero, Bool useDoublePrec)
+rGridFT::rGridFT(long icachesize, int itilesize, String iconvType,
+	       MPosition mLocation, MDirection mTangent, float padding,
+	       bool usezero, bool useDoublePrec)
 : FTMachine(), padding_p(padding), imageCache(0), cachesize(icachesize),
   tilesize(itilesize), gridder(0), isTiled(false), convType(iconvType), maxAbsData(0.0), centerLoc(IPosition(4,0)),
   offsetLoc(IPosition(4,0)), usezero_p(usezero), noPadding_p(false), 
@@ -164,7 +165,7 @@ rGridFT& rGridFT::operator=(const rGridFT& other)
     if(other.gridder==0)
       gridder=0;
     else{  
-      gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
+      gridder = new ConvolveGridder<double, Complex>(IPosition(2, nx, ny),
 						     uvScale, uvOffset,
 						     convType);
     }
@@ -220,9 +221,9 @@ void rGridFT::init() {
     // We are padding.
     isTiled=false;
     if(!noPadding_p){
-      CompositeNumber cn(uInt(image->shape()(0)*2));    
-      nx    = cn.nextLargerEven(Int(padding_p*Float(image->shape()(0))-0.5));
-      ny    = cn.nextLargerEven(Int(padding_p*Float(image->shape()(1))-0.5));
+      CompositeNumber cn(static_cast<unsigned int>(image->shape()(0)*2));    
+      nx    = cn.nextLargerEven(int(padding_p*float(image->shape()(0))-0.5));
+      ny    = cn.nextLargerEven(int(padding_p*float(image->shape()(1))-0.5));
     }
     else{
       nx    = image->shape()(0);
@@ -235,15 +236,15 @@ void rGridFT::init() {
   sumWeight.resize(npol, nchan);
 
   uvScale.resize(2);
-  uvScale(0)=(Float(nx)*image->coordinates().increment()(0)); 
-  uvScale(1)=(Float(ny)*image->coordinates().increment()(1)); 
+  uvScale(0)=(float(nx)*image->coordinates().increment()(0)); 
+  uvScale(1)=(float(ny)*image->coordinates().increment()(1)); 
   uvOffset.resize(2);
   uvOffset(0)=nx/2;
   uvOffset(1)=ny/2;
 
   // Now set up the gridder. The possibilities are BOX and SF
   if(gridder) delete gridder; gridder=0;
-  gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
+  gridder = new ConvolveGridder<double, Complex>(IPosition(2, nx, ny),
 						 uvScale, uvOffset,
 						 convType);
 
@@ -254,7 +255,7 @@ void rGridFT::init() {
   if(imageCache) delete imageCache; imageCache=0;
 
   if(isTiled) {
-    Float tileOverlap=0.5;
+    float tileOverlap=0.5;
     if(convType=="box") {
       tileOverlap=0.0;
     }
@@ -263,11 +264,11 @@ void rGridFT::init() {
       tilesize=max(12,tilesize);
     }
     IPosition tileShape=IPosition(4,tilesize,tilesize,npol,nchan);
-    Vector<Float> tileOverlapVec(4);
+    Vector<float> tileOverlapVec(4);
     tileOverlapVec=0.0;
     tileOverlapVec(0)=tileOverlap;
     tileOverlapVec(1)=tileOverlap;
-    Int tmpCacheVal=static_cast<Int>(cachesize);
+    int tmpCacheVal=static_cast<int>(cachesize);
     imageCache=new LatticeCache <Complex> (*image, tmpCacheVal, tileShape, 
 					   tileOverlapVec,
 					   (tileOverlap>0.0));
@@ -389,7 +390,7 @@ void rGridFT::finalizeToVis()
 // Initialize the FFT to the Sky. Here we have to setup and initialize the
 // grid. 
 void rGridFT::initializeToSky(ImageInterface<Complex>& iimage,
-			     Matrix<Float>& weight, const VisBuffer& vb)
+			     Matrix<float>& weight, const VisBuffer& vb)
 {
   // image always points to the image
   image=&iimage;
@@ -459,7 +460,7 @@ void rGridFT::finalizeToSky()
 
 
 Array<Complex>* rGridFT::getDataPointer(const IPosition& centerLoc2D,
-				       Bool readonly) {
+				       bool readonly) {
   Array<Complex>* result;
   // Is tiled: get tiles and set up offsets
   centerLoc(0)=centerLoc2D(0);
@@ -480,168 +481,168 @@ Array<Complex>* rGridFT::getDataPointer(const IPosition& centerLoc2D,
 #endif
 
 extern "C" { 
-   void ggrid(Double*,
-                Double*,
+   void ggrid(double*,
+                double*,
 		const Complex*,
-                Int*,
-                Int*,
-                Int*,
-		const Int*,
-		const Int*,
-		const Float*,
-		Int*,
-		Int*,
-		Double*,
-		Double*,
+                int*,
+                int*,
+                int*,
+		const int*,
+		const int*,
+		const float*,
+		int*,
+		int*,
+		double*,
+		double*,
 		DComplex*,
-                Int*,
-		Int*,
-		Int *,
-		Int *,
-		const Double*,
-		const Double*,
-                Int*,
-		Int*,
-		Double*,
-		Int*,
-		Int*,
-		Double*);
+                int*,
+		int*,
+		int *,
+		int *,
+		const double*,
+		const double*,
+                int*,
+		int*,
+		double*,
+		int*,
+		int*,
+		double*);
   void sectggridd(const Complex*,
-                const Int*,
-                const Int*,
-                const Int*,
-		const Int*,
-		const Int*,
-		const Float*,
-		const Int*,
+                const int*,
+                const int*,
+                const int*,
+		const int*,
+		const int*,
+		const float*,
+		const int*,
 		DComplex*,
-                const Int*,
-		const Int*,
-		const Int *,
-		const Int *,
+                const int*,
+		const int*,
+		const int *,
+		const int *,
 		  //support
-                const Int*,
-		const Int*,
-		const Double*,
-		const Int*,
-		const Int*,
-		  Double*,
-		  const Int*,
-		  const Int*, 
-		  const Int*,
-		  const Int*,
-		  const Int*, 
-		  const Int*,
+                const int*,
+		const int*,
+		const double*,
+		const int*,
+		const int*,
+		  double*,
+		  const int*,
+		  const int*, 
+		  const int*,
+		  const int*,
+		  const int*, 
+		  const int*,
 		  //loc, off, phasor
-		  const Int*,
-		  const Int*,
+		  const int*,
+		  const int*,
 		  const Complex*);
   //single precision gridder
   void sectggrids(const Complex*,
-                const Int*,
-                const Int*,
-                const Int*,
-		const Int*,
-		const Int*,
-		const Float*,
-		const Int*,
+                const int*,
+                const int*,
+                const int*,
+		const int*,
+		const int*,
+		const float*,
+		const int*,
 		Complex*,
-                const Int*,
-		const Int*,
-		const Int *,
-		const Int *,
-                const Int*,
-		const Int*,
-		const Double*,
-		const Int*,
-		const Int*,
-		  Double*,
-		  const Int*,
-		  const Int*, 
-		  const Int*,
-		  const Int*,
-		  const Int*, 
-		  const Int*,
+                const int*,
+		const int*,
+		const int *,
+		const int *,
+                const int*,
+		const int*,
+		const double*,
+		const int*,
+		const int*,
+		  double*,
+		  const int*,
+		  const int*, 
+		  const int*,
+		  const int*,
+		  const int*, 
+		  const int*,
 		  //loc, off, phasor
-		  const Int*,
-		  const Int*,
+		  const int*,
+		  const int*,
 		  const Complex*);
-  void ggrids(Double*,
-                Double*,
+  void ggrids(double*,
+                double*,
 		const Complex*,
-                Int*,
-                Int*,
-                Int*,
-		const Int*,
-		const Int*,
-		const Float*,
-		Int*,
-		Int*,
-		Double*,
-		Double*,
+                int*,
+                int*,
+                int*,
+		const int*,
+		const int*,
+		const float*,
+		int*,
+		int*,
+		double*,
+		double*,
 		Complex*,
-                Int*,
-		Int*,
-		Int *,
-		Int *,
-		const Double*,
-		const Double*,
-                Int*,
-		Int*,
-		Double*,
-		Int*,
-		Int*,
-		Double*);
+                int*,
+		int*,
+		int *,
+		int *,
+		const double*,
+		const double*,
+                int*,
+		int*,
+		double*,
+		int*,
+		int*,
+		double*);
 
-   void dgrid(Double*,
-                Double*,
+   void dgrid(double*,
+                double*,
 		Complex*,
-                Int*,
-                Int*,
-		const Int*,
-		const Int*,
-		Int*,
-		Int*,
-		Double*,
-		Double*,
+                int*,
+                int*,
+		const int*,
+		const int*,
+		int*,
+		int*,
+		double*,
+		double*,
 		const Complex*,
-                Int*,
-		Int*,
-		Int *,
-		Int *,
-		const Double*,
-		const Double*,
-                Int*,
-		Int*,
-		Double*,
-		Int*,
-		Int*);
+                int*,
+		int*,
+		int *,
+		int *,
+		const double*,
+		const double*,
+                int*,
+		int*,
+		double*,
+		int*,
+		int*);
 
   void sectdgrid(Complex*,
-                const Int*,
-                const Int*,
-		const Int*,
-		const Int*,
-		const Int*,
+                const int*,
+                const int*,
+		const int*,
+		const int*,
+		const int*,
 		const Complex*,
-                const Int*,
-		const Int*,
-		const Int *,
-		const Int *,
+                const int*,
+		const int*,
+		const int *,
+		const int *,
 		 //support
-                const Int*,
-		const Int*,
-		const Double*,
-		const Int*,
-		 const Int*,
+                const int*,
+		const int*,
+		const double*,
+		const int*,
+		 const int*,
 		 //rbeg, rend, loc, off, phasor
-		 const Int*,
-		 const Int*,
-		 const Int*,
-		 const Int*,
+		 const int*,
+		 const int*,
+		 const int*,
+		 const int*,
 		 const Complex*);
 }
-void rGridFT::put(const VisBuffer& vb, Int row, Bool dopsf, 
+void rGridFT::put(const VisBuffer& vb, int row, bool dopsf, 
 		 FTMachine::Type type)
 {
 
@@ -673,30 +674,30 @@ void rGridFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   Timer tim;
   tim.mark();
 
-  const Matrix<Float> *imagingweight;
+  const Matrix<float> *imagingweight;
   imagingweight=&(vb.imagingWeight());
   
   if(dopsf) {type=FTMachine::PSF;}
 
   Cube<Complex> data;
   //Fortran gridder need the flag as ints 
-  Cube<Int> flags;
-  Matrix<Float> elWeight;
+  Cube<int> flags;
+  Matrix<float> elWeight;
   interpolateFrequencyTogrid(vb, *imagingweight,data, flags, elWeight, type);
 
 
-  Bool iswgtCopy;
-  const Float *wgtStorage;
+  bool iswgtCopy;
+  const float *wgtStorage;
   wgtStorage=elWeight.getStorage(iswgtCopy);
   
-  Bool isCopy;
+  bool isCopy;
   const Complex *datStorage;
   if(!dopsf)
     datStorage=data.getStorage(isCopy);
   else
     datStorage=0;
   // If row is -1 then we pass through all rows
-  Int startRow, endRow, nRow;
+  int startRow, endRow, nRow;
   if (row==-1) {
     nRow=vb.nRow();
     startRow=0;
@@ -716,42 +717,42 @@ void rGridFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   // is just barely noticeable for Stokes I continuum and
   // irrelevant for other cases.
  
-  Bool del; 
+  bool del; 
   //    IPosition s(flags.shape());
   const IPosition &fs=flags.shape();
-  std::vector<Int> s(fs.begin(),fs.end());
-  Int nvispol=s[0];
-  Int nvischan=s[1];
-  Int nvisrow=s[2];
-  Matrix<Double> uvw(3, vb.uvw().nelements());
+  std::vector<int> s(fs.begin(),fs.end());
+  int nvispol=s[0];
+  int nvischan=s[1];
+  int nvisrow=s[2];
+  Matrix<double> uvw(3, vb.uvw().nelements());
   uvw=0.0;
-  Vector<Double> dphase(vb.uvw().nelements());
-  Cube<Int> loc(2, nvischan, nRow);
-  Cube<Int> off(2, nvischan, nRow);
+  Vector<double> dphase(vb.uvw().nelements());
+  Cube<int> loc(2, nvischan, nRow);
+  Cube<int> off(2, nvischan, nRow);
   Matrix<Complex> phasor(nvischan, nRow);
-  Int csamp=gridder->cSampling();
+  int csamp=gridder->cSampling();
   dphase=0.0;
   //NEGATING to correct for an image inversion problem
-  for (Int i=startRow;i<=endRow;i++) {
-    for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+  for (int i=startRow;i<=endRow;i++) {
+    for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
     uvw(2,i)=vb.uvw()(i)(2);
   }
   timemass_p +=tim.real();
   tim.mark(); 
   rotateUVW(uvw, dphase, vb);
   refocus(uvw, vb.antenna1(), vb.antenna2(), dphase, vb);
-  Bool delphase;
+  bool delphase;
   Complex * phasorstor=phasor.getStorage(delphase);
-  const Double * visfreqstor=interpVisFreq_p.getStorage(del);
-  const Double * scalestor=uvScale.getStorage(del);
-  const Double * offsetstor=uvOffset.getStorage(del);
-  const Double* uvstor= uvw.getStorage(del);
-  Int * locstor=loc.getStorage(del);
-  Int * offstor=off.getStorage(del);
-  const Double *dpstor=dphase.getStorage(del);
+  const double * visfreqstor=interpVisFreq_p.getStorage(del);
+  const double * scalestor=uvScale.getStorage(del);
+  const double * offsetstor=uvOffset.getStorage(del);
+  const double* uvstor= uvw.getStorage(del);
+  int * locstor=loc.getStorage(del);
+  int * offstor=off.getStorage(del);
+  const double *dpstor=dphase.getStorage(del);
   //Vector<Double> f1=interpVisFreq_p.copy();
-  Int nvchan=nvischan;
-  Int irow;
+  int nvchan=nvischan;
+  int irow;
 #pragma omp parallel default(none) private(irow) firstprivate(visfreqstor, nvchan, scalestor, offsetstor, csamp, phasorstor, uvstor, locstor, offstor, dpstor) shared(startRow, endRow)
   {
 #pragma omp for
@@ -763,25 +764,25 @@ void rGridFT::put(const VisBuffer& vb, Int row, Bool dopsf,
 
   }//end pragma parallel
   // Take care of translation of Bools to Integer
-  Int idopsf=0;
+  int idopsf=0;
   if(dopsf) idopsf=1;
 
 
-  Vector<Int> rowFlags(vb.nRow());
+  Vector<int> rowFlags(vb.nRow());
   rowFlags=0;
   rowFlags(vb.flagRow())=true;
   if(!usezero_p) {
-    for (Int rownr=startRow; rownr<=endRow; rownr++) {
+    for (int rownr=startRow; rownr<=endRow; rownr++) {
       if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
     }
   }
   
   /////////////Some extra stuff for openmp
 
-  Int x0, y0, nxsub, nysub, ixsub, iysub, icounter, ix, iy;
-  Int csupp=gridder->cSupport()(0);
+  int x0, y0, nxsub, nysub, ixsub, iysub, icounter, ix, iy;
+  int csupp=gridder->cSupport()(0);
   
-  const Double * convfuncstor=(gridder->cFunction()).getStorage(del);
+  const double * convfuncstor=(gridder->cFunction()).getStorage(del);
   
   // cerr <<"Poffset " << min(off) << "  " << max(off) << " length " << gridder->cFunction().shape() << endl;
   
@@ -791,24 +792,24 @@ void rGridFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   y0=1;
   nxsub=nx;
   nysub=ny;
-  Int rbeg=startRow+1;
-  Int rend=endRow+1;
-  Block<Matrix<Double> > sumwgt(ixsub*iysub);
+  int rbeg=startRow+1;
+  int rend=endRow+1;
+  Block<Matrix<double> > sumwgt(ixsub*iysub);
   for (icounter=0; icounter < ixsub*iysub; ++icounter){
     sumwgt[icounter].resize(sumWeight.shape());
     sumwgt[icounter].set(0.0);
   }
-  const Int* pmapstor=polMap.getStorage(del);
-  const Int *cmapstor=chanMap.getStorage(del);
-  Int nc=nchan;
-  Int np=npol;
-  Int nxp=nx;
-  Int nyp=ny;
-  const Int * flagstor=flags.getStorage(del);
-  const Int * rowflagstor=rowFlags.getStorage(del);
+  const int* pmapstor=polMap.getStorage(del);
+  const int *cmapstor=chanMap.getStorage(del);
+  int nc=nchan;
+  int np=npol;
+  int nxp=nx;
+  int nyp=ny;
+  const int * flagstor=flags.getStorage(del);
+  const int * rowflagstor=rowFlags.getStorage(del);
   ////////////////////////
 
-  Bool gridcopy;
+  bool gridcopy;
   if(useDoubleGrid_p){
     DComplex *gridstor=griddedData2.getStorage(gridcopy);
 #pragma omp parallel default(none) private(icounter,ix,iy,x0,y0,nxsub,nysub, del) firstprivate(idopsf, datStorage, wgtStorage, flagstor, rowflagstor, convfuncstor, pmapstor, cmapstor, gridstor, nxp, nyp, np, nc,ixsub, iysub, rend, rbeg, csamp, csupp, nvispol, nvischan, nvisrow, phasorstor, locstor, offstor) shared(sumwgt) 
@@ -921,12 +922,12 @@ void rGridFT::put(const VisBuffer& vb, Int row, Bool dopsf,
 }
 
 
-void rGridFT::get(VisBuffer& vb, Int row)
+void rGridFT::get(VisBuffer& vb, int row)
 {
 
   gridOk(gridder->cSupport()(0));
   // If row is -1 then we pass through all rows
-  Int startRow, endRow, nRow;
+  int startRow, endRow, nRow;
   if (row < 0) {
     nRow=vb.nRow();
     startRow=0;
@@ -942,13 +943,13 @@ void rGridFT::get(VisBuffer& vb, Int row)
   }
 
   // Get the uvws in a form that Fortran can use
-  Matrix<Double> uvw(3, vb.uvw().nelements());
+  Matrix<double> uvw(3, vb.uvw().nelements());
   uvw=0.0;
-  Vector<Double> dphase(vb.uvw().nelements());
+  Vector<double> dphase(vb.uvw().nelements());
   dphase=0.0;
   //NEGATING to correct for an image inversion problem
-  for (Int i=startRow;i<=endRow;i++) {
-    for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+  for (int i=startRow;i<=endRow;i++) {
+    for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
     uvw(2,i)=vb.uvw()(i)(2);
   }
   rotateUVW(uvw, dphase, vb);
@@ -978,39 +979,39 @@ void rGridFT::get(VisBuffer& vb, Int row)
     return;
 
   Cube<Complex> data;
-  Cube<Int> flags;
+  Cube<int> flags;
   getInterpolateArrays(vb, data, flags);
 
 
   //    IPosition s(data.shape());
-  Int nvp=data.shape()(0);
-  Int nvc=data.shape()(1);
-  Int nvisrow=data.shape()(2);
+  int nvp=data.shape()(0);
+  int nvc=data.shape()(1);
+  int nvisrow=data.shape()(2);
     
 
   //cerr << "get flags " << min(flags) << "  " << max(flags) << endl;
   Complex *datStorage;
-  Bool isCopy;
+  bool isCopy;
   datStorage=data.getStorage(isCopy);
   
   ///
-  Cube<Int> loc(2, nvc, nvisrow);
-  Cube<Int> off(2, nvc, nRow);
+  Cube<int> loc(2, nvc, nvisrow);
+  Cube<int> off(2, nvc, nRow);
   Matrix<Complex> phasor(nvc, nRow);
-  Int csamp=gridder->cSampling();
-  Bool delphase;
-  Bool del;
+  int csamp=gridder->cSampling();
+  bool delphase;
+  bool del;
   Complex * phasorstor=phasor.getStorage(delphase);
-  const Double * visfreqstor=interpVisFreq_p.getStorage(del);
-  const Double * scalestor=uvScale.getStorage(del);
-  const Double * offsetstor=uvOffset.getStorage(del);
-  const Double* uvstor= uvw.getStorage(del);
-  Int * locstor=loc.getStorage(del);
-  Int * offstor=off.getStorage(del);
-  const Double *dpstor=dphase.getStorage(del);
+  const double * visfreqstor=interpVisFreq_p.getStorage(del);
+  const double * scalestor=uvScale.getStorage(del);
+  const double * offsetstor=uvOffset.getStorage(del);
+  const double* uvstor= uvw.getStorage(del);
+  int * locstor=loc.getStorage(del);
+  int * offstor=off.getStorage(del);
+  const double *dpstor=dphase.getStorage(del);
   //Vector<Double> f1=interpVisFreq_p.copy();
-  Int nvchan=nvc;
-  Int irow;
+  int nvchan=nvc;
+  int irow;
 #pragma omp parallel default(none) private(irow) firstprivate(visfreqstor, nvchan, scalestor, offsetstor, csamp, phasorstor, uvstor, locstor, offstor, dpstor) shared(startRow, endRow)
   {
 #pragma omp for
@@ -1022,15 +1023,15 @@ void rGridFT::get(VisBuffer& vb, Int row)
 
   }//end pragma parallel
 
-  Int rbeg=startRow+1;
-  Int rend=endRow+1;
+  int rbeg=startRow+1;
+  int rend=endRow+1;
 
 
-  Vector<Int> rowFlags(vb.nRow());
+  Vector<int> rowFlags(vb.nRow());
   rowFlags=0;
   rowFlags(vb.flagRow())=true;
   if(!usezero_p) {
-    for (Int rownr=startRow; rownr<=endRow; rownr++) {
+    for (int rownr=startRow; rownr<=endRow; rownr++) {
       if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
     }
   }
@@ -1039,23 +1040,23 @@ void rGridFT::get(VisBuffer& vb, Int row)
   //cerr <<"offset " << min(off) << "  " <<max(off) << " length " << gridder->cFunction().shape() << endl;
 
   {
-    Bool delgrid;
+    bool delgrid;
     const Complex* gridstor=griddedData.getStorage(delgrid);
-    const Double * convfuncstor=(gridder->cFunction()).getStorage(del);
+    const double * convfuncstor=(gridder->cFunction()).getStorage(del);
     
-    const Int* pmapstor=polMap.getStorage(del);
-    const Int *cmapstor=chanMap.getStorage(del);
-    Int nc=nchan;
-    Int np=npol;
-    Int nxp=nx;
-    Int nyp=ny;
-    Int csupp=gridder->cSupport()(0);
-    const Int * flagstor=flags.getStorage(del);
-    const Int * rowflagstor=rowFlags.getStorage(del);
+    const int* pmapstor=polMap.getStorage(del);
+    const int *cmapstor=chanMap.getStorage(del);
+    int nc=nchan;
+    int np=npol;
+    int nxp=nx;
+    int nyp=ny;
+    int csupp=gridder->cSupport()(0);
+    const int * flagstor=flags.getStorage(del);
+    const int * rowflagstor=rowFlags.getStorage(del);
 
 
-    Int npart=4;
-    Int ix=0;
+    int npart=4;
+    int ix=0;
 #pragma omp parallel default(none) private(ix, rbeg, rend) firstprivate(datStorage, flagstor, rowflagstor, convfuncstor, pmapstor, cmapstor, gridstor, nxp, nyp, np, nc, csamp, csupp, nvp, nvc, nvisrow, phasorstor, locstor, offstor) shared(npart)
     { 
 #pragma omp for nowait
@@ -1095,7 +1096,7 @@ void rGridFT::get(VisBuffer& vb, Int row)
 
 // Finalize the FFT to the Sky. Here we actually do the FFT and
 // return the resulting image
-ImageInterface<Complex>& rGridFT::getImage(Matrix<Float>& weights, Bool normalize) 
+ImageInterface<Complex>& rGridFT::getImage(Matrix<float>& weights, bool normalize) 
 {
   //AlwaysAssert(lattice, AipsError);
   AlwaysAssert(gridder, AipsError);
@@ -1145,8 +1146,8 @@ ImageInterface<Complex>& rGridFT::getImage(Matrix<Float>& weights, Bool normaliz
       LatticeFFT::cfft2d(*lattice,false);
 
     {
-      Int inx = lattice->shape()(0);
-      Int iny = lattice->shape()(1);
+      int inx = lattice->shape()(0);
+      int iny = lattice->shape()(1);
       Vector<Complex> correction(inx);
       correction=Complex(1.0, 0.0);
       // Do the Grid-correction
@@ -1155,17 +1156,17 @@ ImageInterface<Complex>& rGridFT::getImage(Matrix<Float>& weights, Bool normaliz
       LatticeStepper lsx(lattice->shape(), cursorShape, axisPath);
       LatticeIterator<Complex> lix(*lattice, lsx);
       for(lix.reset();!lix.atEnd();lix++) {
-	Int pol=lix.position()(2);
-	Int chan=lix.position()(3);
+	int pol=lix.position()(2);
+	int chan=lix.position()(3);
 	if(weights(pol, chan)!=0.0) {
 	  gridder->correctX1D(correction, lix.position()(1));
 	  lix.rwVectorCursor()/=correction;
 	  if(normalize) {
-	    Complex rnorm(Float(inx)*Float(iny)/weights(pol,chan));
+	    Complex rnorm(float(inx)*float(iny)/weights(pol,chan));
 	    lix.rwCursor()*=rnorm;
 	  }
 	  else {
-	    Complex rnorm(Float(inx)*Float(iny));
+	    Complex rnorm(float(inx)*float(iny));
 	    lix.rwCursor()*=rnorm;
 	  }
 	}
@@ -1190,7 +1191,7 @@ ImageInterface<Complex>& rGridFT::getImage(Matrix<Float>& weights, Bool normaliz
 }
 
 // Get weight image
-void rGridFT::getWeightImage(ImageInterface<Float>& weightImage, Matrix<Float>& weights) 
+void rGridFT::getWeightImage(ImageInterface<float>& weightImage, Matrix<float>& weights) 
 {
 
   logIO() << LogOrigin("rGridFT", "getWeightImage") << LogIO::NORMAL;
@@ -1200,29 +1201,29 @@ void rGridFT::getWeightImage(ImageInterface<Float>& weightImage, Matrix<Float>& 
 
   const IPosition latticeShape = weightImage.shape();
     
-  Int nx=latticeShape(0);
-  Int ny=latticeShape(1);
+  int nx=latticeShape(0);
+  int ny=latticeShape(1);
 
   IPosition loc(2, 0);
   IPosition cursorShape(4, nx, ny, 1, 1);
   IPosition axisPath(4, 0, 1, 2, 3);
   LatticeStepper lsx(latticeShape, cursorShape, axisPath);
-  LatticeIterator<Float> lix(weightImage, lsx);
+  LatticeIterator<float> lix(weightImage, lsx);
   for(lix.reset();!lix.atEnd();lix++) {
-    Int pol=lix.position()(2);
-    Int chan=lix.position()(3);
+    int pol=lix.position()(2);
+    int chan=lix.position()(3);
     lix.rwCursor()=weights(pol,chan);
   }
 }
 
-Bool rGridFT::toRecord(String& error,
-		       RecordInterface& outRec, Bool withImage, const String diskimage)
+bool rGridFT::toRecord(String& error,
+		       RecordInterface& outRec, bool withImage, const String diskimage)
 {
 
   
 
   // Save the current rGridFT object to an output state record
-  Bool retval = true;
+  bool retval = true;
 
   //save the base class variables
   if(!FTMachine::toRecord(error, outRec, withImage, diskimage))
@@ -1231,15 +1232,15 @@ Bool rGridFT::toRecord(String& error,
   //a call to init  will redo imagecache and gridder
   // so no need to save these
 
-  outRec.define("cachesize", Int64(cachesize));
+  outRec.define("cachesize", std::int64_t(cachesize));
   outRec.define("tilesize", tilesize);
   outRec.define("convtype", convType);
   outRec.define("uvscale", uvScale);
   outRec.define("uvoffset", uvOffset);
   outRec.define("istiled", isTiled);
   outRec.define("maxabsdata", maxAbsData);
-  Vector<Int> center_loc(4), offset_loc(4);
-  for (Int k=0; k<4 ; k++){
+  Vector<int> center_loc(4), offset_loc(4);
+  for (int k=0; k<4 ; k++){
     center_loc(k)=centerLoc(k);
     offset_loc(k)=offsetLoc(k);
   }
@@ -1251,10 +1252,10 @@ Bool rGridFT::toRecord(String& error,
   return retval;
 }
 
-Bool rGridFT::fromRecord(String& error,
+bool rGridFT::fromRecord(String& error,
 			const RecordInterface& inRec)
 {
-  Bool retval = true;
+  bool retval = true;
   if(!FTMachine::fromRecord(error, inRec))
     return false;
   gridder=0; imageCache=0; lattice=0; arrayLattice=0;
@@ -1265,10 +1266,10 @@ Bool rGridFT::fromRecord(String& error,
   inRec.get("uvoffset", uvOffset);
   inRec.get("istiled", isTiled);
   inRec.get("maxabsdata", maxAbsData);
-  Vector<Int> center_loc(4), offset_loc(4);
+  Vector<int> center_loc(4), offset_loc(4);
   inRec.get("centerloc", center_loc);
   inRec.get("offsetloc", offset_loc);
-  uInt ndim4 = 4;
+  unsigned int ndim4 = 4;
   centerLoc=IPosition(ndim4, center_loc(0), center_loc(1), center_loc(2), 
 		      center_loc(3));
   offsetLoc=IPosition(ndim4, offset_loc(0), offset_loc(1), offset_loc(2), 
@@ -1295,7 +1296,7 @@ void rGridFT::ok() {
 void rGridFT::makeImage(FTMachine::Type type, 
 		       VisSet& vs,
 		       ImageInterface<Complex>& theImage,
-		       Matrix<Float>& weight) {
+		       Matrix<float>& weight) {
 
 
   logIO() << LogOrigin("rGridFT", "makeImage") << LogIO::NORMAL;

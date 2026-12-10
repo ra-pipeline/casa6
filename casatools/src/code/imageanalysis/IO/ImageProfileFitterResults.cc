@@ -48,18 +48,18 @@ const String ImageProfileFitterResults::_CONVERGED = "converged";
 const String ImageProfileFitterResults::_SUCCEEDED = "succeeded";
 const String ImageProfileFitterResults::_VALID = "valid";
 
-const uInt ImageProfileFitterResults::_nOthers = 2;
-const uInt ImageProfileFitterResults::_gsPlane = 0;
-const uInt ImageProfileFitterResults::_lsPlane = 1;
+const unsigned int ImageProfileFitterResults::_nOthers = 2;
+const unsigned int ImageProfileFitterResults::_gsPlane = 0;
+const unsigned int ImageProfileFitterResults::_lsPlane = 1;
 
 
 ImageProfileFitterResults::ImageProfileFitterResults(
     const std::shared_ptr<LogIO> log, const CoordinateSystem& csysIm,
     const Array<std::shared_ptr<ProfileFitResults> >* const &fitters, const SpectralList& nonPolyEstimates,
-    const std::shared_ptr<const SubImage<Float> > subImage, Int polyOrder, Int fitAxis,
-    uInt nGaussSinglets, uInt nGaussMultiplets, uInt nLorentzSinglets,
-    uInt nPLPCoeffs, uInt nLTPCoeffs,
-    Bool logResults, Bool multiFit, const std::shared_ptr<LogFile> logfile,
+    const std::shared_ptr<const SubImage<float> > subImage, int polyOrder, int fitAxis,
+    unsigned int nGaussSinglets, unsigned int nGaussMultiplets, unsigned int nLorentzSinglets,
+    unsigned int nPLPCoeffs, unsigned int nLTPCoeffs,
+    bool logResults, bool multiFit, const std::shared_ptr<LogFile> logfile,
     const String& xUnit, const String& summaryHeader
 ) : _logResults(logResults), _multiFit(multiFit),
     _doVelocity(
@@ -84,19 +84,19 @@ void ImageProfileFitterResults::createResults() {
     _resultsToLog();
 }
 
-std::unique_ptr<vector<vector<Array<Double> > > > ImageProfileFitterResults::_createPCFArrays() const {
-    std::unique_ptr<vector<vector<Array<Double> > > > pcfArrays(
-        new vector<vector<Array<Double> > >(
-            NGSOLMATRICES, vector<Array<Double> >(_nGaussMultiplets+_nOthers)
+std::unique_ptr<vector<vector<Array<double> > > > ImageProfileFitterResults::_createPCFArrays() const {
+    std::unique_ptr<vector<vector<Array<double> > > > pcfArrays(
+        new vector<vector<Array<double> > >(
+            NGSOLMATRICES, vector<Array<double> >(_nGaussMultiplets+_nOthers)
         )
     );
-    uInt nSubcomps = 0;
-    uInt compCount = 0;
-    Double fNAN = casacore::doubleNaN();
+    unsigned int nSubcomps = 0;
+    unsigned int compCount = 0;
+    double fNAN = casacore::doubleNaN();
 
-    Array<Double> blank;
+    Array<double> blank;
     IPosition fShape = _fitters->shape();
-    for (uInt i=0; i<_nGaussMultiplets + _nOthers; i++) {
+    for (unsigned int i=0; i<_nGaussMultiplets + _nOthers; i++) {
         if (i == _gsPlane) {
             // gaussian singlets go in position 0
             nSubcomps = _nGaussSinglets;
@@ -119,9 +119,9 @@ std::unique_ptr<vector<vector<Array<Double> > > > ImageProfileFitterResults::_cr
         }
         IPosition blankSize(1, nSubcomps);
         blankSize.prepend(fShape);
-        blank.resize(blankSize, False);
+        blank.resize(blankSize, false);
         blank = fNAN;
-        for (uInt k=0; k<NGSOLMATRICES; k++) {
+        for (unsigned int k=0; k<NGSOLMATRICES; k++) {
             (*pcfArrays)[k][i] = blank.copy();
         }
     }
@@ -129,7 +129,7 @@ std::unique_ptr<vector<vector<Array<Double> > > > ImageProfileFitterResults::_cr
 }
 
 vector<String> ImageProfileFitterResults::logSummary(
-    uInt nProfiles, uInt nAttempted, uInt nSucceeded, uInt nConverged, uInt nValid
+    unsigned int nProfiles, unsigned int nAttempted, unsigned int nSucceeded, unsigned int nConverged, unsigned int nValid
 ) {
     vector<String> ret;
     *_log << LogOrigin(_class, __func__);
@@ -137,40 +137,40 @@ vector<String> ImageProfileFitterResults::logSummary(
     oss << "Number of profiles       = " << nProfiles;
     String str = oss.str();
     *_log << LogIO::NORMAL << str << LogIO::POST;
-    _writeLogfile(str + "\n", True, False);
+    _writeLogfile(str + "\n", true, false);
     ret.push_back(str);
     oss.str("");
     oss << "Number of fits attempted = " << nAttempted;
     str = oss.str();
     *_log << LogOrigin(_class, __func__);
     *_log << LogIO::NORMAL << str << LogIO::POST;
-    _writeLogfile(str + "\n", False, False);
+    _writeLogfile(str + "\n", false, false);
     ret.push_back(str);
     oss.str("");
     oss << "Number succeeded         = " << nSucceeded;
     str = oss.str();
     *_log << LogOrigin(_class, __func__);
     *_log << LogIO::NORMAL << str << LogIO::POST;
-    _writeLogfile(str + "\n", False, False);
+    _writeLogfile(str + "\n", false, false);
     ret.push_back(str);
     oss.str("");
     oss << "Number converged         = " << nConverged;
     str = oss.str();
     *_log << LogOrigin(_class, __func__);
     *_log << LogIO::NORMAL << str << LogIO::POST;
-    _writeLogfile(str + "\n", False, False);
+    _writeLogfile(str + "\n", false, false);
     ret.push_back(str);
     oss.str("");
     oss << "Number valid             = " << nValid << endl;
     str = oss.str();
     *_log << LogOrigin(_class, __func__);
     *_log << LogIO::NORMAL << str << LogIO::POST;
-    _writeLogfile(str + "\n", False, False);
+    _writeLogfile(str + "\n", false, false);
     ret.push_back(str);
     return ret;
 }
 
-Bool ImageProfileFitterResults::_setAxisTypes() {
+bool ImageProfileFitterResults::_setAxisTypes() {
     const CoordinateSystem& csysSub = _subImage->coordinates();
 
     const DirectionCoordinate *dcoord = csysSub.hasDirectionCoordinate()
@@ -181,27 +181,27 @@ Bool ImageProfileFitterResults::_setAxisTypes() {
     const StokesCoordinate *polcoord = csysSub.hasPolarizationCoordinate()
         ? &csysSub.stokesCoordinate() : 0;
     Vector<String> axisNames = csysSub.worldAxisNames();
-    for (uInt i=0; i<axisNames.size(); i++) {
+    for (unsigned int i=0; i<axisNames.size(); i++) {
         casacore::ToUpperCaseInPlace(axisNames[i]);
     }
-    Bool hasLat = False;
-    Bool hasLong = False;
+    bool hasLat = false;
+    bool hasLong = false;
     _axisTypes = vector<axisType>(axisNames.size(), NAXISTYPES);
-    for (uInt i=0; i<axisNames.size(); i++) {
-        if ((Int)i != _fitAxis) {
+    for (unsigned int i=0; i<axisNames.size(); i++) {
+        if ((int)i != _fitAxis) {
             if (
                 dcoord
                 && (axisNames[i].starts_with("RIG") || axisNames[i].starts_with("LONG"))
             ) {
                 _axisTypes[i] = LONGITUDE;
-                hasLat = True;
+                hasLat = true;
             }
             else if (
                 dcoord
                 && (axisNames[i].starts_with("DEC") || axisNames[i].starts_with("LAT"))
             ) {
                 _axisTypes[i] = LATITUDE;
-                hasLong = True;
+                hasLong = true;
             }
             else if (
                 spcoord
@@ -221,16 +221,16 @@ Bool ImageProfileFitterResults::_setAxisTypes() {
 }
 
 void ImageProfileFitterResults::_marshalFitResults(
-    Array<Bool>& attemptedArr, Array<Bool>& successArr,
-    Array<Bool>& convergedArr, Array<Bool>& validArr,
-    Array<String>& typeMat, Array<Int>& niterArr,
-    Array<Int>& nCompArr, std::unique_ptr<vector<vector<Array<Double> > > >& pcfArrays,
-    vector<Array<Double> >& plpArrays, vector<Array<Double> >& ltpArrays,
-    Bool returnDirection, Array<String>& directionInfo
+    Array<bool>& attemptedArr, Array<bool>& successArr,
+    Array<bool>& convergedArr, Array<bool>& validArr,
+    Array<String>& typeMat, Array<int>& niterArr,
+    Array<int>& nCompArr, std::unique_ptr<vector<vector<Array<double> > > >& pcfArrays,
+    vector<Array<double> >& plpArrays, vector<Array<double> >& ltpArrays,
+    bool returnDirection, Array<String>& directionInfo
 ) {
     IPosition inTileShape = _subImage->niceCursorShape();
     TiledLineStepper stepper (_subImage->shape(), inTileShape, _fitAxis);
-    RO_MaskedLatticeIterator<Float> inIter(*_subImage, stepper);
+    RO_MaskedLatticeIterator<float> inIter(*_subImage, stepper);
     const CoordinateSystem& csysSub = _subImage->coordinates();
     const DirectionCoordinate *dcoord = csysSub.hasDirectionCoordinate()
         ? &csysSub.directionCoordinate() : 0;
@@ -240,7 +240,7 @@ void ImageProfileFitterResults::_marshalFitResults(
     const StokesCoordinate *polcoord = csysSub.hasPolarizationCoordinate()
         ? &csysSub.stokesCoordinate() : 0;
     IPosition pixel;
-    Double increment = fabs(_fitAxisIncrement());
+    double increment = fabs(_fitAxisIncrement());
     for (
         inIter.reset();    ! inIter.atEnd(); ++inIter
     ) {
@@ -268,22 +268,22 @@ void ImageProfileFitterResults::_marshalFitResults(
 }
 
 void ImageProfileFitterResults::_processSolutions(
-    Array<String>& typeMat, Array<Int>& niterArr,
-    Array<Int>& nCompArr, const IPosition& pixel,
+    Array<String>& typeMat, Array<int>& niterArr,
+    Array<int>& nCompArr, const IPosition& pixel,
     std::shared_ptr<const ProfileFitResults> fitter,
-    std::unique_ptr<vector<vector<Array<Double> > > >& pcfArrays,
-    vector<Array<Double> >& plpArrays, vector<Array<Double> >& ltpArrays,
-    Double increment
+    std::unique_ptr<vector<vector<Array<double> > > >& pcfArrays,
+    vector<Array<double> >& plpArrays, vector<Array<double> >& ltpArrays,
+    double increment
 ) {
     // mask(pixel) = anyTrue(inIter.getMask());
-    niterArr(pixel) = (Int)fitter->getNumberIterations();
-    nCompArr(pixel) = (Int)fitter->getList().nelements();
+    niterArr(pixel) = (int)fitter->getNumberIterations();
+    nCompArr(pixel) = (int)fitter->getList().nelements();
     SpectralList solutions = fitter->getList();
-    uInt gCount = 0;
-    uInt gmCount = 0;
-    uInt lseCount = 0;
-    uInt nSolutions = solutions.nelements();
-    for (uInt i=0; i<nSolutions; i++) {
+    unsigned int gCount = 0;
+    unsigned int gmCount = 0;
+    unsigned int lseCount = 0;
+    unsigned int nSolutions = solutions.nelements();
+    for (unsigned int i=0; i<nSolutions; i++) {
         SpectralElement::Types type = solutions[i]->getType();
         IPosition tPos(1, i);
         tPos.prepend(pixel);
@@ -298,8 +298,8 @@ void ImageProfileFitterResults::_processSolutions(
             const PCFSpectralElement *pcf = dynamic_cast<
                 const PCFSpectralElement*
             >(solutions[i]);
-            uInt plane = _lsPlane;
-            uInt col = lseCount;
+            unsigned int plane = _lsPlane;
+            unsigned int col = lseCount;
             // if block because we allow case fall through
             if (type == SpectralElement::LORENTZIAN) {
                 lseCount++;
@@ -321,7 +321,7 @@ void ImageProfileFitterResults::_processSolutions(
                 const GaussianMultipletSpectralElement*
             >(solutions[i]);
             const Vector<GaussianSpectralElement> g(gm->getGaussians());
-            for (uInt k=0; k<g.size(); k++) {
+            for (unsigned int k=0; k<g.size(); k++) {
                 _insertPCF(
                     *pcfArrays, pixel, g[k], gmCount+2,
                     k, increment
@@ -332,9 +332,9 @@ void ImageProfileFitterResults::_processSolutions(
         break;
         case SpectralElement::POWERLOGPOLY:
         {
-            Vector<Double> sols = solutions[i]->get();
-            Vector<Double> errs = solutions[i]->getError();
-            for (uInt j=0; j<_nPLPCoeffs; j++) {
+            Vector<double> sols = solutions[i]->get();
+            Vector<double> errs = solutions[i]->getError();
+            for (unsigned int j=0; j<_nPLPCoeffs; j++) {
                 // here
                 IPosition arrIdx(1, j);
                 arrIdx.prepend(pixel);
@@ -347,7 +347,7 @@ void ImageProfileFitterResults::_processSolutions(
         {
             auto sols = solutions[i]->get();
             auto errs = solutions[i]->getError();
-            for (uInt j=0; j<_nLTPCoeffs; j++) {
+            for (unsigned int j=0; j<_nLTPCoeffs; j++) {
                 IPosition arrIdx(1, j);
                 arrIdx.prepend(pixel);
                 ltpArrays[SPXSOL](arrIdx) = sols[j];
@@ -368,26 +368,26 @@ void ImageProfileFitterResults::_doWorldCoords(
     Array<String>& directionInfo, const CoordinateSystem& csysSub,
     const IPosition& pixel, const DirectionCoordinate* const &dcoord,
     const SpectralCoordinate * const &spcoord,
-    const StokesCoordinate* const &polcoord, Bool returnDirection,
+    const StokesCoordinate* const &polcoord, bool returnDirection,
     const String& directionType
 ) {
-    Vector<Double> world;
+    Vector<double> world;
     if (csysSub.toWorld(world, pixel)) {
         String latitude, longitude;
-        for (uInt i=0; i<world.size(); i++) {
+        for (unsigned int i=0; i<world.size(); i++) {
             // The Coordinate::format() calls have the potential of modifying the
             // input unit so this needs to be reset at the beginning of the loop
             // rather than outside the loop
             String emptyUnit = "";
-            if ((Int)i != _fitAxis) {
+            if ((int)i != _fitAxis) {
                 if (_axisTypes[i] == LONGITUDE) {
-                    longitude = dcoord->format(emptyUnit, Coordinate::DEFAULT, world[i], 0, True, True);
+                    longitude = dcoord->format(emptyUnit, Coordinate::DEFAULT, world[i], 0, true, true);
                     IPosition x(1, LONGITUDE);
                     x.append(pixel);
                     _worldCoords(x) = longitude;
                 }
                 else if (_axisTypes[i] == LATITUDE) {
-                    latitude = dcoord->format(emptyUnit, Coordinate::DEFAULT, world[i], 1, True, True);
+                    latitude = dcoord->format(emptyUnit, Coordinate::DEFAULT, world[i], 1, true, true);
                     IPosition x(1, LATITUDE);
                     x.append(pixel);
                     _worldCoords(x) = latitude;
@@ -395,12 +395,12 @@ void ImageProfileFitterResults::_doWorldCoords(
                 else if (_axisTypes[i] == FREQUENCY) {
                     IPosition x(1, FREQUENCY);
                     x.append(pixel);
-                    _worldCoords(x) = spcoord->format(emptyUnit, Coordinate::DEFAULT, world[i], 0, True, True);
+                    _worldCoords(x) = spcoord->format(emptyUnit, Coordinate::DEFAULT, world[i], 0, true, true);
                 }
                 else if (_axisTypes[i] == POLARIZATION) {
                     IPosition x(1, POLARIZATION);
                     x.append(pixel);
-                    _worldCoords(x) = polcoord->format(emptyUnit, Coordinate::DEFAULT, world[i], 0, True, True);
+                    _worldCoords(x) = polcoord->format(emptyUnit, Coordinate::DEFAULT, world[i], 0, true, true);
                 }
             }
         }
@@ -417,7 +417,7 @@ void ImageProfileFitterResults::_doWorldCoords(
     }
 }
 
-void ImageProfileFitterResults::_writeLogfile(const String& str, Bool open, Bool close) {
+void ImageProfileFitterResults::_writeLogfile(const String& str, bool open, bool close) {
     if (_logfile.get() != 0) {
         _logfile->write(str, open, close);
     }
@@ -425,8 +425,8 @@ void ImageProfileFitterResults::_writeLogfile(const String& str, Bool open, Bool
 
 void ImageProfileFitterResults::_setResults() {
     LogOrigin logOrigin(_class, __func__);
-    Double fNAN = casacore::doubleNaN();
-    uInt nComps = _nGaussSinglets + _nGaussMultiplets + _nLorentzSinglets;
+    double fNAN = casacore::doubleNaN();
+    unsigned int nComps = _nGaussSinglets + _nGaussMultiplets + _nLorentzSinglets;
     if (_polyOrder >= 0) {
         nComps++;
     }
@@ -437,14 +437,14 @@ void ImageProfileFitterResults::_setResults() {
         nComps++;
     }
     IPosition fitterShape = _fitters->shape();
-    Array<Bool> attemptedArr(fitterShape, False);
-    Array<Bool> successArr(fitterShape, False);
-    Array<Bool> convergedArr(fitterShape, False);
-    Array<Bool> validArr(fitterShape, False);
-    IPosition wcShape(1, (Int)NAXISTYPES);
+    Array<bool> attemptedArr(fitterShape, false);
+    Array<bool> successArr(fitterShape, false);
+    Array<bool> convergedArr(fitterShape, false);
+    Array<bool> validArr(fitterShape, false);
+    IPosition wcShape(1, (int)NAXISTYPES);
     wcShape.append(fitterShape);
     _worldCoords = Array<String>(wcShape, String(""));
-    Array<Int> niterArr(fitterShape, -1);
+    Array<int> niterArr(fitterShape, -1);
     // pfcArrays. Zeroth structure (zeroth vector) index corresponds to
     // solution type (amp, center, etc). First structure (first vector)
     // index corresponds to type of component (Gaussian, Lorentzian, Gaussian
@@ -452,17 +452,17 @@ void ImageProfileFitterResults::_setResults() {
     // correspond location in the _fitters array. Final structure index
     // corresponds to the sub component number (eg for multiple singlets or
     // for gaussian multiplet components
-    std::unique_ptr<vector<vector<Array<Double> > > > pcfArrays = _createPCFArrays();
+    std::unique_ptr<vector<vector<Array<double> > > > pcfArrays = _createPCFArrays();
     IPosition bShape(1, max(_nPLPCoeffs, _nLTPCoeffs));
     bShape.prepend(fitterShape);
-    Array<Double> blank(bShape, fNAN);
+    Array<double> blank(bShape, fNAN);
     // plpArrays and ltpArrays have the solution type as the zeroth (vector)
     // index. The next n indices (the first n indices of the Array) correspond to the position in the _fitters
     // array. The final index of the structure (also the final index of the Array) corresponds to
     // the componenet number being solved for.
-    vector<Array<Double> > plpArrays(NSPXSOLMATRICES);
-    vector<Array<Double> > ltpArrays(NSPXSOLMATRICES);
-    for (uInt i=0; i<NSPXSOLMATRICES; i++) {
+    vector<Array<double> > plpArrays(NSPXSOLMATRICES);
+    vector<Array<double> > ltpArrays(NSPXSOLMATRICES);
+    for (unsigned int i=0; i<NSPXSOLMATRICES; i++) {
         // because assignmet of Arrays is by reference, which is horribly confusing
         if (_nPLPCoeffs > 0) {
             plpArrays[i] = blank.copy();
@@ -474,8 +474,8 @@ void ImageProfileFitterResults::_setResults() {
     IPosition typeShape(1, nComps);
     typeShape.prepend(fitterShape);
     Array<String> typeArr(typeShape, String("UNDEF"));
-    Array<Int> nCompArr(fitterShape, -1);
-    Bool returnDirection = _setAxisTypes();
+    Array<int> nCompArr(fitterShape, -1);
+    bool returnDirection = _setAxisTypes();
     Array<String> directionInfo(fitterShape);
     _marshalFitResults(
         attemptedArr, successArr,
@@ -498,7 +498,7 @@ void ImageProfileFitterResults::_setResults() {
     const String yUnit = _subImage->units().getName();
     _results.define("yUnit", yUnit);
     _results.define( "type", typeArr);
-    for (uInt i=0; i<_nGaussMultiplets+_nOthers; ++i) {
+    for (unsigned int i=0; i<_nGaussMultiplets+_nOthers; ++i) {
         if (i == _gsPlane && _nGaussSinglets == 0) {
             continue;
         }
@@ -536,7 +536,7 @@ void ImageProfileFitterResults::_setResults() {
     }
 }
 
-String ImageProfileFitterResults::_getTag(const uInt i) const {
+String ImageProfileFitterResults::_getTag(const unsigned int i) const {
     return i == _gsPlane
         ? "gs"
         : i == _lsPlane
@@ -545,10 +545,10 @@ String ImageProfileFitterResults::_getTag(const uInt i) const {
 }
 
 void ImageProfileFitterResults::_insertPCF(
-    vector<vector<Array<Double> > >& pcfArrays,
+    vector<vector<Array<double> > >& pcfArrays,
     const IPosition& pixel, const PCFSpectralElement& pcf,
-    const uInt idx, const uInt col,
-    const Double increment
+    const unsigned int idx, const unsigned int col,
+    const double increment
 ) const {
     IPosition x = pixel;
     x.append(IPosition(1, col));
@@ -562,16 +562,16 @@ void ImageProfileFitterResults::_insertPCF(
     pcfArrays[INTEGRALERR][idx](x) = pcf.getIntegralErr() * increment;
 }
 
-Array<Bool> ImageProfileFitterResults::_replicateMask(
-    const Array<Bool>& array, Int n
+Array<bool> ImageProfileFitterResults::_replicateMask(
+    const Array<bool>& array, int n
 ) {
-    uInt axis = array.ndim() - 1;
+    unsigned int axis = array.ndim() - 1;
     IPosition newShape = array.shape();
     newShape[axis] = n;
-    Array<Bool> extended(newShape);
+    Array<bool> extended(newShape);
     IPosition begin(newShape.size(), 0);
     IPosition end = newShape - 1;
-    for (Int j=0; j<n; j++) {
+    for (int j=0; j<n; j++) {
         begin[axis] = j;
         end[axis] = j;
         extended(begin, end) = array;
@@ -579,8 +579,8 @@ Array<Bool> ImageProfileFitterResults::_replicateMask(
     return extended;
 }
 
-void ImageProfileFitterResults::writeImages(Bool someConverged) const {
-    Bool writeSolutionImages = (
+void ImageProfileFitterResults::writeImages(bool someConverged) const {
+    bool writeSolutionImages = (
         ! _centerName.empty() || ! _centerErrName.empty()
         || ! _fwhmName.empty() || ! _fwhmErrName.empty()
         || ! _ampName.empty() || ! _ampErrName.empty()
@@ -606,19 +606,19 @@ void ImageProfileFitterResults::writeImages(Bool someConverged) const {
         else {
             if (someConverged) {
                 IPosition axes(1, _fitAxis);
-                ImageCollapser<Float> collapser(
-                    _subImage, axes, False, ImageCollapserData::ZERO, String(""), False
+                ImageCollapser<float> collapser(
+                    _subImage, axes, false, ImageCollapserData::ZERO, String(""), false
                 );
-                std::shared_ptr<TempImage<Float> > tmp (std::dynamic_pointer_cast<TempImage<Float> >(
+                std::shared_ptr<TempImage<float> > tmp (std::dynamic_pointer_cast<TempImage<float> >(
                     collapser.collapse()
                 ));
                 ThrowIf(! tmp, "Unable to perform dynamic cast");
-                std::shared_ptr<TempImage<Float> > myTemplate(tmp);
+                std::shared_ptr<TempImage<float> > myTemplate(tmp);
                 const String yUnit = _subImage->units().getName();
-                Array<Bool>    mask(_fitters->shape(), False);
+                Array<bool>    mask(_fitters->shape(), false);
                 IPosition inTileShape = _subImage->niceCursorShape();
                 TiledLineStepper stepper (_subImage->shape(), inTileShape, _fitAxis);
-                RO_MaskedLatticeIterator<Float> inIter(*_subImage, stepper);
+                RO_MaskedLatticeIterator<float> inIter(*_subImage, stepper);
                 for (
                     inIter.reset();    ! inIter.atEnd(); ++inIter
                 ) {
@@ -636,7 +636,7 @@ void ImageProfileFitterResults::writeImages(Bool someConverged) const {
 
 void ImageProfileFitterResults::_writeImages(
     const CoordinateSystem& xcsys,
-    const Array<Bool>& mask, const String& yUnit
+    const Array<bool>& mask, const String& yUnit
 ) const {
     map<String, String> mymap;
     map<String, String> unitmap;
@@ -656,7 +656,7 @@ void ImageProfileFitterResults::_writeImages(
     unitmap["ampErr"] = yUnit;
     unitmap["integral"] = _xUnit + "." + yUnit;
     unitmap["integralErr"] = _xUnit + "." + yUnit;
-    for (uInt i=0; i<_nGaussMultiplets+_nOthers; i++) {
+    for (unsigned int i=0; i<_nGaussMultiplets+_nOthers; i++) {
         if (i == _gsPlane && _nGaussSinglets == 0) {
             continue;
         }
@@ -726,12 +726,12 @@ Bool ImageProfileFitterResults::_inVelocitySpace() const {
 }
 */
 
-Double ImageProfileFitterResults::_fitAxisIncrement() const {
+double ImageProfileFitterResults::_fitAxisIncrement() const {
     if (_doVelocity) {
-        Vector<Double> pixels(2);
+        Vector<double> pixels(2);
         pixels[0] = 0;
         pixels[1] = 1;
-        Vector<Double> velocities(2);
+        Vector<double> velocities(2);
         _subImage->coordinates().spectralCoordinate().pixelToVelocity(
             velocities, pixels
         );
@@ -742,27 +742,27 @@ Double ImageProfileFitterResults::_fitAxisIncrement() const {
     }
 }
 
-const Vector<Double> ImageProfileFitterResults::getPixelCenter(uint index) const {
-    Vector<Double> pos;
+const Vector<double> ImageProfileFitterResults::getPixelCenter(uint index) const {
+    Vector<double> pos;
     if ( index < _pixelPositions.size()) {
         pos = _pixelPositions[index];
     }
     return pos;
 }
 
-Double ImageProfileFitterResults::_centerWorld(
+double ImageProfileFitterResults::_centerWorld(
     const PCFSpectralElement& solution, const IPosition& imPos
 ) const {
-    Vector<Double> pixel(imPos.size());
-    for (uInt i=0; i<pixel.size(); i++) {
+    Vector<double> pixel(imPos.size());
+    for (unsigned int i=0; i<pixel.size(); i++) {
         pixel[i] = imPos[i];
     }
-    Vector<Double> world(pixel.size());
+    Vector<double> world(pixel.size());
     // in pixels here
     pixel[_fitAxis] = solution.getCenter();
     _subImage->coordinates().toWorld(world, pixel);
     if (_doVelocity) {
-        Double velocity;
+        double velocity;
         _subImage->coordinates().spectralCoordinate().frequencyToVelocity(velocity, world(_fitAxis));
         return velocity;
     }
@@ -791,9 +791,9 @@ void ImageProfileFitterResults::_resultsToLog() {
         summary << "       --- number of Gaussian singlets: " << _nGaussSinglets << endl;
         summary << "       --- number of Gaussian multiplets: " << _nGaussMultiplets << endl;
         if (_nGaussMultiplets > 0) {
-            for (uInt i=0; i<_nGaussMultiplets; i++) {
-                Array<Double> amp = _results.asRecord("gm" + casacore::String(casacore::ValueToString(i))).asArrayDouble(AMP);
-                uInt n = amp.shape()[amp.ndim()-1];
+            for (unsigned int i=0; i<_nGaussMultiplets; i++) {
+                Array<double> amp = _results.asRecord("gm" + casacore::String(casacore::ValueToString(i))).asArrayDouble(AMP);
+                unsigned int n = amp.shape()[amp.ndim()-1];
                 summary << "           --- number of components in Gaussian multiplet "
                     << i << ": " << n << endl;
             }
@@ -814,32 +814,32 @@ void ImageProfileFitterResults::_resultsToLog() {
     if (_logResults) {
         *_log << LogIO::NORMAL << summary.str() << LogIO::POST;
     }
-    _writeLogfile(summary.str(), False, False);
+    _writeLogfile(summary.str(), false, false);
     IPosition inTileShape = _subImage->niceCursorShape();
     TiledLineStepper stepper (_subImage->shape(), inTileShape, _fitAxis);
-    RO_MaskedLatticeIterator<Float> inIter(*_subImage, stepper);
+    RO_MaskedLatticeIterator<float> inIter(*_subImage, stepper);
     CoordinateSystem csysSub = _subImage->coordinates();
-    Vector<Double> worldStart;
+    Vector<double> worldStart;
     ThrowIf(
         ! csysSub.toWorld(worldStart, inIter.position()),
         csysSub.errorMessage()
     );
-    Vector<Double> pixStart;
+    Vector<double> pixStart;
     ThrowIf(
         ! _csysIm.toPixel(pixStart, worldStart),
         _csysIm.errorMessage()
     );
     if (_multiFit) {
-        for (uInt i=0; i<pixStart.size(); i++) {
-            pixStart[i] = (Int)std::floor( pixStart[i] + 0.5);
+        for (unsigned int i=0; i<pixStart.size(); i++) {
+            pixStart[i] = (int)std::floor( pixStart[i] + 0.5);
         }
     }
-    Vector<Double> imPix(pixStart.size());
-    Vector<Double> world;
+    Vector<double> imPix(pixStart.size());
+    Vector<double> world;
     IPosition subimPos;
     SpectralList solutions;
     String axisUnit = _csysIm.worldAxisUnits()[_fitAxis];
-    Int pixPrecision = _multiFit ? 0 : 3;
+    int pixPrecision = _multiFit ? 0 : 3;
     _pixelPositions.resize( _fitters->size());
     uint index = 0;
     for (
@@ -853,12 +853,12 @@ void ImageProfileFitterResults::_resultsToLog() {
             continue;
         }
         summary.str("");
-        Int basePrecision = summary.precision(1);
+        int basePrecision = summary.precision(1);
         summary.precision(basePrecision);
         if (csysSub.toWorld(world, subimPos)) {
             summary << "Fit   :" << endl;
-            for (uInt i=0; i<world.size(); i++) {
-                if ((Int)i != _fitAxis) {
+            for (unsigned int i=0; i<world.size(); i++) {
+                if ((int)i != _fitAxis) {
                     IPosition x(1, _axisTypes[i]);
                     x.append(subimPos);
                     if (_axisTypes[i] == LONGITUDE) {
@@ -882,14 +882,14 @@ void ImageProfileFitterResults::_resultsToLog() {
         else {
             ThrowCc(csysSub.errorMessage());
         }
-        for (uInt i=0; i<pixStart.size(); i++) {
+        for (unsigned int i=0; i<pixStart.size(); i++) {
             imPix[i] = pixStart[i] + subimPos[i];
         }
         _pixelPositions[index] = imPix;
         summary.setf(ios::fixed);
         summary << setprecision(pixPrecision) << "    Pixel        : [";
-        for (uInt i=0; i<imPix.size(); i++) {
-            if (i == (uInt)_fitAxis) {
+        for (unsigned int i=0; i<imPix.size(); i++) {
+            if (i == (unsigned int)_fitAxis) {
                 summary << " *";
             }
             else {
@@ -901,7 +901,7 @@ void ImageProfileFitterResults::_resultsToLog() {
         }
         summary << "]" << setprecision(basePrecision) << endl;
         summary.unsetf(ios::fixed);
-        Bool attempted = fitter->getList().nelements() > 0;
+        bool attempted = fitter->getList().nelements() > 0;
         summary << "    Attempted    : "
             << (attempted ? "YES" : "NO") << endl;
         if (attempted) {
@@ -913,7 +913,7 @@ void ImageProfileFitterResults::_resultsToLog() {
                 summary << "    Valid        : " << valid << endl;
                 if (fitter->isValid()) {
                     solutions = fitter->getList();
-                    for (uInt i=0; i<solutions.nelements(); i++) {
+                    for (unsigned int i=0; i<solutions.nelements(); i++) {
                         SpectralElement::Types type = solutions[i]->getType();
                         if (solutions.nelements() > 1) {
                             summary << "    Results for component " << i << ":" << endl;
@@ -972,7 +972,7 @@ void ImageProfileFitterResults::_resultsToLog() {
         if (_logResults) {
             *_log << LogIO::NORMAL << summary.str() << endl << LogIO::POST;
         }
-        _writeLogfile(summary.str(), False, False);
+        _writeLogfile(summary.str(), false, false);
     }
     if (_logfile.get() != 0) {
         _logfile->close();
@@ -980,8 +980,8 @@ void ImageProfileFitterResults::_resultsToLog() {
 }
 
 String ImageProfileFitterResults::_elementToString(
-    const Double value, const Double error,
-    const String& unit, Bool isFixed
+    const double value, const double error,
+    const String& unit, bool isFixed
 ) const {
     Unit myUnit(unit);
     Vector<String> unitPrefix;
@@ -995,7 +995,7 @@ String ImageProfileFitterResults::_elementToString(
         angUnits[2] = "arcsec";
         angUnits[3] = "marcsec";
         angUnits[4] = "uarcsec";
-        for (uInt i=0; i<angUnits.size(); i++) {
+        for (unsigned int i=0; i<angUnits.size(); i++) {
             outUnit = angUnits[i];
             if (fabs(qVal.getValue(outUnit)) > 1) {
                 qVal.convert(outUnit);
@@ -1033,11 +1033,11 @@ String ImageProfileFitterResults::_elementToString(
             }
         }
     }
-    Vector<Double> valErr(2);
+    Vector<double> valErr(2);
     valErr[0] = qVal.getValue();
     valErr[1] = qErr.getValue();
 
-    uInt precision = precisionForValueErrorPairs(valErr, Vector<Double>());
+    unsigned int precision = precisionForValueErrorPairs(valErr, Vector<double>());
     std::ostringstream out;
     out << std::fixed << setprecision(precision);
     out << qVal.getValue();
@@ -1053,13 +1053,13 @@ String ImageProfileFitterResults::_elementToString(
 
 String ImageProfileFitterResults::_pcfToString(
     const PCFSpectralElement *const &pcf, const CoordinateSystem& csys,
-    const Vector<Double>& world, const IPosition& imPos,
-    const Bool showTypeString, const String& indent
+    const Vector<double>& world, const IPosition& imPos,
+    const bool showTypeString, const String& indent
 ) const {
-    Vector<Double> myWorld = world;
+    Vector<double> myWorld = world;
     String yUnit = _subImage->units().getName();
     std::ostringstream summary;
-    Vector<Bool> fixed = pcf->fixed();
+    Vector<bool> fixed = pcf->fixed();
     if (showTypeString) {
         summary << indent << "        Type     : "
             << SpectralElement::fromType(pcf->getType()) << endl;
@@ -1068,47 +1068,47 @@ String ImageProfileFitterResults::_pcfToString(
         << _elementToString(
             pcf->getAmpl(), pcf->getAmplErr(), yUnit, fixed[0]
         ) << endl;
-    Double center = _centerWorld(
+    double center = _centerWorld(
         *pcf, imPos
     );
 
-    Double increment = fabs(_fitAxisIncrement());
+    double increment = fabs(_fitAxisIncrement());
 
-    Double centerErr = pcf->getCenterErr() * increment;
-    Double fwhm = pcf->getFWHM() * increment;
-    Double fwhmErr = pcf->getFWHMErr() * increment;
+    double centerErr = pcf->getCenterErr() * increment;
+    double fwhm = pcf->getFWHM() * increment;
+    double fwhmErr = pcf->getFWHMErr() * increment;
 
-    Double pCenter = 0;
-    Double pCenterErr = 0;
-    Double pFWHM = 0;
-    Double pFWHMErr = 0;
-    Int specCoordIndex = csys.findCoordinate(Coordinate::SPECTRAL);
-    Bool convertedCenterToPix = True;
-    Bool convertedFWHMToPix = True;
+    double pCenter = 0;
+    double pCenterErr = 0;
+    double pFWHM = 0;
+    double pFWHMErr = 0;
+    int specCoordIndex = csys.findCoordinate(Coordinate::SPECTRAL);
+    bool convertedCenterToPix = true;
+    bool convertedFWHMToPix = true;
     if (_doVelocity) {
         if (csys.spectralCoordinate(specCoordIndex).velocityToPixel(pCenter, center)) {
-            Double nextVel;
+            double nextVel;
             csys.spectralCoordinate(specCoordIndex).pixelToVelocity(nextVel, pCenter+1);
-            Double velInc = fabs(center - nextVel);
+            double velInc = fabs(center - nextVel);
             pCenterErr = centerErr/velInc;
             pFWHM = abs(fwhm/velInc);
             pFWHMErr = abs(fwhmErr/velInc);
         }
         else {
-            convertedCenterToPix = False;
-            convertedFWHMToPix = False;
+            convertedCenterToPix = false;
+            convertedFWHMToPix = false;
         }
     }
     else {
-        Vector<Double> pixel(myWorld.size());
+        Vector<double> pixel(myWorld.size());
         myWorld[_fitAxis] = center;
-        Double delta = csys.increment()[_fitAxis];
+        double delta = csys.increment()[_fitAxis];
         if (csys.toPixel(pixel, myWorld)) {
             pCenter = pixel[_fitAxis];
             pCenterErr = abs(centerErr/delta);
         }
         else {
-            convertedCenterToPix = False;
+            convertedCenterToPix = false;
         }
         pFWHM = abs(fwhm/delta);
         pFWHMErr = abs(fwhmErr/delta);
@@ -1139,8 +1139,8 @@ String ImageProfileFitterResults::_pcfToString(
     else {
         summary << indent << "                  Could not convert FWHM to pixel" << endl;
     }
-    Double integral = pcf->getIntegral()*increment;
-    Double integralErr = pcf->getIntegralErr()*increment;
+    double integral = pcf->getIntegral()*increment;
+    double integralErr = pcf->getIntegralErr()*increment;
     String integUnit = (Quantity(1.0 ,yUnit)*Quantity(1.0, _xUnit)).getUnit();
     summary << indent << "        Integral : "
         << _elementToString(integral, integralErr, integUnit, fixed[0] && fixed[2])
@@ -1156,16 +1156,16 @@ String ImageProfileFitterResults::_pcfToString(
 String ImageProfileFitterResults::_gaussianMultipletToString(
     const GaussianMultipletSpectralElement& gm,
     const CoordinateSystem& csys,
-    const Vector<Double>& world, const IPosition& imPos
+    const Vector<double>& world, const IPosition& imPos
 ) const {
     Vector<GaussianSpectralElement> g(gm.getGaussians());
     std::ostringstream summary;
     summary << "        Type     : GAUSSIAN MULTIPLET" << endl;
-    for (uInt i=0; i<g.size(); i++) {
+    for (unsigned int i=0; i<g.size(); i++) {
         summary << "        Results for subcomponent "
             << i << ":" << endl;
         summary
-            << _pcfToString(&g[i], csys, world, imPos, False, "    ")
+            << _pcfToString(&g[i], csys, world, imPos, false, "    ")
             << endl;
     }
     return summary.str();
@@ -1173,15 +1173,15 @@ String ImageProfileFitterResults::_gaussianMultipletToString(
 
 String ImageProfileFitterResults::_polynomialToString(
     const PolynomialSpectralElement& poly, const CoordinateSystem& csys,
-    const Vector<Double>& imPix, const Vector<Double>& world
+    const Vector<double>& imPix, const Vector<double>& world
 ) const {
     std::ostringstream summary;
     summary << "        Type: POLYNOMIAL" << endl;
-    Vector<Double> parms, errs;
+    Vector<double> parms, errs;
     poly.get(parms);
     poly.getError(errs);
-    uInt n = parms.size();
-    for (uInt j=0; j<n; j++) {
+    unsigned int n = parms.size();
+    for (unsigned int j=0; j<n; j++) {
         String unit = _subImage->units().getName();
         if (j > 0) {
             if (j == 1) {
@@ -1195,32 +1195,32 @@ String ImageProfileFitterResults::_polynomialToString(
             << _elementToString(parms[j], errs[j], unit, false) << endl;
     }
     // coefficients in pixel coordinates
-    Double x0;
-    Double deltaX = _fitAxisIncrement();
+    double x0;
+    double deltaX = _fitAxisIncrement();
     if (_doVelocity) {
         csys.spectralCoordinate().pixelToVelocity(x0, 0);
     }
     else {
-        Vector<Double> p0 = imPix;
+        Vector<double> p0 = imPix;
         p0[_fitAxis] = 0;
-        Vector<Double> world0 = world;
+        Vector<double> world0 = world;
         csys.toWorld(world0, p0);
         x0 = world0[_fitAxis];
        // deltaX = csys.increment()[_fitAxis];
     }
-    Vector<Double> pCoeff(n, 0);
-    Vector<Double> pCoeffErr(n, 0);
-    for (uInt j=0; j<n; j++) {
-        Double sumsq = 0;
-        for (uInt k=j; k<n; k++) {
-            Double multiplier = Combinatorics::choose(k, k-j)
-				* casacore::pow(x0, Float(k - j))
-				* casacore::pow(1/deltaX, Float(k));
+    Vector<double> pCoeff(n, 0);
+    Vector<double> pCoeffErr(n, 0);
+    for (unsigned int j=0; j<n; j++) {
+        double sumsq = 0;
+        for (unsigned int k=j; k<n; k++) {
+            double multiplier = Combinatorics::choose(k, k-j)
+				* casacore::pow(x0, float(k - j))
+				* casacore::pow(1/deltaX, float(k));
             if ((k-j) % 2 == 1) {
                 multiplier *= -1;
             }
             pCoeff[j] += multiplier * parms[k];
-            Double errCoeff = multiplier * errs[k];
+            double errCoeff = multiplier * errs[k];
             sumsq += errCoeff * errCoeff;
         }
         pCoeffErr[j] = casacore::sqrt(sumsq);
@@ -1246,8 +1246,8 @@ String ImageProfileFitterResults::_powerLogPolyToString(
     std::ostringstream summary;
     summary << "    Type         : POWER LOGARITHMIC POLYNOMIAL" << endl;
     summary << "    Function     : c0*(x/D)**(c1";
-    uInt nElements = plp.get().size();
-    for (uInt i=2; i<nElements; i++) {
+    unsigned int nElements = plp.get().size();
+    for (unsigned int i=2; i<nElements; i++) {
         summary << " + c" << i << "*ln(x/D)";
         if (i > 2) {
             summary << "**" << (i - 1);
@@ -1255,11 +1255,11 @@ String ImageProfileFitterResults::_powerLogPolyToString(
     }
     summary << ")" << endl;
     summary << "    D            : " << _plpDivisor << endl;
-    Vector<Double> parms = plp.get();
-    Vector<Double> errs = plp.getError();
-    Vector<Bool> fixed = plp.fixed();
+    Vector<double> parms = plp.get();
+    Vector<double> errs = plp.getError();
+    Vector<bool> fixed = plp.fixed();
 
-    for (uInt j=0; j<parms.size(); j++) {
+    for (unsigned int j=0; j<parms.size(); j++) {
         summary << "    c" << j << "           : "
             << _elementToString(parms[j], errs[j], "", fixed[j]) << endl;
     }
@@ -1272,8 +1272,8 @@ String ImageProfileFitterResults::_logTransPolyToString(
     std::ostringstream summary;
     summary << "    Type         : LOGARITHMIC TRANSFORMED POLYNOMIAL" << endl;
     summary << "    Function     : ln(y) = c0";
-    uInt nElements = ltp.get().size();
-    for (uInt i=1; i<nElements; i++) {
+    unsigned int nElements = ltp.get().size();
+    for (unsigned int i=1; i<nElements; i++) {
         summary << " + c" << i << "*ln(x/D)";
         if (i > 2) {
             summary << "**" << i;
@@ -1281,11 +1281,11 @@ String ImageProfileFitterResults::_logTransPolyToString(
     }
     summary << ")" << endl;
     summary << "    D            : " << _plpDivisor << endl;
-    Vector<Double> parms = ltp.get();
-    Vector<Double> errs = ltp.getError();
-    Vector<Bool> fixed = ltp.fixed();
+    Vector<double> parms = ltp.get();
+    Vector<double> errs = ltp.getError();
+    Vector<bool> fixed = ltp.fixed();
 
-    for (uInt j=0; j<parms.size(); j++) {
+    for (unsigned int j=0; j<parms.size(); j++) {
         summary << "    c" << j << "           : "
             << _elementToString(parms[j], errs[j], "", fixed[j]) << endl;
     }
@@ -1294,48 +1294,48 @@ String ImageProfileFitterResults::_logTransPolyToString(
 
 void ImageProfileFitterResults::_makeSolutionImages(
     const String& name, const CoordinateSystem& csys,
-    const Array<Double>& values, const String& unit,
-    const Array<Bool>& mask
+    const Array<double>& values, const String& unit,
+    const Array<bool>& mask
 ) {
     auto valuesShape = values.shape();
-    Vector<Float> dataCopy(values.size());
-    Vector<Double>::const_iterator iter;
+    Vector<float> dataCopy(values.size());
+    Vector<double>::const_iterator iter;
     // isNaN(Array<Double>&) works, isNaN(Array<Float>&) gives spurious results
-    Array<Bool> nanInfMask = ! (isNaN(values) || isInf(values));
-    Vector<Float>::iterator jiter = dataCopy.begin();
+    Array<bool> nanInfMask = ! (isNaN(values) || isInf(values));
+    Vector<float>::iterator jiter = dataCopy.begin();
     for (iter=values.begin(); iter!=values.end(); ++iter, ++jiter) {
-        *jiter = (Float)*iter;
+        *jiter = (float)*iter;
     }
     auto dc = dataCopy.reform(valuesShape);
-    uInt nImages = valuesShape.last();
+    unsigned int nImages = valuesShape.last();
     auto imageShape = valuesShape.getFirst(valuesShape.size() - 1);
     IPosition start(values.ndim(), 0);
     IPosition end = valuesShape - 1;
     end[end.size() - 1] = 0;
-    for (uInt i=0; i<nImages; ++i) {
+    for (unsigned int i=0; i<nImages; ++i) {
         auto myname = nImages == 0
             ? name
             : name + "_" + casacore::String(casacore::ValueToString(i));
-        PagedImage<Float> image(imageShape, csys, myname);
+        PagedImage<float> image(imageShape, csys, myname);
         start[start.size() - 1] = i;
         end[end.size() - 1] = i;
         auto imageVals = dc(start, end);
-        Array<Double> doubleValues = values(start, end);
+        Array<double> doubleValues = values(start, end);
         // isNaN(Array<Double>&) works, isNaN(Array<Float>&) gives spurious results
         // Its important to use isInf on the float values not the double values
-        Array<Bool> nanInfMask = ! (isNaN(doubleValues) || isInf(imageVals));
+        Array<bool> nanInfMask = ! (isNaN(doubleValues) || isInf(imageVals));
         // remove the last axis
         imageVals.removeDegenerate(values.ndim() -1);
         image.put(imageVals);
         nanInfMask.removeDegenerate(values.ndim() -1);
-        Bool hasPixMask = ! allTrue(mask);
-        Bool hasNanMask = ! allTrue(nanInfMask);
+        bool hasPixMask = ! allTrue(mask);
+        bool hasNanMask = ! allTrue(nanInfMask);
         if (hasNanMask || hasPixMask) {
-            Array<Bool> resMask(imageShape);
+            Array<bool> resMask(imageShape);
             String maskName = image.makeUniqueRegionName(
                 String("mask"), 0
             );
-            image.makeMask(maskName, True, True, False);
+            image.makeMask(maskName, true, true, false);
             if (hasPixMask) {
                 resMask = mask;
                 if (hasNanMask) {

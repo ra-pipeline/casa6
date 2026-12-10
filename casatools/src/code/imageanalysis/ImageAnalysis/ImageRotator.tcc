@@ -40,7 +40,7 @@ template <class T> const String ImageRotator<T>::CLASS_NAME = "ImageRotator";
 
 template <class T> ImageRotator<T>::ImageRotator(
 	const SPCIIT image, const Record *const &regionPtr,
-    const String& mask,const String& outname, Bool overwrite
+    const String& mask,const String& outname, bool overwrite
 ) : ImageTask<T>(image, "", regionPtr, "", "", "", mask, outname, overwrite) {
 	this->_construct(true);
 }
@@ -62,7 +62,7 @@ template <class T> SPIIT ImageRotator<T>::rotate() {
     auto cSysTo = cSysFrom;
     // We automatically find a DirectionCoordinate or LInearCoordinate
     // These must hold *only* 2 axes at this point (restriction in ImageRegrid)
-    Vector<Int> pixelAxes;
+    Vector<int> pixelAxes;
     if (cSysTo.hasDirectionCoordinate()) {
         auto index = cSysTo.directionCoordinateNumber();
         pixelAxes = cSysTo.pixelAxes(index);
@@ -71,7 +71,7 @@ template <class T> SPIIT ImageRotator<T>::rotate() {
                 cSysTo.directionCoordinate().rotate(_angle)
             )
         );
-        cSysTo.replaceCoordinate(*dc, (uInt)index);
+        cSysTo.replaceCoordinate(*dc, (unsigned int)index);
         *this->_getLog() << "Rotating DirectionCoordinate holding axes "
             << pixelAxes << LogIO::POST;
     }
@@ -87,7 +87,7 @@ template <class T> SPIIT ImageRotator<T>::rotate() {
                 cSysTo.linearCoordinate(index).rotate(_angle)
             )
         );
-        cSysTo.replaceCoordinate(*lc, (uInt)index);
+        cSysTo.replaceCoordinate(*lc, (unsigned int)index);
     }
     else {
         ThrowCc(

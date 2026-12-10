@@ -75,15 +75,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   void SDAlgorithmBase::deconvolve( SIMinorCycleController &loopcontrols, 
 				    std::shared_ptr<SIImageStore> &imagestore,
-				    Int deconvolverid,
-                                    Bool isautomasking, Bool fastnoise, Record robuststats, bool fullsummary)
+				    int deconvolverid,
+                                    bool isautomasking, bool fastnoise, Record robuststats, bool fullsummary)
   {
     LogIO os( LogOrigin("SDAlgorithmBase","deconvolve",WHERE) );
 
     // Make a list of Slicers.
     //partitionImages( imagestore );
 
-    Int nSubChans, nSubPols;
+    int nSubChans, nSubPols;
     queryDesiredShape(nSubChans, nSubPols, imagestore->getShape());
 
     //    cout << "Check imstore from deconvolver : " << endl;
@@ -106,33 +106,33 @@ namespace casa { //# NAMESPACE CASA - BEGIN
        << ", Gain=" << loopcontrols.getLoopGain()
        << LogIO::POST;
 
-    Float itsPBMask = loopcontrols.getPBMask();
-    Int cycleStartIteration = loopcontrols.getIterDone();
+    float itsPBMask = loopcontrols.getPBMask();
+    int cycleStartIteration = loopcontrols.getIterDone();
 
-    Float maxResidualAcrossPlanes=0.0; Int maxResChan=0,maxResPol=0;
-    Float totalFluxAcrossPlanes=0.0;
+    float maxResidualAcrossPlanes=0.0; int maxResChan=0,maxResPol=0;
+    float totalFluxAcrossPlanes=0.0;
 
-    for( Int chanid=0; chanid<nSubChans;chanid++)
+    for( int chanid=0; chanid<nSubChans;chanid++)
       {
-	for( Int polid=0; polid<nSubPols; polid++)
+	for( int polid=0; polid<nSubPols; polid++)
 	  {
 	    //	    itsImages = imagestore->getSubImageStoreOld( chanid, onechan, polid, onepol );
 	    itsImages = imagestore->getSubImageStore( 0, 1, chanid, nSubChans, polid, nSubPols );
 
-	    Int startiteration = loopcontrols.getIterDone(); // TODO : CAS-8767 key off subimage index
-	    Float peakresidual=0.0, peakresidualnomask=0.0;
-	    Float modelflux=0.0;
-	    Int iterdone=0;
+	    int startiteration = loopcontrols.getIterDone(); // TODO : CAS-8767 key off subimage index
+	    float peakresidual=0.0, peakresidualnomask=0.0;
+	    float modelflux=0.0;
+	    int iterdone=0;
 
 	    ///itsMaskHandler.resetMask( itsImages ); //, (loopcontrols.getCycleThreshold()/peakresidual) );
-	    Int stopCode=0;
+	    int stopCode=0;
 
-	    Float startpeakresidual = 0.0, startpeakresidualnomask = 0.0;
-	    Float startmodelflux = 0.0;
-            Array<Double> robustrms;
+	    float startpeakresidual = 0.0, startpeakresidualnomask = 0.0;
+	    float startmodelflux = 0.0;
+            Array<double> robustrms;
 
-	    Float masksum = itsImages->getMaskSum();
-	    Bool validMask = ( masksum > 0 );
+	    float masksum = itsImages->getMaskSum();
+	    bool validMask = ( masksum > 0 );
 
 	    peakresidualnomask = itsImages->getPeakResidual();
 	    if( validMask ) peakresidual = itsImages->getPeakResidualWithinMask();
@@ -145,37 +145,37 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    startmodelflux = modelflux;
 
             //Float nsigma = 150.0; // will set by user, fixed for 3sigma for now.
-            Float nsigma = loopcontrols.getNsigma();
+            float nsigma = loopcontrols.getNsigma();
             //os<<"robustrms nelements="<<robustrms.nelements()<<LogIO::POST;
-            Float nsigmathresh; 
+            float nsigmathresh; 
             if (robustrms.nelements()==0) {
               nsigmathresh = 0.0; 
             } else{
-              nsigmathresh = nsigma * (Float)robustrms(IPosition(1,0)); 
+              nsigmathresh = nsigma * (float)robustrms(IPosition(1,0)); 
             }
               
-            Float thresholdtouse;
+            float thresholdtouse;
             if (nsigma>0.0) {
               // returns as an Array but itsImages is already single plane so 
               // the return rms contains only a single element
-              Array<Double> medians;
+              Array<double> medians;
               //os<<"robuststats rec size="<<robuststats.nfields()<<LogIO::POST;
-              Bool statsexists = false;
+              bool statsexists = false;
               IPosition statsindex;
               if (robuststats.nfields()) {
                 // use existing stats
                 if (robuststats.isDefined("robustrms")) {
                   robuststats.get(RecordFieldId("robustrms"), robustrms);
                   robuststats.get(RecordFieldId("median"), medians);
-                  statsexists=True;
+                  statsexists=true;
 		  
                 }
                 else if(robuststats.isDefined("medabsdevmed")) {
-                  Array<Double> mads;
+                  Array<double> mads;
                   robuststats.get(RecordFieldId("medabsdevmed"), mads);
                   robuststats.get(RecordFieldId("median"), medians);
                   robustrms = mads * 1.4826; // convert to rms
-                  statsexists=True;
+                  statsexists=true;
 		  
                 }
                 //statsindex=IPosition(1,chanid); // this only support for npol =1, need to fix this
@@ -184,7 +184,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		else if((robustrms.shape().nelements() ==1) && (robustrms.shape()[0] > chanid))
 		  statsindex=IPosition(1,chanid);
 		else ///no idea what got passed in the record
-		  statsexists=False;
+		  statsexists=false;
 		
               }
               if (statsexists) {
@@ -196,10 +196,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               }
               if (isautomasking) { // new threshold defination 
                 //nsigmathresh = (Float)medians(IPosition(1,0)) + nsigma * (Float)robustrms(IPosition(1,0));
-                nsigmathresh = (Float)medians(statsindex) + nsigma * (Float)robustrms(statsindex);
+                nsigmathresh = (float)medians(statsindex) + nsigma * (float)robustrms(statsindex);
               }
               else {
-                nsigmathresh = nsigma * (Float)robustrms(statsindex);
+                nsigmathresh = nsigma * (float)robustrms(statsindex);
               }
               thresholdtouse = max( nsigmathresh, loopcontrols.getCycleThreshold());
             }
@@ -241,7 +241,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                       os << "Using " << thresholddesc << " for threshold criterion: (cyclethreshold="<<loopcontrols.getCycleThreshold()<< ", nsigma threshold="<<nsigmathresh<<" )" << LogIO::POST;
                       loopcontrols.setNsigmaThreshold(nsigmathresh);
                     }
-		    Int thisniter = loopcontrols.getCycleNiter() <5000 ? loopcontrols.getCycleNiter() : 2000;
+		    int thisniter = loopcontrols.getCycleNiter() <5000 ? loopcontrols.getCycleNiter() : 2000;
 
 		    loopcontrols.setPeakResidual( peakresidual );
 
@@ -301,7 +301,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    os << "[" << imagestore->getName();
 	    if(nSubChans>1) os << ":C" << chanid ;
 	    if(nSubPols>1) os << ":P" << polid ;
-	    Int iterend = loopcontrols.getIterDone();
+	    int iterend = loopcontrols.getIterDone();
 	    os << "]"
 	      //	       <<" iters=" << ( (iterend>startiteration) ? startiteration+1 : startiteration )<< "->" << iterend
 	       <<" iters=" << startiteration << "->" << iterend << " [" << iterend-startiteration << "]"
@@ -336,7 +336,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	       os << LogIO::POST;
 	       
-	    Int rank(0);
+	    int rank(0);
 	    String rankStr = EnvironmentVariable::get("OMPI_COMM_WORLD_RANK");
 	    if (!rankStr.empty()) {
 	      rank = stoi(rankStr);
@@ -369,19 +369,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }// end of deconvolve
   
-  Int SDAlgorithmBase::checkStop( SIMinorCycleController &loopcontrols, 
-				   Float currentresidual )
+  int SDAlgorithmBase::checkStop( SIMinorCycleController &loopcontrols, 
+				   float currentresidual )
   {
     return loopcontrols.majorCycleRequired(currentresidual);
   }
 
-  Long SDAlgorithmBase::estimateRAM(const vector<int>& imsize){
-    Long mem=0;
+  long SDAlgorithmBase::estimateRAM(const vector<int>& imsize){
+    long mem=0;
     if(itsImages)
     //Simple deconvolvers will have psf + residual + model + mask (1 plane at a time)
-      mem=sizeof(Float)*(itsImages->getShape()(0))*(itsImages->getShape()(1))*4/1024;
+      mem=sizeof(float)*(itsImages->getShape()(0))*(itsImages->getShape()(1))*4/1024;
     else if(imsize.size() >1)
-      mem=sizeof(Float)*(imsize[0])*(imsize[1])*4/1024;
+      mem=sizeof(float)*(imsize[0])*(imsize[1])*4/1024;
     else
       return 0;
       //throw(AipsError("Deconvolver cannot estimate the memory usage at this point"));
@@ -481,7 +481,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     ///    - partitioned-image clean (facets ?)
   // Later, can add more complex partitioning schemes.... 
   // but there will be one place to do it, per deconvolver.
-  void SDAlgorithmBase::queryDesiredShape(Int &nchanchunks, Int &npolchunks, IPosition imshape) // , nImageFacets.
+  void SDAlgorithmBase::queryDesiredShape(int &nchanchunks, int &npolchunks, IPosition imshape) // , nImageFacets.
   {  
     AlwaysAssert( imshape.nelements()==4, AipsError );
     nchanchunks=imshape(3);  // Each channel should appear separately.
@@ -554,14 +554,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   /////////// Helper Functions for all deconvolvers to use if they need it.
 
-  Bool SDAlgorithmBase::findMaxAbs(const Array<Float>& lattice,
-					  Float& maxAbs,
+  bool SDAlgorithmBase::findMaxAbs(const Array<float>& lattice,
+					  float& maxAbs,
 					  IPosition& posMaxAbs)
   {
     //    cout << "findmax : lat shape : " << lattice.shape() << " posmax : " << posMaxAbs << endl;
     posMaxAbs = IPosition(lattice.shape().nelements(), 0);
     maxAbs=0.0;
-    Float minVal;
+    float minVal;
     IPosition posmin(lattice.shape().nelements(), 0);
     minMax(minVal, maxAbs, posmin, posMaxAbs, lattice);
     //cout << "min " << minVal << "  " << maxAbs << "   " << max(lattice) << endl;
@@ -572,9 +572,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return true;
   }
 
-  Bool SDAlgorithmBase::findMaxAbsMask(const Array<Float>& lattice,
-				       const Array<Float>& mask,
-					  Float& maxAbs,
+  bool SDAlgorithmBase::findMaxAbsMask(const Array<float>& lattice,
+				       const Array<float>& mask,
+					  float& maxAbs,
 					  IPosition& posMaxAbs)
   {
 
@@ -582,7 +582,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     posMaxAbs = IPosition(lattice.shape().nelements(), 0);
     maxAbs=0.0;
-    Float minVal;
+    float minVal;
     IPosition posmin(lattice.shape().nelements(), 0);
     minMaxMasked(minVal, maxAbs, posmin, posMaxAbs, lattice,mask);
     //cout << "min " << minVal << "  " << maxAbs << "   " << max(lattice) << endl;

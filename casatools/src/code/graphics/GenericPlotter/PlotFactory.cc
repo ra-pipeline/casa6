@@ -105,7 +105,7 @@ PlotShapeEllipsePtr PlotFactory::shapeEllipse(double x, double y,
 
 PlotShapePolygonPtr PlotFactory::shapePolygon(const std::vector<double>& x,
         const std::vector<double>& y, bool smartDelete) const {
-    std::vector<PlotCoordinate> c(min((uInt)x.size(), (uInt)y.size()));
+    std::vector<PlotCoordinate> c(min((unsigned int)x.size(), (unsigned int)y.size()));
     for(unsigned int i = 0; i < c.size(); i++)
         c[i] = PlotCoordinate(x[i], y[i], PlotCoordinate::WORLD);
     return shapePolygon(c, smartDelete);
@@ -135,7 +135,7 @@ PlotShapeArrowPtr PlotFactory::shapeLineSegment(double fromX, double fromY,
 
 PlotShapePathPtr PlotFactory::shapePath(const std::vector<double>& x,
         const std::vector<double>& y, bool smartDelete) const {
-    std::vector<PlotCoordinate> c(min((uInt)x.size(), (uInt)y.size()));
+    std::vector<PlotCoordinate> c(min((unsigned int)x.size(), (unsigned int)y.size()));
     for(unsigned int i = 0; i < c.size(); i++)
         c[i] = PlotCoordinate(x[i], y[i], PlotCoordinate::WORLD);
     return shapePath(c, smartDelete);
@@ -184,7 +184,7 @@ PlotSymbolPtr PlotFactory::symbol(char sym, bool smartDelete) const {
 }
 
 PlotSymbolPtr PlotFactory::createSymbol (const String& descriptor,
-		Int size, const String& color,
+		int size, const String& color,
     	const String& fillPattern, bool outline ){
 	PlotSymbolPtr ps = symbol(PlotSymbol::NOSYMBOL);
 	ps->setSymbol( descriptor );

@@ -71,8 +71,8 @@ SDMSManager::~SDMSManager() {
 // -----------------------------------------------------------------------
 // Fill output MS with data from an input VisBuffer
 // -----------------------------------------------------------------------
-void SDMSManager::fillCubeToOutputMs(vi::VisBuffer2 *vb,Cube<Float> const &data_cube,
-                                     Cube<Bool> const *flag_cube, Matrix<Float> const *weight_matrix) {
+void SDMSManager::fillCubeToOutputMs(vi::VisBuffer2 *vb,Cube<float> const &data_cube,
+                                     Cube<bool> const *flag_cube, Matrix<float> const *weight_matrix) {
   setupBufferTransformations(vb);
 
   // make sure the shape of cube matches the number of rows to add.
@@ -83,7 +83,7 @@ void SDMSManager::fillCubeToOutputMs(vi::VisBuffer2 *vb,Cube<Float> const &data_
   }
 
   // Create RowRef object to fill new rows
-  uInt currentRows = outputMs_p->nrow();
+  unsigned int currentRows = outputMs_p->nrow();
   RefRows rowRef(currentRows, currentRows + nRowsToAdd_p / nspws_p - 1);
 
   // Add new rows to output MS
@@ -106,12 +106,12 @@ void SDMSManager::fillCubeToOutputMs(vi::VisBuffer2 *vb,Cube<Float> const &data_
 // Fill main (data) columns which have to be combined together to produce bigger SPWs
 // ----------------------------------------------------------------------------------------
 void SDMSManager::fillCubeToDataCols(vi::VisBuffer2 *vb, RefRows &rowRef,
-                                     Cube<Float> const &data_cube, Cube<Bool> const *flag_cube) {
-  ArrayColumn<Bool> *outputFlagCol = NULL;
+                                     Cube<float> const &data_cube, Cube<bool> const *flag_cube) {
+  ArrayColumn<bool> *outputFlagCol = NULL;
   for (dataColMap::iterator iter = dataColMap_p.begin(); iter != dataColMap_p.end(); iter++) {
     // Get applicable *_SPECTRUM (copy constructor uses reference semantics)
     // If channel average or combine, otherwise no need to copy
-    const Cube<Float> applicableSpectrum = getApplicableSpectrum(vb, iter->first);
+    const Cube<float> applicableSpectrum = getApplicableSpectrum(vb, iter->first);
 
     // Apply transformations
     switch (iter->first) {
@@ -213,7 +213,7 @@ void SDMSManager::fillCubeToDataCols(vi::VisBuffer2 *vb, RefRows &rowRef,
                                   transformedCubeShape(2),
                                   inputFlagCategoryShape(2),
                                   transformedCubeShape(2));
-      Array<Bool> flagCategory(flagCategoryShape, false);
+      Array<bool> flagCategory(flagCategoryShape, false);
 
       outputMsCols_p->flagCategory().putColumnCells(rowRef, flagCategory);
     } else {
@@ -227,14 +227,14 @@ void SDMSManager::fillCubeToDataCols(vi::VisBuffer2 *vb, RefRows &rowRef,
 // -----------------------------------------------------------------------
 // Method to determine sort columns order
 // -----------------------------------------------------------------------
-void SDMSManager::setSortColumns(Block<Int> sortColumns,
+void SDMSManager::setSortColumns(Block<int> sortColumns,
                                  bool addDefaultSortCols,
-                                 Double timebin) {
+                                 double timebin) {
   size_t const num_in = sortColumns.nelements();
   LogIO os(_ORIGIN);
   os << "Setting user sort columns with " << num_in << " elements" << LogIO::POST;
   if (addDefaultSortCols) {
-    Block<Int> defaultCols(6);
+    Block<int> defaultCols(6);
     defaultCols[0] = MS::OBSERVATION_ID;
     defaultCols[1] = MS::ARRAY_ID;
     // Assuming auto-correlation here
@@ -266,7 +266,7 @@ void SDMSManager::setSortColumns(Block<Int> sortColumns,
     if (num_in > 0) {
       userSortCols_ = sortColumns;
     } else {
-      userSortCols_ = Block<Int>();
+      userSortCols_ = Block<int>();
     }
   }
   os << "Defined user sort columns with " << userSortCols_.nelements() << " elements" << LogIO::POST;
@@ -282,7 +282,7 @@ void SDMSManager::setSortColumns(Block<Int> sortColumns,
   return;
 }
 
-int SDMSManager::getBlockId(Block<Int> const &data, Int const value) {
+int SDMSManager::getBlockId(Block<int> const &data, int const value) {
   for (size_t i = 0; i < data.nelements(); ++i) {
     if (data[i] == value) {
       return (int)i;
@@ -294,7 +294,7 @@ int SDMSManager::getBlockId(Block<Int> const &data, Int const value) {
 
 void SDMSManager::setIterationApproach() {
   if (userSortCols_.nelements() == 0) {
-    sortColumns_p = Block<Int>();
+    sortColumns_p = Block<int>();
 
     return;
   }
@@ -304,14 +304,14 @@ void SDMSManager::setIterationApproach() {
 
   using ColumnId = MSMainEnums::PredefinedColumns;
   struct CheckItem {
-    CheckItem(ColumnId const &id, String const &name, String const &type, Bool const &remove)
+    CheckItem(ColumnId const &id, String const &name, String const &type, bool const &remove)
         : columnId{id}, columnName{name}, paramType{type}, removeIt{remove}, addIt{!remove}
     {}
     ColumnId columnId;
     String columnName;
     String paramType;
-    Bool removeIt;
-    Bool addIt;
+    bool removeIt;
+    bool addIt;
   };
   auto const userSortColExists = [&](ColumnId const &columnId) {
     return getBlockId(userSortCols_, columnId) > -1;
@@ -322,7 +322,7 @@ void SDMSManager::setIterationApproach() {
   std::transform(
     userSortCols_.begin(), userSortCols_.end(),
     std::back_inserter(userSortColsList),
-    [](Int const &i) {return static_cast<ColumnId>(i);}
+    [](int const &i) {return static_cast<ColumnId>(i);}
   );
 
   // list of columns that may be added/removed depending on the value of timespan_p
@@ -360,7 +360,7 @@ void SDMSManager::setIterationApproach() {
   sortColumns_p.resize(userSortColsList.size(), forceSmaller, copyElements);
   std::transform(
     userSortColsList.begin(), userSortColsList.end(), sortColumns_p.begin(),
-    [](ColumnId const &i) {return static_cast<Int>(i);}
+    [](ColumnId const &i) {return static_cast<int>(i);}
   );
 
   std::ostringstream oss;
@@ -417,10 +417,10 @@ void SDMSManager::initializeSmoothing() {
     return;
   }
 
-  Vector<Int> numChanList = inspectNumChan();
+  Vector<int> numChanList = inspectNumChan();
   for (size_t i = 0; i < numChanList.nelements(); ++i) {
-    Int numChan = numChanList[i];
-    Vector<Float> theKernel = VectorKernel::make(kernelType_, kernelWidth_, numChan, true, false);
+    int numChan = numChanList[i];
+    Vector<float> theKernel = VectorKernel::make(kernelType_, kernelWidth_, numChan, true, false);
     //shift 1 channel for boxcar kernel---(for CAS-7442, 2015/11/18 WK)
     if (kernelType_ == VectorKernel::BOXCAR) {
       for (size_t j = theKernel.nelements()-1; j >= 1; --j) {
@@ -429,26 +429,26 @@ void SDMSManager::initializeSmoothing() {
       theKernel[0] = 0.0;
     }
     //------
-    convolverPool_[numChan] = Convolver<Float>();
+    convolverPool_[numChan] = Convolver<float>();
     convolverPool_[numChan].setPsf(theKernel, IPosition(1, numChan));
   }
 
   // set smoothing kernel for weight
-  smoothBin_p = static_cast<uInt>(kernelWidth_ + 0.5f);
+  smoothBin_p = static_cast<unsigned int>(kernelWidth_ + 0.5f);
   smoothBin_p += (smoothBin_p % 2 == 0) ? 1 : 0; // to make smoothBin_p odd
-  uInt numChanMinimum = min(numChanList);
+  unsigned int numChanMinimum = min(numChanList);
   smoothBin_p = min(smoothBin_p, numChanMinimum - ((numChanMinimum % 2 == 0) ? 1 : 0)); // smoothBin_p < numChanMinimum
-  uInt halfWidth = smoothBin_p / 2;
+  unsigned int halfWidth = smoothBin_p / 2;
   Sort sort;
-  Vector<Float> kernelForMinimumNumChan = convolverPool_[numChanMinimum].getPsf();
+  Vector<float> kernelForMinimumNumChan = convolverPool_[numChanMinimum].getPsf();
   sort.sortKey(kernelForMinimumNumChan.data(), TpFloat, 0, Sort::Descending);
-  Vector<uInt> indexArray;
+  Vector<unsigned int> indexArray;
   //uInt indexArrayLength = sort.sort(indexArray, numChanMinimum);
   sort.sort(indexArray, numChanMinimum);
-  uInt startChan = indexArray[0] - halfWidth;
-  uInt endChan = startChan + smoothBin_p;
+  unsigned int startChan = indexArray[0] - halfWidth;
+  unsigned int endChan = startChan + smoothBin_p;
   smoothCoeff_p.resize(smoothBin_p, false);
-  for (uInt i = startChan, j = 0; i < endChan; ++i, ++j) {
+  for (unsigned int i = startChan, j = 0; i < endChan; ++i, ++j) {
     smoothCoeff_p[j] = kernelForMinimumNumChan[i];
   }
   // normalize smoothCoeff_p
@@ -457,28 +457,28 @@ void SDMSManager::initializeSmoothing() {
   os << LogIO::DEBUGGING << "smoothCoeff_p = " << smoothCoeff_p << LogIO::POST;
 }
 
-Vector<Int> SDMSManager::inspectNumChan() {
+Vector<int> SDMSManager::inspectNumChan() {
   LogIO os(_ORIGIN);
 
   if (selectedInputMs_p == NULL) {
     throw AipsError("Input MS is not opened yet.");
   }
 
-  ScalarColumn<Int> col(*selectedInputMs_p, "DATA_DESC_ID");
-  Vector<Int> ddIdList = col.getColumn();
-  uInt numDDId = GenSort<Int>::sort(ddIdList, Sort::Ascending,
+  ScalarColumn<int> col(*selectedInputMs_p, "DATA_DESC_ID");
+  Vector<int> ddIdList = col.getColumn();
+  unsigned int numDDId = GenSort<int>::sort(ddIdList, Sort::Ascending,
                                     Sort::QuickSort | Sort::NoDuplicates);
   col.attach(selectedInputMs_p->dataDescription(), "SPECTRAL_WINDOW_ID");
-  Vector<Int> spwIdList(numDDId);
-  for (uInt i = 0; i < numDDId; ++i) {
+  Vector<int> spwIdList(numDDId);
+  for (unsigned int i = 0; i < numDDId; ++i) {
     spwIdList[i] = col(ddIdList[i]);
   }
-  Vector<Int> numChanList(numDDId);
+  Vector<int> numChanList(numDDId);
   col.attach(selectedInputMs_p->spectralWindow(), "NUM_CHAN");
   os << LogIO::DEBUGGING << "spwIdList = " << spwIdList << LogIO::POST;
   for (size_t i = 0; i < spwIdList.nelements(); ++i) {
-    Int spwId = spwIdList[i];
-    Int numChan = col(spwId);
+    int spwId = spwIdList[i];
+    int numChan = col(spwId);
     numChanList[i] = numChan;
     os << LogIO::DEBUGGING << "examine spw " << spwId << ": nchan = " << numChan << LogIO::POST;
     if (numChan == 1) {
@@ -488,7 +488,7 @@ Vector<Int> SDMSManager::inspectNumChan() {
     }
   }
 
-  uInt numNumChan = GenSort<Int>::sort(numChanList, Sort::Ascending,
+  unsigned int numNumChan = GenSort<int>::sort(numChanList, Sort::Ascending,
                                        Sort::QuickSort | Sort::NoDuplicates);
   return numChanList(Slice(0, numNumChan));
 }

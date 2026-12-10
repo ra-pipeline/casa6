@@ -80,11 +80,11 @@ class NNLSImageSkyModel : public CleanImageSkyModel {
 public:
 
   // Solve for this SkyModel
-  virtual casacore::Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
 private:
 
-  casacore::Bool maskedZeroI();
+  bool maskedZeroI();
 
 };
 

@@ -43,7 +43,7 @@ VBGContinuumSubtractor::VBGContinuumSubtractor(MeasurementSet& outms,
                                                MSColumns *msc,
                                                const VBRemapper& remapper,
                                                const ROVisibilityIterator& invi,
-                                               const uInt fitorder,
+                                               const unsigned int fitorder,
                                                const MS::PredefinedColumns datacol,
                                                const String& fitspw,
                                                const String& outspw) :
@@ -52,8 +52,8 @@ VBGContinuumSubtractor::VBGContinuumSubtractor(MeasurementSet& outms,
   datacol_p(datacol),
   outspw_p(outspw),
   rowsdone_p(0),
-  tvi_debug(False),
-  want_cont_p(False)
+  tvi_debug(false),
+  want_cont_p(false)
 {
   doWS_p = invi.existsWeightSpectrum();
   doFC_p = invi.existsFlagCategory();
@@ -106,11 +106,11 @@ VBGContinuumSubtractor::VBGContinuumSubtractor(MeasurementSet& outms,
 
   MSSelection mssel;
   mssel.setSpwExpr(outspw);
-  Matrix<Int> chansel = mssel.getChanList(&invi.ms(), 1);
-  Vector<Int> spws(chansel.column(0));
-  uInt nselspws = spws.nelements();
+  Matrix<int> chansel = mssel.getChanList(&invi.ms(), 1);
+  Vector<int> spws(chansel.column(0));
+  unsigned int nselspws = spws.nelements();
 
-  for(uInt i = 0; i < nselspws; ++i)
+  for(unsigned int i = 0; i < nselspws; ++i)
     outspws_p.insert(spws[i]);
 }
 
@@ -126,22 +126,22 @@ VBGContinuumSubtractor::~VBGContinuumSubtractor()
 //   return *this;
 // }
 
-Bool VBGContinuumSubtractor::process(VisBuffGroup& vbg)
+bool VBGContinuumSubtractor::process(VisBuffGroup& vbg)
 {
-  Bool worked = true;
-  uInt nvbs = vbg.nBuf();
-  Int maxAnt = 0;
-  Int maxSpw = 0;   // VisBuffGroupAcc is 1 of those things that uses SpW when
+  bool worked = true;
+  unsigned int nvbs = vbg.nBuf();
+  int maxAnt = 0;
+  int maxSpw = 0;   // VisBuffGroupAcc is 1 of those things that uses SpW when
                     // it should use DDID.
-  Int maxFld = 0;
+  int maxFld = 0;
 
   // Dagnabbit, VisBuffGroupAcc accumulates DATA and MODEL_DATA (even if it
   // isn't there, apparently), but not CORRECTED_DATA or FLOAT_DATA.
   // Compensate by moving the wanted column into DATA if necessary, before
   // accumulating.
-  Bool otherToData = datacol_p != MS::DATA;
+  bool otherToData = datacol_p != MS::DATA;
 
-  for(uInt bufnum = 0; bufnum < nvbs; ++bufnum){
+  for(unsigned int bufnum = 0; bufnum < nvbs; ++bufnum){
     if(otherToData)
       vbg(bufnum).visCube() = vbg(bufnum).dataCube(datacol_p);
     
@@ -150,7 +150,7 @@ Bool VBGContinuumSubtractor::process(VisBuffGroup& vbg)
     if(vbg(bufnum).fieldId() > maxFld)          // be used in the fit.
       maxFld = vbg(bufnum).fieldId();
 
-    Int spw = vbg(bufnum).spectralWindow();
+    int spw = vbg(bufnum).spectralWindow();
     if(fitmask_p.count(spw) > 0){               // This requires fitspw to
                                                 // follow the '' = nothing,
                                                 // '*' = everything convention.
@@ -170,7 +170,7 @@ Bool VBGContinuumSubtractor::process(VisBuffGroup& vbg)
 
   vbga.setTVIDebug(tvi_debug);
 
-  for(uInt bufnum = 0; bufnum < nvbs; ++bufnum)
+  for(unsigned int bufnum = 0; bufnum < nvbs; ++bufnum)
     if(fitmask_p.count(vbg(bufnum).spectralWindow()) > 0)
       vbga.accumulate(vbg(bufnum));
 
@@ -193,8 +193,8 @@ Bool VBGContinuumSubtractor::process(VisBuffGroup& vbg)
   vbcs.fit(vbga, fitorder_p, MS::DATA, coeffs_p, coeffsOK_p, false, true, false);
 
   //uInt oldrowsdone = rowsdone_p;
-  for(uInt bufnum = 0; bufnum < nvbs; ++bufnum){
-    uInt spw = vbg(bufnum).spectralWindow();
+  for(unsigned int bufnum = 0; bufnum < nvbs; ++bufnum){
+    unsigned int spw = vbg(bufnum).spectralWindow();
 
     if(outspws_p.find(spw) != outspws_p.end()){
       // datacol_p is in DATA now.  Is this repetitious?  Yes it is.

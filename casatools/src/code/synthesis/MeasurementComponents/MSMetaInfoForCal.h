@@ -56,7 +56,7 @@ public:
 		   casacore::String msname);
 
   // Construct from nAnt,nSpw
-  MSMetaInfoForCal(casacore::uInt nAnt,casacore::uInt nSpw,casacore::uInt nFld);
+  MSMetaInfoForCal(unsigned int nAnt,unsigned int nSpw,unsigned int nFld);
 
   // Construct from SimpleSimVi2Paremeters
   //   (useful for testing w/ actual (spoofed) data iteration
@@ -69,7 +69,7 @@ public:
   casacore::String msname() const { return msname_; };
 
   // Signal if a real MS was specified in ctor
-  casacore::Bool msOk() const { return msOk_; };
+  bool msOk() const { return msOk_; };
 
   // Return access to MSMetaData object (if avail)
   //  Would like this to be const, but many methods in MSMetaData aren't....
@@ -79,37 +79,37 @@ public:
   const vi::SimpleSimVi2Parameters& ssp() const;
 
   // The number of antennas
-  casacore::uInt nAnt() const { return nAnt_;};
+  unsigned int nAnt() const { return nAnt_;};
 
   // Antenna name, by index
-  casacore::String antennaName(casacore::uInt iant) const;
+  casacore::String antennaName(unsigned int iant) const;
 
   // All antenna names, as vector
   void antennaNames(casacore::Vector<casacore::String>& antnames) const;
 
   // The number of spws
-  casacore::uInt nSpw() const { return nSpw_;};
+  unsigned int nSpw() const { return nSpw_;};
 
   // Spw name, by index
-  casacore::String spwName(casacore::uInt ispw) const;
+  casacore::String spwName(unsigned int ispw) const;
 
   // The number of fields
-  casacore::uInt nFld() const { return nFld_;};
+  unsigned int nFld() const { return nFld_;};
 
   // Field name, by index
-  casacore::String fieldName(casacore::uInt ifld) const;
+  casacore::String fieldName(unsigned int ifld) const;
 
   // All field names, as vector
   void fieldNames(casacore::Vector<casacore::String>& fldnames) const;
 
   // Field id at time
-  casacore::Int fieldIdAtTime(casacore::Double time) const;
+  int fieldIdAtTime(double time) const;
 
   // Scan number at time
-  casacore::Int scanNumberAtTime(casacore::Double time) const;
+  int scanNumberAtTime(double time) const;
 
   // Center freq for specified spw
-  casacore::Double centerFreq(casacore::uInt ispw) const;
+  double centerFreq(unsigned int ispw) const;
   
 
 private:
@@ -121,11 +121,11 @@ private:
   bool msOk_;
 
   // Remember basic shapes
-  casacore::uInt nAnt_, nSpw_, nFld_;
+  unsigned int nAnt_, nSpw_, nFld_;
 
   // Spw absolute center frequencies
   //  (this gets filled OTF, if necessary)
-  mutable casacore::Vector<casacore::Double> centerFreqs_;
+  mutable casacore::Vector<double> centerFreqs_;
 
   // MS pointer
   casacore::MeasurementSet *ms_;

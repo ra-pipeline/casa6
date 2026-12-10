@@ -66,7 +66,7 @@ class RFFloatLatticeIterator
     // vector<bool>: is a space-efficient specialization of std::vector for the type bool
     std::vector<std::vector<bool> > *lattice;
 
-    casacore::Matrix<casacore::Float> curs;
+    casacore::Matrix<float> curs;
 
     unsigned int iter_pos;
 
@@ -87,20 +87,20 @@ class RFFloatLatticeIterator
     ~RFFloatLatticeIterator();
 
     // resets the lattice iterator to beginning, returns cursor
-    casacore::Matrix<casacore::Float> * reset();
+    casacore::Matrix<float> * reset();
     
     // advances internal iterator to specified slot along the Z axis, returns cursor
-    casacore::Matrix<casacore::Float> * advance( casacore::uInt iz );
+    casacore::Matrix<float> * advance( unsigned int iz );
     
     // returns position of internal iterator
-    casacore::uInt position ()                 
+    unsigned int position ()                 
       { return iter_pos; }
     
     //  returns internal cursor
-    casacore::Matrix<casacore::Float> * cursor();
+    casacore::Matrix<float> * cursor();
     
     // returns element at i,j of cursor
-    casacore::Float & operator () ( casacore::uInt i,casacore::uInt j );
+    float & operator () ( unsigned int i,unsigned int j );
 
     void flush_curs();
 };
@@ -169,42 +169,42 @@ public:
 // default constructor creates empty cube
   RFFloatLattice();
 // creates NX x NY x NZ cube
-  RFFloatLattice( casacore::uInt nx,casacore::uInt ny,casacore::uInt nz, casacore::uInt ncorr, casacore::uInt nAgent, casacore::Int maxmem=-1 );
+  RFFloatLattice( unsigned int nx,unsigned int ny,unsigned int nz, unsigned int ncorr, unsigned int nAgent, int maxmem=-1 );
 // creates NX x NY x NZ cube and fills with initial value
-  RFFloatLattice( casacore::uInt nx,casacore::uInt ny,casacore::uInt nz, casacore::uInt ncorr, casacore::uInt nAgent, const casacore::Float &init_val,casacore::Int maxmem=-1 );
+  RFFloatLattice( unsigned int nx,unsigned int ny,unsigned int nz, unsigned int ncorr, unsigned int nAgent, const float &init_val,int maxmem=-1 );
 // destructor
   ~RFFloatLattice();
 
 // creates NX x NY x NZ cube
 // tile_mb is the tile size, in MB (when using paging)
-  void init ( casacore::uInt nx,casacore::uInt ny,casacore::uInt nz, casacore::uInt ncorr, casacore::uInt nAgent, casacore::Int maxmem=-1,casacore::Int tile_mb=2 );
+  void init ( unsigned int nx,unsigned int ny,unsigned int nz, unsigned int ncorr, unsigned int nAgent, int maxmem=-1,int tile_mb=2 );
 // creates NX x NY x NZ cube and fills with initial value
 // tile_mb is the tile size, in MB (when using paging)
-  void init ( casacore::uInt nx,casacore::uInt ny,casacore::uInt nz, casacore::uInt ncorr, casacore::uInt nAgent, const casacore::Float &init_val,casacore::Int maxmem=-1,casacore::Int tile_mb=2 );
+  void init ( unsigned int nx,unsigned int ny,unsigned int nz, unsigned int ncorr, unsigned int nAgent, const float &init_val,int maxmem=-1,int tile_mb=2 );
 // destroys cube
   void cleanup ();
 // returns size of cube
-  static casacore::uInt estimateMemoryUse ( casacore::uInt nx,casacore::uInt ny,casacore::uInt nz )
-        { return nx*ny*nz*sizeof(casacore::Float)/(1024*1024) + 1; }
+  static unsigned int estimateMemoryUse ( unsigned int nx,unsigned int ny,unsigned int nz )
+        { return nx*ny*nz*sizeof(float)/(1024*1024) + 1; }
 
 // resets the lattice iterator to beginning. 
-  casacore::Matrix<casacore::Float> * reset( casacore::Bool will_read=true,
-                     casacore::Bool will_write=true );  
+  casacore::Matrix<float> * reset( bool will_read=true,
+                     bool will_write=true );  
   
 // advances internal iterator to specified slot along the Z axis, returns cursor
-  casacore::Matrix<casacore::Float> * advance( casacore::Int iz )   { return iter.advance(iz); };
+  casacore::Matrix<float> * advance( int iz )   { return iter.advance(iz); };
   
 // returns position of internal iterator
-  casacore::Int position ()                 { return iter.position(); }
+  int position ()                 { return iter.position(); }
   
 // returns shape
   const casacore::IPosition & shape ()      { return lat_shape; }
 
 //  returns internal cursor
-  casacore::Matrix<casacore::Float> * cursor()              { return iter.cursor(); }
+  casacore::Matrix<float> * cursor()              { return iter.cursor(); }
   
 // returns element at i,j of cursor
-  casacore::Float & operator () ( casacore::uInt i,casacore::uInt j )  { return (*iter.cursor())(i,j); }
+  float & operator () ( unsigned int i,unsigned int j )  { return (*iter.cursor())(i,j); }
   
 // provides access to lattice itself  
 //  std::vector<std::vector<bool> > & lattice()    { return lat; }

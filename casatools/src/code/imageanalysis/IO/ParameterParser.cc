@@ -34,28 +34,28 @@
 using namespace casacore;
 namespace casa {
 
-vector<uInt> ParameterParser::consolidateAndOrderRanges(
-    uInt& nSelected, const vector<uInt>& ranges
+vector<unsigned int> ParameterParser::consolidateAndOrderRanges(
+    unsigned int& nSelected, const vector<unsigned int>& ranges
 ) {
-    uInt arrSize = ranges.size()/2;
-    uInt arrMin[arrSize];
-    uInt arrMax[arrSize];
-    for (uInt i=0; i<arrSize; i++) {
+    unsigned int arrSize = ranges.size()/2;
+    unsigned int arrMin[arrSize];
+    unsigned int arrMax[arrSize];
+    for (unsigned int i=0; i<arrSize; i++) {
         arrMin[i] = ranges[2*i];
         arrMax[i] = ranges[2*i + 1];
     }    
     Sort sort;
     sort.sortKey (arrMin, TpUInt);
     sort.sortKey (arrMax, TpUInt, 0, Sort::Descending);
-    Vector<uInt> inxvec;
-    vector<uInt> consol(0);
+    Vector<unsigned int> inxvec;
+    vector<unsigned int> consol(0);
     sort.sort(inxvec, arrSize);
-    for (uInt i=0; i<arrSize; i++) {
-        uInt idx = inxvec(i);
-        uInt size = consol.size();
-        uInt min = arrMin[idx];
-        uInt max = arrMax[idx];
-        uInt lastMax = (i == 0) ? 0 : consol[size-1];
+    for (unsigned int i=0; i<arrSize; i++) {
+        unsigned int idx = inxvec(i);
+        unsigned int size = consol.size();
+        unsigned int min = arrMin[idx];
+        unsigned int max = arrMax[idx];
+        unsigned int lastMax = (i == 0) ? 0 : consol[size-1];
         if (i==0) {
             // consol.resize(2, true);
             // consol[0] = min;
@@ -81,14 +81,14 @@ vector<uInt> ParameterParser::consolidateAndOrderRanges(
         }
     }    
     nSelected = 0; 
-    for (uInt i=0; i<consol.size()/2; i++) {
+    for (unsigned int i=0; i<consol.size()/2; i++) {
         nSelected += consol[2*i + 1] - consol[2*i] + 1; 
     }    
     return consol;
 }
     
-std::vector<uInt> ParameterParser::spectralRangesFromChans(
-	uInt& nSelectedChannels, const String& specification,  const uInt nChannels
+std::vector<unsigned int> ParameterParser::spectralRangesFromChans(
+	unsigned int& nSelectedChannels, const String& specification,  const unsigned int nChannels
 ) {
 	// First split on commas
 	Vector<String> parts = stringToVector(specification, std::regex("[,;]"));
@@ -98,12 +98,12 @@ std::vector<uInt> ParameterParser::spectralRangesFromChans(
 	static const Regex regexLTEq("^<=.*$");
 	static const Regex regexGT("^>.*$");
 	static const Regex regexGTEq("^>=.*$");
-	vector<uInt> ranges(0);
+	vector<unsigned int> ranges(0);
 
-	for (uInt i=0; i<parts.size(); i++) {
+	for (unsigned int i=0; i<parts.size(); i++) {
 		casacore::TrimInPlace(parts[i]);
-		uInt min = 0;
-		uInt max = 0;
+		unsigned int min = 0;
+		unsigned int max = 0;
 		if (casacore::RegexMatches(parts[i], regexuInt)) {
 			// just one channel
 			min = casacore::StringToInt(parts[i]);
@@ -118,7 +118,7 @@ std::vector<uInt> ParameterParser::spectralRangesFromChans(
 			);
 			casacore::TrimInPlace(values[0]);
 			casacore::TrimInPlace(values[1]);
-			for(uInt j=0; j < 2; j++) {
+			for(unsigned int j=0; j < 2; j++) {
 				ThrowIf(
 					! casacore::RegexMatches(values[j], regexuInt),
 					"For channel specification " + values[j]
@@ -189,7 +189,7 @@ std::vector<uInt> ParameterParser::spectralRangesFromChans(
 		ranges.push_back(min);
 		ranges.push_back(max);
 	}
-	vector<uInt> consolidatedRanges = consolidateAndOrderRanges(nSelectedChannels, ranges);
+	vector<unsigned int> consolidatedRanges = consolidateAndOrderRanges(nSelectedChannels, ranges);
 	return consolidatedRanges;
 }
 
@@ -203,29 +203,29 @@ std::vector<String> ParameterParser::stokesFromString(
 
 	Vector<String> parts = stringToVector(specification, std::regex("[,;]"));
 	Vector<String> polNames = Stokes::allNames(false);
-	uInt nNames = polNames.size();
-	Vector<uInt> nameLengths(nNames);
-	for (uInt i=0; i<nNames; ++i) {
+	unsigned int nNames = polNames.size();
+	Vector<unsigned int> nameLengths(nNames);
+	for (unsigned int i=0; i<nNames; ++i) {
 		nameLengths[i] = polNames[i].length();
 	}
-	uInt *lengthData = nameLengths.data();
+	unsigned int *lengthData = nameLengths.data();
 
-	Vector<uInt> idx(nNames);
+	Vector<unsigned int> idx(nNames);
 	Sort sorter;
 	sorter.sortKey(lengthData, TpUInt, 0, Sort::Descending);
 	sorter.sort(idx, nNames);
 
 	Vector<String> sortedNames(nNames);
-	for (uInt i=0; i<nNames; i++) {
+	for (unsigned int i=0; i<nNames; i++) {
 		sortedNames[i] = polNames[idx[i]];
 		casacore::ToUpperCaseInPlace(sortedNames[i]);
 	}
 	vector<String> myStokes;
-	for (uInt i=0; i<parts.size(); i++) {
+	for (unsigned int i=0; i<parts.size(); i++) {
 		String part = parts[i];
 		casacore::TrimInPlace(part);
 		Vector<String>::iterator iter = sortedNames.begin();
-		vector<Int> stokes;
+		vector<int> stokes;
 		while (iter != sortedNames.end() && ! part.empty()) {
 			if (part.starts_with(*iter)) {
 				myStokes.push_back(*iter);

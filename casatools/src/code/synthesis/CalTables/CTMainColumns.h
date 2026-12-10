@@ -57,38 +57,38 @@ class ROCTMainColumns
   virtual ~ROCTMainColumns() {};
   
   // Read-only column accessors
-  const casacore::ScalarColumn<casacore::Double>& time() const {return time_p;};
-  const casacore::ROScalarQuantColumn<casacore::Double>& timeQuant() const {return timeQuant_p;};
+  const casacore::ScalarColumn<double>& time() const {return time_p;};
+  const casacore::ROScalarQuantColumn<double>& timeQuant() const {return timeQuant_p;};
   const casacore::ROScalarMeasColumn<casacore::MEpoch>& timeMeas() const {return timeMeas_p;};
-  const casacore::ScalarColumn<casacore::Double>& timeEP() const {return timeEP_p;};
-  const casacore::ROScalarQuantColumn<casacore::Double>& timeEPQuant() const
+  const casacore::ScalarColumn<double>& timeEP() const {return timeEP_p;};
+  const casacore::ROScalarQuantColumn<double>& timeEPQuant() const
   {return timeEPQuant_p;};
-  const casacore::ScalarColumn<casacore::Double>& interval() const {return interval_p;};
-  const casacore::ROScalarQuantColumn<casacore::Double>& intervalQuant() const
+  const casacore::ScalarColumn<double>& interval() const {return interval_p;};
+  const casacore::ROScalarQuantColumn<double>& intervalQuant() const
   {return intervalQuant_p;};
-  const casacore::ScalarColumn<casacore::Int>& antenna1() const {return antenna1_p;};
-  const casacore::ScalarColumn<casacore::Int>& antenna2() const {return antenna2_p;};
-  const casacore::ScalarColumn<casacore::Int>& fieldId() const {return fieldId_p;};
-  const casacore::ScalarColumn<casacore::Int>& spwId() const {return spwId_p;};
-  const casacore::ScalarColumn<casacore::Int>& scanNo() const {return scanNo_p;};
-  const casacore::ScalarColumn<casacore::Int>& obsId() const {return obsId_p;};
+  const casacore::ScalarColumn<int>& antenna1() const {return antenna1_p;};
+  const casacore::ScalarColumn<int>& antenna2() const {return antenna2_p;};
+  const casacore::ScalarColumn<int>& fieldId() const {return fieldId_p;};
+  const casacore::ScalarColumn<int>& spwId() const {return spwId_p;};
+  const casacore::ScalarColumn<int>& scanNo() const {return scanNo_p;};
+  const casacore::ScalarColumn<int>& obsId() const {return obsId_p;};
   const casacore::ArrayColumn<casacore::Complex>& cparam() const {return cparam_p;};
-  const casacore::ArrayColumn<casacore::Float>& fparam() const {return fparam_p;};
-  const casacore::ArrayColumn<casacore::Float>& paramerr() const {return paramerr_p;};
-  const casacore::ArrayColumn<casacore::Bool>& flag() const {return flag_p;};
-  const casacore::ArrayColumn<casacore::Float>& snr() const {return snr_p;};
-  const casacore::ArrayColumn<casacore::Float>& weight() const {return weight_p;};
+  const casacore::ArrayColumn<float>& fparam() const {return fparam_p;};
+  const casacore::ArrayColumn<float>& paramerr() const {return paramerr_p;};
+  const casacore::ArrayColumn<bool>& flag() const {return flag_p;};
+  const casacore::ArrayColumn<float>& snr() const {return snr_p;};
+  const casacore::ArrayColumn<float>& weight() const {return weight_p;};
 
   // Some additional methods to extract cparam into casacore::Array<casacore::Float>
   //   what can be: "","AP"
-  casacore::Array<casacore::Float> fparamArray(casacore::String what="",const casacore::Vector<casacore::uInt>& rows=casacore::Vector<casacore::uInt>());
-  void fparamArray(casacore::Array<casacore::Float>& arr,casacore::String what="",const casacore::Vector<casacore::uInt>& rows=casacore::Vector<casacore::uInt>());
+  casacore::Array<float> fparamArray(casacore::String what="",const casacore::Vector<unsigned int>& rows=casacore::Vector<unsigned int>());
+  void fparamArray(casacore::Array<float>& arr,casacore::String what="",const casacore::Vector<unsigned int>& rows=casacore::Vector<unsigned int>());
 
   // Some additional methods to extract phase-like info
-  casacore::Array<casacore::Float> phase();
-  void phase(casacore::Array<casacore::Float>& ph);
-  casacore::Array<casacore::Float> cycles();
-  void cycles(casacore::Array<casacore::Float>& cy);
+  casacore::Array<float> phase();
+  void phase(casacore::Array<float>& ph);
+  casacore::Array<float> cycles();
+  void cycles(casacore::Array<float>& cy);
   
  protected:
   // Prohibit public use of the null constructor, which
@@ -102,20 +102,20 @@ class ROCTMainColumns
   
   // Attach a table column accessor
   void attach (const NewCalTable& calTable, casacore::TableColumn& tabCol, 
-	       CTEnums::colDef colEnum, const casacore::Bool& optional = false);
+	       CTEnums::colDef colEnum, const bool& optional = false);
   void attach (const NewCalTable& calTable, 
 	       casacore::ROArrayMeasColumn<casacore::MEpoch>& tabCol,
-	       CTEnums::colDef colEnum, const casacore::Bool& optional = false);
+	       CTEnums::colDef colEnum, const bool& optional = false);
   void attach (const NewCalTable& calTable, 
 	       casacore::ROArrayMeasColumn<casacore::MFrequency>& tabCol,
-	       CTEnums::colDef colEnum, const casacore::Bool& optional = false);
+	       CTEnums::colDef colEnum, const bool& optional = false);
   void attach (const NewCalTable& calTable, 
 	       casacore::ROArrayMeasColumn<casacore::MDirection>& tabCol,
-	       CTEnums::colDef colEnum, const casacore::Bool& optional = false);
+	       CTEnums::colDef colEnum, const bool& optional = false);
   void attach (const NewCalTable& calTable, casacore::ROScalarMeasColumn<casacore::MEpoch>& tabCol,
-	       CTEnums::colDef colEnum, const casacore::Bool& optional = false);
-  void attach (const NewCalTable& calTable, casacore::ROScalarQuantColumn<casacore::Double>& tabCol,
-	       CTEnums::colDef colEnum, const casacore::Bool& optional = false);
+	       CTEnums::colDef colEnum, const bool& optional = false);
+  void attach (const NewCalTable& calTable, casacore::ROScalarQuantColumn<double>& tabCol,
+	       CTEnums::colDef colEnum, const bool& optional = false);
   
  private:
   // Prohibit copy constructor and assignment operator 
@@ -123,25 +123,25 @@ class ROCTMainColumns
   ROCTMainColumns& operator= (const ROCTMainColumns&);
   
   // Private column accessors
-  casacore::ScalarColumn<casacore::Double> time_p;
-  casacore::ROScalarQuantColumn<casacore::Double> timeQuant_p;
+  casacore::ScalarColumn<double> time_p;
+  casacore::ROScalarQuantColumn<double> timeQuant_p;
   casacore::ROScalarMeasColumn<casacore::MEpoch> timeMeas_p;
-  casacore::ScalarColumn<casacore::Double> timeEP_p;
-  casacore::ROScalarQuantColumn<casacore::Double> timeEPQuant_p;
-  casacore::ScalarColumn<casacore::Double> interval_p;
-  casacore::ROScalarQuantColumn<casacore::Double> intervalQuant_p;
-  casacore::ScalarColumn<casacore::Int> antenna1_p;
-  casacore::ScalarColumn<casacore::Int> antenna2_p;
-  casacore::ScalarColumn<casacore::Int> fieldId_p;
-  casacore::ScalarColumn<casacore::Int> spwId_p;
-  casacore::ScalarColumn<casacore::Int> scanNo_p;
-  casacore::ScalarColumn<casacore::Int> obsId_p;
+  casacore::ScalarColumn<double> timeEP_p;
+  casacore::ROScalarQuantColumn<double> timeEPQuant_p;
+  casacore::ScalarColumn<double> interval_p;
+  casacore::ROScalarQuantColumn<double> intervalQuant_p;
+  casacore::ScalarColumn<int> antenna1_p;
+  casacore::ScalarColumn<int> antenna2_p;
+  casacore::ScalarColumn<int> fieldId_p;
+  casacore::ScalarColumn<int> spwId_p;
+  casacore::ScalarColumn<int> scanNo_p;
+  casacore::ScalarColumn<int> obsId_p;
   casacore::ArrayColumn<casacore::Complex> cparam_p;
-  casacore::ArrayColumn<casacore::Float> fparam_p;
-  casacore::ArrayColumn<casacore::Float> paramerr_p;
-  casacore::ArrayColumn<casacore::Bool> flag_p;
-  casacore::ArrayColumn<casacore::Float> snr_p;
-  casacore::ArrayColumn<casacore::Float> weight_p;
+  casacore::ArrayColumn<float> fparam_p;
+  casacore::ArrayColumn<float> paramerr_p;
+  casacore::ArrayColumn<bool> flag_p;
+  casacore::ArrayColumn<float> snr_p;
+  casacore::ArrayColumn<float> weight_p;
 };
 
 class CTMainColumns
@@ -154,25 +154,25 @@ class CTMainColumns
     virtual ~CTMainColumns() {};
     
     // Read-write column accessors
-    casacore::ScalarColumn<casacore::Double>& time() {return time_p;};
-    casacore::ScalarQuantColumn<casacore::Double>& timeQuant() {return timeQuant_p;};
+    casacore::ScalarColumn<double>& time() {return time_p;};
+    casacore::ScalarQuantColumn<double>& timeQuant() {return timeQuant_p;};
     casacore::ScalarMeasColumn<casacore::MEpoch>& timeMeas() {return timeMeas_p;};
-    casacore::ScalarColumn<casacore::Double>& timeEP() {return timeEP_p;};
-    casacore::ScalarQuantColumn<casacore::Double>& timeEPQuant() {return timeEPQuant_p;};
-    casacore::ScalarColumn<casacore::Double>& interval() {return interval_p;};
-    casacore::ScalarQuantColumn<casacore::Double>& intervalQuant() {return intervalQuant_p;};
-    casacore::ScalarColumn<casacore::Int>& fieldId() {return fieldId_p;};
-    casacore::ScalarColumn<casacore::Int>& spwId() {return spwId_p;};
-    casacore::ScalarColumn<casacore::Int>& antenna1() {return antenna1_p;};
-    casacore::ScalarColumn<casacore::Int>& antenna2() {return antenna2_p;};
-    casacore::ScalarColumn<casacore::Int>& scanNo() {return scanNo_p;};
-    casacore::ScalarColumn<casacore::Int>& obsId() {return obsId_p;};
+    casacore::ScalarColumn<double>& timeEP() {return timeEP_p;};
+    casacore::ScalarQuantColumn<double>& timeEPQuant() {return timeEPQuant_p;};
+    casacore::ScalarColumn<double>& interval() {return interval_p;};
+    casacore::ScalarQuantColumn<double>& intervalQuant() {return intervalQuant_p;};
+    casacore::ScalarColumn<int>& fieldId() {return fieldId_p;};
+    casacore::ScalarColumn<int>& spwId() {return spwId_p;};
+    casacore::ScalarColumn<int>& antenna1() {return antenna1_p;};
+    casacore::ScalarColumn<int>& antenna2() {return antenna2_p;};
+    casacore::ScalarColumn<int>& scanNo() {return scanNo_p;};
+    casacore::ScalarColumn<int>& obsId() {return obsId_p;};
     casacore::ArrayColumn<casacore::Complex>& cparam() {return cparam_p;};
-    casacore::ArrayColumn<casacore::Float>& fparam() {return fparam_p;};
-    casacore::ArrayColumn<casacore::Float>& paramerr() {return paramerr_p;};
-    casacore::ArrayColumn<casacore::Bool>& flag() {return flag_p;};
-    casacore::ArrayColumn<casacore::Float>& snr() {return snr_p;};
-    casacore::ArrayColumn<casacore::Float>& weight() {return weight_p;};
+    casacore::ArrayColumn<float>& fparam() {return fparam_p;};
+    casacore::ArrayColumn<float>& paramerr() {return paramerr_p;};
+    casacore::ArrayColumn<bool>& flag() {return flag_p;};
+    casacore::ArrayColumn<float>& snr() {return snr_p;};
+    casacore::ArrayColumn<float>& weight() {return weight_p;};
     
   protected:
     // Prohibit public use of the null constructor, which
@@ -185,17 +185,17 @@ class CTMainColumns
     
     // Attach a table column accessor
     void attach (NewCalTable& calTable, casacore::TableColumn& tabCol, 
-		 CTEnums::colDef colEnum, const casacore::Bool& optional = false);
+		 CTEnums::colDef colEnum, const bool& optional = false);
     void attach (NewCalTable& calTable, casacore::ArrayMeasColumn<casacore::MEpoch>& tabCol, 
-		 CTEnums::colDef colEnum, const casacore::Bool& optional = false);
+		 CTEnums::colDef colEnum, const bool& optional = false);
     void attach (NewCalTable& calTable, casacore::ArrayMeasColumn<casacore::MFrequency>& tabCol, 
-		 CTEnums::colDef colEnum, const casacore::Bool& optional = false);
+		 CTEnums::colDef colEnum, const bool& optional = false);
     void attach (NewCalTable& calTable, casacore::ArrayMeasColumn<casacore::MDirection>& tabCol, 
-		 CTEnums::colDef colEnum, const casacore::Bool& optional = false);
+		 CTEnums::colDef colEnum, const bool& optional = false);
     void attach (NewCalTable& calTable, casacore::ScalarMeasColumn<casacore::MEpoch>& tabCol, 
-		 CTEnums::colDef colEnum, const casacore::Bool& optional = false);
-    void attach (NewCalTable& calTable, casacore::ScalarQuantColumn<casacore::Double>& tabCol, 
-		 CTEnums::colDef colEnum, const casacore::Bool& optional = false);
+		 CTEnums::colDef colEnum, const bool& optional = false);
+    void attach (NewCalTable& calTable, casacore::ScalarQuantColumn<double>& tabCol, 
+		 CTEnums::colDef colEnum, const bool& optional = false);
     
   private:
     // Prohibit copy constructor and assignment operator 
@@ -203,25 +203,25 @@ class CTMainColumns
     CTMainColumns& operator= (const CTMainColumns&);
     
     // Private column accessors
-    casacore::ScalarColumn<casacore::Double> time_p;
-    casacore::ScalarQuantColumn<casacore::Double> timeQuant_p;
+    casacore::ScalarColumn<double> time_p;
+    casacore::ScalarQuantColumn<double> timeQuant_p;
     casacore::ScalarMeasColumn<casacore::MEpoch> timeMeas_p;
-    casacore::ScalarColumn<casacore::Double> timeEP_p;
-    casacore::ScalarQuantColumn<casacore::Double> timeEPQuant_p;
-    casacore::ScalarColumn<casacore::Double> interval_p;
-    casacore::ScalarQuantColumn<casacore::Double> intervalQuant_p;
-    casacore::ScalarColumn<casacore::Int> fieldId_p;
-    casacore::ScalarColumn<casacore::Int> spwId_p;
-    casacore::ScalarColumn<casacore::Int> antenna1_p;
-    casacore::ScalarColumn<casacore::Int> antenna2_p;
-    casacore::ScalarColumn<casacore::Int> scanNo_p;
-    casacore::ScalarColumn<casacore::Int> obsId_p;
+    casacore::ScalarColumn<double> timeEP_p;
+    casacore::ScalarQuantColumn<double> timeEPQuant_p;
+    casacore::ScalarColumn<double> interval_p;
+    casacore::ScalarQuantColumn<double> intervalQuant_p;
+    casacore::ScalarColumn<int> fieldId_p;
+    casacore::ScalarColumn<int> spwId_p;
+    casacore::ScalarColumn<int> antenna1_p;
+    casacore::ScalarColumn<int> antenna2_p;
+    casacore::ScalarColumn<int> scanNo_p;
+    casacore::ScalarColumn<int> obsId_p;
     casacore::ArrayColumn<casacore::Complex> cparam_p;
-    casacore::ArrayColumn<casacore::Float> fparam_p;
-    casacore::ArrayColumn<casacore::Float> paramerr_p;
-    casacore::ArrayColumn<casacore::Bool> flag_p;
-    casacore::ArrayColumn<casacore::Float> snr_p;
-    casacore::ArrayColumn<casacore::Float> weight_p;
+    casacore::ArrayColumn<float> fparam_p;
+    casacore::ArrayColumn<float> paramerr_p;
+    casacore::ArrayColumn<bool> flag_p;
+    casacore::ArrayColumn<float> snr_p;
+    casacore::ArrayColumn<float> weight_p;
   };
 } //# NAMESPACE CASA - END
 #endif

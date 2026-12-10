@@ -53,19 +53,19 @@ public:
 	ViImplementation2 * getInputViIterator () const { return inputVii_p; }
 
     void originChunks ();
-    casacore::Bool moreChunks () const;
+    bool moreChunks () const;
     void nextChunk ();
 
     void origin ();
-    casacore::Bool more () const;
+    bool more () const;
     void next ();
 
-    void writeFlag (const casacore::Cube<casacore::Bool> & flag);
-    void writeFlagRow (const casacore::Vector<casacore::Bool> & rowflags);
+    void writeFlag (const casacore::Cube<bool> & flag);
+    void writeFlagRow (const casacore::Vector<bool> & rowflags);
 
 protected:
 
-    void propagateChanAvgFlags (const casacore::Cube<casacore::Bool> &avgFlagCube, casacore::Cube<casacore::Bool> &expandedFlagCube);
+    void propagateChanAvgFlags (const casacore::Cube<bool> &avgFlagCube, casacore::Cube<bool> &expandedFlagCube);
 
 private:
     casacore::String tmpMSFileName_p;

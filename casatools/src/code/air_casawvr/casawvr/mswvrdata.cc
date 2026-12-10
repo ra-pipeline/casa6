@@ -41,7 +41,7 @@ namespace LibAIR2 {
     // Not using these in present algorithm
     //const casacore::MSProcessor  & proc(ms.processor());
 
-    casacore::ScalarColumn<casacore::Int> nc(specTable,
+    casacore::ScalarColumn<int> nc(specTable,
 				       casacore::MSSpectralWindow::columnName(casacore::MSSpectralWindow::NUM_CHAN));
     
     SPWSet res;
@@ -109,10 +109,10 @@ namespace LibAIR2 {
   {
     const casacore::MSFeed &feedtable=ms.feed();
 
-    casacore::ScalarColumn<casacore::Int> ant(feedtable,
+    casacore::ScalarColumn<int> ant(feedtable,
 					casacore::MSFeed::columnName(casacore::MSFeed::ANTENNA_ID));
 
-    casacore::ScalarColumn<casacore::Int> fspw(feedtable,
+    casacore::ScalarColumn<int> fspw(feedtable,
 					 casacore::MSFeed::columnName(casacore::MSFeed::SPECTRAL_WINDOW_ID));
 
     const size_t nfeeds=feedtable.nrow();
@@ -135,9 +135,9 @@ namespace LibAIR2 {
   {
     std::set<size_t> dsc_ids=WVRDataDescIDs(ms, wvrspws);
 
-    casacore::ScalarColumn<casacore::Int> c_desc_id(ms,
+    casacore::ScalarColumn<int> c_desc_id(ms,
 					  casacore::MS::columnName(casacore::MS::DATA_DESC_ID));
-    casacore::ScalarColumn<casacore::Int> a1(ms,
+    casacore::ScalarColumn<int> a1(ms,
 				       casacore::MS::columnName(casacore::MS::ANTENNA1));
 
     AntSet res;
@@ -156,12 +156,12 @@ namespace LibAIR2 {
 			 LibAIR2::AntSet &flaggedAnts)
   {
         // add the antennas flagged in the ANTENNA table to the set
-    casacore::ScalarColumn<casacore::Bool> antflagrow(ms.antenna(),
+    casacore::ScalarColumn<bool> antflagrow(ms.antenna(),
 						casacore::MSAntenna::columnName(casacore::MSAntenna::FLAG_ROW));
     const size_t nants=ms.antenna().nrow();
     for(size_t i=0; i<nants; i++)
     {
-      if(antflagrow(i)==casacore::True) // i.e. flagged
+      if(antflagrow(i)==true) // i.e. flagged
       {
 	flaggedAnts.insert(i);
       }
@@ -180,19 +180,19 @@ namespace LibAIR2 {
     std::set<size_t> dsc_ids=WVRDataDescIDs(ms, wvrspws);
     size_t dsc_id = *dsc_ids.begin();
 
-    casacore::ScalarColumn<casacore::Double> c_times(ms,
+    casacore::ScalarColumn<double> c_times(ms,
 					       casacore::MS::columnName(casacore::MS::TIME));
-    casacore::ScalarColumn<casacore::Int> c_states(ms,
+    casacore::ScalarColumn<int> c_states(ms,
 					     casacore::MS::columnName(casacore::MS::STATE_ID));
-    casacore::ScalarColumn<casacore::Int> c_field(ms,
+    casacore::ScalarColumn<int> c_field(ms,
 					    casacore::MS::columnName(casacore::MS::FIELD_ID));
 
-    casacore::ScalarColumn<casacore::Int> c_desc_id(ms,
+    casacore::ScalarColumn<int> c_desc_id(ms,
 					      casacore::MS::columnName(casacore::MS::DATA_DESC_ID));
-    casacore::ScalarColumn<casacore::Int> a1(ms,
+    casacore::ScalarColumn<int> a1(ms,
 				       casacore::MS::columnName(casacore::MS::ANTENNA1));
 
-    casacore::ArrayColumn<casacore::Bool> c_flags(ms,
+    casacore::ArrayColumn<bool> c_flags(ms,
 					    casacore::MS::columnName(casacore::MS::FLAG));
 
     std::map<size_t, size_t> srcmap=getFieldSrcMap(ms);
@@ -220,7 +220,7 @@ namespace LibAIR2 {
 	{
 	  // while in this timestamp, check if there is unflagged WVR data
 	  if(c_desc_id(sortedI[iii])==(int)dsc_id and 
-	     casacore::allEQ(casacore::False, c_flags(sortedI[iii]))) // i.e. not flagged
+	     casacore::allEQ(false, c_flags(sortedI[iii]))) // i.e. not flagged
 	  {
 	    haveUnflaggedWvrData=true;
 	    break;
@@ -249,8 +249,8 @@ namespace LibAIR2 {
   {
     const casacore::MSPointing &ptable=ms.pointing();
     const casacore::MSPointingColumns ptablecols(ptable);
-    const casacore::ArrayColumn<casacore::Double> &dir=ptablecols.direction();
-    const casacore::ScalarColumn<casacore::Double> &ptime=ptablecols.time();
+    const casacore::ArrayColumn<double> &dir=ptablecols.direction();
+    const casacore::ScalarColumn<double> &ptime=ptablecols.time();
 
     const size_t n=ptime.nrow();
     if(n==0){
@@ -263,9 +263,9 @@ namespace LibAIR2 {
     for(size_t i=0; i<n; ++i)
     {
       time[i]=ptime(i);
-      casacore::Array<casacore::Double> a;
+      casacore::Array<double> a;
       dir.get(i, a,
-	      casacore::True);
+	      true);
       az[i]=a(casacore::IPosition(2,0,0));
       el[i]=a(casacore::IPosition(2,1,0));
     }
@@ -360,19 +360,19 @@ namespace LibAIR2 {
 			       std::string offsetstable)
   {
     bool haveOffsets=false;
-    casacore::Vector<casacore::Double> offsetTime;
-    casacore::Vector<casacore::Int> offsetAnts;
-    casacore::Matrix<casacore::Double> offsets;
+    casacore::Vector<double> offsetTime;
+    casacore::Vector<int> offsetAnts;
+    casacore::Matrix<double> offsets;
     if(offsetstable!=""){
       try{
 	casacore::Table offsettab(offsetstable);
-	casacore::ScalarColumn<casacore::Double> timecol(offsettab, "TIME");
-	casacore::ScalarColumn<casacore::Int> antcol(offsettab, "ANTENNA");
-	casacore::ArrayColumn<casacore::Double> offsetcol(offsettab, "OFFSETS");
+	casacore::ScalarColumn<double> timecol(offsettab, "TIME");
+	casacore::ScalarColumn<int> antcol(offsettab, "ANTENNA");
+	casacore::ArrayColumn<double> offsetcol(offsettab, "OFFSETS");
 	if(offsettab.nrow()>0){
-	  timecol.getColumn(offsetTime, casacore::True);
-	  antcol.getColumn(offsetAnts, casacore::True);
-	  offsetcol.getColumn(offsets, casacore::True);
+	  timecol.getColumn(offsetTime, true);
+	  antcol.getColumn(offsetAnts, true);
+	  offsetcol.getColumn(offsets, true);
 	  haveOffsets=true;
 	  //for(size_t i=0; i<offsetAnts.size(); i++){
 	  //  std::cout << std::setprecision(15) << offsetTime[i] << " " << offsetAnts[i] << " " << offsets.column(i) << std::endl;
@@ -401,7 +401,7 @@ namespace LibAIR2 {
       requiredUnflaggedFraction=1.;
     }
 
-    casacore::ScalarColumn<casacore::Double> maintime(ms,
+    casacore::ScalarColumn<double> maintime(ms,
 						casacore::MS::columnName(casacore::MS::TIME));
 
     const size_t nrows=maintime.nrow();
@@ -410,10 +410,10 @@ namespace LibAIR2 {
     flaggedantsInMain.clear();
 
     {
-      casacore::Vector<casacore::uInt> sortedIV(nrows);
-      casacore::Vector<casacore::Double> mainTimesV = maintime.getColumn();
-      casacore::GenSortIndirect<casacore::Double>::sort(sortedIV,mainTimesV);
-      for(casacore::uInt i=0; i<nrows; i++){ // necessary for type conversion
+      casacore::Vector<unsigned int> sortedIV(nrows);
+      casacore::Vector<double> mainTimesV = maintime.getColumn();
+      casacore::GenSortIndirect<double>::sort(sortedIV,mainTimesV);
+      for(unsigned int i=0; i<nrows; i++){ // necessary for type conversion
 	sortedI[i] = (size_t) sortedIV(i); 
       }
     }
@@ -460,19 +460,19 @@ namespace LibAIR2 {
     std::vector<size_t> ntotal(nAnts, 0);
 
     casacore::ArrayColumn<casacore::Complex> indata(ms, casacore::MS::columnName(casacore::MS::DATA));
-    casacore::ScalarColumn<casacore::Int> indsc_id(ms, casacore::MS::columnName(casacore::MS::DATA_DESC_ID));
-    casacore::ScalarColumn<casacore::Int> a1(ms, casacore::MS::columnName(casacore::MS::ANTENNA1));
-    casacore::ScalarColumn<casacore::Int> a2(ms, casacore::MS::columnName(casacore::MS::ANTENNA2));
+    casacore::ScalarColumn<int> indsc_id(ms, casacore::MS::columnName(casacore::MS::DATA_DESC_ID));
+    casacore::ScalarColumn<int> a1(ms, casacore::MS::columnName(casacore::MS::ANTENNA1));
+    casacore::ScalarColumn<int> a2(ms, casacore::MS::columnName(casacore::MS::ANTENNA2));
 
-    casacore::ArrayColumn<casacore::Bool> inflags(ms, casacore::MS::columnName(casacore::MS::FLAG));
+    casacore::ArrayColumn<bool> inflags(ms, casacore::MS::columnName(casacore::MS::FLAG));
 
-    casacore::ScalarColumn<casacore::Double> c_times(ms, casacore::MS::columnName(casacore::MS::TIME));
+    casacore::ScalarColumn<double> c_times(ms, casacore::MS::columnName(casacore::MS::TIME));
 
     std::vector<size_t> offsetSortedI;
     size_t nOffRows=0;
 
     if(haveOffsets){ // prepare offset application
-      for(casacore::uInt i=0; i<nrows; i++){
+      for(unsigned int i=0; i<nrows; i++){
 	if (a1(i) == a2(i) and 
 	    dsc_ids.count(indsc_id(i)) > 0)
 	  {
@@ -487,9 +487,9 @@ namespace LibAIR2 {
       }
       offsetSortedI.resize(nOffRows);
 
-      casacore::Vector<casacore::uInt> offsetSortedIV(nOffRows);
-      casacore::GenSortIndirect<casacore::Double>::sort(offsetSortedIV,offsetTime);
-      for(casacore::uInt i=0; i<nOffRows; i++){ // necessary for type conversion
+      casacore::Vector<unsigned int> offsetSortedIV(nOffRows);
+      casacore::GenSortIndirect<double>::sort(offsetSortedIV,offsetTime);
+      for(unsigned int i=0; i<nOffRows; i++){ // necessary for type conversion
 	offsetSortedI[i] = (size_t) offsetSortedIV(i); 
       }
     }
@@ -529,13 +529,13 @@ namespace LibAIR2 {
 
 	  ++(ntotal[a1(i)]);
 
-	  casacore::Array<casacore::Bool> fl;
-	  inflags.get(i, fl, ::casacore::True);
+	  casacore::Array<bool> fl;
+	  inflags.get(i, fl, true);
  
-	  if(casacore::allEQ(casacore::False, inflags(i))) // i.e. not flagged
+	  if(casacore::allEQ(false, inflags(i))) // i.e. not flagged
 	  {
 	    casacore::Array<std::complex<float> > a;
-	    indata.get(i,a, casacore::True);
+	    indata.get(i,a, true);
 	    bool tobsbad=false;
 	    bool matchingOffset=true;
 	    
@@ -556,7 +556,7 @@ namespace LibAIR2 {
 
 	    for(size_t k=0; k<4; ++k)
             {
-	      casacore::Double rdata = a(casacore::IPosition(2,k,0)).real();
+	      double rdata = a(casacore::IPosition(2,k,0)).real();
 		
 	      if(haveOffsets && matchingOffset){
 		rdata -= offsets(k, offI);

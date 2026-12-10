@@ -101,43 +101,43 @@ typedef SelectAverageSpw SAS;
 class SelectAverageSpw
 {
 public:
-   casacore::Int spwid;
-   casacore::Int desc;
-   casacore::Double rFreq;
-   casacore::Int measFreqRef;
+   int spwid;
+   int desc;
+   double rFreq;
+   int measFreqRef;
 
    //selected channels
-   casacore::Vector<casacore::Int> chans;
+   casacore::Vector<int> chans;
 
    //averaged channels
-   casacore::Vector<casacore::Double> aveFreqs;
-   casacore::Vector<casacore::Int> aveChans;
-   casacore::Vector<casacore::Int> sxsChans;
+   casacore::Vector<double> aveFreqs;
+   casacore::Vector<int> aveChans;
+   casacore::Vector<int> sxsChans;
    casacore::Vector<casacore::String> aveChanNames; 
-   casacore::Matrix<casacore::Int> aveChanMaps; 
+   casacore::Matrix<int> aveChanMaps; 
 
    //velocity depends on both freq and field and
    //can not be a member of this
 
 
-   static casacore::Int nextSelected(casacore::Int spw, casacore::Int currId, casacore::Matrix<casacore::Int>& cList);
-   static casacore::Int selectAverageChan(casacore::MS*, const casacore::Matrix<casacore::Int>& chanList,
-                                casacore::Vector<SAS>& sp, const casacore::Int& aveChan = 1);
-   static void averageVelocity(casacore::Bool &sorry,
-                               casacore::MS*, casacore::Vector<SAS>& sp, casacore::Vector<casacore::Double>& velo,
-                               const casacore::Int& spwidx, const casacore::Int& filed = 0,
+   static int nextSelected(int spw, int currId, casacore::Matrix<int>& cList);
+   static int selectAverageChan(casacore::MS*, const casacore::Matrix<int>& chanList,
+                                casacore::Vector<SAS>& sp, const int& aveChan = 1);
+   static void averageVelocity(bool &sorry,
+                               casacore::MS*, casacore::Vector<SAS>& sp, casacore::Vector<double>& velo,
+                               const int& spwidx, const int& filed = 0,
                                const casacore::String& restfreq = "",
                                const casacore::String& frame = "",
                                const casacore::String& doppler = "");
    static void showSASC(const casacore::Vector<SAS>& sp);
-   static void chanMap(casacore::Matrix<casacore::Int>& cmap, const casacore::Vector<SAS>& sp);
+   static void chanMap(casacore::Matrix<int>& cmap, const casacore::Vector<SAS>& sp);
    static void showSASC();
-   static casacore::Int descBySpw(const casacore::Int& spid, const casacore::Vector<SAS>& sp);
-   static casacore::Int spwByDesc(const casacore::Int& desc, const casacore::Vector<SAS>& sp);
-   static casacore::Int spwIndexByDesc(const casacore::Int& desc, const casacore::Vector<SAS>& sp);
-   static casacore::Int spwIndexBySpw(const casacore::Int& spid, const casacore::Vector<SAS>& sp);
+   static int descBySpw(const int& spid, const casacore::Vector<SAS>& sp);
+   static int spwByDesc(const int& desc, const casacore::Vector<SAS>& sp);
+   static int spwIndexByDesc(const int& desc, const casacore::Vector<SAS>& sp);
+   static int spwIndexBySpw(const int& spid, const casacore::Vector<SAS>& sp);
 
-   static const casacore::Int maxChan;
+   static const int maxChan;
 
   
 };

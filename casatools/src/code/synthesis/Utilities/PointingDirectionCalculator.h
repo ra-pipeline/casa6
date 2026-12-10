@@ -136,11 +136,11 @@ public:
     //-
     typedef 
     casacore::MDirection (*ACCESSOR)(  casacore::MSPointingColumns &pointingColumns,
-                                       casacore::uInt rownr);
+                                       unsigned int rownr);
     typedef
     enum DC_ { DIRECTION, TARGET, POINTING_OFFSET, SOURCE_OFFSET, ENCODER, nItems} PtColID;
 
-    typedef casacore::Vector<casacore::Vector<casacore::Vector<casacore::Vector<casacore::Double> > > > 
+    typedef casacore::Vector<casacore::Vector<casacore::Vector<casacore::Vector<double> > > > 
     COEFF;
 
     // Enumerations for memory layout of the output pointing direction array.
@@ -242,7 +242,7 @@ public:
     // Return number of rows for selected MS.
     //-
 
-    casacore::uInt getNrowForSelectedMS() {return selectedMS_->nrow();}
+    unsigned int getNrowForSelectedMS() {return selectedMS_->nrow();}
 
     //+
     // Return direction type as a <linkto class=MDirection>MDirection::Types</linkto>
@@ -265,7 +265,7 @@ public:
     // frame if necessary.
     //-     
 
-    casacore::Matrix<casacore::Double> getDirection();
+    casacore::Matrix<double> getDirection();
 
     //+
     // Return pointing direction for specified row.
@@ -273,7 +273,7 @@ public:
     // exception will be thrown.
     //-
 
-    casacore::Vector<casacore::Double> getDirection(casacore::uInt irow);
+    casacore::Vector<double> getDirection(unsigned int irow);
 
     // <group>
     // Return a list of row ids for selected rows. The getRowId will return the ids
@@ -291,7 +291,7 @@ public:
     // exception will be thrown.
     //-
 
-    casacore::rownr_t getRowId(casacore::uInt irow);
+    casacore::rownr_t getRowId(unsigned int irow);
 
     //***************************************
     // CAS-8418  Spline Interpolation API 
@@ -313,14 +313,14 @@ public:
 private: 
 
     void init();
-    void initPointingTable(casacore::Int const antennaId);
-    void resetAntennaPosition(casacore::Int const antennaId);
-    void resetTime(casacore::Double const timestamp);
+    void initPointingTable(int const antennaId);
+    void resetAntennaPosition(int const antennaId);
+    void resetTime(double const timestamp);
     void inspectAntenna();
     void configureMovingSourceCorrection();
 
-    casacore::Vector<casacore::Double> doGetDirection(casacore::uInt irow);
-    casacore::Vector<casacore::Double> doGetDirection(casacore::uInt irow, casacore::uInt antID);
+    casacore::Vector<double> doGetDirection(unsigned int irow);
+    casacore::Vector<double> doGetDirection(unsigned int irow, unsigned int antID);
 
     // table access stuff
 
@@ -329,12 +329,12 @@ private:
     std::shared_ptr<casacore::MSPointing> 			pointingTable_;
     std::shared_ptr<casacore::MSPointingColumns>           pointingColumns_;
     casacore::ScalarMeasColumn<casacore::MEpoch> 		timeColumn_;
-    casacore::ScalarColumn<casacore::Double> 			intervalColumn_;
-    casacore::ScalarColumn<casacore::Int> 			antennaColumn_;
+    casacore::ScalarColumn<double> 			intervalColumn_;
+    casacore::ScalarColumn<int> 			antennaColumn_;
     casacore::String 						directionColumnName_;
 
     casacore::MDirection (*accessor_)(	casacore::MSPointingColumns &pointingColumns,
-            				casacore::uInt rownr);
+            				unsigned int rownr);
     // conversion stuff
 
     casacore::MPosition 			antennaPosition_;
@@ -348,16 +348,16 @@ private:
     void (*movingSourceCorrection_)(
             std::shared_ptr<casacore::MDirection::Convert> &convertToAzel,
             std::shared_ptr<casacore::MDirection::Convert> &convertToCelestial,
-            casacore::Vector<casacore::Double> &direction);
+            casacore::Vector<double> &direction);
 
     // other
    
-    casacore::Vector<casacore::uInt> 		antennaBoundary_;
-    casacore::uInt 				numAntennaBoundary_;
-    casacore::Vector<casacore::Double> 		pointingTimeUTC_;
-    casacore::Double 				lastTimeStamp_;
-    casacore::Int 				lastAntennaIndex_;
-    casacore::uInt 				pointingTableIndexCache_;
+    casacore::Vector<unsigned int> 		antennaBoundary_;
+    unsigned int 				numAntennaBoundary_;
+    casacore::Vector<double> 		pointingTimeUTC_;
+    double 				lastTimeStamp_;
+    int 				lastAntennaIndex_;
+    unsigned int 				pointingTableIndexCache_;
     PointingDirectionCalculator::MatrixShape 	shape_;
 
     // privatize  default constructor
@@ -406,7 +406,7 @@ private:
 class SplineInterpolation  {
 public:
         // Coefficient table typedef //
-          typedef casacore::Vector<casacore::Vector<casacore::Vector<casacore::Vector<casacore::Double> > > >
+          typedef casacore::Vector<casacore::Vector<casacore::Vector<casacore::Vector<double> > > >
           COEFF;
 
         // Constructor 
@@ -416,9 +416,9 @@ public:
 
         // Calculating Function //
 
-        casacore::Vector<casacore::Double>   calculate(casacore::uInt row,
-                                                       casacore::Double dt,
-                                                       casacore::uInt AntennaID =0);
+        casacore::Vector<double>   calculate(unsigned int row,
+                                                       double dt,
+                                                       unsigned int AntennaID =0);
         // Spline-Obj coefficient status   //
 
         bool isCoefficientReady()   {return stsCofficientReady; }
@@ -428,7 +428,7 @@ public:
         COEFF getCoeff() { return coeff_; }
 
         // CAS-8418 Time Gap
-        bool isTimeGap(casacore::uInt ant, casacore::uInt index)
+        bool isTimeGap(unsigned int ant, unsigned int index)
                       { return tmp_timegap[ant][index]; }
 
 private:
@@ -457,9 +457,9 @@ private:
         //   (relocated and new )
         //*
         
-         casacore::Vector<casacore::Vector<casacore::Vector<casacore::Double> > > tmp_dir;
-         casacore::Vector<casacore::Vector<casacore::Double> >          tmp_time;
-         casacore::Vector<casacore::Vector<casacore::Double> >          tmp_dtime;
+         casacore::Vector<casacore::Vector<casacore::Vector<double> > > tmp_dir;
+         casacore::Vector<casacore::Vector<double> >          tmp_time;
+         casacore::Vector<casacore::Vector<double> >          tmp_dtime;
          casacore::Vector<casacore::Vector<bool> >                      tmp_timegap;
 
 };

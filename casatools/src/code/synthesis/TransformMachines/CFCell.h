@@ -77,11 +77,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   struct  CFCStruct{
     casacore::CoordinateSystem coordSys;
     TT * CFCStorage;
-    casacore::Int shape[2];
-    casacore::Float sampling,diameter;
-    casacore::Int xSupport, ySupport;
-    casacore::Double wValue, wIncr, freqValue,freqIncr, conjFreq;    
-    casacore::Int muellerElement, conjPoln;
+    int shape[2];
+    float sampling,diameter;
+    int xSupport, ySupport;
+    double wValue, wIncr, freqValue,freqIncr, conjFreq;    
+    int muellerElement, conjPoln;
     casacore::String fileName, telescopeName, bandName;
     bool isRotationallySymmetric;
   };
@@ -106,7 +106,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     CFCell():cfShape_p(),isRotationallySymmetric_p(false){};
 
-    CFCell(casacore::Array<TT> &dataPtr, casacore::CoordinateSystem& cs, casacore::Float& /*samp*/):
+    CFCell(casacore::Array<TT> &dataPtr, casacore::CoordinateSystem& cs, float& /*samp*/):
       isRotationallySymmetric_p(false)
     {
       if ((storage_p == nullptr)) storage_p.reset(new casacore::Array<TT>(dataPtr));
@@ -125,7 +125,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     void getAsStruct(CFCStruct& cfst) 
     {
-      casacore::Bool dummy;
+      bool dummy;
       cfst.CFCStorage = getStorage()->getStorage(dummy);
       cfst.coordSys = coordSys_p;
       cfst.shape[0]=cfShape_p[0];
@@ -152,7 +152,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void makePersistent(const char *dir, const char *cfName="");
     std::shared_ptr<CFCell> clone();
     void setParams(const CFCell& other);
-    void initCache(const casacore::Bool& releaseSpace=false) {shape_p=getShape(); cfShape_p.assign(shape_p.asVector());casacore::IPosition tt=shape_p;tt=0;tt[0]=tt[1]=0;if (releaseSpace) storage_p->resize(tt);};
+    void initCache(const bool& releaseSpace=false) {shape_p=getShape(); cfShape_p.assign(shape_p.asVector());casacore::IPosition tt=shape_p;tt=0;tt[0]=tt[1]=0;if (releaseSpace) storage_p->resize(tt);};
     casacore::IPosition getShape() {return storage_p->shape();}
     //
     //============================= casacore::Functional Parts ============================
@@ -163,13 +163,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::IPosition shape_p;
     std::shared_ptr<casacore::Array<TT> > storage_p; // Nx x Ny
     casacore::CoordinateSystem coordSys_p;
-    casacore::Float sampling_p, diameter_p;
-    casacore::Int xSupport_p,ySupport_p, conjPoln_p;
-    casacore::Double wValue_p, wIncr_p, freqValue_p,freqIncr_p, conjFreq_p;
+    float sampling_p, diameter_p;
+    int xSupport_p,ySupport_p, conjPoln_p;
+    double wValue_p, wIncr_p, freqValue_p,freqIncr_p, conjFreq_p;
     //    MuellerElementType muellerElement_p;
-    casacore::Int muellerElement_p;
+    int muellerElement_p;
     casacore::Quantity pa_p;
-    casacore::Vector<casacore::Int> cfShape_p;
+    casacore::Vector<int> cfShape_p;
     casacore::String fileName_p,telescopeName_p, bandName_p;
     bool isRotationallySymmetric_p;
   };

@@ -91,43 +91,43 @@ public:
   
  // people usually don't worry about maximum residual with MEM; we'll do it, though
 
-  void info(const casacore::Bool lastcall,
-	    const casacore::Int iteration,
-	    const casacore::Int numberIterations,
-	    const casacore::Lattice<casacore::Float>& model,
-	    const casacore::Lattice<casacore::Float>& resid,
-	    const casacore::Float& maximumRes,         
+  void info(const bool lastcall,
+	    const int iteration,
+	    const int numberIterations,
+	    const casacore::Lattice<float>& model,
+	    const casacore::Lattice<float>& resid,
+	    const float& maximumRes,         
 	    const casacore::IPosition& posMaximum,
-	    const casacore::Float& totalFlux,
-	    const casacore::Float& sigma,
-	    const casacore::Float& normGrad,
-	    const casacore::Float& entropy);
+	    const float& totalFlux,
+	    const float& sigma,
+	    const float& normGrad,
+	    const float& entropy);
   
 protected:
 
 private:
 
-  void basicSetUp(casacore::Bool doPlot = false);
+  void basicSetUp(bool doPlot = false);
 
-  void plotOne(const casacore::Int iteration, 
-	       const casacore::Float sigma, const casacore::Float maxResid, 
-	       const casacore::Float flux);
+  void plotOne(const int iteration, 
+	       const float sigma, const float maxResid, 
+	       const float flux);
 
   casacore::PGPlotter* itsPgplotter;
 
-  casacore::Vector<casacore::Float> itsIterationNumbers;
-  casacore::Vector<casacore::Float> itsTotalFluxes;
-  casacore::Vector<casacore::Float> itsMaxResiduals;
-  casacore::Vector<casacore::Float> itsSigmas;
-  casacore::Vector<casacore::Float> itsNormGrads;
-  casacore::Vector<casacore::Float> itsEntropies;
-  casacore::uInt itsCurrentIndex;
-  casacore::uInt itsCurrentTotalIterations;
-  casacore::Float itsCurrentFluxScale;
-  casacore::Float itsCurrentMaxResidualScale;
-  casacore::Float itsCurrentSigmaScale;        
-  casacore::Float itsCurrentNormGradScale;        
-  casacore::Float itsCurrentEntropyScale;        
+  casacore::Vector<float> itsIterationNumbers;
+  casacore::Vector<float> itsTotalFluxes;
+  casacore::Vector<float> itsMaxResiduals;
+  casacore::Vector<float> itsSigmas;
+  casacore::Vector<float> itsNormGrads;
+  casacore::Vector<float> itsEntropies;
+  unsigned int itsCurrentIndex;
+  unsigned int itsCurrentTotalIterations;
+  float itsCurrentFluxScale;
+  float itsCurrentMaxResidualScale;
+  float itsCurrentSigmaScale;        
+  float itsCurrentNormGradScale;        
+  float itsCurrentEntropyScale;        
 };
 
 

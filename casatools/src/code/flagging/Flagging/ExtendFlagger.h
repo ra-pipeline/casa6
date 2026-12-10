@@ -231,7 +231,7 @@ class FlagIDS {
     }
 
     casacore::String bl;
-    casacore::uInt field;
+    unsigned int field;
     casacore::String time;
     casacore::String spw;
     casacore::String corr;
@@ -276,16 +276,16 @@ class FlagID {
        polid = 0;
     }
 
-    casacore::uInt rowNum;
+    unsigned int rowNum;
     //casacore::uInt npts;
-    casacore::uInt ant1;
-    casacore::uInt ant2;
-    casacore::uInt field;
+    unsigned int ant1;
+    unsigned int ant2;
+    unsigned int field;
     casacore::String time;
-    casacore::uInt spw;
+    unsigned int spw;
     casacore::String corr;
     casacore::String chan;
-    casacore::uInt polid;
+    unsigned int polid;
 
     FlagID &operator=(const FlagID &other) {
        rowNum = other.rowNum; 
@@ -326,7 +326,7 @@ class ExtendFlagger
       ExtendFlagger(casacore::MeasurementSet& ms, const casacore::String& exchan,
                 const casacore::String& excorr, const casacore::String& exant,
                 const casacore::String& exspw, const casacore::String& time,
-                const casacore::Vector<casacore::Vector<casacore::String> >& corrs, const casacore::Vector<casacore::Int>& chans);
+                const casacore::Vector<casacore::Vector<casacore::String> >& corrs, const casacore::Vector<int>& chans);
 
       // Destructor
       virtual ~ExtendFlagger();
@@ -335,26 +335,26 @@ class ExtendFlagger
       // Equate by reference.
       ExtendFlagger& operator=(const ExtendFlagger&){return *this;}
 
-      casacore::Bool attach(casacore::MeasurementSet &ms);
+      bool attach(casacore::MeasurementSet &ms);
       void detach();
 
-      casacore::Bool initdata(const casacore::String& field = "", const casacore::String& spw = "", 
+      bool initdata(const casacore::String& field = "", const casacore::String& spw = "", 
             const casacore::String& array = "", const casacore::String& feed = "", 
             const casacore::String& scan = "", const casacore::String& baseline = "", 
             const casacore::String& uvrange = "", const casacore::String& time = "", 
             const casacore::String& correlation = "", const casacore::String& intent = "");
 
-      casacore::Bool setdata();
+      bool setdata();
 
-      casacore::Bool selectdata(casacore::Bool useoriginalms = true);
+      bool selectdata(bool useoriginalms = true);
 
-      casacore::Bool setmanualflags(casacore::Bool unflag = false,
-			  casacore::Bool autocorr = false);
+      bool setmanualflags(bool unflag = false,
+			  bool autocorr = false);
 
-      casacore::Bool run(casacore::Bool trial = false, casacore::Bool reset = false);
+      bool run(bool trial = false, bool reset = false);
 
-      casacore::Bool extend(const casacore::Vector<FlagID>& flagids);
-      casacore::Bool extend2(const casacore::Vector<FlagID>& flagids);
+      bool extend(const casacore::Vector<FlagID>& flagids);
+      bool extend2(const casacore::Vector<FlagID>& flagids);
 
       void setField(const casacore::String& field);
       void setSpw(const casacore::String& spw);
@@ -366,7 +366,7 @@ class ExtendFlagger
       void setTime(const casacore::String& time);
       void setCorrelation(const casacore::String& correlation);
       void setIntent(const casacore::String& intent);
-      void setUnflag(casacore::Bool unflg);
+      void setUnflag(bool unflg);
 
       void setExtendChan(const casacore::String& exchan);
       void setExtendCorr(const casacore::String& excorr);
@@ -376,11 +376,11 @@ class ExtendFlagger
       void setExtend(const casacore::String& exchan, const casacore::String& excorr,
                      const casacore::String& exspw, const casacore::String& exant,
                      const casacore::String& extime,
-                const casacore::Vector<casacore::Vector<casacore::String> >& corrs, const casacore::Vector<casacore::Int>& chans);
+                const casacore::Vector<casacore::Vector<casacore::String> >& corrs, const casacore::Vector<int>& chans);
       void setAbleCorr(const casacore::Vector<casacore::Vector<casacore::String> >& corrName);
-      void setChanNum(const casacore::Vector<casacore::Int>& chanNum);
-      casacore::String halfExtendCorr(const casacore::String& corr, const casacore::uInt polid = 0);
-      casacore::String ableSpw(const casacore::Int spw);
+      void setChanNum(const casacore::Vector<int>& chanNum);
+      casacore::String halfExtendCorr(const casacore::String& corr, const unsigned int polid = 0);
+      casacore::String ableSpw(const int spw);
       void show();
    private:
       
@@ -399,14 +399,14 @@ class ExtendFlagger
       casacore::String intent;
    
       casacore::String clipexpr;
-      casacore::Vector<casacore::Double> cliprange;
+      casacore::Vector<double> cliprange;
       casacore::String clipcolumn;
-      casacore::Bool outside;
-      casacore::Bool channelavg;
-      casacore::Double quackinterval;
+      bool outside;
+      bool channelavg;
+      double quackinterval;
       casacore::String opmode;
 
-      casacore::Bool unflag;
+      bool unflag;
 
       casacore::String extendChan;
       casacore::String extendCorr;
@@ -415,7 +415,7 @@ class ExtendFlagger
       casacore::String extendTime;
 
       casacore::Vector<casacore::Vector<casacore::String> > ableCorr;
-      casacore::Vector<casacore::Int> chanNum;
+      casacore::Vector<int> chanNum;
 
 };
 

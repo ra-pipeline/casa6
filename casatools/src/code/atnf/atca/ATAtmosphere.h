@@ -70,7 +70,7 @@ public:
    * @param[in] nLayers number of plane parallel layers in the model (essentially for a numberical integration),
    *            default is 50 to match MIRIAD.
    **/
-  explicit ATAtmosphere(Double wvScale = 1540., Double maxAlt = 10000.0, Int nLayers = 50);
+  explicit ATAtmosphere(double wvScale = 1540., double maxAlt = 10000.0, int nLayers = 50);
    
   /**
    * Constructor with explicitly given parameters of the atmosphere 
@@ -87,8 +87,8 @@ public:
    * @param[in] nLayers number of plane parallel layers in the model (essentially for a numberical integration),
    *            default is 50 to match MIRIAD.
    **/
-  ATAtmosphere(Double temperature, Double pressure, Double humidity, Double lapseRate = 0.0065, 
-               Double wvScale = 1540., Double maxAlt = 10000.0, Int nLayers = 50);
+  ATAtmosphere(double temperature, double pressure, double humidity, double lapseRate = 0.0065, 
+               double wvScale = 1540., double maxAlt = 10000.0, int nLayers = 50);
    
   /**
    * Set the new weather station data, recompute the model 
@@ -98,7 +98,7 @@ public:
    *            observatory ground level if the elevation is set to 0. (The value is in Pascals)
    * @param[in] humidity air humidity at the observatory (fraction)
    **/
-  void setWeather(Double temperature, Double pressure, Double humidity);
+  void setWeather(double temperature, double pressure, double humidity);
 
   /**
    * Set the elevation of the observatory (height above mean sea level)
@@ -111,7 +111,7 @@ public:
    * By default, 200m is assumed.
    * @param[in] elev elevation in metres
    **/
-  void setObservatoryElevation(Double elev);
+  void setObservatoryElevation(double elev);
 
   /**
    * Calculate zenith opacity at the given frequency. This is a simplified version
@@ -121,7 +121,7 @@ public:
    * @param[in] freq frequency of interest in Hz
    * @return zenith opacity (nepers, i.e. dimensionless)
    **/
-  Double zenithOpacity(Double freq) const;
+  double zenithOpacity(double freq) const;
 
   /**
    * Calculate zenith opacity for the range of frequencies. Same as zenithOpacity, but
@@ -129,7 +129,7 @@ public:
    * @param[in] freqs Vector of frequencies in Hz
    * @return Vector of zenith opacities, one value per frequency (nepers, i.e. dimensionless)
    **/
-  Vector<Double> zenithOpacities(const Vector<Double> &freqs) const;
+  Vector<double> zenithOpacities(const Vector<double> &freqs) const;
   
   /**
    * Calculate opacity at the given frequency and elevation. This is a simplified 
@@ -140,7 +140,7 @@ public:
    * @param[in] el elevation in radians
    * @return zenith opacity (nepers, i.e. dimensionless)
    **/ 
-  Double opacity(Double freq, Double el) const;
+  double opacity(double freq, double el) const;
 
   /**
    * Calculate opacities for the range of frequencies at the given elevation. Same as
@@ -149,7 +149,7 @@ public:
    * @param[in] el elevation in radians
    * @return Vector of opacities, one value per frequency (nepers, i.e. dimensionless)
    **/
-  Vector<Double> opacities(const Vector<Double> &freqs, Double el) const;
+  Vector<double> opacities(const Vector<double> &freqs, double el) const;
           
 protected:
   /**
@@ -163,7 +163,7 @@ protected:
    * resized accordingly
    * @retrun number of model layers
    **/
-  Int nLayers() const;
+  int nLayers() const;
   
   /**
    * Determine the saturation pressure of water vapour for the given temperature.
@@ -175,7 +175,7 @@ protected:
    * @param[in] temperature temperature in K
    * @return vapour saturation pressure (Pascals) 
    **/
-  static Double wvSaturationPressure(Double temperature);
+  static double wvSaturationPressure(double temperature);
    
   /**
    * Compute the complex refractivity of the dry components of the atmosphere
@@ -190,8 +190,8 @@ protected:
    * Liebe, An updated model for millimeter wave propogation in moist air,
    * Radio Science, 20, 1069-1089 (1985).
    **/
-  static DComplex dryRefractivity(Double freq, Double temperature, 
-                     Double pDry, Double pVapour);
+  static DComplex dryRefractivity(double freq, double temperature, 
+                     double pDry, double pVapour);
   
   /**
    * Compute the complex refractivity of the water vapour monomers
@@ -206,47 +206,47 @@ protected:
    * Liebe, An updated model for millimeter wave propogation in moist air,
    * Radio Science, 20, 1069-1089 (1985).
    **/
-  static DComplex vapourRefractivity(Double freq, Double temperature, 
-                     Double pDry, Double pVapour);
+  static DComplex vapourRefractivity(double freq, double temperature, 
+                     double pDry, double pVapour);
       
 private:
   
   // heights of all model layers
-  Vector<Double> itsHeights;
+  Vector<double> itsHeights;
   
   // temperatures of all model layers
-  Vector<Double> itsTemperatures;
+  Vector<double> itsTemperatures;
   
   // partial pressures of dry component for all model layers
-  Vector<Double> itsDryPressures;
+  Vector<double> itsDryPressures;
   
   // partial pressure of water vapour for all model layers
-  Vector<Double> itsVapourPressures;
+  Vector<double> itsVapourPressures;
   
   /**
    *  Atmosphere parameters
    **/
   
   // ground level temperature (K)
-  Double itsGndTemperature;
+  double itsGndTemperature;
   
   // sea level pressure (Pascals)
-  Double itsPressure;
+  double itsPressure;
   
   // ground level humidity (fraction)
-  Double itsGndHumidity;
+  double itsGndHumidity;
   
   // lapse rate (K/m)
-  Double itsLapseRate;
+  double itsLapseRate;
   
   // water vapour scale height (m)
-  Double itsWVScale;
+  double itsWVScale;
   
   // altitude of the highest layer of the model (m)
-  Double itsMaxAlt;
+  double itsMaxAlt;
   
   // observatory elevation (m)
-  Double itsObsHeight;
+  double itsObsHeight;
 };
 
 } // namespace casa

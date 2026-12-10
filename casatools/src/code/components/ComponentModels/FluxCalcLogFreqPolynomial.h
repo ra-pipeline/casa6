@@ -81,10 +81,10 @@ class FluxCalcLogFreqPolynomial : public virtual FluxCalcVQS {
 public:
   // Some abbreviations, since the classes derived from this have to
   // define many polynomial coefficients.
-  typedef casacore::RigidVector<casacore::Float, 2> RVF2;
-  typedef casacore::RigidVector<casacore::Float, 3> RVF3;
-  typedef casacore::RigidVector<casacore::Float, 4> RVF4;
-  typedef casacore::RigidVector<casacore::Float, 5> RVF5;
+  typedef casacore::RigidVector<float, 2> RVF2;
+  typedef casacore::RigidVector<float, 3> RVF3;
+  typedef casacore::RigidVector<float, 4> RVF4;
+  typedef casacore::RigidVector<float, 5> RVF5;
   
   // Set the log10(frequency) polynomial coefficients for calculating the flux
   // density and its uncertainty, and the unit (typically "MHz" or "GHz") that
@@ -97,10 +97,10 @@ public:
   // Set value and error with the expected flux density and its uncertainty
   // (0.0 if unknown) at mfreq. Set updatecoeffs = true if the source considered to be
   //  time variable.
-  virtual casacore::Bool operator()(Flux<casacore::Double>& value, Flux<casacore::Double>& error,
-                          const casacore::MFrequency& mfreq, const casacore::Bool updatecoeffs=false);
+  virtual bool operator()(Flux<double>& value, Flux<double>& error,
+                          const casacore::MFrequency& mfreq, const bool updatecoeffs=false);
 
-  virtual casacore::Bool setSource(const casacore::String& sourceName, const casacore::MDirection& sourceDir);
+  virtual bool setSource(const casacore::String& sourceName, const casacore::MDirection& sourceDir);
   void setFreqUnit(const casacore::String& freqUnit);
 
   // Functions for setting up coeffs_p by taking a bunch of numbers
@@ -108,19 +108,19 @@ public:
 
   // Takes a casacore::RigidVector for the flux density coefficients and
   // second one for the uncertainty coefficients, and fills coeffs_p with them.
-  template<casacore::Int lford, casacore::Int errord>
-  void fill_coeffs(const casacore::RigidVector<casacore::Float, lford>& lfrv,
-                   const casacore::RigidVector<casacore::Float, errord>& errrv);
+  template<int lford, int errord>
+  void fill_coeffs(const casacore::RigidVector<float, lford>& lfrv,
+                   const casacore::RigidVector<float, errord>& errrv);
 
   // Like fill_coeffs(lfrv, errrv), but it only takes the flux density
   // coefficients, and substitutes an empty casacore::Vector for the error coefficients.
-  template<casacore::Int lford>
-  void fill_coeffs(const casacore::RigidVector<casacore::Float, lford>& lfrv);
+  template<int lford>
+  void fill_coeffs(const casacore::RigidVector<float, lford>& lfrv);
 
-  void fill_coeffs(const casacore::Vector<casacore::Float>& lfv);
+  void fill_coeffs(const casacore::Vector<float>& lfv);
 
 private:
-  virtual casacore::Bool setSourceCoeffs() = 0;
+  virtual bool setSourceCoeffs() = 0;
 
   // The first element of this pair of Vectors is a casacore::Vector of coefficients for
   // the flux density polynomial (of log10(frequency)).  The second element is
@@ -128,7 +128,7 @@ private:
   // but each term is (coeff * log10(freq))**2.  It does not need to have the
   // same number of coefficients as the first element, or even any
   // coefficients.  Both Vectors start with the 0th order term.
-  casacore::RigidVector<casacore::Vector<casacore::Float>, 2> coeffs_p;
+  casacore::RigidVector<casacore::Vector<float>, 2> coeffs_p;
   //casacore::RigidVector<casacore::Double, 2> validfrange_p;
   casacore::Vector<casacore::MFrequency> validfrange_p;
 
@@ -177,18 +177,18 @@ class FluxCalcLogFreqBrokenPolynomial : public virtual FluxCalcLogFreqPolynomial
 public:
   FluxCalcLogFreqBrokenPolynomial();
   
-  template <casacore::Int lford1, casacore::Int lford2>
-  void fill_lohi_coeffs(const casacore::RigidVector<casacore::Float, lford1>& lorv,
+  template <int lford1, int lford2>
+  void fill_lohi_coeffs(const casacore::RigidVector<float, lford1>& lorv,
                         const casacore::MFrequency& break_freq,
-                        const casacore::RigidVector<casacore::Float, lford2>& hirv);
+                        const casacore::RigidVector<float, lford2>& hirv);
 
-  virtual casacore::Bool operator()(Flux<casacore::Double>& value, Flux<casacore::Double>& error,
-                          const casacore::MFrequency& mfreq, const casacore::Bool updatecoeffs);
+  virtual bool operator()(Flux<double>& value, Flux<double>& error,
+                          const casacore::MFrequency& mfreq, const bool updatecoeffs);
 private:
   casacore::MFrequency    break_freq_p;
-  casacore::Bool          in_low_state_p;
-  casacore::Vector<casacore::Float> low_coeffs_p;
-  casacore::Vector<casacore::Float> high_coeffs_p;
+  bool          in_low_state_p;
+  casacore::Vector<float> low_coeffs_p;
+  casacore::Vector<float> high_coeffs_p;
 };
 
 // <summary>
@@ -224,28 +224,28 @@ private:
 // </motivation>
 class FluxCalcLogFreqPolynomialSH : public virtual FluxCalcVQS {
 public:
-  typedef casacore::RigidVector<casacore::Float, 2> RVF2;
-  typedef casacore::RigidVector<casacore::Float, 3> RVF3;
-  typedef casacore::RigidVector<casacore::Float, 4> RVF4;
-  typedef casacore::RigidVector<casacore::Float, 5> RVF5;
+  typedef casacore::RigidVector<float, 2> RVF2;
+  typedef casacore::RigidVector<float, 3> RVF3;
+  typedef casacore::RigidVector<float, 4> RVF4;
+  typedef casacore::RigidVector<float, 5> RVF5;
 
   //virtual casacore::Bool operator()(Flux<casacore::Double>& value, Flux<casacore::Double>& error,
   //                        const casacore::MFrequency& mfreq);
 
-  virtual casacore::Bool operator()(Flux<casacore::Double>& value, Flux<casacore::Double>& error,
-                          const casacore::MFrequency& mfreq, const casacore::Bool /* updatecoeffs */);
+  virtual bool operator()(Flux<double>& value, Flux<double>& error,
+                          const casacore::MFrequency& mfreq, const bool /* updatecoeffs */);
 
-  virtual casacore::Bool setSource(const casacore::String& sourceName, const casacore::MDirection& sourceDir);
+  virtual bool setSource(const casacore::String& sourceName, const casacore::MDirection& sourceDir);
 
   void setFreqUnit(const casacore::String& freqUnit);
 
-  template<casacore::Int lford, casacore::Int errord>
-  void fill_coeffs(const casacore::RigidVector<casacore::Float, lford>& lfrv,
-                   const casacore::RigidVector<casacore::Float, errord>& errrv);
+  template<int lford, int errord>
+  void fill_coeffs(const casacore::RigidVector<float, lford>& lfrv,
+                   const casacore::RigidVector<float, errord>& errrv);
 
 private:
-  virtual casacore::Bool setSourceCoeffs() = 0;
-  casacore::RigidVector<casacore::Vector<casacore::Float>, 2> coeffs_p;
+  virtual bool setSourceCoeffs() = 0;
+  casacore::RigidVector<casacore::Vector<float>, 2> coeffs_p;
   casacore::String freqUnit_p;
 };
 

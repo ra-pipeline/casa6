@@ -85,8 +85,8 @@ class GJonesPolyMBuf : public GJonesMBuf
   // their specified values. Non-index columns will be set 
   // to default values, and there is no connection to an 
   // underlying calibration table iterator in this case.
-  GJonesPolyMBuf (const casacore::Vector<casacore::Int>& calIndices, 
-		  const casacore::Block<casacore::Vector<casacore::Int> >& indexValues);
+  GJonesPolyMBuf (const casacore::Vector<int>& calIndices, 
+		  const casacore::Block<casacore::Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.
@@ -97,32 +97,32 @@ class GJonesPolyMBuf : public GJonesMBuf
   virtual void invalidate();
 
   // Write the current buffer at the end of a specified cal table
-  virtual casacore::Int append (CalTable& calTable);
+  virtual int append (CalTable& calTable);
 
   // Maximum number of rows in the calibration buffer
-  virtual casacore::Int nRow();
+  virtual int nRow();
 
   // Update the parametrized solution in each of a set of buffer rows
-  virtual casacore::Bool fillMatchingRows (const casacore::Vector<casacore::Int>& matchingRows,
+  virtual bool fillMatchingRows (const casacore::Vector<int>& matchingRows,
 				 const casacore::String& sFreqGrpName,
 				 const casacore::String& sPolyType, 
 				 const casacore::String& sPolyMode,
 				 const casacore::Complex& sScaleFactor,
-				 const casacore::Int& sNPolyAmp, const casacore::Int& sNPolyPhase, 
-				 const casacore::Vector<casacore::Double>& sPolyCoeffAmp,
-				 const casacore::Vector<casacore::Double>& sPolyCoeffPhase,
+				 const int& sNPolyAmp, const int& sNPolyPhase, 
+				 const casacore::Vector<double>& sPolyCoeffAmp,
+				 const casacore::Vector<double>& sPolyCoeffPhase,
 				 const casacore::String& sPhaseUnits, 
 				 const casacore::MFrequency& sRefFreq, 
-				 const casacore::Int& sRefAnt);
+				 const int& sRefAnt);
 
   // casacore::Data field accessors
   virtual casacore::Vector<casacore::String>& polyType();
   virtual casacore::Vector<casacore::String>& polyMode();
   virtual casacore::Vector<casacore::Complex>& scaleFactor();
-  virtual casacore::Vector<casacore::Int>& nPolyAmp();
-  virtual casacore::Vector<casacore::Int>& nPolyPhase();
-  virtual casacore::Array<casacore::Double>& polyCoeffAmp();
-  virtual casacore::Array<casacore::Double>& polyCoeffPhase();
+  virtual casacore::Vector<int>& nPolyAmp();
+  virtual casacore::Vector<int>& nPolyPhase();
+  virtual casacore::Array<double>& polyCoeffAmp();
+  virtual casacore::Array<double>& polyCoeffPhase();
   virtual casacore::Vector<casacore::String>& phaseUnits();
 
  protected:
@@ -142,11 +142,11 @@ class GJonesPolyMBuf : public GJonesMBuf
   // as non-attribute columns.
   //
   // Use a visibility buffer to define the attribute values (NYI)
-  virtual void fillAttributes(const casacore::Vector<casacore::Int>& /*calIndices*/,
+  virtual void fillAttributes(const casacore::Vector<int>& /*calIndices*/,
 			      const VisBuffer& /*vb*/) {};
   //
   // Set default attribute values
-  virtual void fillAttributes(const casacore::Vector<casacore::Int>& calIndices);
+  virtual void fillAttributes(const casacore::Vector<int>& calIndices);
   // </group>
 
  private:
@@ -154,21 +154,21 @@ class GJonesPolyMBuf : public GJonesMBuf
   casacore::Vector<casacore::String> polyType_p;
   casacore::Vector<casacore::String> polyMode_p;
   casacore::Vector<casacore::Complex> scaleFactor_p;
-  casacore::Vector<casacore::Int> nPolyAmp_p;
-  casacore::Vector<casacore::Int> nPolyPhase_p;
-  casacore::Array<casacore::Double> polyCoeffAmp_p;
-  casacore::Array<casacore::Double> polyCoeffPhase_p;
+  casacore::Vector<int> nPolyAmp_p;
+  casacore::Vector<int> nPolyPhase_p;
+  casacore::Array<double> polyCoeffAmp_p;
+  casacore::Array<double> polyCoeffPhase_p;
   casacore::Vector<casacore::String> phaseUnits_p;
 
   // Buffer field status flags
-  casacore::Bool polyTypeOK_p;
-  casacore::Bool polyModeOK_p;
-  casacore::Bool scaleFactorOK_p;
-  casacore::Bool nPolyAmpOK_p;
-  casacore::Bool nPolyPhaseOK_p;
-  casacore::Bool polyCoeffAmpOK_p;
-  casacore::Bool polyCoeffPhaseOK_p;
-  casacore::Bool phaseUnitsOK_p;
+  bool polyTypeOK_p;
+  bool polyModeOK_p;
+  bool scaleFactorOK_p;
+  bool nPolyAmpOK_p;
+  bool nPolyPhaseOK_p;
+  bool polyCoeffAmpOK_p;
+  bool polyCoeffPhaseOK_p;
+  bool phaseUnitsOK_p;
 };
 
 // <summary> 
@@ -221,8 +221,8 @@ class GJonesSplineMBuf : public GJonesPolyMBuf
   // their specified values. Non-index columns will be set 
   // to default values, and there is no connection to an 
   // underlying calibration table iterator in this case.
-  GJonesSplineMBuf (const casacore::Vector<casacore::Int>& calIndices, 
-		    const casacore::Block<casacore::Vector<casacore::Int> >& indexValues);
+  GJonesSplineMBuf (const casacore::Vector<int>& calIndices, 
+		    const casacore::Block<casacore::Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.
@@ -233,33 +233,33 @@ class GJonesSplineMBuf : public GJonesPolyMBuf
   virtual void invalidate();
 
   // Write the current buffer at the end of a specified cal table
-  virtual casacore::Int append (CalTable& calTable);
+  virtual int append (CalTable& calTable);
 
   // Maximum number of rows in the calibration buffer
-  virtual casacore::Int nRow();
+  virtual int nRow();
 
   // Update the parametrized solution in each of a set of buffer rows
-  virtual casacore::Bool fillMatchingRows (const casacore::Vector<casacore::Int>& matchingRows,
+  virtual bool fillMatchingRows (const casacore::Vector<int>& matchingRows,
 				 const casacore::String& sFreqGrpName,
 				 const casacore::String& sPolyType, 
 				 const casacore::String& sPolyMode,
 				 const casacore::Complex& sScaleFactor,
-				 const casacore::Int& sNPolyAmp, const casacore::Int& sNPolyPhase, 
-				 const casacore::Vector<casacore::Double>& sPolyCoeffAmp,
-				 const casacore::Vector<casacore::Double>& sPolyCoeffPhase,
+				 const int& sNPolyAmp, const int& sNPolyPhase, 
+				 const casacore::Vector<double>& sPolyCoeffAmp,
+				 const casacore::Vector<double>& sPolyCoeffPhase,
 				 const casacore::String& sPhaseUnits, 
-				 const casacore::Int& sNKnotsAmp, 
-				 const casacore::Int& sNKnotsPhase,
-				 const casacore::Vector<casacore::Double>& sSplineKnotsAmp,
-				 const casacore::Vector<casacore::Double>& sSplineKnotsPhase,
+				 const int& sNKnotsAmp, 
+				 const int& sNKnotsPhase,
+				 const casacore::Vector<double>& sSplineKnotsAmp,
+				 const casacore::Vector<double>& sSplineKnotsPhase,
 				 const casacore::MFrequency& sRefFreq, 
-				 const casacore::Int& sRefAnt);
+				 const int& sRefAnt);
 
   // casacore::Data field accessors
-  virtual casacore::Vector<casacore::Int>& nKnotsAmp();
-  virtual casacore::Vector<casacore::Int>& nKnotsPhase();
-  virtual casacore::Array<casacore::Double>& splineKnotsAmp();
-  virtual casacore::Array<casacore::Double>& splineKnotsPhase();
+  virtual casacore::Vector<int>& nKnotsAmp();
+  virtual casacore::Vector<int>& nKnotsPhase();
+  virtual casacore::Array<double>& splineKnotsAmp();
+  virtual casacore::Array<double>& splineKnotsPhase();
 
  protected:
   // Factory method to create a columns accessor object of the 
@@ -278,25 +278,25 @@ class GJonesSplineMBuf : public GJonesPolyMBuf
   // as non-attribute columns.
   //
   // Use a visibility buffer to define the attribute values (NYI)
-  virtual void fillAttributes(const casacore::Vector<casacore::Int>& /*calIndices*/,
+  virtual void fillAttributes(const casacore::Vector<int>& /*calIndices*/,
 			      const VisBuffer& /*vb*/) {};
   //
   // Set default attribute values
-  virtual void fillAttributes(const casacore::Vector<casacore::Int>& calIndices);
+  virtual void fillAttributes(const casacore::Vector<int>& calIndices);
   // </group>
 
     private:
   // Buffer fields
-  casacore::Vector<casacore::Int> nKnotsAmp_p;
-  casacore::Vector<casacore::Int> nKnotsPhase_p;
-  casacore::Array<casacore::Double> splineKnotsAmp_p;
-  casacore::Array<casacore::Double> splineKnotsPhase_p;
+  casacore::Vector<int> nKnotsAmp_p;
+  casacore::Vector<int> nKnotsPhase_p;
+  casacore::Array<double> splineKnotsAmp_p;
+  casacore::Array<double> splineKnotsPhase_p;
 
   // Buffer field status flags
-  casacore::Bool nKnotsAmpOK_p;
-  casacore::Bool nKnotsPhaseOK_p;
-  casacore::Bool splineKnotsAmpOK_p;
-  casacore::Bool splineKnotsPhaseOK_p;
+  bool nKnotsAmpOK_p;
+  bool nKnotsPhaseOK_p;
+  bool splineKnotsAmpOK_p;
+  bool splineKnotsPhaseOK_p;
 };
 
 

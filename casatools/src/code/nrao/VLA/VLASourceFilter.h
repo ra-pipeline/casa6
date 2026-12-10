@@ -90,7 +90,7 @@ public:
   // that matches (case insensitive) the specified source name. If a qualifier
   // is specified (and is not the magic value of INT_MIN), then the qualifier
   // also has to match.
-  VLASourceFilter(const casacore::String& sourceName, const casacore::Int sourceQual=INT_MIN, const casacore::Bool keepblanks=false);
+  VLASourceFilter(const casacore::String& sourceName, const int sourceQual=INT_MIN, const bool keepblanks=false);
 
   // The copy constructor uses copy semantics.
   VLASourceFilter(const VLASourceFilter& other);
@@ -103,7 +103,7 @@ public:
 
   // returns true if the supplied record has an observing id that matches (case
   // insensitive) the source name specified in the constructor.
-  virtual casacore::Bool passThru(const VLALogicalRecord& record) const;
+  virtual bool passThru(const VLALogicalRecord& record) const;
 
   // Return a pointer to a copy of the VLASourceFilter object upcast to a
   // VLAFilter object. The class that uses this function is responsible for
@@ -114,12 +114,12 @@ public:
   // casacore::Function which checks the internal data of this class for correct
   // dimensionality and consistant values. Returns true if everything is fine
   // otherwise returns false.
-  virtual casacore::Bool ok() const;
+  virtual bool ok() const;
 
 private:
   casacore::String itsSource;
-  casacore::Int itsQual;
-  casacore::Bool itsKeepBlanks;
+  int itsQual;
+  bool itsKeepBlanks;
 };
 #endif
 

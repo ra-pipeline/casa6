@@ -30,8 +30,8 @@ AnnRotBox::AnnRotBox(
 	const Quantity& endFreq, const String& freqRefFrameString,
 	const String& dopplerString, const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
-	const Bool annotationOnly,
-	const Bool requireImageRegion
+	const bool annotationOnly,
+	const bool requireImageRegion
 ) : AnnPolygon(
 		ROTATED_BOX, xcenter, ycenter, xwidth, ywidth,
 		positionAngle, dirRefFrameString, csys, imShape,
@@ -52,7 +52,7 @@ AnnRotBox::AnnRotBox(
 	const Quantity& ywidth, const Quantity& positionAngle,
 	const CoordinateSystem& csys, const IPosition& imShape,
 	const Vector<Stokes::StokesTypes>& stokes,
-	const Bool requireImageRegion
+	const bool requireImageRegion
 ) : AnnPolygon(
 		ROTATED_BOX, xcenter, ycenter, xwidth, ywidth,
 		positionAngle, csys, imShape, stokes, requireImageRegion

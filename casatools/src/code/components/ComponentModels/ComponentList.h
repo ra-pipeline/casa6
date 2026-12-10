@@ -184,8 +184,8 @@ public:
   // SkyComponent data without the knowledge of the ComponentList object. This breaks
   // encapsulation; when changing an object's data, the object should be aware.
   ComponentList(
-      const casacore::Path& fileName, casacore::Bool readOnly=false,
-      casacore::Bool rewriteTable=true
+      const casacore::Path& fileName, bool readOnly=false,
+      bool rewriteTable=true
   );
 
   // The Copy constructor uses reference semantics
@@ -206,11 +206,11 @@ public:
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  casacore::Bool isPhysical(const casacore::Vector<casacore::Int>& index) const;
+  bool isPhysical(const casacore::Vector<int>& index) const;
 
   // Calculate the integrated flux of all the members of the componentlist at
   // the specified direction & frequency, in a pixel of specified size.
-  Flux<casacore::Double> sample(const casacore::MDirection& sampleDir,
+  Flux<double> sample(const casacore::MDirection& sampleDir,
 		      const casacore::MVAngle& pixelLatSize,
 		      const casacore::MVAngle& pixelLongSize,
 		      const casacore::MFrequency& centerFreq) const;
@@ -220,7 +220,7 @@ public:
   // samples argument and this cube must have dimensions of:
   // [4, nDirs, nFreqs]. The polarisation and units of the flux added are
   // specified with the reqUnit and reqPol arguments.
-  void sample(casacore::Cube<casacore::Double>& samples,
+  void sample(casacore::Cube<double>& samples,
 	      const casacore::Unit& reqUnit,
 	      const casacore::Vector<casacore::MVDirection>& directions, 
 	      const casacore::MeasRef<casacore::MDirection>& dirRef, 
@@ -256,13 +256,13 @@ public:
   //                  elements in the list or is negative.
   // </thrown>
   // <group>
-  void remove(const casacore::uInt& index);
-  void remove(const casacore::Vector<casacore::Int>& indices);
+  void remove(const unsigned int& index);
+  void remove(const casacore::Vector<int>& indices);
   // </group>
 
   // returns how many components are in the list.
-  casacore::uInt nelements() const;
-  casacore::uInt size() const;
+  unsigned int nelements() const;
+  unsigned int size() const;
 
   // deselect the specified component. Throws an exception (casacore::AipsError) if any
   // element in the index is out of range, ie. index >= nelements().
@@ -270,7 +270,7 @@ public:
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void deselect(const casacore::Vector<casacore::Int>& index);
+  void deselect(const casacore::Vector<int>& index);
 
   // select the specified component. Throws an exception (casacore::AipsError) if any
   // element in the index is out of range, ie. index >= nelements().
@@ -278,10 +278,10 @@ public:
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void select(const casacore::Vector<casacore::Int>& index);
+  void select(const casacore::Vector<int>& index);
 
   // Returns a casacore::Vector whose indices indicate which components are selected
-  casacore::Vector<casacore::Int> selected() const;
+  casacore::Vector<int> selected() const;
 
 
   // set the label on the specified components to the specified string
@@ -289,33 +289,33 @@ public:
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setLabel(const casacore::Vector<casacore::Int>& which,
+  void setLabel(const casacore::Vector<int>& which,
 		const casacore::String& newLabel);
 
   // get the the flux as a double
   // param: which - the component number (0 based)
   // return The flux as a Quantity
   void getFlux(casacore::Vector<casacore::Quantity>& fluxQuant, int which) const;
-  void getFlux(casacore::Vector<casacore::Quantum<casacore::Complex> >& fluxQuant, const casacore::Int& which);
+  void getFlux(casacore::Vector<casacore::Quantum<casacore::Complex> >& fluxQuant, const int& which);
 
   // get the associated polarizations as a vector of strings for the
   // specified component. Returned vector always has 4 elements.
-  casacore::Vector<casacore::String> getStokes(const casacore::Int& which) const;
+  casacore::Vector<casacore::String> getStokes(const int& which) const;
 
   // set the flux on the specified components to the specified flux
   // <thrown>
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setFlux(const casacore::Vector<casacore::Int>& which,
-	       const Flux<casacore::Double>& newFlux);
+  void setFlux(const casacore::Vector<int>& which,
+	       const Flux<double>& newFlux);
 
   // convert the flux on the specified components to the specified units
   // <thrown>
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void convertFluxUnit(const casacore::Vector<casacore::Int>& which,
+  void convertFluxUnit(const casacore::Vector<int>& which,
 		       const casacore::Unit& unit);
   
   // convert the flux on the specified components to the specified 
@@ -324,7 +324,7 @@ public:
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void convertFluxPol(const casacore::Vector<casacore::Int>& which,
+  void convertFluxPol(const casacore::Vector<int>& which,
 		      ComponentType::Polarisation pol);
   
   // set the reference direction on the specified components to the specified
@@ -334,7 +334,7 @@ public:
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setRefDirection(const casacore::Vector<casacore::Int>& which,
+  void setRefDirection(const casacore::Vector<int>& which,
 		       const casacore::MVDirection& newDir);
 
   // set the reference direction frame on the specified components to the
@@ -343,7 +343,7 @@ public:
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setRefDirectionFrame(const casacore::Vector<casacore::Int>& which,
+  void setRefDirectionFrame(const casacore::Vector<int>& which,
 			    casacore::MDirection::Types newFrame);
 
   // Convert the reference direction frame on the specified components to the
@@ -352,22 +352,22 @@ public:
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void convertRefDirection(const casacore::Vector<casacore::Int>& which,
+  void convertRefDirection(const casacore::Vector<int>& which,
 			   casacore::MDirection::Types newFrame);
 
-  casacore::MDirection getRefDirection(casacore::Int which) const;
+  casacore::MDirection getRefDirection(int which) const;
 
   // set the shape on the specified components to the specified one.
   // <thrown>
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setShape(const casacore::Vector<casacore::Int>& which,
+  void setShape(const casacore::Vector<int>& which,
 		const ComponentShape& newShape);
 
   // get the shape of the specified component as a const pointer. No need to
   // delete it, it will be deleted when the variable goes out of scope.
-  const ComponentShape* getShape(casacore::Int which) const;
+  const ComponentShape* getShape(int which) const;
 
   // set the shape on the specified components to the specified one. However
   // this function unlike the previous one does not change the reference
@@ -376,11 +376,11 @@ public:
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setShapeParms(const casacore::Vector<casacore::Int>& which,
+  void setShapeParms(const casacore::Vector<int>& which,
 		     const ComponentShape& newShape);
 
   
-  void setOptParms(const casacore::Vector<casacore::Int>& which,
+  void setOptParms(const casacore::Vector<int>& which,
                    const ComponentShape& newShape);
 
   // set the spectrum on the specified components to the specified one.
@@ -388,7 +388,7 @@ public:
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setSpectrum(const casacore::Vector<casacore::Int>& which,
+  void setSpectrum(const casacore::Vector<int>& which,
 		   const SpectralModel& newSpectrum);
 
   // set the spectrum on the specified components to the specified one. However
@@ -398,7 +398,7 @@ public:
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setSpectrumParms(const casacore::Vector<casacore::Int>& which,
+  void setSpectrumParms(const casacore::Vector<int>& which,
 			const SpectralModel& newSpectrum);
 
   // set the reference frequency on the specified components to the specified
@@ -408,7 +408,7 @@ public:
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setRefFrequency(const casacore::Vector<casacore::Int>& which, const casacore::MVFrequency& newFreq);
+  void setRefFrequency(const casacore::Vector<int>& which, const casacore::MVFrequency& newFreq);
 
   // set the reference frequency frame on the specified components to the
   // specified one. Does not convert the frequency values.
@@ -416,7 +416,7 @@ public:
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setRefFrequencyFrame(const casacore::Vector<casacore::Int>& which,
+  void setRefFrequencyFrame(const casacore::Vector<int>& which,
 			    casacore::MFrequency::Types newFrame);
 
   // set the reference frequency unit on the specified components to the
@@ -425,7 +425,7 @@ public:
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setRefFrequencyUnit(const casacore::Vector<casacore::Int>& which, const casacore::Unit& unit);
+  void setRefFrequencyUnit(const casacore::Vector<int>& which, const casacore::Unit& unit);
 
   // returns a reference to the specified element in the list.
   // <thrown>
@@ -435,8 +435,8 @@ public:
   //                  elements in the list.
   // </thrown>
   // <group>
-  const SkyComponent& component(const casacore::uInt& index) const;
-  SkyComponent& component(const casacore::uInt& index);
+  const SkyComponent& component(const unsigned int& index) const;
+  SkyComponent& component(const unsigned int& index);
   // </group>
 
   // Make the ComponentList persistant by supplying a filename. If the
@@ -467,15 +467,15 @@ public:
 
   // casacore::Function which checks the internal data of this class for consistant
   // values. Returns true if everything is fine otherwise returns false.
-  casacore::Bool ok() const;
+  bool ok() const;
 
   // methods to store itself as a casacore::Record and recover from a casacore::Record its state
 
-  casacore::Bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
-  casacore::Bool toRecord(casacore::String& error, casacore::RecordInterface& outRec) const;
+  bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
+  bool toRecord(casacore::String& error, casacore::RecordInterface& outRec) const;
 
   // Summarize specified component as a formatted string.
-  casacore::String summarize(casacore::uInt index) const;
+  casacore::String summarize(unsigned int index) const;
 
   // get the underlying table. This method was added specifically for use by ComponenetListImage;
   // it is not advised that it be called outside that class.
@@ -520,16 +520,16 @@ private:
   // <li> casacore::AipsError - If the table is not readable
   // <li> casacore::AipsError - If the table is not writable (and readOnly==false)
   // </thrown>
-  void readTable(const casacore::Path& fileName, const casacore::Bool readOnly);
+  void readTable(const casacore::Path& fileName, const bool readOnly);
   
   casacore::Block<SkyComponent> itsList;
-  casacore::uInt itsNelements;
+  unsigned int itsNelements;
   casacore::Table itsTable;
-  casacore::Bool itsROFlag = casacore::False;
-  casacore::Block<casacore::Bool> itsSelectedFlags;
-  casacore::Block<casacore::uInt> itsOrder;
-  casacore::Bool itsAddOptCol;
-  casacore::Bool itsRewriteTable;
+  bool itsROFlag = false;
+  casacore::Block<bool> itsSelectedFlags;
+  casacore::Block<unsigned int> itsOrder;
+  bool itsAddOptCol;
+  bool itsRewriteTable;
 };
 
 } //# NAMESPACE CASA - END

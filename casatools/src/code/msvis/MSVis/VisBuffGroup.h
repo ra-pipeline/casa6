@@ -89,7 +89,7 @@ public:
   ~VisBuffGroup();
 
   // Add a VisBuffer.  Returns true on success and false on failure.
-  casacore::Bool store(const VisBuffer& vb);
+  bool store(const VisBuffer& vb);
 
   // casacore::Record the end of a chunk.
   // Doing so marks that if "playing back" a VisIter vi matching the order that
@@ -99,21 +99,21 @@ public:
 
   // (See endChunk())  Returns whether or not vi.nextChunk() should be used
   // when advancing past buffer number buf.
-  casacore::Bool chunkEnd(const casacore::Int buf) const {return endChunk_p[buf];}
+  bool chunkEnd(const int buf) const {return endChunk_p[buf];}
 
   // Replace the VisBuffer in slot buf with vb.
   // Returns true on success and false on failure.
   // casacore::Bool replace(const VisBuffer& vb, const casacore::uInt buf);
 
   // How many VisBuffers are contained herein?
-  casacore::uInt nBuf() const {return nBuf_p;}
+  unsigned int nBuf() const {return nBuf_p;}
 
   // casacore::uInt nDDID() const {return nDDID_p;}
   // casacore::uInt nFld()  const {return nFld_p;}
 
   // Return a reference to the indexed VisBuffer.
   // Throws an exception if buf > nBuf().
-  VisBuffer& operator()(const casacore::Int buf);
+  VisBuffer& operator()(const int buf);
 
   // // Returns the buffer index corresponding to data description ID ddid and
   // // field ID fld.
@@ -132,8 +132,8 @@ public:
   // vb.flagCube() are true, resizing if necessary.
   // Returns true/false on success/error (i.e. chanmask having a different # of
   // channels from vb.flagCube()).
-  static casacore::Bool applyChanMask(casacore::Cube<casacore::Bool>& chanmaskedflags,
-                            const casacore::Vector<casacore::Bool> *chanmask, const VisBuffer& vb);
+  static bool applyChanMask(casacore::Cube<bool>& chanmaskedflags,
+                            const casacore::Vector<bool> *chanmask, const VisBuffer& vb);
 
 private:
   // Prohibit public copying and assignment.
@@ -144,12 +144,12 @@ private:
   // casacore::uInt nDDID_p, nFld_p, nBuf_p;
 
   // Number of buffers.
-  casacore::uInt nBuf_p;
+  unsigned int nBuf_p;
 
   // The list of buffers.
   casacore::PtrBlock<VisBuffer*> VB_p;
   
-  casacore::Vector<casacore::Bool> endChunk_p;
+  casacore::Vector<bool> endChunk_p;
 
   // // casacore::Map spw,fld to the buffer id
   // casacore::Matrix<casacore::Int> spwfldids_p;

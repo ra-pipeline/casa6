@@ -38,23 +38,23 @@ namespace vi {
 
 StatWtDataAggregator::StatWtDataAggregator(
     ViImplementation2 *const vii,
-    const map<Int, vector<StatWtTypes::ChanBin>>& chanBins,
-    std::shared_ptr<map<uInt, pair<uInt, uInt>>>& samples,
-    StatWtTypes::Column column, Bool noModel,
-    const map<uInt, Cube<Bool>>& chanSelFlags,
+    const map<int, vector<StatWtTypes::ChanBin>>& chanBins,
+    std::shared_ptr<map<unsigned int, pair<unsigned int, unsigned int>>>& samples,
+    StatWtTypes::Column column, bool noModel,
+    const map<unsigned int, Cube<bool>>& chanSelFlags,
     std::shared_ptr<
-        casacore::ClassicalStatistics<casacore::Double,
-        casacore::Array<casacore::Float>::const_iterator,
-        casacore::Array<casacore::Bool>::const_iterator>
+        casacore::ClassicalStatistics<double,
+        casacore::Array<float>::const_iterator,
+        casacore::Array<bool>::const_iterator>
     >& wtStats,
-    shared_ptr<const pair<Double, Double>> wtrange,
-    Bool combineCorr,
+    shared_ptr<const pair<double, double>> wtrange,
+    bool combineCorr,
     shared_ptr<
         StatisticsAlgorithm<
-            Double, Array<Float>::const_iterator,
-            Array<Bool>::const_iterator, Array<Double>::const_iterator
+            double, Array<float>::const_iterator,
+            Array<bool>::const_iterator, Array<double>::const_iterator
         >
-    >& statAlg, Int minSamp
+    >& statAlg, int minSamp
 ) : _vii(vii), _chanBins(chanBins), _samples(samples),
     _varianceComputer(
         new StatWtVarianceAndWeightCalculator(statAlg, samples, minSamp)
@@ -65,29 +65,29 @@ StatWtDataAggregator::StatWtDataAggregator(
 
 StatWtDataAggregator::~StatWtDataAggregator() {}
 
-Bool StatWtDataAggregator::mustComputeWtSp() const {
+bool StatWtDataAggregator::mustComputeWtSp() const {
     return *_mustComputeWtSp;
 }
 
 void StatWtDataAggregator::setMustComputeWtSp(
-    std::shared_ptr<casacore::Bool> mcwp
+    std::shared_ptr<bool> mcwp
 ) {
     _mustComputeWtSp = mcwp;
 }
 
 StatWtTypes::Baseline StatWtDataAggregator::_baseline(
-    uInt ant1, uInt ant2
+    unsigned int ant1, unsigned int ant2
 ) {
     return StatWtTypes::Baseline(min(ant1, ant2), max(ant1, ant2));
 }
 
-Bool StatWtDataAggregator::_checkFirstSubChunk(
-    Int& spw, Bool& firstTime, const VisBuffer2 * const vb
+bool StatWtDataAggregator::_checkFirstSubChunk(
+    int& spw, bool& firstTime, const VisBuffer2 * const vb
 ) const {
     if (! firstTime) {
         // this chunk has already been checked, it has not
         // been processed previously
-        return False;
+        return false;
     }
     const auto& rowIDs = vb->rowIds();
     if (_processedRowIDs.find(rowIDs[0]) == _processedRowIDs.end()) {
@@ -100,13 +100,13 @@ Bool StatWtDataAggregator::_checkFirstSubChunk(
             (*_samples)[spw].first = 0;
             (*_samples)[spw].second = 0;
         }
-        firstTime = False;
-        return False;
+        firstTime = false;
+        return false;
     }
     else {
         // this chunk has been processed, this can happen at the end
         // when the last chunk is processed twice
-        return True;
+        return true;
     }
 }
 
@@ -137,9 +137,9 @@ const Cube<Complex> StatWtDataAggregator::_dataCube(
     }
 }
 
-Cube<Bool> StatWtDataAggregator::_getResultantFlags(
-    Cube<Bool>& chanSelFlagTemplate, Cube<Bool>& chanSelFlags,
-    Bool& initTemplate, Int spw, const Cube<Bool>& flagCube
+Cube<bool> StatWtDataAggregator::_getResultantFlags(
+    Cube<bool>& chanSelFlagTemplate, Cube<bool>& chanSelFlags,
+    bool& initTemplate, int spw, const Cube<bool>& flagCube
 ) const {
     if (_chanSelFlags.find(spw) == _chanSelFlags.cend()) {
         // no selection of channels to ignore
@@ -151,19 +151,19 @@ Cube<Bool> StatWtDataAggregator::_getResultantFlags(
         // because each subchunk is guaranteed to have a single
         // data description ID.
         chanSelFlagTemplate = _chanSelFlags.find(spw)->second;
-        initTemplate = False;
+        initTemplate = false;
     }
     auto dataShape = flagCube.shape();
-    chanSelFlags.resize(dataShape, False);
+    chanSelFlags.resize(dataShape, false);
     auto ncorr = dataShape[0];
     auto nrows = dataShape[2];
     IPosition start(3, 0);
     IPosition end = dataShape - 1;
     Slicer sl(start, end, Slicer::endIsLast);
-    for (uInt corr=0; corr<ncorr; ++corr) {
+    for (unsigned int corr=0; corr<ncorr; ++corr) {
         start[0] = corr;
         end[0] = corr;
-        for (Int row=0; row<nrows; ++row) {
+        for (int row=0; row<nrows; ++row) {
             start[2] = row;
             end[2] = row;
             sl.setStart(start);
@@ -175,8 +175,8 @@ Cube<Bool> StatWtDataAggregator::_getResultantFlags(
 }
 
 void StatWtDataAggregator::_updateWtSpFlags(
-    Cube<Float>& wtsp, Cube<Bool>& flags, Bool& checkFlags,
-    const Slicer& slice, Float wt
+    Cube<float>& wtsp, Cube<bool>& flags, bool& checkFlags,
+    const Slicer& slice, float wt
 ) const {
     // writable array reference
     auto flagSlice = flags(slice);
@@ -191,7 +191,7 @@ void StatWtDataAggregator::_updateWtSpFlags(
     else if (! allTrue(flagSlice)) {
         // we don't need to compute WEIGHT_SPECTRUM, and the slice isn't
         // entirely flagged, so we need to update the WEIGHT column stats
-        _wtStats->addData(Array<Float>(IPosition(1, 1), wt).begin(), 1);
+        _wtStats->addData(Array<float>(IPosition(1, 1), wt).begin(), 1);
     }
     if (
         wt == 0
@@ -200,8 +200,8 @@ void StatWtDataAggregator::_updateWtSpFlags(
         if (*_mustComputeWtSp) {
             wtsp(slice) = 0;
         }
-        checkFlags = True;
-        flagSlice = True;
+        checkFlags = true;
+        flagSlice = true;
     }
 
 }

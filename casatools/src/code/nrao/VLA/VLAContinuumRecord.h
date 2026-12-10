@@ -89,7 +89,7 @@ public:
 
   // Initialise this ContinuumRecord from the given record with the
   // specified offset.
-  VLAContinuumRecord(casacore::ByteSource& record, casacore::uInt offset);
+  VLAContinuumRecord(casacore::ByteSource& record, unsigned int offset);
 
   // The destructor is trivial
   virtual ~VLAContinuumRecord();
@@ -97,7 +97,7 @@ public:
   // Initialise this VLAContinuumRecord from the given BytesSource (which
   // must contain a VLA logical record), and must be readable & seekable. The
   // offset specifies where the record starts.
-  void attach(casacore::ByteSource& record, casacore::uInt offset);
+  void attach(casacore::ByteSource& record, unsigned int offset);
 
   // returns the correlations for this baseline. This will be a casacore::Vector with
   // four elements containing the AA, CC, AC & CA (or BB, DD, BD, DB)
@@ -118,21 +118,21 @@ public:
 
   // returns the flags for the correlations for this baseline. The returned
   // casacore::Vector will always have a length of four.
-  virtual casacore::Vector<casacore::Bool> flags() const;
+  virtual casacore::Vector<bool> flags() const;
 
   // returns the variance of the correlations for this baseline. The returned
   // casacore::Vector will always have a length of four.
-  casacore::Vector<casacore::Float> variance() const;
+  casacore::Vector<float> variance() const;
 
   // returns the scaling factor used to convert the internal data to the actual
   // values.
-  virtual casacore::uInt scale() const;
+  virtual unsigned int scale() const;
 
   // returns the antenna 1 index for this baseline.
-  virtual casacore::uInt ant1() const;
+  virtual unsigned int ant1() const;
 
   // returns the antenna 2 index for this baseline.
-  virtual casacore::uInt ant2() const;
+  virtual unsigned int ant2() const;
   
   // Return the type of this record (ie., CONTINUUM).
   virtual VLABaselineRecord::Type type() const;

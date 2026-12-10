@@ -22,21 +22,21 @@ struct SourceRecord {
   typedef casacore::MSSourceColumns AssociatingColumns;
 
   // mandatory
-  casacore::Int source_id;
-  casacore::Int spw_id;
+  int source_id;
+  int spw_id;
   casacore::String name;
-  casacore::Double time;
-  casacore::Double interval;
+  double time;
+  double interval;
   casacore::MDirection direction;
-  casacore::Int num_lines;
+  int num_lines;
 
   // optional
   casacore::String code;
-  casacore::Int calibration_group;
+  int calibration_group;
   casacore::Vector<casacore::String> transition;
-  casacore::Vector<casacore::Double> rest_frequency;
-  casacore::Vector<casacore::Double> sysvel;
-  casacore::Vector<casacore::Double> proper_motion;
+  casacore::Vector<double> rest_frequency;
+  casacore::Vector<double> sysvel;
+  casacore::Vector<double> proper_motion;
 
   // method
   void clear() {
@@ -84,7 +84,7 @@ struct SourceRecord {
     table.addRow(1, true);
   }
 
-  casacore::Bool fill(casacore::uInt irow, AssociatingColumns &columns) {
+  bool fill(unsigned int irow, AssociatingColumns &columns) {
     if (columns.nrow() <= irow) {
       return false;
     }

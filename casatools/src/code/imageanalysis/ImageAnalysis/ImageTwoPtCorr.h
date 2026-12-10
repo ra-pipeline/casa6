@@ -113,11 +113,11 @@ public:
                          const casacore::ImageInterface<T>& in,
                          const casacore::IPosition& axes, 
                          typename casacore::LatticeTwoPtCorr<T>::Method method,
-                         casacore::Bool progress=true) const;
+                         bool progress=true) const;
    void autoCorrelation (casacore::ImageInterface<T>& out,
                          const casacore::ImageInterface<T>& in,
                          typename casacore::LatticeTwoPtCorr<T>::Method method,
-                         casacore::Bool progress=true) const;
+                         bool progress=true) const;
 // </group>
 
 // Helper function to set up the axes vector.  If axes is of length 0,

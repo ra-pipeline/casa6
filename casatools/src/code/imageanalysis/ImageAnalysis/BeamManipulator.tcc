@@ -52,7 +52,7 @@ template <class T> void BeamManipulator<T>::remove() {
 template <class T> void BeamManipulator<T>::rotate(const casacore::Quantity& angle) {
 	casacore::ImageInfo ii = _image->imageInfo();
 	casacore::ImageBeamSet beams = ii.getBeamSet();
-	beams.rotate(angle, True);
+	beams.rotate(angle, true);
 	ii.setBeams(beams);
 	_image->setImageInfo(ii);
 }
@@ -99,7 +99,7 @@ template <class T> void BeamManipulator<T>::rotate(
     ih.addHistory(lor, msgs);
 }
 
-template <class T> void BeamManipulator<T>::setVerbose(casacore::Bool v) {
+template <class T> void BeamManipulator<T>::setVerbose(bool v) {
 	if (v && ! _log) {
 		_log.reset(new casacore::LogIO());
 	}

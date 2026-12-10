@@ -36,11 +36,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 //----------------------------------------------------------------------------
   
-VisBuffGroupAcc::VisBuffGroupAcc(const Int& nAnt, 
-				 const Int& nSpw,
-				 const Int& nFld,
-				 const Double& subinterval,
-                                 const Bool fillModel)
+VisBuffGroupAcc::VisBuffGroupAcc(const int& nAnt, 
+				 const int& nSpw,
+				 const int& nFld,
+				 const double& subinterval,
+                                 const bool fillModel)
   : nAnt_p(nAnt), 
     nSpw_p(nSpw),
     nFld_p(nFld),
@@ -51,7 +51,7 @@ VisBuffGroupAcc::VisBuffGroupAcc(const Int& nAnt,
     globalTimeStamp_p(0.0),
     VBA_p(),
     spwfldids_p(nSpw,nFld,-1),
-    tvi_debug(False)
+    tvi_debug(false)
 {
   // Interval MUST be strictly greater than zero
   if (subinterval_p < DBL_EPSILON)
@@ -70,22 +70,22 @@ VisBuffGroupAcc::~VisBuffGroupAcc()
 
   // Delete all VBAs.
   // TBD: encapsulate this for more general use?
-  for (Int i=0;i<nBuf_p;++i)
+  for (int i=0;i<nBuf_p;++i)
     if (VBA_p[i]) delete VBA_p[i];
 
   VBA_p.resize(0);
 }
 
-void VisBuffGroupAcc::clearChanMask(std::map<Int, Vector<Bool>*>& chanmask)
+void VisBuffGroupAcc::clearChanMask(std::map<int, Vector<bool>*>& chanmask)
 {
-  for(std::map<Int, Vector<Bool>*>::iterator it = chanmask.begin();
+  for(std::map<int, Vector<bool>*>::iterator it = chanmask.begin();
       it != chanmask.end(); ++it)
     if(it->second)
       delete it->second;
   chanmask.clear();
 }
 
-Bool VisBuffGroupAcc::fillChanMask(std::map<Int, Vector<Bool>*>& chanmask,
+bool VisBuffGroupAcc::fillChanMask(std::map<int, Vector<bool>*>& chanmask,
                                    const String& spwstr,
                                    const MeasurementSet& ms)
 {
@@ -93,27 +93,27 @@ Bool VisBuffGroupAcc::fillChanMask(std::map<Int, Vector<Bool>*>& chanmask,
 
   MSSelection mssel;
   mssel.setSpwExpr(spwstr != "" ? spwstr : "*");
-  Matrix<Int> chansel = mssel.getChanList(&ms, 1);
-  uInt nranges = chansel.nrow();
-  Bool didSel = nranges > 0;
+  Matrix<int> chansel = mssel.getChanList(&ms, 1);
+  unsigned int nranges = chansel.nrow();
+  bool didSel = nranges > 0;
 
   if(didSel){
     MSSpWindowColumns spwCols(ms.spectralWindow());
-    Vector<Int> nChan0 = spwCols.numChan().getColumn();
+    Vector<int> nChan0 = spwCols.numChan().getColumn();
 
-    Vector<Int> uspw(chansel.column(0));
-    Vector<Int> ustart(chansel.column(1));
-    Vector<Int> uend(chansel.column(2));
-    Vector<Int> ustep(chansel.column(3));
+    Vector<int> uspw(chansel.column(0));
+    Vector<int> ustart(chansel.column(1));
+    Vector<int> uend(chansel.column(2));
+    Vector<int> ustep(chansel.column(3));
 
-    for(uInt rangenum = 0; rangenum < nranges; ++rangenum){
-      Int spw = uspw[rangenum];
+    for(unsigned int rangenum = 0; rangenum < nranges; ++rangenum){
+      int spw = uspw[rangenum];
 
       // Initialize this spw mask, if necessary (def = masked)
       if(chanmask.count(spw) < 1)
-      	chanmask[spw] = new Vector<Bool>(nChan0[spw], true);
+      	chanmask[spw] = new Vector<bool>(nChan0[spw], true);
 
-      Int unchan = uend[rangenum] - ustart[rangenum] + 1;
+      int unchan = uend[rangenum] - ustart[rangenum] + 1;
       
       // Update the mask (false = selected)
       (*chanmask[spw])(Slice(ustart[rangenum], unchan, ustep[rangenum])) = false;
@@ -122,24 +122,24 @@ Bool VisBuffGroupAcc::fillChanMask(std::map<Int, Vector<Bool>*>& chanmask,
   return didSel;
 }
 
-uInt VisBuffGroupAcc::applyChanMask(std::map<Int, Vector<Bool>*>& chanmask)
+unsigned int VisBuffGroupAcc::applyChanMask(std::map<int, Vector<bool>*>& chanmask)
 {
-  uInt naffected = 0;
+  unsigned int naffected = 0;
 
-  for(Int i = 0; i < nBuf_p; ++i){
-    Int spw = VBA_p[i]->aveCalVisBuff().spectralWindow();
+  for(int i = 0; i < nBuf_p; ++i){
+    int spw = VBA_p[i]->aveCalVisBuff().spectralWindow();
     if(chanmask.count(spw) > 0){
-      Int chan0 = VBA_p[i]->aveCalVisBuff().channel()(0);
-      Int nchan = VBA_p[i]->aveCalVisBuff().nChannel();
+      int chan0 = VBA_p[i]->aveCalVisBuff().channel()(0);
+      int nchan = VBA_p[i]->aveCalVisBuff().nChannel();
       if(sum((*(chanmask[spw]))(Slice(chan0, nchan))) > 0){
         // There are some channels to mask...
-        Vector<Bool> fr(VBA_p[i]->aveCalVisBuff().flagRow());
-        Matrix<Bool> f(VBA_p[i]->aveCalVisBuff().flag());
-        Vector<Bool> fc;
-        Vector<Bool> chm((*(chanmask[spw]))(Slice(chan0, nchan)));
-        uInt nr = VBA_p[i]->aveCalVisBuff().nRow();
+        Vector<bool> fr(VBA_p[i]->aveCalVisBuff().flagRow());
+        Matrix<bool> f(VBA_p[i]->aveCalVisBuff().flag());
+        Vector<bool> fc;
+        Vector<bool> chm((*(chanmask[spw]))(Slice(chan0, nchan)));
+        unsigned int nr = VBA_p[i]->aveCalVisBuff().nRow();
 
-        for(uInt irow = 0; irow < nr; ++irow){
+        for(unsigned int irow = 0; irow < nr; ++irow){
           if(!fr(irow)){
             fc.reference(f.column(irow));
             fc = fc || chm;
@@ -156,9 +156,9 @@ uInt VisBuffGroupAcc::applyChanMask(std::map<Int, Vector<Bool>*>& chanmask)
 
 void VisBuffGroupAcc::accumulate (const VisBuffer& vb)
 {
-  Int spw = vb.spectralWindow();
-  Int fld = vb.fieldId();
-  Int ibuf = spwfldids_p(spw, fld);
+  int spw = vb.spectralWindow();
+  int fld = vb.fieldId();
+  int ibuf = spwfldids_p(spw, fld);
 
   // Create the new VisBuffAccumulator, if needed
   if (ibuf<0) {
@@ -183,18 +183,18 @@ void VisBuffGroupAcc::accumulate (const VisBuffer& vb)
 void VisBuffGroupAcc::finalizeAverage()
 {
   globalTimeStamp_p=0.0;
-  Double globalTimeStampWt(0.0);
-  Double t0(-1.0);  // avoid round-off problems in time average
+  double globalTimeStampWt(0.0);
+  double t0(-1.0);  // avoid round-off problems in time average
 
-  for (Int ibuf=0;ibuf<nBuf_p;++ibuf) {
+  for (int ibuf=0;ibuf<nBuf_p;++ibuf) {
     // tell a VBA to finalize itself
     VBA_p[ibuf]->finalizeAverage();
 
     // Accumulate weighted timestamps
-    Double& thistimewt(VBA_p[ibuf]->timeStampWt());
+    double& thistimewt(VBA_p[ibuf]->timeStampWt());
     if (thistimewt>0.0) {
       globalTimeStampWt+=(thistimewt);
-      Double& thistime(VBA_p[ibuf]->timeStamp());
+      double& thistime(VBA_p[ibuf]->timeStamp());
       if (t0<0.0) 
 	t0=thistime;
       else
@@ -219,18 +219,18 @@ void VisBuffGroupAcc::enforceAPonData(const String& apmode)
 {
 
   // Delegate to each CalVisBuffer in turn
-  for (Int ibuf=0;ibuf<nBuf_p;++ibuf)
+  for (int ibuf=0;ibuf<nBuf_p;++ibuf)
     if (VBA_p[ibuf])
       this->operator()(ibuf).enforceAPonData(apmode);
 
 }
 
-void VisBuffGroupAcc::enforceSolveCorrWeights(const Bool phandonly)
+void VisBuffGroupAcc::enforceSolveCorrWeights(const bool phandonly)
 {
 
   // If requested set cross-hand weights to zero (if they exist):
   if(phandonly)
-    for(Int ibuf = 0; ibuf < nBuf_p; ++ibuf)
+    for(int ibuf = 0; ibuf < nBuf_p; ++ibuf)
       if (VBA_p[ibuf]) {
 	CalVisBuffer& cvb(this->operator()(ibuf));
 	if (cvb.nCorr() > 2)
@@ -239,7 +239,7 @@ void VisBuffGroupAcc::enforceSolveCorrWeights(const Bool phandonly)
 
 }
 
-CalVisBuffer& VisBuffGroupAcc::operator()(const Int& buf) 
+CalVisBuffer& VisBuffGroupAcc::operator()(const int& buf) 
 {
   if (buf > -1 && buf < nBuf_p)
     return VBA_p[buf]->aveCalVisBuff();
@@ -247,7 +247,7 @@ CalVisBuffer& VisBuffGroupAcc::operator()(const Int& buf)
     throw(AipsError("VisBuffGroupAcc: operator(buf) index out-of-range."));
 }
 
-CalVisBuffer& VisBuffGroupAcc::operator()(const Int& spw,const Int& fld) 
+CalVisBuffer& VisBuffGroupAcc::operator()(const int& spw,const int& fld) 
 {
   if (spw>-1 && fld > -1 && spwfldids_p(spw,fld) > 0)
     return this->operator()(spwfldids_p(spw,fld));
@@ -255,8 +255,8 @@ CalVisBuffer& VisBuffGroupAcc::operator()(const Int& spw,const Int& fld)
     throw(AipsError("VisBuffGroupAcc: operator(spw,fld) index out-of-range."));
 }
 
-const Vector<Int>& VisBuffGroupAcc::outToInRow(const Int buf,
-                                               const Bool hurl) const
+const Vector<int>& VisBuffGroupAcc::outToInRow(const int buf,
+                                               const bool hurl) const
 {
   if(buf > -1 && buf < nBuf_p)
     return VBA_p[buf]->outToInRow(hurl);
@@ -264,9 +264,9 @@ const Vector<Int>& VisBuffGroupAcc::outToInRow(const Int buf,
     throw(AipsError("VisBuffGroupAcc outToInRow: buf index out of range."));
 }
 
-const Vector<Int>& VisBuffGroupAcc::outToInRow(const Int spw,
-                                               const Int fld,
-                                               const Bool hurl) const
+const Vector<int>& VisBuffGroupAcc::outToInRow(const int spw,
+                                               const int fld,
+                                               const bool hurl) const
 {
   if(spw > -1 && fld > -1 && spwfldids_p(spw, fld) > 0)
     return outToInRow(spwfldids_p(spw, fld), hurl);
@@ -278,7 +278,7 @@ const Vector<Int>& VisBuffGroupAcc::outToInRow(const Int spw,
 void VisBuffGroupAcc::reportData()
 {
   cout << "nBuf=" << nBuf_p << endl;
-  for(Int ibuf = 0; ibuf < nBuf_p; ++ibuf) {
+  for(int ibuf = 0; ibuf < nBuf_p; ++ibuf) {
     cout << "iBuf=" << ibuf << endl;
     if (VBA_p[ibuf]) VBA_p[ibuf]->reportData();
   }

@@ -40,11 +40,11 @@ ImageCropper<T>::ImageCropper(
 	const casacore::Record *const &regionRec, const casacore::String& box,
 	const casacore::String& chanInp, const casacore::String& stokes,
 	const casacore::String& maskInp, const casacore::String& outname,
-	const casacore::Bool overwrite
+	const bool overwrite
 ) : ImageTask<T>(
 		image, "", regionRec, box, chanInp, stokes,
 		maskInp, outname, overwrite
-	), _axes(std::set<casacore::uInt>()) {
+	), _axes(std::set<unsigned int>()) {
 	this->_construct();
 }
 
@@ -53,18 +53,18 @@ template <class T>
 ImageCropper<T>::~ImageCropper() {}
 
 template <class T>
-void ImageCropper<T>::setAxes(const std::set<casacore::uInt>& axes) {
-	casacore::uInt ndim = this->_getImage()->ndim();
+void ImageCropper<T>::setAxes(const std::set<unsigned int>& axes) {
+	unsigned int ndim = this->_getImage()->ndim();
 
 	if (axes.size() == 0) {
-		for (casacore::uInt i=0; i< ndim; i++) {
+		for (unsigned int i=0; i< ndim; i++) {
 			_axes.insert(i);
 		}
 	}
 	else {
-		std::set<casacore::uInt>::const_iterator end = axes.end();
+		std::set<unsigned int>::const_iterator end = axes.end();
 		for (
-			std::set<casacore::uInt>::const_iterator i=axes.begin();
+			std::set<unsigned int>::const_iterator i=axes.begin();
 			i!=end; i++
 		) {
 			if (*i >= ndim) {
@@ -80,7 +80,7 @@ void ImageCropper<T>::setAxes(const std::set<casacore::uInt>& axes) {
 
 template <class T>
 std::shared_ptr<casacore::ImageInterface<T> > ImageCropper<T>::crop(
-	const casacore::Bool wantReturn
+	const bool wantReturn
 ) const {
 	*this->_getLog() << casacore::LogOrigin(_class, __FUNCTION__, WHERE);
 
@@ -89,27 +89,27 @@ std::shared_ptr<casacore::ImageInterface<T> > ImageCropper<T>::crop(
 		this->_getLog().get(), casacore::AxesSpecifier(), this->_getStretch(), true
 	));
 	*this->_getLog() << casacore::LogOrigin(_class, __FUNCTION__, WHERE);
-	casacore::Array<casacore::Bool> mask = subImage->getMask();
+	casacore::Array<bool> mask = subImage->getMask();
 	if (! anyTrue(mask)) {
 		*this->_getLog() << "(Sub)image is completely masked." << casacore::LogIO::EXCEPTION;
 	}
-	std::set<casacore::uInt>::const_iterator end = _axes.end();
+	std::set<unsigned int>::const_iterator end = _axes.end();
 	casacore::IPosition shape = mask.shape();
 	casacore::IPosition blc = casacore::IPosition(shape.size(), 0);
 	casacore::IPosition trc = shape - 1;
 
 	for (
-		std::set<casacore::uInt>::const_iterator i=_axes.begin();
+		std::set<unsigned int>::const_iterator i=_axes.begin();
 		i!=end; i++
 	) {
-		casacore::Bool minFound = false;
-		casacore::Bool maxFound = false;
+		bool minFound = false;
+		bool maxFound = false;
 		casacore::IPosition testblc = casacore::IPosition(shape.size(), 0);
 		casacore::IPosition testtrc = shape - 1;
-		casacore::uInt end1 = (casacore::uInt)(shape[*i]/2 + 1);
+		unsigned int end1 = (unsigned int)(shape[*i]/2 + 1);
         casacore::IPosition step = testtrc - testblc + 1;
         step[*i] = 1;
-		for (casacore::uInt j=0; j<end1; j++) {
+		for (unsigned int j=0; j<end1; j++) {
 			testblc[*i] = j;
 			testtrc[*i] = j;
 			casacore::Slicer slicer(testblc, testtrc, casacore::Slicer::endIsLast);

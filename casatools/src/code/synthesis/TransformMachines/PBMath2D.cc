@@ -73,7 +73,7 @@ PBMath2D::~PBMath2D()
 };
 
 
-void PBMath2D::summary(Int nValues)
+void PBMath2D::summary(int nValues)
 {
   String  name;
   namePBClass(name);
@@ -86,7 +86,7 @@ void PBMath2D::summary(Int nValues)
 };
 
 
-Bool PBMath2D::ok()
+bool PBMath2D::ok()
 {
   return true;
 };
@@ -95,7 +95,7 @@ Bool PBMath2D::ok()
 
 ImageRegion* 
 PBMath2D::extent (const ImageInterface<Complex>& /*in*/, const MDirection& /*pointDir*/,
-		  const Int row, const Float /*fPad*/,  const Int /*iChan*/,
+		  const int row, const float /*fPad*/,  const int /*iChan*/,
 		  const SkyJones::SizeType /*sizeType*/)
 {
   if (row) {} // Not used yet
@@ -104,8 +104,8 @@ PBMath2D::extent (const ImageInterface<Complex>& /*in*/, const MDirection& /*poi
 };
 
 ImageRegion* 
-PBMath2D::extent (const ImageInterface<Float>& /*in*/, const MDirection& /*pointDir*/,
-                  const Int row, const Float /*fPad*/, const Int /*iChan*/,
+PBMath2D::extent (const ImageInterface<float>& /*in*/, const MDirection& /*pointDir*/,
+                  const int row, const float /*fPad*/, const int /*iChan*/,
 		  const SkyJones::SizeType /*sizeType*/)
 {
   if (row) {} // unused
@@ -113,7 +113,7 @@ PBMath2D::extent (const ImageInterface<Float>& /*in*/, const MDirection& /*point
 };
 
 
-Int PBMath2D::support(const CoordinateSystem& /*cs*/){
+int PBMath2D::support(const CoordinateSystem& /*cs*/){
 
   return 0;
 

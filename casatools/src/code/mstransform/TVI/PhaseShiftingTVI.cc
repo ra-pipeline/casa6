@@ -268,9 +268,9 @@ PhaseShiftingTVI::findConvertedPhaseCenter() const
 void PhaseShiftingTVI::initialize()
 {
   // Populate nchan input-output maps
- Int spw;
- uInt spw_idx = 0;
- map<Int,vector<Int> >::iterator iter;
+ int spw;
+ unsigned int spw_idx = 0;
+ map<int,vector<int> >::iterator iter;
  for (iter=spwInpChanIdxMap_p.begin();iter!=spwInpChanIdxMap_p.end();iter++)
  {
    spw = iter->first;
@@ -321,7 +321,7 @@ void PhaseShiftingTVI::shiftUVWPhases()
   newUVW_p.resize(vb->uvw().shape(),false);
 
   // Obtain phase shift and new uvw coordinates
-  Vector<Double> dummy(3,0.0);
+  Vector<double> dummy(3,0.0);
   double phase2radPerHz = -2.0 * M_PI / C::c;
   for (rownr_t row=0; row<vb->nRows(); row++)
   {
@@ -394,8 +394,8 @@ void PhaseShiftingTVI::visibilityObserved (Cube<Complex> & vis) const
 {
   // Get input VisBuffer
   VisBuffer2 *vb = getVii()->getVisBuffer();
-  Matrix<Double> uvw = vb->uvw();
-  Vector<Double> frequencies = vb->getFrequencies(0);
+  Matrix<double> uvw = vb->uvw();
+  Vector<double> frequencies = vb->getFrequencies(0);
 
   // Reshape output data before passing it to the DataCubeHolder
   vis.resize(getVisBuffer()->getShape(),false);
@@ -435,8 +435,8 @@ void PhaseShiftingTVI::visibilityCorrected (Cube<Complex> & vis) const
 {
   // Get input VisBuffer
  VisBuffer2 *vb = getVii()->getVisBuffer();
- Matrix<Double> uvw = vb->uvw();
- Vector<Double> frequencies = vb->getFrequencies(0);
+ Matrix<double> uvw = vb->uvw();
+ Vector<double> frequencies = vb->getFrequencies(0);
 
  // Reshape output data before passing it to the DataCubeHolder
  vis.resize(getVisBuffer()->getShape(),false);
@@ -476,8 +476,8 @@ void PhaseShiftingTVI::visibilityModel (Cube<Complex> & vis) const
 {
   // Get input VisBuffer
   VisBuffer2 *vb = getVii()->getVisBuffer();
-  Matrix<Double> uvw = vb->uvw();
-  Vector<Double> frequencies = vb->getFrequencies(0);
+  Matrix<double> uvw = vb->uvw();
+  Vector<double> frequencies = vb->getFrequencies(0);
 
   // Reshape output data before passing it to the DataCubeHolder
   vis.resize(getVisBuffer()->getShape(),false);
@@ -579,9 +579,9 @@ PhaseShiftingTVILayerFactory::createInstance(ViImplementation2* vii0) const
 //
 // -----------------------------------------------------------------------
 template<class T> PhaseShiftingTransformEngine<T>::PhaseShiftingTransformEngine(
-															Double dx, Double dy,
-															Matrix<Double> *uvw,
-															Vector<Double> *frequencies,
+															double dx, double dy,
+															Matrix<double> *uvw,
+															Vector<double> *frequencies,
 															DataCubeMap *inputData,
 															DataCubeMap *outputData):
 															FreqAxisTransformEngine2<T>(inputData,outputData)
@@ -613,15 +613,15 @@ template<class T> void PhaseShiftingTransformEngine<T>::transformCore(	DataCubeM
   Vector<T> &outputVector = outputData->getVector<T>(MS::DATA);
 
   // Extra path as fraction of U and V in m
-  Double phase = dx_p*(*uvw_p)(0,rowIndex_p) + dy_p*(*uvw_p)(1,rowIndex_p);
+  double phase = dx_p*(*uvw_p)(0,rowIndex_p) + dy_p*(*uvw_p)(1,rowIndex_p);
 
   // In radian/Hz
   phase *= -2.0 * M_PI / C::c;
 
   // Main loop
-  Double phase_i;
+  double phase_i;
   Complex factor;
-  for (uInt chan_i=0;chan_i<inputVector.size();chan_i++)
+  for (unsigned int chan_i=0;chan_i<inputVector.size();chan_i++)
   {
     phase_i = phase * (*frequencies_p)(chan_i);
     factor = Complex(cos(phase_i), sin(phase_i));
@@ -637,9 +637,9 @@ template<class T> void PhaseShiftingTransformEngine<T>::transformCore(	DataCubeM
 //
 // -----------------------------------------------------------------------
 template<class T> WideFieldPhaseShiftingTransformEngine<T>::WideFieldPhaseShiftingTransformEngine(
-															const Vector<Double> &phaseShift,
-															Matrix<Double> *uvw,
-															Vector<Double> *frequencies,
+															const Vector<double> &phaseShift,
+															Matrix<double> *uvw,
+															Vector<double> *frequencies,
 															DataCubeMap *inputData,
 															DataCubeMap *outputData):
 															FreqAxisTransformEngine2<T>(inputData,outputData)
@@ -674,9 +674,9 @@ template<class T> void WideFieldPhaseShiftingTransformEngine<T>::transformCore(	
  }
 
  // Main loop
- Double phase_i;
+ double phase_i;
  Complex factor;
- for (uInt chan_i=0;chan_i<inputVector.size();chan_i++)
+ for (unsigned int chan_i=0;chan_i<inputVector.size();chan_i++)
  {
    phase_i = phaseShift_p(rowIndex_p) * (*frequencies_p)(chan_i);
    factor = Complex(cos(phase_i), sin(phase_i));

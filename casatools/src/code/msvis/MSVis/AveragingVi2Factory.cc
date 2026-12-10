@@ -28,15 +28,15 @@ AveragingParameters::AveragingParameters ()
   isWritable_p(false)
 {}
 
-AveragingParameters::AveragingParameters (Double averagingInterval,
-                                          Double chunkInterval,
+AveragingParameters::AveragingParameters (double averagingInterval,
+                                          double chunkInterval,
                                           const SortColumns & sortColumns,
                                           const AveragingOptions & options,
-                                          Double maxUvwDistance,
+                                          double maxUvwDistance,
                                           WeightScaling * weightScalingForAveraging,
-                                          Bool isWriteable,
-                                          Double dx,
-                                          Double dy)
+                                          bool isWriteable,
+                                          double dx,
+                                          double dy)
 : averagingInterval_p (averagingInterval),
   averagingOptions_p (options),
   chunkInterval_p (chunkInterval),
@@ -90,7 +90,7 @@ AveragingParameters::allDataColumns () const
                                          VisBufferComponent2::VisibilityCorrected});
 }
 
-Double
+double
 AveragingParameters::getChunkInterval () const
 {
     Assert (chunkInterval_p >= 0);
@@ -98,7 +98,7 @@ AveragingParameters::getChunkInterval () const
     return chunkInterval_p;
 }
 
-Double
+double
 AveragingParameters::getAveragingInterval () const
 {
     Assert (averagingInterval_p > 0);
@@ -106,7 +106,7 @@ AveragingParameters::getAveragingInterval () const
     return averagingInterval_p;
 }
 
-Double
+double
 AveragingParameters::getMaxUvwDistance () const
 {
     return maxUvwDistance_p;
@@ -130,19 +130,19 @@ AveragingParameters::getWeightScaling () const
     return weightScaling_p;
 }
 
-Double
+double
 AveragingParameters::getXpcOffset () const
 {
     return XpcOffset_p;
 }
 
-Double
+double
 AveragingParameters::getYpcOffset () const
 {
     return YpcOffset_p;
 }
 
-Bool
+bool
 AveragingParameters::isWriteable () const
 {
     return isWritable_p;
@@ -150,7 +150,7 @@ AveragingParameters::isWriteable () const
 
 
 void
-AveragingParameters::setChunkInterval (Double value)
+AveragingParameters::setChunkInterval (double value)
 {
     ThrowIf (value >= 0, "ChunkInterval must be >= 0.");
 
@@ -158,7 +158,7 @@ AveragingParameters::setChunkInterval (Double value)
 }
 
 void
-AveragingParameters::setAveragingInterval (Double value)
+AveragingParameters::setAveragingInterval (double value)
 {
     ThrowIf (value > 0, "AveragingInterval must be > 0.");
 
@@ -166,7 +166,7 @@ AveragingParameters::setAveragingInterval (Double value)
 }
 
 void
-AveragingParameters::setMaxUvwDistance (Double value)
+AveragingParameters::setMaxUvwDistance (double value)
 {
     ThrowIf (value < 0, "MaxUvwDistance must be >= 0.");
 
@@ -194,13 +194,13 @@ AveragingParameters::setWeightScaling (WeightScaling * value)
 }
 
 void
-AveragingParameters::setWritable (Bool isWritable)
+AveragingParameters::setWritable (bool isWritable)
 {
     isWritable_p = isWritable;
 }
 
 void
-AveragingParameters::setPhaseShift (Double dx, Double dy)
+AveragingParameters::setPhaseShift (double dx, double dy)
 {
 	XpcOffset_p = dx;
 	YpcOffset_p = dy;
@@ -226,12 +226,12 @@ AveragingParameters::validateOptions ()
     if (averagingOptions_p.contains(AveragingOptions::AverageObserved))
     {
 
-        Int bits  = AveragingOptions::ObservedPlainAvg |
+        int bits  = AveragingOptions::ObservedPlainAvg |
                 	AveragingOptions::ObservedFlagAvg |
                 	AveragingOptions::ObservedWeightAvgFromSIGMA |
                 	AveragingOptions::ObservedFlagWeightAvgFromSIGMA;
 
-        Int nSet = averagingOptions_p.nSet (bits);
+        int nSet = averagingOptions_p.nSet (bits);
 
         ThrowIf (nSet > 1, "Inconsistent DATA weights options provided");
 
@@ -242,12 +242,12 @@ AveragingParameters::validateOptions ()
     if (averagingOptions_p.contains(AveragingOptions::AverageCorrected))
     {
 
-        Int bits  = AveragingOptions::CorrectedPlainAvg |
+        int bits  = AveragingOptions::CorrectedPlainAvg |
                 	AveragingOptions::CorrectedFlagAvg |
                 	AveragingOptions::CorrectedWeightAvgFromWEIGHT |
                 	AveragingOptions::CorrectedFlagWeightAvgFromWEIGHT;
 
-        Int nSet = averagingOptions_p.nSet (bits);
+        int nSet = averagingOptions_p.nSet (bits);
 
         ThrowIf (nSet > 1, "Inconsistent CORRECTED_DATA weights options provided");
 
@@ -257,14 +257,14 @@ AveragingParameters::validateOptions ()
     if (averagingOptions_p.contains(AveragingOptions::AverageModel))
     {
 
-        Int bits  = AveragingOptions::ModelPlainAvg |
+        int bits  = AveragingOptions::ModelPlainAvg |
                 	AveragingOptions::ModelFlagAvg |
                 	AveragingOptions::ModelWeightAvgFromWEIGHT |
                 	AveragingOptions::ModelWeightAvgFromSIGMA |
                 	AveragingOptions::ModelFlagWeightAvgFromWEIGHT |
                 	AveragingOptions::ModelFlagWeightAvgFromSIGMA;
 
-        Int nSet = averagingOptions_p.nSet (bits);
+        int nSet = averagingOptions_p.nSet (bits);
 
         ThrowIf (nSet > 1, "Inconsistent MODEL_DATA weights options provided");
 
@@ -306,7 +306,7 @@ AveragingVi2Factory::AveragingVi2Factory  (const AveragingParameters & parameter
     // Convert the stl vector to the casa Vector.
 
     Block <const MeasurementSet *> mss (mssV.size());
-    for (uInt i = 0; i < mssV.size(); i++){
+    for (unsigned int i = 0; i < mssV.size(); i++){
         mss [i] = mssV [i];
     }
 
@@ -344,10 +344,10 @@ AveragingVi2Factory::createVi () const
     // the nearest multiple of the averaging interval (e.g., chunkInterval 12 with averaging
     // interval of 5 is rounded to 15.
 
-    Double chunkInterval = parameters_p.getChunkInterval ();
-    Double chunkRatio = ceil (chunkInterval / parameters_p.getAveragingInterval ());
+    double chunkInterval = parameters_p.getChunkInterval ();
+    double chunkRatio = ceil (chunkInterval / parameters_p.getAveragingInterval ());
     chunkInterval = parameters_p.getAveragingInterval () * chunkRatio;
-    Bool isWriteable = parameters_p.isWriteable();
+    bool isWriteable = parameters_p.isWriteable();
 
     // Create a simple VI implementation to perform the reading.
 

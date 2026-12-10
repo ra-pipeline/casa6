@@ -3,9 +3,9 @@
 // Page-in the required CFs and load them on the device.
 //
 std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> 
-AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
-			  Vector<Int>& wNdxList,
-			  Vector<Int>& spwNdxList,
+AWVisResamplerHPG::loadCF(VBStore& vbs, int& nGridPol, int& nDataPol,
+			  Vector<int>& wNdxList,
+			  Vector<int>& spwNdxList,
 			  bool send_to_device)
   {
     LogIO log_l(LogOrigin("HPGLoadCF","loadCF"));
@@ -15,15 +15,15 @@ AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
     // if (cachedVBSpw_p != vbSpw)
     //   cachedVBSpw_p=vbSpw;
 
-    Int irow=0, nWCF=1, nFreqCF, nPolCF;
+    int irow=0, nWCF=1, nFreqCF, nPolCF;
     Vector<float> sampling(2);
-    Vector<Int> support(2), cfShape;
-    Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
+    Vector<int> support(2), cfShape;
+    Vector<double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
 
-    Bool Dummy;
-    Double vbPA  = vbs.paQuant_p.getValue("rad");
+    bool Dummy;
+    double vbPA  = vbs.paQuant_p.getValue("rad");
     //Double *freq = vbs.freq_p.getStorage(Dummy);
-    Double cfRefFreq,dataWVal=0,fIncr, wIncr;
+    double cfRefFreq,dataWVal=0,fIncr, wIncr;
 
     std::shared_ptr<CFBuffer> cfb ((*vb2CFBMap_p)[irow]);
     cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
@@ -33,7 +33,7 @@ AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
     cerr << "@@@LoadCF wndxls " << wNdxList << " spwNdxls " << spwNdxList << endl;
     // Get the oversampling parameter.
     {
-      Float s;
+      float s;
       int dummyWNdx=0;
 
       int refSpw;
@@ -98,14 +98,14 @@ AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
 	  {
 	    for(int ipol=0; ipol < nDataPol; ipol++)  // CASA CF Pol-index
 	      {  
-		Int targetIMPol=polMap_p(ipol);
+		int targetIMPol=polMap_p(ipol);
 		if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
 		  {
 		    Vector<int> mRow = mNdx[ipol];
 		    // ipol determines the targetIMPol.  Each targetIMPol gets a row of CFs (mRow).
 		    // visVecElements is gridded using the convFuncV and added to the target grid.
 				  
-		    for (uInt mCols=0;mCols<mRow.nelements(); mCols++) 
+		    for (unsigned int mCols=0;mCols<mRow.nelements(); mCols++) 
 		      {
 			//int visVecElement=mCols;
 			int muellerElement;

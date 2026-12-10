@@ -32,7 +32,7 @@
 using namespace casacore;
 namespace casa {
 
-Double
+double
 Vi2StatsImaginaryIterator::operator*() {
 	return std::imag(*array_iter);
 }

@@ -80,13 +80,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
  }
 
   //  void SDAlgorithmClarkClean::initializeDeconvolver( Float &peakresidual, Float &modelflux )
-  Long SDAlgorithmClarkClean::estimateRAM(const vector<int>& imsize){
-    Long mem=0;
+  long SDAlgorithmClarkClean::estimateRAM(const vector<int>& imsize){
+    long mem=0;
     if(itsImages)
     //Clark deconvolvers will have psf + residual + model + mask (1 plane at a time)
-      mem=sizeof(Float)*(itsImages->getShape()(0))*(itsImages->getShape()(1))*6/1024;
+      mem=sizeof(float)*(itsImages->getShape()(0))*(itsImages->getShape()(1))*6/1024;
     else if(imsize.size() >1)
-      mem=sizeof(Float)*(imsize[0])*(imsize[1])*6/1024;
+      mem=sizeof(float)*(imsize[0])*(imsize[1])*6/1024;
     else
       return 0;
       //throw(AipsError("Deconvolver cannot estimate the memory usage at this point"));
@@ -138,7 +138,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       // 4 pixels:  pretty arbitrary, but only look for sidelobes
       // outside the inner (2n+1) * (2n+1) square
-      Int ncent=4;
+      int ncent=4;
       
       {//locate peak size
 	CoordinateSystem cs= itsImages->psf()->coordinates();
@@ -147,12 +147,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	unitas(1)="arcsec";
 	cs.setWorldAxisUnits(unitas);
 	//Get the minimum increment in arcsec
-	Double incr=abs(min(cs.increment()(0), cs.increment()(1)));
+	double incr=abs(min(cs.increment()(0), cs.increment()(1)));
 	if(incr > 0.0){
 	  GaussianBeam beamModel=itsImages->getBeamSet()(0,0);
 	  //	  GaussianBeam beamModel=beam(model)(0,0);
-	  ncent=max(ncent, Int(ceil(beamModel.getMajor("arcsec")/incr)));
-	  ncent=max(ncent, Int(ceil(beamModel.getMinor("arcsec")/incr)));
+	  ncent=max(ncent, int(ceil(beamModel.getMajor("arcsec")/incr)));
+	  ncent=max(ncent, int(ceil(beamModel.getMinor("arcsec")/incr)));
 	}
       }
       
@@ -162,12 +162,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  void SDAlgorithmClarkClean::takeOneStep( Float loopgain, 
-					    Int cycleNiter, 
-					    Float cycleThreshold, 
-					    Float &peakresidual, 
-					    Float &modelflux, 
-					    Int &iterdone)
+  void SDAlgorithmClarkClean::takeOneStep( float loopgain, 
+					    int cycleNiter, 
+					    float cycleThreshold, 
+					    float &peakresidual, 
+					    float &modelflux, 
+					    int &iterdone)
   {
 
     //// Store current model in this matrix.
@@ -184,7 +184,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     stopp[0]=shp[0]; stopp[1]=shp[1];
     Slicer oneslice(startp, stopp);
     //cout << "Making mask slice of : " << oneslice.start() << " : " << oneslice.end() << endl;
-    SubImage<Float> oneplane( *(itsImages->mask()), oneslice )  ;
+    SubImage<float> oneplane( *(itsImages->mask()), oneslice )  ;
 
     //// Set up the cleaner
     ClarkCleanModel cleaner(itsMatDeltaModel);
@@ -222,10 +222,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     stopp2[0]=shp2[0]; stopp2[1]=shp2[1];
     Slicer oneslice2(startp2, stopp2);
     //cout << "Making psf slice of : " << oneslice2.start() << " : " << oneslice2.end() << endl;
-    SubImage<Float> oneplane2( *(itsImages->psf()), oneslice2 )  ;
+    SubImage<float> oneplane2( *(itsImages->psf()), oneslice2 )  ;
 
     //// Make the convolution equation with a single plane PSF and possibly multiplane residual
-    Array<Float> psfplane;
+    Array<float> psfplane;
     oneplane2.get( psfplane, true );
     ConvolutionEquation eqn( psfplane , itsMatResidual );
    
@@ -274,8 +274,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  void SDAlgorithmClarkClean::queryDesiredShape(Int &nchanchunks, 
-						Int &npolchunks, 
+  void SDAlgorithmClarkClean::queryDesiredShape(int &nchanchunks, 
+						int &npolchunks, 
 						IPosition imshape) // , nImageFacets.
   {  
     AlwaysAssert( imshape.nelements()==4, AipsError );

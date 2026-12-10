@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <string>
 //# FlagAgentSummary.h: This file contains the interface definition of the FlagAgentSummary class.
 //#
@@ -48,19 +49,19 @@ class FlagAgentSummary : public FlagAgentBase {
 			accumTotalCount = 0;
 		}
 
-		std::unordered_map<std::string, std::unordered_map<std::string, casacore::uInt64> > accumflags;
-		std::unordered_map<std::string, std::unordered_map<std::string, casacore::uInt64> > accumtotal;
+		std::unordered_map<std::string, std::unordered_map<std::string, std::uint64_t> > accumflags;
+		std::unordered_map<std::string, std::unordered_map<std::string, std::uint64_t> > accumtotal;
 
-		std::unordered_map<casacore::Int, std::unordered_map<casacore::uInt, casacore::uInt64> > accumChannelflags;
-		std::unordered_map<casacore::Int, std::unordered_map<casacore::uInt, casacore::uInt64> > accumChanneltotal;
+		std::unordered_map<int, std::unordered_map<unsigned int, std::uint64_t> > accumChannelflags;
+		std::unordered_map<int, std::unordered_map<unsigned int, std::uint64_t> > accumChanneltotal;
 
-		std::unordered_map<casacore::Int, std::unordered_map<std::string, casacore::uInt64> > accumPolarizationflags;
-		std::unordered_map<casacore::Int, std::unordered_map<std::string, casacore::uInt64> > accumPolarizationtotal;
+		std::unordered_map<int, std::unordered_map<std::string, std::uint64_t> > accumPolarizationflags;
+		std::unordered_map<int, std::unordered_map<std::string, std::uint64_t> > accumPolarizationtotal;
 
-		std::unordered_map<casacore::Int, std::unordered_map<casacore::Int, casacore::uInt64> > accumAntScanflags;
-		std::unordered_map<casacore::Int, std::unordered_map<casacore::Int, casacore::uInt64> > accumAntScantotal;
+		std::unordered_map<int, std::unordered_map<int, std::uint64_t> > accumAntScanflags;
+		std::unordered_map<int, std::unordered_map<int, std::uint64_t> > accumAntScantotal;
 
-		casacore::uInt64 accumTotalFlags, accumTotalCount;
+		std::uint64_t accumTotalFlags, accumTotalCount;
 	};
 
 public:
@@ -79,7 +80,7 @@ protected:
         void postProcessBuffer();
 
 	// Compute flags for a given mapped visibility point
-	bool computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &flags, casacore::uInt row);
+	bool computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &flags, unsigned int row);
 
 	// Parse configuration parameters
 	void setAgentParameters(casacore::Record config);
@@ -94,21 +95,21 @@ private:
 
 	// Build simple plot-reports from the summary dictionary
 	FlagReport buildFlagCountPlots();
-	std::unordered_map<casacore::Int , std::vector<casacore::Double> > frequencyList;
+	std::unordered_map<int , std::vector<double> > frequencyList;
 
-	casacore::Bool spwChannelCounts;
-	casacore::Bool spwPolarizationCounts;
-	casacore::Bool baselineCounts;
-	casacore::Bool fieldCounts;
+	bool spwChannelCounts;
+	bool spwPolarizationCounts;
+	bool baselineCounts;
+	bool fieldCounts;
 	casacore::String display_p;
 
 	std::unordered_map<std::string, summary* > fieldSummaryMap;
 	summary *currentSummary;
-	casacore::Int arrayId;
-	casacore::Int fieldId;
-	casacore::Int spw;
-	casacore::Int scan;
-	casacore::Int observationId;
+	int arrayId;
+	int fieldId;
+	int spw;
+	int scan;
+	int observationId;
         // to count total flags (whether on/off) in the current buffer
         size_t bufferTotal = 0;
         // to count total flags (on) in the current buffer

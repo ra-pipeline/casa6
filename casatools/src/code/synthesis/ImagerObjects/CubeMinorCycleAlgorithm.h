@@ -52,8 +52,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  void task();
 	  std::shared_ptr<SIImageStore> subImageStore();
           void reset();
-          void makeTempImage(std::shared_ptr<casacore::ImageInterface<casacore::Float> >& outptr,  const casacore::String& imagename, const casacore::Int chanBeg, const casacore::Int chanEnd, const casacore::Bool writelock=false);
-          void writeBackToFullImage(const casacore::String imagename, const casacore::Int chanBeg, const casacore::Int chanEnd, std::shared_ptr<casacore::ImageInterface<casacore::Float> > subimptr);
+          void makeTempImage(std::shared_ptr<casacore::ImageInterface<float> >& outptr,  const casacore::String& imagename, const int chanBeg, const int chanEnd, const bool writelock=false);
+          void writeBackToFullImage(const casacore::String imagename, const int chanBeg, const int chanEnd, std::shared_ptr<casacore::ImageInterface<float> > subimptr);
 	  casacore::String myName_p;
 	  SynthesisParamsDeconv decPars_p;
 	  casacore::Record iterBotRec_p;
@@ -63,15 +63,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  casacore::String maskName_p;
           casacore::String pbName_p;
           casacore::String posMaskName_p;
-	  casacore::Vector<casacore::Int> chanRange_p;
+	  casacore::Vector<int> chanRange_p;
 	  casacore::Record returnRec_p;
           casacore::Record beamsetRec_p;
-          casacore::Float psfSidelobeLevel_p;
-          casacore::Bool autoMaskOn_p;
-          casacore::Vector<casacore::Bool> chanFlag_p;
+          float psfSidelobeLevel_p;
+          bool autoMaskOn_p;
+          casacore::Vector<bool> chanFlag_p;
 	  casacore::Record statsRec_p;
 	  casacore::Record chanFlagRec_p;
-	  casacore::Bool status_p;
+	  bool status_p;
 	};
 	
 	

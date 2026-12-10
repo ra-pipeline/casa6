@@ -82,9 +82,9 @@ public:
          const casacore::MS::PredefinedColumns datacol=casacore::MS::DATA,
          const casacore::String& fitspw="*",
          const casacore::String& outspw="*",
-         const casacore::Bool dorms=false,
-         const casacore::uInt minsamp=2,
-         const std::vector<casacore::uInt> selcorrs=std::vector<casacore::uInt>());
+         const bool dorms=false,
+         const unsigned int minsamp=2,
+         const std::vector<unsigned int> selcorrs=std::vector<unsigned int>());
 
   //// Copy construct
   //StatWT(const StatWT& other) {}
@@ -99,28 +99,28 @@ public:
   // virtual asyncio::PrefetchColumns *prefetchColumns() const;
 
   // This is where all the work gets done!
-  virtual casacore::Bool process(VisBuffGroup& vbg);
+  virtual bool process(VisBuffGroup& vbg);
 
 private:
   // Disable null c'tor.
   StatWT();
 
-  casacore::Bool update_variances(std::map<casacore::uInt, casacore::Vector<casacore::uInt> >& ns,
-                        std::map<casacore::uInt, casacore::Vector<casacore::Complex> >& means,
-                        std::map<casacore::uInt, casacore::Vector<casacore::Double> >& variances,
+  bool update_variances(std::map<unsigned int, casacore::Vector<unsigned int> >& ns,
+                        std::map<unsigned int, casacore::Vector<casacore::Complex> >& means,
+                        std::map<unsigned int, casacore::Vector<double> >& variances,
                         const VisBuffer& vb,
-                        const casacore::Cube<casacore::Bool>& chanmaskedflags, const casacore::uInt maxAnt);
+                        const casacore::Cube<bool>& chanmaskedflags, const unsigned int maxAnt);
 
   // ns and variances are effectively const here, but declaring them that way
   // would take some gymnastics.
-  casacore::Bool apply_variances(VisBuffer& vb,
-                       std::map<casacore::uInt, casacore::Vector<casacore::uInt> >& ns,
-                       std::map<casacore::uInt, casacore::Vector<casacore::Double> >& variances,
-                       const casacore::uInt maxAnt);
+  bool apply_variances(VisBuffer& vb,
+                       std::map<unsigned int, casacore::Vector<unsigned int> >& ns,
+                       std::map<unsigned int, casacore::Vector<double> >& variances,
+                       const unsigned int maxAnt);
 
   // Compute a baseline (row) index (ant1, ant2).
   // It ASSUMES that ant1 and ant2 are both <= maxAnt.
-  casacore::uInt hashFunction(const casacore::Int ant1, const casacore::Int ant2, const casacore::Int maxAnt)
+  unsigned int hashFunction(const int ant1, const int ant2, const int maxAnt)
   {
     return (maxAnt + 1) * ant1 - (ant1 * (ant1 - 1)) / 2 + ant2 - ant1;
   }
@@ -135,16 +135,16 @@ private:
 
   casacore::String fitspw_p;      // Line-free channels used for the fit.  Can include ;
   casacore::String outspw_p;      // Channels to write out.  Does not yet support ;.
-  casacore::Bool   dorms_p;       // If true, assume that the true mean is 0.
-  casacore::uInt   rowsdone_p;    // How many rows have been written so far.
-  std::set<casacore::Int> outspws_p;  // Spws to reweight.
+  bool   dorms_p;       // If true, assume that the true mean is 0.
+  unsigned int   rowsdone_p;    // How many rows have been written so far.
+  std::set<int> outspws_p;  // Spws to reweight.
                                 // Otherwise, use the standard sample variance.
-  casacore::uInt   minsamp_p;     // Minimum # of unflagged visibilities for calculating
+  unsigned int   minsamp_p;     // Minimum # of unflagged visibilities for calculating
                         // a variance.
-  std::vector<casacore::uInt> selcorrs_p;
+  std::vector<unsigned int> selcorrs_p;
   // Not initialized by c'tor:
   //std::set<casacore::Int> appliedSpWs_p;
-  std::map<casacore::Int, casacore::Vector<casacore::Bool>*> fitmask_p;      // spw -> a list of flags by chan
+  std::map<int, casacore::Vector<bool>*> fitmask_p;      // spw -> a list of flags by chan
 };
 
 } //# NAMESPACE CASA - END

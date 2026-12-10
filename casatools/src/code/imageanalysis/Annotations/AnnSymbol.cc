@@ -30,7 +30,7 @@
 using namespace casacore;
 namespace casa {
 
-std::map<Char, AnnSymbol::Symbol> AnnSymbol::_symbolMap;
+std::map<char, AnnSymbol::Symbol> AnnSymbol::_symbolMap;
 
 const String AnnSymbol::_class = "AnnSymbol";
 
@@ -38,7 +38,7 @@ AnnSymbol::AnnSymbol(
 	const Quantity& x, const Quantity& y,
 	const String& dirRefFrameString,
 	const CoordinateSystem& csys,
-	const Char symbolChar,
+	const char symbolChar,
 	const Quantity& beginFreq,
 	const Quantity& endFreq,
 	const String& freqRefFrame,
@@ -129,7 +129,7 @@ void AnnSymbol::_initMap() {
 }
 
 AnnSymbol::Symbol AnnSymbol::charToSymbol(
-	const Char c
+	const char c
 ) {
 	if (_symbolMap.find(c) != _symbolMap.end()) {
 		return _symbolMap.at(c);
@@ -139,9 +139,9 @@ AnnSymbol::Symbol AnnSymbol::charToSymbol(
 	}
 }
 
-Char AnnSymbol::symbolToChar(const AnnSymbol::Symbol s) {
+char AnnSymbol::symbolToChar(const AnnSymbol::Symbol s) {
 	for (
-		std::map<Char, Symbol>::const_iterator iter=_symbolMap.begin();
+		std::map<char, Symbol>::const_iterator iter=_symbolMap.begin();
 		iter != _symbolMap.end(); iter++
 	) {
 		if (s == iter->second) {

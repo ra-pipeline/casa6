@@ -34,18 +34,18 @@ using namespace casacore;
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 	
-	SimpleSIImageStore::SimpleSIImageStore  (casacore::String &imageName, const shared_ptr<ImageInterface<Float> > &modelim,
-	       const shared_ptr<ImageInterface<Float> > &residim, const shared_ptr<ImageInterface<Float> > &psfim,
-	       const shared_ptr<ImageInterface<Float> > &weightim,const shared_ptr<ImageInterface<Float> > &restoredim,
-	       const shared_ptr<ImageInterface<Float> > &maskim,const shared_ptr<ImageInterface<Float> > &sumwtim,
-	       const shared_ptr<ImageInterface<Float> > &gridwtim, const shared_ptr<ImageInterface<Float> > &pbim,
-               const shared_ptr<ImageInterface<Float> > &restoredpbcorim,
-               const  shared_ptr<ImageInterface<Float> > & tempworkimage, const Bool useweightimage) : SIImageStore() {
+	SimpleSIImageStore::SimpleSIImageStore  (casacore::String &imageName, const shared_ptr<ImageInterface<float> > &modelim,
+	       const shared_ptr<ImageInterface<float> > &residim, const shared_ptr<ImageInterface<float> > &psfim,
+	       const shared_ptr<ImageInterface<float> > &weightim,const shared_ptr<ImageInterface<float> > &restoredim,
+	       const shared_ptr<ImageInterface<float> > &maskim,const shared_ptr<ImageInterface<float> > &sumwtim,
+	       const shared_ptr<ImageInterface<float> > &gridwtim, const shared_ptr<ImageInterface<float> > &pbim,
+               const shared_ptr<ImageInterface<float> > &restoredpbcorim,
+               const  shared_ptr<ImageInterface<float> > & tempworkimage, const bool useweightimage) : SIImageStore() {
 			if(!psfim && !residim && !modelim)  {
 				throw(AipsError("SimpleSIImagestore has to have a valid residual or psf image"));
 			}
 			else{
-                          shared_ptr<ImageInterface<Float> >theim(psfim ? psfim : residim);
+                          shared_ptr<ImageInterface<float> >theim(psfim ? psfim : residim);
                           ///this is constructed for divide/mult modelbyweight
                           if(!theim)
                             theim=modelim;
@@ -73,65 +73,65 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		
 		
 	}
-	shared_ptr<ImageInterface<Float> > SimpleSIImageStore::psf(uInt){
+	shared_ptr<ImageInterface<float> > SimpleSIImageStore::psf(unsigned int){
 		if(!itsPsf)
 			throw(AipsError("Programmer's error: calling for psf without setting it"));
 		return itsPsf;
 		
 	}
-	shared_ptr<ImageInterface<Float> > SimpleSIImageStore::residual(uInt){
+	shared_ptr<ImageInterface<float> > SimpleSIImageStore::residual(unsigned int){
 		if(!itsResidual)
 			throw(AipsError("Programmer's error: calling for residual without setting it"));
 		return itsResidual;
 		
 	}
-	shared_ptr<ImageInterface<Float> > SimpleSIImageStore::weight(uInt){
+	shared_ptr<ImageInterface<float> > SimpleSIImageStore::weight(unsigned int){
 		if(!itsWeight)
 			throw(AipsError("Programmer's error: calling for weight without setting it"));
 		return itsWeight;
 		
 	}
-	shared_ptr<ImageInterface<Float> > SimpleSIImageStore::model(uInt){
+	shared_ptr<ImageInterface<float> > SimpleSIImageStore::model(unsigned int){
 		if(!itsModel)
 			throw(AipsError("Programmer's error: calling for model without setting it"));
 		return itsModel;
 		
 	}
-       shared_ptr<ImageInterface<Float> > SimpleSIImageStore::mask(uInt){
+       shared_ptr<ImageInterface<float> > SimpleSIImageStore::mask(unsigned int){
 		if(!itsMask)
 			throw(AipsError("Programmer's error: calling for model without setting it"));
 		return itsMask;
 		
 	}
-        shared_ptr<ImageInterface<Float> > SimpleSIImageStore::pb(uInt){
+        shared_ptr<ImageInterface<float> > SimpleSIImageStore::pb(unsigned int){
 		if(!itsPB)
 			throw(AipsError("Programmer's error: calling for pb without setting it"));
 		return itsPB;
 		
 	}
-  shared_ptr<ImageInterface<Float> > SimpleSIImageStore::tempworkimage(uInt){
+  shared_ptr<ImageInterface<float> > SimpleSIImageStore::tempworkimage(unsigned int){
 		if(!itsTempWorkIm)
 			throw(AipsError("Programmer's error: calling for temporary image without setting it"));
 		return itsTempWorkIm;
 		
 	}
-	shared_ptr<ImageInterface<Float> > SimpleSIImageStore::sumwt(uInt){
+	shared_ptr<ImageInterface<float> > SimpleSIImageStore::sumwt(unsigned int){
 		if(!itsSumWt)
 			throw(AipsError("Programmer's error: calling for sumweight without setting it"));
 		return itsSumWt;
 		
 	}
 	
-	shared_ptr<ImageInterface<Complex> > SimpleSIImageStore::forwardGrid(uInt){
+	shared_ptr<ImageInterface<Complex> > SimpleSIImageStore::forwardGrid(unsigned int){
 		if ( !itsForwardGrid ) {
-			Vector<Int> whichStokes ( 0 );
+			Vector<int> whichStokes ( 0 );
 			IPosition cimageShape;
                         //			cimageShape=itsImageShape;
                         if(!itsModel)
                           throw(AipsError("have to have model to predict"));
                         cimageShape=itsModel->shape();
                         CoordinateSystem cs=itsModel->coordinates();
-			MFrequency::Types freqframe = cs.spectralCoordinate ( cs.findCoordinate ( Coordinate::SPECTRAL ) ).frequencySystem ( True );
+			MFrequency::Types freqframe = cs.spectralCoordinate ( cs.findCoordinate ( Coordinate::SPECTRAL ) ).frequencySystem ( true );
 			// No need to set a conversion layer if image is in LSRK already or it is 'Undefined'
 			if ( freqframe != MFrequency::LSRK && freqframe!=MFrequency::Undefined && freqframe!=MFrequency::REST ) {
 				itsCoordSys.setSpectralConversion ( "LSRK" );
@@ -148,12 +148,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		return itsForwardGrid;
 		
 	}
-	shared_ptr<ImageInterface<Complex> > SimpleSIImageStore::backwardGrid(uInt){
+	shared_ptr<ImageInterface<Complex> > SimpleSIImageStore::backwardGrid(unsigned int){
 		if(!itsBackwardGrid){
-			Vector<Int> whichStokes(0);
+			Vector<int> whichStokes(0);
 			IPosition cimageShape;
 			cimageShape=itsImageShape;
-			MFrequency::Types freqframe = itsCoordSys.spectralCoordinate(itsCoordSys.findCoordinate(Coordinate::SPECTRAL)).frequencySystem(True);
+			MFrequency::Types freqframe = itsCoordSys.spectralCoordinate(itsCoordSys.findCoordinate(Coordinate::SPECTRAL)).frequencySystem(true);
 			// No need to set a conversion layer if image is in LSRK already or it is 'Undefined'
 			if(freqframe != MFrequency::LSRK && freqframe!=MFrequency::Undefined && freqframe!=MFrequency::REST ) 
 			{ itsCoordSys.setSpectralConversion("LSRK"); }
@@ -168,12 +168,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		return itsBackwardGrid;
 		
 	}
-	shared_ptr<SIImageStore> SimpleSIImageStore::getSubImageStore(const Int facet, const Int nfacets, const Int chan, const Int nchanchunks, const Int pol, const Int npolchunks){
-          vector<shared_ptr<ImageInterface<Float> > >myImages={itsModel, itsResidual, itsPsf, itsWeight, itsImage, itsMask, itsSumWt, itsGridWt, itsPB, itsImagePBcor, itsTempWorkIm};
+	shared_ptr<SIImageStore> SimpleSIImageStore::getSubImageStore(const int facet, const int nfacets, const int chan, const int nchanchunks, const int pol, const int npolchunks){
+          vector<shared_ptr<ImageInterface<float> > >myImages={itsModel, itsResidual, itsPsf, itsWeight, itsImage, itsMask, itsSumWt, itsGridWt, itsPB, itsImagePBcor, itsTempWorkIm};
 		if(itsSumWt){
 			setUseWeightImage(*itsSumWt, itsUseWeight);
 		}
-		vector<shared_ptr<ImageInterface<Float> >  > subimPtrs(myImages.size(), nullptr);
+		vector<shared_ptr<ImageInterface<float> >  > subimPtrs(myImages.size(), nullptr);
 		for (auto it=myImages.begin(); it != myImages.end() ; ++it){
 			if((*it))
 				subimPtrs[it-myImages.begin()]=makeSubImage(facet, nfacets, chan, nchanchunks, pol, npolchunks, *(*it));
@@ -192,7 +192,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &restoredpbcorim,
 		*/
 	}
-	Bool SimpleSIImageStore::releaseLocks(){
+	bool SimpleSIImageStore::releaseLocks(){
 		if( itsPsf ) itsPsf->unlock();
 		if( itsModel ) itsModel->unlock(); 
 		if( itsResidual ) itsResidual->unlock() ;
@@ -204,7 +204,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		if( itsPB ) itsPB->unlock() ;
 		if( itsImagePBcor ) itsImagePBcor->unlock();
 		
-		return True;
+		return true;
 	}
 	
 	

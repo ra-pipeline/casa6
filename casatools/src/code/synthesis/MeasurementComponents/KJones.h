@@ -37,27 +37,27 @@ class DelayFFT {
 public:
   // Construct from freq info and data-like casacore::Cube<casacore::Complex>
   //  (for generic testing w/out casacore::MS data)
-  DelayFFT(casacore::Double f0, casacore::Double df, casacore::Double padBW, 
+  DelayFFT(double f0, double df, double padBW, 
 	   casacore::Cube<casacore::Complex> V, 
-	   casacore::Cube<casacore::Float> wt=casacore::Cube<casacore::Float>());
+	   casacore::Cube<float> wt=casacore::Cube<float>());
 
   // Construct from freq info and shape, w/ initialization
   //   (for accumulation)
-  DelayFFT(casacore::Double f0, casacore::Double df, casacore::Double padBW, 
-	   casacore::Int nCorr, casacore::Int nElem, casacore::Int refant, 
-	   casacore::Complex v0, casacore::Float wt=1.0);
+  DelayFFT(double f0, double df, double padBW, 
+	   int nCorr, int nElem, int refant, 
+	   casacore::Complex v0, float wt=1.0);
 
   // Construct from a VB
-  DelayFFT(const VisBuffer& vb,casacore::Double padBW,casacore::Int refant);
+  DelayFFT(const VisBuffer& vb,double padBW,int refant);
 
   // Construct from a VB2
-  DelayFFT(SolveDataBuffer& sdb,casacore::Double padBW,casacore::Int refant,casacore::Int nElem);
+  DelayFFT(SolveDataBuffer& sdb,double padBW,int refant,int nElem);
 
   // Perform FFT
   void FFT();
 
   // Apply shift theorem
-  void shift(casacore::Double f);
+  void shift(double f);
 
   // Accumulate another DelayFFT
   void add(const DelayFFT& other);
@@ -71,19 +71,19 @@ public:
   const casacore::Cube<casacore::Complex>& Vpad() const { return Vpad_; };
 
   // Access to results
-  const casacore::Matrix<casacore::Float>& delay() const { return delay_; };
-  const casacore::Matrix<casacore::Bool>& flag() const { return flag_; };
+  const casacore::Matrix<float>& delay() const { return delay_; };
+  const casacore::Matrix<bool>& flag() const { return flag_; };
 
   // Report some stateinfo
   void state();
 
 protected:
-  casacore::Double f0_, df_, padBW_;
-  casacore::Int nCorr_, nPadChan_, nElem_;
-  casacore::Int refant_;
+  double f0_, df_, padBW_;
+  int nCorr_, nPadChan_, nElem_;
+  int refant_;
   casacore::Cube<casacore::Complex> Vpad_;
-  casacore::Matrix<casacore::Float> delay_;
-  casacore::Matrix<casacore::Bool> flag_;
+  casacore::Matrix<float> delay_;
+  casacore::Matrix<bool> flag_;
 
 };
 
@@ -92,15 +92,15 @@ protected:
 public:
   // Construct from freq info and data-like casacore::Cube<casacore::Complex>
   //  (for generic testing w/out casacore::MS data)
-  CrossDelayFFT(casacore::Double f0, casacore::Double df, casacore::Double padBW, 
+  CrossDelayFFT(double f0, double df, double padBW, 
 	   casacore::Cube<casacore::Complex> V);
 
   // Construct from freq info and shape, w/ initialization
   //   (for accumulation)
-  CrossDelayFFT(casacore::Double f0, casacore::Double df, casacore::Double padBW);
+  CrossDelayFFT(double f0, double df, double padBW);
 
   // Construct from a SDB (VB2)
-  CrossDelayFFT(SolveDataBuffer& sdb,casacore::Double padBW);
+  CrossDelayFFT(SolveDataBuffer& sdb,double padBW);
 
   // Report some stateinfo
   void state();
@@ -125,9 +125,9 @@ public:
 
   // Constructor
   KJones(VisSet& vs);
-  KJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  KJones(casacore::String msname,int MSnAnt,int MSnSpw);
   KJones(const MSMetaInfoForCal& msmc);
-  KJones(const casacore::Int& nAnt);
+  KJones(const int& nAnt);
 
   virtual ~KJones();
 
@@ -156,8 +156,8 @@ public:
   virtual Jones::JonesType jonesType() { return Jones::Diagonal; };
 
   // Freq dependence (delays)
-  virtual casacore::Bool freqDepPar() { return false; };
-  virtual casacore::Bool freqDepMat() { return true; };
+  virtual bool freqDepPar() { return false; };
+  virtual bool freqDepMat() { return true; };
 
   // Default parameter value
   virtual casacore::Complex defaultPar() { return casacore::Complex(0.0); };
@@ -166,10 +166,10 @@ public:
   virtual void specify(const casacore::Record& specify);
 
   // This type is not yet accumulatable
-  virtual casacore::Bool accumulatable() { return false; };
+  virtual bool accumulatable() { return false; };
 
   // This type is smoothable
-  virtual casacore::Bool smoothable() { return true; };
+  virtual bool smoothable() { return true; };
 
   // Calculate phase(chan) from delay
   virtual void calcAllJones();
@@ -183,8 +183,8 @@ public:
   virtual void guessPar(VisBuffer& ) {};
 
   // K now uses generic gather, but solves for itself per solution
-  virtual casacore::Bool useGenericGatherForSolve() { return true; };
-  virtual casacore::Bool useGenericSolveOne() { return false; }
+  virtual bool useGenericGatherForSolve() { return true; };
+  virtual bool useGenericSolveOne() { return false; }
 
   // Override G here; nothing to do for K, for now
   virtual void globalPostSolveTinker() {};
@@ -196,13 +196,13 @@ public:
 protected:
 
   // K has two "real" parameters
-  virtual casacore::Int nPar() { return 2; };
+  virtual int nPar() { return 2; };
 
   // Jones matrix elements are trivial
-  virtual casacore::Bool trivialJonesElem() { return false; };
+  virtual bool trivialJonesElem() { return false; };
 
   // dG/dp are trivial
-  virtual casacore::Bool trivialDJ() { return false; };
+  virtual bool trivialDJ() { return false; };
 
   // Initialize trivial dJs
   virtual void initTrivDJ() {};
@@ -216,7 +216,7 @@ protected:
   virtual void solveOneSDBmbd(SDBList& sdbs);
 
   // Reference frequencies
-  casacore::Vector<casacore::Double> KrefFreqs_;
+  casacore::Vector<double> KrefFreqs_;
 
 private:
 
@@ -229,9 +229,9 @@ public:
 
   // Constructor
   KcrossJones(VisSet& vs);
-  KcrossJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  KcrossJones(casacore::String msname,int MSnAnt,int MSnSpw);
   KcrossJones(const MSMetaInfoForCal& msmc);
-  KcrossJones(const casacore::Int& nAnt);
+  KcrossJones(const int& nAnt);
 
 
   virtual ~KcrossJones();
@@ -241,7 +241,7 @@ public:
   virtual casacore::String longTypeName() { return "Kcross Jones (cross-hand delay)"; };
 
   // By definition, we consider cross-hands
-  virtual casacore::Bool phandonly() { return false; };
+  virtual bool phandonly() { return false; };
 
   // Local implementation of selfSolveOne 
   //   This traps combine='spw', which isn't supported yet
@@ -269,9 +269,9 @@ public:
 
   // Constructor
   KMBDJones(VisSet& vs);
-  KMBDJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  KMBDJones(casacore::String msname,int MSnAnt,int MSnSpw);
   KMBDJones(const MSMetaInfoForCal& msmc);
-  KMBDJones(const casacore::Int& nAnt);
+  KMBDJones(const int& nAnt);
 
   virtual ~KMBDJones();
 
@@ -296,9 +296,9 @@ public:
 
   // Constructor
   KAntPosJones(VisSet& vs);
-  KAntPosJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  KAntPosJones(casacore::String msname,int MSnAnt,int MSnSpw);
   KAntPosJones(const MSMetaInfoForCal& msmc);
-  KAntPosJones(const casacore::Int& nAnt);
+  KAntPosJones(const int& nAnt);
 
 
   virtual ~KAntPosJones();
@@ -313,10 +313,10 @@ public:
   // This is a scalar Jones matrix
   virtual Jones::JonesType jonesType() { return Jones::Scalar; };
 
-  virtual casacore::Bool timeDepMat() { return true; };
+  virtual bool timeDepMat() { return true; };
 
   // This type is not smoothable
-  virtual casacore::Bool smoothable() { return false; };
+  virtual bool smoothable() { return false; };
 
   // Local setApply to enforce spwmap=0 for all spw
   virtual void setApply(const casacore::Record& apply);
@@ -336,13 +336,13 @@ protected:
   virtual void syncMeta2(const vi::VisBuffer2& vb);
 
   // AntPos has three "real" parameters (dBx, dBy, dBz)
-  virtual casacore::Int nPar() { return 3; };
+  virtual int nPar() { return 3; };
 
   // Jones matrix elements are not trivial
-  virtual casacore::Bool trivialJonesElem() { return false; };
+  virtual bool trivialJonesElem() { return false; };
 
   // dG/dp are not trivial
-  virtual casacore::Bool trivialDJ() { return false; };
+  virtual bool trivialDJ() { return false; };
 
   // Initialize trivial dJs
   virtual void initTrivDJ() {};

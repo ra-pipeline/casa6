@@ -48,23 +48,23 @@ public:
   RIorAPArray(const casacore::Array<casacore::Complex>& c);
 
   // Construct from external casacore::Float Array
-  RIorAPArray(const casacore::Array<casacore::Float>& f);
+  RIorAPArray(const casacore::Array<float>& f);
 
   // Destructor
   ~RIorAPArray();
 
   // Set data
   void setData(const casacore::Array<casacore::Complex>& c);
-  void setData(const casacore::Array<casacore::Float>& f);
+  void setData(const casacore::Array<float>& f);
 
   // State
-  void state(casacore::Bool verbose=false);
+  void state(bool verbose=false);
 
   // Render casacore::Complex version (calc from casacore::Float, if necessary)
   casacore::Array<casacore::Complex> c();
 
   // Render casacore::Float version (calc from casacore::Complex, if necessary)
-  casacore::Array<casacore::Float> f(casacore::Bool trackphase);
+  casacore::Array<float> f(bool trackphase);
 
 private:
 
@@ -74,19 +74,19 @@ private:
 
   // Perform the actual calculation
   void calc_c();
-  void calc_f(casacore::Bool trackphase);
+  void calc_f(bool trackphase);
 
   // Unwind phase
-  void trackPhase(casacore::Array<casacore::Float>& ph);
+  void trackPhase(casacore::Array<float>& ph);
 
   // State of casacore::Complex and casacore::Float versions
-  casacore::Bool c_ok_, f_ok_;
+  bool c_ok_, f_ok_;
 
-  casacore::Bool phaseTracked_;
+  bool phaseTracked_;
 
   // Internal Arrays for casacore::Complex and casacore::Float versions
   casacore::Array<casacore::Complex> c_;
-  casacore::Array<casacore::Float> f_;
+  casacore::Array<float> f_;
 
 };
 

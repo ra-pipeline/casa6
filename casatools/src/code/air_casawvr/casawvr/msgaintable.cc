@@ -51,8 +51,8 @@ namespace LibAIR2 {
     const size_t ntimes=g.g_time().size();
     const size_t nspw=s.spws.size();
     
-    Vector<Int> nChan(nspw, 1);
-    Vector<Int> nTime(nspw, ntimes);
+    Vector<int> nChan(nspw, 1);
+    Vector<int> nTime(nspw, ntimes);
 
     const double deltat=g.g_time()[1]-g.g_time()[0];
 
@@ -80,13 +80,13 @@ namespace LibAIR2 {
 		   VisCalEnum::COMPLEX,
 		   "T Jones",
 		   msname,
-		   True);                // enforce single-chan
+		   true);                // enforce single-chan
 
     // Workspace
     Cube<Complex> cpar(1,1,nAnt);                   // filled below
-    Cube<Bool>    flag(1,1,nAnt);                   // filled below
-    Cube<Float>   err(1,1,nAnt);  err.set(0.0);     // All zero
-    Cube<Float>   snr(1,1,nAnt);  snr.set(3.0);     // All 3
+    Cube<bool>    flag(1,1,nAnt);                   // filled below
+    Cube<float>   err(1,1,nAnt);  err.set(0.0);     // All zero
+    Cube<float>   snr(1,1,nAnt);  snr.set(3.0);     // All 3
 
     for(size_t i=0; i<ntimes; ++i)
     {
@@ -108,7 +108,7 @@ namespace LibAIR2 {
 	
 	// Generate antenna-based complex factors
 	cpar.set(Complex(0.0));
-	flag.set(False); // i.e. all unflagged
+	flag.set(false); // i.e. all unflagged
 	for (size_t j=0; j<nAnt; ++j)
 	{
 
@@ -120,7 +120,7 @@ namespace LibAIR2 {
 	  else // there is no useful WVR data for this antenna
 	  {
             cpar(0,0,j)=std::complex<float>(1.,0.);
-	    flag(0,0,j)=True; 
+	    flag(0,0,j)=true; 
 	  }
 
 	}
@@ -132,7 +132,7 @@ namespace LibAIR2 {
 				g.g_field()[i], // field id
 				spwid,          // spw id
 				-1,             // scan number (non-specific)
-				Vector<Int>(),  // antenna1 will be auto-generated: [0,1,2,...]
+				Vector<int>(),  // antenna1 will be auto-generated: [0,1,2,...]
 				-1,             // refant (non-specific)
 				cpar,           // the complex gain parameters
 				flag,           // flag

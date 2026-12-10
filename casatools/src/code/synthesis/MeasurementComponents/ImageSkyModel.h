@@ -94,27 +94,27 @@ class ImageSkyModel : public SkyModel {
 public:
 
   // Empty constructor
-  ImageSkyModel(const casacore::Int maxNumModels=1);
+  ImageSkyModel(const int maxNumModels=1);
 
-  void setMaxNumberModels(const casacore::Int maxNumModels);
+  void setMaxNumberModels(const int maxNumModels);
 
   // Copy constructor
   ImageSkyModel(const ImageSkyModel& sm);
 
   // Add a componentlist
-  virtual casacore::Bool add(ComponentList& compList);
+  virtual bool add(ComponentList& compList);
   //update componentlist
-  virtual casacore::Bool updatemodel(ComponentList& compList);
+  virtual bool updatemodel(ComponentList& compList);
 
 
   // Add an image. maxNumXfr is the maximum Number of transfer functions
   // that we might want to associate with this image.
-  virtual casacore::Int add(casacore::ImageInterface<casacore::Float>& image, const casacore::Int maxNumXfr=100);
+  virtual int add(casacore::ImageInterface<float>& image, const int maxNumXfr=100);
   //update model image...you have to have added it before...nmodels_p held has to be bigger that image here
   //its left to the caller to make sure the image is conformant...otherwise you are in trouble.
-  virtual casacore::Bool  updatemodel(const casacore::Int thismodel, casacore::ImageInterface<casacore::Float>& image);
+  virtual bool  updatemodel(const int thismodel, casacore::ImageInterface<float>& image);
   // Add a residual image
-  virtual casacore::Bool addResidual(casacore::Int image, casacore::ImageInterface<casacore::Float>& residual);
+  virtual bool addResidual(int image, casacore::ImageInterface<float>& residual);
 
   // Destructor
   virtual ~ImageSkyModel();
@@ -123,31 +123,31 @@ public:
   ImageSkyModel& operator=(const ImageSkyModel& other);
 
   // Number of models contained
-  virtual casacore::Int numberOfModels() {return nmodels_p;};
+  virtual int numberOfModels() {return nmodels_p;};
 
   // MFS : Number of taylor terms per model
-  virtual casacore::Int numberOfTaylorTerms() {return 1;};
+  virtual int numberOfTaylorTerms() {return 1;};
 
   // MFS : In-place coefficient residual calculations
-  virtual casacore::Bool calculateCoeffResiduals(){return false;};
+  virtual bool calculateCoeffResiduals(){return false;};
 
   // MFS : Calculate restored alpha and beta.
-  virtual casacore::Bool calculateAlphaBeta(const casacore::Vector<casacore::String>& /*restoredNames*/, const casacore::Vector<casacore::String>& /*residualNames*/){return false;};
+  virtual bool calculateAlphaBeta(const casacore::Vector<casacore::String>& /*restoredNames*/, const casacore::Vector<casacore::String>& /*residualNames*/){return false;};
 
   // MFS : Reference Frequency
-  virtual casacore::Double getReferenceFrequency(){return 0.0;}
+  virtual double getReferenceFrequency(){return 0.0;}
 
   // MFS : Index of Taylor term in array of nmodels x ntaylorterms
   //virtual casacore::Int getTaylorIndex(casacore::Int index){return 0;}
-  virtual casacore::Int getTaylorIndex(casacore::Int index){return (casacore::Int)(index/nfields_p);}
+  virtual int getTaylorIndex(int index){return (int)(index/nfields_p);}
 
   // Is this model solveable?
-  casacore::Bool isSolveable(casacore::Int model=0);
+  bool isSolveable(int model=0);
 
   // Free and fix the model (returns previous status). Free means that
   // it will be solved for in any solution.
-  casacore::Bool free(casacore::Int model=0);
-  casacore::Bool  fix(casacore::Int model=0);
+  bool free(int model=0);
+  bool  fix(int model=0);
 
   // Initialize for gradient search
   virtual void initializeGradients();
@@ -156,50 +156,50 @@ public:
   virtual void finalizeGradients() {};
 
   // Does this have a component list?
-  casacore::Bool hasComponentList();
+  bool hasComponentList();
 
-  casacore::Bool isEmpty(casacore::Int model=0);
+  bool isEmpty(int model=0);
 
   // Return the component list
   virtual ComponentList& componentList();
 
   // Return actual images to be used by SkyEquation. 
   // <group>
-  casacore::ImageInterface<casacore::Float>& image(casacore::Int model=0);
-  casacore::ImageInterface<casacore::Complex>& cImage(casacore::Int model=0);
-  casacore::ImageInterface<casacore::Complex>& XFR(casacore::Int model=0, casacore::Int numXFR=0);
-  casacore::ImageInterface<casacore::Float>& PSF(casacore::Int model=0);
-  casacore::ImageInterface<casacore::Float>& gS(casacore::Int model=0);
-  casacore::ImageInterface<casacore::Float>& residual(casacore::Int model=0);
-  casacore::ImageInterface<casacore::Float>& ggS(casacore::Int model=0);
+  casacore::ImageInterface<float>& image(int model=0);
+  casacore::ImageInterface<casacore::Complex>& cImage(int model=0);
+  casacore::ImageInterface<casacore::Complex>& XFR(int model=0, int numXFR=0);
+  casacore::ImageInterface<float>& PSF(int model=0);
+  casacore::ImageInterface<float>& gS(int model=0);
+  casacore::ImageInterface<float>& residual(int model=0);
+  casacore::ImageInterface<float>& ggS(int model=0);
   // if (doFluxScale(mod))  image(mod) *  fluxScale(mod)  
   // gives actual brightness distribution
-  casacore::ImageInterface<casacore::Float>& fluxScale(casacore::Int model=0);
-  casacore::ImageInterface<casacore::Float>& work(casacore::Int model=0);
-  casacore::ImageInterface<casacore::Float>& deltaImage(casacore::Int model=0);
+  casacore::ImageInterface<float>& fluxScale(int model=0);
+  casacore::ImageInterface<float>& work(int model=0);
+  casacore::ImageInterface<float>& deltaImage(int model=0);
   // </group>
 
   // tells if this model needs to be multiplied by a flux scale image
-  casacore::Bool doFluxScale(casacore::Int model=0);
+  bool doFluxScale(int model=0);
   // require use of flux scale image
-  void mandateFluxScale(casacore::Int model=0);
+  void mandateFluxScale(int model=0);
 
-  casacore::Bool hasXFR(casacore::Int model=0);
+  bool hasXFR(int model=0);
 
   // Add to Sum weights, Chi-Squared
-  void addStatistics(casacore::Float sumwt, casacore::Float chisq) {sumwt_p+=sumwt;chisq_p+=chisq;}
+  void addStatistics(float sumwt, float chisq) {sumwt_p+=sumwt;chisq_p+=chisq;}
 
   // Weight per model (channels, polarizations)
-  casacore::Matrix<casacore::Float>& weight(casacore::Int model=0);
+  casacore::Matrix<float>& weight(int model=0);
 
   // Solve for this SkyModel: This replaces the image with
   // the residual image
-  virtual casacore::Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
   // Solve explicitly for the residuals: same as solve for
   // this class
   // modelToMs determines if predicted vis is put in the MODEL_DATA column
-  casacore::Bool solveResiduals (SkyEquation& me, casacore::Bool modelToMS=false);
+  bool solveResiduals (SkyEquation& me, bool modelToMS=false);
 
   // Make the approximate PSFs needed for each model
   virtual void makeApproxPSFs(SkyEquation& se);
@@ -208,10 +208,10 @@ public:
   // addResidual, or a scratch image.
   // For example in WFImageSkyModel it might return the whole main image
   //rather than facets 
-  virtual casacore::ImageInterface<casacore::Float>& getResidual (casacore::Int model=0);
+  virtual casacore::ImageInterface<float>& getResidual (int model=0);
 
   // Return the fitted beam for each model
-  casacore::ImageBeamSet& beam(casacore::Int model=0);
+  casacore::ImageBeamSet& beam(int model=0);
 
   // Set casacore::PGPlotter to be used
   void setPGPlotter(casacore::PGPlotter& pgp) { pgplotter_p = &pgp; }
@@ -231,7 +231,7 @@ public:
   void setCycleMaxPsfFraction(float x) { cycleMaxPsfFraction_p = x; }
 
   // Set the variable that switches on the progress display
-  void setDisplayProgress (const casacore::Bool display ) {displayProgress_p = display; };
+  void setDisplayProgress (const bool display ) {displayProgress_p = display; };
 
   // Set a variable to indicate the polarization frame in the data (circular or linear).
   // This is used along with the user's choice of output casacore::Stokes parameter
@@ -252,16 +252,16 @@ public:
   template<class M>
   static casacore::TempImage<M>* getTempImage(const casacore::TiledShape& imgShp,
                                     const casacore::CoordinateSystem& imgCoords,
-                                    const casacore::uInt nMouthsToFeed=1);
+                                    const unsigned int nMouthsToFeed=1);
   
-  virtual casacore::Int getModelIndex(casacore::uInt field, casacore::uInt /*taylor*/){return field;};
+  virtual int getModelIndex(unsigned int field, unsigned int /*taylor*/){return field;};
 
   //try to make templattices use memory if possible
   //if set to false then always use disk
-  virtual void setMemoryUse(casacore::Bool useMem=false);
-  virtual casacore::Bool getMemoryUse(){return useMem_p;};
+  virtual void setMemoryUse(bool useMem=false);
+  virtual bool getMemoryUse(){return useMem_p;};
   //Set templattice tile vol  in pixels
-  void setTileVol(const casacore::Int tileVol=1000000);
+  void setTileVol(const int tileVol=1000000);
 protected:
 
   // Make Newton Raphson step internally. This is really an implementation
@@ -269,22 +269,22 @@ protected:
   // The modelToMS parameter is for committing to MODEL_DATA column of the MS
   // the predicted visibilities.
 
-  casacore::Bool makeNewtonRaphsonStep(SkyEquation& se, 
-			     casacore::Bool incremental=false, casacore::Bool modelToMS=false);
+  bool makeNewtonRaphsonStep(SkyEquation& se, 
+			     bool incremental=false, bool modelToMS=false);
 
 
   // Get casacore::PGPlotter to be used
   casacore::PGPlotter* getPGPlotter() { return pgplotter_p; }
 
-  casacore::Int maxnmodels_p;
-  casacore::Int nmodels_p;
+  int maxnmodels_p;
+  int nmodels_p;
   //MFS
-  casacore::Int nfields_p;
+  int nfields_p;
 
-  casacore::Int maxNumXFR_p;
+  int maxNumXFR_p;
 
-  casacore::Float sumwt_p; 
-  casacore::Float chisq_p; 
+  float sumwt_p; 
+  float chisq_p; 
 
   // ComponentList
   ComponentList* componentList_p;
@@ -292,55 +292,55 @@ protected:
   // Images
   casacore::Vector<casacore::String> imageNames_p;
   // Everything here can be just interface
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > image_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > residual_p;
+  casacore::PtrBlock<casacore::ImageInterface<float> * > image_p;
+  casacore::PtrBlock<casacore::ImageInterface<float> * > residual_p;
 
   // We actually create these
   casacore::PtrBlock<casacore::ImageInterface<casacore::Complex> * > cimage_p;
   casacore::PtrBlock<casacore::ImageInterface<casacore::Complex> * > cxfr_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > residualImage_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > gS_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > psf_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > ggS_p;
+  casacore::PtrBlock<casacore::ImageInterface<float> * > residualImage_p;
+  casacore::PtrBlock<casacore::ImageInterface<float> * > gS_p;
+  casacore::PtrBlock<casacore::ImageInterface<float> * > psf_p;
+  casacore::PtrBlock<casacore::ImageInterface<float> * > ggS_p;
   // if (doFluxScale_p), image_p * fluxScale_p gives the true brightness
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > fluxScale_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > work_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > deltaimage_p;
-  casacore::Block<casacore::Bool> solve_p;
-  casacore::Block<casacore::Bool> doFluxScale_p;
+  casacore::PtrBlock<casacore::ImageInterface<float> * > fluxScale_p;
+  casacore::PtrBlock<casacore::ImageInterface<float> * > work_p;
+  casacore::PtrBlock<casacore::ImageInterface<float> * > deltaimage_p;
+  casacore::Block<bool> solve_p;
+  casacore::Block<bool> doFluxScale_p;
 
-  casacore::PtrBlock<casacore::Matrix<casacore::Float> * > weight_p;
+  casacore::PtrBlock<casacore::Matrix<float> * > weight_p;
 
   casacore::PtrBlock<casacore::ImageBeamSet * > beam_p;
 
   casacore::LogSink logSink_p;
   casacore::LogSink& logSink() {return logSink_p;};
   
-  casacore::Long cacheSize(casacore::Int model);
-  casacore::IPosition tileShape(casacore::Int model);
+  long cacheSize(int model);
+  casacore::IPosition tileShape(int model);
 
   casacore::PGPlotter *pgplotter_p;
-  casacore::Bool displayProgress_p;
+  bool displayProgress_p;
   // This is the factor by which you multiply the worst outer
   // sidelobe by to get the threshold for the current cycle
-  casacore::Float cycleFactor_p;
+  float cycleFactor_p;
   // Cycle threshold will double in this number of iterations
   // (ie, use a large number if you don't want cycle threshold
   // to inch up)
-  casacore::Float cycleSpeedup_p;
+  float cycleSpeedup_p;
   // Cycle threshold = maxResidual x min(Max-Psf-Fraction , cyclefactor x maxpsfsidelobe)
-  casacore::Float cycleMaxPsfFraction_p;
+  float cycleMaxPsfFraction_p;
   // If PSF is done..should not redo it.
-  casacore::Bool donePSF_p;
+  bool donePSF_p;
   // check if model has been modified especially for continuing
   // a deconvolution
-  casacore::Bool modified_p;
+  bool modified_p;
   // Parameter to indicate the polaraization type of the data (circular or linear)
   // Required by cImage() to decide shapes.
   StokesImageUtil::PolRep dataPolRep_p;
-  casacore::Bool workDirOnNFS_p;
-  casacore::Bool useMem_p;
-  casacore::Int tileVol_p;
+  bool workDirOnNFS_p;
+  bool useMem_p;
+  int tileVol_p;
 };
 
 

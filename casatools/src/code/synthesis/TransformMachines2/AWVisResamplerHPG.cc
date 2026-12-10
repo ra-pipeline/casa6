@@ -72,8 +72,8 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 		 const unsigned nGridPol, const unsigned nGridChan,
 		 unsigned startRow,  unsigned endRow,
 		 const unsigned startChan, const unsigned endChan,
-		 const casacore::Vector<casacore::Int>& chanMap,
-		 const casacore::Vector<casacore::Int>& polMap,
+		 const casacore::Vector<int>& chanMap,
+		 const casacore::Vector<int>& polMap,
 		 const casacore::Vector<double>& dphase,
 		 const hpg::CFSimpleIndexer& cfsi
 		 )
@@ -101,19 +101,19 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 	unsigned                       grid_cube=0; // For now, grid on the same plane.
 	// Need to pass the beam offsets phase grad
 	//setting to use pointing table for now
-	Vector<Double> pointingOffsets = awh.getPointingPhaseShift(vb, True);
+	Vector<double> pointingOffsets = awh.getPointingPhaseShift(vb, true);
 	hpg::cf_phase_gradient_t       cf_phase_gradient = {(hpg::cf_phase_gradient_fp)pointingOffsets[0],
 					 (hpg::cf_phase_gradient_fp)pointingOffsets[1]};
 	   
 	
 	std::array<unsigned, 2>        cf_index;
-	Vector<Double>freq = vb.getFrequencies(0);
+	Vector<double>freq = vb.getFrequencies(0);
 //	Int vbSpw = vb.spectralWindows()(0);
 	unsigned hpgIRow=0;
 	// Lets get convindices
-	Vector<Int> convpolmap;
-	Vector<Int> convchanmap;
-	Vector<Int> convrowmap;
+	Vector<int> convpolmap;
+	Vector<int> convchanmap;
+	Vector<int> convrowmap;
 	awh.getConvIndicesHPG(convpolmap,  convchanmap,  convrowmap,  vb,  UVW);
 	// convrowmap goes from 0 to nW-1 inclusive
 	uint nconvchan = awh.getFreqValsHPG().nelements();
@@ -266,11 +266,11 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
   //  
   void makeAWLists(CFBuffer& cfb, const bool& wbAWP, const int& nw,
 		   const double& imRefFreq, const double& spwRefFreq,
-		   Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
+		   Vector<int>& wNdxList, Vector<int>& spwNdxList,
 		   const int vbSPW)
   {
-    Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
-    Double fIncr, wIncr;
+    Vector<double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
+    double fIncr, wIncr;
 
     //
     // The following can be generalized to pick a subset of CFs along
@@ -300,7 +300,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 	    int refSPW;
 	    std::vector<double> stdList(nSPWCFs);
 	    for (int i=0; i<nSPWCFs; i++) stdList[i] = fVals[i];
-	    Double refCFFreq = SynthesisUtils::stdNearestValue(stdList, spwRefFreq, refSPW);
+	    double refCFFreq = SynthesisUtils::stdNearestValue(stdList, spwRefFreq, refSPW);
 
 	    spwNdxList.resize(1);
 	    spwNdxList[0]=refSPW;
@@ -317,7 +317,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 	int refSPW;
 	std::vector<double> stdList(nSPWCFs);
 	for (int i=0; i<nSPWCFs; i++) stdList[i] = fVals[i];
-	Double refCFFreq = SynthesisUtils::stdNearestValue(stdList, imRefFreq, refSPW);
+	double refCFFreq = SynthesisUtils::stdNearestValue(stdList, imRefFreq, refSPW);
 
 	spwNdxList.resize(1);
 	spwNdxList[0]=refSPW;
@@ -333,8 +333,8 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 			  bool send_to_device, bool dopsf) {
       
       LogIO log_l(LogOrigin("AWVisResamplerHPG","loadCF"));
-      Int ndatapol = vbs.vb().nCorrelations();
-      Int ndataChan = vbs.vb().nChannels();
+      int ndatapol = vbs.vb().nCorrelations();
+      int ndataChan = vbs.vb().nChannels();
       awh.resetHPGConvFuncs(vbs.vb());
       Array<Complex> cFunc;
       if (vbs.ftmType_p !=  casa::refim::FTMachine::WEIGHT) {
@@ -345,9 +345,9 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 	   }
       IPosition cshape = cFunc.shape();
       uint convSize = cshape[0];
-      uInt nConvPol = cshape[2];
-      Vector<Double> cFreqs = awh.getFreqValsHPG();
-      Vector<Double> cWVals = awh.getWValsHPG();
+      unsigned int nConvPol = cshape[2];
+      Vector<double> cFreqs = awh.getFreqValsHPG();
+      Vector<double> cWVals = awh.getWValsHPG();
       uint nPol = 2;                                         // we'll try only the RR
       uint nchan = cFreqs.nelements();
       uint nw = cWVals.nelements();
@@ -364,7 +364,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
         cfArray.setSize((unsigned)(nCF),(unsigned)sampling);
         
       }
-      Bool isCopy;
+      bool isCopy;
       Complex *cfuncPtr = cFunc.getStorage(isCopy);
       //Matrix<Complex> conjW(convSize,  convSize);
       //Bool isConjCopy;
@@ -374,7 +374,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
       {
 		  // CASA CF W-index
 		  uint wcounter = 0;
-		  for (Int iW =0; iW < Int(nw); ++iW)
+		  for (int iW =0; iW < int(nw); ++iW)
         {
           //Int wIndexToUse=dopsf ? 0 : iW;
           for(uint ipol=0; ipol < nPol; ++ipol)  // CASA CF Pol-index
@@ -425,7 +425,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
   // This is a global method, used in AWVRHPG::DataToGrid_impl().
   template <unsigned N>
   hpg::Gridder* AWVisResamplerHPG::initGridder2(const hpg::Device HPGDevice_l,
-			     const uInt& NProcs,
+			     const unsigned int& NProcs,
 			     const hpg::CFArray* cfArray_ptr,
 			     const std::array<unsigned, 4>& grid_size,
 			     const std::array<double, 2>& grid_scale,
@@ -498,7 +498,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
    // This is a global method, used in AWVRHPG::DataToGrid_impl().
   template <unsigned N>
   hpg::Gridder* AWVisResamplerHPG::initGridder3(const hpg::Device HPGDevice_l,
-			     const uInt& NProcs,
+			     const unsigned int& NProcs,
 			     const hpg::CFArray* cfArray_ptr,
 			     const std::array<unsigned, 4>& grid_size,
 			     const std::array<double, 2>& grid_scale,
@@ -551,12 +551,12 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 
   template
   void AWVisResamplerHPG::DataToGridImpl_p(Array<DComplex>& grid, VBStore& vbs, 
-  					Matrix<Double>& sumwt,const Bool& dopsf,
-  					Bool useConjFreqCF); // __restrict__;
+  					Matrix<double>& sumwt,const bool& dopsf,
+  					bool useConjFreqCF); // __restrict__;
   template
   void AWVisResamplerHPG::DataToGridImpl_p(Array<Complex>& grid, VBStore& vbs, 
-					Matrix<Double>& sumwt,const Bool& dopsf,
-					Bool useConjFreqCF); // __restrict__;
+					Matrix<double>& sumwt,const bool& dopsf,
+					bool useConjFreqCF); // __restrict__;
 
 
 
@@ -585,7 +585,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
   //
   // Gather the grid and sum-of-weights from the Device (external to the memory address space), and shut the device.
   //
-  void AWVisResamplerHPG::finalizeToSky(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt)
+  void AWVisResamplerHPG::finalizeToSky(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<double>& sumwt)
   {
 
     if(!hpgGridder_p){
@@ -616,7 +616,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
     log_l << "...done finalizing gridding" << LogIO::POST;
   } 
   ////====================================================================
-  void AWVisResamplerHPG::GatherGrids(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) 
+  void AWVisResamplerHPG::GatherGrids(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<double>& sumwt) 
   {
       LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","GatherGrids(DCompelx)"));
       {
@@ -659,7 +659,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
       	// for (size_t i = 0; i < 4; ++i)
       	//   cerr << gg->extent(i) << " ";
       	IPosition shp = griddedData.shape(),ndx(4);
-	Bool dummy;
+	bool dummy;
 	casacore::DComplex *stor = griddedData.getStorage(dummy);
 	DComplex val, max=casacore::DComplex(0.0);
 
@@ -687,7 +687,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
   // design-wise. In which case it should move to SynthesisUltils, so
   // that it can be used wherever necessary in the system.
   //
-  void AWVisResamplerHPG::initGridder(const uInt&,//NProcs,
+  void AWVisResamplerHPG::initGridder(const unsigned int&,//NProcs,
 				      const hpg::CFArray*,// cfArray_ptr,
 				      const std::array<unsigned, 4>&,//grid_size,
 				      const std::array<float, 2>&// grid_scale
@@ -737,7 +737,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 	      log_l << "Model image is of incorrect shape " << LogIO::EXCEPTION << LogIO::POST;
 	    }
       }
-      Bool dummy;
+      bool dummy;
       assert(hpg::GridValueArray::rank == modelImageGrid.shape().nelements());
       std::array<unsigned,hpg::GridValueArray::rank> extents={(unsigned)modelImageGrid.shape()[0],
 							      (unsigned)modelImageGrid.shape()[1],
@@ -798,12 +798,12 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
   //
   template <class T>
   void AWVisResamplerHPG::DataToGridImpl_p(Array<T>& grid,  VBStore& vbs, 
-					Matrix<Double>& sumwt,const Bool& dopsf,
-					Bool /*useConjFreqCF*/)
+					Matrix<double>& sumwt,const bool& dopsf,
+					bool /*useConjFreqCF*/)
   {
-    Int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny, nW;//, nCFFreq;
-    Int targetIMPol, rbeg, rend;//, PolnPlane, ConjPlane;
-    Int startChan, endChan;
+    int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny, nW;//, nCFFreq;
+    int targetIMPol, rbeg, rend;//, PolnPlane, ConjPlane;
+    int startChan, endChan;
     
     //
     // Load the VB in the vbsList_p.  This list is emptied, once it is
@@ -827,8 +827,8 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
       // Bool Dummy;
       // Double *freq=vbs.freq_p.getStorage(Dummy);
       
-      Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
-      Double fIncr, wIncr;
+      Vector<double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
+      double fIncr, wIncr;
       std::shared_ptr<CFBuffer> cfb ((*vb2CFBMap_p)[0]);
   
      
@@ -844,9 +844,9 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
       // if (accumCFs) {startChan = vbs.startChan_p;  endChan = vbs.endChan_p;}
       // else          {startChan = 0;                endChan = nDataChan;}
 
-      Int vbSpw = (vbs.vb_p)->spectralWindows()(0);
-      uInt nVisPol=0;// nRows=rend-rbeg+1, nVisChan=endChan - startChan+1;
-      for(Int ipol=0; ipol< nDataPol; ipol++)
+      int vbSpw = (vbs.vb_p)->spectralWindows()(0);
+      unsigned int nVisPol=0;// nRows=rend-rbeg+1, nVisChan=endChan - startChan+1;
+      for(int ipol=0; ipol< nDataPol; ipol++)
 	{
 	  targetIMPol=polMap_p(ipol);
 	  if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
@@ -869,7 +869,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
       int nVBAntenna = vbs.vb_p->nAntennas();
       int nVBChannels = vbs.vb_p->nChannels();
       bool do_degrid=(HPGModelImageName_p != "") || modelImage_p;
-      Vector<Int> wNdxList, spwNdxList;
+      Vector<int> wNdxList, spwNdxList;
       if (cachedVBSpw_p != vbSpw)
 	{
 	  cachedVBSpw_p = vbSpw;
@@ -879,7 +879,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 	  if (hpgGridder_p==NULL)
 	    {
 	      // The grid is always a 4D array: NX x NY x NPol x NChan
-	      const std::array<unsigned, 4> gridSize{(uInt)nx,(uInt)ny,(uInt)nGridPol,(uInt)nGridChan};
+	      const std::array<unsigned, 4> gridSize{(unsigned int)nx,(unsigned int)ny,(unsigned int)nGridPol,(unsigned int)nGridChan};
 	      //const std::array<float, 2> gridScale{(float)uvwScale_p(0), (float)uvwScale_p(1)};
 	      const std::array<double, 2> gridScale{uvwScale_p(0), uvwScale_p(1)};
 		      // std::vector<std::array<int, HPGNPOL> > mueller_indexes,conjugate_mueller_indexes;
@@ -952,7 +952,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 
 
      
-      casacore::Vector<casacore::Vector<casacore::Double> > pointingOffsets= cfb->getPointingOffset();
+      casacore::Vector<casacore::Vector<double> > pointingOffsets= cfb->getPointingOffset();
       //cerr << "SHAPE of PTING off "<<  pointingOffsets.shape() <<  " max " << pointingOffsets[0] << endl;
       // rbeg=19;
       // rend=20; //For a single-vis test
@@ -1015,11 +1015,11 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
   template <class T>
   void AWVisResamplerHPG::DataToGridImpl2_p(Array<T>& grid,  VBStore& vbs,
                     AWConvFuncHolder& awh, 
-					Matrix<Double>& sumwt,const Bool& dopsf)
+					Matrix<double>& sumwt,const bool& dopsf)
   {
-    Int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny, nW;//, nCFFreq;
-    Int targetIMPol, rbeg, rend;//, PolnPlane, ConjPlane;
-    Int startChan, endChan;
+    int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny, nW;//, nCFFreq;
+    int targetIMPol, rbeg, rend;//, PolnPlane, ConjPlane;
+    int startChan, endChan;
     
 
       rbeg = 0;       rend = vbs.nRow_p;
@@ -1039,9 +1039,9 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
       startChan = 0;
       endChan = nDataChan;
 
-      Int vbSpw = (vbs.vb_p)->spectralWindows()(0);
-      uInt nVisPol=0;// nRows=rend-rbeg+1, nVisChan=endChan - startChan+1;
-      for(Int ipol=0; ipol< nDataPol; ipol++)
+      int vbSpw = (vbs.vb_p)->spectralWindows()(0);
+      unsigned int nVisPol=0;// nRows=rend-rbeg+1, nVisChan=endChan - startChan+1;
+      for(int ipol=0; ipol< nDataPol; ipol++)
 	{
 	  targetIMPol=polMap_p(ipol);
 	  if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
@@ -1060,7 +1060,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
       int nVBAntenna = vbs.vb_p->nAntennas();
       int nVBChannels = vbs.vb_p->nChannels();
       bool do_degrid=(HPGModelImageName_p != "") || modelImage_p;
-      Vector<Int> wNdxList, spwNdxList;
+      Vector<int> wNdxList, spwNdxList;
       if (cachedVBSpw_p != vbSpw)
 	{
 	  cachedVBSpw_p = vbSpw;
@@ -1070,7 +1070,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 	  if (hpgGridder_p==NULL)
 	    {
 	      // The grid is always a 4D array: NX x NY x NPol x NChan
-	      const std::array<unsigned, 4> gridSize{(uInt)nx,(uInt)ny,(uInt)nGridPol,(uInt)nGridChan};
+	      const std::array<unsigned, 4> gridSize{(unsigned int)nx,(unsigned int)ny,(unsigned int)nGridPol,(unsigned int)nGridChan};
 	      //const std::array<float, 2> gridScale{(float)uvwScale_p(0), (float)uvwScale_p(1)};
 	      const std::array<double, 2> gridScale{uvwScale_p(0), uvwScale_p(1)};
 		      // std::vector<std::array<int, HPGNPOL> > mueller_indexes,conjugate_mueller_indexes;
@@ -1163,10 +1163,10 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
   //
   template
   void AWVisResamplerHPG::DataToGridImpl2_p(Array<DComplex>& grid, VBStore& vbs, AWConvFuncHolder& awh, 
-  					Matrix<Double>& sumwt,const Bool& dopsf); 
+  					Matrix<double>& sumwt,const bool& dopsf); 
   template
   void AWVisResamplerHPG::DataToGridImpl2_p(Array<Complex>& grid, VBStore& vbs, AWConvFuncHolder& awh, 
-					Matrix<Double>& sumwt,const Bool& dopsf); 
+					Matrix<double>& sumwt,const bool& dopsf); 
   //-----------------------------------------------------------------------------------
   //
   std::shared_ptr<std::complex<double>> AWVisResamplerHPG::getGridPtr(size_t& size) const

@@ -57,10 +57,10 @@ public:
 	DataCubeHolderBase() {}
 	virtual ~DataCubeHolderBase() {}
 	virtual DataCubeHolderBase * selfReference() = 0;
-	virtual void setMatrixIndex(casacore::uInt matrixIndex) = 0;
-	virtual void setVectorIndex(casacore::uInt vectorIndex) = 0;
-	casacore::uInt getMatrixIndex();
-	casacore::uInt getVectorIndex();
+	virtual void setMatrixIndex(unsigned int matrixIndex) = 0;
+	virtual void setVectorIndex(unsigned int vectorIndex) = 0;
+	unsigned int getMatrixIndex();
+	unsigned int getVectorIndex();
 	casacore::IPosition & getCubeShape();
 	casacore::IPosition & getMatrixShape();
 	casacore::IPosition & getVectorShape();
@@ -70,12 +70,12 @@ public:
   virtual void setupVecIter() = 0;
   virtual void reset() = 0;
   virtual void next() = 0;
-  virtual casacore::Bool pastEnd() = 0;
+  virtual bool pastEnd() = 0;
 
 protected:
 
-	casacore::uInt matrixIndex_p;
-	casacore::uInt vectorIndex_p;
+	unsigned int matrixIndex_p;
+	unsigned int vectorIndex_p;
 	casacore::IPosition cubeShape_p;
 	casacore::IPosition matrixShape_p;
 	casacore::IPosition vectorShape_p;
@@ -143,7 +143,7 @@ virtual ~DataCubeHolder()
 	casacore::Matrix<T> & getMatrix() {return matrix_p;}
 	casacore::Vector<T> & getVector() {return vector_p;}
 
-	void setMatrixIndex(casacore::uInt matrixIndex)
+	void setMatrixIndex(unsigned int matrixIndex)
 	{
 		matrix_p.resize(); // Resize to 0 to avoid shape conformance problems
 		matrixIndex_p = matrixIndex;
@@ -153,7 +153,7 @@ virtual ~DataCubeHolder()
 		return;
 	}
 
-	void setVectorIndex(casacore::uInt vectorIndex)
+	void setVectorIndex(unsigned int vectorIndex)
 	{
 		vector_p.resize(); // Resize to 0 to avoid shape conformance problems
 		vectorIndex_p = vectorIndex;
@@ -185,7 +185,7 @@ virtual ~DataCubeHolder()
   //     initialzed in the DCH ctor to reference veciter_p's internal Vector
   virtual void reset() {veciter_p->reset(); vector_p.reference(veciter_p->vector());}
   virtual void next() {veciter_p->next(); vector_p.reference(veciter_p->vector());}
-  virtual casacore::Bool pastEnd() {return veciter_p->pastEnd(); }
+  virtual bool pastEnd() {return veciter_p->pastEnd(); }
 
 protected:
 
@@ -215,7 +215,7 @@ public:
 	void add(casacore::MS::PredefinedColumns key,DataCubeHolderBase* dataCubeHolder);
 	void add(casacore::MS::PredefinedColumns key,DataCubeHolderBase &dataCubeHolder);
 
-	casacore::Bool present(casacore::MS::PredefinedColumns key);
+	bool present(casacore::MS::PredefinedColumns key);
 
 	template <class T> casacore::Vector<T> & getVector(casacore::MS::PredefinedColumns key)
 	{
@@ -229,8 +229,8 @@ public:
 		return dataCubeHolder->getVector();
 	}
 
-	void setMatrixIndex(casacore::uInt rowIndex);
-	void setVectorIndex(casacore::uInt vectorIndex);
+	void setMatrixIndex(unsigned int rowIndex);
+	void setVectorIndex(unsigned int vectorIndex);
 
 	casacore::IPosition & getCubeShape();
 	casacore::IPosition & getMatrixShape();
@@ -243,7 +243,7 @@ public:
   virtual void setupVecIter(); 
   void reset();
   void next();
-  casacore::Bool pastEnd();
+  bool pastEnd();
 
 
 protected:
@@ -257,26 +257,26 @@ protected:
 // Convenience methods
 //////////////////////////////////////////////////////////////////////////
 
-inline casacore::Float weightToSigma (casacore::Float weight)
+inline float weightToSigma (float weight)
 {
 	return weight > FLT_MIN ? 1.0 / std::sqrt (weight) : -1.0;
 }
 
-inline casacore::Float sigmaToWeight (casacore::Float sigma)
+inline float sigmaToWeight (float sigma)
 {
 	return sigma > FLT_MIN ? 1.0 / (sigma * sigma) : 0.0;
 }
 
-void accumulateWeightCube (	const casacore::Cube<casacore::Float> &weightCube,
-							const casacore::Cube<casacore::Bool> &flags,
-							casacore::Matrix<casacore::Float> &result);
+void accumulateWeightCube (	const casacore::Cube<float> &weightCube,
+							const casacore::Cube<bool> &flags,
+							casacore::Matrix<float> &result);
 
-void accumulateWeightMatrix (	const casacore::Matrix<casacore::Float> &weightMatrix,
-								const casacore::Matrix<casacore::Bool> &flags,
-								casacore::Vector<casacore::Float> &result);
+void accumulateWeightMatrix (	const casacore::Matrix<float> &weightMatrix,
+								const casacore::Matrix<bool> &flags,
+								casacore::Vector<float> &result);
 
-void accumulateFlagCube (	const casacore::Cube<casacore::Bool> &flagCube,
-							casacore::Vector<casacore::Bool> &flagRow);
+void accumulateFlagCube (	const casacore::Cube<bool> &flagCube,
+							casacore::Vector<bool> &flagRow);
 
 
 

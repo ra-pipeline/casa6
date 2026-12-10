@@ -69,7 +69,7 @@ public:
   // All columns are not writable.
   // However, we let AsdmColumn::isWritable() return true. If an actual write is done, 
   // an exception will be thrown. This ensures that the StMan will work with MSMainColumns.
-  virtual casacore::Bool isWritable() const;
+  virtual bool isWritable() const;
   // Set column shape of fixed shape columns; it does nothing.
   virtual void setShapeColumn (const casacore::IPosition& shape);
   // Prepare the column. By default it does nothing.
@@ -78,7 +78,7 @@ public:
 protected:
 
   template <typename T>
-  void getSlice (casacore::uInt rowNumber,
+  void getSlice (unsigned int rowNumber,
                   const casacore::Slicer & slicer,
                   casacore::Array<T> * destination);
 
@@ -93,9 +93,9 @@ public:
   explicit AsdmDataColumn (AsdmStMan* parent, int dtype)
     : AsdmColumn(parent, dtype) {}
   virtual ~AsdmDataColumn();
-  virtual casacore::IPosition shape (casacore::uInt rownr);
-  virtual void getArrayComplexV (casacore::uInt rowNr, casacore::Array<casacore::Complex>* dataPtr);
-  virtual void getSliceComplexV (casacore::uInt rowNumber, const casacore::Slicer & slicer,
+  virtual casacore::IPosition shape (unsigned int rownr);
+  virtual void getArrayComplexV (unsigned int rowNr, casacore::Array<casacore::Complex>* dataPtr);
+  virtual void getSliceComplexV (unsigned int rowNumber, const casacore::Slicer & slicer,
                                  casacore::Array<casacore::Complex> * destination);
 };
 
@@ -107,10 +107,10 @@ public:
   explicit AsdmFloatDataColumn (AsdmStMan* parent, int dtype)
     : AsdmColumn(parent, dtype) {}
   virtual ~AsdmFloatDataColumn();
-  virtual casacore::IPosition shape (casacore::uInt rownr);
-  virtual void getArrayfloatV (casacore::uInt rowNr, casacore::Array<casacore::Float> * dataPtr);
-  virtual void getSlicefloatV (casacore::uInt rowNumber, const casacore::Slicer & slicer,
-			       casacore::Array<casacore::Float> * destination);
+  virtual casacore::IPosition shape (unsigned int rownr);
+  virtual void getArrayfloatV (unsigned int rowNr, casacore::Array<float> * dataPtr);
+  virtual void getSlicefloatV (unsigned int rowNumber, const casacore::Slicer & slicer,
+			       casacore::Array<float> * destination);
 };
 
 // <summary>FLAG column in the ASDM Storage Manager.</summary>
@@ -121,11 +121,11 @@ public:
   explicit AsdmFlagColumn (AsdmStMan* parent, int dtype)
     : AsdmColumn(parent, dtype) {}
   virtual ~AsdmFlagColumn();
-  virtual casacore::IPosition shape (casacore::uInt rownr);
-  virtual void getArrayBoolV (casacore::uInt rowNr,
-                              casacore::Array<casacore::Bool>* dataPtr);
-  virtual void getSliceBoolV (casacore::uInt rowNumber, const casacore::Slicer & slicer,
-                              casacore::Array<casacore::Bool> * destination);
+  virtual casacore::IPosition shape (unsigned int rownr);
+  virtual void getArrayBoolV (unsigned int rowNr,
+                              casacore::Array<bool>* dataPtr);
+  virtual void getSliceBoolV (unsigned int rowNumber, const casacore::Slicer & slicer,
+                              casacore::Array<bool> * destination);
 };
 
 // <summary>WEIGHT column in the ASDM Storage Manager.</summary>
@@ -136,11 +136,11 @@ public:
   explicit AsdmWeightColumn (AsdmStMan* parent, int dtype)
     : AsdmColumn(parent, dtype) {}
   virtual ~AsdmWeightColumn();
-  virtual casacore::IPosition shape (casacore::uInt rownr);
-  virtual void getArrayfloatV (casacore::uInt rowNr,
-                               casacore::Array<casacore::Float>* dataPtr);
-  virtual void getSlicefloatV (casacore::uInt rowNumber, const casacore::Slicer & slicer,
-                               casacore::Array<casacore::Float> * destination);
+  virtual casacore::IPosition shape (unsigned int rownr);
+  virtual void getArrayfloatV (unsigned int rowNr,
+                               casacore::Array<float>* dataPtr);
+  virtual void getSlicefloatV (unsigned int rowNumber, const casacore::Slicer & slicer,
+                               casacore::Array<float> * destination);
 };
 
 // <summary>SIGMA column in the ASDM Storage Manager.</summary>
@@ -151,11 +151,11 @@ public:
   explicit AsdmSigmaColumn (AsdmStMan* parent, int dtype)
     : AsdmColumn(parent, dtype) {}
   virtual ~AsdmSigmaColumn();
-  virtual casacore::IPosition shape (casacore::uInt rownr);
-  virtual void getArrayfloatV (casacore::uInt rowNr,
-                               casacore::Array<casacore::Float>* dataPtr);
-  virtual void getSlicefloatV (casacore::uInt rowNumber, const casacore::Slicer & slicer,
-                               casacore::Array<casacore::Float> * destination);
+  virtual casacore::IPosition shape (unsigned int rownr);
+  virtual void getArrayfloatV (unsigned int rowNr,
+                               casacore::Array<float>* dataPtr);
+  virtual void getSlicefloatV (unsigned int rowNumber, const casacore::Slicer & slicer,
+                               casacore::Array<float> * destination);
 };
 
 

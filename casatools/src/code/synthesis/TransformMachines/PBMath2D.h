@@ -165,10 +165,10 @@ public:
 
   // Summarize the Voltage Pattern;
   // For PBMath2D, list nValues worth of the VP array
-  virtual void summary(casacore::Int nValues=0);
+  virtual void summary(int nValues=0);
 
   // Is state of PBMath OK?
-  virtual casacore::Bool ok();
+  virtual bool ok();
 
   // Get the casacore::ImageRegion of the primary beam on an Image for a given pointing
   // Note: casacore::ImageRegion is not necesarily constrained to lie within the
@@ -181,18 +181,18 @@ public:
   // present in the input image.
   casacore::ImageRegion* extent (const casacore::ImageInterface<casacore::Complex>& in, 
 		       const casacore::MDirection& pointing,
-		       const casacore::Int irow,	
-		       const casacore::Float fPad,  
-		       const casacore::Int iChan,  
+		       const int irow,	
+		       const float fPad,  
+		       const int iChan,  
 		       const SkyJones::SizeType sizeType);
-  casacore::ImageRegion* extent (const casacore::ImageInterface<casacore::Float>& in, 
+  casacore::ImageRegion* extent (const casacore::ImageInterface<float>& in, 
 		       const casacore::MDirection& pointing,
-		       const casacore::Int irow,	
-		       const casacore::Float fPad,  
-		       const casacore::Int iChan,  
+		       const int irow,	
+		       const float fPad,  
+		       const int iChan,  
 		       const SkyJones::SizeType sizeType);
 
-  virtual casacore::Int support(const casacore::CoordinateSystem& cs);
+  virtual int support(const casacore::CoordinateSystem& cs);
 
 protected:
 

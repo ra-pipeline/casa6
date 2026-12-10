@@ -215,7 +215,7 @@ agentflagger::getflagversionlist(const bool printflags)
 		{
 			Vector<String> versionlist(0);
 			agentflagger_p->getFlagVersionList(versionlist);
-			for(uInt i = 0; i < versionlist.nelements(); i++) {
+			for(unsigned int i = 0; i < versionlist.nelements(); i++) {
 				if (printflags) *logger_p << versionlist[i] << LogIO::POST;
 				result.push_back(versionlist[i]);
 			}
@@ -327,7 +327,7 @@ agentflagger::parsemanualparameters(
 					String(field),String(spw),String(array),
 					String(feed),String(scan),String(antenna),
 					String(uvrange),String(timerange),String(correlation),
-					String(intent), String(observation), Bool(autocorr), Bool(apply));
+					String(intent), String(observation), bool(autocorr), bool(apply));
 
 		}
 
@@ -372,9 +372,9 @@ agentflagger::parseclipparameters(
 					String(feed),String(scan),String(antenna),
 					String(uvrange),String(timerange),String(correlation),
 					String(intent), String(observation),
-					String(datacolumn), Vector<Double>(clipminmax), Bool(clipoutside),
-					Bool(channelavg), casac::variant(chanbin),Bool(timeavg), String(timebin),
-					Bool(clipzeros), Bool(apply));
+					String(datacolumn), Vector<double>(clipminmax), bool(clipoutside),
+					bool(channelavg), casac::variant(chanbin),bool(timeavg), String(timebin),
+					bool(clipzeros), bool(apply));
 
 		}
 
@@ -414,7 +414,7 @@ agentflagger::parsequackparameters(
 					String(feed),String(scan),String(antenna),
 					String(uvrange),String(timerange),String(correlation),
 					String(intent), String(observation), String(quackmode),
-					quackinterval, Bool(quackincrement), Bool(apply));
+					quackinterval, bool(quackincrement), bool(apply));
 
 		}
 
@@ -455,7 +455,7 @@ agentflagger::parseelevationparameters(
 					String(feed),String(scan),String(antenna),
 					String(uvrange),String(timerange),String(correlation),
 					String(intent), String(observation), lowerlimit,
-					upperlimit, Bool(apply));
+					upperlimit, bool(apply));
 
 		}
 
@@ -507,12 +507,12 @@ agentflagger::parsetfcropparameters(
 					String(field),String(spw),String(array),
 					String(feed),String(scan),String(antenna),
 					String(uvrange),String(timerange),String(correlation),
-					String(intent), String(observation), ntime, Bool(combinescans),
+					String(intent), String(observation), ntime, bool(combinescans),
 		       	    String(datacolumn), timecutoff,
 		       	    freqcutoff, String(timefit), String(freqfit), maxnpieces,
 		       	    String(flagdimension), String(usewindowstats), halfwin,
-		       	    Bool(extendflags), Bool(apply),
-		       	    Bool(channelavg), casac::variant(chanbin),Bool(timeavg), String(timebin));
+		       	    bool(extendflags), bool(apply),
+		       	    bool(channelavg), casac::variant(chanbin),bool(timeavg), String(timebin));
 
 		}
 
@@ -556,9 +556,9 @@ agentflagger::parseextendparameters(
 					String(field),String(spw),String(array),
 					String(feed),String(scan),String(antenna),
 					String(uvrange),String(timerange),String(correlation),
-					String(intent), String(observation), ntime, Bool(combinescans),
-					Bool(extendpols), growtime, growfreq, Bool(growaround),
-					Bool(flagneartime), Bool(flagnearfreq), Bool(apply));
+					String(intent), String(observation), ntime, bool(combinescans),
+					bool(extendpols), growtime, growfreq, bool(growaround),
+					bool(flagneartime), bool(flagnearfreq), bool(apply));
 
 		}
 
@@ -600,7 +600,7 @@ agentflagger::parseantintparameters(
 					String(correlation),
 					String(intent), String(observation),
 					String(antint_ref_antenna),
-					minchanfrac, Bool(verbose), Bool(apply));
+					minchanfrac, bool(verbose), bool(apply));
 
 		}
 
@@ -641,8 +641,8 @@ agentflagger::parsesummaryparameters(
 					String(field),String(spw),String(array),
 					String(feed),String(scan),String(antenna),
 					String(uvrange),String(timerange),String(correlation),
-					String(intent), String(observation), Bool(spwchan),
-					Bool(spwcorr), Bool(basecnt), Bool(fieldcnt), String(name));
+					String(intent), String(observation), bool(spwchan),
+					bool(spwcorr), bool(basecnt), bool(fieldcnt), String(name));
 
 		}
 

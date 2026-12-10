@@ -68,14 +68,14 @@ public:
   RFANewMedianClip  ( RFChunkStats &ch, const casacore::RecordInterface &parm );
   virtual ~RFANewMedianClip ();
 
-  virtual casacore::uInt estimateMemoryUse ();
-  virtual casacore::Bool newChunk (casacore::Int &maxmem);
+  virtual unsigned int estimateMemoryUse ();
+  virtual bool newChunk (int &maxmem);
   virtual void endChunk ();
   virtual void startData (bool verbose);
   virtual void startDry (bool verbose); // add
-  virtual IterMode iterTime (casacore::uInt itime);
-  virtual IterMode iterRow  (casacore::uInt irow);
-  virtual IterMode iterDry  (casacore::uInt it);
+  virtual IterMode iterTime (unsigned int itime);
+  virtual IterMode iterRow  (unsigned int irow);
+  virtual IterMode iterDry  (unsigned int it);
   virtual IterMode endData  ();
   virtual IterMode endDry  ();
  
@@ -83,25 +83,25 @@ public:
   static const casacore::RecordInterface & getDefaults ();
 
 protected:
-  casacore::MedianSlider & slider (casacore::uInt ich,casacore::uInt ifr);
+  casacore::MedianSlider & slider (unsigned int ich,unsigned int ifr);
   casacore::MedianSlider globalmed;
 
   FlagCubeIterator * pflagiter; 
   FlagCubeIterator flag_iter;
-  casacore::Double  threshold;  
+  double  threshold;  
 
   casacore::MedianSlider * msl;
 
   // lattice of evaluated values [NCH,NIFR,NTIME]
   RFFloatLattice evalue;
   // matrix of standard deviation [NCH,NIFR]
-  casacore::Matrix<casacore::Float> stdev;
-  casacore::Bool stdeved;
-  casacore::Double globalsigma;
+  casacore::Matrix<float> stdev;
+  bool stdeved;
+  double globalsigma;
 };
 
 
-inline casacore::MedianSlider & RFANewMedianClip::slider (casacore::uInt ich,casacore::uInt ifr)
+inline casacore::MedianSlider & RFANewMedianClip::slider (unsigned int ich,unsigned int ifr)
 {
   return msl[ ifr*num(CHAN) + ich ];
 }

@@ -80,9 +80,9 @@ void VLATimeFilter::stopTime(const MVEpoch& stopTime) {
 }
 
 //#include <casa/Quanta/MVTime.h>
-Bool VLATimeFilter::passThru(const VLALogicalRecord& record) const {
-  const Double recordTime = record.RCA().obsDay() + 
-    Quantum<Double>(record.SDA().obsTime(), "s").getValue("d");
+bool VLATimeFilter::passThru(const VLALogicalRecord& record) const {
+  const double recordTime = record.RCA().obsDay() + 
+    Quantum<double>(record.SDA().obsTime(), "s").getValue("d");
 
 //   cerr << "This record time: " << MVTime(recordTime).string()
 //        << "\trequired time range:" << MVTime(itsStart.get()).string()
@@ -103,7 +103,7 @@ VLAFilter* VLATimeFilter::clone() const {
   return tmpPtr;
 }
 
-Bool VLATimeFilter::ok() const {
+bool VLATimeFilter::ok() const {
   // The LogIO class is only constructed if an error is detected for
   // performance reasons. Both function static and file static variables
   // where considered and rejected for this purpose.

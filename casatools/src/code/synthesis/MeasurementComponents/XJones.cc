@@ -78,7 +78,7 @@ XMueller::XMueller(VisSet& vs) :
   if (prtlev()>2) cout << "X::X(vs)" << endl;
 }
 
-XMueller::XMueller(String msname,Int MSnAnt,Int MSnSpw) :
+XMueller::XMueller(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisMueller(msname,MSnAnt,MSnSpw)    // immediate parent
@@ -94,7 +94,7 @@ XMueller::XMueller(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "X::X(msmc)" << endl;
 }
 
-XMueller::XMueller(const Int& nAnt) :
+XMueller::XMueller(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   SolvableVisMueller(nAnt)
@@ -145,8 +145,8 @@ void XMueller::newselfSolve(VisSet& vs, VisEquation& ve) {
 
   // Initialize the svc according to current VisSet
   //  (this counts intervals, sizes CalSet)
-  Vector<Int> nChunkPerSol;
-  Int nSol = sizeUpSolve(vs,nChunkPerSol);
+  Vector<int> nChunkPerSol;
+  int nSol = sizeUpSolve(vs,nChunkPerSol);
   
   // Create the Caltable
   createMemCalTable();
@@ -158,19 +158,19 @@ void XMueller::newselfSolve(VisSet& vs, VisEquation& ve) {
   //  cout << "nSol = " << nSol << endl;
   //  cout << "nChunkPerSol = " << nChunkPerSol << endl;
 
-  Vector<Int> slotidx(vs.numberSpw(),-1);
+  Vector<int> slotidx(vs.numberSpw(),-1);
 
-  Int nGood(0);
+  int nGood(0);
   vi.originChunks();
-  for (Int isol=0;isol<nSol && vi.moreChunks();++isol) {
+  for (int isol=0;isol<nSol && vi.moreChunks();++isol) {
 
     // Arrange to accumulate
     VisBuffAccumulator vba(nAnt(),preavg(),false);
     
-    for (Int ichunk=0;ichunk<nChunkPerSol(isol);++ichunk) {
+    for (int ichunk=0;ichunk<nChunkPerSol(isol);++ichunk) {
 
       // Current _chunk_'s spw
-      Int spw(vi.spectralWindow());
+      int spw(vi.spectralWindow());
 
       // Abort if we encounter a spw for which a priori cal not available
       if (!ve.spwOK(spw))
@@ -213,9 +213,9 @@ void XMueller::newselfSolve(VisSet& vs, VisEquation& ve) {
     // Establish meta-data for this interval
     //  (some of this may be used _during_ solve)
     //  (this sets currSpw() in the SVC)
-    Bool vbOk=syncSolveMeta(svb,-1);
+    bool vbOk=syncSolveMeta(svb,-1);
 
-    Int thisSpw=spwMap()(svb.spectralWindow());
+    int thisSpw=spwMap()(svb.spectralWindow());
     slotidx(thisSpw)++;
 
     // We are actually solving for all channels simultaneously
@@ -305,20 +305,20 @@ void XMueller::solveOneVB(const VisBuffer& vb) {
   //  visbilities...
 
   Complex d,md;
-  Float wt,a;
+  float wt,a;
   DComplex rl(0.0),lr(0.0);
-  Double sumwt(0.0);
-  for (Int irow=0;irow<vb.nRow();++irow) {
+  double sumwt(0.0);
+  for (int irow=0;irow<vb.nRow();++irow) {
     if (!vb.flagRow()(irow) &&
 	vb.antenna1()(irow)!=vb.antenna2()(irow)) {
 
-      for (Int ich=0;ich<vb.nChannel();++ich) {
+      for (int ich=0;ich<vb.nChannel();++ich) {
 	if (!vb.flag()(ich,irow)) {
 	  
 	  // A common weight for both crosshands
 	  // TBD: we should probably consider this carefully...
 	  //  (also in D::guessPar...)
-	  wt=Double(vb.weightMat()(1,irow)+
+	  wt=double(vb.weightMat()(1,irow)+
 		    vb.weightMat()(2,irow))/2.0;
 
 	  // correct weight for model normalization
@@ -327,7 +327,7 @@ void XMueller::solveOneVB(const VisBuffer& vb) {
 	  
 	  if (wt>0.0) {
 	    // Cross-hands only
-	    for (Int icorr=1;icorr<3;++icorr) {
+	    for (int icorr=1;icorr<3;++icorr) {
 	      md=vb.modelVisCube()(icorr,ich,irow);
 	      d=vb.visCube()(icorr,ich,irow);
 	      
@@ -338,7 +338,7 @@ void XMueller::solveOneVB(const VisBuffer& vb) {
 		else
 		  lr+=DComplex(Complex(wt)*d/md);
 		
-		sumwt+=Double(wt);
+		sumwt+=double(wt);
 		
 	      } // abs(d)>0
 	    } // icorr
@@ -359,7 +359,7 @@ void XMueller::solveOneVB(const VisBuffer& vb) {
   
   // Normalize to unit amplitude
   //  (note that the phase result is insensitive to sumwt)
-  Double amp=abs(rl);
+  double amp=abs(rl);
   if (sumwt>0 && amp>0.0) {
     rl/=DComplex(amp);
     
@@ -383,7 +383,7 @@ XJones::XJones(VisSet& vs) :
   if (prtlev()>2) cout << "X::X(vs)" << endl;
 }
 
-XJones::XJones(String msname,Int MSnAnt,Int MSnSpw) :
+XJones::XJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisJones(msname,MSnAnt,MSnSpw)    // immediate parent
@@ -399,7 +399,7 @@ XJones::XJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "X::X(msmc)" << endl;
 }
 
-XJones::XJones(const Int& nAnt) :
+XJones::XJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   SolvableVisJones(nAnt)
@@ -454,8 +454,8 @@ void XJones::newselfSolve(VisSet& vs, VisEquation& ve) {
 
   // Initialize the svc according to current VisSet
   //  (this counts intervals, sizes CalSet)
-  Vector<Int> nChunkPerSol;
-  Int nSol = sizeUpSolve(vs,nChunkPerSol);
+  Vector<int> nChunkPerSol;
+  int nSol = sizeUpSolve(vs,nChunkPerSol);
 
   // Create the Caltable
   createMemCalTable();
@@ -467,19 +467,19 @@ void XJones::newselfSolve(VisSet& vs, VisEquation& ve) {
   //  cout << "nSol = " << nSol << endl;
   //  cout << "nChunkPerSol = " << nChunkPerSol << endl;
 
-  Vector<Int> slotidx(vs.numberSpw(),-1);
+  Vector<int> slotidx(vs.numberSpw(),-1);
 
-  Int nGood(0);
+  int nGood(0);
   vi.originChunks();
-  for (Int isol=0;isol<nSol && vi.moreChunks();++isol) {
+  for (int isol=0;isol<nSol && vi.moreChunks();++isol) {
 
     // Arrange to accumulate
     VisBuffAccumulator vba(nAnt(),preavg(),false);
     
-    for (Int ichunk=0;ichunk<nChunkPerSol(isol);++ichunk) {
+    for (int ichunk=0;ichunk<nChunkPerSol(isol);++ichunk) {
 
       // Current _chunk_'s spw
-      Int spw(vi.spectralWindow());
+      int spw(vi.spectralWindow());
 
       // Abort if we encounter a spw for which a priori cal not available
       if (!ve.spwOK(spw))
@@ -522,9 +522,9 @@ void XJones::newselfSolve(VisSet& vs, VisEquation& ve) {
     // Establish meta-data for this interval
     //  (some of this may be used _during_ solve)
     //  (this sets currSpw() in the SVC)
-    Bool vbOk=syncSolveMeta(svb,-1);
+    bool vbOk=syncSolveMeta(svb,-1);
 
-    Int thisSpw=spwMap()(svb.spectralWindow());
+    int thisSpw=spwMap()(svb.spectralWindow());
     slotidx(thisSpw)++;
 
     // We are actually solving for all channels simultaneously
@@ -543,7 +543,7 @@ void XJones::newselfSolve(VisSet& vs, VisEquation& ve) {
       solveOneVB(svb);
 
       if (ntrue(solveParOK())>0) {
-	Float ang=arg(sum(solveCPar()(solveParOK()))/Float(ntrue(solveParOK())))*180.0/M_PI;
+	float ang=arg(sum(solveCPar()(solveParOK()))/float(ntrue(solveParOK())))*180.0/M_PI;
 
 
 	logSink() << "Mean CROSS-HAND PHASE solution for " 
@@ -627,23 +627,23 @@ void XJones::solveOneVB(const VisBuffer& vb) {
   solveCPar()=Complex(1.0);
   solveParOK()=false;
 
-  Int nChan=vb.nChannel();
+  int nChan=vb.nChannel();
 
   Complex d /*,md*/;
-  Float wt;
+  float wt;
   Vector<DComplex> rl(nChan,0.0),lr(nChan,0.0);
-  Double sumwt(0.0);
-  for (Int irow=0;irow<vb.nRow();++irow) {
+  double sumwt(0.0);
+  for (int irow=0;irow<vb.nRow();++irow) {
     if (!vb.flagRow()(irow) &&
 	vb.antenna1()(irow)!=vb.antenna2()(irow)) {
 
-      for (Int ich=0;ich<nChan;++ich) {
+      for (int ich=0;ich<nChan;++ich) {
 	if (!vb.flag()(ich,irow)) {
 	  
 	  // A common weight for both crosshands
 	  // TBD: we should probably consider this carefully...
 	  //  (also in D::guessPar...)
-	  wt=Double(vb.weightMat()(1,irow)+
+	  wt=double(vb.weightMat()(1,irow)+
 		    vb.weightMat()(2,irow))/2.0;
 
 	  // correct weight for model normalization
@@ -652,7 +652,7 @@ void XJones::solveOneVB(const VisBuffer& vb) {
 	  
 	  if (wt>0.0) {
 	    // Cross-hands only
-	    for (Int icorr=1;icorr<3;++icorr) {
+	    for (int icorr=1;icorr<3;++icorr) {
 	      //	      md=vb.modelVisCube()(icorr,ich,irow);
 	      d=vb.visCube()(icorr,ich,irow);
 	      
@@ -665,7 +665,7 @@ void XJones::solveOneVB(const VisBuffer& vb) {
 		  lr(ich)+=DComplex(Complex(wt)*d);
 		//		  lr(ich)+=DComplex(Complex(wt)*d/md);
 		
-		sumwt+=Double(wt);
+		sumwt+=double(wt);
 		
 	      } // abs(d)>0
 	    } // icorr
@@ -683,13 +683,13 @@ void XJones::solveOneVB(const VisBuffer& vb) {
   // Record results
   solveCPar()=Complex(1.0);
   solveParOK()=false;
-  for (Int ich=0;ich<nChan;++ich) {
+  for (int ich=0;ich<nChan;++ich) {
     // combine lr with rl
     rl(ich)+=conj(lr(ich));
   
     // Normalize to unit amplitude
     //  (note that the phase result is insensitive to sumwt)
-    Double amp=abs(rl(ich));
+    double amp=abs(rl(ich));
     // For now, all antennas get the same solution
     IPosition blc(3,0,0,0);
     IPosition trc(3,0,0,nElem()-1);
@@ -703,7 +703,7 @@ void XJones::solveOneVB(const VisBuffer& vb) {
 
   
   if (ntrue(solveParOK())>0) {
-    Float ang=arg(sum(solveCPar()(solveParOK()))/Float(ntrue(solveParOK())))*180.0/M_PI;
+    float ang=arg(sum(solveCPar()(solveParOK()))/float(ntrue(solveParOK())))*180.0/M_PI;
     
     
     logSink() << "Mean CROSS-HAND PHASE solution for " 
@@ -737,24 +737,24 @@ void XJones::solveOneSDB(SolveDataBuffer& sdb) {
   solveCPar()=Complex(1.0);
   solveParOK()=false;
 
-  Int nChan=sdb.nChannels();
+  int nChan=sdb.nChannels();
 
   Complex d /*,md*/;
-  Float wt;
+  float wt;
   Vector<DComplex> rl(nChan,0.0),lr(nChan,0.0);
-  Double sumwt(0.0);
-  for (Int irow=0;irow<sdb.nRows();++irow) {
+  double sumwt(0.0);
+  for (int irow=0;irow<sdb.nRows();++irow) {
     if (!sdb.flagRow()(irow) &&
 	sdb.antenna1()(irow)!=sdb.antenna2()(irow)) {
 
-      for (Int ich=0;ich<nChan;++ich) {
+      for (int ich=0;ich<nChan;++ich) {
 	if (!sdb.flagCube()(1,ich,irow) &&
 	    !sdb.flagCube()(2,ich,irow)) {
 	  
 	  // A common weight for both crosshands
 	  // TBD: we should probably consider this carefully...
 	  //  (also in D::guessPar...)
-	  wt=Double(sdb.weightSpectrum()(1,ich,irow)+
+	  wt=double(sdb.weightSpectrum()(1,ich,irow)+
 		    sdb.weightSpectrum()(2,ich,irow))/2.0;
 
 	  // correct weight for model normalization
@@ -763,7 +763,7 @@ void XJones::solveOneSDB(SolveDataBuffer& sdb) {
 	  
 	  if (wt>0.0) {
 	    // Cross-hands only
-	    for (Int icorr=1;icorr<3;++icorr) {
+	    for (int icorr=1;icorr<3;++icorr) {
 	      d=sdb.visCubeCorrected()(icorr,ich,irow);
 	      
 	      if (abs(d)>0.0) {
@@ -773,7 +773,7 @@ void XJones::solveOneSDB(SolveDataBuffer& sdb) {
 		else
 		  lr(ich)+=DComplex(Complex(wt)*d);
 		
-		sumwt+=Double(wt);
+		sumwt+=double(wt);
 		
 	      } // abs(d)>0
 	    } // icorr
@@ -791,13 +791,13 @@ void XJones::solveOneSDB(SolveDataBuffer& sdb) {
   // Record results
   solveCPar()=Complex(1.0);
   solveParOK()=false;
-  for (Int ich=0;ich<nChan;++ich) {
+  for (int ich=0;ich<nChan;++ich) {
     // combine lr with rl
     rl(ich)+=conj(lr(ich));
   
     // Normalize to unit amplitude
     //  (note that the phase result is insensitive to sumwt)
-    Double amp=abs(rl(ich));
+    double amp=abs(rl(ich));
     // For now, all antennas get the same solution
     IPosition blc(3,0,0,0);
     IPosition trc(3,0,0,nElem()-1);
@@ -811,7 +811,7 @@ void XJones::solveOneSDB(SolveDataBuffer& sdb) {
 
   
   if (ntrue(solveParOK())>0) {
-    Float ang=arg(sum(solveCPar()(solveParOK()))/Float(ntrue(solveParOK())))*180.0/M_PI;
+    float ang=arg(sum(solveCPar()(solveParOK()))/float(ntrue(solveParOK())))*180.0/M_PI;
     
     
     logSink() << "Mean CROSS-HAND PHASE solution for " 
@@ -836,7 +836,7 @@ void XJones::solveOne(SDBList& sdbs) {
   // This just a simple average of the cross-hand
   //  visbilities...
 
-  Int nSDB=sdbs.nSDB();
+  int nSDB=sdbs.nSDB();
 
   //cout << "nSDB=" << nSDB << endl;
 
@@ -850,26 +850,26 @@ void XJones::solveOne(SDBList& sdbs) {
   solveCPar()=Complex(1.0);
   solveParOK()=false;
 
-  Int nChan=sdbs.nChannels();
+  int nChan=sdbs.nChannels();
 
   Complex d /*,md*/;
-  Float wt;
+  float wt;
   Vector<DComplex> rl(nChan,0.0),lr(nChan,0.0);
-  Double sumwt(0.0);
-  for (Int isdb=0;isdb<nSDB;++isdb) {
+  double sumwt(0.0);
+  for (int isdb=0;isdb<nSDB;++isdb) {
     SolveDataBuffer& sdb(sdbs(isdb));
-  for (Int irow=0;irow<sdb.nRows();++irow) {
+  for (int irow=0;irow<sdb.nRows();++irow) {
     if (!sdb.flagRow()(irow) &&
 	sdb.antenna1()(irow)!=sdb.antenna2()(irow)) {
 
-      for (Int ich=0;ich<nChan;++ich) {
+      for (int ich=0;ich<nChan;++ich) {
 	if (!sdb.flagCube()(1,ich,irow) &&
 	    !sdb.flagCube()(2,ich,irow)) {
 	  
 	  // A common weight for both crosshands
 	  // TBD: we should probably consider this carefully...
 	  //  (also in D::guessPar...)
-	  wt=Double(sdb.weightSpectrum()(1,ich,irow)+
+	  wt=double(sdb.weightSpectrum()(1,ich,irow)+
 		    sdb.weightSpectrum()(2,ich,irow))/2.0;
 
 	  // correct weight for model normalization
@@ -878,7 +878,7 @@ void XJones::solveOne(SDBList& sdbs) {
 	  
 	  if (wt>0.0) {
 	    // Cross-hands only
-	    for (Int icorr=1;icorr<3;++icorr) {
+	    for (int icorr=1;icorr<3;++icorr) {
 	      d=sdb.visCubeCorrected()(icorr,ich,irow);
 	      
 	      if (abs(d)>0.0) {
@@ -888,7 +888,7 @@ void XJones::solveOne(SDBList& sdbs) {
 		else
 		  lr(ich)+=DComplex(Complex(wt)*d);
 		
-		sumwt+=Double(wt);
+		sumwt+=double(wt);
 		
 	      } // abs(d)>0
 	    } // icorr
@@ -906,13 +906,13 @@ void XJones::solveOne(SDBList& sdbs) {
   // Record results
   solveCPar()=Complex(1.0);
   solveParOK()=false;
-  for (Int ich=0;ich<nChan;++ich) {
+  for (int ich=0;ich<nChan;++ich) {
     // combine lr with rl
     rl(ich)+=conj(lr(ich));
   
     // Normalize to unit amplitude
     //  (note that the phase result is insensitive to sumwt)
-    Double amp=abs(rl(ich));
+    double amp=abs(rl(ich));
     // For now, all antennas get the same solution
     IPosition blc(3,0,0,0);
     IPosition trc(3,0,0,nElem()-1);
@@ -926,7 +926,7 @@ void XJones::solveOne(SDBList& sdbs) {
 
   
   if (ntrue(solveParOK())>0) {
-    Float ang=arg(sum(solveCPar()(solveParOK()))/Float(ntrue(solveParOK())))*180.0/M_PI;
+    float ang=arg(sum(solveCPar()(solveParOK()))/float(ntrue(solveParOK())))*180.0/M_PI;
     
     
     logSink() << "Mean CROSS-HAND PHASE solution for " 
@@ -957,7 +957,7 @@ XfJones::XfJones(VisSet& vs) :
   if (prtlev()>2) cout << "Xf::Xf(vs)" << endl;
 }
 
-XfJones::XfJones(String msname,Int MSnAnt,Int MSnSpw) :
+XfJones::XfJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   XJones(msname,MSnAnt,MSnSpw)              // immediate parent
@@ -973,7 +973,7 @@ XfJones::XfJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "Xf::Xf(msmc)" << endl;
 }
 
-XfJones::XfJones(const Int& nAnt) :
+XfJones::XfJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   XJones(nAnt)
@@ -1008,7 +1008,7 @@ XparangJones::XparangJones(VisSet& vs) :
   if (prtlev()>2) cout << "Xparang::Xparang(vs)" << endl;
 }
 
-XparangJones::XparangJones(String msname,Int MSnAnt,Int MSnSpw) :
+XparangJones::XparangJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   XJones(msname,MSnAnt,MSnSpw),             // immediate parent
@@ -1028,7 +1028,7 @@ XparangJones::XparangJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "Xparang::Xparang(msmc)" << endl;
 }
 
-XparangJones::XparangJones(const Int& nAnt) :
+XparangJones::XparangJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   XJones(nAnt),
@@ -1063,8 +1063,8 @@ void XparangJones::selfGatherAndSolve(VisSet& vs, VisEquation& ve) {
 
   // Initialize the svc according to current VisSet
   //  (this counts intervals, sizes CalSet)
-  Vector<Int> nChunkPerSol;
-  Int nSol = sizeUpSolve(vs,nChunkPerSol);
+  Vector<int> nChunkPerSol;
+  int nSol = sizeUpSolve(vs,nChunkPerSol);
 
   // Create the Caltable
   createMemCalTable();
@@ -1076,17 +1076,17 @@ void XparangJones::selfGatherAndSolve(VisSet& vs, VisEquation& ve) {
   //  cout << "nSol = " << nSol << endl;
   //  cout << "nChunkPerSol = " << nChunkPerSol << endl;
 
-  Int nGood(0);
+  int nGood(0);
   vi.originChunks();
-  for (Int isol=0;isol<nSol && vi.moreChunks();++isol) {
+  for (int isol=0;isol<nSol && vi.moreChunks();++isol) {
 
     // Arrange to accumulate
     VisBuffAccumulator vba(nAnt(),preavg(),false);
     
-    for (Int ichunk=0;ichunk<nChunkPerSol(isol);++ichunk) {
+    for (int ichunk=0;ichunk<nChunkPerSol(isol);++ichunk) {
 
       // Current _chunk_'s spw
-      Int spw(vi.spectralWindow());
+      int spw(vi.spectralWindow());
 
       // Abort if we encounter a spw for which a priori cal not available
       if (!ve.spwOK(spw))
@@ -1129,7 +1129,7 @@ void XparangJones::selfGatherAndSolve(VisSet& vs, VisEquation& ve) {
     // Establish meta-data for this interval
     //  (some of this may be used _during_ solve)
     //  (this sets currSpw() in the SVC)
-    Bool vbOk=syncSolveMeta(svb,-1);
+    bool vbOk=syncSolveMeta(svb,-1);
 
     if (vbOk && svb.nRow()>0) {
 
@@ -1197,7 +1197,7 @@ void XparangJones::solveOneVB(const VisBuffer& vb) {
     QU_.set(0.0);
   }
 
-  Int thisSpw=spwMap()(vb.spectralWindow());
+  int thisSpw=spwMap()(vb.spectralWindow());
   
   // We are actually solving for all channels simultaneously
   solveCPar().reference(solveAllCPar());
@@ -1209,23 +1209,23 @@ void XparangJones::solveOneVB(const VisBuffer& vb) {
   solveCPar()=Complex(1.0);
   solveParOK()=false;
 
-  Int nChan=vb.nChannel();
+  int nChan=vb.nChannel();
   //  if (nChan>1)
   //    throw(AipsError("X-Y phase solution NYI for channelized data"));
 
   // Find number of timestamps in the VB
-  Vector<uInt> ord;
-  Int nTime=genSort(ord,vb.time(),Sort::Ascending,Sort::NoDuplicates);
+  Vector<unsigned int> ord;
+  int nTime=genSort(ord,vb.time(),Sort::Ascending,Sort::NoDuplicates);
 
-  Matrix<Double> x(nTime,nChan,0.0),y(nTime,nChan,0.0),wt(nTime,nChan,0.0),sig(nTime,nChan,0.0);
-  Matrix<Bool> mask(nTime,nChan,false);
+  Matrix<double> x(nTime,nChan,0.0),y(nTime,nChan,0.0),wt(nTime,nChan,0.0),sig(nTime,nChan,0.0);
+  Matrix<bool> mask(nTime,nChan,false);
 
   mask.set(false);
   Complex v(0.0);
-  Float wt0(0.0);
-  Int iTime(-1);
-  Double currtime(-1.0);
-  for (Int irow=0;irow<vb.nRow();++irow) {
+  float wt0(0.0);
+  int iTime(-1);
+  double currtime(-1.0);
+  for (int irow=0;irow<vb.nRow();++irow) {
     if (!vb.flagRow()(irow) &&
 	vb.antenna1()(irow)!=vb.antenna2()(irow)) {
 
@@ -1239,12 +1239,12 @@ void XparangJones::solveOneVB(const VisBuffer& vb) {
       wt0=(vb.weightMat()(1,irow)+vb.weightMat()(2,irow));
       if (wt0>0.0) {
 
-	for (Int ich=0;ich<nChan;++ich) {
+	for (int ich=0;ich<nChan;++ich) {
 	  if (!vb.flag()(ich,irow)) {
 	    v=vb.visCube()(1,ich,irow)+conj(vb.visCube()(2,ich,irow));
-	    x(iTime,ich)+=Double(wt0*real(v));
-	    y(iTime,ich)+=Double(wt0*imag(v));
-	    wt(iTime,ich)+=Double(wt0);
+	    x(iTime,ich)+=double(wt0*real(v));
+	    y(iTime,ich)+=double(wt0*imag(v));
+	    wt(iTime,ich)+=double(wt0);
 	  }
 	}
       }
@@ -1252,8 +1252,8 @@ void XparangJones::solveOneVB(const VisBuffer& vb) {
   }
 
   // Normalize data by accumulated weights
-  for (Int itime=0;itime<nTime;++itime) {
-    for (Int ich=0;ich<nChan;++ich) {
+  for (int itime=0;itime<nTime;++itime) {
+    for (int ich=0;ich<nChan;++ich) {
       if (wt(itime,ich)>0.0) {
 	x(itime,ich)/=wt(itime,ich);
 	y(itime,ich)/=wt(itime,ich);
@@ -1268,28 +1268,28 @@ void XparangJones::solveOneVB(const VisBuffer& vb) {
   // Solve for each channel
   Vector<Complex> Cph(nChan);
   Cph.set(Complex(1.0,0.0));
-  Float currAmb(1.0);
-  Bool report(false);
-  for (Int ich=0;ich<nChan;++ich) {
+  float currAmb(1.0);
+  bool report(false);
+  for (int ich=0;ich<nChan;++ich) {
 
     if (sum(wt.column(ich))>0.0) {
       report=true;
-      LinearFit<Double> phfitter;
-      Polynomial<AutoDiff<Double> > line(1);
+      LinearFit<double> phfitter;
+      Polynomial<AutoDiff<double> > line(1);
       phfitter.setFunction(line);
-      Vector<Bool> m(mask.column(ich));
+      Vector<bool> m(mask.column(ich));
 
       // Fit shallow and steep, and always prefer shallow
       
       // Assumed shallow solve:
-      Vector<Double> solnA;
+      Vector<double> solnA;
       solnA.assign(phfitter.fit(x.column(ich),y.column(ich),sig.column(ich),&m));
 
       // Assumed steep solve:
-      Vector<Double> solnB;
+      Vector<double> solnB;
       solnB.assign(phfitter.fit(y.column(ich),x.column(ich),sig.column(ich),&m));
 
-      Double Xph(0.0);
+      double Xph(0.0);
       if (abs(solnA(1))<abs(solnB(1))) {
 	Xph=atan(solnA(1));
       }
@@ -1305,7 +1305,7 @@ void XparangJones::solveOneVB(const VisBuffer& vb) {
       //   it consistent within the spw)
       if (ich>0) {
 	// If Xph changes by more than pi/2, probably a ambig jump...
-	Float dang=abs(arg(Cph(ich)/Cph(ich-1)));
+	float dang=abs(arg(Cph(ich)/Cph(ich-1)));
 	if (dang > (M_PI/2.)) {
 	  Cph(ich)*=-1.0;   // fix this one
 	  currAmb*=-1.0;    // reverse currAmb, so curr amb is carried forward
@@ -1337,13 +1337,13 @@ void XparangJones::solveOneVB(const VisBuffer& vb) {
   // Now fit for the source polarization
   {
 
-    Vector<Double> wtf(nTime,0.0),sigf(nTime,0.0),xf(nTime,0.0),yf(nTime,0.0);
-    Vector<Bool> maskf(nTime,false);
-    Float wt0;
+    Vector<double> wtf(nTime,0.0),sigf(nTime,0.0),xf(nTime,0.0),yf(nTime,0.0);
+    Vector<bool> maskf(nTime,false);
+    float wt0;
     Complex v;
-    Double currtime(-1.0);
-    Int iTime(-1);
-    for (Int irow=0;irow<vb.nRow();++irow) {
+    double currtime(-1.0);
+    int iTime(-1);
+    for (int irow=0;irow<vb.nRow();++irow) {
       if (!vb.flagRow()(irow) &&
 	  vb.antenna1()(irow)!=vb.antenna2()(irow)) {
 	
@@ -1356,14 +1356,14 @@ void XparangJones::solveOneVB(const VisBuffer& vb) {
 	// Weights not yet chan-dep
 	wt0=(vb.weightMat()(1,irow)+vb.weightMat()(2,irow));
 	if (wt0>0.0) {
-	  for (Int ich=0;ich<nChan;++ich) {
+	  for (int ich=0;ich<nChan;++ich) {
 	    
 	    if (!vb.flag()(ich,irow)) {
 	      // Correct x-hands for xy-phase and add together
 	      v=vb.visCube()(1,ich,irow)/Cph(ich)+vb.visCube()(2,ich,irow)/conj(Cph(ich));
-	      xf(iTime)+=Double(wt0*2.0*(vb.feed_pa(vb.time()(irow))(0)));
-	      yf(iTime)+=Double(wt0*real(v)/2.0);
-	      wtf(iTime)+=Double(wt0);
+	      xf(iTime)+=double(wt0*2.0*(vb.feed_pa(vb.time()(irow))(0)));
+	      yf(iTime)+=double(wt0*real(v)/2.0);
+	      wtf(iTime)+=double(wt0);
 	    }
 	  }
 	}
@@ -1371,7 +1371,7 @@ void XparangJones::solveOneVB(const VisBuffer& vb) {
     }
     
     // Normalize data by accumulated weights
-    for (Int itime=0;itime<nTime;++itime) {
+    for (int itime=0;itime<nTime;++itime) {
       if (wtf(itime)>0.0) {
 	xf(itime)/=wtf(itime);
 	yf(itime)/=wtf(itime);
@@ -1384,13 +1384,13 @@ void XparangJones::solveOneVB(const VisBuffer& vb) {
     
     // p0=Q, p1=U, p2 = real part of net instr pol offset
     //  x is TWICE the parallactic angle
-    CompiledFunction<AutoDiff<Double> > fn;
+    CompiledFunction<AutoDiff<double> > fn;
     fn.setFunction("-p0*sin(x) + p1*cos(x) + p2");
 
-    LinearFit<Double> fitter;
+    LinearFit<double> fitter;
     fitter.setFunction(fn);
     
-    Vector<Double> soln=fitter.fit(xf,yf,sigf,&maskf);
+    Vector<double> soln=fitter.fit(xf,yf,sigf,&maskf);
     
     QU_(0,thisSpw) = soln(0);
     QU_(1,thisSpw) = soln(1);
@@ -1422,7 +1422,7 @@ void XparangJones::solveOne(SDBList& sdbs) {
     QU_.set(0.0);
   }
 
-  Int thisSpw=sdbs.aggregateSpw();
+  int thisSpw=sdbs.aggregateSpw();
   
   // We are actually solving for all channels simultaneously
   solveCPar().reference(solveAllCPar());
@@ -1434,16 +1434,16 @@ void XparangJones::solveOne(SDBList& sdbs) {
   solveCPar()=Complex(1.0);
   solveParOK()=false;
 
-  Int nChan=sdbs.nChannels();
+  int nChan=sdbs.nChannels();
 
   // Number of datapoints in fit is the number of SDBs
-  Int nSDB=sdbs.nSDB();
+  int nSDB=sdbs.nSDB();
 
 
   // This uniformizes the baseline-dep flags over all times (sdbs)
   //  (~ensures minimally undistorted solution below, which uses average over baseline)
   String extBLmessage;
-  Int nGoodSDB(0);
+  int nGoodSDB(0);
   nGoodSDB=sdbs.extendCrossHandBaselineFlags(extBLmessage);
 
   if (sdbs.polBasis()==String("LIN")) {
@@ -1457,34 +1457,34 @@ void XparangJones::solveOne(SDBList& sdbs) {
   if (nGoodSDB<3) 
     throw(AipsError("For a viable solution, the Xfparang+QU solve requires at least THREE distinct unflagged data segments in time/parallactic angle in the LINEAR basis.  Cannot proceed."));
 
-  Matrix<Double> x(nSDB,nChan,0.0),y(nSDB,nChan,0.0),wt(nSDB,nChan,0.0),sig(nSDB,nChan,0.0);
-  Matrix<Bool> mask(nSDB,nChan,false);
+  Matrix<double> x(nSDB,nChan,0.0),y(nSDB,nChan,0.0),wt(nSDB,nChan,0.0),sig(nSDB,nChan,0.0);
+  Matrix<bool> mask(nSDB,nChan,false);
 
   mask.set(false);
   Complex v(0.0);
-  Float wt0(0.0);
+  float wt0(0.0);
   
-  for (Int isdb=0;isdb<nSDB;++isdb) {
+  for (int isdb=0;isdb<nSDB;++isdb) {
     SolveDataBuffer& sdb(sdbs(isdb));
 
-    for (Int irow=0;irow<sdb.nRows();++irow) {
+    for (int irow=0;irow<sdb.nRows();++irow) {
       if (!sdb.flagRow()(irow) &&
 	  sdb.antenna1()(irow)!=sdb.antenna2()(irow)) {
 	
-	for (Int ich=0;ich<nChan;++ich) {
+	for (int ich=0;ich<nChan;++ich) {
 	  if (!sdb.flagCube()(1,ich,irow)) {
 	    wt0=sdb.weightSpectrum()(1,ich,irow);
 	    v=sdb.visCubeCorrected()(1,ich,irow);
-	    x(isdb,ich)+=Double(wt0*real(v));
-	    y(isdb,ich)+=Double(wt0*imag(v));
-	    wt(isdb,ich)+=Double(wt0);
+	    x(isdb,ich)+=double(wt0*real(v));
+	    y(isdb,ich)+=double(wt0*imag(v));
+	    wt(isdb,ich)+=double(wt0);
 	  }
 	  if (!sdb.flagCube()(2,ich,irow)) {
 	    wt0=sdb.weightSpectrum()(2,ich,irow);
 	    v=conj(sdb.visCubeCorrected()(2,ich,irow));
-	    x(isdb,ich)+=Double(wt0*real(v));
-	    y(isdb,ich)+=Double(wt0*imag(v));
-	    wt(isdb,ich)+=Double(wt0);
+	    x(isdb,ich)+=double(wt0*real(v));
+	    y(isdb,ich)+=double(wt0*imag(v));
+	    wt(isdb,ich)+=double(wt0);
 	  }
 	}
       }
@@ -1492,8 +1492,8 @@ void XparangJones::solveOne(SDBList& sdbs) {
   }
 
   // Normalize data by accumulated weights
-  for (Int isdb=0;isdb<nSDB;++isdb) {
-    for (Int ich=0;ich<nChan;++ich) {
+  for (int isdb=0;isdb<nSDB;++isdb) {
+    for (int ich=0;ich<nChan;++ich) {
       if (wt(isdb,ich)>0.0) {
 	x(isdb,ich)/=wt(isdb,ich);
 	y(isdb,ich)/=wt(isdb,ich);
@@ -1508,28 +1508,28 @@ void XparangJones::solveOne(SDBList& sdbs) {
   // Solve for each channel
   Vector<Complex> Cph(nChan);
   Cph.set(Complex(1.0,0.0));
-  Float currAmb(1.0);
-  Bool report(false);
-  for (Int ich=0;ich<nChan;++ich) {
+  float currAmb(1.0);
+  bool report(false);
+  for (int ich=0;ich<nChan;++ich) {
 
     if (sum(wt.column(ich))>0.0) {
       //      report=true;
-      LinearFit<Double> phfitter;
-      Polynomial<AutoDiff<Double> > line(1);
+      LinearFit<double> phfitter;
+      Polynomial<AutoDiff<double> > line(1);
       phfitter.setFunction(line);
-      Vector<Bool> m(mask.column(ich));
+      Vector<bool> m(mask.column(ich));
 
       // Fit shallow and steep, and always prefer shallow
       
       // Assumed shallow solve:
-      Vector<Double> solnA;
+      Vector<double> solnA;
       solnA.assign(phfitter.fit(x.column(ich),y.column(ich),sig.column(ich),&m));
 
       // Assumed steep solve:
-      Vector<Double> solnB;
+      Vector<double> solnB;
       solnB.assign(phfitter.fit(y.column(ich),x.column(ich),sig.column(ich),&m));
 
-      Double Xph(0.0);
+      double Xph(0.0);
       if (abs(solnA(1))<abs(solnB(1))) {
 	Xph=atan(solnA(1));
       }
@@ -1545,7 +1545,7 @@ void XparangJones::solveOne(SDBList& sdbs) {
       //   it consistent within the spw over channels)
       if (ich>0) {
 	// If Xph changes by more than pi/2, probably a ambig jump...
-	Float dang=abs(arg(Cph(ich)/Cph(ich-1)));
+	float dang=abs(arg(Cph(ich)/Cph(ich-1)));
 	if (dang > (M_PI/2.)) {
 	  Cph(ich)*=-1.0;   // fix this one
 	  currAmb*=-1.0;    // reverse currAmb, so curr amb is carried forward
@@ -1573,21 +1573,21 @@ void XparangJones::solveOne(SDBList& sdbs) {
 
     //logSink() << "Attempting 180 deg ambiguity resolution by comparison with specified linear polarization model." << LogIO::POST;
       
-    Vector<Double> wtf(nSDB,0.0); //,sigf(nSDB,0.0),xf(nSDB,0.0),yf(nSDB,0.0);
+    Vector<double> wtf(nSDB,0.0); //,sigf(nSDB,0.0),xf(nSDB,0.0),yf(nSDB,0.0);
     //Vector<Bool> maskf(nSDB,false);
-    Float wt0;
+    float wt0;
     Complex v,m;
-    Double Cp(0.0), Cn(0.0);
-    Double wtsum(0.0);
+    double Cp(0.0), Cn(0.0);
+    double wtsum(0.0);
 
-    for (Int isdb=0;isdb<nSDB;++isdb) {
+    for (int isdb=0;isdb<nSDB;++isdb) {
       SolveDataBuffer& sdb(sdbs(isdb));
 
-      for (Int irow=0;irow<sdb.nRows();++irow) {
+      for (int irow=0;irow<sdb.nRows();++irow) {
 	if (!sdb.flagRow()(irow) &&
 	    sdb.antenna1()(irow)!=sdb.antenna2()(irow)) {
 	  
-	  for (Int ich=0;ich<nChan;++ich) {
+	  for (int ich=0;ich<nChan;++ich) {
 	    
 	    if (!sdb.flagCube()(1,ich,irow)) {
 	      // Correct x-hands for xy-phase and add together
@@ -1596,7 +1596,7 @@ void XparangJones::solveOne(SDBList& sdbs) {
 	      m=sdb.visCubeModel()(1,ich,irow);
 	      Cp+=(wt0*real(v)*real(m));
 	      Cn+=(wt0*real(v)*real(m)*(-1.0));
-	      wtsum+=Double(wt0);
+	      wtsum+=double(wt0);
 	    }
 	    if (!sdb.flagCube()(2,ich,irow)) {
 	      // Correct x-hands for xy-phase and add together
@@ -1605,7 +1605,7 @@ void XparangJones::solveOne(SDBList& sdbs) {
 	      m=sdb.visCubeModel()(2,ich,irow);
 	      Cp+=(wt0*real(v)*real(m));
 	      Cn+=(wt0*real(v)*real(m)*(-1.0));
-	      wtsum+=Double(wt0);
+	      wtsum+=double(wt0);
 	    }
 	  }
 	}
@@ -1630,7 +1630,7 @@ void XparangJones::solveOne(SDBList& sdbs) {
 
 
   if (ntrue(solveParOK())>0) {
-    Float ang=arg(sum(solveCPar()(solveParOK()))/Float(ntrue(solveParOK())))*180.0/M_PI;
+    float ang=arg(sum(solveCPar()(solveParOK()))/float(ntrue(solveParOK())))*180.0/M_PI;
 
     logSink() << " Fld = " << msmc().fieldName(currField())
 	      << ", Spw = " << thisSpw
@@ -1657,36 +1657,36 @@ void XparangJones::solveOne(SDBList& sdbs) {
   // Now fit for the source polarization
   {
 
-    Vector<Double> wtf(nSDB,0.0),sigf(nSDB,0.0),xf(nSDB,0.0),yf(nSDB,0.0);
-    Vector<Bool> maskf(nSDB,false);
-    Float wt0;
+    Vector<double> wtf(nSDB,0.0),sigf(nSDB,0.0),xf(nSDB,0.0),yf(nSDB,0.0);
+    Vector<bool> maskf(nSDB,false);
+    float wt0;
     Complex v;
-    for (Int isdb=0;isdb<nSDB;++isdb) {
+    for (int isdb=0;isdb<nSDB;++isdb) {
       SolveDataBuffer& sdb(sdbs(isdb));
 
-      for (Int irow=0;irow<sdb.nRows();++irow) {
+      for (int irow=0;irow<sdb.nRows();++irow) {
 	if (!sdb.flagRow()(irow) &&
 	    sdb.antenna1()(irow)!=sdb.antenna2()(irow)) {
 	  
-	  Float fpa(sdb.feedPa()(0));  // assumes same for all antennas!
+	  float fpa(sdb.feedPa()(0));  // assumes same for all antennas!
 	  
-	  for (Int ich=0;ich<nChan;++ich) {
+	  for (int ich=0;ich<nChan;++ich) {
 	    
 	    if (!sdb.flagCube()(1,ich,irow)) {
 	      // Correct x-hands for xy-phase and add together
 	      wt0=sdb.weightSpectrum()(1,ich,irow);
 	      v=sdb.visCubeCorrected()(1,ich,irow)/Cph(ich);
-	      xf(isdb)+=Double(wt0*2.0*(fpa));
-	      yf(isdb)+=Double(wt0*real(v));
-	      wtf(isdb)+=Double(wt0);
+	      xf(isdb)+=double(wt0*2.0*(fpa));
+	      yf(isdb)+=double(wt0*real(v));
+	      wtf(isdb)+=double(wt0);
 	    }
 	    if (!sdb.flagCube()(2,ich,irow)) {
 	      // Correct x-hands for xy-phase and add together
 	      wt0=sdb.weightSpectrum()(2,ich,irow);
 	      v=sdb.visCubeCorrected()(2,ich,irow)/conj(Cph(ich));
-	      xf(isdb)+=Double(wt0*2.0*(fpa));
-	      yf(isdb)+=Double(wt0*real(v));
-	      wtf(isdb)+=Double(wt0);
+	      xf(isdb)+=double(wt0*2.0*(fpa));
+	      yf(isdb)+=double(wt0*real(v));
+	      wtf(isdb)+=double(wt0);
 	    }
 	  }
 	}
@@ -1694,7 +1694,7 @@ void XparangJones::solveOne(SDBList& sdbs) {
     }
     
     // Normalize data by accumulated weights
-    for (Int isdb=0;isdb<nSDB;++isdb) {
+    for (int isdb=0;isdb<nSDB;++isdb) {
       if (wtf(isdb)>0.0) {
 	xf(isdb)/=wtf(isdb);
 	yf(isdb)/=wtf(isdb);
@@ -1707,13 +1707,13 @@ void XparangJones::solveOne(SDBList& sdbs) {
     
     // p0=Q, p1=U, p2 = real part of net instr pol offset
     //  x is TWICE the parallactic angle
-    CompiledFunction<AutoDiff<Double> > fn;
+    CompiledFunction<AutoDiff<double> > fn;
     fn.setFunction("-p0*sin(x) + p1*cos(x) + p2");
 
-    LinearFit<Double> fitter;
+    LinearFit<double> fitter;
     fitter.setFunction(fn);
     
-    Vector<Double> soln=fitter.fit(xf,yf,sigf,&maskf);
+    Vector<double> soln=fitter.fit(xf,yf,sigf,&maskf);
 
     srcPolPar().resize(2);
     srcPolPar()(0)=soln(0);
@@ -1722,7 +1722,7 @@ void XparangJones::solveOne(SDBList& sdbs) {
     QU_(0,thisSpw) = soln(0);
     QU_(1,thisSpw) = soln(1);
 
-    Float &Q(QU_(0,thisSpw)), &U(QU_(1,thisSpw));
+    float &Q(QU_(0,thisSpw)), &U(QU_(1,thisSpw));
 
 
     logSink() << " Fractional Poln: "
@@ -1749,21 +1749,21 @@ void XparangJones::solveOne(SDBList& sdbs) {
     throw(AipsError("For a viable solution, the Xfparang+QU solve requires at least TWO distinct unflagged data segments in time/parallactic angle in the CIRCULAR basis.  Cannot proceed."));
 
   Matrix<Complex> V(nSDB,nChan,0.0),M(nSDB,nChan,0.0);
-  Matrix<Float> Wt(nSDB,nChan,0.0); // ,sig(nSDB,nChan,0.0);
-  Matrix<Bool> mask(nSDB,nChan,false);
+  Matrix<float> Wt(nSDB,nChan,0.0); // ,sig(nSDB,nChan,0.0);
+  Matrix<bool> mask(nSDB,nChan,false);
 
   mask.set(false);
   Complex v(0.0),m(0.0);
-  Float wt0(0.0);
+  float wt0(0.0);
   
-  for (Int isdb=0;isdb<nSDB;++isdb) {
+  for (int isdb=0;isdb<nSDB;++isdb) {
     SolveDataBuffer& sdb(sdbs(isdb));
 
-    for (Int irow=0;irow<sdb.nRows();++irow) {
+    for (int irow=0;irow<sdb.nRows();++irow) {
       if (!sdb.flagRow()(irow) &&
 	  sdb.antenna1()(irow)!=sdb.antenna2()(irow)) {
 	
-	for (Int ich=0;ich<nChan;++ich) {
+	for (int ich=0;ich<nChan;++ich) {
 	  if (!sdb.flagCube()(1,ich,irow)) {
 	    wt0=sdb.weightSpectrum()(1,ich,irow);
 	    v=sdb.visCubeCorrected()(1,ich,irow);
@@ -1786,8 +1786,8 @@ void XparangJones::solveOne(SDBList& sdbs) {
   }
 
   // Normalize data by accumulated weights
-  for (Int isdb=0;isdb<nSDB;++isdb) {
-    for (Int ich=0;ich<nChan;++ich) {
+  for (int isdb=0;isdb<nSDB;++isdb) {
+    for (int ich=0;ich<nChan;++ich) {
       if (Wt(isdb,ich)>0.0) {
 	V(isdb,ich)/=Wt(isdb,ich);
 	M(isdb,ich)/=Wt(isdb,ich);
@@ -1799,7 +1799,7 @@ void XparangJones::solveOne(SDBList& sdbs) {
   // Now solve for cross-hand phase in each channel
   Vector<Complex> Cph(nChan);
   Cph.set(Complex(1.0,0.0));
-  for (Int ich=0;ich<nChan;++ich) {
+  for (int ich=0;ich<nChan;++ich) {
 
     if (sum(Wt.column(ich))>0.0) {
 
@@ -1812,8 +1812,8 @@ void XparangJones::solveOne(SDBList& sdbs) {
 	fit.makeNorm(ce.data(),Wt(isdb,ich),V(isdb,ich),LSQFit::COMPLEX);
       }
 
-      uInt rank;
-      Bool ok = fit.invert(rank);
+      unsigned int rank;
+      bool ok = fit.invert(rank);
       DComplex sol[2];
       if (ok)
 	fit.solve(sol);
@@ -1836,7 +1836,7 @@ void XparangJones::solveOne(SDBList& sdbs) {
   }  // ICH
 
   if (ntrue(solveParOK())>0) {
-    Float ang=arg(sum(solveCPar()(solveParOK()))/Float(ntrue(solveParOK())))*180.0/M_PI;
+    float ang=arg(sum(solveCPar()(solveParOK()))/float(ntrue(solveParOK())))*180.0/M_PI;
 
     logSink() << " Fld = " << msmc().fieldName(currField())
 	      << ", Spw = " << thisSpw
@@ -1867,10 +1867,10 @@ void XparangJones::solveOne(SDBList& sdbs) {
     ce(0)=Complex(1.0);
       
     Vector<Complex> V2(nSDB,Complex(0.0)), M2(nSDB,Complex(0.0));
-    Vector<Float> Wt2(nSDB,0.0f);
+    Vector<float> Wt2(nSDB,0.0f);
     for (int isdb=0;isdb<nSDB;++isdb) {
       // Accumulate along channel axis
-      for (Int ich=0;ich<nChan;++ich) {
+      for (int ich=0;ich<nChan;++ich) {
 	if (Wt(isdb,ich)>0.0f) {
 	  V2[isdb]+=(Wt(isdb,ich)*V(isdb,ich)/Cph[ich]);   // include cross-hand phase correction
 	  M2[isdb]+=(Wt(isdb,ich)*M(isdb,ich)/abs(M(isdb,ich)));   // Divide by user-supplied |P|
@@ -1888,8 +1888,8 @@ void XparangJones::solveOne(SDBList& sdbs) {
 
     }
 
-    uInt rank;
-    Bool ok = fit.invert(rank);
+    unsigned int rank;
+    bool ok = fit.invert(rank);
     DComplex sol[2];
     if (ok)
       fit.solve(sol);
@@ -1905,7 +1905,7 @@ void XparangJones::solveOne(SDBList& sdbs) {
     QU_(0,thisSpw) = real(sol[1]);
     QU_(1,thisSpw) = imag(sol[1]);
 
-    Float &Q(QU_(0,thisSpw)), &U(QU_(1,thisSpw));
+    float &Q(QU_(0,thisSpw)), &U(QU_(1,thisSpw));
 
     logSink() << " Fractional Poln: "
 	      << "Q = " << Q << ", "
@@ -1927,7 +1927,7 @@ void XparangJones::solveOne(SDBList& sdbs) {
 
   // Add this QU result to the QURec_
 
-  Vector<Float> fStokes(4,0.0f);  // Fractional Stokes vector
+  Vector<float> fStokes(4,0.0f);  // Fractional Stokes vector
   fStokes(0)=1.0;
   fStokes(1)=QU_(0,thisSpw);  // Q
   fStokes(2)=QU_(1,thisSpw);  // U
@@ -1942,17 +1942,17 @@ void XparangJones::solveOne(SDBList& sdbs) {
   fld.define(spwName,fStokes);
   
   // Add average
-  Int nspw=fld.nfields();  // the number of spws recorded in the record so far
-  Vector<Float> QUave(4,0.0f);
-  Int nave(0);
-  for (Int ispw=0;ispw<nspw;++ispw) {
+  int nspw=fld.nfields();  // the number of spws recorded in the record so far
+  Vector<float> QUave(4,0.0f);
+  int nave(0);
+  for (int ispw=0;ispw<nspw;++ispw) {
     String fieldname=fld.name(ispw);
     if (fieldname!="SpwAve") {
       QUave+=fld.asArrayFloat(ispw);
       ++nave;
     }
   }
-  QUave/=Float(nave);
+  QUave/=float(nave);
   fld.define("SpwAve",QUave);
 
   // Replace this fld's record in QURec_
@@ -1994,7 +1994,7 @@ XfparangJones::XfparangJones(VisSet& vs)  :
   if (prtlev()>2) cout << "Xfparangf::Xfparang(vs)" << endl;
 }
 
-XfparangJones::XfparangJones(String msname,Int MSnAnt,Int MSnSpw) :
+XfparangJones::XfparangJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   XparangJones(msname,MSnAnt,MSnSpw)        // immediate parent
@@ -2010,7 +2010,7 @@ XfparangJones::XfparangJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "Xfparang::Xfparang(msmc)" << endl;
 }
 
-XfparangJones::XfparangJones(const Int& nAnt) :
+XfparangJones::XfparangJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   XparangJones(nAnt)
@@ -2036,7 +2036,7 @@ PosAngJones::PosAngJones(VisSet& vs) :
   if (prtlev()>2) cout << "PosAng::PosAng(vs)" << endl;
 }
 
-PosAngJones::PosAngJones(String msname,Int MSnAnt,Int MSnSpw) :
+PosAngJones::PosAngJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   XJones(msname,MSnAnt,MSnSpw),             // immediate parent
@@ -2054,7 +2054,7 @@ PosAngJones::PosAngJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "PosAng::PosAng(msmc)" << endl;
 }
 
-PosAngJones::PosAngJones(const Int& nAnt) :
+PosAngJones::PosAngJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   XJones(nAnt),
@@ -2135,18 +2135,18 @@ void PosAngJones::calcAllJones() {
   //  do Jones calc if OK
 
   Vector<Complex> oneJones;
-  Vector<Bool> oneJOK;
-  Vector<Float> onePar;
-  Vector<Bool> onePOK;
+  Vector<bool> oneJOK;
+  Vector<float> onePar;
+  Vector<bool> onePOK;
 
   ArrayIterator<Complex> Jiter(currJElem(),1);
-  ArrayIterator<Bool>    JOKiter(currJElemOK(),1);
-  ArrayIterator<Float>   Piter(currRPar(),1);
-  ArrayIterator<Bool>    POKiter(currParOK(),1);
+  ArrayIterator<bool>    JOKiter(currJElemOK(),1);
+  ArrayIterator<float>   Piter(currRPar(),1);
+  ArrayIterator<bool>    POKiter(currParOK(),1);
 
-  for (Int iant=0; iant<nAnt(); iant++) {
+  for (int iant=0; iant<nAnt(); iant++) {
 
-    for (Int ich=0; ich<nChanMat(); ich++) {
+    for (int ich=0; ich<nChanMat(); ich++) {
       
       oneJones.reference(Jiter.array());
       oneJOK.reference(JOKiter.array());
@@ -2174,8 +2174,8 @@ void PosAngJones::calcAllJones() {
 }
 
 // Calculate a single Jones matrix by some means from parameters
-void PosAngJones::calcOneJonesRPar(Vector<Complex>& mat, Vector<Bool>& mOk,
-				   const Vector<Float>& par, const Vector<Bool>& pOk ) {
+void PosAngJones::calcOneJonesRPar(Vector<Complex>& mat, Vector<bool>& mOk,
+				   const Vector<float>& par, const Vector<bool>& pOk ) {
 
   if (prtlev()>10) cout << "       PosAng::calcOneJones()" << endl;
 
@@ -2191,7 +2191,7 @@ void PosAngJones::calcOneJonesRPar(Vector<Complex>& mat, Vector<Bool>& mOk,
     }
       // Linear version:
     case Jones::General: {
-      const Float a=-par(0);
+      const float a=-par(0);
       mat(0)=mat(3)=cos(a);
       mat(1)=sin(a);
       mat(2)=-mat(1);
@@ -2213,7 +2213,7 @@ void PosAngJones::solveOne(SDBList& sdbs) {
   // This just a simple average of the cross-hand
   //  visbilities...
 
-  Int nSDB=sdbs.nSDB();
+  int nSDB=sdbs.nSDB();
 
   // We are actually solving for all channels simultaneously
   solveRPar().reference(solveAllRPar());
@@ -2225,21 +2225,21 @@ void PosAngJones::solveOne(SDBList& sdbs) {
   solveRPar()=0.0;
   solveParOK()=false;
 
-  Int nChan=sdbs.nChannels();
+  int nChan=sdbs.nChannels();
 
   String polBasis=sdbs.polBasis();
 
   Complex d,md;
-  Float wt;
+  float wt;
   Vector<DComplex> RL(nChan,0.0);
-  Vector<Double> sumwt(nChan,0.0);
-  for (Int isdb=0;isdb<nSDB;++isdb) {
+  Vector<double> sumwt(nChan,0.0);
+  for (int isdb=0;isdb<nSDB;++isdb) {
     SolveDataBuffer& sdb(sdbs(isdb));
-    for (Int irow=0;irow<sdb.nRows();++irow) {
+    for (int irow=0;irow<sdb.nRows();++irow) {
       if (!sdb.flagRow()(irow) &&
 	  sdb.antenna1()(irow)!=sdb.antenna2()(irow)) {
 	
-	for (Int ich=0;ich<nChan;++ich) {
+	for (int ich=0;ich<nChan;++ich) {
 
 	  if (polBasis=="CIRC") {
 	    if (!sdb.flagCube()(1,ich,irow) &&
@@ -2248,12 +2248,12 @@ void PosAngJones::solveOne(SDBList& sdbs) {
 	      // A common weight for both crosshands
 	      // TBD: we should probably consider this carefully...
 	      //  (also in D::guessPar...)
-	      wt=Double(sdb.weightSpectrum()(1,ich,irow)+
+	      wt=double(sdb.weightSpectrum()(1,ich,irow)+
 			sdb.weightSpectrum()(2,ich,irow))/2.0;
 	      
 	      if (wt>0.0) {
 		// Cross-hands only
-		for (Int icorr=1;icorr<3;++icorr) {
+		for (int icorr=1;icorr<3;++icorr) {
 		  d=sdb.visCubeCorrected()(icorr,ich,irow);
 		  md=sdb.visCubeModel()(icorr,ich,irow);
 		  
@@ -2264,7 +2264,7 @@ void PosAngJones::solveOne(SDBList& sdbs) {
 		    else
 		      RL(ich)+=conj(DComplex(Complex(wt)*d/md));
 		    
-		    sumwt(ich)+=Double(wt);
+		    sumwt(ich)+=double(wt);
 		    
 		  } // abs(d)>0
 		} // icorr
@@ -2279,7 +2279,7 @@ void PosAngJones::solveOne(SDBList& sdbs) {
 		!sdb.flagCube()(3,ich,irow)) {
 	    
 	      // A common weight  (correct?)
-	      wt=Double(sdb.weightSpectrum()(0,ich,irow)+
+	      wt=double(sdb.weightSpectrum()(0,ich,irow)+
 			sdb.weightSpectrum()(1,ich,irow)+
 			sdb.weightSpectrum()(2,ich,irow)+
 			sdb.weightSpectrum()(3,ich,irow))/4.0;
@@ -2299,7 +2299,7 @@ void PosAngJones::solveOne(SDBList& sdbs) {
 
 		if (abs(d)>0.0 && abs(md)>0.0) {
 		  RL(ich)+=DComplex(Complex(wt)*d/md);
-		  sumwt(ich)+=Double(wt);
+		  sumwt(ich)+=double(wt);
 		} // abs(d)>0
 
 	      } // wt>0
@@ -2314,11 +2314,11 @@ void PosAngJones::solveOne(SDBList& sdbs) {
   //  cout << "spw = " << currSpw() << endl;
 
   // Record results
-  for (Int ich=0;ich<nChan;++ich) {
+  for (int ich=0;ich<nChan;++ich) {
   
     // Normalize to unit amplitude
     //  (note that the phase result is insensitive to sumwt)
-    Double amp=abs(RL(ich));
+    double amp=abs(RL(ich));
     // For now, all antennas get the same solution
     IPosition blc(3,0,ich,0);
     IPosition trc(3,0,ich,nElem()-1);
@@ -2332,7 +2332,7 @@ void PosAngJones::solveOne(SDBList& sdbs) {
   }
 
   if (ntrue(solveParOK())>0) {
-    Float ang=arg(sum(RL))*90.0/M_PI;
+    float ang=arg(sum(RL))*90.0/M_PI;
     logSink() << "Mean POSITION ANGLE OFFSET solution for " 
 	      << msmc().fieldName(currField())
 	      << " (spw = " << currSpw() << ") = "
@@ -2365,7 +2365,7 @@ GlinXphJones::GlinXphJones(VisSet& vs) :
   if (prtlev()>2) cout << "GlinXph::GlinXph(vs)" << endl;
 }
 
-GlinXphJones::GlinXphJones(String msname,Int MSnAnt,Int MSnSpw) :
+GlinXphJones::GlinXphJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   GJones(msname,MSnAnt,MSnSpw),             // immediate parent
@@ -2383,7 +2383,7 @@ GlinXphJones::GlinXphJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "GlinXph::GlinXph(msmc)" << endl;
 }
 
-GlinXphJones::GlinXphJones(const Int& nAnt) :
+GlinXphJones::GlinXphJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   GJones(nAnt),
@@ -2417,8 +2417,8 @@ void GlinXphJones::selfGatherAndSolve(VisSet& vs, VisEquation& ve) {
 
   // Initialize the svc according to current VisSet
   //  (this counts intervals, sizes CalSet)
-  Vector<Int> nChunkPerSol;
-  Int nSol = sizeUpSolve(vs,nChunkPerSol);
+  Vector<int> nChunkPerSol;
+  int nSol = sizeUpSolve(vs,nChunkPerSol);
 
   // Create the Caltable
   createMemCalTable();
@@ -2430,17 +2430,17 @@ void GlinXphJones::selfGatherAndSolve(VisSet& vs, VisEquation& ve) {
   //  cout << "nSol = " << nSol << endl;
   //  cout << "nChunkPerSol = " << nChunkPerSol << endl;
 
-  Int nGood(0);
+  int nGood(0);
   vi.originChunks();
-  for (Int isol=0;isol<nSol && vi.moreChunks();++isol) {
+  for (int isol=0;isol<nSol && vi.moreChunks();++isol) {
 
     // Arrange to accumulate
     VisBuffAccumulator vba(nAnt(),preavg(),false);
     
-    for (Int ichunk=0;ichunk<nChunkPerSol(isol);++ichunk) {
+    for (int ichunk=0;ichunk<nChunkPerSol(isol);++ichunk) {
 
       // Current _chunk_'s spw
-      Int spw(vi.spectralWindow());
+      int spw(vi.spectralWindow());
 
       // Abort if we encounter a spw for which a priori cal not available
       if (!ve.spwOK(spw))
@@ -2483,7 +2483,7 @@ void GlinXphJones::selfGatherAndSolve(VisSet& vs, VisEquation& ve) {
     // Establish meta-data for this interval
     //  (some of this may be used _during_ solve)
     //  (this sets currSpw() in the SVC)
-    Bool vbOk=syncSolveMeta(svb,-1);
+    bool vbOk=syncSolveMeta(svb,-1);
 
     if (vbOk && svb.nRow()>0) {
 
@@ -2550,7 +2550,7 @@ void GlinXphJones::solveOneVB(const VisBuffer& vb) {
     QU_.set(0.0);
   }
 
-  Int thisSpw=spwMap()(vb.spectralWindow());
+  int thisSpw=spwMap()(vb.spectralWindow());
   
   // We are actually solving for all channels simultaneously
   solveCPar().reference(solveAllCPar());
@@ -2562,23 +2562,23 @@ void GlinXphJones::solveOneVB(const VisBuffer& vb) {
   solveCPar()=Complex(1.0);
   solveParOK()=false;
 
-  Int nChan=vb.nChannel();
+  int nChan=vb.nChannel();
   //  if (nChan>1)
   //    throw(AipsError("X-Y phase solution NYI for channelized data"));
 
   // Find number of timestamps in the VB
-  Vector<uInt> ord;
-  Int nTime=genSort(ord,vb.time(),Sort::Ascending,Sort::NoDuplicates);
+  Vector<unsigned int> ord;
+  int nTime=genSort(ord,vb.time(),Sort::Ascending,Sort::NoDuplicates);
 
-  Matrix<Double> x(nTime,nChan,0.0),y(nTime,nChan,0.0),wt(nTime,nChan,0.0),sig(nTime,nChan,0.0);
-  Matrix<Bool> mask(nTime,nChan,false);
+  Matrix<double> x(nTime,nChan,0.0),y(nTime,nChan,0.0),wt(nTime,nChan,0.0),sig(nTime,nChan,0.0);
+  Matrix<bool> mask(nTime,nChan,false);
 
   mask.set(false);
   Complex v(0.0);
-  Float wt0(0.0);
-  Int iTime(-1);
-  Double currtime(-1.0);
-  for (Int irow=0;irow<vb.nRow();++irow) {
+  float wt0(0.0);
+  int iTime(-1);
+  double currtime(-1.0);
+  for (int irow=0;irow<vb.nRow();++irow) {
     if (!vb.flagRow()(irow) &&
 	vb.antenna1()(irow)!=vb.antenna2()(irow)) {
 
@@ -2592,12 +2592,12 @@ void GlinXphJones::solveOneVB(const VisBuffer& vb) {
       wt0=(vb.weightMat()(1,irow)+vb.weightMat()(2,irow));
       if (wt0>0.0) {
 
-	for (Int ich=0;ich<nChan;++ich) {
+	for (int ich=0;ich<nChan;++ich) {
 	  if (!vb.flag()(ich,irow)) {
 	    v=vb.visCube()(1,ich,irow)+conj(vb.visCube()(2,ich,irow));
-	    x(iTime,ich)+=Double(wt0*real(v));
-	    y(iTime,ich)+=Double(wt0*imag(v));
-	    wt(iTime,ich)+=Double(wt0);
+	    x(iTime,ich)+=double(wt0*real(v));
+	    y(iTime,ich)+=double(wt0*imag(v));
+	    wt(iTime,ich)+=double(wt0);
 	  }
 	}
       }
@@ -2605,8 +2605,8 @@ void GlinXphJones::solveOneVB(const VisBuffer& vb) {
   }
 
   // Normalize data by accumulated weights
-  for (Int itime=0;itime<nTime;++itime) {
-    for (Int ich=0;ich<nChan;++ich) {
+  for (int itime=0;itime<nTime;++itime) {
+    for (int ich=0;ich<nChan;++ich) {
       if (wt(itime,ich)>0.0) {
 	x(itime,ich)/=wt(itime,ich);
 	y(itime,ich)/=wt(itime,ich);
@@ -2621,28 +2621,28 @@ void GlinXphJones::solveOneVB(const VisBuffer& vb) {
   // Solve for each channel
   Vector<Complex> Cph(nChan);
   Cph.set(Complex(1.0,0.0));
-  Float currAmb(1.0);
-  Bool report(false);
-  for (Int ich=0;ich<nChan;++ich) {
+  float currAmb(1.0);
+  bool report(false);
+  for (int ich=0;ich<nChan;++ich) {
 
     if (sum(wt.column(ich))>0.0) {
       report=true;
-      LinearFit<Double> phfitter;
-      Polynomial<AutoDiff<Double> > line(1);
+      LinearFit<double> phfitter;
+      Polynomial<AutoDiff<double> > line(1);
       phfitter.setFunction(line);
-      Vector<Bool> m(mask.column(ich));
+      Vector<bool> m(mask.column(ich));
 
       // Fit shallow and steep, and always prefer shallow
       
       // Assumed shallow solve:
-      Vector<Double> solnA;
+      Vector<double> solnA;
       solnA.assign(phfitter.fit(x.column(ich),y.column(ich),sig.column(ich),&m));
 
       // Assumed steep solve:
-      Vector<Double> solnB;
+      Vector<double> solnB;
       solnB.assign(phfitter.fit(y.column(ich),x.column(ich),sig.column(ich),&m));
 
-      Double Xph(0.0);
+      double Xph(0.0);
       if (abs(solnA(1))<abs(solnB(1))) {
 	Xph=atan(solnA(1));
       }
@@ -2658,7 +2658,7 @@ void GlinXphJones::solveOneVB(const VisBuffer& vb) {
       //   it consistent within the spw)
       if (ich>0) {
 	// If Xph changes by more than pi/2, probably a ambig jump...
-	Float dang=abs(arg(Cph(ich)/Cph(ich-1)));
+	float dang=abs(arg(Cph(ich)/Cph(ich-1)));
 	if (dang > (M_PI/2.)) {
 	  Cph(ich)*=-1.0;   // fix this one
 	  currAmb*=-1.0;    // reverse currAmb, so curr amb is carried forward
@@ -2690,13 +2690,13 @@ void GlinXphJones::solveOneVB(const VisBuffer& vb) {
   // Now fit for the source polarization
   {
 
-    Vector<Double> wtf(nTime,0.0),sigf(nTime,0.0),xf(nTime,0.0),yf(nTime,0.0);
-    Vector<Bool> maskf(nTime,false);
-    Float wt0;
+    Vector<double> wtf(nTime,0.0),sigf(nTime,0.0),xf(nTime,0.0),yf(nTime,0.0);
+    Vector<bool> maskf(nTime,false);
+    float wt0;
     Complex v;
-    Double currtime(-1.0);
-    Int iTime(-1);
-    for (Int irow=0;irow<vb.nRow();++irow) {
+    double currtime(-1.0);
+    int iTime(-1);
+    for (int irow=0;irow<vb.nRow();++irow) {
       if (!vb.flagRow()(irow) &&
 	  vb.antenna1()(irow)!=vb.antenna2()(irow)) {
 	
@@ -2709,14 +2709,14 @@ void GlinXphJones::solveOneVB(const VisBuffer& vb) {
 	// Weights not yet chan-dep
 	wt0=(vb.weightMat()(1,irow)+vb.weightMat()(2,irow));
 	if (wt0>0.0) {
-	  for (Int ich=0;ich<nChan;++ich) {
+	  for (int ich=0;ich<nChan;++ich) {
 	    
 	    if (!vb.flag()(ich,irow)) {
 	      // Correct x-hands for xy-phase and add together
 	      v=vb.visCube()(1,ich,irow)/Cph(ich)+vb.visCube()(2,ich,irow)/conj(Cph(ich));
-	      xf(iTime)+=Double(wt0*2.0*(vb.feed_pa(vb.time()(irow))(0)));
-	      yf(iTime)+=Double(wt0*real(v)/2.0);
-	      wtf(iTime)+=Double(wt0);
+	      xf(iTime)+=double(wt0*2.0*(vb.feed_pa(vb.time()(irow))(0)));
+	      yf(iTime)+=double(wt0*real(v)/2.0);
+	      wtf(iTime)+=double(wt0);
 	    }
 	  }
 	}
@@ -2724,7 +2724,7 @@ void GlinXphJones::solveOneVB(const VisBuffer& vb) {
     }
     
     // Normalize data by accumulated weights
-    for (Int itime=0;itime<nTime;++itime) {
+    for (int itime=0;itime<nTime;++itime) {
       if (wtf(itime)>0.0) {
 	xf(itime)/=wtf(itime);
 	yf(itime)/=wtf(itime);
@@ -2737,13 +2737,13 @@ void GlinXphJones::solveOneVB(const VisBuffer& vb) {
     
     // p0=Q, p1=U, p2 = real part of net instr pol offset
     //  x is TWICE the parallactic angle
-    CompiledFunction<AutoDiff<Double> > fn;
+    CompiledFunction<AutoDiff<double> > fn;
     fn.setFunction("-p0*sin(x) + p1*cos(x) + p2");
 
-    LinearFit<Double> fitter;
+    LinearFit<double> fitter;
     fitter.setFunction(fn);
     
-    Vector<Double> soln=fitter.fit(xf,yf,sigf,&maskf);
+    Vector<double> soln=fitter.fit(xf,yf,sigf,&maskf);
     
     QU_(0,thisSpw) = soln(0);
     QU_(1,thisSpw) = soln(1);
@@ -2770,7 +2770,7 @@ void GlinXphJones::solveOne(SDBList& sdbs) {
     QU_.set(0.0);
   }
 
-  Int thisSpw=sdbs.aggregateSpw();
+  int thisSpw=sdbs.aggregateSpw();
   
   // We are actually solving for all channels simultaneously
   solveCPar().reference(solveAllCPar());
@@ -2782,39 +2782,39 @@ void GlinXphJones::solveOne(SDBList& sdbs) {
   solveCPar()=Complex(1.0);
   solveParOK()=false;
 
-  Int nChan=sdbs.nChannels();
+  int nChan=sdbs.nChannels();
 
   // Number of datapoints in fit is the number of SDBs
-  Int nSDB=sdbs.nSDB();
+  int nSDB=sdbs.nSDB();
 
-  Matrix<Double> x(nSDB,nChan,0.0),y(nSDB,nChan,0.0),wt(nSDB,nChan,0.0),sig(nSDB,nChan,0.0);
-  Matrix<Bool> mask(nSDB,nChan,false);
+  Matrix<double> x(nSDB,nChan,0.0),y(nSDB,nChan,0.0),wt(nSDB,nChan,0.0),sig(nSDB,nChan,0.0);
+  Matrix<bool> mask(nSDB,nChan,false);
 
   mask.set(false);
   Complex v(0.0);
-  Float wt0(0.0);
+  float wt0(0.0);
   
-  for (Int isdb=0;isdb<nSDB;++isdb) {
+  for (int isdb=0;isdb<nSDB;++isdb) {
     SolveDataBuffer& sdb(sdbs(isdb));
 
-    for (Int irow=0;irow<sdb.nRows();++irow) {
+    for (int irow=0;irow<sdb.nRows();++irow) {
       if (!sdb.flagRow()(irow) &&
 	  sdb.antenna1()(irow)!=sdb.antenna2()(irow)) {
 	
-	for (Int ich=0;ich<nChan;++ich) {
+	for (int ich=0;ich<nChan;++ich) {
 	  if (!sdb.flagCube()(1,ich,irow)) {
 	    wt0=sdb.weightSpectrum()(1,ich,irow);
 	    v=sdb.visCubeCorrected()(1,ich,irow);
-	    x(isdb,ich)+=Double(wt0*real(v));
-	    y(isdb,ich)+=Double(wt0*imag(v));
-	    wt(isdb,ich)+=Double(wt0);
+	    x(isdb,ich)+=double(wt0*real(v));
+	    y(isdb,ich)+=double(wt0*imag(v));
+	    wt(isdb,ich)+=double(wt0);
 	  }
 	  if (!sdb.flagCube()(2,ich,irow)) {
 	    wt0=sdb.weightSpectrum()(2,ich,irow);
 	    v=conj(sdb.visCubeCorrected()(2,ich,irow));
-	    x(isdb,ich)+=Double(wt0*real(v));
-	    y(isdb,ich)+=Double(wt0*imag(v));
-	    wt(isdb,ich)+=Double(wt0);
+	    x(isdb,ich)+=double(wt0*real(v));
+	    y(isdb,ich)+=double(wt0*imag(v));
+	    wt(isdb,ich)+=double(wt0);
 	  }
 	}
       }
@@ -2822,8 +2822,8 @@ void GlinXphJones::solveOne(SDBList& sdbs) {
   }
 
   // Normalize data by accumulated weights
-  for (Int isdb=0;isdb<nSDB;++isdb) {
-    for (Int ich=0;ich<nChan;++ich) {
+  for (int isdb=0;isdb<nSDB;++isdb) {
+    for (int ich=0;ich<nChan;++ich) {
       if (wt(isdb,ich)>0.0) {
 	x(isdb,ich)/=wt(isdb,ich);
 	y(isdb,ich)/=wt(isdb,ich);
@@ -2838,28 +2838,28 @@ void GlinXphJones::solveOne(SDBList& sdbs) {
   // Solve for each channel
   Vector<Complex> Cph(nChan);
   Cph.set(Complex(1.0,0.0));
-  Float currAmb(1.0);
-  Bool report(false);
-  for (Int ich=0;ich<nChan;++ich) {
+  float currAmb(1.0);
+  bool report(false);
+  for (int ich=0;ich<nChan;++ich) {
 
     if (sum(wt.column(ich))>0.0) {
       report=true;
-      LinearFit<Double> phfitter;
-      Polynomial<AutoDiff<Double> > line(1);
+      LinearFit<double> phfitter;
+      Polynomial<AutoDiff<double> > line(1);
       phfitter.setFunction(line);
-      Vector<Bool> m(mask.column(ich));
+      Vector<bool> m(mask.column(ich));
 
       // Fit shallow and steep, and always prefer shallow
       
       // Assumed shallow solve:
-      Vector<Double> solnA;
+      Vector<double> solnA;
       solnA.assign(phfitter.fit(x.column(ich),y.column(ich),sig.column(ich),&m));
 
       // Assumed steep solve:
-      Vector<Double> solnB;
+      Vector<double> solnB;
       solnB.assign(phfitter.fit(y.column(ich),x.column(ich),sig.column(ich),&m));
 
-      Double Xph(0.0);
+      double Xph(0.0);
       if (abs(solnA(1))<abs(solnB(1))) {
 	Xph=atan(solnA(1));
       }
@@ -2875,7 +2875,7 @@ void GlinXphJones::solveOne(SDBList& sdbs) {
       //   it consistent within the spw)
       if (ich>0) {
 	// If Xph changes by more than pi/2, probably a ambig jump...
-	Float dang=abs(arg(Cph(ich)/Cph(ich-1)));
+	float dang=abs(arg(Cph(ich)/Cph(ich-1)));
 	if (dang > (M_PI/2.)) {
 	  Cph(ich)*=-1.0;   // fix this one
 	  currAmb*=-1.0;    // reverse currAmb, so curr amb is carried forward
@@ -2907,36 +2907,36 @@ void GlinXphJones::solveOne(SDBList& sdbs) {
   // Now fit for the source polarization
   {
 
-    Vector<Double> wtf(nSDB,0.0),sigf(nSDB,0.0),xf(nSDB,0.0),yf(nSDB,0.0);
-    Vector<Bool> maskf(nSDB,false);
-    Float wt0;
+    Vector<double> wtf(nSDB,0.0),sigf(nSDB,0.0),xf(nSDB,0.0),yf(nSDB,0.0);
+    Vector<bool> maskf(nSDB,false);
+    float wt0;
     Complex v;
-    for (Int isdb=0;isdb<nSDB;++isdb) {
+    for (int isdb=0;isdb<nSDB;++isdb) {
       SolveDataBuffer& sdb(sdbs(isdb));
 
-      for (Int irow=0;irow<sdb.nRows();++irow) {
+      for (int irow=0;irow<sdb.nRows();++irow) {
 	if (!sdb.flagRow()(irow) &&
 	    sdb.antenna1()(irow)!=sdb.antenna2()(irow)) {
 	  
-	  Float fpa(sdb.feedPa()(0));  // assumes same for all antennas!
+	  float fpa(sdb.feedPa()(0));  // assumes same for all antennas!
 	  
-	  for (Int ich=0;ich<nChan;++ich) {
+	  for (int ich=0;ich<nChan;++ich) {
 	    
 	    if (!sdb.flagCube()(1,ich,irow)) {
 	      // Correct x-hands for xy-phase and add together
 	      wt0=sdb.weightSpectrum()(1,ich,irow);
 	      v=sdb.visCubeCorrected()(1,ich,irow)/Cph(ich);
-	      xf(isdb)+=Double(wt0*2.0*(fpa));
-	      yf(isdb)+=Double(wt0*real(v));
-	      wtf(isdb)+=Double(wt0);
+	      xf(isdb)+=double(wt0*2.0*(fpa));
+	      yf(isdb)+=double(wt0*real(v));
+	      wtf(isdb)+=double(wt0);
 	    }
 	    if (!sdb.flagCube()(2,ich,irow)) {
 	      // Correct x-hands for xy-phase and add together
 	      wt0=sdb.weightSpectrum()(2,ich,irow);
 	      v=sdb.visCubeCorrected()(2,ich,irow)/conj(Cph(ich));
-	      xf(isdb)+=Double(wt0*2.0*(fpa));
-	      yf(isdb)+=Double(wt0*real(v));
-	      wtf(isdb)+=Double(wt0);
+	      xf(isdb)+=double(wt0*2.0*(fpa));
+	      yf(isdb)+=double(wt0*real(v));
+	      wtf(isdb)+=double(wt0);
 	    }
 	  }
 	}
@@ -2944,7 +2944,7 @@ void GlinXphJones::solveOne(SDBList& sdbs) {
     }
     
     // Normalize data by accumulated weights
-    for (Int isdb=0;isdb<nSDB;++isdb) {
+    for (int isdb=0;isdb<nSDB;++isdb) {
       if (wtf(isdb)>0.0) {
 	xf(isdb)/=wtf(isdb);
 	yf(isdb)/=wtf(isdb);
@@ -2957,13 +2957,13 @@ void GlinXphJones::solveOne(SDBList& sdbs) {
     
     // p0=Q, p1=U, p2 = real part of net instr pol offset
     //  x is TWICE the parallactic angle
-    CompiledFunction<AutoDiff<Double> > fn;
+    CompiledFunction<AutoDiff<double> > fn;
     fn.setFunction("-p0*sin(x) + p1*cos(x) + p2");
 
-    LinearFit<Double> fitter;
+    LinearFit<double> fitter;
     fitter.setFunction(fn);
     
-    Vector<Double> soln=fitter.fit(xf,yf,sigf,&maskf);
+    Vector<double> soln=fitter.fit(xf,yf,sigf,&maskf);
 
     srcPolPar().resize(2);
     srcPolPar()(0)=soln(0);
@@ -3009,7 +3009,7 @@ GlinXphfJones::GlinXphfJones(VisSet& vs)  :
   if (prtlev()>2) cout << "GlinXphf::GlinXphf(vs)" << endl;
 }
 
-GlinXphfJones::GlinXphfJones(String msname,Int MSnAnt,Int MSnSpw) :
+GlinXphfJones::GlinXphfJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   GlinXphJones(msname,MSnAnt,MSnSpw)        // immediate parent
@@ -3025,7 +3025,7 @@ GlinXphfJones::GlinXphfJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "GlinXphf::GlinXphf(msmc)" << endl;
 }
 
-GlinXphfJones::GlinXphfJones(const Int& nAnt) :
+GlinXphfJones::GlinXphfJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   GlinXphJones(nAnt)

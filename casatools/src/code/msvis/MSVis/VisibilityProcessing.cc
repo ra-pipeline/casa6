@@ -112,32 +112,32 @@ SplitterVp::validateImpl ()
 }
 
 
-SubchunkIndex::SubchunkIndex (Int chunkNumber, Int subChunkNumber, Int iteration)
+SubchunkIndex::SubchunkIndex (int chunkNumber, int subChunkNumber, int iteration)
 : chunkNumber_p (chunkNumber), iteration_p (iteration), subChunkNumber_p (subChunkNumber)
 {}
 
-Bool
+bool
 SubchunkIndex::operator< (const SubchunkIndex & other) const
 {
-    Bool result = std::make_tuple (chunkNumber_p, subChunkNumber_p, iteration_p) <
+    bool result = std::make_tuple (chunkNumber_p, subChunkNumber_p, iteration_p) <
                   std::make_tuple (other.chunkNumber_p, other.subChunkNumber_p, other.iteration_p);
 
     return result;
 }
 
-Int
+int
 SubchunkIndex::getChunkNumber () const
 {
     return chunkNumber_p;
 }
 
-Int
+int
 SubchunkIndex::getIteration () const
 {
     return iteration_p;
 }
 
-Int
+int
 SubchunkIndex::getSubchunkNumber () const
 {
     return subChunkNumber_p;
@@ -192,7 +192,7 @@ VisibilityProcessor::VisibilityProcessor ()
 VisibilityProcessor::VisibilityProcessor (const String & name,
                                           const vector<String> & inputNames,
                                           const vector<String> & outputNames,
-                                          Bool makeIoPorts)
+                                          bool makeIoPorts)
 : container_p (NULL),
   name_p (name),
   nSubchunks_p (0),
@@ -293,14 +293,14 @@ VisibilityProcessor::throwIfAnyPortsUnconnected () const
 
 
 VpPorts
-VisibilityProcessor::portsUnconnected (const VpPorts & ports, Bool (VpPort::* isConnected) () const,
+VisibilityProcessor::portsUnconnected (const VpPorts & ports, bool (VpPort::* isConnected) () const,
                                        const vector<String> & except) const
 {
     VpPorts unconnectedPorts;
 
     for (VpPorts::const_iterator port = ports.begin(); port != ports.end(); port ++){
 
-        Bool connected = ((* port).*isConnected)();
+        bool connected = ((* port).*isConnected)();
 
         if (! connected){
 
@@ -351,7 +351,7 @@ VisibilityProcessor::doProcessing (ProcessingType processingType,
 {
 
     vpEngine_p = vpEngine;
-    pair<Int,Int> originalViPosition = getVi()->getSubchunkId ();
+    pair<int,int> originalViPosition = getVi()->getSubchunkId ();
 
     if (processingType == Subchunk && subchunkIndex != SubchunkIndex::Invalid){
         nSubchunks_p ++;
@@ -374,7 +374,7 @@ VisibilityProcessor::doProcessing (ProcessingType processingType,
                             toString (processingType).c_str(), subchunkIndex.toString().c_str()));
     }
 
-    pair<Int,Int> currentViPosition = getVi()->getSubchunkId ();
+    pair<int,int> currentViPosition = getVi()->getSubchunkId ();
 
     ThrowIf (currentViPosition != originalViPosition,
              casacore::FormatString ("VisibilityIterator moved during processing in VP '%s'", getName().c_str()));
@@ -407,7 +407,7 @@ VisibilityProcessor::getFullName () const
 }
 
 VpPorts
-VisibilityProcessor::getInputs (Bool connectedOnly) const
+VisibilityProcessor::getInputs (bool connectedOnly) const
 {
     VpPorts result;
 
@@ -450,13 +450,13 @@ VisibilityProcessor::getName () const
     return name_p;
 }
 
-Int
+int
 VisibilityProcessor::getNSubchunksProcessed () const
 {
     return nSubchunks_p;
 }
 
-Int
+int
 VisibilityProcessor::getNSubchunksUniqueProcessed () const
 {
     return nSubchunksUnique_p;
@@ -482,7 +482,7 @@ VisibilityProcessor::getOutputRef (const String & name)
 }
 
 VpPorts
-VisibilityProcessor::getOutputs (Bool connectedOnly) const
+VisibilityProcessor::getOutputs (bool connectedOnly) const
 {
     VpPorts result;
 
@@ -668,13 +668,13 @@ VpContainer::connect (VisibilityProcessor * sourceVp, const String &  sourcePort
     // See if this is a connection to the container inputs or outputs or
     // a normal connection between VPs
 
-    Bool containerConnect = (source.getType() == sink.getType()) &&
+    bool containerConnect = (source.getType() == sink.getType()) &&
                             ((source.isType(VpPort::Input) && sourceVp == this) ||
                              (sink.isType(VpPort::Output) && sinkVp == this));
 
-    Bool normalConnect = source.isType (VpPort::Output) && sink.isType (VpPort::Input);
+    bool normalConnect = source.isType (VpPort::Output) && sink.isType (VpPort::Input);
 
-    Bool selfConnect = sourceVp == sinkVp; // detects loop back
+    bool selfConnect = sourceVp == sinkVp; // detects loop back
 
     ThrowIf (! (normalConnect ||  containerConnect) || selfConnect,
              casacore::FormatString ("Cannot connect %s:%s to %s:%s in %s", sourceVp->getName ().c_str(),
@@ -719,10 +719,10 @@ VpContainer::begin() const
 
 
 
-Bool
+bool
 VpContainer::contains (const VisibilityProcessor * vp) const
 {
-    Bool foundIt = find (vps_p.begin(), vps_p.end(), vp) != vps_p.end();
+    bool foundIt = find (vps_p.begin(), vps_p.end(), vp) != vps_p.end();
 
     return foundIt;
 }
@@ -747,7 +747,7 @@ VpContainer::doProcessingImpl (ProcessingType processingType, VpData & data, con
 
             // Find a VP which can compute given the current set of inputs
 
-            Bool flushing = processingType != Subchunk;
+            bool flushing = processingType != Subchunk;
             std::tie (vp, vpInputs) = findReadyVp (vpsWaiting, data, flushing);
 
             if (vp != NULL){
@@ -807,7 +807,7 @@ VpContainer::doProcessingImpl (ProcessingType processingType, VpData & data, con
     return ProcessingResult (overallChunkCode, data);
 }
 
-Bool
+bool
 VpContainer::empty () const
 {
     return vps_p.empty();
@@ -885,7 +885,7 @@ VpContainer::fillWithSequence (VisibilityProcessor * first, ...)
 }
 
 VpContainer::ReadyVpAndData
-VpContainer::findReadyVp (VpSet & vps, VpData & data, Bool flushing) const
+VpContainer::findReadyVp (VpSet & vps, VpData & data, bool flushing) const
 {
     if (flushing){
         return findReadyVpFlushing (vps, data);
@@ -971,7 +971,7 @@ VpContainer::follows (const VisibilityProcessor * a, const VisibilityProcessor *
     // Go through the interconnection network and see if one of processor b's outputs go to
     // processor a's inputs
 
-    Bool result = false;
+    bool result = false;
     for (Network::const_iterator arc = network_p.begin(); arc != network_p.end(); arc ++){
         if (arc->first.getVp() == b && arc->second.getVp() == a){
             result = true;
@@ -985,7 +985,7 @@ VpContainer::follows (const VisibilityProcessor * a, const VisibilityProcessor *
 bool
 VpContainer::followsSet (const VisibilityProcessor * a, const VpSet & vpSet) const
 {
-    Bool result = false;
+    bool result = false;
 
     for (VpSet::const_iterator vp = vpSet.begin(); vp != vpSet.end(); vp++){
         if (follows (a, * vp)){
@@ -1178,16 +1178,16 @@ VpData::getSelection (const VpPorts & ports, bool missingIsOk) const
 }
 
 
-Int VpEngine::logLevel_p = std::numeric_limits<int>::min();
+int VpEngine::logLevel_p = std::numeric_limits<int>::min();
 LogIO * VpEngine::logIo_p = NULL;
 LogSink * VpEngine::logSink_p = NULL;
-Bool VpEngine::loggingInitialized_p = false;
+bool VpEngine::loggingInitialized_p = false;
 
-Bool
+bool
 VpEngine::initializeLogging()
 {
 
-    AipsrcValue<Int>::find (logLevel_p, getAipsRcBase () + ".debug.logLevel",
+    AipsrcValue<int>::find (logLevel_p, getAipsRcBase () + ".debug.logLevel",
                             std::numeric_limits<int>::min());
 
     if (logLevel_p >= 0){
@@ -1212,7 +1212,7 @@ VpEngine::getAipsRcBase ()
     return "VpFramework";
 }
 
-Int
+int
 VpEngine::getLogLevel ()
 {
     return logLevel_p;
@@ -1283,8 +1283,8 @@ VpEngine::process (VisibilityProcessor & processor,
 
     processor.processingStart ();
 
-    Int chunkNumber = 0;
-    Int subchunkNumber = 0;
+    int chunkNumber = 0;
+    int subchunkNumber = 0;
 
     try {
 
@@ -1292,7 +1292,7 @@ VpEngine::process (VisibilityProcessor & processor,
                 vi.moreChunks();
                 vi.nextChunk (), chunkNumber ++){
 
-            Int iteration = 0;
+            int iteration = 0;
             VisibilityProcessor::ChunkCode chunkCode = VisibilityProcessor::Normal;
 
             do {  // The VP can request repeating a chunk
@@ -1367,25 +1367,25 @@ VpPort::VpPort (VisibilityProcessor * vp, const String & name, VpPort::Type type
   type_p (type)
 {}
 
-Bool
+bool
 VpPort::operator== (const VpPort & other) const
 {
-    Bool result = other.getVp() == getVp() && other.getName() == getName();
+    bool result = other.getVp() == getVp() && other.getName() == getName();
 
     return result;
 }
 
-Bool
+bool
 VpPort::operator< (const VpPort & other) const
 {
-    Bool result = other.getVp() < getVp() ||
+    bool result = other.getVp() < getVp() ||
                   (other.getVp() == getVp() && other.getName() < getName());
 
     return result;
 }
 
 
-Bool
+bool
 VpPort::empty () const
 {
     return visibilityProcessor_p == NULL;
@@ -1426,19 +1426,19 @@ VpPort::getVp () const
     return visibilityProcessor_p;
 }
 
-Bool
+bool
 VpPort::isConnectedInput () const
 {
     return connectedInput_p;
 }
 
-Bool
+bool
 VpPort::isConnectedOutput () const
 {
     return connectedOutput_p;
 }
 
-Bool
+bool
 VpPort::isType (Type t) const
 {
     return (type_p & t) != 0;
@@ -1460,18 +1460,18 @@ VpPort::setConnectedOutput ()
     connectedOutput_p = true;
 }
 
-Bool
+bool
 VpPorts::contains (const String & name) const
 {
-    Bool foundIt = find (name, begin(), end()) != end();
+    bool foundIt = find (name, begin(), end()) != end();
 
     return foundIt;
 }
 
-Bool
+bool
 VpPorts::contains (const VpPort & port) const
 {
-    Bool foundIt = std::find (begin(), end(), port) != end();
+    bool foundIt = std::find (begin(), end(), port) != end();
 
     return foundIt;
 }
@@ -1508,7 +1508,7 @@ VpPorts::toString () const
 
 WriterVp::WriterVp (const String & name,
                     VisibilityIterator * vi,
-                    Bool advanceVi,
+                    bool advanceVi,
                     const String & input,
                     const String & output)
 : VisibilityProcessor (name, vector<String> (1, input), vector<String> (1, output)),
@@ -1598,10 +1598,10 @@ WriterVp::doProcessingImpl (ProcessingType /*processingType*/,
     return processingResult;
 }
 
-Bool
-WriterVp::setDisableOutput (Bool disableIt)
+bool
+WriterVp::setDisableOutput (bool disableIt)
 {
-    Bool old = disableOutput_p;
+    bool old = disableOutput_p;
     disableOutput_p = disableIt;
 
     return old;

@@ -72,26 +72,26 @@ namespace casa{
 
     virtual void makeFullJones(casacore::ImageInterface<casacore::Complex>& pbImage,
 			       const VisBuffer2& vb,
-			       casacore::Bool doSquint, casacore::Int& bandID, casacore::Double freqVal)=0;
+			       bool doSquint, int& bandID, double freqVal)=0;
 
-    virtual void applySky(casacore::ImageInterface<casacore::Float>& outputImages,
+    virtual void applySky(casacore::ImageInterface<float>& outputImages,
 			  const VisBuffer2& vb, 
-			  const casacore::Bool doSquint=true,
-			  const casacore::Int& cfKey=0,
-			  const casacore::Int& muellerTerm=0,
-			  const casacore::Double freqVal=-1.0) = 0;
+			  const bool doSquint=true,
+			  const int& cfKey=0,
+			  const int& muellerTerm=0,
+			  const double freqVal=-1.0) = 0;
     virtual void applySky(casacore::ImageInterface<casacore::Complex>& outputImages,
 			  const VisBuffer2& vb, 
-			  const casacore::Bool doSquint=true,
-			  const casacore::Int& cfKey=0,
-			  const casacore::Int& muellerTerm=0,
-			  const casacore::Double freqVal=-1.0) = 0;
+			  const bool doSquint=true,
+			  const int& cfKey=0,
+			  const int& muellerTerm=0,
+			  const double freqVal=-1.0) = 0;
     virtual void applySky(casacore::ImageInterface<casacore::Complex>& outImages,
-			  const casacore::Double& pa,
-			  const casacore::Bool doSquint,
-			  const casacore::Int& cfKey,
-			  const casacore::Int& muellerTerm,
-			  const casacore::Double freqVal)=0;
+			  const double& pa,
+			  const bool doSquint,
+			  const int& cfKey,
+			  const int& muellerTerm,
+			  const double freqVal)=0;
 
     //
     // Not sure if the following method is requried.  Leaving it in
@@ -115,33 +115,33 @@ namespace casa{
     // and for all arrays where not all antenna aperture illuminations
     // can be treated as identical.
     //
-    virtual casacore::Int makePBPolnCoords(const VisBuffer2& vb,
-				 const casacore::Int& convSize,
-				 const casacore::Int& convSampling,
+    virtual int makePBPolnCoords(const VisBuffer2& vb,
+				 const int& convSize,
+				 const int& convSampling,
 				 const casacore::CoordinateSystem& skyCoord,
-				 const casacore::Int& skyNx, const casacore::Int& skyNy,
+				 const int& skyNx, const int& skyNy,
 				 casacore::CoordinateSystem& feedCoord)
     {
       //      return makePBPolnCoords(vb.corrType(), convSize, convSampling, skyCoord,
       return makePBPolnCoords(vb.correlationTypes(), convSize, convSampling, skyCoord,
 			      skyNx, skyNy, feedCoord);
     };
-    virtual casacore::Int makePBPolnCoords(const casacore::Vector<casacore::Int>& vbCorrTypes,
-				 const casacore::Int& convSize,
-				 const casacore::Int& convSampling,
+    virtual int makePBPolnCoords(const casacore::Vector<int>& vbCorrTypes,
+				 const int& convSize,
+				 const int& convSampling,
 				 const casacore::CoordinateSystem& skyCoord,
-				 const casacore::Int& skyNx, const casacore::Int& skyNy,
+				 const int& skyNx, const int& skyNy,
 				 casacore::CoordinateSystem& feedCoord);
 
 
-    virtual casacore::Vector<casacore::Int> vbRow2CFKeyMap(const VisBuffer2& vb, casacore::Int& nUnique)
-    {casacore::Vector<casacore::Int> tmp; tmp.resize(vb.nRows()); tmp=0; nUnique=1; return tmp;}
+    virtual casacore::Vector<int> vbRow2CFKeyMap(const VisBuffer2& vb, int& nUnique)
+    {casacore::Vector<int> tmp; tmp.resize(vb.nRows()); tmp=0; nUnique=1; return tmp;}
 
-    virtual void getPolMap(casacore::Vector<casacore::Int>& polMap) {polMap.resize(0); polMap = polMap_p_base;};
-    virtual casacore::Vector<casacore::Int> getAntTypeList() {casacore::Vector<casacore::Int> tt(1);tt(0)=0;return tt;};
+    virtual void getPolMap(casacore::Vector<int>& polMap) {polMap.resize(0); polMap = polMap_p_base;};
+    virtual casacore::Vector<int> getAntTypeList() {casacore::Vector<int> tt(1);tt(0)=0;return tt;};
 
-    virtual void setConvSize(const casacore::Int convSize) {cachedConvSize_p=convSize;}
-    virtual casacore::Int getConvSize()  {return cachedConvSize_p;};
+    virtual void setConvSize(const int convSize) {cachedConvSize_p=convSize;}
+    virtual int getConvSize()  {return cachedConvSize_p;};
     // {
     //   casacore::Int defaultConvSize=CONVSIZE;
     //   defaultConvSize= SynthesisUtils::getenv("CONVSIZE",CONVSIZE);
@@ -153,7 +153,7 @@ namespace casa{
     //   return defaultConvSize;
     // };
 
-    virtual casacore::Int getOversampling() {return cachedOverSampling_p;}
+    virtual int getOversampling() {return cachedOverSampling_p;}
     // {
     //   casacore::Int defaultOverSampling=OVERSAMPLING;
     //   char *envStr;
@@ -164,8 +164,8 @@ namespace casa{
     // 	}
     //   return defaultOverSampling;
     // }
-    virtual casacore::Float getConvWeightSizeFactor() {return CONVWTSIZEFACTOR;};
-    virtual casacore::Float getSupportThreshold() {return THRESHOLD;};
+    virtual float getConvWeightSizeFactor() {return CONVWTSIZEFACTOR;};
+    virtual float getSupportThreshold() {return THRESHOLD;};
 
     // virtual casacore::Vector<casacore::Int> vbRow2CFKeyMap(const VisBuffer2& vb, casacore::Int& nUnique) = 0;
     // virtual casacore::Int getConvSize() = 0;
@@ -174,15 +174,15 @@ namespace casa{
     // virtual casacore::Float getSupportThreshold() = 0;
 
     virtual void normalizeImage(casacore::Lattice<casacore::Complex>& skyImage,
-				const casacore::Matrix<casacore::Float>& weights) 
+				const casacore::Matrix<float>& weights) 
     {
       (void)skyImage;(void)weights;
       throw(casacore::AipsError("Make ATerm::normalizeImage() pure virtual and implement in specializations"));
     };
 
     virtual void cacheVBInfo(const VisBuffer2& vb) = 0;
-    virtual void cacheVBInfo(const casacore::String& telescopeName, const casacore::Float& diameter)=0;
-    virtual casacore::Int getBandID(const casacore::Double& freq, const casacore::String& telescopeName, const casacore::String& bandName) = 0;
+    virtual void cacheVBInfo(const casacore::String& telescopeName, const float& diameter)=0;
+    virtual int getBandID(const double& freq, const casacore::String& telescopeName, const casacore::String& bandName) = 0;
     virtual int getVisParams(const VisBuffer2& vb, const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem()) = 0;
     //
     // The mapping from VisBuffer polarizations map to the Image plane
@@ -192,21 +192,21 @@ namespace casa{
     // The map is available in the FTMachine which uses this method to
     // set the map for the ATerm object.
     //
-    virtual void setPolMap(const casacore::Vector<casacore::Int>& polMap) {polMap_p_base.resize(0);polMap_p_base=polMap;}
+    virtual void setPolMap(const casacore::Vector<int>& polMap) {polMap_p_base.resize(0);polMap_p_base=polMap;}
     //    virtual void rotate(const VisBuffer2& vb, CFStore2& cfs)=0;
-    virtual void rotate(const VisBuffer2& vb, CFCell& cfc, const casacore::Double& rotAngleIncrement=5.0)=0;
-    virtual void rotate2(const VisBuffer2& vb, CFCell& baseCFS, CFCell& cfc, const casacore::Double& rotAngleIncrement=5.0)=0;
-    virtual casacore::Int mapAntIDToAntType(const casacore::Int& /*ant*/) {return 0;};
+    virtual void rotate(const VisBuffer2& vb, CFCell& cfc, const double& rotAngleIncrement=5.0)=0;
+    virtual void rotate2(const VisBuffer2& vb, CFCell& baseCFS, CFCell& cfc, const double& rotAngleIncrement=5.0)=0;
+    virtual int mapAntIDToAntType(const int& /*ant*/) {return 0;};
     casacore::String getTelescopeName() {return telescopeName_p;};
-    virtual casacore::Bool rotationallySymmetric() {return true;};
+    virtual bool rotationallySymmetric() {return true;};
 
   protected:
     casacore::LogIO& logIO() {return logIO_p;}
     casacore::LogIO logIO_p;
-    casacore::Vector<casacore::Int> polMap_p_base;
-    casacore::Int cachedOverSampling_p, cachedConvSize_p;
+    casacore::Vector<int> polMap_p_base;
+    int cachedOverSampling_p, cachedConvSize_p;
 
-    casacore::Float Diameter_p, Nant_p, HPBW, sigma;
+    float Diameter_p, Nant_p, HPBW, sigma;
   };
   };
 };

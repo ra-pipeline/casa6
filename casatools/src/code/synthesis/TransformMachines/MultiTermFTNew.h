@@ -58,7 +58,7 @@ class MultiTermFTNew : public FTMachine {
 public:
 
   // Construct using an existing FT-Machine 
-  MultiTermFTNew(std::shared_ptr<FTMachine>& subftm, casacore::Int nterms=1, casacore::Bool forward=false);
+  MultiTermFTNew(std::shared_ptr<FTMachine>& subftm, int nterms=1, bool forward=false);
 
   // Construct from a casacore::Record containing the MultiTermFTNew state
   MultiTermFTNew(const casacore::RecordInterface& stateRec);
@@ -90,12 +90,12 @@ public:
 
   // Called at the start of gridding : subftm->initializeToSky()
   void initializeToSky(casacore::ImageInterface<casacore::Complex>& /*image*/,  
-                       casacore::Matrix<casacore::Float>& /*weight*/, const VisBuffer& /*vb*/) 
+                       casacore::Matrix<float>& /*weight*/, const VisBuffer& /*vb*/) 
    {throw(casacore::AipsError("MultiTermFTNew::initializeToSky() called without vectors!"));};
 
   //  void initializeToSky(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec, casacore::Block<casacore::Matrix<casacore::Float> >& weightsVec, const VisBuffer& vb, const casacore::Bool dopsf);
 
-  virtual void initializeToSkyNew(const casacore::Bool dopsf,
+  virtual void initializeToSkyNew(const bool dopsf,
 				  const VisBuffer& vb, 
 				  std::shared_ptr<SIImageStore> imstore);
 
@@ -105,7 +105,7 @@ public:
 
   //void finalizeToSky(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec, casacore::PtrBlock<casacore::SubImage<casacore::Float> *> & resImageVec, casacore::PtrBlock<casacore::SubImage<casacore::Float> *>& weightImageVec, casacore::PtrBlock<casacore::SubImage<casacore::Float> *>& fluxScaleVec, casacore::Bool dopsf, casacore::Block<casacore::Matrix<casacore::Float> >& weightsVec, const VisBuffer& vb);
 
-  virtual void finalizeToSkyNew(casacore::Bool dopsf, 
+  virtual void finalizeToSkyNew(bool dopsf, 
 					   const VisBuffer& vb,
 					   std::shared_ptr<SIImageStore> imstore  );
 
@@ -114,26 +114,26 @@ public:
 
 
   // Do the degridding via subftm->get() and modify model-visibilities by Taylor-weights
-  void get(VisBuffer& vb, casacore::Int row=-1);
+  void get(VisBuffer& vb, int row=-1);
 
   // Modify imaging weights with Taylor-weights and do gridding via subftm->put()
-  void put(VisBuffer& vb, casacore::Int row=-1, casacore::Bool dopsf=false,
+  void put(VisBuffer& vb, int row=-1, bool dopsf=false,
 	   FTMachine::Type type=FTMachine::OBSERVED);
 
   // Have a const version for compatibility with other FTMs.. Throw an exception if called.
-  void put(const VisBuffer& /*vb*/, casacore::Int /*row*/=-1, casacore::Bool /*dopsf*/=false,
+  void put(const VisBuffer& /*vb*/, int /*row*/=-1, bool /*dopsf*/=false,
 	   FTMachine::Type /*type*/=FTMachine::OBSERVED)
   {throw(casacore::AipsError("MultiTermFTNew::put called with a const vb. This FTM needs to modify the vb."));};
 
   // Calculate residual visibilities if possible.
   // The purpose is to allow rGridFT to make this multi-threaded
-  virtual void ComputeResiduals(VisBuffer&vb, casacore::Bool useCorrected); 
+  virtual void ComputeResiduals(VisBuffer&vb, bool useCorrected); 
 
   // Make an image : subftm->makeImage()
   void makeImage(FTMachine::Type type,
 		 VisSet& vs,
 		 casacore::ImageInterface<casacore::Complex>& image,
-		 casacore::Matrix<casacore::Float>& weight);
+		 casacore::Matrix<float>& weight);
   
   // Get the final image: do the Fourier transform grid-correct, then 
   // optionally normalize by the summed weights
@@ -143,45 +143,45 @@ public:
   //{return getImage(weights,normalize,0);};
   //casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<casacore::Float>& weights, casacore::Bool normalize=true, 
   //                                                         const casacore::Int taylorindex=0);
-  casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<casacore::Float>& /*weights*/, casacore::Bool /*normalize*/=true)
+  casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<float>& /*weights*/, bool /*normalize*/=true)
   {throw(casacore::AipsError("MultiTermFTNew::getImage() should not be called"));}
  
-  virtual casacore::Bool useWeightImage()
+  virtual bool useWeightImage()
   {AlwaysAssert(subftms_p.nelements()>0,casacore::AipsError); return subftms_p[0]->useWeightImage(); };
 
-  void getWeightImage(casacore::ImageInterface<casacore::Float>& weightImage, casacore::Matrix<casacore::Float>& weights)
+  void getWeightImage(casacore::ImageInterface<float>& weightImage, casacore::Matrix<float>& weights)
   {AlwaysAssert(subftms_p.nelements()>0,casacore::AipsError); 
     subftms_p[0]->getWeightImage(weightImage, weights);}
   //  {throw(casacore::AipsError("MultiTermFTNew::getWeightImage() should not be called"));}
 
   // Save and restore the MultiTermFTNew to and from a record
-  virtual casacore::Bool toRecord(casacore::String& error, casacore::RecordInterface& outRec, casacore::Bool withImage=false,
+  virtual bool toRecord(casacore::String& error, casacore::RecordInterface& outRec, bool withImage=false,
 			const casacore::String diskimage="");
-  virtual casacore::Bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
+  virtual bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
 
   // Various small inline functions
-  virtual casacore::Bool isFourier() {return true;}
-  virtual void setNoPadding(casacore::Bool nopad){subftms_p[0]->setNoPadding(nopad);};
+  virtual bool isFourier() {return true;}
+  virtual void setNoPadding(bool nopad){subftms_p[0]->setNoPadding(nopad);};
   virtual casacore::String name()const {return machineName_p;};
-  virtual void setMiscInfo(const casacore::Int qualifier){(void)qualifier;};
+  virtual void setMiscInfo(const int qualifier){(void)qualifier;};
 
   void printFTTypes()
   {
     cout << "** Number of FTs : " << subftms_p.nelements() << " -- " ;
-    for(casacore::uInt tix=0; tix<(subftms_p).nelements(); tix++)
+    for(unsigned int tix=0; tix<(subftms_p).nelements(); tix++)
       cout << tix << " : " << (subftms_p[tix])->name() << "   " ;
     cout << endl;
   };
 
   FTMachine* cloneFTM();
-  virtual void setDryRun(casacore::Bool val) 
+  virtual void setDryRun(bool val) 
   {
     isDryRun=val;
     //cerr << "MTFTMN: " << isDryRun << endl;
-    for (casacore::uInt i=0;i<subftms_p.nelements();i++)
+    for (unsigned int i=0;i<subftms_p.nelements();i++)
       subftms_p[i]->setDryRun(val);
   };
-  virtual casacore::Bool isUsingCFCache() {casacore::Bool v=false; if (subftms_p.nelements() > 0) v=subftms_p[0]->isUsingCFCache(); return v;};
+  virtual bool isUsingCFCache() {bool v=false; if (subftms_p.nelements() > 0) v=subftms_p[0]->isUsingCFCache(); return v;};
 
 protected:
   // have to call the initmaps of subftm
@@ -190,22 +190,22 @@ protected:
   std::shared_ptr<FTMachine> getNewFTM(const std::shared_ptr<FTMachine>& ftm);
 
   // Multiply Imaging weights by Taylor-function weights - during "put"
-  casacore::Bool modifyVisWeights(VisBuffer& vb, casacore::uInt thisterm);
+  bool modifyVisWeights(VisBuffer& vb, unsigned int thisterm);
   // Multiply model visibilities by Taylor-function weights - during "get"
-  casacore::Bool modifyModelVis(VisBuffer &vb, casacore::uInt thisterm);
+  bool modifyModelVis(VisBuffer &vb, unsigned int thisterm);
   // Restore vb.imagingweights to the original
   void restoreImagingWeights(VisBuffer &vb);
 
   // Helper function to write ImageInterfaces to disk
-  casacore::Bool storeAsImg(casacore::String fileName, casacore::ImageInterface<casacore::Float> & theImg);
+  bool storeAsImg(casacore::String fileName, casacore::ImageInterface<float> & theImg);
 
 
   casacore::Cube<casacore::Complex> modviscube_p;
 
   //// New MTFT specific internal parameters and functions
-  casacore::uInt nterms_p, psfnterms_p;
-  casacore::Double reffreq_p;
-  casacore::Matrix<casacore::Float> imweights_p;
+  unsigned int nterms_p, psfnterms_p;
+  double reffreq_p;
+  casacore::Matrix<float> imweights_p;
   casacore::String machineName_p;
 
   //  casacore::Bool donePSF_p;

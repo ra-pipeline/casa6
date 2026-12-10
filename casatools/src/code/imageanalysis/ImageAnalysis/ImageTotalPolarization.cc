@@ -31,14 +31,14 @@ namespace casa {
 const String ImageTotalPolarization::CLASS_NAME = "ImageTotalPolarization";
 
 ImageTotalPolarization::ImageTotalPolarization(
-    const SPCIIF image, const String& outname, Bool overwrite
+    const SPCIIF image, const String& outname, bool overwrite
 ) : ImagePolTask(image, outname, overwrite) {}
 
 ImageTotalPolarization::~ImageTotalPolarization() {}
 
 SPIIF ImageTotalPolarization::compute() {
     *_getLog() << LogOrigin(CLASS_NAME, __func__);
-    ImageExpr<Float> expr = _totPolInt();
+    ImageExpr<float> expr = _totPolInt();
     auto out = _prepareOutputImage(expr);
     if (_debias) {
         _maskAndZeroNaNs(out);
@@ -50,27 +50,27 @@ String ImageTotalPolarization::getClass() const {
     return CLASS_NAME;
 }
 
-void ImageTotalPolarization::setClip(Float clip) {
+void ImageTotalPolarization::setClip(float clip) {
     _clip = clip;
 }
 
-void ImageTotalPolarization::setDebias(Bool debias) {
+void ImageTotalPolarization::setDebias(bool debias) {
     _debias = debias;
 }
 
-void ImageTotalPolarization::setSigma(Float sigma) {
+void ImageTotalPolarization::setSigma(float sigma) {
     _sigma = sigma;
 }
 
-ImageExpr<Float> ImageTotalPolarization::_totPolInt() {
+ImageExpr<float> ImageTotalPolarization::_totPolInt() {
     *_getLog() << LogOrigin(CLASS_NAME, __func__, WHERE);
-    Bool doLin, doCirc;
-    _setDoLinDoCirc(doLin, doCirc, False);
+    bool doLin, doCirc;
+    _setDoLinDoCirc(doLin, doCirc, false);
     // Make node.
     LatticeExprNode node = _makePolIntNode(_debias, _clip, _sigma, doLin, doCirc);
     // Make expression
-    LatticeExpr<Float> le(node);
-    ImageExpr<Float> ie(le, "totalPolarizedIntensity");
+    LatticeExpr<float> le(node);
+    ImageExpr<float> ie(le, "totalPolarizedIntensity");
     ie.setUnits(_getImage()->units());     // Dodgy. The beam is now rectified
     StokesTypes stokes = _getStokesImage(Q) ? Q : _getStokesImage(U) ? U : V;
     _setInfo(ie, stokes);

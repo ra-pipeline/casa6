@@ -83,15 +83,15 @@ public:
   PClarkCleanImageSkyModel() : displayProgress(false) {}
 
   // Solve for this SkyModel
-  virtual casacore::Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
   // Set progress display
-  void setDisplayProgress (const casacore::Bool display )
+  void setDisplayProgress (const bool display )
     {displayProgress = display;}
 
 private:
   // Progress display flag
-  casacore::Bool displayProgress;
+  bool displayProgress;
 };
 
 

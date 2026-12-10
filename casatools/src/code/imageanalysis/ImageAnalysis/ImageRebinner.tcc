@@ -6,7 +6,7 @@ template<class T> ImageRebinner<T>::ImageRebinner(
 	const SPCIIT image,
 	const casacore::Record *const region,
 	const casacore::String& maskInp,
-	const casacore::String& outname, casacore::Bool overwrite
+	const casacore::String& outname, bool overwrite
 ) : ImageTask<T>(
 		image, "", region, "", "", "",
 		maskInp, outname, overwrite
@@ -15,7 +15,7 @@ template<class T> ImageRebinner<T>::ImageRebinner(
         this->_construct();
     }
 
-template<class T> void ImageRebinner<T>::setFactors(const casacore::Vector<casacore::Int>& f) {
+template<class T> void ImageRebinner<T>::setFactors(const casacore::Vector<int>& f) {
 	ThrowIf(
 		f.empty(),
 		"Rebinning factor vector cannot be empty"
@@ -29,17 +29,17 @@ template<class T> void ImageRebinner<T>::setFactors(const casacore::Vector<casac
 		"All rebinning factors are 1, which "
 		"means rebinning cannot occur"
 	);
-	casacore::uInt ndim = this->_getImage()->ndim();
+	unsigned int ndim = this->_getImage()->ndim();
 	ThrowIf(
 		f.size() > ndim,
 		"Factor vector length must be less than or "
 		"equal to the number of input image axes"
 	);
-	casacore::Vector<casacore::Int> fcopy = f.copy();
-	casacore::uInt mysize = f.size();
+	casacore::Vector<int> fcopy = f.copy();
+	unsigned int mysize = f.size();
 	if (mysize < ndim) {
 		fcopy.resize(ndim, true);
-		for (casacore::uInt i=mysize; i<ndim; i++) {
+		for (unsigned int i=mysize; i<ndim; i++) {
 			fcopy[i] = 1;
 		}
 		*this->_getLog() << casacore::LogOrigin(getClass(), __func__)
@@ -59,7 +59,7 @@ template<class T> void ImageRebinner<T>::setFactors(const casacore::Vector<casac
 template<class T> SPIIT ImageRebinner<T>::rebin() const {
 	ThrowIf(_factors.empty(), "Logic Error: factors have not been set");
     SPCIIT image = this->_getImage();
-    casacore::uInt ndim = image->ndim();
+    unsigned int ndim = image->ndim();
     ThrowIf(
         ndim != _factors.size(),
         "You have provided " + casacore::String(casacore::ValueToString(_factors.size()))
@@ -74,7 +74,7 @@ template<class T> SPIIT ImageRebinner<T>::rebin() const {
     if (this->_getDropDegen()) {
         casacore::IPosition shape = image->shape();
         casacore::IPosition degenAxes;
-        for (casacore::uInt i=0; i<ndim; i++) {
+        for (unsigned int i=0; i<ndim; i++) {
             if (shape[i] == 1) {
                 degenAxes.append(casacore::IPosition(1, i));
             }
@@ -95,8 +95,8 @@ template<class T> SPIIT ImageRebinner<T>::rebin() const {
         ndim = subImage->ndim();
 		casacore::IPosition shape = subImage->shape();
 		casacore::IPosition trc = shape - 1;
-		casacore::Vector<casacore::Int> mods(ndim);
-		for (casacore::uInt i=0; i<ndim; i++) {
+		casacore::Vector<int> mods(ndim);
+		for (unsigned int i=0; i<ndim; i++) {
 			mods[i] = shape[i] % myFactors[i];
 			if (mods[i] > 0) {
 				trc[i] -= mods[i];

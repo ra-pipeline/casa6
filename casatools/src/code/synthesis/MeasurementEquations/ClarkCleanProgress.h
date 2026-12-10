@@ -91,27 +91,27 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 class ClarkCleanProgress {
 public:
-  ClarkCleanProgress(casacore::PGPlotter* pgplotter=0, casacore::Int plotterIncrement=10);
+  ClarkCleanProgress(casacore::PGPlotter* pgplotter=0, int plotterIncrement=10);
 
   // delete its PGPlotter
   virtual ~ClarkCleanProgress();
   
   // Plot the information if it has a PGPlotter
-  casacore::Bool info(const casacore::Bool lastcall,
-	    const casacore::Int iteration,
-	    const casacore::Int numberIterations,
-	    const casacore::Float& maximum,
+  bool info(const bool lastcall,
+	    const int iteration,
+	    const int numberIterations,
+	    const float& maximum,
 	    const casacore::IPosition& posMaximum,
-	    const casacore::Float& totalFlux,
-	    const casacore::Bool majorIteration,
-	    const casacore::Bool resetBase=false);
+	    const float& totalFlux,
+	    const bool majorIteration,
+	    const bool resetBase=false);
   
   // Finish up any aspects of the plot which need to be finished
-  casacore::Bool finalize();
+  bool finalize();
 
   // returns true if we have a live pgplotter_pointer
   // Use: do a     try { progress_pointer->hasPGPlotter(); }
-  casacore::Bool hasPGPlotter();
+  bool hasPGPlotter();
 
 protected:
 
@@ -120,12 +120,12 @@ private:
   // draw the outline of the plot;
   // If doplot = true, redraw all the past data as well.
   // THIS ASSUMES WE HAVE A VALID PGPLOTTER
-  void basicSetUp(casacore::Bool doPlot = false);
+  void basicSetUp(bool doPlot = false);
 
   // plot just the current points
   // THIS ASSUMES WE HAVE A VALID PGPLOTTER
-  void plotOne(const casacore::Int iteration, 
-	       const casacore::Float resid, const casacore::Float flux);
+  void plotOne(const int iteration, 
+	       const float resid, const float flux);
 
   // replot all points, but don't redraw plotter
   // THIS ASSUMES WE HAVE A VALID PGPLOTTER
@@ -133,22 +133,22 @@ private:
 
   casacore::PGPlotter* itsPgplotter;
 
-  casacore::Vector<casacore::Float> iterationNumber;   	
-  casacore::Vector<casacore::Float> maxResiduals;		
-  casacore::Vector<casacore::Float> posResiduals;		
-  casacore::Vector<casacore::Float> negResiduals;		
-  casacore::Vector<casacore::Float> totalFluxes;
-  casacore::uInt currentIndex;
-  casacore::uInt currentTotalIterations;
-  casacore::Float currentFluxScale;
-  casacore::Float currentMinFluxScale;
-  casacore::Float currentMaxResidual;
-  casacore::Float currentMinResidual;
+  casacore::Vector<float> iterationNumber;   	
+  casacore::Vector<float> maxResiduals;		
+  casacore::Vector<float> posResiduals;		
+  casacore::Vector<float> negResiduals;		
+  casacore::Vector<float> totalFluxes;
+  unsigned int currentIndex;
+  unsigned int currentTotalIterations;
+  float currentFluxScale;
+  float currentMinFluxScale;
+  float currentMaxResidual;
+  float currentMinResidual;
 
   // we are going to plot all points, but not all at once; every Increment iterations
-  casacore::Int plottingIncrement;
+  int plottingIncrement;
 
-  casacore::Float baseFlux;
+  float baseFlux;
 
 };
 

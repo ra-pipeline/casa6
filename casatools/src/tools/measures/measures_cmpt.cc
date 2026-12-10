@@ -384,7 +384,7 @@ measures::getoffset(const ::casac::record& v)
       error = "";
     } else {
       if (pV->isDefined("offset")) {
-	Int offsetField = pV->fieldNumber("offset");
+	int offsetField = pV->fieldNumber("offset");
 	Record offrec;
 	offrec = pV->subRecord(offsetField);
 	retval = fromRecord(offrec);
@@ -449,7 +449,7 @@ measures::comettopo()
   String unit("");
 
   try {
-    Vector<Double> returnval;
+    Vector<double> returnval;
     if (pcomet_p && pcomet_p->getType() == casacore::MDirection::TOPO) {
       returnval = pcomet_p->getTopo().getValue();
       returnval.tovector(retval);
@@ -461,8 +461,8 @@ measures::comettopo()
   } catch (AipsError(x)) {
     *itsLog << LogIO::SEVERE << "Exception Reports: " << x.getMesg() << LogIO::POST;
   }
-  Vector<Double> const retvalV(retval);
-  return recordFromQuantity(Quantum<Vector<Double> >(retvalV,unit));
+  Vector<double> const retvalV(retval);
+  return recordFromQuantity(Quantum<Vector<double> >(retvalV,unit));
 }
 
 // Get the distance of the current comet
@@ -544,15 +544,15 @@ measures::position(const std::string& rf, const ::casac::variant& v0, const ::ca
   try{
     
     String error;
-    Quantum<Vector<Double> > q0v=casaQuantumVector(v0);
+    Quantum<Vector<double> > q0v=casaQuantumVector(v0);
     Record mpos_rec;
     mpos_rec.define("type", "position");
     mpos_rec.define("refer", String(rf));
      String err;
     //If its  quanta vectors
     if(q0v.getValue().nelements() != 0){
-      Quantum<Vector<Double> > q1v=casaQuantumVector(v1);
-      Quantum<Vector<Double> > q2v=casaQuantumVector(v2);
+      Quantum<Vector<double> > q1v=casaQuantumVector(v1);
+      Quantum<Vector<double> > q2v=casaQuantumVector(v2);
       if((q1v.getValue().nelements() != q0v.getValue().nelements()) ||  (q2v.getValue().nelements() != q0v.getValue().nelements()))
 	throw(AipsError("The length of the 3 quantities are not conformant \n"));
       Record QuantRec;
@@ -688,7 +688,7 @@ measures::linelist()
     if (lst.nelements() > 0) {
       // Note in next one the const throw away, since join does not accept
       // const String src[]
-      Bool deleteIt; 
+      bool deleteIt; 
       String *storage = const_cast<String *>(lst.getStorage(deleteIt));
       const String *cstorage = storage;
       returnval = join(storage, lst.nelements(), String(" "));
@@ -745,7 +745,7 @@ measures::sourcelist()
     if (lst.nelements() > 0) {
       // Note in next one the const throw away, since join does not accept
       // const String src[]
-      Bool deleteIt; 
+      bool deleteIt; 
       String *storage = const_cast<String *>(lst.getStorage(deleteIt));
       const String *cstorage = storage;
       returnval = join(storage, lst.nelements(), String(" "));
@@ -1002,15 +1002,15 @@ measures::uvw(const std::string& rf, const ::casac::variant& v0, const ::casac::
     String error;
     
 
-    Quantum<Vector<Double> > q0v=casaQuantumVector(v0);
+    Quantum<Vector<double> > q0v=casaQuantumVector(v0);
     Record muvw_rec;
     muvw_rec.define("type", "uvw");
     muvw_rec.define("refer", String(rf));
     String err;
     //If its  quanta vectors
     if(q0v.getValue().nelements() != 0){
-      Quantum<Vector<Double> > q1v=casaQuantumVector(v1);
-      Quantum<Vector<Double> > q2v=casaQuantumVector(v2);
+      Quantum<Vector<double> > q1v=casaQuantumVector(v1);
+      Quantum<Vector<double> > q2v=casaQuantumVector(v2);
       if((q1v.getValue().nelements() != q0v.getValue().nelements()) ||  (q2v.getValue().nelements() != q0v.getValue().nelements()))
 	throw(AipsError("The length of the 3 quantities are not conformant \n"));
       Record QuantRec;
@@ -1140,7 +1140,7 @@ measures::touvw(const ::casac::record& v, ::casac::record& xyzOut, ::casac::reco
     MBaseline::Convert mcvt(in.asMeasure(), MBaseline::J2000);
     const MVBaseline &bas2000 = mcvt().getValue();
     MVDirection dir2000;
-    Double dec2000;
+    double dec2000;
     if (!frame_p->getJ2000(dir2000) || !frame_p->getJ2000Lat(dec2000)) {
       error += "No direction in frame for uvw calculation\n";
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
@@ -1148,13 +1148,13 @@ measures::touvw(const ::casac::record& v, ::casac::record& xyzOut, ::casac::reco
     };
     MVuvw uvw2000 = MVuvw(bas2000, dir2000);
     MeasureHolder out(Muvw(uvw2000, Muvw::J2000));
-    uInt nel = in.nelements() == 0 ? 1 : in.nelements();
+    unsigned int nel = in.nelements() == 0 ? 1 : in.nelements();
     out.makeMV(in.nelements());
-    Double sd = sin(dec2000);
-    Double cd = cos(dec2000);
+    double sd = sin(dec2000);
+    double cd = cos(dec2000);
 
-    Vector<Double> xyz;
-    Vector<Double> dot;
+    Vector<double> xyz;
+    Vector<double> dot;
     dot.resize(3*nel);
     xyz.resize(3*nel);
     if (in.nelements() == 0) {
@@ -1163,7 +1163,7 @@ measures::touvw(const ::casac::record& v, ::casac::record& xyzOut, ::casac::reco
       dot[1] = +sd*xyz[0];
       dot[2] = -cd*xyz[0];
     };
-    for (uInt i=0; i<3*in.nelements(); i+=3) {
+    for (unsigned int i=0; i<3*in.nelements(); i+=3) {
       const MVuvw &mv = MVuvw(mcvt(dynamic_cast<const MVBaseline &>
 				   (*in.getMV(i/3))).getValue(), dir2000);
       if (!out.setMV(i/3, mv)) {
@@ -1171,17 +1171,17 @@ measures::touvw(const ::casac::record& v, ::casac::record& xyzOut, ::casac::reco
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
 	return retval;
       };
-      for (uInt j=0; j<3; ++j) xyz[i+j] = mv.getValue()[j];
+      for (unsigned int j=0; j<3; ++j) xyz[i+j] = mv.getValue()[j];
       dot[i+0] = -sd*xyz[i+1] + cd*xyz[i+2];
       dot[i+1] = +sd*xyz[i+0];
       dot[i+2] = -cd*xyz[i+0];
     };
-    for (uInt j=0; j<3*nel; ++j) {
+    for (unsigned int j=0; j<3*nel; ++j) {
       dot[j] *= M_PI/180/240./1.002737909350795;
     };
 
-    xyzOut=*recordFromQuantity(Quantum<Vector<Double> >(xyz,"m"));
-    dotOut=*recordFromQuantity(Quantum<Vector<Double> >(dot,"m/s"));
+    xyzOut=*recordFromQuantity(Quantum<Vector<double> >(xyz,"m"));
+    dotOut=*recordFromQuantity(Quantum<Vector<double> >(dot,"m/s"));
 
     Record outRec;
     if (!out.toRecord(error, outRec)) {
@@ -1200,8 +1200,8 @@ measures::touvw(const ::casac::record& v, ::casac::record& xyzOut, ::casac::reco
 }
 
 // Expand positions to baselines
-Bool
-expand2(String &error, MeasureHolder &out, Vector<Double> &xyz,
+bool
+expand2(String &error, MeasureHolder &out, Vector<double> &xyz,
        const MeasureHolder &in) {
   if (!in.isMuvw()) {
     error += "Trying to expand non-baseline type\n";
@@ -1213,11 +1213,11 @@ expand2(String &error, MeasureHolder &out, Vector<Double> &xyz,
     xyz = uvw2000.getValue();
     out = MeasureHolder(Muvw(uvw2000, Muvw::J2000));
   } else {
-    uInt nel = (in.nelements() * (in.nelements()-1))/2;
+    unsigned int nel = (in.nelements() * (in.nelements()-1))/2;
     xyz.resize(3*nel);
-    uInt k=0;
-    for (uInt i=0; i<in.nelements(); ++i) {
-      for (uInt j=i+1; j<in.nelements(); ++j) {
+    unsigned int k=0;
+    for (unsigned int i=0; i<in.nelements(); ++i) {
+      for (unsigned int j=i+1; j<in.nelements(); ++j) {
         MVuvw mv = (dynamic_cast<const MVuvw &>(*in.getMV(j))).getValue();
         mv -= (dynamic_cast<const MVuvw &>(*in.getMV(i))).getValue();
         if (k == 0) {
@@ -1228,7 +1228,7 @@ expand2(String &error, MeasureHolder &out, Vector<Double> &xyz,
           error += "Cannot expand baseline value in DOmeasures::expand\n";
           return false;
         };
-        for (uInt j=0; j<3; ++j) xyz[3*k+j] = mv.getValue()[j];
+        for (unsigned int j=0; j<3; ++j) xyz[3*k+j] = mv.getValue()[j];
         ++k;
       };
     };
@@ -1237,12 +1237,12 @@ expand2(String &error, MeasureHolder &out, Vector<Double> &xyz,
 }
 
 MeasureHolder
-expand(Quantum<Vector<Double> > &xyzres, MeasureHolder &val) {
+expand(Quantum<Vector<double> > &xyzres, MeasureHolder &val) {
   MeasureHolder returnval;
-  Vector<Double> xres;
+  Vector<double> xres;
   String err;
   if (expand2(err, returnval, xres, val)) {
-    xyzres = Quantum<Vector<Double> >(xres, "m");
+    xyzres = Quantum<Vector<double> >(xres, "m");
   }
   return returnval;
 }
@@ -1292,9 +1292,9 @@ measures::expand(const ::casac::record& v, ::casac::record& xyzres )
     delete pRec;
 
     MeasureHolder out;
-    Vector<Double> xyz;
+    Vector<double> xyz;
     if ( expand2(error, out, xyz, in) ) {
-      xyzres = *recordFromQuantity(Quantum<Vector<Double> >(xyz,"m"));
+      xyzres = *recordFromQuantity(Quantum<Vector<double> >(xyz,"m"));
 
       Record outRec;
       if (out.toRecord(error, outRec)) {
@@ -1393,15 +1393,15 @@ measures::baseline(const std::string& rf, const ::casac::variant& v0, const ::ca
 
 
     String error;
-    Quantum<Vector<Double> > q0v=casaQuantumVector(v0);
+    Quantum<Vector<double> > q0v=casaQuantumVector(v0);
     Record mbas_rec;
     mbas_rec.define("type", "baseline");
     mbas_rec.define("refer", String(rf));
      String err;
     //If its  quanta vectors
     if(q0v.getValue().nelements() != 0){
-      Quantum<Vector<Double> > q1v=casaQuantumVector(v1);
-      Quantum<Vector<Double> > q2v=casaQuantumVector(v2);
+      Quantum<Vector<double> > q1v=casaQuantumVector(v1);
+      Quantum<Vector<double> > q2v=casaQuantumVector(v2);
       if((q1v.getValue().nelements() != q0v.getValue().nelements()) ||  (q2v.getValue().nelements() != q0v.getValue().nelements()))
 	throw(AipsError("The length of the 3 quantities are not conformant \n"));
       Record QuantRec;
@@ -1590,12 +1590,12 @@ measures::listcodes(const ::casac::record& ms)
     }
     delete p_ms;
 
-    Int nall, nex;
-    const uInt *typ;
+    int nall, nex;
+    const unsigned int *typ;
     const String *tall = mh_ms.asMeasure().allTypes(nall, nex, typ);
     Vector<String> tcod(nall-nex);
     Vector<String> text(nex);
-    for (Int i=0; i<nall; i++) {
+    for (int i=0; i<nall; i++) {
       if (i<nall-nex) tcod(i) = tall[i];
       else text(i-nall+nex) = tall[i];
     };
@@ -1616,7 +1616,7 @@ measures::listcodes(const ::casac::record& ms)
 }
 
 // Convert measures
-Bool measures::measure(String &error, MeasureHolder &out,
+bool measures::measure(String &error, MeasureHolder &out,
 		       const MeasureHolder &in, const String &outref,
 		       const Record &off) {
   MeasureHolder mo;
@@ -1638,7 +1638,7 @@ Bool measures::measure(String &error, MeasureHolder &out,
       casacore::MEpoch::Ref outRef;
       casacore::MEpoch::Types tp;
       String x = outref;
-      Bool raze = false;
+      bool raze = false;
       if (x.substr(0, 2) == "r_" || x.substr(0, 2) == "R_") {
 	raze = true;
 	x = x.substr(std::min<std::string::size_type>(2, x.size()));
@@ -1658,7 +1658,7 @@ Bool measures::measure(String &error, MeasureHolder &out,
       casacore::MEpoch::Convert mcvt(casacore::MEpoch::Convert(in.asMeasure(), outRef));
       out = MeasureHolder(mcvt());
       out.makeMV(in.nelements());
-      for (uInt i=0; i<in.nelements(); i++) {
+      for (unsigned int i=0; i<in.nelements(); i++) {
         if (!out.setMV(i, mcvt(dynamic_cast<const MVEpoch &>
                                (*in.getMV(i))).getValue())) {
 	  error += "Cannot get extra measure value in DOmeasures::measures\n";
@@ -1681,7 +1681,7 @@ Bool measures::measure(String &error, MeasureHolder &out,
       casacore::MPosition::Convert mcvt(casacore::MPosition::Convert(in.asMeasure(), outRef));
       out = MeasureHolder(mcvt());
       out.makeMV(in.nelements());
-      for (uInt i=0; i<in.nelements(); i++) {
+      for (unsigned int i=0; i<in.nelements(); i++) {
         if (!out.setMV(i, mcvt(dynamic_cast<const MVPosition &>
                                (*in.getMV(i))).getValue())) {
 	  error += "Cannot get extra measure value in DOmeasures::measures\n";
@@ -1704,7 +1704,7 @@ Bool measures::measure(String &error, MeasureHolder &out,
       casacore::MDirection::Convert mcvt(casacore::MDirection::Convert(in.asMeasure(), outRef));
       out = MeasureHolder(mcvt());
       out.makeMV(in.nelements());
-      for (uInt i=0; i<in.nelements(); i++) {
+      for (unsigned int i=0; i<in.nelements(); i++) {
 	if (!out.setMV(i, mcvt(dynamic_cast<const MVDirection &>
 			       (*in.getMV(i))).getValue())) {
 	  error += "Cannot get extra measure value in DOmeasures::measures\n";
@@ -1727,7 +1727,7 @@ Bool measures::measure(String &error, MeasureHolder &out,
       MFrequency::Convert mcvt(MFrequency::Convert(in.asMeasure(), outRef));
       out = MeasureHolder(mcvt());
       out.makeMV(in.nelements());
-      for (uInt i=0; i<in.nelements(); i++) {
+      for (unsigned int i=0; i<in.nelements(); i++) {
 	if (!out.setMV(i, mcvt(dynamic_cast<const MVFrequency &>
 			       (*in.getMV(i))).getValue())) {
 	  error += "Cannot get extra measure value in DOmeasures::measures\n";
@@ -1750,7 +1750,7 @@ Bool measures::measure(String &error, MeasureHolder &out,
       MDoppler::Convert mcvt(MDoppler::Convert(in.asMeasure(), outRef));
       out = MeasureHolder(mcvt());
       out.makeMV(in.nelements());
-      for (uInt i=0; i<in.nelements(); i++) {
+      for (unsigned int i=0; i<in.nelements(); i++) {
         if (!out.setMV(i, mcvt(dynamic_cast<const MVDoppler &>
                                (*in.getMV(i))).getValue())) {
 	  error += "Cannot get extra measure value in DOmeasures::measures\n";
@@ -1774,7 +1774,7 @@ Bool measures::measure(String &error, MeasureHolder &out,
 	mcvt(casacore::MRadialVelocity::Convert(in.asMeasure(), outRef));
       out = MeasureHolder(mcvt());
       out.makeMV(in.nelements());
-      for (uInt i=0; i<in.nelements(); i++) {
+      for (unsigned int i=0; i<in.nelements(); i++) {
         if (!out.setMV(i, mcvt(dynamic_cast<const MVRadialVelocity &>
                                (*in.getMV(i))).getValue())) {
 	  error += "Cannot get extra measure value in DOmeasures::measures\n";
@@ -1797,7 +1797,7 @@ Bool measures::measure(String &error, MeasureHolder &out,
       MBaseline::Convert mcvt(MBaseline::Convert(in.asMeasure(), outRef));
       out = MeasureHolder(mcvt());
       out.makeMV(in.nelements());
-      for (uInt i=0; i<in.nelements(); i++) {
+      for (unsigned int i=0; i<in.nelements(); i++) {
         if (!out.setMV(i, mcvt(dynamic_cast<const MVBaseline &>
                                (*in.getMV(i))).getValue())) {
 	  error += "Cannot get extra measure value in DOmeasures::measures\n";
@@ -1820,7 +1820,7 @@ Bool measures::measure(String &error, MeasureHolder &out,
       Muvw::Convert mcvt(Muvw::Convert(in.asMeasure(), outRef));
       out = MeasureHolder(mcvt());
       out.makeMV(in.nelements());
-      for (uInt i=0; i<in.nelements(); i++) {
+      for (unsigned int i=0; i<in.nelements(); i++) {
         if (!out.setMV(i, mcvt(dynamic_cast<const MVuvw &>
                                (*in.getMV(i))).getValue())) {
 	  error += "Cannot get extra measure value in DOmeasures::measures\n";
@@ -1844,7 +1844,7 @@ Bool measures::measure(String &error, MeasureHolder &out,
 	mcvt(MEarthMagnetic::Convert(in.asMeasure(), outRef));
       out = MeasureHolder(mcvt());
       out.makeMV(in.nelements());
-      for (uInt i=0; i<in.nelements(); i++) {
+      for (unsigned int i=0; i<in.nelements(); i++) {
         if (!out.setMV(i, mcvt(dynamic_cast<const MVEarthMagnetic &>
                                (*in.getMV(i))).getValue())) {
 	  error += "Cannot get extra measure value in DOmeasures::measures\n";
@@ -1936,7 +1936,7 @@ measures::doframe(const String &in) {
     if (in.empty()) {
       pcomet_p.reset(new MeasComet);
     } else {
-      if(Table::isReadable(in, False)){
+      if(Table::isReadable(in, false)){
 	Table laTable(in);
 	Path leSentier(in);
 	pcomet_p.reset(new MeasComet(laTable, leSentier.absoluteName()));
@@ -2067,12 +2067,12 @@ measures::doptorv(const casacore::String &rf, const casacore::MeasureHolder &v)
 			      fromDoppler(v.asMDoppler(), 
 					  static_cast<casacore::MRadialVelocity::Types>
 					  (outRef.getType())));
-    uInt nel(v.nelements());
+    unsigned int nel(v.nelements());
     if (nel>0) {
       returnval.makeMV(nel);
       MDoppler::Convert mfcv(v.asMDoppler(),
 			     v.asMDoppler().getRef());
-      for (uInt i=0; i<nel; i++) {
+      for (unsigned int i=0; i<nel; i++) {
 	returnval.setMV(i, casacore::MRadialVelocity::
 			fromDoppler(mfcv(v.getMV(i)),
 				    static_cast<casacore::MRadialVelocity::Types>
@@ -2141,12 +2141,12 @@ measures::doptofreq(const casacore::String &rf, const casacore::MeasureHolder &v
 					    MVFrequency(rfq),
 					    static_cast<MFrequency::Types>
 					    (outRef.getType())));
-    uInt nel(v.nelements());
+    unsigned int nel(v.nelements());
     if (nel>0) {
       returnval.makeMV(nel);
       MDoppler::Convert mfcv(v.asMDoppler(),
 			     v.asMDoppler().getRef());
-      for (uInt i=0; i<nel; i++) {
+      for (unsigned int i=0; i<nel; i++) {
 	returnval.
 	  setMV(i, MFrequency::
 		fromDoppler(mfcv(v.getMV(i)),
@@ -2235,12 +2235,12 @@ todop(String error, MeasureHolder v0, casacore::Quantity rfq) {
 
   if (v0.isMRadialVelocity()) {
     returnval = casacore::MRadialVelocity::toDoppler(v0.asMeasure());
-    uInt nel(v0.nelements());
+    unsigned int nel(v0.nelements());
     if (nel>0) {
       returnval.makeMV(nel);
       casacore::MRadialVelocity::Convert mfcv(v0.asMRadialVelocity(),
 				    v0.asMRadialVelocity().getRef());
-      for (uInt i=0; i<nel; i++) {
+      for (unsigned int i=0; i<nel; i++) {
 	returnval.setMV(i, casacore::MRadialVelocity::
 			  toDoppler(mfcv(v0.getMV(i))).
 			  getValue());
@@ -2249,12 +2249,12 @@ todop(String error, MeasureHolder v0, casacore::Quantity rfq) {
   } else if (v0.isMFrequency()) {
     returnval = MFrequency::toDoppler(v0.asMeasure(),
 					MVFrequency(rfq));
-    uInt nel(v0.nelements());
+    unsigned int nel(v0.nelements());
     if (nel>0) {
       returnval.makeMV(nel);
       MFrequency::Convert mfcv(v0.asMFrequency(),
 			       v0.asMFrequency().getRef());
-      for (uInt i=0; i<nel; i++) {
+      for (unsigned int i=0; i<nel; i++) {
 	returnval.setMV(i, MFrequency::
 			  toDoppler(mfcv(v0.getMV(i)),
 				    MVFrequency(rfq)).
@@ -2395,7 +2395,7 @@ measures::torestfrequency(const ::casac::record& v0, const ::casac::record& d0)
       returnval = 
 	MeasureHolder(MFrequency::toRest(mh_v0.asMFrequency(),
 					 mh_d0.asMDoppler()));
-      uInt nel(mh_v0.nelements());
+      unsigned int nel(mh_v0.nelements());
       if (nel != mh_d0.nelements()) {
 	*itsLog << LogIO::SEVERE 
 		<< "Incorrect length of doppler or frequency in torest"
@@ -2408,7 +2408,7 @@ measures::torestfrequency(const ::casac::record& v0, const ::casac::record& d0)
 				 mh_v0.asMFrequency().getRef());
 	MDoppler::Convert mdcv(mh_d0.asMDoppler(),
 			       mh_d0.asMDoppler().getRef());
-	for (uInt i=0; i<nel; i++) {
+	for (unsigned int i=0; i<nel; i++) {
 	  returnval.setMV(i, MFrequency::
 			  toRest(mfcv(mh_v0.getMV(i)),
 				 mdcv(mh_d0.getMV(i))).
@@ -2460,13 +2460,13 @@ measures::rise(const ::casac::variant& crd, const ::casac::variant& ev)
 					 casacore::MDirection::Ref(casacore::MDirection::APP,
 							 *frame_p))());
 	
-	Double longi;
-	Double lati;
+	double longi;
+	double lati;
 	frame_p->getLong(longi);
 	frame_p->getLat(lati);
       
       
-	Double ct= (sin(elev.get("rad").getValue())-
+	double ct= (sin(elev.get("rad").getValue())-
 		    sin(hd.getAngle("rad").getValue()(1))*sin(lati))/
 	  (cos(hd.getAngle("rad").getValue()(1))*cos(lati));
 	if(ct >= 1.0){
@@ -2478,9 +2478,9 @@ measures::rise(const ::casac::variant& crd, const ::casac::variant& ev)
 	  outrec.define("set", "above");
 	}
 	else{
-	  Double a= acos(ct);
+	  double a= acos(ct);
 	  //	Double appRa=MVAngle(c.getAngle("rad").getValue()(0)).binorm(0.0).get("rad").getValue();
-	  Double appRa=c.getAngle("rad").getValue()(0);
+	  double appRa=c.getAngle("rad").getValue()(0);
 	  String err;
 	  Record riserec;
        	  QuantumHolder(casacore::Quantity(appRa-a, "rad")).toRecord(err, riserec);
@@ -2547,7 +2547,7 @@ measures::riseset(const ::casac::variant& crd, const ::casac::variant& ev)
       
 	return risevals;
       }
-      Double riseLAST;
+      double riseLAST;
       Record tmprec;
       String err;
       tmprec=recRise->asRecord("rise");
@@ -2556,7 +2556,7 @@ measures::riseset(const ::casac::variant& crd, const ::casac::variant& ev)
       riseLAST=MVAngle(qh.asQuantity())().radian();
       //if(riseLAST <0.0)
       //	riseLAST+=C::circle;
-      Double setLAST;
+      double setLAST;
       tmprec=recRise->asRecord("set");
       qh.fromRecord(err, tmprec);
       setLAST=MVAngle(qh.asQuantity())().radian();
@@ -2566,7 +2566,7 @@ measures::riseset(const ::casac::variant& crd, const ::casac::variant& ev)
       newEp.setRefString("R_UTC");
       newEp.getRefPtr()->set(*frame_p);
       casacore::MEpoch refepoch=casacore::MEpoch::Convert(newEp, casacore::MEpoch::Ref(casacore::MEpoch::LAST, *frame_p))();
-      Double refval=refepoch.get("d").getValue();
+      double refval=refepoch.get("d").getValue();
       *itsLog << "LAST of rise= " 
 	      << MVAngle(riseLAST).string(MVAngle::TIME, 8) << LogIO::POST;
       refepoch.set(MVEpoch(casacore::Quantity(refval+ riseLAST/C::circle, "d")),
@@ -2680,13 +2680,13 @@ measures::posangle(const ::casac::record& m1, const ::casac::record& m2)
       error += String("Non-measure type m1 in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete p_m1;
-      return recordFromQuantity(Quantum<Vector<Double> >(retval,unit));
+      return recordFromQuantity(Quantum<Vector<double> >(retval,unit));
     }
     delete p_m1;
     if (!in1.isMDirection()) {
       error += "Trying to convert non-direction to direction\n";
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
-      return recordFromQuantity(Quantum<Vector<Double> >(retval,unit));
+      return recordFromQuantity(Quantum<Vector<double> >(retval,unit));
     };
     casacore::MDirection x = in1.asMDirection();
 
@@ -2696,13 +2696,13 @@ measures::posangle(const ::casac::record& m1, const ::casac::record& m2)
       error += String("Non-measure type m2 in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete p_m2;
-      return recordFromQuantity(Quantum<Vector<Double> >(retval,unit));
+      return recordFromQuantity(Quantum<Vector<double> >(retval,unit));
     }
     delete p_m2;
     if (!in2.isMDirection()) {
       error += "Trying to convert non-direction to direction\n";
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
-      return recordFromQuantity(Quantum<Vector<Double> >(retval,unit));
+      return recordFromQuantity(Quantum<Vector<double> >(retval,unit));
     };
     casacore::MDirection y = in2.asMDirection();
     /*
@@ -2720,7 +2720,7 @@ measures::posangle(const ::casac::record& m1, const ::casac::record& m2)
   } catch (AipsError(x)) {
     *itsLog << LogIO::SEVERE << "Exception Reports: " << x.getMesg()
 	    << LogIO::POST;
-    return recordFromQuantity(Quantum<Vector<Double> >(retval,unit));
+    return recordFromQuantity(Quantum<Vector<double> >(retval,unit));
   }
 }
 
@@ -2740,13 +2740,13 @@ measures::separation(const ::casac::record& m1, const ::casac::record& m2)
       error += String("Non-measure type m1 in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete p_m1;
-      return recordFromQuantity(Quantum<Vector<Double> >(retval,unit));
+      return recordFromQuantity(Quantum<Vector<double> >(retval,unit));
     }
     delete p_m1;
     if (!in1.isMDirection()) {
       error += "Trying to convert non-direction to direction\n";
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
-      return recordFromQuantity(Quantum<Vector<Double> >(retval,unit));
+      return recordFromQuantity(Quantum<Vector<double> >(retval,unit));
     };
     casacore::MDirection x = in1.asMDirection();
 
@@ -2756,14 +2756,14 @@ measures::separation(const ::casac::record& m1, const ::casac::record& m2)
       error += String("Non-measure type m2 in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete p_m2;
-      return recordFromQuantity(Quantum<Vector<Double> >(retval,unit));
+      return recordFromQuantity(Quantum<Vector<double> >(retval,unit));
     }
     delete p_m2;
 
     if (!in2.isMDirection()) {
       error += "Trying to convert non-direction to direction\n";
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
-      return recordFromQuantity(Quantum<Vector<Double> >(retval,unit));
+      return recordFromQuantity(Quantum<Vector<double> >(retval,unit));
     };
     casacore::MDirection y = in2.asMDirection();
 
@@ -2779,7 +2779,7 @@ measures::separation(const ::casac::record& m1, const ::casac::record& m2)
   } catch (AipsError(x)) {
     *itsLog << LogIO::SEVERE << "Exception Reports: " << x.getMesg()
 	    << LogIO::POST;
-    return recordFromQuantity(Quantum<Vector<Double> >(retval,unit));
+    return recordFromQuantity(Quantum<Vector<double> >(retval,unit));
   }
 }
 
@@ -2808,15 +2808,15 @@ measures::addxvalue(const ::casac::record& a)
       return retval;
     }
 
-    Vector<Quantum<Double> > res =
+    Vector<Quantum<double> > res =
       val.asMeasure().getData()->getXRecordValue();
-    uInt len = res.size();
+    unsigned int len = res.size();
     if (len > 0) {
       Vector<double> arg0(len);
-      for (uInt i=0 ; i < len; i++) {
+      for (unsigned int i=0 ; i < len; i++) {
 	arg0[i]=res[i].getValue();
       } //no support for array of quantity
-      return recordFromQuantity(Quantum<Vector<Double> >(arg0,res[0].getUnit()));
+      return recordFromQuantity(Quantum<Vector<double> >(arg0,res[0].getUnit()));
     }
   } catch (AipsError(x)) {
     *itsLog << LogIO::SEVERE << "Exception Reports: " << x.getMesg() << LogIO::POST;

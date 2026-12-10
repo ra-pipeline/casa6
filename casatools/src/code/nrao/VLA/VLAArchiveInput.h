@@ -182,7 +182,7 @@ public:
   // Reads the next logical record from specified IO source. Returns false if
   // there was a problem assembling the next record ie., it returns the value
   // of the hasData() member function.
-  virtual casacore::Bool read() = 0;
+  virtual bool read() = 0;
 
   // Returns if true if the current record contains data. The current record
   // could be empty for a number of reasons including:
@@ -193,18 +193,18 @@ public:
   // <li> The beginning of a logical record could not be found. This is after
   //      searching 5MB of data.
   // </ul>
-  casacore::Bool hasData() const;
+  bool hasData() const;
 
 protected:
   //# the default constructor initialises the itsRecord data member
   VLAArchiveInput();
 
   //# All reads will be in multiples of this blocksize.
-  static const casacore::uInt BlockSize;
+  static const unsigned int BlockSize;
   //# The size in bytes of the physical record sequence numbers
-  static const casacore::uInt HeaderSize;
+  static const unsigned int HeaderSize;
   //# A Physical casacore::Record can never be bigger than this many blocks.
-  static const casacore::uInt MaxBlocksPerPhysicalRecord;
+  static const unsigned int MaxBlocksPerPhysicalRecord;
 
   //# These objects contains the current logical record. The memory IO object
   //# is used to put the data. It is taken out using the casacore::ByteSinkSource which

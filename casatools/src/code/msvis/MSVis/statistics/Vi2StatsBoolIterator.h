@@ -36,12 +36,12 @@
 namespace casa {
 
 class Vi2StatsBoolIterator final
-	: public Vi2StatsDataIterator<casacore::Int,casacore::Bool> {
+	: public Vi2StatsDataIterator<int,bool> {
 
 public:
-	using Vi2StatsDataIterator<casacore::Int,casacore::Bool>::Vi2StatsDataIterator;
+	using Vi2StatsDataIterator<int,bool>::Vi2StatsDataIterator;
 
-	casacore::Int operator*();
+	int operator*();
 };
 
 } // namespace casa

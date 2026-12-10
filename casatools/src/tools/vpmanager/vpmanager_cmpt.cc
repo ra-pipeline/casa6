@@ -207,8 +207,8 @@ vpmanager::setpbcospoly(const std::string& telescope, const std::string& otherte
     else
       pai=casaQuantity(paincrement);
     casacore::Record rec;
-    casacore::Vector<casacore::Double> const coeffV(coeff);
-    casacore::Vector<casacore::Double> const scaleV(scale);
+    casacore::Vector<double> const coeffV(coeff);
+    casacore::Vector<double> const scaleV(scale);
     VPManager::Instance()->setpbcospoly(String(telescope), String(othertelescope), dopb,
 			 coeffV, scaleV, mr, rf, isthispb, sdir, srf,
 			 dosquint, pai, usesymmetricbeam, rec);
@@ -302,7 +302,7 @@ vpmanager::setpbinvpoly(const std::string& telescope, const std::string& otherte
     else
       pai=casaQuantity(paincrement);
     casacore::Record rec;
-    Vector<Double> const coeffV(coeff);
+    Vector<double> const coeffV(coeff);
     VPManager::Instance()->setpbinvpoly(String(telescope), String(othertelescope), dopb,
 			 coeffV, mr, rf, isthispb, sdir, srf,
 			 dosquint, pai, usesymmetricbeam, rec);
@@ -346,7 +346,7 @@ vpmanager::setpbnumeric(const std::string& telescope, const std::string& otherte
     else
       pai=casaQuantity(paincrement);
     casacore::Record rec;
-    Vector<Double> const vectV(vect);
+    Vector<double> const vectV(vect);
     VPManager::Instance()->setpbnumeric(String(telescope), String(othertelescope), dopb,
 			 vectV, mr, rf, isthispb, sdir, srf,
 			 dosquint, pai, usesymmetricbeam, rec);
@@ -412,7 +412,7 @@ vpmanager::setpbpoly(const std::string& telescope, const std::string& otherteles
     else
       pai=casaQuantity(paincrement);
     casacore::Record rec;
-    Vector<Double> const coeffV(coeff);
+    Vector<double> const coeffV(coeff);
     VPManager::Instance()->setpbpoly(String(telescope), String(othertelescope), dopb,
 		      coeffV, mr, rf, isthispb, sdir, srf,
 		      dosquint, pai, usesymmetricbeam, rec);
@@ -433,7 +433,7 @@ vpmanager::setpbantresptable(const std::string& telescope,
 {
   *itsLog << LogOrigin("vp", "setantresptable");
 
-  Bool rval = VPManager::Instance()->setpbantresptable(telescope, othertelescope, dopb, antresppath);
+  bool rval = VPManager::Instance()->setpbantresptable(telescope, othertelescope, dopb, antresppath);
 
   return rval;
 
@@ -529,7 +529,7 @@ std::vector<std::string> vpmanager::getanttypes(const std::string& telescope,
     RETHROW(x);
   }
   
-  for(uInt i=0; i<antTypes.size(); i++){
+  for(unsigned int i=0; i<antTypes.size(); i++){
     rval.push_back(antTypes(i));
   }
 
@@ -695,7 +695,7 @@ vpmanager::getvps(const std::string& telescope,
     obst.push_back(obstimeend);
     mObsTimeV.resize(2);
 
-    for(uInt i=0; i<2; i++){
+    for(unsigned int i=0; i<2; i++){
       if(casaMEpoch(obst[i], mObsTimeV[i])){
 	nRefs +=1;
       }
@@ -716,7 +716,7 @@ vpmanager::getvps(const std::string& telescope,
     obsf.push_back(maxfreq);
     mFreqV.resize(2);
 
-    for(uInt i=0; i<2; i++){
+    for(unsigned int i=0; i<2; i++){
       if(casaMFrequency(obsf[i], mFreqV[i])){
 	nRefs +=1;
       }
@@ -751,23 +751,23 @@ vpmanager::getvps(const std::string& telescope,
     }
     else{
       casacore::Vector<Record> out_rec_list;
-      casacore::Vector<casacore::Vector<uInt> > beam_index;
+      casacore::Vector<casacore::Vector<unsigned int> > beam_index;
 
       Vector<String> const antennasV(antennas);
       if(VPManager::Instance()->getvps(out_rec_list, beam_index,
 				       telescope, mObsTimeV, mFreqV, antennasV, mObsDir)){
 	if(beam_index.size()>0){
           // translate index into matrix
-	  Matrix<uInt> beamIndex(beam_index.size(), beam_index[0].size(), -1);
-	  for(uInt i=0; i<beam_index.size(); i++){
-	    for(uInt j=0; j<beam_index[i].size(); j++){
+	  Matrix<unsigned int> beamIndex(beam_index.size(), beam_index[0].size(), -1);
+	  for(unsigned int i=0; i<beam_index.size(); i++){
+	    for(unsigned int j=0; j<beam_index[i].size(); j++){
 	      beamIndex(i,j) = beam_index[i][j];
 	    }
 	  }
 	  rec.define("beamindex", beamIndex); 
 
 	  // store the records in the output record
-	  for(uInt i=0; i<out_rec_list.size(); i++){
+	  for(unsigned int i=0; i<out_rec_list.size(); i++){
 	    String bnum = casacore::ValueToString(i);
 	    casacore::TrimInPlace(bnum);
 	    rec.defineRecord(String("uniquebeam_")+bnum, out_rec_list[i]);
@@ -821,7 +821,7 @@ vpmanager::createantresp(const std::string& imdir,
       
     String startTime = toCasaString(starttime);
     casacore::MEpoch theStartTime;
-    Quantum<Double> qt;
+    Quantum<double> qt;
     if (MVTime::read(qt,startTime)) {
       MVEpoch mv(qt);
       theStartTime = casacore::MEpoch(mv, casacore::MEpoch::UTC);
@@ -831,7 +831,7 @@ vpmanager::createantresp(const std::string& imdir,
       return rstat;
     }
 
-    uInt nBands = bandnames.size();
+    unsigned int nBands = bandnames.size();
 
     if((nBands != bandminfreq.size()) || (nBands != bandmaxfreq.size())){
       *itsLog << LogIO::SEVERE << "bandnames, bandminfreq, and bandmaxfreq need to have the same number of elements." 
@@ -841,14 +841,14 @@ vpmanager::createantresp(const std::string& imdir,
       
     Vector<MVFrequency> bandMinFreqV(nBands), bandMaxFreqV(nBands);
 
-    for(uInt i=0; i<nBands; i++){
-      Quantum<Double> freqmin, freqmax;
-      if(!Quantum<Double>::read(freqmin, toCasaString(bandminfreq[i]))){
+    for(unsigned int i=0; i<nBands; i++){
+      Quantum<double> freqmin, freqmax;
+      if(!Quantum<double>::read(freqmin, toCasaString(bandminfreq[i]))){
 	*itsLog << LogIO::SEVERE << "Invalid quantity in bandminfreq " << i << ": " << bandminfreq[i] 
 		<< LogIO::POST;
 	return rstat;
       }
-      if(!Quantum<Double>::read(freqmax, toCasaString(bandmaxfreq[i]))){
+      if(!Quantum<double>::read(freqmax, toCasaString(bandmaxfreq[i]))){
 	*itsLog << LogIO::SEVERE << "Invalid quantity in bandmaxfreq " << i << ": " << bandmaxfreq[i] 
 		<< LogIO::POST;
 	return rstat;
@@ -876,7 +876,7 @@ vpmanager::createantresp(const std::string& imdir,
     Directory imDirD(imDir);
     Vector<String> imNamesV = imDirD.find(Regex("([^_]+_){2}([^_]*_){2}([^_]+_){10}[^_]*_[^_]+"), true, false); // follow symlinks, non-recursive
     
-    uInt nIm = imNamesV.size();
+    unsigned int nIm = imNamesV.size();
 
     *itsLog << LogIO::NORMAL << "Found " << nIm << " response images in directory " << absPathName << LogIO::POST;
 
@@ -909,15 +909,15 @@ vpmanager::createantresp(const std::string& imdir,
     // disect the image file names
 
     Vector<String> obsnameV(nIm);
-    Vector<uInt> beamnumV(nIm);
+    Vector<unsigned int> beamnumV(nIm);
     Vector<String> anttypeV(nIm);
     Vector<String> rectypeV(nIm);
-    Vector<Double> azminV(nIm),aznomV(nIm),azmaxV(nIm),elminV(nIm),elnomV(nIm),elmaxV(nIm),
+    Vector<double> azminV(nIm),aznomV(nIm),azmaxV(nIm),elminV(nIm),elnomV(nIm),elmaxV(nIm),
       freqminV(nIm),freqnomV(nIm),freqmaxV(nIm);
     Vector<String> frequnitV(nIm);
     Vector<String> functypeV(nIm);
 
-    for(uInt i=0; i<nIm; i++){
+    for(unsigned int i=0; i<nIm; i++){
       
       String::size_type pos = 0;
       String::size_type pos2;
@@ -999,21 +999,21 @@ vpmanager::createantresp(const std::string& imdir,
     }
 
     AntennaResponses aR(""); // empty table in memory
-    uInt iRow = 0;
-    Int currBeamId = 0;
+    unsigned int iRow = 0;
+    int currBeamId = 0;
 
-    for(uInt iIm=0; iIm<nIm; iIm++){
+    for(unsigned int iIm=0; iIm<nIm; iIm++){
 
       String currObsName = obsnameV(iIm);
-      uInt currBeamnum = beamnumV(iIm);
+      unsigned int currBeamnum = beamnumV(iIm);
       String currAntType = anttypeV(iIm);
       String currRecType = rectypeV(iIm);
-      Double currAzMin = azminV(iIm);
-      Double currAzNom = aznomV(iIm);
-      Double currAzMax = azmaxV(iIm);
-      Double currElMin = elminV(iIm);
-      Double currElNom = elnomV(iIm);
-      Double currElMax = elmaxV(iIm);
+      double currAzMin = azminV(iIm);
+      double currAzNom = aznomV(iIm);
+      double currAzMax = azmaxV(iIm);
+      double currElMin = elminV(iIm);
+      double currElNom = elnomV(iIm);
+      double currElMax = elmaxV(iIm);
 
       if(iIm>0 && currObsName==obsnameV(iIm)){ // beam id should be unique for a given obsname
 	currBeamId++;
@@ -1030,9 +1030,9 @@ vpmanager::createantresp(const std::string& imdir,
       vector<MVFrequency> maxFreqAV;
       vector<AntennaResponses::FuncTypes> fTypAV;
       vector<String> funcNameAV;
-      vector<uInt> funcChannelAV;
+      vector<unsigned int> funcChannelAV;
       
-      uInt ii=iIm;
+      unsigned int ii=iIm;
       while(ii<nIm &&
 	    currObsName == obsnameV(ii) &&
 	    currBeamnum == beamnumV(ii) &&
@@ -1046,12 +1046,12 @@ vpmanager::createantresp(const std::string& imdir,
 	    currElMax == elmaxV(ii)){
 	
 	// determine band name
-	MVFrequency currFreqMin(Quantum<Double>(freqminV(ii), Unit(frequnitV(ii))));
-	MVFrequency currFreqNom(Quantum<Double>(freqnomV(ii), Unit(frequnitV(ii))));
-	MVFrequency currFreqMax(Quantum<Double>(freqmaxV(ii), Unit(frequnitV(ii))));
+	MVFrequency currFreqMin(Quantum<double>(freqminV(ii), Unit(frequnitV(ii))));
+	MVFrequency currFreqNom(Quantum<double>(freqnomV(ii), Unit(frequnitV(ii))));
+	MVFrequency currFreqMax(Quantum<double>(freqmaxV(ii), Unit(frequnitV(ii))));
 
-	Int iFound = -1;
-	for(uInt i=0; i<nBands; i++){
+	int iFound = -1;
+	for(unsigned int i=0; i<nBands; i++){
 	  if(bandMinFreqV(i).get().getBaseValue() <= currFreqMin.get().getBaseValue() &&
 	     currFreqMin.get().getBaseValue() <= bandMaxFreqV(i).get().getBaseValue() &&
 	     bandMinFreqV(i).get().getBaseValue() <= currFreqNom.get().getBaseValue() &&
@@ -1088,14 +1088,14 @@ vpmanager::createantresp(const std::string& imdir,
       iIm = ii-1; // update global image counter
 
       // sort accumulated vectors by nominal frequency
-      Vector<uInt> sortIndex;
-      uInt nSubBands = bNameAV.size();
+      Vector<unsigned int> sortIndex;
+      unsigned int nSubBands = bNameAV.size();
       Vector<String> sortedBName(nSubBands);
       Vector<MVFrequency> sortedMinFreq(nSubBands);
       Vector<MVFrequency> sortedMaxFreq(nSubBands); 
       Vector<AntennaResponses::FuncTypes> sortedFTyp(nSubBands);
       Vector<String> sortedFuncName(nSubBands); 
-      Vector<uInt> sortedFuncChannel(nSubBands);
+      Vector<unsigned int> sortedFuncChannel(nSubBands);
 
       Vector<MVAngle> rotAngOffset(nSubBands,MVAngle(0.));
 
@@ -1103,7 +1103,7 @@ vpmanager::createantresp(const std::string& imdir,
 
       GenSortIndirect<MVFrequency>::sort(sortIndex, sortedNomFreq);
 
-      for(uInt i=0; i<nSubBands; i++){
+      for(unsigned int i=0; i<nSubBands; i++){
 	sortedBName(i) = bNameAV[sortIndex(i)];
 	sortedMinFreq(i) = minFreqAV[sortIndex(i)];
 	sortedMaxFreq(i) = maxFreqAV[sortIndex(i)]; 
@@ -1187,14 +1187,14 @@ vpmanager::getrespimagename(const std::string& telescope,
     AntennaResponses aR(antRespPath);
 
     String functionImageName;
-    uInt funcChannel;
+    unsigned int funcChannel;
     MFrequency nomFreq;
     AntennaResponses::FuncTypes fType;
     MVAngle rotAngOffset;
 
     String startTime = toCasaString(starttime);
     casacore::MEpoch theStartTime;
-    Quantum<Double> qt;
+    Quantum<double> qt;
     if (MVTime::read(qt,startTime)) {
       MVEpoch mv(qt);
       theStartTime = casacore::MEpoch(mv, casacore::MEpoch::UTC);
@@ -1204,8 +1204,8 @@ vpmanager::getrespimagename(const std::string& telescope,
       return rval;
     }
 
-    Quantum<Double> freqQ;
-    if(!Quantum<Double>::read(freqQ, toCasaString(frequency))){
+    Quantum<double> freqQ;
+    if(!Quantum<double>::read(freqQ, toCasaString(frequency))){
       *itsLog << LogIO::SEVERE << "Invalid quantity in parameter frequency " << frequency 
 	      << LogIO::POST;
       return rval;
@@ -1213,13 +1213,13 @@ vpmanager::getrespimagename(const std::string& telescope,
     MFrequency freqM(freqQ, MFrequency::TOPO);
     AntennaResponses::FuncTypes requFType = AntennaResponses::FuncType(toCasaString(functype));
     String antennaType = String(anttype);
-    Quantum<Double> az, el;
-    if(!Quantum<Double>::read(az, toCasaString(azimuth))){
+    Quantum<double> az, el;
+    if(!Quantum<double>::read(az, toCasaString(azimuth))){
       *itsLog << LogIO::SEVERE << "Invalid quantity in parameter azimuth " << azimuth 
 	      << LogIO::POST;
       return rval;
     }
-    if(!Quantum<Double>::read(el, toCasaString(elevation))){
+    if(!Quantum<double>::read(el, toCasaString(elevation))){
       *itsLog << LogIO::SEVERE << "Invalid quantity in parameter elevation " << elevation 
 	      << LogIO::POST;
       return rval;
@@ -1246,7 +1246,7 @@ vpmanager::getrespimagename(const std::string& telescope,
     }
       
     *itsLog << LogIO::NORMAL << "Found image " << functionImageName << endl
-	    << " of type " << (Int)fType << ". Nominal frequency is " << nomFreq.getValue() 
+	    << " of type " << (int)fType << ". Nominal frequency is " << nomFreq.getValue() 
 	    << " Hz. Use channel " << funcChannel << "." << LogIO::POST;
     rval = functionImageName;
 

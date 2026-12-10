@@ -38,12 +38,12 @@ public:
 
 protected:
 
-    casacore::Bool isCached () const { return cached_p;}
+    bool isCached () const { return cached_p;}
     void setCached () { cached_p = true;}
 
 private:
 
-    casacore::Bool cached_p;
+    bool cached_p;
 };
 
 template <typename T>
@@ -56,7 +56,7 @@ typedef const casacore::Cube<T> & (casa::vi::VisBufferImpl2::* Accessor) () cons
 CachedPlane (Accessor accessor) : accessor_p (accessor) {}
 
 casacore::Matrix<T> &
-getCachedPlane (casa::vi::VisBufferImpl2 * vb, casacore::Int row)
+getCachedPlane (casa::vi::VisBufferImpl2 * vb, int row)
 {
     if (! isCached()){
 
@@ -71,7 +71,7 @@ getCachedPlane (casa::vi::VisBufferImpl2 * vb, casacore::Int row)
 private:
 
     static void
-    referenceMatrix (casacore::Matrix<T> & cache, const casacore::Cube<T> & src, casacore::Int row)
+    referenceMatrix (casacore::Matrix<T> & cache, const casacore::Cube<T> & src, int row)
     {
         casacore::IPosition shape = src.shape ();
         shape.resize (2);
@@ -98,7 +98,7 @@ typedef const casacore::Matrix<T> & (casa::vi::VisBufferImpl2::* Accessor) () co
 CachedColumn (Accessor accessor) : accessor_p (accessor) {}
 
 casacore::Vector<T> &
-getCachedColumn (casa::vi::VisBufferImpl2 * vb, casacore::Int row)
+getCachedColumn (casa::vi::VisBufferImpl2 * vb, int row)
 {
     if (! isCached()){
 
@@ -112,7 +112,7 @@ getCachedColumn (casa::vi::VisBufferImpl2 * vb, casacore::Int row)
 private:
 
     static void
-    referenceVector (casacore::Vector<T> & cache, const casacore::Matrix<T> & src, casacore::Int row)
+    referenceVector (casacore::Vector<T> & cache, const casacore::Matrix<T> & src, int row)
     {
         casacore::IPosition shape = src.shape ();
         shape.resize (1);
@@ -151,101 +151,101 @@ public:
     void copy (Vbi2MsRow * other,
                const VisBufferComponents2 & componentsToCopy);
 
-    casacore::Int antenna1 () const;
-    casacore::Int antenna2 () const;
-    casacore::Int arrayId () const;
-    casacore::Int correlationType () const;
-    casacore::Int dataDescriptionId () const;
-    casacore::Int feed1 () const;
-    casacore::Int feed2 () const;
-    casacore::Int fieldId () const;
-    casacore::Int observationId () const;
-    casacore::Int rowId () const;
-    casacore::Int processorId () const;
-    casacore::Int scanNumber () const;
-    casacore::Int stateId () const;
-    casacore::Double exposure () const;
-    casacore::Double interval () const;
-    casacore::Int spectralWindow () const;
-    casacore::Double time () const;
-    casacore::Double timeCentroid () const;
+    int antenna1 () const;
+    int antenna2 () const;
+    int arrayId () const;
+    int correlationType () const;
+    int dataDescriptionId () const;
+    int feed1 () const;
+    int feed2 () const;
+    int fieldId () const;
+    int observationId () const;
+    int rowId () const;
+    int processorId () const;
+    int scanNumber () const;
+    int stateId () const;
+    double exposure () const;
+    double interval () const;
+    int spectralWindow () const;
+    double time () const;
+    double timeCentroid () const;
 
-    void setAntenna1 (casacore::Int);
-    void setAntenna2 (casacore::Int);
-    void setArrayId (casacore::Int);
-    void setCorrelationType (casacore::Int);
-    void setDataDescriptionId (casacore::Int);
-    void setFeed1 (casacore::Int);
-    void setFeed2 (casacore::Int);
-    void setFieldId (casacore::Int);
-    void setObservationId (casacore::Int);
-    void setProcessorId (casacore::Int);
-    void setRowId (casacore::Int);
-    void setScanNumber (casacore::Int);
-    void setStateId (casacore::Int);
-    void setExposure (casacore::Double);
-    void setInterval (casacore::Double);
-    void setSpectralWindow (casacore::Int);
-    void setTime (casacore::Double);
-    void setTimeCentroid (casacore::Double);
+    void setAntenna1 (int);
+    void setAntenna2 (int);
+    void setArrayId (int);
+    void setCorrelationType (int);
+    void setDataDescriptionId (int);
+    void setFeed1 (int);
+    void setFeed2 (int);
+    void setFieldId (int);
+    void setObservationId (int);
+    void setProcessorId (int);
+    void setRowId (int);
+    void setScanNumber (int);
+    void setStateId (int);
+    void setExposure (double);
+    void setInterval (double);
+    void setSpectralWindow (int);
+    void setTime (double);
+    void setTimeCentroid (double);
 
-    const casacore::Vector<casacore::Double> uvw () const;
-    const casacore::Double & uvw (casacore::Int i) const;
-    void setUvw (const casacore::Vector<casacore::Double> &);
-    void setUvw (casacore::Int i, const casacore::Vector<casacore::Double> &);
+    const casacore::Vector<double> uvw () const;
+    const double & uvw (int i) const;
+    void setUvw (const casacore::Vector<double> &);
+    void setUvw (int i, const casacore::Vector<double> &);
 
-    const casacore::Complex & corrected (casacore::Int correlation, casacore::Int channel) const;
+    const casacore::Complex & corrected (int correlation, int channel) const;
     const casacore::Matrix<casacore::Complex> & corrected () const;
     casacore::Matrix<casacore::Complex> & correctedMutable ();
-    void setCorrected (casacore::Int correlation, casacore::Int channel, const casacore::Complex & value);
+    void setCorrected (int correlation, int channel, const casacore::Complex & value);
     void setCorrected (const casacore::Matrix<casacore::Complex> & value);
 
-    const casacore::Complex & model (casacore::Int correlation, casacore::Int channel) const;
+    const casacore::Complex & model (int correlation, int channel) const;
     const casacore::Matrix<casacore::Complex> & model () const;
     casacore::Matrix<casacore::Complex> & modelMutable ();
-    void setModel(casacore::Int correlation, casacore::Int channel, const casacore::Complex & value);
+    void setModel(int correlation, int channel, const casacore::Complex & value);
     void setModel (const casacore::Matrix<casacore::Complex> & value);
 
-    const casacore::Complex & observed (casacore::Int correlation, casacore::Int channel) const;
+    const casacore::Complex & observed (int correlation, int channel) const;
     const casacore::Matrix<casacore::Complex> & observed () const;
     casacore::Matrix<casacore::Complex> & observedMutable ();
-    void setObserved (casacore::Int correlation, casacore::Int channel, const casacore::Complex & value);
+    void setObserved (int correlation, int channel, const casacore::Complex & value);
     void setObserved (const casacore::Matrix<casacore::Complex> & value);
 
-    const casacore::Float & singleDishData (casacore::Int correlation, casacore::Int channel) const;
-    const casacore::Matrix<casacore::Float> singleDishData () const;
-    casacore::Matrix<casacore::Float> singleDishDataMutable ();
-    void setSingleDishData (casacore::Int correlation, casacore::Int channel, const casacore::Float & value);
-    void setSingleDishData (const casacore::Matrix<casacore::Float> & value);
+    const float & singleDishData (int correlation, int channel) const;
+    const casacore::Matrix<float> singleDishData () const;
+    casacore::Matrix<float> singleDishDataMutable ();
+    void setSingleDishData (int correlation, int channel, const float & value);
+    void setSingleDishData (const casacore::Matrix<float> & value);
 
-    casacore::Float sigma (casacore::Int correlation) const;
-    const casacore::Vector<casacore::Float> & sigma () const;
-    casacore::Vector<casacore::Float> & sigmaMutable () const;
-    void setSigma (casacore::Int correlation, casacore::Float value);
-    void setSigma (const casacore::Vector<casacore::Float> & value);
-    casacore::Float weight (casacore::Int correlation) const;
-    const casacore::Vector<casacore::Float> & weight () const;
-    casacore::Vector<casacore::Float> & weightMutable () const;
-    void setWeight (casacore::Int correlation, casacore::Float value);
-    void setWeight (const casacore::Vector<casacore::Float> & value);
-    casacore::Float weightSpectrum (casacore::Int correlation, casacore::Int channel) const;
-    void setWeightSpectrum (casacore::Int correlation, casacore::Int channel, casacore::Float value);
-    void setWeightSpectrum (const casacore::Matrix<casacore::Float> & value);
-    const casacore::Matrix<casacore::Float> & weightSpectrum () const;
-    casacore::Matrix<casacore::Float> & weightSpectrumMutable () const;
-    casacore::Float sigmaSpectrum (casacore::Int correlation, casacore::Int channel) const;
-    const casacore::Matrix<casacore::Float> & sigmaSpectrum () const;
-    casacore::Matrix<casacore::Float> & sigmaSpectrumMutable () const;
-    void setSigmaSpectrum (casacore::Int correlation, casacore::Int channel, casacore::Float value);
-    void setSigmaSpectrum (const casacore::Matrix<casacore::Float> & value);
+    float sigma (int correlation) const;
+    const casacore::Vector<float> & sigma () const;
+    casacore::Vector<float> & sigmaMutable () const;
+    void setSigma (int correlation, float value);
+    void setSigma (const casacore::Vector<float> & value);
+    float weight (int correlation) const;
+    const casacore::Vector<float> & weight () const;
+    casacore::Vector<float> & weightMutable () const;
+    void setWeight (int correlation, float value);
+    void setWeight (const casacore::Vector<float> & value);
+    float weightSpectrum (int correlation, int channel) const;
+    void setWeightSpectrum (int correlation, int channel, float value);
+    void setWeightSpectrum (const casacore::Matrix<float> & value);
+    const casacore::Matrix<float> & weightSpectrum () const;
+    casacore::Matrix<float> & weightSpectrumMutable () const;
+    float sigmaSpectrum (int correlation, int channel) const;
+    const casacore::Matrix<float> & sigmaSpectrum () const;
+    casacore::Matrix<float> & sigmaSpectrumMutable () const;
+    void setSigmaSpectrum (int correlation, int channel, float value);
+    void setSigmaSpectrum (const casacore::Matrix<float> & value);
 
-    casacore::Bool isRowFlagged () const;
-    const casacore::Matrix<casacore::Bool> & flags () const;
-    void setFlags (const casacore::Matrix<casacore::Bool> & flags);
-    casacore::Bool isFlagged (casacore::Int correlation, casacore::Int channel) const;
+    bool isRowFlagged () const;
+    const casacore::Matrix<bool> & flags () const;
+    void setFlags (const casacore::Matrix<bool> & flags);
+    bool isFlagged (int correlation, int channel) const;
 
-    void setRowFlag (casacore::Bool isFlagged);
-    void setFlags (casacore::Bool isFlagged, casacore::Int correlation, casacore::Int channel);
+    void setRowFlag (bool isFlagged);
+    void setFlags (bool isFlagged, int correlation, int channel);
 
 protected:
 
@@ -256,7 +256,7 @@ protected:
     }
 
     void clearArrayCaches();
-    casacore::Matrix<casacore::Bool> & flagsMutable ();
+    casacore::Matrix<bool> & flagsMutable ();
     vi::VisBufferImpl2 * getVbi () const;
 
 private:
@@ -264,19 +264,19 @@ private:
     void configureArrayCaches(); // called in ctor so do not override
 
     mutable CachedPlane<casacore::Complex> correctedCache_p;
-    mutable CachedPlane<casacore::Bool> flagCache_p;
+    mutable CachedPlane<bool> flagCache_p;
     mutable CachedPlane<casacore::Complex> modelCache_p;
     mutable CachedPlane<casacore::Complex> observedCache_p;
-    mutable CachedColumn<casacore::Float> sigmaCache_p;
-    mutable CachedPlane<casacore::Float> sigmaSpectrumCache_p;
-    mutable CachedColumn<casacore::Float> weightCache_p;
-    mutable CachedPlane<casacore::Float> weightSpectrumCache_p;
+    mutable CachedColumn<float> sigmaCache_p;
+    mutable CachedPlane<float> sigmaSpectrumCache_p;
+    mutable CachedColumn<float> weightCache_p;
+    mutable CachedPlane<float> weightSpectrumCache_p;
 
     std::vector<CachedArrayBase *> arrayCaches_p;
 
 template <typename T, typename U>
 void
-copyIf (casacore::Bool copyThis, Vbi2MsRow * other,
+copyIf (bool copyThis, Vbi2MsRow * other,
                    void (Vbi2MsRow::* setter) (T),
                    U (Vbi2MsRow::* getter) () const);
 

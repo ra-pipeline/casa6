@@ -23,6 +23,7 @@
 #ifndef FlagAgentBase_H_
 #define FlagAgentBase_H_
 
+#include <cstdint>
 #include <map>
 // needed for antennaPairMap, polarizationMap, VisMapper, FlagMapper, etc. which should
 // probably be split from the rather large FlagDataHandler.h
@@ -196,7 +197,7 @@ public:
 		ANTENNA_PAIRS_PREPROCESS_BUFFER
 	};
 
-	FlagAgentBase(FlagDataHandler *dh, casacore::Record config, casacore::uShort iterationApproach, casacore::Bool writePrivateFlagCube = false, casacore::Bool flag = true);
+	FlagAgentBase(FlagDataHandler *dh, casacore::Record config, unsigned short iterationApproach, bool writePrivateFlagCube = false, bool flag = true);
 	virtual ~FlagAgentBase ();
 	static FlagAgentBase *create (FlagDataHandler *dh,casacore::Record config);
 
@@ -215,10 +216,10 @@ public:
 	void setCheckMode(bool enable) {checkFlags_p = enable;}
 
 	// Externally visible configuration
-	casacore::Bool backgroundMode_p;
+	bool backgroundMode_p;
 	casacore::LogIO::Command logLevel_p;
-	casacore::Bool apply_p;
-	casacore::Bool flag_p;
+	bool apply_p;
+	bool flag_p;
 
         // Get a report casacore::Record from the agent, at the end of the run
         // The report returned by getReport() can be of multiple types
@@ -244,33 +245,33 @@ protected:
 	casacore::String sanitizeCorrExpression(casacore::String corrExpression, std::vector<casacore::String> *corrProducts);
 
 	void generateAllIndex();
-	void generateRowsIndex(casacore::uInt nRows);
-	void generateChannelIndex(casacore::uInt nChannels);
-	void generatePolarizationIndex(casacore::uInt nPolarizations);
-	std::vector<casacore::uInt> * generateAntennaPairRowsIndex(casacore::Int antenna1, casacore::Int antenna2);
+	void generateRowsIndex(unsigned int nRows);
+	void generateChannelIndex(unsigned int nChannels);
+	void generatePolarizationIndex(unsigned int nPolarizations);
+	std::vector<unsigned int> * generateAntennaPairRowsIndex(int antenna1, int antenna2);
 
 	// Generate index for all rows
-	void indigen(std::vector<casacore::uInt> &index, casacore::uInt size);
+	void indigen(std::vector<unsigned int> &index, unsigned int size);
 
 	// For checking ids
-	bool find(const casacore::Vector<casacore::Int> &validRange, casacore::Int element);
+	bool find(const casacore::Vector<int> &validRange, int element);
 
 	// For checking ranges
-	bool find(const casacore::Matrix<casacore::Double> &validRange, casacore::Double element);
+	bool find(const casacore::Matrix<double> &validRange, double element);
 
 	// For checking pairs
-	bool find(const casacore::Matrix<casacore::Int> &validPairs, casacore::Int element1, casacore::Int element2);
+	bool find(const casacore::Matrix<int> &validPairs, int element1, int element2);
 
 	// For checking columns
 	bool find(const casacore::Block<int> &columns, int col);
 
 	// Check if a given number is nan (for visibilities,gains and Tsys primarily)
-	bool isNaN(casacore::Double number);
-	bool isNaN(casacore::Float number);
-	bool isZero(casacore::Double number);
-	bool isZero(casacore::Float number);
-	bool isNaNOrZero(casacore::Float number);
-	bool isNaNOrZero(casacore::Double number);
+	bool isNaN(double number);
+	bool isNaN(float number);
+	bool isZero(double number);
+	bool isZero(float number);
+	bool isNaNOrZero(float number);
+	bool isNaNOrZero(double number);
 
 	// Check if buffer has to be processed
 	bool checkIfProcessBuffer();
@@ -294,7 +295,7 @@ protected:
 	void iterateAntennaPairsFlags();
 
 	// Methods to interactively iterate trough list of antenna pairs
-	void processAntennaPair(casacore::Int antenna1,casacore::Int antenna2);
+	void processAntennaPair(int antenna1,int antenna2);
 	virtual void iterateAntennaPairsInteractive(antennaPairMap *antennaPairMap_ptr);
 
 	// Iter-passes method
@@ -302,21 +303,21 @@ protected:
 	virtual void passFinal(const vi::VisBuffer2 &visBuffer);
 
 	// Mapping functions (abs, real, imag, etc.) as requested by Urvashi
-	void setVisibilitiesMap(std::vector<casacore::uInt> *rows,VisMapper *visMap);
-	void setFlagsMap(std::vector<casacore::uInt> *rows, FlagMapper *flagMap);
-	casacore::Bool checkVisExpression(polarizationMap *polMap);
+	void setVisibilitiesMap(std::vector<unsigned int> *rows,VisMapper *visMap);
+	void setFlagsMap(std::vector<unsigned int> *rows, FlagMapper *flagMap);
+	bool checkVisExpression(polarizationMap *polMap);
 
 	// Compute flags for a given visibilities point
-	virtual bool computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &flags, casacore::uInt row);
+	virtual bool computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &flags, unsigned int row);
 
 	// Compute flags for a given visibilities point
-	virtual bool computeInRowFlags(const vi::VisBuffer2 &visBuffer, VisMapper &visibilities,FlagMapper &flags, casacore::uInt row);
+	virtual bool computeInRowFlags(const vi::VisBuffer2 &visBuffer, VisMapper &visibilities,FlagMapper &flags, unsigned int row);
 
 	// Compute flags for a given (time,freq) antenna pair map
-	virtual bool computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer, VisMapper &visibilities,FlagMapper &flags,casacore::Int antenna1,casacore::Int antenna2,std::vector<casacore::uInt> &rows);
+	virtual bool computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer, VisMapper &visibilities,FlagMapper &flags,int antenna1,int antenna2,std::vector<unsigned int> &rows);
 
 	// Compute flags for a given (time,freq) antenna pair map w/o using visibilities
-	virtual bool computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer,FlagMapper &flags,casacore::Int antenna1,casacore::Int antenna2,std::vector<casacore::uInt> &rows);
+	virtual bool computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer,FlagMapper &flags,int antenna1,int antenna2,std::vector<unsigned int> &rows);
 
 	// Common used members that must be accessible to derived classes
 	FlagDataHandler *flagDataHandler_p;
@@ -326,33 +327,33 @@ protected:
 	casacore::String mode_p;
 
 	// Flag counters
-	casacore::uInt64 chunkFlags_p;
-	casacore::uInt64 chunkNaNs_p;
-	casacore::uInt64 tableFlags_p;
-	casacore::uInt64 tableNaNs_p;
-	casacore::uInt64 visBufferFlags_p;
+	std::uint64_t chunkFlags_p;
+	std::uint64_t chunkNaNs_p;
+	std::uint64_t tableFlags_p;
+	std::uint64_t tableNaNs_p;
+	std::uint64_t visBufferFlags_p;
 	bool flagRow_p;
 
 	// Multithreading configuration and agent id
-	casacore::Bool multiThreading_p;
-	casacore::Int nThreads_p;
-	casacore::Int threadId_p;
+	bool multiThreading_p;
+	int nThreads_p;
+	int threadId_p;
 
 	// Running configuration
-	casacore::Bool prepass_p;
+	bool prepass_p;
 
 private:
 	
 	vi::VisBuffer2 *visibilityBuffer_p;
 
 	// casacore::MS-related objects
-	casacore::Cube<casacore::Bool> *commonFlagCube_p;
-	casacore::Cube<casacore::Bool> *originalFlagCube_p;
-	casacore::Cube<casacore::Bool> *privateFlagCube_p;
+	casacore::Cube<bool> *commonFlagCube_p;
+	casacore::Cube<bool> *originalFlagCube_p;
+	casacore::Cube<bool> *privateFlagCube_p;
 
-	casacore::Vector<casacore::Bool> *commonFlagRow_p;
-	casacore::Vector<casacore::Bool> *originalFlagRow_p;
-	casacore::Vector<casacore::Bool> *privateFlagRow_p;
+	casacore::Vector<bool> *commonFlagRow_p;
+	casacore::Vector<bool> *originalFlagRow_p;
+	casacore::Vector<bool> *privateFlagRow_p;
 
 	// Own data selection ranges
 	casacore::String arraySelection_p;
@@ -370,60 +371,60 @@ private:
 	bool filterPols_p;
 	bool filterChannels_p;
 	bool flagAutoCorrelations_p;
-	casacore::Bool antennaNegation_p;
+	bool antennaNegation_p;
 
 	// Own data selection indexes
-	casacore::Vector<casacore::Int> arrayList_p;
-	casacore::Vector<casacore::Int> fieldList_p;
-	casacore::Vector<casacore::Int> scanList_p;
-	casacore::Matrix<casacore::Double> timeList_p;
-	casacore::Vector<casacore::Int> spwList_p;
-	casacore::Matrix<casacore::Int> channelList_p;
-	casacore::Vector<casacore::Int> antenna1List_p;
-	casacore::Vector<casacore::Int> antenna2List_p;
-	casacore::Matrix<casacore::Int> baselineList_p;
-	casacore::Matrix<casacore::Double> uvwList_p;
-	casacore::Bool uvwUnits_p;
-    std::map<casacore::Int, casacore::Vector<casacore::Int> > polarizationList_p;
-	casacore::Vector<casacore::Int> observationList_p;
-	casacore::Vector<casacore::Int> scanIntentList_p;
+	casacore::Vector<int> arrayList_p;
+	casacore::Vector<int> fieldList_p;
+	casacore::Vector<int> scanList_p;
+	casacore::Matrix<double> timeList_p;
+	casacore::Vector<int> spwList_p;
+	casacore::Matrix<int> channelList_p;
+	casacore::Vector<int> antenna1List_p;
+	casacore::Vector<int> antenna2List_p;
+	casacore::Matrix<int> baselineList_p;
+	casacore::Matrix<double> uvwList_p;
+	bool uvwUnits_p;
+    std::map<int, casacore::Vector<int> > polarizationList_p;
+	casacore::Vector<int> observationList_p;
+	casacore::Vector<int> scanIntentList_p;
 
 	// Thread state parameters
-	volatile casacore::Bool terminationRequested_p;
-	volatile casacore::Bool threadTerminated_p;
-	volatile casacore::Bool processing_p;
+	volatile bool terminationRequested_p;
+	volatile bool threadTerminated_p;
+	volatile bool processing_p;
 
 	// casacore::Data source configuration
 	// selection expression to pass to the VisMapper
 	casacore::String expression_p;
-	casacore::uShort dataReference_p;
+	unsigned short dataReference_p;
 
 	// Debugging configuration
-	casacore::Bool profiling_p;
-	casacore::Bool checkFlags_p;
+	bool profiling_p;
+	bool checkFlags_p;
 
 	// Running mode configuration
-	casacore::uShort iterationApproach_p;
+	unsigned short iterationApproach_p;
 
 	// Flagging mode configuration
-	casacore::Bool writePrivateFlagCube_p;
+	bool writePrivateFlagCube_p;
 
 protected:
 	// Lists of elements to process
 	// jagonzal (CAS-4312): We need channelIndex_p available for the Rflag agent,
 	// in order to take into account channel selection for the frequency mapping
-    std::vector<casacore::uInt> rowsIndex_p;
-    std::vector<casacore::uInt> channelIndex_p;
-    std::vector<casacore::uInt> polarizationIndex_p;
+    std::vector<unsigned int> rowsIndex_p;
+    std::vector<unsigned int> channelIndex_p;
+    std::vector<unsigned int> polarizationIndex_p;
 
 	// Needed to be protected for timeavg in clip
     casacore::String dataColumn_p;
 
 	// Pre-averaging parameters
-	casacore::Bool timeavg_p;
-	casacore::Double timebin_p;
-	casacore::Bool channelavg_p;
-	casacore::Vector<casacore::Int> chanbin_p;
+	bool timeavg_p;
+	double timebin_p;
+	bool channelavg_p;
+	casacore::Vector<int> chanbin_p;
 
 
 };

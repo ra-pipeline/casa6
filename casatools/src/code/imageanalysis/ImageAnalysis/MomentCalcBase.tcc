@@ -47,13 +47,13 @@ namespace casa {
 template <class T> MomentCalcBase<T>::~MomentCalcBase() {}
 
 template <class T> void MomentCalcBase<T>::init(
-    casacore::uInt nOutPixelsPerCollapse
+    unsigned int nOutPixelsPerCollapse
 ) {
    AlwaysAssert (nOutPixelsPerCollapse == 1, casacore::AipsError);
 }
 
-template <class T> casacore::uInt MomentCalcBase<T>::allNoise (
-    T& dMean,  const casacore::Vector<T>& data, const casacore::Vector<casacore::Bool>& mask,
+template <class T> unsigned int MomentCalcBase<T>::allNoise (
+    T& dMean,  const casacore::Vector<T>& data, const casacore::Vector<bool>& mask,
     const T peakSNR, const T stdDeviation
 ) const {
     // Try and work out whether this spectrum is all noise
@@ -73,15 +73,15 @@ template <class T> casacore::uInt MomentCalcBase<T>::allNoise (
     dMean = stats.mean;
     // Assume we are continuum subtracted so outside of line mean=0
     const T rat = max(abs(dMin),abs(dMax)) / stdDeviation;
-    casacore::uInt ret = rat < peakSNR ? 1 : 0;
+    unsigned int ret = rat < peakSNR ? 1 : 0;
     return ret;
 }
 
 template <class T>
 void MomentCalcBase<T>::constructorCheck(casacore::Vector<T>& calcMoments, 
-                                         casacore::Vector<casacore::Bool>& calcMomentsMask,
-                                         const casacore::Vector<casacore::Int>& selectMoments,
-                                         const casacore::uInt nLatticeOut) const
+                                         casacore::Vector<bool>& calcMomentsMask,
+                                         const casacore::Vector<int>& selectMoments,
+                                         const unsigned int nLatticeOut) const
  {
 // Number of output lattices must equal the number of moments
 // the user asked to calculate
@@ -106,16 +106,16 @@ void MomentCalcBase<T>::constructorCheck(casacore::Vector<T>& calcMoments,
 
 template <class T>
 void MomentCalcBase<T>::costlyMoments(MomentsBase<T>& iMom,
-                                      casacore::Bool& doMedianI,
-                                      casacore::Bool& doMedianV,
-                                      casacore::Bool& doAbsDev) const
+                                      bool& doMedianI,
+                                      bool& doMedianV,
+                                      bool& doAbsDev) const
 {
    doMedianI = false;
    doMedianV = false;
    doAbsDev = false;
-   using IM = MomentsBase<casacore::Float>;
+   using IM = MomentsBase<float>;
 //
-   for (casacore::uInt i=0; i<iMom.moments_p.nelements(); i++) {
+   for (unsigned int i=0; i<iMom.moments_p.nelements(); i++) {
       if (iMom.moments_p(i) == IM::MEDIAN) doMedianI = true;
       if (iMom.moments_p(i) == IM::MEDIAN_COORDINATE) doMedianV = true;
       if (iMom.moments_p(i) == IM::ABS_MEAN_DEVIATION) doAbsDev = true;
@@ -123,7 +123,7 @@ void MomentCalcBase<T>::costlyMoments(MomentsBase<T>& iMom,
 }
 
 template <class T>
-Bool MomentCalcBase<T>::doFit(const MomentsBase<T>& iMom) const
+bool MomentCalcBase<T>::doFit(const MomentsBase<T>& iMom) const
 {
 // Get it from ImageMoments private data
 
@@ -131,8 +131,8 @@ Bool MomentCalcBase<T>::doFit(const MomentsBase<T>& iMom) const
 }
 
 template <class T>
-void MomentCalcBase<T>::doCoordCalc(casacore::Bool& doCoordProfile,
-                                    casacore::Bool& doCoordRandom,
+void MomentCalcBase<T>::doCoordCalc(bool& doCoordProfile,
+                                    bool& doCoordRandom,
                                     const MomentsBase<T>& iMom) const
 //
 // doCoordProfile - we need the coordinate for each pixel of the profile
@@ -144,9 +144,9 @@ void MomentCalcBase<T>::doCoordCalc(casacore::Bool& doCoordProfile,
 
    doCoordProfile = false;
    doCoordRandom  = false;
-   using IM = MomentsBase<casacore::Float>;
+   using IM = MomentsBase<float>;
 //
-   for (casacore::uInt i=0; i<iMom.moments_p.nelements(); i++) {
+   for (unsigned int i=0; i<iMom.moments_p.nelements(); i++) {
       if (iMom.moments_p(i) == IM::WEIGHTED_MEAN_COORDINATE ||
           iMom.moments_p(i) == IM::WEIGHTED_DISPERSION_COORDINATE) {
          doCoordProfile = true;
@@ -160,11 +160,11 @@ void MomentCalcBase<T>::doCoordCalc(casacore::Bool& doCoordProfile,
 }
 
 template <class T>
-Bool MomentCalcBase<T>::findNextDatum (casacore::uInt& iFound,
-                                       const casacore::uInt& n,
-                                       const casacore::Vector<casacore::Bool>& mask,
-                                       const casacore::uInt& iStart,
-                                       const casacore::Bool& findGood) const
+bool MomentCalcBase<T>::findNextDatum (unsigned int& iFound,
+                                       const unsigned int& n,
+                                       const casacore::Vector<bool>& mask,
+                                       const unsigned int& iStart,
+                                       const bool& findGood) const
 //
 // Find the next good (or bad) point in an array.
 // A good point in the array has a non-zero value.
@@ -179,7 +179,7 @@ Bool MomentCalcBase<T>::findNextDatum (casacore::uInt& iFound,
 //  iFound   Index of found point
 //  casacore::Bool     false if didn't find another valid datum
 {
-   for (casacore::uInt i=iStart; i<n; i++) {
+   for (unsigned int i=iStart; i<n; i++) {
       if ( (findGood && mask(i)) ||
            (!findGood && !mask(i)) ) {
         iFound = i;
@@ -189,10 +189,10 @@ Bool MomentCalcBase<T>::findNextDatum (casacore::uInt& iFound,
    return false;
 }
 
-template <class T> casacore::Bool MomentCalcBase<T>::fitGaussian(
-    casacore::uInt& nFailed, T& peak, T& pos, T& width,
+template <class T> bool MomentCalcBase<T>::fitGaussian(
+    unsigned int& nFailed, T& peak, T& pos, T& width,
     T& level, const casacore::Vector<T>& x, const casacore::Vector<T>& y,
-    const casacore::Vector<casacore::Bool>& mask, const T peakGuess,
+    const casacore::Vector<bool>& mask, const T peakGuess,
     const T posGuess, const T widthGuess,
     const T levelGuess
 ) const {
@@ -200,11 +200,11 @@ template <class T> casacore::Bool MomentCalcBase<T>::fitGaussian(
     // width = fwhm
     // Returns false if fit fails or all masked
     // Select unmasked pixels
-    casacore::uInt j = 0;
+    unsigned int j = 0;
     auto nAll = y.size();
     casacore::Vector<T> xSel(nAll);
     casacore::Vector<T> ySel(nAll);
-    for (casacore::uInt i=0; i<nAll; ++i) {
+    for (unsigned int i=0; i<nAll; ++i) {
         if (mask[i]) {
             xSel[j] = x[i];
             ySel[j] = y[i];
@@ -261,11 +261,11 @@ template <class T> casacore::Bool MomentCalcBase<T>::fitGaussian(
 }
 
 template <class T>
-Bool MomentCalcBase<T>::getAutoGaussianFit (casacore::uInt& nFailed,
+bool MomentCalcBase<T>::getAutoGaussianFit (unsigned int& nFailed,
                                             casacore::Vector<T>& gaussPars,
                                             const casacore::Vector<T>& x,
                                             const casacore::Vector<T>& y,
-                                            const casacore::Vector<casacore::Bool>& mask,
+                                            const casacore::Vector<bool>& mask,
                                             const T peakSNR,
                                             const T stdDeviation
                                             ) const
@@ -292,7 +292,7 @@ Bool MomentCalcBase<T>::getAutoGaussianFit (casacore::uInt& nFailed,
 // Return straight away if all masked
    
    T dMean;
-   casacore::uInt iNoise = this->allNoise(dMean, y, mask, peakSNR, stdDeviation);
+   unsigned int iNoise = this->allNoise(dMean, y, mask, peakSNR, stdDeviation);
    if (iNoise == 2) return false;
  
    if (iNoise==1) {
@@ -324,9 +324,9 @@ Bool MomentCalcBase<T>::getAutoGaussianFit (casacore::uInt& nFailed,
    return true;
 }
 
-template <class T> casacore::Bool MomentCalcBase<T>::getAutoGaussianGuess (
+template <class T> bool MomentCalcBase<T>::getAutoGaussianGuess (
     T& peakGuess, T& posGuess, T& widthGuess, T& levelGuess,
-    const casacore::Vector<T>& x, const casacore::Vector<T>& y, const casacore::Vector<casacore::Bool>& mask
+    const casacore::Vector<T>& x, const casacore::Vector<T>& y, const casacore::Vector<bool>& mask
 ) const {
     // Make a wild stab in the dark as to what the Gaussian
     // parameters of this spectrum might be
@@ -349,10 +349,10 @@ template <class T> casacore::Bool MomentCalcBase<T>::getAutoGaussianGuess (
 }
 
 template <class T>
-void MomentCalcBase<T>::lineSegments (casacore::uInt& nSeg,
-                                      casacore::Vector<casacore::uInt>& start, 
-                                      casacore::Vector<casacore::uInt>& nPts,
-                                      const casacore::Vector<casacore::Bool>& mask) const
+void MomentCalcBase<T>::lineSegments (unsigned int& nSeg,
+                                      casacore::Vector<unsigned int>& start, 
+                                      casacore::Vector<unsigned int>& nPts,
+                                      const casacore::Vector<bool>& mask) const
 //
 // Examine an array and determine how many segments
 // of good points it consists of.    A good point
@@ -366,14 +366,14 @@ void MomentCalcBase<T>::lineSegments (casacore::uInt& nSeg,
 //   nPts  Number of points in segment
 //
 { 
-   casacore::Bool finish = false;
+   bool finish = false;
    nSeg = 0;
-   casacore::uInt iGood, iBad;
-   const casacore::uInt n = mask.nelements();
+   unsigned int iGood, iBad;
+   const unsigned int n = mask.nelements();
    start.resize(n);
    nPts.resize(n);
  
-   for (casacore::uInt i=0; !finish;) {
+   for (unsigned int i=0; !finish;) {
       if (!findNextDatum (iGood, n, mask, i, true)) {
          finish = true;
       } else {
@@ -394,7 +394,7 @@ void MomentCalcBase<T>::lineSegments (casacore::uInt& nSeg,
 }
 
 template <class T>
-Int& MomentCalcBase<T>::momentAxis(MomentsBase<T>& iMom) const
+int& MomentCalcBase<T>::momentAxis(MomentsBase<T>& iMom) const
 {
    return iMom.momentAxis_p;
 }
@@ -405,7 +405,7 @@ String MomentCalcBase<T>::momentAxisName(const casacore::CoordinateSystem& cSys,
 {
 // Return the name of the moment/profile axis
 
-   casacore::Int worldMomentAxis = cSys.pixelAxisToWorldAxis(iMom.momentAxis_p);
+   int worldMomentAxis = cSys.pixelAxisToWorldAxis(iMom.momentAxis_p);
    return cSys.worldAxisNames()(worldMomentAxis);
 }
 
@@ -420,8 +420,8 @@ T& MomentCalcBase<T>::peakSNR(MomentsBase<T>& iMom) const
 
 template <class T>
 void MomentCalcBase<T>::selectRange(casacore::Vector<T>& pixelRange,
-                                    casacore::Bool& doInclude,
-                                    casacore::Bool& doExclude, 
+                                    bool& doInclude,
+                                    bool& doExclude, 
                                     MomentsBase<T>& iMom) const
 {
 // Get it from ImageMoments private data
@@ -433,16 +433,16 @@ void MomentCalcBase<T>::selectRange(casacore::Vector<T>& pixelRange,
 
 
 template <class T>
-Vector<casacore::Int> MomentCalcBase<T>::selectMoments(MomentsBase<T>& iMom) const
+Vector<int> MomentCalcBase<T>::selectMoments(MomentsBase<T>& iMom) const
 //
 // Fill the moment selection vector according to what the user requests
 //
 {
-   using IM = MomentsBase<casacore::Float>;
-   casacore::Vector<casacore::Int> sel(IM::NMOMENTS);
+   using IM = MomentsBase<float>;
+   casacore::Vector<int> sel(IM::NMOMENTS);
 
-   casacore::uInt j = 0;
-   for (casacore::uInt i=0; i<iMom.moments_p.nelements(); i++) {
+   unsigned int j = 0;
+   for (unsigned int i=0; i<iMom.moments_p.nelements(); i++) {
       if (iMom.moments_p(i) == IM::AVERAGE) {
          sel(j++) = IM::AVERAGE;
       } else if (iMom.moments_p(i) == IM::INTEGRATED) {
@@ -497,14 +497,14 @@ void MomentCalcBase<T>::setCoordinateSystem (casacore::CoordinateSystem& cSys,
 
 template <class T>
 void MomentCalcBase<T>::setUpCoords (const MomentsBase<T>& iMom,
-                                     casacore::Vector<casacore::Double>& pixelIn,
-                                     casacore::Vector<casacore::Double>& worldOut,
-                                     casacore::Vector<casacore::Double>& sepWorldCoord,
+                                     casacore::Vector<double>& pixelIn,
+                                     casacore::Vector<double>& worldOut,
+                                     casacore::Vector<double>& sepWorldCoord,
                                      casacore::LogIO& os, 
-                                     casacore::Double& integratedScaleFactor,
+                                     double& integratedScaleFactor,
                                      const casacore::CoordinateSystem& cSys,
-                                     casacore::Bool doCoordProfile, 
-                                     casacore::Bool doCoordRandom) const
+                                     bool doCoordProfile, 
+                                     bool doCoordRandom) const
 // 
 // casacore::Input:
 // doCoordProfile - we need the coordinate for each pixel of the profile
@@ -520,11 +520,11 @@ void MomentCalcBase<T>::setUpCoords (const MomentsBase<T>& iMom,
 
 // Do we need the scale factor for the integrated moment
 
-   casacore::Int axis =  iMom.momentAxis_p;
-   casacore::Bool doIntScaleFactor = false;
+   int axis =  iMom.momentAxis_p;
+   bool doIntScaleFactor = false;
    integratedScaleFactor = 1.0;
-   for (casacore::uInt i=0; i<iMom.moments_p.nelements(); i++) {
-      if (iMom.moments_p(i) == MomentsBase<casacore::Float>::INTEGRATED) {
+   for (unsigned int i=0; i<iMom.moments_p.nelements(); i++) {
+      if (iMom.moments_p(i) == MomentsBase<float>::INTEGRATED) {
          doIntScaleFactor = true;
          break;
       }
@@ -541,26 +541,26 @@ void MomentCalcBase<T>::setUpCoords (const MomentsBase<T>& iMom,
 
 // Find the coordinate for the moment axis
    
-   casacore::Int coordinate, axisInCoordinate;
+   int coordinate, axisInCoordinate;
    cSys.findPixelAxis(coordinate, axisInCoordinate, axis);  
   
 // Find out whether this coordinate is separable or not
   
-   casacore::Int nPixelAxes = cSys.coordinate(coordinate).nPixelAxes();
-   casacore::Int nWorldAxes = cSys.coordinate(coordinate).nWorldAxes();
+   int nPixelAxes = cSys.coordinate(coordinate).nPixelAxes();
+   int nWorldAxes = cSys.coordinate(coordinate).nWorldAxes();
 
 // Precompute the profile coordinates if it is separable and needed
 // The Integrated moment scale factor is worked out here as well so the 
 // logic is a bit contorted
 
-   casacore::Bool doneIntScale = false;      
+   bool doneIntScale = false;      
    if (nPixelAxes == 1 && nWorldAxes == 1) {
       pixelIn = cSys_p.referencePixel();
 //
-      casacore::Vector<casacore::Double> frequency(iMom.getShape()(axis));
+      casacore::Vector<double> frequency(iMom.getShape()(axis));
       if (doCoordProfile) {
-         for (casacore::uInt i=0; i<frequency.nelements(); i++) {
-            frequency(i) = getMomentCoord(iMom, pixelIn, worldOut, casacore::Double(i));
+         for (unsigned int i=0; i<frequency.nelements(); i++) {
+            frequency(i) = getMomentCoord(iMom, pixelIn, worldOut, double(i));
          }
       }
 
@@ -585,9 +585,9 @@ void MomentCalcBase<T>::setUpCoords (const MomentsBase<T>& iMom,
 // Find increment in world units at reference pixel if needed
 
          if (doIntScaleFactor) {
-            casacore::Quantum<casacore::Double> vel0, vel1;
-            casacore::Double pix0 = sc0.referencePixel()(0) - 0.5;
-            casacore::Double pix1 = sc0.referencePixel()(0) + 0.5;
+            casacore::Quantum<double> vel0, vel1;
+            double pix0 = sc0.referencePixel()(0) - 0.5;
+            double pix1 = sc0.referencePixel()(0) + 0.5;
             sc0.pixelToVelocity (vel0, pix0);
             sc0.pixelToVelocity (vel1, pix1);
             integratedScaleFactor = abs(vel1.getValue() - vel0.getValue());
@@ -607,7 +607,7 @@ void MomentCalcBase<T>::setUpCoords (const MomentsBase<T>& iMom,
 // axis is non-separable
 
       const casacore::Coordinate& c = cSys.coordinate(coordinate);
-      casacore::Double inc = c.increment()(axisInCoordinate);
+      double inc = c.increment()(axisInCoordinate);
       integratedScaleFactor = abs(inc*inc);
       doneIntScale = true;
    }
@@ -624,14 +624,14 @@ template<class T>
 void MomentCalcBase<T>::setCalcMoments
                        (const MomentsBase<T>& iMom,
                         casacore::Vector<T>& calcMoments,
-                        casacore::Vector<casacore::Bool>& calcMomentsMask,
-                        casacore::Vector<casacore::Double>& pixelIn,
-                        casacore::Vector<casacore::Double>& worldOut,
-                        casacore::Bool doCoord,
-                        casacore::Double integratedScaleFactor,
+                        casacore::Vector<bool>& calcMomentsMask,
+                        casacore::Vector<double>& pixelIn,
+                        casacore::Vector<double>& worldOut,
+                        bool doCoord,
+                        double integratedScaleFactor,
                         T dMedian,
                         T vMedian,
-                        casacore::Int nPts,
+                        int nPts,
                         typename casacore::NumericTraits<T>::PrecisionType s0,
                         typename casacore::NumericTraits<T>::PrecisionType s1,
                         typename casacore::NumericTraits<T>::PrecisionType s2,
@@ -639,8 +639,8 @@ void MomentCalcBase<T>::setCalcMoments
                         typename casacore::NumericTraits<T>::PrecisionType sumAbsDev,
                         T dMin,
                         T dMax,
-                        casacore::Int iMin,
-                        casacore::Int iMax) const
+                        int iMin,
+                        int iMax) const
 //
 // Fill the moments vector
 //
@@ -654,7 +654,7 @@ void MomentCalcBase<T>::setCalcMoments
 // Despite being our friend, we cannot refer to the
 // enum values as just, say, "AVERAGE"
      
-   using IM = MomentsBase<casacore::Float>;
+   using IM = MomentsBase<float>;
            
 // Normalize and fill moments
 
@@ -683,7 +683,7 @@ void MomentCalcBase<T>::setCalcMoments
 
 // Standard deviation about mean of I
                  
-   if (nPts>1 && casacore::Float((s0Sq - s0*s0/nPts)/(nPts-1)) > 0) {
+   if (nPts>1 && float((s0Sq - s0*s0/nPts)/(nPts-1)) > 0) {
       calcMoments(IM::STANDARD_DEVIATION) = sqrt((s0Sq - s0*s0/nPts)/(nPts-1));
    } else {
       calcMoments(IM::STANDARD_DEVIATION) = 0;
@@ -706,11 +706,11 @@ void MomentCalcBase<T>::setCalcMoments
 
    if (doCoord) {
       calcMoments(IM::MAXIMUM_COORDINATE) = getMomentCoord(
-    		  iMom, pixelIn, worldOut, casacore::Double(iMax),
+    		  iMom, pixelIn, worldOut, double(iMax),
     		  iMom.convertToVelocity_p
       );
       calcMoments(IM::MINIMUM_COORDINATE) = getMomentCoord(
-    		  iMom, pixelIn, worldOut, casacore::Double(iMin),
+    		  iMom, pixelIn, worldOut, double(iMin),
     		  iMom.convertToVelocity_p
       );
    } else {

@@ -60,9 +60,9 @@ namespace casa{
     freqNdxMapsReady_p = other.freqNdxMapsReady_p;
 
     freqNdxMap_p.assign(other.freqNdxMap_p);
-    for(uInt i=0;i<freqNdxMap_p.nelements();i++) freqNdxMap_p[i].assign(other.freqNdxMap_p[i]);
+    for(unsigned int i=0;i<freqNdxMap_p.nelements();i++) freqNdxMap_p[i].assign(other.freqNdxMap_p[i]);
     conjFreqNdxMap_p.assign(other.conjFreqNdxMap_p);
-    for(uInt i=0;i<conjFreqNdxMap_p.nelements();i++) conjFreqNdxMap_p[i].assign(other.conjFreqNdxMap_p[i]);
+    for(unsigned int i=0;i<conjFreqNdxMap_p.nelements();i++) conjFreqNdxMap_p[i].assign(other.conjFreqNdxMap_p[i]);
     cfCacheDirName_p = other.cfCacheDirName_p;
   }
   //---------------------------------------------------------------
@@ -82,9 +82,9 @@ namespace casa{
   void CFBuffer::allocCells(const Cube<std::shared_ptr<CFCell> >& cells)
   {
     IPosition shp(cells.shape());
-    for (Int i=0;i < shp[0]; i++)
-      for (Int j=0; j < shp[1]; j++)
-	for (Int k=0; k < shp[2]; k++)
+    for (int i=0;i < shp[0]; i++)
+      for (int j=0; j < shp[1]; j++)
+	for (int k=0; k < shp[2]; k++)
 	  {
 	    cfCells_p(i,j,k) = cells(i,j,k)->clone();
 	  }
@@ -92,10 +92,10 @@ namespace casa{
   //---------------------------------------------------------------
   //
   //  template<class T> Int CFBuffer<T>
-  Int CFBuffer::noOfMuellerElements(const PolMapType& muellerElements)
+  int CFBuffer::noOfMuellerElements(const PolMapType& muellerElements)
   {
-    Int n=0,nrows = muellerElements.nelements();
-    for (Int i=0;i<nrows;i++)
+    int n=0,nrows = muellerElements.nelements();
+    for (int i=0;i<nrows;i++)
       n+=muellerElements(i).nelements();
     return n;
     // Int n=0;
@@ -110,9 +110,9 @@ namespace casa{
    void CFBuffer::clear()
   {
     IPosition shp(cfCells_p.shape());
-    for (Int i=0;i < shp[0]; i++)
-      for (Int j=0; j < shp[1]; j++)
-	for (Int k=0; k < shp[2]; k++)
+    for (int i=0;i < shp[0]; i++)
+      for (int j=0; j < shp[1]; j++)
+	for (int k=0; k < shp[2]; k++)
 	  {
 	    cfCells_p(i,j,k)->clear();
 	  }
@@ -121,9 +121,9 @@ namespace casa{
   //---------------------------------------------------------------
   //
   //  template<class T>  void CFBuffer<T>
-  void CFBuffer::resize(const Double& wIncr, const Double& freqIncr,
-			const Vector<Double>& wValues, 
-			const Vector<Double>& freqValues,
+  void CFBuffer::resize(const double& wIncr, const double& freqIncr,
+			const Vector<double>& wValues, 
+			const Vector<double>& freqValues,
 			const PolMapType& muellerElements,
 			const PolMapType& muellerElementsIndex,
 			const PolMapType& conjMuellerElements,
@@ -153,12 +153,12 @@ namespace casa{
     // pointer.
     cfCells_p.resize(nChan_p, nW_p, nPol_p, true);
 
-    for (uInt i=0;i<cfCells_p.shape()(0);i++)      // nChan_p
-      for (uInt j=0;j<cfCells_p.shape()(1);j++)    // nW_p
+    for (unsigned int i=0;i<cfCells_p.shape()(0);i++)      // nChan_p
+      for (unsigned int j=0;j<cfCells_p.shape()(1);j++)    // nW_p
 	{
-	  Int k=0;                                 // nPol_p
-	  for(uInt prow=0;prow<muellerElements_p.nelements();prow++)
-	    for(uInt pcol=0;pcol<muellerElements_p(prow).nelements();pcol++)
+	  int k=0;                                 // nPol_p
+	  for(unsigned int prow=0;prow<muellerElements_p.nelements();prow++)
+	    for(unsigned int pcol=0;pcol<muellerElements_p(prow).nelements();pcol++)
 	      {
 		if ((cfCells_p(i,j,k) == nullptr)) cfCells_p(i,j,k).reset(new CFCell);
 		if ((cfCells_p(i,j,k)->storage_p == nullptr)) cfCells_p(i,j,k)->storage_p.reset(new Array<TT>);
@@ -193,10 +193,10 @@ namespace casa{
   //---------------------------------------------------------------
   //
   //  template <class T>  void CFBuffer<T>
-  RigidVector<Int, 3> CFBuffer::setParams(const Int& inu, const Int& iw, const Int& ipx, const Int& ipy,
-					  const Double& freqValue,
-					  const Double& wValue,
-					  const Int& muellerElement,
+  RigidVector<int, 3> CFBuffer::setParams(const int& inu, const int& iw, const int& ipx, const int& ipy,
+					  const double& freqValue,
+					  const double& wValue,
+					  const int& muellerElement,
 					  CoordinateSystem& cs,
 					  const TableRecord& miscInfo)
   {
@@ -214,32 +214,32 @@ namespace casa{
     // are using AWProjection where it is really need it and not for
     // using it as a replacement for rotatially symmetric stuff.  So
     // by default, the CFs are assumed to be rotationally asymmetric.
-    bool isRotationallySymmetric=True; 
+    bool isRotationallySymmetric=true; 
     
     if (miscInfo.isDefined("OpCode"))
 	miscInfo.get("OpCode",isRotationallySymmetric);
 
-    RigidVector<Int,3> ndx=setParams(inu, iw, ipx, ipy, freqValue, bandName, wValue, muellerElement, cs,
+    RigidVector<int,3> ndx=setParams(inu, iw, ipx, ipy, freqValue, bandName, wValue, muellerElement, cs,
 				     sampling, xSupport, ySupport, fileName, conjFreq, conjPoln, telescopeName,
 				     diameter);
     cfCells_p(ndx(0),ndx(1),ndx(2))->isRotationallySymmetric_p = isRotationallySymmetric;
     return ndx;
   }
-  RigidVector<Int, 3> CFBuffer::setParams(const Int& inu, const Int& iw, const Int& /*ipx*/, const Int& /*ipy*/,
-					  const Double& freqValue,
+  RigidVector<int, 3> CFBuffer::setParams(const int& inu, const int& iw, const int& /*ipx*/, const int& /*ipy*/,
+					  const double& freqValue,
 					  const String& bandName,
-					  const Double& wValue,
-					  const Int& muellerElement,
+					  const double& wValue,
+					  const int& muellerElement,
 					  CoordinateSystem& cs,
-					  Float& sampling,
-					  Int& xSupport, Int& ySupport, 
+					  float& sampling,
+					  int& xSupport, int& ySupport, 
 					  const String& fileName,
-					  const Double& conjFreq,
-					  const Int& conjPoln,
+					  const double& conjFreq,
+					  const int& conjPoln,
 					  const String& telescopeName,
-					  const Float& diameter)
+					  const float& diameter)
   {
-    RigidVector<Int,3> ndx=getIndex(freqValue, wValue, muellerElement);
+    RigidVector<int,3> ndx=getIndex(freqValue, wValue, muellerElement);
     ndx(0)=inu; ndx(1)=iw;//ndx(2) = muellerElements_p(ipx)(ipy);
     cfCells_p(ndx(0),ndx(1),ndx(2))->sampling_p = sampling;
     cfCells_p(ndx(0),ndx(1),ndx(2))->xSupport_p = xSupport;
@@ -253,9 +253,9 @@ namespace casa{
     cfCells_p(ndx(0),ndx(1),ndx(2))->diameter_p = diameter;//25.0;
     if (bandName != "") cfCells_p(ndx(0),ndx(1),ndx(2))->bandName_p = bandName;
 
-    Int index=cs.findCoordinate(Coordinate::SPECTRAL);
+    int index=cs.findCoordinate(Coordinate::SPECTRAL);
     SpectralCoordinate spCS = cs.spectralCoordinate(index);
-    Vector<Double> val; val.resize(1);val(0)=freqValues_p(ndx(0));
+    Vector<double> val; val.resize(1);val(0)=freqValues_p(ndx(0));
     spCS.setReferenceValue(val);
     //val.resize();
     //val = spCS.increment();
@@ -274,19 +274,19 @@ namespace casa{
   //
   //---------------------------------------------------------------
   //
-  void CFBuffer::setPA(Float& pa)
+  void CFBuffer::setPA(float& pa)
   {
-    RigidVector<Int,3> ndx(-1);
-    Int nF=cfCells_p.shape()(0), nW=cfCells_p.shape()(1), nM=cfCells_p.shape()(2);
-    for (Int i=0; i<nF; i++)
-      for(Int j=0; j<nW; j++)
-	for(Int k=0; k<nM; k++)
+    RigidVector<int,3> ndx(-1);
+    int nF=cfCells_p.shape()(0), nW=cfCells_p.shape()(1), nM=cfCells_p.shape()(2);
+    for (int i=0; i<nF; i++)
+      for(int j=0; j<nW; j++)
+	for(int k=0; k<nM; k++)
 	  cfCells_p(i,j,k)->pa_p=Quantity(pa,"deg");
   }
 
-  void CFBuffer::setParams(Int& /*nx*/, Int& /*ny*/, CoordinateSystem& /*cs*/, Float& /*sampling*/, 
-			   Int& /*xSupport*/, Int& /*ySupport*/, const Double& /*freqValue*/, 
-			   const Double& /*wValue*/, const Int& /*muellerElement*/,
+  void CFBuffer::setParams(int& /*nx*/, int& /*ny*/, CoordinateSystem& /*cs*/, float& /*sampling*/, 
+			   int& /*xSupport*/, int& /*ySupport*/, const double& /*freqValue*/, 
+			   const double& /*wValue*/, const int& /*muellerElement*/,
 			   const String& /*fileName*/)
   {
     /*
@@ -305,7 +305,7 @@ namespace casa{
   //---------------------------------------------------------------
   //
   //  template<class T>  Array<T>& CFBuffer<T>::
-  CFCell& CFBuffer::getCFCell(const Int& i, const Int& j, const Int& k)
+  CFCell& CFBuffer::getCFCell(const int& i, const int& j, const int& k)
   {
     return *cfCells_p(i,j,k); // Nfreq x Nw x Nmueller
   }
@@ -313,18 +313,18 @@ namespace casa{
   //---------------------------------------------------------------
   //
   //  template <class T>  Array<T>& CFBuffer<T>
-  CFCell& CFBuffer::getCFCell(const Double& freqVal, 
-			     const Double& wValue, 
-			     const Int& muellerElement) // muellerElement: (i,j) of the Mueller Matrix
+  CFCell& CFBuffer::getCFCell(const double& freqVal, 
+			     const double& wValue, 
+			     const int& muellerElement) // muellerElement: (i,j) of the Mueller Matrix
   {
-    RigidVector<Int,3> ndx=getIndex(freqVal, wValue, muellerElement);
+    RigidVector<int,3> ndx=getIndex(freqVal, wValue, muellerElement);
     return getCFCell(ndx(0), ndx(1),ndx(2));
   }
   //
   //---------------------------------------------------------------
   //
   //  template<class T>  Array<T>& CFBuffer<T>::
-  std::shared_ptr<CFCell>& CFBuffer::getCFCellPtr(const Int& i/*FreqNdx*/, const Int& j/*WNdx*/, const Int& k/*MuellerNdx*/)
+  std::shared_ptr<CFCell>& CFBuffer::getCFCellPtr(const int& i/*FreqNdx*/, const int& j/*WNdx*/, const int& k/*MuellerNdx*/)
   {
     // IPosition shp=cfCells_p.shape();
     // if (cfHitsStats.shape().product()==0)
@@ -350,11 +350,11 @@ namespace casa{
   //---------------------------------------------------------------
   //
   //  template <class T>  Array<T>& CFBuffer<T>
-  std::shared_ptr<CFCell>& CFBuffer::getCFCellPtr(const Double& freqVal,
-					     const Double& wValue, 
-					     const Int & muellerElement)
+  std::shared_ptr<CFCell>& CFBuffer::getCFCellPtr(const double& freqVal,
+					     const double& wValue, 
+					     const int & muellerElement)
   {
-    RigidVector<Int,3> ndx=getIndex(freqVal, wValue, muellerElement);
+    RigidVector<int,3> ndx=getIndex(freqVal, wValue, muellerElement);
     return cfCells_p(ndx(0), ndx(1),ndx(2));
   }
   //
@@ -362,13 +362,13 @@ namespace casa{
   //
   //  template<class T>  Vector<Int>& CFBuffer<T>
   // This should be made more efficient with binary search.
-  RigidVector<Int,3> CFBuffer::getIndex(const Double& freqValue, 
-					const Double& wValue, 
-					const Int& muellerElement)
+  RigidVector<int,3> CFBuffer::getIndex(const double& freqValue, 
+					const double& wValue, 
+					const int& muellerElement)
   {
-    RigidVector<Int,3> ndx(-1);
-    Int nF=cfCells_p.shape()(0), nW=cfCells_p.shape()(1), nM=cfCells_p.shape()(2);
-    Int i,j,k;
+    RigidVector<int,3> ndx(-1);
+    int nF=cfCells_p.shape()(0), nW=cfCells_p.shape()(1), nM=cfCells_p.shape()(2);
+    int i,j,k;
     //UNUSED: Int di;
 
     // Double dfMin=0;di=0;
@@ -415,34 +415,34 @@ namespace casa{
   //
   //---------------------------------------------------------------
   //
-  void CFBuffer::getParams(CoordinateSystem& cs, Float& sampling, 
-			   Int& xSupport, Int& ySupport, 
+  void CFBuffer::getParams(CoordinateSystem& cs, float& sampling, 
+			   int& xSupport, int& ySupport, 
 			   String& bandName,
-			   const Double& freqVal, const Double& wValue, 
-			   const Int& muellerElement)
+			   const double& freqVal, const double& wValue, 
+			   const int& muellerElement)
   {
-    RigidVector<Int,3> ndx=getIndex(freqVal, wValue, muellerElement);
+    RigidVector<int,3> ndx=getIndex(freqVal, wValue, muellerElement);
     getParams(cs, sampling, xSupport, ySupport, bandName, ndx(0), ndx(1), ndx(2));
   }
   //
   //---------------------------------------------------------------
   //
-  Double CFBuffer::nearest(Bool& found, const Double& val,
-			   const Vector<Double>& valList,
-			   const Double& /*incr*/)
+  double CFBuffer::nearest(bool& found, const double& val,
+			   const Vector<double>& valList,
+			   const double& /*incr*/)
   {
-    Int n=valList.nelements();
+    int n=valList.nelements();
     if (n==1) {found=true;return valList[0];}
-    Int where = binarySearch(found, valList, val, n);
+    int where = binarySearch(found, valList, val, n);
     if (found) return valList(where);
     else return -1.0;
   }
   //
   //---------------------------------------------------------------
   //
-  Int CFBuffer::nearestNdx(const Double& val,
-			   const Vector<Double>& /*valList*/,
-			   const Double& incr)
+  int CFBuffer::nearestNdx(const double& val,
+			   const Vector<double>& /*valList*/,
+			   const double& incr)
   {
     return SynthesisUtils::nint(incr*val);
 
@@ -465,9 +465,9 @@ namespace casa{
     if (Mesg != NULL) os << Mesg << endl;
     os << "---------------------------------------------------------" << endl
        << "Shapes: " << cfCells_p.shape() << endl;
-    for (Int i=0;i<cfCells_p.shape()(0);i++)
-      for (Int j=0;j<cfCells_p.shape()(1);j++)
-	for (Int k=0;k<cfCells_p.shape()(2);k++)
+    for (int i=0;i<cfCells_p.shape()(0);i++)
+      for (int j=0;j<cfCells_p.shape()(1);j++)
+	for (int k=0;k<cfCells_p.shape()(2);k++)
 	  {
 	    os << "CFCell["<<i<<","<<j<<","<<k<<"]:" << endl;
 	    cfCells_p(i,j,k)->show(Mesg, os);
@@ -478,9 +478,9 @@ namespace casa{
 
   void CFBuffer::makePersistent(const char *dir, const char *cfName)
   {
-    for (Int i=0;i<cfCells_p.shape()(0);i++)
-      for (Int j=0;j<cfCells_p.shape()(1);j++)
-	for (Int k=0;k<cfCells_p.shape()(2);k++)
+    for (int i=0;i<cfCells_p.shape()(0);i++)
+      for (int j=0;j<cfCells_p.shape()(1);j++)
+	for (int k=0;k<cfCells_p.shape()(2);k++)
 	  {
 	    std::ostringstream name;
 	    name << String(cfName) << "_CF_" << i << "_" << j << "_" << k << ".im";
@@ -493,9 +493,9 @@ namespace casa{
 	  }
   }
 
-  Int CFBuffer::nearestFreqNdx(const Double& freqVal) 
+  int CFBuffer::nearestFreqNdx(const double& freqVal) 
   {
-    Int index;
+    int index;
     SynthesisUtils::nearestValue(freqValues_p, freqVal, index);
     return index;
     // // The algorithm below has a N*log(N) cost.
@@ -522,31 +522,31 @@ namespace casa{
     // otherwise.
     //
     IPosition cfCShape=cfCells_p.shape();
-    for (Int i=0; i < cfCShape(0); i++)
-      for (Int j=0; j < cfCShape(1); j++)
-	for (Int k=0; k < cfCShape(2); k++)
+    for (int i=0; i < cfCShape(0); i++)
+      for (int j=0; j < cfCShape(1); j++)
+	for (int k=0; k < cfCShape(2); k++)
 	  getCFCellPtr(i,j,k)->initCache();
   }
 
   void CFBuffer::initMaps(const VisBuffer2&, // vb, 
-			  const Matrix<Double>& freqSelection, const Double& imRefFreq)
+			  const Matrix<double>& freqSelection, const double& imRefFreq)
   {
-    Vector<Double> spwList=freqSelection.column(0);
-    Int maxSpw=(Int)(max(spwList));
+    Vector<double> spwList=freqSelection.column(0);
+    int maxSpw=(int)(max(spwList));
     freqNdxMap_p.resize(maxSpw+1);
     conjFreqNdxMap_p.resize(maxSpw+1);
 
-    for (Int i=0;i<(Int)spwList.nelements(); i++)
+    for (int i=0;i<(int)spwList.nelements(); i++)
       {
-	Int spw=(Int)freqSelection(i,0);
-	Double fmin=freqSelection(i,1), fmax=freqSelection(i,2), finc=freqSelection(i,3);
-	Int nchan = (Int)((fmax-fmin)/finc + 1);
-	freqNdxMap_p[spw].resize(nchan,True);
-	conjFreqNdxMap_p[spw].resize(nchan,True);
-	for (Int c=0;c<nchan;c++)
+	int spw=(int)freqSelection(i,0);
+	double fmin=freqSelection(i,1), fmax=freqSelection(i,2), finc=freqSelection(i,3);
+	int nchan = (int)((fmax-fmin)/finc + 1);
+	freqNdxMap_p[spw].resize(nchan,true);
+	conjFreqNdxMap_p[spw].resize(nchan,true);
+	for (int c=0;c<nchan;c++)
 	  {
-	    Double freq=fmin+c*finc;
-	    Double conjFreq=sqrt(2*imRefFreq*imRefFreq - freq*freq);
+	    double freq=fmin+c*finc;
+	    double conjFreq=sqrt(2*imRefFreq*imRefFreq - freq*freq);
 	    freqNdxMap_p[spw][c]=nearestFreqNdx(freq);
 	    conjFreqNdxMap_p[spw][c]=nearestFreqNdx(conjFreq);
 	  }
@@ -567,26 +567,26 @@ namespace casa{
     conjMuellerElementsIndex_p.assign(conjPolMap);
   }
 
-  void CFBuffer::getFreqNdxMaps(Vector<Vector<Int> >& freqNdx, Vector<Vector<Int> >& conjFreqNdx)
+  void CFBuffer::getFreqNdxMaps(Vector<Vector<int> >& freqNdx, Vector<Vector<int> >& conjFreqNdx)
   {
-    Int nspw;
+    int nspw;
     nspw=freqNdxMap_p.nelements();
     freqNdx.resize(nspw);
-    for (Int s=0;s<nspw;s++)
+    for (int s=0;s<nspw;s++)
       freqNdx[s].assign(freqNdxMap_p[s]);
 
     nspw=conjFreqNdxMap_p.nelements();
     conjFreqNdx.resize(nspw);
-    for (Int s=0;s<nspw;s++)
+    for (int s=0;s<nspw;s++)
       conjFreqNdx[s].assign(conjFreqNdxMap_p[s]);
   }
 
-  void CFBuffer::ASSIGNVVofI(Int** &target,Vector<Vector<Int> >& source, Bool& doAlloc)
+  void CFBuffer::ASSIGNVVofI(int** &target,Vector<Vector<int> >& source, bool& doAlloc)
   {
     // cerr << "Source: " << target << " " << source << endl;
 
-    Int nx,ny;					
-    Bool b=(doAlloc||(target==NULL));
+    int nx,ny;					
+    bool b=(doAlloc||(target==NULL));
     nx=source.nelements();
     if (b) target=(int **)malloc(nx*sizeof(int*));
     for (int i=0;i<nx;i++)
@@ -609,9 +609,9 @@ namespace casa{
 
   void CFBuffer::getAsStruct(CFBStruct& st)
   {
-    Vector<Int> shp=cfCells_p.shape().asVector();
+    Vector<int> shp=cfCells_p.shape().asVector();
 
-    Bool doAlloc=(st.CFBStorage == NULL);
+    bool doAlloc=(st.CFBStorage == NULL);
 
     st.shape[0]=shp[0];
     st.shape[1]=shp[1];
@@ -619,8 +619,8 @@ namespace casa{
     st.fIncr = freqValIncr_p; st.wIncr = wValIncr_p;
 
 
-    Bool dummy;
-    Int n=cfCells_p.nelements();
+    bool dummy;
+    int n=cfCells_p.nelements();
     if (doAlloc) st.CFBStorage = (CFCStruct *)malloc(n*sizeof(CFCStruct));
     std::shared_ptr<CFCell> *cfstore=cfCells_p.getStorage(dummy);
     for (int i=0;i<n;i++)
@@ -633,11 +633,11 @@ namespace casa{
     // if (doAlloc) st.pointingOffset=(Double *)malloc(pointingOffset_p.nelements()*sizeof(Double));
     // for (uInt i=0;i<pointingOffset_p.nelements();i++) st.pointingOffset[i]=pointingOffset_p[i];
 
-    if (doAlloc) st.freqValues=(Double *)malloc(freqValues_p.nelements()*sizeof(Double));
-    for (uInt i=0;i<freqValues_p.nelements();i++) st.freqValues[i]=freqValues_p[i];
+    if (doAlloc) st.freqValues=(double *)malloc(freqValues_p.nelements()*sizeof(double));
+    for (unsigned int i=0;i<freqValues_p.nelements();i++) st.freqValues[i]=freqValues_p[i];
 
-    if (doAlloc) st.wValues=(Double *)malloc(wValues_p.nelements()*sizeof(Double));
-    for (uInt i=0;i<wValues_p.nelements();i++) st.wValues[i]=wValues_p[i];
+    if (doAlloc) st.wValues=(double *)malloc(wValues_p.nelements()*sizeof(double));
+    for (unsigned int i=0;i<wValues_p.nelements();i++) st.wValues[i]=wValues_p[i];
 
     ASSIGNVVofI(st.muellerElements, muellerElements_p, doAlloc);
     ASSIGNVVofI(st.muellerElementsIndex, muellerElementsIndex_p,doAlloc);
@@ -646,7 +646,7 @@ namespace casa{
 
     st.nMueller = muellerElements_p.nelements();
     
-    Vector<Vector<Int> > freqNdx, conjFreqNdx;
+    Vector<Vector<int> > freqNdx, conjFreqNdx;
     getFreqNdxMaps(freqNdx, conjFreqNdx);
     ASSIGNVVofI(st.freqNdxMap, freqNdx, doAlloc);
     ASSIGNVVofI(st.conjFreqNdxMap, conjFreqNdx, doAlloc);
@@ -655,25 +655,25 @@ namespace casa{
   //
   //----------------------------------------------------------------------
   //
-  void CFBuffer::fill(const Int& /*nx*/, const Int& /*ny*/, 
-		      const Vector<Double>& freqValues,
-		      const Vector<Double>& wValues,
+  void CFBuffer::fill(const int& /*nx*/, const int& /*ny*/, 
+		      const Vector<double>& freqValues,
+		      const Vector<double>& wValues,
 		      const PolMapType& muellerElements)
   {
 
     LogIO log_l(LogOrigin("CFBuffer", "fillBuffer[R&D]"));
-    for (uInt imx=0;imx<muellerElements.nelements();imx++) // Loop over all MuellerElements
-      for (uInt imy=0;imy<muellerElements(imx).nelements();imy++)
+    for (unsigned int imx=0;imx<muellerElements.nelements();imx++) // Loop over all MuellerElements
+      for (unsigned int imy=0;imy<muellerElements(imx).nelements();imy++)
     	{
-	    for (uInt inu=0;inu<freqValues.nelements();inu++) // All freq. channels
+	    for (unsigned int inu=0;inu<freqValues.nelements();inu++) // All freq. channels
 	      {
-    		for (uInt iw=0;iw<wValues.nelements();iw++)     // All w-planes
+    		for (unsigned int iw=0;iw<wValues.nelements();iw++)     // All w-planes
     		  {
 		    log_l << " CF("
 			  << "M:"<<muellerElements(imx)(imy) 
 			  << ",C:" << inu 
 			  << ",W:" << iw << "): ";
-		    Vector<Double> ftRef(2);
+		    Vector<double> ftRef(2);
 
 		    // ftRef(0)=cfWtBuf.shape()(0)/2.0;
 		    // ftRef(1)=cfWtBuf.shape()(1)/2.0;
@@ -704,9 +704,9 @@ namespace casa{
     if (maxCFSize_p < 0)
       {
 	IPosition shp(cfCells_p.shape());
-	for (Int i=0;i < shp[0]; i++)
-	  for (Int j=0; j < shp[1]; j++)
-	    for (Int k=0; k < shp[2]; k++)
+	for (int i=0;i < shp[0]; i++)
+	  for (int j=0; j < shp[1]; j++)
+	    for (int k=0; k < shp[2]; k++)
 	      {
 		// Use the in-memory shape (cached by CFCell::initCache())
 		// when available; fall back to reading the CF image from

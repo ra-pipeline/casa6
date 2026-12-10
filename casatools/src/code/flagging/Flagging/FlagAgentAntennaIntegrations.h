@@ -50,7 +50,7 @@ class FlagAgentAntennaIntegrations : public FlagAgentBase {
 
   public:
 
-    FlagAgentAntennaIntegrations(FlagDataHandler *dh, casacore::Record config, casacore::Bool writePrivateFlagCube = false, casacore::Bool flag = true);
+    FlagAgentAntennaIntegrations(FlagDataHandler *dh, casacore::Record config, bool writePrivateFlagCube = false, bool flag = true);
 
     ~FlagAgentAntennaIntegrations() = default;
 
@@ -63,30 +63,30 @@ class FlagAgentAntennaIntegrations : public FlagAgentBase {
     void preProcessBuffer(const vi::VisBuffer2 &visBuffer);
 
     // Compute flags afor a given mapped visibility point
-    bool computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &flags, casacore::uInt row);
+    bool computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &flags, unsigned int row);
 
-    typedef std::unordered_map<casacore::Double, bool> FlaggedTimesMap;
+    typedef std::unordered_map<double, bool> FlaggedTimesMap;
 
     typedef std::vector<std::vector<bool>> TableFlagPerBaselinePerChannel;
 
     void doPreProcessingTimePoint(FlaggedTimesMap &flaggedTimes, 
-				  casacore::Double rowTime,
+				  double rowTime,
 				  TableFlagPerBaselinePerChannel &flagPerBaselinePerChannel);
 
     void doPreProcessingTimePointMultiChannel(FlaggedTimesMap &flaggedTimes, 
-					      casacore::Double rowTime,
+					      double rowTime,
 					      const TableFlagPerBaselinePerChannel &flagPerBaselinePerChannel);
 
     void doPreProcessingTimePointSingleChannel(FlaggedTimesMap &flaggedTimes, 
-					       casacore::Double rowTime,
+					       double rowTime,
 					       const TableFlagPerBaselinePerChannel &flagPerBaselinePerChannel);
 
-    void checkAnyPolarizationFlagged(const casacore::Cube<casacore::Bool> &polChanRowFlags, 
+    void checkAnyPolarizationFlagged(const casacore::Cube<bool> &polChanRowFlags, 
 				     TableFlagPerBaselinePerChannel &flagPerBaselinePerChannel,
-				     casacore::uInt row, casacore::uInt baselineIdx);
+				     unsigned int row, unsigned int baselineIdx);
 
 
-    casacore::uInt
+    unsigned int
     findAntennaID(const casacore::String &name,
 		  const casacore::Vector<casacore::String> *antennaNames);
 
@@ -94,10 +94,10 @@ class FlagAgentAntennaIntegrations : public FlagAgentBase {
     FlaggedTimesMap doFlagTime_p;
 
     // The antenna of interest. Pairs with this one are checked against the flag-threshold
-    casacore::Int antIdx_p;
+    int antIdx_p;
     // what fraction of channels need to be flagged to consider a
     // polarization product flagged
-    casacore::Double minChanThreshold_p = 0.6;
+    double minChanThreshold_p = 0.6;
     // verbosity
     bool verbose_p = false;
 };

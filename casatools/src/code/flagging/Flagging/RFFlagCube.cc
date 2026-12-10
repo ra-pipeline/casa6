@@ -42,30 +42,30 @@ using namespace std;
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-const Bool dbg=false;
-const Bool mdbg=false;
-const Bool verbose=false;
+const bool dbg=false;
+const bool mdbg=false;
+const bool verbose=false;
         
 RFCubeLattice<RFlagWord> RFFlagCube::flag; // global flag lattice
-Cube<Bool> RFFlagCube::in_flags;  //global flag array (kiss mode)
+Cube<bool> RFFlagCube::in_flags;  //global flag array (kiss mode)
 int RFFlagCube::in_flags_time;
 bool RFFlagCube::in_flags_flushed;
 
 FlagMatrix RFFlagCube::flagrow;     // this data type supports only up to 32 agents (bad design)
 Matrix<vector<bool> > RFFlagCube::flagrow_kiss;  // in kiss mode, support more agents
-Int RFFlagCube::pos_get_flag=-1,RFFlagCube::pos_set_flag=-1;
+int RFFlagCube::pos_get_flag=-1,RFFlagCube::pos_set_flag=-1;
 
 RFlagWord RFFlagCube::base_flagmask=1,
           RFFlagCube::full_corrmask;
-Int RFFlagCube::agent_count=0, RFFlagCube::num_inst=0;
+int RFFlagCube::agent_count=0, RFFlagCube::num_inst=0;
 Vector<RFlagWord> RFFlagCube::corr_flagmask;  
 //This is a map from a set of correlations to a set of agents, i.e.
 // which agents deal with any of the given correlations
 
-Bool RFFlagCube::reset_preflags;
+bool RFFlagCube::reset_preflags;
   LogIO RFFlagCube::default_sink(LogOrigin("Flagger","FlagCube"));
 
-RFFlagCube::RFFlagCube ( RFChunkStats &ch,Bool ignore,Bool reset,LogIO &sink )
+RFFlagCube::RFFlagCube ( RFChunkStats &ch,bool ignore,bool reset,LogIO &sink )
   : chunk(ch),os(sink)
 {
   num_inst++;
@@ -100,7 +100,7 @@ RFFlagCube::~RFFlagCube ()
     }
 }
 
-uInt RFFlagCube::estimateMemoryUse ( const RFChunkStats &ch )
+unsigned int RFFlagCube::estimateMemoryUse ( const RFChunkStats &ch )
 {
     return
         ch.num(CHAN) * ch.num(IFR) * ch.num(TIME) * 
@@ -109,7 +109,7 @@ uInt RFFlagCube::estimateMemoryUse ( const RFChunkStats &ch )
 }
 
 // creates flag cube for a given visibility chunk
-void RFFlagCube::init( RFlagWord corrmsk, uInt nAgent, bool only_selector, const String &name) 
+void RFFlagCube::init( RFlagWord corrmsk, unsigned int nAgent, bool only_selector, const String &name) 
 {
     if (dbg) cout << "name=" << name << endl;
 
@@ -203,7 +203,7 @@ void RFFlagCube::init( RFlagWord corrmsk, uInt nAgent, bool only_selector, const
 
     // set bits in corr_flagmask, not used in kiss mode
     if (!kiss_flagrow) {
-        for ( uInt cm=0; cm < corr_flagmask.nelements(); cm++ )
+        for ( unsigned int cm=0; cm < corr_flagmask.nelements(); cm++ )
             if ( cm & corrmask )
                 corr_flagmask(cm) |= flagmask;
     }
@@ -261,12 +261,12 @@ void RFFlagCube::printStats ()
 
 // Sets flag at (ich, ifr) to 1. Returns true if the flag has not been raised
 // previously.
-Bool RFFlagCube::setFlag ( uInt ich,uInt ifr, FlagCubeIterator &iter )
+bool RFFlagCube::setFlag ( unsigned int ich,unsigned int ifr, FlagCubeIterator &iter )
 {
     if (kiss) {
-        uInt c = 1;
+        unsigned int c = 1;
         bool raised = false;
-        for (uInt icorr = 0; icorr < num(CORR); icorr++, c<<=1) {
+        for (unsigned int icorr = 0; icorr < num(CORR); icorr++, c<<=1) {
             if (c & corrmask) {
                 if (!in_flags(icorr, ich, ifr)) {
                     raised = true;
@@ -298,15 +298,15 @@ Bool RFFlagCube::setFlag ( uInt ich,uInt ifr, FlagCubeIterator &iter )
 }
 
 // Clears flag at (ich,iifr). Returns true if flag was up before.
-Bool RFFlagCube::clearFlag ( uInt ich,uInt ifr,FlagCubeIterator &iter )
+bool RFFlagCube::clearFlag ( unsigned int ich,unsigned int ifr,FlagCubeIterator &iter )
 {
     if(dbg) cerr << "unflag for " << ich << "," << ifr;
 
     if (kiss) {
         
-        uInt c = 1;
+        unsigned int c = 1;
         bool cleared = false;
-        for (uInt icorr = 0; icorr < num(CORR); icorr++, c<<=1) {
+        for (unsigned int icorr = 0; icorr < num(CORR); icorr++, c<<=1) {
             if (c & corrmask) {
                 if (in_flags(icorr, ich, ifr)) {
                     cleared = true;
@@ -339,7 +339,7 @@ Bool RFFlagCube::clearFlag ( uInt ich,uInt ifr,FlagCubeIterator &iter )
 
 // Sets flag at (ifr, itime). Returns true if flag has not been raised
 // previously.
-Bool RFFlagCube::setRowFlag ( uInt ifr, uInt itime )
+bool RFFlagCube::setRowFlag ( unsigned int ifr, unsigned int itime )
 {
     if (kiss_flagrow){
 
@@ -371,7 +371,7 @@ Bool RFFlagCube::setRowFlag ( uInt ifr, uInt itime )
 }
 
 // Clears row flag for (ifr, itime). Returns true if flag was up before.
-Bool RFFlagCube::clearRowFlag ( uInt ifr,uInt itime )
+bool RFFlagCube::clearRowFlag ( unsigned int ifr,unsigned int itime )
 {
     if (kiss_flagrow){
 
@@ -402,9 +402,9 @@ Bool RFFlagCube::clearRowFlag ( uInt ifr,uInt itime )
 
 // Advances the global flag lattice iterator to the specified time.
 // If pfr and pfc are specified, fills in data
-void RFFlagCube::advance( uInt it,Bool getFlags )
+void RFFlagCube::advance( unsigned int it,bool getFlags )
 {
-  if( !kiss && flag.position() != (Int)it )
+  if( !kiss && flag.position() != (int)it )
     flag.advance(it);
   if( getFlags )
     getMSFlags(it);
@@ -412,7 +412,7 @@ void RFFlagCube::advance( uInt it,Bool getFlags )
 }
 
 // Fills lattice with apriori flags (from VisBuffer in ChunkStats)
-void RFFlagCube::getMSFlags(uInt it)
+void RFFlagCube::getMSFlags(unsigned int it)
 {
   // return if already filled at this iterator position
   if( !kiss ) {
@@ -439,15 +439,15 @@ void RFFlagCube::getMSFlags(uInt it)
       flr = fl_row.get();
   }
 
-  const Vector<Bool> & fr( chunk.visBuf().flagRow() );
+  const Vector<bool> & fr( chunk.visBuf().flagRow() );
 
   in_flags.resize(num(CORR), num(CHAN), num(IFR));
     
   if( reset_preflags ) // RESET pre-flag policy: reset the flags
   {
-    for( uInt i=0; i<fr.nelements(); i++ )
+    for( unsigned int i=0; i<fr.nelements(); i++ )
     {
-      uInt ifr = chunk.ifrNum(i);
+      unsigned int ifr = chunk.ifrNum(i);
 
       if (!kiss) {
           // clear row flag
@@ -456,8 +456,8 @@ void RFFlagCube::getMSFlags(uInt it)
           flag.set_column(ifr, 0); // 0000 0000
       }
 
-      for (uInt ichan = 0; ichan < num(CHAN); ichan++) {
-          for (uInt icorr = 0; icorr < num(CORR); icorr++) {
+      for (unsigned int ichan = 0; ichan < num(CHAN); ichan++) {
+          for (unsigned int icorr = 0; icorr < num(CORR); icorr++) {
               in_flags(icorr, ichan, ifr) = 0;
           }
       }
@@ -465,10 +465,10 @@ void RFFlagCube::getMSFlags(uInt it)
   }
   else // HONOR/IGNORE policy: faithfully copy flags from FLAG and FLAG_ROW
   {
-    const Cube<Bool>   & fc( chunk.visBuf().flagCube() );
+    const Cube<bool>   & fc( chunk.visBuf().flagCube() );
 
-    if (fc.shape()(0) != (Int) num(CORR) ||
-	fc.shape()(1) != (Int) num(CHAN))
+    if (fc.shape()(0) != (int) num(CORR) ||
+	fc.shape()(1) != (int) num(CHAN))
       {
 	stringstream ss;
 	ss << "The shape of FLAGs has changed (from (" << num(CORR) << ", " << num(CHAN)
@@ -477,13 +477,13 @@ void RFFlagCube::getMSFlags(uInt it)
 	throw AipsError(ss.str());
       }
 
-    Bool deleteIn, deleteFc;
-    Bool *inp = in_flags.getStorage(deleteIn);
-    const Bool *fcp = fc.getStorage(deleteFc);
+    bool deleteIn, deleteFc;
+    bool *inp = in_flags.getStorage(deleteIn);
+    const bool *fcp = fc.getStorage(deleteFc);
 
-    for( uInt i=0; i < fr.nelements(); i++ )
+    for( unsigned int i=0; i < fr.nelements(); i++ )
     {
-      uInt ifr = chunk.ifrNum(i);
+      unsigned int ifr = chunk.ifrNum(i);
 
       if (fr(i)) {
           unsigned n = num(CHAN)*num(CORR);
@@ -517,15 +517,15 @@ void RFFlagCube::getMSFlags(uInt it)
              Now clear as appropriate (if not FLAG_ROW and not FLAG)
           */
           if (num(CORR) == 1) {
-              for (uInt ich=0; ich<num(CHAN); ich++ ) {
+              for (unsigned int ich=0; ich<num(CHAN); ich++ ) {
                   if( !(*flr)(ifr) && !fc(0, ich, i) ) {
                       flag.set(ich, ifr, 0, 0);
                   }
               }
           }
           else {
-              for (uInt ich=0; ich<num(CHAN); ich++ ) {
-                  for (uInt icorr=0; icorr<num(CORR); icorr++ ) {
+              for (unsigned int ich=0; ich<num(CHAN); ich++ ) {
+                  for (unsigned int icorr=0; icorr<num(CORR); icorr++ ) {
                       
                       if( !(*flr)(ifr) && !fc(icorr, ich, i) ) {
                           //(*flag.cursor())(ich,ifr) &= ~(1<<icorr); 
@@ -545,7 +545,7 @@ void RFFlagCube::getMSFlags(uInt it)
 
 // Moves flags from lattice to VisBuffer
 // ifrnums is a vector of IFR indices (derived from antenna indices)
-void RFFlagCube::setMSFlags(uInt itime)
+void RFFlagCube::setMSFlags(unsigned int itime)
 {
     //    cerr << itime << " write to visIter" << endl;
   //jmlarsen: This function should probably use the flagrow member variable.
@@ -572,25 +572,25 @@ void RFFlagCube::setMSFlags(uInt itime)
       }
   }
 
-  uInt nr = chunk.visBuf().nRow();
-  Vector<Bool> out_flagrow( nr,false );
-  Cube<Bool>   out_flagcube( num(CORR),num(CHAN),nr,false );
+  unsigned int nr = chunk.visBuf().nRow();
+  Vector<bool> out_flagrow( nr,false );
+  Cube<bool>   out_flagcube( num(CORR),num(CHAN),nr,false );
 
   chunk.nrfTime(itime) = 0;
 
-  Bool deleteOut, deleteIn;
-  Bool *outp = out_flagcube.getStorage(deleteOut);
-  const Bool *inp = in_flags.getStorage(deleteIn);
+  bool deleteOut, deleteIn;
+  bool *outp = out_flagcube.getStorage(deleteOut);
+  const bool *inp = in_flags.getStorage(deleteIn);
 
-  Bool deleteNfChanIfr;
-  uInt *nfChanIfrp = chunk.nfChanIfr().getStorage(deleteNfChanIfr);
+  bool deleteNfChanIfr;
+  unsigned int *nfChanIfrp = chunk.nfChanIfr().getStorage(deleteNfChanIfr);
 
   unsigned ncorr = num(CORR);
   unsigned nchan = num(CHAN);
 
-  for( uInt ir=0; ir<nr; ir++ )
+  for( unsigned int ir=0; ir<nr; ir++ )
   {
-      uInt ifr = chunk.ifrNum(ir);
+      unsigned int ifr = chunk.ifrNum(ir);
 
       chunk.nrfIfr(ifr) = 0;
 
@@ -601,14 +601,14 @@ void RFFlagCube::setMSFlags(uInt itime)
       unsigned iout = n*ir;
       unsigned iin = n*ifr;
       unsigned iChanIfr = nchan * ifr;
-      uInt &iNfIfrTime = chunk.nfIfrTime(ifr, itime);
+      unsigned int &iNfIfrTime = chunk.nfIfrTime(ifr, itime);
       iNfIfrTime = 0;
-      for( uInt ich=0; ich < nchan; ich++, iChanIfr++) {
+      for( unsigned int ich=0; ich < nchan; ich++, iChanIfr++) {
           nfChanIfrp[iChanIfr] = 0;
       }
 
       iChanIfr = nchan * ifr;
-      for( uInt ich=0; ich < nchan; ich++, iChanIfr++) {
+      for( unsigned int ich=0; ich < nchan; ich++, iChanIfr++) {
 
           if (kiss) {
 
@@ -620,7 +620,7 @@ void RFFlagCube::setMSFlags(uInt itime)
                   }
               }
               else {
-                  for( uInt icorr = 0; icorr < ncorr; icorr++, iout++, iin++) {
+                  for( unsigned int icorr = 0; icorr < ncorr; icorr++, iout++, iin++) {
                 	  /* TODO assignment correct? */
                       if ((outp[iout] = inp[iin])) {
                           nfChanIfrp[iChanIfr]++;
@@ -647,7 +647,7 @@ void RFFlagCube::setMSFlags(uInt itime)
                       }
                   }
                   else {
-                      for( uInt  icorr=0; icorr<num(CORR); icorr++, cmask<<=1 ) {
+                      for( unsigned int  icorr=0; icorr<num(CORR); icorr++, cmask<<=1 ) {
                           
                           if( (fw & cmask)       // (a) if fw is set for this correlation
                               ||
@@ -693,10 +693,10 @@ void RFFlagCube::setMSFlags(uInt itime)
 
   if(mdbg)
       {
-          Int cnt1=0,cnt2=0;
-          for( uInt ir=0; ir<nr; ir++ )
+          int cnt1=0,cnt2=0;
+          for( unsigned int ir=0; ir<nr; ir++ )
 	      {
-                  uInt ifr = chunk.ifrNum(ir);
+                  unsigned int ifr = chunk.ifrNum(ir);
                   cnt1 += chunk.nrfIfr(ifr);
                   cnt2 += chunk.nfIfrTime(ifr,itime);
                   cerr << "Sum of flagrow (ifr) : " << cnt1 << endl;

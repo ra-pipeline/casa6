@@ -84,27 +84,27 @@ class CalDescRecord
 
    // Field accessors
    // a) define
-   void defineNumSpw (const casacore::Int& numSpw);
-   void defineNumChan (const casacore::Array <casacore::Int>& numChan);
-   void defineNumReceptors (const casacore::Int& numReceptors);
-   void defineNJones (const casacore::Int& nJones);
-   void defineSpwId (const casacore::Array <casacore::Int>& spwId);
-   void defineChanFreq (const casacore::Array <casacore::Double>& chanFreq);
-   void defineChanWidth (const casacore::Array <casacore::Double>& chanWidth);
-   void defineChanRange (const casacore::Array <casacore::Int>& chanRange);
+   void defineNumSpw (const int& numSpw);
+   void defineNumChan (const casacore::Array <int>& numChan);
+   void defineNumReceptors (const int& numReceptors);
+   void defineNJones (const int& nJones);
+   void defineSpwId (const casacore::Array <int>& spwId);
+   void defineChanFreq (const casacore::Array <double>& chanFreq);
+   void defineChanWidth (const casacore::Array <double>& chanWidth);
+   void defineChanRange (const casacore::Array <int>& chanRange);
    void definePolznType (const casacore::Array <casacore::String>& polznType);
    void defineJonesType (const casacore::String& jonesType);
    void defineMSName (const casacore::String& msName);
      
    // b) get
-   void getNumSpw (casacore::Int& numSpw);
-   void getNumChan (casacore::Array <casacore::Int>& numChan);
-   void getNumReceptors (casacore::Int& numReceptors);
-   void getNJones (casacore::Int& nJones);
-   void getSpwId (casacore::Array <casacore::Int>& spwId);
-   void getChanFreq (casacore::Array <casacore::Double>& chanFreq);
-   void getChanWidth (casacore::Array <casacore::Double>& chanWidth);
-   void getChanRange (casacore::Array <casacore::Int>& chanRange);
+   void getNumSpw (int& numSpw);
+   void getNumChan (casacore::Array <int>& numChan);
+   void getNumReceptors (int& numReceptors);
+   void getNJones (int& nJones);
+   void getSpwId (casacore::Array <int>& spwId);
+   void getChanFreq (casacore::Array <double>& chanFreq);
+   void getChanWidth (casacore::Array <double>& chanWidth);
+   void getChanRange (casacore::Array <int>& chanRange);
    void getPolznType (casacore::Array <casacore::String>& polznType);
    void getJonesType (casacore::String& jonesType);
    void getMSName (casacore::String& msName);

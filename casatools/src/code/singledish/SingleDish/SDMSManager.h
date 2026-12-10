@@ -54,9 +54,9 @@ public:
   explicit SDMSManager(string const& ms_name);
 
   // Set user defined casacore::Sort columns
-  void setSortColumns(casacore::Block<casacore::Int> sortColumns,
+  void setSortColumns(casacore::Block<int> sortColumns,
                       bool addDefaultSortCols=false,
-                      casacore::Double timebin=0.0);
+                      double timebin=0.0);
 
   // Set/unset smoothing parameter
   void setSmoothing(string const &kernelType, float const &kernelWidth);
@@ -73,27 +73,27 @@ public:
   ~SDMSManager();
 
   void fillCubeToOutputMs(vi::VisBuffer2 *vb,
-                          casacore::Cube<casacore::Float> const &data_cube,
-                          casacore::Cube<casacore::Bool> const *flag_cube=nullptr,
-                          casacore::Matrix<casacore::Float> const *weight_matrix=nullptr);
+                          casacore::Cube<float> const &data_cube,
+                          casacore::Cube<bool> const *flag_cube=nullptr,
+                          casacore::Matrix<float> const *weight_matrix=nullptr);
 
 protected:
   void fillCubeToDataCols(vi::VisBuffer2 *vb,casacore::RefRows &rowRef,
-                          casacore::Cube<casacore::Float> const &data_cube,
-                          casacore::Cube<casacore::Bool> const *flag_cube);
+                          casacore::Cube<float> const &data_cube,
+                          casacore::Cube<bool> const *flag_cube);
 
   void setIterationApproach();
 
-  int getBlockId(casacore::Block<casacore::Int> const &data, casacore::Int const value);
+  int getBlockId(casacore::Block<int> const &data, int const value);
 
   // Inspection for smoothing operation
-  casacore::Vector<casacore::Int> inspectNumChan();
+  casacore::Vector<int> inspectNumChan();
 
 private:
-  casacore::Block<casacore::Int> userSortCols_;
+  casacore::Block<int> userSortCols_;
 
   // for Gaussian smoothing
-  casacore::Bool doSmoothing_;
+  bool doSmoothing_;
   casacore::VectorKernel::KernelTypes kernelType_;
   // FWHM of Gaussian
   float kernelWidth_;

@@ -244,9 +244,9 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-CalStats::CalStats( const Cube<Double>& oValue, const Cube<Double>& oValueErr,
-    const Cube<Bool>& oFlag, const Vector<String>& oFeed,
-    const Vector<Double>& oFrequency, const Vector<Double>& oTime,
+CalStats::CalStats( const Cube<double>& oValue, const Cube<double>& oValueErr,
+    const Cube<bool>& oFlag, const Vector<String>& oFeed,
+    const Vector<double>& oFrequency, const Vector<double>& oTime,
     const CalStats::AXIS& eAxisIterUserID ) {
 
   // Check the inputs
@@ -259,11 +259,11 @@ CalStats::CalStats( const Cube<Double>& oValue, const Cube<Double>& oValueErr,
     throw( AipsError( "Input cubes have different shapes" ) );
   }
 
-  if ( (uInt) oShapeValue[1] != oFrequency.nelements() ) {
+  if ( (unsigned int) oShapeValue[1] != oFrequency.nelements() ) {
     throw( AipsError( "Inconsistent frequency axis" ) );
   }
 
-  if ( (uInt) oShapeValue[2] != oTime.nelements() ) {
+  if ( (unsigned int) oShapeValue[2] != oTime.nelements() ) {
     throw( AipsError( "Inconsistent time axis" ) );
   }
 
@@ -275,22 +275,22 @@ CalStats::CalStats( const Cube<Double>& oValue, const Cube<Double>& oValueErr,
 
   // Initialize the internal copies of the iteration and fit axes
 
-  switch ((uInt) eAxisIterUserID) {
+  switch ((unsigned int) eAxisIterUserID) {
   
-    case (uInt) CalStats::TIME:
+    case (unsigned int) CalStats::TIME:
       oAxisIterID = IPosition( 2, CalStats::FEED, CalStats::TIME );
       oAxisIterFeed = Vector<String>( oFeed.copy() );
-      oAxisIterUser = Vector<Double>( oTime.copy() );
+      oAxisIterUser = Vector<double>( oTime.copy() );
       eAxisNonIterID = CalStats::AXIS( CalStats::FREQUENCY );
-      oAxisNonIter = Vector<Double>( oFrequency.copy() );
+      oAxisNonIter = Vector<double>( oFrequency.copy() );
       break;
 
-    case (uInt) CalStats::FREQUENCY:
+    case (unsigned int) CalStats::FREQUENCY:
       oAxisIterID = IPosition( 2, CalStats::FEED, CalStats::FREQUENCY );
       oAxisIterFeed = Vector<String>( oFeed.copy() );
-      oAxisIterUser = Vector<Double>( oFrequency.copy() );
+      oAxisIterUser = Vector<double>( oFrequency.copy() );
       eAxisNonIterID = CalStats::AXIS( CalStats::TIME );
-      oAxisNonIter = Vector<Double>( oTime.copy() );
+      oAxisNonIter = Vector<double>( oTime.copy() );
       break;
 
     default:
@@ -305,28 +305,28 @@ CalStats::CalStats( const Cube<Double>& oValue, const Cube<Double>& oValueErr,
 
   oStatsShape = IPosition( 3, 1 );
 
-  for ( uInt a=0; a<2; a++ ) {
-    uInt uiAxisIter = (uInt) oAxisIterID[a];
+  for ( unsigned int a=0; a<2; a++ ) {
+    unsigned int uiAxisIter = (unsigned int) oAxisIterID[a];
     oStatsShape[uiAxisIter] = oValue.shape()[uiAxisIter];
   }
 
 
   // Initialize the internal copies of the input parameter cubes
 
-  poValue = new Cube<Double>( oValue.copy() );
-  poValueErr = new Cube<Double>( oValueErr.copy() );
-  poFlag = new Cube<Bool>( oFlag.copy() );
+  poValue = new Cube<double>( oValue.copy() );
+  poValueErr = new Cube<double>( oValueErr.copy() );
+  poFlag = new Cube<bool>( oFlag.copy() );
 
 
   // Initialize the input parameter cube iterators and reset them
 
-  poValueIter = new ArrayIterator<Double>( *poValue, oAxisIterID, false );
+  poValueIter = new ArrayIterator<double>( *poValue, oAxisIterID, false );
   poValueIter->reset();
 
-  poValueErrIter = new ArrayIterator<Double>( *poValueErr, oAxisIterID, false );
+  poValueErrIter = new ArrayIterator<double>( *poValueErr, oAxisIterID, false );
   poValueErrIter->reset();
 
-  poFlagIter = new ArrayIterator<Bool>( *poFlag, oAxisIterID, false );
+  poFlagIter = new ArrayIterator<bool>( *poFlag, oAxisIterID, false );
   poFlagIter->reset();
 
 
@@ -379,17 +379,17 @@ CalStats::CalStats( const CalStats& oCalStats ) {
 
   oStatsShape = oCalStats.statsShape();
 
-  poValue = new Cube<Double>( oCalStats.value().copy() );
-  poValueErr = new Cube<Double>( oCalStats.valueErr().copy() );
-  poFlag = new Cube<Bool>( oCalStats.flag().copy() );
+  poValue = new Cube<double>( oCalStats.value().copy() );
+  poValueErr = new Cube<double>( oCalStats.valueErr().copy() );
+  poFlag = new Cube<bool>( oCalStats.flag().copy() );
 
-  poValueIter = new ArrayIterator<Double>( *poValue, oAxisIterID, false );
+  poValueIter = new ArrayIterator<double>( *poValue, oAxisIterID, false );
   poValueIter->reset();
 
-  poValueErrIter = new ArrayIterator<Double>( *poValueErr, oAxisIterID, false );
+  poValueErrIter = new ArrayIterator<double>( *poValueErr, oAxisIterID, false );
   poValueErrIter->reset();
 
-  poFlagIter = new ArrayIterator<Bool>( *poFlag, oAxisIterID, false );
+  poFlagIter = new ArrayIterator<bool>( *poFlag, oAxisIterID, false );
   poFlagIter->reset();
 
 
@@ -448,24 +448,24 @@ CalStats& CalStats::operator=( const CalStats& oCalStats ) {
   oStatsShape = oCalStats.statsShape();
 
   delete poValue;
-  poValue = new Cube<Double>( oCalStats.value().copy() );
+  poValue = new Cube<double>( oCalStats.value().copy() );
 
   delete poValueErr;
-  poValueErr = new Cube<Double>( oCalStats.valueErr().copy() );
+  poValueErr = new Cube<double>( oCalStats.valueErr().copy() );
 
   delete poFlag;
-  poFlag = new Cube<Bool>( oCalStats.flag().copy() );
+  poFlag = new Cube<bool>( oCalStats.flag().copy() );
 
   delete poValueIter;
-  poValueIter = new ArrayIterator<Double>( *poValue, oAxisIterID, false );
+  poValueIter = new ArrayIterator<double>( *poValue, oAxisIterID, false );
   poValueIter->reset();
 
   delete poValueErrIter;
-  poValueErrIter = new ArrayIterator<Double>( *poValueErr, oAxisIterID, false );
+  poValueErrIter = new ArrayIterator<double>( *poValueErr, oAxisIterID, false );
   poValueErrIter->reset();
 
   delete poFlagIter;
-  poFlagIter = new ArrayIterator<Bool>( *poFlag, oAxisIterID, false );
+  poFlagIter = new ArrayIterator<bool>( *poFlag, oAxisIterID, false );
   poFlagIter->reset();
 
 
@@ -671,7 +671,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<Double> CalStats::axisIterUser( void ) const {
+Vector<double> CalStats::axisIterUser( void ) const {
 
   // Return the Vector<Double> instance containing the
   // user-defined iteration axis values
@@ -708,7 +708,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<Double> CalStats::axisNonIter( void ) const {
+Vector<double> CalStats::axisNonIter( void ) const {
 
   // Return the Vector<Double> instance containing the
   // non-iteration axis values
@@ -782,7 +782,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Cube<Double>& CalStats::value( void ) const {
+Cube<double>& CalStats::value( void ) const {
 
   // Return the reference to the Cube<Double> instance containing the input
   // values
@@ -819,7 +819,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Cube<Double>& CalStats::valueErr( void ) const {
+Cube<double>& CalStats::valueErr( void ) const {
 
   // Return the reference to the Cube<Double> instance containing the input
   // values errors
@@ -856,7 +856,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Cube<Bool>& CalStats::flag( void ) const {
+Cube<bool>& CalStats::flag( void ) const {
 
   // Return the reference to the Cube<Bool> instance containing the input flags
 
@@ -903,14 +903,14 @@ String CalStats::axisName( const CalStats::AXIS& eAxis ) {
 
   String axisName;
 
-  switch ((uInt) eAxis) {
-    case (uInt) CalStats::FEED:
+  switch ((unsigned int) eAxis) {
+    case (unsigned int) CalStats::FEED:
       axisName =  "FEED";
       break;
-    case (uInt) CalStats::FREQUENCY:
+    case (unsigned int) CalStats::FREQUENCY:
       axisName = "FREQUENCY";
       break;
-    case (uInt) CalStats::TIME:
+    case (unsigned int) CalStats::TIME:
       axisName = "TIME";
       break;
     default:
@@ -962,8 +962,8 @@ Modification history:
 // -----------------------------------------------------------------------------
 
 template <> CalStats::NONE CalStats::statsWrap<CalStats::NONE>(
-    const Vector<Double>& /*oDummy1*/, const Vector<Double>& /*oDummy2*/,
-    const Vector<Double>& /*oDummy3*/, Vector<Bool>& /*oDummy4*/,
+    const Vector<double>& /*oDummy1*/, const Vector<double>& /*oDummy2*/,
+    const Vector<double>& /*oDummy3*/, Vector<bool>& /*oDummy4*/,
     const CalStats::ARG<CalStats::NONE>& /*oDummy5*/ ) {
 
   // Return a CalStats::NONE instance
@@ -1011,8 +1011,8 @@ Modification history:
 // -----------------------------------------------------------------------------
 
 template <> CalStatsFitter::FIT CalStats::statsWrap<CalStatsFitter::FIT>(
-    const Vector<Double>& oAbs, const Vector<Double>& oValue,
-    const Vector<Double>& oValueErr, Vector<Bool>& oFlag,
+    const Vector<double>& oAbs, const Vector<double>& oValue,
+    const Vector<double>& oValueErr, Vector<bool>& oFlag,
     const CalStats::ARG<CalStatsFitter::FIT>& oArg ) {
 
   // Perform the fit and return the CalStatsFitter::FIT instance

@@ -45,7 +45,7 @@ class ROEPointMCol : public ROSolvableVisJonesMCol
 
   // Read-only column accessors
 
-  const casacore::ArrayColumn<casacore::Float>& pointingOffset() const {return pointingOffset_p;}
+  const casacore::ArrayColumn<float>& pointingOffset() const {return pointingOffset_p;}
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -58,7 +58,7 @@ class ROEPointMCol : public ROSolvableVisJonesMCol
   ROEPointMCol& operator= (const ROEPointMCol&);
 
   // Private column accessors
-  casacore::ArrayColumn<casacore::Float> pointingOffset_p;
+  casacore::ArrayColumn<float> pointingOffset_p;
 };
 
 // <summary> 
@@ -106,7 +106,7 @@ class EPointMCol : public SolvableVisJonesMCol
   virtual ~EPointMCol() {};
 
   // Read-write column accessors
-  casacore::ArrayColumn<casacore::Float>& pointingOffset() {return pointingOffset_p;};
+  casacore::ArrayColumn<float>& pointingOffset() {return pointingOffset_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -119,7 +119,7 @@ class EPointMCol : public SolvableVisJonesMCol
   EPointMCol& operator= (const EPointMCol&);
 
   // Private column accessors
-  casacore::ArrayColumn<casacore::Float> pointingOffset_p;
+  casacore::ArrayColumn<float> pointingOffset_p;
 };
 }
 #endif

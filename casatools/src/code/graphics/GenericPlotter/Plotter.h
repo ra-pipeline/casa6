@@ -230,8 +230,8 @@ public:
     
     
     //Use a common x-/y- axis when plotting multiple graphs.
-    void setCommonAxisX(casacore::Bool commonAxis );
-    void setCommonAxisY(casacore::Bool commonAxis );
+    void setCommonAxisX(bool commonAxis );
+    void setCommonAxisY(bool commonAxis );
     bool isCommonAxisX() const;
     bool isCommonAxisY() const;
     void setAxisLocation( PlotAxis xLocation, PlotAxis yLocation );
@@ -314,8 +314,8 @@ protected:
     // Logger.
     PlotLoggerPtr m_logger;
 //    PlotterControllerPtr m_controller;
-    casacore::Bool commonAxisX;
-    casacore::Bool commonAxisY;
+    bool commonAxisX;
+    bool commonAxisY;
     PlotAxis axisLocationX;
     PlotAxis axisLocationY;
 };

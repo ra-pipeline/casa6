@@ -58,12 +58,12 @@ using namespace std;
 using namespace casacore;
 namespace casa{
 
-  const Double BeamCalc::METER_INCH  = 39.37008;
-  const Double BeamCalc::INCH_METER  = (1.0/BeamCalc::METER_INCH);
-  const Double BeamCalc::NS_METER    =  0.299792458;     // Exact 
-  const Double BeamCalc::METER_NS    = (1.0/BeamCalc::NS_METER);
-  const Double BeamCalc::DEG_RAD     = M_PI/180.0;
-  const Double BeamCalc::RAD_DEG     = 180.0/M_PI;
+  const double BeamCalc::METER_INCH  = 39.37008;
+  const double BeamCalc::INCH_METER  = (1.0/BeamCalc::METER_INCH);
+  const double BeamCalc::NS_METER    =  0.299792458;     // Exact 
+  const double BeamCalc::METER_NS    = (1.0/BeamCalc::NS_METER);
+  const double BeamCalc::DEG_RAD     = M_PI/180.0;
+  const double BeamCalc::RAD_DEG     = 180.0/M_PI;
 
   BeamCalc* BeamCalc::instance_p = 0;
 
@@ -92,7 +92,7 @@ namespace casa{
 				       const String& otherAntRayPath){
     
     Unit uS("s");
-    Bool verbose = false;
+    bool verbose = false;
 
 
     if(obsName==obsName_p 
@@ -123,7 +123,7 @@ namespace casa{
     String antRespPath;
     String antRayPath = otherAntRayPath;
 
-    Bool useInternal = false;
+    bool useInternal = false;
 
     os <<  LogIO::NORMAL << "Initialisation of geometries for observatory " << obsName_p 
        << ", antenna type " << antType_p << LogIO::POST;
@@ -140,7 +140,7 @@ namespace casa{
 	  SynthesisError err(mesg);
 	  throw(err);
 	}
-	uInt respImageChannel;
+	unsigned int respImageChannel;
 	MFrequency respImageNomFreq;
 	AntennaResponses::FuncTypes respImageFType;
 	MVAngle respImageRotOffset;
@@ -166,7 +166,7 @@ namespace casa{
 
       if(useInternal){
 
-        Bool found = False;
+        bool found = false;
         String fullFileName;
         const std::list<std::string> &data_path = AppStateSource::fetch( ).dataPath( );
         const std::string distrodata_path = repoPath_p.size()> 0 ? repoPath_p :  casatools::get_state().distroDataPath( );
@@ -191,7 +191,7 @@ namespace casa{
 
                Directory ddir(slpath+subdirname);
                ddir.exists();
-               found = True;
+               found = true;
                fullFileName=slpath;
                break;
             }
@@ -207,7 +207,7 @@ namespace casa{
           }
           if (!found && distrodata_path!="") {
              fullFileName = distrodata_path;
-             found = True;
+             found = true;
           }
         } 
         else if(!found) {
@@ -226,7 +226,7 @@ namespace casa{
 	  BeamCalcGeometries_p.resize(BeamCalc_NumBandCodes_p);
 	  bandMinFreq_p.resize(BeamCalc_NumBandCodes_p);
 	  bandMaxFreq_p.resize(BeamCalc_NumBandCodes_p);
-	  for(uInt i=0; i<BeamCalc_NumBandCodes_p; i++){
+	  for(unsigned int i=0; i<BeamCalc_NumBandCodes_p; i++){
 	    copyBeamCalcGeometry(&BeamCalcGeometries_p[i], &VLABeamCalcGeometryDefaults[i]);
 	    bandMinFreq_p[i] = VLABandMinFreqDefaults[i]; 
 	    bandMaxFreq_p[i] = VLABandMaxFreqDefaults[i]; 
@@ -240,7 +240,7 @@ namespace casa{
 	  BeamCalcGeometries_p.resize(BeamCalc_NumBandCodes_p);
 	  bandMinFreq_p.resize(BeamCalc_NumBandCodes_p);
 	  bandMaxFreq_p.resize(BeamCalc_NumBandCodes_p);
-	  for(uInt i=0; i<BeamCalc_NumBandCodes_p; i++){
+	  for(unsigned int i=0; i<BeamCalc_NumBandCodes_p; i++){
 	    copyBeamCalcGeometry(&BeamCalcGeometries_p[i], &EVLABeamCalcGeometryDefaults[i]);
 	    bandMinFreq_p[i] = EVLABandMinFreqDefaults[i]; 
 	    bandMaxFreq_p[i] = EVLABandMaxFreqDefaults[i]; 
@@ -254,7 +254,7 @@ namespace casa{
 	  BeamCalcGeometries_p.resize(BeamCalc_NumBandCodes_p);
 	  bandMinFreq_p.resize(BeamCalc_NumBandCodes_p);
 	  bandMaxFreq_p.resize(BeamCalc_NumBandCodes_p);
-	  for(uInt i=0; i<BeamCalc_NumBandCodes_p; i++){
+	  for(unsigned int i=0; i<BeamCalc_NumBandCodes_p; i++){
 	    copyBeamCalcGeometry(&BeamCalcGeometries_p[i], &ALMABeamCalcGeometryDefaults[i]);
 	    if(antType_p=="DA"){
 	      BeamCalcGeometries_p[i].legwidth *= -1.; // change from + to x shape
@@ -290,21 +290,21 @@ namespace casa{
       antParTab.deleteTable(true); // table will be deleted when it goes out of scope
       
       // read the table
-      uInt nRows = antParTab.nrows();
+      unsigned int nRows = antParTab.nrows();
       BeamCalc_NumBandCodes_p = nRows;
 
       BeamCalcGeometries_p.resize(BeamCalc_NumBandCodes_p);
       bandMinFreq_p.resize(BeamCalc_NumBandCodes_p);
       bandMaxFreq_p.resize(BeamCalc_NumBandCodes_p);
 
-      for(uInt i=0; i<BeamCalc_NumBandCodes_p; i++){
+      for(unsigned int i=0; i<BeamCalc_NumBandCodes_p; i++){
  	sprintf(BeamCalcGeometries_p[i].name, "%s", antParTab.getCell("NAME", i).asString().c_str());
 	bandMinFreq_p[i] = antParTab.getCell("MINFREQ", i).asDouble() * 1E9; // expect GHz 
 	bandMaxFreq_p[i] = antParTab.getCell("MAXFREQ", i).asDouble() * 1E9;
 	BeamCalcGeometries_p[i].sub_h = antParTab.getCell("SUB_H", i).asDouble();
-	Array<Double> ta1;
+	Array<double> ta1;
 	ta1.assign(antParTab.getCell("FEEDPOS", i).asArrayDouble());
-	for(uInt j=0; j<3;j++){
+	for(unsigned int j=0; j<3;j++){
 	  BeamCalcGeometries_p[i].feedpos[j] = ta1(IPosition(1,j));
 	}
 	BeamCalcGeometries_p[i].subangle = antParTab.getCell("SUBANGLE", i).asDouble();
@@ -314,9 +314,9 @@ namespace casa{
 	BeamCalcGeometries_p[i].Rhole = antParTab.getCell("RHOLE", i).asDouble();
 	BeamCalcGeometries_p[i].Rant = antParTab.getCell("RANT", i).asDouble();
 	BeamCalcGeometries_p[i].reffreq = antParTab.getCell("REFFREQ", i).asDouble(); // stay in GHz 
-	Array<Double> ta2;
+	Array<double> ta2;
 	ta2.assign(antParTab.getCell("TAPERPOLY", i).asArrayDouble());
-	for(uInt j=0; j<5;j++){
+	for(unsigned int j=0; j<5;j++){
 	  BeamCalcGeometries_p[i].taperpoly[j] = ta2(IPosition(1,j));
 	}
 	BeamCalcGeometries_p[i].ntaperpoly = antParTab.getCell("NTAPERPOLY", i).asInt();
@@ -360,7 +360,7 @@ namespace casa{
 
   }
 
-  Int BeamCalc::getBandID(Double freq, // in Hz 
+  int BeamCalc::getBandID(double freq, // in Hz 
 			  const String& obsName,
 			  const String& bandName,
 			  const String& antType,
@@ -374,7 +374,7 @@ namespace casa{
     // backward compatibility reasons and for older MSes which did not
     // have correct band names in the SPW sub-table.
     if (bandName != "")
-      for(uInt i=0; i<BeamCalcGeometries_p.nelements(); i++)
+      for(unsigned int i=0; i<BeamCalcGeometries_p.nelements(); i++)
     	  if(String(BeamCalcGeometries_p[i].bandName)==bandName) return i;
 
     // If the control flow gets here, the given bandName did not match
@@ -382,7 +382,7 @@ namespace casa{
     // the reference frequency to get the band ID (this will lead to
     // incorrect ID for the edge SPWs which might overlap in frequecy
     // with the adjecent band).
-    for(uInt i=0; i<BeamCalc_NumBandCodes_p; i++){
+    for(unsigned int i=0; i<BeamCalc_NumBandCodes_p; i++){
       if((bandMinFreq_p[i]<=freq)&&(freq<=bandMaxFreq_p[i])){
 	return i;
       }
@@ -395,12 +395,12 @@ namespace casa{
   
 
 
-  calcAntenna* BeamCalc::newAntenna(Double sub_h, Double feed_x, Double feed_y, Double feed_z,
-				    Double ftaper, Double thmax, const char *geomfile)
+  calcAntenna* BeamCalc::newAntenna(double sub_h, double feed_x, double feed_y, double feed_z,
+				    double ftaper, double thmax, const char *geomfile)
   {
     calcAntenna *a;
-    Int i;
-    Double d, r, m, z;
+    int i;
+    double d, r, m, z;
     FILE *in;
     String fullFileName(antRespPath_p);
     fullFileName = fullFileName + String("/") + geomfile;
@@ -485,19 +485,19 @@ namespace casa{
     free(a);
   }
   
-  void BeamCalc::Antennasetfreq(calcAntenna *a, Double freq)
+  void BeamCalc::Antennasetfreq(calcAntenna *a, double freq)
   {
-    Int i;
+    int i;
     
     a->freq = freq;
     a->lambda = NS_METER/freq;
     for(i = 0; i < 3; i++) a->k[i] = -2.0*M_PI*a->dir[i]/a->lambda;
   }
   
-  void BeamCalc::Antennasetdir(calcAntenna *a, const Double *dir)
+  void BeamCalc::Antennasetdir(calcAntenna *a, const double *dir)
   {
-    Double hmag;
-    Int i;
+    double hmag;
+    int i;
     
     if(dir)
       {
@@ -533,8 +533,8 @@ namespace casa{
   /* sets feeddir after pathology is considered */
   void BeamCalc::alignfeed(calcAntenna *a, const Pathology *p)
   {
-    Int i, j;
-    Double f[3], s0[3], s[3], d[3], m=0.0;
+    int i, j;
+    double f[3], s0[3], s[3], d[3], m=0.0;
     
     for(i = 0; i < 3; i++) f[i] = a->feed[i] + p->feedshift[i];
     for(i = 0; i < 3; i++) s0[i] = -p->subrotpoint[i];
@@ -552,10 +552,10 @@ namespace casa{
     for(i = 0; i < 3; i++) a->feeddir[i] = d[i]/m;
   }
   
-  void BeamCalc::getfeedbasis(const calcAntenna *a, Double B[3][3])
+  void BeamCalc::getfeedbasis(const calcAntenna *a, double B[3][3])
   {
-    Int i;
-    Double *dir, *vhat, *hhat;
+    int i;
+    double *dir, *vhat, *hhat;
     
     hhat = B[0];
     vhat = B[1];
@@ -585,24 +585,24 @@ namespace casa{
   
   void BeamCalc::Efield(const calcAntenna *a, const Complex *pol, Complex *E)
   {
-    Double B[3][3];
-    Double *hhat, *vhat;
+    double B[3][3];
+    double *hhat, *vhat;
     
     getfeedbasis(a, B);
     hhat = B[0];
     vhat = B[1];
 
-    for(Int i = 0; i < 3; i++)
+    for(int i = 0; i < 3; i++)
       E[i] = Complex(hhat[i],0) * pol[0] + Complex(vhat[i],0) * pol[1];
   }
   
-  Int BeamCalc::Antennasetfeedpattern(calcAntenna* /*a*/, 
+  int BeamCalc::Antennasetfeedpattern(calcAntenna* /*a*/, 
                                       const char* /*filename*/, 
-                                      Double /*scale*/)
+                                      double /*scale*/)
   {
 #if 0
-    Int i, N, Nmax;
-    Double x, delta;
+    int i, N, Nmax;
+    double x, delta;
     VecArray pat;
     
     a->feedpatterndelta = 0.0;
@@ -652,15 +652,15 @@ namespace casa{
   calcAntenna* BeamCalc::newAntennafromApertureCalcParams(ApertureCalcParams *ap)
   {
     calcAntenna *a;
-    Double dir[3] = {0.0, 0.0, 1.0};
-    Double sub_h, feed_x, feed_y, feed_z, thmax, ftaper;
+    double dir[3] = {0.0, 0.0, 1.0};
+    double sub_h, feed_x, feed_y, feed_z, thmax, ftaper;
     char geomfile[128];//, *feedfile;
     BeamCalcGeometry *geom;
-    Int i;
-    Double x, freq, df;
+    int i;
+    double x, freq, df;
     
     //LogIO os;
-    if((0<=ap->band) && (ap->band<(Int)BeamCalcGeometries_p.size())){
+    if((0<=ap->band) && (ap->band<(int)BeamCalcGeometries_p.size())){
       geom = &(BeamCalcGeometries_p[ap->band]);
       //os << "Using antenna parameters for " << geom->bandName << " band" << LogIO::POST;
     }
@@ -728,12 +728,12 @@ namespace casa{
     return a;
   }
   
-  Int BeamCalc::dishvalue(const calcAntenna *a, Double r, Double *z, Double *m)
+  int BeamCalc::dishvalue(const calcAntenna *a, double r, double *z, double *m)
   {
-    Double ma, mb, mc, zav, A, B, C, D;
-    Double x, d, dd;
-    Double s = 1.0;
-    Int n;
+    double ma, mb, mc, zav, A, B, C, D;
+    double x, d, dd;
+    double s = 1.0;
+    int n;
     
     if(r == 0)
       {
@@ -750,7 +750,7 @@ namespace casa{
     d = a->deltar;
     dd = d*d;
     
-    n = (Int)floor(r/d + 0.5);	/* the middle point */
+    n = (int)floor(r/d + 0.5);	/* the middle point */
     if(n > a->ngeom-2) n = a->ngeom-2;
     
     x = r - n*d;
@@ -782,12 +782,12 @@ namespace casa{
     return 1;
   }
 
-  Int BeamCalc::astigdishvalue(const calcAntenna *a, Double x, Double y, Double *z, Double *m)
+  int BeamCalc::astigdishvalue(const calcAntenna *a, double x, double y, double *z, double *m)
   {
-    Double ma, mb, mc, zav, A, B, C, D;
-    Double r, rr, theta, xp, d, dd, z5, z6, astigm, dastigm;
-    Double s = 1.0;
-    Int n;
+    double ma, mb, mc, zav, A, B, C, D;
+    double r, rr, theta, xp, d, dd, z5, z6, astigm, dastigm;
+    double s = 1.0;
+    int n;
     
     rr = x*x + y*y;
     r = sqrt(rr);
@@ -798,7 +798,7 @@ namespace casa{
       }
 
     // the Zernike polynomials Z5 and Z6
-    Double sin2th, cos2th, rho, rho2;
+    double sin2th, cos2th, rho, rho2;
 
     theta = atan2(y,x);
     sin2th = sin(2.*theta);
@@ -815,7 +815,7 @@ namespace casa{
     d = a->deltar;
     dd = d*d;
     
-    n = (Int)floor(r/d + 0.5);	/* the middle point */
+    n = (int)floor(r/d + 0.5);	/* the middle point */
     if(n > a->ngeom-2) n = a->ngeom-2;
     
     xp = r - n*d;
@@ -842,7 +842,7 @@ namespace casa{
     D = (zav - B*dd)/3.0;
     
     
-    Double zn = s*(D + A*xp + B*xp*xp/2.0 + C*xp*xp*xp/3.0);
+    double zn = s*(D + A*xp + B*xp*xp/2.0 + C*xp*xp*xp/3.0);
     if(z) *z = zn * astigm;
     if(m) *m = s*(A + B*xp + C*xp*xp) * astigm + dastigm * zn;
     
@@ -852,12 +852,12 @@ namespace casa{
   /* Returns position of subreflector piece (x, y, z) and
    * its normal (u, v, w)
    */
-  Int BeamCalc::subfromdish(const calcAntenna *a, Double x, Double y, Double *subpoint)
+  int BeamCalc::subfromdish(const calcAntenna *a, double x, double y, double *subpoint)
   {
-    Double r, z, m, u, v, w;
-    Double dx, dy, dz, dl, t;
-    Double n[3], sf[3], sd[3];
-    Int i;
+    double r, z, m, u, v, w;
+    double dx, dy, dz, dl, t;
+    double n[3], sf[3], sd[3];
+    int i;
     
     r = sqrt(x*x + y*y);
     
@@ -907,13 +907,13 @@ namespace casa{
     return 1;
   }
   
-  Int BeamCalc::dishfromsub(const calcAntenna *a, Double x, Double y, Double *dishpoint)
+  int BeamCalc::dishfromsub(const calcAntenna *a, double x, double y, double *dishpoint)
   {
 
-    Double x1, y1, dx, dy, mx, my, r, d;
-    const Double eps = 0.001;
-    Int iter, niter=500;
-    Double sub[5][6];
+    double x1, y1, dx, dy, mx, my, r, d;
+    const double eps = 0.001;
+    int iter, niter=500;
+    double sub[5][6];
     
     x1 = x;
     y1 = y;
@@ -977,10 +977,10 @@ namespace casa{
 	   a->pfeeddir[0], a->pfeeddir[1], a->pfeeddir[2]); 
   }
   
-  Ray * BeamCalc::newRay(const Double *sub)
+  Ray * BeamCalc::newRay(const double *sub)
   {
     Ray *ray;
-    Int i;
+    int i;
     
     ray = (Ray *)malloc(sizeof(Ray));
     for(i = 0; i < 6; i++) ray->sub[i] = sub[i];
@@ -996,7 +996,7 @@ namespace casa{
   Pathology* BeamCalc::newPathology()
   {
     Pathology *P;
-    Int i, j;
+    int i, j;
     
     P = (Pathology *)malloc(sizeof(Pathology));
     
@@ -1027,21 +1027,21 @@ namespace casa{
     if(P) free(P);
   }
   
-  void BeamCalc::normvec(const Double *a, const Double *b, Double *c)
+  void BeamCalc::normvec(const double *a, const double *b, double *c)
   {
-    Int i;
-    Double r;
+    int i;
+    double r;
     for(i = 0; i < 3; i++) c[i] = a[i] - b[i];
     r = sqrt(c[0]*c[0] + c[1]*c[1] + c[2]*c[2]);
     for(i = 0; i < 3; i++) c[i] /= r;
   }
   
-  Double BeamCalc::dAdOmega(const calcAntenna *a, const Ray *ray1, const Ray *ray2,
+  double BeamCalc::dAdOmega(const calcAntenna *a, const Ray *ray1, const Ray *ray2,
 			    const Ray *ray3, const Pathology *p)
   {
-    Double A, Omega;
-    Double n1[3], n2[3], n3[3], f[3], ci, cj, ck;
-    Int i;
+    double A, Omega;
+    double n1[3], n2[3], n3[3], f[3], ci, cj, ck;
+    int i;
     
     /* Area in aperture is in a plane z = const */
     A = 0.5*fabs(
@@ -1069,12 +1069,12 @@ namespace casa{
     return A/Omega;
   }
   
-  Double BeamCalc::dOmega(const calcAntenna *a, const Ray *ray1, const Ray *ray2,
+  double BeamCalc::dOmega(const calcAntenna *a, const Ray *ray1, const Ray *ray2,
 			  const Ray *ray3, const Pathology *p)
   {
-    Double Omega;
-    Double n1[3], n2[3], n3[3], f[3], ci, cj, ck;
-    Int i;
+    double Omega;
+    double n1[3], n2[3], n3[3], f[3], ci, cj, ck;
+    int i;
     
     for(i = 0; i < 3; i++) f[i] = a->feed[i] + p->feedshift[i];
     
@@ -1097,10 +1097,10 @@ namespace casa{
     return Omega;
   }
   
-  Double BeamCalc::Raylen(const Ray *ray)
+  double BeamCalc::Raylen(const Ray *ray)
   {
-    Double len, d[3];
-    Int i;
+    double len, d[3];
+    int i;
     
     /* feed to subreflector */
     for(i = 0; i < 3; i++) d[i] = ray->feed[i] - ray->sub[i];
@@ -1117,11 +1117,11 @@ namespace casa{
     return len;
   }
   
-  void BeamCalc::Pathologize(Double *sub, const Pathology *p)
+  void BeamCalc::Pathologize(double *sub, const Pathology *p)
   {
-    Int i;
-    Int j;
-    Double tmp[6];
+    int i;
+    int j;
+    double tmp[6];
     
     for(i = 0; i < 3; i++) sub[i] -= p->subrotpoint[i];
     
@@ -1141,8 +1141,8 @@ namespace casa{
   
   void BeamCalc::applyPathology(Pathology *P, calcAntenna *a)
   {
-    Double dx[3];
-    Int i, j;
+    double dx[3];
+    int i, j;
     
     if(P->focus != 0.0)
       {
@@ -1161,12 +1161,12 @@ namespace casa{
   }
   
   
-  void BeamCalc::intersectdish(const calcAntenna *a, const Double *sub, const Double *unitdir,
-			       Double *dish, Int niter)
+  void BeamCalc::intersectdish(const calcAntenna *a, const double *sub, const double *unitdir,
+			       double *dish, int niter)
   {
-    Double A, B, C, t, m, r;
-    Double x[3], n[3];
-    Int i, iter;
+    double A, B, C, t, m, r;
+    double x[3], n[3];
+    int i, iter;
     
     /* First intersect with ideal paraboloid */
     A = a->bestparabola*(unitdir[0]*unitdir[0] + unitdir[1]*unitdir[1]);
@@ -1203,11 +1203,11 @@ namespace casa{
       }
   }
   
-  void BeamCalc::intersectaperture(const calcAntenna *a, const Double *dish, 
-				   const Double *unitdir, Double *aper)
+  void BeamCalc::intersectaperture(const calcAntenna *a, const double *dish, 
+				   const double *unitdir, double *aper)
   {
-    Double t;
-    Int i;
+    double t;
+    int i;
     
     t = (a->zedge-dish[2])/unitdir[2];
     for(i = 0; i < 3; i++) aper[i] = dish[i] + t*unitdir[i];
@@ -1217,20 +1217,20 @@ namespace casa{
   }
   
   /* gain in power */
-  Double BeamCalc::feedfunc(const calcAntenna *a, Double theta)
+  double BeamCalc::feedfunc(const calcAntenna *a, double theta)
   {
-    Double stheta;
+    double stheta;
     
     stheta = sin(theta);
     return exp(2.0*(-0.083)*a->fa2pi*a->fa2pi*stheta*stheta);
   }
   
   /* gain in power */
-  Double BeamCalc::feedgain(const calcAntenna *a, const Ray *ray, const Pathology */*p*/)
+  double BeamCalc::feedgain(const calcAntenna *a, const Ray *ray, const Pathology */*p*/)
   {
-    Double costheta = 0.0;
-    Double v[3];
-    Int i;
+    double costheta = 0.0;
+    double v[3];
+    int i;
     
     for(i = 0; i < 3; i++) v[i] = ray->sub[i] - ray->feed[i];
     norm3(v);
@@ -1244,13 +1244,13 @@ namespace casa{
     return exp(2.0*(-0.083)*a->fa2pi*a->fa2pi*(1.0-costheta*costheta));
   }
   
-  Ray* BeamCalc::trace(const calcAntenna *a, Double x, Double y, const Pathology *p)
+  Ray* BeamCalc::trace(const calcAntenna *a, double x, double y, const Pathology *p)
   {
     Ray *ray;
-    Double idealsub[12];
-    Double fu[3], du[3], au[3], ndotf=0.0, ndotd=0.0;
-    Int i;
-    const Int niter = 7;
+    double idealsub[12];
+    double fu[3], du[3], au[3], ndotf=0.0, ndotd=0.0;
+    int i;
+    const int niter = 7;
     
     subfromdish(a, x, y, idealsub);
     
@@ -1291,9 +1291,9 @@ namespace casa{
   void BeamCalc::tracepol(Complex *E0, const Ray *ray, Complex *E1)
   {
     Complex fac;
-    Double v1[3], v2[3], v3[3];
-    Double r[3];
-    Int i;
+    double v1[3], v2[3], v3[3];
+    double r[3];
+    int i;
     
     for(i = 0; i < 3; i++)
       {
@@ -1317,7 +1317,7 @@ namespace casa{
     for(i = 0; i < 3; i++) E1[i] = Complex(r[i],0)*fac*2.0 - E1[i];
   }
   
-  Int BeamCalc::legplanewaveblock(const calcAntenna *a, Double x, Double y)
+  int BeamCalc::legplanewaveblock(const calcAntenna *a, double x, double y)
   {
     /* outside the leg foot area, the blockage is spherical wave */
     if(x*x + y*y > a->legfoot*a->legfoot) return 0;
@@ -1326,8 +1326,8 @@ namespace casa{
     
     if(strcmp(a->name, "VLBA") == 0) 
       {
-	const Double s=1.457937;
-	const Double c=1.369094;
+	const double s=1.457937;
+	const double c=1.369094;
 	if(fabs(s*x+c*y) < -a->legwidth) return 1;
 	if(fabs(s*x-c*y) < -a->legwidth) return 1;
       }
@@ -1345,21 +1345,21 @@ namespace casa{
     return 0;
   }
   
-  Int BeamCalc::legplanewaveblock2(const calcAntenna *a, const Ray *ray)
+  int BeamCalc::legplanewaveblock2(const calcAntenna *a, const Ray *ray)
   {
-    Int i, n;
-    Double dr2;
+    int i, n;
+    double dr2;
     // phi set but not used
-    Double theta /*, phi*/;
-    Double r0[3], dr[3], l0[3], l1[3], dl[3], D[3]; 
-    Double D2, N[3], ll, rr;
-    const Double thetaplus[4] = 
+    double theta /*, phi*/;
+    double r0[3], dr[3], l0[3], l1[3], dl[3], D[3]; 
+    double D2, N[3], ll, rr;
+    const double thetaplus[4] = 
       {0, M_PI/2.0, M_PI, 3.0*M_PI/2.0};
-    const Double thetacross[4] = 
+    const double thetacross[4] = 
       {0.25*M_PI, 0.75*M_PI, 1.25*M_PI, 1.75*M_PI};
-    const Double thetavlba[4] =
+    const double thetavlba[4] =
       {0.816817, 2.3247756, 3.9584096, 5.466368};
-    const Double *thetalut;
+    const double *thetalut;
     
     if(a->legwidth == 0.0) return 0;
     
@@ -1406,21 +1406,21 @@ namespace casa{
     return 0;
   }
   
-  Int BeamCalc::legsphericalwaveblock(const calcAntenna *a, const Ray *ray)
+  int BeamCalc::legsphericalwaveblock(const calcAntenna *a, const Ray *ray)
   {
-    Int i, n;
-    Double dr2;
+    int i, n;
+    double dr2;
     // phi set but not used
-    Double theta /*, phi*/;
-    Double r0[3], dr[3], l0[3], l1[3], dl[3], D[3]; 
-    Double D2, N[3], ll, rr;
-    const Double thetaplus[4] = 
+    double theta /*, phi*/;
+    double r0[3], dr[3], l0[3], l1[3], dl[3], D[3]; 
+    double D2, N[3], ll, rr;
+    const double thetaplus[4] = 
       {0, M_PI/2.0, M_PI, 3.0*M_PI/2.0};
-    const Double thetacross[4] = 
+    const double thetacross[4] = 
       {0.25*M_PI, 0.75*M_PI, 1.25*M_PI, 1.75*M_PI};
-    const Double thetavlba[4] =
+    const double thetavlba[4] =
       {0.816817, 2.3247756, 3.9584096, 5.466368};
-    const Double *thetalut;
+    const double *thetalut;
     
     if(a->legwidth == 0.0) return 0;
     
@@ -1472,7 +1472,7 @@ namespace casa{
     sprintf(to->name, "%s", from->name);
     sprintf(to->bandName, "%s", from->bandName);
     to->sub_h = from->sub_h;
-    for(uInt j=0; j<3;j++){
+    for(unsigned int j=0; j<3;j++){
       to->feedpos[j] = from->feedpos[j];
     }
     to->subangle = from->subangle;
@@ -1482,7 +1482,7 @@ namespace casa{
     to->Rhole = from->Rhole;
     to->Rant = from->Rant;
     to->reffreq = from->reffreq;
-    for(uInt j=0; j<5;j++){
+    for(unsigned int j=0; j<5;j++){
       to->taperpoly[j] = from->taperpoly[j];
     }
     to->ntaperpoly = from->ntaperpoly;
@@ -1495,7 +1495,7 @@ namespace casa{
   /* The meat of the calculation */
   
   
-  Int BeamCalc::calculateAperture(ApertureCalcParams *ap)
+  int BeamCalc::calculateAperture(ApertureCalcParams *ap)
   {
     // not used
     // Complex fp, Exr, Eyr, Exl, Eyl;
@@ -1504,13 +1504,13 @@ namespace casa{
     Complex q[2];
     //Double dx, dy, Rhole, Rant, x0, y0, R2, H2, eps;
     //Complex rr, rl, lr, ll, tmp;
-    Double L0, phase;
-    Double sp, cp;
-    Double B[3][3];
+    double L0, phase;
+    double sp, cp;
+    double B[3][3];
     calcAntenna *a;
     Pathology *p;
-    Int nx, ny, os;
-    Int i, j;
+    int nx, ny, os;
+    int i, j;
     //Double pac, pas; /* parallactic angle cosine / sine */
     Complex Iota; Iota=Complex(0,1);
 
@@ -1615,21 +1615,21 @@ namespace casa{
 
   void BeamCalc::computePixelValues(const ApertureCalcParams *ap, 
 				    const calcAntenna *a, const Pathology *p,
-				    const Double &L0,
+				    const double &L0,
 				    Complex *Er, Complex *El,
-				    const Int &i, const Int &j)
+				    const int &i, const int &j)
   {
     Complex fp, Exr, Eyr, Exl, Eyl;
     //    Complex Er[3], El[3];
     Complex E1[3];
-    Double dx, dy, Rant, x0, y0, x, y, r2, R2, H2, eps, Rhole;
+    double dx, dy, Rant, x0, y0, x, y, r2, R2, H2, eps, Rhole;
     Complex rr, rl, lr, ll, tmp;
-    Double L, amp, dP, dA, dO, x1, y1, dx1, dy1, dx2, dy2, phase;
+    double L, amp, dP, dA, dO, x1, y1, dx1, dy1, dx2, dy2, phase;
     //Int nx, ny;
-    Int os;
-    Int niter=6;
-    Double pac, pas;
-    Double cp,sp; /* parallactic angle cosine / sine */
+    int os;
+    int niter=6;
+    double pac, pas;
+    double cp,sp; /* parallactic angle cosine / sine */
     Complex Iota; Iota=Complex(0,1);
     IPosition pos(4);pos=0;
 
@@ -1668,7 +1668,7 @@ namespace casa{
       x1 = x;
       y1 = y;
       
-      for(Int iter = 0; iter < niter; iter++)
+      for(int iter = 0; iter < niter; iter++)
 	{
 	  ray = trace(a, x1, y1, p);
 	  if(!ray) goto nextpoint;
@@ -1741,8 +1741,8 @@ namespace casa{
       //	    pos(0)=(Int)((j/os) - (antRadius/dy/os) + shape(0)/2 - 0.5);
       //	    pos(1)=(Int)((i/os) - (antRadius/dx/os) + shape(1)/2 - 0.5);
       // Following 2 lines go with the PIX tag in VLACalc...
-      pos(0)=(Int)((j/os));
-      pos(1)=(Int)((i/os));
+      pos(0)=(int)((j/os));
+      pos(1)=(int)((i/os));
       pos(3)=0;
 
       pos(2)=0;tmp=ap->aperture->getAt(pos);ap->aperture->putAt(tmp+rr,pos);
@@ -1759,7 +1759,7 @@ namespace casa{
   //----------------------------------------------------------------------
   // Compute only the required polarizations.
   //
-  Int BeamCalc::calculateAperture(ApertureCalcParams *ap, const Int& whichPoln)
+  int BeamCalc::calculateAperture(ApertureCalcParams *ap, const int& whichPoln)
   {
     //Complex fp, Exr, Eyr, Exl, Eyl;
     Complex Er[3], El[3];
@@ -1767,13 +1767,13 @@ namespace casa{
     Complex q[2];
     //Double dx, dy, Rhole, Rant;//x0, y0, R2, H2, eps;
     //Complex rr, rl, lr, ll, tmp;
-    Double L0, phase;
-    Double sp, cp;
-    Double B[3][3];
+    double L0, phase;
+    double sp, cp;
+    double B[3][3];
     calcAntenna *a;
     Pathology *p;
-    Int nx, ny, os;
-    Int i, j;
+    int nx, ny, os;
+    int i, j;
     //Double pac, pas; /* parallactic angle cosine / sine */
     Complex Iota; Iota=Complex(0,1);
 
@@ -1857,7 +1857,7 @@ namespace casa{
     // 	 << " threads available " << omp_get_num_threads() 
     // 	 << endl;
     // Int Nth=1, localWhichPoln=whichPoln;
-    Int localWhichPoln=whichPoln;
+    int localWhichPoln=whichPoln;
     //#ifdef _OPENMP
     //Nth=max(omp_get_max_threads()-2,1);
     //#endif
@@ -1888,21 +1888,21 @@ namespace casa{
 
   void BeamCalc::computePixelValues(const ApertureCalcParams *ap, 
 				     const calcAntenna *a, const Pathology *p,
-				     const Double &L0,
+				     const double &L0,
 				     Complex *Er, Complex *El,
-				     const Int &i, const Int &j,
-				     const Int& whichPoln)
+				     const int &i, const int &j,
+				     const int& whichPoln)
   {
     Complex fp, Exr, Eyr, Exl, Eyl;
     //    Complex Er[3], El[3];
     Complex E1[3];
-    Double dx, dy, x0, y0, x, y, r2, Rhole, Rant, R2, H2, eps;
+    double dx, dy, x0, y0, x, y, r2, Rhole, Rant, R2, H2, eps;
     Complex rr, rl, lr, ll, tmp;
-    Double L, amp, dP, dA, dO, x1, y1, dx1, dy1, dx2, dy2, phase;
+    double L, amp, dP, dA, dO, x1, y1, dx1, dy1, dx2, dy2, phase;
     //Int nx, ny;
-    Int os;
-    Int niter=6;
-    Double pac, pas, cp,sp; /* parallactic angle cosine / sine */
+    int os;
+    int niter=6;
+    double pac, pas, cp,sp; /* parallactic angle cosine / sine */
     Complex Iota; Iota=Complex(0,1);
     IPosition pos(4);pos=0;
 
@@ -1941,7 +1941,7 @@ namespace casa{
       x1 = x;
       y1 = y;
       
-      for(Int iter = 0; iter < niter; iter++)
+      for(int iter = 0; iter < niter; iter++)
 	{
 	  ray = trace(a, x1, y1, p);
 	  if(!ray) goto nextpoint;
@@ -2014,8 +2014,8 @@ namespace casa{
       //	    pos(0)=(Int)((j/os) - (antRadius/dy/os) + shape(0)/2 - 0.5);
       //	    pos(1)=(Int)((i/os) - (antRadius/dx/os) + shape(1)/2 - 0.5);
       // Following 2 lines go with the PIX tag in VLACalc...
-      pos(0)=(Int)((j/os));
-      pos(1)=(Int)((i/os));
+      pos(0)=(int)((j/os));
+      pos(1)=(int)((i/os));
       pos(2)=0;
       pos(3)=0;
       
@@ -2043,16 +2043,16 @@ namespace casa{
   //----------------------------------------------------------------------
   // Compute only the required polarizations.for linear polarization
   //
-  Int BeamCalc::calculateApertureLinPol(ApertureCalcParams *ap, const Int& whichPoln)
+  int BeamCalc::calculateApertureLinPol(ApertureCalcParams *ap, const int& whichPoln)
   {
     Complex Ex[3], Ey[3];
     Complex Px[2], Py[2]; 
     //Double dx, dy, Rhole, Rant;//x0, y0, R2, H2, eps;
-    Double L0;
+    double L0;
     calcAntenna *a;
     Pathology *p;
-    Int nx, ny, os;
-    Int i, j;
+    int nx, ny, os;
+    int i, j;
     //Double pac, pas; /* parallactic angle cosine / sine */
     //    Complex Iota=Complex(0,1);
 
@@ -2124,7 +2124,7 @@ namespace casa{
     // cerr << "max threads " << omp_get_max_threads() 
     // 	 << " threads available " << omp_get_num_threads() 
     // 	 << endl;
-    Int Nth=1, localWhichPoln=whichPoln;
+    int Nth=1, localWhichPoln=whichPoln;
 #ifdef _OPENMP
     Nth=max(omp_get_max_threads()-2,1);
 #endif
@@ -2155,21 +2155,21 @@ namespace casa{
 
   void BeamCalc::computePixelValuesLinPol(const ApertureCalcParams *ap, 
 					  const calcAntenna *a, const Pathology *p,
-					  const Double &L0,
+					  const double &L0,
 					  Complex *Ex, Complex *Ey,
-					  const Int &i, const Int &j,
-					  const Int& whichPoln)
+					  const int &i, const int &j,
+					  const int& whichPoln)
   {
     Complex fp, Exx, Eyx, Exy, Eyy;
 
     Complex E1[3];
-    Double dx, dy, x0, y0, x, y, r2, Rhole, Rant, R2, H2, eps;
+    double dx, dy, x0, y0, x, y, r2, Rhole, Rant, R2, H2, eps;
     Complex xx, xy, yx, yy, tmp;
-    Double L, amp, dP, dA, dO, x1, y1, dx1, dy1, dx2, dy2, phase;
+    double L, amp, dP, dA, dO, x1, y1, dx1, dy1, dx2, dy2, phase;
     //Int nx, ny;
-    Int os;
-    Int niter=6;
-    Double pac, pas, cp,sp; /* parallactic angle cosine / sine */
+    int os;
+    int niter=6;
+    double pac, pas, cp,sp; /* parallactic angle cosine / sine */
     Complex Iota; Iota=Complex(0,1);
     IPosition pos(4);pos=0;
 
@@ -2208,7 +2208,7 @@ namespace casa{
       x1 = x;
       y1 = y;
       
-      for(Int iter = 0; iter < niter; iter++)
+      for(int iter = 0; iter < niter; iter++)
 	{
 	  ray = trace(a, x1, y1, p);
 	  if(!ray) goto nextpoint;
@@ -2278,8 +2278,8 @@ namespace casa{
       //	    pos(0)=(Int)((j/os) - (antRadius/dy/os) + shape(0)/2 - 0.5);
       //	    pos(1)=(Int)((i/os) - (antRadius/dx/os) + shape(1)/2 - 0.5);
       // Following 2 lines go with the PIX tag in VLACalc...
-      pos(0)=(Int)((j/os));
-      pos(1)=(Int)((i/os));
+      pos(0)=(int)((j/os));
+      pos(1)=(int)((i/os));
       pos(3)=0;
 
       if (whichPoln==Stokes::XX){

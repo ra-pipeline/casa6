@@ -66,49 +66,49 @@ namespace casa{
 
     virtual void makeFullJones(casacore::ImageInterface<casacore::Complex>&,// pbImage,
 			       const VisBuffer2&,// vb,
-			       casacore::Bool,// doSquint, 
-			       casacore::Int&,// bandID, 
-			       casacore::Double// freqVal
+			       bool,// doSquint, 
+			       int&,// bandID, 
+			       double// freqVal
 			       ) 
     {};
 
-    virtual void applySky(casacore::ImageInterface<casacore::Float>& ,//outputImages,
+    virtual void applySky(casacore::ImageInterface<float>& ,//outputImages,
 			  const VisBuffer2& ,//vb, 
-			  const casacore::Bool ,//doSquint=true,
-			  const casacore::Int& ,//cfKey=0,
-			  const casacore::Int& ,//muellerTerm=0,
-			  const casacore::Double // freqVal=-1
+			  const bool ,//doSquint=true,
+			  const int& ,//cfKey=0,
+			  const int& ,//muellerTerm=0,
+			  const double // freqVal=-1
 			  ) 
     {};
     virtual void applySky(casacore::ImageInterface<casacore::Complex>& ,//outputImages,
 			  const VisBuffer2& ,//vb, 
-			  const casacore::Bool ,//doSquint=true,
-			  const casacore::Int& ,//cfKey=0,
-			  const casacore::Int& ,//muellerTerm=0,
-			  const casacore::Double // freqVal=-1
+			  const bool ,//doSquint=true,
+			  const int& ,//cfKey=0,
+			  const int& ,//muellerTerm=0,
+			  const double // freqVal=-1
 			  ) 
     {};
 
     virtual void applySky(casacore::ImageInterface<casacore::Complex>&,// outImages,
-			  const casacore::Double&,// pa,
-			  const casacore::Bool,// doSquint,
-			  const casacore::Int&,// cfKey,
-			  const casacore::Int&,// muellerTerm,
-			  const casacore::Double// freqVal=-1.0
+			  const double&,// pa,
+			  const bool,// doSquint,
+			  const int&,// cfKey,
+			  const int&,// muellerTerm,
+			  const double// freqVal=-1.0
 			  )
     {};
 
-    casacore::Int getBandID(const casacore::Double&, //freq 
+    int getBandID(const double&, //freq 
 			    const casacore::String&, //telescopeName
 			    const casacore::String& //bandName
 			    )
     {return 0;};
 
-    void cacheVBInfo(const casacore::String& /*telescopeName*/, const casacore::Float& /*diameter*/) {};
+    void cacheVBInfo(const casacore::String& /*telescopeName*/, const float& /*diameter*/) {};
     void cacheVBInfo(const VisBuffer2& )    {};
 
     virtual void normalizeImage(casacore::Lattice<casacore::Complex>& ,//skyImage,
-				const casacore::Matrix<casacore::Float>& // weights
+				const casacore::Matrix<float>& // weights
 				) 
     {};
 
@@ -119,19 +119,19 @@ namespace casa{
     
     virtual void rotate(const VisBuffer2& ,//vb, 
 			CFCell&, // cfs
-			const casacore::Double& // rotAngle
+			const double& // rotAngle
 			) 
     {};
     virtual void rotate2(const VisBuffer2& ,//vb, 
 			CFCell&, // basecfs
 			CFCell&, // cfs
-			const casacore::Double& // rotAngle
+			const double& // rotAngle
 			) 
     {};
     //
     // As the name indicates, this class should always return true
     //
-    virtual casacore::Bool isNoOp() {return true;};
+    virtual bool isNoOp() {return true;};
 
     //
     // Method used in the framework for other CFTerms as well.  These are now all in the base class.
@@ -149,12 +149,12 @@ namespace casa{
 
     // virtual casacore::Float getConvWeightSizeFactor()           {return 1.0;};
     // virtual casacore::Int getOversampling()                     {return 20;};
-    virtual casacore::Float getSupportThreshold()               {return 1e-3;};
+    virtual float getSupportThreshold()               {return 1e-3;};
     // virtual casacore::Int mapAntIDToAntType(const casacore::Int& /*ant*/) {return 0;};
     // virtual void setPolMap(const casacore::Vector<casacore::Int>& polMap) {polMap_p_base.resize(0);polMap_p_base=polMap;}
     // virtual void getPolMap(casacore::Vector<casacore::Int>& polMap)       {polMap.resize(0); polMap = polMap_p_base;};
     // virtual casacore::Vector<casacore::Int> getAntTypeList()              {casacore::Vector<casacore::Int> tt(1); tt=0;return tt;};
-    virtual casacore::Bool rotationallySymmetric() {return false;};
+    virtual bool rotationallySymmetric() {return false;};
   };
 
 };

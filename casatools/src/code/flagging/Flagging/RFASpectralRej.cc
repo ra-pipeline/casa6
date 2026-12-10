@@ -37,10 +37,10 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-void RFASpectralRej::addSegment ( Int spwid,Double fq0,Double fq1,Int ch0,Int ch1 )
+void RFASpectralRej::addSegment ( int spwid,double fq0,double fq1,int ch0,int ch1 )
 {
   Segment seg = { spwid,fq0,fq1,ch0,ch1 };
-  uInt n = segments.nelements();
+  unsigned int n = segments.nelements();
   segments.resize(n+1);
   segments[n] = seg;
 }
@@ -52,15 +52,15 @@ void RFASpectralRej::addSegment ( Int spwid,Double fq0,Double fq1,Int ch0,Int ch
 // -----------------------------------------------------------------------
 void RFASpectralRej::parseRegion ( const RecordInterface &parm )
 {
-  Bool parsed = false;
-  Int spwid = -1;
+  bool parsed = false;
+  int spwid = -1;
   if( isFieldSet(parm,RF_SPWID) && fieldType(parm,RF_SPWID,TpInt) )
     spwid = parm.asInt(RF_SPWID) - indexingBase();
 // figure out how channel ranges are specified - frequencies or channel #'s
 // First version is frequencies
   if( fieldSize(parm,RF_FREQS)>1 )
   {
-    Array<Double> freqarr;
+    Array<double> freqarr;
     try {
       freqarr = parm.toArrayDouble(RF_FREQS);
       // make sure array is of the right shape (can be reformed into 2xN)
@@ -69,9 +69,9 @@ void RFASpectralRej::parseRegion ( const RecordInterface &parm )
     } catch( AipsError x ) {
       os<<"Illegal \""<<RF_FREQS<<"\" array\n"<<LogIO::EXCEPTION;
     }
-    Matrix<Double> fq( freqarr.reform(IPosition(2,2,freqarr.nelements()/2)) );
+    Matrix<double> fq( freqarr.reform(IPosition(2,2,freqarr.nelements()/2)) );
     // enqueue the region specs
-    for( uInt i=0; i<fq.ncolumn(); i++ )
+    for( unsigned int i=0; i<fq.ncolumn(); i++ )
     {
       if( fq(0,i) >= fq(1,i) )
       {
@@ -86,7 +86,7 @@ void RFASpectralRej::parseRegion ( const RecordInterface &parm )
 // second option is channel numbers
   if( fieldSize(parm,RF_CHANS)>1 )
   {
-    Array<Int> arr;
+    Array<int> arr;
     try {
       arr = parm.toArrayInt(RF_CHANS);
       // make sure array is of the right shape (can be reformed into 2xN)
@@ -95,9 +95,9 @@ void RFASpectralRej::parseRegion ( const RecordInterface &parm )
     } catch( AipsError x ) {
       os<<"Illegal \""<<RF_CHANS<<"\" array\n"<<LogIO::EXCEPTION;
     }
-    Matrix<Int> ch( arr.reform(IPosition(2,2,arr.nelements()/2)) );
+    Matrix<int> ch( arr.reform(IPosition(2,2,arr.nelements()/2)) );
     // enqueue the region specs
-    for( uInt i=0; i<ch.ncolumn(); i++ )
+    for( unsigned int i=0; i<ch.ncolumn(); i++ )
     {
       if( ch(0,i) >= ch(1,i) )
       {
@@ -105,7 +105,7 @@ void RFASpectralRej::parseRegion ( const RecordInterface &parm )
         sprintf(s,"Illegal spectral region #%d-%d\n",ch(0,i),ch(1,i));
         os<<s<<LogIO::EXCEPTION;
       }
-      ch -= (Int)indexingBase();
+      ch -= (int)indexingBase();
       addSegment(spwid,0,0,ch(0,i),ch(1,i));
     }
     parsed=true;
@@ -128,7 +128,7 @@ RFASpectralRej::RFASpectralRej  ( RFChunkStats &ch,const RecordInterface &parm )
   if( isValidRecord(parm,RF_REGION) ) // full region record
   {
     const RecordInterface &reg( parm.asRecord(RF_REGION) );
-    for( uInt i=0; i<reg.nfields(); i++ )
+    for( unsigned int i=0; i<reg.nfields(); i++ )
     {
       if( reg.type(i) != TpRecord )
         os<<"\""<<RF_REGION<<"\" must be a record of records\n"<<LogIO::EXCEPTION;
@@ -142,13 +142,13 @@ RFASpectralRej::RFASpectralRej  ( RFChunkStats &ch,const RecordInterface &parm )
     os<<"No spectral region has been specified\n"<<LogIO::EXCEPTION;
     
 // set up fitter
-  Polynomial<AutoDiff<Float> > poly(ndeg);
+  Polynomial<AutoDiff<float> > poly(ndeg);
   fitter.setFunction(poly);
   
 // set up debugging info
   if( fieldType(parm,RF_DEBUG,TpArrayInt) )
   {
-    Vector<Int> dbg;
+    Vector<int> dbg;
     parm.get(RF_DEBUG,dbg);
     if(dbg.nelements() != 2 && dbg.nelements() != 3)
     {
@@ -162,7 +162,7 @@ RFASpectralRej::RFASpectralRej  ( RFChunkStats &ch,const RecordInterface &parm )
 // At each new chunk, figure out which channels fit into the
 // specified fitting regions.
 // -----------------------------------------------------------------------
-  Bool RFASpectralRej::newChunk (Int &maxmem)
+  bool RFASpectralRej::newChunk (int &maxmem)
 {
 // compute correlations mask, return false if fails
   corrmask = RFDataMapper::corrMask(chunk.visIter());
@@ -172,11 +172,11 @@ RFASpectralRej::RFASpectralRej  ( RFChunkStats &ch,const RecordInterface &parm )
     return active=false;
   }
 // figure out active channels (i.e. within specified segments)
-  Int spwid = chunk.visBuf().spectralWindow();
+  int spwid = chunk.visBuf().spectralWindow();
   fitchan.resize(num(CHAN));
   fitchan.set(false);
-  const Vector<Double> & fq( chunk.frequency()*1e-6 );
-  for( uInt i=0; i<segments.nelements(); i++)
+  const Vector<double> & fq( chunk.frequency()*1e-6 );
+  for( unsigned int i=0; i<segments.nelements(); i++)
   {
     const Segment &seg ( segments[i] );
     // compare spectral windows, if specified
@@ -184,9 +184,9 @@ RFASpectralRej::RFASpectralRej  ( RFChunkStats &ch,const RecordInterface &parm )
       continue;
     if( seg.ch0 >= 0 )  // use channel numbers
     {
-      if( (uInt)seg.ch0 < num(CHAN) )
+      if( (unsigned int)seg.ch0 < num(CHAN) )
       {
-        Int ch1 = num(CHAN)-1;
+        int ch1 = num(CHAN)-1;
         if( seg.ch1 < ch1 )
           ch1 = seg.ch1;
         fitchan(Slice(seg.ch0,ch1-seg.ch0+1)) = true;
@@ -199,7 +199,7 @@ RFASpectralRej::RFASpectralRej  ( RFChunkStats &ch,const RecordInterface &parm )
   }
 // count number of fitted channels  
   num_fitchan = 0;
-  for( uInt i=0; i<num(CHAN); i++ )
+  for( unsigned int i=0; i<num(CHAN); i++ )
   {
     if( fitchan(i) )
     {
@@ -233,28 +233,28 @@ void RFASpectralRej::startData (bool verbose)
   rowclipper.reset();
 }
 
-RFA::IterMode RFASpectralRej::iterTime (uInt it)
+RFA::IterMode RFASpectralRej::iterTime (unsigned int it)
 {
   RFAFlagCubeBase::iterTime(it);
   RFDataMapper::setVisBuffer(chunk.visBuf());
   return RFA::CONT;
 }
 
-RFA::IterMode RFASpectralRej::iterRow ( uInt irow )
+RFA::IterMode RFASpectralRej::iterRow ( unsigned int irow )
 {
 // during first pass, compute diff-median. Also keep track of the AAD.
-  uInt iifr = chunk.ifrNum(irow);
-  uInt it = chunk.iTime();
-  Bool rowfl = chunk.npass() ? flag.rowFlagged(iifr,it) 
+  unsigned int iifr = chunk.ifrNum(irow);
+  unsigned int it = chunk.iTime();
+  bool rowfl = chunk.npass() ? flag.rowFlagged(iifr,it) 
                             : flag.rowPreFlagged(iifr,it);
   if( !rowfl )   
   {
-    Vector<Float> x(num_fitchan),y(num_fitchan);
-    Vector<uInt>  chan(num_fitchan);
-    uInt np=0;
+    Vector<float> x(num_fitchan),y(num_fitchan);
+    Vector<unsigned int>  chan(num_fitchan);
+    unsigned int np=0;
 // loop over channels, collect valid (non-flagged) pixels into the x and y
 // vectors
-    for( uInt ich=0; ich<num(CHAN); ich++ )
+    for( unsigned int ich=0; ich<num(CHAN); ich++ )
     {
       if( fitchan(ich) && !(chunk.npass() ? flag.anyFlagged(ich,iifr) : flag.preFlagged(ich,iifr)) )
       {
@@ -268,9 +268,9 @@ RFA::IterMode RFASpectralRej::iterRow ( uInt irow )
     {
   // resize x/y vectors, and do the fit
       Slice S(0,np);
-      Vector<Float> sigma(np,1.0f),x1(x(S)),y1(y(S));
-      Vector<Float> c = fitter.fit(x1,y1,sigma);
-      Float chisq = fitter.chiSquare();
+      Vector<float> sigma(np,1.0f),x1(x(S)),y1(y(S));
+      Vector<float> c = fitter.fit(x1,y1,sigma);
+      float chisq = fitter.chiSquare();
       rowclipper.setSigma(iifr,it,chisq);
     } // endif( np>ndeg+2)
   } // endif( !rowfl )
@@ -285,7 +285,7 @@ RFA::IterMode RFASpectralRej::iterRow ( uInt irow )
 RFA::IterMode RFASpectralRej::endData ()
 {
   RFAFlagCubeBase::endData();
-  uInt dum;
+  unsigned int dum;
   rowclipper.updateSigma(dum,dum);
   return RFA::STOP;
 }
@@ -299,7 +299,7 @@ String RFASpectralRej::getDesc ()
   String desc( RFDataMapper::description()+";" );
   char s[256];
 // build up description of spectral segments
-  for( uInt i=0; i<segments.nelements(); i++)
+  for( unsigned int i=0; i<segments.nelements(); i++)
   {
     const Segment &seg ( segments[i] );
     // is spwid specified?
@@ -342,9 +342,9 @@ const RecordInterface & RFASpectralRej::getDefaults ()
     rec.define(RF_NAME,"SpectralRej");
     rec.define(RF_COLUMN,"DATA");
     rec.define(RF_EXPR,"+ ABS XX YY");
-    rec.define(RF_NDEG,(Int)2);
-    rec.define(RF_ROW_THR,(Double)5);
-    rec.define(RF_ROW_HW,(Int)6);
+    rec.define(RF_NDEG,(int)2);
+    rec.define(RF_ROW_THR,(double)5);
+    rec.define(RF_ROW_HW,(int)6);
     rec.define(RF_REGION,false);
     rec.define(RF_SPWID,false);
     rec.define(RF_FREQS,false);

@@ -16,26 +16,26 @@ using namespace casacore;
 namespace casa {
 
 template<> void SakuraArrayConverter::CASAToSakura<Complex, float>(
-		uInt const index_in, uInt const index_out, const Complex* pin,
+		unsigned int const index_in, unsigned int const index_out, const Complex* pin,
 		float *output_data) {
 	output_data[index_out] = casacore::real(pin[index_in]);
 }
 
 template<> void SakuraArrayConverter::SakuraToCASA<float, Complex>(
-		uInt const index_in, uInt const index_out, float const *input_data,
+		unsigned int const index_in, unsigned int const index_out, float const *input_data,
 		Complex* pout) {
 	pout[index_out] = Complex(input_data[index_in],0.0);
 }
 
-template<> void SakuraArrayConverter::CASAToSakura<Bool, bool>(
-		uInt const index_in, uInt const index_out, const Bool* pin,
+template<> void SakuraArrayConverter::CASAToSakura<bool, bool>(
+		unsigned int const index_in, unsigned int const index_out, const bool* pin,
 		bool *output_data) {
 	output_data[index_out] = !pin[index_in];
 }
 
-template<> void SakuraArrayConverter::SakuraToCASA<bool,Bool>(
-		uInt const index_in, uInt const index_out, bool const *input_data,
-		Bool* pout) {
+template<> void SakuraArrayConverter::SakuraToCASA<bool,bool>(
+		unsigned int const index_in, unsigned int const index_out, bool const *input_data,
+		bool* pout) {
 	pout[index_out] = !input_data[index_in];
 }
 }

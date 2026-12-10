@@ -25,12 +25,12 @@ namespace LibAIR2 {
     const size_t nant=antTable.nrow();
     res.resize(nant, 3);
     casacore::MSAntennaColumns acols(antTable);
-    const casacore::ArrayColumn<casacore::Double> &pos (acols.position());
+    const casacore::ArrayColumn<double> &pos (acols.position());
     for(size_t i=0; i<nant; ++i)
     {
-      casacore::Array<casacore::Double> a;
+      casacore::Array<double> a;
       pos.get(i, a,
-	      casacore::True);
+	      true);
       for(size_t j=0; j<3; ++j)
 	res(i,j)=a(casacore::IPosition(1,j));
     }

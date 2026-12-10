@@ -92,17 +92,17 @@ template<class T> class RFCubeLatticeIterator
     void reset();
 
     // advances internal iterator to specified slot along the Z axis
-    void advance( casacore::uInt iz );
+    void advance( unsigned int iz );
     
     // returns position of internal iterator
-    casacore::uInt position ()                 
+    unsigned int position ()                 
       { return iter_pos; }
         
     // returns element at i,j of cursor
-    T operator () ( casacore::uInt i,casacore::uInt j ) const;
+    T operator () ( unsigned int i,unsigned int j ) const;
 
-    void set( casacore::uInt i, casacore::uInt j, const T &val );
-    void set( casacore::uInt ichan, casacore::uInt ifr, casacore::uInt icorrs, bool val );
+    void set( unsigned int i, unsigned int j, const T &val );
+    void set( unsigned int ichan, unsigned int ifr, unsigned int icorrs, bool val );
 
     void flush_curs();
 };
@@ -171,22 +171,22 @@ public:
 // default constructor creates empty cube
   RFCubeLattice();
 // creates NX x NY x NZ cube
-  RFCubeLattice( casacore::uInt nx,casacore::uInt ny,casacore::uInt nz, casacore::uInt ncorr, casacore::uInt nAgent );
+  RFCubeLattice( unsigned int nx,unsigned int ny,unsigned int nz, unsigned int ncorr, unsigned int nAgent );
 // creates NX x NY x NZ cube and fills with initial value
-  RFCubeLattice( casacore::uInt nx,casacore::uInt ny,casacore::uInt nz, casacore::uInt ncorr, casacore::uInt nAgent, const T &init_val );
+  RFCubeLattice( unsigned int nx,unsigned int ny,unsigned int nz, unsigned int ncorr, unsigned int nAgent, const T &init_val );
 // destructor
   ~RFCubeLattice();
 
 // creates NX x NY x NZ cube
 // tile_mb is the tile size, in MB (when using paging)
-  void init ( casacore::uInt nx,casacore::uInt ny,casacore::uInt nz, casacore::uInt ncorr, casacore::uInt nAgent );
+  void init ( unsigned int nx,unsigned int ny,unsigned int nz, unsigned int ncorr, unsigned int nAgent );
 // creates NX x NY x NZ cube and fills with initial value
 // tile_mb is the tile size, in MB (when using paging)
-  void init ( casacore::uInt nx,casacore::uInt ny,casacore::uInt nz, casacore::uInt ncorr, casacore::uInt nAgent, const T &init_val );
+  void init ( unsigned int nx,unsigned int ny,unsigned int nz, unsigned int ncorr, unsigned int nAgent, const T &init_val );
 // destroys cube
   void cleanup ();
 // returns size of cube
-  static casacore::uInt estimateMemoryUse ( casacore::uInt nx,casacore::uInt ny,casacore::uInt nz )
+  static unsigned int estimateMemoryUse ( unsigned int nx,unsigned int ny,unsigned int nz )
         { return nx*ny*nz*sizeof(T)/(1024*1024) + 1; }
 
 // resets the lattice iterator to beginning. 
@@ -195,26 +195,26 @@ public:
   void reset();
   
 // advances internal iterator to specified slot along the Z axis
-  void advance( casacore::Int iz )   { iter.advance(iz); };
+  void advance( int iz )   { iter.advance(iz); };
   
 // returns position of internal iterator
-  casacore::Int position ()                 { return iter.position(); }
+  int position ()                 { return iter.position(); }
   
 // returns shape
   casacore::IPosition & shape ()      { return lat_shape; }
   
 // returns element at i,j of cursor
-  T operator () ( casacore::uInt i,casacore::uInt j ) const { return iter(i,j); }
+  T operator () ( unsigned int i,unsigned int j ) const { return iter(i,j); }
   
   // sets element at i, j of cursor
-  void set( casacore::uInt i, casacore::uInt j, const T &val ) 
+  void set( unsigned int i, unsigned int j, const T &val ) 
     { iter.set(i, j, val); }
 
-  void set( casacore::uInt ichan, casacore::uInt ifr, casacore::uInt icorr, bool val) 
+  void set( unsigned int ichan, unsigned int ifr, unsigned int icorr, bool val) 
     { iter.set(ichan, ifr, icorr, val); }
 
   // sets element for all (ichan, icorr)
-  void set_column( casacore::uInt ifr, const T &val );
+  void set_column( unsigned int ifr, const T &val );
 
 // provides access to lattice itself  
 //  std::vector<std::vector<bool> > & lattice()    { return lat; }

@@ -115,7 +115,7 @@ namespace casa {
 // PagedImage with identical pixel values.
 // </motivation>
 
-class ComponentListImage: public casacore::ImageInterface<casacore::Float> {
+class ComponentListImage: public casacore::ImageInterface<float> {
 public:
 
     static const casacore::String IMAGE_TYPE;
@@ -134,13 +134,13 @@ public:
     ComponentListImage(
         const ComponentList& compList, const casacore::CoordinateSystem& csys,
         const casacore::IPosition& shape, const casacore::String& tableName,
-        const casacore::Bool doCache=casacore::True
+        const bool doCache=true
     );
 
     // This constructor creates a temporary ComponentListImage.
     ComponentListImage(
         const ComponentList& compList, const casacore::CoordinateSystem& csys,
-        const casacore::IPosition& shape, const casacore::Bool doCache=casacore::True
+        const casacore::IPosition& shape, const bool doCache=true
     );
     // </group>
 
@@ -148,7 +148,7 @@ public:
     // By default the image's default mask is used if it exists.
     explicit ComponentListImage(
         const casacore::String& filename,
-        const casacore::Bool doCache=casacore::True,
+        const bool doCache=true,
         casacore::MaskSpecifier maskSpec=casacore::MaskSpecifier()
     );
 
@@ -163,71 +163,71 @@ public:
     // <group>
     // These override the methods in Lattice and always throw an exception because
     // there is not a general way to do this for a component list.
-    void apply (casacore::Float (*function)(casacore::Float));
-    void apply (casacore::Float (*function)(const casacore::Float&));
-    void apply (const casacore::Functional<casacore::Float, casacore::Float>& function);
+    void apply (float (*function)(float));
+    void apply (float (*function)(const float&));
+    void apply (const casacore::Functional<float, float>& function);
     // </group>
 
     // Create an ImageInterface clone using reference semantics.
-    casacore::ImageInterface<casacore::Float>* cloneII() const;
+    casacore::ImageInterface<float>* cloneII() const;
 
     // get a const reference to the underlying ComponentList
     const ComponentList& componentList() const;
 
-    casacore::Bool doGetMaskSlice(
-        casacore::Array<casacore::Bool>& buffer, const casacore::Slicer& section
+    bool doGetMaskSlice(
+        casacore::Array<bool>& buffer, const casacore::Slicer& section
     );
 
     // This method overrides that in Lattice and always throw exceptions as there is not
     // general way to do this for component lists.
-    void copyData (const casacore::Lattice<casacore::Float>&);
+    void copyData (const casacore::Lattice<float>&);
 
     bool doGetSlice(
-        casacore::Array<casacore::Float>& buffer, const casacore::Slicer& section
+        casacore::Array<float>& buffer, const casacore::Slicer& section
     );
 
     // This method overrides that in Lattice and always throws an exception as there is not
     // general way to do this for component lists.
     void doPutSlice (
-        const casacore::Array<casacore::Float>& buffer,
+        const casacore::Array<float>& buffer,
         const casacore::IPosition& where, const casacore::IPosition& stride
     );
 
     // Return the internal Table object to the RegionHandler.
-    static casacore::Table& getTable (void* imagePtr, casacore::Bool writable);
+    static casacore::Table& getTable (void* imagePtr, bool writable);
 
     // Get a pointer the default pixelmask object used with this image.
     // It returns nullptr if no default pixelmask is used.
     const casacore::LatticeRegion* getRegionPtr() const;
 
-    casacore::Bool hasPixelMask() const;
+    bool hasPixelMask() const;
 
     casacore::String imageType() const;
 
-    casacore::Bool isMasked() const;
+    bool isMasked() const;
 
     // returns True if there is a persistent table associated with this object.
-    casacore::Bool isPaged() const;
+    bool isPaged() const;
 
     // returns True if there is a persistent table associated with this object.
-    casacore::Bool isPersistent() const;
+    bool isPersistent() const;
 
     // Overrides the LatticeBase method. The method refers to the Lattice
     // characteristic and therefore always returns False.
-    casacore::Bool isWritable() const;
+    bool isWritable() const;
 
     // If there is no persistent table associated with this object, returns
     // "Temporary ComponentListImage". Returns the name of the table otherwise.
     casacore::String name(bool stripPath=false) const;
 
-    casacore::Bool ok() const;
+    bool ok() const;
 
     // Open an existing ComponentListImage. This gets registered with ImageOpener. It simply calls and
     // returns the result of new ComponentListImage(name).
     static casacore::LatticeBase* openCLImage(const casacore::String& name, const casacore::MaskSpecifier&);
 
     // Throws an exception is there is no pixel mask.
-    const casacore::Lattice<casacore::Bool>& pixelMask() const;
+    const casacore::Lattice<bool>& pixelMask() const;
 
     // In general, clients shouldn't need to call this. This is for registering
     // how to open a ComponentListImage with casacore ImageOpener.
@@ -237,31 +237,31 @@ public:
     void removeRegion(
         const casacore::String& name,
         casacore::RegionHandler::GroupType=casacore::RegionHandler::Any,
-        casacore::Bool throwIfUnknown=casacore::True
+        bool throwIfUnknown=true
     );
 
     void resize(const casacore::TiledShape& newShape);
 
     // Overrides Lattice method. Always throws exception; there is no way to
     // represent with a single component a source with constant intensity everywhere.
-    void set(const casacore::Float& value);
+    void set(const float& value);
 
     // controls if pixel values, directions, and frequencies are cached. If doCache is false,
     // existing cache values are destroyed if they exist.
-    void setCache(casacore::Bool doCache);
+    void setCache(bool doCache);
 
     // Set the coordinate system. Flush the new coordinate system to disk if
     // the table exists is writable.
-    casacore::Bool setCoordinateInfo (const casacore::CoordinateSystem& coords);
+    bool setCoordinateInfo (const casacore::CoordinateSystem& coords);
 
     void setDefaultMask(const casacore::String& regionName);
 
-    casacore::Bool setImageInfo(const casacore::ImageInfo& info);
+    bool setImageInfo(const casacore::ImageInfo& info);
 
-    casacore::Bool setMiscInfo(const casacore::RecordInterface& newInfo);
+    bool setMiscInfo(const casacore::RecordInterface& newInfo);
 
     // An exception is thrown if newUnits are anything but Jy/pixel.
-    casacore::Bool setUnits (const casacore::Unit& newUnits);
+    bool setUnits (const casacore::Unit& newUnits);
 
     // return the shape of the image.
     casacore::IPosition shape() const;
@@ -271,7 +271,7 @@ public:
 
 protected:
     //Overrides Lattice. Always throws exception; arbitrary math cannot be represented with components.
-    void handleMath(const casacore::Lattice<casacore::Float>& from, int oper);
+    void handleMath(const casacore::Lattice<float>& from, int oper);
 
 private:
 
@@ -285,7 +285,7 @@ private:
 
     casacore::IPosition _shape = casacore::IPosition(4, 1);
     std::shared_ptr<casacore::LatticeRegion> _mask = nullptr;
-    casacore::Int _latAxis, _longAxis, _freqAxis, _stokesAxis;
+    int _latAxis, _longAxis, _freqAxis, _stokesAxis;
     casacore::MVAngle _pixelLongSize, _pixelLatSize;
     casacore::MeasRef<casacore::MDirection> _dirRef;
     casacore::Matrix<std::shared_ptr<casacore::MVDirection>> _dirVals;
@@ -297,19 +297,19 @@ private:
     // it doesn't get initialized in the original. Trust me, you don't want to deal
     // with this issue.
     using PtStoreType = std::map<
-        std::pair<casacore::uInt, casacore::uInt>,
-        casacore::Matrix<casacore::Float>
+        std::pair<unsigned int, unsigned int>,
+        casacore::Matrix<float>
     >;
     std::shared_ptr<PtStoreType> _ptSourcePixelVals = std::make_shared<PtStoreType>();
-    casacore::Vector<casacore::Int> _pixelToIQUV;
-    casacore::Bool _cache = casacore::True;
-    casacore::Bool _hasFreq = casacore::False;
-    casacore::Bool _hasStokes = casacore::False;
+    casacore::Vector<int> _pixelToIQUV;
+    bool _cache = true;
+    bool _hasFreq = false;
+    bool _hasStokes = false;
     // Yes this really has to be a shared_ptr so that _ptSourcePixelVals can be computed
     // outside the constructor and copying the image will work properly
-    std::shared_ptr<casacore::Bool> _computedPtSources = std::make_shared<casacore::Bool>(casacore::False);
+    std::shared_ptr<bool> _computedPtSources = std::make_shared<bool>(false);
     casacore::MFrequency _defaultFreq = casacore::MFrequency();
-    std::shared_ptr<casacore::TempImage<casacore::Float>> _valueCache = nullptr;
+    std::shared_ptr<casacore::TempImage<float>> _valueCache = nullptr;
 
     void _applyMask (const casacore::String& maskName);
 
@@ -324,51 +324,51 @@ private:
     void _deleteCache();
 
     void _fillBuffer(
-        casacore::Array<casacore::Float>& buffer, const casacore::IPosition& chunkShape,
-        const casacore::IPosition& secStart, casacore::uInt nFreqs,
-        const casacore::Cube<casacore::Double>& pixelVals
+        casacore::Array<float>& buffer, const casacore::IPosition& chunkShape,
+        const casacore::IPosition& secStart, unsigned int nFreqs,
+        const casacore::Cube<double>& pixelVals
     ) const;
 
     PtFound _findPixel(
-        casacore::Cube<casacore::Double>& values, const casacore::IPosition& pixelPosition,
+        casacore::Cube<double>& values, const casacore::IPosition& pixelPosition,
         const casacore::DirectionCoordinate& dirCoord, const SkyComponent& point,
         const casacore::Vector<casacore::MVFrequency>& freqValues
     ) const;
 
     PtFound _findPixelIn3x3Box(
-        casacore::IPosition& pixelPosition, casacore::Cube<casacore::Double>& values,
+        casacore::IPosition& pixelPosition, casacore::Cube<double>& values,
         const casacore::DirectionCoordinate& dirCoord, const SkyComponent& point,
         const casacore::Vector<casacore::MVFrequency>& freqValues
     ) const;
 
     void _findPointSoures(
-        std::vector<casacore::uInt>& foundPtSourceIdx, casacore::uInt& nInside,
-        casacore::uInt& nOutside, const std::set<casacore::uInt>& pointSourceIdx
+        std::vector<unsigned int>& foundPtSourceIdx, unsigned int& nInside,
+        unsigned int& nOutside, const std::set<unsigned int>& pointSourceIdx
     );
 
-    casacore::Vector<casacore::MVFrequency> _getAllFreqValues(casacore::uInt nFreqs);
+    casacore::Vector<casacore::MVFrequency> _getAllFreqValues(unsigned int nFreqs);
 
     void _getDirValsDoCache(
         casacore::Vector<casacore::MVDirection>& dirVals,
-        const casacore::IPosition& secStart, casacore::uInt endLong,
-        casacore::uInt endLat, const casacore::DirectionCoordinate& dirCoord
+        const casacore::IPosition& secStart, unsigned int endLong,
+        unsigned int endLat, const casacore::DirectionCoordinate& dirCoord
     );
 
     void _getDirValsNoCache(
         casacore::Vector<casacore::MVDirection>& dirVals,
-        const casacore::IPosition& secStart, casacore::uInt endLong,
-        casacore::uInt endLat, const casacore::DirectionCoordinate& dirCoord
+        const casacore::IPosition& secStart, unsigned int endLong,
+        unsigned int endLat, const casacore::DirectionCoordinate& dirCoord
     ) const;
 
     void _getFreqValsDoCache(
         casacore::Vector<casacore::MVFrequency>& freqVals,
-        const casacore::IPosition& secStart, casacore::uInt nFreqs,
+        const casacore::IPosition& secStart, unsigned int nFreqs,
         const casacore::SpectralCoordinate& specCoord
     );
 
     void _getFreqValsNoCache(
         casacore::Vector<casacore::MVFrequency>& freqVals,
-        const casacore::IPosition& secStart, casacore::uInt nFreqs,
+        const casacore::IPosition& secStart, unsigned int nFreqs,
         const casacore::SpectralCoordinate& specCoord
     ) const;
 

@@ -94,15 +94,15 @@ class CalDescBuffer
   virtual void append (CalTable& /*calTable*/) {};
 
   // casacore::Data field accessors
-  casacore::Vector<casacore::Int>& numSpw();
-  casacore::Vector<casacore::Int>& numChan();
-  casacore::Vector<casacore::Int>& numReceptors();
-  casacore::Vector<casacore::Int>& nJones();
-  casacore::Matrix<casacore::Int>& spwId();
+  casacore::Vector<int>& numSpw();
+  casacore::Vector<int>& numChan();
+  casacore::Vector<int>& numReceptors();
+  casacore::Vector<int>& nJones();
+  casacore::Matrix<int>& spwId();
   casacore::Array<casacore::MFrequency>& chanFreqMeas();
-  casacore::Vector<casacore::Int>& measFreqRef();
+  casacore::Vector<int>& measFreqRef();
   casacore::Array<casacore::Quantity>& chanWidthQuant();
-  casacore::Array<casacore::Int>& chanRange();
+  casacore::Array<int>& chanRange();
   casacore::Matrix<casacore::String>& polznType();
   casacore::Vector<casacore::String>& jonesType();
   casacore::Vector<casacore::String>& msName();
@@ -116,42 +116,42 @@ class CalDescBuffer
   virtual CalDescColumns* calDescCol() {return calDescCol_p;};
 
   // Is the buffer connected to an underlying iterator ?
-  casacore::Bool connectedToIter() {return connectedToIter_p;};
+  bool connectedToIter() {return connectedToIter_p;};
 
  private:
   // true if connected to underlying iterator
-  casacore::Bool connectedToIter_p;
+  bool connectedToIter_p;
 
   // Ptr to cal main columns accessor
   CalDescColumns* calDescCol_p;
 
   // Buffer fields
-  casacore::Vector<casacore::Int> numSpw_p;
-  casacore::Vector<casacore::Int> numChan_p;
-  casacore::Vector<casacore::Int> numReceptors_p;
-  casacore::Vector<casacore::Int> nJones_p;
-  casacore::Matrix<casacore::Int> spwId_p;
+  casacore::Vector<int> numSpw_p;
+  casacore::Vector<int> numChan_p;
+  casacore::Vector<int> numReceptors_p;
+  casacore::Vector<int> nJones_p;
+  casacore::Matrix<int> spwId_p;
   casacore::Array<casacore::MFrequency> chanFreqMeas_p;
-  casacore::Vector<casacore::Int> measFreqRef_p;
+  casacore::Vector<int> measFreqRef_p;
   casacore::Array<casacore::Quantity> chanWidthQuant_p;
-  casacore::Array<casacore::Int> chanRange_p;
+  casacore::Array<int> chanRange_p;
   casacore::Matrix<casacore::String> polznType_p;
   casacore::Vector<casacore::String> jonesType_p;
   casacore::Vector<casacore::String> msName_p;
 
   // Buffer field status flags
-  casacore::Bool numSpwOK_p;
-  casacore::Bool numChanOK_p;
-  casacore::Bool numReceptorsOK_p;
-  casacore::Bool nJonesOK_p;
-  casacore::Bool spwIdOK_p;
-  casacore::Bool chanFreqMeasOK_p;
-  casacore::Bool measFreqRefOK_p;
-  casacore::Bool chanWidthQuantOK_p;
-  casacore::Bool chanRangeOK_p;
-  casacore::Bool polznTypeOK_p;
-  casacore::Bool jonesTypeOK_p;
-  casacore::Bool msNameOK_p;
+  bool numSpwOK_p;
+  bool numChanOK_p;
+  bool numReceptorsOK_p;
+  bool nJonesOK_p;
+  bool spwIdOK_p;
+  bool chanFreqMeasOK_p;
+  bool measFreqRefOK_p;
+  bool chanWidthQuantOK_p;
+  bool chanRangeOK_p;
+  bool polznTypeOK_p;
+  bool jonesTypeOK_p;
+  bool msNameOK_p;
 };
 
 

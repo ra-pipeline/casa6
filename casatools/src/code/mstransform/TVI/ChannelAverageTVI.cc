@@ -61,10 +61,10 @@ ChannelAverageTVI::ChannelAverageTVI(	ViImplementation2 * inputVii,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Bool ChannelAverageTVI::parseConfiguration(const Record &configuration)
+bool ChannelAverageTVI::parseConfiguration(const Record &configuration)
 {
 	int exists = -1;
-	Bool ret = true;
+	bool ret = true;
 
 	// Parse chanbin parameter (mandatory)
 	exists = -1;
@@ -73,9 +73,9 @@ Bool ChannelAverageTVI::parseConfiguration(const Record &configuration)
 	{
 		if ( configuration.type(exists) == casacore::TpInt )
 		{
-			Int freqbin;
+			int freqbin;
 			configuration.get (exists, freqbin);
-			chanbin_p = Vector<Int>(spwInpChanIdxMap_p.size(),freqbin);
+			chanbin_p = Vector<int>(spwInpChanIdxMap_p.size(),freqbin);
 		}
 		else if ( configuration.type(exists) == casacore::TpArrayInt)
 		{
@@ -125,9 +125,9 @@ Bool ChannelAverageTVI::parseConfiguration(const Record &configuration)
 void ChannelAverageTVI::initialize()
 {
 	// Populate nchan input-output maps
-	Int spw;
-	uInt spw_idx = 0;
-	map<Int,vector<Int> >::iterator iter;
+	int spw;
+	unsigned int spw_idx = 0;
+	map<int,vector<int> >::iterator iter;
 
 	for(iter=spwInpChanIdxMap_p.begin();iter!=spwInpChanIdxMap_p.end();iter++)
 	{
@@ -143,7 +143,7 @@ void ChannelAverageTVI::initialize()
 		  spwChanbinMap_p[spw] = 1;
 		}
 		// Make sure that chanbin is greater than 1
-		else if ((uInt)chanbin_p(spw_idx) <= 1)
+		else if ((unsigned int)chanbin_p(spw_idx) <= 1)
 		{
 			logger_p << LogIO::DEBUG1 << LogOrigin("ChannelAverageTVI", __FUNCTION__)
 					<< "Specified chanbin for spw " << spw
@@ -154,12 +154,12 @@ void ChannelAverageTVI::initialize()
 			spwChanbinMap_p[spw] = iter->second.size();
 		}
 		// Make sure that chanbin does not exceed number of selected channels
-		else if ((uInt)chanbin_p(spw_idx) > iter->second.size())
+		else if ((unsigned int)chanbin_p(spw_idx) > iter->second.size())
 		{
 			logger_p << LogIO::DEBUG1 << LogOrigin("ChannelAverageTVI", __FUNCTION__)
 					<< "Number of selected channels " << iter->second.size()
 					<< " for SPW " << spw
-				        << " is smaller than specified chanbin " << (uInt)chanbin_p(spw_idx) << endl
+				        << " is smaller than specified chanbin " << (unsigned int)chanbin_p(spw_idx) << endl
 					<< "Setting chanbin to " << iter->second.size()
 					<< " for SPW " << spw
 					<< LogIO::POST;
@@ -184,7 +184,7 @@ void ChannelAverageTVI::initialize()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void ChannelAverageTVI::flag(Cube<Bool>& flagCube) const
+void ChannelAverageTVI::flag(Cube<bool>& flagCube) const
 {
 
         // Pass-thru for single-channel case
@@ -195,7 +195,7 @@ void ChannelAverageTVI::flag(Cube<Bool>& flagCube) const
     
 	// Get input VisBuffer and SPW
 	VisBuffer2 *vb = getVii()->getVisBuffer();
-	Int inputSPW = vb->spectralWindows()(0);
+	int inputSPW = vb->spectralWindows()(0);
 
 	// Pass-thru for chanbin=1 case:
 	if (spwChanbinMap_p[inputSPW]==1) {
@@ -206,7 +206,7 @@ void ChannelAverageTVI::flag(Cube<Bool>& flagCube) const
 #ifdef _OPENMP
 	// Pre-load relevant input info and start clock
 	vb->flagCube();
-	Double time0=omp_get_wtime();
+	double time0=omp_get_wtime();
 #endif
 
 
@@ -215,18 +215,18 @@ void ChannelAverageTVI::flag(Cube<Bool>& flagCube) const
 
 	// Gather input data
 	DataCubeMap inputData;
-	DataCubeHolder<Bool> inputFlagCubeHolder(vb->flagCube());
+	DataCubeHolder<bool> inputFlagCubeHolder(vb->flagCube());
 	inputData.add(MS::FLAG,inputFlagCubeHolder);
 
 	// Gather output data
 	DataCubeMap outputData;
-	DataCubeHolder<Bool> outputFlagCubeHolder(flagCube);
+	DataCubeHolder<bool> outputFlagCubeHolder(flagCube);
 	outputData.add(MS::FLAG,outputFlagCubeHolder);
 
 	// Configure Transformation Engine
-	LogicalANDKernel<Bool> kernel;
-	uInt width = spwChanbinMap_p[inputSPW];
-	ChannelAverageTransformEngine<Bool> transformer(&kernel,&inputData,&outputData,width);
+	LogicalANDKernel<bool> kernel;
+	unsigned int width = spwChanbinMap_p[inputSPW];
+	ChannelAverageTransformEngine<bool> transformer(&kernel,&inputData,&outputData,width);
 
 	// Transform data
 	if (DOJUSTO) {
@@ -246,7 +246,7 @@ void ChannelAverageTVI::flag(Cube<Bool>& flagCube) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void ChannelAverageTVI::floatData (Cube<Float> & vis) const
+void ChannelAverageTVI::floatData (Cube<float> & vis) const
 {
 
         // Pass-thru for single-channel case
@@ -257,7 +257,7 @@ void ChannelAverageTVI::floatData (Cube<Float> & vis) const
 
 	// Get input VisBuffer and SPW
 	VisBuffer2 *vb = getVii()->getVisBuffer();
-	Int inputSPW = vb->spectralWindows()(0);
+	int inputSPW = vb->spectralWindows()(0);
 
 	// Pass-thru for chanbin=1 case:
 	if (spwChanbinMap_p[inputSPW]==1) {
@@ -270,22 +270,22 @@ void ChannelAverageTVI::floatData (Cube<Float> & vis) const
 
 	// Gather input data
 	DataCubeMap inputData;
-	DataCubeHolder<Float> inputVisCubeHolder(vb->visCubeFloat());
-	DataCubeHolder<Bool> inputFlagCubeHolder(vb->flagCube());
-	DataCubeHolder<Float> weightCubeHolder(vb->weightSpectrum());
+	DataCubeHolder<float> inputVisCubeHolder(vb->visCubeFloat());
+	DataCubeHolder<bool> inputFlagCubeHolder(vb->flagCube());
+	DataCubeHolder<float> weightCubeHolder(vb->weightSpectrum());
 	inputData.add(MS::DATA,inputVisCubeHolder);
 	inputData.add(MS::FLAG,inputFlagCubeHolder);
 	inputData.add(MS::WEIGHT_SPECTRUM,weightCubeHolder);
 
 	// Gather output data
 	DataCubeMap outputData;
-	DataCubeHolder<Float> outputVisCubeHolder(vis);
+	DataCubeHolder<float> outputVisCubeHolder(vis);
 	outputData.add(MS::DATA,outputVisCubeHolder);
 
 	// Configure Transformation Engine
-	uInt width = spwChanbinMap_p[inputSPW];
-	WeightedChannelAverageKernel<Float> kernel;
-	ChannelAverageTransformEngine<Float> transformer(&kernel,&inputData,&outputData,width);
+	unsigned int width = spwChanbinMap_p[inputSPW];
+	WeightedChannelAverageKernel<float> kernel;
+	ChannelAverageTransformEngine<float> transformer(&kernel,&inputData,&outputData,width);
 
 	// Transform data
 	if (DOJUSTO) {
@@ -311,13 +311,13 @@ void ChannelAverageTVI::visibilityObserved (Cube<Complex> & vis) const
 
 	// Get input VisBuffer and SPW
 	VisBuffer2 *vb = getVii()->getVisBuffer();
-	Int inputSPW = vb->spectralWindows()(0);
+	int inputSPW = vb->spectralWindows()(0);
 
 	// Reshape output data before passing it to the DataCubeHolder
 	vis.resize(getVisBuffer()->getShape(),false);
 
 	// Get weightSpectrum from sigmaSpectrum
-	Cube<Float> weightSpFromSigmaSp;
+	Cube<float> weightSpFromSigmaSp;
 	weightSpFromSigmaSp.resize(vb->sigmaSpectrum().shape(),false);
 	weightSpFromSigmaSp = vb->sigmaSpectrum(); // = Operator makes a copy
 	arrayTransformInPlace (weightSpFromSigmaSp,sigmaToWeight);
@@ -325,8 +325,8 @@ void ChannelAverageTVI::visibilityObserved (Cube<Complex> & vis) const
 	// Gather input data
 	DataCubeMap inputData;
 	DataCubeHolder<Complex> inputVisCubeHolder(vb->visCube());
-	DataCubeHolder<Bool> inputFlagCubeHolder(vb->flagCube());
-	DataCubeHolder<Float> weightCubeHolder(weightSpFromSigmaSp);
+	DataCubeHolder<bool> inputFlagCubeHolder(vb->flagCube());
+	DataCubeHolder<float> weightCubeHolder(weightSpFromSigmaSp);
 	inputData.add(MS::DATA,inputVisCubeHolder);
 	inputData.add(MS::FLAG,inputFlagCubeHolder);
 	inputData.add(MS::WEIGHT_SPECTRUM,weightCubeHolder);
@@ -337,7 +337,7 @@ void ChannelAverageTVI::visibilityObserved (Cube<Complex> & vis) const
 	outputData.add(MS::DATA,outputVisCubeHolder);
 
 	// Configure Transformation Engine
-	uInt width = spwChanbinMap_p[inputSPW];
+	unsigned int width = spwChanbinMap_p[inputSPW];
 	WeightedChannelAverageKernel<Complex> kernel;
 	ChannelAverageTransformEngine<Complex> transformer(&kernel,&inputData,&outputData,width);
 
@@ -366,7 +366,7 @@ void ChannelAverageTVI::visibilityCorrected (Cube<Complex> & vis) const
 
 	// Get input VisBuffer and SPW
 	VisBuffer2 *vb = getVii()->getVisBuffer();
-	Int inputSPW = vb->spectralWindows()(0);
+	int inputSPW = vb->spectralWindows()(0);
 
 	// Pass-thru for chanbin=1 case:
 	if (spwChanbinMap_p[inputSPW]==1) {
@@ -380,7 +380,7 @@ void ChannelAverageTVI::visibilityCorrected (Cube<Complex> & vis) const
 	vb->visCubeCorrected();
 	vb->flagCube();
 	vb->weightSpectrum();
-	Double time0=omp_get_wtime();
+	double time0=omp_get_wtime();
 #endif
 
 
@@ -390,8 +390,8 @@ void ChannelAverageTVI::visibilityCorrected (Cube<Complex> & vis) const
 	// Gather input data
 	DataCubeMap inputData;
 	DataCubeHolder<Complex> inputVisCubeHolder(vb->visCubeCorrected());
-	DataCubeHolder<Bool> inputFlagCubeHolder(vb->flagCube());
-	DataCubeHolder<Float> weightCubeHolder(vb->weightSpectrum());
+	DataCubeHolder<bool> inputFlagCubeHolder(vb->flagCube());
+	DataCubeHolder<float> weightCubeHolder(vb->weightSpectrum());
 	inputData.add(MS::DATA,inputVisCubeHolder);
 	inputData.add(MS::FLAG,inputFlagCubeHolder);
 	inputData.add(MS::WEIGHT_SPECTRUM,weightCubeHolder);
@@ -402,7 +402,7 @@ void ChannelAverageTVI::visibilityCorrected (Cube<Complex> & vis) const
 	outputData.add(MS::DATA,outputVisCubeHolder);
 
 	// Configure Transformation Engine
-	uInt width = spwChanbinMap_p[inputSPW];
+	unsigned int width = spwChanbinMap_p[inputSPW];
 	WeightedChannelAverageKernel<Complex> kernel;
 	ChannelAverageTransformEngine<Complex> transformer(&kernel,&inputData,&outputData,width);
 
@@ -479,7 +479,7 @@ void ChannelAverageTVI::visibilityModel (Cube<Complex> & vis) const
 
 	// Get input VisBuffer and SPW
 	VisBuffer2 *vb = getVii()->getVisBuffer();
-	Int inputSPW = vb->spectralWindows()(0);
+	int inputSPW = vb->spectralWindows()(0);
 
 	// Pass-thru for chanbin=1 case:
 	if (spwChanbinMap_p[inputSPW]==1) {
@@ -492,7 +492,7 @@ void ChannelAverageTVI::visibilityModel (Cube<Complex> & vis) const
 	vb->visCubeModel();
 	vb->flagCube();
 	vb->weightSpectrum();
-	Double time0=omp_get_wtime();
+	double time0=omp_get_wtime();
 #endif
 
 
@@ -502,7 +502,7 @@ void ChannelAverageTVI::visibilityModel (Cube<Complex> & vis) const
 	// Gather input data
 	DataCubeMap inputData;
 	DataCubeHolder<Complex> inputVisCubeHolder(vb->visCubeModel());
-	DataCubeHolder<Bool> inputFlagCubeHolder(vb->flagCube());
+	DataCubeHolder<bool> inputFlagCubeHolder(vb->flagCube());
 	inputData.add(MS::DATA,inputVisCubeHolder);
 	inputData.add(MS::FLAG,inputFlagCubeHolder);
 
@@ -512,7 +512,7 @@ void ChannelAverageTVI::visibilityModel (Cube<Complex> & vis) const
 	outputData.add(MS::DATA,outputVisCubeHolder);
 
 	// Configure Transformation Engine
-	uInt width = spwChanbinMap_p[inputSPW];
+	unsigned int width = spwChanbinMap_p[inputSPW];
 	FlaggedChannelAverageKernel<Complex> kernel;
 	ChannelAverageTransformEngine<Complex> transformer(&kernel,&inputData,&outputData,width);
 
@@ -534,7 +534,7 @@ void ChannelAverageTVI::visibilityModel (Cube<Complex> & vis) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void ChannelAverageTVI::weightSpectrum(Cube<Float> &weightSp) const
+void ChannelAverageTVI::weightSpectrum(Cube<float> &weightSp) const
 {
 
         // Pass-thru for single-channel case
@@ -545,7 +545,7 @@ void ChannelAverageTVI::weightSpectrum(Cube<Float> &weightSp) const
 
 	// Get input VisBuffer and SPW
 	VisBuffer2 *vb = getVii()->getVisBuffer();
-	Int inputSPW = vb->spectralWindows()(0);
+	int inputSPW = vb->spectralWindows()(0);
 
 	// Pass-thru for chanbin=1 case:
 	if (spwChanbinMap_p[inputSPW]==1) {
@@ -557,7 +557,7 @@ void ChannelAverageTVI::weightSpectrum(Cube<Float> &weightSp) const
 	// Pre-load relevant input info and start clock
 	vb->weightSpectrum();
 	vb->flagCube();
-	Double time0=omp_get_wtime();
+	double time0=omp_get_wtime();
 #endif
 
 
@@ -566,20 +566,20 @@ void ChannelAverageTVI::weightSpectrum(Cube<Float> &weightSp) const
 
 	// Gather input data
 	DataCubeMap inputData;
-	DataCubeHolder<Float> inputWeightCubeHolder(vb->weightSpectrum());
-	DataCubeHolder<Bool> inputFlagCubeHolder(vb->flagCube());
+	DataCubeHolder<float> inputWeightCubeHolder(vb->weightSpectrum());
+	DataCubeHolder<bool> inputFlagCubeHolder(vb->flagCube());
 	inputData.add(MS::DATA,inputWeightCubeHolder);
 	inputData.add(MS::FLAG,inputFlagCubeHolder);
 
 	// Gather output data
 	DataCubeMap outputData;
-	DataCubeHolder<Float> outputWeightCubeHolder(weightSp);
+	DataCubeHolder<float> outputWeightCubeHolder(weightSp);
 	outputData.add(MS::DATA,outputWeightCubeHolder);
 
 	// Configure Transformation Engine
-	uInt width = spwChanbinMap_p[inputSPW];
-	ChannelAccumulationKernel<Float> kernel;
-	ChannelAverageTransformEngine<Float> transformer(&kernel,&inputData,&outputData,width);
+	unsigned int width = spwChanbinMap_p[inputSPW];
+	ChannelAccumulationKernel<float> kernel;
+	ChannelAverageTransformEngine<float> transformer(&kernel,&inputData,&outputData,width);
 
 	// Transform data
 	if (DOJUSTO) {
@@ -599,7 +599,7 @@ void ChannelAverageTVI::weightSpectrum(Cube<Float> &weightSp) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void ChannelAverageTVI::sigmaSpectrum(Cube<Float> &sigmaSp) const
+void ChannelAverageTVI::sigmaSpectrum(Cube<float> &sigmaSp) const
 {
         // Pass-thru for single-channel case
         if (getVii()->visibilityShape()[1]==1) {
@@ -609,7 +609,7 @@ void ChannelAverageTVI::sigmaSpectrum(Cube<Float> &sigmaSp) const
 
 	// Get input VisBuffer and SPW
 	VisBuffer2 *vb = getVii()->getVisBuffer();
-	Int inputSPW = vb->spectralWindows()(0);
+	int inputSPW = vb->spectralWindows()(0);
 
 	// Pass-thru for chanbin=1 case:
 	if (spwChanbinMap_p[inputSPW]==1) {
@@ -621,34 +621,34 @@ void ChannelAverageTVI::sigmaSpectrum(Cube<Float> &sigmaSp) const
 	// Pre-load relevant input info and start clock
 	vb->sigmaSpectrum();
 	vb->flagCube();
-	Double time0=omp_get_wtime();
+	double time0=omp_get_wtime();
 #endif
 
 	// Reshape output data before passing it to the DataCubeHolder
 	sigmaSp.resize(getVisBuffer()->getShape(),false);
 
 	// Get weightSpectrum from sigmaSpectrum
-	Cube<Float> weightSpFromSigmaSp;
+	Cube<float> weightSpFromSigmaSp;
 	weightSpFromSigmaSp.resize(vb->sigmaSpectrum().shape(),false);
 	weightSpFromSigmaSp = vb->sigmaSpectrum(); // = Operator makes a copy
 	arrayTransformInPlace (weightSpFromSigmaSp,sigmaToWeight);
 
 	// Gather input data
 	DataCubeMap inputData;
-	DataCubeHolder<Float> inputWeightCubeHolder(weightSpFromSigmaSp);
-	DataCubeHolder<Bool> inputFlagCubeHolder(vb->flagCube());
+	DataCubeHolder<float> inputWeightCubeHolder(weightSpFromSigmaSp);
+	DataCubeHolder<bool> inputFlagCubeHolder(vb->flagCube());
 	inputData.add(MS::DATA,inputWeightCubeHolder);
 	inputData.add(MS::FLAG,inputFlagCubeHolder);
 
 	// Gather output data
 	DataCubeMap outputData;
-	DataCubeHolder<Float> outputWeightCubeHolder(sigmaSp);
+	DataCubeHolder<float> outputWeightCubeHolder(sigmaSp);
 	outputData.add(MS::DATA,outputWeightCubeHolder);
 
 	// Configure Transformation Engine
-	uInt width = spwChanbinMap_p[inputSPW];
-	ChannelAccumulationKernel<Float> kernel;
-	ChannelAverageTransformEngine<Float> transformer(&kernel,&inputData,&outputData,width);
+	unsigned int width = spwChanbinMap_p[inputSPW];
+	ChannelAccumulationKernel<float> kernel;
+	ChannelAverageTransformEngine<float> transformer(&kernel,&inputData,&outputData,width);
 
 	// Transform data
 	if (DOJUSTO) {
@@ -671,10 +671,10 @@ void ChannelAverageTVI::sigmaSpectrum(Cube<Float> &sigmaSp) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Vector<Double> ChannelAverageTVI::getFrequencies ( Double time,
-						   Int frameOfReference,
-						   Int spectralWindowId,
-						   Int msId) const
+Vector<double> ChannelAverageTVI::getFrequencies ( double time,
+						   int frameOfReference,
+						   int spectralWindowId,
+						   int msId) const
 {
 
         // Pass-thru for chanbin=1 case
@@ -683,7 +683,7 @@ Vector<Double> ChannelAverageTVI::getFrequencies ( Double time,
 	}
 
 	// Get frequencies from input VI, which we will process
-	Vector<Double> inputFrequencies = getVii()->getFrequencies(time,frameOfReference,
+	Vector<double> inputFrequencies = getVii()->getFrequencies(time,frameOfReference,
 								   spectralWindowId,msId);
 	     
 	// Pass-thru for single-channel case
@@ -693,22 +693,22 @@ Vector<Double> ChannelAverageTVI::getFrequencies ( Double time,
 	  return inputFrequencies;
 
 	// Produce output (transformed) frequencies
-	Vector<Double> outputFrecuencies(spwOutChanNumMap_p[spectralWindowId],0);
+	Vector<double> outputFrecuencies(spwOutChanNumMap_p[spectralWindowId],0);
 
 	// Gather input data
 	DataCubeMap inputData;
-	DataCubeHolder<Double> inputFrecuenciesHolder(inputFrequencies);
+	DataCubeHolder<double> inputFrecuenciesHolder(inputFrequencies);
 	inputData.add(MS::DATA,inputFrecuenciesHolder);
 
 	// Gather output data
 	DataCubeMap outputData;
-	DataCubeHolder<Double> outputFrecuenciesHolder(outputFrecuencies);
+	DataCubeHolder<double> outputFrecuenciesHolder(outputFrecuencies);
 	outputData.add(MS::DATA,outputFrecuenciesHolder);
 
 	// Configure Transformation Engine
-	PlainChannelAverageKernel<Double> kernel;
-	uInt width = spwChanbinMap_p[spectralWindowId];
-	ChannelAverageTransformEngine<Double> transformer(&kernel,&inputData,&outputData,width);
+	PlainChannelAverageKernel<double> kernel;
+	unsigned int width = spwChanbinMap_p[spectralWindowId];
+	ChannelAverageTransformEngine<double> transformer(&kernel,&inputData,&outputData,width);
 
 	// Transform data
 	transformer.transform();
@@ -716,10 +716,10 @@ Vector<Double> ChannelAverageTVI::getFrequencies ( Double time,
 	return outputFrecuencies;
 }
 
-Vector<Double> ChannelAverageTVI::getChanWidths ( Double time,
-						  Int frameOfReference,
-						  Int spectralWindowId,
-						  Int msId) const
+Vector<double> ChannelAverageTVI::getChanWidths ( double time,
+						  int frameOfReference,
+						  int spectralWindowId,
+						  int msId) const
 {
 
         // Pass-thru for chanbin=1 case
@@ -728,7 +728,7 @@ Vector<Double> ChannelAverageTVI::getChanWidths ( Double time,
 	}
 
 	// Get widths from input VI
-	Vector<Double> inputWidths = getVii()->getChanWidths(time,frameOfReference,
+	Vector<double> inputWidths = getVii()->getChanWidths(time,frameOfReference,
 							     spectralWindowId,msId);
 	// Pass-thru for single-channel case
 	//  NB: This does NOT depend on current iteration having same spw as specified spectralWindowId
@@ -737,27 +737,27 @@ Vector<Double> ChannelAverageTVI::getChanWidths ( Double time,
 	  return inputWidths;
 
 	// Produce output (summed) widths
-	Vector<Double> outputWidths(spwOutChanNumMap_p[spectralWindowId],0);
+	Vector<double> outputWidths(spwOutChanNumMap_p[spectralWindowId],0);
 
 	// Gather input data
 	DataCubeMap inputData;
-	DataCubeHolder<Double> inputWidthsHolder(inputWidths);
+	DataCubeHolder<double> inputWidthsHolder(inputWidths);
 	inputData.add(MS::DATA,inputWidthsHolder);
 	// We need flag vector (all false==unflagged) for ChannelAccumulationKernal (which just adds within bins)
-	Vector<Bool> nonflagged(inputWidths.nelements(),false);
-	DataCubeHolder<Bool> inputFlagHolder(nonflagged);
+	Vector<bool> nonflagged(inputWidths.nelements(),false);
+	DataCubeHolder<bool> inputFlagHolder(nonflagged);
 	inputData.add(MS::FLAG,inputFlagHolder);
 
 	// Gather output data
 	DataCubeMap outputData;
-	DataCubeHolder<Double> outputWidthsHolder(outputWidths);
+	DataCubeHolder<double> outputWidthsHolder(outputWidths);
 	outputData.add(MS::DATA,outputWidthsHolder);
 
 	// Configure Transformation Engine
 	//PlainChannelAverageKernel<Double> kernel;
-	ChannelAccumulationKernel<Double> kernel;
-	uInt width = spwChanbinMap_p[spectralWindowId];
-	ChannelAverageTransformEngine<Double> transformer(&kernel,&inputData,&outputData,width);
+	ChannelAccumulationKernel<double> kernel;
+	unsigned int width = spwChanbinMap_p[spectralWindowId];
+	ChannelAverageTransformEngine<double> transformer(&kernel,&inputData,&outputData,width);
 
 	// Transform data
 	transformer.transform();
@@ -768,10 +768,10 @@ Vector<Double> ChannelAverageTVI::getChanWidths ( Double time,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void ChannelAverageTVI::writeFlag (const Cube<Bool> & flag)
+void ChannelAverageTVI::writeFlag (const Cube<bool> & flag)
 {
 	// Create a flag cube with the input VI shape
-	Cube<Bool> propagatedFlagCube;
+	Cube<bool> propagatedFlagCube;
 	propagatedFlagCube = getVii()->getVisBuffer()->flagCube();
 
 	// Propagate flags from the input cube to the propagated flag cube
@@ -798,21 +798,21 @@ void ChannelAverageTVI::writeFlag (const Cube<Bool> & flag)
  * @param propagate functor to implement the (back)propagation of flags (flagdata/plotms).
  */
 template <typename Functor>
-void cubePropagateFlags(const Cube<Bool> &transformedFlagCube,
-                        Cube<Bool> &propagatedFlagCube,
-                        const Vector<uInt> &inputOutputChan, Functor propagate)
+void cubePropagateFlags(const Cube<bool> &transformedFlagCube,
+                        Cube<bool> &propagatedFlagCube,
+                        const Vector<unsigned int> &inputOutputChan, Functor propagate)
 {
     // Get propagated (input) shape
     const auto inputShape = propagatedFlagCube.shape();
-    const uInt nCorr = inputShape(0);
-    const uInt nChan = inputShape(1);
-    const uInt nRows = inputShape(2);
+    const unsigned int nCorr = inputShape(0);
+    const unsigned int nChan = inputShape(1);
+    const unsigned int nRows = inputShape(2);
 
     // Get transformed (output) shape
     const auto transformedShape = transformedFlagCube.shape();
     const auto nTransChan = transformedShape(1);
 
-    uInt outChan;
+    unsigned int outChan;
     for (size_t row_i =0;row_i<nRows;row_i++)
     {
         for (size_t chan_i =0;chan_i<nChan;chan_i++)
@@ -830,19 +830,19 @@ void cubePropagateFlags(const Cube<Bool> &transformedFlagCube,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void ChannelAverageTVI::propagateChanAvgFlags (const Cube<Bool> &transformedFlagCube,
-                                               Cube<Bool> &propagatedFlagCube)
+void ChannelAverageTVI::propagateChanAvgFlags (const Cube<bool> &transformedFlagCube,
+                                               Cube<bool> &propagatedFlagCube)
 {
     // Get current SPW and chanbin
     const VisBuffer2 *inputVB = getVii()->getVisBuffer();
-    const Int inputSPW = inputVB->spectralWindows()(0);
-    const uInt width = spwChanbinMap_p[inputSPW];
+    const int inputSPW = inputVB->spectralWindows()(0);
+    const unsigned int width = spwChanbinMap_p[inputSPW];
 
     // Map input-output channel
-    const uInt nChan = propagatedFlagCube.shape()(1);
-    uInt binCounts = 0;
-    uInt transformedIndex = 0;
-    Vector<uInt> inputOutputChan(nChan);
+    const unsigned int nChan = propagatedFlagCube.shape()(1);
+    unsigned int binCounts = 0;
+    unsigned int transformedIndex = 0;
+    Vector<unsigned int> inputOutputChan(nChan);
     for (size_t chan_i =0;chan_i<nChan;chan_i++)
     {
         binCounts += 1;
@@ -863,7 +863,7 @@ void ChannelAverageTVI::propagateChanAvgFlags (const Cube<Bool> &transformedFlag
     {
         cubePropagateFlags(transformedFlagCube, propagatedFlagCube, inputOutputChan,
                            [&transformedFlagCube, &propagatedFlagCube]
-                           (size_t row_i, size_t chan_i, size_t corr_i, uInt outChan) {
+                           (size_t row_i, size_t chan_i, size_t corr_i, unsigned int outChan) {
                                if (transformedFlagCube(corr_i, outChan, row_i))
                                    propagatedFlagCube(corr_i, chan_i, row_i) = true;
                            });
@@ -872,7 +872,7 @@ void ChannelAverageTVI::propagateChanAvgFlags (const Cube<Bool> &transformedFlag
     {
         cubePropagateFlags(transformedFlagCube, propagatedFlagCube, inputOutputChan,
                            [&transformedFlagCube, &propagatedFlagCube]
-                           (size_t row_i, size_t chan_i, size_t corr_i, uInt outChan) {
+                           (size_t row_i, size_t chan_i, size_t corr_i, unsigned int outChan) {
                                propagatedFlagCube(corr_i, chan_i, row_i) =
                                    transformedFlagCube(corr_i, outChan, row_i);
                            });
@@ -929,7 +929,7 @@ ChannelAverageTVILayerFactory::createInstance(ViImplementation2* vii0) const
 template<class T> ChannelAverageTransformEngine<T>::ChannelAverageTransformEngine(	ChannelAverageKernel<T> *kernel,
 																					DataCubeMap *inputData,
 																					DataCubeMap *outputData,
-																					uInt width):
+																					unsigned int width):
 																					FreqAxisTransformEngine2<T>(inputData,
 																												outputData)
 {
@@ -963,12 +963,12 @@ template<class T> void ChannelAverageTransformEngine<T>::transformAll()
 // -----------------------------------------------------------------------
 template<class T> void ChannelAverageTransformEngine<T>::transform()
 {
-	uInt startChan = 0;
-	uInt outChanIndex = 0;
-	uInt inputSize = inputData_p->getVectorShape()(0);
-	uInt outputSize = outputData_p->getVectorShape()(0);
-	uInt tail = inputSize % width_p;
-	uInt limit = inputSize - tail;
+	unsigned int startChan = 0;
+	unsigned int outChanIndex = 0;
+	unsigned int inputSize = inputData_p->getVectorShape()(0);
+	unsigned int outputSize = outputData_p->getVectorShape()(0);
+	unsigned int tail = inputSize % width_p;
+	unsigned int limit = inputSize - tail;
 	while (startChan < limit)
 	{
 		chanAvgKernel_p->kernel(inputData_p,outputData_p,
@@ -996,15 +996,15 @@ template<class T> void ChannelAverageTransformEngine<T>::transform()
 // -----------------------------------------------------------------------
 template<class T> void PlainChannelAverageKernel<T>::kernel(	DataCubeMap *inputData,
 																DataCubeMap *outputData,
-																uInt startInputPos,
-																uInt outputPos,
-																uInt width)
+																unsigned int startInputPos,
+																unsigned int outputPos,
+																unsigned int width)
 {
 	Vector<T> &inputVector = inputData->getVector<T>(MS::DATA);
 	Vector<T> &outputVector = outputData->getVector<T>(MS::DATA);
 
-	uInt pos = startInputPos + 1;
-	uInt counts = 1;
+	unsigned int pos = startInputPos + 1;
+	unsigned int counts = 1;
 	T avg = inputVector(startInputPos);
 	while (counts < width)
 	{
@@ -1033,19 +1033,19 @@ template<class T> void PlainChannelAverageKernel<T>::kernel(	DataCubeMap *inputD
 // -----------------------------------------------------------------------
 template<class T> void FlaggedChannelAverageKernel<T>::kernel(DataCubeMap *inputData,
 																DataCubeMap *outputData,
-																uInt startInputPos,
-																uInt outputPos,
-																uInt width)
+																unsigned int startInputPos,
+																unsigned int outputPos,
+																unsigned int width)
 {
 	T avg = 0;
 	T normalization = 0;
-	uInt inputPos = 0;
+	unsigned int inputPos = 0;
 	Vector<T> &inputVector = inputData->getVector<T>(MS::DATA);
-	Vector<Bool> &inputFlagVector = inputData->getVector<Bool>(MS::FLAG);
+	Vector<bool> &inputFlagVector = inputData->getVector<bool>(MS::FLAG);
 	Vector<T> &outputVector = outputData->getVector<T>(MS::DATA);
-	Bool accumulatorFlag = inputFlagVector(startInputPos);
+	bool accumulatorFlag = inputFlagVector(startInputPos);
 
-	for (uInt sample_i=0;sample_i<width;sample_i++)
+	for (unsigned int sample_i=0;sample_i<width;sample_i++)
 	{
 		// Get input index
 		inputPos = startInputPos + sample_i;
@@ -1093,25 +1093,25 @@ template<class T> void FlaggedChannelAverageKernel<T>::kernel(DataCubeMap *input
 // -----------------------------------------------------------------------
 template<class T> void WeightedChannelAverageKernel<T>::kernel(	DataCubeMap *inputData,
 																DataCubeMap *outputData,
-																uInt startInputPos,
-																uInt outputPos,
-																uInt width)
+																unsigned int startInputPos,
+																unsigned int outputPos,
+																unsigned int width)
 {
 	T avg = 0;
 	T normalization = 0;
-	uInt inputPos = 0;
+	unsigned int inputPos = 0;
 	Vector<T> &inputVector = inputData->getVector<T>(MS::DATA);
-	Vector<Bool> &inputFlagVector = inputData->getVector<Bool>(MS::FLAG);
-	Vector<Float> &inputWeightVector = inputData->getVector<Float>(MS::WEIGHT_SPECTRUM);
+	Vector<bool> &inputFlagVector = inputData->getVector<bool>(MS::FLAG);
+	Vector<float> &inputWeightVector = inputData->getVector<float>(MS::WEIGHT_SPECTRUM);
 	Vector<T> &outputVector = outputData->getVector<T>(MS::DATA);
-	Bool accumulatorFlag = inputFlagVector(startInputPos);
+	bool accumulatorFlag = inputFlagVector(startInputPos);
 
-	for (uInt sample_i=0;sample_i<width;sample_i++)
+	for (unsigned int sample_i=0;sample_i<width;sample_i++)
 	{
 		// Get input index
 		inputPos = startInputPos + sample_i;
 
-		Float& wt=inputWeightVector(inputPos);
+		float& wt=inputWeightVector(inputPos);
 
 		// true/true or false/false
 		if (accumulatorFlag == inputFlagVector(inputPos))
@@ -1154,15 +1154,15 @@ template<class T> void WeightedChannelAverageKernel<T>::kernel(	DataCubeMap *inp
 // -----------------------------------------------------------------------
 template<class T> void LogicalANDKernel<T>::kernel(	DataCubeMap *inputData,
 													DataCubeMap *outputData,
-													uInt startInputPos,
-													uInt outputPos,
-													uInt width)
+													unsigned int startInputPos,
+													unsigned int outputPos,
+													unsigned int width)
 {
-	Vector<Bool> &inputVector = inputData->getVector<Bool>(MS::FLAG);
-	Vector<Bool> &outputVector = outputData->getVector<Bool>(MS::FLAG);
+	Vector<bool> &inputVector = inputData->getVector<bool>(MS::FLAG);
+	Vector<bool> &outputVector = outputData->getVector<bool>(MS::FLAG);
 
-	Bool outputFlag = true;
-	for (uInt sample_i=0;sample_i<width;sample_i++)
+	bool outputFlag = true;
+	for (unsigned int sample_i=0;sample_i<width;sample_i++)
 	{
 		if (not inputVector(startInputPos+sample_i))
 		{
@@ -1185,18 +1185,18 @@ template<class T> void LogicalANDKernel<T>::kernel(	DataCubeMap *inputData,
 // -----------------------------------------------------------------------
 template<class T> void ChannelAccumulationKernel<T>::kernel(	DataCubeMap *inputData,
 																DataCubeMap *outputData,
-																uInt startInputPos,
-																uInt outputPos,
-																uInt width)
+																unsigned int startInputPos,
+																unsigned int outputPos,
+																unsigned int width)
 {
 	T acc = 0;
-	uInt inputPos = 0;
+	unsigned int inputPos = 0;
 	Vector<T> &inputVector = inputData->getVector<T>(MS::DATA);
-	Vector<Bool> &inputFlagVector = inputData->getVector<Bool>(MS::FLAG);
+	Vector<bool> &inputFlagVector = inputData->getVector<bool>(MS::FLAG);
 	Vector<T> &outputVector = outputData->getVector<T>(MS::DATA);
-	Bool accumulatorFlag = inputFlagVector(startInputPos);
+	bool accumulatorFlag = inputFlagVector(startInputPos);
 
-	for (uInt sample_i=0;sample_i<width;sample_i++)
+	for (unsigned int sample_i=0;sample_i<width;sample_i++)
 	{
 		// Get input index
 		inputPos = startInputPos + sample_i;

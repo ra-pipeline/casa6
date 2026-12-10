@@ -85,15 +85,15 @@ public:
     // "1~10" for channels 1 through 10.
 
     casacore::Record fromBCS(
-        casacore::String& diagnostics, casacore::uInt& nSelectedChannels, casacore::String& stokes,
+        casacore::String& diagnostics, unsigned int& nSelectedChannels, casacore::String& stokes,
         const casacore::Record  * const &regionPtr, const casacore::String& regionName,
         const casacore::String& chans, const StokesControl stokesControl,
         const casacore::String& box, const casacore::IPosition& imShape, const casacore::String& imageName="",
-        casacore::Bool verbose=true
+        bool verbose=true
     );
 
     casacore::ImageRegion fromBCS(
-            casacore::String& diagnostics, casacore::uInt& nSelectedChannels, casacore::String& stokes,
+            casacore::String& diagnostics, unsigned int& nSelectedChannels, casacore::String& stokes,
             const casacore::String& chans, const StokesControl stokesControl,
             const casacore::String& box, const casacore::IPosition& imShape
     ) const;
@@ -101,38 +101,38 @@ public:
     static casacore::Record regionFromString(
         const casacore::CoordinateSystem& csys, const casacore::String& regionStr,
         const casacore::String& imageName, const casacore::IPosition& imShape,
-        casacore::Bool verbose=true
+        bool verbose=true
     );
 
     // Return the range(s) of spectral channels selected by the specification or the
     // region record (Note only one of <src>specification</src> or <src>regionRec</src>
     // may be specified). <src>imShape</src> is not used if <src>specification</src>
     // is in the "new" format (ie contains "range").
-    std::vector<casacore::uInt> setSpectralRanges(
-        casacore::uInt& nSelectedChannels,
+    std::vector<unsigned int> setSpectralRanges(
+        unsigned int& nSelectedChannels,
         const casacore::Record *const regionRec, const casacore::IPosition& imShape=casacore::IPosition(0)
     ) const;
 
-    std::vector<casacore::uInt> setSpectralRanges(
-        casacore::String specification, casacore::uInt& nSelectedChannels,
+    std::vector<unsigned int> setSpectralRanges(
+        casacore::String specification, unsigned int& nSelectedChannels,
         const casacore::IPosition& imShape=casacore::IPosition(0)
     ) const;
 
 private:
 
-    casacore::String _pairsToString(const std::vector<casacore::uInt>& pairs) const;
+    casacore::String _pairsToString(const std::vector<unsigned int>& pairs) const;
 
-    std::vector<casacore::uInt> _setPolarizationRanges(
-        casacore::String& specification, const casacore::String& firstStokes, const casacore::uInt nStokes,
+    std::vector<unsigned int> _setPolarizationRanges(
+        casacore::String& specification, const casacore::String& firstStokes, const unsigned int nStokes,
         const StokesControl stokesControl
     ) const;
 
-    std::vector<casacore::Double> _setBoxCorners(const casacore::String& box) const;
+    std::vector<double> _setBoxCorners(const casacore::String& box) const;
 
     casacore::ImageRegion _fromBCS(
             casacore::String& diagnostics,
-            const std::vector<casacore::Double>& boxCorners, const std::vector<casacore::uInt>& chanEndPts,
-            const std::vector<casacore::uInt>& polEndPts, const casacore::IPosition imShape
+            const std::vector<double>& boxCorners, const std::vector<unsigned int>& chanEndPts,
+            const std::vector<unsigned int>& polEndPts, const casacore::IPosition imShape
     ) const;
 
     static void _setRegion(
@@ -151,25 +151,25 @@ private:
         const casacore::String& prependBox,
         const casacore::String& globalOverrideChans,
         const casacore::String& globalStokesOverride,
-        casacore::Bool verbose
+        bool verbose
     );
 
-    std::vector<casacore::uInt> _spectralRangeFromRangeFormat(
-        casacore::uInt& nSelectedChannels, const casacore::String& specification,
+    std::vector<unsigned int> _spectralRangeFromRangeFormat(
+        unsigned int& nSelectedChannels, const casacore::String& specification,
         const casacore::IPosition& imShape 
     ) const;
 
-    std::vector<casacore::uInt> _spectralRangeFromRegionRecord(
-        casacore::uInt& nSelectedChannels, const casacore::Record *const regionRec,
+    std::vector<unsigned int> _spectralRangeFromRegionRecord(
+        unsigned int& nSelectedChannels, const casacore::Record *const regionRec,
         const casacore::IPosition& imShape
     ) const;
 
     // does the image support the setting of a two dimensional box(es).
     // If except is true, an exception will be thrown if this image does not
     // support it. If not, false is returned in that case.
-    casacore::Bool _supports2DBox(casacore::Bool except) const;
+    bool _supports2DBox(bool except) const;
 
-    std::vector<casacore::uInt> _initSpectralRanges(casacore::uInt& nSelectedChannels, const casacore::IPosition& imShape) const;
+    std::vector<unsigned int> _initSpectralRanges(unsigned int& nSelectedChannels, const casacore::IPosition& imShape) const;
 };
 
 } // casa namespace

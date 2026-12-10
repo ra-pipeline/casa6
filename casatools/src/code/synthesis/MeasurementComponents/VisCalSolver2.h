@@ -96,7 +96,7 @@ public:
   // Constructor
   VisCalSolver2();
   VisCalSolver2(casacore::String solmode,
-		casacore::Vector<casacore::Float>& rmsthresh);
+		casacore::Vector<float>& rmsthresh);
   
   // Destructor
   ~VisCalSolver2();
@@ -151,7 +151,7 @@ protected:
   void chiSquare2();
 
   // Apply RMS threshold to current residuals
-  void RMSThresh(casacore::Int RejIter);
+  void RMSThresh(int RejIter);
 
   // Check for convergence
   bool converged();
@@ -223,11 +223,11 @@ private:
 
   // Control L1 solution
   bool doL1_;
-  casacore::Vector<casacore::Float> L1clamp_;
+  casacore::Vector<float> L1clamp_;
 
   // Control iterative rejection
   bool doRMSThresh_;
-  casacore::Vector<casacore::Float> RMSThresh_;
+  casacore::Vector<float> RMSThresh_;
   int nRMSThresh_;
 
   // Diagnostic print level

@@ -83,11 +83,11 @@ class SynthesisImager
   //Imager(const Imager&);
   //Imager& operator=(const Imager&);
 
-  virtual casacore::Bool selectData(const SynthesisParamsSelect& selpars);
+  virtual bool selectData(const SynthesisParamsSelect& selpars);
  
 
   // make all pure-inputs const
-  virtual casacore::Bool selectData(const casacore::String& msname, 
+  virtual bool selectData(const casacore::String& msname, 
 			  const casacore::String& spw="*", 
 			  const casacore::String& freqBeg="", 
 			  const casacore::String& freqEnd="",
@@ -100,62 +100,62 @@ class SynthesisImager
 			  const casacore::String& state="",
 			  const casacore::String& uvdist="", 
 			  const casacore::String& taql="",
-			  const casacore::Bool usescratch=false, 
-			  const casacore::Bool readonly=false, 
-			  const casacore::Bool incrementModel=false);
+			  const bool usescratch=false, 
+			  const bool readonly=false, 
+			  const bool incrementModel=false);
 
-  virtual casacore::Bool defineImage(SynthesisParamsImage& impars, const SynthesisParamsGrid& gridpars);
+  virtual bool defineImage(SynthesisParamsImage& impars, const SynthesisParamsGrid& gridpars);
 
   //When having a facetted image ...call with (facets > 1)  first and  once only ..
   //Easier to keep track of the imstores that way
   ////CAREFUL: make sure you donot overwrite if you want to predict the model or subtract it to make residual
-  virtual casacore::Bool defineImage(const casacore::String& imagename, const casacore::Int nx, const casacore::Int ny,
+  virtual bool defineImage(const casacore::String& imagename, const int nx, const int ny,
 			   const casacore::Quantity& cellx, const casacore::Quantity& celly,
 			   const casacore::String& stokes,
 			   const casacore::MDirection& phaseCenter, 
-			   const casacore::Int nchan,
+			   const int nchan,
 			   const casacore::Quantity& freqStart,
 			   const casacore::Quantity& freqStep, 
 			   const casacore::Vector<casacore::Quantity>& restFreq,
-			   const casacore::Int facets=1,
+			   const int facets=1,
 			   //			   const casacore::Int chanchunks=1,
 			   const casacore::String ftmachine="gridft",
-			   const casacore::Int nTaylorTerms=1,
+			   const int nTaylorTerms=1,
 			   const casacore::Quantity& refFreq = casacore::Quantity(0,"Hz"),
 			   const casacore::Projection& projection=casacore::Projection::SIN,
 			   const casacore::Quantity& distance=casacore::Quantity(0,"m"),
 			   const casacore::MFrequency::Types& freqFrame=casacore::MFrequency::LSRK,
-			   const casacore::Bool trackSource=false, 
+			   const bool trackSource=false, 
 			   const casacore::MDirection& trackDir=casacore::MDirection(casacore::Quantity(0.0, "deg"), casacore::Quantity(90.0, "deg")), 
-			   const casacore::Bool overwrite=false,
-			   const casacore::Float padding=1.0, 
-			   const casacore::Bool useAutocorr=false, 
+			   const bool overwrite=false,
+			   const float padding=1.0, 
+			   const bool useAutocorr=false, 
 			   const bool useDoublePrec=true, 
-			   const casacore::Int wprojplanes=1, 
+			   const int wprojplanes=1, 
 			   const casacore::String convFunc="SF", 
 			   const casacore::String startmodel="",
 			   // The extra params for WB-AWP
-			   const casacore::Bool aTermOn    = true,
-			   const casacore::Bool psTermOn   = true,
-			   const casacore::Bool mTermOn    = false,
-			   const casacore::Bool wbAWP      = true,
+			   const bool aTermOn    = true,
+			   const bool psTermOn   = true,
+			   const bool mTermOn    = false,
+			   const bool wbAWP      = true,
 			   const casacore::String cfCache  = "",
-			   const casacore::Bool usePointing = false,
-			   const casacore::Bool doPBCorr   = true,
-			   const casacore::Bool conjBeams  = true,
-			   const casacore::Float computePAStep=360.0,
-			   const casacore::Float rotatePAStep=5.0
+			   const bool usePointing = false,
+			   const bool doPBCorr   = true,
+			   const bool conjBeams  = true,
+			   const float computePAStep=360.0,
+			   const float rotatePAStep=5.0
 			   );
   //Define image via a predefine SIImageStore object
-  virtual casacore::Bool defineImage(std::shared_ptr<SIImageStore> imstor,
+  virtual bool defineImage(std::shared_ptr<SIImageStore> imstor,
 			   const casacore::String& ftmachine);
 
   //Define image via a predefine SIImageStore object and ftmachines
-  virtual casacore::Bool defineImage(std::shared_ptr<SIImageStore> ,
+  virtual bool defineImage(std::shared_ptr<SIImageStore> ,
                                      const casacore::Record& , const casacore::Record& ){return false;}; /*not implemented here*/
 
   casacore::Record getcsys() {return itsCsysRec;};
-  casacore::Int updateNchan() {return itsNchan;};
+  int updateNchan() {return itsNchan;};
 
   //casacore::Function to tune the data selection to intersect with image definition chosen
   //This is to optimize the data selection so that unnecessary data is not parsed despite the user
@@ -168,33 +168,33 @@ class SynthesisImager
   //if sdgrid=true then image plane degridding is done
 
   virtual void setComponentList(const ComponentList& cl, 
-				casacore::Bool sdgrid=false);
-  virtual casacore::Bool weight(const casacore::String& type="natural", 
+				bool sdgrid=false);
+  virtual bool weight(const casacore::String& type="natural", 
 	      const casacore::String& rmode="norm",
 	      const casacore::Quantity& noise=casacore::Quantity(0.0, "Jy"), 
-	      const casacore::Double robust=0.0,
+	      const double robust=0.0,
 	      const casacore::Quantity& fieldofview=casacore::Quantity(0.0, "arcsec"),
-	      const casacore::Int npixels=0, 
-	      const casacore::Bool multiField=false,
-	      const casacore::Bool usecubebriggs=false,
+	      const int npixels=0, 
+	      const bool multiField=false,
+	      const bool usecubebriggs=false,
 	      const casacore::String& filtertype=casacore::String("Gaussian"),
 	      const casacore::Quantity& filterbmaj=casacore::Quantity(0.0,"deg"),
 	      const casacore::Quantity& filterbmin=casacore::Quantity(0.0,"deg"),
-	      const casacore::Quantity& filterbpa=casacore::Quantity(0.0,"deg"), casacore::Double fracBW=0.0);
+	      const casacore::Quantity& filterbpa=casacore::Quantity(0.0,"deg"), double fracBW=0.0);
 
-  virtual casacore::Bool weight(const Record&){ return false;}; /*not implemented here */
+  virtual bool weight(const Record&){ return false;}; /*not implemented here */
   //Stores the weight density in an image. Returns the image name 
   casacore::String getWeightDensity();
   //set the weight density to the visibility iterator
   //the default is to set it from the imagestore griwt() image
   //Otherwise it will use this image passed here; useful for parallelization to
   //share one grid to all children process
-  virtual casacore::Bool setWeightDensity(const casacore::String& imagename=casacore::String(""));
+  virtual bool setWeightDensity(const casacore::String& imagename=casacore::String(""));
 
   //the following get rid of the mappers in this object
   void resetMappers();
 
-  std::shared_ptr<SIImageStore> imageStore(const casacore::Int id=0);
+  std::shared_ptr<SIImageStore> imageStore(const int id=0);
 
   //casacore::Record getMajorCycleControls();
   Record executeMajorCycle(const casacore::Record& controls);
@@ -211,34 +211,34 @@ class SynthesisImager
   virtual bool makePB();
   
   virtual void predictModel();
-  virtual void makeSdImage(casacore::Bool dopsf=false);
+  virtual void makeSdImage(bool dopsf=false);
   ///This should replace makeSDImage and makePSF etc in the long run
   ///But for now you can do the following images i.e string recognized by type
   ///"observed", "model", "corrected", "psf", "residual", "singledish-observed", 
   ///"singledish", "coverage", "holography", "holography-observed"
   ///For holography the FTmachine should be SDGrid and the baselines
   //selected should be those that are pointed up with the antenna which is rastering.
-  virtual void makeImage(casacore::String type, const casacore::String& imagename, const casacore::String& complexImage=casacore::String(""), const Int whichModel=0);
+  virtual void makeImage(casacore::String type, const casacore::String& imagename, const casacore::String& complexImage=casacore::String(""), const int whichModel=0);
 
   /* Access method to the Loop Controller held in this class */
   //SIIterBot& getLoopControls();
 
   virtual void dryGridding(const casacore::Vector<casacore::String>& cfList);
   virtual void fillCFCache(const casacore::Vector<casacore::String>& cfList, const casacore::String& ftmName, const casacore::String& cfcPath,
-			   const casacore::Bool& psTermOn, const casacore::Bool& aTermOn, const casacore::Bool& conjBeams); 
+			   const bool& psTermOn, const bool& aTermOn, const bool& conjBeams); 
   virtual void reloadCFCache();
 
-  static casacore::String doubleToString(const casacore::Double& df); 
+  static casacore::String doubleToString(const double& df); 
  
   const SynthesisParamsGrid& getSynthesisParamsGrid() {return gridpars_p;};
   const SynthesisParamsImage& getSynthesisParamsImage() {return impars_p;};
   ///This will set the movingSource_p
   void setMovingSource(const casacore::String& movsource);
   ///return an estimate of memory it is going to use in kB
-  virtual casacore::Long estimateRAM();
+  virtual long estimateRAM();
   ///set and get if using cube gridding
-  virtual void setCubeGridding(const casacore::Bool val){doingCubeGridding_p=val;};
-  virtual casacore::Bool getCubeGridding(){return doingCubeGridding_p;};
+  virtual void setCubeGridding(const bool val){doingCubeGridding_p=val;};
+  virtual bool getCubeGridding(){return doingCubeGridding_p;};
   //this set the normalizer info record so as we can construct
   //a SynthesisNormalizer in C++ rather than run it from python
   void normalizerinfo(const casacore::Record& normpars);
@@ -258,41 +258,41 @@ protected:
   void createFTMachine(std::shared_ptr<FTMachine>& theFT,
 		       std::shared_ptr<FTMachine>& theIFT,
 		       const casacore::String& ftname,
-		       const casacore::uInt nTaylorTerms=1, 
+		       const unsigned int nTaylorTerms=1, 
 		       const casacore::String mType="default",
-		       const casacore::Int facets=1,
+		       const int facets=1,
 		       //------------------------------
-		       const casacore::Int wprojplane=1,
-		       const casacore::Float padding=1.0,
-		       const casacore::Bool useAutocorr=false,
-		       const casacore::Bool useDoublePrec=true,
+		       const int wprojplane=1,
+		       const float padding=1.0,
+		       const bool useAutocorr=false,
+		       const bool useDoublePrec=true,
 		       const casacore::String gridFunction=casacore::String("SF"),
 		       //------------------------------
-		       const casacore::Bool aTermOn    = true,
-		       const casacore::Bool psTermOn   = true,
-		       const casacore::Bool mTermOn    = false,
-		       const casacore::Bool wbAWP      = true,
+		       const bool aTermOn    = true,
+		       const bool psTermOn   = true,
+		       const bool mTermOn    = false,
+		       const bool wbAWP      = true,
 		       const casacore::String cfCache  = "",
-		       const casacore::Bool usePointing = false,
-		       const casacore::Bool doPBCorr   = true,
-		       const casacore::Bool conjBeams  = true,
-		       const casacore::Float computePAStep   = 360.0,
-		       const casacore::Float rotatePAStep    = 5.0,
+		       const bool usePointing = false,
+		       const bool doPBCorr   = true,
+		       const bool conjBeams  = true,
+		       const float computePAStep   = 360.0,
+		       const float rotatePAStep    = 5.0,
 		       const casacore::String interpolation = casacore::String("linear"),
-		       const casacore::Bool freqFrameValid = true,
-		       const casacore::Int cache=1000000000,
-		       const casacore::Int tile=16,
+		       const bool freqFrameValid = true,
+		       const int cache=1000000000,
+		       const int tile=16,
 		       const casacore::String stokes="I",
 		       const casacore::String imageNamePrefix="");
 
   void createMosFTMachine(std::shared_ptr<FTMachine>& theFT,
                           std::shared_ptr<FTMachine>&  theIFT,
-                          const casacore::Float  padding,
-                          const casacore::Bool useAutoCorr,
-                          const casacore::Bool useDoublePrec,
-                          const casacore::Float rotatePAStep,
+                          const float  padding,
+                          const bool useAutoCorr,
+                          const bool useDoublePrec,
+                          const float rotatePAStep,
                           const casacore::String Stokes="I",
-						  const casacore::Bool doConjConvFunc=false
+						  const bool doConjConvFunc=false
  						);
 
   // Choose between different types of ImageStore types:
@@ -300,17 +300,17 @@ protected:
   std::shared_ptr<SIImageStore> createIMStore(casacore::String imageName,
     casacore::CoordinateSystem& cSys,
     casacore::IPosition imShape,
-    const casacore::Bool overwrite,
+    const bool overwrite,
     casacore::MSColumns& msc,
     casacore::String mappertype="default",
-    casacore::uInt ntaylorterms=1,
+    unsigned int ntaylorterms=1,
     casacore::Quantity distance=casacore::Quantity(0.0, "m"),
     const TcleanProcessingInfo &procInfo = TcleanProcessingInfo(),
-    casacore::uInt facets=1,
-    casacore::Bool useweightimage=false,
+    unsigned int facets=1,
+    bool useweightimage=false,
     const casacore::Vector<casacore::String> & startmodel =
       casacore::Vector<casacore::String>(0),
-    const casacore::Bool makeSingleDishStore=False
+    const bool makeSingleDishStore=false
   );
 
   // Choose between different types of Mappers (single term, multiterm, imagemosaic, faceted)
@@ -318,57 +318,57 @@ protected:
 					  std::shared_ptr<SIImageStore> imagestore, //// make this inside !!!!!
 				      std::shared_ptr<FTMachine> ftmachine,
 				      std::shared_ptr<FTMachine> iftmachine,
-				      casacore::uInt ntaylorterms=1);
+				      unsigned int ntaylorterms=1);
 
   casacore::Block<std::shared_ptr<SIImageStore> > createFacetImageStoreList(
 							     std::shared_ptr<SIImageStore> imagestore,
-							     casacore::Int facets);
+							     int facets);
   // void setPsfFromOneFacet();
   casacore::Block<std::shared_ptr<SIImageStore> > createChanChunkImageStoreList(
 							     std::shared_ptr<SIImageStore> imagestore,
-							     casacore::Int chanchunks);
+							     int chanchunks);
 
-  casacore::Bool toUseWeightImage(std::shared_ptr<FTMachine>& ftm, casacore::String mappertype);
+  bool toUseWeightImage(std::shared_ptr<FTMachine>& ftm, casacore::String mappertype);
 
-  virtual void createVisSet(const casacore::Bool writeaccess=false);
+  virtual void createVisSet(const bool writeaccess=false);
   
   void createAWPFTMachine(std::shared_ptr<FTMachine>& theFT, std::shared_ptr<FTMachine>& theIFT,
 			  const casacore::String& ftmName,
-			  const casacore::Int facets,          
+			  const int facets,          
 			  //----------------------------
-			  const casacore::Int wprojPlane,     
-			  const casacore::Float padding,      
-			  const casacore::Bool useAutocorr,   
-			  const casacore::Bool useDoublePrec, 
+			  const int wprojPlane,     
+			  const float padding,      
+			  const bool useAutocorr,   
+			  const bool useDoublePrec, 
 			  const casacore::String gridFunction,
 			  //---------------------------
-			  const casacore::Bool aTermOn,      
-			  const casacore::Bool psTermOn,     
-			  const casacore::Bool mTermOn,      
-			  const casacore::Bool wbAWP,        
+			  const bool aTermOn,      
+			  const bool psTermOn,     
+			  const bool mTermOn,      
+			  const bool wbAWP,        
 			  const casacore::String cfCache,    
-			  const casacore::Bool usePointing,   
-			  const casacore::Bool doPBCorr,     
-			  const casacore::Bool conjBeams,    
-			  const casacore::Float computePAStep,
-			  const casacore::Float rotatePAStep, 
-			  const casacore::Int cache,          
-			  const casacore::Int tile,
+			  const bool usePointing,   
+			  const bool doPBCorr,     
+			  const bool conjBeams,    
+			  const float computePAStep,
+			  const float rotatePAStep, 
+			  const int cache,          
+			  const int tile,
 			  const casacore::String imageNamePrefix="");
-  ATerm* createTelescopeATerm(const casacore::MeasurementSet& ms, const casacore::Bool& isATermOn);
+  ATerm* createTelescopeATerm(const casacore::MeasurementSet& ms, const bool& isATermOn);
 
   // Get VP record
   void getVPRecord(casacore::Record &rec, PBMath::CommonPB &kpb, casacore::String telescop);
 
   // Do the major cycle
-  virtual void runMajorCycle(const casacore::Bool dopsf=false, const casacore::Bool savemodel=false);
+  virtual void runMajorCycle(const bool dopsf=false, const bool savemodel=false);
   // Do the major cycle for cubes
-  virtual void runMajorCycleCube(const casacore::Bool dopsf=false, const casacore::Record lala=casacore::Record()){(void)dopsf; (void)lala;throw(AipsError("Not implemented"));};
+  virtual void runMajorCycleCube(const bool dopsf=false, const casacore::Record lala=casacore::Record()){(void)dopsf; (void)lala;throw(AipsError("Not implemented"));};
   // Version of major cycle code with mappers in a loop outside vi/vb.
-  virtual void runMajorCycle2(const casacore::Bool dopsf=false, const casacore::Bool savemodel=false);
+  virtual void runMajorCycle2(const bool dopsf=false, const bool savemodel=false);
   virtual bool runCubePSFGridding(){throw(AipsError("Not implemented"));};
   
-  virtual bool runCubeResidualGridding(casacore::Bool savemodel=false){(void)savemodel; throw(AipsError("Not implemented"));};
+  virtual bool runCubeResidualGridding(bool savemodel=false){(void)savemodel; throw(AipsError("Not implemented"));};
 
   /////This function should be called at every define image
   /////It associated the ftmachine with a given field
@@ -382,12 +382,12 @@ protected:
 			  std::shared_ptr<FTMachine>& ftm,
 			  std::shared_ptr<FTMachine>& iftm,
 		  	  casacore::Quantity distance=casacore::Quantity(0.0, "m"), 
-			  casacore::Int facets=1, 
-			  casacore::Int chanchunks=1,
-			  const casacore::Bool overwrite=false,
+			  int facets=1, 
+			  int chanchunks=1,
+			  const bool overwrite=false,
 			  casacore::String mappertype=casacore::String("default"),
 			  float padding=1.0,
-			  casacore::uInt ntaylorterms=1,
+			  unsigned int ntaylorterms=1,
 			  const casacore::Vector<casacore::String> &startmodel=casacore::Vector<casacore::String>(0));
 
   virtual void unlockMSs();
@@ -407,12 +407,12 @@ protected:
   std::shared_ptr<SIImageStore> unFacettedImStore_p;
   std::shared_ptr<SIImageStore> unChanChunkedImStore_p;
 
-  casacore::Bool itsDataLoopPerMapper;
+  bool itsDataLoopPerMapper;
 
   casacore::CoordinateSystem itsMaxCoordSys;
   casacore::IPosition itsMaxShape;
   casacore::Record itsCsysRec;
-  casacore::Int itsNchan;
+  int itsNchan;
 
   casacore::String itsVpTable;
   bool itsMakeVP;
@@ -431,37 +431,37 @@ protected:
 
   // Other Options
   ////////////////////////////////////Till VisibilityIterator2 works as advertised
-  casacore::Bool useViVb2_p;
+  bool useViVb2_p;
   casacore::Block<casacore::MeasurementSet> mss4vi_p;
   VisibilityIterator* wvi_p;
   ROVisibilityIterator* rvi_p;
-  casacore::Block<casacore::Vector<casacore::Int> > blockNChan_p;
-  casacore::Block<casacore::Vector<casacore::Int> > blockStart_p;
-  casacore::Block<casacore::Vector<casacore::Int> > blockStep_p;
-  casacore::Block<casacore::Vector<casacore::Int> > blockSpw_p;
-  casacore::Matrix<casacore::Double> mssFreqSel_p;
+  casacore::Block<casacore::Vector<int> > blockNChan_p;
+  casacore::Block<casacore::Vector<int> > blockStart_p;
+  casacore::Block<casacore::Vector<int> > blockStep_p;
+  casacore::Block<casacore::Vector<int> > blockSpw_p;
+  casacore::Matrix<double> mssFreqSel_p;
   //the 'channel flags' to handle various channel selections in the spw parameter
-  casacore::Cube<casacore::Int > chanSel_p;
+  casacore::Cube<int > chanSel_p;
 
   /////////////////////////////////////////////////////////////////////////////////
-  casacore::Bool writeAccess_p;
+  bool writeAccess_p;
   casacore::MPosition mLocation_p;
   casacore::MDirection phaseCenter_p;
-  casacore::Int facetsStore_p,chanChunksStore_p;
+  int facetsStore_p,chanChunksStore_p;
   VisImagingWeight imwgt_p;
-  casacore::Bool imageDefined_p;
-  casacore::Bool useScratch_p,readOnly_p;
+  bool imageDefined_p;
+  bool useScratch_p,readOnly_p;
   //
   //  casacore::Bool freqFrameValid_p;
 
   FTMachine::Type datacol_p;
 
-  casacore::Int nMajorCycles;
+  int nMajorCycles;
 
   SynthesisParamsGrid gridpars_p;
   SynthesisParamsImage impars_p;
   String movingSource_p;
-  casacore::Bool doingCubeGridding_p;
+  bool doingCubeGridding_p;
   
   casacore::Record normpars_p;
   casacore::CoordinateSystem csys_p;

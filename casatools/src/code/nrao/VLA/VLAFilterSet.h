@@ -99,23 +99,23 @@ public:
   
   // Adds the specified filter from the set. Throws an exception if which is
   // not less than the value returned by nelements().
-  void removeFilter(const casacore::uInt which);
+  void removeFilter(const unsigned int which);
 
   // Returns the number of filters in the set.
-  casacore::uInt nelements() const;
+  unsigned int nelements() const;
 
   // Returns a reference to the specified filter
-  const VLAFilter& filter(const casacore::uInt which) const;
+  const VLAFilter& filter(const unsigned int which) const;
 
   // returns true if the supplied record meets the filter criteria for all the
   // filters that are contained within in this filter set. Also returns true if
   // there are no filters in the set.
-  virtual casacore::Bool passThru(const VLALogicalRecord& record) const;
+  virtual bool passThru(const VLALogicalRecord& record) const;
   
   // casacore::Function which checks the internal data of this class for correct
   // dimensionality and consistant values. Returns true if everything is fine
   // otherwise returns false.
-  virtual casacore::Bool ok() const;
+  virtual bool ok() const;
   
 private:
   //# deletes all the filters in the current filter set.
@@ -126,7 +126,7 @@ private:
   casacore::PtrBlock<VLAFilter*> itsFilters;
 };
 
-inline casacore::uInt VLAFilterSet::nelements() const {
+inline unsigned int VLAFilterSet::nelements() const {
   return itsFilters.nelements();
 }
 

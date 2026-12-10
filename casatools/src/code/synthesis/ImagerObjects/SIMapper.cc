@@ -121,7 +121,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // #######  Gridding / De-gridding functions ###########
   // #############################################
   // #############################################
-  void SIMapper::initializeGrid(vi::VisBuffer2& vb, Bool dopsf, Bool /*firstaccess*/)
+  void SIMapper::initializeGrid(vi::VisBuffer2& vb, bool dopsf, bool /*firstaccess*/)
   {
     
     //LogIO os( LogOrigin("SIMapper","initializeGrid",WHERE) );
@@ -140,7 +140,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
      }
 
-  void SIMapper::initializeGrid(VisBuffer& vb, Bool dopsf, Bool /*firstaccess*/)
+  void SIMapper::initializeGrid(VisBuffer& vb, bool dopsf, bool /*firstaccess*/)
      {
 
        //LogIO os( LogOrigin("SIMapper","initializeGrid",WHERE) );
@@ -165,8 +165,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
   }
 
-  void SIMapper::grid(vi::VisBuffer2& vb, Bool dopsf, refim::FTMachine::Type col,
-		      const Int whichFTM)
+  void SIMapper::grid(vi::VisBuffer2& vb, bool dopsf, refim::FTMachine::Type col,
+		      const int whichFTM)
    {
      //LogIO os( LogOrigin("SIMapper","grid",WHERE) );
      if(!useViVb2_p)
@@ -182,8 +182,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    }
 
   /////////////////OLD vi/vb version
-  void SIMapper::grid(VisBuffer& vb, Bool dopsf, FTMachine::Type col,
-		      const Int whichFTM)
+  void SIMapper::grid(VisBuffer& vb, bool dopsf, FTMachine::Type col,
+		      const int whichFTM)
    {
      //LogIO os( LogOrigin("SIMapper","grid",WHERE) );
       if(useViVb2_p)
@@ -198,7 +198,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      
    }
 
-  void SIMapper::finalizeGrid(vi::VisBuffer2& vb, Bool dopsf)
+  void SIMapper::finalizeGrid(vi::VisBuffer2& vb, bool dopsf)
     {
       //LogIO os( LogOrigin("SIMapper","finalizeGrid",WHERE) );
       if(!useViVb2_p)
@@ -210,7 +210,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     }
   //////////////OLD VI/VB version
-  void SIMapper::finalizeGrid(VisBuffer& vb, Bool dopsf)
+  void SIMapper::finalizeGrid(VisBuffer& vb, bool dopsf)
     {
       //LogIO os( LogOrigin("SIMapper","finalizeGrid",WHERE) );
        if(useViVb2_p)
@@ -222,7 +222,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     }
 
-  void SIMapper::initializeDegrid(vi::VisBuffer2& vb, const Int /*row*/)
+  void SIMapper::initializeDegrid(vi::VisBuffer2& vb, const int /*row*/)
   {
     //LogIO os( LogOrigin("SIMapper", "initializeDegrid",WHERE) );
      if(!useViVb2_p)
@@ -235,7 +235,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
   //////////////////OLD vi/vb version
-  void SIMapper::initializeDegrid(VisBuffer& vb, const Int /*row*/)
+  void SIMapper::initializeDegrid(VisBuffer& vb, const int /*row*/)
   {
     //LogIO os( LogOrigin("SIMapper", "initializeDegrid",WHERE) );
      if(useViVb2_p)
@@ -274,7 +274,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     }
 
-  void SIMapper::addPB(vi::VisBuffer2& vb, PBMath& pbMath, const MDirection& altDir, const Bool useAltDir)
+  void SIMapper::addPB(vi::VisBuffer2& vb, PBMath& pbMath, const MDirection& altDir, const bool useAltDir)
   {
     CoordinateSystem imageCoord=itsImages->pb()->coordinates();
      
@@ -289,13 +289,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       MSColumns mscol(vb.ms());
       wcenter=mscol.field().phaseDirMeas(vb.fieldId()(0), vb.time()(0));
     }
-    TempImage<Float> pbTemp(imShape, imageCoord);
+    TempImage<float> pbTemp(imShape, imageCoord);
     TempImage<Complex> ctemp(imShape, imageCoord);
     ctemp.set(1.0);
     pbMath.applyPB(ctemp, ctemp, wcenter, Quantity(0.0, "deg"), BeamSquint::NONE);
     StokesImageUtil::To(pbTemp, ctemp);
     LatticeLocker lock1(*(itsImages->pb()), FileLocker::Write);
-    itsImages->pb()->copyData(  (LatticeExpr<Float>)((*(itsImages->pb()))+pbTemp) );
+    itsImages->pb()->copyData(  (LatticeExpr<float>)((*(itsImages->pb()))+pbTemp) );
     itsImages->pb()->unlock();
   }//addPB
   
@@ -336,7 +336,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  Bool SIMapper::getFTMRecord(Record& rec, const String diskimage)
+  bool SIMapper::getFTMRecord(Record& rec, const String diskimage)
   {
     //LogIO os( LogOrigin("SIMapper","getFTMRecord",WHERE) );
     if((ft_p == nullptr) && !useViVb2_p)
@@ -350,7 +350,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // rec = itsFTM->toRecord();
 
   }
-  Bool SIMapper::getCLRecord(Record& rec)
+  bool SIMapper::getCLRecord(Record& rec)
   {
     if((cft_p == nullptr) && (cft2_p == nullptr))
       return false;
@@ -373,13 +373,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     IPosition imShape=itsImages->pb()->shape();
     
     MDirection wcenter=vb.msColumns().field().phaseDirMeas(vb.fieldId());
-    TempImage<Float> pbTemp(imShape, imageCoord);
+    TempImage<float> pbTemp(imShape, imageCoord);
     TempImage<Complex> ctemp(imShape, imageCoord);
     ctemp.set(1.0);
     pbMath.applyPB(ctemp, ctemp, wcenter, Quantity(0.0, "deg"), BeamSquint::NONE);
     StokesImageUtil::To(pbTemp, ctemp);
     LatticeLocker lock1(*(itsImages->pb()), FileLocker::Write);
-    itsImages->pb()->copyData(  (LatticeExpr<Float>)((*(itsImages->pb()))+pbTemp) );
+    itsImages->pb()->copyData(  (LatticeExpr<float>)((*(itsImages->pb()))+pbTemp) );
     itsImages->pb()->unlock();
   }//addPB
   

@@ -41,7 +41,7 @@ VBRemapper::VBRemapper()// :
 {
 }
 
-VBRemapper::VBRemapper(const std::map<VisBufferComponents::EnumType, std::map<Int, Int> >& inToOutMaps) :
+VBRemapper::VBRemapper(const std::map<VisBufferComponents::EnumType, std::map<int, int> >& inToOutMaps) :
   inToOutMaps_p(inToOutMaps)
 {
 }
@@ -53,15 +53,15 @@ VBRemapper::VBRemapper(const std::map<VisBufferComponents::EnumType, std::map<In
 //   return *this;
 // }
 
-Bool VBRemapper::remap(VisBuffer& vb, const Bool squawk) const
+bool VBRemapper::remap(VisBuffer& vb, const bool squawk) const
 {
   LogIO os(LogOrigin("VBRemapper", "remap()"));
-  Bool retval = true;
+  bool retval = true;
 
   for(std::map<VisBufferComponents::EnumType,
-        std::map<Int, Int> >::const_iterator c = inToOutMaps_p.begin();
+        std::map<int, int> >::const_iterator c = inToOutMaps_p.begin();
       c != inToOutMaps_p.end(); ++c){
-    Bool colOK = true;
+    bool colOK = true;
 
     switch(c->first){
     case VisBufferComponents::Ant1:
@@ -122,13 +122,13 @@ Bool VBRemapper::remap(VisBuffer& vb, const Bool squawk) const
   return retval;
 }
 
-Bool VBRemapper::remapScalar(Int& colref, const std::map<Int, Int>& mapper) const
+bool VBRemapper::remapScalar(int& colref, const std::map<int, int>& mapper) const
 {
-  Bool retval = true;
-  const std::map<Int, Int>::const_iterator it(mapper.find(colref));
+  bool retval = true;
+  const std::map<int, int>::const_iterator it(mapper.find(colref));
 
   if(it != mapper.end()){
-    const Int middleman(it->second);
+    const int middleman(it->second);
 
     colref = middleman;
   }
@@ -137,16 +137,16 @@ Bool VBRemapper::remapScalar(Int& colref, const std::map<Int, Int>& mapper) cons
   return retval;
 }
 
-Bool VBRemapper::remapVector(Vector<Int>& col, const std::map<Int, Int>& mapper) const
+bool VBRemapper::remapVector(Vector<int>& col, const std::map<int, int>& mapper) const
 {
-  Bool retval = true;
+  bool retval = true;
 
   if(mapper.size() > 0){
-    for(Int row = col.nelements(); row--;){
-      const std::map<Int, Int>::const_iterator it(mapper.find(col[row]));
+    for(int row = col.nelements(); row--;){
+      const std::map<int, int>::const_iterator it(mapper.find(col[row]));
 
       if(it != mapper.end()){
-        const Int middleman = it->second;
+        const int middleman = it->second;
 
         col[row] = middleman;
       }

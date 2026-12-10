@@ -45,8 +45,8 @@ using namespace casacore;
 namespace casa {
 
 SearchEngine::SearchEngine(
-	const SplatalogueTable* const table, const Bool list,
-	const String& logfile, const Bool append
+	const SplatalogueTable* const table, const bool list,
+	const String& logfile, const bool append
 ) : _log(new LogIO), _table(table), _logfile(logfile),
 	_list(list), _append(append){
 	if (!logfile.empty()) {
@@ -66,15 +66,15 @@ SearchEngine::~SearchEngine() {
 }
 
 SplatalogueTable* SearchEngine::search(
-	const String& resultsTableName, const Double freqLow, const Double freqHigh,
-	const Vector<String>& species, const Bool recommendedOnly,
+	const String& resultsTableName, const double freqLow, const double freqHigh,
+	const Vector<String>& species, const bool recommendedOnly,
 	const Vector<String>& chemNames, const Vector<String>& qns,
-	const Double intensityLow, const Double intensityHigh,
-	const Double smu2Low, const Double smu2High,
-	const Double logaLow, const Double logaHigh,
-	const Double elLow, const Double elHigh,
-	const Double euLow, const Double euHigh,
-	const Bool includeRRLs, const Bool onlyRRLs
+	const double intensityLow, const double intensityHigh,
+	const double smu2Low, const double smu2High,
+	const double logaLow, const double logaHigh,
+	const double elLow, const double elHigh,
+	const double euLow, const double euHigh,
+	const bool includeRRLs, const bool onlyRRLs
 ) const {
 	LogOrigin origin("SearchEngine", __FUNCTION__);
 	*_log << origin;
@@ -91,7 +91,7 @@ SplatalogueTable* SearchEngine::search(
 	query << "(" << _getBetweenClause(SplatalogueTable::FREQUENCY, freqLow, freqHigh) << ")";
 	if (species.size() > 0) {
 		query << " AND (" << SplatalogueTable::SPECIES << " IN (";
-		for (uInt i=0; i<species.size(); i++) {
+		for (unsigned int i=0; i<species.size(); i++) {
 			query << "'" << species[i] << "'";
 			if (i != species.size() - 1) {
 				query << ", ";
@@ -106,7 +106,7 @@ SplatalogueTable* SearchEngine::search(
 
 	if (chemNames.size() > 0) {
 		query << " AND (" << SplatalogueTable::CHEMICAL_NAME << " IN (";
-		for (uInt i=0; i<chemNames.size(); i++) {
+		for (unsigned int i=0; i<chemNames.size(); i++) {
 			query << "'" << chemNames[i] << "'";
 			if (i != chemNames.size() - 1) {
 				query << ", ";
@@ -116,7 +116,7 @@ SplatalogueTable* SearchEngine::search(
 	}
 	if (qns.size() > 0) {
 		query << " AND (" << SplatalogueTable::QUANTUM_NUMBERS << " IN (";
-		for (uInt i=0; i<qns.size(); i++) {
+		for (unsigned int i=0; i<qns.size(); i++) {
 			query << "'" << qns[i] << "'";
 			if (i != qns.size() - 1) {
 				query << ", ";
@@ -188,7 +188,7 @@ Vector<String> SearchEngine::uniqueSpecies() const {
 	String logString;
 	ScalarColumn<String> species(resTable, SplatalogueTable::SPECIES);
 	Vector<String> vSpecies(species.nrow());
-	for (uInt i=0; i<species.nrow(); i++) {
+	for (unsigned int i=0; i<species.nrow(); i++) {
 		vSpecies[i] = species(i);
 		logString += species(i) + "\n";
 	}
@@ -205,7 +205,7 @@ Vector<String> SearchEngine::uniqueChemicalNames() const {
 	ScalarColumn<String> chemNames(resTable, SplatalogueTable::CHEMICAL_NAME);
 	Vector<String> vChemNames(chemNames.nrow());
 	String logString;
-	for (uInt i=0; i<chemNames.nrow(); i++) {
+	for (unsigned int i=0; i<chemNames.nrow(); i++) {
 		vChemNames[i] = chemNames(i);
 		logString += chemNames(i) + "\n";
 	}
@@ -214,7 +214,7 @@ Vector<String> SearchEngine::uniqueChemicalNames() const {
 }
 
 String SearchEngine::_getBetweenClause(
-	const String& col, const Double low, const Double high
+	const String& col, const double low, const double high
 ) const {
 	ostringstream os;
 	os << col << " BETWEEN " << low << " AND " << high;
@@ -224,13 +224,13 @@ String SearchEngine::_getBetweenClause(
 Table SearchEngine::_runQuery(const String& query) const {
 	String tablename = _table->tableName();
 	File file(tablename);
-	Bool dump = false;
+	bool dump = false;
 	String queryCopy = query;
 	if (! file.exists()) {
 		*_log << LogIO::NORMAL << "Flushing a copy of " << tablename << " to disk so it can be queried" << LogIO::POST;
 		Path newName = File::newUniqueName(".");
-		uInt pos = query.find(tablename);
-		uInt length = tablename.length();
+		unsigned int pos = query.find(tablename);
+		unsigned int length = tablename.length();
 		tablename = newName.absoluteName();
 		_table->deepCopy(tablename, Table::Scratch, true, Table::AipsrcEndian, false);
 		dump = true;
@@ -263,7 +263,7 @@ void SearchEngine::_logIt(const String& logString) const {
     	switch (File::FileWriteStatus status = log.getWriteStatus()) {
     	case File::OVERWRITABLE:
     		if (_append) {
-    			Int fd = open(_logfile.c_str(), O_RDWR | O_APPEND);
+    			int fd = open(_logfile.c_str(), O_RDWR | O_APPEND);
     			FiledesIO fio(fd, _logfile.c_str());
     			fio.write(logString.length(), logString.c_str());
     			FiledesIO::close(fd);
@@ -275,7 +275,7 @@ void SearchEngine::_logIt(const String& logString) const {
     		if (status == File::CREATABLE || ! _append) {
     			// can fall through from previous case block so status can be File::OVERWRITABLE
     			String action = (status == File::OVERWRITABLE) ? "Overwrote" : "Created";
-    			Int fd = FiledesIO::create(_logfile.c_str());
+    			int fd = FiledesIO::create(_logfile.c_str());
     			FiledesIO fio (fd, _logfile.c_str());
     			fio.write(logString.length(), logString.c_str());
     			FiledesIO::close(fd);

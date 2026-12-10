@@ -78,7 +78,7 @@ public:
 
 	ImageConvolverTask(
 		const SPCIIT image, const casacore::Record *const &regionPtr,
-	    const casacore::String& mask, const casacore::String& outname, const casacore::Bool overwrite
+	    const casacore::String& mask, const casacore::String& outname, const bool overwrite
 	);
 	
     ImageConvolverTask(const ImageConvolverTask<T> &other) = delete;
@@ -93,7 +93,7 @@ public:
 
 	void setKernel(SPIIT image) { setKernel(image->get()); }
 
-	void setScale(casacore::Double d) { _scale = d; }
+	void setScale(double d) { _scale = d; }
 
 	casacore::String getClass() const { return CLASS_NAME; }
 
@@ -107,11 +107,11 @@ protected:
     	return std::vector<casacore::Coordinate::Type>();
     }
 
-    inline casacore::Bool _supportsMultipleRegions() const {return true;}
+    inline bool _supportsMultipleRegions() const {return true;}
 
 private:
     casacore::Array<T> _kernel;
-    casacore::Double _scale;
+    double _scale;
 
 };
 

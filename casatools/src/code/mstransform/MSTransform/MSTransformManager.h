@@ -79,8 +79,8 @@ class MSTransformIteratorFactory;
 namespace MSTransformations
 {
 	// Returns 1/sqrt(wt) or -1, depending on whether wt is positive..
-	casacore::Double wtToSigma(casacore::Double wt);
-	casacore::Double sigmaToWeight(casacore::Double wt);
+	double wtToSigma(double wt);
+	double sigmaToWeight(double wt);
 
 	enum InterpolationMethod {
 	    // nearest neighbour
@@ -135,24 +135,24 @@ struct channelContribution;
 
 // casacore::Map definition
 typedef map<casacore::MS::PredefinedColumns,casacore::MS::PredefinedColumns> dataColMap;
-typedef map< pair< pair<casacore::uInt,casacore::uInt> , casacore::uInt >,std::vector<casacore::uInt> > baselineMap;
-typedef map<casacore::uInt,map<casacore::uInt, casacore::uInt > > inputSpwChanMap;
-typedef map<casacore::uInt,vector < channelContribution > >  inputOutputChanFactorMap;
-typedef map<casacore::uInt,pair < spwInfo, spwInfo > > inputOutputSpwMap;
+typedef map< pair< pair<unsigned int,unsigned int> , unsigned int >,std::vector<unsigned int> > baselineMap;
+typedef map<unsigned int,map<unsigned int, unsigned int > > inputSpwChanMap;
+typedef map<unsigned int,vector < channelContribution > >  inputOutputChanFactorMap;
+typedef map<unsigned int,pair < spwInfo, spwInfo > > inputOutputSpwMap;
 
 // Struct definition
 struct channelInfo {
 
-	casacore::Int SPW_id;
-	casacore::uInt inpChannel;
-	casacore::uInt outChannel;
-	casacore::Double CHAN_FREQ;
-	casacore::Double CHAN_WIDTH;
-	casacore::Double EFFECTIVE_BW;
-	casacore::Double RESOLUTION;
-	std::vector<casacore::Double> contribFrac;
-	std::vector<casacore::Int> contribChannel;
-	std::vector<casacore::Int> contribSPW_id;
+	int SPW_id;
+	unsigned int inpChannel;
+	unsigned int outChannel;
+	double CHAN_FREQ;
+	double CHAN_WIDTH;
+	double EFFECTIVE_BW;
+	double RESOLUTION;
+	std::vector<double> contribFrac;
+	std::vector<int> contribChannel;
+	std::vector<int> contribSPW_id;
 
 	channelInfo()
 	{
@@ -178,17 +178,17 @@ struct channelInfo {
 		}
 	}
 
-	casacore::Double upperBound() const
+	double upperBound() const
 	{
 		return CHAN_FREQ + 0.5 * std::abs(CHAN_WIDTH);
 	}
 
-	casacore::Double lowerBound() const
+	double lowerBound() const
 	{
 		return CHAN_FREQ - 0.5 * std::abs(CHAN_WIDTH);
 	}
 
-	casacore::Double overlap(const channelInfo& other) const
+	double overlap(const channelInfo& other) const
 	{
 
 		// The other channel completely covers this channel
@@ -221,10 +221,10 @@ struct channelInfo {
 
 struct channelContribution {
 
-	casacore::Int inpSpw;
-	casacore::uInt inpChannel;
-	casacore::uInt outChannel;
-	casacore::Double weight;
+	int inpSpw;
+	unsigned int inpChannel;
+	unsigned int outChannel;
+	double weight;
 	bool flag;
 
 	channelContribution()
@@ -236,7 +236,7 @@ struct channelContribution {
 		flag = false;
 	}
 
-	channelContribution(casacore::Int inputSpw, casacore::uInt inputChannel, casacore::uInt outputChannel,casacore::Double fraction)
+	channelContribution(int inputSpw, unsigned int inputChannel, unsigned int outputChannel,double fraction)
 	{
 		inpSpw = inputSpw;
 		inpChannel = inputChannel;
@@ -253,17 +253,17 @@ struct spwInfo {
 		initialize(0);
 	}
 
-	spwInfo(casacore::uInt nChannels)
+	spwInfo(unsigned int nChannels)
 	{
 		initialize(nChannels);
 	}
 
-	spwInfo(casacore::Vector<casacore::Double> &chanFreq,casacore::Vector<casacore::Double> &chanWidth)
+	spwInfo(casacore::Vector<double> &chanFreq,casacore::Vector<double> &chanWidth)
 	{
 		reset(chanFreq,chanWidth);
 	}
 
-	void reset(casacore::Vector<casacore::Double> &chanFreq,casacore::Vector<casacore::Double> &chanWidth)
+	void reset(casacore::Vector<double> &chanFreq,casacore::Vector<double> &chanWidth)
 	{
 		initialize(chanFreq.size());
 		CHAN_FREQ = chanFreq;
@@ -271,7 +271,7 @@ struct spwInfo {
 		update();
 	}
 
-	void initialize(casacore::uInt nChannels)
+	void initialize(unsigned int nChannels)
 	{
 		NUM_CHAN = nChannels;
 		CHAN_FREQ.resize(nChannels,false);
@@ -316,7 +316,7 @@ struct spwInfo {
 		RESOLUTION = CHAN_WIDTH;
 	}
 
-	void resize(casacore::uInt nChannels)
+	void resize(unsigned int nChannels)
 	{
 		NUM_CHAN = nChannels;
 		CHAN_FREQ.resize(nChannels,true);
@@ -327,16 +327,16 @@ struct spwInfo {
 		update();
 	}
 
-	casacore::uInt NUM_CHAN;
-	casacore::Vector<casacore::Double> CHAN_FREQ;
-	casacore::Vector<casacore::Double> CHAN_WIDTH;
-	casacore::Vector<casacore::Double> EFFECTIVE_BW;
-	casacore::Vector<casacore::Double> RESOLUTION;
-	casacore::Vector<casacore::Double> CHAN_FREQ_aux;
-	casacore::Double TOTAL_BANDWIDTH;
-	casacore::Double REF_FREQUENCY;
-	casacore::Double upperBound;
-	casacore::Double lowerBound;
+	unsigned int NUM_CHAN;
+	casacore::Vector<double> CHAN_FREQ;
+	casacore::Vector<double> CHAN_WIDTH;
+	casacore::Vector<double> EFFECTIVE_BW;
+	casacore::Vector<double> RESOLUTION;
+	casacore::Vector<double> CHAN_FREQ_aux;
+	double TOTAL_BANDWIDTH;
+	double REF_FREQUENCY;
+	double upperBound;
+	double lowerBound;
 };
 
 //  MSTransformManager definition
@@ -411,16 +411,16 @@ protected:
 	void regridSpwSubTable();
 	void regridAndCombineSpwSubtable();
 	/// Regrids one SPW
-	void regridSpwAux(casacore::Int spwId, casacore::MFrequency::Types spwInputRefFrame,
-			  casacore::Vector<casacore::Double> &inputCHAN_FREQ,
-			  casacore::Vector<casacore::Double> &inputCHAN_WIDTH,
-			  casacore::Vector<casacore::Double> &originalCHAN_FREQ,
-			  casacore::Vector<casacore::Double> &originalCHAN_WIDTH,
-			  casacore::Vector<casacore::Double> &regriddedCHAN_FREQ,
-			  casacore::Vector<casacore::Double> &regriddedCHAN_WIDTH,
+	void regridSpwAux(int spwId, casacore::MFrequency::Types spwInputRefFrame,
+			  casacore::Vector<double> &inputCHAN_FREQ,
+			  casacore::Vector<double> &inputCHAN_WIDTH,
+			  casacore::Vector<double> &originalCHAN_FREQ,
+			  casacore::Vector<double> &originalCHAN_WIDTH,
+			  casacore::Vector<double> &regriddedCHAN_FREQ,
+			  casacore::Vector<double> &regriddedCHAN_WIDTH,
 			  string msg);
 
-	void reindexColumn(casacore::ScalarColumn<casacore::Int> &inputCol, casacore::Int value);
+	void reindexColumn(casacore::ScalarColumn<int> &inputCol, int value);
 	void reindexSourceSubTable();
 	void reindexDDISubTable();
 	void reindexFeedSubTable();
@@ -437,15 +437,15 @@ protected:
 	void separateSysPowerSubtable();
 
 	// To average polarization components
-	casacore::Int getAveragedPolarizationId();
-	void reindexPolarizationIdInDataDesc(casacore::Int newPolarizationId);
+	int getAveragedPolarizationId();
+	void reindexPolarizationIdInDataDesc(int newPolarizationId);
 
 	// Setters for Weight-based transformation
 	void propagateWeights(bool on);
 	void setBufferMode(bool on);
-	void setChannelAverageKernel(casacore::uInt mode);
-	void setSmoothingKernel(casacore::uInt mode);
-	void setSmoothingFourierKernel(casacore::uInt mode);
+	void setChannelAverageKernel(unsigned int mode);
+	void setSmoothingKernel(unsigned int mode);
+	void setSmoothingFourierKernel(unsigned int mode);
 
 	// Drop channels with non-uniform width when doing channel average
 	void dropNonUniformWidthChannels();
@@ -453,30 +453,30 @@ protected:
 	// From output MS
 	void getOutputNumberOfChannels();
 
-	void checkAndPreaverageChannelsIfNeeded(Int spwId,
-						Vector<Double> &inputCHAN_FREQ,
-						Vector<Double> &inputCHAN_WIDTH,
-						const Vector<Double> &originalCHAN_FREQ,
-						const Vector<Double> &originalCHAN_WIDTH,
-						const Vector<Double> &regriddedCHAN_FREQ,
-						const Vector<Double> &regriddedCHAN_WIDTH);
-	void doPreAveragingBeforeRegridding(uInt widthFactor, Int spwId,
-					    const Vector<Double> &originalCHAN_FREQ,
-					    const Vector<Double> &originalCHAN_WIDTH,
-					    Vector<Double> &inputCHAN_FREQ,
-					    Vector<Double> &inputCHAN_WIDTH);
+	void checkAndPreaverageChannelsIfNeeded(int spwId,
+						Vector<double> &inputCHAN_FREQ,
+						Vector<double> &inputCHAN_WIDTH,
+						const Vector<double> &originalCHAN_FREQ,
+						const Vector<double> &originalCHAN_WIDTH,
+						const Vector<double> &regriddedCHAN_FREQ,
+						const Vector<double> &regriddedCHAN_WIDTH);
+	void doPreAveragingBeforeRegridding(unsigned int widthFactor, int spwId,
+					    const Vector<double> &originalCHAN_FREQ,
+					    const Vector<double> &originalCHAN_WIDTH,
+					    Vector<double> &inputCHAN_FREQ,
+					    Vector<double> &inputCHAN_WIDTH);
 
 	// For channel averaging and selection
-	void calculateIntermediateFrequencies(casacore::Int spwId,
-					      const casacore::Vector<casacore::Double> &inputChanFreq,
-					      const casacore::Vector<casacore::Double> &inputChanWidth,
-					      casacore::Vector<casacore::Double> &intermediateChanFreq,
-					      casacore::Vector<casacore::Double> &intermediateChanWidth);
+	void calculateIntermediateFrequencies(int spwId,
+					      const casacore::Vector<double> &inputChanFreq,
+					      const casacore::Vector<double> &inputChanWidth,
+					      casacore::Vector<double> &intermediateChanFreq,
+					      casacore::Vector<double> &intermediateChanWidth);
 
-	void initGridForRegridTClean(const Vector<Double> &originalCHAN_FREQ,
-				     const Vector<Double> &regriddedCHAN_FREQ,
-				     const Vector<Double> &regriddedCHAN_WIDTH,
-				     Double widthFactor);
+	void initGridForRegridTClean(const Vector<double> &originalCHAN_FREQ,
+				     const Vector<double> &regriddedCHAN_FREQ,
+				     const Vector<double> &regriddedCHAN_WIDTH,
+				     double widthFactor);
 
 
 	void calculateWeightAndSigmaFactors();
@@ -502,18 +502,18 @@ protected:
 	void fillWeightCols(vi::VisBuffer2 *vb,casacore::RefRows &rowRef);
 	void transformAndWriteSpectrum(	vi::VisBuffer2 *vb,
 									casacore::RefRows &rowRef,
-									const casacore::Cube<casacore::Float> &inputSpectrum,
-									casacore::ArrayColumn<casacore::Float> &outputCubeCol,
-									casacore::ArrayColumn<casacore::Float> &outputMatrixCol,
+									const casacore::Cube<float> &inputSpectrum,
+									casacore::ArrayColumn<float> &outputCubeCol,
+									casacore::ArrayColumn<float> &outputMatrixCol,
 									MSTransformations::weightTransformation weightTransformation,
 									bool flushSpectrumCube);
 
 	template <class T> void setTileShape(casacore::RefRows &rowRef,casacore::ArrayColumn<T> &outputDataCol);
 
-	const casacore::Cube<casacore::Float>& getApplicableSpectrum(vi::VisBuffer2 *vb, casacore::MS::PredefinedColumns datacol);
-	casacore::ArrayColumn<casacore::Float>& getOutputWeightColumn(vi::VisBuffer2 *vb, casacore::MS::PredefinedColumns datacol);
-	const casacore::Cube<casacore::Float>& getWeightSpectrumFromSigmaSpectrum(vi::VisBuffer2 *vb);
-	const casacore::Cube<casacore::Float>& getWeightSpectrumFlat(vi::VisBuffer2 *vb);
+	const casacore::Cube<float>& getApplicableSpectrum(vi::VisBuffer2 *vb, casacore::MS::PredefinedColumns datacol);
+	casacore::ArrayColumn<float>& getOutputWeightColumn(vi::VisBuffer2 *vb, casacore::MS::PredefinedColumns datacol);
+	const casacore::Cube<float>& getWeightSpectrumFromSigmaSpectrum(vi::VisBuffer2 *vb);
+	const casacore::Cube<float>& getWeightSpectrumFlat(vi::VisBuffer2 *vb);
 
 	// Methods to transform and write vectors
 
@@ -526,14 +526,14 @@ protected:
 	template <class T> void transformAndWriteReindexableVector(	const casacore::Vector<T> &inputVector,
 																casacore::Vector<T> &outputVector,
 																bool constant,
-																map<casacore::uInt,casacore::uInt> &inputOutputIndexMap,
+																map<unsigned int,unsigned int> &inputOutputIndexMap,
 																casacore::ScalarColumn<T> &outputCol,
 																casacore::RefRows &rowReference);
 
-	bool transformDDIVector(const casacore::Vector<casacore::Int> &inputVector,casacore::Vector<casacore::Int> &outputVector);
+	bool transformDDIVector(const casacore::Vector<int> &inputVector,casacore::Vector<int> &outputVector);
 
-	void mapAndAverageVector(	const casacore::Vector<casacore::Double> &inputVector,
-								casacore::Vector<casacore::Double> &outputVector);
+	void mapAndAverageVector(	const casacore::Vector<double> &inputVector,
+								casacore::Vector<double> &outputVector);
 
 	void mapAndAverageVector(	const casacore::Vector<bool> &inputVector,
 								casacore::Vector<bool> &outputVector);
@@ -568,7 +568,7 @@ protected:
 	template <class T> bool transformReindexableVector(	const casacore::Vector<T> &inputVector,
 														casacore::Vector<T> &outputVector,
 														bool constant,
-														map<casacore::uInt,casacore::uInt> &inputOutputIndexMap)
+														map<unsigned int,unsigned int> &inputOutputIndexMap)
 	{
 		bool transformed = true;
 
@@ -597,21 +597,21 @@ protected:
 
 	template <class T> void mapAndReindexVector(	const casacore::Vector<T> &inputVector,
 													casacore::Vector<T> &outputVector,
-													map<casacore::uInt,casacore::uInt> &inputOutputIndexMap)
+													map<unsigned int,unsigned int> &inputOutputIndexMap)
 	{
 		if (nspws_p <2)
 		{
-			for (casacore::uInt index=0; index<rowIndex_p.size();index++)
+			for (unsigned int index=0; index<rowIndex_p.size();index++)
 			{
 				outputVector(index) = inputOutputIndexMap[inputVector(rowIndex_p[index])];
 			}
 		}
 		else
 		{
-			casacore::uInt absoluteIndex = 0;
-			for (casacore::uInt index=0; index<rowIndex_p.size();index++)
+			unsigned int absoluteIndex = 0;
+			for (unsigned int index=0; index<rowIndex_p.size();index++)
 			{
-				for (casacore::uInt spwIndex=0;spwIndex < nspws_p; spwIndex++)
+				for (unsigned int spwIndex=0;spwIndex < nspws_p; spwIndex++)
 				{
 					outputVector(absoluteIndex) = inputOutputIndexMap[inputVector(rowIndex_p[index])];
 					absoluteIndex += 1;
@@ -625,21 +625,21 @@ protected:
 
 	template <class T> void reindexVector(	const casacore::Vector<T> &inputVector,
 											casacore::Vector<T> &outputVector,
-											map<casacore::uInt,casacore::uInt> &inputOutputIndexMap)
+											map<unsigned int,unsigned int> &inputOutputIndexMap)
 	{
 		if (nspws_p <2)
 		{
-			for (casacore::uInt index=0; index<inputVector.shape()[0];index++)
+			for (unsigned int index=0; index<inputVector.shape()[0];index++)
 			{
 				outputVector(index) = inputOutputIndexMap[inputVector(index)];
 			}
 		}
 		else
 		{
-			casacore::uInt absoluteIndex = 0;
-			for (casacore::uInt index=0; index<inputVector.shape()[0];index++)
+			unsigned int absoluteIndex = 0;
+			for (unsigned int index=0; index<inputVector.shape()[0];index++)
 			{
-				for (casacore::uInt spwIndex=0;spwIndex < nspws_p; spwIndex++)
+				for (unsigned int spwIndex=0;spwIndex < nspws_p; spwIndex++)
 				{
 					outputVector(absoluteIndex) = inputOutputIndexMap[inputVector(index)];
 					absoluteIndex += 1;
@@ -655,17 +655,17 @@ protected:
 	{
 		if (nspws_p < 2)
 		{
-			for (casacore::uInt index=0; index<rowIndex_p.size();index++)
+			for (unsigned int index=0; index<rowIndex_p.size();index++)
 			{
 				outputVector(index) = inputVector(rowIndex_p[index]);
 			}
 		}
 		else
 		{
-			casacore::uInt absoluteIndex = 0;
-			for (casacore::uInt index=0; index<rowIndex_p.size();index++)
+			unsigned int absoluteIndex = 0;
+			for (unsigned int index=0; index<rowIndex_p.size();index++)
 			{
-				for (casacore::uInt spwIndex=0;spwIndex < nspws_p; spwIndex++)
+				for (unsigned int spwIndex=0;spwIndex < nspws_p; spwIndex++)
 				{
 					outputVector(absoluteIndex) = inputVector(rowIndex_p[index]);
 					absoluteIndex += 1;
@@ -684,11 +684,11 @@ protected:
 	template <class T> void mapMatrix(	const casacore::Matrix<T> &inputMatrix,casacore::Matrix<T> &outputMatrix)
 	{
 		// Get number of columns
-		casacore::uInt nCols = outputMatrix.shape()(0);
+		unsigned int nCols = outputMatrix.shape()(0);
 
-		for (casacore::uInt index=0; index<rowIndex_p.size();index++)
+		for (unsigned int index=0; index<rowIndex_p.size();index++)
 		{
-			for (casacore::uInt col = 0; col < nCols; col++)
+			for (unsigned int col = 0; col < nCols; col++)
 			{
 				outputMatrix(col,index) = inputMatrix(col,rowIndex_p[index]);
 			}
@@ -704,12 +704,12 @@ protected:
 													vi::VisBuffer2 *vb=NULL);
 	template <class T> void mapAndScaleMatrix(	const casacore::Matrix<T> &inputMatrix,
 												casacore::Matrix<T> &outputMatrix,
-												map<casacore::uInt,T> scaleMap,
-												casacore::Vector<casacore::Int> spws);
+												map<unsigned int,T> scaleMap,
+												casacore::Vector<int> spws);
 	template <class T> void writeMatrix(	const casacore::Matrix<T> &inputMatrix,
 											casacore::ArrayColumn<T> &outputCol,
 											casacore::RefRows &rowRef,
-											casacore::uInt nBlocks);
+											unsigned int nBlocks);
 
 	// Methods to transform and write cubes
 
@@ -722,194 +722,194 @@ protected:
 								const casacore::Cube<casacore::Complex> &inputDataCube,
 								casacore::ArrayColumn<casacore::Complex> &outputDataCol,
 								casacore::ArrayColumn<bool> *outputFlagCol,
-								const casacore::Cube<casacore::Float> &inputWeightCube);
+								const casacore::Cube<float> &inputWeightCube);
 	void transformCubeOfData(	vi::VisBuffer2 *vb,
 								casacore::RefRows &rowRef,
-								const casacore::Cube<casacore::Float> &inputDataCube,
-								casacore::ArrayColumn<casacore::Float> &outputDataCol,
+								const casacore::Cube<float> &inputDataCube,
+								casacore::ArrayColumn<float> &outputDataCol,
 								casacore::ArrayColumn<bool> *outputFlagCol,
-								const casacore::Cube<casacore::Float> &inputWeightCube);
+								const casacore::Cube<float> &inputWeightCube);
 	void (casa::MSTransformManager::*transformCubeOfDataComplex_p)(	vi::VisBuffer2 *vb,
 																		casacore::RefRows &rowRef,
 																		const casacore::Cube<casacore::Complex> &inputDataCube,
 																		casacore::ArrayColumn<casacore::Complex> &outputDataCol,
 																		casacore::ArrayColumn<bool> *outputFlagCol,
-																		const casacore::Cube<casacore::Float> &inputWeightCube);
+																		const casacore::Cube<float> &inputWeightCube);
 	void (casa::MSTransformManager::*transformCubeOfDataFloat_p)(	vi::VisBuffer2 *vb,
 																		casacore::RefRows &rowRef,
-																		const casacore::Cube<casacore::Float> &inputDataCube,
-																		casacore::ArrayColumn<casacore::Float> &outputDataCol,
+																		const casacore::Cube<float> &inputDataCube,
+																		casacore::ArrayColumn<float> &outputDataCol,
 																		casacore::ArrayColumn<bool> *outputFlagCol,
-																		const casacore::Cube<casacore::Float> &inputWeightCube);
+																		const casacore::Cube<float> &inputWeightCube);
 
 	template <class T> void copyCubeOfData(	vi::VisBuffer2 *vb,
 											casacore::RefRows &rowRef,
 											const casacore::Cube<T> &inputDataCube,
 											casacore::ArrayColumn<T> &outputDataCol,
 											casacore::ArrayColumn<bool> *outputFlagCol,
-											const casacore::Cube<casacore::Float> &inputWeightCube);
+											const casacore::Cube<float> &inputWeightCube);
 
 	template <class T> void combineCubeOfData(	vi::VisBuffer2 *vb,
 												casacore::RefRows &rowRef,
 												const casacore::Cube<T> &inputDataCube,
 												casacore::ArrayColumn<T> &outputDataCol,
 												casacore::ArrayColumn<bool> *outputFlagCol,
-												const casacore::Cube<casacore::Float> &inputWeightCube);
+												const casacore::Cube<float> &inputWeightCube);
 
 	// Methods to transform data in cubes
 
-	void addWeightSpectrumContribution(	casacore::Double &weight,
-										casacore::uInt &pol,
-										casacore::uInt &inputChannel,
-										casacore::uInt &row,
-										const casacore::Cube<casacore::Float> &inputWeightsCube);
-	void dontAddWeightSpectrumContribution(	casacore::Double &weight,
-											casacore::uInt &pol,
-											casacore::uInt &inputChannel,
-											casacore::uInt &row,
-											const casacore::Cube<casacore::Float> &inputWeightsCube);
-	void (casa::MSTransformManager::*addWeightSpectrumContribution_p)(	casacore::Double &weight,
-																			casacore::uInt &pol,
-																			casacore::uInt &inputChannel,
-																			casacore::uInt &row,
-																			const casacore::Cube<casacore::Float> &inputWeightsCube);
+	void addWeightSpectrumContribution(	double &weight,
+										unsigned int &pol,
+										unsigned int &inputChannel,
+										unsigned int &row,
+										const casacore::Cube<float> &inputWeightsCube);
+	void dontAddWeightSpectrumContribution(	double &weight,
+											unsigned int &pol,
+											unsigned int &inputChannel,
+											unsigned int &row,
+											const casacore::Cube<float> &inputWeightsCube);
+	void (casa::MSTransformManager::*addWeightSpectrumContribution_p)(	double &weight,
+																			unsigned int &pol,
+																			unsigned int &inputChannel,
+																			unsigned int &row,
+																			const casacore::Cube<float> &inputWeightsCube);
 
 
-	void fillWeightsPlane(	casacore::uInt pol,
-							casacore::uInt inputChannel,
-							casacore::uInt outputChannel,
-							casacore::uInt inputRow,
-							const casacore::Cube<casacore::Float> &inputWeightsCube,
-							casacore::Matrix<casacore::Float> &inputWeightsPlane,
-							casacore::Double weight);
-	void dontfillWeightsPlane(	casacore::uInt ,
-								casacore::uInt ,
-								casacore::uInt ,
-								casacore::uInt ,
-								const casacore::Cube<casacore::Float> &,
-								casacore::Matrix<casacore::Float> &,
-								casacore::Double ) {return;}
-	void (casa::MSTransformManager::*fillWeightsPlane_p)(	casacore::uInt pol,
-																casacore::uInt inputChannel,
-																casacore::uInt outputChannel,
-																casacore::uInt inputRow,
-																const casacore::Cube<casacore::Float> &inputWeightsCube,
-																casacore::Matrix<casacore::Float> &inputWeightsPlane,
-																casacore::Double weight);
+	void fillWeightsPlane(	unsigned int pol,
+							unsigned int inputChannel,
+							unsigned int outputChannel,
+							unsigned int inputRow,
+							const casacore::Cube<float> &inputWeightsCube,
+							casacore::Matrix<float> &inputWeightsPlane,
+							double weight);
+	void dontfillWeightsPlane(	unsigned int ,
+								unsigned int ,
+								unsigned int ,
+								unsigned int ,
+								const casacore::Cube<float> &,
+								casacore::Matrix<float> &,
+								double ) {return;}
+	void (casa::MSTransformManager::*fillWeightsPlane_p)(	unsigned int pol,
+																unsigned int inputChannel,
+																unsigned int outputChannel,
+																unsigned int inputRow,
+																const casacore::Cube<float> &inputWeightsCube,
+																casacore::Matrix<float> &inputWeightsPlane,
+																double weight);
 
-	void normalizeWeightsPlane(	casacore::uInt pol,
-								casacore::uInt outputChannel,
-								casacore::Matrix<casacore::Float> &inputPlaneWeights,
-								casacore::Matrix<casacore::Double> &normalizingFactorPlane);
-	void dontNormalizeWeightsPlane(	casacore::uInt ,
-									casacore::uInt ,
-									casacore::Matrix<casacore::Float> &,
-									casacore::Matrix<casacore::Double> &) {return;}
-	void (casa::MSTransformManager::*normalizeWeightsPlane_p)(	casacore::uInt pol,
-																	casacore::uInt outputChannel,
-																	casacore::Matrix<casacore::Float> &inputPlaneWeights,
-																	casacore::Matrix<casacore::Double> &normalizingFactorPlane);
+	void normalizeWeightsPlane(	unsigned int pol,
+								unsigned int outputChannel,
+								casacore::Matrix<float> &inputPlaneWeights,
+								casacore::Matrix<double> &normalizingFactorPlane);
+	void dontNormalizeWeightsPlane(	unsigned int ,
+									unsigned int ,
+									casacore::Matrix<float> &,
+									casacore::Matrix<double> &) {return;}
+	void (casa::MSTransformManager::*normalizeWeightsPlane_p)(	unsigned int pol,
+																	unsigned int outputChannel,
+																	casacore::Matrix<float> &inputPlaneWeights,
+																	casacore::Matrix<double> &normalizingFactorPlane);
 
 	template <class T> void averageCubeOfData(	vi::VisBuffer2 *vb,
 												casacore::RefRows &rowRef,
 												const casacore::Cube<T> &inputDataCube,
 												casacore::ArrayColumn<T> &outputDataCol,
 												casacore::ArrayColumn<bool> *outputFlagCol,
-												const casacore::Cube<casacore::Float> &inputWeightCube);
+												const casacore::Cube<float> &inputWeightCube);
 	template <class T> void smoothCubeOfData(	vi::VisBuffer2 *vb,
 												casacore::RefRows &rowRef,
 												const casacore::Cube<T> &inputDataCube,
 												casacore::ArrayColumn<T> &outputDataCol,
 												casacore::ArrayColumn<bool> *outputFlagCol,
-												const casacore::Cube<casacore::Float> &inputWeightCube);
+												const casacore::Cube<float> &inputWeightCube);
 	template <class T> void regridCubeOfData(	vi::VisBuffer2 *vb,
 												casacore::RefRows &rowRef,
 												const casacore::Cube<T> &inputDataCube,
 												casacore::ArrayColumn<T> &outputDataCol,
 												casacore::ArrayColumn<bool> *outputFlagCol,
-												const casacore::Cube<casacore::Float> &inputWeightCube);
+												const casacore::Cube<float> &inputWeightCube);
 	template <class T> void separateCubeOfData(	vi::VisBuffer2 *vb,
 												casacore::RefRows &rowRef,
 												const casacore::Cube<T> &inputDataCube,
 												casacore::ArrayColumn<T> &outputDataCol,
 												casacore::ArrayColumn<bool> *outputFlagCol,
-												const casacore::Cube<casacore::Float> &inputWeightCube);
+												const casacore::Cube<float> &inputWeightCube);
 
-	template <class T> void transformAndWriteCubeOfData(	casacore::Int inputSpw,
+	template <class T> void transformAndWriteCubeOfData(	int inputSpw,
 															casacore::RefRows &rowRef,
 															const casacore::Cube<T> &inputDataCube,
 															const casacore::Cube<bool> &inputFlagsCube,
-															const casacore::Cube<casacore::Float> &inputWeightsCube,
+															const casacore::Cube<float> &inputWeightsCube,
 															casacore::IPosition &outputPlaneShape,
 															casacore::ArrayColumn<T> &outputDataCol,
 															casacore::ArrayColumn<bool> *outputFlagCol);
 
 
-	void setWeightsPlaneByReference(	casacore::uInt inputRow,
-										const casacore::Cube<casacore::Float> &inputWeightsCube,
-										casacore::Matrix<casacore::Float> &inputWeightsPlane);
-	void dontsetWeightsPlaneByReference(	casacore::uInt ,
-											const casacore::Cube<casacore::Float> &,
-											casacore::Matrix<casacore::Float> &) {return;}
-	void (casa::MSTransformManager::*setWeightsPlaneByReference_p)(	casacore::uInt inputRow,
-																		const casacore::Cube<casacore::Float> &inputWeightsCube,
-																		casacore::Matrix<casacore::Float> &inputWeightsPlane);
+	void setWeightsPlaneByReference(	unsigned int inputRow,
+										const casacore::Cube<float> &inputWeightsCube,
+										casacore::Matrix<float> &inputWeightsPlane);
+	void dontsetWeightsPlaneByReference(	unsigned int ,
+											const casacore::Cube<float> &,
+											casacore::Matrix<float> &) {return;}
+	void (casa::MSTransformManager::*setWeightsPlaneByReference_p)(	unsigned int inputRow,
+																		const casacore::Cube<float> &inputWeightsCube,
+																		casacore::Matrix<float> &inputWeightsPlane);
 
-	template <class T> void transformAndWritePlaneOfData(	casacore::Int inputSpw,
-															casacore::uInt row,
+	template <class T> void transformAndWritePlaneOfData(	int inputSpw,
+															unsigned int row,
 															casacore::Matrix<T> &inputDataPlane,
 															casacore::Matrix<bool> &inputFlagsPlane,
-															casacore::Matrix<casacore::Float> &inputWeightsPlane,
+															casacore::Matrix<float> &inputWeightsPlane,
 															casacore::Matrix<T> &outputDataPlane,
 															casacore::Matrix<bool> &outputFlagsPlane,
 															casacore::ArrayColumn<T> &outputDataCol,
 															casacore::ArrayColumn<bool> *outputFlagCol);
-	void setWeightStripeByReference(	casacore::uInt corrIndex,
-										casacore::Matrix<casacore::Float> &inputWeightsPlane,
-										casacore::Vector<casacore::Float> &inputWeightsStripe);
-	void dontSetWeightStripeByReference(	casacore::uInt ,
-											casacore::Matrix<casacore::Float> &,
-											casacore::Vector<casacore::Float> &) {return;}
-	void (casa::MSTransformManager::*setWeightStripeByReference_p)(	casacore::uInt corrIndex,
-																		casacore::Matrix<casacore::Float> &inputWeightsPlane,
-																		casacore::Vector<casacore::Float> &inputWeightsStripe);
+	void setWeightStripeByReference(	unsigned int corrIndex,
+										casacore::Matrix<float> &inputWeightsPlane,
+										casacore::Vector<float> &inputWeightsStripe);
+	void dontSetWeightStripeByReference(	unsigned int ,
+											casacore::Matrix<float> &,
+											casacore::Vector<float> &) {return;}
+	void (casa::MSTransformManager::*setWeightStripeByReference_p)(	unsigned int corrIndex,
+																		casacore::Matrix<float> &inputWeightsPlane,
+																		casacore::Vector<float> &inputWeightsStripe);
 
 	void setOutputbuffer(casacore::Cube<casacore::Complex> *& dataBufferPointer,casacore::Cube<bool> *& flagBufferPointer);
-	void setOutputbuffer(casacore::Cube<casacore::Float> *& dataBufferPointer,casacore::Cube<bool> *& flagBufferPointer);
+	void setOutputbuffer(casacore::Cube<float> *& dataBufferPointer,casacore::Cube<bool> *& flagBufferPointer);
 
-	template <class T> void bufferOutputPlanes(	casacore::uInt row,
+	template <class T> void bufferOutputPlanes(	unsigned int row,
 												casacore::Matrix<T> &outputDataPlane,
 												casacore::Matrix<bool> &outputFlagsPlane,
 												casacore::ArrayColumn<T> &outputDataCol,
 												casacore::ArrayColumn<bool> &outputFlagCol);
-	template <class T> void bufferOutputPlanesInSlices(	casacore::uInt row,
+	template <class T> void bufferOutputPlanesInSlices(	unsigned int row,
 														casacore::Matrix<T> &outputDataPlane,
 														casacore::Matrix<bool> &outputFlagsPlane,
 														casacore::ArrayColumn<T> &outputDataCol,
 														casacore::ArrayColumn<bool> &outputFlagCol);
 
-	void writeOutputPlanes(	casacore::uInt row,
+	void writeOutputPlanes(	unsigned int row,
 							casacore::Matrix<casacore::Complex> &outputDataPlane,
 							casacore::Matrix<bool> &outputFlagsPlane,
 							casacore::ArrayColumn<casacore::Complex> &outputDataCol,
 							casacore::ArrayColumn<bool> &outputFlagCol);
-	void writeOutputPlanes(	casacore::uInt row,
-							casacore::Matrix<casacore::Float> &outputDataPlane,
+	void writeOutputPlanes(	unsigned int row,
+							casacore::Matrix<float> &outputDataPlane,
 							casacore::Matrix<bool> &outputFlagsPlane,
-							casacore::ArrayColumn<casacore::Float> &outputDataCol,
+							casacore::ArrayColumn<float> &outputDataCol,
 							casacore::ArrayColumn<bool> &outputFlagCol);
-	void (casa::MSTransformManager::*writeOutputPlanesComplex_p)(	casacore::uInt row,
+	void (casa::MSTransformManager::*writeOutputPlanesComplex_p)(	unsigned int row,
 																		casacore::Matrix<casacore::Complex> &outputDataPlane,
 																		casacore::Matrix<bool> &outputFlagsPlane,
 																		casacore::ArrayColumn<casacore::Complex> &outputDataCol,
 																		casacore::ArrayColumn<bool> &outputFlagCol);
-	void (casa::MSTransformManager::*writeOutputPlanesFloat_p)(	casacore::uInt row,
-																	casacore::Matrix<casacore::Float> &outputDataPlane,
+	void (casa::MSTransformManager::*writeOutputPlanesFloat_p)(	unsigned int row,
+																	casacore::Matrix<float> &outputDataPlane,
 																	casacore::Matrix<bool> &outputFlagsPlane,
-																	casacore::ArrayColumn<casacore::Float> &outputDataCol,
+																	casacore::ArrayColumn<float> &outputDataCol,
 																	casacore::ArrayColumn<bool> &outputFlagCol);
 
-	template <class T> void writeOutputPlanesInBlock(	casacore::uInt row,
+	template <class T> void writeOutputPlanesInBlock(	unsigned int row,
 														casacore::Matrix<T> &outputDataPlane,
 														casacore::Matrix<bool> &outputFlagsPlane,
 														casacore::ArrayColumn<T> &outputDataCol,
@@ -917,17 +917,17 @@ protected:
 	void (casa::MSTransformManager::*writeOutputFlagsPlane_p)(	casacore::Matrix<bool> &outputPlane,
 																	casacore::ArrayColumn<bool> &outputCol,
 																	casacore::IPosition &outputPlaneShape,
-																	casacore::uInt &outputRow);
+																	unsigned int &outputRow);
 	void writeOutputFlagsPlane(	casacore::Matrix<bool> &outputPlane,
 								casacore::ArrayColumn<bool> &outputCol,
 								casacore::IPosition &outputPlaneShape,
-								casacore::uInt &outputRow);
+								unsigned int &outputRow);
 	void dontWriteOutputFlagsPlane(	casacore::Matrix<bool> &,
 									casacore::ArrayColumn<bool> &,
 									casacore::IPosition &,
-									casacore::uInt &) {return;}
+									unsigned int &) {return;}
 
-	template <class T> void writeOutputPlanesInSlices(	casacore::uInt row,
+	template <class T> void writeOutputPlanesInSlices(	unsigned int row,
 														casacore::Matrix<T> &outputDataPlane,
 														casacore::Matrix<bool> &outputFlagsPlane,
 														casacore::ArrayColumn<T> &outputDataCol,
@@ -937,364 +937,364 @@ protected:
 													casacore::Slice &sliceX,
 													casacore::Slice &sliceY,
 													casacore::IPosition &outputPlaneShape,
-													casacore::uInt &outputRow);
+													unsigned int &outputRow);
 	template <class T> void writeOutputPlaneReshapedSlices(	casacore::Matrix<T> &outputPlane,
 															casacore::ArrayColumn<T> &outputDataCol,
 															casacore::Slice &sliceX,
 															casacore::Slice &sliceY,
 															casacore::IPosition &outputPlaneShape,
-															casacore::uInt &outputRow);
+															unsigned int &outputRow);
 	void (casa::MSTransformManager::*writeOutputFlagsPlaneSlices_p)(	casacore::Matrix<bool> &outputPlane,
 																			casacore::ArrayColumn<bool> &outputCol,
 																			casacore::Slice &sliceX,
 																			casacore::Slice &sliceY,
 																			casacore::IPosition &outputPlaneShape,
-																			casacore::uInt &outputRow);
+																			unsigned int &outputRow);
 	void writeOutputFlagsPlaneSlices(	casacore::Matrix<bool> &outputPlane,
 										casacore::ArrayColumn<bool> &outputCol,
 										casacore::Slice &sliceX,
 										casacore::Slice &sliceY,
 										casacore::IPosition &outputPlaneShape,
-										casacore::uInt &outputRow);
+										unsigned int &outputRow);
 	void dontWriteOutputFlagsPlaneSlices(	casacore::Matrix<bool> &,
 											casacore::ArrayColumn<bool> &,
 											casacore::Slice &,
 											casacore::Slice &,
 											casacore::IPosition &,
-											casacore::uInt &) {return;}
+											unsigned int &) {return;}
 	void (casa::MSTransformManager::*writeOutputFlagsPlaneReshapedSlices_p)(	casacore::Matrix<bool> &outputPlane,
 																					casacore::ArrayColumn<bool> &outputCol,
 																					casacore::Slice &sliceX,
 																					casacore::Slice &sliceY,
 																					casacore::IPosition &outputPlaneShape,
-																					casacore::uInt &outputRow);
+																					unsigned int &outputRow);
 	void writeOutputFlagsPlaneReshapedSlices(	casacore::Matrix<bool> &outputPlane,
 												casacore::ArrayColumn<bool> &outputCol,
 												casacore::Slice &sliceX,
 												casacore::Slice &sliceY,
 												casacore::IPosition &outputPlaneShape,
-												casacore::uInt &outputRow);
+												unsigned int &outputRow);
 	void dontWriteOutputPlaneReshapedSlices(	casacore::Matrix<bool> &,
 												casacore::ArrayColumn<bool> &,
 												casacore::Slice &,
 												casacore::Slice &,
 												casacore::IPosition &,
-												casacore::uInt &) {return;}
+												unsigned int &) {return;}
 
-	void transformStripeOfData(casacore::Int inputSpw,
+	void transformStripeOfData(int inputSpw,
 				   const casacore::Vector<casacore::Complex> &inputDataStripe,
 				   const casacore::Vector<bool> &inputFlagsStripe,
-				   const casacore::Vector<casacore::Float> &inputWeightsStripe,
+				   const casacore::Vector<float> &inputWeightsStripe,
 				   casacore::Vector<casacore::Complex> &outputDataStripe,
 				   casacore::Vector<bool> &outputFlagsStripe);
 
-	void transformStripeOfData(casacore::Int inputSpw,
-				   const casacore::Vector<casacore::Float> &inputDataStripe,
+	void transformStripeOfData(int inputSpw,
+				   const casacore::Vector<float> &inputDataStripe,
 				   const casacore::Vector<bool> &inputFlagsStripe,
-				   const casacore::Vector<casacore::Float> &inputWeightsStripe,
-				   casacore::Vector<casacore::Float> &outputDataStripe,
+				   const casacore::Vector<float> &inputWeightsStripe,
+				   casacore::Vector<float> &outputDataStripe,
 				   casacore::Vector<bool> &outputFlagsStripe);
 
-	void (casa::MSTransformManager::*transformStripeOfDataComplex_p)(casacore::Int inputSpw,
+	void (casa::MSTransformManager::*transformStripeOfDataComplex_p)(int inputSpw,
 									 const casacore::Vector<casacore::Complex> &inputDataStripe,
 									 const casacore::Vector<bool> &inputFlagsStripe,
-									 const casacore::Vector<casacore::Float> &inputWeightsStripe,
+									 const casacore::Vector<float> &inputWeightsStripe,
 									 casacore::Vector<casacore::Complex> &outputDataStripe,
 									 casacore::Vector<bool> &outputFlagsStripe);
 
-	void (casa::MSTransformManager::*transformStripeOfDataFloat_p)(casacore::Int inputSpw,
-								       const casacore::Vector<casacore::Float> &inputDataStripe,
+	void (casa::MSTransformManager::*transformStripeOfDataFloat_p)(int inputSpw,
+								       const casacore::Vector<float> &inputDataStripe,
 								       const casacore::Vector<bool> &inputFlagsStripe,
-								       const casacore::Vector<casacore::Float> &inputWeightsStripe,
-								       casacore::Vector<casacore::Float> &outputDataStripe,
+								       const casacore::Vector<float> &inputWeightsStripe,
+								       casacore::Vector<float> &outputDataStripe,
 								       casacore::Vector<bool> &outputFlagsStripe);
 
-	template <class T> void average(casacore::Int inputSpw,
+	template <class T> void average(int inputSpw,
 					const casacore::Vector<T> &inputDataStripe,
 					const casacore::Vector<bool> &inputFlagsStripe,
-					const casacore::Vector<casacore::Float> &inputWeightsStripe,
+					const casacore::Vector<float> &inputWeightsStripe,
 					casacore::Vector<T> &outputDataStripe,
 					casacore::Vector<bool> &outputFlagsStripe);
 
-	template <class T> void simpleAverage(casacore::uInt width,
+	template <class T> void simpleAverage(unsigned int width,
 					      const casacore::Vector<T> &inputData,
 					      casacore::Vector<T> &outputData);
 
 	void averageKernel(const casacore::Vector<casacore::Complex> &inputData,
 			   const casacore::Vector<bool> &inputFlags,
-			   const casacore::Vector<casacore::Float> &inputWeights,
+			   const casacore::Vector<float> &inputWeights,
 			   casacore::Vector<casacore::Complex> &outputData,
 			   casacore::Vector<bool> &outputFlags,
-			   casacore::uInt startInputPos,
-			   casacore::uInt outputPos,
-			   casacore::uInt width);
+			   unsigned int startInputPos,
+			   unsigned int outputPos,
+			   unsigned int width);
 
-	void averageKernel(const casacore::Vector<casacore::Float> &inputData,
+	void averageKernel(const casacore::Vector<float> &inputData,
 			   const casacore::Vector<bool> &inputFlags,
-			   const casacore::Vector<casacore::Float> &inputWeights,
-			   casacore::Vector<casacore::Float> &outputData,
+			   const casacore::Vector<float> &inputWeights,
+			   casacore::Vector<float> &outputData,
 			   casacore::Vector<bool> &outputFlags,
-			   casacore::uInt startInputPos,
-			   casacore::uInt outputPos,
-			   casacore::uInt width);
+			   unsigned int startInputPos,
+			   unsigned int outputPos,
+			   unsigned int width);
 
 	void (casa::MSTransformManager::*averageKernelComplex_p)(const casacore::Vector<casacore::Complex> &inputData,
 								 const casacore::Vector<bool> &inputFlags,
-								 const casacore::Vector<casacore::Float> &inputWeights,
+								 const casacore::Vector<float> &inputWeights,
 								 casacore::Vector<casacore::Complex> &outputData,
 								 casacore::Vector<bool> &outputFlags,
-								 casacore::uInt startInputPos,
-																	casacore::uInt outputPos,
-																	casacore::uInt width);
-	void (casa::MSTransformManager::*averageKernelFloat_p)(const casacore::Vector<casacore::Float> &inputData,
+								 unsigned int startInputPos,
+																	unsigned int outputPos,
+																	unsigned int width);
+	void (casa::MSTransformManager::*averageKernelFloat_p)(const casacore::Vector<float> &inputData,
 							       const casacore::Vector<bool> &inputFlags,
-							       const casacore::Vector<casacore::Float> &inputWeights,
-							       casacore::Vector<casacore::Float> &outputData,
+							       const casacore::Vector<float> &inputWeights,
+							       casacore::Vector<float> &outputData,
 							       casacore::Vector<bool> &outputFlags,
-							       casacore::uInt startInputPos,
-							       casacore::uInt outputPos,
-																	casacore::uInt width);
+							       unsigned int startInputPos,
+							       unsigned int outputPos,
+																	unsigned int width);
 	template <class T> void simpleAverageKernel(const casacore::Vector<T> &inputData,
 						    const casacore::Vector<bool> &,
-						    const casacore::Vector<casacore::Float> &,
+						    const casacore::Vector<float> &,
 						    casacore::Vector<T> &outputData,
 						    casacore::Vector<bool> &,
-						    casacore::uInt startInputPos,
-						    casacore::uInt outputPos,
-						    casacore::uInt width);
+						    unsigned int startInputPos,
+						    unsigned int outputPos,
+						    unsigned int width);
 
 	template <class T> void flagAverageKernel(const casacore::Vector<T> &inputData,
 						  const casacore::Vector<bool> &inputFlags,
-						  const casacore::Vector<casacore::Float> &,
+						  const casacore::Vector<float> &,
 						  casacore::Vector<T> &outputData,
 						  casacore::Vector<bool> &outputFlags,
-						  casacore::uInt startInputPos,
-						  casacore::uInt outputPos,
-						  casacore::uInt width);
+						  unsigned int startInputPos,
+						  unsigned int outputPos,
+						  unsigned int width);
 
 	template <class T> void weightAverageKernel(const casacore::Vector<T> &inputData,
 						    const casacore::Vector<bool> &,
-						    const casacore::Vector<casacore::Float> &inputWeights,
+						    const casacore::Vector<float> &inputWeights,
 						    casacore::Vector<T> &outputData,
 						    casacore::Vector<bool> &outputFlags,
-						    casacore::uInt startInputPos,
-						    casacore::uInt outputPos,
-						    casacore::uInt width);
+						    unsigned int startInputPos,
+						    unsigned int outputPos,
+						    unsigned int width);
 
 	template <class T> void cumSumKernel(const casacore::Vector<T> &inputData,
 					     const casacore::Vector<bool> &,
-					     const casacore::Vector<casacore::Float> &,
+					     const casacore::Vector<float> &,
 					     casacore::Vector<T> &outputData,
 					     casacore::Vector<bool> &,
-					     casacore::uInt startInputPos,
-					     casacore::uInt outputPos,
-					     casacore::uInt width);
+					     unsigned int startInputPos,
+					     unsigned int outputPos,
+					     unsigned int width);
 
 	template <class T> void flagWeightAverageKernel(const casacore::Vector<T> &inputData,
 							const casacore::Vector<bool> &inputFlags,
-							const casacore::Vector<casacore::Float> &inputWeights,
+							const casacore::Vector<float> &inputWeights,
 							casacore::Vector<T> &outputData,
 							casacore::Vector<bool> &outputFlags,
-							casacore::uInt startInputPos,
-							casacore::uInt outputPos,
-							casacore::uInt width);
+							unsigned int startInputPos,
+							unsigned int outputPos,
+							unsigned int width);
 
 	template <class T> void flagCumSumKernel(const casacore::Vector<T> &inputData,
 						 const casacore::Vector<bool> &inputFlags,
-						 const casacore::Vector<casacore::Float> &,
+						 const casacore::Vector<float> &,
 						 casacore::Vector<T> &outputData,
 						 casacore::Vector<bool> &,
-						 casacore::uInt startInputPos,
-						 casacore::uInt outputPos,
-						 casacore::uInt width);
+						 unsigned int startInputPos,
+						 unsigned int outputPos,
+						 unsigned int width);
 
 	template <class T> void flagNonZeroAverageKernel(const casacore::Vector<T> &inputData,
 							 const casacore::Vector<bool> &inputFlags,
-							 const casacore::Vector<casacore::Float> &,
+							 const casacore::Vector<float> &,
 							 casacore::Vector<T> &outputData,
 							 casacore::Vector<bool> &,
-							 casacore::uInt startInputPos,
-							 casacore::uInt outputPos,
-							 casacore::uInt width);
+							 unsigned int startInputPos,
+							 unsigned int outputPos,
+							 unsigned int width);
 
 	template <class T> void flagWeightNonZeroAverageKernel(const casacore::Vector<T> &inputData,
 							       const casacore::Vector<bool> &inputFlags,
-							       const casacore::Vector<casacore::Float> &,
+							       const casacore::Vector<float> &,
 							       casacore::Vector<T> &outputData,
 							       casacore::Vector<bool> &,
-							       casacore::uInt startInputPos,
-							       casacore::uInt outputPos,
-							       casacore::uInt width);
+							       unsigned int startInputPos,
+							       unsigned int outputPos,
+							       unsigned int width);
 
 	template <class T> void flagCumSumNonZeroKernel(const casacore::Vector<T> &inputData,
 							const casacore::Vector<bool> &inputFlags,
-							const casacore::Vector<casacore::Float> &,
+							const casacore::Vector<float> &,
 							casacore::Vector<T> &outputData,
 							casacore::Vector<bool> &,
-							casacore::uInt startInputPos,
-							casacore::uInt outputPos,
-							casacore::uInt width);
+							unsigned int startInputPos,
+							unsigned int outputPos,
+							unsigned int width);
 
 
-	template <class T> void smooth(casacore::Int inputSpw,
+	template <class T> void smooth(int inputSpw,
 				       const casacore::Vector<T> &inputDataStripe,
 				       const casacore::Vector<bool> &inputFlagsStripe,
-				       const casacore::Vector<casacore::Float> &inputWeightsStripe,
+				       const casacore::Vector<float> &inputWeightsStripe,
 				       casacore::Vector<T> &outputDataStripe,
 				       casacore::Vector<bool> &outputFlagsStripe);
 
 	void smoothKernel(const casacore::Vector<casacore::Complex> &inputData,
 			  const casacore::Vector<bool> &inputFlags,
-			  const casacore::Vector<casacore::Float> &inputWeights,
+			  const casacore::Vector<float> &inputWeights,
 			  casacore::Vector<casacore::Complex> &outputData,
 			  casacore::Vector<bool> &outputFlags,
-			  casacore::uInt outputPos);
+			  unsigned int outputPos);
 
-	void smoothKernel(const casacore::Vector<casacore::Float> &inputData,
+	void smoothKernel(const casacore::Vector<float> &inputData,
 			  const casacore::Vector<bool> &inputFlags,
-			  const casacore::Vector<casacore::Float> &inputWeights,
-			  casacore::Vector<casacore::Float> &outputData,
+			  const casacore::Vector<float> &inputWeights,
+			  casacore::Vector<float> &outputData,
 			  casacore::Vector<bool> &outputFlags,
-			  casacore::uInt outputPos);
+			  unsigned int outputPos);
 
 	void (casa::MSTransformManager::*smoothKernelComplex_p)(const casacore::Vector<casacore::Complex> &inputData,
 								const casacore::Vector<bool> &inputFlags,
-								const casacore::Vector<casacore::Float> &inputWeights,
+								const casacore::Vector<float> &inputWeights,
 								casacore::Vector<casacore::Complex> &outputData,
 								casacore::Vector<bool> &outputFlags,
-								casacore::uInt outputPos);
+								unsigned int outputPos);
 
-	void (casa::MSTransformManager::*smoothKernelFloat_p)(const casacore::Vector<casacore::Float> &inputData,
+	void (casa::MSTransformManager::*smoothKernelFloat_p)(const casacore::Vector<float> &inputData,
 							      const casacore::Vector<bool> &inputFlags,
-							      const casacore::Vector<casacore::Float> &inputWeights,
-							      casacore::Vector<casacore::Float> &outputData,
+							      const casacore::Vector<float> &inputWeights,
+							      casacore::Vector<float> &outputData,
 							      casacore::Vector<bool> &outputFlags,
-							      casacore::uInt outputPos);
+							      unsigned int outputPos);
 
 	template <class T> void plainSmooth(const casacore::Vector<T> &inputData,
 					    const casacore::Vector<bool> &inputFlags,
-					    const casacore::Vector<casacore::Float> &inputWeights,
+					    const casacore::Vector<float> &inputWeights,
 					    casacore::Vector<T> &outputData,
 					    casacore::Vector<bool> &outputFlags,
-					    casacore::uInt outputPos);
+					    unsigned int outputPos);
 
 	template <class T> void plainSmoothSpectrum(const casacore::Vector<T> &inputData,
 						    const casacore::Vector<bool> &inputFlags,
-						    const casacore::Vector<casacore::Float> &inputWeights,
+						    const casacore::Vector<float> &inputWeights,
 						    casacore::Vector<T> &outputData,
 						    casacore::Vector<bool> &outputFlags,
-						    casacore::uInt outputPos);
+						    unsigned int outputPos);
 
 
-	template <class T> void regrid(casacore::Int ,
+	template <class T> void regrid(int ,
 				       const casacore::Vector<T> &inputDataStripe,
 				       const casacore::Vector<bool> &inputFlagsStripe,
-				       const casacore::Vector<casacore::Float> &,
+				       const casacore::Vector<float> &,
 				       casacore::Vector<T> &outputDataStripe,
 				       casacore::Vector<bool> &outputFlagsStripe);
 
-	void regridCore(casacore::Int inputSpw,
+	void regridCore(int inputSpw,
 			const casacore::Vector<casacore::Complex> &inputDataStripe,
 			const casacore::Vector<bool> &inputFlagsStripe,
-			const casacore::Vector<casacore::Float> &inputWeightsStripe,
+			const casacore::Vector<float> &inputWeightsStripe,
 			casacore::Vector<casacore::Complex> &outputDataStripe,
 			casacore::Vector<bool> &outputFlagsStripe);
-	void regridCore(casacore::Int inputSpw,
-			const casacore::Vector<casacore::Float> &inputDataStripe,
+	void regridCore(int inputSpw,
+			const casacore::Vector<float> &inputDataStripe,
 			const casacore::Vector<bool> &inputFlagsStripe,
-			const casacore::Vector<casacore::Float> &inputWeightsStripe,
-			casacore::Vector<casacore::Float> &outputDataStripe,
+			const casacore::Vector<float> &inputWeightsStripe,
+			casacore::Vector<float> &outputDataStripe,
 			casacore::Vector<bool> &outputFlagsStripe);
 
-	void (casa::MSTransformManager::*regridCoreComplex_p)(casacore::Int inputSpw,
+	void (casa::MSTransformManager::*regridCoreComplex_p)(int inputSpw,
 							      const casacore::Vector<casacore::Complex> &inputDataStripe,
 							      const casacore::Vector<bool> &inputFlagsStripe,
-							      const casacore::Vector<casacore::Float> &inputWeightsStripe,
+							      const casacore::Vector<float> &inputWeightsStripe,
 							      casacore::Vector<casacore::Complex> &outputDataStripe,
 							      casacore::Vector<bool> &outputFlagsStripe);
 
-	void (casa::MSTransformManager::*regridCoreFloat_p)(casacore::Int inputSpw,
-							    const casacore::Vector<casacore::Float> &inputDataStripe,
+	void (casa::MSTransformManager::*regridCoreFloat_p)(int inputSpw,
+							    const casacore::Vector<float> &inputDataStripe,
 							    const casacore::Vector<bool> &inputFlagsStripe,
-							    const casacore::Vector<casacore::Float> &inputWeightsStripe,
-							    casacore::Vector<casacore::Float> &outputDataStripe,
+							    const casacore::Vector<float> &inputWeightsStripe,
+							    casacore::Vector<float> &outputDataStripe,
 							    casacore::Vector<bool> &outputFlagsStripe);
 
-	void fftshift(casacore::Int inputSpw,
+	void fftshift(int inputSpw,
 		      const casacore::Vector<casacore::Complex> &inputDataStripe,
 		      const casacore::Vector<bool> &inputFlagsStripe,
-		      const casacore::Vector<casacore::Float> &inputWeightsStripe,
+		      const casacore::Vector<float> &inputWeightsStripe,
 		      casacore::Vector<casacore::Complex> &outputDataStripe,
 		      casacore::Vector<bool> &outputFlagsStripe);
-	void fftshift(casacore::Int inputSpw,
-		      const casacore::Vector<casacore::Float> &inputDataStripe,
+	void fftshift(int inputSpw,
+		      const casacore::Vector<float> &inputDataStripe,
 		      const casacore::Vector<bool> &inputFlagsStripe,
-		      const casacore::Vector<casacore::Float> &inputWeightsStripe,
-		      casacore::Vector<casacore::Float> &outputDataStripe,
+		      const casacore::Vector<float> &inputWeightsStripe,
+		      casacore::Vector<float> &outputDataStripe,
 		      casacore::Vector<bool> &outputFlagsStripe);
 
-	template <class T> void interpol1D(casacore::Int inputSpw,
+	template <class T> void interpol1D(int inputSpw,
 					   const casacore::Vector<T> &inputDataStripe,
 					   const casacore::Vector<bool> &inputFlagsStripe,
-					   const casacore::Vector<casacore::Float> &,
+					   const casacore::Vector<float> &,
 					   casacore::Vector<T> &outputDataStripe,
 					   casacore::Vector<bool> &outputFlagsStripe);
 
-	template <class T> void interpol1Dfftshift(casacore::Int inputSpw,
+	template <class T> void interpol1Dfftshift(int inputSpw,
 						   const casacore::Vector<T> &inputDataStripe,
 						   const casacore::Vector<bool> &inputFlagsStripe,
-						   const casacore::Vector<casacore::Float> &inputWeightsStripe,
+						   const casacore::Vector<float> &inputWeightsStripe,
 						   casacore::Vector<T> &outputDataStripe,
 						   casacore::Vector<bool> &outputFlagsStripe);
 
-	template <class T> void interpolateByChannelMap(Int spw,
+	template <class T> void interpolateByChannelMap(int spw,
 							const Vector<T> &inputDataStripe,
-							const Vector<Bool> &inputFlagsStripe,
+							const Vector<bool> &inputFlagsStripe,
 							Vector<T> &outputDataStripe,
-							Vector<Bool> &outputFlagsStripe);
+							Vector<bool> &outputFlagsStripe);
 
-	template <class T> void averageRegrid(casacore::Int inputSpw,
+	template <class T> void averageRegrid(int inputSpw,
 					      const casacore::Vector<T> &inputDataStripe,
 					      const casacore::Vector<bool> &inputFlagsStripe,
-					      const casacore::Vector<casacore::Float> &inputWeightsStripe,
+					      const casacore::Vector<float> &inputWeightsStripe,
 					      casacore::Vector<T> &outputDataStripe,
 					      casacore::Vector<bool> &outputFlagsStripe);
 
-	template <class T> void smoothRegrid(casacore::Int inputSpw,
+	template <class T> void smoothRegrid(int inputSpw,
 					     const casacore::Vector<T> &inputDataStripe,
 					     const casacore::Vector<bool> &inputFlagsStripe,
-					     const casacore::Vector<casacore::Float> &inputWeightsStripe,
+					     const casacore::Vector<float> &inputWeightsStripe,
 					     casacore::Vector<T> &outputDataStripe,
 					     casacore::Vector<bool> &outputFlagsStripe);
 
-	template <class T> void averageSmooth(casacore::Int inputSpw,
+	template <class T> void averageSmooth(int inputSpw,
 					      const casacore::Vector<T> &inputDataStripe,
 					      const casacore::Vector<bool> &inputFlagsStripe,
-					      const casacore::Vector<casacore::Float> &inputWeightsStripe,
+					      const casacore::Vector<float> &inputWeightsStripe,
 					      casacore::Vector<T> &outputDataStripe,
 					      casacore::Vector<bool> &outputFlagsStripe);
 
-	template <class T> void averageSmoothRegrid(casacore::Int inputSpw,
+	template <class T> void averageSmoothRegrid(int inputSpw,
 						    const casacore::Vector<T> &inputDataStripe,
 						    const casacore::Vector<bool> &inputFlagsStripe,
-						    const casacore::Vector<casacore::Float> &inputWeightsStripe,
+						    const casacore::Vector<float> &inputWeightsStripe,
 						    casacore::Vector<T> &outputDataStripe,
 						    casacore::Vector<bool> &outputFlagsStripe);
 
 	// The following methods are single dish specific so far
-	void smoothFourierFloat(casacore::Int , const casacore::Vector<casacore::Float> &inputDataStripe,
+	void smoothFourierFloat(int , const casacore::Vector<float> &inputDataStripe,
 				const casacore::Vector<bool> &inputFlagsStripe,
-				const casacore::Vector<casacore::Float> &inputWeightStripe,
-				casacore::Vector<casacore::Float> &outputDataStripe,
+				const casacore::Vector<float> &inputWeightStripe,
+				casacore::Vector<float> &outputDataStripe,
 				casacore::Vector<bool> &outputFlagsStripe);
 
-	void smoothFourierComplex(casacore::Int , const casacore::Vector<casacore::Complex> &inputDataStripe,
+	void smoothFourierComplex(int , const casacore::Vector<casacore::Complex> &inputDataStripe,
 				  const casacore::Vector<bool> &inputFlagsStripe,
-				  const casacore::Vector<casacore::Float> &inputWeightStripe,
+				  const casacore::Vector<float> &inputWeightStripe,
 				  casacore::Vector<casacore::Complex> &outputDataStripe,
 				  casacore::Vector<bool> &outputFlagsStripe);
 
-	casacore::Convolver<casacore::Float> *getConvolver(casacore::Int const numChan);
+	casacore::Convolver<float> *getConvolver(int const numChan);
 
 	// casacore::MS specification parameters
 	casacore::String inpMsName_p;
@@ -1302,7 +1302,7 @@ protected:
 	casacore::String datacolumn_p;
 	bool makeVirtualModelColReal_p;
 	bool makeVirtualCorrectedColReal_p;
-	casacore::Vector<casacore::Int> tileShape_p;
+	casacore::Vector<int> tileShape_p;
 
 	// casacore::Data selection parameters
 	casacore::String arraySelection_p;
@@ -1319,33 +1319,33 @@ protected:
 	casacore::String feedSelection_p;
 
 	// casacore::Input-Output index maps
-	map<casacore::uInt,casacore::uInt> inputOutputObservationIndexMap_p;
-	map<casacore::uInt,casacore::uInt> inputOutputArrayIndexMap_p;
-	map<casacore::uInt,casacore::uInt> inputOutputScanIndexMap_p;
-	map<casacore::uInt,casacore::uInt> inputOutputScanIntentIndexMap_p;
-	map<casacore::uInt,casacore::uInt> inputOutputFieldIndexMap_p;
-	map<casacore::uInt,casacore::uInt> inputOutputSPWIndexMap_p;
-	map<casacore::uInt,casacore::uInt> inputOutputDDIndexMap_p;
-	map<casacore::uInt,casacore::uInt> inputOutputAntennaIndexMap_p;
-	map<casacore::uInt,casacore::uInt> outputInputSPWIndexMap_p;
-	map<casacore::Int,std::vector<casacore::Int> > inputOutputChanIndexMap_p;
+	map<unsigned int,unsigned int> inputOutputObservationIndexMap_p;
+	map<unsigned int,unsigned int> inputOutputArrayIndexMap_p;
+	map<unsigned int,unsigned int> inputOutputScanIndexMap_p;
+	map<unsigned int,unsigned int> inputOutputScanIntentIndexMap_p;
+	map<unsigned int,unsigned int> inputOutputFieldIndexMap_p;
+	map<unsigned int,unsigned int> inputOutputSPWIndexMap_p;
+	map<unsigned int,unsigned int> inputOutputDDIndexMap_p;
+	map<unsigned int,unsigned int> inputOutputAntennaIndexMap_p;
+	map<unsigned int,unsigned int> outputInputSPWIndexMap_p;
+	map<int,std::vector<int> > inputOutputChanIndexMap_p;
 
 	// Frequency transformation parameters
-  casacore::uInt nspws_p = 1;
-	casacore::Int ddiStart_p = 0;
+  unsigned int nspws_p = 1;
+	int ddiStart_p = 0;
 	bool combinespws_p = false;
 	bool enableChanPreAverage_p = false;
 	bool channelAverage_p = false;
 	bool hanningSmooth_p = false;
 	bool refFrameTransformation_p = false;
-	casacore::Vector<casacore::Int> freqbin_p = casacore::Vector<Int>(1,-1);
+	casacore::Vector<int> freqbin_p = casacore::Vector<int>(1,-1);
 	// For when the interpolation needs to be done the tclean way
 	// (output width > 2 input width). CAS-9853, CAS-9852
 	bool regridTClean_p = false;
-	Vector<Double> regridTCleanCHAN_FREQ_p;
-	Vector<Int> regridTCleanChanMap_p;
+	Vector<double> regridTCleanCHAN_FREQ_p;
+	Vector<int> regridTCleanChanMap_p;
 	casacore::String useweights_p = "flags";
-	casacore::uInt weightmode_p = MSTransformations::flags;
+	unsigned int weightmode_p = MSTransformations::flags;
 	// Options are: nearest, linear, cubic, spline, fftshift
 	casacore::String interpolationMethodPar_p = casacore::String("linear");
 	casac::variant *phaseCenterPar_p = new casac::variant("");
@@ -1354,9 +1354,9 @@ protected:
 	casacore::String outputReferenceFramePar_p = String("");
 	bool radialVelocityCorrection_p = false;
 	bool regridding_p = false ;
-	casacore::uInt smoothBin_p = 3;
-	casacore::uInt smoothmode_p = MSTransformations::plainSmooth;
-	casacore::Vector<casacore::Float> smoothCoeff_p;
+	unsigned int smoothBin_p = 3;
+	unsigned int smoothmode_p = MSTransformations::plainSmooth;
+	casacore::Vector<float> smoothCoeff_p;
 	// List of SPW to transform when performing Hanning smooth. If empty then it means smooth all
 	std::vector<int> smooth_spw_p;
 
@@ -1370,7 +1370,7 @@ protected:
 	// Phase shifting parameters
 	// CAS-12706 To run phase shift via a TVI which has
 	// support for shifting across large offset/angles
-	casacore::Double dx_p, dy_p;
+	double dx_p, dy_p;
 	bool tviphaseshift_p;
 	casacore::Record tviphaseshiftConfig_p;
 
@@ -1379,10 +1379,10 @@ protected:
 
 	// casacore::Time transformation parameters
 	bool timeAverage_p;
-	casacore::Double timeBin_p;
+	double timeBin_p;
 	casacore::String timespan_p;
 	vi::AveragingOptions timeAvgOptions_p;
-	casacore::Double maxuvwdistance_p;
+	double maxuvwdistance_p;
 	// casacore::uInt minbaselines_p;
 
 	// Calibration parameters
@@ -1429,7 +1429,7 @@ protected:
 	std::shared_ptr<casacore::MSFieldColumns> inputMSFieldCols_p;
 
 	// VI/VB related members
-	casacore::Block<casacore::Int> sortColumns_p;
+	casacore::Block<int> sortColumns_p;
 	vi::VisibilityIterator2 *visibilityIterator_p;
 	vi::FrequencySelectionUsingChannels *channelSelector_p;
 
@@ -1442,27 +1442,27 @@ protected:
 	bool doingModel_p;
 	dataColMap dataColMap_p;
 	casacore::MSMainEnums::PredefinedColumns mainColumn_p;
-	casacore::uInt nRowsToAdd_p;
+	unsigned int nRowsToAdd_p;
 
 	// Frequency transformation members
-	casacore::uInt chansPerOutputSpw_p;
-	casacore::uInt tailOfChansforLastSpw_p;
-	casacore::uInt interpolationMethod_p;
+	unsigned int chansPerOutputSpw_p;
+	unsigned int tailOfChansforLastSpw_p;
+	unsigned int interpolationMethod_p;
 	baselineMap baselineMap_p;
-	std::vector<casacore::uInt> rowIndex_p;
+	std::vector<unsigned int> rowIndex_p;
 	inputSpwChanMap spwChannelMap_p;
 	inputOutputSpwMap inputOutputSpwMap_p;
 	inputOutputChanFactorMap inputOutputChanFactorMap_p;
-	map<casacore::uInt,casacore::uInt> freqbinMap_p;
-	map<casacore::uInt,casacore::uInt> numOfInpChanMap_p;
-	map<casacore::uInt,casacore::uInt> numOfSelChanMap_p;
-	map<casacore::uInt,casacore::uInt> numOfOutChanMap_p;
-	map<casacore::uInt,casacore::uInt> numOfCombInputChanMap_p;
-	map<casacore::uInt,casacore::uInt> numOfCombInterChanMap_p;
-	map<casacore::uInt,casacore::Float> weightFactorMap_p;
-	map<casacore::uInt,casacore::Float> sigmaFactorMap_p;
-    map<casacore::uInt,casacore::Float> newWeightFactorMap_p;
-	map<casacore::uInt,casacore::Float> newSigmaFactorMap_p;
+	map<unsigned int,unsigned int> freqbinMap_p;
+	map<unsigned int,unsigned int> numOfInpChanMap_p;
+	map<unsigned int,unsigned int> numOfSelChanMap_p;
+	map<unsigned int,unsigned int> numOfOutChanMap_p;
+	map<unsigned int,unsigned int> numOfCombInputChanMap_p;
+	map<unsigned int,unsigned int> numOfCombInterChanMap_p;
+	map<unsigned int,float> weightFactorMap_p;
+	map<unsigned int,float> sigmaFactorMap_p;
+    map<unsigned int,float> newWeightFactorMap_p;
+	map<unsigned int,float> newSigmaFactorMap_p;
 
 	// Reference Frame Transformation members
 	casacore::MFrequency::Types inputReferenceFrame_p;
@@ -1473,9 +1473,9 @@ protected:
 	casacore::MRadialVelocity radialVelocity_p;
 	casacore::MFrequency::Convert freqTransEngine_p;
 	casacore::MFrequency::Convert refTimeFreqTransEngine_p;
-    casacore::FFTServer<casacore::Float, casacore::Complex> fFFTServer_p;
+    casacore::FFTServer<float, casacore::Complex> fFFTServer_p;
     bool fftShiftEnabled_p;
-	casacore::Double fftShift_p;
+	double fftShift_p;
 	casacore::ROScalarMeasColumn<casacore::MEpoch> timeMeas_p;
 
 	// Weight Spectrum members
@@ -1488,13 +1488,13 @@ protected:
 	bool weightSpectrumFlatFilled_p;
 	bool weightSpectrumFromSigmaFilled_p;
 	bool combinationOfSPWsWithDifferentExposure_p;
-	casacore::Cube<casacore::Float> weightSpectrumCube_p;
-	casacore::Cube<casacore::Float> weightSpectrumCubeFlat_p;
-	casacore::Cube<casacore::Float> weightSpectrumCubeDummy_p;
+	casacore::Cube<float> weightSpectrumCube_p;
+	casacore::Cube<float> weightSpectrumCubeFlat_p;
+	casacore::Cube<float> weightSpectrumCubeDummy_p;
 
 	// Buffer handling members
-	casacore::uInt dataBuffer_p;
-	casacore::uInt relativeRow_p;
+	unsigned int dataBuffer_p;
+	unsigned int relativeRow_p;
 	bool spectrumReshape_p;
 	bool cubeTransformation_p;
 	bool dataColumnAvailable_p;
@@ -1506,16 +1506,16 @@ protected:
 	casacore::Cube<casacore::Complex> *visCube_p;
 	casacore::Cube<casacore::Complex> *visCubeCorrected_p;
 	casacore::Cube<casacore::Complex> *visCubeModel_p;
-	casacore::Cube<casacore::Float> *visCubeFloat_p;
-	casacore::Cube<casacore::Float> *weightSpectrum_p;
-	casacore::Cube<casacore::Float> *sigmaSpectrum_p;
-	casacore::Matrix<casacore::Float> *weight_p;
-	casacore::Matrix<casacore::Float> *sigma_p;
-	casacore::ArrayColumn<casacore::Float> dummyWeightCol_p;
+	casacore::Cube<float> *visCubeFloat_p;
+	casacore::Cube<float> *weightSpectrum_p;
+	casacore::Cube<float> *sigmaSpectrum_p;
+	casacore::Matrix<float> *weight_p;
+	casacore::Matrix<float> *sigma_p;
+	casacore::ArrayColumn<float> dummyWeightCol_p;
 
 	// single dish specific
 	bool smoothFourier_p;
-	map<casacore::Int, casacore::Convolver<casacore::Float> > convolverPool_;
+	map<int, casacore::Convolver<float> > convolverPool_;
 	bool doAtmCor_p;
 	casacore::Record atmCorConfig_p;
 

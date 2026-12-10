@@ -33,11 +33,11 @@ using namespace casacore;
 namespace casa {
 
 GroupProcessor::GroupProcessor(ROVisibilityIterator& vi, GroupWorkerBase *gw,
-                               Double groupInterval) :
+                               double groupInterval) :
   vi_p(vi),
   gw_p(gw),
   groupInterval_p(groupInterval),
-  tvi_debug(False)
+  tvi_debug(false)
 {
 }
 
@@ -56,9 +56,9 @@ void GroupProcessor::setGroupOrigin()
   groupStart_p = timev_p[0];
 }
 
-Bool GroupProcessor::groupHasMore()
+bool GroupProcessor::groupHasMore()
 {
-  Bool answer = false;
+  bool answer = false;
   if(vi_p.moreChunks()){
     vi_p.time(timev_p);
     answer = abs(timev_p[0] - groupStart_p) <= groupInterval_p;
@@ -66,15 +66,15 @@ Bool GroupProcessor::groupHasMore()
   return answer;
 }
 
-Bool GroupProcessor::go()
+bool GroupProcessor::go()
 {
   VisBuffer vb(vi_p);
 
   // Process the MS(es) chunk by chunk.
-  uInt ninrows = vi_p.numberCoh();      // Apparently this accounts for selection.
+  unsigned int ninrows = vi_p.numberCoh();      // Apparently this accounts for selection.
   ProgressMeter meter(0.0, ninrows * 1.0, "GroupProcessor", "rows processed", "", "",
                       true, 1);
-  uInt inrowsdone = 0;  // only for the meter.
+  unsigned int inrowsdone = 0;  // only for the meter.
   vi_p.originChunks();
   while(vi_p.moreChunks()){
     VisBuffGroup vbg;

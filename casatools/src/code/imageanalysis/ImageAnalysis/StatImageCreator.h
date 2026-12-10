@@ -9,7 +9,7 @@
 
 namespace casa {
 
-class StatImageCreator : public ImageStatsBase<Float> {
+class StatImageCreator : public ImageStatsBase<float> {
 	// <summary>
 	// Create a "statistic" image from an image.
 	// </summary>
@@ -37,7 +37,7 @@ public:
 	// set separately after the object has been constructed.
 	StatImageCreator(
 		SPCIIF image, const Record *const region, const String& mask,
-		const String& outname, Bool overwrite
+		const String& outname, bool overwrite
 	);
 
 	// destructor
@@ -49,13 +49,13 @@ public:
 
 	// set the anchor pixel value. Note that this applies to the image used at construction,
 	// not the resulting subimage if a region was also specified.
-	void setAnchorPosition(Int x, Int y);
+	void setAnchorPosition(int x, int y);
 
     // rounds reference pixel to nearest ints, if necessary
     void useReferencePixelAsAnchor();
 
 	// set spacing between grid pixels.
-	void setGridSpacing(uInt x, uInt y);
+	void setGridSpacing(unsigned int x, unsigned int y);
 
 	// set interpolation algortihm
 	void setInterpAlgorithm(Interpolate2D::Method alg);
@@ -81,55 +81,55 @@ protected:
 		return std::vector<Coordinate::Type>(1, Coordinate::DIRECTION);
 	}
 
-	Bool _mustHaveSquareDirectionPixels() const { return false; }
+	bool _mustHaveSquareDirectionPixels() const { return false; }
 
-    Bool _supportsMultipleBeams() const {return true;}
+    bool _supportsMultipleBeams() const {return true;}
 
 private:
 
     Quantity _xlen = Quantity(1, "pix");
     Quantity _ylen = Quantity(1, "pix");
 
-    std::pair<uInt, uInt> _grid = std::make_pair(1,1);
+    std::pair<unsigned int, unsigned int> _grid = std::make_pair(1,1);
     // _anchor pixel world coordinates
-    Vector<Double> _anchor;
+    Vector<double> _anchor;
     IPosition _dirAxes = IPosition(2);
     casacore::Interpolate2D _interpolater = Interpolate2D(Interpolate2D::LINEAR);
     String _interpName = "LINEAR";
     casacore::String _statName = "standard deviation";
     casacore::StatisticsData::STATS _statType
         = casacore::StatisticsData::STDDEV;
-    casacore::Bool _doMask = casacore::False;
-    casacore::Bool _doProbit = casacore::False;
+    bool _doMask = false;
+    bool _doProbit = false;
 
     void _doInterpolation(
-        SPIIF output, TempImage<Float>& store, SPCIIF subImage,
-        uInt nxpts, uInt nypts, Int xstart, Int ystart
+        SPIIF output, TempImage<float>& store, SPCIIF subImage,
+        unsigned int nxpts, unsigned int nypts, int xstart, int ystart
     ) const;
 
     void _computeStat(
-        TempImage<Float>& writeTo, SPCIIF subImage, uInt nxpts,
-        uInt nypts, Int xstart, Int ystart
+        TempImage<float>& writeTo, SPCIIF subImage, unsigned int nxpts,
+        unsigned int nypts, int xstart, int ystart
     );
 
     void _doStatsLoop(
-        casacore::TempImage<Float>& writeTo,
-        casacore::RO_MaskedLatticeIterator<Float>& lattIter,
-        casacore::uInt nxpts, casacore::uInt nypts, casacore::Int xstart,
-        casacore::Int ystart, casacore::uInt xBlcOff, casacore::uInt yBlcOff,
-        casacore::uInt xChunkSize, casacore::uInt yChunkSize,
+        casacore::TempImage<float>& writeTo,
+        casacore::RO_MaskedLatticeIterator<float>& lattIter,
+        unsigned int nxpts, unsigned int nypts, int xstart,
+        int ystart, unsigned int xBlcOff, unsigned int yBlcOff,
+        unsigned int xChunkSize, unsigned int yChunkSize,
         const casacore::IPosition& imshape,
         const casacore::IPosition& chunkShape,
-        std::shared_ptr<casacore::Array<casacore::Bool>> regionMask,
+        std::shared_ptr<casacore::Array<bool>> regionMask,
         std::shared_ptr<
             casacore::StatisticsAlgorithm<
-                casacore::Double,
-                casacore::Array<casacore::Float>::const_iterator,
-                casacore::Array<casacore::Bool>::const_iterator,
-                casacore::Array<casacore::Float>::const_iterator
+                double,
+                casacore::Array<float>::const_iterator,
+                casacore::Array<bool>::const_iterator,
+                casacore::Array<float>::const_iterator
             >
-        >& alg, const casacore::Array<casacore::Bool>& regMaskCopy,
-        const casacore::IPosition& loopAxes, casacore::uInt nPts
+        >& alg, const casacore::Array<bool>& regMaskCopy,
+        const casacore::IPosition& loopAxes, unsigned int nPts
     );
 
     // start is the pixel offset in the result matrix relative the
@@ -139,22 +139,22 @@ private:
     // corresponds to pixel (start/pointsPerCell - 1) in the storage matrix (which
     // is always negative and always greater than -1).
     void _interpolate(
-        casacore::Matrix<casacore::Float>& result,
-        casacore::Matrix<casacore::Bool>& resultMask,
-        const casacore::Matrix<casacore::Float>& storage,
-        const casacore::Matrix<casacore::Bool>& storeMask,
-        const std::pair<casacore::uInt, casacore::uInt>& start
+        casacore::Matrix<float>& result,
+        casacore::Matrix<bool>& resultMask,
+        const casacore::Matrix<float>& storage,
+        const casacore::Matrix<bool>& storeMask,
+        const std::pair<unsigned int, unsigned int>& start
     ) const;
 
     // the Blc offsets are the pixel offsets from the grid point
     void _nominalChunkInfo(
-        std::shared_ptr<Array<Bool>>& chunkMask,
-        uInt& xBlcOff, uInt& yBlcOff, uInt& xChunkSize, uInt& yChunkSize,
+        std::shared_ptr<Array<bool>>& chunkMask,
+        unsigned int& xBlcOff, unsigned int& yBlcOff, unsigned int& xChunkSize, unsigned int& yChunkSize,
         SPCIIF subimage
     ) const;
 
     std::shared_ptr<StatisticsAlgorithm<
-        Double, Array<Float>::const_iterator, Array<Bool>::const_iterator>
+        double, Array<float>::const_iterator, Array<bool>::const_iterator>
     > _getStatsAlgorithm(String& algName) const;
 
 };

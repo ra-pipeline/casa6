@@ -156,14 +156,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   class AWProjectFT : public FTMachine {
   public:
     static ATerm* createTelescopeATerm(const casacore::String& telescopeName, 
-				       const casacore::Bool& isATermOn);
+				       const bool& isATermOn);
     static std::shared_ptr<ConvolutionFunction> makeCFObject(const casacore::String& telescopeName,
-								  const casacore::Bool aTermOn,
-								  const casacore::Bool psTermOn,
-								  const casacore::Bool wTermOn,
-								  const casacore::Bool mTermOn,
-								  const casacore::Bool wBAWP,
-								  const casacore::Bool conjBeams);
+								  const bool aTermOn,
+								  const bool psTermOn,
+								  const bool wTermOn,
+								  const bool mTermOn,
+								  const bool wBAWP,
+								  const bool conjBeams);
     AWProjectFT();
     
     // Constructor: cachesize is the size of the cache in words
@@ -171,19 +171,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // size of the tile used in gridding (cannot be less than
     // 12, 16 works in most cases). 
     // <group>
-    AWProjectFT(casacore::Int nFacets, casacore::Long cachesize, 
+    AWProjectFT(int nFacets, long cachesize, 
 		std::shared_ptr<CFCache>& cfcache,
 		std::shared_ptr<ConvolutionFunction>& cf,
 		std::shared_ptr<VisibilityResamplerBase>& visResampler,
-		casacore::Bool applyPointingOffset=true,
+		bool applyPointingOffset=true,
 		/* casacore::Vector<casacore::Float> PointingOffsetSigDev={10,10}, */
 		vector<float> pointingOffsetSigDev={10,10},
-		casacore::Bool doPBCorr=true,
-		casacore::Int tilesize=16, 
-		casacore::Float pbLimit=5e-4,
-		casacore::Bool usezero=false,
-		casacore::Bool conjBeams_p=true,
-		casacore::Bool doublePrecGrid=false,
+		bool doPBCorr=true,
+		int tilesize=16, 
+		float pbLimit=5e-4,
+		bool usezero=false,
+		bool conjBeams_p=true,
+		bool doublePrecGrid=false,
 		PolOuterProduct::MuellerType muellerType=PolOuterProduct::FULL);
     // </group>
     
@@ -201,22 +201,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //   void setEPJones(EPJones* ep_j) {epJ = ep_j;}
     void setEPJones(SolvableVisJones* ep_j) {epJ_p.reset(ep_j);}
     
-    virtual void setDOPBCorrection(casacore::Bool doit=true) {doPBCorrection=doit;};
-    virtual casacore::Bool getDOPBCorrection() {return doPBCorrection;};
-    virtual void setConjBeams(casacore::Bool useit=true) {conjBeams_p=useit;};
-    virtual casacore::Bool getConjBeams() {return conjBeams_p;};
+    virtual void setDOPBCorrection(bool doit=true) {doPBCorrection=doit;};
+    virtual bool getDOPBCorrection() {return doPBCorrection;};
+    virtual void setConjBeams(bool useit=true) {conjBeams_p=useit;};
+    virtual bool getConjBeams() {return conjBeams_p;};
 
     // CAS-12220: grid the PSF with a flat (prolate-spheroidal) kernel instead of
     // the A-term CF, so the spectral (Taylor-term) PSF is PB-free. Off by default
     // (preserves the PB-weighted PSF). The weight/sensitivity pass keeps the A-term.
-    virtual void setFlatPSF(casacore::Bool useit=true) {flatPSF_p=useit;};
-    virtual casacore::Bool getFlatPSF() {return flatPSF_p;};
+    virtual void setFlatPSF(bool useit=true) {flatPSF_p=useit;};
+    virtual bool getFlatPSF() {return flatPSF_p;};
     // CAS-12220: inject the A-term-off convolution-function ctor used to build the
     // flat PSF CFs (cfpsf2_p). Built in the plumbing beside convFuncCtor_p, where the
     // telescope name is available (createTelescopeATerm needs it even with A-term off).
     virtual void setFlatConvFunc(std::shared_ptr<ConvolutionFunction>& cf) {flatConvFuncCtor_p=cf;};
 
-    virtual casacore::Float getPBLimit() {return pbLimit_p;};
+    virtual float getPBLimit() {return pbLimit_p;};
     // Initialize transform to Visibility plane using the image
     // as a template. The image is loaded and Fourier transformed.
     
@@ -229,10 +229,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // pointer to specific types such that this methods gets called
     // when the FTMachine pointer is of type AWProjectFT.
     virtual void initializeToVis(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec,
-				 casacore::PtrBlock<casacore::SubImage<casacore::Float> *> & modelImageVec, 
-				 casacore::PtrBlock<casacore::SubImage<casacore::Float> *>& weightImageVec, 
-				 casacore::PtrBlock<casacore::SubImage<casacore::Float> *>& fluxScaleVec, 
-				 casacore::Block<casacore::Matrix<casacore::Float> >& weightsVec,
+				 casacore::PtrBlock<casacore::SubImage<float> *> & modelImageVec, 
+				 casacore::PtrBlock<casacore::SubImage<float> *>& weightImageVec, 
+				 casacore::PtrBlock<casacore::SubImage<float> *>& fluxScaleVec, 
+				 casacore::Block<casacore::Matrix<float> >& weightsVec,
 				 const vi::VisBuffer2& vb);
 
     virtual void initializeToVis(casacore::ImageInterface<casacore::Complex>& image,
@@ -241,14 +241,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // with the version of 'get' that needs the gridded visdata 
     virtual void initializeToVis(casacore::ImageInterface<casacore::Complex>& image,
 				 const vi::VisBuffer2& vb, casacore::Array<casacore::Complex>& griddedVis,
-				 casacore::Vector<casacore::Double>& uvscale);
+				 casacore::Vector<double>& uvscale);
     
     // Finalize transform to Visibility plane: flushes the image
     // cache and shows statistics if it is being used.
     virtual void finalizeToVis();
     
     // Initialize transform to Sky plane: initializes the image
-    virtual void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,  casacore::Matrix<casacore::Float>& weight,
+    virtual void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,  casacore::Matrix<float>& weight,
 				 const vi::VisBuffer2& vb);
     
     // Finalize transform to Sky plane: flushes the image
@@ -257,52 +257,52 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void finalizeToSky();
     
     virtual void initVisBuffer(vi::VisBuffer2& vb, Type whichVBColumn);
-    void initVisBuffer(vi::VisBuffer2& vb, Type whichVBColumn, casacore::Int row);
+    void initVisBuffer(vi::VisBuffer2& vb, Type whichVBColumn, int row);
 
     // Get actual coherence from grid by degridding
-    void get(vi::VisBuffer2& vb, casacore::Int row=-1);
+    void get(vi::VisBuffer2& vb, int row=-1);
     
     // Get the coherence from grid return it in the degrid 
     // is used especially when scratch columns are not 
     // present in ms.
     void get(vi::VisBuffer2& vb, casacore::Cube<casacore::Complex>& degrid, 
-	     casacore::Array<casacore::Complex>& griddedVis, casacore::Vector<casacore::Double>& scale, 
-	     casacore::Int row=-1);
+	     casacore::Array<casacore::Complex>& griddedVis, casacore::Vector<double>& scale, 
+	     int row=-1);
     
-    void get(vi::VisBuffer2& vb, casacore::Cube<casacore::Float>& pointingOffsets, casacore::Int row=-1,
-	     FTMachine::Type whichVBColumn=FTMachine::MODEL,casacore::Int Conj=0)
+    void get(vi::VisBuffer2& vb, casacore::Cube<float>& pointingOffsets, int row=-1,
+	     FTMachine::Type whichVBColumn=FTMachine::MODEL,int Conj=0)
     {
       get(vb,vb,vb,pointingOffsets,row,whichVBColumn,whichVBColumn,Conj,0);
     }
     
     void get(vi::VisBuffer2& vb, vi::VisBuffer2& gradAzVB,vi::VisBuffer2& gradElVB,
-	     casacore::Cube<casacore::Float>& pointingOffsets,casacore::Int row=-1,
+	     casacore::Cube<float>& pointingOffsets,int row=-1,
 	     Type whichVBColumn=FTMachine::MODEL,
 	     Type whichGradVBColumn=FTMachine::MODEL,
-	     casacore::Int Conj=0, casacore::Int doGrad=1) ;
+	     int Conj=0, int doGrad=1) ;
     void nget(vi::VisBuffer2& vb,
 	    // These offsets should be appropriate for the VB
-	    casacore::Array<casacore::Float>& l_off, casacore::Array<casacore::Float>& m_off,
+	    casacore::Array<float>& l_off, casacore::Array<float>& m_off,
 	    casacore::Cube<casacore::Complex>& Mout,
 	    casacore::Cube<casacore::Complex>& dMout1,
 	    casacore::Cube<casacore::Complex>& dMout2,
-	    casacore::Int Conj=0, casacore::Int doGrad=1);
+	    int Conj=0, int doGrad=1);
     // Get the coherence from grid return it in the degrid 
     // is used especially when scratch columns are not 
     // present in ms.
     void get(vi::VisBuffer2& vb, casacore::Cube<casacore::Complex>& degrid, 
-	     casacore::Array<casacore::Complex>& griddedVis, casacore::Vector<casacore::Double>& scale, 
-	     casacore::Cube<casacore::Float>& pointingOffsets,casacore::Int row=-1);
+	     casacore::Array<casacore::Complex>& griddedVis, casacore::Vector<double>& scale, 
+	     casacore::Cube<float>& pointingOffsets,int row=-1);
     
     
     // Put coherence to grid by gridding.
     void put(const vi::VisBuffer2&,
-	     casacore::TempImage<casacore::Complex>&, casacore::Vector<casacore::Double>&, int,
-	     casacore::UVWMachine*, casacore::Bool) 
+	     casacore::TempImage<casacore::Complex>&, casacore::Vector<double>&, int,
+	     casacore::UVWMachine*, bool) 
     {
       //    throw(casacore::AipsError("AWProjectFT::put is not implemented"));
     }
-    void put(const vi::VisBuffer2& vb, casacore::Int row=-1, casacore::Bool dopsf=false,
+    void put(const vi::VisBuffer2& vb, int row=-1, bool dopsf=false,
 	     FTMachine::Type type=FTMachine::OBSERVED);
 
     virtual std::shared_ptr<std::complex<double>> getGridPtr(size_t& size) const override;
@@ -322,30 +322,30 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     // Get the final image: do the Fourier transform and
     // grid-correct, then optionally normalize by the summed weights
-    virtual casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<casacore::Float>&, casacore::Bool normalize=true);
+    virtual casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<float>&, bool normalize=true);
 
     // Get the final weights image
-    void getWeightImage(casacore::ImageInterface<casacore::Float>&, casacore::Matrix<casacore::Float>&);
+    void getWeightImage(casacore::ImageInterface<float>&, casacore::Matrix<float>&);
     //Put the weights image so that it is not calculated again
-    virtual void setWeightImage(casacore::ImageInterface<casacore::Float>& weightImage);
+    virtual void setWeightImage(casacore::ImageInterface<float>& weightImage);
     
     
     // Save and restore the AWProjectFT to and from a record
-    casacore::Bool toRecord(casacore::RecordInterface& outRec,  casacore::Bool withImage=false);
-    casacore::Bool fromRecord(const casacore::RecordInterface& inRec);
+    bool toRecord(casacore::RecordInterface& outRec,  bool withImage=false);
+    bool fromRecord(const casacore::RecordInterface& inRec);
     
     // Can this FTMachine be represented by Fourier convolutions?
-    casacore::Bool isFourier() {return true;}
+    bool isFourier() {return true;}
     
     //  casacore::Bool changed(const VisBuffer& vb) {return vpSJ->changed(vb,1);};
     //    casacore::Bool changed(const VisBuffer& vb) {return false;}
     
-    virtual casacore::Int findPointingOffsets(const vi::VisBuffer2&, casacore::Array<casacore::Float>&, casacore::Array<casacore::Float>&,
-				    casacore::Bool Evaluate=true);
-    virtual casacore::Int findPointingOffsets(const vi::VisBuffer2&, casacore::Cube<casacore::Float>&,
-				    casacore::Array<casacore::Float>&, casacore::Array<casacore::Float>&,
-				    casacore::Bool Evaluate=true);
-    virtual casacore::Double getVBPA(const vi::VisBuffer2& vb) 
+    virtual int findPointingOffsets(const vi::VisBuffer2&, casacore::Array<float>&, casacore::Array<float>&,
+				    bool Evaluate=true);
+    virtual int findPointingOffsets(const vi::VisBuffer2&, casacore::Cube<float>&,
+				    casacore::Array<float>&, casacore::Array<float>&,
+				    bool Evaluate=true);
+    virtual double getVBPA(const vi::VisBuffer2& vb) 
     {
       // if (!rotateApertureOTP_p) return currentCFPA;
       // else return getPA(vb);
@@ -365,12 +365,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // the sum of weights is also not done.
     //
     virtual void makeSensitivityImage(casacore::Lattice<casacore::Complex>&,// wtImage,
-				      casacore::ImageInterface<casacore::Float>&,// sensitivityImage,
-				      const casacore::Matrix<casacore::Float>&,// sumWt=casacore::Matrix<casacore::Float>(),
-				      const casacore::Bool& ) {};
+				      casacore::ImageInterface<float>&,// sensitivityImage,
+				      const casacore::Matrix<float>&,// sumWt=casacore::Matrix<casacore::Float>(),
+				      const bool& ) {};
     virtual void makeSensitivityImage(const vi::VisBuffer2& vb, 
 				      const casacore::ImageInterface<casacore::Complex>& imageTemplate,
-				      casacore::ImageInterface<casacore::Float>& sensitivityImage);
+				      casacore::ImageInterface<float>& sensitivityImage);
 
     //
     // Given the sky image (Fourier transform of the visibilities),
@@ -384,63 +384,63 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // of FTM pointer and not on inheretance and and specialization
     // via overloading.
 
-    virtual casacore::ImageInterface<casacore::Float>& getSensitivityImage() {return *avgPB_p;}
-    virtual casacore::Matrix<casacore::Double>& getSumOfWeights() {return sumWeight;};
-    virtual casacore::Matrix<casacore::Double>& getSumOfCFWeights() {return sumCFWeight;};
+    virtual casacore::ImageInterface<float>& getSensitivityImage() {return *avgPB_p;}
+    virtual casacore::Matrix<double>& getSumOfWeights() {return sumWeight;};
+    virtual casacore::Matrix<double>& getSumOfCFWeights() {return sumCFWeight;};
 
-    void makeConjPolMap(const vi::VisBuffer2& vb, const casacore::Vector<casacore::Int> cfPolMap, 
-			casacore::Vector<casacore::Int>& conjPolMap);
+    void makeConjPolMap(const vi::VisBuffer2& vb, const casacore::Vector<int> cfPolMap, 
+			casacore::Vector<int>& conjPolMap);
 
-    void makeCFPolMap(const vi::VisBuffer2& vb, const casacore::Vector<casacore::Int>& cfstokes, 
-		      casacore::Vector<casacore::Int>& polM);
+    void makeCFPolMap(const vi::VisBuffer2& vb, const casacore::Vector<int>& cfstokes, 
+		      casacore::Vector<int>& polM);
 
     void reset() {paChangeDetector.reset();}
 
     void setPAIncrement(const casacore::Quantity &computePAIncr, const casacore::Quantity &rotateOTFPAIncr);
 
-    casacore::Vector<casacore::Int>& getPolMap() {return polMap;};
+    casacore::Vector<int>& getPolMap() {return polMap;};
     virtual casacore::String name() const { return "AWProjectFT";};
-    virtual casacore::Bool verifyAvgPB(casacore::ImageInterface<casacore::Float>& pb, casacore::ImageInterface<casacore::Float>& sky)
+    virtual bool verifyAvgPB(casacore::ImageInterface<float>& pb, casacore::ImageInterface<float>& sky)
     {return verifyShapes(pb.shape(),sky.shape());}
 
-    virtual casacore::Bool verifyAvgPB(casacore::ImageInterface<casacore::Float>& pb, casacore::ImageInterface<casacore::Complex>& sky)
+    virtual bool verifyAvgPB(casacore::ImageInterface<float>& pb, casacore::ImageInterface<casacore::Complex>& sky)
     {return verifyShapes(pb.shape(),sky.shape());}
 
-    virtual casacore::Bool verifyShapes(casacore::IPosition shape0, casacore::IPosition shape1);
+    virtual bool verifyShapes(casacore::IPosition shape0, casacore::IPosition shape1);
 
-    inline virtual casacore::Float pbFunc(const casacore::Float& a, const casacore::Float& limit) 
-    {casacore::Float tt=sqrt(a);return  (abs(tt) >= limit)?tt:1.0;};
+    inline virtual float pbFunc(const float& a, const float& limit) 
+    {float tt=sqrt(a);return  (abs(tt) >= limit)?tt:1.0;};
     // {if (abs(a) >= limit) return (a);else return 1.0;};
 
-    inline virtual casacore::Complex pbFunc(const casacore::Complex& a, const casacore::Float& limit) 
+    inline virtual casacore::Complex pbFunc(const casacore::Complex& a, const float& limit) 
     {if (abs(a)>=limit) return (a); else return casacore::Complex(1.0,0.0);};
 
-    virtual void setMiscInfo(const casacore::Int qualifier)
+    virtual void setMiscInfo(const int qualifier)
     {
       sensitivityPatternQualifier_p=qualifier;
       sensitivityPatternQualifierStr_p = ".tt"+casacore::ValueToString(sensitivityPatternQualifier_p);
     }
-    virtual void ComputeResiduals(vi::VisBuffer2&vb, casacore::Bool useCorrected);
-    void makeWBCFWt(CFStore2& cfs,const casacore::Double imRefFreq);
+    virtual void ComputeResiduals(vi::VisBuffer2&vb, bool useCorrected);
+    void makeWBCFWt(CFStore2& cfs,const double imRefFreq);
 
-    virtual const std::shared_ptr<refim::FTMachine>& getFTM2(const casacore::Bool )
+    virtual const std::shared_ptr<refim::FTMachine>& getFTM2(const bool )
     {
       return self_p;
     }
 
     CFBStruct cfbst_pub;
     // Image Scaling and offset
-    casacore::Vector<casacore::Double> uvScale, uvOffset;
+    casacore::Vector<double> uvScale, uvOffset;
   protected:
     
-    casacore::Int nint(casacore::Double val) {return casacore::Int(floor(val+0.5));};
+    int nint(double val) {return int(floor(val+0.5));};
 
     // Find the convolution function
     virtual void findConvFunction(const casacore::ImageInterface<casacore::Complex>& image,
 			  const vi::VisBuffer2& vb);
     
     // Get the appropriate data pointer
-    casacore::Array<casacore::Complex>* getDataPointer(const casacore::IPosition&, casacore::Bool);
+    casacore::Array<casacore::Complex>* getDataPointer(const casacore::IPosition&, bool);
     
     void ok();
     
@@ -448,24 +448,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    virtual void initPolInfo(const vi::VisBuffer2& vb);
     // Is this record on Grid? check both ends. This assumes that the
     // ends bracket the middle
-    casacore::Bool recordOnGrid(const vi::VisBuffer2& vb, casacore::Int rownr) const;
+    bool recordOnGrid(const vi::VisBuffer2& vb, int rownr) const;
     
     // Padding in FFT
-    casacore::Float padding_p;
+    float padding_p;
     
-    casacore::Int nWPlanes_p;
+    int nWPlanes_p;
     // Image cache
     casacore::LatticeCache<casacore::Complex> * imageCache;
     
     // Sizes
-    casacore::Long cachesize;
-    casacore::Int tilesize;
+    long cachesize;
+    int tilesize;
     
     // Gridder
-    casacore::ConvolveGridder<casacore::Double, casacore::Complex>* gridder;
+    casacore::ConvolveGridder<double, casacore::Complex>* gridder;
     
     // Is this tiled?
-    casacore::Bool isTiled;
+    bool isTiled;
     
     // // casacore::Array lattice
     // std::shared_ptr<casacore::Lattice<casacore::Complex> > arrayLattice;
@@ -474,7 +474,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //  whereas for tiled gridding, this points to the image
     std::shared_ptr<casacore::Lattice<casacore::Complex> > lattice;
     
-    casacore::Float maxAbsData;
+    float maxAbsData;
     
     // Useful IPositions
     casacore::IPosition centerLoc, offsetLoc;
@@ -483,47 +483,47 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::MDirection::Convert* pointingToImage;
     
     // Grid/degrid zero spacing points?
-    casacore::Bool usezero_p;
+    bool usezero_p;
     
     //
     // casacore::Vector to hold the support size info. for the convolution
     // functions pointed to by the elements of convFunctions_p.  The
     // co-ordinates of this array are (W-term, Poln, PA).
     //
-    casacore::Int // convSize,
+    int // convSize,
       convSampling, wConvSize, lastIndex_p;
     
     //
     // The average PB for sky image normalization
     //
-    std::shared_ptr<casacore::ImageInterface<casacore::Float> > avgPB_p;
+    std::shared_ptr<casacore::ImageInterface<float> > avgPB_p;
     //
     // No. of vis. polarization planes used in making the user defined
     // casacore::Stokes images
     //
-    casacore::Int maxConvSupport;
+    int maxConvSupport;
     //
     // Percentage of the peak of the PB after which the image is set
     // to zero.
     //
     std::shared_ptr<SolvableVisJones> epJ_p;
-    casacore::Double sigma;
-    casacore::Int Nant_p, doPointing;
-    casacore::Bool doPBCorrection, makingPSF, conjBeams_p;
+    double sigma;
+    int Nant_p, doPointing;
+    bool doPBCorrection, makingPSF, conjBeams_p;
     // CAS-12220: flat (PB-free) PSF gridding toggle. See setFlatPSF().
-    casacore::Bool flatPSF_p;
+    bool flatPSF_p;
 
     ParAngleChangeDetector paChangeDetector;
-    casacore::Double rotateOTFPAIncr_p, computePAIncr_p;
+    double rotateOTFPAIncr_p, computePAIncr_p;
 
     casacore::Unit Second, Radian, Day;
-    casacore::Array<casacore::Float> l_offsets,m_offsets;
-    casacore::Vector<casacore::Float> pbPeaks, paList;
+    casacore::Array<float> l_offsets,m_offsets;
+    casacore::Vector<float> pbPeaks, paList;
 
-    casacore::Double currentCFPA, cfRefFreq_p, imRefFreq_p;
-    casacore::Float lastPAUsedForWtImg;
-    casacore::Bool pbNormalized_p;
-    casacore::Vector<casacore::Bool> paNdxProcessed_p;
+    double currentCFPA, cfRefFreq_p, imRefFreq_p;
+    float lastPAUsedForWtImg;
+    bool pbNormalized_p;
+    casacore::Vector<bool> paNdxProcessed_p;
     //
     //----------------------------------------------------------------------
     //
@@ -531,25 +531,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // virtual void normalizeAvgPB(casacore::ImageInterface<casacore::Complex>& inImage,
     // 				casacore::ImageInterface<casacore::Float>& outImage);
     virtual void resampleDataToGrid(casacore::Array<casacore::Complex>& griddedData, VBStore& vbs, 
-				    const vi::VisBuffer2& vb, casacore::Bool& dopsf);
+				    const vi::VisBuffer2& vb, bool& dopsf);
     virtual void resampleDataToGrid(casacore::Array<casacore::DComplex>& griddedData, VBStore& vbs, 
-				    const vi::VisBuffer2& vb, casacore::Bool& dopsf);
+				    const vi::VisBuffer2& vb, bool& dopsf);
     virtual void resampleGridToData(VBStore& vbs, casacore::Array<casacore::Complex>& griddedData,
 				    const vi::VisBuffer2& vb);
 
     virtual void setupVBStore(VBStore& vbs,
 			      const vi::VisBuffer2& vb,
-			      const casacore::Matrix<casacore::Float>& imagingweight,
+			      const casacore::Matrix<float>& imagingweight,
 			      const casacore::Cube<casacore::Complex>& visData,
-			      const casacore::Matrix<casacore::Double>& uvw,
-			      const casacore::Cube<casacore::Int>& flagCube,
-			      const casacore::Vector<casacore::Double>& dphase,
-			      const casacore::Bool& doPSF,
-			      const casacore::Vector<casacore::Int> &gridShape);
+			      const casacore::Matrix<double>& uvw,
+			      const casacore::Cube<int>& flagCube,
+			      const casacore::Vector<double>& dphase,
+			      const bool& doPSF,
+			      const casacore::Vector<int> &gridShape);
 
     //    AWVisResampler visResampler_p;
     std::shared_ptr<VisibilityResamplerBase> visResampler_p;
-    casacore::Int sensitivityPatternQualifier_p;
+    int sensitivityPatternQualifier_p;
     casacore::String sensitivityPatternQualifierStr_p;
     CFStore rotatedConvFunc_p;
     //std::shared_ptr<CFStore2> cfs2_p, cfwts2_p;
@@ -559,21 +559,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // guarded by cfpsfReady_p. Not made persistent (kept out of the on-disk CFCache).
     std::shared_ptr<CFStore2> cfpsf2_p;
     std::shared_ptr<ConvolutionFunction> flatConvFuncCtor_p;
-    casacore::Bool cfpsfReady_p;
-    casacore::Vector<casacore::Int> ConjCFMap_p, CFMap_p;
+    bool cfpsfReady_p;
+    casacore::Vector<int> ConjCFMap_p, CFMap_p;
 
     casacore::Timer timer_p;
-    casacore::Double runTime1_p;
+    double runTime1_p;
 
     PolOuterProduct::MuellerType muellerType_p;
 
-    casacore::Int previousSPWID_p;
+    int previousSPWID_p;
 
     std::shared_ptr<refim::FTMachine> self_p;
     std::shared_ptr<refim::VB2CFBMap> vb2CFBMap_p;
     std::shared_ptr<refim::PointingOffsets> po_p;
-    Bool wbAWP_p;
-    casacore::Double timemass_p, timegrid_p, timedegrid_p;
+    bool wbAWP_p;
+    double timemass_p, timegrid_p, timedegrid_p;
 #include "AWProjectFT.FORTRANSTUFF.INC"
   };
 } //# NAMESPACE CASA - END

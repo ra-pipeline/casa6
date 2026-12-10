@@ -78,37 +78,37 @@ public:
   RFATimeFreqCrop  ( RFChunkStats &ch,const casacore::RecordInterface &parm );
   virtual ~RFATimeFreqCrop ();
 
-  virtual casacore::Bool newChunk (casacore::Int &i);
+  virtual bool newChunk (int &i);
   virtual void endChunk ();
   virtual void startData (bool verbose);
-  virtual IterMode iterTime (casacore::uInt itime);
-  virtual IterMode iterRow  (casacore::uInt irow);
+  virtual IterMode iterTime (unsigned int itime);
+  virtual IterMode iterRow  (unsigned int irow);
   virtual IterMode endData  ();
   virtual void startFlag (bool verbose);
-  virtual void iterFlag(casacore::uInt itime);
+  virtual void iterFlag(unsigned int itime);
   static const casacore::RecordInterface & getDefaults ();
   
 private:
   
-  casacore::Float UMean(casacore::Vector<casacore::Float> vect, casacore::Vector<casacore::Bool> flag);
-  casacore::Float UStd(casacore::Vector<casacore::Float> vect, casacore::Vector<casacore::Bool> flag, casacore::Vector<casacore::Float> fit);
-  casacore::Float UStd(casacore::Vector<casacore::Float> vect, casacore::Vector<casacore::Bool> flag, casacore::Float mean);
-  void CleanBand(casacore::Vector<casacore::Float> data,casacore::Vector<casacore::Float> fit);
-  void PolyFit(casacore::Vector<casacore::Float> data,casacore::Vector<casacore::Bool> flag, casacore::Vector<casacore::Float> fit, casacore::uInt lim1, casacore::uInt lim2,casacore::uInt deg);
-  void LineFit(casacore::Vector<casacore::Float> data,casacore::Vector<casacore::Bool> flag, casacore::Vector<casacore::Float> fit, casacore::uInt lim1, casacore::uInt lim2);
-  void Ants(casacore::uInt bs, casacore::uInt *a1, casacore::uInt *a2);
-  casacore::uInt BaselineIndex(casacore::uInt row, casacore::uInt a1, casacore::uInt a2);
+  float UMean(casacore::Vector<float> vect, casacore::Vector<bool> flag);
+  float UStd(casacore::Vector<float> vect, casacore::Vector<bool> flag, casacore::Vector<float> fit);
+  float UStd(casacore::Vector<float> vect, casacore::Vector<bool> flag, float mean);
+  void CleanBand(casacore::Vector<float> data,casacore::Vector<float> fit);
+  void PolyFit(casacore::Vector<float> data,casacore::Vector<bool> flag, casacore::Vector<float> fit, unsigned int lim1, unsigned int lim2,unsigned int deg);
+  void LineFit(casacore::Vector<float> data,casacore::Vector<bool> flag, casacore::Vector<float> fit, unsigned int lim1, unsigned int lim2);
+  void Ants(unsigned int bs, unsigned int *a1, unsigned int *a2);
+  unsigned int BaselineIndex(unsigned int row, unsigned int a1, unsigned int a2);
 
-  void Display_ds9(casacore::Int xdim, casacore::Int ydim, casacore::Matrix<casacore::Float> &data, casacore::Int frame);
-  void Plot_ds9(casacore::Int dim, casacore::Vector<casacore::Float> data1, casacore::Vector<casacore::Float> data2);
+  void Display_ds9(int xdim, int ydim, casacore::Matrix<float> &data, int frame);
+  void Plot_ds9(int dim, casacore::Vector<float> data1, casacore::Vector<float> data2);
 
   void AllocateMemory();  
   void FlagZeros();
   void RunTFCrop();
-  void FlagTimeSeries(casacore::uInt pl, casacore::uInt bs);
-  void FitCleanBandPass(casacore::uInt pl, casacore::uInt bs);
-  void FlagBandPass(casacore::uInt pl, casacore::uInt bs);
-  void GrowFlags(casacore::uInt pl, casacore::uInt bs);
+  void FlagTimeSeries(unsigned int pl, unsigned int bs);
+  void FitCleanBandPass(unsigned int pl, unsigned int bs);
+  void FlagBandPass(unsigned int pl, unsigned int bs);
+  void GrowFlags(unsigned int pl, unsigned int bs);
   RFA::IterMode ShowFlagPlots();
   void ExtendFlags();
   void FillChunkFlags();
@@ -118,51 +118,51 @@ private:
   VisBuffer &vb;
   // casacore::uInt TimeStamps;
   casacore::String msname;
-  casacore::Vector<casacore::Int> ant1,ant2;
+  casacore::Vector<int> ant1,ant2;
   
   // casacore::Cube <casacore::Complex> *vv; 	// visCube ptr - for one timestamp
   casacore::Cube <casacore::Complex> vc; 	// visCube ptr - for one timestamp
-  casacore::Cube <casacore::Bool> ff; 	// flagCube ptr - for one timestamp
-  casacore::Vector <casacore::Bool> fr;     // rowflag ptr - for one timestamp
-  casacore::Cube<casacore::Float> visc; 	// visCube
-  casacore::Cube<casacore::Bool> flagc; 	// flagCube
-  casacore::Cube<casacore::Float> meanBP; 	// mean bandpass - npol x nbaselines x nchannels
-  casacore::Cube<casacore::Float> cleanBP; 	// cleaned bandpasses - npol x nbaselines x nchannels
-  casacore::Vector<casacore::Bool> rowflags; // rowflags from the casacore::MS - ntime x nbaselines
-  casacore::Vector<casacore::Bool> baselineflags; // flags for baselines - NumB (for internal use)
+  casacore::Cube <bool> ff; 	// flagCube ptr - for one timestamp
+  casacore::Vector <bool> fr;     // rowflag ptr - for one timestamp
+  casacore::Cube<float> visc; 	// visCube
+  casacore::Cube<bool> flagc; 	// flagCube
+  casacore::Cube<float> meanBP; 	// mean bandpass - npol x nbaselines x nchannels
+  casacore::Cube<float> cleanBP; 	// cleaned bandpasses - npol x nbaselines x nchannels
+  casacore::Vector<bool> rowflags; // rowflags from the casacore::MS - ntime x nbaselines
+  casacore::Vector<bool> baselineflags; // flags for baselines - NumB (for internal use)
 
-  casacore::Cube<casacore::Bool> chunkflags; // Flags for the entire chunk.
+  casacore::Cube<bool> chunkflags; // Flags for the entire chunk.
   
-  casacore::Vector<casacore::Float> tempBP; // temporary workspace - nchannels
-  casacore::Vector<casacore::Float> tempTS; // temporary workspace - ntimes
-  casacore::Vector<casacore::Bool> flagBP; 	// temporary list of flags - nchannels
-  casacore::Vector<casacore::Bool> flagTS; 	// temporary list of flags - ntimes
-  casacore::Vector<casacore::Float> fitBP; 	// temporary fit array - nchannels
-  casacore::Vector<casacore::Float> fitTS; 	// temporary fit array - ntimes
+  casacore::Vector<float> tempBP; // temporary workspace - nchannels
+  casacore::Vector<float> tempTS; // temporary workspace - ntimes
+  casacore::Vector<bool> flagBP; 	// temporary list of flags - nchannels
+  casacore::Vector<bool> flagTS; 	// temporary list of flags - ntimes
+  casacore::Vector<float> fitBP; 	// temporary fit array - nchannels
+  casacore::Vector<float> fitTS; 	// temporary fit array - ntimes
  
-  casacore::Float T_TOL,F_TOL,ANT_TOL,BASELN_TOL; // casacore::Input parameters
-  casacore::uInt FlagLevel,CorrChoice,NumTime,MaxNPieces;//casacore::Input parameters
-  casacore::Bool ShowPlots,DryRun,IgnorePreflags;
+  float T_TOL,F_TOL,ANT_TOL,BASELN_TOL; // casacore::Input parameters
+  unsigned int FlagLevel,CorrChoice,NumTime,MaxNPieces;//casacore::Input parameters
+  bool ShowPlots,DryRun,IgnorePreflags;
   // casacore::uInt nPol;
-  casacore::Bool FreqLineFit;
-  casacore::Bool StopAndExit;
+  bool FreqLineFit;
+  bool StopAndExit;
   casacore::String Column;
   casacore::Vector<casacore::String> Expr;
  
-  casacore::Matrix<casacore::Bool> RowFlags; // Row Flags
+  casacore::Matrix<bool> RowFlags; // Row Flags
   
   casacore::IPosition cubepos,matpos; 
 
   // casacore::uInt passcnt;
   // casacore::uInt iterRowcnt;
-  casacore::uInt iterTimecnt;
-  casacore::uInt timecnt;
+  unsigned int iterTimecnt;
+  unsigned int timecnt;
 
-  casacore::uInt NumT; // Number of timestamps in one block
-  casacore::uInt NumB; // Number of baselines.
-  casacore::uInt NumAnt; // Number of antennas.
-  casacore::uInt NumC; // Number of channels
-  casacore::uInt NumP; // Number of polarizations
+  unsigned int NumT; // Number of timestamps in one block
+  unsigned int NumB; // Number of baselines.
+  unsigned int NumAnt; // Number of antennas.
+  unsigned int NumC; // Number of channels
+  unsigned int NumP; // Number of polarizations
  
   FlagCubeIterator flag_iter; // Local Flag Iterator
 };

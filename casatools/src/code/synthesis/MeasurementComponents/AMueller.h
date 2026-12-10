@@ -42,9 +42,9 @@ public:
 
   // Constructor
   AMueller(VisSet& vs);
-  AMueller(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  AMueller(casacore::String msname,int MSnAnt,int MSnSpw);
   AMueller(const MSMetaInfoForCal& msmc);
-  AMueller(const casacore::Int& nAnt);
+  AMueller(const int& nAnt);
   
   virtual ~AMueller();
 
@@ -72,16 +72,16 @@ public:
   virtual void setSolveChannelization(VisSet& vs);
 
   // Size up the solving arrays, etc.  (supports combine)
-  virtual casacore::Int sizeUpSolve(VisSet& vs, casacore::Vector<casacore::Int>& nChunkPerSol);
+  virtual int sizeUpSolve(VisSet& vs, casacore::Vector<int>& nChunkPerSol);
 
   // The fitorder = 0 version (in M) skips casacore::LinearFitSVD by just averaging.
-  virtual casacore::Bool useGenericGatherForSolve() {return fitorder_p != 0;}
+  virtual bool useGenericGatherForSolve() {return fitorder_p != 0;}
 
   // Only called if useGenericGatherForSolve() == true.  If
   // useGenericGatherForSolve() == true, then genericGatherAndSolve() will call
   // AMueller's selfSolveOne().  Otherwise MMueller's selfGatherAndSolve() will
   // do everything.
-  virtual casacore::Bool useGenericSolveOne() {return false;}
+  virtual bool useGenericSolveOne() {return false;}
 
   // Per-solution self-solving inside generic gather.  Flexible enough for
   // fitorder != 0, but overkill otherwise.
@@ -94,22 +94,22 @@ public:
 
   // Apply this calibration to vb.  AMueller does NOT support trial
   //                                and ignores it!
-  virtual void applyCal(VisBuffer& vb, casacore::Cube<casacore::Complex>& Vout, casacore::Bool trial=false);
+  virtual void applyCal(VisBuffer& vb, casacore::Cube<casacore::Complex>& Vout, bool trial=false);
   // VB2 version (for apply context only!)
   virtual void applyCal2(vi::VisBuffer2& vb, 
-                         casacore::Cube<casacore::Complex>& Vout,casacore::Cube<casacore::Float>& Wout,
-                         casacore::Bool trial=false);
+                         casacore::Cube<casacore::Complex>& Vout,casacore::Cube<float>& Wout,
+                         bool trial=false);
 
   // Freq dependence
-  virtual casacore::Bool freqDepPar() { return false; };
-  virtual casacore::Bool freqDepMat() {
+  virtual bool freqDepPar() { return false; };
+  virtual bool freqDepMat() {
     return fitorder_p != 0 || nChanPar() > 1; // The latter is for applying.
   }
 
   // We do not normalize by the model, since we are estimating
   //  directly from the data  (we should optimize here by avoiding 
   //  the model I/O)
-  virtual casacore::Bool normalizable() {return false;};
+  virtual bool normalizable() {return false;};
 
   // Specialize corrupt to pre-zero model for corruption
   //using VisMueller::corrupt;
@@ -119,7 +119,7 @@ public:
   // Set (repeatedly, unfortunately) whether or not subtraction is being done,
   // and IF fitorder == 0, sync matrices for current meta data (VisMueller
   // override).  (Mueller matrices aren't used for fitorder != 0.)
-  void syncCalMat(const casacore::Bool& doInv)
+  void syncCalMat(const bool& doInv)
   {
     doSub_p = doInv;
     if(fitorder_p == 0)
@@ -127,7 +127,7 @@ public:
   }
 
 protected:
-  virtual casacore::Int nPar() {
+  virtual int nPar() {
     if(nCorr_p < 0)
       hurl("nPar()", "nPar() called before being set.");
     return nCorr_p;
@@ -140,18 +140,18 @@ private:
   void hurl(const casacore::String& origin, const casacore::String& msg);
 
   // Initialized to 0 in the initialization lists of the c'tors.
-  casacore::Int fitorder_p;  // Stores the order of the fitted polynomials.
+  int fitorder_p;  // Stores the order of the fitted polynomials.
 
-  casacore::Bool doSub_p; // For apply, whether or not to subtract or give the continuum
+  bool doSub_p; // For apply, whether or not to subtract or give the continuum
                 // estimate.
-  casacore::Int  nCorr_p; // # of correlations.  -1 if not yet known.
+  int  nCorr_p; // # of correlations.  -1 if not yet known.
 
   // Resized and set to impossible values in init().
-  casacore::Vector<casacore::Double> lofreq_p; // Lowest and highest frequencies (Hz) used
-  casacore::Vector<casacore::Double> hifreq_p; // to make the fit.
-  casacore::Vector<casacore::uInt> totnumchan_p; // The total number of input channels that will be
+  casacore::Vector<double> lofreq_p; // Lowest and highest frequencies (Hz) used
+  casacore::Vector<double> hifreq_p; // to make the fit.
+  casacore::Vector<unsigned int> totnumchan_p; // The total number of input channels that will be
                              // looked at (including masked ones!)
-  casacore::Vector<casacore::Bool> spwApplied_p;  // Just keeps track of which spws have been
+  casacore::Vector<bool> spwApplied_p;  // Just keeps track of which spws have been
                               // applied to.
 };
 
@@ -163,9 +163,9 @@ public:
 
   // Constructor
   ANoise(VisSet& vs);
-  ANoise(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  ANoise(casacore::String msname,int MSnAnt,int MSnSpw);
   ANoise(const MSMetaInfoForCal& msmc);
-  ANoise(const casacore::Int& nAnt);
+  ANoise(const int& nAnt);
 
 
   virtual ~ANoise();
@@ -182,23 +182,23 @@ public:
   virtual Mueller::MuellerType muellerType() { return Mueller::AddDiag; };
 
   // Overide solvability
-  virtual casacore::Bool isSolvable() { return false; };
+  virtual bool isSolvable() { return false; };
 
   // this is inherently freqdep:
-  virtual casacore::Bool freqDepPar() { return true; };
+  virtual bool freqDepPar() { return true; };
 
-  virtual void createCorruptor(const VisIter& vi, const casacore::Record& simpar, const casacore::Int nSim);
+  virtual void createCorruptor(const VisIter& vi, const casacore::Record& simpar, const int nSim);
 
 protected:
   // umm... 2 for each of parallel hands?
   // or better 4 for each correllation?
-  virtual casacore::Int nPar() { return 4; };
+  virtual int nPar() { return 4; };
 
   // Jones matrix elements are trivial
-  virtual casacore::Bool trivialMuellerElem() { return (!simOnTheFly()); };
+  virtual bool trivialMuellerElem() { return (!simOnTheFly()); };
 
   // override VC default of timeDepMat=F for OTF simulatio:
-  virtual casacore::Bool timeDepMat() { return simOnTheFly(); };
+  virtual bool timeDepMat() { return simOnTheFly(); };
 
   // Calculate an ensemble of Mueller matrices (all baselines, channels)
   // overrriding VisCal::calcAllMueller
@@ -206,8 +206,8 @@ protected:
 
   // Calculate a single Mueller matrix by some means
   // override SolvableVisMueller::calcOneMueller
-  virtual void calcOneMueller(casacore::Vector<casacore::Complex>& mat, casacore::Vector<casacore::Bool>& mOk,
-			      const casacore::Vector<casacore::Complex>& par, const casacore::Vector<casacore::Bool>& pOk);
+  virtual void calcOneMueller(casacore::Vector<casacore::Complex>& mat, casacore::Vector<bool>& mOk,
+			      const casacore::Vector<casacore::Complex>& par, const casacore::Vector<bool>& pOk);
 
 private:
   ANoiseCorruptor *acorruptor_p;

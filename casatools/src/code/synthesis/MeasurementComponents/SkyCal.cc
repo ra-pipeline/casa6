@@ -36,7 +36,7 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-template class SkyCal<Float, Float>;
+template class SkyCal<float, float>;
 template class SkyCal<Complex, Complex>;
 
 } //# NAMESPACE CASA - END

@@ -78,14 +78,14 @@ public:
 
     void addCorrelationSlices (const casacore::Vector <casacore::Vector <casacore::Slice> > & slices);
     virtual FrequencySelection * clone () const = 0;
-    virtual casacore::Bool empty () const = 0;
-    void filterByWindow (casacore::Int windowId = -1) const;
-    casacore::Vector <casacore::Slice> getCorrelationSlices (casacore::Int polarizationId) const;
-    casacore::Int getFrameOfReference () const;
+    virtual bool empty () const = 0;
+    void filterByWindow (int windowId = -1) const;
+    casacore::Vector <casacore::Slice> getCorrelationSlices (int polarizationId) const;
+    int getFrameOfReference () const;
     virtual set<int> getSelectedWindows () const = 0;
     virtual casacore::String toString () const = 0;
 
-    static casacore::String frameName (casacore::Int referenceFrame);
+    static casacore::String frameName (int referenceFrame);
 
 //**********************************************************************
 // Internal methods below this line
@@ -93,16 +93,16 @@ public:
 
 protected:
 
-    FrequencySelection (casacore::Int referenceFrame)
+    FrequencySelection (int referenceFrame)
     : filterWindowId_p (-1),
       referenceFrame_p (referenceFrame) {}
-    casacore::Int filterWindow() const;
+    int filterWindow() const;
 
 private:
 
     casacore::Vector <casacore::Vector <casacore::Slice> > correlationSlices_p; // outer index is polarization id
-    mutable casacore::Int filterWindowId_p;
-    casacore::Int referenceFrame_p;
+    mutable int filterWindowId_p;
+    int referenceFrame_p;
 };
 
 ///////////////////////////////////////////////////////////////////
@@ -123,7 +123,7 @@ public:
     class Element {
     public:
 
-        Element (casacore::Int spectralWindow = -1, double beginFrequency = 0,
+        Element (int spectralWindow = -1, double beginFrequency = 0,
                  double endFrequency = 0, double increment = 0)
         : beginFrequency_p (beginFrequency),
           endFrequency_p (endFrequency),
@@ -151,11 +151,11 @@ public:
 
     FrequencySelectionUsingFrame (casacore::MFrequency::Types frameOfReference);
 
-    void add (casacore::Int spectralWindow, double bottomFrequency, double topFrequency);
+    void add (int spectralWindow, double bottomFrequency, double topFrequency);
     //void add (casacore::Int spectralWindow, double bottomFrequency, double topFrequency, double increment);
     const_iterator begin () const;
     FrequencySelection * clone () const;
-    casacore::Bool empty () const;
+    bool empty () const;
     const_iterator end () const;
     set<int> getSelectedWindows () const;
     casacore::String toString () const;
@@ -201,7 +201,7 @@ public:
     class Element {
     public:
 
-        Element (casacore::Int spectralWindow = -1, casacore::Int firstChannel = -1, casacore::Int nChannels = -1, casacore::Int increment = 1)
+        Element (int spectralWindow = -1, int firstChannel = -1, int nChannels = -1, int increment = 1)
         : firstChannel_p (firstChannel),
           increment_p (increment),
           nChannels_p (nChannels),
@@ -210,10 +210,10 @@ public:
 
         casacore::Slice getSlice () const { return casacore::Slice (firstChannel_p, nChannels_p, increment_p);}
 
-        casacore::Int firstChannel_p;
-        casacore::Int increment_p;
-        casacore::Int nChannels_p;
-        casacore::Int spectralWindow_p;
+        int firstChannel_p;
+        int increment_p;
+        int nChannels_p;
+        int spectralWindow_p;
     };
 
     typedef std::vector<Element> Elements;
@@ -222,15 +222,15 @@ public:
     FrequencySelectionUsingChannels () : FrequencySelection (ByChannel){}
     FrequencySelectionUsingChannels (const FrequencySelectionUsingChannels & other);
 
-    void add (casacore::Int spectralWindow, casacore::Int firstChannel, casacore::Int nChannels,
-              casacore::Int increment = 1);
+    void add (int spectralWindow, int firstChannel, int nChannels,
+              int increment = 1);
     void add (const casacore::MSSelection & msSelection, const casacore::MeasurementSet * ms);
     void applyRefinement (std::function <casacore::Slice (int, double, double)>) const;
     const_iterator begin () const;
     FrequencySelection * clone () const;
-    casacore::Bool empty () const;
+    bool empty () const;
     const_iterator end () const;
-    casacore::Int getNChannels (casacore::Int spectralWindowId) const;
+    int getNChannels (int spectralWindowId) const;
     set<int> getSelectedWindows () const;
     void refine (const FrequencySelectionUsingFrame & frequencySelection);
     bool refinementNeeded () const;
@@ -278,11 +278,11 @@ public:
 
     void add (const FrequencySelection & selection);
     FrequencySelections * clone () const;
-    void filterToSpectralWindow (casacore::Int spectralWindowId);
-    const FrequencySelection & get (casacore::Int msIndex) const;
-    casacore::Int getFrameOfReference () const;
-    casacore::Bool isSpectralWindowSelected (casacore::Int msIndex, casacore::Int spectralWindowId) const;
-    casacore::Int size () const;
+    void filterToSpectralWindow (int spectralWindowId);
+    const FrequencySelection & get (int msIndex) const;
+    int getFrameOfReference () const;
+    bool isSpectralWindowSelected (int msIndex, int spectralWindowId) const;
+    int size () const;
 
 //**********************************************************************
 // Internal methods below this line
@@ -291,10 +291,10 @@ public:
 
 private:
 
-    typedef std::set<std::pair<casacore::Int, casacore::Int> > SelectedWindows; // pair=(msIndex,spwId)
+    typedef std::set<std::pair<int, int> > SelectedWindows; // pair=(msIndex,spwId)
 
     const FrequencySelectionUsingChannels defaultSelection_p;
-    mutable casacore::Int filterWindow_p;
+    mutable int filterWindow_p;
     SelectedWindows selectedWindows_p;
 
     typedef std::vector<FrequencySelection *> Selections;

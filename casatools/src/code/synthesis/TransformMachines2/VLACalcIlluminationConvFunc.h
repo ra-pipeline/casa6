@@ -49,87 +49,87 @@ namespace casa{
   public:
 
     VLACalcIlluminationConvFunc();
-    VLACalcIlluminationConvFunc(casacore::Int n):
+    VLACalcIlluminationConvFunc(int n):
       IlluminationConvFunc(n),
       convFunc_p(),resolution(),pbRead_p(false),freq_p(0),lastPA(0),ap()
     {pbRead_p=false;};
     ~VLACalcIlluminationConvFunc() {delete ap.aperture;};
 
-    void setBandID(casacore::Int bandID) {ap.band=bandID;}
+    void setBandID(int bandID) {ap.band=bandID;}
     // void storeImg(casacore::String &fileName,casacore::ImageInterface<casacore::Complex>& img);
     // void storeImg(casacore::String &fileName,casacore::ImageInterface<casacore::Float>& img);
     // void store(casacore::String &fileName);
     void loadFromImage(casacore::String &fileName);
     void getIdealConvFunc(casacore::Array<casacore::Complex>& buf);
     //void ftAperture(casacore::TempImage<casacore::Complex>& uvgrid);
-    void ftAperture(casacore::ImageInterface<casacore::Complex>& uvgrid, casacore::Bool makeMueller);
-    void ftAperture(casacore::ImageInterface<casacore::Complex>& uvgrid, casacore::Int makeMuerller=0);
+    void ftAperture(casacore::ImageInterface<casacore::Complex>& uvgrid, bool makeMueller);
+    void ftAperture(casacore::ImageInterface<casacore::Complex>& uvgrid, int makeMuerller=0);
     void ftAperture() {ftAperture(convFunc_p); pbRead_p=true;};
     void storePB(casacore::String& fileName);
 
-    casacore::Bool pbReady() {return pbRead_p;}
+    bool pbReady() {return pbRead_p;}
 
     static casacore::CoordinateSystem makeUVCoords(const casacore::CoordinateSystem& imageCoordSys,
-				  const casacore::IPosition& shape, casacore::Double refFreq=-1.0);
+				  const casacore::IPosition& shape, double refFreq=-1.0);
     void regridAperture(casacore::CoordinateSystem& skyCS, 
 			casacore::IPosition& skyShape, 
 			casacore::TempImage<casacore::Complex>& uvGrid, 
 			//const VisBuffer2& vb,
-			casacore::Double& pa,
-			casacore::Bool doSquint=true,casacore::Int bandID=-1,casacore::Int muellerTerm=0 ,casacore::Double freqVal=-1.0);
+			double& pa,
+			bool doSquint=true,int bandID=-1,int muellerTerm=0 ,double freqVal=-1.0);
     void regridAperture(casacore::CoordinateSystem& skyCS,
 			casacore::IPosition& skyShape,
 			casacore::TempImage<casacore::Complex>& uvGrid,
 			const VisBuffer2 &vb,
-			const casacore::Vector<casacore::Float>& paList,
-			casacore::Bool doSquint, casacore::Int bandID);
+			const casacore::Vector<float>& paList,
+			bool doSquint, int bandID);
     void regridApertureEngine(ApertureCalcParams& ap,
-			      const casacore::Int& inStokes);
+			      const int& inStokes);
     void setApertureParams(ApertureCalcParams& ap,
-			   const casacore::Float& Freq, const casacore::Float& pa, 
-			   const casacore::Int& bandID,
+			   const float& Freq, const float& pa, 
+			   const int& bandID,
 			   const casacore::IPosition& skyShape,
-			   const casacore::Vector<casacore::Double>& uvIncr);
+			   const casacore::Vector<double>& uvIncr);
 
 
-    void applyPB(casacore::ImageInterface<casacore::Float>& pbImage, casacore::Double& pa,//const VisBuffer2& vb, 
-		 const casacore::Vector<casacore::Float>& paList, casacore::Int bandID, casacore::Bool doSquint=false);
-    void applyPB(casacore::ImageInterface<casacore::Float>& pbImage, casacore::Double& pa,//const VisBuffer2& vb, 
-		 casacore::Int bandID=-1, casacore::Bool doSquint=false, casacore::Double freqVal=-1.0);
-    void applyPB(casacore::ImageInterface<casacore::Complex>& pbImage, casacore::Double& pa,//const VisBuffer2& vb, 
-		 casacore::Bool doSquint=true,casacore::Int bandID=-1, casacore::Int muellerTerm=0, casacore::Double freqVal=-1.0);
-    void applyPBSq(casacore::ImageInterface<casacore::Float>& pbImage, casacore::Double& pa,//const VisBuffer2& vb, 
-		   const casacore::Vector<casacore::Float>& paList, casacore::Int bandID, casacore::Bool doSquint=false);
-    void applyPBSq(casacore::ImageInterface<casacore::Float>& pbImage, casacore::Double& pa,//const VisBuffer2& vb, 
-		   casacore::Int bandID=-1, casacore::Bool doSquint=false);
-    void applyPBSq(casacore::ImageInterface<casacore::Complex>& pbImage, casacore::Double& pa,//const VisBuffer2& vb, 
-		   casacore::Int bandID=-1,  casacore::Bool doSquint=true);
-    void makeFullJones(casacore::ImageInterface<casacore::Complex>& pbImage, const VisBuffer2& vb, casacore::Bool doSquint, 
-	       casacore::Int bandID, casacore::Double freqVal=-1.0);
+    void applyPB(casacore::ImageInterface<float>& pbImage, double& pa,//const VisBuffer2& vb, 
+		 const casacore::Vector<float>& paList, int bandID, bool doSquint=false);
+    void applyPB(casacore::ImageInterface<float>& pbImage, double& pa,//const VisBuffer2& vb, 
+		 int bandID=-1, bool doSquint=false, double freqVal=-1.0);
+    void applyPB(casacore::ImageInterface<casacore::Complex>& pbImage, double& pa,//const VisBuffer2& vb, 
+		 bool doSquint=true,int bandID=-1, int muellerTerm=0, double freqVal=-1.0);
+    void applyPBSq(casacore::ImageInterface<float>& pbImage, double& pa,//const VisBuffer2& vb, 
+		   const casacore::Vector<float>& paList, int bandID, bool doSquint=false);
+    void applyPBSq(casacore::ImageInterface<float>& pbImage, double& pa,//const VisBuffer2& vb, 
+		   int bandID=-1, bool doSquint=false);
+    void applyPBSq(casacore::ImageInterface<casacore::Complex>& pbImage, double& pa,//const VisBuffer2& vb, 
+		   int bandID=-1,  bool doSquint=true);
+    void makeFullJones(casacore::ImageInterface<casacore::Complex>& pbImage, const VisBuffer2& vb, bool doSquint, 
+	       int bandID, double freqVal=-1.0);
     void skyMuller(casacore::ImageInterface<casacore::Complex>& skyJones);
-    void skyMuller(casacore::ImageInterface<casacore::Complex>& skyJones, casacore::Int muellerTerm=0);
-    void skyMuller(casacore::Array<casacore::Complex>& skyJones, const casacore::IPosition& shape, const casacore::Int& inStokes);
+    void skyMuller(casacore::ImageInterface<casacore::Complex>& skyJones, int muellerTerm=0);
+    void skyMuller(casacore::Array<casacore::Complex>& skyJones, const casacore::IPosition& shape, const int& inStokes);
 
-    casacore::Bool findSupport(casacore::Array<casacore::Complex>& /*func*/, casacore::Float& /*threshold*/,casacore::Int& /*origin*/, casacore::Int& /*R*/)
+    bool findSupport(casacore::Array<casacore::Complex>& /*func*/, float& /*threshold*/,int& /*origin*/, int& /*R*/)
     {throw(casacore::AipsError("VLACalcIlluminationConvFunc::findSupport() not implemented"));};
-    virtual casacore::Bool makeAverageResponse(const VisBuffer2& /*vb*/,
+    virtual bool makeAverageResponse(const VisBuffer2& /*vb*/,
 				     const casacore::ImageInterface<casacore::Complex>& /*image*/,
 				     //				     casacore::TempImage<casacore::Float>& theavgPB,
-				     casacore::ImageInterface<casacore::Float>& /*theavgPB*/,
-				     casacore::Bool /*reset*/=true)
+				     casacore::ImageInterface<float>& /*theavgPB*/,
+				     bool /*reset*/=true)
     {throw(casacore::AipsError("VLACalc::makeAverageRes() called"));};
 
 
   private:
     
-    void fillPB(casacore::ImageInterface<casacore::Complex>& inImg, casacore::ImageInterface<casacore::Float>& outImg, casacore::Bool Square=false);
-    void fillPB(casacore::ImageInterface<casacore::Complex>& inImg, casacore::ImageInterface<casacore::Complex>& outImg, casacore::Bool Square=false);
+    void fillPB(casacore::ImageInterface<casacore::Complex>& inImg, casacore::ImageInterface<float>& outImg, bool Square=false);
+    void fillPB(casacore::ImageInterface<casacore::Complex>& inImg, casacore::ImageInterface<casacore::Complex>& outImg, bool Square=false);
 
     casacore::TempImage<casacore::Complex> convFunc_p;
     //    casacore::TempImage<casacore::Float> reAperture_p, imAperture_p;
-    casacore::Vector<casacore::Double> resolution;
-    casacore::Bool pbRead_p;
-    casacore::Float freq_p,lastPA;
+    casacore::Vector<double> resolution;
+    bool pbRead_p;
+    float freq_p,lastPA;
     ApertureCalcParams ap;
   };
   };

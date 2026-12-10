@@ -78,18 +78,18 @@ namespace casa{
 
   CoordinateSystem VLACalcIlluminationConvFunc::makeUVCoords(CoordinateSystem& imageCoordSys,
 							     IPosition& shape,
-							     Double /*refFreq*/)
+							     double /*refFreq*/)
   {
     CoordinateSystem FTCoords = imageCoordSys;
-    Int dirIndex=FTCoords.findCoordinate(Coordinate::LINEAR);
+    int dirIndex=FTCoords.findCoordinate(Coordinate::LINEAR);
 
     // If LINEAR axis is found, assume that the coordsys is alread in FT domain
     if (dirIndex >= 0) return FTCoords; 
 
     dirIndex=FTCoords.findCoordinate(Coordinate::DIRECTION);
     DirectionCoordinate dc=imageCoordSys.directionCoordinate(dirIndex);
-    Vector<Bool> axes(2); axes=true;
-    Vector<Int> dirShape(2); dirShape(0)=shape(0);dirShape(1)=shape(1);
+    Vector<bool> axes(2); axes=true;
+    Vector<int> dirShape(2); dirShape(0)=shape(0);dirShape(1)=shape(1);
     Coordinate* FTdc=dc.makeFourierCoordinate(axes,dirShape);
     // if (refFreq > 0)
     //   {
@@ -112,11 +112,11 @@ namespace casa{
   //----------------------------------------------------------------------
   // Write PB to the pbImage
   //
-  void VLACalcIlluminationConvFunc::applyPB(ImageInterface<Float>& /*pbImage*/,
+  void VLACalcIlluminationConvFunc::applyPB(ImageInterface<float>& /*pbImage*/,
 					    //const VisBuffer& vb, 
-					    Double& /*pa*/,
-					    const Vector<Float>& /*paList*/, 
-					    Int /*bandID*/, Bool /*doSquint*/)
+					    double& /*pa*/,
+					    const Vector<float>& /*paList*/, 
+					    int /*bandID*/, bool /*doSquint*/)
   {
     throw(AipsError("applyPB(paList) called!"));
     // CoordinateSystem skyCS(pbImage.coordinates());
@@ -128,11 +128,11 @@ namespace casa{
 
     // fillPB(*(ap.aperture),pbImage);
   }
-  void VLACalcIlluminationConvFunc::applyPB(ImageInterface<Float>& pbImage,
+  void VLACalcIlluminationConvFunc::applyPB(ImageInterface<float>& pbImage,
 					    //const VisBuffer& vb, 
-					    Double& pa,
-					    Int bandID,
-					    Bool doSquint, Double freqVal)
+					    double& pa,
+					    int bandID,
+					    bool doSquint, double freqVal)
   {
     CoordinateSystem skyCS(pbImage.coordinates());
     IPosition skyShape(pbImage.shape());
@@ -145,8 +145,8 @@ namespace casa{
   }
   void VLACalcIlluminationConvFunc::applyPB(ImageInterface<Complex>& pbImage, 
 					    //const VisBuffer& vb,
-					    Double& pa,
-					    Bool doSquint, Int bandID,Int muellerTerm, Double freqVal)
+					    double& pa,
+					    bool doSquint, int bandID,int muellerTerm, double freqVal)
   {
     CoordinateSystem skyCS(pbImage.coordinates());
     IPosition skyShape(pbImage.shape()); 
@@ -157,7 +157,7 @@ namespace casa{
 
     if (maximumCacheSize() > 0) uvGrid.setMaximumCacheSize(maximumCacheSize());
     //    regridAperture(skyCS, skyShape, uvGrid, vb, true, bandID);
-    Int index= skyCS.findCoordinate(Coordinate::SPECTRAL);
+    int index= skyCS.findCoordinate(Coordinate::SPECTRAL);
     SpectralCoordinate spCS = skyCS.spectralCoordinate(index);
 //    cout<<"Ref Freq for sky jones is :"<<spCS.referenceValue()(0);
     // index=skyCS.findCoordinate(Coordinate::DIRECTION);
@@ -179,12 +179,12 @@ namespace casa{
   //--------------------------------------------------------------------------
   // Write PB^2 to the pbImage
   //
-  void VLACalcIlluminationConvFunc::applyPBSq(ImageInterface<Float>& /*pbImage*/,
+  void VLACalcIlluminationConvFunc::applyPBSq(ImageInterface<float>& /*pbImage*/,
 					      //const VisBuffer& vb, 
-					      Double& /*pa*/,
-					      const Vector<Float>& /*paList*/, 
-					      Int /*bandID*/,
-					      Bool /*doSquint*/)
+					      double& /*pa*/,
+					      const Vector<float>& /*paList*/, 
+					      int /*bandID*/,
+					      bool /*doSquint*/)
   {
     throw(AipsError("applyPBSq(paList) called!"));
     // CoordinateSystem skyCS(pbImage.coordinates());
@@ -196,11 +196,11 @@ namespace casa{
 
     // fillPB(*(ap.aperture),pbImage, true);
   }
-  void VLACalcIlluminationConvFunc::applyPBSq(ImageInterface<Float>& pbImage,
+  void VLACalcIlluminationConvFunc::applyPBSq(ImageInterface<float>& pbImage,
 					      //const VisBuffer& vb, 
-					      Double& pa,
-					      Int bandID,
-					      Bool doSquint)
+					      double& pa,
+					      int bandID,
+					      bool doSquint)
   {
     CoordinateSystem skyCS(pbImage.coordinates());
     IPosition skyShape(pbImage.shape());
@@ -213,9 +213,9 @@ namespace casa{
   }
   void VLACalcIlluminationConvFunc::applyPBSq(ImageInterface<Complex>& pbImage, 
 					      //const VisBuffer& vb, 
-					      Double& pa,
-					      Int bandID,
-					      Bool doSquint)
+					      double& pa,
+					      int bandID,
+					      bool doSquint)
   {
     CoordinateSystem skyCS(pbImage.coordinates());
     IPosition skyShape(pbImage.shape());
@@ -230,13 +230,13 @@ namespace casa{
   //--------------------------------------------------------------------------
   //
   void VLACalcIlluminationConvFunc::setApertureParams(ApertureCalcParams& ap,
-						      const Float& Freq, const Float& pa, 
-						      const Int& bandID,
-						      const Int& /*inStokes*/,
+						      const float& Freq, const float& pa, 
+						      const int& bandID,
+						      const int& /*inStokes*/,
 						      const IPosition& skyShape,
-						      const Vector<Double>& uvIncr)
+						      const Vector<double>& uvIncr)
   {
-    Double Lambda = C::c/Freq;
+    double Lambda = C::c/Freq;
     
     ap.pa=pa;
     ap.band = bandID;
@@ -259,7 +259,7 @@ namespace casa{
   //--------------------------------------------------------------------------
   //
   void VLACalcIlluminationConvFunc::regridApertureEngine(ApertureCalcParams& ap,
-							 const Int& /*inStokes*/)
+							 const int& /*inStokes*/)
   {
     IPosition apertureShape(ap.aperture->shape());
     apertureShape(0) = ap.nx;  apertureShape(1) = ap.ny;
@@ -280,18 +280,18 @@ namespace casa{
 						   IPosition& skyShape,
 						   TempImage<Complex>& /*uvGrid*/,
 						   //const VisBuffer& vb,
-						   Double& pa,
-						   Bool doSquint, Int bandID,Int muellerTerm ,Double freqVal)
+						   double& pa,
+						   bool doSquint, int bandID,int muellerTerm ,double freqVal)
   {
     LogIO logIO(LogOrigin("VLACalcIlluminationConvFunc","regrid"));
     CoordinateSystem skyCoords(skyCS);
 
-    Int index;
+    int index;
     //UNUSED: Double timeValue = getCurrentTimeStamp(vb);
     AlwaysAssert(bandID>=-1, AipsError);
     if (bandID != -1) ap.band = bandID;
     //Float pa = getPA(vb);
-    Float Freq, freqHi;
+    float Freq, freqHi;
 
     if (lastPA == pa)
       {
@@ -313,7 +313,7 @@ namespace casa{
 	// Vector<Double> chanFreq = vb.frequency();
 	index = skyCS.findCoordinate(Coordinate::SPECTRAL);
 	SpectralCoordinate SpC = skyCS.spectralCoordinate(index);
-	Vector<Double> refVal = SpC.referenceValue();
+	Vector<double> refVal = SpC.referenceValue();
 	
 	// freqHi = max(chanFreq);
 	freqHi = refVal[0];
@@ -327,11 +327,11 @@ namespace casa{
 
     index = uvCoords.findCoordinate(Coordinate::LINEAR);
     LinearCoordinate lc=uvCoords.linearCoordinate(index);
-    Vector<Double> uvIncr = lc.increment();
+    Vector<double> uvIncr = lc.increment();
     //Double Lambda = C::c/freqHi;
     
     index = uvCoords.findCoordinate(Coordinate::STOKES);
-    Int inStokes = uvCoords.stokesCoordinate(index).stokes()(0);
+    int inStokes = uvCoords.stokesCoordinate(index).stokes()(0);
     
     //Vector<Int> intSkyShape=skyShape.asVector();
     setApertureParams(ap, Freq, pa, bandID, inStokes,
@@ -367,7 +367,7 @@ namespace casa{
 		  PolnRIndex(0)=PolnLIndex(0)=tndx(0);
 		  PolnRIndex(1)=PolnLIndex(1)=tndx(1);
 		  Complex val, Rval /*, Lval*/;
-		  Float phase;
+		  float phase;
 		  val = ap.aperture->getAt(tndx);
 		  Rval = ap.aperture->getAt(PolnRIndex);
 		  //Lval = ap.aperture->getAt(PolnLIndex);
@@ -387,7 +387,7 @@ namespace casa{
     // poln(1) = Stokes::RL;
     // poln(2) = Stokes::LR;
     // poln(3) = Stokes::LL;
-    Vector<Int> poln(1); poln(0)=inStokes;
+    Vector<int> poln(1); poln(0)=inStokes;
     StokesCoordinate polnCoord(poln);
     SpectralCoordinate spectralCoord(MFrequency::TOPO,Freq,1.0,0.0);
     //    uvCoords.addCoordinate(dirCoord);
@@ -418,19 +418,19 @@ namespace casa{
 						   IPosition& skyShape,
 						   TempImage<Complex>& uvGrid,
 						   const VisBuffer &vb,
-						   const Vector<Float>& paList,
-						   Bool doSquint, Int bandID)
+						   const Vector<float>& paList,
+						   bool doSquint, int bandID)
   {
     CoordinateSystem skyCoords(skyCS);
     
-    Float pa, Freq;
+    float pa, Freq;
     if (bandID != -1) ap.band = bandID;
     AlwaysAssert(ap.band>=-1, AipsError);
-    Vector<Double> chanFreq = vb.frequency();
+    Vector<double> chanFreq = vb.frequency();
     
     const MSSpWindowColumns& spwCol = vb.msColumns().spectralWindow();
-    ArrayColumn<Double> chanfreq = spwCol.chanFreq();
-    ScalarColumn<Double> reffreq = spwCol.refFrequency();
+    ArrayColumn<double> chanfreq = spwCol.chanFreq();
+    ScalarColumn<double> reffreq = spwCol.refFrequency();
     //    Freq = sum(chanFreq)/chanFreq.nelements();
     
     Freq = max(chanfreq.getColumn());
@@ -438,10 +438,10 @@ namespace casa{
     CoordinateSystem uvCoords = makeUVCoords(skyCoords,imsize,Freq);
     uvGrid.setCoordinateInfo(uvCoords);
     
-    Int index = uvCoords.findCoordinate(Coordinate::LINEAR);
+    int index = uvCoords.findCoordinate(Coordinate::LINEAR);
     LinearCoordinate lc=uvCoords.linearCoordinate(index);
-    Vector<Double> incr = lc.increment();
-    Double Lambda = C::c/Freq;
+    Vector<double> incr = lc.increment();
+    double Lambda = C::c/Freq;
     ap.freq = Freq/1E9;
     
     ap.nx = skyShape(0); ap.ny = skyShape(1);
@@ -466,7 +466,7 @@ namespace casa{
     //
     // Accumulate apertures for a list of PA
     //
-    for(uInt ipa=0;ipa<paList.nelements();ipa++)
+    for(unsigned int ipa=0;ipa<paList.nelements();ipa++)
       {
 	pa = paList[ipa];
 	
@@ -502,7 +502,7 @@ namespace casa{
 		      PolnRIndex(0)=PolnLIndex(0)=tndx(0);
 		      PolnRIndex(1)=PolnLIndex(1)=tndx(1);
 		      Complex val, Rval, Lval;
-		      Float phase;
+		      float phase;
 		      val = ap.aperture->getAt(tndx);
 		      Rval = ap.aperture->getAt(PolnRIndex);
 		      Lval = ap.aperture->getAt(PolnLIndex);
@@ -519,7 +519,7 @@ namespace casa{
       }
     (ap.aperture)->copyData(tmpAperture);
     tmpAperture.resize(IPosition(1,1));//Release temp. store.
-    Vector<Int> poln(4);
+    Vector<int> poln(4);
     poln(0) = Stokes::RR;
     poln(1) = Stokes::RL;
     poln(2) = Stokes::LR;
@@ -550,13 +550,13 @@ namespace casa{
   
   void VLACalcIlluminationConvFunc::fillPB(ImageInterface<Complex>& inImg,
 					   ImageInterface<Complex>& outImg,
-					   Bool Square)
+					   bool Square)
   {
     IPosition imsize(outImg.shape());
     IPosition ndx(outImg.shape());
     IPosition inShape(inImg.shape()),inNdx;
-    Vector<Int> inStokes,outStokes;
-    Int index,s,index1;
+    Vector<int> inStokes,outStokes;
+    int index,s,index1;
     
     // Timer tim;
     // tim.mark();
@@ -598,15 +598,15 @@ namespace casa{
   }
   
   void VLACalcIlluminationConvFunc::fillPB(ImageInterface<Complex>& inImg,
-					   ImageInterface<Float>& outImg,
-					   Bool Square)
+					   ImageInterface<float>& outImg,
+					   bool Square)
   {
     IPosition imsize(outImg.shape());
     IPosition ndx(outImg.shape());
     IPosition inShape(inImg.shape()),inNdx;
     
-    Vector<Int> inStokes,outStokes;
-    Int index,s;
+    Vector<int> inStokes,outStokes;
+    int index,s;
     
     // Timer tim;
     // tim.mark();
@@ -697,7 +697,7 @@ namespace casa{
   */
   
 //  void VLACalcIlluminationConvFunc::ftAperture(TempImage<Complex>& uvgrid, Bool makeMueller)
-  void VLACalcIlluminationConvFunc::ftAperture(ImageInterface<Complex>& uvgrid, Int muellerTerm)
+  void VLACalcIlluminationConvFunc::ftAperture(ImageInterface<Complex>& uvgrid, int muellerTerm)
   {
     //
     // Make SkyJones
@@ -724,7 +724,7 @@ namespace casa{
     // Now make SkyMuller
     //
     //skyMuller(uvgrid);
-    Int tempmueller=-1; // Set to -1 to use sanjay's code which pass the regressions.
+    int tempmueller=-1; // Set to -1 to use sanjay's code which pass the regressions.
     tempmueller=0;    // Full-pol. imaging is requested, use PJ's code.  Else use SB's.
 
     //if (uvgrid.shape()(3) > 2) tempmueller=0;
@@ -742,11 +742,11 @@ namespace casa{
   
   void VLACalcIlluminationConvFunc::skyMuller(Array<Complex>& buf,
 					      const IPosition& shape,
-					      const Int& inStokes)
+					      const int& inStokes)
   {
     Array<Complex> tmp;
     IPosition t(4,0,0,0,0),n0(4,0,0,0,0),n1(4,0,0,0,0);
-    Float peak;
+    float peak;
     peak=0;
     for(t(2)=0;t(2)<shape(2);t(2)++)
       for(t(1)=0;t(1)<shape(1);t(1)++)
@@ -815,10 +815,10 @@ namespace casa{
 //    skyJones.put(buf);
 //  }
 
-  void VLACalcIlluminationConvFunc::skyMuller(ImageInterface<Complex>& skyJones, Int muellerTerm)
+  void VLACalcIlluminationConvFunc::skyMuller(ImageInterface<Complex>& skyJones, int muellerTerm)
   {
-    Int index = skyJones.coordinates().findCoordinate(Coordinate::STOKES);
-    Int inStokes = skyJones.coordinates().stokesCoordinate(index).stokes()(0);
+    int index = skyJones.coordinates().findCoordinate(Coordinate::STOKES);
+    int inStokes = skyJones.coordinates().stokesCoordinate(index).stokes()(0);
     Array<Complex> buf=skyJones.get(),tmp;
     IPosition shape=skyJones.shape();
     if(muellerTerm == -1)
@@ -859,8 +859,8 @@ namespace casa{
 //    exit(0);
 //    skyMuller(buf,shape, inStokes);
 
-    Float Normalizesq,pqscale=100.0;
-    Int midx,midy;
+    float Normalizesq,pqscale=100.0;
+    int midx,midy;
     Normalizesq=0;
     midx = shape(0)/2; // This gives the central pixel(not the peak) of RR and LL.
     midy = shape(1)/2; // This normalization scheme was tested to be correct in the python code.
@@ -1018,9 +1018,9 @@ namespace casa{
   
   void VLACalcIlluminationConvFunc::makeFullJones(ImageInterface<Complex>& /*pbImage*/, 
 						  const VisBuffer& /*vb*/, 
-						  Bool /*doSquint*/,
-						  Int /*bandID*/, 
-						  Double /*freqVal*/) 
+						  bool /*doSquint*/,
+						  int /*bandID*/, 
+						  double /*freqVal*/) 
   {}
 
   

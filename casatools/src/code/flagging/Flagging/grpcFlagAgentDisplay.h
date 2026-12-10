@@ -39,7 +39,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         // GUI parameters
         std::string userChoice_p;
         std::string userFixA1_p, userFixA2_p;
-        casacore::Int skipScan_p, skipSpw_p, skipField_p;
+        int skipScan_p, skipSpw_p, skipField_p;
 
         std::string antenna1_p;
         std::string antenna2_p;
@@ -83,11 +83,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     class FlagAgentDisplay : public FlagAgentBase {
     public:
       
-        FlagAgentDisplay(FlagDataHandler *dh, casacore::Record config, casacore::Bool writePrivateFlagCube = false);
+        FlagAgentDisplay(FlagDataHandler *dh, casacore::Record config, bool writePrivateFlagCube = false);
         ~FlagAgentDisplay();
 
         // Make plots and either display or write to a file
-        casacore::Bool displayReports(FlagReport &combinedReport);
+        bool displayReports(FlagReport &combinedReport);
     
         // Get a report/summary
         FlagReport getReport();
@@ -133,7 +133,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                      std::string symbol, int symbol_size, int dot_size );
 
         // Compute flags for a given (time,freq) map
-        bool computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer, VisMapper &visibilities,FlagMapper &flag,casacore::Int antenna1,casacore::Int antenna2,std::vector<casacore::uInt> &rows);
+        bool computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer, VisMapper &visibilities,FlagMapper &flag,int antenna1,int antenna2,std::vector<unsigned int> &rows);
 
         void preProcessBuffer(const vi::VisBuffer2 &visBuffer);
     
@@ -147,22 +147,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
         static constexpr int TIMEOUT = 80000;
     
-        casacore::Bool setDataLayout();
-        casacore::Bool setReportLayout();
-        casacore::Bool buildDataPlotWindow();
-        casacore::Bool buildReportPlotWindow();
+        bool setDataLayout();
+        bool setReportLayout();
+        bool buildDataPlotWindow();
+        bool buildReportPlotWindow();
 
 
         void getChunkInfo(const vi::VisBuffer2 &visBuffer);
-        casacore::Bool skipBaseline(std::pair<casacore::Int,casacore::Int> antennaPair);
+        bool skipBaseline(std::pair<int,int> antennaPair);
  
         void getUserInput();
         void getReportUserInput();
     
-        void DisplayRaster(casacore::Int xdim, casacore::Int ydim, casacore::Vector<casacore::Float> &data, int frame);
-        void DisplayLine(casacore::Int xdim, casacore::Vector<casacore::Double> &xdata, casacore::Vector<casacore::Float> &ydata, casacore::String label, casacore::String color, casacore::Bool hold, int frame);
-        void DisplayScatter(casacore::Int xdim, casacore::Vector<casacore::Double> &xdata, casacore::Vector<casacore::Float> &ydata, casacore::String label, casacore::String color, casacore::Bool hold, int frame);
-        void DisplayLineScatterError(std::shared_ptr<plotter_t> plotter, casacore::String &plottype, casacore::Vector<casacore::Float> &xdata, casacore::Vector<casacore::Float> &ydata, casacore::String &errortype, casacore::Vector<casacore::Float> &error, casacore::String label, casacore::String color, int frame);
+        void DisplayRaster(int xdim, int ydim, casacore::Vector<float> &data, int frame);
+        void DisplayLine(int xdim, casacore::Vector<double> &xdata, casacore::Vector<float> &ydata, casacore::String label, casacore::String color, bool hold, int frame);
+        void DisplayScatter(int xdim, casacore::Vector<double> &xdata, casacore::Vector<float> &ydata, casacore::String label, casacore::String color, bool hold, int frame);
+        void DisplayLineScatterError(std::shared_ptr<plotter_t> plotter, casacore::String &plottype, casacore::Vector<float> &xdata, casacore::Vector<float> &ydata, casacore::String &errortype, casacore::Vector<float> &error, casacore::String label, casacore::String color, int frame);
 
         // Plotter members
         std::shared_ptr<grpcFlagAgentState> gui_state;
@@ -171,22 +171,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         bool active( ) const { return (dataplotter_p && dataplotter_p->active( )) || (reportplotter_p && reportplotter_p->active( )); }
 
         // Control parameters
-        casacore::Bool pause_p;
+        bool pause_p;
 
         // visBuffer state variables
-        casacore::Int fieldId_p;
+        int fieldId_p;
         casacore::String fieldName_p;
-        casacore::Int scanStart_p;
-        casacore::Int scanEnd_p;
-        casacore::Int spwId_p;
-        casacore::uInt nPolarizations_p;
-        casacore::Vector<casacore::Double> freqList_p;
+        int scanStart_p;
+        int scanEnd_p;
+        int spwId_p;
+        unsigned int nPolarizations_p;
+        casacore::Vector<double> freqList_p;
 
-        casacore::Bool dataDisplay_p, reportDisplay_p; // show per chunk plots and/or end-of-casacore::MS plots
+        bool dataDisplay_p, reportDisplay_p; // show per chunk plots and/or end-of-casacore::MS plots
         casacore::String reportFormat_p;
-        casacore::Bool stopAndExit_p;
+        bool stopAndExit_p;
         // casacore::Bool reportReturn_p;
-        casacore::Bool showBandpass_p;
+        bool showBandpass_p;
 
         std::vector<int> panels_p;
         std::vector<int> report_panels_p;

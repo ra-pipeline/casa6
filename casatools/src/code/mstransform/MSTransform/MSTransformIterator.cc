@@ -98,10 +98,10 @@ void MSTransformIterator::originChunks ()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Bool MSTransformIterator::moreChunks () const
+bool MSTransformIterator::moreChunks () const
 {
 	buffer_p->resetState();
-	Bool res = getVii()->moreChunks();
+	bool res = getVii()->moreChunks();
 	return res;
 }
 
@@ -129,10 +129,10 @@ void MSTransformIterator::origin ()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Bool MSTransformIterator::more () const
+bool MSTransformIterator::more () const
 {
 	buffer_p->resetState();
-	Bool res = getVii()->more();
+	bool res = getVii()->more();
 	if (res)
 	{
 		manager_p->setupBufferTransformations(manager_p->getVisBuffer());
@@ -154,7 +154,7 @@ void MSTransformIterator::next ()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformIterator::writeFlag (const Cube<Bool> & flag)
+void MSTransformIterator::writeFlag (const Cube<bool> & flag)
 {
 	// Get transformed shape
 	IPosition transformedShape = manager_p->getShape();
@@ -173,7 +173,7 @@ void MSTransformIterator::writeFlag (const Cube<Bool> & flag)
 	// Expand channel dimension
 	if (manager_p->channelAverage_p)
 	{
-		Cube<Bool> expandedFlagCube;
+		Cube<bool> expandedFlagCube;
 		propagateChanAvgFlags(flag,expandedFlagCube);
 		manager_p->getVisIter()->writeFlag(expandedFlagCube);
 
@@ -182,7 +182,7 @@ void MSTransformIterator::writeFlag (const Cube<Bool> & flag)
 		{
 			// Calculate output FLAG_ROW based on expanded flagCube
 			// Because we have to take into account also the dropped channels
-			Vector<Bool> flagRow;
+			Vector<bool> flagRow;
 			TransformingVi2::calculateFlagRowFromFlagCube(expandedFlagCube,flagRow);
 			manager_p->getVisIter()->writeFlagRow(flagRow);
 		}
@@ -195,7 +195,7 @@ void MSTransformIterator::writeFlag (const Cube<Bool> & flag)
 		if (not manager_p->timeAverage_p)
 		{
 			// In this case we can use the input flag directly
-			Vector<Bool> flagRow;
+			Vector<bool> flagRow;
 			TransformingVi2::calculateFlagRowFromFlagCube(flag,flagRow);
 			manager_p->getVisIter()->writeFlagRow(flagRow);
 		}
@@ -207,7 +207,7 @@ void MSTransformIterator::writeFlag (const Cube<Bool> & flag)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformIterator::writeFlagRow (const Vector<Bool> & rowflags)
+void MSTransformIterator::writeFlagRow (const Vector<bool> & rowflags)
 {
 
 	// Check that user is providing a row flag vector with the right number of elements
@@ -228,8 +228,8 @@ void MSTransformIterator::writeFlagRow (const Vector<Bool> & rowflags)
 	{
 		// To implement the FLAG_ROW convention we have to produce a flag cube flagged
 		// in the planes corresponding to the he rows that have FLAG_ROW set to true
-		Cube<Bool> flagCube;
-		Bool flagCubeModified = false;
+		Cube<bool> flagCube;
+		bool flagCubeModified = false;
 		flagCube = buffer_p->flagCube(); // Copy flags from input buffer
 		for (size_t row_i =0;row_i<rowflags.size();row_i++)
 		{
@@ -242,7 +242,7 @@ void MSTransformIterator::writeFlagRow (const Vector<Bool> & rowflags)
 
 		if (flagCubeModified)
 		{
-			Cube<Bool> expandedFlagCube;
+			Cube<bool> expandedFlagCube;
 			propagateChanAvgFlags(flagCube,expandedFlagCube);
 			manager_p->getVisIter()->writeFlag(expandedFlagCube);
 		}
@@ -254,7 +254,7 @@ void MSTransformIterator::writeFlagRow (const Vector<Bool> & rowflags)
 // -----------------------------------------------------------------------
 // Utility method to propagate the flags for the channel average case
 // -----------------------------------------------------------------------
-void MSTransformIterator::propagateChanAvgFlags (const Cube<Bool> &avgFlagCube, Cube<Bool> &expandedFlagCube)
+void MSTransformIterator::propagateChanAvgFlags (const Cube<bool> &avgFlagCube, Cube<bool> &expandedFlagCube)
 {
 	// Get original shape
 	IPosition inputShape = manager_p->getVisBuffer()->getShape();
@@ -270,11 +270,11 @@ void MSTransformIterator::propagateChanAvgFlags (const Cube<Bool> &avgFlagCube, 
 	expandedFlagCube = manager_p->getVisBuffer()->flagCube();
 
 	// Map input-output channel
-	uInt binCounts = 0;
-	uInt transformedIndex = 0;
-	Vector<uInt> inputOutputChan(nChan);
-	uInt spw = manager_p->getVisBuffer()->spectralWindows()[0];
-	uInt chanbin = manager_p->freqbinMap_p[spw];
+	unsigned int binCounts = 0;
+	unsigned int transformedIndex = 0;
+	Vector<unsigned int> inputOutputChan(nChan);
+	unsigned int spw = manager_p->getVisBuffer()->spectralWindows()[0];
+	unsigned int chanbin = manager_p->freqbinMap_p[spw];
 	for (size_t chan_i =0;chan_i<nChan;chan_i++)
 	{
 		binCounts += 1;
@@ -289,7 +289,7 @@ void MSTransformIterator::propagateChanAvgFlags (const Cube<Bool> &avgFlagCube, 
 	}
 
 	// Propagate chan-avg flags
-	uInt outChan;
+	unsigned int outChan;
 	for (size_t row_i =0;row_i<nRows;row_i++)
 	{
 		for (size_t chan_i =0;chan_i<nChan;chan_i++)

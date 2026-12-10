@@ -190,7 +190,7 @@ private:
 
   bool prepare_for_process(string const& in_column_name,
                            string const& out_ms_name,
-                           casacore::Block<casacore::Int> const& sortColumns,
+                           casacore::Block<int> const& sortColumns,
                            bool const addDefaultSortCols = false);
   void finalize_process();
 
@@ -199,7 +199,7 @@ private:
   bool set_column(casacore::MSMainEnums::PredefinedColumns const& in,
                   casacore::MSMainEnums::PredefinedColumns& out);
   // Convert a casacore::Complex casacore::Array to casacore::Float Array
-  void convertArrayC2F(casacore::Array<casacore::Float>& from,
+  void convertArrayC2F(casacore::Array<float>& from,
                        casacore::Array<casacore::Complex> const& to);
   // Split a string with given delimiter
   std::vector<string> split_string(string const& s,
@@ -220,10 +220,10 @@ private:
      [out] nchan_set: a vector of length spw.size() initilazed by false
    */
   void parse_spw(string const& in_spw,
-                 casacore::Vector<casacore::Int>& spw,
-                 casacore::Matrix<casacore::Int>& chan,
+                 casacore::Vector<int>& spw,
+                 casacore::Matrix<int>& chan,
                  casacore::Vector<size_t>& nchan,
-                 casacore::Vector<casacore::Vector<casacore::Bool> >& mask,
+                 casacore::Vector<casacore::Vector<bool> >& mask,
                  casacore::Vector<bool>& nchan_set);
   /* Go through chunk and set valudes to nchan and mask selection
      vectors of the SPW if not already done.
@@ -247,21 +247,21 @@ private:
     [out] new_nchan: returns true if this is the first time finding
                      SPWs with the same number of channels.
    */
-  void get_nchan_and_mask(casacore::Vector<casacore::Int> const &rec_spw,
-                          casacore::Vector<casacore::Int> const &data_spw,
-                          casacore::Matrix<casacore::Int> const &rec_chan,
+  void get_nchan_and_mask(casacore::Vector<int> const &rec_spw,
+                          casacore::Vector<int> const &data_spw,
+                          casacore::Matrix<int> const &rec_chan,
                           size_t const num_chan,
                           casacore::Vector<size_t>& nchan,
-                          casacore::Vector<casacore::Vector<casacore::Bool> >& mask,
+                          casacore::Vector<casacore::Vector<bool> >& mask,
                           casacore::Vector<bool>& nchan_set,
                           bool& new_nchan);
-  void get_mask_from_rec(casacore::Int spwid,
-                         casacore::Matrix<casacore::Int> const &rec_chan,
-                         casacore::Vector<casacore::Bool> &mask,
+  void get_mask_from_rec(int spwid,
+                         casacore::Matrix<int> const &rec_chan,
+                         casacore::Vector<bool> &mask,
                          bool initialize = true);
   void get_masklist_from_mask(size_t const num_chan,
                               bool const* mask,
-                              casacore::Vector<casacore::uInt>& masklist);
+                              casacore::Vector<unsigned int>& masklist);
   // Create a set of baseline contexts (if necessary)
   void get_baseline_context(size_t const bltype,
                             uint16_t order,
@@ -345,7 +345,7 @@ private:
   void interpolate_constant(int const num_chan,
                             float const *in_spec,
                             bool const *in_mask,
-                            casacore::Vector<casacore::Float> &spec);
+                            casacore::Vector<float> &spec);
   void merge_wavenumbers(std::vector<int> const& blparam_eff_base,
                          std::vector<int> const& blparam_fft,
                          std::vector<int> const& blparam_exclude,
@@ -400,13 +400,13 @@ private:
   /// casacore::MS handling functions ///
   /////////////////////////////
   // retrieve a spectrum at the row and plane (polarization) from data cube
-  void get_spectrum_from_cube(casacore::Cube<casacore::Float>& data_cube,
+  void get_spectrum_from_cube(casacore::Cube<float>& data_cube,
                               size_t const row,
                               size_t const plane,
                               size_t const num_data,
                               float out_data[/*num_data*/]);
   // set a spectrum at the row and plane (polarization) to data cube
-  void set_spectrum_to_cube(casacore::Cube<casacore::Float>& data_cube,
+  void set_spectrum_to_cube(casacore::Cube<float>& data_cube,
                             size_t const row,
                             size_t const plane,
                             size_t const num_data,
@@ -414,32 +414,32 @@ private:
   // get data cube (npol*nchan*nvirow) in in_column_ from visbuffer
   // and convert it to float cube
   void get_data_cube_float(vi::VisBuffer2 const& vb,
-                           casacore::Cube<casacore::Float>& data_cube);
+                           casacore::Cube<float>& data_cube);
   // get weight matrix (npol*nvirow) from visbuffer
   void get_weight_matrix(vi::VisBuffer2 const& vb,
-                         casacore::Matrix<casacore::Float>& weight_matrix);
+                         casacore::Matrix<float>& weight_matrix);
   // set a weight at the row and plane (polarization) to weight matrix
-  void set_weight_to_matrix(casacore::Matrix<casacore::Float>& weight_matrix,
+  void set_weight_to_matrix(casacore::Matrix<float>& weight_matrix,
                             size_t const row,
                             size_t const plane,
                             float in_weight);
   // get flag cube (npol*nchan*nvirow) from visbuffer
   void get_flag_cube(vi::VisBuffer2 const& vb,
-                     casacore::Cube<casacore::Bool>& flag_cube);
+                     casacore::Cube<bool>& flag_cube);
   // retrieve a flag at the row and plane (polarization) from flag cube
-  void get_flag_from_cube(casacore::Cube<casacore::Bool>& flag_cube,
+  void get_flag_from_cube(casacore::Cube<bool>& flag_cube,
                           size_t const row,
                           size_t const plane,
                           size_t const num_flag,
                           bool out_flag[/*num_flag*/]);
   // set a flag at the row and plane (polarization) to flag cube
-  void set_flag_to_cube(casacore::Cube<casacore::Bool> &flag_cube,
+  void set_flag_to_cube(casacore::Cube<bool> &flag_cube,
                         size_t const row,
                         size_t const plane,
                         size_t const num_flag,
                         bool in_flag[/*num_data*/]);
   // flag all channels in a supectrum in cube at the row and plane (polarization)
-  void flag_spectrum_in_cube(casacore::Cube<casacore::Bool> &flag_cube,
+  void flag_spectrum_in_cube(casacore::Cube<bool> &flag_cube,
                              size_t const row,
                              size_t const plane);
   // return true if all channels are flagged
@@ -469,11 +469,11 @@ private:
   // SDMSManager
   SDMSManager *sdh_;
   // pointer to accessor function
-  void (*visCubeAccessor_)(vi::VisBuffer2 const &vb, casacore::Cube<casacore::Float> &cube);
+  void (*visCubeAccessor_)(vi::VisBuffer2 const &vb, casacore::Cube<float> &cube);
   // smoothing flag
-  casacore::Bool doSmoothing_;
+  bool doSmoothing_;
   // offline ATM correction flag
-  casacore::Bool doAtmCor_;
+  bool doAtmCor_;
   casacore::Record atmCorConfig_;
 
   string bloutputname_csv;

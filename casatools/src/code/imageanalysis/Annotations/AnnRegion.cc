@@ -29,8 +29,8 @@ AnnRegion::AnnRegion(
 	const String& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
-	const Bool annotationOnly,
-	const Bool requireImageRegion
+	const bool annotationOnly,
+	const bool requireImageRegion
 ) : AnnotationBase(
 		shape, dirRefFrameString, csys, beginFreq, endFreq,
 		freqRefFrame, dopplerString, restfreq, stokes
@@ -38,7 +38,7 @@ AnnRegion::AnnRegion(
 	_requireImageRegion(requireImageRegion),
 	_isAnnotationOnly(annotationOnly),
 	_isDifference(false), _constructing(true), _imShape(imShape),
-	_spectralPixelRange(vector<Double>(0)) {
+	_spectralPixelRange(vector<double>(0)) {
 	_init();
 	// just before returning
 	_constructing = false;
@@ -49,11 +49,11 @@ AnnRegion::AnnRegion(
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
 	const Vector<Stokes::StokesTypes>& stokes,
-	const Bool requireImageRegion
+	const bool requireImageRegion
 ) :	AnnotationBase(shape, csys, stokes),
 	_requireImageRegion(requireImageRegion),
 	_isDifference(false), _constructing(true), _imShape(imShape),
-	_spectralPixelRange(vector<Double>(0)) {
+	_spectralPixelRange(vector<double>(0)) {
 	_init();
 	// just before returning
 	_constructing = false;
@@ -89,7 +89,7 @@ AnnRegion& AnnRegion::operator= (const AnnRegion& other) {
 	return *this;
 }
 
-Bool AnnRegion::operator== (const AnnRegion& other) const {
+bool AnnRegion::operator== (const AnnRegion& other) const {
 	return &other == this || (
 		_isAnnotationOnly == other._isAnnotationOnly
 		&& _requireImageRegion == other._requireImageRegion
@@ -103,27 +103,27 @@ Bool AnnRegion::operator== (const AnnRegion& other) const {
 }
 
 
-void AnnRegion::setAnnotationOnly(const Bool isAnnotationOnly) {
+void AnnRegion::setAnnotationOnly(const bool isAnnotationOnly) {
 	_isAnnotationOnly = isAnnotationOnly;
 }
 
-Bool AnnRegion::isAnnotationOnly() const {
+bool AnnRegion::isAnnotationOnly() const {
 	return _isAnnotationOnly;
 }
 
-Bool AnnRegion::_hasDirectionRegion() {
+bool AnnRegion::_hasDirectionRegion() {
 	return (_directionRegion.isWCRegion() || _directionRegion.isLCRegion() || _directionRegion.isLCSlicer());
 }
 
-Bool AnnRegion::hasImageRegion() const {
+bool AnnRegion::hasImageRegion() const {
 	return (_imageRegion.isWCRegion() || _imageRegion.isLCRegion() || _imageRegion.isLCSlicer());
 }
 
-void AnnRegion::setDifference(const Bool difference) {
+void AnnRegion::setDifference(const bool difference) {
 	_isDifference = difference;
 }
 
-Bool AnnRegion::isDifference() const {
+bool AnnRegion::isDifference() const {
 	return _isDifference;
 }
 
@@ -151,7 +151,7 @@ std::shared_ptr<const WCRegion>  AnnRegion::getRegion2() const {
 	}
 }
 
-Bool AnnRegion::isRegion() const {
+bool AnnRegion::isRegion() const {
 	return true;
 }
 
@@ -166,7 +166,7 @@ void AnnRegion::_init() {
 
 }
 
-Bool AnnRegion::setFrequencyLimits(
+bool AnnRegion::setFrequencyLimits(
 	const Quantity& beginFreq,
 	const Quantity& endFreq,
 	const String& freqRefFrame,
@@ -195,7 +195,7 @@ void AnnRegion::_setDirectionRegion(const ImageRegion& region) {
 }
 
 
-vector<Double> AnnRegion::getSpectralPixelRange() const {
+vector<double> AnnRegion::getSpectralPixelRange() const {
 	return _spectralPixelRange;
 }
 
@@ -204,10 +204,10 @@ void AnnRegion::_extend() {
 	if (!_hasDirectionRegion()) {
 		return; // nothing to extend
 	}
-	Int stokesAxis = -1;
-	Int spectralAxis = -1;
+	int stokesAxis = -1;
+	int spectralAxis = -1;
 	Vector<Quantity> freqRange;
-	uInt nBoxes = 0;
+	unsigned int nBoxes = 0;
 	Vector<MFrequency> freqLimits = getFrequencyLimits();
 	const CoordinateSystem& csys = getCsys();
 	if (csys.hasSpectralAxis() && freqLimits.size() == 2) {
@@ -241,16 +241,16 @@ void AnnRegion::_extend() {
 		csys.hasPolarizationCoordinate() && stokes.size() > 0
 		&& (stokesAxis = csys.polarizationAxisNumber()) >= 0
 	) {
-		vector<uInt> stokesNumbers(2*stokes.size());
-		for (uInt i=0; i<stokes.size(); i++) {
-			stokesNumbers[2*i] = (uInt)stokes[i];
+		vector<unsigned int> stokesNumbers(2*stokes.size());
+		for (unsigned int i=0; i<stokes.size(); i++) {
+			stokesNumbers[2*i] = (unsigned int)stokes[i];
 			stokesNumbers[2*i + 1] = stokesNumbers[2*i];
 		}
-        uInt nSel = 0;
-		vector<uInt> orderedRanges = ParameterParser::consolidateAndOrderRanges(
+        unsigned int nSel = 0;
+		vector<unsigned int> orderedRanges = ParameterParser::consolidateAndOrderRanges(
 			nSel, stokesNumbers
 		);
-		for (uInt i=0; i<orderedRanges.size(); i++) {
+		for (unsigned int i=0; i<orderedRanges.size(); i++) {
 			stokesRanges.push_back(Stokes::type(orderedRanges[i]));
 		}
 		nBoxes = stokesRanges.size()/2;
@@ -259,7 +259,7 @@ void AnnRegion::_extend() {
 		_imageRegion = _directionRegion;
 	}
 	else {
-		uInt nExtendAxes = 0;
+		unsigned int nExtendAxes = 0;
 		if (spectralAxis >= 0) {
 			nExtendAxes++;
 		}
@@ -268,7 +268,7 @@ void AnnRegion::_extend() {
 		}
 
 		IPosition pixelAxes(nExtendAxes);
-		uInt n = 0;
+		unsigned int n = 0;
 		// spectral axis must be first to be consistent with _makeExtensionBox()
 		if (spectralAxis > 0) {
 			pixelAxes[n] = spectralAxis;
@@ -285,7 +285,7 @@ void AnnRegion::_extend() {
 		}
 		else {
 			PtrBlock<const WCRegion*> regions(nBoxes);
-			for (uInt i=0; i<nBoxes; i++) {
+			for (unsigned int i=0; i<nBoxes; i++) {
 				Vector<Stokes::StokesTypes> stokesRange(2);
 				stokesRange[0] = stokesRanges[2*i];
 				stokesRange[1] = stokesRanges[2*i + 1];
@@ -308,10 +308,10 @@ WCBox AnnRegion::_makeExtensionBox(
 	const Vector<Stokes::StokesTypes>& stokesRange,
 	const IPosition& pixelAxes
 ) const {
-	uInt n = 0;
+	unsigned int n = 0;
 	Vector<Quantity> blc(pixelAxes.size());
 	Vector<Quantity> trc(pixelAxes.size());
-	Vector<Int> absRel(pixelAxes.size(), RegionType::Abs);
+	Vector<int> absRel(pixelAxes.size(), RegionType::Abs);
 	if (freqRange.size() == 2) {
 		blc[n] = freqRange[0];
 		trc[n] = freqRange[1];
@@ -326,7 +326,7 @@ WCBox AnnRegion::_makeExtensionBox(
 }
 
 Quantity AnnRegion::_lengthToAngle(
-	const Quantity& quantity, const uInt pixelAxis
+	const Quantity& quantity, const unsigned int pixelAxis
 ) const {
 	if(quantity.getUnit() == "pix") {
 		return getCsys().toWorldLength(quantity.getValue(), pixelAxis);

@@ -34,7 +34,7 @@ namespace casa {
 Vi2UVRangeDataProvider::Vi2UVRangeDataProvider(
 	vi::VisibilityIterator2 *vi2,
 	const std::set<MSMainEnums::PredefinedColumns> &mergedColumns,
-	Bool omit_flagged_data)
+	bool omit_flagged_data)
 	: Vi2DataProvider(
 		vi2,
 		mergedColumns,
@@ -42,7 +42,7 @@ Vi2UVRangeDataProvider::Vi2UVRangeDataProvider(
 		omit_flagged_data,
 		false) {}
 
-const Matrix<Double>&
+const Matrix<double>&
 Vi2UVRangeDataProvider::dataArray() {
 	return vi2->getVisBuffer()->uvw();
 }

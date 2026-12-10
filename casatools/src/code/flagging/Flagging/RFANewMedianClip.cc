@@ -52,7 +52,7 @@ RFANewMedianClip::~RFANewMedianClip ()
   if( msl ) delete [] msl;
 }
 
-uInt RFANewMedianClip::estimateMemoryUse () 
+unsigned int RFANewMedianClip::estimateMemoryUse () 
 {
   return RFAFlagCubeBase::estimateMemoryUse() +
     evalue.estimateMemoryUse(num(CHAN),num(IFR),num(TIME)) + 2;
@@ -69,7 +69,7 @@ const RecordInterface & RFANewMedianClip::getDefaults ()
     rec.define(RF_NAME,"NewTimeMedian");    
     rec.define(RF_COLUMN,"DATA");
     rec.define(RF_EXPR,"+ ABS XX YY");
-    rec.define(RF_THR,Double(5));    
+    rec.define(RF_THR,double(5));    
     //    rec.define(RF_DEBUG,false);
     rec.setComment(RF_COLUMN,"Use column: [DATA|MODEL|CORRected]");
     rec.setComment(RF_EXPR,"Expression for deriving value (e.g. \"ABS XX\", \"+ ABS XX YY\")");
@@ -80,7 +80,7 @@ const RecordInterface & RFANewMedianClip::getDefaults ()
 }
 
 // resets for new calculation
-Bool RFANewMedianClip::newChunk (Int &maxmem)
+bool RFANewMedianClip::newChunk (int &maxmem)
 {
   // if disk-based flag cube, reserve 2MB for local iterator
   // compute correlations mask, return false if fails
@@ -92,11 +92,11 @@ Bool RFANewMedianClip::newChunk (Int &maxmem)
   }
 
   maxmem -= 2; 
-  uInt halfwin = num(TIME)/2;
+  unsigned int halfwin = num(TIME)/2;
   // reserve memory for our bunch of median sliders
   maxmem -= (num(CHAN)*num(IFR)*MedianSlider::objsize(halfwin))/(1024*1024)+1;
 
-  Int mmdiff = (Int)(1.05*evalue.estimateMemoryUse(num(CHAN),num(IFR),num(TIME))); // sufficient memory? reserve it
+  int mmdiff = (int)(1.05*evalue.estimateMemoryUse(num(CHAN),num(IFR),num(TIME))); // sufficient memory? reserve it
   if( maxmem>mmdiff ) 
     maxmem -= mmdiff;  
   else // insufficient memory: use disk-based lattice
@@ -146,17 +146,17 @@ void RFANewMedianClip::startData (bool verbose)
   if( msl ) delete [] msl;
   globalsigma = 0;
   // this is a workaround for a compiler bug that we occasionally see
-  uInt tmpnum2 = num(CHAN)*num(IFR);
-  uInt halfwin = num(TIME)/2;
+  unsigned int tmpnum2 = num(CHAN)*num(IFR);
+  unsigned int halfwin = num(TIME)/2;
   // create nchan x nifr median sliders
   msl = new MedianSlider[tmpnum2];
-  for(uInt i=0; i<num(CHAN)*num(IFR); i++)
+  for(unsigned int i=0; i<num(CHAN)*num(IFR); i++)
     msl[i] = MedianSlider(halfwin);
   globalmed = MedianSlider(tmpnum2);
 }
 
 // iterTime
-RFA::IterMode RFANewMedianClip::iterTime ( uInt it )
+RFA::IterMode RFANewMedianClip::iterTime ( unsigned int it )
 {
   evalue.advance(it);
   RFAFlagCubeBase::iterTime(it);
@@ -172,26 +172,26 @@ RFA::IterMode RFANewMedianClip::iterTime ( uInt it )
 // RFANewMedianClip::iterRow
 // Processes one row of data for per-channel medians over time
 // -----------------------------------------------------------------------
-RFA::IterMode RFANewMedianClip::iterRow ( uInt irow )
+RFA::IterMode RFANewMedianClip::iterRow ( unsigned int irow )
 {
-  uInt iifr = chunk.ifrNum(irow);
-  uInt it = chunk.iTime();
-  Float val = 0;
+  unsigned int iifr = chunk.ifrNum(irow);
+  unsigned int it = chunk.iTime();
+  float val = 0;
 
-  Bool rowfl = chunk.npass() ? flag.rowFlagged(iifr,it) 
+  bool rowfl = chunk.npass() ? flag.rowFlagged(iifr,it) 
                             : flag.rowPreFlagged(iifr,it);
   if( rowfl ) {
     // the whole row is flagged, so just advance all median sliders
-    for( uInt i=0; i<num(CHAN); i++ ) 
+    for( unsigned int i=0; i<num(CHAN); i++ ) 
       slider(i,iifr).next();
   } 
   else {
     // loop over channels for this spw, ifr
-    for( uInt ich=0; ich<num(CHAN); ich++ )
+    for( unsigned int ich=0; ich<num(CHAN); ich++ )
       {
 	// during first pass, look at pre-flags only. During subsequent passes,
 	// look at all flags
-	Bool fl = chunk.npass() ? flag.anyFlagged(ich,iifr) : flag.preFlagged(ich,iifr);
+	bool fl = chunk.npass() ? flag.anyFlagged(ich,iifr) : flag.preFlagged(ich,iifr);
 	val = mapValue(ich,irow);
 	slider(ich,iifr).add( val,fl ); 
 	if( !fl ) {	
@@ -229,27 +229,27 @@ void RFANewMedianClip::startDry (bool verbose)
 // RFANewMedianClip::iterDry
 // Dry run iterator: recomputes the AAD and does flagging
 // -----------------------------------------------------------------------
-RFA::IterMode RFANewMedianClip::iterDry ( uInt it )
+RFA::IterMode RFANewMedianClip::iterDry ( unsigned int it )
 {
   RFAFlagCubeBase::iterDry(it);
   evalue.advance(it);
-  Float m = globalmed.median();
+  float m = globalmed.median();
   //  already got standard deviation
   if(stdeved) {
-    Float upperdiff = 0;
-    Float bottomdiff = 0;
-    Float thr = 0;
-    Bool asymmetry = false;
-    for( uInt ifr=0; ifr<num(IFR); ifr++ ) // outer loop over IFRs
+    float upperdiff = 0;
+    float bottomdiff = 0;
+    float thr = 0;
+    bool asymmetry = false;
+    for( unsigned int ifr=0; ifr<num(IFR); ifr++ ) // outer loop over IFRs
       {
-	for( uInt ich=0; ich<num(CHAN); ich++ ) // loop over channels
+	for( unsigned int ich=0; ich<num(CHAN); ich++ ) // loop over channels
 	  {
 	    //thr = threshold * stdev(ich, ifr);
 	    // globalsigma is the average of standard deviations
 	    thr = threshold * globalsigma;
 	    if( !flag.anyFlagged(ich, ifr) ) // skip if whole row is flagged
 	      {
-		Float d = evalue(ich,ifr);
+		float d = evalue(ich,ifr);
 		//	Float m = slider(ich,ifr).median();
 		if( abs(d - m) > thr )   // should be clipped?
 		  {
@@ -269,9 +269,9 @@ RFA::IterMode RFANewMedianClip::iterDry ( uInt it )
       asymmetry = true; 
     if(asymmetry) {
       //      cout << " flag the asymmetry data" << endl;
-      for( uInt ifr=0; ifr<num(IFR); ifr++ ) // outer loop over IFRs
+      for( unsigned int ifr=0; ifr<num(IFR); ifr++ ) // outer loop over IFRs
 	{
-	  for( uInt ich=0; ich<num(CHAN); ich++ ) // loop over channels
+	  for( unsigned int ich=0; ich<num(CHAN); ich++ ) // loop over channels
 	    {
 	      //	    Float thr = threshold * stdev(ich, ifr);
 	      // try global sigma
@@ -282,7 +282,7 @@ RFA::IterMode RFANewMedianClip::iterDry ( uInt it )
 	      }
 	      if( !flag.anyFlagged(ich, ifr) ) // skip if whole row is flagged
 		{
-		  Float d = evalue(ich,ifr);
+		  float d = evalue(ich,ifr);
 		  if( abs(d - m) > thr )   // should be clipped?
 		    {
 		      flag.setFlag(ich,ifr, *pflagiter);
@@ -292,13 +292,13 @@ RFA::IterMode RFANewMedianClip::iterDry ( uInt it )
 	} // for(ifr)
     }
   } else { //compute the standard deviation
-    for( uInt ifr=0; ifr<num(IFR); ifr++ ) // outer loop over IFRs
+    for( unsigned int ifr=0; ifr<num(IFR); ifr++ ) // outer loop over IFRs
       {
-	for( uInt ich=0; ich<num(CHAN); ich++ ) // loop over channels
+	for( unsigned int ich=0; ich<num(CHAN); ich++ ) // loop over channels
 	  {
-	    Bool fl = flag.anyFlagged(ich, ifr);
+	    bool fl = flag.anyFlagged(ich, ifr);
 	    if(!fl) {
-	      Float diff = evalue(ich,ifr) - slider(ich,ifr).median();
+	      float diff = evalue(ich,ifr) - slider(ich,ifr).median();
 	      stdev(ich, ifr) += diff * diff;
 	    }
 	  }
@@ -313,11 +313,11 @@ RFA::IterMode RFANewMedianClip::endDry ()
     //    cout << " early return " << endl; 
     return RFA::STOP;
   }
-  Bool dummy = false;
+  bool dummy = false;
   stdeved = true;
-  for( uInt ifr=0; ifr<num(IFR); ifr++ ) // outer loop over IFRs
+  for( unsigned int ifr=0; ifr<num(IFR); ifr++ ) // outer loop over IFRs
     {
-      for( uInt ich=0; ich<num(CHAN); ich++ ) // loop over channels
+      for( unsigned int ich=0; ich<num(CHAN); ich++ ) // loop over channels
 	{
 	  if(slider(ich, ifr).nval()){
 	    stdev(ich, ifr) /= slider(ich, ifr).nval();

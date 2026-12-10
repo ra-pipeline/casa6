@@ -115,15 +115,15 @@ public:
   
   virtual ~UVMod();
 
-  inline casacore::Int& nPar() { return nPar_; };
+  inline int& nPar() { return nPar_; };
 
   void setModel(const ComponentType::Shape type, 
-		const casacore::Vector<casacore::Double> inpar,
-		const casacore::Vector<casacore::Bool> invary);
+		const casacore::Vector<double> inpar,
+		const casacore::Vector<bool> invary);
   
-  casacore::Bool modelfit(const casacore::Int& maxiter, const casacore::String file);
+  bool modelfit(const int& maxiter, const casacore::String file);
 
-  inline casacore::Vector<casacore::Double>& par()  { return par_; };
+  inline casacore::Vector<double>& par()  { return par_; };
 
 protected:
 
@@ -136,10 +136,10 @@ protected:
 
   // Internal solving methods
   void accGradHess();
-  void solveGradHess(const casacore::Bool& doCovar=false);
-  casacore::Bool updPar();
-  casacore::Bool setCompPar();
-  void printPar(const casacore::Int& iter);
+  void solveGradHess(const bool& doCovar=false);
+  bool updPar();
+  bool setCompPar();
+  void printPar(const int& iter);
 
   // Access to VisSet
   inline VisSet& vs() { return *vs_; };
@@ -148,13 +148,13 @@ protected:
   inline ComponentList& cl() { return *cl_; };
 
   // Access to SkyComponents by id
-  inline SkyComponent& skycomp(const casacore::uInt id) { return cl_->component(id); };
+  inline SkyComponent& skycomp(const unsigned int id) { return cl_->component(id); };
 
   // Access to current VisBuffer
   inline VisBuffer& svb() { return *svb_; };
 
   // Access to fieldId we are fitting for
-  inline casacore::Int& fitfld() { return fitfld_; };
+  inline int& fitfld() { return fitfld_; };
   inline casacore::MDirection& pc() { return pc_; };
 
   // Accessors to current svb's (differentiated) Residuals
@@ -162,22 +162,22 @@ protected:
   inline casacore::Array<casacore::DComplex>&   dR() { return dR_; };
 
   // Access to chi2
-  inline casacore::Double& chiSq()     { return chiSq_; };
-  inline casacore::Double& lastChiSq() { return lastChiSq_; };
-  inline casacore::Double& sumWt()     { return sumWt_; };
-  inline casacore::Int&    nWt()       { return nWt_; };
-  inline casacore::Vector<casacore::Bool>& polWt()  { return polWt_; };
+  inline double& chiSq()     { return chiSq_; };
+  inline double& lastChiSq() { return lastChiSq_; };
+  inline double& sumWt()     { return sumWt_; };
+  inline int&    nWt()       { return nWt_; };
+  inline casacore::Vector<bool>& polWt()  { return polWt_; };
 
   // Access to parameters, & grad,hess,dp
-  inline casacore::Double&         lamb() { return lamb_; };
-  inline casacore::Vector<casacore::Double>& lastPar()  { return lastPar_; };
-  inline casacore::Vector<casacore::Double>& grad() { return grad_; };
-  inline casacore::Vector<casacore::Double>& lastGrad() { return lastGrad_; };
-  inline casacore::Matrix<casacore::Double>& hess() { return hess_; };
-  inline casacore::Matrix<casacore::Double>& lastHess() { return lastHess_; };
-  inline casacore::Vector<casacore::Double>& dpar() { return dpar_; };
-  inline casacore::Vector<casacore::Bool>&   vary() { return vary_; };
-  inline casacore::Int&            nVary() { return nVary_; };
+  inline double&         lamb() { return lamb_; };
+  inline casacore::Vector<double>& lastPar()  { return lastPar_; };
+  inline casacore::Vector<double>& grad() { return grad_; };
+  inline casacore::Vector<double>& lastGrad() { return lastGrad_; };
+  inline casacore::Matrix<double>& hess() { return hess_; };
+  inline casacore::Matrix<double>& lastHess() { return lastHess_; };
+  inline casacore::Vector<double>& dpar() { return dpar_; };
+  inline casacore::Vector<bool>&   vary() { return vary_; };
+  inline int&            nVary() { return nVary_; };
 
 
 private:
@@ -192,39 +192,39 @@ private:
   VisBuffer* svb_;
 
   // FieldId in fit
-  casacore::Int fitfld_;
+  int fitfld_;
 
   // Phase center w.r.t. which modelfitting is done
   casacore::MDirection pc_;
 
   // Total Number of parameters
-  casacore::Int nPar_;
+  int nPar_;
 
   // Residual/Differentiation caches
   casacore::Cube<casacore::DComplex>  R_;
   casacore::Array<casacore::DComplex> dR_;
 
   // Chi2, sum wts
-  casacore::Double chiSq_;
-  casacore::Double lastChiSq_;
-  casacore::Double sumWt_;
-  casacore::Int    nWt_;
+  double chiSq_;
+  double lastChiSq_;
+  double sumWt_;
+  int    nWt_;
 
-  casacore::Vector<casacore::Bool> polWt_;
+  casacore::Vector<bool> polWt_;
 
   // Parameter storage
-  casacore::Vector<casacore::Double> par_;
-  casacore::Vector<casacore::Double> lastPar_;
+  casacore::Vector<double> par_;
+  casacore::Vector<double> lastPar_;
 
   // Gradient, Hessian, par update
-  casacore::Double         lamb_;
-  casacore::Vector<casacore::Double> grad_;
-  casacore::Vector<casacore::Double> lastGrad_;
-  casacore::Matrix<casacore::Double> hess_;
-  casacore::Matrix<casacore::Double> lastHess_;
-  casacore::Vector<casacore::Double> dpar_;
-  casacore::Vector<casacore::Bool>   vary_;
-  casacore::Int            nVary_;
+  double         lamb_;
+  casacore::Vector<double> grad_;
+  casacore::Vector<double> lastGrad_;
+  casacore::Matrix<double> hess_;
+  casacore::Matrix<double> lastHess_;
+  casacore::Vector<double> dpar_;
+  casacore::Vector<bool>   vary_;
+  int            nVary_;
 
 };
 

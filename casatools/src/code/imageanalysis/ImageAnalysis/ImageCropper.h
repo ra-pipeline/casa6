@@ -73,7 +73,7 @@ public:
 		const std::shared_ptr<const casacore::ImageInterface<T> > image,
 		const casacore::Record *const &regionRec, const casacore::String& box, const casacore::String& chanInp,
 		const casacore::String& stokes, const casacore::String& maskInp,
-		const casacore::String& outname, const casacore::Bool overwrite
+		const casacore::String& outname, const bool overwrite
 	);
 
 	// destructor
@@ -81,11 +81,11 @@ public:
 
 	// Perform the cropping. If <src>wantReturn</src> is true, a shared_ptr which
 	// wraps the cropped image is returned. If false, an empty shared_ptr is returned.
-	std::shared_ptr<casacore::ImageInterface<T> > crop(const casacore::Bool wantReturn) const;
+	std::shared_ptr<casacore::ImageInterface<T> > crop(const bool wantReturn) const;
 
 	// Set the axes along which to do the cropping. An empty set means
 	// crop all axes.
-	void setAxes(const std::set<casacore::uInt>& axes);
+	void setAxes(const std::set<unsigned int>& axes);
 
 	casacore::String getClass() const;
 
@@ -99,7 +99,7 @@ protected:
  	}
 
 private:
-	std::set<casacore::uInt> _axes;
+	std::set<unsigned int> _axes;
 	static const casacore::String _class;
 
 

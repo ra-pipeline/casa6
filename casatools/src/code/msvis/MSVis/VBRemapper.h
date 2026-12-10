@@ -71,7 +71,7 @@ public:
   VBRemapper();
 
   VBRemapper(const std::map<VisBufferComponents::EnumType,
-             std::map<casacore::Int, casacore::Int> >& inToOutMaps);
+             std::map<int, int> >& inToOutMaps);
 
   //// Copy construct
   //VBRemapper(const VBRemapper& gw) {}
@@ -82,28 +82,28 @@ public:
   //// Assignment
   //virtual VBRemapper& operator=(const VBRemapper& gw) {}
 
-  const std::map<VisBufferComponents::EnumType, std::map<casacore::Int, casacore::Int> >& getMaps() const
+  const std::map<VisBufferComponents::EnumType, std::map<int, int> >& getMaps() const
   {
     return inToOutMaps_p;
   }
 
-  void setMaps(const std::map<VisBufferComponents::EnumType, std::map<casacore::Int, casacore::Int> >& maps)
+  void setMaps(const std::map<VisBufferComponents::EnumType, std::map<int, int> >& maps)
   {
     inToOutMaps_p = maps;
   }
 
   // Remaps vb and returns its success value.
-  casacore::Bool remap(VisBuffer& vb, const casacore::Bool squawk=true) const;
+  bool remap(VisBuffer& vb, const bool squawk=true) const;
 
 protected:
   // Remaps col using mapper.
   // Returns false if col has a value that is not in mapper's keys (those
   // values are left unchanged), true otherwise.
-  casacore::Bool remapScalar(casacore::Int& colref, const std::map<casacore::Int, casacore::Int>& mapper) const;
-  casacore::Bool remapVector(casacore::Vector<casacore::Int>& col, const std::map<casacore::Int, casacore::Int>& mapper) const;
+  bool remapScalar(int& colref, const std::map<int, int>& mapper) const;
+  bool remapVector(casacore::Vector<int>& col, const std::map<int, int>& mapper) const;
 
   // Set of maps from input ID to output ID, keyed by VisBufferComponent.
-  std::map<VisBufferComponents::EnumType, std::map<casacore::Int, casacore::Int> > inToOutMaps_p;
+  std::map<VisBufferComponents::EnumType, std::map<int, int> > inToOutMaps_p;
 };
 
 } //# NAMESPACE CASA - END

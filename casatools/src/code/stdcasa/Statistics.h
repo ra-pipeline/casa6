@@ -30,7 +30,7 @@ class Statistics {
    */
    static casacore::Record
      get_stats(const casacore::Vector<T> v,
-               const casacore::Vector<casacore::Bool> flags,
+               const casacore::Vector<bool> flags,
                const std::string &column,
                bool &supported);
 
@@ -50,7 +50,7 @@ class Statistics {
    */
    static casacore::Record
      get_stats_complex(const casacore::Vector<casacore::Complex> v,
-                       const casacore::Vector<casacore::Bool> flags,
+                       const casacore::Vector<bool> flags,
                        const std::string &column,
                        bool &supported,
                        const std::string complex_value);
@@ -78,7 +78,7 @@ class Statistics {
 
    static casacore::Record
      get_stats_array(const casacore::Matrix<T> v,
-                     const casacore::Vector<casacore::Bool> flags,
+                     const casacore::Vector<bool> flags,
                      const std::string &column,
                      bool &supported);
 

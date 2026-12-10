@@ -37,31 +37,31 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 //# Member templates
 template <class MT>
 void SpectralList::evaluate(casacore::Vector<MT> &y) const {
-  for (casacore::uInt j=0; j<y.nelements(); j++) {
+  for (unsigned int j=0; j<y.nelements(); j++) {
     if (list_p.nelements() > 0) y(j) = (*list_p[0])(j);
     else y(j) = 0;
   };
-  for (casacore::uInt i=1; i<list_p.nelements(); i++) {
-    for (casacore::uInt j=0; j<y.nelements(); j++) y(j) += (*list_p[i])(j);
+  for (unsigned int i=1; i<list_p.nelements(); i++) {
+    for (unsigned int j=0; j<y.nelements(); j++) y(j) += (*list_p[i])(j);
   };
 }
 
 template <class MT>
 void SpectralList::evaluate(casacore::Vector<MT> &y, const casacore::Vector<MT> &x) const {
   y.resize(x.nelements());
-  for (casacore::uInt j=0; j<x.nelements(); j++) {
+  for (unsigned int j=0; j<x.nelements(); j++) {
     if (list_p.nelements() > 0) y(j) = (*list_p[0])(x(j));
     else y(j) = 0;
   };
-  for (casacore::uInt i=1; i<list_p.nelements(); i++) {
-    for (casacore::uInt j=0; j<x.nelements(); j++) y(j) += (*list_p[i])(x(j));
+  for (unsigned int i=1; i<list_p.nelements(); i++) {
+    for (unsigned int j=0; j<x.nelements(); j++) y(j) += (*list_p[i])(x(j));
   };
 }
 
 template <class MT>
 void SpectralList::residual(casacore::Vector<MT> &y) const {
-  for (casacore::uInt i=0; i<list_p.nelements(); i++) {
-    for (casacore::uInt j=0; j<y.nelements(); j++) y(j) -= (*list_p[i])(j);
+  for (unsigned int i=0; i<list_p.nelements(); i++) {
+    for (unsigned int j=0; j<y.nelements(); j++) y(j) -= (*list_p[i])(j);
   };
 }
 
@@ -70,8 +70,8 @@ void SpectralList::residual(casacore::Vector<MT> &y, const casacore::Vector<MT> 
   if (x.nelements() != y.nelements()) {
     throw(casacore::AipsError("Unequal lengths in arguments SpectralList::residual"));
   };
-  for (casacore::uInt i=0; i<list_p.nelements(); i++) {
-    for (casacore::uInt j=0; j<x.nelements(); j++) y(j) -= (*list_p[i])(x(j));
+  for (unsigned int i=0; i<list_p.nelements(); i++) {
+    for (unsigned int j=0; j<x.nelements(); j++) y(j) -= (*list_p[i])(x(j));
   };
 }
 

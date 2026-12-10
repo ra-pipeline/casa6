@@ -40,11 +40,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 RFATimeMedian::RFATimeMedian( RFChunkStats &ch,const RecordInterface &parm ) :
   RFADiffMapBase(ch,parm)
 {
-  halfwin = (uInt)parm.asInt(RF_HW);
+  halfwin = (unsigned int)parm.asInt(RF_HW);
   msl = NULL;
   if( fieldType(parm,RF_DEBUG,TpArrayInt) )
   {
-    Vector<Int> dbg;
+    Vector<int> dbg;
     parm.get(RF_DEBUG,dbg);
     if (dbg.nelements() != 2 && dbg.nelements() != 3) {
       os<<"\""<<RF_DEBUG<<"\" parameter must be [NCH,NIFR] or [NCH,ANT1,ANT2]"<<LogIO::EXCEPTION;
@@ -74,7 +74,7 @@ const RecordInterface & RFATimeMedian::getDefaults ()
 }
 
 // resets for new calculation
-Bool RFATimeMedian::newChunk (Int &maxmem)
+bool RFATimeMedian::newChunk (int &maxmem)
 {
   if( num(TIME) < halfwin*4 )
   {
@@ -111,16 +111,16 @@ void RFATimeMedian::startData (bool verbose)
   flag_iter.reset();
   if( msl ) delete [] msl;
 // this is a workaround for a compiler bug that we occasionally see
-  uInt tmpnum2 = num(CHAN)*num(IFR);
+  unsigned int tmpnum2 = num(CHAN)*num(IFR);
 // create nchan x nifr median sliders
   msl = new MedianSlider[tmpnum2];
-  for(uInt i=0; i<num(CHAN)*num(IFR); i++)
+  for(unsigned int i=0; i<num(CHAN)*num(IFR); i++)
      msl[i] = MedianSlider(halfwin);
 }
 
 // iterTime
 // During data passes, keep the flag lattice lagging a halw-window behind
-RFA::IterMode RFATimeMedian::iterTime ( uInt it )
+RFA::IterMode RFATimeMedian::iterTime ( unsigned int it )
 {
 // gets pointer to visibilities cube
   setupMapper();
@@ -140,31 +140,31 @@ RFA::IterMode RFATimeMedian::iterTime ( uInt it )
 // RFATimeMedian::iterRow
 // Processes one row of data for per-channel medians over time
 // -----------------------------------------------------------------------
-RFA::IterMode RFATimeMedian::iterRow ( uInt irow )
+RFA::IterMode RFATimeMedian::iterRow ( unsigned int irow )
 {
   // start filling deviations when we get to time slot HW
-  uInt iifr = chunk.ifrNum(irow);
-  uInt it = chunk.iTime();
-  Bool fill = ( chunk.iTime() >= (Int)halfwin );
-  Bool rowfl = chunk.npass() ? flag.rowFlagged(iifr,it) 
+  unsigned int iifr = chunk.ifrNum(irow);
+  unsigned int it = chunk.iTime();
+  bool fill = ( chunk.iTime() >= (int)halfwin );
+  bool rowfl = chunk.npass() ? flag.rowFlagged(iifr,it) 
                             : flag.rowPreFlagged(iifr,it);
   if( rowfl ) 
   {
     // the whole row is flagged, so just advance all median sliders
-    for( uInt i=0; i<num(CHAN); i++ ) 
+    for( unsigned int i=0; i<num(CHAN); i++ ) 
       slider(i,iifr).next();
   } 
   else 
   {
     startDataRow(iifr);
     // loop over channels for this spw, ifr
-    for( uInt ich=0; ich<num(CHAN); ich++ )
+    for( unsigned int ich=0; ich<num(CHAN); ich++ )
     {
       // get derived flags and values
-      Float val = 0;
+      float val = 0;
 // during first pass, look at pre-flags only. During subsequent passes,
 // look at all flags
-      Bool fl = chunk.npass() ? flag.anyFlagged(ich,iifr) : flag.preFlagged(ich,iifr);
+      bool fl = chunk.npass() ? flag.anyFlagged(ich,iifr) : flag.preFlagged(ich,iifr);
       if( fl )
       {
       }
@@ -176,7 +176,7 @@ RFA::IterMode RFATimeMedian::iterRow ( uInt irow )
       // are we filling in the diff-median lattice already?
       if( fill )
       {
-        Float d = slider(ich,iifr).diff(fl);
+        float d = slider(ich,iifr).diff(fl);
         if( !fl )  // ignore if flagged
           setDiff( ich,iifr,d );
       }
@@ -192,17 +192,17 @@ RFA::IterMode RFATimeMedian::iterRow ( uInt irow )
 // -----------------------------------------------------------------------
 RFA::IterMode RFATimeMedian::endData ()
 {
-  for( uInt it=num(TIME)-halfwin; it<num(TIME); it++ )
+  for( unsigned int it=num(TIME)-halfwin; it<num(TIME); it++ )
   {
     diff.advance(it);
-    for( uInt i = 0; i<num(IFR); i++ )
+    for( unsigned int i = 0; i<num(IFR); i++ )
     {
       startDataRow(i);
-      for( uInt j = 0; j<num(CHAN); j++ )
+      for( unsigned int j = 0; j<num(CHAN); j++ )
       {
         slider(j,i).next();
-        Bool fl;
-        Float diff = slider(j,i).diff(fl);
+        bool fl;
+        float diff = slider(j,i).diff(fl);
         if( !fl )
           setDiff(j,i,diff);
         
@@ -239,10 +239,10 @@ String RFATimeMedian::getDesc ()
 RFAFreqMedian::RFAFreqMedian( RFChunkStats &ch,const RecordInterface &parm ) :
   RFADiffMapBase(ch,parm)
 {
-  halfwin = (uInt)parm.asInt(RF_HW);
+  halfwin = (unsigned int)parm.asInt(RF_HW);
   if( parm.isDefined(RF_DEBUG) && parm.dataType(RF_DEBUG) == TpArrayInt )
   {
-    Vector<Int> dbg;
+    Vector<int> dbg;
     parm.get(RF_DEBUG,dbg);
     if (dbg.nelements() != 2 && dbg.nelements() != 3)
     {
@@ -256,7 +256,7 @@ RFAFreqMedian::RFAFreqMedian( RFChunkStats &ch,const RecordInterface &parm ) :
 // RFAFreqMedian::newChunk
 // 
 // -----------------------------------------------------------------------
-Bool RFAFreqMedian::newChunk (Int &maxmem)
+bool RFAFreqMedian::newChunk (int &maxmem)
 {
   if( num(CHAN) < halfwin*4 )
   {
@@ -270,13 +270,13 @@ Bool RFAFreqMedian::newChunk (Int &maxmem)
 // RFAFreqMedian::iterRow
 // Processes one row of data for median over frequency
 // -----------------------------------------------------------------------
-RFA::IterMode RFAFreqMedian::iterRow ( uInt irow )
+RFA::IterMode RFAFreqMedian::iterRow ( unsigned int irow )
 {
 // during first pass, compute diff-median. Also keep track of the AAD.
-  uInt iifr = chunk.ifrNum(irow);
-  uInt it = chunk.iTime();
+  unsigned int iifr = chunk.ifrNum(irow);
+  unsigned int it = chunk.iTime();
   
-  Bool rowfl = chunk.npass() ? flag.rowFlagged(iifr,it) 
+  bool rowfl = chunk.npass() ? flag.rowFlagged(iifr,it) 
                             : flag.rowPreFlagged(iifr,it);
   if( rowfl )
   {
@@ -286,12 +286,12 @@ RFA::IterMode RFAFreqMedian::iterRow ( uInt irow )
     startDataRow(iifr);
     MedianSlider msl(halfwin);
 // loop through all channels in this window
-    for( uInt i = 0; i<num(CHAN); i++ ) 
+    for( unsigned int i = 0; i<num(CHAN); i++ ) 
     {
-      Float val = 0; 
+      float val = 0; 
 // during first pass, look at pre-flags only. During subsequent passes,
 // look at all flags
-      Bool fl = chunk.npass() ? flag.anyFlagged(i,iifr) : flag.preFlagged(i,iifr);
+      bool fl = chunk.npass() ? flag.anyFlagged(i,iifr) : flag.preFlagged(i,iifr);
       if( fl )
       {
       }
@@ -302,17 +302,17 @@ RFA::IterMode RFAFreqMedian::iterRow ( uInt irow )
       msl.add( val,fl ); 
       if( i>=halfwin )
       {
-        Float d = msl.diff(fl);
+        float d = msl.diff(fl);
         if( !fl )
           setDiff(i-halfwin,iifr,d);
       }
     }
     // finish sliding the medians for remaining channels
-    for( uInt i=num(CHAN)-halfwin; i<num(CHAN); i++ )
+    for( unsigned int i=num(CHAN)-halfwin; i<num(CHAN); i++ )
     {
       msl.next(); 
-      Bool fl;
-      Float d = msl.diff(fl);
+      bool fl;
+      float d = msl.diff(fl);
       if( !fl ) 
         setDiff(i,iifr,d);
     }

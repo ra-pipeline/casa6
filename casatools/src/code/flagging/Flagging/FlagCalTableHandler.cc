@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <string>
 //# FlagCalTableHandler.h: This file contains the implementation of the FlagCalTableHandler class.
 //#
@@ -38,7 +39,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // -----------------------------------------------------------------------
 // Default constructor
 // -----------------------------------------------------------------------
-FlagCalTableHandler::FlagCalTableHandler(std::string tablename, uShort iterationApproach, Double timeInterval):
+FlagCalTableHandler::FlagCalTableHandler(std::string tablename, unsigned short iterationApproach, double timeInterval):
 		FlagDataHandler(tablename,iterationApproach,timeInterval)
 {
 	selectedCalTable_p = NULL;
@@ -82,16 +83,16 @@ FlagCalTableHandler::open()
 	// Read antenna names and diameters from Antenna table
 	MSAntennaColumns antennaSubTable(originalCalTable_p->antenna());
 	antennaNames_p = new Vector<String>(antennaSubTable.name().getColumn());
-	antennaDiameters_p = new Vector<Double>(antennaSubTable.dishDiameter().getColumn());
+	antennaDiameters_p = new Vector<double>(antennaSubTable.dishDiameter().getColumn());
 	antennaPositions_p = new ROScalarMeasColumn<MPosition>(antennaSubTable.positionMeas());
 	*logger_p << LogIO::DEBUG1 << "There are " << antennaNames_p->size() << " antennas with names: " << *antennaNames_p << LogIO::POST;
 
 	// File the baseline to Ant1xAnt2 map
 	String baseline;
-	std::pair<Int,Int> ant1ant2;
-	for (Int ant1Idx=0;ant1Idx < static_cast<Int>(antennaNames_p->size());ant1Idx++)
+	std::pair<int,int> ant1ant2;
+	for (int ant1Idx=0;ant1Idx < static_cast<int>(antennaNames_p->size());ant1Idx++)
 	{
-		for (Int ant2Idx=ant1Idx+1;ant2Idx < static_cast<Int>(antennaNames_p->size());ant2Idx++)
+		for (int ant2Idx=ant1Idx+1;ant2Idx < static_cast<int>(antennaNames_p->size());ant2Idx++)
 		{
 			ant1ant2.first = ant1Idx;
 			ant1ant2.second = ant2Idx;
@@ -164,7 +165,7 @@ FlagCalTableHandler::selectData()
 //	{
 		TableExprNode ten = measurementSetSelection_p->toTableExprNode(calTableInterface_p);
 		selectedCalTable_p = new NewCalTable();
-		Bool madeSelection = getSelectedTable(*selectedCalTable_p,*originalCalTable_p,ten,String(""));
+		bool madeSelection = getSelectedTable(*selectedCalTable_p,*originalCalTable_p,ten,String(""));
 
 		if (madeSelection == false)
 		{
@@ -276,7 +277,7 @@ FlagCalTableHandler::generateIterator()
 // Translate sorting columns from Block<Int> format to Block<string> format
 // -----------------------------------------------------------------------
 Block<String>
-FlagCalTableHandler::getSortColumns(Block<Int> /*intCols*/)
+FlagCalTableHandler::getSortColumns(Block<int> /*intCols*/)
 {
 	Block<String> strCols(4);
 	strCols[0] = "OBSERVATION_ID";
@@ -374,7 +375,7 @@ FlagCalTableHandler::nextBuffer()
 	if (moreBuffers)
 	{
 		// Get flag  (WARNING: We have to modify the shape of the cube before re-assigning it)
-		Cube<Bool> curentFlagCube= visibilityBuffer_p->flagCube();
+		Cube<bool> curentFlagCube= visibilityBuffer_p->flagCube();
 		modifiedFlagCube_p.resize(curentFlagCube.shape());
 		modifiedFlagCube_p = curentFlagCube;
 		originalFlagCube_p.resize(curentFlagCube.shape());
@@ -386,7 +387,7 @@ FlagCalTableHandler::nextBuffer()
 		originalFlagRow_p.resize(visibilityBuffer_p->nRows());
 
 		// Compute total number of flags per buffer to be used for generating the agents stats
-		Int64 currentBufferCounts = curentFlagCube.shape().product();
+		std::int64_t currentBufferCounts = curentFlagCube.shape().product();
 		chunkCounts_p += currentBufferCounts;
 		progressCounts_p += currentBufferCounts;
 		msCounts_p += currentBufferCounts;
@@ -400,21 +401,21 @@ FlagCalTableHandler::nextBuffer()
 			if (printChunkSummary_p)
 			{
 				logger_p->origin(LogOrigin("FlagCalTableHandler",""));
-				Vector<Int> scan = visibilityBuffer_p->scan();
-				Vector<Int> observation = visibilityBuffer_p->observationId();
+				Vector<int> scan = visibilityBuffer_p->scan();
+				Vector<int> observation = visibilityBuffer_p->observationId();
 				String corrs = "[ ";
-				for (uInt corr_i=0;corr_i<(uInt) visibilityBuffer_p->nCorrelations();corr_i++)
+				for (unsigned int corr_i=0;corr_i<(unsigned int) visibilityBuffer_p->nCorrelations();corr_i++)
 				{
 					corrs += (*polarizationIndexMap_p)[corr_i] + " ";
 				}
 				corrs += "]";
 
-				Double progress  = 100.0* ((Double) processedRows_p / (Double) selectedCalTable_p->nrow());
+				double progress  = 100.0* ((double) processedRows_p / (double) selectedCalTable_p->nrow());
 
 				*logger_p << LogIO::NORMAL <<
 						"------------------------------------------------------------------------------------ " << LogIO::POST;
 				*logger_p << LogIO::NORMAL <<
-						"Chunk = " << chunkNo_p << " [progress: " << (Int)progress << "%]"
+						"Chunk = " << chunkNo_p << " [progress: " << (int)progress << "%]"
 						", Observation = " << observation[0] << "~" << observation[observation.size()-1] <<
 						", Scan = " << scan[0] << "~" << scan[scan.size()-1] <<
 						", Field = " << visibilityBuffer_p->fieldId()(0) << " (" << fieldNames_p->operator()(visibilityBuffer_p->fieldId()) << ")"
@@ -436,16 +437,16 @@ FlagCalTableHandler::nextBuffer()
 void
 FlagCalTableHandler::generateScanStartStopMap()
 {
-	Int scan;
-	Double start,stop;
-	Vector<Int> scans;
-	Vector<Double> times;
+	int scan;
+	double start,stop;
+	Vector<int> scans;
+	Vector<double> times;
 
-	Cube<Bool> flags;
-	uInt scanStartRow;
-	uInt scanStopRow;
-	uInt ncorrs,nchannels,nrows;
-	Bool stopSearch;
+	Cube<bool> flags;
+	unsigned int scanStartRow;
+	unsigned int scanStopRow;
+	unsigned int ncorrs,nchannels,nrows;
+	bool stopSearch;
 
 	if (scanStartStopMap_p == NULL) scanStartStopMap_p = new scanStartStopMap();
 
@@ -465,15 +466,15 @@ FlagCalTableHandler::generateScanStartStopMap()
 
 		// Look for effective scan start
 		stopSearch = false;
-		for (uInt row_i=0;row_i<nrows;row_i++)
+		for (unsigned int row_i=0;row_i<nrows;row_i++)
 		{
 			if (stopSearch) break;
 
-			for (uInt channel_i=0;channel_i<nchannels;channel_i++)
+			for (unsigned int channel_i=0;channel_i<nchannels;channel_i++)
 			{
 				if (stopSearch) break;
 
-				for (uInt corr_i=0;corr_i<ncorrs;corr_i++)
+				for (unsigned int corr_i=0;corr_i<ncorrs;corr_i++)
 				{
 					if (stopSearch) break;
 
@@ -493,15 +494,15 @@ FlagCalTableHandler::generateScanStartStopMap()
 
 		// Look for effective scan stop
 		stopSearch = false;
-		for (uInt row_i=0;row_i<nrows;row_i++)
+		for (unsigned int row_i=0;row_i<nrows;row_i++)
 		{
 			if (stopSearch) break;
 
-			for (uInt channel_i=0;channel_i<nchannels;channel_i++)
+			for (unsigned int channel_i=0;channel_i<nchannels;channel_i++)
 			{
 				if (stopSearch) break;
 
-				for (uInt corr_i=0;corr_i<ncorrs;corr_i++)
+				for (unsigned int corr_i=0;corr_i<ncorrs;corr_i++)
 				{
 					if (stopSearch) break;
 
@@ -574,7 +575,7 @@ FlagCalTableHandler::getTableName()
 bool
 FlagCalTableHandler::summarySignal()
 {
-	Double progress = 100.0* ((Double) processedRows_p / (Double) selectedCalTable_p->nrow());
+	double progress = 100.0* ((double) processedRows_p / (double) selectedCalTable_p->nrow());
 	if ((progress >= summaryThreshold_p) or (logger_p->priority() >= LogMessage::DEBUG1))
 	{
 		summaryThreshold_p += 10;
@@ -612,12 +613,12 @@ CTCache::~CTCache()
 
 }
 
-Int CTCache::arrayId()
+int CTCache::arrayId()
 {
 	return -1;
 }
 
-Int CTCache::fieldId()
+int CTCache::fieldId()
 {
 	if (!CTfieldIdOK_p)
 	{
@@ -628,11 +629,11 @@ Int CTCache::fieldId()
 	return field0_p;
 }
 
-Int CTCache::spectralWindow()
+int CTCache::spectralWindow()
 {
 	if (!CTspectralWindowOK_p)
 	{
-		Vector<Int> tmp = calIter_p->spw();
+		Vector<int> tmp = calIter_p->spw();
 		spw_p.resize(tmp.size(),false);
 		spw_p = tmp;
 		spw0_p = spw_p[0];
@@ -642,11 +643,11 @@ Int CTCache::spectralWindow()
 	return spw0_p;
 }
 
-Vector<Int>& CTCache::scan()
+Vector<int>& CTCache::scan()
 {
 	if (!CTscanOK_p)
 	{
-		Vector<Int> tmp = calIter_p->scan();
+		Vector<int> tmp = calIter_p->scan();
 		scan_p.resize(tmp.size(),false);
 		scan_p = tmp;
 		CTscanOK_p = true;
@@ -655,11 +656,11 @@ Vector<Int>& CTCache::scan()
 	return scan_p;
 }
 
-Vector<Double>& CTCache::time()
+Vector<double>& CTCache::time()
 {
 	if (!CTtimeOK_p)
 	{
-		Vector<Double> tmp = calIter_p->time();
+		Vector<double> tmp = calIter_p->time();
 		time_p.resize(tmp.size(),false);
 		time_p = tmp;
 		CTtimeOK_p = true;
@@ -668,11 +669,11 @@ Vector<Double>& CTCache::time()
 	return time_p;
 }
 
-Vector<Int>& CTCache::antenna1()
+Vector<int>& CTCache::antenna1()
 {
 	if (!CTantenna1OK_p)
 	{
-		Vector<Int> tmp = calIter_p->antenna1();
+		Vector<int> tmp = calIter_p->antenna1();
 		antenna1_p.resize(tmp.size(),false);
 		antenna1_p = tmp;
 		CTantenna1OK_p = true;
@@ -681,11 +682,11 @@ Vector<Int>& CTCache::antenna1()
 	return antenna1_p;
 }
 
-Vector<Int>& CTCache::antenna2()
+Vector<int>& CTCache::antenna2()
 {
 	if (!CTantenna2OK_p)
 	{
-		Vector<Int> tmp = calIter_p->antenna2();
+		Vector<int> tmp = calIter_p->antenna2();
 		if (tmp[0] < 0) tmp = calIter_p->antenna1();
 		antenna2_p.resize(tmp.size(),false);
 		antenna2_p = tmp;
@@ -695,11 +696,11 @@ Vector<Int>& CTCache::antenna2()
 	return antenna2_p;
 }
 
-Cube<Bool>& CTCache::flagCube()
+Cube<bool>& CTCache::flagCube()
 {
 	if (!CTflagCubeOk_p)
 	{
-		Cube<Bool> tmp = calIter_p->flag();
+		Cube<bool> tmp = calIter_p->flag();
 		flagCube_p.resize(tmp.shape(),false);
 		flagCube_p = tmp;
 		CTflagCubeOk_p = true;
@@ -719,11 +720,11 @@ Cube<Bool>& CTCache::flagCube()
 	return flagCube_p;
 }
 
-Vector<Int>& CTCache::observationId()
+Vector<int>& CTCache::observationId()
 {
 	if (!CTobservationIdOK_p)
 	{
-		Vector<Int> tmp = calIter_p->obs();
+		Vector<int> tmp = calIter_p->obs();
 		observationId_p.resize(tmp.size(),false);
 		observationId_p = tmp;
 		CTobservationIdOK_p = true;
@@ -732,13 +733,13 @@ Vector<Int>& CTCache::observationId()
 	return observationId_p;
 }
 
-Vector<Int>& CTCache::correlationTypes()
+Vector<int>& CTCache::correlationTypes()
 {
 	if (!CTcorrTypeOK_p)
 	{
 		if (!CTnRowOK_p) nCorrelations();
 		corrType_p.resize(nCorr_p,false);
-		for (uInt corr_i=0;corr_i<(uInt) nCorr_p;corr_i++)
+		for (unsigned int corr_i=0;corr_i<(unsigned int) nCorr_p;corr_i++)
 		{
 			corrType_p[corr_i] =  Stokes::NumberOfTypes+corr_i;
 		}
@@ -748,11 +749,11 @@ Vector<Int>& CTCache::correlationTypes()
 	return corrType_p;
 }
 
-Vector<Int>& CTCache::getChannelNumbers(Int /*rowInBuffer*/)
+Vector<int>& CTCache::getChannelNumbers(int /*rowInBuffer*/)
 {
 	if (!CTchannelOK_p)
 	{
-		Vector<Int> tmp = calIter_p->chan();
+		Vector<int> tmp = calIter_p->chan();
 		channel_p.resize(tmp.size(),false);
 		channel_p = tmp;
 		CTchannelOK_p = true;
@@ -761,11 +762,11 @@ Vector<Int>& CTCache::getChannelNumbers(Int /*rowInBuffer*/)
 	return channel_p;
 }
 
-Vector<Double>& CTCache::getFrequencies(Int /*rowInBuffer*/, Int /*frame*/)
+Vector<double>& CTCache::getFrequencies(int /*rowInBuffer*/, int /*frame*/)
 {
 	if (!CTfrequencyOK_p)
 	{
-		Vector<Double> tmp = calIter_p->freq();
+		Vector<double> tmp = calIter_p->freq();
 		frequency_p.resize(tmp.size(),false);
 		frequency_p = tmp;
 		CTfrequencyOK_p = true;
@@ -778,15 +779,15 @@ Cube<Complex>& CTCache::visCube()
 {
 	if (!CTVisCubeOK_p)
 	{
-		Cube<Float> tmp = calIter_p->fparam();
+		Cube<float> tmp = calIter_p->fparam();
 
 		// Transform Cube<Float> into Cube<Complex>
 		Cube<Complex> tmpTrans(tmp.shape());
-		for (uInt idx1=0;idx1<tmp.shape()[0];idx1++)
+		for (unsigned int idx1=0;idx1<tmp.shape()[0];idx1++)
 		{
-			for (uInt idx2=0;idx2<tmp.shape()[1];idx2++)
+			for (unsigned int idx2=0;idx2<tmp.shape()[1];idx2++)
 			{
-				for (uInt idx3=0;idx3<tmp.shape()[2];idx3++)
+				for (unsigned int idx3=0;idx3<tmp.shape()[2];idx3++)
 				{
 					tmpTrans(idx1,idx2,idx3) = Complex(tmp(idx1,idx2,idx3),0);
 				}
@@ -818,15 +819,15 @@ Cube<Complex>& CTCache::visCubeModel()
 {
 	if (!CTmodelVisCubeOK_p)
 	{
-		Cube<Float> tmp = calIter_p->snr();
+		Cube<float> tmp = calIter_p->snr();
 
 		// Transform Cube<Float> into Cube<Complex>
 		Cube<Complex> tmpTrans(tmp.shape());
-		for (uInt idx1=0;idx1<tmp.shape()[0];idx1++)
+		for (unsigned int idx1=0;idx1<tmp.shape()[0];idx1++)
 		{
-			for (uInt idx2=0;idx2<tmp.shape()[1];idx2++)
+			for (unsigned int idx2=0;idx2<tmp.shape()[1];idx2++)
 			{
-				for (uInt idx3=0;idx3<tmp.shape()[2];idx3++)
+				for (unsigned int idx3=0;idx3<tmp.shape()[2];idx3++)
 				{
 					tmpTrans(idx1,idx2,idx3) = Complex(tmp(idx1,idx2,idx3),0);
 				}
@@ -841,7 +842,7 @@ Cube<Complex>& CTCache::visCubeModel()
 	return snr_p;
 }
 
-Int CTCache::nRowChunk()
+int CTCache::nRowChunk()
 {
 	if (!CTnRowChunkOK_p)
 	{
@@ -853,7 +854,7 @@ Int CTCache::nRowChunk()
 	return nRowChunk_p;
 }
 
-Int CTCache::nRows()
+int CTCache::nRows()
 {
 	if (!CTnRowOK_p)
 	{
@@ -865,7 +866,7 @@ Int CTCache::nRows()
 	return nRow_p;
 }
 
-Int CTCache::nChannels()
+int CTCache::nChannels()
 {
 	if (!CTnChannelOK_p)
 	{
@@ -877,7 +878,7 @@ Int CTCache::nChannels()
 	return nChannel_p;
 }
 
-Int CTCache::nCorrelations()
+int CTCache::nCorrelations()
 {
 	if (!CTnCorrOK_p)
 	{

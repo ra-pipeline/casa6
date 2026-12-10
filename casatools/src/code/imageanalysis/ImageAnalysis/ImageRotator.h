@@ -76,7 +76,7 @@ public:
 	ImageRotator(
 	    const SPCIIT image, const casacore::Record *const &regionPtr,
 	    const casacore::String& mask,const casacore::String& outname,
-	    casacore::Bool overwrite
+	    bool overwrite
 	);
 	
 	ImageRotator(const ImageRotator &other) = delete;
@@ -92,7 +92,7 @@ public:
 	// set angle through which to rotate the direction or linear coordinate
 	void setAngle(const casacore::Quantity& angle) { _angle = angle; }
 
-	void setDecimate(casacore::Int d) { _decimate = d; }
+	void setDecimate(int d) { _decimate = d; }
 
 	// set the interpolation method
 	void setInterpolationMethod(const casacore::String& method) {
@@ -100,7 +100,7 @@ public:
 	    casacore::ToUpperCaseInPlace(_method);
 	}
 
-	void setReplicate(casacore::Bool b) { _replicate = b; }
+	void setReplicate(bool b) { _replicate = b; }
 
 	// set shape of output image
 	void setShape(const casacore::IPosition& shape) { _shape = shape; }
@@ -115,14 +115,14 @@ protected:
     	return std::vector<casacore::Coordinate::Type>();
     }
 
-    casacore::Bool _supportsMultipleRegions() const {return false;}
+    bool _supportsMultipleRegions() const {return false;}
 
 private:
     casacore::IPosition _shape;
     casacore::String _method = "cubic";
     casacore::Quantity _angle = casacore::Quantity(0, "deg");
-    casacore::Int _decimate = 0;
-    casacore::Bool _replicate = false;
+    int _decimate = 0;
+    bool _replicate = false;
 
 };
 

@@ -342,9 +342,9 @@ RasterPlotPtr SimplePlotter::rasterPlot(Matrix<int>& data, bool overplot) {
             data)), overplot);
 }
 
-RasterPlotPtr SimplePlotter::rasterPlot(Matrix<uInt>& data, bool overplot) {
+RasterPlotPtr SimplePlotter::rasterPlot(Matrix<unsigned int>& data, bool overplot) {
     if((m_factory == nullptr)) return RasterPlotPtr();
-    else return rasterPlot(PlotRasterDataPtr(new PlotRasterMatrixData<uInt>(
+    else return rasterPlot(PlotRasterDataPtr(new PlotRasterMatrixData<unsigned int>(
             data)), overplot);
 }
 
@@ -378,11 +378,11 @@ RasterPlotPtr SimplePlotter::rasterPlot(Matrix<int>& data, double fromX,
     return rasterPlot(d, overplot);
 }
 
-RasterPlotPtr SimplePlotter::rasterPlot(Matrix<uInt>& data, double fromX,
+RasterPlotPtr SimplePlotter::rasterPlot(Matrix<unsigned int>& data, double fromX,
         double toX, double fromY, double toY, bool overplot) {
     if((m_factory == nullptr)) return RasterPlotPtr();
     
-    PlotRasterDataPtr d(new PlotRasterMatrixData<uInt>(data));
+    PlotRasterDataPtr d(new PlotRasterMatrixData<unsigned int>(data));
     d->setXRange(fromX, toX);
     d->setYRange(fromY, toY);
     return rasterPlot(d, overplot);
@@ -431,14 +431,14 @@ RasterPlotPtr SimplePlotter::contourPlot(Matrix<int>& data,
                        v, overplot);
 }
 
-RasterPlotPtr SimplePlotter::contourPlot(Matrix<uInt>& data,
-        Vector<uInt>& contours, bool overplot) {
+RasterPlotPtr SimplePlotter::contourPlot(Matrix<unsigned int>& data,
+        Vector<unsigned int>& contours, bool overplot) {
     if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
         v[i] = static_cast<double>(contours[i]);
-    return contourPlot(PlotRasterDataPtr(new PlotRasterMatrixData<uInt>(data)),
+    return contourPlot(PlotRasterDataPtr(new PlotRasterMatrixData<unsigned int>(data)),
                        v, overplot);
 }
 
@@ -484,15 +484,15 @@ RasterPlotPtr SimplePlotter::contourPlot(Matrix<int>& data, double fromX,
     return contourPlot(d, v, overplot);
 }
 
-RasterPlotPtr SimplePlotter::contourPlot(Matrix<uInt>& data, double fromX,
-        double toX, double fromY, double toY, Vector<uInt>& contours,
+RasterPlotPtr SimplePlotter::contourPlot(Matrix<unsigned int>& data, double fromX,
+        double toX, double fromY, double toY, Vector<unsigned int>& contours,
         bool overplot) {
     if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
         v[i] = static_cast<double>(contours[i]);
-    PlotRasterDataPtr d(new PlotRasterMatrixData<uInt>(data));
+    PlotRasterDataPtr d(new PlotRasterMatrixData<unsigned int>(data));
     d->setXRange(fromX, toX);
     d->setYRange(fromY, toY);
     return contourPlot(d, v, overplot);
@@ -530,10 +530,10 @@ RasterPlotPtr SimplePlotter::spectrogram(Matrix<int>& data,bool overplot){
             data)), overplot);
 }
 
-RasterPlotPtr SimplePlotter::spectrogram(Matrix<uInt>& data,
+RasterPlotPtr SimplePlotter::spectrogram(Matrix<unsigned int>& data,
         bool overplot) {
     if((m_factory == nullptr)) return RasterPlotPtr();
-    else return spectrogram(PlotRasterDataPtr(new PlotRasterMatrixData<uInt>(
+    else return spectrogram(PlotRasterDataPtr(new PlotRasterMatrixData<unsigned int>(
             data)), overplot);
 }
 
@@ -567,11 +567,11 @@ RasterPlotPtr SimplePlotter::spectrogram(Matrix<int>& data, double fromX,
     return spectrogram(d, overplot);
 }
 
-RasterPlotPtr SimplePlotter::spectrogram(Matrix<uInt>& data, double fromX,
+RasterPlotPtr SimplePlotter::spectrogram(Matrix<unsigned int>& data, double fromX,
         double toX, double fromY, double toY, bool overplot) {
     if((m_factory == nullptr)) return RasterPlotPtr();
     
-    PlotRasterDataPtr d(new PlotRasterMatrixData<uInt>(data));
+    PlotRasterDataPtr d(new PlotRasterMatrixData<unsigned int>(data));
     d->setXRange(fromX, toX);
     d->setYRange(fromY, toY);
     return spectrogram(d, overplot);
@@ -621,14 +621,14 @@ RasterPlotPtr SimplePlotter::spectrogram(Matrix<int>& data,
                        v, overplot);
 }
 
-RasterPlotPtr SimplePlotter::spectrogram(Matrix<uInt>& data,
-        Vector<uInt>& contours, bool overplot) {
+RasterPlotPtr SimplePlotter::spectrogram(Matrix<unsigned int>& data,
+        Vector<unsigned int>& contours, bool overplot) {
     if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
         v[i] = static_cast<double>(contours[i]);
-    return spectrogram(PlotRasterDataPtr(new PlotRasterMatrixData<uInt>(data)),
+    return spectrogram(PlotRasterDataPtr(new PlotRasterMatrixData<unsigned int>(data)),
                        v, overplot);
 }
 
@@ -674,15 +674,15 @@ RasterPlotPtr SimplePlotter::spectrogram(Matrix<int>& data, double fromX,
     return spectrogram(d, v, overplot);
 }
 
-RasterPlotPtr SimplePlotter::spectrogram(Matrix<uInt>& data, double fromX,
-        double toX, double fromY, double toY, Vector<uInt>& contours,
+RasterPlotPtr SimplePlotter::spectrogram(Matrix<unsigned int>& data, double fromX,
+        double toX, double fromY, double toY, Vector<unsigned int>& contours,
         bool overplot) {
     if((m_factory == nullptr)) return RasterPlotPtr();
     
     std::vector<double> v(contours.size());
     for(unsigned int i = 0; i < v.size(); i++)
         v[i] = static_cast<double>(contours[i]);
-    PlotRasterDataPtr d(new PlotRasterMatrixData<uInt>(data));
+    PlotRasterDataPtr d(new PlotRasterMatrixData<unsigned int>(data));
     d->setXRange(fromX, toX);
     d->setYRange(fromY, toY);
     return spectrogram(d, v, overplot);

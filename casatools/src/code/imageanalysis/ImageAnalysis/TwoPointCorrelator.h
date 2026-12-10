@@ -33,7 +33,7 @@ public:
 
 	TwoPointCorrelator(
 		SPCIIT image, const casacore::Record *const region, const casacore::String& mask,
-		const casacore::String& outname, casacore::Bool overwrite
+		const casacore::String& outname, bool overwrite
 	);
 
 	// destructor
@@ -60,7 +60,7 @@ protected:
 		return std::vector<casacore::Coordinate::Type>();
 	}
 
-    inline casacore::Bool _supportsMultipleBeams() const {return true;}
+    inline bool _supportsMultipleBeams() const {return true;}
 
 private:
 	casacore::IPosition _axes = casacore::IPosition();

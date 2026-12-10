@@ -56,7 +56,7 @@ namespace casa{
   //
   //---------------------------------------------------------------
   //
-  void CFStore2::show(const char *Mesg, ostream& os, const Bool verbose)
+  void CFStore2::show(const char *Mesg, ostream& os, const bool verbose)
   {
     if (!null())
       {
@@ -64,7 +64,7 @@ namespace casa{
 	os << "Data Shape: " << storage_p.shape() << endl;
 	os << "Ant1: " << ant1_p << endl;
 	os << "Ant2: " << ant2_p << endl;
-	os << "PA = "; for (uInt i=0;i<pa_p.nelements();i++)
+	os << "PA = "; for (unsigned int i=0;i<pa_p.nelements();i++)
 			 os << pa_p[i].get("deg") << endl;
 
 	if (verbose)
@@ -76,12 +76,12 @@ namespace casa{
   //
   //---------------------------------------------------------------
   //
-  Vector<Int> CFStore2::resize(const Quantity& pa,
+  Vector<int> CFStore2::resize(const Quantity& pa,
 			       const Quantity& paTol,
-			       const Int& ant1, const Int& ant2,
-			       Bool retainValues)
+			       const int& ant1, const int& ant2,
+			       bool retainValues)
   {
-    Int paNdx, antNdx;
+    int paNdx, antNdx;
     //    getIndex(pa,wValue,ant1,ant2,paNdx, antNdx, wNdx);
     getIndex(pa,paTol,ant1,ant2,paNdx, antNdx);
 
@@ -101,7 +101,7 @@ namespace casa{
     ant1_p[antNdx] = ant1;
     ant2_p[antNdx] = ant2;
 
-    Vector<Int> pos(2);pos(0)=paNdx;pos(1)=antNdx;
+    Vector<int> pos(2);pos(0)=paNdx;pos(1)=antNdx;
     if ((storage_p(pos(0),pos(1)) == nullptr))
       {
       storage_p(pos(0),pos(1)).reset(new CFBuffer);
@@ -114,7 +114,7 @@ namespace casa{
   //
   void CFStore2::setCFBuffer(CFBuffer* /*dataPtr*/, 
 			     Quantity /*pa*/, 
-			     const Int& /*ant1*/, const Int& /*ant2*/)
+			     const int& /*ant1*/, const int& /*ant2*/)
   {
     throw(AipsError("setCFBuffer called!"));
     // Vector<Int> pos=resize(pa,ant1,ant2);
@@ -125,9 +125,9 @@ namespace casa{
   //
   std::shared_ptr<CFBuffer>& CFStore2::getCFBuffer(const Quantity& pa,
 					      const Quantity& paTol, 
-					      const Int& ant1, const Int& ant2)
+					      const int& ant1, const int& ant2)
   {
-    Int paNdx, antNdx;
+    int paNdx, antNdx;
     getIndex(pa,paTol,ant1,ant2,paNdx, antNdx);
     if ((paNdx < 0) || (antNdx < 0)) 
 	throw(CFNotCached("CFStore2::getIndex: Index not found"));
@@ -138,7 +138,7 @@ namespace casa{
   //---------------------------------------------------------------
   //
   // Get CFBuffer by direct indexing
-  std::shared_ptr<CFBuffer>& CFStore2::getCFBuffer(const Int& paNdx, const Int& antNdx)
+  std::shared_ptr<CFBuffer>& CFStore2::getCFBuffer(const int& paNdx, const int& antNdx)
   {
     return storage_p(paNdx, antNdx);
   }
@@ -146,8 +146,8 @@ namespace casa{
   //---------------------------------------------------------------
   //
   void CFStore2::getParams(Quantity& pa,
-			   Int& ant1, Int& ant2, 
-			   const Int& paNdx, const Int& antNdx)
+			   int& ant1, int& ant2, 
+			   const int& paNdx, const int& antNdx)
   {
     pa     = pa_p[paNdx];
     ant1   = ant1_p[antNdx];
@@ -161,11 +161,11 @@ namespace casa{
 				const char *cfName,
 				const char *qualifier,
 				const Quantity &pa, const Quantity& dPA,
-				const Int& ant1, const Int& ant2)
+				const int& ant1, const int& ant2)
   {
     LogIO log_l(LogOrigin("CFStore2", "makePersistent(pa)[R&D]"));
     (void)cfName;
-    Int paNdx, antNdx;
+    int paNdx, antNdx;
     getIndex(pa,dPA,ant1,ant2,paNdx, antNdx);
     
     log_l << "Saving CFStore of shape " << storage_p(paNdx,antNdx)->shape() 
@@ -187,8 +187,8 @@ namespace casa{
     LogIO log_l(LogOrigin("CFStore2.2", "makePersistent[R&D]"));
     //const char *formedName;
 
-    for (Int i=0;i<storage_p.shape()(0);i++)
-      for (Int j=0;j<storage_p.shape()(1);j++)
+    for (int i=0;i<storage_p.shape()(0);i++)
+      for (int j=0;j<storage_p.shape()(1);j++)
 	{
 	  log_l << "Writing CFStore("<<i<<","<<j<<") of shape " << storage_p(i,j)->shape() << LogIO::POST;
 	  std::ostringstream name;
@@ -205,17 +205,17 @@ namespace casa{
   void CFStore2::primeTheCFB()
   {
     IPosition shp=getShape();
-    for (Int i=0; i<shp(0); i++)
-      for (Int j=0; j<shp(1); j++)
+    for (int i=0; i<shp(0); i++)
+      for (int j=0; j<shp(1); j++)
 	getCFBuffer(i,j)->primeTheCache();
   }
   //
   //---------------------------------------------------------------
   //
-  void CFStore2::initMaps(const VisBuffer2& vb, const Matrix<Double>& freqSelection, const Double& imRefFreq)
+  void CFStore2::initMaps(const VisBuffer2& vb, const Matrix<double>& freqSelection, const double& imRefFreq)
   {
-    for (Int i=0;i<storage_p.shape()(0);i++)
-      for (Int j=0;j<storage_p.shape()(1);j++)
+    for (int i=0;i<storage_p.shape()(0);i++)
+      for (int j=0;j<storage_p.shape()(1);j++)
 	storage_p(i,j)->initMaps(vb, freqSelection, imRefFreq);
   }
   //
@@ -224,8 +224,8 @@ namespace casa{
   void CFStore2::initPolMaps(PolMapType& polMap, PolMapType& conjPolMap)
   {
     IPosition shp=getShape();
-    for (Int i=0; i<shp(0); i++)
-      for (Int j=0; j<shp(1); j++)
+    for (int i=0; i<shp(0); i++)
+      for (int j=0; j<shp(1); j++)
 	getCFBuffer(i,j)->initPolMaps(polMap, conjPolMap);
   }
   //
@@ -233,7 +233,7 @@ void CFStore2::clear()
   {
     IPosition cfsShape = getStorage().shape();
 
-    for (Int ib=0;ib<cfsShape(0); ib++)
+    for (int ib=0;ib<cfsShape(0); ib++)
       for(int it=0;it<cfsShape(1); it++)
 	  getStorage()(ib,it)->clear();
   }
@@ -242,17 +242,17 @@ void CFStore2::clear()
   //
   //---------------------------------------------------------------
   //
-  Double CFStore2::memUsage()
+  double CFStore2::memUsage()
   {
     IPosition cfsShape = getStorage().shape();
-    Double memUsed=0;
-    for (Int ib=0;ib<cfsShape(0); ib++)
+    double memUsed=0;
+    for (int ib=0;ib<cfsShape(0); ib++)
       for(int it=0;it<cfsShape(1); it++)
 	{
 	  IPosition cfbShape = getStorage()(ib,it)->getStorage().shape();
 	  for(int ip=0;ip<cfbShape(2); ip++)
-	    for(Int ich=0;ich<cfbShape(0);ich++)
-	      for(Int iw=0;iw<cfbShape(1); iw++)
+	    for(int ich=0;ich<cfbShape(0);ich++)
+	      for(int iw=0;iw<cfbShape(1); iw++)
 		memUsed += getStorage()(ib,it)->getStorage()(ich,iw,ip)->getStorage()->shape()
 		  .product()*sizeof(Complex);
 	}
@@ -261,13 +261,13 @@ void CFStore2::clear()
   //
   //---------------------------------------------------------------
   //
-  Int CFStore2::nearestPA(const Quantity& pa, const Quantity& paTol)
+  int CFStore2::nearestPA(const Quantity& pa, const Quantity& paTol)
     {
-      Int n=pa_p.nelements(), junk=-1;
-      Float dpa=paTol.getValue("rad"),
+      int n=pa_p.nelements(), junk=-1;
+      float dpa=paTol.getValue("rad"),
 	paVal = pa.getValue("rad"), cpa;
 
-      for(Int i=0;i<n;i++)
+      for(int i=0;i<n;i++)
 	{
 	  cpa = pa_p(i).getValue("rad");
 	  //	  cerr << "##### " << i << " " << cpa*57.2956 << " " << paVal*57.2956 << " " << dpa*57.2956 << " " << (fabs(cpa - paVal))*57.2956 << endl; 
@@ -284,7 +284,7 @@ void CFStore2::clear()
   {
     IPosition cfsShape = getStorage().shape();
 
-    for (Int ib=0;ib<cfsShape(0); ib++)
+    for (int ib=0;ib<cfsShape(0); ib++)
       for(int it=0;it<cfsShape(1); it++)
 	  getStorage()(ib,it)->setDir(dir);
 
@@ -293,7 +293,7 @@ void CFStore2::clear()
   //
   //---------------------------------------------------------------
   //
-  void CFStore2::invokeGC(const Int& spwID)
+  void CFStore2::invokeGC(const int& spwID)
   {
     if (isLazyFillOn())
       {

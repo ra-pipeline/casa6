@@ -119,7 +119,7 @@ public:
   // calling this, but this will call vi.originChunks() and drive the iteration.
   //
   GroupProcessor(ROVisibilityIterator& vi, GroupWorkerBase *gw,
-                   casacore::Double groupInterval=0.0);
+                   double groupInterval=0.0);
 
   // // Copy construct. This calls the assigment operator.
   // GroupProcessor(const GroupProcessor & other){
@@ -135,12 +135,12 @@ public:
   // Members
 
   // Return and set the "timebin" for each group, in s.
-  casacore::Double groupInterval() {return groupInterval_p;}
-  void setGroupInterval(casacore::Double gi) {groupInterval_p = abs(gi);}
+  double groupInterval() {return groupInterval_p;}
+  void setGroupInterval(double gi) {groupInterval_p = abs(gi);}
 
   // Once it's all set up, you should just have to tell it to go!
   // Returns true/false depending on whether it thinks it went all the way.
-  casacore::Bool go();
+  bool go();
   
   static casacore::String getAipsRcBase() {return "GroupProcessor";}
 
@@ -148,17 +148,17 @@ public:
 
 private:
   void setGroupOrigin();        // casacore::Record the beginning of a new group.
-  casacore::Bool groupHasMore();          // Returns whether or not more VisBuffers
+  bool groupHasMore();          // Returns whether or not more VisBuffers
                                 // should be added to the group.
 
   // Initialized by c'tor.
   ROVisibilityIterator vi_p;
   GroupWorkerBase      *gw_p;
-  casacore::Double               groupInterval_p;  // >= 0.0, in s.
+  double               groupInterval_p;  // >= 0.0, in s.
 
   // Uninitialized by c'tor.
-  casacore::Vector<casacore::Double> timev_p;
-  casacore::Double groupStart_p;
+  casacore::Vector<double> timev_p;
+  double groupStart_p;
   bool tvi_debug;
 };
 

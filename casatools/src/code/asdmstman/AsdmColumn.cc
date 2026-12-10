@@ -38,7 +38,7 @@ namespace casa {
 
   AsdmColumn::~AsdmColumn()
   {}
-  Bool AsdmColumn::isWritable() const
+  bool AsdmColumn::isWritable() const
   {
     // We return true even though the column is not writable. If an actual write is done,
     // an exception will be thrown. This ensures that the AsdmStMan will work with MSMainColumns.
@@ -53,19 +53,19 @@ namespace casa {
 
   AsdmDataColumn::~AsdmDataColumn()
   {}
-  IPosition AsdmDataColumn::shape (uInt rownr)
+  IPosition AsdmDataColumn::shape (unsigned int rownr)
   {
     return itsParent->getShape (rownr);
   }
-  void AsdmDataColumn::getArrayComplexV (uInt rownr, Array<Complex>* dataPtr)
+  void AsdmDataColumn::getArrayComplexV (unsigned int rownr, Array<Complex>* dataPtr)
   {
-    Bool deleteIt;
+    bool deleteIt;
     Complex* data = dataPtr->getStorage(deleteIt);
     itsParent->getData (rownr, data);
     dataPtr->putStorage (data, deleteIt);
   }
 
-  void AsdmDataColumn::getSliceComplexV (uInt rowNumber, const Slicer & slicer,
+  void AsdmDataColumn::getSliceComplexV (unsigned int rowNumber, const Slicer & slicer,
                                          Array<casacore::Complex> * destination)
   {
      // Create an array to hold the entire table cell.
@@ -74,7 +74,7 @@ namespace casa {
 
     // Load the entire cell into an array
 
-    Bool deleteIt;
+    bool deleteIt;
     Complex * entireCellData = entireCell.getStorage(deleteIt); // get pointer to storage
 
     itsParent->getData (rowNumber, entireCellData); // fill storage with data
@@ -88,29 +88,29 @@ namespace casa {
 
   AsdmFloatDataColumn::~AsdmFloatDataColumn()
   {}
-  IPosition AsdmFloatDataColumn::shape (uInt rownr)
+  IPosition AsdmFloatDataColumn::shape (unsigned int rownr)
   {
     return itsParent->getShape (rownr);
   }
-  void AsdmFloatDataColumn::getArrayfloatV (uInt rownr, Array<Float>* dataPtr)
+  void AsdmFloatDataColumn::getArrayfloatV (unsigned int rownr, Array<float>* dataPtr)
   {
-    Bool deleteIt;
-    Float* data = dataPtr->getStorage(deleteIt);
+    bool deleteIt;
+    float* data = dataPtr->getStorage(deleteIt);
     itsParent->getData (rownr, data);
     dataPtr->putStorage (data, deleteIt);
   }
 
-  void AsdmFloatDataColumn::getSlicefloatV (uInt rowNumber, const Slicer & slicer,
-					    Array<casacore::Float> * destination)
+  void AsdmFloatDataColumn::getSlicefloatV (unsigned int rowNumber, const Slicer & slicer,
+					    Array<float> * destination)
   {
      // Create an array to hold the entire table cell.
 
-    Array<Float> entireCell (shape (rowNumber));
+    Array<float> entireCell (shape (rowNumber));
 
     // Load the entire cell into an array
 
-    Bool deleteIt;
-    Float * entireCellData = entireCell.getStorage(deleteIt); // get pointer to storage
+    bool deleteIt;
+    float * entireCellData = entireCell.getStorage(deleteIt); // get pointer to storage
 
     itsParent->getData (rowNumber, entireCellData); // fill storage with data
 
@@ -126,17 +126,17 @@ namespace casa {
 
   AsdmFlagColumn::~AsdmFlagColumn()
   {}
-  IPosition AsdmFlagColumn::shape (uInt rownr)
+  IPosition AsdmFlagColumn::shape (unsigned int rownr)
   {
     return itsParent->getShape (rownr);
   }
-  void AsdmFlagColumn::getArrayBoolV (uInt, Array<Bool>* dataPtr)
+  void AsdmFlagColumn::getArrayBoolV (unsigned int, Array<bool>* dataPtr)
   {
     *dataPtr = false;
   }
 
-  void AsdmFlagColumn::getSliceBoolV (uInt /*rowNumber*/, const Slicer & /* slicer */,
-                                       Array<casacore::Bool> * destination)
+  void AsdmFlagColumn::getSliceBoolV (unsigned int /*rowNumber*/, const Slicer & /* slicer */,
+                                       Array<bool> * destination)
   {
     * destination = false;
   }
@@ -144,16 +144,16 @@ namespace casa {
 
   AsdmWeightColumn::~AsdmWeightColumn()
   {}
-  IPosition AsdmWeightColumn::shape (uInt rownr)
+  IPosition AsdmWeightColumn::shape (unsigned int rownr)
   {
     return IPosition(1, itsParent->getShape(rownr)[0]);
   }
-  void AsdmWeightColumn::getArrayfloatV (uInt, Array<Float>* dataPtr)
+  void AsdmWeightColumn::getArrayfloatV (unsigned int, Array<float>* dataPtr)
   {
     *dataPtr = float(1);
   }
-    void AsdmWeightColumn::getSlicefloatV (uInt /*rowNumber*/, const Slicer & /* slicer */,
-                                         Array<casacore::Float> * destination)
+    void AsdmWeightColumn::getSlicefloatV (unsigned int /*rowNumber*/, const Slicer & /* slicer */,
+                                         Array<float> * destination)
   {
     * destination = 1.0f;
   }
@@ -161,17 +161,17 @@ namespace casa {
 
   AsdmSigmaColumn::~AsdmSigmaColumn()
   {}
-  IPosition AsdmSigmaColumn::shape (uInt rownr)
+  IPosition AsdmSigmaColumn::shape (unsigned int rownr)
   {
     return IPosition(1, itsParent->getShape(rownr)[0]);
   }
-  void AsdmSigmaColumn::getArrayfloatV (uInt, Array<Float>* dataPtr)
+  void AsdmSigmaColumn::getArrayfloatV (unsigned int, Array<float>* dataPtr)
   {
     *dataPtr = float(1);
   }
 
-  void AsdmSigmaColumn::getSlicefloatV (uInt /*rowNumber*/, const Slicer & /* slicer */,
-                                        Array<casacore::Float> * destination)
+  void AsdmSigmaColumn::getSlicefloatV (unsigned int /*rowNumber*/, const Slicer & /* slicer */,
+                                        Array<float> * destination)
   {
     * destination = 1.0f;
   }

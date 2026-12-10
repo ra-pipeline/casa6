@@ -105,10 +105,10 @@
 
 #include <casacore/tables/TaQL/ExprNode.h>
 
-const uInt maxCDA(VLAEnum::CDA3+1);
-const uInt maxIF(VLAEnum::IFD+1);
-const uInt nCat = 6; // Number of Flag categories
-const uInt maxSubarrays = 5; // The maximum number of subarrays;
+const unsigned int maxCDA(VLAEnum::CDA3+1);
+const unsigned int maxIF(VLAEnum::IFD+1);
+const unsigned int nCat = 6; // Number of Flag categories
+const unsigned int maxSubarrays = 5; // The maximum number of subarrays;
 const String sigmaCol = "sigmaHyperColumn";
 const String dataCol = "dataHyperColumn";
 const String flagCol = "flagHyperColumn";
@@ -125,28 +125,28 @@ const RecordFieldId modDataTileId("MODEL_DATA_HYPERCUBE_ID");
 const RecordFieldId corrDataTileId("CORR_DATA_HYPERCUBE_ID");
 const RecordFieldId chanFlagTileId("FLAG_HYPERCUBE_ID");
 //=====  
-const Quantum<Double> dirTol(10.0, "mas"); // Tolerance on matching fields
-const Quantum<Double> posTol(1, "m");     // Tolerance on matching antennas
-const Double ns2m = QC::c( ).getValue("m/ns");
+const Quantum<double> dirTol(10.0, "mas"); // Tolerance on matching fields
+const Quantum<double> posTol(1, "m");     // Tolerance on matching antennas
+const double ns2m = QC::c( ).getValue("m/ns");
 
 // The following struct is just ways of bundling up a bunch of arguments to
 // functions to avoid having too many in the function interface.
 struct IterationStatus {
-  uInt nVLARecords;
-  uInt nRows;
-  uInt nAnt;
-  Block<Block<uInt> > lastAnt;
-  uInt nSpw;
-  Block<Block<Int> > lastSpw;
-  uInt nPol;
-  Block<Block<Int> > lastPol;
-  uInt nFld;
-  Block<Int> lastFld;
+  unsigned int nVLARecords;
+  unsigned int nRows;
+  unsigned int nAnt;
+  Block<Block<unsigned int> > lastAnt;
+  unsigned int nSpw;
+  Block<Block<int> > lastSpw;
+  unsigned int nPol;
+  Block<Block<int> > lastPol;
+  unsigned int nFld;
+  Block<int> lastFld;
   String lastProject;
   String lastObsMode;
 };
  
-VLAFiller::VLAFiller(MeasurementSet& output, VLALogicalRecord& input, Double freqTolerance, Bool autocorr, const String& antnamescheme, const Bool& applyTsys):
+VLAFiller::VLAFiller(MeasurementSet& output, VLALogicalRecord& input, double freqTolerance, bool autocorr, const String& antnamescheme, const bool& applyTsys):
   MSColumns(output),
   itsRecord(input),
   itsInputFilters(),
@@ -230,7 +230,7 @@ VLAFiller::VLAFiller(MeasurementSet& output, VLALogicalRecord& input, Double fre
       itsScan[0] = keywords.asInt(key);
     } else if (keywords.dataType(key) == TpArrayInt) {
       DebugAssert(keywords.shape(key) == IPosition(1, maxSubarrays),AipsError);
-      const Vector<Int> lastscans(keywords.asArrayInt(key));
+      const Vector<int> lastscans(keywords.asArrayInt(key));
       itsScan = makeBlock(lastscans);
     }
   }
@@ -272,7 +272,7 @@ void VLAFiller::setStopParams(String &pCode, String &sTime){
     if(!pCode.empty() || !sTime.empty()){
         projectCode = upcase(pCode);
         if(!sTime.empty()){
-            Quantum<Double> t;
+            Quantum<double> t;
             MVTime::read(t, sTime);
             stopTime = MVEpoch(t);
         }
@@ -286,9 +286,9 @@ void VLAFiller::setStopParams(String &pCode, String &sTime){
 // project code can end up being something like system, especially
 // if there are subarrays involved.
 
-Bool VLAFiller::stopFilling(VLALogicalRecord &record)
+bool VLAFiller::stopFilling(VLALogicalRecord &record)
 {
-   Bool rstat(false);
+   bool rstat(false);
    if(checkStop){
 	   /*
 	if(fillStarted){
@@ -300,8 +300,8 @@ Bool VLAFiller::stopFilling(VLALogicalRecord &record)
             }
 	}
 	*/
-	const Double recordTime = record.RCA().obsDay() +
-	      Quantum<Double>(record.SDA().obsTime(), "s").getValue("d");
+	const double recordTime = record.RCA().obsDay() +
+	      Quantum<double>(record.SDA().obsTime(), "s").getValue("d");
            //std::cerr << stopTime.get() << std::endl;
            //std::cerr << recordTime << std::endl;
 	if(recordTime > stopTime.get())
@@ -312,7 +312,7 @@ Bool VLAFiller::stopFilling(VLALogicalRecord &record)
    return rstat;
 }
 
-void VLAFiller::fill(Int verbose){
+void VLAFiller::fill(int verbose){
   itsLog.origin(LogOrigin("VLAFiller", "fill"));
   IterationStatus counts;
   counts.nVLARecords = 0;
@@ -320,15 +320,15 @@ void VLAFiller::fill(Int verbose){
   counts.nAnt = antenna().nrow();
   counts.lastAnt.resize(maxSubarrays);
   counts.nSpw = spectralWindow().nrow();
-  counts.lastSpw = Block<Block<Int> >(maxSubarrays, Block<Int>(2, -1));
+  counts.lastSpw = Block<Block<int> >(maxSubarrays, Block<int>(2, -1));
   counts.nPol = polarization().nrow();
-  counts.lastPol = Block<Block<Int> >(maxSubarrays, Block<Int>(2, -1));;
+  counts.lastPol = Block<Block<int> >(maxSubarrays, Block<int>(2, -1));;
   counts.nFld = field().nrow();
   counts.lastFld.resize(maxSubarrays);
   counts.lastFld = -1;
   counts.lastProject = "";
   counts.lastObsMode = "";
-  const uInt initialRow = nrow();
+  const unsigned int initialRow = nrow();
   itsRevBeenWarned = false;
 #if defined(AIPS_DEBUG)
   const LogFilter saved(LogMessage::DEBUGGING);
@@ -372,7 +372,7 @@ void VLAFiller::fill(Int verbose){
   // Now fixup the observation subtable (only if new data has been added).
   if ((nrow() - initialRow) > 0) {
     MSObservation& msObs = itsMS.observation();
-    const uInt newRow = msObs.nrow();
+    const unsigned int newRow = msObs.nrow();
     msObs.addRow();
     MSObservationColumns& obsCols = observation();
     obsCols.telescopeName().put(newRow, "VLA");
@@ -387,11 +387,11 @@ void VLAFiller::fill(Int verbose){
     obsCols.flagRow().put(newRow, false);
     Vector<MEpoch> obsTimeRange(2);
     obsTimeRange(0) = timeMeas()(initialRow);
-    const uInt finalRow = nrow() - 1;
+    const unsigned int finalRow = nrow() - 1;
     obsTimeRange(1) = timeMeas()(finalRow);
     obsCols.timeRangeMeas().put(newRow, obsTimeRange);
     MVEpoch releaseDate = obsTimeRange(1).getValue();
-    releaseDate += MVEpoch(Quantum<Double>(1.5, "a"));
+    releaseDate += MVEpoch(Quantum<double>(1.5, "a"));
     obsTimeRange(1).set(releaseDate);
     obsCols.releaseDateMeas().put(newRow, obsTimeRange(1));
     std::ostringstream oos;
@@ -420,7 +420,7 @@ void VLAFiller::fill(Int verbose){
   }
 
   scanNumber().rwKeywordSet().define(RecordFieldId("LAST_SCAN"), 
-                                     Vector<Int>(itsScan.begin(),itsScan.end()));
+                                     Vector<int>(itsScan.begin(),itsScan.end()));
  
 #if defined(AIPS_DEBUG)
   LogSink::globalSink().filter(saved);
@@ -428,7 +428,7 @@ void VLAFiller::fill(Int verbose){
   if (error.getMesg().length() > 0) throw(error);
 }
 
-Bool VLAFiller::fillOne() { 
+bool VLAFiller::fillOne() { 
   if (!itsRecord.read()) return false;
   if (stopFilling(itsRecord)) return false;
   if (!itsInputFilters.passThru(itsRecord)){
@@ -467,7 +467,7 @@ Bool VLAFiller::fillOne() {
  	   << "incorrectly"
  	   << LogIO::POST;
   }
-  const uInt subArray = sda.subArray() - 1;
+  const unsigned int subArray = sda.subArray() - 1;
   { // Keep track of which projects have been copied.
     const String thisProject = sda.obsId();
     if (!casacore::StringContains(itsProject, thisProject)) {
@@ -479,7 +479,7 @@ Bool VLAFiller::fillOne() {
     // field directions from the observed direction type to the direction type
     // used in the MS.
     const MVEpoch obsTime(rca.obsDay(),
-			  Quantum<Double>(sda.obsTime(), "s").getValue("d"));
+			  Quantum<double>(sda.obsTime(), "s").getValue("d"));
     // cerr << MVTime(obsTime.getTime()).string(MVTime::YMD) << endl;
     itsFrame.resetEpoch(obsTime);
     //NEED to use the exact date the EVLA antenna got in
@@ -510,7 +510,7 @@ Bool VLAFiller::fillOne() {
     }
 
     // Determine if field already exists in FIELD subtable
-    Bool fldMatch=false;
+    bool fldMatch=false;
 
     // First match on name (maybe multiple name matches with diff directions?):
     //   (this is a clumsy way--and inefficient for large FIELD tables--to 
@@ -523,11 +523,11 @@ Bool VLAFiller::fillOne() {
     //to do a matchdirection...need to enhance mscolumns to have an attach
     MSColumns msc(itsMS);
     MSFieldIndex MSFldIdx(msFld);
-    Vector<Int> fldNameMatches = MSFldIdx.matchFieldName(sda.sourceName());
-    Int nfNM;
+    Vector<int> fldNameMatches = MSFldIdx.matchFieldName(sda.sourceName());
+    int nfNM;
     fldNameMatches.shape(nfNM);
     // found at least one name match, verify/discern from direction matching
-    Int ifNM=0;
+    int ifNM=0;
     if (nfNM > 0) {
       while (ifNM < nfNM && !fldMatch) {
 	fldMatch = (fldNameMatches(ifNM)==msc.field().matchDirection(fieldDir, fieldDir, fieldDir, dirTol,
@@ -536,7 +536,7 @@ Bool VLAFiller::fillOne() {
       }
     }
     	    
-    Int thisfldId;
+    int thisfldId;
     if (fldMatch) {
       // found match:
       thisfldId=fldNameMatches(ifNM);
@@ -553,16 +553,16 @@ Bool VLAFiller::fillOne() {
     }
   }
 
-  const uInt nAnt = rca.nAntennas();
+  const unsigned int nAnt = rca.nAntennas();
 // Cache the uvw coordinates of each antenna. For holography mode,
 // these are the az, el offsets.
-  Block<Double> antUvw(3*nAnt);
+  Block<double> antUvw(3*nAnt);
   {
-    uInt elem = 0;
-    Vector<Double> convertedUvw(3);
-    Double u, v, w;
-    const Bool doConversion = (itsMSDirType == validEpoch(sda.epoch())) ? false : true;
-    for (uInt a = 0; a < nAnt; a++) {
+    unsigned int elem = 0;
+    Vector<double> convertedUvw(3);
+    double u, v, w;
+    const bool doConversion = (itsMSDirType == validEpoch(sda.epoch())) ? false : true;
+    for (unsigned int a = 0; a < nAnt; a++) {
       const VLAADA& ada = itsRecord.ADA(a);
       u = ada.u();
       v = ada.v();
@@ -579,18 +579,18 @@ Bool VLAFiller::fillOne() {
     }
   }
 
-  Block<Bool> shadowed(nAnt, false);
-  Bool badData = false;
+  Block<bool> shadowed(nAnt, false);
+  bool badData = false;
   { // find out if any antennae are shadowed
-    uInt a1Idx = 0;
-    for (uInt a1 = 0; a1 < nAnt; a1++) {
-      uInt a2Idx = (a1+1)*3;
-      for (uInt a2 = a1+1; a2 < nAnt; a2++) {
-	Double u = antUvw[a1Idx] - antUvw[a2Idx]; a2Idx++;
-	Double v = antUvw[a1Idx+1] - antUvw[a2Idx]; a2Idx++;
+    unsigned int a1Idx = 0;
+    for (unsigned int a1 = 0; a1 < nAnt; a1++) {
+      unsigned int a2Idx = (a1+1)*3;
+      for (unsigned int a2 = a1+1; a2 < nAnt; a2++) {
+	double u = antUvw[a1Idx] - antUvw[a2Idx]; a2Idx++;
+	double v = antUvw[a1Idx+1] - antUvw[a2Idx]; a2Idx++;
 	if (u*u + v*v < 625) {
 	  badData = true;
-	  Double w = antUvw[a1Idx+2] - antUvw[a2Idx];
+	  double w = antUvw[a1Idx+2] - antUvw[a2Idx];
 	  if (w > 0) {
 	    shadowed[a2] = true;
 	  } else {
@@ -617,10 +617,10 @@ Bool VLAFiller::fillOne() {
       dynamic_cast<const MPosition*>(itsFrame.position())->getValue();
 
 
-    Vector<Int> antOrder(29);
+    Vector<int> antOrder(29);
     antOrder=-1;
     Vector<MPosition> thisPos(nAnt);
-    for (uInt a = 0; a < nAnt; a++) {
+    for (unsigned int a = 0; a < nAnt; a++) {
       const VLAADA& ada = itsRecord.ADA(a);
       // Need to do the conversion from bx, by, bz (which is the HADEC frame)
       // to the ITRF frame prior to adding the reference position.
@@ -662,12 +662,12 @@ Bool VLAFiller::fillOne() {
     cout << "antOrder = " << antOrder << endl;
   */
     // If there are antennas to add
-    if (min(Vector<Int>(itsAntId.begin(),nAnt,int(0)))<0) {
+    if (min(Vector<int>(itsAntId.begin(),nAnt,int(0)))<0) {
       //      cout << "itsAntId 0 = " << Vector<Int>(itsAntId,nAnt) << endl;
 
-      for (uInt ai=0; ai < antOrder.nelements(); ++ai) {
+      for (unsigned int ai=0; ai < antOrder.nelements(); ++ai) {
       	if (antOrder(ai)>-1) {
-	  Int ao(antOrder(ai));
+	  int ao(antOrder(ai));
 	  if (itsAntId[ao] < 0) {
 	    itsAntId[ao] = addAntenna(thisPos(ao), ao);
 	    addFeed(itsAntId[ao]);
@@ -686,7 +686,7 @@ Bool VLAFiller::fillOne() {
   // found in the u,v parts of the ADA
   // Is this Holography data? If so, the UVWs are actually the
   // pointing offsets - U = Az, V = El
-  Bool isHolo=(itsRecord.SDA().obsMode()=="H ");
+  bool isHolo=(itsRecord.SDA().obsMode()=="H ");
   if(isHolo) {
 
     // We store AzEl in the pointing table. We only need to do this
@@ -703,7 +703,7 @@ Bool VLAFiller::fillOne() {
     // For the actual direction, we put (Az,El) = (0,0). For the
     // target, we put the actual Ra, Dec. The uv data (in ns!) is
     // really the pointing offset in radians.
-    for (uInt a = 0; a < nAnt; a++) {
+    for (unsigned int a = 0; a < nAnt; a++) {
       if(itsAntId[a]>-1) {
 	const VLAADA& ada = itsRecord.ADA(a);
 	MDirection thisDir(MVDirection(0.0, 0.0), MDirection::AZEL);
@@ -717,16 +717,16 @@ Bool VLAFiller::fillOne() {
   // from different correlator blocks into the appropriate rows of the MS.
   Block<Block<VLAEnum::CDA> > CDAId; // Maps the local spectral ID to CDA's
                                      // ie., CDAId[0:nSpID][0:nCDA] = whichCDA
-  Block<Block<uInt> > polId(maxCDA); // contains the polarisation index for 
+  Block<Block<unsigned int> > polId(maxCDA); // contains the polarisation index for 
                                      // each CDA
                                      // ie., polId[0:4][0:nPols] = polIdx;
 
-  Block<Block<uInt> > polTypes(maxCDA);
-  Block<Block<uInt> > polNewOrder;
-  Vector<Bool> rotStokesOrder;
+  Block<Block<unsigned int> > polTypes(maxCDA);
+  Block<Block<unsigned int> > polNewOrder;
+  Vector<bool> rotStokesOrder;
   
 
-  for (uInt c = 0; c < maxCDA; c++) {
+  for (unsigned int c = 0; c < maxCDA; c++) {
     const VLACDA& cda = itsRecord.CDA(c);
     if (!cda.isValid()) {
       itsSpId[c] = -1;
@@ -746,10 +746,10 @@ Bool VLAFiller::fillOne() {
       } else {
           // Firstly, determine the spectral characteristics of the
           // data in the current CDA
-          const uInt nChan = sda.nChannels(thisCDA);
+          const unsigned int nChan = sda.nChannels(thisCDA);
           const Unit hz("Hz");
-          const Double chanWidth = sda.channelWidth(thisCDA);
-          const Quantum<Double> bandwidth(nChan*chanWidth, hz);
+          const double chanWidth = sda.channelWidth(thisCDA);
+          const Quantum<double> bandwidth(nChan*chanWidth, hz);
           // The tolerance is set at 1/4 of a channel. It is not set smaller
           // because when Doppler tracking is used the total bandwidth, when
           // converted to the rest type, will be slightly different from the
@@ -762,7 +762,7 @@ Bool VLAFiller::fillOne() {
           // has to give a tolerance as larger as 60 times its channel width ( 60000000Hz ).
       
           if( itsFreqTolerance == 0.0 ) itsFreqTolerance = chanWidth;
-          const Quantum<Double> tolerance( itsFreqTolerance, hz);
+          const Quantum<double> tolerance( itsFreqTolerance, hz);
           // Determine the reference frequency.
           MFrequency refFreq;
           {
@@ -782,17 +782,17 @@ Bool VLAFiller::fillOne() {
           // depends on which IF the data in the CDA came from. Be aware that data
           // from IF B may have a local spectral Id value of either zero or one,
           // depending on whether IF A is also being used.
-          uInt localSpId;
+          unsigned int localSpId;
           // See if there is a matching row.
           {
-              const uInt nSpId = CDAId.nelements();
-              const uInt ifChain = sda.electronicPath(thisCDA);
+              const unsigned int nSpId = CDAId.nelements();
+              const unsigned int ifChain = sda.electronicPath(thisCDA);
               // set MeasFrame to MeasRef of MFrequency, which is need when converting MFrequency
               // a different frame. 
               // refFreq.getRef().set( itsFrame );
               // no, ScalarMeasColumn<M>put() will not accept this! so instead, we do
               // Find the channel frequencies and pass the first one to matchSpw().
-              Vector<Double> chanFreqs(nChan);
+              Vector<double> chanFreqs(nChan);
               indgen(chanFreqs, sda.edgeFrequency( thisCDA )+0.5*chanWidth, chanWidth);
               const MFrequency::Types itsFreqType = MFrequency::castType(refFreq.getRef().getType());
               if (itsFreqType != MFrequency::TOPO) { 
@@ -801,7 +801,7 @@ Bool VLAFiller::fillOne() {
                   MFrequency::Convert freqCnvtr;
                   freqCnvtr.setModel( MFrequency(MVFrequency(), MFrequency::Ref( MFrequency::TOPO, itsFrame )) );
                   freqCnvtr.setOut( itsFreqType );
-                  Double freqInHzCnvtrd = freqCnvtr(chanFreqs(0)).getValue().getValue();
+                  double freqInHzCnvtrd = freqCnvtr(chanFreqs(0)).getValue().getValue();
                   chanFreqs( 0 ) = freqInHzCnvtrd;
               }
 
@@ -844,28 +844,28 @@ Bool VLAFiller::fillOne() {
               }
           }
           // Put this CDA into its spot the indexing blocks.
-          const uInt nCDA = CDAId[localSpId].nelements();
+          const unsigned int nCDA = CDAId[localSpId].nelements();
           CDAId[localSpId].resize(nCDA + 1);
           CDAId[localSpId][nCDA] = thisCDA;
-          uInt polIdx = 0;
+          unsigned int polIdx = 0;
           if (nCDA != 0) { // Here is a tricky section for you. 
               // The debugging statements should help
-              const Block<uInt>& prevPolId =  polId[CDAId[localSpId][nCDA-1]];
+              const Block<unsigned int>& prevPolId =  polId[CDAId[localSpId][nCDA-1]];
               polIdx = prevPolId[prevPolId.nelements()-1] + 1;
 
 #if defined(AIPS_DEBUG)
               itsLog << LogIO::DEBUGGING;
               itsLog << "CDA's containing this spectral ID: [";
-              for (uInt c = 0; c < CDAId[localSpId].nelements(); c++) {
-                  itsLog << static_cast<Int>(CDAId[localSpId][c])
+              for (unsigned int c = 0; c < CDAId[localSpId].nelements(); c++) {
+                  itsLog << static_cast<int>(CDAId[localSpId][c])
                          << ((c+1 < CDAId[localSpId].nelements()) ? ", " : "]\n");
               }
               itsLog << "The previous CDA containing this spectral ID: " 
-                     << static_cast<Int>(CDAId[localSpId][nCDA-1]) << endl;
+                     << static_cast<int>(CDAId[localSpId][nCDA-1]) << endl;
               itsLog << "The polarization map of this CDA: [" ;
               {
-                  const uInt w = CDAId[localSpId][nCDA-1];
-                  for (uInt c = 0; c < polId[w].nelements(); c++) {
+                  const unsigned int w = CDAId[localSpId][nCDA-1];
+                  for (unsigned int c = 0; c < polId[w].nelements(); c++) {
                       itsLog << polId[w][c]
                              << ((c+1 < polId[w].nelements()) ? ", " : "]\n");
                   }
@@ -877,15 +877,15 @@ Bool VLAFiller::fillOne() {
               itsLog << LogIO::POST << LogIO::NORMAL;
 #endif
           }
-          const uInt nPols = sda.npol(thisCDA);
+          const unsigned int nPols = sda.npol(thisCDA);
           polId[c].resize(nPols);
-          for (uInt p = 0; p < nPols; p++) {
+          for (unsigned int p = 0; p < nPols; p++) {
               polId[c][p] = p + polIdx;
           }
       }
     }
   }
-  const uInt nSpId = CDAId.nelements();
+  const unsigned int nSpId = CDAId.nelements();
   if (nSpId == 0) {
     // This can occur if there is a single antenna subarray doing VLBI. This
     // antenna may not be connected to the VLA correlator and hence the
@@ -899,7 +899,7 @@ Bool VLAFiller::fillOne() {
   // the user that the polarization may be misslabeled
   {
     const Stokes::StokesTypes ant0Pol = itsRecord.ADA(0).ifPol(VLAEnum::IFA);
-    for (uInt a = 1; a < nAnt; a++) {
+    for (unsigned int a = 1; a < nAnt; a++) {
       if (itsRecord.ADA(a).ifPol(VLAEnum::IFA) != ant0Pol) {
           // only warn if there's been no warning on this antenna yet - only ants with warnings are ever here
           if (itsTransferWarned.count(itsRecord.ADA(a).antName(itsNewAntName)) == 0) {
@@ -926,28 +926,28 @@ Bool VLAFiller::fillOne() {
   polNewOrder.resize(nSpId);
   rotStokesOrder.resize(nSpId);
   rotStokesOrder.set(false);
-  for (uInt s = 0; s < nSpId; s++) {
+  for (unsigned int s = 0; s < nSpId; s++) {
     const Block<VLAEnum::CDA>& usedCDAs = CDAId[s];
-    const uInt nCda = usedCDAs.nelements();
-    uInt nPol = 0;
-    for (uInt i = 0; i < nCda; i++) {
+    const unsigned int nCda = usedCDAs.nelements();
+    unsigned int nPol = 0;
+    for (unsigned int i = 0; i < nCda; i++) {
       nPol += polId[usedCDAs[i]].nelements();
     }
     
     Vector<Stokes::StokesTypes> allPols(nPol);
-    uInt p = 0;
-    for (uInt i = 0; i < nCda; i++) {
+    unsigned int p = 0;
+    for (unsigned int i = 0; i < nCda; i++) {
       Vector<Stokes::StokesTypes> pol(itsRecord.polarisations(usedCDAs[i]));
-      for (uInt j = 0; j < pol.nelements(); j++, p++) {
+      for (unsigned int j = 0; j < pol.nelements(); j++, p++) {
  	allPols(p) = pol(j);
       }
     }
     polTypes[s].resize(allPols.nelements());
     polNewOrder[s].resize(allPols.nelements());
     
-    Bool standard=true;
-    for (uInt i=0; i < allPols.nelements(); ++i){
-      polTypes[s][i]=static_cast<uInt> (allPols[i]);
+    bool standard=true;
+    for (unsigned int i=0; i < allPols.nelements(); ++i){
+      polTypes[s][i]=static_cast<unsigned int> (allPols[i]);
       polNewOrder[s][i]=i;
       if( (allPols[i] > Stokes::LL) || (allPols[i] < Stokes::RR)){
 	standard=false;
@@ -984,24 +984,24 @@ Bool VLAFiller::fillOne() {
   }
 
   // Keep these values handy, as they are needed in lots of places
-  Block<uInt> nChannels(nSpId);
-  Block<uInt> nProducts(nSpId);
-  for (uInt s = 0; s < nSpId; s++) {
+  Block<unsigned int> nChannels(nSpId);
+  Block<unsigned int> nProducts(nSpId);
+  for (unsigned int s = 0; s < nSpId; s++) {
     nProducts[s] = polarization().numCorr()(itsPolId[s]);
     nChannels[s] = spectralWindow().numChan()(itsSpId[CDAId[s][0]]);
   }
 
-  Block<Int>& thisDataId = itsDataId[subArray];
+  Block<int>& thisDataId = itsDataId[subArray];
   // Now sort out the data description subtable
   if (nSpId != thisDataId.nelements()) {
     thisDataId.resize(nSpId, true);
     thisDataId = -1;
   }
-  for (uInt s = 0; s < nSpId; s++) {
-    const uInt spwId = itsSpId[CDAId[s][0]];
-    Int newId = dataDescription().match(spwId, itsPolId[s], thisDataId[s]);
+  for (unsigned int s = 0; s < nSpId; s++) {
+    const unsigned int spwId = itsSpId[CDAId[s][0]];
+    int newId = dataDescription().match(spwId, itsPolId[s], thisDataId[s]);
     if (newId < 0) {
-      newId = addDataDescription(spwId, static_cast<uInt>(itsPolId[s]));
+      newId = addDataDescription(spwId, static_cast<unsigned int>(itsPolId[s]));
       // this is a good place to add a hypercube as a new row in the Data
       // Description subtable may specify a different data shape
       //addHypercubes(nProducts[s], nChannels[s]);
@@ -1019,22 +1019,22 @@ Bool VLAFiller::fillOne() {
   itsLog << CDAId.nelements() << " spectral ID's in this record "
 	 << "(correlator mode '" << VLAEnum::name(sda. correlatorMode()) 
 	 << "')" << endl;
-  for (uInt s = 0; s < CDAId.nelements(); s++) {
+  for (unsigned int s = 0; s < CDAId.nelements(); s++) {
     itsLog << "  Id: " << itsSpId[CDAId[s][0]] << " is in CDA's [";
-    for (uInt i = 0; i < CDAId[s].nelements(); i++) {
-      itsLog << static_cast<Int>(CDAId[s][i])+1
+    for (unsigned int i = 0; i < CDAId[s].nelements(); i++) {
+      itsLog << static_cast<int>(CDAId[s][i])+1
 	     << ((i+1 < CDAId[s].nelements()) ? ", " : "]\n");
     }
-    for (uInt cda = 0; cda < CDAId[s].nelements(); cda++) {
-      itsLog << "    CDA: " << static_cast<Int>(CDAId[s][cda]) + 1 
+    for (unsigned int cda = 0; cda < CDAId[s].nelements(); cda++) {
+      itsLog << "    CDA: " << static_cast<int>(CDAId[s][cda]) + 1 
 	     << " contains " << polId[CDAId[s][cda]].nelements() 
 	     << " polarizations [";
-      for (uInt i = 0; i < polId[CDAId[s][cda]].nelements(); i++) {
+      for (unsigned int i = 0; i < polId[CDAId[s][cda]].nelements(); i++) {
 	itsLog << polId[CDAId[s][cda]][i]
 	       << ((i+1 < polId[CDAId[s][cda]].nelements()) ? ", " : "] (");
       }
       Vector<Stokes::StokesTypes> pol(itsRecord.polarisations(CDAId[s][cda]));
-      for (uInt i = 0; i < pol.nelements(); i++) {
+      for (unsigned int i = 0; i < pol.nelements(); i++) {
 	itsLog << Stokes::name(pol(i))
 	       << ((i+1 < pol.nelements()) ? ", " : ")\n");
       }
@@ -1045,8 +1045,8 @@ Bool VLAFiller::fillOne() {
   // decide if this is a new scan
   if (itsNewScan) {
     itsNewScan = false;
-    Int nextScan = itsScan[0];
-    for (uInt i = 1; i < maxSubarrays; i++) {
+    int nextScan = itsScan[0];
+    for (unsigned int i = 1; i < maxSubarrays; i++) {
       nextScan = max(nextScan, itsScan[i]);
     }
     itsScan[subArray] = nextScan + 1;
@@ -1056,17 +1056,17 @@ Bool VLAFiller::fillOne() {
     itsMS.flush(); 
   }
   // add empty rows
-  const uInt nCorr = (nAnt*(nAnt-1))/2;
-  uInt row = itsMS.nrow();
-  uInt rowsPerSpId = nCorr+nAnt;
+  const unsigned int nCorr = (nAnt*(nAnt-1))/2;
+  unsigned int row = itsMS.nrow();
+  unsigned int rowsPerSpId = nCorr+nAnt;
   if(!itsKeepAutoCorr)
     rowsPerSpId = nCorr;
-  const uInt newRows = rowsPerSpId*nSpId;
+  const unsigned int newRows = rowsPerSpId*nSpId;
   itsMS.addRow(newRows);
   //extendHypercubes(nProducts, nChannels, rowsPerSpId);
   // Some variables needed in assorted places from now on.
-  Vector<Int> vecInt(newRows);
-  const Double intTime = sda.intTime();
+  Vector<int> vecInt(newRows);
+  const double intTime = sda.intTime();
   { // fill the columns where all the rows are identical and independent of the
     // data description id
     const RefRows rows(row, row+newRows-1);
@@ -1084,7 +1084,7 @@ Bool VLAFiller::fillOne() {
     vecInt = -1;
     stateId().putColumnCells(rows, vecInt);
     processorId().putColumnCells(rows, vecInt);
-    Vector<Double> vecDbl(newRows, intTime);
+    Vector<double> vecDbl(newRows, intTime);
     exposure().putColumnCells(rows, vecDbl);
     interval().putColumnCells(rows, vecDbl);
     const MEpoch* mep = dynamic_cast<const MEpoch*>(itsFrame.epoch());
@@ -1096,23 +1096,23 @@ Bool VLAFiller::fillOne() {
 
   // Construct a bunch of variables that will be used inside the data writing
   // loop
-  Vector<Double> blUvw(3);
+  Vector<double> blUvw(3);
   Matrix<Complex> cData(nProducts[0], nChannels[0]);
   Matrix<Complex> modData(nProducts[0], nChannels[0]);
   Matrix<Complex> onePol;
-  Matrix<Bool> flags(nProducts[0], nChannels[0]);
-  Vector<Float> weights(nProducts[0]), sigmas(nProducts[0]);
-  Cube<Bool> flagLevels(nProducts[0], nChannels[0], nCat);
+  Matrix<bool> flags(nProducts[0], nChannels[0]);
+  Vector<float> weights(nProducts[0]), sigmas(nProducts[0]);
+  Cube<bool> flagLevels(nProducts[0], nChannels[0], nCat);
   VLAEnum::CDA cda;
   vecInt.resize(rowsPerSpId);
 
-  for (uInt s = 0; s < nSpId; s++) {
+  for (unsigned int s = 0; s < nSpId; s++) {
     const Block<VLAEnum::CDA>& usedCDAs = CDAId[s];
-    const uInt nCDA = usedCDAs.nelements();
+    const unsigned int nCDA = usedCDAs.nelements();
     DebugAssert(nCDA > 0, AipsError);
-    const uInt nChan = nChannels[s];
-    const uInt nPol = nProducts[s];
-    const Double channelWidth = itsRecord.SDA().channelWidth(usedCDAs[0]);
+    const unsigned int nChan = nChannels[s];
+    const unsigned int nPol = nProducts[s];
+    const double channelWidth = itsRecord.SDA().channelWidth(usedCDAs[0]);
     
     // fill the columns where all the rows are identical and dependent on the
     // data description id
@@ -1125,36 +1125,36 @@ Bool VLAFiller::fillOne() {
     // cache the online IF flags and nominal sensitivity of each antenna. It
     // simplifies having to do it for each baseline later on.
     Block<Matrix<VLAEnum::IF> > whichIF(nCDA);
-    Cube<Bool> antFlagLevels(maxIF, nAnt, 4, false);
-    Matrix<Bool> antFlag(maxIF, nAnt, false);
-    Matrix<Float> sens(maxIF, nAnt,0.333);
-    Bool isScaledByNS(false);
+    Cube<bool> antFlagLevels(maxIF, nAnt, 4, false);
+    Matrix<bool> antFlag(maxIF, nAnt, false);
+    Matrix<float> sens(maxIF, nAnt,0.333);
+    bool isScaledByNS(false);
     { // First work ouk out which IF's are used by this spectral id.
-      Block<Bool> usedIFs(maxIF, false);
-      for (uInt c = 0; c < nCDA; c++) {
+      Block<bool> usedIFs(maxIF, false);
+      for (unsigned int c = 0; c < nCDA; c++) {
 	const Matrix<VLAEnum::IF>& curIF = 
 	  whichIF[c] = sda.ifUsage(usedCDAs[c]);
-	const uInt nCorr = curIF.ncolumn();
-	for (uInt p = 0; p < nCorr; p++) {
+	const unsigned int nCorr = curIF.ncolumn();
+	for (unsigned int p = 0; p < nCorr; p++) {
 	  usedIFs[curIF(0, p)] = usedIFs[curIF(1, p)] = true;
 	}
       }
 
       // For each antenna find the IF flags and sensitivity
-      Int nAntIF(0);
-      Int nAppAntIF(0);
-      for (uInt a = 0; a < nAnt; a++) { // set the flag to true if data is Bad
+      int nAntIF(0);
+      int nAppAntIF(0);
+      for (unsigned int a = 0; a < nAnt; a++) { // set the flag to true if data is Bad
 	const VLAADA& ada = itsRecord.ADA(a);
-	for (uInt i = 0; i < maxIF; i++) {
+	for (unsigned int i = 0; i < maxIF; i++) {
 	  if (usedIFs[i]) {
 	    const VLAEnum::IF thisIF = static_cast<VLAEnum::IF>(i);
-	    const Float ns = ada.nominalSensitivity(thisIF);
+	    const float ns = ada.nominalSensitivity(thisIF);
 	    sens(i, a) = (ns > 1.0e-10) ? ns : 0.333; 
 
 	    // count Ant/IF combos that have nom sens applied to amplitudes
 	    ++nAntIF;
 	    if (ada.nomSensApplied(thisIF,rca.revision())) ++nAppAntIF;
-	    const uInt status = ada.ifStatus(thisIF);
+	    const unsigned int status = ada.ifStatus(thisIF);
 	    if (status > 0) badData = true;
 	    if ((status&0x01) != 0) antFlagLevels(i, a, 0) = true;
 	    if ((status&0x02) != 0) antFlagLevels(i, a, 1) = true;
@@ -1202,12 +1202,12 @@ Bool VLAFiller::fillOne() {
     const Slice allChan(0, nChan);
 
     // Fill in the correlations
-    uInt b = 0;
-    for (uInt a1 = 0; a1 < nAnt; a1++) {
-      for (uInt a2 = a1; a2 < nAnt; a2++) {
- 	const Bool crossCorr = (a1 == a2) ? false : true;
+    unsigned int b = 0;
+    for (unsigned int a1 = 0; a1 < nAnt; a1++) {
+      for (unsigned int a2 = a1; a2 < nAnt; a2++) {
+ 	const bool crossCorr = (a1 == a2) ? false : true;
 	if(crossCorr || (!crossCorr && itsKeepAutoCorr)){
-	  for (uInt c = 0; c < nCDA; c++) {
+	  for (unsigned int c = 0; c < nCDA; c++) {
 	    cda = usedCDAs[c];
 	    if (nChan == 1 || nPol == 1) {
 	      if (crossCorr) {
@@ -1218,7 +1218,7 @@ Bool VLAFiller::fillOne() {
 	      if(nPol==4 && rotStokesOrder[s]){
 		Vector<Complex> olddata(4);
 		olddata=cData.column(0);
-		for (uInt kk=0; kk < 4; ++kk){
+		for (unsigned int kk=0; kk < 4; ++kk){
 		  cData.column(0)(polNewOrder[s][kk])=olddata[kk];
 		} 
 	      }
@@ -1236,15 +1236,15 @@ Bool VLAFiller::fillOne() {
 	    if (nChan == 1) { // Continuum
 	      DebugAssert(curIF.ncolumn() == 4, AipsError);
 	      DebugAssert(polId[cda][0] == 0, AipsError);
-	      uInt p;
-	      for (uInt ip = 0; ip < 4; ip++) {
+	      unsigned int p;
+	      for (unsigned int ip = 0; ip < 4; ip++) {
 		const VLAEnum::IF if0 = curIF(0, ip);
 		const VLAEnum::IF if1 = curIF(1, ip);
 
 		// re-ordered output poln (ip-->p)!
                 p=polNewOrder[s][ip];
 
-		const Double w = intTime * .12/10000.;
+		const double w = intTime * .12/10000.;
 		// The fudge factor of .12/10000 is to make the VLA filler
 		// consistent with AIPS. It is discussed in the .help file.
 		weights(p) = w * channelWidth;
@@ -1253,7 +1253,7 @@ Bool VLAFiller::fillOne() {
 		// If requested, apply Tsys scaling to data & weights
 		if (itsApplyTsys) {
 		  // sens already guaranteed > 0.0
-		  Float blsens = sens(if0, a1) * sens(if1, a2);
+		  float blsens = sens(if0, a1) * sens(if1, a2);
 		  
 		  // always apply to weights & sigma
 		  weights(p)/=blsens;
@@ -1268,7 +1268,7 @@ Bool VLAFiller::fillOne() {
 		  // Raw CCs requested
 		  if (isScaledByNS) {
 		    // UN-correct data which was scaled on-line (e.g. pre-EVLA)
-		    Float blsens = sens(if0, a1) * sens(if1, a2);
+		    float blsens = sens(if0, a1) * sens(if1, a2);
 		    // Only if correction is sane
 		    if (blsens>1.0e-10)
 		      cData(p,0)/=sqrt(blsens);
@@ -1277,7 +1277,7 @@ Bool VLAFiller::fillOne() {
 
 		if (badData) {
 		  flags(p, 0) = antFlag(if0, a1) || antFlag(if1, a2);
-		  for (uInt l = 0; l < 4; l++) {
+		  for (unsigned int l = 0; l < 4; l++) {
 		    flagLevels(p, 0, l) = 
 		      antFlagLevels(if0, a1, l) || antFlagLevels(if1, a2, l);
 		  }
@@ -1300,9 +1300,9 @@ Bool VLAFiller::fillOne() {
 
 	      // re-ordered output polarization!
               //  const uInt startPol = polId[cda][0];
-              const uInt startPol =polNewOrder[s][polId[cda][0]];
+              const unsigned int startPol =polNewOrder[s][polId[cda][0]];
 
-	      const Double w = intTime	* .12/10000.;
+	      const double w = intTime	* .12/10000.;
 	      // The fudge factor of .12/10000 is to make the VLA filler
 	      // consitant with AIPS. It is discussed in the .help file.
 	      weights(startPol) = w * channelWidth;
@@ -1310,7 +1310,7 @@ Bool VLAFiller::fillOne() {
 
 	      // If requested, apply Tsys scaling to data & weights
 	      if (itsApplyTsys) {
-		const Float blsens = sens(if0, a1) * sens(if1, a2);
+		const float blsens = sens(if0, a1) * sens(if1, a2);
 
 		// always apply to weights & sigma
 		weights(startPol)/=blsens;
@@ -1326,7 +1326,7 @@ Bool VLAFiller::fillOne() {
 		// Raw CCs requested
 		if (isScaledByNS) {
 		  // UN-correct data which was scaled on-line
-		  const Float blsens = sens(if0, a1) * sens(if1, a2);
+		  const float blsens = sens(if0, a1) * sens(if1, a2);
 		  Array<Complex> thisdat(cData(startPol,allChan));
 		  thisdat/=sqrt(blsens);
 		}
@@ -1334,7 +1334,7 @@ Bool VLAFiller::fillOne() {
 	      if (badData) {
 		const Slice curPol(startPol, 1);
 		flags(curPol, allChan) = antFlag(if0, a1) || antFlag(if1, a2);
-		for (uInt l = 0; l < 4; l++) {
+		for (unsigned int l = 0; l < 4; l++) {
 		  flagLevels(curPol, allChan, l) = 
 		    antFlagLevels(if0, a1, l) || antFlagLevels(if1, a2, l);
 		}
@@ -1352,8 +1352,8 @@ Bool VLAFiller::fillOne() {
 	  // Some aips++ tools, in particular calibrator, require that the index
 	  // in ANTENNA1 be less than or equal to the index in the ANTENNA2
 	  // column. To accommodate this they are swapped here.
-	  uInt ant1 = a1;
-	  uInt ant2 = a2;
+	  unsigned int ant1 = a1;
+	  unsigned int ant2 = a2;
 	  if (itsAntId[a1] > itsAntId[a2]) {
 	    if(nPol < 4){
 	      cData=conj(cData);
@@ -1365,13 +1365,13 @@ Bool VLAFiller::fillOne() {
 	      Vector<Complex> tmprldata=conj(cData.row(1));
 	      cData.row(1)=conj(cData.row(2));
 	      cData.row(2)=tmprldata;
-	      Float tmpwt=weights(1);
+	      float tmpwt=weights(1);
 	      weights(1)=weights(2);
 	      weights(2)=tmpwt;
 	      tmpwt=sigmas(1);
 	      sigmas(1)=sigmas(2);
 	      sigmas(2)=tmpwt;
-	      Vector<Bool> tmpflg=flags.row(1);
+	      Vector<bool> tmpflg=flags.row(1);
 	      flags.row(1)=flags.row(2);
 	      flags.row(2)=tmpflg;
 	    }	   
@@ -1393,7 +1393,7 @@ Bool VLAFiller::fillOne() {
 	  data().put(row, cData);
 	  correctedData().put(row,cData);
 	  modelData().put(row, modData);
-	  uInt a1Index = ant1*3, a2Index = ant2*3;
+	  unsigned int a1Index = ant1*3, a2Index = ant2*3;
 	  if(isHolo) {
 	    blUvw=0.0;
 	  }
@@ -1414,7 +1414,7 @@ Bool VLAFiller::fillOne() {
 }
 
 MeasurementSet VLAFiller::
-getMS(const Path& tableName, const Bool overwrite) {
+getMS(const Path& tableName, const bool overwrite) {
   if (overwrite == false && File(tableName).exists()) {
     return openMS(tableName);
   } else {
@@ -1423,7 +1423,7 @@ getMS(const Path& tableName, const Bool overwrite) {
 }
 
 MeasurementSet VLAFiller::
-emptyMS(const Path& tableName, const Bool overwrite) {
+emptyMS(const Path& tableName, const bool overwrite) {
   AlwaysAssert(tableName.isValid(), AipsError);
   AlwaysAssert(File(tableName.dirName()).isWritable(), AipsError);
 
@@ -1657,7 +1657,7 @@ emptyMS(const Path& tableName, const Bool overwrite) {
   //
   { // add optional column to SPECTRAL_WINDOW. Added by GYL
       ms.spectralWindow().addColumn(
-            ScalarColumnDesc<Int>(
+            ScalarColumnDesc<int>(
                 MSSpectralWindow::columnName(MSSpectralWindow::DOPPLER_ID),
                 MSSpectralWindow::columnStandardComment(
                     MSSpectralWindow::DOPPLER_ID)));
@@ -1694,7 +1694,7 @@ emptyMS(const Path& tableName, const Bool overwrite) {
 }
 
 MeasurementSet VLAFiller::
-openMS(const Path& tableName, const Bool readonly) {
+openMS(const Path& tableName, const bool readonly) {
   const String& msName = tableName.absoluteName();
   if (!Table::isReadable(msName)) {
     throw(AipsError(String("VLAFiller::openMS(...) - cannot read ") + msName +
@@ -1734,7 +1734,7 @@ openMS(const Path& tableName, const Bool readonly) {
 
 void VLAFiller::logCurrentRecord(IterationStatus& counts) {
   if (itsRecord.isValid()) {
-    const uInt curRow = nrow();
+    const unsigned int curRow = nrow();
     const MEpoch obsTime = timeMeas()(curRow-1);
     itsLog << "Record " << counts.nVLARecords 
 	   << " was observed at "
@@ -1753,7 +1753,7 @@ void VLAFiller::logChanges(IterationStatus& counts) {
       //itsLog << "Project changed to " << curProject << LogIO::POST;
       itsLog << "Project " << curProject;
 
-      const uInt lastRow = nrow() - 1;
+      const unsigned int lastRow = nrow() - 1;
       const MEpoch obsTime = timeMeas()(lastRow);
       itsLog << " starting at " 
            << MVTime(obsTime.getValue().getTime()).string(MVTime::YMD)
@@ -1770,16 +1770,16 @@ void VLAFiller::logChanges(IterationStatus& counts) {
 	     << LogIO::POST;
     }
   }
-  const Int subArray = arrayId()(nrow() - 1);
+  const int subArray = arrayId()(nrow() - 1);
   {
     const MSAntennaColumns& ant = antenna();
-    const uInt nAnt = itsRecord.RCA().nAntennas();
-    Bool changed = (nAnt != counts.lastAnt[subArray].nelements());
+    const unsigned int nAnt = itsRecord.RCA().nAntennas();
+    bool changed = (nAnt != counts.lastAnt[subArray].nelements());
     {
-      Int a = nAnt;
+      int a = nAnt;
       while (!changed && a > 0) {
 	a--;
-	changed = (itsAntId[a] != static_cast<Int>(counts.lastAnt[subArray][a]));
+	changed = (itsAntId[a] != static_cast<int>(counts.lastAnt[subArray][a]));
       }
     }
     if (changed) {
@@ -1789,15 +1789,15 @@ void VLAFiller::logChanges(IterationStatus& counts) {
       itsLog << "Sub-array " << subArray + 1
               << LogIO::POST;
       //if (counts.lastAnt[subArray].nelements() != 0) itsLog << " changed";
-      const uInt lastRow = nrow() - 1;
+      const unsigned int lastRow = nrow() - 1;
       const MEpoch obsTime = timeMeas()(lastRow);
       //itsLog << " at " 
       //     << MVTime(obsTime.getValue().getTime()).string(MVTime::YMD)
       //     << " (" << obsTime.getRefString() << ")"
       //     << LogIO::POST;
       counts.lastAnt[subArray].resize(nAnt, true);
-      for (uInt i = 0; i < nAnt; i++) {
-	const uInt a = static_cast<uInt>(itsAntId[i]);
+      for (unsigned int i = 0; i < nAnt; i++) {
+	const unsigned int a = static_cast<unsigned int>(itsAntId[i]);
 	itsLog << "Station: " << ant.station()(a)
 	       << "  Antenna: " << ant.name()(a);
       //if (counts.lastAnt[subArray][i] != a) {
@@ -1813,13 +1813,13 @@ void VLAFiller::logChanges(IterationStatus& counts) {
     const MSDataDescColumns& dd = dataDescription();
     const MSSpWindowColumns& spw = spectralWindow();
     const MSPolarizationColumns& pol = polarization();
-    const Block<Int>& thisDataId = itsDataId[subArray];
-    Block<Int>& lastSpw = counts.lastSpw[subArray];
-    Block<Int>& lastPol = counts.lastPol[subArray];
-    for (uInt d = 0; d < lastSpw.nelements(); d++) {
+    const Block<int>& thisDataId = itsDataId[subArray];
+    Block<int>& lastSpw = counts.lastSpw[subArray];
+    Block<int>& lastPol = counts.lastPol[subArray];
+    for (unsigned int d = 0; d < lastSpw.nelements(); d++) {
       if (d < thisDataId.nelements()) {
-	const Int curDD = thisDataId[d];
-	const Int curSpw = dd.spectralWindowId()(curDD);
+	const int curDD = thisDataId[d];
+	const int curSpw = dd.spectralWindowId()(curDD);
         bool logPostPending = false;
 	if (lastSpw[d] != curSpw) {
           logPostPending = true;
@@ -1844,7 +1844,7 @@ void VLAFiller::logChanges(IterationStatus& counts) {
 	  //}
 	  // itsLog << LogIO::POST;
 	}
-	const Int curPol = dd.polarizationId()(curDD);
+	const int curPol = dd.polarizationId()(curDD);
 	if (lastPol[d] != curPol) {
           logPostPending = true;
 	  lastPol[d] = curPol;
@@ -1852,10 +1852,10 @@ void VLAFiller::logChanges(IterationStatus& counts) {
 	  //	 << spw.ifConvChain()(curSpw) + 1
           //	 << " (on sub-array " << subArray + 1 << ")"
           //	 << " changed to ";
-	  const Vector<Int> corr = pol.corrType()(curPol);
-	  const Int nCorr = corr.nelements();
+	  const Vector<int> corr = pol.corrType()(curPol);
+	  const int nCorr = corr.nelements();
           itsLog << " ";
-	  for (Int c = 0; c < nCorr - 1; c++) {
+	  for (int c = 0; c < nCorr - 1; c++) {
 	    itsLog << Stokes::name(Stokes::type(corr(c))) << ", ";
 	  }
 	  itsLog << Stokes::name(Stokes::type(corr(nCorr-1)));
@@ -1882,7 +1882,7 @@ void VLAFiller::logChanges(IterationStatus& counts) {
   }
   {
     const MSFieldColumns& fld = field();
-    const Int thisFld = itsFldId[subArray];
+    const int thisFld = itsFldId[subArray];
     if (counts.lastFld[subArray] != thisFld) {
       counts.lastFld[subArray] = thisFld;
       //itsLog << "Field changed to ";
@@ -1903,7 +1903,7 @@ void VLAFiller::logChanges(IterationStatus& counts) {
 	  itsLog << " " << md.getRefString();
 	}
       }
-      const uInt lastRow = nrow() - 1;
+      const unsigned int lastRow = nrow() - 1;
       const MEpoch obsTime = timeMeas()(lastRow);
       //itsLog << " (on sub-array " << subArray+1 << ") at " 
       itsLog << " " 
@@ -1938,10 +1938,10 @@ void VLAFiller::summarise() {
   itsLog << LogIO::POST;
 }
 
-uInt VLAFiller::addAntenna(const MPosition& antPos, uInt whichAnt) {
+unsigned int VLAFiller::addAntenna(const MPosition& antPos, unsigned int whichAnt) {
 
   MSAntennaColumns& ant = antenna();
-  const uInt newRow = ant.nrow();
+  const unsigned int newRow = ant.nrow();
   itsMS.antenna().addRow(1);
 
   String leAntName;
@@ -1962,18 +1962,18 @@ uInt VLAFiller::addAntenna(const MPosition& antPos, uInt whichAnt) {
   ant.type().put(newRow, "GROUND-BASED");
   ant.mount().put(newRow, "ALT-AZ");
   ant.positionMeas().put(newRow, antPos);
-  ant.offset().put(newRow, Vector<Double>(3, 0.0));
+  ant.offset().put(newRow, Vector<double>(3, 0.0));
   ant.dishDiameter().put(newRow, 25.0);
   ant.flagRow().put(newRow, false);
   return newRow;
 }
 
 
-uInt VLAFiller::addPointing(const MDirection& antDir,
+unsigned int VLAFiller::addPointing(const MDirection& antDir,
 			    const MDirection& fieldDir,
-			    uInt whichAnt) {
+			    unsigned int whichAnt) {
   MSPointingColumns& pointingCol = pointing();
-  const uInt newRow = pointingCol.nrow();
+  const unsigned int newRow = pointingCol.nrow();
   itsMS.pointing().addRow(1);
 
   // Should the antennaId just be whichAnt?  
@@ -1993,9 +1993,9 @@ uInt VLAFiller::addPointing(const MDirection& antDir,
   return newRow;
 }
 
-void VLAFiller::addFeed(uInt whichAnt) {
+void VLAFiller::addFeed(unsigned int whichAnt) {
   MSFeedColumns& fd = feed();
-  const uInt newRow = fd.nrow();
+  const unsigned int newRow = fd.nrow();
   itsMS.feed().addRow(1);
 
   fd.antennaId().put(newRow, whichAnt);
@@ -2006,7 +2006,7 @@ void VLAFiller::addFeed(uInt whichAnt) {
   fd.numReceptors().put(newRow, 2);
   fd.beamId().put(newRow, -1);
   
-  fd.beamOffset().put(newRow, Matrix<Double>(2,2, 0.0) );
+  fd.beamOffset().put(newRow, Matrix<double>(2,2, 0.0) );
   {
     Vector<String> pt(2);
     pt(0) = "R"; pt(1) = "L";
@@ -2017,13 +2017,13 @@ void VLAFiller::addFeed(uInt whichAnt) {
     resp.diagonal() = Complex(1.0f, 0.0f);
     fd.polResponse().put(newRow, resp);
   }
-  fd.position().put(newRow, Vector<Double>(3, 0.0));
-  fd.receptorAngle().put(newRow, Vector<Double>(2, 0.0));
+  fd.position().put(newRow, Vector<double>(3, 0.0));
+  fd.receptorAngle().put(newRow, Vector<double>(2, 0.0));
 }
 
-uInt VLAFiller::addField(const MDirection& dir) {
+unsigned int VLAFiller::addField(const MDirection& dir) {
   MSFieldColumns& fld = field();
-  const uInt newRow = fld.nrow();
+  const unsigned int newRow = fld.nrow();
   itsMS.field().addRow(1);
   fld.name().put(newRow, itsRecord.SDA().sourceName());
   fld.code().put(newRow, itsRecord.SDA().calCode());
@@ -2044,15 +2044,15 @@ uInt VLAFiller::addField(const MDirection& dir) {
   return newRow;
 }
 
-uInt VLAFiller::addDoppler( const VLAEnum::CDA cda ) {
+unsigned int VLAFiller::addDoppler( const VLAEnum::CDA cda ) {
   const VLASDA& sda = itsRecord.SDA();
   MSDopplerColumns& dopc = doppler();
-  const uInt newRow = dopc.nrow();
+  const unsigned int newRow = dopc.nrow();
   itsMS.doppler().addRow(1);  
   dopc.dopplerId().put(newRow, newRow );
   // find the source_id
   MSSourceColumns& srcc = source();
-  const uInt source_id = srcc.nrow() - 1;
+  const unsigned int source_id = srcc.nrow() - 1;
   dopc.sourceId().put(newRow, source_id );
   // transition column in SOURCE subtable is not filled. So here we fill TRANSITION_ID with 0.
   dopc.transitionId().put(newRow, 0);
@@ -2066,13 +2066,13 @@ uInt VLAFiller::addDoppler( const VLAEnum::CDA cda ) {
   return newRow;
 }
 
-uInt VLAFiller::addSpectralWindow(const VLAEnum::CDA cda,
+unsigned int VLAFiller::addSpectralWindow(const VLAEnum::CDA cda,
 				  const MFrequency& refFreq,
-				  const uInt nChan,
-				  const Double /*bandwidth*/,
-				  const uInt ifChain) {
+				  const unsigned int nChan,
+				  const double /*bandwidth*/,
+				  const unsigned int ifChain) {
   MSSpWindowColumns& spw = spectralWindow();
-  const uInt newRow = spw.nrow();
+  const unsigned int newRow = spw.nrow();
   itsMS.spectralWindow().addRow(1);
   //cout.precision(8);
   spw.refFrequencyMeas().put(newRow, refFreq);
@@ -2080,24 +2080,24 @@ uInt VLAFiller::addSpectralWindow(const VLAEnum::CDA cda,
   spw.ifConvChain().put(newRow, ifChain);
   // write doppler_id to spectral_window
   MSDopplerColumns& dopc = doppler();
-  const uInt doppler_id = dopc.nrow() - 1;
+  const unsigned int doppler_id = dopc.nrow() - 1;
   spw.dopplerId().put( newRow, doppler_id );
   
   const VLASDA& sda = itsRecord.SDA();
-  const Double chanWidth = sda.channelWidth(cda);
+  const double chanWidth = sda.channelWidth(cda);
   const MFrequency::Types itsFreqType = 
     MFrequency::castType(refFreq.getRef().getType());
 
-  Vector<Double> chanFreq(nChan);
+  Vector<double> chanFreq(nChan);
   indgen(chanFreq, sda.edgeFrequency(cda)+0.5*chanWidth, chanWidth);
-  Vector<Double> chanWidths(nChan, chanWidth);
+  Vector<double> chanWidths(nChan, chanWidth);
   if (itsFreqType != MFrequency::TOPO) { 
     // have to convert the channel frequencies from topocentric to the specifed
     // frequency type.
     itsFreqCtr.setOut(itsFreqType);
-    Vector<Double> chanValInHz(1);
+    Vector<double> chanValInHz(1);
     MVFrequency  chanVal;
-    for (uInt c = 0; c < nChan; c++) {
+    for (unsigned int c = 0; c < nChan; c++) {
       chanValInHz = chanFreq(c);
       chanVal.putVector(chanValInHz);
       chanFreq(c) = itsFreqCtr(chanVal).getValue().getValue();
@@ -2114,13 +2114,13 @@ uInt VLAFiller::addSpectralWindow(const VLAEnum::CDA cda,
 
   spw.flagRow().put(newRow, false);
   {
-    Quantum<Double> qChanWidth(chanWidth, "Hz");
+    Quantum<double> qChanWidth(chanWidth, "Hz");
     if (chanWidth < 1E6) {
       qChanWidth.convert("kHz");
     } else {
       qChanWidth.convert("MHz");
     }
-    Quantum<Double> qRefFreq(refFreq.get("GHz"));
+    Quantum<double> qRefFreq(refFreq.get("GHz"));
     if (qRefFreq.getValue() < 1) {
       qRefFreq.convert("MHz");
     }
@@ -2138,8 +2138,8 @@ uInt VLAFiller::addSpectralWindow(const VLAEnum::CDA cda,
     // 1.21 is the FWHM of the implicitly convolved sync function
     //  (see TMS 2nd ed p. 286)
     spw.resolution().put(newRow, 
-			 static_cast<Array<Double> >(chanWidths) * 
-			 static_cast<Double>(1.21));
+			 static_cast<Array<double> >(chanWidths) * 
+			 static_cast<double>(1.21));
     // The static cast is for a possible SGI compiler bug.  The compiler seems
     // unable to figure out that chanWidths is an Array
 
@@ -2148,8 +2148,8 @@ uInt VLAFiller::addSpectralWindow(const VLAEnum::CDA cda,
   spw.totalBandwidth().put(newRow, sum(chanWidths));
   spw.netSideband().put(newRow, 1);
   // 
-  static uInt curMSRows = 0;
-  Int freqGroupId = 1;
+  static unsigned int curMSRows = 0;
+  int freqGroupId = 1;
   if (nrow() == curMSRows) {
     if (newRow > 0) {
       freqGroupId = spw.freqGroup()(newRow-1);
@@ -2164,15 +2164,15 @@ uInt VLAFiller::addSpectralWindow(const VLAEnum::CDA cda,
 
 }
 
-uInt VLAFiller::addPolarization(const Vector<Stokes::StokesTypes>& polTypes) {
+unsigned int VLAFiller::addPolarization(const Vector<Stokes::StokesTypes>& polTypes) {
   MSPolarizationColumns& pol = polarization();
-  const uInt newRow = pol.nrow();
+  const unsigned int newRow = pol.nrow();
   itsMS.polarization().addRow(1);
-  const uInt nCorr = polTypes.nelements();
+  const unsigned int nCorr = polTypes.nelements();
   pol.numCorr().put(newRow, nCorr);
-  Vector<Int> polInt(nCorr);
-  Matrix<Int> polProd(2, nCorr);
-  for (uInt p = 0; p < nCorr; p++) {
+  Vector<int> polInt(nCorr);
+  Matrix<int> polProd(2, nCorr);
+  for (unsigned int p = 0; p < nCorr; p++) {
     polInt(p) = polTypes(p);
     switch (polTypes(p)) {
     case Stokes::RR:
@@ -2201,9 +2201,9 @@ uInt VLAFiller::addPolarization(const Vector<Stokes::StokesTypes>& polTypes) {
   return newRow;
 }
 
-uInt VLAFiller::addDataDescription(uInt spwId, uInt polId) {
+unsigned int VLAFiller::addDataDescription(unsigned int spwId, unsigned int polId) {
   MSDataDescColumns& dd = dataDescription();
-  const uInt newRow = dd.nrow();
+  const unsigned int newRow = dd.nrow();
   itsMS.dataDescription().addRow(1);
   dd.spectralWindowId().put(newRow, spwId);
   dd.polarizationId().put(newRow, polId);
@@ -2214,7 +2214,7 @@ uInt VLAFiller::addDataDescription(uInt spwId, uInt polId) {
 }
 
 
-uInt VLAFiller::addSource(const MDirection& dir ){
+unsigned int VLAFiller::addSource(const MDirection& dir ){
 
   // TBD: this should be revised to handle multiple restfreq/cda
   //     (requires careful coordination with addSpw, addFld, etc.)
@@ -2222,14 +2222,14 @@ uInt VLAFiller::addSource(const MDirection& dir ){
   const VLASDA& sda = itsRecord.SDA();
 
   MSSourceColumns& src = source();
-  const uInt newRow = src.nrow();
+  const unsigned int newRow = src.nrow();
 
   if (newRow==0) {
     // Set frame info...
     src.setFrequencyRef(MFrequency::REST);
 
     // This assumes the MS will have one frame
-    for (uInt c = 0; c < maxCDA; c++) {
+    for (unsigned int c = 0; c < maxCDA; c++) {
       const VLACDA& cda = itsRecord.CDA(c);
       
       if (cda.isValid()) {
@@ -2252,10 +2252,10 @@ uInt VLAFiller::addSource(const MDirection& dir ){
   MPosition obsPos;
   MeasTable::Observatory(obsPos, "VLA");
   MeasFrame frame(*mepPtr, obsPos, dir);
-  Vector<Double> restFreq;
-  Vector<Double> sysvel;
-  uInt validRest=0;
-  for (uInt c = 0; c < maxCDA; c++) {
+  Vector<double> restFreq;
+  Vector<double> sysvel;
+  unsigned int validRest=0;
+  for (unsigned int c = 0; c < maxCDA; c++) {
     const VLACDA& cda = itsRecord.CDA(c);
     
     if (cda.isValid()) {
@@ -2284,57 +2284,57 @@ uInt VLAFiller::addSource(const MDirection& dir ){
 
 }
 
-void  VLAFiller::extendHypercubes(const Block<uInt>& nPol,
-				  const Block<uInt>& nChan, uInt rows) {
-  const uInt nSpId = nChan.nelements();
+void  VLAFiller::extendHypercubes(const Block<unsigned int>& nPol,
+				  const Block<unsigned int>& nChan, unsigned int rows) {
+  const unsigned int nSpId = nChan.nelements();
   DebugAssert(nPol.nelements() == nSpId, AipsError);
-  for (uInt s = 0; s < nSpId; s++) {
+  for (unsigned int s = 0; s < nSpId; s++) {
     {
-      itsTileId.define(sigmaTileId, static_cast<Int>(nPol[s]));
+      itsTileId.define(sigmaTileId, static_cast<int>(nPol[s]));
       itsSigmaAcc.extendHypercube(rows, itsTileId);
       itsTileId.removeField(sigmaTileId);
     }
     {
-      itsTileId.define(dataTileId, static_cast<Int>(10*nChan[s] + nPol[s]));
+      itsTileId.define(dataTileId, static_cast<int>(10*nChan[s] + nPol[s]));
       itsDataAcc.extendHypercube(rows, itsTileId);
       itsTileId.removeField(dataTileId);
     }
     {
-      itsTileId.define(modDataTileId, static_cast<Int>(10*nChan[s] + nPol[s]));
+      itsTileId.define(modDataTileId, static_cast<int>(10*nChan[s] + nPol[s]));
       itsModDataAcc.extendHypercube(rows, itsTileId);
       itsTileId.removeField(modDataTileId);
     }
     {
-      itsTileId.define(corrDataTileId, static_cast<Int>(10*nChan[s] + nPol[s]));      itsCorrDataAcc.extendHypercube(rows, itsTileId);
+      itsTileId.define(corrDataTileId, static_cast<int>(10*nChan[s] + nPol[s]));      itsCorrDataAcc.extendHypercube(rows, itsTileId);
       itsTileId.removeField(corrDataTileId);
     }
     
     {
-      itsTileId.define(chanFlagTileId, static_cast<Int>(10*nChan[s] + nPol[s]));      itsChanFlagAcc.extendHypercube(rows, itsTileId);
+      itsTileId.define(chanFlagTileId, static_cast<int>(10*nChan[s] + nPol[s]));      itsChanFlagAcc.extendHypercube(rows, itsTileId);
       itsTileId.removeField(chanFlagTileId);
     }
     {
-      itsTileId.define(flagTileId, static_cast<Int>(10*nChan[s] + nPol[s]));
+      itsTileId.define(flagTileId, static_cast<int>(10*nChan[s] + nPol[s]));
       itsFlagAcc.extendHypercube(rows, itsTileId);
       itsTileId.removeField(flagTileId);
     }
   }
 }
 
-void  VLAFiller::addHypercubes(uInt nPol, uInt nChan) {
+void  VLAFiller::addHypercubes(unsigned int nPol, unsigned int nChan) {
   DebugAssert(nChan > 0 && nChan <= 4096, AipsError);
   DebugAssert(nPol > 0 && nPol <= 4, AipsError);
-  Bool addDataCube = true;
-  Bool addSigmaCube = true;
-  uInt s = itsDataShapes.nelements();
+  bool addDataCube = true;
+  bool addSigmaCube = true;
+  unsigned int s = itsDataShapes.nelements();
   while (addDataCube && s > 0) {
     s--;
     const IPosition& curShape = itsDataShapes[s];
-    if (curShape(0) == static_cast<Int>(nPol)) {
+    if (curShape(0) == static_cast<int>(nPol)) {
       addSigmaCube = false;
     }
-    if (curShape(0) == static_cast<Int>(nPol) && 
-	curShape(1) == static_cast<Int>(nChan)) {
+    if (curShape(0) == static_cast<int>(nPol) && 
+	curShape(1) == static_cast<int>(nChan)) {
       addDataCube = false;
     }
     
@@ -2343,19 +2343,19 @@ void  VLAFiller::addHypercubes(uInt nPol, uInt nChan) {
 
   if (addDataCube) {
     if (addSigmaCube) {
-      itsTileId.define(sigmaTileId, static_cast<Int>(nPol));
+      itsTileId.define(sigmaTileId, static_cast<int>(nPol));
       
       // 1 MB tile size
-      uInt rowTiles = 131072 / nPol;
+      unsigned int rowTiles = 131072 / nPol;
       if (rowTiles < 1) rowTiles = 1;
       itsSigmaAcc.addHypercube(IPosition(2, nPol, 0), 
 			       IPosition(2, nPol, rowTiles),
 			       itsTileId);
     }
         
-    itsTileId.define(dataTileId, static_cast<Int>(10*nChan + nPol));
+    itsTileId.define(dataTileId, static_cast<int>(10*nChan + nPol));
     // 1 MB tile size
-    uInt rowTiles = 131072 / nChan / nPol;
+    unsigned int rowTiles = 131072 / nChan / nPol;
     if (rowTiles < 1) rowTiles = 1;
     itsDataAcc.addHypercube(IPosition(3, nPol, nChan, 0), 
 			    IPosition(3, nPol, nChan, rowTiles),
@@ -2363,37 +2363,37 @@ void  VLAFiller::addHypercubes(uInt nPol, uInt nChan) {
 
     itsTileId.removeField(dataTileId);
  
-    itsTileId.define(modDataTileId, static_cast<Int>(10*nChan + nPol));
+    itsTileId.define(modDataTileId, static_cast<int>(10*nChan + nPol));
     itsModDataAcc.addHypercube(IPosition(3, nPol, nChan, 0), 
 			       IPosition(3, nPol, nChan, rowTiles),
 			       itsTileId);
     itsTileId.removeField(modDataTileId);
 
-    itsTileId.define(corrDataTileId, static_cast<Int>(10*nChan + nPol));
+    itsTileId.define(corrDataTileId, static_cast<int>(10*nChan + nPol));
     itsCorrDataAcc.addHypercube(IPosition(3, nPol, nChan, 0), 
 			       IPosition(3, nPol, nChan, rowTiles),
 			       itsTileId);
     itsTileId.removeField(corrDataTileId);
-    itsTileId.define(chanFlagTileId, static_cast<Int>(10*nChan + nPol));
+    itsTileId.define(chanFlagTileId, static_cast<int>(10*nChan + nPol));
     itsChanFlagAcc.addHypercube(IPosition(3, nPol, nChan, 0), 
 			       IPosition(3, nPol, nChan, rowTiles),
 			       itsTileId);
     itsTileId.removeField(chanFlagTileId);
 
-    itsTileId.define(flagTileId, static_cast<Int>(10*nChan + nPol));
+    itsTileId.define(flagTileId, static_cast<int>(10*nChan + nPol));
     rowTiles = 131072 / (nPol * nChan * nCat);
     if (rowTiles < 1) rowTiles = 1;
     itsFlagAcc.addHypercube(IPosition(4, nPol, nChan, nCat, 0), 
   			    IPosition(4, nPol, nChan, nCat, rowTiles),
   			    itsTileId);
     itsTileId.removeField(flagTileId);
-    const uInt nCubes = itsDataShapes.nelements();
+    const unsigned int nCubes = itsDataShapes.nelements();
     itsDataShapes.resize(nCubes + 1);
     itsDataShapes[nCubes] = IPosition(2, nPol, nChan);
   }
 }
 
-Int VLAFiller::polIndexer(Stokes::StokesTypes& stokes){
+int VLAFiller::polIndexer(Stokes::StokesTypes& stokes){
   if (stokes == Stokes::RR)
     return 0;
   else if (stokes == Stokes::RL)
@@ -2411,21 +2411,21 @@ void VLAFiller::fixFieldDuplicates(MSField& msFld) {
   MSFieldIndex MSFldIdx(msFld);
   MSFieldColumns fldcol(msFld);
   Vector<String> name(fldcol.name().getColumn());
-  Int nFld=fldcol.nrow();
+  int nFld=fldcol.nrow();
 
-  for (Int ifld=0;ifld<nFld;++ifld) {
+  for (int ifld=0;ifld<nFld;++ifld) {
     String thisname=name(ifld);
-    Vector<Int> nameMatches = MSFldIdx.matchFieldName(name(ifld));
-    Int nMatch=nameMatches.nelements();
+    Vector<int> nameMatches = MSFldIdx.matchFieldName(name(ifld));
+    int nMatch=nameMatches.nelements();
     if (nMatch>1) {
-      Int suffix(0);
+      int suffix(0);
       {
 	std::ostringstream newname;
 	newname << thisname << "_" << suffix;
 	name(nameMatches(0))=newname.str();
 	fldcol.name().put(nameMatches(0),name(nameMatches(0)));
       }
-      for (Int imatch=1;imatch<nMatch;++imatch) {
+      for (int imatch=1;imatch<nMatch;++imatch) {
 	suffix++;
 	std::ostringstream newname;
 	newname << thisname << "_" << suffix;

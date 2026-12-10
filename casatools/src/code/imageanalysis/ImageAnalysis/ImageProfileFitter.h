@@ -40,7 +40,7 @@ namespace casa {
 
 class ProfileFitResults;
 
-class ImageProfileFitter : public ImageTask<casacore::Float> {
+class ImageProfileFitter : public ImageTask<float> {
 	// <summary>
 	// Top level interface for one-dimensional profile fits.
 	// </summary>
@@ -95,7 +95,7 @@ public:
 		const SPCIIF image, const casacore::String& region,
 		const casacore::Record *const &regionPtr, const casacore::String& box,
 		const casacore::String& chans, const casacore::String& stokes, const casacore::String& mask,
-		const casacore::Int axis, const casacore::uInt ngauss, casacore::Bool overwrite=false
+		const int axis, const unsigned int ngauss, bool overwrite=false
 	);
 
 	// Fit only Gaussian singlets and an optional polynomial. In this case, the number
@@ -104,8 +104,8 @@ public:
 		const SPCIIF image, const casacore::String& region,
 		const casacore::Record *const &regionPtr, const casacore::String& box,
 		const casacore::String& chans, const casacore::String& stokes, const casacore::String& mask,
-		const casacore::Int axis, const casacore::String& estimatesFilename,
-		casacore::Bool overwrite=false
+		const int axis, const casacore::String& estimatesFilename,
+		bool overwrite=false
 	);
 
 	// Fit any permitted combination of spectral components and an optional polynomial.
@@ -115,14 +115,14 @@ public:
 		const SPCIIF image, const casacore::String& region,
 		const casacore::Record *const &regionPtr, const casacore::String& box,
 		const casacore::String& chans, const casacore::String& stokes, const casacore::String& mask,
-		const casacore::Int axis, const SpectralList& spectralList, casacore::Bool overwrite=false
+		const int axis, const SpectralList& spectralList, bool overwrite=false
 	);
 
 	// destructor
 	~ImageProfileFitter();
 
 	// Do the fit. If doDetailedResults is false, an empty casacore::Record is returned.
-	casacore::Record fit(casacore::Bool doDetailedResults=true);
+	casacore::Record fit(bool doDetailedResults=true);
 
 	// get the fit results. If fit was run with doDetailedResults=false, an empty casacore::Record is returned
 	casacore::Record getResults() const;
@@ -130,16 +130,16 @@ public:
     inline casacore::String getClass() const { return _class; };
 
     // set the order of a polynomial to be simultaneously fit.
-    void setPolyOrder(casacore::Int p);
+    void setPolyOrder(int p);
 
     // set whether to do a pixel by pixel fit.
-    inline void setDoMultiFit(const casacore::Bool m) { _multiFit = m; }
+    inline void setDoMultiFit(const bool m) { _multiFit = m; }
 
     // set if results should be written to the logger
-    inline void setLogResults(const casacore::Bool logResults) { _logResults = logResults; }
+    inline void setLogResults(const bool logResults) { _logResults = logResults; }
 
     // set minimum number of good points required to attempt a fit
-    inline void setMinGoodPoints(const casacore::uInt mgp) {
+    inline void setMinGoodPoints(const unsigned int mgp) {
     	ThrowIf(mgp == 0, "Number of good points has to be > 0");
     	_minGoodPoints = mgp;
     }
@@ -181,19 +181,19 @@ public:
     inline void setLTPErrName(const casacore::String& s) { _ltpErrName = s; }
 
     // set the range over which PFC amplitude solutions are valid
-    void setGoodAmpRange(const casacore::Double min, const casacore::Double max);
+    void setGoodAmpRange(const double min, const double max);
 
     // set the range over which PFC center solutions are valid
-    void setGoodCenterRange(const casacore::Double min, const casacore::Double max);
+    void setGoodCenterRange(const double min, const double max);
 
     // set the range over which PFC FWHM solutions are valid
-    void setGoodFWHMRange(const casacore::Double min, const casacore::Double max);
+    void setGoodFWHMRange(const double min, const double max);
 
     // <group>
     // set standard deviation image
-    void setSigma(const casacore::Array<casacore::Float>& sigma);
+    void setSigma(const casacore::Array<float>& sigma);
 
-    void setSigma(const casacore::ImageInterface<casacore::Float> *const &sigma);
+    void setSigma(const casacore::ImageInterface<float> *const &sigma);
 
     inline void setOutputSigmaImage(const casacore::String& s) { _sigmaName = s; }
     // </group>
@@ -204,19 +204,19 @@ public:
     //frequency units.  If the tabular index >= 0, it uses the tabular index for conversion
     //with the specified casacore::MFrequency type, otherwise, it uses the spectral axis for
     //conversion.
-    casacore::Double getWorldValue(
-    	casacore::Double pixelVal, const casacore::IPosition& imPos, const casacore::String& units,
-        casacore::Bool velocity, casacore::Bool wavelength, casacore::Int tabularIndex=-1,
+    double getWorldValue(
+    	double pixelVal, const casacore::IPosition& imPos, const casacore::String& units,
+        bool velocity, bool wavelength, int tabularIndex=-1,
         casacore::MFrequency::Types type=casacore::MFrequency::DEFAULT
     ) const;
 
-    void setAbscissaDivisor(casacore::Double d);
+    void setAbscissaDivisor(double d);
 
     void setAbscissaDivisor(const casacore::Quantity& q);
 
     // for backward compatibility with ia.continuumsub. If no residual
     // image has been provided, a casacore::TempImage is created.
-    void createResidualImage(casacore::Bool b) { _createResid = b; }
+    void createResidualImage(bool b) { _createResid = b; }
 
     SPIIF getResidual() const {
     	return _residImage;
@@ -224,7 +224,7 @@ public:
 
     // set the planes along the fit axis that are considered good for performing
     // the fits. An empty vector implies that all planes are considered "good".
-    void setGoodPlanes(const std::set<casacore::uInt>& planes) { _goodPlanes = planes; }
+    void setGoodPlanes(const std::set<unsigned int>& planes) { _goodPlanes = planes; }
 
 protected:
 
@@ -236,9 +236,9 @@ protected:
     	return std::vector<casacore::Coordinate::Type>(0);
     }
 
-    casacore::Bool _hasLogfileSupport() const { return true; }
+    bool _hasLogfileSupport() const { return true; }
 
-    inline casacore::Bool _supportsMultipleRegions() const {return true;}
+    inline bool _supportsMultipleRegions() const {return true;}
 
 private:
 	casacore::String _residual, _model, _xUnit,
@@ -246,30 +246,30 @@ private:
 		_fwhmErrName, _ampName, _ampErrName,
 		_integralName, _integralErrName, _plpName, _plpErrName,
 		_ltpName, _ltpErrName, _sigmaName, _abscissaDivisorForDisplay;
-	casacore::Bool  _multiFit, _logResults, _isSpectralIndex,
+	bool  _multiFit, _logResults, _isSpectralIndex,
 		_createResid, _overwrite, _storeFits;
-	casacore::Int _polyOrder, _fitAxis;
-	casacore::uInt _nGaussSinglets, _nGaussMultiplets, _nLorentzSinglets,
+	int _polyOrder, _fitAxis;
+	unsigned int _nGaussSinglets, _nGaussMultiplets, _nLorentzSinglets,
 		_nPLPCoeffs, _nLTPCoeffs, _minGoodPoints, _nProfiles, _nAttempted,
 		_nSucceeded, _nConverged, _nValid;
 	casacore::Array<std::shared_ptr<ProfileFitResults> > _fitters;
     // subimage contains the region of the original image
 	// on which the fit is performed.
-	std::shared_ptr<const casacore::SubImage<casacore::Float> > _subImage;
+	std::shared_ptr<const casacore::SubImage<float> > _subImage;
 	casacore::Record _results;
 	SpectralList _nonPolyEstimates;
-	std::unique_ptr<std::pair<casacore::Double, casacore::Double> > _goodAmpRange, _goodCenterRange, _goodFWHMRange;
+	std::unique_ptr<std::pair<double, double> > _goodAmpRange, _goodCenterRange, _goodFWHMRange;
 	casacore::Matrix<casacore::String> _worldCoords;
-	std::shared_ptr<casacore::TempImage<casacore::Float> > _sigma;
-	casacore::Double _abscissaDivisor;
+	std::shared_ptr<casacore::TempImage<float> > _sigma;
+	double _abscissaDivisor;
 	SPIIF _modelImage, _residImage;
 	// planes along _fitAxis to use in fits, empty => use all planes
 	// originally used to support continuum subtraction
-	std::set<casacore::uInt> _goodPlanes;
+	std::set<unsigned int> _goodPlanes;
 
 	const static casacore::String _class;
 
-	mutable casacore::Bool _haveWarnedAboutGuessingGaussians = false;
+	mutable bool _haveWarnedAboutGuessingGaussians = false;
 
     std::vector<OutputDestinationChecker::OutputStruct> _getOutputStruct();
 
@@ -295,40 +295,40 @@ private:
     // in pixel space here and requiring the caller to deal with converting
     // to something astronomer friendly if it so desires.
 
-    void _fitProfiles(const casacore::Bool showProgress);
+    void _fitProfiles(const bool showProgress);
 
     //casacore::Bool _inVelocitySpace() const;
 
-    void _flagFitterIfNecessary(ImageFit1D<casacore::Float>& fitter) const;
+    void _flagFitterIfNecessary(ImageFit1D<float>& fitter) const;
 
-    casacore::Bool _isPCFSolutionOK(const PCFSpectralElement *const &pcf) const;
+    bool _isPCFSolutionOK(const PCFSpectralElement *const &pcf) const;
 
     void _loopOverFits(
-    	SPCIIF fitData, casacore::Bool showProgress,
-    	std::shared_ptr<casacore::ProgressMeter> progressMeter, casacore::Bool checkMinPts,
-    	const casacore::Array<casacore::Bool>& fitMask, ImageFit1D<casacore::Float>::AbcissaType abcissaType,
+    	SPCIIF fitData, bool showProgress,
+    	std::shared_ptr<casacore::ProgressMeter> progressMeter, bool checkMinPts,
+    	const casacore::Array<bool>& fitMask, ImageFit1D<float>::AbcissaType abcissaType,
     	const casacore::IPosition& fitterShape, const casacore::IPosition& sliceShape,
-    	const std::set<casacore::uInt> goodPlanes
+    	const std::set<unsigned int> goodPlanes
     );
 
-    void _setAbscissaDivisorIfNecessary(const casacore::Vector<casacore::Double>& abscissaValues);
+    void _setAbscissaDivisorIfNecessary(const casacore::Vector<double>& abscissaValues);
 
-    casacore::Bool _setFitterElements(
-    	ImageFit1D<casacore::Float>& fitter, SpectralList& newEstimates,
+    bool _setFitterElements(
+    	ImageFit1D<float>& fitter, SpectralList& newEstimates,
     	const std::unique_ptr<const PolynomialSpectralElement>& polyEl,
     	const std::vector<casacore::IPosition>& goodPos,
     	const casacore::IPosition& fitterShape, const casacore::IPosition& curPos,
-    	casacore::uInt nOrigComps
+    	unsigned int nOrigComps
     ) const;
 
     void _updateModelAndResidual(
-    	casacore::Bool fitOK,	const ImageFit1D<casacore::Float>& fitter,
+    	bool fitOK,	const ImageFit1D<float>& fitter,
     	const casacore::IPosition& sliceShape, const casacore::IPosition& curPos,
-    	casacore::Lattice<casacore::Bool>* const &pFitMask, casacore::Lattice<casacore::Bool>* const &pResidMask
+    	casacore::Lattice<bool>* const &pFitMask, casacore::Lattice<bool>* const &pResidMask
     ) const;
 
     // only implemented for the simplest cases so far
-    casacore::uInt _nUnknowns() const;
+    unsigned int _nUnknowns() const;
 
 };
 }

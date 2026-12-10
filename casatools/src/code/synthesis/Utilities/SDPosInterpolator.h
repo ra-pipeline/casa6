@@ -65,29 +65,29 @@ public:
         const size_t nant
     );
     SDPosInterpolator(
-        const casacore::Vector<casacore::Vector<casacore::Double> >& time,
-        const casacore::Vector<casacore::Vector<casacore::Vector<casacore::Double> > >& dir
+        const casacore::Vector<casacore::Vector<double> >& time,
+        const casacore::Vector<casacore::Vector<casacore::Vector<double> > >& dir
     );
     ~SDPosInterpolator();
-    casacore::Vector<casacore::Bool> doSplineInterpolation;   //(antid)
+    casacore::Vector<bool> doSplineInterpolation;   //(antid)
     casacore::MDirection interpolateDirectionMeasSpline(
         const casacore::MSPointingColumns& mspc,
-        const casacore::Double& time,
-        const casacore::Int& index,
-        const casacore::Int& antid
+        const double& time,
+        const int& index,
+        const int& antid
     );
-    casacore::Vector<casacore::Vector<casacore::Vector<casacore::Vector<casacore::Double> > > > 
+    casacore::Vector<casacore::Vector<casacore::Vector<casacore::Vector<double> > > > 
     getSplineCoeff();
-    casacore::Bool inTimeRange(
-      const casacore::Double& time,
-      const casacore::Int& antid
+    bool inTimeRange(
+      const double& time,
+      const int& antid
     );
 private:
-    casacore::Vector<casacore::Vector<casacore::Double> > timePointing; //(antid)(index)
-    casacore::Vector<casacore::Vector<casacore::Vector<casacore::Double> > > dirPointing; //(antid)(index)(xy)
-    casacore::Vector<casacore::Vector<casacore::Vector<casacore::Vector<casacore::Double> > > > splineCoeff; //(antid)(index)(xy)(order)
-    casacore::Vector<casacore::Double> timeRangeStart; //(antid)
-    casacore::Vector<casacore::Double> timeRangeEnd; //(antid)
+    casacore::Vector<casacore::Vector<double> > timePointing; //(antid)(index)
+    casacore::Vector<casacore::Vector<casacore::Vector<double> > > dirPointing; //(antid)(index)(xy)
+    casacore::Vector<casacore::Vector<casacore::Vector<casacore::Vector<double> > > > splineCoeff; //(antid)(index)(xy)(order)
+    casacore::Vector<double> timeRangeStart; //(antid)
+    casacore::Vector<double> timeRangeEnd; //(antid)
 
     void setup(
         const casacore::MSPointingColumns& act_mspc,
@@ -95,13 +95,13 @@ private:
         const size_t nant
     );
     void setup(
-        const casacore::Vector<casacore::Vector<casacore::Double> >& time,
-        const casacore::Vector<casacore::Vector<casacore::Vector<casacore::Double> > >& dir
+        const casacore::Vector<casacore::Vector<double> >& time,
+        const casacore::Vector<casacore::Vector<casacore::Vector<double> > >& dir
     );
     void calcSplineCoeff(
-        const casacore::Vector<casacore::Double>& time,
-        const casacore::Vector<casacore::Vector<casacore::Double> >& dir,
-        casacore::Vector<casacore::Vector<casacore::Vector<casacore::Double> > >& coeff
+        const casacore::Vector<double>& time,
+        const casacore::Vector<casacore::Vector<double> >& dir,
+        casacore::Vector<casacore::Vector<casacore::Vector<double> > >& coeff
     );
 };
 

@@ -246,12 +246,12 @@ namespace casac {
         cat(1) = "ORIGINAL";
         cat(2) = "USER";
 
-        const Int nTileCorr = maxNumCorr;
-        const Int nTileChan = maxNumChan;
+        const int nTileCorr = maxNumCorr;
+        const int nTileChan = maxNumChan;
 
         //needed to call setupMS
         String telescop(telescopeName);
-        casacore::Int inint = 0;
+        int inint = 0;
         Vector<MS::PredefinedColumns> colnames;
         if (complexData) {
             if (withCorrectedData) {
@@ -294,7 +294,7 @@ namespace casac {
             MSFeed::addColumnToDesc(td, MSFeed::FOCUS_LENGTH);
 
             // add the non-standard SDM_RECEIVER_GENERATION and SDM_FREQUENCY_BAND columns
-            ScalarColumnDesc<Int> sdmRcvrGenDesc("SDM_RECEIVER_GENERATION", "receiverGeneration value found in SDM");
+            ScalarColumnDesc<int> sdmRcvrGenDesc("SDM_RECEIVER_GENERATION", "receiverGeneration value found in SDM");
             sdmRcvrGenDesc.setDefault(-1);
             td.addColumn(sdmRcvrGenDesc);
 
@@ -310,7 +310,7 @@ namespace casac {
         // And also add an Ephemeris column.
   
         const String& ephemerisId = MSField::columnName(MSField::EPHEMERIS_ID);
-        itsMS->field().addColumn(ScalarColumnDesc<Int>(ephemerisId, "Ephemeris id, pointer to EPHEMERIS table"), false);
+        itsMS->field().addColumn(ScalarColumnDesc<int>(ephemerisId, "Ephemeris id, pointer to EPHEMERIS table"), false);
 
         {
             //TableDesc td = MSField::requiredTableDesc();
@@ -322,8 +322,8 @@ namespace casac {
             {
                 //      ArrayColumnDesc<Double> cdMDir("PHASE_DIR", "variable phase dir",
                 //				     IPosition(2, 2, 1), ColumnDesc::Direct);
-                ArrayColumnDesc<Double> cdMDir("PHASE_DIR", "variable phase dir", 2);
-                ScalarColumnDesc<Int> cdMDirRef("PhaseDir_Ref");
+                ArrayColumnDesc<double> cdMDir("PHASE_DIR", "variable phase dir", 2);
+                ScalarColumnDesc<int> cdMDirRef("PhaseDir_Ref");
                 td.addColumn(cdMDir);
                 td.addColumn(cdMDirRef);
                 TableMeasRefDesc tmrd(td, "PhaseDir_Ref");
@@ -334,8 +334,8 @@ namespace casac {
             {
                 //      ArrayColumnDesc<Double> cdMDir2("DELAY_DIR", "variable delay dir",
                 //				      IPosition(2, 2, 1), ColumnDesc::Direct);
-                ArrayColumnDesc<Double> cdMDir2("DELAY_DIR", "variable delay dir", 2);
-                ScalarColumnDesc<Int> cdMDirRef2("DelayDir_Ref");
+                ArrayColumnDesc<double> cdMDir2("DELAY_DIR", "variable delay dir", 2);
+                ScalarColumnDesc<int> cdMDirRef2("DelayDir_Ref");
                 td.addColumn(cdMDir2);
                 td.addColumn(cdMDirRef2);
                 TableMeasRefDesc tmrd2(td, "DelayDir_Ref");
@@ -346,8 +346,8 @@ namespace casac {
             {
                 //      ArrayColumnDesc<Double> cdMDir3("REFERENCE_DIR", "variable reference dir",
                 //				      IPosition(2, 2, 1), ColumnDesc::Direct);
-                ArrayColumnDesc<Double> cdMDir3("REFERENCE_DIR", "variable reference dir", 2);
-                ScalarColumnDesc<Int> cdMDirRef3("RefDir_Ref");
+                ArrayColumnDesc<double> cdMDir3("REFERENCE_DIR", "variable reference dir", 2);
+                ScalarColumnDesc<int> cdMDirRef3("RefDir_Ref");
                 td.addColumn(cdMDir3);
                 td.addColumn(cdMDirRef3);
                 TableMeasRefDesc tmrd3(td, "RefDir_Ref");
@@ -410,7 +410,7 @@ namespace casac {
             sdmWinFuncDesc.setDefault("UNKNOWN");
             td.addColumn(sdmWinFuncDesc);
 
-            ScalarColumnDesc<Int> sdmNumBinDesc("SDM_NUM_BIN","numBin value found in or inferred from SDM");
+            ScalarColumnDesc<int> sdmNumBinDesc("SDM_NUM_BIN","numBin value found in or inferred from SDM");
             sdmNumBinDesc.setDefault(1);
             td.addColumn(sdmNumBinDesc);
 
@@ -436,32 +436,32 @@ namespace casac {
             }
 
             if (hasOrigFreqSlices) {
-                ArrayColumnDesc<Int> sdmOrigFreqSlicesDesc("SDM_ORIGINATING_FREQUENCY_SLICES", "originatingFrequencySlices value found in SDM");
+                ArrayColumnDesc<int> sdmOrigFreqSlicesDesc("SDM_ORIGINATING_FREQUENCY_SLICES", "originatingFrequencySlices value found in SDM");
                 td.addColumn(sdmOrigFreqSlicesDesc);
             }
             
 
             if (hasNumBinFactors) {
-                ArrayColumnDesc<Int> sdmNumBinFactorsDesc("SDM_NUM_BIN_FACTORS", "numBinFactors value found in SDM");
+                ArrayColumnDesc<int> sdmNumBinFactorsDesc("SDM_NUM_BIN_FACTORS", "numBinFactors value found in SDM");
                 td.addColumn(sdmNumBinFactorsDesc);
             }
             
             if (hasQuantization) {
-                ScalarColumnDesc<Bool> sdmQuantizationDesc("SDM_QUANTIZATION", "quantization value found in SDM");
+                ScalarColumnDesc<bool> sdmQuantizationDesc("SDM_QUANTIZATION", "quantization value found in SDM");
                 td.addColumn(sdmQuantizationDesc);
             }
             
             if (hasQuantizationBits) {
-                ScalarColumnDesc<Int> sdmQuantizationBitsDesc("SDM_QUANTIZATION_BITS", "quantizationBits value found in SDM");
+                ScalarColumnDesc<int> sdmQuantizationBitsDesc("SDM_QUANTIZATION_BITS", "quantizationBits value found in SDM");
                 td.addColumn(sdmQuantizationBitsDesc);
             }
             if (hasRequantization) {
-                ArrayColumnDesc<Bool> sdmRequantizationDesc("SDM_REQUANTIZATION", "requantization value found in SDM");
+                ArrayColumnDesc<bool> sdmRequantizationDesc("SDM_REQUANTIZATION", "requantization value found in SDM");
                 td.addColumn(sdmRequantizationDesc);
             }
             
             if (hasRequantizationBits) {
-                ArrayColumnDesc<Int> sdmRequantizationBitsDesc("SDM_REQUANTIZATION_BITS", "requantizationBits value found in SDM");
+                ArrayColumnDesc<int> sdmRequantizationBitsDesc("SDM_REQUANTIZATION_BITS", "requantizationBits value found in SDM");
                 td.addColumn(sdmRequantizationBitsDesc);
             }
 
@@ -532,18 +532,18 @@ namespace casac {
             // Key columns.
             //
             tableDesc_.comment() = "System calibration from Cal diode demodulation (EVLA).";
-            tableDesc_.addColumn(ScalarColumnDesc<Int>("ANTENNA_ID", "Antenna identifier."));
-            tableDesc_.addColumn(ScalarColumnDesc<Int>("FEED_ID", "Feed's index."));
-            tableDesc_.addColumn(ScalarColumnDesc<Int>("SPECTRAL_WINDOW_ID", "Spectral window identifier."));
-            tableDesc_.addColumn(ScalarColumnDesc<Double>("TIME", "Midpoint of time measurement."));
-            tableDesc_.addColumn(ScalarColumnDesc<Double>("INTERVAL", "Interval of measurement."));
+            tableDesc_.addColumn(ScalarColumnDesc<int>("ANTENNA_ID", "Antenna identifier."));
+            tableDesc_.addColumn(ScalarColumnDesc<int>("FEED_ID", "Feed's index."));
+            tableDesc_.addColumn(ScalarColumnDesc<int>("SPECTRAL_WINDOW_ID", "Spectral window identifier."));
+            tableDesc_.addColumn(ScalarColumnDesc<double>("TIME", "Midpoint of time measurement."));
+            tableDesc_.addColumn(ScalarColumnDesc<double>("INTERVAL", "Interval of measurement."));
     
             //
             // Data columns.
             //
-            tableDesc_.addColumn(ArrayColumnDesc<Float>("SWITCHED_DIFF", "Switched power difference (cal on - off)."));
-            tableDesc_.addColumn(ArrayColumnDesc<Float>("SWITCHED_SUM", "Switched power sum (cal on + off)."));
-            tableDesc_.addColumn(ArrayColumnDesc<Float>("REQUANTIZER_GAIN", "Requantizer gain."));
+            tableDesc_.addColumn(ArrayColumnDesc<float>("SWITCHED_DIFF", "Switched power difference (cal on - off)."));
+            tableDesc_.addColumn(ArrayColumnDesc<float>("SWITCHED_SUM", "Switched power sum (cal on + off)."));
+            tableDesc_.addColumn(ArrayColumnDesc<float>("REQUANTIZER_GAIN", "Requantizer gain."));
 
             SetupNewTable tableSetup(itsMS->tableName() + "/" + name_, tableDesc_, Table::New);
             itsMS->rwKeywordSet().defineTable(name_, Table(tableSetup));
@@ -561,21 +561,21 @@ namespace casac {
             // Key columns.
             //
             tableDesc_.comment() = "An immediate transcription of the ASDM's CalDevice table.";
-            tableDesc_.addColumn(ScalarColumnDesc<Int>("ANTENNA_ID","Antenna's identifier"));
-            tableDesc_.addColumn(ScalarColumnDesc<Int>("FEED_ID", "Feed's index"));
-            tableDesc_.addColumn(ScalarColumnDesc<Int>("SPECTRAL_WINDOW_ID", "Spectral window identifier."));
-            tableDesc_.addColumn(ScalarColumnDesc<Double>("TIME", "Midpoint of time measurement."));
-            tableDesc_.addColumn(ScalarColumnDesc<Double>("INTERVAL", "Interval of measurement."));
+            tableDesc_.addColumn(ScalarColumnDesc<int>("ANTENNA_ID","Antenna's identifier"));
+            tableDesc_.addColumn(ScalarColumnDesc<int>("FEED_ID", "Feed's index"));
+            tableDesc_.addColumn(ScalarColumnDesc<int>("SPECTRAL_WINDOW_ID", "Spectral window identifier."));
+            tableDesc_.addColumn(ScalarColumnDesc<double>("TIME", "Midpoint of time measurement."));
+            tableDesc_.addColumn(ScalarColumnDesc<double>("INTERVAL", "Interval of measurement."));
 
             //
             // Data columns.
             //
-            tableDesc_.addColumn(ScalarColumnDesc<Int>("NUM_CAL_LOAD", "Number of calibration loads."));
+            tableDesc_.addColumn(ScalarColumnDesc<int>("NUM_CAL_LOAD", "Number of calibration loads."));
             tableDesc_.addColumn(ArrayColumnDesc<String>("CAL_LOAD_NAMES", "Calibration load names."));
-            tableDesc_.addColumn(ScalarColumnDesc<Int>("NUM_RECEPTOR", "Number of receptors."));
-            tableDesc_.addColumn(ArrayColumnDesc<Float>("NOISE_CAL", "Equivalent temperatures of the noise sources (TCAL for EVLA)."));
-            tableDesc_.addColumn(ArrayColumnDesc<Float>("CAL_EFF", "Calibration efficiencies (one per receptor per load)."));
-            tableDesc_.addColumn(ArrayColumnDesc<Double>("TEMPERATURE_LOAD", "Physical."));
+            tableDesc_.addColumn(ScalarColumnDesc<int>("NUM_RECEPTOR", "Number of receptors."));
+            tableDesc_.addColumn(ArrayColumnDesc<float>("NOISE_CAL", "Equivalent temperatures of the noise sources (TCAL for EVLA)."));
+            tableDesc_.addColumn(ArrayColumnDesc<float>("CAL_EFF", "Calibration efficiencies (one per receptor per load)."));
+            tableDesc_.addColumn(ArrayColumnDesc<double>("TEMPERATURE_LOAD", "Physical."));
 
             SetupNewTable tableSetup(itsMS->tableName() + "/" + name_, tableDesc_, Table::New);
             itsMS->rwKeywordSet().defineTable(name_, Table(tableSetup));
@@ -606,7 +606,7 @@ namespace casac {
 
         // get the SPECTRAL_WINDOW::SDM_NUM_BIN column here so it doesn't need to be
         // constructed each time a value is written to it
-        itsNumBinCol = new ScalarColumn<Int>(itsMS->spectralWindow(), "SDM_NUM_BIN");
+        itsNumBinCol = new ScalarColumn<int>(itsMS->spectralWindow(), "SDM_NUM_BIN");
 
 	// get the SPECTRAL_WINDOW::SDM_CORR_BIT column here so it doesn't need to be
 	// constructed each time a value is written to it
@@ -615,44 +615,44 @@ namespace casac {
         // these SPW non-standard columns are only added when found in the ASDM
         // make sure these pointers are null if they aren't needed
         if (hasOrigFreqSlices) {
-            itsOrigFreqSlicesCol = new ArrayColumn<Int>(itsMS->spectralWindow(), "SDM_ORIGINATING_FREQUENCY_SLICES");
+            itsOrigFreqSlicesCol = new ArrayColumn<int>(itsMS->spectralWindow(), "SDM_ORIGINATING_FREQUENCY_SLICES");
         } else {
             itsOrigFreqSlicesCol = 0;
         }
         
         if (hasNumBinFactors) {
-            itsNumBinFactorsCol = new ArrayColumn<Int>(itsMS->spectralWindow(), "SDM_NUM_BIN_FACTORS");
+            itsNumBinFactorsCol = new ArrayColumn<int>(itsMS->spectralWindow(), "SDM_NUM_BIN_FACTORS");
         } else {
             itsNumBinFactorsCol = 0;
         }
 
         if (hasQuantization) {
-            itsQuantizationCol = new ScalarColumn<Bool>(itsMS->spectralWindow(), "SDM_QUANTIZATION");
+            itsQuantizationCol = new ScalarColumn<bool>(itsMS->spectralWindow(), "SDM_QUANTIZATION");
         } else {
             itsQuantizationCol = 0;
         }
 
         if (hasQuantizationBits) {
-            itsQuantizationBitsCol = new ScalarColumn<Int>(itsMS->spectralWindow(), "SDM_QUANTIZATION_BITS");
+            itsQuantizationBitsCol = new ScalarColumn<int>(itsMS->spectralWindow(), "SDM_QUANTIZATION_BITS");
         } else {
             itsQuantizationBitsCol = 0;
         }
 
         if (hasRequantization) {
-            itsRequantizationCol = new ArrayColumn<Bool>(itsMS->spectralWindow(), "SDM_REQUANTIZATION");
+            itsRequantizationCol = new ArrayColumn<bool>(itsMS->spectralWindow(), "SDM_REQUANTIZATION");
         } else {
             itsRequantizationCol = 0;
         }
 
         if (hasRequantizationBits) {
-            itsRequantizationBitsCol = new ArrayColumn<Int>(itsMS->spectralWindow(), "SDM_REQUANTIZATION_BITS");
+            itsRequantizationBitsCol = new ArrayColumn<int>(itsMS->spectralWindow(), "SDM_REQUANTIZATION_BITS");
         } else {
             itsRequantizationBitsCol = 0;
         }
 
         // get the FEED::SDM_RECEIVER_GENERATION column here so it doesn't need to be
         // constructed each time a value is written to it
-        itsRcvrGenCol = new ScalarColumn<Int>(itsMS->feed(), "SDM_RECEIVER_GENERATION");
+        itsRcvrGenCol = new ScalarColumn<int>(itsMS->feed(), "SDM_RECEIVER_GENERATION");
 
         // get the FEED:SDM_FREQUENCY_BAND column here so it doesn't need to be
         // constructed each time a value is written to it
@@ -708,8 +708,8 @@ namespace casac {
         // cout << "addAntenna : loop over antennas \n";
         crow = msant.nrow();
 
-        Vector<Double>  antXYZ(3);
-        Vector<Double>  antOffset(3);
+        Vector<double>  antXYZ(3);
+        Vector<double>  antOffset(3);
         msant.addRow();
         msantCol.name().put(crow, String(name_));
         msantCol.station().put(crow, String(station_));
@@ -760,28 +760,28 @@ namespace casac {
                                   vector<double>            &weight_,
                                   vector<double>            &sigma_ ){
         size_t theSize = time_.size();
-        Bool *flag_row__  = new Bool[theSize];
+        bool *flag_row__  = new bool[theSize];
         for (size_t i = 0; i < theSize; i++) {
             flag_row__[i] = 0;
         }
 
-        Vector<Double> time(IPosition(1, theSize), &time_.at(0), SHARE);
-        Vector<Int>    antenna1(IPosition(1, theSize), &antennaId1_.at(0), SHARE);
-        Vector<Int>    antenna2(IPosition(1, theSize), &antennaId2_.at(0), SHARE);
-        Vector<Int>    feed1(IPosition(1, theSize), &feedId1_.at(0) , SHARE);
-        Vector<Int>    feed2(IPosition(1, theSize), &feedId2_.at(0), SHARE);
-        Vector<Int>    dataDescriptionId(IPosition(1, theSize), &dataDescId_.at(0), SHARE);
-        Vector<Int>    processorId(IPosition(1, theSize), processorId_);
-        Vector<Int>    fieldId(IPosition(1, theSize), fieldId_);
-        Vector<Double> interval(IPosition(1, theSize), &interval_.at(0), SHARE);
-        Vector<Double> exposure(IPosition(1, theSize), &exposure_.at(0), SHARE);
-        Vector<Double> timeCentroid(IPosition(1, theSize), &timeCentroid_.at(0), SHARE);
-        Vector<Int>    scanNumber(IPosition(1, theSize), scanNumber_);
-        Vector<Int>    arrayId(IPosition(1, theSize), arrayId_);
-        Vector<Int>    observationId(IPosition(1, theSize), observationId_);
-        Vector<Int>    stateId(IPosition(1, theSize), &stateId_.at(0), SHARE);
-        Matrix<Double> uvw(IPosition(2, 3, theSize), &uvw_.at(0), SHARE);
-        Vector<Bool>   flagRow(IPosition(1, theSize), flag_row__, SHARE);
+        Vector<double> time(IPosition(1, theSize), &time_.at(0), SHARE);
+        Vector<int>    antenna1(IPosition(1, theSize), &antennaId1_.at(0), SHARE);
+        Vector<int>    antenna2(IPosition(1, theSize), &antennaId2_.at(0), SHARE);
+        Vector<int>    feed1(IPosition(1, theSize), &feedId1_.at(0) , SHARE);
+        Vector<int>    feed2(IPosition(1, theSize), &feedId2_.at(0), SHARE);
+        Vector<int>    dataDescriptionId(IPosition(1, theSize), &dataDescId_.at(0), SHARE);
+        Vector<int>    processorId(IPosition(1, theSize), processorId_);
+        Vector<int>    fieldId(IPosition(1, theSize), fieldId_);
+        Vector<double> interval(IPosition(1, theSize), &interval_.at(0), SHARE);
+        Vector<double> exposure(IPosition(1, theSize), &exposure_.at(0), SHARE);
+        Vector<double> timeCentroid(IPosition(1, theSize), &timeCentroid_.at(0), SHARE);
+        Vector<int>    scanNumber(IPosition(1, theSize), scanNumber_);
+        Vector<int>    arrayId(IPosition(1, theSize), arrayId_);
+        Vector<int>    observationId(IPosition(1, theSize), observationId_);
+        Vector<int>    stateId(IPosition(1, theSize), &stateId_.at(0), SHARE);
+        Matrix<double> uvw(IPosition(2, 3, theSize), &uvw_.at(0), SHARE);
+        Vector<bool>   flagRow(IPosition(1, theSize), flag_row__, SHARE);
 
         // UVW takes its contents directly from the argument uvw_.
         // Matrix<Double> uvw(IPosition(2, 3, nBaselines), uvw_, SHARE);
@@ -830,7 +830,7 @@ namespace casac {
             itsMSCol->weight().put(cRow, weight);
 
             // The flag cell (an array) is put at false.
-            itsMSCol->flag().put(cRow, Matrix<Bool>(IPosition(2, numCorr, numChan), false));
+            itsMSCol->flag().put(cRow, Matrix<bool>(IPosition(2, numCorr, numChan), false));
             cRow0++;
         }
 
@@ -839,8 +839,8 @@ namespace casac {
         //Matrix<Complex> uncorrected_data;
         Matrix<Complex> uncorrected_data;
         Matrix<Complex> corrected_data;
-        Matrix<Float>   float_data;
-        Matrix<Bool>    flag;
+        Matrix<float>   float_data;
+        Matrix<bool>    flag;
 
         rownr_t cRow0 = 0;
         for (rownr_t cRow = itsMSMainRow; cRow < itsMSMainRow+theSize; cRow++) {      
@@ -881,7 +881,7 @@ namespace casac {
             itsMSCol->weight().put(cRow, ones);
             // The flag cell (an array) is put at false.
 
-            itsMSCol->flag().put(cRow, Matrix<Bool>(IPosition(2, numCorr, numChan), false));
+            itsMSCol->flag().put(cRow, Matrix<bool>(IPosition(2, numCorr, numChan), false));
             cRow0++;
         }
 #endif
@@ -919,28 +919,28 @@ namespace casac {
         //cout << "Entering addData" << endl;
 
         size_t theSize = time_.size();
-        Bool *flag_row__  = new Bool[theSize];
+        bool *flag_row__  = new bool[theSize];
         for (unsigned int i = 0; i < theSize; i++) {
             flag_row__[i]              = flag_.at(i)==0?false:true;
         }
 
-        Vector<Double> time(IPosition(1, theSize), &time_.at(0), SHARE);
-        Vector<Int>    antenna1(IPosition(1, theSize), &antennaId1_.at(0), SHARE);
-        Vector<Int>    antenna2(IPosition(1, theSize), &antennaId2_.at(0), SHARE);
-        Vector<Int>    feed1(IPosition(1, theSize), &feedId1_.at(0) , SHARE);
-        Vector<Int>    feed2(IPosition(1, theSize), &feedId2_.at(0), SHARE);
-        Vector<Int>    dataDescriptionId(IPosition(1, theSize), &dataDescId_.at(0), SHARE);
-        Vector<Int>    processorId(IPosition(1, theSize), processorId_);
-        Vector<Int>    fieldId(IPosition(1, theSize), &fieldId_.at(0), SHARE);
-        Vector<Double> interval(IPosition(1, theSize), &interval_.at(0), SHARE);
-        Vector<Double> exposure(IPosition(1, theSize), &exposure_.at(0), SHARE);
-        Vector<Double> timeCentroid(IPosition(1, theSize), &timeCentroid_.at(0), SHARE);
-        Vector<Int>    scanNumber(IPosition(1, theSize), scanNumber_);
-        Vector<Int>    arrayId(IPosition(1, theSize), arrayId_);
-        Vector<Int>    observationId(IPosition(1, theSize), observationId_);
-        Vector<Int>    stateId(IPosition(1, theSize), &stateId_.at(0), SHARE);
-        Matrix<Double> uvw(IPosition(2, 3, theSize), &uvw_.at(0), SHARE);
-        Vector<Bool>   flagRow(IPosition(1, theSize), flag_row__, SHARE);
+        Vector<double> time(IPosition(1, theSize), &time_.at(0), SHARE);
+        Vector<int>    antenna1(IPosition(1, theSize), &antennaId1_.at(0), SHARE);
+        Vector<int>    antenna2(IPosition(1, theSize), &antennaId2_.at(0), SHARE);
+        Vector<int>    feed1(IPosition(1, theSize), &feedId1_.at(0) , SHARE);
+        Vector<int>    feed2(IPosition(1, theSize), &feedId2_.at(0), SHARE);
+        Vector<int>    dataDescriptionId(IPosition(1, theSize), &dataDescId_.at(0), SHARE);
+        Vector<int>    processorId(IPosition(1, theSize), processorId_);
+        Vector<int>    fieldId(IPosition(1, theSize), &fieldId_.at(0), SHARE);
+        Vector<double> interval(IPosition(1, theSize), &interval_.at(0), SHARE);
+        Vector<double> exposure(IPosition(1, theSize), &exposure_.at(0), SHARE);
+        Vector<double> timeCentroid(IPosition(1, theSize), &timeCentroid_.at(0), SHARE);
+        Vector<int>    scanNumber(IPosition(1, theSize), scanNumber_);
+        Vector<int>    arrayId(IPosition(1, theSize), arrayId_);
+        Vector<int>    observationId(IPosition(1, theSize), observationId_);
+        Vector<int>    stateId(IPosition(1, theSize), &stateId_.at(0), SHARE);
+        Matrix<double> uvw(IPosition(2, 3, theSize), &uvw_.at(0), SHARE);
+        Vector<bool>   flagRow(IPosition(1, theSize), flag_row__, SHARE);
 
         /*
           Matrix<Double> uvw(IPosition(2, 3, theSize), uvw__, SHARE);
@@ -987,8 +987,8 @@ namespace casac {
         //Matrix<Complex> uncorrected_data;
         Matrix<Complex> uncorrected_data;
         Matrix<Complex> corrected_data;
-        Matrix<Float>   float_data;
-        Matrix<Bool>    flag;
+        Matrix<float>   float_data;
+        Matrix<bool>    flag;
 
         rownr_t cRow0 = 0;
         for (rownr_t cRow = itsMSMainRow; cRow < itsMSMainRow+theSize; cRow++) {      
@@ -1029,7 +1029,7 @@ namespace casac {
             itsMSCol->weight().put(cRow, ones);
             // The flag cell (an array) is put at false.
 
-            itsMSCol->flag().put(cRow, Matrix<Bool>(IPosition(2, numCorr, numChan), false));
+            itsMSCol->flag().put(cRow, Matrix<bool>(IPosition(2, numCorr, numChan), false));
             cRow0++;
         }
 #endif
@@ -1070,29 +1070,29 @@ namespace casac {
         //printf("entering addData ...\n");
 
         size_t theSize = time_.size();
-        Bool *flag_row__  = new Bool[theSize];
+        bool *flag_row__  = new bool[theSize];
         for (size_t i = 0; i < theSize; i++) {
             flag_row__[i]              = flag_.at(i)==0?false:true;
         }
 
-        Vector<Double> time(IPosition(1, theSize), &time_.at(0), SHARE);
-        Vector<Int>    antenna1(IPosition(1, theSize), &antennaId1_.at(0), SHARE);
-        Vector<Int>    antenna2(IPosition(1, theSize), &antennaId2_.at(0), SHARE);
-        Vector<Int>    feed1(IPosition(1, theSize), &feedId1_.at(0) , SHARE);
-        Vector<Int>    feed2(IPosition(1, theSize), &feedId2_.at(0), SHARE);
-        Vector<Int>    dataDescriptionId(IPosition(1, theSize), &dataDescId_.at(0), SHARE);
-        Vector<Int>    processorId(IPosition(1, theSize), processorId_);
-        Vector<Int>    fieldId(IPosition(1, theSize), &fieldId_.at(0), SHARE);
-        Vector<Double> interval(IPosition(1, theSize), &interval_.at(0), SHARE);
-        Vector<Double> exposure(IPosition(1, theSize), &exposure_.at(0), SHARE);
-        Vector<Double> timeCentroid(IPosition(1, theSize), &timeCentroid_.at(0), SHARE);
-        Vector<Int>    scanNumber(IPosition(1, theSize), scanNumber_);
-        Vector<Int>    arrayId(IPosition(1, theSize), arrayId_);
-        Vector<Int>    observationId(IPosition(1, theSize), observationId_);
-        Vector<Int>    stateId(IPosition(1, theSize), &stateId_.at(0), SHARE);
+        Vector<double> time(IPosition(1, theSize), &time_.at(0), SHARE);
+        Vector<int>    antenna1(IPosition(1, theSize), &antennaId1_.at(0), SHARE);
+        Vector<int>    antenna2(IPosition(1, theSize), &antennaId2_.at(0), SHARE);
+        Vector<int>    feed1(IPosition(1, theSize), &feedId1_.at(0) , SHARE);
+        Vector<int>    feed2(IPosition(1, theSize), &feedId2_.at(0), SHARE);
+        Vector<int>    dataDescriptionId(IPosition(1, theSize), &dataDescId_.at(0), SHARE);
+        Vector<int>    processorId(IPosition(1, theSize), processorId_);
+        Vector<int>    fieldId(IPosition(1, theSize), &fieldId_.at(0), SHARE);
+        Vector<double> interval(IPosition(1, theSize), &interval_.at(0), SHARE);
+        Vector<double> exposure(IPosition(1, theSize), &exposure_.at(0), SHARE);
+        Vector<double> timeCentroid(IPosition(1, theSize), &timeCentroid_.at(0), SHARE);
+        Vector<int>    scanNumber(IPosition(1, theSize), scanNumber_);
+        Vector<int>    arrayId(IPosition(1, theSize), arrayId_);
+        Vector<int>    observationId(IPosition(1, theSize), observationId_);
+        Vector<int>    stateId(IPosition(1, theSize), &stateId_.at(0), SHARE);
         //printf("storing uvw\n");
-        Matrix<Double> uvw(IPosition(2, 3, theSize), &uvw_.at(0), SHARE);
-        Vector<Bool>   flagRow(IPosition(1, theSize), flag_row__, SHARE);
+        Matrix<double> uvw(IPosition(2, 3, theSize), &uvw_.at(0), SHARE);
+        Vector<bool>   flagRow(IPosition(1, theSize), flag_row__, SHARE);
 
         /*
           Matrix<Double> uvw(IPosition(2, 3, theSize), uvw__, SHARE);
@@ -1138,8 +1138,8 @@ namespace casac {
         // All the columns that could not be written in one shot are now filled row by row.
         //Matrix<Complex> uncorrected_data;
         Matrix<Complex> data;
-        Matrix<Float>   float_data;
-        Matrix<Bool>    flag;
+        Matrix<float>   float_data;
+        Matrix<bool>    flag;
 
         rownr_t cRow0 = 0;
         //printf("itsMSMainRow+theSize=%d\n", itsMSMainRow+theSize);
@@ -1169,7 +1169,7 @@ namespace casac {
             itsMSCol->weight().put(cRow, weight);
             // The flag cell (an array) is put at false.
 
-            itsMSCol->flag().put(cRow, Matrix<Bool>(IPosition(2, numCorr, numChan), false));
+            itsMSCol->flag().put(cRow, Matrix<bool>(IPosition(2, numCorr, numChan), false));
             cRow0++;
         }
 #endif
@@ -1290,10 +1290,10 @@ namespace casac {
         //cout << "\nEntering addFeed";
 
         // Now we can put the values in a new row.
-        Matrix<Double>   beamOffset(IPosition(2, 2, num_receptors_), &beam_offset_[0], SHARE);
+        Matrix<double>   beamOffset(IPosition(2, 2, num_receptors_), &beam_offset_[0], SHARE);
         Matrix<Complex>  polResponse(IPosition(2, num_receptors_, num_receptors_), &polarization_response_[0], SHARE);
-        Vector<Double>   position(IPosition(1, 3), &position_[0], SHARE);
-        Vector<Double>   receptorAngle(IPosition(1, num_receptors_), &feed_angle_[0], SHARE);
+        Vector<double>   position(IPosition(1, 3), &position_[0], SHARE);
+        Vector<double>   receptorAngle(IPosition(1, num_receptors_), &feed_angle_[0], SHARE);
         Vector<String>   polarizationType(num_receptors_);
 
         /*
@@ -1533,7 +1533,7 @@ namespace casac {
         } else
             schedule(0) = "";
 
-        Vector<Double> timeRange(2);
+        Vector<double> timeRange(2);
   
         timeRange(0) = startTime_;
         timeRange(1) = endTime_;
@@ -1569,18 +1569,18 @@ namespace casac {
                                           bool                         overTheTopExists4All_,
                                           vector<bool>&                v_overTheTop_,
                                           vector<s_overTheTop>&        v_s_overTheTop_) {
-        Vector<Int>    antenna_id(IPosition(1, n_row_), &antenna_id_[0], SHARE);
-        Vector<Double> time(IPosition(1, n_row_), &time_[0], SHARE);
-        Vector<Double> interval(IPosition(1, n_row_), &interval_[0], SHARE);
+        Vector<int>    antenna_id(IPosition(1, n_row_), &antenna_id_[0], SHARE);
+        Vector<double> time(IPosition(1, n_row_), &time_[0], SHARE);
+        Vector<double> interval(IPosition(1, n_row_), &interval_[0], SHARE);
 
         Vector<String> name(IPosition(1, n_row_), "");
 
         Vector<int>    num_poly(IPosition(1, n_row_), 0);
-        Cube<Double>   direction(IPosition(3, 2, 1, n_row_), &direction_[0], SHARE);
-        Cube<Double>   target(IPosition(3, 2, 1, n_row_), &target_[0], SHARE);
-        Cube<Double>   pointing_offset(IPosition(3, 2, 1, n_row_), &pointing_offset_[0], SHARE);
-        Matrix<Double> encoder(IPosition(2, 2, n_row_), &encoder_[0], SHARE);
-        Vector<Bool>   tracking(IPosition(1, n_row_));
+        Cube<double>   direction(IPosition(3, 2, 1, n_row_), &direction_[0], SHARE);
+        Cube<double>   target(IPosition(3, 2, 1, n_row_), &target_[0], SHARE);
+        Cube<double>   pointing_offset(IPosition(3, 2, 1, n_row_), &pointing_offset_[0], SHARE);
+        Matrix<double> encoder(IPosition(2, 2, n_row_), &encoder_[0], SHARE);
+        Vector<bool>   tracking(IPosition(1, n_row_));
 
         MSPointing mspointing = itsMS -> pointing();
         MSPointingColumns mspointingCol(mspointing);
@@ -1612,8 +1612,8 @@ namespace casac {
         // For the time being, if this is not the case (i.e. overTheTop present only on a subset possibly empty) then we ignore overTheTop.
         if (overTheTopExists4All_) {
             vector<bool>::iterator iiter = v_overTheTop_.begin();
-            Vector<Bool> over_the_top(IPosition(1, n_row_));
-            Vector<Bool>::iterator oiter = over_the_top.begin();
+            Vector<bool> over_the_top(IPosition(1, n_row_));
+            Vector<bool>::iterator oiter = over_the_top.begin();
             for ( ; oiter != over_the_top.end(); ++iiter, ++oiter) 
                 *oiter = *iiter;
 
@@ -1636,8 +1636,8 @@ namespace casac {
                                             vector<int>& /* corr_product_ */ ) {
         rownr_t crow;
         int  i;
-        Vector<Int>  corrType(num_corr_);
-        Matrix<Int>  corrProduct(2, num_corr_);
+        Vector<int>  corrType(num_corr_);
+        Matrix<int>  corrProduct(2, num_corr_);
 
         MSPolarization mspolar = itsMS -> polarization();
         MSPolarizationColumns mspolarCol(mspolar);
@@ -1667,8 +1667,8 @@ namespace casac {
                                                   const vector<int>& corr_product_ ) {
         rownr_t crow;
         int  i;
-        Vector<Int>  corrType(IPosition(1, num_corr_), (int *)&corr_type_[0], SHARE);
-        Matrix<Int>  corrProduct(2, num_corr_);
+        Vector<int>  corrType(IPosition(1, num_corr_), (int *)&corr_type_[0], SHARE);
+        Matrix<int>  corrProduct(2, num_corr_);
         MSPolarization mspolar = itsMS -> polarization();
         MSPolarizationColumns mspolarCol(mspolar);
 
@@ -1687,8 +1687,8 @@ namespace casac {
          * Look for an existing polarization
          */
         for (rownr_t i = 0; i < crow; i++) {
-            Vector<Int> _corrType = mspolarCol.corrType()(i);
-            Matrix<Int> _corrProduct = mspolarCol.corrProduct()(i);
+            Vector<int> _corrType = mspolarCol.corrType()(i);
+            Matrix<int> _corrProduct = mspolarCol.corrProduct()(i);
             if ( (mspolarCol.numCorr()(i) == num_corr_)  &&
                  allEQ(_corrType,corrType) &&
                  allEQ(_corrProduct,corrProduct)
@@ -1842,7 +1842,7 @@ namespace casac {
         rownr_t crow = mssource.nrow();
         mssource.addRow();
 
-        Vector<Double> properMotion(IPosition(1, 2), &proper_motion_[0], SHARE);
+        Vector<double> properMotion(IPosition(1, 2), &proper_motion_[0], SHARE);
 
         // Fill the new row
         mssourceCol.sourceId().put(crow,source_id_);
@@ -1854,7 +1854,7 @@ namespace casac {
         mssourceCol.calibrationGroup().put(crow,calibration_group_);
         mssourceCol.code().put(crow,String(code_));
         mssourceCol.directionMeas().put(crow,directionMD);
-        if (position_.size() > 0) mssourceCol.position().put(crow,Vector<Double>(IPosition(1, 3), &position_[0], SHARE));
+        if (position_.size() > 0) mssourceCol.position().put(crow,Vector<double>(IPosition(1, 3), &position_[0], SHARE));
         mssourceCol.properMotion().put(crow,properMotion);
         if ( transition_.size() > 0 ) {
             Vector<String> transition(IPosition(1, transition_.size()));
@@ -1863,9 +1863,9 @@ namespace casac {
             mssourceCol.transition().put(crow, transition);
         }
         if ( rest_frequency_.size() > 0 ) 
-            mssourceCol.restFrequency().put(crow,Vector<Double>(IPosition(1, rest_frequency_.size()), &rest_frequency_[0], SHARE));
+            mssourceCol.restFrequency().put(crow,Vector<double>(IPosition(1, rest_frequency_.size()), &rest_frequency_[0], SHARE));
         if ( sysvel_.size() > 0)
-            mssourceCol.sysvel().put(crow, Vector<Double>(IPosition(1, sysvel_.size()), &sysvel_[0], SHARE));
+            mssourceCol.sysvel().put(crow, Vector<double>(IPosition(1, sysvel_.size()), &sysvel_[0], SHARE));
     }
 
     // Add a  record  in the table SPECTRAL_WINDOW
@@ -1894,10 +1894,10 @@ namespace casac {
         MSSpectralWindow msspwin = itsMS -> spectralWindow();
         MSSpWindowColumns msspwinCol(msspwin);
 
-        Vector<Double> chanFreq(IPosition(1, num_chan_), const_cast<double *>(&chan_freq_[0]), SHARE);
-        Vector<Double> chanWidth(IPosition(1, num_chan_), const_cast<double *>(&chan_width_[0]), SHARE);
-        Vector<Double> effectiveBW(IPosition(1, num_chan_), const_cast<double *>(&effective_bw_[0]), SHARE);
-        Vector<Double> resolution(IPosition(1, num_chan_), const_cast<double *>(&resolution_[0]), SHARE);
+        Vector<double> chanFreq(IPosition(1, num_chan_), const_cast<double *>(&chan_freq_[0]), SHARE);
+        Vector<double> chanWidth(IPosition(1, num_chan_), const_cast<double *>(&chan_width_[0]), SHARE);
+        Vector<double> effectiveBW(IPosition(1, num_chan_), const_cast<double *>(&effective_bw_[0]), SHARE);
+        Vector<double> resolution(IPosition(1, num_chan_), const_cast<double *>(&resolution_[0]), SHARE);
         rownr_t crow;
   
         crow = msspwin.nrow();
@@ -1923,7 +1923,7 @@ namespace casac {
          * Put assoc informations if any.
          */
         if ( num_assoc_>0  && assoc_sp_id_.size() > 0 ) {
-            msspwinCol.assocSpwId().put(crow, Vector<Int>(IPosition(1, num_assoc_), const_cast<int *>(&assoc_sp_id_[0]), SHARE));
+            msspwinCol.assocSpwId().put(crow, Vector<int>(IPosition(1, num_assoc_), const_cast<int *>(&assoc_sp_id_[0]), SHARE));
         }
 
         if ( num_assoc_>0 && assoc_nature_.size() > 0  ) {
@@ -1951,23 +1951,23 @@ namespace casac {
         
         if (itsOrigFreqSlicesCol) {
             // default, empty Vector<Int>
-            Vector<Int> origFreqSlices_out;
+            Vector<int> origFreqSlices_out;
             if (spwRow_->isOriginatingFrequencySlicesExists()) {
-                origFreqSlices_out = Vector<Int>(spwRow_->getOriginatingFrequencySlices());
+                origFreqSlices_out = Vector<int>(spwRow_->getOriginatingFrequencySlices());
             }
             itsOrigFreqSlicesCol->put(crow, origFreqSlices_out);
         }
         if (itsNumBinFactorsCol) {
             // default, empty Vector<Int>
-            Vector<Int> numBinFactors_out;
+            Vector<int> numBinFactors_out;
             if (spwRow_->isNumBinFactorsExists()) {
-                numBinFactors_out = Vector<Int>(spwRow_->getNumBinFactors());
+                numBinFactors_out = Vector<int>(spwRow_->getNumBinFactors());
             }
             itsNumBinFactorsCol->put(crow,numBinFactors_out);
         }
         if (itsQuantizationCol) {
             // default, false
-            Bool quantization_out = false;
+            bool quantization_out = false;
             if (spwRow_->isQuantizationExists()) {
                 quantization_out = spwRow_->getQuantization();
             }
@@ -1975,7 +1975,7 @@ namespace casac {
         }
         if (itsQuantizationBitsCol) {
             // default, -1
-            Int quantizationBits_out = -1;
+            int quantizationBits_out = -1;
             if (spwRow_->isQuantizationBitsExists()) {
                 quantizationBits_out = spwRow_->getQuantizationBits();
             }
@@ -1983,18 +1983,18 @@ namespace casac {
         }
         if (itsRequantizationCol) {
             // default, empty vector
-            Vector<Bool> requantization_out;
+            Vector<bool> requantization_out;
             if (spwRow_->isRequantizationExists()) {
-                requantization_out = Vector<Bool>(spwRow_->getRequantization());
+                requantization_out = Vector<bool>(spwRow_->getRequantization());
             }
             itsRequantizationCol->put(crow,requantization_out);
         }
 
         if (itsRequantizationBitsCol) {
             // default, empty vector
-            Vector<Int> requantizationBits_out;
+            Vector<int> requantizationBits_out;
             if (spwRow_->isRequantizationBitsExists()) {
-                requantizationBits_out = Vector<Int>(spwRow_->getRequantizationBits());
+                requantizationBits_out = Vector<int>(spwRow_->getRequantizationBits());
             }
             itsRequantizationBitsCol->put(crow,requantizationBits_out);
         }
@@ -2063,42 +2063,42 @@ namespace casac {
         mssyscalCol.interval().put(crow, interval_);
 
         if (tcal_spectrum_pair.first) {
-            Matrix<Float> tcal_spectrum(IPosition(2, numReceptor_, numChan_), &tcal_spectrum_pair.second[0], SHARE);
+            Matrix<float> tcal_spectrum(IPosition(2, numReceptor_, numChan_), &tcal_spectrum_pair.second[0], SHARE);
             mssyscalCol.tcalSpectrum().put(crow, tcal_spectrum);
             if (tcal_flag_pair.first)
                 mssyscalCol.tcalFlag().put(crow, tcal_flag_pair.second);
         }
 
         if (trx_spectrum_pair.first) {
-            Matrix<Float> trx_spectrum(IPosition(2, numReceptor_, numChan_), &trx_spectrum_pair.second[0], SHARE);
+            Matrix<float> trx_spectrum(IPosition(2, numReceptor_, numChan_), &trx_spectrum_pair.second[0], SHARE);
             mssyscalCol.trxSpectrum().put(crow, trx_spectrum);
             if (trx_flag_pair.first)
                 mssyscalCol.trxFlag().put(crow, trx_flag_pair.second);
         }
 
         if (tsky_spectrum_pair.first) {
-            Matrix<Float> tsky_spectrum(IPosition(2, numReceptor_, numChan_), &tsky_spectrum_pair.second[0], SHARE);
+            Matrix<float> tsky_spectrum(IPosition(2, numReceptor_, numChan_), &tsky_spectrum_pair.second[0], SHARE);
             mssyscalCol.tskySpectrum().put(crow, tsky_spectrum);
             if (tsky_flag_pair.first)
                 mssyscalCol.tskyFlag().put(crow, tsky_flag_pair.second);
         }
 
         if (tsys_spectrum_pair.first) {
-            Matrix<Float> tsys_spectrum(IPosition(2, numReceptor_, numChan_), &tsys_spectrum_pair.second[0], SHARE);
+            Matrix<float> tsys_spectrum(IPosition(2, numReceptor_, numChan_), &tsys_spectrum_pair.second[0], SHARE);
             mssyscalCol.tsysSpectrum().put(crow, tsys_spectrum);
             if (tsys_flag_pair.first)
                 mssyscalCol.tsysFlag().put(crow, tsys_flag_pair.second);
         }
 
         if (tant_spectrum_pair.first) {
-            Matrix<Float> tant_spectrum(IPosition(2, numReceptor_, numChan_), &tant_spectrum_pair.second[0], SHARE);
+            Matrix<float> tant_spectrum(IPosition(2, numReceptor_, numChan_), &tant_spectrum_pair.second[0], SHARE);
             mssyscalCol.tantSpectrum().put(crow, tant_spectrum);
             if (tant_flag_pair.first)
                 mssyscalCol.tantFlag().put(crow, tant_flag_pair.second);
         }
 
         if (tant_tsys_spectrum_pair.first) {
-            Matrix<Float> tant_tsys_spectrum(IPosition(2, numReceptor_, numChan_), &tant_tsys_spectrum_pair.second[0], SHARE);
+            Matrix<float> tant_tsys_spectrum(IPosition(2, numReceptor_, numChan_), &tant_tsys_spectrum_pair.second[0], SHARE);
             mssyscalCol.tantTsysSpectrum().put(crow, tant_tsys_spectrum);
             if (tant_tsys_flag_pair.first)
                 mssyscalCol.tantTsysFlag().put(crow, tant_tsys_flag_pair.second);
@@ -2188,19 +2188,19 @@ namespace casac {
         rownr_t	rowIndex   = mssyspower.nrow();
         mssyspower.addRow(1);
 
-        ScalarColumn<Int> antennaIdCol(mssyspower, "ANTENNA_ID");
+        ScalarColumn<int> antennaIdCol(mssyspower, "ANTENNA_ID");
         antennaIdCol.put(rowIndex, antennaId);
 
-        ScalarColumn<Int> feedIdCol(mssyspower, "FEED_ID");
+        ScalarColumn<int> feedIdCol(mssyspower, "FEED_ID");
         feedIdCol.put(rowIndex, feedId);
 
-        ScalarColumn<Int> spectralWindowIdCol(mssyspower, "SPECTRAL_WINDOW_ID");
+        ScalarColumn<int> spectralWindowIdCol(mssyspower, "SPECTRAL_WINDOW_ID");
         spectralWindowIdCol.put(rowIndex, spectralWindowId);
 
-        ScalarColumn<Double> timeCol(mssyspower, "TIME");
+        ScalarColumn<double> timeCol(mssyspower, "TIME");
         timeCol.put(rowIndex, time);
 
-        ScalarColumn<Double> intervalCol(mssyspower, "INTERVAL");
+        ScalarColumn<double> intervalCol(mssyspower, "INTERVAL");
         intervalCol.put(rowIndex, interval);
 
         // numReceptor != 0 then consider the optional attributes.
@@ -2209,24 +2209,24 @@ namespace casac {
             // switchedPowerDifference size != 0 then optional attribute is present.
             // 
             if (switchedPowerDifference.size()) {
-                ArrayColumn<Float> switchedPowerDifferenceCol(mssyspower, "SWITCHED_DIFF");
-                Vector<Float> switchedPowerDifference_(IPosition(1, switchedPowerDifference.size()), const_cast<float *>(&switchedPowerDifference[0]));
+                ArrayColumn<float> switchedPowerDifferenceCol(mssyspower, "SWITCHED_DIFF");
+                Vector<float> switchedPowerDifference_(IPosition(1, switchedPowerDifference.size()), const_cast<float *>(&switchedPowerDifference[0]));
                 switchedPowerDifferenceCol.put(rowIndex, switchedPowerDifference_);
             }
 
             // switchedPowerSum size != 0 then optional attribute is present.
             // 
             if (switchedPowerSum.size()) {
-                ArrayColumn<Float> switchedPowerSumCol(mssyspower, "SWITCHED_SUM");
-                Vector<Float> switchedPowerSum_(IPosition(1, switchedPowerSum.size()), const_cast<float *>(&switchedPowerSum[0]));
+                ArrayColumn<float> switchedPowerSumCol(mssyspower, "SWITCHED_SUM");
+                Vector<float> switchedPowerSum_(IPosition(1, switchedPowerSum.size()), const_cast<float *>(&switchedPowerSum[0]));
                 switchedPowerSumCol.put(rowIndex, switchedPowerSum_);
             }
     
             // requantizerGain size != 0 then optional attribute is present.
             // 
             if (requantizerGain.size()) {
-                ArrayColumn<Float> requantizerGainCol(mssyspower, "REQUANTIZER_GAIN");
-                Vector<Float> requantizerGain_(IPosition(1, requantizerGain.size()), const_cast<float *>(&requantizerGain[0]));
+                ArrayColumn<float> requantizerGainCol(mssyspower, "REQUANTIZER_GAIN");
+                Vector<float> requantizerGain_(IPosition(1, requantizerGain.size()), const_cast<float *>(&requantizerGain[0]));
                 requantizerGainCol.put(rowIndex, requantizerGain_);
             }
         }
@@ -2247,11 +2247,11 @@ namespace casac {
 
         Table mssyspower = itsMS->rwKeywordSet().asTable("SYSPOWER");
 
-        Vector<Int> antennaIdMS(IPosition(1, nRow), &antennaId[0], SHARE);
-        Vector<Int> spectralWindowIdMS(IPosition(1, nRow), &spectralWindowId[0], SHARE);
-        Vector<Int> feedIdMS(IPosition(1, nRow), &feedId[0], SHARE);
-        Vector<Double> timeMS(IPosition(1, nRow), &time[0], SHARE);
-        Vector<Double> intervalMS(IPosition(1, nRow), &interval[0], SHARE);
+        Vector<int> antennaIdMS(IPosition(1, nRow), &antennaId[0], SHARE);
+        Vector<int> spectralWindowIdMS(IPosition(1, nRow), &spectralWindowId[0], SHARE);
+        Vector<int> feedIdMS(IPosition(1, nRow), &feedId[0], SHARE);
+        Vector<double> timeMS(IPosition(1, nRow), &time[0], SHARE);
+        Vector<double> intervalMS(IPosition(1, nRow), &interval[0], SHARE);
 
         rownr_t crow = mssyspower.nrow();
 
@@ -2263,36 +2263,36 @@ namespace casac {
         mssyspower.addRow(nRow);
 
         // Fill the obvious columns
-        ScalarColumn<Int>	antennaIdCol(mssyspower, "ANTENNA_ID");
+        ScalarColumn<int>	antennaIdCol(mssyspower, "ANTENNA_ID");
         antennaIdCol.putColumnRange(slicer, antennaIdMS);
 
-        ScalarColumn<Int>	feedIdCol(mssyspower, "FEED_ID");
+        ScalarColumn<int>	feedIdCol(mssyspower, "FEED_ID");
         feedIdCol.putColumnRange(slicer, feedIdMS);
 
-        ScalarColumn<Int>	spectralWindowIdCol(mssyspower, "SPECTRAL_WINDOW_ID");
+        ScalarColumn<int>	spectralWindowIdCol(mssyspower, "SPECTRAL_WINDOW_ID");
         spectralWindowIdCol.putColumnRange(slicer, spectralWindowIdMS);
 
-        ScalarColumn<Double>	timeCol(mssyspower, "TIME");
+        ScalarColumn<double>	timeCol(mssyspower, "TIME");
         timeCol.putColumnRange(slicer, timeMS);
 
-        ScalarColumn<Double>	intervalCol(mssyspower, "INTERVAL");
+        ScalarColumn<double>	intervalCol(mssyspower, "INTERVAL");
         intervalCol.putColumnRange(slicer, intervalMS);
 
-        ArrayColumn<Float> switchedPowerDifferenceCol(mssyspower, "SWITCHED_DIFF");
+        ArrayColumn<float> switchedPowerDifferenceCol(mssyspower, "SWITCHED_DIFF");
         if (switchedPowerDifference.size() != 0) {
-            Matrix<Float> switchedPowerDifferenceMS(IPosition(2, numReceptor, nRow), &switchedPowerDifference[0], SHARE);
+            Matrix<float> switchedPowerDifferenceMS(IPosition(2, numReceptor, nRow), &switchedPowerDifference[0], SHARE);
             switchedPowerDifferenceCol.putColumnRange(slicer, switchedPowerDifferenceMS);
         }
 
-        ArrayColumn<Float> switchedPowerSumCol(mssyspower, "SWITCHED_SUM");
+        ArrayColumn<float> switchedPowerSumCol(mssyspower, "SWITCHED_SUM");
         if (switchedPowerSum.size() != 0) {
-            Matrix<Float> switchedPowerSumMS(IPosition(2, numReceptor, nRow), &switchedPowerSum[0], SHARE);
+            Matrix<float> switchedPowerSumMS(IPosition(2, numReceptor, nRow), &switchedPowerSum[0], SHARE);
             switchedPowerSumCol.putColumnRange(slicer, switchedPowerSumMS);
         }
 
-        ArrayColumn<Float> requantizerGainCol(mssyspower, "REQUANTIZER_GAIN");
+        ArrayColumn<float> requantizerGainCol(mssyspower, "REQUANTIZER_GAIN");
         if (requantizerGain.size() != 0) {
-            Matrix<Float> requantizerGainMS(IPosition(2, numReceptor, nRow), &requantizerGain[0], SHARE);
+            Matrix<float> requantizerGainMS(IPosition(2, numReceptor, nRow), &requantizerGain[0], SHARE);
             requantizerGainCol.putColumnRange(slicer, requantizerGainMS);
         }
 
@@ -2317,22 +2317,22 @@ namespace casac {
 
         itsMSCalDeviceTable.addRow(1);
 
-        ScalarColumn<Int>	antennaIdCol(itsMSCalDeviceTable, "ANTENNA_ID");
+        ScalarColumn<int>	antennaIdCol(itsMSCalDeviceTable, "ANTENNA_ID");
         antennaIdCol.put(rowIndex, antennaId);
 
-        ScalarColumn<Int>	feedIdCol(itsMSCalDeviceTable, "FEED_ID");
+        ScalarColumn<int>	feedIdCol(itsMSCalDeviceTable, "FEED_ID");
         feedIdCol.put(rowIndex, feedId);
 
-        ScalarColumn<Int>	spectralWindowIdCol(itsMSCalDeviceTable, "SPECTRAL_WINDOW_ID");
+        ScalarColumn<int>	spectralWindowIdCol(itsMSCalDeviceTable, "SPECTRAL_WINDOW_ID");
         spectralWindowIdCol.put(rowIndex, spectralWindowId);
 
-        ScalarColumn<Double>	timeCol(itsMSCalDeviceTable, "TIME");
+        ScalarColumn<double>	timeCol(itsMSCalDeviceTable, "TIME");
         timeCol.put(rowIndex, time);
 
-        ScalarColumn<Double>	intervalCol(itsMSCalDeviceTable, "INTERVAL");
+        ScalarColumn<double>	intervalCol(itsMSCalDeviceTable, "INTERVAL");
         intervalCol.put(rowIndex, interval);  
 
-        ScalarColumn<Int> numCalLoadCol(itsMSCalDeviceTable, "NUM_CAL_LOAD");
+        ScalarColumn<int> numCalLoadCol(itsMSCalDeviceTable, "NUM_CAL_LOAD");
         numCalLoadCol.put(rowIndex, numCalLoad);
 
         ArrayColumn<String> calloadNamesCol(itsMSCalDeviceTable, "CAL_LOAD_NAMES");
@@ -2344,14 +2344,14 @@ namespace casac {
         //
         // numReceptor == 0 will be interpreted as numReceptor 'absent'.
         if (numReceptor) {
-            ScalarColumn<Int> numReceptorCol(itsMSCalDeviceTable, "NUM_RECEPTOR");
+            ScalarColumn<int> numReceptorCol(itsMSCalDeviceTable, "NUM_RECEPTOR");
             numReceptorCol.put(rowIndex, numReceptor);
 
             //
             // calEff size == 0 will be interpreted as calEff absent. 
             if (calEff.size()) {
-                ArrayColumn<Float> calEffCol(itsMSCalDeviceTable, "CAL_EFF");
-                Matrix<Float> calEff_(IPosition(2, numCalLoad, numReceptor));
+                ArrayColumn<float> calEffCol(itsMSCalDeviceTable, "CAL_EFF");
+                Matrix<float> calEff_(IPosition(2, numCalLoad, numReceptor));
                 for (unsigned int iReceptor = 0; iReceptor < numReceptor; iReceptor++)
                     for (unsigned int iCalLoad = 0; iCalLoad < numCalLoad; iCalLoad++)
                         calEff_(iCalLoad, iReceptor) = calEff.at(iReceptor).at(iCalLoad);
@@ -2361,8 +2361,8 @@ namespace casac {
             //
             // noiseCal size == 0 will be interpreted as noiseCal absent.
             if (noiseCal.size()) {
-                ArrayColumn<Float> noiseCalCol(itsMSCalDeviceTable, "NOISE_CAL");
-                Matrix<Float> noiseCal_(IPosition(2, numCalLoad, numReceptor));
+                ArrayColumn<float> noiseCalCol(itsMSCalDeviceTable, "NOISE_CAL");
+                Matrix<float> noiseCal_(IPosition(2, numCalLoad, numReceptor));
                 for (unsigned int iReceptor = 0; iReceptor < numReceptor; iReceptor++)
                     for (unsigned int iCalLoad = 0; iCalLoad < numCalLoad; iCalLoad++)
                         noiseCal_(iCalLoad, iReceptor) = (float) noiseCal.at(iReceptor).at(iCalLoad);
@@ -2373,8 +2373,8 @@ namespace casac {
         //
         // temperatureLoad == 0 will be interpreted as temperatureLoad absent. 
         if (temperatureLoad.size()) {
-            ArrayColumn<Double> temperatureLoadCol(itsMSCalDeviceTable, "TEMPERATURE_LOAD");
-            temperatureLoadCol.put(rowIndex, Vector<Double>(IPosition(1, numCalLoad), &temperatureLoad[0], SHARE));
+            ArrayColumn<double> temperatureLoadCol(itsMSCalDeviceTable, "TEMPERATURE_LOAD");
+            temperatureLoadCol.put(rowIndex, Vector<double>(IPosition(1, numCalLoad), &temperatureLoad[0], SHARE));
         }    
 
         itsCalDeviceNumberOfRows++;

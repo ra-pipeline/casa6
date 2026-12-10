@@ -61,12 +61,12 @@ public:
 
     virtual casacore::String getClass() const = 0;
 
-    inline void setStretch(const casacore::Bool stretch) { _stretch = stretch;}
+    inline void setStretch(const bool stretch) { _stretch = stretch;}
 
     // tacitly does nothing if <src>lf</src> is the empty string.
     void setLogfile(const casacore::String& lf);
 
-    void setLogfileAppend(const casacore::Bool a);
+    void setLogfileAppend(const bool a);
 
     void setRegion(const casacore::Record& region);
 
@@ -97,13 +97,13 @@ public:
 
     // suppress writing the history on _prepareOutputImage() call. Useful for
     // not writing history to intermediate image products.
-    void suppressHistoryWriting(casacore::Bool b) { _suppressHistory = b; }
+    void suppressHistoryWriting(bool b) { _suppressHistory = b; }
 
     // get the history associated with the task. Does not include the
     // history of the input image.
     std::vector<std::pair<casacore::String, casacore::String> > getHistory() {return _newHistory;}
 
-    void setDropDegen(casacore::Bool d) { _dropDegen = d; }
+    void setDropDegen(bool d) { _dropDegen = d; }
 
 protected:
 
@@ -115,13 +115,13 @@ protected:
         const casacore::String& region, const casacore::Record *const &regionPtr,
         const casacore::String& box, const casacore::String& chanInp,
         const casacore::String& stokes, const casacore::String& maskInp,
-        const casacore::String& outname, casacore::Bool overwrite
+        const casacore::String& outname, bool overwrite
     );
 
     ImageTask(
         const SPCIIT image, const casacore::Record *const &regionPtr,
         const casacore::String& mask,
-        const casacore::String& outname, casacore::Bool overwrite
+        const casacore::String& outname, bool overwrite
     );
 
     virtual CasacRegionManager::StokesControl _getStokesControl() const = 0;
@@ -131,7 +131,7 @@ protected:
     // does the lion's share of constructing the object, ie checks validity of
     // inputs, etc.
 
-    virtual void _construct(casacore::Bool verbose=true);
+    virtual void _construct(bool verbose=true);
 
     inline const SPCIIT _getImage() const {return _image;}
 
@@ -152,14 +152,14 @@ protected:
     virtual std::vector<casacore::Coordinate::Type> _getNecessaryCoordinates() const = 0;
 
     // Is the attached image a position-velocity (PV) image?
-    casacore::Bool _isPVImage() const;
+    bool _isPVImage() const;
 
     void _removeExistingOutfileIfNecessary() const;
 
     // if warnOnly is true, log a warning message if file exists and
     // overwrite is true, else throw an exception.
     void _removeExistingFileIfNecessary(
-        const casacore::String& filename, const casacore::Bool overwrite, casacore::Bool warnOnly=false
+        const casacore::String& filename, const bool overwrite, bool warnOnly=false
     ) const;
 
     casacore::String _summaryHeader() const;
@@ -168,29 +168,29 @@ protected:
 
     // by default, derived classes are configured to have no log file
     // support.
-    virtual casacore::Bool _hasLogfileSupport() const {return false;}
+    virtual bool _hasLogfileSupport() const {return false;}
 
-    inline casacore::Bool _getStretch() const {return _stretch;}
+    inline bool _getStretch() const {return _stretch;}
 
-    Bool _getSuppressHistory() const { return _suppressHistory; }
+    bool _getSuppressHistory() const { return _suppressHistory; }
 
     const std::shared_ptr<LogFile> _getLogFile() const;
 
-    casacore::Bool _writeLogfile(
-        const casacore::String& output, const casacore::Bool open=true,
-        const casacore::Bool close=true
+    bool _writeLogfile(
+        const casacore::String& output, const bool open=true,
+        const bool close=true
     );
 
-    casacore::Bool _openLogfile();
+    bool _openLogfile();
 
     void _closeLogfile() const;
 
-    virtual inline casacore::Bool _supportsMultipleRegions() const {return false;}
+    virtual inline bool _supportsMultipleRegions() const {return false;}
 
     // does this task support images with multiple beams? false means it never does.
     // true means it does, but not necessarily in all cases (in which case, the
     // derived class is responsible for checking for and throwing exceptions in those cases).
-    virtual inline casacore::Bool _supportsMultipleBeams() const {return true;}
+    virtual inline bool _supportsMultipleBeams() const {return true;}
 
     // If outname != NULL, use the value supplied. If is NULL, use the value of _outname.
     // Create a casacore::TempImage or casacore::PagedImage depending if outname/_outname is empty or not. Generally meant
@@ -201,20 +201,20 @@ protected:
 
     SPIIT _prepareOutputImage(
         const casacore::ImageInterface<T>& image, const casacore::Array<T> *const values,
-        const casacore::ArrayLattice<casacore::Bool> *const mask=nullptr,
+        const casacore::ArrayLattice<bool> *const mask=nullptr,
         const casacore::IPosition *const outShape=nullptr, const casacore::CoordinateSystem *const coordsys=nullptr,
-        const casacore::String *const outname=nullptr, casacore::Bool overwrite=false, casacore::Bool dropDegen=false
+        const casacore::String *const outname=nullptr, bool overwrite=false, bool dropDegen=false
     ) const;
 
     SPIIT _prepareOutputImage(
-        const casacore::ImageInterface<T>& image, casacore::Bool dropDegen=false
+        const casacore::ImageInterface<T>& image, bool dropDegen=false
     ) const;
 
     // if warnOnly is true, only log a warning message if the file exists and
     // overwrite is true, else throw an excepction
     SPIIT _prepareOutputImage(
         const casacore::ImageInterface<T>& image, const casacore::String& outname,
-        casacore::Bool overwrite, casacore::Bool warnOnly
+        bool overwrite, bool warnOnly
     ) const;
 
     // data are copied to the output image from the <src>data</src>
@@ -225,13 +225,13 @@ protected:
 
     Verbosity _getVerbosity() const { return _verbosity; }
 
-    casacore::Bool _getOverwrite() const { return _overwrite; }
+    bool _getOverwrite() const { return _overwrite; }
 
-    virtual casacore::Bool _mustHaveSquareDirectionPixels() const {return false;}
+    virtual bool _mustHaveSquareDirectionPixels() const {return false;}
 
-    casacore::Bool _getDropDegen() const { return _dropDegen; }
+    bool _getDropDegen() const { return _dropDegen; }
 
-    static void _copyMask(casacore::Lattice<casacore::Bool>& mask, const casacore::ImageInterface<T>& image);
+    static void _copyMask(casacore::Lattice<bool>& mask, const casacore::ImageInterface<T>& image);
 
     static void _copyData(casacore::Lattice<T>& data, const casacore::Lattice<T>& image);
 
@@ -252,11 +252,11 @@ private:
     casacore::String _stokesString = "";
     casacore::String _mask = "";
     casacore::String _outname = "";
-    casacore::Bool _overwrite = false;
-    casacore::Bool _stretch = false;
-    casacore::Bool _logfileAppend = false;
-    casacore::Bool _suppressHistory = false;
-    casacore::Bool _dropDegen = false;
+    bool _overwrite = false;
+    bool _stretch = false;
+    bool _logfileAppend = false;
+    bool _suppressHistory = false;
+    bool _dropDegen = false;
     std::unique_ptr<casacore::FiledesIO> _logFileIO;
     Verbosity _verbosity = NORMAL;
     std::shared_ptr<LogFile> _logfile;

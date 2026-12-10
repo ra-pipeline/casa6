@@ -52,7 +52,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual const CTAntenna& antenna()                {return asCT()->antenna();}
     virtual const CTField& field()                    {return asCT()->field();}
     virtual const CTSpectralWindow& spectralWindow()  {return asCT()->spectralWindow();}
-    virtual casacore::Bool isMS()                               {return false;};
+    virtual bool isMS()                               {return false;};
 
     // BASELINE_BASED, PURE_ANTENNA_BASED, REF_ANTENNA_BASED
     virtual casacore::MSSelectableTable::MSSDataType dataType();

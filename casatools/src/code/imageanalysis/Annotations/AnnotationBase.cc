@@ -55,23 +55,23 @@ const AnnotationBase::RGB AnnotationBase::YELLOW{255.0,255.0,0.0};
 const String AnnotationBase::DEFAULT_LABEL = "";
 const AnnotationBase::RGB AnnotationBase::DEFAULT_COLOR = AnnotationBase::GREEN;
 const AnnotationBase::LineStyle AnnotationBase::DEFAULT_LINESTYLE = AnnotationBase::SOLID;
-const uInt AnnotationBase::DEFAULT_LINEWIDTH = 1;
-const uInt AnnotationBase::DEFAULT_SYMBOLSIZE = 1;
-const uInt AnnotationBase::DEFAULT_SYMBOLTHICKNESS = 1;
+const unsigned int AnnotationBase::DEFAULT_LINEWIDTH = 1;
+const unsigned int AnnotationBase::DEFAULT_SYMBOLSIZE = 1;
+const unsigned int AnnotationBase::DEFAULT_SYMBOLTHICKNESS = 1;
 const String AnnotationBase::DEFAULT_FONT = "Helvetica";
-const uInt AnnotationBase::DEFAULT_FONTSIZE = 10;
+const unsigned int AnnotationBase::DEFAULT_FONTSIZE = 10;
 const AnnotationBase::FontStyle AnnotationBase::DEFAULT_FONTSTYLE = AnnotationBase::BOLD;
-const Bool AnnotationBase::DEFAULT_USETEX = false;
+const bool AnnotationBase::DEFAULT_USETEX = false;
 const AnnotationBase::RGB AnnotationBase::DEFAULT_LABELCOLOR = AnnotationBase::GREEN;
 const String AnnotationBase::DEFAULT_LABELPOS = "top";
-const vector<Int> AnnotationBase::DEFAULT_LABELOFF = vector<Int>(2, 0);
+const vector<int> AnnotationBase::DEFAULT_LABELOFF = vector<int>(2, 0);
 
 const String AnnotationBase::_class = "AnnotationBase";
 
 std::list<string> AnnotationBase::_colorNames;
 
-Bool AnnotationBase::_doneUnitInit = false;
-Bool AnnotationBase::_doneColorInit = false;
+bool AnnotationBase::_doneUnitInit = false;
+bool AnnotationBase::_doneColorInit = false;
 
 map<String, AnnotationBase::Type> AnnotationBase::_typeMap;
 map<String, AnnotationBase::LineStyle> AnnotationBase::_lineStyleMap;
@@ -98,14 +98,14 @@ AnnotationBase::AnnotationBase(
   _symbolthickness(DEFAULT_SYMBOLTHICKNESS), _usetex(DEFAULT_USETEX),
 
   _convertedFreqLimits(0), _stokes(stokes),
-  _globals(map<Keyword, Bool>()), _params(map<Keyword, String>()),
+  _globals(map<Keyword, bool>()), _params(map<Keyword, String>()),
   _printGlobals(false), _labelOff(DEFAULT_LABELOFF) {
 	ThrowIf(
 		! csys.hasDirectionCoordinate(),
 		"Coordinate system has no direction coordinate"
 	);
-	const uInt *oname;
-	Int nall, nex;
+	const unsigned int *oname;
+	int nall, nex;
 	const auto *tname = MDirection::allMyTypes(nall, nex, oname);
 	// Because MDirection::getType() only does minimal match, bogus strings
 	// can tacitly be let through, so we do a more rigorous check here.
@@ -137,7 +137,7 @@ AnnotationBase::AnnotationBase(
   _symbolthickness(DEFAULT_SYMBOLTHICKNESS), _usetex(DEFAULT_USETEX),
   _convertedFreqLimits(0), _beginFreq(Quantity(0, "Hz")), _endFreq(Quantity(0, "Hz")),
 	_restFreq(Quantity(0, "Hz")), _stokes(stokes),
-  _globals(map<Keyword, Bool>()), _params(map<Keyword, String>()),
+  _globals(map<Keyword, bool>()), _params(map<Keyword, String>()),
   _printGlobals(false), _labelOff(DEFAULT_LABELOFF)
  {
 	String preamble = String(__FUNCTION__) + ": ";
@@ -210,11 +210,11 @@ void AnnotationBase::_init() {
 	_params[COORD] = MDirection::showType(_directionRefFrame);
 	_directionAxes = IPosition(_csys.directionAxesNumbers());
 
-	uInt nStokes = _stokes.size();
+	unsigned int nStokes = _stokes.size();
 	if (nStokes > 0) {
 		ostringstream os;
 		os << "[";
-		for (uInt i=0; i< nStokes; i++) {
+		for (unsigned int i=0; i< nStokes; i++) {
 			os << Stokes::name(_stokes[i]);
 			if (i != _stokes.size() - 1) {
 				os << ", ";
@@ -223,7 +223,7 @@ void AnnotationBase::_init() {
 		os << "]";
 		_params[CORR] = os.str();
 	}
-	for(uInt i=0; i<N_KEYS; i++) {
+	for(unsigned int i=0; i<N_KEYS; i++) {
 		_globals[(Keyword)i] = false;
 	}
 	_initParams();
@@ -254,7 +254,7 @@ void AnnotationBase::unitInit() {
 }
 
 
-Bool AnnotationBase::setFrequencyLimits(
+bool AnnotationBase::setFrequencyLimits(
 	const Quantity& beginFreq,
 	const Quantity& endFreq,
 	const String& freqRefFrame,
@@ -361,13 +361,13 @@ void AnnotationBase::_checkAndConvertFrequencies() {
     MFrequency::Types cFrameType = spcoord.frequencySystem(false);
 	MDoppler::Types cDopplerType = spcoord.velocityDoppler();
 	_convertedFreqLimits.resize(2);
-    for (Int i=0; i<2; i++) {
+    for (int i=0; i<2; i++) {
 		Quantity qFreq = i == 0 ? _beginFreq : _endFreq;
 		String unit = qFreq.getUnit();
 		if (qFreq.isConform("pix")) {
-			Int spectralAxisNumber = csys.spectralAxisNumber(true);
+			int spectralAxisNumber = csys.spectralAxisNumber(true);
 			String unit = csys.worldAxisUnits()[spectralAxisNumber];
-			Double world;
+			double world;
 			if (! spcoord.toWorld(world, qFreq.getValue())) {
 				ostringstream os;
 				os << String(__FUNCTION__) << ": Unable to convert pixel to world value "
@@ -428,7 +428,7 @@ void AnnotationBase::_checkAndConvertFrequencies() {
 			);
 		}
 		if (_freqRefFrame != cFrameType) {
-			Vector<Double> refDirection = csys.directionCoordinate().referenceValue();
+			Vector<double> refDirection = csys.directionCoordinate().referenceValue();
 			Vector<String> directionUnits = csys.directionCoordinate().worldAxisUnits();
 			MDirection refDir(
 				Quantity(refDirection[0], directionUnits[0]),
@@ -604,7 +604,7 @@ String AnnotationBase::getLabel() const {
 	return _label;
 }
 
-Bool AnnotationBase::_isRGB(const AnnotationBase::RGB& rgb) {
+bool AnnotationBase::_isRGB(const AnnotationBase::RGB& rgb) {
 	if (rgb.size() != 3) {
 		return false;
 	}
@@ -625,7 +625,7 @@ AnnotationBase::RGB AnnotationBase::_colorStringToRGB(const String& s) {
     }
     else if (casacore::RegexIndex(c, rgbHexRegex) != String::npos) {
     	RGB rgb(3);
-    	for (uInt i=0; i<3; i++) {
+    	for (unsigned int i=0; i<3; i++) {
     		String comp = s.substr(2*i, 2);
     		int hexInt;
     		sscanf(comp.c_str(), "%x", &hexInt );
@@ -674,9 +674,9 @@ String AnnotationBase::colorToString(const AnnotationBase::RGB& color) {
 	}
 	else {
 		ostringstream oss;
-		oss << hex << std::setw(2) << std::setfill('0') << (Int)floor(color[0] + 0.5)
-			<< hex << std::setw(2) << std::setfill('0') << (Int)floor(color[1] + 0.5)
-			<< hex << std::setw(2) << std::setfill('0') << (Int)floor(color[2] + 0.5);
+		oss << hex << std::setw(2) << std::setfill('0') << (int)floor(color[0] + 0.5)
+			<< hex << std::setw(2) << std::setfill('0') << (int)floor(color[1] + 0.5)
+			<< hex << std::setw(2) << std::setfill('0') << (int)floor(color[2] + 0.5);
 		String rgbString = oss.str();
 		casacore::ToLowerCaseInPlace(rgbString);
 		return rgbString;
@@ -716,30 +716,30 @@ AnnotationBase::LineStyle AnnotationBase::getLineStyle() const {
 	return _linestyle;
 }
 
-void AnnotationBase::setLineWidth(const uInt s) {
+void AnnotationBase::setLineWidth(const unsigned int s) {
 	_linewidth = s;
 	_params[LINEWIDTH] = casacore::ValueToString(_linewidth);
 }
 
-uInt AnnotationBase::getLineWidth() const {
+unsigned int AnnotationBase::getLineWidth() const {
 	return _linewidth;
 }
 
-void AnnotationBase::setSymbolSize(const uInt s) {
+void AnnotationBase::setSymbolSize(const unsigned int s) {
 	_symbolsize = s;
 	_params[SYMSIZE] = casacore::ValueToString(_symbolsize);
 }
 
-uInt AnnotationBase::getSymbolSize() const {
+unsigned int AnnotationBase::getSymbolSize() const {
 	return _symbolsize;
 }
 
-void AnnotationBase::setSymbolThickness(const uInt s) {
+void AnnotationBase::setSymbolThickness(const unsigned int s) {
 	_symbolthickness = s;
 	_params[SYMTHICK] = casacore::ValueToString(_symbolthickness);
 }
 
-uInt AnnotationBase::getSymbolThickness() const {
+unsigned int AnnotationBase::getSymbolThickness() const {
 	return _symbolthickness;
 }
 
@@ -752,12 +752,12 @@ String AnnotationBase::getFont() const {
 	return _font;
 }
 
-void AnnotationBase::setFontSize(const uInt s) {
+void AnnotationBase::setFontSize(const unsigned int s) {
 	_fontsize = s;
 	_params[FONTSIZE] = casacore::ValueToString(_fontsize);
 }
 
-uInt AnnotationBase::getFontSize() const {
+unsigned int AnnotationBase::getFontSize() const {
 	return _fontsize;
 }
 
@@ -770,12 +770,12 @@ AnnotationBase::FontStyle AnnotationBase::getFontStyle() const {
 	return _fontstyle;
 }
 
-void AnnotationBase::setUseTex(const Bool s) {
+void AnnotationBase::setUseTex(const bool s) {
 	_usetex = s;
 	_params[USETEX] = _usetex ? "true" : "false";
 }
 
-Bool AnnotationBase::isUseTex() const {
+bool AnnotationBase::isUseTex() const {
 	return _usetex;
 }
 
@@ -800,7 +800,7 @@ void AnnotationBase::setLabelPosition(const String& position) {
 	_params[LABELPOS] = _labelPos;
 }
 
-void AnnotationBase::setLabelOffset(const vector<Int>& offset) {
+void AnnotationBase::setLabelOffset(const vector<int>& offset) {
 	if (offset.size() != 2) {
 		throw AipsError(
 			_class + "::" + __FUNCTION__
@@ -812,11 +812,11 @@ void AnnotationBase::setLabelOffset(const vector<Int>& offset) {
 	_params[LABELOFF] = "[" + casacore::ValueToString(offset[0]) + ", " + casacore::ValueToString(offset[1]) + "]";
 }
 
-vector<Int> AnnotationBase::getLabelOffset() const {
+vector<int> AnnotationBase::getLabelOffset() const {
 	return _labelOff;
 }
 
-Bool AnnotationBase::isRegion() const {
+bool AnnotationBase::isRegion() const {
 	return false;
 }
 
@@ -899,7 +899,7 @@ ostream& AnnotationBase::print(
 	if (params.size() == 0) {
 		return os;
 	}
-	Bool hasLabel = params.find(LABEL) != params.end();
+	bool hasLabel = params.find(LABEL) != params.end();
 	for (
 		map<Keyword, String>::const_iterator iter=params.begin();
 		iter!=params.end(); iter++
@@ -933,7 +933,7 @@ ostream& AnnotationBase::print(
 ostream& AnnotationBase::print(
 	ostream& os, const Direction d
 ) {
-	for (uInt i=0; i<d.size(); i++) {
+	for (unsigned int i=0; i<d.size(); i++) {
 		os << i << ": " << d[i].first << ", " << d[i].second << endl;
 	}
 	return os;
@@ -960,17 +960,17 @@ void AnnotationBase::_printPairs(ostream &os) const {
 void AnnotationBase::_checkMixed(
 	const String& origin, const AnnotationBase::Direction& quantities
 ) {
-	Bool isWorld = false;
-	Bool isPixel = false;
+	bool isWorld = false;
+	bool isPixel = false;
 	Quantity qArg;
 	for (
 		Direction::const_iterator iter = quantities.begin();
 		iter != quantities.end(); iter++
 	) {
-		for (uInt i=0; i<2; i++) {
+		for (unsigned int i=0; i<2; i++) {
 			Quantity tQ = i == 0 ? iter->first : iter->second;
-			Bool pix = tQ.getUnit() == "pix";
-			Bool world = ! pix;
+			bool pix = tQ.getUnit() == "pix";
+			bool world = ! pix;
 			isWorld = isWorld || world;
 			isPixel = isPixel || pix;
 			if (isPixel && isWorld) {
@@ -995,10 +995,10 @@ MDirection AnnotationBase::_directionFromQuantities(
 	if (q0.getUnit() == "pix") {
 		// both quantities are in pix, this check should
 		// have been done prior to calling this method
-		Vector<Double> pixel(_csys.nPixelAxes(), 0);
+		Vector<double> pixel(_csys.nPixelAxes(), 0);
 		pixel[_directionAxes[0]] = q0.getValue();
 		pixel[_directionAxes[1]] = q1.getValue();
-		Vector<Double> world;
+		Vector<double> world;
 		_csys.toWorld(world, pixel);
 		Vector<String> axesUnits = _csys.worldAxisUnits();
 		d0 = Quantity(world[_directionAxes[0]], axesUnits[_directionAxes[0]]);
@@ -1032,9 +1032,9 @@ void AnnotationBase::_checkAndConvertDirections(
 ) {
 	_checkMixed(origin, quantities);
 	MDirection::Types csysDirectionRefFrame = _csys.directionCoordinate().directionType(false);
-	Bool needsConverting = _directionRefFrame != csysDirectionRefFrame;
+	bool needsConverting = _directionRefFrame != csysDirectionRefFrame;
 	_convertedDirections.resize(quantities.size());
-	for (uInt i=0; i<quantities.size(); i++) {
+	for (unsigned int i=0; i<quantities.size(); i++) {
 		_convertedDirections[i] = _directionFromQuantities(quantities(i).first, quantities(i).second);
 		if (needsConverting) {
 			_convertedDirections[i] = MDirection::Convert(_convertedDirections[i], csysDirectionRefFrame)();
@@ -1047,10 +1047,10 @@ void AnnotationBase::_checkAndConvertDirections(
 
 AnnotationBase::Direction AnnotationBase::getDirections() const {
 	Direction res(_convertedDirections.size());
-	for (uInt i=0; i<res.size(); i++) {
-		Quantum<Vector<Double> > angles = _convertedDirections[i].getAngle();
+	for (unsigned int i=0; i<res.size(); i++) {
+		Quantum<Vector<double> > angles = _convertedDirections[i].getAngle();
 		String unit = angles.getUnit();
-		Vector<Double> vals = angles.getValue();
+		Vector<double> vals = angles.getValue();
 		res[i].first = Quantity(vals[0], unit);
 		res[i].second = Quantity(vals[1], unit);
 
@@ -1089,8 +1089,8 @@ std::list<std::string> AnnotationBase::colorChoices() {
 }
 
 void AnnotationBase::_testConvertToPixel() const {
-	Vector<Double> pixel(2);
-	Vector<Double> world(2);
+	Vector<double> pixel(2);
+	Vector<double> world(2);
 	const auto units = _csys.worldAxisUnits();
 	const auto end = _convertedDirections.end();
 	for (auto iter = _convertedDirections.begin(); iter != end; ++iter) {
@@ -1160,7 +1160,7 @@ String AnnotationBase::_toDeg(const Quantity& angle) {
 	return os.str();
 }
 
-String AnnotationBase::_printPixel(const Double& d) {
+String AnnotationBase::_printPixel(const double& d) {
 	ostringstream os;
 	os << std::fixed << std::setprecision(1)
 		<< d << "pix";

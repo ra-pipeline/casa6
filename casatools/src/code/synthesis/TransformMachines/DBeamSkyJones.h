@@ -90,7 +90,7 @@ class DBeamSkyJones : public BeamSkyJones {
 public:
 
   DBeamSkyJones(casacore::MeasurementSet& ms, 	     
-		casacore::Bool makeDefaultPBsFromMS = true,
+		bool makeDefaultPBsFromMS = true,
 		const casacore::Quantity &parallacticAngleIncrement = casacore::Quantity(5.0, "deg"),
 		BeamSquint::SquintType doSquint = BeamSquint::NONE);
 
@@ -100,7 +100,7 @@ public:
   Type type() {return SkyJones::D;};
 
   // Is this solveable?
-  virtual casacore::Bool isSolveable() {return false;};
+  virtual bool isSolveable() {return false;};
 
 protected:
 

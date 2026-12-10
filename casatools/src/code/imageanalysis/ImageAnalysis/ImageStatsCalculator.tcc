@@ -49,7 +49,7 @@ template <class T> ImageStatsCalculator<T>::ImageStatsCalculator(
     const SPCIIT image,
     const Record *const &regionPtr,
     const String& maskInp,
-    Bool beVerboseDuringConstruction
+    bool beVerboseDuringConstruction
 ) : ImageStatsBase<T>(
         image, regionPtr, maskInp
     ) {
@@ -64,7 +64,7 @@ template <class T> Record ImageStatsCalculator<T>::calculate() {
         this->_getLogFile() ? new std::vector<String>() : nullptr
     );
     Record retval = statistics(messageStore.get());
-    Bool writeFile = this->_openLogfile();
+    bool writeFile = this->_openLogfile();
     if (_verbose || writeFile) {
         if (writeFile) {
             for (
@@ -109,7 +109,7 @@ ImageStatsCalculator<T>::_sanitizeDueToRegionSelection(Record& retval) const {
     // create subimage template based on region only
     TempImage<T> tempIm(this->_getImage()->shape(), this->_getImage()->coordinates());
     auto subim = SubImageFactory<T>::createSubImageRO(
-        tempIm, *this->_getRegion(), "", nullptr, AxesSpecifier(), False
+        tempIm, *this->_getRegion(), "", nullptr, AxesSpecifier(), false
     );
     if (! subim->isMasked()) {
         // no pixels masked because of region selection
@@ -123,18 +123,18 @@ ImageStatsCalculator<T>::_sanitizeDueToRegionSelection(Record& retval) const {
     }
     auto displayAxes = allAxes.otherAxes(ndim, cursor);
     // key is axis number, value is set of planes that are completely masked
-    std::map<uInt, std::set<uInt>> excludePlanes;
-    Bool mustExclude = False;
+    std::map<unsigned int, std::set<unsigned int>> excludePlanes;
+    bool mustExclude = false;
     for (auto d: displayAxes) {
-        excludePlanes[d] = std::set<uInt>();
+        excludePlanes[d] = std::set<unsigned int>();
         IPosition cursorShape = subim->shape();
         cursorShape[d] = 1;
         RO_MaskedLatticeIterator<T> lattIter(*subim, cursorShape);
-        uInt planeNum = 0;
+        unsigned int planeNum = 0;
         for (lattIter.atStart(); ! lattIter.atEnd(); ++lattIter, ++planeNum) {
             if (! anyTrue(lattIter.getMask())) {
                 excludePlanes[d].insert(planeNum);
-                mustExclude = True;
+                mustExclude = true;
             }
         }
     }
@@ -144,13 +144,13 @@ ImageStatsCalculator<T>::_sanitizeDueToRegionSelection(Record& retval) const {
     }
     auto nfields = retval.nfields();
     // n is the index of the axis within the displayAxes
-    uInt n = 0;
+    unsigned int n = 0;
     for (auto d: displayAxes) {
         if (excludePlanes[d].empty()) {
             // no planes to exclude for this axis
             continue;
         }
-        for (uInt i=0; i<nfields; ++i) {
+        for (unsigned int i=0; i<nfields; ++i) {
             auto fieldName = retval.name(i);
             if (fieldName == "blc" || fieldName == "trc") {
                 continue;
@@ -181,7 +181,7 @@ ImageStatsCalculator<T>::_sanitizeDueToRegionSelection(Record& retval) const {
 
 template <class T> template <class U>
 void ImageStatsCalculator<T>::_removePlanes(
-    Array<U>& arr, uInt axis, const std::set<uInt>& planes
+    Array<U>& arr, unsigned int axis, const std::set<unsigned int>& planes
 ) const {
     IPosition oldShape = arr.shape();
     IPosition newShape = oldShape;
@@ -200,7 +200,7 @@ void ImageStatsCalculator<T>::_removePlanes(
     oldSliceEnd[axis] = 0;
     Slicer newSlice(newSliceStart, newSliceEnd, Slicer::endIsLast);
     Slicer oldSlice(oldSliceStart, oldSliceEnd, Slicer::endIsLast);
-    for (uInt i=0; i<nOldPlanes; ++i, ++oldSliceStart[axis], ++oldSliceEnd[axis]) {
+    for (unsigned int i=0; i<nOldPlanes; ++i, ++oldSliceStart[axis], ++oldSliceEnd[axis]) {
         if (std::find(begin, end, i) == end) {
             newSlice.setStart(newSliceStart);
             newSlice.setEnd(newSliceEnd);
@@ -214,14 +214,14 @@ void ImageStatsCalculator<T>::_removePlanes(
     arr.assign(newArray);
 }
 
-template <class T> void ImageStatsCalculator<T>::setVerbose(Bool v) {
+template <class T> void ImageStatsCalculator<T>::setVerbose(bool v) {
     if (_verbose != v) {
         this->_resetStats();
     }
     _verbose = v;
 }
 
-template <class T> void ImageStatsCalculator<T>::setDisk(Bool d) {
+template <class T> void ImageStatsCalculator<T>::setDisk(bool d) {
     if (_disk != d) {
         this->_resetStats();
     }
@@ -244,13 +244,13 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
     const CoordinateSystem& csys = tempIm->coordinates();
     auto worldAxes = csys.worldAxisNames();
     auto imShape = tempIm->shape();
-    vector<uInt> colwidth;
-    Int stokesCol = -1;
-    Int freqCol = -1;
-    Int raCol = -1;
-    Int decCol = -1;
+    vector<unsigned int> colwidth;
+    int stokesCol = -1;
+    int freqCol = -1;
+    int raCol = -1;
+    int decCol = -1;
     IPosition otherCol;
-    for (Int i=worldAxes.size()-1; i>=0; i--) {
+    for (int i=worldAxes.size()-1; i>=0; i--) {
         auto gg = worldAxes[i];
         casacore::ToUpperCaseInPlace(gg);
         if (gg == "RIGHT ASCENSION") {
@@ -270,7 +270,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
         }
     }
     IPosition idx(worldAxes.size(), 0);
-    uInt myloc = 0;
+    unsigned int myloc = 0;
     IPosition reportAxes;
     if (stokesCol >= 0) {
         idx[myloc] = stokesCol;
@@ -301,7 +301,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
         myloc++;
     }
     if (otherCol.size() > 0) {
-        for (uInt i=0; i<otherCol.nelements(); ++i) {
+        for (unsigned int i=0; i<otherCol.nelements(); ++i) {
             idx[myloc] = otherCol[i];
             ++myloc;
             if (imShape[otherCol[i]] > 1) {
@@ -309,7 +309,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
             }
         }
     }
-    Bool doVelocity = csys.hasSpectralAxis()
+    bool doVelocity = csys.hasSpectralAxis()
         && csys.spectralCoordinate().restFrequency() > 0;
     std::ostringstream oss;
     // CSSC wants "#" in log file but not in logger output, sigh
@@ -362,7 +362,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
     for (auto ax : reportAxes) {
         String gg = worldAxes[ax];
         casacore::ToUpperCaseInPlace(gg);
-        uInt width = gg == "STOKES" ? 6 : gg == "FREQUENCY"?  16: 15;
+        unsigned int width = gg == "STOKES" ? 6 : gg == "FREQUENCY"?  16: 15;
         if (
             gg == "FREQUENCY" && doVelocity
         ) {
@@ -374,15 +374,15 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
         width = gg.size() + 8;
         colwidth.push_back(width);
     }
-    Vector<Int> axesMap = reportAxes.asVector();
-    GenSort<Int>::sort(axesMap);
+    Vector<int> axesMap = reportAxes.asVector();
+    GenSort<int>::sort(axesMap);
     if (doBiweight) {
         oss << "Npts          Mean          Std_dev       Minimum       Maximum     ";
     }
     else {
         oss << "Npts          Sum           Mean          Rms           Std_dev       Minimum       Maximum     ";
     }
-    std::map<String, uInt> chauvIters;
+    std::map<String, unsigned int> chauvIters;
     const auto& stats = this->_getImageStats();
     if (alg == StatisticsData::CHAUVENETCRITERION) {
         chauvIters = stats->getChauvenetNiter();
@@ -396,7 +396,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
         this->_writeLogfile("#" + oss.str(), false, false);
     }
     oss.str("");
-    for (uInt i=0; i<7; ++i) {
+    for (unsigned int i=0; i<7; ++i) {
         colwidth.push_back(12);
     }
     if (alg == StatisticsData::CHAUVENETCRITERION) {
@@ -409,19 +409,19 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
     RO_MaskedLatticeIterator<T> inIter(
         *tempIm, ts
     );
-    Vector<Double> world;
+    Vector<double> world;
     IPosition arrayIndex(axesMap.nelements(), 0);
     IPosition blc = stats->getBlc();
     IPosition position(tempIm->ndim());
-    uInt width = 13;
+    unsigned int width = 13;
     Vector<Vector<String> > coords(reportAxes.size());
     auto i = 0;
     for (const auto& axis: reportAxes) {
-        Vector<Double> indices = indgen(imShape[axis], 0.0, 1.0);
-        uInt prec = axis == freqCol ? 9 : 5;
+        Vector<double> indices = indgen(imShape[axis], 0.0, 1.0);
+        unsigned int prec = axis == freqCol ? 9 : 5;
         if (doVelocity && reportAxes[i] == freqCol) {
             const SpectralCoordinate& spc = csys.spectralCoordinate();
-            Vector<Double> vels;
+            Vector<double> vels;
             spc.pixelToVelocity(vels, indices);
             vector<String> sv;
             for (const auto& v : vels) {
@@ -440,10 +440,10 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
         }
         ++i;
     }
-    uInt count = 0;
+    unsigned int count = 0;
     for (inIter.reset(); ! inIter.atEnd(); ++inIter) {
         oss << std::scientific;
-        uInt colNum = 0;
+        unsigned int colNum = 0;
         position = inIter.position();
         csys.toWorld(world, position);
         if (axesMap.empty()) {
@@ -451,7 +451,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
         }
         else {
             auto n = axesMap.nelements();
-            for (uInt i=0; i<n; ++i) {
+            for (unsigned int i=0; i<n; ++i) {
                 arrayIndex[i] = position[axesMap[i]];
             }
         }
@@ -460,7 +460,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
             // CAS-10183, do not log planes for which there are no good points
             continue;
         }
-        for (uInt i=0; i<reportAxes.nelements(); ++i) {
+        for (unsigned int i=0; i<reportAxes.nelements(); ++i) {
             oss << setw(colwidth[colNum]);
             oss    << coords[i][position[reportAxes[i]]];
             ++colNum;
@@ -530,15 +530,15 @@ template <class T> Record ImageStatsCalculator<T>::statistics(
     }
     // for precision
     CoordinateSystem csys = this->_getImage()->coordinates();
-    Int precis = -1;
+    int precis = -1;
     if (csys.hasDirectionCoordinate()) {
         DirectionCoordinate dirCoord = csys.directionCoordinate();
         Vector<String> dirUnits = dirCoord.worldAxisUnits();
-        Vector<Double> dirIncs = dirCoord.increment();
-        for (uInt i=0; i< dirUnits.size(); ++i) {
+        Vector<double> dirIncs = dirCoord.increment();
+        for (unsigned int i=0; i< dirUnits.size(); ++i) {
             Quantity inc(dirIncs[i], dirUnits[i]);
             inc.convert("s");
-            Int newPrecis = abs(int(floor(log10(inc.getValue()))));
+            int newPrecis = abs(int(floor(log10(inc.getValue()))));
             precis = (newPrecis > 2 && newPrecis > precis) ? newPrecis : precis;
         }
     }
@@ -575,7 +575,7 @@ template <class T> Record ImageStatsCalculator<T>::statistics(
         *this->_getLog() << LogIO::WARN << "The biweight algorithm does not "
             << "support the computation of quantile-like statistics. "
             << "These will not be computed" << LogIO::POST;
-        _robust = False;
+        _robust = false;
     }
     stats->setComputeQuantiles(_robust);
     if (messageStore) {
@@ -600,15 +600,15 @@ template <class T> Record ImageStatsCalculator<T>::statistics(
         stats->errorMessage()
     );
     // Recover statistics
-    Array<Double> npts, sum, sumsquared, min, max, mean, sigma;
-    Array<Double> rms, fluxDensity, med, medAbsDevMed, quartile, q1, q3;
-    Bool ok = true;
+    Array<double> npts, sum, sumsquared, min, max, mean, sigma;
+    Array<double> rms, fluxDensity, med, medAbsDevMed, quartile, q1, q3;
+    bool ok = true;
     auto doFlux = ! doBiweight;
     if (doFlux && this->_getImage()->imageInfo().hasMultipleBeams()) {
         if (csys.hasSpectralAxis() || csys.hasPolarizationCoordinate()) {
-            Int spAxis = csys.spectralAxisNumber();
-            Int poAxis = csys.polarizationAxisNumber();
-            for (Int i=0; i<(Int)_axes.size(); ++i) {
+            int spAxis = csys.spectralAxisNumber();
+            int poAxis = csys.polarizationAxisNumber();
+            for (int i=0; i<(int)_axes.size(); ++i) {
                 if (_axes[i] == spAxis || _axes[i] == poAxis) {
                     *this->_getLog() << LogIO::WARN << "At least one cursor axis contains multiple beams. "
                         << "You should thus use care in interpreting these statistics. Flux densities "
@@ -740,7 +740,7 @@ template <class T> void ImageStatsCalculator<T>::_logStartup(
     y.str("");
     y << "         -- top-right corner (world) [trcf]:   " << trcf;
     x[4] = y.str();
-    for (uInt i=0; i<x.size(); ++i) {
+    for (unsigned int i=0; i<x.size(); ++i) {
         *this->_getLog() << x[i] << LogIO::POST;
         if (messageStore != 0) {
             messageStore->push_back(x[i] + "\n");
@@ -748,23 +748,23 @@ template <class T> void ImageStatsCalculator<T>::_logStartup(
     }
 }
 
-template <class T> void ImageStatsCalculator<T>::setRobust(Bool b) {
+template <class T> void ImageStatsCalculator<T>::setRobust(bool b) {
     _robust = b;
 }
 
-template <class T> casacore::Bool ImageStatsCalculator<T>::_haveRegionsChanged(
+template <class T> bool ImageStatsCalculator<T>::_haveRegionsChanged(
     ImageRegion* newRegion,
     ImageRegion* newMask, ImageRegion* oldRegion,
     ImageRegion* oldMask
 ) {
-    Bool regionChanged = (
+    bool regionChanged = (
             newRegion != 0 && oldRegion != 0
             && (*newRegion) != (*oldRegion)
         )
         || (newRegion == 0 && oldRegion != 0)
         || (newRegion != 0 && oldRegion == 0
     );
-    Bool maskChanged = (
+    bool maskChanged = (
             newMask != 0 && oldMask != 0
             && (*newMask) != (*oldMask)
         )

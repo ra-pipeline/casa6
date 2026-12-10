@@ -89,7 +89,7 @@ protected:
     											const Cube<float> &inputWeight,
     											Cube<T> &outputVis) const;
 
-    template<class T> Complex transformDataCore(denoising::GslPolynomialModel<Double>* model,
+    template<class T> Complex transformDataCore(denoising::GslPolynomialModel<double>* model,
                                                 Vector<bool> *lineFreeChannelMask,
                                                 const Cube<T> &inputVis,
                                                 const Cube<bool> &inputFlags,
@@ -209,7 +209,7 @@ template<class T> class UVContSubKernel
 
 public:
 
-	UVContSubKernel(	denoising::GslPolynomialModel<Double>* model,
+	UVContSubKernel(	denoising::GslPolynomialModel<double>* model,
 						Vector<bool> *lineFreeChannelMask);
 
 	virtual void kernel(DataCubeMap *inputData,
@@ -232,8 +232,8 @@ protected:
 
 	bool debug_p;
 	size_t fitOrder_p;
-	denoising::GslPolynomialModel<Double> *model_p;
-	Matrix<Double> freqPows_p;
+	denoising::GslPolynomialModel<double> *model_p;
+	Matrix<double> freqPows_p;
 	Vector<float> frequencies_p;
 	Vector<bool> *lineFreeChannelMask_p;
         Complex chisq_p = Complex(std::numeric_limits<float>::infinity(),
@@ -256,7 +256,7 @@ template<class T> class UVContSubtractionKernel : public UVContSubKernel<T>
 
 public:
 
-	UVContSubtractionKernel(	denoising::GslPolynomialModel<Double>* model,
+	UVContSubtractionKernel(	denoising::GslPolynomialModel<double>* model,
 								Vector<bool> *lineFreeChannelMask=nullptr);
 
 	void changeFitOrder(size_t order);
@@ -298,7 +298,7 @@ template<class T> class UVContEstimationKernel : public UVContSubKernel<T>
 
 public:
 
-	UVContEstimationKernel(	denoising::GslPolynomialModel<Double>* model,
+	UVContEstimationKernel(	denoising::GslPolynomialModel<double>* model,
 							Vector<bool> *lineFreeChannelMask=nullptr);
 
 	void changeFitOrder(size_t order);
@@ -340,7 +340,7 @@ template<class T> class UVContSubtractionDenoisingKernel : public UVContSubKerne
 
 public:
 
-	UVContSubtractionDenoisingKernel(	denoising::GslPolynomialModel<Double>* model,
+	UVContSubtractionDenoisingKernel(	denoising::GslPolynomialModel<double>* model,
 										size_t nIter,
 										Vector<bool> *lineFreeChannelMask=nullptr);
 
@@ -375,7 +375,7 @@ template<class T> class UVContEstimationDenoisingKernel : public UVContSubKernel
 
 public:
 
-	UVContEstimationDenoisingKernel(	denoising::GslPolynomialModel<Double>* model,
+	UVContEstimationDenoisingKernel(	denoising::GslPolynomialModel<double>* model,
 										size_t nIter,
 										Vector<bool> *lineFreeChannelMask=nullptr);
 

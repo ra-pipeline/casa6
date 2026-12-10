@@ -149,23 +149,23 @@ void MsAverager::cleanup() {
 
 
 void MsAverager::setAverager(
-                   const Matrix<Int>& cList,
-                   const Matrix<Int>& bls,
-                   Double aveT, Int aveC, 
+                   const Matrix<int>& cList,
+                   const Matrix<int>& bls,
+                   double aveT, int aveC, 
                    const String& col,
                    const String& aveM,
-                   const Bool& aveF,
-                   const Bool& crossscan,
-                   const Bool& crossbline,
-                   const Bool& crossarray,
-                   const Bool& aveVelo,
+                   const bool& aveF,
+                   const bool& crossscan,
+                   const bool& crossbline,
+                   const bool& crossarray,
+                   const bool& aveVelo,
                    const String& restfre,
                    const String& fram,
                    const String& doppl) {
     String fnname = "average";
     //static uInt loop = 0;
 
-    for (Int i = aMS.nrow() - 1; i >= 0; i--) {
+    for (int i = aMS.nrow() - 1; i >= 0; i--) {
        aMS.removeRow(i);
     }
     //cout << "aMS rows=" << aMS.nrow() << endl;
@@ -208,8 +208,8 @@ void MsAverager::setAverager(
         crossSpws = true;
     }
 
-    Matrix<Int> allChannels;
-    Double intrvl = 2;
+    Matrix<int> allChannels;
+    double intrvl = 2;
     if (crossSpws) {
        //cout << "crossSpws=true sort by time" << endl;
        Block<int> sort(2);
@@ -295,14 +295,14 @@ void MsAverager::setAverager(
 
        //aveRow = 0;
 
-       Int iChunk = 0;  //count the total number of chunks
-       Int iIter = 0;   //count the total number of iterations
-       Int iRow = 0;    //count the total number of input rows
+       int iChunk = 0;  //count the total number of chunks
+       int iIter = 0;   //count the total number of iterations
+       int iRow = 0;    //count the total number of input rows
 
-       Int corrs = -1;
-       Int chans = -1;
-       Int corrChange = 0;
-       Int chanChange = 0;
+       int corrs = -1;
+       int chans = -1;
+       int corrChange = 0;
+       int chanChange = 0;
        //cout << "before checking the shape" << endl;
        vi.origin();
        for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
@@ -330,7 +330,7 @@ void MsAverager::setAverager(
           return;
        }
 
-       Int nChan = vb.nChannel();
+       int nChan = vb.nChannel();
        aveChan = max(1, aveChan);
        aveChan = min(aveChan, nChan);
 
@@ -349,7 +349,7 @@ void MsAverager::setAverager(
        //Int nAnt = (pMS->antenna().nrow());//vs->numberAnt();
        //cout << "nAnt=" << nAnt << endl;
 
-       Int nAnt = baselines.shape()[0];
+       int nAnt = baselines.shape()[0];
        nAntenna = nAnt;
        //cout << "nAnt=" << nAnt << endl;
 
@@ -358,31 +358,31 @@ void MsAverager::setAverager(
        vi.setInterval(aveTime);
 
        nAveTime = 0;    //number of bins of time averaged buffer
-       Int nTime = 0;   //number of integrations in the current cumulating bin 
+       int nTime = 0;   //number of integrations in the current cumulating bin 
        nAveRow = 0;
 
-       Vector<Double> curTime;
+       Vector<double> curTime;
        //Vector<Int> ant1;
        //Vector<Int> ant2;
 
-       Double bufTime = -1;
-       Bool newTime = true;
+       double bufTime = -1;
+       bool newTime = true;
 
-       Double sumTime = 0.;
-       Double nextTime = -1;
-       Int nTotalTime = 0;
+       double sumTime = 0.;
+       double nextTime = -1;
+       int nTotalTime = 0;
       
-       Int bufField = -1;
-       Bool newField = true;
+       int bufField = -1;
+       bool newField = true;
 
-       Int bufScan = -1;
-       Bool newScan = true;
+       int bufScan = -1;
+       bool newScan = true;
  
-       Int bufArray = -1;
-       Bool newArray = true;
+       int bufArray = -1;
+       bool newArray = true;
 
-       Int bufDesc = -1;
-       Bool newDesc = true;
+       int bufDesc = -1;
+       bool newDesc = true;
 
        //timer for profile - cumulate time for patAveTable 
        //double usr = 0.;
@@ -410,7 +410,7 @@ void MsAverager::setAverager(
             //vi.antenna1(ant1);
             //vi.antenna2(ant2);
 
-            Int nRow = curTime.nelements();
+            int nRow = curTime.nelements();
             //Int nRow = vi.nRow();
        	    //Int nRow = vb.nRow();
 
@@ -432,14 +432,14 @@ void MsAverager::setAverager(
                 !upcase(column).compare("CORRECTEDMODEL_DATA")) {
                vc = vb.correctedVisCube() - vb.modelVisCube();
             }
-            Int i1, i2, i3;
+            int i1, i2, i3;
             vc.shape(i1, i2, i3);
             //cout << "i1=" << i1 << " i2=" << i2 << " i3=" << i3 << endl;
             Cube<Complex> aveV(i1, nAveChan, 1); 
-            Cube<Bool> aveF(i1, nAveChan, 1); 
+            Cube<bool> aveF(i1, nAveChan, 1); 
             
-            Int field = vb.fieldId();
-            Int arry = vb.arrayId();
+            int field = vb.fieldId();
+            int arry = vb.arrayId();
 
             Vector<rownr_t> rowNumber = vb.rowIds();
             //cout << "rowIds=" << rowNumber << endl;
@@ -454,8 +454,8 @@ void MsAverager::setAverager(
                   break;
 
                //skip rows that are not in the selected spw
-               Int dId = vi.dataDescriptionId();
-               Int spwSelected = SAS::spwByDesc(dId, spw);
+               int dId = vi.dataDescriptionId();
+               int spwSelected = SAS::spwByDesc(dId, spw);
                while (row < nRow && spwSelected == -1) {
                      row++;
                } 
@@ -472,7 +472,7 @@ void MsAverager::setAverager(
                //     << " dId=" << dId << endl;  
 
                //Double thisTime = curTime(row);
-               Double thisTime = vb.time()(row);
+               double thisTime = vb.time()(row);
                newTime = (thisTime - bufTime > aveTime - 0.005);
                //cout << "thisTime=" << std::setprecision(20) << thisTime 
                //     << " bufTime=" << bufTime << endl;
@@ -481,7 +481,7 @@ void MsAverager::setAverager(
                newField = field - bufField;
                newArray = arry - bufArray;
 
-               Int scan = vb.scan()(row);
+               int scan = vb.scan()(row);
                newScan = (scan - bufScan);
 
                newDesc = (dId - bufDesc); 
@@ -539,10 +539,10 @@ void MsAverager::setAverager(
                //     << " sumTime=" << sumTime 
                //     << " nTime=" << nTime << endl;
                
-               Int ant1 = vb.antenna1()(row);
-               Int ant2 = vb.antenna2()(row);
+               int ant1 = vb.antenna1()(row);
+               int ant2 = vb.antenna2()(row);
 
-               Int orow = baselineRow(ant1, ant2);
+               int orow = baselineRow(ant1, ant2);
                if (orow < 0)
                   continue;
 
@@ -563,7 +563,7 @@ void MsAverager::setAverager(
                //showVisRow(vc, row);
                //cout << vb.flagCube();
 
-               Int sw = SAS::spwIndexByDesc(dId, spw);
+               int sw = SAS::spwIndexByDesc(dId, spw);
                if (sw < 0) sw = 0;
                pAveBuff->sigma()(orow) = spw(sw).rFreq;
 
@@ -571,8 +571,8 @@ void MsAverager::setAverager(
                   //select flagged
 
                   //init every cell unflagged
-                  for (Int pol = 0; pol < nAvePol; pol++) {
-                     for (Int chn = 0; chn < nAveChan; chn++) {
+                  for (int pol = 0; pol < nAvePol; pol++) {
+                     for (int chn = 0; chn < nAveChan; chn++) {
                         aveV(pol, chn, 0) = 0.;
                         aveF(pol, chn, 0) = 0;               
                      }
@@ -582,16 +582,16 @@ void MsAverager::setAverager(
                      //row flagged = everyone is flagged, should select
                      //cout << "flagged row" << endl;
                    
-                     for (Int pol = 0; pol < nAvePol; pol++) {
+                     for (int pol = 0; pol < nAvePol; pol++) {
 
                         xxx = 0.;
-                        Int p = 0;
-                        Int chn = 0;
+                        int p = 0;
+                        int chn = 0;
                            
-                        Int sChan = 0; 
-                        for (chn = 0; chn < Int(spw(sw).chans.size()); chn++) {
+                        int sChan = 0; 
+                        for (chn = 0; chn < int(spw(sw).chans.size()); chn++) {
 
-                           Int chNum = spw(sw).chans(chn);
+                           int chNum = spw(sw).chans(chn);
                            p++;
                            if (aveMode == "SCALAR") {
                               xxx += Complex(fabs(vc(pol, chNum, row)),0.0);
@@ -617,17 +617,17 @@ void MsAverager::setAverager(
                   else {
                      //only select flagged ; 
                      //cout << " not row flagged" << endl;
-                     for (Int pol = 0; pol < nAvePol; pol++) {
+                     for (int pol = 0; pol < nAvePol; pol++) {
 
                         xxx = 0.;
-                        Int p = 0;
-                        Int sx = 0; 
-                        Int chn = 0;
+                        int p = 0;
+                        int sx = 0; 
+                        int chn = 0;
 
-                        Int sChan = 0;
-                        for (chn = 0; chn < Int(spw(sw).chans.size()); chn++) {
+                        int sChan = 0;
+                        for (chn = 0; chn < int(spw(sw).chans.size()); chn++) {
    
-                           Int chNum = spw(sw).chans(chn);
+                           int chNum = spw(sw).chans(chn);
                            p++;
                            if (vb.flagCube()(pol, chNum, row)) {
                               if (aveMode == "SCALAR") {
@@ -668,8 +668,8 @@ void MsAverager::setAverager(
                   //      << " " << vb.flagCube();
 
                   //init every cell flagged
-                  for (Int pol = 0; pol < nAvePol; pol++) {
-                     for (Int chn = 0; chn < nAveChan; chn++) {
+                  for (int pol = 0; pol < nAvePol; pol++) {
+                     for (int chn = 0; chn < nAveChan; chn++) {
                         aveV(pol, chn, 0) = 0.;
                         aveF(pol, chn, 0) = 1;               
                      }
@@ -677,17 +677,17 @@ void MsAverager::setAverager(
 
                   if (!vb.flagRow()(row)) {
                      //only select non-flagged
-                     for (Int pol = 0; pol < nAvePol; pol++) {
+                     for (int pol = 0; pol < nAvePol; pol++) {
 
                         xxx = 0.;
-                        Int p = 0;
-                        Int sx = 0; 
+                        int p = 0;
+                        int sx = 0; 
 
-                        Int sChan = 0;
-                        Int chn;
-                        for (chn = 0; chn < Int(spw(sw).chans.size()); chn++){
+                        int sChan = 0;
+                        int chn;
+                        for (chn = 0; chn < int(spw(sw).chans.size()); chn++){
    
-                           Int chNum = spw(sw).chans(chn);
+                           int chNum = spw(sw).chans(chn);
                            p++;
                            if (!(vb.flagCube()(pol, chNum, row))) {
                               if (aveMode == "SCALAR") {
@@ -723,16 +723,16 @@ void MsAverager::setAverager(
                //cout << "orow=" << orow << endl;
                //weight is on polarization, should be a vector, but
                //defined in visBuffer as a scalar, good enugh for averaging
-               Float wt = vb.weight()(row);
+               float wt = vb.weight()(row);
        
                pAveBuff->timeInterval()(orow) += 
                                             vb.timeInterval()(row) * wt;
-               RigidVector<Double, 3> wtuvw = vb.uvw()(row) * Double(wt);
+               RigidVector<double, 3> wtuvw = vb.uvw()(row) * double(wt);
                pAveBuff->uvw()(orow) += wtuvw;
                pAveBuff->weight()(orow) += wt;
 
-               for (Int pol = 0; pol < nAvePol; pol++) {
-                  for (Int chn = 0; chn < nAveChan; chn++) {
+               for (int pol = 0; pol < nAvePol; pol++) {
+                  for (int chn = 0; chn < nAveChan; chn++) {
                      //cout << "pol=" << pol << " chn=" << chn 
                      //     << " wt=" << wt
                      //     << " cellFlag=" << aveF(pol, chn, 0) 
@@ -845,9 +845,9 @@ void MsAverager::setAverager(
    return;
 }
 
-void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
-                             Int bufArray, Int bufDesc, VisBuffer& aveBuff, 
-                             Int nTime, Double timeShift) {
+void MsAverager::putAveTable(double bufTime, int bufField, int bufScan,
+                             int bufArray, int bufDesc, VisBuffer& aveBuff, 
+                             int nTime, double timeShift) {
    if (nTime < 1)
       return;
 
@@ -872,10 +872,10 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
    //ScalarColumn<Double> timeCol(aMS, "TIME");
    
    //sigma stores refFreq, verify it containing only one nozero value
-   Float sigVal = 0;
-   Int sigValChange = 0;
-   for (Int row = 0; row < nAveRow; row++) {
-      Float sig = aveBuff.sigma()(row);  
+   float sigVal = 0;
+   int sigValChange = 0;
+   for (int row = 0; row < nAveRow; row++) {
+      float sig = aveBuff.sigma()(row);  
       if (sig && sig != sigVal) {
          sigVal = sig;
          sigValChange++;
@@ -885,7 +885,7 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
    }
    //cout << "sigValChange=" << sigValChange << endl;
    //
-   Vector<Float> refVal(1);
+   Vector<float> refVal(1);
    refVal= sigVal;
 
 
@@ -894,18 +894,18 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
    sxsave = 0;
    frqvel = 0;
 
-   Int idx = SAS::spwIndexByDesc(bufDesc, spw);
+   int idx = SAS::spwIndexByDesc(bufDesc, spw);
    if (idx < 0) return;
 
    //calculate averaged velocities, store into velo 
-   Vector<Double> velo(nAveChan);
+   Vector<double> velo(nAveChan);
    
    if (aveVel)
    SAS::averageVelocity(sorryVel, pMS, spw, velo, idx, bufField,
                         restfreq, frame, doppler);
    //cout << "velo=" << velo << " freq=" << spw(idx).aveFreqs << endl;
 
-   for (uInt j = 0; j < spw(idx).aveFreqs.size(); j++) {
+   for (unsigned int j = 0; j < spw(idx).aveFreqs.size(); j++) {
       frqvel(j) = Complex(velo(j), spw(idx).aveFreqs(j));
       sxsave(j) = Complex(spw(idx).aveChans(j), spw(idx).sxsChans(j));
    }
@@ -915,7 +915,7 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
       //cout << " crossBlines=true" << endl; 
       aMS.addRow();
 
-      Int tRow = msRow;
+      int tRow = msRow;
       msc->time().put(tRow, bufTime);
       msc->antenna1().put(tRow, aveBuff.antenna1()(0)); 
       msc->antenna2().put(tRow, aveBuff.antenna2()(0)); 
@@ -929,11 +929,11 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
       msc->sigma().put(tRow, refVal); 
 
 
-      Vector<Float> w(nAvePol < 1 ? 1 : nAvePol);
-      for (Int row = 0; row < nAveRow; row++) {
-         for (Int pol = 0; pol < nAvePol; pol++) {
-            for (Int chn = 0; chn < nAveChan; chn++) {
-               Float wc  = aveBuff.weightCube()(pol, chn, row);
+      Vector<float> w(nAvePol < 1 ? 1 : nAvePol);
+      for (int row = 0; row < nAveRow; row++) {
+         for (int pol = 0; pol < nAvePol; pol++) {
+            for (int chn = 0; chn < nAveChan; chn++) {
+               float wc  = aveBuff.weightCube()(pol, chn, row);
                if (wc > 0.) {
                   aveBuff.visCube()(pol, chn, row) /= wc;
                } 
@@ -943,7 +943,7 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
             }
          }
 
-         Float wt = aveBuff.weight()(row);
+         float wt = aveBuff.weight()(row);
          if (wt == 0.0f) { 
             w = wt;
             wt = 1;
@@ -952,24 +952,24 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
             w = wt / nTime;
          }
          aveBuff.weight()(row) = wt;
-         aveBuff.uvw()(row) = aveBuff.uvw()(row) * Double(1. / wt);
+         aveBuff.uvw()(row) = aveBuff.uvw()(row) * double(1. / wt);
          aveBuff.timeInterval()(row) /= wt;
       }
 
       Cube<Complex> blV(nAvePol, nAveChan, 1);
       Cube<Complex> blU(nAvePol, nAveChan, 1);
-      Cube<Bool> blF(nAvePol, nAveChan, 1);
-      for (Int pol = 0; pol < nAvePol; pol++) {
-         for (Int chn = 0; chn < nAveChan; chn++) {
+      Cube<bool> blF(nAvePol, nAveChan, 1);
+      for (int pol = 0; pol < nAvePol; pol++) {
+         for (int chn = 0; chn < nAveChan; chn++) {
             blV(pol, chn, 0) = 0.;
             blF(pol, chn, 0) = !aveFlag;
          }
       }
 
-      for (Int pol = 0; pol < nAvePol; pol++) {
-         for (Int chn = 0; chn < nAveChan; chn++) {
-            Int blW = 0;
-            for (Int row = 0; row < nAveRow; row++) {
+      for (int pol = 0; pol < nAvePol; pol++) {
+         for (int chn = 0; chn < nAveChan; chn++) {
+            int blW = 0;
+            for (int row = 0; row < nAveRow; row++) {
                if (aveBuff.flagCube()(pol, chn, row) == aveFlag) {
                   blV(pol, chn, 0) += 
                      aveBuff.visCube()(pol, chn, row);
@@ -983,9 +983,9 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
          }
       }
    
-      Int nFlags = 0;
-      for (Int pol = 0; pol < nAvePol; pol++) {
-         for (Int chn = 0; chn < nAveChan; chn++) {
+      int nFlags = 0;
+      for (int pol = 0; pol < nAvePol; pol++) {
+         for (int chn = 0; chn < nAveChan; chn++) {
             if (!blF(pol, chn, 0)) {
                nFlags++;
             }
@@ -998,7 +998,7 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
          
       msc->data().put(tRow, blV.xyPlane(0));
       msc->flag().put(tRow, blF.xyPlane(0));  
-      RigidVector<Double, 3> bluvw = aveBuff.uvw()(0) * Double(1.);
+      RigidVector<double, 3> bluvw = aveBuff.uvw()(0) * double(1.);
       msc->uvw().put(tRow, bluvw.vector());
    
       //showVisRow(blV, 0);
@@ -1006,8 +1006,8 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
    
       msc->weight().put(tRow, w);
 
-      for (Int pol = 0; pol < nAvePol; pol++) {
-         for (Int chn = 0; chn < nAveChan; chn++) {
+      for (int pol = 0; pol < nAvePol; pol++) {
+         for (int chn = 0; chn < nAveChan; chn++) {
             blV(pol, chn, 0) = frqvel(chn);
             blU(pol, chn, 0) = sxsave(chn);
          }
@@ -1029,22 +1029,22 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
    
       //cout << " crossBlines=false" << endl; 
    
-      for (Int row = 0; row < nAveRow; row++) {
-         for (Int pol = 0; pol < nAvePol; pol++) {
-            for (Int chn = 0; chn < nAveChan; chn++) {
+      for (int row = 0; row < nAveRow; row++) {
+         for (int pol = 0; pol < nAvePol; pol++) {
+            for (int chn = 0; chn < nAveChan; chn++) {
                aveBuff.modelVisCube()(pol, chn, row) = frqvel(chn);
                aveBuff.correctedVisCube()(pol, chn, row) = sxsave(chn);
             }
          }
       }
    
-      for (Int row = 0; row < nAveRow; row++) {
+      for (int row = 0; row < nAveRow; row++) {
          
-         Int nFlags = 0;
+         int nFlags = 0;
          //Int tFlags = nAvePol * nAveChan;
-         for (Int pol = 0; pol < nAvePol; pol++) {
-            for (Int chn = 0; chn < nAveChan; chn++) {
-               Float wc  = aveBuff.weightCube()(pol, chn, row);
+         for (int pol = 0; pol < nAvePol; pol++) {
+            for (int chn = 0; chn < nAveChan; chn++) {
+               float wc  = aveBuff.weightCube()(pol, chn, row);
                //flags should be correct, no need to fiddle
                if (wc > 0.) {
                   aveBuff.visCube()(pol, chn, row) /= wc;
@@ -1060,7 +1060,7 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
             }
          }
 
-         Int tRow = msRow + row;
+         int tRow = msRow + row;
          aMS.addRow();
          
          msc->time().put(tRow, bufTime);
@@ -1076,8 +1076,8 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
             msc->flagRow().put(tRow, 1);
          
          
-         Vector<Float> w(nAvePol < 1 ? 1 : nAvePol);
-         Float wt = aveBuff.weight()(row);
+         Vector<float> w(nAvePol < 1 ? 1 : nAvePol);
+         float wt = aveBuff.weight()(row);
          if (wt == 0.0f) { 
             w = wt;
             wt = 1;
@@ -1088,7 +1088,7 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
          
          msc->flag().put(tRow, aveBuff.flagCube().xyPlane(row));  
          msc->weight().put(tRow, w);
-         msc->uvw().put(tRow, (aveBuff.uvw()(row) * Double(1. / wt)).vector());
+         msc->uvw().put(tRow, (aveBuff.uvw()(row) * double(1. / wt)).vector());
 
          //msc->data().put(tRow, aveBuff.visCube().xyPlane(row) / wt);
          msc->data().put(tRow, aveBuff.visCube().xyPlane(row));
@@ -1106,7 +1106,7 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
             msc->time().put(tRow, bufTime + timeShift);
          }
          else {
-            Float itvl = aveBuff.timeInterval()(row) / wt;
+            float itvl = aveBuff.timeInterval()(row) / wt;
             msc->interval().put(tRow, itvl);
             //cout << "interval=" << itvl << endl;
             msc->time().put(tRow, bufTime + 0.5 * itvl * (nTime - 1));
@@ -1136,8 +1136,8 @@ void MsAverager::putAveTable(Double bufTime, Int bufField, Int bufScan,
    return;
 }
 
-void MsAverager::putAveBuffer(Double IfLog2 (bufTime), Int IfLog2 (bufField), Int IfLog2 (bufScan),
-                              Int IfLog2 (bufArray), VisBuffer& aveBuff, Int nTime) {
+void MsAverager::putAveBuffer(double IfLog2 (bufTime), int IfLog2 (bufField), int IfLog2 (bufScan),
+                              int IfLog2 (bufArray), VisBuffer& aveBuff, int nTime) {
 #if LOG2
    cout << " putAveBuffer: bufTime=" << bufTime
         << " bufField=" << bufField
@@ -1155,19 +1155,19 @@ void MsAverager::putAveBuffer(Double IfLog2 (bufTime), Int IfLog2 (bufField), In
    if (nAveRow < 1)
       nAveRow = aveBuff.nRow();
 
-   for (Int row = 0; row < nAveRow; row++) {
+   for (int row = 0; row < nAveRow; row++) {
 
       //aveBuff.time()(row) = bufTime;
 
-      Float wt = aveBuff.weight()(row);
+      float wt = aveBuff.weight()(row);
       if (wt == 0.0f) { 
          wt = 1.;
       }
 
       aveBuff.timeInterval()(row) /= wt;
       aveBuff.uvw()(row) *= 1.0f / wt;
-      for (Int pol = 0; pol < nAvePol; pol++) {
-         for (Int chn = 0; chn < nAveChan; chn++) {
+      for (int pol = 0; pol < nAvePol; pol++) {
+         for (int chn = 0; chn < nAveChan; chn++) {
             aveBuff.visCube()(pol, chn, row) *= 1.0f / wt;
          }
       }
@@ -1179,30 +1179,30 @@ void MsAverager::putAveBuffer(Double IfLog2 (bufTime), Int IfLog2 (bufField), In
    return;
 }
 
-Int MsAverager::baselineRow(const Int& nAnt, const Int& a1, const Int& a2)
+int MsAverager::baselineRow(const int& nAnt, const int& a1, const int& a2)
 {
-  Int index;
+  int index;
   index = nAnt * a1 - (a1 * (a1 - 1)) / 2 + a2 - a1;
   if (a1 > a2)
      index = nAnt * a2 - (a2 * (a2 - 1)) / 2 + a1 - a2;
   return index;
 }
 
-Int MsAverager::baselineRow(const Int& a1, const Int& a2)
+int MsAverager::baselineRow(const int& a1, const int& a2)
 {
   //cout << "bls=" << bls << " bls.shape=" << bls.shape()
   //     << " a1=" << a1 << " a2=" << a2 << endl;
   if (a1 < 0 && a2 < 0)
      return baselines.shape()[0];
-  Int index = -1;
-  for (Int i = 0; i < baselines.shape()[0]; i++) { 
+  int index = -1;
+  for (int i = 0; i < baselines.shape()[0]; i++) { 
      if (a1 == baselines(i, 0) && a2 == baselines(i, 1))
        index = i;
   }
   return index;
 }
 
-void MsAverager::showMsRow(MSMainColumns* msc, Int row) {
+void MsAverager::showMsRow(MSMainColumns* msc, int row) {
    cout << "row=" << row 
         << "\ntime=" << std::setprecision(12) << msc->time()(row) 
         << " rowflag=" << msc->flagRow()(row) 
@@ -1216,14 +1216,14 @@ void MsAverager::showMsRow(MSMainColumns* msc, Int row) {
         << endl; 
 }
 
-void MsAverager::showVisRow(Cube<Complex>& vc, Int row) {
+void MsAverager::showVisRow(Cube<Complex>& vc, int row) {
    IPosition ipos = vc.shape();
-   Int nPol = ipos(0);
-   Int nChan = ipos(1); 
+   int nPol = ipos(0);
+   int nChan = ipos(1); 
    cout << std::setprecision(8) 
         << " vis (" << nPol << " pol x " << nChan << " chan):\n";
-   for (Int chn = 0; chn < nChan; chn++) {
-      for (Int pol = 0; pol < nPol; pol++) {
+   for (int chn = 0; chn < nChan; chn++) {
+      for (int pol = 0; pol < nPol; pol++) {
          cout << " " << vc(pol, chn, row);
       }
       cout << endl;
@@ -1239,14 +1239,14 @@ void MsAverager::showColumnNames() {
    //MODEL_DATA, CORRECTED_DATA
 }
 
-void MsAverager::showAveMap(Matrix<Int> &/*rMap*/, Matrix<Int> &/*cMap*/) {
+void MsAverager::showAveMap(Matrix<int> &/*rMap*/, Matrix<int> &/*cMap*/) {
    //cout << "aveRowMap=" << std::setprecision(8) << rMap;
    //cout << "aveChanMap=" << std::setprecision(12) << cMap;
 }
 
-Bool MsAverager::hasColumn(casacore::String const& col) {
+bool MsAverager::hasColumn(casacore::String const& col) {
     Vector<String> cols = pMS->tableDesc().columnNames();
-    for (uInt i = 0; i < cols.nelements(); i++) {
+    for (unsigned int i = 0; i < cols.nelements(); i++) {
        if (cols(i) == col)
           return true;
     } 
@@ -1257,14 +1257,14 @@ Bool MsAverager::hasColumn(casacore::String const& col) {
     return false;
 }
 
-Bool MsAverager::isDataColumn(casacore::String const& col) {
+bool MsAverager::isDataColumn(casacore::String const& col) {
     return col == "DATA" 
         || col == "CORRECTEDDATA"
         || col == "MODELDATA"
         ;
 }
 
-void MsAverager::getMap(Matrix<Int>& rowMap, Matrix<Int>& chanMap) {
+void MsAverager::getMap(Matrix<int>& rowMap, Matrix<int>& chanMap) {
     rowMap.resize(0, 0);
     rowMap = aveRowMap;
 
@@ -1286,8 +1286,8 @@ void MsAverager::getMS(MS& ms) {
     ms = MS(aMS);
 } 
 
-void MsAverager::getXY(Vector<Double>& x, casacore::Vector<Double>& y,
-                       Vector<Int>& f, Int pol) {
+void MsAverager::getXY(Vector<double>& x, casacore::Vector<double>& y,
+                       Vector<int>& f, int pol) {
 
   if (outputMode != MsAverager::ListBuffer) {
      //SLog::slog()->out(String("MS is not available in 'TableMS' mode"),
@@ -1301,17 +1301,17 @@ void MsAverager::getXY(Vector<Double>& x, casacore::Vector<Double>& y,
   VisBuffer* pAveBuff = aveList.front( );
   IPosition ip = pAveBuff->visCube().shape();
 
-  Int nBuff = aveList.size( ); // nAveTime
-  Int nRow = ip(2);
+  int nBuff = aveList.size( ); // nAveTime
+  int nRow = ip(2);
 #if LOG2
-  Int nChan = ip(1); // nAveChan
-  Int nPol = ip(0); // nAvePol
+  int nChan = ip(1); // nAveChan
+  int nPol = ip(0); // nAvePol
  
   cout << "getXY nBuff=" << nBuff << " nPol=" << nPol 
        << " nChan=" << nChan << " nRow=" << nRow
        << " len=" << nChan * nRow << endl;
 #endif
-  Int len = nBuff * nRow * nAveChan;
+  int len = nBuff * nRow * nAveChan;
 
   x.resize(len);
   y.resize(len);
@@ -1321,7 +1321,7 @@ void MsAverager::getXY(Vector<Double>& x, casacore::Vector<Double>& y,
   for ( auto pb : aveList ) {
      if (pb != 0) {
         for (int row = 0; row < nRow; row++) {
-           for (Int chn = 0; chn < nAveChan; chn++) {
+           for (int chn = 0; chn < nAveChan; chn++) {
               Complex xxx = pb->visCube()(pol, chn, row);  
               y(i) = xxx.real();
               x(i) = pb->time()(row);  
@@ -1335,12 +1335,12 @@ void MsAverager::getXY(Vector<Double>& x, casacore::Vector<Double>& y,
 
 }
 
-void MsAverager::initAveBuffer(Double bufTime, 
-                               VisBuffer& aveBuff, Int /*nAnt*/, Int nChan)
+void MsAverager::initAveBuffer(double bufTime, 
+                               VisBuffer& aveBuff, int /*nAnt*/, int nChan)
 {
 
   
-  Int nRowAdd = baselineRow ();
+  int nRowAdd = baselineRow ();
   //Int nRowAdd = baselineRow (nAnt, nAnt - 1, nAnt - 1) + 1;
   aveBuff.nRow();
   aveBuff.nRow() = nRowAdd;
@@ -1353,7 +1353,7 @@ void MsAverager::initAveBuffer(Double bufTime,
        << endl;
 #endif
 
-  Int nRow = aveBuff.nRow();
+  int nRow = aveBuff.nRow();
   aveBuff.antenna1().resize(nRow);
   aveBuff.antenna2().resize(nRow);
   aveBuff.time().resize(nRow);
@@ -1372,7 +1372,7 @@ void MsAverager::initAveBuffer(Double bufTime,
   //aveBuff.feed2().resize(nRow);
   aveBuff.sigma().resize(nRow);
 
-  Int row = 0;
+  int row = 0;
   //for (Int ant1 = 0; ant1 < nAnt; ant1++) {
   //  for (Int ant2 = ant1; ant2 < nAnt; ant2++) {
   //    aveBuff.antenna1()(row) = ant1;
@@ -1394,8 +1394,8 @@ void MsAverager::initAveBuffer(Double bufTime,
     //  aveBuff.visibility()(chn, row) = CStokesVector();
     //  aveBuff.flag()(chn, row) = true;
     //};
-    for (Int pol = 0; pol < nAvePol; pol++) {
-       for (Int chn = 0; chn < nChan; chn++) {
+    for (int pol = 0; pol < nAvePol; pol++) {
+       for (int chn = 0; chn < nChan; chn++) {
          aveBuff.flagCube()(pol, chn, row) = !aveFlag;
          aveBuff.visCube()(pol, chn, row) = 0;
          aveBuff.weightCube()(pol, chn, row) = 0.;

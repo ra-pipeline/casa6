@@ -35,12 +35,12 @@ namespace casa
 {
   namespace CFDefs { //# NAMESPACE CASA - BEGIN
     typedef casacore::Array<casacore::Complex> CFType ;
-    typedef casacore::Array<casacore::Double> CFTypeReal ;
+    typedef casacore::Array<double> CFTypeReal ;
     enum CACHETYPE {NOTCACHED=0,DISKCACHE, MEMCACHE};
     enum CFARRAYSHAPE {NXPOS=0,NYPOS,NWPOS,NPOLPOS,NBASEPOS,CFNDIM};
-    typedef casacore::RigidVector<casacore::Int,2> MuellerElementType ;
-    typedef casacore::Matrix<casacore::Int> MuellerMatrixType ;
-    typedef casacore::Vector<casacore::Vector<casacore::Int> > PolMapType;
+    typedef casacore::RigidVector<int,2> MuellerElementType ;
+    typedef casacore::Matrix<int> MuellerMatrixType ;
+    typedef casacore::Vector<casacore::Vector<int> > PolMapType;
 
     enum CFCDirType {USERDIR=0, WORKDIR};
 

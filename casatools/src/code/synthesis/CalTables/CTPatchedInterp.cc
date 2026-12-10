@@ -36,10 +36,10 @@
 
 #define CTPATCHEDINTERPVERB false
 
-#define NEAREST InterpolateArray1D<Double,Float>::nearestNeighbour
-#define LINEAR InterpolateArray1D<Double,Float>::linear
-#define CUBIC InterpolateArray1D<Double,Float>::cubic
-#define SPLINE InterpolateArray1D<Double,Float>::spline
+#define NEAREST InterpolateArray1D<double,float>::nearestNeighbour
+#define LINEAR InterpolateArray1D<double,float>::linear
+#define CUBIC InterpolateArray1D<double,float>::cubic
+#define SPLINE InterpolateArray1D<double,float>::spline
 
 #include <casacore/ms/MSOper/MSMetaData.h>
 #include <synthesis/MeasurementComponents/MSMetaInfoForCal.h>
@@ -52,12 +52,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // Ctor
 CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 				 VisCalEnum::MatrixType mtype,
-				 Int nPar,
+				 int nPar,
 				 const String& timetype,
 				 const String& freqtype,
 				 const String& fieldtype,
-				 Vector<Int> spwmap,
-				 Vector<Int> fldmap,
+				 Vector<int> spwmap,
+				 Vector<int> fldmap,
 				 const CTTIFactoryPtr cttifactoryptr) :
   ct_(ct),
   ctname_(),
@@ -141,15 +141,15 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
   CTSpWindowColumns ctspw(ct_.spectralWindow());
   ctspw.numChan().getColumn(nChanIn_);
   freqIn_.resize(nCTSpw_);
-  for (uInt iCTspw=0;iCTspw<ctspw.nrow();++iCTspw) {
+  for (unsigned int iCTspw=0;iCTspw<ctspw.nrow();++iCTspw) {
     ctspw.chanFreq().get(iCTspw,freqIn_(iCTspw),true);
     if (relativeFreq_) {
-      Vector<Double>& fIn(freqIn_(iCTspw));
+      Vector<double>& fIn(freqIn_(iCTspw));
       fIn-=mean(fIn); //  assume mean freq is center, and apply offset
       // Flip LSB
       if (fIn.nelements()>1 && fIn(0)>fIn(1)) {
 	//cout << " spw=" << iCTspw << " LSB!" << endl;
-	fIn*=Double(-1.0);
+	fIn*=double(-1.0);
       }
     }
     //cout << " freqIn_(" << iCTspw << ")=" << freqIn_(iCTspw) << endl;
@@ -168,14 +168,14 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
   // Manage 'byObs_' carefully
   if (byObs_) {
 
-    Int nMSObs=ct_.observation().nrow(); // assume CT shapes for MS shapes
-    Int nCTObs=ct_.observation().nrow();
+    int nMSObs=ct_.observation().nrow(); // assume CT shapes for MS shapes
+    int nCTObs=ct_.observation().nrow();
 
     // Count _available_ obsids in caltable
     ROCTMainColumns ctmc(ct_);
-    Vector<Int> obsid;
+    Vector<int> obsid;
     ctmc.obsId().getColumn(obsid);
-    Int nctobsavail=genSort(obsid,Sort::Ascending,
+    int nctobsavail=genSort(obsid,Sort::Ascending,
 			    (Sort::QuickSort | Sort::NoDuplicates));
 
 
@@ -219,8 +219,8 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 
     // Count _availale_ scan numbers in caltable
     ROCTMainColumns ctmc(ct_);
-    Vector<Int> scan;
-    Int minScan, maxScan;
+    Vector<int> scan;
+    int minScan, maxScan;
     ctmc.scanNo().getColumn(scan);
     minMax(minScan, maxScan, scan);
     if (minScan == -1) {
@@ -276,13 +276,13 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 
 CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 				 VisCalEnum::MatrixType mtype,
-				 Int nPar,
+				 int nPar,
 				 const String& timetype,
 				 const String& freqtype,
 				 const String& fieldtype,
 				 const MeasurementSet& ms,
                  const MSMetaInfoForCal& msmc,
-				 Vector<Int> spwmap,
+				 Vector<int> spwmap,
 				 const CTTIFactoryPtr cttifactoryptr) :
   ct_(ct),
   ctname_(),
@@ -368,15 +368,15 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
   CTSpWindowColumns ctspw(ct_.spectralWindow());
   ctspw.numChan().getColumn(nChanIn_);
   freqIn_.resize(nCTSpw_);
-  for (uInt iCTspw=0;iCTspw<ctspw.nrow();++iCTspw) {
+  for (unsigned int iCTspw=0;iCTspw<ctspw.nrow();++iCTspw) {
     ctspw.chanFreq().get(iCTspw,freqIn_(iCTspw),true);
     if (relativeFreq_) {
-      Vector<Double>& fIn(freqIn_(iCTspw));
+      Vector<double>& fIn(freqIn_(iCTspw));
       fIn-=mean(fIn); //  assume mean freq is center, and apply offset
       // Flip LSB
       if (fIn.nelements()>1 && fIn(0)>fIn(1)) {
 	//cout << " spw=" << iCTspw << " LSB!" << endl;
-	fIn*=Double(-1.0);
+	fIn*=double(-1.0);
       }
     }
     //cout << " freqIn_(" << iCTspw << ")=" << freqIn_(iCTspw) << endl;
@@ -394,14 +394,14 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
     
   // Manage 'byObs_' carefully
   if (byObs_) {
-    Int nMSObs=ms.observation().nrow();
-    Int nCTObs=ct_.observation().nrow();
+    int nMSObs=ms.observation().nrow();
+    int nCTObs=ct_.observation().nrow();
 
     // Count _available_ obsids in caltable
     ROCTMainColumns ctmc(ct_);
-    Vector<Int> obsid;
+    Vector<int> obsid;
     ctmc.obsId().getColumn(obsid);
-    Int nctobsavail=genSort(obsid,Sort::Ascending,
+    int nctobsavail=genSort(obsid,Sort::Ascending,
 			    (Sort::QuickSort | Sort::NoDuplicates));
 
 
@@ -444,8 +444,8 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 
     // Count _availale_ scan numbers in caltable
     ROCTMainColumns ctmc(ct_);
-    Vector<Int> scan;
-    Int minScan, maxScan;
+    Vector<int> scan;
+    int minScan, maxScan;
     ctmc.scanNo().getColumn(scan);
     minMax(minScan, maxScan, scan);
     if (minScan == -1) {
@@ -455,7 +455,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 	  << "; ignoring 'perscan' interpolation.";
       log << msg.str() << LogIO::WARN;
     } else {
-      std::set<Int> scanNumbers = msmc.msmd().getScanNumbers(0,0);
+      std::set<int> scanNumbers = msmc.msmd().getScanNumbers(0,0);
       nCTTimeSeg_=maxScan+1;
       nMSTimeSeg_=*scanNumbers.rbegin()+1;
 
@@ -500,12 +500,12 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 
 CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 				 VisCalEnum::MatrixType mtype,
-				 Int nPar,
+				 int nPar,
 				 const String& timetype,
 				 const String& freqtype,
 				 const String& fieldtype,
 				 const MSColumns& mscol,
-				 Vector<Int> spwmap,
+				 Vector<int> spwmap,
 				 const CTTIFactoryPtr cttifactoryptr) :
   ct_(ct),
   ctname_(),
@@ -585,15 +585,15 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
   CTSpWindowColumns ctspw(ct_.spectralWindow());
   ctspw.numChan().getColumn(nChanIn_);
   freqIn_.resize(nCTSpw_);
-  for (uInt iCTspw=0;iCTspw<ctspw.nrow();++iCTspw) {
+  for (unsigned int iCTspw=0;iCTspw<ctspw.nrow();++iCTspw) {
     ctspw.chanFreq().get(iCTspw,freqIn_(iCTspw),true);
     if (relativeFreq_) {
-      Vector<Double>& fIn(freqIn_(iCTspw));
+      Vector<double>& fIn(freqIn_(iCTspw));
       fIn-=mean(fIn); //  assume mean freq is center, and apply offset
       // Flip LSB
       if (fIn.nelements()>1 && fIn(0)>fIn(1)) {
 	//cout << " spw=" << iCTspw << " LSB!" << endl;
-	fIn*=Double(-1.0);
+	fIn*=double(-1.0);
       }
     }
     //    cout << " freqIn_(" << iCTspw << ")=" << freqIn_(iCTspw) << endl;
@@ -638,12 +638,12 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
     
 CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
                  VisCalEnum::MatrixType mtype,
-                 Int nPar,
+                 int nPar,
                  const String& timetype,
                  const String& freqtype,
                  const String& fieldtype,
                  const MeasurementSet& ms,
-                 Vector<Int> spwmap,
+                 Vector<int> spwmap,
                  const CTTIFactoryPtr cttifactoryptr) :
   ct_(ct),
   ctname_(),
@@ -729,15 +729,15 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
     CTSpWindowColumns ctspw(ct_.spectralWindow());
     ctspw.numChan().getColumn(nChanIn_);
     freqIn_.resize(nCTSpw_);
-    for (uInt iCTspw=0;iCTspw<ctspw.nrow();++iCTspw) {
+    for (unsigned int iCTspw=0;iCTspw<ctspw.nrow();++iCTspw) {
         ctspw.chanFreq().get(iCTspw,freqIn_(iCTspw),true);
         if (relativeFreq_) {
-            Vector<Double>& fIn(freqIn_(iCTspw));
+            Vector<double>& fIn(freqIn_(iCTspw));
             fIn-=mean(fIn); //  assume mean freq is center, and apply offset
             // Flip LSB
             if (fIn.nelements()>1 && fIn(0)>fIn(1)) {
                 //cout << " spw=" << iCTspw << " LSB!" << endl;
-                fIn*=Double(-1.0);
+                fIn*=double(-1.0);
             }
         }
         //cout << " freqIn_(" << iCTspw << ")=" << freqIn_(iCTspw) << endl;
@@ -745,14 +745,14 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
     
     // Manage 'byObs_' carefully
     if (byObs_) {
-        Int nMSObs=ms.observation().nrow();
-        Int nCTObs=ct_.observation().nrow();
+        int nMSObs=ms.observation().nrow();
+        int nCTObs=ct_.observation().nrow();
         
         // Count _available_ obsids in caltable
         ROCTMainColumns ctmc(ct_);
-        Vector<Int> obsid;
+        Vector<int> obsid;
         ctmc.obsId().getColumn(obsid);
-        Int nctobsavail=genSort(obsid,Sort::Ascending,
+        int nctobsavail=genSort(obsid,Sort::Ascending,
                                 (Sort::QuickSort | Sort::NoDuplicates));
         
         
@@ -831,10 +831,10 @@ CTPatchedInterp::~CTPatchedInterp() {
 
   {  
     IPosition sh(tI_.shape());
-    for (Int l=0;l<sh(3);++l)
-      for (Int k=0;k<sh(2);++k)
-	for (Int j=0;j<sh(1);++j)
-	  for (Int i=0;i<sh(0);++i) {
+    for (int l=0;l<sh(3);++l)
+      for (int k=0;k<sh(2);++k)
+	for (int j=0;j<sh(1);++j)
+	  for (int i=0;i<sh(0);++i) {
 	    IPosition ip(4,i,j,k,l);
 	    if (tIdel_(ip))
 	      delete tI_(ip);
@@ -843,10 +843,10 @@ CTPatchedInterp::~CTPatchedInterp() {
   }
   {
     IPosition sh(ctSlices_.shape());
-    for (Int l=0;l<sh(3);++l)
-      for (Int k=0;k<sh(2);++k)
-	for (Int j=0;j<sh(1);++j)
-	  for (Int i=0;i<sh(0);++i) {
+    for (int l=0;l<sh(3);++l)
+      for (int k=0;k<sh(2);++k)
+	for (int j=0;j<sh(1);++j)
+	  for (int i=0;i<sh(0);++i) {
 	    IPosition ip(4,i,j,k,l);
 	    if (ctSlices_(ip)) 
 	      delete ctSlices_(ip);
@@ -855,16 +855,16 @@ CTPatchedInterp::~CTPatchedInterp() {
   }
 }
 
-Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, Double time, Double freq) {
+bool CTPatchedInterp::interpolate(int msobs, int msscan, int msfld, int msspw, double time, double freq) {
 
   if (CTPATCHEDINTERPVERB) cout << "CTPatchedInterp::interpolate(...)" << endl;
 
-  Bool newcal(false);
-  Int scanOrObsInt=thisTimeSeg(msobs,msscan);
+  bool newcal(false);
+  int scanOrObsInt=thisTimeSeg(msobs,msscan);
   IPosition ip(4,0,msspw,msfld,scanOrObsInt);
 
   // Loop over _output_ elements
-  for (Int iMSElem=0;iMSElem<nMSElem_;++iMSElem) {
+  for (int iMSElem=0;iMSElem<nMSElem_;++iMSElem) {
     // Call fully _patched_ time-interpolator, keeping track of 'newness'
     //  fills timeResult_/timeResFlag_ implicitly
     ip(0)=iMSElem;
@@ -901,7 +901,7 @@ Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, D
   resFlag_(msspw,msfld,scanOrObsInt).reference(timeResFlag_(msspw,msfld,scanOrObsInt));
 
   // Detect if obs or fld changed, and cal is obs- or fld-dep
-  Bool diffobsfld(false);
+  bool diffobsfld(false);
   diffobsfld|=(byField_ && msfld!=lastFld_(msspw));   // field-dep, and field changed
   diffobsfld|=(byObs_ && msobs!=lastObs_(msspw));     // obs-dep, and obs changed
   diffobsfld|=(byScan_ && msscan!=lastScan_(msspw));  // scan-dep, and scan changed
@@ -915,18 +915,18 @@ Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, D
   return newcal;
 }
 
-Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, Double time, const Vector<Double>& freq) {
+bool CTPatchedInterp::interpolate(int msobs, int msscan, int msfld, int msspw, double time, const Vector<double>& freq) {
 
   if (CTPATCHEDINTERPVERB) cout << "CTPatchedInterp::interpolate(...,freq)" << endl;
 
   // obsid non-degenerate only if byObs_
 
   // The number of requested channels
-  uInt nMSChan=freq.nelements();
+  unsigned int nMSChan=freq.nelements();
 
   // Ensure freq result Array is properly sized
   if (freqResult_(msspw,msfld,thisTimeSeg(msobs,msscan)).nelements()==0) {
-     Int thisAltFld=altFld_(msfld);
+     int thisAltFld=altFld_(msfld);
      if (freqResult_(msspw,thisAltFld,thisTimeSeg(msobs,msscan)).nelements()==0) {
        freqResult_(msspw,thisAltFld,thisTimeSeg(msobs,msscan)).resize(nFPar_,nMSChan,nMSElem_);
        freqResFlag_(msspw,thisAltFld,thisTimeSeg(msobs,msscan)).resize(nPar_,nMSChan,nMSElem_);
@@ -954,7 +954,7 @@ Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, D
     // (e.g., use of too large a freq solint).
     
     // Check freq sampling adequate for specified freq interpolation
-    Int nSolChan=timeResult_(msspw,msfld,thisTimeSeg(msobs,msscan)).shape()(1);
+    int nSolChan=timeResult_(msspw,msfld,thisTimeSeg(msobs,msscan)).shape()(1);
     LogIO log;
     std::ostringstream msg;
 
@@ -1017,12 +1017,12 @@ Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, D
   // Use the msspw-specific one!
   freqInterpMethod_=freqInterpMethodVec_(msspw);
 
-  Bool newcal(false);
-  Int scanOrObsInt=thisTimeSeg(msobs,msscan);
+  bool newcal(false);
+  int scanOrObsInt=thisTimeSeg(msobs,msscan);
   IPosition ip(4,0,msspw,msfld,scanOrObsInt);
 
   // Loop over _output_ antennas
-  for (Int iMSElem=0;iMSElem<nMSElem_;++iMSElem) {
+  for (int iMSElem=0;iMSElem<nMSElem_;++iMSElem) {
     // Call time interpolation calculation; resample in freq if new
     //   (fills timeResult_/timeResFlag_ implicitly)
     ip(0)=iMSElem;
@@ -1051,10 +1051,10 @@ Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, D
       
       if (tI_(ip)->interpolate(time)) { 
 	// Resample in frequency
-	Matrix<Float> fR(freqResult_(msspw,msfld,scanOrObsInt).xyPlane(iMSElem));
-	Matrix<Bool> fRflg(freqResFlag_(msspw,msfld,scanOrObsInt).xyPlane(iMSElem));
-	Matrix<Float> tR(timeResult_(msspw,msfld,scanOrObsInt).xyPlane(iMSElem));
-	Matrix<Bool> tRflg(timeResFlag_(msspw,msfld,scanOrObsInt).xyPlane(iMSElem));
+	Matrix<float> fR(freqResult_(msspw,msfld,scanOrObsInt).xyPlane(iMSElem));
+	Matrix<bool> fRflg(freqResFlag_(msspw,msfld,scanOrObsInt).xyPlane(iMSElem));
+	Matrix<float> tR(timeResult_(msspw,msfld,scanOrObsInt).xyPlane(iMSElem));
+	Matrix<bool> tRflg(timeResFlag_(msspw,msfld,scanOrObsInt).xyPlane(iMSElem));
 	resampleInFreq(fR,fRflg,freq,tR,tRflg,freqIn_(spwMap_(msspw)));
 	
 	// Calibration is new
@@ -1068,7 +1068,7 @@ Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, D
   resFlag_(msspw,msfld,scanOrObsInt).reference(freqResFlag_(msspw,msfld,scanOrObsInt));
 
   // Detect if obs or fld changed, and cal is obs- or fld-dep
-  Bool diffobsfld(false);
+  bool diffobsfld(false);
   diffobsfld|=(byField_ && msfld!=lastFld_(msspw));   // field-dep, and field changed
   diffobsfld|=(byObs_ && msobs!=lastObs_(msspw));     // obs-dep, and obs changed
   diffobsfld|=(byScan_ && msscan!=lastScan_(msspw));  // scan-dep, and scan changed
@@ -1100,18 +1100,18 @@ Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, D
 }
 
 // spwOK info for users
-Bool CTPatchedInterp::spwOK(Int spw) const {
+bool CTPatchedInterp::spwOK(int spw) const {
 
-  if (spw<Int(spwMap_.nelements()))
+  if (spw<int(spwMap_.nelements()))
     return this->spwInOK(spwMap_(spw));
 
   // Something wrong...
   return false;
 
 }
-Bool CTPatchedInterp::spwInOK(Int spw) const {
+bool CTPatchedInterp::spwInOK(int spw) const {
 
-  if (spw<Int(spwInOK_.nelements()))
+  if (spw<int(spwInOK_.nelements()))
     return spwInOK_(spw);
 
   // Something wrong
@@ -1176,9 +1176,9 @@ void CTPatchedInterp::sliceTable() {
   // Set up iterator
   //  TBD: handle baseline-based case!
   Block<String> sortcol;
-  Int addobs( (byObs_ ? 1 : 0) ); // slicing by obs?
-  Int addscan( (byScan_ ? 1 : 0) ); // slicing by scan?
-  Int addfld( (byField_ ? 1 : 0) ); // slicing by field?
+  int addobs( (byObs_ ? 1 : 0) ); // slicing by obs?
+  int addscan( (byScan_ ? 1 : 0) ); // slicing by scan?
+  int addfld( (byField_ ? 1 : 0) ); // slicing by field?
 
   switch(mtype_) {
   case VisCalEnum::GLOBAL: {
@@ -1192,9 +1192,9 @@ void CTPatchedInterp::sliceTable() {
     sortcol[0+addobs+addscan+addfld]="SPECTRAL_WINDOW_ID";
     ROCTIter ctiter(ct_,sortcol);
     while (!ctiter.pastEnd()) {
-      Int ispw=ctiter.thisSpw();
-      Int ifld = (byField_ ? ctiter.thisField() : 0); // use 0 if not slicing by field
-      Int iobs = (byObs_ ? ctiter.thisObs() : 0); // use 0 if not slicing by obs
+      int ispw=ctiter.thisSpw();
+      int ifld = (byField_ ? ctiter.thisField() : 0); // use 0 if not slicing by field
+      int iobs = (byObs_ ? ctiter.thisObs() : 0); // use 0 if not slicing by obs
       iobs = (byScan_ ? ctiter.thisScan() : iobs); // XXX perscan overrides perobs?
       IPosition ip(4,0,ispw,ifld,iobs);
       ctSlices_(ip)= new NewCalTable(ctiter.table());
@@ -1213,12 +1213,12 @@ void CTPatchedInterp::sliceTable() {
     sortcol[2+addobs+addscan+addfld]="ANTENNA2";
     ROCTIter ctiter(ct_,sortcol);
     while (!ctiter.pastEnd()) {
-      Int ispw=ctiter.thisSpw();
-      Int iant1=ctiter.thisAntenna1();
-      Int iant2=ctiter.thisAntenna2();
-      Int ibln=blnidx(iant1,iant2,nCTAnt_);
-      Int ifld = (byField_ ? ctiter.thisField() : 0); // use 0 if not slicing by field
-      Int iobs = (byObs_ ? ctiter.thisObs() : 0); // use 0 if not slicing by obs
+      int ispw=ctiter.thisSpw();
+      int iant1=ctiter.thisAntenna1();
+      int iant2=ctiter.thisAntenna2();
+      int ibln=blnidx(iant1,iant2,nCTAnt_);
+      int ifld = (byField_ ? ctiter.thisField() : 0); // use 0 if not slicing by field
+      int iobs = (byObs_ ? ctiter.thisObs() : 0); // use 0 if not slicing by obs
       iobs = (byScan_ ? ctiter.thisScan() : iobs); // XXX perscan overrides perobs?
       IPosition ip(4,ibln,ispw,ifld,iobs);
       ctSlices_(ip)=new NewCalTable(ctiter.table());
@@ -1236,10 +1236,10 @@ void CTPatchedInterp::sliceTable() {
     sortcol[1+addobs+addscan+addfld]="ANTENNA1";
     ROCTIter ctiter(ct_,sortcol);
     while (!ctiter.pastEnd()) {
-      Int ispw=ctiter.thisSpw();
-      Int iant=ctiter.thisAntenna1();
-      Int ifld = (byField_ ? ctiter.thisField() : 0); // use 0 if not slicing by field
-      Int iobs = (byObs_ ? ctiter.thisObs() : 0); // use 0 if not slicing by obs
+      int ispw=ctiter.thisSpw();
+      int iant=ctiter.thisAntenna1();
+      int ifld = (byField_ ? ctiter.thisField() : 0); // use 0 if not slicing by field
+      int iobs = (byObs_ ? ctiter.thisObs() : 0); // use 0 if not slicing by obs
       iobs = (byScan_ ? ctiter.thisScan() : iobs); // XXX perscan overrides perobs?
       IPosition ip(4,iant,ispw,ifld,iobs);
       ctSlices_(ip)= new NewCalTable(ctiter.table());
@@ -1270,19 +1270,19 @@ void CTPatchedInterp::makeInterpolators() {
   tIMissingLogged_.resize(tIsize);
   tIMissingLogged_.set(false);
 
-  Bool reportBadSpw(false);
-  for (Int iMSTimeSeg=0;iMSTimeSeg<nMSTimeSeg_;++iMSTimeSeg) {
-  for (Int iMSFld=0;iMSFld<nMSFld_;++iMSFld) {
+  bool reportBadSpw(false);
+  for (int iMSTimeSeg=0;iMSTimeSeg<nMSTimeSeg_;++iMSTimeSeg) {
+  for (int iMSFld=0;iMSFld<nMSFld_;++iMSFld) {
 
     if (altFld_(iMSFld)==iMSFld) {  // i.e., this field has its own solutions
 
       //      cout << "Making  interpolators for        " << iMSFld << " (mapped from " << fldMap_(iMSFld) << ")" << endl;
 
-      std::set<uInt> spws;
+      std::set<unsigned int> spws;
       if (msmc_)
 	spws = msmc_->msmd().getSpwsForField(iMSFld);
 
-      for (Int iMSSpw=0;iMSSpw<nMSSpw_;++iMSSpw) { 
+      for (int iMSSpw=0;iMSSpw<nMSSpw_;++iMSSpw) { 
 	
 	// Only if the required CT spw is available
 	//  (spwmap applied in spwOK method)
@@ -1294,12 +1294,12 @@ void CTPatchedInterp::makeInterpolators() {
 	    timeResFlag_(iMSSpw,iMSFld,iMSTimeSeg).resize(nPar_,nChanIn_(spwMap_(iMSSpw)),nMSElem_);
 	    timeResFlag_(iMSSpw,iMSFld,iMSTimeSeg).set(true);
 	  }
-	  for (Int iMSElem=0;iMSElem<nMSElem_;++iMSElem) {
+	  for (int iMSElem=0;iMSElem<nMSElem_;++iMSElem) {
 	    // Realize the mapping 
 	    IPosition ictip(4,elemMap_(iMSElem),spwMap_(iMSSpw),fldMap_(iMSFld),iMSTimeSeg);
 	    IPosition tIip(4,iMSElem,iMSSpw,iMSFld,iMSTimeSeg);
-	    Matrix<Float> tR(timeResult_(iMSSpw,iMSFld,iMSTimeSeg).xyPlane(iMSElem));
-	    Matrix<Bool> tRf(timeResFlag_(iMSSpw,iMSFld,iMSTimeSeg).xyPlane(iMSElem));
+	    Matrix<float> tR(timeResult_(iMSSpw,iMSFld,iMSTimeSeg).xyPlane(iMSElem));
+	    Matrix<bool> tRf(timeResFlag_(iMSSpw,iMSFld,iMSTimeSeg).xyPlane(iMSElem));
 
 	    // If the ct slice exists, set up an interpolator
 	    if (ictip(0) >= 0 && ictip(0) < nCTElem_ &&
@@ -1328,14 +1328,14 @@ void CTPatchedInterp::makeInterpolators() {
     } // not re-using
     else {  // re-using
       // Point to an existing interpolator group
-      Int thisAltFld=altFld_(iMSFld);
+      int thisAltFld=altFld_(iMSFld);
 
       //      cout << "Reusing interpolators from " << thisAltFld << " for " << iMSFld << " (mapped to   " << fldMap_(iMSFld) << ")" << endl;
 
-      for (Int iMSSpw=0;iMSSpw<nMSSpw_;++iMSSpw) { 
+      for (int iMSSpw=0;iMSSpw<nMSSpw_;++iMSSpw) { 
 	timeResult_(iMSSpw,iMSFld,iMSTimeSeg).reference(timeResult_(iMSSpw,thisAltFld,iMSTimeSeg));
 	timeResFlag_(iMSSpw,iMSFld,iMSTimeSeg).reference(timeResFlag_(iMSSpw,thisAltFld,iMSTimeSeg));
-	for (Int iMSElem=0;iMSElem<nMSElem_;++iMSElem) {
+	for (int iMSElem=0;iMSElem<nMSElem_;++iMSElem) {
 	  IPosition tIip0(4,iMSElem,iMSSpw,iMSFld,iMSTimeSeg),tIip1(4,iMSElem,iMSSpw,thisAltFld,iMSTimeSeg);
 	  tI_(tIip0)=tI_(tIip1);
 	  //	  if (!tI_(tIip0) && iMSElem==0)  cout << "ouch---------------------" << "iMSTimeSeg="<<iMSTimeSeg<<" iMSFld="<<iMSFld<<" spw="<< iMSSpw << " ant="<<iMSElem<< endl;
@@ -1348,7 +1348,7 @@ void CTPatchedInterp::makeInterpolators() {
 
   if (reportBadSpw) {
     cout << "The following MS spws have no corresponding cal spws in " << ctname_ << ": ";
-    for (Int iMSSpw=0;iMSSpw<nMSSpw_;++iMSSpw)
+    for (int iMSSpw=0;iMSSpw<nMSSpw_;++iMSSpw)
       //  (spwmap applied in spwOK method)
       if (!this->spwOK(iMSSpw)) cout << iMSSpw << " ";
     cout << endl;
@@ -1374,9 +1374,9 @@ void CTPatchedInterp::setFldMap(const MSFieldColumns& fcol) {
    ROCTColumns ctcol(ct_);
 
    // Discern _available_ fields in the CT
-   Vector<Int> ctFlds;
+   Vector<int> ctFlds;
    ctcol.fieldId().getColumn(ctFlds);
-   Int nAvFlds=genSort(ctFlds,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
+   int nAvFlds=genSort(ctFlds,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
    ctFlds.resize(nAvFlds,true);
 
    //cout << "nAvFlds = " << nAvFlds << endl;
@@ -1384,22 +1384,22 @@ void CTPatchedInterp::setFldMap(const MSFieldColumns& fcol) {
 
    // If only one CT field, just use it
 
-   Vector<Double> fseps(0);
+   Vector<double> fseps(0);
    if (nAvFlds==1) 
      fldMap_.set(ctFlds(0));
    else {
      // For each MS field, find the nearest available CT field 
-     Int nMSFlds=fcol.nrow();
+     int nMSFlds=fcol.nrow();
      fseps.resize(nMSFlds);
      fseps.set(0.0);
      MDirection msdir,ctdir;
-     Vector<Double> sep(nAvFlds);
+     Vector<double> sep(nAvFlds);
      IPosition ipos(1,0);  // get the first direction stored (no poly yet)
-     for (Int iMSFld=0;iMSFld<nMSFlds;++iMSFld) {
+     for (int iMSFld=0;iMSFld<nMSFlds;++iMSFld) {
        msdir=fcol.phaseDirMeas(iMSFld);
        //cout << iMSFld << ":" << msdir.getValue() << endl;
        sep.set(DBL_MAX);
-       for (Int iCTFld=0;iCTFld<nAvFlds;++iCTFld) {
+       for (int iCTFld=0;iCTFld<nAvFlds;++iCTFld) {
 	 // Get cal field direction, converted to ms field frame
 	 ctdir=ctcol.field().phaseDirMeas(ctFlds(iCTFld));
 	 MDirection::Convert(ctdir,msdir.getRef());
@@ -1407,8 +1407,8 @@ void CTPatchedInterp::setFldMap(const MSFieldColumns& fcol) {
 	 sep(iCTFld)=ctdir.getValue().separation(msdir.getValue());
        }
        // Sort separations
-       Vector<uInt> ord;
-       Int nsep=genSort(ord,sep,Sort::Ascending,(Sort::QuickSort | Sort::Ascending));
+       Vector<unsigned int> ord;
+       int nsep=genSort(ord,sep,Sort::Ascending,(Sort::QuickSort | Sort::Ascending));
 
        /*
        cout << "    ord=" << ord << endl;
@@ -1437,12 +1437,12 @@ void CTPatchedInterp::setFldMap(const MSFieldColumns& fcol) {
    //   cout << ct_.tableName() << ": fldMap_ = " << fldMap_ << endl;
 }   
 
-void CTPatchedInterp::setFldMap(Vector<Int>& fldmap) {
+void CTPatchedInterp::setFldMap(Vector<int>& fldmap) {
 
   // Set the default spwmap first, then we'll ammend it
   setDefFldMap();
 
-  Int nfld=fldmap.nelements();
+  int nfld=fldmap.nelements();
 
   // Must specify no more than needed, but at least one
   AlwaysAssert(nfld>0,AipsError);
@@ -1450,12 +1450,12 @@ void CTPatchedInterp::setFldMap(Vector<Int>& fldmap) {
 
   // Discern _available_ fields in the CT
   ROCTColumns ctcol(ct_);
-  Vector<Int> ctFlds;
+  Vector<int> ctFlds;
   ctcol.fieldId().getColumn(ctFlds);
-  Int nAvFlds=genSort(ctFlds,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
+  int nAvFlds=genSort(ctFlds,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
   ctFlds.resize(nAvFlds,true);
   
-  for (Int i=0;i<nfld;++i) {
+  for (int i=0;i<nfld;++i) {
     if (!anyEQ(ctFlds,fldmap(i)))
       throw(AipsError("Specified fldmap contains an unavailable field: "+String(1, fldmap(i))));
     else
@@ -1480,9 +1480,9 @@ void CTPatchedInterp::setFldMap(Vector<Int>& fldmap) {
 void CTPatchedInterp::calcAltFld() {
 
   altFld_.resize(nMSFld_);
-  for (Int iMSFld=0;iMSFld<nMSFld_;++iMSFld) {
+  for (int iMSFld=0;iMSFld<nMSFld_;++iMSFld) {
      altFld_(iMSFld)=iMSFld;  // nominally
-     for (Int ifld=0;ifld<iMSFld;++ifld) 
+     for (int ifld=0;ifld<iMSFld;++ifld) 
        if (fldMap_(ifld)==fldMap_(iMSFld))
          //altFld_(iMSFld)=ifld;  
 	 altFld_(iMSFld)=altFld_(ifld);
@@ -1496,12 +1496,12 @@ void CTPatchedInterp::calcAltFld() {
 
 
 
-void CTPatchedInterp::setSpwMap(Vector<Int>& spwmap) {
+void CTPatchedInterp::setSpwMap(Vector<int>& spwmap) {
 
   // Set the default spwmap first, then we'll ammend it
   setDefSpwMap();
 
-  Int nspec=spwmap.nelements();
+  int nspec=spwmap.nelements();
 
   // Do nothing, if nothing specified (and rely on default)
   if (nspec==0) return;
@@ -1511,13 +1511,13 @@ void CTPatchedInterp::setSpwMap(Vector<Int>& spwmap) {
 
 
   // Alert user if too many spws specified
-  if (spwmap.nelements()>uInt(nMSSpw_))
+  if (spwmap.nelements()>static_cast<unsigned int>(nMSSpw_))
     throw(AipsError("Specified spwmap has more elements ("+casacore::ValueToString(spwmap.nelements())+") than the number of spectral windows in the MS ("+casacore::ValueToString(nMSSpw_)+")."));
     
   // Handle auto-fanout
   if (spwmap(0)==-999) {
     // Use first OK spw for all MS spws
-    Int gspw(0);
+    int gspw(0);
     while (!spwInOK(gspw)) ++gspw;
     spwMap_.set(gspw);
   }
@@ -1550,8 +1550,8 @@ void CTPatchedInterp::setSpwMap(Vector<Int>& spwmap) {
 
 
 // Resample in frequency
-void CTPatchedInterp::resampleInFreq(Matrix<Float>& fres,Matrix<Bool>& fflg,const Vector<Double>& fout,
-				     Matrix<Float>& tres,Matrix<Bool>& tflg,const Vector<Double>& fin) {
+void CTPatchedInterp::resampleInFreq(Matrix<float>& fres,Matrix<bool>& fflg,const Vector<double>& fout,
+				     Matrix<float>& tres,Matrix<bool>& tflg,const Vector<double>& fin) {
 
   if (CTPATCHEDINTERPVERB) cout << "  CTPatchedInterp::resampleInFreq(...)" << endl;
 
@@ -1562,22 +1562,22 @@ void CTPatchedInterp::resampleInFreq(Matrix<Float>& fres,Matrix<Bool>& fflg,cons
   }
 
 
-  Int flparmod=nFPar_/nPar_;    // for indexing the flag Matrices on the par axis
+  int flparmod=nFPar_/nPar_;    // for indexing the flag Matrices on the par axis
 
-  Bool unWrapPhase=flparmod>1;
+  bool unWrapPhase=flparmod>1;
 
   //  cout << "nFPar_,nPar_,flparmod = " << nFPar_ << "," << nPar_ << "," << flparmod << endl;
 
   fres=0.0;
 
-  for (Int ifpar=0;ifpar<nFPar_;++ifpar) {
+  for (int ifpar=0;ifpar<nFPar_;++ifpar) {
 
     // Slice by par (each Matrix row)
-    Vector<Float> fresi(fres.row(ifpar)), tresi(tres.row(ifpar));
-    Vector<Bool> fflgi(fflg.row(ifpar/flparmod)), tflgi(tflg.row(ifpar/flparmod));
+    Vector<float> fresi(fres.row(ifpar)), tresi(tres.row(ifpar));
+    Vector<bool> fflgi(fflg.row(ifpar/flparmod)), tflgi(tflg.row(ifpar/flparmod));
 
     // Mask time result by flags
-    Vector<Double> mfin=fin(!tflgi).getCompressedArray();
+    Vector<double> mfin=fin(!tflgi).getCompressedArray();
 
     if (mfin.nelements()==0) {
       //   cout << ifpar << " All chans flagged!" << endl;
@@ -1589,7 +1589,7 @@ void CTPatchedInterp::resampleInFreq(Matrix<Float>& fres,Matrix<Bool>& fflg,cons
     }
 
     mfin/=1.0e9; // in GHz
-    Vector<Float> mtresi=tresi(!tflgi).getCompressedArray();
+    Vector<float> mtresi=tresi(!tflgi).getCompressedArray();
 
     // Trap case of same in/out frequencies
     if (fout.nelements()==mfin.nelements() && allNear(fout,mfin,1.e-10)) {
@@ -1600,7 +1600,7 @@ void CTPatchedInterp::resampleInFreq(Matrix<Float>& fres,Matrix<Bool>& fflg,cons
     }
 
     if (ifpar%2==1 && unWrapPhase) {
-      for (uInt i=1;i<mtresi.nelements();++i) {
+      for (unsigned int i=1;i<mtresi.nelements();++i) {
         while ( (mtresi(i)-mtresi(i-1))>M_PI ) mtresi(i)-=(2.0*M_PI);
         while ( (mtresi(i)-mtresi(i-1))<-M_PI ) mtresi(i)+=(2.0*M_PI);
       }
@@ -1616,16 +1616,16 @@ void CTPatchedInterp::resampleInFreq(Matrix<Float>& fres,Matrix<Bool>& fflg,cons
     // TBD: optimize the following by forming Slices in the
     //     while loops and doing Array assignment once afterwords
 
-    Int nfreq=fout.nelements();
-    Int lo=0;
-    Int hi=fresi.nelements()-1;
-    Double inlo(mfin(0));
-    Int ihi=mtresi.nelements()-1;
-    Double inhi(mfin(ihi));
+    int nfreq=fout.nelements();
+    int lo=0;
+    int hi=fresi.nelements()-1;
+    double inlo(mfin(0));
+    int ihi=mtresi.nelements()-1;
+    double inhi(mfin(ihi));
 
     // Handle 'nearest' extrapolation in sideband-dep way
-    Bool inUSB(inhi>inlo);
-    Bool outUSB(fout(hi)>fout(lo));
+    bool inUSB(inhi>inlo);
+    bool outUSB(fout(hi)>fout(lo));
     if (inUSB) {
       if (outUSB) {
 	while (lo<nfreq && fout(lo)<=inlo) fresi(lo++)=mtresi(0);
@@ -1653,27 +1653,27 @@ void CTPatchedInterp::resampleInFreq(Matrix<Float>& fres,Matrix<Bool>& fflg,cons
 
     // Use InterpolateArray1D to fill in the middle
     IPosition blc(1,lo), trc(1,hi);
-    Vector<Float> slfresi(fresi(blc,trc));
-    Vector<Double> slfout(fout(blc,trc));
+    Vector<float> slfresi(fresi(blc,trc));
+    Vector<double> slfout(fout(blc,trc));
 
-    InterpolateArray1D<Double,Float>::interpolate(slfresi,slfout,mfin,mtresi,freqInterpMethod_);
+    InterpolateArray1D<double,float>::interpolate(slfresi,slfout,mfin,mtresi,freqInterpMethod_);
 
   }
 }
 
-void CTPatchedInterp::resampleFlagsInFreq(Vector<Bool>& flgout,const Vector<Double>& fout,
-					  Vector<Bool>& flgin,const Vector<Double>& fin) {
+void CTPatchedInterp::resampleFlagsInFreq(Vector<bool>& flgout,const Vector<double>& fout,
+					  Vector<bool>& flgin,const Vector<double>& fin) {
 
   //  cout << "resampleFlagsInFreq" << endl;
 
-  Vector<Double> finGHz=fin/1e9;
+  Vector<double> finGHz=fin/1e9;
 
   // Handle chan-dep flags
   if (casacore::StringContains(freqTypeStr_, "flag")) {
     
     // Determine implied mode-dep flags indexed by channel registration
-    uInt nflg=flgin.nelements();
-    Vector<Bool> flreg(nflg,false);
+    unsigned int nflg=flgin.nelements();
+    Vector<bool> flreg(nflg,false);
     switch (freqInterpMethod_) {
     case NEAREST: {
       // Just use input flags
@@ -1681,14 +1681,14 @@ void CTPatchedInterp::resampleFlagsInFreq(Vector<Bool>& flgout,const Vector<Doub
       break;
     }
     case LINEAR: {
-      for (uInt i=0;i<nflg-1;++i)
+      for (unsigned int i=0;i<nflg-1;++i)
 	flreg[i]=(flgin[i] || flgin[i+1]);
       flreg[nflg-1]=flreg[nflg-2];
       break;
     }
     case CUBIC:
     case SPLINE: {
-      for (uInt i=1;i<nflg-2;++i)
+      for (unsigned int i=1;i<nflg-2;++i)
 	flreg[i]=(flgin[i-1] || flgin[i] || flgin[i+1] || flgin[i+2]);
       flreg[0]=flreg[1];
       flreg[nflg-2]=flreg[nflg-3];
@@ -1698,12 +1698,12 @@ void CTPatchedInterp::resampleFlagsInFreq(Vector<Bool>& flgout,const Vector<Doub
     }
     
     // Now step through requested chans, setting flags
-    uInt ireg=0;
-    uInt nflgout=flgout.nelements();
-    for (uInt iflgout=0;iflgout<nflgout;++iflgout) {
+    unsigned int ireg=0;
+    unsigned int nflgout=flgout.nelements();
+    for (unsigned int iflgout=0;iflgout<nflgout;++iflgout) {
       
       // Find nominal registration (the _index_ just left)
-      Bool exact(false);
+      bool exact(false);
       ireg=binarySearch(exact,finGHz,fout(iflgout),nflg,0);
 
       // If registration is exact, assign verbatim
@@ -1770,7 +1770,7 @@ void CTPatchedInterp::resampleFlagsInFreq(Vector<Bool>& flgout,const Vector<Doub
 void CTPatchedInterp::setElemMap() {
  
   // Ensure the antMap_ is set
-  if (antMap_.nelements()!=uInt(nMSAnt_))
+  if (antMap_.nelements()!=static_cast<unsigned int>(nMSAnt_))
     setDefAntMap();
 
   // Handle cases
@@ -1790,10 +1790,10 @@ void CTPatchedInterp::setElemMap() {
     elemMap_.resize(nMSElem_);
     conjTab_.resize(nMSElem_);
     conjTab_.set(false);
-    Int iMSElem(0),a1in(0),a2in(0);
-    for (Int iMSAnt=0;iMSAnt<nMSAnt_;++iMSAnt) {
+    int iMSElem(0),a1in(0),a2in(0);
+    for (int iMSAnt=0;iMSAnt<nMSAnt_;++iMSAnt) {
       a1in=antMap_(iMSAnt);
-      for (Int jAntOut=iMSAnt;jAntOut<nMSAnt_;++jAntOut) {
+      for (int jAntOut=iMSAnt;jAntOut<nMSAnt_;++jAntOut) {
 	a2in=antMap_(jAntOut);
 	if (a1in<=a2in)
 	  elemMap_(iMSElem)=blnidx(a1in,a2in,nMSAnt_);
@@ -1815,18 +1815,18 @@ void CTPatchedInterp::setElemMap() {
 }
 
 
-InterpolateArray1D<Double,Float>::InterpolationMethod CTPatchedInterp::ftype(String& strtype) {
+InterpolateArray1D<double,float>::InterpolationMethod CTPatchedInterp::ftype(String& strtype) {
   if (casacore::StringContains(strtype, "nearest"))
-    return InterpolateArray1D<Double,Float>::nearestNeighbour;
+    return InterpolateArray1D<double,float>::nearestNeighbour;
   if (casacore::StringContains(strtype, "linear"))
-    return InterpolateArray1D<Double,Float>::linear;
+    return InterpolateArray1D<double,float>::linear;
   if (casacore::StringContains(strtype, "cubic"))
-    return InterpolateArray1D<Double,Float>::cubic;
+    return InterpolateArray1D<double,float>::cubic;
   if (casacore::StringContains(strtype, "spline"))
-    return InterpolateArray1D<Double,Float>::spline;
+    return InterpolateArray1D<double,float>::spline;
 
   //  cout << "Using linear for freq interpolation as last resort." << endl;
-  return InterpolateArray1D<Double,Float>::linear;
+  return InterpolateArray1D<double,float>::linear;
 
 
 }

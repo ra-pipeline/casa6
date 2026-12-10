@@ -34,7 +34,7 @@ public:
         const SPCIIT image,
         const casacore::Record *const region,
         const casacore::String& maskInp,
-        const casacore::String& outname, casacore::Bool overwrite
+        const casacore::String& outname, bool overwrite
     );
 
     // destructor
@@ -45,10 +45,10 @@ public:
     casacore::String getClass() const { const static casacore::String s = "ImageDecimator"; return s; }
 
     // every nth plane will be kept
-    void setFactor(casacore::uInt n);
+    void setFactor(unsigned int n);
 
     // Set the pixel axis number along which the decimation will occur
-    void setAxis(casacore::uInt n);
+    void setAxis(unsigned int n);
 
     // set the decimation function
     void setFunction(ImageDecimatorData::Function f);
@@ -62,12 +62,12 @@ protected:
         return std::vector<casacore::Coordinate::Type>();
     }
 
-    inline casacore::Bool _supportsMultipleBeams() const {return false;}
+    inline bool _supportsMultipleBeams() const {return false;}
 
-    inline casacore::Bool _supportsMultipleRegions() const {return true;}
+    inline bool _supportsMultipleRegions() const {return true;}
 
 private:
-    casacore::uInt _axis, _factor;
+    unsigned int _axis, _factor;
     ImageDecimatorData::Function _function;
 
     // disallow default constructor

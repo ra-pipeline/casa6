@@ -36,12 +36,12 @@ PhaseShiftTvi::phaseCenterShift (Cube<Complex> & cube) const
     // Get cube shape as scalars
 
     IPosition shape = cube.shape();
-    Int nCorrelations = shape (0);
-    Int nChannels = shape (1);
+    int nCorrelations = shape (0);
+    int nChannels = shape (1);
     rownr_t nRows = shape (2);
 
-    const Int uIndex = 0; // uvw matrix is [3,nRows]
-    const Int vIndex = 1;
+    const int uIndex = 0; // uvw matrix is [3,nRows]
+    const int vIndex = 1;
 
     // Convert the offsets from arcseconds to radians
 
@@ -51,17 +51,17 @@ PhaseShiftTvi::phaseCenterShift (Cube<Complex> & cube) const
 
     // Capture the uvw and the time for the VB window.
 
-    Matrix<Double> theUvw;
+    Matrix<double> theUvw;
     getVii()->uvw (theUvw);
 
-    Vector<Double> timeForRows;
+    Vector<double> timeForRows;
     getVii()->time (timeForRows);
 
     // Allow for the case where the iterator window has many timestamps by making the
     // frequencies a function of row number but not doing it when not needed.
 
     double frequencyTime = timeForRows (0);
-    Vector<Double> frequency = getVii()->getFrequencies (frequencyTime, getObservatoryFrequencyType ());
+    Vector<double> frequency = getVii()->getFrequencies (frequencyTime, getObservatoryFrequencyType ());
 
     for (rownr_t row = 0; row < nRows; row ++){
 
@@ -81,14 +81,14 @@ PhaseShiftTvi::phaseCenterShift (Cube<Complex> & cube) const
         double v = theUvw (vIndex, row);
         double rowPhasePerHz = (u * dXRadians + v * dYRadians) * -2 * M_PI / C::c;
 
-        for (Int channel = 0; channel < nChannels; channel ++){
+        for (int channel = 0; channel < nChannels; channel ++){
 
             // Compute the phase change given this channel's frequency
 
             double channelPhase = rowPhasePerHz * frequency (channel);
             Complex phasor (cos(channelPhase), sin(channelPhase));
 
-            for (Int correlation = 0; correlation < nCorrelations; correlation ++){
+            for (int correlation = 0; correlation < nCorrelations; correlation ++){
 
                 // Apply the phase change
 

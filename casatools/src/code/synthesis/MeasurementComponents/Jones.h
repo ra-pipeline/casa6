@@ -51,17 +51,17 @@ public:
   
   // Return type id
   inline virtual JonesType type() const { return Jones::General; };
-  inline virtual casacore::Int typesize() const { return 4; };
+  inline virtual int typesize() const { return 4; };
 
   // Set scalardata_ 
   //  TBD: Handle this better; for now, we need to set this from
   //       an external call so we handle single-corr data properly
   //       when setting non-corr-dep flags
-  inline void setScalarData(casacore::Bool scalardata) const { scalardata_=scalardata; };
+  inline void setScalarData(bool scalardata) const { scalardata_=scalardata; };
   
   // Synchronize with leading element in external array
   inline void sync(casacore::Complex& mat) { j0_=&mat; origin(); };
-  inline void sync(casacore::Complex& mat, casacore::Bool& ok) { j0_=&mat; ok0_=&ok; origin(); };
+  inline void sync(casacore::Complex& mat, bool& ok) { j0_=&mat; ok0_=&ok; origin(); };
   
   // Reset to origin
   inline void origin() {j_=j0_; ok_=ok0_;};
@@ -71,7 +71,7 @@ public:
   inline void operator++(int) { j_+=typesize(); if (ok_) ok_+=typesize();};
 
   // Advance step matrices forward (according to typesize)
-  inline void advance(const casacore::Int& step) { j_+=(step*typesize()); if (ok_) ok_+=(step*typesize());};
+  inline void advance(const int& step) { j_+=(step*typesize()); if (ok_) ok_+=(step*typesize());};
 
   // In-place invert
   virtual void invert();
@@ -85,14 +85,14 @@ public:
 
   // Apply rightward to a VisVector
   virtual void applyRight(VisVector& v) const;
-  virtual void applyRight(VisVector& v, casacore::Bool& vflag) const;
+  virtual void applyRight(VisVector& v, bool& vflag) const;
 
   // Apply leftward (transposed) to a VisVector 
   virtual void applyLeft(VisVector& v) const;
-  virtual void applyLeft(VisVector& v, casacore::Bool& vflag) const;
+  virtual void applyLeft(VisVector& v, bool& vflag) const;
 
   // Set flags according to solution flags
-  virtual void applyFlag(casacore::Bool& vflag) const;
+  virtual void applyFlag(bool& vflag) const;
   virtual void flagRight(VisVector& v) const;
   virtual void flagLeft(VisVector& v) const;
 
@@ -115,17 +115,17 @@ protected:
 
   // Pointer to origin
   casacore::Complex *j0_;
-  casacore::Bool *ok0_;
+  bool *ok0_;
   
   // Moving pointer
   casacore::Complex *j_, *ji_;
-  casacore::Bool *ok_, *oki_;
+  bool *ok_, *oki_;
 
   // casacore::Complex unity, zero
   const casacore::Complex cOne_,cZero_;
 
   // Is data scalar?
-  mutable casacore::Bool scalardata_;
+  mutable bool scalardata_;
 
 private:
 
@@ -150,7 +150,7 @@ public:
   
   // Return type id
   inline virtual JonesType type() const { return Jones::GenLinear; };
-  inline virtual casacore::Int typesize() const { return 2; };
+  inline virtual int typesize() const { return 2; };
 
   // In-place invert
   virtual void invert();
@@ -164,14 +164,14 @@ public:
 
   // Apply rightward to a VisVector
   virtual void applyRight(VisVector& v) const;
-  virtual void applyRight(VisVector& v, casacore::Bool& vflag) const;
+  virtual void applyRight(VisVector& v, bool& vflag) const;
 
   // Apply leftward (transposed) to a VisVector
   virtual void applyLeft(VisVector& v) const;
-  virtual void applyLeft(VisVector& v, casacore::Bool& vflag) const;
+  virtual void applyLeft(VisVector& v, bool& vflag) const;
 
   // Set flags according to solution flags
-  virtual void applyFlag(casacore::Bool& vflag) const;
+  virtual void applyFlag(bool& vflag) const;
   virtual void flagRight(VisVector& v) const;
   virtual void flagLeft(VisVector& v) const;
 
@@ -204,7 +204,7 @@ public:
   
   // Return type id
   inline virtual JonesType type() const { return Jones::Diagonal; };
-  inline virtual casacore::Int typesize() const { return 2; };
+  inline virtual int typesize() const { return 2; };
 
   // In-place invert
   virtual void invert();
@@ -218,14 +218,14 @@ public:
 
   // Apply rightward to a VisVector
   virtual void applyRight(VisVector& v) const;
-  virtual void applyRight(VisVector& v, casacore::Bool& vflag) const;
+  virtual void applyRight(VisVector& v, bool& vflag) const;
 
   // Apply leftward (transposed) to a VisVector
   virtual void applyLeft(VisVector& v) const;
-  virtual void applyLeft(VisVector& v, casacore::Bool& vflag) const;
+  virtual void applyLeft(VisVector& v, bool& vflag) const;
 
   // Set flags according to solution flags
-  virtual void applyFlag(casacore::Bool& vflag) const;
+  virtual void applyFlag(bool& vflag) const;
   virtual void flagRight(VisVector& v) const;
   virtual void flagLeft(VisVector& v) const;
 
@@ -258,7 +258,7 @@ public:
   
   // Return type id
   inline virtual JonesType type() const { return Jones::Scalar; };
-  inline virtual casacore::Int typesize() const { return 1; };
+  inline virtual int typesize() const { return 1; };
 
   // In-place invert
   virtual void invert();
@@ -272,14 +272,14 @@ public:
 
   // Apply rightward to a VisVector
   virtual void applyRight(VisVector& v) const;
-  virtual void applyRight(VisVector& v, casacore::Bool& vflag) const;
+  virtual void applyRight(VisVector& v, bool& vflag) const;
 
   // Apply leftward (transposed) to a VisVector
   virtual void applyLeft(VisVector& v) const;
-  virtual void applyLeft(VisVector& v, casacore::Bool& vflag) const;
+  virtual void applyLeft(VisVector& v, bool& vflag) const;
 
   // Set flags according to solution flags
-  virtual void applyFlag(casacore::Bool& vflag) const;
+  virtual void applyFlag(bool& vflag) const;
   virtual void flagRight(VisVector& v) const;
   virtual void flagLeft(VisVector& v) const { flagRight(v); };  // flagging commutes
 
@@ -306,13 +306,13 @@ Jones* createJones(const Jones::JonesType& jtype);
 
 // Apply a pair of Jones to a VisVector:
 void apply(const Jones& j1, VisVector& v, const Jones& j2);
-void apply(const Jones& j1, VisVector& v, const Jones& j2, casacore::Bool& vflag);
+void apply(const Jones& j1, VisVector& v, const Jones& j2, bool& vflag);
 
 // Return enum from integer
-Jones::JonesType jonesType(const casacore::Int& n);
+Jones::JonesType jonesType(const int& n);
 
 // Return parameter count from 
-inline casacore::Int jonesNPar(const Jones::JonesType& jtype) {
+inline int jonesNPar(const Jones::JonesType& jtype) {
   switch (jtype) {
   case Jones::General:
     return 4;

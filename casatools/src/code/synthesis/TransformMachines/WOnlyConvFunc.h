@@ -65,27 +65,27 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     void makeConvFunction(const casacore::ImageInterface<casacore::Complex>& image,
 			  const VisBuffer& vb,
-			  const casacore::Int wConvSize,
-			  const casacore::Float pa,
+			  const int wConvSize,
+			  const float pa,
 			  CFStore& cfs,
 			  CFStore& cfwts);
 
     virtual int getVisParams(const VisBuffer& vb) {return wTerm_p->getVisParams(vb);};
-    virtual void setPolMap(const casacore::Vector<casacore::Int>& polMap) {wTerm_p->setPolMap(polMap);};
+    virtual void setPolMap(const casacore::Vector<int>& polMap) {wTerm_p->setPolMap(polMap);};
 
-    virtual casacore::Bool findSupport(casacore::Array<casacore::Complex>& func, casacore::Float& threshold,casacore::Int& origin, casacore::Int& R);
+    virtual bool findSupport(casacore::Array<casacore::Complex>& func, float& threshold,int& origin, int& R);
 
     //
     // Pedgree baggage (NoOps).  
     //
-    casacore::Bool makeAverageResponse(const VisBuffer& /*vb*/, 
+    bool makeAverageResponse(const VisBuffer& /*vb*/, 
 			     const casacore::ImageInterface<casacore::Complex>& /*image*/,
-			     casacore::ImageInterface<casacore::Float>& /*theavgPB*/,
-			     casacore::Bool /*reset*/=true) {return false;};
-    casacore::Bool makeAverageResponse(const VisBuffer& /*vb*/, 
+			     casacore::ImageInterface<float>& /*theavgPB*/,
+			     bool /*reset*/=true) {return false;};
+    bool makeAverageResponse(const VisBuffer& /*vb*/, 
 			     const casacore::ImageInterface<casacore::Complex>& /*image*/,
 			     casacore::ImageInterface<casacore::Complex>& /*theavgPB*/,
-			     casacore::Bool /*reset*/=true) {return false;};
+			     bool /*reset*/=true) {return false;};
   protected:
     void setSupport(casacore::Array<casacore::Complex>& convFunc, CFStore& cfs);
 

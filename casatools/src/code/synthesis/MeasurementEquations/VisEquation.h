@@ -28,6 +28,7 @@
 #ifndef SYNTHESIS_VISEQUATION_H
 #define SYNTHESIS_VISEQUATION_H
 
+#include <cstdint>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/Arrays/Array.h>
@@ -117,30 +118,30 @@ public:
   VisCal::Type pivot() const { return pivot_; };
 
   // Arrange the model to use for calibration
-  void setModel(const casacore::Vector<casacore::Float>& stokes);
+  void setModel(const casacore::Vector<float>& stokes);
   inline void unSetModel() { useInternalModel_=false; };
 
   // How many terms are arranged for apply?
-  inline casacore::Int nTerms() const { return napp_; };
+  inline int nTerms() const { return napp_; };
 
   // casacore::List the terms
   casacore::Vector<VisCal::Type> listTypes() const;
   
   // Report if spw has solutions available from all applied tables
   //  To be deprecated in favor of VBOKforCalApply
-  casacore::Bool spwOK(const casacore::Int& spw);
+  bool spwOK(const int& spw);
 
   // Report if VB can be calibrated by all supplied
   //  calibration.   If not, we can't ask it to!
   // Modern replacement for spwOK(spw) which is sensitive
   //  to obs, fld, and intent, and which supports
   //  per-caltable agnosticism (see SVC::VBOKforCalApply)
-  casacore::Bool VBOKforCalApply(vi::VisBuffer2& vb);
+  bool VBOKforCalApply(vi::VisBuffer2& vb);
 
   // Correct in place the OBSERVED visibilities in a VisBuffer
   //  with the apply-able VisCals
-  void correct(VisBuffer& vb, casacore::Bool trial=false);
-  void correct2(vi::VisBuffer2& vb, casacore::Bool trial=false, casacore::Bool doWtSp=false);
+  void correct(VisBuffer& vb, bool trial=false);
+  void correct2(vi::VisBuffer2& vb, bool trial=false, bool doWtSp=false);
 
   // Report flag-by-cal statistics
   casacore::Record actionRec();
@@ -165,7 +166,7 @@ public:
   //   (optionally for specific chan)
   void residuals(VisBuffer& vb, 
 		 casacore::Cube<casacore::Complex>& R,
-		 const casacore::Int chan=-1);
+		 const int chan=-1);
   
   // Calculate residuals and differentiated residuals
   //   (optionally for specific chan)
@@ -173,11 +174,11 @@ public:
   void diffResiduals(VisBuffer& vb, 
 		     casacore::Cube<casacore::Complex>& R, 
 		     casacore::Array<casacore::Complex>& dR,
-		     casacore::Matrix<casacore::Bool>& Rflg); 
+		     casacore::Matrix<bool>& Rflg); 
   void diffResiduals(VisBuffer& R,
                      VisBuffer& dR0,
                      VisBuffer& dR1,
-                     casacore::Matrix<casacore::Bool>& Rflg);
+                     casacore::Matrix<bool>& Rflg);
 
   // SolveDataBuffer version
   void differentiate(SolveDataBuffer& sdb);  // VI2
@@ -191,11 +192,11 @@ public:
   void state();
 
   // Set the print level
-  inline void setPrtlev(const casacore::Int& prtlev) { prtlev_=prtlev; };
+  inline void setPrtlev(const int& prtlev) { prtlev_=prtlev; };
   
 protected:
 
-  casacore::Bool ok();
+  bool ok();
 
   // Access to the PB of apply terms 
   inline casacore::PtrBlock<VisCal*>& vc()  { return (*vcpb_); };
@@ -216,21 +217,21 @@ protected:
 private:
 
   // Diagnostic print level access
-  inline casacore::Int& prtlev() { return prtlev_; };
+  inline int& prtlev() { return prtlev_; };
 
   // A local copy of the list of VisCal (pointers) for applying
   //  (No ownership responsibilities)
   casacore::PtrBlock<VisCal*>* vcpb_;
 
   // Number of apply VisCals in vc_
-  casacore::Int napp_;
+  int napp_;
 
   // Frequency dependence indices
-  casacore::Int lfd_;     // Right-most freq-dep term on LEFT  side
-  casacore::Int rfd_;     // Left-most  freq-dep term on RIGHT side
+  int lfd_;     // Right-most freq-dep term on LEFT  side
+  int rfd_;     // Left-most  freq-dep term on RIGHT side
 
   // Trap for frequency averaging in collapse
-  casacore::Bool freqAveOK_;
+  bool freqAveOK_;
 
   // VisCal with solving interface
   //  (No ownership responsibilities)
@@ -240,15 +241,15 @@ private:
   VisCal::Type pivot_;
 
   // An internal (global) point source model
-  casacore::Bool useInternalModel_;
-  casacore::Vector<casacore::Float> stokesModel_;
+  bool useInternalModel_;
+  casacore::Vector<float> stokesModel_;
 
   // Keep count of total visibilities processed
   //  NB: this is Sum-over-spws(ncorr*nchan*nrow)
-  casacore::Int64 nVisTotal_;
+  std::int64_t nVisTotal_;
 
   // Diagnostic print level
-  casacore::Int prtlev_;
+  int prtlev_;
 
 };
 

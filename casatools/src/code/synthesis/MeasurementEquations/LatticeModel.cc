@@ -30,7 +30,7 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-LatticeModel::LatticeModel(Lattice<Float>& mod) :
+LatticeModel::LatticeModel(Lattice<float>& mod) :
   itsModelPtr(&mod)
 {
 };

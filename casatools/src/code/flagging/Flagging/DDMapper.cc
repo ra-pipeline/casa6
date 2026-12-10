@@ -39,7 +39,7 @@ DDFunc::DDFunc( FuncSignature fsig,const String &corrstr )
   valid = false;
 }
 
-Bool DDFunc::reset ( const Vector<Int> &corr )
+bool DDFunc::reset ( const Vector<int> &corr )
 { 
   icorr = findCorrType( corrtype,corr );
   if( icorr<0 )
@@ -48,17 +48,17 @@ Bool DDFunc::reset ( const Vector<Int> &corr )
   return valid=true;
 }
 
-Float DDFunc::map ( const Cube<Complex> &vis,uInt ich,uInt irow ) const
+float DDFunc::map ( const Cube<Complex> &vis,unsigned int ich,unsigned int irow ) const
 { 
   return (*func)( vis(icorr,ich,irow) ); 
 }
 
-Float DDFunc::real ( const Complex &val)
+float DDFunc::real ( const Complex &val)
 {
   return val.real();
 }
 
-Float DDFunc::imag ( const Complex &val)
+float DDFunc::imag ( const Complex &val)
 {
   return val.imag();
 }
@@ -70,7 +70,7 @@ DDSumFunc::DDSumFunc( FuncSignature fsig,const String &corr1,const String &corr2
   valid = false;
 }
 
-Bool DDSumFunc::reset ( const Vector<Int> &corr )
+bool DDSumFunc::reset ( const Vector<int> &corr )
 { 
 // case of "I" - look up XX+YY or RR+LL
   if( corrtype == Stokes::I )
@@ -102,7 +102,7 @@ Bool DDSumFunc::reset ( const Vector<Int> &corr )
   }
 }
 
-Float DDSumFunc::map ( const Cube<Complex> &vis,uInt ich,uInt irow ) const
+float DDSumFunc::map ( const Cube<Complex> &vis,unsigned int ich,unsigned int irow ) const
 { 
   return (*func)( vis(icorr,ich,irow) ) + (*func)( vis(icorr2,ich,irow) ); 
 }
@@ -111,7 +111,7 @@ DDFuncSum::DDFuncSum( FuncSignature fsig,const String &corr1,const String &corr2
   : DDSumFunc(fsig,corr1,corr2)
 {}
 
-Float DDFuncSum::map ( const Cube<Complex> &vis,uInt ich,uInt irow ) const
+float DDFuncSum::map ( const Cube<Complex> &vis,unsigned int ich,unsigned int irow ) const
 { 
   return (*func)( vis(icorr,ich,irow) + vis(icorr2,ich,irow) ); 
 }
@@ -120,7 +120,7 @@ DDFuncDiff::DDFuncDiff( FuncSignature fsig,const String &corr1,const String &cor
   : DDSumFunc(fsig,corr1,corr2)
 {}
 
-Float DDFuncDiff::map ( const Cube<Complex> &vis,uInt ich,uInt irow ) const
+float DDFuncDiff::map ( const Cube<Complex> &vis,unsigned int ich,unsigned int irow ) const
 { 
   return (*func)( vis(icorr,ich,irow) - vis(icorr2,ich,irow) ); 
 }
@@ -129,7 +129,7 @@ DDDiffFunc::DDDiffFunc( FuncSignature fsig,const String &corr1,const String &cor
   : DDSumFunc(fsig,corr1,corr2)
 {}
 
-Float DDDiffFunc::map ( const Cube<Complex> &vis,uInt ich,uInt irow ) const
+float DDDiffFunc::map ( const Cube<Complex> &vis,unsigned int ich,unsigned int irow ) const
 { 
   return (*func)( vis(icorr,ich,irow) ) - (*func)( vis(icorr2,ich,irow) ); 
 }
@@ -149,9 +149,9 @@ DDFunc::FuncSignature DDFunc::getFunction ( const String &func )
     { "RE" , DDFunc::real },
     { "NORM" , std::norm }
   };
-  const uInt num_func_map = sizeof(func_map)/sizeof(func_map[0]);
+  const unsigned int num_func_map = sizeof(func_map)/sizeof(func_map[0]);
 
-  for( uInt i=0; i<num_func_map; i++ )
+  for( unsigned int i=0; i<num_func_map; i++ )
     if( casacore::EqualStringsAndNotEmpty(func, func_map[i].name) )
       return func_map[i].func;
   return NULL;
@@ -169,20 +169,20 @@ static AipsError funcError ( const String &name )
 // -----------------------------------------------------------------------
 Vector<String> splitExpression( const Vector<String> &expr0 )
 {
-  uInt nel = expr0.nelements();
+  unsigned int nel = expr0.nelements();
   if( nel == 1 ) // if only one element, try to split it at whitespace
   {
 // split expression into array of strings
     String expr[20];
     nel = split(expr0(0),expr,20,RXwhite);
     Vector<String> out(nel);
-    for( uInt i=0; i<nel; i++ )
+    for( unsigned int i=0; i<nel; i++ )
       out(i) = upcase( expr[i] );
     return out;
   }
 // else just copy vector, converting to uppercase
   Vector<String> out(nel);
-  for( uInt i=0; i<nel; i++ )
+  for( unsigned int i=0; i<nel; i++ )
     out(i) = upcase( expr0(i) );
   return out;    
 }
@@ -191,11 +191,11 @@ Vector<String> splitExpression( const Vector<String> &expr0 )
 // getDDMapper
 // Parses vector of strings to define a mapper
 // -----------------------------------------------------------------------
-DDMapper * DDFunc::getMapper ( String &descr,const Vector<String> &expr0,Bool throw_excp )
+DDMapper * DDFunc::getMapper ( String &descr,const Vector<String> &expr0,bool throw_excp )
 {
 // convert to C array
   Vector<String> expr( splitExpression(expr0) );
-  uInt nel = expr.nelements();
+  unsigned int nel = expr.nelements();
   
   if( nel == 1 ) // 1 element: assume it's just CORR, and use abs(CORR)
   {
@@ -243,7 +243,7 @@ DDMapper * DDFunc::getMapper ( String &descr,const Vector<String> &expr0,Bool th
   if( throw_excp )
   {
     String err("bad DDMapper expression:");
-    for( uInt i=0; i<nel; i++ )
+    for( unsigned int i=0; i<nel; i++ )
       err += String(" ")+expr(i);
     throw( AipsError(err) );
   }

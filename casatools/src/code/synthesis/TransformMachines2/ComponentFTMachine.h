@@ -112,20 +112,20 @@ public:
   virtual ~ComponentFTMachine();
 
   // Get actual coherence : this is the only virtual method
-  virtual void get(vi::VisBuffer2& vb, SkyComponent& component, casacore::Int row=-1) = 0;
+  virtual void get(vi::VisBuffer2& vb, SkyComponent& component, int row=-1) = 0;
   // Get actual coherence : this is the other only virtual method
-  virtual void get(vi::VisBuffer2& vb, const ComponentList& componentList, casacore::Int row=-1) = 0;
+  virtual void get(vi::VisBuffer2& vb, const ComponentList& componentList, int row=-1) = 0;
 
   // Rotate the uvw from the observed phase center to the
   // desired phase center.
-  void rotateUVW(casacore::Matrix<casacore::Double>& uvw, casacore::Vector<casacore::Double>& dphase,
+  void rotateUVW(casacore::Matrix<double>& uvw, casacore::Vector<double>& dphase,
 		 const vi::VisBuffer2& vb, const casacore::MDirection& mDesired);
   // A version that use pointers to contigous matrix and vector 
-  void rotateUVW(casacore::Double*& uvw, casacore::Double*& dphase, const casacore::Int nrows,
+  void rotateUVW(double*& uvw, double*& dphase, const int nrows,
 		 const vi::VisBuffer2& vb, const casacore::MDirection& mDesired);
   // Set number of threads to use when predicting. Setting it to -1 
   // basically tell openmp to use the number it can get
-  void setnumthreads(const casacore::Int numthreads);
+  void setnumthreads(const int numthreads);
 protected:
 
   casacore::LogIO logIO_p;
@@ -136,7 +136,7 @@ protected:
   casacore::MPosition mLocation_p;
   
   virtual void ok();
-  casacore::Int numthreads_p;
+  int numthreads_p;
 
 };
 

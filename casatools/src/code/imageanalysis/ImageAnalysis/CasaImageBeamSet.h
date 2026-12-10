@@ -82,7 +82,7 @@ public:
 
     // Create an CasaImageBeamSet of the specified shape with all
     // GaussianBeams initialized to <src>beam</src>.
-    CasaImageBeamSet(casacore::uInt nchan, casacore::uInt nstokes, const casacore::GaussianBeam& beam=casacore::GaussianBeam::NULL_BEAM);
+    CasaImageBeamSet(unsigned int nchan, unsigned int nstokes, const casacore::GaussianBeam& beam=casacore::GaussianBeam::NULL_BEAM);
 
     // The copy constructor (reference semantics).
     CasaImageBeamSet(const CasaImageBeamSet& other);
@@ -106,9 +106,9 @@ public:
 private:
 
 	static void _transformEllipseByScaling(
-		casacore::Double& transformedMajor, casacore::Double& transformedMinor,
-		casacore::Double& transformedPa, casacore::Double major, casacore::Double minor,
-		casacore::Double pa, casacore::Double xScaleFactor, casacore::Double yScaleFactor
+		double& transformedMajor, double& transformedMinor,
+		double& transformedPa, double major, double minor,
+		double pa, double xScaleFactor, double yScaleFactor
 	);
 };
 

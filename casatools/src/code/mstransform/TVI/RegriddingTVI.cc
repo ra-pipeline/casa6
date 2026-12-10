@@ -77,10 +77,10 @@ RegriddingTVI::RegriddingTVI(	ViImplementation2 * inputVii,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Bool RegriddingTVI::parseConfiguration(const Record &configuration)
+bool RegriddingTVI::parseConfiguration(const Record &configuration)
 {
 	int exists = -1;
-	Bool ret = true;
+	bool ret = true;
 
 	exists = configuration.fieldNumber ("phasecenter");
 	if (exists >= 0)
@@ -275,9 +275,9 @@ void RegriddingTVI::initialize()
 	// Determine phase center
     if (phaseCenterPar_p->type() == casac::variant::INT)
     {
-    	Int fieldIdForPhaseCenter = phaseCenterPar_p->toInt();
+    	int fieldIdForPhaseCenter = phaseCenterPar_p->toInt();
 
-    	if (fieldIdForPhaseCenter >= (Int)inputMSFieldCols_p->nrow() || fieldIdForPhaseCenter < 0)
+    	if (fieldIdForPhaseCenter >= (int)inputMSFieldCols_p->nrow() || fieldIdForPhaseCenter < 0)
     	{
     		logger_p << LogIO::SEVERE << LogOrigin("RegriddingTVI", __FUNCTION__)
     				<< "Selected FIELD_ID to determine phase center does not exist " << LogIO::POST;
@@ -360,7 +360,7 @@ void RegriddingTVI::origin()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Int RegriddingTVI::getReportingFrameOfReference () const
+int RegriddingTVI::getReportingFrameOfReference () const
 {
 	return outputReferenceFrame_p;
 }
@@ -374,22 +374,22 @@ void RegriddingTVI::initFrequencyGrid()
 	VisBuffer2 *vb = getVii()->getVisBuffer();
 
 	// Check if frequency grid has to be initialized for this SPW
-	Int spwId = vb->spectralWindows()(0);
+	int spwId = vb->spectralWindows()(0);
 	if (inputOutputSpwMap_p.find(spwId) == inputOutputSpwMap_p.end())
 	{
 		// Get input frequencies in reporting frame of reference
 		// i.e. as they are stored in the SPW sub-table
-		Vector<Double> inputFreq = vb->getFrequencies(0);
-		Vector<Double> inputWidth(inputFreq.size(),inputFreq(1)-inputFreq(0));
+		Vector<double> inputFreq = vb->getFrequencies(0);
+		Vector<double> inputWidth(inputFreq.size(),inputFreq(1)-inputFreq(0));
 
 		// Declare output variables
-		Double weightScale;
-		Vector<Double> outputFreq;
-		Vector<Double> outputWidth;
+		double weightScale;
+		Vector<double> outputFreq;
+		Vector<double> outputWidth;
 
 		// Use calcChanFreqs to change reference frame and regrid
 		MFrequency::Types inputRefFrame = static_cast<MFrequency::Types> (getVii()->getReportingFrameOfReference());
-		Bool ret = MSTransformRegridder::calcChanFreqs(	logger_p,
+		bool ret = MSTransformRegridder::calcChanFreqs(	logger_p,
 														outputFreq,
 														outputWidth,
 														weightScale,
@@ -447,7 +447,7 @@ void RegriddingTVI::initFrequencyTransformationEngine() const
 		freqTransEngineRowId_p = rowId;
 
 		// Get spwId to access input-output SPW map
-		Int spwId = vb->spectralWindows()[0];
+		int spwId = vb->spectralWindows()[0];
 
 		// Get current time
 		ScalarMeasColumn<MEpoch> mainTimeMeasCol = selectedInputMsCols_p->timeMeas();
@@ -456,7 +456,7 @@ void RegriddingTVI::initFrequencyTransformationEngine() const
 		// Check if radial velocity correction if necessary
 		MDoppler radVelCorr;
 		MDirection inputFieldDirection;
-		Bool radVelSignificant = false;
+		bool radVelSignificant = false;
 		if (radialVelocityCorrection_p && inputMSFieldCols_p->needInterTime(vb->fieldId()(0)))
 		{
 			MRadialVelocity mRV = inputMSFieldCols_p->radVelMeas(vb->fieldId()(0),vb->time()(0));
@@ -489,7 +489,7 @@ void RegriddingTVI::initFrequencyTransformationEngine() const
 		// Calculate new frequencies (also for FFT mode)
 		freqTransEngine_p = MFrequency::Convert(Hz, inputFrameRef, outputFrameRef);
 
-	    for(uInt chan_idx=0; chan_idx<inputOutputSpwMap_p[spwId].first.CHAN_FREQ.size(); chan_idx++)
+	    for(unsigned int chan_idx=0; chan_idx<inputOutputSpwMap_p[spwId].first.CHAN_FREQ.size(); chan_idx++)
 	    {
 	    	inputOutputSpwMap_p[spwId].first.CHAN_FREQ_aux[chan_idx] =
 	    			freqTransEngine_p(inputOutputSpwMap_p[spwId].first.CHAN_FREQ[chan_idx]).get(Hz).getValue();
@@ -505,14 +505,14 @@ void RegriddingTVI::initFrequencyTransformationEngine() const
 		// Calculate FFT shift if necessary
 		if (regriddingMethod_p == fftshift)
 		{
-			uInt centralChan = inputOutputSpwMap_p[spwId].first.CHAN_FREQ.size()/2;
-			Double absoluteShift = inputOutputSpwMap_p[spwId].first.CHAN_FREQ_aux[centralChan]
+			unsigned int centralChan = inputOutputSpwMap_p[spwId].first.CHAN_FREQ.size()/2;
+			double absoluteShift = inputOutputSpwMap_p[spwId].first.CHAN_FREQ_aux[centralChan]
 			                      -inputOutputSpwMap_p[spwId].first.CHAN_FREQ[centralChan];
 
-			Double chanWidth = inputOutputSpwMap_p[spwId].second.CHAN_FREQ[1]
+			double chanWidth = inputOutputSpwMap_p[spwId].second.CHAN_FREQ[1]
 			                 - inputOutputSpwMap_p[spwId].second.CHAN_FREQ[0];
 
-			Double bandwidth = inputOutputSpwMap_p[spwId].second.CHAN_FREQ[inputOutputSpwMap_p[spwId].second.NUM_CHAN-1]
+			double bandwidth = inputOutputSpwMap_p[spwId].second.CHAN_FREQ[inputOutputSpwMap_p[spwId].second.NUM_CHAN-1]
 			                 - inputOutputSpwMap_p[spwId].second.CHAN_FREQ[0];
 
 			bandwidth += chanWidth;
@@ -527,10 +527,10 @@ void RegriddingTVI::initFrequencyTransformationEngine() const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Vector<Double> RegriddingTVI::getFrequencies (	Double time,
-												Int frameOfReference,
-												Int spectralWindowId,
-												Int msId) const
+Vector<double> RegriddingTVI::getFrequencies (	double time,
+												int frameOfReference,
+												int spectralWindowId,
+												int msId) const
 {
 	if (frameOfReference == outputReferenceFrame_p)
 	{
@@ -539,19 +539,19 @@ Vector<Double> RegriddingTVI::getFrequencies (	Double time,
 	else
 	{
 		// Get frequencies from input TVI
-		Vector<Double> inputFreq = getVii()->getFrequencies(time,frameOfReference,spectralWindowId,msId);
+		Vector<double> inputFreq = getVii()->getFrequencies(time,frameOfReference,spectralWindowId,msId);
 
-		Vector<Double> inputWidth(inputFreq.size(),0);
-		for (uInt chan_i=0;chan_i<inputFreq.size()-1;chan_i++)
+		Vector<double> inputWidth(inputFreq.size(),0);
+		for (unsigned int chan_i=0;chan_i<inputFreq.size()-1;chan_i++)
 		{
 			inputWidth(chan_i) = inputFreq(chan_i+1)-inputFreq(chan_i);
 		}
 		inputWidth(inputFreq.size()-1) =  inputWidth(inputFreq.size()-2);
 
 		// Declare output variables
-		Double weightScale;
-		Vector<Double> outputFreq;
-		Vector<Double> outputWidth;
+		double weightScale;
+		Vector<double> outputFreq;
+		Vector<double> outputWidth;
 
 		// Use calcChanFreqs for re-gridding only (output frame = inputFrame)
 	    MFrequency::Types frameOfReferenceEnum = static_cast<MFrequency::Types> (frameOfReference);
@@ -585,11 +585,11 @@ Vector<Double> RegriddingTVI::getFrequencies (	Double time,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void RegriddingTVI::flag(Cube<Bool>& flagCube) const
+void RegriddingTVI::flag(Cube<bool>& flagCube) const
 {
 	// Get input VisBuffer and SPW
 	VisBuffer2 *vb = getVii()->getVisBuffer();
-	Int inputSPW = vb->spectralWindows()(0);
+	int inputSPW = vb->spectralWindows()(0);
 
 	// Configure Transformation Engine
 	initFrequencyTransformationEngine();
@@ -599,27 +599,27 @@ void RegriddingTVI::flag(Cube<Bool>& flagCube) const
 
 	// Gather input data
 	DataCubeMap inputData;
-	DataCubeHolder<Bool> inputFlagCubeHolder(vb->flagCube());
+	DataCubeHolder<bool> inputFlagCubeHolder(vb->flagCube());
 	inputData.add(MS::FLAG,inputFlagCubeHolder);
 
 	// Gather output data
 	DataCubeMap outputData;
-	DataCubeHolder<Bool> outputFlagCubeHolder(flagCube);
+	DataCubeHolder<bool> outputFlagCubeHolder(flagCube);
 	outputData.add(MS::FLAG,outputFlagCubeHolder);
 
 	// Configure kernel
 	if (regriddingMethod_p == fftshift)
 	{
-		DataFFTKernel<Float> kernel(regriddingMethod_p);
-		RegriddingTransformEngine<Float> transformer(&kernel,&inputData,&outputData);
+		DataFFTKernel<float> kernel(regriddingMethod_p);
+		RegriddingTransformEngine<float> transformer(&kernel,&inputData,&outputData);
 		transformFreqAxis2(vb->getShape(),transformer);
 	}
 	else
 	{
-		Vector<Double> *inputFreq = &(inputOutputSpwMap_p[inputSPW].first.CHAN_FREQ_aux);
-		Vector<Double> *outputFreq = &(inputOutputSpwMap_p[inputSPW].second.CHAN_FREQ);
-		DataInterpolationKernel<Float> kernel(regriddingMethod_p,inputFreq,outputFreq);
-		RegriddingTransformEngine<Float> transformer(&kernel,&inputData,&outputData);
+		Vector<double> *inputFreq = &(inputOutputSpwMap_p[inputSPW].first.CHAN_FREQ_aux);
+		Vector<double> *outputFreq = &(inputOutputSpwMap_p[inputSPW].second.CHAN_FREQ);
+		DataInterpolationKernel<float> kernel(regriddingMethod_p,inputFreq,outputFreq);
+		RegriddingTransformEngine<float> transformer(&kernel,&inputData,&outputData);
 		transformFreqAxis2(vb->getShape(),transformer);
 	}
 
@@ -629,7 +629,7 @@ void RegriddingTVI::flag(Cube<Bool>& flagCube) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void RegriddingTVI::floatData (Cube<Float> & vis) const
+void RegriddingTVI::floatData (Cube<float> & vis) const
 {
 	transformDataCube(getVii()->getVisBuffer()->visCubeFloat(),vis);
 
@@ -669,11 +669,11 @@ void RegriddingTVI::visibilityModel (Cube<Complex> & vis) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void RegriddingTVI::weightSpectrum(Cube<Float> &weightSp) const
+void RegriddingTVI::weightSpectrum(Cube<float> &weightSp) const
 {
 	// Get input VisBuffer and SPW
 	VisBuffer2 *vb = getVii()->getVisBuffer();
-	Int inputSPW = vb->spectralWindows()(0);
+	int inputSPW = vb->spectralWindows()(0);
 
 	// Transform data
 	transformDataCube(getVii()->getVisBuffer()->weightSpectrum(),weightSp);
@@ -688,11 +688,11 @@ void RegriddingTVI::weightSpectrum(Cube<Float> &weightSp) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void RegriddingTVI::sigmaSpectrum (Cube<Float> &sigmaSp) const
+void RegriddingTVI::sigmaSpectrum (Cube<float> &sigmaSp) const
 {
 	// Get input VisBuffer and SPW
 	VisBuffer2 *vb = getVii()->getVisBuffer();
-	Int inputSPW = vb->spectralWindows()(0);
+	int inputSPW = vb->spectralWindows()(0);
 
 	// Transform data
 	transformDataCube(getVii()->getVisBuffer()->sigmaSpectrum(),sigmaSp);
@@ -711,7 +711,7 @@ template<class T> void RegriddingTVI::transformDataCube(	const Cube<T> &inputVis
 {
 	// Get input VisBuffer and SPW
 	VisBuffer2 *vb = getVii()->getVisBuffer();
-	Int inputSPW = vb->spectralWindows()(0);
+	int inputSPW = vb->spectralWindows()(0);
 
 	// Configure Transformation Engine
 	initFrequencyTransformationEngine();
@@ -721,7 +721,7 @@ template<class T> void RegriddingTVI::transformDataCube(	const Cube<T> &inputVis
 
 	// Gather input data
 	DataCubeMap inputData;
-	DataCubeHolder<Bool> inputFlagCubeHolder(vb->flagCube());
+	DataCubeHolder<bool> inputFlagCubeHolder(vb->flagCube());
 	DataCubeHolder<T> inputVisCubeHolder(inputVis);
 	inputData.add(MS::FLAG,inputFlagCubeHolder);
 	inputData.add(MS::DATA,inputVisCubeHolder);
@@ -740,8 +740,8 @@ template<class T> void RegriddingTVI::transformDataCube(	const Cube<T> &inputVis
 	}
 	else
 	{
-		Vector<Double> *inputFreq = &(inputOutputSpwMap_p[inputSPW].first.CHAN_FREQ_aux);
-		Vector<Double> *outputFreq = &(inputOutputSpwMap_p[inputSPW].second.CHAN_FREQ);
+		Vector<double> *inputFreq = &(inputOutputSpwMap_p[inputSPW].first.CHAN_FREQ_aux);
+		Vector<double> *outputFreq = &(inputOutputSpwMap_p[inputSPW].second.CHAN_FREQ);
 		DataInterpolationKernel<T> kernel(regriddingMethod_p,inputFreq,outputFreq);
 		RegriddingTransformEngine<T> transformer(&kernel,&inputData,&outputData);
 		transformFreqAxis2(vb->getShape(),transformer);
@@ -843,11 +843,11 @@ template<class T> RegriddingKernel<T>::RegriddingKernel()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> Vector<Bool>& RegriddingKernel<T>::getInputFlagVector(DataCubeMap *inputData)
+template<class T> Vector<bool>& RegriddingKernel<T>::getInputFlagVector(DataCubeMap *inputData)
 {
 	if (inputData->present(MS::FLAG))
 	{
-		return inputData->getVector<Bool>(MS::FLAG);
+		return inputData->getVector<bool>(MS::FLAG);
 	}
 	else if (not inputDummyFlagVectorInitialized_p)
 	{
@@ -861,11 +861,11 @@ template<class T> Vector<Bool>& RegriddingKernel<T>::getInputFlagVector(DataCube
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> Vector<Bool>& RegriddingKernel<T>::getOutputFlagVector(DataCubeMap *outputData)
+template<class T> Vector<bool>& RegriddingKernel<T>::getOutputFlagVector(DataCubeMap *outputData)
 {
 	if (outputData->present(MS::FLAG))
 	{
-		return outputData->getVector<Bool>(MS::FLAG);
+		return outputData->getVector<bool>(MS::FLAG);
 	}
 	else if (not outputDummyFlagVectorInitialized_p)
 	{
@@ -919,9 +919,9 @@ template<class T> Vector<T>& RegriddingKernel<T>::getOutputDataVector(DataCubeMa
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> DataInterpolationKernel<T>::DataInterpolationKernel(	uInt interpolationMethod,
-																		Vector<Double> *inputFreq,
-																		Vector<Double> *outputFreq)
+template<class T> DataInterpolationKernel<T>::DataInterpolationKernel(	unsigned int interpolationMethod,
+																		Vector<double> *inputFreq,
+																		Vector<double> *outputFreq)
 {
 	interpolationMethod_p = interpolationMethod;
 	inputFreq_p = inputFreq;
@@ -939,10 +939,10 @@ template<class T> void DataInterpolationKernel<T>::kernel(	DataCubeMap *inputDat
 
 	if (inputDataVector.size() > 1)
 	{
-		Vector<Bool> &inputFlagVector = getInputFlagVector(inputData);
-		Vector<Bool> &outputFlagVector = getOutputFlagVector(outputData);
+		Vector<bool> &inputFlagVector = getInputFlagVector(inputData);
+		Vector<bool> &outputFlagVector = getOutputFlagVector(outputData);
 
-		InterpolateArray1D<Double,T>::interpolate(	outputDataVector, // Output data
+		InterpolateArray1D<double,T>::interpolate(	outputDataVector, // Output data
 													outputFlagVector, // Output flags
 		    										*outputFreq_p, // Out chan freq
 		    										*inputFreq_p, // In chan freq
@@ -970,7 +970,7 @@ template<class T> void DataInterpolationKernel<T>::kernel(	DataCubeMap *inputDat
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> DataFFTKernel<T>::DataFFTKernel(Double fftShift)
+template<class T> DataFFTKernel<T>::DataFFTKernel(double fftShift)
 {
 	fftShift_p = fftShift;
 }
@@ -985,8 +985,8 @@ template<class T> void DataFFTKernel<T>::kernel(DataCubeMap *inputData,DataCubeM
 
 	if (inputDataVector.size() > 1)
 	{
-		Vector<Bool> &inputFlagVector = getInputFlagVector(inputData);
-		Vector<Bool> &outputFlagVector = getOutputFlagVector(outputData);
+		Vector<bool> &inputFlagVector = getInputFlagVector(inputData);
+		Vector<bool> &outputFlagVector = getOutputFlagVector(outputData);
 
 		fftshift(inputDataVector,inputFlagVector,outputDataVector,outputFlagVector);
 	}
@@ -1002,16 +1002,16 @@ template<class T> void DataFFTKernel<T>::kernel(DataCubeMap *inputData,DataCubeM
 //
 // -----------------------------------------------------------------------
 template<class T> void DataFFTKernel<T>::fftshift(	Vector<Complex> &inputDataVector,
-													Vector<Bool> &inputFlagVector,
+													Vector<bool> &inputFlagVector,
 													Vector<Complex> &outputDataVector,
-													Vector<Bool> &outputFlagVector)
+													Vector<bool> &outputFlagVector)
 {
 	fFFTServer_p.fftshift(	outputDataVector,
 							outputFlagVector,
     						(const Vector<T>)inputDataVector,
-    						(const Vector<Bool>)inputFlagVector,
-    						(const uInt)0, // In vectors axis 0 is the only dimension
-    						(const Double)fftShift_p,
+    						(const Vector<bool>)inputFlagVector,
+    						(const unsigned int)0, // In vectors axis 0 is the only dimension
+    						(const double)fftShift_p,
     						false, // A good data point has its flag set to false
     						false);
 
@@ -1021,17 +1021,17 @@ template<class T> void DataFFTKernel<T>::fftshift(	Vector<Complex> &inputDataVec
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> void DataFFTKernel<T>::fftshift(	Vector<Float> &inputDataVector,
-													Vector<Bool> &inputFlagVector,
-													Vector<Float> &outputDataVector,
-													Vector<Bool> &outputFlagVector)
+template<class T> void DataFFTKernel<T>::fftshift(	Vector<float> &inputDataVector,
+													Vector<bool> &inputFlagVector,
+													Vector<float> &outputDataVector,
+													Vector<bool> &outputFlagVector)
 {
 	fFFTServer_p.fftshift(	outputDataVector,
 							outputFlagVector,
     						(const Vector<T>)inputDataVector,
-    						(const Vector<Bool>)inputFlagVector,
-    						(const uInt)0, // In vectors axis 0 is the only dimension
-    						(const Double)fftShift_p,
+    						(const Vector<bool>)inputFlagVector,
+    						(const unsigned int)0, // In vectors axis 0 is the only dimension
+    						(const double)fftShift_p,
     						false); // A good data point has its flag set to false
 
 	return;

@@ -43,23 +43,23 @@ public:
 	ConvolutionTVI(	ViImplementation2 * inputVii,
 					const casacore::Record &configuration = casacore::Record());
 
-    void flag(casacore::Cube<casacore::Bool>& flagCube) const;
-    void floatData (casacore::Cube<casacore::Float> & vis) const;
+    void flag(casacore::Cube<bool>& flagCube) const;
+    void floatData (casacore::Cube<float> & vis) const;
     void visibilityObserved (casacore::Cube<casacore::Complex> & vis) const;
     void visibilityCorrected (casacore::Cube<casacore::Complex> & vis) const;
     void visibilityModel (casacore::Cube<casacore::Complex> & vis) const;
-    void weightSpectrum(casacore::Cube<casacore::Float> &weightSp) const;
-    void sigmaSpectrum (casacore::Cube<casacore::Float> &sigmaSp) const;
+    void weightSpectrum(casacore::Cube<float> &weightSp) const;
+    void sigmaSpectrum (casacore::Cube<float> &sigmaSp) const;
 
     bool weightSpectrumExists () const {return true;}
     bool sigmaSpectrumExists () const {return true;}
 
 protected:
 
-    casacore::Bool parseConfiguration(const casacore::Record &configuration);
+    bool parseConfiguration(const casacore::Record &configuration);
     void initialize();
 
-    mutable casacore::Vector<casacore::Float> convCoeff_p;
+    mutable casacore::Vector<float> convCoeff_p;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -94,13 +94,13 @@ template<class T> class ConvolutionTransformEngine : public FreqAxisTransformEng
 
 public:
 
-	ConvolutionTransformEngine(ConvolutionKernel<T> *kernel, casacore::uInt width);
+	ConvolutionTransformEngine(ConvolutionKernel<T> *kernel, unsigned int width);
 
 	void transform(casacore::Vector<T> &inputVector,casacore::Vector<T> &outputVector);
 
 protected:
 
-	casacore::uInt width_p;
+	unsigned int width_p;
 	// This member has to be a pointer, otherwise there
 	// are compile time problems due to the fact that
 	// it is a pure virtual class.
@@ -116,17 +116,17 @@ template<class T> class ConvolutionKernel
 
 public:
 
-	ConvolutionKernel(casacore::Vector<casacore::Float> *convCoeff);
+	ConvolutionKernel(casacore::Vector<float> *convCoeff);
 
 	virtual void kernel(	casacore::Vector<T> &inputVector,
 							casacore::Vector<T> &outputVector,
-							casacore::uInt startInputPos,
-							casacore::uInt outputPos) = 0;
+							unsigned int startInputPos,
+							unsigned int outputPos) = 0;
 
 protected:
 
-	casacore::uInt width_p;
-	casacore::Vector<casacore::Float> *convCoeff_p;
+	unsigned int width_p;
+	casacore::Vector<float> *convCoeff_p;
 
 };
 
@@ -141,12 +141,12 @@ template<class T> class ConvolutionDataKernel : public ConvolutionKernel<T>
 
 public:
 
-	ConvolutionDataKernel(casacore::Vector<casacore::Float> *convCoeff);
+	ConvolutionDataKernel(casacore::Vector<float> *convCoeff);
 
 	void kernel(	casacore::Vector<T> &inputVector,
 					casacore::Vector<T> &outputVector,
-					casacore::uInt startInputPos,
-					casacore::uInt outputPos);
+					unsigned int startInputPos,
+					unsigned int outputPos);
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -161,12 +161,12 @@ template<class T> class ConvolutionLogicalORKernel : public ConvolutionKernel<T>
 
 public:
 
-	ConvolutionLogicalORKernel(casacore::Vector<casacore::Float> *convCoeff);
+	ConvolutionLogicalORKernel(casacore::Vector<float> *convCoeff);
 
 	void kernel(	casacore::Vector<T> &inputVector,
 					casacore::Vector<T> &outputVector,
-					casacore::uInt startInputPos,
-					casacore::uInt outputPos);
+					unsigned int startInputPos,
+					unsigned int outputPos);
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -181,12 +181,12 @@ template<class T> class ConvolutionWeightPropagationKernel : public ConvolutionK
 
 public:
 
-	ConvolutionWeightPropagationKernel(casacore::Vector<casacore::Float> *convCoeff);
+	ConvolutionWeightPropagationKernel(casacore::Vector<float> *convCoeff);
 
 	void kernel(	casacore::Vector<T> &inputVector,
 					casacore::Vector<T> &outputVector,
-					casacore::uInt startInputPos,
-					casacore::uInt outputPos);
+					unsigned int startInputPos,
+					unsigned int outputPos);
 };
 
 

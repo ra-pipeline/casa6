@@ -16,7 +16,7 @@ namespace casa {
 namespace vi {
 
 FinalTvi2::FinalTvi2 (ViImplementation2 * inputVi,
-                      MeasurementSet & finalMs, Bool isWritable)
+                      MeasurementSet & finalMs, bool isWritable)
 : TransformingVi2 (inputVi),
   columns_p (),
   columnsAttached_p (false),
@@ -87,10 +87,10 @@ FinalTvi2::writeBackChanges (VisBuffer2 * vb)
     // Remember the current fillability state of the VB and then set it
     // to fillable.
 
-    Bool wasFillable = vb->isFillable();
+    bool wasFillable = vb->isFillable();
     vb->setFillable (true);
 
-    Int firstRowAdded = ms_p.nrow();
+    int firstRowAdded = ms_p.nrow();
     ms_p.addRow (vb->nRows());
     RefRows rows (firstRowAdded, ms_p.nrow() - 1);
 
@@ -195,25 +195,25 @@ FinalTvi2::writeMiscellaneousValues (MeasurementSet & /*ms*/, const RefRows & ro
 }
 
 void
-FinalTvi2::writeFlag (const Matrix<Bool> & /*flag*/)
+FinalTvi2::writeFlag (const Matrix<bool> & /*flag*/)
 {
     Throw ("Not Implemented");
 }
 
 void
-FinalTvi2::writeFlag (const Cube<Bool> & /*flag*/)
+FinalTvi2::writeFlag (const Cube<bool> & /*flag*/)
 {
     Throw ("Not Implemented");
 }
 
 void
-FinalTvi2::writeFlagRow (const Vector<Bool> & /*rowflags*/)
+FinalTvi2::writeFlagRow (const Vector<bool> & /*rowflags*/)
 {
     Throw ("Not Implemented");
 }
 
 void
-FinalTvi2::writeFlagCategory(const Array<Bool>& /*fc*/)
+FinalTvi2::writeFlagCategory(const Array<bool>& /*fc*/)
 {
     Throw ("Not Implemented");
 }
@@ -236,26 +236,26 @@ FinalTvi2::writeVisObserved (const Cube<Complex> & /*vis*/)
 }
 
 void
-FinalTvi2::writeWeight (const Matrix<Float> & /*wt*/)
+FinalTvi2::writeWeight (const Matrix<float> & /*wt*/)
 {
     Throw ("Not Implemented");
 }
 
 void
-FinalTvi2::writeWeightSpectrum (const Cube<Float> & /*wtsp*/)
+FinalTvi2::writeWeightSpectrum (const Cube<float> & /*wtsp*/)
 {
     Throw ("Not Implemented");
 }
 
 void
-FinalTvi2::writeSigma (const Matrix<Float> & /*sig*/)
+FinalTvi2::writeSigma (const Matrix<float> & /*sig*/)
 {
     Throw ("Not Implemented");
 }
 
 void
-FinalTvi2::writeModel(const RecordInterface& /*rec*/, Bool /*iscomponentlist*/,
-                      Bool /*incremental*/)
+FinalTvi2::writeModel(const RecordInterface& /*rec*/, bool /*iscomponentlist*/,
+                      bool /*incremental*/)
 {
     Throw ("Not Implemented");
 }

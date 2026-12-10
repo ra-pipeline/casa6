@@ -107,10 +107,10 @@ public:
   
   virtual ~FluxCalcQS();
 
-  virtual casacore::Bool operator()(Flux<casacore::Double>& value, Flux<casacore::Double>& error,
+  virtual bool operator()(Flux<double>& value, Flux<double>& error,
                           const casacore::MFrequency& mfreq) = 0;
-  casacore::Bool operator()(casacore::Vector<Flux<casacore::Double> >& values,
-                  casacore::Vector<Flux<casacore::Double> >& errors,
+  bool operator()(casacore::Vector<Flux<double> >& values,
+                  casacore::Vector<Flux<double> >& errors,
                   const casacore::Vector<casacore::MFrequency>& mfreqs);
 
   // If a FS::Source enum matches srcName, returns the enum.
@@ -119,7 +119,7 @@ public:
 
   // Sets srcEnum_p = srcNameToEnum(sourceName), and returns
   // srcEnum_p != FCQS::UNKNOWN_SOURCE
-  virtual casacore::Bool setSource(const casacore::String& sourceName);
+  virtual bool setSource(const casacore::String& sourceName);
 
   FCQS::Source getSrcEnum();
 

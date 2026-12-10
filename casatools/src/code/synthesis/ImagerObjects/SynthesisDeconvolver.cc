@@ -70,12 +70,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				       //itsPartImageNames(Vector<String>(0)),
 				       itsBeam(0.0),
 				       itsDeconvolverId(0),
-				       itsScales(Vector<Float>()),
+				       itsScales(Vector<float>()),
                itsMaskType(""),
                itsPBMask(0.0),
 				       //itsMaskString(String("")),
                itsIterDone(0.0),
-               itsChanFlag(Vector<Bool>(0)),
+               itsChanFlag(Vector<bool>(0)),
                itsRobustStats(Record()),
                initializeChanMaskFlag(false),
                itsPosMask(nullptr),
@@ -239,9 +239,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsAddedModel=false;
   }
 
-  Long SynthesisDeconvolver::estimateRAM(const vector<int>& imsize){
+  long SynthesisDeconvolver::estimateRAM(const vector<int>& imsize){
 
-    Long mem=0;
+    long mem=0;
     /* This does not work
     if( ! itsImages )
       {
@@ -306,7 +306,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       //os << "---------------------------------------------------- Init (?) Minor Cycles ---------------------------------------------" << LogIO::POST;
 
-      Int nSubChans, nSubPols;
+      int nSubChans, nSubPols;
       nSubChans = imstor->getShape()(3);
       nSubPols = imstor->getShape()(2);
       itsImages = imstor;
@@ -319,7 +319,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       //      setupMask();
       //
-      Float masksum;
+      float masksum;
       if( ! itsImages->hasMask() ) // i.e. if there is no existing mask to re-use...
 	  {
           masksum = -1.0;
@@ -329,15 +329,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  masksum = itsImages->getMaskSum();
 	  itsImages->mask()->unlock();
 	}
-      Bool validMask = ( masksum > 0 );
+      bool validMask = ( masksum > 0 );
 
       //    os << LogIO::NORMAL3 << "****INITMINOR Masksum stuff "<< tim.real() << LogIO::POST;
       // tim.mark();
 
       // Calculate Peak Residual and Max Psf Sidelobe, and fill into SubIterBot.
-      Float peakresnomask = itsImages->getPeakResidual();
+      float peakresnomask = itsImages->getPeakResidual();
       // CAS-14201 : if the mask is all zero, then the peakresinmask is 0
-      Float peakresinmask= validMask ? itsImages->getPeakResidualWithinMask() : 0;
+      float peakresinmask= validMask ? itsImages->getPeakResidualWithinMask() : 0;
       //os << LogIO::NORMAL3 << "****INITMINOR residual peak "<< tim.real() << LogIO::POST;
       //tim.mark();
       itsLoopController.setPeakResidual( validMask ? peakresinmask : peakresnomask );
@@ -348,14 +348,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       //re-calculate current nsigma threhold
       //os<<"Calling calcRobustRMS ....syndeconv."<<LogIO::POST;
-      Float nsigmathresh = 0.0;
-      Bool useautomask = ( itsAutoMaskAlgorithm=="multithresh" ? true : false);
-      Int iterdone = itsLoopController.getIterDone();
+      float nsigmathresh = 0.0;
+      bool useautomask = ( itsAutoMaskAlgorithm=="multithresh" ? true : false);
+      int iterdone = itsLoopController.getIterDone();
 
       //cerr << "INIT automask " << useautomask << " alg " << itsAutoMaskAlgorithm << " sigma " << itsNsigma  << endl;
       if ( itsNsigma >0.0) {
         itsMaskHandler->setPBMaskLevel(itsPBMask);
-        Array<Double> medians, robustrms;
+        Array<double> medians, robustrms;
         // 2 cases to use existing stats.
         // 1. automask has run and so the image statistics record has filled
         // or
@@ -368,7 +368,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
            os <<LogIO::DEBUG1<<"automask on: check the current stats"<<LogIO::POST;
            //os<< "itsRobustStats nfield="<< itsRobustStats.nfields() << LogIO::POST;;
            if (itsRobustStats.isDefined("medabsdevmed")) {
-             Array<Double> mads;
+             Array<double> mads;
              itsRobustStats.get(RecordFieldId("medabsdevmed"), mads);
              os<<LogIO::DEBUG1<<"Using robust rms from automask ="<< mads*1.4826 <<LogIO::POST;
              robustrms = mads*1.4826;
@@ -407,7 +407,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         // Use nsigma pass to SynthesisDeconvolver directly for now...
         //Float nsigma = itsLoopController.getNsigma();
         ***/
-        Double minval, maxval;
+        double minval, maxval;
         IPosition minpos, maxpos;
         //Double maxrobustrms = max(robustrms);
         if(robustrms.empty())
@@ -419,11 +419,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         //nsigmathresh = itsNsigma * (Float)maxrobustrms;
         String msg="";
         if (useautomask) {
-          nsigmathresh = (Float)(medians(maxpos)) + itsNsigma * (Float)maxval;
+          nsigmathresh = (float)(medians(maxpos)) + itsNsigma * (float)maxval;
           msg+=" (nsigma*rms + median)";
         }
         else {
-          nsigmathresh = itsNsigma * (Float)maxval;
+          nsigmathresh = itsNsigma * (float)maxval;
         }
         os << "Current nsigma threshold (maximum along spectral channels ) ="<<nsigmathresh<< msg <<LogIO::POST;
       }
@@ -434,9 +434,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       if ( itsAutoMaskAlgorithm=="multithresh" && !initializeChanMaskFlag ) {
         IPosition maskshp = itsImages->mask()->shape();
-        Int nchan = maskshp(3);
-        itsChanFlag=Vector<Bool>(nchan,False);
-        initializeChanMaskFlag=True;
+        int nchan = maskshp(3);
+        itsChanFlag=Vector<bool>(nchan,false);
+        initializeChanMaskFlag=true;
         // also initialize posmask, which tracks only positive (emission)
 
         if(!itsPosMask){
@@ -484,7 +484,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     return returnRecord;
   }
-  void SynthesisDeconvolver::setChanFlag(const Vector<Bool>& chanflag){
+  void SynthesisDeconvolver::setChanFlag(const Vector<bool>& chanflag){
     //ignore if it has not been given a size yet in initminorcycle
     if(itsChanFlag.nelements()==0)
       return;
@@ -493,7 +493,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsChanFlag =chanflag;
 
   }
-  Vector<Bool> SynthesisDeconvolver::getChanFlag(){
+  Vector<bool> SynthesisDeconvolver::getChanFlag(){
     return itsChanFlag;
   }
   void SynthesisDeconvolver::setRobustStats(const Record& rec){
@@ -513,8 +513,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     try {
 
       // Check that required parameters are present in the iterRec.
-      Int niter=0,cycleniter=0,iterdone;
-      Float threshold=0.0, cyclethreshold=0.0;
+      int niter=0,cycleniter=0,iterdone;
+      float threshold=0.0, cyclethreshold=0.0;
       if( iterRec.isDefined("niter") &&
 	  iterRec.isDefined("cycleniter") &&
 	  iterRec.isDefined("threshold") &&
@@ -539,10 +539,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  itsMaskHandler->fillMask( itsImages, itsMaskString );
       }
 
-      Int iterleft = niter - iterdone;
+      int iterleft = niter - iterdone;
       if( iterleft<0 ) iterleft=0;
 
-      Int stopcode = itsMaskHandler->makeInteractiveMask( itsImages, iterleft, cycleniter, strthresh, strcycthresh );
+      int stopcode = itsMaskHandler->makeInteractiveMask( itsImages, iterleft, cycleniter, strthresh, strcycthresh );
 
       Quantity qa;
       casacore::Quantity::read(qa,strthresh);
@@ -620,11 +620,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     return returnRecord;
   }
-  Record SynthesisDeconvolver::executeCubeMinorCycle(Record& minorCycleControlRec, const Int AutoMaskFlag)
+  Record SynthesisDeconvolver::executeCubeMinorCycle(Record& minorCycleControlRec, const int AutoMaskFlag)
   {
         LogIO os( LogOrigin("SynthesisDeconvolver","executeCubeMinorCycle",WHERE) );
     Record returnRecord;
-    Int doAutoMask=AutoMaskFlag;
+    int doAutoMask=AutoMaskFlag;
 
     SynthesisUtilMethods::getResource("Start Deconvolver");
 
@@ -639,7 +639,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       CubeMinorCycleAlgorithm cmc;
       //casa::applicator.defineAlgorithm(cmc);
       ///argv and argc are needed just to callthe right overloaded init
-      Int argc=1;
+      int argc=1;
       char **argv=nullptr;
       applicator.init(argc, argv);
       if(applicator.isController()){
@@ -664,13 +664,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//Int numprocs = applicator.numProcs();
         //cerr << "Number of procs: " << numprocs << endl;
 
-          Int numchan=itsImages->residual()->shape()[3];
-          Vector<Int> startchans;
-          Vector<Int> endchans;
-          Int numblocks=numblockchans(startchans, endchans);
+          int numchan=itsImages->residual()->shape()[3];
+          Vector<int> startchans;
+          Vector<int> endchans;
+          int numblocks=numblockchans(startchans, endchans);
           String psfname=itsImages->psf()->name();
 
-          Float psfsidelobelevel=itsImages->getPSFSidelobeLevel();
+          float psfsidelobelevel=itsImages->getPSFSidelobeLevel();
           String residualname=itsImages->residual()->name();
           String maskname=itsImages->mask()->name();
           String modelname=itsImages->model()->name();
@@ -704,20 +704,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           ///If we do want to do block of channels rather than 1 channel
           ///at a time chanRange can take that and the trigger to call this
           ///function in executeMinorCycle has to change.
-          Int rank(0);
-          Bool assigned;
-          Bool allDone(false);
-          Vector<Int> chanRange(2);
+          int rank(0);
+          bool assigned;
+          bool allDone(false);
+          Vector<int> chanRange(2);
           //Record beamsetRec;
-          Vector<Bool> retvals(numblocks, False);
-          Vector<Bool> chanFlag(0);
+          Vector<bool> retvals(numblocks, false);
+          Vector<bool> chanFlag(0);
           if(itsChanFlag.nelements()==0){
             itsChanFlag.resize(numchan);
-            itsChanFlag.set(False);
+            itsChanFlag.set(false);
           }
 	  Record chanflagRec;
-          Int indexofretval=0;
-          for (Int k=0; k < numblocks; ++k) {
+          int indexofretval=0;
+          for (int k=0; k < numblocks; ++k) {
             //os << LogIO::DEBUG1 << "deconvolving channel "<< k << LogIO::POST;
             assigned=casa::applicator.nextAvailProcess(cmc, rank);
             //cerr << "assigned "<< assigned << endl;
@@ -727,7 +727,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               //cerr << "while rank " << rank << endl;
               //receiving output of CubeMinorCycleAlgorithm::put
               //#1
-              Vector<Int> chanRangeProcessed;
+              Vector<int> chanRangeProcessed;
               casa::applicator.get(chanRangeProcessed);
               //#2
 
@@ -738,7 +738,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               Record retval;
               casa::applicator.get(retval);
 
-	      Vector<Bool> retchanflag;
+	      Vector<bool> retchanflag;
 	      chanflagRec.get("chanflag", retchanflag);
 	      if(retchanflag.nelements() >0)
 		itsChanFlag(Slice(chanRangeProcessed[0], chanRangeProcessed[1]-chanRangeProcessed[0]+1))=retchanflag;
@@ -796,13 +796,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           rank = casa::applicator.nextProcessDone(cmc, allDone);
           while (!allDone) {
 
-            Vector<Int> chanRangeProcessed;
+            Vector<int> chanRangeProcessed;
             casa::applicator.get(chanRangeProcessed);
             Record chanflagRec;
             casa::applicator.get(chanflagRec);
             Record retval;
             casa::applicator.get(retval);
-	    Vector<Bool> retchanflag;
+	    Vector<bool> retchanflag;
 	    chanflagRec.get("chanflag", retchanflag);
 	    if(retchanflag.nelements() >0)
               itsChanFlag(Slice(chanRangeProcessed[0], chanRangeProcessed[1]-chanRangeProcessed[0]+1))=retchanflag;
@@ -824,7 +824,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
           }
 
-          if(anyEQ(retvals, False))
+          if(anyEQ(retvals, false))
             throw(AipsError("one of more section of the cube failed in deconvolution"));
 	  if(doAutoMask < 1){
 	    itsLoopController.incrementMinorCycleCount(returnRecord.asInt("iterdone"));
@@ -871,27 +871,27 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  void SynthesisDeconvolver::mergeReturnRecord(const Record& inRec, Record& outRec, const Int chan){
+  void SynthesisDeconvolver::mergeReturnRecord(const Record& inRec, Record& outRec, const int chan){
 
     ///Something has to be done about what is done in SIIterBot_state::mergeMinorCycleSummary if it is needed
     //int nSummaryFields = SIMinorCycleController::useSmallSummaryminor() ? 6 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
     //int nSummaryFields = SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
     int nSummaryFields = !itsFullSummary ? 7 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
 
-    Matrix<Double> summaryminor(nSummaryFields,0);
+    Matrix<double> summaryminor(nSummaryFields,0);
     if(outRec.isDefined("summaryminor"))
-      summaryminor=Matrix<Double>(outRec.asArrayDouble("summaryminor"));
-    Matrix<Double> subsummaryminor;
+      summaryminor=Matrix<double>(outRec.asArrayDouble("summaryminor"));
+    Matrix<double> subsummaryminor;
     if(inRec.isDefined("summaryminor"))
-      subsummaryminor=Matrix<Double>(inRec.asArrayDouble("summaryminor"));
+      subsummaryminor=Matrix<double>(inRec.asArrayDouble("summaryminor"));
     if(subsummaryminor.nelements() !=0){
       ///The 6th element is supposed to be the subimage id
-      subsummaryminor.row(5)= subsummaryminor.row(5)+(Double(chan));
-      Matrix<Double> newsummary(nSummaryFields, summaryminor.shape()[1]+subsummaryminor.shape()[1]);
-      Int ocol=0;
-      for (Int col=0; col< summaryminor.shape()[1]; ++col, ++ocol)
+      subsummaryminor.row(5)= subsummaryminor.row(5)+(double(chan));
+      Matrix<double> newsummary(nSummaryFields, summaryminor.shape()[1]+subsummaryminor.shape()[1]);
+      int ocol=0;
+      for (int col=0; col< summaryminor.shape()[1]; ++col, ++ocol)
         newsummary.column(ocol)=summaryminor.column(col);
-      for (Int col=0; col< subsummaryminor.shape()[1]; ++col, ++ocol)
+      for (int col=0; col< subsummaryminor.shape()[1]; ++col, ++ocol)
         newsummary.column(ocol)=subsummaryminor.column(col);
       summaryminor.resize(newsummary.shape());
       summaryminor=newsummary;
@@ -899,13 +899,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     outRec.define("summaryminor", summaryminor);
     //cerr << "inRec summ minor " << inRec.asArrayDouble("summaryminor") << endl;
     //cerr << "outRec summ minor " << summaryminor << endl;
-    outRec.define("iterdone", Int(inRec.asInt("iterdone")+ (outRec.isDefined("iterdone") ? outRec.asInt("iterdone"): Int(0))));
+    outRec.define("iterdone", int(inRec.asInt("iterdone")+ (outRec.isDefined("iterdone") ? outRec.asInt("iterdone"): int(0))));
     outRec.define("maxcycleiterdone", outRec.isDefined("maxcycleiterdone") ? max(inRec.asInt("maxcycleiterdone"), outRec.asInt("maxcycleiterdone")) :inRec.asInt("maxcycleiterdone")) ;
 
     outRec.define("peakresidual", outRec.isDefined("peakresidual") ? max(inRec.asFloat("peakresidual"), outRec.asFloat("peakresidual")) :inRec.asFloat("peakresidual")) ;
 
     ///is not necessarily defined it seems
-    Bool updatedmodelflag=False;
+    bool updatedmodelflag=false;
     if(inRec.isDefined("updatedmodelflag"))
       inRec.get("updatedmodelflag", updatedmodelflag);
     outRec.define("updatedmodelflag", outRec.isDefined("updatedmodelflag") ? updatedmodelflag || outRec.asBool("updatedmodelflag") : updatedmodelflag) ;
@@ -914,13 +914,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
   // get channel blocks
-  Int SynthesisDeconvolver::numblockchans(Vector<Int>& startchans, Vector<Int>& endchans){
-    Int nchan=itsImages->residual()->shape()[3];
+  int SynthesisDeconvolver::numblockchans(Vector<int>& startchans, Vector<int>& endchans){
+    int nchan=itsImages->residual()->shape()[3];
     //roughly 8e6 pixel to deconvolve per lock/process is a  minimum
-    Int optchan= 8e6/(itsImages->residual()->shape()[0])/(itsImages->residual()->shape()[1]);
+    int optchan= 8e6/(itsImages->residual()->shape()[0])/(itsImages->residual()->shape()[1]);
     // cerr << "OPTCHAN" << optchan  << endl;
     if(optchan < 10) optchan=10;
-    Int nproc= applicator.numProcs() < 2 ? 1 : applicator.numProcs()-1;
+    int nproc= applicator.numProcs() < 2 ? 1 : applicator.numProcs()-1;
     /*if(nproc==1){
       startchans.resize(1);
       endchans.resize(1);
@@ -942,19 +942,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Round the block count UP so an even split never has to stretch a
     // block beyond optchan, i.e. beyond the 8e6-pixel floor this
     // function exists to enforce.  Rounding down overruns it.
-    Int nblk= (nchan+optchan-1)/optchan;
+    int nblk= (nchan+optchan-1)/optchan;
     if(nblk < nproc) nblk= nproc;   // at least one block per worker
     if(nblk > nchan) nblk= nchan;   // never more blocks than channels
     if(nblk < 1)     nblk= 1;
 
     // Distribute the remainder one channel at a time, front to back.
-    Int base= nchan/nblk;
-    Int rem= nchan%nblk;
+    int base= nchan/nblk;
+    int rem= nchan%nblk;
     startchans.resize(nblk);
     endchans.resize(nblk);
-    Int cstart=0;
-    for (Int k=0; k < nblk; ++k){
-      Int sz= base + ((k < rem) ? 1 : 0);
+    int cstart=0;
+    for (int k=0; k < nblk; ++k){
+      int sz= base + ((k < rem) ? 1 : 0);
       startchans[k]= cstart;
       endchans[k]= cstart + sz - 1;
       cstart+= sz;
@@ -984,7 +984,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   ////    Internal Functions start here.  These are not visible to the tool layer.
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  std::shared_ptr<SIImageStore> SynthesisDeconvolver::makeImageStore( String imagename, Bool noRequireSumwt )
+  std::shared_ptr<SIImageStore> SynthesisDeconvolver::makeImageStore( String imagename, bool noRequireSumwt )
   {
     std::shared_ptr<SIImageStore> imstore;
     if( itsDeconvolver->getAlgorithmName() == "mtmfs" )
@@ -1029,7 +1029,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   // Set mask
-  Bool SynthesisDeconvolver::setupMask()
+  bool SynthesisDeconvolver::setupMask()
   {
 
     ////Remembet this has to be called only after initMinorCycle
@@ -1037,7 +1037,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(!itsImages)
       throw(AipsError("Initminor Cycle has not been called yet"));
 
-    Bool maskchanged=False;
+    bool maskchanged=false;
     //debug
     if( itsIsMaskLoaded==false ) {
       // use mask(s)
@@ -1070,7 +1070,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
           itsMaskHandler->fillMask( itsImages, itsMaskList);
           if( itsPBMask > 0.0 ) {
-            itsMaskHandler->makePBMask(itsImages, itsPBMask, True);
+            itsMaskHandler->makePBMask(itsImages, itsPBMask, true);
           }
         }
         else if( itsMaskType=="pb") {
@@ -1083,12 +1083,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         }
         else {
             // new im statistics creates an empty mask and need to take care of that case
-            Bool emptyMask(False);
+            bool emptyMask(false);
             if( itsImages->hasMask() )
             {
                 // CAS-14203 - Check if mask is empty AND user didn't specify an empty mask
                 if (itsImages->getMaskSum()==0.0 && itsMaskList[0] != "") {
-                    emptyMask=True;
+                    emptyMask=true;
                 }
             }
             if( ! itsImages->hasMask() || emptyMask ) // i.e. if there is no existing mask to re-use...
@@ -1108,8 +1108,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         {	itsIsMaskLoaded=true; }
 
       // Get the number of mask pixels (sum) and send to the logger.
-      Float masksum = itsImages->getMaskSum();
-      Float npix = (itsImages->getShape()).product();
+      float masksum = itsImages->getMaskSum();
+      float npix = (itsImages->getShape()).product();
 
       //Int npix2 = 20000*20000*16000*4;
       //Float npix2f = 20000*20000*16000*4;
@@ -1118,7 +1118,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       os << "[" << itsImages->getName() << "] Number of pixels in the clean mask : " << masksum << " out of a total of " << npix << " pixels. [ " << 100.0 * masksum/npix << " % ]" << LogIO::POST;
 
-      maskchanged=True;
+      maskchanged=true;
     }
     else {
     }
@@ -1135,7 +1135,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 
-       Bool isThresholdReached = itsLoopController.isThresholdReached();
+       bool isThresholdReached = itsLoopController.isThresholdReached();
              //cerr << this << " setAuto " << itsRobustStats << endl;
        LogIO os( LogOrigin("SynthesisDeconvolver","setAutoMask",WHERE) );
        os << "Generating AutoMask" << LogIO::POST;
@@ -1174,8 +1174,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else if (psfInfo.hasMultipleBeams() && itsUseBeam=="common") {
       beam = CasaImageBeamSet(psfInfo.getBeamSet()).getCommonBeam();
     }
-    Double beammaj = beam.getMajor(Unit("arcsec"));
-    Double beammin = beam.getMinor(Unit("arcsec"));
+    double beammaj = beam.getMajor(Unit("arcsec"));
+    double beammin = beam.getMinor(Unit("arcsec"));
     if (std::isinf(beammaj) || std::isinf(beammin)) {
       String msg;
       if (itsUseBeam=="common") {
@@ -1187,42 +1187,42 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   // This is for interactive-clean.
-  void SynthesisDeconvolver::getCopyOfResidualAndMask( TempImage<Float> &/*residual*/,
-                                           TempImage<Float> &/*mask*/ )
+  void SynthesisDeconvolver::getCopyOfResidualAndMask( TempImage<float> &/*residual*/,
+                                           TempImage<float> &/*mask*/ )
   {
     // Actually all I think we need here are filenames JSK 12/12/12
     // resize/shape and copy the residual image and mask image to these in/out variables.
     // Allocate Memory here.
   }
-  void SynthesisDeconvolver::setMask( TempImage<Float> &/*mask*/ )
+  void SynthesisDeconvolver::setMask( TempImage<float> &/*mask*/ )
   {
     // Here we will just pass in the new names
     // Copy the input mask to the local main image mask
   }
-  void SynthesisDeconvolver::setIterDone(const Int iterdone){
+  void SynthesisDeconvolver::setIterDone(const int iterdone){
     //cerr << "SETITERDONE iterdone " << iterdone << endl;
     ///this get lost in initMinorCycle
     //itsLoopController.incrementMinorCycleCount(iterdone);
     itsIterDone=iterdone;
 
   }
-  void SynthesisDeconvolver::setPosMask(std::shared_ptr<ImageInterface<Float> > posmask){
+  void SynthesisDeconvolver::setPosMask(std::shared_ptr<ImageInterface<float> > posmask){
     itsPosMask=posmask;
 
   }
 
-  auto key2Mat = [](const Record& rec, const String& key, const Int npol) {
-     Matrix<Double> tmp;
+  auto key2Mat = [](const Record& rec, const String& key, const int npol) {
+     Matrix<double> tmp;
      //cerr << "KEY2mat " << key <<"  "<< rec.asArrayDouble(key).shape() << endl;
      if(rec.asArrayDouble(key).shape().nelements()==1){
        if(rec.asArrayDouble(key).shape()[0] != npol){
 	 tmp.resize(1,rec.asArrayDouble(key).shape()[0]);
-	 Vector<Double>tmpvec=rec.asArrayDouble(key);
+	 Vector<double>tmpvec=rec.asArrayDouble(key);
 	 tmp.row(0)=tmpvec;
        }
        else{
 	 tmp.resize(rec.asArrayDouble(key).shape()[0],1);
-	 Vector<Double>tmpvec=rec.asArrayDouble(key);
+	 Vector<double>tmpvec=rec.asArrayDouble(key);
 	 tmp.column(0)=tmpvec;
        }
 
@@ -1233,12 +1233,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      return tmp;
    };
 
-  Record SynthesisDeconvolver::getSubsetRobustStats(const Int chanBeg, const Int chanEnd){
+  Record SynthesisDeconvolver::getSubsetRobustStats(const int chanBeg, const int chanEnd){
     Record outRec;
     //cerr << "getSUB " << itsRobustStats << endl;
     if(itsRobustStats.nfields()==0)
       return outRec;
-    Matrix<Double> tmp;
+    Matrix<double> tmp;
     std::vector<String> keys={"min", "max", "rms", "medabsdevmed", "med", "robustrms", "median"};
     for (auto it = keys.begin() ; it != keys.end(); ++it){
       if(itsRobustStats.isDefined(*it)){
@@ -1264,7 +1264,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
     // When itsImages->residual() is called, it (sometimes) creates a read-lock. Release that lock.
-    shared_ptr<ImageInterface<Float> > resimg (itsImages->residual());
+    shared_ptr<ImageInterface<float> > resimg (itsImages->residual());
     itsImages->releaseImage( resimg );
 
     //cerr <<"chanbeg " << chanBeg << " chanend " << chanEnd << endl;
@@ -1272,17 +1272,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return outRec;
   }
 
-  void SynthesisDeconvolver::setSubsetRobustStats(const Record& inrec, const Int chanBeg, const Int chanEnd, const Int numchan){
+  void SynthesisDeconvolver::setSubsetRobustStats(const Record& inrec, const int chanBeg, const int chanEnd, const int numchan){
     if(inrec.nfields()==0)
       return ;
-    Matrix<Double> tmp;
+    Matrix<double> tmp;
     std::vector<String> keys={"min", "max", "rms", "medabsdevmed", "med", "robustrms", "median"};
 
     for (auto it = keys.begin() ; it != keys.end(); ++it){
       if(inrec.isDefined(*it)){
 	tmp.resize();
 	tmp=key2Mat(inrec, *it,itsImages->residual()->shape()[2] );
-	Matrix<Double> outvec;
+	Matrix<double> outvec;
 	if(itsRobustStats.isDefined(*it)){
 	  outvec=key2Mat(itsRobustStats, *it, itsImages->residual()->shape()[2]);
 	}
@@ -1298,7 +1298,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
     // When itsImages->residual() is called, it (sometimes) creates a read-lock. Release that lock.
-    shared_ptr<ImageInterface<Float> > resimg (itsImages->residual());
+    shared_ptr<ImageInterface<float> > resimg (itsImages->residual());
     itsImages->releaseImage( resimg );
 
     //cerr << "SETT " << itsRobustStats << endl;

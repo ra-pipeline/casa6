@@ -48,7 +48,7 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
 SpectralModel::SpectralModel()
-  :itsRefFreq(Quantum<Double>(1, "GHz"), MFrequency::DEFAULT),
+  :itsRefFreq(Quantum<double>(1, "GHz"), MFrequency::DEFAULT),
    itsFreqUnit("GHz"),
    itsFreqErr(0, itsFreqUnit)
 {
@@ -97,10 +97,10 @@ const MFrequency& SpectralModel::refFrequency() const {
   return itsRefFreq;
 }
 
-Double SpectralModel::refFreqInFrame(const MFrequency::Ref& elframe) const {
+double SpectralModel::refFreqInFrame(const MFrequency::Ref& elframe) const {
     const MFrequency& refFreq(refFrequency());
-    Double nu0;
-    Bool stupidTransform = (elframe.getType() == MFrequency::REST) ||  (elframe.getType() == MFrequency::N_Types) || (refFreq.getRef().getType() == MFrequency::REST) ||  (refFreq.getRef().getType() == MFrequency::N_Types);
+    double nu0;
+    bool stupidTransform = (elframe.getType() == MFrequency::REST) ||  (elframe.getType() == MFrequency::N_Types) || (refFreq.getRef().getType() == MFrequency::REST) ||  (refFreq.getRef().getType() == MFrequency::N_Types);
   if (elframe != refFreq.getRef() && !stupidTransform) {
     try{
       nu0 = (MFrequency::Convert(refFreq, elframe))().getValue().getValue();
@@ -130,7 +130,7 @@ void SpectralModel::convertFrequencyUnit(const Unit& freqUnit) {
   DebugAssert(SpectralModel::ok(), AipsError);
 }
 
-void SpectralModel::setRefFrequencyError(const Quantum<Double>& newRefFreqErr){
+void SpectralModel::setRefFrequencyError(const Quantum<double>& newRefFreqErr){
   if (badError(newRefFreqErr)) {
     LogIO logErr(LogOrigin("SpectralModel", "setRefFrequencyError"));
     logErr << "The errors must be positive values with units like Hz"
@@ -140,23 +140,23 @@ void SpectralModel::setRefFrequencyError(const Quantum<Double>& newRefFreqErr){
   DebugAssert(SpectralModel::ok(), AipsError);
 }
 
-const Quantum<Double>& SpectralModel::refFrequencyError() const {
+const Quantum<double>& SpectralModel::refFrequencyError() const {
   return itsFreqErr;
 }
 
-void  SpectralModel::sample(Vector<Double>& scale, 
+void  SpectralModel::sample(Vector<double>& scale, 
 			    const Vector<MFrequency::MVType>& frequencies, 
 			    const MFrequency::Ref& refFrame) const {
   DebugAssert(SpectralModel::ok(), AipsError);
-  const uInt nSamples = frequencies.nelements();
+  const unsigned int nSamples = frequencies.nelements();
   DebugAssert(scale.nelements() == nSamples, AipsError);
   
-  for (uInt i = 0; i < nSamples; i++) {
+  for (unsigned int i = 0; i < nSamples; i++) {
     scale(i) = sample(MFrequency(frequencies(i), refFrame));
   }
 }
 
-Bool SpectralModel::fromRecord(String& errorMessage, 
+bool SpectralModel::fromRecord(String& errorMessage, 
 				  const RecordInterface& record) {
   const String freqString("frequency");
   if (!record.isDefined(freqString)) {
@@ -189,7 +189,7 @@ Bool SpectralModel::fromRecord(String& errorMessage,
   return true;
 }
 
-Bool SpectralModel::toRecord(String& errorMessage,
+bool SpectralModel::toRecord(String& errorMessage,
 			     RecordInterface& record) const {
   DebugAssert(SpectralModel::ok(), AipsError);
   record.define(RecordFieldId("type"), ComponentType::name(type()));
@@ -207,7 +207,7 @@ Bool SpectralModel::toRecord(String& errorMessage,
       QuantumHolder qh;
       String error;
       if (qh.fromRecord(error, m0Rec) && qh.isQuantumDouble()) {
-	Quantum<Double> q = qh.asQuantumDouble();
+	Quantum<double> q = qh.asQuantumDouble();
 	q.convert(frequencyUnit());
 	qh = QuantumHolder(q);
 	if (qh.toRecord(error, m0Rec)) {
@@ -243,7 +243,7 @@ getType(String& errorMessage, const RecordInterface& record) {
   return ComponentType::spectralShape(typeVal);
 }
 
-Bool SpectralModel::ok() const {
+bool SpectralModel::ok() const {
   if (itsFreqUnit != Unit("GHz")) {
     LogIO logErr(LogOrigin("SpectralModel", "ok()"));
     logErr << LogIO::SEVERE << "The reference frequency has units with " 
@@ -254,7 +254,7 @@ Bool SpectralModel::ok() const {
   return true;
 }
 
-Bool SpectralModel::badError(const Quantum<Double>& quantum) {
+bool SpectralModel::badError(const Quantum<double>& quantum) {
   const UnitVal hz(1, "Hz");
   return !(quantum.check(hz)) || (quantum.getValue() < 0.0);
 }

@@ -46,8 +46,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 template <class T>
 ImageHistograms<T>::ImageHistograms (const casacore::ImageInterface<T>& image, 
                                      casacore::LogIO &os,
-                                     casacore::Bool showProgress,
-                                     casacore::Bool forceDisk)
+                                     bool showProgress,
+                                     bool forceDisk)
 : casacore::LatticeHistograms<T>(image, os, showProgress, forceDisk),
   pInImage_p(0)
 {
@@ -59,8 +59,8 @@ ImageHistograms<T>::ImageHistograms (const casacore::ImageInterface<T>& image,
 
 template <class T>
 ImageHistograms<T>::ImageHistograms (const casacore::ImageInterface<T>& image, 
-                                     casacore::Bool showProgress,
-                                     casacore::Bool forceDisk)
+                                     bool showProgress,
+                                     bool forceDisk)
 : casacore::LatticeHistograms<T>(image, showProgress, forceDisk),
   pInImage_p(0)
 {
@@ -102,7 +102,7 @@ ImageHistograms<T>::~ImageHistograms()
 }
 
 template <class T>
-Bool ImageHistograms<T>::setNewImage(const casacore::ImageInterface<T>& image)
+bool ImageHistograms<T>::setNewImage(const casacore::ImageInterface<T>& image)
 {
    if (!goodParameterStatus_p) {
       return false;
@@ -125,21 +125,21 @@ template <class T>
 String ImageHistograms<T>::writeCoordinates(const casacore::IPosition& histPos) const
 {
    std::ostringstream oss;
-   const casacore::Int nDisplayAxes = displayAxes_p.nelements();
+   const int nDisplayAxes = displayAxes_p.nelements();
    if (nDisplayAxes > 0) {
       casacore::Vector<casacore::String> sWorld(1);
-      casacore::Vector<casacore::Double> pixels(1);
+      casacore::Vector<double> pixels(1);
       casacore::IPosition blc(pInImage_p->ndim(),0);
       casacore::IPosition trc(pInImage_p->shape()-1);
 //
       casacore::CoordinateSystem cSys = pInImage_p->coordinates();
-      for (casacore::Int j=0; j<nDisplayAxes; j++) {
-         const casacore::Int worldAxis =cSys.pixelAxisToWorldAxis(displayAxes_p(j));
+      for (int j=0; j<nDisplayAxes; j++) {
+         const int worldAxis =cSys.pixelAxisToWorldAxis(displayAxes_p(j));
          const casacore::String name = cSys.worldAxisNames()(worldAxis);
 
 // Get pixel coordinate relative to current lattice
 
-         pixels(0) = casacore::Double(locHistInLattice(histPos,false)(j+1));
+         pixels(0) = double(locHistInLattice(histPos,false)(j+1));
 //
          if (casacore::ImageUtilities::pixToWorld (sWorld, cSys,
                                          displayAxes_p(j), cursorAxes_p,

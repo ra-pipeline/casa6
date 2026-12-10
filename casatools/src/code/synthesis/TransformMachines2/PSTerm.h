@@ -60,30 +60,30 @@ namespace casa{
   public:
     PSTerm(): CFTerms() {};
     PSTerm (const casacore::IPosition shape, 
-	    const casacore::Vector<casacore::Double>& uvScale,
-	    const casacore::Vector<casacore::Double>& uvOffset,
-	    const casacore::Double& psScale):psCtor_p() 
+	    const casacore::Vector<double>& uvScale,
+	    const casacore::Vector<double>& uvOffset,
+	    const double& psScale):psCtor_p() 
     {init(shape,uvScale,uvOffset,psScale);};
 
     virtual ~PSTerm () {};
 
     void init(const casacore::IPosition shape, 
-	      const casacore::Vector<casacore::Double>& uvScale,
-	      const casacore::Vector<casacore::Double>& uvOffset,
-	      const casacore::Double& psScale);
+	      const casacore::Vector<double>& uvScale,
+	      const casacore::Vector<double>& uvOffset,
+	      const double& psScale);
     void reinit(const casacore::IPosition shape, 
-		const casacore::Vector<casacore::Double>& uvScale,
-		const casacore::Vector<casacore::Double>& uvOffset,
-		const casacore::Double& psScale);
+		const casacore::Vector<double>& uvScale,
+		const casacore::Vector<double>& uvOffset,
+		const double& psScale);
     casacore::Matrix<casacore::Complex>& operator=(casacore::Matrix<casacore::Complex>&);
     casacore::Matrix<casacore::Complex>& operator*=(casacore::Matrix<casacore::Complex>&);
 
-    void applySky(casacore::Matrix<casacore::Complex>& screen,casacore::Bool multiply=false);
+    void applySky(casacore::Matrix<casacore::Complex>& screen,bool multiply=false);
     void applySky(casacore::Matrix<casacore::Complex>& screen, 
-		  const casacore::Vector<casacore::Double>& sampling,
-		  const casacore::Int inner);
+		  const casacore::Vector<double>& sampling,
+		  const int inner);
     void normalizeImage(casacore::Lattice<casacore::Complex>& skyImage,
-			const casacore::Matrix<casacore::Float>& weights);
+			const casacore::Matrix<float>& weights);
     virtual casacore::String name() {return casacore::String("PS Term");};
 
     //----------------------------------------------------------
@@ -93,55 +93,55 @@ namespace casa{
     int getVisParams(const VisBuffer2& vb,const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem()) 
     {(void)vb;(void)skyCoord;return 0;};
 
-    void setPolMap(const casacore::Vector<casacore::Int>& polMap) {(void)polMap;};
+    void setPolMap(const casacore::Vector<int>& polMap) {(void)polMap;};
 
-    virtual casacore::Float getSupportThreshold() {return 1e-3;};
+    virtual float getSupportThreshold() {return 1e-3;};
 
-    void applySky(casacore::ImageInterface<casacore::Float>&,// outputImages,
+    void applySky(casacore::ImageInterface<float>&,// outputImages,
 		  const VisBuffer2&,// vb, 
-		  const casacore::Bool,// doSquint=true,
-		  const casacore::Int&,// cfKey=0,
-		  const casacore::Int&,// muellerTerm=0,
-		  const casacore::Double /*freqVal=-1*/) 
+		  const bool,// doSquint=true,
+		  const int&,// cfKey=0,
+		  const int&,// muellerTerm=0,
+		  const double /*freqVal=-1*/) 
     {};
 
     void applySky(casacore::ImageInterface<casacore::Complex>&,// outputImages,
 		  const VisBuffer2&,// vb, 
-		  const casacore::Bool,// doSquint=true,
-		  const casacore::Int&,// cfKey=0,
-		  const casacore::Int&,// muellerTerm=0,
-		  const casacore::Double /*freqVal= -1*/ ) 
+		  const bool,// doSquint=true,
+		  const int&,// cfKey=0,
+		  const int&,// muellerTerm=0,
+		  const double /*freqVal= -1*/ ) 
     {};
 
-    casacore::Vector<casacore::Int> vbRow2CFKeyMap(const VisBuffer2& /*vb*/, casacore::Int& /*nUnique*/) 
-    {casacore::Vector<casacore::Int> tt;return tt;};
+    casacore::Vector<int> vbRow2CFKeyMap(const VisBuffer2& /*vb*/, int& /*nUnique*/) 
+    {casacore::Vector<int> tt;return tt;};
 
-    casacore::Int makePBPolnCoords(const VisBuffer2&,// vb,
-			 const casacore::Int&,// convSize,
-			 const casacore::Int&,// convSampling,
+    int makePBPolnCoords(const VisBuffer2&,// vb,
+			 const int&,// convSize,
+			 const int&,// convSampling,
 			 const casacore::CoordinateSystem&,// skyCoord,
-			 const casacore::Int&,// skyNx, 
-			 const casacore::Int&,// skyNy,
+			 const int&,// skyNx, 
+			 const int&,// skyNy,
 			 casacore::CoordinateSystem&// feedCoord
 			 ) 
     {return 0;};
 
-    casacore::Int getConvSize() {return 0;};
-    casacore::Int getOversampling() {return 4;};
-    void setConvSize(const casacore::Int) {};
-    casacore::Float getConvWeightSizeFactor() {return 1.0;};
+    int getConvSize() {return 0;};
+    int getOversampling() {return 4;};
+    void setConvSize(const int) {};
+    float getConvWeightSizeFactor() {return 1.0;};
 
-    casacore::Bool rotationallySymmetric() {return true;};
+    bool rotationallySymmetric() {return true;};
 
   private:
     // spheroidal function
-    std::shared_ptr<casacore::ConvolveGridder<casacore::Double, casacore::Complex> > psCtor_p;
-    casacore::Vector<casacore::Double>  support_p;
-    casacore::Vector<casacore::Int> sampling_p;
-    casacore::Double psScale_p;
+    std::shared_ptr<casacore::ConvolveGridder<double, casacore::Complex> > psCtor_p;
+    casacore::Vector<double>  support_p;
+    casacore::Vector<int> sampling_p;
+    double psScale_p;
     casacore::IPosition shape_p;
-    casacore::Vector<casacore::Double> uvScale_p;
-    casacore::Vector<casacore::Double> uvOffset_p;
+    casacore::Vector<double> uvScale_p;
+    casacore::Vector<double> uvOffset_p;
   };
   };
 };

@@ -52,7 +52,7 @@ template <class T> ImageTask<T>::ImageTask(
     const casacore::String& region, const casacore::Record *const &regionPtr,
     const casacore::String& box, const casacore::String& chanInp,
     const casacore::String& stokes, const casacore::String& maskInp,
-    const casacore::String& outname, casacore::Bool overwrite
+    const casacore::String& outname, bool overwrite
 ) : _image(image), _regionPtr(regionPtr),_region(region), _box(box),
     _chan(chanInp), _stokesString(stokes), _mask(maskInp),
     _outname(outname), _overwrite(overwrite), _stretch(false),
@@ -61,7 +61,7 @@ template <class T> ImageTask<T>::ImageTask(
 template <class T> ImageTask<T>::ImageTask(
     const SPCIIT image, const casacore::Record *const &regionPtr,
     const casacore::String& mask, const casacore::String& outname,
-    casacore::Bool overwrite
+    bool overwrite
 ) : _image(image), _regionPtr(regionPtr),
     _region(), _box(), _chan(), _stokesString(), _mask(mask),
     _outname(outname), _overwrite(overwrite) {}
@@ -82,7 +82,7 @@ template <class T> std::vector<OutputDestinationChecker::OutputStruct> ImageTask
     return outputs;
 }
 
-template <class T> void ImageTask<T>::_construct(casacore::Bool verbose) {
+template <class T> void ImageTask<T>::_construct(bool verbose) {
     ThrowIf(
         ! _supportsMultipleBeams() && _image->imageInfo().hasMultipleBeams(),
         "This application does not support images with multiple "
@@ -129,7 +129,7 @@ template <class T> void ImageTask<T>::setRegion(const casacore::Record& region) 
 }
 
 template <class T> void ImageTask<T>::_removeExistingFileIfNecessary(
-    const casacore::String& filename, casacore::Bool overwrite, casacore::Bool warnOnly
+    const casacore::String& filename, bool overwrite, bool warnOnly
 ) const {
     casacore::File out(filename);
     if (out.exists()) {
@@ -208,7 +208,7 @@ template <class T> const std::shared_ptr<LogFile> ImageTask<T>::_getLogFile() co
     return _logfile;
 }
 
-template <class T> casacore::Bool ImageTask<T>::_openLogfile() {
+template <class T> bool ImageTask<T>::_openLogfile() {
     if (_logfile.get() == 0) {
         return false;
     }
@@ -225,8 +225,8 @@ template <class T> void ImageTask<T>::_closeLogfile() const {
     }
 }
 
-template<class T> casacore::Bool ImageTask<T>::_writeLogfile(
-    const casacore::String& output, const casacore::Bool open, const casacore::Bool close
+template<class T> bool ImageTask<T>::_writeLogfile(
+    const casacore::String& output, const bool open, const bool close
 ) {
     ThrowIf(
         ! _hasLogfileSupport(),
@@ -238,7 +238,7 @@ template<class T> casacore::Bool ImageTask<T>::_writeLogfile(
     return _logfile->write(output, open, close);
 }
 
-template <class T> void ImageTask<T>::setLogfileAppend(casacore::Bool a) {
+template <class T> void ImageTask<T>::setLogfileAppend(bool a) {
     ThrowIf(
         ! _hasLogfileSupport(),
         "Logic Error: This task does not support writing of a log file"
@@ -288,15 +288,15 @@ template <class T> void ImageTask<T>::addHistory(
 }
 
 template <class T> void ImageTask<T>::_copyMask(
-    casacore::Lattice<casacore::Bool>& mask, const casacore::ImageInterface<T>& image
+    casacore::Lattice<bool>& mask, const casacore::ImageInterface<T>& image
 ) {
     auto cursorShape = image.niceCursorShape(4096*4096);
     casacore::LatticeStepper stepper(image.shape(), cursorShape, casacore::LatticeStepper::RESIZE);
     casacore::RO_MaskedLatticeIterator<T> iter(image, stepper);
-    casacore::LatticeIterator<casacore::Bool> miter(mask, stepper);
-    std::unique_ptr<casacore::RO_LatticeIterator<casacore::Bool>> pmiter;
+    casacore::LatticeIterator<bool> miter(mask, stepper);
+    std::unique_ptr<casacore::RO_LatticeIterator<bool>> pmiter;
     if (image.hasPixelMask()) {
-        pmiter.reset(new casacore::RO_LatticeIterator<casacore::Bool>(image.pixelMask(), stepper));
+        pmiter.reset(new casacore::RO_LatticeIterator<bool>(image.pixelMask(), stepper));
     }
     for (iter.reset(); ! iter.atEnd(); ++iter, ++miter) {
         auto mymask = iter.getMask();
@@ -320,13 +320,13 @@ template <class T> void ImageTask<T>::_copyData(
     }
 }
 
-template <class T> casacore::Bool ImageTask<T>::_isPVImage() const {
+template <class T> bool ImageTask<T>::_isPVImage() const {
     const CoordinateSystem& csys = _image->coordinates();
     if (csys.hasLinearCoordinate() && csys.hasSpectralAxis()) {
         auto pixelAxes = csys.linearAxesNumbers();
         auto nPixelAxes = pixelAxes.size();
         auto names = csys.worldAxisNames();
-        for (uInt j=0; j<nPixelAxes; ++j) {
+        for (unsigned int j=0; j<nPixelAxes; ++j) {
             if (pixelAxes[j] >= 0 && names[pixelAxes[j]] == "Offset") {
                 return true;
             }
@@ -337,9 +337,9 @@ template <class T> casacore::Bool ImageTask<T>::_isPVImage() const {
 
 template <class T> SPIIT ImageTask<T>::_prepareOutputImage(
     const casacore::ImageInterface<T>& image, const casacore::Array<T> *const values,
-    const casacore::ArrayLattice<casacore::Bool> *const mask,
+    const casacore::ArrayLattice<bool> *const mask,
     const casacore::IPosition *const outShape, const casacore::CoordinateSystem *const coordsys,
-    const casacore::String *const outname, casacore::Bool overwrite, casacore::Bool dropDegen
+    const casacore::String *const outname, bool overwrite, bool dropDegen
 ) const {
     auto oShape = outShape == 0 ? image.shape() : *outShape;
     casacore::CoordinateSystem csys = coordsys ? *coordsys : image.coordinates();
@@ -355,13 +355,13 @@ template <class T> SPIIT ImageTask<T>::_prepareOutputImage(
     else if (image.hasPixelMask() || image.isMasked()) {
         // A paged array is stored on disk and is preferred over an
         // ArrayLattice which will exhaust memory for large images.
-        std::unique_ptr<casacore::Lattice<casacore::Bool>> mymask;
+        std::unique_ptr<casacore::Lattice<bool>> mymask;
         const static auto mmasksize = 4096*4096;
         if (image.size() > mmasksize) {
-            mymask.reset(new casacore::PagedArray<casacore::Bool>(image.shape()));
+            mymask.reset(new casacore::PagedArray<bool>(image.shape()));
         }
         else {
-            mymask.reset(new casacore::ArrayLattice<casacore::Bool>(image.shape()));
+            mymask.reset(new casacore::ArrayLattice<bool>(image.shape()));
         }
         _copyMask(*mymask, image);
         if (! ImageMask::isAllMaskTrue(image)) {
@@ -399,7 +399,7 @@ template <class T> SPIIT ImageTask<T>::_prepareOutputImage(
 }
 
 template <class T> SPIIT ImageTask<T>::_prepareOutputImage(
-    const casacore::ImageInterface<T>& image, casacore::Bool dropDeg
+    const casacore::ImageInterface<T>& image, bool dropDeg
 ) const {
     if (! _outname.empty()) {
         _removeExistingFileIfNecessary(_outname, _overwrite);
@@ -416,7 +416,7 @@ template <class T> SPIIT ImageTask<T>::_prepareOutputImage(
 
 template <class T> SPIIT ImageTask<T>::_prepareOutputImage(
     const casacore::ImageInterface<T>& image, const casacore::String& outname,
-    casacore::Bool overwrite, casacore::Bool warnOnly
+    bool overwrite, bool warnOnly
 ) const {
     if (! outname.empty()) {
         _removeExistingFileIfNecessary(outname, overwrite, warnOnly);

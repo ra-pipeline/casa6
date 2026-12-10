@@ -35,7 +35,7 @@ WriteMSAlgorithm::~WriteMSAlgorithm(){
 void WriteMSAlgorithm::get(){
 
   applicator.get(msName);
-  Vector<Int> tempIds;
+  Vector<int> tempIds;
   applicator.get(tempIds);
   rowids.resize(tempIds.shape());
   convertArray(rowids, tempIds);

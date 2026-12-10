@@ -48,25 +48,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 void smoothCT(NewCalTable ct,
 	      const String& smtype,
-	      const Double& smtime,
-	      Vector<Int> selfields,
+	      const double& smtime,
+	      Vector<int> selfields,
         const bool ratesmooth) {
 
   // Complex parameters?
-  Bool cmplx=ct.isComplex();
+  bool cmplx=ct.isComplex();
 
   // half-width
-  Double thw(smtime/2.0);
+  double thw(smtime/2.0);
 
   // Workspace
-  Vector<Double> times;
-  Vector<Float> p,newp;
-  Vector<Bool> pOK, newpOK;
+  Vector<double> times;
+  Vector<float> p,newp;
+  Vector<bool> pOK, newpOK;
 
-  Cube<Float> fpar;
-  Cube<Bool> fparok,newfparok;
+  Cube<float> fpar;
+  Cube<bool> fparok,newfparok;
 
-  Vector<Bool> mask;
+  Vector<bool> mask;
 
   IPosition blc(3,0,0,0), fblc(3,0,0,0);
   IPosition trc(3,0,0,0), ftrc(3,0,0,0);
@@ -81,8 +81,8 @@ void smoothCT(NewCalTable ct,
 
   while (!ctiter.pastEnd()) {
 
-    Int nSlot=ctiter.nrow();
-    Int ifld=ctiter.thisField();
+    int nSlot=ctiter.nrow();
+    int ifld=ctiter.thisField();
 
     // Only if more than one slot in this spw _AND_
     //  field is among those requested (if any)
@@ -110,7 +110,7 @@ void smoothCT(NewCalTable ct,
       for (int ichan=0;ichan<fsh(1);++ichan) {
 	blc(1)=trc(1)=fblc(1)=ftrc(1)=ichan;
 	// For each param (pol)
-	for (Int ipar=0;ipar<fsh(0);++ipar) {
+	for (int ipar=0;ipar<fsh(0);++ipar) {
 	  blc(0)=trc(0)=ipar;
 	  fblc(0)=ftrc(0)=ipar/(cmplx?2:1);
 	  
@@ -130,8 +130,8 @@ void smoothCT(NewCalTable ct,
        */
 
 	    
-	  Vector<Bool> mask;
-	  for (Int i=0;i<nSlot;++i) {
+	  Vector<bool> mask;
+	  for (int i=0;i<nSlot;++i) {
 	    // Make mask
 	    mask = pOK;
 	    mask = (mask && ( (times >  (times(i)-thw)) && 
@@ -180,7 +180,7 @@ void smoothCT(NewCalTable ct,
 }
 
 void assignCTScanField(NewCalTable& ct, String msName, 
-		       Bool doField, Bool doScan, Bool doObs) {
+		       bool doField, bool doScan, bool doObs) {
 
   // TBD: verify msName is present and is an MS
 
@@ -188,36 +188,36 @@ void assignCTScanField(NewCalTable& ct, String msName,
   Table mstab(msName,Table::Old);
 
   // How many scans in total?
-  TableVector<Int> allscansTV(mstab,"SCAN_NUMBER");
-  Vector<Int> allscans=allscansTV.makeVector();
-  Int nScan=genSort(allscans,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
+  TableVector<int> allscansTV(mstab,"SCAN_NUMBER");
+  Vector<int> allscans=allscansTV.makeVector();
+  int nScan=genSort(allscans,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
 
   //  cout << "Found " << nScan << " scans in " << msName << "." << endl;
 
   // Workspace
-  Vector<Int> scanlist(nScan,-1);
-  Vector<Double> timelo(nScan,DBL_MIN);
-  Vector<Double> timehi(nScan,DBL_MAX);
-  Vector<Int> fieldlist(nScan,-1);
-  Vector<Int> obslist(nScan,-1);
-  Vector<uInt> ord;
+  Vector<int> scanlist(nScan,-1);
+  Vector<double> timelo(nScan,DBL_MIN);
+  Vector<double> timehi(nScan,DBL_MAX);
+  Vector<int> fieldlist(nScan,-1);
+  Vector<int> obslist(nScan,-1);
+  Vector<unsigned int> ord;
   {
     Block<String> cols(1);
     cols[0]="SCAN_NUMBER";
     TableIterator mstiter(mstab,cols);
     
     // Get time boundares and fields for each scan
-    Int iscan(0);
+    int iscan(0);
     while (!mstiter.pastEnd()) {
       Table thistab(mstiter.table());
       
-      Int scan=TableVector<Int>(thistab,"SCAN_NUMBER")(0);
+      int scan=TableVector<int>(thistab,"SCAN_NUMBER")(0);
       scanlist(iscan)=scan;
       
-      fieldlist(iscan)=TableVector<Int>(thistab,"FIELD_ID")(0);
-      obslist(iscan)=TableVector<Int>(thistab,"OBSERVATION_ID")(0);
+      fieldlist(iscan)=TableVector<int>(thistab,"FIELD_ID")(0);
+      obslist(iscan)=TableVector<int>(thistab,"OBSERVATION_ID")(0);
       
-      Vector<Double> times=TableVector<Double>(thistab,"TIME").makeVector();
+      Vector<double> times=TableVector<double>(thistab,"TIME").makeVector();
       timelo(iscan)=min(times)-1e-5;
       timehi(iscan)=max(times)+1e-5;
       
@@ -247,12 +247,12 @@ void assignCTScanField(NewCalTable& ct, String msName,
   cols[0]="TIME";
   CTIter ctiter(ct,cols);
 
-  Int itime(0);
-  Int thisObs(0);
-  Int thisScan(0);
-  Int thisField(0);
+  int itime(0);
+  int thisObs(0);
+  int thisScan(0);
+  int thisField(0);
   while (!ctiter.pastEnd()) {
-    Double thisTime=ctiter.thisTime();
+    double thisTime=ctiter.thisTime();
 
     //    cout.precision(12);
     //    cout << "thisTime = " << thisTime-rTime << endl;

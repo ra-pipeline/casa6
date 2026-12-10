@@ -59,7 +59,7 @@ ImageFit1D<T>::ImageFit1D()
 
 template <class T> 
 ImageFit1D<T>::ImageFit1D(
-	std::shared_ptr<const casacore::ImageInterface<T> > image, casacore::uInt pixelAxis
+	std::shared_ptr<const casacore::ImageInterface<T> > image, unsigned int pixelAxis
 ) : _image(image), _weights(), _axis(pixelAxis),
 	_converged(false), _success(false), _isValid(true)
 {
@@ -72,7 +72,7 @@ template <class T>
 ImageFit1D<T>::ImageFit1D(
 	std::shared_ptr<const casacore::ImageInterface<T> > image,
 	std::shared_ptr<const casacore::ImageInterface<T> > weights,
-	casacore::uInt pixelAxis
+	unsigned int pixelAxis
 ) : _image(image), _weights(weights),
    _axis(pixelAxis), _converged(false), _success(false), _isValid(true)
 {
@@ -160,7 +160,7 @@ template <class T>  void ImageFit1D<T>::setData (
 
 	// Mask
 
-	casacore::Vector<casacore::Bool> mask;
+	casacore::Vector<bool> mask;
 	mask = _image->getMaskSlice(start, _sliceShape, true);
 
 	// Weights
@@ -189,8 +189,8 @@ template <class T>  void ImageFit1D<T>::setData (
 template <class T>  void ImageFit1D<T>::setData (
 	const casacore::IPosition& pos,
 	const ImageFit1D<T>::AbcissaType abcissaType,
-	const casacore::Bool doAbs, const casacore::Double* const &abscissaDivisor,
-    casacore::Array<casacore::Double> (*xfunc)(const casacore::Array<casacore::Double>&),
+	const bool doAbs, const double* const &abscissaDivisor,
+    casacore::Array<double> (*xfunc)(const casacore::Array<double>&),
     casacore::Array<FitterType> (*yfunc)(const casacore::Array<FitterType>&)
 ) {
 	_resetFitter();
@@ -215,7 +215,7 @@ template <class T>  void ImageFit1D<T>::setData (
 
 	// Mask
 
-	casacore::Vector<casacore::Bool> mask;
+	casacore::Vector<bool> mask;
 	mask = _image->getMaskSlice(start, _sliceShape, true);
 
 	// Weights
@@ -229,7 +229,7 @@ template <class T>  void ImageFit1D<T>::setData (
 
 	// Generate Abscissa
 
-	casacore::Vector<casacore::Double> x = _x.copy();
+	casacore::Vector<double> x = _x.copy();
 	if (x.size() == 0) {
 		x = makeAbscissa(abcissaType, doAbs, abscissaDivisor);
 		if (xfunc) {
@@ -302,7 +302,7 @@ template <class T> casacore::Bool ImageFit1D<T>::setData (
 */
 
 template <class T> 
-void ImageFit1D<T>::setGaussianElements (casacore::uInt nGauss) {
+void ImageFit1D<T>::setGaussianElements (unsigned int nGauss) {
 	if (nGauss > 0) {
 		check();
 		ThrowIf(
@@ -334,7 +334,7 @@ template <class T>
 bool ImageFit1D<T>::setAbcissaState (
 	casacore::String& errMsg, ImageFit1D<T>::AbcissaType& type,
     casacore::CoordinateSystem& cSys, const casacore::String& xUnit,
-    const casacore::String& doppler, casacore::uInt pixelAxis
+    const casacore::String& doppler, unsigned int pixelAxis
 ) {
 	if (xUnit == "native") {
 		type = ImageFit1D<T>::IM_NATIVE;
@@ -346,11 +346,11 @@ bool ImageFit1D<T>::setAbcissaState (
    }
    casacore::Unit unitKMS(casacore::String("km/s"));
 
-   auto isSpectral = cSys.spectralAxisNumber(false) == (casacore::Int)pixelAxis;
+   auto isSpectral = cSys.spectralAxisNumber(false) == (int)pixelAxis;
 
 // Defer unit making until now as 'pix' not a valid unit
 
-   casacore::Bool ok(false);
+   bool ok(false);
    casacore::Unit unit(xUnit);
    if (unit==unitKMS && isSpectral) {
       ok = casacore::CoordinateUtil::setSpectralState (errMsg, cSys, xUnit, doppler);
@@ -367,15 +367,15 @@ bool ImageFit1D<T>::setAbcissaState (
 }
 
 template <class T> 
-casacore::Vector<casacore::Double> ImageFit1D<T>::makeAbscissa (
+casacore::Vector<double> ImageFit1D<T>::makeAbscissa (
 	ImageFit1D<T>::AbcissaType type,
-	casacore::Bool doAbs, const casacore::Double* const &abscissaDivisor
+	bool doAbs, const double* const &abscissaDivisor
 ) {
-   const casacore::uInt n = _image->shape()(_axis);
-   casacore::Vector<casacore::Double> x(n);
+   const unsigned int n = _image->shape()(_axis);
+   casacore::Vector<double> x(n);
 
    const casacore::CoordinateSystem& csys = _image->coordinates();
-   casacore::Double refPix = csys.referencePixel()(_axis);
+   double refPix = csys.referencePixel()(_axis);
    if (type==PIXEL) {
       indgen(x);
       if (!doAbs) {
@@ -386,20 +386,20 @@ casacore::Vector<casacore::Double> ImageFit1D<T>::makeAbscissa (
 
 // Find the pixel axis
 
-   casacore::Int coord, axisInCoord;
+   int coord, axisInCoord;
    csys.findPixelAxis (coord, axisInCoord, _axis);
    if (type==VELOCITY) {
       AlwaysAssert(csys.type(coord)==casacore::Coordinate::SPECTRAL, casacore::AipsError);
       const casacore::SpectralCoordinate& sCoord = csys.spectralCoordinate(coord);
-      casacore::Double world;
-      for (casacore::uInt i=0; i<n; i++) {
-         if (!sCoord.pixelToVelocity (world, casacore::Double(i))) {
+      double world;
+      for (unsigned int i=0; i<n; i++) {
+         if (!sCoord.pixelToVelocity (world, double(i))) {
             throw casacore::AipsError(sCoord.errorMessage());
          } else {
             if (doAbs) {
                x[i] = world;
             } else {
-               casacore::Double worldRefVal;
+               double worldRefVal;
                sCoord.pixelToVelocity (worldRefVal, refPix);
                x -= worldRefVal;
             }
@@ -408,10 +408,10 @@ casacore::Vector<casacore::Double> ImageFit1D<T>::makeAbscissa (
    }
    else if (type==IM_NATIVE) {
       const casacore::Coordinate& gCoord = csys.coordinate(coord);
-      casacore::Vector<casacore::Double> pixel(gCoord.referencePixel().copy());
-      casacore::Vector<casacore::Double> world;
+      casacore::Vector<double> pixel(gCoord.referencePixel().copy());
+      casacore::Vector<double> world;
 
-      for (casacore::uInt i=0; i<n; i++) {
+      for (unsigned int i=0; i<n; i++) {
          pixel(axisInCoord) = i;
          if (!gCoord.toWorld(world, pixel)) {
             throw casacore::AipsError(gCoord.errorMessage());
@@ -492,7 +492,7 @@ void ImageFit1D<T>::checkType() const
 
 
 template <class T> 
-casacore::Vector<T> ImageFit1D<T>::getEstimate (casacore::Int which) const
+casacore::Vector<T> ImageFit1D<T>::getEstimate (int which) const
 {
    casacore::Vector<FitterType> e = _fitter.getEstimate(which);
    casacore::Vector<T> t(e.shape());
@@ -502,7 +502,7 @@ casacore::Vector<T> ImageFit1D<T>::getEstimate (casacore::Int which) const
 
 
 template <class T> 
-casacore::Vector<T> ImageFit1D<T>::getFit (casacore::Int which) const
+casacore::Vector<T> ImageFit1D<T>::getFit (int which) const
 {
    casacore::Vector<FitterType> f = _fitter.getFit(which);
    casacore::Vector<T> t(f.shape());
@@ -511,7 +511,7 @@ casacore::Vector<T> ImageFit1D<T>::getFit (casacore::Int which) const
 }
 
 template <class T> 
-casacore::Vector<T> ImageFit1D<T>::getResidual(casacore::Int which, casacore::Bool fit) const
+casacore::Vector<T> ImageFit1D<T>::getResidual(int which, bool fit) const
 {
    casacore::Vector<FitterType> r = _fitter.getResidual(which, fit);
    casacore::Vector<T> t(r.shape());

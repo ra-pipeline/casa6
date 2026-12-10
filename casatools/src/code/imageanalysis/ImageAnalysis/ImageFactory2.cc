@@ -43,8 +43,8 @@ namespace casa {
 
 
 std::shared_ptr<ComponentListImage> ImageFactory::createComponentListImage(
-    const String& outfile, const Record& cl, const Vector<Int>& shape,
-    const Record& csys, Bool overwrite, Bool log, Bool cache
+    const String& outfile, const Record& cl, const Vector<int>& shape,
+    const Record& csys, bool overwrite, bool log, bool cache
 ) {
     _checkOutfile(outfile, overwrite);
     ComponentList mycl;
@@ -53,7 +53,7 @@ std::shared_ptr<ComponentListImage> ImageFactory::createComponentListImage(
     CoordinateSystem mycsys;
     std::unique_ptr<CoordinateSystem> csysPtr;
     if (csys.empty()) {
-        mycsys = CoordinateUtil::makeCoordinateSystem(shape, False);
+        mycsys = CoordinateUtil::makeCoordinateSystem(shape, false);
         _centerRefPix(mycsys, shape);
     }
     else {
@@ -71,7 +71,7 @@ std::shared_ptr<ComponentListImage> ImageFactory::createComponentListImage(
     ostringstream os;
     os << "Created ComponentListImage " << outfile
        << " of shape " << shape << ".";
-    ImageHistory<Float> hist(image);
+    ImageHistory<float> hist(image);
     LogOrigin lor("ImageFactory", __func__);
     hist.addHistory(lor, os.str());
     if (log) {
@@ -82,21 +82,21 @@ std::shared_ptr<ComponentListImage> ImageFactory::createComponentListImage(
 }
 
 SPIIF ImageFactory::floatImageFromShape(
-		const String& outfile, const Vector<Int>& shape,
-		const Record& csys, Bool linear,
-		Bool overwrite, Bool verbose,
+		const String& outfile, const Vector<int>& shape,
+		const Record& csys, bool linear,
+		bool overwrite, bool verbose,
 		const vector<std::pair<LogOrigin, String> > *const &msgs
 ) {
-	return fromShape<Float>(
+	return fromShape<float>(
 			outfile, shape, csys, linear,
 			overwrite, verbose, msgs
 	);
 }
 
 SPIIC ImageFactory::complexImageFromShape(
-		const String& outfile, const Vector<Int>& shape,
-		const Record& csys, Bool linear,
-		Bool overwrite, Bool verbose,
+		const String& outfile, const Vector<int>& shape,
+		const Record& csys, bool linear,
+		bool overwrite, bool verbose,
 		const vector<std::pair<LogOrigin, String> > *const &msgs
 ) {
 	return fromShape<Complex>(
@@ -106,21 +106,21 @@ SPIIC ImageFactory::complexImageFromShape(
 }
 
 SPIID ImageFactory::doubleImageFromShape(
-    const String& outfile, const Vector<casacore::Int>& shape,
-    const Record& csys, Bool linear,
-    Bool overwrite, Bool verbose,
+    const String& outfile, const Vector<int>& shape,
+    const Record& csys, bool linear,
+    bool overwrite, bool verbose,
     const std::vector<std::pair<LogOrigin, String> > *const &msgs
 ) {
-    return fromShape<Double>(
+    return fromShape<double>(
         outfile, shape, csys, linear,
         overwrite, verbose, msgs
     );
 }
 
 SPIIDC ImageFactory::complexDoubleImageFromShape(
-    const String& outfile, const Vector<Int>& shape,
-    const Record& csys, casacore::Bool linear,
-    Bool overwrite, casacore::Bool verbose,
+    const String& outfile, const Vector<int>& shape,
+    const Record& csys, bool linear,
+    bool overwrite, bool verbose,
     const std::vector<std::pair<LogOrigin, String> > *const &msgs
 ) {
     return fromShape<DComplex>(
@@ -173,16 +173,16 @@ SPIIF ImageFactory::fromASCII(
 */
 ITUPLE ImageFactory::fromImage(
     const String& outfile, const String& infile,
-    const Record& region, const String& mask, Bool dropdeg,
-    Bool overwrite
+    const Record& region, const String& mask, bool dropdeg,
+    bool overwrite
 ) {
-    auto imagePtrs = fromFile(infile, False);
+    auto imagePtrs = fromFile(infile, false);
     auto imageF = std::get<0>(imagePtrs);
     auto imageC = std::get<1>(imagePtrs);
     auto imageD = std::get<2>(imagePtrs);
     auto imageDC = std::get<3>(imagePtrs);
     if (imageF) {
-        imageF = SubImageFactory<Float>::createImage(
+        imageF = SubImageFactory<float>::createImage(
             *imageF, outfile, region,
             mask, dropdeg, overwrite, false, false
         );
@@ -196,7 +196,7 @@ ITUPLE ImageFactory::fromImage(
         ThrowIf(! imageC, "Failed to create image");
     }
     else if (imageD) {
-        imageD = SubImageFactory<Double>::createImage(
+        imageD = SubImageFactory<double>::createImage(
             *imageD, outfile, region,
             mask, dropdeg, overwrite, false, false
         );
@@ -223,7 +223,7 @@ pair<SPIIF, SPIIC> ImageFactory::fromRecord(
     auto mytype = rec.type(rec.fieldNumber("imagearray"));
     pair<SPIIF, SPIIC> imagePair;
     if (isReal(mytype)) {
-        imagePair.first = _fromRecord<Float>(rec, name);
+        imagePair.first = _fromRecord<float>(rec, name);
     }
     else {
         imagePair.second = _fromRecord<Complex>(rec, name);
@@ -234,17 +234,17 @@ pair<SPIIF, SPIIC> ImageFactory::fromRecord(
 void ImageFactory::_centerRefPix(
 	CoordinateSystem& csys, const IPosition& shape
 ) {
-	Int after = -1;
-	Int iS = csys.findCoordinate(Coordinate::STOKES, after);
-	Int sP = -1;
+	int after = -1;
+	int iS = csys.findCoordinate(Coordinate::STOKES, after);
+	int sP = -1;
 	if (iS >= 0) {
-		Vector<Int> pixelAxes = csys.pixelAxes(iS);
+		Vector<int> pixelAxes = csys.pixelAxes(iS);
 		sP = pixelAxes(0);
 	}
-	Vector<Double> refPix = csys.referencePixel();
-	for (Int i = 0; i < Int(refPix.nelements()); i++) {
+	Vector<double> refPix = csys.referencePixel();
+	for (int i = 0; i < int(refPix.nelements()); i++) {
 		if (i != sP)
-			refPix(i) = Double(shape(i) / 2);
+			refPix(i) = double(shape(i) / 2);
 	}
 	csys.setReferencePixel(refPix);
 }
@@ -282,7 +282,7 @@ CoordinateSystem* ImageFactory::_makeCoordinateSystem(
     return csys.release();
 }
 
-ITUPLE ImageFactory::fromFile(const String& infile, Bool cache) {
+ITUPLE ImageFactory::fromFile(const String& infile, bool cache) {
     _checkInfile(infile);
     ComponentListImage::registerOpenFunction();
     unique_ptr<LatticeBase> latt(ImageOpener::openImage(infile));
@@ -299,28 +299,28 @@ ITUPLE ImageFactory::fromFile(const String& infile, Bool cache) {
 }
 
 SPIIF ImageFactory::fromFile(
-    const casacore::String& filename, casacore::Float, casacore::Bool cache
+    const casacore::String& filename, float, bool cache
 ) {
     auto t = fromFile(filename, cache);
     return std::get<0>(t);
 }
 
 SPIIC ImageFactory::fromFile(
-    const casacore::String& filename, casacore::Complex, casacore::Bool cache
+    const casacore::String& filename, casacore::Complex, bool cache
 ) {
     auto t = fromFile(filename, cache);
     return std::get<1>(t);
 }
 
 SPIID ImageFactory::fromFile(
-    const casacore::String& filename, casacore::Double, casacore::Bool cache
+    const casacore::String& filename, double, bool cache
 ) {
     auto t = fromFile(filename, cache);
     return std::get<2>(t);
 }
 
 SPIIDC ImageFactory::fromFile(
-    const casacore::String& filename, casacore::DComplex, casacore::Bool cache
+    const casacore::String& filename, casacore::DComplex, bool cache
 ) {
     auto t = fromFile(filename, cache);
     return std::get<3>(t);
@@ -333,7 +333,7 @@ ITUPLE ImageFactory::_fromLatticeBase(
     tuple<SPIIF, SPIIC, SPIID, SPIIDC> ret(nullptr, nullptr, nullptr, nullptr);
     if (dataType == TpFloat) {
         auto f = SPIIF(
-            dynamic_cast<ImageInterface<Float> *>(latt.release())
+            dynamic_cast<ImageInterface<float> *>(latt.release())
         );
         ThrowIf(! f, "Could not cast LatticeBase to ImageInterface<Float>");
         std::get<0>(ret) = f;
@@ -347,7 +347,7 @@ ITUPLE ImageFactory::_fromLatticeBase(
     }
     else if (dataType == TpDouble) {
         auto d = SPIID(
-            dynamic_cast<ImageInterface<Double> *>(latt.release())
+            dynamic_cast<ImageInterface<double> *>(latt.release())
         );
         ThrowIf(! d, "Could not cast LatticeBase to ImageInterface<Double>");
         std::get<2>(ret) = d;
@@ -380,17 +380,17 @@ void ImageFactory::_checkInfile(const String& infile) {
 
 SPIIF ImageFactory::fromFITS(
     const String& outfile, const String& fitsfile,
-    const Int whichrep, const Int whichhdu,
-    const Bool zeroBlanks, const Bool overwrite
+    const int whichrep, const int whichhdu,
+    const bool zeroBlanks, const bool overwrite
 ) {
     _checkOutfile(outfile, overwrite);
     ThrowIf(
         whichrep < 0,
         "The Coordinate Representation index must be non-negative"
     );
-    ImageInterface<Float> *x = nullptr;
+    ImageInterface<float> *x = nullptr;
     String error;
-    Bool rval = ImageFITSConverter::FITSToImage(
+    bool rval = ImageFITSConverter::FITSToImage(
         x, error, outfile, fitsfile, whichrep, whichhdu,
         HostInfo::memoryFree() / 1024, overwrite, zeroBlanks
     );
@@ -400,13 +400,13 @@ SPIIF ImageFactory::fromFITS(
 }
 
 void ImageFactory::rename(
-	SPIIF& image, const String& name, const Bool overwrite
+	SPIIF& image, const String& name, const bool overwrite
 ) {
 	image = std::get<0>(_rename(image, name, overwrite));
 }
 
 void ImageFactory::rename(
-	SPIIC& image, const String& name, const Bool overwrite
+	SPIIC& image, const String& name, const bool overwrite
 ) {
 	image = std::get<1>(_rename(image, name, overwrite));
 }
@@ -481,13 +481,13 @@ void ImageFactory::toASCII(
 }
 */
 void ImageFactory::toFITS(
-	SPCIIF image, const String& outfile, Bool velocity, Bool optical,
-	Int bitpix, Double minpix, Double maxpix,
+	SPCIIF image, const String& outfile, bool velocity, bool optical,
+	int bitpix, double minpix, double maxpix,
 	const Record& region, const String& mask,
-	Bool overwrite, Bool dropdeg, Bool deglast,
-	Bool dropStokes, Bool stokeslast,
-	Bool wavelength, Bool airWavelength,
-	const String& origin, Bool stretch, Bool history
+	bool overwrite, bool dropdeg, bool deglast,
+	bool dropStokes, bool stokeslast,
+	bool wavelength, bool airWavelength,
+	const String& origin, bool stretch, bool history
 ) {
 	LogIO log;
 	log << LogOrigin("ImageFactory", __func__);
@@ -509,8 +509,8 @@ void ImageFactory::toFITS(
 				// Stokes axis exists and its not the only one
 				auto cNames = cSys.worldAxisNames();
 				keepAxes = IPosition(cNames.size() - 1);
-				uInt j = 0;
-				for (uInt i = 0; i < cNames.size(); ++i) {
+				unsigned int j = 0;
+				for (unsigned int i = 0; i < cNames.size(); ++i) {
 					if (cNames(i) != "Stokes") { // not Stokes?
 						keepAxes(j) = i; // keep it
 						j++;
@@ -526,7 +526,7 @@ void ImageFactory::toFITS(
 	else if (! keepAxes.empty()) {
 		axesSpecifier = AxesSpecifier(keepAxes);
 	}
-	auto subImage = SubImageFactory<Float>::createSubImageRO(
+	auto subImage = SubImageFactory<float>::createSubImageRO(
 		*image, region, mask, &log, axesSpecifier, stretch
 	);
 	// FIXME remove when the casacore interface has been updated to const
@@ -547,7 +547,7 @@ void ImageFactory::toFITS(
 }
 
 SPIIF ImageFactory::testImage(
-    const String& outfile, const Bool overwrite,
+    const String& outfile, const bool overwrite,
     const String& imagetype
 ) {
     // setup image name relative to the data root...
@@ -576,7 +576,7 @@ SPIIF ImageFactory::testImage(
         ThrowIf( var.empty(),
                  "Neither CASAPATH nor AIPSPATH is set, so cannot locate data directory" );
         String fields[4];
-        Int num = split(var, fields, 4, String(" "));
+        int num = split(var, fields, 4, String(" "));
         ThrowIf (num <= 0, "Bad CASAPATH/AIPSPATH value: " + var);
 
         fitsfile = fields[0] + "/data/" + testname;
@@ -587,7 +587,7 @@ SPIIF ImageFactory::testImage(
     );
 }
 
-void ImageFactory::_checkOutfile(const String& outfile, Bool overwrite) {
+void ImageFactory::_checkOutfile(const String& outfile, bool overwrite) {
     if (! overwrite && ! outfile.empty()) {
         NewFile validfile;
         String errmsg;

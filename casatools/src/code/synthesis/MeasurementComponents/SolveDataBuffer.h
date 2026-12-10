@@ -91,21 +91,21 @@ public:
   void enforceAPonData(const casacore::String& apmode);
 
   // Zero flagged weights, and optionally the cross-hand weights
-  void enforceSolveWeights(const casacore::Bool pHandOnly);
+  void enforceSolveWeights(const bool pHandOnly);
 
   // Set the focus channel
   //  (forms references to focus-channel flag/data/model)
-  void setFocusChan(const casacore::Int focusChan=-1);
+  void setFocusChan(const int focusChan=-1);
 
   // Size/init/finalize the residuals workspaces
-  void sizeResiduals(const casacore::Int& nPar,const casacore::Int& nDiff);
+  void sizeResiduals(const int& nPar,const int& nDiff);
   void initResidWithModel();
   void finalizeResiduals();
   void computeRMS();
 
   // Manage working weights
   void updateWorkingFlags();
-  void updateWorkingWeights(casacore::Bool, casacore::Float clamp=0.0);
+  void updateWorkingWeights(bool, float clamp=0.0);
 
   // Delete the workspaces
   void cleanUp();
@@ -114,56 +114,56 @@ public:
   casacore::String polBasis() const;
 
   // VB2-like data access methods (mostly const)
-  casacore::Int nRows() const { return vb_->nRows(); };
-  casacore::Int nAntennas() const { return nAnt_; };  // stored on ctor
+  int nRows() const { return vb_->nRows(); };
+  int nAntennas() const { return nAnt_; };  // stored on ctor
   const casacore::Vector<int>& observationId() const { return vb_->observationId(); };
-  const casacore::Vector<casacore::Int>& arrayId() const { return vb_->arrayId(); };
-  const casacore::Vector<casacore::Int>& antenna1() const { return vb_->antenna1(); };
-  const casacore::Vector<casacore::Int>& antenna2() const { return vb_->antenna2(); };
-  const casacore::Vector<casacore::Int>& dataDescriptionIds() const { return vb_->dataDescriptionIds(); };
-  const casacore::Vector<casacore::Int>& spectralWindow() const { return vb_->spectralWindows(); };
-  const casacore::Vector<casacore::Int>& scan() const { return vb_->scan(); };
-  const casacore::Vector<casacore::Double>& time() const { return vb_->time(); };
-  const casacore::Vector<casacore::Double>& timeCentroid() const { return vb_->timeCentroid(); };
-  const casacore::Vector<casacore::Int>& fieldId() const { return vb_->fieldId(); };
-  casacore::Int nChannels() const { return vb_->nChannels(); };
-  const casacore::Vector<casacore::Double>& freqs() const { return freqs_; };  // stored on ctor
-  casacore::Double centroidFreq() const { return centroidFreq_; };        // calc/stored on ctor
-  casacore::Int nCorrelations() const { return vb_->nCorrelations(); };
+  const casacore::Vector<int>& arrayId() const { return vb_->arrayId(); };
+  const casacore::Vector<int>& antenna1() const { return vb_->antenna1(); };
+  const casacore::Vector<int>& antenna2() const { return vb_->antenna2(); };
+  const casacore::Vector<int>& dataDescriptionIds() const { return vb_->dataDescriptionIds(); };
+  const casacore::Vector<int>& spectralWindow() const { return vb_->spectralWindows(); };
+  const casacore::Vector<int>& scan() const { return vb_->scan(); };
+  const casacore::Vector<double>& time() const { return vb_->time(); };
+  const casacore::Vector<double>& timeCentroid() const { return vb_->timeCentroid(); };
+  const casacore::Vector<int>& fieldId() const { return vb_->fieldId(); };
+  int nChannels() const { return vb_->nChannels(); };
+  const casacore::Vector<double>& freqs() const { return freqs_; };  // stored on ctor
+  double centroidFreq() const { return centroidFreq_; };        // calc/stored on ctor
+  int nCorrelations() const { return vb_->nCorrelations(); };
   const casacore::Cube<casacore::Complex>& visCubeModel() const { return vb_->visCubeModel(); };
   const casacore::Cube<casacore::Complex>& visCubeCorrected() const { return vb_->visCubeCorrected(); };
 
   // The feedPa
-  const casacore::Vector<casacore::Float>& feedPa() const { return feedPa_; };
+  const casacore::Vector<float>& feedPa() const { return feedPa_; };
 
   // These are not const, because we will generally amend them:
-  casacore::Vector<casacore::Bool>& flagRow() {fR_.reference(vb_->flagRow());return fR_;};
-  casacore::Cube<casacore::Bool>& flagCube() {fC_.reference(vb_->flagCube());return fC_;};
-  casacore::Cube<casacore::Float>& weightSpectrum() {wS_.reference(vb_->weightSpectrum());return wS_;};
+  casacore::Vector<bool>& flagRow() {fR_.reference(vb_->flagRow());return fR_;};
+  casacore::Cube<bool>& flagCube() {fC_.reference(vb_->flagCube());return fC_;};
+  casacore::Cube<float>& weightSpectrum() {wS_.reference(vb_->weightSpectrum());return wS_;};
 
   // <group>
 
   // Access functions
   //
   // Access to focus-channel slices of the flags, data, and model
-  casacore::Cube<casacore::Bool>& infocusFlagCube() { return infocusFlagCube_p; };
-  const casacore::Cube<casacore::Bool>& infocusFlagCube() const {return infocusFlagCube_p;};
+  casacore::Cube<bool>& infocusFlagCube() { return infocusFlagCube_p; };
+  const casacore::Cube<bool>& infocusFlagCube() const {return infocusFlagCube_p;};
 
   casacore::Cube<casacore::Complex>& infocusVisCube() { return infocusVisCube_p; };
   const casacore::Cube<casacore::Complex>& infocusVisCube() const {return infocusVisCube_p;};
 
-  casacore::Cube<casacore::Float>& infocusWtSpec() { return infocusWtSpec_p; };
-  const casacore::Cube<casacore::Float>& infocusWtSpec() const {return infocusWtSpec_p;};
+  casacore::Cube<float>& infocusWtSpec() { return infocusWtSpec_p; };
+  const casacore::Cube<float>& infocusWtSpec() const {return infocusWtSpec_p;};
 
   casacore::Cube<casacore::Complex>& infocusModelVisCube() { return infocusModelVisCube_p; };
   const casacore::Cube<casacore::Complex>& infocusModelVisCube() const {return infocusModelVisCube_p;};
 
   // Working weights and flags
   //  const versions return infocus versions if working versions are empty!
-  casacore::Cube<casacore::Float>& workingWtSpec() { return workingWtSpec_p;};
-  const casacore::Cube<casacore::Float>& const_workingWtSpec() const { return (workingWtSpec_p.nelements()==0 ? infocusWtSpec() : workingWtSpec_p); };
-  casacore::Cube<casacore::Bool>& workingFlagCube() { return workingFlagCube_p; };
-  const casacore::Cube<casacore::Bool>& const_workingFlagCube() const { return (workingFlagCube_p.nelements()==0 ? 
+  casacore::Cube<float>& workingWtSpec() { return workingWtSpec_p;};
+  const casacore::Cube<float>& const_workingWtSpec() const { return (workingWtSpec_p.nelements()==0 ? infocusWtSpec() : workingWtSpec_p); };
+  casacore::Cube<bool>& workingFlagCube() { return workingFlagCube_p; };
+  const casacore::Cube<bool>& const_workingFlagCube() const { return (workingFlagCube_p.nelements()==0 ? 
 										(residFlagCube_p.nelements()==0 ? 
 										 infocusFlagCube() : residFlagCube()) : workingFlagCube_p); };
 									       
@@ -174,21 +174,21 @@ public:
   const casacore::Cube<casacore::Complex>& residuals() const {return residuals_p;}; 
 
   // Workspace for flags of the residuals
-  casacore::Cube<casacore::Bool>& residFlagCube() { return residFlagCube_p; };
-  const casacore::Cube<casacore::Bool>& residFlagCube() const {return residFlagCube_p;};
+  casacore::Cube<bool>& residFlagCube() { return residFlagCube_p; };
+  const casacore::Cube<bool>& residFlagCube() const {return residFlagCube_p;};
 
   // Workspace for the differentiated residuals
   casacore::Array<casacore::Complex>& diffResiduals() { return diffResiduals_p; };
   const casacore::Array<casacore::Complex>& diffResiduals() const {return diffResiduals_p;};
 
   // Workspace for the rms of the residual visibilities
-  casacore::Double& rms() { return rms_p; };
-  const casacore::Double& rms() const {return rms_p;};
+  double& rms() { return rms_p; };
+  const double& rms() const {return rms_p;};
 
-  casacore::Float& frac() { return frac_p; }
-  const casacore::Float& frac() const { return frac_p; }
+  float& frac() { return frac_p; }
+  const float& frac() const { return frac_p; }
   
-  void countFracAboveRMS(const casacore::Float& threshold);
+  void countFracAboveRMS(const float& threshold);
 
 
   //</group>
@@ -208,7 +208,7 @@ private:
   vi::VisBuffer2* vb_;
 
   // The number of antennas 
-  casacore::Int nAnt_;
+  int nAnt_;
 
   // The frequencies
   //  Currently, assumed uniform over rows
@@ -225,28 +225,28 @@ private:
   casacore::Vector<float> feedPa_;
 
     // Array reference objects for things in the vb we need to mess with
-  casacore::Vector<casacore::Bool> fR_;
-  casacore::Cube<casacore::Bool> fC_;
-  casacore::Cube<casacore::Float> wS_;
+  casacore::Vector<bool> fR_;
+  casacore::Cube<bool> fC_;
+  casacore::Cube<float> wS_;
   
 
   // The current in-focus channel
-  casacore::Int focusChan_p;
+  int focusChan_p;
 
   // actual storage for the data
-  casacore::Cube<casacore::Bool> infocusFlagCube_p;
-  casacore::Cube<casacore::Float> infocusWtSpec_p;
+  casacore::Cube<bool> infocusFlagCube_p;
+  casacore::Cube<float> infocusWtSpec_p;
   casacore::Cube<casacore::Complex> infocusVisCube_p;
   casacore::Cube<casacore::Complex> infocusModelVisCube_p;
 
-  casacore::Cube<casacore::Bool> workingFlagCube_p;
-  casacore::Cube<casacore::Float> workingWtSpec_p;
+  casacore::Cube<bool> workingFlagCube_p;
+  casacore::Cube<float> workingWtSpec_p;
 
   casacore::Cube<casacore::Complex> residuals_p;
-  casacore::Cube<casacore::Bool> residFlagCube_p;
+  casacore::Cube<bool> residFlagCube_p;
   casacore::Array<casacore::Complex> diffResiduals_p;
-  casacore::Double rms_p;
-  casacore::Float frac_p;
+  double rms_p;
+  float frac_p;
 
 };
 
@@ -262,13 +262,13 @@ public:
   ~SDBList();
 
   // How many SDBs?
-  casacore::Int nSDB() const { return nSDB_; };
+  int nSDB() const { return nSDB_; };
 
   // Generate a new SDB from an input VB2
   void add(const vi::VisBuffer2& vb);
 
   // Access an SDB by index
-  SolveDataBuffer& operator()(casacore::Int i);
+  SolveDataBuffer& operator()(int i);
 
   // Aggregate meta info
   int aggregateObsId() const;
@@ -298,14 +298,14 @@ public:
   const casacore::Vector<double>& freqs() const;
 
   // ~Centroid frequency over all SDBs
-  casacore::Double centroidFreq() const;
+  double centroidFreq() const;
 
   // Simple centroid of per-SDB centroidFreqs 
   //  NB: this differs from centroidFreq in that it is _not_ a simple average of all SDB channel freqs
   //      this matters when different SDBs have different spws with different bandwidths/channelizations
   //      Eventually, this aggregation should be weighted by aggregate bandwidth, but this is not
   //      yet available from the VB2.
-  casacore::Double aggregateCentroidFreq() const;
+  double aggregateCentroidFreq() const;
 
   // Does the SDBList contain usable data?
   //  (at least one SDB, with non-zero net weight)
@@ -313,8 +313,8 @@ public:
 
   // Aggregated methods
   void enforceAPonData(const casacore::String& apmode);
-  void enforceSolveWeights(const casacore::Bool pHandOnly);
-  void sizeResiduals(const casacore::Int& nPar, const casacore::Int& nDiff);
+  void enforceSolveWeights(const bool pHandOnly);
+  void sizeResiduals(const int& nPar, const int& nDiff);
   void initResidWithModel();
   void finalizeResiduals();
   //  NB: disable for now, may not be needed...
@@ -323,7 +323,7 @@ public:
 
   // Manage working flags and weights
   void updateWorkingFlags();
-  void updateWorkingWeights(casacore::Bool doL1=false,casacore::Float clamp=0.0);
+  void updateWorkingWeights(bool doL1=false,float clamp=0.0);
 
   // Print out data, weights, flags for debugging purposes
   void reportData();
@@ -331,12 +331,12 @@ public:
   // Extend baseline-dependent flags to all SDBs in the list
   //  This uniformizes the baseline-dependent flags
   //  NB: Cross-hands only, for now!
-  casacore::Int extendCrossHandBaselineFlags(casacore::String& message);
+  int extendCrossHandBaselineFlags(casacore::String& message);
 
 private:
 
   // How many SDBs contained herein
-  casacore::Int nSDB_;
+  int nSDB_;
 
   // Keep SDBs as a list of pointers
   casacore::PtrBlock<SolveDataBuffer*> SDB_;

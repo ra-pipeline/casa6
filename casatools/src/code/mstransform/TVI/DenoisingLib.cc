@@ -31,7 +31,7 @@ using std::vector;
 // -----------------------------------------------------------------------
 // Wrap CASA Vector with a gsl_vector structure
 // -----------------------------------------------------------------------
-void GslVectorWrap(Vector<Double> casa_vector, gsl_vector &wrapper)
+void GslVectorWrap(Vector<double> casa_vector, gsl_vector &wrapper)
 {
 	wrapper.size = casa_vector.size();
 	wrapper.stride = casa_vector.steps()(0);
@@ -56,7 +56,7 @@ void GslVectorWrap(Vector<Double> casa_vector, gsl_vector &wrapper)
 //
 // Note that FORTRAN stores arrays in column-major order.
 // -----------------------------------------------------------------------
-void GslMatrixWrap(Matrix<Double> &casa_matrix, gsl_matrix &wrapper, size_t ncols)
+void GslMatrixWrap(Matrix<double> &casa_matrix, gsl_matrix &wrapper, size_t ncols)
 {
     ThrowIf (not casa_matrix.contiguousStorage(),
              "Cannot map a non-contiguous CASA matrix to GSL matrix");
@@ -99,7 +99,7 @@ GslMultifitLinearBase::GslMultifitLinearBase()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-GslMultifitLinearBase::GslMultifitLinearBase(GslLinearModelBase<Double> &model)
+GslMultifitLinearBase::GslMultifitLinearBase(GslLinearModelBase<double> &model)
 {
 	setModel(model);
 
@@ -140,7 +140,7 @@ void GslMultifitLinearBase::freeGslResources()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void GslMultifitLinearBase::setModel(GslLinearModelBase<Double> &model)
+void GslMultifitLinearBase::setModel(GslLinearModelBase<double> &model)
 {
 	model_p = &model;
 	ndata_p = model_p->ndata();
@@ -172,7 +172,7 @@ void GslMultifitLinearBase::resetNComponents(size_t ncomponents)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void GslMultifitLinearBase::resetModel(GslLinearModelBase<Double> &model)
+void GslMultifitLinearBase::resetModel(GslLinearModelBase<double> &model)
 {
 	freeGslResources();
 	setModel(model);
@@ -181,7 +181,7 @@ void GslMultifitLinearBase::resetModel(GslLinearModelBase<Double> &model)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void GslMultifitLinearBase::setData(Vector<Double> &data)
+void GslMultifitLinearBase::setData(Vector<double> &data)
 {
     ThrowIf (data.size() != ndata_p,"Size of data does not match model");
 
@@ -191,7 +191,7 @@ void GslMultifitLinearBase::setData(Vector<Double> &data)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void GslMultifitLinearBase::setData(Vector<Float> &data)
+void GslMultifitLinearBase::setData(Vector<float> &data)
 {
 	ThrowIf (data.size() != ndata_p,"Size of data does not match model");
 
@@ -232,7 +232,7 @@ void GslMultifitLinearBase::setData(Vector<Complex> &data)
 //       1   , x_n  , x_n^2 , ..., x_n^order]
 //
 // -----------------------------------------------------------------------
-double GslMultifitLinearBase::calcFitCoeffCore(Vector<Double> data, gsl_vector* coeff)
+double GslMultifitLinearBase::calcFitCoeffCore(Vector<double> data, gsl_vector* coeff)
 {
 	// Wrap data vector in a gsl_vector
 	gsl_vector data_gsl;
@@ -279,8 +279,8 @@ void GslMultifitLinearBase::calcFitModelStd(Vector<Complex> &model,Vector<Comple
 	double y_real, y_imag, yerr_real, yerr_imag;
 	for (size_t data_idx=0;data_idx<ndata_p;data_idx++)
 	{
-		Vector<Double> xCASA = model_p->getModelAt(data_idx);
-		if (xCASA.size() != ncomponents_p) xCASA.resize(ncomponents_p,True);
+		Vector<double> xCASA = model_p->getModelAt(data_idx);
+		if (xCASA.size() != ncomponents_p) xCASA.resize(ncomponents_p,true);
 		GslVectorWrap(xCASA,xGSL);
 
 		y_real = 0;
@@ -304,7 +304,7 @@ void GslMultifitLinearBase::calcFitModelStd(Vector<Complex> &model,Vector<Comple
 void GslMultifitLinearBase::calcFitModel(Vector<Complex> &model)
 {
 	Complex coeff_i;
-	Matrix<Double> &modelMatrix = model_p->getModelMatrix();
+	Matrix<double> &modelMatrix = model_p->getModelMatrix();
 
 	coeff_i = Complex(gsl_vector_get(gsl_coeff_real_p,0),
 			gsl_vector_get(gsl_coeff_imag_p,0));
@@ -342,7 +342,7 @@ GslMultifitWeightedLinear::GslMultifitWeightedLinear() :
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-GslMultifitWeightedLinear::GslMultifitWeightedLinear(GslLinearModelBase<Double> &model) :
+GslMultifitWeightedLinear::GslMultifitWeightedLinear(GslLinearModelBase<double> &model) :
 		GslMultifitLinearBase()
 {
 	setModel(model);
@@ -359,7 +359,7 @@ GslMultifitWeightedLinear::~GslMultifitWeightedLinear()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void GslMultifitWeightedLinear::setModel(GslLinearModelBase<Double> &model)
+void GslMultifitWeightedLinear::setModel(GslLinearModelBase<double> &model)
 {
 	GslMultifitLinearBase::setModel(model);
 	weights_p.resize(ndata_p, false);
@@ -369,7 +369,7 @@ void GslMultifitWeightedLinear::setModel(GslLinearModelBase<Double> &model)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void GslMultifitWeightedLinear::setWeights(Vector<Float> &weights)
+void GslMultifitWeightedLinear::setWeights(Vector<float> &weights)
 {
 	// Dim check
 	ThrowIf (weights.size() != ndata_p,"Size of weights does not match model");
@@ -384,7 +384,7 @@ void GslMultifitWeightedLinear::setWeights(Vector<Float> &weights)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void GslMultifitWeightedLinear::setFlags(Vector<Bool> &flags, Bool goodIsTrue)
+void GslMultifitWeightedLinear::setFlags(Vector<bool> &flags, bool goodIsTrue)
 {
 	// Dim check
 	ThrowIf (flags.size() != ndata_p,"Size of flags does not match model");
@@ -409,7 +409,7 @@ void GslMultifitWeightedLinear::setFlags(Vector<Bool> &flags, Bool goodIsTrue)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void GslMultifitWeightedLinear::setWeightsAndFlags(Vector<Float> &weights, Vector<Bool> &flags, Bool goodIsTrue)
+void GslMultifitWeightedLinear::setWeightsAndFlags(Vector<float> &weights, Vector<bool> &flags, bool goodIsTrue)
 {
 	// Dim check
 	ThrowIf (weights.size() != ndata_p,"Size of weights does not match model");
@@ -450,7 +450,7 @@ void GslMultifitWeightedLinear::setWeightsAndFlags(Vector<Float> &weights, Vecto
 //       Therefore input data is a matrix where each row represents a data series
 //
 // -----------------------------------------------------------------------
-double GslMultifitWeightedLinear::calcFitCoeffCore(Vector<Double> data, gsl_vector* coeff)
+double GslMultifitWeightedLinear::calcFitCoeffCore(Vector<double> data, gsl_vector* coeff)
 {
 	// Wrap data vector in a gsl_vector
 	gsl_vector data_gsl;
@@ -479,7 +479,7 @@ IterativelyReweightedLeastSquares::IterativelyReweightedLeastSquares() :
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-IterativelyReweightedLeastSquares::IterativelyReweightedLeastSquares(GslLinearModelBase<Double> &model,size_t nIter) :
+IterativelyReweightedLeastSquares::IterativelyReweightedLeastSquares(GslLinearModelBase<double> &model,size_t nIter) :
 		GslMultifitWeightedLinear(model)
 {
 	nIter_p = nIter;
@@ -496,7 +496,7 @@ IterativelyReweightedLeastSquares::~IterativelyReweightedLeastSquares()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-double IterativelyReweightedLeastSquares::calcFitCoeffCore(Vector<Double> data, gsl_vector* coeff)
+double IterativelyReweightedLeastSquares::calcFitCoeffCore(Vector<double> data, gsl_vector* coeff)
 {
 	// Wrap data vector in a gsl_vector
 	gsl_vector data_gsl;
@@ -510,13 +510,13 @@ double IterativelyReweightedLeastSquares::calcFitCoeffCore(Vector<Double> data, 
 	else
 	{
 		// Create a vector to store iterative weights and wrap it in a gsl_vector
-		Vector<Double> reweights(ndata_p);
+		Vector<double> reweights(ndata_p);
 		reweights = weights_p; // Deep copy
 		gsl_vector reweights_gsl;
 		GslVectorWrap(reweights,reweights_gsl);
 
 		// Create vectors to store model
-		Vector<Double> model(ndata_p);
+		Vector<double> model(ndata_p);
 
 		// Iterative process
 		for (size_t iter=0; iter<nIter_p; iter++)
@@ -542,7 +542,7 @@ double IterativelyReweightedLeastSquares::calcFitCoeffCore(Vector<Double> data, 
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void IterativelyReweightedLeastSquares::updateWeights(Vector<Double> &data, Vector<Double> &model,  Vector<Double> &weights)
+void IterativelyReweightedLeastSquares::updateWeights(Vector<double> &data, Vector<double> &model,  Vector<double> &weights)
 {
 	double currentResidual, maxResidual;
 

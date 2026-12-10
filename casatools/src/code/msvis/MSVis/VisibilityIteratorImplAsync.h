@@ -53,14 +53,14 @@ public:
 
     ViReadImplAsync (const casacore::Block<casacore::MeasurementSet> & mss,
                      const PrefetchColumns & prefetchColumns,
-                     const casacore::Block<casacore::Int> & sortColumns,
-                     const casacore::Bool addDefaultSortCols,
-                     casacore::Double timeInterval,
-                     casacore::Bool writable);
+                     const casacore::Block<int> & sortColumns,
+                     const bool addDefaultSortCols,
+                     double timeInterval,
+                     bool writable);
 
     ViReadImplAsync (const PrefetchColumns & prefetchColumns,
                      const VisibilityIteratorReadImpl & other,
-                     casacore::Bool writable);
+                     bool writable);
 
 
     ~ViReadImplAsync ();
@@ -69,11 +69,11 @@ public:
 
     void attachVisBuffer (VisBuffer & vb);
     void detachVisBuffer (VisBuffer & vb);
-    void getChannelSelection(casacore::Block< casacore::Vector<casacore::Int> >& ,
-                             casacore::Block< casacore::Vector<casacore::Int> >& ,
-                             casacore::Block< casacore::Vector<casacore::Int> >& ,
-                             casacore::Block< casacore::Vector<casacore::Int> >& ,
-                             casacore::Block< casacore::Vector<casacore::Int> >& );
+    void getChannelSelection(casacore::Block< casacore::Vector<int> >& ,
+                             casacore::Block< casacore::Vector<int> >& ,
+                             casacore::Block< casacore::Vector<int> >& ,
+                             casacore::Block< casacore::Vector<int> >& ,
+                             casacore::Block< casacore::Vector<int> >& );
     PrefetchColumns getPrefetchColumns () const;
     VisBuffer * getVisBuffer ();
 
@@ -96,27 +96,27 @@ public:
 
     void setPrefetchColumns (const PrefetchColumns & prefetchColumns);
 
-    VisibilityIteratorReadImpl& selectChannel(casacore::Int nGroup=1,
-                                        casacore::Int start=0,
-                                        casacore::Int width=0,
-                                        casacore::Int increment=1,
-                                        casacore::Int spectralWindow=-1);
+    VisibilityIteratorReadImpl& selectChannel(int nGroup=1,
+                                        int start=0,
+                                        int width=0,
+                                        int increment=1,
+                                        int spectralWindow=-1);
 
-    VisibilityIteratorReadImpl& selectChannel(const casacore::Block< casacore::Vector<casacore::Int> >& blockNGroup,
-                                        const casacore::Block< casacore::Vector<casacore::Int> >& blockStart,
-                                        const casacore::Block< casacore::Vector<casacore::Int> >& blockWidth,
-                                        const casacore::Block< casacore::Vector<casacore::Int> >& blockIncr,
-                                        const casacore::Block< casacore::Vector<casacore::Int> >& blockSpw);
+    VisibilityIteratorReadImpl& selectChannel(const casacore::Block< casacore::Vector<int> >& blockNGroup,
+                                        const casacore::Block< casacore::Vector<int> >& blockStart,
+                                        const casacore::Block< casacore::Vector<int> >& blockWidth,
+                                        const casacore::Block< casacore::Vector<int> >& blockIncr,
+                                        const casacore::Block< casacore::Vector<int> >& blockSpw);
 
 
     VisibilityIteratorReadImpl&
-    selectVelocity(casacore::Int ,
+    selectVelocity(int ,
                    const casacore::MVRadialVelocity& ,
                    const casacore::MVRadialVelocity& ,
                    casacore::MRadialVelocity::Types ,
-                   casacore::MDoppler::Types , casacore::Bool );
-    void setInterval(casacore::Double timeInterval);
-    void setRowBlocking(casacore::Int nRow);
+                   casacore::MDoppler::Types , bool );
+    void setInterval(double timeInterval);
+    void setRowBlocking(int nRow);
 
     // These functions generate a list of the IDs (from PrefetchColumnIDs enum)
     // of the columns to prefetch.  For the variable arg calls, terminate with a
@@ -131,93 +131,93 @@ public:
     // permitted.  During integration some methods may be found to be more important to the use of ROVIA
     // and a way may be found to implement them in ROVIA.
 
-    casacore::Bool allBeamOffsetsZero() const; // { NotPrefetched; }
-    void allSelectedSpectralWindows(casacore::Vector<casacore::Int>& , casacore::Vector<casacore::Int>& ) { NotPrefetched; }
-    casacore::Vector<casacore::Int>& antenna1(casacore::Vector<casacore::Int>& ) const { NotPrefetched; }
-    casacore::Vector<casacore::Int>& antenna2(casacore::Vector<casacore::Int>& ) const { NotPrefetched; }
+    bool allBeamOffsetsZero() const; // { NotPrefetched; }
+    void allSelectedSpectralWindows(casacore::Vector<int>& , casacore::Vector<int>& ) { NotPrefetched; }
+    casacore::Vector<int>& antenna1(casacore::Vector<int>& ) const { NotPrefetched; }
+    casacore::Vector<int>& antenna2(casacore::Vector<int>& ) const { NotPrefetched; }
     const casacore::Vector<casacore::String>& antennaMounts() const; // { NotPrefetched; }
-    casacore::Vector<casacore::MDirection> azel(casacore::Double ) const { NotImplementedROVIA; }
-    casacore::MDirection azel0(casacore::Double ) const { NotImplementedROVIA; }
-    casacore::Vector<casacore::Int>& channel(casacore::Vector<casacore::Int>& ) const { NotPrefetched; }
-    casacore::Int channelGroupSize() const { NotImplementedROVIA; }
-    casacore::Int channelIndex() const { NotImplementedROVIA; }
+    casacore::Vector<casacore::MDirection> azel(double ) const { NotImplementedROVIA; }
+    casacore::MDirection azel0(double ) const { NotImplementedROVIA; }
+    casacore::Vector<int>& channel(casacore::Vector<int>& ) const { NotPrefetched; }
+    int channelGroupSize() const { NotImplementedROVIA; }
+    int channelIndex() const { NotImplementedROVIA; }
     casacore::Vector<casacore::SquareMatrix<casacore::Complex,2> >& CJones(casacore::Vector<casacore::SquareMatrix<casacore::Complex,2> >& ) const { NotPrefetched; }
-    casacore::Vector<casacore::Int>& corrType(casacore::Vector<casacore::Int>& ) const { NotPrefetched; }
-    casacore::Int dataDescriptionId() const { NotPrefetched; }
-    casacore::Bool existsWeightSpectrum() const { NotImplementedROVIA; }
-    casacore::Vector<casacore::Double>& exposure(casacore::Vector<casacore::Double>& /*expo*/) const { NotPrefetched; }
-    casacore::Vector<casacore::Int>& feed1(casacore::Vector<casacore::Int>& ) const { NotPrefetched; }
-    casacore::Vector<casacore::Int>& feed2(casacore::Vector<casacore::Int>& ) const { NotPrefetched; }
+    casacore::Vector<int>& corrType(casacore::Vector<int>& ) const { NotPrefetched; }
+    int dataDescriptionId() const { NotPrefetched; }
+    bool existsWeightSpectrum() const { NotImplementedROVIA; }
+    casacore::Vector<double>& exposure(casacore::Vector<double>& /*expo*/) const { NotPrefetched; }
+    casacore::Vector<int>& feed1(casacore::Vector<int>& ) const { NotPrefetched; }
+    casacore::Vector<int>& feed2(casacore::Vector<int>& ) const { NotPrefetched; }
     //casacore::Vector<casacore::Float> feed_pa(casacore::Double ) const { NotImplementedROVIA; }
-    casacore::Int fieldId() const { NotPrefetched; }
-    casacore::Array<casacore::Bool>& flagCategory(casacore::Array<casacore::Bool>& /*flagCategories*/) const { NotPrefetched; }
-    casacore::Cube<casacore::Float>& floatData(casacore::Cube<casacore::Float>& /*fcube*/) const { NotPrefetched; }
-    void getFloatDataColumn (casacore::Cube<casacore::Float>& /*data*/) const { NotImplementedROVIA; }
-    void getFloatDataColumn(const casacore::Slicer& /*slicer*/, casacore::Cube<casacore::Float>& /*data*/) const { NotImplementedROVIA; }
+    int fieldId() const { NotPrefetched; }
+    casacore::Array<bool>& flagCategory(casacore::Array<bool>& /*flagCategories*/) const { NotPrefetched; }
+    casacore::Cube<float>& floatData(casacore::Cube<float>& /*fcube*/) const { NotPrefetched; }
+    void getFloatDataColumn (casacore::Cube<float>& /*data*/) const { NotImplementedROVIA; }
+    void getFloatDataColumn(const casacore::Slicer& /*slicer*/, casacore::Cube<float>& /*data*/) const { NotImplementedROVIA; }
     void getInterpolatedFloatDataFlagWeight() const { NotImplementedROVIA; }
     void getInterpolatedVisFlagWeight(DataColumn /*whichOne*/) const { NotImplementedROVIA; }
-    casacore::Int arrayId() const { NotPrefetched; }
+    int arrayId() const { NotPrefetched; }
     casacore::String fieldName() const { NotImplementedROVIA; }
     casacore::String sourceName() const { NotImplementedROVIA; }
-    casacore::Cube<casacore::Bool>& flag(casacore::Cube<casacore::Bool>& ) const { NotPrefetched; }
-    casacore::Matrix<casacore::Bool>& flag(casacore::Matrix<casacore::Bool>& ) const { NotPrefetched; }
-    casacore::Vector<casacore::Bool>& flagRow(casacore::Vector<casacore::Bool>& ) const { NotPrefetched; }
-    casacore::Vector<casacore::Double>& frequency(casacore::Vector<casacore::Double>& ) const { NotPrefetched; }
-    const casacore::Cube<casacore::RigidVector<casacore::Double, 2> >& getBeamOffsets() const;// { NotImplementedROVIA; }
-    casacore::Int getDataDescriptionId () const { NotPrefetched; }
+    casacore::Cube<bool>& flag(casacore::Cube<bool>& ) const { NotPrefetched; }
+    casacore::Matrix<bool>& flag(casacore::Matrix<bool>& ) const { NotPrefetched; }
+    casacore::Vector<bool>& flagRow(casacore::Vector<bool>& ) const { NotPrefetched; }
+    casacore::Vector<double>& frequency(casacore::Vector<double>& ) const { NotPrefetched; }
+    const casacore::Cube<casacore::RigidVector<double, 2> >& getBeamOffsets() const;// { NotImplementedROVIA; }
+    int getDataDescriptionId () const { NotPrefetched; }
     casacore::MEpoch getMEpoch () const { NotImplementedROVIA; }
     const casacore::MeasurementSet & getMeasurementSet() const { NotImplementedROVIA; }
-    casacore::Int getMeasurementSetId() const { NotImplementedROVIA; }
-    casacore::Int getNAntennas () const { NotImplementedROVIA; }
-    casacore::Vector<casacore::Float> getReceptor0Angle () { NotImplementedROVIA; }
-    casacore::Vector<casacore::uInt> getRowIds () const { NotImplementedROVIA; }
-    casacore::Double hourang(casacore::Double ) const { NotImplementedROVIA; }
-    casacore::Vector<casacore::Double>& lsrFrequency(casacore::Vector<casacore::Double>& ) const { NotImplementedROVIA; }
-    void lsrFrequency(const casacore::Int& , casacore::Vector<casacore::Double>& , casacore::Bool& ) { NotImplementedROVIA; }
+    int getMeasurementSetId() const { NotImplementedROVIA; }
+    int getNAntennas () const { NotImplementedROVIA; }
+    casacore::Vector<float> getReceptor0Angle () { NotImplementedROVIA; }
+    casacore::Vector<unsigned int> getRowIds () const { NotImplementedROVIA; }
+    double hourang(double ) const { NotImplementedROVIA; }
+    casacore::Vector<double>& lsrFrequency(casacore::Vector<double>& ) const { NotImplementedROVIA; }
+    void lsrFrequency(const int& , casacore::Vector<double>& , bool& ) { NotImplementedROVIA; }
     const casacore::MeasurementSet& ms() const  { NotImplementedROVIA; }
     const casacore::MSColumns& msColumns() const;
-    casacore::Int msId() const;
-    casacore::Int nCorr() const { NotPrefetched; }
-    casacore::Int nRow() const { NotPrefetched; }
-    casacore::Int nRowChunk() const;
-    casacore::Int nSubInterval() const { NotImplementedROVIA; }
-    casacore::Bool newArrayId() const { NotImplementedROVIA; }
-    casacore::Bool newFieldId() const { NotImplementedROVIA; }
-    casacore::Bool newMS() const   { return msIter_p.more();}
-    casacore::Bool newSpectralWindow() const { NotImplementedROVIA; }
-    casacore::Int numberCoh() { NotPrefetched; }
-    casacore::Int numberDDId() { NotPrefetched; }
-    casacore::Int numberPol() { NotPrefetched; }
-    casacore::Int numberSpw();
-    casacore::Vector<casacore::Int>& observationId(casacore::Vector<casacore::Int>& /*obsIDs*/) const { NotPrefetched; }
-    casacore::Vector<casacore::Float> parang(casacore::Double ) const { NotImplementedROVIA; }
-    const casacore::Float& parang0(casacore::Double ) const { NotImplementedROVIA; }
+    int msId() const;
+    int nCorr() const { NotPrefetched; }
+    int nRow() const { NotPrefetched; }
+    int nRowChunk() const;
+    int nSubInterval() const { NotImplementedROVIA; }
+    bool newArrayId() const { NotImplementedROVIA; }
+    bool newFieldId() const { NotImplementedROVIA; }
+    bool newMS() const   { return msIter_p.more();}
+    bool newSpectralWindow() const { NotImplementedROVIA; }
+    int numberCoh() { NotPrefetched; }
+    int numberDDId() { NotPrefetched; }
+    int numberPol() { NotPrefetched; }
+    int numberSpw();
+    casacore::Vector<int>& observationId(casacore::Vector<int>& /*obsIDs*/) const { NotPrefetched; }
+    casacore::Vector<float> parang(double ) const { NotImplementedROVIA; }
+    const float& parang0(double ) const { NotImplementedROVIA; }
     const casacore::MDirection& phaseCenter() const { NotPrefetched; }
-    casacore::Int polFrame() const  { NotPrefetched; }
-    casacore::Vector<casacore::Int>& processorId(casacore::Vector<casacore::Int>& /*procIDs*/) const { NotPrefetched; }
-    casacore::Int polarizationId() const { NotPrefetched; }
-    const casacore::Cube<casacore::Double>& receptorAngles() const; // { NotImplementedROVIA; }
+    int polFrame() const  { NotPrefetched; }
+    casacore::Vector<int>& processorId(casacore::Vector<int>& /*procIDs*/) const { NotPrefetched; }
+    int polarizationId() const { NotPrefetched; }
+    const casacore::Cube<double>& receptorAngles() const; // { NotImplementedROVIA; }
     casacore::Vector<casacore::rownr_t>& rowIds(casacore::Vector<casacore::rownr_t>& ) const { NotImplementedROVIA; }
-    casacore::Vector<casacore::Int>& scan(casacore::Vector<casacore::Int>& ) const { NotPrefetched; }
-    casacore::Vector<casacore::Float>& sigma(casacore::Vector<casacore::Float>& ) const { NotPrefetched; }
-    casacore::Matrix<casacore::Float>& sigmaMat(casacore::Matrix<casacore::Float>& ) const { NotPrefetched; }
+    casacore::Vector<int>& scan(casacore::Vector<int>& ) const { NotPrefetched; }
+    casacore::Vector<float>& sigma(casacore::Vector<float>& ) const { NotPrefetched; }
+    casacore::Matrix<float>& sigmaMat(casacore::Matrix<float>& ) const { NotPrefetched; }
     void slurp() const { NotImplementedROVIA; }
-    casacore::Int spectralWindow() const { NotPrefetched; }
-    casacore::Vector<casacore::Int>& stateId(casacore::Vector<casacore::Int>& /*stateIds*/) const { NotPrefetched; }
-    casacore::Vector<casacore::Double>& time(casacore::Vector<casacore::Double>& ) const { NotPrefetched; }
-    casacore::Vector<casacore::Double>& timeCentroid(casacore::Vector<casacore::Double>& /*t*/) const { NotPrefetched; }
-    casacore::Vector<casacore::Double>& timeInterval(casacore::Vector<casacore::Double>& ) const { NotPrefetched; }
-    casacore::Vector<casacore::RigidVector<casacore::Double,3> >& uvw(casacore::Vector<casacore::RigidVector<casacore::Double,3> >& ) const { NotPrefetched; }
-    casacore::Matrix<casacore::Double>& uvwMat(casacore::Matrix<casacore::Double>& ) const { NotPrefetched; }
+    int spectralWindow() const { NotPrefetched; }
+    casacore::Vector<int>& stateId(casacore::Vector<int>& /*stateIds*/) const { NotPrefetched; }
+    casacore::Vector<double>& time(casacore::Vector<double>& ) const { NotPrefetched; }
+    casacore::Vector<double>& timeCentroid(casacore::Vector<double>& /*t*/) const { NotPrefetched; }
+    casacore::Vector<double>& timeInterval(casacore::Vector<double>& ) const { NotPrefetched; }
+    casacore::Vector<casacore::RigidVector<double,3> >& uvw(casacore::Vector<casacore::RigidVector<double,3> >& ) const { NotPrefetched; }
+    casacore::Matrix<double>& uvwMat(casacore::Matrix<double>& ) const { NotPrefetched; }
     VisibilityIteratorReadImpl& velInterpolation(const casacore::String& ) { NotImplementedROVIA; }
     casacore::Cube<casacore::Complex>& visibility(casacore::Cube<casacore::Complex>& , DataColumn ) const { NotPrefetched; }
     casacore::Matrix<CStokesVector>& visibility(casacore::Matrix<CStokesVector>& , DataColumn ) const { NotPrefetched; }
     casacore::IPosition visibilityShape() const { NotImplementedROVIA; }
-    casacore::Vector<casacore::Float>& weight(casacore::Vector<casacore::Float>& ) const { NotPrefetched; }
-    casacore::Matrix<casacore::Float>& weightMat(casacore::Matrix<casacore::Float>& ) const { NotPrefetched; }
-    casacore::Cube<casacore::Float>& weightSpectrum(casacore::Cube<casacore::Float>& ) const { NotPrefetched; }
+    casacore::Vector<float>& weight(casacore::Vector<float>& ) const { NotPrefetched; }
+    casacore::Matrix<float>& weightMat(casacore::Matrix<float>& ) const { NotPrefetched; }
+    casacore::Cube<float>& weightSpectrum(casacore::Cube<float>& ) const { NotPrefetched; }
 
-    static casacore::String prefetchColumnName (casacore::Int id); // for debug only
+    static casacore::String prefetchColumnName (int id); // for debug only
 
 protected:
 
@@ -247,15 +247,15 @@ protected:
 
     ViReadImplAsync (const ROVisibilityIterator & rovi,
                      const PrefetchColumns & prefetchColumns,
-                     casacore::Int nReadAheadBuffers = -1);
+                     int nReadAheadBuffers = -1);
 
     PrefetchColumns augmentPrefetchColumns (const PrefetchColumns & prefetchColumnsBase);
     void construct(const casacore::Block<casacore::MeasurementSet> & mss,
                    const PrefetchColumns & prefetchColumns,
-                   const casacore::Block<casacore::Int> & sortColumns,
-                   const casacore::Bool addDefaultSortCols,
-                   casacore::Double timeInterval,
-                   casacore::Bool writable);
+                   const casacore::Block<int> & sortColumns,
+                   const bool addDefaultSortCols,
+                   double timeInterval,
+                   bool writable);
 
 
     void fillVisBuffer();
@@ -268,7 +268,7 @@ protected:
 private:
 
     asyncio::AsynchronousInterface * interface_p; // [own]
-    casacore::Int                              msId_p;
+    int                              msId_p;
     PrefetchColumns                  prefetchColumns_p;
     std::stack<VisBufferAsyncWrapper *>   vbaWrapperStack_p;
     VisBufferAsync *                 visBufferAsync_p;
@@ -302,24 +302,24 @@ public:
 
     VisibilityIteratorWriteImpl * clone () const;
 
-    void putModel(const casacore::RecordInterface& rec, casacore::Bool iscomponentlist=true, casacore::Bool incremental=false);
+    void putModel(const casacore::RecordInterface& rec, bool iscomponentlist=true, bool incremental=false);
 
 
     // Set/modify the flags in the data.
     // This will flag all channels in the original data that contributed to
     // the output channel in the case of channel averaging.
     // All polarizations have the same flag value.
-    void setFlag(const casacore::Matrix<casacore::Bool>& flag);
+    void setFlag(const casacore::Matrix<bool>& flag);
     // Set/modify the flags in the data.
     // This sets the flags as found in the casacore::MS, casacore::Cube(npol,nchan,nrow),
     // where nrow is the number of rows in the current iteration (given by
     // nRow()).
-    void setFlag(const casacore::Cube<casacore::Bool>& flag);
+    void setFlag(const casacore::Cube<bool>& flag);
 
-    void setFlagCategory (const casacore::Array<casacore::Bool> & flagCategory);
+    void setFlagCategory (const casacore::Array<bool> & flagCategory);
 
     // Set/modify the flag row column; dimension casacore::Vector(nrow)
-    void setFlagRow(const casacore::Vector<casacore::Bool>& rowflags);
+    void setFlagRow(const casacore::Vector<bool>& rowflags);
     // Set/modify the visibilities.
     // This is possibly only for a 'reference' casacore::MS which has a new DATA column.
     // The first axis of the matrix should equal the selected number of channels
@@ -331,18 +331,18 @@ public:
     // This sets the data as found in the casacore::MS, casacore::Cube(npol,nchan,nrow).
     void setVis(const casacore::Cube<casacore::Complex>& vis, DataColumn whichOne);
     // Set the visibility and flags, and interpolate from velocities if needed
-    void setVisAndFlag(const casacore::Cube<casacore::Complex>& vis, const casacore::Cube<casacore::Bool>& flag,
+    void setVisAndFlag(const casacore::Cube<casacore::Complex>& vis, const casacore::Cube<bool>& flag,
                        DataColumn whichOne);
     // Set/modify the weights
-    void setWeight(const casacore::Vector<casacore::Float>& wt);
+    void setWeight(const casacore::Vector<float>& wt);
     // Set/modify the weightMat
-    void setWeightMat(const casacore::Matrix<casacore::Float>& wtmat);
+    void setWeightMat(const casacore::Matrix<float>& wtmat);
     // Set/modify the weightSpectrum
-    void setWeightSpectrum(const casacore::Cube<casacore::Float>& wtsp);
+    void setWeightSpectrum(const casacore::Cube<float>& wtsp);
     // Set/modify the Sigma
-    void setSigma(const casacore::Vector<casacore::Float>& sig);
+    void setSigma(const casacore::Vector<float>& sig);
     // Set/modify the ncorr x nrow SigmaMat.
-    void setSigmaMat(const casacore::Matrix<casacore::Float>& sigmat);
+    void setSigmaMat(const casacore::Matrix<float>& sigmat);
 
 protected:
 

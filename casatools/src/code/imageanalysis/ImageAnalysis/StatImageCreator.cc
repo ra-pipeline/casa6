@@ -8,7 +8,7 @@ namespace casa {
 
 StatImageCreator::StatImageCreator(
     const SPCIIF image, const Record *const region,
-	const String& mask, const String& outname, Bool overwrite
+	const String& mask, const String& outname, bool overwrite
 ) : ImageStatsBase(image, region, mask, outname, overwrite) {
     this->_construct();
 	auto da = _getImage()->coordinates().directionAxesNumbers();
@@ -41,8 +41,8 @@ void StatImageCreator::setRectangle(
     _ylen = yLength;
 }
 
-void StatImageCreator::setAnchorPosition(Int x, Int y) {
-    Vector<Double> anchorPixel(_getImage()->ndim(), 0);
+void StatImageCreator::setAnchorPosition(int x, int y) {
+    Vector<double> anchorPixel(_getImage()->ndim(), 0);
     anchorPixel[_dirAxes[0]] = x;
     anchorPixel[_dirAxes[1]] = y;
     _anchor = _getImage()->coordinates().toWorld(anchorPixel);
@@ -50,15 +50,15 @@ void StatImageCreator::setAnchorPosition(Int x, Int y) {
 
 void StatImageCreator::useReferencePixelAsAnchor() {
     const auto refPix = _getImage()->coordinates().referencePixel();
-    Int x = round(refPix[_dirAxes[0]]);
-    Int y = round(refPix[_dirAxes[1]]);
+    int x = round(refPix[_dirAxes[0]]);
+    int y = round(refPix[_dirAxes[1]]);
     *_getLog() << LogIO::NORMAL << LogOrigin("StatImageCreator", __func__)
         << "Anchor being set at pixel [" << x << "," << y
         << "], at/near image reference pixel." << LogIO::POST;
     setAnchorPosition(x, y);
 }
 
-void StatImageCreator::setGridSpacing(uInt x, uInt y) {
+void StatImageCreator::setGridSpacing(unsigned int x, unsigned int y) {
     _grid.first = x;
     _grid.second = y;
 }
@@ -67,13 +67,13 @@ SPIIF StatImageCreator::compute() {
     static const AxesSpecifier dummyAxesSpec;
     *_getLog() << LogOrigin(getClass(), __func__);
     auto mylog = _getLog().get();
-    auto subImageRO = SubImageFactory<Float>::createSubImageRO(
+    auto subImageRO = SubImageFactory<float>::createSubImageRO(
         *_getImage(), *_getRegion(), _getMask(),
         mylog, dummyAxesSpec, _getStretch()
     );
-    auto subImageRW = SubImageFactory<Float>::createImage(
+    auto subImageRW = SubImageFactory<float>::createImage(
         *_getImage(), "", *_getRegion(), _getMask(),
-        dummyAxesSpec, False, False, _getStretch()
+        dummyAxesSpec, false, false, _getStretch()
     );
     _doMask = ! ImageMask::isAllMaskTrue(*subImageRO);
     const auto imshape = subImageRO->shape();
@@ -81,8 +81,8 @@ SPIIF StatImageCreator::compute() {
     const auto yshape = imshape[_dirAxes[1]];
     const auto& csys = subImageRO->coordinates();
     auto anchorPixel = csys.toPixel(_anchor);
-    Int xanchor = rint(anchorPixel[_dirAxes[0]]);
-    Int yanchor = rint(anchorPixel[_dirAxes[1]]);
+    int xanchor = rint(anchorPixel[_dirAxes[0]]);
+    int yanchor = rint(anchorPixel[_dirAxes[1]]);
     // ensure xanchor and yanchor are positive
     if (xanchor < 0) {
         // ugh, mod of a negative number in C++ doesn't do what I want it to
@@ -96,15 +96,15 @@ SPIIF StatImageCreator::compute() {
     // subimage of the lower left corner of the grid,
     // ie they are the pixel location of the grid point
     // with the smallest non-negative x and y values
-    Int xstart = xanchor % _grid.first;
-    Int ystart = yanchor % _grid.second;
+    int xstart = xanchor % _grid.first;
+    int ystart = yanchor % _grid.second;
     if (xstart < 0) {
         xstart += _grid.first;
     }
     if (ystart < 0) {
         ystart += _grid.second;
     }
-    Array<Float> tmp;
+    Array<float> tmp;
     // integer division
     auto nxpts = (xshape - xstart)/_grid.first;
     if ((xshape - xstart) % _grid.first != 0) {
@@ -118,20 +118,20 @@ SPIIF StatImageCreator::compute() {
     storeShape[_dirAxes[0]] = nxpts;
     storeShape[_dirAxes[1]] = nypts;
     auto interpolate = _grid.first > 1 || _grid.second > 1;
-    TempImage<Float>* writeTo = dynamic_cast<TempImage<Float> *>(subImageRW.get());
-    std::unique_ptr<TempImage<Float>> store;
+    TempImage<float>* writeTo = dynamic_cast<TempImage<float> *>(subImageRW.get());
+    std::unique_ptr<TempImage<float>> store;
     if (interpolate) {
-        store.reset(new TempImage<Float>(storeShape, csys));
+        store.reset(new TempImage<float>(storeShape, csys));
         store->set(0.0);
         if (_doMask) {
-            store->attachMask(ArrayLattice<Bool>(storeShape));
-            store->pixelMask().set(True);
+            store->attachMask(ArrayLattice<bool>(storeShape));
+            store->pixelMask().set(true);
         }
         writeTo = store.get();
     }
     _computeStat(*writeTo, subImageRO, nxpts, nypts, xstart, ystart);
     if (_doProbit) {
-        writeTo->copyData((LatticeExpr<Float>)(*writeTo * C::probit_3_4));
+        writeTo->copyData((LatticeExpr<float>)(*writeTo * C::probit_3_4));
     }
     if (interpolate) {
         _doInterpolation(
@@ -144,24 +144,24 @@ SPIIF StatImageCreator::compute() {
 }
 
 void StatImageCreator::_computeStat(
-    TempImage<Float>& writeTo, SPCIIF subImage,
-    uInt nxpts, uInt nypts, Int xstart, Int ystart
+    TempImage<float>& writeTo, SPCIIF subImage,
+    unsigned int nxpts, unsigned int nypts, int xstart, int ystart
 ) {
-    std::shared_ptr<Array<Bool>> regionMask;
-    uInt xBlcOff = 0;
-    uInt yBlcOff = 0;
-    uInt xChunkSize = 0;
-    uInt yChunkSize = 0;
+    std::shared_ptr<Array<bool>> regionMask;
+    unsigned int xBlcOff = 0;
+    unsigned int yBlcOff = 0;
+    unsigned int xChunkSize = 0;
+    unsigned int yChunkSize = 0;
     _nominalChunkInfo(
         regionMask,  xBlcOff, yBlcOff,
         xChunkSize, yChunkSize, subImage
     );
-    Array<Bool> regMaskCopy;
+    Array<bool> regMaskCopy;
     if (regionMask) {
         regMaskCopy = regionMask->copy();
         if (! writeTo.hasPixelMask()) {
-            ArrayLattice<Bool> mymask(writeTo.shape());
-            mymask.set(True);
+            ArrayLattice<bool> mymask(writeTo.shape());
+            mymask.set(true);
             writeTo.attachMask(mymask);
         }
     }
@@ -175,8 +175,8 @@ void StatImageCreator::_computeStat(
     IPosition planeShape(imshape.size(), 1);
     planeShape[_dirAxes[0]] = xsize;
     planeShape[_dirAxes[1]] = ysize;
-    RO_MaskedLatticeIterator<Float> lattIter (
-        *subImage, planeShape, True
+    RO_MaskedLatticeIterator<float> lattIter (
+        *subImage, planeShape, true
     );
     String algName;
     auto alg = _getStatsAlgorithm(algName);
@@ -186,7 +186,7 @@ void StatImageCreator::_computeStat(
     auto ngrid = nxpts*nypts;
     auto nPts = ngrid;
     IPosition loopAxes;
-    for (uInt i=0; i<ndim; ++i) {
+    for (unsigned int i=0; i<ndim; ++i) {
         if (i != _dirAxes[0] && i != _dirAxes[1]) {
             loopAxes.append(IPosition(1, i));
             nPts *= imshape[i];
@@ -221,16 +221,16 @@ void StatImageCreator::_computeStat(
 }
 
 void StatImageCreator::_doStatsLoop(
-    TempImage<Float>& writeTo, RO_MaskedLatticeIterator<Float>& lattIter,
-    uInt nxpts, uInt nypts, Int xstart, Int ystart, uInt xBlcOff,
-    uInt yBlcOff, uInt xChunkSize, uInt yChunkSize, const IPosition& imshape,
-    const IPosition& chunkShape, std::shared_ptr<Array<Bool>> regionMask,
+    TempImage<float>& writeTo, RO_MaskedLatticeIterator<float>& lattIter,
+    unsigned int nxpts, unsigned int nypts, int xstart, int ystart, unsigned int xBlcOff,
+    unsigned int yBlcOff, unsigned int xChunkSize, unsigned int yChunkSize, const IPosition& imshape,
+    const IPosition& chunkShape, std::shared_ptr<Array<bool>> regionMask,
     std::shared_ptr<
         StatisticsAlgorithm<
-            Double, Array<Float>::const_iterator, Array<Bool>::const_iterator,
-            Array<Float>::const_iterator
+            double, Array<float>::const_iterator, Array<bool>::const_iterator,
+            Array<float>::const_iterator
         >
-    >& alg, const Array<Bool>& regMaskCopy, const IPosition& loopAxes, uInt nPts
+    >& alg, const Array<bool>& regMaskCopy, const IPosition& loopAxes, unsigned int nPts
 ) {
     auto ximshape = imshape[_dirAxes[0]];
     auto yimshape = imshape[_dirAxes[1]];
@@ -241,11 +241,11 @@ void StatImageCreator::_doStatsLoop(
     auto planeTrc = planeBlc + chunkShape - 1;
     auto& xPlaneTrc = planeTrc[_dirAxes[0]];
     auto& yPlaneTrc = planeTrc[_dirAxes[1]];
-    uInt nCount = 0;
+    unsigned int nCount = 0;
     auto hasLoopAxes = ! loopAxes.empty();
     ProgressMeter pm(0, nPts, "Processing stats at grid points");
     // Vector rather than IPosition because blc values can be negative
-    Vector<Int> blc(ndim, 0);
+    Vector<int> blc(ndim, 0);
     blc[_dirAxes[0]] = xstart - xBlcOff;
     blc[_dirAxes[1]] = ystart - yBlcOff;
     for (lattIter.atStart(); ! lattIter.atEnd(); ++lattIter) {
@@ -262,12 +262,12 @@ void StatImageCreator::_doStatsLoop(
         inPos[_dirAxes[1]] = ystart;
         auto& xInPos = inPos[_dirAxes[0]];
         auto& yInPos = inPos[_dirAxes[1]];
-        Int yblc = ystart - yBlcOff;
-        for (uInt yCount=0; yCount<nypts; ++yCount, yblc+=_grid.second, yInPos+=_grid.second) {
+        int yblc = ystart - yBlcOff;
+        for (unsigned int yCount=0; yCount<nypts; ++yCount, yblc+=_grid.second, yInPos+=_grid.second) {
             yOutPos = yCount;
             yPlaneBlc = max(0, yblc);
             yPlaneTrc = min(
-                yblc + (Int)yChunkSize - 1, (Int)yimshape - 1
+                yblc + (int)yChunkSize - 1, (int)yimshape - 1
             );
             IPosition regMaskStart(ndim, 0);
             auto& xRegMaskStart = regMaskStart[_dirAxes[0]];
@@ -275,56 +275,56 @@ void StatImageCreator::_doStatsLoop(
             auto regMaskLength = regMaskStart;
             auto& xRegMaskLength = regMaskLength[_dirAxes[0]];
             auto& yRegMaskLength = regMaskLength[_dirAxes[1]];
-            Bool yDoMaskSlice = False;
+            bool yDoMaskSlice = false;
             if (regionMask) {
                 regMaskLength = regionMask->shape();
                 if (yblc < 0) {
                     yRegMaskStart = -yblc;
                     yRegMaskLength += yblc;
-                    yDoMaskSlice = True;
+                    yDoMaskSlice = true;
                 }
                 else if (yblc + yChunkSize > yimshape) {
                     yRegMaskLength = yimshape - yblc;
-                    yDoMaskSlice = True;
+                    yDoMaskSlice = true;
                 }
             }
             xInPos = xstart;
-            Int xblc = xstart - xBlcOff;
-            for (uInt xCount=0; xCount<nxpts; ++xCount, xblc+=_grid.first, xInPos+=_grid.first) {
-                Float res = 0;
+            int xblc = xstart - xBlcOff;
+            for (unsigned int xCount=0; xCount<nxpts; ++xCount, xblc+=_grid.first, xInPos+=_grid.first) {
+                float res = 0;
                 xOutPos = xCount;
                 if (checkGrid && ! lattMask(inPos)) {
                     // grid point is masked, no computation should be done
                     writeTo.putAt(res, outPos);
-                    writeTo.pixelMask().putAt(False, outPos);
+                    writeTo.pixelMask().putAt(false, outPos);
                 }
                 else {
                     xPlaneBlc = max(0, xblc);
                     xPlaneTrc = min(
-                        xblc + (Int)xChunkSize - 1, (Int)ximshape - 1
+                        xblc + (int)xChunkSize - 1, (int)ximshape - 1
                     );
-                    std::shared_ptr<Array<Bool>> subRegionMask;
+                    std::shared_ptr<Array<bool>> subRegionMask;
                     if (regionMask) {
                         auto doMaskSlice = yDoMaskSlice;
                         xRegMaskStart = 0;
                         if (xblc < 0) {
                             xRegMaskStart = -xblc;
                             xRegMaskLength = regionMask->shape()[_dirAxes[0]] + xblc;
-                            doMaskSlice = True;
+                            doMaskSlice = true;
                         }
                         else if (xblc + xChunkSize > ximshape) {
                             regMaskLength[_dirAxes[0]] = ximshape - xblc;
-                            doMaskSlice = True;
+                            doMaskSlice = true;
                         }
                         else {
                             xRegMaskLength = xChunkSize;
                         }
                         if (doMaskSlice) {
                             Slicer sl(regMaskStart, regMaskLength);
-                            subRegionMask.reset(new Array<Bool>(regMaskCopy(sl)));
+                            subRegionMask.reset(new Array<bool>(regMaskCopy(sl)));
                         }
                         else {
-                            subRegionMask.reset(new Array<Bool>(regMaskCopy));
+                            subRegionMask.reset(new Array<bool>(regMaskCopy));
                         }
                     }
                     auto maskChunk = lattMask(planeBlc, planeTrc).copy();
@@ -343,7 +343,7 @@ void StatImageCreator::_doStatsLoop(
                     }
                     else {
                         // no pixels in region on which to do stats, mask grid point
-                        writeTo.pixelMask().putAt(False, outPos);
+                        writeTo.pixelMask().putAt(false, outPos);
                     }
                     writeTo.putAt(res, outPos);
                 }
@@ -352,8 +352,8 @@ void StatImageCreator::_doStatsLoop(
             pm.update(nCount);
         }
         if (hasLoopAxes) {
-            Bool done = False;
-            uInt idx = 0;
+            bool done = false;
+            unsigned int idx = 0;
             while (! done) {
                 auto targetAxis = loopAxes[idx];
                 ++blc[targetAxis];
@@ -363,7 +363,7 @@ void StatImageCreator::_doStatsLoop(
                     done = idx == loopAxes.size();
                 }
                 else {
-                    done = True;
+                    done = true;
                 }
             }
         }
@@ -371,8 +371,8 @@ void StatImageCreator::_doStatsLoop(
 }
 
 std::shared_ptr<
-    StatisticsAlgorithm<Double, Array<Float>::const_iterator,
-    Array<Bool>::const_iterator>
+    StatisticsAlgorithm<double, Array<float>::const_iterator,
+    Array<bool>::const_iterator>
 >
 StatImageCreator::_getStatsAlgorithm(String& algName) const {
     auto ac = _getAlgConf();
@@ -380,23 +380,23 @@ StatImageCreator::_getStatsAlgorithm(String& algName) const {
     case StatisticsData::CLASSICAL:
         algName = "classical";
         return std::shared_ptr<
-            ClassicalStatistics<Double, Array<Float>::const_iterator,
-            Array<Bool>::const_iterator>
+            ClassicalStatistics<double, Array<float>::const_iterator,
+            Array<bool>::const_iterator>
         >(
             new ClassicalStatistics<
-                Double, Array<Float>::const_iterator,
-                Array<Bool>::const_iterator
+                double, Array<float>::const_iterator,
+                Array<bool>::const_iterator
             >()
         );
     case StatisticsData::CHAUVENETCRITERION:
         algName = "Chauvenet criterion/z-score";
         return std::shared_ptr<ChauvenetCriterionStatistics<
-            Double, Array<Float>::const_iterator,
-            Array<Bool>::const_iterator>
+            double, Array<float>::const_iterator,
+            Array<bool>::const_iterator>
         >(
             new ChauvenetCriterionStatistics<
-                Double, Array<Float>::const_iterator,
-                Array<Bool>::const_iterator
+                double, Array<float>::const_iterator,
+                Array<bool>::const_iterator
             >(
                 ac.zs, ac.mi
             )
@@ -407,10 +407,10 @@ StatImageCreator::_getStatsAlgorithm(String& algName) const {
 }
 
 void StatImageCreator::_nominalChunkInfo(
-    std::shared_ptr<Array<Bool>>& templateMask, uInt& xBlcOff, uInt& yBlcOff,
-    uInt& xChunkSize, uInt& yChunkSize, SPCIIF subimage
+    std::shared_ptr<Array<bool>>& templateMask, unsigned int& xBlcOff, unsigned int& yBlcOff,
+    unsigned int& xChunkSize, unsigned int& yChunkSize, SPCIIF subimage
 ) const {
-    Double xPixLength = 0;
+    double xPixLength = 0;
     const auto& csys = subimage->coordinates();
     if (_xlen.getUnit().starts_with("pix")) {
         xPixLength = _xlen.getValue();
@@ -433,7 +433,7 @@ void StatImageCreator::_nominalChunkInfo(
         "x region length is only " + casacore::String(casacore::ValueToString(xPixLength))
         + " pixels. Such a configuration is not supported"
     );
-    Double yPixLength = xPixLength;
+    double yPixLength = xPixLength;
     if (_ylen.getValue() > 0) {
         if (_ylen.getUnit().starts_with("pix")) {
             yPixLength = _ylen.getValue();
@@ -459,10 +459,10 @@ void StatImageCreator::_nominalChunkInfo(
     IPosition templateShape(shape.size(), 1);
     templateShape[_dirAxes[0]] = shape[_dirAxes[0]];
     templateShape[_dirAxes[1]] = shape[_dirAxes[1]];
-    TempImage<Float> templateImage(templateShape, csys);
+    TempImage<float> templateImage(templateShape, csys);
     // integer division, xq, yq must have integral values
-    uInt xcenter = templateShape[_dirAxes[0]]/2;
-    uInt ycenter = templateShape[_dirAxes[1]]/2;
+    unsigned int xcenter = templateShape[_dirAxes[0]]/2;
+    unsigned int ycenter = templateShape[_dirAxes[1]]/2;
     Quantity xq(xcenter, "pix");
     Quantity yq(ycenter, "pix");
     IPosition centerPix(templateShape.size(), 0);
@@ -484,8 +484,8 @@ void StatImageCreator::_nominalChunkInfo(
         reg = circle.getRegion()->toRecord("");
     }
     static const AxesSpecifier dummyAxesSpec;
-    auto chunkImage = SubImageFactory<Float>::createSubImageRO(
-        templateImage, reg, "", nullptr, dummyAxesSpec, False
+    auto chunkImage = SubImageFactory<float>::createSubImageRO(
+        templateImage, reg, "", nullptr, dummyAxesSpec, false
     );
     auto blcOff = chunkImage->coordinates().toPixel(world);
     xBlcOff = rint(blcOff[_dirAxes[0]]);
@@ -497,15 +497,15 @@ void StatImageCreator::_nominalChunkInfo(
     if (chunkImage->isMasked()) {
         auto mask = chunkImage->getMask();
         if (! allTrue(mask)) {
-            templateMask.reset(new Array<Bool>(mask));
+            templateMask.reset(new Array<bool>(mask));
         }
     }
 }
 
 void StatImageCreator::_doInterpolation(
-    SPIIF output, TempImage<Float>& store,
-    SPCIIF subImage, uInt nxpts, uInt nypts,
-    Int xstart, Int ystart
+    SPIIF output, TempImage<float>& store,
+    SPCIIF subImage, unsigned int nxpts, unsigned int nypts,
+    int xstart, int ystart
 ) const {
     const auto imshape = subImage->shape();
     const auto xshape = imshape[_dirAxes[0]];
@@ -514,15 +514,15 @@ void StatImageCreator::_doInterpolation(
     *_getLog() << LogOrigin(getClass(), __func__)
         << LogIO::NORMAL << "Interpolate using "
         << _interpName << " algorithm." << LogIO::POST;
-    Matrix<Float> result(xshape, yshape);
-    Matrix<Bool> resultMask;
+    Matrix<float> result(xshape, yshape);
+    Matrix<bool> resultMask;
     if (_doMask) {
         resultMask.resize(IPosition(2, xshape, yshape));
-        resultMask.set(True);
+        resultMask.set(true);
     }
-    Matrix<Float> storage(nxpts, nypts);
-    Matrix<Bool> storeMask(nxpts, nypts);
-    std::pair<uInt, uInt> start;
+    Matrix<float> storage(nxpts, nypts);
+    Matrix<bool> storeMask(nxpts, nypts);
+    std::pair<unsigned int, unsigned int> start;
     start.first = xstart;
     start.second = ystart;
     if (ndim == 2) {
@@ -550,13 +550,13 @@ void StatImageCreator::_doInterpolation(
             auto pos = stepper.position();
             slicer.setStart(pos);
             slicer.setEnd(stepper.endPosition());
-            storage = store.getSlice(slicer, True);
-            storeMask = store.getMaskSlice(slicer, True);
+            storage = store.getSlice(slicer, true);
+            storeMask = store.getMaskSlice(slicer, true);
             _interpolate(result, resultMask, storage, storeMask, start);
             output->putSlice(result, pos);
             if (_doMask) {
                 output->pixelMask().putSlice(
-                    resultMask && subImage->pixelMask().getSlice(pos, myshape, True),
+                    resultMask && subImage->pixelMask().getSlice(pos, myshape, true),
                     pos
                 );
             }
@@ -644,10 +644,10 @@ void StatImageCreator::setStatType(const String& s) {
 }
 
 void StatImageCreator::_interpolate(
-    Matrix<Float>& result, Matrix<Bool>& resultMask,
-    const Matrix<Float>& storage,
-    const Matrix<Bool>& storeMask,
-    const std::pair<uInt, uInt>& start
+    Matrix<float>& result, Matrix<bool>& resultMask,
+    const Matrix<float>& storage,
+    const Matrix<bool>& storeMask,
+    const std::pair<unsigned int, unsigned int>& start
 ) const {
     auto shape = result.shape();
     auto imax = shape[0];
@@ -659,34 +659,34 @@ void StatImageCreator::_interpolate(
     // grid cell represented by an integer modulo pointsPerCell
     auto xCell = start.first == 0 ? 0 : _grid.first - start.first;
     auto yCell = start.second == 0 ? 0 : _grid.second - start.second;
-    Int xStoreInt = start.first == 0 ? 0 : -1;
-    Int yStoreInt = start.second == 0 ? 0 : -1;
-    Double xStoreFrac = (Double)xCell/(Double)_grid.first;
-    Double yStoreFrac = (Double)yCell/(Double)_grid.second;
-    Vector<Double> storeLoc(2);
+    int xStoreInt = start.first == 0 ? 0 : -1;
+    int yStoreInt = start.second == 0 ? 0 : -1;
+    double xStoreFrac = (double)xCell/(double)_grid.first;
+    double yStoreFrac = (double)yCell/(double)_grid.second;
+    Vector<double> storeLoc(2);
     storeLoc[0] = xStoreInt + xStoreFrac;
     storeLoc[1] = yStoreInt + yStoreFrac;
-    for (uInt j=0; j<jmax; ++j, ++yCell) {
-        Bool onYGrid = yCell == 0;
+    for (unsigned int j=0; j<jmax; ++j, ++yCell) {
+        bool onYGrid = yCell == 0;
         if (yCell == _grid.second) {
             yCell = 0;
             ++yStoreInt;
             yStoreFrac = 0;
-            onYGrid = True;
+            onYGrid = true;
         }
         else {
-            yStoreFrac = (Double)yCell/(Double)_grid.second;
+            yStoreFrac = (double)yCell/(double)_grid.second;
         }
         storeLoc[1] = yStoreInt + yStoreFrac;
         xCell = start.first == 0 ? 0 : _grid.first - start.first;
         xStoreInt = start.first == 0 ? 0 : -1;
-        xStoreFrac = (Double)xCell/(Double)_grid.first;
-        for (uInt i=0; i<imax; ++i, ++xCell) {
-            Bool onXGrid = xCell == 0;
+        xStoreFrac = (double)xCell/(double)_grid.first;
+        for (unsigned int i=0; i<imax; ++i, ++xCell) {
+            bool onXGrid = xCell == 0;
             if (xCell == _grid.first) {
                 xCell = 0;
                 ++xStoreInt;
-                onXGrid = True;
+                onXGrid = true;
             }
             if (onXGrid && onYGrid) {
                 // exactly on a grid point, no interpolation needed
@@ -697,14 +697,14 @@ void StatImageCreator::_interpolate(
                 }
             }
             else {
-                xStoreFrac = (Double)xCell/(Double)_grid.first;
+                xStoreFrac = (double)xCell/(double)_grid.first;
                 storeLoc[0] = xStoreInt + xStoreFrac;
                 if (! _interpolater.interp(*iter, storeLoc, storage, storeMask)) {
                     ThrowIf(
                         ! _doMask,
                         "Logic error: bad interpolation but there is no mask to set"
                     );
-                    *miter = False;
+                    *miter = false;
                 }
             }
             ++iter;

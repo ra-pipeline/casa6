@@ -48,9 +48,9 @@ synthesisutils::~synthesisutils()
 
 	if( msname.length() > 0){
 
-	  Vector<Int>  spw;
-	  Vector<Int>  start;
-	  Vector<Int>  nchan;
+	  Vector<int>  spw;
+	  Vector<int>  start;
+	  Vector<int>  nchan;
 	  MFrequency::Types tp;
 	  String specframe(upcase(String(freqframe)));
 	  
@@ -59,7 +59,7 @@ synthesisutils::~synthesisutils()
 	  }
 	  else if(!MFrequency::getType(tp, freqframe))
 	    throw(AipsError("Invalid frequency frame"));
-	  Double fstart, fend, fstep;
+	  double fstart, fend, fstep;
 	  /***if(freqstart.type()==::casac::variant::INT || freqend.type()==::casac::variant::INT || freqstep.type()==::casac::variant::INT)
 	    throw(AipsError("Due to a known bug (CAS-13149) in casa parameter passing \nDo not pass a python integer as parameter here... use a period '.' at the end of the number to make sure it is interpreted as double")); 
           ***/
@@ -190,7 +190,7 @@ synthesisutils::~synthesisutils()
           CoordinateSystem *incsys;
           incsys = CoordinateSystem::restore(*recincsys,"coordsys");
           Vector<CoordinateSystem> ocsysvec;
-          Vector<Int> outnchanvec;
+          Vector<int> outnchanvec;
           rstat = fromRecord( itsUtils->cubeDataImagePartition( *recselpars, *incsys, npart, nchannel, ocsysvec, outnchanvec) );
         }
      }
@@ -427,7 +427,7 @@ synthesisutils::~synthesisutils()
 bool
 synthesisutils::done()
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   try 
     {

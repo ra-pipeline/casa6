@@ -58,20 +58,20 @@ SDPosInterpolator::SDPosInterpolator(
   setup(pointingColumns, columnName, nant);
 }
 SDPosInterpolator::SDPosInterpolator(
-  const Vector<Vector<Double> >& time,
-  const Vector<Vector<Vector<Double> > >& dir) {
+  const Vector<Vector<double> >& time,
+  const Vector<Vector<Vector<double> > >& dir) {
   setup(time, dir);
 }
 SDPosInterpolator::~SDPosInterpolator() {}
 
 void SDPosInterpolator::setup(
-      const Vector<Vector<Double> >& time,
-      const Vector<Vector<Vector<Double> > >& dir) {
+      const Vector<Vector<double> >& time,
+      const Vector<Vector<Vector<double> > >& dir) {
   //(1)get number of pointing data for each antennaID
-  Int nant = time.nelements();
-  Vector<uInt> nPointingData(nant);
+  int nant = time.nelements();
+  Vector<unsigned int> nPointingData(nant);
   nPointingData = 0;
-  for (Int iant = 0; iant < nant; ++iant) {
+  for (int iant = 0; iant < nant; ++iant) {
     nPointingData(iant) = time(iant).nelements();
   }
 
@@ -81,26 +81,26 @@ void SDPosInterpolator::setup(
   splineCoeff.resize(nant);
   doSplineInterpolation.resize(nant);
   doSplineInterpolation = false;
-  for (Int i = 0; i < nant; ++i) {
+  for (int i = 0; i < nant; ++i) {
     if (nPointingData(i) < 4) continue;
     
     doSplineInterpolation(i) = true;
     timePointing(i).resize(nPointingData(i));
     dirPointing(i).resize(nPointingData(i));
     splineCoeff(i).resize(nPointingData(i) - 1);
-    for (uInt j = 0; j < dirPointing(i).nelements(); ++j) {
+    for (unsigned int j = 0; j < dirPointing(i).nelements(); ++j) {
       dirPointing(i)(j).resize(2);
     }
-    for (uInt j = 0; j < splineCoeff(i).nelements(); ++j) {
+    for (unsigned int j = 0; j < splineCoeff(i).nelements(); ++j) {
       splineCoeff(i)(j).resize(2);
       splineCoeff(i)(j)(0).resize(4); // x
       splineCoeff(i)(j)(1).resize(4); // y
     }
     
-    Int npoi = nPointingData(i);
-    for (Int j = 0; j < npoi; ++j) {
+    int npoi = nPointingData(i);
+    for (int j = 0; j < npoi; ++j) {
       timePointing(i)(j) = time(i)(j);
-      for (Int k = 0; k < 2; ++k) {
+      for (int k = 0; k < 2; ++k) {
         dirPointing(i)(j)(k) = dir(i)(j)(k);
       }
     }
@@ -111,7 +111,7 @@ void SDPosInterpolator::setup(
   //(3) keep time range
   timeRangeStart.resize(nant);
   timeRangeEnd.resize(nant);
-  for (Int iant = 0; iant < nant; ++iant) {
+  for (int iant = 0; iant < nant; ++iant) {
     timeRangeStart(iant) = timePointing(iant)(0);
     timeRangeEnd(iant)   = timePointing(iant)(timePointing(iant).nelements()-1);
   }
@@ -121,41 +121,41 @@ void SDPosInterpolator::setup(
   const MSPointingColumns& act_mspc,
   const String& pointingDirCol_p,
   size_t nant) {
-  auto check_col = [&](Bool isnull){
+  auto check_col = [&](bool isnull){
     if (isnull) {
       cerr << "No " << pointingDirCol_p << " column in POINTING table" << endl;
     }
   };
-  std::function<Vector<Double>(Int)> get_direction;
+  std::function<Vector<double>(int)> get_direction;
 
   //(0)check POINTING table and set function to obtain direction data
   if (pointingDirCol_p == "TARGET") {
-    get_direction = [&](Int idx){
+    get_direction = [&](int idx){
       return act_mspc.targetMeas(idx).getAngle("rad").getValue();
     };
   } else if (pointingDirCol_p == "POINTING_OFFSET") {
     check_col(act_mspc.pointingOffsetMeasCol().isNull());
-    get_direction = [&](Int idx){
+    get_direction = [&](int idx){
       return act_mspc.pointingOffsetMeas(idx).getAngle("rad").getValue();
     };
   } else if (pointingDirCol_p == "SOURCE_OFFSET") {
     check_col(act_mspc.sourceOffsetMeasCol().isNull());
-    get_direction = [&](Int idx){
+    get_direction = [&](int idx){
       return act_mspc.sourceOffsetMeas(idx).getAngle("rad").getValue();
     };
   } else if (pointingDirCol_p == "ENCODER") {
     check_col(act_mspc.encoderMeas().isNull());
-    get_direction = [&](Int idx){
+    get_direction = [&](int idx){
       return act_mspc.encoderMeas()(idx).getAngle("rad").getValue();
     };
   } else {
-    get_direction = [&](Int idx){
+    get_direction = [&](int idx){
       return act_mspc.directionMeas(idx).getAngle("rad").getValue();
     };
   }
 
   //(1)get number of pointing data for each antennaID
-  Vector<uInt> nPointingData(nant, 0);
+  Vector<unsigned int> nPointingData(nant, 0);
   auto pointingRows = static_cast<size_t>(act_mspc.nrow());
   for (size_t row = 0; row < pointingRows ; ++row) {
     nPointingData(act_mspc.antennaId()(row)) += 1;
@@ -173,17 +173,17 @@ void SDPosInterpolator::setup(
   splineCoeff.resize(nant);
   doSplineInterpolation.resize(nant);
   doSplineInterpolation = false;
-  for (uInt i = 0; i < nant; ++i) {
+  for (unsigned int i = 0; i < nant; ++i) {
     if (nPointingData(i) < 4) continue;
 
     doSplineInterpolation(i) = true;
     timePointing(i).resize(nPointingData(i));
     dirPointing(i).resize(nPointingData(i));
     splineCoeff(i).resize(nPointingData(i) - 1);
-    for (uInt j = 0; j < dirPointing(i).nelements(); ++j) {
+    for (unsigned int j = 0; j < dirPointing(i).nelements(); ++j) {
       dirPointing(i)(j).resize(2);
     }
-    for (uInt j = 0; j < splineCoeff(i).nelements(); ++j) {
+    for (unsigned int j = 0; j < splineCoeff(i).nelements(); ++j) {
       splineCoeff(i)(j).resize(2);
       splineCoeff(i)(j)(0).resize(4); // x
       splineCoeff(i)(j)(1).resize(4); // y
@@ -211,17 +211,17 @@ void SDPosInterpolator::setup(
   }
 }
 
-void SDPosInterpolator::calcSplineCoeff(const Vector<Double>& time,
-                                        const Vector<Vector<Double> >& dir,
-                                        Vector<Vector<Vector<Double> > >& coeff) {
-  Vector<Double> h, vx, vy;
-  Vector<Double> a;
-  Vector<Double> c;
-  Vector<Double> alpha, beta, gamma;
-  Vector<Double> wx, wy;
-  Vector<Double> ux, uy;
+void SDPosInterpolator::calcSplineCoeff(const Vector<double>& time,
+                                        const Vector<Vector<double> >& dir,
+                                        Vector<Vector<Vector<double> > >& coeff) {
+  Vector<double> h, vx, vy;
+  Vector<double> a;
+  Vector<double> c;
+  Vector<double> alpha, beta, gamma;
+  Vector<double> wx, wy;
+  Vector<double> ux, uy;
 
-  Int const num_data = time.nelements();
+  int const num_data = time.nelements();
   h.resize(num_data-1);
   vx.resize(num_data-1);
   vy.resize(num_data-1);
@@ -236,7 +236,7 @@ void SDPosInterpolator::calcSplineCoeff(const Vector<Double>& time,
   uy.resize(num_data);
 
   h(0) = time(1) - time(0);
-  for (Int i = 1; i < num_data-1; ++i) {
+  for (int i = 1; i < num_data-1; ++i) {
     h(i) = time(i+1) - time(i);
     vx(i) = 6.0*((dir(i+1)(0)-dir(i)(0))/h(i) - (dir(i)(0)-dir(i-1)(0))/h(i-1));
     vy(i) = 6.0*((dir(i+1)(1)-dir(i)(1))/h(i) - (dir(i)(1)-dir(i-1)(1))/h(i-1));
@@ -245,11 +245,11 @@ void SDPosInterpolator::calcSplineCoeff(const Vector<Double>& time,
     gamma(i) = c(i);
   }
   alpha(2) = c(1)/a(1);
-  for (Int i = 3; i < num_data-1; ++i) {
+  for (int i = 3; i < num_data-1; ++i) {
     alpha(i) = c(i-1)/(a(i-1) - alpha(i-1)*c(i-2));
   }
   beta(1) = a(1);
-  for (Int i = 2; i < num_data-2; ++i) {
+  for (int i = 2; i < num_data-2; ++i) {
     beta(i) = c(i)/alpha(i+1);
   }
   beta(num_data-2) = a(num_data-2) - alpha(num_data-2) * c(num_data-3);
@@ -257,20 +257,20 @@ void SDPosInterpolator::calcSplineCoeff(const Vector<Double>& time,
   wx(1) = vx(1);
   wy(0) = 0.0;
   wy(1) = vy(1);
-  for (Int i = 2; i < num_data-1; ++i) {
+  for (int i = 2; i < num_data-1; ++i) {
     wx(i) = vx(i) - alpha(i)*wx(i-1);
     wy(i) = vy(i) - alpha(i)*wy(i-1);
   }
   ux(num_data-1) = 0.0;
   uy(num_data-1) = 0.0;
-  for (Int i = num_data-2; i >= 1; --i) {
+  for (int i = num_data-2; i >= 1; --i) {
     ux(i) = (wx(i) - gamma(i)*ux(i+1))/beta(i);
     uy(i) = (wy(i) - gamma(i)*uy(i+1))/beta(i);
   }
   ux(0) = 0.0;
   uy(0) = 0.0;
 
-  for (Int i = 0; i < num_data-1; ++i) {
+  for (int i = 0; i < num_data-1; ++i) {
     coeff(i)(0)(0) = dir(i)(0);
     coeff(i)(1)(0) = dir(i)(1);
     const auto dt = time(i+1)-time(i);
@@ -285,12 +285,12 @@ void SDPosInterpolator::calcSplineCoeff(const Vector<Double>& time,
 
 MDirection SDPosInterpolator::interpolateDirectionMeasSpline(
             const MSPointingColumns& mspc,
-            const Double& time,
-            const Int& index,
-            const Int& antid) {
-  Int lastIndex = timePointing(antid).nelements() - 1;
-  Int aindex = lastIndex;
-  for (uInt i = 0; i < timePointing(antid).nelements(); ++i) {
+            const double& time,
+            const int& index,
+            const int& antid) {
+  int lastIndex = timePointing(antid).nelements() - 1;
+  int aindex = lastIndex;
+  for (unsigned int i = 0; i < timePointing(antid).nelements(); ++i) {
     if (time < timePointing(antid)(i)) {
       aindex = i-1;
       break;
@@ -300,8 +300,8 @@ MDirection SDPosInterpolator::interpolateDirectionMeasSpline(
   if (lastIndex <= aindex) aindex = lastIndex - 1;
 
   auto const &coeff = splineCoeff(antid)(aindex);
-  Double dt = time - timePointing(antid)(aindex);
-  Vector<Double> newdir(2);
+  double dt = time - timePointing(antid)(aindex);
+  Vector<double> newdir(2);
   // Why don't we use Horner's method here ?
   newdir(0) =
     coeff(0)(0) + coeff(0)(1)*dt + coeff(0)(2)*dt*dt + coeff(0)(3)*dt*dt*dt;
@@ -319,12 +319,12 @@ MDirection SDPosInterpolator::interpolateDirectionMeasSpline(
   return MDirection(rDirLon, rDirLat, rf);
 }
 
-Vector<Vector<Vector<Vector<Double> > > > SDPosInterpolator::getSplineCoeff() {
+Vector<Vector<Vector<Vector<double> > > > SDPosInterpolator::getSplineCoeff() {
   return splineCoeff;
 }
 
-Bool SDPosInterpolator::inTimeRange(const Double& time, const Int& antid) {
-  Bool inrange = false;
+bool SDPosInterpolator::inTimeRange(const double& time, const int& antid) {
+  bool inrange = false;
   if ((timeRangeStart(antid) <= time) && (time <= timeRangeEnd(antid))) {
     inrange = true;
   }

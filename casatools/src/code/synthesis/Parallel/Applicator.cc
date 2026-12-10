@@ -60,7 +60,7 @@ Applicator::~Applicator()
     // If controller, then stop all worker processes
     if (isController() && !(comm->isFinalized())) {
       comm->setTag(STOP);
-      for (Int i=0; i<nProcs; i++) {
+      for (int i=0; i<nProcs; i++) {
 	if (i != comm->controllerRank()) {
 	  comm->connect(i);
 	  put(STOP);
@@ -75,9 +75,9 @@ Applicator::~Applicator()
   }
 }
 
-void Applicator::initThreads(Int argc, Char *argv[]){
+void Applicator::initThreads(int argc, char *argv[]){
 
-  Int numprocs=0;
+  int numprocs=0;
  
    // A no-op if not using MPI
 #ifdef HAVE_MPI
@@ -96,7 +96,7 @@ void Applicator::initThreads(Int argc, Char *argv[]){
     MPI_Initialized(&flag);
     //cerr << "FLAG " << flag << endl;
     if(flag || MPI_Init(&argc, &argv)==MPI_SUCCESS){
-      Int numproc=0;
+      int numproc=0;
       MPI_Comm_size(MPI_COMM_WORLD, &numprocs);
       if(numprocs < 2){
         initThreads();
@@ -145,7 +145,7 @@ void Applicator::destroyThreads(){
     // If controller, then stop all worker processes
       if (isController() && !isSerial() && !(comm->isFinalized())) {
               //comm->setTag(STOP);
-	for (Int i=0; i<nProcs; i++) {
+	for (int i=0; i<nProcs; i++) {
 	  if (i != comm->controllerRank()) {
 	    comm->connect(i);
 	    comm->setTag(STOP);
@@ -161,7 +161,7 @@ void Applicator::destroyThreads(){
   }
 
 }
-void Applicator::init(Int argc, Char *argv[])
+void Applicator::init(int argc, char *argv[])
 {
 // Initialize the process and parallel transport layer
 //
@@ -193,11 +193,11 @@ void Applicator::init(Int argc, Char *argv[])
   return;
 }
 
-Bool Applicator::isController()
+bool Applicator::isController()
 {
 // Return T if the current process is the controller
 //
-  Bool result;
+  bool result;
   if (comm) {
     result = comm->isController();
   } else {
@@ -206,11 +206,11 @@ Bool Applicator::isController()
   return result;
 }
 
-Bool Applicator::isWorker()
+bool Applicator::isWorker()
 {
 // Return T if the current process is a worker process
 //
-  Bool result;
+  bool result;
   if (comm) {
     result = comm->isWorker();
   } else {
@@ -223,8 +223,8 @@ void Applicator::loop()
 {
 // Loop, if a worker process, waiting for an assigned task
 //
-  Bool die(false);
-  Int what;
+  bool die(false);
+  int what;
   // Wait for a message from the controller with any Algorithm tag
   while(!die){
     comm->connectToController();
@@ -256,22 +256,22 @@ void Applicator::loop()
   return;
 }
 
-Bool Applicator::nextAvailProcess(Algorithm &a, Int &rank)
+bool Applicator::nextAvailProcess(Algorithm &a, int &rank)
 {
 // Assign the next available process for the specified Algorithm
 //  
   // Must be the controller to request a worker process
-  Bool assigned=False;
+  bool assigned=false;
   if (isWorker()) {
     throw(AipsError("Must be the controller to assign a worker process"));
   } else {
     if (!usedAllThreads) {
       // Connect to the next available process in the list
-      Bool lastOne;
+      bool lastOne;
       rank = findFreeProc(lastOne);
       AlwaysAssert(rank >= 0, AipsError);
       if (lastOne) usedAllThreads = true;
-      Int tag = algorithmIds.find(a.name()) == algorithmIds.end( ) ? 0 : algorithmIds.at(a.name());
+      int tag = algorithmIds.find(a.name()) == algorithmIds.end( ) ? 0 : algorithmIds.at(a.name());
       
       // Send wake-up message (containing the Algorithm tag) to
       // the assigned worker process to activate it (see loop()).
@@ -305,7 +305,7 @@ Bool Applicator::nextAvailProcess(Algorithm &a, Int &rank)
       // in multiprocess mode and there are at least 2 processes. When not multiprocess or a
       // single process, we need to consume it:
       // TODO - it could be consumed up here, right after the put()
-      Int algID;
+      int algID;
       //comm->get(algID);
       get(algID);
     if (debug_p) {
@@ -323,21 +323,21 @@ bool Applicator::initialized(){
   
   return false;
 }
-Int Applicator::nextProcessDone(Algorithm &a, Bool &allDone)
+int Applicator::nextProcessDone(Algorithm &a, bool &allDone)
 {
 // Return the rank of the next process to complete the specified algorithm
 //
-  Int rank = -1;
+  int rank = -1;
   allDone = true;
   //cerr << "nextprocess done procstatus " << procStatus << endl;
-  for (uInt i=0; i<procStatus.nelements(); i++) {
+  for (unsigned int i=0; i<procStatus.nelements(); i++) {
     if (procStatus(i) == ASSIGNED) {
       if (isSerial()) {
 	// In the serial case, the controller can be assigned
 	allDone = false;
       } else {
 	// In the parallel case, the controller is not assigned
-	if (i != static_cast<uInt>(comm->controllerRank())) {
+	if (i != static_cast<unsigned int>(comm->controllerRank())) {
 	  allDone = false;
 	}
       }
@@ -346,10 +346,10 @@ Int Applicator::nextProcessDone(Algorithm &a, Bool &allDone)
   if (!allDone) {
     // Wait for a process to finish with the correct algorithm tag
     comm->connectAnySource();
-    Int tag = algorithmIds.find(a.name()) == algorithmIds.end( ) ? 0 : algorithmIds.at(a.name());
+    int tag = algorithmIds.find(a.name()) == algorithmIds.end( ) ? 0 : algorithmIds.at(a.name());
     //cerr <<"procdone name" << a.name() << " id " << tag << endl;
     comm->setTag(tag);
-    Int doneSignal;
+    int doneSignal;
     rank = get(doneSignal);
     //cerr <<" procdone rank " << rank << " donesig " << doneSignal << endl;
     // Consistency check; should return a DONE signal to contoller
@@ -373,7 +373,7 @@ void Applicator::done()
 // Signal that a worker process is done
 //
   donesig_p=DONE;
-  Int donesig=DONE;
+  int donesig=DONE;
   if(isSerial())
     put(donesig_p);
   else
@@ -402,7 +402,7 @@ void Applicator::defineAlgorithm(Algorithm *a)
   //  if(algorithmIds.count(a->name()) <1){
   //knownAlgorithms.insert( std::pair<casacore::Int,Algorithm*>(LastID, a) );
   // algorithmIds.insert( std::pair<casacore::String, casacore::Int>(a->name(), LastID) );
-  Int theid=LastID;
+  int theid=LastID;
   if(algorithmIds.count(a->name()) >0){
     theid=algorithmIds[a->name()];
   }
@@ -422,36 +422,36 @@ void Applicator::defineAlgorithms()
 //
   // Clark CLEAN parallel deconvolution
   Algorithm *a1 = new ClarkCleanAlgorithm;
-  knownAlgorithms.insert( std::pair<casacore::Int, Algorithm*>(LastID, a1) );
-  algorithmIds.insert( std::pair<casacore::String, casacore::Int>(a1->name(), LastID) );
+  knownAlgorithms.insert( std::pair<int, Algorithm*>(LastID, a1) );
+  algorithmIds.insert( std::pair<casacore::String, int>(a1->name(), LastID) );
   LastID++;
   Algorithm *a2 = new ReadMSAlgorithm;
-  knownAlgorithms.insert( std::pair<casacore::Int, Algorithm*>(LastID, a2) );
-  algorithmIds.insert( std::pair<casacore::String, casacore::Int>(a2->name(), LastID) );
+  knownAlgorithms.insert( std::pair<int, Algorithm*>(LastID, a2) );
+  algorithmIds.insert( std::pair<casacore::String, int>(a2->name(), LastID) );
   LastID++;
   Algorithm *a3 = new MakeApproxPSFAlgorithm;
-  knownAlgorithms.insert( std::pair<casacore::Int, Algorithm*>(LastID, a3) );
-  algorithmIds.insert( std::pair<casacore::String, casacore::Int>(a3->name(), LastID) );
+  knownAlgorithms.insert( std::pair<int, Algorithm*>(LastID, a3) );
+  algorithmIds.insert( std::pair<casacore::String, int>(a3->name(), LastID) );
   LastID++;
   Algorithm *a4 = new PredictAlgorithm;
-  knownAlgorithms.insert( std::pair<casacore::Int, Algorithm*>(LastID, a4) );
-  algorithmIds.insert( std::pair<casacore::String, casacore::Int>(a4->name(), LastID) );
+  knownAlgorithms.insert( std::pair<int, Algorithm*>(LastID, a4) );
+  algorithmIds.insert( std::pair<casacore::String, int>(a4->name(), LastID) );
   LastID++;
   Algorithm *a5 = new ResidualAlgorithm;
-  knownAlgorithms.insert( std::pair<casacore::Int, Algorithm*>(LastID, a5) );
-  algorithmIds.insert( std::pair<casacore::String, casacore::Int>(a5->name(), LastID) );
+  knownAlgorithms.insert( std::pair<int, Algorithm*>(LastID, a5) );
+  algorithmIds.insert( std::pair<casacore::String, int>(a5->name(), LastID) );
   LastID++;
   Algorithm *a6 = new CubeMajorCycleAlgorithm;
-  knownAlgorithms.insert( std::pair<casacore::Int, Algorithm*>(LastID, a6) );
-  algorithmIds.insert( std::pair<casacore::String, casacore::Int>(a6->name(), LastID) );
+  knownAlgorithms.insert( std::pair<int, Algorithm*>(LastID, a6) );
+  algorithmIds.insert( std::pair<casacore::String, int>(a6->name(), LastID) );
   LastID++;
   Algorithm *a7 = new CubeMakeImageAlgorithm;
-  knownAlgorithms.insert( std::pair<casacore::Int, Algorithm*>(LastID, a7) );
-  algorithmIds.insert( std::pair<casacore::String, casacore::Int>(a7->name(), LastID) );
+  knownAlgorithms.insert( std::pair<int, Algorithm*>(LastID, a7) );
+  algorithmIds.insert( std::pair<casacore::String, int>(a7->name(), LastID) );
   LastID++;
   Algorithm *a8 = new CubeMinorCycleAlgorithm;
-  knownAlgorithms.insert( std::pair<casacore::Int, Algorithm*>(LastID, a8) );
-  algorithmIds.insert( std::pair<casacore::String, casacore::Int>(a8->name(), LastID) );
+  knownAlgorithms.insert( std::pair<int, Algorithm*>(LastID, a8) );
+  algorithmIds.insert( std::pair<casacore::String, int>(a8->name(), LastID) );
   LastID++;
   return;
 }
@@ -475,14 +475,14 @@ void Applicator::setupProcStatus()
       procStatus(comm->controllerRank()) = ASSIGNED;
 }
 
-Int Applicator::findFreeProc(Bool &lastOne)
+int Applicator::findFreeProc(bool &lastOne)
 {
 // Search the process status list for the next free process
 // 
-  Int freeProc = -1;
-  Int nfree = 0;
+  int freeProc = -1;
+  int nfree = 0;
  
-  for (uInt i=0; i<procStatus.nelements(); i++) {
+  for (unsigned int i=0; i<procStatus.nelements(); i++) {
     if (procStatus(i) == FREE) {
       nfree++;
       if (freeProc < 0) freeProc = i;

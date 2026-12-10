@@ -94,14 +94,14 @@ CTMainColumns::CTMainColumns(NewCalTable& calTable)
 
 // Some additional methods to extract into Array<Float> generically
 //   what can be: "","AP",...TBD
-Array<Float> ROCTMainColumns::fparamArray(String what,const Vector<uInt>& rows) {
+Array<float> ROCTMainColumns::fparamArray(String what,const Vector<unsigned int>& rows) {
   // Delegate to in-place method
-  Array<Float> f;
+  Array<float> f;
   fparamArray(f,what,rows);
   return f;
 }
-void ROCTMainColumns::fparamArray(Array<Float>& arr,String what,const Vector<uInt>& rows) {
-  Bool byrow=(rows.nelements()>0);
+void ROCTMainColumns::fparamArray(Array<float>& arr,String what,const Vector<unsigned int>& rows) {
+  bool byrow=(rows.nelements()>0);
   if (what=="") {
     // Get out Float values however possible
     if (!fparam().isNull()) {
@@ -140,34 +140,34 @@ void ROCTMainColumns::fparamArray(Array<Float>& arr,String what,const Vector<uIn
   }
 }
 
-Array<Float> ROCTMainColumns::phase() {
-  Array<Float> ph;
+Array<float> ROCTMainColumns::phase() {
+  Array<float> ph;
   this->phase(ph);
   return ph;
 }
 
-void ROCTMainColumns::phase(Array<Float>& ph) {
+void ROCTMainColumns::phase(Array<float>& ph) {
   if (!cparam().isNull()) 
     ph.assign(casacore::phase(cparam().getColumn()));
   else
     throw(AipsError("ROCTMainColumns cannot extract phase without CPARAM column."));
 }
 
-Array<Float> ROCTMainColumns::cycles() {
-  Array<Float> c;
+Array<float> ROCTMainColumns::cycles() {
+  Array<float> c;
   this->cycles(c);
   return c;
 }
 
-void ROCTMainColumns::cycles(Array<Float>& cy) {
+void ROCTMainColumns::cycles(Array<float>& cy) {
   
   // Extract the phase, which may have cycle clips on 3rd axis
-  Cube<Float> ph;
+  Cube<float> ph;
   this->phase(ph);   // NB: This does NOT unwind cycles!  We detect them below
   IPosition nph(ph.shape());
 
   // ... and flags
-  Cube<Bool> fl;
+  Cube<bool> fl;
   this->flag().getColumn(fl);
 
   // Reshape cy to match phase
@@ -182,12 +182,12 @@ void ROCTMainColumns::cycles(Array<Float>& cy) {
 
   // There is at least 2 phases in the time-series; we must detect cycles!
 
-  Cube<Float> cyC(cy);
+  Cube<float> cyC(cy);
 
   // Reference to phase slices for differencing
-  Int ndph(nph[2]-1);   // one fewer
-  Cube<Float> ph1(ph(Slice(),Slice(),Slice(1,ndph))); // reference 1:n
-  Cube<Float> ph0(ph(Slice(),Slice(),Slice(0,ndph))); // reference 0:n-1
+  int ndph(nph[2]-1);   // one fewer
+  Cube<float> ph1(ph(Slice(),Slice(),Slice(1,ndph))); // reference 1:n
+  Cube<float> ph0(ph(Slice(),Slice(),Slice(0,ndph))); // reference 0:n-1
 
   // Zero first phase on time axis when flagged
   //   This ensures cycle-detection algebra below (when some samples are flagged)
@@ -200,24 +200,24 @@ void ROCTMainColumns::cycles(Array<Float>& cy) {
     ph0.xyPlane(0)(fl.xyPlane(0))=0.0;
     
   // Form the running phase diff
-  Cube<Float> dph(IPosition(3,nph[0],nph[1],ndph),0.0);
+  Cube<float> dph(IPosition(3,nph[0],nph[1],ndph),0.0);
   dph=ph1-ph0;
   
 
-  Float TWOPI(Float(2*M_PI));
-  Vector<Int> ii(ndph); indgen(ii);   // A vector of indices which we will mask below
-  for (Int ich=0; ich<nph[1]; ++ich) {
-    for (Int ipol=0; ipol<nph[0]; ++ipol) {
+  float TWOPI(float(2*M_PI));
+  Vector<int> ii(ndph); indgen(ii);   // A vector of indices which we will mask below
+  for (int ich=0; ich<nph[1]; ++ich) {
+    for (int ipol=0; ipol<nph[0]; ++ipol) {
 
       // Flags, this ipol, ich
-      Vector<Bool> flV(fl(Slice(ipol),Slice(ich),Slice(1,ndph)));    // omit first on time axis
-      Int nfl=ntrue(flV);
+      Vector<bool> flV(fl(Slice(ipol),Slice(ich),Slice(1,ndph)));    // omit first on time axis
+      int nfl=ntrue(flV);
       if (nfl==ndph)   // Nothing UNflagged, so skip this ich,ipol entirely
 	continue;
 
       // Reference current ipol,ich Vectors
-      Vector<Float> cyV(cyC(Slice(ipol),Slice(ich),Slice(1,ndph)));  // omit first on time axis
-      Vector<Float> dphV(dph(Slice(ipol),Slice(ich),Slice()));
+      Vector<float> cyV(cyC(Slice(ipol),Slice(ich),Slice(1,ndph)));  // omit first on time axis
+      Vector<float> dphV(dph(Slice(ipol),Slice(ich),Slice()));
 
       // If any samples flagged, (effectively) "smooth" over them in dphV,
       //   to ensure apparent cycles still detected
@@ -240,10 +240,10 @@ void ROCTMainColumns::cycles(Array<Float>& cy) {
       //   during the flagged period (which is out of our control). 
 	    
       if (nfl>0) {
-	Vector<Int> flindices(ii(flV).getCompressedArray());  // flagged indices
-	Int ndiff(dphV.nelements()-1);
-	for (Int ifl=0; ifl<nfl; ++ifl) {
-	  Int iifl(flindices(ifl));
+	Vector<int> flindices(ii(flV).getCompressedArray());  // flagged indices
+	int ndiff(dphV.nelements()-1);
+	for (int ifl=0; ifl<nfl; ++ifl) {
+	  int iifl(flindices(ifl));
 	  // This ph1 (and dph) is flagged, add its diff to the next one
 	  //   then zero it
 	  if (iifl<ndiff) { // (avoid propagating beyond last one)
@@ -254,26 +254,26 @@ void ROCTMainColumns::cycles(Array<Float>& cy) {
       }
       
       // Where does phase INCREASE by a cycle (-180 -> +180)?
-      LogicalVector posslips(dphV > Float(M_PI));
-      Vector<Int> posindices(ii(posslips).getCompressedArray());
-      Int nposslips=posindices.nelements();
+      LogicalVector posslips(dphV > float(M_PI));
+      Vector<int> posindices(ii(posslips).getCompressedArray());
+      int nposslips=posindices.nelements();
 
       if (nposslips>0) {
-	for (Int islip=0;islip<nposslips;++islip) {
-	  Int ii(posindices(islip));
-	  Vector<Float> cyVsub(cyV(Slice(ii,ndph-ii)));     // here to end
+	for (int islip=0;islip<nposslips;++islip) {
+	  int ii(posindices(islip));
+	  Vector<float> cyVsub(cyV(Slice(ii,ndph-ii)));     // here to end
 	  cyVsub-=TWOPI;       // must SUBTRACT 2pi for continuity
 	}
       }
 
       // Where does phase DECREASE by a cycle (+180 -> -180)?
-      MaskedArray<Int> negslips(ii,LogicalVector(dphV < Float(-M_PI)));
-      Vector<Int> negindices(negslips.getCompressedArray());
-      Int nnegslips=negindices.nelements();
+      MaskedArray<int> negslips(ii,LogicalVector(dphV < float(-M_PI)));
+      Vector<int> negindices(negslips.getCompressedArray());
+      int nnegslips=negindices.nelements();
       if (nnegslips>0) {
-	for (Int islip=0;islip<nnegslips;++islip) {
-	  Int ii(negindices(islip));
-	  Vector<Float> cyVadd(cyV(Slice(ii,ndph-ii)));   // here to end
+	for (int islip=0;islip<nnegslips;++islip) {
+	  int ii(negindices(islip));
+	  Vector<float> cyVadd(cyV(Slice(ii,ndph-ii)));   // here to end
 	  cyVadd+=TWOPI;       // must ADD 2pi for continuity
 	}
       }
@@ -291,7 +291,7 @@ void ROCTMainColumns::cycles(Array<Float>& cy) {
 void CTMainColumns::attach (NewCalTable& calTable, 
 				 TableColumn& tabCol, 
 				 CTEnums::colDef colEnum, 
-				 const Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -319,7 +319,7 @@ void CTMainColumns::attach (NewCalTable& calTable,
 void CTMainColumns::attach (NewCalTable& calTable, 
 				 ArrayMeasColumn<MEpoch>& tabCol, 
 				 CTEnums::colDef colEnum, 
-				 const Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -348,7 +348,7 @@ void CTMainColumns::attach (NewCalTable& calTable,
 void CTMainColumns::attach (NewCalTable& calTable, 
 				 ArrayMeasColumn<MFrequency>& tabCol, 
 				 CTEnums::colDef colEnum, 
-				 const Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -377,7 +377,7 @@ void CTMainColumns::attach (NewCalTable& calTable,
 void CTMainColumns::attach (NewCalTable& calTable, 
 				 ArrayMeasColumn<MDirection>& tabCol, 
 				 CTEnums::colDef colEnum, 
-				 const Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -406,7 +406,7 @@ void CTMainColumns::attach (NewCalTable& calTable,
 void CTMainColumns::attach (NewCalTable& calTable, 
 				 ScalarMeasColumn<MEpoch>& tabCol, 
 				 CTEnums::colDef colEnum, 
-				 const Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -433,9 +433,9 @@ void CTMainColumns::attach (NewCalTable& calTable,
 //----------------------------------------------------------------------------
 
 void CTMainColumns::attach (NewCalTable& calTable, 
-				 ScalarQuantColumn<Double>& tabCol, 
+				 ScalarQuantColumn<double>& tabCol, 
 				 CTEnums::colDef colEnum, 
-				 const Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -518,7 +518,7 @@ ROCTMainColumns::ROCTMainColumns(const NewCalTable& calTable)
 void ROCTMainColumns::attach (const NewCalTable& calTable, 
 				   TableColumn& tabCol, 
 				   CTEnums::colDef colEnum, 
-				   const Bool& optional)
+				   const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -546,7 +546,7 @@ void ROCTMainColumns::attach (const NewCalTable& calTable,
 void ROCTMainColumns::attach (const NewCalTable& calTable, 
 				   ROArrayMeasColumn<MFrequency>& tabCol, 
 				   CTEnums::colDef colEnum, 
-				   const Bool& optional)
+				   const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -575,7 +575,7 @@ void ROCTMainColumns::attach (const NewCalTable& calTable,
 void ROCTMainColumns::attach (const NewCalTable& calTable, 
 				   ROArrayMeasColumn<MEpoch>& tabCol, 
 				   CTEnums::colDef colEnum, 
-				   const Bool& optional)
+				   const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -604,7 +604,7 @@ void ROCTMainColumns::attach (const NewCalTable& calTable,
 void ROCTMainColumns::attach (const NewCalTable& calTable, 
 				   ROArrayMeasColumn<MDirection>& tabCol, 
 				   CTEnums::colDef colEnum, 
-				   const Bool& optional)
+				   const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -633,7 +633,7 @@ void ROCTMainColumns::attach (const NewCalTable& calTable,
 void ROCTMainColumns::attach (const NewCalTable& calTable, 
 				   ROScalarMeasColumn<MEpoch>& tabCol, 
 				   CTEnums::colDef colEnum, 
-				   const Bool& optional)
+				   const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -660,9 +660,9 @@ void ROCTMainColumns::attach (const NewCalTable& calTable,
 //----------------------------------------------------------------------------
 
 void ROCTMainColumns::attach (const NewCalTable& calTable, 
-			      ROScalarQuantColumn<Double>& tabCol, 
+			      ROScalarQuantColumn<double>& tabCol, 
 			      CTEnums::colDef colEnum, 
-			      const Bool& optional)
+			      const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:

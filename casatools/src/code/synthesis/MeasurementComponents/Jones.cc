@@ -138,7 +138,7 @@ void Jones::applyRight(VisVector& v) const {
     vtmp_.v_[2]*=(j_[2]);
     vtmp_.v_[3]*=(j_[2]);
     
-    for (Int i=0;i<4;++i)
+    for (int i=0;i<4;++i)
       v.v_[i] += vtmp_.v_[i];
 
     break;
@@ -149,7 +149,7 @@ void Jones::applyRight(VisVector& v) const {
 }
 
 // Apply rightward to a VisVector
-void Jones::applyRight(VisVector& v, Bool& vflag) const {
+void Jones::applyRight(VisVector& v, bool& vflag) const {
 
   if (!ok_) throw(AipsError("Illegal use of Jones::applyRight(v,vflag)"));
 
@@ -192,7 +192,7 @@ void Jones::applyLeft(VisVector& v) const {
     vtmp_.v_[1]*=c;
     vtmp_.v_[3]*=c;
   
-    for (Int i=0;i<4;++i)
+    for (int i=0;i<4;++i)
       v.v_[i] += vtmp_.v_[i];
 
     break;
@@ -203,7 +203,7 @@ void Jones::applyLeft(VisVector& v) const {
 }
 
 // Apply leftward to a VisVector
-void Jones::applyLeft(VisVector& v, Bool& vflag) const {
+void Jones::applyLeft(VisVector& v, bool& vflag) const {
 
   if (!ok_) throw(AipsError("Illegal use of Jones::applyLeft(v,vflag)"));
 
@@ -214,7 +214,7 @@ void Jones::applyLeft(VisVector& v, Bool& vflag) const {
 
 // Set flags according to solution flags
 //  (non-corr-dep flag version)
-void Jones::applyFlag(Bool& vflag) const {
+void Jones::applyFlag(bool& vflag) const {
   vflag|=(!(ok_[0]&&ok_[1]&&ok_[2]&&ok_[3]));
 }
 // Corr-dep flag rightward onto a VisVector
@@ -227,7 +227,7 @@ void Jones::flagRight(VisVector& v) const {
     vtmp_.f_[2]=(v.f_[0]||v.f_[2]||(!ok_[2])||(!ok_[3]));
     vtmp_.f_[3]=(v.f_[1]||v.f_[3]||(!ok_[2])||(!ok_[3]));
     
-    for (Int i=0;i<4;++i)
+    for (int i=0;i<4;++i)
       v.f_[i] |= vtmp_.f_[i];
 
     break;
@@ -246,7 +246,7 @@ void Jones::flagLeft(VisVector& v) const {
     vtmp_.f_[2]=(v.f_[2]||v.f_[3]||(!ok_[0])||(!ok_[1]));
     vtmp_.f_[3]=(v.f_[2]||v.f_[3]||(!ok_[2])||(!ok_[3]));
     
-    for (Int i=0;i<4;++i)
+    for (int i=0;i<4;++i)
       v.f_[i] |= vtmp_.f_[i];
 
     break;
@@ -259,7 +259,7 @@ void Jones::flagLeft(VisVector& v) const {
 
 void Jones::zero() {
   ji_=j_;
-  for (Int i=0;i<4;++i,++ji_)
+  for (int i=0;i<4;++i,++ji_)
     (*ji_)=0.0;
 }
   
@@ -349,7 +349,7 @@ void JonesGenLin::applyRight(VisVector& v) const {
 }
   
 // Apply rightward to a VisVector
-void JonesGenLin::applyRight(VisVector& v, Bool& vflag) const {
+void JonesGenLin::applyRight(VisVector& v, bool& vflag) const {
   
   if (!ok_) throw(AipsError("Illegal use of JonesGenLin::applyRight(v,vflag)"));
 
@@ -382,7 +382,7 @@ void JonesGenLin::applyLeft(VisVector& v) const {
 }
 
 // Apply leftward to a VisVector
-void JonesGenLin::applyLeft(VisVector& v, Bool& vflag) const {
+void JonesGenLin::applyLeft(VisVector& v, bool& vflag) const {
 
   if (!ok_) throw(AipsError("Illegal use of JonesGenLin::applyLeft(v,vflag)"));
 
@@ -393,7 +393,7 @@ void JonesGenLin::applyLeft(VisVector& v, Bool& vflag) const {
 
 // Set flags according to solution flags
 //  (non-corr-dep flag version)
-void JonesGenLin::applyFlag(Bool& vflag) const {
+void JonesGenLin::applyFlag(bool& vflag) const {
   vflag|=(!(ok_[0]&&ok_[1]));
 }
 
@@ -428,7 +428,7 @@ void JonesGenLin::flagLeft(VisVector& v) const {
 
 void JonesGenLin::zero() {
   ji_=j_;
-  for (Int i=0;i<2;++i,++ji_)
+  for (int i=0;i<2;++i,++ji_)
     (*ji_)=0.0;
 }
 
@@ -443,7 +443,7 @@ void JonesDiag::invert() {
 
   ji_=j_;
   oki_=ok_;
-  for (Int i=0;i<2;++i,++ji_,++oki_)
+  for (int i=0;i<2;++i,++ji_,++oki_)
     if ((*oki_) && abs(*ji_)>0.0)
       (*ji_)=cOne_/(*ji_);
     else {
@@ -514,7 +514,7 @@ void JonesDiag::applyRight(VisVector& v) const {
   }    
 }
 
-void JonesDiag::applyRight(VisVector& v, Bool& vflag) const {
+void JonesDiag::applyRight(VisVector& v, bool& vflag) const {
 
   if (!ok_) throw(AipsError("Illegal use of JonesDiag::applyRight(v,vflag)"));
 
@@ -551,7 +551,7 @@ void JonesDiag::applyLeft(VisVector& v) const {
   }    
 }
 
-void JonesDiag::applyLeft(VisVector& v, Bool& vflag) const {
+void JonesDiag::applyLeft(VisVector& v, bool& vflag) const {
 
   if (!ok_) throw(AipsError("Illegal use of JonesDiag::applyLeft(v,vflag)"));
 
@@ -562,7 +562,7 @@ void JonesDiag::applyLeft(VisVector& v, Bool& vflag) const {
 
 // Set flags according to solution flags
 //  (non-corr-dep flag version)
-void JonesDiag::applyFlag(Bool& vflag) const {
+void JonesDiag::applyFlag(bool& vflag) const {
   if (scalardata_)
     vflag|=(!ok_[0]);
   else
@@ -620,7 +620,7 @@ void JonesDiag::flagLeft(VisVector& v) const {
 
 void JonesDiag::zero() {
   ji_=j_;
-  for (Int i=0;i<2;++i,++ji_)
+  for (int i=0;i<2;++i,++ji_)
     (*ji_)=0.0;
 }
 
@@ -679,11 +679,11 @@ void JonesScal::operator*=(const Jones& other) {
 // Apply rightward to a VisVector
 void JonesScal::applyRight(VisVector& v) const {
   if (v.f_) flagRight(v);
-  for (Int i=0;i<v.vistype_;++i) 
+  for (int i=0;i<v.vistype_;++i) 
     v.v_[i] *= (*j_);
 }
 
-void JonesScal::applyRight(VisVector& v, Bool& vflag) const {
+void JonesScal::applyRight(VisVector& v, bool& vflag) const {
 
   if (!ok_) throw(AipsError("Illegal use of JonesScal::applyRight(v,vflag)"));
 
@@ -696,11 +696,11 @@ void JonesScal::applyLeft(VisVector& v) const {
   if (v.f_) flagLeft(v);
   Complex c;
   c=conj(*j_);
-  for (Int i=0;i<v.vistype_;++i) 
+  for (int i=0;i<v.vistype_;++i) 
     v.v_[i] *= c;
 }
 
-void JonesScal::applyLeft(VisVector& v, Bool& vflag) const {
+void JonesScal::applyLeft(VisVector& v, bool& vflag) const {
 
   if (!ok_) throw(AipsError("Illegal use of JonesScal::applyLeft(v,vflag)"));
 
@@ -711,13 +711,13 @@ void JonesScal::applyLeft(VisVector& v, Bool& vflag) const {
 
 // Set flags according to solution flags
 //  (non-corr-dep flag version)
-void JonesScal::applyFlag(Bool& vflag) const {
+void JonesScal::applyFlag(bool& vflag) const {
   vflag|=(!*ok_);
 }
 //  Corr-dep flag rightward onto a VisVector
 //  (NB: flagLeft call this since flagging commutes for scalars)
 void JonesScal::flagRight(VisVector& v) const {
-  for (Int i=0;i<v.vistype_;++i) v.f_[i]|=(!*ok_);
+  for (int i=0;i<v.vistype_;++i) v.f_[i]|=(!*ok_);
 }
 
 
@@ -756,7 +756,7 @@ void apply(const Jones& j1, VisVector& v, const Jones& j2) {
 
 }
 
-void apply(const Jones& j1, VisVector& v, const Jones& j2, Bool& vflag) {
+void apply(const Jones& j1, VisVector& v, const Jones& j2, bool& vflag) {
 
   // Apply Jones matrix from right, then left
   j1.applyRight(v,vflag);
@@ -773,7 +773,7 @@ ostream& operator<<(ostream& os, const Jones& mat) {
   switch (mat.type()) {
   case Jones::General:
     cout << "General Jones: " << endl;
-    for (Int i=0;i<2;++i) {
+    for (int i=0;i<2;++i) {
       cout << " [" << *ji++;
       cout << ", " << *ji++ << "]";
       if (i<1) cout << endl;
@@ -799,7 +799,7 @@ ostream& operator<<(ostream& os, const Jones& mat) {
 }
 
 // Return the enum for from an int
-Jones::JonesType jonesType(const Int& n) {
+Jones::JonesType jonesType(const int& n) {
   switch (n) {
   case 1:
     return Jones::Scalar;

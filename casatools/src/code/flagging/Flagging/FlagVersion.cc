@@ -156,11 +156,11 @@ FlagVersion::~FlagVersion()
 /*********************************************************************************/
 
 /*********************************************************************************/
-Bool FlagVersion::doesVersionExist( String versionname )
+bool FlagVersion::doesVersionExist( String versionname )
 {
    /* check if this versionname exists. */
-   Bool exists = false;
-   for(Int i=0;i<(Int)versionlist_p.nelements();i++)
+   bool exists = false;
+   for(int i=0;i<(int)versionlist_p.nelements();i++)
       if(casacore::EqualStringsAndNotEmpty(versionlist_p[i], versionname)) exists = true;
 
    return exists;
@@ -174,15 +174,15 @@ Vector<String> FlagVersion::getVersionList()
 }
 
 /*********************************************************************************/
-Bool FlagVersion::attachFlagColumns(String version, 
-                      ScalarColumn<Bool> &rowflag, 
-                      ArrayColumn<Bool> &flag, Table &subtab)
+bool FlagVersion::attachFlagColumns(String version, 
+                      ScalarColumn<bool> &rowflag, 
+                      ArrayColumn<bool> &flag, Table &subtab)
 {
         //os.FnEnter( "attachFlagColumns", 
         //       "attachFlagColumns( version, rowflag, flag, subtab )" );
 
    /* Find this version. Set to currentflagtable */
-   Bool exists = doesVersionExist(version);
+   bool exists = doesVersionExist(version);
 
    Table currentflagtable;//, subflagtable;
    
@@ -207,7 +207,7 @@ Bool FlagVersion::attachFlagColumns(String version,
 }
 
 /*********************************************************************************/
-Bool FlagVersion::saveFlagsInto( Table &fromFTab, Table &toFTab, String merge )
+bool FlagVersion::saveFlagsInto( Table &fromFTab, Table &toFTab, String merge )
 {
     String fnname= "saveFlagsInto";
 #if LOG0 
@@ -227,18 +227,18 @@ Bool FlagVersion::saveFlagsInto( Table &fromFTab, Table &toFTab, String merge )
         
    if(frcol_p)
    {
-      ScalarColumn<Bool> fromRowFlag(fromFTab, rowflagcolname_p);
-      ScalarColumn<Bool> toRowFlag(toFTab, rowflagcolname_p);
+      ScalarColumn<bool> fromRowFlag(fromFTab, rowflagcolname_p);
+      ScalarColumn<bool> toRowFlag(toFTab, rowflagcolname_p);
       
       if( (merge == "and") )
       {
-         Vector<Bool> rfc = fromRowFlag.getColumn();
+         Vector<bool> rfc = fromRowFlag.getColumn();
          rfc *= toRowFlag.getColumn();
          toRowFlag.putColumn(rfc);
       }
       if( (merge == "or") )
       {
-         Vector<Bool> rfc = fromRowFlag.getColumn();
+         Vector<bool> rfc = fromRowFlag.getColumn();
          rfc += toRowFlag.getColumn();
          toRowFlag.putColumn(rfc);
       }
@@ -249,8 +249,8 @@ Bool FlagVersion::saveFlagsInto( Table &fromFTab, Table &toFTab, String merge )
    
    if(fcol_p)
    {
-      ArrayColumn<Bool> fromFlag(fromFTab, dataflagcolname_p);
-      ArrayColumn<Bool> toFlag(toFTab, dataflagcolname_p);
+      ArrayColumn<bool> fromFlag(fromFTab, dataflagcolname_p);
+      ArrayColumn<bool> toFlag(toFTab, dataflagcolname_p);
 
       
       try { 
@@ -260,9 +260,9 @@ Bool FlagVersion::saveFlagsInto( Table &fromFTab, Table &toFTab, String merge )
 	   Empirically, processing row by row has just a small overhead (3 times)
 	   so we just need to process many rows at a time.
 	*/		
-	uInt chunk_rows = 100*1024*1024 / (shape(0) * shape(1)) + 1;
-	Array<Bool> arr1;
-	Array<Bool> arr2;
+	unsigned int chunk_rows = 100*1024*1024 / (shape(0) * shape(1)) + 1;
+	Array<bool> arr1;
+	Array<bool> arr2;
 	for(unsigned i=0;i<nrows_p;i += chunk_rows)
 	  {
 	    unsigned j = i + chunk_rows - 1;
@@ -299,8 +299,8 @@ Bool FlagVersion::saveFlagsInto( Table &fromFTab, Table &toFTab, String merge )
               // Check if DATA_DESC_ID is a column
               //    if so, use the TableIterator on this.
               // For now, go row by row....
-              Array<Bool> arr1;
-              Array<Bool> arr2;
+              Array<bool> arr1;
+              Array<bool> arr2;
               ProgressMeter pm(0, nrows_p, "Saving flags");
               for(unsigned i=0;i<nrows_p;i++)
                   {
@@ -333,14 +333,14 @@ Bool FlagVersion::saveFlagsInto( Table &fromFTab, Table &toFTab, String merge )
 
 /* If this flag version exists, save current flags into this version */
 /* If it doesnt exist, create a new flag version and save current flags there */
-Bool FlagVersion::saveFlagVersion( String versionname , 
+bool FlagVersion::saveFlagVersion( String versionname , 
              String comment , String merge)
 {
    // Set Log origin to the log messages
    log->origin(LogOrigin("FlagVersion", __func__));
 
    String fnname= "saveFlagVersion";
-   Bool exists = doesVersionExist(versionname);
+   bool exists = doesVersionExist(versionname);
    String tabvername = flagtablename_p + versionname;
 
    /* If doesn't exist, say so and make a new version. */
@@ -360,17 +360,17 @@ Bool FlagVersion::saveFlagVersion( String versionname ,
       td.comment() = "TablePlot Flag Table : " + versionname;
       
       if(fcol_p) {
-          td.addColumn (ArrayColumnDesc<Bool> (dataflagcolname_p, 2));
+          td.addColumn (ArrayColumnDesc<bool> (dataflagcolname_p, 2));
           td.defineHypercolumn("TiledFlag", 3,
                                stringToVector(dataflagcolname_p));
       }
-      if(frcol_p) td.addColumn (ScalarColumnDesc<Bool> (rowflagcolname_p));
+      if(frcol_p) td.addColumn (ScalarColumnDesc<bool> (rowflagcolname_p));
 
       SetupNewTable aNewTab(tabvername, td, Table::New);
 
       // FLAG hyperColumn
       {
-          ArrayColumn<Bool> fromFlag(tab_p, dataflagcolname_p);
+          ArrayColumn<bool> fromFlag(tab_p, dataflagcolname_p);
           
           /* Have to figure out the maximum cell shape,
              i.e. max number of channels/polarizations and use that
@@ -387,7 +387,7 @@ Bool FlagVersion::saveFlagVersion( String versionname ,
               }
           }
 
-          uInt tile_size = 1024*1024; // bytes
+          unsigned int tile_size = 1024*1024; // bytes
           IPosition tileShape(3, npol_max, nchan_max,
                               tile_size*8 / (npol_max * nchan_max));
       
@@ -414,7 +414,7 @@ Bool FlagVersion::saveFlagVersion( String versionname ,
       
       ofstream listfile;
       listfile.open(verlistfile_p.data());
-      for(Int i=0;i<(Int)versionlist_p.nelements();i++)
+      for(int i=0;i<(int)versionlist_p.nelements();i++)
       {
          if( versionlist_p[i] != "main" )
          {
@@ -430,10 +430,10 @@ Bool FlagVersion::saveFlagVersion( String versionname ,
 }
 
 /*********************************************************************************/
-Bool FlagVersion::restoreFlagVersion( String versionname, String merge )
+bool FlagVersion::restoreFlagVersion( String versionname, String merge )
 {
    String fnname= "restoreFlagVersion";
-   Bool exists = doesVersionExist(versionname);
+   bool exists = doesVersionExist(versionname);
    String tabvername = flagtablename_p + versionname;
    
    /* If doesn't exist, throw an exception. */
@@ -456,13 +456,13 @@ Bool FlagVersion::restoreFlagVersion( String versionname, String merge )
 }
 
 /*********************************************************************************/
-Bool FlagVersion::deleteFlagVersion( String versionname )
+bool FlagVersion::deleteFlagVersion( String versionname )
 {
    String fnname= "deleteFlagVersion";
    /* Check if this version exists */
    /* check if this versionname exists. */
-   Bool exists = false;
-   for(Int i=0;i<(Int)versionlist_p.nelements();i++)
+   bool exists = false;
+   for(int i=0;i<(int)versionlist_p.nelements();i++)
       if(casacore::EqualStringsAndNotEmpty(versionlist_p[i], versionname)) exists = true;
 
    if(!exists)
@@ -484,7 +484,7 @@ Bool FlagVersion::deleteFlagVersion( String versionname )
    
    ofstream listfile;
    listfile.open(verlistfile_p.data());
-   for(Int i=0;i<(Int)versionlist_p.nelements();i++)
+   for(int i=0;i<(int)versionlist_p.nelements();i++)
    {
       if( versionlist_p[i] != "main" )
       {
@@ -511,7 +511,7 @@ This function should be changed to not use get(i,...) and put(i, ...) instead
  of getColumn(...) and putColumn(...). Otherwise out of memory errors happen
  for large MSs.
 */
-Bool FlagVersion::clearAllFlags()
+bool FlagVersion::clearAllFlags()
 {
    String fnname= "clearAllFlags";
 #if LOG0 
@@ -525,19 +525,19 @@ Bool FlagVersion::clearAllFlags()
    
    if(frcol_p)
    {
-      ScalarColumn<Bool> rfscol;
+      ScalarColumn<bool> rfscol;
       rfscol.attach(tab_p,rowflagcolname_p);
  
-      Vector<Bool> frc = rfscol.getColumn();
+      Vector<bool> frc = rfscol.getColumn();
       frc = false;
       rfscol.putColumn(frc);
    }
    if(fcol_p)
    {
-      ArrayColumn<Bool> facol;
+      ArrayColumn<bool> facol;
       facol.attach(tab_p,dataflagcolname_p);
  
-      Array<Bool> fc = facol.getColumn();
+      Array<bool> fc = facol.getColumn();
       fc = false;
       facol.putColumn(fc);
    }
@@ -551,7 +551,7 @@ Bool FlagVersion::clearAllFlags()
 /* Read in the list of versions from the listfile */
 /* Check that flag tables of the correct names exist and have the same
    number of rows as tab_p */
-Bool FlagVersion::readVersionList()
+bool FlagVersion::readVersionList()
 {
    String fnname= "readVersionList";
    versionlist_p.resize(1);
@@ -567,7 +567,7 @@ Bool FlagVersion::readVersionList()
    if( !listfile.good() ) 
       log->out("Bad file!", fnname, clname, LogMessage::WARN);
 
-   Int vcount=1;
+   int vcount=1;
    char vers[500];
    while(!listfile.eof())
    {
@@ -587,7 +587,7 @@ Bool FlagVersion::readVersionList()
    {
       
       /* Try to open each of these flag tables, to check for table validity */
-      for(Int i=0;i<(Int)versionlist_p.nelements();i++)
+      for(int i=0;i<(int)versionlist_p.nelements();i++)
       {
          
          String tabvername = flagtablename_p + versionlist_p[i];

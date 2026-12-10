@@ -118,7 +118,7 @@ utils::removetable(const std::vector<std::string> &tablenames)
 }
 
 ::casac::record *utils::tableinfo(const std::string &tablename) {
-    Vector<Int> info = casacore::DOos::lockInfo(tablename);
+    Vector<int> info = casacore::DOos::lockInfo(tablename);
     ::casac::record *result = new record( );
 
     switch( info[0] ) {

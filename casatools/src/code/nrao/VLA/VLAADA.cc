@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <cstdint>
 #include <iomanip>
 #include <nrao/VLA/VLAADA.h>
 #include <casacore/casa/Utilities/Assert.h>
@@ -38,7 +39,7 @@
 #include <casacore/casa/Logging/LogOrigin.h>
 #include <casacore/casa/BasicMath/Math.h>
 
-Double ns2m;
+double ns2m;
 
 VLAADA::VLAADA()
   :itsRecord(),
@@ -50,7 +51,7 @@ VLAADA::VLAADA()
   DebugAssert(ok(), AipsError);
 }
 
-VLAADA::VLAADA(ByteSource& record, uInt offset)
+VLAADA::VLAADA(ByteSource& record, unsigned int offset)
   :itsRecord(record),
    itsOffset(offset)
 {
@@ -78,34 +79,34 @@ VLAADA& VLAADA::operator=(const VLAADA& other) {
   return *this;
 }
 
-void VLAADA::attach(ByteSource& record, uInt offset) {
+void VLAADA::attach(ByteSource& record, unsigned int offset) {
   itsRecord = record;
   itsOffset = offset;
   DebugAssert(ok(), AipsError);
 }
 
-uInt VLAADA::antId() const {
+unsigned int VLAADA::antId() const {
   DebugAssert(ok(), AipsError);
-  const Int64 where = itsOffset + 2*(0);
+  const std::int64_t where = itsOffset + 2*(0);
   itsRecord.seek(where);
-  uChar id;
+  unsigned char id;
   itsRecord >> id;
   return id;
 }
 
-String VLAADA::antName(Bool newStyle) const {
+String VLAADA::antName(bool newStyle) const {
   DebugAssert(ok(), AipsError);
   String antid=casacore::ValueToString(antId());
   if(antId() < 10)
     antid=String("0")+antid;
   if(newStyle){
-    Int64 where = itsOffset + 2*(1);
+    std::int64_t where = itsOffset + 2*(1);
     itsRecord.seek(where);
 
-    Short bits;
+    short bits;
     itsRecord >> bits;
     // Bit 9 == fiber == evla or pie town  (0x0040 = 0000.0000.0100.0000)
-    Bool fiber = (bits & 0x0040);
+    bool fiber = (bits & 0x0040);
 
     if (fiber)
       if (antId()==29)
@@ -122,9 +123,9 @@ String VLAADA::antName(Bool newStyle) const {
   return antid;
 }
 
-Float VLAADA::frontEndTemp(VLAEnum::IF which) const {
+float VLAADA::frontEndTemp(VLAEnum::IF which) const {
   DebugAssert(ok(), AipsError);
-  Int64 where = itsOffset+2*(48);
+  std::int64_t where = itsOffset+2*(48);
   switch (which) {
   case VLAEnum::IFA:
     break;
@@ -141,68 +142,68 @@ Float VLAADA::frontEndTemp(VLAEnum::IF which) const {
     throw(AipsError("VLAADA::Unknown IF"));
   }
   itsRecord.seek(where);
-  Float temp;
+  float temp;
   itsRecord >> temp;
   return temp;
 }
 
-Double VLAADA::u() const {
+double VLAADA::u() const {
   DebugAssert(ok(), AipsError);
-  const Int64 where = itsOffset+2*(28);
+  const std::int64_t where = itsOffset+2*(28);
   itsRecord.seek(where);
-  Double u;
+  double u;
   itsRecord >> u;
   // cerr << u << " " << ns2m << " ";
   return u*ns2m;
 }
 
-Double VLAADA::v() const {
+double VLAADA::v() const {
   DebugAssert(ok(), AipsError);
-  const Int64 where = itsOffset+2*(30);
+  const std::int64_t where = itsOffset+2*(30);
   itsRecord.seek(where);
-  Double v;
+  double v;
   itsRecord >> v;
   return v*ns2m;
 }
-Double VLAADA::w() const {
+double VLAADA::w() const {
   DebugAssert(ok(), AipsError);
-  const Int64 where = itsOffset+2*(32);
+  const std::int64_t where = itsOffset+2*(32);
   itsRecord.seek(where);
-  Double w;
+  double w;
   itsRecord >> w;
   return w*ns2m;
 }
 
-Double VLAADA::bx() const {
+double VLAADA::bx() const {
   DebugAssert(ok(), AipsError);
-  const Int64 where = itsOffset+2*(34);
+  const std::int64_t where = itsOffset+2*(34);
   itsRecord.seek(where);
-  Double bx;
+  double bx;
   itsRecord >> bx;
   return bx*ns2m;
 }
 
-Double VLAADA::by() const {
+double VLAADA::by() const {
   DebugAssert(ok(), AipsError);
-  const Int64 where = itsOffset+2*(38);
+  const std::int64_t where = itsOffset+2*(38);
   itsRecord.seek(where);
-  Double by;
+  double by;
   itsRecord >> by;
   return by*ns2m;
 }
 
-Double VLAADA::bz() const {
+double VLAADA::bz() const {
   DebugAssert(ok(), AipsError);
-  const Int64 where = itsOffset+2*(42);
+  const std::int64_t where = itsOffset+2*(42);
   itsRecord.seek(where);
-  Double bz;
+  double bz;
   itsRecord >> bz;
   return bz*ns2m;
 }
 
-Vector<Double> VLAADA::pos() const {
+Vector<double> VLAADA::pos() const {
   DebugAssert(ok(), AipsError);
-  Vector<Double> pos(3);
+  Vector<double> pos(3);
   pos(0) = bx();
   pos(1) = by();
   pos(2) = bz();
@@ -211,11 +212,11 @@ Vector<Double> VLAADA::pos() const {
 
 String VLAADA::padName() const {
   DebugAssert(ok(), AipsError);
-  const Double x = bx();
-  const uInt nPad = 74;
-  static Block<Double> padX(nPad);
+  const double x = bx();
+  const unsigned int nPad = 74;
+  static Block<double> padX(nPad);
   static Block<String> padName(nPad);
-  static Bool init = false;
+  static bool init = false;
   if (!init) { // These are the nominal bx positions of the pads. This table
     // was extracted from the AIPS task FILLM
     padName[0] = "W1";    padX[0] = 77.   ;
@@ -292,13 +293,13 @@ String VLAADA::padName() const {
     padName[71] = "N72"; padX[71] = -35283.;
     padName[72] = "MPD"; padX[72] = 1148.;
     padName[73] = "VPT"; padX[73] = -46201.; // Pie Town
-    for (uInt i = 0; i < nPad; i++) {
+    for (unsigned int i = 0; i < nPad; i++) {
       padX[i] *= ns2m;
     }
     init = true;
   }
   String name;
-  uInt i = 0;
+  unsigned int i = 0;
   String arrname=arrayName();
   while (name.length() == 0 && i < nPad) {
     if (nearAbs(x, padX[i], 0.5)) { // This is nearly the largest slop
@@ -315,14 +316,14 @@ String VLAADA::padName() const {
   return name;
 }
 
-uInt VLAADA::ifStatus(VLAEnum::IF which) const {
+unsigned int VLAADA::ifStatus(VLAEnum::IF which) const {
   DebugAssert(ok(), AipsError);
-  Int64 where = itsOffset+2*(3);
+  std::int64_t where = itsOffset+2*(3);
   if (which == VLAEnum::IFC || which == VLAEnum::IFD) {
     where++;
   }
   itsRecord.seek(where);
-  uChar status;
+  unsigned char status;
   itsRecord >> status;
   if (which == VLAEnum::IFA || which == VLAEnum::IFC) {
     status >>= 4;
@@ -331,9 +332,9 @@ uInt VLAADA::ifStatus(VLAEnum::IF which) const {
   return status;
 }
 
-Float VLAADA::nominalSensitivity(VLAEnum::IF which) const {
+float VLAADA::nominalSensitivity(VLAEnum::IF which) const {
   DebugAssert(ok(), AipsError);
-  Int64 where = itsOffset+2*(4);
+  std::int64_t where = itsOffset+2*(4);
   switch (which) {
   case VLAEnum::IFA:
     break;
@@ -350,18 +351,18 @@ Float VLAADA::nominalSensitivity(VLAEnum::IF which) const {
     throw(AipsError("VLAADA::Unknown IF"));
   }
   itsRecord.seek(where);
-  Float sensitivity;
+  float sensitivity;
   itsRecord >> sensitivity;
   return sensitivity;
 }
   
 Stokes::StokesTypes VLAADA::ifPol(VLAEnum::IF which) const {
   DebugAssert(ok(), AipsError);
-  Int64 where = itsOffset+2*(1);
+  std::int64_t where = itsOffset+2*(1);
   itsRecord.seek(where);
-  uChar bits;
+  unsigned char bits;
   itsRecord >> bits;
-  Bool swap = bits & 0x80;
+  bool swap = bits & 0x80;
   if (which == VLAEnum::IFA || which == VLAEnum::IFB) {
     if (swap) {
       return Stokes::LCircular;
@@ -378,7 +379,7 @@ Stokes::StokesTypes VLAADA::ifPol(VLAEnum::IF which) const {
 }
 
 // Has nominal sensitivity been applied to amplitudes?
-Bool VLAADA::nomSensApplied(VLAEnum::IF which,const uInt rev) const {
+bool VLAADA::nomSensApplied(VLAEnum::IF which,const unsigned int rev) const {
   DebugAssert(ok(), AipsError);
 
   // Prior (exclusive) to rev 25, nominal sensitivity ALWAYS applied
@@ -388,10 +389,10 @@ Bool VLAADA::nomSensApplied(VLAEnum::IF which,const uInt rev) const {
   // in section 2.3.  The ADA's IF control bits are in words 64-67
   //  (not 65-68).
 
-  Int64 where = itsOffset + 2*(64+which);
+  std::int64_t where = itsOffset + 2*(64+which);
   itsRecord.seek(where);
     
-  Short bits;
+  short bits;
   itsRecord >> bits;
   // Bit 2 == Tsys Corr On  (0x2000 = 0010.0000.0000.0000)
   return (bits & 0x2000);  
@@ -402,13 +403,13 @@ String VLAADA::arrayName() const {
   
   // For prepending to padName
 
-  Int64 where = itsOffset + 2*(1);
+  std::int64_t where = itsOffset + 2*(1);
   itsRecord.seek(where);
   
-  Short bits;
+  short bits;
   itsRecord >> bits;
   // Bit 9 == fiber (0x0040 = 0100.0000.0100.0000)
-  Bool fiber = (bits & 0x0040);
+  bool fiber = (bits & 0x0040);
 
   // VLBA and EVLA are connected by fiber
   if (fiber) {
@@ -427,7 +428,7 @@ String VLAADA::arrayName() const {
 }
 
 
-Bool VLAADA::ok() const {
+bool VLAADA::ok() const {
   // The LogIO class is only constructed if an Error is detected for
   // performance reasons. Both function static and file static variables
   // where considered and rejected for this purpose.

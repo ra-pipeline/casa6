@@ -106,7 +106,7 @@ class CalIntpMatch
   // index dimension is one for baseline-based calibration and two 
   // for antenna-based calibration.
   CalIntpMatch (const MatchType& matchType = MATCHING_ANT_SPW,
-		const casacore::uInt& indexDim = 2);
+		const unsigned int& indexDim = 2);
 
   // Destructor
   virtual ~CalIntpMatch();
@@ -116,7 +116,7 @@ class CalIntpMatch
   virtual CalIntpMatch& operator= (const CalIntpMatch& other);
 
   // Reset the mapping type
-  void setType (const MatchType& matchType, const casacore::uInt& indexDim);
+  void setType (const MatchType& matchType, const unsigned int& indexDim);
 
   // Add a selection mapping (NYI)
   //  void add (const casacore::MSSelection& msIndex, const casacore::MSSelection& calIndex);
@@ -129,12 +129,12 @@ class CalIntpMatch
 
   // Return the match index for a given visibility buffer 
   // row and offset position (0,1)
-  casacore::Int matchIndex (const casacore::Int& row, const casacore::uInt& pos) 
+  int matchIndex (const int& row, const unsigned int& pos) 
     {return vbIndex_p(row,pos);};
 
   // Return the calibration buffer rows (and equivalent row mask) 
   // associated with a given match index
-  casacore::Vector<casacore::Int> calRows (const casacore::Int& matchIndex, casacore::LogicalArray& calRowMask);
+  casacore::Vector<int> calRows (const int& matchIndex, casacore::LogicalArray& calRowMask);
 
  protected:
 
@@ -149,20 +149,20 @@ class CalIntpMatch
   void resetCalIndex();
 
   // Match index keys
-  casacore::Int matchOrAddKey (const casacore::Record& key);
+  int matchOrAddKey (const casacore::Record& key);
 
   // Index map type
   MatchType type_p;
 
   // Index dimension (one for baseline-based calibration and
   // two for antenna-based calibration).
-  casacore::Int indexDim_p;
+  int indexDim_p;
 
   // casacore::Map index assignment per visibility buffer row
-  casacore::Matrix<casacore::Int> vbIndex_p;
+  casacore::Matrix<int> vbIndex_p;
 
   // casacore::Map index assignment per calibration buffer row
-  casacore::Block<casacore::Vector<casacore::Int> > cbIndex_p;
+  casacore::Block<casacore::Vector<int> > cbIndex_p;
 
   // casacore::List of visibility and calibration match keys
   casacore::PtrBlock<casacore::Record* > matchKeys_p;

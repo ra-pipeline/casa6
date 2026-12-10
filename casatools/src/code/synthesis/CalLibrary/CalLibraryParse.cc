@@ -102,14 +102,14 @@ void CalLibraryParse::addStringParam(String key, String val) {
     }
 }
 
-void CalLibraryParse::addBoolParam(String key, Bool val) {
+void CalLibraryParse::addBoolParam(String key, bool val) {
     if (key == "calwt")
         calwt_ = val;
     else
         issueKeywordWarning(key);
 }
 
-void CalLibraryParse::addMapParam(String mapname, Int val) {
+void CalLibraryParse::addMapParam(String mapname, int val) {
     if (paramRec_.isDefined(mapname)) {
         mapName_ = mapname;
         mapList_.resize(1);
@@ -119,7 +119,7 @@ void CalLibraryParse::addMapParam(String mapname, Int val) {
     }
 }
 
-void CalLibraryParse::addMapParam(Int val) {
+void CalLibraryParse::addMapParam(int val) {
     size_t mapsize = mapList_.size();
     mapList_.resize(mapsize + 1, true);
     mapList_[mapsize] = val;
@@ -133,13 +133,13 @@ void CalLibraryParse::addMap() {
 void CalLibraryParse::addCaltable() {
     // triggered by endl
     if (!caltableName_.empty()) {
-        uInt calIndex = 0;
+        unsigned int calIndex = 0;
         Record caltableRec;
 
         if (callibRec_->isDefined(caltableName_)) {
             caltableRec = callibRec_->asRecord(caltableName_);
             // Remove calwt and then add it as the last field
-            Bool calwt = caltableRec.asBool("calwt");
+            bool calwt = caltableRec.asBool("calwt");
             caltableRec.removeField("calwt"); // this has to be last!
             calIndex = caltableRec.nfields();
             caltableRec.defineRecord(casacore::ValueToString(calIndex), paramRec_);

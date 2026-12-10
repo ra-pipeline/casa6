@@ -53,31 +53,31 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
     
     // Empty constructor
-    SDAlgorithmMSMFS(casacore::uInt nTaylorTerms, casacore::Vector<casacore::Float> scalesizes, casacore::Float smallscalebias);
+    SDAlgorithmMSMFS(unsigned int nTaylorTerms, casacore::Vector<float> scalesizes, float smallscalebias);
     virtual  ~SDAlgorithmMSMFS();
     
     void restore( std::shared_ptr<SIImageStore> imagestore );
      ///returns the estimate of memory used in kilobytes (kB);
-    virtual casacore::Long estimateRAM(const std::vector<int>& imsize);
+    virtual long estimateRAM(const std::vector<int>& imsize);
   protected:
     
     // Local functions to be overloaded by various algorithm deconvolvers.
-    void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
+    void takeOneStep( float loopgain, int cycleNiter, float cycleThreshold, float &peakresidual, float &modelflux, int &iterdone );
     //    void initializeDeconvolver( casacore::Float &peakresidual, casacore::Float &modelflux );
     void initializeDeconvolver();
     void finalizeDeconvolver();
     //    void queryDesiredShape(Bool &onechan, Bool &onepol, IPosition imshape); // , nImageFacets.
 
-    casacore::uInt getNTaylorTerms(){ return itsNTerms; };
+    unsigned int getNTaylorTerms(){ return itsNTerms; };
     
     //    void initializeSubImages( std::shared_ptr<SIImageStore> &imagestore, casacore::uInt subim);
 
-    casacore::Bool createMask(casacore::LatticeExpr<casacore::Bool> &lemask, casacore::ImageInterface<casacore::Float> &outimage);
+    bool createMask(casacore::LatticeExpr<bool> &lemask, casacore::ImageInterface<float> &outimage);
 
     //    std::shared_ptr<SIImageStore> itsImages;
 
-    casacore::Vector< casacore::Array<casacore::Float> > itsMatPsfs, itsMatResiduals, itsMatModels;
-    casacore::Array<casacore::Float> itsMatMask;  // Make an array if we eventually use multi-term masks...
+    casacore::Vector< casacore::Array<float> > itsMatPsfs, itsMatResiduals, itsMatModels;
+    casacore::Array<float> itsMatMask;  // Make an array if we eventually use multi-term masks...
 
     /*    
     casacore::IPosition itsMaxPos;
@@ -87,14 +87,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Matrix<casacore::Float> itsMatMask;
     */
 
-    casacore::uInt itsNTerms;
-    casacore::Vector<casacore::Float> itsScaleSizes;
-    casacore::Float itsSmallScaleBias;
+    unsigned int itsNTerms;
+    casacore::Vector<float> itsScaleSizes;
+    float itsSmallScaleBias;
 
     MultiTermMatrixCleaner itsMTCleaner;
 
   private:
-    casacore::Bool itsMTCsetup; 
+    bool itsMTCsetup; 
 
   };
 

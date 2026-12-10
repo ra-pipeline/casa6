@@ -82,7 +82,7 @@ vlafiller::fill(const std::string& msname,
 		    const bool evlabands)
 {
    VLALogicalRecord *in(0);
-   Int logProgress = 0;
+   int logProgress = 0;
    MeasurementSet *out = new MeasurementSet;
    *out = VLAFiller::getMS(String(msname), overwrite);
    char defcalcode = calcode[0];
@@ -193,8 +193,8 @@ vlafiller::fill(const std::string& msname,
 
       {
          VLATimeFilter tf;
-         Quantum<Double> t;
-         Bool timeFiltering = false;
+         Quantum<double> t;
+         bool timeFiltering = false;
 	 std::string tstart(start);
 	 if(start == "")
 		 tstart="1970/1/31/00:00:00";
@@ -250,7 +250,7 @@ vlafiller::fill(const std::string& msname,
            casacore::ToLowerCaseInPlace(online);
            in = new VLALogicalRecord(new VLAOnlineInput(online, useday));
       }
-      Double freqtol2(0.0);
+      double freqtol2(0.0);
       switch(freqtol.type()){
           case variant::STRING :     
 		  {

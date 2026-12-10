@@ -90,28 +90,28 @@ public:
 	// <src>fitPoly</src>  - fit polynomial
 	// <src>nPoly</src>    - order of polynomial to be fitted
 	// <src>msg</src>      - message back to the calling routine
-	virtual casacore::Bool fit(const casacore::Vector<casacore::Float> &spcVals, const casacore::Vector<casacore::Float> &yVals, const casacore::Vector<casacore::Float> &eVals,
-			const casacore::Float startVal, const casacore::Float endVal, const casacore::Bool fitGauss, const casacore::Bool fitPoly, const casacore::uInt nPoly, casacore::String &msg);
+	virtual bool fit(const casacore::Vector<float> &spcVals, const casacore::Vector<float> &yVals, const casacore::Vector<float> &eVals,
+			const float startVal, const float endVal, const bool fitGauss, const bool fitPoly, const unsigned int nPoly, casacore::String &msg);
 
 	// get the status of the last fit
 	const SpectralFitter::FitStatus &getStatus(){return _fitStatus;};
 
 	// get Chi Squared of the last fit
-	casacore::Double getChiSquared () const {return _fit.getChiSquared();}
+	double getChiSquared () const {return _fit.getChiSquared();}
 
 	// get number of iterations for the last fit
-	casacore::Double getNumberIterations() const {return _fit.getNumberIterations();}
+	double getNumberIterations() const {return _fit.getNumberIterations();}
 
 	const SpectralList &getList() const {return _fit.getList();};
 
 	// get all values for the last fit
-	casacore::Vector<casacore::Double> getFit() const {return _fit.getFit();};
+	casacore::Vector<double> getFit() const {return _fit.getFit();};
 
 	// get the values in the specified data range for the last fit
-	void getFit(const casacore::Vector<casacore::Float> &spcVals, casacore::Vector<casacore::Float> &spcFit, casacore::Vector<casacore::Float> &yFit) const;
+	void getFit(const casacore::Vector<float> &spcVals, casacore::Vector<float> &spcFit, casacore::Vector<float> &yFit) const;
 
 	// get all residuals for the last fit
-	casacore::Vector<casacore::Double> getResidual() const {return _fit.getResidual();};
+	casacore::Vector<double> getResidual() const {return _fit.getResidual();};
 
 	// report on the last fit to a stream
 	casacore::String report(casacore::LogIO &os, const casacore::String &xUnit="", const casacore::String &yUnit="", const casacore::String &yPrefixUnit="") const;
@@ -119,14 +119,14 @@ public:
 private:
    casacore::LogIO *_log;
 
-   ProfileFit1D<casacore::Double> _fit;
+   ProfileFit1D<double> _fit;
 
 	SpectralFitter::FitStatus _fitStatus;
 
-	casacore::Double _startVal;
-	casacore::Double _endVal;
-	casacore::uInt   _startIndex;
-	casacore::uInt   _endIndex;
+	double _startVal;
+	double _endVal;
+	unsigned int   _startIndex;
+	unsigned int   _endIndex;
 
 	casacore::String _resultMsg;
 
@@ -135,13 +135,13 @@ private:
 
    // prepare the data which means give all data (independent, dependent, weights)
    // to the fitting class
-   casacore::Bool _prepareData(const casacore::Vector<casacore::Float> &xVals, const casacore::Vector<casacore::Float> &eVals,
-   		const casacore::Int &startIndex, const casacore::Int &endIndex, casacore::Vector<casacore::Bool> &maskVals, casacore::Vector<casacore::Double> &weightVals) const;
+   bool _prepareData(const casacore::Vector<float> &xVals, const casacore::Vector<float> &eVals,
+   		const int &startIndex, const int &endIndex, casacore::Vector<bool> &maskVals, casacore::Vector<double> &weightVals) const;
 
    // prepare the components that shall be fitted; this includes the setting
    // of reasonable initial parameters
-   casacore::Bool _prepareElems(const casacore::Bool fitGauss, const casacore::Bool fitPoly, const casacore::uInt nPoly, casacore::Vector<casacore::Double> &xVals,
-   		casacore::Vector<casacore::Double> &yVals, SpectralList& list);
+   bool _prepareElems(const bool fitGauss, const bool fitPoly, const unsigned int nPoly, casacore::Vector<double> &xVals,
+   		casacore::Vector<double> &yVals, SpectralList& list);
 
    // report on a list of spectral elements to a stream
    casacore::String _report(casacore::LogIO &os, const SpectralList &list, const casacore::String &xUnit="", const casacore::String &yUnit="", const casacore::String &yPrefixUnit="") const;

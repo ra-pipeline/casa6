@@ -38,7 +38,7 @@ VLASubarrayFilter::VLASubarrayFilter()
   DebugAssert(ok(), AipsError);
 }
 
-VLASubarrayFilter::VLASubarrayFilter(const uInt subArray) 
+VLASubarrayFilter::VLASubarrayFilter(const unsigned int subArray) 
   :itsArray(subArray)
 {
   DebugAssert(ok(), AipsError);
@@ -64,7 +64,7 @@ operator=(const VLASubarrayFilter& other) {
   return *this;
 }
 
-Bool VLASubarrayFilter::passThru(const VLALogicalRecord& record) const {
+bool VLASubarrayFilter::passThru(const VLALogicalRecord& record) const {
 //   cerr << "This record subarray id: |" << record.SDA().subArray()
 //        << "| \trequired subarray id: |" << itsArray;
   if (itsArray == 0 || 
@@ -84,7 +84,7 @@ VLAFilter* VLASubarrayFilter::clone() const {
   return tmpPtr;
 }
 
-Bool VLASubarrayFilter::ok() const {
+bool VLASubarrayFilter::ok() const {
   // The LogIO class is only constructed if an error is detected for
   // performance reasons. Both function static and file static variables
   // where considered and rejected for this purpose.

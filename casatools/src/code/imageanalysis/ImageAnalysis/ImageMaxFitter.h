@@ -31,7 +31,7 @@ public:
 
 	casacore::String getClass() const { const static casacore::String s = "ImageMaxFitter"; return s; }
 
-	casacore::Record fit(casacore::Bool point, casacore::Int width=5, casacore::Bool negfind=false, casacore::Bool list=true) const;
+	casacore::Record fit(bool point, int width=5, bool negfind=false, bool list=true) const;
 
 protected:
 
@@ -43,7 +43,7 @@ protected:
 		return std::vector<casacore::Coordinate::Type>(1, casacore::Coordinate::DIRECTION);
 	}
 
-    inline casacore::Bool _supportsMultipleBeams() const {return true;}
+    inline bool _supportsMultipleBeams() const {return true;}
 
 
 };

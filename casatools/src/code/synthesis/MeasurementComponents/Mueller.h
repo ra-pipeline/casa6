@@ -51,17 +51,17 @@ public:
   
   // Return type id
   inline virtual MuellerType type() const { return Mueller::General; };
-  inline virtual casacore::uInt typesize() const { return 16; };
+  inline virtual unsigned int typesize() const { return 16; };
 
   // Set scalardata_ 
   //  TBD: Handle this better; for now, we need to set this from
   //       an external call so we handle single-corr data properly
   //       when setting non-corr-dep flags
-  inline void setScalarData(casacore::Bool scalardata) const { scalardata_=scalardata; };
+  inline void setScalarData(bool scalardata) const { scalardata_=scalardata; };
   
   // Synchronize with leading element in external array
   inline void sync(casacore::Complex& mat) { m0_=&mat; origin(); };
-  inline void sync(casacore::Complex& mat, casacore::Bool& ok) { m0_=&mat; ok0_=&ok; origin(); };
+  inline void sync(casacore::Complex& mat, bool& ok) { m0_=&mat; ok0_=&ok; origin(); };
   
   // Reset to origin
   inline void origin() {m_=m0_;ok_=ok0_;};
@@ -71,7 +71,7 @@ public:
   inline void operator++(int) { m_+=typesize(); if (ok_) ok_+=typesize();};
 
   // Advance step matrices forward (according to len)
-  inline void advance(const casacore::Int& step) { m_+=(step*typesize()); if (ok_) ok_+=(step*typesize());};
+  inline void advance(const int& step) { m_+=(step*typesize()); if (ok_) ok_+=(step*typesize());};
 
   // Formation from Jones matrix outer product: General version
   virtual void fromJones(const Jones& jones1, const Jones& jones2);
@@ -85,10 +85,10 @@ public:
 
   // In-place multiply onto a VisVector: General version
   virtual void apply(VisVector& v);
-  virtual void apply(VisVector& v, casacore::Bool& vflag);
+  virtual void apply(VisVector& v, bool& vflag);
 
   // Apply only flags according to cal flags
-  virtual void applyFlag(casacore::Bool& vflag);
+  virtual void applyFlag(bool& vflag);
   virtual void flag(VisVector& v);
 
   // Multiply onto a vis VisVector, preserving input (copy then in-place apply)
@@ -104,16 +104,16 @@ protected:
 
   // Pointer to origin
   casacore::Complex *m0_;
-  casacore::Bool *ok0_;
+  bool *ok0_;
 
   // Moving pointer
   casacore::Complex *m_, *mi_;
-  casacore::Bool *ok_, *oki_;
+  bool *ok_, *oki_;
 
   // casacore::Complex unity, zero (for use in invert and similar methods)
   const casacore::Complex cOne_,cZero_;
 
-  mutable casacore::Bool scalardata_;
+  mutable bool scalardata_;
 
 private: 
 
@@ -139,7 +139,7 @@ public:
   
   // Return type id
   inline virtual MuellerType type() const { return Mueller::Diagonal; };
-  inline virtual casacore::uInt typesize() const { return 4; };
+  inline virtual unsigned int typesize() const { return 4; };
 
   // Formation from Jones matrix outer product: optimized Diagonal version
   virtual void fromJones(const Jones& jones1, const Jones& jones2);
@@ -153,11 +153,11 @@ public:
 
   // In-place multiply onto a VisVector: optimized Diagonal version
   virtual void apply(VisVector& v);
-  virtual void apply(VisVector& v, casacore::Bool& vflag);
+  virtual void apply(VisVector& v, bool& vflag);
   using Mueller::apply;
 
   // Apply only flags according to cal flags
-  virtual void applyFlag(casacore::Bool& vflag);
+  virtual void applyFlag(bool& vflag);
   virtual void flag(VisVector& v);
 
 protected:
@@ -184,7 +184,7 @@ public:
   
   // Return type id
   inline virtual MuellerType type() const { return Mueller::Diag2; };
-  inline virtual casacore::uInt typesize() const { return 2; };
+  inline virtual unsigned int typesize() const { return 2; };
 
   // Formation from Jones matrix outer product: optimized Diag2 version
   virtual void fromJones(const Jones& jones1, const Jones& jones2);
@@ -198,11 +198,11 @@ public:
 
   // In-place multiply onto a VisVector: optimized Diag2 version
   virtual void apply(VisVector& v);
-  virtual void apply(VisVector& v, casacore::Bool& vflag);
+  virtual void apply(VisVector& v, bool& vflag);
   using MuellerDiag::apply;
 
   // Apply only flags according to cal flags
-  virtual void applyFlag(casacore::Bool& vflag);
+  virtual void applyFlag(bool& vflag);
   virtual void flag(VisVector& v);
 
 protected:
@@ -230,7 +230,7 @@ public:
 
   // Return type id
   inline virtual MuellerType type() const { return Mueller::Scalar; }
-  inline virtual casacore::uInt typesize() const { return 1; };
+  inline virtual unsigned int typesize() const { return 1; };
 
   // Formation from Jones matrix outer product: optimized Scalar version
   virtual void fromJones(const Jones& jones1, const Jones& jones2);
@@ -244,11 +244,11 @@ public:
 
   // In-place multiply onto a VisVector: optimized Scalar version
   virtual void apply(VisVector& v);
-  virtual void apply(VisVector& v, casacore::Bool& vflag);
+  virtual void apply(VisVector& v, bool& vflag);
   using MuellerDiag::apply;
 
   // Apply only flags according to cal flags
-  virtual void applyFlag(casacore::Bool& vflag);
+  virtual void applyFlag(bool& vflag);
   virtual void flag(VisVector& v);
 
 protected:
@@ -341,7 +341,7 @@ Mueller* createMueller(const Mueller::MuellerType& mtype);
 //Mueller::MuellerType muellerType(const casacore::Int& n);
 
 // Return parameter count according to type
-inline casacore::Int muellerNPar(const Mueller::MuellerType& mtype) {
+inline int muellerNPar(const Mueller::MuellerType& mtype) {
   switch (mtype) {
   case Mueller::General:
     return 16;

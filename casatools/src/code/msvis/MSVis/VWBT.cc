@@ -59,7 +59,7 @@ VWBT::initialize()
 	// Initialize first chunk
 	if (groupRows_p)
 	{
-		Int nRowChunk = visibilityIterator_p->nRowChunk();
+		int nRowChunk = visibilityIterator_p->nRowChunk();
 		visibilityIterator_p->setRowBlocking(nRowChunk);
 	}
 	visibilityIterator_p->origin();
@@ -143,7 +143,7 @@ VWBT::next()
 			// Check if all the rows have to be loaded in a single vis buffer
 			if (groupRows_p)
 			{
-				Int nRowChunk = visibilityIterator_p->nRowChunk();
+				int nRowChunk = visibilityIterator_p->nRowChunk();
 				visibilityIterator_p->setRowBlocking(nRowChunk);
 			}
 			// Initialize sub-chunks (vis buffers)
@@ -158,7 +158,7 @@ VWBT::next()
 }
 
 void
-VWBT::setFlag(Cube<Bool> flagCube)
+VWBT::setFlag(Cube<bool> flagCube)
 {
 	// Wait until prev. flag cube is written
 	while (writing_p)
@@ -170,7 +170,7 @@ VWBT::setFlag(Cube<Bool> flagCube)
 	if (flagCube_p) delete flagCube_p;
 
 	// Prepare next flag cube to be written
-	flagCube_p = new Cube<Bool>(flagCube);
+	flagCube_p = new Cube<bool>(flagCube);
 	writing_p = true;
 
 	return;

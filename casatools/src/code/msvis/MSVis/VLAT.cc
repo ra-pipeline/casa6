@@ -113,7 +113,7 @@ VLAT::alignWriteIterator (SubChunkPair subchunk)
 {
     Assert (subchunk <= readSubchunk_p);
 
-    Bool done = false;
+    bool done = false;
 
     while (subchunk > writeSubchunk_p && ! done){
 
@@ -171,11 +171,11 @@ VLAT::applyModifiers (ROVisibilityIterator * rovi, VisibilityIterator * vi)
 
     roviaModifiers_p.clearAndFree ();
 
-    Block< Vector<Int> > blockNGroup;
-    Block< Vector<Int> > blockStart;
-    Block< Vector<Int> > blockWidth;
-    Block< Vector<Int> > blockIncr;
-    Block< Vector<Int> > blockSpw;
+    Block< Vector<int> > blockNGroup;
+    Block< Vector<int> > blockStart;
+    Block< Vector<int> > blockWidth;
+    Block< Vector<int> > blockIncr;
+    Block< Vector<int> > blockSpw;
 
     rovi->getChannelSelection (blockNGroup, blockStart, blockWidth, blockIncr, blockSpw);
 
@@ -374,8 +374,8 @@ VLAT::fillDatumMiscellanyAfter (VlaDatum * datum)
 
     datum->getVisBuffer()->setNRowChunk (visibilityIterator_p->nRowChunk());
 
-    Vector<Int> nvischan;
-    Vector<Int> spw;
+    Vector<int> nvischan;
+    Vector<int> spw;
 
     visibilityIterator_p->allSelectedSpectralWindows(spw, nvischan);
 
@@ -407,7 +407,7 @@ VLAT::fillDatumMiscellanyBefore (VlaDatum * datum)
 
     fillLsrInfo (datum);
 
-    Vector<Double> lsrFreq, selFreq;
+    Vector<double> lsrFreq, selFreq;
     visibilityIterator_p->getTopoFreqs (lsrFreq, selFreq);
     datum->getVisBuffer()->setTopoFreqs (lsrFreq, selFreq);
 }
@@ -418,13 +418,13 @@ VLAT::fillLsrInfo (VlaDatum * datum)
 {
     MPosition observatoryPositon;
     MDirection phaseCenter;
-    Bool velocitySelection;
+    bool velocitySelection;
 
 
-    Block<Int> channelGroupNumber;
-    Block<Int> channelIncrement;
-    Block<Int> channelStart;
-    Block<Int> channelWidth;
+    Block<int> channelGroupNumber;
+    Block<int> channelIncrement;
+    Block<int> channelStart;
+    Block<int> channelWidth;
 
     visibilityIterator_p->getLsrInfo (channelGroupNumber,
                                       channelIncrement,
@@ -456,7 +456,7 @@ VLAT::handleWrite ()
 {
     // While there is data to write out, write it out.
 
-    Bool done = false;
+    bool done = false;
 
     WriteQueue & writeQueue = interface_p->getWriteQueue ();
 
@@ -494,10 +494,10 @@ VLAT::initialize (const ROVisibilityIterator & rovi)
 
 void
 VLAT::initialize (const Block<MeasurementSet> & mss,
-                  const Block<Int> & sortColumns,
-                  Bool addDefaultSortCols,
-                  Double timeInterval,
-                  Bool writable)
+                  const Block<int> & sortColumns,
+                  bool addDefaultSortCols,
+                  double timeInterval,
+                  bool writable)
 {
     ThrowIf (isStarted(), "VLAT::initialize: thread already started");
 
@@ -513,7 +513,7 @@ VLAT::initialize (const Block<MeasurementSet> & mss,
 
 }
 
-Bool
+bool
 VLAT::isTerminated () const
 {
     return threadTerminated_p;
@@ -546,7 +546,7 @@ VLAT::run ()
 
             sweepVi ();
 
-            Bool startNewSweep = waitForViReset ();
+            bool startNewSweep = waitForViReset ();
 
             if (! startNewSweep){
                 break; // Not resetting so it's time to quit
@@ -702,7 +702,7 @@ VLAT::throwIfSweepTerminated ()
     }
 }
 
-Bool
+bool
 VLAT::waitForViReset()
 {
     UniqueLock uniqueLock (interface_p->getMutex());

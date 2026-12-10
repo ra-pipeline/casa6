@@ -35,7 +35,7 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 extern Applicator applicator;
 
-  CubeMinorCycleAlgorithm::CubeMinorCycleAlgorithm() : myName_p("CubeMinorCycleAlgorithm"), autoMaskOn_p(False),chanFlag_p(0), status_p(False){
+  CubeMinorCycleAlgorithm::CubeMinorCycleAlgorithm() : myName_p("CubeMinorCycleAlgorithm"), autoMaskOn_p(false),chanFlag_p(0), status_p(false){
 	
 }
 CubeMinorCycleAlgorithm::~CubeMinorCycleAlgorithm() {
@@ -99,11 +99,11 @@ void CubeMinorCycleAlgorithm::put() {
 void CubeMinorCycleAlgorithm::task(){
 	LogIO logger(LogOrigin("CubeMinorCycleAlgorithm", "task", WHERE));
 
-	status_p = False;
+	status_p = false;
 	try{
 	 
           SynthesisDeconvolver subDeconv;
-	  Bool writeBackAutomask=True;
+	  bool writeBackAutomask=true;
           subDeconv.setupDeconvolution(decPars_p);
           std::shared_ptr<SIImageStore> subimstor(subImageStore());
           //ImageBeamSet bs=ImageBeamSet::fromRecord(beamsetRec_p);
@@ -115,15 +115,15 @@ void CubeMinorCycleAlgorithm::task(){
 
           // unused
 	  // Float prevPeakRes=prevresrec.asFloat("peakresidual");
-	  Bool doDeconv=True;
+	  bool doDeconv=true;
           if(autoMaskOn_p){
 	    subDeconv.setChanFlag(chanFlag_p);
 	    subDeconv.setRobustStats(statsRec_p);
-	    Int automaskflag=iterBotRec_p.asInt("onlyautomask");
+	    int automaskflag=iterBotRec_p.asInt("onlyautomask");
 	    LogIO os( LogOrigin("SynthesisDeconvolver",automaskflag==1 ? "excuteAutomask" : "executeMinorCycle",WHERE) );
 	    os << "Processing channels in range " << chanRange_p << LogIO::POST;
 	    if(automaskflag==1){
-	      doDeconv=False;
+	      doDeconv=false;
 	      if(iterBotRec_p.isDefined("cycleniter"))
 		 subDeconv.setMinorCycleControl(iterBotRec_p);
 	    }
@@ -167,12 +167,12 @@ void CubeMinorCycleAlgorithm::task(){
 	      }
 	      */
 
-	      writeBackAutomask=True;
+	      writeBackAutomask=true;
 	      //Its better to always write the automask 
 	     
 	    }
 	    else{
-	      writeBackAutomask=False;
+	      writeBackAutomask=false;
 	    }
 	    
           } else {
@@ -183,7 +183,7 @@ void CubeMinorCycleAlgorithm::task(){
 	  if(doDeconv)
 	    returnRec_p=subDeconv.executeCoreMinorCycle(iterBotRec_p);
 	  else
-	    returnRec_p.define("doneautomask", True);
+	    returnRec_p.define("doneautomask", true);
           chanFlag_p.resize();
           chanFlag_p=subDeconv.getChanFlag();
 	  statsRec_p=Record();
@@ -211,21 +211,21 @@ void CubeMinorCycleAlgorithm::task(){
           returnRec_p=Record();
         }
         
-       	status_p = True;
+       	status_p = true;
 }
 String&	CubeMinorCycleAlgorithm::name(){
 	return myName_p;
 }
 
 std::shared_ptr<SIImageStore> CubeMinorCycleAlgorithm::subImageStore(){
-  std::shared_ptr<ImageInterface<Float> >subpsf(nullptr);
-  std::shared_ptr<ImageInterface<Float> >subresid(nullptr);
-  std::shared_ptr<ImageInterface<Float> >submodel(nullptr);
-  std::shared_ptr<ImageInterface<Float> > submask(nullptr);
-  std::shared_ptr<ImageInterface<Float> > subpb(nullptr);
-  std::shared_ptr<ImageInterface<Float> > subposmask(nullptr);
-	Int chanBeg=0;
-	Int chanEnd=0;
+  std::shared_ptr<ImageInterface<float> >subpsf(nullptr);
+  std::shared_ptr<ImageInterface<float> >subresid(nullptr);
+  std::shared_ptr<ImageInterface<float> >submodel(nullptr);
+  std::shared_ptr<ImageInterface<float> > submask(nullptr);
+  std::shared_ptr<ImageInterface<float> > subpb(nullptr);
+  std::shared_ptr<ImageInterface<float> > subposmask(nullptr);
+	int chanBeg=0;
+	int chanEnd=0;
 	chanBeg=chanRange_p[0];
 	chanEnd=chanRange_p[1];
 	casacore::String imageName = decPars_p.imageName;
@@ -235,9 +235,9 @@ std::shared_ptr<SIImageStore> CubeMinorCycleAlgorithm::subImageStore(){
         makeTempImage(subpsf, psfName_p, chanBeg, chanEnd);
         ///Have to lock residual now that deconvolver task now will want to writeback residual
         ///tclean does not need writeback for residual  so it is unnecessary step for now.
-        makeTempImage(subresid, residualName_p, chanBeg, chanEnd, True);
-        makeTempImage(submodel, modelName_p, chanBeg, chanEnd, True);
-        makeTempImage(submask, maskName_p, chanBeg, chanEnd, True);
+        makeTempImage(subresid, residualName_p, chanBeg, chanEnd, true);
+        makeTempImage(submodel, modelName_p, chanBeg, chanEnd, true);
+        makeTempImage(submask, maskName_p, chanBeg, chanEnd, true);
         //       PagedImage<Float> model(modelName_p, TableLock::UserLocking);
         //   submodel.reset(SpectralImageUtil::getChannel(model, chanBeg, chanEnd, true));
         if(!pbName_p.empty()){
@@ -246,9 +246,9 @@ std::shared_ptr<SIImageStore> CubeMinorCycleAlgorithm::subImageStore(){
         if(iterBotRec_p.isDefined("posmaskname") ){
             iterBotRec_p.get("posmaskname", posMaskName_p);
             if(Table::isReadable(posMaskName_p)){
-                makeTempImage(subposmask, posMaskName_p, chanBeg, chanEnd, True);
+                makeTempImage(subposmask, posMaskName_p, chanBeg, chanEnd, true);
                 if(subposmask)
-                  autoMaskOn_p=True;
+                  autoMaskOn_p=true;
               }
           }
 
@@ -257,12 +257,12 @@ std::shared_ptr<SIImageStore> CubeMinorCycleAlgorithm::subImageStore(){
 	//cerr << "subimagestor TYPE" << subimstor->getType() << endl;
 	return subimstor;
 }
-  void CubeMinorCycleAlgorithm::makeTempImage(std::shared_ptr<ImageInterface<Float> >& outptr,  const String& imagename, const Int chanBeg, const Int chanEnd, const Bool writelock){
+  void CubeMinorCycleAlgorithm::makeTempImage(std::shared_ptr<ImageInterface<float> >& outptr,  const String& imagename, const int chanBeg, const int chanEnd, const bool writelock){
     //For testing that locks are placed in the right places use userlocking
-    PagedImage<Float> im(imagename, writelock ? TableLock::UserLocking : TableLock::UserNoReadLocking);
+    PagedImage<float> im(imagename, writelock ? TableLock::UserLocking : TableLock::UserNoReadLocking);
     //PagedImage<Float> im(imagename, writelock ? TableLock::AutoLocking : TableLock::AutoNoReadLocking);
     
-    SubImage<Float> *tmpptr=nullptr;
+    SubImage<float> *tmpptr=nullptr;
     //LatticeLocker lockread (im, FileLocker::Read);
     //if(writelock)
     //  im.lock(FileLocker::Write, 1000);
@@ -289,7 +289,7 @@ std::shared_ptr<SIImageStore> CubeMinorCycleAlgorithm::subImageStore(){
       ////TESTOO
       else
       */
-      outptr.reset(new TempImage<Float>(tshape, tmpptr->coordinates()));
+      outptr.reset(new TempImage<float>(tshape, tmpptr->coordinates()));
 	
       
       if(writelock){
@@ -320,10 +320,10 @@ std::shared_ptr<SIImageStore> CubeMinorCycleAlgorithm::subImageStore(){
     
     im.unlock();
   }
- void CubeMinorCycleAlgorithm::writeBackToFullImage(const String imagename, const Int chanBeg, const Int chanEnd, std::shared_ptr<ImageInterface<Float> > subimptr){
-   PagedImage<Float> im(imagename, TableLock::UserLocking);
+ void CubeMinorCycleAlgorithm::writeBackToFullImage(const String imagename, const int chanBeg, const int chanEnd, std::shared_ptr<ImageInterface<float> > subimptr){
+   PagedImage<float> im(imagename, TableLock::UserLocking);
    //PagedImage<Float> im(imagename, TableLock::AutoLocking);
-    SubImage<Float> *tmpptr=nullptr; 
+    SubImage<float> *tmpptr=nullptr; 
     tmpptr=SpectralImageUtil::getChannel(im, chanBeg, chanEnd, true);
     {
     
@@ -347,11 +347,11 @@ void CubeMinorCycleAlgorithm::reset(){
   returnRec_p=Record();
   beamsetRec_p=Record();
   //psfSidelobeLevel_p;
-  autoMaskOn_p=False;
+  autoMaskOn_p=false;
   chanFlag_p.resize();
   statsRec_p=Record();
   chanFlagRec_p=Record();
-  status_p=False;
+  status_p=false;
                 
 	
 	

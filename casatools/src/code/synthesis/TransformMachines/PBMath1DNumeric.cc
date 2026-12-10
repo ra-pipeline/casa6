@@ -39,11 +39,11 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-PBMath1DNumeric::PBMath1DNumeric(const Vector<Float>& numericArray,
+PBMath1DNumeric::PBMath1DNumeric(const Vector<float>& numericArray,
 				 Quantity maxRad, Quantity refFreq, 
-				 Bool isThisVP,
+				 bool isThisVP,
 				 BeamSquint squint,
-				 Bool useSymmetricBeam) :
+				 bool useSymmetricBeam) :
   PBMath1D(maxRad, refFreq, isThisVP, squint, useSymmetricBeam),
   numericArray_p(numericArray)
 {
@@ -79,20 +79,20 @@ void PBMath1DNumeric::fillPBArray()
 {
 
   LogIO os(LogOrigin("PBMath1DNumeric", "fillPBArray"));
-  Int nSamples=10000;
+  int nSamples=10000;
   vp_p.resize(nSamples);
-  Vector<Float> vp_temp(2*nSamples); 
+  Vector<float> vp_temp(2*nSamples); 
 
-  inverseIncrementRadius_p=Double(nSamples-1)/maximumRadius_p.getValue("'");
+  inverseIncrementRadius_p=double(nSamples-1)/maximumRadius_p.getValue("'");
 
   // Sinc interpolation to fill up vp_p from numericArray_p:
   {
 
 
-    Vector<Float> beam2(2*(numericArray_p.nelements()-1));
+    Vector<float> beam2(2*(numericArray_p.nelements()-1));
     beam2 = 0.0;
-    uInt n2 = beam2.nelements();
-    uInt i;
+    unsigned int n2 = beam2.nelements();
+    unsigned int i;
     for (i=0; i<numericArray_p.nelements()-1;i++) {
       beam2(n2/2+i) = numericArray_p(i);
       beam2(n2/2-i) = numericArray_p(i);
@@ -102,7 +102,7 @@ void PBMath1DNumeric::fillPBArray()
     Vector<Complex> fft2;
 
 
-    FFTServer<Float, Complex> server(IPosition(1, beam2.nelements()));
+    FFTServer<float, Complex> server(IPosition(1, beam2.nelements()));
     server.fft0(fft2, beam2);
     
     // Now 0-pad fft2
@@ -119,8 +119,8 @@ void PBMath1DNumeric::fillPBArray()
     // and FT back into vp_temp
     server.fft0(vp_temp, fft2pad);
 
-    uInt j;
-    Float taper;
+    unsigned int j;
+    float taper;
     for (i=vp_temp.nelements()/2,j=0; i< vp_temp.nelements();i++,j++) {
       taper = vp_temp(i)/vp_temp(vp_temp.nelements()/2);
       if (isThisVP_p) {
@@ -145,20 +145,20 @@ void PBMath1DNumeric::fillPBArray()
 
 
 void
-PBMath1DNumeric::summary(Int nValues)
+PBMath1DNumeric::summary(int nValues)
 {
   PBMath1D::summary(nValues);
    LogIO os(LogOrigin("PBMath1DNumeric", "summary"));
-   for (uInt i=0; i <  numericArray_p.nelements(); i++) {
+   for (unsigned int i=0; i <  numericArray_p.nelements(); i++) {
      os << "Numeric values: " << i << "   " << numericArray_p(i) <<  LogIO::POST;
    }
 };
 
-  Int PBMath1DNumeric::support (const CoordinateSystem& cs){
+  int PBMath1DNumeric::support (const CoordinateSystem& cs){
 
-    Int value=PBMath1D::support(cs);
+    int value=PBMath1D::support(cs);
     //As the maxRadius is determines where the numeric value stop...the support should be a bit larger
-    value=Int(Double(value)*0.55)*2;
+    value=int(double(value)*0.55)*2;
     return value;
 
 

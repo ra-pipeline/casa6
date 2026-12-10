@@ -112,7 +112,7 @@ public:
   // Construct this object to read data from the specified VLA logical
   // record. The antenna data area that will be used begins at the specified
   // number of bytes from the beginning of the record.
-  VLAADA(casacore::ByteSource& record, casacore::uInt offset);
+  VLAADA(casacore::ByteSource& record, unsigned int offset);
 
   // The destructor is trivial.
   ~VLAADA();
@@ -126,19 +126,19 @@ public:
   // Re-initialise this object so that it now reads data from the given VLA
   // logical record.  The antenna data area that will be used begins at the
   // specified number of bytes from the beginning of the record.
-  void attach(casacore::ByteSource& record, casacore::uInt offset);
+  void attach(casacore::ByteSource& record, unsigned int offset);
   
   // return the antenna name. This is a string version of the antenna id n is a
   // one or two digit number that contains the antenna identifier (see below).
-  casacore::String antName(casacore::Bool newStyle=true) const;
+  casacore::String antName(bool newStyle=true) const;
 
   // returns the antenna Id. This is a number which stays with the "steel" and
   // gets moved to new locations. It is not the pad number. It is between 1
   // and 28 inclusive.
-  casacore::uInt antId() const;
+  unsigned int antId() const;
 
   // Front end Temp...gives a clue if antenna is EVLA
-  casacore::Float frontEndTemp(VLAEnum::IF which) const;
+  float frontEndTemp(VLAEnum::IF which) const;
   // return the pad name that this antenna is currently located on. This is
   // obtained by knowing where the pads are and looking at the bx position of
   // the antenna (the bx position in the logical record has to be within half a
@@ -149,42 +149,42 @@ public:
 
   // return the u coordinate in meters of this antenna at the centre of the
   // integration. 
-  casacore::Double u() const;
+  double u() const;
 
   // return the v coordinate in meters of this antenna at the centre of the
   // integration. 
-  casacore::Double v() const;
+  double v() const;
 
   // return the w coordinate in meters of this antenna at the centre of the
   // integration. 
-  casacore::Double w() const;
+  double w() const;
 
   // return the Bx position in meters of this antenna, from the centre of the
   // Array.
-  casacore::Double bx() const;
+  double bx() const;
 
   // return the By position in meters of this antenna, from the centre of the
   // Array.
-  casacore::Double by() const;
+  double by() const;
 
   // return the Bz position in meters of this antenna, from the centre of the
   // Array.
-  casacore::Double bz() const;
+  double bz() const;
 
   // return the bx, by, bz positions in meters of this antenna, from the centre
   // of the Array.
-  casacore::Vector<casacore::Double> pos() const;
+  casacore::Vector<double> pos() const;
 
   // return the IF status. The status indicates how bad the data probably is
   // for the specified if and the current antenna. Values of zero indicate the
   // IF is OK, 1 is a warning, 2 means not so good, and bigger numbers, up to
   // 15 mean the IF is successively worse.
-  casacore::uInt ifStatus(VLAEnum::IF which) const;
+  unsigned int ifStatus(VLAEnum::IF which) const;
 
   // returns the nominal sensitivity of the specified IF. These numbers are
   // multiplied by the raw correlaton co-efficients to produce the numbers in
   // the correlation data area.
-  casacore::Float nominalSensitivity(VLAEnum::IF which) const;
+  float nominalSensitivity(VLAEnum::IF which) const;
 
   // return the IF polarisation. Normally at the VLA IF's A & B measure
   // right-hand-circular polarisation, and IF's C & D measure
@@ -194,20 +194,20 @@ public:
 
   // Has the nominal sensitivity amplitude scaling been applied?
   //  (auto-true prior to revision 25 [exclusive])
-  casacore::Bool nomSensApplied(VLAEnum::IF which, const casacore::uInt rev) const;
+  bool nomSensApplied(VLAEnum::IF which, const unsigned int rev) const;
 
   // Identifies which array an antennn belongs to: VLA, EVLA, or VLBA
   casacore::String arrayName() const;
 
   // casacore::Function which checks the internal data of this class for consistant
   // values. Returns true if everything is fine otherwise returns false.
-  casacore::Bool ok() const;
+  bool ok() const;
 
 private:
   //# Contains a VLA logical record
   mutable casacore::ByteSource itsRecord;
   //# the offset to the start of this ADA in the record. An offset of zero
   //# means this ADA is not used in this record.
-  casacore::uInt itsOffset;
+  unsigned int itsOffset;
 };
 #endif

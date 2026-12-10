@@ -61,31 +61,31 @@ class CalPatchKey
 public:
   CalPatchKey(casacore::IPosition keyids);
   virtual ~CalPatchKey() {};
-  virtual casacore::Bool operator<(const CalPatchKey& other) const;
+  virtual bool operator<(const CalPatchKey& other) const;
   virtual casacore::String print() const =0;
 private:
-  casacore::Vector<casacore::Int> cpk_;
+  casacore::Vector<int> cpk_;
 };
 
 class MSCalPatchKey : virtual public CalPatchKey
 {
 public:
-  MSCalPatchKey(casacore::Int obs,casacore::Int scan,casacore::Int fld,casacore::Int ent,casacore::Int spw,casacore::Int ant=-1);
+  MSCalPatchKey(int obs,int scan,int fld,int ent,int spw,int ant=-1);
   virtual ~MSCalPatchKey(){};
   virtual casacore::String print() const;
 private:
-  casacore::Int obs_,scan_,fld_,ent_,spw_,ant_;
+  int obs_,scan_,fld_,ent_,spw_,ant_;
 };
 
 
 class CTCalPatchKey : virtual public CalPatchKey
 {
 public:
-  CTCalPatchKey(casacore::Int clsl,casacore::Int obs,casacore::Int scan,casacore::Int fld,casacore::Int spw,casacore::Int ant=-1);
+  CTCalPatchKey(int clsl,int obs,int scan,int fld,int spw,int ant=-1);
   virtual ~CTCalPatchKey(){};
   virtual casacore::String print() const;
 private:
-  casacore::Int clsl_,obs_,scan_,fld_,spw_,ant_;
+  int clsl_,obs_,scan_,fld_,spw_,ant_;
 };
 
 // A base class for calmaps
@@ -97,7 +97,7 @@ public:
   CalMap();
 
   // Construct from a Vector
-  CalMap(const casacore::Vector<casacore::Int>& calmap);  
+  CalMap(const casacore::Vector<int>& calmap);  
 
   // Construct from a casacore::Record (int:int; TBD: need an casacore::MS to parse strings)
   //  CalMap(const casacore::Record calmap):
@@ -109,20 +109,20 @@ public:
   // TBD
 
   // Index method returns the ct id mapped to the specified msid
-  casacore::Int operator()(casacore::Int msid) const; // ,const casacore::Vector<casacore::Int> availids=casacore::Vector<casacore::Int>()) const;
+  int operator()(int msid) const; // ,const casacore::Vector<casacore::Int> availids=casacore::Vector<casacore::Int>()) const;
 
   // Return the ctids required for a set a msids (from among those available)
   //  TBD: what to do if nominally required ctid is UNavailable (return only the avail ones?)
-  casacore::Vector<casacore::Int> ctids(const casacore::Vector<casacore::Int>& msids) const;//   const casacore::Vector<casacore::Int> availctids=casacore::Vector<casacore::Int>(0)) const;
+  casacore::Vector<int> ctids(const casacore::Vector<int>& msids) const;//   const casacore::Vector<casacore::Int> availctids=casacore::Vector<casacore::Int>(0)) const;
 
   // Return the msids that will be satisfied by a specific ctid
-  casacore::Vector<casacore::Int> msids(casacore::Int ctid,const casacore::Vector<casacore::Int>& superset=casacore::Vector<casacore::Int>()) const;
+  casacore::Vector<int> msids(int ctid,const casacore::Vector<int>& superset=casacore::Vector<int>()) const;
 
   // Return the verbatim (casacore::Vector) map
-  casacore::Vector<casacore::Int> vmap() const { return vcalmap_; };
+  casacore::Vector<int> vmap() const { return vcalmap_; };
 
 protected:
-  casacore::Vector<casacore::Int> vcalmap_;  // simple
+  casacore::Vector<int> vcalmap_;  // simple
   //casacore::Matrix<casacore::Int> mcalmap_;  // per-id prioritized, e.g., 'nearest'
 };
 
@@ -134,7 +134,7 @@ public:
   FieldCalMap();
 
   // Construct from casacore::Vector<casacore::Int> (override CalMap)
-  FieldCalMap(const casacore::Vector<casacore::Int>& calmap);
+  FieldCalMap(const casacore::Vector<int>& calmap);
 
   // Algorithmic ctor that uses casacore::MS and CT meta info
   FieldCalMap(const casacore::String fieldcalmap, const casacore::MeasurementSet& ms, const NewCalTable& ct);
@@ -196,11 +196,11 @@ class CalLibSlice
 public:
   CalLibSlice(casacore::String obs, casacore::String scan, casacore::String fld, casacore::String ent, casacore::String spw,
 	      casacore::String tinterp,casacore::String finterp,
-	      casacore::Vector<casacore::Int> obsmap=casacore::Vector<casacore::Int>(1,-1), 
-	      casacore::Vector<casacore::Int> scanmap=casacore::Vector<casacore::Int>(1,-1), 
-	      casacore::Vector<casacore::Int> fldmap=casacore::Vector<casacore::Int>(1,-1), 
-	      casacore::Vector<casacore::Int> spwmap=casacore::Vector<casacore::Int>(1,-1), 
-	      casacore::Vector<casacore::Int> antmap=casacore::Vector<casacore::Int>(1,-1));
+	      casacore::Vector<int> obsmap=casacore::Vector<int>(1,-1), 
+	      casacore::Vector<int> scanmap=casacore::Vector<int>(1,-1), 
+	      casacore::Vector<int> fldmap=casacore::Vector<int>(1,-1), 
+	      casacore::Vector<int> spwmap=casacore::Vector<int>(1,-1), 
+	      casacore::Vector<int> antmap=casacore::Vector<int>(1,-1));
   CalLibSlice(const casacore::Record& clslice,
 	      const casacore::MeasurementSet& ms=casacore::MeasurementSet(),
 	      const NewCalTable& ct=NewCalTable());
@@ -211,7 +211,7 @@ public:
   CalMap obsmap, scanmap, fldmap, spwmap, antmap;
 
   // validation
-  static casacore::Bool validateCLS(const casacore::Record& clslice);
+  static bool validateCLS(const casacore::Record& clslice);
 
   // Extract as a record
   casacore::Record asRecord();
@@ -231,17 +231,17 @@ public:
 
   CLPPResult();
   CLPPResult(const casacore::IPosition& shape);
-  CLPPResult(casacore::uInt nPar,casacore::uInt nFPar,casacore::uInt nChan,casacore::uInt nelem);
+  CLPPResult(unsigned int nPar,unsigned int nFPar,unsigned int nChan,unsigned int nelem);
   CLPPResult& operator=(const CLPPResult& other); // avoids deep casacore::Array copies
 
-  void resize(casacore::uInt nPar,casacore::uInt nFPar,casacore::uInt nChan,casacore::uInt nelem);
+  void resize(unsigned int nPar,unsigned int nFPar,unsigned int nChan,unsigned int nelem);
 
-  casacore::Matrix<casacore::Float> operator()(casacore::Int ielem) { return result_.xyPlane(ielem); };
-  casacore::Matrix<casacore::Float> result(casacore::Int ielem) { return result_.xyPlane(ielem); };
-  casacore::Matrix<casacore::Bool> resultFlag(casacore::Int ielem) { return resultFlag_.xyPlane(ielem); };
+  casacore::Matrix<float> operator()(int ielem) { return result_.xyPlane(ielem); };
+  casacore::Matrix<float> result(int ielem) { return result_.xyPlane(ielem); };
+  casacore::Matrix<bool> resultFlag(int ielem) { return resultFlag_.xyPlane(ielem); };
 
-  casacore::Cube<casacore::Float> result_;
-  casacore::Cube<casacore::Bool> resultFlag_;
+  casacore::Cube<float> result_;
+  casacore::Cube<bool> resultFlag_;
 
   //private:
 
@@ -260,7 +260,7 @@ public:
   CLPatchPanel(const casacore::String& ctname,
 	       const casacore::Record& callib,
 	       VisCalEnum::MatrixType mtype,
-	       casacore::Int nPar,
+	       int nPar,
 	       const CTTIFactoryPtr cttifactoryptr=&CTTimeInterp1::factory);
 
    // From caltable name and (selected) casacore::MS 
@@ -268,55 +268,55 @@ public:
 	       const casacore::MeasurementSet& ms,
 	       const casacore::Record& callib,
 	       VisCalEnum::MatrixType mtype,
-	       casacore::Int nPar,
+	       int nPar,
 	       const CTTIFactoryPtr cttifactoryptr=&CTTimeInterp1::factory);
   // Destructor
   virtual ~CLPatchPanel();
 
   // Is specific calibration explicitly available for a obs,fld,intent,spw,ant combination?
-  casacore::Bool calAvailable(casacore::Int obs, casacore::Int scan,
-			      casacore::Int fld, casacore::Int ent, 
-			      casacore::Int spw, casacore::Int ant=-1);
+  bool calAvailable(int obs, int scan,
+			      int fld, int ent, 
+			      int spw, int ant=-1);
   // Are specified indices OK for this CL (i.e., not explicitly marked as expected but absent)
   //  Will be calibrated if calAvailable=true, will be ignored if calAvailable()=false
-  casacore::Bool MSIndicesOK(casacore::Int obs, casacore::Int scan,
-			     casacore::Int fld, casacore::Int ent, 
-			     casacore::Int spw, casacore::Int ant=-1);
+  bool MSIndicesOK(int obs, int scan,
+			     int fld, int ent, 
+			     int spw, int ant=-1);
 
   // Interpolate, given input obs, field, intent, spw, timestamp, & (optionally) freq 
   //    returns T if new result (anywhere,anyhow)
   //  For casacore::Complex params (calls casacore::Float version)
-  casacore::Bool interpolate(casacore::Cube<casacore::Complex>& resultC, casacore::Cube<casacore::Bool>& resFlag,
-		   casacore::Int obs, casacore::Int scan, casacore::Int fld, casacore::Int ent, casacore::Int spw, 
-		   casacore::Double time, casacore::Double freq=-1.0);
+  bool interpolate(casacore::Cube<casacore::Complex>& resultC, casacore::Cube<bool>& resFlag,
+		   int obs, int scan, int fld, int ent, int spw, 
+		   double time, double freq=-1.0);
   //  For casacore::Float params
-  casacore::Bool interpolate(casacore::Cube<casacore::Float>& resultR, casacore::Cube<casacore::Bool>& resFlag,
-		   casacore::Int obs, casacore::Int scan, casacore::Int fld, casacore::Int ent, casacore::Int spw, 
-		   casacore::Double time, casacore::Double freq=-1.0);
+  bool interpolate(casacore::Cube<float>& resultR, casacore::Cube<bool>& resFlag,
+		   int obs, int scan, int fld, int ent, int spw, 
+		   double time, double freq=-1.0);
 
   // Interpolate, given input obs, field, intent, spw, timestamp, & freq list
   //   This is for freqdep interpolation context
   //    returns T if new result (anywhere,anyhow)
   //  For casacore::Complex params (calls casacore::Float version)
-  casacore::Bool interpolate(casacore::Cube<casacore::Complex>& resultC, casacore::Cube<casacore::Bool>& resFlag,
-		   casacore::Int obs, casacore::Int scan, casacore::Int fld, casacore::Int ent, casacore::Int spw, 
-		   casacore::Double time, const casacore::Vector<casacore::Double>& freq);
+  bool interpolate(casacore::Cube<casacore::Complex>& resultC, casacore::Cube<bool>& resFlag,
+		   int obs, int scan, int fld, int ent, int spw, 
+		   double time, const casacore::Vector<double>& freq);
   //  For casacore::Float params
-  casacore::Bool interpolate(casacore::Cube<casacore::Float>& resultR, casacore::Cube<casacore::Bool>& resFlag,
-		   casacore::Int obs, casacore::Int scan, casacore::Int fld, casacore::Int ent, casacore::Int spw, 
-		   casacore::Double time, const casacore::Vector<casacore::Double>& freq);
+  bool interpolate(casacore::Cube<float>& resultR, casacore::Cube<bool>& resFlag,
+		   int obs, int scan, int fld, int ent, int spw, 
+		   double time, const casacore::Vector<double>& freq);
 
   // Const access to various state
   // TBD
 
-  casacore::Bool getTresult(casacore::Cube<casacore::Float>& resultR, casacore::Cube<casacore::Bool>& resFlag,
-			    casacore::Int obs, casacore::Int scan, casacore::Int fld,
-			    casacore::Int ent, casacore::Int spw);
+  bool getTresult(casacore::Cube<float>& resultR, casacore::Cube<bool>& resFlag,
+			    int obs, int scan, int fld,
+			    int ent, int spw);
 
   // Access to CalTable's freq info
-  casacore::Int nCTSpw() {return nCTSpw_;};
-  const casacore::Vector<casacore::Double>& freqIn(casacore::Int spw)  {return freqIn_[spw]; }; // per spw
-  const casacore::Vector<casacore::Double>& refFreqIn() { return refFreqIn_; };  // indexed by spw
+  int nCTSpw() {return nCTSpw_;};
+  const casacore::Vector<double>& freqIn(int spw)  {return freqIn_[spw]; }; // per spw
+  const casacore::Vector<double>& refFreqIn() { return refFreqIn_; };  // indexed by spw
 
   // Report state
   void listmappings();
@@ -348,36 +348,36 @@ private:
 		  const casacore::String& spw, const casacore::String& ant1);
 
   // Extract unique indices from caltables
-  casacore::Vector<casacore::Int> getCLuniqueObsIds(NewCalTable& ct) {return getCLuniqueIds(ct,"obs"); };
-  casacore::Vector<casacore::Int> getCLuniqueScanIds(NewCalTable& ct) {return getCLuniqueIds(ct,"scan"); };
-  casacore::Vector<casacore::Int> getCLuniqueFldIds(NewCalTable& ct) {return getCLuniqueIds(ct,"fld"); };
-  casacore::Vector<casacore::Int> getCLuniqueSpwIds(NewCalTable& ct) {return getCLuniqueIds(ct,"spw"); };
-  casacore::Vector<casacore::Int> getCLuniqueIds(NewCalTable& ct, casacore::String vcol);
+  casacore::Vector<int> getCLuniqueObsIds(NewCalTable& ct) {return getCLuniqueIds(ct,"obs"); };
+  casacore::Vector<int> getCLuniqueScanIds(NewCalTable& ct) {return getCLuniqueIds(ct,"scan"); };
+  casacore::Vector<int> getCLuniqueFldIds(NewCalTable& ct) {return getCLuniqueIds(ct,"fld"); };
+  casacore::Vector<int> getCLuniqueSpwIds(NewCalTable& ct) {return getCLuniqueIds(ct,"spw"); };
+  casacore::Vector<int> getCLuniqueIds(NewCalTable& ct, casacore::String vcol);
 
   // Extract unique indices (net selected) from MS
-  casacore::Vector<casacore::Int> getMSuniqueIds(casacore::MeasurementSet& ms, casacore::String vcol);
+  casacore::Vector<int> getMSuniqueIds(casacore::MeasurementSet& ms, casacore::String vcol);
   
   // Set generic antenna/baseline map
   //  void setElemMap();
 
   // Resample in frequency
-  void resampleInFreq(casacore::Matrix<casacore::Float>& fres,casacore::Matrix<casacore::Bool>& fflg,const casacore::Vector<casacore::Double>& fout,
-		      casacore::Matrix<casacore::Float>& tres,casacore::Matrix<casacore::Bool>& tflg,const casacore::Vector<casacore::Double>& fin,
+  void resampleInFreq(casacore::Matrix<float>& fres,casacore::Matrix<bool>& fflg,const casacore::Vector<double>& fout,
+		      casacore::Matrix<float>& tres,casacore::Matrix<bool>& tflg,const casacore::Vector<double>& fin,
 		      casacore::String finterp);
-  void resampleFlagsInFreq(casacore::Vector<casacore::Bool>& flgout,const casacore::Vector<casacore::Double>& fout,
-                           casacore::Vector<casacore::Bool>& flgin,const casacore::Vector<casacore::Double>& fin,
+  void resampleFlagsInFreq(casacore::Vector<bool>& flgout,const casacore::Vector<double>& fout,
+                           casacore::Vector<bool>& flgin,const casacore::Vector<double>& fin,
 			   casacore::String finterp);
 
   // Baseline index from antenna indices: (assumes a1<=a2 !!)
   //  inline casacore::Int blnidx(const casacore::Int& a1, const casacore::Int& a2, const casacore::Int& nAnt) { return  a1*nAnt-a1*(a1+1)/2+a2; };
 
   // Translate freq axis interpolation string
-  casacore::InterpolateArray1D<casacore::Double,casacore::Float>::InterpolationMethod ftype(casacore::String& strtype);
+  casacore::InterpolateArray1D<double,float>::InterpolationMethod ftype(casacore::String& strtype);
 
 
-  void recordBadMSIndices(const casacore::Vector<casacore::Int>& obs, const casacore::Vector<casacore::Int>& scan,
-			  const casacore::Vector<casacore::Int>& fld, const casacore::Vector<casacore::Int>& ent,
-			  const casacore::Vector<casacore::Int>& spw);
+  void recordBadMSIndices(const casacore::Vector<int>& obs, const casacore::Vector<int>& scan,
+			  const casacore::Vector<int>& fld, const casacore::Vector<int>& ent,
+			  const casacore::Vector<int>& spw);
 
 
   // PRIVATE DATA:
@@ -392,25 +392,25 @@ private:
   VisCalEnum::MatrixType mtype_;
 
   // Are parameters fundamentally complex?
-  casacore::Bool isCmplx_;
+  bool isCmplx_;
 
   // The number of (casacore::Float) parameters (per-chan, per-element)
-  casacore::Int nPar_, nFPar_;
+  int nPar_, nFPar_;
 
   //  casacore::InterpolateArray1D<casacore::Double,casacore::Float>::InterpolationMethod ia1dmethod_;
 
   // CalTable freq axis info
-  casacore::Vector<casacore::Int> nChanIn_;
-  casacore::Vector<casacore::Vector<casacore::Double> > freqIn_;
-  casacore::Vector<casacore::Double> refFreqIn_;
+  casacore::Vector<int> nChanIn_;
+  casacore::Vector<casacore::Vector<double> > freqIn_;
+  casacore::Vector<double> refFreqIn_;
 
   // Obs, Field, Spw, Ant _output_ (casacore::MS) sizes 
   //   calibration required for up to this many
-  casacore::Int nMSObs_, nMSFld_, nMSSpw_, nMSAnt_, nMSElem_;
+  int nMSObs_, nMSFld_, nMSSpw_, nMSAnt_, nMSElem_;
 
   // Obs, Field, Spw, Ant _input_ (CalTable) sizes
   //  patch panels should not violate these (point to larger indices)
-  casacore::Int nCTObs_, nCTFld_, nCTSpw_, nCTAnt_, nCTElem_;
+  int nCTObs_, nCTFld_, nCTSpw_, nCTAnt_, nCTElem_;
 
   // Maps
   std::map<CTCalPatchKey,CLPPResult> clTres_;
@@ -421,7 +421,7 @@ private:
   std::map<MSCalPatchKey,CLPPResult> msTres_,msFres_;
   std::map<MSCalPatchKey,casacore::String> msciname_;
   std::map<MSCalPatchKey,casacore::String> badmsciname_;
-  std::map<MSCalPatchKey,casacore::Int> ctspw_;
+  std::map<MSCalPatchKey,int> ctspw_;
   std::map<MSCalPatchKey,casacore::String> finterp_;
   std::map<MSCalPatchKey,CTTimeInterp1*> msci_;
 
@@ -430,14 +430,14 @@ private:
   std::map<MSCalPatchKey,casacore::String> passcal_;
 
   // Keep track of last cal result address (per spw)
-  casacore::Vector<casacore::Float*> lastresadd_;  // [nMSspw_]
+  casacore::Vector<float*> lastresadd_;  // [nMSspw_]
 
   // Control conjugation of baseline-based solutions when mapping requires
   //  casacore::Vector<casacore::Bool> conjTab_;
 
 
-  casacore::Cube<casacore::Float> result_;
-  casacore::Cube<casacore::Bool> resFlag_;
+  casacore::Cube<float> result_;
+  casacore::Cube<bool> resFlag_;
 
   casacore::LogIO logsink_;
 

@@ -136,9 +136,9 @@ public:
   };
 
   // Useful constructor
-  PBMathInterface(casacore::Bool isThisVP,
+  PBMathInterface(bool isThisVP,
 		  BeamSquint squint, 
-		  casacore::Bool useSymmetricBeam);
+		  bool useSymmetricBeam);
 
   // virtual destructor
   virtual ~PBMathInterface() = 0;
@@ -151,35 +151,35 @@ public:
 				   const casacore::MDirection& sp,
 				   const casacore::Quantity parAngle = casacore::Quantity(0.0,"deg"),
 				   const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-				   casacore::Bool inverse = false,
-				   casacore::Bool conjugate = false,
-				   casacore::Float cutoff = 0.01,
-				   casacore::Bool forward=true);
+				   bool inverse = false,
+				   bool conjugate = false,
+				   float cutoff = 0.01,
+				   bool forward=true);
 
   casacore::ImageInterface<casacore::Complex>& applyPB(const casacore::ImageInterface<casacore::Complex>& in,
 				   casacore::ImageInterface<casacore::Complex>& out,
 				   const casacore::MDirection& sp,
 				   const casacore::Quantity parAngle = casacore::Quantity(0.0,"deg"),
 				   const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-				   casacore::Bool inverse = false,
-				   casacore::Float cutoff = 0.01,
-				   casacore::Bool forward=true);
+				   bool inverse = false,
+				   float cutoff = 0.01,
+				   bool forward=true);
 
-  casacore::ImageInterface<casacore::Float>& applyPB(const casacore::ImageInterface<casacore::Float>& in,
-				   casacore::ImageInterface<casacore::Float>& out,
+  casacore::ImageInterface<float>& applyPB(const casacore::ImageInterface<float>& in,
+				   casacore::ImageInterface<float>& out,
 				   const casacore::MDirection& sp,
 				   const casacore::Quantity parAngle = casacore::Quantity(0.0,"deg"),
 				   const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-				   casacore::Float cutoff = 0.01);
+				   float cutoff = 0.01);
 
   // This has a very specialized role (in SkyEquation) and should
   // not be used elsewhere
-  casacore::ImageInterface<casacore::Float>& applyPB2(const casacore::ImageInterface<casacore::Float>& in,
-				  casacore::ImageInterface<casacore::Float>& out,
+  casacore::ImageInterface<float>& applyPB2(const casacore::ImageInterface<float>& in,
+				  casacore::ImageInterface<float>& out,
 				  const casacore::MDirection& sp,
 				  const casacore::Quantity parAngle = casacore::Quantity(0.0,"deg"),
 				  const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-				  casacore::Float cutoff=0.01);
+				  float cutoff=0.01);
   // </group>
   
   // Apply Jones matrix to a sky component (and adjoint)
@@ -190,19 +190,19 @@ public:
 			const casacore::Quantity frequency,
 			const casacore::Quantity parAngle = casacore::Quantity(0.0,"deg"),
 			const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-			casacore::Bool inverse = false,
-			casacore::Bool conjugate = false,
-			casacore::Float cutoff = 0.01,
-			casacore::Bool forward = true);
+			bool inverse = false,
+			bool conjugate = false,
+			float cutoff = 0.01,
+			bool forward = true);
   SkyComponent& applyPB(SkyComponent& in,
 			SkyComponent& out,
 			const casacore::MDirection& sp,
 			const casacore::Quantity frequency,
 			const casacore::Quantity parAngle = casacore::Quantity(0.0,"deg"),
 			const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-			casacore::Bool inverse = false,
-			casacore::Float cutoff = 0.01,
-			casacore::Bool forward = true);
+			bool inverse = false,
+			float cutoff = 0.01,
+			bool forward = true);
   SkyComponent& applyPB2(SkyComponent& in,
 			 SkyComponent& out,
 			 const casacore::MDirection& sp,
@@ -222,10 +222,10 @@ public:
 
   // Fit an azimuthally symmetric beam to the squinted or otherwise 2-D beam
   // for casacore::Stokes I?
-  virtual void setUseSymmetric(casacore::Bool useSym=true) { useSymmetricBeam_p = useSym; }
+  virtual void setUseSymmetric(bool useSym=true) { useSymmetricBeam_p = useSym; }
 
   // Get value of useSymmetric
-  virtual casacore::Bool getUseSymmetric() { return useSymmetricBeam_p; }
+  virtual bool getUseSymmetric() { return useSymmetricBeam_p; }
 
   // Get the casacore::ImageRegion of the primary beam on an Image for a given pointing
   // Note: casacore::ImageRegion is not necesarily constrained to lie within the
@@ -237,22 +237,22 @@ public:
   // Potential problem: this casacore::ImageRegion includes all casacore::Stokes and Frequency Channels
   // present in the input image.
   virtual casacore::ImageRegion*  extent (const casacore::ImageInterface<casacore::Complex>& im, const casacore::MDirection& pointing,
-				const casacore::Int row, const casacore::Float fPad,  const casacore::Int iChan,  
+				const int row, const float fPad,  const int iChan,  
 				const SkyJones::SizeType) = 0;
-  virtual casacore::ImageRegion*  extent (const casacore::ImageInterface<casacore::Float>& im, const casacore::MDirection& pointing,
-				const casacore::Int row, const casacore::Float fPad,  const casacore::Int iChan,  
+  virtual casacore::ImageRegion*  extent (const casacore::ImageInterface<float>& im, const casacore::MDirection& pointing,
+				const int row, const float fPad,  const int iChan,  
 				const SkyJones::SizeType) = 0;
 
 
 
-  virtual casacore::Int support (const casacore::CoordinateSystem& cs)=0;
+  virtual int support (const casacore::CoordinateSystem& cs)=0;
 
   // Summarize the Voltage Pattern;
   // For PBMath1D, list nValues worth of the PB array
-  virtual void summary(casacore::Int nValues=0);
+  virtual void summary(int nValues=0);
 
   // Is state of PBMath object OK?
-  virtual casacore::Bool ok()=0;
+  virtual bool ok()=0;
 
   virtual void setBandOrFeedName(const casacore::String elnamo){
 	 bandOrFeedName_p=elnamo; 
@@ -272,20 +272,20 @@ protected:
 	const casacore::MDirection& sp,
 	const casacore::Quantity parAngle,       
 	const BeamSquint::SquintType doSquint,
-	casacore::Bool Inverse,
-	casacore::Bool Conjugate,
-	casacore::Int ipower,  // ie, 1=VP, 2=PB
-	casacore::Float cutoff,
-	casacore::Bool forward) =0;   
+	bool Inverse,
+	bool Conjugate,
+	int ipower,  // ie, 1=VP, 2=PB
+	float cutoff,
+	bool forward) =0;   
 
   virtual 
-  casacore::ImageInterface<casacore::Float>& 
-  apply(const casacore::ImageInterface<casacore::Float>& in,
-	casacore::ImageInterface<casacore::Float>& out,
+  casacore::ImageInterface<float>& 
+  apply(const casacore::ImageInterface<float>& in,
+	casacore::ImageInterface<float>& out,
 	const casacore::MDirection& sp,
 	const casacore::Quantity parAngle,       
 	const BeamSquint::SquintType doSquint,
-	casacore::Float cutoff, const casacore::Int ipower=4) =0;   
+	float cutoff, const int ipower=4) =0;   
 
   virtual SkyComponent& 
   apply(SkyComponent& in,
@@ -294,20 +294,20 @@ protected:
 	const casacore::Quantity frequency,
 	const casacore::Quantity parAngle,          
 	const BeamSquint::SquintType doSquint,
-	casacore::Bool Inverse,
-	casacore::Bool Conjugate,
-	casacore::Int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
-	casacore::Float cutoff,
-	casacore::Bool forward)  =0; 
+	bool Inverse,
+	bool Conjugate,
+	int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
+	float cutoff,
+	bool forward)  =0; 
   //  </group>
   
 
   // Functions to deal with conversions to Float
   // <group>
-  static casacore::Float asFloat(const casacore::Complex & value) {return value.real(); }
-  static casacore::Float asFloat(const casacore::DComplex & value){return (casacore::Float) value.real(); }
-  static casacore::Float asFloat(const casacore::Float & value) {return value; }
-  static casacore::Float asFloat(const casacore::Double & value) {return (casacore::Float) value; }
+  static float asFloat(const casacore::Complex & value) {return value.real(); }
+  static float asFloat(const casacore::DComplex & value){return (float) value.real(); }
+  static float asFloat(const float & value) {return value; }
+  static float asFloat(const double & value) {return (float) value; }
   
   // </group>
 
@@ -316,7 +316,7 @@ protected:
   // Are the parameters being provided in the derived class constructor
   // describing a Voltage Pattern or a Primary Beam?  The default is Voltage
   // Pattern, and we keep it internally as a voltage pattern
-  casacore::Bool isThisVP_p;
+  bool isThisVP_p;
 
   // Beam squint: convention is AZ-EL offset of the
   // casacore::Stokes RR beam w.r.t. pointing position 
@@ -326,7 +326,7 @@ protected:
   
   // Should we use the effective az-symmetrical primary beam?
   // Otherwise, use squinted beam; if no squint, no difference
-  casacore::Bool useSymmetricBeam_p;
+  bool useSymmetricBeam_p;
   
   casacore::String bandOrFeedName_p;
 

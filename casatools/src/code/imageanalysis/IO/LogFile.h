@@ -65,10 +65,10 @@ public:
     virtual ~LogFile();
 
     // Should file be appended to if it exists?
-    void setAppend(const casacore::Bool a);
+    void setAppend(const bool a);
 
     // returns true if file successfully opened
-    casacore::Bool open();
+    bool open();
 
     void close() const;
 
@@ -76,16 +76,16 @@ public:
     // that the file is open and no such check will be done before writing. If close is true,
     // the file will be closed after writing the output, if true it will be left open (which
     // normally means the caller still have more writing to do).
-    casacore::Bool write(
-    	const casacore::String& output, const casacore::Bool open=true,
-    	const casacore::Bool close=true
+    bool write(
+    	const casacore::String& output, const bool open=true,
+    	const bool close=true
     );
 
 private:
 
     casacore::String _filename;
-    casacore::Bool _append;
-    casacore::Int _fileHandle;
+    bool _append;
+    int _fileHandle;
     std::unique_ptr<casacore::FiledesIO> _fileIO;
 
 };

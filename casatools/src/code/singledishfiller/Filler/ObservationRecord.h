@@ -21,13 +21,13 @@ struct ObservationRecord {
 
   // mandatory
   casacore::String telescope_name;
-  casacore::Vector<casacore::Double> time_range;
+  casacore::Vector<double> time_range;
   casacore::String observer;
   casacore::String project;
 
   // optional
   casacore::String schedule_type;
-  casacore::Double release_date;
+  double release_date;
   casacore::Vector<casacore::String> schedule;
   casacore::Vector<casacore::String> log;
 
@@ -59,7 +59,7 @@ struct ObservationRecord {
     table.addRow(1, true);
   }
 
-  casacore::Bool fill(casacore::uInt irow, AssociatingColumns &columns) {
+  bool fill(unsigned int irow, AssociatingColumns &columns) {
     if (columns.nrow() <= irow) {
       return false;
     }

@@ -83,8 +83,8 @@ class BJonesMBuf : public SolvableVisJonesMBuf
   // their specified values. Non-index columns will be set 
   // to default values, and there is no connection to an 
   // underlying calibration table iterator in this case.
-  BJonesMBuf (const casacore::Vector<casacore::Int>& calIndices, 
-	      const casacore::Block<casacore::Vector<casacore::Int> >& indexValues);
+  BJonesMBuf (const casacore::Vector<int>& calIndices, 
+	      const casacore::Block<casacore::Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.
@@ -142,40 +142,40 @@ class BJonesPolyMBuf : public BJonesMBuf
   // their specified values. Non-index columns will be set 
   // to default values, and there is no connection to an 
   // underlying calibration table iterator in this case.
-  BJonesPolyMBuf (const casacore::Vector<casacore::Int>& calIndices, 
-		  const casacore::Block<casacore::Vector<casacore::Int> >& indexValues);
+  BJonesPolyMBuf (const casacore::Vector<int>& calIndices, 
+		  const casacore::Block<casacore::Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.
   BJonesPolyMBuf (CalIterBase& calIter);
 
   // Write the current buffer at the end of a specified cal table
-  virtual casacore::Int append (CalTable& calTable);
+  virtual int append (CalTable& calTable);
 
   // Maximum number of rows in the calibration buffer
-  virtual casacore::Int nRow();
+  virtual int nRow();
 
   // Update the parametrized solution for a given antenna id.
-  virtual casacore::Bool putAntGain (const casacore::Int& antennaId, const casacore::String& sFreqGrpName,
+  virtual bool putAntGain (const int& antennaId, const casacore::String& sFreqGrpName,
 			   const casacore::String& sPolyType, 
 			   const casacore::Complex& sScaleFactor, 
-			   const casacore::Vector<casacore::Double>& sValidDomain,
-			   const casacore::Int& sNPolyAmp, const casacore::Int& sNPolyPhase, 
-			   const casacore::Vector<casacore::Double>& sPolyCoeffAmp,
-			   const casacore::Vector<casacore::Double>& sPolyCoeffPhase,
+			   const casacore::Vector<double>& sValidDomain,
+			   const int& sNPolyAmp, const int& sNPolyPhase, 
+			   const casacore::Vector<double>& sPolyCoeffAmp,
+			   const casacore::Vector<double>& sPolyCoeffPhase,
 			   const casacore::String& sPhaseUnits, 
 			   const casacore::Complex& sSideBandRef, 
-			   const casacore::MFrequency& sRefFreq, const casacore::Int& sRefAnt);
+			   const casacore::MFrequency& sRefFreq, const int& sRefAnt);
 
   // casacore::Data field accessors
   casacore::Vector<casacore::String>& polyType();
   casacore::Vector<casacore::String>& polyMode();
   casacore::Vector<casacore::Complex>& scaleFactor();
-  casacore::Array<casacore::Double>& validDomain();
-  casacore::Vector<casacore::Int>& nPolyAmp();
-  casacore::Vector<casacore::Int>& nPolyPhase();
-  casacore::Array<casacore::Double>& polyCoeffAmp();
-  casacore::Array<casacore::Double>& polyCoeffPhase();
+  casacore::Array<double>& validDomain();
+  casacore::Vector<int>& nPolyAmp();
+  casacore::Vector<int>& nPolyPhase();
+  casacore::Array<double>& polyCoeffAmp();
+  casacore::Array<double>& polyCoeffPhase();
   casacore::Vector<casacore::String>& phaseUnits();
   casacore::Vector<casacore::Complex>& sideBandRef();
 
@@ -199,11 +199,11 @@ class BJonesPolyMBuf : public BJonesMBuf
   // as non-attribute columns.
   //
   // Use a visibility buffer to define the attribute values (NYI)
-  virtual void fillAttributes(const casacore::Vector<casacore::Int>& /*calIndices*/,
+  virtual void fillAttributes(const casacore::Vector<int>& /*calIndices*/,
 			      const VisBuffer& /*vb*/) {};
   //
   // Set default attribute values
-  virtual void fillAttributes(const casacore::Vector<casacore::Int>& calIndices);
+  virtual void fillAttributes(const casacore::Vector<int>& calIndices);
   // </group>
 
  private:
@@ -211,25 +211,25 @@ class BJonesPolyMBuf : public BJonesMBuf
   casacore::Vector<casacore::String> polyType_p;
   casacore::Vector<casacore::String> polyMode_p;
   casacore::Vector<casacore::Complex> scaleFactor_p;
-  casacore::Array<casacore::Double> validDomain_p;
-  casacore::Vector<casacore::Int> nPolyAmp_p;
-  casacore::Vector<casacore::Int> nPolyPhase_p;
-  casacore::Array<casacore::Double> polyCoeffAmp_p;
-  casacore::Array<casacore::Double> polyCoeffPhase_p;
+  casacore::Array<double> validDomain_p;
+  casacore::Vector<int> nPolyAmp_p;
+  casacore::Vector<int> nPolyPhase_p;
+  casacore::Array<double> polyCoeffAmp_p;
+  casacore::Array<double> polyCoeffPhase_p;
   casacore::Vector<casacore::String> phaseUnits_p;
   casacore::Vector<casacore::Complex> sideBandRef_p;
 
   // Buffer field status flags
-  casacore::Bool polyTypeOK_p;
-  casacore::Bool polyModeOK_p;
-  casacore::Bool scaleFactorOK_p;
-  casacore::Bool validDomainOK_p;
-  casacore::Bool nPolyAmpOK_p;
-  casacore::Bool nPolyPhaseOK_p;
-  casacore::Bool polyCoeffAmpOK_p;
-  casacore::Bool polyCoeffPhaseOK_p;
-  casacore::Bool phaseUnitsOK_p;
-  casacore::Bool sideBandRefOK_p;
+  bool polyTypeOK_p;
+  bool polyModeOK_p;
+  bool scaleFactorOK_p;
+  bool validDomainOK_p;
+  bool nPolyAmpOK_p;
+  bool nPolyPhaseOK_p;
+  bool polyCoeffAmpOK_p;
+  bool polyCoeffPhaseOK_p;
+  bool phaseUnitsOK_p;
+  bool sideBandRefOK_p;
 };
 
 

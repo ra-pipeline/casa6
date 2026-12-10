@@ -57,7 +57,7 @@ ViImplementation2 * FiltrationTVIFactory::createVi() const {
     throw AipsError(String("You have to specify Filtering type"));
   }
 
-  Int const type_indicator = configuration_p.asInt("type");
+  int const type_indicator = configuration_p.asInt("type");
 
   switch(type_indicator) {
   case FilteringType::SDDoubleCircleFilter:

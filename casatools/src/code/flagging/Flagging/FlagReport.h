@@ -49,19 +49,19 @@ class FlagReport : public casacore::Record
 		~FlagReport();
 
                 // Add, query and access reports from a "list" type FlagReport
-                casacore::Bool addReport(FlagReport inpReport); 
-                casacore::Int nReport();
-                casacore::Bool accessReport(casacore::Int index, FlagReport &outReport);
+                bool addReport(FlagReport inpReport); 
+                int nReport();
+                bool accessReport(int index, FlagReport &outReport);
 
                 // Add and query data to plot, for FlagReports of type "plotraster","plotline","plotscatter"
-                casacore::Bool addData(casacore::Array<casacore::Float> data);
+                bool addData(casacore::Array<float> data);
                 //casacore::Bool addData(casacore::Vector<casacore::Float> xdata,casacore::Vector<casacore::Float> ydata, casacore::String label);
-                casacore::Bool addData(casacore::String plottype, casacore::Vector<casacore::Float> xdata,casacore::Vector<casacore::Float> ydata, casacore::String errortype, casacore::Vector<casacore::Float> error, casacore::String label);
-                casacore::Int nData();
+                bool addData(casacore::String plottype, casacore::Vector<float> xdata,casacore::Vector<float> ydata, casacore::String errortype, casacore::Vector<float> error, casacore::String label);
+                int nData();
 
                 casacore::String reportType();
                 // Check validity of FlagReport.
-                casacore::Bool verifyFields();
+                bool verifyFields();
 
 	protected:
 

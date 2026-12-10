@@ -162,7 +162,7 @@ bool componentlist::concatenate(const ::casac::variant& list,
   bool rstat(false);
   try{
     if(itsList && itsBin){
-      Vector<Int> what(which);
+      Vector<int> what(which);
       ComponentList toBeAdded;
       if(list.type() == ::casac::variant::STRING ||
          list.type() == ::casac::variant::STRINGVEC){
@@ -197,8 +197,8 @@ bool componentlist::concatenate(const ::casac::variant& list,
         what.resize(toBeAdded.nelements());
         indgen(what);
       }
-      for (uInt k=0; k < what.nelements(); ++k){
-        if(uInt(what[k]) < toBeAdded.nelements()){
+      for (unsigned int k=0; k < what.nelements(); ++k){
+        if(static_cast<unsigned int>(what[k]) < toBeAdded.nelements()){
           itsList->add(toBeAdded.component(k));
         }
         else{
@@ -232,7 +232,7 @@ componentlist::remove(const std::vector<long>& which, const bool /*log*/)
     if(itsList && itsBin){
       const Vector<int> intVec(_checkIndices(intwhich, "remove",
                                              "No components removed"));
-      for(uInt c = 0; c < intVec.nelements(); c++)
+      for(unsigned int c = 0; c < intVec.nelements(); c++)
         itsBin->add(itsList->component(intVec(c)));
       itsList->remove(intVec);
       rstat = true;
@@ -256,7 +256,7 @@ bool componentlist::purge()
   bool rstat(false);
   try {
         if(itsList && itsBin){
-           Vector<Int> indices(itsBin->nelements());
+           Vector<int> indices(itsBin->nelements());
            indgen(indices);
            itsBin->remove(indices);
 	} else {
@@ -276,7 +276,7 @@ bool componentlist::recover(const bool /*log*/)
   bool rstat(false);
   try {
         if(itsList && itsBin){
-       uInt i = itsBin->nelements();
+       unsigned int i = itsBin->nelements();
        while (i > 0) {
               i--;
               itsList->add(itsBin->component(i));
@@ -368,7 +368,7 @@ bool componentlist::isphysical(const std::vector<long>& which)
   try{
     std::vector<int> intwhich(which.begin( ),which.end( ));
     if(itsList && itsBin){
-      const Vector<Int> intVec(_checkIndices(intwhich, "is_physical",
+      const Vector<int> intVec(_checkIndices(intwhich, "is_physical",
                                              "Not checking any components"));
       rstat = itsList->isPhysical(intVec);
     }
@@ -483,7 +483,7 @@ bool componentlist::addcomponent(
             "Could not interpret direction parameter" 
         );
         MVDirection newDir = theDir.getValue();
-        const Vector<Int> intVec(
+        const Vector<int> intVec(
             _checkIndices(
                 which, __FUNCTION__,
                 "Direction not changed on any components"
@@ -515,7 +515,7 @@ bool componentlist::addcomponent(
     }
     catch (const AipsError& x){
         //exception is thrown so the last component is bad ...lets remove it
-        Vector<Int> remov(1,0);
+        Vector<int> remov(1,0);
         if (itsList->nelements() > 0){
             remov[0] = itsList->size() - 1;
             itsList->remove(remov);
@@ -633,7 +633,7 @@ bool componentlist::select(const std::vector<long>& which)
   try{
     if(itsList && itsBin){
       std::vector<int> intwhich(which.begin( ),which.end( ));
-      const Vector<Int> intVec(_checkIndices(intwhich, "select",
+      const Vector<int> intVec(_checkIndices(intwhich, "select",
                                              "No components selected"));
       itsList->select(intVec);
       rstat=true;
@@ -658,7 +658,7 @@ bool componentlist::deselect(const std::vector<long>& which)
   try{
     if(itsList && itsBin){
       std::vector<int> intwhich(which.begin( ),which.end( ));
-      const Vector<Int> intVec(_checkIndices(intwhich, "deselect",
+      const Vector<int> intVec(_checkIndices(intwhich, "deselect",
                                              "No components deselected"));
       itsList->deselect(intVec);
        rstat=true;
@@ -680,7 +680,7 @@ std::vector<long> componentlist::selected()
 
   try{
     if(itsList && itsBin){
-      Vector<Int> theChosen = itsList->selected();
+      Vector<int> theChosen = itsList->selected();
       return std::vector<long>(theChosen.begin( ),theChosen.end( ));
     } else {
       *itsLog << LogIO::WARN
@@ -723,7 +723,7 @@ bool componentlist::setlabel(const long which, const std::string& value,
   bool rstat(false);
   try{
     if(itsList && itsBin){
-      itsList->setLabel(Vector<Int>(1, which) , value);
+      itsList->setLabel(Vector<int>(1, which) , value);
       rstat=true;
     } else {
       *itsLog << LogIO::WARN
@@ -746,8 +746,8 @@ std::vector<double> componentlist::getfluxvalue(const long which)
       _checkIndex(which);
       Vector<DComplex> fluxes = itsList->component(which).flux().value();
 
-      Vector<Double> realfluxes(fluxes.nelements());
-      for (uInt k=0; k < fluxes.nelements(); ++k){
+      Vector<double> realfluxes(fluxes.nelements());
+      for (unsigned int k=0; k < fluxes.nelements(); ++k){
         realfluxes[k]=real(fluxes[k]);
       }
       realfluxes.tovector(rstat);
@@ -816,7 +816,7 @@ std::vector<double> componentlist::getfluxerror(const long which) {
 		);
 		_checkIndex(which);
 		Vector<DComplex> fluxes = itsList->component(which).flux().errors();
-		vector<Double> realfluxes;
+		vector<double> realfluxes;
 		for(DComplex flux: fluxes) {
 	        realfluxes.push_back(real(flux));
 		}
@@ -843,7 +843,7 @@ bool componentlist::setflux(
 			! itsList || ! itsBin,
 			"componentlist is not opened, please open first"
 		);
-		Flux<Double> newFlux;
+		Flux<double> newFlux;
 		const ComponentType::Polarisation pol = (ComponentType::Polarisation)(_checkFluxPol(polarization));
 		newFlux.setPol(pol);
 
@@ -897,8 +897,8 @@ bool componentlist::setflux(
 			}
 		}
 		else if (value.size() == 4) {
-			Vector<Double> tmpC(4);
-			Vector<Double> tmpE(errs.size());
+			Vector<double> tmpC(4);
+			Vector<double> tmpE(errs.size());
 			for(int i=0;i<4;i++) {
 				tmpC[i] = real(value[i]);
 				if (tmpE.size() == 4) {
@@ -916,7 +916,7 @@ bool componentlist::setflux(
 				<< endl << "Flux not changed on any components"
 				<< LogIO::EXCEPTION;
 		}
-		const Vector<Int> intVec(_checkIndices(which, "setflux",
+		const Vector<int> intVec(_checkIndices(which, "setflux",
 				"Flux not changed on any components"));
 		itsList->setFlux(intVec, newFlux);
 		rstat = true;
@@ -944,7 +944,7 @@ bool componentlist::convertfluxunit(const long which, const std::string& unit)
                 << LogIO::POST;
         return false;
       }
-      const Vector<Int> intVec(_checkIndices(which, "convertfluxunit",
+      const Vector<int> intVec(_checkIndices(which, "convertfluxunit",
                                              "Flux not changed on any components"));
       itsList->convertFluxUnit(intVec, fluxUnit);
       rstat = true;
@@ -966,7 +966,7 @@ bool componentlist::convertfluxpol(const long which, const std::string& polariza
   bool rstat(false);
   try{
     if(itsList && itsBin){
-      const Vector<Int> intVec(_checkIndices(which, "convertfluxunit",
+      const Vector<int> intVec(_checkIndices(which, "convertfluxunit",
                                              "Flux not changed on any components"));
       itsList->convertFluxPol(intVec,
                        (ComponentType::Polarisation)_checkFluxPol(polarization));
@@ -1093,12 +1093,12 @@ bool componentlist::setrefdir(const long which, const ::casac::variant& ra,
         if(itsList && itsBin){
 	 String raval = ra.toString();
 	 String decval = dec.toString();
-         Quantum<Double> myra=casaQuantity(ra);
-         Quantum<Double> mydec=casaQuantity(dec);
+         Quantum<double> myra=casaQuantity(ra);
+         Quantum<double> mydec=casaQuantity(dec);
  
          const MVDirection newDir(myra, mydec);
 
-         const Vector<Int> intVec(_checkIndices(which, "setrefdir",
+         const Vector<int> intVec(_checkIndices(which, "setrefdir",
                                         "Direction not changed on any components"));
          itsList->setRefDirection(intVec, newDir);
          rstat = true;
@@ -1126,7 +1126,7 @@ bool componentlist::setrefdirframe(const long which, const std::string& frame,
                 << "Could not parse the 'frame' string: Direction frame not changed"
                 << LogIO::POST;
       }
-      Vector<Int> intVec(1,which);
+      Vector<int> intVec(1,which);
       itsList->setRefDirectionFrame(intVec, newFrame);
       rstat = true;
     } else {
@@ -1156,7 +1156,7 @@ bool componentlist::convertrefdir(const long which, const std::string& frame)
                 << LogIO::POST;
         return false;
       }                               
-      Vector<Int> intVec(1,which);
+      Vector<int> intVec(1,which);
       itsList->convertRefDirection(intVec, newFrame);
       rstat = true;
     } else {
@@ -1304,7 +1304,7 @@ bool componentlist::setshape(const long which, const std::string& type,
         *itsLog << LogIO::SEVERE
                 << "Could not translate the shape type to a known value." << endl
                 << "Known types are:" << endl;
-        for (uInt i = 0; i < ComponentType::NUMBER_SHAPES - 1; i++) {
+        for (unsigned int i = 0; i < ComponentType::NUMBER_SHAPES - 1; i++) {
           reqShape = (ComponentType::Shape) i;
           if (reqShape!=(ComponentType::Shape) 3)
             *itsLog <<  ComponentType::name(reqShape) + String("\n");
@@ -1363,7 +1363,7 @@ bool componentlist::setshape(const long which, const std::string& type,
                 << "Shape not changed." << LogIO::POST;
         return false;
       }
-      Vector<Int> intVec(1,which);
+      Vector<int> intVec(1,which);
       // Uncomment when limb darkened disk shape is fully supported 
       //if (type=="limbdarkeneddisk") {
       //  shapePtr->setOptParameters(optionalparms);
@@ -1481,10 +1481,10 @@ bool componentlist::setspectrum(
 	            "lengths of tabular frequencies and values have to be the same"
             );
 	        Vector<MVFrequency> freqs(tabfreqs.size());
-	        Vector<Flux<Double>> fluxval(tabfreqs.size());
-	        for (uInt i=0; i<uInt(tabfreqs.size()); ++i) {
+	        Vector<Flux<double>> fluxval(tabfreqs.size());
+	        for (unsigned int i=0; i<static_cast<unsigned int>(tabfreqs.size()); ++i) {
 	            freqs[i] = casacore::Quantity(tabfreqs[i], "Hz");
-	            fluxval[i] = Flux<Double>(tabflux[i]);
+	            fluxval[i] = Flux<double>(tabflux[i]);
 	        }
 	        MFrequency::Types freqFrameType;
 	        ThrowIf(
@@ -1518,7 +1518,7 @@ bool componentlist::setspectrum(
                 "for a spectrum='plp', index must be a list of numbers"
             );
             MFrequency refFreq = itsList->component(which).spectrum().refFrequency();
-            Vector<Double> const indexV(index.toDoubleVec());
+            Vector<double> const indexV(index.toDoubleVec());
             spectrumPtr.reset(new PowerLogPoly(refFreq, indexV));
         }
         else if (type.starts_with("C")) {
@@ -1529,7 +1529,7 @@ bool componentlist::setspectrum(
         else {
             ThrowCc("Unkinown spectral type " + eltype);
         }
-        Vector<Int> intVec(1, which);
+        Vector<int> intVec(1, which);
         itsList->setSpectrumParms(intVec, *spectrumPtr);
         return true;
     }
@@ -1563,7 +1563,7 @@ bool componentlist::setstokesspectrum(const long which, const std::string& eltyp
          *itsLog << LogIO::SEVERE
                 << "Could not translate the spectral type to a known value." << endl
                 << "Known types are:" << endl;
-         for(uInt i = 0; i < ComponentType::NUMBER_SPECTRAL_SHAPES - 1; ++i){
+         for(unsigned int i = 0; i < ComponentType::NUMBER_SPECTRAL_SHAPES - 1; ++i){
            reqSpectrum = static_cast<ComponentType::SpectralShape>(i);
            *itsLog << "\t" << ComponentType::name(reqSpectrum) + String("\n");
          } 
@@ -1582,10 +1582,10 @@ bool componentlist::setstokesspectrum(const long which, const std::string& eltyp
 	  if(tabfreqs.size() != tabv.size())
 	   throw(AipsError("lengths of tabular frequencies and V values have to be the same"));
 	 Vector<MVFrequency> freqs(tabfreqs.size());
-	 Vector<Flux<Double> > fluxval(tabfreqs.size());
-	 for (Int i=0; i < Int(tabfreqs.size()) ; ++i){
+	 Vector<Flux<double> > fluxval(tabfreqs.size());
+	 for (int i=0; i < int(tabfreqs.size()) ; ++i){
 	   freqs[i]=casacore::Quantity(tabfreqs[i], "Hz");
-	   fluxval[i]=Flux<Double>(tabi[i], tabq[i], tabu[i], tabv[i]);
+	   fluxval[i]=Flux<double>(tabi[i], tabq[i], tabu[i], tabv[i]);
 	 }
 	 MFrequency::Types freqFrameType;
 	 if(!MFrequency::getType(freqFrameType, freqframe))
@@ -1616,7 +1616,7 @@ bool componentlist::setstokesspectrum(const long which, const std::string& eltyp
 	 // else
 	 rec.define("index", index[0]);
 	 if(index.size() == 4)
-	   rec.define("stokesindex", Vector<Double>(index));
+	   rec.define("stokesindex", Vector<double>(index));
 	 if (!spectrumPtr->fromRecord(errorMessage, rec)) {
 	   *itsLog << LogIO::SEVERE
 		   << "Could not parse the spectrum parameters. The error was:" << endl
@@ -1626,7 +1626,7 @@ bool componentlist::setstokesspectrum(const long which, const std::string& eltyp
 	   return false;
 	 }
        }
-       Vector<Int> intVec(1, which);
+       Vector<int> intVec(1, which);
        itsList->setSpectrumParms(intVec, *spectrumPtr);
        delete spectrumPtr;
 
@@ -1735,8 +1735,8 @@ bool componentlist::setfreq(const long which, const double value,
   bool rstat(false);
   try{
     if(itsList && itsBin){
-      const MVFrequency newFreq(Quantum<Double>(value, Unit(unit)));
-      Vector<Int> intVec(1,which);
+      const MVFrequency newFreq(Quantum<double>(value, Unit(unit)));
+      Vector<int> intVec(1,which);
       itsList->setRefFrequency(intVec, newFreq);
       convertfrequnit(which, unit);
 		    
@@ -1769,7 +1769,7 @@ bool componentlist::setfreqframe(const long which, const std::string& frame,
                 << LogIO::POST;
         return false;
       }
-      Vector<Int> intVec(1, which);
+      Vector<int> intVec(1, which);
       itsList->setRefFrequencyFrame(intVec, newFrame);
 
       rstat = true;
@@ -1792,7 +1792,7 @@ bool componentlist::convertfrequnit(const long which, const std::string& unit)
   bool rstat(false);
   try{
     if(itsList && itsBin){
-      Vector<Int> intVec(1, which);
+      Vector<int> intVec(1, which);
       itsList->setRefFrequencyUnit(intVec, Unit(unit));
       rstat = true;
     } else {
@@ -1894,10 +1894,10 @@ bool componentlist::replace(const long /*which*/, const ::casac::record& /*list*
 
 bool componentlist::summarize(const long which) {
 	itsLog->origin(LogOrigin("componentlist", __FUNCTION__));
-	Bool rstat = false;
+	bool rstat = false;
 	try{
 		if(itsList && itsBin) {
-			if(uInt(which) >= itsList->nelements() ) {
+			if(static_cast<unsigned int>(which) >= itsList->nelements() ) {
 				std::ostringstream oss;
 				oss << "List has only " << itsList->nelements()
     					<< " components, but zero-based component " << which << " specified. "
@@ -1961,9 +1961,9 @@ vector<int> componentlist::_checkIndices(const vector<int>& which,
     intVec.resize( itsList->nelements());
     indgen(intVec);
   }
-  const Int listLength = itsList->nelements();
-  const uInt whichLength = which.size();
-  for (uInt c = 0; c < whichLength; c++) {
+  const int listLength = itsList->nelements();
+  const unsigned int whichLength = which.size();
+  for (unsigned int c = 0; c < whichLength; c++) {
     if (intVec(c) < 0 || intVec(c) >= listLength) {
       *itsLog << LogIO::SEVERE
               << "Index out of range." << endl
@@ -1983,7 +1983,7 @@ int componentlist::_checkFluxPol(const String& polString)
   const ComponentType::Polarisation pol(ComponentType::polarisation(polString));
   if(pol == ComponentType::UNKNOWN_POLARISATION){
     *itsLog << "Unknown polarization. Possible values are:" << endl;
-    for (uInt i = 0; i < ComponentType::NUMBER_POLARISATIONS - 1; i++) {
+    for (unsigned int i = 0; i < ComponentType::NUMBER_POLARISATIONS - 1; i++) {
       *itsLog << " '"
              <<ComponentType::name(static_cast<ComponentType::Polarisation>(i))
              << "' ";
@@ -1994,7 +1994,7 @@ int componentlist::_checkFluxPol(const String& polString)
 }
 
 void componentlist::_checkIndex(int which) const {
-	Int m = itsList->nelements() - 1;
+	int m = itsList->nelements() - 1;
 	ThrowIf(
 		which < 0 || which > m,
 		"Index out of range. The component number must be between 0 and " + casacore::ValueToString(m)

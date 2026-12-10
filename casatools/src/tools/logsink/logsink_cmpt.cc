@@ -357,7 +357,7 @@ logsink::logfile()
 long
 logsink::ompNumThreadsTest()
 {
-	Int num_thread(-1);
+	int num_thread(-1);
 
 	#ifdef _OPENMP
 		num_thread = 0;
@@ -373,7 +373,7 @@ logsink::ompNumThreadsTest()
 long
 logsink::ompGetNumThreads()
 {
-	Int num_threads(-1);
+	int num_threads(-1);
 
 	#ifdef _OPENMP
 		#pragma omp parallel
@@ -391,7 +391,7 @@ logsink::ompGetNumThreads()
 bool
 logsink::ompSetNumThreads(long numThreads)
 {
-	Int res(true);
+	int res(true);
 
 	#ifdef _OPENMP
 		omp_set_num_threads(numThreads);

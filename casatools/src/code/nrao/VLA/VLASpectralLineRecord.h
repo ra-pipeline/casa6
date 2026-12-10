@@ -90,7 +90,7 @@ public:
 
   // Initialise this SpectralLineRecord from the given record with the
   // specified offset.
-  VLASpectralLineRecord(casacore::ByteSource& record, casacore::uInt offset, casacore::uInt nChan);
+  VLASpectralLineRecord(casacore::ByteSource& record, unsigned int offset, unsigned int nChan);
   
   // The destructor is trivial
   virtual ~VLASpectralLineRecord();
@@ -99,7 +99,7 @@ public:
   // must contain a VLA logical record), and must be readable & seekable. The
   // offset specifies where the record starts and the number of channels in
   // this record must be specified.
-  void attach(casacore::ByteSource& record, casacore::uInt offset, casacore::uInt nChan);
+  void attach(casacore::ByteSource& record, unsigned int offset, unsigned int nChan);
 
   // returns the correlations for this baseline. This will be a Vector
   // containing the correlations, at one polarisation, for all the
@@ -119,17 +119,17 @@ public:
 
   // returns the flags for the correlations for this baseline. The returned
   // casacore::Vector will always have a length of four.
-  virtual casacore::Vector<casacore::Bool> flags() const;
+  virtual casacore::Vector<bool> flags() const;
 
   // returns the scaling factor used to convert the internal data to the actual
   // values.
-  virtual casacore::uInt scale() const;
+  virtual unsigned int scale() const;
 
   // returns the antenna 1 index for this baseline.
-  virtual casacore::uInt ant1() const;
+  virtual unsigned int ant1() const;
 
   // returns the antenna 2 index for this baseline.
-  virtual casacore::uInt ant2() const;
+  virtual unsigned int ant2() const;
   
   // Return the type of this record (ie., SPECTRALLINE).
   virtual VLABaselineRecord::Type type() const;
@@ -141,6 +141,6 @@ private:
   VLASpectralLineRecord& operator=(const VLASpectralLineRecord& other);
 
   //# The number of spectral channels in this record.
-  casacore::uInt itsNchan;
+  unsigned int itsNchan;
 };
 #endif

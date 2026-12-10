@@ -64,12 +64,12 @@ public:
     void setOutputMS(const casacore::String& outname);
 
     // set preview mode (True) or not (False)
-    void setPreview(casacore::Bool preview);
+    void setPreview(bool preview);
 
     void setTimeBinWidth(const casacore::Quantity& binWidth);
 
     // binWidth must be in seconds
-    void setTimeBinWidth(casacore::Double binWidth);
+    void setTimeBinWidth(double binWidth);
 
     // set the StatWtTVI config record
     void setTVIConfig(const casacore::Record& config);
@@ -80,18 +80,18 @@ private:
     casacore::MeasurementSet* _ms;
     casacore::String _outname = "";
     // time bin width in seconds
-    casacore::Double _timeBinWidth = 1;
+    double _timeBinWidth = 1;
     casacore::LogIO _log;
-    std::unique_ptr<casacore::Int> _chanBinWidthInt  {};
+    std::unique_ptr<int> _chanBinWidthInt  {};
     std::unique_ptr<casacore::Record> _chanBinWidthQ = {};
     casacore::String _combine = "";
     casacore::StatisticsAlgorithmFactory<
-        casacore::Double, casacore::Array<casacore::Float>::const_iterator,
-        casacore::Array<casacore::Bool>::const_iterator
+        double, casacore::Array<float>::const_iterator,
+        casacore::Array<bool>::const_iterator
     > _saf;
-    std::unique_ptr<std::pair<casacore::Double, casacore::Double>> _wtrange {};
+    std::unique_ptr<std::pair<double, double>> _wtrange {};
     casacore::Record _tviConfig;
-    casacore::Bool _preview = false;
+    bool _preview = false;
     const StatWtColConfig* _statwtColConfig = nullptr;
 
     // Construct the iterator

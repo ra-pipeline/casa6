@@ -152,16 +152,16 @@ public:
   CStokesVector& operator*=(const casacore::SquareMatrix<casacore::Complex,4>& m) {
     casacore::RigidVector<casacore::Complex,4>::operator*=(m); return *this;
   }
-  CStokesVector& operator*=(casacore::Float f) {
+  CStokesVector& operator*=(float f) {
     v_p[0]*=f; v_p[1]*=f; v_p[2]*=f; v_p[3]*=f; return *this;
   }
   // Equality
-  casacore::Bool operator==(const CStokesVector& v) const {
+  bool operator==(const CStokesVector& v) const {
     return (v_p[0]==v.v_p[0] && v_p[1]==v.v_p[1] &&
 		  v_p[2]==v.v_p[2] && v_p[3]==v.v_p[3]);
   }
   // Inequality
-  casacore::Bool operator!=(const CStokesVector& v) const {
+  bool operator!=(const CStokesVector& v) const {
     return (v_p[0]!=v.v_p[0] || v_p[1]!=v.v_p[1] ||
 		  v_p[2]!=v.v_p[2] || v_p[3]!=v.v_p[3]);
   }
@@ -229,76 +229,76 @@ inline void defaultValue(CStokesVector& v) {
   v=casacore::Complex(0.0,0.0);
 }
 
-class StokesVector:public casacore::RigidVector<casacore::Float,4> {
+class StokesVector:public casacore::RigidVector<float,4> {
   
 public:
   static casacore::String dataTypeId() {return "StokesVector";};
   //  StokesVector(casacore::Int n):RigidVector<casacore::Float,4>(n) {} 
   // Default constructor zeroes vector.
-  StokesVector():RigidVector<casacore::Float,4>() {}
+  StokesVector():RigidVector<float,4>() {}
   // Construct from scalar, setting all values to a constant.
-  StokesVector(casacore::Float f):RigidVector<casacore::Float,4>(f) {};
+  StokesVector(float f):RigidVector<float,4>(f) {};
   // Construct with four values specified.
-  StokesVector(casacore::Float v0, casacore::Float v1, casacore::Float v2, casacore::Float v3): casacore::RigidVector<casacore::Float,4>(v0,v1,v2,v3){}
+  StokesVector(float v0, float v1, float v2, float v3): casacore::RigidVector<float,4>(v0,v1,v2,v3){}
   // Construct from casacore::Vector (should have length 4)
 //  StokesVector(const casacore::Vector<casacore::Float> & v):RigidVector<casacore::Float,4>(v) {}
   // Copy constructor with copy semantics.
-  StokesVector(const StokesVector& v):RigidVector<casacore::Float,4>(v) {}
+  StokesVector(const StokesVector& v):RigidVector<float,4>(v) {}
   // Construct from RigidVector
 //  StokesVector(const casacore::RigidVector<casacore::Float,4>& v):RigidVector<casacore::Float,4>(v) {}
   // Assignment
   StokesVector& operator=(const StokesVector& v) {
-    casacore::RigidVector<casacore::Float,4>::operator=(v); return *this;
+    casacore::RigidVector<float,4>::operator=(v); return *this;
   }
   // Assign from a Vector
-  StokesVector& operator=(const casacore::Vector<casacore::Float>& v) {
-    casacore::RigidVector<casacore::Float,4>::operator=(v); return *this;
+  StokesVector& operator=(const casacore::Vector<float>& v) {
+    casacore::RigidVector<float,4>::operator=(v); return *this;
   }
   // Assign from a scalar, setting all values to a constant
-  StokesVector& operator=(casacore::Float f) {
-    casacore::RigidVector<casacore::Float,4>::operator=(f); return *this;
+  StokesVector& operator=(float f) {
+    casacore::RigidVector<float,4>::operator=(f); return *this;
   }
   // Negation
   StokesVector& operator-() {
-    casacore::RigidVector<casacore::Float,4>::operator-(); return *this;
+    casacore::RigidVector<float,4>::operator-(); return *this;
   }
   // Addition
   StokesVector& operator+=(const StokesVector& v) {
-    casacore::RigidVector<casacore::Float,4>::operator+=(v); return *this;
+    casacore::RigidVector<float,4>::operator+=(v); return *this;
   }
   // Subtraction
   StokesVector& operator-=(const StokesVector& v) {
-    casacore::RigidVector<casacore::Float,4>::operator-=(v); return *this;
+    casacore::RigidVector<float,4>::operator-=(v); return *this;
   }
-  StokesVector& operator*=(casacore::Float f) {
-    casacore::RigidVector<casacore::Float,4>::operator*=(f); return *this;
+  StokesVector& operator*=(float f) {
+    casacore::RigidVector<float,4>::operator*=(f); return *this;
   }
   StokesVector& operator*=(const StokesVector& v) {
-    casacore::RigidVector<casacore::Float,4>::operator*=(v); return *this;
+    casacore::RigidVector<float,4>::operator*=(v); return *this;
   }
   // casacore::Matrix multiplication - v*=m is equivalent to v=m*v
-  StokesVector& operator*=(const casacore::SquareMatrix<casacore::Float,4>& m) {
-    casacore::RigidVector<casacore::Float,4>::operator*=(m); return *this;
+  StokesVector& operator*=(const casacore::SquareMatrix<float,4>& m) {
+    casacore::RigidVector<float,4>::operator*=(m); return *this;
   }
   // Equality
-  casacore::Bool operator==(const StokesVector& v) const {
+  bool operator==(const StokesVector& v) const {
     return (v_p[0]==v.v_p[0] && v_p[1]==v.v_p[1] &&
 		  v_p[2]==v.v_p[2] && v_p[3]==v.v_p[3]);
   }
   // Inequality
-  casacore::Bool operator!=(const StokesVector& v) const {
+  bool operator!=(const StokesVector& v) const {
     return (v_p[0]!=v.v_p[0] || v_p[1]!=v.v_p[1] ||
 		  v_p[2]!=v.v_p[2] || v_p[3]!=v.v_p[3]);
   }
   // Compute the maximum EigenValue
-  casacore::Float maxEigenValue() const;
+  float maxEigenValue() const;
   // Compute the minimum EigenValue
-  casacore::Float minEigenValue() const;
+  float minEigenValue() const;
   // Compute the determinant of the coherence matrix
-  casacore::Float determinant() const;
+  float determinant() const;
 
   // The innerproduct of 2 StokesVectors
-  friend casacore::Float innerProduct(const StokesVector& l, const StokesVector& r) {
+  friend float innerProduct(const StokesVector& l, const StokesVector& r) {
     return l.v_p[0]*r.v_p[0]+ l.v_p[1]*r.v_p[1]+
       l.v_p[2]*r.v_p[2]+ l.v_p[3]*r.v_p[3];
   }
@@ -315,18 +315,18 @@ inline void defaultValue(StokesVector& v) {
 }
 
 // Multiply by a scalar
-inline StokesVector operator*(casacore::Float f, const StokesVector& v) {
+inline StokesVector operator*(float f, const StokesVector& v) {
   StokesVector r(v);
   return r*=f;
 }
 // Multiply by a scalar
-inline StokesVector operator*(const StokesVector& v, casacore::Float f) {
+inline StokesVector operator*(const StokesVector& v, float f) {
   StokesVector r(v);
   return r*=f;
 }
 
 // Multiplication of StokesVector by a SquareMatrix
-inline StokesVector operator*(const casacore::SquareMatrix<casacore::Float,4>& m,
+inline StokesVector operator*(const casacore::SquareMatrix<float,4>& m,
 			      const StokesVector& v) {
   StokesVector result(v);
   return result*=m;

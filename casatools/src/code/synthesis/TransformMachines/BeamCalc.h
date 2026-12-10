@@ -43,20 +43,20 @@ namespace casa
   {
     char name[16];	/* name of antenna, e.g., VLA */
     char bandName[16];
-    casacore::Double sub_h;	/* subreflector vertex height above primary vertex */
-    casacore::Double feedpos[3];	/* position of feed */
-    casacore::Double subangle;	/* angle subtended by the subreflector */
-    casacore::Double legwidth;	/* strut width */
-    casacore::Double legfoot;		/* distance from optic axis of leg foot */
-    casacore::Double legapex;		/* hight of leg intersection */
-    casacore::Double Rhole;		/* radius of central hole */
-    casacore::Double Rant;		/* antenna radius */
-    casacore::Double reffreq;		/* a reference frequency */
-    casacore::Double taperpoly[5];	/* polynomial expanded about reffreq */
-    casacore::Int ntaperpoly;		/* number of terms in polynomial */
+    double sub_h;	/* subreflector vertex height above primary vertex */
+    double feedpos[3];	/* position of feed */
+    double subangle;	/* angle subtended by the subreflector */
+    double legwidth;	/* strut width */
+    double legfoot;		/* distance from optic axis of leg foot */
+    double legapex;		/* hight of leg intersection */
+    double Rhole;		/* radius of central hole */
+    double Rant;		/* antenna radius */
+    double reffreq;		/* a reference frequency */
+    double taperpoly[5];	/* polynomial expanded about reffreq */
+    int ntaperpoly;		/* number of terms in polynomial */
     
-    casacore::Double astigm_0;     /* astigmatism: coefficient of Zernike Polyn. Z6 a.k.a. 0-90 */
-    casacore::Double astigm_45;    /* astigmatism: coefficient of Zernike Polyn. Z5 a.k.a. 45-135 */
+    double astigm_0;     /* astigmatism: coefficient of Zernike Polyn. Z6 a.k.a. 0-90 */
+    double astigm_45;    /* astigmatism: coefficient of Zernike Polyn. Z5 a.k.a. 45-135 */
 
     /* to be added later
        casacore::Double focus;
@@ -67,19 +67,19 @@ namespace casa
   
   typedef struct 
   {
-    casacore::Int oversamp;			/* average this many points per cell */
+    int oversamp;			/* average this many points per cell */
     casacore::ImageInterface<casacore::Complex> *aperture=nullptr;	/* Jones planes [Nx,Ny,NStokes,NFreq]*/
     std::shared_ptr<casacore::ImageInterface<casacore::Complex> > apertureptr;
-    casacore::Double x0, y0;			/* center of cell 0, 0, meters */
-    casacore::Double dx, dy;			/* increment in meters */
-    casacore::Int nx, ny;			/* calculation plane size in cells */
+    double x0, y0;			/* center of cell 0, 0, meters */
+    double dx, dy;			/* increment in meters */
+    int nx, ny;			/* calculation plane size in cells */
     /* last cell is at coordinates:
        X = x0 + (nx-1)*dx
        Y = y0 + (ny-1)*dy
     */
-    casacore::Double pa;			/* Parallactic angle, radians */
-    casacore::Double freq;			/* GHz */
-    casacore::Int band;
+    double pa;			/* Parallactic angle, radians */
+    double freq;			/* GHz */
+    int band;
   } ApertureCalcParams;
 
   /*
@@ -87,55 +87,55 @@ namespace casa
    */
   typedef struct
   {
-    casacore::Double sub_h;               /* height of subreflector (on axis) */
-    casacore::Double feed[3];             /* position of the feed */
-    casacore::Double feeddir[3];          /* unit vector pointing along feed */
-    casacore::Double pfeeddir[3];         /* same as above after pathology applied */
-    casacore::Double radius;              /* antenna radius (m) */
-    casacore::Double K;
-    casacore::Double deltar;
-    casacore::Double zedge;               /* height at the edge of the dish */
-    casacore::Double bestparabola;        /* best fit parabola quadratic coef */
-    casacore::Double ftaper;              /* taper of feed */
-    casacore::Double thmax;               /* maximum angle of feed */
-    casacore::Double fa2pi;
-    casacore::Double legwidth;
-    casacore::Double legfoot, legfootz;
-    casacore::Double legapex;
-    casacore::Double legthick;
-    casacore::Double hole_radius;
-    casacore::Double freq, lambda;
-    casacore::Double astigm_0;     /* astigmatism: coefficient of Zernike Polyn. Z6 a.k.a. 0-90 */
-    casacore::Double astigm_45;    /* astigmatism: coefficient of Zernike Polyn. Z5 a.k.a. 45-135 */
-    casacore::Double dir[3];
-    casacore::Double hhat[3], vhat[3];   /* unit vectors orthogonal to dir */
-    casacore::Double z[MAXGEOM];
-    casacore::Double m[MAXGEOM];
-    casacore::Double k[3];
-    casacore::Int ngeom;
+    double sub_h;               /* height of subreflector (on axis) */
+    double feed[3];             /* position of the feed */
+    double feeddir[3];          /* unit vector pointing along feed */
+    double pfeeddir[3];         /* same as above after pathology applied */
+    double radius;              /* antenna radius (m) */
+    double K;
+    double deltar;
+    double zedge;               /* height at the edge of the dish */
+    double bestparabola;        /* best fit parabola quadratic coef */
+    double ftaper;              /* taper of feed */
+    double thmax;               /* maximum angle of feed */
+    double fa2pi;
+    double legwidth;
+    double legfoot, legfootz;
+    double legapex;
+    double legthick;
+    double hole_radius;
+    double freq, lambda;
+    double astigm_0;     /* astigmatism: coefficient of Zernike Polyn. Z6 a.k.a. 0-90 */
+    double astigm_45;    /* astigmatism: coefficient of Zernike Polyn. Z5 a.k.a. 45-135 */
+    double dir[3];
+    double hhat[3], vhat[3];   /* unit vectors orthogonal to dir */
+    double z[MAXGEOM];
+    double m[MAXGEOM];
+    double k[3];
+    int ngeom;
     char name[16];
-    casacore::Int gridsize;
+    int gridsize;
   } calcAntenna;
   
   typedef struct
   {
-    casacore::Double subrot[3][3];        /* 3x3 matrix rotating x,y,z or nx,ny,nz */
-    casacore::Double feedrot[3][3];       /* 3x3 matrix rotating x,y,z or nx,ny,nz */
-    casacore::Double subshift[3];         /* 3 length vector */
-    casacore::Double feedshift[3];        /* 3 length vector */
-    casacore::Double subrotpoint[3];      /* 3 vector describing point to rotate sub. */
-    casacore::Double az_offset;           /* azimuth pointing offset (radians) */
-    casacore::Double el_offset;           /* elevation pointing offset (radians) */
-    casacore::Double phase_offset;        /* DC offset in phase (radians) */
-    casacore::Double focus;               /* meters out of focus toward subreflector */
+    double subrot[3][3];        /* 3x3 matrix rotating x,y,z or nx,ny,nz */
+    double feedrot[3][3];       /* 3x3 matrix rotating x,y,z or nx,ny,nz */
+    double subshift[3];         /* 3 length vector */
+    double feedshift[3];        /* 3 length vector */
+    double subrotpoint[3];      /* 3 vector describing point to rotate sub. */
+    double az_offset;           /* azimuth pointing offset (radians) */
+    double el_offset;           /* elevation pointing offset (radians) */
+    double phase_offset;        /* DC offset in phase (radians) */
+    double focus;               /* meters out of focus toward subreflector */
   } Pathology;
   
   typedef struct
   {
-    casacore::Double aper[6];             /* aperture x, y, z, nx, ny, nz */
-    casacore::Double dish[6];             /* dish x, y, z, nx, ny, nz */
-    casacore::Double sub[6];              /* subreflector x, y, z, nx, ny, nz */
-    casacore::Double feed[3];             /* feed x, y, z */
+    double aper[6];             /* aperture x, y, z, nx, ny, nz */
+    double dish[6];             /* dish x, y, z, nx, ny, nz */
+    double sub[6];              /* subreflector x, y, z, nx, ny, nz */
+    double feed[3];             /* feed x, y, z */
   } Ray;
 
   enum VLABeamCalcBandCode{
@@ -180,14 +180,14 @@ namespace casa
     ALMABeamCalc_NumBandCodes	/* this line last */
   };
 
-  extern casacore::Double VLABandMinFreqDefaults[VLABeamCalc_NumBandCodes];
-  extern casacore::Double VLABandMaxFreqDefaults[VLABeamCalc_NumBandCodes];
+  extern double VLABandMinFreqDefaults[VLABeamCalc_NumBandCodes];
+  extern double VLABandMaxFreqDefaults[VLABeamCalc_NumBandCodes];
   extern BeamCalcGeometry VLABeamCalcGeometryDefaults[VLABeamCalc_NumBandCodes];
-  extern casacore::Double EVLABandMinFreqDefaults[EVLABeamCalc_NumBandCodes];
-  extern casacore::Double EVLABandMaxFreqDefaults[EVLABeamCalc_NumBandCodes];
+  extern double EVLABandMinFreqDefaults[EVLABeamCalc_NumBandCodes];
+  extern double EVLABandMaxFreqDefaults[EVLABeamCalc_NumBandCodes];
   extern BeamCalcGeometry EVLABeamCalcGeometryDefaults[EVLABeamCalc_NumBandCodes];
-  extern casacore::Double ALMABandMinFreqDefaults[ALMABeamCalc_NumBandCodes];
-  extern casacore::Double ALMABandMaxFreqDefaults[ALMABeamCalc_NumBandCodes];
+  extern double ALMABandMinFreqDefaults[ALMABeamCalc_NumBandCodes];
+  extern double ALMABandMaxFreqDefaults[ALMABeamCalc_NumBandCodes];
   extern BeamCalcGeometry ALMABeamCalcGeometryDefaults[ALMABeamCalc_NumBandCodes];
 
   class BeamCalc
@@ -202,16 +202,16 @@ namespace casa
 			       const casacore::MEpoch& obsTime = casacore::MEpoch(casacore::Quantity(50000., "d")),
 			       const casacore::String& otherAntRayPath=""); // override the AntennaResponses casacore::Table in Observatories
 
-    casacore::Int getBandID(const casacore::Double freq, // in Hz 
+    int getBandID(const double freq, // in Hz 
 			    const casacore::String& obsname,
 			    const casacore::String& bandName,
 			    const casacore::String& antennaType="STANDARD",
 			    const casacore::MEpoch& obsTime = casacore::MEpoch(casacore::Quantity(50000., "d")),
 			    const casacore::String& otherAntRayPath=""); // override the AntennaResponses casacore::Table in Observatories 
 
-    casacore::Int calculateAperture(ApertureCalcParams *ap);
-    casacore::Int calculateAperture(ApertureCalcParams *ap, const casacore::Int& whichStokes);
-    casacore::Int calculateApertureLinPol(ApertureCalcParams *ap, const casacore::Int& whichStokes);
+    int calculateAperture(ApertureCalcParams *ap);
+    int calculateAperture(ApertureCalcParams *ap, const int& whichStokes);
+    int calculateApertureLinPol(ApertureCalcParams *ap, const int& whichStokes);
 
   protected:
     BeamCalc(const casacore::String repopath="");
@@ -219,63 +219,63 @@ namespace casa
   private:
 
   void computePixelValues(const ApertureCalcParams *ap, const calcAntenna *a, const Pathology *p,
-			  const casacore::Double &L0, casacore::Complex *Er, casacore::Complex *El, 
-			  const casacore::Int &i, const casacore::Int &j);
+			  const double &L0, casacore::Complex *Er, casacore::Complex *El, 
+			  const int &i, const int &j);
   void computePixelValues(const ApertureCalcParams *ap, 
 			  const calcAntenna *a, const Pathology *p,
-			  const casacore::Double &L0,
+			  const double &L0,
 			  casacore::Complex *Er, casacore::Complex *El,
-			  const casacore::Int &i, const casacore::Int &j,
-			  const casacore::Int& whichStokes);
+			  const int &i, const int &j,
+			  const int& whichStokes);
   void computePixelValuesLinPol(const ApertureCalcParams *ap, 
 				const calcAntenna *a, const Pathology *p,
-				const casacore::Double &L0,
+				const double &L0,
 				casacore::Complex *Ex, casacore::Complex *Ey,
-				const casacore::Int &i, const casacore::Int &j,
-				const casacore::Int& whichStokes);
+				const int &i, const int &j,
+				const int& whichStokes);
     //normalizes a "vector" of 3 Doubles in the vector sense
-    inline void norm3(casacore::Double *v)
+    inline void norm3(double *v)
     {
-      casacore::Double s;
+      double s;
       s = sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
       v[0] /= s;
       v[1] /= s;
       v[2] /= s;
     }
 
-    calcAntenna *newAntenna(casacore::Double sub_h, casacore::Double feed_x, casacore::Double feed_y, casacore::Double feed_z,
-			    casacore::Double ftaper, casacore::Double thmax, const char *geomfile);
+    calcAntenna *newAntenna(double sub_h, double feed_x, double feed_y, double feed_z,
+			    double ftaper, double thmax, const char *geomfile);
 
     void deleteAntenna(calcAntenna *a);
 
-    void Antennasetfreq(calcAntenna *a, casacore::Double freq);
+    void Antennasetfreq(calcAntenna *a, double freq);
 
-    void Antennasetdir(calcAntenna *a, const casacore::Double *dir);
+    void Antennasetdir(calcAntenna *a, const double *dir);
 
     // sets feeddir after pathology is considered 
     void alignfeed(calcAntenna *a, const Pathology *p);
 
-    void getfeedbasis(const calcAntenna *a, casacore::Double B[3][3]);
+    void getfeedbasis(const calcAntenna *a, double B[3][3]);
 
     void Efield(const calcAntenna *a, const casacore::Complex *pol, casacore::Complex *E);
 
-    casacore::Int Antennasetfeedpattern(calcAntenna *a, const char *filename, casacore::Double scale);
+    int Antennasetfeedpattern(calcAntenna *a, const char *filename, double scale);
 
     calcAntenna *newAntennafromApertureCalcParams(ApertureCalcParams *ap);
 
-    casacore::Int dishvalue(const calcAntenna *a, casacore::Double r, casacore::Double *z, casacore::Double *m);
+    int dishvalue(const calcAntenna *a, double r, double *z, double *m);
 
-    casacore::Int astigdishvalue(const calcAntenna *a, casacore::Double x, casacore::Double y, casacore::Double *z, casacore::Double *m); 
+    int astigdishvalue(const calcAntenna *a, double x, double y, double *z, double *m); 
 
     // Returns position of subreflector piece (x, y, z) and
     // its normal (u, v, w)
-    casacore::Int subfromdish(const calcAntenna *a, casacore::Double x, casacore::Double y, casacore::Double *subpoint);
+    int subfromdish(const calcAntenna *a, double x, double y, double *subpoint);
 
-    casacore::Int dishfromsub(const calcAntenna *a, casacore::Double x, casacore::Double y, casacore::Double *dishpoint);
+    int dishfromsub(const calcAntenna *a, double x, double y, double *dishpoint);
 
     void printAntenna(const calcAntenna *a);
 
-    Ray* newRay(const casacore::Double *sub);
+    Ray* newRay(const double *sub);
 
     void deleteRay(Ray *ray);
 
@@ -285,39 +285,39 @@ namespace casa
 
     void deletePathology(Pathology *P);
 
-    void normvec(const casacore::Double *a, const casacore::Double *b, casacore::Double *c);
+    void normvec(const double *a, const double *b, double *c);
 
-    casacore::Double dAdOmega(const calcAntenna *a, const Ray *ray1, const Ray *ray2,
+    double dAdOmega(const calcAntenna *a, const Ray *ray1, const Ray *ray2,
 		    const Ray *ray3, const Pathology *p);
 
-    casacore::Double dOmega(const calcAntenna *a, const Ray *ray1, const Ray *ray2,
+    double dOmega(const calcAntenna *a, const Ray *ray1, const Ray *ray2,
 		  const Ray *ray3, const Pathology *p);
 
-    casacore::Double Raylen(const Ray *ray);
+    double Raylen(const Ray *ray);
 
-    void Pathologize(casacore::Double *sub, const Pathology *p);
+    void Pathologize(double *sub, const Pathology *p);
 
     void applyPathology(Pathology *P, calcAntenna *a);
 
-    void intersectdish(const calcAntenna *a, const casacore::Double *sub, const casacore::Double *unitdir,
-		       casacore::Double *dish, casacore::Int niter);
+    void intersectdish(const calcAntenna *a, const double *sub, const double *unitdir,
+		       double *dish, int niter);
 
-    void intersectaperture(const calcAntenna *a, const casacore::Double *dish, 
-			   const casacore::Double *unitdir, casacore::Double *aper);
+    void intersectaperture(const calcAntenna *a, const double *dish, 
+			   const double *unitdir, double *aper);
 
-    casacore::Double feedfunc(const calcAntenna *a, casacore::Double theta);
+    double feedfunc(const calcAntenna *a, double theta);
 
-    casacore::Double feedgain(const calcAntenna *a, const Ray *ray, const Pathology *p);
+    double feedgain(const calcAntenna *a, const Ray *ray, const Pathology *p);
 
-    Ray* trace(const calcAntenna *a, casacore::Double x, casacore::Double y, const Pathology *p);
+    Ray* trace(const calcAntenna *a, double x, double y, const Pathology *p);
 
     void tracepol(casacore::Complex *E0, const Ray *ray, casacore::Complex *E1);
 
-    casacore::Int legplanewaveblock(const calcAntenna *a, casacore::Double x, casacore::Double y);
+    int legplanewaveblock(const calcAntenna *a, double x, double y);
 
-    casacore::Int legplanewaveblock2(const calcAntenna *a, const Ray *ray);
+    int legplanewaveblock2(const calcAntenna *a, const Ray *ray);
 
-    casacore::Int legsphericalwaveblock(const calcAntenna *a, const Ray *ray);
+    int legsphericalwaveblock(const calcAntenna *a, const Ray *ray);
 
     void copyBeamCalcGeometry(BeamCalcGeometry* to, BeamCalcGeometry* from);
 
@@ -326,19 +326,19 @@ namespace casa
     casacore::String obsName_p;
     casacore::String antType_p;
     casacore::MEpoch obsTime_p;
-    casacore::uInt BeamCalc_NumBandCodes_p;
+    unsigned int BeamCalc_NumBandCodes_p;
     casacore::Vector<BeamCalcGeometry> BeamCalcGeometries_p;
-    casacore::Vector<casacore::Double> bandMinFreq_p; // in Hz
-    casacore::Vector<casacore::Double> bandMaxFreq_p; // in Hz
+    casacore::Vector<double> bandMinFreq_p; // in Hz
+    casacore::Vector<double> bandMaxFreq_p; // in Hz
     casacore::String antRespPath_p;
     casacore::String repoPath_p;
 
-    static const casacore::Double METER_INCH;
-    static const casacore::Double INCH_METER;
-    static const casacore::Double NS_METER;
-    static const casacore::Double METER_NS;
-    static const casacore::Double DEG_RAD;
-    static const casacore::Double RAD_DEG;
+    static const double METER_INCH;
+    static const double INCH_METER;
+    static const double NS_METER;
+    static const double METER_NS;
+    static const double DEG_RAD;
+    static const double RAD_DEG;
 
   };
   

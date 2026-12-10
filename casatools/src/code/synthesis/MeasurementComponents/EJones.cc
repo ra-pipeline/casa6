@@ -72,7 +72,7 @@ EGainCurve::EGainCurve(VisSet& vs) :
   if (prtlev()>2) cout << "EGainCurve::EGainCurve(vs)" << endl;
 }
 
-EGainCurve::EGainCurve(String msname,Int MSnAnt,Int MSnSpw) :
+EGainCurve::EGainCurve(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw), 
   VisMueller(msname,MSnAnt,MSnSpw),
   SolvableVisJones(msname,MSnAnt,MSnSpw),
@@ -212,7 +212,7 @@ void EGainCurve::setSpecify(const Record& specify) {
 
     // Strip any ea/va baloney from the MS antenna names so 
     //  they match the integers (as strings) in the GainCurves table
-    for (uInt iant=0;iant<antnames_.nelements();++iant) {
+    for (unsigned int iant=0;iant<antnames_.nelements();++iant) {
       int matchLength = 0;
       const auto numberStart = RXint.search(antnames_(iant).c_str(), antnames_(iant).size(), matchLength);
       antnames_(iant) = numberStart == String::npos ? String() : antnames_(iant).substr(numberStart);
@@ -225,7 +225,7 @@ void EGainCurve::setSpecify(const Record& specify) {
     throw(AipsError("Automatic gain curve not supported for "+telescope));
   }
 
-  Vector<Double> timerange(obscol.timeRange()(0));
+  Vector<double> timerange(obscol.timeRange()(0));
   obstime_ = timerange(0);
 
   const MSSpWindowColumns& spwcol(mscol.spectralWindow());
@@ -233,8 +233,8 @@ void EGainCurve::setSpecify(const Record& specify) {
   spwfreqs_.set(0.0);
   spwbands_.resize(nSpw());
   spwbands_.set(String("?"));
-  for (Int ispw=0;ispw<nSpw();++ispw) {
-    Vector<Double> chanfreqs=spwcol.chanFreq()(ispw);
+  for (int ispw=0;ispw<nSpw();++ispw) {
+    Vector<double> chanfreqs=spwcol.chanFreq()(ispw);
     spwfreqs_(ispw)=chanfreqs(chanfreqs.nelements()/2);
     String bname=spwcol.name()(ispw);
     if (casacore::StringContains(bname, "EVLA")) {
@@ -281,34 +281,34 @@ C                                       Rick Perley efficiencies
   */
 
 
-  Double Efffrq[] = {1.0,  1.1,  1.2,  1.3,  1.4,  1.5,  1.6,  1.7,  1.8,
+  double Efffrq[] = {1.0,  1.1,  1.2,  1.3,  1.4,  1.5,  1.6,  1.7,  1.8,
 		     1.9,  2.0,  2.0+1e-9,  2.3,  2.7,  3.0,  3.5,  3.7,  4.0,  4.0+1e-9,
 		     5.0,  6.0,  7.0,  8.0,  8.0+1e-9, 12.0, 12.0+1e-9, 13.0, 14.0, 15.0,
 		     16.0, 17.0, 18.0, 19.0, 24.0, 26.0, 26.5, 28.0, 33.0, 38.0,
 		     40.0, 43.0, 48.0};
-  Double Eff[] = {0.45, 0.48, 0.48, 0.45, 0.46, 0.45, 0.43, 0.44, 0.44,
+  double Eff[] = {0.45, 0.48, 0.48, 0.45, 0.46, 0.45, 0.43, 0.44, 0.44,
 		  0.49, 0.48, 0.52, 0.52, 0.51, 0.53, 0.55, 0.53, 0.54, 0.55,
 		  0.54, 0.56, 0.62, 0.64, 0.60, 0.60, 0.65, 0.65, 0.62, 0.58,
 		  0.59, 0.60, 0.60, 0.57, 0.52, 0.48, 0.50, 0.49, 0.42, 0.35,
 		  0.29, 0.28, 0.26};
 
-  Vector<Double> f,ef;
+  Vector<double> f,ef;
 
   f.takeStorage(IPosition(1,42),Efffrq);
   ef.takeStorage(IPosition(1,42),Eff);
 
   // Fractional -> K/Jy (for 25m)
-  ef/=Double(5.622);
+  ef/=double(5.622);
 
   // convert to voltagey units
   ef=sqrt(ef);
 
-  ScalarSampledFunctional<Double> fx(f);
-  ScalarSampledFunctional<Double> fy(ef);
-  Interpolate1D<Double,Double> eff(fx,fy);
-  eff.setMethod(Interpolate1D<Double,Double>::linear);
-  for (Int ispw=0;ispw<nSpw();++ispw) {
-    Double fghz=spwfreqs_(ispw)/1.e9;
+  ScalarSampledFunctional<double> fx(f);
+  ScalarSampledFunctional<double> fy(ef);
+  Interpolate1D<double,double> eff(fx,fy);
+  eff.setMethod(Interpolate1D<double,double>::linear);
+  for (int ispw=0;ispw<nSpw();++ispw) {
+    double fghz=spwfreqs_(ispw)/1.e9;
     eff_(ispw)=eff(fghz);
   }
 
@@ -322,8 +322,8 @@ void EGainCurve::specify(const Record& specify) {
 
   LogMessage message;
 
-  Bool doeff(false);
-  Bool dogc(false);
+  bool doeff(false);
+  bool dogc(false);
   if (specify.isDefined("caltype")) {
     String caltype=specify.asString("caltype");
     //cout << "caltype=" << caltype  << endl;
@@ -342,10 +342,10 @@ void EGainCurve::specify(const Record& specify) {
                                  && rawgaintab.col("ETIME") > obstime_);
 
   // ...for each spw:
-  Vector<Bool> spwFound_(nSpw(),false);  
+  Vector<bool> spwFound_(nSpw(),false);  
   spwFound_.set(false);  // will set true when we find them
 
-  for (Int ispw=0; ispw<nSpw(); ispw++) {
+  for (int ispw=0; ispw<nSpw(); ispw++) {
 
     currSpw()=ispw;
 
@@ -372,11 +372,11 @@ void EGainCurve::specify(const Record& specify) {
 	*/
 	// Find nominal gain curve
 	//  Nominal antenna is named "0" (this is a VLA convention)
-	Matrix<Float> nomgain(4,2,0.0);
+	Matrix<float> nomgain(4,2,0.0);
 	{
 	  Table nomgaintab = freqgaintab(freqgaintab.col("ANTENNA")=="0");
 	  if (nomgaintab.nrow() > 0) {
-	    ArrayColumn<Float> gain(nomgaintab,"GAIN");
+	    ArrayColumn<float> gain(nomgaintab,"GAIN");
 	    nomgain=gain(0);
 	  } else {
 	    // nominal gain is unity
@@ -387,14 +387,14 @@ void EGainCurve::specify(const Record& specify) {
 
 	solveAllParOK()=true;
 	
-	ArrayIterator<Float> piter(solveAllRPar(),1);
+	ArrayIterator<float> piter(solveAllRPar(),1);
 	
-	for (Int iant=0; iant<nAnt(); iant++,piter.next()) {
+	for (int iant=0; iant<nAnt(); iant++,piter.next()) {
 	  
 	  // Select antenna by name
 	  Table antgaintab = freqgaintab(freqgaintab.col("ANTENNA")==antnames_(iant));
 	  if (antgaintab.nrow() > 0) {
-	    ArrayColumn<Float> gain(antgaintab,"GAIN");
+	    ArrayColumn<float> gain(antgaintab,"GAIN");
 	    piter.array().nonDegenerate().reform(gain(0).shape())=gain(0);
 	  } else {
 	    piter.array().nonDegenerate().reform(nomgain.shape())=nomgain;
@@ -437,7 +437,7 @@ void EGainCurve::specify(const Record& specify) {
 
     // Scale by efficiency factor, if requested
     if (doeff) {
-      solveAllRPar()*=Float(eff_(ispw));
+      solveAllRPar()*=float(eff_(ispw));
     }
 
     // Record in the memory caltable
@@ -473,8 +473,8 @@ void EGainCurve::syncMeta(const VisBuffer& vb) {
   // Current time's zenith angle...  (in _degrees_)
   za().resize(nAnt());
   Vector<MDirection> antazel(vb.azel(currTime()));
-  Double* a=za().data();
-  for (Int iant=0;iant<nAnt();++iant,++a) 
+  double* a=za().data();
+  for (int iant=0;iant<nAnt();++iant,++a) 
     (*a)=90.0 - antazel(iant).getAngle().getValue()(1)*180.0/M_PI;
 
 }
@@ -488,8 +488,8 @@ void EGainCurve::syncMeta2(const vi::VisBuffer2& vb) {
   // Current time's zenith angle...(in _degrees_)
   za().resize(nAnt());
   Vector<MDirection> antazel(vb.azel(currTime()));
-  Double* a=za().data();
-  for (Int iant=0;iant<nAnt();++iant,++a) 
+  double* a=za().data();
+  for (int iant=0;iant<nAnt();++iant,++a) 
     (*a)=90.0 - antazel(iant).getAngle().getValue()(1)*180.0/M_PI;
 
 }
@@ -528,17 +528,17 @@ void EGainCurve::calcAllJones() {
   */
 
   Complex* J=currJElem().data();
-  Bool*    JOk=currJElemOK().data();
-  Float*  c=currRPar().data();
-  Double* a=za().data();
+  bool*    JOk=currJElemOK().data();
+  float*  c=currRPar().data();
+  double* a=za().data();
 
-  Double loss, ang;
-  for (Int iant=0; iant<nAnt(); ++iant,++a)
-    for (Int ipol=0;ipol<2;++ipol,++J,++JOk) {
-      loss=Double(*c);
+  double loss, ang;
+  for (int iant=0; iant<nAnt(); ++iant,++a)
+    for (int ipol=0;ipol<2;++ipol,++J,++JOk) {
+      loss=double(*c);
       ++c;
       ang=1.0;
-      for (Int ipar=1;ipar<4;++ipar,++c) {
+      for (int ipar=1;ipar<4;++ipar,++c) {
 	ang*=(*a);
 	loss+=((*c)*ang);
       }
@@ -558,7 +558,7 @@ EPowerCurve::EPowerCurve(VisSet& vs) :
   if (prtlev()>2) cout << "EPowerCurve::EPowerCurve(vs)" << endl;
 }
 
-EPowerCurve::EPowerCurve(String msname,Int MSnAnt,Int MSnSpw) :
+EPowerCurve::EPowerCurve(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw), 
   VisMueller(msname,MSnAnt,MSnSpw),
   EGainCurve(msname,MSnAnt,MSnSpw),
@@ -622,9 +622,9 @@ void EPowerCurve::specify(const Record& specify) {
     throw(AipsError("The GAIN_CURVE subtable is not present in the specified MS. Gain curves unavailable."));
 
   // Construct matrix for EL to ZA conversion of polynomials.
-  Matrix<Float> m_el(nPar(), nPar(), 0.0);
-  for (Int i = 0; i < nPar()/2; i++) {
-    for (Int j = 0; j < nPar()/2; j++) {
+  Matrix<float> m_el(nPar(), nPar(), 0.0);
+  for (int i = 0; i < nPar()/2; i++) {
+    for (int j = 0; j < nPar()/2; j++) {
       if (i > j)
 	continue;
       m_el(i, j) = Combinatorics::choose(j, i) *
@@ -635,25 +635,25 @@ void EPowerCurve::specify(const Record& specify) {
 
   Table gainCurveTab(gainCurveTabName(),Table::Old);
 
-  for (Int ispw=0; ispw<nSpw(); ispw++) {
+  for (int ispw=0; ispw<nSpw(); ispw++) {
     Table itab = gainCurveTab(gainCurveTab.col("SPECTRAL_WINDOW_ID")==ispw);
 
-    ScalarColumn<Double> timeCol(itab, "TIME");
-    ScalarColumn<Double> intervalCol(itab, "INTERVAL");
-    ScalarColumn<Int> antCol(itab,"ANTENNA_ID");
-    ScalarColumn<Int> spwCol(itab,"SPECTRAL_WINDOW_ID");
+    ScalarColumn<double> timeCol(itab, "TIME");
+    ScalarColumn<double> intervalCol(itab, "INTERVAL");
+    ScalarColumn<int> antCol(itab,"ANTENNA_ID");
+    ScalarColumn<int> spwCol(itab,"SPECTRAL_WINDOW_ID");
     ScalarColumn<String> typeCol(itab,"TYPE");
-    ScalarColumn<Int> numPolyCol(itab, "NUM_POLY");
-    ArrayColumn<Float> gainCol(itab, "GAIN");
-    ArrayColumn<Float> sensCol(itab, "SENSITIVITY");
+    ScalarColumn<int> numPolyCol(itab, "NUM_POLY");
+    ArrayColumn<float> gainCol(itab, "GAIN");
+    ArrayColumn<float> sensCol(itab, "SENSITIVITY");
 
-    for (Int irow=0; irow<itab.nrow(); irow++) {
-      Int iant=antCol(irow);
+    for (int irow=0; irow<itab.nrow(); irow++) {
+      int iant=antCol(irow);
       currSpw()=ispw;
 
-      Matrix<Float> m;
+      Matrix<float> m;
       if (typeCol(irow) == "POWER(ZA)" || typeCol(irow) == "VOLTAGE(ZA)")
-	m = Matrix<Float>::identity(nPar());
+	m = Matrix<float>::identity(nPar());
       else if (typeCol(irow) == "POWER(EL)" || typeCol(irow) == "VOLTAGE(EL)")
 	m = m_el;
       else
@@ -664,14 +664,14 @@ void EPowerCurve::specify(const Record& specify) {
       solveAllParErr()=0.0;  // what should we use here?
       solveAllParSNR()=1.0;
 
-      Double begin = timeCol(irow) - intervalCol(irow) / 2;
-      Double end = timeCol(irow) + intervalCol(irow) / 2;
+      double begin = timeCol(irow) - intervalCol(irow) / 2;
+      double end = timeCol(irow) + intervalCol(irow) / 2;
 
       // Warn if we need to truncate the polynomial?
-      Int npoly = min(numPolyCol(irow), nPar()/2);
+      int npoly = min(numPolyCol(irow), nPar()/2);
 
-      Vector<Float> gain(nPar(), 0.0);
-      for (Int i = 0; i < npoly; i++) {
+      Vector<float> gain(nPar(), 0.0);
+      for (int i = 0; i < npoly; i++) {
 	gain(i) = gainCol(irow)(IPosition(2, 0, i));
 	gain(nPar()/2 + i) = gainCol(irow)(IPosition(2, 1, i));
       }
@@ -681,9 +681,9 @@ void EPowerCurve::specify(const Record& specify) {
 
       // Square voltage to get power.
       if (typeCol(irow).starts_with("VOLTAGE")) {
-	Vector<Float> v(nPar(), 0.0);
-	for (Int i = 0; i < nPar()/2; i++) {
-	  for (Int j = 0; j < nPar()/2; j++) {
+	Vector<float> v(nPar(), 0.0);
+	for (int i = 0; i < nPar()/2; i++) {
+	  for (int j = 0; j < nPar()/2; j++) {
 	    if (i + j < nPar()/2)
 	      v(i + j) += gain(i) * gain(j);
 	  }
@@ -691,7 +691,7 @@ void EPowerCurve::specify(const Record& specify) {
 	gain = v;
       }
 
-      for (Int i = 0; i < nPar()/2; i++) {
+      for (int i = 0; i < nPar()/2; i++) {
 	gain(i) *= sensCol(irow)(IPosition(1, 0));
 	gain(nPar()/2 + i) *= sensCol(irow)(IPosition(1, 1));
       }
@@ -701,7 +701,7 @@ void EPowerCurve::specify(const Record& specify) {
       CTMainColumns ncmc(*ct_);
 
       // We are adding to the most-recently added row
-      Int row=ct_->nrow()-1;
+      int row=ct_->nrow()-1;
 
       // Meta-info
       ncmc.time().put(row, (begin + end) / 2);
@@ -725,7 +725,7 @@ void EPowerCurve::specify(const Record& specify) {
     }
 
     // This spw now has some solutions in it
-    spwOK_(currSpw())=True;
+    spwOK_(currSpw())=true;
   }
 }
 
@@ -745,17 +745,17 @@ void EPowerCurve::calcAllJones() {
   */
 
   Complex* J=currJElem().data();
-  Bool*    JOk=currJElemOK().data();
-  Float*  c=currRPar().data();
-  Double* a=za().data();
+  bool*    JOk=currJElemOK().data();
+  float*  c=currRPar().data();
+  double* a=za().data();
 
-  Double loss, ang;
-  for (Int iant=0; iant<nAnt(); ++iant,++a)
-    for (Int ipol=0;ipol<2;++ipol,++J,++JOk) {
-      loss=Double(*c);
+  double loss, ang;
+  for (int iant=0; iant<nAnt(); ++iant,++a)
+    for (int ipol=0;ipol<2;++ipol,++J,++JOk) {
+      loss=double(*c);
       ++c;
       ang=1.0;
-      for (Int ipar=1;ipar<nPar()/2;++ipar,++c) {
+      for (int ipar=1;ipar<nPar()/2;++ipar,++c) {
 	ang*=(*a);
 	loss+=((*c)*ang);
       }

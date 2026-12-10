@@ -71,7 +71,7 @@ VisCalSolver2::VisCalSolver2() :
   dpar_(), 
   grad_(),hess_(),
   lambda_(2.0),
-  optstep_(True),
+  optstep_(true),
   doL1_(false),
   L1clamp_(0),
   doRMSThresh_(false),
@@ -82,7 +82,7 @@ VisCalSolver2::VisCalSolver2() :
   if (prtlev()>0) cout << "VCS2::VCS2()" << endl;
 }
 
-VisCalSolver2::VisCalSolver2(String solmode, Vector<Float>& rmsthresh) :
+VisCalSolver2::VisCalSolver2(String solmode, Vector<float>& rmsthresh) :
   SDBs_(NULL),
   ve_(NULL),
   svc_(NULL),
@@ -97,9 +97,9 @@ VisCalSolver2::VisCalSolver2(String solmode, Vector<Float>& rmsthresh) :
   dpar_(), 
   grad_(),hess_(),
   lambda_(2.0),
-  optstep_(True),
+  optstep_(true),
   doL1_(false),
-  L1clamp_(std::vector<Float>({5e-3, 5e-4, 5e-5})),
+  L1clamp_(std::vector<float>({5e-3, 5e-4, 5e-5})),
   doRMSThresh_(false),
   RMSThresh_(rmsthresh),  // 
   nRMSThresh_(rmsthresh.nelements()),
@@ -125,7 +125,7 @@ VisCalSolver2::~VisCalSolver2()
 
 
 // New SDBList version
-Bool VisCalSolver2::solve(VisEquation& ve, SolvableVisCal& svc, SDBList& sdbs) {
+bool VisCalSolver2::solve(VisEquation& ve, SolvableVisCal& svc, SDBList& sdbs) {
 
   // If L1 and/or outlier flagging requested, call specialize method
   if (doL1_ || doRMSThresh_)
@@ -153,13 +153,13 @@ Bool VisCalSolver2::solve(VisEquation& ve, SolvableVisCal& svc, SDBList& sdbs) {
   // Initialize everything 
   initSolve();
 
-  Vector<Float> steplist(maxIter_+2,0.0);
-  Vector<Float> rsteplist(maxIter_+2,0.0);
+  Vector<float> steplist(maxIter_+2,0.0);
+  Vector<float> rsteplist(maxIter_+2,0.0);
 
   // Verify Data's validity for solve w.r.t. baselines available
   //   (this sets parOK() on per-antenna basis (for focusChan)
   //    based on data weights and baseline participation)
-  Bool oktosolve = svc_->verifyConstraints(*SDBs_);
+  bool oktosolve = svc_->verifyConstraints(*SDBs_);
 
   if (oktosolve) {
     
@@ -169,8 +169,8 @@ Bool VisCalSolver2::solve(VisEquation& ve, SolvableVisCal& svc, SDBList& sdbs) {
 			 << endl;
 
     // Iterate solution
-    Int iter(0);
-    Bool done(False);
+    int iter(0);
+    bool done(false);
     while (!done) {
       
       if (prtlev()>2) cout << " Beginning iteration " << iter 
@@ -183,7 +183,7 @@ Bool VisCalSolver2::solve(VisEquation& ve, SolvableVisCal& svc, SDBList& sdbs) {
 	cout << "CHI2 IS SPURIOUSLY ZERO!*************************************" << endl;
 	//cout << "R() = " << R() << endl;
 	//	cout << "sum(wtmat) = " << sum(wtmat) << endl;
-	return False;
+	return false;
       }
 
       dChiSq() = chiSq()-lastChiSq();
@@ -235,7 +235,7 @@ Bool VisCalSolver2::solve(VisEquation& ve, SolvableVisCal& svc, SDBList& sdbs) {
       }
       else {
 	// Convergence means we're done!
-	done=True;
+	done=true;
 
 	if (prtlev()>0) {
 	  cout << "par()=" << par() << endl;
@@ -266,7 +266,7 @@ Bool VisCalSolver2::solve(VisEquation& ve, SolvableVisCal& svc, SDBList& sdbs) {
 	//	cout << " good pars = " << ntrue(parOK())
 	//	     << "  steps = " << steplist
 	//	     << endl;
-	done=True;
+	done=true;
       }
       
       // Advance iteration counter
@@ -278,12 +278,12 @@ Bool VisCalSolver2::solve(VisEquation& ve, SolvableVisCal& svc, SDBList& sdbs) {
     cout << " Insufficient unflagged antennas to proceed with this solve." << endl;
   }
 
-  return False;
+  return false;
     
 }
 
 // New L1(R)-capable version
-Bool VisCalSolver2::solveL1R(VisEquation& ve, SolvableVisCal& svc, SDBList& sdbs) {
+bool VisCalSolver2::solveL1R(VisEquation& ve, SolvableVisCal& svc, SDBList& sdbs) {
 
   if (prtlev()>1) cout << "VCS2::solve(,,SDBs)" << endl;
 
@@ -307,13 +307,13 @@ Bool VisCalSolver2::solveL1R(VisEquation& ve, SolvableVisCal& svc, SDBList& sdbs
   // Initialize everything 
   initSolve();
 
-  Vector<Float> steplist(maxIter_+2,0.0);
-  Vector<Float> rsteplist(maxIter_+2,0.0);
+  Vector<float> steplist(maxIter_+2,0.0);
+  Vector<float> rsteplist(maxIter_+2,0.0);
 
   // Verify Data's validity for solve w.r.t. baselines available
   //   (this sets parOK() on per-antenna basis (for focusChan)
   //    based on data weights and baseline participation)
-  Bool oktosolve = svc_->verifyConstraints(*SDBs_);
+  bool oktosolve = svc_->verifyConstraints(*SDBs_);
 
   if (oktosolve) {
     
@@ -327,10 +327,10 @@ Bool VisCalSolver2::solveL1R(VisEquation& ve, SolvableVisCal& svc, SDBList& sdbs
 			 << endl;
 
     // Iterate solution
-    Int iter(0);
-    Bool done(False);
-    Bool applyWorkingFlags(false);
-    Int L1iter(0), IRiter(0);
+    int iter(0);
+    bool done(false);
+    bool applyWorkingFlags(false);
+    int L1iter(0), IRiter(0);
     while (!done) {
       
       if (prtlev()>2) cout << " Beginning iteration " << iter 
@@ -356,7 +356,7 @@ Bool VisCalSolver2::solveL1R(VisEquation& ve, SolvableVisCal& svc, SDBList& sdbs
 	cout << "CHI2 IS SPURIOUSLY ZERO!*************************************" << endl;
 	//cout << "R() = " << R() << endl;
 	//	cout << "sum(wtmat) = " << sum(wtmat) << endl;
-	return False;
+	return false;
       }
 
       dChiSq() = chiSq()-lastChiSq();
@@ -411,11 +411,11 @@ Bool VisCalSolver2::solveL1R(VisEquation& ve, SolvableVisCal& svc, SDBList& sdbs
       else {
 
 	// Convergence means we're done, NOMINALLY
-	done=True;
+	done=true;
 
 	// Override convergence if we need to solve again with
 	//  revised weight/flag conditions for robustness
-	if (doL1_ && L1iter<Int(L1clamp_.nelements())-1) {
+	if (doL1_ && L1iter<int(L1clamp_.nelements())-1) {
 	  //cout << "*~*~*~*~*~*~* Converged w/ L1clamp = " << L1clamp_(L1iter) << " *~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*" << endl;
 	  done=false;
 	  ++L1iter;
@@ -467,7 +467,7 @@ Bool VisCalSolver2::solveL1R(VisEquation& ve, SolvableVisCal& svc, SDBList& sdbs
 	//	cout << " good pars = " << ntrue(parOK())
 	//	     << "  steps = " << steplist
 	//	     << endl;
-	done=True;
+	done=true;
       }
       
       // Advance iteration counter
@@ -479,7 +479,7 @@ Bool VisCalSolver2::solveL1R(VisEquation& ve, SolvableVisCal& svc, SDBList& sdbs
     cout << " Insufficient unflagged antennas to proceed with this solve." << endl;
   }
 
-  return False;
+  return false;
     
 }
   
@@ -504,7 +504,7 @@ void VisCalSolver2::initSolve() {
   // Link up svc's internal pars with local reference
   //   (only if shape is correct)
 
-  if (svc().solveCPar().nelements()==uInt(nPar())) {
+  if (svc().solveCPar().nelements()==static_cast<unsigned int>(nPar())) {
     par().reference(svc().solveCPar().reform(IPosition(1,nPar())));
     parOK().reference(svc().solveParOK().reform(IPosition(1,nPar())));
     parErr().reference(svc().solveParErr().reform(IPosition(1,nPar())));
@@ -542,7 +542,7 @@ void VisCalSolver2::residualate2() {
   //  implemented focuschan-aware trial corrupt in SVC
   //  (this will hurt performance a bit)
 
-  for (Int isdb=0;isdb<sdbs().nSDB();++isdb) 
+  for (int isdb=0;isdb<sdbs().nSDB();++isdb) 
     ve().differentiate(sdbs()(isdb));
 }
 
@@ -562,7 +562,7 @@ void VisCalSolver2::differentiate2() {
   //  (don't wind this up in a way that makes it harder to extend....)
 
   // Delegate to VisEquation
-  for (Int isdb=0;isdb<sdbs().nSDB();++isdb)
+  for (int isdb=0;isdb<sdbs().nSDB();++isdb)
     ve().differentiate(sdbs()(isdb));
 
 }
@@ -582,38 +582,38 @@ void VisCalSolver2::chiSquare2() {
   Cube<Complex> R;
 
   // Loop over SDBs
-  for (Int isdb=0;isdb<sdbs().nSDB();++isdb) {
+  for (int isdb=0;isdb<sdbs().nSDB();++isdb) {
 
     // Current SDB
     SolveDataBuffer& sdb(sdbs()(isdb));
     R.reference(sdb.residuals());
 
     // _const_ access to working flags and weights
-    const Cube<Bool>& wFC(sdb.const_workingFlagCube());
-    const Cube<Float>& wWS(sdb.const_workingWtSpec());
+    const Cube<bool>& wFC(sdb.const_workingFlagCube());
+    const Cube<float>& wWS(sdb.const_workingWtSpec());
 
     // Shapes for iteration
     IPosition shR(R.shape());
-    Int nCorr=shR(0);
-    Int nChan=shR(1);
-    Int nRow=shR(2);
+    int nCorr=shR(0);
+    int nChan=shR(1);
+    int nRow=shR(2);
 
     // Simple indexed accumulation of chiSq
     //  TBD: optimize w.r.t. indexing?
-    Double chisq0(0.0);
-    for (Int irow=0;irow<nRow;++irow) { 
+    double chisq0(0.0);
+    for (int irow=0;irow<nRow;++irow) { 
       if (!sdb.flagRow()(irow)) {
-	for (Int ich=0;ich<nChan;++ich) {
-	  for (Int icorr=0;icorr<nCorr;++icorr) {
+	for (int ich=0;ich<nChan;++ich) {
+	  for (int icorr=0;icorr<nCorr;++icorr) {
 	    //if (!sdb.residFlagCube()(icorr,ich,irow)) {    // OLD: residFlagCube
-	    const Bool& fl(wFC(icorr,ich,irow));             // NEW: workingFlagCube  CORRECT?
+	    const bool& fl(wFC(icorr,ich,irow));             // NEW: workingFlagCube  CORRECT?
 	    if (!fl) {      
-	      const Float& wt(wWS(icorr,ich,irow));
+	      const float& wt(wWS(icorr,ich,irow));
 	      if (wt>0.0) {
 		Complex& Ri(R(icorr,ich,irow));
 
 		// This element's contribution
-		chisq0=Double(wt*real(Ri*conj(Ri)));  //  cf:  square(abs(R))?  
+		chisq0=double(wt*real(Ri*conj(Ri)));  //  cf:  square(abs(R))?  
 
 		// Accumulate per-corr
 		chiSqV()(icorr)+=chisq0;
@@ -637,23 +637,23 @@ void VisCalSolver2::chiSquare2() {
 }
 
 // RMS calculation (for thresholding)
-void VisCalSolver2::RMSThresh(Int RejIter) {
+void VisCalSolver2::RMSThresh(int RejIter) {
 
   if (prtlev()>2) cout << "   VCS2::RMS(SDB version)" << endl;
 
-  const Float threshold(RMSThresh_(RejIter));
-  Bool dolog=(RejIter==nRMSThresh_-1);
+  const float threshold(RMSThresh_(RejIter));
+  bool dolog=(RejIter==nRMSThresh_-1);
 
   // TBD: per-ant/bln chiSq?
 
-  Int nCorr=sdbs().nCorrelations();
-  Vector<Double> xxV(nCorr,0.0);
-  Vector<Double> sWtV(nCorr,0.0);
+  int nCorr=sdbs().nCorrelations();
+  Vector<double> xxV(nCorr,0.0);
+  Vector<double> sWtV(nCorr,0.0);
 
   Cube<Complex> R;
 
   // Loop over SDBs
-  for (Int isdb=0;isdb<sdbs().nSDB();++isdb) {
+  for (int isdb=0;isdb<sdbs().nSDB();++isdb) {
 
     // Current SDB
     SolveDataBuffer& sdb(sdbs()(isdb));
@@ -661,25 +661,25 @@ void VisCalSolver2::RMSThresh(Int RejIter) {
 
     // Shapes for iteration
     IPosition shR(R.shape());
-    Int nCorr=shR(0);
-    Int nChan=shR(1);
-    Int nRow=shR(2);
+    int nCorr=shR(0);
+    int nChan=shR(1);
+    int nRow=shR(2);
 
-    const Cube<Bool>& wFC(sdb.const_workingFlagCube());
+    const Cube<bool>& wFC(sdb.const_workingFlagCube());
 
     // Simple indexed accumulation of XX
-    Double xx0(0.0);
-    for (Int irow=0;irow<nRow;++irow) { 
+    double xx0(0.0);
+    for (int irow=0;irow<nRow;++irow) { 
       if (!sdb.flagRow()(irow)) {
-	for (Int ich=0;ich<nChan;++ich) {
-	  for (Int icorr=0;icorr<nCorr;++icorr) {
+	for (int ich=0;ich<nChan;++ich) {
+	  for (int icorr=0;icorr<nCorr;++icorr) {
 	    if (!wFC(icorr,ich,irow)) { 
-	      Float& wt(sdb.infocusWtSpec()(icorr,ich,irow));
+	      float& wt(sdb.infocusWtSpec()(icorr,ich,irow));
 	      if (wt>0.0) {
 		Complex& Ri(R(icorr,ich,irow));
 		
 		// This element's contribution
-		xx0=Double(wt*real(Ri*conj(Ri)));  //  cf:  square(abs(R))?  
+		xx0=double(wt*real(Ri*conj(Ri)));  //  cf:  square(abs(R))?  
 		
 		// Accumulate per-corr
 		xxV(icorr)+=xx0;
@@ -693,10 +693,10 @@ void VisCalSolver2::RMSThresh(Int RejIter) {
     
   } // isdb
 
-  Vector<Float> rmsV(nCorr,0.0);
-  for (Int icorr=0;icorr<nCorr;++icorr) {
+  Vector<float> rmsV(nCorr,0.0);
+  for (int icorr=0;icorr<nCorr;++icorr) {
     if (sWtV(icorr)>0.0)
-      rmsV(icorr)=Float(sqrt(xxV(icorr)/sWtV(icorr)));
+      rmsV(icorr)=float(sqrt(xxV(icorr)/sWtV(icorr)));
   }
 
   // Now Apply the threshold
@@ -704,7 +704,7 @@ void VisCalSolver2::RMSThresh(Int RejIter) {
   LogIO logsink;
 
   // Loop over SDBs
-  for (Int isdb=0;isdb<sdbs().nSDB();++isdb) {
+  for (int isdb=0;isdb<sdbs().nSDB();++isdb) {
 
     // Current SDB
     SolveDataBuffer& sdb(sdbs()(isdb));
@@ -716,18 +716,18 @@ void VisCalSolver2::RMSThresh(Int RejIter) {
 
     // Shapes for iteration
     IPosition shR(R.shape());
-    Int nCorr=shR(0);
-    Int nChan=shR(1);
-    Int nRow=shR(2);
+    int nCorr=shR(0);
+    int nChan=shR(1);
+    int nRow=shR(2);
 
-    for (Int irow=0;irow<nRow;++irow) { 
+    for (int irow=0;irow<nRow;++irow) { 
       if (!sdb.flagRow()(irow)) {
-	for (Int ich=0;ich<nChan;++ich) {
-	  for (Int icorr=0;icorr<nCorr;++icorr) {
+	for (int ich=0;ich<nChan;++ich) {
+	  for (int icorr=0;icorr<nCorr;++icorr) {
 	    if (!sdb.residFlagCube()(icorr,ich,irow)) { 
-	      Float& wt(sdb.infocusWtSpec()(icorr,ich,irow));
+	      float& wt(sdb.infocusWtSpec()(icorr,ich,irow));
 	      if (wt>0.0) {
-		Float Ra(abs(R(icorr,ich,irow)));
+		float Ra(abs(R(icorr,ich,irow)));
 		if (Ra>(threshold*rmsV(icorr))) {
 		  sdb.workingFlagCube()(icorr,ich,irow)=true;
 		  //sdb.workingWtSpec()(icorr,ich,irow)=0.0;
@@ -753,13 +753,13 @@ void VisCalSolver2::RMSThresh(Int RejIter) {
 
 
 
-Bool VisCalSolver2::converged() {
+bool VisCalSolver2::converged() {
 
   if (prtlev()>2) cout << "    VCS2::converged()" << endl;
 
   // Change in chi2
   dChiSq() = chiSq()-lastChiSq();
-  Float fChiSq(dChiSq()/chiSq());
+  float fChiSq(dChiSq()/chiSq());
 
   // Consider convergence if chi2 decreases...
   //  if (dChiSq()<=0.0) {
@@ -784,7 +784,7 @@ Bool VisCalSolver2::converged() {
 
     // Five such steps we believe we have converged!
     if (cvrgcount_>5)
-      return True;
+      return true;
      
   }
   else {
@@ -812,7 +812,7 @@ Bool VisCalSolver2::converged() {
   }
 
   // Not yet converged
-  return False;
+  return false;
 
 }
 
@@ -827,7 +827,7 @@ void VisCalSolver2::accGradHess2() {
   Array<Complex> dR;
 
   // Loop over SDBs
-  for (Int isdb=0;isdb<sdbs().nSDB();++isdb) {
+  for (int isdb=0;isdb<sdbs().nSDB();++isdb) {
 
     // Current SDB
     SolveDataBuffer& sdb(sdbs()(isdb));
@@ -835,40 +835,40 @@ void VisCalSolver2::accGradHess2() {
     R.reference(sdb.residuals());
     dR.reference(sdb.diffResiduals());
     
-    const Cube<Float>& wWS(sdb.const_workingWtSpec());
-    const Cube<Bool>& wFC(sdb.const_workingFlagCube());
+    const Cube<float>& wWS(sdb.const_workingWtSpec());
+    const Cube<bool>& wFC(sdb.const_workingFlagCube());
 
     IPosition dRip(dR.shape());
     
-    Int nRow(dRip(3));
-    Int nChan(dRip(2));
-    Int nParPerAnt(dRip(1));   // pars per antenna
-    Int nCorr(dRip(0));
+    int nRow(dRip(3));
+    int nChan(dRip(2));
+    int nParPerAnt(dRip(1));   // pars per antenna
+    int nCorr(dRip(0));
 
     // Simple indexed accumulation
-    for (Int irow=0;irow<nRow;++irow) {
+    for (int irow=0;irow<nRow;++irow) {
       if (!sdb.flagRow()(irow)) {
-	Int a1i= nParPerAnt*sdb.antenna1()(irow);
-	Int a2i= nParPerAnt*sdb.antenna2()(irow);
-	for (Int ichan=0;ichan<nChan;++ichan) {
+	int a1i= nParPerAnt*sdb.antenna1()(irow);
+	int a2i= nParPerAnt*sdb.antenna2()(irow);
+	for (int ichan=0;ichan<nChan;++ichan) {
 	  for (int icorr=0;icorr<nCorr;++icorr) {
 	    //if (!sdb.residFlagCube()(icorr,ichan,irow)) {  // OLD: residFlagCube
-	    const Bool& fl(wFC(icorr,ichan,irow));             // NEW: workingFlagCube  CORRECT?
+	    const bool& fl(wFC(icorr,ichan,irow));             // NEW: workingFlagCube  CORRECT?
 	    if (!fl) {      
-	      const Float& wt(wWS(icorr,ichan,irow));
+	      const float& wt(wWS(icorr,ichan,irow));
 	      if (wt>0.0) {
 		Complex& Ri(R(icorr,ichan,irow));
-		for (Int ipar=0;ipar<nParPerAnt;++ipar) {
+		for (int ipar=0;ipar<nParPerAnt;++ipar) {
 
 		  // Accumulate grad and hess for this icorr,ichan,irow,ipar
 		  // for a1:
 		  Complex& dR1(dR(IPosition(5,icorr,ipar,ichan,irow,0)));
 		  grad()(a1i+ipar)+= DComplex(wt*(Ri*conj(dR1)));
-		  hess()(a1i+ipar)+= Double(wt*real(dR1*conj(dR1)));
+		  hess()(a1i+ipar)+= double(wt*real(dR1*conj(dR1)));
 		  // for a2:
 		  Complex& dR2(dR(IPosition(5,icorr,ipar,ichan,irow,1)));
 		  grad()(a2i+ipar)+= DComplex(wt*(dR2*conj(Ri)));
-		  hess()(a2i+ipar)+= Double(wt*real(dR2*conj(dR2)));
+		  hess()(a2i+ipar)+= double(wt*real(dR2*conj(dR2)));
 
 		} // ipar
 	      } // wt>0
@@ -904,12 +904,12 @@ void VisCalSolver2::solveGradHess() {
   // TBD: explicit option to avoid lmfact?
   // TBD: pointer (or MaskedArray?) optimization?
 
-  Double lmfact(1.0+lambda());
+  double lmfact(1.0+lambda());
 
   lmfact=2.0;
 
   dpar()=Complex(0.0);
-  for (Int ipar=0; ipar<nPar(); ipar++) {
+  for (int ipar=0; ipar<nPar(); ipar++) {
     if ( parOK()(ipar) && hess()(ipar)!=0.0) {
       // good hess for this par:
       dpar()(ipar) = grad()(ipar)/hess()(ipar);
@@ -917,7 +917,7 @@ void VisCalSolver2::solveGradHess() {
     }
     else {
       dpar()(ipar)=0.0; 
-      parOK()(ipar)=False;
+      parOK()(ipar)=false;
     }
   }
   
@@ -953,8 +953,8 @@ void VisCalSolver2::optStepSize2() {
 
   if (prtlev()>2) cout << "  VCS2::optStepSize2(SDB version)" << endl;
 
-  Vector<Double> x2(3,-999.0);
-  Float step(1.0);
+  Vector<double> x2(3,-999.0);
+  float step(1.0);
   
   // Starting point is curr chiSq
   x2(0)=chiSq();
@@ -1014,12 +1014,12 @@ void VisCalSolver2::optStepSize2() {
 
   // At this point   x2(0) > x2(1) < x2(2), so 
   //   calculate (quadratic) step optimization factor
-  Double optfactor(0.0);
-  Double optn(x2(2)-x2(1));
-  Double optd(x2(0)-2*x2(1)+x2(2));
+  double optfactor(0.0);
+  double optn(x2(2)-x2(1));
+  double optd(x2(0)-2*x2(1)+x2(2));
 	      
   if (abs(optd)>0.0)
-    optfactor=Double(step)*(1.5-optn/optd);
+    optfactor=double(step)*(1.5-optn/optd);
   
   /*  
     cout << "Optimization: " 
@@ -1050,12 +1050,12 @@ void VisCalSolver2::getErrors() {
 
   // Number of *REAL* dof
   //  Int nDOF=2*(nWt()-ntrue(parOK()));  // !!!! this is zero for 3 antennas!
-  Int nDOF=max(2*(nWt()-ntrue(parOK())), 1u);
+  int nDOF=max(2*(nWt()-ntrue(parOK())), 1u);
 
-  Double k2=chiSq()/Double(nDOF);
+  double k2=chiSq()/double(nDOF);
 
   parErr()=0.0;
-  for (Int i=0;i<nPar();++i) 
+  for (int i=0;i<nPar();++i) 
     if (hess()(i)>0.0) {
       parErr()(i)=1.0/sqrt(hess()(i)/k2/2.0);   // 2 is from def of Hess!
     }

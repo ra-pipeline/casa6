@@ -14,9 +14,9 @@ template<class T> ImageMaxFitter<T>::ImageMaxFitter(
 }
 
 template<class T> casacore::Record ImageMaxFitter<T>::fit(
-	casacore::Bool doPoint, casacore::Int width, casacore::Bool absFind, casacore::Bool list
+	bool doPoint, int width, bool absFind, bool list
 ) const {
-	casacore::Vector<casacore::Double> absPixel;
+	casacore::Vector<double> absPixel;
 	casacore::AxesSpecifier axesSpec(false);
 	casacore::String mask;
 	auto subImage = SubImageFactory<T>::createSubImageRO(
@@ -37,7 +37,7 @@ template<class T> casacore::Record ImageMaxFitter<T>::fit(
 			<< " " << sky.flux().unit().getName() << casacore::LogIO::POST;
 		const auto& cSys = subImage->coordinates();
 		*this->_getLog() << "World Axis Units: " << cSys.worldAxisUnits() << casacore::LogIO::POST;
-		casacore::Vector<casacore::Double> wPix;
+		casacore::Vector<double> wPix;
 		if (!cSys.toWorld(wPix, absPixel)) {
 			*this->_getLog() << casacore::LogIO::WARN
 				<< "Failed to convert to absolute world coordinates "
@@ -46,11 +46,11 @@ template<class T> casacore::Record ImageMaxFitter<T>::fit(
 		else {
 			*this->_getLog() << "Absolute world = " << wPix << casacore::LogIO::POST;
 		}
-		casacore::Vector<casacore::Double> wRel = wPix.copy();
+		casacore::Vector<double> wRel = wPix.copy();
 		cSys.makeWorldRelative(wRel);
 		*this->_getLog() << "Relative world = " << wRel << casacore::LogIO::POST;
 		*this->_getLog() << casacore::LogIO::NORMAL << "Absolute pixel = " << absPixel << endl;
-		casacore::Vector<casacore::Double> pRel = absPixel.copy();
+		casacore::Vector<double> pRel = absPixel.copy();
 		cSys.makePixelRelative(pRel);
 		*this->_getLog() << "Relative pixel = " << pRel << casacore::LogIO::POST;
 	}

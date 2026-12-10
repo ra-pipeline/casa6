@@ -146,11 +146,11 @@ public:
     Semaphore (int initialValue = 0);
     ~Semaphore ();
 
-    casacore::Int getValue ();
+    int getValue ();
     void post ();
-    casacore::Bool trywait ();
+    bool trywait ();
     void wait ();
-    casacore::Bool wait (int milliseconds);
+    bool wait (int milliseconds);
 
 private:
 

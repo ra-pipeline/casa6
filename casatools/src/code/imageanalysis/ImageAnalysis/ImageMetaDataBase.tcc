@@ -116,7 +116,7 @@ template <class T> Record ImageMetaDataBase<T>::_makeHeader() const {
     auto crval = _getRefValue();
     auto types = _getAxisNames();
     header.merge(_getStatistics());
-    for (uInt i=0; i<cdelt.size(); ++i) {
+    for (unsigned int i=0; i<cdelt.size(); ++i) {
         auto iString = casacore::String(casacore::ValueToString(i + 1));
         auto delt = ImageMetaDataConstants::_CDELT + iString;
         header.define(delt, cdelt[i].getValue());
@@ -137,7 +137,7 @@ template <class T> const TableRecord ImageMetaDataBase<T>::_miscInfo() const {
 }
 
 template <class T> CoordinateSystem ImageMetaDataBase<T>::coordsys(
-    const std::vector<Int>& pixelAxes
+    const std::vector<int>& pixelAxes
 ) const {
     // Recover CoordinateSytem into a Record
     auto cSys = _getCoords();
@@ -147,17 +147,17 @@ template <class T> CoordinateSystem ImageMetaDataBase<T>::coordsys(
     Record rec;
     CoordinateSystem cSys2;
     // Fish out the coordinate of the desired axes
-    uInt j = 0;
-    const Int nPixelAxes = cSys.nPixelAxes();
-    Vector<uInt> coordinates(cSys.nCoordinates(), uInt(0));
-    Int coord, axisInCoord;
+    unsigned int j = 0;
+    const int nPixelAxes = cSys.nPixelAxes();
+    Vector<unsigned int> coordinates(cSys.nCoordinates(), static_cast<unsigned int>(0));
+    int coord, axisInCoord;
     for (const auto& axis: pixelAxes) {
         ThrowIf (
             axis < 0 || axis >= nPixelAxes,
             "Specified zero-based pixel axis " + casacore::String(casacore::ValueToString(axis))
             + " is not a valid pixel axis"
         );
-        cSys.findPixelAxis(coord, axisInCoord, uInt(axis));
+        cSys.findPixelAxis(coord, axisInCoord, static_cast<unsigned int>(axis));
         ThrowIf(
             coord < 0,
             "Zero-based pixel axis " + casacore::String(casacore::ValueToString(axis))
@@ -170,19 +170,19 @@ template <class T> CoordinateSystem ImageMetaDataBase<T>::coordsys(
         }
     }
     // Find mapping.  Says where world axis i in cSys is in cSys2
-    Vector<Int> worldAxisMap, worldAxisTranspose;
-    Vector<Bool> refChange;
+    Vector<int> worldAxisMap, worldAxisTranspose;
+    Vector<bool> refChange;
     ThrowIf(
         ! cSys2.worldMap(worldAxisMap, worldAxisTranspose, refChange, cSys),
         "Error finding world map because " + cSys2.errorMessage()
     );
     // Generate list of world axes to keep
-    Vector<Int> keepList(cSys.nWorldAxes());
-    Vector<Double> worldReplace;
+    Vector<int> keepList(cSys.nWorldAxes());
+    Vector<double> worldReplace;
     j = 0;
     for (const auto& axis: pixelAxes) {
         if (axis >= 0 && axis < nPixelAxes) {
-            Int worldAxis = cSys.pixelAxisToWorldAxis(uInt(axis));
+            int worldAxis = cSys.pixelAxisToWorldAxis(static_cast<unsigned int>(axis));
             ThrowIf(
                 worldAxis < 0,
                 "World axis corresponding to zero-based pixel axis "
@@ -249,7 +249,7 @@ template <class T> ValueHolder ImageMetaDataBase<T>::getFITSValue(const String& 
         || c.starts_with(ImageMetaDataConstants::_CUNIT)
     ) {
         String prefix = c.substr(0, 5);
-        uInt n = _getAxisNumber(c);
+        unsigned int n = _getAxisNumber(c);
         if (prefix == ImageMetaDataConstants::_CDELT) {
             return ValueHolder(
                 QuantumHolder(
@@ -261,7 +261,7 @@ template <class T> ValueHolder ImageMetaDataBase<T>::getFITSValue(const String& 
             return ValueHolder(_getRefPixel()[n-1]);
         }
         else if (prefix == ImageMetaDataConstants::_CRVAL) {
-            if (_getCoords().polarizationAxisNumber(false) == (Int)(n-1)) {
+            if (_getCoords().polarizationAxisNumber(false) == (int)(n-1)) {
                 return ValueHolder(
                     _getStokes()
                 );
@@ -337,7 +337,7 @@ template <class T> ValueHolder ImageMetaDataBase<T>::getFITSValue(const String& 
         if (c == ImageMetaDataConstants::_DATAMIN || c == ImageMetaDataConstants::_DATAMAX) {
             auto dt = dataType();
             if (dt == TpFloat) {
-                Float val;
+                float val;
                 x.get(c, val);
                 return ValueHolder(val);
             }
@@ -347,7 +347,7 @@ template <class T> ValueHolder ImageMetaDataBase<T>::getFITSValue(const String& 
                 return ValueHolder(val);
             }
             else if (dt == TpDouble) {
-                Double val;
+                double val;
                 x.get(c, val);
                 return ValueHolder(val);
             }
@@ -406,19 +406,19 @@ template <class T> ValueHolder ImageMetaDataBase<T>::getFITSValue(const String& 
     return ValueHolder();
 }
 
-template <class T> uInt ImageMetaDataBase<T>::_ndim() const {
+template <class T> unsigned int ImageMetaDataBase<T>::_ndim() const {
     return _image->ndim();
 }
 
-template <class T> uInt ImageMetaDataBase<T>::_getAxisNumber(
+template <class T> unsigned int ImageMetaDataBase<T>::_getAxisNumber(
     const String& key
 ) const {
-    uInt n = 0;
+    unsigned int n = 0;
     string sre = key.substr(0, 5) + "[0-9]+";
     Regex myre(Regex::makeCaseInsensitive(sre));
     if (casacore::RegexIndex(key, myre) != String::npos) {
         n = casacore::StringToInt(key.substr(5));
-        uInt ndim = _ndim();
+        unsigned int ndim = _ndim();
         ThrowIf(
             n == 0,
             "The FITS convention is that axes "
@@ -449,7 +449,7 @@ template <class T> IPosition ImageMetaDataBase<T>::_getShape() const {
 }
 
 template <class T> void ImageMetaDataBase<T>::_fieldToLog(
-    const Record& header,const String& field, Int precision
+    const Record& header,const String& field, int precision
 ) const {
     _log << "        -- " << field << ": ";
     if (header.isDefined(field)) {
@@ -533,7 +533,7 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
     _fieldToLog(header, ImageMetaDataConstants::_MAXPOS);
     _fieldToLog(header, ImageMetaDataConstants::_MAXPIXPOS);
 
-    uInt i = 1;
+    unsigned int i = 1;
     _log << LogIO::NORMAL << "axes --" << LogIO::POST;
     while (true) {
         String iString = casacore::ValueToString(i);
@@ -569,7 +569,7 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
         }
         _log << "        -- " << key << ": ";
         ostringstream x;
-        Double val = header.asDouble(key);
+        double val = header.asDouble(key);
         x << val;
         String unit = ImageMetaDataConstants::_CUNIT + iString;
         if (header.isDefined(unit)) {
@@ -584,7 +584,7 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
                     header.isDefined(ctype)
                     && header.asString(ctype) == "Stokes"
                 ) {
-                    valunit = "['" + Stokes::name((Stokes::StokesTypes)((Int)val)) + "']";
+                    valunit = "['" + Stokes::name((Stokes::StokesTypes)((int)val)) + "']";
                 }
             }
             else {
@@ -606,7 +606,7 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
             break;
         }
         _log << "        -- " << key << ": ";
-        Double val = header.asDouble(key);
+        double val = header.asDouble(key);
         String unit = ImageMetaDataConstants::_CUNIT + iString;
         String myunit;
         if (header.isDefined(unit)) {
@@ -643,7 +643,7 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
 }
 
 template <class T> String ImageMetaDataBase<T>::_doStandardFormat(
-    Double value, const String& unit
+    double value, const String& unit
 ) const {
     String valunit;
     try {
@@ -663,7 +663,7 @@ template <class T> String ImageMetaDataBase<T>::_doStandardFormat(
     return valunit;
 }
 
-template <class T> uInt ImageMetaDataBase<T>::nChannels() const {
+template <class T> unsigned int ImageMetaDataBase<T>::nChannels() const {
     const CoordinateSystem csys = _getCoords();
     if (! csys.hasSpectralAxis()) {
         return 0;
@@ -671,8 +671,8 @@ template <class T> uInt ImageMetaDataBase<T>::nChannels() const {
     return _getShape()[csys.spectralAxisNumber()];
 }
 
-template <class T> Bool ImageMetaDataBase<T>::isChannelNumberValid(
-    const uInt chan
+template <class T> bool ImageMetaDataBase<T>::isChannelNumberValid(
+    const unsigned int chan
 ) const {
     if (! _getCoords().hasSpectralAxis()) {
         return false;
@@ -680,7 +680,7 @@ template <class T> Bool ImageMetaDataBase<T>::isChannelNumberValid(
     return (chan < nChannels());
 }
 
-template <class T> uInt ImageMetaDataBase<T>::nStokes() const {
+template <class T> unsigned int ImageMetaDataBase<T>::nStokes() const {
     const CoordinateSystem& csys = _getCoords();
     if (! csys.hasPolarizationCoordinate()) {
         return 0;
@@ -688,10 +688,10 @@ template <class T> uInt ImageMetaDataBase<T>::nStokes() const {
     return _getShape()[csys.polarizationAxisNumber()];
 }
 
-template <class T> Int ImageMetaDataBase<T>::stokesPixelNumber(
+template <class T> int ImageMetaDataBase<T>::stokesPixelNumber(
     const String& stokesString) const {
-    Int pixNum = _getCoords().stokesPixelNumber(stokesString);
-    if (pixNum >= (Int)nStokes()) {
+    int pixNum = _getCoords().stokesPixelNumber(stokesString);
+    if (pixNum >= (int)nStokes()) {
         pixNum = -1;
     }
     return pixNum;
@@ -705,7 +705,7 @@ template <class T> String ImageMetaDataBase<T>::_getProjection() const {
     const DirectionCoordinate dc = csys.directionCoordinate();
     Projection proj = dc.projection();
     if (proj.type() == Projection::SIN) {
-        Vector<Double> pars =  proj.parameters();
+        Vector<double> pars =  proj.parameters();
         if (dc.isNCP()) {
             ostringstream os;
             os << "SIN (" << pars << "): NCP";
@@ -722,7 +722,7 @@ template <class T> String ImageMetaDataBase<T>::_getProjection() const {
 }
 
 template <class T> String ImageMetaDataBase<T>::stokesAtPixel(
-    const uInt pixel
+    const unsigned int pixel
 ) const {
     const CoordinateSystem& csys = _getCoords();
     if (! csys.hasPolarizationCoordinate() || pixel >= nStokes()) {
@@ -731,33 +731,33 @@ template <class T> String ImageMetaDataBase<T>::stokesAtPixel(
     return csys.stokesAtPixel(pixel);
 }
 
-template <class T> Bool ImageMetaDataBase<T>::isStokesValid(
+template <class T> bool ImageMetaDataBase<T>::isStokesValid(
     const String& stokesString
 ) const {
     if (! _getCoords().hasPolarizationCoordinate()) {
         return false;
     }
-    Int stokesPixNum = stokesPixelNumber(stokesString);
-    return stokesPixNum >= 0 && stokesPixNum < (Int)nStokes();
+    int stokesPixNum = stokesPixelNumber(stokesString);
+    return stokesPixNum >= 0 && stokesPixNum < (int)nStokes();
 }
 
-template <class T> Vector<Int> ImageMetaDataBase<T>::directionShape() const {
-    Vector<Int> dirAxesNums = _getCoords().directionAxesNumbers();
+template <class T> Vector<int> ImageMetaDataBase<T>::directionShape() const {
+    Vector<int> dirAxesNums = _getCoords().directionAxesNumbers();
     if (dirAxesNums.nelements() == 0) {
-        return Vector<Int>();
+        return Vector<int>();
     }
-    Vector<Int> dirShape(2);
+    Vector<int> dirShape(2);
     IPosition shape = _getShape();
     dirShape[0] = shape[dirAxesNums[0]];
     dirShape[1] = shape[dirAxesNums[1]];
     return dirShape;
 }
 
-template <class T> Bool ImageMetaDataBase<T>::areChannelAndStokesValid(
-    String& message, const uInt chan, const String& stokesString
+template <class T> bool ImageMetaDataBase<T>::areChannelAndStokesValid(
+    String& message, const unsigned int chan, const String& stokesString
 ) const {
     ostringstream os;
-    Bool areValid = true;
+    bool areValid = true;
     if (! isChannelNumberValid(chan)) {
         os << "Zero-based channel number " << chan << " is too large. There are only "
             << nChannels() << " spectral channels in this image.";
@@ -805,15 +805,15 @@ template <class T> Record ImageMetaDataBase<T>::_calcStatsT(
     x.define(ImageMetaDataConstants::_MINPIXPOS, minPixPos.asVector());
     x.define(ImageMetaDataConstants::_MAXPIXPOS, maxPixPos.asVector());
     const auto& csys = _getCoords();
-    Vector<Double> minPos = csys.toWorld(minPixPos);
-    Vector<Double> maxPos = csys.toWorld(maxPixPos);
+    Vector<double> minPos = csys.toWorld(minPixPos);
+    Vector<double> maxPos = csys.toWorld(maxPixPos);
 
     String minFormat, maxFormat;
-    uInt ndim = csys.nPixelAxes();
-    Int spAxis = csys.spectralAxisNumber();
+    unsigned int ndim = csys.nPixelAxes();
+    int spAxis = csys.spectralAxisNumber();
 
-    for (uInt i=0; i<ndim; i++) {
-        Int worldAxis = csys.pixelAxisToWorldAxis(i);
+    for (unsigned int i=0; i<ndim; i++) {
+        int worldAxis = csys.pixelAxisToWorldAxis(i);
         String foundUnit;
         minFormat += csys.format(
             foundUnit, Coordinate::DEFAULT,
@@ -823,7 +823,7 @@ template <class T> Record ImageMetaDataBase<T>::_calcStatsT(
             foundUnit, Coordinate::DEFAULT,
             maxPos[i], worldAxis
         );
-        if ((Int)i == spAxis) {
+        if ((int)i == spAxis) {
             minFormat += foundUnit;
             maxFormat += foundUnit;
         }
@@ -838,17 +838,17 @@ template <class T> Record ImageMetaDataBase<T>::_calcStatsT(
 }
 
 template <class T> Record ImageMetaDataBase<T>::toWorld(
-    const Vector<Double>& pixel, const String& format, Bool doVelocity,
+    const Vector<double>& pixel, const String& format, bool doVelocity,
     const String& dirFrame, const String& freqFrame
 ) const {
-    Vector<Double> pixel2 = pixel.copy();
+    Vector<double> pixel2 = pixel.copy();
     auto csys = _getCoords();
     {
-        Vector<Double> replace = csys.referencePixel();
-        const Int nIn = pixel2.size();
-        const Int nOut = replace.size();
-        Vector<Double> out(nOut);
-        for (Int i = 0; i < nOut; ++i) {
+        Vector<double> replace = csys.referencePixel();
+        const int nIn = pixel2.size();
+        const int nOut = replace.size();
+        Vector<double> out(nOut);
+        for (int i = 0; i < nOut; ++i) {
             if (i > nIn - 1) {
                 out(i) = replace(i);
             }
@@ -861,7 +861,7 @@ template <class T> Record ImageMetaDataBase<T>::toWorld(
 
     // Convert to world
 
-    Vector<Double> world;
+    Vector<double> world;
     Record rec;
     String dFrame = dirFrame;
     casacore::ToUpperCaseInPlace(dFrame);
@@ -938,8 +938,8 @@ template <class T> Record ImageMetaDataBase<T>::toWorld(
 }
 
 template <class T> Record ImageMetaDataBase<T>::_worldVectorToRecord(
-    const CoordinateSystem& csys, const Vector<Double>& world, Int c,
-    const String& format, Bool isAbsolute, Bool showAsAbsolute, Bool doVelocity,
+    const CoordinateSystem& csys, const Vector<double>& world, int c,
+    const String& format, bool isAbsolute, bool showAsAbsolute, bool doVelocity,
     MDirection::Types dirFrame, MFrequency::Types freqFrame
 ) {
     // World vector must be in the native units of cSys
@@ -963,8 +963,8 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToRecord(
     if (casacore::StringContains(ct, "Q")) {
         String error;
         Record recQ1, recQ2;
-        for (uInt i = 0; i < world.size(); ++i) {
-            Quantum<Double> worldQ(world(i), Unit(units(i)));
+        for (unsigned int i = 0; i < world.size(); ++i) {
+            Quantum<double> worldQ(world(i), Unit(units(i)));
             QuantumHolder h(worldQ);
             ThrowIf(! h.toRecord(error, recQ1), error);
             recQ2.defineRecord(i, recQ1);
@@ -972,7 +972,7 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToRecord(
         rec.defineRecord("quantity", recQ2);
     }
     if (casacore::StringContains(ct, "S")) {
-        Vector<Int> worldAxes;
+        Vector<int> worldAxes;
         if (c < 0) {
             worldAxes.resize(world.size());
             indgen(worldAxes);
@@ -981,11 +981,11 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToRecord(
             worldAxes = csys.worldAxes(c);
         }
         Coordinate::formatType fType = Coordinate::SCIENTIFIC;
-        Int prec = 8;
+        int prec = 8;
         String u;
-        Int coord, axisInCoord;
+        int coord, axisInCoord;
         Vector<String> fs(world.nelements());
-        for (uInt i = 0; i < world.size(); ++i) {
+        for (unsigned int i = 0; i < world.size(); ++i) {
             csys.findWorldAxis(coord, axisInCoord, i);
             if (
                 csys.type(coord) == Coordinate::DIRECTION
@@ -1018,19 +1018,19 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToRecord(
 }
 
 template <class T> Record ImageMetaDataBase<T>::_worldVectorToMeasures(
-    const CoordinateSystem& csys, const Vector<Double>& world,
-    Int c, Bool abs, Bool doVelocity, MDirection::Types dirFrame,
+    const CoordinateSystem& csys, const Vector<double>& world,
+    int c, bool abs, bool doVelocity, MDirection::Types dirFrame,
     MFrequency::Types freqFrame
 ) {
     LogIO log;
     log << LogOrigin("ImageMetaDataBase", __func__);
-    uInt directionCount, spectralCount, linearCount, stokesCount, tabularCount;
+    unsigned int directionCount, spectralCount, linearCount, stokesCount, tabularCount;
     directionCount = spectralCount = linearCount = stokesCount = tabularCount
             = 0;
     // Loop over desired Coordinates
     Record rec;
     String error;
-    uInt s, e;
+    unsigned int s, e;
     if (c < 0) {
         AlwaysAssert(world.nelements()==csys.nWorldAxes(), AipsError);
         s = 0;
@@ -1041,20 +1041,20 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToMeasures(
         s = c;
         e = c + 1;
     }
-    for (uInt i = s; i < e; ++i) {
+    for (unsigned int i = s; i < e; ++i) {
         // Find the world axes in the CoordinateSystem that this coordinate belongs to
 
         const auto& worldAxes = csys.worldAxes(i);
         const auto nWorldAxes = worldAxes.size();
-        Vector<Double> world2(nWorldAxes);
+        Vector<double> world2(nWorldAxes);
         const auto& coord = csys.coordinate(i);
         auto units = coord.worldAxisUnits();
-        Bool none = true;
+        bool none = true;
 
         // Fill in missing world axes if all coordinates specified
 
         if (c < 0) {
-            for (uInt j = 0; j < nWorldAxes; ++j) {
+            for (unsigned int j = 0; j < nWorldAxes; ++j) {
                 if (worldAxes(j) < 0) {
                     world2[j] = coord.referenceValue()[j];
                 }
@@ -1074,8 +1074,8 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToMeasures(
         ) {
             if (!none) {
                 Record linRec1, linRec2;
-                for (uInt k = 0; k < world2.size(); ++k) {
-                    Quantum<Double> value(world2(k), units(k));
+                for (unsigned int k = 0; k < world2.size(); ++k) {
+                    Quantum<double> value(world2(k), units(k));
                     QuantumHolder h(value);
                     ThrowIf(
                         ! h.toRecord(error, linRec1), error
@@ -1105,8 +1105,8 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToMeasures(
             if (!none) {
                 // Make an MDirection and stick in record
 
-                Quantum<Double> t1(world2(0), units(0));
-                Quantum<Double> t2(world2(1), units(1));
+                Quantum<double> t1(world2(0), units(0));
+                Quantum<double> t2(world2(1), units(1));
                 MDirection direction(
                     t1, t2, dirFrame
                 );
@@ -1129,7 +1129,7 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToMeasures(
                 // Make an MFrequency and stick in record
 
                 Record specRec, specRec1;
-                Quantum<Double> t1(world2(0), units(0));
+                Quantum<double> t1(world2(0), units(0));
                 const auto& sc0 = csys.spectralCoordinate(i);
                 MFrequency frequency(t1, freqFrame);
                 MeasureHolder h(frequency);
@@ -1144,7 +1144,7 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToMeasures(
                     // Radio
 
                     sc.setVelocity(String("km/s"), MDoppler::RADIO);
-                    Quantum<Double> velocity;
+                    Quantum<double> velocity;
                     ThrowIf(
                         ! sc.frequencyToVelocity(velocity, frequency),
                         sc.errorMessage()

@@ -126,7 +126,7 @@ public:
 	// Gaussian parameter.
 	GaussianMultipletSpectralElement(
 		const std::vector<GaussianSpectralElement>& estimates,
-		const casacore::Matrix<casacore::Double>& fixedRelationships
+		const casacore::Matrix<double>& fixedRelationships
 	);
 
 	// copy semantics
@@ -143,7 +143,7 @@ public:
 		const GaussianMultipletSpectralElement& other
 	);
 
-	casacore::Bool operator==(
+	bool operator==(
 		const GaussianMultipletSpectralElement& other
 	) const;
 
@@ -151,7 +151,7 @@ public:
 	const std::vector<GaussianSpectralElement>& getGaussians() const;
 
 	// get the constraints matrix
-	const casacore::Matrix<casacore::Double>& getConstraints() const;
+	const casacore::Matrix<double>& getConstraints() const;
 
 	//<group>
 	// These methods must be public because the architecture of
@@ -161,19 +161,19 @@ public:
 	// object configuration but rather set them implicitly at
 	// construction via the casacore::Vector<GaussianSpectralElement>
 	// passed to the constructor.
-	void set(const casacore::Vector<casacore::Double>& param);
+	void set(const casacore::Vector<double>& param);
 
-	void setError(const casacore::Vector<casacore::Double> &err);
+	void setError(const casacore::Vector<double> &err);
 
-	void fix(const casacore::Vector<casacore::Bool>& fix);
+	void fix(const casacore::Vector<bool>& fix);
 	// </group>
 	// Save to a record.
-	casacore::Bool toRecord(casacore::RecordInterface& out) const;
+	bool toRecord(casacore::RecordInterface& out) const;
 
 private:
     std::vector<GaussianSpectralElement> _gaussians;
-	casacore::Matrix<casacore::Double> _constraints;
-	casacore::Matrix<casacore::uInt> _paramIndices;
+	casacore::Matrix<double> _constraints;
+	casacore::Matrix<unsigned int> _paramIndices;
 };
 
 std::ostream &operator<<(std::ostream &os, const GaussianMultipletSpectralElement &elem);

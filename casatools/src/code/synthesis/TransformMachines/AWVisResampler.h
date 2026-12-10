@@ -84,7 +84,7 @@ using namespace casacore;
       return *this;
     }
 
-    virtual void setCFMaps(const casacore::Vector<casacore::Int>& cfMap, const casacore::Vector<casacore::Int>& conjCFMap)
+    virtual void setCFMaps(const casacore::Vector<int>& cfMap, const casacore::Vector<int>& conjCFMap)
     {SETVEC(cfMap_p,cfMap);SETVEC(conjCFMap_p,conjCFMap);}
 
     // virtual void setConvFunc(const CFStore& cfs) {convFuncStore_p = cfs;};
@@ -113,12 +113,12 @@ using namespace casacore;
 
     //***TEMP REMOVAL OF casacore::DComplex gridder*****
 
-    virtual void DataToGrid(casacore::Array<casacore::DComplex>& griddedData, VBStore& vbs, casacore::Matrix<casacore::Double>& sumwt,
-    			    const casacore::Bool& dopsf,casacore::Bool useConjFreqCF=false)
+    virtual void DataToGrid(casacore::Array<casacore::DComplex>& griddedData, VBStore& vbs, casacore::Matrix<double>& sumwt,
+    			    const bool& dopsf,bool useConjFreqCF=false)
     {DataToGridImpl_p(griddedData, vbs, sumwt,dopsf,useConjFreqCF);}
 
-    virtual void DataToGrid(casacore::Array<casacore::Complex>& griddedData, VBStore& vbs, casacore::Matrix<casacore::Double>& sumwt,
-			    const casacore::Bool& dopsf,casacore::Bool useConjFreqCF=false)
+    virtual void DataToGrid(casacore::Array<casacore::Complex>& griddedData, VBStore& vbs, casacore::Matrix<double>& sumwt,
+			    const bool& dopsf,bool useConjFreqCF=false)
     {DataToGridImpl_p(griddedData, vbs, sumwt,dopsf,useConjFreqCF);}
 
     //
@@ -129,53 +129,53 @@ using namespace casacore;
     virtual void GridToData(VBStore& vbs,const casacore::Array<casacore::Complex>& griddedData); 
     //    virtual void GridToData(VBStore& vbs, casacore::Array<casacore::Complex>& griddedData); 
   protected:
-    virtual casacore::Complex getConvFuncVal(const casacore::Cube<casacore::Double>& convFunc, const casacore::Matrix<casacore::Double>& uvw, 
-				   const casacore::Int& irow, const casacore::Vector<casacore::Int>& pixel)
+    virtual casacore::Complex getConvFuncVal(const casacore::Cube<double>& convFunc, const casacore::Matrix<double>& uvw, 
+				   const int& irow, const casacore::Vector<int>& pixel)
     {
       (void)uvw; (void)irow;return convFunc(pixel[0],pixel[1],pixel[2]);
     }
-    casacore::Complex getCFArea(casacore::Complex* __restrict__& convFuncV, casacore::Double& wVal,
-		      casacore::Vector<casacore::Int>& scaledSupport, casacore::Vector<casacore::Float>& scaledSampling,
-		      casacore::Vector<casacore::Double>& off,
-		      casacore::Vector<casacore::Int>& convOrigin, casacore::Vector<casacore::Int>& cfShape,
-		      casacore::Double& sinDPA, casacore::Double& cosDPA);
+    casacore::Complex getCFArea(casacore::Complex* __restrict__& convFuncV, double& wVal,
+		      casacore::Vector<int>& scaledSupport, casacore::Vector<float>& scaledSampling,
+		      casacore::Vector<double>& off,
+		      casacore::Vector<int>& convOrigin, casacore::Vector<int>& cfShape,
+		      double& sinDPA, double& cosDPA);
 
   template <class T>
   casacore::Complex accumulateOnGrid(casacore::Array<T>& grid, casacore::Complex* __restrict__& convFuncV, 
 			   casacore::Complex& nvalue,
-			   casacore::Double& wVal, casacore::Vector<casacore::Int>& scaledSupport, 
-			   casacore::Vector<casacore::Float>& scaledSampling, casacore::Vector<casacore::Double>& off,
-			   casacore::Vector<casacore::Int>& convOrigin, casacore::Vector<casacore::Int>& /*cfShape*/,
-			   casacore::Vector<casacore::Int>& loc, casacore::Vector<casacore::Int>& igrdpos, 
-			   casacore::Double& /*sinDPA*/, casacore::Double& /*cosDPA*/,
-			   casacore::Bool& finitePointingOffset, casacore::Bool dopsf);
+			   double& wVal, casacore::Vector<int>& scaledSupport, 
+			   casacore::Vector<float>& scaledSampling, casacore::Vector<double>& off,
+			   casacore::Vector<int>& convOrigin, casacore::Vector<int>& /*cfShape*/,
+			   casacore::Vector<int>& loc, casacore::Vector<int>& igrdpos, 
+			   double& /*sinDPA*/, double& /*cosDPA*/,
+			   bool& finitePointingOffset, bool dopsf);
   template <class T>
-  void XInnerLoop(const casacore::Int *scaleSupport, const casacore::Float* scaledSampling,
-		  const casacore::Double* off,
-		  const casacore::Int* loc, casacore::Complex& cfArea,  
-		  const casacore::Int * __restrict__ iGrdPosPtr,
+  void XInnerLoop(const int *scaleSupport, const float* scaledSampling,
+		  const double* off,
+		  const int* loc, casacore::Complex& cfArea,  
+		  const int * __restrict__ iGrdPosPtr,
 		  casacore::Complex *__restrict__& convFuncV,
-		  const casacore::Int* convOrigin,
+		  const int* convOrigin,
 		  casacore::Complex& nvalue,
-		  casacore::Double& wVal,
-		  casacore::Bool& /*finitePointingOffset*/,
-		  casacore::Bool& /*doPSFOnly*/,
+		  double& wVal,
+		  bool& /*finitePointingOffset*/,
+		  bool& /*doPSFOnly*/,
 		  T* __restrict__ gridStore,
-		  casacore::Int* iloc,
+		  int* iloc,
 		  casacore::Complex& norm,
-		  casacore::Int* igrdpos);
+		  int* igrdpos);
 
   template <class T>
   void accumulateFromGrid(T& nvalue, const T* __restrict__& grid, 
-			  casacore::Vector<casacore::Int>& iGrdPos,
+			  casacore::Vector<int>& iGrdPos,
 			  casacore::Complex* __restrict__& convFuncV, 
-			  casacore::Double& wVal, casacore::Vector<casacore::Int>& scaledSupport, 
-			  casacore::Vector<casacore::Float>& scaledSampling, casacore::Vector<casacore::Double>& off,
-			  casacore::Vector<casacore::Int>& convOrigin, casacore::Vector<casacore::Int>& cfShape,
-			  casacore::Vector<casacore::Int>& loc, 
+			  double& wVal, casacore::Vector<int>& scaledSupport, 
+			  casacore::Vector<float>& scaledSampling, casacore::Vector<double>& off,
+			  casacore::Vector<int>& convOrigin, casacore::Vector<int>& cfShape,
+			  casacore::Vector<int>& loc, 
 			  casacore::Complex& phasor, 
-			  casacore::Double& sinDPA, casacore::Double& cosDPA,
-			  casacore::Bool& finitePointingOffset, 
+			  double& sinDPA, double& cosDPA,
+			  bool& finitePointingOffset, 
 			  casacore::Matrix<casacore::Complex>& cached_phaseGrad_p);
 
     //
@@ -190,26 +190,26 @@ using namespace casacore;
     // //    casacore::Int inc0_p, inc1_p, inc2_p, inc3_p;
     // casacore::Vector<casacore::Int> inc_p;
     //    casacore::Vector<casacore::Int> cfMap_p, conjCFMap_p;
-    casacore::Vector<casacore::Int> gridInc_p, cfInc_p;
+    casacore::Vector<int> gridInc_p, cfInc_p;
     casacore::Matrix<casacore::Complex> cached_phaseGrad_p;
-    casacore::Vector<casacore::Double> cached_PointingOffset_p;
+    casacore::Vector<double> cached_PointingOffset_p;
     //
     // Re-sample the griddedData on the VisBuffer (a.k.a de-gridding).
     //
     template <class T>
     void DataToGridImpl_p(casacore::Array<T>& griddedData, VBStore& vb,  
-			  casacore::Matrix<casacore::Double>& sumwt,const casacore::Bool& dopsf,
-			  casacore::Bool /*useConjFreqCF*/);
+			  casacore::Matrix<double>& sumwt,const bool& dopsf,
+			  bool /*useConjFreqCF*/);
 
-    void sgrid(casacore::Vector<casacore::Double>& pos, casacore::Vector<casacore::Int>& loc, casacore::Vector<casacore::Double>& off, 
-    	       casacore::Complex& phasor, const casacore::Int& irow, const casacore::Matrix<casacore::Double>& uvw, 
-    	       const casacore::Double& dphase, const casacore::Double& freq, 
-    	       const casacore::Vector<casacore::Double>& scale, const casacore::Vector<casacore::Double>& offset,
-    	       const casacore::Vector<casacore::Float>& sampling);
+    void sgrid(casacore::Vector<double>& pos, casacore::Vector<int>& loc, casacore::Vector<double>& off, 
+    	       casacore::Complex& phasor, const int& irow, const casacore::Matrix<double>& uvw, 
+    	       const double& dphase, const double& freq, 
+    	       const casacore::Vector<double>& scale, const casacore::Vector<double>& offset,
+    	       const casacore::Vector<float>& sampling);
 
-    inline casacore::Bool onGrid (const casacore::Int& nx, const casacore::Int& ny, const casacore::Int& nw, 
-    			const casacore::Vector<casacore::Int>& loc, 
-    			const casacore::Vector<casacore::Int>& support)
+    inline bool onGrid (const int& nx, const int& ny, const int& nw, 
+    			const casacore::Vector<int>& loc, 
+    			const casacore::Vector<int>& support)
     {
       return (((loc(0)-support[0]) >= 0 ) && ((loc(0)+support[0]) < nx) &&
     	      ((loc(1)-support[1]) >= 0 ) && ((loc(1)+support[1]) < ny) &&
@@ -237,7 +237,7 @@ using namespace casacore;
     // does not use CASA casacore::Vector (which are not thread safe, I (SB) am
     // told).
     inline casacore::Complex getFrom4DArray(const casacore::Complex *__restrict__& store,
-    				  const casacore::Int* iPos, const casacore::Int* inc)
+    				  const int* iPos, const int* inc)
     {
       return *(store+(iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]));
       //      return store[iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]];
@@ -245,13 +245,13 @@ using namespace casacore;
 
     // The following two methods are called in the innermost loop.
     inline casacore::Complex getFrom4DArray(const casacore::Complex *__restrict__& store,
-    				  const casacore::Vector<casacore::Int>& iPos, const casacore::Vector<casacore::Int>& inc)
+    				  const casacore::Vector<int>& iPos, const casacore::Vector<int>& inc)
     {
       return *(store+(iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]));
       //      return store[iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]];
     };
     inline casacore::DComplex getFrom4DArray(const casacore::DComplex *__restrict__& store,
-    				  const casacore::Vector<casacore::Int>& iPos, const casacore::Vector<casacore::Int>& inc)
+    				  const casacore::Vector<int>& iPos, const casacore::Vector<int>& inc)
     {
       return *(store+(iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]));
       //      return store[iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]];
@@ -259,7 +259,7 @@ using namespace casacore;
 
     template <class T>
     void addTo4DArray(T *__restrict__& store,
-    		      const casacore::Int *__restrict__& iPos, const casacore::Vector<casacore::Int>& inc, 
+    		      const int *__restrict__& iPos, const casacore::Vector<int>& inc, 
 		      casacore::Complex& nvalue, casacore::Complex& wt) __restrict__
     {
       // T *tmp=store+(iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]);
@@ -272,25 +272,25 @@ using namespace casacore;
     // co-ordinate system.  For the accuracies already required for
     // EVLA and ALMA, this is not useful.  Leaving it hear for now....
     //
-    casacore::Bool reindex(const casacore::Vector<casacore::Int>& in, casacore::Vector<casacore::Int>& out,
-		 const casacore::Double& sinDPA, const casacore::Double& cosDPA,
-		 const casacore::Vector<casacore::Int>& Origin, const casacore::Vector<casacore::Int>& size);
+    bool reindex(const casacore::Vector<int>& in, casacore::Vector<int>& out,
+		 const double& sinDPA, const double& cosDPA,
+		 const casacore::Vector<int>& Origin, const casacore::Vector<int>& size);
 
     casacore::Complex* getConvFunc_p(const double& vbPA,
-				     casacore::Vector<casacore::Int>& cfShape,
+				     casacore::Vector<int>& cfShape,
 				     casacore::Vector<int>& support,
 				     int& muellerElement,
 				     CFBuffer& cfb,
-				     casacore::Double& wVal, casacore::Int& fndx, 
-				     casacore::Int& wndx,
+				     double& wVal, int& fndx, 
+				     int& wndx,
 				     PolMapType& mNdx, PolMapType& conjMNdx,
-				     casacore::Int& ipol, casacore::uInt& mRow);
-    void cachePhaseGrad_p(const casacore::Vector<casacore::Double>& pointingOffset,
-			  const casacore::Vector<casacore::Int>&cfShape,
-			  const casacore::Vector<casacore::Int>& convOrigin,
-			  const casacore::Double& cfRefFreq,
-			  const casacore::Double& imRefFreq,
-			  const casacore::Int& spwID=0, const casacore::Int& fieldId=0);
+				     int& ipol, unsigned int& mRow);
+    void cachePhaseGrad_p(const casacore::Vector<double>& pointingOffset,
+			  const casacore::Vector<int>&cfShape,
+			  const casacore::Vector<int>& convOrigin,
+			  const double& cfRefFreq,
+			  const double& imRefFreq,
+			  const int& spwID=0, const int& fieldId=0);
   };
 }; //# NAMESPACE CASA - END
 

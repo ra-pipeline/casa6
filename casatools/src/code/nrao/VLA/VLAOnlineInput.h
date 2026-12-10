@@ -76,7 +76,7 @@ public:
 
   // Create an object that reads its data from the vis-server disk
   // An exception is thrown if a connection cannot be made.
-  VLAOnlineInput(casacore::String &online, casacore::Int afiles=0);
+  VLAOnlineInput(casacore::String &online, int afiles=0);
     
   // The destructor closes the file.
   virtual ~VLAOnlineInput();
@@ -84,7 +84,7 @@ public:
   // Reads the next logical record from specified IO source. Returns false if
   // there was a problem assembling the next record ie., it returns the value
   // of the hasData() member function.
-  virtual casacore::Bool read();
+  virtual bool read();
 
 private: 
   //# The copy constructor is private and undefined
@@ -93,13 +93,13 @@ private:
   //# The assignment operator is private and undefined
   VLAOnlineInput& operator=(const VLAOnlineInput& other);
 
-  casacore::Bool   onlineFill;
+  bool   onlineFill;
   casacore::String visDir;
-  casacore::Int oldDay;
-  casacore::Int previousDay;
+  int oldDay;
+  int previousDay;
 
   casacore::String getTodaysFile(int relDay=0);
-  casacore::Int whatsToday();
+  int whatsToday();
 
 };
 

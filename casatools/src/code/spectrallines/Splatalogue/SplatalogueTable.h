@@ -95,7 +95,7 @@ public:
 	const static casacore::String RECORD_LINE_LIST;
 
 	SplatalogueTable(
-		casacore::SetupNewTable& snt, casacore::uInt nrow,
+		casacore::SetupNewTable& snt, unsigned int nrow,
 		const casacore::String& freqUnit, const casacore::String& smu2Unit,
 		const casacore::String& elUnit, const casacore::String& euUnit  
 	);
@@ -120,7 +120,7 @@ private:
 
 	SplatalogueTable();
 	//void _defineTable(const casacore::String& tablename, const casacore::uInt nrow);
-	void _construct(const casacore::Bool setup);
+	void _construct(const bool setup);
 
 	void _addKeywords();
 

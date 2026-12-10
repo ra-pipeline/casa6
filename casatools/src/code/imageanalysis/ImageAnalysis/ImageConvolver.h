@@ -140,22 +140,22 @@ enum ScaleTypes {
                  casacore::ImageInterface<T>& imageOut, 
                  const casacore::ImageInterface<T>& imageIn,
                  const casacore::ImageInterface<T>& kernel,
-                 const ScaleTypes scaleType, const casacore::Double scale,
-                 const casacore::Bool copyMiscellaneous, const casacore::Bool warnOnly);
+                 const ScaleTypes scaleType, const double scale,
+                 const bool copyMiscellaneous, const bool warnOnly);
    void convolve(casacore::LogIO& os, 
                  casacore::ImageInterface<T>& imageOut, 
                  const casacore::ImageInterface<T>& imageIn,
                  const casacore::Lattice<T>& kernel,
                  const ScaleTypes scaleType,
-                 const casacore::Double scale,
-                 const casacore::Bool copyMiscellaneous);
+                 const double scale,
+                 const bool copyMiscellaneous);
    void convolve(casacore::LogIO& os, 
                  casacore::ImageInterface<T>& imageOut, 
                  const casacore::ImageInterface<T>& imageIn,
                  const casacore::Array<T>& kernel,
                  const ScaleTypes scaleType,
-                 const casacore::Double scale,
-                 const casacore::Bool copyMiscellaneous);
+                 const double scale,
+                 const bool copyMiscellaneous);
 // </group>
 
 private:
@@ -166,7 +166,7 @@ private:
 // Check Coordinates of kernel and image
    void checkCoordinates (casacore::LogIO& os, const casacore::CoordinateSystem& cSysImage,
                           const casacore::CoordinateSystem& cSysKernel,
-                          casacore::Bool warnOnly) const;
+                          bool warnOnly) const;
 };
 
 

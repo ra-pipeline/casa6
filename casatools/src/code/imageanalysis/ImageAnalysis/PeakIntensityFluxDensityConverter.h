@@ -83,14 +83,14 @@ public:
 
 	// Given the channel and polarization, determine which beam in the
 	// image to use for the resolution area.
-	void setBeam(casacore::Int channel, casacore::Int polarization);
+	void setBeam(int channel, int polarization);
 
 	casacore::Quantity fluxDensityToPeakIntensity(
-		casacore::Bool& hadToMakeFakeBeam, const casacore::Quantity& fluxDensity
+		bool& hadToMakeFakeBeam, const casacore::Quantity& fluxDensity
 	) const;
 
 	casacore::Quantity peakIntensityToFluxDensity(
-		casacore::Bool& hadToMakeFakeBeam, const casacore::Quantity& fluxDensity
+		bool& hadToMakeFakeBeam, const casacore::Quantity& fluxDensity
 	) const;
 
 	casacore::String getClass() const {

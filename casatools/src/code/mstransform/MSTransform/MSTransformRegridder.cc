@@ -50,18 +50,18 @@ MSTransformRegridder::~MSTransformRegridder()
 // -----------------------------------------------------------------------
 // Make one spectral window from all SPWs given by the SPW Ids vector
 // -----------------------------------------------------------------------
-Bool MSTransformRegridder::combineSpws(	LogIO& os,
+bool MSTransformRegridder::combineSpws(	LogIO& os,
 										String msName,
-										const Vector<Int>& spwids,
-										Vector<Double>& newCHAN_FREQ,
-										Vector<Double>& newCHAN_WIDTH,
-										vector<vector<Int> >& averageWhichChan,
-										vector<vector<Int> >& averageWhichSPW,
-										vector<vector<Double> >& averageChanFrac,
-										Bool verbose)
+										const Vector<int>& spwids,
+										Vector<double>& newCHAN_FREQ,
+										Vector<double>& newCHAN_WIDTH,
+										vector<vector<int> >& averageWhichChan,
+										vector<vector<int> >& averageWhichSPW,
+										vector<vector<double> >& averageChanFrac,
+										bool verbose)
 {
 	MeasurementSet ms_p(msName, Table::Old);
-	Bool result = false;
+	bool result = false;
 	result = combineSpwsCore(os,ms_p,spwids,newCHAN_FREQ,newCHAN_WIDTH,
 							 averageWhichChan, averageWhichSPW, averageChanFrac, verbose);
 	return result;
@@ -70,15 +70,15 @@ Bool MSTransformRegridder::combineSpws(	LogIO& os,
 // -----------------------------------------------------------------------
 // Make one spectral window from all SPWs given by the SPW Ids vector
 // -----------------------------------------------------------------------
-Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
+bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 											MeasurementSet& ms_p,
-											const Vector<Int>& spwids,
-											Vector<Double>& newCHAN_FREQ,
-											Vector<Double>& newCHAN_WIDTH,
-											vector<vector<Int> >& averageWhichChan,
-											vector<vector<Int> >& averageWhichSPW,
-											vector<vector<Double> >& averageChanFrac,
-											Bool verbose)
+											const Vector<int>& spwids,
+											Vector<double>& newCHAN_FREQ,
+											Vector<double>& newCHAN_WIDTH,
+											vector<vector<int> >& averageWhichChan,
+											vector<vector<int> >& averageWhichSPW,
+											vector<vector<double> >& averageChanFrac,
+											bool verbose)
 {
 	// Analyze SPW Ids
 	if (spwids.nelements() == 0)
@@ -90,15 +90,15 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 
 	// Find all existing spws,
 	MSSpectralWindow spwtable = ms_p.spectralWindow();
-	Int origNumSPWs = spwtable.nrow();
+	int origNumSPWs = spwtable.nrow();
 
-	vector<Int> spwsToCombine;
-	Vector<Bool> includeIt(origNumSPWs, false);
+	vector<int> spwsToCombine;
+	Vector<bool> includeIt(origNumSPWs, false);
 
 	// jagonzal: This covers for the case when we want to combine all the input SPWs
 	if (spwids(0) == -1)
 	{
-		for (Int i = 0; i < origNumSPWs; i++)
+		for (int i = 0; i < origNumSPWs; i++)
 		{
 			spwsToCombine.push_back(i);
 			includeIt(i) = true;
@@ -107,7 +107,7 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 	// jagonzal: Nominal case when we want to combine a sub-set of the input SPWs
 	else
 	{
-		for (uInt i = 0; i < spwids.nelements(); i++)
+		for (unsigned int i = 0; i < spwids.nelements(); i++)
 		{
 			if (spwids(i) < origNumSPWs && spwids(i) >= 0)
 			{
@@ -140,35 +140,35 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 	// Sort the SPW Ids
 	std::sort(spwsToCombine.begin(), spwsToCombine.end());
 
-	uInt nSpwsToCombine = spwsToCombine.size();
+	unsigned int nSpwsToCombine = spwsToCombine.size();
 
 	// Prepare access to the SPW table
 	MSSpWindowColumns SPWColrs(spwtable);
-	ScalarColumn<Int> numChanColr = SPWColrs.numChan();
-	ArrayColumn<Double> chanFreqColr = SPWColrs.chanFreq();
-	ArrayColumn<Double> chanWidthColr = SPWColrs.chanWidth();
-	ScalarColumn<Int> measFreqRefColr = SPWColrs.measFreqRef();
-	ArrayColumn<Double> effectiveBWColr = SPWColrs.effectiveBW();
-	ScalarColumn<Double> refFrequencyColr = SPWColrs.refFrequency();
-	ArrayColumn<Double> resolutionColr = SPWColrs.resolution();
-	ScalarColumn<Double> totalBandwidthColr = SPWColrs.totalBandwidth();
+	ScalarColumn<int> numChanColr = SPWColrs.numChan();
+	ArrayColumn<double> chanFreqColr = SPWColrs.chanFreq();
+	ArrayColumn<double> chanWidthColr = SPWColrs.chanWidth();
+	ScalarColumn<int> measFreqRefColr = SPWColrs.measFreqRef();
+	ArrayColumn<double> effectiveBWColr = SPWColrs.effectiveBW();
+	ScalarColumn<double> refFrequencyColr = SPWColrs.refFrequency();
+	ArrayColumn<double> resolutionColr = SPWColrs.resolution();
+	ScalarColumn<double> totalBandwidthColr = SPWColrs.totalBandwidth();
 
 	// Create a list of the SPW Ids sorted by first (lowest) channel frequency
-	vector<Int> spwsSorted(nSpwsToCombine);
-	Vector<Bool> isDescending(origNumSPWs, false);
-	Bool negChanWidthWarned = false;
+	vector<int> spwsSorted(nSpwsToCombine);
+	Vector<bool> isDescending(origNumSPWs, false);
+	bool negChanWidthWarned = false;
 
 
-	Double* firstFreq = new Double[nSpwsToCombine];
-	uInt count = 0;
-	for (uInt i = 0; (Int) i < origNumSPWs; i++)
+	double* firstFreq = new double[nSpwsToCombine];
+	unsigned int count = 0;
+	for (unsigned int i = 0; (int) i < origNumSPWs; i++)
 	{
 		if (includeIt(i))
 		{
-			Vector<Double> CHAN_FREQ(chanFreqColr(i));
+			Vector<double> CHAN_FREQ(chanFreqColr(i));
 
 			// If frequencies are ascending, take the first channel, otherwise the last
-			uInt nCh = CHAN_FREQ.nelements();
+			unsigned int nCh = CHAN_FREQ.nelements();
 			if (CHAN_FREQ(0) <= CHAN_FREQ(nCh - 1))
 			{
 				firstFreq[count] = CHAN_FREQ(0);
@@ -184,24 +184,24 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 
 	Sort sort;
 	sort.sortKey(firstFreq, TpDouble); // define sort key
-	Vector<uInt> inx(nSpwsToCombine);
+	Vector<unsigned int> inx(nSpwsToCombine);
 	sort.sort(inx, nSpwsToCombine);
-	for (uInt i = 0; i < nSpwsToCombine; i++)
+	for (unsigned int i = 0; i < nSpwsToCombine; i++)
 	{
 		spwsSorted[i] = spwsToCombine[inx(i)];
 	}
 	delete[] firstFreq;
 
 
-	Int id0 = spwsSorted[0];
+	int id0 = spwsSorted[0];
 
-	uInt newNUM_CHAN = numChanColr(id0);
+	unsigned int newNUM_CHAN = numChanColr(id0);
 	newCHAN_FREQ.assign(chanFreqColr(id0));
 	newCHAN_WIDTH.assign(chanWidthColr(id0));
-	Bool newIsDescending = isDescending(id0);
+	bool newIsDescending = isDescending(id0);
 	{
-		Bool negativeWidths = false;
-		for (uInt i = 0; i < newNUM_CHAN; i++)
+		bool negativeWidths = false;
+		for (unsigned int i = 0; i < newNUM_CHAN; i++)
 		{
 			if (newCHAN_WIDTH(i) < 0.)
 			{
@@ -221,30 +221,30 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 	// Need to reverse the order for processing
 	if (newIsDescending)
 	{
-		Vector<Double> tempF, tempW;
+		Vector<double> tempF, tempW;
 		tempF.assign(newCHAN_FREQ);
 		tempW.assign(newCHAN_WIDTH);
-		for (uInt i = 0; i < newNUM_CHAN; i++)
+		for (unsigned int i = 0; i < newNUM_CHAN; i++)
 		{
 			newCHAN_FREQ(i) = tempF(newNUM_CHAN - 1 - i);
 			newCHAN_WIDTH(i) = tempW(newNUM_CHAN - 1 - i);
 		}
 	}
 
-	Vector<Double> newEFFECTIVE_BW(effectiveBWColr(id0));
-	Int newMEAS_FREQ_REF = measFreqRefColr(id0);
-	Vector<Double> newRESOLUTION(resolutionColr(id0));
+	Vector<double> newEFFECTIVE_BW(effectiveBWColr(id0));
+	int newMEAS_FREQ_REF = measFreqRefColr(id0);
+	Vector<double> newRESOLUTION(resolutionColr(id0));
 
-	vector<Int> averageN; // For each new channel store the number of old channels to average over
+	vector<int> averageN; // For each new channel store the number of old channels to average over
 	//vector<vector<Int> > averageWhichSPW; // For each new channel store the (old) SPWs to average over
 	//vector<vector<Int> > averageWhichChan; // For each new channel store the channel numbers to av. over
 	//vector<vector<Double> > averageChanFrac; // For each new channel store the channel fraction for each old channel
 
 	// Initialize the averaging vectors
-	for (uInt i = 0; i < newNUM_CHAN; i++)
+	for (unsigned int i = 0; i < newNUM_CHAN; i++)
 	{
 		averageN.push_back(1);
-		vector<Int> tv; // Just a temporary auxiliary vector
+		vector<int> tv; // Just a temporary auxiliary vector
 		tv.push_back(id0);
 		averageWhichSPW.push_back(tv);
 		if (newIsDescending)
@@ -256,7 +256,7 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 			tv[0] = i;
 		}
 		averageWhichChan.push_back(tv);
-		vector<Double> tvd; // another one
+		vector<double> tvd; // another one
 		tvd.push_back(1.);
 		averageChanFrac.push_back(tvd);
 	}
@@ -282,17 +282,17 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 	}
 
 	// Loop over remaining given SPWs
-	for (uInt i = 1; i < nSpwsToCombine; i++)
+	for (unsigned int i = 1; i < nSpwsToCombine; i++)
 	{
-		Int idi = spwsSorted[i];
+		int idi = spwsSorted[i];
 
-		uInt newNUM_CHANi = numChanColr(idi);
-		Vector<Double> newCHAN_FREQi(chanFreqColr(idi));
-		Vector<Double> newCHAN_WIDTHi(chanWidthColr(idi));
-		Bool newIsDescendingI = isDescending(idi);
+		unsigned int newNUM_CHANi = numChanColr(idi);
+		Vector<double> newCHAN_FREQi(chanFreqColr(idi));
+		Vector<double> newCHAN_WIDTHi(chanWidthColr(idi));
+		bool newIsDescendingI = isDescending(idi);
 		{
-			Bool negativeWidths = false;
-			for (uInt ii = 0; ii < newNUM_CHANi; ii++)
+			bool negativeWidths = false;
+			for (unsigned int ii = 0; ii < newNUM_CHANi; ii++)
 			{
 				if (newCHAN_WIDTHi(ii) < 0.)
 				{
@@ -312,19 +312,19 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 		// need to reverse the order for processing
 		if (newIsDescendingI)
 		{
-			Vector<Double> tempF, tempW;
+			Vector<double> tempF, tempW;
 			tempF.assign(newCHAN_FREQi);
 			tempW.assign(newCHAN_WIDTHi);
-			for (uInt ii = 0; ii < newNUM_CHANi; ii++)
+			for (unsigned int ii = 0; ii < newNUM_CHANi; ii++)
 			{
 				newCHAN_FREQi(ii) = tempF(newNUM_CHANi - 1 - ii);
 				newCHAN_WIDTHi(ii) = tempW(newNUM_CHANi - 1 - ii);
 			}
 		}
 
-		Vector<Double> newEFFECTIVE_BWi(effectiveBWColr(idi));
-		Int newMEAS_FREQ_REFi = measFreqRefColr(idi);
-		Vector<Double> newRESOLUTIONi(resolutionColr(idi));
+		Vector<double> newEFFECTIVE_BWi(effectiveBWColr(idi));
+		int newMEAS_FREQ_REFi = measFreqRefColr(idi);
+		Vector<double> newRESOLUTIONi(resolutionColr(idi));
 
 		if (verbose)
 		{
@@ -343,14 +343,14 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 			os << LogIO::NORMAL << oss.str() << LogIO::POST;
 		}
 
-		vector<Double> mergedChanFreq;
-		vector<Double> mergedChanWidth;
-		vector<Double> mergedEffBW;
-		vector<Double> mergedRes;
-		vector<Int> mergedAverageN;
-		vector<vector<Int> > mergedAverageWhichSPW;
-		vector<vector<Int> > mergedAverageWhichChan;
-		vector<vector<Double> > mergedAverageChanFrac;
+		vector<double> mergedChanFreq;
+		vector<double> mergedChanWidth;
+		vector<double> mergedEffBW;
+		vector<double> mergedRes;
+		vector<int> mergedAverageN;
+		vector<vector<int> > mergedAverageWhichSPW;
+		vector<vector<int> > mergedAverageWhichChan;
+		vector<vector<double> > mergedAverageChanFrac;
 
 		// check for compatibility
 		if (newMEAS_FREQ_REFi != newMEAS_FREQ_REF)
@@ -367,7 +367,7 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 				/ 2. < newCHAN_FREQi(0) - newCHAN_WIDTHi(0) / 2.)
 		{
 			// No overlap, and need to append
-			for (uInt j = 0; j < newNUM_CHAN; j++)
+			for (unsigned int j = 0; j < newNUM_CHAN; j++)
 			{
 				mergedChanFreq.push_back(newCHAN_FREQ(j));
 				mergedChanWidth.push_back(newCHAN_WIDTH(j));
@@ -379,13 +379,13 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 				mergedAverageChanFrac.push_back(averageChanFrac[j]);
 			}
 
-			vector<Int> tv;
+			vector<int> tv;
 			tv.push_back(idi); // Origin is SPW Id-i
-			vector<Int> tv2;
+			vector<int> tv2;
 			tv2.push_back(0);
-			vector<Double> tvd;
+			vector<double> tvd;
 			tvd.push_back(1.); // Fraction is 1.
-			for (uInt j = 0; j < newNUM_CHANi; j++)
+			for (unsigned int j = 0; j < newNUM_CHANi; j++)
 			{
 				mergedChanFreq.push_back(newCHAN_FREQi(j));
 				mergedChanWidth.push_back(newCHAN_WIDTHi(j));
@@ -409,13 +409,13 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 				newNUM_CHANi - 1) + newCHAN_WIDTHi(newNUM_CHANi - 1) / 2.)
 		{
 			// No overlap, need to prepend
-			vector<Int> tv;
+			vector<int> tv;
 			tv.push_back(idi); // origin is SPW Id-i
-			vector<Int> tv2;
+			vector<int> tv2;
 			tv2.push_back(0);
-			vector<Double> tvd;
+			vector<double> tvd;
 			tvd.push_back(1.); // fraction is 1.
-			for (uInt j = 0; j < newNUM_CHANi; j++)
+			for (unsigned int j = 0; j < newNUM_CHANi; j++)
 			{
 				mergedChanFreq.push_back(newCHAN_FREQi(j));
 				mergedChanWidth.push_back(newCHAN_WIDTHi(j));
@@ -435,7 +435,7 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 				mergedAverageChanFrac.push_back(tvd);
 			}
 
-			for (uInt j = 0; j < newNUM_CHAN; j++)
+			for (unsigned int j = 0; j < newNUM_CHAN; j++)
 			{
 				mergedChanFreq.push_back(newCHAN_FREQ(j));
 				mergedChanWidth.push_back(newCHAN_WIDTH(j));
@@ -450,7 +450,7 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 		// there is overlap
 		else
 		{
-			Int id0StartChan = 0;
+			int id0StartChan = 0;
 			// SPW Id-i starts before SPW Id-0
 			if (newCHAN_FREQi(0) - newCHAN_WIDTHi(0) / 2. < newCHAN_FREQ(
 					newNUM_CHAN - 1) - newCHAN_WIDTH(newNUM_CHAN - 1) / 2.)
@@ -458,19 +458,19 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 
 
 				// Some utilities for the averaging info
-				vector<Int> tv; // temporary vector
+				vector<int> tv; // temporary vector
 				tv.push_back(idi); // origin is spw idi
-				vector<Int> tv2;
+				vector<int> tv2;
 				tv2.push_back(0);
-				vector<Double> tvd;
+				vector<double> tvd;
 				tvd.push_back(1.); // fraction is 1.
 
 				// Find the first overlapping channel and prepend non-overlapping channels
-				Double ubound0 = newCHAN_FREQ(0) + newCHAN_WIDTH(0) / 2.;
-				Double lbound0 = newCHAN_FREQ(0) - newCHAN_WIDTH(0) / 2.;
-				Double uboundk = 0.;
-				Double lboundk = 0.;
-				uInt k;
+				double ubound0 = newCHAN_FREQ(0) + newCHAN_WIDTH(0) / 2.;
+				double lbound0 = newCHAN_FREQ(0) - newCHAN_WIDTH(0) / 2.;
+				double uboundk = 0.;
+				double lboundk = 0.;
+				unsigned int k;
 				for (k = 0; k < newNUM_CHANi; k++)
 				{
 					uboundk = newCHAN_FREQi(k) + newCHAN_WIDTHi(k) / 2.;
@@ -500,8 +500,8 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 				// k-th is the one, actual overlap, need to merge channel k with channel 0
 				if (lbound0 < uboundk && lboundk < lbound0)
 				{
-					Double newWidth = ubound0 - lboundk;
-					Double newCenter = lboundk + newWidth / 2.;
+					double newWidth = ubound0 - lboundk;
+					double newCenter = lboundk + newWidth / 2.;
 					mergedChanFreq.push_back(newCenter);
 					mergedChanWidth.push_back(newWidth);
 					mergedEffBW.push_back(newWidth);
@@ -532,22 +532,22 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 			}
 
 			// Now move along SPW id0 and merge until end of id0 is reached, then just copy
-			for (uInt j = id0StartChan; j < newNUM_CHAN; j++)
+			for (unsigned int j = id0StartChan; j < newNUM_CHAN; j++)
 			{
 				mergedChanFreq.push_back(newCHAN_FREQ(j));
 				mergedChanWidth.push_back(newCHAN_WIDTH(j));
 				mergedEffBW.push_back(newEFFECTIVE_BW(j));
 				mergedRes.push_back(newRESOLUTION(j));
 
-				for (uInt k = 0; k < newNUM_CHANi; k++)
+				for (unsigned int k = 0; k < newNUM_CHANi; k++)
 				{
-					Double overlap_frac = 0.;
+					double overlap_frac = 0.;
 
 					// Does channel j in SPW Id-0 overlap with channel k in SPW Id-i?
-					Double uboundj = newCHAN_FREQ(j) + newCHAN_WIDTH(j)/ 2.;
-					Double uboundk = newCHAN_FREQi(k) + newCHAN_WIDTHi(k)/ 2.;
-					Double lboundj = newCHAN_FREQ(j) - newCHAN_WIDTH(j)/ 2.;
-					Double lboundk = newCHAN_FREQi(k) - newCHAN_WIDTHi(k)/ 2.;
+					double uboundj = newCHAN_FREQ(j) + newCHAN_WIDTH(j)/ 2.;
+					double uboundk = newCHAN_FREQi(k) + newCHAN_WIDTHi(k)/ 2.;
+					double lboundj = newCHAN_FREQ(j) - newCHAN_WIDTH(j)/ 2.;
+					double lboundk = newCHAN_FREQi(k) - newCHAN_WIDTHi(k)/ 2.;
 
 					// Determine fraction
 
@@ -603,12 +603,12 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 					newNUM_CHAN - 1) / 2. < newCHAN_FREQi(newNUM_CHANi - 1)
 					+ newCHAN_WIDTHi(newNUM_CHANi - 1) / 2.)
 			{
-				Int j = newNUM_CHAN - 1;
-				Double uboundj = newCHAN_FREQ(j) + newCHAN_WIDTH(j) / 2.;
-				Double lboundj = newCHAN_FREQ(j) - newCHAN_WIDTH(j) / 2.;
-				Double uboundk = 0;
-				Double lboundk = 0;
-				Int k;
+				int j = newNUM_CHAN - 1;
+				double uboundj = newCHAN_FREQ(j) + newCHAN_WIDTH(j) / 2.;
+				double lboundj = newCHAN_FREQ(j) - newCHAN_WIDTH(j) / 2.;
+				double uboundk = 0;
+				double lboundk = 0;
+				int k;
 				for (k = newNUM_CHANi - 1; k >= 0; k--)
 				{
 					uboundk = newCHAN_FREQi(k) + newCHAN_WIDTHi(k) / 2.;
@@ -624,13 +624,13 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 				// actual overlap
 				if (lboundk < uboundj && uboundj < uboundk)
 				{
-					Double overlap_frac = (uboundj - lboundk) / newCHAN_WIDTHi(k);
+					double overlap_frac = (uboundj - lboundk) / newCHAN_WIDTHi(k);
 
 					// Merge channel k completely with channel j
 					if (overlap_frac > 0.01)
 					{
-						Double newWidth = uboundk - lboundj;
-						Double newCenter = (lboundj + uboundk) / 2.;
+						double newWidth = uboundk - lboundj;
+						double newCenter = (lboundj + uboundk) / 2.;
 						mergedChanFreq[j] = newCenter;
 						mergedChanWidth[j] = newWidth;
 						mergedEffBW[j] = newWidth;
@@ -640,13 +640,13 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 					// Create separate, (slightly) more narrow channel
 					else
 					{
-						Double newWidth = uboundk - uboundj;
-						Double newCenter = (uboundj + uboundk) / 2.;
-						vector<Int> tv;
+						double newWidth = uboundk - uboundj;
+						double newCenter = (uboundj + uboundk) / 2.;
+						vector<int> tv;
 						tv.push_back(idi); // Origin is SPW Id-i
-						vector<Int> tv2;
+						vector<int> tv2;
 						tv2.push_back(0);
-						vector<Double> tvd;
+						vector<double> tvd;
 						tvd.push_back(1.); // Fraction is 1.
 						mergedChanFreq.push_back(newCenter);
 						mergedChanWidth.push_back(newWidth);
@@ -670,14 +670,14 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 				}
 
 				// Append the remaining channels
-				vector<Int> tv;
+				vector<int> tv;
 				tv.push_back(idi); // Origin is SPW Id-i
-				vector<Int> tv2;
+				vector<int> tv2;
 				tv2.push_back(0);
-				vector<Double> tvd;
+				vector<double> tvd;
 				tvd.push_back(1.); // Fraction is 1.
 
-				for (uInt m = k; m < newNUM_CHANi; m++)
+				for (unsigned int m = k; m < newNUM_CHANi; m++)
 				{
 					mergedChanFreq.push_back(newCHAN_FREQi(m));
 					mergedChanWidth.push_back(newCHAN_WIDTHi(m));
@@ -702,10 +702,10 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 
 
 		newNUM_CHAN = mergedChanFreq.size();
-		newCHAN_FREQ.assign(Vector<Double> (mergedChanFreq));
-		newCHAN_WIDTH.assign(Vector<Double> (mergedChanWidth));
-		newEFFECTIVE_BW.assign(Vector<Double> (mergedEffBW));
-		newRESOLUTION.assign(Vector<Double> (mergedRes));
+		newCHAN_FREQ.assign(Vector<double> (mergedChanFreq));
+		newCHAN_WIDTH.assign(Vector<double> (mergedChanWidth));
+		newEFFECTIVE_BW.assign(Vector<double> (mergedEffBW));
+		newRESOLUTION.assign(Vector<double> (mergedRes));
 		averageN = mergedAverageN;
 		averageWhichSPW.assign(mergedAverageWhichSPW.begin(), mergedAverageWhichSPW.end());
 		averageChanFrac.assign(mergedAverageChanFrac.begin(), mergedAverageChanFrac.end());
@@ -719,12 +719,12 @@ Bool MSTransformRegridder::combineSpwsCore(	LogIO& os,
 // A wrapper for regridChanBounds() which takes the user interface type re-gridding parameters
 // The ready-made grid is returned in newCHAN_FREQ and newCHAN_WIDTH
 // -----------------------------------------------------------------------
-Bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
-			    							Vector<Double>& newCHAN_FREQ,
-			    							Vector<Double>& newCHAN_WIDTH,
-			    							Double& weightScale,
-			    							const Vector<Double>& oldCHAN_FREQ,
-			    							const Vector<Double>& oldCHAN_WIDTH,
+bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
+			    							Vector<double>& newCHAN_FREQ,
+			    							Vector<double>& newCHAN_WIDTH,
+			    							double& weightScale,
+			    							const Vector<double>& oldCHAN_FREQ,
+			    							const Vector<double>& oldCHAN_WIDTH,
 			    							const MDirection  phaseCenter,
 			    							const MFrequency::Types theOldRefFrame,
 			    							const MEpoch theObsTime,
@@ -736,26 +736,26 @@ Bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
 			    							const String& restfreq,
 			    							const String& outframe,
 			    							const String& veltype,
-			    							const Bool verbose,
+			    							const bool verbose,
 			    							const MRadialVelocity mRV)
 {
-	Vector<Double> newChanLoBound;
-	Vector<Double> newChanHiBound;
+	Vector<double> newChanLoBound;
+	Vector<double> newChanHiBound;
 	String t_phasec;
 
 	String t_mode;
 	String t_outframe;
 	String t_regridQuantity;
-	Double t_restfreq;
+	double t_restfreq;
 	String t_regridInterpMeth;
-	Double t_cstart;
-	Double t_bandwidth;
-	Double t_cwidth;
-	Bool t_centerIsStart;
-	Bool t_startIsEnd;
-	Int t_nchan;
-	Int t_width;
-	Int t_start;
+	double t_cstart;
+	double t_bandwidth;
+	double t_cwidth;
+	bool t_centerIsStart;
+	bool t_startIsEnd;
+	int t_nchan;
+	int t_width;
+	int t_start;
 
 	if (!convertGridPars(os, mode, nchan, start,width,
 						"linear", // A dummy value in this context
@@ -770,8 +770,8 @@ Bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
 	}
 
 	// Reference frame transformation
-	Bool needTransform = true;
-	Bool doRadVelCorr = false;
+	bool needTransform = true;
+	bool doRadVelCorr = false;
 	MFrequency::Types theFrame;
 	String oframe = outframe;
 	casacore::ToUpperCaseInPlace(oframe);
@@ -800,7 +800,7 @@ Bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
 		needTransform = false;
 	}
 
-	uInt oldNUM_CHAN = oldCHAN_FREQ.size();
+	unsigned int oldNUM_CHAN = oldCHAN_FREQ.size();
 	if (oldNUM_CHAN == 0)
 	{
 		newCHAN_FREQ.resize(0);
@@ -816,10 +816,10 @@ Bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
 		return false;
 	}
 
-	Vector<Double> absOldCHAN_WIDTH;
+	Vector<double> absOldCHAN_WIDTH;
 	absOldCHAN_WIDTH.assign(oldCHAN_WIDTH);
-	Bool negativeWidths = false;
-	for (uInt i = 0; i < oldCHAN_WIDTH.size(); i++)
+	bool negativeWidths = false;
+	for (unsigned int i = 0; i < oldCHAN_WIDTH.size(); i++)
 	{
 		if (oldCHAN_WIDTH(i) < 0.)
 		{
@@ -835,8 +835,8 @@ Bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
 				<< LogIO::POST;
 	}
 
-	Vector<Double> transNewXin;
-	Vector<Double> transCHAN_WIDTH(oldNUM_CHAN);
+	Vector<double> transNewXin;
+	Vector<double> transCHAN_WIDTH(oldNUM_CHAN);
 
 	if (needTransform)
 	{
@@ -851,14 +851,14 @@ Bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
 		MFrequency::Convert freqTrans(unit, fromFrame, toFrame);
 
 		MDoppler radVelCorr;
-		Bool radVelSignificant = false;
+		bool radVelSignificant = false;
 
 		// Prepare correction for radial velocity if requested and possible
 		if (doRadVelCorr)
 		{
 			Quantity mrv = mRV.get("m/s");
 			radVelCorr = MDoppler(-mrv); // NOTE: Opposite sign to achieve correction!
-			Double mRVVal = mrv.getValue();
+			double mRVVal = mrv.getValue();
 			if (fabs(mRVVal) > 1E-6)
 			{
 				radVelSignificant = true;
@@ -873,7 +873,7 @@ Bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
 			}
 		}
 
-		for (uInt i = 0; i < oldNUM_CHAN; i++)
+		for (unsigned int i = 0; i < oldNUM_CHAN; i++)
 		{
 			transNewXin[i] = freqTrans(oldCHAN_FREQ[i]).get(unit).getValue();
 
@@ -920,13 +920,13 @@ Bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
 	}
 
 	// We have a useful set of channel boundaries
-	uInt newNUM_CHAN = newChanLoBound.size();
+	unsigned int newNUM_CHAN = newChanLoBound.size();
 
 	// Complete the calculation of the new channel centers and widths
 	// from newNUM_CHAN, newChanLoBound, and newChanHiBound
 	newCHAN_FREQ.resize(newNUM_CHAN);
 	newCHAN_WIDTH.resize(newNUM_CHAN);
-	for (uInt i = 0; i < newNUM_CHAN; i++)
+	for (unsigned int i = 0; i < newNUM_CHAN; i++)
 	{
 		newCHAN_FREQ[i] = (newChanLoBound[i] + newChanHiBound[i]) / 2.;
 		newCHAN_WIDTH[i] = newChanHiBound[i] - newChanLoBound[i];
@@ -940,7 +940,7 @@ Bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
 // -----------------------------------------------------------------------
 // Helper function for handling the re-gridding parameter user input
 // -----------------------------------------------------------------------
-Bool MSTransformRegridder::convertGridPars(	LogIO& os,
+bool MSTransformRegridder::convertGridPars(	LogIO& os,
 											const String& mode,
 											const int nchan,
 											const String& start,
@@ -952,18 +952,18 @@ Bool MSTransformRegridder::convertGridPars(	LogIO& os,
 											String& t_mode,
 											String& t_outframe,
 											String& t_regridQuantity,
-											Double& t_restfreq,
+											double& t_restfreq,
 											String& t_regridInterpMeth,
-											Double& t_cstart,
-											Double& t_bandwidth,
-											Double& t_cwidth,
-											Bool& t_centerIsStart,
-											Bool& t_startIsEnd,
-											Int& t_nchan,
-											Int& t_width,
-											Int& t_start)
+											double& t_cstart,
+											double& t_bandwidth,
+											double& t_cwidth,
+											bool& t_centerIsStart,
+											bool& t_startIsEnd,
+											int& t_nchan,
+											int& t_width,
+											int& t_start)
 {
-	Bool rstat(false);
+	bool rstat(false);
 
 	try {
 
@@ -1005,7 +1005,7 @@ Bool MSTransformRegridder::convertGridPars(	LogIO& os,
 			}
 			if (t_mode == "channel_b")
 			{
-				t_cstart = Double(atoi(start.c_str()));
+				t_cstart = double(atoi(start.c_str()));
 			}
 			else if (t_mode == "frequency")
 			{
@@ -1040,7 +1040,7 @@ Bool MSTransformRegridder::convertGridPars(	LogIO& os,
 		{
 			if (t_mode == "channel")
 			{
-				Int w = atoi(width.c_str());
+				int w = atoi(width.c_str());
 				t_width = abs(w);
 				if (w < 0)
 				{
@@ -1049,7 +1049,7 @@ Bool MSTransformRegridder::convertGridPars(	LogIO& os,
 			}
 			else if (t_mode == "channel_b")
 			{
-				Double w = atoi(width.c_str());
+				double w = atoi(width.c_str());
 				t_cwidth = abs(w);
 				if (w < 0)
 				{
@@ -1060,7 +1060,7 @@ Bool MSTransformRegridder::convertGridPars(	LogIO& os,
 			{
 				if (qh.fromString(error, width))
 				{
-					Double w = qh.asQuantity().getValue("Hz");
+					double w = qh.asQuantity().getValue("Hz");
 					t_cwidth = abs(w);
 					if (w < 0)
 					{
@@ -1078,7 +1078,7 @@ Bool MSTransformRegridder::convertGridPars(	LogIO& os,
 			{
 				if (qh.fromString(error, width))
 				{
-					Double w = qh.asQuantity().getValue("m/s");
+					double w = qh.asQuantity().getValue("m/s");
 					t_cwidth = abs(w);
 					if (w >= 0)
 					{
@@ -1110,11 +1110,11 @@ Bool MSTransformRegridder::convertGridPars(	LogIO& os,
 			{
 				if (t_cwidth > 0)
 				{
-					t_bandwidth = Double(nchan * t_cwidth);
+					t_bandwidth = double(nchan * t_cwidth);
 				}
 				else
 				{
-					t_bandwidth = Double(nchan);
+					t_bandwidth = double(nchan);
 				}
 			}
 			else
@@ -1188,38 +1188,38 @@ Bool MSTransformRegridder::convertGridPars(	LogIO& os,
 // the old channel boundaries (already transformed to the desired reference frame).
 // Returns false if input parameters were invalid and no useful boundaries could be created
 // -----------------------------------------------------------------------
-Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
-												Vector<Double>& newChanHiBound,
-												const Double regridCenterC,
-												const Double regridBandwidth,
-												const Double regridChanWidthC,
-												const Double regridVeloRestfrq,
+bool MSTransformRegridder::regridChanBounds(	Vector<double>& newChanLoBound,
+												Vector<double>& newChanHiBound,
+												const double regridCenterC,
+												const double regridBandwidth,
+												const double regridChanWidthC,
+												const double regridVeloRestfrq,
 												const String regridQuant,
-												const Vector<Double>& transNewXinC,
-												const Vector<Double>& transCHAN_WIDTHC,
+												const Vector<double>& transNewXinC,
+												const Vector<double>& transCHAN_WIDTHC,
 												String& message,
-												const Bool centerIsStartC,
-												const Bool startIsEndC,
-												const Int nchanC,
-												const Int width,
-												const Int startC)
+												const bool centerIsStartC,
+												const bool startIsEndC,
+												const int nchanC,
+												const int width,
+												const int startC)
 {
 	std::ostringstream oss;
 
-	Vector<Double> transNewXin(transNewXinC);
-	Vector<Double> transCHAN_WIDTH(transCHAN_WIDTHC);
-	Bool centerIsStart = centerIsStartC;
-	Bool startIsEnd = startIsEndC;
-	Double regridChanWidth = regridChanWidthC;
-	Double regridCenter = regridCenterC;
-	Int nchan = nchanC;
-	Int start = startC;
+	Vector<double> transNewXin(transNewXinC);
+	Vector<double> transCHAN_WIDTH(transCHAN_WIDTHC);
+	bool centerIsStart = centerIsStartC;
+	bool startIsEnd = startIsEndC;
+	double regridChanWidth = regridChanWidthC;
+	double regridCenter = regridCenterC;
+	int nchan = nchanC;
+	int start = startC;
 
-	Int oldNUM_CHAN = transNewXin.size();
+	int oldNUM_CHAN = transNewXin.size();
 
 	// Detect spectral windows defined with descending frequency
-	Bool isDescending = false;
-	for (uInt i = 1; i < transNewXin.size(); i++)
+	bool isDescending = false;
+	for (unsigned int i = 1; i < transNewXin.size(); i++)
 	{
 		if (transNewXin(i) < transNewXin(i - 1))
 		{
@@ -1237,11 +1237,11 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 	// Need to reverse the order for processing and later reverse the result
 	if (isDescending)
 	{
-		uInt n = transNewXin.size();
-		Vector<Double> tempF, tempW;
+		unsigned int n = transNewXin.size();
+		Vector<double> tempF, tempW;
 		tempF.assign(transNewXin);
 		tempW.assign(transCHAN_WIDTH);
-		for (uInt i = 0; i < n; i++)
+		for (unsigned int i = 0; i < n; i++)
 		{
 			transNewXin(i) = tempF(n - 1 - i);
 			transCHAN_WIDTH(i) = tempW(n - 1 - i);
@@ -1264,16 +1264,16 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 	if (regridQuant == "chan")
 	{
 		// Channel numbers ...
-		Int regridCenterChan = -1;
-		Int regridBandwidthChan = -1;
-		Int regridChanWidthChan = -1;
+		int regridCenterChan = -1;
+		int regridBandwidthChan = -1;
+		int regridChanWidthChan = -1;
 
 		// Not set
 		if (regridCenter < -1E30)
 		{
 			// Find channel center closest to center of bandwidth
-			lDouble BWCenterF = (transNewXin[0] + transNewXin[oldNUM_CHAN - 1]) / 2.;
-			for (Int i = 0; i < oldNUM_CHAN; i++)
+			long double BWCenterF = (transNewXin[0] + transNewXin[oldNUM_CHAN - 1]) / 2.;
+			for (int i = 0; i < oldNUM_CHAN; i++)
 			{
 				if (transNewXin[i] >= BWCenterF)
 				{
@@ -1284,9 +1284,9 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			centerIsStart = false;
 		}
 		// Valid input
-		else if (0. <= regridCenter && regridCenter < Double(oldNUM_CHAN))
+		else if (0. <= regridCenter && regridCenter < double(oldNUM_CHAN))
 		{
-			regridCenterChan = (Int) floor(regridCenter);
+			regridCenterChan = (int) floor(regridCenter);
 		}
 		// Invalid
 		else
@@ -1318,7 +1318,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 		}
 		else
 		{
-			regridBandwidthChan = (Int) floor(regridBandwidth);
+			regridBandwidthChan = (int) floor(regridBandwidth);
 		}
 
 		if (centerIsStart)
@@ -1351,7 +1351,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 		{
 			regridChanWidthChan = 1;
 		}
-		else if (regridChanWidth > Double(regridBandwidthChan))
+		else if (regridChanWidth > double(regridBandwidthChan))
 		{
 			regridChanWidthChan = regridBandwidthChan; // i.e. SPW = a single channel
 			oss << " *** Requested output channel width too large. Adjusted to maximum possible value." << endl;
@@ -1359,7 +1359,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 		// Valid input
 		else
 		{
-			regridChanWidthChan = (Int) floor(regridChanWidth);
+			regridChanWidthChan = (int) floor(regridChanWidth);
 			if (nchan > 0)
 			{
 				regridBandwidthChan = nchan * regridChanWidthChan;
@@ -1374,10 +1374,10 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 
 		// Calculate newChanLoBound and newChanHiBound from
 		// regridCenterChan, regridBandwidthChan, and regridChanWidthChan
-		Int bwLowerEndChan = regridCenterChan - regridBandwidthChan / 2;
-		Int bwUpperEndChan = bwLowerEndChan + regridBandwidthChan - 1;
-		Int numNewChanDown = 0;
-		Int numNewChanUp = 0;
+		int bwLowerEndChan = regridCenterChan - regridBandwidthChan / 2;
+		int bwUpperEndChan = bwLowerEndChan + regridBandwidthChan - 1;
+		int numNewChanDown = 0;
+		int numNewChanUp = 0;
 
 		// Only one new channel
 		if (regridChanWidthChan == regridBandwidthChan)
@@ -1394,20 +1394,20 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			// Need to accommodate the possibility that the original channels are not contiguous!
 
 			// The numbers of the Channels from which the lower bounds will be taken for the new channels
-			vector<Int> loNCBup;
+			vector<int> loNCBup;
 			// Starting from the central channel going up
-			vector<Int> hiNCBup; // The numbers of the Channels from which the high
+			vector<int> hiNCBup; // The numbers of the Channels from which the high
 			// Bounds will be taken for the new channels starting from the central channel going up
-			vector<Int> loNCBdown; // The numbers of the Channels from which the
+			vector<int> loNCBdown; // The numbers of the Channels from which the
 			// Lower bounds will be taken for the new channels starting from the central channel going down
-			vector<Int> hiNCBdown; 	// The numbers of the Channels from which the high bounds will be taken
+			vector<int> hiNCBdown; 	// The numbers of the Channels from which the high bounds will be taken
 									// for the new channels starting from the central channel going down.
 									// Want to keep the center of the center channel at the center of the new center
 									// channel if the bandwidth is an odd multiple of the new channel width
 									// otherwise the center channel is the lower edge of the new center channel
-			Int startChan;
-			lDouble tnumChan = regridBandwidthChan / regridChanWidthChan;
-			if ((Int) tnumChan % 2 != 0)
+			int startChan;
+			long double tnumChan = regridBandwidthChan / regridChanWidthChan;
+			if ((int) tnumChan % 2 != 0)
 			{
 				// Odd multiple
 				startChan = regridCenterChan - regridChanWidthChan / 2;
@@ -1418,7 +1418,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			}
 
 			// Upper half
-			for (Int i = startChan; i <= bwUpperEndChan; i += regridChanWidthChan)
+			for (int i = startChan; i <= bwUpperEndChan; i += regridChanWidthChan)
 			{
 				loNCBup.push_back(i);
 				if (i + regridChanWidthChan - 1 <= bwUpperEndChan)
@@ -1438,7 +1438,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			}
 
 			// Lower half
-			for (Int i = startChan - 1; i >= bwLowerEndChan; i -= regridChanWidthChan)
+			for (int i = startChan - 1; i >= bwLowerEndChan; i -= regridChanWidthChan)
 			{
 				hiNCBdown.push_back(i);
 				if (i - regridChanWidthChan + 1 >= bwLowerEndChan)
@@ -1465,14 +1465,14 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 
 			newChanLoBound.resize(numNewChanDown + numNewChanUp);
 			newChanHiBound.resize(numNewChanDown + numNewChanUp);
-			for (Int i = 0; i < numNewChanDown; i++)
+			for (int i = 0; i < numNewChanDown; i++)
 			{
-				Int k = numNewChanDown - i - 1; // Need to assign in reverse
+				int k = numNewChanDown - i - 1; // Need to assign in reverse
 				newChanLoBound[i] = transNewXin[loNCBdown[k]] - transCHAN_WIDTH[loNCBdown[k]] / 2.;
 				newChanHiBound[i] = transNewXin[hiNCBdown[k]] + transCHAN_WIDTH[hiNCBdown[k]] / 2.;
 			}
 
-			for (Int i = 0; i < numNewChanUp; i++)
+			for (int i = 0; i < numNewChanUp; i++)
 			{
 				newChanLoBound[i + numNewChanDown] = transNewXin[loNCBup[i]] - transCHAN_WIDTH[loNCBup[i]] / 2.;
 				newChanHiBound[i + numNewChanDown] = transNewXin[hiNCBup[i]] + transCHAN_WIDTH[hiNCBup[i]] / 2.;
@@ -1487,7 +1487,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 				<< " original channels == " << numNewChanDown + numNewChanUp
 				<< " new channels" << endl;
 
-		uInt nc = newChanLoBound.size();
+		unsigned int nc = newChanLoBound.size();
 		oss << " Total width of SPW (in output frame) = "
 			<< newChanHiBound[nc- 1] - newChanLoBound[0] << " Hz" << endl;
 		oss << " Lower edge = " << std::setprecision(9) << newChanLoBound[0] << " Hz,"
@@ -1495,10 +1495,10 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 
 		if (isDescending)
 		{
-			Vector<Double> tempL, tempU;
+			Vector<double> tempL, tempU;
 			tempL.assign(newChanLoBound);
 			tempU.assign(newChanHiBound);
-			for (uInt i = 0; i < nc; i++)
+			for (unsigned int i = 0; i < nc; i++)
 			{
 				newChanLoBound(i) = tempL(nc - 1 - i);
 				newChanHiBound(i) = tempU(nc - 1 - i);
@@ -1513,9 +1513,9 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 	else
 	{
 		// First transform them to frequencies
-		lDouble regridCenterF = -1.; // Initialize as "not set"
-		lDouble regridBandwidthF = -1.;
-		lDouble regridChanWidthF = -1.;
+		long double regridCenterF = -1.; // Initialize as "not set"
+		long double regridBandwidthF = -1.;
+		long double regridChanWidthF = -1.;
 
 		if (regridQuant == "vrad")
 		{
@@ -1533,13 +1533,13 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 				return false;
 			}
 
-			lDouble regridCenterVel;
+			long double regridCenterVel;
 			if (regridCenter > -C::c)
 			{
 				// (We deal with invalid values later)
 				if (centerIsStart)
 				{
-					Double tcWidth;
+					double tcWidth;
 					if (regridChanWidth > 0.)
 					{
 						tcWidth = regridChanWidth;
@@ -1579,7 +1579,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			{
 				if (regridChanWidth > 0.)
 				{
-					lDouble chanUpperEdgeF = freq_from_vrad(regridCenterVel - regridChanWidth / 2.,regridVeloRestfrq);
+					long double chanUpperEdgeF = freq_from_vrad(regridCenterVel - regridChanWidth / 2.,regridVeloRestfrq);
 					regridChanWidthF = 2. * (chanUpperEdgeF - regridCenterF);
 				}
 				// take channel width from first channel
@@ -1619,13 +1619,13 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 					regridCenterF = freq_from_vrad(regridCenterVel,regridVeloRestfrq);
 					centerIsStart = false;
 				}
-				lDouble bwUpperEndF = freq_from_vrad(regridCenterVel - regridBandwidth / 2.,regridVeloRestfrq);
+				long double bwUpperEndF = freq_from_vrad(regridCenterVel - regridBandwidth / 2.,regridVeloRestfrq);
 				regridBandwidthF = 2. * (bwUpperEndF - regridCenterF);
 			}
 
 			if (regridChanWidth > 0. && regridChanWidthF < 0.)
 			{
-				lDouble chanUpperEdgeF = freq_from_vrad(regridCenterVel - regridChanWidth / 2.,regridVeloRestfrq);
+				long double chanUpperEdgeF = freq_from_vrad(regridCenterVel - regridChanWidth / 2.,regridVeloRestfrq);
 				regridChanWidthF = 2. * (chanUpperEdgeF - freq_from_vrad(regridCenterVel, regridVeloRestfrq));
 			}
 		}
@@ -1645,12 +1645,12 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 				return false;
 			}
 
-			lDouble regridCenterVel;
+			long double regridCenterVel;
 			if (regridCenter > -C::c)
 			{
 				if (centerIsStart)
 				{
-					Double tcWidth;
+					double tcWidth;
 					if (regridChanWidth > 0.)
 					{
 						tcWidth = regridChanWidth;
@@ -1690,8 +1690,8 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 
 			if (nchan > 0)
 			{
-				lDouble cw;
-				lDouble divbytwo = 0.5;
+				long double cw;
+				long double divbytwo = 0.5;
 				if (centerIsStart)
 				{
 					divbytwo = 1.;
@@ -1703,20 +1703,20 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 				// Determine channel width from first channel
 				else
 				{
-					lDouble upEdge = vopt(transNewXin[0] - transCHAN_WIDTH[0],regridVeloRestfrq);
-					lDouble loEdge = vopt(transNewXin[0] + transCHAN_WIDTH[0],regridVeloRestfrq);
+					long double upEdge = vopt(transNewXin[0] - transCHAN_WIDTH[0],regridVeloRestfrq);
+					long double loEdge = vopt(transNewXin[0] + transCHAN_WIDTH[0],regridVeloRestfrq);
 					cw = abs(upEdge - loEdge);
 				}
-				lDouble bwUpperEndF = 0.;
+				long double bwUpperEndF = 0.;
 
 				// Start is end in velocity
 				if (centerIsStart && !startIsEnd)
 				{
-					bwUpperEndF = freq_from_vopt(regridCenterVel - (lDouble) nchan * cw * divbytwo,regridVeloRestfrq);
+					bwUpperEndF = freq_from_vopt(regridCenterVel - (long double) nchan * cw * divbytwo,regridVeloRestfrq);
 				}
 				else
 				{
-					bwUpperEndF = freq_from_vopt(regridCenterVel + (lDouble) nchan * cw * divbytwo,regridVeloRestfrq);
+					bwUpperEndF = freq_from_vopt(regridCenterVel + (long double) nchan * cw * divbytwo,regridVeloRestfrq);
 				}
 
 				regridBandwidthF = abs(bwUpperEndF - regridCenterF) / divbytwo;
@@ -1726,11 +1726,11 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 				{
 					if (startIsEnd)
 					{
-						regridCenterVel = regridCenterVel + (lDouble) nchan * cw / 2.;
+						regridCenterVel = regridCenterVel + (long double) nchan * cw / 2.;
 					}
 					else
 					{
-						regridCenterVel = regridCenterVel - (lDouble) nchan * cw / 2.;
+						regridCenterVel = regridCenterVel - (long double) nchan * cw / 2.;
 					}
 
 					regridCenterF = freq_from_vopt(regridCenterVel,regridVeloRestfrq);
@@ -1755,13 +1755,13 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 					centerIsStart = false;
 				}
 
-				lDouble bwUpperEndF = freq_from_vopt(regridCenterVel - regridBandwidth / 2.,regridVeloRestfrq);
+				long double bwUpperEndF = freq_from_vopt(regridCenterVel - regridBandwidth / 2.,regridVeloRestfrq);
 				regridBandwidthF = 2. * (bwUpperEndF - regridCenterF);
 			}
 
 			if (regridChanWidth > 0. && regridChanWidthF < 0.)
 			{
-				lDouble chanUpperEdgeF = freq_from_vopt(regridCenterVel - regridChanWidth / 2.,regridVeloRestfrq);
+				long double chanUpperEdgeF = freq_from_vopt(regridCenterVel - regridChanWidth / 2.,regridVeloRestfrq);
 				regridChanWidthF = 2. * (chanUpperEdgeF - freq_from_vopt(regridCenterVel, regridVeloRestfrq));
 			}
 		}
@@ -1775,8 +1775,8 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 
 			if (start >= 0)
 			{
-				Int firstChan = start;
-				if (start >= (Int) transNewXin.size())
+				int firstChan = start;
+				if (start >= (int) transNewXin.size())
 				{
 					oss << " *** Parameter start exceeds total number of channels which is "
 						<< transNewXin.size() << ". Set to 0." << endl;
@@ -1799,7 +1799,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 				// start is the center of the first channel
 				if (centerIsStart)
 				{
-					Double tcWidth;
+					double tcWidth;
 					if (regridChanWidth > 0.)
 					{
 						tcWidth = regridChanWidth;
@@ -1825,12 +1825,12 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 		}
 		else if (regridQuant == "wave") {
 			// wavelength ...
-			lDouble regridCenterWav;
+			long double regridCenterWav;
 			if (regridCenter > 0.)
 			{
 				if (centerIsStart)
 				{
-					Double tcWidth;
+					double tcWidth;
 					if (regridChanWidth > 0.)
 					{
 						tcWidth = regridChanWidth;
@@ -1864,8 +1864,8 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			}
 			if (nchan > 0)
 			{
-				lDouble cw;
-				lDouble divbytwo = 0.5;
+				long double cw;
+				long double divbytwo = 0.5;
 				if (centerIsStart)
 				{
 					divbytwo = 1.;
@@ -1878,19 +1878,19 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 				// Determine channel width from first channel
 				else
 				{
-					lDouble upEdge = lambda(transNewXin[0] - transCHAN_WIDTH[0]);
-					lDouble loEdge = lambda(transNewXin[0] + transCHAN_WIDTH[0]);
+					long double upEdge = lambda(transNewXin[0] - transCHAN_WIDTH[0]);
+					long double loEdge = lambda(transNewXin[0] + transCHAN_WIDTH[0]);
 					cw = abs(upEdge - loEdge);
 				}
 
-				lDouble bwUpperEndF = 0.;
+				long double bwUpperEndF = 0.;
 				if (centerIsStart && !startIsEnd)
 				{
-					bwUpperEndF = freq_from_lambda(regridCenterWav - (lDouble) nchan * cw * divbytwo);
+					bwUpperEndF = freq_from_lambda(regridCenterWav - (long double) nchan * cw * divbytwo);
 				}
 				else
 				{
-					bwUpperEndF = freq_from_lambda(regridCenterWav + (lDouble) nchan * cw * divbytwo);
+					bwUpperEndF = freq_from_lambda(regridCenterWav + (long double) nchan * cw * divbytwo);
 				}
 
 				regridBandwidthF = (bwUpperEndF - regridCenterF) / divbytwo;
@@ -1900,11 +1900,11 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 				{
 					if (startIsEnd)
 					{
-						regridCenterWav = regridCenterWav + (lDouble) nchan* cw / 2.;
+						regridCenterWav = regridCenterWav + (long double) nchan* cw / 2.;
 					}
 					else
 					{
-						regridCenterWav = regridCenterWav - (lDouble) nchan* cw / 2.;
+						regridCenterWav = regridCenterWav - (long double) nchan* cw / 2.;
 					}
 					regridCenterF = freq_from_lambda(regridCenterWav);
 					centerIsStart = false;
@@ -1928,13 +1928,13 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 					regridCenterF = freq_from_lambda(regridCenterWav);
 					centerIsStart = false;
 				}
-				lDouble bwUpperEndF = lambda(regridCenterWav - regridBandwidth / 2.);
+				long double bwUpperEndF = lambda(regridCenterWav - regridBandwidth / 2.);
 				regridBandwidthF = 2. * (bwUpperEndF - regridCenterF);
 			}
 
 			if (regridChanWidth > 0. && regridChanWidth / 2. < regridCenterWav)
 			{
-				lDouble chanUpperEdgeF = lambda(regridCenterWav - regridChanWidth / 2.);
+				long double chanUpperEdgeF = lambda(regridCenterWav - regridChanWidth / 2.);
 				regridChanWidthF = 2. * (chanUpperEdgeF - regridCenterF);
 			}
 		}
@@ -1947,12 +1947,12 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 		// (transformation of regrid parameters to frequencies completed)
 
 		// Then determine the actually possible parameters
-		lDouble theRegridCenterF;
-		lDouble theRegridBWF;
-		lDouble theCentralChanWidthF;
+		long double theRegridCenterF;
+		long double theRegridBWF;
+		long double theCentralChanWidthF;
 
 		// For vrad and vopt also need to keep this adjusted value
-		lDouble theChanWidthX = -1.;
+		long double theChanWidthX = -1.;
 
 		if (regridCenterF < 0.) // means "not set"
 		{
@@ -1977,7 +1977,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			}
 			else if (theRegridCenterF < (transNewXin[0] - transCHAN_WIDTH[0] / 2.))
 			{
-				Double diff = (transNewXin[0] - transCHAN_WIDTH[0] / 2.) - theRegridCenterF;
+				double diff = (transNewXin[0] - transCHAN_WIDTH[0] / 2.) - theRegridCenterF;
 
 				// Cope with numerical accuracy problems
 				if (diff > 1.)
@@ -2073,8 +2073,8 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 					}
 					// center is center
 					else {
-						theRegridBWF = 2. * min((Double) (theRegridCenterF - transNewXin[0]- transCHAN_WIDTH[0]),
-								(Double) (transNewXin[oldNUM_CHAN - 1] + transCHAN_WIDTH[oldNUM_CHAN - 1] - theRegridCenterF));
+						theRegridBWF = 2. * min((double) (theRegridCenterF - transNewXin[0]- transCHAN_WIDTH[0]),
+								(double) (transNewXin[oldNUM_CHAN - 1] + transCHAN_WIDTH[oldNUM_CHAN - 1] - theRegridCenterF));
 					}
 				}
 			}
@@ -2114,7 +2114,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 				centerIsStart = false;
 			}
 
-			Double rangeTol = 1.; // Hz
+			double rangeTol = 1.; // Hz
 			if ((regridQuant == "vopt" || regridQuant == "wave")) // i.e. if the center is the center w.r.t. wavelength
 			{
 				rangeTol = transCHAN_WIDTH[0];
@@ -2124,8 +2124,8 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			{
 				oss	<< " *** Input spectral window exceeds upper end of original window. "
 						"Adjusting to max. possible value." << endl;
-				theRegridBWF = min(	(Double) fabs(transNewXin[oldNUM_CHAN - 1] + transCHAN_WIDTH[oldNUM_CHAN - 1] / 2.- theRegridCenterF),
-									(Double) fabs(theRegridCenterF - transNewXin[0]+ transCHAN_WIDTH[0] / 2.)) * 2.;
+				theRegridBWF = min(	(double) fabs(transNewXin[oldNUM_CHAN - 1] + transCHAN_WIDTH[oldNUM_CHAN - 1] / 2.- theRegridCenterF),
+									(double) fabs(theRegridCenterF - transNewXin[0]+ transCHAN_WIDTH[0] / 2.)) * 2.;
 
 				if (theRegridBWF < transCHAN_WIDTH[0])
 				{
@@ -2142,8 +2142,8 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 				oss << " *** Input spectral window exceeds lower end of original window. "
 						" Adjusting to max. possible value."<< endl;
 
-				theRegridBWF = min( (Double) fabs(transNewXin[oldNUM_CHAN - 1] + transCHAN_WIDTH[oldNUM_CHAN - 1] / 2. - theRegridCenterF),
-									(Double) fabs(theRegridCenterF - transNewXin[0] + transCHAN_WIDTH[0] / 2.)) * 2.;
+				theRegridBWF = min( (double) fabs(transNewXin[oldNUM_CHAN - 1] + transCHAN_WIDTH[oldNUM_CHAN - 1] / 2. - theRegridCenterF),
+									(double) fabs(theRegridCenterF - transNewXin[0] + transCHAN_WIDTH[0] / 2.)) * 2.;
 
 				if (theRegridBWF < transCHAN_WIDTH[0])
 				{
@@ -2192,9 +2192,9 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			else if (theCentralChanWidthF < transCHAN_WIDTH[0])
 			{
 				// Determine smallest channel width
-				lDouble smallestChanWidth = 1E30;
-				Int ii = 0;
-				for (Int i = 0; i < oldNUM_CHAN; i++)
+				long double smallestChanWidth = 1E30;
+				int ii = 0;
+				for (int i = 0; i < oldNUM_CHAN; i++)
 				{
 					if (transCHAN_WIDTH[i] < smallestChanWidth)
 					{
@@ -2278,31 +2278,31 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 		oss << endl;
 
 		// Now calculate newChanLoBound, and newChanHiBound from theRegridCenterF, theRegridBWF, theCentralChanWidthF
-		vector<lDouble> loFBup; // The lower bounds for the new channels starting from the central channel going up
-		vector<lDouble> hiFBup; // The lower bounds for the new channels starting from the central channel going up
-		vector<lDouble> loFBdown; // The lower bounds for the new channels starting from the central channel going down
-		vector<lDouble> hiFBdown; // The lower bounds for the new channels starting from the central channel going down
+		vector<long double> loFBup; // The lower bounds for the new channels starting from the central channel going up
+		vector<long double> hiFBup; // The lower bounds for the new channels starting from the central channel going up
+		vector<long double> loFBdown; // The lower bounds for the new channels starting from the central channel going down
+		vector<long double> hiFBdown; // The lower bounds for the new channels starting from the central channel going down
 
-		lDouble edgeTolerance = theCentralChanWidthF * 0.01; // Needed to avoid numerical accuracy problems
+		long double edgeTolerance = theCentralChanWidthF * 0.01; // Needed to avoid numerical accuracy problems
 
 		// Re-gridding in radio velocity ...
 		if (regridQuant == "vrad")
 		{
 			// Create freq boundaries equidistant and contiguous in radio velocity
-			lDouble upperEndF = theRegridCenterF + theRegridBWF / 2.;
-			lDouble lowerEndF = theRegridCenterF - theRegridBWF / 2.;
-			lDouble upperEndV = vrad(upperEndF, regridVeloRestfrq);
-			lDouble lowerEndV = vrad(lowerEndF, regridVeloRestfrq);
-			lDouble velLo;
-			lDouble velHi;
+			long double upperEndF = theRegridCenterF + theRegridBWF / 2.;
+			long double lowerEndF = theRegridCenterF - theRegridBWF / 2.;
+			long double upperEndV = vrad(upperEndF, regridVeloRestfrq);
+			long double lowerEndV = vrad(lowerEndF, regridVeloRestfrq);
+			long double velLo;
+			long double velHi;
 
 			// Want to keep the center of the center channel at the center
 			// of the new center channel if the bandwidth is an odd multiple
 			// of the new channel width, otherwise the center channel is the
 			// lower edge of the new center channel
-			lDouble tnumChan = floor((theRegridBWF + edgeTolerance) / theCentralChanWidthF);
+			long double tnumChan = floor((theRegridBWF + edgeTolerance) / theCentralChanWidthF);
 
-			if ((Int) tnumChan % 2 != 0)
+			if ((int) tnumChan % 2 != 0)
 			{
 				// Odd multiple
 				loFBup.push_back(theRegridCenterF - theCentralChanWidthF / 2.);
@@ -2336,7 +2336,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			while (upperEndV - theChanWidthX / 10. < velHi)
 			{
 				// calc frequency of the upper end (in freq) of the next channel
-				lDouble freqHi = freq_from_vrad(velHi, regridVeloRestfrq);
+				long double freqHi = freq_from_vrad(velHi, regridVeloRestfrq);
 
 				// End of bandwidth not yet reached
 				if (freqHi <= upperEndF + edgeTolerance)
@@ -2373,7 +2373,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			while (velLo < lowerEndV + theChanWidthX / 10.)
 			{
 				// calc frequency of the lower end (in freq) of the next channel
-				lDouble freqLo = freq_from_vrad(velLo, regridVeloRestfrq);
+				long double freqLo = freq_from_vrad(velLo, regridVeloRestfrq);
 
 				// End of bandwidth not yet reached
 				if (freqLo >= lowerEndF - edgeTolerance)
@@ -2403,12 +2403,12 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 		else if (regridQuant == "vopt")
 		{
 			// Create freq boundaries equidistant and contiguous in optical velocity
-			lDouble upperEndF = theRegridCenterF + theRegridBWF / 2.;
-			lDouble lowerEndF = theRegridCenterF - theRegridBWF / 2.;
-			lDouble upperEndV = vopt(upperEndF, regridVeloRestfrq);
-			lDouble lowerEndV = vopt(lowerEndF, regridVeloRestfrq);
-			lDouble velLo;
-			lDouble velHi;
+			long double upperEndF = theRegridCenterF + theRegridBWF / 2.;
+			long double lowerEndF = theRegridCenterF - theRegridBWF / 2.;
+			long double upperEndV = vopt(upperEndF, regridVeloRestfrq);
+			long double lowerEndV = vopt(lowerEndF, regridVeloRestfrq);
+			long double velLo;
+			long double velHi;
 
 			// Want to keep the center of the center channel at the center
 			// of the new center channel if the bandwidth is an odd multiple
@@ -2416,10 +2416,10 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			// lower edge of the new center channel
 
 			// Enlarged edge tolerance since channels non-equidistant in freq
-			lDouble tnumChan = floor((theRegridBWF + edgeTolerance) / theCentralChanWidthF);
+			long double tnumChan = floor((theRegridBWF + edgeTolerance) / theCentralChanWidthF);
 
 			// Odd multiple
-			if ((Int) tnumChan % 2 != 0)
+			if ((int) tnumChan % 2 != 0)
 			{
 
 				loFBup.push_back(theRegridCenterF - theCentralChanWidthF / 2.);
@@ -2453,7 +2453,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			while (upperEndV - velHi < theChanWidthX / 10.)
 			{
 				// calc frequency of the upper end (in freq) of the next channel
-				lDouble freqHi = freq_from_vopt(velHi, regridVeloRestfrq);
+				long double freqHi = freq_from_vopt(velHi, regridVeloRestfrq);
 
 				// End of bandwidth not yet reached
 				if (freqHi <= upperEndF + edgeTolerance)
@@ -2489,7 +2489,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			while (velLo - lowerEndV < theChanWidthX / 10.)
 			{
 				// calc frequency of the lower end (in freq) of the next channel
-				lDouble freqLo = freq_from_vopt(velLo, regridVeloRestfrq);
+				long double freqLo = freq_from_vopt(velLo, regridVeloRestfrq);
 
 				// End of bandwidth not yet reached
 				if (freqLo >= lowerEndF - edgeTolerance)
@@ -2518,17 +2518,17 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 		else if (regridQuant == "freq")
 		{
 			// Create freq boundaries equidistant and contiguous in frequency
-			lDouble upperEndF = theRegridCenterF + theRegridBWF / 2.;
-			lDouble lowerEndF = theRegridCenterF - theRegridBWF / 2.;
+			long double upperEndF = theRegridCenterF + theRegridBWF / 2.;
+			long double lowerEndF = theRegridCenterF - theRegridBWF / 2.;
 
 			// Want to keep the center of the center channel at the center
 			// of the new center channel if the bandwidth is an odd multiple
 			// of the new channel width, otherwise the center channel is the
 			// lower edge of the new center channel
-			lDouble tnumChan = floor((theRegridBWF + edgeTolerance) / theCentralChanWidthF);
+			long double tnumChan = floor((theRegridBWF + edgeTolerance) / theCentralChanWidthF);
 
 			// Odd multiple
-			if ((Int) tnumChan % 2 != 0)
+			if ((int) tnumChan % 2 != 0)
 			{
 				loFBup.push_back(theRegridCenterF - theCentralChanWidthF / 2.);
 				hiFBup.push_back(theRegridCenterF + theCentralChanWidthF / 2.);
@@ -2546,7 +2546,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			while (hiFBup.back() < upperEndF + edgeTolerance)
 			{
 				// calc frequency of the upper end of the next channel
-				lDouble freqHi = hiFBup.back() + theCentralChanWidthF;
+				long double freqHi = hiFBup.back() + theCentralChanWidthF;
 
 				// End of bandwidth not yet reached
 				if (freqHi <= upperEndF + edgeTolerance)
@@ -2563,7 +2563,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			while (loFBdown.back() > lowerEndF - edgeTolerance)
 			{
 				// calc frequency of the lower end of the next channel
-				lDouble freqLo = loFBdown.back() - theCentralChanWidthF;
+				long double freqLo = loFBdown.back() - theCentralChanWidthF;
 
 				// End of bandwidth not yet reached
 				if (freqLo >= lowerEndF - edgeTolerance)
@@ -2581,21 +2581,21 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 		else if (regridQuant == "wave")
 		{
 			// Create freq boundaries equidistant and contiguous in wavelength
-			lDouble upperEndF = theRegridCenterF + theRegridBWF / 2.;
-			lDouble lowerEndF = theRegridCenterF - theRegridBWF / 2.;
-			lDouble upperEndL = lambda(upperEndF);
-			lDouble lowerEndL = lambda(lowerEndF);
-			lDouble lambdaLo;
-			lDouble lambdaHi;
+			long double upperEndF = theRegridCenterF + theRegridBWF / 2.;
+			long double lowerEndF = theRegridCenterF - theRegridBWF / 2.;
+			long double upperEndL = lambda(upperEndF);
+			long double lowerEndL = lambda(lowerEndF);
+			long double lambdaLo;
+			long double lambdaHi;
 
 			// Want to keep the center of the center channel at the center
 			// of the new center channel if the bandwidth is an odd multiple
 			// of the new channel width, otherwise the center channel is the
 			// lower edge of the new center channel
-			lDouble tnumChan = floor((theRegridBWF + edgeTolerance) / theCentralChanWidthF);
+			long double tnumChan = floor((theRegridBWF + edgeTolerance) / theCentralChanWidthF);
 
 			// Odd multiple
-			if ((Int) tnumChan % 2 != 0)
+			if ((int) tnumChan % 2 != 0)
 			{
 				loFBup.push_back(theRegridCenterF - theCentralChanWidthF / 2.);
 				hiFBup.push_back(theRegridCenterF + theCentralChanWidthF / 2.);
@@ -2628,7 +2628,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			while (upperEndL - lambdaHi < theChanWidthX / 10.)
 			{
 				// calc frequency of the upper end (in freq) of the next channel
-				lDouble freqHi = freq_from_lambda(lambdaHi);
+				long double freqHi = freq_from_lambda(lambdaHi);
 
 				// End of bandwidth not yet reached
 				if (freqHi <= upperEndF + edgeTolerance)
@@ -2665,7 +2665,7 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			while (lambdaLo - lowerEndL < theChanWidthX / 10.)
 			{
 				// calc frequency of the lower end (in freq) of the next channel
-				lDouble freqLo = freq_from_lambda(lambdaLo);
+				long double freqLo = freq_from_lambda(lambdaLo);
 
 				// End of bandwidth not yet reached
 				if (freqLo >= lowerEndF - edgeTolerance)
@@ -2699,26 +2699,26 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 			return false;
 		}
 
-		Int numNewChanDown = loFBdown.size();
-		Int numNewChanUp = loFBup.size();
+		int numNewChanDown = loFBdown.size();
+		int numNewChanUp = loFBup.size();
 
 		// central channel contained in both vectors
 		newChanLoBound.resize(numNewChanDown + numNewChanUp - 1);
 
 		newChanHiBound.resize(numNewChanDown + numNewChanUp - 1);
-		for (Int i = 0; i < numNewChanDown; i++)
+		for (int i = 0; i < numNewChanDown; i++)
 		{
-			Int k = numNewChanDown - i - 1; // Need to assign in reverse
+			int k = numNewChanDown - i - 1; // Need to assign in reverse
 			newChanLoBound[i] = loFBdown[k];
 			newChanHiBound[i] = hiFBdown[k];
 		}
-		for (Int i = 1; i < numNewChanUp; i++) // Start at 1 to omit the central channel here
+		for (int i = 1; i < numNewChanUp; i++) // Start at 1 to omit the central channel here
 		{
 			newChanLoBound[i + numNewChanDown - 1] = loFBup[i];
 			newChanHiBound[i + numNewChanDown - 1] = hiFBup[i];
 		}
 
-		uInt nc = newChanLoBound.size();
+		unsigned int nc = newChanLoBound.size();
 		oss << " Number of channels = " << nc << endl;
 		oss << " Total width of SPW (in output frame) = " << newChanHiBound[nc - 1] - newChanLoBound[0] << " Hz" << endl;
 		oss << " Lower edge = " << newChanLoBound[0] << " Hz,"
@@ -2727,10 +2727,10 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 		// Original SPW was in reverse order, need to restore that
 		if (isDescending)
 		{
-			Vector<Double> tempL, tempU;
+			Vector<double> tempL, tempU;
 			tempL.assign(newChanLoBound);
 			tempU.assign(newChanHiBound);
-			for (uInt i = 0; i < nc; i++)
+			for (unsigned int i = 0; i < nc; i++)
 			{
 				newChanLoBound(i) = tempL(nc - 1 - i);
 				newChanHiBound(i) = tempU(nc - 1 - i);

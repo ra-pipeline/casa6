@@ -50,7 +50,7 @@ template <class T>
 MomentWindow<T>::MomentWindow(shared_ptr<casacore::Lattice<T>> pAncilliaryLattice,
                               MomentsBase<T>& iMom,
                               casacore::LogIO& os,
-                              const casacore::uInt nLatticeOut)
+                              const unsigned int nLatticeOut)
 : _ancilliaryLattice(pAncilliaryLattice),
   iMom_p(iMom),
   os_p(os)
@@ -65,7 +65,7 @@ MomentWindow<T>::MomentWindow(shared_ptr<casacore::Lattice<T>> pAncilliaryLattic
 
 // Fish out moment axis
 
-   casacore::Int momAxis = this->momentAxis(iMom_p);
+   int momAxis = this->momentAxis(iMom_p);
 
 // Set up slice shape for extraction from masking lattice
 
@@ -116,9 +116,9 @@ MomentWindow<T>::~MomentWindow()
 
 template <class T>
 void MomentWindow<T>::process(T&,
-                              casacore::Bool&,
+                              bool&,
                               const casacore::Vector<T>&,
-                              const casacore::Vector<casacore::Bool>&,
+                              const casacore::Vector<bool>&,
                               const casacore::IPosition&)
 {
    throw(casacore::AipsError("MomentWindow<T>::process not implemented"));
@@ -127,9 +127,9 @@ void MomentWindow<T>::process(T&,
 
 template <class T> 
 void MomentWindow<T>::multiProcess(casacore::Vector<T>& moments,
-                                   casacore::Vector<casacore::Bool>& momentsMask,
+                                   casacore::Vector<bool>& momentsMask,
                                    const casacore::Vector<T>& profileIn,
-                                   const casacore::Vector<casacore::Bool>& profileInMask,
+                                   const casacore::Vector<bool>& profileInMask,
                                    const casacore::IPosition& inPos)
 //
 // Generate windowed moments of this profile.
@@ -146,7 +146,7 @@ void MomentWindow<T>::multiProcess(casacore::Vector<T>& moments,
 // axes can be chucked out.  We set up a pointer to the primary or 
 // ancilliary vector object  that we can use for fast access 
    const T* pProfileSelect = 0;      
-   casacore::Bool deleteIt;
+   bool deleteIt;
    if (_ancilliaryLattice) {
       casacore::Array<T> ancilliarySlice;
       casacore::IPosition stride(_ancilliaryLattice->ndim(),1);
@@ -164,8 +164,8 @@ void MomentWindow<T>::multiProcess(casacore::Vector<T>& moments,
 
 // Make abcissa and labels
    
-   static casacore::Vector<casacore::Int> window(2);  
-   static casacore::Int nPts = 0;
+   static casacore::Vector<int> window(2);  
+   static int nPts = 0;
       
    abcissa_p.resize(pProfileSelect_p->size());
    indgen(abcissa_p);
@@ -217,7 +217,7 @@ void MomentWindow<T>::multiProcess(casacore::Vector<T>& moments,
 
 // Were the profile coordinates precomputed ?
       
-   casacore::Bool preComp = (sepWorldCoord_p.nelements() > 0);
+   bool preComp = (sepWorldCoord_p.nelements() > 0);
 
 // 
 // We must fill in the input pixel coordinate if we need
@@ -225,8 +225,8 @@ void MomentWindow<T>::multiProcess(casacore::Vector<T>& moments,
 //
    if (!preComp) {
       if (doCoordRandom_p || doCoordProfile_p) {
-         for (casacore::uInt i=0; i<inPos.nelements(); i++) {
-            pixelIn_p(i) = casacore::Double(inPos(i));
+         for (unsigned int i=0; i<inPos.nelements(); i++) {
+            pixelIn_p(i) = double(inPos(i));
          }
       }
    }
@@ -235,8 +235,8 @@ void MomentWindow<T>::multiProcess(casacore::Vector<T>& moments,
 // Set up a pointer for fast access to the profile mask
 // if it exists.
 
-   casacore::Bool deleteIt2;
-   const casacore::Bool* pProfileInMask = profileInMask.getStorage(deleteIt2);
+   bool deleteIt2;
+   const bool* pProfileInMask = profileInMask.getStorage(deleteIt2);
 
 
 // Accumulate sums and acquire selected data from primary lattice 
@@ -245,20 +245,20 @@ void MomentWindow<T>::multiProcess(casacore::Vector<T>& moments,
    typename casacore::NumericTraits<T>::PrecisionType s0Sq = 0.0;
    typename casacore::NumericTraits<T>::PrecisionType s1  = 0.0;
    typename casacore::NumericTraits<T>::PrecisionType s2  = 0.0;
-   casacore::Int iMin = -1;
-   casacore::Int iMax = -1;
+   int iMin = -1;
+   int iMax = -1;
    T dMin =  1.0e30;
    T dMax = -1.0e30;
-   casacore::Double coord = 0.0;
+   double coord = 0.0;
 
-   casacore::Int i,j;
+   int i,j;
    for (i=window(0),j=0; i<=window(1); i++) {
       if (pProfileInMask[i]) {
          if (preComp) {
             coord = sepWorldCoord_p(i);
          } else if (doCoordProfile_p) {
             coord = this->getMomentCoord(iMom_p, pixelIn_p,
-                                   worldOut_p, casacore::Double(i));
+                                   worldOut_p, double(i));
          }
          this->accumSums(s0, s0Sq, s1, s2, iMin, iMax,
                    dMin, dMax, i, profileIn(i), coord);
@@ -308,7 +308,7 @@ void MomentWindow<T>::multiProcess(casacore::Vector<T>& moments,
 
 // Fill selected moments 
 
-   for (i=0; i<casacore::Int(selectMoments_p.nelements()); i++) {
+   for (i=0; i<int(selectMoments_p.nelements()); i++) {
       moments(i) = calcMoments_p(selectMoments_p(i));
       momentsMask(i) = true;
       momentsMask(i) = calcMomentsMask_p(selectMoments_p(i));
@@ -316,14 +316,14 @@ void MomentWindow<T>::multiProcess(casacore::Vector<T>& moments,
 }
 
 template <class T>
-Bool MomentWindow<T>::getAutoWindow (casacore::uInt& nFailed,
-                                     casacore::Vector<casacore::Int>& window,
+bool MomentWindow<T>::getAutoWindow (unsigned int& nFailed,
+                                     casacore::Vector<int>& window,
                                      const casacore::Vector<T>& x,
                                      const casacore::Vector<T>& y,
-                                     const casacore::Vector<casacore::Bool>& mask,
+                                     const casacore::Vector<bool>& mask,
                                      const T peakSNR,
                                      const T stdDeviation,
-                                     const casacore::Bool doFit) const
+                                     const bool doFit) const
 //
 // Automatically fit a Gaussian and return the +/- 3-sigma window or
 // invoke Bosma's method to set a window.  If a plotting device is
@@ -369,8 +369,8 @@ Bool MomentWindow<T>::getAutoWindow (casacore::uInt& nFailed,
    return true;
 }
 
-template <class T> casacore::Bool MomentWindow<T>::_getBosmaWindow(
-    casacore::Vector<casacore::Int>& window, const casacore::Vector<T>& y, const casacore::Vector<casacore::Bool>& mask,
+template <class T> bool MomentWindow<T>::_getBosmaWindow(
+    casacore::Vector<int>& window, const casacore::Vector<T>& y, const casacore::Vector<bool>& mask,
     const T peakSNR, const T stdDeviation
 ) const {
     // Automatically work out the spectral window
@@ -385,7 +385,7 @@ template <class T> casacore::Bool MomentWindow<T>::_getBosmaWindow(
     // See if this spectrum is all noise first.  If so, forget it.
     // Return straight away if all maske
     T dMean;
-    casacore::uInt iNoise = this->allNoise(dMean, y, mask, peakSNR, stdDeviation);
+    unsigned int iNoise = this->allNoise(dMean, y, mask, peakSNR, stdDeviation);
     if (iNoise == 2) {
         // all masked
         return false;
@@ -401,10 +401,10 @@ template <class T> casacore::Bool MomentWindow<T>::_getBosmaWindow(
     casacore::ClassicalStatistics<AccumType, DataIterator, MaskIterator> statsCalculator;
     statsCalculator.addData(y.begin(), mask.begin(), y.size());
     StatsData<AccumType> stats = statsCalculator.getStatistics();
-    const casacore::Int nPts = y.size();
+    const int nPts = y.size();
     auto maxPos = stats.maxpos.second;
-    casacore::Int iMin = max(0, casacore::Int(maxPos)-2);
-    casacore::Int iMax = min(nPts-1, casacore::Int(maxPos)+2);
+    int iMin = max(0, int(maxPos)-2);
+    int iMax = min(nPts-1, int(maxPos)+2);
     T tol = stdDeviation / (nPts - (iMax-iMin-1));
     // Iterate to convergence
     auto first = true;
@@ -415,7 +415,7 @@ template <class T> casacore::Bool MomentWindow<T>::_getBosmaWindow(
     while (more) {
         // Find mean outside of peak region
         AccumType sum = 0;
-        casacore::Int i,j;
+        int i,j;
         for (i=0,j=0; i<nPts; ++i) {
             if (mask[i] && (i < iMin || i > iMax)) {
                 sum += y[i];
@@ -457,11 +457,11 @@ template <class T> casacore::Bool MomentWindow<T>::_getBosmaWindow(
 }  
 
 template <class T> 
-Bool MomentWindow<T>::setNSigmaWindow (casacore::Vector<casacore::Int>& window,
+bool MomentWindow<T>::setNSigmaWindow (casacore::Vector<int>& window,
                                        const T pos,
                                        const T width,
-                                       const casacore::Int nPts,
-                                       const casacore::Int N) const
+                                       const int nPts,
+                                       const int N) const
 // 
 // Take the fitted Gaussian position and width and
 // set an N-sigma window.  If the window is too small
@@ -476,9 +476,9 @@ Bool MomentWindow<T>::setNSigmaWindow (casacore::Vector<casacore::Int>& window,
 //   casacore::Bool        false if window too small to be sensible
 //
 {
-   window(0) = casacore::Int((pos-N*width)+0.5);
+   window(0) = int((pos-N*width)+0.5);
    window(0) = min(nPts-1,max(0,window(0)));
-   window(1) = casacore::Int((pos+N*width)+0.5);
+   window(1) = int((pos+N*width)+0.5);
    window(1) = min(nPts-1,max(0,window(1)));
    // FIXME this was
    // if ( abs(window(1)-window(0)) < 3) return false;

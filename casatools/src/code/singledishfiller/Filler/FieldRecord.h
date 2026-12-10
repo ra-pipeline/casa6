@@ -33,24 +33,24 @@ private:
 
 public:
   // meta
-  casacore::Int field_id;
+  int field_id;
   casacore::String source_name;
   casacore::MDirection::Types frame;
 
   // mandatory
   casacore::String name;
-  casacore::Double time;
-  casacore::Matrix<casacore::Double> direction;
+  double time;
+  casacore::Matrix<double> direction;
 
   // optional
   casacore::String code;
 
   // for dummy entry
-  casacore::Int const d_source_id = -1;
+  int const d_source_id = -1;
   casacore::String const d_name = "";
-  casacore::Int const d_num_poly = 0;
-  casacore::Double const d_time = 0.0;
-  casacore::Matrix<casacore::Double> const d_direction = casacore::Matrix<casacore::Double>(2, 1, 0.0);
+  int const d_num_poly = 0;
+  double const d_time = 0.0;
+  casacore::Matrix<double> const d_direction = casacore::Matrix<double>(2, 1, 0.0);
 
   // method
   void clear() {
@@ -77,16 +77,16 @@ public:
   }
 
   void add(AssociatingTable &table, AssociatingColumns &columns) {
-    casacore::uInt ufield_id = (casacore::uInt) field_id;
-    casacore::uInt nrow = table.nrow();
+    unsigned int ufield_id = (unsigned int) field_id;
+    unsigned int nrow = table.nrow();
     if (nrow == 0) {
       // set direction frame information
       setFrame(columns);
     }
     if (nrow <= ufield_id) {
       table.addRow(ufield_id - nrow + 1);
-      casacore::uInt new_nrow = table.nrow();
-      for (casacore::uInt i = nrow; i < new_nrow - 1; ++i) {
+      unsigned int new_nrow = table.nrow();
+      for (unsigned int i = nrow; i < new_nrow - 1; ++i) {
         columns.sourceId().put(i, d_source_id);
         columns.name().put(i, d_name);
         columns.time().put(i, d_time);
@@ -98,24 +98,24 @@ public:
     }
   }
 
-  casacore::Bool fill(casacore::uInt /*irow*/, AssociatingColumns &columns) {
+  bool fill(unsigned int /*irow*/, AssociatingColumns &columns) {
     if (field_id < 0) {
       return false;
     }
 
-    casacore::uInt nrow = columns.nrow();
+    unsigned int nrow = columns.nrow();
     if (nrow == 0) {
       // set direction frame information
       setFrame(columns);
     }
 
-    if (table.nrow() <= (casacore::uInt) field_id) {
+    if (table.nrow() <= (unsigned int) field_id) {
       return false;
     }
 
     columns.name().put(field_id, name);
     columns.time().put(field_id, time);
-    casacore::Int source_id = -1;
+    int source_id = -1;
     if (source_map.isDefined(source_name)) {
       source_id = source_map.asInt(source_name);
     }
@@ -123,7 +123,7 @@ public:
     columns.delayDir().put(field_id, direction);
     columns.phaseDir().put(field_id, direction);
     columns.referenceDir().put(field_id, direction);
-    casacore::Int num_poly = direction.shape()[1] - 1;
+    int num_poly = direction.shape()[1] - 1;
     columns.numPoly().put(field_id, num_poly);
     if (code.size() > 0) {
       columns.code().put(field_id, code);

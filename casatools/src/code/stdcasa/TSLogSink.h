@@ -99,7 +99,7 @@ public:
   virtual ~TSLogSink();
 
   // If the message passes the filter, write it
-  virtual casacore::Bool postLocally (const casacore::LogMessage& message);
+  virtual bool postLocally (const casacore::LogMessage& message);
 
   // Returns the id for this class...
   static casacore::String localId( );
@@ -108,7 +108,7 @@ public:
   const casacore::LogFilterInterface& filter() const;
   casacore::LogSinkInterface& filter(const casacore::LogFilterInterface &newfilter);
 #ifndef AIPSLOG4CPLUS
-  void cerrToo(casacore::Bool);
+  void cerrToo(bool);
   void setLogSink(casacore::String logname = "");
 #endif
 
@@ -117,7 +117,7 @@ private:
   void copy_other (const TSLogSink& other);
 #ifndef AIPS_LOG4CPLUS
   casacore::LogSinkInterface *logsink;
-  casacore::Bool send2cerr;
+  bool send2cerr;
   std::ofstream *logfile;
 #endif
 

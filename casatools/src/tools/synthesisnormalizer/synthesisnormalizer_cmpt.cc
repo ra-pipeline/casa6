@@ -43,7 +43,7 @@ synthesisnormalizer::~synthesisnormalizer()
 
   bool synthesisnormalizer::setupnormalizer(const casac::record& normpars)
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   try 
     {
@@ -60,7 +60,7 @@ synthesisnormalizer::~synthesisnormalizer()
 
 bool synthesisnormalizer::setimstore(const casac::synthesisimstore */*imstore*/)
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
     ////    itsNormalizer->setImageStore( const_cast<casac::synthesisimstore *>(imstore)->getImStore() );
     rstat=true;
@@ -85,7 +85,7 @@ synthesisimstore* synthesisnormalizer::getimstore()
 
   bool synthesisnormalizer::unlockimages(){
 
-    Bool rstat(false);
+    bool rstat(false);
     try {
       rstat=(itsNormalizer->getImageStore())->releaseLocks();
     } catch  (AipsError x) {
@@ -98,7 +98,7 @@ synthesisimstore* synthesisnormalizer::getimstore()
 
 bool synthesisnormalizer::gatherweightdensity()
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
     //itsNormalizer->gatherImages( /*dopsf*/false, /*doresidual*/false, /*density*/ true );
     itsNormalizer->gatherWeightDensity();
@@ -122,7 +122,7 @@ std::string synthesisnormalizer::scatterweightdensity()
 
 bool synthesisnormalizer::gatherpsfweight()
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
     itsNormalizer->gatherImages( /*dopsf*/true, /*doresidual*/false, /*density*/ false );
     rstat=true;
@@ -134,7 +134,7 @@ bool synthesisnormalizer::gatherpsfweight()
 
 bool synthesisnormalizer::gatherresidual()
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
     itsNormalizer->gatherImages( /*dopsf*/false, /*doresidual*/true, /*density*/ false );
     rstat=true;
@@ -146,7 +146,7 @@ bool synthesisnormalizer::gatherresidual()
 
   bool synthesisnormalizer::dividepsfbyweight()
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
 	itsNormalizer->dividePSFByWeight( );
 	rstat=true;
@@ -158,7 +158,7 @@ bool synthesisnormalizer::gatherresidual()
 
   bool synthesisnormalizer::divideweightbysumwt()
   {
-    Bool rstat(false);
+    bool rstat(false);
     try {
       itsNormalizer->divideWeightBySumWt();
       rstat = true;
@@ -170,7 +170,7 @@ bool synthesisnormalizer::gatherresidual()
   }
 
 bool synthesisnormalizer::makepsfbeamset() {
-  Bool rstat(false);
+  bool rstat(false);
   try {
     itsNormalizer->makePSFBeamset();
     rstat = true;
@@ -182,7 +182,7 @@ bool synthesisnormalizer::makepsfbeamset() {
 
   bool synthesisnormalizer::normalizeprimarybeam()
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
 	itsNormalizer->normalizePrimaryBeam( );
 	rstat=true;
@@ -194,7 +194,7 @@ bool synthesisnormalizer::makepsfbeamset() {
 
   bool synthesisnormalizer::divideresidualbyweight(bool singledish)
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
     if (singledish) {
         itsNormalizer->divideResidualByWeightSD();
@@ -210,7 +210,7 @@ bool synthesisnormalizer::makepsfbeamset() {
 
   bool synthesisnormalizer::dividemodelbyweight()
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
 	itsNormalizer->divideModelByWeight( );
 	rstat=true;
@@ -221,7 +221,7 @@ bool synthesisnormalizer::makepsfbeamset() {
 }
   bool synthesisnormalizer::multiplymodelbyweight()
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
 	itsNormalizer->multiplyModelByWeight( );
 	rstat=true;
@@ -246,7 +246,7 @@ bool synthesisnormalizer::scattermodel()
 bool
 synthesisnormalizer::done()
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   try 
     {

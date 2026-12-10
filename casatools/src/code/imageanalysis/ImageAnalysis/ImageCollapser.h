@@ -55,15 +55,15 @@ public:
         const casacore::String& aggString, SPCIIT image,
         const casacore::Record *const regionRec,
         const casacore::String& maskInp, const casacore::IPosition& axes,
-        casacore::Bool invertAxesSelection,
-        const casacore::String& outname, casacore::Bool overwrite
+        bool invertAxesSelection,
+        const casacore::String& outname, bool overwrite
     );
 
     ImageCollapser(
         const SPCIIT image,
-		const casacore::IPosition& axes, casacore::Bool invertAxesSelection,
+		const casacore::IPosition& axes, bool invertAxesSelection,
         const ImageCollapserData::AggregateType aggregateType,
-		const casacore::String& outname, casacore::Bool overwrite
+		const casacore::String& outname, bool overwrite
     );
     // </group>
 
@@ -83,10 +83,10 @@ protected:
 		return std::vector<casacore::Coordinate::Type>();
     }
 
-	casacore::Bool _supportsMultipleRegions() const {return true;}
+	bool _supportsMultipleRegions() const {return true;}
 
 private:
-	casacore::Bool _invertAxesSelection;
+	bool _invertAxesSelection;
 	casacore::IPosition _axes;
     ImageCollapserData::AggregateType _aggType;
 
@@ -116,8 +116,8 @@ private:
     void _doHighPerf(SPCIIT image, casacore::TempImage<T>& outImage) const;
 
     // returns true if miscellaneous info was copied
-    Bool _doMultipleBeams(
-        TempImage<T>& tmpIm, SPCIIT subImage, Bool hasDir,
+    bool _doMultipleBeams(
+        TempImage<T>& tmpIm, SPCIIT subImage, bool hasDir,
         const CoordinateSystem& outCoords
     ) const;
 

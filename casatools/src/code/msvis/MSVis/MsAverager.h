@@ -123,48 +123,48 @@ public:
 
    void reset(casacore::MS*, OutputMode = MsAverager::TableMS);
    void getMS(casacore::MS& ms);
-   void getXY(casacore::Vector<casacore::Double>& x, casacore::Vector<casacore::Double>& y, 
-              casacore::Vector<casacore::Int>& f, casacore::Int pol);
-   void getMap(casacore::Matrix<casacore::Int>& rowMap, casacore::Matrix<casacore::Int>& chanMap);
+   void getXY(casacore::Vector<double>& x, casacore::Vector<double>& y, 
+              casacore::Vector<int>& f, int pol);
+   void getMap(casacore::Matrix<int>& rowMap, casacore::Matrix<int>& chanMap);
     
    //average engine and its status 
    void setAverager(
-              const casacore::Matrix<casacore::Int>& chanList,
-              const casacore::Matrix<casacore::Int>& baselines,
-              casacore::Double aveTime, casacore::Int aveChan,
+              const casacore::Matrix<int>& chanList,
+              const casacore::Matrix<int>& baselines,
+              double aveTime, int aveChan,
               const casacore::String& column = "DATA",
               const casacore::String& aveMode = "VECTOR",
-              const casacore::Bool& aveFlag = false,
-              const casacore::Bool& aveScan = false,
-              const casacore::Bool& aveBline = false,
-              const casacore::Bool& aveArray = false,
-              const casacore::Bool& aveVelo = false,
+              const bool& aveFlag = false,
+              const bool& aveScan = false,
+              const bool& aveBline = false,
+              const bool& aveArray = false,
+              const bool& aveVelo = false,
               const casacore::String& restfreq = "",
               const casacore::String& frame = "",
               const casacore::String& doppler = "");
-   casacore::Bool ok() {return aveOK;}
-   casacore::Int outputFormat() {return outputMode;}
+   bool ok() {return aveOK;}
+   int outputFormat() {return outputMode;}
 
    void showColumnNames();
-   casacore::Bool isDataColumn(const casacore::String& colNmae);
-   casacore::Bool hasColumn(const casacore::String& colName);
-   static casacore::Int baselineRow(const casacore::Int& nAnt, const casacore::Int& a, const casacore::Int& b); 
-   casacore::Int baselineRow(const casacore::Int& a = -1, const casacore::Int& b = -1); 
+   bool isDataColumn(const casacore::String& colNmae);
+   bool hasColumn(const casacore::String& colName);
+   static int baselineRow(const int& nAnt, const int& a, const int& b); 
+   int baselineRow(const int& a = -1, const int& b = -1); 
 
-   void putAveBuffer(casacore::Double bufTime, casacore::Int bufField, casacore::Int bufScan,
-                     casacore::Int bufArray, VisBuffer& p, casacore::Int nTime);
-   void initAveBuffer(casacore::Double bufTime, VisBuffer& p, casacore::Int nAnt, casacore::Int nChan);
-   void putAveTable(casacore::Double bufTime, casacore::Int bufField, casacore::Int bufScan,
-                    casacore::Int bufArray, casacore::Int bufSpw, VisBuffer& p, casacore::Int nTime, 
-                    casacore::Double timeShift);
-   void showVisRow(casacore::Cube<casacore::Complex>& vc, casacore::Int row);
-   void showMsRow(casacore::MSMainColumns* msc, casacore::Int row);
-   void showAveMap(casacore::Matrix<casacore::Int>& rmap, casacore::Matrix<casacore::Int>& cmap);
+   void putAveBuffer(double bufTime, int bufField, int bufScan,
+                     int bufArray, VisBuffer& p, int nTime);
+   void initAveBuffer(double bufTime, VisBuffer& p, int nAnt, int nChan);
+   void putAveTable(double bufTime, int bufField, int bufScan,
+                    int bufArray, int bufSpw, VisBuffer& p, int nTime, 
+                    double timeShift);
+   void showVisRow(casacore::Cube<casacore::Complex>& vc, int row);
+   void showMsRow(casacore::MSMainColumns* msc, int row);
+   void showAveMap(casacore::Matrix<int>& rmap, casacore::Matrix<int>& cmap);
 
    const static casacore::String DataColumn[4];
-   casacore::Int npol() {return nAvePol;}
-   casacore::Int nchan() {return nAveChan;}
-   casacore::Int nAnt() {return nAntenna;}
+   int npol() {return nAvePol;}
+   int nchan() {return nAveChan;}
+   int nAnt() {return nAntenna;}
 
 private:
    //to be averaged
@@ -176,7 +176,7 @@ private:
 
    //averaged, store as MS
    casacore::MS aMS;
-   casacore::Int msRow;
+   int msRow;
    casacore::MSMainColumns *msc;
    //casacore::MSColumns *msc;
    
@@ -190,40 +190,40 @@ private:
    //selected channels for each piece for spw expression
    //each row contains [spwid, start, end, stride]
    //may contains multiple rows of same spwid
-   casacore::Matrix<casacore::Int> chanList;
+   casacore::Matrix<int> chanList;
 
    casacore::Vector<SAS> spw;
 
    //map between averaged and original 
-   casacore::Matrix<casacore::Int> aveChanMap;
+   casacore::Matrix<int> aveChanMap;
    //casacore::Matrix<casacore::Double> aveTimeMap;
-   casacore::Matrix<casacore::Int> aveRowMap;
+   casacore::Matrix<int> aveRowMap;
 
    //averaging requirements
    casacore::String aveMode;
-   casacore::Double aveTime;
-   casacore::Int aveChan;
-   casacore::Bool aveFlag;
-   casacore::Bool crossScans;
-   casacore::Bool crossBlines;
-   casacore::Bool crossArrays;
-   casacore::Bool crossSpws;
-   casacore::Bool aveVel;
-   casacore::Bool sorryVel;
-   casacore::Matrix<casacore::Int> baselines;
+   double aveTime;
+   int aveChan;
+   bool aveFlag;
+   bool crossScans;
+   bool crossBlines;
+   bool crossArrays;
+   bool crossSpws;
+   bool aveVel;
+   bool sorryVel;
+   casacore::Matrix<int> baselines;
 
    //size of the averaged
-   casacore::Int nAveChan;
-   casacore::Int nAveTime;
-   casacore::Int nAveRow;
-   casacore::Int nAvePol;
-   casacore::Int nAntenna;
+   int nAveChan;
+   int nAveTime;
+   int nAveRow;
+   int nAvePol;
+   int nAntenna;
 
    casacore::String restfreq;
    casacore::String frame;
    casacore::String doppler;
 
-   casacore::Bool aveOK;
+   bool aveOK;
 
    //utility
    static const casacore::String clname;

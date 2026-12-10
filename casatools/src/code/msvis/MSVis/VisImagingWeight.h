@@ -83,23 +83,23 @@ class ROVisibilityIterator;
      //If multiField=true, the weight density calcution is done on a per field basis, 
      //else it is all fields combined
      VisImagingWeight(ROVisibilityIterator& vi, const casacore::String& rmode, const casacore::Quantity& noise,
-                               const casacore::Double robust, const casacore::Int nx, const casacore::Int ny,
+                               const double robust, const int nx, const int ny,
                                const casacore::Quantity& cellx, const casacore::Quantity& celly,
-		      const casacore::Int uBox, const casacore::Int vBox, const casacore::Bool multiField=false);
+		      const int uBox, const int vBox, const bool multiField=false);
      //Constructor for uniform style weighting when the weight density is calculated 
      //elsewhere
-     VisImagingWeight(ROVisibilityIterator& vi, casacore::Block<std::shared_ptr<casacore::TempLattice<casacore::Float> > >& grids, const casacore::String& rmode, const casacore::Quantity& noise,
-                                     const casacore::Double robust, const casacore::Quantity& cellx, const casacore::Quantity& celly,
-		      const casacore::Bool multiField=false) ;
+     VisImagingWeight(ROVisibilityIterator& vi, casacore::Block<std::shared_ptr<casacore::TempLattice<float> > >& grids, const casacore::String& rmode, const casacore::Quantity& noise,
+                                     const double robust, const casacore::Quantity& cellx, const casacore::Quantity& celly,
+		      const bool multiField=false) ;
      //VisibilityIterator2 version of the above....
      // Note the VisibilityIterator can be readonly...thus recommended if you can
      // as that will prevent unnecessary locks
      VisImagingWeight(vi::VisibilityIterator2& vi, const casacore::String& rmode, const casacore::Quantity& noise,
-                               const casacore::Double robust, const casacore::Int nx, const casacore::Int ny,
+                               const double robust, const int nx, const int ny,
                                const casacore::Quantity& cellx, const casacore::Quantity& celly,
-		      const casacore::Int uBox, const casacore::Int vBox, const casacore::Bool multiField=false);
+		      const int uBox, const int vBox, const bool multiField=false);
      ///Construct uniform weight density from save grid on an image
-     VisImagingWeight(casacore::ImageInterface<casacore::Float>& densityImages) ;
+     VisImagingWeight(casacore::ImageInterface<float>& densityImages) ;
      virtual ~VisImagingWeight();
 
 
@@ -108,17 +108,17 @@ class ROVisibilityIterator;
 
      //you have to make sure the imageinterface passed has the shape of gwt
      //on the first 2 axex and last axis
-     virtual void toImageInterface(casacore::ImageInterface<casacore::Float>& im);
+     virtual void toImageInterface(casacore::ImageInterface<float>& im);
      // casacore::Function to calculate the  uniform style weights, include Brigg's for example
      // imagingWeight should be sized by (nchan, row) already
      // The fieldid and msid parameters must correspond to what VisBuffer  or VisIter fieldId() and msId() returns
-     virtual void weightUniform(casacore::Matrix<casacore::Float>& imagingWeight, const casacore::Matrix<casacore::Bool>& flag, const casacore::Matrix<casacore::Double>& uvw,
-                                const casacore::Vector<casacore::Double>& frequency, const casacore::Matrix<casacore::Float>& weight, const casacore::Int msid, const casacore::Int fieldid ) const;
+     virtual void weightUniform(casacore::Matrix<float>& imagingWeight, const casacore::Matrix<bool>& flag, const casacore::Matrix<double>& uvw,
+                                const casacore::Vector<double>& frequency, const casacore::Matrix<float>& weight, const int msid, const int fieldid ) const;
 
      //Natural weighting scheme
      //imagingWeight should be sized by (nchan, row) already
-     virtual void weightNatural(casacore::Matrix<casacore::Float>& imagingWeight, const casacore::Matrix<casacore::Bool>& flag,
-                                const casacore::Matrix<casacore::Float>& weight) const;
+     virtual void weightNatural(casacore::Matrix<float>& imagingWeight, const casacore::Matrix<bool>& flag,
+                                const casacore::Matrix<float>& weight) const;
 
    /*  unused version?
      //weight as casacore::Matrix version
@@ -128,9 +128,9 @@ class ROVisibilityIterator;
    */
      //Radial weighting
      //imagingWeight should be sized by (nchan, row) already
-     virtual void weightRadial(casacore::Matrix<casacore::Float>& imagingWeight, const casacore::Matrix<casacore::Bool>& flag,
-                               const casacore::Matrix<casacore::Double>& uvw, const casacore::Vector<casacore::Double>& frequency,
-                               const casacore::Matrix<casacore::Float>& weight) const;
+     virtual void weightRadial(casacore::Matrix<float>& imagingWeight, const casacore::Matrix<bool>& flag,
+                               const casacore::Matrix<double>& uvw, const casacore::Vector<double>& frequency,
+                               const casacore::Matrix<float>& weight) const;
 
      //Get the type of weighting this object is on..will return one of "natural", "uniform", "radial"
      virtual casacore::String getType() const;
@@ -140,44 +140,44 @@ class ROVisibilityIterator;
 			    const casacore::Quantity& bmin, const casacore::Quantity& bpa);
 
      //returns if uv filtering is set
-     virtual casacore::Bool doFilter() const;
+     virtual bool doFilter() const;
 
      //do uvfiltering...to be called after imaging weight is calculated
-     virtual void filter(casacore::Matrix<casacore::Float>& imWeight, const casacore::Matrix<casacore::Bool>& flag, 
-			 const casacore::Matrix<casacore::Double>& uvw,
-			 const casacore::Vector<casacore::Double>& frequency, const casacore::Matrix<casacore::Float>& weight) const;
+     virtual void filter(casacore::Matrix<float>& imWeight, const casacore::Matrix<bool>& flag, 
+			 const casacore::Matrix<double>& uvw,
+			 const casacore::Vector<double>& frequency, const casacore::Matrix<float>& weight) const;
 
      // This is to  get/set uniform style weight density...e.g if the caller wants to
      // add densities from different pieces of data distributed via different 
      // VisibilityIterators
-     virtual casacore::Bool getWeightDensity (casacore::Block<casacore::Matrix<casacore::Float> >& density);
-     virtual void setWeightDensity(const casacore::Block<casacore::Matrix<casacore::Float> >& density);
+     virtual bool getWeightDensity (casacore::Block<casacore::Matrix<float> >& density);
+     virtual void setWeightDensity(const casacore::Block<casacore::Matrix<float> >& density);
 
      // Form corr-indep weight by averaging parallel-hand weights
-     static void unPolChanWeight(casacore::Matrix<casacore::Float>& chanRowWt, const casacore::Cube<casacore::Float>& corrChanRowWt);
+     static void unPolChanWeight(casacore::Matrix<float>& chanRowWt, const casacore::Cube<float>& corrChanRowWt);
 
-     casacore::Vector<casacore::Int> shapeOfdensityGrid();
+     casacore::Vector<int> shapeOfdensityGrid();
      
     private:
-     void cube2Matrix(const casacore::Cube<casacore::Bool>& fcube, casacore::Matrix<casacore::Bool>& fMat);
+     void cube2Matrix(const casacore::Cube<bool>& fcube, casacore::Matrix<bool>& fMat);
 
-     std::map<casacore::String, casacore::Int> multiFieldMap_p;
-     casacore::Block<std::shared_ptr<casacore::TempLattice<casacore::Float> > > gwt_p;
-     mutable casacore::Matrix<casacore::Float>  a_gwt_p;
+     std::map<casacore::String, int> multiFieldMap_p;
+     casacore::Block<std::shared_ptr<casacore::TempLattice<float> > > gwt_p;
+     mutable casacore::Matrix<float>  a_gwt_p;
      casacore::String wgtType_p;
-     casacore::Float uscale_p, vscale_p;
-     casacore::Vector<casacore::Float> f2_p, d2_p;
-     casacore::Int uorigin_p, vorigin_p;
-     casacore::Int nx_p, ny_p;
-     casacore::Bool doFilter_p;
-     casacore::Double cospa_p;
-     casacore::Double sinpa_p;
-     casacore::Double rbmaj_p;
-     casacore::Double rbmin_p;
-     casacore::Double robust_p;
+     float uscale_p, vscale_p;
+     casacore::Vector<float> f2_p, d2_p;
+     int uorigin_p, vorigin_p;
+     int nx_p, ny_p;
+     bool doFilter_p;
+     double cospa_p;
+     double sinpa_p;
+     double rbmaj_p;
+     double rbmin_p;
+     double robust_p;
      casacore::String rmode_p;
      casacore::Quantity noise_p;
-     mutable casacore::Int activeFieldIndex_p;
+     mutable int activeFieldIndex_p;
 
 
  };

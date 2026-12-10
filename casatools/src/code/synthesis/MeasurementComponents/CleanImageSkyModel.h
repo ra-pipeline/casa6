@@ -98,24 +98,24 @@ public:
   CleanImageSkyModel(const CleanImageSkyModel& sm);
 
   // Has a mask for model?
-  casacore::Bool hasMask(casacore::Int model=0);
+  bool hasMask(int model=0);
 
   // Add a componentlist
-  virtual casacore::Bool add(ComponentList& compList);
+  virtual bool add(ComponentList& compList);
 
   // Add an image. maxNumXfr is the maximum Number of transfer functions
   // that we might want to associate with this image.
-  virtual casacore::Int add(casacore::ImageInterface<casacore::Float>& image, const casacore::Int maxNumXfr=100);
+  virtual int add(casacore::ImageInterface<float>& image, const int maxNumXfr=100);
   
   // Add an mask  
-  virtual casacore::Bool addMask(casacore::Int image, casacore::ImageInterface<casacore::Float>& mask);
+  virtual bool addMask(int image, casacore::ImageInterface<float>& mask);
 
   // Has a flux mask?
-  casacore::Bool hasFluxMask(casacore::Int model=0);
+  bool hasFluxMask(int model=0);
 
-  virtual casacore::Bool addFluxMask(casacore::Int image, casacore::ImageInterface<casacore::Float>& fluxMask);
+  virtual bool addFluxMask(int image, casacore::ImageInterface<float>& fluxMask);
   
-  casacore::ImageInterface<casacore::Float>& fluxMask(casacore::Int model=0);
+  casacore::ImageInterface<float>& fluxMask(int model=0);
 
   // Destructor
   virtual ~CleanImageSkyModel();
@@ -125,22 +125,22 @@ public:
 
   // Return masks
   // <group>
-  casacore::ImageInterface<casacore::Float>& mask(casacore::Int model=0);
+  casacore::ImageInterface<float>& mask(int model=0);
   // </group>
   //set to search for peak in I^2+Q^2+U^2+V^2 domain or each stokes plane seperately
   //Ignored for hogbom and msclean for now
-  virtual void setJointStokesClean(casacore::Bool joint=true);
+  virtual void setJointStokesClean(bool joint=true);
 
 
    // Return the maximum absolute value from residual images per field
-  virtual casacore::Float maxField(casacore::Vector<casacore::Float>& imagemax, casacore::Vector<casacore::Float>& imagemin);
+  virtual float maxField(casacore::Vector<float>& imagemax, casacore::Vector<float>& imagemin);
 
 
 protected:
 
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > mask_p;
-  casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * > fluxmask_p;
-  casacore::Bool doPolJoint_p;
+  casacore::PtrBlock<casacore::ImageInterface<float> * > mask_p;
+  casacore::PtrBlock<casacore::ImageInterface<float> * > fluxmask_p;
+  bool doPolJoint_p;
 
 };
 

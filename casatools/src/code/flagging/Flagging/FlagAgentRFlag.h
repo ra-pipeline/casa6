@@ -64,7 +64,7 @@ class FlagAgentRFlag : public FlagAgentBase {
 
 public:
 
-	FlagAgentRFlag(FlagDataHandler *dh, casacore::Record config, casacore::Bool writePrivateFlagCube = false, casacore::Bool flag = true);
+	FlagAgentRFlag(FlagDataHandler *dh, casacore::Record config, bool writePrivateFlagCube = false, bool flag = true);
 	~FlagAgentRFlag();
 
 protected:
@@ -73,7 +73,7 @@ protected:
 	void setAgentParameters(casacore::Record config);
 
 	// Compute flags for a given (time,freq) map
-	bool computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer, VisMapper &visibilities,FlagMapper &flags,casacore::Int antenna1,casacore::Int antenna2,std::vector<casacore::uInt> &rows);
+	bool computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer, VisMapper &visibilities,FlagMapper &flags,int antenna1,int antenna2,std::vector<unsigned int> &rows);
 
 	// Extract automatically computed thresholds to use them in the next pass
 	void passIntermediate(const vi::VisBuffer2 &visBuffer);
@@ -82,48 +82,48 @@ protected:
 	void passFinal(const vi::VisBuffer2 &visBuffer);
 
 	// Convenience function to get simple averages
-	casacore::Double mean(std::vector<casacore::Double> &data,std::vector<casacore::Double> &counts);
+	double mean(std::vector<double> &data,std::vector<double> &counts);
 
 	// Convenience function to compute median
-	casacore::Double median(std::vector<casacore::Double> &data);
+	double median(std::vector<double> &data);
 
 	//
-	void noiseVsRef(std::vector<casacore::Double> &data, casacore::Double ref);
+	void noiseVsRef(std::vector<double> &data, double ref);
 
 	// Convenience function to get simple averages
-	casacore::Double computeThreshold(std::vector<casacore::Double> &data, std::vector<casacore::Double> &dataSquared, std::vector<casacore::Double> &counts);
+	double computeThreshold(std::vector<double> &data, std::vector<double> &dataSquared, std::vector<double> &counts);
 
 	// casacore::Function to be called for each timestep/channel
-	void computeAntennaPairFlagsCore(std::pair<casacore::Int,casacore::Int> spw_field,
-										casacore::Double noise,
-										casacore::Double scutoff,
-										casacore::uInt timeStart,
-										casacore::uInt timeStop,
-										casacore::uInt centralTime,
+	void computeAntennaPairFlagsCore(std::pair<int,int> spw_field,
+										double noise,
+										double scutoff,
+										unsigned int timeStart,
+										unsigned int timeStop,
+										unsigned int centralTime,
 										VisMapper &visibilities,
 										FlagMapper &flags);
 
-	void robustMean(	casacore::uInt timestep_i,
-						casacore::uInt pol_k,
-						casacore::uInt nChannels,
-						casacore::Double &AverageReal,
-						casacore::Double &AverageImag,
-						casacore::Double &StdReal,
-						casacore::Double &StdImag,
-						casacore::Double &SumWeightReal,
-						casacore::Double &SumWeightImag,
+	void robustMean(	unsigned int timestep_i,
+						unsigned int pol_k,
+						unsigned int nChannels,
+						double &AverageReal,
+						double &AverageImag,
+						double &StdReal,
+						double &StdImag,
+						double &SumWeightReal,
+						double &SumWeightImag,
 						VisMapper &visibilities,
 						FlagMapper &flags);
 
-	void simpleMedian(	casacore::uInt timestep_i,
-						casacore::uInt pol_k,
-						casacore::uInt nChannels,
-						casacore::Double &AverageReal,
-						casacore::Double &AverageImag,
-						casacore::Double &StdReal,
-						casacore::Double &StdImag,
-						casacore::Double &SumWeightReal,
-						casacore::Double &SumWeightImag,
+	void simpleMedian(	unsigned int timestep_i,
+						unsigned int pol_k,
+						unsigned int nChannels,
+						double &AverageReal,
+						double &AverageImag,
+						double &StdReal,
+						double &StdImag,
+						double &SumWeightReal,
+						double &SumWeightImag,
 						VisMapper &visibilities,
 						FlagMapper &flags);
 
@@ -131,61 +131,61 @@ protected:
 	FlagReport getReport();
 
 	// casacore::Function to return histograms
-	FlagReport getReportCore(	map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::Double> > &data,
-								map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::Double> > &dataSquared,
-								map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::Double> > &counts,
-								map< std::pair<casacore::Int,casacore::Int>,casacore::Double > &threshold,
+	FlagReport getReportCore(	map< std::pair<int,int>,std::vector<double> > &data,
+								map< std::pair<int,int>,std::vector<double> > &dataSquared,
+								map< std::pair<int,int>,std::vector<double> > &counts,
+								map< std::pair<int,int>,double > &threshold,
 								FlagReport &totalReport,
 								std::string label,
-								casacore::Double scale);
+								double scale);
 
 	// Dedicated method to generate threshold values
-	void generateThresholds(	map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::Double> > &data,
-								map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::Double> > &dataSquared,
-								map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::Double> > &counts,
-								map< std::pair<casacore::Int,casacore::Int>,casacore::Double > &threshold,
+	void generateThresholds(	map< std::pair<int,int>,std::vector<double> > &data,
+								map< std::pair<int,int>,std::vector<double> > &dataSquared,
+								map< std::pair<int,int>,std::vector<double> > &counts,
+								map< std::pair<int,int>,double > &threshold,
 								std::string label);
 
 private:
 
 	// General parameters
-	casacore::Bool doflag_p;
-	casacore::Bool doplot_p;
-	casacore::uInt nTimeSteps_p;
+	bool doflag_p;
+	bool doplot_p;
+	unsigned int nTimeSteps_p;
 	// flagdata task param timedevscale
-	casacore::Double noiseScale_p;
+	double noiseScale_p;
 	// flagdata task param freqdevscale
-	casacore::Double scutoffScale_p;
+	double scutoffScale_p;
 
 	// Spectral Robust fit
-	casacore::uInt nIterationsRobust_p;
-	std::vector<casacore::Double> thresholdRobust_p;
-	casacore::Double spectralmin_p;
-	casacore::Double spectralmax_p;
-	casacore::uInt optype_p;
-	void (casa::FlagAgentRFlag::*spectralAnalysis_p)(casacore::uInt,casacore::uInt,casacore::uInt,casacore::Double&,casacore::Double&,casacore::Double&,casacore::Double&,casacore::Double&,casacore::Double&,VisMapper&,FlagMapper&);
+	unsigned int nIterationsRobust_p;
+	std::vector<double> thresholdRobust_p;
+	double spectralmin_p;
+	double spectralmax_p;
+	unsigned int optype_p;
+	void (casa::FlagAgentRFlag::*spectralAnalysis_p)(unsigned int,unsigned int,unsigned int,double&,double&,double&,double&,double&,double&,VisMapper&,FlagMapper&);
 
 	// Store frequency to be used in Reports
-	map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::Double> > field_spw_frequency_p;
-	map< std::pair<casacore::Int,casacore::Int>,casacore::Double > field_spw_frequencies_p;
+	map< std::pair<int,int>,std::vector<double> > field_spw_frequency_p;
+	map< std::pair<int,int>,double > field_spw_frequencies_p;
 
 	// casacore::Time-direction analysis
-	casacore::Double noise_p;
+	double noise_p;
 	// holds the timedev thresholds for every field-SPW pair
-	map< std::pair<casacore::Int,casacore::Int>,casacore::Double > field_spw_noise_map_p;
-	map< std::pair<casacore::Int,casacore::Int>,casacore::Bool > user_field_spw_noise_map_p;
-	map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::Double> > field_spw_noise_histogram_sum_p;
-	map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::Double> > field_spw_noise_histogram_sum_squares_p;
-	map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::Double> > field_spw_noise_histogram_counts_p;
+	map< std::pair<int,int>,double > field_spw_noise_map_p;
+	map< std::pair<int,int>,bool > user_field_spw_noise_map_p;
+	map< std::pair<int,int>,std::vector<double> > field_spw_noise_histogram_sum_p;
+	map< std::pair<int,int>,std::vector<double> > field_spw_noise_histogram_sum_squares_p;
+	map< std::pair<int,int>,std::vector<double> > field_spw_noise_histogram_counts_p;
 
 	// Spectral analysis
-	casacore::Double scutoff_p;
+	double scutoff_p;
 	// holds the freqdev thresholds for every field-SPW pair
-	map< std::pair<casacore::Int,casacore::Int>,casacore::Double > field_spw_scutoff_map_p;
-	map< std::pair<casacore::Int,casacore::Int>,casacore::Bool > user_field_spw_scutoff_map_p;
-	map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::Double> > field_spw_scutoff_histogram_sum_p;
-	map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::Double> > field_spw_scutoff_histogram_sum_squares_p;
-	map< std::pair<casacore::Int,casacore::Int>,std::vector<casacore::Double> > field_spw_scutoff_histogram_counts_p;
+	map< std::pair<int,int>,double > field_spw_scutoff_map_p;
+	map< std::pair<int,int>,bool > user_field_spw_scutoff_map_p;
+	map< std::pair<int,int>,std::vector<double> > field_spw_scutoff_histogram_sum_p;
+	map< std::pair<int,int>,std::vector<double> > field_spw_scutoff_histogram_sum_squares_p;
+	map< std::pair<int,int>,std::vector<double> > field_spw_scutoff_histogram_counts_p;
 };
 
 

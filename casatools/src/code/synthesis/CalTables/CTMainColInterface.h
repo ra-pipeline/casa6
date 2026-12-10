@@ -56,13 +56,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void init(const casacore::Table& ctAsTable)
     {casacore::MSSelectableMainColumn::init(ctAsTable);ct_p = NewCalTable(ctAsTable); ctCols_p=new ROCTMainColumns(ct_p);}
 
-    virtual const casacore::ArrayColumn<casacore::Bool>& flag() {return ctCols_p->flag();}
+    virtual const casacore::ArrayColumn<bool>& flag() {return ctCols_p->flag();}
 
-      virtual casacore::Bool flagRow(casacore::rownr_t i) {return allTrue(ctCols_p->flag()(i));}
+      virtual bool flagRow(casacore::rownr_t i) {return allTrue(ctCols_p->flag()(i));}
     
     // For now, return timeEPQuant() even for exposureQuant.
-    virtual const casacore::ROScalarQuantColumn<casacore::Double>& exposureQuant() {return ctCols_p->timeEPQuant();};
-    virtual const casacore::ROScalarQuantColumn<casacore::Double>& timeQuant()     {return ctCols_p->timeQuant();}
+    virtual const casacore::ROScalarQuantColumn<double>& exposureQuant() {return ctCols_p->timeEPQuant();};
+    virtual const casacore::ROScalarQuantColumn<double>& timeQuant()     {return ctCols_p->timeQuant();}
 
     // This is not an MS
     virtual const casacore::MeasurementSet *asMS(){return NULL;};

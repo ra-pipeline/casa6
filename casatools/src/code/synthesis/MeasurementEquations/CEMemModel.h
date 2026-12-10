@@ -143,7 +143,7 @@ class CEMemProgress;
 //   <li> We need to implement soft Masking
 // </todo>
 
-class CEMemModel: public LinearModel< casacore::Lattice<casacore::Float> > 
+class CEMemModel: public LinearModel< casacore::Lattice<float> > 
 {
 
   // Any new entropies derived from Entropy must sign the friend list:
@@ -156,37 +156,37 @@ public:
 
   // Construct the CEMemModel object and initialise the model.
   CEMemModel(Entropy &ent, 
-	     casacore::Lattice<casacore::Float> & model,
-	     casacore::uInt nIntegrations = 10,
-	     casacore::Float sigma = 0.001,
-	     casacore::Float targetFlux = 1.0,
-	     casacore::Bool useFluxConstraint = false,
-	     casacore::Bool initializeModel = true,
-	     casacore::Bool imagePlane = false);
+	     casacore::Lattice<float> & model,
+	     unsigned int nIntegrations = 10,
+	     float sigma = 0.001,
+	     float targetFlux = 1.0,
+	     bool useFluxConstraint = false,
+	     bool initializeModel = true,
+	     bool imagePlane = false);
 
   // Construct the CEMemModel object, initialise the model and Prior images.
   CEMemModel(Entropy &ent, 
-	     casacore::Lattice<casacore::Float> & model,
-	     casacore::Lattice<casacore::Float> & prior,
-	     casacore::uInt nIntegrations = 10,
-	     casacore::Float sigma = 0.001,
-	     casacore::Float targetFlux = 1.0,
-	     casacore::Bool useFluxConstraint = false,
-	     casacore::Bool initializeModel = true,
-	     casacore::Bool imagePlane = false);
+	     casacore::Lattice<float> & model,
+	     casacore::Lattice<float> & prior,
+	     unsigned int nIntegrations = 10,
+	     float sigma = 0.001,
+	     float targetFlux = 1.0,
+	     bool useFluxConstraint = false,
+	     bool initializeModel = true,
+	     bool imagePlane = false);
 
   // Construct the CEMemModel object, initialise the model, Prior,
   // and mask images.
   CEMemModel(Entropy &ent, 
-	     casacore::Lattice<casacore::Float> & model, 
-	     casacore::Lattice<casacore::Float> & prior,
-	     casacore::Lattice<casacore::Float> & mask,
-	     casacore::uInt nIntegrations = 10,
-	     casacore::Float sigma = 0.001,
-	     casacore::Float targetFlux = 1.0,
-	     casacore::Bool useFluxConstraint = false,
-	     casacore::Bool initializeModel = true,
-	     casacore::Bool imagePlane = false);
+	     casacore::Lattice<float> & model, 
+	     casacore::Lattice<float> & prior,
+	     casacore::Lattice<float> & mask,
+	     unsigned int nIntegrations = 10,
+	     float sigma = 0.001,
+	     float targetFlux = 1.0,
+	     bool useFluxConstraint = false,
+	     bool initializeModel = true,
+	     bool imagePlane = false);
 
 
   // destructor
@@ -203,7 +203,7 @@ public:
 
   //  This needs to be "ResidualEquation", using LatConvEquation as
   //  polymorphism is broken
-  casacore::Bool solve(ResidualEquation<casacore::Lattice<casacore::Float> >  & eqn);
+  bool solve(ResidualEquation<casacore::Lattice<float> >  & eqn);
 
   // Set and get various state images and classes
   // <group>
@@ -212,23 +212,23 @@ public:
   void getEntropy(Entropy &myEntropy ) {myEntropy = *itsEntropy_ptr;}
 
   // set or get the Model image
-  casacore::Lattice<casacore::Float>& getModel() const 
+  casacore::Lattice<float>& getModel() const 
     { return (*(itsModel_ptr->clone())); }
-  void setModel(const casacore::Lattice<casacore::Float> & model)
+  void setModel(const casacore::Lattice<float> & model)
     { itsModel_ptr = model.clone(); }
 
   // set or get the Prior image
-  casacore::Lattice<casacore::Float>& getPrior() const 
+  casacore::Lattice<float>& getPrior() const 
     { return (*(itsPrior_ptr->clone())); }
-  void setPrior(casacore::Lattice<casacore::Float> & prior);
+  void setPrior(casacore::Lattice<float> & prior);
 
   // set or get the Mask image
-  casacore::Lattice<casacore::Float>& getMask() const 
+  casacore::Lattice<float>& getMask() const 
     { return (*(itsMask_ptr->clone())); }
-  void setMask(casacore::Lattice<casacore::Float> & mask);
+  void setMask(casacore::Lattice<float> & mask);
 
   // get the Residual image
-  casacore::Lattice<casacore::Float>& getResidual() const 
+  casacore::Lattice<float>& getResidual() const 
     { return (*(itsResidual_ptr->clone())); }
 
   // </group>
@@ -236,34 +236,34 @@ public:
 
   // set and get alpha and beta
   // <group>
-  casacore::Float getAlpha() const { return itsAlpha; }
-  casacore::Float getBeta() const { return itsBeta; }
-  void setAlpha(casacore::Float alpha) {itsAlpha = alpha; }
-  void setBeta(casacore::Float beta) {itsBeta = beta; }
+  float getAlpha() const { return itsAlpha; }
+  float getBeta() const { return itsBeta; }
+  void setAlpha(float alpha) {itsAlpha = alpha; }
+  void setBeta(float beta) {itsBeta = beta; }
   // </group>
 
   // Set various controlling parameters
   // (The most popular controlling parameters are 
   // set in the constructor)
   // <group>
-  casacore::Float getTolerance() {return itsTolerance; }
-  void  setTolerance(casacore::Float x) { itsTolerance = x; }
-  casacore::Float getQ() {return itsQ; }
-  void  setQ(casacore::Float x) { itsQ= x; }
-  casacore::Float getGain() {return itsGain; }
-  void  setGain(casacore::Float x) { itsGain = x; }
-  casacore::Float getMaxNormGrad() {return itsMaxNormGrad; }
-  void  setMaxNormGrad(casacore::Float x) { itsMaxNormGrad = x; }
-  casacore::Int getInitialNumberIterations() {return itsFirstIteration; }
-  void  setInitialNumberIterations(casacore::Int x) { itsFirstIteration = x; }
+  float getTolerance() {return itsTolerance; }
+  void  setTolerance(float x) { itsTolerance = x; }
+  float getQ() {return itsQ; }
+  void  setQ(float x) { itsQ= x; }
+  float getGain() {return itsGain; }
+  void  setGain(float x) { itsGain = x; }
+  float getMaxNormGrad() {return itsMaxNormGrad; }
+  void  setMaxNormGrad(float x) { itsMaxNormGrad = x; }
+  int getInitialNumberIterations() {return itsFirstIteration; }
+  void  setInitialNumberIterations(int x) { itsFirstIteration = x; }
   // </group>
 
   // The convergence can also be in terms of the maximum residual
   // (ie, for use in stopping in a major cycle).
-  void setThreshold (const casacore::Float x ) { itsThreshold0 = x; }
+  void setThreshold (const float x ) { itsThreshold0 = x; }
   // Thresh doubles in iter iterations
-  void setThresholdSpeedup (const casacore::Float iter) {itsThresholdSpeedup = iter; }
-  casacore::Float getThreshold();
+  void setThresholdSpeedup (const float iter) {itsThresholdSpeedup = iter; }
+  float getThreshold();
 
   // Set/get the progress display 
   // <group>
@@ -272,12 +272,12 @@ public:
   // </group>
 
   // return the number of iterations completed
-  casacore::Int numberIterations () { return itsIteration; }
+  int numberIterations () { return itsIteration; }
 
   // if this MEMModel is constructed in a MF loop, we may need to
   // increment the flux by the last iterations flux
-  void setCycleFlux(casacore::Float x) { itsCycleFlux = x; }
-  casacore::Float getCycleFlux() { return itsCycleFlux; }
+  void setCycleFlux(float x) { itsCycleFlux = x; }
+  float getCycleFlux() { return itsCycleFlux; }
 
 protected:
 
@@ -287,7 +287,7 @@ protected:
 
   // apply mask to a lattice; returns true if mask is available, 
   // false if not
-  casacore::Bool applyMask( casacore::Lattice<casacore::Float> & lat );
+  bool applyMask( casacore::Lattice<float> & lat );
 
   // Helper functions that interface with Entropy routines
   // Access to the entropy should be through this interface; the
@@ -308,7 +308,7 @@ protected:
 
   void relaxMin() { itsRequiredModelMin = itsEntropy_ptr->relaxMin(); }
 
-  casacore::Bool testConvergence() { return itsEntropy_ptr->testConvergence(); }
+  bool testConvergence() { return itsEntropy_ptr->testConvergence(); }
 
   // </group>
 
@@ -320,7 +320,7 @@ protected:
   void letEntropyDie() { itsEntropy_ptr = 0; }
 
   // initialize itsStep and itsResidual and other stuff
-  casacore::Bool initStuff();
+  bool initStuff();
 
 
   // controls how to change Alpha and Beta
@@ -338,14 +338,14 @@ protected:
   // Generic utility functions
   // <group>
   // check that a single image is onf plausible shape
-  casacore::Bool checkImage(const casacore::Lattice<casacore::Float> *);
+  bool checkImage(const casacore::Lattice<float> *);
   // check that the lattices and the underlying tile sizes are consistent
-  casacore::Bool checkImages(const casacore::Lattice<casacore::Float> *one, const casacore::Lattice<casacore::Float> *other);
+  bool checkImages(const casacore::Lattice<float> *one, const casacore::Lattice<float> *other);
   // check that all is well in Denmark:
   //     ensure all images are the same size,
   //     ensure we have an entropy,
   //     ensure state variables have reasonable values
-  casacore::Bool ok();
+  bool ok();
   // </group>
   
 
@@ -358,91 +358,91 @@ protected:
 
   // take one step: clipped addition of
   // wt1*itsModel + wt2*itsStep
-  void takeStep(casacore::Float wt1, casacore::Float wt2);
+  void takeStep(float wt1, float wt2);
 
   // Calculate the flux, itsModMin, and itsModMax
-  casacore::Float formFlux();
+  float formFlux();
   // </group>
 
   // Determine if the peak residual is less than the getThreshold()
-  casacore::Bool testConvergenceThreshold();
+  bool testConvergenceThreshold();
 
   // ------------Private Member casacore::Data---------------------
   // functional form of the entropy
   Entropy  *itsEntropy_ptr;   
 
   // form of the Residual method
-  ResidualEquation< casacore::Lattice<casacore::Float> > * itsResidualEquation_ptr;
+  ResidualEquation< casacore::Lattice<float> > * itsResidualEquation_ptr;
 
   // Images:
-  casacore::Lattice<casacore::Float> * itsModel_ptr;
-  casacore::Lattice<casacore::Float> * itsPrior_ptr;
-  casacore::Lattice<casacore::Float> * itsMask_ptr;
+  casacore::Lattice<float> * itsModel_ptr;
+  casacore::Lattice<float> * itsPrior_ptr;
+  casacore::Lattice<float> * itsMask_ptr;
   // Our OWN internal temp images; delete these upon destruction
-  casacore::Lattice<casacore::Float> * itsStep_ptr;
-  casacore::Lattice<casacore::Float> * itsResidual_ptr;
+  casacore::Lattice<float> * itsStep_ptr;
+  casacore::Lattice<float> * itsResidual_ptr;
 
 
   // Controlling parameters
   // <group>
-  casacore::Bool itsInitializeModel;
-  casacore::uInt itsNumberIterations;
-  casacore::Bool  itsDoInit;
-  casacore::Float itsSigma;
-  casacore::Float itsTargetFlux;  
-  casacore::Float itsDefaultLevel;
-  casacore::Float itsTargetChisq;
+  bool itsInitializeModel;
+  unsigned int itsNumberIterations;
+  bool  itsDoInit;
+  float itsSigma;
+  float itsTargetFlux;  
+  float itsDefaultLevel;
+  float itsTargetChisq;
   // tolerance for convergence
-  casacore::Float itsTolerance;	
+  float itsTolerance;	
   // N points per beam
-  casacore::Float itsQ;		
+  float itsQ;		
   // gain for adding step image
-  casacore::Float itsGain;	
-  casacore::Float itsMaxNormGrad;
+  float itsGain;	
+  float itsMaxNormGrad;
   // constrain flux or not?
-  casacore::Bool  itsUseFluxConstraint;  
+  bool  itsUseFluxConstraint;  
   // is this an image plane problem (like Single Dish or Optical?)
-  casacore::Bool  itsDoImagePlane;
-  casacore::Float itsThreshold0;
-  casacore::Float itsThresholdSpeedup;
-  casacore::Float itsCycleFlux; // flux from previous cycles
+  bool  itsDoImagePlane;
+  float itsThreshold0;
+  float itsThresholdSpeedup;
+  float itsCycleFlux; // flux from previous cycles
   // </group>
 
   // State variables
   // <group>  
-  casacore::Float itsAlpha;
-  casacore::Float itsBeta;
-  casacore::Float itsNormGrad;
-  casacore::Float itsFlux;
-  casacore::Float itsTotalFlux;      // itsCycleFlux + itsFlux
-  casacore::Float itsChisq;
+  float itsAlpha;
+  float itsBeta;
+  float itsNormGrad;
+  float itsFlux;
+  float itsTotalFlux;      // itsCycleFlux + itsFlux
+  float itsChisq;
   // sqrt( chi^2/target_chi^2 )
-  casacore::Float itsFit;	       
+  float itsFit;	       
   // sqrt( chi^2/ Npixels )
-  casacore::Float itsAFit;       
+  float itsAFit;       
   // numerical value of entropy
-  casacore::Float itsEntropy;    
+  float itsEntropy;    
   // Model is constrained to be >= itsNewMin
-  casacore::Float itsRequiredModelMin; 
+  float itsRequiredModelMin; 
   // maximum pixel value in model
-  casacore::Float itsModelMax;   
+  float itsModelMax;   
   // minimum pixel value n model
-  casacore::Float itsModelMin;   
-  casacore::Float itsLength;
-  casacore::Double itsGradDotStep0;
-  casacore::Double itsGradDotStep1;
-  casacore::uInt   itsIteration;
-  casacore::uInt   itsFirstIteration;
+  float itsModelMin;   
+  float itsLength;
+  double itsGradDotStep0;
+  double itsGradDotStep1;
+  unsigned int   itsIteration;
+  unsigned int   itsFirstIteration;
   // matrix of gradient dot products
-  casacore::Matrix<casacore::Double> itsGDG;  
-  casacore::Float itsCurrentPeakResidual;
+  casacore::Matrix<double> itsGDG;  
+  float itsCurrentPeakResidual;
   // </group>
-  casacore::Float itsNumberPixels;
+  float itsNumberPixels;
 
 
   // Accesories
   // <group>  
-  casacore::Bool itsChoose;
+  bool itsChoose;
   casacore::LogIO itsLog;
   // </group>  
 

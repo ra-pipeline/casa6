@@ -111,19 +111,19 @@ public:
     	const casacore::String& regionName, const casacore::String& box,
     	const casacore::String& chans,
     	const CasacRegionManager::StokesControl& stokesControl,
-    	const casacore::Bool& allowMultipleBoxes,
+    	const bool& allowMultipleBoxes,
     	const std::vector<casacore::Coordinate::Type> *const &requiredCoordinateTypes,
-    	casacore::Bool verbose=true
+    	bool verbose=true
     );
 
     // Get the number of channels that have been selected. The process() method must
     // be called prior to calling this method or an exception is thrown.
-    casacore::uInt nSelectedChannels() const;
+    unsigned int nSelectedChannels() const;
 
 private:
     casacore::LogIO *_log;
-    casacore::Bool _processHasRun;
-    casacore::uInt _nSelectedChannels;
+    bool _processHasRun;
+    unsigned int _nSelectedChannels;
 
     template<class T> void _process(
     	casacore::Record& regionRecord, casacore::String& diagnostics,
@@ -132,8 +132,8 @@ private:
     	const casacore::Record *const &regionPtr,
     	const casacore::String& regionName, const casacore::String& box,
     	const casacore::String& chans, const CasacRegionManager::StokesControl& stokesControl,
-        const casacore::Bool& allowMultipleBoxes,
-    	const std::vector<casacore::Coordinate::Type> *const &requiredCoordinateTypes, casacore::Bool verbose
+        const bool& allowMultipleBoxes,
+    	const std::vector<casacore::Coordinate::Type> *const &requiredCoordinateTypes, bool verbose
     );
 
     // set region given a pointer to a region record.
@@ -150,7 +150,7 @@ private:
     	const casacore::Record& region, const casacore::CoordinateSystem& csys
     ) const;
 
-    casacore::String _pairsToString(const std::vector<casacore::uInt>& pairs) const;
+    casacore::String _pairsToString(const std::vector<unsigned int>& pairs) const;
 
 };
 }

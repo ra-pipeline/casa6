@@ -64,27 +64,27 @@ public:
   RFATimeMedian  ( RFChunkStats &ch,const casacore::RecordInterface &parm );
   virtual ~RFATimeMedian ();
 
-  virtual casacore::Bool newChunk (casacore::Int &maxmem);
+  virtual bool newChunk (int &maxmem);
   virtual void endChunk ();
   virtual void startData (bool verbose);
-  virtual IterMode iterTime (casacore::uInt itime);
-  virtual IterMode iterRow  (casacore::uInt irow);
+  virtual IterMode iterTime (unsigned int itime);
+  virtual IterMode iterRow  (unsigned int irow);
   virtual IterMode endData  ();
   virtual casacore::String getDesc ();
   static const casacore::RecordInterface & getDefaults ();
 
 protected:
-  casacore::uInt itime;  
-  casacore::MedianSlider & slider (casacore::uInt ich,casacore::uInt ifr);
+  unsigned int itime;  
+  casacore::MedianSlider & slider (unsigned int ich,unsigned int ifr);
 
   FlagCubeIterator flag_iter;
   
-  casacore::uInt halfwin;
+  unsigned int halfwin;
   casacore::MedianSlider *msl;
   
 };
 
-inline casacore::MedianSlider & RFATimeMedian::slider (casacore::uInt ich,casacore::uInt ifr)
+inline casacore::MedianSlider & RFATimeMedian::slider (unsigned int ich,unsigned int ifr)
 {
   return msl[ ifr*num(CHAN) + ich ];
 }
@@ -122,13 +122,13 @@ public:
   RFAFreqMedian  ( RFChunkStats &ch,const casacore::RecordInterface &parm );
   virtual ~RFAFreqMedian () {};
 
-  virtual casacore::Bool newChunk (casacore::Int &maxmem);
-  virtual RFA::IterMode iterRow (casacore::uInt irow);
+  virtual bool newChunk (int &maxmem);
+  virtual RFA::IterMode iterRow (unsigned int irow);
   virtual casacore::String getDesc ();
   static const casacore::RecordInterface & getDefaults ();
 
 protected:
-  casacore::uInt halfwin;
+  unsigned int halfwin;
 
 };
 

@@ -79,14 +79,14 @@ namespace casa {
 
 ComponentImager::ComponentImager(
 	const SPIIF image, const Record *const &region, const String& mask
-) : ImageTask<Float>(image, region, mask, "", false),
+) : ImageTask<float>(image, region, mask, "", false),
 	_image(image) {
 	_construct();
 }
 
 ComponentImager::~ComponentImager() {}
 
-void ComponentImager::modify(Bool verbose) {
+void ComponentImager::modify(bool verbose) {
 	*this->_getLog() << LogOrigin(getClass(), __func__);
 	int nelem = _list.nelements();
 	Vector<SkyComponent> mod(nelem);
@@ -95,14 +95,14 @@ void ComponentImager::modify(Bool verbose) {
 	}
 	const auto n = mod.size();
 	ThrowIf(n == 0, "There are no components in the model componentlist");
-	auto subImage = SubImageFactory<Float>::createSubImageRW(
+	auto subImage = SubImageFactory<float>::createSubImageRW(
 		*_image, *this->_getRegion(), this->_getMask(),
 		(verbose ? this->_getLog().get() : nullptr),
         AxesSpecifier(), this->_getStretch()
 	);
 	// Allow for subtraction/addition
 	ComponentList cl;
-	for (uInt i = 0; i < n; ++i) {
+	for (unsigned int i = 0; i < n; ++i) {
 		SkyComponent sky = mod(i);
 		if (_subtract) {
 			sky.flux().scaleValue(-1.0);
@@ -110,10 +110,10 @@ void ComponentImager::modify(Bool verbose) {
 		cl.add(sky);
 	}
     ComponentListImage cli(
-        cl, subImage->coordinates(), subImage->shape(), False
+        cl, subImage->coordinates(), subImage->shape(), false
     );
-    Lattice<Float>* x = &cli;
-    LatticeExpr<Float> expr;
+    Lattice<float>* x = &cli;
+    LatticeExpr<float> expr;
 	const auto& imageUnitName = subImage->units().getName();
 	static const Unit solidAngleUnit("arcsec.arcsec");
 	if (casacore::StringContains(imageUnitName, "pixel")) {
@@ -131,8 +131,8 @@ void ComponentImager::modify(Bool verbose) {
 	    else if (imageInfo.hasMultipleBeams()) {
 	        auto nchan = imageInfo.nChannels();
 	        auto nstokes = imageInfo.nStokes();
-	        auto freqAxis = csys.spectralAxisNumber(False);
-	        auto stokesAxis = csys.polarizationAxisNumber(False);
+	        auto freqAxis = csys.spectralAxisNumber(false);
+	        auto stokesAxis = csys.polarizationAxisNumber(false);
 	        auto n = subImage->ndim();
 	        IPosition latShape(n, 1);
 	        auto hasFreq = freqAxis >= 0;
@@ -143,13 +143,13 @@ void ComponentImager::modify(Bool verbose) {
 	        if (hasStokes) {
 	            latShape[stokesAxis] = nstokes;
 	        }
-	        ArrayLattice<Float> beamAreas(latShape);
+	        ArrayLattice<float> beamAreas(latShape);
 	        IPosition pos(n, 0);
-	        for (uInt c=0; c<nchan; ++c) {
+	        for (unsigned int c=0; c<nchan; ++c) {
 	            if (hasFreq) {
 	                pos[freqAxis] = c;
 	            }
-	            for (uInt s=0; s<nstokes; ++s) {
+	            for (unsigned int s=0; s<nstokes; ++s) {
 	                if (hasStokes) {
 	                    pos[stokesAxis] = s;
 	                }
@@ -174,7 +174,7 @@ void ComponentImager::modify(Bool verbose) {
     *subImage += *x;
 }
 
-void ComponentImager::project(ImageInterface<Float>& image, const ComponentList& list) {
+void ComponentImager::project(ImageInterface<float>& image, const ComponentList& list) {
 	const auto& coords = image.coordinates();
 	const auto imageShape = image.shape();
 	LogIO os(LogOrigin("ComponentImager", __func__));
@@ -191,9 +191,9 @@ void ComponentImager::project(ImageInterface<Float>& image, const ComponentList&
 	ThrowIf(
 		! coords.hasDirectionCoordinate(), "Image does not have a direction coordinate"
 	);
-	uInt longAxis, latAxis;
+	unsigned int longAxis, latAxis;
 	{
-		const Vector<Int> dirAxes = coords.directionAxesNumbers();
+		const Vector<int> dirAxes = coords.directionAxesNumbers();
 		longAxis = dirAxes(0);
 		latAxis = dirAxes(1);
 	}
@@ -208,7 +208,7 @@ void ComponentImager::project(ImageInterface<Float>& image, const ComponentList&
 
 	MVAngle pixelLatSize, pixelLongSize;
 	{
-		const Vector<Double> inc = dirCoord.increment();
+		const Vector<double> inc = dirCoord.increment();
 		pixelLongSize = MVAngle(abs(inc[0]));
 		pixelLatSize = MVAngle(abs(inc[1]));
 		;
@@ -217,12 +217,12 @@ void ComponentImager::project(ImageInterface<Float>& image, const ComponentList&
 	// Check if there is a Stokes Axes and if so which polarizations. Otherwise
 	// only grid the I polarisation.
 	// because the code that puts pixel values needs at least one stokes for this to work.
-	uInt nStokes = 1;
+	unsigned int nStokes = 1;
 	if (coords.hasPolarizationCoordinate()) {
 		StokesCoordinate stCoord = coords.stokesCoordinate();
-		Vector<Int> types = stCoord.stokes();
+		Vector<int> types = stCoord.stokes();
 		nStokes = types.nelements();
-		for (uInt p = 0; p < nStokes; p++) {
+		for (unsigned int p = 0; p < nStokes; p++) {
 			Stokes::StokesTypes type = Stokes::type(types[p]);
 			ThrowIf(
 				type != Stokes::I && type != Stokes::Q
@@ -237,12 +237,12 @@ void ComponentImager::project(ImageInterface<Float>& image, const ComponentList&
 	// same as the reference frequency of the first component in the list.
 
 	MeasRef<MFrequency> freqRef;
-	uInt nFreqs = 1;
-	Int freqAxis = -1;
+	unsigned int nFreqs = 1;
+	int freqAxis = -1;
 	Vector<MVFrequency> freqValues(nFreqs);
 	if (coords.hasSpectralAxis()) {
 		freqAxis = coords.spectralAxisNumber(false);
-		nFreqs = (uInt)imageShape[freqAxis];
+		nFreqs = (unsigned int)imageShape[freqAxis];
 		freqValues.resize(nFreqs);
 		SpectralCoordinate specCoord = coords.spectralCoordinate();
 		specCoord.setWorldAxisUnits(Vector<String>(1, "Hz"));
@@ -258,8 +258,8 @@ void ComponentImager::project(ImageInterface<Float>& image, const ComponentList&
 		specCoord.getReferenceConversion(specConv,  epochConv, posConv, dirConv);
 		MeasFrame measFrame(epochConv, posConv, dirConv);
 		freqRef = MeasRef<MFrequency>(specConv, measFrame);
-		Double thisFreq;
-		for (uInt f = 0; f < nFreqs; f++) {
+		double thisFreq;
+		for (unsigned int f = 0; f < nFreqs; f++) {
 			// Includes any frame conversion
 			ThrowIf (
 				!specCoord.toWorld(thisFreq, f),
@@ -353,7 +353,7 @@ void ComponentImager::project(ImageInterface<Float>& image, const ComponentList&
 	// succeeded.  The mask==F on output if the coordinate conversion
 	// fails (usually means a pixel is outside of the valid CoordinateSystem)
 	//
-	Bool doMask = false;
+	bool doMask = false;
 	if (image.isMasked() && image.hasPixelMask()) {
 		if (image.pixelMask().isWritable()) {
 			doMask = true;
@@ -367,7 +367,7 @@ void ComponentImager::project(ImageInterface<Float>& image, const ComponentList&
 	auto myList = &list;
 	const auto naxis = imageShape.nelements();
 	IPosition pixelPosition(naxis, 0);
-	Int polAxis = coords.polarizationAxisNumber(false);
+	int polAxis = coords.polarizationAxisNumber(false);
 	auto modifiedList = _doPoints(
 		image, list, longAxis, latAxis, fluxUnits, dirRef,
 		pixelLatSize, pixelLongSize, freqValues, freqRef,
@@ -392,20 +392,20 @@ void ComponentImager::project(ImageInterface<Float>& image, const ComponentList&
 	auto pixelShape = imageShape;
 	pixelShape(longAxis) = pixelShape(latAxis) = 1;
 	LatticeStepper pixelStepper(imageShape, pixelShape, LatticeStepper::RESIZE);
-	LatticeIterator<Float> chunkIter(image, chunkShape);
-	const uInt nDirs = chunkShape(longAxis) * chunkShape(latAxis);
-	Cube<Double> pixelVals(4, nDirs, nFreqs);
+	LatticeIterator<float> chunkIter(image, chunkShape);
+	const unsigned int nDirs = chunkShape(longAxis) * chunkShape(latAxis);
+	Cube<double> pixelVals(4, nDirs, nFreqs);
 	Vector<MVDirection> dirVals(nDirs);
-	Vector<Bool> coordIsGood(nDirs);
-	Vector<Double> pixelDir(2);
-	uInt d;
+	Vector<bool> coordIsGood(nDirs);
+	Vector<double> pixelDir(2);
+	unsigned int d;
 
 	auto doSample = myList->nelements() > 0;
-	Lattice<Bool>* pixelMaskPtr = 0;
+	Lattice<bool>* pixelMaskPtr = 0;
 	if (doMask) {
 		pixelMaskPtr = &image.pixelMask();
 	}
-	std::unique_ptr<Array<Bool> > maskPtr;
+	std::unique_ptr<Array<bool> > maskPtr;
 	for (chunkIter.reset(); !chunkIter.atEnd(); chunkIter++) {
 		// Iterate through sky plane of cursor and do coordinate conversions
 
@@ -445,7 +445,7 @@ void ComponentImager::project(ImageInterface<Float>& image, const ComponentList&
 		// Get input mask values if available
 		if (doMask) {
 			maskPtr.reset(
-				new Array<Bool>(
+				new Array<bool>(
 					image.getMaskSlice(chunkIter.position(),
 					chunkIter.cursorShape(), false)
 				)
@@ -459,11 +459,11 @@ void ComponentImager::project(ImageInterface<Float>& image, const ComponentList&
 			pixelPosition(longAxis) = 0;
 			while (pixelPosition[longAxis] < chunkShape[longAxis]) {
 				if (coordIsGood[d]) {
-					for (uInt f = 0; f < nFreqs; f++) {
+					for (unsigned int f = 0; f < nFreqs; f++) {
 						if (freqAxis >= 0) {
 							pixelPosition(freqAxis) = f;
 						}
-						for (uInt s = 0; s < nStokes; s++) {
+						for (unsigned int s = 0; s < nStokes; s++) {
 							if (polAxis >= 0) {
 								pixelPosition(polAxis) = s;
 							}
@@ -490,24 +490,24 @@ void ComponentImager::project(ImageInterface<Float>& image, const ComponentList&
 }
 
 std::unique_ptr<ComponentList> ComponentImager::_doPoints(
-	ImageInterface<Float>& image, const ComponentList& list,
+	ImageInterface<float>& image, const ComponentList& list,
 	int longAxis, int latAxis, const Unit& fluxUnits,
 	const MeasRef<MDirection>& dirRef, const MVAngle& pixelLatSize,
 	const MVAngle& pixelLongSize, const Vector<MVFrequency>& freqValues,
-	const MeasRef<MFrequency>& freqRef, Int freqAxis, Int polAxis, uInt nStokes
+	const MeasRef<MFrequency>& freqRef, int freqAxis, int polAxis, unsigned int nStokes
 ) {
 	// deal with point sources separately
-	vector<Int> pointSourceIdx;
+	vector<int> pointSourceIdx;
 	auto n = list.nelements();
-	Vector<Double> pixel;
+	Vector<double> pixel;
 	MVDirection imageWorld;
 	auto nFreqs = freqValues.size();
-	Cube<Double> values(4, 1, nFreqs);
+	Cube<double> values(4, 1, nFreqs);
 	IPosition pixelPosition(image.ndim(), 0);
 	const auto& dirCoord = image.coordinates().directionCoordinate();
 	const auto imageShape = image.shape();
 	std::unique_ptr<ComponentList> modifiedList;
-	for (uInt i=0; i<n; ++i) {
+	for (unsigned int i=0; i<n; ++i) {
 		if (list.getShape(i)->type() == ComponentType::POINT) {
 			auto dir = list.getRefDirection(i);
 			dirCoord.toPixel(pixel, dir);
@@ -518,7 +518,7 @@ std::unique_ptr<ComponentList> ComponentImager::_doPoints(
 			dirCoord.toWorld(imageWorld, pixel);
 			const auto& point = list.component(i);
 			values = 0;
-			Bool foundPixel = false;
+			bool foundPixel = false;
 			if (
 				pixelPosition[longAxis] >= 0 && pixelPosition[latAxis] >= 0
 				&& pixelPosition[longAxis] < imageShape[longAxis]
@@ -566,11 +566,11 @@ std::unique_ptr<ComponentList> ComponentImager::_doPoints(
 			}
 			if (foundPixel) {
 				pointSourceIdx.push_back(i);
-				for (uInt f = 0; f < nFreqs; f++) {
+				for (unsigned int f = 0; f < nFreqs; f++) {
 					if (freqAxis >= 0) {
 						pixelPosition[freqAxis] = f;
 					}
-					for (uInt s = 0; s < nStokes; s++) {
+					for (unsigned int s = 0; s < nStokes; s++) {
 						if (polAxis >= 0) {
 							pixelPosition[polAxis] = s;
 						}
@@ -582,7 +582,7 @@ std::unique_ptr<ComponentList> ComponentImager::_doPoints(
 	}
 	if (! pointSourceIdx.empty()) {
 		modifiedList.reset(new ComponentList(list));
-		modifiedList->remove(Vector<Int>(pointSourceIdx));
+		modifiedList->remove(Vector<int>(pointSourceIdx));
 	}
 	return modifiedList;
 }

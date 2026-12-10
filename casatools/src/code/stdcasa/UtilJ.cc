@@ -78,8 +78,8 @@ format (const char * formatString, ...)
 }*/
 
 
-Bool
-getEnv (const String & name, const Bool & defaultValue)
+bool
+getEnv (const String & name, const bool & defaultValue)
 {
 	char * value = getenv (name.c_str());
 
@@ -89,7 +89,7 @@ getEnv (const String & name, const Bool & defaultValue)
 	else{
 		String stringValue = value;
 		casacore::ToLowerCaseInPlace(stringValue);
-		Bool truthValue = true;
+		bool truthValue = true;
 
 		if (stringValue == "false" ||
 			stringValue == "f" ||
@@ -103,8 +103,8 @@ getEnv (const String & name, const Bool & defaultValue)
 	}
 }
 
-Int
-getEnv (const String & name, const Int & defaultValue)
+int
+getEnv (const String & name, const int & defaultValue)
 {
 	char * value = getenv (name.c_str());
 
@@ -157,7 +157,7 @@ getTimestamp ()
 	return buffer2;
 }
 
-Bool
+bool
 isEnvDefined (const String & name)
 {
 	char * value = getenv (name.c_str());
@@ -183,7 +183,7 @@ printBacktrace (ostream & os, const String & prefix)
 }
 
 AipsError
-repackageAipsError (AipsError & error, const String & message, const String & file, Int line, const String & func)
+repackageAipsError (AipsError & error, const String & message, const String & file, int line, const String & func)
 {
     std::ostringstream os;
 
@@ -194,9 +194,9 @@ repackageAipsError (AipsError & error, const String & message, const String & fi
 }
 
 long
-round (Double d)
+round (double d)
 {
-    Double sign = (d < 0) ? -1.0 : 1.0;
+    double sign = (d < 0) ? -1.0 : 1.0;
 
     d += 0.5 * sign;
 
@@ -207,7 +207,7 @@ round (Double d)
 
 
 void
-sleepMs (Int milliseconds)
+sleepMs (int milliseconds)
 {
     struct timespec t, tRemaining;
     t.tv_sec = milliseconds / 1000;
@@ -219,7 +219,7 @@ sleepMs (Int milliseconds)
     // the remainder of one interation becomes the wait value proper on the
     // next iteration.
 
-    Bool done;
+    bool done;
     do {
         done = nanosleep (& t, & tRemaining) == 0 || errno != EINTR;
         t = tRemaining;
@@ -228,15 +228,15 @@ sleepMs (Int milliseconds)
 }
 
 vector<String>
-split (const String & string, const String & splitter, Bool ignoreConsecutiveSplitters)
+split (const String & string, const String & splitter, bool ignoreConsecutiveSplitters)
 {
     vector<String> result;
 
-    Int start = 0;
+    int start = 0;
 
     while (true){
 
-        Int matchStart = string.find (splitter, start);
+        int matchStart = string.find (splitter, start);
 
         if (matchStart == (int) String::npos){
 
@@ -277,7 +277,7 @@ toStdError (const String & m, const String & prefix)
 
 
 void
-throwIf (bool condition, const String & message, const String & file, Int line, const String & func)
+throwIf (bool condition, const String & message, const String & file, int line, const String & func)
 {
 
 	// If the condition is met then throw an AipsError
@@ -295,7 +295,7 @@ throwIf (bool condition, const String & message, const String & file, Int line, 
 }
 
 void
-throwIfError (int errorCode, const String & prefix, const String & file, Int line, const String & func)
+throwIfError (int errorCode, const String & prefix, const String & file, int line, const String & func)
 {
 	// If the provided error code is not equal to success (0) then
 	// throw an AipsError using the provided suffix and then details
@@ -342,15 +342,15 @@ DeltaThreadTimes::operator+= (const DeltaThreadTimes & other)
 
 String
 DeltaThreadTimes::formatAverage (const String & floatFormat,
-                           Double scale,
+                           double scale,
                            const String & units) const // to convert to ms
 {
     String realFormat = casacore::FormatString ("(el=%s,cp=%s,%%4.1f%%%%) %s",
                                         floatFormat.c_str(), floatFormat.c_str(), units.c_str());
-    Int n = n_p != 0 ? n_p : 1;
-    Double c = cpu_p / n * scale;
-    Double e = elapsed_p / n * scale;
-    Double p = c / e * 100;
+    int n = n_p != 0 ? n_p : 1;
+    double c = cpu_p / n * scale;
+    double e = elapsed_p / n * scale;
+    double p = c / e * 100;
 
     String result = casacore::FormatString (realFormat.c_str(), e, c, p);
 
@@ -359,7 +359,7 @@ DeltaThreadTimes::formatAverage (const String & floatFormat,
 
 String
 DeltaThreadTimes::formatStats (const String & floatFormat,
-                         Double scale,
+                         double scale,
                          const String & units) const  // to convert to ms
 {
     String realFormat = casacore::FormatString ("(el=%s {%s-%s,%s}, cp=%s {%s-%s,%s}, %%4.1f%%%%) %s",
@@ -372,12 +372,12 @@ DeltaThreadTimes::formatStats (const String & floatFormat,
                                          floatFormat.c_str(),
                                          floatFormat.c_str(),
                                          units.c_str());
-    Int n = n_p != 0 ? n_p : 1;
-    Double c = cpu_p / n * scale;
-    Double cS = sqrt (cpuSsq_p / n_p - c * c);
-    Double e = elapsed_p / n * scale;
-    Double eS = sqrt (elapsedSsq_p / n_p - e * e);
-    Double p = c / e * 100;
+    int n = n_p != 0 ? n_p : 1;
+    double c = cpu_p / n * scale;
+    double cS = sqrt (cpuSsq_p / n_p - c * c);
+    double e = elapsed_p / n * scale;
+    double eS = sqrt (elapsedSsq_p / n_p - e * e);
+    double p = c / e * 100;
 
     String result = casacore::FormatString (realFormat.c_str(), e, elapsedMin_p, elapsedMax_p, eS,
                                     c, cpuMin_p, cpuMax_p, cS, p);
@@ -385,7 +385,7 @@ DeltaThreadTimes::formatStats (const String & floatFormat,
     return result;
 }
 
-AipsErrorTrace::AipsErrorTrace ( const String &msg, const String &filename, uInt lineNumber,
+AipsErrorTrace::AipsErrorTrace ( const String &msg, const String &filename, unsigned int lineNumber,
                                  Category c)
 : AipsError (msg, filename, lineNumber, c)
 {
@@ -454,7 +454,7 @@ MemoryStatistics::update ()
 
 IoStatistics::IoStatistics ()
 {
-    Int pid = getpid();
+    int pid = getpid();
     std::ostringstream os;
 
     statFile_p = casacore::FormatString ("/proc/%d/io", pid);
@@ -488,7 +488,7 @@ IoStatistics::operator+ (const IoStatistics & other) const
 }
 
 IoStatistics
-IoStatistics::operator* (Double f) const
+IoStatistics::operator* (double f) const
 {
     IoStatistics result;
 
@@ -548,25 +548,25 @@ IoStatistics::capture ()
     is.close();
 }
 
-Double
+double
 IoStatistics::getBytesRead () const
 {
     return nBytesRead_p;
 }
 
-Double
+double
 IoStatistics::getBytesWritten () const
 {
     return nBytesWritten_p;
 }
 
-Double
+double
 IoStatistics::getNReads () const
 {
     return nReads_p;
 }
 
-Double
+double
 IoStatistics::getNWrites () const
 {
     return nWrites_p;

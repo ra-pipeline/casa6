@@ -49,7 +49,7 @@ inline void FiltrateVector(Vector<T> const &feed,
     filtrate.reference(feed);
   } else {
     filtrate.resize(ntrue(is_filtrate));
-    Int k = 0;
+    int k = 0;
     for (size_t i = 0; i < feed.nelements(); ++i) {
       if (is_filtrate[i]) {
         filtrate[k] = feed[i];
@@ -95,7 +95,7 @@ inline void FiltrateArray(Array<T> const &feed, Vector<bool> const &is_filtrate,
   // filter_flag: true --> filtrate, false --> residue
   ssize_t const num_filtrates = ntrue(is_filtrate);
   IPosition shape = feed.shape();
-  uInt const ndim = feed.ndim();
+  unsigned int const ndim = feed.ndim();
   if (num_filtrates == shape[ndim - 1]) {
     filtrate.resize();
     filtrate.reference(feed);
@@ -105,8 +105,8 @@ inline void FiltrateArray(Array<T> const &feed, Vector<bool> const &is_filtrate,
     AlwaysAssert((size_t )feed.shape()[ndim - 1] == is_filtrate.nelements(),
         AipsError);
     IPosition iter_axis(1, ndim - 1);
-    ArrayIterator<T> from_iter(feed, iter_axis, False);
-    ArrayIterator<T> to_iter(filtrate, iter_axis, False);
+    ArrayIterator<T> from_iter(feed, iter_axis, false);
+    ArrayIterator<T> to_iter(filtrate, iter_axis, false);
     for (size_t i = 0; i < is_filtrate.nelements(); ++i) {
       if (is_filtrate[i]) {
         to_iter.array() = from_iter.array();
@@ -193,7 +193,7 @@ void FiltrationTVI<Filter>::next() {
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::originChunks(Bool forceRewind) {
+void FiltrationTVI<Filter>::originChunks(bool forceRewind) {
   TransformingVi2::originChunks(forceRewind);
 
   // sync
@@ -233,15 +233,15 @@ void FiltrationTVI<Filter>::getRowIds(Vector<rownr_t> &rowids) const {
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::antenna1(Vector<Int> &ant1) const {
-  Vector<Int> org;
+void FiltrationTVI<Filter>::antenna1(Vector<int> &ant1) const {
+  Vector<int> org;
   getVii()->antenna1(org);
   ::FiltrateVector(org, is_filtrate_p, ant1);
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::antenna2(Vector<Int> &ant2) const {
-  Vector<Int> org;
+void FiltrationTVI<Filter>::antenna2(Vector<int> &ant2) const {
+  Vector<int> org;
   getVii()->antenna2(org);
   ::FiltrateVector(org, is_filtrate_p, ant2);
 }
@@ -254,85 +254,85 @@ void FiltrationTVI<Filter>::exposure(Vector<double> &expo) const {
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::feed1(Vector<Int> &fd1) const {
-  Vector<Int> org;
+void FiltrationTVI<Filter>::feed1(Vector<int> &fd1) const {
+  Vector<int> org;
   getVii()->feed1(org);
   ::FiltrateVector(org, is_filtrate_p, fd1);
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::feed2(Vector<Int> &fd2) const {
-  Vector<Int> org;
+void FiltrationTVI<Filter>::feed2(Vector<int> &fd2) const {
+  Vector<int> org;
   getVii()->feed2(org);
   ::FiltrateVector(org, is_filtrate_p, fd2);
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::fieldIds(Vector<Int> &fld) const {
-  Vector<Int> org;
+void FiltrationTVI<Filter>::fieldIds(Vector<int> &fld) const {
+  Vector<int> org;
   getVii()->fieldIds(org);
   ::FiltrateVector(org, is_filtrate_p, fld);
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::arrayIds(Vector<Int> &arr) const {
-  Vector<Int> org;
+void FiltrationTVI<Filter>::arrayIds(Vector<int> &arr) const {
+  Vector<int> org;
   getVii()->arrayIds(org);
   ::FiltrateVector(org, is_filtrate_p, arr);
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::flag(Cube<Bool> &flags) const {
-  Cube<Bool> org;
+void FiltrationTVI<Filter>::flag(Cube<bool> &flags) const {
+  Cube<bool> org;
   getVii()->flag(org);
   ::FiltrateArray(org, is_filtrate_p, flags);
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::flag(Matrix<Bool> &flags) const {
-  Matrix<Bool> org;
+void FiltrationTVI<Filter>::flag(Matrix<bool> &flags) const {
+  Matrix<bool> org;
   getVii()->flag(org);
   ::FiltrateArray(org, is_filtrate_p, flags);
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::flagCategory(Array<Bool> &flagCategories) const {
-  Array<Bool> org;
+void FiltrationTVI<Filter>::flagCategory(Array<bool> &flagCategories) const {
+  Array<bool> org;
   getVii()->flagCategory(org);
   ::FiltrateArray(org, is_filtrate_p, flagCategories);
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::flagRow(Vector<Bool> &rowflags) const {
-  Vector<Bool> org;
+void FiltrationTVI<Filter>::flagRow(Vector<bool> &rowflags) const {
+  Vector<bool> org;
   getVii()->flagRow(org);
   ::FiltrateVector(org, is_filtrate_p, rowflags);
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::observationId(Vector<Int> &obsids) const {
-  Vector<Int> org;
+void FiltrationTVI<Filter>::observationId(Vector<int> &obsids) const {
+  Vector<int> org;
   getVii()->observationId(org);
   ::FiltrateVector(org, is_filtrate_p, obsids);
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::processorId(Vector<Int> &procids) const {
-  Vector<Int> org;
+void FiltrationTVI<Filter>::processorId(Vector<int> &procids) const {
+  Vector<int> org;
   getVii()->processorId(org);
   ::FiltrateVector(org, is_filtrate_p, procids);
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::scan(Vector<Int> &scans) const {
-  Vector<Int> org;
+void FiltrationTVI<Filter>::scan(Vector<int> &scans) const {
+  Vector<int> org;
   getVii()->scan(org);
   ::FiltrateVector(org, is_filtrate_p, scans);
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::stateId(Vector<Int> &stateids) const {
-  Vector<Int> org;
+void FiltrationTVI<Filter>::stateId(Vector<int> &stateids) const {
+  Vector<int> org;
   getVii()->stateId(org);
   ::FiltrateVector(org, is_filtrate_p, stateids);
 }
@@ -346,15 +346,15 @@ void FiltrationTVI<Filter>::jonesC(
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::sigma(Matrix<Float> &sigmat) const {
-  Matrix<Float> org;
+void FiltrationTVI<Filter>::sigma(Matrix<float> &sigmat) const {
+  Matrix<float> org;
   getVii()->sigma(org);
   ::FiltrateArray(org, is_filtrate_p, sigmat);
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::spectralWindows(Vector<Int> &spws) const {
-  Vector<Int> org;
+void FiltrationTVI<Filter>::spectralWindows(Vector<int> &spws) const {
+  Vector<int> org;
   getVii()->spectralWindows(org);
   ::FiltrateVector(org, is_filtrate_p, spws);
 }
@@ -409,8 +409,8 @@ void FiltrationTVI<Filter>::visibilityObserved(Cube<Complex> &vis) const {
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::floatData(Cube<Float> &fcube) const {
-  Cube<Float> org;
+void FiltrationTVI<Filter>::floatData(Cube<float> &fcube) const {
+  Cube<float> org;
   getVii()->floatData(org);
   ::FiltrateArray(org, is_filtrate_p, fcube);
 }
@@ -423,29 +423,29 @@ IPosition FiltrationTVI<Filter>::visibilityShape() const {
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::weight(Matrix<Float> &wtmat) const {
-  Matrix<Float> org;
+void FiltrationTVI<Filter>::weight(Matrix<float> &wtmat) const {
+  Matrix<float> org;
   getVii()->weight(org);
   ::FiltrateArray(org, is_filtrate_p, wtmat);
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::weightSpectrum(Cube<Float> &wtsp) const {
-  Cube<Float> org;
+void FiltrationTVI<Filter>::weightSpectrum(Cube<float> &wtsp) const {
+  Cube<float> org;
   getVii()->weightSpectrum(org);
   ::FiltrateArray(org, is_filtrate_p, wtsp);
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::sigmaSpectrum(Cube<Float> &sigmasp) const {
-  Cube<Float> org;
+void FiltrationTVI<Filter>::sigmaSpectrum(Cube<float> &sigmasp) const {
+  Cube<float> org;
   getVii()->sigmaSpectrum(org);
   ::FiltrateArray(org, is_filtrate_p, sigmasp);
 }
 
 template<class Filter>
-void FiltrationTVI<Filter>::dataDescriptionIds(Vector<Int> &ddids) const {
-  Vector<Int> org;
+void FiltrationTVI<Filter>::dataDescriptionIds(Vector<int> &ddids) const {
+  Vector<int> org;
   getVii()->dataDescriptionIds(org);
   ::FiltrateVector(org, is_filtrate_p, ddids);
 }

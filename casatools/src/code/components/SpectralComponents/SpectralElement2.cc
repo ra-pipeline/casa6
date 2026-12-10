@@ -68,7 +68,7 @@ bool near(const SpectralElement& s1, const SpectralElement& s2, const double tol
 	if (s1.getType() != s2.getType()) {
 		return false;
 	}
-	for (uInt j=0; j<s1.get().size(); j++) {
+	for (unsigned int j=0; j<s1.get().size(); j++) {
 		if (! casacore::near(s1.get()[j], s2.get()[j], tol)) {
 			return false;
 		}
@@ -82,11 +82,11 @@ bool near(const SpectralElement& s1, const SpectralElement& s2, const double tol
 	return true;
 }
 
-bool nearAbs(const SpectralElement& s1, const SpectralElement& s2, const Double tol) {
+bool nearAbs(const SpectralElement& s1, const SpectralElement& s2, const double tol) {
 	if (s1.getType() != s2.getType()) {
 		return false;
 	}
-	for (uInt j=0; j<s1.get().size(); j++) {
+	for (unsigned int j=0; j<s1.get().size(); j++) {
 		if (! casacore::nearAbs(s1.get()[j], s2.get()[j], tol)) {
 			return false;
 		}

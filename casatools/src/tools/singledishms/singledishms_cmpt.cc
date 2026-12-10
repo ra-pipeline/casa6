@@ -358,7 +358,7 @@ singledishms::fit_line(std::string const& datacolumn,
       Record average_param;
       average_param.define("polaverage", true);
       average_param.define("polaveragemode", polaverage);
-      itsSd->setPolAverage(average_param, True);
+      itsSd->setPolAverage(average_param, true);
     }
 
     itsSd->fitLine(datacolumn, toCasaString(spw), toCasaString(pol),
@@ -443,7 +443,7 @@ singledishms::set_selection(::casac::variant const& spw,
     if (selection_string != "")
       selection.define("taql", selection_string);
 
-    selection.define("reindex", Bool(reindex));
+    selection.define("reindex", bool(reindex));
 
     itsSd->setSelection(selection);
     rstat = true;

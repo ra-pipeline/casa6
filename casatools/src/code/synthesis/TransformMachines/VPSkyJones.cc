@@ -67,14 +67,14 @@ VPSkyJones::VPSkyJones(const MSColumns& msc, Table& tab,
 { 
   LogIO os(LogOrigin("VPSkyJones", "VPSkyJones"));
 
-  const uInt nrow = tab.nrow();
+  const unsigned int nrow = tab.nrow();
 
   ScalarColumn<String> telCol(tab, "telescope");
-  ScalarColumn<Int> antCol(tab, "antenna");
+  ScalarColumn<int> antCol(tab, "antenna");
   ScalarColumn<TableRecord> recCol(tab, "pbdescription");
 
     
-  for (uInt i=0; i < nrow; ++i) {
+  for (unsigned int i=0; i < nrow; ++i) {
     // if-operator condition checks that the names are not redundant
     if (indexTelescope(telCol(i))<0) {
    
@@ -85,12 +85,12 @@ VPSkyJones::VPSkyJones(const MSColumns& msc, Table& tab,
       String commonpb;
       if(recCol(i).isDefined("name") && (recCol(i).asString("name") != "REFERENCE")){
 
-	const Int nameFieldNumber=recCol(i).fieldNumber("name");
+	const int nameFieldNumber=recCol(i).fieldNumber("name");
 	if (nameFieldNumber!=-1)
           recCol(i).get(nameFieldNumber,name);      
 	
 	if (name == "COMMONPB") {
-	  const Int commonPBFieldNumber=recCol(i).fieldNumber("commonpb");
+	  const int commonPBFieldNumber=recCol(i).fieldNumber("commonpb");
 	  AlwaysAssert(commonPBFieldNumber!=-1,AipsError);
 	  recCol(i).get(commonPBFieldNumber, commonpb );
 	}      
@@ -126,7 +126,7 @@ VPSkyJones::VPSkyJones(const MSColumns& msc, Table& tab,
 
 
 VPSkyJones::VPSkyJones(const MSColumns& msc,
-		       Bool makePBs,
+		       bool makePBs,
 		       const Quantity &parAngleInc,
 		       BeamSquint::SquintType doSquint,
 		       const Quantity &skyPositionThreshold) 
@@ -138,7 +138,7 @@ VPSkyJones::VPSkyJones(const MSColumns& msc,
     ScalarColumn<String> telescopesCol(msc.observation().telescopeName());
     
 
-    for (uInt i=0; i < telescopesCol.nrow(); ++i) {
+    for (unsigned int i=0; i < telescopesCol.nrow(); ++i) {
       telescope_p = telescopesCol(i); 
       // if-operator condition checks that the names are not redundant
       if (indexTelescope(telescope_p)<0) {
@@ -168,7 +168,7 @@ VPSkyJones::VPSkyJones(const MSColumns& msc,
 	}
 	else{
 	  // lets do it by diameter
-	  Double diam=msc.antenna().dishDiameter()(0);
+	  double diam=msc.antenna().dishDiameter()(0);
 	  os << "PB determined from first dish-diameter = "<<diam << LogIO::POST;
 	  PBMath myPBMath(diam, false, freq);
 	  setPBMath(telescope_p, myPBMath);

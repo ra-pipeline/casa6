@@ -55,20 +55,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     SDAlgorithmClarkClean(casacore::String clarktype);
     virtual  ~SDAlgorithmClarkClean();
      ///returns the estimate of memory used in kilobytes (kB);
-    virtual casacore::Long estimateRAM(const std::vector<int>& imstor);
+    virtual long estimateRAM(const std::vector<int>& imstor);
   protected:
     
     // Local functions to be overloaded by various algorithm deconvolvers.
-    virtual void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
+    virtual void takeOneStep( float loopgain, int cycleNiter, float cycleThreshold, float &peakresidual, float &modelflux, int &iterdone );
     //    virtual void initializeDeconvolver( casacore::Float &peakresidual, casacore::Float &modelflux );
     virtual void initializeDeconvolver();
     virtual void finalizeDeconvolver();
-    virtual void queryDesiredShape(casacore::Int &nchanchunks, casacore::Int& npolchunks, casacore::IPosition imshape);
+    virtual void queryDesiredShape(int &nchanchunks, int& npolchunks, casacore::IPosition imshape);
 
-    casacore::Array<casacore::Float> itsMatResidual, itsMatModel, itsMatPsf, itsMatMask;
-    casacore::Array<casacore::Float> itsMatDeltaModel;
+    casacore::Array<float> itsMatResidual, itsMatModel, itsMatPsf, itsMatMask;
+    casacore::Array<float> itsMatDeltaModel;
 
-    casacore::Int psfpatch_p;
+    int psfpatch_p;
 
   };
 

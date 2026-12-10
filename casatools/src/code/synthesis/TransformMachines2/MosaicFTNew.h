@@ -50,8 +50,8 @@ public:
   // 12, 16 works in most cases). 
   // <group>
   MosaicFTNew(SkyJones* sj, casacore::MPosition mloc, casacore::String stokes,
-	    casacore::Long cachesize, casacore::Int tilesize=16, 
-	      casacore::Bool usezero=true, casacore::Bool useDoublePrec=false, casacore::Bool useConjFreqBeam=false, casacore::Bool usePointing=false):
+	    long cachesize, int tilesize=16, 
+	      bool usezero=true, bool useDoublePrec=false, bool useConjFreqBeam=false, bool usePointing=false):
   MosaicFT(sj,mloc,stokes,cachesize,tilesize,usezero,useDoublePrec, useConjFreqBeam, usePointing){}
   MosaicFTNew& operator=(const MosaicFTNew& other);
     // Construct from a casacore::Record containing the MosaicFT state
@@ -64,10 +64,10 @@ public:
 
   // Get the final image: do the Fourier transform and
   // grid-correct, then optionally normalize by the summed weights
-  casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<casacore::Float>&, casacore::Bool normalize=true);
+  casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<float>&, bool normalize=true);
  
   // Get the final weights image
-  void getWeightImage(casacore::ImageInterface<casacore::Float>&, casacore::Matrix<casacore::Float>&);
+  void getWeightImage(casacore::ImageInterface<float>&, casacore::Matrix<float>&);
   
   virtual casacore::String name() const {return "MosaicFTNew";};
   

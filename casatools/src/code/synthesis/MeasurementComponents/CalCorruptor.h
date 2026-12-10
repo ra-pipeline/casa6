@@ -86,75 +86,75 @@ class CalCorruptor {
   
  public:
   
-  CalCorruptor(const casacore::Int nSim);
+  CalCorruptor(const int nSim);
   virtual ~CalCorruptor();
-  inline casacore::uInt& nSim() { return nSim_; };
-  inline casacore::Bool& times_initialized() { return times_initialized_; };
-  inline casacore::Int& curr_slot() { return curr_slot_; };
-  inline casacore::Double& curr_time() { return curr_time_; };
-  inline casacore::Double& startTime() { return starttime_; };
-  inline casacore::Double& stopTime() { return stoptime_; };
-  inline casacore::Double& slot_time(const casacore::Int i) { return slot_times_(i); };
-  inline casacore::Double& slot_time() { return slot_times_(curr_slot()); };
-  inline casacore::Vector<casacore::Double>& slot_times() { return slot_times_; };
-  inline casacore::Float& amp() { return amp_;};
+  inline unsigned int& nSim() { return nSim_; };
+  inline bool& times_initialized() { return times_initialized_; };
+  inline int& curr_slot() { return curr_slot_; };
+  inline double& curr_time() { return curr_time_; };
+  inline double& startTime() { return starttime_; };
+  inline double& stopTime() { return stoptime_; };
+  inline double& slot_time(const int i) { return slot_times_(i); };
+  inline double& slot_time() { return slot_times_(curr_slot()); };
+  inline casacore::Vector<double>& slot_times() { return slot_times_; };
+  inline float& amp() { return amp_;};
   virtual void initialize() {};
 
   // a generic initializer that just takes amplitude and simpar
-  void initialize(const casacore::Float amp, const casacore::Record& simpar) {
+  void initialize(const float amp, const casacore::Record& simpar) {
     amp_=amp;
     simpar_=simpar;   
   };
   inline casacore::Record& simpar() {return simpar_;}
   inline casacore::String& mode() { return mode_; };
 
-  void setEvenSlots(const casacore::Double& dt);
-  virtual casacore::Complex simPar(const VisIter& vi, VisCal::Type type,casacore::Int ipar);
+  void setEvenSlots(const double& dt);
+  virtual casacore::Complex simPar(const VisIter& vi, VisCal::Type type,int ipar);
 
-  inline casacore::uInt& nPar() { return nPar_; };
-  inline casacore::uInt& nChan() { return fnChan_[currSpw()]; };  
-  inline const casacore::uInt& focusChan() {return curr_chan_[currSpw()];};
-  inline const casacore::Double& focusFreq() {return curr_freq_;};
-  virtual void setFocusChan(casacore::Int chan) {
+  inline unsigned int& nPar() { return nPar_; };
+  inline unsigned int& nChan() { return fnChan_[currSpw()]; };  
+  inline const unsigned int& focusChan() {return curr_chan_[currSpw()];};
+  inline const double& focusFreq() {return curr_freq_;};
+  virtual void setFocusChan(int chan) {
     curr_chan_[currSpw()]=chan;
     // WARN:  this assumes constant channel width - more detailed 
     // channel freq may be inaccurate
-    casacore::Double fRes(fWidth()[currSpw()]/casacore::Double(fnChan()[currSpw()]));
+    double fRes(fWidth()[currSpw()]/double(fnChan()[currSpw()]));
     curr_freq_=fRefFreq()[currSpw()]+chan*fRes;
   };
 
-  virtual void setCurrTime(const casacore::Double& time);
+  virtual void setCurrTime(const double& time);
   
   // inherited from VC
-  inline casacore::uInt& prtlev() { return prtlev_; };
-  inline casacore::uInt& nAnt() { return nAnt_; };
-  inline casacore::uInt& nSpw() { return nSpw_; };  
-  inline casacore::uInt& currAnt() { return curr_ant_; };
-  inline casacore::uInt& currAnt2() { return curr_ant2_; };
-  inline casacore::uInt& currSpw() { return curr_spw_; };
-  inline casacore::Vector<casacore::Float>& fRefFreq() { return fRefFreq_; };
-  inline casacore::Vector<casacore::Float>& fWidth() { return fWidth_; };
-  inline casacore::Vector<casacore::uInt>& fnChan() { return fnChan_; };
-  inline casacore::Vector<casacore::uInt>& currChans() { return curr_chan_; };
+  inline unsigned int& prtlev() { return prtlev_; };
+  inline unsigned int& nAnt() { return nAnt_; };
+  inline unsigned int& nSpw() { return nSpw_; };  
+  inline unsigned int& currAnt() { return curr_ant_; };
+  inline unsigned int& currAnt2() { return curr_ant2_; };
+  inline unsigned int& currSpw() { return curr_spw_; };
+  inline casacore::Vector<float>& fRefFreq() { return fRefFreq_; };
+  inline casacore::Vector<float>& fWidth() { return fWidth_; };
+  inline casacore::Vector<unsigned int>& fnChan() { return fnChan_; };
+  inline casacore::Vector<unsigned int>& currChans() { return curr_chan_; };
 
-  inline casacore::Bool& freqDepPar() { return freqdep_; };
+  inline bool& freqDepPar() { return freqdep_; };
 
  protected:
    
-   casacore::uInt nSim_;
-   casacore::Int curr_slot_;
-   casacore::Bool times_initialized_,freqdep_;
-   casacore::uInt nPar_;
-   casacore::Double curr_time_,starttime_,stoptime_,curr_freq_;
-   casacore::Float amp_;
-   casacore::Vector<casacore::Double> slot_times_;   
+   unsigned int nSim_;
+   int curr_slot_;
+   bool times_initialized_,freqdep_;
+   unsigned int nPar_;
+   double curr_time_,starttime_,stoptime_,curr_freq_;
+   float amp_;
+   casacore::Vector<double> slot_times_;   
    casacore::Record simpar_;
    casacore::String mode_; // general parameter for different kinds of corruptions
 
-   casacore::uInt prtlev_;   
-   casacore::uInt nAnt_,curr_ant_,nSpw_,curr_spw_,curr_ant2_;
-   casacore::Vector<casacore::Float> fRefFreq_,fWidth_; // for each spw
-   casacore::Vector<casacore::uInt> fnChan_,curr_chan_;
+   unsigned int prtlev_;   
+   unsigned int nAnt_,curr_ant_,nSpw_,curr_spw_,curr_ant2_;
+   casacore::Vector<float> fRefFreq_,fWidth_; // for each spw
+   casacore::Vector<unsigned int> fnChan_,curr_chan_;
 
  private:
 
@@ -174,12 +174,12 @@ class ANoiseCorruptor : public CalCorruptor {
     virtual void initialize() {
       initialize(1234,1.0);
     }
-    void initialize(const casacore::Int seed, const casacore::Float amp) {
+    void initialize(const int seed, const float amp) {
       rndGen_p = new casacore::MLCG(seed);
       nDist_p = new casacore::Normal(rndGen_p, 0.0, 1.0); // sigma=1.
       amp_=amp;
     };
-    virtual casacore::Complex simPar(const VisIter& vi,VisCal::Type type,casacore::Int ipar);
+    virtual casacore::Complex simPar(const VisIter& vi,VisCal::Type type,int ipar);
     virtual casacore::Complex simPar();
 
   private:
@@ -201,13 +201,13 @@ class DJonesCorruptor : public CalCorruptor {
     virtual void initialize() {
       initialize(1234,casacore::Complex(1.0,1.0),casacore::Complex(0.0));
     }
-    void initialize(const casacore::Int seed, const casacore::Complex camp, const casacore::Complex offset) {
+    void initialize(const int seed, const casacore::Complex camp, const casacore::Complex offset) {
       rndGen_p = new casacore::MLCG(seed);
       nDist_p = new casacore::Normal(rndGen_p, 0.0, 1.0); // sigma=1.
       camp_=camp;
       offset_=offset;
     };
-    virtual casacore::Complex simPar(const VisIter& vi,VisCal::Type type,casacore::Int ipar);
+    virtual casacore::Complex simPar(const VisIter& vi,VisCal::Type type,int ipar);
     inline casacore::Complex& camp() { return camp_; };
     inline casacore::Complex& offset() { return offset_; };
 
@@ -229,22 +229,22 @@ class fBM {
 
  public:
 
-  fBM(casacore::uInt i1);
-  fBM(casacore::uInt i1, casacore::uInt i2);
-  fBM(casacore::uInt i1, casacore::uInt i2, casacore::uInt i3);
+  fBM(unsigned int i1);
+  fBM(unsigned int i1, unsigned int i2);
+  fBM(unsigned int i1, unsigned int i2, unsigned int i3);
   // virtual ~fBM(); // not ness if we don't derive from this
-  inline casacore::Bool& initialized() { return initialized_; };
-  void initialize(const casacore::Int seed, const casacore::Float beta);
+  inline bool& initialized() { return initialized_; };
+  void initialize(const int seed, const float beta);
 
-  inline casacore::Array<casacore::Float> data() { return *data_; };
-  inline casacore::Float data(casacore::uInt i1) { return data_->operator()(casacore::IPosition(1,i1)); };
-  inline casacore::Float data(casacore::uInt i1, casacore::uInt i2) { return data_->operator()(casacore::IPosition(2,i1,i2)); };
-  inline casacore::Float data(casacore::uInt i1, casacore::uInt i2, casacore::uInt i3) { return data_->operator()(casacore::IPosition(3,i1,i2,i3)); };
+  inline casacore::Array<float> data() { return *data_; };
+  inline float data(unsigned int i1) { return data_->operator()(casacore::IPosition(1,i1)); };
+  inline float data(unsigned int i1, unsigned int i2) { return data_->operator()(casacore::IPosition(2,i1,i2)); };
+  inline float data(unsigned int i1, unsigned int i2, unsigned int i3) { return data_->operator()(casacore::IPosition(3,i1,i2,i3)); };
 
 
  private:
-  casacore::Bool initialized_;
-  casacore::Array<casacore::Float>* data_;
+  bool initialized_;
+  casacore::Array<float>* data_;
 
 };
 
@@ -257,62 +257,62 @@ class AtmosCorruptor : public CalCorruptor {
 
  public:
    AtmosCorruptor();
-   AtmosCorruptor(const casacore::Int nSim);
+   AtmosCorruptor(const int nSim);
    virtual ~AtmosCorruptor();
 
-   casacore::Float& pwv(const casacore::Int i); 
-   casacore::Vector<casacore::Float>* pwv();
+   float& pwv(const int i); 
+   casacore::Vector<float>* pwv();
    void initAtm();
-   inline casacore::Float& mean_pwv() { return mean_pwv_; };
+   inline float& mean_pwv() { return mean_pwv_; };
    // pwv screen e.g. for a T
-   inline casacore::Matrix<casacore::Float>& screen() { return *screen_p; };
-   inline casacore::Float screen(const casacore::Int i, const casacore::Int j) { 
+   inline casacore::Matrix<float>& screen() { return *screen_p; };
+   inline float screen(const int i, const int j) { 
      return screen_p->operator()(i,j); };
    using CalCorruptor::initialize;
-   virtual void initialize(const casacore::Int rxType);
+   virtual void initialize(const int rxType);
 
    // use ATM but no time dependence - e.g. for B[Tsys]
-   void initialize(const VisIter& vi, const casacore::Record& simpar, VisCal::Type type, const casacore::Int rxType);
-   casacore::Vector<casacore::Double> antDiams;
+   void initialize(const VisIter& vi, const casacore::Record& simpar, VisCal::Type type, const int rxType);
+   casacore::Vector<double> antDiams;
 
-   void initialize(const casacore::Int Seed, const casacore::Float Beta, const casacore::Float scale, const casacore::Int rxType);
-   void initialize(const casacore::Int Seed, const casacore::Float Beta, const casacore::Float scale, const casacore::Int rxType, 
+   void initialize(const int Seed, const float Beta, const float scale, const int rxType);
+   void initialize(const int Seed, const float Beta, const float scale, const int rxType, 
 		   const casacore::MSAntennaColumns& antcols);
    // phase corruption gain for a T
-   casacore::Complex cphase(const casacore::Int islot);
-   casacore::Complex cphase(const casacore::Int ix, const casacore::Int iy, const casacore::Int islot);
-   inline casacore::Vector<casacore::Float>& antx() { return antx_; };
-   inline casacore::Vector<casacore::Float>& anty() { return anty_; };
-   inline casacore::Float& windspeed() { return windspeed_; };
-   inline casacore::Float& pixsize() { return pixsize_; };
+   casacore::Complex cphase(const int islot);
+   casacore::Complex cphase(const int ix, const int iy, const int islot);
+   inline casacore::Vector<float>& antx() { return antx_; };
+   inline casacore::Vector<float>& anty() { return anty_; };
+   inline float& windspeed() { return windspeed_; };
+   inline float& pixsize() { return pixsize_; };
 
-   inline casacore::Float& tauscale() { return tauscale_; };
-   casacore::Float tsys(const casacore::Float& airmass);
-   casacore::Float opac(const casacore::Int ichan);
-   inline casacore::Float& spilleff() { return spilleff_; };
+   inline float& tauscale() { return tauscale_; };
+   float tsys(const float& airmass);
+   float opac(const int ichan);
+   inline float& spilleff() { return spilleff_; };
 
-   inline casacore::Float& tground() { return tground_; };
-   inline casacore::Float& tatmos() { return tatmos_; };
-   inline casacore::Float& trx() { return trx_; };
-   inline casacore::Float& tcmb() { return tcmb_; };
-   inline casacore::Int& rxType() { return rxtype_; };  // 0=2SB, 1=DSB
+   inline float& tground() { return tground_; };
+   inline float& tatmos() { return tatmos_; };
+   inline float& trx() { return trx_; };
+   inline float& tcmb() { return tcmb_; };
+   inline int& rxType() { return rxtype_; };  // 0=2SB, 1=DSB
    // gets slow to calculate 1/exp(hv/kt)-1 all the time so 
-   inline casacore::Double& Rtground() { return Rtground_; };
-   inline casacore::Double& Rtatmos() { return Rtatmos_; };
+   inline double& Rtground() { return Rtground_; };
+   inline double& Rtatmos() { return Rtatmos_; };
    //inline casacore::Double& Rtrx() { return Rtrx_; };
-   inline casacore::Double& Rtcmb() { return Rtcmb_; };
-   inline casacore::Float& senscoeff() { return sensitivityCoeff_; };
+   inline double& Rtcmb() { return Rtcmb_; };
+   inline float& senscoeff() { return sensitivityCoeff_; };
 
-   virtual casacore::Complex simPar(const VisIter& vi, VisCal::Type type,casacore::Int ipar);
+   virtual casacore::Complex simPar(const VisIter& vi, VisCal::Type type,int ipar);
    
-   inline casacore::Vector<casacore::uInt>& ATMnChan() { return ATMnChan_; };
-   inline casacore::Vector<casacore::uInt>& ATMchanMap(casacore::uInt ispw) { return ATMchanMap_[ispw]; };
+   inline casacore::Vector<unsigned int>& ATMnChan() { return ATMnChan_; };
+   inline casacore::Vector<unsigned int>& ATMchanMap(unsigned int ispw) { return ATMchanMap_[ispw]; };
   
-   virtual void setFocusChan(casacore::Int chan) {
+   virtual void setFocusChan(int chan) {
      curr_chan_[currSpw()]=chan;
      // WARN:  this assumes constant channel width - more detailed 
      // channel freq may be inaccurate
-     casacore::Double fRes(fWidth()[currSpw()]/casacore::Double(fnChan()[currSpw()]));
+     double fRes(fWidth()[currSpw()]/double(fnChan()[currSpw()]));
      curr_freq_=fRefFreq()[currSpw()]+chan*fRes;
      // for temp calculations, recalculate the radiances 1/exp(hn/kt)-1
      double hn_k = 0.04799274551*1e-9*focusFreq(); 
@@ -322,32 +322,32 @@ class AtmosCorruptor : public CalCorruptor {
      Rtatmos() = 1./(exp(hn_k/tatmos())-1.);
   };
 
-  virtual void setCurrTime(const casacore::Double& time);
+  virtual void setCurrTime(const double& time);
   
  protected:
 
  private:   
-   casacore::Int rxtype_;
-   casacore::Float mean_pwv_,windspeed_,pixsize_,tauscale_,
+   int rxtype_;
+   float mean_pwv_,windspeed_,pixsize_,tauscale_,
      tground_,spilleff_,trx_,tatmos_,tcmb_;
-   casacore::Double Rtatmos_,Rtcmb_,Rtground_;//,Rtrx_
-   casacore::Matrix<casacore::Float>* screen_p; 
+   double Rtatmos_,Rtcmb_,Rtground_;//,Rtrx_
+   casacore::Matrix<float>* screen_p; 
 
    atm::AtmProfile *itsatm;
    atm::RefractiveIndexProfile *itsRIP;
    atm::SkyStatus *itsSkyStatus;
    atm::SpectralGrid *itsSpecGrid;
 
-   casacore::Vector<casacore::uInt> ATMnChan_;
-   casacore::Vector<casacore::Vector<casacore::uInt> > ATMchanMap_;
+   casacore::Vector<unsigned int> ATMnChan_;
+   casacore::Vector<casacore::Vector<unsigned int> > ATMchanMap_;
 
-   casacore::PtrBlock<casacore::Vector<casacore::Float>*> pwv_p;
-   casacore::Vector<casacore::Float> antx_,anty_;  // antenna positions in units of screen resl
+   casacore::PtrBlock<casacore::Vector<float>*> pwv_p;
+   casacore::Vector<float> antx_,anty_;  // antenna positions in units of screen resl
 
-   casacore::Vector<casacore::Float> airMass_; // length= nAnt, recalculated if ness
-   casacore::Bool airMassValid_;
-   casacore::Double airMassTime_;
-   casacore::Float sensitivityCoeff_;
+   casacore::Vector<float> airMass_; // length= nAnt, recalculated if ness
+   bool airMassValid_;
+   double airMassTime_;
+   float sensitivityCoeff_;
 };
 
 
@@ -357,19 +357,19 @@ class AtmosCorruptor : public CalCorruptor {
 class GJonesCorruptor : public CalCorruptor {
 
  public:
-   GJonesCorruptor(const casacore::Int nSim);
+   GJonesCorruptor(const int nSim);
    virtual ~GJonesCorruptor();
 
    //casacore::Complex& drift(const casacore::Int i);  // drift as fBM
    casacore::Matrix<casacore::Complex>* drift();   
-   inline casacore::Float& tsys() { return tsys_; };
+   inline float& tsys() { return tsys_; };
    virtual void initialize();
-   void initialize(const casacore::Int Seed, const casacore::Float Beta, const casacore::Float scale);
-   casacore::Complex gain(const casacore::Int icorr, const casacore::Int islot);  // tsys scale and time-dep drift   
-   virtual casacore::Complex simPar(const VisIter& vi, VisCal::Type type,casacore::Int ipar);
+   void initialize(const int Seed, const float Beta, const float scale);
+   casacore::Complex gain(const int icorr, const int islot);  // tsys scale and time-dep drift   
+   virtual casacore::Complex simPar(const VisIter& vi, VisCal::Type type,int ipar);
 
    // for the residual/gaussian noise
-   void initialize(const casacore::Int seed, const casacore::Complex camp) {
+   void initialize(const int seed, const casacore::Complex camp) {
      rndGen_p = new casacore::MLCG(seed);
      nDist_p = new casacore::Normal(rndGen_p, 0.0, 1.0); // sigma=1.
      camp_=camp;
@@ -379,7 +379,7 @@ class GJonesCorruptor : public CalCorruptor {
  protected:
 
  private:   
-   casacore::Float tsys_;
+   float tsys_;
    casacore::PtrBlock<casacore::Matrix<casacore::Complex>*> drift_p;
    // RI todo rearrange so there's a Gauss corruptor for AN,D,G, a fBMcorrupt,etc
    casacore::MLCG *rndGen_p;

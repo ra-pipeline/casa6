@@ -119,37 +119,37 @@ public:
   virtual void next();
 
   // Override the following methods to always return Stokes::I
-  virtual void corrType(casacore::Vector<casacore::Int> & corrTypes) const;
-  virtual casacore::Vector<casacore::Int> getCorrelations() const;
+  virtual void corrType(casacore::Vector<int> & corrTypes) const;
+  virtual casacore::Vector<int> getCorrelations() const;
   virtual casacore::Vector<casacore::Stokes::StokesTypes> getCorrelationTypesDefined() const;
   virtual casacore::Vector<casacore::Stokes::StokesTypes> getCorrelationTypesSelected() const;
 
   // Override the number of correlations per shape. This TVI just generates one output shape
-  const casacore::Vector<casacore::Int>& nCorrelationsPerShape() const;
+  const casacore::Vector<int>& nCorrelationsPerShape() const;
 
   // POLARIZATION table will have additional entry nPolarizationIds() should
   // return original number plus one
   // NB: nDataDescriptionIds() will not be affected
-  virtual casacore::Int nPolarizationIds() const {
+  virtual int nPolarizationIds() const {
     return TransformingVi2::nPolarizationIds() + 1;
   }
 
   // Polarization Id will point to the new row to be added (to the end)
-  virtual casacore::Int polarizationId() const {
+  virtual int polarizationId() const {
     return nPolarizationIds() - 1;
   }
 
   // Return row flag
 
-  virtual void flagRow (casacore::Vector<casacore::Bool> & rowflags) const;
+  virtual void flagRow (casacore::Vector<bool> & rowflags) const;
 
   // Return flag for each polarization, channel and row
 
-  virtual void flag(casacore::Cube<casacore::Bool> & flags) const;
+  virtual void flag(casacore::Cube<bool> & flags) const;
 
   // Return flag for each channel & row
 
-  virtual void flag(casacore::Matrix<casacore::Bool> & flags) const;
+  virtual void flag(casacore::Matrix<bool> & flags) const;
 
   // Return feed configuration matrix for specified antenna
   // Must fail
@@ -158,7 +158,7 @@ public:
 
   // Return sigma
 
-  virtual void sigma(casacore::Matrix<casacore::Float> & sigmat) const;
+  virtual void sigma(casacore::Matrix<float> & sigmat) const;
 
   // Return the visibilities as found in the casacore::MS, casacore::Cube (npol,nchan,nrow).
 
@@ -170,7 +170,7 @@ public:
 
   // Return FLOAT_DATA as a casacore::Cube (npol, nchan, nrow) if found in the MS.
 
-  virtual void floatData(casacore::Cube<casacore::Float> & fcube) const;
+  virtual void floatData(casacore::Cube<float> & fcube) const;
 
   // Return the shape of the visibility Cube
 
@@ -179,13 +179,13 @@ public:
   // Return weight
   // TODO
 
-  virtual void weight(casacore::Matrix<casacore::Float> & wtmat) const;
+  virtual void weight(casacore::Matrix<float> & wtmat) const;
 
   // Return weightspectrum (a weight for each channel)
   // TODO
 
-  virtual void weightSpectrum(casacore::Cube<casacore::Float> & wtsp) const;
-  virtual void sigmaSpectrum(casacore::Cube<casacore::Float> & wtsp) const;
+  virtual void weightSpectrum(casacore::Cube<float> & wtsp) const;
+  virtual void sigmaSpectrum(casacore::Cube<float> & wtsp) const;
 
   // Return imaging weight (a weight for each channel)
   // virtual casacore::Matrix<casacore::Float> & imagingWeight (casacore::Matrix<casacore::Float> & wt) const;
@@ -201,16 +201,16 @@ protected:
   // transform data (DATA, CORRECTED_DATA, MODEL_DATA, FLOAT_DATA)
   virtual void transformComplexData(
   casacore::Cube<casacore::Complex> const &dataIn,
-  casacore::Cube<casacore::Bool> const &flagIn,
+  casacore::Cube<bool> const &flagIn,
   casacore::Cube<casacore::Complex> &dataOut) const = 0;
-  virtual void transformFloatData(casacore::Cube<casacore::Float> const &dataIn,
-  casacore::Cube<casacore::Bool> const &flagIn,
-  casacore::Cube<casacore::Float> &dataOut) const = 0;
+  virtual void transformFloatData(casacore::Cube<float> const &dataIn,
+  casacore::Cube<bool> const &flagIn,
+  casacore::Cube<float> &dataOut) const = 0;
 
   // transform weight (WEIGHT, WEIGHT_SPECTRUM)
   // TODO
-  virtual void transformWeight(casacore::Array<casacore::Float> const &weightIn,
-  casacore::Array<casacore::Float> &weightOut) const = 0;
+  virtual void transformWeight(casacore::Array<float> const &weightIn,
+  casacore::Array<float> &weightOut) const = 0;
 
   void configureShapes();
 
@@ -223,14 +223,14 @@ protected:
   //      take into account it
   //
 //  casacore::Vector<Vector<Bool> > doTransform_;
-  casacore::Vector<casacore::Bool> doTransform_;
+  casacore::Vector<bool> doTransform_;
 
   // List of polarization ids that points either (XX,YY) or (RR,LL)
 //  Vector<Vector<uInt> > polId0;
 //  Vector<Vector<uInt> > polId1;
-  casacore::Vector<casacore::Int> polId0_;casacore::Vector<casacore::Int> polId1_;
+  casacore::Vector<int> polId0_;casacore::Vector<int> polId1_;
 
-  casacore::Vector<casacore::Int> nCorrelationsPerShape_;
+  casacore::Vector<int> nCorrelationsPerShape_;
 
 private:
 
@@ -265,24 +265,24 @@ public:
   // transform data (DATA, CORRECTED_DATA, MODEL_DATA, FLOAT_DATA)
   virtual void transformComplexData(
   casacore::Cube<casacore::Complex> const &dataIn,
-  casacore::Cube<casacore::Bool> const &flagIn,
+  casacore::Cube<bool> const &flagIn,
   casacore::Cube<casacore::Complex> &dataOut) const;
-  virtual void transformFloatData(casacore::Cube<casacore::Float> const &dataIn,
-  casacore::Cube<casacore::Bool> const &flagIn,
-  casacore::Cube<casacore::Float> &dataOut) const;
+  virtual void transformFloatData(casacore::Cube<float> const &dataIn,
+  casacore::Cube<bool> const &flagIn,
+  casacore::Cube<float> &dataOut) const;
 
   // transform weight (WEIGHT, WEIGHT_SPECTRUM)
   // TODO
-  virtual void transformWeight(casacore::Array<casacore::Float> const &weightIn,
-  casacore::Array<casacore::Float> &weightOut) const;
+  virtual void transformWeight(casacore::Array<float> const &weightIn,
+  casacore::Array<float> &weightOut) const;
 
 protected:
 
   template<class T>
   void transformData(casacore::Cube<T> const &dataIn,
-  casacore::Cube<casacore::Bool> const &flagIn,
-  casacore::Int pid0,
-  casacore::Int pid1,
+  casacore::Cube<bool> const &flagIn,
+  int pid0,
+  int pid1,
   casacore::Cube<T> &dataOut) const;
 };
 
@@ -300,24 +300,24 @@ public:
   // transform data (DATA, CORRECTED_DATA, MODEL_DATA, FLOAT_DATA)
   virtual void transformComplexData(
   casacore::Cube<casacore::Complex> const &dataIn,
-  casacore::Cube<casacore::Bool> const &flagIn,
+  casacore::Cube<bool> const &flagIn,
   casacore::Cube<casacore::Complex> &dataOut) const;
-  virtual void transformFloatData(casacore::Cube<casacore::Float> const &dataIn,
-  casacore::Cube<casacore::Bool> const &flagIn,
-  casacore::Cube<casacore::Float> &dataOut) const;
+  virtual void transformFloatData(casacore::Cube<float> const &dataIn,
+  casacore::Cube<bool> const &flagIn,
+  casacore::Cube<float> &dataOut) const;
 
   // transform weight (WEIGHT, WEIGHT_SPECTRUM)
   // TODO
-  virtual void transformWeight(casacore::Array<casacore::Float> const &weightIn,
-  casacore::Array<casacore::Float> &weightOut) const;
+  virtual void transformWeight(casacore::Array<float> const &weightIn,
+  casacore::Array<float> &weightOut) const;
 
 protected:
 
   template<class T>
   void transformData(casacore::Cube<T> const &dataIn,
-  casacore::Cube<casacore::Bool> const &flagIn,
-  casacore::Int pid0,
-  casacore::Int pid1,
+  casacore::Cube<bool> const &flagIn,
+  int pid0,
+  int pid1,
   casacore::Cube<T> &dataOut) const;
 };
 
@@ -355,7 +355,7 @@ public:
       ViImplementation2 *inputVII);
   PolAverageVi2Factory(casacore::Record const &configuration,
   casacore::MeasurementSet const *ms, SortColumns const sortColumns,
-  casacore::Double timeInterval, casacore::Bool isWritable);
+  double timeInterval, bool isWritable);
 
   // Destructor
   ~PolAverageVi2Factory();

@@ -202,7 +202,7 @@ public:
 
   // Construct a SpectralIndex with specified reference frequency and
   // exponent.
-  SpectralIndex(const casacore::MFrequency& refFreq, casacore::Double exponent = 0.0);
+  SpectralIndex(const casacore::MFrequency& refFreq, double exponent = 0.0);
 
   // The copy constructor uses copy semantics
   SpectralIndex(const SpectralIndex& other);
@@ -218,28 +218,28 @@ public:
 
   // set/get the spectral index.
   // <group>
-  const casacore::Double& index() const;
-  void setIndex(const casacore::Double& newIndex);
-  const casacore::Vector<casacore::Double>& stokesIndex() const;
-  void setStokesIndex(const casacore::Vector<casacore::Double>& newIndex);
+  const double& index() const;
+  void setIndex(const double& newIndex);
+  const casacore::Vector<double>& stokesIndex() const;
+  void setStokesIndex(const casacore::Vector<double>& newIndex);
   // </group>
 
   // Return the scaling factor that indicates what proportion of the flux is at
   // the specified frequency. ie. if the centreFrequency argument is the
   // reference frequency then this function will always return one. At other
   // frequencies it will return a non-negative number.
-  virtual casacore::Double sample(const casacore::MFrequency& centerFrequency) const;
+  virtual double sample(const casacore::MFrequency& centerFrequency) const;
 
-  virtual void sampleStokes(const casacore::MFrequency& centerFrequency, casacore::Vector<casacore::Double>& iquv) const;
+  virtual void sampleStokes(const casacore::MFrequency& centerFrequency, casacore::Vector<double>& iquv) const;
   // Same as the previous function except that many frequencies can be sampled
   // at once. The reference frame must be the same for all the specified
   // frequencies. Uses a customised implementation for improved speed.
-  virtual void sample(casacore::Vector<casacore::Double>& scale, 
+  virtual void sample(casacore::Vector<double>& scale, 
                       const casacore::Vector<casacore::MFrequency::MVType>& frequencies, 
                       const casacore::MFrequency::Ref& refFrame) const;
 
     virtual void sampleStokes(
-        casacore::Matrix<casacore::Double>& scale,
+        casacore::Matrix<double>& scale,
         const casacore::Vector<casacore::MFrequency::MVType>& frequencies, 
         const casacore::MFrequency::Ref& refFrame
     ) const;
@@ -254,11 +254,11 @@ public:
   // or one 4 element long when
   // using these functions. Otherwise an exception (casacore::AipsError) may be thrown.
   // <group>
-  virtual casacore::uInt nParameters() const;
-  virtual void setParameters(const casacore::Vector<casacore::Double>& newSpectralParms);
-  virtual casacore::Vector<casacore::Double> parameters() const;
-  virtual void setErrors(const casacore::Vector<casacore::Double>& newSpectralErrs);
-  virtual casacore::Vector<casacore::Double> errors() const;
+  virtual unsigned int nParameters() const;
+  virtual void setParameters(const casacore::Vector<double>& newSpectralParms);
+  virtual casacore::Vector<double> parameters() const;
+  virtual void setErrors(const casacore::Vector<double>& newSpectralErrs);
+  virtual casacore::Vector<double> errors() const;
   // </group>
 
   // These functions convert between a casacore::Record and a SpectralIndex. These
@@ -267,8 +267,8 @@ public:
   // the record is malformed and append an error message to the supplied string
   // giving the reason.
   // <group>
-  virtual casacore::Bool fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& record);
-  virtual casacore::Bool toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) const;
+  virtual bool fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& record);
+  virtual bool toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) const;
   // </group>
 
   // Convert the parameters of the spectral index object to the specified
@@ -277,17 +277,17 @@ public:
   // index field is specified it must have the empty string as its value.  This
   // function always returns true unless the index field is specified and does
   // not contain an empty string.
-  virtual casacore::Bool convertUnit(casacore::String& errorMessage,
+  virtual bool convertUnit(casacore::String& errorMessage,
 			   const casacore::RecordInterface& record);
 
   // casacore::Function which checks the internal data of this class for consistant
   // values. Returns true if everything is fine otherwise returns false.
-  virtual casacore::Bool ok() const;
+  virtual bool ok() const;
 
 private:
-  casacore::Double itsIndex;
-  casacore::Vector<casacore::Double> itsStokesIndex;
-  casacore::Double itsError;
+  double itsIndex;
+  casacore::Vector<double> itsStokesIndex;
+  double itsError;
 };
 
 } //# NAMESPACE CASA - END

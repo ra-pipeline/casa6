@@ -107,7 +107,7 @@ if( !rec.nfields() )
 
 
 /* Called at the beginning of each chunk of data */
-casacore::Bool RFATimeFreqCrop :: newChunk (casacore::Int &i)
+bool RFATimeFreqCrop :: newChunk (int &i)
 {
   casacore::LogIO os(casacore::LogOrigin("tfcrop","newChunk","WHERE"));
 
@@ -143,9 +143,9 @@ casacore::Bool RFATimeFreqCrop :: newChunk (casacore::Int &i)
         /* Polarizations/correlations */
 
         corrmask = RFDataMapper::corrMask(chunk.visIter());
-        casacore::Vector<casacore::Int> corrlist(num(POLZN));
-        for(casacore::uInt corr=0; corr<num(POLZN); corr++)
-	  corrlist[corr] = (casacore::Int) ( (corrmask >> corr) & 1 );
+        casacore::Vector<int> corrlist(num(POLZN));
+        for(unsigned int corr=0; corr<num(POLZN); corr++)
+	  corrlist[corr] = (int) ( (corrmask >> corr) & 1 );
 	
         /* Check that the above makes sense */
         if(NumC<1 || NumP<1 || NumB <1 || NumAnt<1 || NumT<1)
@@ -239,7 +239,7 @@ void RFATimeFreqCrop :: AllocateMemory()
 
 
 /* Called once for every TIMESTAMP - for each VisBuf */
-RFA::IterMode RFATimeFreqCrop :: iterTime (casacore::uInt itime) 
+RFA::IterMode RFATimeFreqCrop :: iterTime (unsigned int itime) 
 {
   
   //    cout << "iterTime :: " << itime << endl;
@@ -259,31 +259,31 @@ RFA::IterMode RFATimeFreqCrop :: iterTime (casacore::uInt itime)
     ant2 = vb.antenna2();
     //const casacore::Vector<casacore::Int> &ifrs( chunk.ifrNums() );
     
-    casacore::uInt nBaselinesInData = ant1.nelements();
+    unsigned int nBaselinesInData = ant1.nelements();
     //    cout << "ant1 nelements  : " << nBaselinesInData << " timecnt : " << timecnt << " itertimecnt : " << iterTimecnt << endl;
 
       /* Polarizations/correlations */
       corrmask = RFDataMapper::corrMask(chunk.visIter());
-      casacore::Vector<casacore::Int> corrlist(num(POLZN));
-      for(casacore::uInt corr=0; corr<num(POLZN); corr++)
-	corrlist[corr] = (casacore::Int) ( (corrmask >> corr) & 1 );
+      casacore::Vector<int> corrlist(num(POLZN));
+      for(unsigned int corr=0; corr<num(POLZN); corr++)
+	corrlist[corr] = (int) ( (corrmask >> corr) & 1 );
 
       //      if(nBaselinesInData != num(IFR)) cout << "nbaselines is not consistent !" << endl; 
         
     // Read in the data AND any existing flags into the flagCube - accumulate 
     //   timecnt : casacore::Time counter for each NumT subset
     //   itime : The row counter for each chunk
-    casacore::Bool tfl;
-    for(casacore::uInt pl=0;pl<NumP;pl++)
+    bool tfl;
+    for(unsigned int pl=0;pl<NumP;pl++)
       {
-    	for(casacore::uInt bs=0;bs<nBaselinesInData;bs++)
+    	for(unsigned int bs=0;bs<nBaselinesInData;bs++)
 	  {
-            casacore::Int countflags=0, countpnts=0;
-            casacore::uInt baselinecnt = BaselineIndex(bs,ant1[bs],ant2[bs]);
+            int countflags=0, countpnts=0;
+            unsigned int baselinecnt = BaselineIndex(bs,ant1[bs],ant2[bs]);
             AlwaysAssert( baselinecnt<NumB, casacore::AipsError );
 	    // Read in rowflag
             rowflags( (timecnt*NumB)+baselinecnt ) = flag.getRowFlag( chunk.ifrNum(bs), itime);
-	    for(casacore::uInt ch=0;ch<NumC;ch++)
+	    for(unsigned int ch=0;ch<NumC;ch++)
 	      {
                 // read the data. mapvalue evaluates 'expr'.
 		visc(pl,ch,(timecnt*NumB)+baselinecnt) = mapValue(ch,bs);
@@ -320,7 +320,7 @@ RFA::IterMode RFATimeFreqCrop :: iterTime (casacore::uInt itime)
       {
         //ut << " timecnt : " << timecnt << "   itime : " << itime << "  iterTimecnt : " << iterTimecnt << "   NumT : " << NumT << endl;
 	//        casacore::Int ctimes = timecnt;
-        casacore::Int ctimes = NumT; // User-specified time-interval
+        int ctimes = NumT; // User-specified time-interval
         NumT = timecnt; // Available time-interval. Usually same as NumT - but could be less.
         //ut << " NumT going into all functions : " << NumT << endl;
 
@@ -350,7 +350,7 @@ RFA::IterMode RFATimeFreqCrop :: iterTime (casacore::uInt itime)
 /* Called for each ROW - each baseline in a VisBuf */
 // Fill in the visibilities and flags here.
 // flag.advance() has to get called in iterTime, for iterRow to see the correct values.
-RFA::IterMode RFATimeFreqCrop :: iterRow  (casacore::uInt irow ) 
+RFA::IterMode RFATimeFreqCrop :: iterRow  (unsigned int irow ) 
 {
   AlwaysAssert( irow <= NumT*NumB , casacore::AipsError);
   /* DUMMY CALL */
@@ -364,7 +364,7 @@ RFA::IterMode RFATimeFreqCrop :: iterRow  (casacore::uInt irow )
    are missing (RowFlags */
 void RFATimeFreqCrop :: FlagZeros()
 {
-  casacore::Float temp=0;
+  float temp=0;
   //casacore::Bool flg=false;
   baselineflags=false;
   
@@ -374,24 +374,24 @@ void RFATimeFreqCrop :: FlagZeros()
   /* Also, if all chans and times are flagged for a baseline, set the baselineflag
      baselineflag is used internally to skip unnecessary baselines */
   
-  for(casacore::uInt pl=0;pl<NumP;pl++)
+  for(unsigned int pl=0;pl<NumP;pl++)
     {
-      for(casacore::uInt bs=0;bs<NumB;bs++)
+      for(unsigned int bs=0;bs<NumB;bs++)
 	{
-          casacore::Bool bflag=true; // default is flagged. If anything is unflagged, this will change to false
-	  for(casacore::uInt tm=0;tm<NumT;tm++)
+          bool bflag=true; // default is flagged. If anything is unflagged, this will change to false
+	  for(unsigned int tm=0;tm<NumT;tm++)
 	    {
               // If rowflag is set, flag all chans in it
               if(rowflags(tm*NumB+bs))
 		{
-                  for(casacore::uInt ch=0;ch<NumC;ch++)
+                  for(unsigned int ch=0;ch<NumC;ch++)
 		    flagc(pl,ch,tm*NumB+bs) = true;
 		}
 	      
               // Count flags across channels, and also count the data.
 	      temp=0;
 	      //flg=true;
-	      for(casacore::uInt ch=0;ch<NumC;ch++)
+	      for(unsigned int ch=0;ch<NumC;ch++)
 		{
 		  temp += visc(pl,ch,tm*NumB+bs);
 		  //flg &= flagc(pl,ch,tm*NumB+bs);
@@ -401,13 +401,13 @@ void RFATimeFreqCrop :: FlagZeros()
 	      if(temp==0) 
 		{
 		  rowflags(tm*NumB+bs)=true;
-		  for(casacore::uInt ch=0;ch<NumC;ch++)
+		  for(unsigned int ch=0;ch<NumC;ch++)
 		    flagc(pl,ch,tm*NumB+bs)=true;
 		}
 	      
 	      // Count flags across channels and time,,,,,
               // If any flag is false, bflag will become false
-              for(casacore::uInt ch=0; ch<NumC; ch++)
+              for(unsigned int ch=0; ch<NumC; ch++)
                 bflag &= flagc(pl,ch,tm*NumB+bs);
 	      
 	    }// for tm
@@ -415,8 +415,8 @@ void RFATimeFreqCrop :: FlagZeros()
 	  if(bflag) baselineflags(bs)=true;
 	  else baselineflags(bs)=false;
 	}// for bs
-      casacore::Int ubs=0;
-      for(casacore::uInt bs=0;bs<NumB;bs++)
+      int ubs=0;
+      for(unsigned int bs=0;bs<NumB;bs++)
            if(!baselineflags(bs)) ubs++;
       if(ShowPlots) cout << "Working with " << ubs << " unflagged baseline(s). " << endl;
     }// for pl
@@ -427,14 +427,14 @@ void RFATimeFreqCrop :: FlagZeros()
 
 void RFATimeFreqCrop :: RunTFCrop()
 {
-  casacore::uInt a1,a2;
+  unsigned int a1,a2;
   
   meanBP = 0;
   cleanBP = 0;
   
-  for(casacore::uInt pl=0;pl<NumP;pl++)
+  for(unsigned int pl=0;pl<NumP;pl++)
     {
-      for(casacore::uInt bs=0;bs<NumB;bs++)
+      for(unsigned int bs=0;bs<NumB;bs++)
 	{
 	  if( !baselineflags(bs) )
 	    {
@@ -461,22 +461,22 @@ void RFATimeFreqCrop :: RunTFCrop()
 
 /* Flag in time, and build the average bandpass */
 /* Grow flags by one timestep, check for complete flagged baselines. */
-void RFATimeFreqCrop :: FlagTimeSeries(casacore::uInt pl, casacore::uInt bs)
+void RFATimeFreqCrop :: FlagTimeSeries(unsigned int pl, unsigned int bs)
 {
   //casacore::Float mn=0;
-  casacore::Float sd=0,temp=0,flagcnt=0,tol=0;
-  casacore::uInt a1,a2;
+  float sd=0,temp=0,flagcnt=0,tol=0;
+  unsigned int a1,a2;
   //casacore::Bool flg=false;
   /* For each Channel - fit lines to 1-D data in time - flag according 
    * to them and build up the mean bandpass */
   
-  casacore::Float rmean=0;
+  float rmean=0;
   Ants(bs,&a1,&a2);
 	  //			cout << " Antennas : " << a1 << " & " << a2 << endl;
-	  for(casacore::uInt ch=0;ch<NumC;ch++)
+	  for(unsigned int ch=0;ch<NumC;ch++)
 	    {
 	      tempTS=0;flagTS=false;
-	      for(casacore::uInt tm=0;tm<NumT;tm++)
+	      for(unsigned int tm=0;tm<NumT;tm++)
 		{
 		  tempTS[tm] = visc(pl,ch,((tm*NumB)+bs));
 		  flagTS[tm] = flagc(pl,ch,((tm*NumB)+bs));
@@ -492,7 +492,7 @@ void RFATimeFreqCrop :: FlagTimeSeries(casacore::uInt pl, casacore::uInt bs)
 		  LineFit(tempTS,flagTS,fitTS,0,tempTS.nelements()-1);	
 		  sd = UStd(tempTS,flagTS,fitTS);
 		  
-		  for(casacore::uInt i=0;i<NumT;i++)
+		  for(unsigned int i=0;i<NumT;i++)
 		    if(flagTS[i]==false && fabs(tempTS[i]-fitTS[i]) > T_TOL*sd)
 		      {
 			flagTS[i]=true ;flagcnt++;
@@ -516,7 +516,7 @@ void RFATimeFreqCrop :: FlagTimeSeries(casacore::uInt pl, casacore::uInt bs)
 	      meanBP(pl,bs,ch) = UMean(tempTS,flagTS) ;
 	      
 	      /* write flags to local flag cube */
-	      for(casacore::uInt tm=0;tm<NumT;tm++)
+	      for(unsigned int tm=0;tm<NumT;tm++)
 		flagc(pl,ch,((tm*NumB)+bs))=flagTS[tm];
 	      
 	    }//for ch
@@ -531,8 +531,8 @@ void RFATimeFreqCrop :: FlagTimeSeries(casacore::uInt pl, casacore::uInt bs)
 		  else tol=BASELN_TOL;
 		  if(fabs(rmean/float(NumC)) < tol)
 		    {
-		      for(casacore::uInt ch=0;ch<NumC;ch++)
-			for(casacore::uInt tm=0;tm<NumT;tm++)
+		      for(unsigned int ch=0;ch<NumC;ch++)
+			for(unsigned int tm=0;tm<NumT;tm++)
 			  flagc(pl,ch,((tm*NumB)+bs))=true;
 		      if(CorrChoice==0) 
 			cout << "Antenna Flagged : " << a1 << endl;
@@ -549,16 +549,16 @@ void RFATimeFreqCrop :: FlagTimeSeries(casacore::uInt pl, casacore::uInt bs)
 
 // matpos  :  NumP. NumB. NumC
 
-void RFATimeFreqCrop :: FitCleanBandPass(casacore::uInt pl, casacore::uInt bs)
+void RFATimeFreqCrop :: FitCleanBandPass(unsigned int pl, unsigned int bs)
 {    
   //casacore::Float mn=0,sd=0,temp=0,flagcnt=0,tol=0;
-  casacore::uInt a1,a2;
-  casacore::Bool flg=false;
+  unsigned int a1,a2;
+  bool flg=false;
   
 	  Ants(bs,&a1,&a2);
 	  /* Fit a smooth bandpass */
 	  flg=true;
-	  for(casacore::uInt ch=0;ch<NumC;ch++)	
+	  for(unsigned int ch=0;ch<NumC;ch++)	
 	    {
 	      tempBP[ch] = meanBP(pl,bs,ch);
 	      if(tempBP[ch] != 0) flg=false;
@@ -575,7 +575,7 @@ void RFATimeFreqCrop :: FitCleanBandPass(casacore::uInt pl, casacore::uInt bs)
 		{
 		  /* LineFit to flag off a line fit in frequency */
 		  flagBP=false;
-		  for(casacore::uInt ch=0;ch<tempBP.nelements();ch++)
+		  for(unsigned int ch=0;ch<tempBP.nelements();ch++)
 		    if(tempBP[ch]==0) flagBP[ch]=true;
 		  LineFit(tempBP,flagBP,fitBP,0,tempBP.nelements()-1);	
 		}
@@ -598,7 +598,7 @@ void RFATimeFreqCrop :: FitCleanBandPass(casacore::uInt pl, casacore::uInt bs)
 		  // 	         cout << "meanBP is filled with zeros : baseline : " << a1 << "-" << a2 << endl;
 		  }
 	  */
-	  for(casacore::uInt ch=0;ch<NumC;ch++)
+	  for(unsigned int ch=0;ch<NumC;ch++)
 	    {
 	      if(flg==false) cleanBP(pl,bs,ch)= fitBP[ch];
 	      else cleanBP(pl,bs,ch)=0;
@@ -607,20 +607,20 @@ void RFATimeFreqCrop :: FitCleanBandPass(casacore::uInt pl, casacore::uInt bs)
 }// end FitCleanBandPass    
 
 /* FLAGGING IN FREQUENCY */
-void RFATimeFreqCrop :: FlagBandPass(casacore::uInt pl, casacore::uInt bs)
+void RFATimeFreqCrop :: FlagBandPass(unsigned int pl, unsigned int bs)
 {
-  casacore::Float mn=0,sd=0,temp=0,flagcnt=0;
-  casacore::uInt a1,a2;
+  float mn=0,sd=0,temp=0,flagcnt=0;
+  unsigned int a1,a2;
   //casacore::Bool flg=false;
   
 
 	  Ants(bs,&a1,&a2);
 	  
-	  for(casacore::uInt tm=0;tm<NumT;tm++)
+	  for(unsigned int tm=0;tm<NumT;tm++)
 	    {
 	      /* Divide (or subtract) out the clean bandpass */
 	      tempBP=0,flagBP=0;
-	      for(casacore::uInt ch=0;ch<NumC;ch++)
+	      for(unsigned int ch=0;ch<NumC;ch++)
 		{
 		  flagBP[ch] = flagc(pl,ch,((tm*NumB)+bs));
 		  if(flagBP[ch]==false)
@@ -629,12 +629,12 @@ void RFATimeFreqCrop :: FlagBandPass(casacore::uInt pl, casacore::uInt bs)
 	      
 	      /* Flag outliers */
 	      temp=0;
-	      for(casacore::Int loop=0;loop<5;loop++)
+	      for(int loop=0;loop<5;loop++)
 		{
 		  mn=1;
 		  sd = UStd(tempBP,flagBP,mn);
 		  
-		  for(casacore::uInt ch=0;ch<NumC;ch++)
+		  for(unsigned int ch=0;ch<NumC;ch++)
 		    {
 		      if(flagBP[ch]==false && fabs(tempBP[ch]-mn) > F_TOL*sd)
 			{
@@ -648,7 +648,7 @@ void RFATimeFreqCrop :: FlagBandPass(casacore::uInt pl, casacore::uInt bs)
 	      /* If sum of power in two adjacent channels is more than thresh, flag both side chans */
 	      if(FlagLevel>0)
 		{
-	      for(casacore::uInt ch=1;ch<NumC-1;ch++)
+	      for(unsigned int ch=1;ch<NumC-1;ch++)
 		{
 		  if(flagBP[ch])
 		    {
@@ -659,7 +659,7 @@ void RFATimeFreqCrop :: FlagBandPass(casacore::uInt pl, casacore::uInt bs)
 		}
 
 	      /* Fill the flags into the visbuffer array */
-	      for(casacore::uInt ch=0;ch<NumC;ch++)
+	      for(unsigned int ch=0;ch<NumC;ch++)
 		flagc(pl,ch,((tm*NumB)+bs))=flagBP[ch];
 	      
 	      
@@ -668,19 +668,19 @@ void RFATimeFreqCrop :: FlagBandPass(casacore::uInt pl, casacore::uInt bs)
 }// end FlagBandPass    
 
 /* APPLY FLAG HEURISTICS ON THE FLAGS FOR ALL AUTOCORRELATIONS */
-void RFATimeFreqCrop :: GrowFlags(casacore::uInt pl, casacore::uInt bs)
+void RFATimeFreqCrop :: GrowFlags(unsigned int pl, unsigned int bs)
 {
-  casacore::uInt a1,a2;
+  unsigned int a1,a2;
   //casacore::Bool flg=false;
   
   if(FlagLevel > 0)
     {
 	      Ants(bs,&a1,&a2);
 	      
-	      for(casacore::uInt ch=0;ch<NumC;ch++)
+	      for(unsigned int ch=0;ch<NumC;ch++)
 		{ 
 		  // casacore::uInt fsum=0;
-		  for(casacore::uInt tm=0;tm<NumT;tm++)
+		  for(unsigned int tm=0;tm<NumT;tm++)
 		    {       
 		      if(FlagLevel>1) // flag level 2 and above...
 			{
@@ -744,15 +744,15 @@ void RFATimeFreqCrop :: GrowFlags(casacore::uInt pl, casacore::uInt bs)
 	      if(FlagLevel>0) // flag level 1 and above
 		{
 		  /* If more than 4 surrounding points are flagged, flag it */
-		  casacore::uInt fsum2=0;
-		  for(casacore::uInt ch=1;ch<NumC-1;ch++)
+		  unsigned int fsum2=0;
+		  for(unsigned int ch=1;ch<NumC-1;ch++)
 		    {
-		      for(casacore::uInt tm=1;tm<NumT-1;tm++)
+		      for(unsigned int tm=1;tm<NumT-1;tm++)
 			{
-			  fsum2 = (casacore::uInt)(flagc(pl,ch-1,(((tm-1)*NumB+bs)))) + (casacore::uInt)(flagc(pl,ch-1,((tm*NumB+bs)))) + 
-			    (casacore::uInt)(flagc(pl,ch-1,(((tm+1)*NumB+bs)))) + (casacore::uInt)(flagc(pl,ch,(((tm-1)*NumB+bs)))) + 
-			    (casacore::uInt)(flagc(pl,ch,(((tm+1)*NumB+bs)))) + (casacore::uInt)(flagc(pl,ch+1,(((tm-1)*NumB+bs)))) + 
-			    (casacore::uInt)(flagc(pl,ch+1,((tm*NumB+bs)))) + (casacore::uInt)(flagc(pl,ch+1,(((tm+1)*NumB+bs))));
+			  fsum2 = (unsigned int)(flagc(pl,ch-1,(((tm-1)*NumB+bs)))) + (unsigned int)(flagc(pl,ch-1,((tm*NumB+bs)))) + 
+			    (unsigned int)(flagc(pl,ch-1,(((tm+1)*NumB+bs)))) + (unsigned int)(flagc(pl,ch,(((tm-1)*NumB+bs)))) + 
+			    (unsigned int)(flagc(pl,ch,(((tm+1)*NumB+bs)))) + (unsigned int)(flagc(pl,ch+1,(((tm-1)*NumB+bs)))) + 
+			    (unsigned int)(flagc(pl,ch+1,((tm*NumB+bs)))) + (unsigned int)(flagc(pl,ch+1,(((tm+1)*NumB+bs))));
 			  if(fsum2 > 4) flagc(pl,ch,((tm*NumB+bs))) = true;
 			} // for tm
 		    }// for ch
@@ -760,17 +760,17 @@ void RFATimeFreqCrop :: GrowFlags(casacore::uInt pl, casacore::uInt bs)
 	      
 	      if(FlagLevel>0) // flaglevel = 1 and above
 		{
-		  casacore::uInt fsum2=0;
+		  unsigned int fsum2=0;
 		  /* Grow flags in time */
-		  for(casacore::uInt ch=0;ch<NumC;ch++)
+		  for(unsigned int ch=0;ch<NumC;ch++)
 		    { 
 		      fsum2=0;
 		      /* count unflagged points for this channel (all times) */
-		      for(casacore::uInt tm=0;tm<NumT;tm++)
+		      for(unsigned int tm=0;tm<NumT;tm++)
 			fsum2 += (flagc(pl,ch,((tm*NumB+bs)))==true)?0:1 ; 
 		      /*if more than 50% of the timetange flagged - flag whole timerange for that channel */
 		      if(fsum2 < 0.5*NumT)
-			for(casacore::uInt tm=0;tm<NumT;tm++)
+			for(unsigned int tm=0;tm<NumT;tm++)
 			  flagc(pl,ch,((tm*NumB+bs)))=true;
 		    }// for ch
 		}// if flaglevel>0
@@ -811,7 +811,7 @@ void RFATimeFreqCrop :: GrowFlags(casacore::uInt pl, casacore::uInt bs)
 /* GRAY SCALE DISPLAYS ON ds9 */
 RFA::IterMode RFATimeFreqCrop :: ShowFlagPlots()
 {    
-  casacore::uInt a1,a2;
+  unsigned int a1,a2;
   if(ShowPlots)
     {
       
@@ -828,17 +828,17 @@ RFA::IterMode RFATimeFreqCrop :: ShowFlagPlots()
       */
       
       casacore::IPosition shp(2),tshp(2); shp(0)=NumC; shp(1)=NumT;
-      casacore::Matrix<casacore::Float> dispdat(shp), flagdat(shp);
+      casacore::Matrix<float> dispdat(shp), flagdat(shp);
       
       //	cout << "About to display : allocated. "  << endl;
       
       char choice = 'a';
       
-      casacore::Float runningsum=0, runningflag=0, oldrunningflag=0;
-      for(casacore::uInt pl=0;pl<NumP;pl++)
+      float runningsum=0, runningflag=0, oldrunningflag=0;
+      for(unsigned int pl=0;pl<NumP;pl++)
 	{
 	  if(choice == 's') continue;
-	  for(casacore::uInt bs=0;bs<NumB;bs++)
+	  for(unsigned int bs=0;bs<NumB;bs++)
 	    {
 	      if(choice == 's') continue;
 	      if(baselineflags(bs)) continue;
@@ -852,15 +852,15 @@ RFA::IterMode RFATimeFreqCrop :: ShowFlagPlots()
 	      else
 		{if(a1==a2) continue;} // choose cross correlations
 	      
-	      for(casacore::uInt ch=0;ch<NumC;ch++)	
+	      for(unsigned int ch=0;ch<NumC;ch++)	
 		{
 		  tempBP[ch] = meanBP(pl,bs,ch);
 		  fitBP[ch] = cleanBP(pl,bs,ch);
 		}
 	      
-	      for(casacore::uInt ch=0;ch<NumC;ch++)
+	      for(unsigned int ch=0;ch<NumC;ch++)
 		{ 
-		  for(casacore::uInt tm=0;tm<NumT;tm++)
+		  for(unsigned int tm=0;tm<NumT;tm++)
 		    {       
                       // casacore::Data with pre-flags
 		      dispdat(ch,tm) = visc(pl,ch,(((tm*NumB)+bs))) * (!chunkflags(pl,ch,((tm+iterTimecnt-NumT)*NumB)+bs));
@@ -934,22 +934,22 @@ RFA::IterMode RFATimeFreqCrop :: ShowFlagPlots()
 */
 void RFATimeFreqCrop :: ExtendFlags()
 {    
-  casacore::uInt a1,a2;
+  unsigned int a1,a2;
   
   /* FLAG BASELINES FROM THE SELF FLAGS */
   if(CorrChoice ==0)
     {	
       cout << " Flagging Cross correlations from self correlation flags " << endl;
-      for(casacore::uInt pl=0;pl<NumP;pl++)
+      for(unsigned int pl=0;pl<NumP;pl++)
 	{
-	  for(casacore::uInt bs=0;bs<NumB;bs++)
+	  for(unsigned int bs=0;bs<NumB;bs++)
 	    {
 	      if(baselineflags(bs)) continue;
 	      Ants(bs,&a1,&a2);
 	      if(a1 == a2) continue; // choose cross correlations
-	      for(casacore::uInt ch=0;ch<NumC;ch++)
+	      for(unsigned int ch=0;ch<NumC;ch++)
 		{
-		  for(casacore::uInt tm=0;tm<NumT;tm++)
+		  for(unsigned int tm=0;tm<NumT;tm++)
 		    {
 		      flagc(pl,ch,((tm*NumB+bs))) = flagc(pl,ch,((tm*NumB)+SELF(a1))) | flagc(pl,ch,((tm*NumB)+SELF(a1))); 
 		    }//for tm
@@ -964,15 +964,15 @@ void RFATimeFreqCrop :: FillChunkFlags()
 {
   //cout << " Diagnostics on flag cube " << endl;
   
-  for(casacore::uInt pl=0;pl<NumP;pl++)
+  for(unsigned int pl=0;pl<NumP;pl++)
     {
-      for(casacore::uInt bs=0;bs<NumB;bs++)
+      for(unsigned int bs=0;bs<NumB;bs++)
 	{
 	  //if(RowFlags(pl,(tm*NumB)+bs)==true)
 	  //	continue;
-	  for(casacore::uInt ch=0;ch<NumC;ch++)
+	  for(unsigned int ch=0;ch<NumC;ch++)
 	    {
-	      for(casacore::uInt tm=0;tm<NumT;tm++)
+	      for(unsigned int tm=0;tm<NumT;tm++)
 		{
 		  if(flagc(pl,ch,((tm*NumB)+bs))==true )  
 		    {
@@ -1013,7 +1013,7 @@ void RFATimeFreqCrop :: startFlag (bool verbose)
 
 
 /* Write Flags to casacore::MS */
-void RFATimeFreqCrop :: iterFlag(casacore::uInt itime)
+void RFATimeFreqCrop :: iterFlag(unsigned int itime)
 {
   //  cout << "iterFlag :: Set flags for time : " << itime << endl;
   
@@ -1024,7 +1024,7 @@ void RFATimeFreqCrop :: iterFlag(casacore::uInt itime)
       flag.advance(itime);
       corrmask = RFDataMapper::corrMask(chunk.visIter());
       
-      const casacore::Vector<casacore::Int> &ifrs( chunk.ifrNums() );
+      const casacore::Vector<int> &ifrs( chunk.ifrNums() );
       if(ant1.shape() != (vb.antenna1()).shape())
 	ant1.resize((vb.antenna1()).shape());
       ant1 = vb.antenna1();
@@ -1033,16 +1033,16 @@ void RFATimeFreqCrop :: iterFlag(casacore::uInt itime)
 	ant2.resize((vb.antenna2()).shape());
       ant2 = vb.antenna2();
       
-      casacore::uInt nbs = ant1.nelements();
-      for(casacore::uInt pl=0;pl<NumP;pl++)
+      unsigned int nbs = ant1.nelements();
+      for(unsigned int pl=0;pl<NumP;pl++)
 	{
-	  for(casacore::uInt bs=0;bs<nbs;bs++)
+	  for(unsigned int bs=0;bs<nbs;bs++)
 	    {
-              casacore::Bool bflag=true;
-	      casacore::uInt baselinecnt = BaselineIndex(bs,ant1[bs],ant2[bs]);
-	      for(casacore::uInt ch=0;ch<NumC;ch++)
+              bool bflag=true;
+	      unsigned int baselinecnt = BaselineIndex(bs,ant1[bs],ant2[bs]);
+	      for(unsigned int ch=0;ch<NumC;ch++)
 		{
-		  if(chunkflags(pl,ch,(itime*NumB)+baselinecnt)==(casacore::Bool)true)
+		  if(chunkflags(pl,ch,(itime*NumB)+baselinecnt)==(bool)true)
 		    flag.setFlag(ch,ifrs(bs));
                   bflag &= chunkflags(pl,ch,(itime*NumB)+baselinecnt);
 		}
@@ -1100,7 +1100,7 @@ void RFATimeFreqCrop :: endChunk ()
   // Count flags
   if(!StopAndExit)
     {
-      casacore::Float runningcount=0, runningflag=0;
+      float runningcount=0, runningflag=0;
       
       //const casacore::Vector<casacore::Int> &ifrs( chunk.ifrNums() );
       if(ant1.shape() != (vb.antenna1()).shape())
@@ -1111,15 +1111,15 @@ void RFATimeFreqCrop :: endChunk ()
 	ant2.resize((vb.antenna2()).shape());
       ant2 = vb.antenna2();
       
-      casacore::uInt nbs = ant1.nelements();
-      for(casacore::uInt pl=0;pl<NumP;pl++)
+      unsigned int nbs = ant1.nelements();
+      for(unsigned int pl=0;pl<NumP;pl++)
 	{
-	  for(casacore::uInt bs=0;bs<nbs;bs++)
+	  for(unsigned int bs=0;bs<nbs;bs++)
 	    {
-	      casacore::uInt baselinecnt = BaselineIndex(bs,ant1[bs],ant2[bs]);
-	      for(casacore::uInt ch=0;ch<NumC;ch++)
+	      unsigned int baselinecnt = BaselineIndex(bs,ant1[bs],ant2[bs]);
+	      for(unsigned int ch=0;ch<NumC;ch++)
 		{
-		  for(casacore::uInt tm=0;tm<num(TIME);tm++)
+		  for(unsigned int tm=0;tm<num(TIME);tm++)
 		    {
 		      if (chunkflags(pl,ch,((tm)*NumB)+baselinecnt)) runningflag++;
 		      runningcount++;
@@ -1130,9 +1130,9 @@ void RFATimeFreqCrop :: endChunk ()
       
       /* Polarizations/correlations */
       corrmask = RFDataMapper::corrMask(chunk.visIter());
-      casacore::Vector<casacore::Int> corrlist(num(POLZN));
-      for(casacore::uInt corr=0; corr<num(POLZN); corr++)
-	corrlist[corr] = (casacore::Int) ( (corrmask >> corr) & 1 );
+      casacore::Vector<int> corrlist(num(POLZN));
+      for(unsigned int corr=0; corr<num(POLZN); corr++)
+	corrlist[corr] = (int) ( (corrmask >> corr) & 1 );
       
       //      cout << "--> Flagged " << 100 * runningflag/runningcount << " % on " << Expr << ". Applying to correlations : " << corrlist << endl;
       os << "TFCROP : Flagged " << 100 * runningflag/runningcount << " % on " << Expr << ". Applying to corrs : " << corrlist;
@@ -1157,9 +1157,9 @@ RFATimeFreqCrop :: ~RFATimeFreqCrop ()
 
 
 /* Calculate the MEAN of 'vect' ignoring values flagged in 'flag' */
-casacore::Float RFATimeFreqCrop :: UMean(casacore::Vector<casacore::Float> vect, casacore::Vector<casacore::Bool> flag)
+float RFATimeFreqCrop :: UMean(casacore::Vector<float> vect, casacore::Vector<bool> flag)
 {
-  casacore::Float mean=0;
+  float mean=0;
   int cnt=0;
   for(int i=0;i<(int)vect.nelements();i++)
     if(flag[i]==false)
@@ -1174,9 +1174,9 @@ casacore::Float RFATimeFreqCrop :: UMean(casacore::Vector<casacore::Float> vect,
 
 /* Calculate the STANDARD DEVN. of 'vect' w.r.to a given 'fit' 
  * ignoring values flagged in 'flag' */
-casacore::Float RFATimeFreqCrop :: UStd(casacore::Vector<casacore::Float> vect, casacore::Vector<casacore::Bool> flag, casacore::Vector<casacore::Float> fit)
+float RFATimeFreqCrop :: UStd(casacore::Vector<float> vect, casacore::Vector<bool> flag, casacore::Vector<float> fit)
 {
-  casacore::Float std=0;
+  float std=0;
   int n=0,cnt=0;
   n = vect.nelements() < fit.nelements() ? vect.nelements() : fit.nelements();
   for(int i=0;i<n;i++)
@@ -1192,9 +1192,9 @@ casacore::Float RFATimeFreqCrop :: UStd(casacore::Vector<casacore::Float> vect, 
 
 /* Calculate the STANDARD DEVN. of 'vect' w.r.to a given mean 
  * ignoring values flagged in 'flag' */
-casacore::Float RFATimeFreqCrop :: UStd(casacore::Vector<casacore::Float> vect, casacore::Vector<casacore::Bool> flag, casacore::Float mean)
+float RFATimeFreqCrop :: UStd(casacore::Vector<float> vect, casacore::Vector<bool> flag, float mean)
 {
-  casacore::Float std=0;
+  float std=0;
   int cnt=0;
   for(int i=0;i<(int)vect.nelements();i++)
     if(flag[i]==false)
@@ -1206,15 +1206,15 @@ casacore::Float RFATimeFreqCrop :: UStd(casacore::Vector<casacore::Float> vect, 
 }
 
 /* Fit Piecewise polynomials to 'data' and get the 'fit' */
-void RFATimeFreqCrop :: CleanBand(casacore::Vector<casacore::Float> data,casacore::Vector<casacore::Float> fit)
+void RFATimeFreqCrop :: CleanBand(casacore::Vector<float> data,casacore::Vector<float> fit)
 {
   //    casacore::Int step=0,ind=0;
-  casacore::Int deg=0; //start=0;
-  casacore::Int left=0,right=0;
+  int deg=0; //start=0;
+  int left=0,right=0;
   //  casacore::Int le=0,ri=0;
-  casacore::Float sd,TOL=3;
-  casacore::Vector<casacore::Float> tdata;
-  casacore::Vector<casacore::Bool> tfband;
+  float sd,TOL=3;
+  casacore::Vector<float> tdata;
+  casacore::Vector<bool> tfband;
   
   tfband.resize(data.nelements());
   tdata.resize(data.nelements());
@@ -1223,24 +1223,24 @@ void RFATimeFreqCrop :: CleanBand(casacore::Vector<casacore::Float> data,casacor
   tdata = data;
   
   /* replace empty data values by adjacent values */
-  for(casacore::uInt i=0;i<tdata.nelements();i++)
+  for(unsigned int i=0;i<tdata.nelements();i++)
     {
       if(tdata[i]==0)
 	{
 	  if(i==0)// find first non-zero value and set to that.
 	    {
-	      casacore::Int ind=0;
-	      for(casacore::uInt j=1;j<tdata.nelements();j++)
+	      int ind=0;
+	      for(unsigned int j=1;j<tdata.nelements();j++)
 		if(tdata[j]!=0){ind=j;break;}
 	      if(ind==0) tdata[i]=0;
 	      else tdata[i]=tdata[ind];
 	    }
 	  else// find next non-zero value and interpolate.
 	    {
-	      casacore::Int indr=0;
-	      for(casacore::uInt j=i+1;j<tdata.nelements();j++)
+	      int indr=0;
+	      for(unsigned int j=i+1;j<tdata.nelements();j++)
 		if(tdata[j]!=0){indr=j;break;}
-	      casacore::Int indl=-1;
+	      int indl=-1;
 	      for(int j = i ; j >= 0 ; j--)
 		if(tdata[j]!=0){indl=j;break;}
 	      
@@ -1254,7 +1254,7 @@ void RFATimeFreqCrop :: CleanBand(casacore::Vector<casacore::Float> data,casacor
   
   
   /* If there still are empty points (entire spectrum is flagged) flag it. */
-  for(casacore::uInt i=0;i<tdata.nelements();i++)
+  for(unsigned int i=0;i<tdata.nelements();i++)
     if(tdata[i]==0) 
       {
 	//cout << "chan " << i << " is blank" << endl;
@@ -1263,13 +1263,13 @@ void RFATimeFreqCrop :: CleanBand(casacore::Vector<casacore::Float> data,casacor
   
   fit = tdata;
   
-  casacore::Int psize=1;
-  casacore::Int leftover=1,leftover_front=0,npieces=1;
+  int psize=1;
+  int leftover=1,leftover_front=0,npieces=1;
   
   deg=1;
   npieces=1;
   
-  for(casacore::uInt j=0;j<=4;j++)
+  for(unsigned int j=0;j<=4;j++)
     {
       //     if(j==0) {deg = 1;npieces=1;}
       //     if(j==1) {deg = 1;npieces=5;}
@@ -1289,7 +1289,7 @@ void RFATimeFreqCrop :: CleanBand(casacore::Vector<casacore::Float> data,casacor
       leftover_front = (int)(leftover/2.0);
       
       left=0; right=tdata.nelements()-1;
-      for(casacore::Int p=0;p<npieces;p++)
+      for(int p=0;p<npieces;p++)
 	{
 	  if(npieces>1)
 	    {
@@ -1310,15 +1310,15 @@ void RFATimeFreqCrop :: CleanBand(casacore::Vector<casacore::Float> data,casacor
       int winstart=0, winend=0;
       float winsum=0.0;
       int offset=2;
-      for(casacore::uInt i=offset;i<tdata.nelements()-offset;i++)
+      for(unsigned int i=offset;i<tdata.nelements()-offset;i++)
 	{
 	  winstart = i-offset;
 	  winend = i+offset;
 	  if(winstart<0)winstart=0;
-	  if(static_cast<casacore::uInt>(winend)>=tdata.nelements()) winend=tdata.nelements()-1;
+	  if(static_cast<unsigned int>(winend)>=tdata.nelements()) winend=tdata.nelements()-1;
 	  if(winend <= winstart) break;
 	  winsum=0.0;
-	  for(casacore::uInt wi=winstart;wi<=static_cast<casacore::uInt>(winend);++wi)
+	  for(unsigned int wi=winstart;wi<=static_cast<unsigned int>(winend);++wi)
 	    winsum += fit[wi];
 	  fit[i] = winsum/(winend-winstart+1);
 	}
@@ -1335,7 +1335,7 @@ void RFATimeFreqCrop :: CleanBand(casacore::Vector<casacore::Float> data,casacor
 #endif
       
       /* Detect outliers */
-      for(casacore::uInt i=0;i<tdata.nelements();i++)
+      for(unsigned int i=0;i<tdata.nelements();i++)
 	{
 	  if(tdata[i]-fit[i] > TOL*sd) 
 	    tfband[i]=true;
@@ -1349,15 +1349,15 @@ void RFATimeFreqCrop :: CleanBand(casacore::Vector<casacore::Float> data,casacor
 
   /* Fit a polynomial to 'data' from lim1 to lim2, of given degree 'deg', 
    * taking care of flags in 'flag', and returning the fitted values in 'fit' */
-void RFATimeFreqCrop :: PolyFit(casacore::Vector<casacore::Float> data,casacore::Vector<casacore::Bool> flag, casacore::Vector<casacore::Float> fit, casacore::uInt lim1, casacore::uInt lim2,casacore::uInt deg)
+void RFATimeFreqCrop :: PolyFit(casacore::Vector<float> data,casacore::Vector<bool> flag, casacore::Vector<float> fit, unsigned int lim1, unsigned int lim2,unsigned int deg)
 {
-  static casacore::Vector<casacore::Double> x;
-  static casacore::Vector<casacore::Double> y;
-  static casacore::Vector<casacore::Double> sig;
-  static casacore::Vector<casacore::Double> solution;
+  static casacore::Vector<double> x;
+  static casacore::Vector<double> y;
+  static casacore::Vector<double> sig;
+  static casacore::Vector<double> solution;
   
-  casacore::uInt cnt=0;
-  for(casacore::uInt i=lim1;i<=lim2;i++)
+  unsigned int cnt=0;
+  for(unsigned int i=lim1;i<=lim2;i++)
     if(flag[i]==false) cnt++;
   
   if(cnt <= deg)
@@ -1367,8 +1367,8 @@ void RFATimeFreqCrop :: PolyFit(casacore::Vector<casacore::Float> data,casacore:
     }
   
   
-  casacore::LinearFit<casacore::Double> fitter;
-  casacore::Polynomial<casacore::AutoDiff<casacore::Double> > combination(deg);
+  casacore::LinearFit<double> fitter;
+  casacore::Polynomial<casacore::AutoDiff<double> > combination(deg);
   
   
   combination.setCoefficient(0,0.0);
@@ -1382,7 +1382,7 @@ void RFATimeFreqCrop :: PolyFit(casacore::Vector<casacore::Float> data,casacore:
   sig.resize(lim2-lim1+1);
   solution.resize(deg+1);
   
-  for(casacore::uInt i=lim1;i<=lim2;i++)
+  for(unsigned int i=lim1;i<=lim2;i++)
     {
       x[i-lim1] = i+1;
       y[i-lim1] = data[i];
@@ -1394,10 +1394,10 @@ void RFATimeFreqCrop :: PolyFit(casacore::Vector<casacore::Float> data,casacore:
   fitter.setFunction(combination);
   solution = fitter.fit(x,y,sig);
   
-  for(casacore::uInt i=lim1;i<=lim2;i++)
+  for(unsigned int i=lim1;i<=lim2;i++)
     {
       fit[i]=0;
-      for(casacore::uInt j=0;j<deg+1;j++)
+      for(unsigned int j=0;j<deg+1;j++)
 	fit[i] += solution[j]*pow((double)(x[i-lim1]),(double)j);
     }
   
@@ -1407,14 +1407,14 @@ void RFATimeFreqCrop :: PolyFit(casacore::Vector<casacore::Float> data,casacore:
 
 /* Fit a LINE to 'data' from lim1 to lim2, taking care of flags in 
  * 'flag', and returning the fitted values in 'fit' */
-void RFATimeFreqCrop :: LineFit(casacore::Vector<casacore::Float> data, casacore::Vector<casacore::Bool> flag, casacore::Vector<casacore::Float> fit, casacore::uInt lim1, casacore::uInt lim2)
+void RFATimeFreqCrop :: LineFit(casacore::Vector<float> data, casacore::Vector<bool> flag, casacore::Vector<float> fit, unsigned int lim1, unsigned int lim2)
 {
   float Sx = 0, Sy = 0, Sxx = 0, Sxy = 0, S = 0, a, b, sd, mn;
   
   mn = UMean(data, flag);
   sd = UStd (data, flag, mn);
   
-  for (casacore::uInt i = lim1; i <= lim2; i++)
+  for (unsigned int i = lim1; i <= lim2; i++)
     {
       if (flag[i] == false) // if unflagged
 	{
@@ -1428,16 +1428,16 @@ void RFATimeFreqCrop :: LineFit(casacore::Vector<casacore::Float> data, casacore
   a = (Sxx * Sy - Sx * Sxy) / (S * Sxx - Sx * Sx);
   b = (S * Sxy - Sx * Sy) / (S * Sxx - Sx * Sx);
   
-  for (casacore::uInt i = lim1; i <= lim2; i++)
+  for (unsigned int i = lim1; i <= lim2; i++)
     fit[i] = a + b * i;
   
 }
 
 /* Return antenna numbers from baseline number - upper triangle storage */
-void RFATimeFreqCrop :: Ants(casacore::uInt bs, casacore::uInt *a1, casacore::uInt *a2)
+void RFATimeFreqCrop :: Ants(unsigned int bs, unsigned int *a1, unsigned int *a2)
 {
-  casacore::uInt sum=0,cnt=0;
-  for(casacore::uInt i=(NumAnt);i>1;i--)
+  unsigned int sum=0,cnt=0;
+  for(unsigned int i=(NumAnt);i>1;i--)
     {
       sum += i;
       if(sum<=bs) cnt++;
@@ -1451,7 +1451,7 @@ void RFATimeFreqCrop :: Ants(casacore::uInt bs, casacore::uInt *a1, casacore::uI
 }
 
 /* Return baseline index from a pair of antenna numbers - upper triangle storage */
-casacore::uInt RFATimeFreqCrop :: BaselineIndex(casacore::uInt /*row*/, casacore::uInt a1, casacore::uInt a2)
+unsigned int RFATimeFreqCrop :: BaselineIndex(unsigned int /*row*/, unsigned int a1, unsigned int a2)
 {
   return ( (NumAnt)*((NumAnt)+1)/2 - ((NumAnt)-a1)*((NumAnt)-a1+1)/2 + (a2 - a1) );
 }
@@ -1459,7 +1459,7 @@ casacore::uInt RFATimeFreqCrop :: BaselineIndex(casacore::uInt /*row*/, casacore
 
 
 /* Display a 2D data set on DS9 in gray scale */
-void RFATimeFreqCrop :: Display_ds9(casacore::Int xdim, casacore::Int ydim, casacore::Matrix<casacore::Float> &data, casacore::Int frame)
+void RFATimeFreqCrop :: Display_ds9(int xdim, int ydim, casacore::Matrix<float> &data, int frame)
 {
   
   FILE *SAOout = NULL;
@@ -1484,9 +1484,9 @@ void RFATimeFreqCrop :: Display_ds9(casacore::Int xdim, casacore::Int ydim, casa
     {
       //      for (i = 0; i < ydim; i++)
       //	fwrite (data[i], sizeof (float) * xdim, 1, SAOout);
-      casacore::Bool deleteit=false;
-      casacore::Float *dataptr = data.getStorage(deleteit);
-      fwrite(dataptr, sizeof(casacore::Float)*xdim*ydim, 1, SAOout);
+      bool deleteit=false;
+      float *dataptr = data.getStorage(deleteit);
+      fwrite(dataptr, sizeof(float)*xdim*ydim, 1, SAOout);
       pclose (SAOout);
       //if(deleteit) data.freeStorage(dataptr,true);
     }
@@ -1507,7 +1507,7 @@ void RFATimeFreqCrop :: Display_ds9(casacore::Int xdim, casacore::Int ydim, casa
 }
 
 /* Display a line plot in DS9 !!! */
-void RFATimeFreqCrop :: Plot_ds9(casacore::Int dim, casacore::Vector<casacore::Float> data1, casacore::Vector<casacore::Float> data2)
+void RFATimeFreqCrop :: Plot_ds9(int dim, casacore::Vector<float> data1, casacore::Vector<float> data2)
 {
   
   //  FILE *SAOout = NULL;

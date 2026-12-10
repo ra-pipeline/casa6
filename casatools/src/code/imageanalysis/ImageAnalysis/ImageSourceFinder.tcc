@@ -76,19 +76,19 @@ template <class T>
 ImageSourceFinder<T>::~ImageSourceFinder () {}
 
 template <class T>
-ComponentList ImageSourceFinder<T>::findSources (casacore::Int nMax) {
+ComponentList ImageSourceFinder<T>::findSources (int nMax) {
    return _findSources(nMax);
 }
 
 template <class T>
 SkyComponent ImageSourceFinder<T>::findSourceInSky (
-	casacore::Vector<casacore::Double>& absPixel
+	casacore::Vector<double>& absPixel
 ) {
 
 	// Find sky
-	casacore::Int dC;
+	int dC;
 	casacore::String errorMessage;
-	casacore::Vector<casacore::Int> pixelAxes, worldAxes;
+	casacore::Vector<int> pixelAxes, worldAxes;
 	auto subImage = SubImageFactory<T>::createSubImageRO(
 		*this->_getImage(), *this->_getRegion(), this->_getMask(),
 		this->_getLog().get(), casacore::AxesSpecifier()
@@ -111,7 +111,7 @@ SkyComponent ImageSourceFinder<T>::findSourceInSky (
 	// Make casacore::SubImage of plane of sky holding maximum or minimum
          
 	casacore::IPosition shape = subImage->shape();
-	const casacore::uInt nDim = subImage->ndim();
+	const unsigned int nDim = subImage->ndim();
 
 	absPixel.resize(nDim);
 	casacore::IPosition blc;
@@ -121,7 +121,7 @@ SkyComponent ImageSourceFinder<T>::findSourceInSky (
 
 		blc = maxPos;
 		trc = maxPos;
-		for (casacore::uInt i=0; i<nDim; ++i) {
+		for (unsigned int i=0; i<nDim; ++i) {
 			absPixel(i) = maxPos(i);
 		}
 	}
@@ -132,14 +132,14 @@ SkyComponent ImageSourceFinder<T>::findSourceInSky (
 		if (abs(valueMax) > abs(valueMin)) {
 			blc = maxPos;
 			trc = maxPos;
-			for (casacore::uInt i=0; i<nDim; ++i) {
+			for (unsigned int i=0; i<nDim; ++i) {
 				absPixel(i) = maxPos(i);
 			}
 		}
 		else {
 			blc = minPos;
 			trc = minPos;
-			for (casacore::uInt i=0; i<nDim; ++i) {
+			for (unsigned int i=0; i<nDim; ++i) {
 				absPixel(i) = maxPos(i);
 			}
 		}
@@ -166,7 +166,7 @@ SkyComponent ImageSourceFinder<T>::findSourceInSky (
 	SkyComponent sky = list.component(0);
 	casacore::DirectionCoordinate dCoord = cSys.directionCoordinate(dC);
 	casacore::MDirection mDir = sky.shape().refDirection();
-	casacore::Vector<casacore::Double> dirPixel(2);
+	casacore::Vector<double> dirPixel(2);
 	ThrowIf(
 		!dCoord.toPixel(dirPixel, mDir), dCoord.errorMessage()
 	);
@@ -176,7 +176,7 @@ SkyComponent ImageSourceFinder<T>::findSourceInSky (
 }
 
 template <class T> ComponentList ImageSourceFinder<T>::_findSources (
-	casacore::Int nMax
+	int nMax
 ) {
 	ComponentList listOut;
 
@@ -188,14 +188,14 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
 	);
 
 	const auto& cSys = subImage->coordinates();
-	casacore::Bool xIsLong = cSys.isDirectionAbscissaLongitude();
+	bool xIsLong = cSys.isDirectionAbscissaLongitude();
 
 	// Width support for fast source finder.
 	// Can go to w/off/off2 = 5/2/1 but craps out if bigger.
 
-	casacore::Int w = 3;
-	casacore::Int off = 1;
-	casacore::Int off2 = 0;
+	int w = 3;
+	int off = 1;
+	int off2 = 0;
 
 	// Results matrix
 	casacore::Matrix<typename casacore::NumericTraits<T>::PrecisionType> mat(w,w);
@@ -204,20 +204,20 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
     
 	// Assume only positive
     
-	casacore::Double asign(1.0);
+	double asign(1.0);
 
 	// Fitting data
  
 	casacore::LSQaips fit(6);
 	casacore::Vector<T> gel(6);
-	casacore::uInt rank;
+	unsigned int rank;
 	casacore::Vector<T> sol(6);
    
 	// casacore::Input data arrays
 
 	casacore::IPosition inShape = subImage->shape();
-	casacore::Int nx = inShape(0);
-	casacore::Int ny = inShape(1);
+	int nx = inShape(0);
+	int ny = inShape(1);
 	ThrowIf(
 		ny <= w,
 		"Need at least " + casacore::String(casacore::ValueToString(w+1))
@@ -225,22 +225,22 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
 	);
 	casacore::IPosition inSliceShape(2, nx, 1);
 	casacore::Block<casacore::COWPtr<casacore::Array<T> > > inPtr(w);
-	casacore::Block<casacore::COWPtr<casacore::Array<casacore::Bool> > > inMaskPtr(w);
-	casacore::Matrix<casacore::Bool> inDone(w,nx);
+	casacore::Block<casacore::COWPtr<casacore::Array<bool> > > inMaskPtr(w);
+	casacore::Matrix<bool> inDone(w,nx);
 	inDone = false;
-	for (casacore::Int j=0; j<w; ++j) {
+	for (int j=0; j<w; ++j) {
 		inPtr[j] = casacore::COWPtr<casacore::Array<T> >(new casacore::Array<T>(inSliceShape));
-		inMaskPtr[j] = casacore::COWPtr<casacore::Array<casacore::Bool> >(new casacore::Array<casacore::Bool>(inSliceShape));
+		inMaskPtr[j] = casacore::COWPtr<casacore::Array<bool> >(new casacore::Array<bool>(inSliceShape));
 	}
 	// Read first w-1 lines
-	casacore::Int inp = 0;
+	int inp = 0;
 	casacore::IPosition start(inShape);
 	start = 0;
 	casacore::IPosition pos(1,0);
-	for (casacore::Int j=0; j<(w-1); ++j) {
+	for (int j=0; j<(w-1); ++j) {
 		subImage->getSlice(inPtr[inp+j], casacore::Slicer(start, inSliceShape), true);
 		subImage->getMaskSlice(inMaskPtr[inp+j], casacore::Slicer(start, inSliceShape), true);
-		for (casacore::Int i=0; i<nx; ++i) {
+		for (int i=0; i<nx; ++i) {
 			pos(0) = i;
 			inDone(inp+j, i) = inMaskPtr[inp+j].ref()(pos);
 		}
@@ -248,12 +248,12 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
 	}
 	// Loop through remaining lines
                
-	for (casacore::Int j=(w-1); j<ny; ++j) {
+	for (int j=(w-1); j<ny; ++j) {
 		inp++;
 		inp %= w;
 		subImage->getSlice(inPtr[(inp+1)%w], casacore::Slicer(start, inSliceShape), true);
 		subImage->getMaskSlice(inMaskPtr[(inp+1)%w], casacore::Slicer(start, inSliceShape), true);
-		for (casacore::Int i=0; i<nx; ++i) {
+		for (int i=0; i<nx; ++i) {
 			pos(0) = i;
 			inDone((inp+1)%w, i) = !(inMaskPtr[(inp+1)%w].ref()(pos));
 		}
@@ -261,7 +261,7 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
          
 		// All points
 
-		for (casacore::Int i=off; i<(nx-off); ++i) {
+		for (int i=off; i<(nx-off); ++i) {
 			if (inDone(inp, i)) {
 				continue;             // point already used or masked
 			}
@@ -280,9 +280,9 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
          
 			// Make local data field
             
-			casacore::Bool xt = false;
-			for (casacore::Int jj=-off; jj<(off+1); ++jj) {
-				for (casacore::Int ii=-off; ii<(off+1); ++ii) {
+			bool xt = false;
+			for (int jj=-off; jj<(off+1); ++jj) {
+				for (int ii=-off; ii<(off+1); ++ii) {
 					if (inDone((inp+jj+w)%w, i+ii)) {    // already used
 						xt = true;
 						break;
@@ -311,10 +311,10 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
 
 			// Solve general ellipsoid
     
-			casacore::Int k = 0;
+			int k = 0;
 			fit.set(6);
-			for (casacore::Int jj=-off; jj<(off+1); ++jj) {
-				for (casacore::Int ii=-off; ii<(off+1); ++ii) {
+			for (int jj=-off; jj<(off+1); ++jj) {
+				for (int ii=-off; ii<(off+1); ++ii) {
 					gel(0)= 1;
 					gel(1) = jj;
 					gel(2) = ii;
@@ -357,10 +357,10 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
 			}
 			if (v<_cutoff*abs(rs(0,0))) continue;             // too small
 
-			for (casacore::Int k=0; k<nMax; ++k) {
+			for (int k=0; k<nMax; ++k) {
 				if (v>=rs(k,0)) {
-					for (casacore::Int l=nMax-1; l>k; --l) {
-						for (casacore::uInt i0=0; i0<3; ++i0) {
+					for (int l=nMax-1; l>k; --l) {
+						for (unsigned int i0=0; i0<3; ++i0) {
 							rs(l,i0) = rs(l-1,i0);
 						}
 					}
@@ -369,8 +369,8 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
 					rs(k,1) = i+r0;                        // X
 					rs(k,2) = j+r1-1;                      // Y
 
-					for (casacore::Int jj=-off; jj<(off+1); ++jj) {
-						for (casacore::Int ii=-off; ii<(off+1); ++ii) {
+					for (int jj=-off; jj<(off+1); ++jj) {
+						for (int ii=-off; ii<(off+1); ++ii) {
 							inDone((inp+jj+w)%w, i+ii) = true;
 						}
 					}
@@ -381,9 +381,9 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
 	}
                        
 	// Find the number filled
-	casacore::Int nFound = 0;
+	int nFound = 0;
 	auto x = _cutoff*abs(rs(0,0));
-	for (casacore::Int k=0; k<nMax; ++k) {
+	for (int k=0; k<nMax; ++k) {
 		if (abs(rs(k,0)) < x || rs(k,0) == 0) {
 			break;
 		}
@@ -404,7 +404,7 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
 
 		// Loop over found sources
 
-		for (casacore::Int k=0; k<nFound; ++k) {
+		for (int k=0; k<nFound; ++k) {
 			if (_width <= 0) {
 
 				// This means we want just the default shape estimates only
@@ -416,8 +416,8 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
 			else {
 
 				// See if we can do this source
-				casacore::Int iCen = casacore::Int(rs(k,1));
-				casacore::Int jCen = casacore::Int(rs(k,2));
+				int iCen = int(rs(k,1));
+				int jCen = int(rs(k,2));
 				casacore::IPosition blc0(subImage->ndim(),0);
 				casacore::IPosition trc0(subImage->ndim(),0);
 				blc0(0) = iCen - _width;
@@ -441,7 +441,7 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
 
 					casacore::IPosition shp = trc0 - blc0 + 1;
 					casacore::Array<T> dataIn = subImage->getSlice(blc0, shp, false);
-					casacore::Array<casacore::Bool> maskIn = subImage->getMaskSlice(blc0, shp, false);
+					casacore::Array<bool> maskIn = subImage->getMaskSlice(blc0, shp, false);
 					casacore::Array<T> sigmaIn(dataIn.shape(),1.0F);
 
 					// Make fitter, add model and fit
@@ -477,14 +477,14 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
 	// Fill SkyComponents
 	*this->_getLog() << casacore::LogIO::NORMAL << "Found " << nFound << " sources" << casacore::LogIO::POST;
 	const casacore::Unit& bU = subImage->units();
-	casacore::Double rat;
+	double rat;
 
 	// What casacore::Stokes is the plane we are finding in ?
       
 	casacore::Stokes::StokesTypes stokes(casacore::Stokes::Undefined);
 	stokes = casacore::CoordinateUtil::findSingleStokes (*this->_getLog(), cSys, 0);
 
-	casacore::Vector<casacore::Double> pars;
+	casacore::Vector<double> pars;
 	ComponentType::Shape cType(ComponentType::POINT);
 	pars.resize(3);
 	if (! _doPoint) {
@@ -492,7 +492,7 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
 		pars.resize(6, true);
 	}
 
-	for (casacore::Int k=0; k<nFound; ++k) {
+	for (int k=0; k<nFound; ++k) {
 		pars(0) = rs(k,0);
 		pars(1) = rs(k,1);
 		pars(2) = rs(k,2);
@@ -517,7 +517,7 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
 			*this->_getLog() << "Probably this means the fitted parameters were wildly wrong" << endl;
 			*this->_getLog() << "Reverting to original POINT source parameters for this source " << casacore::LogIO::POST;
 
-			casacore::Vector<casacore::Double> pars2(3);
+			casacore::Vector<double> pars2(3);
 			pars2(0) = rs2(k,0);
 			pars2(1) = rs2(k,1);
 			pars2(2) = rs2(k,2);

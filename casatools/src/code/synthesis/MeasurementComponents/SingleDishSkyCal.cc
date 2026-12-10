@@ -139,9 +139,9 @@ inline casacore::String configureTaqlString(casacore::String const &msName, casa
 }
 */
 
-inline void fillNChanParList(casacore::MeasurementSet const &ms, casacore::Vector<casacore::Int> &nChanParList) {
+inline void fillNChanParList(casacore::MeasurementSet const &ms, casacore::Vector<int> &nChanParList) {
   casacore::MSSpectralWindow const &msspw = ms.spectralWindow();
-  casacore::ScalarColumn<casacore::Int> nchanCol(msspw, "NUM_CHAN");
+  casacore::ScalarColumn<int> nchanCol(msspw, "NUM_CHAN");
   debuglog << "nchanCol=" << toString(nchanCol.getColumn()) << debugpost;
   nChanParList = nchanCol.getColumn()(casacore::Slice(0,nChanParList.nelements()));
   debuglog << "nChanParList=" << nChanParList << debugpost;
@@ -149,18 +149,18 @@ inline void fillNChanParList(casacore::MeasurementSet const &ms, casacore::Vecto
 
 inline void updateWeight(casa::NewCalTable &ct) {
   casa::CTMainColumns ctmc(ct);
-  casacore::ArrayColumn<casacore::Double> chanWidthCol(ct.spectralWindow(), "CHAN_WIDTH");
-  casacore::Vector<casacore::Int> chanWidth(chanWidthCol.nrow());
+  casacore::ArrayColumn<double> chanWidthCol(ct.spectralWindow(), "CHAN_WIDTH");
+  casacore::Vector<int> chanWidth(chanWidthCol.nrow());
   for (size_t irow = 0; irow < chanWidthCol.nrow(); ++irow) {
-    casacore::Double chanWidthVal = chanWidthCol(irow)(casacore::IPosition(1,0));
+    double chanWidthVal = chanWidthCol(irow)(casacore::IPosition(1,0));
     chanWidth[irow] = abs(chanWidthVal);
   }
   for (size_t irow = 0; irow < ct.nrow(); ++irow) {
-    casacore::Int spwid = ctmc.spwId()(irow);
-    casacore::Double width = chanWidth[spwid];
-    casacore::Double interval = ctmc.interval()(irow);
-    casacore::Float weight = width * interval;
-    casacore::Matrix<casacore::Float> weightMat(ctmc.fparam().shape(irow), weight);
+    int spwid = ctmc.spwId()(irow);
+    double width = chanWidth[spwid];
+    double interval = ctmc.interval()(irow);
+    float weight = width * interval;
+    casacore::Matrix<float> weightMat(ctmc.fparam().shape(irow), weight);
     ctmc.weight().put(irow, weightMat);
   }
 }
@@ -171,7 +171,7 @@ public:
 		     casacore::String const colName="DATA")
     : dataCol_(ms, colName) {
   }
-  casacore::Matrix<casacore::Float> operator()(size_t irow) {
+  casacore::Matrix<float> operator()(size_t irow) {
     return casacore::real(dataCol_(irow));
   }
 private:
@@ -184,21 +184,21 @@ public:
   FloatDataColumnAccessor(casacore::Table const &ms)
     : dataCol_(ms, "FLOAT_DATA") {
   }
-  casacore::Matrix<casacore::Float> operator()(size_t irow) {
+  casacore::Matrix<float> operator()(size_t irow) {
     return dataCol_(irow);
   }
 private:
   FloatDataColumnAccessor() {}
-  casacore::ArrayColumn<casacore::Float> dataCol_;
+  casacore::ArrayColumn<float> dataCol_;
 };
 
-inline  casacore::Int nominalDataDesc(casacore::MeasurementSet const &ms, casacore::Int const ant)
+inline  int nominalDataDesc(casacore::MeasurementSet const &ms, int const ant)
 {
-  casacore::Int goodDataDesc = -1;
-  casacore::ScalarColumn<casacore::Int> col(ms.spectralWindow(), "NUM_CHAN");
-  casacore::Vector<casacore::Int> nchanList = col.getColumn();
+  int goodDataDesc = -1;
+  casacore::ScalarColumn<int> col(ms.spectralWindow(), "NUM_CHAN");
+  casacore::Vector<int> nchanList = col.getColumn();
   size_t numSpw = col.nrow();
-  casacore::Vector<casacore::Int> spwMap(numSpw);
+  casacore::Vector<int> spwMap(numSpw);
   col.attach(ms.dataDescription(), "SPECTRAL_WINDOW_ID");
   for (size_t i = 0; i < col.nrow(); ++i) {
     spwMap[col(i)] = i;
@@ -217,10 +217,10 @@ inline  casacore::Int nominalDataDesc(casacore::MeasurementSet const &ms, casaco
 	  << " ORDER BY STATE_ID";
       casacore::MeasurementSet msSel(casacore::tableCommand(oss.str(), ms).table());
       col.attach(msSel, "STATE_ID");
-      casacore::Vector<casacore::Int> stateIdList = col.getColumn();
-      casacore::Int previousStateId = -1;
+      casacore::Vector<int> stateIdList = col.getColumn();
+      int previousStateId = -1;
       for (size_t i = 0; i < msSel.nrow(); ++i) {
-	casacore::Int stateId = stateIdList[i];
+	int stateId = stateIdList[i];
 	if (stateId != previousStateId) {
 	  casacore::String obsmode = obsModeCol(stateId);
 	  if (regex.match(obsmode.c_str(), obsmode.size()) != casacore::String::npos) {
@@ -238,12 +238,12 @@ inline  casacore::Int nominalDataDesc(casacore::MeasurementSet const &ms, casaco
   return goodDataDesc;
 }
 
-inline casacore::Vector<size_t> detectGap(casacore::Vector<casacore::Double> timeList)
+inline casacore::Vector<size_t> detectGap(casacore::Vector<double> timeList)
 {
   size_t n = timeList.size();
-  casacore::Vector<casacore::Double> timeInterval = timeList(casacore::Slice(1, n-1)) - timeList(casacore::Slice(0, n-1));
-  casacore::Double medianTime = casacore::median(timeInterval);
-  casacore::Double const threshold = medianTime * 5.0;
+  casacore::Vector<double> timeInterval = timeList(casacore::Slice(1, n-1)) - timeList(casacore::Slice(0, n-1));
+  double medianTime = casacore::median(timeInterval);
+  double const threshold = medianTime * 5.0;
   casacore::Vector<size_t> gapIndexList(casacore::IPosition(1, n/2 + 2), new size_t[n/2+2], casacore::TAKE_OVER);
   gapIndexList[0] = 0;
   size_t gapIndexCount = 1;
@@ -265,7 +265,7 @@ inline casacore::Vector<size_t> detectGap(casacore::Vector<casacore::Double> tim
 
 struct DefaultRasterEdgeDetector
 {
-  static size_t N(size_t numData, casacore::Float const /*fraction*/, casacore::Int const /*num*/)
+  static size_t N(size_t numData, float const /*fraction*/, int const /*num*/)
   {
     debuglog << "DefaultRasterEdgeDetector" << debugpost;
     return max((size_t)1, static_cast<size_t>(sqrt(numData + 1) - 1));
@@ -274,7 +274,7 @@ struct DefaultRasterEdgeDetector
 
 struct FixedNumberRasterEdgeDetector
 {
-  static size_t N(size_t /*numData*/, casacore::Float const /*fraction*/, casacore::Int const num)
+  static size_t N(size_t /*numData*/, float const /*fraction*/, int const num)
   {
     debuglog << "FixedNumberRasterEdgeDetector" << debugpost;
     if (num < 0) {
@@ -286,7 +286,7 @@ struct FixedNumberRasterEdgeDetector
 
 struct FixedFractionRasterEdgeDetector
 {
-  static casacore::Int N(size_t numData, casacore::Float const fraction, casacore::Int const /*num*/)
+  static int N(size_t numData, float const fraction, int const /*num*/)
   {
     debuglog << "FixedFractionRasterEdgeDetector" << debugpost;
     return max((size_t)1, static_cast<size_t>(numData * fraction));
@@ -294,12 +294,12 @@ struct FixedFractionRasterEdgeDetector
 };
 
 template<class Detector>
-inline casacore::Vector<casacore::Double> detectEdge(casacore::Vector<casacore::Double> timeList, casacore::Double const interval, casacore::Float const fraction, casacore::Int const num)
+inline casacore::Vector<double> detectEdge(casacore::Vector<double> timeList, double const interval, float const fraction, int const num)
 {
   // storage for time range for edges (at head and tail)
   // [(start of head edge), (end of head edge),
   //  (start of tail edge), (end of tail edge)]
-  casacore::Vector<casacore::Double> edgeList(4);
+  casacore::Vector<double> edgeList(4);
   size_t numList = timeList.size();
   size_t numEdge = Detector::N(numList, fraction, num);
   debuglog << "numEdge = " << numEdge << debugpost;
@@ -326,11 +326,11 @@ inline casacore::Vector<casacore::Double> detectEdge(casacore::Vector<casacore::
 }
 
 inline casacore::Vector<casacore::String> detectRaster(casacore::MeasurementSet const &ms,
-					       casacore::Int const ant,
-					       casacore::Float const fraction,
-					       casacore::Int const num)
+					       int const ant,
+					       float const fraction,
+					       int const num)
 {
-  casacore::Int dataDesc = nominalDataDesc(ms, ant);
+  int dataDesc = nominalDataDesc(ms, ant);
   debuglog << "nominal DATA_DESC_ID=" << dataDesc << debugpost;
   assert(dataDesc >= 0);
   if (dataDesc < 0) {
@@ -344,13 +344,13 @@ inline casacore::Vector<casacore::String> detectRaster(casacore::MeasurementSet 
       << " ORDER BY TIME";
   debuglog << "detectRaster: taql=" << oss.str() << debugpost;
   casacore::MeasurementSet msSel(casacore::tableCommand(oss.str(), ms).table());
-  casacore::ScalarColumn<casacore::Double> timeCol(msSel, "TIME");
-  casacore::ScalarColumn<casacore::Double> intervalCol(msSel, "INTERVAL");
-  casacore::Vector<casacore::Double> timeList = timeCol.getColumn();
-  casacore::Double interval = casacore::min(intervalCol.getColumn());
+  casacore::ScalarColumn<double> timeCol(msSel, "TIME");
+  casacore::ScalarColumn<double> intervalCol(msSel, "INTERVAL");
+  casacore::Vector<double> timeList = timeCol.getColumn();
+  double interval = casacore::min(intervalCol.getColumn());
   casacore::Vector<size_t> gapList = detectGap(timeList);
   casacore::Vector<casacore::String> edgeAsTimeRange(gapList.size() * 2);
-  typedef casacore::Vector<casacore::Double> (*DetectorFunc)(casacore::Vector<casacore::Double>, casacore::Double const,  casacore::Float const, casacore::Int const);
+  typedef casacore::Vector<double> (*DetectorFunc)(casacore::Vector<double>, double const,  float const, int const);
   DetectorFunc detect = NULL;
   if (num > 0) {
     detect = detectEdge<FixedNumberRasterEdgeDetector>;
@@ -366,8 +366,8 @@ inline casacore::Vector<casacore::String> detectRaster(casacore::MeasurementSet 
     size_t endRow = gapList[i+1];
     size_t len = endRow - startRow;
     debuglog << "startRow=" << startRow << ", endRow=" << endRow << debugpost;
-    casacore::Vector<casacore::Double> oneRow = timeList(casacore::Slice(startRow, len));
-    casacore::Vector<casacore::Double> edgeList = detect(oneRow, interval, fraction, num);
+    casacore::Vector<double> oneRow = timeList(casacore::Slice(startRow, len));
+    casacore::Vector<double> edgeList = detect(oneRow, interval, fraction, num);
     std::ostringstream s;
     s << std::setprecision(16) << "TIME BETWEEN " << edgeList[0] << " AND " << edgeList[1];
     edgeAsTimeRange[2*i] = s.str();
@@ -394,7 +394,7 @@ inline casacore::Vector<casacore::String> detectRaster(casacore::MeasurementSet 
 //
 struct SimpleWeightScalingScheme
 {
-  static casacore::Float SimpleScale(casacore::Double exposureOn, casacore::Double exposureOff)
+  static float SimpleScale(double exposureOn, double exposureOff)
   {
     return exposureOff / (exposureOn + exposureOff);
   }
@@ -420,13 +420,13 @@ struct SimpleWeightScalingScheme
 //
 struct LinearWeightScalingScheme : public SimpleWeightScalingScheme
 {
-  static casacore::Float InterpolateScale(casacore::Double timeOn, casacore::Double exposureOn,
-                                     casacore::Double timeOff1, casacore::Double exposureOff1,
-                                     casacore::Double timeOff2, casacore::Double exposureOff2)
+  static float InterpolateScale(double timeOn, double exposureOn,
+                                     double timeOff1, double exposureOff1,
+                                     double timeOff2, double exposureOff2)
   {
-    casacore::Double dt = timeOff2 - timeOff1;
-    casacore::Double dt1 = timeOn - timeOff1;
-    casacore::Double dt2 = timeOff2 - timeOn;
+    double dt = timeOff2 - timeOff1;
+    double dt1 = timeOn - timeOff1;
+    double dt2 = timeOff2 - timeOn;
     return 1.0f / (1.0f + exposureOn / (dt * dt)
                    * (dt2 * dt2 / exposureOff1 + dt1 * dt1 / exposureOff2));
   }
@@ -438,12 +438,12 @@ struct LinearWeightScalingScheme : public SimpleWeightScalingScheme
 //
 struct NearestWeightScalingScheme : public SimpleWeightScalingScheme
 {
-  static casacore::Float InterpolateScale(casacore::Double timeOn, casacore::Double exposureOn,
-                                     casacore::Double timeOff1, casacore::Double exposureOff1,
-                                     casacore::Double timeOff2, casacore::Double exposureOff2)
+  static float InterpolateScale(double timeOn, double exposureOn,
+                                     double timeOff1, double exposureOff1,
+                                     double timeOff2, double exposureOff2)
   {
-    casacore::Double dt1 = abs(timeOn - timeOff1);
-    casacore::Double dt2 = abs(timeOff2 - timeOn);
+    double dt1 = abs(timeOn - timeOff1);
+    double dt2 = abs(timeOff2 - timeOn);
     return (dt1 <= dt2) ?
       SimpleScale(exposureOn, exposureOff1)
       : SimpleScale(exposureOn, exposureOff2);
@@ -452,8 +452,8 @@ struct NearestWeightScalingScheme : public SimpleWeightScalingScheme
 
 inline bool isEphemeris(casacore::String const &name) {
   // Check if given name is included in MDirection types
-  casacore::Int nall, nextra;
-  const casacore::uInt *typ;
+  int nall, nextra;
+  const unsigned int *typ;
   auto *types = casacore::MDirection::allMyTypes(nall, nextra, typ);
   auto start_extra = nall - nextra;
   auto capital_name = name;
@@ -470,10 +470,10 @@ inline bool isEphemeris(casacore::String const &name) {
 
 // Set number of correlations per spw
 inline void setNumberOfCorrelationsPerSpw(casacore::MeasurementSet const &ms,
-    casacore::Vector<casacore::Int> &nCorr) {
-  casacore::ScalarColumn<casacore::Int> spwIdCol(ms.dataDescription(), "SPECTRAL_WINDOW_ID");
-  casacore::ScalarColumn<casacore::Int> polIdCol(ms.dataDescription(), "POLARIZATION_ID");
-  casacore::ScalarColumn<casacore::Int> numCorrCol(ms.polarization(), "NUM_CORR");
+    casacore::Vector<int> &nCorr) {
+  casacore::ScalarColumn<int> spwIdCol(ms.dataDescription(), "SPECTRAL_WINDOW_ID");
+  casacore::ScalarColumn<int> polIdCol(ms.dataDescription(), "POLARIZATION_ID");
+  casacore::ScalarColumn<int> numCorrCol(ms.polarization(), "NUM_CORR");
   auto numSpw = ms.spectralWindow().nrow();
   auto const spwIdList = spwIdCol.getColumn();
   auto const polIdList = polIdCol.getColumn();
@@ -526,13 +526,13 @@ SingleDishSkyCal::SingleDishSkyCal(const MSMetaInfoForCal& msmc)
     nCorr_(nSpw())
 {
   debuglog << "SingleDishSkyCal::SingleDishSkyCal(const MSMetaInfoForCal& msmc)" << debugpost;
-  append() = False;
+  append() = false;
 
   initializeSky();
   initializeCorr();
 }
 
-SingleDishSkyCal::SingleDishSkyCal(const Int& nAnt)
+SingleDishSkyCal::SingleDishSkyCal(const int& nAnt)
   : VisCal(nAnt),
     SolvableVisCal(nAnt),
     currAnt_(-1),
@@ -566,12 +566,12 @@ void SingleDishSkyCal::differentiate( CalVisBuffer & /*cvb*/)
 }
 
 void SingleDishSkyCal::differentiate(VisBuffer& /*vb*/, Cube<Complex>& /*V*/,
-                                     Array<Complex>& /*dV*/, Matrix<Bool>& /*Vflg*/)
+                                     Array<Complex>& /*dV*/, Matrix<bool>& /*Vflg*/)
 {
 }
 
 void SingleDishSkyCal::accumulate(SolvableVisCal* /*incr*/,
-                                  const Vector<Int>& /*fields*/)
+                                  const Vector<int>& /*fields*/)
 {
 }
 
@@ -580,26 +580,26 @@ void SingleDishSkyCal::diffSrc(VisBuffer& /*vb*/, Array<Complex>& /*dV*/)
 }
 
 void SingleDishSkyCal::fluxscale(const String& /*outfile*/,
-                                 const Vector<Int>& /*refFieldIn*/,
-                                 const Vector<Int>& /*tranFieldIn*/,
-                                 const Vector<Int>& /*inRefSpwMap*/,
+                                 const Vector<int>& /*refFieldIn*/,
+                                 const Vector<int>& /*tranFieldIn*/,
+                                 const Vector<int>& /*inRefSpwMap*/,
                                  const Vector<String>& /*fldNames*/,
-                                 const Float& /*inGainThres*/,
+                                 const float& /*inGainThres*/,
                                  const String& /*antSel*/,
                                  const String& /*timerangeSel*/,
                                  const String& /*scanSel*/,
                                  fluxScaleStruct& /*oFluxScaleStruct*/,
                                  const String& /*oListFile*/,
-                                 const Bool& /*incremental*/,
-                                 const Int& /*fitorder*/,
-                                 const Bool& /*display*/)
+                                 const bool& /*incremental*/,
+                                 const int& /*fitorder*/,
+                                 const bool& /*display*/)
 {
 }
 
-void SingleDishSkyCal::listCal(const Vector<Int> /*ufldids*/, const Vector<Int> /*uantids*/,
-                               const Matrix<Int> /*uchanids*/,
+void SingleDishSkyCal::listCal(const Vector<int> /*ufldids*/, const Vector<int> /*uantids*/,
+                               const Matrix<int> /*uchanids*/,
                                //const Int& /*spw*/, const Int& /*chan*/,
-                               const String& /*listfile*/, const Int& /*pagerows*/)
+                               const String& /*listfile*/, const int& /*pagerows*/)
 {
 }
 
@@ -635,20 +635,20 @@ void SingleDishSkyCal::fillCalibrationTable(casacore::MeasurementSet const &refe
 
 template<class DataRealComponentAccessor>
 void SingleDishSkyCal::fillCalibrationTable(MeasurementSet const &ms) {
-  Int cols[] = {MS::FIELD_ID, MS::ANTENNA1, MS::FEED1,
+  int cols[] = {MS::FIELD_ID, MS::ANTENNA1, MS::FEED1,
 		MS::DATA_DESC_ID};
-  Int *colsp = cols;
-  Block<Int> sortCols(4, colsp, false);
+  int *colsp = cols;
+  Block<int> sortCols(4, colsp, false);
   MSIter msIter(ms, sortCols, 0.0, false, false);
   for (msIter.origin(); msIter.more(); msIter++) {
     Table const current = msIter.table();
-    uInt nrow = current.nrow();
+    unsigned int nrow = current.nrow();
     debuglog << "nrow = " << nrow << debugpost;
     if (nrow == 0) {
       debuglog << "Skip" << debugpost;
       continue;
     }
-    Int ispw = msIter.spectralWindowId();
+    int ispw = msIter.spectralWindowId();
     if (nChanParList()[ispw] == 4) {
       // Skip WVR
       debuglog << "Skip " << ispw
@@ -660,43 +660,43 @@ void SingleDishSkyCal::fillCalibrationTable(MeasurementSet const &ms) {
 	     << "(nchan " << nChanParList()[ispw] << ")"
 	     << debugpost;
 
-    Int ifield = msIter.fieldId();
-    ScalarColumn<Int> antennaCol(current, "ANTENNA1");
+    int ifield = msIter.fieldId();
+    ScalarColumn<int> antennaCol(current, "ANTENNA1");
     currAnt_ = antennaCol(0);
-    ScalarColumn<Int> feedCol(current, "FEED1");
+    ScalarColumn<int> feedCol(current, "FEED1");
     debuglog << "FIELD_ID " << msIter.fieldId()
 	     << " ANTENNA1 " << currAnt_
 	     << " FEED1 " << feedCol(0)
 	     << " DATA_DESC_ID " << msIter.dataDescriptionId()
 	     << debugpost;
-    ScalarColumn<Double> timeCol(current, "TIME");
-    ScalarColumn<Double> exposureCol(current, "EXPOSURE");
-    ScalarColumn<Double> intervalCol(current, "INTERVAL");
+    ScalarColumn<double> timeCol(current, "TIME");
+    ScalarColumn<double> exposureCol(current, "EXPOSURE");
+    ScalarColumn<double> intervalCol(current, "INTERVAL");
     DataRealComponentAccessor dataCol(current);
-    ArrayColumn<Bool> flagCol(current, "FLAG");
-    ScalarColumn<Bool> flagRowCol(current, "FLAG_ROW");
-    Vector<Double> timeList = timeCol.getColumn();
-    Vector<Double> exposure = exposureCol.getColumn();
-    Vector<Double> interval = intervalCol.getColumn();
-    Vector<Double> timeInterval(timeList.nelements());
+    ArrayColumn<bool> flagCol(current, "FLAG");
+    ScalarColumn<bool> flagRowCol(current, "FLAG_ROW");
+    Vector<double> timeList = timeCol.getColumn();
+    Vector<double> exposure = exposureCol.getColumn();
+    Vector<double> interval = intervalCol.getColumn();
+    Vector<double> timeInterval(timeList.nelements());
     Slice slice1(0, nrow - 1);
     Slice slice2(1, nrow - 1);
     timeInterval(slice1) = timeList(slice2) - timeList(slice1);
     timeInterval[nrow-1] = DBL_MAX;
     IPosition cellShape = flagCol.shape(0);
     size_t nelem = cellShape.product();
-    Matrix<Float> dataSum(cellShape, new Float[nelem], TAKE_OVER);
-    Matrix<Float> weightSum(cellShape, new Float[nelem], TAKE_OVER);
+    Matrix<float> dataSum(cellShape, new float[nelem], TAKE_OVER);
+    Matrix<float> weightSum(cellShape, new float[nelem], TAKE_OVER);
     dataSum = 0.0f;
     weightSum = 0.0f;
-    Matrix<Bool> resultMask(cellShape, new Bool[nelem], TAKE_OVER);
+    Matrix<bool> resultMask(cellShape, new bool[nelem], TAKE_OVER);
     resultMask = true;
-    Vector<Bool> flagRow = flagRowCol.getColumn();
-    Double threshold = 1.1;
-    Double timeCentroid = 0.0;
+    Vector<bool> flagRow = flagRowCol.getColumn();
+    double threshold = 1.1;
+    double timeCentroid = 0.0;
     size_t numSpectra = 0;
-    Double effectiveExposure = 0.0;
-    for (uInt i = 0; i < nrow; ++i) {
+    double effectiveExposure = 0.0;
+    for (unsigned int i = 0; i < nrow; ++i) {
       if (flagRow(i)) {
 	continue;
       }
@@ -705,21 +705,21 @@ void SingleDishSkyCal::fillCalibrationTable(MeasurementSet const &ms) {
       timeCentroid += timeList[i];
       effectiveExposure += exposure[i];
 
-      Matrix<Bool> mask = !flagCol(i);
-      MaskedArray<Float> mdata(dataCol(i), mask);
-      MaskedArray<Float> weight(Matrix<Float>(mdata.shape(), exposure[i]), mask);
+      Matrix<bool> mask = !flagCol(i);
+      MaskedArray<float> mdata(dataCol(i), mask);
+      MaskedArray<float> weight(Matrix<float>(mdata.shape(), exposure[i]), mask);
       dataSum += mdata * weight;
       weightSum += weight;
 
-      Double gap = 2.0 * timeInterval[i] /
+      double gap = 2.0 * timeInterval[i] /
 	(interval[i] + interval[(i < nrow-1)?i+1:i]);
       if (gap > threshold) {
         debuglog << "flush accumulated data at row " << i << debugpost;
 	// Here we can safely use data() since internal storeage
 	// is contiguous
-	Float *data_ = dataSum.data();
-	const Float *weight_ = weightSum.data();
-	Bool *flag_ = resultMask.data();
+	float *data_ = dataSum.data();
+	const float *weight_ = weightSum.data();
+	bool *flag_ = resultMask.data();
 	for (size_t j = 0; j < dataSum.nelements(); ++j) {
 	  if (weight_[j] == 0.0f) {
 	    data_[j] = 0.0;
@@ -732,15 +732,15 @@ void SingleDishSkyCal::fillCalibrationTable(MeasurementSet const &ms) {
 
 	currSpw() = ispw;
 	currField() = ifield;
-	timeCentroid /= (Double)numSpectra;
+	timeCentroid /= (double)numSpectra;
 	refTime() = timeCentroid;
 	interval_ = effectiveExposure;
 
 	debuglog << "spw " << ispw << ": solveAllRPar.shape=" << solveAllRPar().shape() << " nPar=" << nPar() << " nChanPar=" << nChanPar() << " nElem=" << nElem() << debugpost;
 
   size_t const nCorr = dataSum.shape()[0];
-	Cube<Float> const rpar = dataSum.addDegenerate(1);
-	Cube<Bool> const parOK = resultMask.addDegenerate(1);
+	Cube<float> const rpar = dataSum.addDegenerate(1);
+	Cube<bool> const parOK = resultMask.addDegenerate(1);
 	for (size_t iCorr = 0; iCorr < nCorr; ++iCorr) {
 	  solveAllRPar().yzPlane(iCorr) = rpar.yzPlane(iCorr);
 	  solveAllParOK().yzPlane(iCorr) = parOK.yzPlane(iCorr);
@@ -768,7 +768,7 @@ void SingleDishSkyCal::keepNCT() {
 
   // We are adding to the most-recently added rows
   RefRows rows(ct_->nrow()-nElem(),ct_->nrow()-1,1);
-  Vector<Int> ant(nElem(), currAnt_);
+  Vector<int> ant(nElem(), currAnt_);
 
   // update ANTENNA1 and ANTENNA2 with appropriate value
   CTMainColumns ncmc(*ct_);
@@ -782,7 +782,7 @@ void SingleDishSkyCal::keepNCT() {
 void SingleDishSkyCal::initSolvePar()
 {
   debuglog << "SingleDishSkyCal::initSolvePar()" << debugpost;
-  for (Int ispw=0;ispw<nSpw();++ispw) {
+  for (int ispw=0;ispw<nSpw();++ispw) {
 
     currSpw()=ispw;
 
@@ -831,7 +831,7 @@ void SingleDishSkyCal::syncMeta2(const vi::VisBuffer2& vb)
   debuglog << "nPar() = " << nPar() << debugpost;
 }
 
-void SingleDishSkyCal::syncCalMat(const Bool &/*doInv*/)
+void SingleDishSkyCal::syncCalMat(const bool &/*doInv*/)
 {
   debuglog << "SingleDishSkyCal::syncCalMat" << debugpost;
   debuglog << "nAnt()=" << nAnt() << ", nElem()=" << nElem() << ", nBln()=" << nBln() << debugpost;
@@ -893,11 +893,11 @@ void SingleDishSkyCal::calcWtScale()
   auto const key = std::make_pair(currObs(), currSpw());
   debuglog << "for obs " << currObs() << " and spw " << currSpw() << debugpost;
   decltype(wtScaleData_)::iterator iter = wtScaleData_.find(key);
-  map<Int, Matrix<Double> > wtMap;
+  map<int, Matrix<double> > wtMap;
   if (iter == wtScaleData_.end()) {
     debuglog << "construct weight scaling data for obs " << currObs() << " spw " << currSpw() << debugpost;
     debuglog << "number of antennas = " << nAnt() << debugpost;
-    for (Int iAnt = 0; iAnt < nAnt(); ++iAnt) {
+    for (int iAnt = 0; iAnt < nAnt(); ++iAnt) {
       CTInterface cti(*ct_);
       MSSelection mss;
       mss.setObservationExpr(casacore::ValueToString(currObs()));
@@ -914,15 +914,15 @@ void SingleDishSkyCal::calcWtScale()
       wtMap.emplace(std::piecewise_construct,
           std::forward_as_tuple(iAnt),
           std::forward_as_tuple(2, temp.nrow()));
-      Matrix<Double> &arr = wtMap.at(iAnt);
+      Matrix<double> &arr = wtMap.at(iAnt);
       debuglog << "ant " << iAnt << " arr.shape = " << arr.shape() << debugpost;
-      ScalarColumn<Double> col(temp, "TIME");
+      ScalarColumn<double> col(temp, "TIME");
       auto timeCol = arr.row(0);
-      col.getColumn(timeCol, False);
+      col.getColumn(timeCol, false);
       col.attach(temp, "INTERVAL");
       auto intervalCol = arr.row(1);
       debuglog << "timeCol.size() == " << timeCol.size() << " intervalCol.size() = " << intervalCol.size() << debugpost;
-      col.getColumn(intervalCol, False);
+      col.getColumn(intervalCol, false);
     }
     wtScaleData_.insert(std::make_pair(key, wtMap));
   } else {
@@ -938,15 +938,15 @@ void SingleDishSkyCal::calcWtScale()
     debuglog << debugpost;
   }
 
-  for (Int iAnt = 0; iAnt < nAnt(); ++iAnt) {
+  for (int iAnt = 0; iAnt < nAnt(); ++iAnt) {
     decltype(wtMap)::iterator i = wtMap.find(iAnt);
     if (i == wtMap.end()) {
       continue;
     }
     auto const &mat = i->second;
     debuglog << "matrix shape " << mat.shape() << debugpost;
-    Vector<Double> const &timeCol = mat.row(0);
-    Vector<Double> const &intervalCol = mat.row(1);
+    Vector<double> const &timeCol = mat.row(0);
+    Vector<double> const &intervalCol = mat.row(1);
     size_t nrow = timeCol.size();
     debuglog << "timeCol = " << timeCol << debugpost;
     debuglog << "intervalCol = " << intervalCol << debugpost;
@@ -980,18 +980,18 @@ void SingleDishSkyCal::calcWtScale()
   debuglog << "calcWtScale<ScalingScheme> DONE" << debugpost;
 }
 
-Float SingleDishSkyCal::calcPowerNorm(Array<Float>& /*amp*/, const Array<Bool>& /*ok*/)
+float SingleDishSkyCal::calcPowerNorm(Array<float>& /*amp*/, const Array<bool>& /*ok*/)
 {
   return 0.0f;
 }
 
-void SingleDishSkyCal::applyCal(VisBuffer& /*vb*/, Cube<Complex>& /*Vout*/, Bool /*trial*/)
+void SingleDishSkyCal::applyCal(VisBuffer& /*vb*/, Cube<Complex>& /*Vout*/, bool /*trial*/)
 {
   throw AipsError("Single dish calibration doesn't support applyCal. Please use applyCal2");
 }
 
-void SingleDishSkyCal::applyCal2(vi::VisBuffer2 &vb, Cube<Complex> &Vout, Cube<Float> &Wout,
-                                 Bool trial)
+void SingleDishSkyCal::applyCal2(vi::VisBuffer2 &vb, Cube<Complex> &Vout, Cube<float> &Wout,
+                                 bool trial)
 {
   debuglog << "SingleDishSkyCal::applycal2" << debugpost;
   debuglog << "nrow, nchan=" << vb.nRows() << "," << vb.nChannels() << debugpost;
@@ -1001,24 +1001,24 @@ void SingleDishSkyCal::applyCal2(vi::VisBuffer2 &vb, Cube<Complex> &Vout, Cube<F
   debuglog << "field: " << vb.fieldId() << debugpost;
 
   // References to VB2's contents' _data_
-  Vector<Bool> flagRv(vb.flagRow());
-  Vector<Int>  a1v(vb.antenna1());
-  Vector<Int>  a2v(vb.antenna2());
-  Cube<Bool> flagCube(vb.flagCube());
+  Vector<bool> flagRv(vb.flagRow());
+  Vector<int>  a1v(vb.antenna1());
+  Vector<int>  a2v(vb.antenna2());
+  Cube<bool> flagCube(vb.flagCube());
   Cube<Complex> visCube(Vout);
-  ArrayIterator<Float> wt(Wout,2);
-  Matrix<Float> wtmat;
+  ArrayIterator<float> wt(Wout,2);
+  Matrix<float> wtmat;
 
   // Data info/indices
-  Int* dataChan;
-  Bool* flagR=&flagRv(0);
-  Int* a1=&a1v(0);
-  Int* a2=&a2v(0);
+  int* dataChan;
+  bool* flagR=&flagRv(0);
+  int* a1=&a1v(0);
+  int* a2=&a2v(0);
 
   // iterate rows
-  Int nRow=vb.nRows();
-  Int nChanDat=vb.nChannels();
-  Vector<Int> dataChanv(vb.getChannelNumbers(0));  // All rows have same chans
+  int nRow=vb.nRows();
+  int nChanDat=vb.nChannels();
+  Vector<int> dataChanv(vb.getChannelNumbers(0));  // All rows have same chans
   //    cout << currSpw() << " startChan() = " << startChan() << " nChanMat() = " << nChanMat() << " nChanDat="<<nChanDat <<endl;
 
   // setup calibration engine
@@ -1030,14 +1030,14 @@ void SingleDishSkyCal::applyCal2(vi::VisBuffer2 &vb, Cube<Complex> &Vout, Cube<F
   // Matrix slice of visCube
   // TODO: storage must be aligned for future use
   Matrix<Complex> visCubeSlice;
-  Matrix<Bool> flagCubeSlice;
+  Matrix<bool> flagCubeSlice;
 
-  for (Int row=0; row<nRow; row++,flagR++,a1++,a2++) {
+  for (int row=0; row<nRow; row++,flagR++,a1++,a2++) {
     debuglog << "spw: " << currSpw() << " antenna: " << *a1 << debugpost;
     assert(*a1 == *a2);
 
     // Solution channel registration
-    Int solCh0(0);
+    int solCh0(0);
     dataChan=&dataChanv(0);
 
     // If cal _parameters_ are not freqDep (e.g., a delay)
@@ -1134,16 +1134,16 @@ void SingleDishSkyCal::selfGatherAndSolve(VisSet& vs, VisEquation& /*ve*/)
 void SingleDishSkyCal::initializeSky()
 {
   debuglog << "SingleDishSkyCal::initializeSky()" << debugpost;
-  for (Int ispw=0;ispw<nSpw(); ispw++) {
+  for (int ispw=0;ispw<nSpw(); ispw++) {
     currentSky_[ispw] = new Cube<Complex>();
-    currentSkyOK_[ispw] = new Cube<Bool>();
+    currentSkyOK_[ispw] = new Cube<bool>();
     engineC_[ispw] = new SkyCal<Complex, Complex>();
   }
 }
 
 void SingleDishSkyCal::finalizeSky()
 {
-  for (Int ispw=0;ispw<nSpw(); ispw++) {
+  for (int ispw=0;ispw<nSpw(); ispw++) {
     if (currentSky_[ispw]) delete currentSky_[ispw];
     if (currentSkyOK_[ispw]) delete currentSkyOK_[ispw];
     if (engineC_[ispw]) delete engineC_[ispw];
@@ -1162,10 +1162,10 @@ void SingleDishSkyCal::initializeCorr()
   }
 }
 
-void SingleDishSkyCal::updateWt2(Matrix<Float> &weight, const Int &antenna1)
+void SingleDishSkyCal::updateWt2(Matrix<float> &weight, const int &antenna1)
 {
   // apply weight scaling factor
-  Matrix<Float> const factor = currWtScale().xyPlane(antenna1);
+  Matrix<float> const factor = currWtScale().xyPlane(antenna1);
   debuglog << "factor.shape() = " << factor.shape() << debugpost;
   debuglog << "weight.shape() = " << weight.shape() << debugpost;
   debuglog << "weight = " << weight << debugpost;
@@ -1207,7 +1207,7 @@ SingleDishPositionSwitchCal::SingleDishPositionSwitchCal(const MSMetaInfoForCal&
   debuglog << "SingleDishPositionSwitchCal::SingleDishPositionSwitchCal(const MSMetaInfoForCal& msmc)" << debugpost;
 }
 
-SingleDishPositionSwitchCal::SingleDishPositionSwitchCal(const Int& nAnt)
+SingleDishPositionSwitchCal::SingleDishPositionSwitchCal(const int& nAnt)
   : VisCal(nAnt),
     SingleDishSkyCal(nAnt)
 {
@@ -1278,7 +1278,7 @@ void SingleDishPositionSwitchCal::fillCalibrationTable(casacore::MeasurementSet 
     // Sort columns define the granularity at which we average data obtained
     // by observing the reference position associated with the science target
     constexpr size_t nSortColumns = 8;
-    Int columns[nSortColumns] = {
+    int columns[nSortColumns] = {
         MS::OBSERVATION_ID,
         MS::PROCESSOR_ID,
         MS::FIELD_ID,
@@ -1288,15 +1288,15 @@ void SingleDishPositionSwitchCal::fillCalibrationTable(casacore::MeasurementSet 
         MS::SCAN_NUMBER,
         MS::STATE_ID
     };
-    Int *columnsPtr = columns;
-    Block<Int> sortColumns(nSortColumns, columnsPtr, false);
+    int *columnsPtr = columns;
+    Block<int> sortColumns(nSortColumns, columnsPtr, false);
 
     // Iterator
-    constexpr Bool doGroupAllTimesTogether = true;
-    constexpr Double groupAllTimesTogether = doGroupAllTimesTogether ? 0.0 : -1.0;
+    constexpr bool doGroupAllTimesTogether = true;
+    constexpr double groupAllTimesTogether = doGroupAllTimesTogether ? 0.0 : -1.0;
 
-    constexpr Bool doAddDefaultSortColumns = false;
-    constexpr Bool doStoreSortedTableOnDisk = false;
+    constexpr bool doAddDefaultSortColumns = false;
+    constexpr bool doStoreSortedTableOnDisk = false;
 
     MSIter msIter(reference_data, sortColumns,
             groupAllTimesTogether, doAddDefaultSortColumns, doStoreSortedTableOnDisk);
@@ -1308,7 +1308,7 @@ void SingleDishPositionSwitchCal::fillCalibrationTable(casacore::MeasurementSet 
         if (iterRows == 0) continue;
 
         // TIME column of calibration table: mean of selected MAIN.TIME
-        ScalarColumn<Double> timeCol(iterTable, "TIME");
+        ScalarColumn<double> timeCol(iterTable, "TIME");
         const auto timeList = timeCol.getColumn();
 
         // FIELD_ID column of calibration table
@@ -1318,19 +1318,19 @@ void SingleDishPositionSwitchCal::fillCalibrationTable(casacore::MeasurementSet 
         currField() = msIter.fieldId();
 
         // ANTENNA1, ANTENNA2 columns of calibration table
-        ScalarColumn<Int> antenna1Col(iterTable, "ANTENNA1");
+        ScalarColumn<int> antenna1Col(iterTable, "ANTENNA1");
         currAnt_ = antenna1Col(0);
 
         // INTERVAL column of calibration table: sum of selected MAIN.EXPOSURE
-        ScalarColumn<Double> exposureCol(iterTable, "EXPOSURE");
+        ScalarColumn<double> exposureCol(iterTable, "EXPOSURE");
         const auto exposure = exposureCol.getColumn();
 
         // SCAN_NUMBER, OBSERVATION_ID columns of calibration table
         // Not computed/updated here
 #ifdef SDCALSKY_DEBUG
-        ScalarColumn<Int> scanNumberCol(iterTable, "SCAN_NUMBER");
+        ScalarColumn<int> scanNumberCol(iterTable, "SCAN_NUMBER");
         const auto scan_number = scanNumberCol(0);
-        ScalarColumn<Int> stateIdCol(iterTable, "STATE_ID");
+        ScalarColumn<int> stateIdCol(iterTable, "STATE_ID");
         const auto state_id = stateIdCol(0);
         cout << "field=" << currField()
              << " ant=" << currAnt_
@@ -1345,34 +1345,34 @@ void SingleDishPositionSwitchCal::fillCalibrationTable(casacore::MeasurementSet 
         // FPARAM column of calibration table: weighted mean of valid data, weight = exposure
         // + PARAMERR, FLAG, SNR
         // ---- Get data shape from FLAG column
-        ArrayColumn<Bool> flagCol(iterTable, "FLAG");
+        ArrayColumn<bool> flagCol(iterTable, "FLAG");
         const auto dataShape = flagCol.shape(0);
         const auto nCorr = dataShape[0];
         const auto nChannels = dataShape[1];
         // ---- Initialize accumulators
-        Matrix<Float> weightedMean(nCorr, nChannels, 0.0f);
-        Matrix<Float> weightsSums(nCorr, nChannels, 0.0f);
-        std::vector<Double> validTimes;
-        std::vector<Double> validExposures;
+        Matrix<float> weightedMean(nCorr, nChannels, 0.0f);
+        Matrix<float> weightsSums(nCorr, nChannels, 0.0f);
+        std::vector<double> validTimes;
+        std::vector<double> validExposures;
         // ---- Compute weighted mean of valid data
         DataRealComponentAccessor dataAccessor(iterTable);
         for (std::remove_const<decltype(iterRows)>::type iterRow = 0; iterRow < iterRows ; iterRow++){
-            Matrix<Bool> dataIsValid = not flagCol(iterRow);
-            MaskedArray<Float> validData(dataAccessor(iterRow), dataIsValid);
-            const auto rowExposure = static_cast<Float>(exposure[iterRow]);
+            Matrix<bool> dataIsValid = not flagCol(iterRow);
+            MaskedArray<float> validData(dataAccessor(iterRow), dataIsValid);
+            const auto rowExposure = static_cast<float>(exposure[iterRow]);
             weightedMean += validData * rowExposure;
-            MaskedArray<Float> validWeight(Matrix<Float>(validData.shape(), rowExposure), dataIsValid);
+            MaskedArray<float> validWeight(Matrix<float>(validData.shape(), rowExposure), dataIsValid);
             weightsSums += validWeight;
             if (anyTrue(dataIsValid)) {
                 validTimes.push_back(timeList[iterRow]);
                 validExposures.push_back(exposure[iterRow]);
             }
         }
-        const Matrix<Bool> weightsSumsIsNonZero = ( weightsSums != 0.0f );
-        weightedMean /= MaskedArray<Float>(weightsSums,weightsSumsIsNonZero);
+        const Matrix<bool> weightsSumsIsNonZero = ( weightsSums != 0.0f );
+        weightedMean /= MaskedArray<float>(weightsSums,weightsSumsIsNonZero);
         // ---- Update solveAll*() members
-        const Cube<Float> realParam = weightedMean.addDegenerate(1);
-        const Cube<Bool> realParamIsValid = weightsSumsIsNonZero.addDegenerate(1);
+        const Cube<float> realParam = weightedMean.addDegenerate(1);
+        const Cube<bool> realParamIsValid = weightsSumsIsNonZero.addDegenerate(1);
         for (std::remove_const<decltype(nCorr)>::type corr = 0; corr < nCorr; corr++) {
           solveAllRPar().yzPlane(corr) = realParam.yzPlane(corr); // FPARAM
           solveAllParOK().yzPlane(corr) = realParamIsValid.yzPlane(corr);  // not FLAG
@@ -1420,7 +1420,7 @@ SingleDishRasterCal::SingleDishRasterCal(const MSMetaInfoForCal& msmc)
   debuglog << "SingleDishRasterCal::SingleDishRasterCal(const MSMetaInfoForCal& msmc)" << debugpost;
 }
 
-SingleDishRasterCal::SingleDishRasterCal(const Int& nAnt)
+SingleDishRasterCal::SingleDishRasterCal(const int& nAnt)
   : VisCal(nAnt),
     SingleDishSkyCal(nAnt)
 {
@@ -1557,7 +1557,7 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
   MSPointingColumns pointing_cols(tbl_pointing);
   const ROArrayMeasColumn< MDirection >& direction_cols =  pointing_cols.directionMeasCol();
   const MeasRef<MDirection>& direction_ref_frame = direction_cols.getMeasRef();
-  uInt ref_frame_type = direction_ref_frame.getType();
+  unsigned int ref_frame_type = direction_ref_frame.getType();
 
   // If non-celestial coordinates (AZEL*) are used, convert to celestial ones
   switch (ref_frame_type) {
@@ -1578,7 +1578,7 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
   //   . FIELD table is directly indexed using the FIELD_ID value in MAIN
   const MSField& tbl_field = ms.field();
   const String &field_col_name_str = tbl_field.columnName(MSField::MSFieldEnums::SOURCE_ID);
-  ScalarColumn<Int> source_id_col(tbl_field, field_col_name_str);
+  ScalarColumn<int> source_id_col(tbl_field, field_col_name_str);
   const MSAntenna& tbl_antenna = ms.antenna();
   const String &col_name_str = tbl_antenna.columnName(MSAntenna::MSAntennaEnums::NAME);
   ScalarColumn<String> antenna_name(tbl_antenna,col_name_str);
@@ -1586,10 +1586,10 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
 
   // make a map between SOURCE_ID and source NAME
   const MSSource &tbl_source = ms.source();
-  ScalarColumn<Int> id_col(tbl_source, tbl_source.columnName(MSSource::MSSourceEnums::SOURCE_ID));
+  ScalarColumn<int> id_col(tbl_source, tbl_source.columnName(MSSource::MSSourceEnums::SOURCE_ID));
   ScalarColumn<String> name_col(tbl_source, tbl_source.columnName(MSSource::MSSourceEnums::NAME));
-  std::map<Int, String> source_map;
-  for (uInt irow = 0; irow < tbl_source.nrow(); ++irow) {
+  std::map<int, String> source_map;
+  for (unsigned int irow = 0; irow < tbl_source.nrow(); ++irow) {
     auto source_id = id_col(irow);
     if (source_map.find(source_id) == source_map.end()) {
       source_map[source_id] = name_col(irow);
@@ -1598,8 +1598,8 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
 
   Vector<casacore::rownr_t> rowList;
 
-  for (uInt field_id=0; field_id < tbl_field.nrow(); ++field_id){
-    String field_sel(casacore::ValueToString(static_cast<uInt>(field_id)));
+  for (unsigned int field_id=0; field_id < tbl_field.nrow(); ++field_id){
+    String field_sel(casacore::ValueToString(static_cast<unsigned int>(field_id)));
     String const source_name = source_map.at(source_id_col(field_id));
 
     // Set ephemeris flag if source name is the one recognized as a moving source
@@ -1610,10 +1610,10 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
       calc.unsetMovingSource();
     }
 
-    for (uInt ant_id=0; ant_id < tbl_antenna.nrow(); ++ant_id){
+    for (unsigned int ant_id=0; ant_id < tbl_antenna.nrow(); ++ant_id){
       String ant_sel(antenna_name(ant_id) + "&&&");
-      for (uInt spw_id=0; spw_id < tbl_spectral_window.nrow(); ++spw_id){
-        String spw_sel(casacore::ValueToString(static_cast<uInt>(spw_id)));
+      for (unsigned int spw_id=0; spw_id < tbl_spectral_window.nrow(); ++spw_id){
+        String spw_sel(casacore::ValueToString(static_cast<unsigned int>(spw_id)));
         // Filter user selection by (field_id,antenna,spectral window) triple
         try {
           calc.selectData(ant_sel,spw_sel,field_sel);
@@ -1630,7 +1630,7 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
              << " spw: "     << spw_id
                  << "  ==> selection rows: " << calc.getNrowForSelectedMS() << debugpost;
         // Get time-interpolated celestial pointing directions for the filtered user selection
-        Matrix<Double> pointings_dirs = calc.getDirection();
+        Matrix<double> pointings_dirs = calc.getDirection();
         // Project directions onto image plane
         // pixel_scale_ :
         //   . hard-coded to 0.5 in constructor
@@ -1639,12 +1639,12 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
         debuglog << "pixel_scale:" << pixel_scale_ << debugpost;
         OrthographicProjector p(pixel_scale_);
         p.setDirection(pointings_dirs);
-        const Matrix<Double> &pointings_coords = p.project();
+        const Matrix<double> &pointings_coords = p.project();
         // Extract edges of the observed region for the (field_id,antenna,spectral window) triple
-        SakuraAlignedArray<Double> pointings_x(pointings_coords.row(0));
-        SakuraAlignedArray<Double> pointings_y(pointings_coords.row(1));
-        SakuraAlignedArray<Bool> is_edge_storage(pointings_coords.ncolumn());
-        Vector<Bool> is_edge = is_edge_storage.casaVector();
+        SakuraAlignedArray<double> pointings_x(pointings_coords.row(0));
+        SakuraAlignedArray<double> pointings_y(pointings_coords.row(1));
+        SakuraAlignedArray<bool> is_edge_storage(pointings_coords.ncolumn());
+        Vector<bool> is_edge = is_edge_storage.casaVector();
         is_edge = false;
         double pixel_size = 0.0;
         {
@@ -1652,9 +1652,9 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
           // Mitigation of memory usage due to unexpectedly large number of pixels.
           // Currently CreateMaskNearEdgeDouble requires 2*sizeof(size_t)*num_pixels bytes
           // of memory. If this value exceeds 2GB, the mitigation will be activated.
-          Double const num_pixels = p.p_size()[0] * p.p_size()[1];
+          double const num_pixels = p.p_size()[0] * p.p_size()[1];
           auto const estimated_memory = num_pixels * 2 * sizeof(size_t);
-          constexpr Double kMaxMemory = 2.0e9;
+          constexpr double kMaxMemory = 2.0e9;
           if (estimated_memory >= kMaxMemory && pixel_scale_ < 1.0) {
             LogIO os;
             os << LogOrigin("PointingDirectionProjector", "scale_and_center", WHERE);
@@ -1689,7 +1689,7 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
         auto index_2_rowid = calc.getRowIdForOriginalMS();
         size_t edges_count = ntrue(is_edge);
         size_t rowListIndex = rowList.size();
-        rowList.resize(rowList.size() + edges_count, True);
+        rowList.resize(rowList.size() + edges_count, true);
         for (size_t i = 0; i < is_edge.size(); ++i){
           if ( is_edge[i] ) {
             rowList[rowListIndex] = index_2_rowid[i]; // i;
@@ -1712,7 +1712,7 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
         const auto &d1 =  pointings_dirs.row(1);
         const auto &c0 =  pointings_coords.row(0);
         const auto &c1 =  pointings_coords.row(1);
-        for (uInt j=0; j<d0.size(); j++) {
+        for (unsigned int j=0; j<d0.size(); j++) {
           ofs << index_2_rowid[j] << ","
             << field_id << "," << ant_id << "," << spw_id << ","
             << field_id << "_" << ant_id << "_" << spw_id << ","
@@ -1725,7 +1725,7 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
       }
     }
   }
-  Bool have_off_spectra = (rowList.size() > 0);
+  bool have_off_spectra = (rowList.size() > 0);
   AlwaysAssert(have_off_spectra, AipsError);
   MeasurementSet msSel = ms(rowList);
   debuglog << "rowList = " << rowList << debugpost;

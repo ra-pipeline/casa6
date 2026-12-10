@@ -99,14 +99,14 @@ public:
   // Instantiation from arguments; default = no squint
   // squint is the offset from pointing center if the casacore::Stokes R beam
   // useSymmetricBeam forces a fit to the squinted beam
-  PBMath1DPoly(const casacore::Vector<casacore::Double>& coeff, casacore::Quantity maxRad, 
+  PBMath1DPoly(const casacore::Vector<double>& coeff, casacore::Quantity maxRad, 
 	       casacore::Quantity refFreq, 
-	       casacore::Bool isThisVP=false,
+	       bool isThisVP=false,
 	       BeamSquint squint=BeamSquint(casacore::MDirection(casacore::Quantity(0.0, "deg"),
 						       casacore::Quantity(0.0, "deg"),
 						       casacore::MDirection::Ref(casacore::MDirection::AZEL)),
 					    casacore::Quantity(1.0, "GHz")),
-	       casacore::Bool useSymmetricBeam=false);
+	       bool useSymmetricBeam=false);
 
   // Instantiation from a row in the Beam subTable
   //PBMath1DPoly(const casacore::Table& BeamSubTable, casacore::Int row,
@@ -131,7 +131,7 @@ public:
   // casacore::Bool flushToTable(casacore::Table& beamSubTable, casacore::Int iRow);
 
   // Summarize the construction data for this primary beam
-  void summary(casacore::Int nValues=0);
+  void summary(int nValues=0);
 
 protected:
   friend class PBMath1DEVLA;
@@ -140,7 +140,7 @@ protected:
 
 private:    
 
-  casacore::Vector<casacore::Double> coeff_p;
+  casacore::Vector<double> coeff_p;
 
 };
 

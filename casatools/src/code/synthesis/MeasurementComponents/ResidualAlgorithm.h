@@ -93,13 +93,13 @@ class ResidualAlgorithm : public Algorithm {
 
  private:
   // Private data
-  casacore::Int model_p;
+  int model_p;
   casacore::TempImage<casacore::Complex> *cImage_p;
   casacore::String myName_p;
   casacore::String msName_p;
-  casacore::Bool incremental_p;
-  casacore::Matrix<casacore::Float> *weight_p;
-  casacore::TempImage<casacore::Float> psf_p;
+  bool incremental_p;
+  casacore::Matrix<float> *weight_p;
+  casacore::TempImage<float> psf_p;
   FTMachine* ft_p;
   casacore::MeasurementSet *ms_p ; 
 
@@ -107,8 +107,8 @@ class ResidualAlgorithm : public Algorithm {
   void task();
 
   // Local utility functions
-  void initializePut(const VisBuffer& vb, casacore::Int model);
-  void putResidualVis(VisBuffer& vb, casacore::Int model);
+  void initializePut(const VisBuffer& vb, int model);
+  void putResidualVis(VisBuffer& vb, int model);
 
 };
 

@@ -64,8 +64,8 @@ public:
 	virtual void next ();
 
 	// General TVI info (common for all sub-classes)
-    casacore::Bool existsColumn (VisBufferComponent2 id) const;
-    casacore::Bool flagCategoryExists () const {return false;}
+    bool existsColumn (VisBufferComponent2 id) const;
+    bool flagCategoryExists () const {return false;}
 
 	// casacore::List of methods that should be implemented by derived classes
     // virtual void flag(casacore::Cube<casacore::Bool>& flagCube) const = 0;
@@ -79,14 +79,14 @@ public:
     // virtual void writeFlag (const casacore::Cube<casacore::Bool> & flagCube) = 0;
 
     // Common transformation for all sub-classes
-    void writeFlagRow (const casacore::Vector<casacore::Bool> & flag);
-    casacore::Vector<casacore::Int> getChannels (casacore::Double time, casacore::Int frameOfReference,
-                                                 casacore::Int spectralWindowId, casacore::Int msId) const;
-    const casacore::Vector<casacore::Int>& nChannelsPerShape () const;
+    void writeFlagRow (const casacore::Vector<bool> & flag);
+    casacore::Vector<int> getChannels (double time, int frameOfReference,
+                                                 int spectralWindowId, int msId) const;
+    const casacore::Vector<int>& nChannelsPerShape () const;
 
-    void flagRow (casacore::Vector<casacore::Bool> & flagRow) const;
-    void weight (casacore::Matrix<casacore::Float> & weight) const;
-    void sigma (casacore::Matrix<casacore::Float> & sigma) const;
+    void flagRow (casacore::Vector<bool> & flagRow) const;
+    void weight (casacore::Matrix<float> & weight) const;
+    void sigma (casacore::Matrix<float> & sigma) const;
 
 protected:
 
@@ -136,7 +136,7 @@ protected:
     // Method implementing main loop  (with auxiliary data)
 	template <class T> void transformFreqAxis2(	const casacore::IPosition &inputShape,
 												FreqAxisTransformEngine2<T> &transformer,
-												casacore::Int parallelCorrAxis=-1) const
+												int parallelCorrAxis=-1) const
         {
 		size_t nRows = inputShape(2);
 		if (parallelCorrAxis >= 0)
@@ -186,11 +186,11 @@ protected:
 
     void configureShapes();
 
-    casacore::Vector<casacore::Int> nChannPerShape_;
+    casacore::Vector<int> nChannPerShape_;
 
 	mutable casacore::LogIO logger_p;
-	mutable std::map<casacore::Int,casacore::uInt > spwOutChanNumMap_p; // Must be accessed from const methods
-	mutable std::map<casacore::Int,std::vector<casacore::Int> > spwInpChanIdxMap_p; // Must be accessed from const methods
+	mutable std::map<int,unsigned int > spwOutChanNumMap_p; // Must be accessed from const methods
+	mutable std::map<int,std::vector<int> > spwInpChanIdxMap_p; // Must be accessed from const methods
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -253,7 +253,7 @@ public:
 
 protected:
 
-	casacore::Bool debug_p;
+	bool debug_p;
 	size_t rowIndex_p;
 	size_t corrIndex_p;
 	DataCubeMap *inputData_p;

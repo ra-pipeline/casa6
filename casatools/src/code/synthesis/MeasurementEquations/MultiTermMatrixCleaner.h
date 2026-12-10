@@ -50,47 +50,47 @@ public:
 
   // casacore::Input : number of Taylor terms
   //         Reshapes PtrBlocks to hold the correct number of PSFs and Residual images
-  casacore::Bool setntaylorterms(const int & nterms);
+  bool setntaylorterms(const int & nterms);
   
   // casacore::Input : scales
-  casacore::Bool setscales(const casacore::Vector<casacore::Float> & scales);
+  bool setscales(const casacore::Vector<float> & scales);
 
   // Initialize all the memory being used.
-  casacore::Bool initialise(casacore::Int nx,casacore::Int ny);
+  bool initialise(int nx,int ny);
 
   // Calculate Hessian elements and check for invertibility
   // Does not have to be called externally, but can be. Either way, it executes only once.
-  casacore::Int computeHessianPeak();
+  int computeHessianPeak();
 
   // casacore::Input : psfs and dirty images
-  casacore::Bool setpsf(int order, casacore::Matrix<casacore::Float> & psf);
+  bool setpsf(int order, casacore::Matrix<float> & psf);
   
   // casacore::Input : psfs and dirty images
-  casacore::Bool setresidual(int order, casacore::Matrix<casacore::Float> & dirty);
+  bool setresidual(int order, casacore::Matrix<float> & dirty);
  
   // casacore::Input : model images
-  casacore::Bool setmodel(int order, casacore::Matrix<casacore::Float> & model);
+  bool setmodel(int order, casacore::Matrix<float> & model);
 
   // casacore::Input : mask
-  casacore::Bool setmask(casacore::Matrix<casacore::Float> & mask);
+  bool setmask(casacore::Matrix<float> & mask);
  
   // Run the minor cycle
-  casacore::Int mtclean(casacore::Int maxniter, casacore::Float stopfraction, casacore::Float inputgain, casacore::Float userthreshold);
+  int mtclean(int maxniter, float stopfraction, float inputgain, float userthreshold);
 
   // Output : Model images
-  casacore::Bool getmodel(int order, casacore::Matrix<casacore::Float> & model);
+  bool getmodel(int order, casacore::Matrix<float> & model);
   
   // Output : psfs and dirty images
-  casacore::Bool getresidual(int order, casacore::Matrix<casacore::Float> & residual);
+  bool getresidual(int order, casacore::Matrix<float> & residual);
   
   // Compute principal solution - in-place on the residual images in vecDirty. 
-  casacore::Bool computeprincipalsolution();
+  bool computeprincipalsolution();
  
   // Output : Hessian matrix
-  casacore::Bool getinvhessian(casacore::Matrix<casacore::Double> & invhessian);
+  bool getinvhessian(casacore::Matrix<double> & invhessian);
 
   // Output : Peak residual computed from matR_p (residual convolved with PSF).
-  casacore::Float getpeakresidual(){return rmaxval_p;}
+  float getpeakresidual(){return rmaxval_p;}
 
 
 private:
@@ -119,47 +119,47 @@ private:
   using MatrixCleaner::validatePsf;
   //using MatrixCleaner::makeScaleMasks;
 
-  casacore::Int ntaylor_p; // Number of terms in the Taylor expansion to use.
-  casacore::Int psfntaylor_p; // Number of terms in the Taylor expansion for PSF.
-  casacore::Int nscales_p; // Number of scales to use for the multiscale part.
-  casacore::Int nx_p;
-  casacore::Int ny_p;
-  casacore::Int totalIters_p; // Total number of minor-cycle iterations
-  casacore::Float globalmaxval_p;
-  casacore::Int maxscaleindex_p;
+  int ntaylor_p; // Number of terms in the Taylor expansion to use.
+  int psfntaylor_p; // Number of terms in the Taylor expansion for PSF.
+  int nscales_p; // Number of scales to use for the multiscale part.
+  int nx_p;
+  int ny_p;
+  int totalIters_p; // Total number of minor-cycle iterations
+  float globalmaxval_p;
+  int maxscaleindex_p;
   casacore::IPosition globalmaxpos_p;
-  casacore::Int itercount_p; // Number of minor cycle iterations
-  casacore::Int maxniter_p;
-  casacore::Float stopfraction_p;
-  casacore::Float inputgain_p;
-  casacore::Float userthreshold_p;
-  casacore::Float prev_max_p;
-  casacore::Float min_max_p;
-  casacore::Float rmaxval_p;
+  int itercount_p; // Number of minor cycle iterations
+  int maxniter_p;
+  float stopfraction_p;
+  float inputgain_p;
+  float userthreshold_p;
+  float prev_max_p;
+  float min_max_p;
+  float rmaxval_p;
 
   casacore::IPosition psfsupport_p;
   casacore::IPosition psfpeak_p;
   casacore::IPosition blc_p, trc_p, blcPsf_p, trcPsf_p;
 
-  casacore::Vector<casacore::Float> scaleSizes_p; // casacore::Vector of scale sizes in pixels.
-  casacore::Vector<casacore::Float> scaleBias_p; // casacore::Vector of scale biases !!
-  casacore::Vector<casacore::Float> totalScaleFlux_p; // casacore::Vector of total scale fluxes.
-  casacore::Vector<casacore::Float> totalTaylorFlux_p; // casacore::Vector of total flux in each taylor term.
-  casacore::Vector<casacore::Float> maxScaleVal_p; // casacore::Vector for peaks at each scale size
+  casacore::Vector<float> scaleSizes_p; // casacore::Vector of scale sizes in pixels.
+  casacore::Vector<float> scaleBias_p; // casacore::Vector of scale biases !!
+  casacore::Vector<float> totalScaleFlux_p; // casacore::Vector of total scale fluxes.
+  casacore::Vector<float> totalTaylorFlux_p; // casacore::Vector of total flux in each taylor term.
+  casacore::Vector<float> maxScaleVal_p; // casacore::Vector for peaks at each scale size
   casacore::Vector<casacore::IPosition> maxScalePos_p; // casacore::Vector of peak positions at each scale size.
 
   casacore::IPosition gip;
   //casacore::Int nx,ny;
-  casacore::Bool /*donePSF_p,*/ donePSP_p, doneCONV_p;
+  bool /*donePSF_p,*/ donePSP_p, doneCONV_p;
  
   casacore::Matrix<casacore::Complex> dirtyFT_p;
-  casacore::Block<casacore::Matrix<casacore::Float> > vecScaleMasks_p;
+  casacore::Block<casacore::Matrix<float> > vecScaleMasks_p;
   
   casacore::Matrix<casacore::Complex> cWork_p;
-  casacore::Block<casacore::Matrix<casacore::Float> > vecWork_p;
+  casacore::Block<casacore::Matrix<float> > vecWork_p;
   
   // h(s) [nx,ny,nscales]
-  casacore::Block<casacore::Matrix<casacore::Float> > vecScales_p; 
+  casacore::Block<casacore::Matrix<float> > vecScales_p; 
   casacore::Block<casacore::Matrix<casacore::Complex> > vecScalesFT_p; 
   
   // B_k  [nx,ny,ntaylor]
@@ -167,61 +167,61 @@ private:
   casacore::Block<casacore::Matrix<casacore::Complex> > vecPsfFT_p; 
   
   // I_D : Residual/Dirty Images [nx,ny,ntaylor]
-  casacore::Block<casacore::Matrix<casacore::Float> > vecDirty_p; 
+  casacore::Block<casacore::Matrix<float> > vecDirty_p; 
  
   // I_M : Model Images [nx,ny,ntaylor]
-  casacore::Block<casacore::Matrix<casacore::Float> > vecModel_p; 
+  casacore::Block<casacore::Matrix<float> > vecModel_p; 
 
   // Previous I_M : Model images at the start of mtclean(). Used for residual calculations. 
-  casacore::Block<casacore::Matrix<casacore::Float> > vecInitialModel_p; 
+  casacore::Block<casacore::Matrix<float> > vecInitialModel_p; 
 
   //  casacore::Block <casacore::Matrix<casacore::Float> > vecScaleModel_p;
  
   // A_{smn} = B_{sm} * B{sn} [nx,ny,ntaylor,ntaylor,nscales,nscales]
   // A_{s1s2mn} = B_{s1m} * B{s2n} [nx,ny,ntaylor,ntaylor,nscales,nscales]
-  casacore::Block<casacore::Matrix<casacore::Float> > cubeA_p; 
+  casacore::Block<casacore::Matrix<float> > cubeA_p; 
 
   // R_{sk} = I_D * B_{sk} [nx,ny,ntaylor,nscales]
-  casacore::Block<casacore::Matrix<casacore::Float> > matR_p; 
+  casacore::Block<casacore::Matrix<float> > matR_p; 
   
   // a_{sk} = Solution vectors. [nx,ny,ntaylor,nscales]
-  casacore::Block<casacore::Matrix<casacore::Float> > matCoeffs_p; 
+  casacore::Block<casacore::Matrix<float> > matCoeffs_p; 
 
   // casacore::Memory to be allocated per Matrix
-  casacore::Double memoryMB_p;
+  double memoryMB_p;
   
   // Solve [A][Coeffs] = [I_D * B]
   // Shape of A : [ntaylor,ntaylor]
-  casacore::Block<casacore::Matrix<casacore::Double> > matA_p;    // 2D matrix to be inverted.
-  casacore::Block<casacore::Matrix<casacore::Double> > invMatA_p; // Inverse of matA_p;
+  casacore::Block<casacore::Matrix<double> > matA_p;    // 2D matrix to be inverted.
+  casacore::Block<casacore::Matrix<double> > invMatA_p; // Inverse of matA_p;
 
   // FFTserver
-  casacore::FFTServer<casacore::Float,casacore::Complex> fftcomplex;
+  casacore::FFTServer<float,casacore::Complex> fftcomplex;
 
   // Initial setup functions  
-  casacore::Int verifyScaleSizes();
-  casacore::Int allocateMemory();
-  casacore::Int setupScaleFunctions();
+  int verifyScaleSizes();
+  int allocateMemory();
+  int setupScaleFunctions();
 
   // Setup per major cycle
-  casacore::Int setupUserMask();
-  casacore::Int computeFluxLimit(casacore::Float &fluxlimit, casacore::Float threshold);
-  casacore::Int computeRHS();
+  int setupUserMask();
+  int computeFluxLimit(float &fluxlimit, float threshold);
+  int computeRHS();
 
   // Solver functions : minor-cycle iterations. Need to be efficient.
-  casacore::Int solveMatrixEqn(casacore::Int ntaylor,casacore::Int scale, casacore::IPosition blc, casacore::IPosition trc);
-  casacore::Int chooseComponent(casacore::Int ntaylor,casacore::Int scale, casacore::Int criterion, casacore::IPosition blc, casacore::IPosition trc);
-  casacore::Int updateModelAndRHS(casacore::Float loopgain);
-  casacore::Int updateRHS(casacore::Int ntaylor, casacore::Int scale, casacore::Float loopgain,casacore::Vector<casacore::Float> coeffs, casacore::IPosition blc, casacore::IPosition trc, casacore::IPosition blcPsf, casacore::IPosition trcPsf);
-  casacore::Int checkConvergence(casacore::Int updatetype, casacore::Float &fluxlimit, casacore::Float &loopgain); 
-  casacore::Bool buildImagePatches();
+  int solveMatrixEqn(int ntaylor,int scale, casacore::IPosition blc, casacore::IPosition trc);
+  int chooseComponent(int ntaylor,int scale, int criterion, casacore::IPosition blc, casacore::IPosition trc);
+  int updateModelAndRHS(float loopgain);
+  int updateRHS(int ntaylor, int scale, float loopgain,casacore::Vector<float> coeffs, casacore::IPosition blc, casacore::IPosition trc, casacore::IPosition blcPsf, casacore::IPosition trcPsf);
+  int checkConvergence(int updatetype, float &fluxlimit, float &loopgain); 
+  bool buildImagePatches();
 
   // Helper functions
-  casacore::Int writeMatrixToDisk(casacore::String imagename, casacore::Matrix<casacore::Float> &themat);
-  casacore::Int IND2(casacore::Int taylor,casacore::Int scale);
-  casacore::Int IND4(casacore::Int taylor1, casacore::Int taylor2, casacore::Int scale1, casacore::Int scale2);
+  int writeMatrixToDisk(casacore::String imagename, casacore::Matrix<float> &themat);
+  int IND2(int taylor,int scale);
+  int IND4(int taylor1, int taylor2, int scale1, int scale2);
   
-  casacore::Bool adbg;
+  bool adbg;
 };
 
 } //# NAMESPACE CASA - END

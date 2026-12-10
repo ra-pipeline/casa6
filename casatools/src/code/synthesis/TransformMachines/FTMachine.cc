@@ -86,7 +86,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			   distance_p(0.0), lastFieldId_p(-1),lastMSId_p(-1), 
 			   useDoubleGrid_p(false), 
 			   freqFrameValid_p(false), 
-			   freqInterpMethod_p(InterpolateArray1D<Double,Complex>::nearestNeighbour), 
+			   freqInterpMethod_p(InterpolateArray1D<double,Complex>::nearestNeighbour), 
 			   pointingDirCol_p("DIRECTION"),
 			   cfStokes_p(), cfCache_p(), cfs_p(), cfwts_p(), cfs2_p(), cfwts2_p(),
 			   canComputeResiduals_p(false), toVis_p(true), numthreads_p(-1),pbLimit_p(0.05), 
@@ -106,7 +106,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     distance_p(0.0), lastFieldId_p(-1),lastMSId_p(-1), 
     useDoubleGrid_p(false), 
     freqFrameValid_p(false), 
-    freqInterpMethod_p(InterpolateArray1D<Double,Complex>::nearestNeighbour), 
+    freqInterpMethod_p(InterpolateArray1D<double,Complex>::nearestNeighbour), 
     pointingDirCol_p("DIRECTION"),
     cfStokes_p(), cfCache_p(cfcache), cfs_p(), cfwts_p(), cfs2_p(), cfwts2_p(),
     convFuncCtor_p(cf),canComputeResiduals_p(false), toVis_p(true), numthreads_p(-1), 
@@ -240,7 +240,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   */
   
   //----------------------------------------------------------------------
-  Bool FTMachine::changed(const VisBuffer&) {
+  bool FTMachine::changed(const VisBuffer&) {
     return false;
   }
   
@@ -250,7 +250,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     operator=(other);
   }
   
-  Bool FTMachine::doublePrecGrid(){
+  bool FTMachine::doublePrecGrid(){
     return useDoubleGrid_p;
   }
   
@@ -263,10 +263,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // ----------------------------------------------------------------
     {
       polInUse_p = 0;
-      uInt N=0;
-      for(uInt i=0;i<polMap.nelements();i++) if (polMap(i) > -1) polInUse_p++;
+      unsigned int N=0;
+      for(unsigned int i=0;i<polMap.nelements();i++) if (polMap(i) > -1) polInUse_p++;
       cfStokes_p.resize(polInUse_p);
-      for(uInt i=0;i<polMap.nelements();i++) 
+      for(unsigned int i=0;i<polMap.nelements();i++) 
 	if (polMap(i) > -1) {cfStokes_p(N) = vb.corrType()(i);N++;}
     }
   }
@@ -283,7 +283,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // First get the CoordinateSystem for the image and then find
     // the DirectionCoordinate
     CoordinateSystem coords=image->coordinates();
-    Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
     AlwaysAssert(directionIndex>=0, AipsError);
     DirectionCoordinate
       directionCoord=coords.directionCoordinate(directionIndex);
@@ -307,9 +307,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // what the world coordinates are for the phase center
     // pixel
     {
-      Vector<Double> pixelPhaseCenter(2);
-      pixelPhaseCenter(0) = Double( image->shape()(0) / 2 );
-      pixelPhaseCenter(1) = Double( image->shape()(1) / 2 );
+      Vector<double> pixelPhaseCenter(2);
+      pixelPhaseCenter(0) = double( image->shape()(0) / 2 );
+      pixelPhaseCenter(1) = double( image->shape()(1) / 2 );
       directionCoord.toWorld(mImage_p, pixelPhaseCenter);
     
    }
@@ -319,7 +319,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // image center are with in one pixel distance; Save some 
     //  computation time especially for spectral cubes.
     {
-      Vector<Double> equal= (mImage_p.getAngle()-
+      Vector<double> equal= (mImage_p.getAngle()-
 			     vb.phaseCenter().getAngle()).getValue();
       if((abs(equal(0)) < abs(directionCoord.increment()(0))) 
 	 && (abs(equal(1)) < abs(directionCoord.increment()(1)))){
@@ -359,19 +359,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     lastMSId_p=vb.msId();
     
     // Set up maps
-    Int spectralIndex=coords.findCoordinate(Coordinate::SPECTRAL);
+    int spectralIndex=coords.findCoordinate(Coordinate::SPECTRAL);
     AlwaysAssert(spectralIndex>-1, AipsError);
     spectralCoord_p=coords.spectralCoordinate(spectralIndex);
     
     //Store the image/grid channels freq values
     {
-      Int chanNumbre=image->shape()(3);
-      Vector<Double> pixindex(chanNumbre);
+      int chanNumbre=image->shape()(3);
+      Vector<double> pixindex(chanNumbre);
       imageFreq_p.resize(chanNumbre);
-      Vector<Double> tempStorFreq(chanNumbre);
+      Vector<double> tempStorFreq(chanNumbre);
       indgen(pixindex);
       //    pixindex=pixindex+1.0; 
-      for (Int ll=0; ll< chanNumbre; ++ll){
+      for (int ll=0; ll< chanNumbre; ++ll){
 	if( !spectralCoord_p.toWorld(tempStorFreq(ll), pixindex(ll))){
 	  logIO() << "Cannot get imageFreq " << LogIO::EXCEPTION;
 	  
@@ -399,7 +399,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     interpVisFreq_p.resize();
     interpVisFreq_p=vb.frequency();
     if(selectedSpw_p.nelements() < 1){
-      Vector<Int> myspw(1);
+      Vector<int> myspw(1);
       myspw[0]=vb.spectralWindow();
       setSpw(myspw, freqFrameValid_p);
     }
@@ -410,7 +410,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     chanMap=multiChanMap_p[vb.spectralWindow()];
     if(chanMap.nelements() == 0)
-      chanMap=Vector<Int>(vb.frequency().nelements(), -1);
+      chanMap=Vector<int>(vb.frequency().nelements(), -1);
     
     {
       //logIO() << LogIO::DEBUGGING << "Channel Map: " << chanMap << LogIO::POST;
@@ -421,22 +421,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     
     // Polarization map
-    Int stokesIndex=coords.findCoordinate(Coordinate::STOKES);
+    int stokesIndex=coords.findCoordinate(Coordinate::STOKES);
     AlwaysAssert(stokesIndex>-1, AipsError);
     StokesCoordinate stokesCoord=coords.stokesCoordinate(stokesIndex);
     
-    Vector<Int> visPolMap(vb.corrType());
+    Vector<int> visPolMap(vb.corrType());
     nvispol=visPolMap.nelements();
     AlwaysAssert(nvispol>0, AipsError);
     polMap.resize(nvispol);
     polMap=-1;
     isIOnly=false;
-    Int pol=0;
-    Bool found=false;
+    int pol=0;
+    bool found=false;
     // First we try matching Stokes in the visibilities to 
     // Stokes in the image that we are gridding into.
     for (pol=0;pol<nvispol;pol++) {
-      Int p=0;
+      int p=0;
       if(stokesCoord.toPixel(p, Stokes::type(visPolMap(pol)))) {
 	AlwaysAssert(p<npol, AipsError);
 	polMap(pol)=p;
@@ -447,7 +447,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // directly. If so then we need to check that the parallel
     // hands are present in the visibilities.
     if(!found) {
-      Int p=0;
+      int p=0;
       if(stokesCoord.toPixel(p, Stokes::I)) {
 	polMap=-1;
 	if(vb.polFrame()==VisibilityIterator::Linear) {
@@ -490,15 +490,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(uvwMachine_p) delete uvwMachine_p; uvwMachine_p=0;
   }
   
-  Bool FTMachine::interpolateFrequencyTogrid(const VisBuffer& vb,
-					     const Matrix<Float>& wt,
+  bool FTMachine::interpolateFrequencyTogrid(const VisBuffer& vb,
+					     const Matrix<float>& wt,
 					     Cube<Complex>& data, 
-					     Cube<Int>& flags, 
-					     Matrix<Float>& weight, 
+					     Cube<int>& flags, 
+					     Matrix<float>& weight, 
 					     FTMachine::Type type){
     Cube<Complex> origdata;
-    Cube<Bool> modflagCube;
-    Vector<Double> visFreq(vb.frequency().nelements());
+    Cube<bool> modflagCube;
+    Vector<double> visFreq(vb.frequency().nelements());
     if(doConversion_p[vb.spectralWindow()]){
       visFreq.resize(lsrFreq_p.shape());
       convertArray(visFreq, lsrFreq_p);
@@ -526,7 +526,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else{
       throw(AipsError("Don't know which column is being regridded"));
     }
-    if((imageFreq_p.nelements()==1) || (freqInterpMethod_p== InterpolateArray1D<Double, Complex>::nearestNeighbour) || (vb.nChannel()==1)){
+    if((imageFreq_p.nelements()==1) || (freqInterpMethod_p== InterpolateArray1D<double, Complex>::nearestNeighbour) || (vb.nChannel()==1)){
       data.reference(origdata);
       // do something here for apply flag based on spw chan sels
       // e.g. 
@@ -544,21 +544,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       return false;
     }
     
-    Cube<Bool>flag;
+    Cube<bool>flag;
     
     //okay at this stage we have at least 2 channels
-    Double width=fabs(imageFreq_p[1]-imageFreq_p[0])/fabs(visFreq[1]-visFreq[0]);
+    double width=fabs(imageFreq_p[1]-imageFreq_p[0])/fabs(visFreq[1]-visFreq[0]);
     //if width is smaller than number of points needed for interpolation ...do it directly
     //
     // If image chan width is more than twice the data chan width, make a new list of
     // data frequencies on which to interpolate. This new list is sync'd with the starting image chan
     // and have the same width as the data chans.
-    if(((width >2.0) && (freqInterpMethod_p==InterpolateArray1D<Double, Complex>::linear)) || 
-       ((width >4.0) && (freqInterpMethod_p !=InterpolateArray1D<Double, Complex>::linear))){
-      Double minVF=min(visFreq);
-      Double maxVF=max(visFreq);
-      Double minIF=min(imageFreq_p);
-      Double maxIF=max(imageFreq_p);
+    if(((width >2.0) && (freqInterpMethod_p==InterpolateArray1D<double, Complex>::linear)) || 
+       ((width >4.0) && (freqInterpMethod_p !=InterpolateArray1D<double, Complex>::linear))){
+      double minVF=min(visFreq);
+      double maxVF=max(visFreq);
+      double minIF=min(imageFreq_p);
+      double maxIF=max(imageFreq_p);
       if( ((minIF-fabs(imageFreq_p[1]-imageFreq_p[0])/2.0) > maxVF) ||   
 	  ((maxIF+fabs(imageFreq_p[1]-imageFreq_p[0])/2.0) < minVF)){
 	//This function should not have been called with image 
@@ -569,9 +569,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	chanMap.set(-1);
       }
       else{ // Make a new list of frequencies.
-	Bool found;
-	uInt where=0;
-	Double interpwidth=visFreq[1]-visFreq[0];
+	bool found;
+	unsigned int where=0;
+	double interpwidth=visFreq[1]-visFreq[0];
 	if(minIF < minVF){ // Need to find the first image-channel with data in it
 	  where=binarySearchBrackets(found, imageFreq_p, minVF, imageFreq_p.nelements());
 	  if(where != imageFreq_p.nelements()){
@@ -589,20 +589,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
         // This new list of frequencies starts at the first image channel minus half image channel.
 	// It ends at the last image channel plus half image channel.
-	Int ninterpchan=(Int)ceil((maxIF-minIF+fabs(imageFreq_p[1]-imageFreq_p[0]))/fabs(interpwidth));
+	int ninterpchan=(int)ceil((maxIF-minIF+fabs(imageFreq_p[1]-imageFreq_p[0]))/fabs(interpwidth));
 	chanMap.resize(ninterpchan);
 	chanMap.set(-1);
 	interpVisFreq_p.resize(ninterpchan);
 	interpVisFreq_p[0]=(interpwidth > 0) ? minIF : maxIF;
 	interpVisFreq_p[0] =(interpwidth >0) ? (interpVisFreq_p[0]-fabs(imageFreq_p[1]-imageFreq_p[0])/2.0):
 																(interpVisFreq_p[0]+fabs(imageFreq_p[1]-imageFreq_p[0])/2.0);
-	for (Int k=1; k < ninterpchan; ++k){
+	for (int k=1; k < ninterpchan; ++k){
 	  interpVisFreq_p[k] = interpVisFreq_p[k-1]+ interpwidth;
 	}
 
-	for (Int k=0; k < ninterpchan; ++k){
+	for (int k=0; k < ninterpchan; ++k){
 	  ///chanmap with width
-	  Double nearestchanval = interpVisFreq_p[k]- (imageFreq_p[1]-imageFreq_p[0])/2.0;
+	  double nearestchanval = interpVisFreq_p[k]- (imageFreq_p[1]-imageFreq_p[0])/2.0;
 	  where=binarySearchBrackets(found, imageFreq_p, nearestchanval, imageFreq_p.nelements());
 	  if(where != imageFreq_p.nelements())
 	    chanMap[k]=where;
@@ -625,7 +625,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
  	//Need to get  new interpolate functions that interpolate explicitly on the 2nd axis
 	//2 swap of axes needed
 	Cube<Complex> flipdata;
-	Cube<Bool> flipflag;
+	Cube<bool> flipflag;
 
         // Interpolate the data. 
         //      Input flags are from the previous step ( setSpectralFlag ). 
@@ -633,7 +633,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         //                                   (for example, linear interp with only one data point)
 	swapyz(flipflag,modflagCube);
 	swapyz(flipdata,origdata);
-	InterpolateArray1D<Double,Complex>::
+	InterpolateArray1D<double,Complex>::
 	  interpolate(data,flag,interpVisFreq_p,visFreq,flipdata,flipflag,freqInterpMethod_p);
 	flipdata.resize();
 	swapyz(flipdata,data);
@@ -654,23 +654,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // Now, interpolate the weights also.
       //   (1) Read in the flags from the vb ( setSpectralFlags -> modflagCube )
       //   (2) Collapse the flags along the polarization dimension to match shape of weight.
-       Matrix<Bool> chanflag(wt.shape());
+       Matrix<bool> chanflag(wt.shape());
        AlwaysAssert( chanflag.shape()[0]==modflagCube.shape()[1], AipsError);
        AlwaysAssert( chanflag.shape()[1]==modflagCube.shape()[2], AipsError);
        chanflag=false;
-       for(uInt pol=0;pol<modflagCube.shape()[0];pol++)
+       for(unsigned int pol=0;pol<modflagCube.shape()[0];pol++)
 	 chanflag = chanflag | modflagCube.yzPlane(pol);
 
        // (3) Interpolate the weights.
        //      Input flags are the collapsed vb flags : 'chanflag'
        //      Output flags are in tempoutputflag 
        //            - contains info about channels that couldn't be interpolated.
-       Matrix<Float> flipweight;
+       Matrix<float> flipweight;
        flipweight=transpose(wt);
-       Matrix<Bool> flipchanflag;
+       Matrix<bool> flipchanflag;
        flipchanflag=transpose(chanflag);
-       Matrix<Bool> tempoutputflag;
-       InterpolateArray1D<Double,Float>::
+       Matrix<bool> tempoutputflag;
+       InterpolateArray1D<double,float>::
 	 interpolate(weight,tempoutputflag, interpVisFreq_p, visFreq,flipweight,flipchanflag,freqInterpMethod_p);
        flipweight.resize();
        flipweight=transpose(weight);    
@@ -692,7 +692,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
        AlwaysAssert( tempoutputflag.shape()[0]==flag.shape()[1], AipsError);
        AlwaysAssert( tempoutputflag.shape()[1]==flag.shape()[2], AipsError);
-       for(uInt pol=0;pol<flag.shape()[0];pol++)
+       for(unsigned int pol=0;pol<flag.shape()[0];pol++)
 	 flag.yzPlane(pol) = tempoutputflag | flag.yzPlane(pol);
 
        // Fill the output array of image-channel flags.
@@ -704,11 +704,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
   
   void FTMachine::getInterpolateArrays(const VisBuffer& vb,
-				       Cube<Complex>& data, Cube<Int>& flags){
+				       Cube<Complex>& data, Cube<int>& flags){
     
     
-    if((imageFreq_p.nelements()==1) || (freqInterpMethod_p== InterpolateArray1D<Double, Complex>::nearestNeighbour)||  (vb.nChannel()==1)){
-      Cube<Bool> modflagCube;
+    if((imageFreq_p.nelements()==1) || (freqInterpMethod_p== InterpolateArray1D<double, Complex>::nearestNeighbour)||  (vb.nChannel()==1)){
+      Cube<bool> modflagCube;
       setSpectralFlag(vb,modflagCube);
       data.reference(vb.modelVisCube());
       //flags.resize(vb.flagCube().shape());
@@ -726,20 +726,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     data.set(Complex(0.0,0.0));
     flags.set(0);
     //no need to degrid channels that does map over this vb
-    Int maxchan=max(chanMap);
-    for (uInt k =0 ; k < chanMap.nelements() ; ++k){
+    int maxchan=max(chanMap);
+    for (unsigned int k =0 ; k < chanMap.nelements() ; ++k){
       if(chanMap(k)==-1)
 	chanMap(k)=maxchan;
     }
-    Int minchan=min(chanMap);
+    int minchan=min(chanMap);
     if(minchan==maxchan)
       minchan=-1;
     
     
-    for(Int k = 0; k < minchan; ++k)
+    for(int k = 0; k < minchan; ++k)
       flags.xzPlane(k).set(1);
     
-    for(uInt k = maxchan + 1; k < imageFreq_p.nelements(); ++k)
+    for(unsigned int k = maxchan + 1; k < imageFreq_p.nelements(); ++k)
       flags.xzPlane(k).set(1);
     interpVisFreq_p.resize(imageFreq_p.nelements());
     convertArray(interpVisFreq_p, imageFreq_p);
@@ -747,12 +747,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     indgen(chanMap);
   }
   
-  Bool FTMachine::interpolateFrequencyFromgrid(VisBuffer& vb, 
+  bool FTMachine::interpolateFrequencyFromgrid(VisBuffer& vb, 
 					       Cube<Complex>& data, 
 					       FTMachine::Type type){
     
     Cube<Complex> *origdata;
-    Vector<Double> visFreq(vb.frequency().nelements());
+    Vector<double> visFreq(vb.frequency().nelements());
     
     if(doConversion_p[vb.spectralWindow()]){
       convertArray(visFreq, lsrFreq_p);
@@ -778,7 +778,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     if((imageFreq_p.nelements()==1) || 
        (vb.nChannel()==1) || 
-       (freqInterpMethod_p== InterpolateArray1D<Double, Complex>::nearestNeighbour)){
+       (freqInterpMethod_p== InterpolateArray1D<double, Complex>::nearestNeighbour)){
       origdata->reference(data);
       return false;
     }
@@ -792,17 +792,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Cube<Complex> flipdata((origdata->shape())(0),(origdata->shape())(2),
 			   (origdata->shape())(1)) ;
     flipdata.set(Complex(0.0));
-    InterpolateArray1D<Double,Complex>::
+    InterpolateArray1D<double,Complex>::
       interpolate(flipdata,visFreq, imageFreq_p, flipgrid,freqInterpMethod_p);
     
    
     
-    Cube<Bool>  copyOfFlag;
+    Cube<bool>  copyOfFlag;
     //cerr << "spw " << vb.spectralWindow() << " chanMap " << multiChanMap_p[vb.spectralWindow()] << endl;
-    Vector<Int> mychanmap;
+    Vector<int> mychanmap;
     mychanmap=multiChanMap_p[vb.spectralWindow()];
     copyOfFlag.assign(vb.flagCube());
-    for (uInt k=0; k< mychanmap.nelements(); ++ k)
+    for (unsigned int k=0; k< mychanmap.nelements(); ++ k)
       if(mychanmap(k) ==-1)
 	copyOfFlag.xzPlane(k).set(true);
     
@@ -811,7 +811,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     return true;
   }
-void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
+void  FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
 			    const VisBuffer& vb)
 {
     
@@ -881,8 +881,8 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
       phaseShifter_p->reCalculate();
       
       // Now do the conversions
-      uInt nrows=dphase.nelements();
-      Vector<Double> thisRow(3);
+      unsigned int nrows=dphase.nelements();
+      Vector<double> thisRow(3);
       thisRow=0.0;
       //CoordinateSystem csys=image->coordinates();
       //DirectionCoordinate dc=csys.directionCoordinate(0);
@@ -892,7 +892,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
       //Vector<Float> scale(2);
       //scale(0)=dc.increment()(0);
       //scale(1)=dc.increment()(1);
-      for (uInt irow=0; irow<nrows;++irow) {
+      for (unsigned int irow=0; irow<nrows;++irow) {
 	thisRow.assign(uvw.column(irow));
 	//cerr << " uvw " << thisRow ;
 	// This is for frame change
@@ -922,7 +922,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     }
 }
 
-  void FTMachine::rotateUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
+  void FTMachine::rotateUVW(Matrix<double>& uvw, Vector<double>& dphase,
 			    const VisBuffer& vb)
   {
     
@@ -983,10 +983,10 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
       uvwMachine_p->reCalculate();
       
       // Now do the conversions
-      uInt nrows=dphase.nelements();
-      Vector<Double> thisRow(3);
+      unsigned int nrows=dphase.nelements();
+      Vector<double> thisRow(3);
       thisRow=0.0;
-      uInt irow;
+      unsigned int irow;
       //#pragma omp parallel default(shared) private(irow,thisRow)
       {
 	//#pragma omp for
@@ -999,7 +999,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     }
   }
 
-  void FTMachine::convUVW(Double& dphase, Vector<Double>& thisrow){
+  void FTMachine::convUVW(double& dphase, Vector<double>& thisrow){
     //for (uInt i=0;i<3;i++) thisRow(i)=uvw(i,row);
     uvwMachine_p->convertUVW(dphase, thisrow);
     //for (uint i=0;i<3;i++) uvw(i,row)=thisRow(i);
@@ -1007,22 +1007,22 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   }
 
 
-  void FTMachine::locateuvw(const Double*& uvw, const Double*& dphase,
-			    const Double*& freq, const Int& nvchan,
-			    const Double*& scale, const Double*& offset,  const Int& sampling, Int*& loc, Int*& off, Complex*& phasor, const Int& row, const bool& doW){
+  void FTMachine::locateuvw(const double*& uvw, const double*& dphase,
+			    const double*& freq, const int& nvchan,
+			    const double*& scale, const double*& offset,  const int& sampling, int*& loc, int*& off, Complex*& phasor, const int& row, const bool& doW){
     
-    Int rowoff=row*nvchan;
-    Double phase;
-    Double pos;
-    Int nel= doW ? 3 : 2;
-    for (Int f=0; f<nvchan; ++f){
-      for (Int k=0; k <2; ++k){
+    int rowoff=row*nvchan;
+    double phase;
+    double pos;
+    int nel= doW ? 3 : 2;
+    for (int f=0; f<nvchan; ++f){
+      for (int k=0; k <2; ++k){
 	pos=(scale[k])*uvw[3*row+k]*(freq[f])/C::c+((offset[k])+1.0);
 	loc[(rowoff+f)*nel+k]=std::lround(pos);
-	off[(rowoff+f)*nel+k]=std::lround((Double(loc[(rowoff+f)*nel+k])-pos)*Double(sampling));
+	off[(rowoff+f)*nel+k]=std::lround((double(loc[(rowoff+f)*nel+k])-pos)*double(sampling));
 	//off[(rowoff+f)*2+k]=(loc[(rowoff+f)*2+k]-pos(k))*sampling;	
       }
-      phase=-Double(2.0)*M_PI*dphase[row]*(freq[f])/C::c;
+      phase=-double(2.0)*M_PI*dphase[row]*(freq[f])/C::c;
       phasor[rowoff+f]=Complex(cos(phase), sin(phase));
      
       ///This is for W-Projection
@@ -1038,19 +1038,19 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 
   }
 
-  void FTMachine::setnumthreads(Int num){
+  void FTMachine::setnumthreads(int num){
     numthreads_p=num;
   }
-  Int FTMachine::getnumthreads(){
+  int FTMachine::getnumthreads(){
     return numthreads_p;
   }
 
   //
   // Refocus the array on a point at finite distance
   //
-  void FTMachine::refocus(Matrix<Double>& uvw, const Vector<Int>& ant1,
-			  const Vector<Int>& ant2,
-			  Vector<Double>& dphase, const VisBuffer& vb)
+  void FTMachine::refocus(Matrix<double>& uvw, const Vector<int>& ant1,
+			  const Vector<int>& ant2,
+			  Vector<double>& dphase, const VisBuffer& vb)
   {
     
     ok();
@@ -1060,20 +1060,20 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
       nAntenna_p=max(vb.antenna2())+1;
       
       // Positions of antennas
-      Matrix<Double> antPos(3,nAntenna_p);
+      Matrix<double> antPos(3,nAntenna_p);
       antPos=0.0;
-      Vector<Int> nAntPos(nAntenna_p);
+      Vector<int> nAntPos(nAntenna_p);
       nAntPos=0;
       
-      uInt aref = min(ant1);
+      unsigned int aref = min(ant1);
       
       // Now find the antenna locations: for this we just reference to a common
       // point. We ignore the time variation within this buffer.
-      uInt nrows=dphase.nelements();
-      for (uInt row=0;row<nrows;row++) {
-	uInt a1=ant1(row);
-	uInt a2=ant2(row);
-	for(uInt dim=0;dim<3;dim++) {
+      unsigned int nrows=dphase.nelements();
+      for (unsigned int row=0;row<nrows;row++) {
+	unsigned int a1=ant1(row);
+	unsigned int a2=ant2(row);
+	for(unsigned int dim=0;dim<3;dim++) {
 	  antPos(dim, a1)+=uvw(dim, row);
 	  antPos(dim, a2)-=uvw(dim, row);
 	}
@@ -1082,15 +1082,15 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
       }
       
       // Now remove the reference location
-      Vector<Double> center(3);
-      for(uInt dim=0;dim<3;dim++) {
+      Vector<double> center(3);
+      for(unsigned int dim=0;dim<3;dim++) {
 	center(dim) = antPos(dim,aref)/nAntPos(aref);
       }
       
       // Now normalize
-      for (uInt ant=0; ant<nAntenna_p; ant++) {
+      for (unsigned int ant=0; ant<nAntenna_p; ant++) {
 	if(nAntPos(ant)>0) {
-	  for(uInt dim=0;dim<3;dim++) {
+	  for(unsigned int dim=0;dim<3;dim++) {
 	    antPos(dim,ant)/=nAntPos(ant);
 	    antPos(dim,ant)-=center(dim);
 	  }
@@ -1100,19 +1100,19 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
       // Now calculate the offset needed to focus the array,
       // including the w term. This must have the correct asymptotic
       // form so that at infinity no net change occurs
-      for (uInt row=0;row<nrows;row++) {
-	uInt a1=ant1(row);
-	uInt a2=ant2(row);
+      for (unsigned int row=0;row<nrows;row++) {
+	unsigned int a1=ant1(row);
+	unsigned int a2=ant2(row);
 	
-	Double d1=distance_p*distance_p-2*distance_p*antPos(2,a1);
-	Double d2=distance_p*distance_p-2*distance_p*antPos(2,a2);
-	for(uInt dim=0;dim<3;dim++) {
+	double d1=distance_p*distance_p-2*distance_p*antPos(2,a1);
+	double d2=distance_p*distance_p-2*distance_p*antPos(2,a2);
+	for(unsigned int dim=0;dim<3;dim++) {
 	  d1+=antPos(dim,a1)*antPos(dim,a1);
 	  d2+=antPos(dim,a2)*antPos(dim,a2);
 	}
 	d1=sqrt(d1);
 	d2=sqrt(d2);
-	for(uInt dim=0;dim<2;dim++) {
+	for(unsigned int dim=0;dim<2;dim++) {
 	  dphase(row)-=(antPos(dim,a1)*antPos(dim,a1)-antPos(dim,a2)*antPos(dim,a2))/(2*distance_p);
 	}
 	uvw(0,row)=distance_p*(antPos(0,a1)/d1-antPos(0,a2)/d2);
@@ -1127,8 +1127,8 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     AlwaysAssert(uvwMachine_p, AipsError);
   }
   
-  Bool FTMachine::toRecord(String& error, RecordInterface& outRecord, 
-			   Bool withImage, const String diskimage) {
+  bool FTMachine::toRecord(String& error, RecordInterface& outRecord, 
+			   bool withImage, const String diskimage) {
     // Save the FTMachine to a Record
     //
     outRecord.define("name", this->name());
@@ -1141,8 +1141,8 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 	  PagedImage<Complex> imCopy(TiledShape(toVis_p ? griddedData.shape(): image->shape()), image->coordinates(), diskimage);
 	  toVis_p ? imCopy.put(griddedData) : imCopy.copyData(*image);
 	  ImageUtilities::copyMiscellaneous(imCopy, *image);
-	  Vector<Double> pixcen(2);
-	  pixcen(0)=Double(imCopy.shape()(0)/2); pixcen(1)=Double(imCopy.shape()(1)/2);
+	  Vector<double> pixcen(2);
+	  pixcen(0)=double(imCopy.shape()(0)/2); pixcen(1)=double(imCopy.shape()(1)/2);
 	  dircoord.setReferencePixel(pixcen);
 	  cs.replaceCoordinate(dircoord, cs.findCoordinate(Coordinate::DIRECTION));
 	  imCopy.setCoordinateInfo(cs);
@@ -1156,8 +1156,8 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
       }
       else{
 	Record imrec;
-	Vector<Double> pixcen(2);
-	pixcen(0)=Double(griddedData.shape()(0)/2); pixcen(1)=Double(griddedData.shape()(1)/2);
+	Vector<double> pixcen(2);
+	pixcen(0)=double(griddedData.shape()(0)/2); pixcen(1)=double(griddedData.shape()(1)/2);
 	dircoord.setReferencePixel(pixcen);
 	cs.replaceCoordinate(dircoord, cs.findCoordinate(Coordinate::DIRECTION));
 	TempImage<Complex> imCopy(griddedData.shape(), cs);
@@ -1184,7 +1184,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     saveMeasure(outRecord, "mlocation_rec", error, mLocation_p);
     //no need to save uvwMachine_p
     outRecord.define("douvwrotation", doUVWRotation_p);
-    outRecord.define("freqinterpmethod", static_cast<Int>(freqInterpMethod_p));
+    outRecord.define("freqinterpmethod", static_cast<int>(freqInterpMethod_p));
     outRecord.define("spwchanselflag", spwChanSelFlag_p);
     outRecord.define("freqframevalid", freqFrameValid_p);
     outRecord.define("selectedspw", selectedSpw_p);
@@ -1192,7 +1192,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     outRecord.define("lsrfreq", lsrFreq_p);
     outRecord.define("interpvisfreq", interpVisFreq_p);
     Record multichmaprec;
-    for (uInt k=0; k < multiChanMap_p.nelements(); ++k)
+    for (unsigned int k=0; k < multiChanMap_p.nelements(); ++k)
       multichmaprec.define(k, multiChanMap_p[k]);
     outRecord.defineRecord("multichanmaprec", multichmaprec);
     outRecord.define("chanmap", chanMap);
@@ -1215,7 +1215,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     return true;
   };
   
-  Bool FTMachine::saveMeasure(RecordInterface& rec, const String& name, String& err, const Measure& meas){
+  bool FTMachine::saveMeasure(RecordInterface& rec, const String& name, String& err, const Measure& meas){
     Record tmprec;
     MeasureHolder mh(meas);
     if(mh.toRecord(err, tmprec)){
@@ -1225,7 +1225,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     return false;
   }
 
-  Bool FTMachine::fromRecord(String& error,
+  bool FTMachine::fromRecord(String& error,
 			     const RecordInterface& inRecord
 			     ) {
     // Restore an FTMachine from a Record
@@ -1257,13 +1257,13 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 	if(! eldir.exists()){
 	  String subPathname[30];
 	  String sep = "/";
-	  uInt nw = split(theDiskImage, subPathname, 20, sep);
+	  unsigned int nw = split(theDiskImage, subPathname, 20, sep);
 	  
 	  String theposs=(subPathname[nw-1]);
-	  Bool isExistant=File(theposs).exists();
+	  bool isExistant=File(theposs).exists();
 	  if(isExistant) 
 	    theDiskImage=theposs;
-	    for (uInt i=nw-2 ; i>0; --i){
+	    for (unsigned int i=nw-2 ; i>0; --i){
 	      theposs=subPathname[i]+"/"+theposs;
 	      File newEldir(theposs);
 	      if(newEldir.exists()){
@@ -1328,7 +1328,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     inRecord.get("interpvisfreq", interpVisFreq_p);
     const Record multichmaprec=inRecord.asRecord("multichanmaprec");
     multiChanMap_p.resize(multichmaprec.nfields(), true, false);
-    for (uInt k=0; k < multichmaprec.nfields(); ++k)
+    for (unsigned int k=0; k < multichmaprec.nfields(); ++k)
       multichmaprec.get(k, multiChanMap_p[k]);
     inRecord.get("chanmap", chanMap);
     inRecord.get("polmap", polMap);
@@ -1360,12 +1360,12 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     
     inRecord.get("sumweight", sumWeight);
     if(toVis_p){
-      freqInterpMethod_p=InterpolateArray1D<Double, Complex>::nearestNeighbour;
+      freqInterpMethod_p=InterpolateArray1D<double, Complex>::nearestNeighbour;
     }
     else{
-     Int tmpInt;
+     int tmpInt;
       inRecord.get("freqinterpmethod", tmpInt);
-      freqInterpMethod_p=static_cast<InterpolateArray1D<Double, Complex >::InterpolationMethod>(tmpInt);
+      freqInterpMethod_p=static_cast<InterpolateArray1D<double, Complex >::InterpolationMethod>(tmpInt);
     }
     inRecord.get("numthreads", numthreads_p);
     inRecord.get("phasecentertime", phaseCenterTime_p);
@@ -1379,7 +1379,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   void FTMachine::makeImage(FTMachine::Type type, 
 			    ROVisibilityIterator& vi,
 			    ImageInterface<Complex>& theImage,
-			    Matrix<Float>& weight) {
+			    Matrix<float>& weight) {
     
     
     logIO() << LogOrigin("FTMachine", "makeImage0") << LogIO::NORMAL;
@@ -1398,10 +1398,10 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     }
     
     initializeToSky(theImage,weight,vb);
-    Bool useCorrected= !(vi.msColumns().correctedData().isNull());
+    bool useCorrected= !(vi.msColumns().correctedData().isNull());
     if((type==FTMachine::CORRECTED) && (!useCorrected))
       type=FTMachine::OBSERVED;
-    Bool normalize=true;
+    bool normalize=true;
     if(type==FTMachine::COVERAGE)
       normalize=false;
 
@@ -1450,7 +1450,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   void FTMachine::makeImage(FTMachine::Type type, 
 			    VisSet& vs,
 			    ImageInterface<Complex>& theImage,
-			    Matrix<Float>& weight) {
+			    Matrix<float>& weight) {
     
     logIO() << LogOrigin("FTMachine", "makeImage") << LogIO::NORMAL;
     
@@ -1467,10 +1467,10 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
       vi.origin();
       
       logIO() << "Calculating MODEL_DATA column from point source model" << LogIO::POST;
-      TempImage<Float> pointImage(theImage.shape(), theImage.coordinates());
+      TempImage<float> pointImage(theImage.shape(), theImage.coordinates());
       IPosition start(4, theImage.shape()(0)/2, theImage.shape()(1)/2, 0, 0);
       IPosition shape(4, 1, 1, 1, theImage.shape()(3));
-      Array<Float> line(shape);
+      Array<float> line(shape);
       pointImage.set(0.0);
       line=1.0;
       pointImage.putSlice(line, start);
@@ -1512,7 +1512,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     }
     
     initializeToSky(theImage,weight,vb);
-    Bool useCorrected= !(vi.msColumns().correctedData().isNull());
+    bool useCorrected= !(vi.msColumns().correctedData().isNull());
     if((type==FTMachine::CORRECTED) && (!useCorrected))
       type=FTMachine::OBSERVED;
     
@@ -1554,7 +1554,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   }
   
   
-  Bool FTMachine::setSpw(Vector<Int>& spws, Bool validFrame){
+  bool FTMachine::setSpw(Vector<int>& spws, bool validFrame){
     
     freqFrameValid_p=validFrame;
     if(spws.nelements() >= 1){
@@ -1567,7 +1567,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     return false;
   }
   
-  Bool FTMachine::matchAllSpwChans(const VisBuffer& vb){
+  bool FTMachine::matchAllSpwChans(const VisBuffer& vb){
     
     vb.allSelectedSpectralWindows(selectedSpw_p, nVisChan_p);
  
@@ -1577,10 +1577,10 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     
     multiChanMap_p.resize(max(selectedSpw_p)+1, true);
     
-    Bool anymatchChan=false;
-    Bool anyTopo=false;
-    for (uInt k=0; k < selectedSpw_p.nelements(); ++k){ 
-      Bool matchthis=matchChannel(selectedSpw_p[k], vb);
+    bool anymatchChan=false;
+    bool anyTopo=false;
+    for (unsigned int k=0; k < selectedSpw_p.nelements(); ++k){ 
+      bool matchthis=matchChannel(selectedSpw_p[k], vb);
       anymatchChan= (anymatchChan || matchthis);
       anyTopo=anyTopo || ((MFrequency::castType(vb.msColumns().spectralWindow().measFreqRef()(selectedSpw_p[k]))==MFrequency::TOPO) && freqFrameValid_p);
     }
@@ -1599,7 +1599,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     
   }
   
-  Bool FTMachine::matchChannel(const Int& spw, 
+  bool FTMachine::matchChannel(const int& spw, 
 			       const VisBuffer& vb){
     
     if(nVisChan_p[spw] < 0)
@@ -1608,8 +1608,8 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     nvischan  = nVisChan_p[spw];
     chanMap.resize(nvischan);
     chanMap.set(-1);
-    Vector<Double> lsrFreq(0);
-    Bool condoo=false;
+    Vector<double> lsrFreq(0);
+    bool condoo=false;
     
     //cerr << "doConve " << spw << "   " << doConversion_p[spw] << " freqframeval " << freqFrameValid_p << endl;
     
@@ -1621,17 +1621,17 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     }
     lsrFreq_p.resize(lsrFreq.nelements());
     lsrFreq_p=lsrFreq;
-    Vector<Double> c(1);
+    Vector<double> c(1);
     c=0.0;
-    Vector<Double> f(1);
-    Int nFound=0;
+    Vector<double> f(1);
+    int nFound=0;
     
     
     //cout.precision(10);
-    for (Int chan=0;chan<nvischan;chan++) {
+    for (int chan=0;chan<nvischan;chan++) {
       f(0)=lsrFreq[chan];
       if(spectralCoord_p.toPixel(c, f)) {
-	Int pixel=Int(floor(c(0)+0.5));  // round to chan freq at chan center 
+	int pixel=int(floor(c(0)+0.5));  // round to chan freq at chan center 
 	//cerr << "spw " << spw << " f " << f(0) << " pixel "<< c(0) << "  " << pixel << endl;
 	/////////////
 	//c(0)=pixel;
@@ -1654,19 +1654,19 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 
 
 	  if(nvischan > 1){
-	    Double fwidth=lsrFreq[1]-lsrFreq[0];
-	    Double limit=0;
-	    Double where=c(0)*fabs(spectralCoord_p.increment()(0));
-	    if( freqInterpMethod_p==InterpolateArray1D<Double,Complex>::linear)
+	    double fwidth=lsrFreq[1]-lsrFreq[0];
+	    double limit=0;
+	    double where=c(0)*fabs(spectralCoord_p.increment()(0));
+	    if( freqInterpMethod_p==InterpolateArray1D<double,Complex>::linear)
 	      limit=1;
-	    else if( freqInterpMethod_p==InterpolateArray1D<Double,Complex>::cubic ||  freqInterpMethod_p==InterpolateArray1D<Double,Complex>::spline)
+	    else if( freqInterpMethod_p==InterpolateArray1D<double,Complex>::cubic ||  freqInterpMethod_p==InterpolateArray1D<double,Complex>::spline)
 	      limit=2;
 	    if(((pixel<0) && (where >= (0-limit*fabs(fwidth)))) )
 	      chanMap(chan)=-2;
 	    if((pixel>=nchan) ) {
 	      where=f(0);
-	      Double fend;
-	      spectralCoord_p.toWorld(fend, Double(nchan));
+	      double fend;
+	      spectralCoord_p.toWorld(fend, double(nchan));
 	      if( ( (fwidth >0) &&where < (fend+limit*fwidth))  || ( (fwidth <0) &&where > (fend+limit*fwidth)) )
 		chanMap(chan)=-2;
 	    }
@@ -1698,7 +1698,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   
 
 
-  void FTMachine::gridOk(Int convSupport){
+  void FTMachine::gridOk(int convSupport){
     
     if (nx <= 2*convSupport) {
       logIO_p 
@@ -1750,16 +1750,16 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     String meth=method;
     casacore::ToLowerCaseInPlace(meth);
     if(casacore::StringContains(meth, "linear")){
-      freqInterpMethod_p=InterpolateArray1D<Double,Complex>::linear;
+      freqInterpMethod_p=InterpolateArray1D<double,Complex>::linear;
     }
     else if(casacore::StringContains(meth, "splin")){
-      freqInterpMethod_p=InterpolateArray1D<Double,Complex>::spline;  
+      freqInterpMethod_p=InterpolateArray1D<double,Complex>::spline;  
     }	    
     else if(casacore::StringContains(meth, "cub")){
-      freqInterpMethod_p=InterpolateArray1D<Double,Complex>::cubic;
+      freqInterpMethod_p=InterpolateArray1D<double,Complex>::cubic;
     }
     else{
-      freqInterpMethod_p=InterpolateArray1D<Double,Complex>::nearestNeighbour;
+      freqInterpMethod_p=InterpolateArray1D<double,Complex>::nearestNeighbour;
     }
   
   }
@@ -1769,19 +1769,19 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   void FTMachine::swapyz(Cube<Complex>& out, const Cube<Complex>& in)
   {
     IPosition inShape=in.shape();
-    uInt nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
+    unsigned int nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
     //resize breaks  references...so out better have the right shape 
     //if references is not to be broken
     if(out.nelements()==0)
       out.resize(nxx,nyy,nzz);
-    Bool deleteIn,deleteOut;
+    bool deleteIn,deleteOut;
     const Complex* pin = in.getStorage(deleteIn);
     Complex* pout = out.getStorage(deleteOut);
-    uInt i=0, zOffset=0;
-    for (uInt iz=0; iz<nzz; ++iz, zOffset+=nxx) {
-      Int yOffset=zOffset;
-      for (uInt iy=0; iy<nyy; ++iy, yOffset+=nxx*nzz) {
-	for (uInt ix=0; ix<nxx; ++ix){ 
+    unsigned int i=0, zOffset=0;
+    for (unsigned int iz=0; iz<nzz; ++iz, zOffset+=nxx) {
+      int yOffset=zOffset;
+      for (unsigned int iy=0; iy<nyy; ++iy, yOffset+=nxx*nzz) {
+	for (unsigned int ix=0; ix<nxx; ++ix){ 
 	  pout[i++] = pin[ix+yOffset];
 	}
       }
@@ -1789,23 +1789,23 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     out.putStorage(pout,deleteOut);
     in.freeStorage(pin,deleteIn);
   }
-  void FTMachine::swapyz(Cube<Complex>& out, const Cube<Bool>& outFlag, const Cube<Complex>& in)
+  void FTMachine::swapyz(Cube<Complex>& out, const Cube<bool>& outFlag, const Cube<Complex>& in)
   {
     IPosition inShape=in.shape();
-    uInt nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
+    unsigned int nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
     //resize breaks  references...so out better have the right shape 
     //if references is not to be broken
     if(out.nelements()==0)
       out.resize(nxx,nyy,nzz);
-    Bool deleteIn,deleteOut, delFlag;
+    bool deleteIn,deleteOut, delFlag;
     const Complex* pin = in.getStorage(deleteIn);
-    const Bool* poutflag= outFlag.getStorage(delFlag);
+    const bool* poutflag= outFlag.getStorage(delFlag);
     Complex* pout = out.getStorage(deleteOut);
-    uInt i=0, zOffset=0;
-    for (uInt iz=0; iz<nzz; ++iz, zOffset+=nxx) {
-      Int yOffset=zOffset;
-      for (uInt iy=0; iy<nyy; ++iy, yOffset+=nxx*nzz) {
-	for (uInt ix=0; ix<nxx; ++ix){ 
+    unsigned int i=0, zOffset=0;
+    for (unsigned int iz=0; iz<nzz; ++iz, zOffset+=nxx) {
+      int yOffset=zOffset;
+      for (unsigned int iy=0; iy<nyy; ++iy, yOffset+=nxx*nzz) {
+	for (unsigned int ix=0; ix<nxx; ++ix){ 
 	  if(!poutflag[i] )
 	    pout[i] = pin[ix+yOffset];
 	  ++i;
@@ -1817,20 +1817,20 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     outFlag.freeStorage(poutflag, delFlag);
   }
   // helper function to swap the y and z axes of a Cube
-  void FTMachine::swapyz(Cube<Bool>& out, const Cube<Bool>& in)
+  void FTMachine::swapyz(Cube<bool>& out, const Cube<bool>& in)
   {
     IPosition inShape=in.shape();
-    uInt nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
+    unsigned int nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
     if(out.nelements()==0)
       out.resize(nxx,nyy,nzz);
-    Bool deleteIn,deleteOut;
-    const Bool* pin = in.getStorage(deleteIn);
-    Bool* pout = out.getStorage(deleteOut);
-    uInt i=0, zOffset=0;
-    for (uInt iz=0; iz<nzz; iz++, zOffset+=nxx) {
-      Int yOffset=zOffset;
-      for (uInt iy=0; iy<nyy; iy++, yOffset+=nxx*nzz) {
-	for (uInt ix=0; ix<nxx; ix++) pout[i++] = pin[ix+yOffset];
+    bool deleteIn,deleteOut;
+    const bool* pin = in.getStorage(deleteIn);
+    bool* pout = out.getStorage(deleteOut);
+    unsigned int i=0, zOffset=0;
+    for (unsigned int iz=0; iz<nzz; iz++, zOffset+=nxx) {
+      int yOffset=zOffset;
+      for (unsigned int iy=0; iy<nyy; iy++, yOffset+=nxx*nzz) {
+	for (unsigned int ix=0; ix<nxx; ix++) pout[i++] = pin[ix+yOffset];
       }
     }
     out.putStorage(pout,deleteOut);
@@ -1855,30 +1855,30 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     
   }
   
-  void FTMachine::setSpwChanSelection(const Cube<Int>& spwchansels) {
+  void FTMachine::setSpwChanSelection(const Cube<int>& spwchansels) {
     spwChanSelFlag_p.resize();
     spwChanSelFlag_p=spwchansels;
   }
   
-  void FTMachine::setSpwFreqSelection(const Matrix<Double>& spwFreqs) 
+  void FTMachine::setSpwFreqSelection(const Matrix<double>& spwFreqs) 
   {
     spwFreqSel_p.assign(spwFreqs);
     SynthesisUtils::expandFreqSelection(spwFreqs,expandedSpwFreqSel_p, expandedSpwConjFreqSel_p);
     //cerr << expandedSpwFreqSel_p << endl;
   }
 
-  void FTMachine::setSpectralFlag(const VisBuffer& vb, Cube<Bool>& modflagcube){
+  void FTMachine::setSpectralFlag(const VisBuffer& vb, Cube<bool>& modflagcube){
     
     modflagcube.resize(vb.flagCube().shape());
     modflagcube=vb.flagCube();
-    uInt nchan = vb.nChannel();
-    uInt msid = vb.msId();
-    uInt selspw = vb.spectralWindow();
-    Bool spwFlagIsSet=( (spwChanSelFlag_p.nelements() > 0) && (spwChanSelFlag_p.shape()(1) > selspw) && 
+    unsigned int nchan = vb.nChannel();
+    unsigned int msid = vb.msId();
+    unsigned int selspw = vb.spectralWindow();
+    bool spwFlagIsSet=( (spwChanSelFlag_p.nelements() > 0) && (spwChanSelFlag_p.shape()(1) > selspw) && 
 			(spwChanSelFlag_p.shape()(0) > msid) && 
 			(spwChanSelFlag_p.shape()(2) >=nchan));
     //cerr << "spwFlagIsSet " << spwFlagIsSet << endl;
-    for (uInt i=0;i<nchan;i++) {
+    for (unsigned int i=0;i<nchan;i++) {
       //Flag those channels that  did not get selected...
       //respect the flags from vb  if selected  or 
       //if spwChanSelFlag is wrong shape
@@ -1896,10 +1896,10 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
  
   // Vectorized InitializeToVis
   void FTMachine::initializeToVis(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,
-				  PtrBlock<SubImage<Float> *> & modelImageVec, 
-				  PtrBlock<SubImage<Float> *>& weightImageVec, 
-				  PtrBlock<SubImage<Float> *>& fluxScaleVec, 
-				  Block<Matrix<Float> >& weightsVec,
+				  PtrBlock<SubImage<float> *> & modelImageVec, 
+				  PtrBlock<SubImage<float> *>& weightImageVec, 
+				  PtrBlock<SubImage<float> *>& fluxScaleVec, 
+				  Block<Matrix<float> >& weightsVec,
 				  const VisBuffer& vb)
   {
     AlwaysAssert(compImageVec.nelements()==1, AipsError);
@@ -1907,12 +1907,12 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     AlwaysAssert(weightImageVec.nelements()==1, AipsError);
     AlwaysAssert(fluxScaleVec.nelements()==1, AipsError);
     AlwaysAssert(weightsVec.nelements()==1, AipsError);
-    Matrix<Float> tempWts;
+    Matrix<float> tempWts;
 
     // Convert from Stokes planes to Correlation planes
     stokesToCorrelation(*(modelImageVec[0]), *(compImageVec[0]));
     if(sj_p.nelements() >0 ){
-      for (uInt k=0; k < sj_p.nelements(); ++k){
+      for (unsigned int k=0; k < sj_p.nelements(); ++k){
 	(sj_p(k))->apply(*(compImageVec[0]), *(compImageVec[0]), vb, 0, true);
       }
     }
@@ -1925,9 +1925,9 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   
   // Vectorized InitializeToSky
   void FTMachine::initializeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,
-				  Block<Matrix<Float> >& weightsVec, 
+				  Block<Matrix<float> >& weightsVec, 
 				  const VisBuffer& vb, 
-				  const Bool /*dopsf*/)
+				  const bool /*dopsf*/)
     
   {
     AlwaysAssert(compImageVec.nelements()==1, AipsError);
@@ -1938,11 +1938,11 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   
   // Vectorized finalizeToSky
   void FTMachine::finalizeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,
-				PtrBlock<SubImage<Float> *> & resImageVec, 
-				PtrBlock<SubImage<Float> *>& weightImageVec, 
-				PtrBlock<SubImage<Float> *>& fluxScaleVec, 
-				Bool dopsf, 
-				Block<Matrix<Float> >& weightsVec, const VisBuffer& vb)
+				PtrBlock<SubImage<float> *> & resImageVec, 
+				PtrBlock<SubImage<float> *>& weightImageVec, 
+				PtrBlock<SubImage<float> *>& fluxScaleVec, 
+				bool dopsf, 
+				Block<Matrix<float> >& weightsVec, const VisBuffer& vb)
   {
     // Call default finalizeToSky
     finalizeToSky();  // Pure virtual
@@ -1956,23 +1956,23 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 
     // Get the gridded image
     (*(compImageVec[0])).copyData(getImage(weightsVec[0],false)); // getImage is Pure virtual
-    Bool doSky=(sj_p.nelements()>0) && (!dopsf);
-    TempImage<Float> work;
+    bool doSky=(sj_p.nelements()>0) && (!dopsf);
+    TempImage<float> work;
     // Convert from correlation (complex) to Stokes (float)
     if (doSky){
-      work=TempImage<Float>((compImageVec[0])->shape(), (compImageVec[0])->coordinates());
+      work=TempImage<float>((compImageVec[0])->shape(), (compImageVec[0])->coordinates());
       work.set(0);
-      for (uInt k=0; k < sj_p.nelements(); ++k){
+      for (unsigned int k=0; k < sj_p.nelements(); ++k){
 	(sj_p(k))->apply(*(compImageVec[0]), *(compImageVec[0]), vb, 0, false);
       }
       correlationToStokes(*(compImageVec[0]), work , dopsf);
-      LatticeExpr<Float> le((*(resImageVec[0]))+work);
+      LatticeExpr<float> le((*(resImageVec[0]))+work);
       (resImageVec[0])->copyData(le);
       getWeightImage(work , weightsVec[0]);
-      for (uInt k=0; k < sj_p.nelements(); ++k){
+      for (unsigned int k=0; k < sj_p.nelements(); ++k){
 	(sj_p(k))->applySquare(work, work, vb, 0);
       }
-      (weightImageVec[0])->copyData((LatticeExpr<Float>)((*(weightImageVec[0]))+work)) ;	
+      (weightImageVec[0])->copyData((LatticeExpr<float>)((*(weightImageVec[0]))+work)) ;	
     }
     else{
       correlationToStokes(*(compImageVec[0]), *(resImageVec[0]), dopsf);
@@ -1991,8 +1991,8 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 
     normalizeImage( *(resImageVec[0]) , weightsVec[0], *(weightImageVec[0]) , dopsf, 
     		    //		    (Float)1e-03,
-    		    (Float)pbLimit_p,
-    		    doSky? (Int)6 : (Int)0); // Normalize by sum-of-wts.
+    		    (float)pbLimit_p,
+    		    doSky? (int)6 : (int)0); // Normalize by sum-of-wts.
     		    // (Int)2); // Normalize by (sum-of-wts*avgPB)
 
     // storeImg(String("stokes1.im"),*(resImageVec[0]));
@@ -2004,13 +2004,13 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     sj_p.resize();
     sj_p=sj;
     //    cout << "FTM : Set Sky Jones of length " << sj_p.nelements() << " and types ";
-    for( uInt i=0;i<sj_p.nelements();i++) cout << sj_p[i]->type() << " ";
+    for( unsigned int i=0;i<sj_p.nelements();i++) cout << sj_p[i]->type() << " ";
     cout << endl;
   }
   // Convert complex correlation planes to float Stokes planes
   void FTMachine::correlationToStokes(ImageInterface<Complex>& compImage, 
-				      ImageInterface<Float>& resImage, 
-				      const Bool dopsf)
+				      ImageInterface<float>& resImage, 
+				      const bool dopsf)
   {
     // Convert correlation image to IQUV format
     AlwaysAssert(compImage.shape()[0]==resImage.shape()[0], AipsError);
@@ -2029,7 +2029,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   };
   
   // Convert float Stokes planes to complex correlation planes
-  void FTMachine::stokesToCorrelation(ImageInterface<Float>& modelImage,
+  void FTMachine::stokesToCorrelation(ImageInterface<float>& modelImage,
 				      ImageInterface<Complex>& compImage)
   {
     /*
@@ -2050,17 +2050,17 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   
   //------------------------------------------------------------------------------------------------------------------
   
-  void FTMachine::normalizeImage(ImageInterface<Float>& skyImage,
-				 Matrix<Float>& sumOfWts,
-				 ImageInterface<Float>& sensitivityImage,
-				 Bool dopsf, Float pblimit, Int normtype)
+  void FTMachine::normalizeImage(ImageInterface<float>& skyImage,
+				 Matrix<float>& sumOfWts,
+				 ImageInterface<float>& sensitivityImage,
+				 bool dopsf, float pblimit, int normtype)
   {
     
     //Normalize the sky Image
-    Int nXX=(skyImage).shape()(0);
-    Int nYY=(skyImage).shape()(1);
-    Int npola= (skyImage).shape()(2);
-    Int nchana= (skyImage).shape()(3);
+    int nXX=(skyImage).shape()(0);
+    int nYY=(skyImage).shape()(1);
+    int npola= (skyImage).shape()(2);
+    int nchana= (skyImage).shape()(3);
     
       IPosition pcentre(4,nXX/2,nYY/2,0,0);
     // IPosition psource(4,nXX/2+22,nYY/2,0,0);
@@ -2088,26 +2088,26 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     IPosition trc(4, nXX, nYY, npola, nchana);
     blc(0)=0; blc(1)=0; trc(0)=nXX-1; trc(1)=nYY-1;
     //max weights per plane
-    for (Int pol=0; pol < npola; ++pol){
-      for (Int chan=0; chan < nchana ; ++chan){
+    for (int pol=0; pol < npola; ++pol){
+      for (int chan=0; chan < nchana ; ++chan){
 	
 	blc(2)=pol; trc(2)=pol;
 	blc(3)=chan; trc(3)=chan;
 	Slicer sl(blc, trc, Slicer::endIsLast);
-	SubImage<Float> subSkyImage(skyImage, sl, false);
-	SubImage<Float> subSensitivityImage(sensitivityImage, sl, false);
-	SubImage<Float> subOutput(skyImage, sl, true);
-	Float sumWt = sumOfWts(pol,chan);
+	SubImage<float> subSkyImage(skyImage, sl, false);
+	SubImage<float> subSensitivityImage(sensitivityImage, sl, false);
+	SubImage<float> subOutput(skyImage, sl, true);
+	float sumWt = sumOfWts(pol,chan);
 	if(sumWt > 0.0){
 	  switch(normtype)
 	    {
 	    case 0: // only sum Of Weights - FTM only (ForSB)
-	      subOutput.copyData( (LatticeExpr<Float>) 
+	      subOutput.copyData( (LatticeExpr<float>) 
 				  ((dopsf?1.0:-1.0)*subSkyImage/(sumWt)));
 	      break;
 	      
 	    case 1: // only sensitivityImage   Ic/avgPB  (ForSB)
-	      subOutput.copyData( (LatticeExpr<Float>) 
+	      subOutput.copyData( (LatticeExpr<float>) 
 				  (iif(subSensitivityImage > (pblimit), 
 				       (subSkyImage/(subSensitivityImage)),
 				       (subSkyImage))));
@@ -2115,7 +2115,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 	      break;
 	      
 	    case 2: // sum of Weights and sensitivityImage  IGridded/(SoW*avgPB) and PSF --> Id (ForSB)
-	      subOutput.copyData( (LatticeExpr<Float>) 
+	      subOutput.copyData( (LatticeExpr<float>) 
 				  (iif(subSensitivityImage > (pblimit), 
 				       ((dopsf?1.0:-1.0)*subSkyImage/(subSensitivityImage*sumWt)),
 				       //((dopsf?1.0:-1.0)*subSkyImage))));
@@ -2123,11 +2123,11 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 	      break;
 	      
   	    case 3: // MULTIPLY by the sensitivityImage  avgPB
-	      subOutput.copyData( (LatticeExpr<Float>) (subSkyImage * subSensitivityImage) );
+	      subOutput.copyData( (LatticeExpr<float>) (subSkyImage * subSensitivityImage) );
 	      break;
 	      
   	    case 4: // DIVIDE by sqrt of sensitivityImage 
-	      subOutput.copyData( (LatticeExpr<Float>) 
+	      subOutput.copyData( (LatticeExpr<float>) 
 				  (iif((subSensitivityImage) > (pblimit), 
 				       (subSkyImage/(sqrt(subSensitivityImage))),
 				       (subSkyImage))));
@@ -2135,7 +2135,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 	      break;
 	      
   	    case 5: // MULTIPLY by sqrt of sensitivityImage 
-	      subOutput.copyData( (LatticeExpr<Float>) 
+	      subOutput.copyData( (LatticeExpr<float>) 
 				  (iif((subSensitivityImage) > (pblimit), 
 				       (subSkyImage * (sqrt(subSensitivityImage))),
 				       (subSkyImage))));
@@ -2144,8 +2144,8 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 
 	    case 6: // divide by non normalized sensitivity image
 	      {
-		Float elpblimit=max( subSensitivityImage).getFloat() * pblimit;
-		subOutput.copyData( (LatticeExpr<Float>) 
+		float elpblimit=max( subSensitivityImage).getFloat() * pblimit;
+		subOutput.copyData( (LatticeExpr<float>) 
 				    (iif(subSensitivityImage > (elpblimit), 
 					 ((dopsf?1.0:-1.0)*subSkyImage/(subSensitivityImage)),
 					 0.0)));
@@ -2181,7 +2181,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   {
     AlwaysAssert(imstore->getNTaylorTerms(false)==1, AipsError);
 
-    Matrix<Float> tempWts;
+    Matrix<float> tempWts;
 
     // Convert from Stokes planes to Correlation planes
     stokesToCorrelation(*(imstore->model()), *(imstore->forwardGrid()));
@@ -2198,7 +2198,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     //------------------------------------------------------------------------------------
     // Image Mosaic only :  Multiply the input model with the Primary Beam
     if(sj_p.nelements() >0 ){
-      for (uInt k=0; k < sj_p.nelements(); ++k){
+      for (unsigned int k=0; k < sj_p.nelements(); ++k){
 	(sj_p(k))->apply(*(imstore->forwardGrid()), *(imstore->forwardGrid()), vb, 0, true);
       }
     }
@@ -2212,7 +2212,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   // Vectorized finalizeToVis is not implemented because it does nothing and is never called.
   
   // Vectorized InitializeToSky
-  void FTMachine::initializeToSkyNew(const Bool dopsf, 
+  void FTMachine::initializeToSkyNew(const bool dopsf, 
 				     const VisBuffer& vb, 
 				     std::shared_ptr<SIImageStore> imstore)
     
@@ -2224,20 +2224,20 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     if( dopsf ) { imstore->psf(); } else { imstore->residual(); } 
 
     // Initialize the complex grid (i.e. tell FTMachine what array to use internally)
-    Matrix<Float> sumWeight;
+    Matrix<float> sumWeight;
     initializeToSky(*(imstore->backwardGrid()) , sumWeight , vb);
 
   };
   
   // Vectorized finalizeToSky
-  void FTMachine::finalizeToSkyNew(Bool dopsf, 
+  void FTMachine::finalizeToSkyNew(bool dopsf, 
 				   const VisBuffer& vb,
 				   std::shared_ptr<SIImageStore> imstore  )
   {
     // Check vector lengths. 
     AlwaysAssert( imstore->getNTaylorTerms(false)==1, AipsError);
 
-    Matrix<Float> sumWeights;
+    Matrix<float> sumWeights;
     finalizeToSky(); 
 
     //------------------------------------------------------------------------------------
@@ -2256,7 +2256,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 	}
 
 	// Take sumWeights from corrToStokes here....
-	Matrix<Float> sumWeightStokes( (imstore->sumwt())->shape()[2], (imstore->sumwt())->shape()[3]   );
+	Matrix<float> sumWeightStokes( (imstore->sumwt())->shape()[2], (imstore->sumwt())->shape()[3]   );
 	StokesImageUtil::ToStokesSumWt( sumWeightStokes, sumWeights );
 
 	AlwaysAssert( ( (imstore->sumwt())->shape()[2] == sumWeightStokes.shape()[0] ) && 
@@ -2277,42 +2277,42 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
       // Multiply complex image grid by PB.
       if( !dopsf )
 	{
-	  for (uInt k=0; k < sj_p.nelements(); ++k){
+	  for (unsigned int k=0; k < sj_p.nelements(); ++k){
 	    (sj_p(k))->apply(*(imstore->backwardGrid()), *(imstore->backwardGrid()), vb, 0, true);
 	  }
 	}
 
       // Convert from correlation to Stokes onto a new temporary grid.
-      SubImage<Float>  targetImage( ( dopsf ? *(imstore->psf()) : *(imstore->residual()) ) , true);
-      TempImage<Float> temp( targetImage.shape(), targetImage.coordinates() );
+      SubImage<float>  targetImage( ( dopsf ? *(imstore->psf()) : *(imstore->residual()) ) , true);
+      TempImage<float> temp( targetImage.shape(), targetImage.coordinates() );
       correlationToStokes( *(imstore->backwardGrid()), temp, false);
 
       // Add the temporary Stokes image to the residual or PSF, whichever is being made.
-      LatticeExpr<Float> addToRes( targetImage + temp );
+      LatticeExpr<float> addToRes( targetImage + temp );
       targetImage.copyData(addToRes);
       
       // Now, do the same with the weight image and sumwt ( only on the first pass )
       if( dopsf )
 	{
-	  SubImage<Float>  weightImage(  *(imstore->weight()) , true);
-	  TempImage<Float> temp(weightImage.shape(), weightImage.coordinates());
+	  SubImage<float>  weightImage(  *(imstore->weight()) , true);
+	  TempImage<float> temp(weightImage.shape(), weightImage.coordinates());
 	  getWeightImage(temp, sumWeights);
 
-	  for (uInt k=0; k < sj_p.nelements(); ++k){
+	  for (unsigned int k=0; k < sj_p.nelements(); ++k){
 	    (sj_p(k))->applySquare(temp,temp, vb, -1);
 	  }
 
-	  LatticeExpr<Float> addToWgt( weightImage + temp );
+	  LatticeExpr<float> addToWgt( weightImage + temp );
 	  weightImage.copyData(addToWgt);
 	  
 	  
 	  AlwaysAssert( ( (imstore->sumwt())->shape()[2] == sumWeights.shape()[0] ) && 
 			((imstore->sumwt())->shape()[3] == sumWeights.shape()[1] ) , AipsError );
 
-	  SubImage<Float>  sumwtImage(  *(imstore->sumwt()) , true);
-	  TempImage<Float> temp2(sumwtImage.shape(), sumwtImage.coordinates());
+	  SubImage<float>  sumwtImage(  *(imstore->sumwt()) , true);
+	  TempImage<float> temp2(sumwtImage.shape(), sumwtImage.coordinates());
 	  temp2.put( sumWeights.reform(sumwtImage.shape()) );
-	  LatticeExpr<Float> addToWgt2( sumwtImage + temp2 );
+	  LatticeExpr<float> addToWgt2( sumwtImage + temp2 );
 	  sumwtImage.copyData(addToWgt2);
 	  
 	  
@@ -2328,7 +2328,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
     return;
   };
 
-  Bool FTMachine::changedSkyJonesLogic(const VisBuffer& vb, Bool& firstRow, Bool& internalRow)
+  bool FTMachine::changedSkyJonesLogic(const VisBuffer& vb, bool& firstRow, bool& internalRow)
   {
     firstRow=false;
     internalRow=false;
@@ -2341,7 +2341,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
       return false;
     if(ej->changed(vb,0))
       firstRow=true;
-    Int row2temp=0;
+    int row2temp=0;
     if(ej->changedBuffer(vb,0,row2temp)) {
       internalRow=true;
     }
@@ -2349,7 +2349,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   }
   
 
-  void FTMachine::setCFCache(std::shared_ptr<CFCache>& /*cfc*/, const Bool /*loadCFC*/)
+  void FTMachine::setCFCache(std::shared_ptr<CFCache>& /*cfc*/, const bool /*loadCFC*/)
   {
     throw(AipsError("FTMachine::setCFCache() directly called!"));
   }

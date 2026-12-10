@@ -177,8 +177,8 @@ public:
   // frequency then the flux set using this function is the value at the
   // reference frequency.
   // <group>
-  virtual const Flux<casacore::Double>& flux() const = 0;
-  virtual Flux<casacore::Double>& flux() = 0;
+  virtual const Flux<double>& flux() const = 0;
+  virtual Flux<double>& flux() = 0;
   // </group>
 
   // return a reference to the shape of the component. Because this is a
@@ -213,18 +213,18 @@ public:
   // return a reference to the label associated with this component. The label
   // is a text string for general use.
   // <group>
-  virtual casacore::Vector<casacore::Double>& optionalParameters() = 0;
-  virtual const casacore::Vector<casacore::Double>& optionalParameters() const = 0;
+  virtual casacore::Vector<double>& optionalParameters() = 0;
+  virtual const casacore::Vector<double>& optionalParameters() const = 0;
   // </group>
  
   // Return true if the component parameters are physically plausable. This
   // checks that I, Q, U, & V are all real numbers and if 
   // I^2 >= Q^2 + U^2 + U^2
-  virtual casacore::Bool isPhysical() const = 0;
+  virtual bool isPhysical() const = 0;
   
   // Calculate the flux at the specified direction & frequency, in a pixel of
   // specified x & y size.
-  virtual Flux<casacore::Double> sample(const casacore::MDirection& direction, 
+  virtual Flux<double> sample(const casacore::MDirection& direction, 
 			      const casacore::MVAngle& pixelLatSize, 
 			      const casacore::MVAngle& pixelLongSize, 
 			      const casacore::MFrequency& centerFrequency) const = 0;
@@ -234,7 +234,7 @@ public:
   // samples argument and this cube must have dimensions of [4, nDirs,
   // nFreqs]. The polarisations are always [I, Q, U, V] and units of the flux
   // added are specified with the reqUnits arguments.
-  virtual void sample(casacore::Cube<casacore::Double>& samples,
+  virtual void sample(casacore::Cube<double>& samples,
 		      const casacore::Unit& reqUnit,
 		      const casacore::Vector<casacore::MVDirection>& directions, 
 		      const casacore::MeasRef<casacore::MDirection>& dirRef, 
@@ -254,8 +254,8 @@ public:
   // component. This means, for symmetric components where the reference
   // direction is at the centre, that the Fourier transform will always be
   // real.
-  virtual Flux<casacore::Double> visibility(const casacore::Vector<casacore::Double>& uvw,
-				  const casacore::Double& frequency) const = 0;
+  virtual Flux<double> visibility(const casacore::Vector<double>& uvw,
+				  const double& frequency) const = 0;
 
   // Same as the previous function except that many (u,v,w) points are done at
   // once. The visibilities are returned in the first argument which must have
@@ -266,8 +266,8 @@ public:
   // are the same as the flux of this object, and can be queried using the
   // <src>flux().units()</src> & <src>flux().pol()</src> functions.
   virtual void visibility(casacore::Cube<casacore::DComplex>& visibilities,
-			  const casacore::Matrix<casacore::Double>& uvws,
-			  const casacore::Vector<casacore::Double>& frequencies) const = 0;
+			  const casacore::Matrix<double>& uvws,
+			  const casacore::Vector<double>& frequencies) const = 0;
 
   // This functions convert between a record and a component.  Derived classes
   // can interpret fields in the record in a class specific way. These
@@ -275,16 +275,16 @@ public:
   // false if the record is malformed and append an error message to the
   // supplied string giving the reason.
   // <group>
-  virtual casacore::Bool fromRecord(casacore::String& errorMessage,
+  virtual bool fromRecord(casacore::String& errorMessage,
 			  const casacore::RecordInterface& record) = 0;
-  virtual casacore::Bool toRecord(casacore::String& errorMessage, 
+  virtual bool toRecord(casacore::String& errorMessage, 
 			casacore::RecordInterface& record) const = 0;
   // </group>
 
   // casacore::Function which checks the internal data of this class for correct
   // dimensionality and consistant values. Returns true if everything is fine
   // otherwise returns false.
-  virtual casacore::Bool ok() const = 0;
+  virtual bool ok() const = 0;
 };
 
 } //# NAMESPACE CASA - END

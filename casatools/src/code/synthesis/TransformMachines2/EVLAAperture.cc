@@ -71,11 +71,11 @@ EVLAAperture &EVLAAperture::operator=(const EVLAAperture &other) {
   }
   return *this;
 }
-Int EVLAAperture::getVLABandID(Double &vbRefFreq, String &telescopeName,
+int EVLAAperture::getVLABandID(double &vbRefFreq, String &telescopeName,
                                const CoordinateSystem &skyCoord) {
   LogIO log_l(LogOrigin("EVLAAperture", "getVLABandID[R&D]"));
 
-  Double refFreq =
+  double refFreq =
       skyCoord.spectralCoordinate(skyCoord.findCoordinate(Coordinate::SPECTRAL))
           .referenceValue()(0);
   //cerr << "getVLABand (Global VB Ref. min, CF Ref.): " << vbRefFreq << " , "
@@ -119,11 +119,11 @@ Int EVLAAperture::getVLABandID(Double &vbRefFreq, String &telescopeName,
   return -1;
 }
 
-void EVLAAperture::setApertureParams(ApertureCalcParams &ap, const Float &Freq,
-                                     const Float &pa, const Int &bandID,
+void EVLAAperture::setApertureParams(ApertureCalcParams &ap, const float &Freq,
+                                     const float &pa, const int &bandID,
                                      const IPosition &skyShape,
-                                     const Vector<Double> &uvIncr) {
-  Double Lambda = C::c / Freq;
+                                     const Vector<double> &uvIncr) {
+  double Lambda = C::c / Freq;
 
   ap.oversamp = 3; 
   ap.pa = pa;
@@ -153,7 +153,7 @@ void EVLAAperture::setApertureParams(ApertureCalcParams &ap, const Float &Freq,
   }
 }
 void EVLAAperture::cacheVBInfo(const String &telescopeName,
-                               const Float &diameter) {
+                               const float &diameter) {
   telescopeName_p = telescopeName;
   Diameter_p = diameter;
 }
@@ -161,7 +161,7 @@ void EVLAAperture::cacheVBInfo(const String &telescopeName,
 void EVLAAperture::cacheVBInfo(const VisBuffer2 &vb) {
   const Vector<String> telescopeNames =
       vb.subtableColumns().observation().telescopeName().getColumn();
-  for (uInt nt = 0; nt < telescopeNames.nelements(); nt++) {
+  for (unsigned int nt = 0; nt < telescopeNames.nelements(); nt++) {
     if ((telescopeNames(nt) != "VLA") && (telescopeNames(nt) != "EVLA")) {
       String mesg = "We can handle only (E)VLA antennas for now.\n";
       mesg += "Erroneous telescope name = " + telescopeNames(nt) + ".";
@@ -182,7 +182,7 @@ void EVLAAperture::cacheVBInfo(const VisBuffer2 &vb) {
   // Freq = vb.msColumns().spectralWindow().refFrequency()(0);
   Diameter_p = 0;
   Nant_p = vb.subtableColumns().antenna().nrow();
-  for (Int i = 0; i < Nant_p; i++)
+  for (int i = 0; i < Nant_p; i++)
     if (!vb.subtableColumns().antenna().flagRow()(i)) {
       Diameter_p = vb.subtableColumns().antenna().dishDiameter().getColumn()(i);
       break;
@@ -196,14 +196,14 @@ void EVLAAperture::cacheVBInfo(const VisBuffer2 &vb) {
   cacheVBInfo(telescopeNames[0], Diameter_p);
 }
 
-Int EVLAAperture::getBandID(const Double &freq,
+int EVLAAperture::getBandID(const double &freq,
                             const String & /*telescopeName*/,
                             const String &bandName) {
-  Int bandID = 0;
+  int bandID = 0;
   if (!isNoOp()) {
     // First #-separated token in bandName_p is the name of the band used
     Vector<String> tokens = SynthesisUtils::parseBandName(bandName);
-    Double elfreq = freq;
+    double elfreq = freq;
     if(telescopeName_p=="VLA" && freq < 1.34e9)   //Some unit test data for VLA are below 1.0 GHz
       elfreq = 1.4e9;
     bandID = BeamCalc::Instance()->getBandID(elfreq, telescopeName_p, tokens(0));
@@ -211,7 +211,7 @@ Int EVLAAperture::getBandID(const Double &freq,
 
   return bandID;
 };
-String EVLAAperture::getVLABandName(const Double& freq,  const String& telescopeName) {
+String EVLAAperture::getVLABandName(const double& freq,  const String& telescopeName) {
   double tol = FLT_EPSILON;
   String bandName = "EVLA_L";
   if (telescopeName == "VLA") {
@@ -260,8 +260,8 @@ String EVLAAperture::getVLABandName(const Double& freq,  const String& telescope
   }
   return bandName;
 }
-Int EVLAAperture::getBandID(const Double &freq, const String& bandName) {
-  Int bandID = 0;
+int EVLAAperture::getBandID(const double &freq, const String& bandName) {
+  int bandID = 0;
   if(bandName=="")
     bandName_p = getVLABandName(freq,  telescopeName_p);
   else
@@ -271,7 +271,7 @@ Int EVLAAperture::getBandID(const Double &freq, const String& bandName) {
     // First #-separated token in bandName_p is the name of the band used
     // Vector<String> tokens = SynthesisUtils::parseBandName(bandName_p);
     // cerr << "TOKENS " << tokens << endl;
-    Double elfreq = freq;
+    double elfreq = freq;
     if (telescopeName_p == "VLA" &&
         freq < 1.34e9) // Some unit test data for VLA are below 1.0 GHz
       elfreq = 1.4e9;
@@ -283,11 +283,11 @@ Int EVLAAperture::getBandID(const Double &freq, const String& bandName) {
 int EVLAAperture::getVisParams(const VisBuffer2 &vb,
                                const CoordinateSystem & /*im*/) {
   throw(AipsError("EVLAAperture::getVisParams() called"));
-  Double Freq;
+  double Freq;
   cacheVBInfo(vb);
 
   Freq = vb.getFrequency(0, 0);
-  Double Lambda = C::c / Freq;
+  double Lambda = C::c / Freq;
   HPBW = Lambda / (Diameter_p * sqrt(log(2.0)));
   sigma = 1.0 / (HPBW * HPBW);
 
@@ -299,10 +299,10 @@ int EVLAAperture::getVisParams(const VisBuffer2 &vb,
   // return bandID;
 }
 
-Int EVLAAperture::makePBPolnCoords(const VisBuffer2 &vb, const Int &convSize,
-                                   const Int &convSampling,
+int EVLAAperture::makePBPolnCoords(const VisBuffer2 &vb, const int &convSize,
+                                   const int &convSampling,
                                    const CoordinateSystem &skyCoord,
-                                   const Int &skyNx, const Int & /*skyNy*/,
+                                   const int &skyNx, const int & /*skyNy*/,
                                    CoordinateSystem &feedCoord)
 //				     Vector<Int>& cfStokes)
 {
@@ -312,19 +312,19 @@ Int EVLAAperture::makePBPolnCoords(const VisBuffer2 &vb, const Int &convSize,
   // the ideal illumination pattern. We want this on a fine grid in
   // the UV plane
   //
-  Int directionIndex = skyCoord.findCoordinate(Coordinate::DIRECTION);
+  int directionIndex = skyCoord.findCoordinate(Coordinate::DIRECTION);
   //    cout<<"Direction index is "<< directionIndex<<endl;
   AlwaysAssert(directionIndex >= 0, AipsError);
   DirectionCoordinate dc = skyCoord.directionCoordinate(directionIndex);
-  Vector<Double> sampling;
+  Vector<double> sampling;
   sampling = dc.increment();
   //    cout<<"Image sampling set to : "<<sampling<<endl;
-  sampling *= Double(convSampling);
-  sampling *= Double(skyNx) / Double(convSize);
+  sampling *= double(convSampling);
+  sampling *= double(skyNx) / double(convSize);
   dc.setIncrement(sampling);
   //    cout<<"Resized sampling is : "<<sampling<<endl;
 
-  Vector<Double> unitVec(2);
+  Vector<double> unitVec(2);
   unitVec = convSize / 2;
   dc.setReferencePixel(unitVec);
 
@@ -334,27 +334,27 @@ Int EVLAAperture::makePBPolnCoords(const VisBuffer2 &vb, const Int &convSize,
   //
   // Make an image with circular polarization axis.
   //
-  Int NPol = 0, M, N = 0;
+  int NPol = 0, M, N = 0;
   M = polMap_p_base.nelements();
-  for (Int i = 0; i < M; i++)
+  for (int i = 0; i < M; i++)
     if (polMap_p_base(i) > -1)
       NPol++;
-  Vector<Int> poln(NPol);
+  Vector<int> poln(NPol);
 
-  Int index;
-  Vector<Int> inStokes;
+  int index;
+  Vector<int> inStokes;
   index = feedCoord.findCoordinate(Coordinate::STOKES);
   inStokes = feedCoord.stokesCoordinate(index).stokes();
   N = 0;
   try {
     //	cerr << "### " << polMap_p_base << " " << vb.corrType() << endl;
-    for (Int i = 0; i < M; i++)
+    for (int i = 0; i < M; i++)
       if (polMap_p_base(i) > -1) {
         poln(N) = vb.correlationTypes()(i);
         N++;
       }
     StokesCoordinate polnCoord(poln);
-    Int StokesIndex = feedCoord.findCoordinate(Coordinate::STOKES);
+    int StokesIndex = feedCoord.findCoordinate(Coordinate::STOKES);
     feedCoord.replaceCoordinate(polnCoord, StokesIndex);
     //	cfStokes = poln;
   } catch (AipsError &x) {
@@ -366,21 +366,21 @@ Int EVLAAperture::makePBPolnCoords(const VisBuffer2 &vb, const Int &convSize,
   return NPol;
 }
 
-Bool EVLAAperture::findSupport(Array<Complex> &func, Float &threshold,
-                               Int &origin, Int &R) {
-  Double NSteps;
-  Int PixInc = 1;
+bool EVLAAperture::findSupport(Array<Complex> &func, float &threshold,
+                               int &origin, int &R) {
+  double NSteps;
+  int PixInc = 1;
   Vector<Complex> vals;
   IPosition ndx(4, origin, 0, 0, 0);
-  Bool found = false;
+  bool found = false;
   IPosition cfShape = func.shape();
-  Int convSize = cfShape(0);
+  int convSize = cfShape(0);
   for (R = convSize / 4; R > 1; R--) {
     NSteps = 90 * R / PixInc; // Check every PixInc pixel along a
     // circle of radious R
-    vals.resize((Int)(NSteps + 0.5));
+    vals.resize((int)(NSteps + 0.5));
     vals = 0;
-    for (Int th = 0; th < NSteps; th++) {
+    for (int th = 0; th < NSteps; th++) {
       ndx(0) = (int)(origin + R * sin(2.0 * M_PI * th * PixInc / R));
       ndx(1) = (int)(origin + R * cos(2.0 * M_PI * th * PixInc / R));
 
@@ -396,12 +396,12 @@ Bool EVLAAperture::findSupport(Array<Complex> &func, Float &threshold,
 }
 
 void EVLAAperture::makeFullJones(ImageInterface<Complex> &pbImage,
-                                 const VisBuffer2 &vb, Bool doSquint,
-                                 Int &bandID, Double freqVal) {
+                                 const VisBuffer2 &vb, bool doSquint,
+                                 int &bandID, double freqVal) {
 
   if (!isNoOp()) {
     VLACalcIlluminationConvFunc vlaPB;
-    Long cachesize = (HostInfo::memoryTotal(true) / 8) * 1024;
+    long cachesize = (HostInfo::memoryTotal(true) / 8) * 1024;
     vlaPB.setMaximumCacheSize(cachesize);
     bandID = getBandID(freqVal);
     vlaPB.makeFullJones(pbImage, vb, doSquint, bandID, freqVal);
@@ -419,7 +419,7 @@ void EVLAAperture::applyAvgSkyJones(ImageInterface<Complex> &outImage) {
   trc(2)=1;
   Slicer sl(blc, trc, Slicer::endIsLast);
   SubImage<Complex> rl(temp, sl, false);
-  for (Int k = 0; k <4; ++k ) {
+  for (int k = 0; k <4; ++k ) {
    trc[2] = k;
    blc[2] = k;
    sl = Slicer(blc, trc, Slicer::endIsLast);
@@ -431,11 +431,11 @@ void EVLAAperture::applyAvgSkyJones(ImageInterface<Complex> &outImage) {
 }
 
 void EVLAAperture::applyDiagSkyJones(ImageInterface<Complex> &outImage,
-                                     const Double pa) {
+                                     const double pa) {
 
   ApertureCalcParams ap;
-  Long memtot=HostInfo::memoryFree();
-  Double memtobeused= Double(memtot)*1024.0;
+  long memtot=HostInfo::memoryFree();
+  double memtobeused= double(memtot)*1024.0;
   String bandname="";
   //cerr << "diagMisc " << outImage.miscInfo() << endl;
   if(outImage.miscInfo().isDefined("bandname"))
@@ -446,11 +446,11 @@ void EVLAAperture::applyDiagSkyJones(ImageInterface<Complex> &outImage,
   ap.aperture = ap.apertureptr.get();
   CoordinateSystem csys = outImage.coordinates();
 
-  Int index = csys.findCoordinate(Coordinate::SPECTRAL);
-  Double freqVal = 0.0;
+  int index = csys.findCoordinate(Coordinate::SPECTRAL);
+  double freqVal = 0.0;
   csys.spectralCoordinate(index).toWorld(freqVal, 0.0);
   //cerr <<  "####FREQVAL " <<  freqVal <<  endl;
-  Int bandID = getBandID(freqVal, bandname);
+  int bandID = getBandID(freqVal, bandname);
   //cerr << "bandid " << bandID << endl;
   CoordinateSystem uvCoords = refim::VLACalcIlluminationConvFunc::makeUVCoords(
       csys, outImage.shape(), freqVal);
@@ -458,7 +458,7 @@ void EVLAAperture::applyDiagSkyJones(ImageInterface<Complex> &outImage,
   if (index < 0)
     throw(AipsError("Could not get uv-coordinates in applyDiagSkyJones"));
   LinearCoordinate lc = uvCoords.linearCoordinate(index);
-  Vector<Double> uvIncr = lc.increment();
+  Vector<double> uvIncr = lc.increment();
   setApertureParams(ap, freqVal, pa, bandID, outImage.shape(), uvIncr);
   //ap.aperture->setCoordinateInfo(uvCoords);
   // Can replace this call with PBMathInterface::applyVP for other type of known beams
@@ -476,8 +476,8 @@ void EVLAAperture::applyDiagSkyJones(ImageInterface<Complex> &outImage,
   IPosition mid = outImage.shape()-1;
   mid[0] = outImage.shape()[0]/2;
   mid[1] = outImage.shape()[1]/2;
-  Float normalizesq = 0.0;
-  for (Int k = 0; k < 4; ++k ) {
+  float normalizesq = 0.0;
+  for (int k = 0; k < 4; ++k ) {
     mid[2] = k;
     Complex valmid = ap.aperture->getAt(mid);
     //cerr << " mid " <<  mid <<  " val " <<  valmid <<  endl;
@@ -525,10 +525,10 @@ void EVLAAperture::applyDiagSkyJones(ImageInterface<Complex> &outImage,
 }
 
 void EVLAAperture::applySky(ImageInterface<Complex> &outImages,
-                            const VisBuffer2 &vb, const Bool doSquint,
-                            const Int &cfKey, const Int &muellerTerm,
-                            const Double freqVal) {
-  Double freq = freqVal;
+                            const VisBuffer2 &vb, const bool doSquint,
+                            const int &cfKey, const int &muellerTerm,
+                            const double freqVal) {
+  double freq = freqVal;
   if (freq < 0.0)
     freq = vb.getFrequency(0, 0);
   //     (void)cfKey;
@@ -544,7 +544,7 @@ void EVLAAperture::applySky(ImageInterface<Complex> &outImages,
   // 	vlaPB.applyPB(outImages, pa, doSquint,bandID,muellerTerm,freqVal);
 
   //       }
-  Double pa = getPA(vb);
+  double pa = getPA(vb);
   //cerr << "PA=" << pa << endl;
   applySky(outImages, pa, doSquint, cfKey, muellerTerm, freq);
 }
@@ -552,41 +552,41 @@ void EVLAAperture::applySky(ImageInterface<Complex> &outImages,
 // This one without VB.  Should become the default (and the only one!).
 //
 void EVLAAperture::applySky(ImageInterface<Complex> &outImages,
-                            const Double &pa, const Bool doSquint,
-                            const Int &cfKey, const Int &muellerTerm,
-                            const Double freqVal) {
+                            const double &pa, const bool doSquint,
+                            const int &cfKey, const int &muellerTerm,
+                            const double freqVal) {
   (void)cfKey;
   if (!isNoOp()) {
     VLACalcIlluminationConvFunc vlaPB;
-    Long cachesize = (HostInfo::memoryTotal(true) / 8) * 1024;
+    long cachesize = (HostInfo::memoryTotal(true) / 8) * 1024;
     vlaPB.setMaximumCacheSize(cachesize);
-    Int bandID;
+    int bandID;
     bandID = getBandID(freqVal);
     // vlaPB.applyPB(outImages, doSquint,bandID,muellerTerm,freqVal);
-    Double pa_l = pa; // Due to goofup in making sure complier type checking
+    double pa_l = pa; // Due to goofup in making sure complier type checking
                       // does not come in the way!
     //cerr << "PA_L=" << pa_l << " bandID= " << bandID << endl;
     vlaPB.applyPB(outImages, pa_l, doSquint, bandID, muellerTerm, freqVal);
   }
 }
 
-void EVLAAperture::applySky(ImageInterface<Float> &outImages,
-                            const VisBuffer2 &vb, const Bool doSquint,
-                            const Int &cfKey, const Int &muellerTerm,
-                            const Double freqVal) {
+void EVLAAperture::applySky(ImageInterface<float> &outImages,
+                            const VisBuffer2 &vb, const bool doSquint,
+                            const int &cfKey, const int &muellerTerm,
+                            const double freqVal) {
   (void)cfKey;
   (void)muellerTerm;
-  Double freq = freqVal;
+  double freq = freqVal;
   if (freq < 0.0)
     freq = vb.getFrequency(0, 0);
   if (!isNoOp()) {
     VLACalcIlluminationConvFunc vlaPB;
-    Long cachesize = (HostInfo::memoryTotal(true) / 8) * 1024;
+    long cachesize = (HostInfo::memoryTotal(true) / 8) * 1024;
     vlaPB.setMaximumCacheSize(cachesize);
-    Int bandID;
+    int bandID;
     bandID = getBandID(freq);
 
-    Double pa = getPA(vb);
+    double pa = getPA(vb);
     vlaPB.applyPB(outImages, pa, bandID, doSquint, freq);
   }
 }

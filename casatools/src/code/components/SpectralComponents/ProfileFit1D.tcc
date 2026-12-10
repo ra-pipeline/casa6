@@ -63,14 +63,14 @@ ProfileFit1D<T>::~ProfileFit1D()
 {;}
 
 template <class T> 
-bool ProfileFit1D<T>::setData (const casacore::Vector<casacore::Double>& x, const casacore::Vector<T>& y,
-                               const casacore::Vector<casacore::Bool>& mask, const casacore::Vector<casacore::Double>& weight)
+bool ProfileFit1D<T>::setData (const casacore::Vector<double>& x, const casacore::Vector<T>& y,
+                               const casacore::Vector<bool>& mask, const casacore::Vector<double>& weight)
 {
    if (x.nelements()==0) {
       itsError = "The X vector must have some elements";
       return false;
    }
-   const casacore::uInt n = x.nelements();
+   const unsigned int n = x.nelements();
 //
    if (y.nelements() != n) {
       itsError = "The Y vector must have the same number of elements as the X vector";
@@ -111,17 +111,17 @@ bool ProfileFit1D<T>::setData (const casacore::Vector<casacore::Double>& x, cons
 
 
 template <class T> 
-bool ProfileFit1D<T>::setData (const casacore::Vector<casacore::Double>& x, const casacore::Vector<T>& y,
-                               const casacore::Vector<casacore::Bool>& mask)
+bool ProfileFit1D<T>::setData (const casacore::Vector<double>& x, const casacore::Vector<T>& y,
+                               const casacore::Vector<bool>& mask)
 {
-   casacore::Vector<casacore::Double> weight;
+   casacore::Vector<double> weight;
    return setData (x, y, mask, weight);
 }
 
 template <class T> 
-bool ProfileFit1D<T>::setData (const casacore::Vector<casacore::Double>& x, const casacore::Vector<T>& y)
+bool ProfileFit1D<T>::setData (const casacore::Vector<double>& x, const casacore::Vector<T>& y)
 {
-   casacore::Vector<casacore::Bool> mask(x.nelements(), true);
+   casacore::Vector<bool> mask(x.nelements(), true);
    return setData (x, y, mask);
 }
 
@@ -133,7 +133,7 @@ void ProfileFit1D<T>::setElements (const SpectralList& list)
 }
 
 template <class T> 
-bool ProfileFit1D<T>::setGaussianElements (casacore::uInt nGauss)
+bool ProfileFit1D<T>::setGaussianElements (unsigned int nGauss)
 {
    if (nGauss==0) {
       itsError = "You must specify some Gaussian components";
@@ -179,9 +179,9 @@ void ProfileFit1D<T>::clearList ()
 
 
 template <class T> 
-bool ProfileFit1D<T>::setXRangeMask (const casacore::Vector<casacore::uInt>& start,
-                                    const casacore::Vector<casacore::uInt>& end,
-                                    casacore::Bool insideIsGood)
+bool ProfileFit1D<T>::setXRangeMask (const casacore::Vector<unsigned int>& start,
+                                    const casacore::Vector<unsigned int>& end,
+                                    bool insideIsGood)
 {
    AlwaysAssert(start.nelements()==end.nelements(), casacore::AipsError);
    if (itsX.nelements()==0) {
@@ -189,12 +189,12 @@ bool ProfileFit1D<T>::setXRangeMask (const casacore::Vector<casacore::uInt>& sta
       return false;
    }
 //
-   const casacore::uInt n = itsX.nelements();
+   const unsigned int n = itsX.nelements();
    itsRangeMask.resize(n);
-   casacore::Bool value = !insideIsGood;
+   bool value = !insideIsGood;
    itsRangeMask = value;
 //
-   for (casacore::uInt i=0; i<start.nelements(); i++) {
+   for (unsigned int i=0; i<start.nelements(); i++) {
       if (start[i] > end[i]) {
          itsError = "The start index must be < the end index";
          return false;
@@ -208,7 +208,7 @@ bool ProfileFit1D<T>::setXRangeMask (const casacore::Vector<casacore::uInt>& sta
          return false;
       }
 //
-      for (casacore::uInt j=start[i]; j<end[i]+1; j++) {
+      for (unsigned int j=start[i]; j<end[i]+1; j++) {
          itsRangeMask[j] = !value;
       }
    }
@@ -220,7 +220,7 @@ bool ProfileFit1D<T>::setXRangeMask (const casacore::Vector<casacore::uInt>& sta
 template <class T> 
 bool ProfileFit1D<T>::setXRangeMask (const casacore::Vector<T>& start,
                                     const casacore::Vector<T>& end,
-                                    casacore::Bool insideIsGood)
+                                    bool insideIsGood)
 {
    if (start.nelements()!=end.nelements()) {
       itsError = "Start and end vectors must be the same length";
@@ -231,15 +231,15 @@ bool ProfileFit1D<T>::setXRangeMask (const casacore::Vector<T>& start,
       return false;
    }
 //
-   const casacore::uInt n = itsX.nelements();
+   const unsigned int n = itsX.nelements();
    itsRangeMask.resize(n);
-   casacore::Bool value = !insideIsGood;
+   bool value = !insideIsGood;
    itsRangeMask = value;
 //
-   casacore::Vector<casacore::uInt> startIndex(start.nelements());
-   casacore::Vector<casacore::uInt> endIndex(end.nelements());
+   casacore::Vector<unsigned int> startIndex(start.nelements());
+   casacore::Vector<unsigned int> endIndex(end.nelements());
    
-   for (casacore::uInt i=0; i<start.nelements(); i++) {
+   for (unsigned int i=0; i<start.nelements(); i++) {
       if (start[i] > end[i]) {
          itsError = "The start range must be < the end range";
          return false;
@@ -255,9 +255,9 @@ bool ProfileFit1D<T>::setXRangeMask (const casacore::Vector<T>& start,
 
 // Find the indices for this range
 
-      casacore::Bool doneStart = false;
-      casacore::Bool doneEnd = false;
-      for (casacore::uInt j=0; j<n; j++) {
+      bool doneStart = false;
+      bool doneEnd = false;
+      for (unsigned int j=0; j<n; j++) {
          if (!doneStart && itsX[j] >= start[i]) {
             startIndex[i] = j;
             doneStart = true;
@@ -274,16 +274,16 @@ bool ProfileFit1D<T>::setXRangeMask (const casacore::Vector<T>& start,
 }
 
 template <class T>
-bool ProfileFit1D<T>::setXMask(const std::set<casacore::uInt>& indices, casacore::Bool specifiedPixelsAreGood) {
-	const casacore::uInt n = itsX.nelements();
+bool ProfileFit1D<T>::setXMask(const std::set<unsigned int>& indices, bool specifiedPixelsAreGood) {
+	const unsigned int n = itsX.nelements();
 	ThrowIf(n == 0, "Logic Error: setData() must be called prior to setRangeMask()");
 	itsRangeMask.resize(n);
 	itsRangeMask = ! specifiedPixelsAreGood;
 	if (indices.empty()) {
 		return true;
 	}
-	std::set<casacore::uInt>::const_iterator iter = indices.begin();
-	std::set<casacore::uInt>::const_iterator end = indices.end();
+	std::set<unsigned int>::const_iterator iter = indices.begin();
+	std::set<unsigned int>::const_iterator end = indices.end();
 
 	while (iter != end && *iter < n) {
 		itsRangeMask[*iter] = specifiedPixelsAreGood;
@@ -312,14 +312,14 @@ bool ProfileFit1D<T>::fit ()
    itsFitter.addFitElement (itsList);
 // Do the fit with the total mask
 
-   casacore::Bool converged = itsWeight.empty()
+   bool converged = itsWeight.empty()
 			? itsFitter.fit (itsY, itsX, makeTotalMask())
 			: itsFitter.fit (itsWeight, itsY, itsX, makeTotalMask());
    return converged;
 }
 
 template <class T> 
-const SpectralList& ProfileFit1D<T>::getList (casacore::Bool fit) const
+const SpectralList& ProfileFit1D<T>::getList (bool fit) const
 {
    if (fit) {
       return itsFitter.list();
@@ -330,7 +330,7 @@ const SpectralList& ProfileFit1D<T>::getList (casacore::Bool fit) const
 
 
 template <class T>   
-casacore::Vector<T> ProfileFit1D<T>::getEstimate (casacore::Int which) const
+casacore::Vector<T> ProfileFit1D<T>::getEstimate (int which) const
 {
    casacore::Vector<T> tmp;
    if (itsX.nelements()==0) {
@@ -349,7 +349,7 @@ casacore::Vector<T> ProfileFit1D<T>::getEstimate (casacore::Int which) const
 }
 
 template <class T> 
-casacore::Vector<T> ProfileFit1D<T>::getFit (casacore::Int which) const
+casacore::Vector<T> ProfileFit1D<T>::getFit (int which) const
 {
    casacore::Vector<T> tmp;
    if (itsX.nelements()==0) {
@@ -375,7 +375,7 @@ casacore::Vector<T> ProfileFit1D<T>::getFit (casacore::Int which) const
 }
 
 template <class T> 
-casacore::Vector<T> ProfileFit1D<T>::getResidual (casacore::Int which, casacore::Bool fit)  const
+casacore::Vector<T> ProfileFit1D<T>::getResidual (int which, bool fit)  const
 {
    casacore::Vector<T> tmp;
    if (itsX.nelements()==0) {
@@ -409,9 +409,9 @@ casacore::Vector<T> ProfileFit1D<T>::getResidual (casacore::Int which, casacore:
 
 
 template <class T> 
-SpectralList ProfileFit1D<T>::getSubsetList (const SpectralList& list, casacore::Int which)  const
+SpectralList ProfileFit1D<T>::getSubsetList (const SpectralList& list, int which)  const
 {
-	const casacore::Int n = list.nelements();
+	const int n = list.nelements();
 	if (which+1 > n) {
 		throw casacore::AipsError("Illegal spectral element index");
 	}
@@ -421,9 +421,9 @@ SpectralList ProfileFit1D<T>::getSubsetList (const SpectralList& list, casacore:
 }
 
 template <class T> 
-casacore::Vector<casacore::Bool> ProfileFit1D<T>::makeTotalMask () const
+casacore::Vector<bool> ProfileFit1D<T>::makeTotalMask () const
 {
-   casacore::Vector<casacore::Bool> mask;
+   casacore::Vector<bool> mask;
    if (itsRangeMask.nelements()==0) {
       mask = itsDataMask;
    } else {

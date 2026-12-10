@@ -57,9 +57,9 @@ public:
 			MPI_Barrier(worker_comm);
 			// round-robin allocation of image concatenation tasks to worker
 			// ranks
-			for (casacore::uInt i = (casacore::uInt)worker_rank;
+			for (unsigned int i = (unsigned int)worker_rank;
 			     i < image_parameters.nfields();
-			     i += (casacore::uInt)num_workers) {
+			     i += (unsigned int)num_workers) {
 				std::string imagename =
 					image_parameters.subRecord(i).asString("imagename");
 				std::string image_prefix = cwd + "/" + imagename;
@@ -69,7 +69,7 @@ public:
 					std::string ext_suffix = "." + ext;
 					std::string concat_imagename =
 						image_prefix + ext_suffix;
-					for (casacore::uInt j = 0; j < (casacore::uInt)num_workers; ++j) {
+					for (unsigned int j = 0; j < (unsigned int)num_workers; ++j) {
 						std::string component_imagename =
 							image_prefix + ".n" + std::to_string(j) + ext_suffix;
 						if (access(component_imagename.c_str(), F_OK) == 0)
@@ -133,12 +133,12 @@ protected:
 			std::string worker_rank_str = std::to_string(worker_rank);
 			// need a SynthesisImager instance to do cube partitioning
 			std::unique_ptr<SynthesisImager> si(new SynthesisImager());
-			for (casacore::uInt i = 0; i < initial.selection.nfields(); ++i) {
+			for (unsigned int i = 0; i < initial.selection.nfields(); ++i) {
 				SynthesisParamsSelect selection_pars;
 				selection_pars.fromRecord(initial.selection.subRecord(i));
 				si->selectData(selection_pars);
 			}
-			for (casacore::uInt i = 0; i < initial.image.nfields(); ++i) {
+			for (unsigned int i = 0; i < initial.image.nfields(); ++i) {
 				casacore::String i_name = initial.image.name(i);
 				if (initial.grid.isDefined(i_name)) {
 					SynthesisParamsImage image_pars;
@@ -151,7 +151,7 @@ protected:
 						int nchan = ((image_pars.nchan == -1)
 						             ? si->updateNchan()
 						             : image_pars.nchan);;
-						casacore::Vector<casacore::Int> numchans;
+						casacore::Vector<int> numchans;
 						casacore::Vector<casacore::CoordinateSystem> csystems;
 						// save only that part of the record returned from
 						// util.cubeDataImagePartition that is handled by the
@@ -171,9 +171,9 @@ protected:
 		// selection_params
 		if (worker_rank >= 0) {
 			casacore::Record sel;
-			for (casacore::uInt i = 0; i < data_image_partition.nfields(); ++i) {
+			for (unsigned int i = 0; i < data_image_partition.nfields(); ++i) {
 				casacore::Record &di = data_image_partition.rwSubRecord(i);
-				for (casacore::uInt f = 0; f < di.nfields(); ++f) {
+				for (unsigned int f = 0; f < di.nfields(); ++f) {
 					casacore::String name = di.name(f);
 					if (name.find("ms") == 0) {
 						casacore::Record &ms = di.rwSubRecord(f);
@@ -191,7 +191,7 @@ protected:
 		// image_params
 		if (worker_rank >= 0) {
 			result.image = initial.image;
-			for (casacore::uInt i = 0; i < data_image_partition.nfields(); ++i) {
+			for (unsigned int i = 0; i < data_image_partition.nfields(); ++i) {
 				const casacore::Record &di = data_image_partition.subRecord(i);
 				casacore::String i_name = data_image_partition.name(i);
 				casacore::Record &i_image = result.image.rwSubRecord(i_name);

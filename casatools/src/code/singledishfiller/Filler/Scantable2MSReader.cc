@@ -23,10 +23,10 @@
 using namespace casacore;
 
 namespace {
-Double queryAntennaDiameter(String const &name) {
+double queryAntennaDiameter(String const &name) {
   String capitalized = name;
   casacore::ToUpperCaseInPlace(capitalized);
-  Double diameter = 0.0;
+  double diameter = 0.0;
   if (casacore::RegexMatches(capitalized, Regex(".*(DV|DA|PM)[0-9]+$"))) {
     diameter = 12.0;
   } else if (casacore::RegexMatches(capitalized, Regex(".*CM[0-9]+$"))) {
@@ -64,8 +64,8 @@ U getMapValue(std::map<T, U> const mymap, T const key, U const default_value) {
   }
 }
 
-String getIntent(Int srctype) {
-  static std::map<Int, String> intent_map;
+String getIntent(int srctype) {
+  static std::map<int, String> intent_map;
   if (intent_map.size() == 0) {
     String sep1 = "#";
     String sep2 = ",";
@@ -119,8 +119,8 @@ String getIntent(Int srctype) {
   return getMapValue(intent_map, srctype, default_type);
 }
 
-Int getSubscan(Int srctype) {
-  static std::map<Int, Int> subscan_map;
+int getSubscan(int srctype) {
+  static std::map<int, int> subscan_map;
   if (subscan_map.size() == 0) {
     subscan_map[0] = 1;
     subscan_map[1] = 2;
@@ -152,11 +152,11 @@ Int getSubscan(Int srctype) {
     subscan_map[91] = 2;
     subscan_map[92] = 1;
   }
-  Int default_subscan = 1;
+  int default_subscan = 1;
   return getMapValue(subscan_map, srctype, default_subscan);
 }
 
-casacore::Stokes::StokesTypes getPol(uInt const polno, casacore::String const poltype) {
+casacore::Stokes::StokesTypes getPol(unsigned int const polno, casacore::String const poltype) {
 	casacore::Stokes::StokesTypes stokes = casacore::Stokes::Undefined;
 	if (poltype == "linear") {
 		switch (polno) {
@@ -291,15 +291,15 @@ void Scantable2MSReader::initializeSpecific() {
 
   // get sort index
   Sort s;
-  Vector<Double> time_list = time_column_.getColumn();
+  Vector<double> time_list = time_column_.getColumn();
   s.sortKey(time_list.data(), TpDouble, 0, Sort::Ascending);
-  Vector<uInt> beamno_list = beam_column_.getColumn();
+  Vector<unsigned int> beamno_list = beam_column_.getColumn();
   s.sortKey(beamno_list.data(), TpUInt, 0, Sort::Ascending);
-  Vector<uInt> ifno_list = ifno_column_.getColumn();
+  Vector<unsigned int> ifno_list = ifno_column_.getColumn();
   s.sortKey(ifno_list.data(), TpUInt, 0, Sort::Ascending);
-  Vector<uInt> polno_list = polno_column_.getColumn();
+  Vector<unsigned int> polno_list = polno_column_.getColumn();
   s.sortKey(polno_list.data(), TpUInt, 0, Sort::Ascending);
-  uInt n = s.sort(sorted_rows_, main_table_->nrow());
+  unsigned int n = s.sort(sorted_rows_, main_table_->nrow());
   if (n != main_table_->nrow()) {
     AipsError("Internal problem when sorting rows");
   }
@@ -310,16 +310,16 @@ void Scantable2MSReader::initializeSpecific() {
 //  }
 
   // TCAL_ID mapping
-  ScalarColumn<uInt> id_column(tcal_table_, "ID");
+  ScalarColumn<unsigned int> id_column(tcal_table_, "ID");
   tcal_id_map_.clear();
-  for (uInt i = 0; i < tcal_table_.nrow(); ++i) {
+  for (unsigned int i = 0; i < tcal_table_.nrow(); ++i) {
     tcal_id_map_[id_column(i)] = i;
   }
 
   // WEATHER_ID mapping
   id_column.attach(weather_table_, "ID");
   weather_id_map_.clear();
-  for (uInt i = 0; i < weather_table_.nrow(); ++i) {
+  for (unsigned int i = 0; i < weather_table_.nrow(); ++i) {
     weather_id_map_[id_column(i)] = i;
   }
 
@@ -331,7 +331,7 @@ void Scantable2MSReader::finalizeSpecific() {
 //  std::cout << "Scantabl2MSReader::finalize" << std::endl;
 }
 
-Bool Scantable2MSReader::getAntennaRowImpl(AntennaRecord &record) {
+bool Scantable2MSReader::getAntennaRowImpl(AntennaRecord &record) {
 //  std::cout << "Scantabl2MSReader::getAntennaRowImpl" << std::endl;
   TableRecord const &header = main_table_->keywordSet();
 
@@ -356,7 +356,7 @@ Bool Scantable2MSReader::getAntennaRowImpl(AntennaRecord &record) {
   record.type = "GROUND-BASED";
   record.mount = "ALT-AZ";
 
-  Vector<Double> antenna_position_value = header.asArrayDouble(
+  Vector<double> antenna_position_value = header.asArrayDouble(
       "AntennaPosition");
   Vector<Quantity> antenna_position_quant(3);
   antenna_position_quant[0] = Quantity(antenna_position_value[0], "m");
@@ -371,11 +371,11 @@ Bool Scantable2MSReader::getAntennaRowImpl(AntennaRecord &record) {
   return true;
 }
 
-Bool Scantable2MSReader::getObservationRowImpl(ObservationRecord &record) {
+bool Scantable2MSReader::getObservationRowImpl(ObservationRecord &record) {
 //  std::cout << "Scantabl2MSReader::getObservationRowImpl" << std::endl;
 
-  ScalarColumn<Double> column(*main_table_, "TIME");
-  Vector<Double> time_list = column.getColumn();
+  ScalarColumn<double> column(*main_table_, "TIME");
+  Vector<double> time_list = column.getColumn();
   if (record.time_range.size() != 2) {
     record.time_range.resize(2);
   }
@@ -399,7 +399,7 @@ Bool Scantable2MSReader::getObservationRowImpl(ObservationRecord &record) {
   return true;
 }
 
-Bool Scantable2MSReader::getProcessorRowImpl(ProcessorRecord &/*record*/) {
+bool Scantable2MSReader::getProcessorRowImpl(ProcessorRecord &/*record*/) {
 //  std::cout << "Scantabl2MSReader::getProcessorRowImpl" << std::endl;
 
   // just add empty row once
@@ -410,20 +410,20 @@ Bool Scantable2MSReader::getProcessorRowImpl(ProcessorRecord &/*record*/) {
   return true;
 }
 
-Bool Scantable2MSReader::getSourceRowImpl(SourceRecord &record) {
+bool Scantable2MSReader::getSourceRowImpl(SourceRecord &record) {
   return getRowImplTemplate(source_iter_, record, get_source_row_);
 }
 
-Bool Scantable2MSReader::getFieldRowImpl(FieldRecord &record) {
+bool Scantable2MSReader::getFieldRowImpl(FieldRecord &record) {
   return getRowImplTemplate(field_iter_, record, get_field_row_, &field_map_);
 }
 
-Bool Scantable2MSReader::getSpectralWindowRowImpl(
+bool Scantable2MSReader::getSpectralWindowRowImpl(
     SpectralWindowRecord &record) {
   return getRowImplTemplate(freq_iter_, record, get_spw_row_, &num_chan_map_);
 }
 
-Bool Scantable2MSReader::getData(size_t irow, DataRecord &record) {
+bool Scantable2MSReader::getData(size_t irow, DataRecord &record) {
 //  std::cout << "Scantable2MSReader::getData(irow=" << irow << ")" << std::endl;
 
   if (irow >= main_table_->nrow()) {
@@ -431,7 +431,7 @@ Bool Scantable2MSReader::getData(size_t irow, DataRecord &record) {
   }
 
   constexpr double kDay2Sec = 86400.0;
-  uInt index = sorted_rows_[irow];
+  unsigned int index = sorted_rows_[irow];
 //  std::cout << "Accessing row " << index << std::endl;
 
   time_column_.get(index, record.time);
@@ -439,18 +439,18 @@ Bool Scantable2MSReader::getData(size_t irow, DataRecord &record) {
   interval_column_.get(index, record.interval);
 //  std::cout << "TIME=" << record.time << " INTERVAL=" << record.interval
 //      << std::endl;
-  Int srctype = srctype_column_(index);
+  int srctype = srctype_column_(index);
   record.intent = getIntent(srctype);
-  record.scan = (Int) scan_column_(index);
+  record.scan = (int) scan_column_(index);
   record.subscan = getSubscan(srctype);
   String field_name = fieldname_column_.get(index);
   record.field_id = field_map_[field_name];
-  record.antenna_id = (Int) 0;
+  record.antenna_id = (int) 0;
   direction_column_.get(index, record.direction_vector);
   scanrate_column_.get(index, record.scan_rate);
-  record.feed_id = (Int) beam_column_(index);
-  record.spw_id = (Int) ifno_column_(index);
-  uInt polno;
+  record.feed_id = (int) beam_column_(index);
+  record.spw_id = (int) ifno_column_(index);
+  unsigned int polno;
   polno_column_.get(index, polno);
   record.pol = getPol(polno, pol_type_);
   record.pol_type = pol_type_;
@@ -458,39 +458,39 @@ Bool Scantable2MSReader::getData(size_t irow, DataRecord &record) {
 //      << record.data.shape() << std::endl;
   record.setDataSize(num_chan_map_[record.spw_id]);
   data_column_.get(index, record.data);
-  Vector<uChar> flag = flag_column_(index);
+  Vector<unsigned char> flag = flag_column_(index);
   convertArray(record.flag, flag);
-  uInt flagrow = flagrow_column_(index);
-  Bool bflagrow = (flagrow != 0);
+  unsigned int flagrow = flagrow_column_(index);
+  bool bflagrow = (flagrow != 0);
   record.flag_row = bflagrow;
 
   if (tsys_column_.isDefined(index)) {
 //    std::cout << "set tsys size to " << tsys_column_.shape(index)[0]
 //        << " shape " << record.tsys.shape() << std::endl;
     record.setTsysSize(tsys_column_.shape(index)[0]);
-    Vector<Float> tsys = tsys_column_(index);
+    Vector<float> tsys = tsys_column_(index);
     if (!allEQ(tsys, 1.0f) || !allEQ(tsys, 0.0f)) {
       record.tsys = tsys;
     }
   }
 
-  uInt tcal_id = tcal_id_column_(index);
+  unsigned int tcal_id = tcal_id_column_(index);
   auto iter = tcal_id_map_.find(tcal_id);
   if (iter != tcal_id_map_.end()) {
-    uInt tcal_row = iter->second;
+    unsigned int tcal_row = iter->second;
 //    std::cout << "set tsys size to " << tcal_column.shape(0)[0] << " shape "
 //        << record.tcal.shape() << std::endl;
     record.setTcalSize(tcal_column_.shape(tcal_row)[0]);
-    Vector<Float> tcal = tcal_column_(tcal_row);
+    Vector<float> tcal = tcal_column_(tcal_row);
     if (!allEQ(tcal, 1.0f) || !allEQ(tcal, 0.0f)) {
       record.tcal = tcal;
     }
   }
 
-  uInt weather_id = weather_id_column_(index);
+  unsigned int weather_id = weather_id_column_(index);
   auto iter2 = weather_id_map_.find(weather_id);
   if (iter2 != weather_id_map_.end()) {
-    uInt weather_row = iter2->second;
+    unsigned int weather_row = iter2->second;
     record.temperature = temperature_column_(weather_row);
     record.pressure = pressure_column_(weather_row);
     record.rel_humidity = humidity_column_(weather_row);

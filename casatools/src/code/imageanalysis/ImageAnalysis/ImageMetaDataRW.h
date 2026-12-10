@@ -83,20 +83,20 @@ public:
 
     // remove, if possible, the specified parameter. Returns true if removal
     // was successful.
-    casacore::Bool remove(const casacore::String& key);
+    bool remove(const casacore::String& key);
 
     // remove the specified mask. If the empty string is given, all masks will
     // be removed. Returns true if successful, false otherwise or if the specfied
     // mask does not exist.
-    casacore::Bool removeMask(const casacore::String& maskName);
+    bool removeMask(const casacore::String& maskName);
 
-    casacore::Record toRecord(casacore::Bool verbose) const;
+    casacore::Record toRecord(bool verbose) const;
 
     // add a key-value pair
-    casacore::Bool add(const casacore::String& key, const casacore::ValueHolder& value);
+    bool add(const casacore::String& key, const casacore::ValueHolder& value);
 
     // set (update) the value associated with the key.
-    casacore::Bool set(const casacore::String& key, const casacore::ValueHolder& value);
+    bool set(const casacore::String& key, const casacore::ValueHolder& value);
 
     // set the coordinate system from a Record.
     void setCsys(const casacore::Record& coordinates);
@@ -132,7 +132,7 @@ protected:
 
     casacore::String _getRefFreqType() const;
 
-    casacore::Vector<casacore::Double> _getRefPixel() const;
+    casacore::Vector<double> _getRefPixel() const;
 
     casacore::Vector<casacore::Quantity> _getRefValue() const;
 
@@ -157,7 +157,7 @@ private:
     mutable casacore::Vector<casacore::String> _masks, _stokes;
     mutable casacore::GaussianBeam _beam;
     mutable casacore::Vector<casacore::String> _axisNames, _axisUnits;
-    mutable casacore::Vector<casacore::Double> _refPixel;
+    mutable casacore::Vector<double> _refPixel;
     mutable std::vector<casacore::Quantity> _refVal, _increment;
     mutable casacore::Record _header, _stats;
 
@@ -171,21 +171,21 @@ private:
 
     void _setUserDefined(const casacore::String& key, const casacore::ValueHolder& v);
 
-    casacore::Bool _setUnit(const casacore::String& unit);
+    bool _setUnit(const casacore::String& unit);
 
-    casacore::Bool _setCsys(const casacore::CoordinateSystem& csys);
+    bool _setCsys(const casacore::CoordinateSystem& csys);
 
-    casacore::Bool _setImageInfo(const casacore::ImageInfo& info);
+    bool _setImageInfo(const casacore::ImageInfo& info);
 
     const casacore::TableRecord _miscInfo() const;
 
     void _setMiscInfo(const casacore::TableRecord& rec);
 
-    casacore::Bool _hasRegion(const casacore::String& maskName) const;
+    bool _hasRegion(const casacore::String& maskName) const;
 
     static casacore::Quantity _getQuantity(const casacore::ValueHolder& v);
 
-    casacore::Bool _isWritable() const;
+    bool _isWritable() const;
 
     template <class U, class V> void _modHistory(
         const casacore::String& func, const casacore::String& keyword,

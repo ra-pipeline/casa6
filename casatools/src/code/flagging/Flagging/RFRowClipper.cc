@@ -38,16 +38,16 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-RFRowClipper::RFRowClipper( RFChunkStats &ch,RFFlagCube &fl,Float clip,uInt hw,uInt maxp ) :
+RFRowClipper::RFRowClipper( RFChunkStats &ch,RFFlagCube &fl,float clip,unsigned int hw,unsigned int maxp ) :
   chunk(ch),flag(fl),clip_level(clip),halfwin(hw),maxpass(maxp),
   os(fl.logSink())
 {}
     
-void RFRowClipper::init( uInt ni,uInt nt ) 
+void RFRowClipper::init( unsigned int ni,unsigned int nt ) 
 {
-  sig = Matrix<Float>(ntime=nt,nifr=ni,-1);
-  sig0 = Matrix<Float>(nt,ni,-1);
-  sigupdated = Vector<Bool>(ni,false);
+  sig = Matrix<float>(ntime=nt,nifr=ni,-1);
+  sig0 = Matrix<float>(nt,ni,-1);
+  sigupdated = Vector<bool>(ni,false);
 }
         
 void RFRowClipper::cleanup ()
@@ -62,31 +62,31 @@ void RFRowClipper::reset ()
   sigupdated = false;
 }
 
-Float RFRowClipper::updateSigma (uInt &ifrmax,uInt &itmax,Bool flag_rows, bool clear_flags )
+float RFRowClipper::updateSigma (unsigned int &ifrmax,unsigned int &itmax,bool flag_rows, bool clear_flags )
 {
-  Vector<Float> medsigma(ntime);
-  Vector<Float> diffsigma(ntime);
-  Vector<Float> diffs(ntime);
+  Vector<float> medsigma(ntime);
+  Vector<float> diffsigma(ntime);
+  Vector<float> diffs(ntime);
   
-  Float dmax=0;
+  float dmax=0;
   ifrmax=itmax=0;
   RFlagWord fm = flag.flagMask()|flag.fullCorrMask();
 
-  for( uInt ifr=0; ifr<nifr; ifr++ ) 
+  for( unsigned int ifr=0; ifr<nifr; ifr++ ) 
   {
     if( sigupdated(ifr) )
     {
-      Bool fl;
-      Float d;
-      Vector<Float> sigma( sig.column(ifr) );
-      Bool recalc=true;
-      for( uInt ipass=0; ipass<maxpass && recalc; ipass++ ) // loop while some rows are being flagged
+      bool fl;
+      float d;
+      Vector<float> sigma( sig.column(ifr) );
+      bool recalc=true;
+      for( unsigned int ipass=0; ipass<maxpass && recalc; ipass++ ) // loop while some rows are being flagged
       {
-        uInt idiff=0;
+        unsigned int idiff=0;
         recalc=false;
         // Precompute mask of valid sigmas: existing and not flagged
         LogicalVector valid(ntime,true);
-        for( uInt i=0; i<ntime; i++ )
+        for( unsigned int i=0; i<ntime; i++ )
           if( sigma(i)<=0 || flag.getRowFlag(ifr,i)&fm )
             valid(i) = false;
         
@@ -95,7 +95,7 @@ Float RFRowClipper::updateSigma (uInt &ifrmax,uInt &itmax,Bool flag_rows, bool c
         if( halfwin>0 )
         {
           MedianSlider msl(halfwin);
-          for( uInt it = 0; it<ntime; it++ ) 
+          for( unsigned int it = 0; it<ntime; it++ ) 
           {
             msl.add( sigma(it), !valid(it) ); 
             if( it>=halfwin )
@@ -106,7 +106,7 @@ Float RFRowClipper::updateSigma (uInt &ifrmax,uInt &itmax,Bool flag_rows, bool c
                 diffs(idiff++) = d;
             }
           }
-          for( uInt it=ntime-halfwin; it<ntime; it++ )
+          for( unsigned int it=ntime-halfwin; it<ntime; it++ )
           {
             msl.next(); 
             medsigma(it) = msl.median();
@@ -117,9 +117,9 @@ Float RFRowClipper::updateSigma (uInt &ifrmax,uInt &itmax,Bool flag_rows, bool c
         }
         else // No half-window, compute diff WRT global median
         {
-          Vector<Float> s;
+          Vector<float> s;
           s = sigma(valid);
-          Float med = median(s);
+          float med = median(s);
           medsigma.set(med);
           diffsigma = abs( sigma - med );
           diffs.resize();
@@ -129,27 +129,27 @@ Float RFRowClipper::updateSigma (uInt &ifrmax,uInt &itmax,Bool flag_rows, bool c
         if( !idiff ) // no data? go on
           continue;
   // compute threshold, using median of the good datums
-        Float meddiff = idiff ? median( diffs( Slice(0,idiff) ) ) : 0;
-        Float thr = clip_level*meddiff;
-        uInt nbad=0;
+        float meddiff = idiff ? median( diffs( Slice(0,idiff) ) ) : 0;
+        float thr = clip_level*meddiff;
+        unsigned int nbad=0;
         LogicalVector goodsigma( diffsigma<thr );
-        for( uInt it=0; it<ntime; it++ )
+        for( unsigned int it=0; it<ntime; it++ )
         {
-          Float s=sigma(it);
+          float s=sigma(it);
           if( s>0 )
           {
             // for good rows (or when not using row flagging at all)
             // update stats and clear flags, if needed
             if( !flag_rows || goodsigma(it) ) 
             {
-              Bool res = false;
+              bool res = false;
               if( flag_rows && clear_flags ) // clear row flag
               {
                 recalc |= ( res = flag.clearRowFlag(ifr,it) );
-                for( uInt ich=0; ich<chunk.num(CHAN); ich++ )
+                for( unsigned int ich=0; ich<chunk.num(CHAN); ich++ )
                         flag.clearFlag(ich,ifr);
               }
-              Float s0 = sig0(it,ifr),
+              float s0 = sig0(it,ifr),
                     m = max(s,s0),
                     d= m!=0 ? abs(s-s0)/m : 0;
               if( d>dmax )  // compute new max difference in sigma
@@ -160,9 +160,9 @@ Float RFRowClipper::updateSigma (uInt &ifrmax,uInt &itmax,Bool flag_rows, bool c
             }
             else   // set flags on apparently bad rows
             {
-              Bool res = flag.setRowFlag(ifr,it);
+              bool res = flag.setRowFlag(ifr,it);
               recalc |= res;
-              for( uInt ich=0; ich<chunk.num(CHAN); ich++ )
+              for( unsigned int ich=0; ich<chunk.num(CHAN); ich++ )
                         flag.setFlag(ich,ifr);
               nbad++;
             }

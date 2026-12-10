@@ -25,7 +25,7 @@ namespace wvr {
             }
 
             // an associated value is required and must be a valid floating point (double)
-            static option::ArgStatus Float(const option::Option& option, bool msg) {
+            static option::ArgStatus float(const option::Option& option, bool msg) {
                 char* endptr = 0;
                 if (option.arg != 0 && strtod(option.arg, &endptr)){};
                 if (endptr != option.arg && *endptr == 0)
@@ -36,7 +36,7 @@ namespace wvr {
             }
 
             // an associated value is required and must be an integer
-            static option::ArgStatus Int(const option::Option& option, bool msg) {
+            static option::ArgStatus int(const option::Option& option, bool msg) {
                 char* endptr = 0;
                 if (option.arg != 0 && strtol(option.arg, &endptr, 10)){};
                 if (endptr != option.arg && *endptr == 0)

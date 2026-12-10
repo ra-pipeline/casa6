@@ -25,7 +25,7 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-FlagAgentExtension::FlagAgentExtension(FlagDataHandler *dh, Record config, Bool writePrivateFlagCube):
+FlagAgentExtension::FlagAgentExtension(FlagDataHandler *dh, Record config, bool writePrivateFlagCube):
 		FlagAgentBase(dh,config,ANTENNA_PAIRS_FLAGS,writePrivateFlagCube)
 {
 	setAgentParameters(config);
@@ -167,30 +167,30 @@ void FlagAgentExtension::setAgentParameters(Record config)
 
 bool
 FlagAgentExtension::computeAntennaPairFlags(const vi::VisBuffer2 &/*visBuffer*/,
-				FlagMapper &flags,Int /*antenna1*/,Int /*antenna2*/,vector<uInt> &/*rows*/)
+				FlagMapper &flags,int /*antenna1*/,int /*antenna2*/,vector<unsigned int> &/*rows*/)
 {
 	// Set logger origin
 	logger_p->origin(LogOrigin(agentName_p,__FUNCTION__,WHERE));
 
 	// Get flag cube size
 	IPosition flagCubeShape = flags.shape();
-	Int nPols,nChannels,nTimesteps;
+	int nPols,nChannels,nTimesteps;
 	flags.shape(nPols, nChannels, nTimesteps);
 
 	// STEP1: Grow flags around, across time and across frequency
 	bool flag;
-	uInt extendAround;
+	unsigned int extendAround;
 	if (flagneartime_p or flagnearfreq_p or growaround_p)
 	{
 		// Create the growing flag cube setting all flags initially to false
-		Cube<Bool> *growFlags = new Cube<Bool>(nPols, nChannels+2, nTimesteps+2,false);
+		Cube<bool> *growFlags = new Cube<bool>(nPols, nChannels+2, nTimesteps+2,false);
 
 		// Iterate over flag cube and grow flags
-		for (Int timestep_i=0;timestep_i<nTimesteps;timestep_i++)
+		for (int timestep_i=0;timestep_i<nTimesteps;timestep_i++)
 		{
-			for (Int chan_j=0;chan_j<nChannels;chan_j++)
+			for (int chan_j=0;chan_j<nChannels;chan_j++)
 			{
-				for (Int pol_k=0;pol_k<nPols;pol_k++)
+				for (int pol_k=0;pol_k<nPols;pol_k++)
 				{
 					flag = flags.getModifiedFlags(pol_k,chan_j,timestep_i);
 
@@ -219,10 +219,10 @@ FlagAgentExtension::computeAntennaPairFlags(const vi::VisBuffer2 &/*visBuffer*/,
 					else if (growaround_p)
 					{
 						extendAround = 0;
-						for (Int timestep_inner=timestep_i-1;timestep_inner<=timestep_i+1;timestep_inner++)
+						for (int timestep_inner=timestep_i-1;timestep_inner<=timestep_i+1;timestep_inner++)
 						{
 							// Calculate number of flagged neighbours
-							for (Int chan_inner=chan_j-1;chan_inner<=chan_j+1;chan_inner++)
+							for (int chan_inner=chan_j-1;chan_inner<=chan_j+1;chan_inner++)
 							{
 								if (	(timestep_inner>=0) and
 										(timestep_inner<nTimesteps) and
@@ -244,11 +244,11 @@ FlagAgentExtension::computeAntennaPairFlags(const vi::VisBuffer2 &/*visBuffer*/,
 		} // For timestep
 
 		// Apply grow flags to the common modified flag cube
-		for (uInt timestep_i=0;timestep_i<static_cast<uInt>(nTimesteps);timestep_i++)
+		for (unsigned int timestep_i=0;timestep_i<static_cast<unsigned int>(nTimesteps);timestep_i++)
 		{
-			for (uInt chan_j=0;chan_j<static_cast<uInt>(nChannels);chan_j++)
+			for (unsigned int chan_j=0;chan_j<static_cast<unsigned int>(nChannels);chan_j++)
 			{
-				for (uInt pol_k=0;pol_k<static_cast<uInt>(nPols);pol_k++)
+				for (unsigned int pol_k=0;pol_k<static_cast<unsigned int>(nPols);pol_k++)
 				{
 					if (growFlags->operator()(pol_k,chan_j+1,timestep_i+1))
 					{
@@ -269,13 +269,13 @@ FlagAgentExtension::computeAntennaPairFlags(const vi::VisBuffer2 &/*visBuffer*/,
 	if ( (growtime_p > 0) or (growfreq_p > 0) )
 	{
 		// Per correlation accumulate over time and frequency
-		Matrix<Double> acummTime(nPols,nTimesteps,0);
-		Matrix<Double> acummFreq(nPols,nChannels,0);
-		for (Int timestep_i=0;timestep_i<nTimesteps;timestep_i++)
+		Matrix<double> acummTime(nPols,nTimesteps,0);
+		Matrix<double> acummFreq(nPols,nChannels,0);
+		for (int timestep_i=0;timestep_i<nTimesteps;timestep_i++)
 		{
-			for (Int chan_j=0;chan_j<nChannels;chan_j++)
+			for (int chan_j=0;chan_j<nChannels;chan_j++)
 			{
-				for (Int pol_k=0;pol_k<nPols;pol_k++)
+				for (int pol_k=0;pol_k<nPols;pol_k++)
 				{
 					flag = flags.getModifiedFlags(pol_k,chan_j,timestep_i);
 					acummTime(pol_k,timestep_i) += flag;
@@ -287,14 +287,14 @@ FlagAgentExtension::computeAntennaPairFlags(const vi::VisBuffer2 &/*visBuffer*/,
 		// Extend across frequency
 		if (growfreq_p > 0)
 		{
-			for (Int timestep_i=0;timestep_i<nTimesteps;timestep_i++)
+			for (int timestep_i=0;timestep_i<nTimesteps;timestep_i++)
 			{
-				for (Int pol_k=0;pol_k<nPols;pol_k++)
+				for (int pol_k=0;pol_k<nPols;pol_k++)
 				{
 					if ((100.0*acummTime(pol_k,timestep_i)/nChannels) >= growfreq_p)
 					{
 						// Flag all the channels for this polarization and timestep
-						for (Int chan_j=0;chan_j<nChannels;chan_j++)
+						for (int chan_j=0;chan_j<nChannels;chan_j++)
 						{
 							flags.setModifiedFlags(pol_k,chan_j,timestep_i);
 							visBufferFlags_p += 1;
@@ -307,14 +307,14 @@ FlagAgentExtension::computeAntennaPairFlags(const vi::VisBuffer2 &/*visBuffer*/,
 		// Extend across time
 		if (growtime_p > 0)
 		{
-			for (Int chan_j=0;chan_j<nChannels;chan_j++)
+			for (int chan_j=0;chan_j<nChannels;chan_j++)
 			{
-				for (Int pol_k=0;pol_k<nPols;pol_k++)
+				for (int pol_k=0;pol_k<nPols;pol_k++)
 				{
 					if ((100.0*acummFreq(pol_k,chan_j)/nTimesteps) >= growtime_p)
 					{
 						// Flag all the timesteps for this polarization and channel
-						for (Int timestep_i=0;timestep_i<nTimesteps;timestep_i++)
+						for (int timestep_i=0;timestep_i<nTimesteps;timestep_i++)
 						{
 							flags.setModifiedFlags(pol_k,chan_j,timestep_i);
 							visBufferFlags_p += 1;
@@ -328,15 +328,15 @@ FlagAgentExtension::computeAntennaPairFlags(const vi::VisBuffer2 &/*visBuffer*/,
 	// STEP3: Extend across polarizations
 	if (extendpols_p)
 	{
-		for (Int timestep_i=0;timestep_i<nTimesteps;timestep_i++)
+		for (int timestep_i=0;timestep_i<nTimesteps;timestep_i++)
 		{
-			for (Int chan_j=0;chan_j<nChannels;chan_j++)
+			for (int chan_j=0;chan_j<nChannels;chan_j++)
 			{
-				for (Int pol_k=0;pol_k<nPols;pol_k++)
+				for (int pol_k=0;pol_k<nPols;pol_k++)
 				{
 					if (flags.getModifiedFlags(pol_k,chan_j,timestep_i))
 					{
-						for (Int ineer_pol_k=0;ineer_pol_k<nPols;ineer_pol_k++)
+						for (int ineer_pol_k=0;ineer_pol_k<nPols;ineer_pol_k++)
 						{
 							flags.setModifiedFlags(ineer_pol_k,chan_j,timestep_i);
 						}

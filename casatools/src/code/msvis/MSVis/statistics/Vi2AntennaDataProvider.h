@@ -46,9 +46,9 @@ public:
 	Vi2Antenna1DataProvider(
 		vi::VisibilityIterator2 *vi2,
 		const std::set<casacore::MSMainEnums::PredefinedColumns> &mergedColumns,
-		casacore::Bool omit_flagged_data);
+		bool omit_flagged_data);
 
-	const casacore::Vector<casacore::Int>& dataArray();
+	const casacore::Vector<int>& dataArray();
 };
 
 // casacore::Data provider for antenna2 column
@@ -60,9 +60,9 @@ public:
 	Vi2Antenna2DataProvider(
 		vi::VisibilityIterator2 *vi2,
 		const std::set<casacore::MSMainEnums::PredefinedColumns> &mergedColumns,
-		casacore::Bool omit_flagged_data);
+		bool omit_flagged_data);
 
-	const casacore::Vector<casacore::Int>& dataArray();
+	const casacore::Vector<int>& dataArray();
 };
 
 } // namespace casa

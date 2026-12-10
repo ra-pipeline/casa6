@@ -71,7 +71,7 @@ CalSummary::~CalSummary () { }
 //
 // Retrieve number of rows
 //
-Int CalSummary::nrow () const
+int CalSummary::nrow () const
 {
     return pCT->nRowMain();
 }
@@ -89,16 +89,16 @@ const String CalSummary::name () const
 //
 // Reassign pointer.
 //
-Bool CalSummary::setCT (CalTable& ct)
+bool CalSummary::setCT (CalTable& ct)
 {
     CalTable* pTemp;
     pTemp = &ct;
     if (pTemp == 0) {
-        return False;
+        return false;
     } else {
         pCT = pTemp;
         setMSname();
-        return True;
+        return true;
     }
 }
 
@@ -120,7 +120,7 @@ void CalSummary::setMSname() {
 //
 // List information about a ct to the logger
 //
-void CalSummary::list (LogIO& os, Bool verbose) const
+void CalSummary::list (LogIO& os, bool verbose) const
 {
     // List a title for the Summary
     listTitle (os);
@@ -153,19 +153,19 @@ void CalSummary::listTitle (LogIO& os) const
 //
 // Convenient table groupings
 //
-void CalSummary::listWhere (LogIO& os, Bool verbose) const
+void CalSummary::listWhere (LogIO& os, bool verbose) const
 {
     listObservation (os,verbose);
 }
 
-void CalSummary::listWhat (LogIO& os, Bool verbose) const
+void CalSummary::listWhat (LogIO& os, bool verbose) const
 {
     listMain(os, verbose);
     os << dashlin1 << endl;
     listField(os, verbose);
 }
 
-void CalSummary::listHow (LogIO& os, Bool verbose) const
+void CalSummary::listHow (LogIO& os, bool verbose) const
 {
     listSpectralWindow(os, verbose);
     os << dashlin1 << endl;
@@ -175,7 +175,7 @@ void CalSummary::listHow (LogIO& os, Bool verbose) const
 //
 // SUBTABLES
 //
-void CalSummary::listMain (LogIO& os, Bool verbose) const
+void CalSummary::listMain (LogIO& os, bool verbose) const
 {
     if (nrow() <= 0) {
         os << "The MAIN table is empty: there are no data!!!" << endl << LogIO::POST;
@@ -186,10 +186,10 @@ void CalSummary::listMain (LogIO& os, Bool verbose) const
     ROCalDescColumns ctdesc(*pCT);
 
     // Time:
-    casacore::Vector<casacore::Double> times = ctmain.time().getColumn();
-    casacore::Double startTime = times(0);
-    casacore::Double stopTime = times(times.size()-1);
-    casacore::Double exposTime = stopTime - startTime;
+    casacore::Vector<double> times = ctmain.time().getColumn();
+    double startTime = times(0);
+    double stopTime = times(times.size()-1);
+    double exposTime = stopTime - startTime;
     casacore::String timeref = ctmain.time().keywordSet().subRecord("MEASINFO").asString("Ref");
     // Output info
     os << "  Data records: " << nrow() << "       Total elapsed time = "
@@ -210,10 +210,10 @@ void CalSummary::listMain (LogIO& os, Bool verbose) const
           msmeta.fieldNames(fieldnames);
         }
         // Spw Ids from CAL_DESC table
-        casacore::Array<casacore::Int> spwids(ctdesc.spwId().getColumn());
+        casacore::Array<int> spwids(ctdesc.spwId().getColumn());
 
         // Field widths for printing:
-        casacore::Int width_lead(2),
+        int width_lead(2),
             width_scan(4),
             width_time(22),
             width_fieldId(5),
@@ -221,27 +221,27 @@ void CalSummary::listMain (LogIO& os, Bool verbose) const
             width_nrow(10);
 
         // Sort order
-        casacore::Vector<casacore::Int> icols(3);
+        casacore::Vector<int> icols(3);
         icols[0] = MSC::OBSERVATION_ID;
         icols[1] = MSC::SCAN_NUMBER;
         icols[2] = MSC::FIELD_ID;
         CalIter* iter = new CalIter(*pCT, icols);
         CalBuffer* buff = new CalBuffer(*iter);
         // values from main table
-        casacore::Vector<casacore::Int> obs = buff->obsId();
-        casacore::Vector<casacore::Double> times = buff->time();
-        casacore::Vector<casacore::Int> scans = buff->scanNo();
-        casacore::Vector<casacore::Int> fieldIds = buff->fieldId();
-        casacore::Vector<casacore::Double> intervals = buff->interval();
-        casacore::Vector<casacore::Int> calDescIds = buff->calDescId();
-        casacore::Int lastobs(-2);     // print obsid when changes
-        casacore::Double lastday(0.0), lastTime(0.0); // print date when changes
-        casacore::Int lastScan(-2), lastField(-2), lastCaldesc(-1), lastInt(-1);
-        casacore::Int rowTotal(1);
+        casacore::Vector<int> obs = buff->obsId();
+        casacore::Vector<double> times = buff->time();
+        casacore::Vector<int> scans = buff->scanNo();
+        casacore::Vector<int> fieldIds = buff->fieldId();
+        casacore::Vector<double> intervals = buff->interval();
+        casacore::Vector<int> calDescIds = buff->calDescId();
+        int lastobs(-2);     // print obsid when changes
+        double lastday(0.0), lastTime(0.0); // print date when changes
+        int lastScan(-2), lastField(-2), lastCaldesc(-1), lastInt(-1);
+        int rowTotal(1);
         delete iter;
         delete buff;
-        for (uInt i=0; i<obs.size(); ++i) {
-            Int thisobs = obs(i);
+        for (unsigned int i=0; i<obs.size(); ++i) {
+            int thisobs = obs(i);
             // print heading for each obs id
             if (thisobs != lastobs) {
                 lastobs = thisobs;
@@ -260,12 +260,12 @@ void CalSummary::listMain (LogIO& os, Bool verbose) const
             }
 
             // get values for this iteration
-            Double time = times(i);
-            casacore::Double day = floor(MVTime(time/C::day).day());
-            casacore::Int scan = scans(i);
-            casacore::Int fieldid = fieldIds(i);
-            casacore::Int caldescid = calDescIds(i);
-            casacore::Int interval = intervals(i);
+            double time = times(i);
+            double day = floor(MVTime(time/C::day).day());
+            int scan = scans(i);
+            int fieldid = fieldIds(i);
+            int caldescid = calDescIds(i);
+            int interval = intervals(i);
 
             bool lastrow = (i==obs.size()-1);
             // print line when something changes and at end
@@ -309,7 +309,7 @@ void CalSummary::listMain (LogIO& os, Bool verbose) const
                 // SpwIds
                 os.output().width(width_lead); os << "  ";
                 Slicer spwSlicer = Slicer(Slice(), Slice(lastCaldesc));
-                casacore::Vector<casacore::Int> spws = spwids(spwSlicer);
+                casacore::Vector<int> spws = spwids(spwSlicer);
                 os << spws;
                 // Interval
                 os.output().width(width_lead); os << "  ";
@@ -333,13 +333,13 @@ void CalSummary::listMain (LogIO& os, Bool verbose) const
     clearFormatFlags(os);
 }
 
-void CalSummary::listAntenna (LogIO& os, Bool verbose) const
+void CalSummary::listAntenna (LogIO& os, bool verbose) const
 {
     // Get unique antenna ids  present in the main table
     ROCalMainColumns ctmain(*pCT);
-    std::vector<casacore::Int> ant1col = ctmain.antenna1().getColumn().tovector();
-    std::set<casacore::Int> antIds = std::set<casacore::Int>(ant1col.begin(), ant1col.end());
-    uInt nAnt = antIds.size();
+    std::vector<int> ant1col = ctmain.antenna1().getColumn().tovector();
+    std::set<int> antIds = std::set<int>(ant1col.begin(), ant1col.end());
+    unsigned int nAnt = antIds.size();
     os << "Antennas: " << nAnt << endl;
 
     // Antenna info from MS
@@ -354,7 +354,7 @@ void CalSummary::listAntenna (LogIO& os, Bool verbose) const
       if (verbose) {
         // Detailed antenna list
         casacore::String indent("  ");
-        casacore::uInt indwidth(5),
+        unsigned int indwidth(5),
             namewidth(6),
             statwidth(10),
             diamwidth(5),
@@ -362,28 +362,28 @@ void CalSummary::listAntenna (LogIO& os, Bool verbose) const
             longwidth(14),
             offsetwidth(14),
             positionwidth(17);
-        casacore::Int diamprec(1);
+        int diamprec(1);
 
         // Antenna info from MS
         MSMetaInfoForCal msmeta(msname_p);
-        QVector<Double> diameters = msmeta.msmd().getAntennaDiameters();
+        QVector<double> diameters = msmeta.msmd().getAntennaDiameters();
         vector<MPosition> positions = msmeta.msmd().getAntennaPositions();
-        vector<QVector<Double> > offsets = msmeta.msmd().getAntennaOffsets();
-        Bool posIsITRF = (positions[0].getRef().getType() == MPosition::ITRF);
+        vector<QVector<double> > offsets = msmeta.msmd().getAntennaOffsets();
+        bool posIsITRF = (positions[0].getRef().getType() == MPosition::ITRF);
 
         // Get observatory position info for antenna offsets 
         // *not read from antenna table OFFSET column!*
         casacore::MPosition obsPos;
         casacore::String telname;
         bool doOffset = getObservatoryPosition(obsPos, telname);
-        casacore::Double rObs = 0.0, longObs = 0.0, latObs = 0.0;
+        double rObs = 0.0, longObs = 0.0, latObs = 0.0;
         if (!doOffset) {
             os << "Warning: Telescope name '" << telname << "' is not recognized by CASA.  Cannot compute offsets." << endl << endl;
         } else {
-            casacore::Vector<casacore::Double> obsXYZ = obsPos.get("m").getValue();
-            casacore::Double xo(obsXYZ[0]), yo(obsXYZ[1]), zo(obsXYZ[2]);
+            casacore::Vector<double> obsXYZ = obsPos.get("m").getValue();
+            double xo(obsXYZ[0]), yo(obsXYZ[1]), zo(obsXYZ[2]);
             rObs = sqrt(xo*xo + yo*yo + zo*zo);
-            casacore::Vector<casacore::Double> obsLongLat = obsPos.getAngle("rad").getValue();
+            casacore::Vector<double> obsLongLat = obsPos.getAngle("rad").getValue();
             longObs = obsLongLat[0];
             latObs = obsLongLat[1];
         }
@@ -419,26 +419,26 @@ void CalSummary::listAntenna (LogIO& os, Bool verbose) const
         os << endl;
         // Iterator through antennas and log info for each
         const static Unit diamUnit("m");
-        std::set<Int>::const_iterator iter = antIds.begin();
-        std::set<Int>::const_iterator end = antIds.end();
+        std::set<int>::const_iterator iter = antIds.begin();
+        std::set<int>::const_iterator end = antIds.end();
         for (; iter!=end; ++iter) {
-          Int antId = *iter;
+          int antId = *iter;
           // diameter
           const Quantity& diam = diameters[antId];
           // xyz
-          casacore::Vector<casacore::Double> xyz = positions[antId].get("m").getValue();
-          casacore::Double x = xyz(0);
-          casacore::Double y = xyz(1);
-          casacore::Double z = xyz(2);
-          casacore::Double rAnt = sqrt(x*x + y*y + z*z);
+          casacore::Vector<double> xyz = positions[antId].get("m").getValue();
+          double x = xyz(0);
+          double y = xyz(1);
+          double z = xyz(2);
+          double rAnt = sqrt(x*x + y*y + z*z);
           // offsets
           const MPosition& mLongLat = positions[antId];
-          casacore::Vector<casacore::Double> antOffset;
+          casacore::Vector<double> antOffset;
           if (doOffset) {
-              casacore::Vector<casacore::Double> longLatRad = mLongLat.getAngle("rad").getValue();
-              casacore::Double longAnt = longLatRad(0);
-              casacore::Double latAnt = longLatRad(1);
-              casacore::Vector<casacore::Double> offset(3);
+              casacore::Vector<double> longLatRad = mLongLat.getAngle("rad").getValue();
+              double longAnt = longLatRad(0);
+              double latAnt = longLatRad(1);
+              casacore::Vector<double> offset(3);
               offset[0] = (longAnt - longObs) * rObs * cos(latObs);
               offset[1] = (latAnt - latObs) * rObs;
               offset[2] = rAnt - rObs;
@@ -488,12 +488,12 @@ void CalSummary::listAntenna (LogIO& os, Bool verbose) const
 	    os << " ('name'@'station') " <<  endl;
         casacore::String line, leader;
         // track last id of previous line for leader
-        casacore::Int lastIdInLine = *antIds.begin() - 1;
-        std::set<casacore::Int>::const_iterator iter = antIds.begin();
-        std::set<casacore::Int>::const_iterator end = antIds.end();
-        casacore::Int maxAnt = *std::max_element(antIds.begin(), antIds.end());
+        int lastIdInLine = *antIds.begin() - 1;
+        std::set<int>::const_iterator iter = antIds.begin();
+        std::set<int>::const_iterator end = antIds.end();
+        int maxAnt = *std::max_element(antIds.begin(), antIds.end());
         for (; iter!=end; ++iter) {
-            Int antId = *iter;
+            int antId = *iter;
             // Build the line
             if (!antnames.empty()) 
                 line = line + "'" + antnames(antId) + "'" + "@";
@@ -533,19 +533,19 @@ bool CalSummary::getObservatoryPosition(casacore::MPosition& obspos,
     return obsposOk;
 }
 
-void CalSummary::listField (LogIO& os, Bool /*verbose*/) const
+void CalSummary::listField (LogIO& os, bool /*verbose*/) const
 {
   // Get unique field ids  present in the main table
   ROCalMainColumns ctmain(*pCT);
-  std::vector<casacore::Int> fieldcol = ctmain.fieldId().getColumn().tovector();
-  std::set<casacore::Int> fieldIds = std::set<casacore::Int>(fieldcol.begin(), fieldcol.end());
-  uInt nfield = fieldIds.size();
+  std::vector<int> fieldcol = ctmain.fieldId().getColumn().tovector();
+  std::set<int> fieldIds = std::set<int>(fieldcol.begin(), fieldcol.end());
+  unsigned int nfield = fieldIds.size();
 
   os << "Fields: " << nfield << endl;
   if (!haveMS_p)
       os << "MS is not available for detailed field listing" << LogIO::POST;
   else {
-    casacore::Int widthLead(2),
+    int widthLead(2),
         widthField(6),
         widthCode(5),
         widthName(20),
@@ -571,7 +571,7 @@ void CalSummary::listField (LogIO& os, Bool /*verbose*/) const
     // get values from MS
     casacore::Vector<casacore::String> fieldNames, codes;
     vector<MDirection> phaseDirs;
-    vector<Int> sourceIds;
+    vector<int> sourceIds;
     if (haveMS_p) {
       MSMetaInfoForCal msmeta(msname_p);
       msmeta.fieldNames(fieldNames);
@@ -581,11 +581,11 @@ void CalSummary::listField (LogIO& os, Bool /*verbose*/) const
     } 
 
     // loop through fields
-    std::set<Int>::const_iterator fiter = fieldIds.begin();
-    std::set<Int>::const_iterator fend = fieldIds.end();
+    std::set<int>::const_iterator fiter = fieldIds.begin();
+    std::set<int>::const_iterator fend = fieldIds.end();
     static const MEpoch ezero(Quantity(0, "s"));
     for (; fiter!=fend; ++fiter) {
-        Int fieldId = *fiter;
+        int fieldId = *fiter;
         if (fieldId >=0) {
             os.output().setf(ios::left, ios::adjustfield);
             os.output().width(widthLead);  os << "  ";
@@ -618,20 +618,20 @@ void CalSummary::listField (LogIO& os, Bool /*verbose*/) const
   clearFormatFlags(os);
 }
 
-void CalSummary::listObservation (LogIO& os, Bool /*verbose*/) const
+void CalSummary::listObservation (LogIO& os, bool /*verbose*/) const
 {
     // Get unique obs ids  present in the main table
     ROCalMainColumns ctmain(*pCT);
-    std::vector<casacore::Int> obscol = ctmain.obsId().getColumn().tovector();
-    std::set<casacore::Int> obsIds = std::set<casacore::Int>(obscol.begin(), obscol.end());
+    std::vector<int> obscol = ctmain.obsId().getColumn().tovector();
+    std::set<int> obsIds = std::set<int>(obscol.begin(), obscol.end());
     os << "Observation IDs in main table: " << obsIds << endl;
 
-    Int nrow = pCT->nRowObservation();
+    int nrow = pCT->nRowObservation();
     if (nrow <= 0) {
         os << "The OBSERVATION table is empty";
     } else {
         os << "Observation table entries: " << nrow << LogIO::POST;
-        for (Int irow=0 ; irow < nrow; irow++) {
+        for (int irow=0 ; irow < nrow; irow++) {
             Record obsRow = pCT->getRowObservation(irow);
             String observer = obsRow.asString("OBSERVER");
             if (!observer.empty())
@@ -651,12 +651,12 @@ void CalSummary::listObservation (LogIO& os, Bool /*verbose*/) const
 
 void CalSummary::listHistory (LogIO& os) const
 {
-    Int nrow = pCT->nRowHistory();
+    int nrow = pCT->nRowHistory();
     if (nrow <= 0) {
         os << "The HISTORY table is empty" << endl;
     } else {
         os << "History table entries: " << nrow << endl << LogIO::POST;
-        for (Int irow=0 ; irow < nrow; irow++) {
+        for (int irow=0 ; irow < nrow; irow++) {
             Record histRow = pCT->getRowHistory(irow);
             os << "ROW " << irow << "  ";
             os << "PARMS: " << histRow.asString("CAL_PARMS") << endl;
@@ -668,16 +668,16 @@ void CalSummary::listHistory (LogIO& os) const
     os << LogIO::POST;
 }
 
-void CalSummary::listSpectralWindow (LogIO& os, Bool /*verbose*/) const
+void CalSummary::listSpectralWindow (LogIO& os, bool /*verbose*/) const
 {
     ROCalDescColumns ctdesc(*pCT);
-	casacore::Array<casacore::Int> spwIdArray = ctdesc.spwId().getColumn();
+	casacore::Array<int> spwIdArray = ctdesc.spwId().getColumn();
 	IPosition vshape(1, spwIdArray.nelements());
-	casacore::Vector<casacore::Int> spwIds(spwIdArray.reform(vshape));
-    Int nSpws = GenSort<Int>::sort(spwIds, Sort::Ascending, Sort::NoDuplicates);
+	casacore::Vector<int> spwIds(spwIdArray.reform(vshape));
+    int nSpws = GenSort<int>::sort(spwIds, Sort::Ascending, Sort::NoDuplicates);
     spwIds.resize(nSpws, true);
     os << "Spectral Windows: " << nSpws;
-	Bool noSpws = (nSpws==1 && spwIds(0)==-1);
+	bool noSpws = (nSpws==1 && spwIds(0)==-1);
 	if (noSpws)
       os << " " << spwIds;
 	os << endl;
@@ -686,12 +686,12 @@ void CalSummary::listSpectralWindow (LogIO& os, Bool /*verbose*/) const
 	  if (haveMS_p) {
         MSMetaInfoForCal msmeta(msname_p);
         vector<MFrequency> refFreqs = msmeta.msmd().getRefFreqs();
-	    vector<uInt> nChans = msmeta.msmd().nChans();
-	    vector<Double> totalBWs = msmeta.msmd().getBandWidths();
-	    vector<QVD> resolution = msmeta.msmd().getChanResolutions(False);
+	    vector<unsigned int> nChans = msmeta.msmd().nChans();
+	    vector<double> totalBWs = msmeta.msmd().getBandWidths();
+	    vector<QVD> resolution = msmeta.msmd().getChanResolutions(false);
 
         // Header: SpwId  Ref.Freq    #Chans  Resolution  TotalBW
-        casacore::Int widthLead(2), widthId(7), widthFreq(13), widthFrqNum(7), widthNumChan(8);
+        int widthLead(2), widthId(7), widthFreq(13), widthFrqNum(7), widthNumChan(8);
         os.output().setf(ios::left, ios::adjustfield);
         os.output().width(widthLead);    os << "  ";
         os.output().width(widthId); os << "SpwId";
@@ -701,8 +701,8 @@ void CalSummary::listSpectralWindow (LogIO& os, Bool /*verbose*/) const
         os.output().width(widthFreq);    os << "TotalBW";
         os << endl;
 
-        for (Int ispw=0; ispw<nSpws; ispw++) {
-		  Int spwId = spwIds(ispw);
+        for (int ispw=0; ispw<nSpws; ispw++) {
+		  int spwId = spwIds(ispw);
           os.output().setf(ios::left, ios::adjustfield);
           os.output().width(widthLead); os << "  ";
           os.output().width(widthId); os << spwId;
@@ -730,11 +730,11 @@ void CalSummary::listSpectralWindow (LogIO& os, Bool /*verbose*/) const
     clearFormatFlags(os);
 }
 
-void CalSummary::listTables (LogIO& os, Bool verbose) const
+void CalSummary::listTables (LogIO& os, bool verbose) const
 {
     // Get nrows for each table (=-1 if table absent)
-    uInt nTables = 4;
-    casacore::Vector<casacore::Int> tableRows(nTables);
+    unsigned int nTables = 4;
+    casacore::Vector<int> tableRows(nTables);
     tableRows(0) = pCT->nRowMain();
     tableRows(1) = pCT->nRowDesc();
     tableRows(2) = pCT->nRowHistory();
@@ -749,7 +749,7 @@ void CalSummary::listTables (LogIO& os, Bool verbose) const
     // Just to make things read better
     casacore::Vector<casacore::String> rowStrings(6);
     rowStrings = " rows";
-    for (uInt i=0; i<nTables; i++) {
+    for (unsigned int i=0; i<nTables; i++) {
         if (tableRows(i)==1) rowStrings(i) = " row";
         // if table exists, but empty:
         if (tableRows(i)==0) rowStrings(i) = " <empty>";
@@ -759,7 +759,7 @@ void CalSummary::listTables (LogIO& os, Bool verbose) const
 
     if (verbose) {
         os << "   Tables" << endl;
-        for (uInt i=0; i<nTables; i++) {
+        for (unsigned int i=0; i<nTables; i++) {
             os.output().setf(ios::left, ios::adjustfield);
             os.output().width(3);  os << "   ";
             os.output().width(20); os << tableStrings(i);
@@ -771,11 +771,11 @@ void CalSummary::listTables (LogIO& os, Bool verbose) const
         }
     } else {
         os << "   Tables (rows):    (-1 = table absent)" << endl;
-        for (uInt i=0; i<nTables; i++) {
+        for (unsigned int i=0; i<nTables; i++) {
             casacore::String tableinfo = tableStrings(i) + " (" +
                 casacore::String(casacore::ValueToString(tableRows(i))) + ")";
             os.output().setf(ios::left, ios::adjustfield);
-            casacore::Int infowidth = 15;
+            int infowidth = 15;
             if (i==1 || i==4) infowidth = 25;
             os.output().width(infowidth);
             os << tableinfo;

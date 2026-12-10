@@ -32,7 +32,7 @@ public:
 	ImageRebinner(
 		const SPCIIT image, const casacore::Record *const region,
 		const casacore::String& maskInp,
-		const casacore::String& outname, casacore::Bool overwrite
+		const casacore::String& outname, bool overwrite
 	);
 
 	// destructor
@@ -43,9 +43,9 @@ public:
 	virtual casacore::String getClass() const { const static casacore::String s = "ImageRebinner"; return s; }
 
 	// Set the factors (1 for each axis) to rebin by.
-	void setFactors(const casacore::Vector<casacore::Int>& f);
+	void setFactors(const casacore::Vector<int>& f);
 
-	void setCrop(casacore::Bool c) { _crop = c; }
+	void setCrop(bool c) { _crop = c; }
 
 protected:
 
@@ -59,7 +59,7 @@ protected:
 
 private:
 	casacore::IPosition _factors;
-	casacore::Bool _crop;
+	bool _crop;
 
 	// disallow default constructor
 	ImageRebinner();

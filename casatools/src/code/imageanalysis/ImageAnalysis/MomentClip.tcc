@@ -32,11 +32,11 @@ namespace casa {
 
 template <class T> MomentClip<T>::MomentClip(
     shared_ptr<casacore::Lattice<T>> pAncilliaryLattice, MomentsBase<T>& iMom,
-    casacore::LogIO& os, const casacore::uInt nLatticeOut
+    casacore::LogIO& os, const unsigned int nLatticeOut
 ) : _ancilliaryLattice(pAncilliaryLattice), iMom_p(iMom), os_p(os) {
     selectMoments_p = this->selectMoments(iMom_p);
     constructorCheck(calcMoments_p, calcMomentsMask_p, selectMoments_p, nLatticeOut);
-    casacore::Int momAxis = this->momentAxis(iMom_p);
+    int momAxis = this->momentAxis(iMom_p);
     if (_ancilliaryLattice) {
         sliceShape_p.resize(_ancilliaryLattice->ndim());
         sliceShape_p = 1;
@@ -70,15 +70,15 @@ template <class T> MomentClip<T>::MomentClip(
 template <class T> MomentClip<T>::~MomentClip() {}
 
 template <class T> void MomentClip<T>::process(
-    T&, casacore::Bool&, const casacore::Vector<T>&, const casacore::Vector<casacore::Bool>&,
+    T&, bool&, const casacore::Vector<T>&, const casacore::Vector<bool>&,
     const casacore::IPosition&
 ) {
     ThrowCc("MomentClip<T>::process(Vector<T>&, IPosition&): not implemented");
 }
 
 template <class T> void MomentClip<T>::multiProcess(
-    casacore::Vector<T>& moments, casacore::Vector<casacore::Bool>& momentsMask,
-    const casacore::Vector<T>& profileIn, const casacore::Vector<casacore::Bool>& profileInMask,
+    casacore::Vector<T>& moments, casacore::Vector<bool>& momentsMask,
+    const casacore::Vector<T>& profileIn, const casacore::Vector<bool>& profileInMask,
     const casacore::IPosition& inPos
 ) {
     // The profile comes with its own mask (or a null mask
@@ -120,8 +120,8 @@ template <class T> void MomentClip<T>::multiProcess(
     // We must fill in the input pixel coordinate if we need
     // coordinates, but did not pre compute them
     if (! preComp && (doCoordRandom_p || doCoordProfile_p)) {
-        for (casacore::uInt i=0; i<inPos.size(); ++i) {
-            pixelIn_p[i] = casacore::Double(inPos[i]);
+        for (unsigned int i=0; i<inPos.size(); ++i) {
+            pixelIn_p[i] = double(inPos[i]);
         }
     }
     // Compute moments.  The actual moment computation always done with
@@ -132,12 +132,12 @@ template <class T> void MomentClip<T>::multiProcess(
     typename casacore::NumericTraits<T>::PrecisionType s0Sq = 0.0;
     typename casacore::NumericTraits<T>::PrecisionType s1  = 0.0;
     typename casacore::NumericTraits<T>::PrecisionType s2  = 0.0;
-    casacore::Int iMin = -1;
-    casacore::Int iMax = -1;
+    int iMin = -1;
+    int iMax = -1;
     T dMin =  1.0e30;
     T dMax = -1.0e30;
-    casacore::Double coord = 0.0;
-    casacore::uInt i, j;
+    double coord = 0.0;
+    unsigned int i, j;
     if (profileInMask.empty()) {
         // No mask included.
         if (doInclude_p) {
@@ -152,7 +152,7 @@ template <class T> void MomentClip<T>::multiProcess(
                     else if (doCoordProfile_p) {
                         coord = this->getMomentCoord(
                             iMom_p, pixelIn_p,
-                            worldOut_p, casacore::Double(i)
+                            worldOut_p, double(i)
                         );
                     }
                     this->accumSums(
@@ -178,7 +178,7 @@ template <class T> void MomentClip<T>::multiProcess(
                     else if (doCoordProfile_p) {
                         coord = this->getMomentCoord(
                             iMom_p, pixelIn_p,
-                            worldOut_p, casacore::Double(i)
+                            worldOut_p, double(i)
                         );
                     }
                     this->accumSums(
@@ -200,7 +200,7 @@ template <class T> void MomentClip<T>::multiProcess(
                 else if (doCoordProfile_p) {
                     coord = this->getMomentCoord(
                         iMom_p, pixelIn_p,
-                        worldOut_p, casacore::Double(i)
+                        worldOut_p, double(i)
                     );
                 }
                 this->accumSums(
@@ -229,7 +229,7 @@ template <class T> void MomentClip<T>::multiProcess(
                     }
                     else if (doCoordProfile_p) {
                         coord = this->getMomentCoord(
-                            iMom_p, pixelIn_p, worldOut_p, casacore::Double(i)
+                            iMom_p, pixelIn_p, worldOut_p, double(i)
                         );
                     }
                     this->accumSums(
@@ -257,7 +257,7 @@ template <class T> void MomentClip<T>::multiProcess(
                     else if (doCoordProfile_p) {
                         coord = this->getMomentCoord(
                             iMom_p, pixelIn_p,
-                            worldOut_p, casacore::Double(i)
+                            worldOut_p, double(i)
                         );
                     }
                     this->accumSums(
@@ -278,7 +278,7 @@ template <class T> void MomentClip<T>::multiProcess(
                     else if (doCoordProfile_p) {
                         coord = this->getMomentCoord(
                             iMom_p, pixelIn_p,
-                            worldOut_p, casacore::Double(i)
+                            worldOut_p, double(i)
                         );
                     }
                     this->accumSums(
@@ -340,7 +340,7 @@ template <class T> void MomentClip<T>::multiProcess(
             // Find 1/2 way value (well, the first one that occurs)
 
             auto halfMax = dataMax/2.0;
-            casacore::Int iVal = 0;
+            int iVal = 0;
             for (i=0; i<nPts; ++i) {
                 if (selectedData_p[i] >= halfMax) {
                     iVal = i;
@@ -348,11 +348,11 @@ template <class T> void MomentClip<T>::multiProcess(
                 }
             }
             // Linearly interpolate to velocity index
-            casacore::Double interpPixel;
+            double interpPixel;
             if (iVal > 0) {
-                casacore::Double m = (selectedData_p[iVal] - selectedData_p[iVal-1])
+                double m = (selectedData_p[iVal] - selectedData_p[iVal-1])
                     / (selectedDataIndex_p[iVal] - selectedDataIndex_p[iVal-1]);
-                casacore::Double b = selectedData_p[iVal] - m*selectedDataIndex_p[iVal];
+                double b = selectedData_p[iVal] - m*selectedDataIndex_p[iVal];
                 interpPixel = (selectedData_p[iVal] - b)/m;
             }
             else {

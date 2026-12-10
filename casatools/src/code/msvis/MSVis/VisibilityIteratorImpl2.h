@@ -51,8 +51,8 @@ template <typename T> class ArrayColumn;
 
 class VisModelDataI;
 template <typename T> class ArrayColumn;
-template <typename T, Int N> class RigidVector;
-template <typename T, Int N> class SquareMatrix;
+template <typename T, int N> class RigidVector;
+template <typename T, int N> class SquareMatrix;
 }
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -87,8 +87,8 @@ public:
 
 	using DataColumn = VisibilityIterator2::DataColumn;
 	using ChannelInfo = std::tuple<
-	    casacore::Vector<casacore::Int>, casacore::Vector<casacore::Int>,
-	    casacore::Vector<casacore::Int>, casacore::Vector<casacore::Int>
+	    casacore::Vector<int>, casacore::Vector<int>,
+	    casacore::Vector<int>, casacore::Vector<int>
 	>;
 
 	// Default constructor - useful only to assign another iterator later
@@ -126,9 +126,9 @@ public:
     VisibilityIteratorImpl2(
         const casacore::Block<const casacore::MeasurementSet *> & mss,
         const SortColumns & sortColumns,
-        casacore::Double timeInterval,
-        casacore::Bool isWritable,
-        casacore::Bool useMSIter2=false);
+        double timeInterval,
+        bool isWritable,
+        bool useMSIter2=false);
 
     // This constructor is similar to previous one but it allows to explicitely
     // define the sorting criteria used for chunk iteration and for subchunk
@@ -167,7 +167,7 @@ public:
 		return casacore::String("DiskIO()");
 	};
 
-	virtual casacore::Bool
+	virtual bool
 	isWritable() const override;
 
 	// Reset iterator to origin/start of data (of current chunk)
@@ -181,13 +181,13 @@ public:
 	// Return the time interval (in seconds) used for iteration.  This is not
 	// the same as the INTERVAL column.
 
-	virtual casacore::Double
+	virtual double
 	getInterval() const override;
 
 	// Set or reset the time interval (in seconds) to use for iteration.  You
 	// should call originChunks() to reset the iteration after calling this.
 	virtual void
-	setInterval(casacore::Double timeInterval) override;
+	setInterval(double timeInterval) override;
 
     // Set the 'blocking' size for returning data. If set to 0 (the default),
     // the chunk will be grouped in subchunks using the subchunk sorting functions
@@ -200,11 +200,11 @@ public:
 	virtual casacore::rownr_t
 	getRowBlocking() const override;
 
-        virtual casacore::Bool
+        virtual bool
 	existsColumn(VisBufferComponent2 id) const override;
 
 	// Return false if no more data (in current chunk)
-	virtual casacore::Bool
+	virtual bool
 	more() const override;
 
 	virtual Subchunk
@@ -217,7 +217,7 @@ public:
 	setFrequencySelections(const FrequencySelections & selection) override;
 
 	// Return false if no more 'Chunks' of data left
-	virtual casacore::Bool
+	virtual bool
 	moreChunks() const override;
 
 	virtual void
@@ -225,22 +225,22 @@ public:
 
 	// Check if ms has change since last iteration
 
-	virtual casacore::Bool
+	virtual bool
 	isNewArrayId() const override;
 
-	virtual casacore::Bool
+	virtual bool
 	isNewFieldId() const override;
 
-	virtual casacore::Bool
+	virtual bool
 	isNewMs() const override;
 
-	virtual casacore::Bool
+	virtual bool
 	isNewSpectralWindow() const override;
 
-	virtual casacore::Int
+	virtual int
 	msId() const override;
 
-	virtual casacore::Int
+	virtual int
 	getNMs() const override;
 
 	virtual VisBuffer2 *
@@ -270,19 +270,19 @@ public:
 
 	// Return antenna1
 	virtual void
-	antenna1(casacore::Vector<casacore::Int> & ant1) const override;
+	antenna1(casacore::Vector<int> & ant1) const override;
 
 	// Return antenna2
 	virtual void
-	antenna2(casacore::Vector<casacore::Int> & ant2) const override;
+	antenna2(casacore::Vector<int> & ant2) const override;
 
 	// Return feed1
 	virtual void
-	feed1(casacore::Vector<casacore::Int> & fd1) const override;
+	feed1(casacore::Vector<int> & fd1) const override;
 
 	// Return feed2
 	virtual void
-	feed2(casacore::Vector<casacore::Int> & fd2) const override;
+	feed2(casacore::Vector<int> & fd2) const override;
 
 	// Return feed configuration matrix for specified antenna
 	void
@@ -294,7 +294,7 @@ public:
 	// intended to provide an access to MSIter::receptorAngles for VisBuffer in
 	// the multi-feed case. It may be worth to change the interface of feed_pa
 	// to return the information for all feeds.
-	virtual const casacore::Cube<casacore::Double> &
+	virtual const casacore::Cube<double> &
 	receptorAngles() const override;
 
 	// return a string mount identifier for each antenna
@@ -305,48 +305,48 @@ public:
 	// receptor of each feed (values are in radians, coordinate system is fixed
 	// with antenna and is the same one as used to define the BEAM_OFFSET
 	// parameter in the feed table). The cube axes are receptor, antenna, feed.
-	virtual const casacore::Cube<casacore::RigidVector<casacore::Double, 2> > &
+	virtual const casacore::Cube<casacore::RigidVector<double, 2> > &
 	getBeamOffsets() const override;
 
 	virtual std::pair<bool, casacore::MDirection>
 	getPointingAngle(int antenna, double time) const override;
 
 	// true if all elements of the cube returned by getBeamOffsets are zero
-	virtual casacore::Bool
+	virtual bool
 	allBeamOffsetsZero() const override;
 
 	// Return feed parallactic angles casacore::Vector (nant) (1 feed/ant)
-	virtual const casacore::Vector<casacore::Float> &
-	feed_pa(casacore::Double time) const override;
+	virtual const casacore::Vector<float> &
+	feed_pa(double time) const override;
 
 	// Return nominal parallactic angle at specified time
 	// (does not include feed position angle offset--see feed_pa)
 	// A global value for all antennas (e.g., small array)
-	virtual const casacore::Float &
-	parang0(casacore::Double time) const override;
+	virtual const float &
+	parang0(double time) const override;
 
 	// Per antenna:
-	virtual const casacore::Vector<casacore::Float> &
-	parang(casacore::Double time) const override;
+	virtual const casacore::Vector<float> &
+	parang(double time) const override;
 
 	// Return the antenna AZ/EL casacore::Vector(nant)
 	virtual casacore::MDirection
-	azel0(casacore::Double time) const override;
+	azel0(double time) const override;
 
 	virtual const casacore::Vector<casacore::MDirection> &
-	azel(casacore::Double time) const override;
+	azel(double time) const override;
 
 	// Return the hour angle for the specified time
-	virtual casacore::Double
-	hourang(casacore::Double time) const override;
+	virtual double
+	hourang(double time) const override;
 
 	// Return the current FieldId
 	virtual void
-	fieldIds(casacore::Vector<casacore::Int>&) const override;
+	fieldIds(casacore::Vector<int>&) const override;
 
 	// Return the current ArrayId
 	virtual void
-	arrayIds(casacore::Vector<casacore::Int>&) const override;
+	arrayIds(casacore::Vector<int>&) const override;
 
 	// Return the current Field Name
 	virtual casacore::String
@@ -358,105 +358,105 @@ public:
 
     // Return flag for each polarization, channel and row
     virtual void
-    flag(casacore::Cube<casacore::Bool> & flags) const override;
+    flag(casacore::Cube<bool> & flags) const override;
 
     // Return flag for each polarization, channel and row
     // Supports returning a vector of cubes.
     // If VisBuffer contains rows with different number of channels
     // each of the cubes will have a different shape
     virtual void
-    flag(casacore::Vector<casacore::Cube<casacore::Bool>> & flags) const override;
+    flag(casacore::Vector<casacore::Cube<bool>> & flags) const override;
 
 	// Return flag for each channel & row
 	virtual void
-	flag(casacore::Matrix<casacore::Bool> & flags) const override;
+	flag(casacore::Matrix<bool> & flags) const override;
 
 	// Determine whether FLAG_CATEGORY is valid.
-	casacore::Bool
+	bool
 	flagCategoryExists() const override;
 
 	// Return flags for each polarization, channel, category, and row.
 	virtual void
-	flagCategory(casacore::Array<casacore::Bool> & flagCategories) const override;
+	flagCategory(casacore::Array<bool> & flagCategories) const override;
 
 	// Return row flag
 	virtual void
-	flagRow(casacore::Vector<casacore::Bool> & rowflags) const override;
+	flagRow(casacore::Vector<bool> & rowflags) const override;
 
 	// Return scan number
 	virtual void
-	scan(casacore::Vector<casacore::Int> & scans) const override;
+	scan(casacore::Vector<int> & scans) const override;
 
 	// Return the OBSERVATION_IDs
 	virtual void
-	observationId(casacore::Vector<casacore::Int> & obsids) const override;
+	observationId(casacore::Vector<int> & obsids) const override;
 
 	// Return the PROCESSOR_IDs
 	virtual void
-	processorId(casacore::Vector<casacore::Int> & procids) const override;
+	processorId(casacore::Vector<int> & procids) const override;
 
 	// Return the STATE_IDs
 	virtual void
-	stateId(casacore::Vector<casacore::Int> & stateids) const override;
+	stateId(casacore::Vector<int> & stateids) const override;
 
 	// Return the current phase center as an MDirection
 	virtual const casacore::MDirection &
 	phaseCenter() const override;
 
 	// Return frame for polarization(returns PolFrame enum)
-	virtual casacore::Int
+	virtual int
 	polFrame() const override;
 
 	// Return the correlation type (returns casacore::Stokes enums)
 	virtual void
-	corrType(casacore::Vector<casacore::Int> & corrTypes) const override;
+	corrType(casacore::Vector<int> & corrTypes) const override;
 
     // Return sigma
     virtual void
-    sigma(casacore::Matrix<casacore::Float> & sig) const override;
+    sigma(casacore::Matrix<float> & sig) const override;
 
     // Return sigma
     // Supports returning a vector of cubes.
     // If VisBuffer contains rows with different number of channels
     // each of the cubes will have a different shape
     virtual void
-    sigma(casacore::Vector<casacore::Matrix<casacore::Float>> & sig) const override;
+    sigma(casacore::Vector<casacore::Matrix<float>> & sig) const override;
 
     // Return spw Ids for each row of the current iteration
     virtual void
-    spectralWindows(casacore::Vector<casacore::Int> & spws) const override;
+    spectralWindows(casacore::Vector<int> & spws) const override;
 
     // Return polarization Ids for each row of the current iteration
     virtual void
-    polarizationIds(casacore::Vector<casacore::Int> & polIds) const override;
+    polarizationIds(casacore::Vector<int> & polIds) const override;
 
 	// Return current Polarization Id
-	virtual casacore::Int
+	virtual int
 	polarizationId() const override;
 
 	// Return current DataDescription Id
-	virtual casacore::Int
+	virtual int
 	dataDescriptionId() const override;
 
     // Return ddIds for each row of the current iteration
     virtual void
-    dataDescriptionIds(casacore::Vector<casacore::Int> & ddis) const override;
+    dataDescriptionIds(casacore::Vector<int> & ddis) const override;
 
 	// Return MJD midpoint of interval.
 	virtual void
-	time(casacore::Vector<casacore::Double> & t) const override;
+	time(casacore::Vector<double> & t) const override;
 
 	// Return MJD centroid of interval.
 	virtual void
-	timeCentroid(casacore::Vector<casacore::Double> & t) const override;
+	timeCentroid(casacore::Vector<double> & t) const override;
 
 	// Return nominal time interval
 	virtual void
-	timeInterval(casacore::Vector<casacore::Double> & ti) const override;
+	timeInterval(casacore::Vector<double> & ti) const override;
 
 	// Return actual time interval
 	virtual void
-	exposure(casacore::Vector<casacore::Double> & expo) const override;
+	exposure(casacore::Vector<double> & expo) const override;
 
     // Return the visibilities as found in the casacore::MS,
     // casacore::Cube(npol,nchan,nrow).
@@ -493,12 +493,12 @@ public:
     visibilityModel(casacore::Vector<casacore::Cube<casacore::Complex>> & vis) const override;
 
 	// This will return all selected spwids for each ms attached with this iterator
-	virtual casacore::Vector<casacore::Vector<casacore::Int> > getAllSelectedSpws() const;
+	virtual casacore::Vector<casacore::Vector<int> > getAllSelectedSpws() const;
 
     // Return FLOAT_DATA as a casacore::Cube(npol, nchan, nrow) if found in the
     // MS.
     virtual void
-    floatData(casacore::Cube<casacore::Float> & fcube) const override;
+    floatData(casacore::Cube<float> & fcube) const override;
 
     // Return FLOAT_DATA as a casacore::Cube(npol, nchan, nrow) if found in the
     // MS.
@@ -506,7 +506,7 @@ public:
     // If VisBuffer contains rows with different number of channels
     // each of the cubes will have a different shape
     virtual void
-    floatData(casacore::Vector<casacore::Cube<casacore::Float>> & fcubes) const override;
+    floatData(casacore::Vector<casacore::Cube<float>> & fcubes) const override;
 
 	// Return the visibility 4-vector of polarizations for each channel.  If the
 	// casacore::MS doesn't contain all polarizations, it is assumed it contains
@@ -522,48 +522,48 @@ public:
 
 	// Return u,v and w (in meters)
 	virtual void
-	uvw(casacore::Matrix<casacore::Double> & uvwmat) const override;
+	uvw(casacore::Matrix<double> & uvwmat) const override;
 
     // Return weight
     virtual void
-    weight(casacore::Matrix<casacore::Float> & wt) const override;
+    weight(casacore::Matrix<float> & wt) const override;
 
     // Return weight
     // Supports returning a vector of cubes.
     // If VisBuffer contains rows with different number of channels
     // each of the cubes will have a different shape
     virtual void
-    weight(casacore::Vector<casacore::Matrix<casacore::Float>> & wt) const override;
+    weight(casacore::Vector<casacore::Matrix<float>> & wt) const override;
 
 	// Determine whether WEIGHT_SPECTRUM exists.
-	casacore::Bool
+	bool
 	weightSpectrumExists() const override;
 
 	// Determine whether SIGMA_SPECTRUM exists.
-	casacore::Bool
+	bool
 	sigmaSpectrumExists() const override;
 
     // Return weightspectrum(a weight for each channel)
     virtual void
-    weightSpectrum(casacore::Cube<casacore::Float> & wtsp) const override;
+    weightSpectrum(casacore::Cube<float> & wtsp) const override;
 
     // Return weightspectrum(a weight for each channel)
     // Supports returning a vector of cubes.
     // If VisBuffer contains rows with different number of channels
     // each of the cubes will have a different shape
     virtual void
-    weightSpectrum(casacore::Vector<casacore::Cube<casacore::Float>> & wtsp) const override;
+    weightSpectrum(casacore::Vector<casacore::Cube<float>> & wtsp) const override;
 
     // Return sigmaspectrum(a sigma for each channel)
     virtual void
-    sigmaSpectrum(casacore::Cube<casacore::Float> & sigsp) const override;
+    sigmaSpectrum(casacore::Cube<float> & sigsp) const override;
 
     // Return sigmaspectrum(a sigma for each channel)
     // Supports returning a vector of cubes.
     // If VisBuffer contains rows with different number of channels
     // each of the cubes will have a different shape
     virtual void
-    sigmaSpectrum(casacore::Vector<casacore::Cube<casacore::Float>> & sigsp) const override;
+    sigmaSpectrum(casacore::Vector<casacore::Cube<float>> & sigsp) const override;
 
 	virtual void
 	setWeightScaling(std::shared_ptr<WeightScaling> weightscaling) override;
@@ -571,7 +571,7 @@ public:
 	virtual std::shared_ptr<WeightScaling>
 	getWeightScaling() const override;
 
-	virtual casacore::Bool
+	virtual bool
 	hasWeightScaling() const override;
 
 	// Return imaging weight (a weight for each channel)
@@ -580,15 +580,15 @@ public:
 	getImagingWeightGenerator() const override;
 
 	// Return true if FieldId/Source has changed since last iteration
-	virtual casacore::Bool
+	virtual bool
 	newFieldId() const;
 
 	// Return true if arrayID has changed since last iteration
-	virtual casacore::Bool
+	virtual bool
 	newArrayId() const;
 
 	// Return true if SpectralWindow has changed since last iteration
-	virtual casacore::Bool
+	virtual bool
 	newSpectralWindow() const;
 
     // Return the number of rows in the current iteration
@@ -604,11 +604,11 @@ public:
     nRowsPerShape () const override;
 
     // Return the number of channels for each distinct array/cube shapes in the current iteration
-    virtual const casacore::Vector<casacore::Int>& 
+    virtual const casacore::Vector<int>& 
     nChannelsPerShape () const override;
 
     // Return the number of correlations for each distinct array/cube shapes in the current iteration
-    virtual const casacore::Vector<casacore::Int>& 
+    virtual const casacore::Vector<int>& 
     nCorrelationsPerShape () const override;
 
 	// Return the row ids as from the original root table. This is useful
@@ -622,7 +622,7 @@ public:
 	nRowsInChunk() const override;
 
     // number of unique time stamps in chunk
-    virtual casacore::Int nTimes() const override;
+    virtual int nTimes() const override;
  
 	// Return the number of sub-intervals in the current chunk
 
@@ -667,15 +667,15 @@ public:
 
 	virtual const SpectralWindowChannels &
 	getSpectralWindowChannels(
-		casacore::Int msId,
-		casacore::Int spectralWindowId) const override;
+		int msId,
+		int spectralWindowId) const override;
 
 	//assign a VisImagingWeight object to this iterator
 	virtual void
 	useImagingWeight(const VisImagingWeight & imWgt) override;
 
 	//return number  of Ant
-	virtual casacore::Int
+	virtual int
 	nAntennas() const override;
 
 	//Return number of rows in all selected ms's
@@ -683,13 +683,13 @@ public:
 	nRowsViWillSweep() const override;
 
 	// Return number of spws, polids, ddids
-	virtual casacore::Int
+	virtual int
 	nSpectralWindows() const override;
 
-	virtual casacore::Int
+	virtual int
 	nPolarizationIds() const override;
 
-	virtual casacore::Int
+	virtual int
 	nDataDescriptionIds() const override;
 
 	virtual casacore::MEpoch
@@ -701,7 +701,7 @@ public:
 	casacore::MPosition
 	getObservatoryPosition() const override;
 
-	casacore::Vector<casacore::Float>
+	casacore::Vector<float>
 	getReceptor0Angle() override;
 
 	// Write/modify the flags in the data.  This will flag all channels in the
@@ -717,14 +717,14 @@ public:
 	// current iteration(given by nRow()).
 
 	virtual void
-	writeFlag(const casacore::Cube<casacore::Bool> & flag) override;
+	writeFlag(const casacore::Cube<bool> & flag) override;
 
 	// Write/modify the flag row column; dimension casacore::Vector(nrow)
 	virtual void
-	writeFlagRow(const casacore::Vector<casacore::Bool> & rowflags) override;
+	writeFlagRow(const casacore::Vector<bool> & rowflags) override;
 
 	void
-	writeFlagCategory(const casacore::Array<casacore::Bool>& fc) override;
+	writeFlagCategory(const casacore::Array<bool>& fc) override;
 
 	// Write/modify the visibilities.  This is possibly only for a 'reference'
 	// casacore::MS which has a new DATA column.  The first axis of the matrix
@@ -751,30 +751,30 @@ public:
 
 	// Write/modify the weights
 	virtual void
-	writeWeight(const casacore::Matrix<casacore::Float> & wt) override;
+	writeWeight(const casacore::Matrix<float> & wt) override;
 
 	// Write/modify the weightMat
 	//virtual void writeWeightMat(const casacore::Matrix<casacore::Float> & wtmat);
 
 	// Write/modify the weightSpectrum
 	virtual void
-	writeWeightSpectrum(const casacore::Cube<casacore::Float> & wtsp) override;
+	writeWeightSpectrum(const casacore::Cube<float> & wtsp) override;
 
 	// Initialize the weightSpectrum column
 	virtual void
-	initWeightSpectrum(const casacore::Cube<casacore::Float> & weightSpectrum) override;
+	initWeightSpectrum(const casacore::Cube<float> & weightSpectrum) override;
 
 	// Write/modify the sigmaSpectrum
 	virtual void
-	writeSigmaSpectrum(const casacore::Cube<casacore::Float> & sigsp) override;
+	writeSigmaSpectrum(const casacore::Cube<float> & sigsp) override;
 
 	// Initialize the sigmaSpectrum column
 	virtual void
-	initSigmaSpectrum(const casacore::Cube<casacore::Float> & sigmaSpectrum) override;
+	initSigmaSpectrum(const casacore::Cube<float> & sigmaSpectrum) override;
 
 	// Write/modify the Sigma
 	virtual void
-	writeSigma(const casacore::Matrix<casacore::Float> & sig) override;
+	writeSigma(const casacore::Matrix<float> & sig) override;
 
 	// Write/modify the ncorr x nrow SigmaMat.
 	//virtual void writeSigmaMat(const casacore::Matrix<casacore::Float> & sigmat);
@@ -782,8 +782,8 @@ public:
 	virtual void
 	writeModel(
 		const casacore::RecordInterface& rec,
-		casacore::Bool iscomponentlist=true,
-		casacore::Bool incremental=false) override;
+		bool iscomponentlist=true,
+		bool incremental=false) override;
 
 	virtual void
 	writeBackChanges(VisBuffer2 *) override;
@@ -860,8 +860,8 @@ protected:
 
 	virtual void
 	allSpectralWindowsSelected(
-		casacore::Vector<casacore::Int> & selectedWindows,
-		casacore::Vector<casacore::Int> & nChannels) const;
+		casacore::Vector<int> & selectedWindows,
+		casacore::Vector<int> & nChannels) const;
 
 	// set the iteration state
 
@@ -875,24 +875,24 @@ protected:
 
 	std::shared_ptr<vi::ChannelSelector>
 	createDefaultChannelSelector(
-		casacore::Double time,
-		casacore::Int msId,
-		casacore::Int spectralWindowId);
+		double time,
+		int msId,
+		int spectralWindowId);
 
 	virtual std::shared_ptr<vi::ChannelSelector>
 	determineChannelSelection(
-		casacore::Double time,
-		casacore::Int spectralWindowId = -1,
-		casacore::Int polarizationId = -1,
-		casacore::Int msId = -1) const;
+		double time,
+		int spectralWindowId = -1,
+		int polarizationId = -1,
+		int msId = -1) const;
 
 	bool
 	fillFromVirtualModel(casacore::Cube <casacore::Complex> & value) const;
 
 	casacore::Slice
 	findChannelsInRange(
-		casacore::Double lowerFrequency,
-		casacore::Double upperFrequency,
+		double lowerFrequency,
+		double upperFrequency,
 		const vi::SpectralWindowChannels & spectralWindowChannels) const;
 
 	ChannelInfo
@@ -914,7 +914,7 @@ protected:
     void
     getColumnRowsMatrix(const casacore::ArrayColumn<T> & column,
                         casacore::Matrix<T> & array,
-                        casacore::Bool correlationSlicing) const;
+                        bool correlationSlicing) const;
 
     template <typename T>
     void
@@ -931,28 +931,28 @@ protected:
     getColumnRows(const casacore::ArrayColumn<T> & column,
                   casacore::Vector<casacore::Cube<T>> & cubeVector) const;
 
-	casacore::Vector<casacore::Double>
+	casacore::Vector<double>
 	getFrequencies(
-		casacore::Double time,
-		casacore::Int frameOfReference,
-		casacore::Int spectralWindowId,
-		casacore::Int msId) const override; // helper method
+		double time,
+		int frameOfReference,
+		int spectralWindowId,
+		int msId) const override; // helper method
 
-  	casacore::Vector<casacore::Double>
+  	casacore::Vector<double>
 	getChanWidths(
-		casacore::Double time,
-		casacore::Int frameOfReference,
-		casacore::Int spectralWindowId,
-		casacore::Int msId) const override; // helper method
+		double time,
+		int frameOfReference,
+		int spectralWindowId,
+		int msId) const override; // helper method
 
-	casacore::Vector<casacore::Int>
+	casacore::Vector<int>
 	getChannels(
-		casacore::Double time,
-		casacore::Int frameOfReference,
-		casacore::Int spectralWindowId,
-		casacore::Int msId) const override;
+		double time,
+		int frameOfReference,
+		int spectralWindowId,
+		int msId) const override;
 
-	casacore::Vector<casacore::Int>
+	casacore::Vector<int>
 	getCorrelations() const override;
 
 	casacore::Vector<casacore::Stokes::StokesTypes>
@@ -963,12 +963,12 @@ protected:
 
 	int getMeasurementFrame(int spectralWindowId) const;
 
-	casacore::Int
+	int
 	getPolarizationId(
-		casacore::Int spectralWindowId,
-		casacore::Int msId) const;
+		int spectralWindowId,
+		int msId) const;
 
-	casacore::Int
+	int
 	getReportingFrameOfReference() const override;
 
 	// Returns the casacore::MS objects that this VI is iterating over.
@@ -1000,7 +1000,7 @@ protected:
 	virtual void
 	initialize(
 		const casacore::Block<const casacore::MeasurementSet *> & mss,
-		casacore::Bool useMSIter2);
+		bool useMSIter2);
 
     // Initialize using only the generic sorting criteria
     void
@@ -1009,7 +1009,7 @@ protected:
 	// Returns true if casacore::MS Iterator is currently pointing to a selected
 	// spectral window
 
-	casacore::Bool
+	bool
 	isInASelectedSpectralWindow() const;
 
 	// Creates a channel selection for the current subchunk based on the channel
@@ -1018,25 +1018,25 @@ protected:
 	std::shared_ptr<vi::ChannelSelector>
 	makeChannelSelectorC(
 		const FrequencySelection & selection,
-		casacore::Double time,
-		casacore::Int msId,
-		casacore::Int spectralWindowId,
-		casacore::Int polarizationId) const;
+		double time,
+		int msId,
+		int spectralWindowId,
+		int polarizationId) const;
 
 	std::shared_ptr<vi::ChannelSelector>
 	makeChannelSelectorF(
 		const FrequencySelection & selection,
-		casacore::Double time,
-		casacore::Int msId,
-		casacore::Int spectralWindowId,
-		casacore::Int polarizationId) const;
+		double time,
+		int msId,
+		int spectralWindowId,
+		int polarizationId) const;
 
 	casacore::MFrequency::Convert
 	makeFrequencyConverter(
-		casacore::Double time,
+		double time,
 		int spectralWindowId,
-		casacore::Int otherFrameOfReference,
-		casacore::Bool toObservedFrame,
+		int otherFrameOfReference,
+		bool toObservedFrame,
 		casacore::Unit) const;
 
 	// Allow access to the casacore::MSColumns object; for use by
@@ -1050,7 +1050,7 @@ protected:
 	// casacore::MS Iter is already at the origin.
 
 	virtual void
-	originChunks(casacore::Bool forceRewind) override;
+	originChunks(bool forceRewind) override;
 
 	// Advances the casacore::MS Iterator until it points at a spectral window
 	// that is part of the frequency selection.
@@ -1063,7 +1063,7 @@ protected:
 	// VisBuffer.
 
 	void
-	setReportingFrameOfReference(casacore::Int) override;
+	setReportingFrameOfReference(int) override;
 
 	// Adjusts the tile cache for some columns so that the cache size is
 	// optimized for the current input state (e.g., a new data description).
@@ -1089,7 +1089,7 @@ protected:
 	// Returns true if the named column uses a tiled data manager in the
 	// specified MS
 
-	casacore::Bool
+	bool
 	usesTiledDataManager(
 		const casacore::String & columnName,
 		const casacore::MeasurementSet & ms) const;
@@ -1222,27 +1222,27 @@ protected:
 		void flush();
 
 		casacore::MDirection azel0_p;
-		casacore::Double azel0Time_p;
+		double azel0Time_p;
 		casacore::Vector<casacore::MDirection> azel_p;
-		casacore::Double azelTime_p;
+		double azelTime_p;
 		// Row numbers of underlying casacore::MS; used to map form chunk rows
 		// to casacore::MS rows.  See rowIds method.
 		casacore::Vector<casacore::rownr_t> chunkRowIds_p;
-		casacore::Vector<casacore::Float> feedpa_p;
-		casacore::Double feedpaTime_p;
-		casacore::Double hourang_p;
-		casacore::Double hourangTime_p;
-		casacore::Matrix<casacore::Float> imagingWeight_p;
+		casacore::Vector<float> feedpa_p;
+		double feedpaTime_p;
+		double hourang_p;
+		double hourangTime_p;
+		casacore::Matrix<float> imagingWeight_p;
 		// Does the current casacore::MS have a valid FLAG_CATEGORY?
-		casacore::Bool msHasFlagCategory_p;
+		bool msHasFlagCategory_p;
 		// Does the current casacore::MS have a valid WEIGHT_SPECTRUM?
-		casacore::Bool msHasWeightSpectrum_p;
+		bool msHasWeightSpectrum_p;
 		// Does the current casacore::MS have a valid SIGMA_SPECTRUM?
-		casacore::Bool msHasSigmaSpectrum_p;
-		casacore::Float parang0_p;
-		casacore::Double parang0Time_p;
-		casacore::Vector<casacore::Float> parang_p;
-		casacore::Double parangTime_p;
+		bool msHasSigmaSpectrum_p;
+		float parang0_p;
+		double parang0Time_p;
+		casacore::Vector<float> parang_p;
+		double parangTime_p;
 	};
 
 	class PendingChanges {
@@ -1255,17 +1255,17 @@ protected:
 		PendingChanges *
 		clone() const;
 
-		casacore::Bool
+		bool
 		empty() const;
 
 		// yields ownership
-		std::pair<casacore::Bool, FrequencySelections *>
+		std::pair<bool, FrequencySelections *>
 		popFrequencySelections();
 
-		std::pair<casacore::Bool, casacore::Double>
+		std::pair<bool, double>
 		popInterval();
 
-		std::pair<casacore::Bool, casacore::Int>
+		std::pair<bool, int>
 		popNRowBlocking();
 
 		// takes ownership
@@ -1273,19 +1273,19 @@ protected:
 		setFrequencySelections(FrequencySelections *);
 
 		void
-		setInterval(casacore::Double);
+		setInterval(double);
 
 		void
-		setNRowBlocking(casacore::Int);
+		setNRowBlocking(int);
 
 	private:
 
 		enum {Empty = -1};
 
 		FrequencySelections * frequencySelections_p;
-		casacore::Bool frequencySelectionsPending_p;
-		casacore::Double interval_p;
-		casacore::Int nRowBlocking_p;
+		bool frequencySelectionsPending_p;
+		double interval_p;
+		int nRowBlocking_p;
 	};
 
 	typedef casacore::Block <casacore::MeasurementSet> MeasurementSets;
@@ -1312,16 +1312,16 @@ protected:
         // List of Row numbers for each subset of the subchunk with equal channel selector
         std::vector<casacore::RefRows> subchunkEqChanSelRows_p;
         // times for each row in the chunk
-        casacore::Vector<casacore::Double> times_p;
+        casacore::Vector<double> times_p;
         // max timestamp in the chunk
-        casacore::Double timeMax_p;
+        double timeMax_p;
         // min timechunk in the chunk
-        casacore::Double timeMin_p;
+        double timeMin_p;
 
     };
 
 
-    casacore::Bool autoTileCacheSizing_p;
+    bool autoTileCacheSizing_p;
     std::map <VisBufferComponent2, BackWriter *> backWriters_p;
     // general collection of cached values
     mutable Cache cache_p;
@@ -1334,34 +1334,34 @@ protected:
     // The main columns for the current MS
     ViColumns2 columns_p;
     // true if a float data column was found
-    casacore::Bool floatDataFound_p;
+    bool floatDataFound_p;
     // [own] Current frequency selection
     FrequencySelections * frequencySelections_p;
     // object to calculate imaging weight
     VisImagingWeight imwgt_p;
     // cached value of observatory type
-    mutable casacore::Int measurementFrame_p;
+    mutable int measurementFrame_p;
     MeasurementSets measurementSets_p; // [use]
     VisModelDataI * modelDataGenerator_p; // [own]
     // true if more data in this chunk
-    casacore::Bool more_p;
+    bool more_p;
     // array index of current MS
-    casacore::Int msIndex_p;
+    int msIndex_p;
     // true if casacore::MS Iter is a start of first MS
-    casacore::Bool msIterAtOrigin_p;
+    bool msIterAtOrigin_p;
     // casacore::MS Iter that underlies the VI (sweeps in chunks)
     std::shared_ptr<casacore::MSIter> msIter_p;
     // Helper class holding casacore::MS derived values.
     mutable casacore::MSDerivedValues msd_p;
-    casacore::Int nCorrelations_p;
+    int nCorrelations_p;
     // suggested # of rows in a subchunk
-    casacore::Int nRowBlocking_p;
+    int nRowBlocking_p;
     // holds pending changes to VI properties
     std::unique_ptr<PendingChanges> pendingChanges_p;
     mutable std::unique_ptr<PointingDirectionCache>  pointingDirectionCache_p;
     mutable std::unique_ptr<PointingSource>  pointingSource_p;
     // default frequency reporting (not selecting) frame of reference
-    casacore::Int reportingFrame_p;
+    int reportingFrame_p;
     // Subchunk row management object (see above)
     RowBounds rowBounds_p;
     // [own] Info about spectral windows
@@ -1371,20 +1371,20 @@ protected:
     // Number of rows for each distinct array/cube shapes in the current iteration
     casacore::Vector<casacore::rownr_t> nRowsPerShape_p;
     // Number of channels for each distinct array/cube shapes in the current iteration
-    casacore::Vector<casacore::Int> nChannPerShape_p;
+    casacore::Vector<int> nChannPerShape_p;
     // Number of correlations for each distinct array/cube shapes in the current iteration
-    casacore::Vector<casacore::Int> nCorrsPerShape_p;
+    casacore::Vector<int> nCorrsPerShape_p;
     // [own] Allows const access to casacore::MS's subtable columns
     SubtableColumns * subtableColumns_p;
     casacore::MeasRef<casacore::MEpoch> timeFrameOfReference_p;
     std::shared_ptr<std::mutex> tileCacheModMtx_p;
     std::shared_ptr<std::vector<bool> > tileCacheIsSet_p;
-    casacore::Double timeInterval_p;
+    double timeInterval_p;
     VisBufferType vbType;
     // [own] VisBuffer attached to this VI
     VisBuffer2 * vb_p;
     std::shared_ptr<WeightScaling> weightScaling_p;
-    casacore::Bool writable_p;
+    bool writable_p;
     // Determine several metadata uniqueness. For each metadata
     // the valus could be unique in each chunk or subchunk,
     // or in the worst case for each row.

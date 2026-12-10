@@ -56,7 +56,7 @@ inline void fillTable(_Table &table, _Record &record, _Reader const &reader) {
 
   size_t irow = 0;
   record.clear();
-  for (casacore::Bool more_rows = reader(record); more_rows == true;
+  for (bool more_rows = reader(record); more_rows == true;
       more_rows = reader(record)) {
     record.add(table, columns);
     record.fill(irow, columns);
@@ -68,17 +68,17 @@ inline void fillTable(_Table &table, _Record &record, _Reader const &reader) {
 }
 
 template<class _Table, class _Columns, class _Comparer, class _Updater>
-inline casacore::Int updateTable(_Table &mytable, _Columns &mycolumns,
+inline int updateTable(_Table &mytable, _Columns &mycolumns,
     _Comparer const &comparer, _Updater const &updater) {
   POST_START;
 
-  casacore::Int id = -1;
-  if (mycolumns.nrow() >= (casacore::uInt) INT_MAX) {
+  int id = -1;
+  if (mycolumns.nrow() >= (unsigned int) INT_MAX) {
     throw casacore::AipsError("Too much row in table");
   }
-  for (casacore::uInt i = 0; i < mycolumns.nrow(); ++i) {
+  for (unsigned int i = 0; i < mycolumns.nrow(); ++i) {
     if (comparer(mycolumns, i)) {
-      id = (casacore::Int) i;
+      id = (int) i;
     }
   }
   if (id < 0) {
@@ -92,24 +92,24 @@ inline casacore::Int updateTable(_Table &mytable, _Columns &mycolumns,
 }
 
 template<class _Columns, class _Record>
-inline void updateSubtable(_Columns &columns, casacore::uInt irow,
+inline void updateSubtable(_Columns &columns, unsigned int irow,
     _Record const &record) {
   // only update timestamp and interval
-  casacore::Double time_org = columns.time()(irow);
-  casacore::Double interval_org = columns.interval()(irow);
+  double time_org = columns.time()(irow);
+  double interval_org = columns.interval()(irow);
 
-  casacore::Double time_min_org = time_org - interval_org / 2.0;
-  casacore::Double time_max_org = time_org + interval_org / 2.0;
+  double time_min_org = time_org - interval_org / 2.0;
+  double time_max_org = time_org + interval_org / 2.0;
 
-  casacore::Double time_min_in = record.time - record.interval / 2.0;
-  casacore::Double time_max_in = record.time + record.interval / 2.0;
+  double time_min_in = record.time - record.interval / 2.0;
+  double time_max_in = record.time + record.interval / 2.0;
 
-  casacore::Double time_min_new = min(time_min_org, time_min_in);
-  casacore::Double time_max_new = max(time_max_org, time_max_in);
+  double time_min_new = min(time_min_org, time_min_in);
+  double time_max_new = max(time_max_org, time_max_in);
 
   if (time_min_new != time_min_org || time_max_new != time_max_org) {
-    casacore::Double time_new = (time_min_new + time_max_new) / 2.0;
-    casacore::Double interval_new = time_max_new - time_min_new;
+    double time_new = (time_min_new + time_max_new) / 2.0;
+    double interval_new = time_max_new - time_min_new;
     columns.time().put(irow, time_new);
     columns.interval().put(irow, interval_new);
   }
@@ -119,18 +119,18 @@ inline void makeSourceMap(casacore::MSSource const &table, casacore::Record &sou
   POST_START;
 
   casacore::ScalarColumn<casacore::String> name_column(table, "NAME");
-  casacore::ScalarColumn<casacore::Int> id_column(table, "SOURCE_ID");
-  casacore::Vector<casacore::Int> id = id_column.getColumn();
+  casacore::ScalarColumn<int> id_column(table, "SOURCE_ID");
+  casacore::Vector<int> id = id_column.getColumn();
 
   casacore::Sort sorter;
   sorter.sortKey(id.data(), TpInt);
-  casacore::Vector<casacore::uInt> unique_vector;
-  casacore::uInt num_id = sorter.sort(unique_vector, id.nelements(),
+  casacore::Vector<unsigned int> unique_vector;
+  unsigned int num_id = sorter.sort(unique_vector, id.nelements(),
       casacore::Sort::HeapSort | casacore::Sort::NoDuplicates);
-  for (casacore::uInt i = 0; i < num_id; ++i) {
-    casacore::uInt irow = unique_vector[i];
+  for (unsigned int i = 0; i < num_id; ++i) {
+    unsigned int irow = unique_vector[i];
     casacore::String const source_name = name_column(irow);
-    casacore::Int const source_id = id[irow];
+    int const source_id = id[irow];
     source_map.define(source_name, source_id);
   }
 
@@ -218,11 +218,11 @@ void *SingleDishMSFiller<T>::consume(void *arg) {
 //              << record->interval;
 //          PCMContext::locked_print(oss.str(), g_context_p);
 
-        casacore::Bool is_ready = accumulator.queryForGet(record->time);
+        bool is_ready = accumulator.queryForGet(record->time);
         if (is_ready) {
           filler->flush(accumulator);
         }
-        casacore::Bool astatus = accumulator.accumulate(*record);
+        bool astatus = accumulator.accumulate(*record);
         (void) astatus;
 
 //          oss.str("");
@@ -267,7 +267,7 @@ void *SingleDishMSFiller<T>::produce(void *arg) {
     for (size_t irow = 0; irow < nrow; ++irow) {
 
       DataRecord *record = &g_storage_p[storage_index];
-      casacore::Bool status = reader->getData(irow, *record);
+      bool status = reader->getData(irow, *record);
 
 //        oss.str("");
 //        oss << "irow " << irow << " status " << status << std::endl;
@@ -406,7 +406,7 @@ void SingleDishMSFiller<T>::initialize() {
   // frame information
   casacore::MDirection::Types direction_frame = reader_->getDirectionFrame();
   auto mytable = ms_->pointing();
-  casacore::ArrayColumn<casacore::Double> direction_column(mytable, "DIRECTION");
+  casacore::ArrayColumn<double> direction_column(mytable, "DIRECTION");
   casacore::TableRecord &record = direction_column.rwKeywordSet();
   casacore::Record meas_info = record.asRecord("MEASINFO");
   casacore::String ref_string = casacore::MDirection::showType(direction_frame);
@@ -440,7 +440,7 @@ void SingleDishMSFiller<T>::save(std::string const &name) {
 
 #ifdef SINGLEDISHMSFILLER_DEBUG
   casacore::File file(name);
-  casacore::Bool name_exists = file.exists();
+  bool name_exists = file.exists();
   if (name_exists) {
     std::cout << "file successfully created" << std::endl;
   } else {
@@ -693,17 +693,17 @@ void SingleDishMSFiller<T>::fillMain() {
   DataRecord record;
 //    std::cout << "nrow = " << nrow << std::endl;
   for (size_t irow = 0; irow < nrow; ++irow) {
-    casacore::Bool status = reader_->getData(irow, record);
+    bool status = reader_->getData(irow, record);
 //      std::cout << "irow " << irow << " status " << status << std::endl;
 //      std::cout << "   TIME=" << record.time << " INTERVAL=" << record.interval
 //          << std::endl;
 //      std::cout << "status = " << status << std::endl;
     if (status) {
-      casacore::Bool is_ready = accumulator.queryForGet(record.time);
+      bool is_ready = accumulator.queryForGet(record.time);
       if (is_ready) {
         flush(accumulator);
       }
-      casacore::Bool astatus = accumulator.accumulate(record);
+      bool astatus = accumulator.accumulate(record);
       (void) astatus;
 //        std::cout << "astatus = " << astatus << std::endl;
     }
@@ -724,10 +724,10 @@ void SingleDishMSFiller<T>::fillAntenna() {
       [&](AntennaRecord &record) {return reader_->getAntennaRow(record);});
 
   // initialize POINTING table related stuff
-  casacore::uInt nrow = mytable.nrow();
+  unsigned int nrow = mytable.nrow();
   num_pointing_time_.resize(nrow);
-  for (casacore::uInt i = 0; i < nrow; ++i) {
-    pointing_time_[i] = casacore::Vector<casacore::Double>(ARRAY_BLOCK_SIZE, -1.0);
+  for (unsigned int i = 0; i < nrow; ++i) {
+    pointing_time_[i] = casacore::Vector<double>(ARRAY_BLOCK_SIZE, -1.0);
     pointing_time_min_[i] = -1.0;
     pointing_time_max_[i] = 1.0e30;
     num_pointing_time_[i] = 0;
@@ -819,81 +819,81 @@ void SingleDishMSFiller<T>::fillSpectralWindow() {
 }
 
 template<class T>
-casacore::Int SingleDishMSFiller<T>::updatePolarization(casacore::Vector<casacore::Int> const &corr_type,
-    casacore::Int const &num_pol) {
-  casacore::uInt num_corr = corr_type.size();
-  if (num_pol < 1 || num_corr != (uInt) num_pol) {
+int SingleDishMSFiller<T>::updatePolarization(casacore::Vector<int> const &corr_type,
+    int const &num_pol) {
+  unsigned int num_corr = corr_type.size();
+  if (num_pol < 1 || num_corr != (unsigned int) num_pol) {
     throw casacore::AipsError("Internal inconsistency in number of correlations");
   }
   casacore::MSPolarization &mytable = ms_->polarization();
   //casacore::MSPolarizationColumns mycolumns(mytable);
-  casacore::Matrix<casacore::Int> const corr_product(2, num_pol, 0);
-  auto comparer = [&](casacore::MSPolarizationColumns const &columns, casacore::uInt i) {
-    casacore::Bool match = allEQ(columns.corrType()(i), corr_type);
+  casacore::Matrix<int> const corr_product(2, num_pol, 0);
+  auto comparer = [&](casacore::MSPolarizationColumns const &columns, unsigned int i) {
+    bool match = allEQ(columns.corrType()(i), corr_type);
     return match;
   };
-  auto updater = [&](casacore::MSPolarizationColumns &columns, casacore::uInt i) {
+  auto updater = [&](casacore::MSPolarizationColumns &columns, unsigned int i) {
     columns.numCorr().put(i, num_pol);
     columns.corrType().put(i, corr_type);
     columns.corrProduct().put(i, corr_product);
   };
-  casacore::Int polarization_id = ::updateTable(mytable, *(polarization_columns_.get()),
+  int polarization_id = ::updateTable(mytable, *(polarization_columns_.get()),
       comparer, updater);
   return polarization_id;
 }
 
 template<class T>
-Int SingleDishMSFiller<T>::updateDataDescription(casacore::Int const &polarization_id,
-    casacore::Int const &spw_id) {
+int SingleDishMSFiller<T>::updateDataDescription(int const &polarization_id,
+    int const &spw_id) {
   if (polarization_id < 0 || spw_id < 0) {
     throw casacore::AipsError("Invalid ids for DATA_DESCRIPTION");
   }
   casacore::MSDataDescription &mytable = ms_->dataDescription();
   //casacore::MSDataDescColumns mycolumns(mytable);
-  auto comparer = [&](casacore::MSDataDescColumns const &columns, casacore::uInt i) {
-    casacore::Bool match = (columns.polarizationId()(i) == polarization_id)
+  auto comparer = [&](casacore::MSDataDescColumns const &columns, unsigned int i) {
+    bool match = (columns.polarizationId()(i) == polarization_id)
     && (columns.spectralWindowId()(i) == spw_id);
     return match;
   };
-  auto updater = [&](casacore::MSDataDescColumns &columns, casacore::uInt i) {
+  auto updater = [&](casacore::MSDataDescColumns &columns, unsigned int i) {
     columns.polarizationId().put(i, polarization_id);
     columns.spectralWindowId().put(i, spw_id);
   };
-  casacore::Int data_desc_id = ::updateTable(mytable, *(data_description_columns_.get()),
+  int data_desc_id = ::updateTable(mytable, *(data_description_columns_.get()),
       comparer, updater);
 
   return data_desc_id;
 }
 
 template<class T>
-Int SingleDishMSFiller<T>::updateState(casacore::Int const &subscan,
+int SingleDishMSFiller<T>::updateState(int const &subscan,
     casacore::String const &obs_mode) {
   casacore::MSState &mytable = ms_->state();
   static casacore::Regex const regex("^OBSERVE_TARGET#ON_SOURCE");
   //static std::vector<casacore::Int> subscan_list;
   auto comparer =
-      [&](casacore::MSStateColumns &columns, casacore::uInt i) {
-        casacore::Bool match = (subscan == subscan_list_[i]) && (obs_mode == columns.obsMode()(i));
+      [&](casacore::MSStateColumns &columns, unsigned int i) {
+        bool match = (subscan == subscan_list_[i]) && (obs_mode == columns.obsMode()(i));
         return match;
       };
-  auto updater = [&](casacore::MSStateColumns &columns, casacore::uInt i) {
+  auto updater = [&](casacore::MSStateColumns &columns, unsigned int i) {
     columns.subScan().put(i, subscan);
     columns.obsMode().put(i, obs_mode);
-    casacore::Bool is_signal = casacore::RegexMatches(obs_mode, regex);
+    bool is_signal = casacore::RegexMatches(obs_mode, regex);
     columns.sig().put(i, is_signal);
     columns.ref().put(i, !is_signal);
 
     subscan_list_.push_back(subscan);
   };
-  casacore::Int state_id = ::updateTable(mytable, *(state_columns_.get()), comparer,
+  int state_id = ::updateTable(mytable, *(state_columns_.get()), comparer,
       updater);
   return state_id;
 }
 
 template<class T>
-Int SingleDishMSFiller<T>::updateFeed(casacore::Int const &feed_id, casacore::Int const &spw_id,
+int SingleDishMSFiller<T>::updateFeed(int const &feed_id, int const &spw_id,
     casacore::String const &pol_type) {
-  constexpr casacore::Int num_receptors = 2;
+  constexpr int num_receptors = 2;
   static casacore::String const linear_type_arr[2] = { "X", "Y" };
   static casacore::Vector<casacore::String> linear_type(linear_type_arr, 2, SHARE);
   static casacore::String const circular_type_arr[2] = { "R", "L" };
@@ -912,17 +912,17 @@ Int SingleDishMSFiller<T>::updateFeed(casacore::Int const &feed_id, casacore::In
 
   casacore::String polarization_type_arr[2] = { "X", "Y" };
   casacore::Vector<casacore::String> polarization_type_storage(polarization_type_arr, 2, SHARE);
-  casacore::Matrix<casacore::Double> const beam_offset(2, num_receptors, 0.0);
-  casacore::Vector<casacore::Double> const receptor_angle(num_receptors, 0.0);
-  casacore::Vector<casacore::Double> const position(3, 0.0);
-  auto comparer = [&](casacore::MSFeedColumns &columns, casacore::uInt i) {
+  casacore::Matrix<double> const beam_offset(2, num_receptors, 0.0);
+  casacore::Vector<double> const receptor_angle(num_receptors, 0.0);
+  casacore::Vector<double> const position(3, 0.0);
+  auto comparer = [&](casacore::MSFeedColumns &columns, unsigned int i) {
     casacore::Vector<casacore::String> *current_polarization_type = polarization_type_pool_[i];
-    casacore::Bool match = allEQ(*polarization_type, *current_polarization_type) &&
+    bool match = allEQ(*polarization_type, *current_polarization_type) &&
     (feed_id == columns.feedId()(i)) &&
     (spw_id == columns.spectralWindowId()(i));
     return match;
   };
-  auto updater = [&](casacore::MSFeedColumns &columns, casacore::uInt i) {
+  auto updater = [&](casacore::MSFeedColumns &columns, unsigned int i) {
     // TODO: 2016/01/26 TN
     // Here I regard "multi-beam receiver" as multi-feed, single-beam receivers
     // in casacore::MS v2 notation. So, BEAM_ID is always 0 and FEED_ID is beam identifier
@@ -939,7 +939,7 @@ Int SingleDishMSFiller<T>::updateFeed(casacore::Int const &feed_id, casacore::In
 
       polarization_type_pool_.push_back(polarization_type);
     };
-  casacore::Int feed_row = ::updateTable(ms_->feed(), *(feed_columns_.get()), comparer,
+  int feed_row = ::updateTable(ms_->feed(), *(feed_columns_.get()), comparer,
       updater);
 
   // reference feed
@@ -951,9 +951,9 @@ Int SingleDishMSFiller<T>::updateFeed(casacore::Int const &feed_id, casacore::In
 }
 
 template<class T>
-Int SingleDishMSFiller<T>::updatePointing(casacore::Int const &antenna_id,
-    casacore::Int const &feed_id, casacore::Double const &time, casacore::Double const &interval,
-    casacore::Matrix<casacore::Double> const &direction) {
+int SingleDishMSFiller<T>::updatePointing(int const &antenna_id,
+    int const &feed_id, double const &time, double const &interval,
+    casacore::Matrix<double> const &direction) {
   POST_START;
 
   if (reference_feed_ != feed_id) {
@@ -961,12 +961,12 @@ Int SingleDishMSFiller<T>::updatePointing(casacore::Int const &antenna_id,
   }
 
   auto &mytable = ms_->pointing();
-  casacore::uInt nrow = mytable.nrow();
+  unsigned int nrow = mytable.nrow();
 
-  casacore::uInt *n = &num_pointing_time_[antenna_id];
-  casacore::Double *time_max = &pointing_time_max_[antenna_id];
-  casacore::Double *time_min = &pointing_time_min_[antenna_id];
-  casacore::Vector<casacore::Double> *time_list = &pointing_time_[antenna_id];
+  unsigned int *n = &num_pointing_time_[antenna_id];
+  double *time_max = &pointing_time_max_[antenna_id];
+  double *time_min = &pointing_time_min_[antenna_id];
+  casacore::Vector<double> *time_list = &pointing_time_[antenna_id];
 
   auto addPointingRow =
       [&]() {
@@ -979,11 +979,11 @@ Int SingleDishMSFiller<T>::updatePointing(casacore::Int const &antenna_id,
           pointing_columns_->direction().put(nrow, direction(casacore::IPosition(2,0,0), casacore::IPosition(2,1,0)));
         } else {
           pointing_columns_->direction().put(nrow, direction);
-          casacore::Int num_poly = direction.shape()[1] - 1;
+          int num_poly = direction.shape()[1] - 1;
           pointing_columns_->numPoly().put(nrow, num_poly);
         }
         // add timestamp to the list
-        casacore::uInt nelem = time_list->nelements();
+        unsigned int nelem = time_list->nelements();
         if (nelem <= *n) {
           time_list->resize(nelem + ARRAY_BLOCK_SIZE, true);
         }
@@ -1012,8 +1012,8 @@ Int SingleDishMSFiller<T>::updatePointing(casacore::Int const &antenna_id,
 }
 
 template<class T>
-void SingleDishMSFiller<T>::updateWeather(casacore::Int const &antenna_id,
-    casacore::Double const &time, casacore::Double const &interval,
+void SingleDishMSFiller<T>::updateWeather(int const &antenna_id,
+    double const &time, double const &interval,
     MSDataRecord const &data_record) {
   WeatherRecord record;
   record.clear();
@@ -1029,7 +1029,7 @@ void SingleDishMSFiller<T>::updateWeather(casacore::Int const &antenna_id,
   auto pos = std::find(weather_list_.begin(), weather_list_.end(), record);
   if (pos == weather_list_.end()) {
     weather_list_.push_back(record);
-    casacore::uInt irow = mytable.nrow();
+    unsigned int irow = mytable.nrow();
     mytable.addRow(1, true);
     record.fill(irow, *(weather_columns_.get()));
   } else {
@@ -1039,15 +1039,15 @@ void SingleDishMSFiller<T>::updateWeather(casacore::Int const &antenna_id,
 }
 
 template<class T>
-void SingleDishMSFiller<T>::updateWeather(casacore::MSWeatherColumns &columns, casacore::uInt irow,
+void SingleDishMSFiller<T>::updateWeather(casacore::MSWeatherColumns &columns, unsigned int irow,
     WeatherRecord const &record) {
   ::updateSubtable(columns, irow, record);
 }
 
 template<class T>
-void SingleDishMSFiller<T>::updateSysCal(casacore::Int const &antenna_id,
-    casacore::Int const &feed_id, casacore::Int const &spw_id, casacore::Double const &time,
-    casacore::Double const &interval, MSDataRecord const &data_record) {
+void SingleDishMSFiller<T>::updateSysCal(int const &antenna_id,
+    int const &feed_id, int const &spw_id, double const &time,
+    double const &interval, MSDataRecord const &data_record) {
   POST_START;
 
   SysCalRecord record;
@@ -1059,7 +1059,7 @@ void SingleDishMSFiller<T>::updateSysCal(casacore::Int const &antenna_id,
   record.interval = interval;
 
   //casacore::Bool tcal_empty = false;
-  casacore::Bool tsys_empty = false;
+  bool tsys_empty = false;
 
   if (data_record.tcal.empty() || allEQ(data_record.tcal, 1.0f)
       || allEQ(data_record.tcal, 0.0f)) {
@@ -1069,7 +1069,7 @@ void SingleDishMSFiller<T>::updateSysCal(casacore::Int const &antenna_id,
     if (data_record.float_data.shape() == data_record.tcal.shape()) {
       record.tcal_spectrum.assign(data_record.tcal);
     } else {
-      casacore::Matrix<casacore::Float> tcal = data_record.tcal;
+      casacore::Matrix<float> tcal = data_record.tcal;
       if (!tcal.empty()) {
         record.tcal.assign(tcal.column(0));
       }
@@ -1082,7 +1082,7 @@ void SingleDishMSFiller<T>::updateSysCal(casacore::Int const &antenna_id,
     if (data_record.float_data.shape() == data_record.tsys.shape()) {
       record.tsys_spectrum.assign(data_record.tsys);
     } else {
-      casacore::Matrix<casacore::Float> tsys = data_record.tsys;
+      casacore::Matrix<float> tsys = data_record.tsys;
       if (!tsys.empty()) {
         record.tsys.assign(tsys.column(0));
       }
@@ -1098,7 +1098,7 @@ void SingleDishMSFiller<T>::updateSysCal(casacore::Int const &antenna_id,
   auto &mytable = ms_->sysCal();
   auto pos = std::find(syscal_list_.begin(), syscal_list_.end(), record);
   if (pos == syscal_list_.end()) {
-    casacore::uInt irow = mytable.nrow();
+    unsigned int irow = mytable.nrow();
     mytable.addRow(1, true);
     record.fill(irow, *(syscal_columns_.get()));
     syscal_list_.push_back(SysCalTableRecord(ms_.get(), irow, record));
@@ -1111,23 +1111,23 @@ void SingleDishMSFiller<T>::updateSysCal(casacore::Int const &antenna_id,
 }
 
 template<class T>
-void SingleDishMSFiller<T>::updateSysCal(casacore::MSSysCalColumns &columns, casacore::uInt irow,
+void SingleDishMSFiller<T>::updateSysCal(casacore::MSSysCalColumns &columns, unsigned int irow,
     SysCalRecord const &record) {
   ::updateSubtable(columns, irow, record);
 }
 
 template<class T>
-void SingleDishMSFiller<T>::updateMain(casacore::Int const &antenna_id, casacore::Int field_id,
-    casacore::Int feedId, casacore::Int dataDescriptionId, casacore::Int stateId, casacore::Int const &scan_number,
-    casacore::Double const &time, MSDataRecord const &dataRecord) {
+void SingleDishMSFiller<T>::updateMain(int const &antenna_id, int field_id,
+    int feedId, int dataDescriptionId, int stateId, int const &scan_number,
+    double const &time, MSDataRecord const &dataRecord) {
   POST_START;
 
   // constant stuff
-  static casacore::Vector<casacore::Double> const uvw(3, 0.0);
-  static casacore::Array<casacore::Bool> const flagCategory(casacore::IPosition(3, 0, 0, 0));
+  static casacore::Vector<double> const uvw(3, 0.0);
+  static casacore::Array<bool> const flagCategory(casacore::IPosition(3, 0, 0, 0));
 
   // target row id
-  casacore::uInt irow = ms_->nrow();
+  unsigned int irow = ms_->nrow();
 
   // add new row
   //ms_->addRow(1, true);
@@ -1145,12 +1145,12 @@ void SingleDishMSFiller<T>::updateMain(casacore::Int const &antenna_id, casacore
   ms_columns_->scanNumber().put(irow, scan_number);
   ms_columns_->time().put(irow, time);
   ms_columns_->timeCentroid().put(irow, time);
-  casacore::Double const &interval = dataRecord.interval;
+  double const &interval = dataRecord.interval;
   ms_columns_->interval().put(irow, interval);
   ms_columns_->exposure().put(irow, interval);
 
   if (is_float_) {
-    casacore::Matrix<casacore::Float> floatData;
+    casacore::Matrix<float> floatData;
     if (dataRecord.isFloat()) {
       floatData.reference(dataRecord.float_data);
     } else {
@@ -1162,7 +1162,7 @@ void SingleDishMSFiller<T>::updateMain(casacore::Int const &antenna_id, casacore
     if (dataRecord.isFloat()) {
       data.assign(
           makeComplex(dataRecord.float_data,
-              casacore::Matrix<casacore::Float>(dataRecord.float_data.shape(), 0.0f)));
+              casacore::Matrix<float>(dataRecord.float_data.shape(), 0.0f)));
     } else {
       data.reference(dataRecord.complex_data);
     }
@@ -1189,26 +1189,26 @@ void SingleDishMSFiller<T>::flush(DataAccumulator &accumulator) {
   }
 
   for (size_t ichunk = 0; ichunk < nchunk; ++ichunk) {
-    casacore::Bool status = accumulator.get(ichunk, record_);
+    bool status = accumulator.get(ichunk, record_);
 //      std::cout << "accumulator status = " << std::endl;
     if (status) {
-      casacore::Double time = record_.time;
-      casacore::Int antenna_id = record_.antenna_id;
-      casacore::Int spw_id = record_.spw_id;
-      casacore::Int feed_id = record_.feed_id;
-      casacore::Int field_id = record_.field_id;
-      casacore::Int scan = record_.scan;
-      casacore::Int subscan = record_.subscan;
+      double time = record_.time;
+      int antenna_id = record_.antenna_id;
+      int spw_id = record_.spw_id;
+      int feed_id = record_.feed_id;
+      int field_id = record_.field_id;
+      int scan = record_.scan;
+      int subscan = record_.subscan;
       casacore::String pol_type = record_.pol_type;
       casacore::String obs_mode = record_.intent;
-      casacore::Int num_pol = record_.num_pol;
-      casacore::Vector<casacore::Int> &corr_type = record_.corr_type;
-      casacore::Int polarization_id = updatePolarization(corr_type, num_pol);
+      int num_pol = record_.num_pol;
+      casacore::Vector<int> &corr_type = record_.corr_type;
+      int polarization_id = updatePolarization(corr_type, num_pol);
       updateFeed(feed_id, spw_id, pol_type);
-      casacore::Int data_desc_id = updateDataDescription(polarization_id, spw_id);
-      casacore::Int state_id = updateState(subscan, obs_mode);
-      casacore::Matrix<casacore::Double> &direction = record_.direction;
-      casacore::Double interval = record_.interval;
+      int data_desc_id = updateDataDescription(polarization_id, spw_id);
+      int state_id = updateState(subscan, obs_mode);
+      casacore::Matrix<double> &direction = record_.direction;
+      double interval = record_.interval;
 
       // updatePointing must be called after updateFeed
       updatePointing(antenna_id, feed_id, time, interval, direction);
@@ -1239,32 +1239,32 @@ void SingleDishMSFiller<T>::sortPointing() {
 
   auto mytable = ms_->pointing();
   casacore::MSPointingColumns mycolumns(mytable);
-  casacore::uInt nrow = mytable.nrow();
-  casacore::Vector<casacore::Int> antenna_id_list = mycolumns.antennaId().getColumn();
-  casacore::Vector<casacore::Double> time_list = mycolumns.time().getColumn();
+  unsigned int nrow = mytable.nrow();
+  casacore::Vector<int> antenna_id_list = mycolumns.antennaId().getColumn();
+  casacore::Vector<double> time_list = mycolumns.time().getColumn();
   casacore::Sort sorter;
   sorter.sortKey(antenna_id_list.data(), TpInt);
   sorter.sortKey(time_list.data(), TpDouble);
-  casacore::Vector<casacore::uInt> index_vector;
+  casacore::Vector<unsigned int> index_vector;
   sorter.sort(index_vector, nrow);
 
-  size_t storage_size = nrow * 2 * sizeof(casacore::Double);
+  size_t storage_size = nrow * 2 * sizeof(double);
   std::unique_ptr<void, sdfiller::Deleter> storage(malloc(storage_size));
 
   // sort TIME
   {
-    casacore::Vector<casacore::Double> sorted(casacore::IPosition(1, nrow),
-        reinterpret_cast<casacore::Double *>(storage.get()), SHARE);
-    for (casacore::uInt i = 0; i < nrow; ++i) {
+    casacore::Vector<double> sorted(casacore::IPosition(1, nrow),
+        reinterpret_cast<double *>(storage.get()), SHARE);
+    for (unsigned int i = 0; i < nrow; ++i) {
       sorted[i] = time_list[index_vector[i]];
     }
     mycolumns.time().putColumn(sorted);
   }
   // sort ANTENNA_ID
   {
-    casacore::Vector<casacore::Int> sorted(casacore::IPosition(1, nrow),
-        reinterpret_cast<casacore::Int *>(storage.get()), SHARE);
-    for (casacore::uInt i = 0; i < nrow; ++i) {
+    casacore::Vector<int> sorted(casacore::IPosition(1, nrow),
+        reinterpret_cast<int *>(storage.get()), SHARE);
+    for (unsigned int i = 0; i < nrow; ++i) {
       sorted[i] = antenna_id_list[index_vector[i]];
     }
     mycolumns.antennaId().putColumn(sorted);
@@ -1272,11 +1272,11 @@ void SingleDishMSFiller<T>::sortPointing() {
 
   // sort NUM_POLY
   {
-    casacore::Vector<casacore::Int> num_poly_list(antenna_id_list);
+    casacore::Vector<int> num_poly_list(antenna_id_list);
     mycolumns.numPoly().getColumn(num_poly_list);
-    casacore::Vector<casacore::Int> sorted(casacore::IPosition(1, nrow),
-        reinterpret_cast<casacore::Int *>(storage.get()), SHARE);
-    for (casacore::uInt i = 0; i < nrow; ++i) {
+    casacore::Vector<int> sorted(casacore::IPosition(1, nrow),
+        reinterpret_cast<int *>(storage.get()), SHARE);
+    for (unsigned int i = 0; i < nrow; ++i) {
       sorted[i] = antenna_id_list[index_vector[i]];
     }
     mycolumns.numPoly().putColumn(sorted);
@@ -1284,19 +1284,19 @@ void SingleDishMSFiller<T>::sortPointing() {
 
   // sort DIRECTION
   {
-    std::map<casacore::uInt, casacore::Matrix<casacore::Double> > direction;
-    for (casacore::uInt i = 0; i < nrow; ++i) {
+    std::map<unsigned int, casacore::Matrix<double> > direction;
+    for (unsigned int i = 0; i < nrow; ++i) {
       direction[i] = mycolumns.direction()(i);
     }
-    for (casacore::uInt i = 0; i < nrow; ++i) {
+    for (unsigned int i = 0; i < nrow; ++i) {
       mycolumns.direction().put(i, direction[index_vector[i]]);
     }
   }
 
   // sort INTERVAL
   {
-    casacore::Vector<casacore::Double> interval_list = mycolumns.interval().getColumn();
-    for (casacore::uInt i = 0; i < nrow; ++i) {
+    casacore::Vector<double> interval_list = mycolumns.interval().getColumn();
+    for (unsigned int i = 0; i < nrow; ++i) {
       mycolumns.interval().put(i, interval_list[index_vector[i]]);
     }
   }

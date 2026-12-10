@@ -69,13 +69,13 @@ void PI_TVI::setupInterpolator(){
 		auto nAnts = ms.antenna().nrow();
 
 		// Selected, data-taking antennas
-		Vector<Bool> isSelected(nAnts);
+		Vector<bool> isSelected(nAnts);
 		MSColumns msCols(ms);
 		cout << "Extracting active antennas ..." << endl;
 		for (auto antId : msCols.antenna1().getColumn()) isSelected[antId] = true;
 		for (auto antId : msCols.antenna2().getColumn()) isSelected[antId] = true;
-		std::set<Int> selectedAntIds;
-		for (uInt antId=0; antId<nAnts; antId++){
+		std::set<int> selectedAntIds;
+		for (unsigned int antId=0; antId<nAnts; antId++){
 			if (isSelected[antId]) selectedAntIds.insert(antId);
 		}
 
@@ -97,11 +97,11 @@ void PI_TVI::setupInterpolator(){
 		auto distinctPointings = ms.pointing()(keys.rowNumbers());
 
 		// Pointings per antenna
-		auto distinctPointingsAntIds = ScalarColumn<Int>(distinctPointings,"ANTENNA_ID").getColumn();
-		Vector<uInt> antsPointingsCount(nAnts,0);
+		auto distinctPointingsAntIds = ScalarColumn<int>(distinctPointings,"ANTENNA_ID").getColumn();
+		Vector<unsigned int> antsPointingsCount(nAnts,0);
 		for ( auto antId : distinctPointingsAntIds ) ++antsPointingsCount[antId];
-		Vector<Bool> hasPointings(nAnts,false);
-		for (uInt antId=0; antId<nAnts; antId++){
+		Vector<bool> hasPointings(nAnts,false);
+		for (unsigned int antId=0; antId<nAnts; antId++){
 			if (antsPointingsCount[antId] >0) hasPointings[antId] = true;
 		}
 
@@ -109,18 +109,18 @@ void PI_TVI::setupInterpolator(){
 		//	cout << "ant: " << antId << " pointings: " << antsPointingsCount[antId] << endl;
 
 		// Extract pointings data from distinctPointings table
-		using PointingTimes = Vector<Double>;
-		using PointingDir   = Vector<Double>;
+		using PointingTimes = Vector<double>;
+		using PointingDir   = Vector<double>;
 		using PointingDirs  = Vector<PointingDir>;
 		Vector<PointingTimes> antsPointingTimes(nAnts);
 		Vector<PointingDirs> antsPointingDirs(nAnts);
 
-		auto distinctPointingTimes = ScalarColumn<Double>(distinctPointings,"TIME").getColumn();
+		auto distinctPointingTimes = ScalarColumn<double>(distinctPointings,"TIME").getColumn();
 		ArrayMeasColumn<MDirection> distinctPointingDirsArray(distinctPointings,"DIRECTION");
 		const auto & dirArray = distinctPointingDirsArray;
 
-		uInt antStartRow = 0; // In distinct pointings table
-		for ( uInt antId=0; antId<nAnts; antId++ ) {
+		unsigned int antStartRow = 0; // In distinct pointings table
+		for ( unsigned int antId=0; antId<nAnts; antId++ ) {
 			if ( not isSelected[antId] or not hasPointings[antId] ) continue;
 			// Time
 			auto antPointingsCount = antsPointingsCount[antId];
@@ -128,7 +128,7 @@ void PI_TVI::setupInterpolator(){
 			// Direction
 			auto & antPointingDirs = antsPointingDirs[antId];
 			antPointingDirs.resize(antPointingsCount);
-			for ( uInt pIndex = 0 ; pIndex < antPointingsCount ; pIndex++ ){
+			for ( unsigned int pIndex = 0 ; pIndex < antPointingsCount ; pIndex++ ){
 				auto pointingRow = antStartRow + pIndex;
 				auto rowDirArray = dirArray(pointingRow);
 				auto rowDirection = rowDirArray.begin()->getAngle().getValue();
@@ -247,7 +247,7 @@ void PI_Interp::setData(const Vector<PointingTimes> &antsTimes,
 
 	// Count pointings per antenna
 	auto nAnt = antsTimes.nelements();
-	Vector<uInt> pointingsCount(nAnt,0);
+	Vector<unsigned int> pointingsCount(nAnt,0);
 	for (decltype(nAnt) antId = 0; antId < nAnt; antId++) {
 		pointingsCount[antId] = antsTimes[antId].nelements();
 	}
@@ -282,7 +282,7 @@ void PI_Interp::setData(const Vector<PointingTimes> &antsTimes,
 		// Resize private member: antsSplinesCoeffs_: continued
 		///for (uInt j = 0; j < splineCoeff(i).nelements(); ++j) {
 		auto & antSplinesCoeffs = antsSplinesCoeffs_[antId];
-		for (uInt s = 0; s < antSplineSegments; ++s){
+		for (unsigned int s = 0; s < antSplineSegments; ++s){
 			// splineCoeff(i)(j).resize(2);
 			antSplinesCoeffs[s].resize(2);
 			// splineCoeff(i)(j)(0).resize(4); // x
@@ -330,12 +330,12 @@ void PI_Interp::clear(){
 void PI_Interp::computeSplineCoeffs(const PointingTimes& time,
                                         const PointingDirs& dir,
 										SplineCoeffs& coeff) {
-	Vector<Double> h, vx, vy;
-	Vector<Double> a;
-	Vector<Double> c;
-	Vector<Double> alpha, beta, gamma;
-	Vector<Double> wx, wy;
-	Vector<Double> ux, uy;
+	Vector<double> h, vx, vy;
+	Vector<double> a;
+	Vector<double> c;
+	Vector<double> alpha, beta, gamma;
+	Vector<double> wx, wy;
+	Vector<double> ux, uy;
 
 	const auto num_data = time.nelements();
 	h.resize(num_data-1);
@@ -352,7 +352,7 @@ void PI_Interp::computeSplineCoeffs(const PointingTimes& time,
 	uy.resize(num_data);
 
 	h[0] = time[1] - time[0];
-	for (uInt i = 1; i < num_data-1; ++i) {
+	for (unsigned int i = 1; i < num_data-1; ++i) {
 		h[i] = time[i+1] - time[i];
 		vx[i] = 6.0*((dir[i+1][0]-dir[i][0])/h[i] - (dir[i][0]-dir[i-1][0])/h[i-1]);
 		vy[i] = 6.0*((dir[i+1][1]-dir[i][1])/h[i] - (dir[i][1]-dir[i-1][1])/h[i-1]);
@@ -361,11 +361,11 @@ void PI_Interp::computeSplineCoeffs(const PointingTimes& time,
 		gamma[i] = c[i];
 	}
 	alpha[2] = c[1]/a[1];
-	for (uInt i = 3; i < num_data-1; ++i) {
+	for (unsigned int i = 3; i < num_data-1; ++i) {
 		alpha[i] = c[i-1]/(a[i-1] - alpha[i-1]*c[i-2]);
 	}
 	beta[1] = a[1];
-	for (uInt i = 2; i < num_data-2; ++i) {
+	for (unsigned int i = 2; i < num_data-2; ++i) {
 		beta[i] = c[i]/alpha[i+1];
 	}
 	beta[num_data-2] = a[num_data-2] - alpha[num_data-2] * c[num_data-3];
@@ -373,20 +373,20 @@ void PI_Interp::computeSplineCoeffs(const PointingTimes& time,
 	wx[1] = vx[1];
 	wy[0] = 0.0;
 	wy[1] = vy[1];
-	for (uInt i = 2; i < num_data-1; ++i) {
+	for (unsigned int i = 2; i < num_data-1; ++i) {
 		wx[i] = vx[i] - alpha[i]*wx[i-1];
 		wy[i] = vy[i] - alpha[i]*wy[i-1];
 	}
 	ux[num_data-1] = 0.0;
 	uy[num_data-1] = 0.0;
-	for (uInt i = num_data-2; i >= 1; --i) {
+	for (unsigned int i = num_data-2; i >= 1; --i) {
 		ux[i] = (wx[i] - gamma[i]*ux[i+1])/beta[i];
 		uy[i] = (wy[i] - gamma[i]*uy[i+1])/beta[i];
 	}
 	ux[0] = 0.0;
 	uy[0] = 0.0;
 
-	for (uInt i = 0; i < num_data-1; ++i) {
+	for (unsigned int i = 0; i < num_data-1; ++i) {
 		coeff[i][0][0] = dir[i][0];
 		coeff[i][1][0] = dir[i][1];
 		const auto dt = time[i+1]-time[i];
@@ -400,7 +400,7 @@ void PI_Interp::computeSplineCoeffs(const PointingTimes& time,
 }
 
 
-Vector<Double> PI_Interp::pointingDir(int antId, double timeStamp) const {
+Vector<double> PI_Interp::pointingDir(int antId, double timeStamp) const {
 //const MSPointingColumns& mspc,
 //const Double& time,
 //const Int& index,
@@ -408,7 +408,7 @@ Vector<Double> PI_Interp::pointingDir(int antId, double timeStamp) const {
 
 
 	if ( not isInterpolated_[antId] ) {
-		Vector<Double> pole(2,0.0);
+		Vector<double> pole(2,0.0);
 		return pole;
 	}
 	// Search the segment to which the timestamp belongs
@@ -416,11 +416,11 @@ Vector<Double> PI_Interp::pointingDir(int antId, double timeStamp) const {
 
 	//Int lastIndex = timePointing(antid).nelements() - 1;
 	auto antPointingsCount = antsTimes_[antId].nelements();
-	Int lastIndex = antPointingsCount - 1;
+	int lastIndex = antPointingsCount - 1;
 
-	Int aindex = lastIndex;
+	int aindex = lastIndex;
 	//for (uInt i = 0; i < timePointing(antId).nelements(); ++i) {
-	for (uInt i = 0; i < antPointingsCount; ++i) {
+	for (unsigned int i = 0; i < antPointingsCount; ++i) {
 		if (timeStamp < antsTimes_[antId][i]) {
 			aindex = i-1;
 			break;
@@ -433,10 +433,10 @@ Vector<Double> PI_Interp::pointingDir(int antId, double timeStamp) const {
 	//auto const &coeff = splineCoeff(antid)(aindex);
 	const auto & coeff = antsSplinesCoeffs_[antId][aindex];
 	// Double dt = time - timePointing(antid)(aindex);
-	Double dt = interp_ == InterpMethod::NEAREST ? 0.0 :
+	double dt = interp_ == InterpMethod::NEAREST ? 0.0 :
 				timeStamp - antsTimes_[antId][aindex];
 
-	Vector<Double> newdir(2);
+	Vector<double> newdir(2);
 	//newdir(0) = coeff(0)(0) + coeff(0)(1)*dt + coeff(0)(2)*dt*dt + coeff(0)(3)*dt*dt*dt;
 	//newdir(1) = coeff(1)(0) + coeff(1)(1)*dt + coeff(1)(2)*dt*dt + coeff(1)(3)*dt*dt*dt;
 	newdir(0) = coeff(0)(0) + dt*(coeff(0)(1) + dt*(coeff(0)(2) + dt*coeff(0)(3)));
@@ -471,8 +471,8 @@ PI_Vi2Factory::PointingInterpolationVi2Factory(Record const &configuration,
 PI_Vi2Factory::PointingInterpolationVi2Factory(const Record & /*configuration*/,
 		const MeasurementSet *ms,
 		const SortColumns &sortColumns,
-		Double timeInterval,
-		Bool isWritable) :
+		double timeInterval,
+		bool isWritable) :
 		inputVII_p(nullptr) {
 
 	inputVII_p = new VisibilityIteratorImpl2(

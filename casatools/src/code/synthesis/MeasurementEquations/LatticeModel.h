@@ -105,24 +105,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // </todo>
 
 class LatticeModel
-  :public LinearModel<casacore::Lattice<casacore::Float> > {
+  :public LinearModel<casacore::Lattice<float> > {
 public:
 
-  LatticeModel(casacore::Lattice<casacore::Float>& mod);
+  LatticeModel(casacore::Lattice<float>& mod);
 
   // The destructor does nothing.
   virtual ~LatticeModel();
 
   // returns a reference to the model
-  virtual const casacore::Lattice<casacore::Float> & getModel() const { return *itsModelPtr;}
+  virtual const casacore::Lattice<float> & getModel() const { return *itsModelPtr;}
 
   // Change the underlying Model to to the one specified. Reference semantics
   // are used so that no data is copied.
-  virtual void setModel(const casacore::Lattice<casacore::Float> & model) { itsModelPtr = model.clone(); }
+  virtual void setModel(const casacore::Lattice<float> & model) { itsModelPtr = model.clone(); }
 
 private:
 
-    casacore::Lattice<casacore::Float> * itsModelPtr;
+    casacore::Lattice<float> * itsModelPtr;
 };
 
 

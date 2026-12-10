@@ -4105,13 +4105,13 @@ namespace casac {
                 tableDesc.rwKeywordSet().define("VS_DATE", creationDate);
                 tableDesc.rwKeywordSet().define("VS_VERSION", "0001.0001");
                 tableDesc.rwKeywordSet().define("VS_TYPE", "Table of comet/planetary positions");
-                tableDesc.rwKeywordSet().define("MJD0", casacore::Double(mjd0));
+                tableDesc.rwKeywordSet().define("MJD0", double(mjd0));
                           // Actually this value is temporary, it'll be updated when the table will be populated.
-                tableDesc.rwKeywordSet().define("dMJD", casacore::Double(dmjd));
+                tableDesc.rwKeywordSet().define("dMJD", double(dmjd));
                 tableDesc.rwKeywordSet().define("NAME", fieldName);
-                tableDesc.rwKeywordSet().define("GeoLong", casacore::Double(geoLong));
-                tableDesc.rwKeywordSet().define("GeoLat", casacore::Double(geoLat));
-                tableDesc.rwKeywordSet().define("GeoDist", casacore::Double(geoDist));
+                tableDesc.rwKeywordSet().define("GeoLong", double(geoLong));
+                tableDesc.rwKeywordSet().define("GeoLat", double(geoLat));
+                tableDesc.rwKeywordSet().define("GeoDist", double(geoDist));
                 if (geoDist == 0.0) 
                     tableDesc.rwKeywordSet().define("obsloc", "GEOCENTRIC");
                 else
@@ -4120,31 +4120,31 @@ namespace casac {
                 tableDesc.rwKeywordSet().define("posrefsys", posref);
 
                 // Then the fields definitions and keywords.
-                casacore::ScalarColumnDesc<casacore::Double> mjdColumn("MJD");
+                casacore::ScalarColumnDesc<double> mjdColumn("MJD");
                 mjdColumn.rwKeywordSet().define("UNIT", "d");
                 tableDesc.addColumn(mjdColumn);
 
-                casacore::ScalarColumnDesc<casacore::Double> raColumn("RA");
+                casacore::ScalarColumnDesc<double> raColumn("RA");
                 raColumn.rwKeywordSet().define("UNIT", "deg");
                 tableDesc.addColumn(raColumn);
 
-                casacore::ScalarColumnDesc<casacore::Double> decColumn("DEC");
+                casacore::ScalarColumnDesc<double> decColumn("DEC");
                 decColumn.rwKeywordSet().define("UNIT", "deg");
                 tableDesc.addColumn(decColumn);
 
-                casacore::ScalarColumnDesc<casacore::Double> rhoColumn("Rho");
+                casacore::ScalarColumnDesc<double> rhoColumn("Rho");
                 rhoColumn.rwKeywordSet().define("UNIT", "AU");
                 tableDesc.addColumn(rhoColumn);
 
-                casacore::ScalarColumnDesc<casacore::Double> radVelColumn("RadVel");
+                casacore::ScalarColumnDesc<double> radVelColumn("RadVel");
                 radVelColumn.rwKeywordSet().define("UNIT", "AU/d");
                 tableDesc.addColumn(radVelColumn);
 
-                casacore::ScalarColumnDesc<casacore::Double> diskLongColumn("diskLong");
+                casacore::ScalarColumnDesc<double> diskLongColumn("diskLong");
                 diskLongColumn.rwKeywordSet().define("UNIT", "deg");
                 tableDesc.addColumn(diskLongColumn);
 
-                casacore::ScalarColumnDesc<casacore::Double> diskLatColumn("diskLat");
+                casacore::ScalarColumnDesc<double> diskLatColumn("diskLat");
                 diskLatColumn.rwKeywordSet().define("UNIT", "deg");
                 tableDesc.addColumn(diskLatColumn);
   
@@ -4690,39 +4690,39 @@ namespace casac {
                     casacore::Table * table_p = apc2EphemTable_m[iter->first];
 
                     // Update the MJD0 Keyword to the correct value, i.e. mjdMS_v[0] - dmjd
-                    table_p->rwKeywordSet().define("MJD0", casacore::Double(mjdMS_v[0] - dmjd));
+                    table_p->rwKeywordSet().define("MJD0", double(mjdMS_v[0] - dmjd));
 
                     // Update the dMJD keyword.
-                    table_p->rwKeywordSet().define("dMJD", casacore::Double(dmjd));
+                    table_p->rwKeywordSet().define("dMJD", double(dmjd));
 
                     // And fill the table
                     table_p->addRow(numRows);
                     LOG ("Added "+TO_STRING(numRows)+" rows to table "+((std::string)table_p->tableName()));
 
                     LOG("Filling column MJD");
-                    casacore::Vector<casacore::Double> MJD_V(casacore::IPosition(1, numRows), &mjdMS_v[0], casacore::SHARE);
-                    casacore::ScalarColumn<casacore::Double> MJD(*table_p, "MJD");
+                    casacore::Vector<double> MJD_V(casacore::IPosition(1, numRows), &mjdMS_v[0], casacore::SHARE);
+                    casacore::ScalarColumn<double> MJD(*table_p, "MJD");
                     MJD.putColumnRange(slicer, MJD_V);
 
                     LOG("Filling column RA");
-                    casacore::Vector<casacore::Double> RA_V(casacore::IPosition(1, numRows), &raMS_v[0], casacore::SHARE);
-                    casacore::ScalarColumn<casacore::Double> RA(*table_p,  "RA");
+                    casacore::Vector<double> RA_V(casacore::IPosition(1, numRows), &raMS_v[0], casacore::SHARE);
+                    casacore::ScalarColumn<double> RA(*table_p,  "RA");
                     RA.putColumnRange(slicer, RA_V);
 
                     LOG("Filling column DEC");
-                    casacore::Vector<casacore::Double> DEC_V(casacore::IPosition(1, numRows), &decMS_v[0], casacore::SHARE);
-                    casacore::ScalarColumn<casacore::Double> DEC(*table_p, "DEC");
+                    casacore::Vector<double> DEC_V(casacore::IPosition(1, numRows), &decMS_v[0], casacore::SHARE);
+                    casacore::ScalarColumn<double> DEC(*table_p, "DEC");
                     DEC.putColumnRange(slicer, DEC_V);
 
                     LOG ("Filling column Rho");
-                    casacore::Vector<casacore::Double> Rho_V(casacore::IPosition(1, numRows), &distanceMS_v[0], casacore::SHARE);
-                    casacore::ScalarColumn<casacore::Double> Rho(*table_p, "Rho");
+                    casacore::Vector<double> Rho_V(casacore::IPosition(1, numRows), &distanceMS_v[0], casacore::SHARE);
+                    casacore::ScalarColumn<double> Rho(*table_p, "Rho");
                     Rho.putColumnRange(slicer, Rho_V);
 
                     if (radVelExists) {
                         LOG ("Filling column RadVel");
-                        casacore::Vector<casacore::Double> RadVel_V(casacore::IPosition(1, numRows), &radVelMS_v[0], casacore::SHARE);
-                        casacore::ScalarColumn<casacore::Double> RadVel(*table_p, "RadVel");
+                        casacore::Vector<double> RadVel_V(casacore::IPosition(1, numRows), &radVelMS_v[0], casacore::SHARE);
+                        casacore::ScalarColumn<double> RadVel(*table_p, "RadVel");
                         RadVel.putColumnRange(slicer, RadVel_V);
                     }
 
@@ -5713,7 +5713,7 @@ namespace casac {
 #else
                         pair<bool, bool> dataOrder(false, false);  // 1st: reverse bls NO, 2nd: autotrailing NO
 #endif
-                        vector<casacore::Vector<casacore::Double> > vv_uvw;
+                        vector<casacore::Vector<double> > vv_uvw;
                         vector<double> time_v(dataDescriptionIds.size() * (numberOfBaselines + numberOfAntennas),
                                               time);
 
@@ -6186,7 +6186,7 @@ namespace casac {
         vector<double> uncorrectedSigma_v; // to be put into the MS. May be set here when skipFirstTime is not true.
 
         /* compute the UVW - do this for all times, time skipping happens later */
-        vector<casacore::Vector<casacore::Double> > vv_uvw(vmsData_p->v_time.size());
+        vector<casacore::Vector<double> > vv_uvw(vmsData_p->v_time.size());
 #if DDPRIORITY
         uvwCoords.uvw_bl(r_p, sdmBinData.timeSequence(), e_query_cm, 
                          sdmbin::SDMBinData::dataOrder(),

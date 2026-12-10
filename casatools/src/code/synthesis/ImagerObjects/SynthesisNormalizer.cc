@@ -67,7 +67,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       itsMapperType("default"),
       itsNTaylorTerms(1),
       itsNFacets(1),
-      itsIsSingleDish(False)
+      itsIsSingleDish(false)
   {
     itsFacetImageStores.resize(0);
     itsPBLimit = 0.35;
@@ -162,7 +162,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         itsIsSingleDish =
           normpars.asBool( RecordFieldId("makesingledishnormalizer") );
       } else { 
-        itsIsSingleDish = False;
+        itsIsSingleDish = false;
       }
 
     }
@@ -175,11 +175,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   } // end of setupNormalizer
 
 
-  void SynthesisNormalizer::gatherImages(Bool dopsf, Bool doresidual, Bool dodensity)
+  void SynthesisNormalizer::gatherImages(bool dopsf, bool doresidual, bool dodensity)
   {
     //    cout << " partimagenames :" << itsPartImageNames << endl;
 
-    Bool needToGatherImages = setupImagesOnDisk();
+    bool needToGatherImages = setupImagesOnDisk();
     //if(dopsf)
     //  cerr << "GATHER " << itsImages->psf()->shape() << endl;
 
@@ -189,7 +189,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	AlwaysAssert( itsPartImages.nelements()>0 , AipsError );
 	//Bool doresidual = !dopsf;
-        Bool doweight = dopsf ; //|| ( doresidual && ! itsImages->hasSensitivity() );
+        bool doweight = dopsf ; //|| ( doresidual && ! itsImages->hasSensitivity() );
         //	Bool doweight = dopsf || ( doresidual && itsImages->getUseWeightImage(*(itsPartImages[0]->residual())) );
 	
 	os << "Gather "<< (doresidual?"residual":"") << ( (dopsf&&doresidual)?",":"")  
@@ -200,7 +200,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// Add intelligence to modify all only the first time, but later, only residual;
 	itsImages->resetImages( /*psf*/dopsf, /*residual*/doresidual, /*weight*/doweight ); 
 	
-	for( uInt part=0;part<itsPartImages.nelements();part++)
+	for( unsigned int part=0;part<itsPartImages.nelements();part++)
 	  {
 	    itsImages->addImages( itsPartImages[part], /*psf*/dopsf, /*residual*/doresidual, /*weight*/doweight, /*griddedwt*/dodensity );
 	    itsPartImages[part]->releaseLocks();
@@ -229,7 +229,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 
 	try{
-	    LatticeExpr<Float> thepb( *(itsPartImages[0]->pb()) );
+	    LatticeExpr<float> thepb( *(itsPartImages[0]->pb()) );
 	    LatticeLocker lock1(*(itsImages->pb()), FileLocker::Write);
 	    itsImages->pb()->copyData(thepb);
 
@@ -269,13 +269,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	if( itsImages->getType()=="default" ) modelNames[0] = itsImages->getName()+".model";
 	if( itsImages->getType()=="multiterm" ) 
 	  {
-	    for( uInt nt=0;nt<itsImages->getNTaylorTerms();nt++)
+	    for( unsigned int nt=0;nt<itsImages->getNTaylorTerms();nt++)
 	      modelNames[nt] = itsImages->getName()+".model.tt" + casacore::String(casacore::ValueToString(nt));
 	  }
 	
 	
 	
-	for( uInt part=0;part<itsPartImages.nelements();part++)
+	for( unsigned int part=0;part<itsPartImages.nelements();part++)
 	  {
 	    itsPartImages[part]->setModelImage( modelNames );
 	    itsPartImages[part]->releaseLocks();
@@ -289,7 +289,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 void SynthesisNormalizer::gatherWeightDensity(){
 
-  Bool needToGatherImages = setupImagesOnDisk();
+  bool needToGatherImages = setupImagesOnDisk();
   // if(dopsf)
   //   cerr << "GATHER " << itsImages->psf()->shape() << endl;
 
@@ -298,39 +298,39 @@ void SynthesisNormalizer::gatherWeightDensity(){
 
     itsImages->gridwt()->set(0.0);
     Record iminfo(itsImages->gridwt()->miscInfo());
-    Vector<Float> d2out;
-    Vector<Float> f2out;
+    Vector<float> d2out;
+    Vector<float> f2out;
     if(iminfo.isDefined("d2")){
       iminfo.get("d2", d2out);
       iminfo.get("f2", f2out);
     }
-    Vector<Float> f2part(f2out.nelements(), 0.0);
+    Vector<float> f2part(f2out.nelements(), 0.0);
     bool recalcF2 = (d2out.nelements() >0 && d2out[0] == 1.0); // need to recalculate F2 for normalized Briggs
     if(recalcF2)
       f2out.set(0.0);
-    Int nxim = itsImages->gridwt()->shape()(0);
-    Int nyim = itsImages->gridwt()->shape()(1);
-    for (uInt part = 0; part < itsPartImages.nelements(); part++) {
+    int nxim = itsImages->gridwt()->shape()(0);
+    int nyim = itsImages->gridwt()->shape()(1);
+    for (unsigned int part = 0; part < itsPartImages.nelements(); part++) {
       itsImages->addImages(itsPartImages[part], false,
                            /*residual*/ false, /*weight*/ false,
                            /*griddedwt*/ true);
       Record partiminfo(itsPartImages[part]->gridwt()->miscInfo());
       mergeWeightDensityInfo(iminfo, partiminfo);
       if (recalcF2) {
-        Vector<Float> f2in;
+        Vector<float> f2in;
         (itsPartImages[part]->gridwt()->miscInfo()).get("f2", f2in);
-        Array<Float> arr;
+        Array<float> arr;
         if (d2out.nelements() > 1) {
           IPosition blc(5, 0, 0, 0, 0, 0);
           IPosition shp(5, nxim, nyim, 1, 1, 1);
-          for (uInt k = 0; k < d2out.nelements(); ++k) {
+          for (unsigned int k = 0; k < d2out.nelements(); ++k) {
             blc[4] = k;
-            itsPartImages[part]->gridwt()->getSlice(arr, blc, shp, True);
+            itsPartImages[part]->gridwt()->getSlice(arr, blc, shp, true);
             f2in[k] = f2in[k] * sum(arr * arr);
           }
         }
         else{ //not multifield weighting
-          itsPartImages[part]->gridwt()->get(arr, True);
+          itsPartImages[part]->gridwt()->get(arr, true);
           f2in[0] = f2in[0] * sum(arr * arr);
         }
         f2out += f2in;
@@ -338,21 +338,21 @@ void SynthesisNormalizer::gatherWeightDensity(){
       itsPartImages[part]->releaseLocks();
     }
     if(recalcF2){
-      Array<Float> arr;
+      Array<float> arr;
       if (d2out.nelements() > 1) {
         IPosition blc(5, 0, 0, 0, 0, 0);
         IPosition shp(5, nxim, nyim, 1, 1, 1);
-        for (uInt k = 0; k < d2out.nelements(); ++k) {
+        for (unsigned int k = 0; k < d2out.nelements(); ++k) {
           blc[4] = k;
-          itsImages->gridwt()->getSlice(arr, blc, shp, True);
-          Float sumarr2 = sum(arr * arr);
+          itsImages->gridwt()->getSlice(arr, blc, shp, true);
+          float sumarr2 = sum(arr * arr);
           if(sumarr2> 0)
             f2out[k] = f2out[k] / sumarr2;
         }
       }
       else{
-        itsImages->gridwt()->get(arr, True);
-        Float sumarr2 = sum(arr * arr);
+        itsImages->gridwt()->get(arr, true);
+        float sumarr2 = sum(arr * arr);
         if (sumarr2 > 0)
           f2out[0] = f2out[0] / sumarr2;
       }
@@ -386,7 +386,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
       {
 	os << "Send the gridded weight from : " << itsImageName << " to all nodes :" << itsPartImageNames << LogIO::POST;
 	
-	for( uInt part=0;part<itsPartImages.nelements();part++)
+	for( unsigned int part=0;part<itsPartImages.nelements();part++)
 	  {
 	    itsPartImages[part]->setWeightDensity( itsImages );
 	    itsPartImages[part]->releaseLocks();
@@ -405,7 +405,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
       itsImages->divideResidualByWeight( itsPBLimit, itsNormType );
     }
     else {
-      for ( uInt facet=0; facet<itsNFacets*itsNFacets; facet++ )
+      for ( unsigned int facet=0; facet<itsNFacets*itsNFacets; facet++ )
         { itsFacetImageStores[facet]->divideResidualByWeight( itsPBLimit , itsNormType ); }
     }
     itsImages->releaseLocks();
@@ -420,7 +420,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
       itsImages->divideResidualByWeightSD( itsPBLimit );
     }
     else {
-      for ( uInt facet=0; facet<itsNFacets*itsNFacets; facet++ )
+      for ( unsigned int facet=0; facet<itsNFacets*itsNFacets; facet++ )
         { itsFacetImageStores[facet]->divideResidualByWeightSD( itsPBLimit ); }
     }
     itsImages->releaseLocks();
@@ -475,8 +475,8 @@ void SynthesisNormalizer::gatherWeightDensity(){
       itsImages->calcSensitivity();
     
       itsImages->makeImageBeamSet(itsPsfcutoff);
-      Bool verbose(False);
-      if (itsUseBeam=="common") verbose=True;
+      bool verbose(false);
+      if (itsUseBeam=="common") verbose=true;
       itsImages->printBeamSet(verbose);
     }
     itsImages->releaseLocks();
@@ -517,7 +517,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
       itsImages->divideModelByWeight( itsPBLimit, itsNormType );
     }
     else {
-      for ( uInt facet=0; facet<itsNFacets*itsNFacets; facet++ )
+      for ( unsigned int facet=0; facet<itsNFacets*itsNFacets; facet++ )
         { itsFacetImageStores[facet]->divideModelByWeight( itsPBLimit, itsNormType ); }
     }
  }
@@ -529,7 +529,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
       itsImages->multiplyModelByWeight( itsPBLimit , itsNormType );
     }
     else {
-      for ( uInt facet=0; facet<itsNFacets*itsNFacets; facet++ )
+      for ( unsigned int facet=0; facet<itsNFacets*itsNFacets; facet++ )
         { itsFacetImageStores[facet]->multiplyModelByWeight( itsPBLimit , itsNormType); }
     }
  }
@@ -559,15 +559,15 @@ void SynthesisNormalizer::gatherWeightDensity(){
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-  Bool SynthesisNormalizer::setupImagesOnDisk() {
+  bool SynthesisNormalizer::setupImagesOnDisk() {
     LogIO os( LogOrigin("SynthesisNormalizer","setupImagesOnDisk",WHERE) );
 
-    Bool needToGatherImages = false;
+    bool needToGatherImages = false;
 
     String err("");
 
     // Check if full images exist, and open them if possible.
-    Bool foundFullImage = false;
+    bool foundFullImage = false;
     try {
       itsImages = makeImageStore( itsImageName );
       foundFullImage = true;
@@ -583,10 +583,10 @@ void SynthesisNormalizer::gatherWeightDensity(){
       << LogIO::POST;
 
     // Check if part images exist
-    Bool foundPartImages = itsPartImageNames.nelements() > 0 ? true : false ;
+    bool foundPartImages = itsPartImageNames.nelements() > 0 ? true : false ;
     itsPartImages.resize( itsPartImageNames.nelements() );
 
-    for ( uInt part=0; part < itsPartImageNames.nelements() ; part++ ) {
+    for ( unsigned int part=0; part < itsPartImageNames.nelements() ; part++ ) {
       try {
         itsPartImages[part] = makeImageStore ( itsPartImageNames[part] );
         foundPartImages |= true;
@@ -627,23 +627,23 @@ void SynthesisNormalizer::gatherWeightDensity(){
             );
         }
 
-        PagedImage<Float> temppart(imopen);
+        PagedImage<float> temppart(imopen);
 
-        Bool useweightimage =
+        bool useweightimage =
           itsImages->getUseWeightImage( *(itsImages->sumwt()) );
-        for ( uInt part=0; part<itsPartImageNames.nelements(); part++ ) {
+        for ( unsigned int part=0; part<itsPartImageNames.nelements(); part++ ) {
           itsPartImages[part] = makeImageStore(
             itsPartImageNames[part], temppart, useweightimage);
         }
-        foundPartImages = True;
+        foundPartImages = true;
       } else {
         itsPartImages.resize(0); 
-        foundPartImages = False;
+        foundPartImages = false;
       }
     } else { // Check that all have the same shape.
       AlwaysAssert( itsPartImages.nelements() > 0 , AipsError );
       IPosition tempshape = itsPartImages[0]->getShape();
-      for ( uInt part=1; part<itsPartImages.nelements(); part++ ) {
+      for ( unsigned int part=1; part<itsPartImages.nelements(); part++ ) {
         if ( tempshape != itsPartImages[part]->getShape() ) {
           throw AipsError(
             "Shapes of partial images to be combined, do not match" + err
@@ -663,7 +663,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
           << "Checking if part images have the same shape as the full image : ";
 
         IPosition fullshape = itsImages->getShape();
-        for ( uInt part=0; part < itsPartImages.nelements() ; part++ ) {
+        for ( unsigned int part=0; part < itsPartImages.nelements() ; part++ ) {
           IPosition partshape = itsPartImages[part]->getShape();
           if ( partshape != fullshape ) {
             os << LogIO::DEBUG2
@@ -703,9 +703,9 @@ void SynthesisNormalizer::gatherWeightDensity(){
           }
         }
 
-        PagedImage<Float> temppart( imopen );
+        PagedImage<float> temppart( imopen );
 
-        Bool useweightimage =
+        bool useweightimage =
           itsPartImages[0]->getUseWeightImage( *(itsPartImages[0]->sumwt()) );
         itsImages = makeImageStore (itsImageName, temppart, useweightimage);
         foundFullImage = true;
@@ -757,7 +757,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
       //        cout << "SUMWT full : " << ttt <<  endl;
         
       itsFacetImageStores.resize( itsNFacets*itsNFacets );
-      for ( uInt facet=0; facet<itsNFacets*itsNFacets; ++facet ) {
+      for ( unsigned int facet=0; facet<itsNFacets*itsNFacets; ++facet ) {
         itsFacetImageStores[facet] =
           itsImages->getSubImageStore(facet, itsNFacets);
         // Array<Float> qqq;
@@ -815,8 +815,8 @@ void SynthesisNormalizer::gatherWeightDensity(){
   * @return A new SIImageStore object for the image name given.
   */
   std::shared_ptr<SIImageStore> SynthesisNormalizer::makeImageStore(const String &imagename,
-                                                               const PagedImage<Float> &part,
-                                                               Bool useweightimage)
+                                                               const PagedImage<float> &part,
+                                                               bool useweightimage)
   {
     // borrow shape, coord, imageinfo and miscinfo
     auto shape = part.shape();
@@ -852,9 +852,9 @@ void SynthesisNormalizer::gatherWeightDensity(){
 	IPosition shape=(itsImages->psf(0))->shape();
 	IPosition blc(4, 0, 0, 0, 0);
 	IPosition trc=shape-1;
-	for(uInt tix=0; tix<2 * itsImages->getNTaylorTerms() - 1; tix++)
+	for(unsigned int tix=0; tix<2 * itsImages->getNTaylorTerms() - 1; tix++)
 	  {
-	    TempImage<Float> onepsf((itsFacetImageStores[0]->psf(tix))->shape(), 
+	    TempImage<float> onepsf((itsFacetImageStores[0]->psf(tix))->shape(), 
 				    (itsFacetImageStores[0]->psf(tix))->coordinates());
 	    onepsf.copyData(*(itsFacetImageStores[0]->psf(tix)));
 	    //now set the original to 0 as we have a copy of one facet psf
@@ -864,7 +864,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
 	    blc[1]=(shape[1]-(onepsf.shape()[1]))/2;
 	    trc[1]=onepsf.shape()[1]+blc[1]-1;
 	    Slicer sl(blc, trc, Slicer::endIsLast);
-	    SubImage<Float> sub(*(itsImages->psf(tix)), sl, true);
+	    SubImage<float> sub(*(itsImages->psf(tix)), sl, true);
 	    sub.copyData(onepsf);
 	  }
       }
@@ -874,33 +874,33 @@ void SynthesisNormalizer::gatherWeightDensity(){
    }
 
    void SynthesisNormalizer::mergeWeightDensityInfo(Record& outinfo, const Record& partinfo){
-     uInt mapsize=0;
+     unsigned int mapsize=0;
      if(outinfo.isDefined("multimapsize"))
       outinfo.get("multimapsize", mapsize);
-     uInt partsize;
+     unsigned int partsize;
      if(!partinfo.isDefined("multimapsize"))
        return;
      partinfo.get("multimapsize", partsize);
      std::vector<String> key2add;
-     std::vector<Int> val2add;
-     for (uInt k = 0; k < partsize; ++k){
+     std::vector<int> val2add;
+     for (unsigned int k = 0; k < partsize; ++k){
       String key;
       partinfo.get("key" + casacore::String(casacore::ValueToString(k)), key);
-      Bool hasKey = False;
-      for (uInt j = 0; j < mapsize; ++j) {
+      bool hasKey = false;
+      for (unsigned int j = 0; j < mapsize; ++j) {
         String imkey;
         outinfo.get("key" + casacore::String(casacore::ValueToString(j)), imkey);
         hasKey = hasKey || (imkey == key);
       }  
       if (!hasKey) {
           key2add.push_back(key);
-          Int val;
+          int val;
           partinfo.get("val" + casacore::String(casacore::ValueToString(k)), val);
           val2add.push_back(val);
         }
        }
      if (key2add.size() > 0) {
-       for (uInt k = mapsize; k < (mapsize + key2add.size()); ++k) {
+       for (unsigned int k = mapsize; k < (mapsize + key2add.size()); ++k) {
          String key = "key" + casacore::ValueToString(k);
         outinfo.define(key, key2add[k - mapsize]);
         String val = "val" + casacore::ValueToString(k);

@@ -31,13 +31,13 @@ class FlagAgentTimeFreqCrop : public FlagAgentBase {
 
 public:
 
-	FlagAgentTimeFreqCrop(FlagDataHandler *dh, casacore::Record config, casacore::Bool writePrivateFlagCube = false, casacore::Bool flag = true);
+	FlagAgentTimeFreqCrop(FlagDataHandler *dh, casacore::Record config, bool writePrivateFlagCube = false, bool flag = true);
 	~FlagAgentTimeFreqCrop();
 
 protected:
 
 	// Compute flags for a given (time,freq) map
-	bool computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer, VisMapper &visibilities,FlagMapper &flags,casacore::Int antenna1,casacore::Int antenna2,std::vector<casacore::uInt> &rows);
+	bool computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer, VisMapper &visibilities,FlagMapper &flags,int antenna1,int antenna2,std::vector<unsigned int> &rows);
 
 	// Parse configuration parameters
 	void setAgentParameters(casacore::Record config);
@@ -48,12 +48,12 @@ private:
 
   // Flag threshold in time.
   // (flag all data-points further than N-stddev from the fit).
-  casacore::Double time_cutoff_p;
+  double time_cutoff_p;
   // Flag threshold in frequency.
   // (flag all data-points further than N-stddev from the fit).
-  casacore::Double freq_cutoff_p;
+  double freq_cutoff_p;
   // Maximum number of pieces to allow in the piecewise-polynomial fits (1-9)
-  casacore::Int maxNPieces_p;
+  int maxNPieces_p;
   // Fitting function for the time direction  ('line' or 'poly')
   casacore::String timeFitType_p;
   // Fitting function for the frequency direction  ('line' or 'poly')
@@ -63,7 +63,7 @@ private:
   casacore::String flagDimension_p;
   // Half width of sliding window to use with 'usewindowstats' 
   // (1,2,3 for 3-point, 5-point or 7-point window sizes)
-  casacore::Int halfWin_p;
+  int halfWin_p;
   // Use sliding-window statistics to find additional flags
   // ('none', 'sum', 'std', 'both' )
   casacore::String winStats_p;
@@ -79,19 +79,19 @@ private:
   void fitBaseAndFlag(casacore::String fittype, casacore::String direction, VisMapper &visibilities,FlagMapper &flags);
   
   // Calculate Mean, Variance, Stddev while accounting for flags
-  casacore::Float calcMean(casacore::Vector<casacore::Float> &vect, casacore::Vector<casacore::Bool> &flag);
-  casacore::Float calcVar(casacore::Vector<casacore::Float> &vect, casacore::Vector<casacore::Bool> &flag, casacore::Vector<casacore::Float> &fit);
-  casacore::Float calcStd(casacore::Vector<casacore::Float> &vect, casacore::Vector<casacore::Bool> &flag, casacore::Vector<casacore::Float> &fit);
-  casacore::Float calcStd(casacore::Vector<casacore::Float> &vect, casacore::Vector<casacore::Bool> &flag, casacore::Float mean);
+  float calcMean(casacore::Vector<float> &vect, casacore::Vector<bool> &flag);
+  float calcVar(casacore::Vector<float> &vect, casacore::Vector<bool> &flag, casacore::Vector<float> &fit);
+  float calcStd(casacore::Vector<float> &vect, casacore::Vector<bool> &flag, casacore::Vector<float> &fit);
+  float calcStd(casacore::Vector<float> &vect, casacore::Vector<bool> &flag, float mean);
   
   // Fit a piece-wise polynomial according to the supplied specs
-  void fitPiecewisePoly(casacore::Vector<casacore::Float> &data,casacore::Vector<casacore::Bool> &flag, casacore::Vector<casacore::Float> &fit, casacore::uInt maxnpieces, casacore::uInt maxdeg);
+  void fitPiecewisePoly(casacore::Vector<float> &data,casacore::Vector<bool> &flag, casacore::Vector<float> &fit, unsigned int maxnpieces, unsigned int maxdeg);
   
   // Fit a polynomial of specified degree to a range of data points
-  void polyFit(casacore::Vector<casacore::Float> &data,casacore::Vector<casacore::Bool> &flag, casacore::Vector<casacore::Float> &fit, casacore::uInt lim1, casacore::uInt lim2,casacore::uInt deg);
+  void polyFit(casacore::Vector<float> &data,casacore::Vector<bool> &flag, casacore::Vector<float> &fit, unsigned int lim1, unsigned int lim2,unsigned int deg);
   
   // Fit a line to a range of data points
-  void lineFit(casacore::Vector<casacore::Float> &data,casacore::Vector<casacore::Bool> &flag, casacore::Vector<casacore::Float> &fit, casacore::uInt lim1, casacore::uInt lim2);
+  void lineFit(casacore::Vector<float> &data,casacore::Vector<bool> &flag, casacore::Vector<float> &fit, unsigned int lim1, unsigned int lim2);
   
 
 

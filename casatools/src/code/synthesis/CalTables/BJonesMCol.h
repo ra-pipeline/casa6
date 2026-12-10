@@ -194,11 +194,11 @@ class ROBJonesPolyMCol : public ROBJonesMCol
   const casacore::ScalarColumn<casacore::String>& polyType() const {return polyType_p;};
   const casacore::ScalarColumn<casacore::String>& polyMode() const {return polyMode_p;};
   const casacore::ScalarColumn<casacore::Complex>& scaleFactor() const {return scaleFactor_p;};
-  const casacore::ArrayColumn<casacore::Double>& validDomain() const {return validDomain_p;};
-  const casacore::ScalarColumn<casacore::Int>& nPolyAmp() const {return nPolyAmp_p;};
-  const casacore::ScalarColumn<casacore::Int>& nPolyPhase() const {return nPolyPhase_p;};
-  const casacore::ArrayColumn<casacore::Double>& polyCoeffAmp() const {return polyCoeffAmp_p;};
-  const casacore::ArrayColumn<casacore::Double>& polyCoeffPhase() const 
+  const casacore::ArrayColumn<double>& validDomain() const {return validDomain_p;};
+  const casacore::ScalarColumn<int>& nPolyAmp() const {return nPolyAmp_p;};
+  const casacore::ScalarColumn<int>& nPolyPhase() const {return nPolyPhase_p;};
+  const casacore::ArrayColumn<double>& polyCoeffAmp() const {return polyCoeffAmp_p;};
+  const casacore::ArrayColumn<double>& polyCoeffPhase() const 
     {return polyCoeffPhase_p;};
   const casacore::ScalarColumn<casacore::String>& phaseUnits() const {return phaseUnits_p;};
   const casacore::ScalarColumn<casacore::Complex>& sideBandRef() const {return sideBandRef_p;};
@@ -217,11 +217,11 @@ class ROBJonesPolyMCol : public ROBJonesMCol
   casacore::ScalarColumn<casacore::String> polyType_p;
   casacore::ScalarColumn<casacore::String> polyMode_p;
   casacore::ScalarColumn<casacore::Complex> scaleFactor_p;
-  casacore::ArrayColumn<casacore::Double> validDomain_p;
-  casacore::ScalarColumn<casacore::Int> nPolyAmp_p;
-  casacore::ScalarColumn<casacore::Int> nPolyPhase_p;
-  casacore::ArrayColumn<casacore::Double> polyCoeffAmp_p;
-  casacore::ArrayColumn<casacore::Double> polyCoeffPhase_p;
+  casacore::ArrayColumn<double> validDomain_p;
+  casacore::ScalarColumn<int> nPolyAmp_p;
+  casacore::ScalarColumn<int> nPolyPhase_p;
+  casacore::ArrayColumn<double> polyCoeffAmp_p;
+  casacore::ArrayColumn<double> polyCoeffPhase_p;
   casacore::ScalarColumn<casacore::String> phaseUnits_p;
   casacore::ScalarColumn<casacore::Complex> sideBandRef_p;
 };
@@ -275,11 +275,11 @@ class BJonesPolyMCol : public BJonesMCol
   casacore::ScalarColumn<casacore::String>& polyType() {return polyType_p;};
   casacore::ScalarColumn<casacore::String>& polyMode() {return polyMode_p;};
   casacore::ScalarColumn<casacore::Complex>& scaleFactor() {return scaleFactor_p;};
-  casacore::ArrayColumn<casacore::Double>& validDomain() {return validDomain_p;};
-  casacore::ScalarColumn<casacore::Int>& nPolyAmp() {return nPolyAmp_p;};
-  casacore::ScalarColumn<casacore::Int>& nPolyPhase() {return nPolyPhase_p;};
-  casacore::ArrayColumn<casacore::Double>& polyCoeffAmp() {return polyCoeffAmp_p;};
-  casacore::ArrayColumn<casacore::Double>& polyCoeffPhase() {return polyCoeffPhase_p;};
+  casacore::ArrayColumn<double>& validDomain() {return validDomain_p;};
+  casacore::ScalarColumn<int>& nPolyAmp() {return nPolyAmp_p;};
+  casacore::ScalarColumn<int>& nPolyPhase() {return nPolyPhase_p;};
+  casacore::ArrayColumn<double>& polyCoeffAmp() {return polyCoeffAmp_p;};
+  casacore::ArrayColumn<double>& polyCoeffPhase() {return polyCoeffPhase_p;};
   casacore::ScalarColumn<casacore::String>& phaseUnits() {return phaseUnits_p;};
   casacore::ScalarColumn<casacore::Complex>& sideBandRef() {return sideBandRef_p;};
 
@@ -297,11 +297,11 @@ class BJonesPolyMCol : public BJonesMCol
   casacore::ScalarColumn<casacore::String> polyType_p;
   casacore::ScalarColumn<casacore::String> polyMode_p;
   casacore::ScalarColumn<casacore::Complex> scaleFactor_p;
-  casacore::ArrayColumn<casacore::Double> validDomain_p;
-  casacore::ScalarColumn<casacore::Int> nPolyAmp_p;
-  casacore::ScalarColumn<casacore::Int> nPolyPhase_p;
-  casacore::ArrayColumn<casacore::Double> polyCoeffAmp_p;
-  casacore::ArrayColumn<casacore::Double> polyCoeffPhase_p;
+  casacore::ArrayColumn<double> validDomain_p;
+  casacore::ScalarColumn<int> nPolyAmp_p;
+  casacore::ScalarColumn<int> nPolyPhase_p;
+  casacore::ArrayColumn<double> polyCoeffAmp_p;
+  casacore::ArrayColumn<double> polyCoeffPhase_p;
   casacore::ScalarColumn<casacore::String> phaseUnits_p;
   casacore::ScalarColumn<casacore::Complex> sideBandRef_p;
 };

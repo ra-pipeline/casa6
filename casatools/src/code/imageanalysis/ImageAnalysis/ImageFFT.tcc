@@ -85,8 +85,8 @@ template <class T> ImageFFT<T>& ImageFFT<T>::operator=(
 
 template <class T> void ImageFFT<T>::fftsky(const ImageInterface<T>& in) {
 	// Try and find the sky first.   Exception if not there
-	Int dC;
-	Vector<Int> pixelAxes, worldAxes;
+	int dC;
+	Vector<int> pixelAxes, worldAxes;
 	_findSky(dC, pixelAxes, worldAxes, in.coordinates(), true);
 	_image.reset(in.cloneII());
 	// Create TempImage
@@ -94,7 +94,7 @@ template <class T> void ImageFFT<T>::fftsky(const ImageInterface<T>& in) {
 		new casacore::TempImage<ComplexType>(in.shape(), in.coordinates())
 	);
 	// Set new coordinate system in TempImage
-	uInt dC2 = dC;
+	unsigned int dC2 = dC;
 	_setSkyCoordinates (
 		*_tempImagePtr, _image->coordinates(), _image->shape(), dC2
 	);
@@ -105,7 +105,7 @@ template <class T> void ImageFFT<T>::fftsky(const ImageInterface<T>& in) {
 
 template <class T> void ImageFFT<T>::fft(
     const casacore::ImageInterface<T>& in,
-    const casacore::Vector<casacore::Bool>& axes
+    const casacore::Vector<bool>& axes
 ) {
     // Check axes are ok
     checkAxes (in.coordinates(), in.ndim(), axes);
@@ -208,7 +208,7 @@ void ImageFFT<T>::_fixBUnit(casacore::ImageInterface<U>& out) const {
 }
 
 template <class T> void ImageFFT<T>::checkAxes(
-    const CoordinateSystem& cSys, uInt ndim, const Vector<Bool>& axes
+    const CoordinateSystem& cSys, unsigned int ndim, const Vector<bool>& axes
 ) {
     ThrowIf (
         axes.nelements() != ndim,
@@ -216,9 +216,9 @@ template <class T> void ImageFFT<T>::checkAxes(
     );
     // See if we have the sky.  If the user wishes to FFT the sky, they
     // must have both sky axes in their list
-    Int dC;
-    Vector<Int> pixelAxes, worldAxes;
-    Bool haveSky = _findSky(dC, pixelAxes, worldAxes, cSys, false);
+    int dC;
+    Vector<int> pixelAxes, worldAxes;
+    bool haveSky = _findSky(dC, pixelAxes, worldAxes, cSys, false);
     if (haveSky) {
         if (axes(pixelAxes(0)) || axes(pixelAxes(1))) {
             ThrowIf(
@@ -254,7 +254,7 @@ template <class T> template <class U> void ImageFFT<T>::_copyMask(
     IPosition cursorShape = out.niceCursorShape();
     LatticeStepper stepper (out.shape(), cursorShape, LatticeStepper::RESIZE);
     RO_MaskedLatticeIterator<T> iter(in, stepper);
-    Lattice<Bool>& outMask = out.pixelMask();
+    Lattice<bool>& outMask = out.pixelMask();
     for (iter.reset(); !iter.atEnd(); iter++) {
         outMask.putSlice(iter.getMask(false), iter.position());
     }
@@ -271,9 +271,9 @@ template <class T> template <class U> void ImageFFT<T>::_copyMiscellaneous(
 
 template <class T> template <class U> void ImageFFT<T>::_fftsky(
 	ImageInterface<U>& out, const ImageInterface<T>& in,
-	const Vector<Int>& pixelAxes
+	const Vector<int>& pixelAxes
 ) {
-	Vector<Bool> whichAxes(in.ndim(), false);
+	Vector<bool> whichAxes(in.ndim(), false);
 	whichAxes[pixelAxes[0]] = true;
 	whichAxes[pixelAxes[1]] = true;
 	_fft(out, in, whichAxes);
@@ -282,7 +282,7 @@ template <class T> template <class U> void ImageFFT<T>::_fftsky(
 
 template <class T> template <class U> void ImageFFT<T>::_fft(
     ImageInterface<U>& out, const ImageInterface<T>& in,
-    const Vector<Bool>& axes
+    const Vector<bool>& axes
 ) {
     static const auto myType = casacore::whatType<U>();
     ThrowIf(
@@ -314,14 +314,14 @@ template <class T>
 void ImageFFT<T>::_setSkyCoordinates (
 	casacore::ImageInterface<ComplexType>& out,
 	const casacore::CoordinateSystem& csys, const casacore::IPosition& shape,
-	casacore::uInt dC
+	unsigned int dC
 ) {
 	// dC is the DC coordinate number
 	// Find the input CoordinateSystem
 	auto pixelAxes = csys.pixelAxes(dC);
 	AlwaysAssert(pixelAxes.nelements()==2,AipsError);
 	// Set the DirectionCoordinate axes to true
-	casacore::Vector<casacore::Bool> axes(csys.nPixelAxes(), false);
+	casacore::Vector<bool> axes(csys.nPixelAxes(), false);
 	axes[pixelAxes[0]] = true;
 	axes[pixelAxes[1]] = true;
 	// FT the CS
@@ -340,7 +340,7 @@ template <class T>
 void ImageFFT<T>::_setCoordinates (
 	casacore::ImageInterface<ComplexType>& out,
 	const casacore::CoordinateSystem& cSys,
-	const casacore::Vector<casacore::Bool>& axes,
+	const casacore::Vector<bool>& axes,
 	const casacore::IPosition& shape
 ) {
 	std::shared_ptr<casacore::Coordinate> pC(
@@ -353,10 +353,10 @@ void ImageFFT<T>::_setCoordinates (
 	);
 }
 
-template <class T> Bool ImageFFT<T>::_findSky(
-	Int& dC, Vector<Int>& pixelAxes,
-	Vector<Int>& worldAxes, const CoordinateSystem& csys,
-	Bool throwIt
+template <class T> bool ImageFFT<T>::_findSky(
+	int& dC, Vector<int>& pixelAxes,
+	Vector<int>& worldAxes, const CoordinateSystem& csys,
+	bool throwIt
 ) {
 	if (! csys.hasDirectionCoordinate()) {
 		ThrowIf(

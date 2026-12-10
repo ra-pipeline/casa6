@@ -50,8 +50,8 @@ public:
 	Vi2ModelVisDataProvider(
 		vi::VisibilityIterator2 *vi2,
 		const std::set<casacore::MSMainEnums::PredefinedColumns> &mergedColumns,
-		casacore::Bool omit_flagged_data,
-		casacore::Bool use_data_weights)
+		bool omit_flagged_data,
+		bool use_data_weights)
 		: Vi2WeightsCubeDataProvider<DataIterator>(
 			vi2,
 			mergedColumns,

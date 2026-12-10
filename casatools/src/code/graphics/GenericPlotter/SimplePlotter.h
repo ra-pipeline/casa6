@@ -211,14 +211,14 @@ public:
     RasterPlotPtr rasterPlot(casacore::Matrix<double>& data, bool overplot = false);
     RasterPlotPtr rasterPlot(casacore::Matrix<float>& data, bool overplot = false);
     RasterPlotPtr rasterPlot(casacore::Matrix<int>& data, bool overplot = false);
-    RasterPlotPtr rasterPlot(casacore::Matrix<casacore::uInt>& data, bool overplot = false);
+    RasterPlotPtr rasterPlot(casacore::Matrix<unsigned int>& data, bool overplot = false);
     RasterPlotPtr rasterPlot(casacore::Matrix<double>& data, double fromX, double toX,
                              double fromY, double toY, bool overplot = false);
     RasterPlotPtr rasterPlot(casacore::Matrix<float>& data, double fromX, double toX,
                              double fromY, double toY, bool overplot = false);
     RasterPlotPtr rasterPlot(casacore::Matrix<int>& data, double fromX, double toX,
                              double fromY, double toY, bool overplot = false);
-    RasterPlotPtr rasterPlot(casacore::Matrix<casacore::uInt>& data, double fromX, double toX,
+    RasterPlotPtr rasterPlot(casacore::Matrix<unsigned int>& data, double fromX, double toX,
                              double fromY, double toY, bool overplot = false);
     RasterPlotPtr rasterPlot(PlotRasterDataPtr data, bool overplot = false);
     
@@ -228,7 +228,7 @@ public:
                               bool overplot = false);
     RasterPlotPtr contourPlot(casacore::Matrix<int>& data, casacore::Vector<int>& contours,
                               bool overplot = false);
-    RasterPlotPtr contourPlot(casacore::Matrix<casacore::uInt>& data, casacore::Vector<casacore::uInt>& contours,
+    RasterPlotPtr contourPlot(casacore::Matrix<unsigned int>& data, casacore::Vector<unsigned int>& contours,
                               bool overplot = false);
     RasterPlotPtr contourPlot(casacore::Matrix<double>& data, double fromX, double toX,
                               double fromY,double toY,casacore::Vector<double>& contours,
@@ -239,8 +239,8 @@ public:
     RasterPlotPtr contourPlot(casacore::Matrix<int>& data, double fromX, double toX,
                               double fromY, double toY, casacore::Vector<int>& contours,
                               bool overplot = false);
-    RasterPlotPtr contourPlot(casacore::Matrix<casacore::uInt>& data, double fromX, double toX,
-                              double fromY, double toY, casacore::Vector<casacore::uInt>& contours,
+    RasterPlotPtr contourPlot(casacore::Matrix<unsigned int>& data, double fromX, double toX,
+                              double fromY, double toY, casacore::Vector<unsigned int>& contours,
                               bool overplot = false);
     RasterPlotPtr contourPlot(PlotRasterDataPtr data, std::vector<double>& contours,
                               bool overplot = false);
@@ -248,14 +248,14 @@ public:
     RasterPlotPtr spectrogram(casacore::Matrix<double>& data, bool overplt = false);
     RasterPlotPtr spectrogram(casacore::Matrix<float>& data, bool overplot = false);
     RasterPlotPtr spectrogram(casacore::Matrix<int>& data, bool overplot = false);
-    RasterPlotPtr spectrogram(casacore::Matrix<casacore::uInt>& data, bool overplot = false);
+    RasterPlotPtr spectrogram(casacore::Matrix<unsigned int>& data, bool overplot = false);
     RasterPlotPtr spectrogram(casacore::Matrix<double>& data, double fromX, double toX,
                               double fromY, double toY, bool overplot = false);
     RasterPlotPtr spectrogram(casacore::Matrix<float>& data, double fromX, double toX,
                               double fromY, double toY, bool overplot = false);
     RasterPlotPtr spectrogram(casacore::Matrix<int>& data, double fromX, double toX,
                               double fromY, double toY, bool overplot = false);
-    RasterPlotPtr spectrogram(casacore::Matrix<casacore::uInt>& data, double fromX, double toX,
+    RasterPlotPtr spectrogram(casacore::Matrix<unsigned int>& data, double fromX, double toX,
                               double fromY, double toY, bool overplot = false);
     RasterPlotPtr spectrogram(PlotRasterDataPtr data, bool overplot = false);
     
@@ -265,7 +265,7 @@ public:
                               bool overplot = false);
     RasterPlotPtr spectrogram(casacore::Matrix<int>& data, casacore::Vector<int>& contours,
                               bool overplot = false);
-    RasterPlotPtr spectrogram(casacore::Matrix<casacore::uInt>& data, casacore::Vector<casacore::uInt>& contours,
+    RasterPlotPtr spectrogram(casacore::Matrix<unsigned int>& data, casacore::Vector<unsigned int>& contours,
                               bool overplot = false);
     RasterPlotPtr spectrogram(casacore::Matrix<double>& d, double fromX, double toX,
                               double fromY,double toY,casacore::Vector<double>& contours,
@@ -276,8 +276,8 @@ public:
     RasterPlotPtr spectrogram(casacore::Matrix<int>& data, double fromX, double toX,
                               double fromY, double toY, casacore::Vector<int>& contours,
                               bool overplot = false);
-    RasterPlotPtr spectrogram(casacore::Matrix<casacore::uInt>& data, double fromX,double toX,
-                              double fromY, double toY, casacore::Vector<casacore::uInt>& contours,
+    RasterPlotPtr spectrogram(casacore::Matrix<unsigned int>& data, double fromX,double toX,
+                              double fromY, double toY, casacore::Vector<unsigned int>& contours,
                               bool overplot = false);
     RasterPlotPtr spectrogram(PlotRasterDataPtr data, std::vector<double>& contours,
                               bool overplot = false);

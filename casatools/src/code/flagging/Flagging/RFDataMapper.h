@@ -39,7 +39,7 @@ class RFDataMapper;
 class VisBuffer;
 
 // a row mapper member function maps a row to a single value
-typedef casacore::Float (RFDataMapper::*RowMapperFunc)(casacore::uInt);
+typedef float (RFDataMapper::*RowMapperFunc)(unsigned int);
 
 // <summary>
 // RFDataMapper: maps complex visibilities to a single real value
@@ -88,15 +88,15 @@ public:
   
   // If the value being mapped into is cyclic (i.e. an angle),
   // returns value of full cycle (e.g. 360); otherwise returns 0.
-  casacore::Double getValueCycle ();
+  double getValueCycle ();
   // Returns base of a cyclic value (e.g. -180, if value is an angle -180..180)
   // If value is non-cyclic, the result is undefined.
-  casacore::Double getValueBase  ();
+  double getValueBase  ();
 
   // gets a value from the DDMapper
-  casacore::Float mapValue ( casacore::uInt ich,casacore::uInt irow );
+  float mapValue ( unsigned int ich,unsigned int irow );
   // gets a value from the row mapper
-  casacore::Float mapValue ( casacore::uInt irow );
+  float mapValue ( unsigned int irow );
 
   // uses mapper to compute a correlations mask
   RFlagWord corrMask (const VisibilityIterator &vi);
@@ -116,37 +116,37 @@ public:
 protected:
 
   // static helper function to interpret constructor parameters into a cube mapper
-  static CubeMapperFunc getCubeMapper( const casacore::String &col,casacore::Bool throw_excp = false );
+  static CubeMapperFunc getCubeMapper( const casacore::String &col,bool throw_excp = false );
       
   casacore::String expr_desc,desc;           // expression and description of data mapper
   DDMapper *ddm;                   // data mapper
   RowMapperFunc rowmapper;         // row mapper
   casacore::Cube<casacore::Complex> *pviscube;         // pointer to visibilities cube 
-  casacore::Vector<casacore::RigidVector<casacore::Double,3> > *puvw; // pointer to UVW matrix
+  casacore::Vector<casacore::RigidVector<double,3> > *puvw; // pointer to UVW matrix
   CubeMapperFunc cubemap; // function to map a chunk to a visibility cube
   MapperType mytype;
-  casacore::Double full_cycle,cycle_base;     // for cyclic values (i.e. angles)
+  double full_cycle,cycle_base;     // for cyclic values (i.e. angles)
   
 // various row mappers
-  casacore::Float dummyRowMapper (casacore::uInt);
-  casacore::Float U_RowMapper (casacore::uInt);
-  casacore::Float V_RowMapper (casacore::uInt);
-  casacore::Float W_RowMapper (casacore::uInt);
-  casacore::Float AbsU_RowMapper (casacore::uInt);
-  casacore::Float AbsV_RowMapper (casacore::uInt);
-  casacore::Float AbsW_RowMapper (casacore::uInt);
-  casacore::Float UVD_RowMapper (casacore::uInt);
-  casacore::Float UVA_RowMapper (casacore::uInt);
-  casacore::Float HA_RowMapper (casacore::uInt);
+  float dummyRowMapper (unsigned int);
+  float U_RowMapper (unsigned int);
+  float V_RowMapper (unsigned int);
+  float W_RowMapper (unsigned int);
+  float AbsU_RowMapper (unsigned int);
+  float AbsV_RowMapper (unsigned int);
+  float AbsW_RowMapper (unsigned int);
+  float UVD_RowMapper (unsigned int);
+  float UVA_RowMapper (unsigned int);
+  float HA_RowMapper (unsigned int);
   
 // required by the HA mapper - sin(declination) of phase center; 
-  casacore::Double sin_dec;
+  double sin_dec;
 };
 
 inline RFDataMapper::MapperType RFDataMapper::type ()
 { return mytype; }
 
-inline casacore::Float RFDataMapper::mapValue ( casacore::uInt ich,casacore::uInt irow )
+inline float RFDataMapper::mapValue ( unsigned int ich,unsigned int irow )
 { 
   if (pviscube == NULL) {
     throw(casacore::AipsError("Visibility buffer is unset, cannot get value!"));
@@ -154,7 +154,7 @@ inline casacore::Float RFDataMapper::mapValue ( casacore::uInt ich,casacore::uIn
   return ddm->map(*pviscube,ich,irow); 
 }
 
-inline casacore::Float RFDataMapper::mapValue ( casacore::uInt irow )
+inline float RFDataMapper::mapValue ( unsigned int irow )
 { return (this->*rowmapper)(irow); }
 
 inline casacore::String RFDataMapper::description () const
@@ -162,9 +162,9 @@ inline casacore::String RFDataMapper::description () const
 inline casacore::String RFDataMapper::descExpression () const
 { return expr_desc; }
 
-inline casacore::Double RFDataMapper::getValueCycle ()
+inline double RFDataMapper::getValueCycle ()
 { return full_cycle; }
-inline casacore::Double RFDataMapper::getValueBase ()
+inline double RFDataMapper::getValueBase ()
 { return cycle_base; }
 
 

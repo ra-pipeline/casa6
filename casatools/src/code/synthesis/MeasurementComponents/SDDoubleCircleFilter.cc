@@ -53,8 +53,8 @@ using namespace casacore;
 namespace { //# ANONYMOUS NAMESPACE - BEGIN
 inline bool isEphemeris(String const &name) {
   // Check if given name is included in MDirection types
-  Int nall, nextra;
-  const uInt *typ;
+  int nall, nextra;
+  const unsigned int *typ;
   auto *types = MDirection::allMyTypes(nall, nextra, typ);
   auto start_extra = nall - nextra;
   auto capital_name = name;
@@ -69,7 +69,7 @@ inline bool isEphemeris(String const &name) {
   return false;
 }
 
-Double rad2arcsec(Double value_in_rad) {
+double rad2arcsec(double value_in_rad) {
   return Quantity(value_in_rad, "rad").getValue("arcsec");
 }
 
@@ -125,16 +125,16 @@ void SDDoubleCircleFilter::initFilter() {
 
 int SDDoubleCircleFilter::isFiltratePerRow(VisBuffer2 const *vb,
     Vector<bool> &is_filtrate) {
-  Vector<Double> current_time = vb->time();
-  Vector<Int> field_id = vb->fieldId();
-  Vector<Int> antenna_id = vb->antenna1();
-  Vector<Int> feed_id = vb->feed1();
+  Vector<double> current_time = vb->time();
+  Vector<int> field_id = vb->fieldId();
+  Vector<int> antenna_id = vb->antenna1();
+  Vector<int> feed_id = vb->feed1();
 
-  uInt nrows = current_time.nelements();
+  unsigned int nrows = current_time.nelements();
   if (is_filtrate.nelements() != nrows) {
     is_filtrate.resize(nrows);
   }
-  for (uInt i = 0; i < nrows; ++i) {
+  for (unsigned int i = 0; i < nrows; ++i) {
     is_filtrate[i] = TimeRangeListTool::InRange(
         timerange_list_[TimeRangeKey(field_id[i], antenna_id[i], feed_id[i])],
         current_time[i]);
@@ -156,7 +156,7 @@ void SDDoubleCircleFilter::syncWith(ViImplementation2 const *vii) {
     SDDoubleCircleGainCalImpl worker;
     LogIO os(LogOrigin("SDDoubleCircleFilter", "syncWith", WHERE));
 
-    Int smoothingSize = -1;    // use default smoothing size
+    int smoothingSize = -1;    // use default smoothing size
     worker.setCentralRegion(central_disk_radius_);
     if (smooth_) {
       worker.setSmoothing(smoothingSize);
@@ -167,12 +167,12 @@ void SDDoubleCircleFilter::syncWith(ViImplementation2 const *vii) {
     // make a map between SOURCE_ID and source NAME
     MeasurementSet const &ms = vii->ms();
     auto const &sourceTable = ms.source();
-    ScalarColumn<Int> idCol(sourceTable,
+    ScalarColumn<int> idCol(sourceTable,
         sourceTable.columnName(MSSource::MSSourceEnums::SOURCE_ID));
     ScalarColumn<String> nameCol(sourceTable,
         sourceTable.columnName(MSSource::MSSourceEnums::NAME));
-    std::map<Int, String> sourceMap;
-    for (uInt irow = 0; irow < sourceTable.nrow(); ++irow) {
+    std::map<int, String> sourceMap;
+    for (unsigned int irow = 0; irow < sourceTable.nrow(); ++irow) {
       auto sourceId = idCol(irow);
       if (sourceMap.find(sourceId) == sourceMap.end()) {
         sourceMap[sourceId] = nameCol(irow);
@@ -184,54 +184,54 @@ void SDDoubleCircleFilter::syncWith(ViImplementation2 const *vii) {
     idCol.attach(fieldTable,
         fieldTable.columnName(MSField::MSFieldEnums::SOURCE_ID));
     ROArrayMeasColumn<MDirection> dirCol(fieldTable, "REFERENCE_DIR");
-    std::map<Int, Int> fieldMap;
-    for (uInt irow = 0; irow < fieldTable.nrow(); ++irow) {
+    std::map<int, int> fieldMap;
+    for (unsigned int irow = 0; irow < fieldTable.nrow(); ++irow) {
       auto sourceId = idCol(irow);
-      fieldMap[static_cast<Int>(irow)] = sourceId;
+      fieldMap[static_cast<int>(irow)] = sourceId;
     }
 
     // access to subtable columns
-    ROScalarQuantColumn<Double> antennaDiameterColumn(ms.antenna(),
+    ROScalarQuantColumn<double> antennaDiameterColumn(ms.antenna(),
         "DISH_DIAMETER");
-    ROArrayQuantColumn<Double> observingFrequencyColumn(ms.spectralWindow(),
+    ROArrayQuantColumn<double> observingFrequencyColumn(ms.spectralWindow(),
         "CHAN_FREQ");
 
     // make a list of nchan
     auto const &spw_table = ms.spectralWindow();
     idCol.attach(spw_table, "NUM_CHAN");
-    Vector<Int> nChanParList = idCol.getColumn();
+    Vector<int> nChanParList = idCol.getColumn();
 
     // traverse MS
-    Int cols[] = { MS::FIELD_ID, MS::ANTENNA1, MS::FEED1, MS::DATA_DESC_ID };
-    Int *colsp = cols;
-    Block<Int> sortCols(4, colsp, false);
+    int cols[] = { MS::FIELD_ID, MS::ANTENNA1, MS::FEED1, MS::DATA_DESC_ID };
+    int *colsp = cols;
+    Block<int> sortCols(4, colsp, false);
     MSIter msIter(ms, sortCols, 0.0, false, false);
     for (msIter.origin(); msIter.more(); msIter++) {
       MeasurementSet const currentMS = msIter.table();
 
-      uInt nrow = currentMS.nrow();
+      unsigned int nrow = currentMS.nrow();
       os << LogIO::DEBUGGING << "nrow = " << nrow << LogIO::POST;
       if (nrow == 0) {
         os << LogIO::DEBUGGING << "Skip" << LogIO::POST;
         continue;
       }
-      Int ispw = msIter.spectralWindowId();
+      int ispw = msIter.spectralWindowId();
       if (nChanParList[ispw] == 4) {
         // Skip WVR
         os << LogIO::DEBUGGING << "Skip " << ispw << "(nchan "
             << nChanParList[ispw] << ")" << LogIO::POST;
         continue;
       }
-      ScalarColumn<Int> antennaCol(currentMS, "ANTENNA1");
-      Int antenna_id = antennaCol(0);
+      ScalarColumn<int> antennaCol(currentMS, "ANTENNA1");
+      int antenna_id = antennaCol(0);
       os << "Process antenna " << antenna_id
           << " spw " << ispw << "(nchan " << nChanParList[ispw] << ")"
           << LogIO::POST;
 
-      Int field_id = msIter.fieldId();
+      int field_id = msIter.fieldId();
 
-      ScalarColumn<Int> feedCol(currentMS, "FEED1");
-      Int feed_id = feedCol(0);
+      ScalarColumn<int> feedCol(currentMS, "FEED1");
+      int feed_id = feedCol(0);
       os << LogIO::DEBUGGING << "FIELD_ID " << field_id << " ANTENNA1 "
           << antenna_id
           //currAnt_
@@ -252,13 +252,13 @@ void SDDoubleCircleFilter::syncWith(ViImplementation2 const *vii) {
       os << LogIO::DEBUGGING << "SOURCE_ID " << fieldMap[field_id]
           << " SOURCE_NAME " << sourceMap[fieldMap[field_id]] << LogIO::POST;
       auto const isEphem = ::isEphemeris(sourceMap[fieldMap[field_id]]);
-      Matrix<Double> offset_direction;
+      Matrix<double> offset_direction;
       if (isEphem) {
         pcalc.setMovingSource(sourceMap[fieldMap[field_id]]);
         offset_direction = pcalc.getDirection();
       } else {
         pcalc.unsetMovingSource();
-        Matrix<Double> direction = pcalc.getDirection();
+        Matrix<double> direction = pcalc.getDirection();
 
         // absolute coordinate -> offset from center
         OrthographicProjector projector(1.0f);
@@ -284,10 +284,10 @@ void SDDoubleCircleFilter::syncWith(ViImplementation2 const *vii) {
       //      os << LogIO::DEBUGGING<< "offset_direction[" << i << "]=" << direction_p[i] << LogIO::POST;
       //    }
 
-      ScalarColumn<Double> timeCol(currentMS, "TIME");
-      Vector<Double> time = timeCol.getColumn();
+      ScalarColumn<double> timeCol(currentMS, "TIME");
+      Vector<double> time = timeCol.getColumn();
       timeCol.attach(currentMS, "INTERVAL");
-      Vector<Double> interval = timeCol.getColumn();
+      Vector<double> interval = timeCol.getColumn();
 
       // tell some basic information to worker object
       Quantity antennaDiameterQuant = antennaDiameterColumn(antenna_id);
@@ -295,7 +295,7 @@ void SDDoubleCircleFilter::syncWith(ViImplementation2 const *vii) {
       os << LogIO::DEBUGGING << "antenna diameter = "
           << worker.getAntennaDiameter() << "m" << LogIO::POST;
       Vector<Quantity> observingFrequencyQuant = observingFrequencyColumn(ispw);
-      Double meanFrequency = 0.0;
+      double meanFrequency = 0.0;
       auto numChan = observingFrequencyQuant.nelements();
       os << LogIO::DEBUGGING << "numChan = " << numChan << LogIO::POST;
       assert(numChan > 0);
@@ -311,7 +311,7 @@ void SDDoubleCircleFilter::syncWith(ViImplementation2 const *vii) {
       worker.setObservingFrequency(meanFrequency);
       os << LogIO::DEBUGGING << "observing frequency = "
           << worker.getObservingFrequency() / 1e9 << "GHz" << LogIO::POST;
-      Double primaryBeamSize = worker.getPrimaryBeamSize();
+      double primaryBeamSize = worker.getPrimaryBeamSize();
       os << LogIO::DEBUGGING << "primary beam size = "
           << rad2arcsec(primaryBeamSize) << " arcsec" << LogIO::POST;
 

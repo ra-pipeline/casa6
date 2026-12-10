@@ -94,14 +94,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //---------------------------------------------------------------
     //
     IlluminationConvFunc awEij;
-    void awcppeij(Double *griduvw, Double *area,
-		 Double *raoff1, Double *decoff1,
-		 Double *raoff2, Double *decoff2, 
-		 Int *doGrad,
+    void awcppeij(double *griduvw, double *area,
+		 double *raoff1, double *decoff1,
+		 double *raoff2, double *decoff2, 
+		 int *doGrad,
 		 Complex *weight,
 		 Complex *dweight1,
 		 Complex *dweight2,
-		 Double *currentCFPA)
+		 double *currentCFPA)
     {
       Complex w,d1,d2;
       awEij.getValue(griduvw, raoff1, raoff2, decoff1, decoff2,
@@ -112,7 +112,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
   }
 
-  ATerm* AWProjectFT::createTelescopeATerm(const String& telescopeName, const Bool& isATermOn)
+  ATerm* AWProjectFT::createTelescopeATerm(const String& telescopeName, const bool& isATermOn)
   {
     LogIO os(LogOrigin("AWProjectFT", "createTelescopeATerm",WHERE));
     
@@ -133,12 +133,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   std::shared_ptr<ConvolutionFunction> AWProjectFT::makeCFObject(const String& telescopeName,
-							    const Bool aTermOn,
-							    const Bool psTermOn,
-							    const Bool wTermOn,
-							    const Bool mTermOn,
-							    const Bool wbAWP,
-							    const Bool conjBeams)
+							    const bool aTermOn,
+							    const bool psTermOn,
+							    const bool wTermOn,
+							    const bool mTermOn,
+							    const bool wbAWP,
+							    const bool conjBeams)
   {
       LogIO log_l(LogOrigin("AWProjectFT", "makeCFObject"));
       if ((psTermOn==false) && (aTermOn==false))
@@ -153,7 +153,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     if (aTermOn == false) {apertureFunction->setOpCode(CFTerms::NOOP);}
     if (psTermOn == false) psTerm->setOpCode(CFTerms::NOOP);
-    if (wTermOn == False) wTerm->setOpCode(CFTerms::NOOP);
+    if (wTermOn == false) wTerm->setOpCode(CFTerms::NOOP);
     //
     // Construct the CF object with appropriate CFTerms.
     //
@@ -202,8 +202,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // cfCache_p=cfcache;
     convSampling=OVERSAMPLING;
     //convSize=CONVSIZE;
-    Long hostRAM = (HostInfo::memoryTotal(true)*1024); // In bytes
-    hostRAM = hostRAM/(sizeof(Float)*2); // In complex pixels
+    long hostRAM = (HostInfo::memoryTotal(true)*1024); // In bytes
+    hostRAM = hostRAM/(sizeof(float)*2); // In complex pixels
     if (cachesize > hostRAM) cachesize=hostRAM;
     sigma=1.0;
     canComputeResiduals_p=DORES;
@@ -216,17 +216,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //---------------------------------------------------------------
   //
-  AWProjectFT::AWProjectFT(Int nWPlanes, Long icachesize, 
+  AWProjectFT::AWProjectFT(int nWPlanes, long icachesize, 
 			   std::shared_ptr<CFCache>& cfcache,
 			   std::shared_ptr<ConvolutionFunction>& cf,
 			   std::shared_ptr<VisibilityResamplerBase>& visResampler,
-			   Bool applyPointingOffset,
-			   Bool doPBCorr,
-			   Int itilesize, 
-			   Float pbLimit,
-			   Bool usezero,
-			   Bool conjBeams,
-			   Bool doublePrecGrid,
+			   bool applyPointingOffset,
+			   bool doPBCorr,
+			   int itilesize, 
+			   float pbLimit,
+			   bool usezero,
+			   bool conjBeams,
+			   bool doublePrecGrid,
 			   PolOuterProduct::MuellerType muellerType)
     : FTMachine(cfcache,cf), padding_p(1.0), nWPlanes_p(nWPlanes),
       imageCache(0), cachesize(icachesize), tilesize(itilesize),
@@ -260,8 +260,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // cfCache_p=cfcache;
     convSampling=OVERSAMPLING;
     //convSize=CONVSIZE;
-    Long hostRAM = (HostInfo::memoryTotal(true)*1024); // In bytes
-    hostRAM = hostRAM/(sizeof(Float)*2); // In complex pixels
+    long hostRAM = (HostInfo::memoryTotal(true)*1024); // In bytes
+    hostRAM = hostRAM/(sizeof(float)*2); // In complex pixels
     if (cachesize > hostRAM) cachesize=hostRAM;
     sigma=1.0;
     canComputeResiduals_p=DORES;
@@ -344,7 +344,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    uvOffset.resize();
 	    uvScale=other.uvScale;
 	    uvOffset=other.uvOffset;
-	    gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
+	    gridder = new ConvolveGridder<double, Complex>(IPosition(2, nx, ny),
 							   uvScale, uvOffset,
 							   "SF");
 	  }
@@ -444,11 +444,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     CoordinateSystem cs=image->coordinates();
     uvScale.resize(3);
     uvScale=0.0;
-    uvScale(0)=Float(nx)*cs.increment()(0); 
-    uvScale(1)=Float(ny)*cs.increment()(1); 
-    uvScale(2)=Float(wConvSize)*abs(cs.increment()(0));
+    uvScale(0)=float(nx)*cs.increment()(0); 
+    uvScale(1)=float(ny)*cs.increment()(1); 
+    uvScale(2)=float(wConvSize)*abs(cs.increment()(0));
     
-    Int index= cs.findCoordinate(Coordinate::SPECTRAL);
+    int index= cs.findCoordinate(Coordinate::SPECTRAL);
     SpectralCoordinate spCS = cs.spectralCoordinate(index);
     imRefFreq_p = spCS.referenceValue()(0);
     
@@ -458,7 +458,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     uvOffset(2)=0;
     
     if(gridder) delete gridder; gridder=0;
-    gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
+    gridder = new ConvolveGridder<double, Complex>(IPosition(2, nx, ny),
 						   uvScale, uvOffset,
 						   "SF");
     
@@ -469,23 +469,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // extended convolution function can fit easily
     if(isTiled) 
       {
-	Float tileOverlap=0.5;
+	float tileOverlap=0.5;
 	tilesize=min(256,tilesize);
 	IPosition tileShape=IPosition(4,tilesize,tilesize,npol,nchan);
-	Vector<Float> tileOverlapVec(4);
+	Vector<float> tileOverlapVec(4);
 	tileOverlapVec=0.0;
 	tileOverlapVec(0)=tileOverlap;
 	tileOverlapVec(1)=tileOverlap;
 	if (sizeof(long) < 4)  // 32-bit machine
 	  {
-	    Int tmpCacheVal=static_cast<Int>(cachesize);
+	    int tmpCacheVal=static_cast<int>(cachesize);
 	    imageCache=new LatticeCache <Complex> (*image, tmpCacheVal, tileShape, 
 						   tileOverlapVec,
 						   (tileOverlap>0.0));
 	  }
 	else  // 64-bit machine
 	  {
-	    Long tmpCacheVal=cachesize;
+	    long tmpCacheVal=cachesize;
 	    imageCache=new LatticeCache <Complex> (*image, tmpCacheVal, tileShape, 
 						   tileOverlapVec,
 						   (tileOverlap>0.0));
@@ -493,15 +493,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
     
 #if(USETABLES)
-    Double StepSize;
-    Int N=500000;
+    double StepSize;
+    int N=500000;
     StepSize = abs((((2*nx)/uvScale(0))/(sigma) + 
 		    MAXPOINTINGERROR*1.745329E-02*(sigma)/3600.0))/N;
     if (!awEij.isReady())
       {
 	log_l << "Making lookup table for exp function with a resolution of " 
 	      << StepSize << " radians.  "
-	      << "Memory used: " << sizeof(Float)*N/(1024.0*1024.0)<< " MB." 
+	      << "Memory used: " << sizeof(float)*N/(1024.0*1024.0)<< " MB." 
 	      << LogIO::NORMAL 
 	      <<LogIO::POST;
 	
@@ -511,7 +511,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	
 	log_l << "Making lookup table for complex exp function with a resolution of " 
 	      << 2*M_PI/N << " radians.  "
-	      << "Memory used: " << 2*sizeof(Float)*N/(1024.0*1024.0) << " MB." 
+	      << "Memory used: " << 2*sizeof(float)*N/(1024.0*1024.0) << " MB." 
 	      << LogIO::NORMAL
 	      << LogIO::POST;
 	awEij.initCExpTable(N);
@@ -533,7 +533,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 							 MEpoch& last)
   {
     LogIO log_l(LogOrigin("AWProjectFT","makeCoordinateMachine[R&D]"));
-    Double time = getCurrentTimeStamp(vb);
+    double time = getCurrentTimeStamp(vb);
     
     MEpoch epoch(Quantity(time,Second),MEpoch::TAI);
     //  epoch = MEpoch(Quantity(time,Second),MEpoch::TAI);
@@ -567,17 +567,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //---------------------------------------------------------------
   //
   int AWProjectFT::findPointingOffsets(const VisBuffer& vb, 
-					Array<Float> &l_off,
-					Array<Float> &m_off,
-					Bool Evaluate)
+					Array<float> &l_off,
+					Array<float> &m_off,
+					bool Evaluate)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "findPointingOffsets[R&D]"));
-    Int NAnt = 0;
+    int NAnt = 0;
     MEpoch LAST;
-    Double thisTime = getCurrentTimeStamp(vb);
+    double thisTime = getCurrentTimeStamp(vb);
     //    Array<Float> pointingOffsets = epJ->nearest(thisTime);
     if ((epJ_p == nullptr)) return 0;
-    Array<Float> pointingOffsets; epJ_p->nearest(thisTime,pointingOffsets);
+    Array<float> pointingOffsets; epJ_p->nearest(thisTime,pointingOffsets);
     NAnt=pointingOffsets.shape()(2);
     l_off.resize(IPosition(3,1,1,NAnt)); // Poln x NChan x NAnt 
     m_off.resize(IPosition(3,1,1,NAnt)); // Poln x NChan x NAnt 
@@ -617,18 +617,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // An array of shape [2,1,1]!
     //
-    Array<Double> phaseDir = vb.msColumns().field().phaseDir().getColumn();
-    Double RA0   = phaseDir(IPosition(3,0,0,0));
-    Double Dec0  = phaseDir(IPosition(3,1,0,0));
+    Array<double> phaseDir = vb.msColumns().field().phaseDir().getColumn();
+    double RA0   = phaseDir(IPosition(3,0,0,0));
+    double Dec0  = phaseDir(IPosition(3,1,0,0));
     //  
     // Compute reference (HA,Dec)
     //
-    Double LST   = LAST.get(Day).getValue();
-    Double SDec0 = sin(Dec0), CDec0=cos(Dec0);
+    double LST   = LAST.get(Day).getValue();
+    double SDec0 = sin(Dec0), CDec0=cos(Dec0);
     LST -= floor(LST); // Extract the fractional day
     LST *= 2*M_PI;// Convert to Raidan
     
-    Double HA0;
+    double HA0;
     HA0 = LST - RA0;
     Quantity QHA0(HA0,Radian), QDEC0(Dec0,Radian);
     //
@@ -639,8 +639,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     MDirection tmpHADec = toHADec(AzEl0);
     
-    Double Az0_Rad = AzEl0.getAngle(Radian).getValue()(0);
-    Double El0_Rad = AzEl0.getAngle(Radian).getValue()(1);
+    double Az0_Rad = AzEl0.getAngle(Radian).getValue()(0);
+    double El0_Rad = AzEl0.getAngle(Radian).getValue()(1);
     
     //
     // Convert the antenna pointing offsets from (Az,El)-->(RA,Dec)-->(l,m) 
@@ -660,7 +660,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// Convert offsetted (Az,El) to (HA,Dec) and then to (RA,Dec)
 	//
 	MDirection HADec = toHADec(AzEl);
-	Double HA,Dec,RA, dRA;
+	double HA,Dec,RA, dRA;
 	HA  = HADec.getAngle(Radian).getValue()(0);
 	Dec = HADec.getAngle(Radian).getValue()(1);
 	RA  = LST - HA;
@@ -685,13 +685,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //---------------------------------------------------------------
   //
   int AWProjectFT::findPointingOffsets(const VisBuffer& vb, 
-					 Cube<Float>& pointingOffsets,
-					Array<Float> &l_off,
-					Array<Float> &m_off,
-					Bool Evaluate)
+					 Cube<float>& pointingOffsets,
+					Array<float> &l_off,
+					Array<float> &m_off,
+					bool Evaluate)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "findPointingOffsets[R&D]"));
-    Int NAnt = 0;
+    int NAnt = 0;
     //Float tmp;
     // TBD: adapt the following to VisCal mechanism:
     MEpoch LAST;
@@ -743,18 +743,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // An array of shape [2,1,1]!
     //
-    Array<Double> phaseDir = vb.msColumns().field().phaseDir().getColumn();
-    Double RA0   = phaseDir(IPosition(3,0,0,0));
-    Double Dec0  = phaseDir(IPosition(3,1,0,0));
+    Array<double> phaseDir = vb.msColumns().field().phaseDir().getColumn();
+    double RA0   = phaseDir(IPosition(3,0,0,0));
+    double Dec0  = phaseDir(IPosition(3,1,0,0));
     //  
     // Compute reference (HA,Dec)
     //
-    Double LST   = LAST.get(Day).getValue();
-    Double SDec0 = sin(Dec0), CDec0=cos(Dec0);
+    double LST   = LAST.get(Day).getValue();
+    double SDec0 = sin(Dec0), CDec0=cos(Dec0);
     LST -= floor(LST); // Extract the fractional day
     LST *= 2*M_PI;// Convert to Raidan
     
-    Double HA0;
+    double HA0;
     HA0 = LST - RA0;
     Quantity QHA0(HA0,Radian), QDEC0(Dec0,Radian);
     //
@@ -765,8 +765,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     MDirection tmpHADec = toHADec(AzEl0);
     
-    Double Az0_Rad = AzEl0.getAngle(Radian).getValue()(0);
-    Double El0_Rad = AzEl0.getAngle(Radian).getValue()(1);
+    double Az0_Rad = AzEl0.getAngle(Radian).getValue()(0);
+    double El0_Rad = AzEl0.getAngle(Radian).getValue()(1);
     
     //
     // Convert the antenna pointing offsets from (Az,El)-->(RA,Dec)-->(l,m) 
@@ -786,7 +786,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// Convert offsetted (Az,El) to (HA,Dec) and then to (RA,Dec)
 	//
 	MDirection HADec = toHADec(AzEl);
-	Double HA,Dec,RA, dRA;
+	double HA,Dec,RA, dRA;
 	HA  = HADec.getAngle(Radian).getValue()(0);
 	Dec = HADec.getAngle(Radian).getValue()(1);
 	RA  = LST - HA;
@@ -812,7 +812,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   void AWProjectFT::makeSensitivityImage(const VisBuffer& vb, 
 					 const ImageInterface<Complex>& imageTemplate,
-					 ImageInterface<Float>& sensitivityImage)
+					 ImageInterface<float>& sensitivityImage)
   {
     if (convFuncCtor_p->makeAverageResponse(vb, imageTemplate, sensitivityImage))
       cfCache_p->flush(sensitivityImage,sensitivityPatternQualifierStr_p); 
@@ -821,7 +821,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //---------------------------------------------------------------
   //
   void AWProjectFT::normalizeAvgPB(ImageInterface<Complex>& inImage,
-				   ImageInterface<Float>& outImage)
+				   ImageInterface<float>& outImage)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "normalizeAvgPB[R&D]"));
     if (pbNormalized_p) return;
@@ -831,9 +831,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     outImage.resize(inShape);
     outImage.setCoordinateInfo(inImage.coordinates());
 
-    Bool isRefIn;
+    bool isRefIn;
     Array<Complex> inBuf;
-    Array<Float> outBuf;
+    Array<float> outBuf;
 
     isRefIn  = inImage.get(inBuf);
     //isRefOut = outImage.get(outBuf);
@@ -893,8 +893,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     LogIO log_l(LogOrigin("AWProjectFT", "normalizeAvgPB[R&D]"));
     if (pbNormalized_p) return;
-    Bool isRefF;
-    Array<Float> avgPBBuf;
+    bool isRefF;
+    Array<float> avgPBBuf;
     isRefF=avgPB_p->get(avgPBBuf);
     //    Float pbMax = max(avgPBBuf);
       {
@@ -906,10 +906,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      << LogIO::NORMAL << LogIO::POST;
 	
 	IPosition avgPBShape(avgPB_p->shape()),ndx(4,0,0,0,0);
-	Vector<Float> peak(avgPBShape(2));
+	Vector<float> peak(avgPBShape(2));
 	
 	
-	Float pbMax = max(avgPBBuf);
+	float pbMax = max(avgPBBuf);
 	if (fabs(pbMax-1.0) > 1E-3)
 	  {
 	    //	    avgPBBuf = avgPBBuf/noOfPASteps;
@@ -953,17 +953,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
   //
   //---------------------------------------------------------------
-  void AWProjectFT::makeCFPolMap(const VisBuffer& vb, const Vector<Int>& locCfStokes,
-				 Vector<Int>& polM)
+  void AWProjectFT::makeCFPolMap(const VisBuffer& vb, const Vector<int>& locCfStokes,
+				 Vector<int>& polM)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "makeCFPolMap[R&D]"));
-    Vector<Int> msStokes = vb.corrType();
-    Int nPol = msStokes.nelements();
+    Vector<int> msStokes = vb.corrType();
+    int nPol = msStokes.nelements();
     polM.resize(polMap.shape());
     polM = -1;
 
-    for(Int i=0;i<nPol;i++)
-      for(uInt j=0;j<locCfStokes.nelements();j++)
+    for(int i=0;i<nPol;i++)
+      for(unsigned int j=0;j<locCfStokes.nelements();j++)
 	if (locCfStokes(j) == msStokes(i))
 	    {polM(i) = j;break;}
   }
@@ -978,8 +978,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // conjugate map will be [0,-1,-1,1].
   //
   void AWProjectFT::makeConjPolMap(const VisBuffer& vb, 
-				     const Vector<Int> cfPolMap, 
-				     Vector<Int>& conjPolMap)
+				     const Vector<int> cfPolMap, 
+				     Vector<int>& conjPolMap)
   {
     if (conjPolMap.nelements() > 0) return;
 
@@ -995,7 +995,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     log_l << "############....temp code!!!!!!!!!! "
 	  << SynthesisUtils::mapSpwIDToPolID(vb,selectedSpw_p(0))
 	  << LogIO::DEBUG1;
-    Vector<Int> polIDs=SynthesisUtils::mapSpwIDToPolID(vb,selectedSpw_p(0));
+    Vector<int> polIDs=SynthesisUtils::mapSpwIDToPolID(vb,selectedSpw_p(0));
     if (polIDs.nelements()==0)
       log_l << "Internal Error: Selected SPW did not map to any pol!" << LogIO::EXCEPTION;
     //
@@ -1003,8 +1003,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // VB.  This implies that the code assumes that all selected SPWs
     // have the same pol. setup.
     //
-    Int polID=polIDs(0);
-    Array<Int> stokesForAllIFs = vb.msColumns().polarization().corrType().get(polID);
+    int polID=polIDs(0);
+    Array<int> stokesForAllIFs = vb.msColumns().polarization().corrType().get(polID);
     IPosition stokesShape(stokesForAllIFs.shape());
     IPosition firstIFStart(stokesShape),firstIFLength(stokesShape);
     //
@@ -1013,16 +1013,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // array could have only one column as well.
     //
     firstIFStart(0)=0;firstIFLength(0)=stokesShape(0);
-    for(uInt i=1;i<stokesShape.nelements();i++) {firstIFStart(i)=0;firstIFLength(i)=1;}
+    for(unsigned int i=1;i<stokesShape.nelements();i++) {firstIFStart(i)=0;firstIFLength(i)=1;}
     //
     // Construct the slicer and produce the slice.  .nonDegenerate
     // required to ensure the result of slice is a pure vector.
     //
-    Vector<Int> visStokes = stokesForAllIFs(Slicer(firstIFStart,firstIFLength)).nonDegenerate();
+    Vector<int> visStokes = stokesForAllIFs(Slicer(firstIFStart,firstIFLength)).nonDegenerate();
 
     conjPolMap = cfPolMap;
     
-    Int i,j,N = cfPolMap.nelements();
+    int i,j,N = cfPolMap.nelements();
     for(i=0;i<N;i++)
       if (cfPolMap[i] > -1)
 	{
@@ -1057,12 +1057,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // Convert the CFs in the supplied CFStore to
   // A(nu)<Convolution>A(nu_*)
   //
-  void AWProjectFT::makeWBCFWt(CFStore2& cfs, const Double imRefFreq)
+  void AWProjectFT::makeWBCFWt(CFStore2& cfs, const double imRefFreq)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "makeWBCFWt[R&D]"));
     log_l << "Converting WTCFs to wide-band versions" << LogIO::POST;
 
-    Vector<Int> ant1List, ant2List;
+    Vector<int> ant1List, ant2List;
     Vector<Quantity> paList;
     ant1List = cfs.getAnt1List();
     ant2List = cfs.getAnt2List();
@@ -1071,7 +1071,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (paNdxProcessed_p.nelements() == 0) {paNdxProcessed_p.resize(1); paNdxProcessed_p[0]=false;}
     std::shared_ptr<CFBuffer> cfb_l, cfb_clone;
     Quantity dPA(360.0,"deg");
-    for (uInt pa=0;pa<paList.nelements();pa++)
+    for (unsigned int pa=0;pa<paList.nelements();pa++)
       for (uint a1=0;a1<ant1List.nelements(); a1++)
 	for (uint a2=0;a2<ant2List.nelements(); a2++)
 	  {
@@ -1079,8 +1079,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    if (!paNdxProcessed_p[pa])
 	      {
 		paNdxProcessed_p[pa]=true;
-		Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
-		Double fIncr, wIncr;
+		Vector<double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
+		double fIncr, wIncr;
 		cfb_l = cfs.getCFBuffer(paList[pa], dPA, ant1List(a1), ant2List(a2));
 		cfb_l->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
 		
@@ -1102,15 +1102,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		// Damn!  Convolver does not work for complex convolution!
 		//		Convolver<Complex> convolver;
 
-		for (Int nw=0;nw<(Int)wVals.nelements(); nw++)
-		  for (Int nf=0;nf<(Int)fVals.nelements(); nf++)
-		    for (Int ipol=0;ipol<(Int)conjMVals.nelements();ipol++)
-		      for (Int mRow=0;mRow<(Int)conjMVals[ipol].nelements(); mRow++)
+		for (int nw=0;nw<(int)wVals.nelements(); nw++)
+		  for (int nf=0;nf<(int)fVals.nelements(); nf++)
+		    for (int ipol=0;ipol<(int)conjMVals.nelements();ipol++)
+		      for (int mRow=0;mRow<(int)conjMVals[ipol].nelements(); mRow++)
 			{
-			  Double f, cf;
+			  double f, cf;
 			  f=fVals[nf];
 			  cf=sqrt(2*imRefFreq*imRefFreq - f*f);
-			  Int conjNF = cfb_l->nearestFreqNdx(cf);
+			  int conjNF = cfb_l->nearestFreqNdx(cf);
 			  // cerr << "###PTRs: " 
 			  //      << &(*(cfb_l->getCFCellPtr(nf,nw,conjMNdx[ipol][mRow]))) << " "
 			  //      << &(*(cfb_clone->getCFCellPtr(nf,nw,conjMNdx[ipol][mRow]))) << " "
@@ -1151,22 +1151,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     LogIO log_l(LogOrigin("AWProjectFT", "findConvFunction[R&D]"));
     if (!paChangeDetector.changed(vb,0)) return;
-    Int cfSource=CFDefs::NOTCACHED;
+    int cfSource=CFDefs::NOTCACHED;
     CoordinateSystem ftcoords;
     // Think of a generic call to get the key-values.  And a
     // overloadable method (or an externally supplied one?) to convert
     // the values to key-ids.  That will ensure that AWProjectFT
     // remains the A-Projection algorithm implementation configurable
     // by the behaviour of the supplied objects.
-    Float pa=getVBPA(vb);
+    float pa=getVBPA(vb);
     //UUU// ok();
     visResampler_p->setMaps(chanMap, polMap); //UUU Added here.
     visResampler_p->setFreqMaps(expandedSpwFreqSel_p,expandedSpwConjFreqSel_p);
 
     lastPAUsedForWtImg = currentCFPA = pa;
 
-    Vector<Double> pointingOffset(convFuncCtor_p->findPointingOffset(image,vb));
-    Float dPA = paChangeDetector.getParAngleTolerance().getValue("rad");
+    Vector<double> pointingOffset(convFuncCtor_p->findPointingOffset(image,vb));
+    float dPA = paChangeDetector.getParAngleTolerance().getValue("rad");
     Quantity dPAQuant = Quantity(paChangeDetector.getParAngleTolerance());
     cfSource = visResampler_p->makeVBRow2CFMap(*cfs2_p,*convFuncCtor_p, vb,
 					       dPAQuant,
@@ -1175,7 +1175,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (cfSource == CFDefs::NOTCACHED)
       {
 	PolMapType polMat, polIndexMat, conjPolMat, conjPolIndexMat;
-	Vector<Int> visPolMap(vb.corrType());
+	Vector<int> visPolMap(vb.corrType());
 	polMat = pop_p->makePolMat(visPolMap,polMap);
 	polIndexMat = pop_p->makePol2CFMat(visPolMap,polMap);
 
@@ -1194,7 +1194,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 	// isDryRun = true;
-	Bool pleaseDoAlsoFillTheCF=!dryRun();
+	bool pleaseDoAlsoFillTheCF=!dryRun();
 	convFuncCtor_p->makeConvFunction(image,vb,wConvSize, 
 					 pop_p, pa, dPA, uvScale, uvOffset,spwFreqSel_p,
 					 *cfs2_p, *cfwts2_p, pleaseDoAlsoFillTheCF);
@@ -1211,7 +1211,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     if (!cfCache_p->OTODone())
       {
-	Vector<Int> visPolMap(vb.corrType());
+	Vector<int> visPolMap(vb.corrType());
 
 	PolMapType polMat, conjPolMat;
 	polMat = pop_p->makePolMat(visPolMap,polMap);
@@ -1257,12 +1257,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// than current value have already need made persistent).
 	cfs2_p->makePersistent(cfCache_p->getCacheDir().c_str(),"","",    Quantity(pa,"rad"),dPAQuant,0,0);
 	cfwts2_p->makePersistent(cfCache_p->getCacheDir().c_str(),"","WT",Quantity(pa,"rad"),dPAQuant,0,0);
-	Double memUsed=cfs2_p->memUsage();
+	double memUsed=cfs2_p->memUsage();
 	String unit(" KB");
-	memUsed = (Int)(memUsed/1024.0+0.5);
+	memUsed = (int)(memUsed/1024.0+0.5);
 	if (memUsed > 1024) {memUsed /=1024; unit=" MB";}
 	log_l << "Convolution function memory footprint:" 
-	      << (Int)(memUsed) << unit << " out of a maximum of "
+	      << (int)(memUsed) << unit << " out of a maximum of "
 	      << HostInfo::memoryTotal(true)/1024 << " MB" << LogIO::POST;
 	
 	//
@@ -1303,10 +1303,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // achieve with fewer operations and same memory buffers....but that
   // for later (SB)
   void AWProjectFT::initializeToVis(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,
-				    PtrBlock<SubImage<Float> *> & modelImageVec, 
-				    PtrBlock<SubImage<Float> *>& weightImageVec, 
-				    PtrBlock<SubImage<Float> *>& /*fluxScaleVec*/, 
-				    Block<Matrix<Float> >& weightsVec,
+				    PtrBlock<SubImage<float> *> & modelImageVec, 
+				    PtrBlock<SubImage<float> *>& weightImageVec, 
+				    PtrBlock<SubImage<float> *>& /*fluxScaleVec*/, 
+				    Block<Matrix<float> >& weightsVec,
 				    const VisBuffer& vb)
   {
     LogIO log_p(LogOrigin("AWProjectFT","initToVis[V][R&D]"));
@@ -1332,7 +1332,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	if (isDryRun) return;
 
 	// Get the sensitivity Image
-	Matrix<Float> tempWts;
+	Matrix<float> tempWts;
 	tempWts.resize();
 	getWeightImage(*(weightImageVec[0]), tempWts);  // Pure virtual -- call local version
 
@@ -1348,7 +1348,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// Divide by sqrt(avgPB) ////// PBSQWeight
 	//
 	 normalizeImage( *(modelImageVec[0]) , weightsVec[0],  *(weightImageVec[0]), 
-	 		false, (Float)pbLimit_p, (Int)4);
+	 		false, (float)pbLimit_p, (int)4);
       }
     log_p << "Total flux in model image (after avgPB normalization): " 
 	  << sum((*(modelImageVec[0])).get()) << LogIO::POST;
@@ -1367,7 +1367,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //normalizeImage( *(modelImageVec[0]) , weightsVec[0], *(weightImageVec[0]) , false, (Float)pbLimit_p, (Int)3);
       
       // Multiply by sqrt(avgPB) ///// PBSQWeight
-      normalizeImage( *(modelImageVec[0]) , weightsVec[0], *(weightImageVec[0]) , false, (Float)pbLimit_p, (Int)5);
+      normalizeImage( *(modelImageVec[0]) , weightsVec[0], *(weightImageVec[0]) , false, (float)pbLimit_p, (int)5);
   }
   //
   //------------------------------------------------------------------------------
@@ -1436,11 +1436,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     log_l << LogIO::DEBUGGING << "Starting FFT of image" << LogIO::POST;
     
-    Vector<Float> sincConv(nx);
-    Float centerX=nx/2;
-    for (Int ix=0;ix<nx;ix++) 
+    Vector<float> sincConv(nx);
+    float centerX=nx/2;
+    for (int ix=0;ix<nx;ix++) 
       {
-	Float x=M_PI*Float(ix-centerX)/(Float(nx)*Float(convSampling));
+	float x=M_PI*float(ix-centerX)/(float(nx)*float(convSampling));
 	if(ix==centerX) sincConv(ix)=1.0;
 	else            sincConv(ix)=sin(x)/x;
       }
@@ -1460,7 +1460,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       LatticeIterator<Complex> lix(*lattice, lsx);
 	  
       verifyShapes(avgPB_p->shape(), image->shape());
-      Array<Float> avgBuf; avgPB_p->get(avgBuf);
+      Array<float> avgBuf; avgPB_p->get(avgBuf);
       // If the total-power sensitivity pattern peak is too low, warn
       // the user.  This usually is indicative of a rat somewhere in
       // the pipes upstream...
@@ -1472,7 +1472,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  
 
       LatticeStepper lpb(avgPB_p->shape(),cursorShape,axisPath);
-      LatticeIterator<Float> lipb(*avgPB_p, lpb);
+      LatticeIterator<float> lipb(*avgPB_p, lpb);
 
       Vector<Complex> griddedVis;
       //
@@ -1482,11 +1482,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //
       for(lix.reset(),lipb.reset();!lix.atEnd();lix++,lipb++) 
 	{
-	  Int iy=lix.position()(1);
+	  int iy=lix.position()(1);
 	  //	  gridder->correctX1D(correction,iy);
 	  griddedVis = lix.rwVectorCursor();
 	  
-	  Vector<Float> PBCorrection(lipb.rwVectorCursor().shape());
+	  Vector<float> PBCorrection(lipb.rwVectorCursor().shape());
 	  PBCorrection = lipb.rwVectorCursor();
 	  for(int ix=0;ix<nx;ix++) 
 	    {
@@ -1516,7 +1516,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void AWProjectFT::initializeToVis(ImageInterface<Complex>& iimage,
 				     const VisBuffer& vb,
 				     Array<Complex>& griddedVis,
-				     Vector<Double>& uvscale)
+				     Vector<double>& uvscale)
   {
     initializeToVis(iimage, vb);
     griddedVis.assign(griddedData); //using the copy for storage
@@ -1554,7 +1554,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // initialize the grid.
   //
   void AWProjectFT::initializeToSky(ImageInterface<Complex>& iimage,
-				     Matrix<Float>& weight,
+				     Matrix<float>& weight,
 				     const VisBuffer& vb)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "initializeToSky[R&D]"));
@@ -1648,7 +1648,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //---------------------------------------------------------------
   //
   Array<Complex>* AWProjectFT::getDataPointer(const IPosition& centerLoc2D,
-					       Bool readonly) 
+					       bool readonly) 
   {
     Array<Complex>* result;
     // Is tiled: get tiles and set up offsets
@@ -1665,7 +1665,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //---------------------------------------------------------------
   //
-  void AWProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
+  void AWProjectFT::put(const VisBuffer& vb, int row, bool dopsf,
 			FTMachine::Type type)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "put[R&D]"));
@@ -1685,13 +1685,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     Nant_p     = vb.msColumns().antenna().nrow();
 
-    const Matrix<Float> *imagingweight;
+    const Matrix<float> *imagingweight;
     imagingweight=&(vb.imagingWeight());
 
     Cube<Complex> data;
     //Fortran gridder need the flag as ints 
-    Cube<Int> flags;
-    Matrix<Float> elWeight;
+    Cube<int> flags;
+    Matrix<float> elWeight;
     interpolateFrequencyTogrid(vb, *imagingweight,data, flags, elWeight, type);
     // NAnt no longer appears to be used
     //Int NAnt;
@@ -1700,7 +1700,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // If row is -1 then we pass through all rows
     //
-    Int startRow, endRow, nRow;
+    int startRow, endRow, nRow;
     if (row==-1) 
       {
 	nRow=vb.nRow();
@@ -1720,14 +1720,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // noticeable for Stokes I continuum and irrelevant for other
     // cases.
     //
-    Matrix<Double> uvw(3, vb.uvw().nelements());
+    Matrix<double> uvw(3, vb.uvw().nelements());
     uvw=0.0;
-    Vector<Double> dphase(vb.uvw().nelements());
+    Vector<double> dphase(vb.uvw().nelements());
     dphase=0.0;
     //NEGATING to correct for an image inversion problem
-    for (Int i=startRow;i<=endRow;i++) 
+    for (int i=startRow;i<=endRow;i++) 
       {
-	for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+	for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
 	uvw(2,i)=vb.uvw()(i)(2);
       }
     
@@ -1755,7 +1755,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
 
     VBStore vbs;
-    Vector<Int> gridShape = griddedData2.shape().asVector();
+    Vector<int> gridShape = griddedData2.shape().asVector();
     setupVBStore(vbs,vb, elWeight,data,uvw,flags, dphase,dopsf,gridShape);
 
     if (useDoubleGrid_p)
@@ -1775,7 +1775,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //-------------------------------------------------------------------------
   // Gridding
   void AWProjectFT::resampleDataToGrid(Array<Complex>& griddedData_l, VBStore& vbs, 
-				       const VisBuffer& /*vb*/, Bool& dopsf)
+				       const VisBuffer& /*vb*/, bool& dopsf)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "resampleDataToGrid[R&D]"));
     visResampler_p->DataToGrid(griddedData_l, vbs, sumWeight, dopsf); 
@@ -1785,7 +1785,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //-------------------------------------------------------------------------
   // Gridding
   void AWProjectFT::resampleDataToGrid(Array<DComplex>& griddedData_l, VBStore& vbs, 
-				       const VisBuffer& /*vb*/, Bool& dopsf)
+				       const VisBuffer& /*vb*/, bool& dopsf)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "resampleDataToGridD[R&D]"));
     visResampler_p->DataToGrid(griddedData_l, vbs, sumWeight, dopsf); 
@@ -1794,13 +1794,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //---------------------------------------------------------------
   //
-  void AWProjectFT::get(VisBuffer& vb, Int row)
+  void AWProjectFT::get(VisBuffer& vb, int row)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "get[R&D]"));
     // If row is -1 then we pass through all rows
 
     //------COMMON FROM HERE
-    Int startRow, endRow, nRow;
+    int startRow, endRow, nRow;
     if (row==-1) 
       {
 	nRow=vb.nRow();
@@ -1824,14 +1824,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //if (doPointing)   NAnt = findPointingOffsets(vb,l_offsets,m_offsets,true);
     
     // Get the uvws in a form that Fortran can use
-    Matrix<Double> uvw(3, vb.uvw().nelements());
+    Matrix<double> uvw(3, vb.uvw().nelements());
     uvw=0.0;
-    Vector<Double> dphase(vb.uvw().nelements());
+    Vector<double> dphase(vb.uvw().nelements());
     dphase=0.0;
     //NEGATING to correct for an image inversion problem
-    for (Int i=startRow;i<=endRow;i++) 
+    for (int i=startRow;i<=endRow;i++) 
       {
-	for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+	for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
 	uvw(2,i)=vb.uvw()(i)(2);
       }
 
@@ -1867,12 +1867,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // flags(vb.flagCube())=true;
 
     Cube<Complex> data;
-    Cube<Int> flags;
+    Cube<int> flags;
     getInterpolateArrays(vb, data, flags);
 
     VBStore vbs;
     //    setupVBStore(vbs,vb, vb.imagingWeight(),vb.modelVisCube(),uvw,flags, dphase, dopsf);
-    Bool tmpDoPSF=false;
+    bool tmpDoPSF=false;
 
     setupVBStore(vbs,vb, vb.imagingWeight(),data,uvw,flags, dphase,tmpDoPSF,griddedData.shape().asVector());
 
@@ -1903,8 +1903,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   // Finalize the FFT to the Sky. Here we actually do the FFT and
   // return the resulting image
-  ImageInterface<Complex>& AWProjectFT::getImage(Matrix<Float>& weights,
-						  Bool fftNormalization) 
+  ImageInterface<Complex>& AWProjectFT::getImage(Matrix<float>& weights,
+						  bool fftNormalization) 
   {
     LogIO log_l(LogOrigin("AWProjectFT", "getImage[R&D]"));
     //
@@ -1977,8 +1977,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	// nx ny normalization from GridFT...
 	{
-	  Int inx = lattice->shape()(0);
-	  Int iny = lattice->shape()(1);
+	  int inx = lattice->shape()(0);
+	  int iny = lattice->shape()(1);
 	  Vector<Complex> correction(inx);
 	  correction=Complex(1.0, 0.0);
 	  // Do the Grid-correction
@@ -1988,14 +1988,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  LatticeIterator<Complex> lix(*lattice, lsx);
 	  for(lix.reset();!lix.atEnd();lix++) 
 	    {
-	      Int pol=lix.position()(2);
-	      Int chan=lix.position()(3);
+	      int pol=lix.position()(2);
+	      int chan=lix.position()(3);
 	      {
 		if(fftNormalization) 
 		  {
 		    if(weights(pol,chan)!=0.0)
 		      {
-			Complex rnorm(Float(inx)*Float(iny)/( weights(pol,chan) ));
+			Complex rnorm(float(inx)*float(iny)/( weights(pol,chan) ));
 			lix.rwCursor()*=rnorm;
 		      }
 		    else
@@ -2003,7 +2003,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  }
 		else 
 		  {
-		    Complex rnorm(Float(inx)*Float(iny));
+		    Complex rnorm(float(inx)*float(iny));
 		    lix.rwCursor()*=rnorm;
 		  }
 	      }
@@ -2044,8 +2044,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //---------------------------------------------------------------
   //
   // Get weight image
-  void AWProjectFT::getWeightImage(ImageInterface<Float>& weightImage,
-				   Matrix<Float>& weights) 
+  void AWProjectFT::getWeightImage(ImageInterface<float>& weightImage,
+				   Matrix<float>& weights) 
   {
     LogIO log_l(LogOrigin("AWProjectFT", "getWeightImage[R&D]"));
     
@@ -2056,15 +2056,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     const IPosition avgpbShape = avgPB_p->shape();
     //    cout << "AWP::getWeightImage : weightimage shape : " << latticeShape << "  and avgpb shape : " << avgpbShape << " " << sumWeight << endl;
     
-    Int nx=latticeShape(0);
-    Int ny=latticeShape(1);
+    int nx=latticeShape(0);
+    int ny=latticeShape(1);
     
     IPosition loc(2, 0);
     IPosition cursorShape(4, nx, ny, 1, 1);
     IPosition axisPath(4, 0, 1, 2, 3);
     LatticeStepper lsx(latticeShape, cursorShape, axisPath);
-    LatticeIterator<Float> lix(weightImage, lsx);
-    LatticeIterator<Float> liy(*avgPB_p,lsx);
+    LatticeIterator<float> lix(weightImage, lsx);
+    LatticeIterator<float> liy(*avgPB_p,lsx);
     for(lix.reset();!lix.atEnd();lix++) 
       {
 	//Int pol=lix.position()(2);
@@ -2076,24 +2076,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //---------------------------------------------------------------
   //
-  Bool AWProjectFT::toRecord(RecordInterface& outRec, Bool withImage) 
+  bool AWProjectFT::toRecord(RecordInterface& outRec, bool withImage) 
   {
     LogIO log_l(LogOrigin("AWProjectFT", "toRecord[R&D]"));
     
     // Save the current AWProjectFT object to an output state record
-    Bool retval = true;
-    Double cacheVal=(Double) cachesize;
+    bool retval = true;
+    double cacheVal=(double) cachesize;
     outRec.define("cache", cacheVal);
     outRec.define("tile", tilesize);
     
-    Vector<Double> phaseValue(2);
+    Vector<double> phaseValue(2);
     String phaseUnit;
     phaseValue=mTangent_p.getAngle().getValue();
     phaseUnit= mTangent_p.getAngle().getUnit();
     outRec.define("phasevalue", phaseValue);
     outRec.define("phaseunit", phaseUnit);
     
-    Vector<Double> dirValue(3);
+    Vector<double> dirValue(3);
     String dirUnit;
     dirValue=mLocation_p.get("m").getValue();
     dirUnit=mLocation_p.get("m").getUnit();
@@ -2103,8 +2103,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     outRec.define("padding", padding_p);
     outRec.define("maxdataval", maxAbsData);
     
-    Vector<Int> center_loc(4), offset_loc(4);
-    for (Int k=0; k<4 ; k++)
+    Vector<int> center_loc(4), offset_loc(4);
+    for (int k=0; k<4 ; k++)
       {
 	center_loc(k)=centerLoc(k);
 	offset_loc(k)=offsetLoc(k);
@@ -2126,18 +2126,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //---------------------------------------------------------------
   //
-  Bool AWProjectFT::fromRecord(const RecordInterface& inRec)
+  bool AWProjectFT::fromRecord(const RecordInterface& inRec)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "fromRecord[R&D]"));
 
-    Bool retval = true;
+    bool retval = true;
     imageCache=0; lattice=0; arrayLattice=0;
-    Double cacheVal;
+    double cacheVal;
     inRec.get("cache", cacheVal);
-    cachesize=(Long) cacheVal;
+    cachesize=(long) cacheVal;
     inRec.get("tile", tilesize);
     
-    Vector<Double> phaseValue(2);
+    Vector<double> phaseValue(2);
     inRec.get("phasevalue",phaseValue);
     String phaseUnit;
     inRec.get("phaseunit",phaseUnit);
@@ -2149,7 +2149,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // This should be passed down too but the tangent plane is 
     // expected to be specified in all meaningful cases.
     tangentSpecified_p=true;  
-    Vector<Double> dirValue(3);
+    Vector<double> dirValue(3);
     String dirUnit;
     inRec.get("dirvalue", dirValue);
     inRec.get("dirunit", dirUnit);
@@ -2160,10 +2160,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     inRec.get("padding", padding_p);
     inRec.get("maxdataval", maxAbsData);
     
-    Vector<Int> center_loc(4), offset_loc(4);
+    Vector<int> center_loc(4), offset_loc(4);
     inRec.get("centerloc", center_loc);
     inRec.get("offsetloc", offset_loc);
-    uInt ndim4 = 4;
+    unsigned int ndim4 = 4;
     centerLoc=IPosition(ndim4, center_loc(0), center_loc(1), center_loc(2), 
 			center_loc(3));
     offsetLoc=IPosition(ndim4, offset_loc(0), offset_loc(1), offset_loc(2), 
@@ -2225,7 +2225,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void AWProjectFT::makeImage(FTMachine::Type type, 
 			      VisSet& vs,
 			      ImageInterface<Complex>& theImage,
-			      Matrix<Float>& weight) 
+			      Matrix<float>& weight) 
   {
     LogIO log_l(LogOrigin("AWProjectFT", "makeImage[R&D]"));
     
@@ -2327,7 +2327,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //-------------------------------------------------------------------------
   //  
-  Bool AWProjectFT::verifyShapes(IPosition pbShape, IPosition skyShape)
+  bool AWProjectFT::verifyShapes(IPosition pbShape, IPosition skyShape)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "verifyShapes[R&D]"));
 
@@ -2345,10 +2345,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //-------------------------------------------------------------------------
   //  
-  void AWProjectFT::makeThGridCoords(VBStore& vbs, const Vector<Int>& gridShape)
+  void AWProjectFT::makeThGridCoords(VBStore& vbs, const Vector<int>& gridShape)
   {
-    Float dNx=(gridShape(0)/8.0), dNy=(gridShape(1)/8.0);
-    Int GNx=SynthesisUtils::nint(gridShape(0)/dNx),
+    float dNx=(gridShape(0)/8.0), dNy=(gridShape(1)/8.0);
+    int GNx=SynthesisUtils::nint(gridShape(0)/dNx),
       GNy=SynthesisUtils::nint(gridShape(1)/dNy);
 
     vbs.BLCXi.resize(GNx,GNy);    
@@ -2357,8 +2357,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     vbs.TRCYi.resize(GNx,GNy);
     vbs.BLCXi=vbs.BLCYi=vbs.TRCXi=vbs.TRCYi=-1;
 
-    for (Int i=0;i<GNx;i++)
-      for (Int j=0;j<GNy;j++)
+    for (int i=0;i<GNx;i++)
+      for (int j=0;j<GNy;j++)
 	{
 	  vbs.BLCXi(i,j)=max(0,SynthesisUtils::nint(i*dNx));
 	  vbs.BLCYi(i,j)=max(0,SynthesisUtils::nint(j*dNy));
@@ -2374,13 +2374,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  
   void AWProjectFT::setupVBStore(VBStore& vbs,
 				 const VisBuffer& vb, 
-				 const Matrix<Float>& imagingweight,
+				 const Matrix<float>& imagingweight,
 				 const Cube<Complex>& visData,
-				 const Matrix<Double>& uvw,
-				 const Cube<Int>& flagCube,
-				 const Vector<Double>& dphase,
-				 const Bool& dopsf,
-				 const Vector<Int>& /*gridShape*/)
+				 const Matrix<double>& uvw,
+				 const Cube<int>& flagCube,
+				 const Vector<double>& dphase,
+				 const bool& dopsf,
+				 const Vector<int>& /*gridShape*/)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "setupVBStore[R&D]"));
 
@@ -2417,7 +2417,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    vbs.rowFlag_p.assign(vb.flagRow());  
     vbs.rowFlag_p.reference(vb.flagRow());
     if(!usezero_p) 
-      for (Int rownr=0; rownr<vbs.nRow_p; rownr++) 
+      for (int rownr=0; rownr<vbs.nRow_p; rownr++) 
 	if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) vbs.rowFlag_p(rownr)=true;
 
     // Really nice way of converting a Cube<Int> to Cube<Bool>.
@@ -2429,7 +2429,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     timer_p.mark();
 
-    Vector<Double> pointingOffset(convFuncCtor_p->findPointingOffset(*image, vb));
+    Vector<double> pointingOffset(convFuncCtor_p->findPointingOffset(*image, vb));
     if (makingPSF)
       {
 	cfwts2_p->invokeGC(vbs.spwID_p);
@@ -2513,14 +2513,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   void AWProjectFT::nget(VisBuffer& vb,
 			  // These offsets should be appropriate for the VB
-			  Array<Float>& l_off, Array<Float>& m_off,
+			  Array<float>& l_off, Array<float>& m_off,
 			  Cube<Complex>& Mout,
 			  Cube<Complex>& dMout1,
 			  Cube<Complex>& dMout2,
-			  Int Conj, Int doGrad)
+			  int Conj, int doGrad)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "nget[R&D]"));
-    Int startRow, endRow, nRow;
+    int startRow, endRow, nRow;
     nRow=vb.nRow();
     startRow=0;
     endRow=nRow-1;
@@ -2528,21 +2528,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Mout = dMout1 = dMout2 = Complex(0,0);
 
     findConvFunction(*image, vb);
-    Int NAnt=0;
+    int NAnt=0;
     Nant_p     = vb.msColumns().antenna().nrow();
     if (doPointing)   
       NAnt = findPointingOffsets(vb,l_offsets,m_offsets,false);
 
     l_offsets=l_off;
     m_offsets=m_off;
-    Matrix<Double> uvw(3, vb.uvw().nelements());
+    Matrix<double> uvw(3, vb.uvw().nelements());
     uvw=0.0;
-    Vector<Double> dphase(vb.uvw().nelements());
+    Vector<double> dphase(vb.uvw().nelements());
     dphase=0.0;
     //NEGATING to correct for an image inversion problem
-    for (Int i=startRow;i<=endRow;i++) 
+    for (int i=startRow;i<=endRow;i++) 
       {
-	for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+	for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
 	uvw(2,i)=vb.uvw()(i)(2);
       }
     
@@ -2554,7 +2554,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // This is the convention for dphase
     //    dphase*=-1.0;
 
-    Cube<Int> flags(vb.flagCube().shape());
+    Cube<int> flags(vb.flagCube().shape());
     flags=0;
     flags(vb.flagCube())=true;
     
@@ -2574,11 +2574,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	chanMap=multiChanMap_p[vb.spectralWindow()];
       }
     
-    Vector<Int> rowFlags(vb.nRow());
+    Vector<int> rowFlags(vb.nRow());
     rowFlags=0;
     rowFlags(vb.flagRow())=true;
     if(!usezero_p) 
-      for (Int rownr=startRow; rownr<=endRow; rownr++) 
+      for (int rownr=startRow; rownr<=endRow; rownr++) 
 	if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
     
     IPosition s,gradS;
@@ -2607,13 +2607,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(isTiled) 
       {
 	log_l << "The sky model is tiled" << LogIO::NORMAL << LogIO::POST;
-	Double invLambdaC=vb.frequency()(0)/C::c;
-	Vector<Double> uvLambda(2);
-	Vector<Int> centerLoc2D(2);
+	double invLambdaC=vb.frequency()(0)/C::c;
+	Vector<double> uvLambda(2);
+	Vector<int> centerLoc2D(2);
 	centerLoc2D=0;
 	
 	// Loop over all rows
-	for (Int rownr=startRow; rownr<=endRow; rownr++) 
+	for (int rownr=startRow; rownr<=endRow; rownr++) 
 	  {
 	    
 	    // Calculate uvw for this row at the center frequency
@@ -2628,22 +2628,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		// Get the tile
 		Array<Complex>* dataPtr=getDataPointer(centerLoc2D, true);
 		gridder->setOffset(IPosition(2, offsetLoc(0), offsetLoc(1)));
-		Int aNx=dataPtr->shape()(0);
-		Int aNy=dataPtr->shape()(1);
+		int aNx=dataPtr->shape()(0);
+		int aNy=dataPtr->shape()(1);
 		
 		// Now use FORTRAN to do the gridding. Remember to 
 		// ensure that the shape and offsets of the tile are 
 		// accounted for.
 		
-		Vector<Double> actualOffset(3);
-		for (Int i=0;i<2;i++) 
-		  actualOffset(i)=uvOffset(i)-Double(offsetLoc(i));
+		Vector<double> actualOffset(3);
+		for (int i=0;i<2;i++) 
+		  actualOffset(i)=uvOffset(i)-double(offsetLoc(i));
 		
 		actualOffset(2)=uvOffset(2);
 		IPosition s(vb.modelVisCube().shape());
 		
-		Int ScanNo=0, tmpPAI;
-		Double area=1.0;
+		int ScanNo=0, tmpPAI;
+		double area=1.0;
 		tmpPAI = 1;
 		runFortranGetGrad(uvw,dphase,visdata,s,
 				  gradVisAzData,gradVisElData,
@@ -2656,8 +2656,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else 
       {
 	IPosition s(vb.modelVisCube().shape());
-	Int ScanNo=0, tmpPAI, trow=-1;
-	Double area=1.0;
+	int ScanNo=0, tmpPAI, trow=-1;
+	double area=1.0;
 	tmpPAI = 1;
 	runFortranGetGrad(uvw,dphase,visdata/*vb.modelVisCube()*/,s,
 			  gradVisAzData, gradVisElData,
@@ -2670,14 +2670,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void AWProjectFT::get(VisBuffer& vb,       
 			 VisBuffer& gradVBAz,
 			 VisBuffer& gradVBEl,
-			 Cube<Float>& pointingOffsets,
-			 Int row,  // default row=-1 
+			 Cube<float>& pointingOffsets,
+			 int row,  // default row=-1 
 			 Type whichVBColumn, // default whichVBColumn = FTMachine::MODEL
 			 Type whichGradVBColumn,// default whichGradVBColumn = FTMachine::MODEL
-			 Int Conj, Int doGrad) // default Conj=0, doGrad=1
+			 int Conj, int doGrad) // default Conj=0, doGrad=1
   {
     // If row is -1 then we pass through all rows
-    Int startRow, endRow, nRow;
+    int startRow, endRow, nRow;
     if (row==-1) 
       {
 	nRow=vb.nRow();
@@ -2706,18 +2706,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     findConvFunction(*image, vb);
 
     Nant_p     = vb.msColumns().antenna().nrow();
-    Int NAnt=0;
+    int NAnt=0;
     if (doPointing)   
       NAnt = findPointingOffsets(vb,pointingOffsets,l_offsets,m_offsets,false);
 
-    Matrix<Double> uvw(3, vb.uvw().nelements());
+    Matrix<double> uvw(3, vb.uvw().nelements());
     uvw=0.0;
-    Vector<Double> dphase(vb.uvw().nelements());
+    Vector<double> dphase(vb.uvw().nelements());
     dphase=0.0;
     //NEGATING to correct for an image inversion problem
-    for (Int i=startRow;i<=endRow;i++) 
+    for (int i=startRow;i<=endRow;i++) 
       {
-	for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+	for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
 	uvw(2,i)=vb.uvw()(i)(2);
       }
     
@@ -2730,7 +2730,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //dphase*=-1.0;
     
     
-    Cube<Int> flags(vb.flagCube().shape());
+    Cube<int> flags(vb.flagCube().shape());
     flags=0;
     flags(vb.flagCube())=true;
     //    
@@ -2750,14 +2750,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	chanMap=multiChanMap_p[vb.spectralWindow()];
       }
     
-    Vector<Int> rowFlags(vb.nRow());
+    Vector<int> rowFlags(vb.nRow());
     rowFlags=0;
     rowFlags(vb.flagRow())=true;
     if(!usezero_p) 
-      for (Int rownr=startRow; rownr<=endRow; rownr++) 
+      for (int rownr=startRow; rownr<=endRow; rownr++) 
 	if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
 	
-    for (Int rownr=startRow; rownr<=endRow; rownr++) 
+    for (int rownr=startRow; rownr<=endRow; rownr++) 
       if (vb.antenna1()(rownr) != vb.antenna2()(rownr)) 
 	rowFlags(rownr) = (vb.flagRow()(rownr)==true);
     
@@ -2799,13 +2799,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     if(isTiled) 
       {
-	Double invLambdaC=vb.frequency()(0)/C::c;
-	Vector<Double> uvLambda(2);
-	Vector<Int> centerLoc2D(2);
+	double invLambdaC=vb.frequency()(0)/C::c;
+	Vector<double> uvLambda(2);
+	Vector<int> centerLoc2D(2);
 	centerLoc2D=0;
 	
 	// Loop over all rows
-	for (Int rownr=startRow; rownr<=endRow; rownr++) 
+	for (int rownr=startRow; rownr<=endRow; rownr++) 
 	  {
 	    
 	    // Calculate uvw for this row at the center frequency
@@ -2820,22 +2820,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		// Get the tile
 		Array<Complex>* dataPtr=getDataPointer(centerLoc2D, true);
 		gridder->setOffset(IPosition(2, offsetLoc(0), offsetLoc(1)));
-		Int aNx=dataPtr->shape()(0);
-		Int aNy=dataPtr->shape()(1);
+		int aNx=dataPtr->shape()(0);
+		int aNy=dataPtr->shape()(1);
 		
 		// Now use FORTRAN to do the gridding. Remember to 
 		// ensure that the shape and offsets of the tile are 
 		// accounted for.
 		
-		Vector<Double> actualOffset(3);
-		for (Int i=0;i<2;i++) 
-		  actualOffset(i)=uvOffset(i)-Double(offsetLoc(i));
+		Vector<double> actualOffset(3);
+		for (int i=0;i<2;i++) 
+		  actualOffset(i)=uvOffset(i)-double(offsetLoc(i));
 		
 		actualOffset(2)=uvOffset(2);
 		IPosition s(vb.modelVisCube().shape());
 		
-		Int ScanNo=0, tmpPAI;
-		Double area=1.0;
+		int ScanNo=0, tmpPAI;
+		double area=1.0;
 		tmpPAI = 1;
 		runFortranGetGrad(uvw,dphase,visdata,s,
 				  gradVisAzData,gradVisElData,
@@ -2849,8 +2849,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
 	
 	IPosition s(vb.modelVisCube().shape());
-	Int ScanNo=0, tmpPAI;
-	Double area=1.0;
+	int ScanNo=0, tmpPAI;
+	double area=1.0;
 
 	tmpPAI = 1;
 
@@ -2868,19 +2868,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //---------------------------------------------------------------
   //
   void AWProjectFT::get(VisBuffer& vb, Cube<Complex>& modelVis, 
-			 Array<Complex>& griddedVis, Vector<Double>& scale,
-			 Int row)
+			 Array<Complex>& griddedVis, Vector<double>& scale,
+			 int row)
   {
 
     (void)scale; //Suppress the warning
 
-    Int nX=griddedVis.shape()(0);
-    Int nY=griddedVis.shape()(1);
-    Vector<Double> offset(2);
-    offset(0)=Double(nX)/2.0;
-    offset(1)=Double(nY)/2.0;
+    int nX=griddedVis.shape()(0);
+    int nY=griddedVis.shape()(1);
+    Vector<double> offset(2);
+    offset(0)=double(nX)/2.0;
+    offset(1)=double(nY)/2.0;
     // If row is -1 then we pass through all rows
-    Int startRow, endRow, nRow;
+    int startRow, endRow, nRow;
     if (row==-1) 
       {
 	nRow=vb.nRow();
@@ -2896,7 +2896,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	modelVis.xyPlane(row)=Complex(0.0,0.0);
       }
     
-    Int NAnt=0;
+    int NAnt=0;
     
     if (doPointing) 
       NAnt = findPointingOffsets(vb,l_offsets, m_offsets,true);
@@ -2905,16 +2905,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //  
     // Get the uvws in a form that Fortran can use
     //
-    Matrix<Double> uvw(3, vb.uvw().nelements());
+    Matrix<double> uvw(3, vb.uvw().nelements());
     uvw=0.0;
-    Vector<Double> dphase(vb.uvw().nelements());
+    Vector<double> dphase(vb.uvw().nelements());
     dphase=0.0;
     //
     //NEGATING to correct for an image inversion problem
     //
-    for (Int i=startRow;i<=endRow;i++) 
+    for (int i=startRow;i<=endRow;i++) 
       {
-	for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+	for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
 	uvw(2,i)=vb.uvw()(i)(2);
       }
     
@@ -2926,7 +2926,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // This is the convention for dphase
     //dphase*=-1.0;
     
-    Cube<Int> flags(vb.flagCube().shape());
+    Cube<int> flags(vb.flagCube().shape());
     flags=0;
     flags(vb.flagCube())=true;
     
@@ -2943,11 +2943,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	chanMap=multiChanMap_p[vb.spectralWindow()];
       }
     
-    Vector<Int> rowFlags(vb.nRow());
+    Vector<int> rowFlags(vb.nRow());
     rowFlags=0;
     rowFlags(vb.flagRow())=true;
     if(!usezero_p) 
-      for (Int rownr=startRow; rownr<=endRow; rownr++) 
+      for (int rownr=startRow; rownr<=endRow; rownr++) 
 	if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
     
     visResampler_p->setParams(uvScale,uvOffset,dphase);
@@ -2955,9 +2955,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     visResampler_p->setFreqMaps(expandedSpwFreqSel_p,expandedSpwConjFreqSel_p);
 
     IPosition s(modelVis.shape());
-    Int Conj=0,doGrad=0,ScanNo=0;
-    Double area=1.0;
-    Int tmpPAI=1;
+    int Conj=0,doGrad=0,ScanNo=0;
+    double area=1.0;
+    int tmpPAI=1;
     runFortranGet(uvw,dphase,vb.modelVisCube(),s,Conj,flags,rowFlags,row,
 		  offset,&griddedVis,nx,ny,npol,nchan,vb,NAnt,ScanNo,sigma,
 		  l_offsets,m_offsets,area,doGrad,tmpPAI);
@@ -2973,7 +2973,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //----------------------------------------------------------------------
   //
-  void AWProjectFT::initVisBuffer(VisBuffer& vb, Type whichVBColumn, Int row)
+  void AWProjectFT::initVisBuffer(VisBuffer& vb, Type whichVBColumn, int row)
   {
     if (whichVBColumn == FTMachine::MODEL)
       vb.modelVisCube().xyPlane(row)=Complex(0.0,0.0);
@@ -2981,7 +2981,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       vb.visCube().xyPlane(row)=Complex(0.0,0.0);
   }
 
-  void AWProjectFT::ComputeResiduals(VisBuffer&vb, Bool useCorrected)
+  void AWProjectFT::ComputeResiduals(VisBuffer&vb, bool useCorrected)
   {
     VBStore vbs;
 

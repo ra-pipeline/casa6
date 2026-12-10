@@ -105,14 +105,14 @@ protected:
 	  void setInput(const std::vector<std::string>& inputname);
 
 	  /** Return if the path exists (optionally, check file type) **/
-	  casacore::Bool checkFile(const std::string name, std::string type="");
+	  bool checkFile(const std::string name, std::string type="");
 
 	  casacore::Vector<float> solve(const casacore::Matrix<float> &specMat,
-			      const std::vector<casacore::uInt> &inIdvec,
+			      const std::vector<unsigned int> &inIdvec,
 			      const bool signal = true);
 
 	  casacore::Vector<bool> collapseMask(const casacore::Matrix<bool> &flagMat,
-				    const std::vector<casacore::uInt> &inIdvec,
+				    const std::vector<unsigned int> &inIdvec,
 				    const bool signal = true);
 	  void shiftSpectrum(const casacore::Vector<float> &invec, double shift,
 			     casacore::Vector<float> &outvec);
@@ -160,7 +160,7 @@ protected:
 	  bool otherside_, doboth_;
 	  double rejlimit_;
 
-	  casacore::FFTServer<casacore::Float, casacore::Complex> fftsf, fftsi;
+	  casacore::FFTServer<float, casacore::Complex> fftsf, fftsi;
 
 
 }; // SideBandSeparatorBase
@@ -211,7 +211,7 @@ private:
 	  bool getImageCoordinate(const string& imagename, casacore::CoordinateSystem &csys, casacore::IPosition &npix);
 	  bool compareImageAxes(const string& imagename, const casacore::CoordinateSystem &refcsys, const casacore::IPosition &refnpix);
 	  bool getSpectraToSolve(const std::vector<casa::SPIIF> &images, const casacore::Slicer &slicer,
-			  casacore::Matrix<float>& specMat, casacore::Matrix<bool>& maskMat, std::vector<casacore::uInt>& imgIdvec);
+			  casacore::Matrix<float>& specMat, casacore::Matrix<bool>& maskMat, std::vector<unsigned int>& imgIdvec);
 	  double refFreqPix_, refFreqHz_;
 
 };

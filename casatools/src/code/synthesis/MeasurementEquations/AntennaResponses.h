@@ -175,24 +175,24 @@ public:
   // If the path is an empty string, the member vectors will be reset to empty, i.e.
   // this is interpreted to mean that there is no AntennaResponses table on disk.
   // Returns true unless for some reason the initialisation fails (other than path=="").
-  casacore::Bool init(const casacore::String& path="");
+  bool init(const casacore::String& path="");
 
   // As init but does not overwrite the table (member vectors) in memory.
   // Instead it appends to the vectors.
   // Returns false if the path was already read before.
-  casacore::Bool append(const casacore::String& path);
+  bool append(const casacore::String& path);
 
   // returns true if paths_p has at least one member
-  casacore::Bool isInit(); 
+  bool isInit(); 
 
   // returns true if path is a member element of paths_p, i.e. the contents of path was read
-  casacore::Bool isInit(const casacore::String& path); 
+  bool isInit(const casacore::String& path); 
 
   // find the row containing the information pertinent to the given parameters
   // (this is also the index in the member vectors)
   // and the index (subband) to the frequency channel of the response
   // return false if no matching row could be found
-  casacore::Bool getRowAndIndex(casacore::uInt& row, casacore::uInt& subBand,
+  bool getRowAndIndex(unsigned int& row, unsigned int& subBand,
 		      const casacore::String& obsName,
 		      const casacore::MEpoch& obsTime,
 		      const casacore::MFrequency& freq, // if requFType==INTERNAL, a frequency value of 0 (zero) will return the first row and band found
@@ -202,13 +202,13 @@ public:
 							    casacore::Quantity(90., "deg"), // default is the Zenith
 							    casacore::MDirection::AZEL), // the center to be matched with the CENTER column
 		      const casacore::String& receiverType = "",
-		      const casacore::Int& beamNumber = 0);
+		      const int& beamNumber = 0);
 
   // overloaded method: as previous method but using beamId
   // (instead of obs. time, ant. type,  rec. type, center, and beam number)
-  casacore::Bool getRowAndIndex(casacore::uInt& row, casacore::uInt& subBand,
+  bool getRowAndIndex(unsigned int& row, unsigned int& subBand,
 		      const casacore::String& obsName,
-		      const casacore::Int& beamId,
+		      const int& beamId,
 		      const casacore::MFrequency& freq);
 
   // getRowAndIndex is then used by the following methods
@@ -226,8 +226,8 @@ public:
   // Furthermore, the images contain a casacore::Stokes axis (even if degenerate) to express the
   // beams for the different polarizations or polarization products.
   // Returns false if no appropriate image could be found.
-  casacore::Bool getImageName(casacore::String& functionImageName, // the path to the image
-		    casacore::uInt& funcChannel, // the channel to use in the image  
+  bool getImageName(casacore::String& functionImageName, // the path to the image
+		    unsigned int& funcChannel, // the channel to use in the image  
 		    casacore::MFrequency& nomFreq, // nominal frequency of the image (in the given channel)
 		    FuncTypes& fType, // the function type of the image
 		    casacore::MVAngle& rotAngOffset, // the response rotation angle offset
@@ -240,11 +240,11 @@ public:
 							  casacore::Quantity(90., "deg"), // default is the Zenith
 							  casacore::MDirection::AZEL), 
 		    const casacore::String& receiverType = "",
-		    const casacore::Int& beamNumber=0);   
+		    const int& beamNumber=0);   
 
   // Overloaded method: returning the validity range
-  casacore::Bool getImageName(casacore::String& functionImageName, // the path to the image
-		    casacore::uInt& funcChannel, // the channel to use in the image  
+  bool getImageName(casacore::String& functionImageName, // the path to the image
+		    unsigned int& funcChannel, // the channel to use in the image  
 		    casacore::MFrequency& nomFreq, // nominal frequency of the image (in the given channel)
 		    casacore::MFrequency& loFreq, // lower end of the frequency validity range
 		    casacore::MFrequency& hiFreq, // upper end of the frequency validity range
@@ -259,22 +259,22 @@ public:
 							  casacore::Quantity(90., "deg"), // default is the Zenith
 							  casacore::MDirection::AZEL), 
 		    const casacore::String& receiverType = "",
-		    const casacore::Int& beamNumber=0);
+		    const int& beamNumber=0);
 		
   // Overloaded method: as previous method but using beamId
   // (instead of obs. time, ant. type,  rec. type, center, and functype)
-  casacore::Bool getImageName(casacore::String& functionImageName,
-		    casacore::uInt& funcChannel, // the channel to use in the image  
+  bool getImageName(casacore::String& functionImageName,
+		    unsigned int& funcChannel, // the channel to use in the image  
 		    casacore::MFrequency& nomFreq, // nominal frequency of the image (at the given channel) 
 		    FuncTypes& fType, // the function type of the image
 		    casacore::MVAngle& rotAngOffset, // the response rotation angle offset
 		    const casacore::String& obsName, // (the observatory name, e.g. "ALMA" or "ACA")
-		    const casacore::Int& beamId,
+		    const int& beamId,
 		    const casacore::MFrequency& freq);
 
 
   // Get a vector containing all unique antenna type strings for the given constraints
-  casacore::Bool getAntennaTypes(casacore::Vector<casacore::String>& antTypes,
+  bool getAntennaTypes(casacore::Vector<casacore::String>& antTypes,
 		       const casacore::String& obsName, // (the observatory name, e.g. "ALMA" or "ACA")
 		       const casacore::MEpoch& obsTime,
 		       const casacore::MFrequency& freq,
@@ -283,7 +283,7 @@ public:
 							     casacore::Quantity(90., "deg"), // default is the Zenith
 							     casacore::MDirection::AZEL), 
 		       const casacore::String& receiverType = "",
-		       const casacore::Int& beamNumber=0);
+		       const int& beamNumber=0);
 
 
   // Put the given row into the present antenna reponses table (in memory).
@@ -297,15 +297,15 @@ public:
   //   - all vectors have same dimension which is then used to set numSubbands
   //   - beamId is unique for the given observatory
   //   - center, validCenterMin, and validCenterMax have the same casacore::MDirection type
-  casacore::Bool putRow(casacore::uInt& row,
+  bool putRow(unsigned int& row,
 	      const casacore::String& obsName,
-	      const casacore::Int& beamId,
+	      const int& beamId,
 	      const casacore::Vector<casacore::String>& bandName,
 	      const casacore::Vector<casacore::MVFrequency>& subbandMinFreq,
 	      const casacore::Vector<casacore::MVFrequency>& subbandMaxFreq,
 	      const casacore::Vector<FuncTypes>& funcType,
 	      const casacore::Vector<casacore::String>& funcName,
-	      const casacore::Vector<casacore::uInt>& funcChannel, 
+	      const casacore::Vector<unsigned int>& funcChannel, 
 	      const casacore::Vector<casacore::MVFrequency>& nomFreq,
 	      const casacore::Vector<casacore::MVAngle>& rotAngOffset, 
 	      const casacore::String& antennaType = "",
@@ -320,7 +320,7 @@ public:
 							    casacore::Quantity( 90., "deg"),
 							    casacore::MDirection::AZEL),  
 	      const casacore::String& receiverType = "",
-	      const casacore::Int& beamNumber = 0);
+	      const int& beamNumber = 0);
 
   // Create an new AntennaReponses table on disk at the given path
   // and fill it with the table contents presently in memory.
@@ -328,13 +328,13 @@ public:
   void create(const casacore::String& path);
 
   // Convert from casacore::Int to FuncType
-  FuncTypes FuncType(casacore::Int i);
+  FuncTypes FuncType(int i);
 
   // Convert from casacore::String to FuncType
   static FuncTypes FuncType(const casacore::String& sftyp);
 
   // get the name of the band corresponding to the frequency (in the rest frame of the observatory)
-  casacore::Bool getBandName(casacore::String& bandName,
+  bool getBandName(casacore::String& bandName,
 		   const casacore::String& obsName, 
 		   const casacore::MVFrequency& freq);
 
@@ -347,29 +347,29 @@ private:
   casacore::Vector<casacore::String> paths_p; 
 
   // here a complete copy of the AntennaResponses table is stored
-  casacore::uInt numRows_p;
+  unsigned int numRows_p;
   casacore::Vector<casacore::String> ObsName_p;
   casacore::Vector<casacore::MEpoch> StartTime_p;
   casacore::Vector<casacore::String> AntennaType_p;
   casacore::Vector<casacore::String> ReceiverType_p;
-  casacore::Vector<casacore::Int> BeamId_p;
-  casacore::Vector<casacore::Int> BeamNumber_p;
+  casacore::Vector<int> BeamId_p;
+  casacore::Vector<int> BeamNumber_p;
   casacore::Vector<casacore::MDirection> ValidCenter_p;
   casacore::Vector<casacore::MDirection> ValidCenterMin_p;
   casacore::Vector<casacore::MDirection> ValidCenterMax_p;
-  casacore::Vector<casacore::uInt> NumSubbands_p;
+  casacore::Vector<unsigned int> NumSubbands_p;
   casacore::Vector<casacore::Vector<casacore::String> > BandName_p;
   casacore::Vector<casacore::Vector<casacore::MVFrequency> > SubbandMinFreq_p;
   casacore::Vector<casacore::Vector<casacore::MVFrequency> > SubbandMaxFreq_p;
   casacore::Vector<casacore::Vector<FuncTypes> > FuncType_p;
   casacore::Vector<casacore::Vector<casacore::String> > FuncName_p;
-  casacore::Vector<casacore::Vector<casacore::uInt> > FuncChannel_p;
+  casacore::Vector<casacore::Vector<unsigned int> > FuncChannel_p;
   casacore::Vector<casacore::Vector<casacore::MVFrequency> > NomFreq_p;
   casacore::Vector<casacore::Vector<casacore::MVAngle> > RotAngOffset_p;
 
   // not part of the table but same number of elements:
   // memory of the path from which the row was read (index to paths_p)
-  casacore::Vector<casacore::uInt> pathIndex_p; 
+  casacore::Vector<unsigned int> pathIndex_p; 
 
 };
 

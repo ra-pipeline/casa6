@@ -44,10 +44,10 @@ struct DataRecord {
       block_size_(16384u), num_data_storage_(block_size_),
       num_tsys_storage_(block_size_), num_tcal_storage_(block_size_),
       data_shape_(1, 0), tsys_shape_(1, 0), tcal_shape_(1, 0),
-      data_storage_(new casacore::Float[num_data_storage_]),
-      flag_storage_(new casacore::Bool[num_data_storage_]),
-      tsys_storage_(new casacore::Float[num_tsys_storage_]),
-      tcal_storage_(new casacore::Float[num_tcal_storage_]), direction(2, 2, 0.0),
+      data_storage_(new float[num_data_storage_]),
+      flag_storage_(new bool[num_data_storage_]),
+      tsys_storage_(new float[num_tsys_storage_]),
+      tcal_storage_(new float[num_tcal_storage_]), direction(2, 2, 0.0),
       direction_slice(casacore::IPosition(2, 2, 1), direction.data(), SHARE),
       direction_vector(direction.column(0)), scan_rate(direction.column(1)),
       data(data_shape_, data_storage_.get(), SHARE),
@@ -89,7 +89,7 @@ struct DataRecord {
   }
 
   void setDataSize(size_t n) {
-    casacore::Bool redirect = false;
+    bool redirect = false;
     if (data_shape_[0] != (ssize_t) n) {
 //      std::cout << "resize data to " << n << std::endl;
       data_shape_[0] = n;
@@ -101,10 +101,10 @@ struct DataRecord {
         new_num_storage += block_size_;
       }
 //      std::cout << "resize data storage to " << new_num_storage << std::endl;
-      casacore::Float *new_data_storage = new casacore::Float[new_num_storage];
+      float *new_data_storage = new float[new_num_storage];
       copyStorage(data_shape_[0], data_storage_.get(), new_data_storage);
       data_storage_.reset(new_data_storage);
-      casacore::Bool *new_flag_storage = new casacore::Bool[new_num_storage];
+      bool *new_flag_storage = new bool[new_num_storage];
       copyStorage(data_shape_[0], flag_storage_.get(), new_flag_storage);
       flag_storage_.reset(new_flag_storage);
       num_data_storage_ = new_num_storage;
@@ -117,7 +117,7 @@ struct DataRecord {
   }
 
   void setTsysSize(size_t n) {
-    casacore::Bool redirect = false;
+    bool redirect = false;
     if (tsys_shape_[0] != (ssize_t) n) {
 //      std::cout << "resize tsys to " << n << std::endl;
       tsys_shape_[0] = n;
@@ -129,7 +129,7 @@ struct DataRecord {
         new_num_storage += block_size_;
       }
 //      std::cout << "resize tsys storage to " << new_num_storage << std::endl;
-      casacore::Float *new_tsys_storage = new casacore::Float[new_num_storage];
+      float *new_tsys_storage = new float[new_num_storage];
       copyStorage(tsys_shape_[0], tsys_storage_.get(), new_tsys_storage);
       tsys_storage_.reset(new_tsys_storage);
       num_tsys_storage_ = new_num_storage;
@@ -141,7 +141,7 @@ struct DataRecord {
   }
 
   void setTcalSize(size_t n) {
-    casacore::Bool redirect = false;
+    bool redirect = false;
     if (tcal_shape_[0] != (ssize_t) n) {
 //      std::cout << "resize tcal to " << n << std::endl;
       tcal_shape_[0] = n;
@@ -153,7 +153,7 @@ struct DataRecord {
         new_num_storage += block_size_;
       }
 //      std::cout << "resize tcal storage to " << new_num_storage << std::endl;
-      casacore::Float *new_tcal_storage = new casacore::Float[new_num_storage];
+      float *new_tcal_storage = new float[new_num_storage];
       copyStorage(tcal_shape_[0], tcal_storage_.get(), new_tcal_storage);
       tcal_storage_.reset(new_tcal_storage);
       num_tcal_storage_ = new_num_storage;
@@ -211,41 +211,41 @@ private:
   casacore::IPosition data_shape_;
   casacore::IPosition tsys_shape_;
   casacore::IPosition tcal_shape_;
-  std::unique_ptr<casacore::Float[]> data_storage_;
-  std::unique_ptr<casacore::Bool[]> flag_storage_;
-  std::unique_ptr<casacore::Float[]> tsys_storage_;
-  std::unique_ptr<casacore::Float[]> tcal_storage_;
+  std::unique_ptr<float[]> data_storage_;
+  std::unique_ptr<bool[]> flag_storage_;
+  std::unique_ptr<float[]> tsys_storage_;
+  std::unique_ptr<float[]> tcal_storage_;
 
 public:
   // mandatory
-  casacore::Double time;
-  casacore::Double interval;
-  casacore::Int antenna_id;
-  casacore::Int field_id;
-  casacore::Int spw_id;
-  casacore::Int feed_id;
-  casacore::Int scan;
-  casacore::Int subscan;
+  double time;
+  double interval;
+  int antenna_id;
+  int field_id;
+  int spw_id;
+  int feed_id;
+  int scan;
+  int subscan;
   casacore::Stokes::StokesTypes pol;
   casacore::String intent;
   casacore::String pol_type;
-  casacore::Matrix<casacore::Double> direction;
-  casacore::Matrix<casacore::Double> direction_slice;
-  casacore::Vector<casacore::Double> direction_vector;
-  casacore::Vector<casacore::Double> scan_rate;
-  casacore::Vector<casacore::Float> data;
-  casacore::Vector<casacore::Bool> flag;
-  casacore::Bool flag_row;
+  casacore::Matrix<double> direction;
+  casacore::Matrix<double> direction_slice;
+  casacore::Vector<double> direction_vector;
+  casacore::Vector<double> scan_rate;
+  casacore::Vector<float> data;
+  casacore::Vector<bool> flag;
+  bool flag_row;
 
   // optional
-  casacore::Vector<casacore::Float> tsys;
-  casacore::Vector<casacore::Float> tcal;
+  casacore::Vector<float> tsys;
+  casacore::Vector<float> tcal;
 
-  casacore::Float temperature;
-  casacore::Float pressure;
-  casacore::Float rel_humidity;
-  casacore::Float wind_speed;
-  casacore::Float wind_direction;
+  float temperature;
+  float pressure;
+  float rel_humidity;
+  float wind_speed;
+  float wind_direction;
 };
 
 struct MSDataRecord {
@@ -260,22 +260,22 @@ struct MSDataRecord {
       corr_type_shape_(1, 0),
       corr_type_storage_(4),
       data_storage_(malloc(num_data_storage_ * sizeof(casacore::Complex))),
-      flag_storage_(malloc(num_data_storage_ * sizeof(casacore::Bool))),
-      tsys_storage_(malloc(num_tsys_storage_ * sizeof(casacore::Float))),
-      tcal_storage_(malloc(num_tcal_storage_ * sizeof(casacore::Float))),
-      sigma_storage_(new casacore::Float[4]),
+      flag_storage_(malloc(num_data_storage_ * sizeof(bool))),
+      tsys_storage_(malloc(num_tsys_storage_ * sizeof(float))),
+      tcal_storage_(malloc(num_tcal_storage_ * sizeof(float))),
+      sigma_storage_(new float[4]),
       is_float_(false),
       corr_type(corr_type_shape_, corr_type_storage_.storage(), SHARE),
       direction(2, 2, 0.0),
       direction_slice(casacore::IPosition(2, 2, 1), direction.data(), SHARE),
-      float_data(data_shape_, reinterpret_cast<casacore::Float *>(data_storage_.get()),
+      float_data(data_shape_, reinterpret_cast<float *>(data_storage_.get()),
           SHARE),
       complex_data(data_shape_,
           reinterpret_cast<casacore::Complex *>(data_storage_.get()), SHARE),
-      flag(data_shape_, reinterpret_cast<casacore::Bool *>(flag_storage_.get()), SHARE),
+      flag(data_shape_, reinterpret_cast<bool *>(flag_storage_.get()), SHARE),
       sigma(corr_type_shape_, sigma_storage_.get(), SHARE), weight(sigma),
-      tsys(tsys_shape_, reinterpret_cast<casacore::Float *>(tsys_storage_.get()), SHARE),
-      tcal(tcal_shape_, reinterpret_cast<casacore::Float *>(tcal_storage_.get()), SHARE) {
+      tsys(tsys_shape_, reinterpret_cast<float *>(tsys_storage_.get()), SHARE),
+      tcal(tcal_shape_, reinterpret_cast<float *>(tcal_storage_.get()), SHARE) {
     if (!data_storage_ || !flag_storage_ || !tsys_storage_ || !tcal_storage_) {
       throw casacore::AipsError("Failed to allocate memory.");
     }
@@ -315,7 +315,7 @@ struct MSDataRecord {
     wind_direction = 0.0f;
   }
 
-  casacore::Bool isFloat() const {
+  bool isFloat() const {
     return is_float_;
   }
 
@@ -328,7 +328,7 @@ struct MSDataRecord {
   }
 
   void setDataSize(size_t n, size_t m) {
-    casacore::Bool redirect = false;
+    bool redirect = false;
     if (data_shape_[0] != (ssize_t) n) {
 //      std::cout << "resize data to " << n << std::endl;
       data_shape_[0] = n;
@@ -350,21 +350,21 @@ struct MSDataRecord {
       }
       if (is_float_) {
         copyStorage(data_shape_[0], data_shape_[1], 4,
-            reinterpret_cast<casacore::Float *>(data_storage_.get()),
-            reinterpret_cast<casacore::Float *>(new_data_storage));
+            reinterpret_cast<float *>(data_storage_.get()),
+            reinterpret_cast<float *>(new_data_storage));
       } else {
         copyStorage(data_shape_[0], data_shape_[1], 4,
             reinterpret_cast<casacore::Complex *>(data_storage_.get()),
             reinterpret_cast<casacore::Complex *>(new_data_storage));
       }
       data_storage_.reset(new_data_storage);
-      void *new_flag_storage = malloc(new_num_storage * sizeof(casacore::Bool));
+      void *new_flag_storage = malloc(new_num_storage * sizeof(bool));
       if (!new_flag_storage) {
         throw casacore::AipsError("Failed to allocate memory.");
       }
       copyStorage(data_shape_[0], data_shape_[1], 4,
-          reinterpret_cast<casacore::Bool *>(flag_storage_.get()),
-          reinterpret_cast<casacore::Bool *>(new_flag_storage));
+          reinterpret_cast<bool *>(flag_storage_.get()),
+          reinterpret_cast<bool *>(new_flag_storage));
       flag_storage_.reset(new_flag_storage);
       num_data_storage_ = new_num_storage;
       redirect = true;
@@ -375,16 +375,16 @@ struct MSDataRecord {
           SHARE);
       sigma.takeStorage(corr_type_shape_, sigma_storage_.get(), SHARE);
       float_data.takeStorage(data_shape_,
-          reinterpret_cast<casacore::Float *>(data_storage_.get()), SHARE);
+          reinterpret_cast<float *>(data_storage_.get()), SHARE);
       complex_data.takeStorage(data_shape_,
           reinterpret_cast<casacore::Complex *>(data_storage_.get()), SHARE);
       flag.takeStorage(data_shape_,
-          reinterpret_cast<casacore::Bool *>(flag_storage_.get()), SHARE);
+          reinterpret_cast<bool *>(flag_storage_.get()), SHARE);
     }
   }
 
   void setTsysSize(size_t n, size_t m) {
-    casacore::Bool redirect = false;
+    bool redirect = false;
     if (tsys_shape_[0] != (ssize_t) n) {
 //      std::cout << "resize tsys to " << n << std::endl;
       tsys_shape_[0] = n;
@@ -401,22 +401,22 @@ struct MSDataRecord {
         new_num_storage += block_size_;
       }
 //      std::cout << "resize tsys storage to " << new_num_storage << std::endl;
-      void *new_tsys_storage = malloc(new_num_storage * sizeof(casacore::Float));
+      void *new_tsys_storage = malloc(new_num_storage * sizeof(float));
       copyStorage(tsys_shape_[0], tsys_shape_[1], 4,
-          reinterpret_cast<casacore::Float *>(tsys_storage_.get()),
-          reinterpret_cast<casacore::Float *>(new_tsys_storage));
+          reinterpret_cast<float *>(tsys_storage_.get()),
+          reinterpret_cast<float *>(new_tsys_storage));
       tsys_storage_.reset(new_tsys_storage);
       num_tsys_storage_ = new_num_storage;
       redirect = true;
     }
     if (redirect) {
       tsys.takeStorage(tsys_shape_,
-          reinterpret_cast<casacore::Float *>(tsys_storage_.get()), SHARE);
+          reinterpret_cast<float *>(tsys_storage_.get()), SHARE);
     }
   }
 
   void setTcalSize(size_t n, size_t m) {
-    casacore::Bool redirect = false;
+    bool redirect = false;
     if (tcal_shape_[0] != (ssize_t) n) {
 //      std::cout << "resize tcal to " << n << std::endl;
       tcal_shape_[0] = n;
@@ -433,17 +433,17 @@ struct MSDataRecord {
         new_num_storage += block_size_;
       }
 //      std::cout << "resize tcal storage to " << new_num_storage << std::endl;
-      void *new_tcal_storage = malloc(new_num_storage * sizeof(casacore::Float));
+      void *new_tcal_storage = malloc(new_num_storage * sizeof(float));
       copyStorage(tcal_shape_[0], tcal_shape_[1], 4,
-          reinterpret_cast<casacore::Float *>(tcal_storage_.get()),
-          reinterpret_cast<casacore::Float *>(new_tcal_storage));
+          reinterpret_cast<float *>(tcal_storage_.get()),
+          reinterpret_cast<float *>(new_tcal_storage));
       tcal_storage_.reset(new_tcal_storage);
       num_tcal_storage_ = new_num_storage;
       redirect = true;
     }
     if (redirect) {
       tcal.takeStorage(tcal_shape_,
-          reinterpret_cast<casacore::Float *>(tcal_storage_.get()), SHARE);
+          reinterpret_cast<float *>(tcal_storage_.get()), SHARE);
     }
   }
 
@@ -498,46 +498,46 @@ private:
   casacore::IPosition tsys_shape_;
   casacore::IPosition tcal_shape_;
   casacore::IPosition corr_type_shape_;
-  casacore::Block<casacore::Int> corr_type_storage_;
+  casacore::Block<int> corr_type_storage_;
   std::unique_ptr<void, sdfiller::Deleter> data_storage_;
   std::unique_ptr<void, sdfiller::Deleter> flag_storage_;
   std::unique_ptr<void, sdfiller::Deleter> tsys_storage_;
   std::unique_ptr<void, sdfiller::Deleter> tcal_storage_;
-  std::unique_ptr<casacore::Float[]> sigma_storage_;
-  casacore::Bool is_float_;
+  std::unique_ptr<float[]> sigma_storage_;
+  bool is_float_;
 
 public:
 // mandatory
-  casacore::Double time;
-  casacore::Double interval;
-  casacore::Int antenna_id;
-  casacore::Int field_id;
-  casacore::Int spw_id;
-  casacore::Int feed_id;
-  casacore::Int scan;
-  casacore::Int subscan;
-  casacore::Int num_pol;
+  double time;
+  double interval;
+  int antenna_id;
+  int field_id;
+  int spw_id;
+  int feed_id;
+  int scan;
+  int subscan;
+  int num_pol;
   casacore::String intent;
   casacore::String pol_type;
-  casacore::Vector<casacore::Int> corr_type;
-  casacore::Matrix<casacore::Double> direction;
-  casacore::Matrix<casacore::Double> direction_slice;
-  casacore::Matrix<casacore::Float> float_data;
+  casacore::Vector<int> corr_type;
+  casacore::Matrix<double> direction;
+  casacore::Matrix<double> direction_slice;
+  casacore::Matrix<float> float_data;
   casacore::Matrix<casacore::Complex> complex_data;
-  casacore::Matrix<casacore::Bool> flag;
-  casacore::Bool flag_row;
-  casacore::Vector<casacore::Float> sigma;
-  casacore::Vector<casacore::Float> &weight;
+  casacore::Matrix<bool> flag;
+  bool flag_row;
+  casacore::Vector<float> sigma;
+  casacore::Vector<float> &weight;
 
   // optional
-  casacore::Matrix<casacore::Float> tsys;
-  casacore::Matrix<casacore::Float> tcal;
+  casacore::Matrix<float> tsys;
+  casacore::Matrix<float> tcal;
 
-  casacore::Float temperature;
-  casacore::Float pressure;
-  casacore::Float rel_humidity;
-  casacore::Float wind_speed;
-  casacore::Float wind_direction;
+  float temperature;
+  float pressure;
+  float rel_humidity;
+  float wind_speed;
+  float wind_direction;
 
 };
 

@@ -139,7 +139,7 @@ calibrater::selectvis(const ::casac::variant& time,
 		      const casac::Quantity& mstep,
 		      const std::string& msselect) {
 
-  Bool rstat(false);
+  bool rstat(false);
   if (! itsMS) {
     *itsLog << LogIO::SEVERE << "Must first open a MeasurementSet."
 	    << endl << LogIO::POST;
@@ -199,7 +199,7 @@ calibrater::selectvis(const ::casac::variant& time,
 			     baselineS,
 			     uvrangeS,
 			     chanmode, 
-			     Int(nchan), Int(start),Int(step), 
+			     int(nchan), int(start),int(step), 
 			     mmStart, mmStep, 
 			     msselect);
 
@@ -240,7 +240,7 @@ bool
 calibrater::setptmodel(const std::vector<double>& stokes) {
   try
     {
-      Vector<Double> const stokesCasaVec(stokes);
+      Vector<double> const stokesCasaVec(stokes);
       itsCalibrater->setModel(stokesCasaVec);
     }
   catch (AipsError x)
@@ -274,8 +274,8 @@ calibrater::setapply(const std::string& type,
     os << "Beginning setapply--(MSSelection version)-------" << LogIO::POST;
 
     // Forward to the Calibrater object (no spw sel yet)
-    Vector<Int> const spwmapV(spwmap);
-    Vector<Double> const opacityV(opacity);
+    Vector<int> const spwmapV(spwmap);
+    Vector<double> const opacityV(opacity);
     itsCalibrater->setapply(type,t,table,
 			    "",toCasaString(field),
 			    interp,calwt,spwmapV,opacityV);
@@ -403,10 +403,10 @@ calibrater::setsolve(const std::string& type,
     }
 
     // Forward to Calibrater object
-    Vector<Double> const delaywindowV(delaywindow);
-    Vector<Double> const ratewindowV(ratewindow);
-    Vector<Bool> const paramactiveV(paramactive);
-    Vector<Double> const rmsthreshV(rmsthresh);
+    Vector<double> const delaywindowV(delaywindow);
+    Vector<double> const ratewindowV(ratewindow);
+    Vector<bool> const paramactiveV(paramactive);
+    Vector<double> const rmsthreshV(rmsthresh);
     itsCalibrater->setsolve(type,toCasaString(t),table,append,preavg,mode,
 			    minblperant,
 			    toCasaString(refant),refantmode,
@@ -483,7 +483,7 @@ bool calibrater::setsolvebandpoly(const std::string& table,
     LogIO os(LogOrigin("calibrater", "setsolvebandpoly"));
     os << "Beginning setsolvebandpoly--(MSSelection version)-------" << LogIO::POST;
 
-    Vector<Int> deg(2);
+    Vector<int> deg(2);
     deg(0)=degamp;
     deg(1)=degphase;
 
@@ -676,7 +676,7 @@ calibrater::solve()
 
 // Solve for the specified calibration components
 //
-   Bool retval = true;
+   bool retval = true;
 
    try {
 
@@ -709,7 +709,7 @@ calibrater::correct(const std::string& applymode)
 
 // Apply the calibration to update the CORRECTED_DATA column in the MS
 //
-   Bool retval = true;
+   bool retval = true;
 
    try {
 
@@ -749,7 +749,7 @@ calibrater::corrupt()
 
 // Apply the calibration to corrupt the MODEL_DATA column in the MS
 //
-   Bool retval = true;
+   bool retval = true;
 
    try {
 
@@ -785,7 +785,7 @@ uniqueStrV(std::vector<std::string> &ulist, const std::vector<std::string> &list
 }
 
 void
-uniqueIntV(std::vector<long> &ulist, const Vector<Long> &list) {
+uniqueIntV(std::vector<long> &ulist, const Vector<long> &list) {
   // for translating Glish's list:=unique(list);
   ulist = std::vector<long>(); // make sure ulist is empty
   int m = list.size();
@@ -808,7 +808,7 @@ calibrater::initweights(const std::string& wtmode, const bool dowtsp,
     return false;
   }
 
-  Bool retval = true;
+  bool retval = true;
   
   try {
     
@@ -820,7 +820,7 @@ calibrater::initweights(const std::string& wtmode, const bool dowtsp,
     
     // Initialize the SIGMA, WEIGHT, and (optionally) WEIGHT_SPECTRUM columns
     if (wtmode.find("tsys") != std::string::npos) {
-        Vector<Int> const spwmapV(spwmap);
+        Vector<int> const spwmapV(spwmap);
     	retval = itsCalibrater->initWeightsWithTsys(wtmode,dowtsp, tsystable, gainfield, interp, spwmapV);
     } else {
     	retval = itsCalibrater->initWeights(wtmode,dowtsp);
@@ -875,7 +875,7 @@ casac::record* calibrater::fluxscale(
     SolvableVisCal::fluxScaleStruct oFluxD;
 //    Matrix<Double> fluxd;
 //    Matrix<Double> fluxderr;
-    Vector<Int> tranidx;
+    Vector<int> tranidx;
 
     String oListFile( toCasaString(listfile) );
     casacore::LTrimInPlace(oListFile, ' ');
@@ -887,10 +887,10 @@ casac::record* calibrater::fluxscale(
     casacore::RTrimInPlace(oListFile, '\n');
     casacore::RTrimInPlace(oListFile, '\r');
 
-    Vector<Int> const refspwmapV(refspwmap);
+    Vector<int> const refspwmapV(refspwmap);
     // tranidxV is updated in fluxscale method
     // but updated values are never referenced in this method
-    Vector<Int> tranidxV(tranidx);
+    Vector<int> tranidxV(tranidx);
     itsCalibrater->fluxscale(tablein,tableout,
 			     toCasaString(reference),
 			     refspwmapV,
@@ -924,23 +924,23 @@ casac::record* calibrater::fluxscale(
     // windows, flux densities, flux density errors, number of antennas, and
     // frequencies
 
-    uInt uiNumSPW = oFluxD.fd.shape()[0];
-    uInt uiNumTranMax = oFluxD.fd.shape()[1];
+    unsigned int uiNumSPW = oFluxD.fd.shape()[0];
+    unsigned int uiNumTranMax = oFluxD.fd.shape()[1];
 
     Record oRecord;
-    Vector<Int> spwids(uiNumSPW); indgen(spwids);
-    oRecord.define( "spwID", Vector<Int>(spwids) );
+    Vector<int> spwids(uiNumSPW); indgen(spwids);
+    oRecord.define( "spwID", Vector<int>(spwids) );
     oRecord.define( "spwName", Vector<String>(oSPWName) );
-    oRecord.define( "freq", Vector<Double>(oFluxD.freq) );
+    oRecord.define( "freq", Vector<double>(oFluxD.freq) );
 
-    Vector<Double> SFluxD(4,0);
-    Vector<Double> SFluxDErr(4,0);
-    Vector<Double> numSoln(4,0);
+    Vector<double> SFluxD(4,0);
+    Vector<double> SFluxDErr(4,0);
+    Vector<double> numSoln(4,0);
 
     //IPosition oStart( 2, 0, 0 );
     //IPosition oEnd( 2, uiNumSPW-1, 0 );
    
-    for ( uInt t=0; t<uiNumTranMax; t++ ) {
+    for ( unsigned int t=0; t<uiNumTranMax; t++ ) {
 
       //oStart(1)=oEnd(1)=t;
       IPosition oStart( 2, 0, t );
@@ -952,7 +952,7 @@ casac::record* calibrater::fluxscale(
       //if (allNE(oFluxD.numSol(oStart,oEnd),-1)) {
       if (anyNE(oFluxD.numSol(oStart,oEnd),-1)) {
 	Record oSubRecord;
-        for ( uInt s=0; s<uiNumSPW; s++) {
+        for ( unsigned int s=0; s<uiNumSPW; s++) {
           oStart(0)=oEnd(0)=s;
           // I flux density       
           SFluxD(0) = oFluxD.fd(oStart);
@@ -972,21 +972,21 @@ casac::record* calibrater::fluxscale(
           oSubSubRecord.define("fluxd", SFluxD);
           oSubSubRecord.define("fluxdErr", SFluxDErr);
 	  oSubSubRecord.define( "numSol", numSoln);
-          oSubRecord.defineRecord(casacore::ValueToString(static_cast<Int>(s)), oSubSubRecord );
+          oSubRecord.defineRecord(casacore::ValueToString(static_cast<int>(s)), oSubSubRecord );
         } //for loop for spw
 	oSubRecord.define( "fieldName", oFieldName[t] );
         //cerr<<"t="<<t<<" oFieldName="<<oFieldName[t]<<endl;
 	//oSubRecord.define( "fluxd", Vector<Double>(oFluxD.fd(oStart,oEnd)) );
 	//oSubRecord.define( "fluxdErr", Vector<Double>(oFluxD.fderr(oStart,oEnd)));
 	//oSubRecord.define( "numSol", Vector<Int>(oFluxD.numSol(oStart,oEnd)));
-	oSubRecord.define( "spidx", Vector<Double>(oFluxD.spidx.row(t)));
-	oSubRecord.define( "spidxerr", Vector<Double>(oFluxD.spidxerr.row(t)));
+	oSubRecord.define( "spidx", Vector<double>(oFluxD.spidx.row(t)));
+	oSubRecord.define( "spidxerr", Vector<double>(oFluxD.spidxerr.row(t)));
 	oSubRecord.define( "fitFluxd", oFluxD.fitfd(t));
 	oSubRecord.define( "fitFluxdErr", oFluxD.fitfderr(t));
 	oSubRecord.define( "fitRefFreq", oFluxD.fitreffreq(t));
 	oSubRecord.define( "covarMat", oFluxD.covarmat[t]);
 	
-	oRecord.defineRecord( casacore::ValueToString(static_cast<Int>(t)), oSubRecord );
+	oRecord.defineRecord( casacore::ValueToString(static_cast<int>(t)), oSubRecord );
       }
     }
 
@@ -1037,7 +1037,7 @@ calibrater::accumulate(const std::string& tablein,
     else
       tableOut = tableout;
     
-    Vector<Int> const spwmapV(spwmap);
+    Vector<int> const spwmapV(spwmap);
     itsCalibrater->accumulate(tablein,incrtable,tableOut,
 			      toCasaString(field),
 			      toCasaString(calfield),
@@ -1096,7 +1096,7 @@ calibrater::specifycal(const std::string& caltable,
     LogIO os (LogOrigin ("calibrater", "specifycal"), logSink_p);
     os << "Beginning specifycal-----------------------" << LogIO::POST;
 
-    Vector<Double> const parameterV(parameter);
+    Vector<double> const parameterV(parameter);
     itsCalibrater->specifycal(caltype,caltable,time,spw,antenna,pol,parameterV,infile,uniform);
     
   } catch (AipsError x) {
@@ -1189,7 +1189,7 @@ calibrater::listcal(const std::string& tablein,
 		    const long pagerows)
 {
 
-  Bool rstat(false);
+  bool rstat(false);
   try {
 
     rstat=itsCalibrater->listCal(tablein,
@@ -1315,9 +1315,9 @@ calibrater::modelfit(const std::vector<bool>& vary,
     LogIO os(LogOrigin("calibrater", "modelfit"), logSink_p);
     os << "Beginning modelfit--------------------------" << LogIO::POST;
     
-    Vector<Double> const parV(par);
-    Vector<Bool> const varyV(vary);
-    Vector<Double> thefit = itsCalibrater->modelfit(niter, 
+    Vector<double> const parV(par);
+    Vector<bool> const varyV(vary);
+    Vector<double> thefit = itsCalibrater->modelfit(niter, 
 						    modeltype, 
 						    parV,
 						    varyV,
@@ -1355,7 +1355,7 @@ bool
 calibrater::updatecaltable(const std::string& caltable)
 {
 
-  Bool ok(false);
+  bool ok(false);
   try
     {
       ok=Calibrater::updateCalTable(caltable);
@@ -1545,15 +1545,15 @@ void calibrater::ddid(std::vector<int>& dd, const int spwid)
 
   // Open the DATA_DESCRIPTION sub-table
   Table ddtab(itsMS->dataDescriptionTableName(), Table::Old);
-  ScalarColumn<Int> spwidColumn(ddtab, "SPECTRAL_WINDOW_ID");
-  ScalarColumn<Bool> flrowColumn(ddtab, "FLAG_ROW");
-  uInt numrow = ddtab.nrow();
+  ScalarColumn<int> spwidColumn(ddtab, "SPECTRAL_WINDOW_ID");
+  ScalarColumn<bool> flrowColumn(ddtab, "FLAG_ROW");
+  unsigned int numrow = ddtab.nrow();
 
   // Iterate through non-flagged rows, to find SPW_ID matches
   dd = std::vector<int>(); // make sure dd is empty
   // *** Is there an off-by-one error here? ***
-  for (uInt i=0; i < numrow; i++) {
-    if (!flrowColumn(i) && (spwidColumn(i)==Int(spwid) ) ) {
+  for (unsigned int i=0; i < numrow; i++) {
+    if (!flrowColumn(i) && (spwidColumn(i)==int(spwid) ) ) {
       dd.push_back(i);
     }
   }
@@ -1601,20 +1601,20 @@ void calibrater::uvtaql(std::string& uvsel, bool& noselect,
 	  << LogIO::POST;
 
   // Change from klambda to lambda
-  for(uInt i=0; i < uvlim.size(); ++i) {
+  for(unsigned int i=0; i < uvlim.size(); ++i) {
     uvlim[i] *= 1000.0;
   }
   if(uvlim.back() > 0) { // i.e., if max(uvlim) > 0
     // Extract the reference frequencies
     Table spwtab(itsMS->spectralWindowTableName(), Table::Old);
-    ScalarColumn<Double> reffreq(spwtab, "REF_FREQUENCY");
+    ScalarColumn<double> reffreq(spwtab, "REF_FREQUENCY");
     uvsel = "( ";
-    uInt nfreq=reffreq.nrow();
-    Double c = (QC::c( )).getValue();
+    unsigned int nfreq=reffreq.nrow();
+    double c = (QC::c( )).getValue();
     double ffact;
     vector<int> dd;
 
-    for (uInt ispw=0; ispw < nfreq; ++ispw) {
+    for (unsigned int ispw=0; ispw < nfreq; ++ispw) {
       ffact = reffreq(ispw)/c;
       // Look up the DATA_DESC_ID's for this SPW_ID
       ddid(dd,ispw);
@@ -1666,7 +1666,7 @@ void calibrater::validstring(std::string& outputstring,
   // Guard against "" or " " (???)
   outputstring = std::string();   // ensure outputstring is empty
   String instr(inputstring);
-  uInt len = instr.length();
+  unsigned int len = instr.length();
   if (len == 0) {
     outputstring = " ";
   } else {
@@ -1675,7 +1675,7 @@ void calibrater::validstring(std::string& outputstring,
     //  output = output ~ s/^"(.*)"$/$1/;
     if (casacore::RegexMatches(instr, Regex("^'.*'$")) ||
 	casacore::RegexMatches(instr, Regex("^\".*\"$"))) {
-      for (uInt j = 1; j < len-1; ++j) {
+      for (unsigned int j = 1; j < len-1; ++j) {
 	outputstring.push_back(instr[j]);
       }
     } else {
@@ -1717,7 +1717,7 @@ calibrater::getfldidlist(vector<int>& fieldids, vector<std::string>& fieldnames)
     return false;
   }
   ScalarColumn<String> names(t, "NAME");  // names:= t.getcol('NAME');
-  uInt n = names.nrow();                  // n:= len(names);
+  unsigned int n = names.nrow();                  // n:= len(names);
   std::vector<int> thisfieldid;
   // for each specified fieldname, find matching indices
   for (int ifld=0; ifld < nflds; ++ifld) { // for (ifld in 1:nflds)
@@ -1726,7 +1726,7 @@ calibrater::getfldidlist(vector<int>& fieldids, vector<std::string>& fieldnames)
     // thisField.gsub("+","\\+");
     // thisfieldid:= seq(1:n)[names ~ eval(spaste('m/',thisfield,'/'))];
     thisfieldid=vector<int>();
-    for (uInt i=0; i < n; i++) { // 1-based??
+    for (unsigned int i=0; i < n; i++) { // 1-based??
       // Preserve the legacy negative-position search semantics.
       if (!thisField.empty() && casacore::IndexString(names(i), thisField, -thisField.length()) == 0) {
 	thisfieldid.push_back(i);
@@ -1774,13 +1774,13 @@ getid(std::string& msname, std::string fieldname)
   // names:= t.getcol('NAME');
   ScalarColumn<String> names(t, "NAME");
   // n:= len(names);
-  uInt n = names.nrow();
+  unsigned int n = names.nrow();
   // fieldname:= fieldname ~ s/\+/\\+/;
   String fieldName(fieldname);
   // fieldName.gsub("+","\\+");
   // fieldids:= seq(1:n)[names ~ eval(spaste('m/',fieldname,'/'))];
   std::vector<int> fieldids;
-  for (uInt i=1; i <= n; i++) {
+  for (unsigned int i=1; i <= n; i++) {
     if (casacore::EqualStringsAndNotEmpty(names(i), fieldName))
       fieldids.push_back(i);
   }

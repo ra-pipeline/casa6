@@ -31,7 +31,7 @@ public:
 		const SPCIIT image,
 		const casacore::Record *const region,
 		const casacore::String& maskInp,
-		const casacore::String& outname, casacore::Bool overwrite
+		const casacore::String& outname, bool overwrite
 	);
 
 	// destructor
@@ -40,7 +40,7 @@ public:
 	casacore::String getClass() const { const static casacore::String s = "ImageBoxcarSmoother"; return s; }
 
     // set witdth of boxcar
-    void setWidth(casacore::uInt w);
+    void setWidth(unsigned int w);
 
 protected:
 
@@ -50,7 +50,7 @@ protected:
 
 private:
 
-    casacore::uInt _width;
+    unsigned int _width;
 
 	// disallow default constructor
 	ImageBoxcarSmoother();

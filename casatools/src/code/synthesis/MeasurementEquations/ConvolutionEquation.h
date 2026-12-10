@@ -121,7 +121,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // </todo>
 
 class ConvolutionEquation: 
-  public LinearEquation< casacore::Array<casacore::Float>, casacore::Array<casacore::Float> >
+  public LinearEquation< casacore::Array<float>, casacore::Array<float> >
 {
 public:
   // Construct the ConvolutionEquation. Until I write some functions for
@@ -129,14 +129,14 @@ public:
   ConvolutionEquation();
 
   // Construct the ConvolutionEquation setting the psf and measured data
-  ConvolutionEquation(const casacore::Array<casacore::Float> & psf, 
-		      const casacore::Array<casacore::Float> & dirtyImage);
+  ConvolutionEquation(const casacore::Array<float> & psf, 
+		      const casacore::Array<float> & dirtyImage);
 
   // Construct the ConvolutionEquation setting the psf and measured data
   // Even though a casacore::MaskedArray is used as an arguement the mask is discarded
   // internally and hence not used by residual().
-  ConvolutionEquation(const casacore::Array<casacore::Float> & psf, 
-		      const casacore::MaskedArray<casacore::Float> & dirtyImage);
+  ConvolutionEquation(const casacore::Array<float> & psf, 
+		      const casacore::MaskedArray<float> & dirtyImage);
 
   // Somewhere I read that a destructor should alway be defined even if it
   // does nothing (as this one does).
@@ -144,64 +144,64 @@ public:
   
   // Do the convolution of the model supplied by the LinearModel class with
   // the internal psf. Return the answer in result .
-  virtual casacore::Bool evaluate(casacore::Array<casacore::Float> & result, 
-			const LinearModel< casacore::Array<casacore::Float> > & model);
+  virtual bool evaluate(casacore::Array<float> & result, 
+			const LinearModel< casacore::Array<float> > & model);
 
   // Do the convolution of the model supplied by the LinearModel class with
   // the internal psf. Return the answer in result. This version 
   // uses Masked arrays. but the mask is currently discarded internally. 
-  casacore::Bool evaluate(casacore::Array<casacore::Float> & result, 
-		const LinearModel< casacore::MaskedArray<casacore::Float> > & model);
+  bool evaluate(casacore::Array<float> & result, 
+		const LinearModel< casacore::MaskedArray<float> > & model);
 
   // Do the convolution of the model supplied by the LinearModel class with
   // the internal psf. Return the answer in result. This version 
   // uses MaskedArrays,  but the mask is not currently used. However
   // the model mask is transfered to the result unchanged.
-  casacore::Bool evaluate(casacore::MaskedArray<casacore::Float> & result, 
-		const LinearModel< casacore::MaskedArray<casacore::Float> > & model);
+  bool evaluate(casacore::MaskedArray<float> & result, 
+		const LinearModel< casacore::MaskedArray<float> > & model);
 
   // Do the convolution of the a point source model at position 'position'
   // with amplitude 'amplitude' and the internal psf. Return the answer in
   // result. 
-  casacore::Bool evaluate(casacore::Array<casacore::Float> & result, const casacore::IPosition & position, 
-		const casacore::Float amplitude, 
+  bool evaluate(casacore::Array<float> & result, const casacore::IPosition & position, 
+		const float amplitude, 
 		const casacore::IPosition & modelShape);
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution.  
-  virtual casacore::Bool residual(casacore::Array<casacore::Float> & result, 
-			const LinearModel< casacore::Array<casacore::Float> > & model);
+  virtual bool residual(casacore::Array<float> & result, 
+			const LinearModel< casacore::Array<float> > & model);
 
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution.   Also return chisq.
-  virtual casacore::Bool residual( casacore::Array<casacore::Float> & result, casacore::Float & chisq, 
-                        const LinearModel< casacore::Array<casacore::Float> > & model);
+  virtual bool residual( casacore::Array<float> & result, float & chisq, 
+                        const LinearModel< casacore::Array<float> > & model);
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution.   Also return chisq,
   // considering a mask image
-  virtual casacore::Bool residual( casacore::Array<casacore::Float> & result, casacore::Float & chisq, 
-			 casacore::Array<casacore::Float> & mask,
-			 const LinearModel< casacore::Array<casacore::Float> > & model);
+  virtual bool residual( casacore::Array<float> & result, float & chisq, 
+			 casacore::Array<float> & mask,
+			 const LinearModel< casacore::Array<float> > & model);
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution. This version 
   // uses Masked arrays. but the mask is currently discarded internally.
-  casacore::Bool residual(casacore::Array<casacore::Float> & result, 
-		const LinearModel< casacore::MaskedArray<casacore::Float> > & model);
+  bool residual(casacore::Array<float> & result, 
+		const LinearModel< casacore::MaskedArray<float> > & model);
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution. This version 
   // uses Masked arrays. but the mask is currently discarded in the
   // calculations and transfered unchanged from the model to the result.
-  casacore::Bool residual(casacore::MaskedArray<casacore::Float> & result, 
-		const LinearModel< casacore::MaskedArray<casacore::Float> > & model);
+  bool residual(casacore::MaskedArray<float> & result, 
+		const LinearModel< casacore::MaskedArray<float> > & model);
 
   // return the psf size used in the convolution. The returned size does not
   // include any zero padding  
@@ -211,11 +211,11 @@ public:
   void flushPsf();
 
 private:
-  casacore::Array<casacore::Float> theMeas;
-  casacore::Array<casacore::Float> thePsf;
+  casacore::Array<float> theMeas;
+  casacore::Array<float> thePsf;
   casacore::IPosition theRealPsfSize;
   casacore::IPosition thePsfOrigin;
-  casacore::Convolver<casacore::Float> theConv;
+  casacore::Convolver<float> theConv;
 };
 
 

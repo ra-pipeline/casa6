@@ -138,7 +138,7 @@ vi::ViImplementation2 * LayeredVi2Factory::createVi () const
   Vector<vi::ViImplementation2*> viis(nlayer_p);
 
   // The bottom layer is the standard vii2 that does I/O
-  Int ilayer(0);
+  int ilayer(0);
   viis[ilayer]= new vi::VisibilityIteratorImpl2 (Block<const MeasurementSet*>(1,ms_p),
                                                  iterpar_p->getSortColumns(),
                                                  iterpar_p->getChunkInterval(),
@@ -178,8 +178,8 @@ vi::ViImplementation2 * LayeredVi2Factory::createVi () const
 //
 VisIterImpl2LayerFactory::VisIterImpl2LayerFactory(MeasurementSet* ms,
                                                    const IteratingParameters& pars,
-                                                   Bool writable,
-                                                   Bool useMSIter2)
+                                                   bool writable,
+                                                   bool useMSIter2)
 : ViiLayerFactory(),
   ms_(ms),
   pars_(pars),

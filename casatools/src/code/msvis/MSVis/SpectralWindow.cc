@@ -19,7 +19,7 @@ using namespace casacore;
 namespace casa {
 namespace ms {
 
-SpectralWindow::SpectralWindow (const MSSpWindowColumns & columns, Int spectralWindowId)
+SpectralWindow::SpectralWindow (const MSSpWindowColumns & columns, int spectralWindowId)
 : id_p (spectralWindowId)
 {
     fillScalars (columns);
@@ -32,24 +32,24 @@ SpectralWindow::fillArrays(const MSSpWindowColumns & columns)
 {
     // Read in the data as parallel arrays
 
-    Vector<Double> effectiveBandwidth = getArray (columns.effectiveBW());
-    Vector<Double> frequency = getArray (columns.chanFreq());
-    Vector<Double> resolution = getArray (columns.resolution());
-    Vector<Double> width = getArray (columns.chanWidth ());
+    Vector<double> effectiveBandwidth = getArray (columns.effectiveBW());
+    Vector<double> frequency = getArray (columns.chanFreq());
+    Vector<double> resolution = getArray (columns.resolution());
+    Vector<double> width = getArray (columns.chanWidth ());
 
     // Use the arrays to create an array of channel objects
 
-    for (Int i = 0; i <  (int) effectiveBandwidth.nelements(); i ++){
+    for (int i = 0; i <  (int) effectiveBandwidth.nelements(); i ++){
 
         channels_p.push_back(SpectralChannel (frequency (i), width(i),
                                               effectiveBandwidth (i), resolution(i)));
     }
 }
 
-Vector<Double>
-SpectralWindow::getArray (const ArrayColumn<Double> & arrayColumn)
+Vector<double>
+SpectralWindow::getArray (const ArrayColumn<double> & arrayColumn)
 {
-    Vector<Double> array;
+    Vector<double> array;
     arrayColumn.get (id_p, array, true);
 
     return array;
@@ -86,9 +86,9 @@ SpectralWindows::SpectralWindows (const MeasurementSet * ms)
 
     // Create on spectral window object per row in the table.
 
-    Int nRows = spectralWindowColumns.nrow();
+    int nRows = spectralWindowColumns.nrow();
 
-    for (Int row = 0; row < nRows; row ++){
+    for (int row = 0; row < nRows; row ++){
 
         windows_p.push_back (SpectralWindow (spectralWindowColumns, row));
     }
@@ -113,7 +113,7 @@ SpectralWindows::end () const
 }
 
 const SpectralWindow &
-SpectralWindows::get (Int id) const
+SpectralWindows::get (int id) const
 {
     Assert (id >= 0 && id < (int) size());
 
@@ -127,20 +127,20 @@ SpectralWindows::size () const
 }
 
 const SpectralChannel &
-SpectralWindow::get (Int i) const
+SpectralWindow::get (int i) const
 {
     Assert (i >= 0 && i < (int) nChannels());
     return channels_p [i];
 }
 
 
-Bool
+bool
 SpectralWindow::isFlagged () const
 {
     return flagged_p;
 }
 
-Int
+int
 SpectralWindow::frequencyGroup () const
 {
     return frequencyGroup_p;
@@ -152,20 +152,20 @@ SpectralWindow::frequencyGroupName () const
     return frequencyGroupName_p;
 }
 
-Int
+int
 SpectralWindow::frequencyMeasureReference () const
 {
     return frequencyMeasureReference_p;
 }
 
-Int
+int
 SpectralWindow::id () const
 {
     return id_p;
 }
 
 
-Int
+int
 SpectralWindow::ifConversionChain () const
 {
     return ifConversionChain_p;
@@ -177,25 +177,25 @@ SpectralWindow::name () const
     return name_p;
 }
 
-Int
+int
 SpectralWindow::nChannels () const
 {
     return nChannels_p;
 }
 
-Int
+int
 SpectralWindow::netSideband () const
 {
     return netSideband_p;
 }
 
-Double
+double
 SpectralWindow::totalBandwidth () const
 {
     return totalBandwidth_p;
 }
 
-Double
+double
 SpectralWindow::referenceFrequency () const
 {
     return referenceFrequency_p;

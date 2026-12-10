@@ -88,22 +88,22 @@ class SolvableVisJonesMRec : public TimeVarVisJonesMRec
    // as fit parameters are used elsewhere in the inheritance
    // tree for baseline-based and image plane calibration tables.
    // a) define
-   void defineTotalSolnOk (const casacore::Bool& totalSolnOk) 
+   void defineTotalSolnOk (const bool& totalSolnOk) 
      {dTotalSolnOk (totalSolnOk);};
-   void defineTotalFit (const casacore::Float& totalFit) {dTotalFit (totalFit);};
-   void defineTotalFitWgt (const casacore::Float& totalFitWgt) 
+   void defineTotalFit (const float& totalFit) {dTotalFit (totalFit);};
+   void defineTotalFitWgt (const float& totalFitWgt) 
      {dTotalFitWgt (totalFitWgt);};
-   void defineSolnOk (const casacore::Array <casacore::Bool>& solnOk) {dSolnOk (solnOk);};
-   void defineFit (const casacore::Array <casacore::Float>& fit) {dFit (fit);};
-   void defineFitWgt (const casacore::Array <casacore::Float>& fitWgt) {dFitWgt (fitWgt);};
+   void defineSolnOk (const casacore::Array <bool>& solnOk) {dSolnOk (solnOk);};
+   void defineFit (const casacore::Array <float>& fit) {dFit (fit);};
+   void defineFitWgt (const casacore::Array <float>& fitWgt) {dFitWgt (fitWgt);};
 
    // b) get
-   void getTotalSolnOk (casacore::Bool& totalSolnOk) {gTotalSolnOk (totalSolnOk);};
-   void getTotalFit (casacore::Float& totalFit) {gTotalFit (totalFit);};
-   void getTotalFitWgt (casacore::Float& totalFitWgt) {gTotalFitWgt (totalFitWgt);};
-   void getSolnOk (casacore::Array <casacore::Bool>& solnOk) {gSolnOk (solnOk);};
-   void getFit (casacore::Array <casacore::Float>& fit) {gFit (fit);};
-   void getFitWgt (casacore::Array <casacore::Float>& fitWgt) {gFitWgt (fitWgt);};
+   void getTotalSolnOk (bool& totalSolnOk) {gTotalSolnOk (totalSolnOk);};
+   void getTotalFit (float& totalFit) {gTotalFit (totalFit);};
+   void getTotalFitWgt (float& totalFitWgt) {gTotalFitWgt (totalFitWgt);};
+   void getSolnOk (casacore::Array <bool>& solnOk) {gSolnOk (solnOk);};
+   void getFit (casacore::Array <float>& fit) {gFit (fit);};
+   void getFitWgt (casacore::Array <float>& fitWgt) {gFitWgt (fitWgt);};
  };
 
 // <summary> 

@@ -66,9 +66,9 @@ namespace casa{
       {
 	name << Dir << "/" << aux;
 	File file(name.str());
-	Int Npa=0,Nw=0;
+	int Npa=0,Nw=0;
 	ifstream aux;
-	Bool readFromFile=false;
+	bool readFromFile=false;
 	if (file.exists() && file.isRegular()) 
 	  {
 	    readFromFile=true;
@@ -86,13 +86,13 @@ namespace casa{
 	    XSup.resize(s,true);
 	    YSup.resize(s,true);
 	    Sampling.resize(Npa,true);
-	    for(Int i=0;i<Npa;i++)
+	    for(int i=0;i<Npa;i++)
 	      {
-		Float pa, S;
-		Int XS, YS;
+		float pa, S;
+		int XS, YS;
 		s[2]=i;
 		aux >> pa;
-		for(Int iw=0;iw<Nw;iw++)
+		for(int iw=0;iw<Nw;iw++)
 		  {
 		    s[0]=iw;
 		    aux >> XS >> YS;
@@ -127,24 +127,24 @@ namespace casa{
   //-------------------------------------------------------------------------
   // Write the conv. functions from the mem. cache to the disk cache.
   //
-  void ConvFuncDiskCache::cacheConvFunction(Int which, Float pa, 
+  void ConvFuncDiskCache::cacheConvFunction(int which, float pa, 
 					    Array<Complex>& cf, 
 					    CoordinateSystem& coords,
 					    CoordinateSystem& ftCoords,
-					    Int &convSize,
-					    Cube<Int> &convSupport, 
-					    Float convSampling,
+					    int &convSize,
+					    Cube<int> &convSupport, 
+					    float convSampling,
 					    String nameQualifier,
-					    Bool savePA)
+					    bool savePA)
   {
-    Int N=paList.nelements();
+    int N=paList.nelements();
     if (Dir.length() == 0) return;
 
     try
       {
 	IPosition newConvShape = cf.shape();
-	Int wConvSize = newConvShape(2), directionIndex;
-	for(Int iw=0;iw<wConvSize;iw++)
+	int wConvSize = newConvShape(2), directionIndex;
+	for(int iw=0;iw<wConvSize;iw++)
 	  {
 	    IPosition sliceStart(4,0,0,iw,0), 
 	      sliceLength(4,newConvShape(0),newConvShape(1),1,newConvShape(3));
@@ -155,14 +155,14 @@ namespace casa{
 	    DirectionCoordinate dc=coords.directionCoordinate(directionIndex);
 	    //	AlwaysAssert(directionIndex>=0, AipsError);
 	    dc=coords.directionCoordinate(directionIndex);
-	    Vector<Bool> axes(2); axes(0)=axes(1)=true;//axes(2)=true;
-	    Vector<Int> shape(2); shape(0)=newConvShape(0);shape(1)=newConvShape(1);
+	    Vector<bool> axes(2); axes(0)=axes(1)=true;//axes(2)=true;
+	    Vector<int> shape(2); shape(0)=newConvShape(0);shape(1)=newConvShape(1);
 	    shape=convSize;
-	    Vector<Double>ref(4);
+	    Vector<double>ref(4);
 	    ref(0)=ref(1)=ref(2)=ref(3)=0;
 	    dc.setReferencePixel(ref);
 	    Coordinate* ftdc=dc.makeFourierCoordinate(axes,shape);
-	    Vector<Double> refVal;
+	    Vector<double> refVal;
 	    refVal=ftdc->referenceValue();
 	    refVal(0)=refVal(1)=0;
 	    ftdc->setReferenceValue(refVal);
@@ -197,7 +197,7 @@ namespace casa{
 	    YSup.resize(s,true);
 	    Sampling.resize(N+1,true);
 	    paList[N] = pa;
-	    for(Int iw=0;iw<wConvSize;iw++)
+	    for(int iw=0;iw<wConvSize;iw++)
 	      {
 		YSup(iw,0,N) = convSupport(iw,0,which);
 		XSup(iw,0,N) = convSupport(iw,0,which);
@@ -216,21 +216,21 @@ namespace casa{
   //-------------------------------------------------------------------------
   // Write the weight functions from the mem. cache to the disk cache.
   //
-  void ConvFuncDiskCache::cacheWeightsFunction(Int which, Float pa, 
+  void ConvFuncDiskCache::cacheWeightsFunction(int which, float pa, 
 					       Array<Complex>& cfWt, 
 					       CoordinateSystem& coords,
-					       Int &convSize,
-					       Cube<Int> &convSupport, 
-					       Float convSampling)
+					       int &convSize,
+					       Cube<int> &convSupport, 
+					       float convSampling)
   {
-    Int N=paList.nelements();
+    int N=paList.nelements();
     if (Dir.length() == 0) return;
 
     try
       {
 	IPosition newConvShape = cfWt.shape();
-	Int wConvSize = newConvShape(2), directionIndex;
-	for(Int iw=0;iw<wConvSize;iw++)
+	int wConvSize = newConvShape(2), directionIndex;
+	for(int iw=0;iw<wConvSize;iw++)
 	  {
 	    IPosition sliceStart(4,0,0,iw,0), 
 	      sliceLength(4,newConvShape(0),newConvShape(1),1,newConvShape(3));
@@ -240,14 +240,14 @@ namespace casa{
 	    DirectionCoordinate dc=coords.directionCoordinate(directionIndex);
 	    //	AlwaysAssert(directionIndex>=0, AipsError);
 	    dc=coords.directionCoordinate(directionIndex);
-	    Vector<Bool> axes(2); axes(0)=axes(1)=true;//axes(2)=true;
-	    Vector<Int> shape(2); shape(0)=newConvShape(0);shape(1)=newConvShape(1);
+	    Vector<bool> axes(2); axes(0)=axes(1)=true;//axes(2)=true;
+	    Vector<int> shape(2); shape(0)=newConvShape(0);shape(1)=newConvShape(1);
 	    shape=convSize;
-	    Vector<Double>ref(4);
+	    Vector<double>ref(4);
 	    ref(0)=ref(1)=ref(2)=ref(3)=0;
 	    dc.setReferencePixel(ref);
 	    Coordinate* ftdc=dc.makeFourierCoordinate(axes,shape);
-	    Vector<Double> refVal;
+	    Vector<double> refVal;
 	    refVal=ftdc->referenceValue();
 	    refVal(0)=refVal(1)=0;
 	    ftdc->setReferenceValue(refVal);
@@ -281,7 +281,7 @@ namespace casa{
 	YSup.resize(s,true);
 	Sampling.resize(N+1,true);
 	paList[N] = pa;
-	for(Int iw=0;iw<wConvSize;iw++)
+	for(int iw=0;iw<wConvSize;iw++)
 	  {
 	    YSup(iw,0,N) = convSupport(iw,0,which);
 	    XSup(iw,0,N) = convSupport(iw,0,which);
@@ -298,13 +298,13 @@ namespace casa{
   //
   //-------------------------------------------------------------------------
   //  
-  Bool ConvFuncDiskCache::searchConvFunction(const VisBuffer& vb, 
+  bool ConvFuncDiskCache::searchConvFunction(const VisBuffer& vb, 
 					    VPSkyJones& vpSJ, 
-					    Int& which,
-					    Float &pa)
+					    int& which,
+					    float &pa)
   {
-    Int i,NPA=paList.nelements(); Bool paFound=false;
-    Float iPA, dPA;
+    int i,NPA=paList.nelements(); bool paFound=false;
+    float iPA, dPA;
     dPA = vpSJ.getPAIncrement().getValue("rad");
     /*
     Vector<Float> antPA = vb.feed_pa(getCurrentTimeStamp(vb));
@@ -331,14 +331,14 @@ namespace casa{
   //
   //-------------------------------------------------------------------------
   //  
-  Bool ConvFuncDiskCache::searchConvFunction(const VisBuffer& vb, 
+  bool ConvFuncDiskCache::searchConvFunction(const VisBuffer& vb, 
 					     ParAngleChangeDetector& vpSJ, 
-					     Int& which,
-					     Float &pa)
+					     int& which,
+					     float &pa)
   {
     if (paList.nelements()==0) initCache();
-    Int i,NPA=paList.nelements(); Bool paFound=false;
-    Float iPA, dPA;
+    int i,NPA=paList.nelements(); bool paFound=false;
+    float iPA, dPA;
     dPA = vpSJ.getParAngleTolerance().getValue("rad");
     /*
     Vector<Float> antPA = vb.feed_pa(getCurrentTimeStamp(vb));
@@ -349,8 +349,8 @@ namespace casa{
     //    cout << "######CFDC::search: " << pa << " " << getPA(vb) << endl;
     //    if (NPA == 0) return -1;
     
-    Float paDiff=2*dPA;
-    Int saveNdx=-1;
+    float paDiff=2*dPA;
+    int saveNdx=-1;
 
     saveNdx = -1;
     for(i=0;i<NPA;i++)
@@ -407,7 +407,7 @@ namespace casa{
 	IPosition supportShape=XSup.shape();
 	ofstream aux(name.str().c_str());
 	aux << paList.nelements() << " " << supportShape[0] << endl;
-	for(uInt ipa=0;ipa<paList.nelements();ipa++)
+	for(unsigned int ipa=0;ipa<paList.nelements();ipa++)
 	  {
 	    aux << paList[ipa]*180.0/M_PI << " ";
 	    for(int iw=0;iw<supportShape[0];iw++)
@@ -425,7 +425,7 @@ namespace casa{
   //-------------------------------------------------------------------------
   //Along with the aux. info., also save the average PB in the disk cache.
   //
-  void ConvFuncDiskCache::finalize(ImageInterface<Float>& avgPB)
+  void ConvFuncDiskCache::finalize(ImageInterface<float>& avgPB)
   {
     if (Dir.length() == 0) return;
     finalize();
@@ -434,9 +434,9 @@ namespace casa{
     try
       {
 	IPosition newShape(avgPB.shape());
-	PagedImage<Float> tmp(newShape, avgPB.coordinates(), Name.str());
+	PagedImage<float> tmp(newShape, avgPB.coordinates(), Name.str());
 	
-	LatticeExpr<Float> le(avgPB);
+	LatticeExpr<float> le(avgPB);
 	tmp.copyData(le);
       }
     catch(AipsError &x)
@@ -449,7 +449,7 @@ namespace casa{
   //-------------------------------------------------------------------------
   //Load the average PB from the disk cache.
   //
-  void ConvFuncDiskCache::loadAvgPB(ImageInterface<Float>& avgPB)
+  void ConvFuncDiskCache::loadAvgPB(ImageInterface<float>& avgPB)
   {
     if (Dir.length() == 0) return;
     std::ostringstream name;
@@ -457,7 +457,7 @@ namespace casa{
     //    cout << name.str() << endl;
     try
       {
-	PagedImage<Float> tmp(name.str().c_str());
+	PagedImage<float> tmp(name.str().c_str());
 	avgPB.resize(tmp.shape());
 	avgPB.put(tmp.get());
       }
@@ -481,18 +481,18 @@ namespace casa{
   //It's not much of a memory waste, but still non-optimal!  Leaving
   //it like this for now.
   //
-  Bool ConvFuncDiskCache::loadConvFunction(Int where, Int Nw, 
+  bool ConvFuncDiskCache::loadConvFunction(int where, int Nw, 
 					   PtrBlock < Array<Complex> *> &convFuncCache,
-					   Cube<Int> &convSupport,
-					   Vector<Float>& convSampling,
-					   Double& cfRefFreq, CoordinateSystem& coordSys,
+					   Cube<int> &convSupport,
+					   Vector<float>& convSampling,
+					   double& cfRefFreq, CoordinateSystem& coordSys,
 					   String prefix)
   {
     if (Dir.length() == 0) return false;
-    if (where < (Int)convFuncCache.nelements() && (convFuncCache[where] != NULL)) return false;
+    if (where < (int)convFuncCache.nelements() && (convFuncCache[where] != NULL)) return false;
 
-    Int wConvSize, polInUse=2;
-    Int N=convFuncCache.nelements();
+    int wConvSize, polInUse=2;
+    int N=convFuncCache.nelements();
 
     //
     // Re-size the conv. func. memory cache if required, and set the
@@ -501,7 +501,7 @@ namespace casa{
     // not.
     //
     convFuncCache.resize(max(where+1,N), true);
-    for(Int i=N;i<=where;i++) convFuncCache[i]=NULL;
+    for(int i=N;i<=where;i++) convFuncCache[i]=NULL;
     //
     // Each w-plan is in a separate disk file.  Each file contains all
     // polarization planes though. Memory cache holds all w-planes and
@@ -510,7 +510,7 @@ namespace casa{
     // mem. cache for each computed PA.
     //
     wConvSize = Nw;
-    for(Int iw=0;iw<Nw;iw++)
+    for(int iw=0;iw<Nw;iw++)
       {
 	std::ostringstream name;
 	//	name << Dir << "/CF" << iw << "_" << where;
@@ -519,7 +519,7 @@ namespace casa{
 	try
 	  {
 	    PagedImage<Complex> tmp(name.str().c_str());
-	    Int index= tmp.coordinates().findCoordinate(Coordinate::SPECTRAL);
+	    int index= tmp.coordinates().findCoordinate(Coordinate::SPECTRAL);
 	    coordSys = tmp.coordinates();
 	    SpectralCoordinate spCS = coordSys.spectralCoordinate(index);
 
@@ -551,8 +551,8 @@ namespace casa{
 	
       }
     convSupport.resize(wConvSize,polInUse,where+1,true);
-    for(Int i=0;i<wConvSize;i++)
-      for(Int j=0;j<polInUse;j++)
+    for(int i=0;i<wConvSize;i++)
+      for(int j=0;j<polInUse;j++)
 	convSupport(i,j,where) = XSup(i,0,where);
     //    cout << "##### " << convFuncCache.nelements() << endl;
     convSampling = Sampling;

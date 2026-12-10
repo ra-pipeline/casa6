@@ -31,12 +31,12 @@ namespace casa {
 const String LinearPolarizationAngleCalculator::CLASS_NAME = "LinearPolarizationAngleCalculator";
 
 LinearPolarizationAngleCalculator::LinearPolarizationAngleCalculator(
-    const SPCIIF image, const String& outname, Bool overwrite
+    const SPCIIF image, const String& outname, bool overwrite
 ) : ImagePolTask(image, outname, overwrite) {}
 
 LinearPolarizationAngleCalculator::~LinearPolarizationAngleCalculator() {}
 
-SPIIF LinearPolarizationAngleCalculator::compute(Bool radians) {
+SPIIF LinearPolarizationAngleCalculator::compute(bool radians) {
     *_getLog() << LogOrigin(CLASS_NAME, __func__, WHERE);
     auto q = _getStokesImage(Q);
     auto u = _getStokesImage(U);
@@ -45,12 +45,12 @@ SPIIF LinearPolarizationAngleCalculator::compute(Bool radians) {
         "This image does not have Stokes Q and/or U so cannot "
         "compute linear polarization angle"
     );
-    _checkQUBeams(False);
+    _checkQUBeams(false);
     // Make expression. LEL function "pa" returns degrees
-    Float fac = radians ? M_PI / 180.0 : 1.0;
+    float fac = radians ? M_PI / 180.0 : 1.0;
     LatticeExprNode node(fac*pa(*u, *q));
-    LatticeExpr<Float> le(node);
-    ImageExpr<Float> ie(le, String("LinearlyPolarizedPositionAngle"));
+    LatticeExpr<float> le(node);
+    ImageExpr<float> ie(le, String("LinearlyPolarizedPositionAngle"));
     ie.setUnits(Unit(radians ? "rad" : "deg"));
     ImageInfo ii = _getImage()->imageInfo();
     if (ii.hasMultipleBeams()) {

@@ -93,40 +93,40 @@ public:
 
   // Create a WBCleanImageSkyModel - default scale size = 1 pixel
   WBCleanImageSkyModel();
-  WBCleanImageSkyModel(const casacore::Int ntaylor,const casacore::Int nscales,const casacore::Double reffreq);
-  WBCleanImageSkyModel(const casacore::Int ntaylor,const casacore::Vector<casacore::Float>& userScaleSizes, const casacore::Double reffreq);
+  WBCleanImageSkyModel(const int ntaylor,const int nscales,const double reffreq);
+  WBCleanImageSkyModel(const int ntaylor,const casacore::Vector<float>& userScaleSizes, const double reffreq);
 
   // destructor
   ~WBCleanImageSkyModel();
 
   // Solve for this SkyModel
-  casacore::Bool solve (SkyEquation& se);
+  bool solve (SkyEquation& se);
   //  casacore::Bool copyLatToImInt(casacore::TempLattice<casacore::Float>& lat, casacore::ImageInterface<casacore::Float>& im);
   // casacore::Bool copyImIntToLat(casacore::TempLattice<casacore::Float>& lat, casacore::ImageInterface<casacore::Float>& im);
   
 //  casacore::Int nmodels_p; // Number of image models = nfields * ntaylor
-  casacore::Int ntaylor_p; // Number of terms in the Taylor expansion to use.
+  int ntaylor_p; // Number of terms in the Taylor expansion to use.
 //  casacore::Int nfields_p; // Number of image fields/pointings.
-  casacore::Int nscales_p; // Number of scales to use for the multiscale part.
+  int nscales_p; // Number of scales to use for the multiscale part.
   
-  casacore::Double refFrequency_p;
+  double refFrequency_p;
 
 //   casacore::Int add(casacore::ImageInterface<casacore::Float>& iimage, const casacore::Int maxNumXfr=100);
 //   casacore::Bool addResidual(casacore::Int thismodel, casacore::ImageInterface<casacore::Float>& iresidual);
 //   void initializeGradients();
-   casacore::Bool solveResiduals(SkyEquation& se, casacore::Bool modelToMS=false);
-   casacore::Bool makeNewtonRaphsonStep(SkyEquation& se, casacore::Bool incremental=false, casacore::Bool modelToMS=false);
+   bool solveResiduals(SkyEquation& se, bool modelToMS=false);
+   bool makeNewtonRaphsonStep(SkyEquation& se, bool incremental=false, bool modelToMS=false);
 
-   casacore::Int numberOfTaylorTerms(){return ntaylor_p;};
-   casacore::Double getReferenceFrequency(){return refFrequency_p;};
+   int numberOfTaylorTerms(){return ntaylor_p;};
+   double getReferenceFrequency(){return refFrequency_p;};
 
    // Major axis for ordering : Taylor
-   casacore::Int getModelIndex(casacore::uInt model, casacore::uInt taylor){return taylor * (nfields_p) + (model);};
-   casacore::Int getTaylorIndex(casacore::uInt index){return casacore::Int(index/nfields_p);};
-   casacore::Int getFieldIndex(casacore::uInt index){return index%nfields_p;};
+   int getModelIndex(unsigned int model, unsigned int taylor){return taylor * (nfields_p) + (model);};
+   int getTaylorIndex(unsigned int index){return int(index/nfields_p);};
+   int getFieldIndex(unsigned int index){return index%nfields_p;};
 
-  casacore::Bool calculateCoeffResiduals();
-  casacore::Bool calculateAlphaBeta(const casacore::Vector<casacore::String> &restoredNames, 
+  bool calculateCoeffResiduals();
+  bool calculateAlphaBeta(const casacore::Vector<casacore::String> &restoredNames, 
 			               const casacore::Vector<casacore::String> &residualNames);
 
    // Major axis for ordering : Models
@@ -142,40 +142,40 @@ private:
   //  casacore::PtrBlock<casacore::MultiTermLatticeCleaner<casacore::Float>* > lc_p;
   casacore::Block<MultiTermMatrixCleaner> lc_p;
    
-  casacore::Vector<casacore::Float> scaleSizes_p; // casacore::Vector of scale sizes in pixels.
-  casacore::Vector<casacore::Float> scaleBias_p; // casacore::Vector of scale biases !!
+  casacore::Vector<float> scaleSizes_p; // casacore::Vector of scale sizes in pixels.
+  casacore::Vector<float> scaleBias_p; // casacore::Vector of scale biases !!
   //casacore::Float maxPsf_p;
 
   casacore::IPosition gip,imshape;
-  casacore::Bool donePSF_p;
-  casacore::Bool doneMTMCinit_p;
-  casacore::Int nx,ny;
+  bool donePSF_p;
+  bool doneMTMCinit_p;
+  int nx,ny;
 
-  casacore::Int numbermajorcycles_p;
-  casacore::Float previous_maxresidual_p;
+  int numbermajorcycles_p;
+  float previous_maxresidual_p;
   
   // casacore::Memory to be allocated per TempLattice
-  casacore::Double memoryMB_p;
+  double memoryMB_p;
   
   casacore::LogIO os;
   
   void initVars();
-  casacore::Bool checkParameters();
+  bool checkParameters();
 
-  casacore::Int storeAsImg(casacore::String fileName, casacore::ImageInterface<casacore::Float>& theImg);
+  int storeAsImg(casacore::String fileName, casacore::ImageInterface<float>& theImg);
   //casacore::Int storeTLAsImg(casacore::String fileName, casacore::TempLattice<casacore::Float> &TL, casacore::ImageInterface<casacore::Float>& theImg);
   //casacore::Int storeTLAsImg(casacore::String fileName, casacore::TempLattice<casacore::Complex> &TL, casacore::ImageInterface<casacore::Float>& theImg);
 
-  casacore::Bool mergeDataError(casacore::ImageInterface<casacore::Float> &data, casacore::ImageInterface<casacore::Float> &error, const casacore::String &outImg);
+  bool mergeDataError(casacore::ImageInterface<float> &data, casacore::ImageInterface<float> &error, const casacore::String &outImg);
 
-  casacore::Bool createMask(casacore::LatticeExpr<casacore::Bool> &lemask, casacore::ImageInterface<casacore::Float> &outimage);
+  bool createMask(casacore::LatticeExpr<bool> &lemask, casacore::ImageInterface<float> &outimage);
 
-  casacore::Bool resizeWorkArrays(casacore::Int length);
+  bool resizeWorkArrays(int length);
   
-  casacore::Int makeSpectralPSFs(SkyEquation& se, casacore::Bool writeToDisk);
+  int makeSpectralPSFs(SkyEquation& se, bool writeToDisk);
    //casacore::Int addTo(casacore::Lattice<casacore::Float>& to, const casacore::Lattice<casacore::Float>& add, casacore::Float multiplier);
-  casacore::Int writeResultsToDisk();
-  casacore::Float computeFluxLimit(casacore::Float &fractionOfPsf);
+  int writeResultsToDisk();
+  float computeFluxLimit(float &fractionOfPsf);
 
   void blankOverlappingModels();
   void restoreOverlappingModels();
@@ -183,9 +183,9 @@ private:
   void saveCurrentModels();
   
   casacore::Timer tmr1,tmr2;
-  casacore::Int adbg;
-  casacore::Int tdbg;
-  casacore::Int ddbg;
+  int adbg;
+  int tdbg;
+  int ddbg;
   // Put in some progress metre here...
   
   

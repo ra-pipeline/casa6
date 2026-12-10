@@ -161,19 +161,19 @@ public:
   // In Mueller series, typesize is defined as "number of polarizations"
   // while SkyCal definition is "number of elements in the DATA cell",
   // which is npol * nchan in practice.
-  casacore::uInt typesize() const { return npol_ * nchan_; }
-  void setNumChannel(casacore::uInt n) { nchan_ = n; }
-  void setNumPolarization(casacore::uInt n) { npol_ = n; }
+  unsigned int typesize() const { return npol_ * nchan_; }
+  void setNumChannel(unsigned int n) { nchan_ = n; }
+  void setNumPolarization(unsigned int n) { npol_ = n; }
 
   // Set scalardata_ 
   //  TBD: Handle this better; for now, we need to set this from
   //       an external call so we handle single-corr data properly
   //       when setting non-corr-dep flags
-  void setScalarData(casacore::Bool scalardata) const { scalardata_=scalardata; }
+  void setScalarData(bool scalardata) const { scalardata_=scalardata; }
   
   // Synchronize with leading element in external array
   void sync(CalDataType& mat) { m0_=&mat; origin(); }
-  void sync(CalDataType& mat, casacore::Bool& ok) { m0_=&mat; ok0_=&ok; origin(); }
+  void sync(CalDataType& mat, bool& ok) { m0_=&mat; ok0_=&ok; origin(); }
   
   // Reset to origin
   void origin() {m_=m0_;ok_=ok0_;}
@@ -184,7 +184,7 @@ public:
   void operator++(int) { m_+=typesize(); if (ok_) ok_+=typesize();}
 
   // Advance step matrices forward (according to len)
-  void advance(const casacore::Int& step) { m_+=(step*typesize()); if (ok_) ok_+=(step*typesize());}
+  void advance(const int& step) { m_+=(step*typesize()); if (ok_) ok_+=(step*typesize());}
 
   // In-place invert
   void invert() {}
@@ -203,7 +203,7 @@ public:
   // (npol * nchan) together in contrast to Mueller series, which
   // processes one casacore::Stokes vector, i.e., process each channel
   // individually.
-  void apply(casacore::Matrix<DataType>& v, casacore::Matrix<casacore::Bool> &f)
+  void apply(casacore::Matrix<DataType>& v, casacore::Matrix<bool> &f)
   {
     if (f.shape() == v.shape()) {
       flag(f);
@@ -211,7 +211,7 @@ public:
     
     constexpr size_t nPolCal = 2;
 
-    casacore::Bool deleteIt;
+    bool deleteIt;
     DataType *data = v.getStorage(deleteIt);
     for (size_t i = 0; i < nchan_; ++i) {
       auto const iData = i * npol_;
@@ -224,7 +224,7 @@ public:
     v.putStorage(data, deleteIt);
   }
 
-  void apply(casacore::Matrix<DataType>& v, casacore::Matrix<casacore::Bool> &f, casacore::Vector<casacore::Bool>& vflag)
+  void apply(casacore::Matrix<DataType>& v, casacore::Matrix<bool> &f, casacore::Vector<bool>& vflag)
   {
     if (!ok_) throw(casacore::AipsError("Illegal use of SkyCal::applyFlag."));
     
@@ -235,7 +235,7 @@ public:
   // Apply only flags according to cal flags
   //
   // Similar to apply, flagging also processes each DATA cell together.
-  void applyFlag(casacore::Vector<casacore::Bool>& vflag)
+  void applyFlag(casacore::Vector<bool>& vflag)
   {
     if (!ok_) throw(casacore::AipsError("Illegal use of SkyCal::applyFlag(vflag)."));
 
@@ -255,12 +255,12 @@ public:
     }
   }
   
-  void flag(casacore::Matrix<casacore::Bool>& v)
+  void flag(casacore::Matrix<bool>& v)
   {
     constexpr size_t nPolCal = 2;
 
-    casacore::Bool deleteIt;
-    casacore::Bool *data = v.getStorage(deleteIt);
+    bool deleteIt;
+    bool *data = v.getStorage(deleteIt);
     for (size_t i = 0; i < nchan_; ++i) {
       auto const iData = i * npol_;
       auto const iMat = i * nPolCal;
@@ -272,8 +272,8 @@ public:
   }
 
   // Multiply onto a vis VisVector, preserving input (copy then in-place apply)
-  void apply(casacore::Matrix<DataType>& out, casacore::Matrix<casacore::Bool> &outFlag,
-                     const casacore::Matrix<DataType>& in, const casacore::Matrix<casacore::Bool> &inFlag)
+  void apply(casacore::Matrix<DataType>& out, casacore::Matrix<bool> &outFlag,
+                     const casacore::Matrix<DataType>& in, const casacore::Matrix<bool> &inFlag)
   {
     out = in;
     outFlag = inFlag;
@@ -292,21 +292,21 @@ public:
 protected:
 
 private:
-  casacore::uInt npol_;
-  casacore::uInt nchan_;
+  unsigned int npol_;
+  unsigned int nchan_;
   
   // Pointer to origin
   CalDataType *m0_;
-  casacore::Bool *ok0_;
+  bool *ok0_;
 
   // Moving pointer
   CalDataType *m_, *mi_;
-  casacore::Bool *ok_, *oki_;
+  bool *ok_, *oki_;
 
   // casacore::Complex unity, zero (for use in invert and similar methods)
   const CalDataType cOne_,cZero_;
 
-  mutable casacore::Bool scalardata_;
+  mutable bool scalardata_;
 
   // Copy ctor protected 
   SkyCal(const SkyCal<DataType, CalDataType>& mat);

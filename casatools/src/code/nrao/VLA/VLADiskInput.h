@@ -180,13 +180,13 @@ public:
   // Reads the next logical record from specified IO source. Returns false if
   // there was a problem assembling the next record ie., it returns the value
   // of the hasData() member function.
-  virtual casacore::Bool read();
+  virtual bool read();
 
   // Returns the number of bytes read so far.
-  virtual casacore::uInt bytesRead();
+  virtual unsigned int bytesRead();
 
   // Returns the size of the file in bytes.
-  virtual casacore::uInt totalBytes();
+  virtual unsigned int totalBytes();
   
 private: 
   //# The default constructor is private and undefined
@@ -202,20 +202,20 @@ private:
   //# logical record. Returns false if the first record could not be found. If
   //# It was found then this function also returns the number of physical
   //# records in this logical record.
-  casacore::Bool findFirstRecord(casacore::Short& m);
+  bool findFirstRecord(short& m);
 
   //# This object that provides the data input.
   casacore::RegularFileIO *itsFile;
 
   // The following privates are used for accessing the VLA online repository
   // casacore::Directory containing the visibility data
-  casacore::Bool   onlineFill;
+  bool   onlineFill;
   casacore::String visDir; 
-  casacore::Int oldDay;
-  casacore::Int previousDay;
+  int oldDay;
+  int previousDay;
 
   casacore::String getTodaysFile(int relDay=0);
-  casacore::Int whatsToday();
+  int whatsToday();
   void reattachCurrent();
 };
 

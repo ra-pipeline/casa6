@@ -58,7 +58,7 @@ namespace casa{
   //----------------------------------------------------------------------
   //
   Vector<Vector<double> >PointingOffsets::findMosaicPointingOffset(const ImageInterface<Complex>& image,
-								   const VisBuffer2& vb, const Bool& doPointing)
+								   const VisBuffer2& vb, const bool& doPointing)
   {
     storeImageParams(image,vb);
     //where in the image in pixels is this pointing
@@ -80,7 +80,7 @@ namespace casa{
   //----------------------------------------------------------------------
   //
   Vector<Vector<double> > PointingOffsets::findAntennaPointingOffset(const ImageInterface<Complex>& image,
-								     const vi::VisBuffer2& vb, const Bool& doPointing)
+								     const vi::VisBuffer2& vb, const bool& doPointing)
   {
     Vector<Vector<double> >antOffsets;
     storeImageParams(image,vb);
@@ -127,7 +127,7 @@ namespace casa{
   //----------------------------------------------------------------------
   //
   void PointingOffsets::fetchPointingOffset(const ImageInterface<Complex>& image,
-					   const VisBuffer2& vb, const Bool doPointing)
+					   const VisBuffer2& vb, const bool doPointing)
   {
     setDoPointing(doPointing);
     if (!doPointing) 
@@ -192,7 +192,7 @@ namespace casa{
   //----------------------------------------------------------------------
   //
 
-  vector<vector<double> > PointingOffsets::fetchAntOffsetToPix(const VisBuffer2& vb, const Bool doPointing)
+  vector<vector<double> > PointingOffsets::fetchAntOffsetToPix(const VisBuffer2& vb, const bool doPointing)
   {
     // Int numRow_p = vb.nRows();
     vector<vector<double> > pix_l;

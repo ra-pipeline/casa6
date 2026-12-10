@@ -91,7 +91,7 @@ public:
 
 protected:
 
-  ThreadCoordinatorBase (casacore::Int nThreads, bool logStates);
+  ThreadCoordinatorBase (int nThreads, bool logStates);
 
 
   void dispatchWork ();
@@ -99,7 +99,7 @@ protected:
   virtual void installWorkInfo () = 0;
   bool waitForWork (const async::Thread * thisThread);
   void waitForWorkersToReport ();
-  casacore::Int nThreads_p;
+  int nThreads_p;
 
 
 private:
@@ -107,9 +107,9 @@ private:
   Barrier * barrier_p;
   bool logStates_p;
   async::Mutex * mutex_p;
-  volatile casacore::Int nThreadsAtBarrier_p;
-  volatile casacore::Int nThreadsDispatched_p;
-  volatile casacore::Bool readyForWork_p;
+  volatile int nThreadsAtBarrier_p;
+  volatile int nThreadsDispatched_p;
+  volatile bool readyForWork_p;
   async::Condition * stateChanged_p;
   //const VisBuffer * vb_p;
   volatile bool workCompleted_p;
@@ -124,7 +124,7 @@ class ThreadCoordinator : public ThreadCoordinatorBase {
 
 public:
 
-    ThreadCoordinator (casacore::Int nThreads, casacore::Bool logStates = false) : ThreadCoordinatorBase (nThreads, logStates) {}
+    ThreadCoordinator (int nThreads, bool logStates = false) : ThreadCoordinatorBase (nThreads, logStates) {}
 
     void
     giveWorkToWorkers (T * workInfo)
@@ -150,8 +150,8 @@ public:
         return result;
     }
 
-   void setNThreads(casacore::Int n) {nThreads_p=n;};
-   casacore::Int nThreads() {return nThreads_p;};
+   void setNThreads(int n) {nThreads_p=n;};
+   int nThreads() {return nThreads_p;};
 protected:
 
     void

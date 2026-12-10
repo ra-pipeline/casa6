@@ -93,7 +93,7 @@ public:
   MatrixNACleaner();
 
   // Create a cleaner for a specific dirty image and PSF
-  MatrixNACleaner(const casacore::Matrix<casacore::Float> & psf, const casacore::Matrix<casacore::Float> & dirty, const casacore::Int memtype=2, const casacore::Float numSigma=5.0);
+  MatrixNACleaner(const casacore::Matrix<float> & psf, const casacore::Matrix<float> & dirty, const int memtype=2, const float numSigma=5.0);
 
   // The copy constructor uses reference semantics
   MatrixNACleaner(const MatrixNACleaner& other);
@@ -109,14 +109,14 @@ public:
   //Set the dirty image without calculating convolutions..
   //can be done by calling  makeDirtyScales or setscales if one want to redo the 
   //psfscales too.
-  void setDirty(const casacore::Matrix<casacore::Float>& dirty);
+  void setDirty(const casacore::Matrix<float>& dirty);
   
   
 
   //change the psf
   //don't forget to redo the setscales or run makePsfScales, 
   //followed by makeDirtyScales 
-  void setPsf(const casacore::Matrix<casacore::Float>& psf);
+  void setPsf(const casacore::Matrix<float>& psf);
  
  
  
@@ -125,60 +125,60 @@ public:
   //        subtracted at every iteration)
   // aThreshold - absolute threshold to stop iterations
  
-  void setcontrol(const casacore::Int niter,
-		  const casacore::Float gain, const casacore::Quantity& aThresho, const casacore::Int masksupport=3 , const casacore::Int memType=2, const casacore::Float numsigma=5.0);
+  void setcontrol(const int niter,
+		  const float gain, const casacore::Quantity& aThresho, const int masksupport=3 , const int memType=2, const float numsigma=5.0);
 
  
 
   // return how many iterations we did do
-  casacore::Int iteration() const { return itsIteration; }
+  int iteration() const { return itsIteration; }
  
 
  
  //Total flux accumulated so far
-  casacore::Float totalFlux() const {return itsTotalFlux;}
+  float totalFlux() const {return itsTotalFlux;}
 
 
   // Clean an image.
  
-  casacore::Int clean(casacore::Matrix<casacore::Float> & model);
+  int clean(casacore::Matrix<float> & model);
 
   // Set the mask
   // mask - input mask lattice
   
-  void setMask(casacore::Matrix<casacore::Float> & mask);
+  void setMask(casacore::Matrix<float> & mask);
  
 
-  void setPixFlag(const casacore::Matrix<casacore::Bool>& bitpix);
+  void setPixFlag(const casacore::Matrix<bool>& bitpix);
 
   // remove the mask;
   // useful when keeping object and sending a new dirty image to clean 
   // one can set another mask then 
   void unsetMask();
 
-  void getMask(casacore::Matrix<casacore::Float>& mask);
+  void getMask(casacore::Matrix<float>& mask);
 
   
 
   // Look at what WE think the residuals look like
-  casacore::Matrix<casacore::Float>  getResidual() { return *itsResidual; }
+  casacore::Matrix<float>  getResidual() { return *itsResidual; }
 
   // Method to return threshold
-  casacore::Float threshold() const;
+  float threshold() const;
 
   
-  casacore::Float maxResidual() {return itsMaximumResidual;};
+  float maxResidual() {return itsMaximumResidual;};
   // Helper function to optimize adding
   //static void addTo(casacore::Matrix<casacore::Float>& to, const casacore::Matrix<casacore::Float> & add);
 
 protected:
   // Make sure that the peak of the Psf is within the image
-  casacore::Bool validatePsf(const casacore::Matrix<casacore::Float> & psf);
+  bool validatePsf(const casacore::Matrix<float> & psf);
 
  
   // Find the Peak of the lattice, applying a mask
-  casacore::Bool findMaxAbsMask(const casacore::Matrix<casacore::Float>& lattice,  casacore::Matrix<casacore::Float>& mask,
-		      casacore::Float& maxAbs, casacore::IPosition& posMax, const casacore::Int support=5);
+  bool findMaxAbsMask(const casacore::Matrix<float>& lattice,  casacore::Matrix<float>& mask,
+		      float& maxAbs, casacore::IPosition& posMax, const int support=5);
 
   // Helper function to reduce the box sizes until the have the same   
   // size keeping the centers intact  
@@ -186,9 +186,9 @@ protected:
      casacore::IPosition &blc2, casacore::IPosition& trc2);
 
 
-  casacore::Float itsGain;
-  casacore::Int itsMaxNiter;      // maximum possible number of iterations
-  casacore::Quantum<casacore::Double> itsThreshold;
+  float itsGain;
+  int itsMaxNiter;      // maximum possible number of iterations
+  casacore::Quantum<double> itsThreshold;
   
 
 private:
@@ -199,28 +199,28 @@ private:
   //# about the current state and implicit side-effects are not possible
   //# because all information must be supplied in the input arguments
 
-  std::shared_ptr<casacore::Matrix<casacore::Float> > itsMask;
-  std::shared_ptr<casacore::Matrix<casacore::Float> > itsDirty;
-  std::shared_ptr<casacore::Matrix<casacore::Float> > itsPsf;
-  std::shared_ptr<casacore::Matrix<casacore::Float> >itsResidual;
-  std::shared_ptr<casacore::Matrix<casacore::Bool> > itsBitPix;
+  std::shared_ptr<casacore::Matrix<float> > itsMask;
+  std::shared_ptr<casacore::Matrix<float> > itsDirty;
+  std::shared_ptr<casacore::Matrix<float> > itsPsf;
+  std::shared_ptr<casacore::Matrix<float> >itsResidual;
+  std::shared_ptr<casacore::Matrix<bool> > itsBitPix;
 
-  casacore::Float amnesiac(const casacore::Float& val);
-  casacore::Float weak(const casacore::Float& v);
-  casacore::Float medium(const casacore::Float& v);
-  casacore::Float strong(const casacore::Float& v);
+  float amnesiac(const float& val);
+  float weak(const float& v);
+  float medium(const float& v);
+  float strong(const float& v);
 
-  casacore::Float itsMaximumResidual;
-  casacore::Int itsIteration;	// what iteration did we get to?
-  casacore::Int itsStartingIter;	// what iteration did we get to?
-  casacore::Float itsTotalFlux;
-  casacore::Int itsSupport;
+  float itsMaximumResidual;
+  int itsIteration;	// what iteration did we get to?
+  int itsStartingIter;	// what iteration did we get to?
+  float itsTotalFlux;
+  int itsSupport;
   casacore::IPosition psfShape_p;
   casacore::IPosition itsPositionPeakPsf;
-  casacore::Float itsRms;
-  casacore::Int typeOfMemory_p;  //0 nomemory, 1 weak, 2 medium, 3 strong
-  casacore::Float numSigma_p;
-  std::function<casacore::Float(const casacore::Float&)> f_p;
+  float itsRms;
+  int typeOfMemory_p;  //0 nomemory, 1 weak, 2 medium, 3 strong
+  float numSigma_p;
+  std::function<float(const float&)> f_p;
 };
 
 } //# NAMESPACE CASA - END

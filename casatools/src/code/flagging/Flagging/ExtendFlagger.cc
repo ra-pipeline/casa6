@@ -141,7 +141,7 @@ ExtendFlagger::ExtendFlagger()
 ExtendFlagger::ExtendFlagger(MeasurementSet& ms, const String& exchan, 
                 const String& excorr, const String& exant, 
                 const String& exspw, const String& time,
-                const Vector<Vector<String> >& corrs, const Vector<Int>& nchan) {
+                const Vector<Vector<String> >& corrs, const Vector<int>& nchan) {
    initdata();
    clipexpr = "";
    cliprange.resize(0);
@@ -167,7 +167,7 @@ ExtendFlagger::~ExtendFlagger()
 }
 
 // attach the ms to be flaggered
-Bool ExtendFlagger::attach(MeasurementSet &ms) {
+bool ExtendFlagger::attach(MeasurementSet &ms) {
    return flagger.attach(ms);
 }
 
@@ -177,7 +177,7 @@ void ExtendFlagger::detach() {
 }
 
 // initialize flagging selection string 
-Bool ExtendFlagger::initdata(const String& field, const String& spw, 
+bool ExtendFlagger::initdata(const String& field, const String& spw, 
             const String& array, const String& feed, 
             const String& scan, const String& baseline,
             const String& uvrange, const String& time, 
@@ -198,13 +198,13 @@ Bool ExtendFlagger::initdata(const String& field, const String& spw,
 }
 
 // set flagging selection string 
-Bool ExtendFlagger::setdata() {
+bool ExtendFlagger::setdata() {
    return flagger.setdata(field, spw, array,
          feed, scan, baseline, uvrange, time, correlation, intent); 
 }
 
 // make data selection 
-Bool ExtendFlagger::selectdata(Bool useoriginalms) {
+bool ExtendFlagger::selectdata(bool useoriginalms) {
    //cout << "useoriginalms=" << useoriginalms
    //     << " field=" << field << " spw=" << spw
    //     << " array=" << array << " feed=" << feed
@@ -217,7 +217,7 @@ Bool ExtendFlagger::selectdata(Bool useoriginalms) {
 }
 
 // 
-Bool ExtendFlagger::setmanualflags(Bool unflag, Bool autocorr) {
+bool ExtendFlagger::setmanualflags(bool unflag, bool autocorr) {
    //cout << "autocorr=" << autocorr << " rowflag=" << rowflag
    //     << " unflag=" << unflag 
    //     << " clipexpr=" << clipexpr << " cliprange=" << cliprange
@@ -228,25 +228,25 @@ Bool ExtendFlagger::setmanualflags(Bool unflag, Bool autocorr) {
         cliprange, clipcolumn, outside, channelavg, quackinterval, "beg", false, opmode);
 }
 
-Bool ExtendFlagger::run(Bool trial, Bool reset) {
+bool ExtendFlagger::run(bool trial, bool reset) {
   flagger.run(trial, reset);
   return true;
 }
 
-Bool ExtendFlagger::extend2(const Vector<FlagID>& flagids) {
+bool ExtendFlagger::extend2(const Vector<FlagID>& flagids) {
    //cout << " extendCorr=" + extendCorr
    //     << " extendChan=" + extendChan
    //     << " extendSpw=" + extendSpw
    //     << " extendAnt=" + extendAnt
    //     << " extendTime=" + extendTime
    //     << endl;
-   Int npts = flagids.size();
+   int npts = flagids.size();
    if (npts == 0) {
       return false;
    } 
 
    Vector<FlagIDS> fids(npts);
-   for (Int i = 0; i < npts; i++) {
+   for (int i = 0; i < npts; i++) {
 
       FlagIDS fid;
 
@@ -300,12 +300,12 @@ Bool ExtendFlagger::extend2(const Vector<FlagID>& flagids) {
       fids(i) = fid;
    }
 
-   for (Int i = 0; i < npts; i++) { 
+   for (int i = 0; i < npts; i++) { 
       fids[i].show();
    }
 
-   Vector<uInt> indexV(npts); 
-   Vector<uInt> uniqueV(npts); 
+   Vector<unsigned int> indexV(npts); 
+   Vector<unsigned int> uniqueV(npts); 
    Sort sort;
    //sort.sortKey (&fids, &(FlagIDS::compareID), sizeof(FlagIDS));
    sort.sortKey (&fids[0].spw, TpString, sizeof(FlagIDS));
@@ -314,18 +314,18 @@ Bool ExtendFlagger::extend2(const Vector<FlagID>& flagids) {
    sort.sortKey (&fids[0].corr, TpString, sizeof(FlagIDS));
    sort.sortKey (&fids[0].chan, TpString, sizeof(FlagIDS));
 
-   uInt sr = 
+   unsigned int sr = 
      sort.sort (indexV, npts);
 
-   uInt ur = sort.unique (uniqueV, indexV);
+   unsigned int ur = sort.unique (uniqueV, indexV);
    cout 
           << "npts=" << npts
           << " sorted=" << sr 
           << " unique=" << ur
           << endl;
 
-   Bool ret = true;
-   for (uInt i = 0; i < ur; i++) {
+   bool ret = true;
+   for (unsigned int i = 0; i < ur; i++) {
 
       FlagIDS usFlag = fids[indexV(uniqueV(i))];
       // set spw:chan
@@ -364,20 +364,20 @@ Bool ExtendFlagger::extend2(const Vector<FlagID>& flagids) {
    return ret;
 }
 
-Bool ExtendFlagger::extend(const Vector<FlagID>& flagids) {
+bool ExtendFlagger::extend(const Vector<FlagID>& flagids) {
    //cout << " extendCorr=" + extendCorr
    //     << " extendChan=" + extendChan
    //     << " extendSpw=" + extendSpw
    //     << " extendAnt=" + extendAnt
    //     << " extendTime=" + extendTime
    //     << endl;
-   Int npts = flagids.size();
+   int npts = flagids.size();
    if (npts == 0) {
       return false;
    } 
 
-   Bool ret = true;
-   for (Int i = 0; i < npts; i++) {
+   bool ret = true;
+   for (int i = 0; i < npts; i++) {
       String chanstr = flagids(i).chan;
       if (!upcase(extendChan).compare("ALL")) {
           chanstr = "";
@@ -481,7 +481,7 @@ void ExtendFlagger::show() {
       << endl;
 }
 
-void ExtendFlagger::setUnflag(Bool unflg) {
+void ExtendFlagger::setUnflag(bool unflg) {
    this->unflag = unflg; 
 }
 
@@ -545,7 +545,7 @@ void ExtendFlagger::setExtendTime(const String& time) {
 
 void ExtendFlagger::setExtend(const String& exchan, const String& excorr,
                 const String& exspw, const String& exant, const String& time,
-                const Vector<Vector<String> >& cname, const Vector<Int>& nchan) {
+                const Vector<Vector<String> >& cname, const Vector<int>& nchan) {
    this->extendCorr = excorr;
    this->extendChan = exchan;
    this->extendAnt = exant;
@@ -559,20 +559,20 @@ void ExtendFlagger::setAbleCorr(const Vector<Vector<String> >& corrName) {
    this->ableCorr = corrName;
 }
 
-void ExtendFlagger::setChanNum(const Vector<Int>& nchan) {
+void ExtendFlagger::setChanNum(const Vector<int>& nchan) {
    this->chanNum = nchan;
 }
 
-String ExtendFlagger::halfExtendCorr(const String& corr, const uInt pid) {
+String ExtendFlagger::halfExtendCorr(const String& corr, const unsigned int pid) {
    String ex = corr;
    if (ableCorr.size() > pid) {
-      uInt corrCount = ableCorr[pid].nelements();
+      unsigned int corrCount = ableCorr[pid].nelements();
       if (corrCount == 2) {
          return corr;
       }
       //cout << "corr=" << corr << " corrCount=" << corrCount << endl;
       if (corrCount == 4) {
-         uInt i = 0;
+         unsigned int i = 0;
          for (i = 0; i < corrCount; i++) {
             if (corr.length() > 0 && !upcase(corr).compare(ableCorr[pid][i])) {
                break;
@@ -603,12 +603,12 @@ String ExtendFlagger::halfExtendCorr(const String& corr, const uInt pid) {
    return "";
 }
 
-String ExtendFlagger::ableSpw(const Int spw) {
+String ExtendFlagger::ableSpw(const int spw) {
    String ex = "";
-   Int nspw = chanNum.nelements();
+   int nspw = chanNum.nelements();
    if (nspw > spw) {
-      Int nchan = chanNum[spw];
-      for (Int i = 0; i < nspw; i++) {
+      int nchan = chanNum[spw];
+      for (int i = 0; i < nspw; i++) {
          if (chanNum[i] == nchan) {
             ex += ";" + casacore::ValueToString(i);
          }

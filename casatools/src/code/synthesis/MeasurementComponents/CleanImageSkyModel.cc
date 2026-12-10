@@ -51,7 +51,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 #define maximg maximg_
 #endif
 extern "C" {
-  void maximg(Float*, int*, Float*, int*, int*, int*, Float*, Float*);
+  void maximg(float*, int*, float*, int*, int*, int*, float*, float*);
 };
 
   CleanImageSkyModel::CleanImageSkyModel() : ImageSkyModel(), doPolJoint_p(true)
@@ -60,14 +60,14 @@ extern "C" {
 
 }
 
-Bool CleanImageSkyModel::addMask(Int thismodel, ImageInterface<Float>& mask)
+bool CleanImageSkyModel::addMask(int thismodel, ImageInterface<float>& mask)
 {
   LogIO os(LogOrigin("CleanImageSkyModel", "addMask"));
   if(thismodel>=nmodels_p||thismodel<0) {
     os << LogIO::SEVERE << "Illegal model slot" << thismodel << LogIO::POST;
     return false;
   }
-  if(Int(mask_p.nelements())<=thismodel) mask_p.resize(thismodel+1);
+  if(int(mask_p.nelements())<=thismodel) mask_p.resize(thismodel+1);
   mask_p[thismodel] = &mask;
   AlwaysAssert(mask_p[thismodel], AipsError);
   return true;
@@ -82,7 +82,7 @@ CleanImageSkyModel::~CleanImageSkyModel() {
 
 CleanImageSkyModel& CleanImageSkyModel::operator=(const CleanImageSkyModel& other) {
   if(this!=&other) {
-    for (Int thismodel=0;thismodel<nmodels_p;thismodel++) {
+    for (int thismodel=0;thismodel<nmodels_p;thismodel++) {
       mask_p[thismodel]=other.mask_p[thismodel];
       fluxmask_p[thismodel]=other.fluxmask_p[thismodel];
     }
@@ -90,14 +90,14 @@ CleanImageSkyModel& CleanImageSkyModel::operator=(const CleanImageSkyModel& othe
   return *this;
 }
 
-Bool CleanImageSkyModel::add(ComponentList& compList)
+bool CleanImageSkyModel::add(ComponentList& compList)
 {
   return ImageSkyModel::add(compList);
 }
  
-Int CleanImageSkyModel::add(ImageInterface<Float>& image, const Int maxNumXfr)
+int CleanImageSkyModel::add(ImageInterface<float>& image, const int maxNumXfr)
 {
-  Int index=ImageSkyModel::add(image, maxNumXfr);
+  int index=ImageSkyModel::add(image, maxNumXfr);
 
   mask_p.resize(nmodels_p); 
   fluxmask_p.resize(nmodels_p);
@@ -108,13 +108,13 @@ Int CleanImageSkyModel::add(ImageInterface<Float>& image, const Int maxNumXfr)
   return index;
 }
 
-Bool CleanImageSkyModel::hasMask(Int model) 
+bool CleanImageSkyModel::hasMask(int model) 
 {
   if(mask_p.nelements()==0) return false;
   return (mask_p[model]);
 }
 
-ImageInterface<Float>& CleanImageSkyModel::mask(Int model) 
+ImageInterface<float>& CleanImageSkyModel::mask(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
@@ -122,13 +122,13 @@ ImageInterface<Float>& CleanImageSkyModel::mask(Int model)
   return *mask_p[model];
 };
 
-Bool CleanImageSkyModel::hasFluxMask(Int model) 
+bool CleanImageSkyModel::hasFluxMask(int model) 
 {
   if(fluxmask_p.nelements()==0) return false;
   return (fluxmask_p[model]);
 }
 
-ImageInterface<Float>& CleanImageSkyModel::fluxMask(Int model) 
+ImageInterface<float>& CleanImageSkyModel::fluxMask(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
@@ -136,30 +136,30 @@ ImageInterface<Float>& CleanImageSkyModel::fluxMask(Int model)
   return *fluxmask_p[model];
 };
 
-Bool CleanImageSkyModel::addFluxMask(Int thismodel, ImageInterface<Float>& fluxMask)
+bool CleanImageSkyModel::addFluxMask(int thismodel, ImageInterface<float>& fluxMask)
 {
   LogIO os(LogOrigin("CleanImageSkyModel", "add"));
   if(thismodel>=nmodels_p||thismodel<0) {
     os << LogIO::SEVERE << "Illegal model slot" << thismodel << LogIO::POST;
     return false;
   }
-  if(Int(fluxmask_p.nelements())<=thismodel) fluxmask_p.resize(thismodel+1);
+  if(int(fluxmask_p.nelements())<=thismodel) fluxmask_p.resize(thismodel+1);
   fluxmask_p[thismodel] = &fluxMask;
   AlwaysAssert(fluxmask_p[thismodel], AipsError);
   return true;
 }
 
-void  CleanImageSkyModel::setJointStokesClean(Bool joint) {
+void  CleanImageSkyModel::setJointStokesClean(bool joint) {
   doPolJoint_p=joint;
 }
 
 // Find maximum residual
-Float CleanImageSkyModel::maxField(Vector<Float>& imagemax,
-				     Vector<Float>& imagemin) {
+float CleanImageSkyModel::maxField(Vector<float>& imagemax,
+				     Vector<float>& imagemin) {
 
   LogIO os(LogOrigin("ImageSkyModel","maxField"));
   
-  Float absmax=0.0;
+  float absmax=0.0;
   imagemax.resize(numberOfModels());
   imagemin.resize(numberOfModels());
   imagemax=-1e20;
@@ -169,28 +169,28 @@ Float CleanImageSkyModel::maxField(Vector<Float>& imagemax,
  
 
   // Loop over all models
-  for (Int model=0;model<numberOfModels();model++) {
+  for (int model=0;model<numberOfModels();model++) {
     // Find maximum of ggS for scaling in maximg
-    Float maxggS=0.0;  
+    float maxggS=0.0;  
     {
-      LatticeExprNode LEN = max(LatticeExpr<Float>(ggS(model)));
+      LatticeExprNode LEN = max(LatticeExpr<float>(ggS(model)));
       maxggS = LEN.getFloat();
     }
     // Remember that the residual image can be either as specified
     // or created specially.
-    ImageInterface<Float>* imagePtr=0;
+    ImageInterface<float>* imagePtr=0;
     if(residual_p[model]) {
       imagePtr=residual_p[model];
     }
     else {
-      imagePtr=(ImageInterface<Float> *)residualImage_p[model];
+      imagePtr=(ImageInterface<float> *)residualImage_p[model];
     }
     AlwaysAssert(imagePtr, AipsError);
     AlwaysAssert(imagePtr->shape().nelements()==4, AipsError);
-    Int nx=imagePtr->shape()(0);
-    Int ny=imagePtr->shape()(1);
-    Int npol=imagePtr->shape()(2);
-    Int nchan=imagePtr->shape()(3);
+    int nx=imagePtr->shape()(0);
+    int ny=imagePtr->shape()(1);
+    int npol=imagePtr->shape()(2);
+    int nchan=imagePtr->shape()(3);
 
     //    AlwaysAssert((npol==1)||(npol==2)||(npol==4), AipsError);
     
@@ -200,21 +200,21 @@ Float CleanImageSkyModel::maxField(Vector<Float>& imagemax,
     IPosition onePlane(4, nx, ny, 1, 1);
     LatticeStepper fsls(ggS(model).shape(), oneSlab,
 			IPosition(4,0,1,2,3));
-    RO_LatticeIterator<Float> ggSli(ggS(model),fsls);
-    LatticeIterator<Float> imageli(*imagePtr, ls);
+    RO_LatticeIterator<float> ggSli(ggS(model),fsls);
+    LatticeIterator<float> imageli(*imagePtr, ls);
     
     // If we are using a mask then reset the region to be
     // cleaned
-    Array<Float> maskArray;
-    RO_LatticeIterator<Float> maskIter;
-    Bool cubeMask=false;
+    Array<float> maskArray;
+    RO_LatticeIterator<float> maskIter;
+    bool cubeMask=false;
     
-    Int domask=0;
+    int domask=0;
     if(hasMask(model)) {
-      Int mx=mask(model).shape()(0);
-      Int my=mask(model).shape()(1);
-      Int mpol=mask(model).shape()(2);
-      Int nMaskChan=0;
+      int mx=mask(model).shape()(0);
+      int my=mask(model).shape()(1);
+      int mpol=mask(model).shape()(2);
+      int nMaskChan=0;
       if(mask(model).shape().nelements()==4){
 	nMaskChan=mask(model).shape()(3);
       }
@@ -226,7 +226,7 @@ Float CleanImageSkyModel::maxField(Vector<Float>& imagemax,
       LatticeStepper mls(mask(model).shape(), oneSlab,
 			 IPosition(4, 0, 1, 2, 3));
       
-      RO_LatticeIterator<Float> maskli(mask(model), mls);
+      RO_LatticeIterator<float> maskli(mask(model), mls);
       maskli.reset();
       maskIter=maskli;
       if (maskli.cursor().shape().nelements() > 1) {
@@ -235,15 +235,15 @@ Float CleanImageSkyModel::maxField(Vector<Float>& imagemax,
       }
     }
     
-    Int chan=0;
-    Float imax, imin;
+    int chan=0;
+    float imax, imin;
     imax=-1E20; imagemax(model)=imax;
     imin=+1E20; imagemin(model)=imin;
 
     for (imageli.reset(),ggSli.reset();!imageli.atEnd();imageli++,ggSli++,chan++) {
-      Float fmax, fmin;
-      Bool delete_its;
-      Bool delete_its2;
+      float fmax, fmin;
+      bool delete_its;
+      bool delete_its2;
       // Renormalize by the weights
       if(cubeMask){
 	if(maskIter.cursor().shape().nelements() > 1){
@@ -254,7 +254,7 @@ Float CleanImageSkyModel::maxField(Vector<Float>& imagemax,
 	
       }
       
-      Cube<Float> weight(sqrt(ggSli.cursor().nonDegenerate(3)/maxggS));
+      Cube<float> weight(sqrt(ggSli.cursor().nonDegenerate(3)/maxggS));
       // resid=(imageli.cursor().nonDegenerate(3)) does not make a
       // copy.  This is a bug in LatticeIterator.cursor().
       //
@@ -262,17 +262,17 @@ Float CleanImageSkyModel::maxField(Vector<Float>& imagemax,
       // (residual image is multipled by sqrt(ggS)!!
       //
       // For now, using Cube::assign() to force a copy.
-      Cube<Float>resid;resid.assign(imageli.cursor().nonDegenerate(3));
-      for (Int pol=0;pol<npol;pol++) {
-      	for (Int iy=0;iy<ny;iy++) {
-      	  for (Int ix=0;ix<nx;ix++) {
+      Cube<float>resid;resid.assign(imageli.cursor().nonDegenerate(3));
+      for (int pol=0;pol<npol;pol++) {
+      	for (int iy=0;iy<ny;iy++) {
+      	  for (int ix=0;ix<nx;ix++) {
       	    resid(ix,iy,pol)*=weight(ix,iy,pol);
       	  }
       	}
       }
-      const Float* limage_data=resid.getStorage(delete_its);
-      const Float* lmask_data=maskArray.getStorage(delete_its2);
-      maximg((Float*)limage_data, &domask, (Float*)lmask_data,
+      const float* limage_data=resid.getStorage(delete_its);
+      const float* lmask_data=maskArray.getStorage(delete_its2);
+      maximg((float*)limage_data, &domask, (float*)lmask_data,
 	     &nx, &ny, &npol, &fmin, &fmax);
 
       

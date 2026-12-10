@@ -152,15 +152,15 @@ public:
   PBMath();
   
   // Make a PB of common type
-  explicit PBMath(PBMath::CommonPB myPBType, casacore::Bool useSymmetricBeam=false);
+  explicit PBMath(PBMath::CommonPB myPBType, bool useSymmetricBeam=false);
 
   //Make a PB from a telescopename and frequency
 
-  PBMath(casacore::String& telescopeName, casacore::Bool useSymmetricBeam=false, 
+  PBMath(casacore::String& telescopeName, bool useSymmetricBeam=false, 
 	 casacore::Quantity freq=casacore::Quantity(0.0, "Hz"));
 
   //Make a PB by dish diameter
-  PBMath(casacore::Double dishDiam, casacore::Bool useSymmetricBeam, casacore::Quantity freq);
+  PBMath(double dishDiam, bool useSymmetricBeam, casacore::Quantity freq);
 
   // Make a PB from a RecordInterface
   explicit PBMath(const casacore::RecordInterface& myrec);
@@ -168,49 +168,49 @@ public:
   // Make a Gaussian Primary beam
   PBMath(PBMathInterface::PBClass theclass, casacore::Quantity halfWidth, 
 	 casacore::Quantity maxRad, casacore::Quantity refFreq, 
-	 casacore::Bool isThisVP=false,
+	 bool isThisVP=false,
 	 BeamSquint squint=BeamSquint(casacore::MDirection(casacore::Quantity(0.0, "deg"),
 						 casacore::Quantity(0.0, "deg"),
 						 casacore::MDirection::Ref(casacore::MDirection::AZEL)), 
 				      casacore::Quantity(1.0, "GHz")),
-	 casacore::Bool useSymmetricBeam=false);
+	 bool useSymmetricBeam=false);
   
 
   // Make a casacore::Polynomial, Inverse casacore::Polynomial, or Numeric Primary beam
   // (These three have identical calling signatures, they can only be distinguished
   // by the PBClass enumeration)
-  PBMath(PBMathInterface::PBClass theclass, const casacore::Vector<casacore::Double>& coeff, 
+  PBMath(PBMathInterface::PBClass theclass, const casacore::Vector<double>& coeff, 
 	 casacore::Quantity maxRad, casacore::Quantity refFreq, 
-	 casacore::Bool isThisVP=false,
+	 bool isThisVP=false,
 	 BeamSquint squint=BeamSquint(casacore::MDirection(casacore::Quantity(0.0, "deg"),
 						 casacore::Quantity(0.0, "deg"),
 						 casacore::MDirection::Ref(casacore::MDirection::AZEL)),
 				      casacore::Quantity(1.0, "GHz")),
-	 casacore::Bool useSymmetricBeam=false);
+	 bool useSymmetricBeam=false);
 
   
 
   // Make a Numeric Primary beam (FLOAT!)
-  PBMath(PBMathInterface::PBClass theclass, const casacore::Vector<casacore::Float>& coeff, 
+  PBMath(PBMathInterface::PBClass theclass, const casacore::Vector<float>& coeff, 
 	 casacore::Quantity maxRad, casacore::Quantity refFreq, 
-	 casacore::Bool isThisVP=false,
+	 bool isThisVP=false,
 	 BeamSquint squint=BeamSquint(casacore::MDirection(casacore::Quantity(0.0, "deg"),
 						 casacore::Quantity(0.0, "deg"),
 						 casacore::MDirection::Ref(casacore::MDirection::AZEL)),
 				      casacore::Quantity(1.0, "GHz")),
-	 casacore::Bool useSymmetricBeam=false);
+	 bool useSymmetricBeam=false);
 
   
   // Make a CosPolynomial beam type
-  PBMath(PBMathInterface::PBClass theclass, const casacore::Vector<casacore::Double>& coeff, 
-	 const casacore::Vector<casacore::Double>& scale, 
+  PBMath(PBMathInterface::PBClass theclass, const casacore::Vector<double>& coeff, 
+	 const casacore::Vector<double>& scale, 
 	 casacore::Quantity maxRad, casacore::Quantity refFreq,
-	 casacore::Bool isThisVP=false,
+	 bool isThisVP=false,
 	 BeamSquint squint=BeamSquint(casacore::MDirection(casacore::Quantity(0.0, "deg"),
 						 casacore::Quantity(0.0, "deg"),
 						 casacore::MDirection::Ref(casacore::MDirection::AZEL)),
 				      casacore::Quantity(1.0, "GHz")),
-	 casacore::Bool useSymmetricBeam=false);
+	 bool useSymmetricBeam=false);
   
   // Make an Airy beam type
   PBMath(PBMathInterface::PBClass theclass, casacore::Quantity dishDiam, casacore::Quantity blockageDiam,
@@ -219,14 +219,14 @@ public:
 						 casacore::Quantity(0.0, "deg"),
 						 casacore::MDirection::Ref(casacore::MDirection::AZEL)),
 				      casacore::Quantity(1.0, "GHz")),
-	 casacore::Bool useSymmetricBeam=false);
+	 bool useSymmetricBeam=false);
   
   // Make an Image-based beam
   PBMath(PBMathInterface::PBClass theclass,
-	 casacore::ImageInterface<casacore::Float>& reJones);
+	 casacore::ImageInterface<float>& reJones);
   PBMath(PBMathInterface::PBClass theclass,
-	 casacore::ImageInterface<casacore::Float>& reJones,
-	 casacore::ImageInterface<casacore::Float>& imJones);
+	 casacore::ImageInterface<float>& reJones,
+	 casacore::ImageInterface<float>& imJones);
   
   // Instantiate from a Table
   //  PBMath(const casacore::Table& theTable, casacore::Int row);
@@ -244,12 +244,12 @@ public:
   // comparison operator: just checks that the objects are same
   // (could have two different objects with identical data, these are treated
   // as !=)
-  casacore::Bool operator==(const PBMath& other) const;
+  bool operator==(const PBMath& other) const;
   
   // comparison operator: just checks that the objects are different
   // (could have two different objects with identical data, these are treated
   // as !=)
-  casacore::Bool operator!=(const PBMath& other) const;
+  bool operator!=(const PBMath& other) const;
   
   // copy()      returns a copy of the PBMath
   // PBMath copy() const;
@@ -263,34 +263,34 @@ public:
 				   const casacore::MDirection& sp,
 				   const casacore::Quantity parAngle = casacore::Quantity(0.0,"deg"),
 				   const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-				   casacore::Bool inverse = false,
-				   casacore::Bool conjugate = false,
-				   casacore::Float cutoff = 0.01,
-				   casacore::Bool forward=true);
+				   bool inverse = false,
+				   bool conjugate = false,
+				   float cutoff = 0.01,
+				   bool forward=true);
 
   casacore::ImageInterface<casacore::Complex>& applyPB(const casacore::ImageInterface<casacore::Complex>& in,
 				   casacore::ImageInterface<casacore::Complex>& out,
 				   const casacore::MDirection& sp,
 				   const casacore::Quantity parAngle = casacore::Quantity(0.0,"deg"),
 				   const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-				   casacore::Bool inverse = false,
-				   casacore::Float cutoff = 0.01,
-				   casacore::Bool forward = true);
+				   bool inverse = false,
+				   float cutoff = 0.01,
+				   bool forward = true);
 
-  casacore::ImageInterface<casacore::Float>& applyPB(const casacore::ImageInterface<casacore::Float>& in,
-				   casacore::ImageInterface<casacore::Float>& out,
+  casacore::ImageInterface<float>& applyPB(const casacore::ImageInterface<float>& in,
+				   casacore::ImageInterface<float>& out,
 				   const casacore::MDirection& sp,
 				   const casacore::Quantity parAngle = casacore::Quantity(0.0,"deg"),
 				   const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-				   casacore::Float cutoff = 0.01);
+				   float cutoff = 0.01);
 
 
-  casacore::ImageInterface<casacore::Float>& applyPB2(const casacore::ImageInterface<casacore::Float>& in,
-				  casacore::ImageInterface<casacore::Float>& out,
+  casacore::ImageInterface<float>& applyPB2(const casacore::ImageInterface<float>& in,
+				  casacore::ImageInterface<float>& out,
 				  const casacore::MDirection& sp,
 				  const casacore::Quantity parAngle = casacore::Quantity(0.0,"deg"),
 				  const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-				  casacore::Float cutoff=0.01);
+				  float cutoff=0.01);
   // </group>
   
   // Apply Jones matrix to a sky component (and adjoint)
@@ -301,10 +301,10 @@ public:
 			const casacore::Quantity frequency,
 			const casacore::Quantity parAngle = casacore::Quantity(0.0,"deg"),
 			const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-			casacore::Bool inverse = false,
-			casacore::Bool conjugate = false,
-			casacore::Float cutoff = 0.01,
-			casacore::Bool forward = true);
+			bool inverse = false,
+			bool conjugate = false,
+			float cutoff = 0.01,
+			bool forward = true);
 
   SkyComponent& applyPB(SkyComponent& in,
 			SkyComponent& out,
@@ -312,9 +312,9 @@ public:
 			const casacore::Quantity frequency,
 			const casacore::Quantity parAngle = casacore::Quantity(0.0,"deg"),
 			const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-			casacore::Bool inverse = false,
-			casacore::Float cutoff = 0.01,
-			casacore::Bool forward = true);
+			bool inverse = false,
+			float cutoff = 0.01,
+			bool forward = true);
 
   SkyComponent& applyPB2(SkyComponent& in,
 			 SkyComponent& out,
@@ -331,19 +331,19 @@ public:
   
   // Fit an azimuthally symmetric beam to the squinted or otherwise 2-D beam
   // for casacore::Stokes I?
-  void setUseSymmetric(casacore::Bool useSym=true) { pb_pointer_p->setUseSymmetric(useSym); }
+  void setUseSymmetric(bool useSym=true) { pb_pointer_p->setUseSymmetric(useSym); }
 
   // Get value of useSymmetric
-  casacore::Bool getUseSymmetric() { return pb_pointer_p->getUseSymmetric(); }
+  bool getUseSymmetric() { return pb_pointer_p->getUseSymmetric(); }
   
   // Get the type of PB this is
   PBMathInterface::PBClass whichPBClass() { return pb_pointer_p->whichPBClass(); }  
 
   // Summarize the Voltage Pattern;
-  void summary(casacore::Int nValues=0);
+  void summary(int nValues=0);
 
   // Is the state of the PBMath OK?
-  casacore::Bool ok() const;
+  bool ok() const;
 
   // Get the BLC, TRC of the primary beam on an Image for a given pointing
   // Note: BLC and TRC are not necesarily constrained to lie within the
@@ -353,18 +353,18 @@ public:
   // iChan: frequency channel to take: lowest frequency channel is safe for all
   casacore::ImageRegion* extent (const casacore::ImageInterface<casacore::Complex>& im, 
 		       const casacore::MDirection& pointing,
-		       const casacore::Int row,
-		       const casacore::Float fPad,  
-		       const casacore::Int iChan,  
+		       const int row,
+		       const float fPad,  
+		       const int iChan,  
 		       const SkyJones::SizeType);
-  casacore::ImageRegion* extent (const casacore::ImageInterface<casacore::Float>& im, 
+  casacore::ImageRegion* extent (const casacore::ImageInterface<float>& im, 
 		       const casacore::MDirection& pointing,
-		       const casacore::Int row,
-		       const casacore::Float fPad,  
-		       const casacore::Int iChan,  
+		       const int row,
+		       const float fPad,  
+		       const int iChan,  
 		       const SkyJones::SizeType);
 
-  virtual casacore::Int support (const casacore::CoordinateSystem& cs);
+  virtual int support (const casacore::CoordinateSystem& cs);
 
   // given the Telescope name and the frequency, guess the most approrpiate
   // CommonPB primary beam type and the band
@@ -411,11 +411,11 @@ protected:
 				 const casacore::MDirection& sp,
 				 const casacore::Quantity parAngle,	      
 				 const BeamSquint::SquintType doSquint,
-				 casacore::Bool inverse,
-				 casacore::Bool conjugate,
-				 casacore::Int ipower,  // ie, 1=VP, 2=PB
-				 casacore::Float cutoff=0.01,
-				 casacore::Bool forward=true); 
+				 bool inverse,
+				 bool conjugate,
+				 int ipower,  // ie, 1=VP, 2=PB
+				 float cutoff=0.01,
+				 bool forward=true); 
 
   SkyComponent& apply(SkyComponent& in,
 		      SkyComponent& out,
@@ -423,11 +423,11 @@ protected:
 		      const casacore::Quantity frequency,	      
 		      const casacore::Quantity parAngle,	      
 		      const BeamSquint::SquintType doSquint,
-		      casacore::Bool inverse,
-		      casacore::Bool conjugate,
-		      casacore::Int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
-		      casacore::Float cutoff=0.01,
-		      casacore::Bool forward=true); 
+		      bool inverse,
+		      bool conjugate,
+		      int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
+		      float cutoff=0.01,
+		      bool forward=true); 
   // </group>  
 
 
@@ -439,16 +439,16 @@ private:
   // These should probably move to casacore::RecordInterface when we are happy with their performance
   // <group>
 
-  static casacore::Bool getQuantity(const casacore::RecordInterface& rec, const casacore::String& item, 
+  static bool getQuantity(const casacore::RecordInterface& rec, const casacore::String& item, 
 		   casacore::Quantity& returnedQuantity) ;
-  static casacore::Bool getMDirection(const casacore::RecordInterface& rec, const casacore::String& item, 
+  static bool getMDirection(const casacore::RecordInterface& rec, const casacore::String& item, 
 		     casacore::MDirection& returnedMDirection);
   //casacore::Function to initialize the state of the tool
-  void initByTelescope(PBMath::CommonPB myPBType, casacore::Bool useSymmetricBeam=false, 
-		       casacore::Double frequency=0.0);
+  void initByTelescope(PBMath::CommonPB myPBType, bool useSymmetricBeam=false, 
+		       double frequency=0.0);
 
   //casacore::Function to initialize the by dish diameter 
-  void initByDiameter(casacore::Double diam, casacore::Bool useSymmetricBeam, casacore::Double freq); 
+  void initByDiameter(double diam, bool useSymmetricBeam, double freq); 
 
   // </group>
 

@@ -89,8 +89,8 @@ MatrixNACleaner::MatrixNACleaner():
 
  
 
-MatrixNACleaner::MatrixNACleaner(const Matrix<Float> & psf,
-				 const Matrix<Float> &dirty, const Int memType, const Float  numSigma):
+MatrixNACleaner::MatrixNACleaner(const Matrix<float> & psf,
+				 const Matrix<float> &dirty, const int memType, const float  numSigma):
   itsBitPix( ), itsSupport(3), itsRms(0.0),typeOfMemory_p(memType), numSigma_p(numSigma)
 {
   psfShape_p.resize(0, false);
@@ -101,26 +101,26 @@ MatrixNACleaner::MatrixNACleaner(const Matrix<Float> & psf,
 	       AipsError);
   AlwaysAssert(dirty.shape().product() != 0, AipsError);
  
-  itsDirty=make_shared<Matrix<Float> >();
+  itsDirty=make_shared<Matrix<float> >();
   itsDirty->reference(dirty);
   setPsf(psf);
-  itsResidual=std::make_shared<Matrix<Float> >();
+  itsResidual=std::make_shared<Matrix<float> >();
   itsResidual->assign(dirty);
-  itsMask= std::make_shared<Matrix<Float> >(itsDirty->shape(), Float(0.0));
+  itsMask= std::make_shared<Matrix<float> >(itsDirty->shape(), float(0.0));
   //itsRms=rms(*itsResidual);
   itsMaximumResidual=1e100;
 }
 
 
-  Bool MatrixNACleaner::validatePsf(const Matrix<Float> & psf)
+  bool MatrixNACleaner::validatePsf(const Matrix<float> & psf)
 {
   LogIO os(LogOrigin("MatrixCleaner", "validatePsf()", WHERE));
   
   // Find the peak of the raw Psf
   AlwaysAssert(psf.shape().product() != 0, AipsError);
-  Float maxPsf=0;
+  float maxPsf=0;
   itsPositionPeakPsf=IPosition(psf.shape().nelements(), 0);
-  Int psfSupport = max(psf.shape().asVector())/2;
+  int psfSupport = max(psf.shape().asVector())/2;
   MatrixCleaner::findPSFMaxAbs(psf, maxPsf, itsPositionPeakPsf, psfSupport);
   os << "Peak of PSF = " << maxPsf << " at " << itsPositionPeakPsf
      << LogIO::POST;
@@ -128,11 +128,11 @@ MatrixNACleaner::MatrixNACleaner(const Matrix<Float> & psf,
 }
   
 
-void MatrixNACleaner::setPsf(const Matrix<Float>& psf){
+void MatrixNACleaner::setPsf(const Matrix<float>& psf){
   AlwaysAssert(validatePsf(psf), AipsError);
   psfShape_p.resize(0, false);
   psfShape_p=psf.shape();
-  itsPsf=make_shared<Matrix<Float> >();
+  itsPsf=make_shared<Matrix<float> >();
   itsPsf->reference(psf);
   //cout << "shapes " << itsXfr->shape() << " psf " << psf.shape() << endl;
 }
@@ -172,25 +172,25 @@ MatrixNACleaner::~MatrixNACleaner()
 
 
 // add a mask image
-  void MatrixNACleaner::setMask(Matrix<Float> & mask) 
+  void MatrixNACleaner::setMask(Matrix<float> & mask) 
 {
  
 
   //cerr << "Mask Shape " << mask.shape() << endl;
   // This is not needed after the first steps
-  itsMask = std::make_shared<Matrix<Float> >(mask.shape());
+  itsMask = std::make_shared<Matrix<float> >(mask.shape());
   itsMask->reference(mask);
  
 
 }
  
-void MatrixNACleaner::setPixFlag(const Matrix<Bool> & bitpix) 
+void MatrixNACleaner::setPixFlag(const Matrix<bool> & bitpix) 
 {
  
 
   //cerr << "Mask Shape " << mask.shape() << endl;
   // This is not needed after the first steps
-  itsBitPix = std::make_shared<Matrix<Bool> >(bitpix.shape());
+  itsBitPix = std::make_shared<Matrix<bool> >(bitpix.shape());
   itsBitPix->reference(bitpix);
  
 
@@ -199,10 +199,10 @@ void MatrixNACleaner::setPixFlag(const Matrix<Bool> & bitpix)
 
 // Set up the control parameters
 void MatrixNACleaner::setcontrol(
-				   const Int niter,
-				   const Float gain,
+				   const int niter,
+				   const float gain,
 				   const Quantity& aThreshold,
-				   const Int masksupp, const Int memType, const Float numSigma)
+				   const int masksupp, const int memType, const float numSigma)
 {
   
   itsMaxNiter=niter;
@@ -218,7 +218,7 @@ void MatrixNACleaner::setcontrol(
 
 
 // Do the clean as set up
-Int MatrixNACleaner::clean(Matrix<Float>& model)
+int MatrixNACleaner::clean(Matrix<float>& model)
 {
   AlwaysAssert(model.shape()==itsDirty->shape(), AipsError);
 
@@ -233,12 +233,12 @@ Int MatrixNACleaner::clean(Matrix<Float>& model)
     f_p=std::bind(&MatrixNACleaner::strong, this, std::placeholders::_1);
   else
     f_p=std::bind(&MatrixNACleaner::medium, this, std::placeholders::_1);
-  Int converged=0;
+  int converged=0;
   itsTotalFlux=0.0;
    if(!itsBitPix){
      itsRms=rms(*itsResidual);
    }else{
-     itsRms=rms(MaskedArray<Float>(*itsResidual, *itsBitPix));
+     itsRms=rms(MaskedArray<float>(*itsResidual, *itsBitPix));
    }
 
   // Define a subregion for the inner quarter
@@ -246,7 +246,7 @@ Int MatrixNACleaner::clean(Matrix<Float>& model)
   IPosition trcDirty(model.shape()-1);
 
   if(!itsMask){
-    itsMask=make_shared<Matrix<Float> >(model.shape(), Float(0.0));
+    itsMask=make_shared<Matrix<float> >(model.shape(), float(0.0));
   } 
 
     
@@ -254,10 +254,10 @@ Int MatrixNACleaner::clean(Matrix<Float>& model)
  
  
   os << "Starting iteration"<< LogIO::POST;
-  Float maxima=0.0;
+  float maxima=0.0;
   IPosition posMaximum;
   itsIteration = 0;
-  for (Int ii=0; ii < itsMaxNiter; ii++) {
+  for (int ii=0; ii < itsMaxNiter; ii++) {
     itsIteration++;
  
 	
@@ -312,7 +312,7 @@ Int MatrixNACleaner::clean(Matrix<Float>& model)
 	  if(!itsBitPix){
 	    itsRms=rms(*itsResidual);
 	  }else{
-	    itsRms=rms(MaskedArray<Float>(*itsResidual, *itsBitPix));
+	    itsRms=rms(MaskedArray<float>(*itsResidual, *itsBitPix));
 	  }
 	}
 	os << itsIteration <<"      "<< maxima<<"      "
@@ -354,7 +354,7 @@ Int MatrixNACleaner::clean(Matrix<Float>& model)
     //  LCBox subRegionPsf(blcPsf, trcPsf, model.shape());
     
    
-    Matrix<Float> resSub=(*itsResidual)(blc,trc);
+    Matrix<float> resSub=(*itsResidual)(blc,trc);
     
  
     // Now do the addition to the model image....
@@ -364,7 +364,7 @@ Int MatrixNACleaner::clean(Matrix<Float>& model)
   
       
 	
-    Matrix<Float> psfSub=(*itsPsf)(blcPsf, trcPsf);
+    Matrix<float> psfSub=(*itsPsf)(blcPsf, trcPsf);
     resSub -= itsGain*maxima*psfSub;
 	    
       
@@ -399,10 +399,10 @@ Int MatrixNACleaner::clean(Matrix<Float>& model)
 
 
 
-Bool MatrixNACleaner::findMaxAbsMask(const Matrix<Float>& lattice,
-				   Matrix<Float>& mask,
-					      Float& peakval,
-				   IPosition& posPeak, const Int support)
+bool MatrixNACleaner::findMaxAbsMask(const Matrix<float>& lattice,
+				   Matrix<float>& mask,
+					      float& peakval,
+				   IPosition& posPeak, const int support)
 {
 
   /*
@@ -425,28 +425,28 @@ Bool MatrixNACleaner::findMaxAbsMask(const Matrix<Float>& lattice,
    */
 
   //cerr << "SHAPES " << lattice.shape() << "  " << mask.shape() << endl;
-  Matrix<Float> wgtresid=lattice*mask;
+  Matrix<float> wgtresid=lattice*mask;
   
   IPosition posMaxWgt = IPosition(lattice.shape().nelements(), 0);
-  Float maxValWgt=0.0;
-  Float minValWgt;
+  float maxValWgt=0.0;
+  float minValWgt;
   IPosition posMinWgt(lattice.shape().nelements(), 0);
   if(!itsBitPix)
     minMax(minValWgt, maxValWgt, posMinWgt, posMaxWgt, wgtresid);
   else
-     minMax(minValWgt, maxValWgt, posMinWgt, posMaxWgt, MaskedArray<Float>(wgtresid, *itsBitPix));
+     minMax(minValWgt, maxValWgt, posMinWgt, posMaxWgt, MaskedArray<float>(wgtresid, *itsBitPix));
   if(abs(minValWgt) > abs(maxValWgt)){
     posMaxWgt=posMinWgt;
     maxValWgt=minValWgt;
   }
   IPosition posMaxRes = IPosition(lattice.shape().nelements(), 0);
-  Float maxValRes=0.0;
-  Float minValRes;
+  float maxValRes=0.0;
+  float minValRes;
   IPosition posMinRes(lattice.shape().nelements(), 0);
   if(!itsBitPix)
     minMax(minValRes, maxValRes, posMinRes, posMaxRes, lattice);
   else
-    minMax(minValRes, maxValRes, posMinRes, posMaxRes,  MaskedArray<Float>(lattice, *itsBitPix));
+    minMax(minValRes, maxValRes, posMinRes, posMaxRes,  MaskedArray<float>(lattice, *itsBitPix));
   if(abs(minValRes) > abs(maxValRes)){
     posMaxRes=posMinRes;
     maxValRes=minValRes;
@@ -457,13 +457,13 @@ Bool MatrixNACleaner::findMaxAbsMask(const Matrix<Float>& lattice,
   }
   posPeak=posMaxRes;
   peakval=maxValRes;
-  Int nx=lattice.shape()(0);
-  Int ny=lattice.shape()(1);
-  Float apeakval=abs(peakval);
+  int nx=lattice.shape()(0);
+  int ny=lattice.shape()(1);
+  float apeakval=abs(peakval);
   if(apeakval > numSigma_p*itsRms){
-    for (Int y=-support; y < support+1; ++y){
+    for (int y=-support; y < support+1; ++y){
       if(((posPeak[1]+y) >=0) && ((posPeak[1]+y) < ny)){
-	for(Int x=-support; x < support+1; ++x){
+	for(int x=-support; x < support+1; ++x){
 	  if(((posPeak[0]+x) >=0) && ((posPeak[0]+x) < nx))
 	    if(mask(x+posPeak[0], y+posPeak[1]) < f_p(apeakval))
 	      mask(x+posPeak[0], y+posPeak[1])=f_p(apeakval);
@@ -477,28 +477,28 @@ Bool MatrixNACleaner::findMaxAbsMask(const Matrix<Float>& lattice,
 
   return true;
 }
-  Float  MatrixNACleaner::amnesiac(const Float& ){
+  float  MatrixNACleaner::amnesiac(const float& ){
     return 1.0;
   }
 
-  Float MatrixNACleaner::weak(const Float& v){
+  float MatrixNACleaner::weak(const float& v){
     return 1.0+0.1*v;
   }
 
-  Float MatrixNACleaner::medium(const Float& v){
+  float MatrixNACleaner::medium(const float& v){
     return v;
 
   }
-  Float MatrixNACleaner::strong(const Float& v){
+  float MatrixNACleaner::strong(const float& v){
     return v*v;
   }
 
 
-void MatrixNACleaner::setDirty(const Matrix<Float>& dirty){
+void MatrixNACleaner::setDirty(const Matrix<float>& dirty){
 
-  itsDirty=make_shared<Matrix<Float> >(dirty.shape());
+  itsDirty=make_shared<Matrix<float> >(dirty.shape());
   itsDirty->reference(dirty);
-   itsResidual=make_shared<Matrix<Float> >(dirty.shape());
+   itsResidual=make_shared<Matrix<float> >(dirty.shape());
   itsResidual->assign(dirty);
   itsRms=rms(*itsResidual);
   
@@ -528,9 +528,9 @@ void MatrixNACleaner::unsetMask()
 
 
 
-Float MatrixNACleaner::threshold() const
+float MatrixNACleaner::threshold() const
 {
-  return Float(itsThreshold.getValue("Jy"));
+  return float(itsThreshold.getValue("Jy"));
 }
 
 
@@ -546,8 +546,8 @@ void MatrixNACleaner::makeBoxesSameSize(IPosition& blc1, IPosition& trc1,
   if (shape1 == shape2) {
       return;
   }
-  for (uInt i=0;i<shape1.nelements();++i) {
-       Int minLength = shape1[i];
+  for (unsigned int i=0;i<shape1.nelements();++i) {
+       int minLength = shape1[i];
        if (shape2[i]<minLength) {
            minLength = shape2[i];
        }
@@ -557,8 +557,8 @@ void MatrixNACleaner::makeBoxesSameSize(IPosition& blc1, IPosition& trc1,
            // the same by making this number even
            //--minLength; // this code is a mistake and should be removed
        //}
-       const Int increment1 = shape1[i] - minLength;
-       const Int increment2 = shape2[i] - minLength;
+       const int increment1 = shape1[i] - minLength;
+       const int increment2 = shape2[i] - minLength;
        blc1[i] += increment1/2;
        trc1[i] -= increment1/2 + (increment1 % 2 != 0 ? 1 : 0);
        blc2[i] += increment2/2;

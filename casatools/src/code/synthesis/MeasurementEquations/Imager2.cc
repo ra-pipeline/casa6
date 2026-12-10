@@ -228,7 +228,7 @@ String Imager::imageName()
 
 // imagecoordinates2 (use subMS method to get freq vectors)
 // Make standard choices for coordinates
-Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose) 
+bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const bool verbose) 
 {  
   if(!valid()) return false;
   if(!assertDefinedImageParameters()) return false;
@@ -242,7 +242,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
     if(spectralwindowids_p[0]<0){
       spectralwindowids_p.resize();
       if(dataspectralwindowids_p.nelements()==0){
-         Int nspwinms=ms_p->spectralWindow().nrow();
+         int nspwinms=ms_p->spectralWindow().nrow();
          dataspectralwindowids_p.resize(nspwinms);
          indgen(dataspectralwindowids_p);
       }
@@ -259,14 +259,14 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
      }
   }
   //===end of default
-  Vector<Double> deltas(2);
+  Vector<double> deltas(2);
   deltas(0)=-mcellx_p.get("rad").getValue();
   deltas(1)=mcelly_p.get("rad").getValue();
   
   //MSColumns msc(*ms_p);
   MSColumns msc(*mssel_p); // CAS-11503
   MFrequency::Types obsFreqRef=MFrequency::DEFAULT;
-  ScalarColumn<Int> measFreqRef(ms_p->spectralWindow(),
+  ScalarColumn<int> measFreqRef(ms_p->spectralWindow(),
 				  MSSpectralWindow::columnName(MSSpectralWindow::MEAS_FREQ_REF));
   //using the first frame of reference; TO DO should do the right thing 
   //for different frames selected. 
@@ -281,13 +281,13 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
   MVAngle ra=mvPhaseCenter.get()(0);
   ra(0.0);
   MVAngle dec=mvPhaseCenter.get()(1);
-  Vector<Double> refCoord(2);
+  Vector<double> refCoord(2);
   refCoord(0)=ra.get().getValue();    
   refCoord(1)=dec;    
   
-  Vector<Double> refPixel(2); 
-  refPixel(0) = Double(nx_p / 2);
-  refPixel(1) = Double(ny_p / 2);
+  Vector<double> refPixel(2); 
+  refPixel(0) = double(nx_p / 2);
+  refPixel(1) = double(ny_p / 2);
   
   //defining observatory...needed for position on earth
   String telescop = msc.observation().telescopeName()(0);
@@ -338,7 +338,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
        << "Using SIN image projection adjusted for "
        << (telescop == "ATCASCP" ? 'S' : 'N') << "CP" 
        << LogIO::POST;
-    Vector<Double> projectionParameters(2);
+    Vector<double> projectionParameters(2);
     projectionParameters(0) = 0.0;
     if(sin(dec) != 0.0){
       projectionParameters(1) = cos(dec)/sin(dec);
@@ -356,7 +356,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
   }
   os << LogIO::NORMAL;
   
-  Matrix<Double> xform(2,2);
+  Matrix<double> xform(2,2);
   xform=0.0;xform.diagonal()=1.0;
   DirectionCoordinate
     myRaDec(MDirection::Types(phaseCenter_p.getRefPtr()->getType()),
@@ -368,15 +368,15 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
   
   // Now set up spectral coordinate
   SpectralCoordinate* mySpectral=0;
-  Double refChan=0.0;
+  double refChan=0.0;
   
   // Spectral synthesis
   // For mfs band we set the window to include all spectral windows
-  Int nspw=spectralwindowids_p.nelements();
+  int nspw=spectralwindowids_p.nelements();
   if (imageMode_p=="MFS") {
-    Double fmin=DBL_MAX;
-    Double fmax=-(DBL_MAX);
-    Double fmean=0.0;
+    double fmin=DBL_MAX;
+    double fmax=-(DBL_MAX);
+    double fmean=0.0;
     /*
     Int nms = freqrange_p.shape()(0);
     for (Int i=0;i<nspw;++i) {
@@ -446,13 +446,13 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
     
 
     fmean=(fmax+fmin)/2.0;
-    Vector<Double> restFreqArray;
-    Double restFreq=fmean;
+    Vector<double> restFreqArray;
+    double restFreq=fmean;
     if(getRestFreq(restFreqArray, spectralwindowids_p(0))){
       restFreq=restFreqArray[0];
     }
     imageNchan_p=1;
-    Double finc=(fmax-fmin); 
+    double finc=(fmax-fmin); 
     mySpectral = new SpectralCoordinate(freqFrameValid_p ? MFrequency::LSRK : freqFrame_p,  fmean//-finc/2.0
 					, finc,
       					refChan, restFreq);
@@ -477,8 +477,8 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 	   << LogIO::EXCEPTION;
 	return false;
       }
-      Double restFreq=mfImageStart_p.get("Hz").getValue();
-      Vector<Double> restFreqVec;
+      double restFreq=mfImageStart_p.get("Hz").getValue();
+      Vector<double> restFreqVec;
       if(getRestFreq(restFreqVec, spectralwindowids_p(0))){
 	restFreq=restFreqVec[0];
       }
@@ -486,8 +486,8 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 
       /////Some problem here it is really goofing up in getting frequency
       // -> fixed was made in calcImFreqs -TT 
-      Vector<Double> imgridfreqs;
-      Vector<Double> imfreqres;
+      Vector<double> imgridfreqs;
+      Vector<double> imfreqres;
       //rstate=calcImFreqs(imgridfreqs, imfreqres, mfreqref, obsEpoch, obsPosition,restFreq);
       // should use obsFreqRef
 
@@ -504,7 +504,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 					    refChan, restFreq);
       }
       else {
-        Double finc= imgridfreqs(1)-imgridfreqs(0);
+        double finc= imgridfreqs(1)-imgridfreqs(0);
         mySpectral = new SpectralCoordinate(mfreqref, imgridfreqs(0), finc, refChan, restFreq);
 	//cerr << "after myspectral2 " << mySpectral->referenceValue() << " pixel " <<  mySpectral->referencePixel() << endl;
         //debug TT
@@ -530,18 +530,18 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
   
 
   else {
-    Vector<Double> chanFreq;
-    Vector<Double> freqResolution;
+    Vector<double> chanFreq;
+    Vector<double> freqResolution;
     //starting with a default rest frequency to be ref 
     //in case none is defined
-    Double restFreq=
+    double restFreq=
       msc.spectralWindow().refFrequency()(spectralwindowids_p(0));
 
-    for (Int spwIndex=0; spwIndex < nspw; ++spwIndex){
+    for (int spwIndex=0; spwIndex < nspw; ++spwIndex){
  
-      Int spw=spectralwindowids_p(spwIndex);
+      int spw=spectralwindowids_p(spwIndex);
       
-      Vector<Double> restFreqArray;
+      Vector<double> restFreqArray;
       if(getRestFreq(restFreqArray, spw)){
 	if(spwIndex==0){
 	  restFreq = restFreqArray(0);
@@ -583,7 +583,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
          << " channels, starting at visibility channel "
 	 << imageStart_p << " stepped by " << imageStep_p << LogIO::POST;
      
-      Double finc;
+      double finc;
       {
 	// Now use outframe (instead of data frame) as the rest of
 	// the modes do
@@ -639,7 +639,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
       }
 
 
-      Double finc;
+      double finc;
       if(imageNchan_p ==1) {
         finc = freqResolution(0);
       }
@@ -760,7 +760,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
   // Compare user input with whatever is allowed by the data. 
   // If possible, allow.
 
-  Vector<Int> whichStokes = decideNPolPlanes(true);
+  Vector<int> whichStokes = decideNPolPlanes(true);
   if(whichStokes.nelements()==0 || (whichStokes.nelements()==1 && whichStokes[0]==0) ) 
     {
       if(polRep_p==StokesImageUtil::CIRCULAR) 
@@ -794,7 +794,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 }
 
 //Return if mLocation_p is non-default MPosition
-Bool Imager::nonDefaultLocation(){
+bool Imager::nonDefaultLocation(){
   MPosition default_MPosition;
   //Check for measure reference
   if (mLocation_p.getRefString() != default_MPosition.getRefString())
@@ -807,7 +807,7 @@ Bool Imager::nonDefaultLocation(){
 
 
 // Make standard choices for coordinates
-Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose) 
+bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const bool verbose) 
 {  
   if(!valid()) return false;
   if(!assertDefinedImageParameters()) return false;
@@ -821,7 +821,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
     if(spectralwindowids_p[0]<0){
       spectralwindowids_p.resize();
       if(dataspectralwindowids_p.nelements()==0){
-         Int nspwinms=ms_p->spectralWindow().nrow();
+         int nspwinms=ms_p->spectralWindow().nrow();
          dataspectralwindowids_p.resize(nspwinms);
          indgen(dataspectralwindowids_p);
       }
@@ -838,13 +838,13 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
      }
   }
   //===end of default
-  Vector<Double> deltas(2);
+  Vector<double> deltas(2);
   deltas(0)=-mcellx_p.get("rad").getValue();
   deltas(1)=mcelly_p.get("rad").getValue();
   
   MSColumns msc(*ms_p);
   MFrequency::Types obsFreqRef=MFrequency::DEFAULT;
-  ScalarColumn<Int> measFreqRef(ms_p->spectralWindow(),
+  ScalarColumn<int> measFreqRef(ms_p->spectralWindow(),
 				  MSSpectralWindow::columnName(MSSpectralWindow::MEAS_FREQ_REF));
   //using the first frame of reference; TO DO should do the right thing 
   //for different frames selected. 
@@ -859,13 +859,13 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
   MVAngle ra=mvPhaseCenter.get()(0);
   ra(0.0);
   MVAngle dec=mvPhaseCenter.get()(1);
-  Vector<Double> refCoord(2);
+  Vector<double> refCoord(2);
   refCoord(0)=ra.get().getValue();    
   refCoord(1)=dec;    
   
-  Vector<Double> refPixel(2); 
-  refPixel(0) = Double(nx_p / 2);
-  refPixel(1) = Double(ny_p / 2);
+  Vector<double> refPixel(2); 
+  refPixel(0) = double(nx_p / 2);
+  refPixel(1) = double(ny_p / 2);
   
   //defining observatory...needed for position on earth
   String telescop = msc.observation().telescopeName()(0);
@@ -906,7 +906,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
        << "Using SIN image projection adjusted for "
        << (telescop == "ATCASCP" ? 'S' : 'N') << "CP" 
        << LogIO::POST;
-    Vector<Double> projectionParameters(2);
+    Vector<double> projectionParameters(2);
     projectionParameters(0) = 0.0;
     if(sin(dec) != 0.0){
       projectionParameters(1) = cos(dec)/sin(dec);
@@ -924,7 +924,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
   }
   os << LogIO::NORMAL;
   
-  Matrix<Double> xform(2,2);
+  Matrix<double> xform(2,2);
   xform=0.0;xform.diagonal()=1.0;
   DirectionCoordinate
     myRaDec(MDirection::Types(phaseCenter_p.getRefPtr()->getType()),
@@ -936,19 +936,19 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
   
   // Now set up spectral coordinate
   SpectralCoordinate* mySpectral=0;
-  Double refChan=0.0;
+  double refChan=0.0;
   
   // Spectral synthesis
   // For mfs band we set the window to include all spectral windows
-  Int nspw=spectralwindowids_p.nelements();
+  int nspw=spectralwindowids_p.nelements();
   if (imageMode_p=="MFS") {
-    Double fmin=DBL_MAX;
-    Double fmax=-(DBL_MAX);
-    Double fmean=0.0;
-    for (Int i=0;i<nspw;++i) {
-      Int spw=spectralwindowids_p(i);
-      Vector<Double> chanFreq=msc.spectralWindow().chanFreq()(spw); 
-      Vector<Double> freqResolution = msc.spectralWindow().chanWidth()(spw); 
+    double fmin=DBL_MAX;
+    double fmax=-(DBL_MAX);
+    double fmean=0.0;
+    for (int i=0;i<nspw;++i) {
+      int spw=spectralwindowids_p(i);
+      Vector<double> chanFreq=msc.spectralWindow().chanFreq()(spw); 
+      Vector<double> freqResolution = msc.spectralWindow().chanWidth()(spw); 
       
       if(dataMode_p=="none"){
       
@@ -965,18 +965,18 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	// This needs some careful thought about roundoff - it is likely 
 	// still adding an extra half-channel at top and bottom but 
 	// if the freqResolution is nonlinear, there are subtleties
-	Int elnchan=chanFreq.nelements();
-	Int firstchan=0;
-        Int elstep=1;
-	for (uInt jj=0; jj < dataspectralwindowids_p.nelements(); ++jj){
+	int elnchan=chanFreq.nelements();
+	int firstchan=0;
+        int elstep=1;
+	for (unsigned int jj=0; jj < dataspectralwindowids_p.nelements(); ++jj){
 	  if(dataspectralwindowids_p[jj]==spw){
 	    firstchan=dataStart_p[jj];
 	    elnchan=dataNchan_p[jj];
 	    elstep=dataStep_p[jj];
 	  }	
 	}
-	Int lastchan=firstchan+ elnchan*elstep;
-        for(Int k=firstchan ; k < lastchan ;  k+=elstep){
+	int lastchan=firstchan+ elnchan*elstep;
+        for(int k=firstchan ; k < lastchan ;  k+=elstep){
 	  fmin=min(fmin,chanFreq[k]-abs(freqResolution[k]*(elstep-0.5)));
 	  fmax=max(fmax,chanFreq[k]+abs(freqResolution[k]*(elstep-0.5)));
         }
@@ -992,13 +992,13 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
     }
 
     fmean=(fmax+fmin)/2.0;
-    Vector<Double> restFreqArray;
-    Double restFreq=fmean;
+    Vector<double> restFreqArray;
+    double restFreq=fmean;
     if(getRestFreq(restFreqArray, spectralwindowids_p(0))){
       restFreq=restFreqArray[0];
     }
     imageNchan_p=1;
-    Double finc=(fmax-fmin); 
+    double finc=(fmax-fmin); 
     mySpectral = new SpectralCoordinate(freqFrame_p,  fmean//-finc/2.0
 					, finc,
       					refChan, restFreq);
@@ -1023,8 +1023,8 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	   << LogIO::EXCEPTION;
 	return false;
       }
-      Double restFreq=mfImageStart_p.get("Hz").getValue();
-      Vector<Double> restFreqVec;
+      double restFreq=mfImageStart_p.get("Hz").getValue();
+      Vector<double> restFreqVec;
       if(getRestFreq(restFreqVec, spectralwindowids_p(0))){
 	restFreq=restFreqVec[0];
       }
@@ -1060,18 +1060,18 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
     //	 << LogIO::POST;
     //      return false;
     //    }
-    Vector<Double> chanFreq;
-    Vector<Double> freqResolution;
+    Vector<double> chanFreq;
+    Vector<double> freqResolution;
     //starting with a default rest frequency to be ref 
     //in case none is defined
-    Double restFreq=
+    double restFreq=
       msc.spectralWindow().refFrequency()(spectralwindowids_p(0));
 
-    for (Int spwIndex=0; spwIndex < nspw; ++spwIndex){
+    for (int spwIndex=0; spwIndex < nspw; ++spwIndex){
  
-      Int spw=spectralwindowids_p(spwIndex);
-      Int origsize=chanFreq.shape()(0);
-      Int newsize=origsize+msc.spectralWindow().chanFreq()(spw).shape()(0);
+      int spw=spectralwindowids_p(spwIndex);
+      int origsize=chanFreq.shape()(0);
+      int newsize=origsize+msc.spectralWindow().chanFreq()(spw).shape()(0);
       chanFreq.resize(newsize, true);
       chanFreq(Slice(origsize, newsize-origsize))=msc.spectralWindow().chanFreq()(spw);
       freqResolution.resize(newsize, true);
@@ -1080,7 +1080,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
       
 
      
-      Vector<Double> restFreqArray;
+      Vector<double> restFreqArray;
       if(getRestFreq(restFreqArray, spw)){
 	if(spwIndex==0){
 	  restFreq = restFreqArray(0);
@@ -1106,7 +1106,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	   << LogIO::EXCEPTION;
 	return false;
       }
-      Vector<Double> freqs;
+      Vector<double> freqs;
       if(imageStep_p==0)
 	imageStep_p=1;
 //	TT: commented these out otherwise the case for multiple MSes would not work
@@ -1119,8 +1119,8 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
          << " channels, starting at visibility channel "
 	 << imageStart_p << " stepped by " << imageStep_p << LogIO::POST;
       freqs.resize(imageNchan_p);
-      for (Int chan=0;chan<imageNchan_p;chan++) {
-	freqs(chan)=chanFreq(Int(imageStart_p)+Int(Float(chan)*Float(imageStep_p)));
+      for (int chan=0;chan<imageNchan_p;chan++) {
+	freqs(chan)=chanFreq(int(imageStart_p)+int(float(chan)*float(imageStep_p)));
       }
       // Use this next line when non-linear working
       //    mySpectral = new SpectralCoordinate(obsFreqRef, freqs,
@@ -1128,7 +1128,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
       // Since we are taking the frequencies as is, the frame must be
       // what is specified in the SPECTRAL_WINDOW table
       //      Double finc=(freqs(imageNchan_p-1)-freqs(0))/(imageNchan_p-1);
-      Double finc = 0;
+      double finc = 0;
       if(imageNchan_p > 1){
 	finc=freqs(1)-freqs(0);
       }
@@ -1172,11 +1172,11 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
            << oos.str(); // Loglevel INFO
       }
-      Vector<Double> freqs(2);
+      Vector<double> freqs(2);
       freqs=0.0;
-      if(Double(mImageStep_p.getValue())!=0.0) {
+      if(double(mImageStep_p.getValue())!=0.0) {
 	MRadialVelocity mRadVel=mImageStart_p;
-	for (Int chan=0;chan<2;chan++) {
+	for (int chan=0;chan<2;chan++) {
 	  MDoppler mdoppler(mRadVel.getValue().get(), MDoppler::RADIO);
 	  freqs(chan)=
 	    MFrequency::fromDoppler(mdoppler, 
@@ -1188,7 +1188,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	}
       }
       else {
-	for (Int chan=0;chan<2;++chan) {
+	for (int chan=0;chan<2;++chan) {
 	  freqs(chan)=chanFreq(chan);
 	}
       }
@@ -1237,13 +1237,13 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
            << oos.str(); // Loglevel INFO
       }
-      Vector<Double> freqs(imageNchan_p);
+      Vector<double> freqs(imageNchan_p);
       freqs=0.0;
-      Double chanVelResolution=0.0;
-      if(Double(mImageStep_p.getValue())!=0.0) {
+      double chanVelResolution=0.0;
+      if(double(mImageStep_p.getValue())!=0.0) {
 	MRadialVelocity mRadVel=mImageStart_p;
 	MDoppler mdoppler;
-	for (Int chan=0;chan<imageNchan_p;++chan) {
+	for (int chan=0;chan<imageNchan_p;++chan) {
 	  if(casacore::StringContains(imageMode_p, "OPTICAL")){
 	    mdoppler=MDoppler(mRadVel.getValue().get(), MDoppler::OPTICAL);
 	  } 
@@ -1258,7 +1258,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	}
       }
       else {
-	for (Int chan=0;chan<imageNchan_p;++chan) {
+	for (int chan=0;chan<imageNchan_p;++chan) {
 	    freqs(chan)=chanFreq(chan);
 	}
       }
@@ -1336,7 +1336,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
   // Compare user input with whatever is allowed by the data. 
   // If possible, allow.
 
-  Vector<Int> whichStokes = decideNPolPlanes(true);
+  Vector<int> whichStokes = decideNPolPlanes(true);
   if(whichStokes.nelements()==0 || (whichStokes.nelements()==1 && whichStokes[0]==0) ) 
     {
       if(polRep_p==StokesImageUtil::CIRCULAR) 
@@ -1385,9 +1385,9 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
   PLEASE NOTE :  If any stokes options are to be allowed or disallowed,
                            this is the place to do it. StokesImageUtil handles all combinations,
 */
-Vector<Int> Imager::decideNPolPlanes(Bool checkwithMS)
+Vector<int> Imager::decideNPolPlanes(bool checkwithMS)
 {
-    Vector<Int> whichStokes(0);
+    Vector<int> whichStokes(0);
 
     // Check with options for npol=1
     if(stokes_p=="I" || stokes_p=="Q" || stokes_p=="U" || stokes_p=="V" || 
@@ -1527,8 +1527,8 @@ String Imager::state()
       os << "  nx=" << nx_p << ", ny=" << ny_p
 	 << ", cellx=" << mcellx_p << ", celly=" << mcelly_p
 	 << ", Stokes axes : " << stokes_p << endl;
-      Int widthRA=20;
-      Int widthDec=20;
+      int widthRA=20;
+      int widthDec=20;
       if(doShift_p) {
 	os << "  doshift is true: Image phase center will be as specified "
 	   << endl;
@@ -1558,7 +1558,7 @@ String Imager::state()
       
       if(imageMode_p=="MFS") {
 	os << "  Image mode is mfs: Image will be frequency synthesised from spectral windows : ";
-	for (uInt i=0;i<spectralwindowids_p.nelements();++i) {
+	for (unsigned int i=0;i<spectralwindowids_p.nelements();++i) {
 	  os << spectralwindowids_p(i) << " ";
 	}
 	os << endl;
@@ -1591,13 +1591,13 @@ String Imager::state()
 	 << dataNchan_p << " channels";
       if(dataspectralwindowids_p.nelements()>0) {
 	os << " spectral windows : ";
-	for (uInt i=0;i<dataspectralwindowids_p.nelements();++i) {
+	for (unsigned int i=0;i<dataspectralwindowids_p.nelements();++i) {
 	  os << dataspectralwindowids_p(i) << " ";
 	}
       }
       if(datafieldids_p.nelements()>0) {
 	os << "  Data selected includes fields : ";
-	for (uInt i=0;i<datafieldids_p.nelements();++i) {
+	for (unsigned int i=0;i<datafieldids_p.nelements();++i) {
 	  os << datafieldids_p(i) << " ";
 	}
       }
@@ -1646,7 +1646,7 @@ String Imager::state()
 
 
 // Apply a primary beam or voltage pattern to an image
-Bool Imager::pb(const String& inimage, 
+bool Imager::pb(const String& inimage, 
 		const String& outimage,
 		const String& incomps,
 		const String& /*outcomps*/,
@@ -1660,8 +1660,8 @@ Bool Imager::pb(const String& inimage,
   
   LogIO os(LogOrigin("imager", "pb()", WHERE));
   
-  PagedImage<Float> * inImage_pointer = 0;
-  PagedImage<Float> * outImage_pointer = 0;
+  PagedImage<float> * inImage_pointer = 0;
+  PagedImage<float> * outImage_pointer = 0;
   ComponentList * inComps_pointer = 0;
   ComponentList * outComps_pointer = 0;
   PBMath * myPBp = 0;
@@ -1712,9 +1712,9 @@ Bool Imager::pb(const String& inimage,
 	   << LogIO::EXCEPTION;
 	return false;
       }
-      inImage_pointer = new PagedImage<Float>( inimage );
+      inImage_pointer = new PagedImage<float>( inimage );
       if (outimage != "") {
-	outImage_pointer = new PagedImage<Float>( TiledShape(inImage_pointer->shape(), inImage_pointer->niceCursorShape()), 
+	outImage_pointer = new PagedImage<float>( TiledShape(inImage_pointer->shape(), inImage_pointer->niceCursorShape()), 
 						  inImage_pointer->coordinates(), outimage);
       }
     }
@@ -1741,17 +1741,17 @@ Bool Imager::pb(const String& inimage,
 	return false;
       }
       {
-	Int spectralIndex=inImage_pointer->coordinates().findCoordinate(Coordinate::SPECTRAL);
+	int spectralIndex=inImage_pointer->coordinates().findCoordinate(Coordinate::SPECTRAL);
 	AlwaysAssert(spectralIndex>=0, AipsError);
 	SpectralCoordinate
 	  spectralCoord=inImage_pointer->coordinates().spectralCoordinate(spectralIndex);
 	Vector<String> units(1); units = "Hz";
 	spectralCoord.setWorldAxisUnits(units);	
-	Vector<Double> spectralWorld(1);
-	Vector<Double> spectralPixel(1);
+	Vector<double> spectralWorld(1);
+	Vector<double> spectralPixel(1);
 	spectralPixel(0) = 0;
 	spectralCoord.toWorld(spectralWorld, spectralPixel);  
-	Double freq  = spectralWorld(0);
+	double freq  = spectralWorld(0);
 	qFreq = Quantity( freq, "Hz" );
       }
       String band;
@@ -1777,7 +1777,7 @@ Bool Imager::pb(const String& inimage,
 
     // Do images (if indeed we have any)
     if (outImage_pointer!=0) {
-      Vector<Int> whichStokes;
+      Vector<int> whichStokes;
       CoordinateSystem cCoords;
       cCoords=StokesImageUtil::CStokesCoord(//inImage_pointer->shape(),
 					    inImage_pointer->coordinates(),
@@ -1804,9 +1804,9 @@ Bool Imager::pb(const String& inimage,
 	   << LogIO::EXCEPTION;
 	return false;
       }
-      Int ncomponents = inComps_pointer->nelements();
+      int ncomponents = inComps_pointer->nelements();
       outComps_pointer = new ComponentList();
-      for (Int icomp=0;icomp<ncomponents;++icomp) {
+      for (int icomp=0;icomp<ncomponents;++icomp) {
 	SkyComponent component=(inComps_pointer->component(icomp)).copy();
 	if (operation=="apply") {
 	  myPBp->applyPB(component, component, pointingCenter, 
@@ -1819,7 +1819,7 @@ Bool Imager::pb(const String& inimage,
       }
       if(outImage_pointer){
 	ComponentListImage clImage(*outComps_pointer, outImage_pointer->coordinates(), outImage_pointer->shape());
-	outImage_pointer->copyData(LatticeExpr<Float>((*outImage_pointer)+clImage));
+	outImage_pointer->copyData(LatticeExpr<float>((*outImage_pointer)+clImage));
       }
     }
     if (myPBp) delete myPBp;
@@ -1844,8 +1844,8 @@ Bool Imager::pb(const String& inimage,
 
 
 // Apply a primary beam or voltage pattern to an image
-Bool Imager::pbguts(ImageInterface<Float>& inImage, 
-		    ImageInterface<Float>& outImage,
+bool Imager::pbguts(ImageInterface<float>& inImage, 
+		    ImageInterface<float>& outImage,
 		    const MDirection& pointingDirection,
 		    const Quantity& pa)
 {
@@ -1875,17 +1875,17 @@ Bool Imager::pbguts(ImageInterface<Float>& inImage,
 	return false;
       }
       {
-	Int spectralIndex=inImage.coordinates().findCoordinate(Coordinate::SPECTRAL);
+	int spectralIndex=inImage.coordinates().findCoordinate(Coordinate::SPECTRAL);
 	AlwaysAssert(spectralIndex>=0, AipsError);
 	SpectralCoordinate
 	  spectralCoord=inImage.coordinates().spectralCoordinate(spectralIndex);
 	Vector<String> units(1); units = "Hz";
 	spectralCoord.setWorldAxisUnits(units);	
-	Vector<Double> spectralWorld(1);
-	Vector<Double> spectralPixel(1);
+	Vector<double> spectralWorld(1);
+	Vector<double> spectralPixel(1);
 	spectralPixel(0) = 0;
 	spectralCoord.toWorld(spectralWorld, spectralPixel);  
-	Double freq  = spectralWorld(0);
+	double freq  = spectralWorld(0);
 	qFreq = Quantity( freq, "Hz" );
       }
       String band;
@@ -1899,7 +1899,7 @@ Bool Imager::pbguts(ImageInterface<Float>& inImage,
       }
       else{
 	MSAntennaColumns ac(ms_p->antenna());
-	Double dishDiam=ac.dishDiameter()(0);
+	double dishDiam=ac.dishDiameter()(0);
 	myPBp= new PBMath(dishDiam, true, qFreq);
 
       }
@@ -1911,7 +1911,7 @@ Bool Imager::pbguts(ImageInterface<Float>& inImage,
     }
     AlwaysAssert((myPBp != 0), AipsError);
 
-    Vector<Int> whichStokes;
+    Vector<int> whichStokes;
     CoordinateSystem cCoords;
     cCoords=StokesImageUtil::CStokesCoord(//inImage.shape(),
 					  inImage.coordinates(),
@@ -1940,10 +1940,10 @@ Bool Imager::pbguts(ImageInterface<Float>& inImage,
 }
 
 
-void Imager::printbeam(CleanImageSkyModel *sm_p, LogIO &os, const Bool firstrun)
+void Imager::printbeam(CleanImageSkyModel *sm_p, LogIO &os, const bool firstrun)
 {
   //Use predefined beam for restoring or find one by fitting
-  Bool printBeam = false;
+  bool printBeam = false;
   if(!beamValid_p){
     ImageBeamSet beam;
     beam=sm_p->beam(0);
@@ -1970,7 +1970,7 @@ void Imager::printbeam(CleanImageSkyModel *sm_p, LogIO &os, const Bool firstrun)
        << beam_p(0,0).getPA(Unit("deg")) << " (deg) " << LogIO::POST;
 }
 
-Bool Imager::restoreImages(const Vector<String>& restoredNames, Bool modresiduals)
+bool Imager::restoreImages(const Vector<String>& restoredNames, bool modresiduals)
 {
 
   LogIO os(LogOrigin("imager", "restoreImages()", WHERE));
@@ -1982,25 +1982,25 @@ Bool Imager::restoreImages(const Vector<String>& restoredNames, Bool modresidual
     // which has a different representation for the image internally.
     Vector<String> residualNames(images_p.nelements());
     Vector<String> modelNames(images_p.nelements());
-    Vector<Bool> dofluxscale(images_p.nelements());
+    Vector<bool> dofluxscale(images_p.nelements());
     dofluxscale=false;
-    for(uInt k=0; k < modelNames.nelements() ; ++k){
+    for(unsigned int k=0; k < modelNames.nelements() ; ++k){
       residualNames[k]=residuals_p[k]->name();
       modelNames[k]=images_p[k]->name();
       dofluxscale[k]=sm_p->doFluxScale(k);
     }
 
 
-    Double availablemem=Double(HostInfo::memoryFree())*1024.0;
-    Bool nomemory=false;
-    Block<std::shared_ptr< TempImage<Float> > > tempfluximage(modelNames.nelements());
+    double availablemem=double(HostInfo::memoryFree())*1024.0;
+    bool nomemory=false;
+    Block<std::shared_ptr< TempImage<float> > > tempfluximage(modelNames.nelements());
     //The convolution needs in ram 3 complex x-y planes ...lets multiply it by 5 for safety
-    if((availablemem < Double(nx_p*ny_p)*15.0*8.0 ) && (ft_p->name() != "MosaicFT") && !(doWideBand_p && ntaylor_p>1)){
+    if((availablemem < double(nx_p*ny_p)*15.0*8.0 ) && (ft_p->name() != "MosaicFT") && !(doWideBand_p && ntaylor_p>1)){
       // very large for convolution ...destroy Skyequations to release memory
       // need to fix the convolution to be leaner
-      for (Int thismodel=0;thismodel<Int(restoredNames.nelements()); 
+      for (int thismodel=0;thismodel<int(restoredNames.nelements()); 
 	   ++thismodel) {
-	tempfluximage[thismodel].reset(new TempImage<Float>(sm_p->fluxScale(thismodel).shape(), sm_p->fluxScale(thismodel).coordinates(), 10.0));
+	tempfluximage[thismodel].reset(new TempImage<float>(sm_p->fluxScale(thismodel).shape(), sm_p->fluxScale(thismodel).coordinates(), 10.0));
 	(tempfluximage[thismodel])->copyData(sm_p->fluxScale(thismodel));
       }
       destroySkyEquation();
@@ -2016,26 +2016,26 @@ Bool Imager::restoreImages(const Vector<String>& restoredNames, Bool modresidual
 	    {
 	      sm_p->calculateCoeffResiduals(); 
 	      // Re-fill them into the output residual images.
-	      for (uInt k=0 ; k < residuals_p.nelements(); ++k){
+	      for (unsigned int k=0 ; k < residuals_p.nelements(); ++k){
 		(residuals_p[k])->copyData(sm_p->getResidual(k));
 	      }
 	    }
 	}
 
  
-    Bool dorestore=false;
+    bool dorestore=false;
     if(  beam_p.nelements() >0 )
       dorestore=true;
     
     if(restoredNames.nelements()>0) {
-      for (Int thismodel=0;thismodel<Int(restoredNames.nelements()); 
+      for (int thismodel=0;thismodel<int(restoredNames.nelements()); 
 	   ++thismodel) {
 	if(restoredNames(thismodel)!="") {
-	  PagedImage<Float> modelIm(modelNames[thismodel]);
-	  PagedImage<Float> residIm(residualNames[thismodel]);
-	  TempImage<Float> restored;
+	  PagedImage<float> modelIm(modelNames[thismodel]);
+	  PagedImage<float> residIm(residualNames[thismodel]);
+	  TempImage<float> restored;
 	  if(dorestore){
-	    restored=TempImage<Float>(modelIm.shape(),
+	    restored=TempImage<float>(modelIm.shape(),
 				modelIm.coordinates());
 	    restored.copyData(modelIm);
 	   
@@ -2044,7 +2044,7 @@ Bool Imager::restoreImages(const Vector<String>& restoredNames, Bool modresidual
 	  // We can work only if the residual image was defined.
 	  if(residIm.name() != "") {
 	    if(dorestore){
-	      LatticeExpr<Float> le(restored+(residIm)); 
+	      LatticeExpr<float> le(restored+(residIm)); 
 	      restored.copyData(le);
 	    }
 	    if(freqFrameValid_p){
@@ -2069,14 +2069,14 @@ Bool Imager::restoreImages(const Vector<String>& restoredNames, Bool modresidual
 	    //
 	    // Using minPB_p^2 below to make it consistent with the normalization in SkyEquation for ftmachine mosaic as coverimage in that case in square of what it should be
 	    //
-	    Float cutoffval=minPB_p;
+	    float cutoffval=minPB_p;
 	    if(ft_p->name()=="MosaicFT")	      
 	      cutoffval=minPB_p*minPB_p;
 	    
-	    ImageInterface<Float> * diviseur= nomemory ? &(*tempfluximage[thismodel]) : &(sm_p->fluxScale(thismodel));
+	    ImageInterface<float> * diviseur= nomemory ? &(*tempfluximage[thismodel]) : &(sm_p->fluxScale(thismodel));
 
 	    if (dofluxscale(thismodel)) {
-	      TempImage<Float> cover(modelIm.shape(),modelIm.coordinates());
+	      TempImage<float> cover(modelIm.shape(),modelIm.coordinates());
 	      if(ft_p->name()=="MosaicFT")
 		se_p->getCoverageImage(thismodel, cover);
               else
@@ -2084,18 +2084,18 @@ Bool Imager::restoreImages(const Vector<String>& restoredNames, Bool modresidual
 	     
 	      if(scaleType_p=="NONE"){
 		if(dorestore){
-		  LatticeExpr<Float> le(iif(((cover > cutoffval) && ((*diviseur) >0.0)) , 
+		  LatticeExpr<float> le(iif(((cover > cutoffval) && ((*diviseur) >0.0)) , 
 					    (restored/(*diviseur)), 0.0));
 		  restored.copyData(le);
 		}
-		    LatticeExpr<Float> le1(iif(((cover > cutoffval) && ((*diviseur) >0.0)), 
+		    LatticeExpr<float> le1(iif(((cover > cutoffval) && ((*diviseur) >0.0)), 
 					       (residIm/(*diviseur)), 0.0));
 		residIm.copyData(le1);
 		
 	      }
 	      
 	      //Setting the bit-mask for mosaic image
-	      LatticeExpr<Bool> lemask(iif((cover > cutoffval) && ((*diviseur) >0.0), 
+	      LatticeExpr<bool> lemask(iif((cover > cutoffval) && ((*diviseur) >0.0), 
 					   true, false));
 	      if(dorestore){
 		ImageRegion outreg=restored.makeMask("mask0", false, true);
@@ -2108,7 +2108,7 @@ Bool Imager::restoreImages(const Vector<String>& restoredNames, Bool modresidual
 	      
 	    }
 	    if(dorestore){
-	      PagedImage<Float> diskrestore(restored.shape(), restored.coordinates(), 
+	      PagedImage<float> diskrestore(restored.shape(), restored.coordinates(), 
 					    restoredNames(thismodel));
 	      diskrestore.copyData(restored);
 	      ImageInfo ii = modelIm.imageInfo();
@@ -2150,13 +2150,13 @@ catch (exception &x) {
   return true;
 }
 
-Bool Imager::copyMask(ImageInterface<Float>& out, const ImageInterface<Float>& in, String maskname, Bool setdef){
+bool Imager::copyMask(ImageInterface<float>& out, const ImageInterface<float>& in, String maskname, bool setdef){
   try{
     if(in.hasRegion(maskname) && !out.hasRegion(maskname)){
       ImageRegion outreg=out.makeMask(maskname, false, true);
       LCRegion& outmask=outreg.asMask();
       outmask.copyData(in.getRegion(maskname).asLCRegion());
-      LatticeExpr<Float> myexpr(iif(outmask, out, 0.0) );
+      LatticeExpr<float> myexpr(iif(outmask, out, 0.0) );
       out.copyData(myexpr);
       out.defineRegion(maskname, outreg, RegionHandler::Masks, true);
       if(setdef)
@@ -2175,18 +2175,18 @@ Bool Imager::copyMask(ImageInterface<Float>& out, const ImageInterface<Float>& i
   return true;
 }
 
-Bool Imager::writeFluxScales(const Vector<String>& fluxScaleNames)
+bool Imager::writeFluxScales(const Vector<String>& fluxScaleNames)
 {
   LogIO os(LogOrigin("imager", "writeFluxScales()", WHERE));
-  Bool answer = false;
-  ImageInterface<Float> *cover;
+  bool answer = false;
+  ImageInterface<float> *cover;
   if(fluxScaleNames.nelements()>0) {
-    for (Int thismodel=0;thismodel<Int(fluxScaleNames.nelements());++thismodel) {
+    for (int thismodel=0;thismodel<int(fluxScaleNames.nelements());++thismodel) {
       if(fluxScaleNames(thismodel)!="") {
-        PagedImage<Float> fluxScale(images_p[thismodel]->shape(),
+        PagedImage<float> fluxScale(images_p[thismodel]->shape(),
                                     images_p[thismodel]->coordinates(),
                                     fluxScaleNames(thismodel));
-	PagedImage<Float> coverimage(images_p[thismodel]->shape(),
+	PagedImage<float> coverimage(images_p[thismodel]->shape(),
 				     images_p[thismodel]->coordinates(),
 				     fluxScaleNames(thismodel)+".pbcoverage");
         coverimage.table().markForDelete();
@@ -2202,15 +2202,15 @@ Bool Imager::writeFluxScales(const Vector<String>& fluxScaleNames)
 	  cover=&(sm_p->fluxScale(thismodel));
 	  answer = true;
           fluxScale.copyData(sm_p->fluxScale(thismodel));
-	  Float cutoffval=minPB_p;
+	  float cutoffval=minPB_p;
 	  if(ft_p->name()=="MosaicFT"){
 	    cutoffval=minPB_p*minPB_p;
 	    se_p->getCoverageImage(thismodel, coverimage);
             cover=&(coverimage);
 	    //Do the sqrt
-	    coverimage.copyData(( LatticeExpr<Float> )(iif(coverimage > 0.0, sqrt(coverimage), 0.0)));
+	    coverimage.copyData(( LatticeExpr<float> )(iif(coverimage > 0.0, sqrt(coverimage), 0.0)));
             coverimage.table().unmarkForDelete();
-	    LatticeExpr<Bool> lemask(iif((*cover) < sqrt(cutoffval), 
+	    LatticeExpr<bool> lemask(iif((*cover) < sqrt(cutoffval), 
 				       false, true));
 	    ImageRegion outreg=coverimage.makeMask("mask0", false, true);
 	    LCRegion& outmask=outreg.asMask();
@@ -2218,7 +2218,7 @@ Bool Imager::writeFluxScales(const Vector<String>& fluxScaleNames)
 	    coverimage.defineRegion("mask0", outreg,RegionHandler::Masks, true); 
 	    coverimage.setDefaultMask("mask0");
 	  }
-	  LatticeExpr<Bool> lemask(iif(((*cover) > minPB_p) && (fluxScale > 0.0), 
+	  LatticeExpr<bool> lemask(iif(((*cover) > minPB_p) && (fluxScale > 0.0), 
 				       true, false));
 	  ImageRegion outreg=fluxScale.makeMask("mask0", false, true);
 	  LCRegion& outmask=outreg.asMask();
@@ -2248,7 +2248,7 @@ Bool Imager::writeFluxScales(const Vector<String>& fluxScaleNames)
 //     replace v with 0, 1, ..., nelem - 1.
 // Returns whether or not it modified v.
 //   If so, v is modified in place.
-Bool Imager::expand_blank_sel(Vector<Int>& v, const uInt nelem)
+bool Imager::expand_blank_sel(Vector<int>& v, const unsigned int nelem)
 {
   if((v.nelements() == 1 && v[0] < 0) || v.nelements() == 0){
     v.resize(nelem);
@@ -2263,7 +2263,7 @@ Bool Imager::expand_blank_sel(Vector<Int>& v, const uInt nelem)
 // This just moves data from observed to corrected.
 // Eventually we should pass in a calibrater
 // object to do the work.
-Bool Imager::correct(const Bool /*doparallactic*/, const Quantity& /*t*/)
+bool Imager::correct(const bool /*doparallactic*/, const Quantity& /*t*/)
 {
   if(!valid()) return false;
 
@@ -2313,9 +2313,9 @@ Bool Imager::correct(const Bool /*doparallactic*/, const Quantity& /*t*/)
   return true;
 }
 
-uInt Imager::count_visibilities(ROVisibilityIterator *rvi,
-                                const Bool unflagged_only,
-                                const Bool must_have_imwt)
+unsigned int Imager::count_visibilities(ROVisibilityIterator *rvi,
+                                const bool unflagged_only,
+                                const bool must_have_imwt)
 {
   if(!valid()) return 0;
   LogIO os(LogOrigin("imager", "count_visibilities()", WHERE));
@@ -2324,13 +2324,13 @@ uInt Imager::count_visibilities(ROVisibilityIterator *rvi,
   ROVisIter& vi(*rvi);
   VisBuffer vb(vi);
     
-  uInt nVis = 0;
+  unsigned int nVis = 0;
   for(vi.originChunks(); vi.moreChunks(); vi.nextChunk()){
     for(vi.origin(); vi.more(); ++vi){
-      uInt nRow = vb.nRow();
-      uInt nChan = vb.nChannel();
-      for(uInt row = 0; row < nRow; ++row)
-        for(uInt chn = 0; chn < nChan; ++chn)
+      unsigned int nRow = vb.nRow();
+      unsigned int nChan = vb.nChannel();
+      for(unsigned int row = 0; row < nRow; ++row)
+        for(unsigned int chn = 0; chn < nChan; ++chn)
           if((!unflagged_only || !vb.flag()(chn,row)) &&
              (!must_have_imwt || vb.imagingWeight()(chn,row) > 0.0))
             ++nVis;
@@ -2340,7 +2340,7 @@ uInt Imager::count_visibilities(ROVisibilityIterator *rvi,
   return nVis;
 }
 // Create the FTMachine as late as possible
-Bool Imager::createFTMachine()
+bool Imager::createFTMachine()
 {
   
 
@@ -2349,7 +2349,7 @@ Bool Imager::createFTMachine()
   if(cft_p) {delete cft_p; cft_p=0;}
 
   //For ftmachines that can use double precision gridders 
-  Bool useDoublePrecGrid=false;
+  bool useDoublePrecGrid=false;
   //few channels use Double precision
   //till we find a better algorithm to determine when to use Double prec gridding
   if((imageNchan_p < 5) && !(singlePrec_p))
@@ -2357,7 +2357,7 @@ Bool Imager::createFTMachine()
 
   LogIO os(LogOrigin("imager", "createFTMachine()", WHERE));
 
-  Float padding;
+  float padding;
   padding=1.0;
   if(doMultiFields_p||(facets_p>1)) {
     padding = padding_p;
@@ -2404,7 +2404,7 @@ Bool Imager::createFTMachine()
            << "The " << gridfunction_p << " gridding doesn't support non-square grid." << endl
            << "Result may be wrong." << LogIO::POST;
       } 
-      Float truncate, gwidth, jwidth;
+      float truncate, gwidth, jwidth;
       if (qtruncate_p.getUnit().empty() || qtruncate_p.getUnit()=="pixel")
         truncate = qtruncate_p.getValue();
       else
@@ -2461,9 +2461,9 @@ Bool Imager::createFTMachine()
     os << LogIO::NORMAL << "Performing w-plane projection" // Loglevel PROGRESS
        << LogIO::POST;
    
-    Double maxW=-1.0;
-    Double minW=-1.0;
-    Double rmsW=-1.0;
+    double maxW=-1.0;
+    double minW=-1.0;
+    double rmsW=-1.0;
     if(wprojPlanes_p < 1)
       WProjectFT::wStat(*rvi_p, minW, maxW, rmsW);
     if(facets_p > 1){
@@ -2798,8 +2798,8 @@ Bool Imager::createFTMachine()
   // A-Projection FTMachine code end here
   //===============================================================
   else if(ftmachine_p=="SetJyGridFT"){
-    Vector<Double> freqs(0);
-    Vector<Double> scale(0);
+    Vector<double> freqs(0);
+    Vector<double> scale(0);
     os << LogIO::DEBUG1
        << "SetJy Fourier transforms"
        << LogIO::POST;
@@ -2881,8 +2881,8 @@ String Imager::tangentPoint()
   MVAngle mvDec=phaseCenter_p.getAngle().getValue()(1);
   std::ostringstream oos;
   oos << "     ";
-  Int widthRA=20;
-  Int widthDec=20;
+  int widthRA=20;
+  int widthDec=20;
   oos.setf(ios::left, ios::adjustfield);
   oos.width(widthRA);  oos << mvRa(0.0).string(MVAngle::TIME,8);
   oos.width(widthDec); oos << mvDec.string(MVAngle::DIG2,8);
@@ -2891,7 +2891,7 @@ String Imager::tangentPoint()
   return oos.str();
 }
 
-Bool Imager::removeTable(const String& tablename) {
+bool Imager::removeTable(const String& tablename) {
   
   LogIO os(LogOrigin("imager", "removeTable()", WHERE));
   
@@ -2923,13 +2923,13 @@ Bool Imager::removeTable(const String& tablename) {
   return true;
 }
 
-Bool Imager::updateSkyModel(const Vector<String>& model,
+bool Imager::updateSkyModel(const Vector<String>& model,
 			    const String complist) {
   LogIO os(LogOrigin("imager", "updateSkyModel()", WHERE));
   if(redoSkyModel_p)
     throw(AipsError("Programming error: update skymodel is called without a valid skymodel"));
-  Bool coordMatch=true; 
-  for (Int thismodel=0;thismodel<Int(model.nelements());++thismodel) {
+  bool coordMatch=true; 
+  for (int thismodel=0;thismodel<int(model.nelements());++thismodel) {
     CoordinateSystem cs=(sm_p->image(thismodel)).coordinates();
     coordMatch= coordMatch || checkCoord(cs, model(thismodel));
     ///return false if any fails anyways
@@ -2948,7 +2948,7 @@ Bool Imager::updateSkyModel(const Vector<String>& model,
       }
     }
     images_p[thismodel]=0;
-    images_p[thismodel].reset(new PagedImage<Float>(model(thismodel)));
+    images_p[thismodel].reset(new PagedImage<float>(model(thismodel)));
     AlwaysAssert(images_p[thismodel] != nullptr, AipsError);
     sm_p->updatemodel(thismodel, *images_p[thismodel]);
   } 
@@ -2959,25 +2959,25 @@ Bool Imager::updateSkyModel(const Vector<String>& model,
   return true;
 }
 
-Bool Imager::createSkyEquation(const String complist) 
+bool Imager::createSkyEquation(const String complist) 
 {
   Vector<String> image;
   Vector<String> mask;
   Vector<String> fluxMask;
-  Vector<Bool> fixed;
+  Vector<bool> fixed;
   return createSkyEquation(image, fixed, mask, fluxMask, complist);
 }
 
-Bool Imager::createSkyEquation(const Vector<String>& image,
+bool Imager::createSkyEquation(const Vector<String>& image,
 			       const String complist) 
 {
-  Vector<Bool> fixed(image.nelements()); fixed=false;
+  Vector<bool> fixed(image.nelements()); fixed=false;
   Vector<String> mask(image.nelements()); mask="";
   Vector<String> fluxMask(image.nelements()); fluxMask="";
   return createSkyEquation(image, fixed, mask, fluxMask, complist);
 }
 
-Bool Imager::createSkyEquation(const Vector<String>& image, const Vector<Bool>& fixed,
+bool Imager::createSkyEquation(const Vector<String>& image, const Vector<bool>& fixed,
 			       const String complist) 
 {
   Vector<String> mask(image.nelements()); mask="";
@@ -2985,7 +2985,7 @@ Bool Imager::createSkyEquation(const Vector<String>& image, const Vector<Bool>& 
   return createSkyEquation(image, fixed, mask, fluxMask, complist);
 }
 
-Bool Imager::createSkyEquation(const Vector<String>& image, const Vector<Bool>& fixed,
+bool Imager::createSkyEquation(const Vector<String>& image, const Vector<bool>& fixed,
 			       const Vector<String>& mask,
 			       const String complist) 
 {
@@ -2993,8 +2993,8 @@ Bool Imager::createSkyEquation(const Vector<String>& image, const Vector<Bool>& 
   return createSkyEquation(image, fixed, mask, fluxMask, complist);
 }
 
-Bool Imager::createSkyEquation(const Vector<String>& image,
-			       const Vector<Bool>& fixed,
+bool Imager::createSkyEquation(const Vector<String>& image,
+			       const Vector<bool>& fixed,
 			       const Vector<String>& mask,
 			       const Vector<String>& fluxMask,
 			       const String complist)
@@ -3101,7 +3101,7 @@ Bool Imager::createSkyEquation(const Vector<String>& image,
     masks_p.resize(nmodels_p);  
     fluxMasks_p.resize(nmodels_p); 
     residuals_p.resize(nmodels_p); 
-    for (Int model=0;model<Int(nmodels_p);++model) {
+    for (int model=0;model<int(nmodels_p);++model) {
       if(image(model)=="") {
 	os << LogIO::SEVERE << "Need a name for model "
 	   << model << LogIO::POST;
@@ -3114,16 +3114,16 @@ Bool Imager::createSkyEquation(const Vector<String>& image,
 	}
       }
       images_p[model]=0;
-      images_p[model].reset(new PagedImage<Float>(image(model)));
+      images_p[model].reset(new PagedImage<float>(image(model)));
       AlwaysAssert(images_p[model] != nullptr, AipsError);
 
       //Determining the number of XFR
-      Int numOfXFR=nmodels_p+1;
+      int numOfXFR=nmodels_p+1;
       if(datafieldids_p.nelements() >0)
 	numOfXFR=datafieldids_p.nelements()*nmodels_p + 1;
       if(squintType_p != BeamSquint::NONE){
 	if(parAngleInc_p.getValue("deg") >0 ){
-	  numOfXFR= numOfXFR* Int(360/parAngleInc_p.getValue("deg"));
+	  numOfXFR= numOfXFR* int(360/parAngleInc_p.getValue("deg"));
 	}	
 	else{
 	numOfXFR= numOfXFR*10;
@@ -3136,7 +3136,7 @@ Bool Imager::createSkyEquation(const Vector<String>& image,
  
       fluxMasks_p[model]=0;
       if(fluxMask(model)!=""&&Table::isReadable(fluxMask(model))) {
-	fluxMasks_p[model].reset(new PagedImage<Float>(fluxMask(model)));
+	fluxMasks_p[model].reset(new PagedImage<float>(fluxMask(model)));
 	AlwaysAssert(fluxMasks_p[model] != nullptr, AipsError);
         if(!sm_p->addFluxMask(model, *fluxMasks_p[model])) {
 	  os << LogIO::SEVERE << "Error adding flux mask " << model
@@ -3258,14 +3258,14 @@ Bool Imager::createSkyEquation(const Vector<String>& image,
   return true;  
 }
 
-Bool Imager::addResiduals(const Vector<String>& imageNames) {
-  Bool retval=true;
+bool Imager::addResiduals(const Vector<String>& imageNames) {
+  bool retval=true;
   residuals_p.resize(imageNames.nelements(), true, false);
-  for (Int thismodel=0;thismodel<Int(imageNames.nelements());++thismodel) {
+  for (int thismodel=0;thismodel<int(imageNames.nelements());++thismodel) {
     if(imageNames(thismodel)!="") {
       residuals_p[thismodel]=0;
       if(Table::isWritable(imageNames(thismodel))){
-	residuals_p[thismodel].reset(new PagedImage<Float>(imageNames(thismodel)));
+	residuals_p[thismodel].reset(new PagedImage<float>(imageNames(thismodel)));
 	if(!(residuals_p[thismodel]->shape()).isEqual(images_p[thismodel]->shape())){
 	  residuals_p[thismodel]=0;
 	  removeTable(imageNames(thismodel));
@@ -3274,7 +3274,7 @@ Bool Imager::addResiduals(const Vector<String>& imageNames) {
       if((residuals_p[thismodel] == nullptr)){
 	if(Table::isReadable(imageNames(thismodel)))
 	   removeTable(imageNames(thismodel));
-	residuals_p[thismodel].reset(new PagedImage<Float> (TiledShape(images_p[thismodel]->shape(),
+	residuals_p[thismodel].reset(new PagedImage<float> (TiledShape(images_p[thismodel]->shape(),
 					    images_p[thismodel]->niceCursorShape()),
 			       images_p[thismodel]->coordinates(),
 				 imageNames(thismodel)));
@@ -3291,10 +3291,10 @@ Bool Imager::addResiduals(const Vector<String>& imageNames) {
   return retval;
 } 
 // Tell the sky model to use the specified images as the residuals    
-Bool Imager::addResidualsToSkyEquation(const Vector<String>& imageNames) {
+bool Imager::addResidualsToSkyEquation(const Vector<String>& imageNames) {
   
   addResiduals(imageNames);
-  for (Int thismodel=0;thismodel<Int(imageNames.nelements());++thismodel) {
+  for (int thismodel=0;thismodel<int(imageNames.nelements());++thismodel) {
     if(imageNames(thismodel)!="") 
       sm_p->addResidual(thismodel, *residuals_p[thismodel]);   
   }
@@ -3311,7 +3311,7 @@ void Imager::destroySkyEquation()
   if(componentList_p) delete componentList_p; componentList_p=0;
  
   
-  for (Int model=0;model<Int(nmodels_p); ++model) {
+  for (int model=0;model<int(nmodels_p); ++model) {
     //As these are shared pointers....just assigning them to NULL
     //get the objects out of context
     if(images_p[model] != nullptr)
@@ -3330,7 +3330,7 @@ void Imager::destroySkyEquation()
   redoSkyModel_p=true;
 }
 
-Bool Imager::assertDefinedImageParameters() const
+bool Imager::assertDefinedImageParameters() const
 {
   LogIO os(LogOrigin("imager", "if(!assertDefinedImageParameters()", WHERE));
   if(!setimaged_p) { 
@@ -3341,7 +3341,7 @@ Bool Imager::assertDefinedImageParameters() const
   return true;
 }
 
-Bool Imager::valid() const {
+bool Imager::valid() const {
   LogIO os(LogOrigin("imager", "if(!valid()) return false", WHERE));
   if((ms_p == nullptr)) {
     os << LogIO::SEVERE << "Program logic error: MeasurementSet pointer ms_p not yet set"
@@ -3362,13 +3362,13 @@ Bool Imager::valid() const {
 }
 
 
-Bool Imager::addMasksToSkyEquation(const Vector<String>& mask, const Vector<Bool>& fixed){
+bool Imager::addMasksToSkyEquation(const Vector<String>& mask, const Vector<bool>& fixed){
   LogIO os(LogOrigin("imager", "addMasksToSkyEquation()", WHERE));
 
-  for(Int model=0 ;model < nmodels_p; ++model){
+  for(int model=0 ;model < nmodels_p; ++model){
 
     
-    if((Int(fixed.nelements())>model) && fixed(model)) {
+    if((int(fixed.nelements())>model) && fixed(model)) {
       os << LogIO::NORMAL // Loglevel INFO
          << "Model " << model << " will be held fixed" << LogIO::POST;
       sm_p->fix(model);
@@ -3378,7 +3378,7 @@ Bool Imager::addMasksToSkyEquation(const Vector<String>& mask, const Vector<Bool
     masks_p[model]=0;
     */
       if(mask(model)!=""&&Table::isReadable(mask(model))) {
-	masks_p[model].reset(new PagedImage<Float>(mask(model)));
+	masks_p[model].reset(new PagedImage<float>(mask(model)));
 	AlwaysAssert(masks_p[model] != nullptr, AipsError);
         if(!sm_p->addMask(model, *masks_p[model])) {
 	  os << LogIO::SEVERE << "Error adding mask " << model
@@ -3411,7 +3411,7 @@ Imager::openSubTable (const Table & otherTable, Table & table, const TableLock &
     }
 }
 
-Bool
+bool
 Imager::openSubTables()
 {
     // These variables will already have copied in the Tables from
@@ -3461,9 +3461,9 @@ Imager::openSubTables()
 
 }
 
-Bool Imager::lock(){
+bool Imager::lock(){
 
-  Bool ok; 
+  bool ok; 
   ok=true;
   if(lockCounter_p == 0){
 
@@ -3500,7 +3500,7 @@ Bool Imager::lock(){
   return ok ; 
 }
 
-Bool Imager::unlock(){
+bool Imager::unlock(){
 
   if(lockCounter_p==1){
     ms_p->unlock();
@@ -3530,16 +3530,16 @@ Bool Imager::unlock(){
     if(!weathertab_p.isNull())
       weathertab_p.unlock();
   }
-  for (Int thismodel=0;thismodel<Int(images_p.nelements());++thismodel) {
-    if ((images_p.nelements() > uInt(thismodel)) && (images_p[thismodel] != nullptr)) {
+  for (int thismodel=0;thismodel<int(images_p.nelements());++thismodel) {
+    if ((images_p.nelements() > static_cast<unsigned int>(thismodel)) && (images_p[thismodel] != nullptr)) {
       images_p[thismodel]->table().relinquishAutoLocks(true);
       images_p[thismodel]->table().unlock();
     }
-    if ((residuals_p.nelements()> uInt(thismodel)) && (residuals_p[thismodel] != nullptr)) {
+    if ((residuals_p.nelements()> static_cast<unsigned int>(thismodel)) && (residuals_p[thismodel] != nullptr)) {
       residuals_p[thismodel]->table().relinquishAutoLocks(true);
       residuals_p[thismodel]->table().unlock();
     }
-    if ((masks_p.nelements()> uInt(thismodel)) && (masks_p[thismodel] != nullptr)) {
+    if ((masks_p.nelements()> static_cast<unsigned int>(thismodel)) && (masks_p[thismodel] != nullptr)) {
       masks_p[thismodel]->table().relinquishAutoLocks(true);
       masks_p[thismodel]->table().unlock();
     }
@@ -3549,10 +3549,10 @@ Bool Imager::unlock(){
   return true ; 
 }
 
-Bool Imager::selectDataChannel(Vector<Int>& spectralwindowids, 
+bool Imager::selectDataChannel(Vector<int>& spectralwindowids, 
 			       String& dataMode, 
-			       Vector<Int>& dataNchan, 
-			       Vector<Int>& dataStart, Vector<Int>& dataStep,
+			       Vector<int>& dataNchan, 
+			       Vector<int>& dataStart, Vector<int>& dataStep,
 			       MRadialVelocity& /*mDataStart*/, 
 			       MRadialVelocity& /*mDataStep*/){
 
@@ -3565,7 +3565,7 @@ Bool Imager::selectDataChannel(Vector<Int>& spectralwindowids,
       if (dataNchan.nelements() != spectralwindowids.nelements()){
 	if(dataNchan.nelements()==1){
 	  dataNchan.resize(spectralwindowids.nelements(), true);
-	  for(uInt k=1; k < spectralwindowids.nelements(); ++k){
+	  for(unsigned int k=1; k < spectralwindowids.nelements(); ++k){
 	    dataNchan[k]=dataNchan[0];
 	  }
 	}
@@ -3579,7 +3579,7 @@ Bool Imager::selectDataChannel(Vector<Int>& spectralwindowids,
       if (dataStart.nelements() != spectralwindowids.nelements()){
 	if(dataStart.nelements()==1){
 	  dataStart.resize(spectralwindowids.nelements(), true);
-	  for(uInt k=1; k < spectralwindowids.nelements(); ++k){
+	  for(unsigned int k=1; k < spectralwindowids.nelements(); ++k){
 	    dataStart[k]=dataStart[0];
 	  }
 	}
@@ -3593,7 +3593,7 @@ Bool Imager::selectDataChannel(Vector<Int>& spectralwindowids,
       if (dataStep.nelements() != spectralwindowids.nelements()){
 	if(dataStep.nelements()==1){
 	  dataStep.resize(spectralwindowids.nelements(), true);
-	  for(uInt k=1; k < spectralwindowids.nelements(); ++k){
+	  for(unsigned int k=1; k < spectralwindowids.nelements(); ++k){
 	    dataStep[k]=dataStep[0];
 	  }
 	}
@@ -3606,10 +3606,10 @@ Bool Imager::selectDataChannel(Vector<Int>& spectralwindowids,
       }
 
       if(spectralwindowids.nelements()>0) {
-	Int nch=0;
-	for(uInt i=0;i<spectralwindowids.nelements();++i) {
-	  Int spwid=spectralwindowids(i);
-	  Int numberChan=rvi_p->msColumns().spectralWindow().numChan()(spwid);
+	int nch=0;
+	for(unsigned int i=0;i<spectralwindowids.nelements();++i) {
+	  int spwid=spectralwindowids(i);
+	  int numberChan=rvi_p->msColumns().spectralWindow().numChan()(spwid);
 	  if(dataStart[i]<0) {
 	    os << LogIO::SEVERE << "Illegal start pixel = " 
 	       << dataStart[i]  << " for spw " << spwid
@@ -3620,13 +3620,13 @@ Bool Imager::selectDataChannel(Vector<Int>& spectralwindowids,
 	  if(dataNchan[i]<=0){ 
 	    if(dataStep[i] <= 0)
 	      dataStep[i]=1;
-	    nch=(numberChan-dataStart[i])/Int(dataStep[i])+1;
+	    nch=(numberChan-dataStart[i])/int(dataStep[i])+1;
 	  }
 	  else nch = dataNchan[i];
 	  while((nch*dataStep[i]+dataStart[i]) > numberChan){
 	    --nch;
 	  }
-	  Int end = Int(dataStart[i]) + Int(nch-1) * Int(dataStep[i]);
+	  int end = int(dataStart[i]) + int(nch-1) * int(dataStep[i]);
 	  if(end < 0 || end > (numberChan)-1) {
 	    os << LogIO::SEVERE << "Illegal step pixel = " << dataStep[i]
 	       << " for spw " << spwid
@@ -3654,13 +3654,13 @@ Bool Imager::selectDataChannel(Vector<Int>& spectralwindowids,
 	  dataNchan[i]=nch;
 	}
 	/////Temporary replacement via the multims one
-	Block<Vector<Int> > blspw(1);
-	Block<Vector<Int> > blngr(1);
-	Block<Vector<Int> > blstart(1);
-	Block<Vector<Int> > blwid(1);
-	Block<Vector<Int> > blinr(1);
+	Block<Vector<int> > blspw(1);
+	Block<Vector<int> > blngr(1);
+	Block<Vector<int> > blstart(1);
+	Block<Vector<int> > blwid(1);
+	Block<Vector<int> > blinr(1);
 	blspw[0]=spectralwindowids;
-	blngr[0]=Vector<Int>(spectralwindowids.nelements(),1);
+	blngr[0]=Vector<int>(spectralwindowids.nelements(),1);
 	blstart[0]=dataStart;
 	blwid=dataNchan;
 	blinr[0]=dataStep;
@@ -3671,19 +3671,19 @@ Bool Imager::selectDataChannel(Vector<Int>& spectralwindowids,
       }	else {
         VisBufferAutoPtr vb (rvi_p);
         rvi_p->originChunks ();
-        Int numberChan=vb->msColumns().spectralWindow().numChan()(0);
+        int numberChan=vb->msColumns().spectralWindow().numChan()(0);
 
 	if(dataNchan[0]<=0){
 	  if(dataStep[0] <=0)
 	    dataStep[0]=1;
-	  dataNchan[0]=(numberChan-dataStart[0])/Int(dataStep[0])+1;
+	  dataNchan[0]=(numberChan-dataStart[0])/int(dataStep[0])+1;
 	  
 	}
 	while((dataNchan[0]*dataStep[0]+dataStart[0]) > numberChan)
 	  --dataNchan[0];
 
-	Int end = Int(dataStart[0]) + Int(dataNchan[0]-1) 
-	  * Int(dataStep[0]);
+	int end = int(dataStart[0]) + int(dataNchan[0]-1) 
+	  * int(dataStep[0]);
 	if(end < 0 || end > (numberChan)-1) {
 	  os << LogIO::SEVERE << "Illegal step pixel = " << dataStep[0]
 	     << "\n end channel " << end << " is out of range 1 to " 
@@ -3704,12 +3704,12 @@ Bool Imager::selectDataChannel(Vector<Int>& spectralwindowids,
 }
 
 
-Bool Imager::checkCoord(const CoordinateSystem& coordsys,  
+bool Imager::checkCoord(const CoordinateSystem& coordsys,  
 			const String& imageName){ 
 
-  PagedImage<Float> image(imageName);
+  PagedImage<float> image(imageName);
   CoordinateSystem imageCoord= image.coordinates();
-  Vector<Int> imageShape= image.shape().asVector();
+  Vector<int> imageShape= image.shape().asVector();
 
   if(imageShape.nelements() > 3){
     if(imageShape(3) != imageNchan_p)
@@ -3754,7 +3754,7 @@ Bool Imager::checkCoord(const CoordinateSystem& coordsys,
   return true;
 }
 
-void Imager::setImageParam(Int& nx, Int& ny, Int& npol, Int& nchan){
+void Imager::setImageParam(int& nx, int& ny, int& npol, int& nchan){
 
   nx_p=nx;
   ny_p=ny;
@@ -3764,7 +3764,7 @@ void Imager::setImageParam(Int& nx, Int& ny, Int& npol, Int& nchan){
 }
 
 void Imager::makeVisSet(MeasurementSet& ms, 
-			Bool compress, Bool mosaicOrder){
+			bool compress, bool mosaicOrder){
 
   if(rvi_p) {
     delete rvi_p;
@@ -3772,7 +3772,7 @@ void Imager::makeVisSet(MeasurementSet& ms,
     wvi_p=0;
   }
 
-  Block<Int> sort(0);
+  Block<int> sort(0);
   if(mosaicOrder){
     sort.resize(4);
     sort[0] = MS::FIELD_ID;
@@ -3789,8 +3789,8 @@ void Imager::makeVisSet(MeasurementSet& ms,
     sort[2] = MS::DATA_DESC_ID;
     sort[3] = MS::TIME;
   }
-  Matrix<Int> noselection;
-  Double timeInterval=0.0;
+  Matrix<int> noselection;
+  double timeInterval=0.0;
   //if you want to use scratch col...make sure they are there
   if(useModelCol_p){
     //VisSet(ms,sort,noselection,useModelCol_p,timeInterval,compress);
@@ -3872,21 +3872,21 @@ void Imager::writeCommand(LogIO& os){
   } 
 }
 
-Bool Imager::makePBImage(ImageInterface<Float>& pbImage, 
-			 Bool useSymmetricBeam){
+bool Imager::makePBImage(ImageInterface<float>& pbImage, 
+			 bool useSymmetricBeam){
 
   LogIO os(LogOrigin("Imager", "makePBImage()", WHERE));
   CoordinateSystem imageCoord=pbImage.coordinates();
-   Int spectralIndex=imageCoord.findCoordinate(Coordinate::SPECTRAL);
+   int spectralIndex=imageCoord.findCoordinate(Coordinate::SPECTRAL);
   SpectralCoordinate
     spectralCoord=imageCoord.spectralCoordinate(spectralIndex);
   Vector<String> units(1); units = "Hz";
   spectralCoord.setWorldAxisUnits(units);	
-  Vector<Double> spectralWorld(1);
-  Vector<Double> spectralPixel(1);
+  Vector<double> spectralWorld(1);
+  Vector<double> spectralPixel(1);
   spectralPixel(0) = 0;
   spectralCoord.toWorld(spectralWorld, spectralPixel);  
-  Double freq  = spectralWorld(0);
+  double freq  = spectralWorld(0);
   Quantity qFreq( freq, "Hz" );
   String telName=imageCoord.obsInfo().telescope();
   if(telName=="UNKNOWN"){
@@ -3901,22 +3901,22 @@ Bool Imager::makePBImage(ImageInterface<Float>& pbImage,
 
 }
 
-Bool Imager::makePBImage(const CoordinateSystem& imageCoord, 
+bool Imager::makePBImage(const CoordinateSystem& imageCoord, 
 			 const String& telescopeName, 
 			 const String& diskPBName, 
-			 Bool useSymmetricBeam, Double diam){
+			 bool useSymmetricBeam, double diam){
 
   LogIO os(LogOrigin("Imager", "makePBImage()", WHERE));
-  Int spectralIndex=imageCoord.findCoordinate(Coordinate::SPECTRAL);
+  int spectralIndex=imageCoord.findCoordinate(Coordinate::SPECTRAL);
   SpectralCoordinate
     spectralCoord=imageCoord.spectralCoordinate(spectralIndex);
   Vector<String> units(1); units = "Hz";
   spectralCoord.setWorldAxisUnits(units);	
-  Vector<Double> spectralWorld(1);
-  Vector<Double> spectralPixel(1);
+  Vector<double> spectralWorld(1);
+  Vector<double> spectralPixel(1);
   spectralPixel(0) = 0;
   spectralCoord.toWorld(spectralWorld, spectralPixel);  
-  Double freq  = spectralWorld(0);
+  double freq  = spectralWorld(0);
   Quantity qFreq( freq, "Hz" );
   String telName=telescopeName;
   if(telName=="ALMA" &&  diam < 12.0)
@@ -3942,7 +3942,7 @@ Bool Imager::makePBImage(const CoordinateSystem& imageCoord,
 
 }
 
-Bool Imager::makePBImage(const CoordinateSystem& imageCoord, 
+bool Imager::makePBImage(const CoordinateSystem& imageCoord, 
 			 const Table& vpTable, const String& diskPBName){
   ScalarColumn<TableRecord> recCol(vpTable, (String)"pbdescription");
   PBMath myPB(recCol(0));
@@ -3951,28 +3951,28 @@ Bool Imager::makePBImage(const CoordinateSystem& imageCoord,
 }
 
 
-Bool Imager::makePBImage(const Table& vpTable, ImageInterface<Float>& pbImage){
+bool Imager::makePBImage(const Table& vpTable, ImageInterface<float>& pbImage){
   ScalarColumn<TableRecord> recCol(vpTable, (String)"pbdescription");
   PBMath myPB(recCol(0));
   return makePBImage(myPB, pbImage);
 
 }
 
-Bool Imager::makePBImage(const CoordinateSystem& /*imageCoord*/, PBMath& pbMath,
+bool Imager::makePBImage(const CoordinateSystem& /*imageCoord*/, PBMath& pbMath,
 			 const String& diskPBName){
 
   make(diskPBName);
-  PagedImage<Float> pbImage(diskPBName);
+  PagedImage<float> pbImage(diskPBName);
   return makePBImage(pbMath, pbImage);
 }
 
 
-Bool Imager::makePBImage(PBMath& pbMath, ImageInterface<Float>& pbImage){
+bool Imager::makePBImage(PBMath& pbMath, ImageInterface<float>& pbImage){
 
   CoordinateSystem imageCoord=pbImage.coordinates();
   pbImage.set(0.0);
   MDirection wcenter;  
-  Int directionIndex=imageCoord.findCoordinate(Coordinate::DIRECTION);
+  int directionIndex=imageCoord.findCoordinate(Coordinate::DIRECTION);
   DirectionCoordinate
     directionCoord=imageCoord.directionCoordinate(directionIndex);
 
@@ -3982,12 +3982,12 @@ Bool Imager::makePBImage(PBMath& pbMath, ImageInterface<Float>& pbImage){
   // pcenter(1) = imShape(1)/2;    
   //directionCoord.toWorld( wcenter, pcenter );
   VisBuffer vb(*rvi_p);
-  Int fieldCounter=0;
-  Vector<Int> fieldsDone;
+  int fieldCounter=0;
+  Vector<int> fieldsDone;
   
   for(rvi_p->originChunks(); rvi_p->moreChunks(); rvi_p->nextChunk()){
-    Bool fieldDone=false;
-    for (uInt k=0;  k < fieldsDone.nelements(); ++k)
+    bool fieldDone=false;
+    for (unsigned int k=0;  k < fieldsDone.nelements(); ++k)
       //hopefully there is not more than 10000 fields per ms
       fieldDone=fieldDone || ((vb.msId()*10000)+vb.fieldId())==fieldsDone(k);
     if(!fieldDone){
@@ -3995,23 +3995,23 @@ Bool Imager::makePBImage(PBMath& pbMath, ImageInterface<Float>& pbImage){
       fieldsDone.resize(fieldCounter, true);
       fieldsDone(fieldCounter-1)=vb.fieldId()+vb.msId()*10000;
       wcenter=vb.msColumns().field().phaseDirMeas(vb.fieldId());
-      TempImage<Float> pbTemp(imShape, imageCoord);
+      TempImage<float> pbTemp(imShape, imageCoord);
       TempImage<Complex> ctemp(imShape, imageCoord);
       ctemp.set(1.0);
       pbMath.applyPB(ctemp, ctemp, wcenter, Quantity(0.0, "deg"), BeamSquint::NONE);
       StokesImageUtil::To(pbTemp, ctemp);
-      pbImage.copyData(  (LatticeExpr<Float>)(pbImage+pbTemp) );
+      pbImage.copyData(  (LatticeExpr<float>)(pbImage+pbTemp) );
     }
   }
   LatticeExprNode elmax= max( pbImage );
-  Float fmax = abs(elmax.getFloat());
+  float fmax = abs(elmax.getFloat());
   //If there are multiple overlap of beam such that the peak is larger than 1 then normalize
   //otherwise leave as is
   if(fmax>1.0)
-    pbImage.copyData((LatticeExpr<Float>)(pbImage/fmax));
+    pbImage.copyData((LatticeExpr<float>)(pbImage/fmax));
 
-  Float cutoffval=minPB_p;
-  LatticeExpr<Bool> lemask(iif(pbImage < cutoffval, 
+  float cutoffval=minPB_p;
+  LatticeExpr<bool> lemask(iif(pbImage < cutoffval, 
 			       false, true));
   ImageRegion outreg=pbImage.makeMask("mask0", false, true);
   LCRegion& outmask=outreg.asMask();
@@ -4026,7 +4026,7 @@ Bool Imager::makePBImage(PBMath& pbMath, ImageInterface<Float>& pbImage){
 void Imager::transferHistory(LoggerHolder& imagelog, MSHistoryColumns& msHis){
   LogIO os(LogOrigin("imager", "transferHistory"));
   LogSink& sink = imagelog.sink();
-  const ScalarColumn<Double> &time_col = msHis.time();
+  const ScalarColumn<double> &time_col = msHis.time();
   const ScalarColumn<String> &origin_col = msHis.origin();
   const ArrayColumn<String> &cli_col = msHis.cliCommand();
   const ScalarColumn<String> &message_col = msHis.message();
@@ -4035,8 +4035,8 @@ void Imager::transferHistory(LoggerHolder& imagelog, MSHistoryColumns& msHis){
 					       {"DEBUG2", LogMessage::DEBUG2},{"DEBUG1", LogMessage::DEBUG1},  {"NORMAL5", LogMessage::NORMAL5}, {"NORMAL4",  LogMessage::NORMAL4}, {"NORMAL3", LogMessage::NORMAL3}, {"NORMAL2",   LogMessage::NORMAL2}, {"NORMAL1",  LogMessage::NORMAL1}, {"NORMAL",   LogMessage::NORMAL}, {"WARN",  LogMessage::WARN}, {"SEVERE", LogMessage::SEVERE}};
   if (msHis.nrow()>0) {
 	    //ostringstream oos;
-	    uInt nmessages = time_col.nrow();
-	    for (uInt i=0; i < nmessages; i++) {
+	    unsigned int nmessages = time_col.nrow();
+	    for (unsigned int i=0; i < nmessages; i++) {
 	      try{
 		std::ostringstream oos;
 		oos << cli_col(i);
@@ -4071,16 +4071,16 @@ ObsInfo& Imager::latestObsInfo(){
   return latestObsInfo_p;
 }
 
-Bool Imager::makeEmptyImage(CoordinateSystem& coords, String& name, Int fieldID){
+bool Imager::makeEmptyImage(CoordinateSystem& coords, String& name, int fieldID){
 
-  Int tilex=32;
+  int tilex=32;
   if(imageTileVol_p >0){
-    tilex=static_cast<Int>(ceil(sqrt(imageTileVol_p/min(4, npol_p)/min(32, imageNchan_p))));
+    tilex=static_cast<int>(ceil(sqrt(imageTileVol_p/min(4, npol_p)/min(32, imageNchan_p))));
     if(tilex >0){
       if(tilex > min(nx_p, ny_p))
 	tilex=min(nx_p, ny_p);
       else
-	tilex=nx_p/Int(nx_p/tilex);
+	tilex=nx_p/int(nx_p/tilex);
     }    
     //Not too small in x-y tile
     if(tilex < 10)
@@ -4089,7 +4089,7 @@ Bool Imager::makeEmptyImage(CoordinateSystem& coords, String& name, Int fieldID)
   IPosition tileShape(4, min(tilex, nx_p), min(tilex, ny_p),
 		     min(4, npol_p), min(32, imageNchan_p));
   IPosition imageShape(4, nx_p, ny_p, npol_p, imageNchan_p);
-  PagedImage<Float> modelImage(TiledShape(imageShape, tileShape), coords, name);
+  PagedImage<float> modelImage(TiledShape(imageShape, tileShape), coords, name);
   modelImage.set(0.0);
   modelImage.table().markForDelete();
     
@@ -4116,7 +4116,7 @@ Bool Imager::makeEmptyImage(CoordinateSystem& coords, String& name, Int fieldID)
   
 }
 
-String Imager::frmtTime(const Double time) {
+String Imager::frmtTime(const double time) {
   MVTime mvtime(Quantity(time, "s"));
   Time t=mvtime.getTime();
   std::ostringstream os;
@@ -4124,7 +4124,7 @@ String Imager::frmtTime(const Double time) {
   return os.str();
 }
 
-Bool Imager::getRestFreq(Vector<Double>& restFreq, const Int& spw){
+bool Imager::getRestFreq(Vector<double>& restFreq, const int& spw){
   // MS Doppler tracking utility
   MSDopplerUtil msdoppler(*ms_p);
   restFreq.resize();
@@ -4135,7 +4135,7 @@ Bool Imager::getRestFreq(Vector<Double>& restFreq, const Int& spw){
   else{
     // Look up first rest frequency found (for now)
 
-    Int fieldid = (datafieldids_p.nelements()>0 ? datafieldids_p(0) : 
+    int fieldid = (datafieldids_p.nelements()>0 ? datafieldids_p(0) : 
 		   fieldid_p);
     try{
       msdoppler.dopplerInfo(restFreq ,spw,fieldid);
@@ -4182,15 +4182,15 @@ void Imager::setSkyEquation(){
 
 void Imager::savePSF(const Vector<String>& psf){
 
-  if( (psf.nelements() > 0) && (Int(psf.nelements()) <= sm_p->numberOfModels())){
+  if( (psf.nelements() > 0) && (int(psf.nelements()) <= sm_p->numberOfModels())){
 
-    for (Int thismodel=0;thismodel<Int(psf.nelements());++thismodel) {
+    for (int thismodel=0;thismodel<int(psf.nelements());++thismodel) {
       if(removeTable(psf(thismodel))) {
-	Int whichmodel=thismodel;
+	int whichmodel=thismodel;
 	if(facets_p >1 && thismodel > 0)
 	  whichmodel=facets_p*facets_p-1+thismodel;
 	IPosition shape=images_p[thismodel]->shape();
-	PagedImage<Float> psfimage(shape,
+	PagedImage<float> psfimage(shape,
 				   images_p[thismodel]->coordinates(),
 				   psf(thismodel));
 	if(freqFrameValid_p){
@@ -4209,7 +4209,7 @@ void Imager::savePSF(const Vector<String>& psf){
 	  blc[1]=(shape[1]-(sm_p->PSF(whichmodel)).shape()[1])/2;
 	  trc[1]=(sm_p->PSF(whichmodel)).shape()[1]+blc[1]-1;
 	  Slicer sl(blc, trc, Slicer::endIsLast);
-	  SubImage<Float> sub(psfimage, sl, true);
+	  SubImage<float> sub(psfimage, sl, true);
 	  sub.copyData(sm_p->PSF(whichmodel));	  
 	}
 	else{
@@ -4225,7 +4225,7 @@ void Imager::savePSF(const Vector<String>& psf){
 
 }
 
-void Imager::setMosaicFTMachine(Bool useDoublePrec){
+void Imager::setMosaicFTMachine(bool useDoublePrec){
   LogIO os(LogOrigin("Imager", "setmosaicftmachine", WHERE));
   MSColumns msc(*ms_p);
   String telescop=msc.observation().telescopeName()(0);
@@ -4286,7 +4286,7 @@ void Imager::setMosaicFTMachine(Bool useDoublePrec){
   }
   
 }
-ATerm* Imager::createTelescopeATerm(MeasurementSet& ms, const Bool& isATermOn)
+ATerm* Imager::createTelescopeATerm(MeasurementSet& ms, const bool& isATermOn)
 {
   LogIO log_l(LogOrigin("Imager", "createTelescopeATerm"));
 
@@ -4308,12 +4308,12 @@ ATerm* Imager::createTelescopeATerm(MeasurementSet& ms, const Bool& isATermOn)
 
 //use SubMS::calcChanFreqs to calculate spectral gridding 
 //call from imagecoodinates2
-Bool Imager::calcImFreqs(Vector<Double>& imgridfreqs,
-                          Vector<Double>& imfreqres,
+bool Imager::calcImFreqs(Vector<double>& imgridfreqs,
+                          Vector<double>& imfreqres,
 			  const MFrequency::Types& oldRefFrame,
 			  const MEpoch& obsEpoch,
 			  const MPosition& obsPosition,
-			  const Double& restFreq 
+			  const double& restFreq 
                           )
 { 
 
@@ -4321,16 +4321,16 @@ Bool Imager::calcImFreqs(Vector<Double>& imgridfreqs,
   LogIO os(LogOrigin("imager", "setGridFreqs()"), logSink_p);
 
   MSColumns msc(*ms_p);
-  Vector<Double> oldChanFreqs;
-  Vector<Double> oldFreqResolution;
+  Vector<double> oldChanFreqs;
+  Vector<double> oldFreqResolution;
   String veltype;
   String mode;
   String restfreq;
   String start;
   String width;
   String outframe;
-  Bool reversevec(false);
-  Bool descendfreq(false);
+  bool reversevec(false);
+  bool descendfreq(false);
   
   if (casacore::StringContains(imageMode_p, "RADIO")) {
     veltype="radio";
@@ -4405,7 +4405,7 @@ Bool Imager::calcImFreqs(Vector<Double>& imgridfreqs,
       }
     }
     ***/
-    Vector<Int> spwlist; 
+    Vector<int> spwlist; 
     if (mode=="frequency" || mode=="velocity") {
        spwlist = dataspectralwindowids_p;
     }
@@ -4422,7 +4422,7 @@ Bool Imager::calcImFreqs(Vector<Double>& imgridfreqs,
         os << LogIO::SEVERE << "Error combining SpWs" << LogIO::POST;
       }
     }
-    Bool isDescendingData=false;
+    bool isDescendingData=false;
     // Some descending order data has positive channel widths...so check chan freqs
     // first...
     //if (oldFreqResolution(0) < 0) isDescendingData=true;
@@ -4437,7 +4437,7 @@ Bool Imager::calcImFreqs(Vector<Double>& imgridfreqs,
     // outframe,veltype
     //
 
-    Bool rst=SubMS::calcChanFreqs(os,
+    bool rst=SubMS::calcChanFreqs(os,
 			   imgridfreqs, 
 			   imfreqres,
 			   oldChanFreqs, 
@@ -4476,7 +4476,7 @@ Bool Imager::calcImFreqs(Vector<Double>& imgridfreqs,
     //cout<<"restfreq="<<restfreq<<endl;
     //cout<<"veltype="<<veltype<<endl;
     //cout<<"=================calcChanFreqs arguments end==================="<<endl;
-    Bool isDescendingNewData=false;
+    bool isDescendingNewData=false;
     if (imgridfreqs(0)-imgridfreqs(1)>0) isDescendingNewData=true;
     //reverse frequency vector? 
     //evaluate reversing condition differ for chan mode from other modes
@@ -4508,7 +4508,7 @@ Bool Imager::calcImFreqs(Vector<Double>& imgridfreqs,
       std::vector<double>  stlimgridfreqs;
       imgridfreqs.tovector(stlimgridfreqs);
       std::reverse(stlimgridfreqs.begin(),stlimgridfreqs.end());  
-      imgridfreqs=Vector<Double>(stlimgridfreqs);
+      imgridfreqs=Vector<double>(stlimgridfreqs);
     }
     //cerr<<"Final imgridfreqs(0)="<<imgridfreqs(0)<<endl;
     
@@ -4537,16 +4537,16 @@ String Imager::dQuantitytoString(const Quantity& dq) {
     	} \
     } while (false)
 
-Bool Imager::mapExtent(const String &referenceFrame, const String &movingSource,
-        const String &pointingColumn, Vector<Double> &center, Vector<Double> &blc,
-        Vector<Double> &trc, Vector<Double> &extent) {
+bool Imager::mapExtent(const String &referenceFrame, const String &movingSource,
+        const String &pointingColumn, Vector<double> &center, Vector<double> &blc,
+        Vector<double> &trc, Vector<double> &extent) {
     return getMapExtent(*mssel_p, referenceFrame, movingSource, pointingColumn,
             center, blc, trc, extent);
 }
 
-Bool Imager::getMapExtent(const MeasurementSet &ms, const String &referenceFrame,
+bool Imager::getMapExtent(const MeasurementSet &ms, const String &referenceFrame,
         const String &movingSource, const String &pointingColumn,
-        Vector<Double> &center, Vector<Double> &blc, Vector<Double> &trc, Vector<Double> &extent) {
+        Vector<double> &center, Vector<double> &blc, Vector<double> &trc, Vector<double> &extent) {
     INITIALIZE_DIRECTION_VECTOR(center);
     INITIALIZE_DIRECTION_VECTOR(blc);
     INITIALIZE_DIRECTION_VECTOR(trc);
@@ -4562,16 +4562,16 @@ Bool Imager::getMapExtent(const MeasurementSet &ms, const String &referenceFrame
         calc.setFrame(referenceFrame);
         //cout << "set reference frame to " << referenceFrame << endl;
         MDirection::Types refType = MDirection::J2000; // any non planet value
-        Bool status = false;
+        bool status = false;
         //cout << "movingSource = " << movingSource << endl;
         //cout << "getType" << endl;
         status = MDirection::getType(refType, movingSource);
         //cout << "refType string = " << MDirection::showType(refType) << endl;
         //cout << "status = " << status << endl;
-        Bool doMovingSourceCorrection = (status == true &&
+        bool doMovingSourceCorrection = (status == true &&
                 MDirection::N_Types < refType &&
                 refType < MDirection::N_Planets);
-        Bool isOffsetColumn = (casacore::StringContains(pointingColumn, "OFFSET")
+        bool isOffsetColumn = (casacore::StringContains(pointingColumn, "OFFSET")
                 || casacore::StringContains(pointingColumn, "Offset")
                 || casacore::StringContains(pointingColumn, "offset"));
         if (doMovingSourceCorrection) {
@@ -4583,10 +4583,10 @@ Bool Imager::getMapExtent(const MeasurementSet &ms, const String &referenceFrame
         calc.setDirectionListMatrixShape(PointingDirectionCalculator::COLUMN_MAJOR);
 
         //cout << "start getDirection" << endl;
-        Matrix<Double> directionList = calc.getDirection();
+        Matrix<double> directionList = calc.getDirection();
         //cout << "end getDirection shape " << directionList.shape() << endl;
-        Vector<Double> longitude = directionList.column(0);
-        Vector<Double> latitude = directionList.column(1);
+        Vector<double> longitude = directionList.column(0);
+        Vector<double> latitude = directionList.column(1);
         //cout << "longitude.nelements() = " << longitude.nelements() << endl;
         //cout << "latitude.nelements() = " << latitude.nelements() << endl;
 
@@ -4595,8 +4595,8 @@ Bool Imager::getMapExtent(const MeasurementSet &ms, const String &referenceFrame
         // In this case, mean of longitude should be around 0 (+-pi) or pi (0,2pi)
         // and stddev of longitude array be around pi.
         //cout << "diagnose longitude distribution" << endl;
-        Double longitudeMean = mean(longitude);
-        Double longitudeStddev = stddev(longitude);
+        double longitudeMean = mean(longitude);
+        double longitudeStddev = stddev(longitude);
         //cout << "mean " << longitudeMean << " stddev " << longitudeStddev << endl;
         if (longitudeStddev > 2.0 / 3.0 * M_PI) {
             // likely to be the case
@@ -4630,7 +4630,7 @@ Bool Imager::getMapExtent(const MeasurementSet &ms, const String &referenceFrame
         //cout << "result: extent " << extent << endl;
 
         // declination correction factor
-        Double declinationCorrection = 0.0;
+        double declinationCorrection = 0.0;
         // center
         if (isOffsetColumn) {
             center = 0.0;
@@ -4678,11 +4678,11 @@ Bool Imager::getMapExtent(const MeasurementSet &ms, const String &referenceFrame
     return true;
 }
 
-Bool Imager::pointingSampling(const String &referenceFrame,
+bool Imager::pointingSampling(const String &referenceFrame,
 			      const String &movingSource,
 			      const String &pointingColumn,
 			      const String &antenna,
-			      Quantum<Vector<Double>> &sampling,
+			      Quantum<Vector<double>> &sampling,
 			      Quantity &positionAngle) {
   try {
     SingleDishBeamUtil sdBeamU(*mssel_p, referenceFrame, movingSource,

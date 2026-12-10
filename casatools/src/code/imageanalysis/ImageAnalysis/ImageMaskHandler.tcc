@@ -131,8 +131,8 @@ template <class T> template<class U> void ImageMaskHandler<T>::copy(
         casacore::LogIO log;
         ImageMaskAttacher::makeMask(*_image, maskname, false, true, log, false);
     }
-    casacore::Lattice<casacore::Bool>& pixelMask = _image->pixelMask();
-    casacore::LatticeIterator<casacore::Bool> iter(pixelMask, stepper);
+    casacore::Lattice<bool>& pixelMask = _image->pixelMask();
+    casacore::LatticeIterator<bool> iter(pixelMask, stepper);
     casacore::RO_MaskedLatticeIterator<U> miter(mask, stepper);
     for (iter.reset(); ! iter.atEnd(); ++iter, ++miter) {
         auto mymask = miter.getMask();
@@ -142,7 +142,7 @@ template <class T> template<class U> void ImageMaskHandler<T>::copy(
 
 template <class T> void ImageMaskHandler<T>::calcmask(
 	const casacore::String& mask, casacore::Record& regions,
-	const casacore::String& maskName, const casacore::Bool makeDefault
+	const casacore::String& maskName, const bool makeDefault
 ) {
 	ThrowIf(mask.empty(), "You must specify an expression");
 	ThrowIf (
@@ -165,7 +165,7 @@ template <class T> void ImageMaskHandler<T>::calcmask(
 
 template<class T> void ImageMaskHandler<T>::_calcmask(
     const casacore::LatticeExprNode& node,
-    const casacore::String& maskName, const casacore::Bool makeDefault
+    const casacore::String& maskName, const bool makeDefault
 ) {
 	// Get the shape of the expression and check it matches that
 	// of the output image.  We don't check that the Coordinates
@@ -203,11 +203,11 @@ template<class T> void ImageMaskHandler<T>::_calcmask(
 		);
 		casacore::LCRegion& mask = iR.asMask();
 		if (node.isScalar()) {
-			casacore::Bool value = node.getBool();
+			bool value = node.getBool();
 			mask.set(value);
 		}
 		else {
-			mask.copyData(casacore::LatticeExpr<casacore::Bool> (node));
+			mask.copyData(casacore::LatticeExpr<bool> (node));
 		}
 	}
 	else {
@@ -217,11 +217,11 @@ template<class T> void ImageMaskHandler<T>::_calcmask(
 		);
 		casacore::LCRegion& mask2 = iR.asMask();
 		if (node.isScalar()) {
-			casacore::Bool value = node.getBool();
+			bool value = node.getBool();
 			mask2.set(value);
 		}
 		else {
-			mask2.copyData(casacore::LatticeExpr<casacore::Bool> (node));
+			mask2.copyData(casacore::LatticeExpr<bool> (node));
 		}
 	}
 	if (makeDefault) {
@@ -234,15 +234,15 @@ template<class T> void ImageMaskHandler<T>::_makeRegionBlock(
     const casacore::Record& Regions
 ) {
     auto n = regions.size();
-    for (casacore::uInt j=0; j<n; ++j) {
+    for (unsigned int j=0; j<n; ++j) {
         delete regions[j];
     }
     regions.resize(0, true, true);
-    casacore::uInt nreg = Regions.nfields();
+    unsigned int nreg = Regions.nfields();
     if (nreg > 0) {
         regions.resize(nreg);
         regions.set(static_cast<casacore::ImageRegion*> (0));
-        for (casacore::uInt i=0; i<nreg; ++i) {
+        for (unsigned int i=0; i<nreg; ++i) {
             regions[i] = casacore::ImageRegion::fromRecord(Regions.asRecord(i), "");
         }
     }

@@ -107,7 +107,7 @@ namespace casa{
       // If the pointing or the max. CF size changed, recompute the phase gradient.
       //
       LogIO log_l(LogOrigin("PhaseGrad","computeAntennaPointingGrad"));
-      Bool needsCFShape_l = (needsNewPhaseGrad(vb, row));
+      bool needsCFShape_l = (needsNewPhaseGrad(vb, row));
       if (needsCFShape_l || needsNewFieldPG_p || needsNewPOPG_p )
 	{
 	  Vector<Vector<double> > pointingOffset;
@@ -190,7 +190,7 @@ namespace casa{
 		  for(int iy=0;iy<ny;iy++)
 		    {
 		      grad = (iy-convOrigin[1])*cached_FieldOffset_p[row](1);
-		      Double sy,cy;
+		      double sy,cy;
 		      SINCOS(grad,sy,cy);
 		      phy = Complex(cy,sy);
 		      field_phaseGrad_p(ix,iy)=phx*phy;

@@ -38,7 +38,7 @@ CasaImageBeamSet::CasaImageBeamSet(const GaussianBeam& beam)
 	: ImageBeamSet(beam) {}
 
 CasaImageBeamSet::CasaImageBeamSet(
-	uInt nchan, uInt nstokes, const GaussianBeam& beam
+	unsigned int nchan, unsigned int nstokes, const GaussianBeam& beam
 ) : ImageBeamSet(nchan, nstokes, beam) {}
 
 CasaImageBeamSet::CasaImageBeamSet(const CasaImageBeamSet& other)
@@ -72,7 +72,7 @@ GaussianBeam CasaImageBeamSet::getCommonBeam() const {
 		return beams(IPosition(2, 0));
 	}
 	BeamIter end = beams.end();
-	Bool largestBeamWorks = true;
+	bool largestBeamWorks = true;
 	GaussianBeam junk;
 	GaussianBeam problemBeam;
 	GaussianBeam maxBeam = getMaxAreaBeam();
@@ -106,10 +106,10 @@ GaussianBeam CasaImageBeamSet::getCommonBeam() const {
 	// along the x axis. Ellipse A is _maxBeam, ellipse B is problemBeam,
 	// ellipse C is our wanted ellipse
 
-	Double tB1 = problemBeam.getPA("rad", true) - maxBeam.getPA("rad", true);
+	double tB1 = problemBeam.getPA("rad", true) - maxBeam.getPA("rad", true);
 
 	if (abs(tB1) == M_PI / 2) {
-		Bool maxHasMajor = maxBeam.getMajor("arcsec")
+		bool maxHasMajor = maxBeam.getMajor("arcsec")
 				>= problemBeam.getMajor("arcsec");
 		// handle the situation of right angles explicitly because things blow up otherwise
 		Quantity major =
@@ -121,40 +121,40 @@ GaussianBeam CasaImageBeamSet::getCommonBeam() const {
 		return GaussianBeam(major, minor, pa);
 	}
 
-	Double aA1 = maxBeam.getMajor("arcsec");
-	Double bA1 = maxBeam.getMinor("arcsec");
-	Double aB1 = problemBeam.getMajor("arcsec");
-	Double bB1 = problemBeam.getMinor("arcsec");
+	double aA1 = maxBeam.getMajor("arcsec");
+	double bA1 = maxBeam.getMinor("arcsec");
+	double aB1 = problemBeam.getMajor("arcsec");
+	double bB1 = problemBeam.getMinor("arcsec");
 
 	// transformation 2: Squeeze along the x axis and stretch along y axis so
 	// ellipse A becomes a circle, preserving its area
-	Double aA2 = sqrt(aA1 * bA1);
-	Double bA2 = aA2;
-	Double p = aA2 / aA1;
-	Double q = bA2 / bA1;
+	double aA2 = sqrt(aA1 * bA1);
+	double bA2 = aA2;
+	double p = aA2 / aA1;
+	double q = bA2 / bA1;
 
 	// ellipse B's parameters after transformation 2
-	Double aB2, bB2, tB2;
+	double aB2, bB2, tB2;
 
 	_transformEllipseByScaling(aB2, bB2, tB2, aB1, bB1, tB1, p, q);
 
 	// Now the enclosing transformed ellipse, C, has semi-major axis equal to aB2,
 	// minor axis is aA2 == bA2, and the pa is tB2
-	Double aC2 = aB2;
-	Double bC2 = aA2;
-	Double tC2 = tB2;
+	double aC2 = aB2;
+	double bC2 = aA2;
+	double tC2 = tB2;
 
 	// Now reverse the transformations, first transforming ellipse C by shrinking the coordinate
 	// system of transformation 2 yaxis and expanding its xaxis to return to transformation 1.
 
-	Double aC1, bC1, tC1;
+	double aC1, bC1, tC1;
 	_transformEllipseByScaling(aC1, bC1, tC1, aC2, bC2, tC2, 1 / p, 1 / q);
 
 	// now rotate by _maxBeam.getPA() to get the untransformed enclosing ellipse
 
-	Double aC = aC1;
-	Double bC = bC1;
-	Double tC = tC1 + maxBeam.getPA("rad", true);
+	double aC = aC1;
+	double bC = bC1;
+	double tC = tC1 + maxBeam.getPA("rad", true);
 
 	// confirm that we can indeed convolve both beams with the enclosing ellipse
 	GaussianBeam newMaxBeam = GaussianBeam(Quantity(aC, "arcsec"),
@@ -165,9 +165,9 @@ GaussianBeam CasaImageBeamSet::getCommonBeam() const {
 	// the handler, which terminates the run rather than recovering.  A
 	// bounded number of retries is also enough: a genuine containment
 	// failure is fixed by a percent or two, not by unbounded growth.
-	Bool ok = false;
-	Int nretry = 0;
-	Bool gaveUp = False;
+	bool ok = false;
+	int nretry = 0;
+	bool gaveUp = false;
 	while (!ok) {
 		try {
 			if (GaussianDeconvolver::deconvolve(junk, newMaxBeam, maxBeam)) {
@@ -181,8 +181,8 @@ GaussianBeam CasaImageBeamSet::getCommonBeam() const {
 		catch (const AipsError& x) {
 			// deconvolution issues, increase the enclosing beam size slightly
 			if (nretry >= 1000) {
-				gaveUp = True;
-				ok = True;
+				gaveUp = true;
+				ok = true;
 				break;
 			}
 			++nretry;
@@ -191,8 +191,8 @@ GaussianBeam CasaImageBeamSet::getCommonBeam() const {
 			// aC/bC are finite here, so this construction cannot throw; the
 			// check keeps that true if a future change alters the arithmetic
 			if (!(aC > 0.0) || !(bC > 0.0)) {
-				gaveUp = True;
-				ok = True;
+				gaveUp = true;
+				ok = true;
 				break;
 			}
 			newMaxBeam = GaussianBeam(Quantity(aC, "arcsec"),
@@ -221,31 +221,31 @@ GaussianBeam CasaImageBeamSet::getCommonBeam() const {
 }
 
 void CasaImageBeamSet::_transformEllipseByScaling(
-	Double& transformedMajor,
-	Double& transformedMinor, Double& transformedPA, Double major,
-	Double minor, Double pa, Double xScaleFactor, Double yScaleFactor
+	double& transformedMajor,
+	double& transformedMinor, double& transformedPA, double major,
+	double minor, double pa, double xScaleFactor, double yScaleFactor
 ) {
-	Double mycos = cos(pa);
-	Double mysin = sin(pa);
-	Double cos2 = mycos * mycos;
-	Double sin2 = mysin * mysin;
-	Double major2 = major * major;
-	Double minor2 = minor * minor;
-	Double a = cos2 / (major2) + sin2 / (minor2);
-	Double b = -2 * mycos * mysin * (1 / (major2) - 1 / (minor2));
-	Double c = sin2 / (major2) + cos2 / (minor2);
+	double mycos = cos(pa);
+	double mysin = sin(pa);
+	double cos2 = mycos * mycos;
+	double sin2 = mysin * mysin;
+	double major2 = major * major;
+	double minor2 = minor * minor;
+	double a = cos2 / (major2) + sin2 / (minor2);
+	double b = -2 * mycos * mysin * (1 / (major2) - 1 / (minor2));
+	double c = sin2 / (major2) + cos2 / (minor2);
 
-	Double xs = xScaleFactor * xScaleFactor;
-	Double ys = yScaleFactor * yScaleFactor;
+	double xs = xScaleFactor * xScaleFactor;
+	double ys = yScaleFactor * yScaleFactor;
 
-	Double r = a / xs;
-	Double s = b * b / (4 * xs * ys);
-	Double t = c / ys;
+	double r = a / xs;
+	double s = b * b / (4 * xs * ys);
+	double t = c / ys;
 
-	Double u = r - t;
-	Double u2 = u * u;
+	double u = r - t;
+	double u2 = u * u;
 
-	Double f1 = u2 + 4 * s;
+	double f1 = u2 + 4 * s;
 	// CAS-14719 : u == 0 means the scaled ellipse is circular, i.e. the two
 	// scaled diagonal terms r and t are equal.  That is a perfectly ordinary
 	// geometry, but j1/j2 below divide by 2*j1-1 = |u|/sqrt(f1), which is then
@@ -258,21 +258,21 @@ void CasaImageBeamSet::_transformEllipseByScaling(
 	// (r+t)/2 +- sqrt(s), and j1, j2 tend to 1/2.  The threshold is a
 	// relative one because r and t are of order 1/a^2; it sits far below any
 	// resolvable difference in the beams, where 2*j1-1 is 1e-8 or larger.
-	Double j1 = 0.5, j2 = 0.5;
-	Double k1, k2;
-	Bool degenerate = !(f1 > 0.0) || (abs(u) < 1e-14 * (abs(r) + abs(t)));
+	double j1 = 0.5, j2 = 0.5;
+	double k1, k2;
+	bool degenerate = !(f1 > 0.0) || (abs(u) < 1e-14 * (abs(r) + abs(t)));
 	if (degenerate) {
 		k1 = 0.5 * (r + t) + sqrt(s);
 		k2 = 0.5 * (r + t) - sqrt(s);
 	}
 	else {
-		Double f2 = sqrt(f1) * abs(u);
+		double f2 = sqrt(f1) * abs(u);
 
 		j1 = (f2 + f1) / f1 / 2;
 		j2 = (-f2 + f1) / f1 / 2;
 
-		Double denom1 = 2 * j1 - 1;
-		Double denom2 = 2 * j2 - 1;
+		double denom1 = 2 * j1 - 1;
+		double denom2 = 2 * j2 - 1;
 		if (denom1 == 0.0 || denom2 == 0.0) {
 			k1 = 0.5 * (r + t) + sqrt(s);
 			k2 = 0.5 * (r + t) - sqrt(s);
@@ -287,7 +287,7 @@ void CasaImageBeamSet::_transformEllipseByScaling(
 		// Zero or negative area, so not an ellipse at all.  Fall back to the
 		// unrotated circle that matches r, so the caller still gets a valid
 		// beam.  Only reachable if the input ellipse was already degenerate.
-		Double kc = 0.5 * (r + t);
+		double kc = 0.5 * (r + t);
 		if (!(kc > 0.0)) {
 			kc = 1.0 / (major * minor);
 		}
@@ -295,8 +295,8 @@ void CasaImageBeamSet::_transformEllipseByScaling(
 		j1 = j2 = 1.0;
 	}
 
-	Double c1 = sqrt(1 / k1);
-	Double c2 = sqrt(1 / k2);
+	double c1 = sqrt(1 / k1);
+	double c2 = sqrt(1 / k2);
 
 	if (c1 == c2) {
 		// The transformed ellipse is a circle.  Note that the semi-axis is

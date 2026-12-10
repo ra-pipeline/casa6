@@ -156,7 +156,7 @@ public:
     // Constructor
     SingleDishSkyCal(VisSet& vs);
     SingleDishSkyCal(const MSMetaInfoForCal& msmc);  // preferred ctor
-    SingleDishSkyCal(const casacore::Int& nAnt);
+    SingleDishSkyCal(const int& nAnt);
 
     // Destructor
     virtual ~SingleDishSkyCal();
@@ -185,15 +185,15 @@ public:
 
     // Number of pars per ant/bln
     //  virtual casacore::Int nPar() { return nCorr_[currSpw()]; }
-    virtual casacore::Int nPar() { return 2; }
+    virtual int nPar() { return 2; }
 
     // Total number of (complex) parameters per solve
     //  (specialize to jive with ant- or bln-basedness, etc.)
-    virtual casacore::Int nTotalPar() { return nPar(); }
+    virtual int nTotalPar() { return nPar(); }
 
     // Does normalization by MODEL_DATA commute with this VisCal?
     //   (if so, permits pre-solve time-averaging)
-    virtual casacore::Bool normalizable() { return false; }
+    virtual bool normalizable() { return false; }
 
     // Hazard a guess at the parameters (solveCPar) given the data
     virtual void guessPar(VisBuffer& vb);
@@ -203,7 +203,7 @@ public:
     virtual void differentiate(VisBuffer& vb,
                      casacore::Cube<casacore::Complex>& V,
                      casacore::Array<casacore::Complex>& dV,
-                     casacore::Matrix<casacore::Bool>& Vflg);
+                     casacore::Matrix<bool>& Vflg);
 
     // Differentiate VB model w.r.t. Source parameters
     virtual void diffSrc(VisBuffer& vb,
@@ -214,31 +214,31 @@ public:
 
     // Accumulate another VisCal onto this one
     virtual void accumulate(SolvableVisCal* incr,
-              const casacore::Vector<casacore::Int>& fields);
+              const casacore::Vector<int>& fields);
 
     // Determine and apply flux density scaling
     virtual void fluxscale(const casacore::String& outfile,
-        const casacore::Vector<casacore::Int>& refFieldIn,
-        const casacore::Vector<casacore::Int>& tranFieldIn,
-        const casacore::Vector<casacore::Int>& inRefSpwMap,
+        const casacore::Vector<int>& refFieldIn,
+        const casacore::Vector<int>& tranFieldIn,
+        const casacore::Vector<int>& inRefSpwMap,
         const casacore::Vector<casacore::String>& fldNames,
-        const casacore::Float& inGainThres,
+        const float& inGainThres,
         const casacore::String& antSel,
         const casacore::String& timerangeSel,
         const casacore::String& scanSel,
         fluxScaleStruct& oFluxScaleStruct,
         const casacore::String& oListFile,
-        const casacore::Bool& incremental,
-        const casacore::Int& fitorder,
-        const casacore::Bool& display);
+        const bool& incremental,
+        const int& fitorder,
+        const bool& display);
 
     // Use generic data gathering mechanism for solve
-    virtual casacore::Bool useGenericGatherForSolve() { return false; }
+    virtual bool useGenericGatherForSolve() { return false; }
 
     // Report state:
-    virtual void listCal(const casacore::Vector<casacore::Int> ufldids, const casacore::Vector<casacore::Int> uantids,
-               const casacore::Matrix<casacore::Int> uchanids,  //const casacore::Int& spw, const casacore::Int& chan,
-               const casacore::String& listfile="",const casacore::Int& pagerows=50);
+    virtual void listCal(const casacore::Vector<int> ufldids, const casacore::Vector<int> uantids,
+               const casacore::Matrix<int> uchanids,  //const casacore::Int& spw, const casacore::Int& chan,
+               const casacore::String& listfile="",const int& pagerows=50);
 
 
     // Local setApply
@@ -246,7 +246,7 @@ public:
     virtual void setApply(const casacore::Record& apply);
 
     // In general, we are freq-dep
-    virtual casacore::Bool freqDepPar() { return true; }
+    virtual bool freqDepPar() { return true; }
 
     // New CalTable handling
     virtual void keepNCT();
@@ -259,15 +259,15 @@ protected:
 
     // The number of sets of parameters under consideration
     // This states size of third axis of SolveAllRPar
-    virtual casacore::Int& nElem() { return nAnt(); }
+    virtual int& nElem() { return nAnt(); }
 
     // Number of Calibration matrices on ant/bln axis
-    virtual casacore::Int nCalMat() { return nAnt(); }
+    virtual int nCalMat() { return nAnt(); }
 
     // Are the parameters the matrix elements?
     //   (or is a non-trivial calculation required?)
     //    (Must be implemented in specializations!)
-    virtual casacore::Bool trivialMuellerElem() { return false; }
+    virtual bool trivialMuellerElem() { return false; }
 
     // Initialize solve parameters (shape)
     virtual void initSolvePar();
@@ -279,7 +279,7 @@ protected:
     virtual void syncMeta2(const vi::VisBuffer2& vb);
 
     // Sync matrices generically for current meta data
-    virtual void syncCalMat(const casacore::Bool& doInv=false);
+    virtual void syncCalMat(const bool& doInv=false);
 
     // Synchronize the differentiated calibration
     virtual void syncDiffMat();
@@ -292,16 +292,16 @@ protected:
     void calcWtScale();
 
     // Normalize a (complex) solution array (generic)
-    virtual casacore::Float calcPowerNorm(casacore::Array<casacore::Float>& amp, const casacore::Array<casacore::Bool>& ok);
+    virtual float calcPowerNorm(casacore::Array<float>& amp, const casacore::Array<bool>& ok);
 
     // Invalidate cal matrices generically
     virtual void invalidateCalMat() {}
 
     // Row-by-row apply to a casacore::Cube<casacore::Complex> (generic)
-    virtual void applyCal(VisBuffer& vb, casacore::Cube<casacore::Complex>& Vout,casacore::Bool trial=false);
+    virtual void applyCal(VisBuffer& vb, casacore::Cube<casacore::Complex>& Vout,bool trial=false);
     virtual void applyCal2(vi::VisBuffer2& vb,
-                 casacore::Cube<casacore::Complex>& Vout,casacore::Cube<casacore::Float>& Wout,
-                 casacore::Bool trial=false);
+                 casacore::Cube<casacore::Complex>& Vout,casacore::Cube<float>& Wout,
+                 bool trial=false);
 
     // Fill calibration table by processing reference data found within user selection
     virtual void fillCalibrationTable(casacore::MeasurementSet const &reference_data);
@@ -314,38 +314,38 @@ protected:
 
     // Access to current calibration data
     inline casacore::Cube<casacore::Complex> &currentSky() { return (*currentSky_[currSpw()]); }
-    inline casacore::Cube<casacore::Bool> &currentSkyOK() { return (*currentSkyOK_[currSpw()]); }
+    inline casacore::Cube<bool> &currentSkyOK() { return (*currentSkyOK_[currSpw()]); }
     inline SkyCal<casacore::Complex, casacore::Complex> &engineC() { return (*engineC_[currSpw()]); }
-    inline SkyCal<casacore::Float, casacore::Float> &engineF() { return (*engineF_[currSpw()]); }
+    inline SkyCal<float, float> &engineF() { return (*engineF_[currSpw()]); }
 
     // Select reference data from user-selected data
     // Implementation is specific to each observing-mode
     virtual casacore::MeasurementSet selectReferenceData(casacore::MeasurementSet const &user_selection) = 0;
 
     // Current antenna
-    casacore::Int currAnt_;
-    casacore::Vector<casacore::Double> interval_;
+    int currAnt_;
+    casacore::Vector<double> interval_;
 
     // Single Dish Calibration algebra wrapper (per Spw)
     casacore::PtrBlock<SkyCal<casacore::Complex, casacore::Complex> *> engineC_;
-    casacore::PtrBlock<SkyCal<casacore::Float, casacore::Float> *> engineF_;
+    casacore::PtrBlock<SkyCal<float, float> *> engineF_;
 
     // Current Sky spectra
     casacore::PtrBlock<casacore::Cube<casacore::Complex> *> currentSky_; // [nSpw]([1,2],nChanMat,nAnt)
-    casacore::PtrBlock<casacore::Cube<casacore::Bool> *> currentSkyOK_;  // [nSpw]([1,2],nChanMat,nAnt)
+    casacore::PtrBlock<casacore::Cube<bool> *> currentSkyOK_;  // [nSpw]([1,2],nChanMat,nAnt)
 
 private:
     void initializeSky();
     void finalizeSky();
-    void updateWt2(casacore::Matrix<casacore::Float> &weight, const casacore::Int& antenna1);
+    void updateWt2(casacore::Matrix<float> &weight, const int& antenna1);
     void initializeCorr();
 
     // number of correlations per spw
-    casacore::Vector<casacore::Int> nCorr_;
+    casacore::Vector<int> nCorr_;
 
     // list of timestamps and intervals for each observation, spw, and antenna
     // as a nested map with key obsId (outermost), spwId, antennaId (innermost)
-    std::map<std::pair<casacore::Int, casacore::Int>, std::map<casacore::Int, casacore::Matrix<casacore::Double> > > wtScaleData_;
+    std::map<std::pair<int, int>, std::map<int, casacore::Matrix<double> > > wtScaleData_;
 };
 
 class SingleDishPositionSwitchCal : public SingleDishSkyCal 
@@ -355,7 +355,7 @@ public:
     // Constructor
     SingleDishPositionSwitchCal(VisSet& vs);
     SingleDishPositionSwitchCal(const MSMetaInfoForCal& msmc);  // preferred ctor
-    SingleDishPositionSwitchCal(const casacore::Int& nAnt);
+    SingleDishPositionSwitchCal(const int& nAnt);
 
     // Destructor
     virtual ~SingleDishPositionSwitchCal();
@@ -387,7 +387,7 @@ public:
     // Constructor
     SingleDishRasterCal(VisSet& vs);
     SingleDishRasterCal(const MSMetaInfoForCal& msmc);  // preferred ctor
-    SingleDishRasterCal(const casacore::Int& nAnt);
+    SingleDishRasterCal(const int& nAnt);
 
     // Destructor
     virtual ~SingleDishRasterCal();
@@ -404,8 +404,8 @@ public:
 
 private:
     // edge detection parameter for otfraster mode
-    casacore::Float fraction_;
-    casacore::Int numEdge_;
+    float fraction_;
+    int numEdge_;
 };
 
 class SingleDishOtfCal : public SingleDishSkyCal 
@@ -430,8 +430,8 @@ public:
 
 private:
     // Edge detection parameters for otf mode
-    casacore::Float fraction_;
-    casacore::Float pixel_scale_;
+    float fraction_;
+    float pixel_scale_;
 
     // casacore::MeasurementSet filtered with user-specified selection
     const casacore::MeasurementSet & msSel_ ;

@@ -59,10 +59,10 @@ class WriteMSAlgorithm : public Algorithm {
   //casacore::Int          msid;
   casacore::String       myName;
   casacore::String       msName;
-  casacore::Vector<casacore::uInt> rowids;
+  casacore::Vector<unsigned int> rowids;
   casacore::Complex   somenumber;
-  casacore::Int         status;
-  casacore::Int doneSig_p; // need a private variable for serial
+  int         status;
+  int doneSig_p; // need a private variable for serial
   // write the MSset
   void task();
 };

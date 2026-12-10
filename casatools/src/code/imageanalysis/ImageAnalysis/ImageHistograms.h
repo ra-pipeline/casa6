@@ -169,8 +169,8 @@ public:
 // the decision for core or disk is taken for you.
    ImageHistograms(const casacore::ImageInterface<T>& image, 
                    casacore::LogIO& os,
-                   casacore::Bool showProgress=true,
-                   casacore::Bool forceDisk=false);
+                   bool showProgress=true,
+                   bool forceDisk=false);
 
 // Constructor takes the image only. In the absence of a logger you get no messages.
 // This includes error messages and potential listing of statistics.
@@ -178,8 +178,8 @@ public:
 // You can force the storage image to be disk based, otherwise
 // the decision for core or disk is taken for you.
    ImageHistograms(const casacore::ImageInterface<T>& image, 
-                   casacore::Bool showProgress=true,
-                   casacore::Bool forceDisk=false);
+                   bool showProgress=true,
+                   bool forceDisk=false);
 
 // Copy constructor (copy semantics)
    ImageHistograms(const ImageHistograms<T> &other);
@@ -192,7 +192,7 @@ public:
 
 // Set a new image.  A return value of <src>false</src> indicates the 
 // image had an invalid type or that the internal status of the class is bad.
-   casacore::Bool setNewImage (const casacore::ImageInterface<T>& image);
+   bool setNewImage (const casacore::ImageInterface<T>& image);
 
 private:
    casacore::LogIO os_p;

@@ -52,7 +52,7 @@ UVContSubTVI::UVContSubTVI(	ViImplementation2 * inputVii,
 								FreqAxisTVI (inputVii)
 {
 	fitOrder_p = 0;
-	want_cont_p = False;
+	want_cont_p = false;
 	withDenoisingLib_p = true;
 	nThreads_p = 1;
 	niter_p = 1;
@@ -524,7 +524,7 @@ unordered_map<int, vector<int>> UVContSubTVI::makeLineFreeChannelSelMap(std::str
     const auto spwchan = mssel.getChanList(msVii);
     const auto nSelections = spwchan.shape()[0];
     unordered_map<int,vector<int>>  lineFreeChannelSelMap;
-    for (uInt selection_i=0; selection_i<nSelections; ++selection_i)
+    for (unsigned int selection_i=0; selection_i<nSelections; ++selection_i)
     {
         auto spw = spwchan(selection_i, 0);
         if (lineFreeChannelSelMap.find(spw) == lineFreeChannelSelMap.end())
@@ -585,11 +585,11 @@ void UVContSubTVI::populatePerFieldSpec(int fieldID,
             } else {
                 auto &mask = lineFreeChannelMaskMap[spw].lineFreeChannelMask;
                 mask = Vector<bool>(spwInp.second.size(), true);
-                for (uInt selChanIdx=0; selChanIdx<lineFreeChannelSelMap[spw].size();
+                for (unsigned int selChanIdx=0; selChanIdx<lineFreeChannelSelMap[spw].size();
                      ++selChanIdx)
                 {
                     const auto selChan = lineFreeChannelSelMap[spw][selChanIdx];
-                    mask(selChan) = False;
+                    mask(selChan) = false;
                 }
             }
 
@@ -674,7 +674,7 @@ void UVContSubTVI::initialize(const InFitSpecMap &fitspec)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void UVContSubTVI::floatData (Cube<Float> & vis) const
+void UVContSubTVI::floatData (Cube<float> & vis) const
 {
 	// Get input VisBuffer
 	VisBuffer2 *vb = getVii()->getVisBuffer();
@@ -715,8 +715,8 @@ void UVContSubTVI::visibilityObserved (Cube<Complex> & vis) const
     VisBuffer2 *vb = getVii()->getVisBuffer();
 
     // Get weightSpectrum from sigmaSpectrum
-    Cube<Float> weightSpFromSigmaSp;
-    weightSpFromSigmaSp.resize(vb->sigmaSpectrum().shape(),False);
+    Cube<float> weightSpFromSigmaSp;
+    weightSpFromSigmaSp.resize(vb->sigmaSpectrum().shape(),false);
     weightSpFromSigmaSp = vb->sigmaSpectrum(); // = Operator makes a copy
     arrayTransformInPlace (weightSpFromSigmaSp,sigmaToWeight);
 
@@ -773,7 +773,7 @@ void UVContSubTVI::result(Record &res) const
 //
 // -----------------------------------------------------------------------
 template<class T> void UVContSubTVI::transformDataCube(	const Cube<T> &inputVis,
-														const Cube<Float> &inputWeight,
+														const Cube<float> &inputWeight,
 														Cube<T> &outputVis) const
 {
     // Get input VisBuffer
@@ -792,7 +792,7 @@ template<class T> void UVContSubTVI::transformDataCube(	const Cube<T> &inputVis,
         }
     }
 
-    Int spwId = vb->spectralWindows()(0);
+    int spwId = vb->spectralWindows()(0);
 
     // Get input line-free channel mask and fitorder
     Vector<bool> *lineFreeChannelMask = nullptr;
@@ -812,14 +812,14 @@ template<class T> void UVContSubTVI::transformDataCube(	const Cube<T> &inputVis,
     }
 
     // Get polynomial model for this SPW (depends on number of channels and gridding)
-    const Vector<Double> &inputFrequencies = vb->getFrequencies(0);
+    const Vector<double> &inputFrequencies = vb->getFrequencies(0);
     // Could perhaps have a per field-spw pair map to avoid re-allocations - But can be big
     // (n_fields X n_spws X n_chans) for many fields, many SPWs MSs
     inputFrequencyMap_p[spwId].
         reset(new denoising::GslPolynomialModel<double>(inputFrequencies, fitOrder));
 
     // Reshape output data before passing it to the DataCubeHolder
-    outputVis.resize(getVisBuffer()->getShape(),False);
+    outputVis.resize(getVisBuffer()->getShape(),false);
 
     // Get input flag Cube
     const Cube<bool> &flagCube = vb->flagCube();
@@ -829,7 +829,7 @@ template<class T> void UVContSubTVI::transformDataCube(	const Cube<T> &inputVis,
     {
 #ifdef _OPENMP
 
-        uInt nCorrs = vb->getShape()(0);
+        unsigned int nCorrs = vb->getShape()(0);
         if (nCorrs < nThreads_p)
         {
             omp_set_num_threads(nCorrs);
@@ -840,7 +840,7 @@ template<class T> void UVContSubTVI::transformDataCube(	const Cube<T> &inputVis,
         }
 
 #pragma omp parallel for
-        for (uInt corrIdx=0; corrIdx < nCorrs; corrIdx++)
+        for (unsigned int corrIdx=0; corrIdx < nCorrs; corrIdx++)
         {
             transformDataCore(inputFrequencyMap_p[spwId].get(),lineFreeChannelMask,
                               inputVis,flagCube,inputWeight,outputVis,corrIdx);
@@ -852,8 +852,8 @@ template<class T> void UVContSubTVI::transformDataCube(	const Cube<T> &inputVis,
     else
     {
         auto scanID = vb->scan()[0];
-        uInt nCorrs = vb->getShape()(0);
-        for (uInt corrIdx=0; corrIdx < nCorrs; corrIdx++)
+        unsigned int nCorrs = vb->getShape()(0);
+        for (unsigned int corrIdx=0; corrIdx < nCorrs; corrIdx++)
         {
             Complex chisq =
                 transformDataCore(inputFrequencyMap_p[spwId].get(), lineFreeChannelMask,
@@ -866,19 +866,19 @@ template<class T> void UVContSubTVI::transformDataCube(	const Cube<T> &inputVis,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> Complex UVContSubTVI::transformDataCore(denoising::GslPolynomialModel<Double>* model,
+template<class T> Complex UVContSubTVI::transformDataCore(denoising::GslPolynomialModel<double>* model,
                                                           Vector<bool> *lineFreeChannelMask,
                                                           const Cube<T> &inputVis,
                                                           const Cube<bool> &inputFlags,
-                                                          const Cube<Float> &inputWeight,
+                                                          const Cube<float> &inputWeight,
                                                           Cube<T> &outputVis,
-                                                          Int parallelCorrAxis) const
+                                                          int parallelCorrAxis) const
 {
     // Gather input data
     DataCubeMap inputData;
     DataCubeHolder<T> inputVisCubeHolder(inputVis);
     DataCubeHolder<bool> inputFlagCubeHolder(inputFlags);
-    DataCubeHolder<Float> inputWeightsCubeHolder(inputWeight);
+    DataCubeHolder<float> inputWeightsCubeHolder(inputWeight);
     inputData.add(MS::DATA,inputVisCubeHolder);
     inputData.add(MS::FLAG,inputFlagCubeHolder);
     inputData.add(MS::WEIGHT_SPECTRUM,inputWeightsCubeHolder);
@@ -1006,7 +1006,7 @@ template<class T> void UVContSubTransformEngine<T>::transform(	)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> UVContSubKernel<T>::UVContSubKernel(	denoising::GslPolynomialModel<Double> *model,
+template<class T> UVContSubKernel<T>::UVContSubKernel(	denoising::GslPolynomialModel<double> *model,
 														Vector<bool> *lineFreeChannelMask)
 {
 	model_p = model;
@@ -1015,7 +1015,7 @@ template<class T> UVContSubKernel<T>::UVContSubKernel(	denoising::GslPolynomialM
 	frequencies_p.reference(model_p->getLinearComponentFloat());
 
 	lineFreeChannelMask_p = lineFreeChannelMask ? lineFreeChannelMask : nullptr;
-	debug_p = False;
+	debug_p = false;
 }
 
 // -----------------------------------------------------------------------
@@ -1037,8 +1037,8 @@ template<class T> void UVContSubKernel<T>::kernel(DataCubeMap *inputData,
 	size_t validPoints = nfalse(inputFlags);
 	if (validPoints > 0)
 	{
-		bool restoreDefaultPoly = False;
-		uInt tmpFitOrder = fitOrder_p;
+		bool restoreDefaultPoly = false;
+		unsigned int tmpFitOrder = fitOrder_p;
 
 		// Reduce fit order to match number of valid points
 		if (validPoints <= fitOrder_p)
@@ -1048,7 +1048,7 @@ template<class T> void UVContSubKernel<T>::kernel(DataCubeMap *inputData,
 		}
 
 		// Get weights
-		Vector<Float> &inputWeight = inputData->getVector<Float>(MS::WEIGHT_SPECTRUM);
+		Vector<float> &inputWeight = inputData->getVector<float>(MS::WEIGHT_SPECTRUM);
 
 		// Convert flags to mask
 		Vector<bool> mask = !inputFlags;
@@ -1076,7 +1076,7 @@ template<class T> void UVContSubKernel<T>::kernel(DataCubeMap *inputData,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> UVContSubtractionKernel<T>::UVContSubtractionKernel(	denoising::GslPolynomialModel<Double>* model,
+template<class T> UVContSubtractionKernel<T>::UVContSubtractionKernel(	denoising::GslPolynomialModel<double>* model,
 																		Vector<bool> *lineFreeChannelMask):
 																		UVContSubKernel<T>(model,lineFreeChannelMask)
 {
@@ -1089,7 +1089,7 @@ template<class T> UVContSubtractionKernel<T>::UVContSubtractionKernel(	denoising
 template<class T> void UVContSubtractionKernel<T>::changeFitOrder(size_t order)
 {
 	fitOrder_p = order;
-	Polynomial<AutoDiff<Float> > poly(order);
+	Polynomial<AutoDiff<float> > poly(order);
 	fitter_p.setFunction(poly); // poly It is cloned
 	fitter_p.asWeight(true);
 
@@ -1110,8 +1110,8 @@ template<class T> void UVContSubtractionKernel<T>::defaultKernel(	Vector<Complex
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> void UVContSubtractionKernel<T>::defaultKernel(	Vector<Float> &inputVector,
-																	Vector<Float> &outputVector)
+template<class T> void UVContSubtractionKernel<T>::defaultKernel(	Vector<float> &inputVector,
+																	Vector<float> &outputVector)
 {
 	outputVector = inputVector;
 	return;
@@ -1122,12 +1122,12 @@ template<class T> void UVContSubtractionKernel<T>::defaultKernel(	Vector<Float> 
 // -----------------------------------------------------------------------
 template<class T> Complex UVContSubtractionKernel<T>::kernelCore(	Vector<Complex> &inputVector,
 																Vector<bool> &inputFlags,
-																Vector<Float> &inputWeights,
+																Vector<float> &inputWeights,
 																Vector<Complex> &outputVector)
 {
 	// Fit for imaginary and real components separately
-	Vector<Float> realCoeff;
-	Vector<Float> imagCoeff;
+	Vector<float> realCoeff;
+	Vector<float> imagCoeff;
 	realCoeff = fitter_p.fit(frequencies_p, real(inputVector), inputWeights, &inputFlags);
         double realChisq = fitter_p.chiSquare();
 	imagCoeff = fitter_p.fit(frequencies_p, imag(inputVector), inputWeights, &inputFlags);
@@ -1136,10 +1136,10 @@ template<class T> Complex UVContSubtractionKernel<T>::kernelCore(	Vector<Complex
 	// Fill output data
 	outputVector = inputVector;
 	outputVector -= Complex(realCoeff(0),imagCoeff(0));
-	for (uInt order_idx = 1; order_idx <= fitOrder_p; order_idx++)
+	for (unsigned int order_idx = 1; order_idx <= fitOrder_p; order_idx++)
 	{
 		Complex coeff(realCoeff(order_idx),imagCoeff(order_idx));
-		for (uInt chan_idx=0; chan_idx < outputVector.size(); chan_idx++)
+		for (unsigned int chan_idx=0; chan_idx < outputVector.size(); chan_idx++)
 		{
 			outputVector(chan_idx) -= (freqPows_p(order_idx,chan_idx))*coeff;
 		}
@@ -1163,22 +1163,22 @@ template<class T> Complex UVContSubtractionKernel<T>::kernelCore(	Vector<Complex
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> Complex UVContSubtractionKernel<T>::kernelCore(	Vector<Float> &inputVector,
+template<class T> Complex UVContSubtractionKernel<T>::kernelCore(	Vector<float> &inputVector,
 																Vector<bool> &inputFlags,
-																Vector<Float> &inputWeights,
-																Vector<Float> &outputVector)
+																Vector<float> &inputWeights,
+																Vector<float> &outputVector)
 {
 	// Fit model
-	Vector<Float> coeff;
+	Vector<float> coeff;
 	coeff = fitter_p.fit(frequencies_p, inputVector, inputWeights, &inputFlags);
         const double chisq = fitter_p.chiSquare();
 
 	// Fill output data
 	outputVector = inputVector;
 	outputVector -= coeff(0);
-	for (uInt order_idx = 1; order_idx <= fitOrder_p; order_idx++)
+	for (unsigned int order_idx = 1; order_idx <= fitOrder_p; order_idx++)
 	{
-		for (uInt chan_idx=0; chan_idx < outputVector.size(); chan_idx++)
+		for (unsigned int chan_idx=0; chan_idx < outputVector.size(); chan_idx++)
 		{
 			outputVector(chan_idx) -= (freqPows_p(order_idx,chan_idx))*coeff(order_idx);
 		}
@@ -1206,7 +1206,7 @@ template<class T> Complex UVContSubtractionKernel<T>::kernelCore(	Vector<Float> 
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> UVContEstimationKernel<T>::UVContEstimationKernel(	denoising::GslPolynomialModel<Double>* model,
+template<class T> UVContEstimationKernel<T>::UVContEstimationKernel(	denoising::GslPolynomialModel<double>* model,
 																		Vector<bool> *lineFreeChannelMask):
 																		UVContSubKernel<T>(model,lineFreeChannelMask)
 {
@@ -1219,7 +1219,7 @@ template<class T> UVContEstimationKernel<T>::UVContEstimationKernel(	denoising::
 template<class T> void UVContEstimationKernel<T>::changeFitOrder(size_t order)
 {
 	fitOrder_p = order;
-	Polynomial<AutoDiff<Float> > poly(order);
+	Polynomial<AutoDiff<float> > poly(order);
 	fitter_p.setFunction(poly); // poly It is cloned
 	fitter_p.asWeight(true);
 
@@ -1239,8 +1239,8 @@ template<class T> void UVContEstimationKernel<T>::defaultKernel(Vector<Complex> 
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> void UVContEstimationKernel<T>::defaultKernel(Vector<Float> &,
-																Vector<Float> &outputVector)
+template<class T> void UVContEstimationKernel<T>::defaultKernel(Vector<float> &,
+																Vector<float> &outputVector)
 {
 	outputVector = 0;
 	return;
@@ -1251,13 +1251,13 @@ template<class T> void UVContEstimationKernel<T>::defaultKernel(Vector<Float> &,
 // -----------------------------------------------------------------------
 template<class T> Complex UVContEstimationKernel<T>::kernelCore(Vector<Complex> &inputVector,
                                                                 Vector<bool> &inputFlags,
-                                                                Vector<Float> &inputWeights,
+                                                                Vector<float> &inputWeights,
                                                                 Vector<Complex> &outputVector
                                                                 )
 {
 	// Fit for imaginary and real components separately
-	Vector<Float> realCoeff;
-	Vector<Float> imagCoeff;
+	Vector<float> realCoeff;
+	Vector<float> imagCoeff;
 	realCoeff = fitter_p.fit(frequencies_p, real(inputVector), inputWeights, &inputFlags);
         double realChisq = fitter_p.chiSquare();
 
@@ -1266,10 +1266,10 @@ template<class T> Complex UVContEstimationKernel<T>::kernelCore(Vector<Complex> 
 
 	// Fill output data
 	outputVector = Complex(realCoeff(0),imagCoeff(0));
-	for (uInt order_idx = 1; order_idx <= fitOrder_p; order_idx++)
+	for (unsigned int order_idx = 1; order_idx <= fitOrder_p; order_idx++)
 	{
 		Complex coeff(realCoeff(order_idx),imagCoeff(order_idx));
-		for (uInt chan_idx=0; chan_idx < outputVector.size(); chan_idx++)
+		for (unsigned int chan_idx=0; chan_idx < outputVector.size(); chan_idx++)
 		{
 			outputVector(chan_idx) += (freqPows_p(order_idx,chan_idx))*coeff;
 		}
@@ -1281,21 +1281,21 @@ template<class T> Complex UVContEstimationKernel<T>::kernelCore(Vector<Complex> 
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> Complex UVContEstimationKernel<T>::kernelCore(	Vector<Float> &inputVector,
+template<class T> Complex UVContEstimationKernel<T>::kernelCore(	Vector<float> &inputVector,
 																Vector<bool> &inputFlags,
-																Vector<Float> &inputWeights,
-																Vector<Float> &outputVector)
+																Vector<float> &inputWeights,
+																Vector<float> &outputVector)
 {
 	// Fit model
-	Vector<Float> coeff;
+	Vector<float> coeff;
 	coeff = fitter_p.fit(frequencies_p, inputVector, inputWeights, &inputFlags);
 	double chisq = fitter_p.chiSquare();
 
 	// Fill output data
 	outputVector = coeff(0);
-	for (uInt order_idx = 1; order_idx <= fitOrder_p; order_idx++)
+	for (unsigned int order_idx = 1; order_idx <= fitOrder_p; order_idx++)
 	{
-		for (uInt chan_idx=0; chan_idx < outputVector.size(); chan_idx++)
+		for (unsigned int chan_idx=0; chan_idx < outputVector.size(); chan_idx++)
 		{
 			outputVector(chan_idx) += (freqPows_p(order_idx,chan_idx))*coeff(order_idx);
 		}
@@ -1311,7 +1311,7 @@ template<class T> Complex UVContEstimationKernel<T>::kernelCore(	Vector<Float> &
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> UVContSubtractionDenoisingKernel<T>::UVContSubtractionDenoisingKernel(denoising::GslPolynomialModel<Double>* model,
+template<class T> UVContSubtractionDenoisingKernel<T>::UVContSubtractionDenoisingKernel(denoising::GslPolynomialModel<double>* model,
 																						size_t nIter,
 																						Vector<bool> *lineFreeChannelMask):
 																						UVContSubKernel<T>(model,lineFreeChannelMask)
@@ -1346,7 +1346,7 @@ template<class T> void UVContSubtractionDenoisingKernel<T>::defaultKernel(	Vecto
 // -----------------------------------------------------------------------
 template<class T> Complex UVContSubtractionDenoisingKernel<T>::kernelCore(	Vector<T> &inputVector,
 																		Vector<bool> &inputFlags,
-																		Vector<Float> &inputWeights,
+																		Vector<float> &inputWeights,
 																		Vector<T> &outputVector)
 {	fitter_p.setWeightsAndFlags(inputWeights,inputFlags);
     vector<T> coeff;
@@ -1399,7 +1399,7 @@ template<class T> Complex UVContSubtractionDenoisingKernel<T>::kernelCore(	Vecto
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> UVContEstimationDenoisingKernel<T>::UVContEstimationDenoisingKernel(	denoising::GslPolynomialModel<Double>* model,
+template<class T> UVContEstimationDenoisingKernel<T>::UVContEstimationDenoisingKernel(	denoising::GslPolynomialModel<double>* model,
 																						size_t nIter,
 																						Vector<bool> *lineFreeChannelMask):
 																						UVContSubKernel<T>(model,lineFreeChannelMask)
@@ -1433,7 +1433,7 @@ template<class T> void UVContEstimationDenoisingKernel<T>::defaultKernel(	Vector
 // -----------------------------------------------------------------------
 template<class T> Complex UVContEstimationDenoisingKernel<T>::kernelCore(	Vector<T> &inputVector,
 																		Vector<bool> &inputFlags,
-																		Vector<Float> &inputWeights,
+																		Vector<float> &inputWeights,
 																		Vector<T> &outputVector)
 {
 	fitter_p.setWeightsAndFlags(inputWeights,inputFlags);

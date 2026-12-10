@@ -31,18 +31,18 @@ namespace LibAIR2 {
     casacore::MSSpectralWindow specTable(ms.spectralWindow());
 
     // Number of channels 
-    casacore::ScalarColumn<casacore::Int> nc
+    casacore::ScalarColumn<int> nc
       (specTable,
        casacore::MSSpectralWindow::columnName(casacore::MSSpectralWindow::NUM_CHAN));
 
     // Frequencies of the channels
-    casacore::ArrayColumn<casacore::Double>
+    casacore::ArrayColumn<double>
       chfreq(specTable,
 	     casacore::MSSpectralWindow::columnName(casacore::MSSpectralWindow::CHAN_FREQ));
 
     fres.resize(nc(spw));
-    casacore::Array<casacore::Double> freq;
-    chfreq.get(spw, freq, casacore::True);
+    casacore::Array<double> freq;
+    chfreq.get(spw, freq, true);
     
     for(size_t i=0; i< static_cast<size_t>(nc(spw)); ++i)
     {
@@ -57,8 +57,8 @@ namespace LibAIR2 {
 		const std::vector<size_t> &sortedI)
   {
     const casacore::MSMainColumns cols(ms);
-    const casacore::ScalarColumn<casacore::Int> &f= cols.fieldId();
-    const casacore::ScalarColumn<casacore::Double> &t= cols.time();
+    const casacore::ScalarColumn<int> &f= cols.fieldId();
+    const casacore::ScalarColumn<double> &t= cols.time();
 
     std::map<size_t, size_t> srcmap=getFieldSrcMap(ms);
 
@@ -166,7 +166,7 @@ namespace LibAIR2 {
 
     casacore::MSSourceColumns scols(srcTab);
     const casacore::ScalarColumn<casacore::String> &names (scols.name());
-    const casacore::ScalarColumn<casacore::Int> & ids (scols.sourceId());
+    const casacore::ScalarColumn<int> & ids (scols.sourceId());
     for(size_t i=0; i<nsource; ++i)
     {
       res.insert(field_t::value_type(ids(i), std::string(names(i))));
@@ -185,7 +185,7 @@ namespace LibAIR2 {
     field_t sources=getSourceNames(ms);
 
     casacore::MSFieldColumns fcols(fieldT);
-    const casacore::ScalarColumn<casacore::Int> &fieldsrc (fcols.sourceId());
+    const casacore::ScalarColumn<int> &fieldsrc (fcols.sourceId());
     for(size_t i=0; i<nfields; ++i)
     {
       try {
@@ -209,7 +209,7 @@ namespace LibAIR2 {
     const casacore::MSField & fieldT(ms.field());
     const size_t nfields=fieldT.nrow();
     casacore::MSFieldColumns fcols(fieldT);
-    const casacore::ScalarColumn<casacore::Int> &fieldsrc (fcols.sourceId());
+    const casacore::ScalarColumn<int> &fieldsrc (fcols.sourceId());
     for(size_t i=0; i<nfields; ++i)
     {
       res.insert(std::pair<size_t, size_t>(i, fieldsrc(i)));

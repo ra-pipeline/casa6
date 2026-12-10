@@ -42,7 +42,7 @@ public:
 
   casacore::MDirection::Types getDirectionFrame() const override;
 
-  casacore::Bool isFloatData() const override {
+  bool isFloatData() const override {
     return true;
   }
 
@@ -51,55 +51,55 @@ public:
   }
 
   // to get OBSERVATION table
-  casacore::Bool getObservationRow(sdfiller::ObservationRecord &record) override {
+  bool getObservationRow(sdfiller::ObservationRecord &record) override {
     POST_START;
-    casacore::Bool return_value = get_observation_row_(record);
+    bool return_value = get_observation_row_(record);
     POST_END;
     return return_value;
   }
 
   // to get ANTENNA table
-  casacore::Bool getAntennaRow(sdfiller::AntennaRecord &record) override {
+  bool getAntennaRow(sdfiller::AntennaRecord &record) override {
     POST_START;
-    casacore::Bool return_value = get_antenna_row_(record);
+    bool return_value = get_antenna_row_(record);
     POST_END;
     return return_value;
   }
 
   // to get PROCESSOR table
-  casacore::Bool getProcessorRow(sdfiller::ProcessorRecord &record) override {
+  bool getProcessorRow(sdfiller::ProcessorRecord &record) override {
     POST_START;
-    casacore::Bool return_value = get_processor_row_(record);
+    bool return_value = get_processor_row_(record);
     POST_END;
     return return_value;
   }
 
   // to get SOURCE table
-  casacore::Bool getSourceRow(sdfiller::SourceRecord &record) override {
+  bool getSourceRow(sdfiller::SourceRecord &record) override {
     POST_START;
-    casacore::Bool return_value = get_source_row_(record);
+    bool return_value = get_source_row_(record);
     POST_END;
     return return_value;
   }
 
   // to get FIELD table
-  casacore::Bool getFieldRow(sdfiller::FieldRecord &record) override {
+  bool getFieldRow(sdfiller::FieldRecord &record) override {
     POST_START;
-    casacore::Bool return_value = get_field_row_(record);
+    bool return_value = get_field_row_(record);
     POST_END;
     return return_value;
   }
 
   // to get SOURCE table
-  casacore::Bool getSpectralWindowRow(sdfiller::SpectralWindowRecord &record) override {
+  bool getSpectralWindowRow(sdfiller::SpectralWindowRecord &record) override {
     POST_START;
-    casacore::Bool return_value = get_spw_row_(record);
+    bool return_value = get_spw_row_(record);
     POST_END;
     return return_value;
   }
 
   // for DataAccumulator
-  casacore::Bool getData(size_t irow, sdfiller::DataRecord &record) override;
+  bool getData(size_t irow, sdfiller::DataRecord &record) override;
 
 protected:
   void initializeSpecific() override;
@@ -216,7 +216,7 @@ private:
   int beam_id_counter_;
   int source_spw_id_counter_;
   int spw_id_counter_;
-  casacore::Vector<casacore::Double> time_range_sec_;
+  casacore::Vector<double> time_range_sec_;
   int const len_obs_header_ = 15136;
   double getMJD(string const &time);
   double getIntMiddleTimeSec(sdfiller::NRODataScanData const &data);
@@ -225,9 +225,9 @@ private:
   void getFullTimeRange();
   double getMiddleOfTimeRangeSec();
 
-  casacore::Double const posx_ = -3.8710235e6;
-  casacore::Double const posy_ =  3.4281068e6;
-  casacore::Double const posz_ =  3.7240395e6;
+  double const posx_ = -3.8710235e6;
+  double const posy_ =  3.4281068e6;
+  double const posz_ =  3.7240395e6;
 
   double getRestFrequency(int const spwno);
   string convertVRefName(string const &vref0);
@@ -238,22 +238,22 @@ private:
   std::vector<double> getSpectrum(int const irow, sdfiller::NRODataScanData const &data);
 //  casacore::Int getPolNo(string const &rx);
 
-  std::function<casacore::Bool(sdfiller::AntennaRecord &)> get_antenna_row_;
-  std::function<casacore::Bool(sdfiller::FieldRecord &)> get_field_row_;
-  std::function<casacore::Bool(sdfiller::ObservationRecord &)> get_observation_row_;
-  std::function<casacore::Bool(sdfiller::ProcessorRecord &)> get_processor_row_;
-  std::function<casacore::Bool(sdfiller::SourceRecord &)> get_source_row_;
-  std::function<casacore::Bool(sdfiller::SpectralWindowRecord &)> get_spw_row_;
+  std::function<bool(sdfiller::AntennaRecord &)> get_antenna_row_;
+  std::function<bool(sdfiller::FieldRecord &)> get_field_row_;
+  std::function<bool(sdfiller::ObservationRecord &)> get_observation_row_;
+  std::function<bool(sdfiller::ProcessorRecord &)> get_processor_row_;
+  std::function<bool(sdfiller::SourceRecord &)> get_source_row_;
+  std::function<bool(sdfiller::SpectralWindowRecord &)> get_spw_row_;
 
-  casacore::Bool getAntennaRowImpl(sdfiller::AntennaRecord &record);
-  casacore::Bool getFieldRowImpl(sdfiller::FieldRecord &record);
-  casacore::Bool getObservationRowImpl(sdfiller::ObservationRecord &record);
-  casacore::Bool getProcessorRowImpl(sdfiller::ProcessorRecord &record);
-  casacore::Bool getSourceRowImpl(sdfiller::SourceRecord &record);
-  casacore::Bool getSpectralWindowRowImpl(sdfiller::SpectralWindowRecord &record);
+  bool getAntennaRowImpl(sdfiller::AntennaRecord &record);
+  bool getFieldRowImpl(sdfiller::FieldRecord &record);
+  bool getObservationRowImpl(sdfiller::ObservationRecord &record);
+  bool getProcessorRowImpl(sdfiller::ProcessorRecord &record);
+  bool getSourceRowImpl(sdfiller::SourceRecord &record);
+  bool getSpectralWindowRowImpl(sdfiller::SpectralWindowRecord &record);
 
   template<class _Record>
-  casacore::Bool noMoreRowImpl(_Record &) {
+  bool noMoreRowImpl(_Record &) {
     POST_START;POST_END;
     return false;
   }
@@ -306,10 +306,10 @@ private:
     casacore::String const nro_tablename = "NRO_ARRAY";
 
     casacore::TableDesc td(nro_tablename, casacore::TableDesc::Scratch);
-    td.addColumn(casacore::ScalarColumnDesc<casacore::Int>("ARRAY"));
-    td.addColumn(casacore::ScalarColumnDesc<casacore::Int>("BEAM"));
-    td.addColumn(casacore::ScalarColumnDesc<casacore::Int>("POLARIZATION"));
-    td.addColumn(casacore::ScalarColumnDesc<casacore::Int>("SPECTRAL_WINDOW"));
+    td.addColumn(casacore::ScalarColumnDesc<int>("ARRAY"));
+    td.addColumn(casacore::ScalarColumnDesc<int>("BEAM"));
+    td.addColumn(casacore::ScalarColumnDesc<int>("POLARIZATION"));
+    td.addColumn(casacore::ScalarColumnDesc<int>("SPECTRAL_WINDOW"));
     casacore::String tabname = table.tableName() + "/" + nro_tablename;
     casacore::SetupNewTable newtab(tabname, td, casacore::Table::Scratch);
     table.rwKeywordSet().defineTable(nro_tablename,

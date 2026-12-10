@@ -49,8 +49,8 @@ const String ComponentListImage::IMAGE_TYPE = "ComponentListImage";
 
 ComponentListImage::ComponentListImage(
     const ComponentList& compList, const CoordinateSystem& csys,
-    const IPosition& shape, const String& tableName, Bool doCache
-) : ImageInterface<Float>(RegionHandlerTable(getTable, this)),
+    const IPosition& shape, const String& tableName, bool doCache
+) : ImageInterface<float>(RegionHandlerTable(getTable, this)),
     _cl(compList.copy()), _modifiedCL(compList.copy()),
     _cache(doCache) {
     ThrowIf(tableName.empty(), "Table name cannot be empty");
@@ -63,8 +63,8 @@ ComponentListImage::ComponentListImage(
 
 ComponentListImage::ComponentListImage(
     const ComponentList& compList, const CoordinateSystem& csys,
-    const IPosition& shape, Bool doCache
-) : ImageInterface<Float>(), _cl(compList.copy()),
+    const IPosition& shape, bool doCache
+) : ImageInterface<float>(), _cl(compList.copy()),
     _modifiedCL(compList.copy()), _cache(doCache) {
     // resizing must precede setting of coordinate system
     _resize(shape);
@@ -73,8 +73,8 @@ ComponentListImage::ComponentListImage(
 }
 
 ComponentListImage::ComponentListImage(
-    const String& filename, Bool doCache, MaskSpecifier maskSpec
-) : ImageInterface<Float>(RegionHandlerTable(getTable, this)), _cl(filename, False, False),
+    const String& filename, bool doCache, MaskSpecifier maskSpec
+) : ImageInterface<float>(RegionHandlerTable(getTable, this)), _cl(filename, false, false),
     _modifiedCL(_cl.copy()),
     _cache(doCache) {
     _openLogTable();
@@ -83,7 +83,7 @@ ComponentListImage::ComponentListImage(
 }
 
 ComponentListImage::ComponentListImage(const ComponentListImage& image)
-: ImageInterface<Float>(image), _cl(image._cl),
+: ImageInterface<float>(image), _cl(image._cl),
   _modifiedCL(image._modifiedCL), _shape(image._shape),
   _latAxis(image._latAxis),
   _longAxis(image._longAxis), _freqAxis(image._freqAxis),
@@ -100,7 +100,7 @@ ComponentListImage::ComponentListImage(const ComponentListImage& image)
     }
     if (image._valueCache) {
         _valueCache.reset(
-            dynamic_cast<TempImage<Float>*>(image._valueCache->cloneII())
+            dynamic_cast<TempImage<float>*>(image._valueCache->cloneII())
         );
     }
 }
@@ -109,7 +109,7 @@ ComponentListImage::~ComponentListImage() {}
 
 ComponentListImage& ComponentListImage::operator=(const ComponentListImage& other) {
     if (this != &other) {
-        ImageInterface<Float>::operator= (other);
+        ImageInterface<float>::operator= (other);
         _cl = other._cl;
         _modifiedCL = other._modifiedCL;
         _shape = other._shape;
@@ -135,31 +135,31 @@ ComponentListImage& ComponentListImage::operator=(const ComponentListImage& othe
         _defaultFreq = other._defaultFreq;
         if (other._valueCache) {
             _valueCache.reset(
-                dynamic_cast<TempImage<Float>*>(other._valueCache->cloneII())
+                dynamic_cast<TempImage<float>*>(other._valueCache->cloneII())
             );
         }
     }
     return *this;
 }
-void ComponentListImage::apply(casacore::Float (*)(casacore::Float)) {
+void ComponentListImage::apply(float (*)(float)) {
     ThrowCc("There is no general way to run " + String(__func__) + " on a ComponentList");
 }
 
-void ComponentListImage::apply(casacore::Float (*)(const casacore::Float&)) {
+void ComponentListImage::apply(float (*)(const float&)) {
     ThrowCc("There is no general way to run " + String(__func__) + " on a ComponentList");
 }
 
 void ComponentListImage::apply(
-    const casacore::Functional<casacore::Float, casacore::Float>&
+    const casacore::Functional<float, float>&
 ) {
     ThrowCc("There is no general way to run " + String(__func__) + " on a ComponentList");
 }
 
-ImageInterface<Float>* ComponentListImage::cloneII() const {
+ImageInterface<float>* ComponentListImage::cloneII() const {
     return new ComponentListImage(*this);
 }
 
-void ComponentListImage::copyData (const casacore::Lattice<casacore::Float>&) {
+void ComponentListImage::copyData (const casacore::Lattice<float>&) {
     ThrowCc("There is no general way to run " + String(__func__) + " on a ComponentList");
 }
 
@@ -167,18 +167,18 @@ const ComponentList& ComponentListImage::componentList() const {
     return _cl;
 }
 
-Bool ComponentListImage::doGetMaskSlice(Array<Bool>& buffer, const Slicer& section) {
+bool ComponentListImage::doGetMaskSlice(Array<bool>& buffer, const Slicer& section) {
     if (_mask) {
         return _mask->doGetSlice(buffer, section);
     }
     else {
         // If no mask, base implementation returns a True mask.
-        return MaskedLattice<Float>::doGetMaskSlice (buffer, section);
+        return MaskedLattice<float>::doGetMaskSlice (buffer, section);
     }
 }
 
-Bool ComponentListImage::doGetSlice(
-    Array<Float>& buffer, const Slicer& section
+bool ComponentListImage::doGetSlice(
+    Array<float>& buffer, const Slicer& section
 ) {
     if (! *_computedPtSources) {
         _computePointSourcePixelValues();
@@ -186,17 +186,17 @@ Bool ComponentListImage::doGetSlice(
     const auto& chunkShape = section.length();
     if (_cache) {
         // if the values have already been computed and cached, just use them
-        Array<Bool> mask(chunkShape);
+        Array<bool> mask(chunkShape);
         _valueCache->getMaskSlice(mask, section);
         if (allTrue(mask)) {
             _valueCache->getSlice(buffer, section);
-            return True;
+            return true;
         }
     }
     auto secStart = section.start();
     const auto nDirs = chunkShape(_longAxis) * chunkShape(_latAxis);
     const auto nFreqs = _hasFreq ? chunkShape[_freqAxis] : 1;
-    Cube<Double> pixelVals(4, nDirs, nFreqs);
+    Cube<double> pixelVals(4, nDirs, nFreqs);
     if (_modifiedCL.nelements() == 0) {
         pixelVals = 0;
     }
@@ -235,14 +235,14 @@ Bool ComponentListImage::doGetSlice(
     );
     if (_cache) {
         _valueCache->putSlice(buffer, secStart);
-        Array<Bool> trueChunk(chunkShape, True);
+        Array<bool> trueChunk(chunkShape, true);
         _valueCache->pixelMask().putSlice(trueChunk, secStart);
     }
-    return True;
+    return true;
 }
 
 void ComponentListImage::doPutSlice (
-    const Array<Float>&, const IPosition&, const IPosition&
+    const Array<float>&, const IPosition&, const IPosition&
 ) {
     ThrowCc(
         "ComponentListImage::" + String(__func__)
@@ -250,7 +250,7 @@ void ComponentListImage::doPutSlice (
     );
 }
 
-Table& ComponentListImage::getTable (void* imagePtr, Bool writable) {
+Table& ComponentListImage::getTable (void* imagePtr, bool writable) {
     ComponentListImage* im = static_cast<ComponentListImage*>(imagePtr);
     if (writable) {
         im->_reopenRW();
@@ -262,28 +262,28 @@ const LatticeRegion* ComponentListImage::getRegionPtr() const {
     return _mask.get();
 }
 
-Bool ComponentListImage::hasPixelMask() const {
-    return Bool(_mask);
+bool ComponentListImage::hasPixelMask() const {
+    return bool(_mask);
 }
 
 String ComponentListImage::imageType() const {
     return (_cl.getTable().isNull() ? "Temporary " : "Persistent ") + IMAGE_TYPE;
 }
 
-Bool ComponentListImage::isMasked() const {
-    return Bool(_mask);
+bool ComponentListImage::isMasked() const {
+    return bool(_mask);
 }
 
-Bool ComponentListImage::isPaged() const {
+bool ComponentListImage::isPaged() const {
     return ! _cl.getTable().isNull();
 }
 
-Bool ComponentListImage::isPersistent() const {
+bool ComponentListImage::isPersistent() const {
     return ! _cl.getTable().isNull();
 }
 
-Bool ComponentListImage::isWritable() const {
-    return False;
+bool ComponentListImage::isWritable() const {
+    return false;
 }
 
 String ComponentListImage::name(bool stripPath) const {
@@ -313,7 +313,7 @@ LatticeBase* ComponentListImage::openCLImage(
     return new ComponentListImage(name);
 }
 
-const Lattice<Bool>& ComponentListImage::pixelMask() const {
+const Lattice<bool>& ComponentListImage::pixelMask() const {
     ThrowIf(
         ! _mask, "ComponentListImage::" + String(__func__)
         + " - no mask attached"
@@ -328,13 +328,13 @@ void ComponentListImage::registerOpenFunction() {
 }
 
 void ComponentListImage::removeRegion(
-    const String& name, RegionHandler::GroupType type, Bool throwIfUnknown
+    const String& name, RegionHandler::GroupType type, bool throwIfUnknown
 ) {
      // Remove the default mask if it is the region to be removed.
      if (name == getDefaultMask()) {
          setDefaultMask("");
      }
-     ImageInterface<Float>::removeRegion(name, type, throwIfUnknown);
+     ImageInterface<float>::removeRegion(name, type, throwIfUnknown);
 }
 
 void ComponentListImage::resize(const TiledShape& newShape) {
@@ -345,14 +345,14 @@ void ComponentListImage::resize(const TiledShape& newShape) {
     }
 }
 
-void ComponentListImage::set(const casacore::Float&) {
+void ComponentListImage::set(const float&) {
     ThrowCc(
         "There is no general way to run " + String(__func__)
         + " on a ComponentList"
     );
 }
 
-void ComponentListImage::setCache(casacore::Bool doCache) {
+void ComponentListImage::setCache(bool doCache) {
     if (doCache == _cache) {
         // already set to what is wanted
         return;
@@ -361,7 +361,7 @@ void ComponentListImage::setCache(casacore::Bool doCache) {
     _initCache();
 }
 
-Bool ComponentListImage::setCoordinateInfo (const CoordinateSystem& csys) {
+bool ComponentListImage::setCoordinateInfo (const CoordinateSystem& csys) {
     auto x = csys.nPixelAxes();
     ThrowIf(
         x != _shape.size(),
@@ -371,7 +371,7 @@ Bool ComponentListImage::setCoordinateInfo (const CoordinateSystem& csys) {
         ! csys.hasDirectionCoordinate(),
         "coordinate system must have a direction coordinate"
     );
-    auto polAxisNum = csys.polarizationAxisNumber(False);
+    auto polAxisNum = csys.polarizationAxisNumber(false);
     _hasStokes = polAxisNum > 0;
     ThrowIf(
         _hasStokes && _shape[polAxisNum] > 4,
@@ -396,7 +396,7 @@ Bool ComponentListImage::setCoordinateInfo (const CoordinateSystem& csys) {
         "Image is not writable, cannot save coordinate system"
     );
     ThrowIf(
-        ! ImageInterface<Float>::setCoordinateInfo(csys),
+        ! ImageInterface<float>::setCoordinateInfo(csys),
         "Could not set coordinate system"
     );
     if (! table.isNull()) {
@@ -412,20 +412,20 @@ Bool ComponentListImage::setCoordinateInfo (const CoordinateSystem& csys) {
         );
     }
     _cacheCoordinateInfo(csys);
-    return True;
+    return true;
 }
 
 void ComponentListImage::setDefaultMask(const String& regionName) {
     // Use the new region as the image's mask.
     _applyMask(regionName);
     // Store the new default name.
-    ImageInterface<Float>::setDefaultMask(regionName);
+    ImageInterface<float>::setDefaultMask(regionName);
 }
 
-Bool ComponentListImage::setImageInfo(const ImageInfo& info) {
+bool ComponentListImage::setImageInfo(const ImageInfo& info) {
     ThrowIf(info.hasBeam(), "A ComponentListImage may not have a beam(s)");
     // Set imageinfo in base class.
-    Bool ok = ImageInterface<Float>::setImageInfo(info);
+    bool ok = ImageInterface<float>::setImageInfo(info);
     auto& tab = _cl._getTable();
     if (ok && ! tab.isNull()) {
         // Make persistent in table keywords.
@@ -446,7 +446,7 @@ Bool ComponentListImage::setImageInfo(const ImageInfo& info) {
                 LogIO os;
                 os << LogIO::SEVERE << "Error saving ImageInfo in image " << name()
                    << "; " << error << LogIO::POST;
-                ok = False;
+                ok = false;
             }
         }
         else {
@@ -460,23 +460,23 @@ Bool ComponentListImage::setImageInfo(const ImageInfo& info) {
     return ok;
 }
 
-Bool ComponentListImage::setMiscInfo(const RecordInterface& newInfo) {
+bool ComponentListImage::setMiscInfo(const RecordInterface& newInfo) {
     setMiscInfoMember(newInfo);
     auto& tab = _cl._getTable();
     if (! tab.isNull()) {
         _reopenRW();
         if (! tab.isWritable()) {
-            return False;
+            return false;
         }
         if (tab.keywordSet().isDefined("miscinfo")) {
             tab.rwKeywordSet().removeField("miscinfo");
         }
         tab.rwKeywordSet().defineRecord("miscinfo", newInfo);
     }
-    return True;
+    return true;
 }
 
-Bool ComponentListImage::setUnits(const Unit& newUnits) {
+bool ComponentListImage::setUnits(const Unit& newUnits) {
     ThrowIf(
         newUnits.getName() != "Jy/pixel", "units must be Jy/pixel"
     );
@@ -485,14 +485,14 @@ Bool ComponentListImage::setUnits(const Unit& newUnits) {
         _reopenRW();
         auto& tab = _cl._getTable();
         if (! tab.isWritable()) {
-            return False;
+            return false;
         }
         if (tab.keywordSet().isDefined("units")) {
             tab.rwKeywordSet().removeField("units");
         }
         tab.rwKeywordSet().define("units", newUnits.getName());
     }
-    return True;
+    return true;
 }
 
 IPosition ComponentListImage::shape() const {
@@ -503,7 +503,7 @@ void ComponentListImage::useMask(MaskSpecifier spec) {
     _applyMaskSpecifier(spec);
 }
 
-void ComponentListImage::handleMath(const Lattice<Float>&, int) {
+void ComponentListImage::handleMath(const Lattice<float>&, int) {
     ThrowCc(
         "There is no general way to run " + String(__func__)
         + " on a ComponentList"
@@ -582,12 +582,12 @@ void ComponentListImage::_cacheCoordinateInfo(const CoordinateSystem& csys) {
         _defaultFreq = _cl.component(0).spectrum().refFrequency();
         _freqRef = _defaultFreq.getRef();
     }
-    _stokesAxis = csys.polarizationAxisNumber(False);
+    _stokesAxis = csys.polarizationAxisNumber(false);
     _hasStokes = _stokesAxis > 0;
     if (_hasStokes) {
         auto nstokes = _shape[_stokesAxis];
         _pixelToIQUV.resize(nstokes);
-        for (uInt s=0; s<nstokes; ++s) {
+        for (unsigned int s=0; s<nstokes; ++s) {
             auto mystokes = csys.stokesAtPixel(s);
             if (mystokes == "I") {
                 _pixelToIQUV[s] = 0;
@@ -625,19 +625,19 @@ void ComponentListImage::_computePointSourcePixelValues() {
     }
     _ptSourcePixelVals->clear();
     auto n = _cl.nelements();
-    std::set<uInt> pointSourceIdx;
-    for (uInt i=0; i<n; ++i) {
+    std::set<unsigned int> pointSourceIdx;
+    for (unsigned int i=0; i<n; ++i) {
         if (_cl.getShape(i)->type() == ComponentType::POINT) {
             pointSourceIdx.insert(i);
         }
     }
     if (pointSourceIdx.empty()) {
-        *_computedPtSources = True;
+        *_computedPtSources = true;
         return;
     }
-    std::vector<uInt> foundPtSourceIdx;
-    uInt nInside = 0;
-    uInt nOutside = 0;
+    std::vector<unsigned int> foundPtSourceIdx;
+    unsigned int nInside = 0;
+    unsigned int nOutside = 0;
     _findPointSoures(foundPtSourceIdx, nInside, nOutside, pointSourceIdx);
     LogIO log(LogOrigin(IMAGE_TYPE, __func__));
     auto npts = pointSourceIdx.size();
@@ -652,9 +652,9 @@ void ComponentListImage::_computePointSourcePixelValues() {
             << "those." << LogIO::POST;
     }
     if (! foundPtSourceIdx.empty()) {
-        _modifiedCL.remove(Vector<Int>(foundPtSourceIdx));
+        _modifiedCL.remove(Vector<int>(foundPtSourceIdx));
     }
-    *_computedPtSources = True;
+    *_computedPtSources = true;
 }
 
 void ComponentListImage::_deleteCache() {
@@ -664,47 +664,47 @@ void ComponentListImage::_deleteCache() {
         _valueCache->resize(TiledShape());
     }
     _ptSourcePixelVals->clear();
-    *_computedPtSources = False;
+    *_computedPtSources = false;
 }
 
 void ComponentListImage::_fillBuffer(
-    Array<Float>& buffer, const IPosition& chunkShape,
-    const IPosition& secStart, uInt nFreqs,
-    const Cube<Double>& pixelVals
+    Array<float>& buffer, const IPosition& chunkShape,
+    const IPosition& secStart, unsigned int nFreqs,
+    const Cube<double>& pixelVals
 ) const {
     if (buffer.size() != chunkShape) {
-        buffer.resize(chunkShape, False);
+        buffer.resize(chunkShape, false);
     }
     const auto lookForPtSources = ! _ptSourcePixelVals->empty();
     const auto nLong = chunkShape[_longAxis];
     const auto nLat = chunkShape[_latAxis];
     const auto nStokes = _hasStokes ? chunkShape[_stokesAxis] : 1;
-    const uInt ilatStart = secStart[_latAxis];
-    const uInt startLong = secStart[_longAxis];
-    const uInt startFreq =  _hasFreq ? secStart[_freqAxis] : 0;
-    const uInt startPol = _hasStokes ? secStart[_stokesAxis] : 0;
-    const uInt ndim = chunkShape.size();
+    const unsigned int ilatStart = secStart[_latAxis];
+    const unsigned int startLong = secStart[_longAxis];
+    const unsigned int startFreq =  _hasFreq ? secStart[_freqAxis] : 0;
+    const unsigned int startPol = _hasStokes ? secStart[_stokesAxis] : 0;
+    const unsigned int ndim = chunkShape.size();
 #ifdef _OPENMP
 #pragma omp parallel for collapse(4)
 #endif
-    for(uInt blat=0; blat<nLat; ++blat) {
-        for(uInt blong=0; blong<nLong; ++blong) {
-            for (uInt bfreq=0; bfreq<nFreqs; ++bfreq) {
-                for (uInt bpol=0; bpol<nStokes; ++bpol) {
-                    uInt ilat = ilatStart + blat;
+    for(unsigned int blat=0; blat<nLat; ++blat) {
+        for(unsigned int blong=0; blong<nLong; ++blong) {
+            for (unsigned int bfreq=0; bfreq<nFreqs; ++bfreq) {
+                for (unsigned int bpol=0; bpol<nStokes; ++bpol) {
+                    unsigned int ilat = ilatStart + blat;
                     IPosition posInArray(ndim);
                     posInArray[_latAxis] = blat;
-                    std::pair<uInt, uInt> dirPos;
-                    uInt ilong = startLong + blong;
+                    std::pair<unsigned int, unsigned int> dirPos;
+                    unsigned int ilong = startLong + blong;
                     dirPos.first = ilong;
-                    uInt d = blat * nLong + blong;
+                    unsigned int d = blat * nLong + blong;
                     posInArray[_longAxis] = blong;
                     dirPos.second = ilat;
-                    uInt ifreq = startFreq + bfreq;
+                    unsigned int ifreq = startFreq + bfreq;
                     if (_hasFreq) {
                         posInArray[_freqAxis] = bfreq;
                     }
-                    uInt ipol = startPol + bpol;
+                    unsigned int ipol = startPol + bpol;
                     if (_hasStokes) {
                         posInArray[_stokesAxis] = bpol;
                     }
@@ -722,13 +722,13 @@ void ComponentListImage::_fillBuffer(
 }
 
 ComponentListImage::PtFound ComponentListImage::_findPixel(
-    Cube<Double>& values, const IPosition& pixelPosition,
+    Cube<double>& values, const IPosition& pixelPosition,
     const DirectionCoordinate& dirCoord, const SkyComponent& point,
     const Vector<MVFrequency>& freqValues
 ) const {
     MVDirection imageWorld;
     static const Unit jy("Jy");
-    Vector<Double> pixel(2);
+    Vector<double> pixel(2);
     pixel[0] = pixelPosition[0];
     pixel[1] = pixelPosition[1];
     dirCoord.toWorld(imageWorld, pixel);
@@ -752,7 +752,7 @@ ComponentListImage::PtFound ComponentListImage::_findPixel(
 }
 
 ComponentListImage::PtFound ComponentListImage::_findPixelIn3x3Box(
-    IPosition& pixelPosition, Cube<Double>& values,
+    IPosition& pixelPosition, Cube<double>& values,
     const DirectionCoordinate& dirCoord, const SkyComponent& point,
     const Vector<MVFrequency>& freqValues
 ) const {
@@ -786,17 +786,17 @@ ComponentListImage::PtFound ComponentListImage::_findPixelIn3x3Box(
 }
 
 void ComponentListImage::_findPointSoures(
-    std::vector<uInt>& foundPtSourceIdx, uInt& nInside, uInt& nOutside,
-    const std::set<uInt>& pointSourceIdx
+    std::vector<unsigned int>& foundPtSourceIdx, unsigned int& nInside, unsigned int& nOutside,
+    const std::set<unsigned int>& pointSourceIdx
 ) {
-    Vector<Double> pixel;
+    Vector<double> pixel;
     auto nFreqs = _hasFreq ? _shape[_freqAxis] : 1;
     auto freqValues = _getAllFreqValues(nFreqs);
-    Cube<Double> values(4, 1, nFreqs);
+    Cube<double> values(4, 1, nFreqs);
     IPosition pixelPosition(_shape.size(), 0);
     const auto& dirCoord = coordinates().directionCoordinate();
-    uInt nStokes = _hasStokes ? _shape[_stokesAxis] : 1;
-    std::pair<uInt, uInt> dirPos;
+    unsigned int nStokes = _hasStokes ? _shape[_stokesAxis] : 1;
+    std::pair<unsigned int, unsigned int> dirPos;
     for (const auto i: pointSourceIdx) {
         dirCoord.toPixel(pixel, _cl.getRefDirection(i));
         pixelPosition[_longAxis] = floor(pixel[0] + 0.5);
@@ -830,10 +830,10 @@ void ComponentListImage::_findPointSoures(
                 auto myiter = _ptSourcePixelVals->find(dirPos);
                 if (myiter == _ptSourcePixelVals->end()) {
                     (*_ptSourcePixelVals)[dirPos]
-                        = Matrix<Float>(nFreqs, nStokes, 0);
+                        = Matrix<float>(nFreqs, nStokes, 0);
                 }
-                for (uInt f = 0; f < nFreqs; ++f) {
-                    for (uInt s = 0; s < nStokes; ++s) {
+                for (unsigned int f = 0; f < nFreqs; ++f) {
+                    for (unsigned int s = 0; s < nStokes; ++s) {
                         auto v = values(_pixelToIQUV[s], 0, f);
                         (*_ptSourcePixelVals)[dirPos](f, s) += v;
                     }
@@ -847,7 +847,7 @@ void ComponentListImage::_findPointSoures(
     }
 }
 
-Vector<MVFrequency> ComponentListImage::_getAllFreqValues(uInt nFreqs) {
+Vector<MVFrequency> ComponentListImage::_getAllFreqValues(unsigned int nFreqs) {
     Vector<MVFrequency> freqValues(nFreqs);
     if (! _hasFreq) {
         freqValues[0] = _defaultFreq.get("Hz");
@@ -856,11 +856,11 @@ Vector<MVFrequency> ComponentListImage::_getAllFreqValues(uInt nFreqs) {
         }
         return freqValues;
     }
-    Double thisFreq;
+    double thisFreq;
     const auto& specCoord = coordinates().spectralCoordinate();
     auto freqUnit = specCoord.worldAxisUnits()[0];
     Quantity freq(0, freqUnit);
-    for (Double pixelFreq=0; pixelFreq<nFreqs; ++pixelFreq) {
+    for (double pixelFreq=0; pixelFreq<nFreqs; ++pixelFreq) {
         // Includes any frame conversion
         ThrowIf (
             ! specCoord.toWorld(thisFreq, pixelFreq),
@@ -876,12 +876,12 @@ Vector<MVFrequency> ComponentListImage::_getAllFreqValues(uInt nFreqs) {
 }
 
 void ComponentListImage::_getDirValsDoCache(
-    Vector<MVDirection>& dirVals, const IPosition& secStart, uInt endLong,
-    uInt endLat, const DirectionCoordinate& dirCoord
+    Vector<MVDirection>& dirVals, const IPosition& secStart, unsigned int endLong,
+    unsigned int endLat, const DirectionCoordinate& dirCoord
 ) {
-    Vector<Double> pixelDir(2);
+    Vector<double> pixelDir(2);
     IPosition iPixelDir(2);
-    uInt d = 0;
+    unsigned int d = 0;
     for(
         pixelDir[1]=secStart[_latAxis], iPixelDir[1]=secStart[_latAxis];
         pixelDir[1]<=endLat; ++pixelDir[1], ++iPixelDir[1]
@@ -912,12 +912,12 @@ void ComponentListImage::_getDirValsDoCache(
 }
 
 void ComponentListImage::_getDirValsNoCache(
-    Vector<MVDirection>& dirVals, const IPosition& secStart, uInt endLong,
-    uInt endLat, const DirectionCoordinate& dirCoord
+    Vector<MVDirection>& dirVals, const IPosition& secStart, unsigned int endLong,
+    unsigned int endLat, const DirectionCoordinate& dirCoord
 ) const {
-    Vector<Double> pixelDir(2);
+    Vector<double> pixelDir(2);
     IPosition iPixelDir(2);
-    uInt d = 0;
+    unsigned int d = 0;
     for(
         pixelDir[1]=secStart[_latAxis], iPixelDir[1]=secStart[_latAxis];
         pixelDir[1]<=endLat; ++pixelDir[1], ++iPixelDir[1]
@@ -938,13 +938,13 @@ void ComponentListImage::_getDirValsNoCache(
 
 void ComponentListImage::_getFreqValsDoCache(
     Vector<MVFrequency>& freqVals, const IPosition& secStart,
-    uInt nFreqs, const SpectralCoordinate& specCoord
+    unsigned int nFreqs, const SpectralCoordinate& specCoord
 ) {
-    uInt f = 0;
-    Double thisFreq;
+    unsigned int f = 0;
+    double thisFreq;
     auto freqUnit = specCoord.worldAxisUnits()[0];
     Quantity freq(0, freqUnit);
-    for (Double pixelFreq=secStart[_freqAxis]; f<nFreqs; ++pixelFreq, ++f) {
+    for (double pixelFreq=secStart[_freqAxis]; f<nFreqs; ++pixelFreq, ++f) {
         auto freqVal = _freqVals[pixelFreq];
         if (freqVal) {
             // already cached
@@ -965,13 +965,13 @@ void ComponentListImage::_getFreqValsDoCache(
 
 void ComponentListImage::_getFreqValsNoCache(
     Vector<MVFrequency>& freqVals, const IPosition& secStart,
-    uInt nFreqs, const SpectralCoordinate& specCoord
+    unsigned int nFreqs, const SpectralCoordinate& specCoord
 ) const {
-    uInt f = 0;
-    Double thisFreq;
+    unsigned int f = 0;
+    double thisFreq;
     auto freqUnit = specCoord.worldAxisUnits()[0];
     Quantity freq(0, freqUnit);
-    for (Double pixelFreq=secStart[_freqAxis]; f<nFreqs; ++pixelFreq, ++f) {
+    for (double pixelFreq=secStart[_freqAxis]; f<nFreqs; ++pixelFreq, ++f) {
         // Includes any frame conversion
         ThrowIf (
             ! specCoord.toWorld(thisFreq, pixelFreq),
@@ -991,9 +991,9 @@ void ComponentListImage::_initCache() {
         auto nFreqs = _hasFreq ? _shape[_freqAxis] : 1;
         _freqVals.resize(nFreqs);
         _freqVals.set(std::shared_ptr<MVFrequency>(nullptr));
-        _valueCache.reset(new TempImage<Float>(_shape, coordinates()));
-        _valueCache->attachMask(TempLattice<Bool>(_shape, False));
-        *_computedPtSources = False;
+        _valueCache.reset(new TempImage<float>(_shape, coordinates()));
+        _valueCache->attachMask(TempLattice<bool>(_shape, false));
+        *_computedPtSources = false;
         _ptSourcePixelVals->clear();
     }
     else {
@@ -1028,7 +1028,7 @@ void ComponentListImage::_resize(const TiledShape& newShape) {
     );
     ThrowIf(anyLE(shape.asVector(), 0), "All shape elements must be positive");
     if (! _shape.conform(shape)) {
-        _shape.resize(shape.size(), False);
+        _shape.resize(shape.size(), false);
     }
     _shape = shape;
     auto& table = _cl._getTable();
@@ -1076,7 +1076,7 @@ void ComponentListImage::_restoreImageInfo (const TableRecord& rec) {
     if (rec.isDefined("imageinfo")) {
         String error;
         ImageInfo info;
-        Bool ok = info.fromRecord (error, rec.asRecord("imageinfo"));
+        bool ok = info.fromRecord (error, rec.asRecord("imageinfo"));
         if (ok) {
             setImageInfoMember(info);
         }

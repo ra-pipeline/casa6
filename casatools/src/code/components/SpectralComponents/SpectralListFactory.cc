@@ -68,7 +68,7 @@ SpectralList SpectralListFactory::create(
 	vector<double> mygmcentercon = toVectorDouble(gmcentercon, "gmcentercon");
 	vector<double> mygmfwhmcon = toVectorDouble(gmfwhmcon, "gmfwhmcon");
 	vector<std::string> mygmfix = toVectorString(gmfix, "gmfix");
-	Bool makeSpectralList = (
+	bool makeSpectralList = (
 		mygmncomps.size() + myplpest.size() + myltpest.size() > 0
 		|| ! (
 			myampest.size() == 0
@@ -77,7 +77,7 @@ SpectralList SpectralListFactory::create(
 		)
 	);
 	SpectralList spectralList;
-	Bool gfixSpecified = (myfix.size() > 0);
+	bool gfixSpecified = (myfix.size() > 0);
 	if (! makeSpectralList) {
 		if (gfixSpecified) {
 			log << "The fix array is specified but no corresponding estimates are "
@@ -86,7 +86,7 @@ SpectralList SpectralListFactory::create(
 		}
 		return spectralList;
 	}
-	uInt mynpcf = myampest.size();
+	unsigned int mynpcf = myampest.size();
 	if (myfunc.size() == 0) {
 		myfunc.resize(myampest.size(), "G");
 	}
@@ -111,11 +111,11 @@ SpectralList SpectralListFactory::create(
 			mygmfix
 		);
 	}
-	for (uInt i=0; i<mynpcf; i++) {
+	for (unsigned int i=0; i<mynpcf; i++) {
 		String func(myfunc[i]);
 		casacore::ToUpperCaseInPlace(func);
-		Bool doGauss = func.starts_with("G");
-		Bool doLorentz = func.starts_with("L");
+		bool doGauss = func.starts_with("G");
+		bool doLorentz = func.starts_with("L");
 		if (! doGauss && ! doLorentz) {
 			log << myfunc[i] << " does not minimally match 'gaussian' or 'lorentzian'"
 				<< LogIO::EXCEPTION;
@@ -168,8 +168,8 @@ void SpectralListFactory::_addGaussianMultiplets(
 	const vector<double>& gmcenterest, const vector<double>& gmfwhmest,
 	const vector<std::string>& mygmfix
 ) {
-	uInt sum = 0;
-	for (uInt i=0; i<mygmncomps.size(); i++) {
+	unsigned int sum = 0;
+	for (unsigned int i=0; i<mygmncomps.size(); i++) {
 		if (mygmncomps[i] <= 0) {
 			log << "All elements of gmncomps must be greater than 0" << LogIO::EXCEPTION;
 		}
@@ -192,7 +192,7 @@ void SpectralListFactory::_addGaussianMultiplets(
 			<< " elements, even if some are empty strings."
 			<< LogIO::EXCEPTION;
 	}
-	uInt nConstraints = sum - mygmncomps.size();
+	unsigned int nConstraints = sum - mygmncomps.size();
 	if (mygmampcon.size() == 0) {
 		mygmampcon = vector<double>(nConstraints, 0);
 	}
@@ -226,15 +226,15 @@ void SpectralListFactory::_addGaussianMultiplets(
 			<< nConstraints << " elements, even if some are zero"
 			<< LogIO::EXCEPTION;
 	}
-	uInt compNumber = 0;
-	for (uInt i=0; i<mygmncomps.size(); i++) {
+	unsigned int compNumber = 0;
+	for (unsigned int i=0; i<mygmncomps.size(); i++) {
 		if (mygmncomps[i] < 0) {
 			log << "All elements of gmncomps must be positive"
 				<< LogIO::EXCEPTION;
 		}
 		vector<GaussianSpectralElement> g(mygmncomps[i]);
-		Matrix<Double> constraints(mygmncomps[i] - 1, 3);
-		for (uInt j=0; j<(uInt)mygmncomps[i]; j++) {
+		Matrix<double> constraints(mygmncomps[i] - 1, 3);
+		for (unsigned int j=0; j<(unsigned int)mygmncomps[i]; j++) {
 			g[j] = GaussianSpectralElement(
 				gmampest[compNumber], gmcenterest[compNumber],
 				GaussianSpectralElement::sigmaFromFWHM(gmfwhmest[compNumber])
@@ -265,12 +265,12 @@ void SpectralListFactory::_addPowerLogPolynomial(
 	LogIO& log,	vector<double>& myplpest,
 	vector<bool>& myplpfix
 ) {
-	uInt nest = myplpest.size();
+	unsigned int nest = myplpest.size();
 	if (nest < 2) {
 		log << "Number of elements in the power log polynomial estimates list must be at least 2"
 			<< LogIO::EXCEPTION;
 	}
-	uInt nfix = myplpfix.size();
+	unsigned int nfix = myplpfix.size();
 	if (nfix == 0) {
 		myplpfix = vector<bool>(nest, false);
 	}
@@ -291,13 +291,13 @@ void SpectralListFactory::_addLogTransformedPolynomial(
 	vector<double>& myltpest,
 	vector<bool>& myltpfix
 ) {
-	uInt nest = myltpest.size();
+	unsigned int nest = myltpest.size();
 	ThrowIf(
 		nest < 2,
 		"Number of elements in the log transformed polynomial "
 		"estimates list must be at least 2"
 	);
-	uInt nfix = myltpfix.size();
+	unsigned int nfix = myltpfix.size();
 	if (nfix == 0) {
 		myltpfix = vector<bool>(nest, false);
 	}

@@ -33,7 +33,7 @@ public:
 	ImageFFTer(
 		const SPCIIT image, const casacore::Record *const region,
 		const casacore::String& maskInp,
-		const casacore::Vector<casacore::uInt>& axes
+		const casacore::Vector<unsigned int>& axes
 	);
 
 	// destructor
@@ -62,7 +62,7 @@ protected:
 	}
 
 private:
-	casacore::Vector<casacore::uInt> _axes;
+	casacore::Vector<unsigned int> _axes;
 	casacore::String _real, _imag, _amp, _phase, _complex;
 
 	// disallow default constructor

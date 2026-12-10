@@ -80,9 +80,9 @@ class CEMemImageSkyModel : public CleanImageSkyModel {
 public:
 
   // constructor
-  CEMemImageSkyModel(casacore::Float sigma, 
-		     casacore::Float targetFlux,
-		     casacore::Bool constrainFlux,
+  CEMemImageSkyModel(float sigma, 
+		     float targetFlux,
+		     bool constrainFlux,
 		     const casacore::Vector<casacore::String>& priors,
 		     const casacore::String& entropy);
 
@@ -90,36 +90,36 @@ public:
   ~CEMemImageSkyModel();
 
   // Solve for this SkyModel
-  virtual casacore::Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
   // Set control parameters which are different from Clean:
   //<group>
-  void setSigma(const casacore::Float targetSigma) {itsSigma = targetSigma; }
-  void setTargetFlux(const casacore::Float targetFlux) {itsTargetFlux = targetFlux; }
-  void setConstrainTargetFlux(const casacore::Bool constrainFlux) { itsConstrainFlux = constrainFlux; }
+  void setSigma(const float targetSigma) {itsSigma = targetSigma; }
+  void setTargetFlux(const float targetFlux) {itsTargetFlux = targetFlux; }
+  void setConstrainTargetFlux(const bool constrainFlux) { itsConstrainFlux = constrainFlux; }
   void setPrior(const casacore::Vector<casacore::String>& prior) { itsPrior = prior; }
   void setEntropy(const casacore::String& ent) { itsEntropy = ent; }
   //</group>
 
   // Get the various control parameters which are different from Clean:
   //<group>
-  casacore::Float sigma() { return itsSigma; }
-  casacore::Float targetFlux() { return itsTargetFlux; }
-  casacore::Bool constrainFlux() { return itsConstrainFlux; }
+  float sigma() { return itsSigma; }
+  float targetFlux() { return itsTargetFlux; }
+  bool constrainFlux() { return itsConstrainFlux; }
   casacore::Vector<casacore::String> prior() { return itsPrior; }
   casacore::String entropy() { return itsEntropy; }
   //</group>
 
 protected:
 
-  casacore::Bool initializeModel() { return itsInitializeModel; }
+  bool initializeModel() { return itsInitializeModel; }
   
-  casacore::Float itsSigma;
-  casacore::Float itsTargetFlux;
-  casacore::Bool itsConstrainFlux;
+  float itsSigma;
+  float itsTargetFlux;
+  bool itsConstrainFlux;
   casacore::Vector<casacore::String> itsPrior;
   casacore::String itsEntropy;
-  casacore::Bool itsInitializeModel;
+  bool itsInitializeModel;
 
   CEMemProgress *itsProgress;
 

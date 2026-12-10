@@ -89,7 +89,7 @@ public:
   virtual const asyncio::PrefetchColumns *prefetchColumns() const;
 
   // This is where all the work gets done!
-  virtual casacore::Bool process(VisBuffGroup& vbg) = 0;
+  virtual bool process(VisBuffGroup& vbg) = 0;
 
 protected:
   asyncio::PrefetchColumns prefetchColumns_p;
@@ -205,14 +205,14 @@ public:
   // doFC: do FLAG_CATEGORY?
   // doFloat: do FLOAT_DATA?
   // doSpWeight: do WEIGHT_SPECTRUM?
-  static casacore::uInt write(casacore::MeasurementSet& outms, casacore::MSColumns *msc, VisBuffer& vb,
-                    casacore::uInt rowsdone, const VBRemapper& remapper, const casacore::Bool doFC,
-                    const casacore::Bool doFloat, const casacore::Bool doSpWeight);
+  static unsigned int write(casacore::MeasurementSet& outms, casacore::MSColumns *msc, VisBuffer& vb,
+                    unsigned int rowsdone, const VBRemapper& remapper, const bool doFC,
+                    const bool doFloat, const bool doSpWeight);
 protected:
   casacore::MeasurementSet outms_p;
   casacore::MSColumns      *msc_p;
   VBRemapper     remapper_p;
-  casacore::uInt           rowsdone_p;  // how many rows have been written.
+  unsigned int           rowsdone_p;  // how many rows have been written.
 
 private:
   // Disable default construction.

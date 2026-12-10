@@ -76,10 +76,10 @@ class VlatFunctor {
 public:
 
 
-    VlatFunctor (const casacore::String & name, casacore::Int precedence = 0)
+    VlatFunctor (const casacore::String & name, int precedence = 0)
     : id_p (VisBufferComponents::N_VisBufferComponents), name_p (name), precedence_p (precedence)
     {}
-    VlatFunctor (casacore::Int precedence = 0)
+    VlatFunctor (int precedence = 0)
     : id_p (VisBufferComponents::N_VisBufferComponents), name_p ("NotSpecified"), precedence_p (precedence)
     {}
     virtual ~VlatFunctor () {}
@@ -89,11 +89,11 @@ public:
 
     VisBufferComponents::EnumType getId () const { return id_p;}
     void setId (VisBufferComponents::EnumType id) { id_p = id;}
-    void setPrecedence (casacore::Int precedence) { precedence_p = precedence; }
+    void setPrecedence (int precedence) { precedence_p = precedence; }
 
-    static casacore::Bool byDecreasingPrecedence (const VlatFunctor * a, const VlatFunctor * b)
+    static bool byDecreasingPrecedence (const VlatFunctor * a, const VlatFunctor * b)
     {   // First by increasing precedence and then by decreasing id (make deterministic)
-        casacore::Bool result = (a->precedence_p > b->precedence_p) ||
+        bool result = (a->precedence_p > b->precedence_p) ||
                       (a->precedence_p == b->precedence_p && a->id_p < b->id_p);
         return result;
     }
@@ -101,7 +101,7 @@ private:
 
     VisBufferComponents::EnumType id_p;
     casacore::String name_p;
-    casacore::Int precedence_p;
+    int precedence_p;
 
 };
 
@@ -112,7 +112,7 @@ public:
 
     typedef Ret (VbType::* Nullary) ();
 
-    VlatFunctor0 (Nullary nullary, casacore::Int precedence = 0) : VlatFunctor (precedence), f_p (nullary) {}
+    VlatFunctor0 (Nullary nullary, int precedence = 0) : VlatFunctor (precedence), f_p (nullary) {}
     virtual ~VlatFunctor0 () {}
 
     void operator() (VisBuffer * c) { (dynamic_cast<VbType *> (c)->*f_p)(); }
@@ -134,7 +134,7 @@ public:
 
     typedef Ret (VisBuffer::* Unary) (Arg);
 
-    VlatFunctor1 (Unary unary, Arg arg, casacore::Int precedence = 0) : VlatFunctor (precedence) { f_p = unary; arg_p = arg;}
+    VlatFunctor1 (Unary unary, Arg arg, int precedence = 0) : VlatFunctor (precedence) { f_p = unary; arg_p = arg;}
     virtual ~VlatFunctor1 () {}
 
     void operator() (VisBuffer * c) { (c->*f_p)(arg_p); }
@@ -226,11 +226,11 @@ public:
     void clearFillTerminationRequest ();
     void initialize (const ROVisibilityIterator & rovi);
     void initialize (const casacore::Block<casacore::MeasurementSet> & mss,
-                     const casacore::Block<casacore::Int> & sortColumns,
-                     casacore::Bool addDefaultSortCols,
-                     casacore::Double timeInterval,
-                     casacore::Bool writable);
-    casacore::Bool isTerminated () const;
+                     const casacore::Block<int> & sortColumns,
+                     bool addDefaultSortCols,
+                     double timeInterval,
+                     bool writable);
+    bool isTerminated () const;
     void setModifiers (RoviaModifiers & modifiers);
     void setPrefetchColumns (const PrefetchColumns & prefetchColumns);
     void requestSweepTermination ();
@@ -264,10 +264,10 @@ protected:
     void flushWrittenData ();
     void handleWrite ();
     void * run ();
-    casacore::Bool sweepTerminationRequested () const;
+    bool sweepTerminationRequested () const;
     void sweepVi ();
     void throwIfSweepTerminated ();
-    casacore::Bool waitForViReset ();
+    bool waitForViReset ();
     void waitUntilFillCanStart ();
 
 private:
@@ -328,8 +328,8 @@ private:
     casacore::Block<casacore::MeasurementSet>       measurementSets_p;
     SubChunkPair                readSubchunk_p;
     RoviaModifiers              roviaModifiers_p;
-    volatile casacore::Bool               sweepTerminationRequested_p;
-    casacore::Bool                        threadTerminated_p;
+    volatile bool               sweepTerminationRequested_p;
+    bool                        threadTerminated_p;
     ROVisibilityIterator *      visibilityIterator_p; // [own]
     VlaData *                   vlaData_p; // [use]
     VisibilityIterator *        writeIterator_p; // [own]

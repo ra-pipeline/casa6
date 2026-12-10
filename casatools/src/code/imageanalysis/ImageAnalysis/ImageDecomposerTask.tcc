@@ -12,7 +12,7 @@ template<class T> ImageDecomposerTask<T>::ImageDecomposerTask(
 }
 
 template<class T> void ImageDecomposerTask<T>::setDeblendOptions(
-	casacore::Double threshold, casacore::Int nContour, casacore::Int minRange, casacore::Int nAxis
+	double threshold, int nContour, int minRange, int nAxis
 ) {
 	ThrowIf(threshold < 0, "Threshold cannot be negative");
 	_threshold = threshold;
@@ -22,7 +22,7 @@ template<class T> void ImageDecomposerTask<T>::setDeblendOptions(
 }
 
 template<class T> void ImageDecomposerTask<T>::setFitOptions(
-	casacore::Double maxrms, casacore::Int maxRetry, casacore::Int maxIter, casacore::Double convCriteria
+	double maxrms, int maxRetry, int maxIter, double convCriteria
 ) {
 	_maxrms = maxrms;
 	_maxretry = maxRetry;
@@ -31,7 +31,7 @@ template<class T> void ImageDecomposerTask<T>::setFitOptions(
 }
 
 template<class T> casacore::Matrix<T> ImageDecomposerTask<T>::decompose(
-	casacore::Matrix<casacore::Int>& blcs, casacore::Matrix<casacore::Int>& trcs
+	casacore::Matrix<int>& blcs, casacore::Matrix<int>& trcs
 ) {
 	casacore::AxesSpecifier axesSpec(false);
 	auto subImage = SubImageFactory<T>::createSubImageRO(
@@ -53,7 +53,7 @@ template<class T> casacore::Matrix<T> ImageDecomposerTask<T>::decompose(
 		auto n = blcspos.nelements();
 		blcs.resize(n, blcspos[0].asVector().size());
 		trcs.resize(n, trcspos[0].asVector().size());
-		for (casacore::uInt k=0; k < n; ++k){
+		for (unsigned int k=0; k < n; ++k){
 			blcs.row(k)=blcspos[k].asVector();
 			trcs.row(k)=trcspos[k].asVector();
 		}

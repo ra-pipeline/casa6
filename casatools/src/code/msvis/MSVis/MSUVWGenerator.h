@@ -108,8 +108,8 @@ public:
   //	   @param ant1   Row number in the ANTENNA table of the 2nd antenna.
   //	   @param feed2  Row number in the FEED    table of the 2nd feed.
   //       @param uvw    The returned UVW coordinates.
-  void uvw_bl(const casacore::uInt ant1, const casacore::uInt feed1,
-              const casacore::uInt ant2, const casacore::uInt feed2, casacore::Array<casacore::Double>& uvw);
+  void uvw_bl(const unsigned int ant1, const unsigned int feed1,
+              const unsigned int ant2, const unsigned int feed2, casacore::Array<double>& uvw);
 
   // Calculate the uvws for the field IDs in flds that are not -1, and set
   // those phase directions according to phaseDirs.
@@ -118,7 +118,7 @@ public:
   //       		     5 fields, and the user wants to (re)calculate the
   //       		     UVWs of only 0, 2, and 4, phaseDirs will have 3
   //       		     entries and flds will be [0, -1, 1, -1, 2].  
-  casacore::Bool make_uvws(const casacore::Vector<casacore::Int> flds);
+  bool make_uvws(const casacore::Vector<int> flds);
 private:
   // Sets up the antenna positions as baselines (bl_an_p), the number of
   // antennas (nant_p), and timeRes_p.
@@ -141,8 +141,8 @@ private:
   //       casacore::MEpoch timeCentroid(casacore::Quantity(<double>, "s"), casacore::MEpoch::TAI);
   //      but the accuracy is limited since there is no extra precision
   //      attribute (see Main table of casacore::MS v2).
-  void uvw_an(const casacore::MEpoch& timeCentroid, const casacore::Int fldID,
-              const casacore::Bool WSRTConvention=false);
+  void uvw_an(const casacore::MEpoch& timeCentroid, const int fldID,
+              const bool WSRTConvention=false);
 
   // (Sub-)array parameters constraining order and size of the output vector 
   // of UVW coords triplets.
@@ -215,13 +215,13 @@ private:
   // The antenna positions - refpos_p.getValue().
   casacore::Vector<casacore::MVBaseline> bl_an_p;
 
-  casacore::uInt nant_p;  // # of antennas
+  unsigned int nant_p;  // # of antennas
 
   // The minimum time difference for forcing an update of the UVWs.  We're not
   // trying to do time averaging here, so it should be small, but not so small
   // that uvw_an() is called for every baseline, even when the times are
   // practically the same.
-  casacore::Double timeRes_p;
+  double timeRes_p;
 
   //************* Initialized later, if at all. ********************
   
@@ -237,10 +237,10 @@ private:
   // <todo asof="02/18/2009">
   // Generalize to multifeed systems.
   // </todo>
-  casacore::Vector<casacore::Vector<casacore::Double> > antUVW_p;
+  casacore::Vector<casacore::Vector<double> > antUVW_p;
 
   // the 3 fundamental attributes of the state machine
-  casacore::ArrayColumn<casacore::Double> phaseDir_p; 
+  casacore::ArrayColumn<double> phaseDir_p; 
   //casacore::Int                   subarrayId_p;
 
   // The number of wavelengths by which a feed may move relative to the

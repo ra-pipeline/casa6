@@ -32,7 +32,7 @@ VisModelDataI::create2 ()
 }
 
 bool 
-VisModelDataI::setFactory (Factory factory, Int whichone)
+VisModelDataI::setFactory (Factory factory, int whichone)
 {
 	if(whichone==0)
 		factory_p = factory;

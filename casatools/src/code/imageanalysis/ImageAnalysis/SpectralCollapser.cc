@@ -60,7 +60,7 @@ SpectralCollapser::SpectralCollapser(const SPCIIF image, const String storePath)
 
 SpectralCollapser::~SpectralCollapser(){delete _log;}
 
-Bool SpectralCollapser::collapse(const Vector<Float> &specVals, const Float startVal, const Float endVal,
+bool SpectralCollapser::collapse(const Vector<float> &specVals, const float startVal, const float endVal,
 		const String &unit, const SpectralCollapser::CollapseType &collType, const SpectralCollapser::CollapseError &collError, String &outname, String &msg){
 
 	//Bool ok;
@@ -82,11 +82,11 @@ Bool SpectralCollapser::collapse(const Vector<Float> &specVals, const Float star
 		unit_.replace(slashPos, 1, String("_p_"));
 	}
 
-	Bool ascending=true;
+	bool ascending=true;
 	if (specVals(specVals.size()-1)<specVals(0))
 		ascending=false;
 
-	Int startIndex, endIndex;
+	int startIndex, endIndex;
 	if (ascending){
 		if (endVal < specVals(0)){
 			msg = "Start value: " + casacore::ValueToString(endVal) + " is smaller than all spectral values!";
@@ -149,8 +149,8 @@ Bool SpectralCollapser::collapse(const Vector<Float> &specVals, const Float star
 	_getOutputName(wcsInp, outname, outnameData, outnameError);
 
 	if (_hasQualAxis){
-		std::shared_ptr<SubImage<Float> > subData;
-		std::shared_ptr<SubImage<Float> > subError;
+		std::shared_ptr<SubImage<float> > subData;
+		std::shared_ptr<SubImage<float> > subError;
 		if (!_getQualitySubImgs(_image, subData, subError)){
 			msg = String("Can not split image: ") + _image->name(true) + String(" to data and error array!");
 			*_log << LogIO::WARN << msg << LogIO::POST;
@@ -193,7 +193,7 @@ Bool SpectralCollapser::collapse(const Vector<Float> &specVals, const Float star
 
 			// merge the data and the error
 			//ok = _mergeDataError(outname, outnameData, outnameError, Float(endIndex-startIndex));
-			_mergeDataError(outname, outnameData, outnameError, Float(endIndex-startIndex));
+			_mergeDataError(outname, outnameData, outnameError, float(endIndex-startIndex));
 
 			// remove the tmp-images
 			//ok = _cleanTmpData(outnameData, outnameError);
@@ -364,24 +364,24 @@ void SpectralCollapser::_collErrorToImCollString(const SpectralCollapser::Collap
 }
 
 // for ImageMoments:
-void SpectralCollapser::collapseTypeToVector(const SpectralCollapser::CollapseType &collType, Vector<Int> &momentVec){
+void SpectralCollapser::collapseTypeToVector(const SpectralCollapser::CollapseType &collType, Vector<int> &momentVec){
 	momentVec.resize(1);
 	switch (collType)
 	{
 	case SpectralCollapser::PMEAN:
-		momentVec(0) = MomentsBase<Float>::AVERAGE;
+		momentVec(0) = MomentsBase<float>::AVERAGE;
 		break;
 	case SpectralCollapser::PMEDIAN:
-		momentVec(0) = MomentsBase<Float>::MEDIAN;
+		momentVec(0) = MomentsBase<float>::MEDIAN;
 		break;
 	case SpectralCollapser::PSUM:
-		momentVec(0) = MomentsBase<Float>::INTEGRATED;
+		momentVec(0) = MomentsBase<float>::INTEGRATED;
 		break;
 	case SpectralCollapser::CUNKNOWN:
-		momentVec(0) = MomentsBase<Float>::DEFAULT ;
+		momentVec(0) = MomentsBase<float>::DEFAULT ;
 		break;
 	default:
-		momentVec(0) = MomentsBase<Float>::DEFAULT ;
+		momentVec(0) = MomentsBase<float>::DEFAULT ;
 	}
 }
 
@@ -392,7 +392,7 @@ void SpectralCollapser::_setUp(){
 
 	// get the pixel axis number of the spectral axis
 	CoordinateSystem cSys = _image->coordinates();
-	Int specAx = cSys.findCoordinate(Coordinate::SPECTRAL);
+	int specAx = cSys.findCoordinate(Coordinate::SPECTRAL);
 	if (specAx < 0){
 		specAx = cSys.findCoordinate(Coordinate::TABULAR);
 		if ( specAx < 0 ){
@@ -400,24 +400,24 @@ void SpectralCollapser::_setUp(){
 			return;
 		}
 	}
-	Vector<Int> nPixelSpec = cSys.pixelAxes(specAx);
+	Vector<int> nPixelSpec = cSys.pixelAxes(specAx);
 	_specAxis = IPosition(1, nPixelSpec(0));
 
 	// check for a quality axis
 	_hasQualAxis = (cSys.findCoordinate(Coordinate::QUALITY) < 0) ? false : true;
 }
 
-Bool SpectralCollapser::_cleanTmpData(const String &tmpData, const String &tmpError) const {
+bool SpectralCollapser::_cleanTmpData(const String &tmpData, const String &tmpError) const {
 	// remove the tmp-data
-	Bool okData = _cleanTmpData(tmpData);
+	bool okData = _cleanTmpData(tmpData);
 
 	// remove the tmp-error
-	Bool okError = _cleanTmpData(tmpError);
+	bool okError = _cleanTmpData(tmpError);
 
 	return (okData&&okError);
 }
 
-Bool SpectralCollapser::_cleanTmpData(const String &tmpFileName) const {
+bool SpectralCollapser::_cleanTmpData(const String &tmpFileName) const {
 	// get the tmp-data file
 	Path tmpFilePath(tmpFileName);
 	File tmpFile(tmpFilePath);
@@ -441,10 +441,10 @@ Bool SpectralCollapser::_cleanTmpData(const String &tmpFileName) const {
 	return true;
 }
 
-Bool SpectralCollapser::_getQualitySubImg(const ImageInterface<Float>* image, const Bool &getData, SubImage<Float> &qualitySub){
-	Int specAx = (image->coordinates()).findCoordinate(Coordinate::QUALITY);
-	Vector<Int> nPixelQual = (image->coordinates()).pixelAxes(specAx);
-	uInt nAxisQual=nPixelQual(0);
+bool SpectralCollapser::_getQualitySubImg(const ImageInterface<float>* image, const bool &getData, SubImage<float> &qualitySub){
+	int specAx = (image->coordinates()).findCoordinate(Coordinate::QUALITY);
+	Vector<int> nPixelQual = (image->coordinates()).pixelAxes(specAx);
+	unsigned int nAxisQual=nPixelQual(0);
 
 	// build the appropriate slicer
 	IPosition startPos(image->ndim(), 0);
@@ -454,30 +454,30 @@ Bool SpectralCollapser::_getQualitySubImg(const ImageInterface<Float>* image, co
 	lengthPos(nAxisQual) = 1;
 	Slicer subSlicer(startPos, lengthPos, Slicer::endIsLength);
 
-	qualitySub = SubImage<Float>(*image, subSlicer, AxesSpecifier(false));
+	qualitySub = SubImage<float>(*image, subSlicer, AxesSpecifier(false));
 
 	return true;
 }
 
-Bool SpectralCollapser::_getQualitySubImgs(SPCIIF image, std::shared_ptr<SubImage<Float> > &subData, std::shared_ptr<SubImage<Float> > &subError) const{
+bool SpectralCollapser::_getQualitySubImgs(SPCIIF image, std::shared_ptr<SubImage<float> > &subData, std::shared_ptr<SubImage<float> > &subError) const{
 
 	// check whether the image origin is FITS
 	const FITSQualityImage  * const qImg = dynamic_cast<const FITSQualityImage*const>(image.get());
 	if (qImg){
 		// create the data image from the FITS data extension
-		subData.reset(new SubImage<Float>(*(qImg->fitsData())));
+		subData.reset(new SubImage<float>(*(qImg->fitsData())));
 
 		// create the error image from the FITS error extension
-		subError.reset(new SubImage<Float>(*(qImg->fitsError())));
+		subError.reset(new SubImage<float>(*(qImg->fitsError())));
 	}
 	else{
 		// get the coordinate system and the
 		// info on the quality axis
-		Int dataIndex, errorIndex;
+		int dataIndex, errorIndex;
 		CoordinateSystem qSys = image->coordinates();
-		Int qualAx = qSys.findCoordinate(Coordinate::QUALITY);
-		Vector<Int> nPixelQual = qSys.pixelAxes(qualAx);
-		uInt nAxisQual=nPixelQual(0);
+		int qualAx = qSys.findCoordinate(Coordinate::QUALITY);
+		Vector<int> nPixelQual = qSys.pixelAxes(qualAx);
+		unsigned int nAxisQual=nPixelQual(0);
 
 		// get the data and the error index
 		(qSys.qualityCoordinate(qualAx)).toPixel(dataIndex,  Quality::DATA);
@@ -499,15 +499,15 @@ Bool SpectralCollapser::_getQualitySubImgs(SPCIIF image, std::shared_ptr<SubImag
 		AxesSpecifier axSpec(iposKeep);
 
 		// create the data sub-image
-		subData.reset(new SubImage<Float>(*image, sliceData, axSpec));
+		subData.reset(new SubImage<float>(*image, sliceData, axSpec));
 
 		// create the error sub-image
-		subError.reset(new SubImage<Float>(*image, sliceError, axSpec));
+		subError.reset(new SubImage<float>(*image, sliceError, axSpec));
 	}
 	return true;
 }
 
-Bool SpectralCollapser::_getOutputName(const String &wcsInp, String &outImg, String &outImgData, String &outImgError)const{
+bool SpectralCollapser::_getOutputName(const String &wcsInp, String &outImg, String &outImgData, String &outImgError)const{
 	Path   imgPath(_image->name());
 	Path   collImgName(_storePath);
 	String imgName(imgPath.baseName());
@@ -532,7 +532,7 @@ Bool SpectralCollapser::_getOutputName(const String &wcsInp, String &outImg, Str
 	File imgFileError(collImgName.absoluteName()+String("ERROR"));
 
 	// make sure the name is unique
-	Int index=1;
+	int index=1;
 	while (imgFile.exists() || imgFileData.exists() || imgFileError.exists()){
 		imgFile = File(collImgName.absoluteName() + "(" + casacore::String(casacore::ValueToString(index))+ ")");
 		imgFileData = File(collImgName.absoluteName() + "DATA(" + casacore::String(casacore::ValueToString(index))+ ")");
@@ -548,18 +548,18 @@ Bool SpectralCollapser::_getOutputName(const String &wcsInp, String &outImg, Str
 	return true;
 }
 
-Bool SpectralCollapser::_collapse(const SPCIIF image, const String &aggString,
+bool SpectralCollapser::_collapse(const SPCIIF image, const String &aggString,
 		const String& chanInp, const String& outname) const {
 	CasacRegionManager rm(image->coordinates());
 	String diagnostics;
-	uInt nSelectedChannels;
+	unsigned int nSelectedChannels;
 	String stokes = _all;
 	Record myreg = rm.fromBCS(
 		diagnostics, nSelectedChannels, stokes, 0, "", chanInp,
 		CasacRegionManager::USE_ALL_STOKES, "", image->shape(), "", false
 	);
 	// create and execute the imcollapse-class
-	ImageCollapser<Float> collapser(
+	ImageCollapser<float> collapser(
 			aggString,                  // String aggString
 			image,                      // const ImageInterface<Float> *const image
 			&myreg,                          // const Record *const regionRec
@@ -573,18 +573,18 @@ Bool SpectralCollapser::_collapse(const SPCIIF image, const String &aggString,
 		return true;
 }
 
-Bool SpectralCollapser::_moments(const ImageInterface<Float> *image, const Vector<Int> &momentVec,
-		const Int & startIndex, const Int &endIndex, const String& outname){
+bool SpectralCollapser::_moments(const ImageInterface<float> *image, const Vector<int> &momentVec,
+		const int & startIndex, const int &endIndex, const String& outname){
    IPosition blc(image->ndim(),0);
    IPosition trc=image->shape()-1;
-   blc(_specAxis(0))=(uInt)startIndex;
-   trc(_specAxis(0))=(uInt)endIndex;
+   blc(_specAxis(0))=(unsigned int)startIndex;
+   trc(_specAxis(0))=(unsigned int)endIndex;
    const LCSlicer region(blc, trc);
    //cout << "before getregion()" << endl;
    //ImageRegion mask = fitsImage.getRegion(fitsImage.getDefaultMask(), RegionHandler::Masks);
    //cout << "after getregion()" << endl;
-   SubImage<Float> subImage(*image, ImageRegion(region));
-   ImageMoments<Float> moment(subImage, *_log, true, true);
+   SubImage<float> subImage(*image, ImageRegion(region));
+   ImageMoments<float> moment(subImage, *_log, true, true);
    if (!moment.setMoments(momentVec)) {
    	*_log << LogIO::SEVERE << moment.errorMessage() << LogIO::POST;
       return false;
@@ -597,7 +597,7 @@ Bool SpectralCollapser::_moments(const ImageInterface<Float> *image, const Vecto
 	   *_log << LogIO::SEVERE << exc.getMesg() << LogIO::POST;
 	   return false;
    }
-   std::vector<std::shared_ptr<MaskedLattice<Float> > > images;
+   std::vector<std::shared_ptr<MaskedLattice<float> > > images;
    try {
 	   images = moment.createMoments(false, outname, false);
    }
@@ -605,7 +605,7 @@ Bool SpectralCollapser::_moments(const ImageInterface<Float> *image, const Vecto
 	   *_log << LogIO::SEVERE << exc.getMesg() << LogIO::POST;
 	   return false;
    }
-	for (uInt i=0; i<images.size(); i++) {
+	for (unsigned int i=0; i<images.size(); i++) {
 		cout << "out shape: " << images[i]->shape() << endl;
 		//delete images[i];
 	}
@@ -616,11 +616,11 @@ Bool SpectralCollapser::_moments(const ImageInterface<Float> *image, const Vecto
 		return true;
 }
 
-Bool SpectralCollapser::_mergeDataError( const String &outImg, const String &dataImg, const String &errorImg, const Float &normError) const {
+bool SpectralCollapser::_mergeDataError( const String &outImg, const String &dataImg, const String &errorImg, const float &normError) const {
 
 	// open the data and the error image
-	ImageInterface<Float>  *data  = new PagedImage<Float>(dataImg, TableLock::AutoNoReadLocking);
-	ImageInterface<Float>  *error = new PagedImage<Float>(errorImg, TableLock::AutoNoReadLocking);
+	ImageInterface<float>  *data  = new PagedImage<float>(dataImg, TableLock::AutoNoReadLocking);
+	ImageInterface<float>  *error = new PagedImage<float>(errorImg, TableLock::AutoNoReadLocking);
 
 	// create the tiled shape for the output image
 	IPosition newShape=IPosition(data->shape());
@@ -629,24 +629,24 @@ Bool SpectralCollapser::_mergeDataError( const String &outImg, const String &dat
 
 	// create the coordinate system for the output image
 	CoordinateSystem newCSys = data->coordinates();
-	Vector<Int> quality(2);
+	Vector<int> quality(2);
 	quality(0) = Quality::DATA;
 	quality(1) = Quality::ERROR;
 	QualityCoordinate qualAxis(quality);
 	newCSys.addCoordinate(qualAxis);
 
-	Array<Float> outData=Array<Float>(newShape, 0.0f);
-	Array<Bool>  outMask;
+	Array<float> outData=Array<float>(newShape, 0.0f);
+	Array<bool>  outMask;
 
 	// get all the data values
-	Array<Float> inData, inError;
-	Array<Bool> inDataMask, inErrorMask;
+	Array<float> inData, inError;
+	Array<bool> inDataMask, inErrorMask;
 	Slicer inSlicer(IPosition((data->shape()).size(), 0), IPosition(data->shape()));
 	data->doGetSlice(inData, inSlicer);
 
 	// define in the output array
 	// the slicers for data and error
-	Int qualCooPos, qualIndex;
+	int qualCooPos, qualIndex;
 	qualCooPos = newCSys.findCoordinate(Coordinate::QUALITY);
 	(newCSys.qualityCoordinate(qualCooPos)).toPixel(qualIndex, Quality::DATA);
 	IPosition outStart(newShape.size(), 0);
@@ -664,14 +664,14 @@ Bool SpectralCollapser::_mergeDataError( const String &outImg, const String &dat
 	// check whether a mask is necessary
 	if (data->hasPixelMask() || error->hasPixelMask()){
 		// create the output mask
-		outMask=Array<Bool>(newShape, true);
+		outMask=Array<bool>(newShape, true);
 
 		// make the mask for the data values
 		if (data->hasPixelMask()){
 			inDataMask  = (data->pixelMask()).get();
 		}
 		else{
-			inDataMask = Array<Bool>(data->shape(), true);
+			inDataMask = Array<bool>(data->shape(), true);
 		}
 
 		// make the mask for the error values
@@ -679,7 +679,7 @@ Bool SpectralCollapser::_mergeDataError( const String &outImg, const String &dat
 			inErrorMask  = (error->pixelMask()).get();
 		}
 		else{
-			inErrorMask = Array<Bool>(error->shape(), true);
+			inErrorMask = Array<bool>(error->shape(), true);
 		}
 	}
 
@@ -690,10 +690,10 @@ Bool SpectralCollapser::_mergeDataError( const String &outImg, const String &dat
 			inErrorMask = false;
 		}
 		else{
-			outMask=Array<Bool>(newShape, true);
+			outMask=Array<bool>(newShape, true);
 
-			inDataMask  = Array<Bool>(data->shape(), true);
-			inErrorMask = Array<Bool>(error->shape(), false);
+			inDataMask  = Array<bool>(data->shape(), true);
+			inErrorMask = Array<bool>(error->shape(), false);
 		}
 	}
 	else if (normError>1.0){
@@ -723,7 +723,7 @@ Bool SpectralCollapser::_mergeDataError( const String &outImg, const String &dat
 
 void SpectralCollapser::_addMiscInfo(const String &outName, const String &wcsInput, const String &chanInput,
 		const SpectralCollapser::CollapseType &collType, const SpectralCollapser::CollapseError &collError) const {
-	ImageInterface<Float>  *outImg  = new PagedImage<Float>(outName, TableLock::AutoNoReadLocking);
+	ImageInterface<float>  *outImg  = new PagedImage<float>(outName, TableLock::AutoNoReadLocking);
 
 	// get the collapse type and error type as strings
 	String strCollType, strCollError;

@@ -57,11 +57,11 @@ SpectralFitter::~SpectralFitter() {
 	delete _log;
 }
 
-Bool SpectralFitter::fit(const Vector<Float> &spcVals,
-		const Vector<Float> &yVals, const Vector<Float> &eVals,
-		const Float startVal, const Float endVal,
-		const Bool fitGauss, const Bool fitPoly,
-		const uInt nPoly, String &msg) {
+bool SpectralFitter::fit(const Vector<float> &spcVals,
+		const Vector<float> &yVals, const Vector<float> &eVals,
+		const float startVal, const float endVal,
+		const bool fitGauss, const bool fitPoly,
+		const unsigned int nPoly, String &msg) {
 
 	*_log << LogOrigin("SpectralFitter", "fit", WHERE);
 	_fitStatus=SpectralFitter::UNKNOWN;
@@ -72,11 +72,11 @@ Bool SpectralFitter::fit(const Vector<Float> &spcVals,
 		return false;
 	}
 
-	Bool ascending = true;
+	bool ascending = true;
 	if (spcVals(spcVals.size() - 1) < spcVals(0))
 		ascending = false;
 
-	uInt startIndex, endIndex;
+	unsigned int startIndex, endIndex;
 	if (ascending) {
 		if (endVal < spcVals(0)) {
 			msg = "Start value: " + casacore::ValueToString(endVal) +
@@ -120,8 +120,8 @@ Bool SpectralFitter::fit(const Vector<Float> &spcVals,
 	}
 
 	// prepare the fit images
-	Vector<Bool> maskVals;
-	Vector<Double> weightVals;
+	Vector<bool> maskVals;
+	Vector<double> weightVals;
 	if (!_prepareData(spcVals, eVals, startIndex, endIndex, maskVals, weightVals)){
 		msg = String("The error array contains values <0.0!");
 		*_log << LogIO::WARN << msg << LogIO::POST;
@@ -141,7 +141,7 @@ Bool SpectralFitter::fit(const Vector<Float> &spcVals,
 	}
 
 	// convert the input values to Double
-	Vector<Double> dspcVals(spcVals.size()), dyVals(yVals.size());
+	Vector<double> dspcVals(spcVals.size()), dyVals(yVals.size());
 	convertArray(dspcVals,	spcVals);
 	convertArray(dyVals,	yVals);
 
@@ -168,7 +168,7 @@ Bool SpectralFitter::fit(const Vector<Float> &spcVals,
 	//_report(_fit.getList(false), *_log);
 
 	// do the fit
-	Bool ok(false);
+	bool ok(false);
 	try {
 		ok = _fit.fit();
 	} catch (AipsError& x) {
@@ -189,8 +189,8 @@ Bool SpectralFitter::fit(const Vector<Float> &spcVals,
 	return true;
 }
 
-void SpectralFitter::getFit(const Vector<Float> &spcVals, Vector<Float> &spcFit, Vector<Float> &yFit) const{
-	Vector<Double> tmp;
+void SpectralFitter::getFit(const Vector<float> &spcVals, Vector<float> &spcFit, Vector<float> &yFit) const{
+	Vector<double> tmp;
 
 	// re-size all vectors
 	spcFit.resize(_endIndex-_startIndex+1);
@@ -239,12 +239,12 @@ void SpectralFitter::_setUp() {
 	*_log << LogOrigin("SpectralFitter", "setUp");
 
 	// setup the fitter and the status
-	_fit = ProfileFit1D<Double>();
+	_fit = ProfileFit1D<double>();
 	_fitStatus=SpectralFitter::UNKNOWN;
 }
 
-Bool SpectralFitter::_prepareData(const Vector<Float> &xVals, const Vector<Float> &eVals,
-		const Int &startIndex, const Int &endIndex, Vector<Bool> &maskVals, Vector<Double> &weightVals) const {
+bool SpectralFitter::_prepareData(const Vector<float> &xVals, const Vector<float> &eVals,
+		const int &startIndex, const int &endIndex, Vector<bool> &maskVals, Vector<double> &weightVals) const {
 
 	// create the mask
 	maskVals.resize(xVals.size());
@@ -255,12 +255,12 @@ Bool SpectralFitter::_prepareData(const Vector<Float> &xVals, const Vector<Float
 	if (eVals.size()>0){
 		weightVals.resize(xVals.size());
 		weightVals=0.0;
-		Vector<Double> one(eVals.size(), 1.0);
-		Vector<Double> deVals(eVals.size(), 0.0);
+		Vector<double> one(eVals.size(), 1.0);
+		Vector<double> deVals(eVals.size(), 0.0);
 		convertArray(deVals, eVals);
 
 		// find the minimum of the error values
-		Double minVal=min(eVals(IPosition(1, startIndex), IPosition(1, endIndex)));
+		double minVal=min(eVals(IPosition(1, startIndex), IPosition(1, endIndex)));
 
 		// a value smaller zero make no sense
 		if (minVal<0.0){
@@ -280,30 +280,30 @@ Bool SpectralFitter::_prepareData(const Vector<Float> &xVals, const Vector<Float
 	return true;
 }
 
-Bool SpectralFitter::_prepareElems(const Bool fitGauss, const Bool fitPoly, const uInt nPoly, Vector<Double> &xVals,
-		Vector<Double> &yVals, SpectralList& list){
-	Int nQuart=max(1,Int((_endIndex-_startIndex)/4));
+bool SpectralFitter::_prepareElems(const bool fitGauss, const bool fitPoly, const unsigned int nPoly, Vector<double> &xVals,
+		Vector<double> &yVals, SpectralList& list){
+	int nQuart=max(1,int((_endIndex-_startIndex)/4));
 
-	Double leftYVal(0.0), rightYVal(0.0);
-	Double leftXVal(0.0), rightXVal(0.0);
-	for (uInt index=_startIndex; index < (_startIndex+nQuart); index++){
+	double leftYVal(0.0), rightYVal(0.0);
+	double leftXVal(0.0), rightXVal(0.0);
+	for (unsigned int index=_startIndex; index < (_startIndex+nQuart); index++){
 		leftXVal += xVals(index);
 		leftYVal += yVals(index);
 	}
-	leftXVal /= Double(nQuart);
-	leftYVal /= Double(nQuart);
+	leftXVal /= double(nQuart);
+	leftYVal /= double(nQuart);
 
-	for (uInt index=_endIndex; index > (_endIndex-nQuart); index--){
+	for (unsigned int index=_endIndex; index > (_endIndex-nQuart); index--){
 		rightXVal += xVals(index);
 		rightYVal += yVals(index);
 	}
-	rightXVal /= Double(nQuart);
-	rightYVal /= Double(nQuart);
+	rightXVal /= double(nQuart);
+	rightYVal /= double(nQuart);
 
 	// make sure that the wavelength
 	// is 'ascending'
 	if (xVals(_startIndex)>xVals(_endIndex)){
-		Double tmp;
+		double tmp;
 		tmp       = leftXVal;
 		leftXVal  = rightXVal;
 		rightXVal = tmp;
@@ -317,11 +317,11 @@ Bool SpectralFitter::_prepareElems(const Bool fitGauss, const Bool fitPoly, cons
 	// of the polynomial and add it
 	if (fitPoly) {
 		if (nPoly==0){
-			Vector<Double> pPar(1, 0.5*(rightYVal+leftYVal));
+			Vector<double> pPar(1, 0.5*(rightYVal+leftYVal));
 			list.add(PolynomialSpectralElement(pPar));
 		}
 		else if (nPoly==1){
-			Vector<Double> pPar(2, 0.0);
+			Vector<double> pPar(2, 0.0);
 			pPar(1) = (rightYVal-leftYVal) / (rightXVal-leftXVal);
 			pPar(0) = rightYVal - pPar(1)*rightXVal;
 			list.add(PolynomialSpectralElement(pPar));
@@ -331,18 +331,18 @@ Bool SpectralFitter::_prepareElems(const Bool fitGauss, const Bool fitPoly, cons
 	// estimate the parameters
 	// of the Gaussian and add it
 	if (fitGauss){
-		Double gAmp(0.0), gCentre(0.0), gSigma(0.0);
+		double gAmp(0.0), gCentre(0.0), gSigma(0.0);
 
 		// integrate over the data
-		Double curveIntegral(0.0), polyIntegral(0.0), averDisp(0.0);
-		for (uInt index=_startIndex; index < (_endIndex+1); index++)
+		double curveIntegral(0.0), polyIntegral(0.0), averDisp(0.0);
+		for (unsigned int index=_startIndex; index < (_endIndex+1); index++)
 			curveIntegral += yVals(index);
 
 		// integrate over the estimated polynomial
-		polyIntegral   = 0.5*(rightYVal+leftYVal)*Double(_endIndex-_startIndex+1);
+		polyIntegral   = 0.5*(rightYVal+leftYVal)*double(_endIndex-_startIndex+1);
 
 		// compute the average dispersion
-		averDisp = fabs(xVals(_endIndex) - xVals(_startIndex)) /  Double(_endIndex-_startIndex);
+		averDisp = fabs(xVals(_endIndex) - xVals(_startIndex)) /  double(_endIndex-_startIndex);
 
 		// make an estimate for the sigma (FWHM ~1/4 of x-range);
 		// get the amplitude estimate from the integral and the sigma;
@@ -366,12 +366,12 @@ String SpectralFitter::_report(LogIO &os, const SpectralList &list, const String
 	String spTypeStr;
 	String intUnit(""), slopeUnit(""), xStreamUnit(""), yStreamUnit("");
 	//Vector<Double> params, errors;
-	Double gaussAmpV(0.0), gaussCentV(0.0), gaussSigmaV(0.0), gaussFWHMV(0.0);
-	Double gaussAmpE(0.0), gaussCentE(0.0), gaussSigmaE(0.0), gaussFWHME(0.0);
-	Double gaussAreaV(0.0), gaussAreaE(0.0);
-	Double polyOffsetV(0.0), polySlopeV(0.0);
-	Double polyOffsetE(0.0), polySlopeE(0.0);
-	Int gaussIndex(-1), polyIndex(-1);
+	double gaussAmpV(0.0), gaussCentV(0.0), gaussSigmaV(0.0), gaussFWHMV(0.0);
+	double gaussAmpE(0.0), gaussCentE(0.0), gaussSigmaE(0.0), gaussFWHME(0.0);
+	double gaussAreaV(0.0), gaussAreaE(0.0);
+	double polyOffsetV(0.0), polySlopeV(0.0);
+	double polyOffsetE(0.0), polySlopeE(0.0);
+	int gaussIndex(-1), polyIndex(-1);
 
 	// compose the unit for the Gauss integral
 	if (xUnit.size()>0 && yUnit.size()>0) {
@@ -395,16 +395,16 @@ String SpectralFitter::_report(LogIO &os, const SpectralList &list, const String
 		yStreamUnit = String(" (")+yPrefixUnit+String(")");
 
 	// go over all elements
-	for (uInt index=0; index < list.nelements(); index++){
+	for (unsigned int index=0; index < list.nelements(); index++){
 
 		// report element type and get the parameters/errors
 		SpectralElement::Types spType = list[index]->getType();
 		spTypeStr = list[index]->fromType(spType);
 		//returnMsg += spTypeStr;
 		//os << LogIO::NORMAL << "Element No. " << casacore::ValueToString(index) << ": " << spTypeStr << LogIO::POST;
-		Vector<Double> params = list[index]->get();
+		Vector<double> params = list[index]->get();
 		//list[index]->getError(errors);
-		Vector<Double> errors = list[index]->getError();
+		Vector<double> errors = list[index]->getError();
 
 		switch (spType){
 
@@ -462,7 +462,7 @@ String SpectralFitter::_report(LogIO &os, const SpectralList &list, const String
 
 	// if possible, compute and report the equivalent width
 	if (gaussIndex > -1 && polyIndex >- 1){
-		Double centVal = (*list[polyIndex])(gaussCentV);
+		double centVal = (*list[polyIndex])(gaussCentV);
 		if (centVal==0.0){
 			sstream << LogIO::NORMAL << "  Continuum is 0.0 - can not compute equivalent width!" << LogIO::POST;
 		}

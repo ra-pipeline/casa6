@@ -197,10 +197,10 @@ class BLTableParser : public BLParameterParser {
   void parse();
   //Returns order or npiece in BLParameterSet structure depending on datatype.
   uint16_t GetTypeOrder(size_t const &baseline_type, 
-                        casacore::uInt const irow, casacore::uInt const ipol);
+                        unsigned int const irow, unsigned int const ipol);
   BaselineTable *bt_;
   std::map<std::string, std::vector<double> > sortedTimes_;
-  std::map<std::string, std::vector<casacore::uInt> > timeSortedIdx_;
+  std::map<std::string, std::vector<unsigned int> > timeSortedIdx_;
   std::map<std::string, size_t> numRows_;
 };
 

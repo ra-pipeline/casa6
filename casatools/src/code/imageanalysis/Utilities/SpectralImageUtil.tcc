@@ -28,16 +28,16 @@
 
 
 
-template <typename T>  casacore::SubImage<T>* SpectralImageUtil::getChannel(casacore::ImageInterface<T>& theIm, casacore::Int beginchannel, casacore::Int endchannel, casacore::Bool writeAccess){
+template <typename T>  casacore::SubImage<T>* SpectralImageUtil::getChannel(casacore::ImageInterface<T>& theIm, int beginchannel, int endchannel, bool writeAccess){
     casacore::CoordinateSystem csys=theIm.coordinates();
     if(endchannel<0 )
       endchannel=beginchannel;
     if(beginchannel > endchannel){ 
-      casacore::Int temp=endchannel;
+      int temp=endchannel;
       endchannel=beginchannel;
       beginchannel=temp;
     }
-    casacore::Int spectralIndex=casacore::CoordinateUtil::findSpectralAxis(csys);
+    int spectralIndex=casacore::CoordinateUtil::findSpectralAxis(csys);
     casacore::IPosition blc(theIm.shape());
     casacore::IPosition trc(theIm.shape());
     blc-=blc; //set all values to 0

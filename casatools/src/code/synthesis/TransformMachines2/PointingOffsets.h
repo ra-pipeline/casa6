@@ -57,20 +57,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     PointingOffsets& operator=(const PointingOffsets& other);
 
     void setEPJones(SolvableVisJones* epJ) {epJ_p.reset(epJ);};
-    virtual casacore::Vector<casacore::Vector<casacore::Double> >findMosaicPointingOffset(const casacore::ImageInterface<casacore::Complex>& image,
-									const vi::VisBuffer2& vb, const casacore::Bool& doPointing=false);
+    virtual casacore::Vector<casacore::Vector<double> >findMosaicPointingOffset(const casacore::ImageInterface<casacore::Complex>& image,
+									const vi::VisBuffer2& vb, const bool& doPointing=false);
 
-    virtual casacore::Vector<casacore::Vector<casacore::Double> >findAntennaPointingOffset(const casacore::ImageInterface<casacore::Complex>& image,
-									 const vi::VisBuffer2& vb, const casacore::Bool& doPointing=true);
+    virtual casacore::Vector<casacore::Vector<double> >findAntennaPointingOffset(const casacore::ImageInterface<casacore::Complex>& image,
+									 const vi::VisBuffer2& vb, const bool& doPointing=true);
 
     virtual void fetchPointingOffset(const casacore::ImageInterface<casacore::Complex>& image,
-				     const vi::VisBuffer2& vb, const casacore::Bool doPointing=false);
+				     const vi::VisBuffer2& vb, const bool doPointing=false);
 
     casacore::Vector<double> gradPerPixel(const casacore::Vector<double>& p);
-    casacore::Vector<casacore::Double>& toPix(const vi::VisBuffer2& vb, 
+    casacore::Vector<double>& toPix(const vi::VisBuffer2& vb, 
 					      const casacore::MDirection& dir1, const casacore::MDirection& dir2);
 
-    std::vector<std::vector<double> > fetchAntOffsetToPix(const vi::VisBuffer2& vb, const casacore::Bool doPointing);
+    std::vector<std::vector<double> > fetchAntOffsetToPix(const vi::VisBuffer2& vb, const bool doPointing);
 
     void storeImageParams(const casacore::ImageInterface<casacore::Complex>& iimage, const vi::VisBuffer2& vb);
 
@@ -79,12 +79,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     void setOverSampling(const int& os) {convOversampling_p=os;}
 
-    void setAntGridPointingOffsets(const casacore::Vector<casacore::Vector<casacore::Double> >& antGridPointingOffsets){cachedAntGridPointingOffsets_p.reference(antGridPointingOffsets);};
+    void setAntGridPointingOffsets(const casacore::Vector<casacore::Vector<double> >& antGridPointingOffsets){cachedAntGridPointingOffsets_p.reference(antGridPointingOffsets);};
 
-    casacore::Vector<casacore::Vector<casacore::Double> > pullPointingOffsets(){return cachedPointingOffsets_p;};
-    casacore::Vector<casacore::Vector<casacore::Double> > pullAntGridPointingOffsets(){return cachedAntGridPointingOffsets_p;};
+    casacore::Vector<casacore::Vector<double> > pullPointingOffsets(){return cachedPointingOffsets_p;};
+    casacore::Vector<casacore::Vector<double> > pullAntGridPointingOffsets(){return cachedAntGridPointingOffsets_p;};
     // casacore::Vector<casacore::Vector<casacore::Double> > pullAntGridPointingOffsets(const int& row){return cachedAntGridPointingOffsets_p(row);};
-    casacore::Vector<casacore::Double> getIncrement(){return dc_p.increment();}
+    casacore::Vector<double> getIncrement(){return dc_p.increment();}
 
   private:
 
@@ -103,7 +103,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::shared_ptr<SolvableVisJones> epJ_p;
     bool doPointing_p;
     VisBufferUtil vbUtils_p;
-    casacore::Vector<casacore::Vector<casacore::Double> > cachedPointingOffsets_p, cachedAntGridPointingOffsets_p;
+    casacore::Vector<casacore::Vector<double> > cachedPointingOffsets_p, cachedAntGridPointingOffsets_p;
 
     int PO_DEBUG_P;
   };

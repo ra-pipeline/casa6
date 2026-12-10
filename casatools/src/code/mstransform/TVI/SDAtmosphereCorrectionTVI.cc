@@ -84,13 +84,13 @@ class ScopeGuard {
     std::function<void()> func_;
 };
 
-inline String timeToString(Double timeInSec) {
+inline String timeToString(double timeInSec) {
   return MVTime(Quantity(timeInSec, "s")).string(MVTime::FITS);
 }
 
-inline void sortTime(Vector<Double> &timeData, Vector<uInt> &indexVector) {
-  Bool b = false;
-  Double const *p = timeData.getStorage(b);
+inline void sortTime(Vector<double> &timeData, Vector<unsigned int> &indexVector) {
+  bool b = false;
+  double const *p = timeData.getStorage(b);
   ScopeGuard guard([&]() {
     timeData.freeStorage(p, b);
   });
@@ -98,37 +98,37 @@ inline void sortTime(Vector<Double> &timeData, Vector<uInt> &indexVector) {
   sort.sort(indexVector, timeData.nelements());
 }
 
-inline uInt makeUnique(Vector<Double> const &data, Vector<uInt> const &sortIndex, Vector<uInt> &uniqueIndex) {
+inline unsigned int makeUnique(Vector<double> const &data, Vector<unsigned int> const &sortIndex, Vector<unsigned int> &uniqueIndex) {
   uniqueIndex.resize(data.nelements());
   assert(data.nelements() == sortIndex.nelements());
-  uInt n = 0;
+  unsigned int n = 0;
   uniqueIndex[n++] = sortIndex[0];
-  Double prev = data[sortIndex[0]];
-  for (uInt i = 0; i < data.nelements(); ++i) {
-    uInt j = sortIndex[i];
-    Double current = data[j];
+  double prev = data[sortIndex[0]];
+  for (unsigned int i = 0; i < data.nelements(); ++i) {
+    unsigned int j = sortIndex[i];
+    double current = data[j];
     if (current != prev) {
       uniqueIndex[n++] = j;
     }
     prev = current;
   }
-  uniqueIndex.resize(n, True);
+  uniqueIndex.resize(n, true);
   return n;
 }
 
-inline Vector<Double> getMedianDataPerTime(uInt const n, Vector<uInt> const &uniqueVector,
-  Vector<uInt> const &indexVector, Vector<Double> const &data) {
-  Vector<Double> out(n);
-  Bool const sorted = False;
-  Bool const takeEvenMean = True;
-  Bool const inPlace = True;
+inline Vector<double> getMedianDataPerTime(unsigned int const n, Vector<unsigned int> const &uniqueVector,
+  Vector<unsigned int> const &indexVector, Vector<double> const &data) {
+  Vector<double> out(n);
+  bool const sorted = false;
+  bool const takeEvenMean = true;
+  bool const inPlace = true;
   assert(n > 0);
-  for (uInt i = 0; i < n; ++i) {
-    uInt const iStart = uniqueVector[i];
-    uInt const iEnd = (i < n - 1) ? uniqueVector[i + 1] : indexVector.nelements();
-    uInt const nElem = iEnd - iStart;
-    Vector<Double> tmp(nElem);
-    for (uInt j = 0; j < nElem; ++j) {
+  for (unsigned int i = 0; i < n; ++i) {
+    unsigned int const iStart = uniqueVector[i];
+    unsigned int const iEnd = (i < n - 1) ? uniqueVector[i + 1] : indexVector.nelements();
+    unsigned int const nElem = iEnd - iStart;
+    Vector<double> tmp(nElem);
+    for (unsigned int j = 0; j < nElem; ++j) {
       tmp[j] = data[indexVector[j + iStart]];
     }
     out[i] = median(tmp, sorted, takeEvenMean, inPlace);
@@ -136,16 +136,16 @@ inline Vector<Double> getMedianDataPerTime(uInt const n, Vector<uInt> const &uni
   return out;
 }
 
-inline std::pair<Int, Int> findNearestIndex(Vector<Double> const &data, Double const target) {
-  Bool found = false;
+inline std::pair<int, int> findNearestIndex(Vector<double> const &data, double const target) {
+  bool found = false;
   // data is sorted in ascending order
-  Vector<Double> diff(data.nelements());
-  for (uInt i = 0; i < diff.nelements(); ++i) {
+  Vector<double> diff(data.nelements());
+  for (unsigned int i = 0; i < diff.nelements(); ++i) {
     diff[i] = data[i] - data[0];
   }
-  Int index = binarySearch(found, data, target, data.nelements());
-  Int prev = kInvalidIndex;
-  Int next = kInvalidIndex;
+  int index = binarySearch(found, data, target, data.nelements());
+  int prev = kInvalidIndex;
+  int next = kInvalidIndex;
   if (found) {
     prev = index;
     next = index;
@@ -160,14 +160,14 @@ inline std::pair<Int, Int> findNearestIndex(Vector<Double> const &data, Double c
 
 // implementation of np.convolve(mode='same')
 // CAS-14343/PIPEREQ-279 implementation has been tweaked to mitigate the boundary effect
-inline Vector<Double> convolve1DTriangle(Vector<Double> const &in) {
+inline Vector<double> convolve1DTriangle(Vector<double> const &in) {
   constexpr unsigned int kNumKernel = 3u;
   // normalized symmetric kernel
   // we don't need to invert it for convolution operation
-  constexpr Double kKernelTriangle[] = {0.25, 0.5, 0.25};
+  constexpr double kKernelTriangle[] = {0.25, 0.5, 0.25};
   unsigned int const n = in.nelements();
   assert(n >= kNumKernel);
-  Vector<Double> out(n, 0.0);
+  Vector<double> out(n, 0.0);
   // CAS-14343/PIPEREQ-279
   // Output array, out, is normalized with the sum of kernel to mitigate
   // boundary effect. Since kernel is normalized, where sum(kKernelTriangle) is 1,
@@ -182,13 +182,13 @@ inline Vector<Double> convolve1DTriangle(Vector<Double> const &in) {
   return out;
 }
 
-inline Vector<Double> convolve1DHanning(Vector<Double> const &in) {
+inline Vector<double> convolve1DHanning(Vector<double> const &in) {
   // normalized spectral response for Hanning window, FWHM=10
   constexpr unsigned int kNumKernel = 29u;
   constexpr unsigned int kIndexKernelCenter = kNumKernel / 2u;
   // normalized symmetric kernel
   // we don't need to invert it for convolution operation
-  constexpr Double kKernelHanning[] = {
+  constexpr double kKernelHanning[] = {
     -0.00098041, -0.00202866, -0.00265951, -0.00222265,
     0.00000000, 0.00465696, 0.01217214, 0.02260546, 0.03556241,
     0.05017949, 0.06519771, 0.07911911, 0.09042184, 0.09779662,
@@ -198,16 +198,16 @@ inline Vector<Double> convolve1DHanning(Vector<Double> const &in) {
   };
   unsigned int const n = in.nelements();
   assert(n >= kNumKernel);
-  std::unique_ptr<Double[]> out(new Double[n]);
-  Bool b;
-  Double const *in_p = in.getStorage(b);
+  std::unique_ptr<double[]> out(new double[n]);
+  bool b;
+  double const *in_p = in.getStorage(b);
   // CAS-14343/PIPEREQ-279
   // Output array, out, is normalized with the sum of kernel to mitigate
   // boundary effect. Since kernel is normalized, where sum(kKernelHanning) is 1,
   // explicit normalization is necessary only for edge channels.
   for (unsigned int i = 0u; i < kIndexKernelCenter; ++i) {
     out[i] = 0.0;
-    Double normalizer = 0.0;
+    double normalizer = 0.0;
     for (unsigned int j = 0u; j < kIndexKernelCenter + i + 1; ++j) {
       unsigned int k = kIndexKernelCenter - i + j;
       out[i] += in_p[j] * kKernelHanning[k];
@@ -224,7 +224,7 @@ inline Vector<Double> convolve1DHanning(Vector<Double> const &in) {
   }
   for (unsigned int i = n - kIndexKernelCenter; i < n; ++i) {
     out[i] = 0.0;
-    Double normalizer = 0.0;
+    double normalizer = 0.0;
     for (unsigned int j = i - kIndexKernelCenter; j < n; ++j) {
       unsigned int k = j - (i - kIndexKernelCenter);
       out[i] += in_p[j] * kKernelHanning[k];
@@ -233,21 +233,21 @@ inline Vector<Double> convolve1DHanning(Vector<Double> const &in) {
     out[i] /= normalizer;
   }
   in.freeStorage(in_p, b);
-  return Vector<Double>(IPosition(1, n), out.release(), TAKE_OVER);
+  return Vector<double>(IPosition(1, n), out.release(), TAKE_OVER);
 }
 
-inline Vector<Double> getTrjSkySpec(atm::SkyStatus *skyStatus, unsigned int const nchan) {
+inline Vector<double> getTrjSkySpec(atm::SkyStatus *skyStatus, unsigned int const nchan) {
   // TODO: OMP parallelization
-  Vector<Double> trj(nchan);
+  Vector<double> trj(nchan);
   for (unsigned int i = 0; i < nchan; ++i) {
     trj[i] = skyStatus->getTrjSky(i).get(atm::Temperature::UnitKelvin);
   }
   return trj;
 }
 
-inline Vector<Double> getTauSpec(atm::SkyStatus *skyStatus, unsigned int const nchan, Double const airMass) {
+inline Vector<double> getTauSpec(atm::SkyStatus *skyStatus, unsigned int const nchan, double const airMass) {
   // TODO: OMP parallelization
-  Vector<Double> tau(nchan);
+  Vector<double> tau(nchan);
   for(unsigned int i = 0; i < nchan; ++i) {
     tau[i] = (skyStatus->getDryOpacity(i).get(atm::Opacity::UnitNeper) +
               skyStatus->getWetOpacity(i).get(atm::Opacity::UnitNeper))
@@ -256,9 +256,9 @@ inline Vector<Double> getTauSpec(atm::SkyStatus *skyStatus, unsigned int const n
   return tau;
 }
 
-inline Vector<Double> getCorrectionFactor(
-  Vector<Double> const &tSkyOn, Vector<Double> const &tSkyOff, Vector<Double> const &tauOff) {
-  Vector<Double> factor(tSkyOn.nelements());
+inline Vector<double> getCorrectionFactor(
+  Vector<double> const &tSkyOn, Vector<double> const &tSkyOff, Vector<double> const &tauOff) {
+  Vector<double> factor(tSkyOn.nelements());
   // TODO: OMP/SIMD parallelization
   for (size_t i = 0; i < tSkyOn.nelements(); ++i) {
     factor[i] = (tSkyOn[i] - tSkyOff[i]) * std::exp(tauOff[i]);
@@ -269,23 +269,23 @@ inline Vector<Double> getCorrectionFactor(
 // TODO: add target_clones attribute?
 template<class T>
 inline void transformData(
-  std::vector<Vector<Double> > const &correctionFactorList,
-  std::vector<Int> const &indexForCorrection,
+  std::vector<Vector<double> > const &correctionFactorList,
+  std::vector<int> const &indexForCorrection,
   Cube<T> &inout,
   int const numThreads
 ) {
   IPosition const shape = inout.shape();
-  assert(shape[2] == static_cast<Int>(indexForCorrection.size()));
-  Bool b1;
+  assert(shape[2] == static_cast<int>(indexForCorrection.size()));
+  bool b1;
   T *p = inout.getStorage(b1);
   // TODO: optimize condition for multi-threading
   #pragma omp parallel for num_threads(numThreads) if(numThreads > 1 && shape[2] > 10 && shape[1] > 500)
   for (ssize_t ir = 0; ir < shape[2]; ++ir) {
-    Int const index = indexForCorrection[ir];
+    int const index = indexForCorrection[ir];
     if (index >= 0) {
-      Vector<Double> const &correctionFactor = correctionFactorList[index];
-      Bool b2;
-      Double const *cp = correctionFactor.getStorage(b2);
+      Vector<double> const &correctionFactor = correctionFactorList[index];
+      bool b2;
+      double const *cp = correctionFactor.getStorage(b2);
       ssize_t const offset = shape[0] * shape[1] * ir;
       for (ssize_t ic = 0; ic < shape[1]; ++ic) {
         ssize_t idx = offset + shape[0] * ic;
@@ -299,26 +299,26 @@ inline void transformData(
   inout.putStorage(p, b1);
 }
 
-bool isCloseDouble(Double const a, Double const b) {
-  constexpr Double kToleranceDouble = std::numeric_limits<double>::epsilon();
-  Double const relativeDiff = (abs(a) < kToleranceDouble) ? abs(b - a) : abs((b - a) / a);
+bool isCloseDouble(double const a, double const b) {
+  constexpr double kToleranceDouble = std::numeric_limits<double>::epsilon();
+  double const relativeDiff = (abs(a) < kToleranceDouble) ? abs(b - a) : abs((b - a) / a);
   return relativeDiff < kToleranceDouble;
 }
 
-inline Vector<Int> getScienceSpw(MeasurementSet const &ms) {
+inline Vector<int> getScienceSpw(MeasurementSet const &ms) {
   MSMetaData msmd(&ms, kNoCache);
-  std::set<uInt> fdmSpws = msmd.getFDMSpw();
-  std::set<uInt> tdmSpws = msmd.getTDMSpw();
-  std::set<uInt> onSourceSpws = msmd.getSpwsForIntent("OBSERVE_TARGET#ON_SOURCE");
-  std::set<uInt> fdmTdmSpws;
+  std::set<unsigned int> fdmSpws = msmd.getFDMSpw();
+  std::set<unsigned int> tdmSpws = msmd.getTDMSpw();
+  std::set<unsigned int> onSourceSpws = msmd.getSpwsForIntent("OBSERVE_TARGET#ON_SOURCE");
+  std::set<unsigned int> fdmTdmSpws;
   std::set_union(fdmSpws.begin(), fdmSpws.end(),
                  tdmSpws.begin(), tdmSpws.end(),
                  std::inserter(fdmTdmSpws, fdmTdmSpws.end()));
-  std::vector<Int> ss;
+  std::vector<int> ss;
   std::set_intersection(onSourceSpws.begin(), onSourceSpws.end(),
                         fdmTdmSpws.begin(), fdmTdmSpws.end(),
                         std::back_inserter(ss));
-  return Vector<Int>(ss);
+  return Vector<int>(ss);
 }
 
 } // anonymous namespace
@@ -409,7 +409,7 @@ void SDAtmosphereCorrectionTVI::initializeChunk() {
      << " SPW " << currentSpwId_ << LogIO::POST;
 }
 
-void SDAtmosphereCorrectionTVI::originChunks(Bool forceRewind) {
+void SDAtmosphereCorrectionTVI::originChunks(bool forceRewind) {
   TransformingVi2::originChunks(forceRewind);
 
   // initialization
@@ -460,7 +460,7 @@ void SDAtmosphereCorrectionTVI::visibilityObserved(Cube<Complex> & vis) const {
   }
 }
 
-void SDAtmosphereCorrectionTVI::floatData(casacore::Cube<casacore::Float> & fcube) const {
+void SDAtmosphereCorrectionTVI::floatData(casacore::Cube<float> & fcube) const {
   if (getVii()->existsColumn(VisBufferComponent2::FloatData)) {
     getVii()->floatData(fcube);
     if (transformSubchunk_) {
@@ -481,7 +481,7 @@ void SDAtmosphereCorrectionTVI::initializeAtmosphereCorrection(Record const &con
        << LogIO::EXCEPTION;
   }
   processSpwList_ = configuration.asArrayInt("processspw");
-  GenSort<Int>::sort(processSpwList_, Sort::Ascending, Sort::NoDuplicates);
+  GenSort<int>::sort(processSpwList_, Sort::Ascending, Sort::NoDuplicates);
   os << "processspw (input) = " << processSpwList_ << LogIO::POST;
 
   // gain factor
@@ -497,7 +497,7 @@ void SDAtmosphereCorrectionTVI::initializeAtmosphereCorrection(Record const &con
     os << "ERROR in configuration: reference antenna (refant) must be given."
        << LogIO::EXCEPTION;
   }
-  Int const referenceAntenna = configuration.asInt("refant");
+  int const referenceAntenna = configuration.asInt("refant");
   os << "reference antenna ID = " << referenceAntenna << LogIO::POST;
 
   // raw MS name must be given
@@ -523,16 +523,16 @@ void SDAtmosphereCorrectionTVI::initializeAtmosphereCorrection(Record const &con
   auto const nchanColumn = spectralWindowSubtablecols().numChan();
 
   // number of channels per baseband
-  std::map<Int, uInt> nchanPerBB;
-  std::map<SpwId, Int> spwBBMap;
+  std::map<int, unsigned int> nchanPerBB;
+  std::map<SpwId, int> spwBBMap;
   for (auto i = scienceSpws.begin(); i != scienceSpws.end(); ++i) {
     SpwId const spw = *i;
     String const name = nameColumn(spw);
-    Int nchan = nchanColumn(spw);
+    int nchan = nchanColumn(spw);
     auto const pos = name.find("#BB_");
     auto const pos2 = name.find("#", pos + 1);
     if (pos != String::npos && pos + 4 < name.size()) {
-      Int bb = casacore::StringToInt(name.substr(pos + 4, pos2 - pos - 4));
+      int bb = casacore::StringToInt(name.substr(pos + 4, pos2 - pos - 4));
       // cout << "SPW " << spw << ": name \"" << name
       //      << "\" substr " << name.substr(pos + 4, pos2 - pos - 4)
       //      << " pos " << pos + 4 << " pos2 " << pos2
@@ -562,9 +562,9 @@ void SDAtmosphereCorrectionTVI::initializeAtmosphereCorrection(Record const &con
     isTdmSpw_[spw] = (nchanBB == 128u || nchanBB == 256u);
 
     // smoothing control
-    Int const polId = dataDescriptionSubtablecols().polarizationId().get(dataDescriptionId());
-    Int const numPol = polarizationSubtablecols().numCorr().get(polId);
-    uInt numChanPol = nchanBB * numPol;
+    int const polId = dataDescriptionSubtablecols().polarizationId().get(dataDescriptionId());
+    int const numPol = polarizationSubtablecols().numCorr().get(polId);
+    unsigned int numChanPol = nchanBB * numPol;
     doSmooth_[spw] = (numChanPol == 256u || numChanPol == 8192u);
     if (isTdmSpw_[spw]) {
       os << "Spw " << spw << " seems to be TDM-like. "
@@ -578,9 +578,9 @@ void SDAtmosphereCorrectionTVI::initializeAtmosphereCorrection(Record const &con
 
   // notification on non-processing spw
   MSMetaData msmd(&ms(), kNoCache);
-  std::set<uInt> allSpwIds = msmd.getSpwIDs();
-  std::set<uInt> nonProcessingSpws;
-  std::set<uInt> sortedProcessSpwList(processSpwList_.begin(), processSpwList_.end());
+  std::set<unsigned int> allSpwIds = msmd.getSpwIDs();
+  std::set<unsigned int> nonProcessingSpws;
+  std::set<unsigned int> sortedProcessSpwList(processSpwList_.begin(), processSpwList_.end());
   std::set_difference(allSpwIds.begin(), allSpwIds.end(),
                       sortedProcessSpwList.begin(), sortedProcessSpwList.end(),
                       std::inserter(nonProcessingSpws, nonProcessingSpws.begin()));
@@ -611,18 +611,18 @@ void SDAtmosphereCorrectionTVI::initializeAtmosphereModel(Record const &configur
   // AtmProfile
 
   // for tentative default ATM data
-  Vector<Double> timeData;
+  Vector<double> timeData;
   time(timeData);
-  Int currentAtmTimeIndex = 0;
+  int currentAtmTimeIndex = 0;
   os << "atmTime_ size " << atmTime_.size() << LogIO::POST;
-  for (uInt i = 0; i < atmTime_.size(); ++i) {
+  for (unsigned int i = 0; i < atmTime_.size(); ++i) {
     os.output() << std::setprecision(16);
     os << " atmTime_[" << i << "] = " << atmTime_[i] << " (current Time " << timeData[0] << ")" << LogIO::POST;
   }
 
-  std::pair<Int, Int> pair = findNearestIndex(atmTime_, timeData[0]);
+  std::pair<int, int> pair = findNearestIndex(atmTime_, timeData[0]);
   currentAtmTimeIndex = (0 <= pair.first) ? pair.first : pair.second;
-  if (currentAtmTimeIndex < 0 || atmTime_.size() <= static_cast<uInt>(currentAtmTimeIndex)) {
+  if (currentAtmTimeIndex < 0 || atmTime_.size() <= static_cast<unsigned int>(currentAtmTimeIndex)) {
     os << "Failed to obtain valid time index for atmosphere measurement."
        << LogIO::EXCEPTION;
   }
@@ -723,13 +723,13 @@ void SDAtmosphereCorrectionTVI::initializeAtmosphereModel(Record const &configur
   }
 
   // scale height (km)
-  Double scaleHeightValue = (configuration.isDefined("scaleHeight")) ?
+  double scaleHeightValue = (configuration.isDefined("scaleHeight")) ?
     configuration.asDouble("scaleHeight") : 2.0;
   atm::Length wvScaleHeight(scaleHeightValue, atm::Length::UnitKiloMeter);
   os << "scale height = " << wvScaleHeight.get() << LogIO::POST;
 
   // pressure step (mbar)
-  Double pressureStepValue = (configuration.isDefined("pressureStep")) ?
+  double pressureStepValue = (configuration.isDefined("pressureStep")) ?
     configuration.asDouble("pressureStep") : 10.0;
   atm::Pressure pressureStep(pressureStepValue, atm::Pressure::UnitMilliBar);
   os << "pressure step = " << pressureStep.get(atm::Pressure::UnitMilliBar) << LogIO::POST;
@@ -755,12 +755,12 @@ void SDAtmosphereCorrectionTVI::initializeAtmosphereModel(Record const &configur
   std::vector<atm::Temperature> layerTemperatures;
   if (configuration.isDefined("layerBoundaries") &&
       configuration.isDefined("layerTemperatures")) {
-    Vector<Double> lB = configuration.asArrayDouble("layerBoundaries");
-    Vector<Double> lT = configuration.asArrayDouble("layerTemperatures");
+    Vector<double> lB = configuration.asArrayDouble("layerBoundaries");
+    Vector<double> lT = configuration.asArrayDouble("layerTemperatures");
     std::transform(lB.begin(), lB.end(), std::back_inserter(layerBoundaries),
-      [](Double x) {return atm::Length(x, atm::Length::UnitMeter);});
+      [](double x) {return atm::Length(x, atm::Length::UnitMeter);});
     std::transform(lT.begin(), lT.end(), std::back_inserter(layerTemperatures),
-      [](Double x) {return atm::Temperature(x, atm::Temperature::UnitKelvin);});
+      [](double x) {return atm::Temperature(x, atm::Temperature::UnitKelvin);});
     if (layerBoundaries.size() != layerTemperatures.size()) {
       os << "ERROR: list length of layerboundaries and layertemperature should be the same." << LogIO::EXCEPTION;
     }
@@ -809,8 +809,8 @@ void SDAtmosphereCorrectionTVI::initializeAtmosphereModel(Record const &configur
   );
   os << LogIO::DEBUGGING << "disabling thresholds end " << LogIO::POST;
 
-  std::map<SpwId, Vector<Double> > channelFreqsPerSpw;
-  std::map<SpwId, Vector<Double> > channelWidthsPerSpw;
+  std::map<SpwId, Vector<double> > channelFreqsPerSpw;
+  std::map<SpwId, Vector<double> > channelWidthsPerSpw;
   for (auto i = processSpwList_.begin(); i != processSpwList_.end(); ++i) {
     SpwId const spw = *i;
     channelFreqsPerSpw[spw] = spectralWindowSubtablecols().chanFreq().get(spw);
@@ -825,20 +825,20 @@ void SDAtmosphereCorrectionTVI::initializeAtmosphereModel(Record const &configur
     {
       os << "creating SkyStatus for spw " << spw << LogIO::POST;
     }
-    Vector<Double> cf = channelFreqsPerSpw[spw];
-    Vector<Double> cw = channelWidthsPerSpw[spw];
+    Vector<double> cf = channelFreqsPerSpw[spw];
+    Vector<double> cw = channelWidthsPerSpw[spw];
     unsigned int nchan = cf.nelements();
 
     unsigned int refChan = (nchan - 1) / 2;
     double centerFreq = cf[refChan];
-    Double chanSep = (nchan == 1u) ? cw[0] : (cf[nchan - 1] - cf[0]) / static_cast<Double>(nchan - 1);
+    double chanSep = (nchan == 1u) ? cw[0] : (cf[nchan - 1] - cf[0]) / static_cast<double>(nchan - 1);
     if (isTdmSpw_[spw]) {
       // configure 5x finer spectral grid than native one
       // align frequency for channel 0
-      chanSep /= static_cast<Double>(kNumResolveTDM);
+      chanSep /= static_cast<double>(kNumResolveTDM);
       nchan *= kNumResolveTDM;
       refChan = refChan * kNumResolveTDM + (kNumResolveTDM - 1) / 2u;
-      centerFreq += static_cast<Double>(((kNumResolveTDM - 1) / 2u)) * chanSep;
+      centerFreq += static_cast<double>(((kNumResolveTDM - 1) / 2u)) * chanSep;
     }
 
     // SpectralGrid
@@ -864,35 +864,35 @@ void SDAtmosphereCorrectionTVI::initializeAtmosphereModel(Record const &configur
 
 }
 
-Bool SDAtmosphereCorrectionTVI::updateSkyStatus(atm::SkyStatus &skyStatus, Int atmTimeIndex) {
+bool SDAtmosphereCorrectionTVI::updateSkyStatus(atm::SkyStatus &skyStatus, int atmTimeIndex) {
   LogIO os(LogOrigin("SDAtmosphereCorrectionTVI", __func__, WHERE));
   // os << "updateSkyStatus for SPW " << currentSpwId_ << LogIO::POST;
 
   bool isSkyStatusOutdated = false;
-  Double currentTemperatureValue = userTemperatureValue_;
+  double currentTemperatureValue = userTemperatureValue_;
   if (isValueUnset(currentTemperatureValue)) {
-    Double const val = atmTemperatureData_[atmTimeIndex];
-    Double const val2 = skyStatus.getGroundTemperature().get(atm::Temperature::UnitKelvin);
+    double const val = atmTemperatureData_[atmTimeIndex];
+    double const val2 = skyStatus.getGroundTemperature().get(atm::Temperature::UnitKelvin);
     if (!isCloseDouble(val, val2)) {
       isSkyStatusOutdated = true;
     }
     currentTemperatureValue = val;
   }
 
-  Double currentPressureValue = userPressureValue_;
+  double currentPressureValue = userPressureValue_;
   if (isValueUnset(currentPressureValue)) {
-    Double const val = atmPressureData_[atmTimeIndex];
-    Double const val2 = skyStatus.getGroundPressure().get(atm::Pressure::UnitMilliBar);
+    double const val = atmPressureData_[atmTimeIndex];
+    double const val2 = skyStatus.getGroundPressure().get(atm::Pressure::UnitMilliBar);
     if (!isCloseDouble(val, val2)) {
       isSkyStatusOutdated = true;
     }
     currentPressureValue = val;
   }
 
-  Double currentRelHumidityValue = userRelHumidityValue_;
+  double currentRelHumidityValue = userRelHumidityValue_;
   if (isValueUnset(currentRelHumidityValue)) {
-    Double const val = atmRelHumidityData_[atmTimeIndex];
-    Double const val2 = skyStatus.getRelativeHumidity().get(atm::Humidity::UnitPercent);
+    double const val = atmRelHumidityData_[atmTimeIndex];
+    double const val2 = skyStatus.getRelativeHumidity().get(atm::Humidity::UnitPercent);
     if (!isCloseDouble(val, val2)) {
       isSkyStatusOutdated = true;
     }
@@ -913,15 +913,15 @@ Bool SDAtmosphereCorrectionTVI::updateSkyStatus(atm::SkyStatus &skyStatus, Int a
 
   // PYTHON IMPLEMENTATION
   // share time information with CalAtmosphere table
-  Bool isPwvOutdated = False;
+  bool isPwvOutdated = false;
   if (isValueUnset(userPwvValue_)) {
-    Double const val = pwvData_[atmTimeIndex];
-    Double const val2 = skyStatus.getUserWH2O().get(atm::Length::UnitMilliMeter);
+    double const val = pwvData_[atmTimeIndex];
+    double const val2 = skyStatus.getUserWH2O().get(atm::Length::UnitMilliMeter);
     if (!isCloseDouble(val, val2)) {
       // cout << "PWV is different " << val << " vs " << val2 << endl;
       // os.output() << std::setprecision(16);
       // os << "PWV val = " << val << " val2 = " << val2 << LogIO::POST;
-      isPwvOutdated = True;
+      isPwvOutdated = true;
       // os << "updating PWV value for SPW " << currentSpwId_ << LogIO::POST;
       skyStatus.setUserWH2O(atm::Length(val, atm::Length::UnitMilliMeter));
     }
@@ -937,7 +937,7 @@ Bool SDAtmosphereCorrectionTVI::updateSkyStatus(atm::SkyStatus &skyStatus, Int a
     return (isSkyStatusOutdated || isPwvOutdated);
 }
 
-Vector<Double> SDAtmosphereCorrectionTVI::updateCorrectionFactor(atm::SkyStatus &p, Double const currentTime) {
+Vector<double> SDAtmosphereCorrectionTVI::updateCorrectionFactor(atm::SkyStatus &p, double const currentTime) {
   // #pragma omp critical (logging)
   // {
   //   cout << std::setprecision(16)
@@ -946,22 +946,22 @@ Vector<Double> SDAtmosphereCorrectionTVI::updateCorrectionFactor(atm::SkyStatus 
   // LogIO os(LogOrigin("SDAtmosphereCorrectionTVI", __func__, WHERE));
 
   // find OFF_SOURCE time stamps that brackets current time stamp
-  std::pair<Int, Int> nearestIndex = findNearestIndex(offSourceTime_, currentTime);
-  Int const i0 = nearestIndex.first;
-  Int const i1 = nearestIndex.second;
-  Double const offSourceTimePrev =
-    (0 <= i0 && static_cast<uInt>(i0) < offSourceTime_.size()) ?
+  std::pair<int, int> nearestIndex = findNearestIndex(offSourceTime_, currentTime);
+  int const i0 = nearestIndex.first;
+  int const i1 = nearestIndex.second;
+  double const offSourceTimePrev =
+    (0 <= i0 && static_cast<unsigned int>(i0) < offSourceTime_.size()) ?
     offSourceTime_[i0] : kValueUnset;
-  Double const offSourceTimeNext =
-    (0 <= i1 && static_cast<uInt>(i1) < offSourceTime_.size()) ?
+  double const offSourceTimeNext =
+    (0 <= i1 && static_cast<unsigned int>(i1) < offSourceTime_.size()) ?
     offSourceTime_[i1] : kValueUnset;
   // cout << "nearest: " << std::setprecision(16) << offSourceTimePrev << "~" << offSourceTimeNext << endl;
 
   // elevation
-  Double const elevationOn = elevationInterpolator_(currentTime);
+  double const elevationOn = elevationInterpolator_(currentTime);
 
   // cout << "interpolated elevation" << endl;
-  Double elevationOff = kValueUnset;
+  double elevationOff = kValueUnset;
   if (isValueUnset(offSourceTimePrev) && isValueUnset(offSourceTimeNext)) {
     #pragma omp critical
     {
@@ -973,9 +973,9 @@ Vector<Double> SDAtmosphereCorrectionTVI::updateCorrectionFactor(atm::SkyStatus 
   } else if (isValueUnset(offSourceTimeNext)) {
     elevationOff = elevationInterpolator_(offSourceTimePrev);
   } else {
-    Double const elevationOffPrev = elevationInterpolator_(offSourceTimePrev);
+    double const elevationOffPrev = elevationInterpolator_(offSourceTimePrev);
     // cout << "prev: " << elevationOffPrev << endl;
-    Double const elevationOffNext = elevationInterpolator_(offSourceTimeNext);
+    double const elevationOffNext = elevationInterpolator_(offSourceTimeNext);
     // cout << "next: " << elevationOffNext << endl;
     elevationOff =
       ((offSourceTimeNext - currentTime) * elevationOffPrev +
@@ -988,14 +988,14 @@ Vector<Double> SDAtmosphereCorrectionTVI::updateCorrectionFactor(atm::SkyStatus 
 
   // opacity
   unsigned int const nchan = p.getNumChan();
-  Double const airMassOn = 1.0 / cos(M_PI_2 - elevationOn);
+  double const airMassOn = 1.0 / cos(M_PI_2 - elevationOn);
   p.setAirMass(airMassOn);
-  Vector<Double> trjSkySpecOn = getTrjSkySpec(&p, nchan);
-  Double const airMassOff = 1.0 / cos(M_PI_2 - elevationOff);
+  Vector<double> trjSkySpecOn = getTrjSkySpec(&p, nchan);
+  double const airMassOff = 1.0 / cos(M_PI_2 - elevationOff);
   p.setAirMass(airMassOff);
-  Vector<Double> trjSkySpecOff = getTrjSkySpec(&p, nchan);
-  Vector<Double> tauSpecOff = getTauSpec(&p, nchan, airMassOff);
-  Vector<Double> correctionFactor = getCorrectionFactor(trjSkySpecOn, trjSkySpecOff, tauSpecOff);
+  Vector<double> trjSkySpecOff = getTrjSkySpec(&p, nchan);
+  Vector<double> tauSpecOff = getTauSpec(&p, nchan, airMassOff);
+  Vector<double> correctionFactor = getCorrectionFactor(trjSkySpecOn, trjSkySpecOff, tauSpecOff);
 
   // constexpr size_t ic = 0;
   // cout << std::setprecision(16)
@@ -1007,14 +1007,14 @@ Vector<Double> SDAtmosphereCorrectionTVI::updateCorrectionFactor(atm::SkyStatus 
   //      << endl;
 
   // current spw
-  Vector<Double> returnValue;
+  Vector<double> returnValue;
   if (isTdmSpw_[currentSpwId_]) {
     // cout << "SPW " << currentSpwId_ << " is TDM " << endl;
-    Vector<Double> smoothedCorrectionFactor = convolve1DHanning(correctionFactor);
+    Vector<double> smoothedCorrectionFactor = convolve1DHanning(correctionFactor);
     // atm frequency grid is 5x finer than native frequency grid
-    uInt const nativeNumChan = nchanPerSpw_[currentSpwId_];
+    unsigned int const nativeNumChan = nchanPerSpw_[currentSpwId_];
     returnValue.resize(nativeNumChan);
-    for (uInt i = 0; i < nativeNumChan; ++i) {
+    for (unsigned int i = 0; i < nativeNumChan; ++i) {
       returnValue[i] = smoothedCorrectionFactor[i * kNumResolveTDM];
     }
   } else if (doSmooth_[currentSpwId_]) {
@@ -1044,24 +1044,24 @@ void SDAtmosphereCorrectionTVI::updateCorrectionFactorInAdvance() {
   os << LogIO::DEBUGGING << "Updating correction factor for SPW " << currentSpwId_
      << " subchunk " << subchunkId.first << "-" << subchunkId.second << LogIO::POST;
 
-  Vector<Double> timeData;
-  Vector<uInt> indexVector;
-  Vector<uInt> uniqueIndex;
+  Vector<double> timeData;
+  Vector<unsigned int> indexVector;
+  Vector<unsigned int> uniqueIndex;
   time(timeData);
   sortTime(timeData, indexVector);
   makeUnique(timeData, indexVector, uniqueIndex);
-  Vector<Int> stateIdData;
+  Vector<int> stateIdData;
   stateId(stateIdData);
-  std::vector<Double> timeListForCorrection;
+  std::vector<double> timeListForCorrection;
   timeListForCorrection.reserve(uniqueIndex.size());
   os << LogIO::DEBUGGING
      << "Number of subchunk rows is " << timeData.size() << LogIO::POST;
   os << LogIO::DEBUGGING
      << "There are " << uniqueIndex.size()
      << " unique timestamps in the current subchunk" << LogIO::POST;
-  for (uInt i = 0; i < uniqueIndex.size(); ++i) {
-    uInt j = uniqueIndex[i];
-    Int const sid = stateIdData[j];
+  for (unsigned int i = 0; i < uniqueIndex.size(); ++i) {
+    unsigned int j = uniqueIndex[i];
+    int const sid = stateIdData[j];
     static std::string const startstr("OBSERVE_TARGET#ON_SOURCE");
     casacore::String s = stateSubtablecols().obsMode().get(sid);
     bool isOnSource = s.starts_with(startstr);
@@ -1082,12 +1082,12 @@ void SDAtmosphereCorrectionTVI::updateCorrectionFactorInAdvance() {
 
   correctionFactorList_.resize(timeListForCorrection.size());
 
-  std::map<Int, std::vector<unsigned int> > groupByAtmTimeIndex;
+  std::map<int, std::vector<unsigned int> > groupByAtmTimeIndex;
   for (unsigned int i = 0; i < timeListForCorrection.size(); ++i) {
-    Double const currentTime = timeListForCorrection[i];
-    std::pair<Int, Int> pair = findNearestIndex(atmTime_, currentTime);
-    Int const currentAtmTimeIndex = pair.first;
-    if (currentAtmTimeIndex < 0 || atmTime_.nelements() <= static_cast<uInt>(currentAtmTimeIndex)) {
+    double const currentTime = timeListForCorrection[i];
+    std::pair<int, int> pair = findNearestIndex(atmTime_, currentTime);
+    int const currentAtmTimeIndex = pair.first;
+    if (currentAtmTimeIndex < 0 || atmTime_.nelements() <= static_cast<unsigned int>(currentAtmTimeIndex)) {
       os << "Internal Error: wrong ON_SOURCE time." << LogIO::EXCEPTION;
     }
     groupByAtmTimeIndex[currentAtmTimeIndex].push_back(i);
@@ -1095,9 +1095,9 @@ void SDAtmosphereCorrectionTVI::updateCorrectionFactorInAdvance() {
 
   atm::SkyStatus &skyStatus = *(atmSkyStatusPerSpw_[currentSpwId_].get());
   for (auto iter = groupByAtmTimeIndex.begin(); iter != groupByAtmTimeIndex.end(); ++iter) {
-    Int const atmTimeIndex = iter->first;
+    int const atmTimeIndex = iter->first;
     std::vector<unsigned int> timeIndexList = iter->second;
-    Bool const isSkyStatusUpdated = updateSkyStatus(skyStatus, atmTimeIndex);
+    bool const isSkyStatusUpdated = updateSkyStatus(skyStatus, atmTimeIndex);
     if (isSkyStatusUpdated) {
     os << "Initializing ATM profile. SPW " << currentSpwId_
        << " Data timestamp " << timeToString(timeListForCorrection[timeIndexList[0]])
@@ -1108,8 +1108,8 @@ void SDAtmosphereCorrectionTVI::updateCorrectionFactorInAdvance() {
     int const numThreads = min(numThreads_, static_cast<int>(timeIndexList.size()));
     #pragma omp parallel for firstprivate(ss) num_threads(numThreads) if(numThreads > 1)
     for (unsigned int i = 0; i < timeIndexList.size(); ++i) {
-      Double const t = timeListForCorrection[timeIndexList[i]];
-      Vector<Double> correctionFactor = updateCorrectionFactor(ss, t);
+      double const t = timeListForCorrection[timeIndexList[i]];
+      Vector<double> correctionFactor = updateCorrectionFactor(ss, t);
       correctionFactorList_[timeIndexList[i]].assign(correctionFactor);
       // #pragma omp critical (logging)
       // {
@@ -1123,7 +1123,7 @@ void SDAtmosphereCorrectionTVI::updateCorrectionFactorInAdvance() {
 
   indexForCorrection_.resize(timeData.size());
   for (unsigned int i = 0; i < timeData.size(); ++i) {
-    Double const t = timeData[i];
+    double const t = timeData[i];
     auto const pos = std::find(timeListForCorrection.begin(), timeListForCorrection.end(), t);
     if (pos == timeListForCorrection.end()) {
       indexForCorrection_[i] = kInvalidIndex;
@@ -1135,7 +1135,7 @@ void SDAtmosphereCorrectionTVI::updateCorrectionFactorInAdvance() {
 
   // turn on transformation if any rows require correction
   if (std::any_of(indexForCorrection_.begin(), indexForCorrection_.end(),
-                  [](casacore::Int x) {return x != kInvalidIndex;})) {
+                  [](int x) {return x != kInvalidIndex;})) {
     transformSubchunk_ = true;
   }
 }
@@ -1143,14 +1143,14 @@ void SDAtmosphereCorrectionTVI::updateCorrectionFactorInAdvance() {
 void SDAtmosphereCorrectionTVI::readMain(String const &msName) {
   MeasurementSet msObj(msName);
   MSMetaData meta(&msObj, kNoCache);
-  std::set<Double> timeOffSourceSet = meta.getTimesForIntent("OBSERVE_TARGET#OFF_SOURCE");
-  std::vector<Double> timeOffSource(timeOffSourceSet.begin(), timeOffSourceSet.end());
+  std::set<double> timeOffSourceSet = meta.getTimesForIntent("OBSERVE_TARGET#OFF_SOURCE");
+  std::vector<double> timeOffSource(timeOffSourceSet.begin(), timeOffSourceSet.end());
   size_t numBoundaries = 0;
-  Vector<uInt> idx1(timeOffSource.size());
-  Double cache = timeOffSource[0];
+  Vector<unsigned int> idx1(timeOffSource.size());
+  double cache = timeOffSource[0];
   idx1[numBoundaries++] = 0;
-  for (uInt i = 0; i < timeOffSource.size(); ++i) {
-    Double diff = timeOffSource[i] - cache;
+  for (unsigned int i = 0; i < timeOffSource.size(); ++i) {
+    double diff = timeOffSource[i] - cache;
     // PYTHON IMPLEMENTATION
     // threshold (1s) is taken from original script by T. Sawada
     if (diff > 1.0) {
@@ -1158,8 +1158,8 @@ void SDAtmosphereCorrectionTVI::readMain(String const &msName) {
     }
     cache = timeOffSource[i];
   }
-  Vector<uInt> idx2(numBoundaries);
-  for (uInt i = 0; i < numBoundaries - 1; ++i) {
+  Vector<unsigned int> idx2(numBoundaries);
+  for (unsigned int i = 0; i < numBoundaries - 1; ++i) {
     idx2[i] = idx1[i + 1] - 1;
   }
   idx2[numBoundaries - 1] = timeOffSource.size() - 1;
@@ -1167,16 +1167,16 @@ void SDAtmosphereCorrectionTVI::readMain(String const &msName) {
   for (size_t i = 0; i < numBoundaries; ++i) {
     offSourceTime_[i] = (timeOffSource[idx1[i]] + timeOffSource[idx2[i]]) / 2.0;
   }
-  Vector<Double> tmp(numBoundaries);
+  Vector<double> tmp(numBoundaries);
   for (auto i = 0u; i < numBoundaries; ++i) {
     tmp[i] = offSourceTime_[i] - offSourceTime_[0];
   }
 }
 
-void SDAtmosphereCorrectionTVI::readPointing(String const &msName, Int const referenceAntenna) {
+void SDAtmosphereCorrectionTVI::readPointing(String const &msName, int const referenceAntenna) {
   MeasurementSet const ms(msName);
-  uInt numAntennas = ms.antenna().nrow();
-  if (referenceAntenna < 0 || numAntennas <= static_cast<uInt>(referenceAntenna)) {
+  unsigned int numAntennas = ms.antenna().nrow();
+  if (referenceAntenna < 0 || numAntennas <= static_cast<unsigned int>(referenceAntenna)) {
     LogIO os(LogOrigin("SDAtmosphereCorrectionTVI", __func__, WHERE));
     os << "ERROR: reference antenna " << referenceAntenna << " is invalid." << LogIO::EXCEPTION;
   }
@@ -1184,8 +1184,8 @@ void SDAtmosphereCorrectionTVI::readPointing(String const &msName, Int const ref
   LogIO os(LogOrigin("SDAtmosphereCorrectionTVI", __func__, WHERE));
   Table const pointingTable = ms.pointing();
   Table selected = pointingTable(pointingTable.col("ANTENNA_ID") == referenceAntenna);
-  Vector<Double> const elevationTime = ScalarColumn<Double>(selected, "TIME").getColumn();
-  ArrayColumn<Double> directionColumn(selected, "DIRECTION");
+  Vector<double> const elevationTime = ScalarColumn<double>(selected, "TIME").getColumn();
+  ArrayColumn<double> directionColumn(selected, "DIRECTION");
   auto const columnKeywords = directionColumn.keywordSet();
   String const directionRef = columnKeywords.asRecord("MEASINFO").asString("Ref");
   if (!directionRef.starts_with("AZEL")) {
@@ -1193,52 +1193,52 @@ void SDAtmosphereCorrectionTVI::readPointing(String const &msName, Int const ref
     os << "Direction reference " << directionRef << " is not supported. "
        << "Reference should be AZEL-like." << LogIO::EXCEPTION;
   }
-  Array<Double> directionArray = directionColumn.getColumn();
-  Array<Double> elevationArray = Cube<Double>(directionArray).yzPlane(1);
-  Vector<Double> const elevationData(elevationArray);
-  elevationInterpolator_ = Interpolate1D<Double, Double>(
-    ScalarSampledFunctional<Double>(elevationTime),
-    ScalarSampledFunctional<Double>(elevationData), True, True);
-  elevationInterpolator_.setMethod(Interpolate1D<Double, Double>::linear);
+  Array<double> directionArray = directionColumn.getColumn();
+  Array<double> elevationArray = Cube<double>(directionArray).yzPlane(1);
+  Vector<double> const elevationData(elevationArray);
+  elevationInterpolator_ = Interpolate1D<double, double>(
+    ScalarSampledFunctional<double>(elevationTime),
+    ScalarSampledFunctional<double>(elevationData), true, true);
+  elevationInterpolator_.setMethod(Interpolate1D<double, double>::linear);
   // os.output() << std::setprecision(16);
   // os << "elevationTime = " << elevationTime << LogIO::POST;
   // os << "elevationData = " << elevationData << LogIO::POST;
 }
 
 void SDAtmosphereCorrectionTVI::readAsdmAsIsTables(String const &msName) {
-  Vector<Double> pwvTimeLocal;
-  Vector<Double> atmTimeLocal;
-  Vector<Double> pwvDataLocal;
-  Vector<Double> atmTemperatureDataLocal;
-  Vector<Double> atmPressureDataLocal;
-  Vector<Double> atmRelHumidityDataLocal;
+  Vector<double> pwvTimeLocal;
+  Vector<double> atmTimeLocal;
+  Vector<double> pwvDataLocal;
+  Vector<double> atmTemperatureDataLocal;
+  Vector<double> atmPressureDataLocal;
+  Vector<double> atmRelHumidityDataLocal;
 
   File const calWvrTableName(msName + "/ASDM_CALWVR");
   LogIO os(LogOrigin("SDAtmosphereCorrectionTVI", __func__, WHERE));
   os << "CALWVR table \"" << calWvrTableName.path().absoluteName() << "\"" << LogIO::POST;
   if (calWvrTableName.exists()) {
     Table const calWvrTable(calWvrTableName.path().absoluteName());
-    pwvTimeLocal.reference(ScalarColumn<Double>(calWvrTable, "startValidTime").getColumn());
-    pwvDataLocal.reference(ScalarColumn<Double>(calWvrTable, "water").getColumn());
+    pwvTimeLocal.reference(ScalarColumn<double>(calWvrTable, "startValidTime").getColumn());
+    pwvDataLocal.reference(ScalarColumn<double>(calWvrTable, "water").getColumn());
   }
 
   File const calAtmosphereTableName(msName + "/ASDM_CALATMOSPHERE");
   os << "CALATMOSPHERE table \"" << calAtmosphereTableName.path().absoluteName() << "\"" << LogIO::POST;
   if (calAtmosphereTableName.exists()) {
     Table const calAtmosphereTable(calAtmosphereTableName.path().absoluteName());
-    atmTimeLocal.reference(ScalarColumn<Double>(calAtmosphereTable, "startValidTime").getColumn());
-    atmTemperatureDataLocal.reference(ScalarColumn<Double>(calAtmosphereTable, "groundTemperature").getColumn());
-    atmPressureDataLocal.reference(ScalarColumn<Double>(calAtmosphereTable, "groundPressure").getColumn());
-    atmRelHumidityDataLocal.reference(ScalarColumn<Double>(calAtmosphereTable, "groundRelHumidity").getColumn());
+    atmTimeLocal.reference(ScalarColumn<double>(calAtmosphereTable, "startValidTime").getColumn());
+    atmTemperatureDataLocal.reference(ScalarColumn<double>(calAtmosphereTable, "groundTemperature").getColumn());
+    atmPressureDataLocal.reference(ScalarColumn<double>(calAtmosphereTable, "groundPressure").getColumn());
+    atmRelHumidityDataLocal.reference(ScalarColumn<double>(calAtmosphereTable, "groundRelHumidity").getColumn());
   }
 
   if (atmTimeLocal.nelements() > 0) {
-    Vector<uInt> uniqueVector;
-    Vector<uInt> indexVector;
+    Vector<unsigned int> uniqueVector;
+    Vector<unsigned int> indexVector;
     sortTime(atmTimeLocal, indexVector);
-    uInt n = makeUnique(atmTimeLocal, indexVector, uniqueVector);
+    unsigned int n = makeUnique(atmTimeLocal, indexVector, uniqueVector);
     atmTime_.resize(n);
-    for (uInt i = 0; i < n; ++i) {
+    for (unsigned int i = 0; i < n; ++i) {
       atmTime_[i] = atmTimeLocal[indexVector[uniqueVector[i]]];
     }
     atmTemperatureData_ = getMedianDataPerTime(n, uniqueVector, indexVector, atmTemperatureDataLocal);
@@ -1248,20 +1248,20 @@ void SDAtmosphereCorrectionTVI::readAsdmAsIsTables(String const &msName) {
 
     // PYTHON IMPLEMENTATION
     // use time stamp in CALATMOSPHERE table
-    std::vector<uInt> ivec;
-    std::vector<uInt> uvec;
-    for (uInt i = 0; i < n; ++i) {
-      Vector<Double> diff = abs(pwvTimeLocal - atmTime_[i]);
-      Double minDiff = min(diff);
+    std::vector<unsigned int> ivec;
+    std::vector<unsigned int> uvec;
+    for (unsigned int i = 0; i < n; ++i) {
+      Vector<double> diff = abs(pwvTimeLocal - atmTime_[i]);
+      double minDiff = min(diff);
       uvec.push_back(ivec.size());
-      for (uInt j = 0; j < pwvTimeLocal.nelements(); ++j) {
+      for (unsigned int j = 0; j < pwvTimeLocal.nelements(); ++j) {
         if (diff[j] == minDiff) {
           ivec.push_back(j);
         }
       }
     }
-    Vector<uInt> indexVectorPwv(ivec);
-    Vector<uInt> uniqueVectorPwv(uvec);
+    Vector<unsigned int> indexVectorPwv(ivec);
+    Vector<unsigned int> uniqueVectorPwv(uvec);
     os << LogIO::DEBUGGING << "ivec = " << indexVectorPwv << LogIO::POST;
     os << LogIO::DEBUGGING << "uvec = " << uniqueVectorPwv << LogIO::POST;
     // m -> mm
@@ -1272,7 +1272,7 @@ void SDAtmosphereCorrectionTVI::readAsdmAsIsTables(String const &msName) {
     os << "No Atmosphere measurements. Unable to apply offline ATM correction."
        << LogIO::EXCEPTION;
   } else {
-    for (uInt i = 0; i < atmTime_.nelements(); ++i) {
+    for (unsigned int i = 0; i < atmTime_.nelements(); ++i) {
       os << "PWV = " << pwvData_[i] << "mm, "
          << "T = " << atmTemperatureData_[i] << "K, "
          << "P = " << atmPressureData_[i] << "hPa, "
@@ -1294,7 +1294,7 @@ SDAtmosphereCorrectionVi2Factory::SDAtmosphereCorrectionVi2Factory(Record const 
 
 SDAtmosphereCorrectionVi2Factory::SDAtmosphereCorrectionVi2Factory(Record const &configuration,
     MeasurementSet const *ms, SortColumns const sortColumns,
-    Double timeInterval, Bool isWritable) :
+    double timeInterval, bool isWritable) :
     ViFactory(),
     inputVII_p(nullptr),
     configuration_p(configuration) {

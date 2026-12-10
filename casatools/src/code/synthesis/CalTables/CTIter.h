@@ -85,14 +85,14 @@ public:
   
   // Iteration operators
   inline void reset() { ti_->reset(); this->attach(); };
-  inline casacore::Bool pastEnd() { return ti_->pastEnd(); };
+  inline bool pastEnd() { return ti_->pastEnd(); };
   void next();
   void next0();
 
   // Return the current table iteration
   NewCalTable table() const { return NewCalTable(ti_->table()); };
 
-  casacore::Int nrow() const { return ti_->table().nrow(); };
+  int nrow() const { return ti_->table().nrow(); };
 
   // When not included in ctor table
   void setCTColumns(const NewCalTable& tab);
@@ -106,70 +106,70 @@ public:
   //  of the vector is in fact a unique value.  (TBD: return -1 from
   //  scalar methods when column is not unique?)
 
-  casacore::Double thisTime() const;
-  casacore::Vector<casacore::Double> time() const;
-  void time(casacore::Vector<casacore::Double>& v) const;
+  double thisTime() const;
+  casacore::Vector<double> time() const;
+  void time(casacore::Vector<double>& v) const;
 
-  casacore::Int thisField() const;
-  casacore::Vector<casacore::Int> field() const;
-  void field(casacore::Vector<casacore::Int>& v) const;
+  int thisField() const;
+  casacore::Vector<int> field() const;
+  void field(casacore::Vector<int>& v) const;
 
-  casacore::Int thisSpw() const;
-  casacore::Vector<casacore::Int> spw() const;
-  void spw(casacore::Vector<casacore::Int>& v) const;
+  int thisSpw() const;
+  casacore::Vector<int> spw() const;
+  void spw(casacore::Vector<int>& v) const;
 
-  casacore::Int thisScan() const;
-  casacore::Vector<casacore::Int> scan() const;
-  void scan(casacore::Vector<casacore::Int>& v) const;
+  int thisScan() const;
+  casacore::Vector<int> scan() const;
+  void scan(casacore::Vector<int>& v) const;
 
-  casacore::Int thisObs() const;
-  casacore::Vector<casacore::Int> obs() const;
-  void obs(casacore::Vector<casacore::Int>& v) const;
+  int thisObs() const;
+  casacore::Vector<int> obs() const;
+  void obs(casacore::Vector<int>& v) const;
 
-  casacore::Int thisAntenna1() const;
-  casacore::Vector<casacore::Int> antenna1() const;
-  void antenna1(casacore::Vector<casacore::Int>& v) const;
-  casacore::Int thisAntenna2() const;
-  casacore::Vector<casacore::Int> antenna2() const;
-  void antenna2(casacore::Vector<casacore::Int>& v) const;
+  int thisAntenna1() const;
+  casacore::Vector<int> antenna1() const;
+  void antenna1(casacore::Vector<int>& v) const;
+  int thisAntenna2() const;
+  casacore::Vector<int> antenna2() const;
+  void antenna2(casacore::Vector<int>& v) const;
 
-  casacore::Double thisInterval() const;
-  casacore::Vector<casacore::Double> interval() const;
-  void interval(casacore::Vector<casacore::Double>& v) const;
+  double thisInterval() const;
+  casacore::Vector<double> interval() const;
+  void interval(casacore::Vector<double>& v) const;
 
   casacore::Cube<casacore::Complex> cparam() const;
   void cparam(casacore::Cube<casacore::Complex>& c) const;
 
-  casacore::Cube<casacore::Float> fparam() const;
-  void fparam(casacore::Cube<casacore::Float>& c) const;
+  casacore::Cube<float> fparam() const;
+  void fparam(casacore::Cube<float>& c) const;
 
-  casacore::Cube<casacore::Float> casfparam(casacore::String what="") const;
-  void casfparam(casacore::Cube<casacore::Float>& casf, casacore::String what="") const;
+  casacore::Cube<float> casfparam(casacore::String what="") const;
+  void casfparam(casacore::Cube<float>& casf, casacore::String what="") const;
 
-  casacore::Cube<casacore::Float> paramErr() const;
-  void paramErr(casacore::Cube<casacore::Float>& c) const;
+  casacore::Cube<float> paramErr() const;
+  void paramErr(casacore::Cube<float>& c) const;
 
-  casacore::Cube<casacore::Float> snr() const;
-  void snr(casacore::Cube<casacore::Float>& c) const;
+  casacore::Cube<float> snr() const;
+  void snr(casacore::Cube<float>& c) const;
 
-  casacore::Cube<casacore::Float> wt() const;
-  void wt(casacore::Cube<casacore::Float>& c) const;
+  casacore::Cube<float> wt() const;
+  void wt(casacore::Cube<float>& c) const;
 
-  casacore::Cube<casacore::Bool> flag() const;
-  void flag(casacore::Cube<casacore::Bool>& c) const;
+  casacore::Cube<bool> flag() const;
+  void flag(casacore::Cube<bool>& c) const;
 
-  casacore::Int nchan() const;
-  casacore::Vector<casacore::Int> chan() const;
-  void chan(casacore::Vector<casacore::Int>& v) const;
-  casacore::Vector<casacore::Double> freq() const;
-  void freq(casacore::Vector<casacore::Double>& v) const;
+  int nchan() const;
+  casacore::Vector<int> chan() const;
+  void chan(casacore::Vector<int>& v) const;
+  casacore::Vector<double> freq() const;
+  void freq(casacore::Vector<double>& v) const;
   int freqFrame(int spwId) const;
 
-  casacore::MDirection azel0(casacore::Double time);
-  casacore::Double hourang(casacore::Double time);
-  casacore::Float parang0(casacore::Double time);
+  casacore::MDirection azel0(double time);
+  double hourang(double time);
+  float parang0(double time);
 
-  casacore::Matrix<casacore::Double> uvw();
+  casacore::Matrix<double> uvw();
  protected:
 
   // Attach accessors
@@ -197,7 +197,7 @@ public:
 
   // If true, spw is unique per iteration, and it is
   //   safe to access channel axis info
-  casacore::Bool singleSpw_;
+  bool singleSpw_;
 
   // The parent NewCalTable (casacore::Table) object
   // (stays in scope for the life of the CTIter)
@@ -217,13 +217,13 @@ public:
 
   // For calculated axes
   bool init_epoch_, init_uvw_;
-  casacore::Int nAnt_;
+  int nAnt_;
   casacore::MDirection phaseCenter_;
   casacore::MEpoch epoch_;
   casacore::MPosition refAntPos_;
   casacore::MBaseline::Types baseline_type_;
   casacore::Vector<casacore::MVBaseline> mvbaselines_;              // ant pos rel to ant0
-  casacore::Vector<casacore::Vector<casacore::Double>> antennaUVW_; // [u,v,w] for each ant
+  casacore::Vector<casacore::Vector<double>> antennaUVW_; // [u,v,w] for each ant
 };
 
 // Writable version (limited to certain 'columns')
@@ -235,22 +235,22 @@ public:
   virtual ~CTIter();
 
   // Set fieldid
-  void setfield(casacore::Int fieldid);
+  void setfield(int fieldid);
 
   // Set scan number
-  void setscan(casacore::Int scan);
+  void setscan(int scan);
 
   // Set obsid
-  void setobs(casacore::Int obs);
+  void setobs(int obs);
 
   // Set antenna2 (e.g., used for setting refant)
-  void setantenna2(const casacore::Vector<casacore::Int>& a2);
+  void setantenna2(const casacore::Vector<int>& a2);
 
   // Set the flags
-  void setflag(const casacore::Cube<casacore::Bool>& flag);
+  void setflag(const casacore::Cube<bool>& flag);
 
   // Set the parameters
-  void setfparam(const casacore::Cube<casacore::Float>& f);
+  void setfparam(const casacore::Cube<float>& f);
   void setcparam(const casacore::Cube<casacore::Complex>& c);
 
 protected:

@@ -60,7 +60,7 @@ LogFile::LogFile(const String& filename) :
 
 LogFile::~LogFile() {}
 
-Bool LogFile::open() {
+bool LogFile::open() {
 
 	File log(_filename);
 	switch (File::FileWriteStatus status = log.getWriteStatus()) {
@@ -92,8 +92,8 @@ void LogFile::close() const {
 	}
 }
 
-Bool LogFile::write(
-	const String& output, const Bool openFile, const Bool closeFile
+bool LogFile::write(
+	const String& output, const bool openFile, const bool closeFile
 ) {
 	if (openFile) {
 		if (! open()) {
@@ -107,7 +107,7 @@ Bool LogFile::write(
 	return true;
 }
 
-void LogFile::setAppend(Bool a) { _append = a; }
+void LogFile::setAppend(bool a) { _append = a; }
 
 }
 

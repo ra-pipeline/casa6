@@ -6,7 +6,7 @@ template<class T> ImageBoxcarSmoother<T>::ImageBoxcarSmoother(
     const SPCIIT image,
     const casacore::Record *const region,
     const casacore::String& mask,
-    const casacore::String& outname, casacore::Bool overwrite
+    const casacore::String& outname, bool overwrite
 ) : Image1DSmoother<T>(
         image, region, mask, outname, overwrite
     ), _width(2) {
@@ -78,7 +78,7 @@ template<class T> SPIIT ImageBoxcarSmoother<T>::_smooth(
     return out;
 }
 
-template<class T> void ImageBoxcarSmoother<T>::setWidth(casacore::uInt w) {
+template<class T> void ImageBoxcarSmoother<T>::setWidth(unsigned int w) {
     ThrowIf(w == 0, "Boxcar width must be positive");
     _width = w;
     this->_setNMinPixels(_width);
@@ -97,17 +97,17 @@ template<class T> void ImageBoxcarSmoother<T>::_boxcarSmooth(
         && this->_getDecimationFunction() == ImageDecimatorData::COPY;
     typename casacore::Array<T>::iterator outIter = out.begin();
     if (skip) {
-	    casacore::uInt count = 0;
+	    unsigned int count = 0;
 	    auto nelem = in.size();
         while (count < nelem - _width + 1) {
-            casacore::uInt intraCount = 0;
+            unsigned int intraCount = 0;
             while (intraCount < _width) {
                 *outIter += *cur;
                 cur++;
                 intraCount++;
             }
             *outIter /= _width;
-            for (casacore::uInt i=0; i<_width; i++) {
+            for (unsigned int i=0; i<_width; i++) {
                 outIter++;
             }
             count += _width;
@@ -116,11 +116,11 @@ template<class T> void ImageBoxcarSmoother<T>::_boxcarSmooth(
     else {
         auto windowEnd = cur;
         T windowSum(0.0);
-        for (casacore::uInt i=0; i<_width; i++) {
+        for (unsigned int i=0; i<_width; i++) {
             windowSum += *windowEnd;
             windowEnd++;
         }
-        casacore::Float width = _width;
+        float width = _width;
         *outIter = windowSum/width;
         *outIter++;
         while (windowEnd != end) {

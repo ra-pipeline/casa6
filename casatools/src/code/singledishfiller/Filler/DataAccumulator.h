@@ -55,7 +55,7 @@ inline void setValueToMatrixColumn(casacore::Vector<T> const &src,
         throw casacore::AipsError("Specified column doesn't exist.");
     }
 
-    casacore::Bool b1, b2;
+    bool b1, b2;
     T *dst_p = dst.getStorage(b1);
     T *work_p = dst_p + icolumn * nrow;
     T const *src_p = src.getStorage(b2);
@@ -72,7 +72,7 @@ inline void shuffleTransposeMatrix(ssize_t n, size_t offset_src,
         std::vector<size_t> src_order = { }) {
     if (offset_src > src.ncolumn() - 1)
         throw casacore::AipsError("offset too large");
-    casacore::Bool b1, b2;
+    bool b1, b2;
     T const *src_p = src.getStorage(b1);
     T *dst_p = dst.getStorage(b2);
     T const *wsrc_p = src_p + offset_src * n;
@@ -139,17 +139,17 @@ struct ExecuteMatrix4X {
 
 // polarization order assumption (auto, cross, cross, auto)
 template<>
-inline void ExecuteMatrix4X::execute(ssize_t n, casacore::Bool const *src,
-        casacore::Bool *dst, std::vector<size_t> src_order) {
+inline void ExecuteMatrix4X::execute(ssize_t n, bool const *src,
+        bool *dst, std::vector<size_t> src_order) {
     if (!setAndCheckOrder(4, 3, src_order))
         throw casacore::AipsError("got invalid order list");
-    casacore::Bool const *row0_p = src + src_order[0] * n;
-    casacore::Bool const *row1_p = src + src_order[1] * n;
-    casacore::Bool const *row2_p = src + src_order[2] * n;
-    casacore::Bool const *row3_p = src + src_order[3] * n;
+    bool const *row0_p = src + src_order[0] * n;
+    bool const *row1_p = src + src_order[1] * n;
+    bool const *row2_p = src + src_order[2] * n;
+    bool const *row3_p = src + src_order[3] * n;
     for (ssize_t i = 0; i < n; ++i) {
         dst[4 * i + 0] = row0_p[i];
-        casacore::Bool b = row1_p[i] || row2_p[i];
+        bool b = row1_p[i] || row2_p[i];
         dst[4 * i + 1] = b;
         dst[4 * i + 2] = b;
         dst[4 * i + 3] = row3_p[i];
@@ -176,25 +176,25 @@ struct ExecuteMatrix4 {
 };
 
 inline void shuffleTransposeMatrix4F2C(ssize_t n,
-        casacore::Matrix<casacore::Float> const &src,
+        casacore::Matrix<float> const &src,
         casacore::Matrix<casacore::Complex> &dst,
         std::vector<size_t> src_order = { }) {
     if (!setAndCheckOrder(4, 3, src_order))
         throw casacore::AipsError("got invalid order list");
-    casacore::Bool b1, b2;
-    casacore::Float const *src_p = src.getStorage(b1);
+    bool b1, b2;
+    float const *src_p = src.getStorage(b1);
     casacore::Complex *dst_p = dst.getStorage(b2);
 
     // polarization order assumption (auto, cross, cross, auto)
-    casacore::Float const *row0_p = src_p + src_order[0] * n;
-    casacore::Float const *row1_p = src_p + src_order[1] * n;
-    casacore::Float const *row2_p = src_p + src_order[2] * n;
-    casacore::Float const *row3_p = src_p + src_order[3] * n;
+    float const *row0_p = src_p + src_order[0] * n;
+    float const *row1_p = src_p + src_order[1] * n;
+    float const *row2_p = src_p + src_order[2] * n;
+    float const *row3_p = src_p + src_order[3] * n;
     for (ssize_t i = 0; i < n; ++i) {
         dst_p[4 * i].real(row0_p[i]);
         dst_p[4 * i].imag(0.0f);
-        casacore::Float fr = row1_p[i];
-        casacore::Float fi = row2_p[i];
+        float fr = row1_p[i];
+        float fi = row2_p[i];
         dst_p[4 * i + 1].real(fr);
         dst_p[4 * i + 1].imag(fi);
         dst_p[4 * i + 2].real(fr);
@@ -273,7 +273,7 @@ public:
         setPolType(poltype);
     }
 
-    casacore::uInt getNumPol() const {
+    unsigned int getNumPol() const {
         return get_num_pol_();
     }
 
@@ -309,7 +309,7 @@ public:
             return false;
         }
 
-        casacore::Vector<casacore::Float> const &data = record.data;
+        casacore::Vector<float> const &data = record.data;
         if (num_chan_ == 0) {
             size_t num_chan = data.size();
             initialize(num_chan);
@@ -320,7 +320,7 @@ public:
         // check for consistency between pol_type and stokes
         bool consistent = false;
         for (size_t i = 0; i < valid_pcorr_.size(); ++i) {
-            consistent |= (valid_pcorr_[i] == (Int) pcorr);
+            consistent |= (valid_pcorr_[i] == (int) pcorr);
         }
         if (!consistent) {
             throw casacore::AipsError(
@@ -339,19 +339,19 @@ public:
         // Matrices in DataRecord is stacked in the order of accumulation
         size_t const colid = pcorr_type_.size() - 1;
 
-        casacore::Vector<casacore::Bool> const &flag = record.flag;
-        casacore::Bool flagrow = record.flag_row;
+        casacore::Vector<bool> const &flag = record.flag;
+        bool flagrow = record.flag_row;
 
         if (data.shape() != flag.shape()) {
             return false;
         }
 
-        casacore::Vector<casacore::Float> tsys;
+        casacore::Vector<float> tsys;
         if (!record.tsys.empty()) {
 //      std::cout << "tsys is not empty: " << record.tsys[0] << std::endl;
             tsys.assign(record.tsys);
         }
-        casacore::Vector<casacore::Float> tcal;
+        casacore::Vector<float> tcal;
         if (!record.tcal.empty()) {
 //      std::cout << "tcal is not empty: " << record.tcal << std::endl;
             tcal.assign(record.tcal);
@@ -399,18 +399,18 @@ private:
     bool isDualPol() const {
         if (pcorr_type_.size() != 2)
             return false;
-        casacore::Int pcorr0 = valid_pcorr_[0];
-        casacore::Int pcorr1 = valid_pcorr_[valid_pcorr_.size() - 1];
+        int pcorr0 = valid_pcorr_[0];
+        int pcorr1 = valid_pcorr_[valid_pcorr_.size() - 1];
         return (pcorr_type_[0] == pcorr0 && pcorr_type_[1] == pcorr1)
                 || (pcorr_type_[0] == pcorr1 && pcorr_type_[1] == pcorr0);
     }
     bool isSinglePol0() const {
         return (pcorr_type_.size() == 1
-                && valid_pcorr_[0] == (Int) pcorr_type_[0]);
+                && valid_pcorr_[0] == (int) pcorr_type_[0]);
     }
     bool isSinglePol1() const {
         return (pcorr_type_.size() == 1
-                && valid_pcorr_[valid_pcorr_.size() - 1] == (Int) pcorr_type_[0]);
+                && valid_pcorr_[valid_pcorr_.size() - 1] == (int) pcorr_type_[0]);
     }
     bool isValidRecord(DataRecord const &record) {
         return !record.data.empty() && !record.flag.empty();
@@ -458,19 +458,19 @@ private:
     }
     size_t const num_pol_max_;
     size_t num_chan_;
-    casacore::Matrix<casacore::Float> data_;
-    casacore::Matrix<casacore::Bool> flag_;
-    casacore::Vector<casacore::Bool> flag_row_;
-    casacore::Matrix<casacore::Float> tsys_;
-    casacore::Matrix<casacore::Float> tcal_;
-    casacore::Vector<casacore::Float> weight_;
-    casacore::Vector<casacore::Float> sigma_;
+    casacore::Matrix<float> data_;
+    casacore::Matrix<bool> flag_;
+    casacore::Vector<bool> flag_row_;
+    casacore::Matrix<float> tsys_;
+    casacore::Matrix<float> tcal_;
+    casacore::Vector<float> weight_;
+    casacore::Vector<float> sigma_;
 
     casacore::String poltype_;
-    casacore::Vector<casacore::Int> valid_pcorr_;
+    casacore::Vector<int> valid_pcorr_;
     std::vector<casacore::Stokes::StokesTypes> pcorr_type_;
     std::function<bool(MSDataRecord &)> get_chunk_;
-    std::function<casacore::uInt()> get_num_pol_;
+    std::function<unsigned int()> get_num_pol_;
 
     // Tsys and Tcal assignment for 2 & 4 pols. Auto-correlation components of pol should be used.
     void setTsys2(MSDataRecord &record, std::vector<size_t> order = { }) {
@@ -502,7 +502,7 @@ private:
                 || casacore::anyGT(tsys_(startpos1, endpos1), 0.0f)) {
                 // spectral Tsys
                 record.setTsysSize(2, num_chan_);
-                shuffleTransposeMatrix<casacore::Float, ExecuteMatrix2>(
+                shuffleTransposeMatrix<float, ExecuteMatrix2>(
                         num_chan_, 0, tsys_, record.tsys, { apol0, apol1 });
             } else {
                 // valid Tsys data are only for channel 0
@@ -543,7 +543,7 @@ private:
                 || casacore::anyGT(tcal_(startpos1, endpos1), 0.0f)) {
                 // spectral Tcal
                 record.setTcalSize(2, num_chan_);
-                shuffleTransposeMatrix<casacore::Float, ExecuteMatrix2>(
+                shuffleTransposeMatrix<float, ExecuteMatrix2>(
                         num_chan_, 0, tcal_, record.tcal, { apol0, apol1 });
             } else {
                 // valid Tcal data are only for channel 0
@@ -568,7 +568,7 @@ private:
             if (casacore::anyGT(tsys_(startpos, endpos), 0.0f)) {
                 // should be spectral Tsys
                 record.setTsysSize(1, num_chan_);
-                shuffleTransposeMatrix<casacore::Float, ExecuteMatrix1>(num_chan_,
+                shuffleTransposeMatrix<float, ExecuteMatrix1>(num_chan_,
                     start_src, tsys_, record.tsys);
             } else {
                 // valid Tsys data are only for channel 0
@@ -592,7 +592,7 @@ private:
             if (casacore::anyGT(tcal_(startpos, endpos), 0.0f)) {
                 // should be spectral Tcal
                 record.setTcalSize(1, num_chan_);
-                shuffleTransposeMatrix<casacore::Float, ExecuteMatrix1>(num_chan_,
+                shuffleTransposeMatrix<float, ExecuteMatrix1>(num_chan_,
                     start_src, tcal_, record.tcal);
             } else {
                 // valid Tcal data are only for channel 0
@@ -606,12 +606,12 @@ private:
     bool getLinear(MSDataRecord &record) {
         POST_START;
 
-        casacore::Vector<casacore::Int> const col_stokes(pcorr_type_);
+        casacore::Vector<int> const col_stokes(pcorr_type_);
         std::vector<size_t> pol_idx_order;
         getSortIndex(col_stokes, pol_idx_order);
 
-        casacore::Vector<casacore::Float> weight;
-        casacore::Vector<casacore::Float> sigma;
+        casacore::Vector<float> weight;
+        casacore::Vector<float> sigma;
         if (isFullPol()) {
             // POL 0, 1, 2, and 3
 //      std::cout << "set data/flag" << std::endl;
@@ -619,7 +619,7 @@ private:
             record.setDataSize(4, num_chan_);
             shuffleTransposeMatrix4F2C(num_chan_, data_, record.complex_data,
                     pol_idx_order);
-            shuffleTransposeMatrix<casacore::Bool, ExecuteMatrix4X>(num_chan_,
+            shuffleTransposeMatrix<bool, ExecuteMatrix4X>(num_chan_,
                     0, flag_, record.flag, pol_idx_order);
             record.flag_row = anyEQ(flag_row_, true);
 //      std::cout << "weight = " << record.weight << std::endl;
@@ -636,9 +636,9 @@ private:
 //      std::cout << "set data/flag" << std::endl;
             record.setFloat();
             record.setDataSize(2, num_chan_);
-            shuffleTransposeMatrix<casacore::Float, ExecuteMatrix2>(num_chan_,
+            shuffleTransposeMatrix<float, ExecuteMatrix2>(num_chan_,
                     0, data_, record.float_data, pol_idx_order);
-            shuffleTransposeMatrix<casacore::Bool, ExecuteMatrix2>(num_chan_, 0,
+            shuffleTransposeMatrix<bool, ExecuteMatrix2>(num_chan_, 0,
                     flag_, record.flag, pol_idx_order);
             record.flag_row = flag_row_[0] || flag_row_[1];
 //      std::cout << "weight = " << record.weight << std::endl;
@@ -655,9 +655,9 @@ private:
 //      std::cout << "set data/flag (pol 0)" << std::endl;
             record.setFloat();
             record.setDataSize(1, num_chan_);
-            shuffleTransposeMatrix<casacore::Float, ExecuteMatrix1>(num_chan_,
+            shuffleTransposeMatrix<float, ExecuteMatrix1>(num_chan_,
                     0, data_, record.float_data, pol_idx_order);
-            shuffleTransposeMatrix<casacore::Bool, ExecuteMatrix1>(num_chan_, 0,
+            shuffleTransposeMatrix<bool, ExecuteMatrix1>(num_chan_, 0,
                     flag_, record.flag, pol_idx_order);
             record.flag_row = flag_row_(0);
 
@@ -672,9 +672,9 @@ private:
 //      std::cout << "set data/flag (pol 1)" << std::endl;
             record.setFloat();
             record.setDataSize(1, num_chan_);
-            shuffleTransposeMatrix<casacore::Float, ExecuteMatrix1>(num_chan_,
+            shuffleTransposeMatrix<float, ExecuteMatrix1>(num_chan_,
                     0, data_, record.float_data, pol_idx_order);
-            shuffleTransposeMatrix<casacore::Bool, ExecuteMatrix1>(num_chan_, 0,
+            shuffleTransposeMatrix<bool, ExecuteMatrix1>(num_chan_, 0,
                     flag_, record.flag, pol_idx_order);
             record.flag_row = flag_row_(1);
 
@@ -690,7 +690,7 @@ private:
         } else {// means strange combination of polarization types in DataChunk
             throw AipsError("non-conforming combination of polarization accumulated");
         }
-        for (casacore::Int i = 0; i < record.num_pol; ++i) {
+        for (int i = 0; i < record.num_pol; ++i) {
             record.corr_type[i] = col_stokes[pol_idx_order[i]];
         }
 
@@ -705,25 +705,25 @@ private:
     bool getStokes(MSDataRecord &record) {
         POST_START;
 
-        casacore::Vector<casacore::Int> const col_stokes(pcorr_type_);
+        casacore::Vector<int> const col_stokes(pcorr_type_);
         std::vector<size_t> pol_idx_order;
         getSortIndex(col_stokes, pol_idx_order);
 
         record.setFloat();
         if (isFullPol()) {
             record.setDataSize(4, num_chan_);
-            shuffleTransposeMatrix<casacore::Float, ExecuteMatrix4>(num_chan_,
+            shuffleTransposeMatrix<float, ExecuteMatrix4>(num_chan_,
                     0, data_, record.float_data, pol_idx_order);
-            shuffleTransposeMatrix<casacore::Bool, ExecuteMatrix4>(num_chan_, 0,
+            shuffleTransposeMatrix<bool, ExecuteMatrix4>(num_chan_, 0,
                     flag_, record.flag, pol_idx_order);
             record.flag_row = anyTrue(flag_row_);
 
             record.num_pol = 4;
         } else if (isSinglePol0()) {
             record.setDataSize(1, num_chan_);
-            shuffleTransposeMatrix<casacore::Float, ExecuteMatrix1>(num_chan_,
+            shuffleTransposeMatrix<float, ExecuteMatrix1>(num_chan_,
                     0, data_, record.float_data, pol_idx_order);
-            shuffleTransposeMatrix<casacore::Bool, ExecuteMatrix1>(num_chan_, 0,
+            shuffleTransposeMatrix<bool, ExecuteMatrix1>(num_chan_, 0,
                     flag_, record.flag, pol_idx_order);
             record.flag_row = flag_row_[0];
 
@@ -733,7 +733,7 @@ private:
         } else {// means strange combination of polarization types in DataChunk
             throw AipsError("non-conforming combination of polarization accumulated");
         }
-        for (casacore::Int i = 0; i < record.num_pol; ++i) {
+        for (int i = 0; i < record.num_pol; ++i) {
             record.corr_type[i] = col_stokes[pol_idx_order[i]];
         }
 
@@ -744,7 +744,7 @@ private:
     bool getLinpol(MSDataRecord &record) {
         POST_START;
 
-        casacore::Vector<casacore::Int> const col_stokes(pcorr_type_);
+        casacore::Vector<int> const col_stokes(pcorr_type_);
         std::vector<size_t> pol_idx_order;
         getSortIndex(col_stokes, pol_idx_order);
 
@@ -752,17 +752,17 @@ private:
         if (isDualPol()) {
             // POL 0 and 1
             record.setDataSize(2, num_chan_);
-            shuffleTransposeMatrix<casacore::Float, ExecuteMatrix2>(num_chan_,
+            shuffleTransposeMatrix<float, ExecuteMatrix2>(num_chan_,
                     0, data_, record.float_data, pol_idx_order);
-            shuffleTransposeMatrix<casacore::Bool, ExecuteMatrix2>(num_chan_, 0,
+            shuffleTransposeMatrix<bool, ExecuteMatrix2>(num_chan_, 0,
                     flag_, record.flag, pol_idx_order);
             record.flag_row = flag_row_[0] || flag_row_[1];
             record.num_pol = 2;
         } else if (isSinglePol0()) {
             record.setDataSize(1, num_chan_);
-            shuffleTransposeMatrix<casacore::Float, ExecuteMatrix1>(num_chan_,
+            shuffleTransposeMatrix<float, ExecuteMatrix1>(num_chan_,
                     0, data_, record.float_data, pol_idx_order);
-            shuffleTransposeMatrix<casacore::Bool, ExecuteMatrix1>(num_chan_, 0,
+            shuffleTransposeMatrix<bool, ExecuteMatrix1>(num_chan_, 0,
                     flag_, record.flag, pol_idx_order);
             record.flag_row = flag_row_[0];
 
@@ -772,7 +772,7 @@ private:
         } else {// means strange combination of polarization types in DataChunk
             throw AipsError("non-conforming combination of polarization accumulated");
         }
-        for (casacore::Int i = 0; i < record.num_pol; ++i) {
+        for (int i = 0; i < record.num_pol; ++i) {
             record.corr_type[i] = col_stokes[pol_idx_order[i]];
         }
 
@@ -780,7 +780,7 @@ private:
         return true;
     }
 
-    casacore::uInt getNumPolLinear() const {
+    unsigned int getNumPolLinear() const {
         if (isFullPol()) {
             return 4;
         } else if (isDualPol()) {
@@ -792,11 +792,11 @@ private:
         }
     }
 
-    casacore::uInt getNumPolCircular() const {
+    unsigned int getNumPolCircular() const {
         return getNumPolLinear();
     }
 
-    casacore::uInt getNumPolStokes() const {
+    unsigned int getNumPolStokes() const {
         if (isFullPol()) {
             return 4;
         } else if (isSinglePol0()) {
@@ -806,7 +806,7 @@ private:
         }
     }
 
-    casacore::uInt getNumPolLinpol() const {
+    unsigned int getNumPolLinpol() const {
         if (isDualPol()) {
             return 2;
         } else if (isSinglePol0()) {
@@ -820,10 +820,10 @@ private:
 class DataAccumulator {
 private:
     struct DataAccumulatorKey {
-        casacore::Int antenna_id;
-        casacore::Int field_id;
-        casacore::Int feed_id;
-        casacore::Int spw_id;
+        int antenna_id;
+        int field_id;
+        int feed_id;
+        int spw_id;
         casacore::String pol_type;
         casacore::String intent;
 
@@ -878,12 +878,12 @@ public:
     }
 
     bool queryForGet(DataRecord const &record) const {
-        casacore::Double const time = record.time;
+        double const time = record.time;
         bool is_ready = (0.0 <= time_) && !(time_ == time);
         return is_ready;
     }
 
-    bool queryForGet(casacore::Double const &time) const {
+    bool queryForGet(double const &time) const {
         bool is_ready = (0.0 <= time_) && !(time_ == time);
         return is_ready;
     }
@@ -938,7 +938,7 @@ public:
             return false;
         }
 
-        casacore::Double time = record.time;
+        double time = record.time;
         if (time_ < 0.0) {
             time_ = time;
         }
@@ -946,12 +946,12 @@ public:
 //      std::cout << "timestamp mismatch" << std::endl;
             return false;
         }
-        casacore::Int antennaid = record.antenna_id;
-        casacore::Int spwid = record.spw_id;
-        casacore::Int fieldid = record.field_id;
-        casacore::Int feedid = record.feed_id;
-        casacore::Int scan = record.scan;
-        casacore::Int subscan = record.subscan;
+        int antennaid = record.antenna_id;
+        int spwid = record.spw_id;
+        int fieldid = record.field_id;
+        int feedid = record.feed_id;
+        int scan = record.scan;
+        int subscan = record.subscan;
         casacore::String intent = record.intent;
         casacore::String poltype = record.pol_type;
         DataAccumulatorKey key;
@@ -961,13 +961,13 @@ public:
         key.spw_id = record.spw_id;
         key.intent = record.intent;
         key.pol_type = record.pol_type;
-        casacore::Matrix<casacore::Double> const &direction = record.direction;
-        casacore::Double interval = record.interval;
-        casacore::Float temperature = record.temperature;
-        casacore::Float pressure = record.pressure;
-        casacore::Float rel_humidity = record.rel_humidity;
-        casacore::Float wind_speed = record.wind_speed;
-        casacore::Float wind_direction = record.wind_direction;
+        casacore::Matrix<double> const &direction = record.direction;
+        double interval = record.interval;
+        float temperature = record.temperature;
+        float pressure = record.pressure;
+        float rel_humidity = record.rel_humidity;
+        float wind_speed = record.wind_speed;
+        float wind_direction = record.wind_direction;
         bool status = false;
         auto iter = indexer_.find(key);
 //        std::cout << "(ant, spw, pol, pol_type, field, feed, intent) = ("
@@ -975,7 +975,7 @@ public:
 //                << ", " << key.intent << ", "
 //                << std::endl;
         if (iter != indexer_.end()) {
-            casacore::uInt index = iter->second;
+            unsigned int index = iter->second;
             status = pool_[index]->accumulate(record);
             if (status) {
                 antenna_id_[index] = antennaid;
@@ -1002,14 +1002,14 @@ public:
             scan_.push_back(-1);
             subscan_.push_back(-1);
             intent_.push_back("");
-            direction_.push_back(casacore::Matrix<casacore::Double>());
+            direction_.push_back(casacore::Matrix<double>());
             interval_.push_back(-1.0);
             temperature_.push_back(0.0f);
             pressure_.push_back(0.0f);
             rel_humidity_.push_back(0.0f);
             wind_speed_.push_back(0.0f);
             wind_direction_.push_back(0.0f);
-            casacore::uInt index = pool_.size() - 1;
+            unsigned int index = pool_.size() - 1;
             indexer_[key] = index;
             status = pool_[index]->accumulate(record);
             if (status) {
@@ -1044,7 +1044,7 @@ public:
         return pool_[ichunk]->getPolType();
     }
 
-    casacore::uInt getNumPol(size_t ichunk) const {
+    unsigned int getNumPol(size_t ichunk) const {
         assert(ichunk < pool_.size());
         return pool_[ichunk]->getNumPol();
     }
@@ -1062,22 +1062,22 @@ private:
     }
 
     std::vector<DataChunk *> pool_;
-    std::vector<casacore::Int> antenna_id_;
-    std::vector<casacore::Int> spw_id_;
-    std::vector<casacore::Int> field_id_;
-    std::vector<casacore::Int> feed_id_;
-    std::vector<casacore::Int> scan_;
-    std::vector<casacore::Int> subscan_;
+    std::vector<int> antenna_id_;
+    std::vector<int> spw_id_;
+    std::vector<int> field_id_;
+    std::vector<int> feed_id_;
+    std::vector<int> scan_;
+    std::vector<int> subscan_;
     std::vector<casacore::String> intent_;
-    std::vector<casacore::Matrix<casacore::Double> > direction_;
-    std::vector<casacore::Double> interval_;
-    std::vector<casacore::Float> temperature_;
-    std::vector<casacore::Float> pressure_;
-    std::vector<casacore::Float> rel_humidity_;
-    std::vector<casacore::Float> wind_speed_;
-    std::vector<casacore::Float> wind_direction_;
-    std::map<DataAccumulatorKey, casacore::uInt, DataAccumulatorKey> indexer_;
-    casacore::Double time_;
+    std::vector<casacore::Matrix<double> > direction_;
+    std::vector<double> interval_;
+    std::vector<float> temperature_;
+    std::vector<float> pressure_;
+    std::vector<float> rel_humidity_;
+    std::vector<float> wind_speed_;
+    std::vector<float> wind_direction_;
+    std::map<DataAccumulatorKey, unsigned int, DataAccumulatorKey> indexer_;
+    double time_;
     std::vector<bool> is_free_;
 };
 

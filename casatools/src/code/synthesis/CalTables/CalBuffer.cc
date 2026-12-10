@@ -279,7 +279,7 @@ void CalBuffer::invalidate()
 
 //----------------------------------------------------------------------------
 
-Vector<Double>& CalBuffer::time()
+Vector<double>& CalBuffer::time()
 {
 // TIME data field accessor
 // Input from private data:
@@ -298,7 +298,7 @@ Vector<Double>& CalBuffer::time()
 
 //----------------------------------------------------------------------------
 
-Vector<Double>& CalBuffer::timeEP()
+Vector<double>& CalBuffer::timeEP()
 {
 // TIME_EXTRA_PREC data field accessor
 // Input from private data:
@@ -317,7 +317,7 @@ Vector<Double>& CalBuffer::timeEP()
 
 //----------------------------------------------------------------------------
 
-Vector<Double>& CalBuffer::interval()
+Vector<double>& CalBuffer::interval()
 {
 // INTERVAL data field accessor
 // Input from private data:
@@ -336,7 +336,7 @@ Vector<Double>& CalBuffer::interval()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::antenna1()
+Vector<int>& CalBuffer::antenna1()
 {
 // ANTENNA1 data field accessor
 // Input from private data:
@@ -355,7 +355,7 @@ Vector<Int>& CalBuffer::antenna1()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::feed1()
+Vector<int>& CalBuffer::feed1()
 {
 // FEED1 data field accessor
 // Input from private data:
@@ -374,7 +374,7 @@ Vector<Int>& CalBuffer::feed1()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::fieldId()
+Vector<int>& CalBuffer::fieldId()
 {
 // FIELD_ID data field accessor
 // Input from private data:
@@ -393,7 +393,7 @@ Vector<Int>& CalBuffer::fieldId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::arrayId()
+Vector<int>& CalBuffer::arrayId()
 {
 // ARRAY_ID data field accessor
 // Input from private data:
@@ -412,7 +412,7 @@ Vector<Int>& CalBuffer::arrayId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::obsId()
+Vector<int>& CalBuffer::obsId()
 {
 // OBSERVATION_ID data field accessor
 // Input from private data:
@@ -431,7 +431,7 @@ Vector<Int>& CalBuffer::obsId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::scanNo()
+Vector<int>& CalBuffer::scanNo()
 {
 // SCAN_NUMBER data field accessor
 // Input from private data:
@@ -450,7 +450,7 @@ Vector<Int>& CalBuffer::scanNo()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::processorId()
+Vector<int>& CalBuffer::processorId()
 {
 // PROCESSOR_ID data field accessor
 // Input from private data:
@@ -469,7 +469,7 @@ Vector<Int>& CalBuffer::processorId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::stateId()
+Vector<int>& CalBuffer::stateId()
 {
 // STATE_ID data field accessor
 // Input from private data:
@@ -488,7 +488,7 @@ Vector<Int>& CalBuffer::stateId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::phaseId()
+Vector<int>& CalBuffer::phaseId()
 {
 // PHASE_ID data field accessor
 // Input from private data:
@@ -507,7 +507,7 @@ Vector<Int>& CalBuffer::phaseId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::pulsarBin()
+Vector<int>& CalBuffer::pulsarBin()
 {
 // PULSAR_BIN data field accessor
 // Input from private data:
@@ -526,7 +526,7 @@ Vector<Int>& CalBuffer::pulsarBin()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::pulsarGateId()
+Vector<int>& CalBuffer::pulsarGateId()
 {
 // PULSAR_GATE_ID data field accessor
 // Input from private data:
@@ -545,7 +545,7 @@ Vector<Int>& CalBuffer::pulsarGateId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::freqGrp()
+Vector<int>& CalBuffer::freqGrp()
 {
 // FREQ_GROUP data field accessor
 // Input from private data:
@@ -640,7 +640,7 @@ Vector<String>& CalBuffer::sourceCode()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::calGrp()
+Vector<int>& CalBuffer::calGrp()
 {
 // CALIBRATION_GROUP data field accessor
 // Input from private data:
@@ -678,7 +678,7 @@ Array<Complex>& CalBuffer::gain()
 
 //----------------------------------------------------------------------------
 
-Array<Int>& CalBuffer::refAnt()
+Array<int>& CalBuffer::refAnt()
 {
 // REF_ANT data field accessor
 // Input from private data:
@@ -697,7 +697,7 @@ Array<Int>& CalBuffer::refAnt()
 
 //----------------------------------------------------------------------------
 
-Array<Int>& CalBuffer::refFeed()
+Array<int>& CalBuffer::refFeed()
 {
 // REF_FEED data field accessor
 // Input from private data:
@@ -716,7 +716,7 @@ Array<Int>& CalBuffer::refFeed()
 
 //----------------------------------------------------------------------------
 
-Array<Int>& CalBuffer::refReceptor()
+Array<int>& CalBuffer::refReceptor()
 {
 // REF_FEED data field accessor
 // Input from private data:
@@ -735,7 +735,7 @@ Array<Int>& CalBuffer::refReceptor()
 
 //----------------------------------------------------------------------------
 
-Array<Double>& CalBuffer::refFreq()
+Array<double>& CalBuffer::refFreq()
 {
 // REF_FREQUENCY data field accessor
 // Input from private data:
@@ -754,7 +754,7 @@ Array<Double>& CalBuffer::refFreq()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::measFreqRef()
+Vector<int>& CalBuffer::measFreqRef()
 {
 // REF_FEED data field accessor
 // Input from private data:
@@ -773,7 +773,7 @@ Vector<Int>& CalBuffer::measFreqRef()
 
 //----------------------------------------------------------------------------
 
-Array<Double>& CalBuffer::refDir()
+Array<double>& CalBuffer::refDir()
 {
 // REF_DIRECTION data field accessor
 // Input from private data:
@@ -792,7 +792,7 @@ Array<Double>& CalBuffer::refDir()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::measDirRef()
+Vector<int>& CalBuffer::measDirRef()
 {
 // REF_DIRECTION data field accessor
 // Input from private data:
@@ -811,7 +811,7 @@ Vector<Int>& CalBuffer::measDirRef()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::calDescId()
+Vector<int>& CalBuffer::calDescId()
 {
 // CAL_DESC_ID data field accessor
 // Input from private data:
@@ -830,7 +830,7 @@ Vector<Int>& CalBuffer::calDescId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::calHistoryId()
+Vector<int>& CalBuffer::calHistoryId()
 {
 // CAL_HISTORY_ID data field accessor
 // Input from private data:

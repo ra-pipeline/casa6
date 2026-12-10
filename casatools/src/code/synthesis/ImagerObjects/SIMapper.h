@@ -74,34 +74,34 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   virtual ~SIMapper();
 
   ///// Major Cycle Functions
-  virtual void initializeGrid(vi::VisBuffer2& vb, casacore::Bool dopsf, casacore::Bool firstaccess=false);
+  virtual void initializeGrid(vi::VisBuffer2& vb, bool dopsf, bool firstaccess=false);
   virtual void handleNewMs(const casacore::MeasurementSet &ms);
-  virtual void grid(vi::VisBuffer2& vb, casacore::Bool dopsf, refim::FTMachine::Type col, const casacore::Int whichFTM=-1);
-  virtual void finalizeGrid(vi::VisBuffer2& vb, casacore::Bool dopsf);
-  virtual void initializeDegrid(vi::VisBuffer2& vb, casacore::Int row=-1);
+  virtual void grid(vi::VisBuffer2& vb, bool dopsf, refim::FTMachine::Type col, const int whichFTM=-1);
+  virtual void finalizeGrid(vi::VisBuffer2& vb, bool dopsf);
+  virtual void initializeDegrid(vi::VisBuffer2& vb, int row=-1);
   virtual void degrid(vi::VisBuffer2& vb);
-  virtual void addPB(vi::VisBuffer2& vb, PBMath& pbMath, const casacore::MDirection& altDir=MDirection(), const casacore::Bool useAltDir=False);
+  virtual void addPB(vi::VisBuffer2& vb, PBMath& pbMath, const casacore::MDirection& altDir=MDirection(), const bool useAltDir=false);
   /////////////////////// OLD VI/VB versions
-  virtual void initializeGrid(VisBuffer& vb, casacore::Bool dopsf, casacore::Bool firstaccess=false);
-  virtual void grid(VisBuffer& vb, casacore::Bool dopsf, FTMachine::Type col, const casacore::Int whichFTM=-1);
-  virtual void finalizeGrid(VisBuffer& vb, casacore::Bool dopsf);
-  virtual void initializeDegrid(VisBuffer& vb, casacore::Int row=-1);
+  virtual void initializeGrid(VisBuffer& vb, bool dopsf, bool firstaccess=false);
+  virtual void grid(VisBuffer& vb, bool dopsf, FTMachine::Type col, const int whichFTM=-1);
+  virtual void finalizeGrid(VisBuffer& vb, bool dopsf);
+  virtual void initializeDegrid(VisBuffer& vb, int row=-1);
   virtual void degrid(VisBuffer& vb);
   virtual void addPB(VisBuffer& vb, PBMath& pbMath);
 
   virtual void finalizeDegrid();
 
   //////////////the return value is false if no valid record is being returned
-  casacore::Bool getCLRecord(casacore::Record& rec);
-  casacore::Bool getFTMRecord(casacore::Record& rec, const casacore::String diskimage="");
+  bool getCLRecord(casacore::Record& rec);
+  bool getFTMRecord(casacore::Record& rec, const casacore::String diskimage="");
 
   virtual casacore::String getImageName(){return itsImages->getName();};
   virtual std::shared_ptr<SIImageStore> imageStore(){return itsImages;};
-  virtual casacore::Bool releaseImageLocks(){return itsImages->releaseLocks();};
+  virtual bool releaseImageLocks(){return itsImages->releaseLocks();};
 
-  const std::shared_ptr<FTMachine>& getFTM(const casacore::Bool ift=true) {if (ift) return ift_p; else return ft_p;};
-  const std::shared_ptr<refim::FTMachine>& getFTM2(const casacore::Bool ift=true) {if (ift) return ift2_p; else return ft2_p;};
-  void setFTM2(std::shared_ptr<refim::FTMachine>& ftmptr, const casacore::Bool ift=true){if(ift) ift2_p=ftmptr; else ft2_p=ftmptr;};
+  const std::shared_ptr<FTMachine>& getFTM(const bool ift=true) {if (ift) return ift_p; else return ft_p;};
+  const std::shared_ptr<refim::FTMachine>& getFTM2(const bool ift=true) {if (ift) return ift2_p; else return ft2_p;};
+  void setFTM2(std::shared_ptr<refim::FTMachine>& ftmptr, const bool ift=true){if(ift) ift2_p=ftmptr; else ft2_p=ftmptr;};
   
   
   virtual void initPB();
@@ -114,7 +114,7 @@ protected:
   std::shared_ptr<ComponentFTMachine> cft_p;
   std::shared_ptr<refim::ComponentFTMachine> cft2_p;
   ComponentList cl_p;
-  casacore::Bool useViVb2_p;
+  bool useViVb2_p;
   std::shared_ptr<SIImageStore> itsImages;
 
 };

@@ -67,9 +67,9 @@ template <class T> void FitterEstimatesFileParser::_createComponentList(
 ) {
 	ConstantSpectrum spectrum;
     auto& csys = image.coordinates();
-    casacore::Vector<casacore::Double> pos(2,0);
+    casacore::Vector<double> pos(2,0);
     const auto dirAxesNums = csys.directionAxesNumbers();
-    casacore::Vector<casacore::Double> world;
+    casacore::Vector<double> world;
     const auto dirCoordNumber = csys.directionCoordinateNumber();
     const auto& dirCoord = csys.directionCoordinate(
      	dirCoordNumber
@@ -102,7 +102,7 @@ template <class T> void FitterEstimatesFileParser::_createComponentList(
     const auto units = csys.directionCoordinate().worldAxisUnits();
     casacore::String raUnit = units[0];
     casacore::String decUnit = units[1];
-	for(casacore::uInt i=0; i<_peakValues.size(); ++i) {
+	for(unsigned int i=0; i<_peakValues.size(); ++i) {
 		pos[dirAxesNums[0]] = _xposValues[i];
 		pos[dirAxesNums[1]] = _yposValues[i];
         csys.directionCoordinate().toWorld(world, pos);
@@ -124,14 +124,14 @@ template <class T> void FitterEstimatesFileParser::_createComponentList(
 		// Just fill the Stokes which aren't being fit with the same value as
 		// the Stokes that is. Doesn't matter that the other three are bogus
 		// for the purposes of this, since we only fit one stokes at a time
-		casacore::Vector<casacore::Double> fluxStokes(4);
-		for(casacore::uInt j=0; j<4; ++j) {
+		casacore::Vector<double> fluxStokes(4);
+		for(unsigned int j=0; j<4; ++j) {
 			fluxStokes[j] = fluxQuantity.getValue();
 		}
-		casacore::Quantum<casacore::Vector<casacore::Double>> fluxVector(
+		casacore::Quantum<casacore::Vector<double>> fluxVector(
 		    fluxStokes, fluxQuantity.getUnit()
 		);
-		Flux<casacore::Double> flux(fluxVector);
+		Flux<double> flux(fluxVector);
         SkyComponent skyComp(flux, gaussShape, spectrum);
         _componentList.add(skyComp);
 	}

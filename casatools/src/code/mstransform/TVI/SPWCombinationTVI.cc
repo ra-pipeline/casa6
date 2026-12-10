@@ -178,7 +178,7 @@ void SPWCombinationTVI::setUpCurrentSubchunkStructure()
 {
     auto& innerNRowsPerShape = getVii()->nRowsPerShape();
     getVii()->polarizationIds(currentSubchunkInnerPolIds_p);
-    std::set<casacore::Int> uniquePolIDs;
+    std::set<int> uniquePolIDs;
     std::copy(currentSubchunkInnerPolIds_p.begin(),currentSubchunkInnerPolIds_p.end(),
               std::inserter(uniquePolIDs, uniquePolIDs.end()));
 
@@ -219,17 +219,17 @@ const casacore::Vector<casacore::rownr_t>& SPWCombinationTVI::nRowsPerShape() co
     return nRowsPerShape_p;
 }
 
-const casacore::Vector<casacore::Int>& SPWCombinationTVI::nChannelsPerShape() const
+const casacore::Vector<int>& SPWCombinationTVI::nChannelsPerShape() const
 {
     return nChannelsPerShape_p;
 }
 
-void SPWCombinationTVI::spectralWindows(casacore::Vector<casacore::Int>& spws) const
+void SPWCombinationTVI::spectralWindows(casacore::Vector<int>& spws) const
 {
     spws = currentSubchunkSpwIds_p;
 }
 
-void SPWCombinationTVI::antenna1(casacore::Vector<casacore::Int> & ant1) const
+void SPWCombinationTVI::antenna1(casacore::Vector<int> & ant1) const
 {
     // Resize vector
     ant1.resize(nShapes());
@@ -238,7 +238,7 @@ void SPWCombinationTVI::antenna1(casacore::Vector<casacore::Int> & ant1) const
     ant1 = getVii()->getVisBuffer()->antenna1()(0);
 }
 
-void SPWCombinationTVI::antenna2(casacore::Vector<casacore::Int> & ant2) const
+void SPWCombinationTVI::antenna2(casacore::Vector<int> & ant2) const
 {
     // Resize vector
     ant2.resize(nShapes());
@@ -247,7 +247,7 @@ void SPWCombinationTVI::antenna2(casacore::Vector<casacore::Int> & ant2) const
     ant2 = getVii()->getVisBuffer()->antenna2()(0);
 }
 
-void SPWCombinationTVI::arrayIds (casacore::Vector<casacore::Int>&arrayIds) const
+void SPWCombinationTVI::arrayIds (casacore::Vector<int>&arrayIds) const
 {
     // Resize vector
     arrayIds.resize(nShapes());
@@ -265,7 +265,7 @@ void SPWCombinationTVI::exposure(casacore::Vector<double> & expo) const
     expo = getVii()->getVisBuffer()->exposure()(0);
 }
 
-void SPWCombinationTVI::feed1(casacore::Vector<casacore::Int> & fd1) const
+void SPWCombinationTVI::feed1(casacore::Vector<int> & fd1) const
 {
     // Resize vector
     fd1.resize(nShapes());
@@ -274,7 +274,7 @@ void SPWCombinationTVI::feed1(casacore::Vector<casacore::Int> & fd1) const
     fd1 = getVii()->getVisBuffer()->feed1()(0);
 }
 
-void SPWCombinationTVI::feed2(casacore::Vector<casacore::Int> & fd2) const
+void SPWCombinationTVI::feed2(casacore::Vector<int> & fd2) const
 {
     // Resize vector
     fd2.resize(nShapes());
@@ -283,7 +283,7 @@ void SPWCombinationTVI::feed2(casacore::Vector<casacore::Int> & fd2) const
     fd2 = getVii()->getVisBuffer()->feed2()(0);
 }
 
-void SPWCombinationTVI::fieldIds (casacore::Vector<casacore::Int>& fieldId) const
+void SPWCombinationTVI::fieldIds (casacore::Vector<int>& fieldId) const
 {
     // Resize vector
     fieldId.resize(nShapes());
@@ -292,7 +292,7 @@ void SPWCombinationTVI::fieldIds (casacore::Vector<casacore::Int>& fieldId) cons
     fieldId = getVii()->getVisBuffer()->fieldId()(0);
 }
 
-void SPWCombinationTVI::observationId (casacore::Vector<casacore::Int> & obsids) const
+void SPWCombinationTVI::observationId (casacore::Vector<int> & obsids) const
 {
     // Resize vector
     obsids.resize(nShapes());
@@ -301,7 +301,7 @@ void SPWCombinationTVI::observationId (casacore::Vector<casacore::Int> & obsids)
     obsids = getVii()->getVisBuffer()->observationId()(0);
 }
 
-void SPWCombinationTVI::processorId (casacore::Vector<casacore::Int> & procids) const
+void SPWCombinationTVI::processorId (casacore::Vector<int> & procids) const
 {
     // Resize vector
     procids.resize(nShapes());
@@ -310,7 +310,7 @@ void SPWCombinationTVI::processorId (casacore::Vector<casacore::Int> & procids) 
     procids = getVii()->getVisBuffer()->processorId()(0);
 }
 
-void SPWCombinationTVI::stateId (casacore::Vector<casacore::Int> & stateids) const
+void SPWCombinationTVI::stateId (casacore::Vector<int> & stateids) const
 {
     // Resize vector
     stateids.resize(nShapes());
@@ -346,13 +346,13 @@ void SPWCombinationTVI::timeInterval(casacore::Vector<double> & t) const
     t = getVii()->getVisBuffer()->timeInterval()(0);
 }
 
-void SPWCombinationTVI::flag(casacore::Cube<casacore::Bool>& flag) const
+void SPWCombinationTVI::flag(casacore::Cube<bool>& flag) const
 {
     auto& flagCubes = getVisBuffer()->flagCubes();
     flag = flagCubes[0];
 }
 
-void SPWCombinationTVI::flag(casacore::Vector<casacore::Cube<casacore::Bool>>& flagCubes) const
+void SPWCombinationTVI::flag(casacore::Vector<casacore::Cube<bool>>& flagCubes) const
 {
     // Get input VisBuffer and flag cubes
     VisBuffer2 *vb = getVii()->getVisBuffer();
@@ -360,13 +360,13 @@ void SPWCombinationTVI::flag(casacore::Vector<casacore::Cube<casacore::Bool>>& f
     transformCubesVector(innerFlagCubes, flagCubes);
 }
 
-void SPWCombinationTVI::floatData(casacore::Cube<casacore::Float> & vis) const
+void SPWCombinationTVI::floatData(casacore::Cube<float> & vis) const
 {
     auto& visCubes = getVisBuffer()->visCubesFloat();
     vis = visCubes[0];
 }
 
-void SPWCombinationTVI::floatData(casacore::Vector<casacore::Cube<casacore::Float>> & vis) const
+void SPWCombinationTVI::floatData(casacore::Vector<casacore::Cube<float>> & vis) const
 {
     // Get input VisBuffer and visibility float cubes
     VisBuffer2 *vb = getVii()->getVisBuffer();
@@ -416,13 +416,13 @@ void SPWCombinationTVI::visibilityModel(casacore::Vector<casacore::Cube<casacore
     transformCubesVector(innerVisCubes, vis);
 }
 
-void SPWCombinationTVI::weight(casacore::Matrix<casacore::Float> &weight) const
+void SPWCombinationTVI::weight(casacore::Matrix<float> &weight) const
 {
     auto& weightCubes = getVisBuffer()->weights();
     weight = weightCubes[0];
 }
 
-void SPWCombinationTVI::weight(casacore::Vector<casacore::Matrix<casacore::Float>> &weight) const
+void SPWCombinationTVI::weight(casacore::Vector<casacore::Matrix<float>> &weight) const
 {
     // Get input VisBuffer and weight cubes
     VisBuffer2 *vb = getVii()->getVisBuffer();
@@ -430,13 +430,13 @@ void SPWCombinationTVI::weight(casacore::Vector<casacore::Matrix<casacore::Float
     transformMatricesVector(innerWeight, weight);
 }
 
-void SPWCombinationTVI::weightSpectrum(casacore::Cube<casacore::Float> &weightSp) const
+void SPWCombinationTVI::weightSpectrum(casacore::Cube<float> &weightSp) const
 {
     auto& weightSpCubes = getVisBuffer()->weightSpectra();
     weightSp = weightSpCubes[0];
 }
 
-void SPWCombinationTVI::weightSpectrum(casacore::Vector<casacore::Cube<casacore::Float>> &weightSp) const
+void SPWCombinationTVI::weightSpectrum(casacore::Vector<casacore::Cube<float>> &weightSp) const
 {
     // Get input VisBuffer and weight Sp cubes
     VisBuffer2 *vb = getVii()->getVisBuffer();
@@ -444,13 +444,13 @@ void SPWCombinationTVI::weightSpectrum(casacore::Vector<casacore::Cube<casacore:
     transformCubesVector(innerWeightSp, weightSp);
 }
 
-void SPWCombinationTVI::sigma(casacore::Matrix<casacore::Float> &sigma) const
+void SPWCombinationTVI::sigma(casacore::Matrix<float> &sigma) const
 {
     auto& sigmaCubes = getVisBuffer()->sigmas();
     sigma = sigmaCubes[0];
 }
 
-void SPWCombinationTVI::sigma(casacore::Vector<casacore::Matrix<casacore::Float>> &sigma) const
+void SPWCombinationTVI::sigma(casacore::Vector<casacore::Matrix<float>> &sigma) const
 {
     // Get input VisBuffer and sigma cubes
     VisBuffer2 *vb = getVii()->getVisBuffer();
@@ -458,13 +458,13 @@ void SPWCombinationTVI::sigma(casacore::Vector<casacore::Matrix<casacore::Float>
     transformMatricesVector(innerSigmaMat, sigma);
 }
 
-void SPWCombinationTVI::sigmaSpectrum(casacore::Cube<casacore::Float> &sigmaSp) const
+void SPWCombinationTVI::sigmaSpectrum(casacore::Cube<float> &sigmaSp) const
 {
     auto& sigmaSpCubes = getVisBuffer()->sigmaSpectra();
     sigmaSp = sigmaSpCubes[0];
 }
 
-void SPWCombinationTVI::sigmaSpectrum(casacore::Vector<casacore::Cube<casacore::Float>> &sigmaSp) const
+void SPWCombinationTVI::sigmaSpectrum(casacore::Vector<casacore::Cube<float>> &sigmaSp) const
 {
     // Get input VisBuffer and sigma Sp cubes
     VisBuffer2 *vb = getVii()->getVisBuffer();

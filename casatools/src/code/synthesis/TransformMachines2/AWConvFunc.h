@@ -69,8 +69,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     AWConvFunc(const std::shared_ptr<ATerm> ATerm,
 	       const std::shared_ptr<PSTerm> psTerm,
 	       const std::shared_ptr<WTerm> wTerm,
-	       const casacore::Bool wbAWP=false,
-	       const casacore::Bool conjPB=casacore::True);
+	       const bool wbAWP=false,
+	       const bool conjPB=true);
     
     //this constructor is from 2023 to generate aw convfunc on the fly
     //For now noot using generic Aterm but specificall ELVA/VLA specialization
@@ -94,19 +94,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void makeAConvFunc(casacore::Array<casacore::Complex> &convFunc,
                        casacore::Array<casacore::Complex> &wtconv,
                        casacore::CoordinateSystem &csys,
-                       casacore::Vector<casacore::Int> &asupport,
-                       casacore::Int &npix,
-                       const casacore::Vector<casacore::Double> &freqlist,
-                       const casacore::Bool dosquint = False,
-                       const casacore::Double &pa = 0.0, const bool isSingleField=false);
+                       casacore::Vector<int> &asupport,
+                       int &npix,
+                       const casacore::Vector<double> &freqlist,
+                       const bool dosquint = false,
+                       const double &pa = 0.0, const bool isSingleField=false);
     // same as above except used for squint so reduce fov
     void makeSmallAConvFunc(casacore::Array<casacore::Complex> &convFunc,
                       casacore::Array<casacore::Complex> &wtconv,
                       casacore::CoordinateSystem &csys,
-                      casacore::Vector<casacore::Int> &asupport,
-                      casacore::Int &npix,
-                      const casacore::Vector<casacore::Double> &freqlist,
-                      const casacore::Double &pa = 0.0);
+                      casacore::Vector<int> &asupport,
+                      int &npix,
+                      const casacore::Vector<double> &freqlist,
+                      const double &pa = 0.0);
 
     //Makes the combination of wvals along A terms freqScale
     //return shapes of convFunc as [convSize, convSize, 4, len(freq), len(Wvals)]
@@ -114,12 +114,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void makeAWConvFunc(casacore::Array<casacore::Complex>& convFunc, 
                        casacore::Array<casacore::Complex>& wtconv,
                        casacore::CoordinateSystem& csys,
-                       casacore::Matrix<casacore::Int>& awsupport,
-                       casacore::Int& npix,
-                       const casacore::Vector<casacore::Double>& freqlist, 
-                       const casacore::Vector<casacore::Double>& wVals,
-                       const casacore::Bool dosquint=False,
-                       const casacore::Double& pa=0.0, const bool isSingleField=false);
+                       casacore::Matrix<int>& awsupport,
+                       int& npix,
+                       const casacore::Vector<double>& freqlist, 
+                       const casacore::Vector<double>& wVals,
+                       const bool dosquint=false,
+                       const double& pa=0.0, const bool isSingleField=false);
     
     
     
@@ -127,83 +127,83 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     AWConvFunc& operator=(const AWConvFunc& other);
     virtual void makeConvFunction(const casacore::ImageInterface<casacore::Complex>& image,
 				  const VisBuffer2& vb,
-				  const casacore::Int wConvSize,
+				  const int wConvSize,
 				  const std::shared_ptr<PolOuterProduct>& pop,
-				  const casacore::Float pa,
-				  const casacore::Float dpa,
-				  const casacore::Vector<casacore::Double>& uvScale, const casacore::Vector<casacore::Double>& uvOffset,
-				  const casacore::Matrix<casacore::Double>& vbFreqSelection,
+				  const float pa,
+				  const float dpa,
+				  const casacore::Vector<double>& uvScale, const casacore::Vector<double>& uvOffset,
+				  const casacore::Matrix<double>& vbFreqSelection,
 				  CFStore2& cfs,
 				  CFStore2& cfwts,
-				  casacore::Bool fillCF=true);
+				  bool fillCF=true);
     virtual void fillConvFuncBuffer(CFBuffer& cfb, CFBuffer& cfWtb,
-				    const casacore::Int& skyNX, const casacore::Int& skyNY,
-				    const casacore::Vector<casacore::Double>& skyIncr,
-				    const casacore::Int& nx, const casacore::Int& ny,
-				    const casacore::Vector<casacore::Double>& freqValues,
-				    const casacore::Vector<casacore::Double>& wValues,
-				    const casacore::Double& wScale,
-				    const casacore::Double& vbPA, const casacore::Double& freqHi,
+				    const int& skyNX, const int& skyNY,
+				    const casacore::Vector<double>& skyIncr,
+				    const int& nx, const int& ny,
+				    const casacore::Vector<double>& freqValues,
+				    const casacore::Vector<double>& wValues,
+				    const double& wScale,
+				    const double& vbPA, const double& freqHi,
 				    const PolMapType& muellerElements,
 				    const PolMapType& muellerElementsIndex,
-				    const VisBuffer2& vb, const casacore::Float& psScale,
+				    const VisBuffer2& vb, const float& psScale,
 				    PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm, 
-				    casacore::Bool isDryRun=false);
+				    bool isDryRun=false);
     static void makeConvFunction2(const casacore::String& uvGridDiskimage,
-				  const casacore::Vector<casacore::Double>& uvScale, const casacore::Vector<casacore::Double>& uvOffset,
-				  const casacore::Matrix<casacore::Double>& vbFreqSelection,
+				  const casacore::Vector<double>& uvScale, const casacore::Vector<double>& uvOffset,
+				  const casacore::Matrix<double>& vbFreqSelection,
 				  CFStore2& cfs,
 				  CFStore2& cfwts,
-				  const casacore::Bool psTermOn,
-				  const casacore::Bool aTermOn,
-				  const casacore::Bool conjBeams);
+				  const bool psTermOn,
+				  const bool aTermOn,
+				  const bool conjBeams);
     static void fillConvFuncBuffer2(CFBuffer& cfb, CFBuffer& cfWtb,
-				    const casacore::Int& nx, const casacore::Int& ny,
+				    const int& nx, const int& ny,
 				    const casacore::ImageInterface<casacore::Complex>& skyImage,
 				    const CFCStruct& miscInfo,
 				    PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm,
-				    casacore::Bool conjBeams);
+				    bool conjBeams);
 
-    virtual casacore::Bool makeAverageResponse(const VisBuffer2& vb, 
+    virtual bool makeAverageResponse(const VisBuffer2& vb, 
 				     const casacore::ImageInterface<casacore::Complex>& image,
-				     casacore::ImageInterface<casacore::Float>& theavgPB,
-				     casacore::Bool reset=true);
-    virtual casacore::Bool makeAverageResponse(const VisBuffer2& vb, 
+				     casacore::ImageInterface<float>& theavgPB,
+				     bool reset=true);
+    virtual bool makeAverageResponse(const VisBuffer2& vb, 
 				     const casacore::ImageInterface<casacore::Complex>& image,
 				     casacore::ImageInterface<casacore::Complex>& theavgPB,
-				     casacore::Bool reset=true);
+				     bool reset=true);
     virtual int getVisParams(const VisBuffer2& vb,const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem())
     {return aTerm_p->getVisParams(vb,skyCoord);};
-    virtual void setPolMap(const casacore::Vector<casacore::Int>& polMap) {aTerm_p->setPolMap(polMap);};
+    virtual void setPolMap(const casacore::Vector<int>& polMap) {aTerm_p->setPolMap(polMap);};
     //    virtual void setFeedStokes(const casacore::Vector<casacore::Int>& feedStokes) {aTerm_p->setFeedStokes(feedStokes);};
-    virtual casacore::Bool findSupport(casacore::Array<casacore::Complex>& func, casacore::Float& threshold,casacore::Int& origin, casacore::Int& R);
-    virtual casacore::Vector<casacore::Double> findPointingOffset(const casacore::ImageInterface<casacore::Complex>& /*image*/,
-					      const VisBuffer2& /*vb*/) {casacore::Vector<casacore::Double> tt(2); tt=0;return tt;};
+    virtual bool findSupport(casacore::Array<casacore::Complex>& func, float& threshold,int& origin, int& R);
+    virtual casacore::Vector<double> findPointingOffset(const casacore::ImageInterface<casacore::Complex>& /*image*/,
+					      const VisBuffer2& /*vb*/) {casacore::Vector<double> tt(2); tt=0;return tt;};
     //virtual void prepareConvFunction(const VisBuffer2& vb, VBRow2CFBMapType& cfs);
     virtual void prepareConvFunction(const VisBuffer2& vb, VB2CFBMap& cfs);
-    casacore::Int mapAntIDToAntType(const casacore::Int& ant) {return aTerm_p->mapAntIDToAntType(ant);};
+    int mapAntIDToAntType(const int& ant) {return aTerm_p->mapAntIDToAntType(ant);};
 
-    virtual casacore::Vector<casacore::Double> makeFreqValList(casacore::Double& freqScale,
+    virtual casacore::Vector<double> makeFreqValList(double& freqScale,
 							       const VisBuffer2& vb, 
 							       const casacore::ImageInterface<casacore::Complex>& uvGrid,
 							       casacore::Vector<casacore::String>& bandNames);
-    virtual casacore::Vector<casacore::Double> makeWValList(const casacore::Double &dW, const casacore::Int &nW);
+    virtual casacore::Vector<double> makeWValList(const double &dW, const int &nW);
 
     virtual void setMiscInfo(const casacore::RecordInterface& params);
-    virtual casacore::Matrix<casacore::Double> getFreqRangePerSpw(const VisBuffer2& vb);
+    virtual casacore::Matrix<double> getFreqRangePerSpw(const VisBuffer2& vb);
 
 
 
     //
     // Global methods (services)
     //
-    static void makeConjPolAxis(casacore::CoordinateSystem& cs, casacore::Int conjStokes_in=-1);
-    static casacore::Complex cfArea(casacore::Matrix<casacore::Complex>& cf, const casacore::Int& xSupport, const casacore::Int& ySupport, const casacore::Float& sampling);
-    static casacore::Bool awFindSupport(casacore::Array<casacore::Complex>& func, casacore::Float& threshold, casacore::Int& origin, casacore::Int& radius);
-    static casacore::Bool setUpCFSupport(casacore::Array<casacore::Complex>& func, casacore::Int& xSupport, casacore::Int& ySupport,
-			       const casacore::Float& sampling, const casacore::Complex& peak);
-    static casacore::Bool resizeCF(casacore::Array<casacore::Complex>& func,  casacore::Int& xSupport, casacore::Int& ySupport,
-			 const casacore::Int& supportBuffer, const casacore::Float& sampling, const casacore::Complex& peak);
+    static void makeConjPolAxis(casacore::CoordinateSystem& cs, int conjStokes_in=-1);
+    static casacore::Complex cfArea(casacore::Matrix<casacore::Complex>& cf, const int& xSupport, const int& ySupport, const float& sampling);
+    static bool awFindSupport(casacore::Array<casacore::Complex>& func, float& threshold, int& origin, int& radius);
+    static bool setUpCFSupport(casacore::Array<casacore::Complex>& func, int& xSupport, int& ySupport,
+			       const float& sampling, const casacore::Complex& peak);
+    static bool resizeCF(casacore::Array<casacore::Complex>& func,  int& xSupport, int& ySupport,
+			 const int& supportBuffer, const float& sampling, const casacore::Complex& peak);
     static int getOversampling(PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm);
     int getOversampling(){return getOversampling(*psTerm_p, *wTerm_p, *aTerm_p);}
 
@@ -223,7 +223,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   protected:
     void normalizeAvgPB(casacore::ImageInterface<casacore::Complex>& inImage,
-			casacore::ImageInterface<casacore::Float>& outImage);
+			casacore::ImageInterface<float>& outImage);
     // void makePBSq(casacore::ImageInterface<casacore::Complex>& inImage);
 
     //for now this will support EVLA and VLA defined bands in evla L to Q
@@ -231,22 +231,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // return optimal cellsize and npix to calculate beam on
     std::pair<casacore::Quantity, int> getBeamCellSize(const String& bandName="EVLA_L");
     //find support and normalize convfunc for A Term only
-    casacore::Bool supportAndNormalizeAFunc(casacore::Int& sup, 
+    bool supportAndNormalizeAFunc(int& sup, 
                                        casacore::Array<casacore::Complex>& conv,
                                        casacore::Array<casacore::Complex>& wtconv, const bool widefield=false);
     //support returned is row is freq axis, col is w axis
     //It will reduce the array XY size to match largest support found 
     // aTermsup is just to make sure any support found is not smaller than support for
     // just a Aterm conv
-    casacore::Bool supportResizeAWConv(casacore::Matrix<casacore::Int>& sup, casacore::Array<casacore::Complex>& conv, const casacore::Vector<casacore::Int>& aTermSup);
+    bool supportResizeAWConv(casacore::Matrix<int>& sup, casacore::Array<casacore::Complex>& conv, const casacore::Vector<int>& aTermSup);
 
 	
 	
 
-    casacore::Vector<casacore::Double> thePix_p;
-    casacore::Vector<casacore::Vector<casacore::Double> >pixFieldGrad_p;
-    casacore::Double imRefFreq_p;
-    casacore::Bool wbAWP_p, conjPB_p;
+    casacore::Vector<double> thePix_p;
+    casacore::Vector<casacore::Vector<double> >pixFieldGrad_p;
+    double imRefFreq_p;
+    bool wbAWP_p, conjPB_p;
     std::shared_ptr<CFBuffer> baseCFB_p;
     ///These are the object that generates image/and UV domains A and W term
     std::shared_ptr<EVLAAperture> atermMaker_p;

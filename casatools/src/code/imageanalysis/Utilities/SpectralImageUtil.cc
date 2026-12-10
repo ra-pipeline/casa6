@@ -43,19 +43,19 @@ using namespace casacore;
 namespace casa {
   
 
-  Double SpectralImageUtil::worldFreq(const CoordinateSystem& cs, Double spectralpix){
+  double SpectralImageUtil::worldFreq(const CoordinateSystem& cs, double spectralpix){
     ///freq part
-    Int spectralIndex=cs.findCoordinate(Coordinate::SPECTRAL);
+    int spectralIndex=cs.findCoordinate(Coordinate::SPECTRAL);
     SpectralCoordinate
       spectralCoord=
       cs.spectralCoordinate(spectralIndex);
     Vector<String> units(1); units = "Hz";
     spectralCoord.setWorldAxisUnits(units);	
-    Vector<Double> spectralWorld(1);
-    Vector<Double> spectralPixel(1);
+    Vector<double> spectralWorld(1);
+    Vector<double> spectralPixel(1);
     spectralPixel(0) = spectralpix;
     spectralCoord.toWorld(spectralWorld, spectralPixel);  
-    Double freq  = spectralWorld(0);
+    double freq  = spectralWorld(0);
     return freq;
   }
 

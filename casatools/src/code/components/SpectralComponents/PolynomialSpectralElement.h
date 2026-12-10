@@ -71,14 +71,14 @@ public:
 
 
 	// Construct an n-degree polynomial
-	explicit PolynomialSpectralElement(const casacore::uInt n);
+	explicit PolynomialSpectralElement(const unsigned int n);
 
 	// Construct the given tp with the given param
 	// <thrown>
 	//   <li> casacore::AipsError if incorrect number of parameters (e.g. not 3 for GAUSSIAN)
 	//   <li> casacore::AipsError if sigma == 0.0
 	// </thrown>
-	PolynomialSpectralElement(const casacore::Vector<casacore::Double> &param);
+	PolynomialSpectralElement(const casacore::Vector<double> &param);
 	// Copy constructor (deep copy)
 	// <thrown>
 	//   <li> casacore::AipsError if sigma == 0.0
@@ -90,7 +90,7 @@ public:
 	SpectralElement* clone() const;
 
 	// Get the degree of polynomial
-	casacore::uInt getDegree() const;
+	unsigned int getDegree() const;
 
 };
 

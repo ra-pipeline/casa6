@@ -49,38 +49,38 @@ using namespace casacore;
 namespace casa {
 
 const String ImagePrimaryBeamCorrector::_class = "ImagePrimaryBeamCorrector";
-uInt _tempTableNumber = 0;
+unsigned int _tempTableNumber = 0;
 
 ImagePrimaryBeamCorrector::ImagePrimaryBeamCorrector(
 	const SPCIIF image, const SPCIIF pbImage, const Record *const &regionPtr,
 	const String& region, const String& box, const String& chanInp,
 	const String& stokes, const String& maskInp, const String& outname,
-	const Bool overwrite, const Float cutoff, const Bool useCutoff,
+	const bool overwrite, const float cutoff, const bool useCutoff,
 	const ImagePrimaryBeamCorrector::Mode mode
-) : ImageTask<Float>(
+) : ImageTask<float>(
 		image, region, regionPtr, box, chanInp, stokes, maskInp, outname,
 		overwrite
 	), _pbImage(pbImage->cloneII()), _cutoff(cutoff),
-	_mode(mode), _useCutoff(useCutoff), _concatHistories(True) {
+	_mode(mode), _useCutoff(useCutoff), _concatHistories(true) {
 	_checkPBSanity();
 	_construct();
 }
 
 ImagePrimaryBeamCorrector::ImagePrimaryBeamCorrector(
-	const SPCIIF image, const Array<Float>& pbArray,
+	const SPCIIF image, const Array<float>& pbArray,
 	const Record *const &regionPtr, const String& region, const String& box,
 	const String& chanInp, const String& stokes, const String& maskInp,
-	const String& outname, const Bool overwrite, const Float cutoff,
-	const Bool useCutoff, const ImagePrimaryBeamCorrector::Mode mode
-) : ImageTask<Float>(
+	const String& outname, const bool overwrite, const float cutoff,
+	const bool useCutoff, const ImagePrimaryBeamCorrector::Mode mode
+) : ImageTask<float>(
 		image, region, regionPtr, box, chanInp, stokes, maskInp, outname, overwrite
 	), _cutoff(cutoff), _mode(mode), _useCutoff(useCutoff),
-	_concatHistories(False) {
+	_concatHistories(false) {
 	*_getLog() << LogOrigin(_class, __func__, WHERE);
 	auto imShape = _getImage()->shape();
 	if (pbArray.shape().isEqual(imShape)) {
 		_pbImage.reset(
-		    new TempImage<Float>(imShape, _getImage()->coordinates())
+		    new TempImage<float>(imShape, _getImage()->coordinates())
 		);
 	}
 	else if (pbArray.ndim() == 2) {
@@ -95,11 +95,11 @@ ImagePrimaryBeamCorrector::ImagePrimaryBeamCorrector(
 			boxShape[dirAxes[0]] = imShape[dirAxes[0]];
 			boxShape[dirAxes[1]] = imShape[dirAxes[1]];
 			LCBox x(IPosition(imShape.size(), 0), boxShape - 1, imShape);
-			auto sub = SubImageFactory<Float>::createSubImageRO(
+			auto sub = SubImageFactory<float>::createSubImageRO(
 				*_getImage(), x.toRecord(""), "", _getLog().get(),
 				AxesSpecifier(false)
 			);
-			_pbImage.reset(new TempImage<Float>(
+			_pbImage.reset(new TempImage<float>(
 			    sub->shape(), sub->coordinates())
 			);
 		}
@@ -158,7 +158,7 @@ void ImagePrimaryBeamCorrector::_checkPBSanity() {
 	auto pbCopy = _pbImage;
 	if (_pbImage->ndim() != 2) {
 	    pbCopy.reset(
-	        new SubImage<Float>(
+	        new SubImage<float>(
 	            *_pbImage, AxesSpecifier(IPosition(dcn))
 	        )
         );
@@ -179,8 +179,8 @@ void ImagePrimaryBeamCorrector::_checkPBSanity() {
 		);
 	}
 	_pbImage = pbCopy;
-	LatticeStatistics<Float> ls(*_pbImage);
-	Float myMin, myMax;
+	LatticeStatistics<float> ls(*_pbImage);
+	float myMin, myMax;
 	ls.getFullMinMax(myMin, myMax);
 	if (_mode == DIVIDE && myMax > 1.0 && ! near(myMax, 1.0)) {
 		*_getLog() << LogIO::WARN
@@ -204,64 +204,64 @@ CasacRegionManager::StokesControl ImagePrimaryBeamCorrector::_getStokesControl()
 	return CasacRegionManager::USE_ALL_STOKES;
 }
 
-SPIIF ImagePrimaryBeamCorrector::correct(Bool wantReturn) {
+SPIIF ImagePrimaryBeamCorrector::correct(bool wantReturn) {
     auto origin = LogOrigin(_class, __FUNCTION__, WHERE);
 	*_getLog() << origin;
-    std::unique_ptr<ImageInterface<Float> > tmpStore;
-    ImageInterface<Float> *pbTemplate = _pbImage.get();
+    std::unique_ptr<ImageInterface<float> > tmpStore;
+    ImageInterface<float> *pbTemplate = _pbImage.get();
 	if (! _getImage()->shape().isEqual(_pbImage->shape())) {
-		pbTemplate = new ExtendImage<Float>(
+		pbTemplate = new ExtendImage<float>(
 			*_pbImage, _getImage()->shape(),
 			 _getImage()->coordinates()
 		);
 		tmpStore.reset(pbTemplate);
 	}
-    std::shared_ptr<const SubImage<Float> > subImage;
+    std::shared_ptr<const SubImage<float> > subImage;
 	if (_useCutoff) {
-		LatticeExpr<Bool> mask = (_mode == DIVIDE)
+		LatticeExpr<bool> mask = (_mode == DIVIDE)
 			? *pbTemplate >= _cutoff
 			: *pbTemplate <= _cutoff;
 		if (pbTemplate->hasPixelMask()) {
 			mask = mask && pbTemplate->pixelMask();
 		}
-		subImage.reset(new SubImage<Float>(*_getImage(), LattRegionHolder(LCLELMask(mask))));
-		subImage = SubImageFactory<Float>::createSubImageRO(
+		subImage.reset(new SubImage<float>(*_getImage(), LattRegionHolder(LCLELMask(mask))));
+		subImage = SubImageFactory<float>::createSubImageRO(
 		    *subImage, *_getRegion(), _getMask(), _getLog().get(),
 		    AxesSpecifier(), _getStretch()
 		);
 	}
 	else {
-		std::unique_ptr<ImageInterface<Float> > tmp(
+		std::unique_ptr<ImageInterface<float> > tmp(
 			pbTemplate->hasPixelMask()
-			? new SubImage<Float>(
+			? new SubImage<float>(
 				*_getImage(),
 				LattRegionHolder(
-					LCLELMask(LatticeExpr<Bool>(pbTemplate->pixelMask()))
+					LCLELMask(LatticeExpr<bool>(pbTemplate->pixelMask()))
 				)
 			)
 			: _getImage()->cloneII());
-		subImage = SubImageFactory<Float>::createSubImageRO(
+		subImage = SubImageFactory<float>::createSubImageRO(
 		    *tmp, *_getRegion(), _getMask(), _getLog().get(),
 		    AxesSpecifier(), _getStretch()
         );
 	}
-	auto pbSubImage = SubImageFactory<Float>::createSubImageRO(
+	auto pbSubImage = SubImageFactory<float>::createSubImageRO(
     	*pbTemplate, *_getRegion(), _getMask(), _getLog().get(),
         AxesSpecifier(), _getStretch()
     );
 	tmpStore.reset(0);
-	LatticeExpr<Float> expr = (_mode == DIVIDE)
+	LatticeExpr<float> expr = (_mode == DIVIDE)
 		? *subImage/(*pbSubImage)
 		: *subImage*(*pbSubImage);
 	if (_concatHistories) {
 	    // don't write history initially, since we need to concat the two
 	    // image histories
-	    suppressHistoryWriting(True);
+	    suppressHistoryWriting(true);
 	}
 	SPIIF outImage = _prepareOutputImage(*subImage, expr);
 	if (_concatHistories) {
 	    // now write the history as per CAS-10591
-	    ImageHistory<Float> history(outImage);
+	    ImageHistory<float> history(outImage);
 	    // because SubImageFactory::createImage() copied the history when
 	    // called in ImageTask, and that currently can't be supressed. That
 	    // probably needs to be addressed.

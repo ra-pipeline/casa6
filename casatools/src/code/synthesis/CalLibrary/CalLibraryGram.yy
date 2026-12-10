@@ -34,11 +34,11 @@ using namespace casa;
 %pure-parser                /* make parser re-entrant */
 
 %union {
-	Int ival;
-	Float fval;
-	Char *sval;
-    Bool bval;
-    Int idx_int;
+	int ival;
+	float fval;
+	char *sval;
+    bool bval;
+    int idx_int;
     const Record* rec;
 }
 

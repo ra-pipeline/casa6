@@ -85,7 +85,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	memFraction_p=0.5;
 }
 MSUVBin::MSUVBin(const MDirection& phaseCenter,
-		 const Int nx, const Int ny, const Int nchan, const Int npol, Quantity cellx, Quantity celly, Quantity freqStart, Quantity freqStep, Float memFraction, Bool dow, Bool doflag):
+		 const int nx, const int ny, const int nchan, const int npol, Quantity cellx, Quantity celly, Quantity freqStart, Quantity freqStep, float memFraction, bool dow, bool doflag):
 		existOut_p(false)
 
 {
@@ -113,17 +113,17 @@ MSUVBin::MSUVBin(const MDirection& phaseCenter,
 
 MSUVBin::~MSUVBin(){
   //close the measurementsets
-  for (uInt k=0; k < mss_p.nelements(); ++k){
+  for (unsigned int k=0; k < mss_p.nelements(); ++k){
     (const_cast<MeasurementSet *>(mss_p[k]))->unlock();
     *(const_cast<MeasurementSet *>(mss_p[k]))=MeasurementSet();
   }
 }
-Bool MSUVBin::selectData(const String& msname, const String& spw, const String& field,
+bool MSUVBin::selectData(const String& msname, const String& spw, const String& field,
 		const String& baseline, const String& scan,
 		const String& uvrange, const String& taql,
 		const String& subarray, const String& correlation,const String& intent, const String& obs){
 
-	Vector<Int> fakestep = Vector<Int> (1, 1);
+	Vector<int> fakestep = Vector<int> (1, 1);
 
 	MSTransformDataHandler mshandler(msname, doFlag_p ? Table::Update: Table::Old);
 	//No very well documented what the step is supposed to do
@@ -149,9 +149,9 @@ void MSUVBin::setOutputMS(const String& msname){
 }
 
 
-void MSUVBin::createOutputMS(const Int nrrow){
+void MSUVBin::createOutputMS(const int nrrow){
 	if(Table::isReadable(outMSName_p)){
-		Int oldnrows=recoverGridInfo(outMSName_p);
+		int oldnrows=recoverGridInfo(outMSName_p);
 		if(oldnrows != nrrow)
 			throw(AipsError("Number of grid points requested "+ casacore::ValueToString(nrrow)+ " does not match "+casacore::ValueToString(oldnrows)+ " in outputms"));
 		existOut_p=true;
@@ -159,13 +159,13 @@ void MSUVBin::createOutputMS(const Int nrrow){
 	}
 	if(mss_p.nelements()==0)
 		throw(AipsError("no ms selected for input yet"));
-	Vector<Int> tileShape(3);
+	Vector<int> tileShape(3);
 	tileShape[0]=4; tileShape[1]=200; tileShape[2]=500;
         auto wtSpec = MSColumns(*mss_p[0]).weightSpectrum();
         //auto createdWeightSpectrumCols = !wtSpec.isNull() && wtSpec.isDefined(0);
         outMsPtr_p.reset(MSTransformDataHandler::setupMS(outMSName_p, nchan_p, npol_p,
                                                      Vector<MS::PredefinedColumns>(1, MS::DATA),
-                                                     True, tileShape));
+                                                     true, tileShape));
 	outMsPtr_p->addRow(nrrow, true);
 	//cerr << "mss Info " << mss_p[0]->tableName() << "  " << mss_p[0]->nrow() <<endl;
 	MSTransformDataHandler::addOptionalColumns(mss_p[0]->spectralWindow(),
@@ -191,26 +191,26 @@ void MSUVBin::createOutputMS(const Int nrrow){
 	TableCopy::copySubTables(outMsPtr_p->pointing(), (mss_p[0])->pointing());
 	if(doW_p){
 	  TiledShapeStMan tiledStMan("TiledImagWgtSpectrum", tileShape);
-	  outMsPtr_p->addColumn(ArrayColumnDesc<Float>("IMAGINARY_WEIGHT_SPECTRUM",2),  tiledStMan);
-	  ArrayColumn<Float> imagWgtSpecCol(*outMsPtr_p, "IMAGINARY_WEIGHT_SPECTRUM");
-	  imagWgtSpecCol.fillColumn(Matrix<Float>(npol_p, nchan_p, 0.0));
+	  outMsPtr_p->addColumn(ArrayColumnDesc<float>("IMAGINARY_WEIGHT_SPECTRUM",2),  tiledStMan);
+	  ArrayColumn<float> imagWgtSpecCol(*outMsPtr_p, "IMAGINARY_WEIGHT_SPECTRUM");
+	  imagWgtSpecCol.fillColumn(Matrix<float>(npol_p, nchan_p, 0.0));
 	}
 	MSColumns msc(*outMsPtr_p);
 	msc.data().fillColumn(Matrix<Complex>(npol_p, nchan_p, Complex(0.0)));
 	msc.flagRow().fillColumn(true);
-	msc.flag().fillColumn(Matrix<Bool>(npol_p, nchan_p, true));
-	msc.weight().fillColumn(Vector<Float>(npol_p, 0.0));
-	msc.sigma().fillColumn(Vector<Float>(npol_p, 0.0));
-	msc.weightSpectrum().fillColumn(Matrix<Float>(npol_p, nchan_p, 0.0));
+	msc.flag().fillColumn(Matrix<bool>(npol_p, nchan_p, true));
+	msc.weight().fillColumn(Vector<float>(npol_p, 0.0));
+	msc.sigma().fillColumn(Vector<float>(npol_p, 0.0));
+	msc.weightSpectrum().fillColumn(Matrix<float>(npol_p, nchan_p, 0.0));
 	msc.antenna1().fillColumn(0);
 	msc.antenna2().fillColumn(0);
 	//change array id for every 2000 rows
-	Vector<Int> arrayID(nrrow,0);
-	Int blk=2000;
-	Int naid=nrrow/blk;
+	Vector<int> arrayID(nrrow,0);
+	int blk=2000;
+	int naid=nrrow/blk;
 	IPosition blc(1,0);
 	IPosition trc(1,0);
-	for (Int k=0; k < naid; ++k){
+	for (int k=0; k < naid; ++k){
 	  blc[0]=k*blk;
 	  trc[0]= (k < (naid-1)) ? (k+1)*blk-1 : (k+1)*blk+nrrow%blk-1;
 	  arrayID(blc, trc)=k;
@@ -233,7 +233,7 @@ bool MSUVBin::checkOutputGridParams(){
 		throw(AipsError("The ms "+outMSName_p+" was not made with the UV binner"));
 	}
   Record rec=theGridMS.keywordSet().asRecord("MSUVBIN");
-  Int nx, ny, nchan, npol;
+  int nx, ny, nchan, npol;
   rec.get("nx", nx);
   rec.get("ny", ny);
   rec.get("nchan", nchan);
@@ -250,16 +250,16 @@ bool MSUVBin::checkOutputGridParams(){
   if(tempCoordsys==NULL)
     throw(AipsError("could recover grid info from ms"));
   
-  Vector<Double> pixelPhaseCenter(2);
-  pixelPhaseCenter(0) = Double( nx / 2 );
-  pixelPhaseCenter(1) = Double( ny / 2 );
+  Vector<double> pixelPhaseCenter(2);
+  pixelPhaseCenter(0) = double( nx / 2 );
+  pixelPhaseCenter(1) = double( ny / 2 );
   MDirection phcen;
   (tempCoordsys->directionCoordinate(0)).toWorld(phcen, pixelPhaseCenter);
   if(!doFlag_p && ((phaseCenter_p.getRefPtr()->getType()) != ((phcen.getRefPtr())->getType()))){
     throw(AipsError("Requested output frame is not the same as what was used with existant "+outMSName_p));
   }
   MVDirection mvphcen=phcen.getValue();
-  Double sep=mvphcen.separation(phaseCenter_p.getValue());
+  double sep=mvphcen.separation(phaseCenter_p.getValue());
   if(!doFlag_p && (sep > 2.0*(tempCoordsys->directionCoordinate(0)).increment()(0)))
     {
       std::ostringstream oss;
@@ -271,7 +271,7 @@ bool MSUVBin::checkOutputGridParams(){
     //check pixel size
     DirectionCoordinate dc=tempCoordsys->directionCoordinate(0);
     dc.setWorldAxisUnits(Vector<String>(2, "rad"));
-    Vector<Double> incr=dc.increment();
+    Vector<double> incr=dc.increment();
     if(deltas_p[0] != incr[0] || deltas_p[1] != incr[1]){
        std::ostringstream oss;
        oss << "stored is [" << incr[0] << ", "<< incr[1]<< "] radians" ;
@@ -296,7 +296,7 @@ bool MSUVBin::checkOutputGridParams(){
   return true;
 
 }
-Int MSUVBin::recoverGridInfo(const String& msname){
+int MSUVBin::recoverGridInfo(const String& msname){
 	outMsPtr_p=std::make_shared<MeasurementSet>(msname, Table::Update);
 	if(!outMsPtr_p->keywordSet().isDefined("MSUVBIN")){
 		throw(AipsError("The ms "+msname+" was not made with the UV binner"));
@@ -360,7 +360,7 @@ void MSUVBin::setTileCache()
 	columns (4) = MS::columnName (MS::SIGMA);           // float
 	columns (5) = MS::columnName (MS::UVW);             // double
 
-	for (uInt k = 0; k < columns.nelements (); ++k) {
+	for (unsigned int k = 0; k < columns.nelements (); ++k) {
 
 		if (! cds.isDefined (columns (k)))
 		{
@@ -375,7 +375,7 @@ void MSUVBin::setTileCache()
 			///accessed.
 
 			{
-				Bool usesTiles=false;
+				bool usesTiles=false;
 				String dataManType = RODataManAccessor (*outMsPtr_p, columns[k], true).dataManagerType ();
 				//cerr << "column " << columns[k] << " dataman "<< dataManType << endl;
 				usesTiles = casacore::StringContains(dataManType, "Tiled");
@@ -408,31 +408,31 @@ void MSUVBin::setTileCache()
 
 }
 
-Bool MSUVBin::fillOutputMS(){
+bool MSUVBin::fillOutputMS(){
   //  Double imagevol=Double(nx_p)*Double(ny_p)*Double(npol_p)*Double(nchan_p)*12.0/1e6; //in MB
   // Double memoryMB=Double(HostInfo::memoryFree())/1024.0 ;
-  Bool retval;
+  bool retval;
   retval= fillNewBigOutputMS();
   return retval;
 }
 
-Bool MSUVBin::fillNewBigOutputMS(){
+bool MSUVBin::fillNewBigOutputMS(){
 	if(mss_p.nelements()==0)
 		throw(AipsError("No valid input MSs defined"));
-	Vector<Double> incr;
-	Vector<Int> cent;
-	Matrix<Double> uvw;
-        Double numOfFlagsBefore=0;
-        Double numOfFlagsAfter=0;
+	Vector<double> incr;
+	Vector<int> cent;
+	Matrix<double> uvw;
+        double numOfFlagsBefore=0;
+        double numOfFlagsAfter=0;
 	//need to build or recover csys at this stage
 	makeCoordsys();
-	Double reffreq=SpectralImageUtil::worldFreq(csys_p, Double(nchan_p/2));
-	Int nrrows=makeUVW(reffreq, incr, cent, uvw);
-	Vector<Bool> rowFlag(nrrows);
-	Vector<Int> ant1(nrrows);
-	Vector<Int> ant2(nrrows);
-	Vector<Double> timeCen(nrrows);
-	Matrix<Float> wght(npol_p, nrrows);
+	double reffreq=SpectralImageUtil::worldFreq(csys_p, double(nchan_p/2));
+	int nrrows=makeUVW(reffreq, incr, cent, uvw);
+	Vector<bool> rowFlag(nrrows);
+	Vector<int> ant1(nrrows);
+	Vector<int> ant2(nrrows);
+	Vector<double> timeCen(nrrows);
+	Matrix<float> wght(npol_p, nrrows);
 	createOutputMS(nrrows);
 	setTileCache();
 	MSColumns msc(*outMsPtr_p);
@@ -456,31 +456,31 @@ Bool MSUVBin::fillNewBigOutputMS(){
 	}
 	////////////////////////////////////////////////
 	Cube<Complex> convFunc;
-	Vector<Int> convSupport;
-	Double wScale;
-	Int convSampling, convSize;
+	Vector<int> convSupport;
+	double wScale;
+	int convSampling, convSize;
 	if(doW_p){
 	  makeWConv(iter, convFunc, convSupport, wScale, convSampling, convSize);
 	  //makeSFConv(convFunc, convSupport, wScale, convSampling, convSize);
 	  // cerr << "convSupport0 " << convFunc.shape() << "   " << convSupport << endl;
 	}
 	/////////////////////////////////////////////////
-	Int usableNchan=Int(Double(HostInfo::memoryFree())*memFraction_p*1024.0/Double(npol_p)/Double(nx_p*ny_p)/(doW_p ? 16.0: 12.0));
+	int usableNchan=int(double(HostInfo::memoryFree())*memFraction_p*1024.0/double(npol_p)/double(nx_p*ny_p)/(doW_p ? 16.0: 12.0));
 	if(usableNchan < nchan_p)
 	  cerr << "Maximum nchan per pass " << min(usableNchan, nchan_p) << endl;
-	Int npass=nchan_p%usableNchan==0 ? nchan_p/usableNchan : nchan_p/usableNchan+1;
+	int npass=nchan_p%usableNchan==0 ? nchan_p/usableNchan : nchan_p/usableNchan+1;
 	if(npass >1)
 	  cerr << "Due to lack of memory will be doing  " << npass << " passes through data"<< endl;
-	for (Int pass=0; pass < npass; ++pass){
-		Int startchan=pass*usableNchan;
-		Int endchan=pass==nchan_p/usableNchan ? nchan_p%usableNchan+ startchan-1 : (pass+1)*usableNchan -1 ;
+	for (int pass=0; pass < npass; ++pass){
+		int startchan=pass*usableNchan;
+		int endchan=pass==nchan_p/usableNchan ? nchan_p%usableNchan+ startchan-1 : (pass+1)*usableNchan -1 ;
 
 		Cube<Complex> grid(npol_p, endchan-startchan+1, nrrows);
 		//cerr << "shape " << grid.shape() << endl;
 		Cube<Complex> wghtSpec;
-		Cube<Float> realWghtSpec(npol_p, endchan-startchan+1, nrrows);
-		Cube<Float> imagWghtSpec;
-		Cube<Bool> flag(npol_p, endchan-startchan+1, nrrows);
+		Cube<float> realWghtSpec(npol_p, endchan-startchan+1, nrrows);
+		Cube<float> imagWghtSpec;
+		Cube<bool> flag(npol_p, endchan-startchan+1, nrrows);
 		//Matrix<Int> locuv;
 
 
@@ -496,7 +496,7 @@ Bool MSUVBin::fillNewBigOutputMS(){
 			wghtSpec.resize(realWghtSpec.shape());
 			setReal(wghtSpec, realWghtSpec);
 			if(outMsPtr_p->tableDesc().columnDescSet().isDefined("IMAGINARY_WEIGHT_SPECTRUM")){
-			   ArrayColumn<Float> imagWgtSpecCol(*outMsPtr_p, "IMAGINARY_WEIGHT_SPECTRUM");
+			   ArrayColumn<float> imagWgtSpecCol(*outMsPtr_p, "IMAGINARY_WEIGHT_SPECTRUM");
 			   imagWghtSpec.resize(realWghtSpec.shape());
 			   imagWgtSpecCol.getColumn(elslice, imagWghtSpec);
 			   setImag(wghtSpec, imagWghtSpec);
@@ -507,9 +507,9 @@ Bool MSUVBin::fillNewBigOutputMS(){
 			}
 			//multiply the data with weight here
 			{
-			  for (Int iz=0; iz< grid.shape()(2); ++iz){
-			    for(Int iy=0; iy < grid.shape()(1); ++iy){
-			      for(Int ix=0; ix < grid.shape()(0); ++ix){
+			  for (int iz=0; iz< grid.shape()(2); ++iz){
+			    for(int iy=0; iy < grid.shape()(1); ++iy){
+			      for(int ix=0; ix < grid.shape()(0); ++ix){
 				grid(ix,iy,iz)= grid(ix,iy,iz)*wghtSpec(ix,iy,iz);
 			      }
 			    }
@@ -535,9 +535,9 @@ Bool MSUVBin::fillNewBigOutputMS(){
 		}
 		if(npass > 1)
 		  cerr <<"Pass " << pass ;
-		ProgressMeter pm(1.0, Double(nrrows),"Gridding data",
+		ProgressMeter pm(1.0, double(nrrows),"Gridding data",
                          "", "", "", true);
-		Double rowsDone=0.0;
+		double rowsDone=0.0;
 		//cerr << "Before: Num of flagged model " << ntrue(uvw.row(2) ==(-666.0)) << endl;
                 
      for (iter.originChunks(); iter.moreChunks(); iter.nextChunk()){
@@ -545,7 +545,7 @@ Bool MSUVBin::fillNewBigOutputMS(){
 	  if(doFlag_p){
             numOfFlagsBefore += ntrue(vb->flagCube());
 	    //cerr << " before " << ntrue(vb->flagCube()) << endl;
-	    Cube<Bool> datFlag=vb->flagCube();
+	    Cube<bool> datFlag=vb->flagCube();
 	    locateFlagFromGrid(*vb, datFlag,
 				 realWghtSpec,
 				flag, rowFlag, uvw, ant1,
@@ -570,7 +570,7 @@ Bool MSUVBin::fillNewBigOutputMS(){
 	    
 	    
 	  }
-	  rowsDone+=Double(vb->nRows());
+	  rowsDone+=double(vb->nRows());
 	  
 	  
 	  
@@ -596,7 +596,7 @@ Bool MSUVBin::fillNewBigOutputMS(){
 
      //Weight Correct the data
        {
-	 for (Int iz=0; iz< grid.shape()(2); ++iz){
+	 for (int iz=0; iz< grid.shape()(2); ++iz){
 	   /*	   Float medweight= 0.0;
 	   if(max(abs(wghtSpec.xyPlane(iz))) > 0.0){
 	       medweight=median(wghtSpec.xyPlane(iz));
@@ -607,8 +607,8 @@ Bool MSUVBin::fillNewBigOutputMS(){
 	   cerr << iz << " median " << median(wghtSpec.xyPlane(iz)) << " min " << min(wghtSpec.xyPlane(iz)) << " max " << max(wghtSpec.xyPlane(iz)) << endl;
 	 */
 	   
-	 for(Int iy=0; iy < grid.shape()(1); ++iy){
-	   for(Int ix=0; ix < grid.shape()(0); ++ix){
+	 for(int iy=0; iy < grid.shape()(1); ++iy){
+	   for(int ix=0; ix < grid.shape()(0); ++ix){
 	     if(!flag(ix,iy,iz) &&  wghtSpec(ix,iy, iz) > 0.0){
 	       grid(ix,iy, iz)=grid(ix,iy,iz)/wghtSpec(ix,iy,iz);
 	     }
@@ -637,26 +637,26 @@ Bool MSUVBin::fillNewBigOutputMS(){
 	return true;
 }
 
-Bool MSUVBin::fillSmallOutputMS(){
+bool MSUVBin::fillSmallOutputMS(){
 	if(mss_p.nelements()==0)
 		throw(AipsError("No valid input MSs defined"));
-	Vector<Double> incr;
-	Vector<Int> cent;
-	Matrix<Double> uvw;
+	Vector<double> incr;
+	Vector<int> cent;
+	Matrix<double> uvw;
 	//need to build or recover csys at this stage
 	makeCoordsys();
-	Double reffreq=SpectralImageUtil::worldFreq(csys_p, Double(nchan_p/2));
-	Int nrrows=makeUVW(reffreq, incr, cent, uvw);
+	double reffreq=SpectralImageUtil::worldFreq(csys_p, double(nchan_p/2));
+	int nrrows=makeUVW(reffreq, incr, cent, uvw);
 	Cube<Complex> grid(npol_p, nchan_p, nrrows);
-	Matrix<Float> wght(npol_p, nrrows);
-	Cube<Float> wghtSpec(npol_p, nchan_p, nrrows);
-	Cube<Bool> flag(npol_p, nchan_p, nrrows);
-	Vector<Bool> rowFlag(nrrows);
-	Vector<Int> ant1(nrrows);
-	Vector<Int> ant2(nrrows);
-	Vector<Double> timeCen(nrrows);
+	Matrix<float> wght(npol_p, nrrows);
+	Cube<float> wghtSpec(npol_p, nchan_p, nrrows);
+	Cube<bool> flag(npol_p, nchan_p, nrrows);
+	Vector<bool> rowFlag(nrrows);
+	Vector<int> ant1(nrrows);
+	Vector<int> ant2(nrrows);
+	Vector<double> timeCen(nrrows);
 	createOutputMS(nrrows);
-	Matrix<Int> locuv;
+	Matrix<int> locuv;
 	vi::VisibilityIterator2 iter(mss_p, vi::SortColumns(), false);
 	vi::VisBuffer2* vb=iter.getVisBuffer();
 	
@@ -687,15 +687,15 @@ Bool MSUVBin::fillSmallOutputMS(){
 		timeCen.set(vb->time()(0));
 		//outMsPtr_p->addRow(nrrows, true);
 	}
-	ProgressMeter pm(1.0, Double(nrrows),"Gridding data",
+	ProgressMeter pm(1.0, double(nrrows),"Gridding data",
                          "", "", "", true);
-	Double rowsDone=0.0;
+	double rowsDone=0.0;
 	for (iter.originChunks(); iter.moreChunks(); iter.nextChunk()){
 	  for(iter.origin(); iter.more(); iter.next()){
 	    locateuvw(locuv, incr, cent, vb->uvw());
 	    gridData(*vb, grid, wght, wghtSpec,flag, rowFlag, uvw,
 		     ant1,ant2,timeCen, locuv);
-	    rowsDone+=Double(vb->nRows());
+	    rowsDone+=double(vb->nRows());
 	    pm.update(rowsDone);
 	  }
 		      
@@ -706,22 +706,22 @@ Bool MSUVBin::fillSmallOutputMS(){
 	return true;
 }
 
-Bool MSUVBin::fillBigOutputMS(){
+bool MSUVBin::fillBigOutputMS(){
 
 	if(mss_p.nelements()==0)
 			throw(AipsError("No valid input MSs defined"));
-	Vector<Double> incr;
-	Vector<Int> cent;
-	Matrix<Double> uvw;
+	Vector<double> incr;
+	Vector<int> cent;
+	Matrix<double> uvw;
 	//need to build or recover csys at this stage
 	makeCoordsys();
-	Double reffreq=SpectralImageUtil::worldFreq(csys_p, Double(nchan_p/2));
-	Int nrrows=makeUVW(reffreq, incr, cent, uvw);
+	double reffreq=SpectralImageUtil::worldFreq(csys_p, double(nchan_p/2));
+	int nrrows=makeUVW(reffreq, incr, cent, uvw);
 	createOutputMS(nrrows);
 	if(!existOut_p)
 	  MSColumns(*outMsPtr_p).uvw().putColumn(uvw);
 	nrrows=0;
-	for (uInt k=0; k < mss_p.nelements() ; ++k)
+	for (unsigned int k=0; k < mss_p.nelements() ; ++k)
 	  nrrows+=(mss_p[k])->nrow();
 	
 	vi::VisibilityIterator2 iter(mss_p, vi::SortColumns(), false);
@@ -729,11 +729,11 @@ Bool MSUVBin::fillBigOutputMS(){
 	iter.originChunks();
 	iter.origin();
 	vbutil_p=VisBufferUtil(*vb);
-	Matrix<Int> locuv;
+	Matrix<int> locuv;
 	
-	ProgressMeter pm(1.0, Double(nrrows),"Gridding data",
+	ProgressMeter pm(1.0, double(nrrows),"Gridding data",
                          "", "", "", true);
-	Double rowsDone=0.0;
+	double rowsDone=0.0;
 	for (iter.originChunks(); iter.moreChunks(); iter.nextChunk()){
 				for(iter.origin(); iter.more(); iter.next()){
 	
@@ -742,7 +742,7 @@ Bool MSUVBin::fillBigOutputMS(){
 					//
 					//gridData(*vb, grid, wght, wghtSpec,flag, rowFlag, uvw,
 					//		ant1,ant2,timeCen, locuv);
-				  rowsDone+=Double(vb->nRows());
+				  rowsDone+=double(vb->nRows());
 				  pm.update(rowsDone);
 				}
 	}
@@ -756,13 +756,13 @@ Bool MSUVBin::fillBigOutputMS(){
 	return true;
 }
 
-Int MSUVBin::makeUVW(const Double reffreq, Vector<Double>& increment,
-		Vector<Int>& center, Matrix<Double>& uvw){
-		Vector<Int> shp(2);
+int MSUVBin::makeUVW(const double reffreq, Vector<double>& increment,
+		Vector<int>& center, Matrix<double>& uvw){
+		Vector<int> shp(2);
 		shp(0)=nx_p; shp(1)=ny_p;
-		Int directionIndex=csys_p.findCoordinate(Coordinate::DIRECTION);
+		int directionIndex=csys_p.findCoordinate(Coordinate::DIRECTION);
 		DirectionCoordinate thedir=csys_p.directionCoordinate(directionIndex);
-		Coordinate *ftcoord=thedir.makeFourierCoordinate(Vector<Bool>(2, true), shp);
+		Coordinate *ftcoord=thedir.makeFourierCoordinate(Vector<bool>(2, true), shp);
 		increment=ftcoord->increment();
 		increment *= C::c/reffreq;
 		//Vector<Float> scale(2);
@@ -771,25 +771,25 @@ Int MSUVBin::makeUVW(const Double reffreq, Vector<Double>& increment,
 		center.resize(2);
 		center(0)=nx_p/2;
 		center(1)=ny_p/2;		
-		Vector<Int> npix(2);
+		Vector<int> npix(2);
 		npix(0)=nx_p;
 		npix(1)=ny_p;
 		uvw.resize(3, nx_p*ny_p);
 		uvw.set(-666.0);
-		Vector<Double> px(2);
-		Vector<Double> wld(2);
-		Double lambd=C::c/reffreq;
-		Int counter=0;
-	    for (Int k=0; k < ny_p;++k ){
-	    	px(1)=Double(k);
+		Vector<double> px(2);
+		Vector<double> wld(2);
+		double lambd=C::c/reffreq;
+		int counter=0;
+	    for (int k=0; k < ny_p;++k ){
+	    	px(1)=double(k);
 	    	//px(1)=Double(k-ny_p/2)*C::c/reffreq*scale(1);
-	    	for(Int j=0; j < nx_p; ++j){
+	    	for(int j=0; j < nx_p; ++j){
 	    		//px(0)=Double(j-nx_p/2)*C::c/reffreq*scale(0);
 	    		//uvw(0, k*nx_p+j)=px(0);
 	    		//uvw(1, k*nx_p+j)=px(1);
 	    		//wld(0)=Double(j);
 	    		//wld(1)=Double(k);
-	    		px(0)=Double(j);
+	    		px(0)=double(j);
 	    		if(ftcoord->toWorld(wld, px)){
 	    			//cerr << "wld " << wld*C::c/reffreq << " px " << uvw(0,k*nx_p+j) << ", "<< uvw(1, k*nx_p+j) << endl;
 	    			uvw(0, k*nx_p+j)=wld(0)*lambd;
@@ -806,7 +806,7 @@ void MSUVBin::makeCoordsys(){
 	if(existOut_p)
 		return;
 	//
-	Matrix<Double> xform(2,2);
+	Matrix<double> xform(2,2);
 	xform=0.0;xform.diagonal()=1.0;
 	MVAngle ra=phaseCenter_p.getAngle("rad").getValue()(0);
 	ra(0.0);
@@ -817,7 +817,7 @@ void MSUVBin::makeCoordsys(){
 			ra.radian(), dec.radian(),
 			deltas_p(0), deltas_p(1),
 			xform,
-		      Double(nx_p)/2.0, Double(ny_p)/2.0);
+		      double(nx_p)/2.0, double(ny_p)/2.0);
 
 	//Now to the spectral part
 	//LSRK frame unless REST
@@ -830,10 +830,10 @@ void MSUVBin::makeCoordsys(){
 	freqStart_p=freqStart_p+freqStep_p/2.0;
 	SpectralCoordinate mySpectral(outFreqFrame, freqStart_p, freqStep_p, 0.0);
 	MSColumns msc(*mss_p[0]);
-	Int ddId=msc.dataDescId()(0);
-	Int firstPolId=msc.dataDescription().polarizationId()(ddId);
-	Int polType = Vector<Int>(msc.polarization().corrType()(firstPolId))(0);
-	Bool isCircular=true;
+	int ddId=msc.dataDescId()(0);
+	int firstPolId=msc.dataDescription().polarizationId()(ddId);
+	int polType = Vector<int>(msc.polarization().corrType()(firstPolId))(0);
+	bool isCircular=true;
 	if (polType>=Stokes::XX && polType<=Stokes::YY)
 		isCircular=false;
 
@@ -880,17 +880,17 @@ void MSUVBin::makeCoordsys(){
 	csys_p.setObsInfo(obsinf);
 }
 
-void MSUVBin::locateuvw(Matrix<Int>& locuv, const Vector<Double>& increment,
-		const Vector<Int>& center, const Matrix<Double>& uvw){
+void MSUVBin::locateuvw(Matrix<int>& locuv, const Vector<double>& increment,
+		const Vector<int>& center, const Matrix<double>& uvw){
 	locuv.resize(2, uvw.shape()(1));
-	for (Int k=0; k <uvw.shape()(1); ++k){
-		for(Int j=0; j < 2; ++j)
-			locuv(j,k)=Int(Double(center(j))+uvw(j,k)/increment(j)+0.5);
+	for (int k=0; k <uvw.shape()(1); ++k){
+		for(int j=0; j < 2; ++j)
+			locuv(j,k)=int(double(center(j))+uvw(j,k)/increment(j)+0.5);
 	}
 
 
 }
-  Bool MSUVBin::datadescMap(const vi::VisBuffer2& vb, Double& fracbw){
+  bool MSUVBin::datadescMap(const vi::VisBuffer2& vb, double& fracbw){
 	polMap_p.resize(vb.nCorrelations());
 	polMap_p.set(-1);
 	//Should ultimately find the real polarization in case it is a  non common MS
@@ -925,24 +925,24 @@ void MSUVBin::locateuvw(Matrix<Int>& locuv, const Vector<Double>& increment,
 	}
 	////Now to chanmap
 	fracbw=0.0;
-	Vector<Double> f(1);
-	Vector<Double> c(1,0.0);
+	Vector<double> f(1);
+	Vector<double> c(1,0.0);
 	SpectralCoordinate spec=csys_p.spectralCoordinate(2);
-	Vector<Double> visFreq=vb.getFrequencies(0, MFrequency::LSRK);
+	Vector<double> visFreq=vb.getFrequencies(0, MFrequency::LSRK);
 	//Vector<Double> visFreq;
 	//vbutil_p.convertFrequency(visFreq, vb, MFrequency::LSRK);
 	chanMap_p.resize(visFreq.nelements());
 	chanMapRev_p.resize(nchan_p);
-	for (Int chan=0; chan < nchan_p; ++chan){
+	for (int chan=0; chan < nchan_p; ++chan){
 	  chanMapRev_p[chan].resize();
 	}
 	chanMap_p.set(-1);
-	for (Int chan=0; chan < vb.nChannels(); ++chan){
+	for (int chan=0; chan < vb.nChannels(); ++chan){
 		f[0]=visFreq[chan];
 	
 		if(spec.toPixel(c,f)){
 		  
-		  Int pixel=Int(floor(c(0)+0.5));  // round to chan freq at chan center
+		  int pixel=int(floor(c(0)+0.5));  // round to chan freq at chan center
 		  //cout << " pixel " << pixel << " " << c  << " f " << f << " chan " << chan << endl;
 			if(pixel > -1 && pixel< nchan_p){
 				chanMap_p(chan)=pixel;
@@ -980,10 +980,10 @@ void MSUVBin::locateuvw(Matrix<Int>& locuv, const Vector<Double>& increment,
 
   void MSUVBin::weightSync(){
     MSColumns msc(*outMsPtr_p);
-    Matrix<Float> wght(npol_p, outMsPtr_p->nrow());
-    Matrix<Float> wghtSpec;
-    for (uInt row=0; row < outMsPtr_p->nrow(); ++row){
-      for (uInt pol=0; pol < wght.shape()(0); ++pol){
+    Matrix<float> wght(npol_p, outMsPtr_p->nrow());
+    Matrix<float> wghtSpec;
+    for (unsigned int row=0; row < outMsPtr_p->nrow(); ++row){
+      for (unsigned int pol=0; pol < wght.shape()(0); ++pol){
 	
 	wghtSpec=msc.weightSpectrum().get(row);
 //cerr << "shape min max "<< median(wghtSpec.xyPlane(newrow).row(pol)) << " " << min(wghtSpec.xyPlane(newrow).row(pol)) << "  "<< max(wghtSpec.xyPlane(newrow).row(pol)) << endl;
@@ -992,9 +992,9 @@ void MSUVBin::locateuvw(Matrix<Int>& locuv, const Vector<Double>& increment,
       }
     }
     msc.weight().putColumn(wght);	
-    Matrix<Float> sigma(wght.shape());
-    for (uInt k=0; k<wght.shape()[1]; ++k)
-      for (uInt j=0; j<wght.shape()[0]; ++j)
+    Matrix<float> sigma(wght.shape());
+    for (unsigned int k=0; k<wght.shape()[1]; ++k)
+      for (unsigned int j=0; j<wght.shape()[0]; ++j)
 	sigma(j,k)=wght(j,k)>0.0 ? 1/sqrt(wght(j,k)) :0.0;
     msc.sigma().putColumn(sigma);
 
@@ -1004,7 +1004,7 @@ void MSUVBin::locateuvw(Matrix<Int>& locuv, const Vector<Double>& increment,
 void MSUVBin::inplaceGridData(const vi::VisBuffer2& vb){
 	//we need polmap and chanmap;
         // no point of proceeding if nothing maps in this vb
-  Double fracbw;
+  double fracbw;
   if(!datadescMap(vb, fracbw)) return;
   //cerr << "fracbw " << fracbw << endl; 
 
@@ -1021,8 +1021,8 @@ void MSUVBin::inplaceGridData(const vi::VisBuffer2& vb){
   void MSUVBin::inplaceLargeBW(const vi::VisBuffer2& vb){
 	//Dang i thought the new vb will return Data or FloatData if correctedData was
 	//not there
-	Bool hasCorrected=!(MSMainColumns(vb.ms()).correctedData().isNull());
-	Int nrows=vb.nRows();
+	bool hasCorrected=!(MSMainColumns(vb.ms()).correctedData().isNull());
+	int nrows=vb.nRows();
 	//	Cube<Complex> grid(npol_p, nchan_p, nrows);
 	//	Matrix<Float> wght(npol_p,nrows);
 	//	Cube<Float> wghtSpec(npol_p,nchan_p,nrows);
@@ -1037,24 +1037,24 @@ void MSUVBin::inplaceGridData(const vi::VisBuffer2& vb){
 	MSColumns msc(*outMsPtr_p);
 	SpectralCoordinate spec=csys_p.spectralCoordinate(2);
 	DirectionCoordinate thedir=csys_p.directionCoordinate(0);
-	Vector<Float> scale(2);
+	Vector<float> scale(2);
 	scale(0)=fabs(nx_p*thedir.increment()(0))/C::c;
 	scale(1)=fabs(ny_p*thedir.increment()(1))/C::c;
 	///Index
-	Vector<Int> rowToIndex(nx_p*ny_p, -1);
-	Matrix<Int> locu(vb.nChannels(), nrows, -1);
-	Matrix<Int> locv(vb.nChannels(), nrows, -1);
-	Vector<Double> visFreq=vb.getFrequencies(0, MFrequency::LSRK);
-	Vector<Double> phasor;
-	Matrix<Double> eluvw;
-	Bool needRot=vbutil_p.rotateUVW(vb, phaseCenter_p, eluvw, phasor);
-	Int numUniq=0;
-	for (Int k=0; k <nrows; ++k){
-	  for(Int chan=0; chan < vb.nChannels(); ++chan ){
+	Vector<int> rowToIndex(nx_p*ny_p, -1);
+	Matrix<int> locu(vb.nChannels(), nrows, -1);
+	Matrix<int> locv(vb.nChannels(), nrows, -1);
+	Vector<double> visFreq=vb.getFrequencies(0, MFrequency::LSRK);
+	Vector<double> phasor;
+	Matrix<double> eluvw;
+	bool needRot=vbutil_p.rotateUVW(vb, phaseCenter_p, eluvw, phasor);
+	int numUniq=0;
+	for (int k=0; k <nrows; ++k){
+	  for(int chan=0; chan < vb.nChannels(); ++chan ){
 	    if(chanMap_p(chan) >=0){
-	      locv(chan, k)=Int(Double(ny_p)/2.0+eluvw(1,k)*visFreq(chan)*scale(1)+0.5);
-	      locu(chan, k)=Int(Double(nx_p)/2.0+eluvw(0,k)*visFreq(chan)*scale(0)+0.5);
-	      Int newrow=locv(chan, k)*nx_p+locu(chan, k);
+	      locv(chan, k)=int(double(ny_p)/2.0+eluvw(1,k)*visFreq(chan)*scale(1)+0.5);
+	      locu(chan, k)=int(double(nx_p)/2.0+eluvw(0,k)*visFreq(chan)*scale(0)+0.5);
+	      int newrow=locv(chan, k)*nx_p+locu(chan, k);
 	      if(rowToIndex[newrow] <0){ 
 		rowToIndex[newrow]=numUniq;
 		++numUniq;
@@ -1064,29 +1064,29 @@ void MSUVBin::inplaceGridData(const vi::VisBuffer2& vb){
 	}
 	//cerr << "numrows " << vb.nRows() << " nuniq " << numUniq << endl;
 	Cube<Complex> grid(npol_p, nchan_p, numUniq);
-	Matrix<Float> wght(npol_p,numUniq);
-	Cube<Float> wghtSpec(npol_p,nchan_p,numUniq);
-	Cube<Bool> flag(npol_p, nchan_p,numUniq);
-	Vector<Bool> rowFlag(numUniq);
-	Matrix<Double> uvw(3, numUniq);
-	Vector<Int> ant1(numUniq);
-	Vector<Int> ant2(numUniq);
-	Vector<Double> timeCen(numUniq);
-	Vector<uInt> rowids(numUniq);
-	Vector<Bool> rowvisited(numUniq, false);
+	Matrix<float> wght(npol_p,numUniq);
+	Cube<float> wghtSpec(npol_p,nchan_p,numUniq);
+	Cube<bool> flag(npol_p, nchan_p,numUniq);
+	Vector<bool> rowFlag(numUniq);
+	Matrix<double> uvw(3, numUniq);
+	Vector<int> ant1(numUniq);
+	Vector<int> ant2(numUniq);
+	Vector<double> timeCen(numUniq);
+	Vector<unsigned int> rowids(numUniq);
+	Vector<bool> rowvisited(numUniq, false);
 	
-	Vector<Double> invLambda=visFreq/C::c;
-	Vector<Double> phasmult(vb.nChannels(),0.0);
-	for (Int k=0; k < nrows; ++k){ 
+	Vector<double> invLambda=visFreq/C::c;
+	Vector<double> phasmult(vb.nChannels(),0.0);
+	for (int k=0; k < nrows; ++k){ 
 	  if(needRot)
 	    phasmult=phasor(k)*invLambda;
-	 for(Int chan=0; chan < vb.nChannels(); ++chan ){
+	 for(int chan=0; chan < vb.nChannels(); ++chan ){
 	   if(chanMap_p(chan) >=0){ 
 	     //Have to reject uvws out of range.
 	     if(locu(chan,k) > -1 && locu(chan, k) < nx_p && locv(chan,k)> -1 && locv(chan,k) < ny_p){
-	       Int newrow=locv(chan,k)*nx_p+locu(chan,k);
-		Int actrow=rowToIndex[newrow];
-		rowids[actrow]=uInt(newrow);
+	       int newrow=locv(chan,k)*nx_p+locu(chan,k);
+		int actrow=rowToIndex[newrow];
+		rowids[actrow]=static_cast<unsigned int>(newrow);
 		if(!rowvisited[actrow]){
 		  rowvisited[actrow]=true;
 		  rowFlag[actrow]=msc.flagRow()(newrow);
@@ -1107,12 +1107,12 @@ void MSUVBin::inplaceGridData(const vi::VisBuffer2& vb){
 		  ant2[actrow]=vb.antenna2()(k);
 		  timeCen[actrow]=vb.time()(k);		  
 		}
-		for(Int pol=0; pol < vb.nCorrelations(); ++pol){
+		for(int pol=0; pol < vb.nCorrelations(); ++pol){
 		  if((!vb.flagCube()(pol,chan, k)) && (polMap_p(pol)>=0) && (vb.weight()(pol,k)>0.0)){		    
 		    Complex toB=hasCorrected ? vb.visCubeCorrected()(pol,chan,k)*vb.weight()(pol,k):
 		      vb.visCube()(pol,chan,k)*vb.weight()(pol,k);
 		    if(needRot){
-		      Double s, c;
+		      double s, c;
 		      SINCOS(phasmult(chan), s, c);
 		      Complex elphas(c, s);
 		      toB *= elphas;
@@ -1162,33 +1162,33 @@ void MSUVBin::inplaceGridData(const vi::VisBuffer2& vb){
   void MSUVBin::inplaceSmallBW(const vi::VisBuffer2& vb){
 	//Dang i thought the new vb will return Data or FloatData if correctedData was
 	//not there
-	Bool hasCorrected=!(MSMainColumns(vb.ms()).correctedData().isNull());
-	Int nrows=vb.nRows();
+	bool hasCorrected=!(MSMainColumns(vb.ms()).correctedData().isNull());
+	int nrows=vb.nRows();
 	MSColumns msc(*outMsPtr_p);
 	SpectralCoordinate spec=csys_p.spectralCoordinate(2);
-	Double refFreq;
-	spec.toWorld(refFreq, Double(nchan_p)/2.0);
+	double refFreq;
+	spec.toWorld(refFreq, double(nchan_p)/2.0);
 	DirectionCoordinate thedir=csys_p.directionCoordinate(0);
-	Vector<Float> scale(2);
+	Vector<float> scale(2);
 	scale(0)=(nx_p*thedir.increment()(0))/C::c;
 	scale(1)=(ny_p*thedir.increment()(1))/C::c;
 	///Index
-	Vector<Int> rowToIndex(nx_p*ny_p, -1);
-	Vector<Int> locu(nrows, -1);
-	Vector<Int> locv(nrows, -1);
-	Vector<Double> visFreq=vb.getFrequencies(0, MFrequency::LSRK);
-	Int numUniq=0;
-	Vector<Double> phasor;
-	Matrix<Double> eluvw;
+	Vector<int> rowToIndex(nx_p*ny_p, -1);
+	Vector<int> locu(nrows, -1);
+	Vector<int> locv(nrows, -1);
+	Vector<double> visFreq=vb.getFrequencies(0, MFrequency::LSRK);
+	int numUniq=0;
+	Vector<double> phasor;
+	Matrix<double> eluvw;
 	eluvw=vb.uvw();
-	Bool needRot=vbutil_p.rotateUVW(vb, phaseCenter_p, eluvw, phasor);
+	bool needRot=vbutil_p.rotateUVW(vb, phaseCenter_p, eluvw, phasor);
 	//cerr << "SHAPES " << eluvw.shape() << "    " << vb.uvw().shape() << endl;
-	for (Int k=0; k <nrows; ++k){
-	  locv(k)=Int(Double(ny_p)/2.0+eluvw(1,k)*refFreq*scale(1)+0.5);
-	  locu(k)=Int(Double(nx_p)/2.0+eluvw(0,k)*refFreq*scale(0)+0.5);
+	for (int k=0; k <nrows; ++k){
+	  locv(k)=int(double(ny_p)/2.0+eluvw(1,k)*refFreq*scale(1)+0.5);
+	  locu(k)=int(double(nx_p)/2.0+eluvw(0,k)*refFreq*scale(0)+0.5);
 	  //cerr << "locu " << locu(k) << " locv " << locv(k) <<  " eluvw " << eluvw(0,k) << "  uvw " << vb.uvw()(0,k) << endl;
 	  if(locu(k) > -1 && locu(k) < nx_p && locv(k)> -1 && locv(k) < ny_p){
-		Int newrow=locv(k)*nx_p+locu(k);
+		int newrow=locv(k)*nx_p+locu(k);
 		if(rowToIndex[newrow] <0){ 
 		  rowToIndex[newrow]=numUniq;
 		  ++numUniq;
@@ -1199,24 +1199,24 @@ void MSUVBin::inplaceGridData(const vi::VisBuffer2& vb){
   
 	//cerr << "numrows " << vb.nRows() << " nuniq " << numUniq << endl;
 	Cube<Complex> grid(npol_p, nchan_p, numUniq);
-	Matrix<Float> wght(npol_p,numUniq);
-	Cube<Float> wghtSpec(npol_p,nchan_p,numUniq);
-	Cube<Bool> flag(npol_p, nchan_p,numUniq);
-	Vector<Bool> rowFlag(numUniq);
-	Matrix<Double> uvw(3, numUniq);
-	Vector<Int> ant1(numUniq);
-	Vector<Int> ant2(numUniq);
-	Vector<Double> timeCen(numUniq);
-	Vector<uInt> rowids(numUniq);
-	Vector<Bool> rowvisited(numUniq, false);
+	Matrix<float> wght(npol_p,numUniq);
+	Cube<float> wghtSpec(npol_p,nchan_p,numUniq);
+	Cube<bool> flag(npol_p, nchan_p,numUniq);
+	Vector<bool> rowFlag(numUniq);
+	Matrix<double> uvw(3, numUniq);
+	Vector<int> ant1(numUniq);
+	Vector<int> ant2(numUniq);
+	Vector<double> timeCen(numUniq);
+	Vector<unsigned int> rowids(numUniq);
+	Vector<bool> rowvisited(numUniq, false);
 	
-	Vector<Double> invLambda=visFreq/C::c;
-	for (Int k=0; k < nrows; ++k){
+	Vector<double> invLambda=visFreq/C::c;
+	for (int k=0; k < nrows; ++k){
 	  
 	  if(locu(k) > -1 && locu(k) < nx_p && locv(k)> -1 && locv(k) < ny_p){
-	    Int newrow=locv(k)*nx_p+locu(k);
-	    Int actrow=rowToIndex[newrow];
-	    rowids[actrow]=uInt(newrow);
+	    int newrow=locv(k)*nx_p+locu(k);
+	    int actrow=rowToIndex[newrow];
+	    rowids[actrow]=static_cast<unsigned int>(newrow);
 	    if(!rowvisited[actrow]){
 	      rowvisited[actrow]=true;
 	      rowFlag[actrow]=msc.flagRow()(newrow);
@@ -1238,17 +1238,17 @@ void MSUVBin::inplaceGridData(const vi::VisBuffer2& vb){
 	      timeCen[actrow]=vb.time()(k);		  
 	    }
 	    Complex elphas(1.0, 0.0);
-	    for(Int chan=0; chan < vb.nChannels(); ++chan ){
+	    for(int chan=0; chan < vb.nChannels(); ++chan ){
 	     
 	      if(chanMap_p(chan) >=0){ 
 		if(needRot){
-		  Double phasmult=phasor(k)*invLambda(chan);
-		  Double s, c;
+		  double phasmult=phasor(k)*invLambda(chan);
+		  double s, c;
 		  SINCOS(phasmult, s, c);
 		  elphas=Complex(c, s);
 		}
 		 
-		for(Int pol=0; pol < vb.nCorrelations(); ++pol){
+		for(int pol=0; pol < vb.nCorrelations(); ++pol){
 		  if((!vb.flagCube()(pol,chan, k)) && (polMap_p(pol)>=0) && (vb.weight()(pol,k)>0.0)){
 		    Complex toB=hasCorrected ? vb.visCubeCorrected()(pol,chan,k)*vb.weight()(pol,k):
 		      vb.visCube()(pol,chan,k)*vb.weight()(pol,k);
@@ -1299,34 +1299,34 @@ void MSUVBin::inplaceGridData(const vi::VisBuffer2& vb){
 
 
 void MSUVBin::gridData(const vi::VisBuffer2& vb, Cube<Complex>& grid,
-		Matrix<Float>& /*wght*/, Cube<Float>& wghtSpec,
-		Cube<Bool>& flag, Vector<Bool>& rowFlag, Matrix<Double>& uvw, Vector<Int>& ant1,
-		Vector<Int>& ant2, Vector<Double>& timeCen, const Matrix<Int>& /*locuv*/){
+		Matrix<float>& /*wght*/, Cube<float>& wghtSpec,
+		Cube<bool>& flag, Vector<bool>& rowFlag, Matrix<double>& uvw, Vector<int>& ant1,
+		Vector<int>& ant2, Vector<double>& timeCen, const Matrix<int>& /*locuv*/){
 	//all pixel that are touched the flag and flag Row shall be unset and the w be assigned
 		//later we'll deal with multiple w for the same uv
 		//we need polmap and chanmap;
   
-  Double fracbw;
+  double fracbw;
   if(!datadescMap(vb, fracbw)) return;
   //cerr << "fracbw " << fracbw << endl;
     SpectralCoordinate spec=csys_p.spectralCoordinate(2);
     DirectionCoordinate thedir=csys_p.directionCoordinate(0);
-    Double refFreq=SpectralImageUtil::worldFreq(csys_p, Double(nchan_p/2));
+    double refFreq=SpectralImageUtil::worldFreq(csys_p, double(nchan_p/2));
     //Double refFreq=SpectralImageUtil::worldFreq(csys_p, Double(0));
-    Vector<Float> scale(2);
+    Vector<float> scale(2);
     scale(0)=fabs(nx_p*thedir.increment()(0))/C::c;
     scale(1)=fabs(ny_p*thedir.increment()(1))/C::c;
     //Dang i thought the new vb will return Data or FloatData if correctedData was
 	    //not there
-	    Bool hasCorrected=!(MSMainColumns(vb.ms()).correctedData().isNull());
+	    bool hasCorrected=!(MSMainColumns(vb.ms()).correctedData().isNull());
 		//locateuvw(locuv, vb.uvw());
-	    Vector<Double> visFreq=vb.getFrequencies(0, MFrequency::LSRK);
+	    Vector<double> visFreq=vb.getFrequencies(0, MFrequency::LSRK);
 		for (rownr_t k=0; k < vb.nRows(); ++k){
 		  if(!vb.flagRow()[k]){
-		  Int locu, locv;
+		  int locu, locv;
 		  {
-		    locv=Int(Double(ny_p)/2.0+vb.uvw()(1,k)*refFreq*scale(1)+0.5);
-		    locu=Int(Double(nx_p)/2.0+vb.uvw()(0,k)*refFreq*scale(0)+0.5);
+		    locv=int(double(ny_p)/2.0+vb.uvw()(1,k)*refFreq*scale(1)+0.5);
+		    locu=int(double(nx_p)/2.0+vb.uvw()(0,k)*refFreq*scale(0)+0.5);
 
 		  }
 		  //cerr << "fracbw " << fracbw << " pixel u " << Double(locu-nx_p/2)/refFreq/scale(0) << " data u" << vb.uvw()(0,k) <<
@@ -1337,17 +1337,17 @@ void MSUVBin::gridData(const vi::VisBuffer2& vb, Cube<Complex>& grid,
 		    //Double phaseCorr=((newU-vb.uvw()(0,k))+(newV-vb.uvw()(1,k)))*2.0*M_PI*refFreq/C::c;
 		    //cerr << "fracbw " << fracbw << " pixel u " << Double(locu-nx_p/2)/refFreq/scale(0) << " data u" << vb.uvw()(0,k) <<
 		    //				  " pixel v "<< Double(locv-ny_p/2)/refFreq/scale(1) << " data v "<< vb.uvw()(1,k) << " phase " << phaseCorr << endl;
-		  for(Int chan=0; chan < vb.nChannels(); ++chan ){
+		  for(int chan=0; chan < vb.nChannels(); ++chan ){
 		    if(chanMap_p(chan) >=0){
 		      //Double outChanFreq;
 		      //spec.toWorld(outChanFreq, Double(chanMap_p(chan)));
 		      if(fracbw > 0.05)
 		      {
-		    	  locv=Int(Double(ny_p)/2.0+vb.uvw()(1,k)*visFreq(chan)*scale(1)+0.5);
-		    	  locu=Int(Double(nx_p)/2.0+vb.uvw()(0,k)*visFreq(chan)*scale(0)+0.5);
+		    	  locv=int(double(ny_p)/2.0+vb.uvw()(1,k)*visFreq(chan)*scale(1)+0.5);
+		    	  locu=int(double(nx_p)/2.0+vb.uvw()(0,k)*visFreq(chan)*scale(0)+0.5);
 		      }
 		      if(locv < ny_p && locu < nx_p){ 
-				  Int newrow=locv*nx_p+locu;
+				  int newrow=locv*nx_p+locu;
 				  if(rowFlag(newrow) && !(vb.flagRow()(k))){
 				    rowFlag(newrow)=false;
 				    /////TEST
@@ -1361,7 +1361,7 @@ void MSUVBin::gridData(const vi::VisBuffer2& vb, Cube<Complex>& grid,
 				    timeCen(newrow)=vb.time()(k);
 
 				  }
-				  for(Int pol=0; pol < vb.nCorrelations(); ++pol){
+				  for(int pol=0; pol < vb.nCorrelations(); ++pol){
 				    if((!vb.flagCube()(pol,chan, k)) && (polMap_p(pol)>=0) && (vb.weight()(pol,k)>0.0)){
 				  //  Double newU=	Double(locu-nx_p/2)/refFreq/scale(0);
 				 //   Double newV= Double(locv-ny_p/2)/refFreq/scale(1);
@@ -1401,38 +1401,38 @@ void MSUVBin::gridData(const vi::VisBuffer2& vb, Cube<Complex>& grid,
 }
 
   void MSUVBin::gridData(const vi::VisBuffer2& vb, Cube<Complex>& grid,
-		Matrix<Float>& /*wght*/, Cube<Float>& wghtSpec,
-		Cube<Bool>& flag, Vector<Bool>& rowFlag, Matrix<Double>& uvw, Vector<Int>& ant1,
-		Vector<Int>& ant2, Vector<Double>& timeCen, const Int startchan, const Int endchan){
+		Matrix<float>& /*wght*/, Cube<float>& wghtSpec,
+		Cube<bool>& flag, Vector<bool>& rowFlag, Matrix<double>& uvw, Vector<int>& ant1,
+		Vector<int>& ant2, Vector<double>& timeCen, const int startchan, const int endchan){
 	//all pixel that are touched the flag and flag Row shall be unset and the w be assigned
 		//later we'll deal with multiple w for the same uv
 		//we need polmap and chanmap;
 
-  Double fracbw;
+  double fracbw;
   if(!datadescMap(vb, fracbw)) return;
   //cerr << "fracbw " << fracbw << endl;
     SpectralCoordinate spec=csys_p.spectralCoordinate(2);
     DirectionCoordinate thedir=csys_p.directionCoordinate(0);
-    Double refFreq=SpectralImageUtil::worldFreq(csys_p, Double(nchan_p/2));
+    double refFreq=SpectralImageUtil::worldFreq(csys_p, double(nchan_p/2));
     //Double refFreq=SpectralImageUtil::worldFreq(csys_p, Double(0));
-    Vector<Float> scale(2);
-    scale(0)=fabs(Double(nx_p)*thedir.increment()(0))/C::c;
-    scale(1)=fabs(Double(ny_p)*thedir.increment()(1))/C::c;
+    Vector<float> scale(2);
+    scale(0)=fabs(double(nx_p)*thedir.increment()(0))/C::c;
+    scale(1)=fabs(double(ny_p)*thedir.increment()(1))/C::c;
     //cerr << "dir incr "<< thedir.increment() << " nx ny " << nx_p << " " << ny_p << endl; 
     //cerr << "SCALE " << scale << " fracbw " << fracbw << endl;
 
     //cerr << "chanmap " << chanMap_p << " pol map " <<polMap_p << " weight " << wghtSpec.shape() << endl;
     //Dang i thought the new vb will return Data or FloatData if correctedData was
 	    //not there
-	    Bool hasCorrected=!(MSMainColumns(vb.ms()).correctedData().isNull());
+	    bool hasCorrected=!(MSMainColumns(vb.ms()).correctedData().isNull());
 		//locateuvw(locuv, vb.uvw());
-	    Vector<Double> visFreq=vb.getFrequencies(0, MFrequency::LSRK);
+	    Vector<double> visFreq=vb.getFrequencies(0, MFrequency::LSRK);
 		for (rownr_t k=0; k < vb.nRows(); ++k){
 		  if(!vb.flagRow()[k]){
-		  Int locu, locv;
+		  int locu, locv;
 		  {
-		    locv=Int(Double(ny_p)/2.0+vb.uvw()(1,k)*refFreq*scale(1)+0.5);
-		    locu=Int(Double(nx_p)/2.0+vb.uvw()(0,k)*refFreq*scale(0)+0.5);
+		    locv=int(double(ny_p)/2.0+vb.uvw()(1,k)*refFreq*scale(1)+0.5);
+		    locu=int(double(nx_p)/2.0+vb.uvw()(0,k)*refFreq*scale(0)+0.5);
 
 		  }
 		  //cerr << "fracbw " << fracbw << " pixel u " << Double(locu-nx_p/2)/refFreq/scale(0) << " data u" << vb.uvw()(0,k) <<
@@ -1443,17 +1443,17 @@ void MSUVBin::gridData(const vi::VisBuffer2& vb, Cube<Complex>& grid,
 		    //Double phaseCorr=((newU-vb.uvw()(0,k))+(newV-vb.uvw()(1,k)))*2.0*M_PI*refFreq/C::c;
 		    //cerr << "fracbw " << fracbw << " pixel u " << Double(locu-nx_p/2)/refFreq/scale(0) << " data u" << vb.uvw()(0,k) <<
 		    //				  " pixel v "<< Double(locv-ny_p/2)/refFreq/scale(1) << " data v "<< vb.uvw()(1,k) << " phase " << phaseCorr << endl;
-		  for(Int chan=0; chan < vb.nChannels(); ++chan ){
+		  for(int chan=0; chan < vb.nChannels(); ++chan ){
 		    if(chanMap_p(chan) >=startchan && chanMap_p(chan) <=endchan){
 		      //Double outChanFreq;
 		      //spec.toWorld(outChanFreq, Double(chanMap_p(chan)));
 		      if(fracbw > 0.05)
 		      {
-		    	  locv=Int(Double(ny_p)/2.0+vb.uvw()(1,k)*visFreq(chan)*scale(1)+0.5);
-		    	  locu=Int(Double(nx_p)/2.0+vb.uvw()(0,k)*visFreq(chan)*scale(0)+0.5);
+		    	  locv=int(double(ny_p)/2.0+vb.uvw()(1,k)*visFreq(chan)*scale(1)+0.5);
+		    	  locu=int(double(nx_p)/2.0+vb.uvw()(0,k)*visFreq(chan)*scale(0)+0.5);
 		      }
 		      if(locv < ny_p && locu < nx_p && locv >=0 && locu >=0){
-				  Int newrow=locv*nx_p+locu;
+				  int newrow=locv*nx_p+locu;
 				  if(rowFlag(newrow) && !(vb.flagRow()(k))){
 				    rowFlag(newrow)=false;
 				    /////TEST
@@ -1467,7 +1467,7 @@ void MSUVBin::gridData(const vi::VisBuffer2& vb, Cube<Complex>& grid,
 				    timeCen(newrow)=vb.time()(k);
 
 				  }
-				  for(Int pol=0; pol < vb.nCorrelations(); ++pol){
+				  for(int pol=0; pol < vb.nCorrelations(); ++pol){
 				    if((!vb.flagCube()(pol,chan, k)) && (polMap_p(pol)>=0) && (vb.weight()(pol,k)>0.0)){
 				  //  Double newU=	Double(locu-nx_p/2)/refFreq/scale(0);
 				 //   Double newV= Double(locv-ny_p/2)/refFreq/scale(1);
@@ -1506,43 +1506,43 @@ void MSUVBin::gridData(const vi::VisBuffer2& vb, Cube<Complex>& grid,
 
 }
 void MSUVBin::gridDataConv(const vi::VisBuffer2& vb, Cube<Complex>& grid,
-		Matrix<Float>& /*wght*/, Cube<Complex>& wghtSpec,
-		Cube<Bool>& flag, Vector<Bool>& rowFlag, Matrix<Double>& uvw, Vector<Int>& ant1,
-			 Vector<Int>& ant2, Vector<Double>& timeCen, const Int startchan, const Int endchan, const Cube<Complex>& convFunc, const Vector<Int>& convSupport, const Double wScale, const Int convSampling){
+		Matrix<float>& /*wght*/, Cube<Complex>& wghtSpec,
+		Cube<bool>& flag, Vector<bool>& rowFlag, Matrix<double>& uvw, Vector<int>& ant1,
+			 Vector<int>& ant2, Vector<double>& timeCen, const int startchan, const int endchan, const Cube<Complex>& convFunc, const Vector<int>& convSupport, const double wScale, const int convSampling){
   //all pixel that are touched the flag and flag Row shall be unset and the w be assigned
   //later we'll deal with multiple w for the same uv
   //we need polmap and chanmap;
   
-  Double fracbw;
+  double fracbw;
   if(!datadescMap(vb, fracbw)) return;
   //cerr << "fracbw " << fracbw << endl;
   SpectralCoordinate spec=csys_p.spectralCoordinate(2);
   DirectionCoordinate thedir=csys_p.directionCoordinate(0);
-  Double refFreq=SpectralImageUtil::worldFreq(csys_p, Double(nchan_p/2));
+  double refFreq=SpectralImageUtil::worldFreq(csys_p, double(nchan_p/2));
   //Double refFreq=SpectralImageUtil::worldFreq(csys_p, Double(0));
-  Vector<Float> scale(2);
-  scale(0)=fabs(Double(nx_p)*thedir.increment()(0))/C::c;
-  scale(1)=fabs(Double(ny_p)*thedir.increment()(1))/C::c;
+  Vector<float> scale(2);
+  scale(0)=fabs(double(nx_p)*thedir.increment()(0))/C::c;
+  scale(1)=fabs(double(ny_p)*thedir.increment()(1))/C::c;
   //Dang i thought the new vb will return Data or FloatData if correctedData was
   //not there
-  Bool hasCorrected=!(MSMainColumns(vb.ms()).correctedData().isNull());
+  bool hasCorrected=!(MSMainColumns(vb.ms()).correctedData().isNull());
   //locateuvw(locu v, vb.uvw());
-  Vector<Double> visFreq=vb.getFrequencies(0, MFrequency::LSRK);
+  Vector<double> visFreq=vb.getFrequencies(0, MFrequency::LSRK);
   //cerr << "support " << convSupport << endl;
-  Vector<Double> phasor;
-  Matrix<Double> eluvw;
+  Vector<double> phasor;
+  Matrix<double> eluvw;
   eluvw=vb.uvw();
-  Bool needRot=vbutil_p.rotateUVW(vb, phaseCenter_p, eluvw, phasor);
-  Vector<Double> invLambda=visFreq/C::c;
+  bool needRot=vbutil_p.rotateUVW(vb, phaseCenter_p, eluvw, phasor);
+  Vector<double> invLambda=visFreq/C::c;
   for (rownr_t k=0; k < vb.nRows(); ++k){
     if(!vb.flagRow()[k]){
-      Int locu, locv, locw,supp, offu, offv;
+      int locu, locv, locw,supp, offu, offv;
       {
-	locv=Int(Double(ny_p)/2.0+vb.uvw()(1,k)*refFreq*scale(1)+0.5);
-	locu=Int(Double(nx_p)/2.0+vb.uvw()(0,k)*refFreq*scale(0)+0.5);
-	offv=Int ((Double(locv)-(Double(ny_p)/2.0+vb.uvw()(1,k)*refFreq*scale(1)))*Double(convSampling)+0.5);
-	offu=Int ((Double(locu)-(Double(nx_p)/2.0+vb.uvw()(0,k)*refFreq*scale(0)))*Double(convSampling)+0.5);
-	locw=Int(sqrt(fabs(wScale*vb.uvw()(2,k)*refFreq/C::c))+0.5);
+	locv=int(double(ny_p)/2.0+vb.uvw()(1,k)*refFreq*scale(1)+0.5);
+	locu=int(double(nx_p)/2.0+vb.uvw()(0,k)*refFreq*scale(0)+0.5);
+	offv=int ((double(locv)-(double(ny_p)/2.0+vb.uvw()(1,k)*refFreq*scale(1)))*double(convSampling)+0.5);
+	offu=int ((double(locu)-(double(nx_p)/2.0+vb.uvw()(0,k)*refFreq*scale(0)))*double(convSampling)+0.5);
+	locw=int(sqrt(fabs(wScale*vb.uvw()(2,k)*refFreq/C::c))+0.5);
 	//cerr << "locw " << locw << "   " << " offs " << offu << "  " << offv << endl;
 	supp=locw < convSupport.shape()[0] ? convSupport(locw) :convSupport(convSupport.nelements()-1) ;
 	//////////////////
@@ -1557,13 +1557,13 @@ void MSUVBin::gridDataConv(const vi::VisBuffer2& vb, Cube<Complex>& grid,
 		    //Double phaseCorr=((newU-vb.uvw()(0,k))+(newV-vb.uvw()(1,k)))*2.0*M_PI*refFreq/C::c;
 		    //cerr << "fracbw " << fracbw << " pixel u " << Double(locu-nx_p/2)/refFreq/scale(0) << " data u" << vb.uvw()(0,k) <<
 		    //				  " pixel v "<< Double(locv-ny_p/2)/refFreq/scale(1) << " data v "<< vb.uvw()(1,k) << " phase " << phaseCorr << endl;
-		  Vector<Int> newrow((2*supp+1)*(2*supp+1), -1);
+		  Vector<int> newrow((2*supp+1)*(2*supp+1), -1);
 		  if(locv < ny_p && locu < nx_p){
-		    for (Int yy=0; yy<  Int(2*supp+1); ++yy){
-		      Int newlocv=locv+ yy-supp;
+		    for (int yy=0; yy<  int(2*supp+1); ++yy){
+		      int newlocv=locv+ yy-supp;
 		      if(newlocv >0 && newlocv < ny_p){
-			for (Int xx=0; xx<  Int(2*supp+1); ++xx){
-			  Int newlocu=locu+xx-supp;
+			for (int xx=0; xx<  int(2*supp+1); ++xx){
+			  int newlocu=locu+xx-supp;
 			  if(newlocu < nx_p && newlocu >0){
 			    newrow(yy*(2*supp+1)+xx)=newlocv*nx_p+newlocu;
 			  }			  
@@ -1572,29 +1572,29 @@ void MSUVBin::gridDataConv(const vi::VisBuffer2& vb, Cube<Complex>& grid,
 		    }
 		  }
 		  Complex elphas(1.0, 0.0);
-		  for(Int chan=0; chan < vb.nChannels(); ++chan ){
+		  for(int chan=0; chan < vb.nChannels(); ++chan ){
 		    if(chanMap_p(chan) >=startchan && chanMap_p(chan) <=endchan){
 		      //Double outChanFreq;
 		      //spec.toWorld(outChanFreq, Double(chanMap_p(chan)));
 		      if(needRot){
-			Double phasmult=phasor(k)*invLambda(chan);
-			Double s, c;
+			double phasmult=phasor(k)*invLambda(chan);
+			double s, c;
 			SINCOS(phasmult, s, c);
 			elphas=Complex(c, s);
 		      }
 		      if(fracbw > 0.05)
 		      {
-		    	  locv=Int(Double(ny_p)/2.0+vb.uvw()(1,k)*visFreq(chan)*scale(1)+0.5);
-		    	  locu=Int(Double(nx_p)/2.0+vb.uvw()(0,k)*visFreq(chan)*scale(0)+0.5);
+		    	  locv=int(double(ny_p)/2.0+vb.uvw()(1,k)*visFreq(chan)*scale(1)+0.5);
+		    	  locu=int(double(nx_p)/2.0+vb.uvw()(0,k)*visFreq(chan)*scale(0)+0.5);
 		      }
 		      if(locv < ny_p && locu < nx_p){
-			for (Int yy=0; yy< Int(2*supp+1); ++yy){
-			  Int locy=abs((yy-supp)*convSampling+offv);
+			for (int yy=0; yy< int(2*supp+1); ++yy){
+			  int locy=abs((yy-supp)*convSampling+offv);
 			  //cerr << "y " << yy << " locy " << locy ;
-			  for (Int xx=0; xx< Int(2*supp+1); ++xx){
-			    Int locx=abs((xx-supp)*convSampling+offu);
+			  for (int xx=0; xx< int(2*supp+1); ++xx){
+			    int locx=abs((xx-supp)*convSampling+offu);
 			    //cerr << " x " << xx << " locx " << locx << endl;
-			    Int jj=yy*(2*supp+1)+xx;
+			    int jj=yy*(2*supp+1)+xx;
 			    if(newrow[jj] >-1){
 			      Complex cwt=convFunc(locx, locy, locw);
 			      ////////////////TEST
@@ -1615,8 +1615,8 @@ void MSUVBin::gridDataConv(const vi::VisBuffer2& vb, Cube<Complex>& grid,
 				timeCen(newrow[jj])=vb.time()(k);
 
 			      }
-			      Int lechan=chanMap_p(chan)-startchan;
-			      for(Int pol=0; pol < vb.nCorrelations(); ++pol){
+			      int lechan=chanMap_p(chan)-startchan;
+			      for(int pol=0; pol < vb.nCorrelations(); ++pol){
 				if((!vb.flagCube()(pol,chan, k)) && (polMap_p(pol)>=0) && (vb.weight()(pol,k)>0.0) && (fabs(cwt) > 0.0)){
 				  //  Double newU=	Double(locu-nx_p/2)/refFreq/scale(0);
 				  //   Double newV= Double(locv-ny_p/2)/refFreq/scale(1);
@@ -1672,42 +1672,42 @@ void MSUVBin::gridDataConv(const vi::VisBuffer2& vb, Cube<Complex>& grid,
 }
 void MSUVBin::gridDataConvThr(const vi::VisBuffer2& vb, Cube<Complex>& grid,
 			      Cube<Complex>& wghtSpec,
-		Cube<Bool>& flag, Vector<Bool>& rowFlag, Matrix<Double>& uvw, Vector<Int>& ant1,
-			 Vector<Int>& ant2, Vector<Double>& timeCen, const Int startchan, const Int endchan, const Cube<Complex>& convFunc, const Vector<Int>& convSupport, const Double wScale, const Int convSampling){
+		Cube<bool>& flag, Vector<bool>& rowFlag, Matrix<double>& uvw, Vector<int>& ant1,
+			 Vector<int>& ant2, Vector<double>& timeCen, const int startchan, const int endchan, const Cube<Complex>& convFunc, const Vector<int>& convSupport, const double wScale, const int convSampling){
   //all pixel that are touched the flag and flag Row shall be unset and the w be assigned
   //later we'll deal with multiple w for the same uv
   //we need polmap and chanmap;
   
-  Double fracbw;
+  double fracbw;
   if(!datadescMap(vb, fracbw)) return;
   //cerr << "fracbw " << fracbw << endl;
   SpectralCoordinate spec=csys_p.spectralCoordinate(2);
   DirectionCoordinate thedir=csys_p.directionCoordinate(0);
-  Double refFreq=SpectralImageUtil::worldFreq(csys_p, Double(nchan_p/2));
+  double refFreq=SpectralImageUtil::worldFreq(csys_p, double(nchan_p/2));
   //Double refFreq=SpectralImageUtil::worldFreq(csys_p, Double(0));
-  Vector<Float> scale(2);
-  scale(0)=fabs(Double(nx_p)*thedir.increment()(0))/C::c;
-  scale(1)=fabs(Double(ny_p)*thedir.increment()(1))/C::c;
+  Vector<float> scale(2);
+  scale(0)=fabs(double(nx_p)*thedir.increment()(0))/C::c;
+  scale(1)=fabs(double(ny_p)*thedir.increment()(1))/C::c;
   //Dang i thought the new vb will return Data or FloatData if correctedData was
   //not there
-  Bool hasCorrected=!(MSMainColumns(vb.ms()).correctedData().isNull());
-  Vector<Double> visFreq=vb.getFrequencies(0, MFrequency::LSRK);
+  bool hasCorrected=!(MSMainColumns(vb.ms()).correctedData().isNull());
+  Vector<double> visFreq=vb.getFrequencies(0, MFrequency::LSRK);
   //cerr << "support " << convSupport << endl;
-  Vector<Double> phasor;
-  Matrix<Double> eluvw;
+  Vector<double> phasor;
+  Matrix<double> eluvw;
   eluvw=vb.uvw();
-  Bool needRot=vbutil_p.rotateUVW(vb, phaseCenter_p, eluvw, phasor);
-  Bool gridCopy, weightCopy, flagCopy, rowFlagCopy, uvwCopy, ant1Copy, ant2Copy, timeCenCopy, sumWeightCopy, numVisCopy;
+  bool needRot=vbutil_p.rotateUVW(vb, phaseCenter_p, eluvw, phasor);
+  bool gridCopy, weightCopy, flagCopy, rowFlagCopy, uvwCopy, ant1Copy, ant2Copy, timeCenCopy, sumWeightCopy, numVisCopy;
   Complex * gridStor=grid.getStorage(gridCopy);
   Complex * wghtSpecStor=wghtSpec.getStorage(weightCopy);
-  Bool * flagStor=flag.getStorage(flagCopy);
-  Bool * rowFlagStor=rowFlag.getStorage(rowFlagCopy);
-  Double * uvwStor=uvw.getStorage(uvwCopy);
-  Int* ant1Stor=ant1.getStorage(ant1Copy);
-  Int* ant2Stor=ant2.getStorage(ant2Copy);
-  Double* timeCenStor= timeCen.getStorage(timeCenCopy);
-  Double* sumweightStor=sumWeight_p.getStorage(sumWeightCopy);
-  Double* numvisStor=numVis_p.getStorage(numVisCopy);
+  bool * flagStor=flag.getStorage(flagCopy);
+  bool * rowFlagStor=rowFlag.getStorage(rowFlagCopy);
+  double * uvwStor=uvw.getStorage(uvwCopy);
+  int* ant1Stor=ant1.getStorage(ant1Copy);
+  int* ant2Stor=ant2.getStorage(ant2Copy);
+  double* timeCenStor= timeCen.getStorage(timeCenCopy);
+  double* sumweightStor=sumWeight_p.getStorage(sumWeightCopy);
+  double* numvisStor=numVis_p.getStorage(numVisCopy);
   //  Vector<Double> invLambda=visFreq/C::c;
   
   //Fill the caches in the master thread
@@ -1721,14 +1721,14 @@ void MSUVBin::gridDataConvThr(const vi::VisBuffer2& vb, Cube<Complex>& grid,
   vb.flagCube();
   vb.weight();
   ///////////////////////////
-  Int nth=1;
+  int nth=1;
 #ifdef _OPENMP
   nth=min(nchan_p, omp_get_max_threads());
   omp_set_dynamic(0);
 #endif
 #pragma omp parallel for firstprivate(refFreq, scale, hasCorrected, needRot, fracbw, gridStor, wghtSpecStor, flagStor, rowFlagStor, uvwStor, ant1Stor, ant2Stor, timeCenStor, sumweightStor, numvisStor ) shared(phasor, visFreq) num_threads(nth) schedule(dynamic, 1)
 
-  for(Int outchan=0; outchan < nchan_p; ++outchan){
+  for(int outchan=0; outchan < nchan_p; ++outchan){
     //cerr << "outchan " << outchan << "  " << chanMapRev_p[outchan] << endl;
    
     multiThrLoop(outchan, vb, refFreq, scale, hasCorrected, needRot, phasor, visFreq, 
@@ -1851,37 +1851,37 @@ void MSUVBin::gridDataConvThr(const vi::VisBuffer2& vb, Cube<Complex>& grid,
 
 }
 
-void MSUVBin::multiThrLoop(const Int outchan, const vi::VisBuffer2& vb, Double refFreq, Vector<Float> scale, Bool hasCorrected, Bool needRot, const Vector<Double>& phasor, const Vector<Double>& visFreq, const Double& fracbw, Complex*& grid,
+void MSUVBin::multiThrLoop(const int outchan, const vi::VisBuffer2& vb, double refFreq, Vector<float> scale, bool hasCorrected, bool needRot, const Vector<double>& phasor, const Vector<double>& visFreq, const double& fracbw, Complex*& grid,
 			     Complex*& wghtSpec,
-			  Bool*& flag, Bool*& rowFlag, Double*& uvw, 
-			   Int*& ant1, Int*& ant2, Double*& timeCen, Double*& sumWeight, Double*& numVis,
-			  const Int startchan, const Int endchan, 
-		       const Cube<Complex>& convFunc, const Vector<Int>& convSupport, const Double wScale, const Int convSampling ){
+			  bool*& flag, bool*& rowFlag, double*& uvw, 
+			   int*& ant1, int*& ant2, double*& timeCen, double*& sumWeight, double*& numVis,
+			  const int startchan, const int endchan, 
+		       const Cube<Complex>& convFunc, const Vector<int>& convSupport, const double wScale, const int convSampling ){
 
-   for(uInt nel=0; nel < chanMapRev_p[outchan].nelements(); ++nel ){
-      Int chan=chanMapRev_p[outchan][nel];
-      Double invLambda=visFreq[chan]/C::c;
+   for(unsigned int nel=0; nel < chanMapRev_p[outchan].nelements(); ++nel ){
+      int chan=chanMapRev_p[outchan][nel];
+      double invLambda=visFreq[chan]/C::c;
       for (rownr_t k=0; k < vb.nRows(); ++k){
 	if(!vb.flagRow()[k]){
-	  Int locu, locv, locw,supp, offu, offv;
+	  int locu, locv, locw,supp, offu, offv;
 	  {
-	    Double centx=Double(nx_p)/2.0;
-	    Double centy=Double(ny_p)/2.0;
-	    locv=Int(centy+vb.uvw()(1,k)*refFreq*scale(1)+0.5);
-	    locu=Int(centx+vb.uvw()(0,k)*refFreq*scale(0)+0.5);
-	    offv=Int ((Double(locv)-(centy+vb.uvw()(1,k)*refFreq*scale(1)))*Double(convSampling)+0.5);
-	    offu=Int ((Double(locu)-(centx+vb.uvw()(0,k)*refFreq*scale(0)))*Double(convSampling)+0.5);
-	    locw=Int(sqrt(fabs(wScale*vb.uvw()(2,k)*refFreq/C::c))+0.5);
+	    double centx=double(nx_p)/2.0;
+	    double centy=double(ny_p)/2.0;
+	    locv=int(centy+vb.uvw()(1,k)*refFreq*scale(1)+0.5);
+	    locu=int(centx+vb.uvw()(0,k)*refFreq*scale(0)+0.5);
+	    offv=int ((double(locv)-(centy+vb.uvw()(1,k)*refFreq*scale(1)))*double(convSampling)+0.5);
+	    offu=int ((double(locu)-(centx+vb.uvw()(0,k)*refFreq*scale(0)))*double(convSampling)+0.5);
+	    locw=int(sqrt(fabs(wScale*vb.uvw()(2,k)*refFreq/C::c))+0.5);
 	    supp=locw < convSupport.shape()[0] ? convSupport(locw) :convSupport(convSupport.nelements()-1) ;
 	  }
 		
-	  Vector<Int> newrow((2*supp+1)*(2*supp+1), -1);
+	  Vector<int> newrow((2*supp+1)*(2*supp+1), -1);
 	  if(locv < ny_p && locu < nx_p){
-	    for (Int yy=0; yy<  Int(2*supp+1); ++yy){
-	      Int newlocv=locv+ yy-supp;
+	    for (int yy=0; yy<  int(2*supp+1); ++yy){
+	      int newlocv=locv+ yy-supp;
 	      if(newlocv >0 && newlocv < ny_p){
-		for (Int xx=0; xx<  Int(2*supp+1); ++xx){
-		  Int newlocu=locu+xx-supp;
+		for (int xx=0; xx<  int(2*supp+1); ++xx){
+		  int newlocu=locu+xx-supp;
 		  if(newlocu < nx_p && newlocu >0){
 		    newrow(yy*(2*supp+1)+xx)=newlocv*nx_p+newlocu;
 		  }			  
@@ -1893,24 +1893,24 @@ void MSUVBin::multiThrLoop(const Int outchan, const vi::VisBuffer2& vb, Double r
 	  
 	  if(chanMap_p(chan) >=startchan && chanMap_p(chan) <=endchan){
 	    if(needRot){
-	      Double phasmult=phasor(k)*invLambda;
-	      Double s, c;
+	      double phasmult=phasor(k)*invLambda;
+	      double s, c;
 	      SINCOS(phasmult, s, c);
 	      elphas=Complex(c, s);
 	    }
 	    if(fracbw > 0.05)
 	      {
-		locv=Int(Double(ny_p)/2.0+vb.uvw()(1,k)*visFreq(chan)*scale(1)+0.5);
-		locu=Int(Double(nx_p)/2.0+vb.uvw()(0,k)*visFreq(chan)*scale(0)+0.5);
+		locv=int(double(ny_p)/2.0+vb.uvw()(1,k)*visFreq(chan)*scale(1)+0.5);
+		locu=int(double(nx_p)/2.0+vb.uvw()(0,k)*visFreq(chan)*scale(0)+0.5);
 	      }
 	    if(locv < ny_p && locu < nx_p){
-	      for (Int yy=0; yy< Int(2*supp+1); ++yy){
-		Int locy=abs((yy-supp)*convSampling+offv);
+	      for (int yy=0; yy< int(2*supp+1); ++yy){
+		int locy=abs((yy-supp)*convSampling+offv);
 		
-		for (Int xx=0; xx< Int(2*supp+1); ++xx){
-		  Int locx=abs((xx-supp)*convSampling+offu);
+		for (int xx=0; xx< int(2*supp+1); ++xx){
+		  int locx=abs((xx-supp)*convSampling+offu);
 		  
-		  Int jj=yy*(2*supp+1)+xx;
+		  int jj=yy*(2*supp+1)+xx;
 		  ////////TEST
 		  //Int CENTER=2*supp*(supp+1);
 		  //jj=CENTER;
@@ -1928,7 +1928,7 @@ void MSUVBin::multiThrLoop(const Int outchan, const vi::VisBuffer2& vb, Double r
 		      rowFlag[newrow[jj]]=false;
 		      if(yy==supp and xx==supp){
 			uvw[2+newrow[jj]*3]=0;
-			for(Int pol=0; pol < vb.nCorrelations(); ++pol){
+			for(int pol=0; pol < vb.nCorrelations(); ++pol){
 			  numVis[npol_p*chanMap_p(chan)+polMap_p(pol)] += 1.0;
 			  sumWeight[npol_p*chanMap_p(chan)+polMap_p(pol)] += vb.weight()(pol,k) ;
 			}
@@ -1942,8 +1942,8 @@ void MSUVBin::multiThrLoop(const Int outchan, const vi::VisBuffer2& vb, Double r
 		      timeCen[newrow[jj]]=vb.time()(k);
 		      
 		    }
-			    Int lechan=chanMap_p(chan)-startchan;
-			    for(Int pol=0; pol < vb.nCorrelations(); ++pol){
+			    int lechan=chanMap_p(chan)-startchan;
+			    for(int pol=0; pol < vb.nCorrelations(); ++pol){
 			      if((!vb.flagCube()(pol,chan, k)) && (polMap_p(pol)>=0) /*&& (vb.weight()(pol,k)>0.0) && fabs(cwt) > 0.0//// (fracconv > 5e-2)*/){
 				//  Double newU=	Double(locu-nx_p/2)/refFreq/scale(0);
 				//   Double newV= Double(locv-ny_p/2)/refFreq/scale(1);
@@ -1997,49 +1997,49 @@ void MSUVBin::multiThrLoop(const Int outchan, const vi::VisBuffer2& vb, Double r
 }
 
 
-  void MSUVBin::locateFlagFromGrid(vi::VisBuffer2& vb, Cube<Bool>& datFlag,
-		Cube<Float>& wghtSpec,
-		Cube<Bool>& flag, Vector<Bool>& rowFlag, Matrix<Double>& uvw, Vector<Int>& ant1,
-		Vector<Int>& ant2, Vector<Double>& timeCen, const Int startchan, const Int endchan){
+  void MSUVBin::locateFlagFromGrid(vi::VisBuffer2& vb, Cube<bool>& datFlag,
+		Cube<float>& wghtSpec,
+		Cube<bool>& flag, Vector<bool>& rowFlag, Matrix<double>& uvw, Vector<int>& ant1,
+		Vector<int>& ant2, Vector<double>& timeCen, const int startchan, const int endchan){
 	//all pixel that are touched the flag and flag Row shall be unset and the w be assigned
 		//later we'll deal with multiple w for the same uv
 		//we need polmap and chanmap;
 
-  Double fracbw;
+  double fracbw;
   if(!datadescMap(vb, fracbw)) return;
   //cerr << "fracbw " << fracbw << endl;
     SpectralCoordinate spec=csys_p.spectralCoordinate(2);
     DirectionCoordinate thedir=csys_p.directionCoordinate(0);
-    Double refFreq=SpectralImageUtil::worldFreq(csys_p, Double(nchan_p/2));
+    double refFreq=SpectralImageUtil::worldFreq(csys_p, double(nchan_p/2));
     //Double refFreq=SpectralImageUtil::worldFreq(csys_p, Double(0));
-    Vector<Float> scale(2);
+    Vector<float> scale(2);
     scale(0)=fabs(nx_p*thedir.increment()(0))/C::c;
     scale(1)=fabs(ny_p*thedir.increment()(1))/C::c;
     //Dang i thought the new vb will return Data or FloatData if correctedData was
 	    //not there
 	    //Bool hasCorrected=!(MSMainColumns(vb.ms()).correctedData().isNull());
 		//locateuvw(locuv, vb.uvw());
-	    Vector<Double> visFreq=vb.getFrequencies(0, MFrequency::LSRK);
+	    Vector<double> visFreq=vb.getFrequencies(0, MFrequency::LSRK);
 		for (rownr_t k=0; k < vb.nRows(); ++k){
 		  if(!vb.flagRow()[k]){
-		  Int locu, locv;
+		  int locu, locv;
 		  {
-		    locv=Int(Double(ny_p)/2.0+vb.uvw()(1,k)*refFreq*scale(1)+0.5);
-		    locu=Int(Double(nx_p)/2.0+vb.uvw()(0,k)*refFreq*scale(0)+0.5);
+		    locv=int(double(ny_p)/2.0+vb.uvw()(1,k)*refFreq*scale(1)+0.5);
+		    locu=int(double(nx_p)/2.0+vb.uvw()(0,k)*refFreq*scale(0)+0.5);
 
 		  }
 	
-		  for(Int chan=0; chan < vb.nChannels(); ++chan ){
+		  for(int chan=0; chan < vb.nChannels(); ++chan ){
 		    if(chanMap_p(chan) >=startchan && chanMap_p(chan) <=endchan){
 		      //Double outChanFreq;
 		      //spec.toWorld(outChanFreq, Double(chanMap_p(chan)));
 		      if(fracbw > 0.05)
 		      {
-		    	  locv=Int(Double(ny_p)/2.0+vb.uvw()(1,k)*visFreq(chan)*scale(1)+0.5);
-		    	  locu=Int(Double(nx_p)/2.0+vb.uvw()(0,k)*visFreq(chan)*scale(0)+0.5);
+		    	  locv=int(double(ny_p)/2.0+vb.uvw()(1,k)*visFreq(chan)*scale(1)+0.5);
+		    	  locu=int(double(nx_p)/2.0+vb.uvw()(0,k)*visFreq(chan)*scale(0)+0.5);
 		      }
 		      if(locv < ny_p && locu < nx_p && locv >=0 && locu >=0){
-				  Int newrow=locv*nx_p+locu;
+				  int newrow=locv*nx_p+locu;
 				  if(rowFlag(newrow) && !(vb.flagRow()(k))){
 				    rowFlag(newrow)=false;
 				    /////TEST
@@ -2053,7 +2053,7 @@ void MSUVBin::multiThrLoop(const Int outchan, const vi::VisBuffer2& vb, Double r
 				    timeCen(newrow)=vb.time()(k);
 
 				  }
-				  for(Int pol=0; pol < vb.nCorrelations(); ++pol){
+				  for(int pol=0; pol < vb.nCorrelations(); ++pol){
 				    if((!vb.flagCube()(pol,chan, k)) && (polMap_p(pol)>=0) && (vb.weight()(pol,k)>0.0)){
 				  //  Double newU=	Double(locu-nx_p/2)/refFreq/scale(0);
 				 //   Double newV= Double(locv-ny_p/2)/refFreq/scale(1);
@@ -2094,11 +2094,11 @@ void MSUVBin::multiThrLoop(const Int outchan, const vi::VisBuffer2& vb, Double r
 
 
 }
-Bool MSUVBin::saveData(const Cube<Complex>& grid, const Cube<Bool>&flag, const Vector<Bool>& rowFlag,
-				const Cube<Float>&wghtSpec,
-				const Matrix<Double>& uvw, const Vector<Int>& ant1,
-		       const Vector<Int>& ant2, const Vector<Double>& timeCen, const Int startchan, const Int endchan, const Cube<Float>& imagWghtSpec){
-	Bool retval=true;
+bool MSUVBin::saveData(const Cube<Complex>& grid, const Cube<bool>&flag, const Vector<bool>& rowFlag,
+				const Cube<float>&wghtSpec,
+				const Matrix<double>& uvw, const Vector<int>& ant1,
+		       const Vector<int>& ant2, const Vector<double>& timeCen, const int startchan, const int endchan, const Cube<float>& imagWghtSpec){
+	bool retval=true;
 	MSColumns msc(*outMsPtr_p);
 	if(!existOut_p && startchan==0){
 		fillSubTables();
@@ -2108,10 +2108,10 @@ Bool MSUVBin::saveData(const Cube<Complex>& grid, const Cube<Bool>&flag, const V
 	msc.uvw().putColumn(uvw);
 	Slicer elslice(IPosition(2, 0, startchan), IPosition(2,npol_p, endchan-startchan+1));
 	//lets put ny_p slices
-	Int nchan=endchan-startchan+1;
+	int nchan=endchan-startchan+1;
 	Slice polslice(0,npol_p);
 	Slice chanslice(0,nchan);
-	for (Int k=0; k <ny_p; ++k){
+	for (int k=0; k <ny_p; ++k){
 		//Slicer rowslice(IPosition(1, k*nx_p), IPosition(1,nx_p));
 		RefRows rowslice(k*nx_p, (k+1)*nx_p-1);
 		msc.data().putColumnCells(rowslice, elslice, grid(polslice, chanslice, Slice(k*nx_p, nx_p)));
@@ -2123,8 +2123,8 @@ Bool MSUVBin::saveData(const Cube<Complex>& grid, const Cube<Bool>&flag, const V
 		//msc.flag().putColumnRange(rowslice, elslice,flag(polslice, chanslice, Slice(k*nx_p,nx_p)));
 	}
 	if(doW_p){
-	  ArrayColumn<Float> imagWgtSpecCol(*outMsPtr_p, "IMAGINARY_WEIGHT_SPECTRUM");
-	  for (Int k=0; k <ny_p; ++k){
+	  ArrayColumn<float> imagWgtSpecCol(*outMsPtr_p, "IMAGINARY_WEIGHT_SPECTRUM");
+	  for (int k=0; k <ny_p; ++k){
 	    RefRows rowslice(k*nx_p, (k+1)*nx_p-1);
 	    imagWgtSpecCol.putColumnCells(rowslice, elslice, imagWghtSpec(polslice,chanslice, Slice(k*nx_p, nx_p)));
 	  }
@@ -2133,11 +2133,11 @@ Bool MSUVBin::saveData(const Cube<Complex>& grid, const Cube<Bool>&flag, const V
 		msc.flagRow().putColumn(rowFlag);
 		msc.antenna1().putColumn(ant1);
 		msc.antenna2().putColumn(ant2);
-		Cube<Float> spectralweight;
+		Cube<float> spectralweight;
 		msc.weightSpectrum().getColumn(spectralweight);
-		Matrix<Float> weight(npol_p, wghtSpec.shape()[2]);
-		for (Int row=0; row < wghtSpec.shape()[2]; ++row){
-				for (Int pol=0; pol < npol_p; ++pol){
+		Matrix<float> weight(npol_p, wghtSpec.shape()[2]);
+		for (int row=0; row < wghtSpec.shape()[2]; ++row){
+				for (int pol=0; pol < npol_p; ++pol){
 				//cerr << "shape min max "<< median(wghtSpec.xyPlane(newrow).row(pol)) << " " << min(wghtSpec.xyPlane(newrow).row(pol)) << "  "<< max(wghtSpec.xyPlane(newrow).row(pol)) << endl;
 				  weight(pol,row)=min(spectralweight.xyPlane(row).row(pol));
 				  //weight(pol,row)=1.0;
@@ -2147,9 +2147,9 @@ Bool MSUVBin::saveData(const Cube<Complex>& grid, const Cube<Bool>&flag, const V
 		}
 
 		msc.weight().putColumn(weight);
-		Matrix<Float> sigma(weight.shape());
-		for (uInt k=0; k<weight.shape()[1]; ++k)
-			for (uInt j=0; j<weight.shape()[0]; ++j)
+		Matrix<float> sigma(weight.shape());
+		for (unsigned int k=0; k<weight.shape()[1]; ++k)
+			for (unsigned int j=0; j<weight.shape()[0]; ++j)
 				sigma(j,k)=weight(j,k)>0.0 ? 1/sqrt(weight(j,k)) :0.0;
 		msc.sigma().putColumn(sigma);
 
@@ -2160,11 +2160,11 @@ Bool MSUVBin::saveData(const Cube<Complex>& grid, const Cube<Bool>&flag, const V
 
 
 }
-Bool MSUVBin::saveData(const Cube<Complex>& grid, const Cube<Bool>&flag, const Vector<Bool>& rowFlag,
-				const Cube<Float>&wghtSpec, const Matrix<Float>& /*wght*/,
-				const Matrix<Double>& uvw, const Vector<Int>& ant1,
-				const Vector<Int>& ant2, const Vector<Double>& timeCen){
-	Bool retval=true;
+bool MSUVBin::saveData(const Cube<Complex>& grid, const Cube<bool>&flag, const Vector<bool>& rowFlag,
+				const Cube<float>&wghtSpec, const Matrix<float>& /*wght*/,
+				const Matrix<double>& uvw, const Vector<int>& ant1,
+				const Vector<int>& ant2, const Vector<double>& timeCen){
+	bool retval=true;
 	MSColumns msc(*outMsPtr_p);
 	if(!existOut_p){
 		fillSubTables();
@@ -2180,9 +2180,9 @@ Bool MSUVBin::saveData(const Cube<Complex>& grid, const Cube<Bool>&flag, const V
 	msc.flagRow().putColumn(rowFlag);
 	msc.antenna1().putColumn(ant1);
 	msc.antenna2().putColumn(ant2);
-	Matrix<Float> weight(npol_p, wghtSpec.shape()[2]);
-	for (Int row=0; row < wghtSpec.shape()[2]; ++row){
-	  for (Int pol=0; pol < npol_p; ++pol){
+	Matrix<float> weight(npol_p, wghtSpec.shape()[2]);
+	for (int row=0; row < wghtSpec.shape()[2]; ++row){
+	  for (int pol=0; pol < npol_p; ++pol){
 	    //cerr << "shape min max "<< median(wghtSpec.xyPlane(newrow).row(pol)) << " " << min(wghtSpec.xyPlane(newrow).row(pol)) << "  "<< max(wghtSpec.xyPlane(newrow).row(pol)) << endl;
 	    weight(pol,row)=max(wghtSpec.xyPlane(row).row(pol));
 	    //if(!rowFlag(row))
@@ -2190,9 +2190,9 @@ Bool MSUVBin::saveData(const Cube<Complex>& grid, const Cube<Bool>&flag, const V
 	  }
 	}
 	msc.weight().putColumn(weight);
-	Matrix<Float> sigma(weight.shape());
-	for (uInt k=0; k<weight.shape()[1]; ++k)
-		for (uInt j=0; j<weight.shape()[0]; ++j)
+	Matrix<float> sigma(weight.shape());
+	for (unsigned int k=0; k<weight.shape()[1]; ++k)
+		for (unsigned int j=0; j<weight.shape()[0]; ++j)
 			sigma(j,k)=weight(j,k)>0.0 ? 1/sqrt(weight(j,k)) :0.0;
 	msc.sigma().putColumn(sigma);
 	msc.time().putColumn(timeCen);
@@ -2221,7 +2221,7 @@ void MSUVBin::fillDDTables(){
 			outMsPtr_p->polarization().addRow();
 		mspol.numCorr().put(0, npol_p);
 		mspol.corrType().put(0,whichStokes_p);
-		Matrix<Int> corrProd(2,npol_p);
+		Matrix<int> corrProd(2,npol_p);
 		corrProd.set(0);
 		if(npol_p==2){
 			corrProd(0,1)=1;
@@ -2250,12 +2250,12 @@ void MSUVBin::fillDDTables(){
 		msSpW.ifConvChain().put(0,0);
 		msSpW.numChan().put(0,nchan_p);
 		SpectralCoordinate spec=csys_p.spectralCoordinate(2);
-		Double refFreq;
+		double refFreq;
 		spec.toWorld(refFreq,0.0);
-		Double chanBandWidth=spec.increment()[0];
-		Vector<Double> chanFreq(nchan_p),resolution(nchan_p);
-		for (Int i=0; i < nchan_p; ++i) {
-		    spec.toWorld(chanFreq[i], Double(i));
+		double chanBandWidth=spec.increment()[0];
+		Vector<double> chanFreq(nchan_p),resolution(nchan_p);
+		for (int i=0; i < nchan_p; ++i) {
+		    spec.toWorld(chanFreq[i], double(i));
 		}
 		resolution=chanBandWidth;
 		msSpW.chanFreq().put(0,chanFreq);
@@ -2283,7 +2283,7 @@ void MSUVBin::fillDDTables(){
 
 
 }
-void MSUVBin::copySubtable(const String& tabName, const Table& inTab,const Bool norows)
+void MSUVBin::copySubtable(const String& tabName, const Table& inTab,const bool norows)
 {
 	//outMsPtr_p->closeSubTables();
 	String outName(outMsPtr_p->tableName() + '/' + tabName);
@@ -2325,17 +2325,17 @@ void MSUVBin::fillFieldTable() {
     msField.sourceId().put(0, 0);
     msField.code().put(0, "");
     String sourceName="MSUVBIN";
-    Int fieldId=MSColumns(*mss_p[0]).fieldId()(0);
+    int fieldId=MSColumns(*mss_p[0]).fieldId()(0);
 
     sourceName=MSFieldColumns((mss_p[0])->field()).name()(fieldId);
     msField.name().put(0, sourceName);
-    Int numPoly = 0;
+    int numPoly = 0;
 
     //
     Vector<MDirection> radecMeas(1);
     radecMeas(0)=phaseCenter_p;
 
-    Double obsTime=MSColumns(*mss_p[0]).time()(0);
+    double obsTime=MSColumns(*mss_p[0]).time()(0);
     msField.time().put(0, obsTime);
     msField.numPoly().put(0, numPoly);
     msField.delayDirMeasCol().put(0, radecMeas);
@@ -2345,11 +2345,11 @@ void MSUVBin::fillFieldTable() {
     MSColumns(*outMsPtr_p).fieldId().fillColumn(0);
 }
 
-Bool MSUVBin::String2MDirection(const String& theString,
+bool MSUVBin::String2MDirection(const String& theString,
 		    MDirection& theMeas, const String msname){
 
   std::istringstream istr(theString);
-  Int fieldid;
+  int fieldid;
   istr >> fieldid;
   if(!istr.fail() && msname != ""){
 	  //We'll interprete string as a field id of ms
@@ -2395,9 +2395,9 @@ Bool MSUVBin::String2MDirection(const String& theString,
       casacore::Quantity val2(90.0, "deg");
       theMeas=MDirection(val1, val2);
       MDirection::Types ref;
-      Int numAll;
-      Int numExtra;
-      const uInt *dum;
+      int numAll;
+      int numExtra;
+      const unsigned int *dum;
       const String *allTypes=MDirection::allMyTypes(numAll, numExtra, dum);
       //if it is SUN moon etc
       if(MDirection::getType(ref,str[0])){
@@ -2410,7 +2410,7 @@ Bool MSUVBin::String2MDirection(const String& theString,
       }
       if(!MDirection::getType(ref, str[0])){
     	  Vector<String> all(numExtra);
-    	  for(Int k =0; k < numExtra; ++k){
+    	  for(int k =0; k < numExtra; ++k){
     		  all[k]=*(allTypes+numAll-k-1);
     	  }
           std::ostringstream oss;
@@ -2433,18 +2433,18 @@ Bool MSUVBin::String2MDirection(const String& theString,
 }
 
 
-void MSUVBin::makeSFConv(Cube<Complex>& convFunc, Vector<Int>& convSupport, Double& wScale, Int& convSampling, Int& convSize){
-  Vector<Double> uvOffset(2);
-  uvOffset(0)=Double(nx_p)/2.0;
-  uvOffset(1)=Double(ny_p)/2.0;
-  Vector<Double> uvScale(2);
+void MSUVBin::makeSFConv(Cube<Complex>& convFunc, Vector<int>& convSupport, double& wScale, int& convSampling, int& convSize){
+  Vector<double> uvOffset(2);
+  uvOffset(0)=double(nx_p)/2.0;
+  uvOffset(1)=double(ny_p)/2.0;
+  Vector<double> uvScale(2);
   //cerr << "increments " << csys_p.increment() << endl;
   uvScale(0)=fabs(nx_p*csys_p.increment()(0));
   uvScale(1)=fabs(ny_p*csys_p.increment()(1));
   /////no w 
   wScale=0.0;
   
-  ConvolveGridder<Double, Complex>
+  ConvolveGridder<double, Complex>
     gridder(IPosition(2, nx_p, ny_p), uvScale, uvOffset, "SF");
   convSupport.resize(1);
   convSupport=gridder.cSupport()(0);
@@ -2452,12 +2452,12 @@ void MSUVBin::makeSFConv(Cube<Complex>& convFunc, Vector<Int>& convSupport, Doub
   convSampling=gridder.cSampling();
   //cerr << " support " << gridder.cSupport() <<  "  sampling " << convSampling << endl;
   
-  Vector<Double> cfunc1D=gridder.cFunction();
+  Vector<double> cfunc1D=gridder.cFunction();
 
   //cerr << "convFunc " << cfunc1D << endl;
   convFunc.resize(convSampling*convSupport(0), convSampling*convSupport(0), 1);
   convFunc.set(Complex(0.0));
-  for (Int k=0; k <  convSampling*convSupport(0); ++k){
+  for (int k=0; k <  convSampling*convSupport(0); ++k){
     for (int j=0; j <  convSampling*convSupport(0); ++j){
       convFunc(j, k,0)=Complex(cfunc1D(k)*cfunc1D(j));
     }
@@ -2465,54 +2465,54 @@ void MSUVBin::makeSFConv(Cube<Complex>& convFunc, Vector<Int>& convSupport, Doub
   
 }
 
-void MSUVBin::makeWConv(vi::VisibilityIterator2& iter, Cube<Complex>& convFunc, Vector<Int>& convSupport,
-			Double& wScale, Int& convSampling, Int& convSize){
+void MSUVBin::makeWConv(vi::VisibilityIterator2& iter, Cube<Complex>& convFunc, Vector<int>& convSupport,
+			double& wScale, int& convSampling, int& convSize){
   ///////Let's find  ... the maximum w
   vi::VisBuffer2 *vb=iter.getVisBuffer();
-  Double maxW=0.0;
-  Double minW=1e99;
-  Double nval=0;
-  Double rmsW=0.0;
+  double maxW=0.0;
+  double minW=1e99;
+  double nval=0;
+  double rmsW=0.0;
   for (iter.originChunks(); iter.moreChunks(); iter.nextChunk()) {
     for (iter.origin(); iter.more(); iter.next()) {
       maxW=max(maxW, max(abs(vb->uvw().row(2)*max(vb->getFrequencies(0))))/C::c);
 	minW=min(minW, min(abs(vb->uvw().row(2)*min(vb->getFrequencies(0))))/C::c);
 	///////////some shenanigans as some compilers is confusing * operator for vector
-	Vector<Double> elw;
+	Vector<double> elw;
 	elw=vb->uvw().row(2);
 	elw*=vb->uvw().row(2);
 	//////////////////////////////////////////////////
 	rmsW+=sum(elw);
 
-	nval+=Double(vb->nRows());
+	nval+=double(vb->nRows());
       }
     }
-    rmsW=sqrt(rmsW/Double(nval))*max(vb->getFrequencies(0))/C::c;
-    Double maxUVW=rmsW < 0.5*(minW+maxW) ? 1.05*maxW: (rmsW /(0.5*((minW)+maxW))*1.05*maxW) ;
+    rmsW=sqrt(rmsW/double(nval))*max(vb->getFrequencies(0))/C::c;
+    double maxUVW=rmsW < 0.5*(minW+maxW) ? 1.05*maxW: (rmsW /(0.5*((minW)+maxW))*1.05*maxW) ;
     //Int wConvSize=Int(maxUVW*fabs(sin(fabs(csys_p.increment()(0))*max(nx_p, ny_p)/2.0)));
     //////////TEST
-    Int wConvSize=2*Int(maxUVW*fabs(sin(fabs(csys_p.increment()(0))*max(nx_p, ny_p)/2.0)));
+    int wConvSize=2*int(maxUVW*fabs(sin(fabs(csys_p.increment()(0))*max(nx_p, ny_p)/2.0)));
     /////////////////
-    wScale=Double((wConvSize-1)*(wConvSize-1))/maxUVW;
+    wScale=double((wConvSize-1)*(wConvSize-1))/maxUVW;
     if(wConvSize <2) 
       ThrowCc("Should not be using wprojection");
-    Int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
-    Double maxConvSizeConsidered=sqrt(Double(maxMemoryMB)/8.0*1024.0*1024.0/Double(wConvSize));
-    CompositeNumber cn(Int(maxConvSizeConsidered/2.0)*2);
+    int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
+    double maxConvSizeConsidered=sqrt(double(maxMemoryMB)/8.0*1024.0*1024.0/double(wConvSize));
+    CompositeNumber cn(int(maxConvSizeConsidered/2.0)*2);
     //cerr << "max ConvSize considered " << maxConvSizeConsidered << endl;
     convSampling=10;
     convSize=max(nx_p, ny_p);
-    convSize=min(convSize,(Int)cn.nearestEven(Int(maxConvSizeConsidered/2.0)*2));
-    Int maxConvSize=convSize; 
+    convSize=min(convSize,(int)cn.nearestEven(int(maxConvSizeConsidered/2.0)*2));
+    int maxConvSize=convSize; 
     CoordinateSystem coords=csys_p;
     DirectionCoordinate dc=coords.directionCoordinate(0);
-    Vector<Double> sampling;
+    Vector<double> sampling;
     sampling = dc.increment();
-    sampling*=Double(convSampling);
-    sampling[0]*=Double(cn.nextLargerEven(Int(Float(nx_p)-0.5)))/Double(convSize);
-    sampling[1]*=Double(cn.nextLargerEven(Int(Float(ny_p)-0.5)))/Double(convSize);
+    sampling*=double(convSampling);
+    sampling[0]*=double(cn.nextLargerEven(int(float(nx_p)-0.5)))/double(convSize);
+    sampling[1]*=double(cn.nextLargerEven(int(float(ny_p)-0.5)))/double(convSize);
     dc.setIncrement(sampling);
-     Vector<Double> unitVec(2);
+     Vector<double> unitVec(2);
   unitVec=convSize/2;
   dc.setReferencePixel(unitVec);
   
@@ -2520,7 +2520,7 @@ void MSUVBin::makeWConv(vi::VisibilityIterator2& iter, Cube<Complex>& convFunc, 
   {
     // dc.setReferenceValue(mTangent_p.getAngle().getValue());
     MDirection wcenter;  
-    Vector<Double> pcenter(2);
+    Vector<double> pcenter(2);
     pcenter(0) = nx_p/2;
     pcenter(1) = ny_p/2;    
     coords.directionCoordinate(0).toWorld( wcenter, pcenter );
@@ -2532,28 +2532,28 @@ void MSUVBin::makeWConv(vi::VisibilityIterator2& iter, Cube<Complex>& convFunc, 
   convFunc.resize(); // break any reference 
   convFunc.resize(convSize/2-1, convSize/2-1, wConvSize);
   convFunc.set(0.0);
-  Bool convFuncStor=false;
+  bool convFuncStor=false;
   Complex *convFuncPtr=convFunc.getStorage(convFuncStor);
   IPosition start(4, 0, 0, 0, 0);
   IPosition pbSlice(4, convSize, convSize, 1, 1);
   Vector<Complex> maxes(wConvSize);
-  Bool maxdel;
+  bool maxdel;
   Complex* maxptr=maxes.getStorage(maxdel);
-  Int inner=convSize/convSampling;
+  int inner=convSize/convSampling;
   //cerr << "inner " << inner << endl;
   Matrix<Complex> corr(inner, inner);
   
-  Vector<Double> uvOffset(2);
-  uvOffset(0)=Double(nx_p)/2.0;
-  uvOffset(1)=Double(ny_p)/2.0;
-  Vector<Double> uvScale(2);
+  Vector<double> uvOffset(2);
+  uvOffset(0)=double(nx_p)/2.0;
+  uvOffset(1)=double(ny_p)/2.0;
+  Vector<double> uvScale(2);
   Vector<Complex> correction(inner);
   //cerr << "increments " << csys_p.increment() << endl;
   uvScale(0)=fabs(nx_p*csys_p.increment()(0));
   uvScale(1)=fabs(ny_p*csys_p.increment()(1));
  
   
-   ConvolveGridder<Double, Complex>
+   ConvolveGridder<double, Complex>
    
    ggridder(IPosition(2, inner, inner), uvScale, uvOffset, "SF");
   /////////////////////////////////////////////////////////
@@ -2572,73 +2572,73 @@ void MSUVBin::makeWConv(vi::VisibilityIterator2& iter, Cube<Complex>& convFunc, 
   /////////////////////////////////
    //////////////////////////////////////////
    
-  for (Int iy=-inner/2;iy<inner/2;iy++) {
+  for (int iy=-inner/2;iy<inner/2;iy++) {
      
      ggridder.correctX1D(correction, iy+inner/2);
      corr.row(iy+inner/2)=correction;
    }
    
    
-   Bool cpcor;
+   bool cpcor;
    Complex *cor=corr.getStorage(cpcor);
-  Double s1=sampling(1);
-  Double s0=sampling(0);
+  double s1=sampling(1);
+  double s0=sampling(0);
   ///////////Por FFTPack
-  Vector<Float> wsave(2*convSize*convSize+15);
-  Int lsav=2*convSize*convSize+15;
-  Bool wsavesave;
-  Float *wsaveptr=wsave.getStorage(wsavesave);
-  Int ier;
+  Vector<float> wsave(2*convSize*convSize+15);
+  int lsav=2*convSize*convSize+15;
+  bool wsavesave;
+  float *wsaveptr=wsave.getStorage(wsavesave);
+  int ier;
   FFTPack::cfft2i(convSize, convSize, wsaveptr, lsav, ier);
    //////////
 #ifdef _OPENMP
    omp_set_nested(0);
 #endif
    //////openmp like to share reference param ...making a copy to reduce shared objects
-   Int cpConvSize=convSize;
-   Int cpWConvSize=wConvSize;
-   Double cpWscale=wScale;
-   Int cpConvSamp=convSampling;
+   int cpConvSize=convSize;
+   int cpWConvSize=wConvSize;
+   double cpWscale=wScale;
+   int cpConvSamp=convSampling;
   
    ///////////////
   
   convSupport.resize(wConvSize);
   convSupport=-1;
-  Vector<Int> pcsupp;
+  Vector<int> pcsupp;
   pcsupp=convSupport;
-  Bool delsupstor;
-  Int* suppstor=pcsupp.getStorage(delsupstor);
+  bool delsupstor;
+  int* suppstor=pcsupp.getStorage(delsupstor);
   ////////////
 
    //Float max0=1.0;
 #pragma omp parallel for default(none) firstprivate(cpWConvSize, cpConvSize, convFuncPtr, s0, s1, wsaveptr, ier, lsav, maxptr, cpWscale,inner, cor, maxConvSize, cpConvSamp, suppstor )
 
-  for (Int iw=0; iw< cpWConvSize;iw++) {
+  for (int iw=0; iw< cpWConvSize;iw++) {
     // First the w term
     Matrix<Complex> screen(cpConvSize, cpConvSize);
     Matrix<Complex> screen2(cpConvSize, cpConvSize);
     screen=0.0;
     screen2=0.0;
-    Bool cpscr;
-    Bool cpscr2;
+    bool cpscr;
+    bool cpscr2;
     Complex *scr=screen.getStorage(cpscr);
     Complex *scr2=screen2.getStorage(cpscr2);
-    Double twoPiW=2.0*M_PI*Double(iw*iw)/cpWscale;
-    for (Int iy=-inner/2;iy<inner/2;iy++) {
-      Double m=s1*Double(iy);
-      Double msq=m*m;
+    double twoPiW=2.0*M_PI*double(iw*iw)/cpWscale;
+    for (int iy=-inner/2;iy<inner/2;iy++) {
+      double m=s1*double(iy);
+      double msq=m*m;
       //////Int offset= (iy+convSize/2)*convSize;
       ///fftpack likes it flipped
       ooLong offset= (iy>-1 ? iy : ooLong(iy+cpConvSize))*ooLong(cpConvSize);
-      for (Int ix=-inner/2;ix<inner/2;ix++) {
+      for (int ix=-inner/2;ix<inner/2;ix++) {
 	//////	  Int ind=offset+ix+convSize/2;
 	///fftpack likes it flipped
 	ooLong ind=offset+(ix > -1 ? ooLong(ix) : ooLong(ix+cpConvSize));
-	Double l=s0*Double(ix);
-	Double rsq=l*l+msq;
+	double l=s0*double(ix);
+	double rsq=l*l+msq;
 	if(rsq<1.0) {
-	  Double phase=twoPiW*(sqrt(1.0-rsq)-1.0);
-	  Double cval, sval;
+	  double phase=twoPiW*(sqrt(1.0-rsq)-1.0);
+	  double cval, sval;
 	  SINCOS(phase, sval, cval);
 	  
 	  Complex comval(cval, sval);
@@ -2651,18 +2651,18 @@ void MSUVBin::makeWConv(vi::VisibilityIterator2& iter, Cube<Complex>& convFunc, 
     }
     // Now FFT and get the result back
     /////////Por FFTPack
-    Vector<Float>work(2*cpConvSize*cpConvSize);
-    Int lenwrk=2*cpConvSize*cpConvSize;
-    Bool worksave;
-    Float *workptr=work.getStorage(worksave);
+    Vector<float>work(2*cpConvSize*cpConvSize);
+    int lenwrk=2*cpConvSize*cpConvSize;
+    bool worksave;
+    float *workptr=work.getStorage(worksave);
     FFTPack::cfft2f(cpConvSize, cpConvSize, cpConvSize, scr, wsaveptr, lsav, workptr, lenwrk, ier);
     FFTPack::cfft2f(cpConvSize, cpConvSize, cpConvSize, scr2, wsaveptr, lsav, workptr, lenwrk, ier);
     screen.putStorage(scr, cpscr);
     screen2.putStorage(scr2, cpscr2);
-    ooLong offset=uInt(iw*(cpConvSize/2-1)*(cpConvSize/2-1));
+    ooLong offset=static_cast<unsigned int>(iw*(cpConvSize/2-1)*(cpConvSize/2-1));
     maxptr[iw]=screen(0,0);
-    for (uInt y=0; y< uInt(cpConvSize/2)-1; ++y){
-      for (uInt x=0; x< uInt(cpConvSize/2)-1; ++x){
+    for (unsigned int y=0; y< static_cast<unsigned int>(cpConvSize/2)-1; ++y){
+      for (unsigned int x=0; x< static_cast<unsigned int>(cpConvSize/2)-1; ++x){
 	convFuncPtr[offset+ooLong(y*(cpConvSize/2-1))+ooLong(x)] = screen(x,y);
       }
     } 
@@ -2699,9 +2699,9 @@ void MSUVBin::makeWConv(vi::VisibilityIterator2& iter, Cube<Complex>& convFunc, 
   */
   
 #pragma omp parallel for default(none) firstprivate(suppstor, cpConvSize, cpWConvSize, cpConvSamp, convFuncPtr, maxConvSize, maxes)  
-  for (Int iw=0;iw<cpWConvSize;iw++) {
-    Bool found=false;
-    Int trial=0;
+  for (int iw=0;iw<cpWConvSize;iw++) {
+    bool found=false;
+    int trial=0;
     ooLong ploffset=ooLong(cpConvSize/2-1)*ooLong(cpConvSize/2-1)*ooLong(iw);
     ////////////////  
     //  for (trial=cpConvSize/2-2;trial>0;trial--) {
@@ -2731,10 +2731,10 @@ void MSUVBin::makeWConv(vi::VisibilityIterator2& iter, Cube<Complex>& convFunc, 
       }
       
     if(found) {
-      suppstor[iw]=Int(0.5+Float(trial)/Float(cpConvSamp))+1;
+      suppstor[iw]=int(0.5+float(trial)/float(cpConvSamp))+1;
     }
     else{
-      suppstor[iw]=Int(0.5+Float(cpConvSize/2-2)/Float(cpConvSamp))+1;
+      suppstor[iw]=int(0.5+float(cpConvSize/2-2)/float(cpConvSamp))+1;
     }
       if(suppstor[iw]*cpConvSamp*2 >= maxConvSize){
 	suppstor[iw]=cpConvSize/2/cpConvSamp-1;
@@ -2762,23 +2762,23 @@ void MSUVBin::makeWConv(vi::VisibilityIterator2& iter, Cube<Complex>& convFunc, 
   // Normalize such that plane 0 sums to 1 (when jumping in
   // steps of convSampling)
   Complex pbSum=0.0;
-  Int iz=0;
+  int iz=0;
   //for (Int iz=0; iz< convSupport.shape()[0]; ++iz){
     pbSum=0.0;
 
-  for (Int iy=-convSupport(iz);iy<=convSupport(iz);iy++) {
-    for (Int ix=-convSupport(iz);ix<=convSupport(iz);ix++) {
+  for (int iy=-convSupport(iz);iy<=convSupport(iz);iy++) {
+    for (int ix=-convSupport(iz);ix<=convSupport(iz);ix++) {
       pbSum+=real(convFunc(abs(ix)*cpConvSamp,abs(iy)*cpConvSamp,iz));
     }
   }
   //convFunc.xyPlane(iz) = convFunc.xyPlane(iz)/Complex(pbSum);
   // }
   //cerr << "pbSum " << pbSum << endl;
-   for (Int iz2=0; iz2< convSupport.shape()[0]; ++iz2){
+   for (int iz2=0; iz2< convSupport.shape()[0]; ++iz2){
      convFunc.xyPlane(iz2)= convFunc.xyPlane(iz2)/pbSum;
 
    }
-   Int newConvSize=2*(max(convSupport)+2)*convSampling;
+   int newConvSize=2*(max(convSupport)+2)*convSampling;
   
   if(newConvSize < convSize){
     IPosition blc(3, 0,0,0);
@@ -2892,11 +2892,11 @@ void MSUVBin::makeWConv(vi::VisibilityIterator2& iter, Cube<Complex>& convFunc, 
   
 }
 
-Int MSUVBin::sepCommaEmptyToVectorStrings(Vector<String>& lesStrings,
+int MSUVBin::sepCommaEmptyToVectorStrings(Vector<String>& lesStrings,
 				 const String& str){
 
     String oneStr=str;
-    Int nsep=0;
+    int nsep=0;
     // decide if its comma seperated or empty space seperated
     casacore::String sep;
     if((nsep=casacore::SubStringCount(oneStr, ",")) > 0){
@@ -2915,8 +2915,8 @@ Int MSUVBin::sepCommaEmptyToVectorStrings(Vector<String>& lesStrings,
       String *splitstrings = new String[nsep+1];
       nsep=split(oneStr, splitstrings, nsep+1, sep);
       lesStrings.resize(nsep);
-      Int index=0;
-      for (Int k=0; k < nsep; ++k){
+      int index=0;
+      for (int k=0; k < nsep; ++k){
 	if((String(splitstrings[k]) == String(""))
 	   || (String(splitstrings[k]) == String(" "))){
 	  lesStrings.resize(lesStrings.nelements()-1, true);

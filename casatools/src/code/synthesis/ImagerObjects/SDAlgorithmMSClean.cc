@@ -64,10 +64,10 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
 
-  SDAlgorithmMSClean::SDAlgorithmMSClean( Vector<Float> scalesizes,
-            Float smallscalebias,
+  SDAlgorithmMSClean::SDAlgorithmMSClean( Vector<float> scalesizes,
+            float smallscalebias,
             // Int stoplargenegatives,
-            Int stoppointmode ):
+            int stoppointmode ):
     SDAlgorithmBase(),
     itsMatPsf(), itsMatResidual(), itsMatModel(),
     itsCleaner(),
@@ -86,8 +86,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  Long SDAlgorithmMSClean::estimateRAM(const vector<int>& imsize){
-    Long mem=0;
+  long SDAlgorithmMSClean::estimateRAM(const vector<int>& imsize){
+    long mem=0;
     IPosition shp;
     if(itsImages)
       shp=itsImages->getShape();
@@ -103,9 +103,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //nmodel=1
     //nmasks=2+nscales
     //transfer functions=nscales*2
-      Long nplanes=5*itsScaleSizes.nelements()+7;
+      long nplanes=5*itsScaleSizes.nelements()+7;
     //in kB
-      mem=sizeof(Float)*(shp(0))*(shp(1))*nplanes/1024;
+      mem=sizeof(float)*(shp(0))*(shp(1))*nplanes/1024;
 
     return mem;
   }
@@ -150,7 +150,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     	itsCleaner.stopPointMode( itsStopPointMode );
     	itsCleaner.ignoreCenterBox( true ); // Clean full image
 
-    	Matrix<Float> tempMat;
+    	Matrix<float> tempMat;
     	tempMat.reference( itsMatPsf );
     	itsCleaner.setPsf(  tempMat );
     	itsCleaner.makePsfScales();
@@ -170,17 +170,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     itsCleaner.setcontrol(CleanEnums::MULTISCALE,0,0,0);/// Needs to come before makeDirtyScales
 
-    Matrix<Float> tempmask(itsMatMask);
+    Matrix<float> tempmask(itsMatMask);
     itsCleaner.setMask( tempmask );
 
-    Matrix<Float> tempMat1;
+    Matrix<float> tempMat1;
     tempMat1.reference( itsMatResidual );
     itsCleaner.setDirty( tempMat1 );
     itsCleaner.makeDirtyScales();
 
   }
 
-  void SDAlgorithmMSClean::takeOneStep( Float loopgain, Int cycleNiter, Float cycleThreshold, Float &peakresidual, Float &modelflux, Int &iterdone)
+  void SDAlgorithmMSClean::takeOneStep( float loopgain, int cycleNiter, float cycleThreshold, float &peakresidual, float &modelflux, int &iterdone)
   {
     LogIO os( LogOrigin("SDAlgorithmMSClean","takeOneStep",WHERE) );
 
@@ -188,10 +188,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    Quantity ftthresh( 100.0, "Jy" ); /// Look at MFMSCleanImageSkyModel.cc for more.
     itsCleaner.setcontrol(CleanEnums::MULTISCALE, cycleNiter, loopgain, thresh); //, ftthresh);
 
-    Matrix<Float> tempModel;
+    Matrix<float> tempModel;
     tempModel.reference( itsMatModel );
     //save the previous model
-    Matrix<Float> prevModel;
+    Matrix<float> prevModel;
     prevModel=itsMatModel;
 
     //cout << "SDALMS,  matrix shape : " << tempModel.shape() << " array shape : " << itsMatModel.shape() << endl;
@@ -203,7 +203,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // -2 = not converged and either large scale hit negative or diverging
     // -3 = clean is diverging rather than converging
     itsCleaner.startingIteration( 0 );
-    Int retval = itsCleaner.clean( tempModel );
+    int retval = itsCleaner.clean( tempModel );
     iterdone = itsCleaner.numberIterations();
 
     if( retval==-1 ) {os << LogIO::WARN << "MSClean minor cycle stopped on cleaning consecutive smallest scale" << LogIO::POST; }

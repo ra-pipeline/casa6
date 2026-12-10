@@ -63,12 +63,12 @@ ComponentType::SpectralShape ConstantSpectrum::type() const {
   return ComponentType::CONSTANT_SPECTRUM;
 }
 
-Double ConstantSpectrum::sample(const MFrequency&) const {
+double ConstantSpectrum::sample(const MFrequency&) const {
   DebugAssert(ok(), AipsError);
   return 1.0;
 }
 
-void ConstantSpectrum::sampleStokes(const MFrequency&, Vector<Double>& iquv) const {
+void ConstantSpectrum::sampleStokes(const MFrequency&, Vector<double>& iquv) const {
   DebugAssert(ok(), AipsError);
   if(iquv.nelements() != 4 ){//keeps compiler happy
     };
@@ -76,7 +76,7 @@ void ConstantSpectrum::sampleStokes(const MFrequency&, Vector<Double>& iquv) con
     
 }
 
-void ConstantSpectrum::sample(Vector<Double>& scale, 
+void ConstantSpectrum::sample(Vector<double>& scale, 
 			      const Vector<MFrequency::MVType>&, 
 			      const MFrequency::Ref&) const {
   DebugAssert(ok(), AipsError);
@@ -84,7 +84,7 @@ void ConstantSpectrum::sample(Vector<Double>& scale,
 }
 
 void ConstantSpectrum::sampleStokes(
-    Matrix<Double>& iquv, const Vector<MFrequency::MVType>& freq, 
+    Matrix<double>& iquv, const Vector<MFrequency::MVType>& freq, 
     const MFrequency::Ref&
 ) const {
     ThrowIf(iquv.shape() != IPosition(2, freq.size(), 4), "Incorrect Matrix shape");
@@ -97,12 +97,12 @@ SpectralModel* ConstantSpectrum::clone() const {
   return tmpPtr;
 }
 
-uInt ConstantSpectrum::nParameters() const {
+unsigned int ConstantSpectrum::nParameters() const {
   DebugAssert(ok(), AipsError);
   return 0;
 }
 
-void ConstantSpectrum::setParameters(const Vector<Double>& newSpectralParms) {
+void ConstantSpectrum::setParameters(const Vector<double>& newSpectralParms) {
   DebugAssert(newSpectralParms.nelements() == nParameters(), AipsError);
   DebugAssert(ok(), AipsError);
   // Suppress compiler warning about unused variable
@@ -110,43 +110,43 @@ void ConstantSpectrum::setParameters(const Vector<Double>& newSpectralParms) {
   if (newSpectralParms.empty()) {}; 
 }
 
-Vector<Double> ConstantSpectrum::parameters() const {
+Vector<double> ConstantSpectrum::parameters() const {
   DebugAssert(ok(), AipsError);
-  return Vector<Double>(0);
+  return Vector<double>(0);
 }
 
-void ConstantSpectrum::setErrors(const Vector<Double>& newSpectralErrs) {
+void ConstantSpectrum::setErrors(const Vector<double>& newSpectralErrs) {
   DebugAssert(ok(), AipsError);
   // Suppress compiler warning about unused variable
   if (newSpectralErrs.empty()) {}; 
 }
 
-Vector<Double> ConstantSpectrum::errors() const {
+Vector<double> ConstantSpectrum::errors() const {
   DebugAssert(ok(), AipsError);
-  Vector<Double> tmp(1,0.0);
+  Vector<double> tmp(1,0.0);
   return tmp;
 }
 
-Bool ConstantSpectrum::fromRecord(String& errorMessage, 
+bool ConstantSpectrum::fromRecord(String& errorMessage, 
 				  const RecordInterface& record) {
-  const Bool retVal = SpectralModel::fromRecord(errorMessage, record);
+  const bool retVal = SpectralModel::fromRecord(errorMessage, record);
   DebugAssert(ok(), AipsError);
   return retVal;
 }
 
-Bool ConstantSpectrum::toRecord(String& errorMessage,
+bool ConstantSpectrum::toRecord(String& errorMessage,
 				RecordInterface& record) const {
   DebugAssert(ok(), AipsError);
   return SpectralModel::toRecord(errorMessage, record);
 }
 
-Bool ConstantSpectrum::convertUnit(String&,
+bool ConstantSpectrum::convertUnit(String&,
 				   const RecordInterface&) {
   DebugAssert(ok(), AipsError);
   return true;
 }
  
-Bool ConstantSpectrum::ok() const {
+bool ConstantSpectrum::ok() const {
   return SpectralModel::ok();
 }
 // Local Variables: 

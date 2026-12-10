@@ -68,7 +68,7 @@ public:
 
 	// Construct a compiled string
 	explicit CompiledSpectralElement(
-		const casacore::String& function, const casacore::Vector<casacore::Double>& param
+		const casacore::String& function, const casacore::Vector<double>& param
 	);
 
 	CompiledSpectralElement(const CompiledSpectralElement& other);
@@ -96,7 +96,7 @@ public:
 	// </group>
 
 	// Save to a record.
-	virtual casacore::Bool toRecord(casacore::RecordInterface& out) const;
+	virtual bool toRecord(casacore::RecordInterface& out) const;
 
 protected:
 
@@ -104,11 +104,11 @@ protected:
 
 	// For subclasses. Parameters and function must be set after construction.
 	explicit CompiledSpectralElement(
-		SpectralElement::Types type, const casacore::Vector<casacore::Double>& param=casacore::Vector<casacore::Double>(0)
+		SpectralElement::Types type, const casacore::Vector<double>& param=casacore::Vector<double>(0)
 	);
 
 	CompiledSpectralElement(
-		SpectralElement::Types type, casacore::uInt nParam
+		SpectralElement::Types type, unsigned int nParam
 	);
 
 	virtual void _setFunction(const casacore::String& function);

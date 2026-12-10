@@ -37,13 +37,13 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-Bool FluxCalcLogFreqPolynomial::operator()(Flux<Double>& value,
-                                           Flux<Double>& error,
+bool FluxCalcLogFreqPolynomial::operator()(Flux<double>& value,
+                                           Flux<double>& error,
                                            const MFrequency& mfreq,
-                                           const Bool updatecoeffs)
+                                           const bool updatecoeffs)
 {
   LogIO os(LogOrigin("FluxCalcLogFreqPolynomial", "()", WHERE));
-  Double dt = log10(mfreq.get(freqUnit_p).getValue());
+  double dt = log10(mfreq.get(freqUnit_p).getValue());
   if (updatecoeffs || coeffs_p(0).nelements()==0) {
     coeffs_p(0).resize();
     coeffs_p(1).resize();
@@ -51,9 +51,9 @@ Bool FluxCalcLogFreqPolynomial::operator()(Flux<Double>& value,
   }
   {
      validfrange_p=getValidFreqRange();
-     Double ghzinfreq = mfreq.get("GHz").getValue();
-     Double minfreq = validfrange_p(0).get("GHz").getValue();
-     Double maxfreq = validfrange_p(1).get("GHz").getValue();
+     double ghzinfreq = mfreq.get("GHz").getValue();
+     double minfreq = validfrange_p(0).get("GHz").getValue();
+     double maxfreq = validfrange_p(1).get("GHz").getValue();
      if (!(minfreq==0.0 && maxfreq ==0.0)) {
        //cerr<<" range:"<<minfreq<<","<<maxfreq<<"  infreq="<<ghzinfreq<<endl;
         if (minfreq > ghzinfreq || maxfreq < ghzinfreq) {
@@ -64,19 +64,19 @@ Bool FluxCalcLogFreqPolynomial::operator()(Flux<Double>& value,
         }
     }
   }
-  Double fluxCoeff = coeffs_p(0)[coeffs_p(0).nelements() - 1];
-  for(Int order = coeffs_p(0).nelements() - 2; order >= 0; --order)
+  double fluxCoeff = coeffs_p(0)[coeffs_p(0).nelements() - 1];
+  for(int order = coeffs_p(0).nelements() - 2; order >= 0; --order)
     fluxCoeff = fluxCoeff * dt + coeffs_p(0)[order];
   
-  Double coeffErr = 0.0;
-  Double dtpow = 1.0;
-  for(uInt order = 0; order < coeffs_p(1).nelements(); ++order){
+  double coeffErr = 0.0;
+  double dtpow = 1.0;
+  for(unsigned int order = 0; order < coeffs_p(1).nelements(); ++order){
     coeffErr += square(coeffs_p(1)[order] * dtpow);
     dtpow *= dt;
   }
 
-  Double fluxDensity = pow(10.0, fluxCoeff);
-  Double fluxError = coeffErr > 0.0 ? M_LN10 * fluxDensity * sqrt(coeffErr) : 0.0;
+  double fluxDensity = pow(10.0, fluxCoeff);
+  double fluxError = coeffErr > 0.0 ? M_LN10 * fluxDensity * sqrt(coeffErr) : 0.0;
 
   //cerr<<"FluxDensity=="<<fluxDensity<<endl;
   value.setValue(fluxDensity);
@@ -86,9 +86,9 @@ Bool FluxCalcLogFreqPolynomial::operator()(Flux<Double>& value,
   return true;
 }
 
-Bool FluxCalcLogFreqPolynomial::setSource(const String& sourceName, const MDirection& sourceDir)
+bool FluxCalcLogFreqPolynomial::setSource(const String& sourceName, const MDirection& sourceDir)
 {
-  Bool success = FluxCalcVQS::setSource(sourceName, sourceDir);
+  bool success = FluxCalcVQS::setSource(sourceName, sourceDir);
 
   if(success)
     success = setSourceCoeffs();
@@ -100,7 +100,7 @@ void FluxCalcLogFreqPolynomial::setFreqUnit(const String& freqUnit)
   freqUnit_p = freqUnit;
 }
 
-void FluxCalcLogFreqPolynomial::fill_coeffs(const Vector<Float>& lfv)
+void FluxCalcLogFreqPolynomial::fill_coeffs(const Vector<float>& lfv)
 {
   coeffs_p(0).resize();
   coeffs_p(1).resize();
@@ -114,16 +114,16 @@ FluxCalcLogFreqBrokenPolynomial::FluxCalcLogFreqBrokenPolynomial() :
 {
 }
 
-Bool FluxCalcLogFreqBrokenPolynomial::operator()(Flux<Double>& value,
-                                                 Flux<Double>& error,
+bool FluxCalcLogFreqBrokenPolynomial::operator()(Flux<double>& value,
+                                                 Flux<double>& error,
                                                  const MFrequency& mfreq,
-                                                 const Bool updatecoeffs)
+                                                 const bool updatecoeffs)
 {
   if (updatecoeffs) {
     //do nothing for now
     ;
   }
-  Double break_freq_in_Hz = break_freq_p.get("Hz").getValue();
+  double break_freq_in_Hz = break_freq_p.get("Hz").getValue();
   
   if(break_freq_in_Hz > 0.0){
     if(mfreq.get("Hz").getValue() > break_freq_in_Hz){
@@ -138,39 +138,39 @@ Bool FluxCalcLogFreqBrokenPolynomial::operator()(Flux<Double>& value,
   return FluxCalcLogFreqPolynomial::operator()(value, error, mfreq);
 }
 
-Bool FluxCalcLogFreqPolynomialSH :: operator()( Flux<Double>& value,
-                                                Flux<Double>& error,
+bool FluxCalcLogFreqPolynomialSH :: operator()( Flux<double>& value,
+                                                Flux<double>& error,
                                                 const MFrequency& mfreq,
-                                                const Bool /* updatecoeffs */)
+                                                const bool /* updatecoeffs */)
 {
-  Double S = 0.;
-  Double dS2 = 0.;
+  double S = 0.;
+  double dS2 = 0.;
   coeffs_p(0).resize();
   coeffs_p(1).resize();
   coeffs_p=getCurrentCoeffs();
   if ( coeffs_p( 0 ).nelements() > 0 ) {
-    Double logF = log10( mfreq.get( freqUnit_p ).getValue() / 0.150 );
-    Double logS = 0.;
-    for ( uInt order = coeffs_p( 0 ).nelements() - 1; order >= 1; --order)
+    double logF = log10( mfreq.get( freqUnit_p ).getValue() / 0.150 );
+    double logS = 0.;
+    for ( unsigned int order = coeffs_p( 0 ).nelements() - 1; order >= 1; --order)
       logS = ( logS + coeffs_p( 0 )[ order ] ) * logF;
     S = coeffs_p( 0 )[ 0 ] * pow( 10.0, logS );
     if ( coeffs_p( 1 ).nelements() > 0 ) {
-      for ( uInt order = coeffs_p( 1 ).nelements() - 1; order >= 1; --order)
+      for ( unsigned int order = coeffs_p( 1 ).nelements() - 1; order >= 1; --order)
         dS2 = ( dS2 + square( coeffs_p( 1 )[ order ] ) ) * square( logF );
       dS2 = square( S * coeffs_p( 1 )[ 0 ] / coeffs_p( 0 )[ 0 ] ) +
             square( M_LN10 * S ) * dS2;
     }
   }
 
-  Double dS = ( dS2 > 0.0 ) ? sqrt( dS2 ) : 0.0;
+  double dS = ( dS2 > 0.0 ) ? sqrt( dS2 ) : 0.0;
   value.setValue( S );
   error.setValue( dS );
 
   return true;
 }
-Bool FluxCalcLogFreqPolynomialSH::setSource(const String& sourceName, const MDirection& sourceDir)
+bool FluxCalcLogFreqPolynomialSH::setSource(const String& sourceName, const MDirection& sourceDir)
 {
-  Bool success = FluxCalcVQS::setSource(sourceName, sourceDir);
+  bool success = FluxCalcVQS::setSource(sourceName, sourceDir);
 
   if(success)
     success = setSourceCoeffs();

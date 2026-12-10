@@ -29,7 +29,7 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
 
-FlagAgentRFlag::FlagAgentRFlag(FlagDataHandler *dh, Record config, Bool writePrivateFlagCube, Bool flag):
+FlagAgentRFlag::FlagAgentRFlag(FlagDataHandler *dh, Record config, bool writePrivateFlagCube, bool flag):
 		FlagAgentBase(dh,config,ANTENNA_PAIRS,writePrivateFlagCube,flag)
 {
 	setAgentParameters(config);
@@ -40,7 +40,7 @@ FlagAgentRFlag::FlagAgentRFlag(FlagDataHandler *dh, Record config, Bool writePri
 
 	// Initialize parameters for robust stats (spectral analysis)
 	nIterationsRobust_p = 12;
-	thresholdRobust_p = vector<Double>(nIterationsRobust_p);
+	thresholdRobust_p = vector<double>(nIterationsRobust_p);
 	thresholdRobust_p[0] = 6.0;
 	thresholdRobust_p[1] = 5.0;
 	thresholdRobust_p[2] = 4.0;
@@ -90,7 +90,7 @@ void FlagAgentRFlag::setAgentParameters(Record config)
 	}
 
 	// Do we actually flag, or just calculate thresholds without applying flags?
-	Bool writeflags(display != "report");
+	bool writeflags(display != "report");
 	exists = config.fieldNumber ("writeflags");
 	if (exists >= 0)
 	{
@@ -288,18 +288,18 @@ void FlagAgentRFlag::setAgentParameters(Record config)
 		}
 		else if( config.type(exists) == casacore::TpArrayDouble || config.type(exists) == casacore::TpArrayFloat || config.type(exists) == casacore::TpArrayInt)
 		{
-			Matrix<Double> timedev = config.asArrayDouble( RecordFieldId("timedev") );
+			Matrix<double> timedev = config.asArrayDouble( RecordFieldId("timedev") );
 			if(timedev.ncolumn()==3)
 			{
 				*logger_p << logLevel_p << " timedev [field,spw,dev] is "
 					  << timedev << LogIO::POST;
 
 			    IPosition shape = timedev.shape();
-			    uInt nDevs = shape[0];
-			    for(uInt dev_i=0; dev_i<nDevs; ++dev_i)
+			    unsigned int nDevs = shape[0];
+			    for(unsigned int dev_i=0; dev_i<nDevs; ++dev_i)
 			    {
-			    	auto field_spw = std::make_pair((Int)timedev(dev_i, 0),
-								(Int)timedev(dev_i, 1));
+			    	auto field_spw = std::make_pair((int)timedev(dev_i, 0),
+								(int)timedev(dev_i, 1));
 			    	field_spw_noise_map_p[field_spw] = timedev(dev_i, 2);
 			    	user_field_spw_noise_map_p[field_spw] = true;
 			    	*logger_p << LogIO::DEBUG1 << "timedev matrix - field=" << timedev(dev_i,0) << " spw=" << timedev(dev_i,1) << " dev=" << timedev(dev_i,2) << LogIO::POST;
@@ -362,18 +362,18 @@ void FlagAgentRFlag::setAgentParameters(Record config)
 		}
 		else if( config.type(exists) == casacore::TpArrayDouble || config.type(exists) == casacore::TpArrayFloat || config.type(exists) == casacore::TpArrayInt)
 		{
-			Matrix<Double> freqdev = config.asArrayDouble( RecordFieldId("freqdev") );
+			Matrix<double> freqdev = config.asArrayDouble( RecordFieldId("freqdev") );
 			if(freqdev.ncolumn()==3)
 			{
 				*logger_p << logLevel_p << " freqdev [field,spw,dev] is " <<
 				  freqdev << LogIO::POST;
 
 			    IPosition shape = freqdev.shape();
-			    uInt nDevs = shape[0];
-			    for(uInt dev_i=0; dev_i<nDevs; ++dev_i)
+			    unsigned int nDevs = shape[0];
+			    for(unsigned int dev_i=0; dev_i<nDevs; ++dev_i)
 			    {
-			    	auto field_spw = std::make_pair(static_cast<Int>(freqdev(dev_i, 0)),
-								static_cast<Int>(freqdev(dev_i, 1)));
+			    	auto field_spw = std::make_pair(static_cast<int>(freqdev(dev_i, 0)),
+								static_cast<int>(freqdev(dev_i, 1)));
 			    	field_spw_scutoff_map_p[field_spw] = freqdev(dev_i, 2);
 			    	user_field_spw_scutoff_map_p[field_spw] = true;
 				*logger_p << LogIO::DEBUG1 << "freqdev matrix - field=" << freqdev(dev_i,0) << " spw=" << freqdev(dev_i,1) << " dev=" << freqdev(dev_i,2) << LogIO::POST;
@@ -403,10 +403,10 @@ void FlagAgentRFlag::setAgentParameters(Record config)
 	return;
 }
 
-Double FlagAgentRFlag::mean(vector<Double> &data,vector<Double> &counts)
+double FlagAgentRFlag::mean(vector<double> &data,vector<double> &counts)
 {
-	Double sumAvg = 0;
-	Double avg = 0;
+	double sumAvg = 0;
+	double avg = 0;
 
 	if (data.size() == 0)
 	{
@@ -427,7 +427,7 @@ Double FlagAgentRFlag::mean(vector<Double> &data,vector<Double> &counts)
 	return avg;
 }
 
-void FlagAgentRFlag::noiseVsRef(vector<Double> &data, Double ref)
+void FlagAgentRFlag::noiseVsRef(vector<double> &data, double ref)
 {
 	for (size_t index = 0; index < data.size(); ++index)
 	{
@@ -437,10 +437,10 @@ void FlagAgentRFlag::noiseVsRef(vector<Double> &data, Double ref)
 	return;
 }
 
-Double FlagAgentRFlag::median(vector<Double> &data)
+double FlagAgentRFlag::median(vector<double> &data)
 {
-	Double med;
-	vector<Double> datacopy = data;
+	double med;
+	vector<double> datacopy = data;
 	sort(data.begin(),data.end());
 
 	if (data.size() == 0)
@@ -459,13 +459,13 @@ Double FlagAgentRFlag::median(vector<Double> &data)
 	return med;
 }
 
-Double FlagAgentRFlag::computeThreshold(vector<Double> &data,vector<Double> &/*dataSquared*/,vector<Double> &counts)
+double FlagAgentRFlag::computeThreshold(vector<double> &data,vector<double> &/*dataSquared*/,vector<double> &counts)
 {
 	// Declare working variables
-	Double avg;//,avgSquared,std;
+	double avg;//,avgSquared,std;
 
 	// Produce samples for median
-	vector<Double> samplesForMedian(data.size(),0);
+	vector<double> samplesForMedian(data.size(),0);
 	for (size_t index = 0; index < data.size(); ++index)
 	{
 		if (counts[index] > 0)
@@ -476,17 +476,17 @@ Double FlagAgentRFlag::computeThreshold(vector<Double> &data,vector<Double> &/*d
 	}
 
 	// Compute median
-	Double med = median(samplesForMedian);
+	double med = median(samplesForMedian);
 
 	// Produce samples for median absolute deviation
-	vector<Double> samplesForMad(samplesForMedian.size(),0);
+	vector<double> samplesForMad(samplesForMedian.size(),0);
 	for (size_t index = 0; index < samplesForMedian.size(); ++index)
 	{
 		samplesForMad[index] = abs(samplesForMedian[index] - med);
 	}
 
 	// Compute median absolute deviation
-	Double mad = median(samplesForMad);
+	double mad = median(samplesForMad);
 
 	return (med + 1.4826*mad);
 }
@@ -523,14 +523,14 @@ FlagReport FlagAgentRFlag::getReport()
 
     // Threshold reports (should be returned if params were calculated)
     Record threshList;
-    Int nEntriesNoise = field_spw_noise_map_p.size();
-    Int nEntriesScutoff = field_spw_scutoff_map_p.size();
+    int nEntriesNoise = field_spw_noise_map_p.size();
+    int nEntriesScutoff = field_spw_scutoff_map_p.size();
 
     if(nEntriesNoise > 0 || nEntriesScutoff > 0)
     {
-        Matrix<Double> timedev(nEntriesNoise,3), freqdev(nEntriesScutoff,3);
-        Int threshCountTime = 0, threshCountFreq = 0;
-        pair<Int,Int> field_spw;
+        Matrix<double> timedev(nEntriesNoise,3), freqdev(nEntriesScutoff,3);
+        int threshCountTime = 0, threshCountFreq = 0;
+        pair<int,int> field_spw;
         for (auto spw_field_iter = field_spw_noise_map_p.begin();
              spw_field_iter != field_spw_noise_map_p.end();
              ++spw_field_iter)
@@ -582,11 +582,11 @@ FlagReport FlagAgentRFlag::getReport()
                       "Spectral analysis",
                       scutoffScale_p);
 
-        Int nReports = plotRepCont.nReport();
-        for (Int report_idx=0; report_idx<nReports; ++report_idx)
+        int nReports = plotRepCont.nReport();
+        for (int report_idx=0; report_idx<nReports; ++report_idx)
         {
             FlagReport report_i;
-            Bool valid = plotRepCont.accessReport(report_idx,report_i);
+            bool valid = plotRepCont.accessReport(report_idx,report_i);
             if (valid) totalRep.addReport(report_i);
         }
     }
@@ -594,20 +594,20 @@ FlagReport FlagAgentRFlag::getReport()
     return totalRep;
 }
 
-FlagReport FlagAgentRFlag::getReportCore(	map< pair<Int,Int>,vector<Double> > &data,
-											map< pair<Int,Int>,vector<Double> > &dataSquared,
-											map< pair<Int,Int>,vector<Double> > &counts,
-											map< pair<Int,Int>,Double > &threshold,
+FlagReport FlagAgentRFlag::getReportCore(	map< pair<int,int>,vector<double> > &data,
+											map< pair<int,int>,vector<double> > &dataSquared,
+											map< pair<int,int>,vector<double> > &counts,
+											map< pair<int,int>,double > &threshold,
 											FlagReport &totalReport,
 											std::string label,
-											Double scale)
+											double scale)
 {
     // Set logger origin
     logger_p->origin(LogOrigin(agentName_p,__FUNCTION__,WHERE));
 
     // First of all determine each SPW frequency in order to produce ordered vectors
-    pair<Int,Int> current_field_spw;
-    map< Int, vector<pair<Double,Int> > > field_spw_order;
+    pair<int,int> current_field_spw;
+    map< int, vector<pair<double,int> > > field_spw_order;
     for (auto field_spw_iter = data.begin();
 	 field_spw_iter != data.end();
 	 ++field_spw_iter)
@@ -619,8 +619,8 @@ FlagReport FlagAgentRFlag::getReportCore(	map< pair<Int,Int>,vector<Double> > &d
 
 
     // Now iterate over the field-frequency-spw map, and sort it on the fly
-    Int field,spw;
-    Double spwStd;
+    int field,spw;
+    double spwStd;
     String fieldName;
     for (auto field_freq_spw_iter = field_spw_order.begin();
 	 field_freq_spw_iter != field_spw_order.end();
@@ -637,21 +637,21 @@ FlagReport FlagAgentRFlag::getReportCore(	map< pair<Int,Int>,vector<Double> > &d
     	sort(field_freq_spw_iter->second.begin(),field_freq_spw_iter->second.end());
 
     	// Initialize tmp vectors
-        vector<Double> total_frequency;
-        vector<Double> total_threshold;
-        vector<Double> total_threshold_squared;
-        vector<Double> total_threshold_counts;
-        vector<Float> total_threshold_spw_average;
-        vector<Float> spw_separator_frequency;
-        vector<Float> spw_separator_central;
-        vector<Float> spw_separator_bar;
+        vector<double> total_frequency;
+        vector<double> total_threshold;
+        vector<double> total_threshold_squared;
+        vector<double> total_threshold_counts;
+        vector<float> total_threshold_spw_average;
+        vector<float> spw_separator_frequency;
+        vector<float> spw_separator_central;
+        vector<float> spw_separator_bar;
 
     	// Log info
     	*logger_p << logLevel_p << label.c_str() << " gathering stats for field "
     			<< field << " (" << fieldName << ")" << LogIO::POST;
 
     	// Now iterate over SPWs
-    	for (uInt spw_i=0; spw_i<field_freq_spw_iter->second.size(); ++spw_i)
+    	for (unsigned int spw_i=0; spw_i<field_freq_spw_iter->second.size(); ++spw_i)
     	{
     		// Get SPW
     		spw = field_freq_spw_iter->second[spw_i].second;
@@ -660,10 +660,10 @@ FlagReport FlagAgentRFlag::getReportCore(	map< pair<Int,Int>,vector<Double> > &d
     		current_field_spw = std::make_pair(field,spw);
 
     		// Access the data for this specific field-spw
-		vector<Double> &current_spw_frequency = field_spw_frequency_p[current_field_spw];
-		vector<Double> &current_spw_threshold = data[current_field_spw];
-		vector<Double> &current_spw_threshold_squared = dataSquared[current_field_spw];
-		vector<Double> &current_spw_threshold_counts = counts[current_field_spw];
+		vector<double> &current_spw_frequency = field_spw_frequency_p[current_field_spw];
+		vector<double> &current_spw_threshold = data[current_field_spw];
+		vector<double> &current_spw_threshold_squared = dataSquared[current_field_spw];
+		vector<double> &current_spw_threshold_counts = counts[current_field_spw];
 
         	// Insert this field-spw data in total arrays
         	total_frequency.insert(total_frequency.end(),current_spw_frequency.begin(),current_spw_frequency.end());
@@ -673,7 +673,7 @@ FlagReport FlagAgentRFlag::getReportCore(	map< pair<Int,Int>,vector<Double> > &d
 
         	// Prepare threshold array for plotting (note: display using scale factor)
         	spwStd = scale * threshold[current_field_spw];
-        	vector<Float> aux(current_spw_threshold.size(),spwStd);
+        	vector<float> aux(current_spw_threshold.size(),spwStd);
         	total_threshold_spw_average.insert(total_threshold_spw_average.end(),aux.begin(),aux.end());
 
         	// Prepare bars for separating SPWs
@@ -687,14 +687,14 @@ FlagReport FlagAgentRFlag::getReportCore(	map< pair<Int,Int>,vector<Double> > &d
 
     	// Now copy values from std::vector to casa::vector
         size_t idx = 0;
-        Double avg,sumSquare,variance = 0;
+        double avg,sumSquare,variance = 0;
         // Vector<Float> threshold_index(total_threshold_counts.size(),0);
-        Vector<Float> threshold_frequency(total_threshold_counts.size(),0);
-        Vector<Float> threshold_avg(total_threshold_counts.size(),0);
-        Vector<Float> threshold_up(total_threshold_counts.size(),0);
+        Vector<float> threshold_frequency(total_threshold_counts.size(),0);
+        Vector<float> threshold_avg(total_threshold_counts.size(),0);
+        Vector<float> threshold_up(total_threshold_counts.size(),0);
         //Vector<Float> threshold_down(total_threshold_counts.size(),0);
         //Vector<Float> threshold_variance(total_threshold_counts.size(),0);
-        Vector<Float> threshold_dev(total_threshold_counts.size(),0);
+        Vector<float> threshold_dev(total_threshold_counts.size(),0);
         for (auto iter = total_threshold.begin(); iter != total_threshold.end(); ++iter)
         {
         	// threshold_index(idx) = idx;
@@ -722,13 +722,13 @@ FlagReport FlagAgentRFlag::getReportCore(	map< pair<Int,Int>,vector<Double> > &d
         }
 
         // Finally add plots to field report
-        fieldReport.addData("line", threshold_frequency,threshold_dev,"",Vector<Float>(),"rflag threshold");
-        fieldReport.addData("line",threshold_frequency,threshold_up,"",Vector<Float>(),"median_deviation + variance");
-        fieldReport.addData("scatter",threshold_frequency,threshold_avg,"",Vector<Float>(),"median_deviation");
+        fieldReport.addData("line", threshold_frequency,threshold_dev,"",Vector<float>(),"rflag threshold");
+        fieldReport.addData("line",threshold_frequency,threshold_up,"",Vector<float>(),"median_deviation + variance");
+        fieldReport.addData("scatter",threshold_frequency,threshold_avg,"",Vector<float>(),"median_deviation");
         // fieldReport.addData("line", threshold_frequency,threshold_down,"",Vector<Float>(),"median_deviation - variance");
-        Vector<Float> const xData(spw_separator_frequency);
-        Vector<Float> const yData(spw_separator_central);
-        Vector<Float> const error(spw_separator_bar);
+        Vector<float> const xData(spw_separator_frequency);
+        Vector<float> const yData(spw_separator_central);
+        Vector<float> const error(spw_separator_bar);
         fieldReport.addData("scatter", xData, yData, "separator", error, "SPW separator");
 
         // Add bars to separate SPWs
@@ -738,17 +738,17 @@ FlagReport FlagAgentRFlag::getReportCore(	map< pair<Int,Int>,vector<Double> > &d
     return totalReport;
 }
 
-void FlagAgentRFlag::generateThresholds(map< pair<Int,Int>,vector<Double> > &data,
-					map< pair<Int,Int>,vector<Double> > &dataSquared,
-					map< pair<Int,Int>,vector<Double> > &counts,
-					map< pair<Int,Int>,Double > &threshold,
+void FlagAgentRFlag::generateThresholds(map< pair<int,int>,vector<double> > &data,
+					map< pair<int,int>,vector<double> > &dataSquared,
+					map< pair<int,int>,vector<double> > &counts,
+					map< pair<int,int>,double > &threshold,
 					std::string label)
 {
     // Set logger origin
     logger_p->origin(LogOrigin(agentName_p,__FUNCTION__,WHERE));
 
     // First of all determine each SPW frequency in order to produce ordered vectors
-    pair<Int,Int> current_field_spw;
+    pair<int,int> current_field_spw;
     for (auto field_spw_iter = data.begin(); field_spw_iter != data.end();
 	 ++field_spw_iter)
     {
@@ -773,44 +773,44 @@ void FlagAgentRFlag::generateThresholds(map< pair<Int,Int>,vector<Double> > &dat
     return;
 }
 
-void FlagAgentRFlag::computeAntennaPairFlagsCore(pair<Int,Int> spw_field,
-						 Double noise,
-						 Double scutoff,
-						 uInt timeStart,
-						 uInt timeStop,
-						 uInt centralTime,
+void FlagAgentRFlag::computeAntennaPairFlagsCore(pair<int,int> spw_field,
+						 double noise,
+						 double scutoff,
+						 unsigned int timeStart,
+						 unsigned int timeStop,
+						 unsigned int centralTime,
 						 VisMapper &visibilities,
 						 FlagMapper &flags)
 {
   // Get flag cube size
-  Int nPols,nChannels,nTimesteps;
+  int nPols,nChannels,nTimesteps;
   visibilities.shape(nPols, nChannels, nTimesteps);
 
   // Declare variables
   Complex visibility;
-  Double SumWeight = 0;
-  Double SumWeightReal = 0;
-  Double SumWeightImag = 0;
-  Double StdTotal = 0;
-  Double SumReal = 0;
-  Double SumRealSquare = 0;
-  Double AverageReal = 0;
-  Double StdReal = 0;
-  Double SumImag = 0;
-  Double SumImagSquare = 0;
-  Double AverageImag = 0;
-  Double StdImag = 0;
-  Double deviationReal = 0;
-  Double deviationImag = 0;
+  double SumWeight = 0;
+  double SumWeightReal = 0;
+  double SumWeightImag = 0;
+  double StdTotal = 0;
+  double SumReal = 0;
+  double SumRealSquare = 0;
+  double AverageReal = 0;
+  double StdReal = 0;
+  double SumImag = 0;
+  double SumImagSquare = 0;
+  double AverageImag = 0;
+  double StdImag = 0;
+  double deviationReal = 0;
+  double deviationImag = 0;
 
   // Time-Direction analysis: Fix channel/polarization and compute stats with all time-steps
   // NOTE: It is better to operate in channel/polarization sequence for data contiguity
   if ( (noise <= 0) or ((noise >= 0) and (doflag_p == true) and (prepass_p == false)) )
     {
-      for (uInt chan_j=0; chan_j<(uInt)nChannels; ++chan_j)
+      for (unsigned int chan_j=0; chan_j<(unsigned int)nChannels; ++chan_j)
 	{
 	  // Compute variance
-	  for (uInt pol_k=0;pol_k<(uInt)nPols; ++pol_k)
+	  for (unsigned int pol_k=0;pol_k<(unsigned int)nPols; ++pol_k)
 	    {
 	      SumWeight = 0;
 	      StdTotal = 0;
@@ -823,7 +823,7 @@ void FlagAgentRFlag::computeAntennaPairFlagsCore(pair<Int,Int> spw_field,
 	      AverageImag = 0;
 	      StdImag = 0;
 
-	      for (uInt timestep_i=timeStart; timestep_i<=(uInt) timeStop; ++timestep_i)
+	      for (unsigned int timestep_i=timeStart; timestep_i<=(unsigned int) timeStop; ++timestep_i)
 		{
 		  // Ignore data point if it is already flagged
 		  // NOTE: In our case visibilities come w/o weights, so we check vs flags instead
@@ -869,7 +869,7 @@ void FlagAgentRFlag::computeAntennaPairFlagsCore(pair<Int,Int> spw_field,
 
 		  if (noise >=0 and StdTotal > noise)
 		    {
-		      for (uInt timestep_i=timeStart; timestep_i<=timeStop; ++timestep_i)
+		      for (unsigned int timestep_i=timeStart; timestep_i<=timeStop; ++timestep_i)
 			{
 			  if (!flags.getModifiedFlags(pol_k,chan_j,timestep_i))
 			    {
@@ -886,9 +886,9 @@ void FlagAgentRFlag::computeAntennaPairFlagsCore(pair<Int,Int> spw_field,
   // Spectral analysis: Fix timestep/polarization and compute stats with all channels
   if ( (scutoff <= 0) or ((scutoff >= 0) and (doflag_p == true) and (prepass_p == false)) )
     {
-      for (uInt timestep_i=centralTime; timestep_i<=centralTime; ++timestep_i)
+      for (unsigned int timestep_i=centralTime; timestep_i<=centralTime; ++timestep_i)
 	{
-	  for (uInt pol_k=0; pol_k<(uInt) nPols; ++pol_k)
+	  for (unsigned int pol_k=0; pol_k<(unsigned int) nPols; ++pol_k)
 	    {
 
 	      (*this.*spectralAnalysis_p)(	timestep_i,
@@ -905,7 +905,7 @@ void FlagAgentRFlag::computeAntennaPairFlagsCore(pair<Int,Int> spw_field,
 
 	      if (scutoff <= 0)
 		{
-		  for (uInt chan_j=0; chan_j<(uInt) nChannels; ++chan_j)
+		  for (unsigned int chan_j=0; chan_j<(unsigned int) nChannels; ++chan_j)
 		    {
 		      // Ignore data point if it is already flagged
 		      // NOTE: In our case visibilities come w/o weights, so we check vs flags instead
@@ -939,7 +939,7 @@ void FlagAgentRFlag::computeAntennaPairFlagsCore(pair<Int,Int> spw_field,
 			(StdReal < spectralmin_p) or
 			(StdImag < spectralmin_p)		)
 		    {
-		      for (uInt chan_j=0; chan_j<(uInt) nChannels; ++chan_j)
+		      for (unsigned int chan_j=0; chan_j<(unsigned int) nChannels; ++chan_j)
 			{
 			  if (!flags.getModifiedFlags(pol_k,chan_j,timestep_i))
 			    {
@@ -951,7 +951,7 @@ void FlagAgentRFlag::computeAntennaPairFlagsCore(pair<Int,Int> spw_field,
 		  // Check each channel separately vs the scutoff level
 		  else
 		    {
-		      for (uInt chan_j=0; chan_j<(uInt) nChannels; ++chan_j)
+		      for (unsigned int chan_j=0; chan_j<(unsigned int) nChannels; ++chan_j)
 			{
 			  visibility = visibilities.correlationProduct(pol_k,chan_j,timestep_i);
 			  if (	(abs(visibility.real()-AverageReal)>scutoff) or
@@ -973,15 +973,15 @@ void FlagAgentRFlag::computeAntennaPairFlagsCore(pair<Int,Int> spw_field,
   return;
 }
 
-void FlagAgentRFlag::robustMean(	uInt timestep_i,
-									uInt pol_k,
-									uInt nChannels,
-									Double &AverageReal,
-									Double &AverageImag,
-									Double &StdReal,
-									Double &StdImag,
-									Double &SumWeightReal,
-									Double &SumWeightImag,
+void FlagAgentRFlag::robustMean(	unsigned int timestep_i,
+									unsigned int pol_k,
+									unsigned int nChannels,
+									double &AverageReal,
+									double &AverageImag,
+									double &StdReal,
+									double &StdImag,
+									double &SumWeightReal,
+									double &SumWeightImag,
 									VisMapper &visibilities,
 									FlagMapper &flags)
 {
@@ -997,12 +997,12 @@ void FlagAgentRFlag::robustMean(	uInt timestep_i,
 
 	// Temporal working variables
 	Complex visibility;
-	Double SumReal = 0;
-	Double SumRealSquare = 0;
-	Double SumImag = 0;
-	Double SumImagSquare = 0;
+	double SumReal = 0;
+	double SumRealSquare = 0;
+	double SumImag = 0;
+	double SumImagSquare = 0;
 
-	for (uInt robustIter=0; robustIter<nIterationsRobust_p; ++robustIter)
+	for (unsigned int robustIter=0; robustIter<nIterationsRobust_p; ++robustIter)
 	{
 		SumWeightReal = 0;
 		SumWeightImag = 0;
@@ -1011,7 +1011,7 @@ void FlagAgentRFlag::robustMean(	uInt timestep_i,
 		SumImag = 0;
 		SumImagSquare = 0;
 
-		for (uInt chan_j=0; chan_j<(uInt) nChannels; ++chan_j)
+		for (unsigned int chan_j=0; chan_j<(unsigned int) nChannels; ++chan_j)
 		{
 			// Ignore data point if it is already flagged or weight is <= 0
 			// NOTE: In our case visibilities come w/o weights, so we check only vs flags
@@ -1063,15 +1063,15 @@ void FlagAgentRFlag::robustMean(	uInt timestep_i,
 	return;
 }
 
-void FlagAgentRFlag::simpleMedian(	uInt timestep_i,
-									uInt pol_k,
-									uInt nChannels,
-									Double &AverageReal,
-									Double &AverageImag,
-									Double &StdReal,
-									Double &StdImag,
-									Double &SumWeightReal,
-									Double &SumWeightImag,
+void FlagAgentRFlag::simpleMedian(	unsigned int timestep_i,
+									unsigned int pol_k,
+									unsigned int nChannels,
+									double &AverageReal,
+									double &AverageImag,
+									double &StdReal,
+									double &StdImag,
+									double &SumWeightReal,
+									double &SumWeightImag,
 									VisMapper &visibilities,
 									FlagMapper &flags)
 {
@@ -1087,12 +1087,12 @@ void FlagAgentRFlag::simpleMedian(	uInt timestep_i,
 
 	// Temporal working variables
 	Complex visibility = Complex(0,0);
-	vector<Double> realVisForMedian;
-	vector<Double> imagVisForMedian;
+	vector<double> realVisForMedian;
+	vector<double> imagVisForMedian;
 //	Double realMedian = 0;
 //	Double imagMedian = 0;
 
-	for (uInt chan_j=0; chan_j<(uInt) nChannels; ++chan_j)
+	for (unsigned int chan_j=0; chan_j<(unsigned int) nChannels; ++chan_j)
 	{
 		// Ignore data point if it is already flagged or weight is <= 0
 		// NOTE: In our case visibilities come w/o weights, so we check only vs flags
@@ -1122,13 +1122,13 @@ void FlagAgentRFlag::simpleMedian(	uInt timestep_i,
 
 bool
 FlagAgentRFlag::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer, VisMapper &visibilities,
-                                        FlagMapper &flags,Int /*antenna1*/,Int /*antenna2*/,vector<uInt> &/*rows*/)
+                                        FlagMapper &flags,int /*antenna1*/,int /*antenna2*/,vector<unsigned int> &/*rows*/)
 {
 	// Set logger origin
 	logger_p->origin(LogOrigin(agentName_p,__FUNCTION__,WHERE));
 
 	// Get flag cube size
-	Int nPols,nChannels,nTimesteps;
+	int nPols,nChannels,nTimesteps;
 	visibilities.shape(nPols, nChannels, nTimesteps);
 
 	// Make field-spw pair
@@ -1137,10 +1137,10 @@ FlagAgentRFlag::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer, VisMapp
 	auto field_spw = std::make_pair(field,spw);
 
 	// Check if frequency array has to be initialized
-	Bool initFreq = false;
+	bool initFreq = false;
 
 	// Get noise and scutofff levels
-	Double noise = -1;
+	double noise = -1;
 	if ( (field_spw_noise_map_p.find(field_spw) != field_spw_noise_map_p.end()) and
 			field_spw_noise_map_p[field_spw] > 0)
 	{
@@ -1152,10 +1152,10 @@ FlagAgentRFlag::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer, VisMapp
 	}
 	else if (field_spw_noise_histogram_sum_p.find(field_spw) == field_spw_noise_histogram_sum_p.end())
 	{
-		field_spw_noise_histogram_sum_p[field_spw] = vector<Double>(nChannels,0);
-		field_spw_noise_histogram_counts_p[field_spw] = vector<Double>(nChannels,0);
-		field_spw_noise_histogram_sum_squares_p[field_spw] = vector<Double>(nChannels,0);
-		field_spw_frequency_p[field_spw] = vector<Double>(nChannels,0);
+		field_spw_noise_histogram_sum_p[field_spw] = vector<double>(nChannels,0);
+		field_spw_noise_histogram_counts_p[field_spw] = vector<double>(nChannels,0);
+		field_spw_noise_histogram_sum_squares_p[field_spw] = vector<double>(nChannels,0);
+		field_spw_frequency_p[field_spw] = vector<double>(nChannels,0);
 		if (doflag_p) prepass_p = true;
 		initFreq = true;
 	}
@@ -1163,7 +1163,7 @@ FlagAgentRFlag::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer, VisMapp
 	noise *= noiseScale_p;
 
 	// Get cutoff level
-	Double scutoff = -1;
+	double scutoff = -1;
 	if ((field_spw_scutoff_map_p.find(field_spw) != field_spw_scutoff_map_p.end()) and
 			(field_spw_scutoff_map_p[field_spw] > 0))
 	{
@@ -1175,13 +1175,13 @@ FlagAgentRFlag::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer, VisMapp
 	}
 	else if (field_spw_scutoff_histogram_sum_p.find(field_spw) == field_spw_scutoff_histogram_sum_p.end())
 	{
-		field_spw_scutoff_histogram_sum_p[field_spw] = vector<Double>(nChannels,0);
-		field_spw_scutoff_histogram_counts_p[field_spw] = vector<Double>(nChannels,0);
-		field_spw_scutoff_histogram_sum_squares_p[field_spw] = vector<Double>(nChannels,0);
+		field_spw_scutoff_histogram_sum_p[field_spw] = vector<double>(nChannels,0);
+		field_spw_scutoff_histogram_counts_p[field_spw] = vector<double>(nChannels,0);
+		field_spw_scutoff_histogram_sum_squares_p[field_spw] = vector<double>(nChannels,0);
 
 		if (field_spw_frequency_p.find(field_spw) == field_spw_frequency_p.end())
 		{
-			field_spw_frequency_p[field_spw] = vector<Double>(nChannels,0);
+			field_spw_frequency_p[field_spw] = vector<double>(nChannels,0);
 			initFreq = true;
 		}
 
@@ -1193,9 +1193,9 @@ FlagAgentRFlag::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer, VisMapp
 	// Initialize frequency array has to be initialized
 	if (initFreq)
 	{
-		Vector<Double> freqInHz = visBuffer.getFrequencies(0,MFrequency::TOPO);
+		Vector<double> freqInHz = visBuffer.getFrequencies(0,MFrequency::TOPO);
 		// jagonzal (CAS-4312): We have to take into account channel selection for the frequency mapping
-		for (uInt channel_idx=0; channel_idx < channelIndex_p.size(); ++channel_idx)
+		for (unsigned int channel_idx=0; channel_idx < channelIndex_p.size(); ++channel_idx)
 		{
 			field_spw_frequency_p[field_spw][channel_idx] = freqInHz[channelIndex_p[channel_idx]]/1E9;
 		}
@@ -1203,8 +1203,8 @@ FlagAgentRFlag::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer, VisMapp
 	}
 
 
-	uInt effectiveNTimeSteps;
-	if (nTimesteps > (Int) nTimeSteps_p)
+	unsigned int effectiveNTimeSteps;
+	if (nTimesteps > (int) nTimeSteps_p)
 	{
 		effectiveNTimeSteps = nTimeSteps_p;
 	}
@@ -1213,24 +1213,24 @@ FlagAgentRFlag::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer, VisMapp
 		effectiveNTimeSteps = nTimesteps;
 	}
 
-	uInt effectiveNTimeStepsDelta = (effectiveNTimeSteps - 1)/2;
+	unsigned int effectiveNTimeStepsDelta = (effectiveNTimeSteps - 1)/2;
 
 	// Beginning time range: Move only central point (only for spectral analysis)
 	// We set start/stop time with decreasing values to deactivate time analysis
-	for (uInt timestep_i=0; timestep_i<effectiveNTimeStepsDelta; ++timestep_i)
+	for (unsigned int timestep_i=0; timestep_i<effectiveNTimeStepsDelta; ++timestep_i)
 	{
 		// computeAntennaPairFlagsCore(field_spw,scutoff,0,effectiveNTimeSteps,timestep_i,visibilities,flags);
 		computeAntennaPairFlagsCore(field_spw,noise,scutoff,-1,-2,timestep_i,visibilities,flags);
 	}
 
-	for (uInt timestep_i=effectiveNTimeStepsDelta; timestep_i<nTimesteps-effectiveNTimeStepsDelta; ++timestep_i)
+	for (unsigned int timestep_i=effectiveNTimeStepsDelta; timestep_i<nTimesteps-effectiveNTimeStepsDelta; ++timestep_i)
 	{
 		computeAntennaPairFlagsCore(field_spw,noise,scutoff,timestep_i-effectiveNTimeStepsDelta,timestep_i+effectiveNTimeStepsDelta,timestep_i,visibilities,flags);
 	}
 
 	// End time range: Move only central point (only for spectral analysis)
 	// We set start/stop time with decreasing values to deactivate time analysis
-	for (uInt timestep_i=nTimesteps-effectiveNTimeStepsDelta; timestep_i<(uInt) nTimesteps; ++timestep_i)
+	for (unsigned int timestep_i=nTimesteps-effectiveNTimeStepsDelta; timestep_i<(unsigned int) nTimesteps; ++timestep_i)
 	{
 		// computeAntennaPairFlagsCore(field_spw,scutoff,nTimesteps-effectiveNTimeSteps,nTimesteps-1,timestep_i,visibilities,flags);
 		computeAntennaPairFlagsCore(field_spw,noise,scutoff,-1,-2,timestep_i,visibilities,flags);
@@ -1252,7 +1252,7 @@ FlagAgentRFlag::passIntermediate(const vi::VisBuffer2 &visBuffer)
 
 	if (field_spw_noise_map_p.find(field_spw) == field_spw_noise_map_p.end() && !noise_p)
 	{
-	  Double noise = computeThreshold(field_spw_noise_histogram_sum_p[field_spw],
+	  double noise = computeThreshold(field_spw_noise_histogram_sum_p[field_spw],
 					  field_spw_noise_histogram_sum_squares_p[field_spw],
 					  field_spw_noise_histogram_counts_p[field_spw]);
 
@@ -1262,7 +1262,7 @@ FlagAgentRFlag::passIntermediate(const vi::VisBuffer2 &visBuffer)
 
 	if (field_spw_scutoff_map_p.find(field_spw) == field_spw_scutoff_map_p.end() && !scutoff_p)
 	{
-	  Double scutoff = computeThreshold(field_spw_scutoff_histogram_sum_p[field_spw],
+	  double scutoff = computeThreshold(field_spw_scutoff_histogram_sum_p[field_spw],
 					    field_spw_scutoff_histogram_sum_squares_p[field_spw],
 					    field_spw_scutoff_histogram_counts_p[field_spw]);
 

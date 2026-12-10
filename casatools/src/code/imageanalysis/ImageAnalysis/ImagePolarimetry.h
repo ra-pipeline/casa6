@@ -114,7 +114,7 @@ public:
 
     // Constructor.  The input image must have a Stokes
     // axis with some subset of I,Q,U, and V
-    ImagePolarimetry (const casacore::ImageInterface<casacore::Float>& image);
+    ImagePolarimetry (const casacore::ImageInterface<float>& image);
 
     // Copy constructor (reference semantics)
     ImagePolarimetry(const ImagePolarimetry& other);
@@ -146,7 +146,7 @@ public:
     }
 
     // Is the construction image masked ?
-    casacore::Bool isMasked() const {
+    bool isMasked() const {
         return _image->isMasked();
     }
 
@@ -170,43 +170,43 @@ public:
     // I image.  This  is worked out by first clipping
     // outliers from the mean at the specified level.
     // <group>
-    casacore::ImageExpr<casacore::Float> stokesI() const;
-    casacore::Float sigmaStokesI (casacore::Float clip=10.0);
+    casacore::ImageExpr<float> stokesI() const;
+    float sigmaStokesI (float clip=10.0);
     // </group>
 
     // Get the casacore::Stokes Q image and the standard deviation
     // of the Q image.  This  is worked out by first clipping
     // outliers from the mean at the specified level.
     // <group>
-    casacore::ImageExpr<casacore::Float> stokesQ() const;
-    casacore::Float sigmaStokesQ (casacore::Float clip=10.0);
+    casacore::ImageExpr<float> stokesQ() const;
+    float sigmaStokesQ (float clip=10.0);
     // </group>
 
     // Get the casacore::Stokes U image and the standard deviation
     // of the U image.  This  is worked out by first clipping
     // outliers from the mean at the specified level.
     // <group>
-    casacore::ImageExpr<casacore::Float> stokesU() const;
-    casacore::Float sigmaStokesU (casacore::Float clip=10.0);
+    casacore::ImageExpr<float> stokesU() const;
+    float sigmaStokesU (float clip=10.0);
     // </group>
 
     // Get the casacore::Stokes V image and the standard deviation
     // of the V image.  This  is worked out by first clipping
     // outliers from the mean at the specified level.
     // <group>
-    casacore::ImageExpr<casacore::Float> stokesV() const;
-    casacore::Float sigmaStokesV (casacore::Float clip=10.0);
+    casacore::ImageExpr<float> stokesV() const;
+    float sigmaStokesV (float clip=10.0);
     // </group>
 
     // Get the specified casacore::Stokes image and the standard deviation
     // of the image.  This  is worked out by first clipping
     // outliers from the mean at the specified level.
     // <group>
-    casacore::ImageExpr<casacore::Float> stokes(
+    casacore::ImageExpr<float> stokes(
         ImagePolarimetry::StokesTypes index
     ) const;
-    casacore::Float sigmaStokes (
-        ImagePolarimetry::StokesTypes index, casacore::Float clip=10.0
+    float sigmaStokes (
+        ImagePolarimetry::StokesTypes index, float clip=10.0
     );
     // </group>
 
@@ -216,7 +216,7 @@ public:
     // is empty of sources (not always), then Q and U are generally less bright
     // than I.  So this function first tries V, then Q and U and lastly I to
     // give you its noise estimate
-    casacore::Float sigma(casacore::Float clip=10.0);
+    float sigma(float clip=10.0);
 
     // Get the linearly polarized intensity image and its
     // standard deviation.  If wish to debias the image, you
@@ -224,8 +224,8 @@ public:
     // deviation of the termal noise ) or if <src>sigma</src> is non-positive,
     // it will  be worked out for you with a clipped mean algorithm.
     // <group>
-    casacore::Float sigmaLinPolInt(
-        casacore::Float clip=10.0, casacore::Float sigma=-1.0
+    float sigmaLinPolInt(
+        float clip=10.0, float sigma=-1.0
     );
     // </group>
 
@@ -237,13 +237,13 @@ public:
     // non-positive, it will be worked out for you with a
     // clipped mean algorithm.
     // <group>
-    casacore::ImageExpr<casacore::Float> totPolInt(
-        casacore::Bool debias, casacore::Float clip=10.0,
-        casacore::Float sigma=-1.0
+    casacore::ImageExpr<float> totPolInt(
+        bool debias, float clip=10.0,
+        float sigma=-1.0
     );
 
-    casacore::Float sigmaTotPolInt(
-        casacore::Float clip=10.0, casacore::Float sigma=-1.0
+    float sigmaTotPolInt(
+        float clip=10.0, float sigma=-1.0
     );
     // </group>
 
@@ -253,13 +253,13 @@ public:
     // the termal noise.  If <src>sigma</src> is non-positive, it will be
     // worked out for you with a  clipped mean algorithm.
     // <group>
-    casacore::ImageExpr<casacore::Float> linPolPosAng(
-        casacore::Bool radians
+    casacore::ImageExpr<float> linPolPosAng(
+        bool radians
     ) const;
 
-    casacore::ImageExpr<casacore::Float> sigmaLinPolPosAng(
-        casacore::Bool radians, casacore::Float clip=10.0,
-        casacore::Float sigma=-1.0
+    casacore::ImageExpr<float> sigmaLinPolPosAng(
+        bool radians, float clip=10.0,
+        float sigma=-1.0
     );
     // </group>
 
@@ -269,13 +269,13 @@ public:
     // deviation of the termal noise) or if <src>sigma</src> is non-positive,
     // it will  be worked out for you with a clipped mean algorithm.
     // <group>
-    casacore::ImageExpr<casacore::Float> fracLinPol(
-        casacore::Bool debias, casacore::Float clip=10.0,
-        casacore::Float sigma=-1.0
+    casacore::ImageExpr<float> fracLinPol(
+        bool debias, float clip=10.0,
+        float sigma=-1.0
     );
 
-    casacore::ImageExpr<casacore::Float> sigmaFracLinPol(
-        casacore::Float clip=10.0, casacore::Float sigma=-1.0
+    casacore::ImageExpr<float> sigmaFracLinPol(
+        float clip=10.0, float sigma=-1.0
     );
     // </group>
 
@@ -284,12 +284,12 @@ public:
     // If <src>sigma</src> is non-positive,
     // it will  be worked out for you with a clipped mean algorithm.
     // <group>
-    casacore::ImageExpr<casacore::Float> fracTotPol(
-        casacore::Bool debias, casacore::Float clip=10.0,
-        casacore::Float sigma=-1.0
+    casacore::ImageExpr<float> fracTotPol(
+        bool debias, float clip=10.0,
+        float sigma=-1.0
     );
-    casacore::ImageExpr<casacore::Float> sigmaFracTotPol(
-        casacore::Float clip=10.0, casacore::Float sigma=-1.0
+    casacore::ImageExpr<float> sigmaFracTotPol(
+        float clip=10.0, float sigma=-1.0
     );
     // </group>
 
@@ -305,7 +305,7 @@ public:
     // has a mask, it should already have been initialized to true
     void fourierRotationMeasure(
         casacore::ImageInterface<casacore::Complex>& pol,
-        casacore::Bool zeroZeroLag
+        bool zeroZeroLag
     );
 
     // This function is used in concert with the rotationMeasure function.
@@ -320,9 +320,9 @@ public:
     // houses the frequency spectrum) and the stokesAxis that it
     // finds.
     casacore::IPosition rotationMeasureShape(
-        casacore::CoordinateSystem& cSys, casacore::Int& frequencyAxis,
-        casacore::Int& stokesAxis, casacore::LogIO& os,
-        casacore::Int spectralAxis=-1
+        casacore::CoordinateSystem& cSys, int& frequencyAxis,
+        int& stokesAxis, casacore::LogIO& os,
+        int spectralAxis=-1
     ) const;
 
     // This function is used in concert with the rotationMeasure function.
@@ -334,9 +334,9 @@ public:
     // it tries to find the SpectralCoordinate.  If there is none, it will
     // look for Tabular or Linear coordinates with a "FREQ" label.
     casacore::IPosition positionAngleShape(
-        casacore::CoordinateSystem& cSys, casacore::Int& frequencyAxis,
-        casacore::Int& stokesAxis, casacore::LogIO& os,
-        casacore::Int spectralAxis=-1
+        casacore::CoordinateSystem& cSys, int& frequencyAxis,
+        int& stokesAxis, casacore::LogIO& os,
+        int spectralAxis=-1
     ) const;
 
     // This function applies a traditional (i.e. non-Fourier) Rotation Measure
@@ -356,32 +356,32 @@ public:
     // be allowed.  The state of the plotter should be set by the caller
     // (e.g. character size, number of plots in x and y etc).
     void rotationMeasure(
-        casacore::ImageInterface<casacore::Float>*& rmPtr,
-        casacore::ImageInterface<casacore::Float>*& rmErrPtr,
-        casacore::ImageInterface<casacore::Float>*& pa0Ptr,
-        casacore::ImageInterface<casacore::Float>*& pa0ErrPtr,
-        casacore::ImageInterface<casacore::Float>*& nTurns,
-        casacore::ImageInterface<casacore::Float>*& rChiSqPtr,
-        casacore::Int spectralAxis,  casacore::Float rmMax,
-        casacore::Float maxPaErr=1.0e30, casacore::Float sigma=-1.0,
-        casacore::Float rmFg=0.0, casacore::Bool showProgress=false
+        casacore::ImageInterface<float>*& rmPtr,
+        casacore::ImageInterface<float>*& rmErrPtr,
+        casacore::ImageInterface<float>*& pa0Ptr,
+        casacore::ImageInterface<float>*& pa0ErrPtr,
+        casacore::ImageInterface<float>*& nTurns,
+        casacore::ImageInterface<float>*& rChiSqPtr,
+        int spectralAxis,  float rmMax,
+        float maxPaErr=1.0e30, float sigma=-1.0,
+        float rmFg=0.0, bool showProgress=false
     );
 
     // Depolarization ratio image and error.  Requires two images hence static
     // functions.
     // <group>
-    static casacore::ImageExpr<casacore::Float> depolarizationRatio(
-        const casacore::ImageInterface<casacore::Float>& im1,
-        const casacore::ImageInterface<casacore::Float>& im2,
-        casacore::Bool debias, casacore::Float clip=10.0,
-        casacore::Float sigma=-1.0
+    static casacore::ImageExpr<float> depolarizationRatio(
+        const casacore::ImageInterface<float>& im1,
+        const casacore::ImageInterface<float>& im2,
+        bool debias, float clip=10.0,
+        float sigma=-1.0
     );
 
-    static casacore::ImageExpr<casacore::Float> sigmaDepolarizationRatio(
-        const casacore::ImageInterface<casacore::Float>& im1,
-        const casacore::ImageInterface<casacore::Float>& im2,
-        casacore::Bool debias, casacore::Float clip=10.0,
-        casacore::Float sigma=-1.0
+    static casacore::ImageExpr<float> sigmaDepolarizationRatio(
+        const casacore::ImageInterface<float>& im1,
+        const casacore::ImageInterface<float>& im2,
+        bool debias, float clip=10.0,
+        float sigma=-1.0
     );
     // </group>
 
@@ -390,33 +390,33 @@ private:
 
     SPCIIF _image = nullptr;
     // const casacore::ImageInterface<casacore::Float>* _image;
-    casacore::LinearFitSVD<casacore::Float>* _fitter = nullptr;
-    casacore::Float _oldClip = 0.0;
+    casacore::LinearFitSVD<float>* _fitter = nullptr;
+    float _oldClip = 0.0;
 
 // These blocks are always size 4, with IQUV in slots 0,1,2,3
 // If your image is IV only, they still use slots 0 and 3
 
-   casacore::PtrBlock<casacore::ImageInterface<casacore::Float>*> _stokes {};
-   casacore::PtrBlock<casacore::LatticeStatistics<casacore::Float>*>
+   casacore::PtrBlock<casacore::ImageInterface<float>*> _stokes {};
+   casacore::PtrBlock<casacore::LatticeStatistics<float>*>
        _stokesStats {};
 
-   casacore::Matrix<casacore::Bool> _beamsEqMat {};
+   casacore::Matrix<bool> _beamsEqMat {};
 
 
    // Delete all private pointers
    void _cleanup();
 
    // For traiditional RM approach, give output a mask if possible
-   casacore::Bool _dealWithMask(
-       casacore::Lattice<casacore::Bool>*& pMask,
-       casacore::ImageInterface<casacore::Float>*& pIm, casacore::LogIO& os,
+   bool _dealWithMask(
+       casacore::Lattice<bool>*& pMask,
+       casacore::ImageInterface<float>*& pIm, casacore::LogIO& os,
        const casacore::String& type
    ) const;
 
    // Change the Stokes Coordinate for the given float image to be of the
    // specified Stokes type
    void _fiddleStokesCoordinate(
-       casacore::ImageInterface<casacore::Float>& ie,
+       casacore::ImageInterface<float>& ie,
        casacore::Stokes::StokesTypes type
    ) const;
 
@@ -434,26 +434,26 @@ private:
    // Change the time coordinate to be rotation measure
    void _fiddleTimeCoordinate(
        casacore::ImageInterface<casacore::Complex>& ie,
-       const casacore::Quantum<casacore::Double>& f, casacore::Int coord
+       const casacore::Quantum<double>& f, int coord
    ) const;
 
    // Find the central frequency from the given spectral coordinate
-   casacore::Quantum<casacore::Double> _findCentralFrequency(
-       const casacore::Coordinate& coord, casacore::Int shape
+   casacore::Quantum<double> _findCentralFrequency(
+       const casacore::Coordinate& coord, int shape
    ) const;
 
    // Fit the spectrum of position angles to find the
    // rotation measure via Leahy algorithm
-   casacore::Bool _findRotationMeasure(
-       casacore::Float& rmFitted, casacore::Float& rmErrFitted,
-       casacore::Float& pa0Fitted, casacore::Float& pa0ErrFitted,
-       casacore::Float& rChiSqFitted, casacore::Float& nTurns,
-       const casacore::Vector<casacore::uInt>& sortidx,
-       const casacore::Vector<casacore::Float>& wsq,
-       const casacore::Vector<casacore::Float>& pa,
-       const casacore::Array<casacore::Bool>& paMask,
-       const casacore::Array<casacore::Float>& paerr,
-       casacore::Float rmfg, casacore::Float rmmax, casacore::Float paErrMax,
+   bool _findRotationMeasure(
+       float& rmFitted, float& rmErrFitted,
+       float& pa0Fitted, float& pa0ErrFitted,
+       float& rChiSqFitted, float& nTurns,
+       const casacore::Vector<unsigned int>& sortidx,
+       const casacore::Vector<float>& wsq,
+       const casacore::Vector<float>& pa,
+       const casacore::Array<bool>& paMask,
+       const casacore::Array<float>& paerr,
+       float rmfg, float rmmax, float paErrMax,
        const casacore::String& posString
    );
 
@@ -461,15 +461,15 @@ private:
    void _findStokes();
 
    // Find the spectral coordinate.
-   casacore::Int _findSpectralCoordinate(
+   int _findSpectralCoordinate(
        const casacore::CoordinateSystem& cSys, casacore::LogIO& os,
-       casacore::Bool fail
+       bool fail
    ) const;
 
    // FInd frequency axis
    void _findFrequencyAxis(
-       casacore::Int& spectralCoord, casacore::Int& fAxis,
-       const casacore::CoordinateSystem& cSys, casacore::Int spectralAxis
+       int& spectralCoord, int& fAxis,
+       const casacore::CoordinateSystem& cSys, int spectralAxis
    ) const;
 
    // So we have Q and U ?  Excpetion if not
@@ -477,52 +477,52 @@ private:
 
    // Make a LEN for the give types of polarized intensity
    casacore::LatticeExprNode _makePolIntNode(
-       casacore::LogIO& os, casacore::Bool debias, casacore::Float clip,
-       casacore::Float sigma, casacore::Bool doLin, casacore::Bool doCirc
+       casacore::LogIO& os, bool debias, float clip,
+       float sigma, bool doLin, bool doCirc
    );
 
    // Make an IE for the specified Stokes
-   casacore::ImageExpr<casacore::Float> _makeStokesExpr(
-       casacore::ImageInterface<casacore::Float>* imPtr,
+   casacore::ImageExpr<float> _makeStokesExpr(
+       casacore::ImageInterface<float>* imPtr,
        casacore::Stokes::StokesTypes type, const casacore::String& name
    ) const;
 
    // Make a casacore::SubImage from the construction image for the specified
    // pixel along the specified pixel axis
-   casacore::ImageInterface<casacore::Float>* _makeSubImage(
+   casacore::ImageInterface<float>* _makeSubImage(
        casacore::IPosition& blc, casacore::IPosition& trc,
-       casacore::Int axis, casacore::Int pix
+       int axis, int pix
    ) const;
 
    // Least squares fit to find RM from position angles
-   casacore::Bool _rmLsqFit(
-       casacore::Vector<casacore::Float>& pars,
-       const casacore::Vector<casacore::Float>& wsq,
-       const casacore::Vector<casacore::Float> pa,
-       const casacore::Vector<casacore::Float>& paerr
+   bool _rmLsqFit(
+       casacore::Vector<float>& pars,
+       const casacore::Vector<float>& wsq,
+       const casacore::Vector<float> pa,
+       const casacore::Vector<float>& paerr
    ) const;
 
    // Fit the spectrum of position angles to find the rotation measure
    // via Leahy algorithm for primary (n>2) points
-   casacore::Bool _rmPrimaryFit(
-       casacore::Float& nTurns, casacore::Float& rmFitted,
-       casacore::Float& rmErrFitted, casacore::Float& pa0Fitted,
-       casacore::Float& pa0ErrFitted, casacore::Float& rChiSqFitted,
-       const casacore::Vector<casacore::Float>& wsq,
-       const casacore::Vector<casacore::Float>& pa,
-       const casacore::Vector<casacore::Float>& paerr,
-       casacore::Float rmmax, const casacore::String& posString
+   bool _rmPrimaryFit(
+       float& nTurns, float& rmFitted,
+       float& rmErrFitted, float& pa0Fitted,
+       float& pa0ErrFitted, float& rChiSqFitted,
+       const casacore::Vector<float>& wsq,
+       const casacore::Vector<float>& pa,
+       const casacore::Vector<float>& paerr,
+       float rmmax, const casacore::String& posString
    );
 
    // Fit the spectrum of position angles to find the rotation measure
    // via Leahy algorithm for supplementary (n==2) points
-   casacore::Bool _rmSupplementaryFit(
-       casacore::Float& nTurns, casacore::Float& rmFitted,
-       casacore::Float& rmErrFitted, casacore::Float& pa0Fitted,
-       casacore::Float& pa0ErrFitted, casacore::Float& rChiSqFitted,
-       const casacore::Vector<casacore::Float>& wsq,
-       const casacore::Vector<casacore::Float>& pa,
-       const casacore::Vector<casacore::Float>& paerr
+   bool _rmSupplementaryFit(
+       float& nTurns, float& rmFitted,
+       float& rmErrFitted, float& pa0Fitted,
+       float& pa0ErrFitted, float& rChiSqFitted,
+       const casacore::Vector<float>& wsq,
+       const casacore::Vector<float>& pa,
+       const casacore::Vector<float>& paerr
    );
 
    // Return I, Q, U or V for specified integer index (0-3)
@@ -537,32 +537,32 @@ private:
 
    // Find the standard deviation for the Stokes image
    // specified by the integer index
-   casacore::Float _sigma(
-       ImagePolarimetry::StokesTypes index, casacore::Float clip
+   float _sigma(
+       ImagePolarimetry::StokesTypes index, float clip
    );
 
    // Subtract profile mean from image
    void _subtractProfileMean(
-       casacore::ImageInterface<casacore::Float>& im, casacore::uInt axis
+       casacore::ImageInterface<float>& im, unsigned int axis
    ) const;
 
    void _createBeamsEqMat();
 
-   casacore::Bool _checkBeams(
+   bool _checkBeams(
        const std::vector<StokesTypes>& stokes,
-       casacore::Bool requireChannelEquality, casacore::Bool throws=true
+       bool requireChannelEquality, bool throws=true
    ) const;
 
-   casacore::Bool _checkIQUBeams(
-       casacore::Bool requireChannelEquality, casacore::Bool throws=true
+   bool _checkIQUBeams(
+       bool requireChannelEquality, bool throws=true
    ) const ;
 
-   casacore::Bool _checkIVBeams(
-       casacore::Bool requireChannelEquality, casacore::Bool throws=true
+   bool _checkIVBeams(
+       bool requireChannelEquality, bool throws=true
    ) const;
 
-   casacore::Bool _checkQUBeams(
-       casacore::Bool requireChannelEquality, casacore::Bool throws=true
+   bool _checkQUBeams(
+       bool requireChannelEquality, bool throws=true
    ) const;
 
    static void _checkBeams(
@@ -575,10 +575,10 @@ private:
    ) const;
 
    void _setInfo(
-       casacore::ImageInterface<casacore::Float>& im, StokesTypes stokes
+       casacore::ImageInterface<float>& im, StokesTypes stokes
    ) const;
 
-   void _setDoLinDoCirc(casacore::Bool& doLin, casacore::Bool& doCirc) const;
+   void _setDoLinDoCirc(bool& doLin, bool& doCirc) const;
 
 };
 

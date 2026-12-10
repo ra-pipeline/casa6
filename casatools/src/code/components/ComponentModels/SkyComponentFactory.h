@@ -63,13 +63,13 @@ public:
 	//
 	// <group>
 	static SkyComponent encodeSkyComponent(
-		casacore::LogIO& os, casacore::Double& facToJy,
+		casacore::LogIO& os, double& facToJy,
 		const casacore::CoordinateSystem& cSys,
 		const casacore::Unit& brightnessUnit,
 		ComponentType::Shape type,
-		const casacore::Vector<casacore::Double>& parameters,
+		const casacore::Vector<double>& parameters,
 		casacore::Stokes::StokesTypes stokes,
-		casacore::Bool xIsLong, const casacore::GaussianBeam& beam
+		bool xIsLong, const casacore::GaussianBeam& beam
 	);
 
 	// for some reason, this method was in ImageAnalysis but also belongs here.
@@ -85,12 +85,12 @@ public:
 	// but I needed to move this somewhere and can only tackle one issue
 	// at a time.
 	template <class T> static SkyComponent encodeSkyComponent(
-		casacore::LogIO& os, casacore::Double& fluxRatio,
+		casacore::LogIO& os, double& fluxRatio,
 		const casacore::ImageInterface<T>& im,
 		casa::ComponentType::Shape modelType,
-		const casacore::Vector<casacore::Double>& parameters,
+		const casacore::Vector<double>& parameters,
 		casacore::Stokes::StokesTypes stokes,
-		casacore::Bool xIsLong, casacore::Bool deconvolveIt,
+		bool xIsLong, bool deconvolveIt,
 		const casacore::GaussianBeam& beam
 	);
 
@@ -102,10 +102,10 @@ public:
 	);
 
 	// moved from ImageAnalysis. this needs to be moved to a more appropriate class at some point
-	static casacore::Vector<casacore::Double> decodeSkyComponent (
+	static casacore::Vector<double> decodeSkyComponent (
 		const SkyComponent& sky, const casacore::ImageInfo& ii,
 		const casacore::CoordinateSystem& cSys, const casacore::Unit& brightnessUnit,
-		casacore::Stokes::StokesTypes stokes, casacore::Bool xIsLong
+		casacore::Stokes::StokesTypes stokes, bool xIsLong
 	);
 	// </group>
 
@@ -122,10 +122,10 @@ public:
 	// Otherwise pa is in pixel coordinate system +x -> +y
 	// On output, pa (radians) is positive +x -> +y in pixel frame
 	static void worldWidthsToPixel(
-		casacore::Vector<casacore::Double>& dParameters,
-		const casacore::Vector<casacore::Quantum<casacore::Double> >& parameters,
+		casacore::Vector<double>& dParameters,
+		const casacore::Vector<casacore::Quantum<double> >& parameters,
 		const casacore::CoordinateSystem& cSys,
-		const casacore::IPosition& pixelAxes, casacore::Bool doRef=false
+		const casacore::IPosition& pixelAxes, bool doRef=false
 	);
 
 	// Convert 2d shape  from pixels (parameters=x,y, major axis,
@@ -138,12 +138,12 @@ public:
 	// On input pa is positive for +x -> +y in pixel frame
 	// On output pa is positive N->E
 	// Returns true if major/minor exchanged themselves on conversion to world.
-	static casacore::Bool pixelWidthsToWorld(
+	static bool pixelWidthsToWorld(
 		casacore::GaussianBeam& wParameters,
-		const casacore::Vector<casacore::Double>& pParameters,
+		const casacore::Vector<double>& pParameters,
 		const casacore::CoordinateSystem& cSys,
 		const casacore::IPosition& pixelAxes,
-		casacore::Bool doRef=false
+		bool doRef=false
 	);
 
 private:
@@ -153,25 +153,25 @@ private:
 	// On input pa is positive for +x -> +y in pixel frame
 	// On output pa is positive N->E
 	// Returns true if major/minor exchanged themselves on conversion to world.
-	static casacore::Bool _skyPixelWidthsToWorld(
+	static bool _skyPixelWidthsToWorld(
 		Angular2DGaussian& gauss2d,
 		const casacore::CoordinateSystem& cSys,
-		const casacore::Vector<casacore::Double>& pParameters,
-		const casacore::IPosition& pixelAxes, casacore::Bool doRef
+		const casacore::Vector<double>& pParameters,
+		const casacore::IPosition& pixelAxes, bool doRef
 	);
 
 	// Convert a length and position angle in world units (for a non-coupled
 	// coordinate) to pixels. The length is in some 2D plane in the
 	// casacore::CoordinateSystem specified  by pixelAxes.
-    static casacore::Double _worldWidthToPixel (
-    	casacore::Double positionAngle,
-    	const casacore::Quantum<casacore::Double>& length,
+    static double _worldWidthToPixel (
+    	double positionAngle,
+    	const casacore::Quantum<double>& length,
     	const casacore::CoordinateSystem& cSys,
     	const casacore::IPosition& pixelAxes
     );
 
-    static casacore::Quantum<casacore::Double> _pixelWidthToWorld (
-    	casacore::Double positionAngle, casacore::Double length,
+    static casacore::Quantum<double> _pixelWidthToWorld (
+    	double positionAngle, double length,
     	const casacore::CoordinateSystem& cSys,
     	const casacore::IPosition& pixelAxes
     );

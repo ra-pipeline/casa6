@@ -36,10 +36,10 @@ using namespace casacore;
 namespace casa { 
 
 SkyComponent SkyComponentFactory::encodeSkyComponent(
-    LogIO& logIO, Double& facToJy,
+    LogIO& logIO, double& facToJy,
     const CoordinateSystem& cSys, const Unit& brightnessUnit,
-    ComponentType::Shape type, const Vector<Double>& parameters,
-    Stokes::StokesTypes stokes, Bool xIsLong, const GaussianBeam& beam
+    ComponentType::Shape type, const Vector<double>& parameters,
+    Stokes::StokesTypes stokes, bool xIsLong, const GaussianBeam& beam
 ) {
     // Input:
     //   pars(0) = FLux     image units  (e.g. peak flux in Jy/beam)
@@ -53,14 +53,14 @@ SkyComponent SkyComponentFactory::encodeSkyComponent(
 
     // Account for the fact that 'x' could be longitude or latitude.  Urk.
 
-    Vector<Double> pars = parameters.copy();
+    Vector<double> pars = parameters.copy();
     if (!xIsLong) {
-        Double tmp = pars(0);
+        double tmp = pars(0);
 
         pars(0) = pars(1);
         pars(1) = tmp;
 
-        Double pa0 = pars(5);
+        double pa0 = pars(5);
         MVAngle pa(pa0 + M_PI_2);
         pa();                         // +/- pi
         pars(5) = pa.radian();
@@ -165,13 +165,13 @@ SkyComponent SkyComponentFactory::deconvolveSkyComponent(
 	return skyOut;
 }
 
-Vector<Double> SkyComponentFactory::decodeSkyComponent (
+Vector<double> SkyComponentFactory::decodeSkyComponent (
 	const SkyComponent& sky,
 	const ImageInfo& ii,
 	const CoordinateSystem& cSys,
 	const Unit& brightnessUnit,
 	Stokes::StokesTypes stokes,
-	Bool xIsLong
+	bool xIsLong
 ) {
 //
 // The decomposition of the SkyComponent gives things as longitide
@@ -191,14 +191,14 @@ Vector<Double> SkyComponentFactory::decodeSkyComponent (
 
 // pars(1,2) = longitude, latitude centre
 
-   Vector<Double> pars = sky.toPixel (brightnessUnit, beam, cSys, stokes).copy();
+   Vector<double> pars = sky.toPixel (brightnessUnit, beam, cSys, stokes).copy();
 
 // Now account for the fact that 'x' (horizontally displayed axis) could be
 // longitude or latitude.  Urk.
 
-   Double pa0 = pars(5);
+   double pa0 = pars(5);
    if (!xIsLong) {
-      Double tmp = pars(0);
+      double tmp = pars(0);
       pars(0) = pars(1);
       pars(1) = tmp;
 //
@@ -212,11 +212,11 @@ Vector<Double> SkyComponentFactory::decodeSkyComponent (
 }
 
 void SkyComponentFactory::worldWidthsToPixel(
-	Vector<Double>& dParameters,
-	const Vector<Quantum<Double> >& wParameters,
+	Vector<double>& dParameters,
+	const Vector<Quantum<double> >& wParameters,
 	const CoordinateSystem& cSys,
 	const IPosition& pixelAxes,
-	Bool doRef
+	bool doRef
 )
 //
 // world parameters: x, y, major, minor, pa
@@ -233,7 +233,7 @@ void SkyComponentFactory::worldWidthsToPixel(
     );
 
 	dParameters.resize(3);
-	Int c0, c1, axisInCoordinate0, axisInCoordinate1;
+	int c0, c1, axisInCoordinate0, axisInCoordinate1;
 	cSys.findPixelAxis(c0, axisInCoordinate0, pixelAxes(0));
 	cSys.findPixelAxis(c1, axisInCoordinate1, pixelAxes(1));
 
@@ -294,7 +294,7 @@ void SkyComponentFactory::worldWidthsToPixel(
 			Quantity tmpMaj(1.0, Unit("arcsec"));
 			GaussianShape gaussShape(world, tmpMaj, dParameters(1)/dParameters(0),
                                   wParameters(4));                              // pa is N->E
-			Vector<Double> pars = gaussShape.toPixel (dCoord);
+			Vector<double> pars = gaussShape.toPixel (dCoord);
 			dParameters(2) = pars(4);                                              // pa: +x -> +y
 		}
 		else {
@@ -334,7 +334,7 @@ void SkyComponentFactory::worldWidthsToPixel(
 			world = MDirection(wParameters(0), wParameters(1), dCoord.directionType());
 		}
 		GaussianShape gaussShape(world, wParameters(2), wParameters(3), wParameters(4));
-		Vector<Double> pars = gaussShape.toPixel (dCoord);
+		Vector<double> pars = gaussShape.toPixel (dCoord);
 		dParameters(0) = pars(2);
 		dParameters(1) = pars(3);
 		dParameters(2) = pars(4);      // radians; +x -> +y
@@ -356,15 +356,15 @@ void SkyComponentFactory::worldWidthsToPixel(
 
 	// Make sure major > minor
 
-	Double tmp = dParameters(0);
+	double tmp = dParameters(0);
 	dParameters(0) = max(tmp, dParameters(1));
 	dParameters(1) = min(tmp, dParameters(1));
 }
 
-Bool SkyComponentFactory::pixelWidthsToWorld(
+bool SkyComponentFactory::pixelWidthsToWorld(
 	GaussianBeam& wParameters,
-	const Vector<Double>& pParameters, const CoordinateSystem& cSys,
-	const IPosition& pixelAxes, Bool doRef
+	const Vector<double>& pParameters, const CoordinateSystem& cSys,
+	const IPosition& pixelAxes, bool doRef
 ) {
 	// pixel parameters: x, y, major, minor, pa (rad)
 	// world parameters: major, minor, pa
@@ -376,10 +376,10 @@ Bool SkyComponentFactory::pixelWidthsToWorld(
 		pParameters.nelements() != 5,
 		"The parameters vector must be of length 5"
 	);
-	Int c0, axis0, c1, axis1;
+	int c0, axis0, c1, axis1;
 	cSys.findPixelAxis(c0, axis0, pixelAxes(0));
 	cSys.findPixelAxis(c1, axis1, pixelAxes(1));
-	Bool flipped = false;
+	bool flipped = false;
 	if (
 		cSys.type(c1) == Coordinate::DIRECTION
 		&& cSys.type(c0) == Coordinate::DIRECTION
@@ -415,11 +415,11 @@ Bool SkyComponentFactory::pixelWidthsToWorld(
 }
 
 
-Bool SkyComponentFactory::_skyPixelWidthsToWorld (
+bool SkyComponentFactory::_skyPixelWidthsToWorld (
 	Angular2DGaussian& gauss2d,
 	const CoordinateSystem& cSys,
-	const Vector<Double>& pParameters,
-	const IPosition& pixelAxes, Bool doRef
+	const Vector<double>& pParameters,
+	const IPosition& pixelAxes, bool doRef
 )
 //
 // pixel parameters: x, y, major, minor, pa (rad)
@@ -428,7 +428,7 @@ Bool SkyComponentFactory::_skyPixelWidthsToWorld (
 {
 	// What coordinates are these axes ?
 
-	Int c0, c1, axisInCoordinate0, axisInCoordinate1;
+	int c0, c1, axisInCoordinate0, axisInCoordinate1;
 	cSys.findPixelAxis(c0, axisInCoordinate0, pixelAxes(0));
 	cSys.findPixelAxis(c1, axisInCoordinate1, pixelAxes(1));
 	// See what sort of coordinates we have. Make sure it is called
@@ -447,10 +447,10 @@ Bool SkyComponentFactory::_skyPixelWidthsToWorld (
 	);
 	// Is the 'x' (first axis) the Longitude or Latitude ?
 
-	Vector<Int> dirPixelAxes = cSys.pixelAxes(c0);
-	Bool xIsLong = dirPixelAxes(0)==pixelAxes(0) && dirPixelAxes(1)==pixelAxes(1);
-	uInt whereIsX = 0;
-	uInt whereIsY = 1;
+	Vector<int> dirPixelAxes = cSys.pixelAxes(c0);
+	bool xIsLong = dirPixelAxes(0)==pixelAxes(0) && dirPixelAxes(1)==pixelAxes(1);
+	unsigned int whereIsX = 0;
+	unsigned int whereIsY = 1;
 	if (!xIsLong) {
 		whereIsX = 1;
 		whereIsY = 0;
@@ -460,7 +460,7 @@ Bool SkyComponentFactory::_skyPixelWidthsToWorld (
 
 	const DirectionCoordinate& dCoord = cSys.directionCoordinate(c0);
 	GaussianShape gaussShape;
-	Vector<Double> cParameters(pParameters.copy());
+	Vector<double> cParameters(pParameters.copy());
 	if (doRef) {
 		cParameters(0) = dCoord.referencePixel()(whereIsX);     // x centre
 		cParameters(1) = dCoord.referencePixel()(whereIsY);     // y centre
@@ -474,7 +474,7 @@ Bool SkyComponentFactory::_skyPixelWidthsToWorld (
 			cParameters(1) = pParameters(0);
 		}
 	}
-	Bool flipped = gaussShape.fromPixel (cParameters, dCoord);
+	bool flipped = gaussShape.fromPixel (cParameters, dCoord);
 	gauss2d = Angular2DGaussian(
 			gaussShape.majorAxis(), gaussShape.minorAxis(),
 			gaussShape.positionAngle()
@@ -482,14 +482,14 @@ Bool SkyComponentFactory::_skyPixelWidthsToWorld (
 	return flipped;
 }
 
-Double SkyComponentFactory::_worldWidthToPixel (
-	Double positionAngle,
-	const Quantum<Double>& length,
+double SkyComponentFactory::_worldWidthToPixel (
+	double positionAngle,
+	const Quantum<double>& length,
 	const CoordinateSystem& cSys,
 	const IPosition& pixelAxes
 ) {
-	Int worldAxis0 = cSys.pixelAxisToWorldAxis(pixelAxes(0));
-	Int worldAxis1 = cSys.pixelAxisToWorldAxis(pixelAxes(1));
+	int worldAxis0 = cSys.pixelAxisToWorldAxis(pixelAxes(0));
+	int worldAxis1 = cSys.pixelAxisToWorldAxis(pixelAxes(1));
 
 	// Units of the axes must be consistent for now.
 	// I will be able to relax this criterion when I get the time
@@ -513,16 +513,16 @@ Double SkyComponentFactory::_worldWidthToPixel (
 		ThrowCc(oss.str());
 	}
 
-	Double w0 = cos(positionAngle) * length.getValue(unit);
-	Double w1 = sin(positionAngle) * length.getValue(unit);
+	double w0 = cos(positionAngle) * length.getValue(unit);
+	double w1 = sin(positionAngle) * length.getValue(unit);
 
 	// Find pixel coordinate of tip of axis  relative to reference pixel
 
-	Vector<Double> world = cSys.referenceValue().copy();
+	Vector<double> world = cSys.referenceValue().copy();
 	world(worldAxis0) += w0;
 	world(worldAxis1) += w1;
 
-	Vector<Double> pixel;
+	Vector<double> pixel;
 	ThrowIf(
 		! cSys.toPixel (pixel, world),
 		cSys.errorMessage()
@@ -531,14 +531,14 @@ Double SkyComponentFactory::_worldWidthToPixel (
 	return hypot(pixel(pixelAxes(0)), pixel(pixelAxes(1)));
 }
 
-Quantum<Double> SkyComponentFactory::_pixelWidthToWorld (
-	Double positionAngle, Double length,
+Quantum<double> SkyComponentFactory::_pixelWidthToWorld (
+	double positionAngle, double length,
 	const CoordinateSystem& cSys2,
 	const IPosition& pixelAxes
 ) {
 	CoordinateSystem cSys(cSys2);
-	Int worldAxis0 = cSys.pixelAxisToWorldAxis(pixelAxes(0));
-	Int worldAxis1 = cSys.pixelAxisToWorldAxis(pixelAxes(1));
+	int worldAxis0 = cSys.pixelAxisToWorldAxis(pixelAxes(0));
+	int worldAxis1 = cSys.pixelAxisToWorldAxis(pixelAxes(1));
 
 	// Units of the axes must be consistent for now.
 	// I will be able to relax this criterion when I get the time
@@ -559,22 +559,22 @@ Quantum<Double> SkyComponentFactory::_pixelWidthToWorld (
 		cSys.errorMessage()
     );
 
-	Double p0 = cos(positionAngle) * length;
-	Double p1 = sin(positionAngle) * length;
+	double p0 = cos(positionAngle) * length;
+	double p1 = sin(positionAngle) * length;
 
 	// Find world coordinate of tip of length relative to reference pixel
 
-	Vector<Double> pixel= cSys.referencePixel().copy();
+	Vector<double> pixel= cSys.referencePixel().copy();
 	pixel(pixelAxes(0)) += p0;
 	pixel(pixelAxes(1)) += p1;
 
-	Vector<Double> world;
+	Vector<double> world;
 	ThrowIf(
 		! cSys.toWorld(world, pixel),
 		cSys.errorMessage()
 	);
-	Double lengthInWorld = hypot(world(worldAxis0), world(worldAxis1));
-	return Quantum<Double>(lengthInWorld, Unit(units(worldAxis0)));
+	double lengthInWorld = hypot(world(worldAxis0), world(worldAxis1));
+	return Quantum<double>(lengthInWorld, Unit(units(worldAxis0)));
 }
 
 

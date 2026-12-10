@@ -120,7 +120,7 @@ protected:
 	casacore::String datacolumn_p;
 
 	// Tells if tool is already configured at least once
-	casacore::Bool isconfigured_p;
+	bool isconfigured_p;
 
 
 	// variables for initAgents

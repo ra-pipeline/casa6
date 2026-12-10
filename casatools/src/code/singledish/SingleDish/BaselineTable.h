@@ -63,107 +63,107 @@ public:
   void attachBaseColumns();
   void attachOptionalColumns();
 
-  casacore::uInt nrow() {return table_.nrow();}
+  unsigned int nrow() {return table_.nrow();}
 
-  casacore::uInt getScan(casacore::uInt irow) const {return scanCol_.get(irow);}
-  casacore::uInt getBeam(casacore::uInt irow) const {return beamCol_.get(irow);}
-  casacore::uInt getAntenna(casacore::uInt irow) const {return antCol_.get(irow);}
-  uint getSpw(casacore::uInt irow) const {return static_cast<uint>(ifCol_.get(irow));}
-  double getTime(casacore::uInt irow) const {return static_cast<double>(timeCol_.get(irow));}
+  unsigned int getScan(unsigned int irow) const {return scanCol_.get(irow);}
+  unsigned int getBeam(unsigned int irow) const {return beamCol_.get(irow);}
+  unsigned int getAntenna(unsigned int irow) const {return antCol_.get(irow);}
+  uint getSpw(unsigned int irow) const {return static_cast<uint>(ifCol_.get(irow));}
+  double getTime(unsigned int irow) const {return static_cast<double>(timeCol_.get(irow));}
 
-  bool getApply(casacore::uInt irow, casacore::uInt ipol) const;
-  std::vector<bool> getMask(casacore::uInt irow, casacore::uInt ipol);
-  uint getBaselineType(casacore::uInt irow, casacore::uInt ipol) const;
-  int getFPar(casacore::uInt irow, casacore::uInt ipol, casacore::uInt bltype) const;
-  std::vector<size_t> getFParSinusoid(casacore::uInt irow, casacore::uInt ipol) const;
+  bool getApply(unsigned int irow, unsigned int ipol) const;
+  std::vector<bool> getMask(unsigned int irow, unsigned int ipol);
+  uint getBaselineType(unsigned int irow, unsigned int ipol) const;
+  int getFPar(unsigned int irow, unsigned int ipol, unsigned int bltype) const;
+  std::vector<size_t> getFParSinusoid(unsigned int irow, unsigned int ipol) const;
 
-  void setdata(casacore::uInt irow, casacore::uInt scanno, casacore::uInt beamno, 
-	       casacore::uInt antno, casacore::uInt ifno, 
-               casacore::uInt freqid, casacore::Double time, 
-	       casacore::Array<casacore::Bool> apply,
-               casacore::Array<casacore::uInt> ftype, 
-	       casacore::Array<casacore::Int> fpar, 
-	       casacore::Array<casacore::Float> ffpar, 
-               casacore::Array<casacore::uInt> mask,
-	       casacore::Array<casacore::Float> res,
-               casacore::Array<casacore::Float> rms, 
-               casacore::uInt nchan, 
-	       casacore::Array<casacore::Float> cthres,
-               casacore::Array<casacore::uInt> citer, 
-	       casacore::Array<casacore::Bool> uself,
-	       casacore::Array<casacore::Float> lfthres, 
-	       casacore::Array<casacore::uInt> lfavg, 
-	       casacore::Array<casacore::uInt> lfedge);
-  void appenddata(casacore::uInt scanno, casacore::uInt beamno, 
-		  casacore::uInt antno, casacore::uInt ifno, 
-                  casacore::uInt freqid, casacore::Double time, 
-		  casacore::Array<casacore::Bool> apply,
-		  casacore::Array<casacore::uInt> ftype, 
-		  casacore::Array<casacore::Int> fpar, 
-		  casacore::Array<casacore::Float> ffpar, 
-		  casacore::Array<casacore::uInt> mask,
-		  casacore::Array<casacore::Float> res,
-		  casacore::Array<casacore::Float> rms, 
-		  casacore::uInt nchan, 
-		  casacore::Array<casacore::Float> cthres,
-		  casacore::Array<casacore::uInt> citer, 
-		  casacore::Array<casacore::Bool> uself,
-		  casacore::Array<casacore::Float> lfthres, 
-		  casacore::Array<casacore::uInt> lfavg, 
-		  casacore::Array<casacore::uInt> lfedge);
+  void setdata(unsigned int irow, unsigned int scanno, unsigned int beamno, 
+	       unsigned int antno, unsigned int ifno, 
+               unsigned int freqid, double time, 
+	       casacore::Array<bool> apply,
+               casacore::Array<unsigned int> ftype, 
+	       casacore::Array<int> fpar, 
+	       casacore::Array<float> ffpar, 
+               casacore::Array<unsigned int> mask,
+	       casacore::Array<float> res,
+               casacore::Array<float> rms, 
+               unsigned int nchan, 
+	       casacore::Array<float> cthres,
+               casacore::Array<unsigned int> citer, 
+	       casacore::Array<bool> uself,
+	       casacore::Array<float> lfthres, 
+	       casacore::Array<unsigned int> lfavg, 
+	       casacore::Array<unsigned int> lfedge);
+  void appenddata(unsigned int scanno, unsigned int beamno, 
+		  unsigned int antno, unsigned int ifno, 
+                  unsigned int freqid, double time, 
+		  casacore::Array<bool> apply,
+		  casacore::Array<unsigned int> ftype, 
+		  casacore::Array<int> fpar, 
+		  casacore::Array<float> ffpar, 
+		  casacore::Array<unsigned int> mask,
+		  casacore::Array<float> res,
+		  casacore::Array<float> rms, 
+		  unsigned int nchan, 
+		  casacore::Array<float> cthres,
+		  casacore::Array<unsigned int> citer, 
+		  casacore::Array<bool> uself,
+		  casacore::Array<float> lfthres, 
+		  casacore::Array<unsigned int> lfavg, 
+		  casacore::Array<unsigned int> lfedge);
   void appendbasedata(int scanno, int beamno, int antno, int ifno, 
-		      int freqid, casacore::Double time);
-  void setresult(casacore::uInt irow, 
-		 casacore::Vector<casacore::Float> res, 
-		 casacore::Array<casacore::Float> rms);
+		      int freqid, double time);
+  void setresult(unsigned int irow, 
+		 casacore::Vector<float> res, 
+		 casacore::Array<float> rms);
   void save(const std::string &filename);
-  casacore::uInt nchan(casacore::uInt ifno);
+  unsigned int nchan(unsigned int ifno);
 
-  casacore::Matrix<casacore::Bool> getApply() {return applyCol_.getColumn();}
+  casacore::Matrix<bool> getApply() {return applyCol_.getColumn();}
   void setApply(int irow, int ipol, bool apply);
-  casacore::Matrix<casacore::Int> getFuncParam() {return fparCol_.getColumn();}
-  casacore::Matrix<casacore::Int> getFuncParam(casacore::uInt irow) {return fparCol_.get(irow);}
-  casacore::Matrix<casacore::Float> getFuncFParam() {return ffparCol_.getColumn();}
-  casacore::Matrix<casacore::Float> getFuncFParam(casacore::uInt irow) {return ffparCol_.get(irow);}
-  casacore::Matrix<casacore::uInt> getMaskList() {return maskCol_.getColumn();}
-  casacore::Matrix<casacore::uInt> getMaskList(casacore::uInt irow) {return maskCol_.get(irow);}
-  casacore::Matrix<casacore::Float> getResult() {return resCol_.getColumn();}
-  casacore::Matrix<casacore::Float> getResult(casacore::uInt irow) {return resCol_.get(irow);}
-  casacore::Matrix<casacore::Float> getRms() {return rmsCol_.getColumn();}
-  casacore::Vector<casacore::uInt> getNChan() {return nchanCol_.getColumn();}
-  casacore::uInt getNChan(int irow);
-  casacore::Matrix<casacore::Float> getClipThreshold() {return cthresCol_.getColumn();}
-  casacore::Matrix<casacore::uInt> getClipIteration() {return citerCol_.getColumn();}
-  casacore::Matrix<casacore::Bool> getUseLineFinder() {return uselfCol_.getColumn();}
-  casacore::Matrix<casacore::Float> getLineFinderThreshold() {return lfthresCol_.getColumn();}
-  casacore::Matrix<casacore::uInt> getLineFinderChanAvg() {return lfavgCol_.getColumn();}
-  casacore::Matrix<casacore::uInt> getLineFinderEdge() {return lfedgeCol_.getColumn();}
+  casacore::Matrix<int> getFuncParam() {return fparCol_.getColumn();}
+  casacore::Matrix<int> getFuncParam(unsigned int irow) {return fparCol_.get(irow);}
+  casacore::Matrix<float> getFuncFParam() {return ffparCol_.getColumn();}
+  casacore::Matrix<float> getFuncFParam(unsigned int irow) {return ffparCol_.get(irow);}
+  casacore::Matrix<unsigned int> getMaskList() {return maskCol_.getColumn();}
+  casacore::Matrix<unsigned int> getMaskList(unsigned int irow) {return maskCol_.get(irow);}
+  casacore::Matrix<float> getResult() {return resCol_.getColumn();}
+  casacore::Matrix<float> getResult(unsigned int irow) {return resCol_.get(irow);}
+  casacore::Matrix<float> getRms() {return rmsCol_.getColumn();}
+  casacore::Vector<unsigned int> getNChan() {return nchanCol_.getColumn();}
+  unsigned int getNChan(int irow);
+  casacore::Matrix<float> getClipThreshold() {return cthresCol_.getColumn();}
+  casacore::Matrix<unsigned int> getClipIteration() {return citerCol_.getColumn();}
+  casacore::Matrix<bool> getUseLineFinder() {return uselfCol_.getColumn();}
+  casacore::Matrix<float> getLineFinderThreshold() {return lfthresCol_.getColumn();}
+  casacore::Matrix<unsigned int> getLineFinderChanAvg() {return lfavgCol_.getColumn();}
+  casacore::Matrix<unsigned int> getLineFinderEdge() {return lfedgeCol_.getColumn();}
 
 private:
-  void setbasedata(casacore::uInt irow, casacore::uInt scanno, casacore::uInt beamno, casacore::uInt antno, 
-		   casacore::uInt ifno, casacore::uInt freqid, casacore::Double time);
+  void setbasedata(unsigned int irow, unsigned int scanno, unsigned int beamno, unsigned int antno, 
+		   unsigned int ifno, unsigned int freqid, double time);
   casacore::Table table_, originaltable_;
-  casacore::ScalarColumn<casacore::uInt> scanCol_, beamCol_, antCol_, ifCol_, freqidCol_;
-  casacore::ScalarColumn<casacore::Double> timeCol_;
+  casacore::ScalarColumn<unsigned int> scanCol_, beamCol_, antCol_, ifCol_, freqidCol_;
+  casacore::ScalarColumn<double> timeCol_;
   casacore::MEpoch::ScalarColumn timeMeasCol_;
   static const casacore::String name_;
 
-  casacore::ArrayColumn<casacore::Bool> applyCol_;
-  casacore::ArrayColumn<casacore::uInt> ftypeCol_;
-  casacore::ArrayColumn<casacore::Int> fparCol_;
-  casacore::ArrayColumn<casacore::Float> ffparCol_;
-  casacore::ArrayColumn<casacore::uInt> maskCol_;
-  casacore::ArrayColumn<casacore::Float> resCol_;
-  casacore::ArrayColumn<casacore::Float> rmsCol_;
-  casacore::ScalarColumn<casacore::uInt> nchanCol_;
-  casacore::ArrayColumn<casacore::Float> cthresCol_;
-  casacore::ArrayColumn<casacore::uInt> citerCol_;
-  casacore::ArrayColumn<casacore::Bool> uselfCol_;
-  casacore::ArrayColumn<casacore::Float> lfthresCol_;
-  casacore::ArrayColumn<casacore::uInt> lfavgCol_;
-  casacore::ArrayColumn<casacore::uInt> lfedgeCol_;
+  casacore::ArrayColumn<bool> applyCol_;
+  casacore::ArrayColumn<unsigned int> ftypeCol_;
+  casacore::ArrayColumn<int> fparCol_;
+  casacore::ArrayColumn<float> ffparCol_;
+  casacore::ArrayColumn<unsigned int> maskCol_;
+  casacore::ArrayColumn<float> resCol_;
+  casacore::ArrayColumn<float> rmsCol_;
+  casacore::ScalarColumn<unsigned int> nchanCol_;
+  casacore::ArrayColumn<float> cthresCol_;
+  casacore::ArrayColumn<unsigned int> citerCol_;
+  casacore::ArrayColumn<bool> uselfCol_;
+  casacore::ArrayColumn<float> lfthresCol_;
+  casacore::ArrayColumn<unsigned int> lfavgCol_;
+  casacore::ArrayColumn<unsigned int> lfedgeCol_;
 
-  std::vector<bool> getMaskFromMaskList(casacore::uInt const nchan, casacore::Vector<casacore::uInt> const& masklist);
+  std::vector<bool> getMaskFromMaskList(unsigned int const nchan, casacore::Vector<unsigned int> const& masklist);
 };
 
 }

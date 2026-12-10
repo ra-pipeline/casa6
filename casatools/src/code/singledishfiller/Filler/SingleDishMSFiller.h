@@ -127,49 +127,49 @@ private:
   // @param[in] corr_type polarization type list
   // @param[in] num_pol number of polarization components
   // @return polarization id
-  inline casacore::Int updatePolarization(casacore::Vector<casacore::Int> const &corr_type,
-      casacore::Int const &num_pol);
+  inline int updatePolarization(casacore::Vector<int> const &corr_type,
+      int const &num_pol);
 
   // update DATA_DESCRIPTION table
   // @param[in] polarization_id polarization id
   // @param[in] spw_id spectral window id
   // @return data description id
-  inline casacore::Int updateDataDescription(casacore::Int const &polarization_id,
-      casacore::Int const &spw_id);
+  inline int updateDataDescription(int const &polarization_id,
+      int const &spw_id);
 
   // update STATE table
   // @param[in] subscan subscan number
   // @param[in] obs_mode observing mode string
   // @return state id
-  inline casacore::Int updateState(casacore::Int const &subscan, casacore::String const &obs_mode);
+  inline int updateState(int const &subscan, casacore::String const &obs_mode);
 
   // update FEED table
   // @param[in] feed_id feed ID
   // @param[in] spw_id spectral window ID
   // @param[in] pol_type polarization type
   // @return feed row number
-  inline casacore::Int updateFeed(casacore::Int const &feed_id, casacore::Int const &spw_id,
+  inline int updateFeed(int const &feed_id, int const &spw_id,
       casacore::String const &pol_type);
 
   // update POINTING table
   // @param[in] antenna_id antenna id
   // @param[in] time time stamp
   // @param[in] direction pointing direction
-  inline casacore::Int updatePointing(casacore::Int const &antenna_id, casacore::Int const &feed_id,
-      casacore::Double const &time, casacore::Double const &interval,
-      casacore::Matrix<casacore::Double> const &direction);
+  inline int updatePointing(int const &antenna_id, int const &feed_id,
+      double const &time, double const &interval,
+      casacore::Matrix<double> const &direction);
 
-  inline void updateWeather(casacore::Int const &antenna_id, casacore::Double const &time,
-      casacore::Double const &interval, sdfiller::MSDataRecord const &data_record);
+  inline void updateWeather(int const &antenna_id, double const &time,
+      double const &interval, sdfiller::MSDataRecord const &data_record);
 
-  inline void updateWeather(casacore::MSWeatherColumns &columns, casacore::uInt irow,
+  inline void updateWeather(casacore::MSWeatherColumns &columns, unsigned int irow,
       sdfiller::WeatherRecord const &record);
 
-  inline void updateSysCal(casacore::Int const &antenna_id, casacore::Int const &feed_id,
-      casacore::Int const &spw_id, casacore::Double const &time, casacore::Double const &interval,
+  inline void updateSysCal(int const &antenna_id, int const &feed_id,
+      int const &spw_id, double const &time, double const &interval,
       sdfiller::MSDataRecord const &data_record);
 
-  inline void updateSysCal(casacore::MSSysCalColumns &columns, casacore::uInt irow,
+  inline void updateSysCal(casacore::MSSysCalColumns &columns, unsigned int irow,
       sdfiller::SysCalRecord const &record);
 
   // update MAIN table
@@ -178,9 +178,9 @@ private:
   // @param[in] dataDescriptionId data description id
   // @param[in] stateId state id
   // @param[in] mainSpec main table row specification except id
-  inline void updateMain(casacore::Int const &antenna_id, casacore::Int field_id, casacore::Int feedId,
-      casacore::Int dataDescriptionId, casacore::Int stateId, casacore::Int const &scan_number,
-      casacore::Double const &time, sdfiller::MSDataRecord const &dataRecord);
+  inline void updateMain(int const &antenna_id, int field_id, int feedId,
+      int dataDescriptionId, int stateId, int const &scan_number,
+      double const &time, sdfiller::MSDataRecord const &dataRecord);
 
   std::unique_ptr<casacore::MeasurementSet> ms_;
   std::unique_ptr<casacore::MSMainColumns> ms_columns_;
@@ -196,17 +196,17 @@ private:
   casacore::String data_key_;
 
   // for POINTING table
-  casacore::Int reference_feed_;
-  std::map<casacore::Int, casacore::Vector<casacore::Double>> pointing_time_;
-  std::map<casacore::Int, casacore::Double> pointing_time_max_;
-  std::map<casacore::Int, casacore::Double> pointing_time_min_;
-  casacore::Vector<casacore::uInt> num_pointing_time_;
+  int reference_feed_;
+  std::map<int, casacore::Vector<double>> pointing_time_;
+  std::map<int, double> pointing_time_max_;
+  std::map<int, double> pointing_time_min_;
+  casacore::Vector<unsigned int> num_pointing_time_;
 
   // for SYSCAL table
   std::vector<sdfiller::SysCalTableRecord> syscal_list_;
 
   // for STATE table
-  std::vector<casacore::Int> subscan_list_;
+  std::vector<int> subscan_list_;
 
   // for FEED table
   std::vector<casacore::Vector<casacore::String> *> polarization_type_pool_;
@@ -218,7 +218,7 @@ private:
   sdfiller::MSDataRecord record_;
 
   // for parallel processing
-  casacore::Bool const parallel_;
+  bool const parallel_;
 }
 ;
 

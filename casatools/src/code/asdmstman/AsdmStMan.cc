@@ -27,6 +27,7 @@
 //#
 //# $Id: AsdmStMan.cc 21600 2012-07-16 09:59:20Z diepen $
 
+#include <cstdint>
 #include <asdmstman/AsdmStMan.h>
 #include <asdmstman/AsdmColumn.h>
 #include <casacore/tables/Tables/Table.h>
@@ -81,7 +82,7 @@ namespace casa {
 
   AsdmStMan::~AsdmStMan()
   {
-    for (uInt i=0; i<ncolumn(); i++) {
+    for (unsigned int i=0; i<ncolumn(); i++) {
       delete itsColumns[i];
     }
     closeBDF();
@@ -155,30 +156,30 @@ namespace casa {
     DataManager::registerCtor ("AsdmStMan", makeObject);
   }
 
-  Bool AsdmStMan::isRegular() const
+  bool AsdmStMan::isRegular() const
   {
     return false;
   }
-  Bool AsdmStMan::canAddRow() const
+  bool AsdmStMan::canAddRow() const
   {
     return true;
   }
-  Bool AsdmStMan::canRemoveRow() const
+  bool AsdmStMan::canRemoveRow() const
   {
     return false;
   }
-  Bool AsdmStMan::canAddColumn() const
+  bool AsdmStMan::canAddColumn() const
   {
     return true;
   }
-  Bool AsdmStMan::canRemoveColumn() const
+  bool AsdmStMan::canRemoveColumn() const
   {
     return true;
   }
 
-  void AsdmStMan::addRow (uInt)
+  void AsdmStMan::addRow (unsigned int)
   {}
-  void AsdmStMan::removeRow (uInt)
+  void AsdmStMan::removeRow (unsigned int)
   {
     throw DataManError ("AsdmStMan cannot remove rows");
   }
@@ -187,15 +188,15 @@ namespace casa {
   void AsdmStMan::removeColumn (DataManagerColumn*)
   {}
 
-  Bool AsdmStMan::flush (AipsIO&, Bool)
+  bool AsdmStMan::flush (AipsIO&, bool)
   {
     return false;
   }
 
-  void AsdmStMan::create (uInt)
+  void AsdmStMan::create (unsigned int)
   {}
 
-  void AsdmStMan::open (uInt, AipsIO&)
+  void AsdmStMan::open (unsigned int, AipsIO&)
   {
     // Read the index file.
     init();
@@ -203,12 +204,12 @@ namespace casa {
 
   void AsdmStMan::prepare()
   {
-    for (uInt i=0; i<ncolumn(); i++) {
+    for (unsigned int i=0; i<ncolumn(); i++) {
       itsColumns[i]->prepareCol();
     }
   }
 
-  void AsdmStMan::resync (uInt)
+  void AsdmStMan::resync (unsigned int)
   {}
 
   void AsdmStMan::reopenRW()
@@ -240,14 +241,14 @@ namespace casa {
       throw DataManError ("AsdmStMan can only handle up to version 1");
     }
     // Read the index info.
-    Bool asBigEndian;
+    bool asBigEndian;
     aio >> asBigEndian >> itsBDFNames;
     aio.get (itsIndex);
     aio.getend();
     itsDoSwap = (asBigEndian != HostInfo::bigEndian());
     // Fill the vector with rows from the index.
     itsIndexRows.resize (itsIndex.size());
-    for (uInt i=0; i<itsIndex.size(); ++i) {
+    for (unsigned int i=0; i<itsIndex.size(); ++i) {
       itsIndexRows[i] = itsIndex[i].row;
     }
     // Fill the specification record (only used for reporting purposes).
@@ -273,7 +274,7 @@ namespace casa {
 	   << "An error occured when accessing the ASDM referenced by this table:" << endl
 	   << x.what() << endl
 	   << "This means you will not be able to access the columns" << endl;
-	for(uInt i=0; i<itsColumns.size(); i++){
+	for(unsigned int i=0; i<itsColumns.size(); i++){
 	  os << itsColumns[i]->columnName() << endl;
 	}
 	os << "You may have (re)moved the ASDM from its import location." << endl
@@ -284,7 +285,7 @@ namespace casa {
 
   }
 
-  uInt AsdmStMan::searchIndex (Int64 rownr)
+  unsigned int AsdmStMan::searchIndex (std::int64_t rownr)
   {
     // Search index entry matching this rownr.
     // If not exactly found, it is previous one.
@@ -292,8 +293,8 @@ namespace casa {
     ///                                              itsIndexRows.end(),
     ///                                                  rownr);
     ///return low - itsIndexRows.begin();
-    Bool found;
-    uInt v = binarySearchBrackets (found, itsIndexRows, rownr,
+    bool found;
+    unsigned int v = binarySearchBrackets (found, itsIndexRows, rownr,
 				   itsIndexRows.size());
     if (!found){
       if(v>0){
@@ -307,7 +308,7 @@ namespace casa {
     return v;
   }
 
-  const AsdmIndex& AsdmStMan::findIndex (Int64 rownr)
+  const AsdmIndex& AsdmStMan::findIndex (std::int64_t rownr)
   {
     // Only get if not current.
     if (rownr < itsStartRow  ||  rownr >= itsEndRow) {
@@ -322,18 +323,18 @@ namespace casa {
     return itsIndex[itsIndexEntry];
   }
 
-  void CASA_ATTR_VECTORIZE AsdmStMan::getShort (const AsdmIndex& ix, Complex* buf, uInt bl, uInt spw)
+  void CASA_ATTR_VECTORIZE AsdmStMan::getShort (const AsdmIndex& ix, Complex* buf, unsigned int bl, unsigned int spw)
   {
     // Get pointer to the data in the block.
-    Short* data = (reinterpret_cast<Short*>(&itsData[0]));
+    short* data = (reinterpret_cast<short*>(&itsData[0]));
     data = data + 2 * ix.blockOffset + 2 * bl * ix.stepBl ;  // Michel Caillat - 21  Nov 2012
 
     //cout << "getShort works at this adress : " << (unsigned long long int) data << endl;
 
     if (itsDoSwap) {
-      Short real,imag;
-      for (uInt j=0; j<ix.nChan; ++j) {
-	for (uInt i=0; i<ix.nPol; ++i) {
+      short real,imag;
+      for (unsigned int j=0; j<ix.nChan; ++j) {
+	for (unsigned int i=0; i<ix.nPol; ++i) {
 	  CanonicalConversion::reverse2 (&real, data);
 	  CanonicalConversion::reverse2 (&imag, data+1);
 	  *buf++ = Complex(real/ix.scaleFactors[spw],
@@ -343,8 +344,8 @@ namespace casa {
       }
     } else {
       // GCC < 5 fails vectorizing Complex so use floats (same layout c++11 26.4)
-      Float * fbuf = reinterpret_cast<Float*>(buf);
-      for (uInt j=0; j<ix.nChan * ix.nPol; ++j) {
+      float * fbuf = reinterpret_cast<float*>(buf);
+      for (unsigned int j=0; j<ix.nChan * ix.nPol; ++j) {
 	  *fbuf++ = data[0]/ix.scaleFactors[spw];
 	  *fbuf++ = data[1]/ix.scaleFactors[spw];
 	  data += 2;
@@ -352,15 +353,15 @@ namespace casa {
     }
   }
 
-  void AsdmStMan::getInt (const AsdmIndex& ix, Complex* buf, uInt bl, uInt spw)
+  void AsdmStMan::getInt (const AsdmIndex& ix, Complex* buf, unsigned int bl, unsigned int spw)
   {
     // Get pointer to the data in the block.
-    Int* data = (reinterpret_cast<Int*>(&(itsData[0])));
+    int* data = (reinterpret_cast<int*>(&(itsData[0])));
     data = data + 2 * ix.blockOffset + 2 * bl * ix.stepBl;   // 21 Nov 2012 - Michel Caillat
     if (itsDoSwap) {
-      Int real,imag;
-      for (uInt j=0; j<ix.nChan; ++j) {
-	for (uInt i=0; i<ix.nPol; ++i) {
+      int real,imag;
+      for (unsigned int j=0; j<ix.nChan; ++j) {
+	for (unsigned int i=0; i<ix.nPol; ++i) {
 	  CanonicalConversion::reverse4 (&real, data);
 	  CanonicalConversion::reverse4 (&imag, data+1);
 	  *buf++ = Complex(real/ix.scaleFactors[spw],
@@ -369,8 +370,8 @@ namespace casa {
 	}
       }
     } else {
-      for (uInt j=0; j<ix.nChan; ++j) {
-	for (uInt i=0; i<ix.nPol; ++i) {
+      for (unsigned int j=0; j<ix.nChan; ++j) {
+	for (unsigned int i=0; i<ix.nPol; ++i) {
 	  *buf++ = Complex(data[0]/ix.scaleFactors[spw],
 			   data[1]/ix.scaleFactors[spw]);
 	  data += 2;
@@ -379,15 +380,15 @@ namespace casa {
     }
   }
 
-  void AsdmStMan::getFloat (const AsdmIndex& ix, Complex* buf, uInt bl, uInt spw)
+  void AsdmStMan::getFloat (const AsdmIndex& ix, Complex* buf, unsigned int bl, unsigned int spw)
   {
     // Get pointer to the data in the block.
-    Float* data = (reinterpret_cast<Float*>(&(itsData[0])));
+    float* data = (reinterpret_cast<float*>(&(itsData[0])));
     data = data + 2 * ix.blockOffset + 2 * bl * ix.stepBl;   // 21 Nov 2012 Michel Caillat
     if (itsDoSwap) {
-      Float real,imag;
-      for (uInt j=0; j<ix.nChan; ++j) {
-	for (uInt i=0; i<ix.nPol; ++i) {
+      float real,imag;
+      for (unsigned int j=0; j<ix.nChan; ++j) {
+	for (unsigned int i=0; i<ix.nPol; ++i) {
 	  CanonicalConversion::reverse4 (&real, data);
 	  CanonicalConversion::reverse4 (&imag, data+1);
 	  *buf++ = Complex(real/ix.scaleFactors[spw],
@@ -396,8 +397,8 @@ namespace casa {
 	}
       }
     } else {
-      for (uInt j=0; j<ix.nChan; ++j) {
-	for (uInt i=0; i<ix.nPol; ++i) {
+      for (unsigned int j=0; j<ix.nChan; ++j) {
+	for (unsigned int i=0; i<ix.nPol; ++i) {
 	  *buf++ = Complex(data[0]/ix.scaleFactors[spw],
 			   data[1]/ix.scaleFactors[spw]);
 	  data += 2;
@@ -406,10 +407,10 @@ namespace casa {
     }
   }
 
-  void AsdmStMan::getAuto (const AsdmIndex& ix, Complex* buf, uInt bl)
+  void AsdmStMan::getAuto (const AsdmIndex& ix, Complex* buf, unsigned int bl)
   {
     // Get pointer to the data in the block.
-    Float* data = (reinterpret_cast<Float*>(&(itsData[0])));
+    float* data = (reinterpret_cast<float*>(&(itsData[0])));
     data = data + ix.blockOffset + bl * ix.stepBl;   // 21 Nov 2012 . Michel Caillat
 
     // The autocorr can have 1, 2, 3 or 4 npol.
@@ -417,9 +418,9 @@ namespace casa {
     // 3 are all 4 pols with XY a complex number and YX=conj(XY).
     // 4 are all 4 pols with XX,YY real and XY,YX complex.
     if (itsDoSwap) {
-      Float valr, vali;
+      float valr, vali;
       if (ix.nPol == 3) {
-	for (uInt i=0; i<ix.nChan; ++i) {
+	for (unsigned int i=0; i<ix.nChan; ++i) {
 	  CanonicalConversion::reverse4 (&valr, data++);
 	  *buf++ = Complex(valr);          // XX
 	  CanonicalConversion::reverse4 (&valr, data++);
@@ -430,7 +431,7 @@ namespace casa {
 	  *buf++ = Complex(valr);          // YY
 	}
       } else if (ix.nPol == 4) {
-	for (uInt i=0; i<ix.nChan; ++i) {
+	for (unsigned int i=0; i<ix.nChan; ++i) {
 	  CanonicalConversion::reverse4 (&valr, data++);
 	  *buf++ = Complex(valr);          // XX
 	  CanonicalConversion::reverse4 (&valr, data++);
@@ -443,7 +444,7 @@ namespace casa {
 	  *buf++ = Complex(valr);          // YY
 	}
       } else {
-	for (uInt i=0; i<ix.nChan * ix.nPol; ++i) {
+	for (unsigned int i=0; i<ix.nChan * ix.nPol; ++i) {
 	  CanonicalConversion::reverse4 (&valr, data++);
 	  *buf++ = Complex(valr);
 	}
@@ -451,7 +452,7 @@ namespace casa {
     } else {
       // No byte swap needed.
       if (ix.nPol == 3) {
-	for (uInt i=0; i<ix.nChan; ++i) {
+	for (unsigned int i=0; i<ix.nChan; ++i) {
 	  *buf++ = Complex(data[0]);
 	  *buf++ = Complex(data[1], data[2]);
 	  *buf++ = Complex(data[1], -data[2]);
@@ -459,7 +460,7 @@ namespace casa {
 	  data += 4;
 	}
       } else if (ix.nPol == 4) {
-	for (uInt i=0; i<ix.nChan; ++i) {
+	for (unsigned int i=0; i<ix.nChan; ++i) {
 	  *buf++ = Complex(data[0]);
 	  *buf++ = Complex(data[1], data[2]);
 	  *buf++ = Complex(data[3], data[4]);
@@ -467,17 +468,17 @@ namespace casa {
 	  data += 6;
 	}
       } else {
-	for (uInt i=0; i<ix.nChan * ix.nPol; ++i) {
+	for (unsigned int i=0; i<ix.nChan * ix.nPol; ++i) {
 	  *buf++ = Complex(data[i]);
 	}
       }
     }
   }
 
-  void AsdmStMan::getAuto (const AsdmIndex& ix, Float* buf, uInt bl)
+  void AsdmStMan::getAuto (const AsdmIndex& ix, float* buf, unsigned int bl)
   {
     // Get pointer to the data in the block.
-    Float* data = (reinterpret_cast<Float*>(&(itsData[0])));
+    float* data = (reinterpret_cast<float*>(&(itsData[0])));
     data = data + ix.blockOffset + bl * ix.stepBl; 
 
     // This can only apply to the FLOAT_DATA column, and in that
@@ -489,24 +490,24 @@ namespace casa {
     }
 
     if (itsDoSwap) {
-      Float valr;
-      for (uInt i=0; i<ix.nChan * ix.nPol; ++i) {
+      float valr;
+      for (unsigned int i=0; i<ix.nChan * ix.nPol; ++i) {
 	CanonicalConversion::reverse4 (&valr, data++);
 	*buf++ = valr;
       }
     } else {
       // No byte swap needed.
-      for (uInt i=0; i<ix.nChan * ix.nPol; ++i) {
+      for (unsigned int i=0; i<ix.nChan * ix.nPol; ++i) {
 	*buf++ = data[i];
       }
     }
   }
 
-  IPosition AsdmStMan::getShape (uInt rownr)
+  IPosition AsdmStMan::getShape (unsigned int rownr)
   {
     // Here determine the shape from the rownr.
     /// For now fill in some shape.
-    uInt inx = searchIndex (rownr);
+    unsigned int inx = searchIndex (rownr);
     const AsdmIndex& ix = itsIndex[inx];
     if (ix.dataType == 10  &&  ix.nPol == 3) {
       // 3 autocorrs means 4 (YX = conj(XY));
@@ -515,7 +516,7 @@ namespace casa {
     return IPosition(2, ix.nPol, ix.nChan);
   }
 
-  void AsdmStMan::getData (uInt rownr, Complex* buf)
+  void AsdmStMan::getData (unsigned int rownr, Complex* buf)
   {
     const AsdmIndex& ix = findIndex (rownr);
   
@@ -525,7 +526,7 @@ namespace casa {
 	setTransposeBLNum(ix.nBl);
   
     // Open the BDF if needed.
-    if (Int(ix.fileNr) != itsOpenBDF) {
+    if (int(ix.fileNr) != itsOpenBDF) {
       closeBDF();
       itsFD  = FiledesIO::open (itsBDFNames[ix.fileNr].c_str(), false);
       itsBDF = new FiledesIO (itsFD, itsBDFNames[ix.fileNr]);
@@ -550,11 +551,11 @@ namespace casa {
     }
     // Determine the spw and baseline from the row.
     // The rows are stored in order of spw,baseline.
-    uInt spw = ix.iSpw ; // 19 Feb 2014 : Michel Caillat changed this assignement;
+    unsigned int spw = ix.iSpw ; // 19 Feb 2014 : Michel Caillat changed this assignement;
 
     //
     // Attention !!! If we are in front of Correlator data we must apply the transposition function
-    uInt bl;
+    unsigned int bl;
     //cerr << "shape0 "<< itsTransposeBLNum_v.size() << endl; 
     if (ix.dataType != 10 ) 
       bl = itsTransposeBLNum_v[rownr - ix.row];
@@ -579,7 +580,7 @@ namespace casa {
     }
   }
 
-  void AsdmStMan::getData (uInt rownr, Float* buf)
+  void AsdmStMan::getData (unsigned int rownr, float* buf)
   {
     const AsdmIndex& ix = findIndex (rownr);
 
@@ -589,7 +590,7 @@ namespace casa {
     }
   
     // Open the BDF if needed.
-    if (Int(ix.fileNr) != itsOpenBDF) {
+    if (int(ix.fileNr) != itsOpenBDF) {
       closeBDF();
       itsFD  = FiledesIO::open (itsBDFNames[ix.fileNr].c_str(), false);
       itsBDF = new FiledesIO (itsFD, itsBDFNames[ix.fileNr]);
@@ -616,7 +617,7 @@ namespace casa {
     // The rows are stored in order of spw,baseline.
     // getAuto appears to not depend on spw.  R.Garwood.
 
-    uInt bl = (rownr - ix.row);
+    unsigned int bl = (rownr - ix.row);
     getAuto (ix, buf, bl);
   }
 
@@ -626,7 +627,7 @@ namespace casa {
     return;
   }
 
-  Bool AsdmStMan::setBDFNames(Block<String>& bDFNames)
+  bool AsdmStMan::setBDFNames(Block<String>& bDFNames)
   {
     if(bDFNames.size() == itsBDFNames.size()){
       itsBDFNames = bDFNames;
@@ -647,28 +648,28 @@ namespace casa {
   
   }
 
-  void AsdmStMan::setTransposeBLNum(uInt nBl) {
+  void AsdmStMan::setTransposeBLNum(unsigned int nBl) {
     
     itsTransposeBLNum_v.clear();
 
     // Deduce the number of antennas from the number of baselines
-    uInt numAnt = (uInt) (floor((1 + sqrt(1 + 8*nBl)) / 2 + 0.5));
+    unsigned int numAnt = (unsigned int) (floor((1 + sqrt(1 + 8*nBl)) / 2 + 0.5));
 
     //cerr << "AsdmStMan::setTransposeBLNum, numAnt=" << numAnt << endl;
     
-    uInt blNum = 0;
-    map<uInt, map<uInt, uInt> > _mm;
-    for (uInt i2 = 1; i2 < numAnt; i2++) {
-      map<uInt, uInt> _m;
-      for (uInt i1 = 0; i1 < i2; i1++) {
+    unsigned int blNum = 0;
+    map<unsigned int, map<unsigned int, unsigned int> > _mm;
+    for (unsigned int i2 = 1; i2 < numAnt; i2++) {
+      map<unsigned int, unsigned int> _m;
+      for (unsigned int i1 = 0; i1 < i2; i1++) {
 	_m[i1] = blNum;
 	blNum++;
       }
       _mm[i2] = _m;
     }
 
-    for (uInt i1 = 0; i1 < numAnt; i1++)
-      for (uInt i2 = i1+1; i2 < numAnt; i2++)
+    for (unsigned int i1 = 0; i1 < numAnt; i1++)
+      for (unsigned int i2 = i1+1; i2 < numAnt; i2++)
 	itsTransposeBLNum_v.push_back(_mm[i2][i1]);
 
     itsNBl = nBl;

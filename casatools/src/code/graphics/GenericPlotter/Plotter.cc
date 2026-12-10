@@ -210,11 +210,11 @@ void Plotter::setCanvas(PlotCanvasPtr canvas) {
         setCanvasLayout(PlotCanvasLayoutPtr(new PlotLayoutSingle(canvas)));
 }
 
-void Plotter::setCommonAxisX(Bool commonAxis ){
+void Plotter::setCommonAxisX(bool commonAxis ){
 	commonAxisX = commonAxis;
 }
 
-void Plotter::setCommonAxisY(Bool commonAxis ){
+void Plotter::setCommonAxisY(bool commonAxis ){
 	commonAxisY = commonAxis;
 }
 

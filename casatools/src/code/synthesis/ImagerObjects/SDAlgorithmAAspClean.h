@@ -52,13 +52,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
 
     // Empty constructor
-    SDAlgorithmAAspClean(casacore::Float fusedThreshold = 0.0, bool isSingle = true, casacore::Int largestScale = -1, casacore::Int stoppointmode = -1);
+    SDAlgorithmAAspClean(float fusedThreshold = 0.0, bool isSingle = true, int largestScale = -1, int stoppointmode = -1);
     virtual  ~SDAlgorithmAAspClean();
 
   protected:
 
     // Local functions to be overloaded by various algorithm deconvolvers.
-    virtual void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
+    virtual void takeOneStep( float loopgain, int cycleNiter, float cycleThreshold, float &peakresidual, float &modelflux, int &iterdone );
     virtual void initializeDeconvolver();
     virtual void finalizeDeconvolver();
 
@@ -75,14 +75,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     */
     //casacore::SubImage<casacore::Float> itsResidual, itsPsf, itsModel, itsImage;
 
-    casacore::Array<casacore::Float> itsMatPsf, itsMatResidual, itsMatModel;
-    casacore::Array<casacore::Float> itsMatMask;  // Make an array if we eventually use multi-term masks...
+    casacore::Array<float> itsMatPsf, itsMatResidual, itsMatModel;
+    casacore::Array<float> itsMatMask;  // Make an array if we eventually use multi-term masks...
 
     AspMatrixCleaner itsCleaner;
-    std::vector<casacore::Float> itsScaleSizes;
-    casacore::Int itsStopPointMode;
-    casacore::Float itsFusedThreshold;
-    casacore::Int itsUserLargestScale;
+    std::vector<float> itsScaleSizes;
+    int itsStopPointMode;
+    float itsFusedThreshold;
+    int itsUserLargestScale;
 
     /*
     casacore::IPosition itsMaxPos;
@@ -90,8 +90,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Float itsModelFlux;
     */
     private:
-    casacore::Bool itsMCsetup; // if we should do setup or not   
-    casacore::Float itsPrevPsfWidth;
+    bool itsMCsetup; // if we should do setup or not   
+    float itsPrevPsfWidth;
     bool itsIsSingle;
 
   };

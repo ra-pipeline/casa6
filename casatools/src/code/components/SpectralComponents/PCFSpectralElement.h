@@ -80,46 +80,46 @@ public:
 //	PCFSpectralElement& operator=(const PCFSpectralElement &other);
 
 	// Get amplitude
-	casacore::Double getAmpl() const;
+	double getAmpl() const;
 	// Get center value
-	casacore::Double getCenter() const;
+	double getCenter() const;
 	// Get the width
 	// <group>
-	virtual casacore::Double getWidth() const;
+	virtual double getWidth() const;
 
-	virtual casacore::Double getFWHM() const = 0;
+	virtual double getFWHM() const = 0;
 
 	// get the integral from -inf to inf
-	virtual casacore::Double getIntegral() const = 0;
+	virtual double getIntegral() const = 0;
 	// </group>
 	// Get amplitude error estimate
-	casacore::Double getAmplErr() const;
+	double getAmplErr() const;
 	// Get center value error estimate
-	casacore::Double getCenterErr() const;
+	double getCenterErr() const;
 	// Get the width error estimate
 	// <group>
-	virtual casacore::Double getWidthErr() const;
-	virtual casacore::Double getFWHMErr() const = 0;
+	virtual double getWidthErr() const;
+	virtual double getFWHMErr() const = 0;
 
 
-	virtual casacore::Double getIntegralErr() const;
+	virtual double getIntegralErr() const;
 	// </group>
 	// Get error estimates of parameters
 
 
-	void set(const casacore::Vector<casacore::Double>& param);
+	void set(const casacore::Vector<double>& param);
 
-	void setAmpl(const casacore::Double ampl);
+	void setAmpl(const double ampl);
 
-	void setCenter(const casacore::Double center);
+	void setCenter(const double center);
 
-	virtual void setWidth(const casacore::Double width);
+	virtual void setWidth(const double width);
 
 
-	void fixAmpl(const casacore::Bool fix=true);
-	void fixCenter(const casacore::Bool fix=true);
-	void fixWidth(const casacore::Bool fix=true);
-	void fixFWHM(const casacore::Bool fix=true) { fixWidth(fix); }
+	void fixAmpl(const bool fix=true);
+	void fixCenter(const bool fix=true);
+	void fixWidth(const bool fix=true);
+	void fixFWHM(const bool fix=true) { fixWidth(fix); }
 
 	// fix parameters via encoded string. If s contains a, fix amplitude. If s contains f, fix width.
 	// If s contains c, fix center.
@@ -127,11 +127,11 @@ public:
 	// </group>
 
 
-	casacore::Bool fixedAmpl() const;
-	casacore::Bool fixedCenter() const;
-	casacore::Bool fixedWidth() const;
+	bool fixedAmpl() const;
+	bool fixedCenter() const;
+	bool fixedWidth() const;
 
-	casacore::Bool fixedFWHM() const { return fixedWidth(); }
+	bool fixedFWHM() const { return fixedWidth(); }
 
 protected:
 	PCFSpectralElement(
@@ -140,12 +140,12 @@ protected:
 
 	// param should have three elements: amplitude, center, and width
 	PCFSpectralElement(
-		SpectralElement::Types type, const casacore::Vector<casacore::Double>& param
+		SpectralElement::Types type, const casacore::Vector<double>& param
 	);
 
 	PCFSpectralElement(
-		SpectralElement::Types type, casacore::Double amp,
-		casacore::Double center, casacore::Double width
+		SpectralElement::Types type, double amp,
+		double center, double width
 	);
 
 	PCFSpectralElement(const PCFSpectralElement& other);

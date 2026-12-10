@@ -92,10 +92,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
   }
   
-  Int SynthesisUtilMethods::validate(const VisBuffer& vb)
+  int SynthesisUtilMethods::validate(const VisBuffer& vb)
   {
-    Int N=vb.nRow(),M=-1;
-    for(Int i=0;i<N;i++)
+    int N=vb.nRow(),M=-1;
+    for(int i=0;i<N;i++)
       {
 	if ((!vb.flagRow()(i)) && (vb.antenna1()(i) != vb.antenna2()(i)))
 	  {M++;break;}
@@ -103,10 +103,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return M;
   }
 
-  Int SynthesisUtilMethods::validate(const vi::VisBuffer2& vb)
+  int SynthesisUtilMethods::validate(const vi::VisBuffer2& vb)
   {
-    Int N=vb.nRows(),M=-1;
-    for(Int i=0;i<N;i++)
+    int N=vb.nRows(),M=-1;
+    for(int i=0;i<N;i++)
       {
 	if ((!vb.flagRow()(i)) && (vb.antenna1()(i) != vb.antenna2()(i)))
 	  {M++;break;}
@@ -116,15 +116,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // Get the next largest even composite of 2,3,5.
   // This is to ensure a 'good' image size for FFTW.
   // Translated from gcwrap/scripts/cleanhelper.py : getOptimumSize
-  Int SynthesisUtilMethods::getOptimumSize(const Int npix)
+  int SynthesisUtilMethods::getOptimumSize(const int npix)
   {
-    Int n=npix;
+    int n=npix;
 
     if( n%2 !=0 ){ n+= 1; }
 
-    Vector<uInt> fac = primeFactors(n, false);
-    Int val, newlarge;
-    for( uInt k=0; k< fac.nelements(); k++ )
+    Vector<unsigned int> fac = primeFactors(n, false);
+    int val, newlarge;
+    for( unsigned int k=0; k< fac.nelements(); k++ )
       {
 	if( fac[k]>5 )
 	  {
@@ -134,7 +134,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
       }
     newlarge=product(fac);
-    for( Int k=n; k<newlarge; k+=2 )
+    for( int k=n; k<newlarge; k+=2 )
       {
 	if( max( primeFactors(k) ) < 6 ) {return k;}
       }
@@ -142,19 +142,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   // Return the prime factors of the given number
-  Vector<uInt> SynthesisUtilMethods::primeFactors(uInt n, Bool /*douniq*/)
+  Vector<unsigned int> SynthesisUtilMethods::primeFactors(unsigned int n, bool /*douniq*/)
   {
-    Vector<uInt> factors;
+    Vector<unsigned int> factors;
     
-    Int lastresult = n;
-    Int sqlast = int(sqrt(n))+1;
+    int lastresult = n;
+    int sqlast = int(sqrt(n))+1;
    
     if(n==1){ factors.resize(1);factors[0]=1;return factors;}
-    Int c=2;
+    int c=2;
     while(1)
       {
 	if( lastresult == 1 || c > sqlast ) { break; }
-	sqlast = (Int)(sqrt(lastresult))+1;
+	sqlast = (int)(sqrt(lastresult))+1;
 	while(1)
 	  {
 	    if( c>sqlast){ c=lastresult; break; }
@@ -186,7 +186,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  Bool SynthesisUtilMethods::fitPsfBeam(const String& imagename, const Int nterms, const Float psfcutoff)
+  bool SynthesisUtilMethods::fitPsfBeam(const String& imagename, const int nterms, const float psfcutoff)
   {
     LogIO os(LogOrigin("SynthesisUtilMethods", "fitPsfBeam"));
 
@@ -201,7 +201,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // on nterms>1 to detect a multi-term store. Probe for the .psf.tt0 on disk
     // instead (the psf must exist to fit its beam). CAS-14825; temporary until an
     // nterms=1 run defaults to hogbom.
-    Bool isMultiTerm = nterms>1 || File(imagename + ".psf.tt0").exists();
+    bool isMultiTerm = nterms>1 || File(imagename + ".psf.tt0").exists();
     if( isMultiTerm )
       { imstore = std::shared_ptr<SIImageStore>(new SIImageStoreMultiTerm( imagename, (nterms>1 ? nterms : 1), true, true ));   }
     else
@@ -224,7 +224,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // Evaluate a polynomial from Taylor coefficients and expand to a Cube.
   // Since this funcion is primarily for use with mtmfs_via_cube, this step applies only to 
   // the multiterm.model.ttx images and the cube.model image cube.  
-  Bool SynthesisUtilMethods::taylorCoeffsToCube(const String& cubename,const String& mtname,  const Int nterms, const String& reffreq)
+  bool SynthesisUtilMethods::taylorCoeffsToCube(const String& cubename,const String& mtname,  const int nterms, const String& reffreq)
   {
     LogIO os(LogOrigin("SynthesisUtilMethods", "taylorCoeffsToCube"));
 
@@ -238,7 +238,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Check that .model exists. 
     try{
       cube_imstore->model();
-      for(Int i=0;i<nterms;i++)
+      for(int i=0;i<nterms;i++)
 	mt_imstore->model(i);
 	}
     catch(AipsError &x)
@@ -256,25 +256,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Read reference frequency
     Quantity reffreq_qa;
     Quantity::read( reffreq_qa, reffreq );
-    Double refval = reffreq_qa.getValue("Hz");
+    double refval = reffreq_qa.getValue("Hz");
     
     //cout << "ref freq : " << refval << endl;
 
     //Get the frequency list for the cube
     CoordinateSystem csys ( cube_imstore->getCSys() );
-    Vector<Double> freqlist( cube_shp[3] );
+    Vector<double> freqlist( cube_shp[3] );
 
-    for(uInt i=0; i<csys.nCoordinates(); i++)
+    for(unsigned int i=0; i<csys.nCoordinates(); i++)
     {
       if( csys.type(i) == Coordinate::SPECTRAL )
 	{
 	  SpectralCoordinate speccoord(csys.spectralCoordinate(i));
 
-	  for(Int ch=0;ch<cube_shp[3];ch++)
+	  for(int ch=0;ch<cube_shp[3];ch++)
 	    {
-	      Double freq;
-	      Bool ret = speccoord.toWorld( freq, ch );
-	      if(ret==False) throw(AipsError("Cannot read channel frequency"));
+	      double freq;
+	      bool ret = speccoord.toWorld( freq, ch );
+	      if(ret==false) throw(AipsError("Cannot read channel frequency"));
 	      freqlist[ch] = freq;
 	      
 	      //cout << "freq " << ch << "  is " << freq << endl;
@@ -288,10 +288,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //cube_imstore->model()->set(0.0);
 
     //For each pol, do the Taylor-to-Cube calculation.    
-    for(Int pol=0; pol<cube_shp[2]; pol++)
+    for(int pol=0; pol<cube_shp[2]; pol++)
       {
-	Vector< std::shared_ptr <ImageInterface<Float> > > mt_subims(nterms);
-	for(Int i=0;i<nterms;i++)
+	Vector< std::shared_ptr <ImageInterface<float> > > mt_subims(nterms);
+	for(int i=0;i<nterms;i++)
 	  {
 	    mt_subims[i] = mt_imstore->makeSubImage(0,1, 
 								       0, cube_shp[3],
@@ -299,20 +299,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 								       *mt_imstore->model(i) );
 	  }
 
-	for(Int chan=0; chan<cube_shp[3]; chan++)
+	for(int chan=0; chan<cube_shp[3]; chan++)
 	  {
-	    std::shared_ptr<ImageInterface<Float> > cube_subim(cube_imstore->makeSubImage(0,1,
+	    std::shared_ptr<ImageInterface<float> > cube_subim(cube_imstore->makeSubImage(0,1,
 								       chan, cube_shp[3],
 								       pol, cube_shp[2], 
 								       *cube_imstore->model() ));
 	
-	    Double wt = (freqlist[chan] - refval) / refval;
+	    double wt = (freqlist[chan] - refval) / refval;
 
 	    cube_subim->set(0.0);
-	    for(Int tt=0;tt<nterms;tt++)
+	    for(int tt=0;tt<nterms;tt++)
 	      {
-		Double fac = pow(wt,tt);
-		LatticeExpr<Float> oneterm = LatticeExpr<Float>( *cube_subim + (fac) * (*mt_subims[tt])) ;
+		double fac = pow(wt,tt);
+		LatticeExpr<float> oneterm = LatticeExpr<float>( *cube_subim + (fac) * (*mt_subims[tt])) ;
 		cube_subim->copyData(oneterm);
 	      }
 	    
@@ -320,7 +320,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }//for chan
       }// for pol
 
-    return True;
+    return true;
 
   }//end of func
 
@@ -332,7 +332,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // imtype=1 : residual with nterms terms
   // imtype=2 : pb with 1 term
   // imtype=3 : sumwt with 2nterms-1 terms
-  Bool SynthesisUtilMethods::cubeToTaylorSum(const String& cubename,const String& mtname,  const Int nterms, const String& reffreq, const Int imtype, const Float pblimit)
+  bool SynthesisUtilMethods::cubeToTaylorSum(const String& cubename,const String& mtname,  const int nterms, const String& reffreq, const int imtype, const float pblimit)
   {
     LogIO os(LogOrigin("SynthesisUtilMethods", "cubeToTaylorSum"));
 
@@ -350,7 +350,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     mt_imstore = std::shared_ptr<SIImageStoreMultiTerm>(new SIImageStoreMultiTerm( mtname, nterms, true, true ));
     //For psf   avg pb has to be done already
     // doing residual too for sensitivity  this is independent of beam spectral index removal
-    Float maxPB=1.0;
+    float maxPB=1.0;
     if(imtype < 2){
       LatticeExprNode elnod( max( *(mt_imstore->pb(0)) ) );
       maxPB=elnod.getFloat();
@@ -362,11 +362,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     //    cerr << "imtype " << imtype << " MAX PB " << maxPB << endl;
     // If dopsf=True, calculate 2n-1 terms.
-    Int out_nterms=nterms; // for residual
+    int out_nterms=nterms; // for residual
     if(imtype==0 || imtype==3){out_nterms=2 * nterms - 1;} // the psfs fill the upper triangle of the Hessian with 2 nterms-1 elements. Also sumwt.
     if(imtype==2){out_nterms=1;} // For the PB, for mtmfs_via_cube, we need only tt0.  Later, if we need all terms to calculate PB alpha, then change this to nterms, and add the invHesian math (elsewhere) to later convert the RHS vector into the coefficients. 
 
-    std::shared_ptr <ImageInterface<Float> > use_cube, use_mt;
+    std::shared_ptr <ImageInterface<float> > use_cube, use_mt;
     // If dopsf=True, check that .psf cube and mt's exist.  If dopsf=False, check residual images. 
     try{
       switch(imtype)
@@ -377,7 +377,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	case 3: use_cube=cube_imstore->sumwt();break;
 	}
       cube_imstore->sumwt();
-      for(Int i=0;i<out_nterms;i++)
+      for(int i=0;i<out_nterms;i++)
 	{
 	  switch(imtype)
 	    {
@@ -403,25 +403,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Read reference frequency
     Quantity reffreq_qa;
     Quantity::read( reffreq_qa, reffreq );
-    Double refval = reffreq_qa.getValue("Hz");
+    double refval = reffreq_qa.getValue("Hz");
     
     //cout << "ref freq : " << refval << endl;
 
     //Get the frequency list for the cube
     CoordinateSystem csys ( cube_imstore->getCSys() );
-    Vector<Double> freqlist( cube_shp[3] );
+    Vector<double> freqlist( cube_shp[3] );
 
-    for(uInt i=0; i<csys.nCoordinates(); i++)
+    for(unsigned int i=0; i<csys.nCoordinates(); i++)
     {
       if( csys.type(i) == Coordinate::SPECTRAL )
 	{
 	  SpectralCoordinate speccoord(csys.spectralCoordinate(i));
 
-	  for(Int ch=0;ch<cube_shp[3];ch++)
+	  for(int ch=0;ch<cube_shp[3];ch++)
 	    {
-	      Double freq;
-	      Bool ret = speccoord.toWorld( freq, ch );
-	      if(ret==False) throw(AipsError("Cannot read channel frequency"));
+	      double freq;
+	      bool ret = speccoord.toWorld( freq, ch );
+	      if(ret==false) throw(AipsError("Cannot read channel frequency"));
 	      freqlist[ch] = freq;
 	      // cout << "freq " << ch << "  is " << freq << endl;
 	    }
@@ -431,7 +431,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
     // Reset the Taylor Sum values to zero. 
-    for(Int i=0;i<out_nterms;i++)
+    for(int i=0;i<out_nterms;i++)
       {
 	switch(imtype)
 	  {
@@ -443,11 +443,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
 
     // Get the sumwt spectrum.
-    Array<Float> lsumwt;
-    cube_imstore->sumwt()->get(lsumwt, False);
+    Array<float> lsumwt;
+    cube_imstore->sumwt()->get(lsumwt, false);
 
     // Sum the weights ( or just use accumulate...) 
-    Matrix<Float> sumwtVal=lsumwt.reform(IPosition(2,cube_shp[2],cube_shp[3]));
+    Matrix<float> sumwtVal=lsumwt.reform(IPosition(2,cube_shp[2],cube_shp[3]));
     //LatticeExprNode msum( sum( *cube_imstore->sumwt() ) );
     //Float wtsum = msum.getFloat();
 
@@ -456,13 +456,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //Float wtsum = cube_shp[3]; // This is sum of weights, if all weights are 1.0 
 
     //For each pol, do the Cube-To-Taylor calculation.    
-    for(Int pol=0; pol<cube_shp[2]; pol++)
+    for(int pol=0; pol<cube_shp[2]; pol++)
       {
       // per pol sumwt across channels
-      Float wtsum=sum(sumwtVal.row(pol));
+      float wtsum=sum(sumwtVal.row(pol));
       if(wtsum > 0.0){
-	Vector< std::shared_ptr <ImageInterface<Float> > > mt_subims(out_nterms);
-	for(Int i=0;i<out_nterms;i++)
+	Vector< std::shared_ptr <ImageInterface<float> > > mt_subims(out_nterms);
+	for(int i=0;i<out_nterms;i++)
 	  {
 	  switch(imtype)
 	    {
@@ -477,32 +477,32 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    					    *use_mt );
 	  }
 
-	for(Int chan=0; chan<cube_shp[3]; chan++)
+	for(int chan=0; chan<cube_shp[3]; chan++)
 	  {
-	    std::shared_ptr<ImageInterface<Float> > cube_subim(cube_imstore->makeSubImage(0,1,
+	    std::shared_ptr<ImageInterface<float> > cube_subim(cube_imstore->makeSubImage(0,1,
 										     chan, cube_shp[3],
 										     pol, cube_shp[2], 
 										     *use_cube));
         if(imtype < 2){
-          std::shared_ptr<ImageInterface<Float> > pb_subim(cube_imstore->makeSubImage(0,1,
+          std::shared_ptr<ImageInterface<float> > pb_subim(cube_imstore->makeSubImage(0,1,
 										     chan, cube_shp[3],
 										     pol, cube_shp[2], 
 										     *(cube_imstore->pb())));
-          std::shared_ptr<ImageInterface<Float> > tmplat (new TempImage<Float>(cube_subim->shape(), cube_subim->coordinates()));
-          tmplat->copyData(LatticeExpr<Float>((*pb_subim) *(*cube_subim)));
+          std::shared_ptr<ImageInterface<float> > tmplat (new TempImage<float>(cube_subim->shape(), cube_subim->coordinates()));
+          tmplat->copyData(LatticeExpr<float>((*pb_subim) *(*cube_subim)));
           cube_subim = tmplat;
           
         }
 
 	    IPosition pos(4,0,0,pol,chan);
 	    
-	    Double wt = (freqlist[chan] - refval) / refval;
+	    double wt = (freqlist[chan] - refval) / refval;
 
-	    for(Int tt=0;tt<out_nterms;tt++)
+	    for(int tt=0;tt<out_nterms;tt++)
 	      {
-		Double fac = pow(wt,tt);
+		double fac = pow(wt,tt);
 		//cerr <<  "BEF accum " <<  max(mt_subims[tt]->get()) << " for imtype " << imtype <<  endl;
-		LatticeExpr<Float> eachterm = LatticeExpr<Float>( (*mt_subims[tt])  + ((fac) * (*cube_subim) * lsumwt(pos)))  ;
+		LatticeExpr<float> eachterm = LatticeExpr<float>( (*mt_subims[tt])  + ((fac) * (*cube_subim) * lsumwt(pos)))  ;
 		mt_subims[tt]->copyData(eachterm);
 		//cerr <<" AFT accum :  chan " <<  chan  <<  " tt " <<  tt <<  " fac " << fac <<  " lsumwt " <<  lsumwt(pos) <<  " pos " << pos << " max " <<  max(mt_subims[tt]->get()) <<  endl;
 	      }
@@ -512,18 +512,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 		
 	// Divide by sum of weights.
-	for(Int tt=0;tt<out_nterms;tt++)
+	for(int tt=0;tt<out_nterms;tt++)
 	  {
 	    //cerr << "bef div : tt " <<  tt << " : " <<   max(mt_subims[tt]->get()) << " for imtype " << imtype << endl; 
 	    
-	    LatticeExpr<Float> eachterm;
+	    LatticeExpr<float> eachterm;
 	    if (imtype < 2) {
-              std::shared_ptr<ImageInterface<Float> > pb_mt_subims (mt_imstore->makeSubImage(0, 1, 0, cube_shp[3], pol,
+              std::shared_ptr<ImageInterface<float> > pb_mt_subims (mt_imstore->makeSubImage(0, 1, 0, cube_shp[3], pol,
                                            cube_shp[2], *(mt_imstore->pb(0))));
-              eachterm = LatticeExpr<Float>( iif( (*(pb_mt_subims)) > pblimit , (*mt_subims[tt]) / wtsum/(*(pb_mt_subims)),  0.0));
+              eachterm = LatticeExpr<float>( iif( (*(pb_mt_subims)) > pblimit , (*mt_subims[tt]) / wtsum/(*(pb_mt_subims)),  0.0));
 	    }
 	    else{
-	      eachterm  = LatticeExpr<Float>( (*mt_subims[tt]) / wtsum ) ;
+	      eachterm  = LatticeExpr<float>( (*mt_subims[tt]) / wtsum ) ;
 	    }
 	    mt_subims[tt]->copyData(eachterm);
 
@@ -540,7 +540,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	mt_imstore->removeMask( mt_imstore->pb(0) );
 	{
 	  //MSK//	
-	  LatticeExpr<Bool> pbmask( iif( *mt_imstore->pb(0) > fabs(pblimit) , True , False ) );
+	  LatticeExpr<bool> pbmask( iif( *mt_imstore->pb(0) > fabs(pblimit) , true , false ) );
 	  //MSK// 
 	  mt_imstore->createMask( pbmask, mt_imstore->pb(0) );
 	  mt_imstore->pb(0)->pixelMask().unlock();
@@ -548,12 +548,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	
       }
     
-    return True;
+    return true;
 
   }//end of func
 
 
-  Bool SynthesisUtilMethods::removeFreqDepPB(const String& cubename, const String& mtname, const Float pblimit)
+  bool SynthesisUtilMethods::removeFreqDepPB(const String& cubename, const String& mtname, const float pblimit)
   {
     LogIO os(LogOrigin("SynthesisUtilMethods", "removeFreqDepPB"));
 
@@ -582,52 +582,52 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
     //For each pol, do the freq-dep PB math.//////////////////////////
-    for(Int pol=0; pol<cube_shp[2]; pol++)
+    for(int pol=0; pol<cube_shp[2]; pol++)
       {
 
-	std::shared_ptr<ImageInterface<Float> >  mt_subim (mt_imstore->makeSubImage(0,1,
+	std::shared_ptr<ImageInterface<float> >  mt_subim (mt_imstore->makeSubImage(0,1,
 										0, cube_shp[3],
 										pol, cube_shp[2], 
 										(*mt_imstore->pb(0)) ));
 
 	LatticeExprNode mtpbmax( max( *mt_subim ) );
-	Float mtpbmaxval = mtpbmax.getFloat();
+	float mtpbmaxval = mtpbmax.getFloat();
 	if(mtpbmaxval <=0.0){os << LogIO::WARN << "pb.tt0 max is < or = zero" << LogIO::POST;}
 
 
-	for(Int chan=0; chan<cube_shp[3]; chan++)
+	for(int chan=0; chan<cube_shp[3]; chan++)
 	  {
-	    std::shared_ptr<ImageInterface<Float> > cube_subim(cube_imstore->makeSubImage(0,1,
+	    std::shared_ptr<ImageInterface<float> > cube_subim(cube_imstore->makeSubImage(0,1,
 										     chan, cube_shp[3],
 										     pol, cube_shp[2], 
 										     *cube_imstore->residual() ));
-	    std::shared_ptr<ImageInterface<Float> > pb_subim(cube_imstore->makeSubImage(0,1,
+	    std::shared_ptr<ImageInterface<float> > pb_subim(cube_imstore->makeSubImage(0,1,
 										     chan, cube_shp[3],
 										     pol, cube_shp[2], 
 										     *cube_imstore->pb() ));
 
 	    LatticeExprNode pbmax( max( *pb_subim ) );
-	    Float pbmaxval = pbmax.getFloat();
+	    float pbmaxval = pbmax.getFloat();
 	    if( pbmaxval<=0.0 )
 	      {
 		os << LogIO::WARN << "pb max is zero for chan" << chan << LogIO::POST;
 	      }
 	    else
 	      {
-		LatticeExpr<Float> thepbcor( iif( *(pb_subim) > pblimit , (*mt_subim)*(*(cube_subim))/(*(pb_subim)) , 0.0 ) );
+		LatticeExpr<float> thepbcor( iif( *(pb_subim) > pblimit , (*mt_subim)*(*(cube_subim))/(*(pb_subim)) , 0.0 ) );
 		cube_subim->copyData( thepbcor );
 	      }// if not zero
 	    
 	  }//for chan
       }// for pol
 
-    return True;
+    return true;
 
   }//end of func
 
 
 
-  Bool SynthesisUtilMethods::applyFreqDepPB(const String& cubename, const String& mtname, const Float pblimit)
+  bool SynthesisUtilMethods::applyFreqDepPB(const String& cubename, const String& mtname, const float pblimit)
   {
     LogIO os(LogOrigin("SynthesisUtilMethods", "applyFreqDepPB"));
 
@@ -656,41 +656,41 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
     //For each pol, do the freq-dep PB math.//////////////////////////
-    for(Int pol=0; pol<cube_shp[2]; pol++)
+    for(int pol=0; pol<cube_shp[2]; pol++)
       {
-	std::shared_ptr<ImageInterface<Float> >  mt_subim (mt_imstore->makeSubImage(0,1,
+	std::shared_ptr<ImageInterface<float> >  mt_subim (mt_imstore->makeSubImage(0,1,
 										0, cube_shp[3],
 										pol, cube_shp[2], 
 										(*mt_imstore->pb(0)) ));
 
 	LatticeExprNode mtpbmax( max( *mt_subim ) );
-	Float mtpbmaxval = mtpbmax.getFloat();
+	float mtpbmaxval = mtpbmax.getFloat();
 	if(mtpbmaxval <=0.0)
 	  {os << LogIO::SEVERE << "pb.tt0 max is < or = zero. Cannot divide model image ! ERROR" << LogIO::POST;}
 	else
 	  {
 	    
-	    for(Int chan=0; chan<cube_shp[3]; chan++)
+	    for(int chan=0; chan<cube_shp[3]; chan++)
 	      {
-		std::shared_ptr<ImageInterface<Float> > cube_subim(cube_imstore->makeSubImage(0,1,
+		std::shared_ptr<ImageInterface<float> > cube_subim(cube_imstore->makeSubImage(0,1,
 											 chan, cube_shp[3],
 											 pol, cube_shp[2], 
 											 *cube_imstore->model() ));
-		std::shared_ptr<ImageInterface<Float> > pb_subim(cube_imstore->makeSubImage(0,1,
+		std::shared_ptr<ImageInterface<float> > pb_subim(cube_imstore->makeSubImage(0,1,
 										       chan, cube_shp[3],
 										       pol, cube_shp[2], 
 										       *cube_imstore->pb() ));
 		
 		
 		LatticeExprNode pbmax( max( *pb_subim ) );
-		Float pbmaxval = pbmax.getFloat();
+		float pbmaxval = pbmax.getFloat();
 		if( pbmaxval<=0.0 )
 		  {
 		    os << LogIO::WARN << "pb max is zero for chan" << chan << LogIO::POST;
 		  }
 		else
 		  {
-		    LatticeExpr<Float> thepbcor( iif( *(pb_subim) > pblimit , (*(cube_subim)) *(*(pb_subim)) / (*mt_subim) , 0.0 ) );
+		    LatticeExpr<float> thepbcor( iif( *(pb_subim) > pblimit , (*(cube_subim)) *(*(pb_subim)) / (*mt_subim) , 0.0 ) );
 		    cube_subim->copyData( thepbcor );
 		  }// if not zero
 		
@@ -698,7 +698,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }// if mtpb >0
       }// for pol
 
-    return True;
+    return true;
 
   }//end of func
 
@@ -707,11 +707,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   /***make a record of synthesisimager::weight parameters***/
   Record SynthesisUtilMethods::fillWeightRecord(const String& type, const String& rmode,
-			       const Quantity& noise, const Double robust,
+			       const Quantity& noise, const double robust,
 			       const Quantity& fieldofview,
-				 const Int npixels, const Bool multiField, const Bool useCubeBriggs,
+				 const int npixels, const bool multiField, const bool useCubeBriggs,
 			       const String& filtertype, const Quantity& filterbmaj,
-                                                const Quantity& filterbmin, const Quantity& filterbpa, const Double& fracBW){
+                                                const Quantity& filterbmin, const Quantity& filterbpa, const double& fracBW){
 
     Record outRec;
     outRec.define("type", type);
@@ -737,11 +737,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return outRec;
   }
   void SynthesisUtilMethods::getFromWeightRecord(String& type, String& rmode,
-			       Quantity& noise, Double& robust,
+			       Quantity& noise, double& robust,
 			       Quantity& fieldofview,
-				Int& npixels, Bool& multiField, Bool& useCubeBriggs,
+				int& npixels, bool& multiField, bool& useCubeBriggs,
 			       String& filtertype, Quantity& filterbmaj,
-                                                 Quantity& filterbmin, Quantity& filterbpa, Double& fracBW, const Record& inRec){
+                                                 Quantity& filterbmin, Quantity& filterbpa, double& fracBW, const Record& inRec){
     QuantumHolder qh;
     String err;
     if(!inRec.isDefined("type"))
@@ -781,12 +781,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    * @param str line from status file
    * @return integer value (memory amount, etc.)
    */
-  Int SynthesisUtilMethods::parseProcStatusLine(const std::string &str) {
+  int SynthesisUtilMethods::parseProcStatusLine(const std::string &str) {
     std::istringstream is(str);
     std::string token;
     is >> token;
     is >> token;
-    Int value = stoi(token);
+    int value = stoi(token);
     return value;
   }
 
@@ -821,10 +821,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  "." + g_hostname + "." + g_startTimestamp + ".txt";
   }
 
-    Bool SynthesisUtilMethods::adviseChanSel(Double& freqStart, Double& freqEnd, 
-		       const Double& freqStep,  const MFrequency::Types& freqframe,
-		       Vector<Int>& spw, Vector<Int>& start,
-					     Vector<Int>& nchan, const String& ms, const String& ephemtab, const Int field_id, const Bool getFreqRange, const String spwselection){
+    bool SynthesisUtilMethods::adviseChanSel(double& freqStart, double& freqEnd, 
+		       const double& freqStep,  const MFrequency::Types& freqframe,
+		       Vector<int>& spw, Vector<int>& start,
+					     Vector<int>& nchan, const String& ms, const String& ephemtab, const int field_id, const bool getFreqRange, const String spwselection){
 
   LogIO os(LogOrigin("SynthesisUtilMethods", "adviseChanSel"));
   if(ms==String("")){
@@ -835,10 +835,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   nchan.resize();
   try {
     if(!getFreqRange){
-      Vector<Int> bnchan;
-      Vector<Int>  bstart;
-      Vector<Int>  bspw;
-      Double fS, fE;
+      Vector<int> bnchan;
+      Vector<int>  bstart;
+      Vector<int>  bspw;
+      double fS, fE;
       fS=freqStart;
       fE=freqEnd;
       if(freqEnd < freqStart){
@@ -858,9 +858,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	elms.relinquishAutoLocks(true);
 
       }
-      spw=Vector<Int> (bspw);
-      start=Vector<Int> (bstart);
-      nchan=Vector<Int> (bnchan);
+      spw=Vector<int> (bspw);
+      start=Vector<int> (bstart);
+      nchan=Vector<int> (bnchan);
     }
     else{
     
@@ -871,15 +871,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	if(spsel=="")spsel="*";
 	thisSelection.setSpwExpr(spsel);
 	TableExprNode exprNode=thisSelection.toTableExprNode(&elms);
-	Matrix<Int> chanlist=thisSelection.getChanList();
+	Matrix<int> chanlist=thisSelection.getChanList();
 	if(chanlist.ncolumn() <3){
 	  freqStart=-1.0;
 	  freqEnd=-1.0;
 	  return false;
 	}
-	Vector<Int> elspw=chanlist.column(0);
-	Vector<Int> elstart=chanlist.column(1);
-	Vector<Int> elnchan=Vector<Int> (chanlist.column(2)-elstart)+1;
+	Vector<int> elspw=chanlist.column(0);
+	Vector<int> elstart=chanlist.column(1);
+	Vector<int> elnchan=Vector<int> (chanlist.column(2)-elstart)+1;
 	if(ephemtab != "" ){
 	  const MSColumns mscol(ms);
 	  MEpoch ep=mscol.timeMeas()(0);
@@ -897,7 +897,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    mdir=MDirection(mtype);
 	  }
 	  
-	  MSUtil::getFreqRangeAndRefFreqShift(freqStart, freqEnd, sysvel, ep, elspw, elstart, elnchan, elms, ephemTable , mdir, True);
+	  MSUtil::getFreqRangeAndRefFreqShift(freqStart, freqEnd, sysvel, ep, elspw, elstart, elnchan, elms, ephemTable , mdir, true);
 
 	}
 	else
@@ -932,8 +932,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       return;
 #endif
 
-     Bool isOn = false;
-     AipsrcValue<Bool>::find(isOn, g_enableOptMemProfile);
+     bool isOn = false;
+     AipsrcValue<bool>::find(isOn, g_enableOptMemProfile);
      if (!isOn)
          return;
 
@@ -1055,7 +1055,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //          - Construct a T0~T1 string
   //          - Fill it in the timeSelPerPart[msID][PartNo] array
   //
-  Record SynthesisUtilMethods::continuumDataPartition(Record &selpars, const Int npart)
+  Record SynthesisUtilMethods::continuumDataPartition(Record &selpars, const int npart)
   {
     LogIO os( LogOrigin("SynthesisUtilMethods","continuumDataPartition",WHERE) );
 
@@ -1065,7 +1065,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // Duplicate the entire input record npart times, with a specific partition id.
     // Modify each sub-record according to partition id.
-    for (uInt msID=0;msID<selpars.nfields();msID++)
+    for (unsigned int msID=0;msID<selpars.nfields();msID++)
       {
 	Record thisMS= selpars.subRecord(RecordFieldId("ms"+casacore::String(casacore::ValueToString(msID))));
 	String msName = thisMS.asString("msname");
@@ -1097,10 +1097,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//	Double Tint;
 	MSMainColumns mainCols(selectedMS);
 	Vector<rownr_t> rowNumbers = selectedMS.rowNumbers();
-	Int nRows=selectedMS.nrow(), 
+	int nRows=selectedMS.nrow(), 
 	  dRows=nRows/npart;
-	Int rowBegID=0, rowEndID=nRows-1;
-	Int rowBeg=rowNumbers[rowBegID], rowEnd=rowNumbers[rowEndID];
+	int rowBegID=0, rowEndID=nRows-1;
+	int rowBeg=rowNumbers[rowBegID], rowEnd=rowNumbers[rowEndID];
 	//cerr << "NRows, dRows, npart = " << nRows << " " << dRows << " " << npart << " " << rowBeg << " " << rowEnd << endl;
 
 	rowEndID = rowBegID + dRows;
@@ -1110,7 +1110,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//Time intT(mvInt.getTime());
 	//	Tint = intT.modifiedJulianDay();
 
-	Int partNo=0;
+	int partNo=0;
 	// The +1 in rowBeg and rowEnd below is because it appears
 	// that TaQL by default counts from 1, not 0.
 	while(rowEndID < nRows)
@@ -1147,11 +1147,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // selection string in it.  Add the thisMS to thisPart Record.
     // Finally add thisPart Record to the allparts Record.
     //
-    for(Int iPart=0; iPart<npart; iPart++)
+    for(int iPart=0; iPart<npart; iPart++)
       {
 	Record thisPart;
 	thisPart.assign(selpars);
-	for (uInt msID=0; msID<selpars.nfields(); msID++)	  
+	for (unsigned int msID=0; msID<selpars.nfields(); msID++)	  
 	  {
 	    Record thisMS = thisPart.subRecord(RecordFieldId("ms"+casacore::String(casacore::ValueToString(msID))));
 
@@ -1201,17 +1201,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   // Data partitioning rules for CUBE imaging
-  Record SynthesisUtilMethods::cubeDataPartition(const Record &selpars, const Int npart,
-		  const Double freqBeg, const Double freqEnd, const MFrequency::Types eltype)
+  Record SynthesisUtilMethods::cubeDataPartition(const Record &selpars, const int npart,
+		  const double freqBeg, const double freqEnd, const MFrequency::Types eltype)
   {
     LogIO os( LogOrigin("SynthesisUtilMethods","cubeDataPartition",WHERE) );
     // Temporary special-case code. Please replace with actual rules.
-    Vector<Double> fstart(npart);
-    Vector<Double> fend(npart);
-    Double step=(freqEnd-freqBeg)/Double(npart);
+    Vector<double> fstart(npart);
+    Vector<double> fend(npart);
+    double step=(freqEnd-freqBeg)/double(npart);
     fstart(0)=freqBeg;
     fend(0)=freqBeg+step;
-    for (Int k=1; k < npart; ++k){
+    for (int k=1; k < npart; ++k){
     	fstart(k)=fstart(k-1)+step;
     	fend(k)=fend(k-1)+step;
     }
@@ -1221,57 +1221,57 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   Record SynthesisUtilMethods::cubeDataImagePartition(const Record & selpars, const CoordinateSystem&
-				    incsys, const Int npart, const Int nchannel, 
+				    incsys, const int npart, const int nchannel, 
 				    Vector<CoordinateSystem>& outCsys,
-						 Vector<Int>& outnChan){
+						 Vector<int>& outnChan){
 
     LogIO os( LogOrigin("SynthesisUtilMethods","cubeDataImagePartition",WHERE) );
     outnChan.resize(npart);
     outCsys.resize(npart);
-    Int nomnchan=nchannel/npart;
+    int nomnchan=nchannel/npart;
     outnChan.set(nomnchan);
     nomnchan=nchannel%npart;
-    for (Int k=0; k < nomnchan; ++k)
+    for (int k=0; k < nomnchan; ++k)
       outnChan[k]+=1;
-    Vector<Int> shp(0);
+    Vector<int> shp(0);
     //shp(0)=20; shp(1)=20; shp(2)=1; shp(3)=outnChan[0];
-    Vector<Float> shift(4, 0.0);
-    Vector<Float> fac(4, 1.0);
-    Vector<Double> freqEnd(npart);
-    Vector<Double> freqStart(npart);
-    Float chanshift=0.0;
-    for (Int k =0; k <npart; ++k){
+    Vector<float> shift(4, 0.0);
+    Vector<float> fac(4, 1.0);
+    Vector<double> freqEnd(npart);
+    Vector<double> freqStart(npart);
+    float chanshift=0.0;
+    for (int k =0; k <npart; ++k){
       shift(3)=chanshift;
       //cerr << k << " shift " << shift << endl;
       outCsys[k]=incsys.subImage(shift, fac, shp);
       freqStart[k]=SpectralImageUtil::worldFreq(outCsys[k], 0.0);
-      freqEnd[k]=SpectralImageUtil::worldFreq(outCsys[k], Double(outnChan[k]-1));
+      freqEnd[k]=SpectralImageUtil::worldFreq(outCsys[k], double(outnChan[k]-1));
       if(freqStart[k] > freqEnd[k]){
-	Double tmp=freqEnd[k];
+	double tmp=freqEnd[k];
 	freqEnd[k]=freqStart[k];
 	freqStart[k]=tmp;
       }
-      chanshift+=Float(outnChan[k]);      
+      chanshift+=float(outnChan[k]);      
     }
      MFrequency::Types eltype=incsys.spectralCoordinate(incsys.findCoordinate(Coordinate::SPECTRAL)).frequencySystem(true);
 
      //os << "freqStart="<<freqStart<<" freqend="<<freqEnd<< "eltype="<<eltype<<LogIO::POST;
      Record rec=cubeDataPartition(selpars, freqStart, freqEnd, eltype);
-     for (Int k=0; k < npart ; ++k){
+     for (int k=0; k < npart ; ++k){
        outCsys[k].save(rec.asrwRecord(casacore::ValueToString(k)), "coordsys");
        rec.asrwRecord(casacore::ValueToString(k)).define("nchan", outnChan[k]);
      }
      return rec;
   }
 
-  Record SynthesisUtilMethods::cubeDataPartition(const Record &selpars, const Vector<Double>& freqBeg, const Vector<Double>&freqEnd, const MFrequency::Types eltype){
+  Record SynthesisUtilMethods::cubeDataPartition(const Record &selpars, const Vector<double>& freqBeg, const Vector<double>&freqEnd, const MFrequency::Types eltype){
     LogIO os( LogOrigin("SynthesisUtilMethods","cubeDataPartition",WHERE) );
     Record retRec;
-    Int npart=freqBeg.shape()(0);
-    for (Int k=0; k < npart; ++k){
-      Int nms=selpars.nfields();
+    int npart=freqBeg.shape()(0);
+    for (int k=0; k < npart; ++k){
+      int nms=selpars.nfields();
       Record partRec;
-      for(Int j=0; j < nms; ++j){
+      for(int j=0; j < nms; ++j){
           if(selpars.isDefined("ms"+casacore::ValueToString(j))){
                   Record msRec=selpars.asRecord("ms"+casacore::ValueToString(j));
     		  if(!msRec.isDefined("msname"))
@@ -1289,19 +1289,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                   mssel.setFieldExpr(userfield);
                   mssel.setStateExpr(userstate);
                   TableExprNode exprNode = mssel.toTableExprNode(&elms);
-    		  Matrix<Int> spwsel=mssel.getChanList();
-    		  Vector<Int> fieldsel=mssel.getFieldList();
+    		  Matrix<int> spwsel=mssel.getChanList();
+    		  Vector<int> fieldsel=mssel.getFieldList();
                   // case for scan intent specified 
                   if (userstate!="*") {
                     MeasurementSet elselms((elms)(exprNode), &elms);
                     MSColumns tmpmsc(elselms);
-                    Vector<Int> fldidv=tmpmsc.fieldId().getColumn();
+                    Vector<int> fldidv=tmpmsc.fieldId().getColumn();
                     if (fldidv.nelements()==0)
                       throw(AipsError("No field ids were selected, please check input parameters"));
-                    std::set<Int> ufldids(fldidv.begin(),fldidv.end());
-                    std::vector<Int> tmpv(ufldids.begin(), ufldids.end());
+                    std::set<int> ufldids(fldidv.begin(),fldidv.end());
+                    std::vector<int> tmpv(ufldids.begin(), ufldids.end());
                     fieldsel.resize(tmpv.size());
-                    uInt count=0;
+                    unsigned int count=0;
                     for (std::vector<int>::const_iterator it=tmpv.begin();it != tmpv.end(); it++)
                     {
                       fieldsel(count) = *it;
@@ -1310,9 +1310,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                   }
     		  //Matrix<Int> spwsel=laSelection.asArrayInt("channel");
     		  //Vector<Int> fieldsel=laSelection.asArrayInt("field");
-    		  Vector<Int> freqSpw;
-    		  Vector<Int> freqStart;
-    		  Vector<Int> freqNchan;
+    		  Vector<int> freqSpw;
+    		  Vector<int> freqStart;
+    		  Vector<int> freqNchan;
 		  String newspw;
 		  try{
 		    MSUtil::getSpwInFreqRange(freqSpw, freqStart, freqNchan, elms, freqBeg(k), freqEnd(k),0.0, eltype, fieldsel[0]);
@@ -1340,14 +1340,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
- String  SynthesisUtilMethods::mergeSpwSel(const Vector<Int>& fspw, const Vector<Int>& fstart, const Vector<Int>& fnchan, const Matrix<Int>& spwsel)
+ String  SynthesisUtilMethods::mergeSpwSel(const Vector<int>& fspw, const Vector<int>& fstart, const Vector<int>& fnchan, const Matrix<int>& spwsel)
   {
 	 String retval="";
-	 Int cstart, cend;
-  	  for(Int k=0; k < fspw.shape()(0); ++k){
+	 int cstart, cend;
+  	  for(int k=0; k < fspw.shape()(0); ++k){
   		  cstart=fstart(k);
   		  cend=fstart(k)+fnchan(k)-1;
-  		  for (Int j=0; j < spwsel.shape()(0); ++j){
+  		  for (int j=0; j < spwsel.shape()(0); ++j){
   			//need to put this here as multiple rows can have the same spw
   			cstart=fstart(k);
   			cend=fstart(k)+fnchan(k)-1;
@@ -1366,7 +1366,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   // Image cube partitioning rules for CUBE imaging
-  Record SynthesisUtilMethods::cubeImagePartition(Record &impars, Int npart)
+  Record SynthesisUtilMethods::cubeImagePartition(Record &impars, int npart)
   {
     LogIO os( LogOrigin("SynthesisUtilMethods","cubeImagePartition",WHERE) );
 
@@ -1374,21 +1374,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // Duplicate the entire input record npart times, with a specific partition id.
     // Modify each sub-record according to partition id.
-    for( Int part=0; part < npart; part++)
+    for( int part=0; part < npart; part++)
       {
 
 	onepart.assign(impars);
 
 	//-------------------------------------------------
 	// WARNING : This is special-case code for two specific datasets
-	for ( uInt imfld=0; imfld<impars.nfields(); imfld++)
+	for ( unsigned int imfld=0; imfld<impars.nfields(); imfld++)
 	  {
 	    Record onefld = onepart.subRecord( RecordFieldId(casacore::ValueToString(imfld)) );
-	    Int nchan = onefld.asInt("nchan");
+	    int nchan = onefld.asInt("nchan");
 	    //String freqstart = onems.asString("freqstart");
 
 	    onefld.define("nchan", nchan/npart);
-	    onefld.define("freqstart", (((Bool)part)?("1.2GHz"):("1.0GHz"))  );
+	    onefld.define("freqstart", (((bool)part)?("1.2GHz"):("1.0GHz"))  );
 
 	    String imname = onefld.asString("imagename");
 	    onefld.define("imagename", imname+".n"+casacore::String(casacore::ValueToString(part)));
@@ -1412,8 +1412,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     MVAngle mvDec=direction.getAngle().getValue()(1);
     std::ostringstream oos;
     oos << "     ";
-    Int widthRA=20;
-    Int widthDec=20;
+    int widthRA=20;
+    int widthDec=20;
     oos.setf(ios::left, ios::adjustfield);
     oos.width(widthRA);  oos << mvRa(0.0).string(MVAngle::TIME,8);
     oos.width(widthDec); oos << mvDec.string(MVAngle::DIG2,8);
@@ -1449,7 +1449,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   // Read Integer from Record
-  String SynthesisParams::readVal(const Record &rec, String id, Int& val) const
+  String SynthesisParams::readVal(const Record &rec, String id, int& val) const
   {
     if( rec.isDefined( id ) )
       {
@@ -1460,7 +1460,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   // Read Float from Record
-  String SynthesisParams::readVal(const Record &rec, String id, Float& val) const
+  String SynthesisParams::readVal(const Record &rec, String id, float& val) const
   {
     if( rec.isDefined( id ) )
       {
@@ -1472,7 +1472,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   // Read Bool from Record
-  String SynthesisParams::readVal(const Record &rec, String id, Bool& val) const
+  String SynthesisParams::readVal(const Record &rec, String id, bool& val) const
   {
     if( rec.isDefined( id ) )
       {
@@ -1483,7 +1483,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   // Read Vector<Int> from Record
-  String SynthesisParams::readVal(const Record &rec, String id, Vector<Int>& val) const
+  String SynthesisParams::readVal(const Record &rec, String id, Vector<int>& val) const
   {
     if( rec.isDefined( id ) )
       {
@@ -1491,7 +1491,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  { rec.get( id , val ); return String(""); }
 	else if ( rec.dataType( id ) == TpArrayBool ) // An empty python vector [] comes in as this.
 	  {
-	    Vector<Bool> vec; rec.get( id, vec );
+	    Vector<bool> vec; rec.get( id, vec );
 	    if( vec.nelements()==0 ){val.resize(0); return String("");}
 	    else{ return String(id + " must be a vector of strings.\n"); }
 	  }
@@ -1501,7 +1501,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   // Read Vector<Float> from Record
-  String SynthesisParams::readVal(const Record &rec, String id, Vector<Float>& val) const
+  String SynthesisParams::readVal(const Record &rec, String id, Vector<float>& val) const
   {
     if( rec.isDefined( id ) )
       {
@@ -1522,21 +1522,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 	else if ( rec.dataType( id ) ==TpArrayDouble ) 
 	  {
-	    Vector<Double> vec; rec.get( id, vec );
+	    Vector<double> vec; rec.get( id, vec );
 	    val.resize(vec.nelements());
-	    for(uInt i=0;i<val.nelements();i++){val[i]=(Float)vec[i];}
+	    for(unsigned int i=0;i<val.nelements();i++){val[i]=(float)vec[i];}
 	    return String("");
 	  }
 	else if ( rec.dataType( id ) ==TpArrayInt ) 
 	  {
-	    Vector<Int> vec; rec.get( id, vec );
+	    Vector<int> vec; rec.get( id, vec );
 	    val.resize(vec.nelements());
-	    for(uInt i=0;i<val.nelements();i++){val[i]=(Float)vec[i];}
+	    for(unsigned int i=0;i<val.nelements();i++){val[i]=(float)vec[i];}
 	    return String("");
 	  }
 	else if ( rec.dataType( id ) == TpArrayBool ) // An empty python vector [] comes in as this.
 	  {
-	    Vector<Bool> vec; rec.get( id, vec );
+	    Vector<bool> vec; rec.get( id, vec );
 	    if( vec.shape().product()==0 ){val.resize(0); return String("");}
 	    else{ return String(id + " must be a vector of strings.\n"); }
 	    // val.resize(0); return String("");
@@ -1555,7 +1555,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  { rec.get( id , val ); return String(""); }
 	else if ( rec.dataType( id ) == TpArrayBool ) // An empty python vector [] comes in as this.
 	  {
-	    Vector<Bool> vec; rec.get( id, vec );
+	    Vector<bool> vec; rec.get( id, vec );
 	    if( vec.nelements()==0 ){val.resize(0); return String("");}
 	    else{ return String(id + " must be a vector of strings.\n"); }
 	  }
@@ -1606,7 +1606,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	}
 
 	MDirection::Types theRF;
-	Bool status = MDirection::getType(theRF, tmpRF);
+	bool status = MDirection::getType(theRF, tmpRF);
 	if (!status) {
 	  throw AipsError();
 	}
@@ -1672,7 +1672,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // Convert Record contains Quantity or Measure quantities to String
   String SynthesisParams::recordQMToString(const Record &rec) const
   { 
-     Double val;
+     double val;
      String unit;
      if ( rec.isDefined("m0") ) 
        {
@@ -1931,11 +1931,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   void SynthesisParamsImage::fromRecord(const casacore::Record &inrec) {
-    fromRecord(inrec, False);
+    fromRecord(inrec, false);
   }
 
   void SynthesisParamsImage::fromRecord(const casacore::Record &inrec,
-                                        const casacore::Bool isSingleDish) {
+                                        const bool isSingleDish) {
     setDefaults();
     String err("");
     LogIO os(LogOrigin("SynthesisParamsImage", "fromRecord"));
@@ -1947,12 +1947,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if (inrec.isDefined("imsize")) {
         DataType tp = inrec.dataType("imsize");
         if (tp == TpInt) { // A single integer for both dimensions.
-          Int npix;
+          int npix;
           inrec.get("imsize", npix);
           imsize.resize(2);
           imsize.set(npix);
         } else if (tp == TpArrayInt) { // An integer array : [ nx ] or [ nx, ny ]
-          Vector<Int> ims;
+          Vector<int> ims;
           inrec.get("imsize", ims);
           if (ims.nelements() == 1) { // [ nx ]
             imsize.set(ims[0]);
@@ -1974,12 +1974,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           if (tp == TpInt ||
               tp == TpFloat ||
               tp == TpDouble) {
-            Double cell = inrec.asDouble("cell");
+            double cell = inrec.asDouble("cell");
             cellsize.set(Quantity(cell, "arcsec"));
           } else if (tp == TpArrayInt ||
                     tp == TpArrayFloat ||
                     tp == TpArrayDouble) {
-            Vector<Double> cells;
+            Vector<double> cells;
             inrec.get("cell", cells);
             if (cells.nelements() == 1) { // [ cellx ]
               cellsize.set(Quantity(cells[0], "arcsec"));
@@ -2289,7 +2289,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           // assume multiple restfreqs are index as '0','1'..
           if (restfreqRecord.isDefined("0")) {
             rfreqs.resize(restfreqRecord.nfields());
-            for (uInt fr = 0; fr < restfreqRecord.nfields(); fr++) {
+            for (unsigned int fr = 0; fr < restfreqRecord.nfields(); fr++) {
               restfreqSubRecord = restfreqRecord.subRecord(casacore::ValueToString(fr));
               rfreqs[fr] = recordQMToString(restfreqSubRecord);
             }
@@ -2301,7 +2301,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           err += readVal(inrec, String("restfreq"), rfreqs[0]);
         }
         restFreq.resize(rfreqs.nelements());
-        for (uInt fr = 0; fr < rfreqs.nelements(); fr++) {
+        for (unsigned int fr = 0; fr < rfreqs.nelements(); fr++) {
           err += stringToQuantity(rfreqs[fr], restFreq[fr]);
         }
       } // if def restfreq
@@ -2381,7 +2381,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if( rec.isDefined("type") ) {
       String measType;
       String unit;
-      Double val = 0;
+      double val = 0;
       rec.get("type", measType);
       if(measType=="doppler") {
         rec.get(String("refer"), mveltype);
@@ -2396,7 +2396,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         MDoppler::getType(mdType, mveltype);
         MDoppler dop(Quantity(val,unit), mdType);
         MRadialVelocity mRadVel(MRadialVelocity::fromDoppler(dop, mvType));
-        Double velval = mRadVel.get("m/s").getValue();
+        double velval = mRadVel.get("m/s").getValue();
         return start = casacore::ValueToString(velval) + "m/s";
       }
       else { return String("");}
@@ -2406,10 +2406,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   String SynthesisParamsImage::verify() const
   {
-    verify(False);
+    verify(false);
   }
 
-  String SynthesisParamsImage::verify(const casacore::Bool isSingleDish) const
+  String SynthesisParamsImage::verify(const bool isSingleDish) const
   {
     LogIO os;
     String err;
@@ -2461,13 +2461,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         File fp(imageName+String(".model.tt0")); 
         if(fp.exists()){
           err += "Model " + imageName+".model.tt* exists, but a starting model of ";
-          for (uInt i=0;i<startModel.nelements();i++){err += startModel[i] + ",";}
+          for (unsigned int i=0;i<startModel.nelements();i++){err += startModel[i] + ",";}
           err +=" is also being requested. Please either reset startmodel='' to use what already exists, or delete " + imageName + ".model.tt* so that it uses the new model specified in startmodel";
         }
       }
 
       // Check that startmodel exists on disk !
-      for(uInt ss=0;ss<startModel.nelements();ss++){
+      for(unsigned int ss=0;ss<startModel.nelements();ss++){
         File fp( startModel[ss] );
         if(!fp.exists()){
           err += "Startmodel " + startModel[ss] + " cannot be found on disk.";
@@ -2476,9 +2476,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
     /// Check imsize for efficiency.
-    Int imxnew = SynthesisUtilMethods::getOptimumSize(imsize[0]);
-    Int imynew = SynthesisUtilMethods::getOptimumSize(imsize[1]);
-    if((imxnew != imsize[0] || imynew != imsize[1]) && isSingleDish == False){
+    int imxnew = SynthesisUtilMethods::getOptimumSize(imsize[0]);
+    int imynew = SynthesisUtilMethods::getOptimumSize(imsize[1]);
+    if((imxnew != imsize[0] || imynew != imsize[1]) && isSingleDish == false){
       LogIO os(LogOrigin("SynthesisParamsImage","fromRecord",WHERE));
       if( imxnew != imsize[0] ) {
         os << LogIO::WARN << "imsize with "+casacore::ValueToString(imsize[0])+
@@ -2516,7 +2516,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     projection=Projection::SIN;
     useNCP=false;
     startModel=Vector<String>(0);
-    freqFrameValid=True;
+    freqFrameValid=true;
     overwrite=false;
     // PseudoI
     pseudoi=false;
@@ -2622,7 +2622,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else
       {
         Vector<String> rfs( restFreq.nelements() );
-        for(uInt rf=0; rf<restFreq.nelements(); rf++){rfs[rf] = QuantityToString(restFreq[rf]);}
+        for(unsigned int rf=0; rf<restFreq.nelements(); rf++){rfs[rf] = QuantityToString(restFreq[rf]);}
         impar.define("restfreq", rfs);
       }
     //impar.define("reffreq", QuantityToString(refFreq));
@@ -2675,7 +2675,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   
 
-  CoordinateSystem SynthesisParamsImage::buildCoordinateSystem(vi::VisibilityIterator2& vi2, const std::map<Int, std::map<Int, Vector<Int> > >& chansel, Block<const MeasurementSet *> mss) 
+  CoordinateSystem SynthesisParamsImage::buildCoordinateSystem(vi::VisibilityIterator2& vi2, const std::map<int, std::map<int, Vector<int> > >& chansel, Block<const MeasurementSet *> mss) 
 
   {
     //vi2.getImpl()->spectralWindows( spwids );
@@ -2688,31 +2688,31 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     /// This version uses the new vi2/vb2
     // get the first ms for multiple MSes
     //MeasurementSet msobj=vi2.ms();
-    Int fld=vb->fieldId()(0);
+    int fld=vb->fieldId()(0);
 
 	//handling first ms only
-        Double gfreqmax=-1.0;
-	Double gdatafend=-1.0;
-	Double gdatafstart=1e14;
-	Double gfreqmin=1e14;
-	Vector<Int> spwids0;
-	Int j=0;
-        Int minfmsid=0;
+        double gfreqmax=-1.0;
+	double gdatafend=-1.0;
+	double gdatafstart=1e14;
+	double gfreqmin=1e14;
+	Vector<int> spwids0;
+	int j=0;
+        int minfmsid=0;
 	//for cube mode ,for a list of MSs, check ms to send to buildCoordSysCore contains start freq/vel
-	Double imStartFreq=getCubeImageStartFreq();
-        std::vector<Int> sourceMsWithStartFreq;
+	double imStartFreq=getCubeImageStartFreq();
+        std::vector<int> sourceMsWithStartFreq;
 
 	
 	for (auto forMS0=chansel.begin(); forMS0 !=chansel.end(); ++forMS0, ++j){
     //auto forMS0=chansel.find(0);
-	  map<Int, Vector<Int> > spwsels=forMS0->second;
-	  Int nspws=spwsels.size();
-	  Vector<Int> spwids(nspws);
-	  Vector<Int> nChannels(nspws);
-	  Vector<Int> firstChannels(nspws);
+	  map<int, Vector<int> > spwsels=forMS0->second;
+	  int nspws=spwsels.size();
+	  Vector<int> spwids(nspws);
+	  Vector<int> nChannels(nspws);
+	  Vector<int> firstChannels(nspws);
 	  //Vector<Int> channelIncrement(nspws);
 	  
-	  Int k=0;
+	  int k=0;
 	  for (auto it=spwsels.begin(); it != spwsels.end(); ++it, ++k){
 	    spwids[k]=it->first;
 	    nChannels[k]=(it->second)[0];
@@ -2731,16 +2731,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  //vi2.getImpl()->fieldIds( flds );
 	  //AlwaysAssert( flds.nelements()>0 , AipsError );
 	  //fld = flds[0];
-	  Double freqmin=0, freqmax=0;
+	  double freqmin=0, freqmax=0;
 	  freqFrameValid=(freqFrame != MFrequency::REST || mode=="cubesource");
 	  
 	  //MFrequency::Types dataFrame=(MFrequency::Types)vi2.subtableColumns().spectralWindow().measFreqRef()(spwids[0]);
 	  MFrequency::Types dataFrame=(MFrequency::Types)MSColumns(*mss[j]).spectralWindow().measFreqRef()(spwids[0]);
 	  
-	  Double datafstart, datafend;
+	  double datafstart, datafend;
 	  //VisBufferUtil::getFreqRange(datafstart, datafend, vi2, dataFrame );
 	  //cerr << std::setprecision(12) << "before " << datafstart << "   " << datafend << endl;
-	  Bool status=MSUtil::getFreqRangeInSpw( datafstart, datafend, spwids, firstChannels, nChannels,*mss[j], dataFrame,  True);
+	  bool status=MSUtil::getFreqRangeInSpw( datafstart, datafend, spwids, firstChannels, nChannels,*mss[j], dataFrame,  true);
 	  //cerr << "after " << datafstart << "   " << datafend << endl;
 	  if((datafstart > datafend) || !status)
 	    throw(AipsError("spw selection failed")); 
@@ -2756,7 +2756,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    }
 	    String ephemtab(movingSource);
 	    if(movingSource=="TRACKFIELD"){
-	      Int fieldID=MSColumns(*mss[j]).fieldId()(0);
+	      int fieldID=MSColumns(*mss[j]).fieldId()(0);
 	      ephemtab=Path(MSColumns(*mss[j]).field().ephemPath(fieldID)).absoluteName();
 	    }
 	    MEpoch refep=MSColumns(*mss[j]).timeMeas()(0);
@@ -2775,7 +2775,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    //VisBufferUtil::getFreqRange(freqmin,freqmax, vi2, freqFrameValid? freqFrame:MFrequency::REST );
 	    //cerr << "before " << freqmin << "   " << freqmax << endl;
 	    MSUtil::getFreqRangeInSpw( freqmin, freqmax, spwids, firstChannels,
-				       nChannels,*mss[j], freqFrameValid? freqFrame:MFrequency::REST , True);
+				       nChannels,*mss[j], freqFrameValid? freqFrame:MFrequency::REST , true);
 	    //cerr << "after " << freqmin << "   " << freqmax << endl;
 	  }
 
@@ -2828,12 +2828,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     /// This version uses the old vi/vb
     // get the first ms for multiple MSes
     MeasurementSet msobj=rvi->getMeasurementSet();
-    Vector<Int> spwids;
-    Vector<Int> nvischan;
+    Vector<int> spwids;
+    Vector<int> nvischan;
     rvi->allSelectedSpectralWindows(spwids,nvischan);
-    Int fld = rvi->fieldId();
-    Double freqmin=0, freqmax=0;
-    Double datafstart, datafend;
+    int fld = rvi->fieldId();
+    double freqmin=0, freqmax=0;
+    double datafstart, datafend;
     //freqFrameValid=(freqFrame != MFrequency::REST || mode != "cubedata" );
     freqFrameValid=(freqFrame != MFrequency::REST );
     MSColumns msc(msobj);
@@ -2854,9 +2854,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   CoordinateSystem SynthesisParamsImage::buildCoordinateSystemCore(
 								   MeasurementSet& msobj, 
-								   Vector<Int> spwids, Int fld, 
-								   Double freqmin, Double freqmax,
-                                                                   Double datafstart, Double datafend )
+								   Vector<int> spwids, int fld, 
+								   double freqmin, double freqmax,
+                                                                   double datafstart, double datafend )
   {
     LogIO os( LogOrigin("SynthesisParamsImage","buildCoordinateSystem",WHERE) );
   
@@ -2916,20 +2916,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     ra(0.0);
 
     MVAngle dec=mvPhaseCenter.get()(1);
-    Vector<Double> refCoord(2);
+    Vector<double> refCoord(2);
     refCoord(0)=ra.get().getValue();    
     refCoord(1)=dec;
-    Vector<Double> refPixel(2); 
-    refPixel(0) = Double(imsize[0]/2);
-    refPixel(1) = Double(imsize[1]/2);
+    Vector<double> refPixel(2); 
+    refPixel(0) = double(imsize[0]/2);
+    refPixel(1) = double(imsize[1]/2);
 
-    Vector<Double> deltas(2);
+    Vector<double> deltas(2);
     deltas(0)=-1* cellsize[0].get("rad").getValue();
     deltas(1)=cellsize[1].get("rad").getValue();
-    Matrix<Double> xform(2,2);
+    Matrix<double> xform(2,2);
     xform=0.0;xform.diagonal()=1.0;
 
-    Vector<Double> projparams(2); 
+    Vector<double> projparams(2); 
     projparams = 0.0;
     if( useNCP==true ) { projparams[0]=0.0, projparams[1]=1/tan(refCoord(1));   }
     Projection projTo( projection.type(), projparams );
@@ -2970,15 +2970,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if(spwids.nelements()==0)
       {
-        Int nspw=msc.spectralWindow().nrow();
+        int nspw=msc.spectralWindow().nrow();
         spwids.resize(nspw);
         indgen(spwids); 
       }
     MFrequency::Types dataFrame=(MFrequency::Types)msc.spectralWindow().measFreqRef()(spwids[0]);
-    Vector<Double> dataChanFreq, dataChanWidth;
-    std::vector<std::vector<Int> > averageWhichChan;
-    std::vector<std::vector<Int> > averageWhichSPW;
-    std::vector<std::vector<Double> > averageChanFrac;
+    Vector<double> dataChanFreq, dataChanWidth;
+    std::vector<std::vector<int> > averageWhichChan;
+    std::vector<std::vector<int> > averageWhichSPW;
+    std::vector<std::vector<double> > averageChanFrac;
     
     if(spwids.nelements()==1)
       {
@@ -2993,16 +2993,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             os << LogIO::SEVERE << "Error combining SpWs" << LogIO::POST;
           }
       }
-    Double minDataFreq = min(dataChanFreq);
+    double minDataFreq = min(dataChanFreq);
     if(start=="" && minDataFreq < datafstart  ) {
         // limit data chan freq vector for default start case with channel selection
-        Int chanStart, chanEnd;
-        Int lochan = 0;
-        Int nDataChan = dataChanFreq.nelements();
-        Int hichan = nDataChan-1;
-        Double diff_fmin, diff_fmax;
-        Bool ascending = dataChanFreq[nDataChan-1] - dataChanFreq[0] > 0;
-        for(Int ichan = 0; ichan < nDataChan; ichan++) 
+        int chanStart, chanEnd;
+        int lochan = 0;
+        int nDataChan = dataChanFreq.nelements();
+        int hichan = nDataChan-1;
+        double diff_fmin, diff_fmax;
+        bool ascending = dataChanFreq[nDataChan-1] - dataChanFreq[0] > 0;
+        for(int ichan = 0; ichan < nDataChan; ichan++) 
           {
             diff_fmin = dataChanFreq[ichan] - datafstart;  
             diff_fmax = datafend - dataChanFreq[ichan];  
@@ -3038,8 +3038,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             chanStart=hichan;
             chanEnd=lochan; 
           }
-        Vector<Double> tempChanFreq = dataChanFreq(Slice(chanStart,chanEnd-chanStart+1,1)); 
-        Vector<Double> tempChanWidth = dataChanWidth(Slice(chanStart,chanEnd-chanStart+1,1)); 
+        Vector<double> tempChanFreq = dataChanFreq(Slice(chanStart,chanEnd-chanStart+1,1)); 
+        Vector<double> tempChanWidth = dataChanWidth(Slice(chanStart,chanEnd-chanStart+1,1)); 
         dataChanFreq.resize(tempChanFreq.nelements());
         dataChanWidth.resize(tempChanWidth.nelements());
         dataChanFreq = tempChanFreq;
@@ -3050,7 +3050,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if ( qrestfreq.getValue("Hz")==0 ) 
       {
         MSDopplerUtil msdoppler(msobj);
-        Vector<Double> restfreqvec;
+        Vector<double> restfreqvec;
         msdoppler.dopplerInfo(restfreqvec, spwids(0), fld);
         qrestfreq = restfreqvec.nelements() >0 ? Quantity(restfreqvec(0),"Hz"): Quantity(0.0, "Hz");
         if ( qrestfreq.getValue("Hz")==0 and mode!="mfs" )
@@ -3060,7 +3060,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             {
               //Double provisional_restfreq = msc.spectralWindow().refFrequency()(spwids(0));
               //By PLWG request, changed to center (mean) frequency of the selected spws -2015-06-22(TT) 
-              Double provisional_restfreq = (datafend+datafstart)/2.0;
+              double provisional_restfreq = (datafend+datafstart)/2.0;
               qrestfreq = Quantity(provisional_restfreq, "Hz");
               os << LogIO::WARN << "No rest frequency info, using the center of the selected spw(s):"
                  << provisional_restfreq <<" Hz. Velocity labelling may not be correct." 
@@ -3071,9 +3071,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             } 
         }
       }
-    Double refPix;
-    Vector<Double> chanFreq;
-    Vector<Double> chanFreqStep;
+    double refPix;
+    Vector<double> chanFreq;
+    Vector<double> chanFreqStep;
     String specmode;
 
     if(mode=="cubesource"){
@@ -3091,7 +3091,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		   phaseCenterToUse))
       throw(AipsError("Failed to determine channelization parameters"));
 
-    Bool nonLinearFreq(false);
+    bool nonLinearFreq(false);
     String veltype_p=veltype;
     casacore::ToUpperCaseInPlace(veltype_p);
     if(casacore::StringContains(veltype_p, "OPTICAL") || (veltype_p == "Z") || casacore::StringContains(veltype_p, "BETA") ||
@@ -3101,11 +3101,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
 
     SpectralCoordinate mySpectral;
-    Double stepf;
+    double stepf;
     if(!nonLinearFreq) 
     //TODO: velocity mode default start case (use last channels?)
       {
-        Double startf=chanFreq[0];
+        double startf=chanFreq[0];
         //Double stepf=chanFreqStep[0];
         if(chanFreq.nelements()==1) 
           {
@@ -3115,7 +3115,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           { 
             stepf=chanFreq[1]-chanFreq[0];
           }
-        Double restf=qrestfreq.getValue("Hz");
+        double restf=qrestfreq.getValue("Hz");
 	//stepf=9e8;
         if ( mode=="mfs" and restf == 0.0 ) restf = restFreq[0].getValue("Hz");
         //cerr<<" startf="<<startf<<" stepf="<<stepf<<" refPix="<<refPix<<" restF="<<restf<<endl;
@@ -3149,17 +3149,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             //mySpectral = SpectralCoordinate(freqFrameValid ? MFrequency::Undefined : MFrequency::REST,
             mySpectral = SpectralCoordinate(freqFrame == MFrequency::REST ? 
                                             MFrequency::REST : MFrequency::Undefined,
-                                            chanFreq, (Double)qrestfreq.getValue("Hz"));
+                                            chanFreq, (double)qrestfreq.getValue("Hz"));
           }
 	else if (mode=="cubesource") 
           {
             mySpectral = SpectralCoordinate(MFrequency::REST,
-                                            chanFreq, (Double)qrestfreq.getValue("Hz"));
+                                            chanFreq, (double)qrestfreq.getValue("Hz"));
           }
         else 
           {
             mySpectral = SpectralCoordinate(freqFrameValid ? freqFrame : MFrequency::REST,
-                 chanFreq, (Double)qrestfreq.getValue("Hz"));
+                 chanFreq, (double)qrestfreq.getValue("Hz"));
           }
       }
     //cout << "Rest Freq : " << restFreq << endl;
@@ -3167,10 +3167,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //for(uInt k=1 ; k < restFreq.nelements(); ++k)
       //mySpectral.setRestFrequency(restFreq[k].getValue("Hz"));
      
-    uInt nrestfreq = restFreq.nelements();
+    unsigned int nrestfreq = restFreq.nelements();
     if ( nrestfreq > 1 ) {
-      Vector<Double> restfreqval( nrestfreq - 1 );
-      for ( uInt k=1 ; k < nrestfreq; ++k ) {
+      Vector<double> restfreqval( nrestfreq - 1 );
+      for ( unsigned int k=1 ; k < nrestfreq; ++k ) {
         restfreqval[k-1] = restFreq[k].getValue("Hz");
       }    
       mySpectral.setRestFrequencies(restfreqval, 0, true);
@@ -3185,7 +3185,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     ////////////////// Stokes Coordinate
    
-    Vector<Int> whichStokes = decideNPolPlanes(stokes);
+    Vector<int> whichStokes = decideNPolPlanes(stokes);
     if(whichStokes.nelements()==0)
       throw(AipsError("Stokes selection of " + stokes + " is invalid"));
     StokesCoordinate myStokes(whichStokes);
@@ -3502,7 +3502,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     MDirection outdir;
     String ephemtab(movingSource);
     if(movingSource=="TRACKFIELD"){
-      Int fieldID=MSColumns(ms).fieldId()(0);
+      int fieldID=MSColumns(ms).fieldId()(0);
       ephemtab=Path(MSColumns(ms).field().ephemPath(fieldID)).absoluteName();
     }
     casacore::MDirection::Types planetType=MDirection::castType(trackDir.getRef().getType());
@@ -3529,25 +3529,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return outdir;
   }
   
-  Bool SynthesisParamsImage::getImFreq(Vector<Double>& chanFreq, Vector<Double>& chanFreqStep, 
-                                       Double& refPix, String& specmode,
+  bool SynthesisParamsImage::getImFreq(Vector<double>& chanFreq, Vector<double>& chanFreqStep, 
+                                       double& refPix, String& specmode,
                                        const MEpoch& obsEpoch, const MPosition& obsPosition, 
-                                       const Vector<Double>& dataChanFreq, 
-                                       const Vector<Double>& dataChanWidth,
+                                       const Vector<double>& dataChanFreq, 
+                                       const Vector<double>& dataChanWidth,
                                        const MFrequency::Types& dataFrame, 
-                                       const Quantity& qrestfreq, const Double& freqmin, const Double& freqmax,
+                                       const Quantity& qrestfreq, const double& freqmin, const double& freqmax,
 				       const MDirection& phaseCenter) 
   {
 
     String inStart, inStep; 
     specmode = findSpecMode(mode);
     String freqframe;
-    Bool verbose("true"); // verbose logging messages from calcChanFreqs
+    bool verbose("true"); // verbose logging messages from calcChanFreqs
     LogIO os( LogOrigin("SynthesisParamsImage","getImFreq",WHERE) );
 
     refPix=0.0; 
-    Bool descendingfreq(false);
-    Bool descendingoutfreq(false);
+    bool descendingfreq(false);
+    bool descendingoutfreq(false);
 
     if( casacore::StringContains(mode, "cube") )
       { 
@@ -3642,8 +3642,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       ostr << " phaseCenter='" << phaseCenter;
       os << ostr.str()<<"' ";
 
-      Double dummy; // dummy variable  - weightScale is not used here
-      Bool rst=MSTransformRegridder::calcChanFreqs(os,
+      double dummy; // dummy variable  - weightScale is not used here
+      bool rst=MSTransformRegridder::calcChanFreqs(os,
                            chanFreq, 
                            chanFreqStep,
                            dummy,
@@ -3690,10 +3690,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         // used to set spectralCoordinates in all the cases.
         //
         // also do for chanFreqStep..
-        std::vector<Double> stlchanfreq;
+        std::vector<double> stlchanfreq;
         chanFreq.tovector(stlchanfreq);
         std::reverse(stlchanfreq.begin(),stlchanfreq.end());
-        chanFreq=Vector<Double>(stlchanfreq);
+        chanFreq=Vector<double>(stlchanfreq);
         chanFreqStep=-chanFreqStep;
       }
     }
@@ -3701,7 +3701,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       chanFreq.resize(1);
       chanFreqStep.resize(1);
       //chanFreqStep[0] = freqmax - freqmin;
-      Double freqmean = (freqmin + freqmax)/2;
+      double freqmean = (freqmin + freqmax)/2;
       if (refFreq.getValue("Hz")==0) {
         chanFreq[0] = freqmean;
         refPix = 0.0;
@@ -3731,8 +3731,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }//getImFreq
   /////////////////////////
-  Double SynthesisParamsImage::getCubeImageStartFreq(){
-    Double inStartFreq=-1.0;
+  double SynthesisParamsImage::getCubeImageStartFreq(){
+    double inStartFreq=-1.0;
     String checkspecmode("");
     if(casacore::StringContains(mode, "cube")) {
       checkspecmode = findSpecMode(mode);
@@ -3782,9 +3782,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  Vector<Int> SynthesisParamsImage::decideNPolPlanes(const String& stokes) const
+  Vector<int> SynthesisParamsImage::decideNPolPlanes(const String& stokes) const
   {
-    Vector<Int> whichStokes(0);
+    Vector<int> whichStokes(0);
     if(stokes=="I" || stokes=="Q" || stokes=="U" || stokes=="V" || 
        stokes=="RR" ||stokes=="LL" || 
        stokes=="XX" || stokes=="YY" ) {
@@ -3823,7 +3823,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   IPosition SynthesisParamsImage::shp() const
   {
-    uInt nStokes = ( decideNPolPlanes(stokes) ).nelements();
+    unsigned int nStokes = ( decideNPolPlanes(stokes) ).nelements();
 
     if( imsize[0]<=0 || imsize[1]<=0 || nStokes<=0 || nchan<=0 )
       {
@@ -3843,14 +3843,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Record newimpar( impar );
       if ( impar.isDefined("csys") ) 
        { 
-           Vector<Int> newimsize(2);
+           Vector<int> newimsize(2);
            newimsize[0] = imshape[0];
            newimsize[1] = imshape[1];
            newimpar.define("imsize", newimsize);
            if ( newimpar.isDefined("direction0") )
              {
                Record dirRec = newimpar.subRecord("direction0");
-               Vector<Double> cdelta = dirRec.asArrayDouble("cdelt");
+               Vector<double> cdelta = dirRec.asArrayDouble("cdelt");
                Vector<String> cells(2);
                cells[0] = casacore::ValueToString(-1*cdelta[0]) + "rad";
                cells[1] = casacore::ValueToString(-1*cdelta[1]) + "rad";
@@ -3861,7 +3861,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                Record stokesRec = newimpar.subRecord("stokes1");
                Vector<String> stokesvecs = stokesRec.asArrayString("stokes"); 
                String stokesStr;
-               for (uInt j = 0; j < stokesvecs.nelements(); j++)
+               for (unsigned int j = 0; j < stokesvecs.nelements(); j++)
                  {
                      stokesStr+=stokesvecs[j];
                  }
@@ -3875,9 +3875,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                Record specRec = newimpar.subRecord("spectral2");
                if ( specRec.isDefined("restfreqs") ) 
                  {
-                   Vector<Double> restfs = specRec.asArrayDouble("restfreqs");
+                   Vector<double> restfs = specRec.asArrayDouble("restfreqs");
                    Vector<String> restfstrs(restfs.nelements());
-                   for(uInt restf=0; restf<restfs.nelements(); restf++){restfstrs[restf] = casacore::ValueToString(restfs[restf]) + "Hz";}
+                   for(unsigned int restf=0; restf<restfs.nelements(); restf++){restfstrs[restf] = casacore::ValueToString(restfs[restf]) + "Hz";}
                    newimpar.define("restfreq",restfstrs);
                  }
                //reffreq?
@@ -4012,7 +4012,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
 
       if ( ftmachine=="awprojectft" &&
-           usePointing==True &&
+           usePointing==true &&
            pointingOffsetSigDev.nelements() != 2 ) {
           // Set the default to a large value so that it behaves like CASA 5.6's usepointing=True.
           pointingOffsetSigDev.resize(2);
@@ -4121,7 +4121,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         " and set wprojplanes to a value > 1 to trigger AW-Projection.\n";
     }
 
-    if ( ftmachine == "awprojectft" and usePointing == True and
+    if ( ftmachine == "awprojectft" and usePointing == true and
          pointingOffsetSigDev.nelements() != 2 ) {
       err += "The pointingoffsetsigdev parameter must be"
         " a two-element vector of doubles in order to be used with usepointing=True"
@@ -4195,7 +4195,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     gwidth = Quantity(-1.0);
     jwidth = Quantity(-1.0);
     minWeight = 0.0;
-    clipMinMax = False;
+    clipMinMax = false;
 
     // Mapper type
     mType = String("default");
@@ -4646,7 +4646,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  Vector<String> bpars;
 		  err += readVal( inrec, String("restoringbeam"), bpars );
 
-		  for (uInt i=0;i<bpars.nelements();i++) { errinfo += bpars[i] + " "; }
+		  for (unsigned int i=0;i<bpars.nelements();i++) { errinfo += bpars[i] + " "; }
 
 		  if( bpars.nelements()==1 && bpars[0].length()>0 ) { 
 		    if( bpars[0]=="common") { usebeam="common"; }
@@ -4681,7 +4681,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    if( inrec.dataType("interactive")==TpBool )     
 	      {err += readVal( inrec, String("interactive"), interactive );}
 	    else if ( inrec.dataType("interactive")==TpInt )
-	      {Int inter=0; err += readVal( inrec, String("interactive"), inter); interactive=(Bool)inter;}
+	      {int inter=0; err += readVal( inrec, String("interactive"), inter); interactive=(bool)inter;}
 	  }
 
 	//err += readVal( inrec, String("interactive"), interactive );
@@ -4751,7 +4751,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     fracOfPeak=0.0; 
     nMask=0;
     interactive=false;
-    autoAdjust=False;
+    autoAdjust=false;
     fusedThreshold = 0.0;
     specmode="mfs";
     largestscale = -1;

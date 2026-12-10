@@ -31,6 +31,7 @@
 #define ASDM_ASDMSTMAN_H
 
 //# Includes
+#include <cstdint>
 #include <asdmstman/AsdmIndex.h>
 #include <casacore/tables/DataMan/DataManager.h>
 #include <casacore/casa/IO/FiledesIO.h>
@@ -147,19 +148,19 @@ public:
   // Is this a regular storage manager?
   // It is regular if it allows addition of rows and writing dara in them.
   // <br>We need to return false here.
-  virtual casacore::Bool isRegular() const;
+  virtual bool isRegular() const;
 
   // The storage manager can add rows, but does nothing.
-  virtual casacore::Bool canAddRow() const;
+  virtual bool canAddRow() const;
   
   // The storage manager cannot delete rows.
-  virtual casacore::Bool canRemoveRow() const;
+  virtual bool canRemoveRow() const;
   
   // The storage manager can add columns, which does not really do something.
-  virtual casacore::Bool canAddColumn() const;
+  virtual bool canAddColumn() const;
   
   // Columns can be removed, but it does not do anything at all.
-  virtual casacore::Bool canRemoveColumn() const;
+  virtual bool canRemoveColumn() const;
   
   // Make the object from the type name string.
   // This function gets registered in the casacore::DataManager "constructor" map.
@@ -173,15 +174,15 @@ public:
 
 
   // Get the data shape.
-  casacore::IPosition getShape (casacore::uInt rownr);
+  casacore::IPosition getShape (unsigned int rownr);
 
   // Get data.
-  void getData (casacore::uInt rownr, casacore::Complex* buf);
+  void getData (unsigned int rownr, casacore::Complex* buf);
 
   // Get float data
-  void getData (casacore::uInt rownr, casacore::Float* buf);
+  void getData (unsigned int rownr, float* buf);
 
-  casacore::uInt getAsdmStManVersion() const
+  unsigned int getAsdmStManVersion() const
     { return itsVersion; }
 
   // access the references to the ASDM BDFs
@@ -189,7 +190,7 @@ public:
 
   // overwrite the BDFNames (casacore::Block needs to have same size as original,
   // returns false otherwise)
-  casacore::Bool setBDFNames(casacore::Block<casacore::String>& bDFNames);
+  bool setBDFNames(casacore::Block<casacore::String>& bDFNames);
 
   // overwrite the index with the information presently stored in the
   // data manager
@@ -204,21 +205,21 @@ private:
   
   // Flush and optionally fsync the data.
   // It does nothing, and returns false.
-  virtual casacore::Bool flush (casacore::AipsIO&, casacore::Bool doFsync);
+  virtual bool flush (casacore::AipsIO&, bool doFsync);
   
   // Let the storage manager create files as needed for a new table.
   // This allows a column with an indirect array to create its file.
-  virtual void create (casacore::uInt nrrow);
+  virtual void create (unsigned int nrrow);
   
   // Open the storage manager file for an existing table.
-  virtual void open (casacore::uInt nrrow, casacore::AipsIO&); //# should never be called
+  virtual void open (unsigned int nrrow, casacore::AipsIO&); //# should never be called
 
   // Prepare the columns (needed for UvwColumn).
   virtual void prepare();
 
   // Resync the storage manager with the new file contents.
   // It does nothing.
-  virtual void resync (casacore::uInt nrrow);
+  virtual void resync (unsigned int nrrow);
 
   // Reopen the storage manager files for read/write.
   // It does nothing.
@@ -233,11 +234,11 @@ private:
   // It cannot do it, so it does nothing.
   // This function will be called, because this storage manager is not the
   // only one used in an ASDM MS.
-  virtual void addRow (casacore::uInt nrrow);
+  virtual void addRow (unsigned int nrrow);
   
   // Delete a row from all columns.
   // It cannot do it, so throws an exception.
-  virtual void removeRow (casacore::uInt rowNr);
+  virtual void removeRow (unsigned int rowNr);
   
   // Do the final addition of a column.
   // It won't do anything.
@@ -271,24 +272,24 @@ private:
   void closeBDF();
 
   // Return the entry number in the index containing the row.
-  casacore::uInt searchIndex (casacore::Int64 rownr);
+  unsigned int searchIndex (std::int64_t rownr);
 
   // Return the index block containing the row.
   // It sets itsIndexEntry to that block.
-  const AsdmIndex& findIndex (casacore::Int64 rownr);
+  const AsdmIndex& findIndex (std::int64_t rownr);
 
   // Get data from the buffer.
   // <group>
-  void getShort (const AsdmIndex&, casacore::Complex* buf, casacore::uInt bl, casacore::uInt spw);
-  void getInt   (const AsdmIndex&, casacore::Complex* buf, casacore::uInt bl, casacore::uInt spw);
-  void getFloat (const AsdmIndex&, casacore::Complex* buf, casacore::uInt bl, casacore::uInt spw);
-  void getAuto  (const AsdmIndex&, casacore::Complex* buf, casacore::uInt bl);
-  void getAuto  (const AsdmIndex&, casacore::Float* buf, casacore::uInt bl);
+  void getShort (const AsdmIndex&, casacore::Complex* buf, unsigned int bl, unsigned int spw);
+  void getInt   (const AsdmIndex&, casacore::Complex* buf, unsigned int bl, unsigned int spw);
+  void getFloat (const AsdmIndex&, casacore::Complex* buf, unsigned int bl, unsigned int spw);
+  void getAuto  (const AsdmIndex&, casacore::Complex* buf, unsigned int bl);
+  void getAuto  (const AsdmIndex&, float* buf, unsigned int bl);
   // </group>
 
 
   // set transposeBLNum_v
-  void setTransposeBLNum(casacore::uInt nBl);
+  void setTransposeBLNum(unsigned int nBl);
 
   //# Declare member variables.
   // Name of data manager.
@@ -299,20 +300,20 @@ private:
   casacore::FiledesIO*             itsBDF;
   int                    itsFD;
   int                    itsOpenBDF;
-  casacore::Int64                  itsFileOffset;
-  casacore::Bool   itsDoSwap;       //# true = byte-swapping is needed
+  std::int64_t                  itsFileOffset;
+  bool   itsDoSwap;       //# true = byte-swapping is needed
   casacore::Record itsSpec;         //# casacore::Data manager properties
-  casacore::uInt   itsVersion;      //# Version of AsdmStMan casacore::MeasurementSet
+  unsigned int   itsVersion;      //# Version of AsdmStMan casacore::MeasurementSet
   //# Fields to keep track of last block accessed.
-  casacore::Int64  itsStartRow;     //# First row of data block
-  casacore::Int64  itsEndRow;       //# First row of next data block
-  casacore::uInt   itsIndexEntry;   //# Index entry number of current data block
+  std::int64_t  itsStartRow;     //# First row of data block
+  std::int64_t  itsEndRow;       //# First row of next data block
+  unsigned int   itsIndexEntry;   //# Index entry number of current data block
   std::vector<char>      itsData;
   std::vector<AsdmIndex> itsIndex;
-  std::vector<casacore::Int64>     itsIndexRows;
+  std::vector<std::int64_t>     itsIndexRows;
 
-  casacore::uInt              itsNBl;
-  std::vector<casacore::uInt>      itsTransposeBLNum_v;
+  unsigned int              itsNBl;
+  std::vector<unsigned int>      itsTransposeBLNum_v;
 };
 
 

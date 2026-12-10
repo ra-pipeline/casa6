@@ -51,16 +51,16 @@ class SingleDishBeamUtil
   /* 
    * Return pointing sampling of map
    */
-  casacore::Bool getPointingSamplingRaster(
-		     casacore::Quantum<casacore::Vector<casacore::Double>> &sampling,
+  bool getPointingSamplingRaster(
+		     casacore::Quantum<casacore::Vector<double>> &sampling,
                      casacore::Quantity &positionAngle);
  private:
   // get pointing direction of rows in MS.
   // out put is a column major Matrix of PointingList in radian
   // (column=0: longitude, column=1: latitude)
   // Longitude is reorganized to in -pi~+pi range, if map area corsses 2pi. 
-  casacore::Bool getMapPointings(
-		       casacore::Matrix<casacore::Double> &pointingList);
+  bool getMapPointings(
+		       casacore::Matrix<double> &pointingList);
   std::shared_ptr<casacore::MeasurementSet> ms_;
   const casacore::String referenceFrame_;
   const casacore::String movingSource_;

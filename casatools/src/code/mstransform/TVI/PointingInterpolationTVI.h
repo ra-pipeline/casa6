@@ -19,7 +19,6 @@ namespace casa {
 namespace vi {
 
 using casacore::Vector;
-using casacore::Double;
 
 
 
@@ -28,8 +27,8 @@ class PointingInterpolationTVI : public TransformingVi2 {
 public:
 	class Interpolator {
 	public:
-		using PointingTimes = Vector<Double>;      // pointingsCount[antId]
-		using PointingDir   = Vector<Double>;      // 2
+		using PointingTimes = Vector<double>;      // pointingsCount[antId]
+		using PointingDir   = Vector<double>;      // 2
 		using PointingDirs  = Vector<PointingDir>; // pointingsCount[antId]
 		Interpolator();
 
@@ -46,12 +45,12 @@ public:
 					 const Vector<bool> &antSelected);       // nAnt
 
 		// Interpolation
-		Vector<Double> pointingDir(int ant,double time) const;
+		Vector<double> pointingDir(int ant,double time) const;
 		double nearestPointingTimeStamp() const;
 	private:
 		void clear();
 		void init(const Vector<bool> &antSelected = Vector<bool>());
-		using SplineSegmentCoeffs = Vector<Double>;           // 4
+		using SplineSegmentCoeffs = Vector<double>;           // 4
 		using DirSegmentCoeffs = Vector<SplineSegmentCoeffs>; // 2
 		using SplineCoeffs = Vector<DirSegmentCoeffs>;        // pointingsCount[antId] - 1
 		void computeSplineCoeffs(const PointingTimes& timeStamps,
@@ -101,7 +100,7 @@ public:
 			ViImplementation2 *inputVII);
 	PointingInterpolationVi2Factory(casacore::Record const &configuration,
 			const casacore::MeasurementSet *ms, const SortColumns &sortColumns,
-			casacore::Double timeInterval, casacore::Bool isWritable);
+			double timeInterval, bool isWritable);
 
 	// Destructor
 	~PointingInterpolationVi2Factory();

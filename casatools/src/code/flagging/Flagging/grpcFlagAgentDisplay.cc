@@ -502,12 +502,12 @@ FlagAgentDisplay::plotter_t::plotter_t(std::shared_ptr<grpcFlagAgentState> state
 }
 
 
-FlagAgentDisplay::FlagAgentDisplay(FlagDataHandler *dh, Record config, Bool writePrivateFlagCube):
+FlagAgentDisplay::FlagAgentDisplay(FlagDataHandler *dh, Record config, bool writePrivateFlagCube):
         		FlagAgentBase(dh,config,ANTENNA_PAIRS_INTERACTIVE,writePrivateFlagCube),
             	gui_state(new grpcFlagAgentState),
         		dataplotter_p(NULL),reportplotter_p(NULL), pause_p(false),
         		fieldId_p(-1), fieldName_p(""), scanStart_p(-1), scanEnd_p(-1), spwId_p(-1),
-        		nPolarizations_p(1), freqList_p(Vector<Double>()),
+        		nPolarizations_p(1), freqList_p(Vector<double>()),
         		dataDisplay_p(false), reportDisplay_p(false),reportFormat_p("screen"),
         		stopAndExit_p(false),/* reportReturn_p(false),*/ showBandpass_p(false)
 {
@@ -904,7 +904,7 @@ FlagAgentDisplay::iterateAntennaPairsInteractive(antennaPairMap *antennaPairMap_
 	if (!checkVisExpression(flagDataHandler_p->getPolarizationMap())) return;
 
 	// Iterate through antenna pair map
-	std::pair<Int,Int> antennaPair;
+	std::pair<int,int> antennaPair;
 	antennaPairMapIterator myAntennaPairMapIterator;
 	bool stepback=false;
 	for (myAntennaPairMapIterator=antennaPairMap_ptr->begin(); myAntennaPairMapIterator != antennaPairMap_ptr->end(); ++myAntennaPairMapIterator)
@@ -1063,8 +1063,8 @@ FlagAgentDisplay::iterateAntennaPairsInteractive(antennaPairMap *antennaPairMap_
 }// end iterateAntennaPairsInteractive
 
 
-Bool
-FlagAgentDisplay::skipBaseline(std::pair<Int,Int> antennaPair)
+bool
+FlagAgentDisplay::skipBaseline(std::pair<int,int> antennaPair)
 {
 	std::string antenna1Name = flagDataHandler_p->antennaNames_p->operator()(antennaPair.first);
 	std::string antenna2Name = flagDataHandler_p->antennaNames_p->operator()(antennaPair.second);
@@ -1075,14 +1075,14 @@ FlagAgentDisplay::skipBaseline(std::pair<Int,Int> antennaPair)
 
 bool
 FlagAgentDisplay::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer,
-		VisMapper &visibilities,FlagMapper &flags,Int antenna1,Int antenna2,
-		vector<uInt> &/*rows*/)
+		VisMapper &visibilities,FlagMapper &flags,int antenna1,int antenna2,
+		vector<unsigned int> &/*rows*/)
 {
 	logger_p->origin(LogOrigin(agentName_p,__FUNCTION__,WHERE));
 	// Gather shapes
 	IPosition flagCubeShape = visibilities.shape();
-	uInt nChannels = flagCubeShape(0);
-	uInt nTimes = flagCubeShape(1);
+	unsigned int nChannels = flagCubeShape(0);
+	unsigned int nTimes = flagCubeShape(1);
 
 	// Read antenna names for the current baseline
 	String antenna1Name = flagDataHandler_p->antennaNames_p->operator()(antenna1);
@@ -1099,7 +1099,7 @@ FlagAgentDisplay::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer,
 
 	// Get Frequency List
 	freqList_p.resize(nChannels);
-	for(uInt ch=0;ch<nChannels;ch++) freqList_p[ch]=(Double)ch;
+	for(unsigned int ch=0;ch<nChannels;ch++) freqList_p[ch]=(double)ch;
 
 
 	/*
@@ -1139,7 +1139,7 @@ FlagAgentDisplay::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer,
 	// J.G. : If you find a better way to do this, please change this...
 	if(dataDisplay_p==true && dataplotter_p!=NULL)
 	{
-		Int nrows;
+		int nrows;
 		if(showBandpass_p==true) nrows=3;
 		else nrows=2;
 
@@ -1153,9 +1153,9 @@ FlagAgentDisplay::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer,
 	}
 
 	// Initialize Plot Arrays and other vars
-	Float runningsum=0, runningflag=0,runningpreflag=0;
-	Vector<Float> vecflagdat(0), vecdispdat(0);
-	Vector<Float> origspectrum(0), flagspectrum(0), precountspec(0), countspec(0);
+	float runningsum=0, runningflag=0,runningpreflag=0;
+	Vector<float> vecflagdat(0), vecdispdat(0);
+	Vector<float> origspectrum(0), flagspectrum(0), precountspec(0), countspec(0);
 	if(dataDisplay_p)
 	{
 		vecflagdat.resize(nChannels * nTimes); vecdispdat.resize(nChannels * nTimes);
@@ -1172,7 +1172,7 @@ FlagAgentDisplay::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer,
 			origspectrum=0.0; flagspectrum=0.0; precountspec=0.0; countspec=0.0;
 			for(int ch=0;ch<(int) nChannels;ch++)  // Start Channel Loop
 			{
-				for(uInt tm=0;tm<nTimes;tm++)  // Start Time Loop
+				for(unsigned int tm=0;tm<nTimes;tm++)  // Start Time Loop
 				{
 					// UUU FOR TEST ONLY -- Later, enable additional ManualFlagAgent in the tFlagAgentDisplay
 					/////if(ch>10 && ch<20) flags.applyFlag(ch,tm);
@@ -1187,8 +1187,8 @@ FlagAgentDisplay::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer,
 					countspec[ch] += ( ! flags.getModifiedFlags(pl,ch,tm) );
 
 					runningsum += visibilities(pl,ch,tm);
-					runningflag += (Float)(flags.getModifiedFlags(pl,ch,tm));
-					runningpreflag += (Float)(flags.getOriginalFlags(pl,ch,tm));
+					runningflag += (float)(flags.getModifiedFlags(pl,ch,tm));
+					runningpreflag += (float)(flags.getOriginalFlags(pl,ch,tm));
 
 				}// End Time Loop
 			}//End Channel Loop
@@ -1212,7 +1212,7 @@ FlagAgentDisplay::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer,
 			{
 
 				// Make the Before/After bandpass plots
-				for(uInt ch=0;ch<nChannels;ch++)
+				for(unsigned int ch=0;ch<nChannels;ch++)
 				{
 					if(precountspec[ch]==0) {origspectrum[ch]=0.0; precountspec[ch]=1.0;}
 					if(countspec[ch]==0) {flagspectrum[ch]=0.0; countspec[ch]=1.0;}
@@ -1329,14 +1329,14 @@ FlagAgentDisplay::getReport()
 
 //----------------------------------------------------------------------------------------------------------
 // Go through the list of reports and make plots
-Bool
+bool
 FlagAgentDisplay::displayReports(FlagReport &combinedReport)
 {
 	logger_p->origin(LogOrigin(agentName_p,__FUNCTION__,WHERE));
 
 	if(reportDisplay_p && !stopAndExit_p)
 	{
-		Int nReports = combinedReport.nReport();
+		int nReports = combinedReport.nReport();
 
 		if( dataplotter_p != NULL ) {
             done(dataplotter_p);
@@ -1344,9 +1344,9 @@ FlagAgentDisplay::displayReports(FlagReport &combinedReport)
         }
 		if(nReports>0 && reportplotter_p==NULL) buildReportPlotWindow();
 
-		Bool stepback=false;
+		bool stepback=false;
 
-		for (Int reportid=0; reportid<nReports; reportid++)
+		for (int reportid=0; reportid<nReports; reportid++)
 		{
 			String agentName, title, xlabel, ylabel;
 			FlagReport oneRep;
@@ -1354,10 +1354,10 @@ FlagAgentDisplay::displayReports(FlagReport &combinedReport)
 			if(stepback==true)
 			{
 				// Go back until a valid one is found.
-				Int previd=-1;
-				for( Int rep=reportid-1; rep>=0; --rep)
+				int previd=-1;
+				for( int rep=reportid-1; rep>=0; --rep)
 				{
-					Bool valid = combinedReport.accessReport(rep,oneRep);
+					bool valid = combinedReport.accessReport(rep,oneRep);
 					if(valid)
 					{
 						String type = oneRep.reportType();
@@ -1382,7 +1382,7 @@ FlagAgentDisplay::displayReports(FlagReport &combinedReport)
 			}
 
 
-			Bool valid = combinedReport.accessReport(reportid,oneRep);
+			bool valid = combinedReport.accessReport(reportid,oneRep);
 			if(valid)
 			{
 				oneRep.get( RecordFieldId("name") , agentName );
@@ -1399,7 +1399,7 @@ FlagAgentDisplay::displayReports(FlagReport &combinedReport)
 						oneRep.get( RecordFieldId("xlabel") , xlabel );
 						oneRep.get( RecordFieldId("ylabel") , ylabel );
 
-						Array<Float> data;
+						Array<float> data;
 						oneRep.get( RecordFieldId("data"+casacore::String(casacore::ValueToString(0))) , data );
 
                         std::vector<float> flatdata(data.begin(),data.end());
@@ -1417,10 +1417,10 @@ FlagAgentDisplay::displayReports(FlagReport &combinedReport)
 
                         erase( reportplotter_p, report_panels_p[0] );
 
-						Int ndata = oneRep.nData();
-						for(Int datid=0;datid<ndata;datid++)
+						int ndata = oneRep.nData();
+						for(int datid=0;datid<ndata;datid++)
 						{
-							Vector<Float> xdata,ydata,error;
+							Vector<float> xdata,ydata,error;
 							String legendlabel,plottype="line",errortype="";
 							oneRep.get( RecordFieldId("xdata"+casacore::String(casacore::ValueToString(datid))) , xdata );
 							oneRep.get( RecordFieldId("ydata"+casacore::String(casacore::ValueToString(datid))) , ydata );
@@ -1513,7 +1513,7 @@ FlagAgentDisplay::displayReports(FlagReport &combinedReport)
 // enabled when we get per-chunk 'extra info' displays/reports from
 // the agents. Right now, it's redundant info, and takes up too much
 // space on small laptop screens.
-Bool FlagAgentDisplay::buildDataPlotWindow()
+bool FlagAgentDisplay::buildDataPlotWindow()
 {
 
 	setDataLayout();
@@ -1521,7 +1521,7 @@ Bool FlagAgentDisplay::buildDataPlotWindow()
 
 	dataplotter_p.reset(new plotter_t(gui_state));
 
-	Int nrows;
+	int nrows;
 	if(showBandpass_p==true) nrows=3;
 	else nrows=2;
 	panels_p.resize(nPolarizations_p*nrows);
@@ -1533,7 +1533,7 @@ Bool FlagAgentDisplay::buildDataPlotWindow()
 
 	if(nPolarizations_p>1)
 	{
-		for(Int i=1;i<(int) nPolarizations_p;i++)
+		for(int i=1;i<(int) nPolarizations_p;i++)
 		{
             panels_p[i] = create_panel(dataplotter_p,panels_p[i-1],false);
 		}
@@ -1580,7 +1580,7 @@ Bool FlagAgentDisplay::buildDataPlotWindow()
 }// end buildDataPlotWindow
 
 
-Bool FlagAgentDisplay::buildReportPlotWindow()
+bool FlagAgentDisplay::buildReportPlotWindow()
 {
 
 	setReportLayout();
@@ -1671,9 +1671,9 @@ void FlagAgentDisplay :: getReportUserInput() {
 //////   Plot functions
 //////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void FlagAgentDisplay::DisplayRaster(Int xdim, Int ydim, Vector<Float> &data, int frame)
+void FlagAgentDisplay::DisplayRaster(int xdim, int ydim, Vector<float> &data, int frame)
 {
-	if(data.nelements() != (uInt) xdim*ydim)
+	if(data.nelements() != (unsigned int) xdim*ydim)
 	{
 		logger_p->origin(LogOrigin(agentName_p,__FUNCTION__,WHERE));
 		*logger_p << LogIO::WARN << "Error in data XY dimensions. Not plotting" << LogIO::POST;
@@ -1689,7 +1689,7 @@ void FlagAgentDisplay::DisplayRaster(Int xdim, Int ydim, Vector<Float> &data, in
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
-void FlagAgentDisplay::DisplayLine(Int /*xdim*/, Vector<Double> &xdata, Vector<Float> &ydata, String label, String color, Bool hold, int frame)
+void FlagAgentDisplay::DisplayLine(int /*xdim*/, Vector<double> &xdata, Vector<float> &ydata, String label, String color, bool hold, int frame)
 {
 	if(xdata.nelements() != ydata.nelements())
 	{
@@ -1702,7 +1702,7 @@ void FlagAgentDisplay::DisplayLine(Int /*xdim*/, Vector<Double> &xdata, Vector<F
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void FlagAgentDisplay::DisplayScatter(Int /*xdim*/, Vector<Double> &xdata, Vector<Float> &ydata, String label, String color, Bool hold, int frame)
+void FlagAgentDisplay::DisplayScatter(int /*xdim*/, Vector<double> &xdata, Vector<float> &ydata, String label, String color, bool hold, int frame)
 {
 	if(xdata.nelements() != ydata.nelements())
 	{
@@ -1718,7 +1718,7 @@ void FlagAgentDisplay::DisplayScatter(Int /*xdim*/, Vector<Double> &xdata, Vecto
 
 // Display scatter dots, with optional vertical error-bars, or circles or text labels, or all together.
 // Send in vectors of size 0 for radii and pointlabels and error to disable them.
-void FlagAgentDisplay::DisplayLineScatterError(std::shared_ptr<FlagAgentDisplay::plotter_t> plotter, String &plottype, Vector<Float> &xdata, Vector<Float> &ydata, String &errortype, Vector<Float> &error, String label, String color, int frame)
+void FlagAgentDisplay::DisplayLineScatterError(std::shared_ptr<FlagAgentDisplay::plotter_t> plotter, String &plottype, Vector<float> &xdata, Vector<float> &ydata, String &errortype, Vector<float> &error, String label, String color, int frame)
 {
 	// Check X and Y shapes
 	if(xdata.nelements() != ydata.nelements())
@@ -1757,9 +1757,9 @@ void FlagAgentDisplay::DisplayLineScatterError(std::shared_ptr<FlagAgentDisplay:
 
 		if(errortype == "bar")
 		{
-			Vector<Double>pointerror(2);
-			Vector<Double>xval(2);
-			for ( Int onepoint=0; onepoint<(Int) error.nelements(); onepoint++)
+			Vector<double>pointerror(2);
+			Vector<double>xval(2);
+			for ( int onepoint=0; onepoint<(int) error.nelements(); onepoint++)
 			{
 				xval[0]=xdata[onepoint];
 				xval[1]=xdata[onepoint];
@@ -1771,9 +1771,9 @@ void FlagAgentDisplay::DisplayLineScatterError(std::shared_ptr<FlagAgentDisplay:
 		}
 		else if(errortype == "separator")
 		{
-			Vector<Double>pointerror(2);
-			Vector<Double>xval(2);
-			for ( Int onepoint=0; onepoint<(Int) error.nelements(); onepoint++)
+			Vector<double>pointerror(2);
+			Vector<double>xval(2);
+			for ( int onepoint=0; onepoint<(int) error.nelements(); onepoint++)
 			{
 				xval[0]=xdata[onepoint];
 				xval[1]=xdata[onepoint];
@@ -1786,15 +1786,15 @@ void FlagAgentDisplay::DisplayLineScatterError(std::shared_ptr<FlagAgentDisplay:
 		else if(errortype == "circle")
 		{
 			// Check Circle shape ( if not zero, must match xdata,ydata)
-			Vector<Double>xval(1),yval(1);
-			for ( Int onepoint=0; onepoint<(Int) error.nelements(); onepoint++)
+			Vector<double>xval(1),yval(1);
+			for ( int onepoint=0; onepoint<(int) error.nelements(); onepoint++)
 			{
 				xval[0]=xdata[onepoint];
 				yval[0]=ydata[onepoint];
 				// function signature should allow a float for the error bar
 				scatter( plotter, frame, std::vector<float>(xval.begin(),xval.end()),
                          std::vector<float>(yval.begin(),yval.end()), color, "", "ellipse",
-                         static_cast<Int>(error[onepoint]), 4 );
+                         static_cast<int>(error[onepoint]), 4 );
 				// Note : I think this plots the centre point too. If so, it's a repeat....
 			}
 		}
@@ -1818,7 +1818,7 @@ void FlagAgentDisplay::DisplayLineScatterError(std::shared_ptr<FlagAgentDisplay:
 //////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-Bool FlagAgentDisplay :: setDataLayout()
+bool FlagAgentDisplay :: setDataLayout()
 {
 
 	dock_xml_p = "\
@@ -1941,7 +1941,7 @@ Bool FlagAgentDisplay :: setDataLayout()
 }// end of SetLayout
 
 
-Bool FlagAgentDisplay :: setReportLayout()
+bool FlagAgentDisplay :: setReportLayout()
 {
 
 	report_dock_xml_p = "\

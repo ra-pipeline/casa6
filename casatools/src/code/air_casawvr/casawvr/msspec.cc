@@ -29,12 +29,12 @@ namespace LibAIR2 {
     const size_t nspw=specTable.nrow();
 
     // Number of channels 
-    casacore::ScalarColumn<casacore::Int> nc
+    casacore::ScalarColumn<int> nc
       (specTable,
        casacore::MSSpectralWindow::columnName(casacore::MSSpectralWindow::NUM_CHAN));
 
     // Frequencies of the channels
-    casacore::ArrayColumn<casacore::Double>
+    casacore::ArrayColumn<double>
       chfreq(specTable,
 	     casacore::MSSpectralWindow::columnName(casacore::MSSpectralWindow::CHAN_FREQ));
 
@@ -56,8 +56,8 @@ namespace LibAIR2 {
       size_t spwid=spwsout[ispw];
 
       s.spws[ispw].spwid=spwid;
-      casacore::Array<casacore::Double> freq;
-      chfreq.get(spwid, freq, casacore::True);
+      casacore::Array<double> freq;
+      chfreq.get(spwid, freq, true);
       s.spws[ispw].chf.resize(nc(spwid));
       for(size_t i=0; i< static_cast<size_t>(nc(spwid)); ++i)
       {
@@ -96,7 +96,7 @@ namespace LibAIR2 {
     const casacore::MSDataDescription dd(ms.dataDescription());
     const size_t n=dd.nrow();
 
-    casacore::ScalarColumn<casacore::Int>
+    casacore::ScalarColumn<int>
       spwid(dd,
 	    casacore::MSDataDescription::columnName(casacore::MSDataDescriptionEnums::SPECTRAL_WINDOW_ID));
 
@@ -117,7 +117,7 @@ namespace LibAIR2 {
     const casacore::MSDataDescription dd(ms.dataDescription());
     const size_t n=dd.nrow();
 
-    casacore::ScalarColumn<casacore::Int>
+    casacore::ScalarColumn<int>
       spwid(dd,
 	    casacore::MSDataDescription::columnName(casacore::MSDataDescriptionEnums::SPECTRAL_WINDOW_ID));
 
@@ -137,7 +137,7 @@ namespace LibAIR2 {
   {
     std::map<size_t, size_t> map=DataDescSPWMap(ms);
     const casacore::MSMainColumns cols(ms);
-    const casacore::ScalarColumn<casacore::Int> &dd=cols.dataDescId();
+    const casacore::ScalarColumn<int> &dd=cols.dataDescId();
     const size_t nrows=dd.nrow();          
     spw.resize(nrows);
     for(size_t ii=0; ii<nrows; ++ii)

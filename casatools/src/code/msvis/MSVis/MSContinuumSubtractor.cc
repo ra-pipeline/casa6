@@ -63,10 +63,10 @@ MSContinuumSubtractor::MSContinuumSubtractor (MeasurementSet& ms)
 {
 
   // Make a VisSet so scratch columns are created
-  Block<Int> nosort(0);
-  Matrix<Int> noselection;
-  Double timeInterval=0.0;
-  Bool compress(False);
+  Block<int> nosort(0);
+  Matrix<int> noselection;
+  double timeInterval=0.0;
+  bool compress(false);
   VisSet vs(ms,nosort,noselection,timeInterval,compress);
 
   nSpw_= vs.numberSpw();
@@ -97,14 +97,14 @@ void MSContinuumSubtractor::setField(const String& field)
 
   MSSelection mssel;
   mssel.setFieldExpr(field);
-  Vector<Int> fldlist;
+  Vector<int> fldlist;
   fldlist=mssel.getFieldList(ms_p);
 
   setFields(fldlist);
 
 }
 
-void MSContinuumSubtractor::setFields(const Vector<Int>& fieldIds)
+void MSContinuumSubtractor::setFields(const Vector<int>& fieldIds)
 {
   itsFieldIds = fieldIds;
 }
@@ -118,7 +118,7 @@ void MSContinuumSubtractor::setFitSpw(const String& fitspw)
   // Using MSSelection  
   MSSelection mssel;
   mssel.setSpwExpr(fitspw);
-  Vector<Int> spwlist;
+  Vector<int> spwlist;
   spwlist=mssel.getSpwList(ms_p);
 
   if (spwlist.nelements()==0) {
@@ -142,13 +142,13 @@ void MSContinuumSubtractor::setSubSpw(const String& subspw)
 
 }
 
-void MSContinuumSubtractor::setDataDescriptionIds(const Vector<Int>& ddIds)
+void MSContinuumSubtractor::setDataDescriptionIds(const Vector<int>& ddIds)
 {
   itsDDIds = ddIds;
 }
 
 // Set the solution interval in seconds, the value zero implies scan averaging
-void MSContinuumSubtractor::setSolutionInterval(Float solInt)
+void MSContinuumSubtractor::setSolutionInterval(float solInt)
 {
   itsSolInt = solInt;
 }
@@ -200,7 +200,7 @@ void MSContinuumSubtractor::setSolutionInterval(String solInt)
 
 
 // Set the order of the fit (1=linear)
-void MSContinuumSubtractor::setOrder(Int order)
+void MSContinuumSubtractor::setOrder(int order)
 {
   itsOrder = order;
 }
@@ -223,7 +223,7 @@ void MSContinuumSubtractor::subtract()
 
   if (itsFitChans.nelements()>0) {
     os<<"fit channels: " << LogIO::POST;
-    for (uInt i=0;i<itsFitChans.nrow();++i)
+    for (unsigned int i=0;i<itsFitChans.nrow();++i)
       os<<" spw="<<itsFitChans.row(i)(0)
 	<<": "<<itsFitChans.row(i)(1)<<"~"<<itsFitChans.row(i)(2)
 	<< LogIO::POST;
@@ -233,12 +233,12 @@ void MSContinuumSubtractor::subtract()
   select <<"select from $1 where ANTENNA1!=ANTENNA2";
   if (itsFieldIds.nelements()>0) {
     select<<" && FIELD_ID IN ["<<itsFieldIds(0);
-    for (uInt j=1; j<itsFieldIds.nelements(); j++) select<<", "<<itsFieldIds(j);
+    for (unsigned int j=1; j<itsFieldIds.nelements(); j++) select<<", "<<itsFieldIds(j);
     select<<"]";
   }
   if (itsDDIds.nelements()>0) {
     select<<" && DATA_DESC_ID IN ["<<itsDDIds(0);
-    for (uInt j=1; j<itsDDIds.nelements(); j++) select<<", "<<itsDDIds(j);
+    for (unsigned int j=1; j<itsDDIds.nelements(); j++) select<<", "<<itsDDIds(j);
     select<<"]";
   }
   //os <<"Selection string: "<<select.str()<<LogIO::POST;
@@ -250,38 +250,38 @@ void MSContinuumSubtractor::subtract()
   if (itsDDIds.nelements()>1) {
     cout<<"Processing "<<itsDDIds.nelements()<<" spectral windows"<<endl;
   }
-  for (uInt iDD=0; iDD<itsDDIds.nelements(); iDD++) {
-    Vector<Int> ddIDs(1,itsDDIds(iDD));
+  for (unsigned int iDD=0; iDD<itsDDIds.nelements(); iDD++) {
+    Vector<int> ddIDs(1,itsDDIds(iDD));
     msSel.initSelection(ddIDs);
     //os <<" nrow="<<msSel.nrow()<<LogIO::POST;
     if (msSel.nrow()==0) continue;
-    Int nChan=msc.spectralWindow()
+    int nChan=msc.spectralWindow()
                   .numChan()(msc.dataDescription().spectralWindowId()(ddIDs(0)));
-    Vector<Int> corrTypes=msc.polarization().
+    Vector<int> corrTypes=msc.polarization().
           corrType()(msc.dataDescription().polarizationId()(ddIDs(0)));
 
 
     // default to fit all channels
-    Vector<Bool> fitChanMask(nChan,True);
+    Vector<bool> fitChanMask(nChan,true);
 
     // Handle non-trivial channel selection:
 
     if (itsFitChans.nelements()>0 && anyEQ(itsFitChans.column(0),itsDDIds(iDD))) {
       // If subset of channels selected, set mask all False...
-      fitChanMask=False;
+      fitChanMask=false;
       
       IPosition blc(1,0);
       IPosition trc(1,0);
 
       // ... and set only selected channels True:
-      for (uInt i=0;i<itsFitChans.nrow();++i) {
-	Vector<Int> chansel(itsFitChans.row(i));
+      for (unsigned int i=0;i<itsFitChans.nrow();++i) {
+	Vector<int> chansel(itsFitChans.row(i));
 
 	// match current spwId/DDid
 	if (chansel(0)==itsDDIds(iDD)) {
 	  blc(0)=chansel(1);
 	  trc(0)=chansel(2);
-	  fitChanMask(blc,trc)=True;
+	  fitChanMask(blc,trc)=true;
 	}
       }
     }
@@ -289,67 +289,67 @@ void MSContinuumSubtractor::subtract()
     //  cout << "fitChanMask = " << fitChanMask << endl;
 
     // default to subtract from all channels
-    Vector<Bool> subChanMask(nChan,True);
+    Vector<bool> subChanMask(nChan,true);
     if (itsSubChans.nelements()>0 && anyEQ(itsSubChans.column(0),itsDDIds(iDD))) {
       // If subset of channels selected, set sub mask all False...
-      subChanMask=False;
+      subChanMask=false;
       
       IPosition blc(1,0);
       IPosition trc(1,0);
 
       // ... and set only selected sub channels True:
-      for (uInt i=0;i<itsSubChans.nrow();++i) {
-	Vector<Int> chansel(itsSubChans.row(i));
+      for (unsigned int i=0;i<itsSubChans.nrow();++i) {
+	Vector<int> chansel(itsSubChans.row(i));
 
 	// match current spwId/DDid
 	if (chansel(0)==itsDDIds(iDD)) {
 	  blc(0)=chansel(1);
 	  trc(0)=chansel(2);
-	  subChanMask(blc,trc)=True;
+	  subChanMask(blc,trc)=true;
 	}
       }
     }
 
     // select parallel hand polarizations
     Vector<String> polSel(corrTypes.nelements()); 
-    Int nPol = 0;
-    for (uInt j=0; j<corrTypes.nelements(); j++) {
+    int nPol = 0;
+    for (unsigned int j=0; j<corrTypes.nelements(); j++) {
       if (corrTypes(j)==Stokes::XX||corrTypes(j)==Stokes::YY||
           corrTypes(j)==Stokes::RR||corrTypes(j)==Stokes::LL) {
         polSel(nPol++)=Stokes::name(Stokes::type(corrTypes(j)));
       }
     }
-    polSel.resize(nPol,True);
+    polSel.resize(nPol,true);
     msSel.selectPolarization(polSel);
 
     msSel.iterInit(
         stringToVector("ARRAY_ID,DATA_DESC_ID,SCAN_NUMBER,FIELD_ID,TIME"),
-        itsSolInt,0,False);
+        itsSolInt,0,false);
     msSel.iterOrigin();
-    Int nIter=1;
+    int nIter=1;
     while (msSel.iterNext()) nIter++;
     os<<"Processing "<<nIter<<" slots."<< LogIO::POST;
     msSel.iterOrigin();
     do {
-      Record avRec = msSel.getData(stringToVector("corrected_data"),True,0,1,True);
+      Record avRec = msSel.getData(stringToVector("corrected_data"),true,0,1,true);
       Record dataRec = msSel.getData(stringToVector("model_data,corrected_data"),
-                                     True,0,1);
+                                     true,0,1);
       Array<Complex> avCorData(avRec.asArrayComplex("corrected_data"));
       Array<Complex> modelData(dataRec.asArrayComplex("model_data"));
       Array<Complex> correctedData(dataRec.asArrayComplex("corrected_data"));
-      Int nTime=modelData.shape()[3];
-      Int nIfr=modelData.shape()[2];
+      int nTime=modelData.shape()[3];
+      int nIfr=modelData.shape()[2];
 
       // fit
-      Vector<Float> x(nChan);
-      for (Int i=0; i<nChan; i++) x(i)=i;
-      LinearFit<Float> fitter;
-      Polynomial<AutoDiff<Float> > apoly(itsOrder);
+      Vector<float> x(nChan);
+      for (int i=0; i<nChan; i++) x(i)=i;
+      LinearFit<float> fitter;
+      Polynomial<AutoDiff<float> > apoly(itsOrder);
       fitter.setFunction(apoly);
-      Polynomial<Float> poly(itsOrder);
+      Polynomial<float> poly(itsOrder);
       
-      Vector<Float> y1(nChan),y2(nChan);
-      Vector<Float> sol(itsOrder+1);
+      Vector<float> y1(nChan),y2(nChan);
+      Vector<float> sol(itsOrder+1);
       Vector<Complex> tmp(nChan);
       IPosition start(3,0,0,0),end(3,0,nChan-1,0);
       for (; start[2]<nIfr; start[2]++,end[2]++) {
@@ -367,14 +367,14 @@ void MSContinuumSubtractor::subtract()
           poly.setCoefficients(sol);
           y2=x;
           y2.apply(poly);
-          for (Int chn=0; chn<nChan; chn++) 
+          for (int chn=0; chn<nChan; chn++) 
             if (subChanMask(chn))
               c(chn)=Complex(y1(chn),y2(chn));
         }
       }
         
       IPosition start4(4,0,0,0,0),end4(4,nPol-1,nChan-1,nIfr-1,0);
-      for (Int iTime=0; iTime<nTime; iTime++,start4[3]++,end4[3]++) {
+      for (int iTime=0; iTime<nTime; iTime++,start4[3]++,end4[3]++) {
         if  (itsMode!="replace") {
           Array<Complex> model(modelData(start4,end4).nonDegenerate(3));
           model=avCorData;
@@ -414,7 +414,7 @@ void MSContinuumSubtractor::subtract2()
      << LogIO::POST;
   if (itsFitChans.nelements()>0) {
     os << "fit channels: " << LogIO::POST;
-    for (uInt i=0; i<itsFitChans.nrow(); ++i)
+    for (unsigned int i=0; i<itsFitChans.nrow(); ++i)
       os << " spw=" << itsFitChans.row(i)(0)
 	     << ": " << itsFitChans.row(i)(1) << "~" << itsFitChans.row(i)(2)
 	     << LogIO::POST;
@@ -425,13 +425,13 @@ void MSContinuumSubtractor::subtract2()
   select << "select from $1 where ANTENNA1!=ANTENNA2";
   if (itsFieldIds.nelements() > 0) {
     select << " && FIELD_ID IN [" << itsFieldIds(0);
-    for (uInt j=1; j<itsFieldIds.nelements(); j++) 
+    for (unsigned int j=1; j<itsFieldIds.nelements(); j++) 
         select << ", " << itsFieldIds(j);
     select << "]";
   }
   if (itsDDIds.nelements() > 0) {
     select << " && DATA_DESC_ID IN [" << itsDDIds(0);
-    for (uInt j=1; j<itsDDIds.nelements(); j++)
+    for (unsigned int j=1; j<itsDDIds.nelements(); j++)
         select << ", " << itsDDIds(j);
     select << "]";
   }
@@ -439,67 +439,67 @@ void MSContinuumSubtractor::subtract2()
   MSColumns msc(selectedMS);
   MSSelection mssel;  // for channel and poln selection
 
-  for (uInt iDD=0; iDD<itsDDIds.nelements(); iDD++) {
-    Int thisDDId(itsDDIds(iDD));
-    Int nChan = msc.spectralWindow().numChan()
+  for (unsigned int iDD=0; iDD<itsDDIds.nelements(); iDD++) {
+    int thisDDId(itsDDIds(iDD));
+    int nChan = msc.spectralWindow().numChan()
         (msc.dataDescription().spectralWindowId()(thisDDId));
-    Vector<Int> corrTypes = msc.polarization().corrType()
+    Vector<int> corrTypes = msc.polarization().corrType()
         (msc.dataDescription().polarizationId()(thisDDId));
 
     // default to fit all channels
-    Vector<Bool> fitChanMask(nChan,True);
+    Vector<bool> fitChanMask(nChan,true);
     // Handle non-trivial channel selection:
     if (itsFitChans.nelements()>0 && anyEQ(itsFitChans.column(0),thisDDId)) {
       // If subset of channels selected, set fit mask all False...
-      fitChanMask = False;
+      fitChanMask = false;
       IPosition blc(1,0);
       IPosition trc(1,0);
       // ... and set only selected fit channels True:
-      for (uInt i=0; i<itsFitChans.nrow(); ++i) {
-	    Vector<Int> chansel(itsFitChans.row(i));  // [spw, startChan, endChan]
+      for (unsigned int i=0; i<itsFitChans.nrow(); ++i) {
+	    Vector<int> chansel(itsFitChans.row(i));  // [spw, startChan, endChan]
 	    // match current spwId/DDid
 	    if (chansel(0) == thisDDId) {
 	        blc(0) = chansel(1);
 	        trc(0) = chansel(2);
-	        fitChanMask(blc,trc) = True;
+	        fitChanMask(blc,trc) = true;
 	    }
       }
     }
 
     // default to subtract from all channels
-    Vector<Bool> subChanMask(nChan,True);
+    Vector<bool> subChanMask(nChan,true);
     // Handle non-trivial channel selection:
     if (itsSubChans.nelements()>0 && anyEQ(itsSubChans.column(0),thisDDId)) {
       // If subset of channels selected, set sub mask all False...
-      subChanMask = False;
+      subChanMask = false;
       IPosition blc(1,0);
       IPosition trc(1,0);
       // ... and set only selected sub channels True:
-      for (uInt i=0; i<itsSubChans.nrow(); ++i) {
-	    Vector<Int> chansel(itsSubChans.row(i));
+      for (unsigned int i=0; i<itsSubChans.nrow(); ++i) {
+	    Vector<int> chansel(itsSubChans.row(i));
 	    // match current spwId/DDid
 	    if (chansel(0) == thisDDId) {
 	        blc(0) = chansel(1);
 	        trc(0) = chansel(2);
-	        subChanMask(blc,trc) = True;
+	        subChanMask(blc,trc) = true;
 	    }
       }
     }
 
     // select parallel hand polarizations with MSSelection
     Vector<String> polSel(corrTypes.nelements()); 
-    Int nPol = 0;
-    for (uInt j=0; j<corrTypes.nelements(); j++) {
+    int nPol = 0;
+    for (unsigned int j=0; j<corrTypes.nelements(); j++) {
       if (corrTypes(j)==Stokes::XX || corrTypes(j)==Stokes::YY ||
           corrTypes(j)==Stokes::RR || corrTypes(j)==Stokes::LL) {
         polSel(nPol++) = Stokes::name(Stokes::type(corrTypes(j)));
       }
     }
-    polSel.resize(nPol,True);
+    polSel.resize(nPol,true);
     String polnExpr("");
     if (nPol > 0) {
         polnExpr = polSel[0];
-        for (Int np=1; np<nPol; ++np) {
+        for (int np=1; np<nPol; ++np) {
             polnExpr += "," + polSel[np];
         }
     }
@@ -513,7 +513,7 @@ void MSContinuumSubtractor::subtract2()
                "", "", "", "", spwExpr, "", "",
                polnExpr, "", "", "", "", 1, &mssel);
 
-    casacore::Float chunkInt(itsSolInt);
+    float chunkInt(itsSolInt);
     if (chunkInt < 0.0) {
         MSMainColumns msmain(spwSelMS);
         chunkInt = msmain.interval().getColumn()(0);
@@ -525,8 +525,8 @@ void MSContinuumSubtractor::subtract2()
     freqSel.addCorrelationSlices(corrsel);
 
     // Sort Columns
-    Block<Int> columns(5);
-    Int i(0);
+    Block<int> columns(5);
+    int i(0);
     columns[i++] = MS::ARRAY_ID;
     columns[i++] = MS::DATA_DESC_ID;
     columns[i++] = MS::SCAN_NUMBER;
@@ -548,20 +548,20 @@ void MSContinuumSubtractor::subtract2()
 
     // Get continuum model
     // fit
-    Vector<Float> x(nChan);
-    for (Int i=0; i<nChan; i++) x(i)=i;
-    LinearFit<Float> fitter;
-    Polynomial<AutoDiff<Float> > apoly(itsOrder);
+    Vector<float> x(nChan);
+    for (int i=0; i<nChan; i++) x(i)=i;
+    LinearFit<float> fitter;
+    Polynomial<AutoDiff<float> > apoly(itsOrder);
     fitter.setFunction(apoly);
-    Polynomial<Float> poly(itsOrder);
-    Vector<Float> y1(nChan),y2(nChan);
-    Vector<Float> sol(itsOrder+1);
+    Polynomial<float> poly(itsOrder);
+    Vector<float> y1(nChan),y2(nChan);
+    Vector<float> sol(itsOrder+1);
     Vector<Complex> tmp(nChan);
     Cube<Complex> avgCorrData;
     // map is <scan, fit model>
-    map<Int, Cube<Complex>> fitCorrData;
-    map<Int, Vector<Int>> fitCorrIfr;
-    Int nIter(0);
+    map<int, Cube<Complex>> fitCorrData;
+    map<int, Vector<int>> fitCorrIfr;
+    int nIter(0);
     IPosition start(3,0,0,0), end(3,0,nChan-1,0);
     for (vi2->originChunks(); vi2->moreChunks(); vi2->nextChunk()){
         for (vi2->origin(); vi2->more(); vi2->next()){
@@ -583,15 +583,15 @@ void MSContinuumSubtractor::subtract2()
                     poly.setCoefficients(sol);
                     y2=x;
                     y2.apply(poly);
-                    for (Int chn=0; chn<nChan; chn++) {
+                    for (int chn=0; chn<nChan; chn++) {
                         if (subChanMask(chn))
                             c(chn)=Complex(y1(chn),y2(chn));
                     }
                 }
             }
             fitCorrData[nIter] = avgCorrData;
-            Vector<Int> ant1 = vb2->antenna1();
-            Vector<Int> ant2 = vb2->antenna2();
+            Vector<int> ant1 = vb2->antenna1();
+            Vector<int> ant2 = vb2->antenna2();
             fitCorrIfr[nIter] = ant1*1000 + ant2;
             nIter++;
         }
@@ -623,19 +623,19 @@ void MSContinuumSubtractor::subtract2()
             if (fitModel.shape() != datashape) {
                 // only use baselines in this chunk
                 Cube<Complex> newFitModel(datashape);
-                Vector<Int> ant1 = vb2->antenna1();
-                Vector<Int> ant2 = vb2->antenna2();
-                Vector<Int> ifrs = ant1*1000 + ant2;
-                Vector<Int> fitIfr = fitCorrIfr[nIter];
+                Vector<int> ant1 = vb2->antenna1();
+                Vector<int> ant2 = vb2->antenna2();
+                Vector<int> ifrs = ant1*1000 + ant2;
+                Vector<int> fitIfr = fitCorrIfr[nIter];
                 IPosition start(3,0,0,0), start2(3,0,0,0);
-                Int nPol(datashape[0]), nChan(datashape[1]), nIfr(datashape[2]);
+                int nPol(datashape[0]), nChan(datashape[1]), nIfr(datashape[2]);
                 IPosition end(3, nPol-1, nChan-1, nIfr-1);
                 IPosition end2(3, nPol-1, nChan-1, nIfr-1);
-                for (uInt i=0; i<ifrs.size(); ++i) {
+                for (unsigned int i=0; i<ifrs.size(); ++i) {
                     start[2] = end[2] = i;
-                    Int ifr = ifrs[i];
+                    int ifr = ifrs[i];
                     // now find ifr in fitIfr
-                    for (uInt j=0; j<fitIfr.size(); ++j) {
+                    for (unsigned int j=0; j<fitIfr.size(); ++j) {
                         if (fitIfr[j]==ifr) {
                             start2[2] = end2[2] = j;
                             newFitModel(start,end) = fitModel(start2,end2);

@@ -146,12 +146,12 @@ public:
   // using an FTMachine ft for transforms in both directions and
   // a ComponentFTMachine for the component lists
   SkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
-	      ComponentFTMachine& cft,  casacore::Bool noModelcol=false);
+	      ComponentFTMachine& cft,  bool noModelcol=false);
 
 
   //SkyEquation with ROVisIter
   SkyEquation(SkyModel& sm, ROVisibilityIterator& vi, FTMachine& ft,
-	      ComponentFTMachine& cft, casacore::Bool noModelCol);
+	      ComponentFTMachine& cft, bool noModelCol);
 
   // Define a SkyEquation linking a VisSet vs with a SkyModel sm
   // using an FTMachine ft for Sky->Vis and ift for Vis->Sky
@@ -195,10 +195,10 @@ public:
 
   // Make an approximate PSF for each model. The PSF is approximate
   // in the sense that it is a shift-invariant approximation
-  virtual void makeApproxPSF(casacore::Int model, casacore::ImageInterface<casacore::Float>& PSF);
+  virtual void makeApproxPSF(int model, casacore::ImageInterface<float>& PSF);
 
   // make all the approx psfs in one go
-  virtual void makeApproxPSF(casacore::PtrBlock<casacore::ImageInterface<casacore::Float> *>& PSFs);
+  virtual void makeApproxPSF(casacore::PtrBlock<casacore::ImageInterface<float> *>& PSFs);
 
   // Make complex XFRs needed for incrementGradientChiSquared
   virtual void makeComplexXFRs();
@@ -207,25 +207,25 @@ public:
   // incremental then the model visibilities are not reset
   // but are simply added to
   //virtual void predict(casacore::Bool incremental=false);
-  virtual void predict(casacore::Bool incremental=false, casacore::MS::PredefinedColumns Type=casacore::MS::MODEL_DATA);
+  virtual void predict(bool incremental=false, casacore::MS::PredefinedColumns Type=casacore::MS::MODEL_DATA);
 
   // Find sum of weights, Chi-squared, and the first and second derivatives
   // by transforming to the measurements. 
   // <group>
-  virtual void gradientsChiSquared(const casacore::Matrix<casacore::Bool>& required, SkyJones& sj);
-  virtual void gradientsChiSquared(casacore::Bool incremental, casacore::Bool commitToMS=false);
+  virtual void gradientsChiSquared(const casacore::Matrix<bool>& required, SkyJones& sj);
+  virtual void gradientsChiSquared(bool incremental, bool commitToMS=false);
   // </group>
 
   // Solve for variables. Both the SkyModel and the SkyJones can in
   // principle be solved for.
   // <group>
-  virtual casacore::Bool solveSkyModel();
-  virtual casacore::Bool solveSkyJones(SkyJones& sj);
+  virtual bool solveSkyModel();
+  virtual bool solveSkyJones(SkyJones& sj);
   // </group>
 
   // Set image plane weighting
-  void setImagePlaneWeighting(const casacore::String& type, const casacore::Float minPB, 
-			      const casacore::Float constPB)
+  void setImagePlaneWeighting(const casacore::String& type, const float minPB, 
+			      const float constPB)
     {scaleType_p = type; minPB_p = minPB; constPB_p = constPB;}
 
   // Lock and unlock the underlying MeasurementSet
@@ -237,18 +237,18 @@ public:
 
 
   //assign  the flux scale that the ftmachines have if they have
-  virtual void getCoverageImage(casacore::Int model, casacore::ImageInterface<casacore::Float>& im);
+  virtual void getCoverageImage(int model, casacore::ImageInterface<float>& im);
   //Set this to true if the residual image for mosaic is to be in
   //pb^2 units (optimum mode for clean search for centimetric imaging)
-  virtual void doFlatNoise(casacore::Bool doFlat=false){doflat_p=doFlat;};
+  virtual void doFlatNoise(bool doFlat=false){doflat_p=doFlat;};
   
   //get the weight image from the ftmachines
-  virtual void getWeightImage(const casacore::Int, casacore::ImageInterface<casacore::Float>&){};
+  virtual void getWeightImage(const int, casacore::ImageInterface<float>&){};
 
-  virtual casacore::Bool isNewFTM(){return false;}
+  virtual bool isNewFTM(){return false;}
 
-  virtual void setPhaseCenterTime(const casacore::Double time);
-  virtual casacore::Double getPhaseCenterTime();
+  virtual void setPhaseCenterTime(const double time);
+  virtual double getPhaseCenterTime();
  protected:
 
   // Increment gradientsChiSquared. The image of SkyModel must contain
@@ -260,26 +260,26 @@ public:
   // Do the full calculation - this must be called if the FTMachine 
   // cannot be represented by a Fourier transform
 
-  virtual void fullGradientsChiSquared(casacore::Bool incremental=false);
+  virtual void fullGradientsChiSquared(bool incremental=false);
 
   SkyEquation() {};
   
   // Check for validity
-  casacore::Bool ok();
+  bool ok();
   
   // Apply Sky Jones to an image, also adjoint operation
   // <group>
-  virtual void initializeGet(const VisBuffer& vb, casacore::Int row, casacore::Int model,
-			     casacore::Bool incremental);
+  virtual void initializeGet(const VisBuffer& vb, int row, int model,
+			     bool incremental);
   
 
-  virtual VisBuffer& get(VisBuffer& vb, casacore::Int model, casacore::Bool incremental, casacore::MS::PredefinedColumns Type=casacore::MS::MODEL_DATA);
+  virtual VisBuffer& get(VisBuffer& vb, int model, bool incremental, casacore::MS::PredefinedColumns Type=casacore::MS::MODEL_DATA);
   virtual void finalizeGet();
-  virtual void initializePut(const VisBuffer &vb, casacore::Int model);
+  virtual void initializePut(const VisBuffer &vb, int model);
   
-  virtual void put(const VisBuffer& vb, casacore::Int model, casacore::Bool dopsf=false, FTMachine::Type col=FTMachine::OBSERVED);
+  virtual void put(const VisBuffer& vb, int model, bool dopsf=false, FTMachine::Type col=FTMachine::OBSERVED);
   
-  virtual void finalizePut(const VisBuffer& vb, casacore::Int Model);
+  virtual void finalizePut(const VisBuffer& vb, int Model);
  
   // This encapsulates all of the change logic we should have to deal
   // with (short of returning a range of rows that has the same
@@ -288,50 +288,50 @@ public:
   // internal SkyJones changes in the VB which require going
   // row by row in the get/put formalism.
   virtual void changedSkyJonesLogic(const VisBuffer& vb, 
-				    casacore::Bool& firstOneChanges,
-				    casacore::Bool& internalChanges);
+				    bool& firstOneChanges,
+				    bool& internalChanges);
 
   // Have the SkyJones changed since their last application?
-  virtual casacore::Bool changedSkyJones(const VisBuffer& vb, casacore::Int row);
+  virtual bool changedSkyJones(const VisBuffer& vb, int row);
 
   // Has the FTMachine changed since  last application?
   // <group>
-  virtual casacore::Bool changedFTMachine(const VisBuffer& vb);
-  virtual casacore::Bool changedIFTMachine(const VisBuffer& vb);
+  virtual bool changedFTMachine(const VisBuffer& vb);
+  virtual bool changedIFTMachine(const VisBuffer& vb);
   // </group>
 
   // Do the Sky Jones change in this Visbuffer, starting from row1?
   // Returns row2, the last row with the same skyJones
-  virtual casacore::Bool changedSkyJonesBuffer(const VisBuffer& vb, casacore::Int row1, casacore::Int& row2);
+  virtual bool changedSkyJonesBuffer(const VisBuffer& vb, int row1, int& row2);
 
   virtual void resetSkyJones();
-  virtual void assertSkyJones(const VisBuffer& vb, casacore::Int row);
-  virtual casacore::ImageInterface<casacore::Complex>& applySkyJones(const VisBuffer& vb, casacore::Int row,
-						 casacore::ImageInterface<casacore::Float>& in,
+  virtual void assertSkyJones(const VisBuffer& vb, int row);
+  virtual casacore::ImageInterface<casacore::Complex>& applySkyJones(const VisBuffer& vb, int row,
+						 casacore::ImageInterface<float>& in,
 						 casacore::ImageInterface<casacore::Complex>& out);
-  virtual void applySkyJonesInv(const VisBuffer& vb, casacore::Int row,
+  virtual void applySkyJonesInv(const VisBuffer& vb, int row,
 				casacore::ImageInterface<casacore::Complex>& in,
-				casacore::ImageInterface<casacore::Float>& work,
-				casacore::ImageInterface<casacore::Float>& out);
-  virtual void applySkyJonesSquare(const VisBuffer& vb, casacore::Int row,
-                                   casacore::Matrix<casacore::Float>& weights, 
-                                   casacore::ImageInterface<casacore::Float>& work,
-                                   casacore::ImageInterface<casacore::Float>& ggS);
+				casacore::ImageInterface<float>& work,
+				casacore::ImageInterface<float>& out);
+  virtual void applySkyJonesSquare(const VisBuffer& vb, int row,
+                                   casacore::Matrix<float>& weights, 
+                                   casacore::ImageInterface<float>& work,
+                                   casacore::ImageInterface<float>& ggS);
   // </group>
 
   // Puts for calculating the complex XFRs
   // <group>
-  virtual void initializePutXFR(const VisBuffer &vb, casacore::Int model, casacore::Int numXFR);
-  virtual void putXFR(const VisBuffer& vb, casacore::Int model, casacore::Int& numXFR);
-  virtual void finalizePutXFR(const VisBuffer& vb, casacore::Int Model, casacore::Int numXFR);
+  virtual void initializePutXFR(const VisBuffer &vb, int model, int numXFR);
+  virtual void putXFR(const VisBuffer& vb, int model, int& numXFR);
+  virtual void finalizePutXFR(const VisBuffer& vb, int Model, int numXFR);
   // </group>
 
   // Puts for calculating the complex convolutions
   // <group>
-  virtual void initializePutConvolve(const VisBuffer &vb, casacore::Int model,
-				     casacore::Int numXFR);
-  virtual void putConvolve(const VisBuffer& vb, casacore::Int model, casacore::Int& numXFR);
-  virtual void finalizePutConvolve(const VisBuffer& vb, casacore::Int Model, casacore::Int numXFR);
+  virtual void initializePutConvolve(const VisBuffer &vb, int model,
+				     int numXFR);
+  virtual void putConvolve(const VisBuffer& vb, int model, int& numXFR);
+  virtual void finalizePutConvolve(const VisBuffer& vb, int Model, int numXFR);
   // </group>
 
   // Get, etc. for a SkyComponent is much simpler
@@ -342,7 +342,7 @@ public:
   
   SkyComponent& applySkyJones(SkyComponent& corruptedComponent,
 			      const VisBuffer& vb,
-			      casacore::Int row);
+			      int row);
   // </group>
 
   // Modify the ggS and Create the imageScale
@@ -350,12 +350,12 @@ public:
 
   // Deal with scaling or unscaling image or deltaImage
   // <group>
-  virtual void scaleImage(casacore::Int model, casacore::Bool incremental);
-  virtual void unScaleImage(casacore::Int model, casacore::Bool incremental);
-  virtual void scaleImage(casacore::Int model=0);
-  virtual void unScaleImage(casacore::Int model=0);
-  virtual void scaleDeltaImage(casacore::Int model=0);
-  virtual void unScaleDeltaImage(casacore::Int model=0);
+  virtual void scaleImage(int model, bool incremental);
+  virtual void unScaleImage(int model, bool incremental);
+  virtual void scaleImage(int model=0);
+  virtual void unScaleImage(int model=0);
+  virtual void scaleDeltaImage(int model=0);
+  virtual void unScaleDeltaImage(int model=0);
   // </group>
 
   // Check the VisIter chunck size...force a more reasonable chunk 
@@ -364,7 +364,7 @@ public:
   virtual void checkVisIterNumRows(ROVisibilityIterator& vi);
 
   //virtual void predictComponents(casacore::Bool& incremental, casacore::Bool& initialized);
-  virtual void predictComponents(casacore::Bool& incremental, casacore::Bool& initialized,  casacore::MS::PredefinedColumns Type=casacore::MS::MODEL_DATA);
+  virtual void predictComponents(bool& incremental, bool& initialized,  casacore::MS::PredefinedColumns Type=casacore::MS::MODEL_DATA);
 
   
   // SkyModel
@@ -394,14 +394,14 @@ public:
 
   // Workspace
   // <group>
-  casacore::Float chisq, sumwt;
-  casacore::Float ggSMax_p;
+  float chisq, sumwt;
+  float ggSMax_p;
   // </group>
 
   casacore::LogSink logSink_p;
   casacore::LogSink& logSink() {return logSink_p;};
 
-  casacore::Int iDebug_p;
+  int iDebug_p;
   
   // Previous VisBuffer, used to determine how to apply
   // SkyJones;  
@@ -410,21 +410,21 @@ public:
 
   mutable VisBufferAutoPtr vb_p;
 
-  casacore::Float minPB_p;   // ignore model flux below this level in the generalized PB
-  casacore::Float constPB_p; // make the fluxscale constant for PB above this level
+  float minPB_p;   // ignore model flux below this level in the generalized PB
+  float constPB_p; // make the fluxscale constant for PB above this level
   casacore::String scaleType_p;  // types:  NONE, or SAULT
 
-  casacore::Bool isPSFWork_p; // working for PSF estimation
+  bool isPSFWork_p; // working for PSF estimation
 
-  casacore::Bool noModelCol_p;
+  bool noModelCol_p;
 
-  casacore::Vector<casacore::Bool> modelIsEmpty_p;
+  casacore::Vector<bool> modelIsEmpty_p;
 
   //SkyJones::changed returns a true the first time its called
   //We have to ignore this at the very begining and first call to 'changed'
   //and not call finalizePut
-  casacore::Bool isBeginingOfSkyJonesCache_p;
-  casacore::Bool doflat_p;
+  bool isBeginingOfSkyJonesCache_p;
+  bool doflat_p;
 };
 
 } //# NAMESPACE CASA - END

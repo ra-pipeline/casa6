@@ -37,15 +37,15 @@ namespace casa{
   {
   public:
     TabulatedConvFunc(): ConvolutionFunction(),cacheSizeInPixels_p(-1)   {};
-    TabulatedConvFunc(casacore::Int n): ConvolutionFunction(n),cacheSizeInPixels_p(-1) {};
+    TabulatedConvFunc(int n): ConvolutionFunction(n),cacheSizeInPixels_p(-1) {};
     ~TabulatedConvFunc() {};
 
-    virtual void setMaximumCacheSize(const casacore::Long howManyRealPixels=-1) {cacheSizeInPixels_p=howManyRealPixels;}
-    virtual casacore::Long maximumCacheSize() {return cacheSizeInPixels_p;}
-    virtual void initTables(casacore::Int ){};
+    virtual void setMaximumCacheSize(const long howManyRealPixels=-1) {cacheSizeInPixels_p=howManyRealPixels;}
+    virtual long maximumCacheSize() {return cacheSizeInPixels_p;}
+    virtual void initTables(int ){};
     virtual void prepareConvFunction(const VisBuffer2& /*vb*/, VB2CFBMap& /*cfs*/){};
   private:
-    casacore::Long cacheSizeInPixels_p;
+    long cacheSizeInPixels_p;
   };
   };
 };

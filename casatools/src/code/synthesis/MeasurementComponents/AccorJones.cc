@@ -57,7 +57,7 @@ AccorJones::AccorJones(VisSet& vs) :
   if (prtlev()>2) cout << "Accor::Accor(vs)" << endl;
 }
 
-AccorJones::AccorJones(String msname,Int MSnAnt,Int MSnSpw) :
+AccorJones::AccorJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisJones(msname,MSnAnt,MSnSpw)    // immediate parent
@@ -73,7 +73,7 @@ AccorJones::AccorJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "Accor::Accor(msmc)" << endl;
 }
 
-AccorJones::AccorJones(const Int& nAnt) :
+AccorJones::AccorJones(const int& nAnt) :
   VisCal(nAnt),
   VisMueller(nAnt),
   SolvableVisJones(nAnt)
@@ -103,9 +103,9 @@ void AccorJones::selfSolveOne(SDBList& sdbs) {
   //  nCorr = 2: use icorr=[0,1]
   //  nCorr = 4: use icorr=[0,3]
 
-  Int nCorr(2);
-  Int nDataCorr(sdb.nCorrelations());
-  Vector<Int> corridx(nCorr,0);
+  int nCorr(2);
+  int nDataCorr(sdb.nCorrelations());
+  Vector<int> corridx(nCorr,0);
   if (nDataCorr==2) {
     corridx(0)=0;
     corridx(1)=1;
@@ -115,19 +115,19 @@ void AccorJones::selfSolveOne(SDBList& sdbs) {
     corridx(1)=3;
   }
 
-  Int guesschan(sdb.nChannels()-1);
+  int guesschan(sdb.nChannels()-1);
 
   //  cout << "guesschan = " << guesschan << endl;
   //  cout << "nCorr = " << nCorr << endl;
   //  cout << "corridx = " << corridx << endl;
 
   // Find out which ants are available
-  Int nRow=sdb.nRows();
-  Vector<Bool> rowok(nRow,False);
-  for (Int irow=0;irow<nRow;++irow) {
+  int nRow=sdb.nRows();
+  Vector<bool> rowok(nRow,false);
+  for (int irow=0;irow<nRow;++irow) {
 
-    const Int& a1(sdb.antenna1()(irow));
-    const Int& a2(sdb.antenna2()(irow));
+    const int& a1(sdb.antenna1()(irow));
+    const int& a2(sdb.antenna2()(irow));
 
     // Is this row ok?
     rowok(irow)= (!sdb.flagRow()(irow) &&
@@ -135,23 +135,23 @@ void AccorJones::selfSolveOne(SDBList& sdbs) {
   }
 
   const Cube<Complex>& V(sdb.visCubeCorrected());
-  Float amp(0.0);
+  float amp(0.0);
   solveCPar()=Complex(1.0);
-  solveParOK()=False;
-  for (Int irow=0;irow<nRow;++irow) {
+  solveParOK()=false;
+  for (int irow=0;irow<nRow;++irow) {
 
     if (rowok(irow)) {
-      const Int& a1=sdb.antenna1()(irow);
-      const Int& a2=sdb.antenna2()(irow);
+      const int& a1=sdb.antenna1()(irow);
+      const int& a2=sdb.antenna2()(irow);
 
       if (a1 == a2) {
 
-        for (Int icorr=0;icorr<nCorr;icorr++) {
+        for (int icorr=0;icorr<nCorr;icorr++) {
           const Complex& Vi(V(corridx(icorr),guesschan,irow));
           amp=abs(Vi);
           if (amp>0.0f) {
 	    solveCPar()(icorr,0,a1) = sqrt(amp);
-	    solveParOK()(icorr,0,a1) = True;
+	    solveParOK()(icorr,0,a1) = true;
 	  }
 	}
       }
@@ -184,13 +184,13 @@ void AccorJones::initTrivDJ() {
 }
 
 void AccorJones::keepNCT() {
-  for (Int elem=0;elem<nElem();++elem) {
+  for (int elem=0;elem<nElem();++elem) {
     ct_->addRow(1);
 
     CTMainColumns ncmc(*ct_);
 
     // We are adding to the most-recently added row
-    Int row=ct_->nrow()-1;
+    int row=ct_->nrow()-1;
 
     // Meta-info
     ncmc.time().put(row,refTime());
@@ -212,7 +212,7 @@ void AccorJones::keepNCT() {
   }
 
   // This spw now has some solutions in it
-  spwOK_(currSpw())=True;
+  spwOK_(currSpw())=true;
 }
 
 } //# NAMESPACE CASA - END

@@ -29,6 +29,7 @@
 #ifndef MSVIS_STATISTICS_VI2_STATS_UV_RANGE_ITERATOR_H_
 #define MSVIS_STATISTICS_VI2_STATS_UV_RANGE_ITERATOR_H_
 
+#include <cstdint>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Array.h>
 #include <iterator>
@@ -37,14 +38,14 @@
 namespace casa {
 
 class Vi2StatsUVRangeIterator final
-	: public std::iterator<std::input_iterator_tag,casacore::Double> {
+	: public std::iterator<std::input_iterator_tag,double> {
 
 public:
 
-	typedef casacore::Double AccumType;
-	typedef casacore::Double DataType;
+	typedef double AccumType;
+	typedef double DataType;
 
-	Vi2StatsUVRangeIterator(const casacore::Array<casacore::Double>& a);
+	Vi2StatsUVRangeIterator(const casacore::Array<double>& a);
 
 	Vi2StatsUVRangeIterator();
 
@@ -56,21 +57,21 @@ public:
 
 	bool operator!=(const Vi2StatsUVRangeIterator& rhs);
 
-	casacore::Double operator*();
+	double operator*();
 
 	bool atEnd();
 
-	casacore::uInt64 getCount();
+	std::uint64_t getCount();
 
 protected:
 
-	const casacore::Array<casacore::Double>* array;
+	const casacore::Array<double>* array;
 
-	casacore::Array<casacore::Double>::const_iterator array_iter;
+	casacore::Array<double>::const_iterator array_iter;
 
-	casacore::Array<casacore::Double>::const_iterator end_iter;
+	casacore::Array<double>::const_iterator end_iter;
 
-	static const casacore::Array<casacore::Double> empty_array;
+	static const casacore::Array<double> empty_array;
 };
 
 } // namespace casa

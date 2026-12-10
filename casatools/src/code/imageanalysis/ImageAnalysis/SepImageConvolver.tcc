@@ -59,7 +59,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 template <class T> 
 SepImageConvolver<T>::SepImageConvolver(
-	const casacore::ImageInterface<T>& image, casacore::LogIO &os, casacore::Bool showProgress
+	const casacore::ImageInterface<T>& image, casacore::LogIO &os, bool showProgress
 )
 : itsImagePtr(image.cloneII()),
   itsOs(os),
@@ -78,8 +78,8 @@ template <class T>
 SepImageConvolver<T>::~SepImageConvolver () {
    delete itsImagePtr;
    itsImagePtr = 0;
-   const casacore::uInt n = itsVectorKernels.nelements();
-   for (casacore::uInt i=0; i<n; i++) {
+   const unsigned int n = itsVectorKernels.nelements();
+   for (unsigned int i=0; i<n; i++) {
       delete itsVectorKernels[i];
       itsVectorKernels[i] = 0;
    }
@@ -97,15 +97,15 @@ SepImageConvolver<T> &SepImageConvolver<T>::operator=(
       itsAxes = other.itsAxes.copy();
       itsShowProgress = other.itsShowProgress;
 
-      const casacore::uInt n = itsVectorKernels.nelements();
-      for (casacore::uInt i=0; i<n; i++) {
+      const unsigned int n = itsVectorKernels.nelements();
+      for (unsigned int i=0; i<n; i++) {
          delete itsVectorKernels[i];
          itsVectorKernels[i] = 0;
       }
 
-      const casacore::uInt n2 = other.itsVectorKernels.nelements();
+      const unsigned int n2 = other.itsVectorKernels.nelements();
       itsVectorKernels.resize(n2);
-      for (casacore::uInt i=0; i<n2; i++) {      
+      for (unsigned int i=0; i<n2; i++) {      
          itsVectorKernels[i] = new casacore::Vector<T>((other.itsVectorKernels[i])->copy());
       }
    }
@@ -116,11 +116,11 @@ SepImageConvolver<T> &SepImageConvolver<T>::operator=(
 
 template <class T>
 void SepImageConvolver<T>::setKernel(
-	casacore::uInt axis, const casacore::Vector<T>& kernel
+	unsigned int axis, const casacore::Vector<T>& kernel
 ) {
    _checkAxis(axis);
 
-   casacore::uInt n = itsVectorKernels.nelements() + 1;
+   unsigned int n = itsVectorKernels.nelements() + 1;
    itsVectorKernels.resize(n, true);
    itsVectorKernels[n-1] = new casacore::Vector<T>(kernel.copy());
    itsAxes.resize(n, true);
@@ -129,9 +129,9 @@ void SepImageConvolver<T>::setKernel(
 
 template <class T>
 void SepImageConvolver<T>::setKernel(
-	casacore::uInt axis, casacore::VectorKernel::KernelTypes kernelType,
-    const casacore::Quantum<casacore::Double>& width, casacore::Bool autoScale,
-    casacore::Bool useImageShapeExactly, casacore::Double scale
+	unsigned int axis, casacore::VectorKernel::KernelTypes kernelType,
+    const casacore::Quantum<double>& width, bool autoScale,
+    bool useImageShapeExactly, double scale
 ) {
 	// Catch pixel units
 
@@ -148,8 +148,8 @@ void SepImageConvolver<T>::setKernel(
    // Convert width to pixels
 
    casacore::CoordinateSystem cSys = itsImagePtr->coordinates();
-   casacore::Int worldAxis = cSys.pixelAxisToWorldAxis(axis);
-   casacore::Double inc = cSys.increment()(worldAxis);
+   int worldAxis = cSys.pixelAxisToWorldAxis(axis);
+   double inc = cSys.increment()(worldAxis);
 
    casacore::Unit unit = casacore::Unit(cSys.worldAxisUnits()(worldAxis));
    if (width.getFullUnit()!=unit) {
@@ -157,7 +157,7 @@ void SepImageConvolver<T>::setKernel(
             << ") are inconsistent with image axis unit (" 
             << unit.getName() << casacore::LogIO::EXCEPTION;
    }
-   casacore::Double width2 = abs(width.getValue(unit)/inc);
+   double width2 = abs(width.getValue(unit)/inc);
 
    itsOs.output() << "Axis " << axis+1<< " : setting width "
          << width << " = " << width2 << " pixels" << endl;
@@ -167,20 +167,20 @@ void SepImageConvolver<T>::setKernel(
 
 template <class T>
 void SepImageConvolver<T>::setKernel(
-	casacore::uInt axis, casacore::VectorKernel::KernelTypes kernelType,
-    casacore::Double width, casacore::Bool autoScale,
-    casacore::Bool useImageShapeExactly, casacore::Double scale
+	unsigned int axis, casacore::VectorKernel::KernelTypes kernelType,
+    double width, bool autoScale,
+    bool useImageShapeExactly, double scale
 ) {
    _checkAxis(axis);
 
    // T can only be casacore::Float or Double
 
-   casacore::Bool peakIsUnity = !autoScale;
-   casacore::uInt shape = itsImagePtr->shape()(axis);
+   bool peakIsUnity = !autoScale;
+   unsigned int shape = itsImagePtr->shape()(axis);
    casacore::Vector<T> x = casacore::VectorKernel::make(kernelType, T(width), shape, 
                                     useImageShapeExactly, peakIsUnity);
-   if (!autoScale && !casacore::near(scale,1.0)) x *= casacore::Float(scale);
-   casacore::uInt n = itsVectorKernels.nelements() + 1;
+   if (!autoScale && !casacore::near(scale,1.0)) x *= float(scale);
+   unsigned int n = itsVectorKernels.nelements() + 1;
    itsVectorKernels.resize(n, true);
    itsVectorKernels[n-1] = new casacore::Vector<T>(x.copy());
 
@@ -190,8 +190,8 @@ void SepImageConvolver<T>::setKernel(
 
 
 template <class T>
-Vector<T> SepImageConvolver<T>::getKernel(casacore::uInt axis) {
-   for (casacore::uInt i=0; i<itsAxes.nelements(); i++) {
+Vector<T> SepImageConvolver<T>::getKernel(unsigned int axis) {
+   for (unsigned int i=0; i<itsAxes.nelements(); i++) {
       if (axis==itsAxes(i)) {
          return *(itsVectorKernels[i]);
       }
@@ -201,8 +201,8 @@ Vector<T> SepImageConvolver<T>::getKernel(casacore::uInt axis) {
 }
 
 template <class T>
-uInt SepImageConvolver<T>::getKernelShape(casacore::uInt axis) {
-   for (casacore::uInt i=0; i<itsAxes.nelements(); i++) {
+unsigned int SepImageConvolver<T>::getKernelShape(unsigned int axis) {
+   for (unsigned int i=0; i<itsAxes.nelements(); i++) {
       if (axis==itsAxes(i)) {
          return itsVectorKernels[i]->nelements();
       }
@@ -213,7 +213,7 @@ uInt SepImageConvolver<T>::getKernelShape(casacore::uInt axis) {
 
 template <class T>
 void SepImageConvolver<T>::convolve(casacore::ImageInterface<T>& imageOut) {
-   const casacore::uInt nAxes = itsAxes.nelements();
+   const unsigned int nAxes = itsAxes.nelements();
    if (nAxes==0) {
       itsOs << "You haven't specified any axes to convolve" << casacore::LogIO::EXCEPTION;
    }
@@ -251,11 +251,11 @@ void SepImageConvolver<T>::convolve(casacore::ImageInterface<T>& imageOut) {
    // casacore::Smooth in situ.
       
    casacore::IPosition niceShape = imageOut.niceCursorShape();
-   casacore::uInt axis = 0;
-   for (casacore::uInt i=0; i<nAxes; i++) {
+   unsigned int axis = 0;
+   for (unsigned int i=0; i<nAxes; i++) {
       axis = itsAxes(i);
       itsOs << casacore::LogIO::NORMAL << "Convolving axis " << axis+1 << casacore::LogIO::POST;
-      const casacore::Int n = shape(axis)/niceShape(axis);
+      const int n = shape(axis)/niceShape(axis);
       if (n*niceShape(axis)!=shape(axis)) {
          itsOs << casacore::LogIO::WARN 
                << "The tile shape is not integral along this axis, performance may degrade" 
@@ -271,10 +271,10 @@ void SepImageConvolver<T>::_zero() {
       itsOs << casacore::LogIO::NORMAL << "Zero masked pixels" << casacore::LogIO::POST;
 
       casacore::LatticeIterator<T> iter(*itsImagePtr);
-      casacore::Bool deleteData, deleteMask;
+      bool deleteData, deleteMask;
       casacore::IPosition shape = iter.rwCursor().shape();
       casacore::Array<T> data(shape);
-      casacore::Array<casacore::Bool> mask(shape);
+      casacore::Array<bool> mask(shape);
 
       for (iter.reset(); !iter.atEnd(); iter++) {
          shape = iter.rwCursor().shape();
@@ -285,9 +285,9 @@ void SepImageConvolver<T>::_zero() {
          itsImagePtr->getMaskSlice(mask, iter.position(), shape);
 
          T* pData = data.getStorage(deleteData);
-         const casacore::Bool* pMask = mask.getStorage(deleteMask);
+         const bool* pMask = mask.getStorage(deleteMask);
 
-         for (casacore::Int i=0; i<shape.product(); i++) {
+         for (int i=0; i<shape.product(); i++) {
             if (!pMask[i]) pData[i] = 0.0;
          }
 
@@ -299,14 +299,14 @@ void SepImageConvolver<T>::_zero() {
  
 template <class T>
 void SepImageConvolver<T>::_smoothProfiles (
-	casacore::ImageInterface<T>& in, const casacore::Int& axis,
+	casacore::ImageInterface<T>& in, const int& axis,
 	const casacore::Vector<T>& psf
 ) {
   casacore::ProgressMeter* pProgressMeter = 0;
   if (itsShowProgress) {
-     casacore::Double nMin = 0.0;
-     casacore::Double nMax = 1.0;
-     for (casacore::Int i=0; i<casacore::Int(in.shape().nelements()); i++) {
+     double nMin = 0.0;
+     double nMax = 1.0;
+     for (int i=0; i<int(in.shape().nelements()); i++) {
         if (i!=axis) {
            nMax *= in.shape()(i);
         }
@@ -316,7 +316,7 @@ void SepImageConvolver<T>::_smoothProfiles (
      pProgressMeter = new casacore::ProgressMeter(nMin, nMax, oss.str(),
                                         casacore::String("Spectrum Convolutions"),
                                         casacore::String(""), casacore::String(""),
-                                        true, max(1,casacore::Int(nMax/20)));   
+                                        true, max(1,int(nMax/20)));   
   }
 
   casacore::TiledLineStepper navIn(in.shape(),
@@ -327,12 +327,12 @@ void SepImageConvolver<T>::_smoothProfiles (
   casacore::IPosition shape(1, in.shape()(axis));
   casacore::Convolver<T> conv(psf, shape);
 
-  casacore::uInt i = 0;
+  unsigned int i = 0;
   while (!inIt.atEnd()) {
     conv.linearConv(result, inIt.vectorCursor());
     inIt.woVectorCursor() = result;
 
-    if (itsShowProgress) pProgressMeter->update(casacore::Double(i));
+    if (itsShowProgress) pProgressMeter->update(double(i));
     inIt++;
     i++;
   }
@@ -340,13 +340,13 @@ void SepImageConvolver<T>::_smoothProfiles (
 }
 
 template <class T>
-void SepImageConvolver<T>::_checkAxis(casacore::uInt axis) {
+void SepImageConvolver<T>::_checkAxis(unsigned int axis) {
    if (axis>itsImagePtr->ndim()-1) {
       itsOs << "Given pixel axis " << axis 
             << " is greater than the number of axes in the image" << casacore::LogIO::EXCEPTION;
    }
-   const casacore::uInt n = itsAxes.nelements();
-   for (casacore::uInt i=0; i<n; i++) {
+   const unsigned int n = itsAxes.nelements();
+   for (unsigned int i=0; i<n; i++) {
       if (axis==itsAxes(i)) {
          itsOs << "You have already given this axis to be convolved" << casacore::LogIO::EXCEPTION;
       }

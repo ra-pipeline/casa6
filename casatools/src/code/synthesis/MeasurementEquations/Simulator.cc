@@ -171,7 +171,7 @@ Simulator::Simulator(MeasurementSet &theMs)
   if (!sim_p->getSpWindows(nSpw,spWindowName_p,nChan_p,startFreq_p,freqInc_p,stokesString_p))
     os << "Can't find spectral window information for loaded MS" << LogIO::WARN;
   freqRes_p.resize(nSpw);
-  for (Int i=0;i<nSpw;++i)
+  for (int i=0;i<nSpw;++i)
     freqRes_p[i]=freqInc_p[i];
   if (!sim_p->getFields(nField,sourceName_p,sourceDirection_p,calCode_p))
     os << "Can't find Field/Source information for loaded MS" << LogIO::WARN;
@@ -332,7 +332,7 @@ void Simulator::defaults()
 };
 
 
-Bool Simulator::close()
+bool Simulator::close()
 {
   LogIO os(LogOrigin("Simulator", "close()", WHERE));
   os << "Closing MeasurementSet and detaching from Simulator"
@@ -355,7 +355,7 @@ Bool Simulator::close()
   return true;
 }
 
-Bool Simulator::resetviscal() {
+bool Simulator::resetviscal() {
   LogIO os(LogOrigin("Simulator", "reset()", WHERE));
   try {
 
@@ -365,7 +365,7 @@ Bool Simulator::resetviscal() {
     if(ac_p) delete ac_p; ac_p=0;
 
     // Delete all VisCals
-    for (uInt i=0;i<vc_p.nelements();++i)
+    for (unsigned int i=0;i<vc_p.nelements();++i)
       if (vc_p[i]) delete vc_p[i];
     vc_p.resize(0,true);
 
@@ -380,7 +380,7 @@ Bool Simulator::resetviscal() {
 }
 
 
-Bool Simulator::resetimcal() {
+bool Simulator::resetimcal() {
   LogIO os(LogOrigin("Simulator", "reset()", WHERE));
   try {
 
@@ -400,7 +400,7 @@ Bool Simulator::resetimcal() {
 }
 
 
-Bool Simulator::reset() {
+bool Simulator::reset() {
   LogIO os(LogOrigin("Simulator", "reset()", WHERE));
   try {
     
@@ -436,7 +436,7 @@ String Simulator::state()
   return os.str();
 }
 
-Bool Simulator::summary()
+bool Simulator::summary()
 {
   LogIO os(LogOrigin("Simulator", "summary()", WHERE));
   createSummary(os);
@@ -447,12 +447,12 @@ Bool Simulator::summary()
 }
 
 
-Bool Simulator::createSummary(LogIO& os) 
+bool Simulator::createSummary(LogIO& os) 
 {
-  Bool configResult = configSummary(os);
-  Bool fieldResult = fieldSummary(os);
-  Bool windowResult = spWindowSummary(os);
-  Bool feedResult = feedSummary(os);
+  bool configResult = configSummary(os);
+  bool fieldResult = fieldSummary(os);
+  bool windowResult = spWindowSummary(os);
+  bool feedResult = feedSummary(os);
 
   if (!configResult && !fieldResult && !windowResult && !feedResult) {
     os << "=======================================" << LogIO::POST;
@@ -481,7 +481,7 @@ Bool Simulator::createSummary(LogIO& os)
 
 
 
-Bool Simulator::configSummary(LogIO& os)
+bool Simulator::configSummary(LogIO& os)
 {
   if ( ! areStationCoordsSet_p ) {
     return false;
@@ -489,7 +489,7 @@ Bool Simulator::configSummary(LogIO& os)
     os << "----------------------------------------------------------------------" << LogIO::POST;
     os << "Generating (u,v,w) using this configuration: " << LogIO::POST;
     os << "   x     y     z     diam     mount     station " << LogIO::POST;
-    for (uInt i=0; i< x_p.nelements(); i++) {
+    for (unsigned int i=0; i< x_p.nelements(); i++) {
       os << x_p(i)
 	 << "  " << y_p(i)
 	 << "  " << z_p(i)
@@ -508,7 +508,7 @@ Bool Simulator::configSummary(LogIO& os)
 
 
 
-Bool Simulator::fieldSummary(LogIO& os)
+bool Simulator::fieldSummary(LogIO& os)
 {
   os << "----------------------------------------------------------------------" << LogIO::POST;
   os << " Field information: " << LogIO::POST;
@@ -516,7 +516,7 @@ Bool Simulator::fieldSummary(LogIO& os)
     os << "NO Field window information set" << LogIO::POST;
   else 
     os << " Name  direction  calcode" << LogIO::POST; 
-  for (Int i=0;i<nField;i++) 
+  for (int i=0;i<nField;i++) 
     os << sourceName_p[i] 
        << "  " << formatDirection(sourceDirection_p[i])
        << "  " << calCode_p[i]
@@ -526,7 +526,7 @@ Bool Simulator::fieldSummary(LogIO& os)
 
 
 
-Bool Simulator::timeSummary(LogIO& os)
+bool Simulator::timeSummary(LogIO& os)
 {
   if(integrationTime_p.getValue("s") <= 0.0) {
     return false;
@@ -543,7 +543,7 @@ Bool Simulator::timeSummary(LogIO& os)
 
 
 
-Bool Simulator::spWindowSummary(LogIO& os)
+bool Simulator::spWindowSummary(LogIO& os)
 {
   os << "----------------------------------------------------------------------" << LogIO::POST;
   os << " Spectral Windows information: " << LogIO::POST;
@@ -551,7 +551,7 @@ Bool Simulator::spWindowSummary(LogIO& os)
     os << "NO Spectral window information set" << LogIO::POST;
   else 
     os << " Name  nchan  freq[GHz]  freqInc[MHz]  freqRes[MHz]  stokes" << LogIO::POST;
-  for (Int i=0;i<nSpw;i++) 
+  for (int i=0;i<nSpw;i++) 
     os << spWindowName_p[i] 	 
        << "  " << nChan_p[i]
        << "  " << startFreq_p[i].getValue("GHz")
@@ -563,7 +563,7 @@ Bool Simulator::spWindowSummary(LogIO& os)
 }
 
 
-Bool Simulator::feedSummary(LogIO& os)
+bool Simulator::feedSummary(LogIO& os)
 {
   if (!feedsHaveBeenSet) {
     return false;
@@ -576,10 +576,10 @@ Bool Simulator::feedSummary(LogIO& os)
 }
 
 
-Bool Simulator::predictSummary(LogIO& os)
+bool Simulator::predictSummary(LogIO& os)
 {
-  Bool vpResult = vpSummary(os);
-  Bool optionsResult = optionsSummary(os);
+  bool vpResult = vpSummary(os);
+  bool optionsResult = optionsSummary(os);
 
   // keep compiler happy
   if (!vpResult && !optionsResult) {}
@@ -587,7 +587,7 @@ Bool Simulator::predictSummary(LogIO& os)
 }
 
 
-Bool Simulator::vpSummary(LogIO& /*os*/)
+bool Simulator::vpSummary(LogIO& /*os*/)
 {
   if (vp_p) {
     vp_p->summary();
@@ -598,13 +598,13 @@ Bool Simulator::vpSummary(LogIO& /*os*/)
 }
 
 
-Bool Simulator::optionsSummary(LogIO& /*os*/)
+bool Simulator::optionsSummary(LogIO& /*os*/)
 {
   return true;
 }
  
 
-Bool Simulator::corruptSummary(LogIO& os)
+bool Simulator::corruptSummary(LogIO& os)
 {
   if (vc_p.nelements()<1 && !ac_p) {
     os << "===========================================" << LogIO::POST;
@@ -615,8 +615,8 @@ Bool Simulator::corruptSummary(LogIO& os)
   else {
     os << "Visibilities will be CORRUPTED with the following terms:" << LogIO::POST;
 
-    Int napp(vc_p.nelements());
-    for (Int iapp=0;iapp<napp;++iapp)
+    int napp(vc_p.nelements());
+    for (int iapp=0;iapp<napp;++iapp)
       os << LogIO::NORMAL << ".   "
 	 << vc_p[iapp]->siminfo()
 	 << LogIO::POST;
@@ -629,7 +629,7 @@ Bool Simulator::corruptSummary(LogIO& os)
 }
 
 
-Bool Simulator::noiseSummary(LogIO& os)
+bool Simulator::noiseSummary(LogIO& os)
 {
   if (!ac_p) {
    return false;
@@ -656,8 +656,8 @@ Bool Simulator::noiseSummary(LogIO& os)
 //       SETUP OBSERVATION
 
 
-Bool Simulator::settimes(const Quantity& integrationTime, 
-			 const Bool      useHourAngle,
+bool Simulator::settimes(const Quantity& integrationTime, 
+			 const bool      useHourAngle,
 			 const MEpoch&   refTime)
 {
   
@@ -691,19 +691,19 @@ Bool Simulator::settimes(const Quantity& integrationTime,
 
 
 
-Bool Simulator::setseed(const Int seed) {
+bool Simulator::setseed(const int seed) {
   seed_p = seed;
   return true;
 }
 
 
 
-Bool Simulator::setconfig(const String& telname,
-			     const Vector<Double>& x, 
-			     const Vector<Double>& y, 
-			     const Vector<Double>& z,
-			     const Vector<Double>& dishDiameter,
-			     const Vector<Double>& offset,
+bool Simulator::setconfig(const String& telname,
+			     const Vector<double>& x, 
+			     const Vector<double>& y, 
+			     const Vector<double>& z,
+			     const Vector<double>& dishDiameter,
+			     const Vector<double>& offset,
 			     const Vector<String>& mount,
 			     const Vector<String>& antName,
 			     const Vector<String>& padName,
@@ -732,7 +732,7 @@ Bool Simulator::setconfig(const String& telname,
   coordsystem_p = coordsystem;
   mRefLocation_p = mRefLocation;
 
-  uInt nn = x_p.nelements();
+  unsigned int nn = x_p.nelements();
 
   if (diam_p.nelements() == 1) {
     diam_p.resize(nn);
@@ -787,16 +787,16 @@ Bool Simulator::setconfig(const String& telname,
 
 
 
-Bool Simulator::getconfig() {
+bool Simulator::getconfig() {
   // get it from NewMSSimulator
-  Matrix<Double> xyz_p;
-  Int nAnt;
+  Matrix<double> xyz_p;
+  int nAnt;
   if (sim_p->getAnt(telescope_p, nAnt, &xyz_p, diam_p, offset_p, mount_p, antName_p, padName_p, 
 		    coordsystem_p, mRefLocation_p)) {
     x_p.resize(nAnt);
     y_p.resize(nAnt);
     z_p.resize(nAnt);
-    for (Int i=0;i<nAnt;i++) {
+    for (int i=0;i<nAnt;i++) {
       x_p(i)=xyz_p(0,i);
       y_p(i)=xyz_p(1,i);
       z_p(i)=xyz_p(2,i);
@@ -810,7 +810,7 @@ Bool Simulator::getconfig() {
 
 
 
-Bool Simulator::setfield(const String& sourceName,           
+bool Simulator::setfield(const String& sourceName,           
 			 const MDirection& sourceDirection,  
 			 const String& calCode,
 			 const Quantity& distance)
@@ -848,16 +848,16 @@ Bool Simulator::setfield(const String& sourceName,
 
 
 
-Bool Simulator::setmosaicfield(const String& sourcename, const String& calcode, const MDirection& fieldcenter, const Int xmosp, const Int ymosp, const Quantity& mosspacing, const Quantity& distance)
+bool Simulator::setmosaicfield(const String& sourcename, const String& calcode, const MDirection& fieldcenter, const int xmosp, const int ymosp, const Quantity& mosspacing, const Quantity& distance)
 {
 
-        Int nx = xmosp;
-        Int ny = ymosp;          
-        Double roffset = mosspacing.getValue("rad");
-        Double newraval, newdecval;
-        uInt k=0;
-        for (Int i=0; i< nx; ++i) {
-          for(Int j=0; j < ny; ++j) {
+        int nx = xmosp;
+        int ny = ymosp;          
+        double roffset = mosspacing.getValue("rad");
+        double newraval, newdecval;
+        unsigned int k=0;
+        for (int i=0; i< nx; ++i) {
+          for(int j=0; j < ny; ++j) {
             if((nx/2)!=floor(nx/2)) { // odd number of fields in x direction(ra)
               newraval = fieldcenter.getAngle().getValue("rad")(0) + 
 		(i-ceil(nx/2.0))*roffset/cos(fieldcenter.getAngle().getValue("rad")(1));
@@ -877,7 +877,7 @@ Bool Simulator::setmosaicfield(const String& sourcename, const String& calcode, 
             if(newraval >2.0*M_PI) {
               newraval = newraval - 2.0*M_PI;
             }
-	    Int sign;
+	    int sign;
             if(abs(newdecval) >M_PI/2) {
               if(newdecval<0) {
                  sign = -1;
@@ -908,12 +908,12 @@ Bool Simulator::setmosaicfield(const String& sourcename, const String& calcode, 
 
 
 
-Bool Simulator::setspwindow(const String& spwName,           
+bool Simulator::setspwindow(const String& spwName,           
 			    const Quantity& freq,
 			    const Quantity& deltafreq,
 			    const Quantity& freqresolution,
 			    const MFrequency::Types& freqType,
-			    const Int nChan,
+			    const int nChan,
 			    const String& stokes) 
 
 {
@@ -959,9 +959,9 @@ Bool Simulator::setspwindow(const String& spwName,
 };
 
 
-Bool Simulator::setfeed(const String& mode,
-			   const Vector<Double>& x,
-			   const Vector<Double>& y,
+bool Simulator::setfeed(const String& mode,
+			   const Vector<double>& x,
+			   const Vector<double>& y,
 			   const Vector<String>& pol)
 {
   LogIO os(LogOrigin("Simulator", "setfeed()"));
@@ -984,13 +984,13 @@ Bool Simulator::setfeed(const String& mode,
 
 
 
-Bool Simulator::setvp(const Bool dovp,
-			 const Bool doDefaultVPs,
+bool Simulator::setvp(const bool dovp,
+			 const bool doDefaultVPs,
 			 const String& vpTable,
-			 const Bool doSquint,
+			 const bool doSquint,
 			 const Quantity &parAngleInc,
 			 const Quantity &skyPosThreshold,
-			 const Float &pbLimit)
+			 const float &pbLimit)
 {
   LogIO os(LogOrigin("Simulator", "setvp()"));
   
@@ -1041,28 +1041,28 @@ Bool Simulator::setvp(const Bool dovp,
 
 // NEW NOISE WITH ANoise
 
-Bool Simulator::setnoise(const String& mode, 
+bool Simulator::setnoise(const String& mode, 
 			 const String& caltable, // if blank, not stored
 			 const Quantity& simplenoise,
 			 // ATM calculation
 			 const Quantity& pground,
-			 const Float relhum,
+			 const float relhum,
 			 const Quantity& altitude,
 			 const Quantity& waterheight,
 			 const Quantity& pwv,
 			 // OR user-specified tau and tatmos 
-			 const Float tatmos=250.0, 
-			 const Float tau=0.1,
+			 const float tatmos=250.0, 
+			 const float tau=0.1,
 			 // antenna parameters used for either option
-			 const Float antefficiency=0.80,
-			 const Float spillefficiency=0.85,
-			 const Float correfficiency=0.85,
-			 const Float trx=150.0, 
-			 const Float tground=270.0, 
-			 const Float tcmb=2.73, 
-			 const Bool OTF=true,
-			 const Float senscoeff=0.0,
-			 const Int rxtype=0
+			 const float antefficiency=0.80,
+			 const float spillefficiency=0.85,
+			 const float correfficiency=0.85,
+			 const float trx=150.0, 
+			 const float tground=270.0, 
+			 const float tcmb=2.73, 
+			 const bool OTF=true,
+			 const float senscoeff=0.0,
+			 const int rxtype=0
 			 ) {
   
   LogIO os(LogOrigin("Simulator", "setnoise2()", WHERE));
@@ -1140,12 +1140,12 @@ Bool Simulator::setnoise(const String& mode,
     if (mode=="simplenoise") {
       os << "Using simple noise model with noise level of " << simplenoise.getValue("Jy")
 	 << " Jy" << LogIO::POST;
-      simpar.define ("amplitude", Float(simplenoise.getValue("Jy")) );
+      simpar.define ("amplitude", float(simplenoise.getValue("Jy")) );
       simpar.define ("mode", "simple");
 
     } else if (mode=="tsys-atm" or mode=="tsys-manual") {
       // do be scaled in a minute by a Tsys-derived M below
-      simpar.define ("amplitude", Float(1.0) );
+      simpar.define ("amplitude", float(1.0) );
 //       os << "adding noise with unity amplitude" << LogIO::POST;
       simpar.define ("mode", mode);
 
@@ -1153,7 +1153,7 @@ Bool Simulator::setnoise(const String& mode,
       throw(AipsError("unsupported mode "+mode+" in setnoise()"));
     }
 
-    Bool saveOnthefly=false;
+    bool saveOnthefly=false;
     if (simpar.isDefined("onthefly")) {
       saveOnthefly=simpar.asBool("onthefly");
     }
@@ -1183,10 +1183,10 @@ Bool Simulator::setnoise(const String& mode,
       }
 
       if ( senscoeff > 0.0 ) {
-	simpar.define ("senscoeff", Float(senscoeff) );
+	simpar.define ("senscoeff", float(senscoeff) );
 	os << "adding noise with the sensitivity constant of " << senscoeff << LogIO::POST;
       } else {
-	simpar.define("senscoeff", Float(1./ sqrt(2.)));
+	simpar.define("senscoeff", float(1./ sqrt(2.)));
 	os << "adding noise with the sensitivity constant of 1/sqrt(2)" << LogIO::POST;
       }
 
@@ -1196,7 +1196,7 @@ Bool Simulator::setnoise(const String& mode,
  
 	simpar.define ("mean_pwv", pwv.getValue("mm"));
       } else {
-	simpar.define ("mean_pwv", Double(1.));
+	simpar.define ("mean_pwv", double(1.));
 	// we want to set it, but it doesn't get used unless ATM is being used
 	if (mode=="tsys-atm") os<<"User has not set PWV, using 1mm"<<LogIO::POST;
       }
@@ -1224,7 +1224,7 @@ Bool Simulator::setnoise(const String& mode,
 	if (pground.getValue("mbar")>100.)
 	  simpar.define ("pground", pground.getValue("mbar"));
 	else {
-	  simpar.define ("pground", Double(560.));
+	  simpar.define ("pground", double(560.));
 	  os<<"User has not set ground pressure, using 560mb"<<LogIO::POST;
 	}
 	if (relhum>0)
@@ -1236,13 +1236,13 @@ Bool Simulator::setnoise(const String& mode,
 	if (altitude.getValue("m")>0.)
 	  simpar.define ("altitude", altitude.getValue("m"));
 	else {
-	  simpar.define ("altitude", Double(5000.));
+	  simpar.define ("altitude", double(5000.));
 	  os<<"User has not set site altitude, using 5000m"<<LogIO::POST;
 	}
 	if (waterheight.getValue("m")>100.)
 	  simpar.define ("waterheight", waterheight.getValue("km"));
 	else {
-	  simpar.define ("waterheight", Double(2.0));
+	  simpar.define ("waterheight", double(2.0));
 	  os<<"User has not set water scale height, using 2km"<<LogIO::POST;
 	}
 	// as a function of frequency  (freqDepPar=true)
@@ -1273,10 +1273,10 @@ Bool Simulator::setnoise(const String& mode,
 
 
 
-Bool Simulator::setgain(const String& mode, 
+bool Simulator::setgain(const String& mode, 
 			const String& caltable,
 			const Quantity& interval, 
-			const Vector<Double>& amplitude)
+			const Vector<double>& amplitude)
 { 
   LogIO os(LogOrigin("Simulator", "setgain()", WHERE));
 
@@ -1315,7 +1315,7 @@ Bool Simulator::setgain(const String& mode,
 	  camp=Complex(amplitude[0],amplitude[1]);
 	simpar.define ("camp", camp);
 	os << LogIO::NORMAL << "Gain corruption with complex RMS amplitude = " << camp << LogIO::POST;
-	simpar.define ("amplitude", Double(abs(camp)));
+	simpar.define ("amplitude", double(abs(camp)));
 	//simpar.define ("amplitude", amplitude);
 	simpar.define ("caltable", caltable);
 	simpar.define ("combine", "");
@@ -1342,13 +1342,13 @@ Bool Simulator::setgain(const String& mode,
 
 
 
-Bool Simulator::settrop(const String& mode, 
+bool Simulator::settrop(const String& mode, 
 			const String& caltable,   // output
-			const Float pwv,
-			const Float deltapwv,
-			const Float beta,
-			const Float windspeed,
-			const Float simintsec=-1.) {
+			const float pwv,
+			const float deltapwv,
+			const float beta,
+			const float windspeed,
+			const float simintsec=-1.) {
   
   LogIO os(LogOrigin("Simulator", "settrop()", WHERE));
 
@@ -1411,34 +1411,34 @@ Bool Simulator::settrop(const String& mode,
 //      if (tground>100.)
 //	simpar.define ("tground", tground);
 //      else {
-	simpar.define ("tground", Float(270.));
+	simpar.define ("tground", float(270.));
 //	os<<"User has not set ground temperature, using 270K"<<LogIO::POST;
 //      }
 //      if (pground.getValue("mbar")>100.)
 //	simpar.define ("pground", pground.getValue("mbar"));
 //      else {
-	simpar.define ("pground", Double(560.));
+	simpar.define ("pground", double(560.));
 //	os<<"User has not set ground pressure, using 560mb"<<LogIO::POST;
 //      }
 //      if (relhum>0)
 //	simpar.define ("relhum", relhum);
 //      else {
-	simpar.define ("relhum", Float(20.));
+	simpar.define ("relhum", float(20.));
 //	os<<"User has not set ground relative humidity, using 20%"<<LogIO::POST;
 //      }
 //      if (altitude.getValue("m")>0.)
 //	simpar.define ("altitude", altitude.getValue("m"));
 //      else {
-	simpar.define ("altitude", Double(5000.));
+	simpar.define ("altitude", double(5000.));
 //	os<<"User has not set site altitude, using 5000m"<<LogIO::POST;
 //      }
 //      if (waterheight.getValue("m")>100.)
 //	simpar.define ("waterheight", waterheight.getValue("km"));
 //      else {
-	simpar.define ("waterheight", Double(2.0));  // km
+	simpar.define ("waterheight", double(2.0));  // km
 //	os<<"User has not set water scale height, using 2km"<<LogIO::POST;
 //      }
-	simpar.define ("spillefficiency", Float(.85));
+	simpar.define ("spillefficiency", float(.85));
 
       // create the T
       if (!create_corrupt(simpar)) 
@@ -1462,10 +1462,10 @@ Bool Simulator::settrop(const String& mode,
 
 
 
-Bool Simulator::setleakage(const String& /*mode*/, const String& table,
+bool Simulator::setleakage(const String& /*mode*/, const String& table,
 			   //const Quantity& interval, 
-			   const Vector<Double>& amplitude,
-			   const Vector<Double>& offset)
+			   const Vector<double>& amplitude,
+			   const Vector<double>& offset)
 {
   
   LogIO os(LogOrigin("Simulator", "setleakage()", WHERE));
@@ -1500,7 +1500,7 @@ Bool Simulator::setleakage(const String& /*mode*/, const String& table,
     else 
       camp=Complex(amplitude[0],amplitude[1]);
     simpar.define ("camp", camp);
-    simpar.define ("amplitude", Double(abs(camp)));
+    simpar.define ("amplitude", double(abs(camp)));
     Complex off(0.,0.);
     if (offset.size()==1)
       off=Complex(offset[0],offset[0]);
@@ -1552,16 +1552,16 @@ Bool Simulator::setleakage(const String& /*mode*/, const String& table,
 
 // OLD NOISE WITH ACoh
 
-Bool Simulator::oldsetnoise(const String& mode, 
+bool Simulator::oldsetnoise(const String& mode, 
 			    const String& /*table*/,
 			    const Quantity& simplenoise,
-			    const Float antefficiency=0.80,
-			    const Float correfficiency=0.85,
-			    const Float spillefficiency=0.85,
-			    const Float tau=0.0,
-			    const Float trx=50.0, 
-			    const Float tatmos=250.0, 
-			    const Float tcmb=2.73) {
+			    const float antefficiency=0.80,
+			    const float correfficiency=0.85,
+			    const float spillefficiency=0.85,
+			    const float tau=0.0,
+			    const float trx=50.0, 
+			    const float tatmos=250.0, 
+			    const float tcmb=2.73) {
   
   LogIO os(LogOrigin("Simulator", "oldsetnoise()", WHERE));
   try {
@@ -1603,7 +1603,7 @@ Bool Simulator::oldsetnoise(const String& mode,
 
 
 
-Bool Simulator::setpa(const String& /*mode*/, const String& /*table*/,
+bool Simulator::setpa(const String& /*mode*/, const String& /*table*/,
 		      const Quantity& /*interval*/) {
   
   LogIO os(LogOrigin("Simulator", "setpa()", WHERE));
@@ -1634,9 +1634,9 @@ Bool Simulator::setpa(const String& /*mode*/, const String& /*table*/,
 
 
 
-Bool Simulator::setbandpass(const String& /*mode*/, const String& /*table*/,
+bool Simulator::setbandpass(const String& /*mode*/, const String& /*table*/,
 			    const Quantity& /*interval*/,
-			    const Vector<Double>& /*amplitude*/) {
+			    const Vector<double>& /*amplitude*/) {
   
   LogIO os(LogOrigin("Simulator", "setbandpass()", WHERE));
   
@@ -1666,9 +1666,9 @@ Bool Simulator::setbandpass(const String& /*mode*/, const String& /*table*/,
 
 
 
-Bool Simulator::setpointingerror(const String& epJTableName,
-				    const Bool applyPointingOffsets,
-				    const Bool doPBCorrection)
+bool Simulator::setpointingerror(const String& epJTableName,
+				    const bool applyPointingOffsets,
+				    const bool doPBCorrection)
 {
   LogIO os(LogOrigin("Simulator", "close()", WHERE));
   epJTableName_p = epJTableName;
@@ -1710,7 +1710,7 @@ Bool Simulator::setpointingerror(const String& epJTableName,
 
 
 
-Bool Simulator::create_corrupt(Record& simpar)
+bool Simulator::create_corrupt(Record& simpar)
 {
   LogIO os(LogOrigin("Simulator", "create_corrupt()", WHERE));
   SolvableVisCal *svc(NULL);
@@ -1728,11 +1728,11 @@ Bool Simulator::create_corrupt(Record& simpar)
 
     svc->setPrtlev(prtlev());
 
-    Vector<Double> solTimes;
+    Vector<double> solTimes;
     svc->setSimulate(*vs_p,simpar,solTimes);
     
     // add to the pointer block of VCs:
-    uInt napp=vc_p.nelements();
+    unsigned int napp=vc_p.nelements();
     vc_p.resize(napp+1,false,true);
     vc_p[napp] = (VisCal*) svc;
     // svc=NULL;
@@ -1759,15 +1759,15 @@ Bool Simulator::create_corrupt(Record& simpar)
 
 /// this can be used to load any table, just that it has to have the right form
 
-Bool Simulator::setapply(const String& type,
-			 const Double& t,
+bool Simulator::setapply(const String& type,
+			 const double& t,
 			 const String& table,
 			 const String& /*spw*/,
 			 const String& /*field*/,
 			 const String& interp,
-			 const Bool& calwt,
-			 const Vector<Int>& spwmap,
-			 const Float& opacity)
+			 const bool& calwt,
+			 const Vector<int>& spwmap,
+			 const float& opacity)
 {
   LogIO os(LogOrigin("Simulator", "setapply()", WHERE));
 
@@ -1794,8 +1794,8 @@ Bool Simulator::setapply(const String& type,
     applypar.define ("t", t);
     applypar.define ("table", table);
     applypar.define ("interp", interp);
-    applypar.define ("spw",Vector<Int>());
-    applypar.define ("field",Vector<Int>());
+    applypar.define ("spw",Vector<int>());
+    applypar.define ("field",Vector<int>());
     //    applypar.define ("spw",getSpwIdx(spw));
     //    applypar.define ("field",getFieldIdx(field));
     applypar.define ("calwt",calwt);
@@ -1836,7 +1836,7 @@ Bool Simulator::setapply(const String& type,
   // TBD: consolidate with above?
   try {
 
-    uInt napp=vc_p.nelements();
+    unsigned int napp=vc_p.nelements();
     vc_p.resize(napp+1,false,true);
     vc_p[napp] = vc;
     vc=NULL;
@@ -1862,7 +1862,7 @@ Bool Simulator::setapply(const String& type,
 
 
 // Bool Simulator::corrupt() {
-Bool Simulator::corrupt() {
+bool Simulator::corrupt() {
 
   // VIS-plane (only) corruption
   
@@ -1879,7 +1879,7 @@ Bool Simulator::corrupt() {
     // Arrange the sort for efficient cal apply (different from sort order 
     // created by makeVisSet) and if there's a vs_p delete it and replace with 
     // this one.  also delete it at the end of this routine
-    Block<Int> columns;
+    Block<int> columns;
     // include scan iteration
     columns.resize(5);
     columns[0]=MS::ARRAY_ID;
@@ -1891,7 +1891,7 @@ Bool Simulator::corrupt() {
     if(vs_p) {
       delete vs_p; vs_p=0;
     }
-    Matrix<Int> noselection;
+    Matrix<int> noselection;
     if(mssel_p) {
       vs_p = new VisSet(*mssel_p,columns,noselection);
     }
@@ -1919,7 +1919,7 @@ Bool Simulator::corrupt() {
     if (vc_p.nelements()>0) {
       os << LogIO::NORMAL << "Doing visibility corruption." 
 	 << LogIO::POST;
-      for (uInt i=0;i<vc_p.nelements();i++) {
+      for (unsigned int i=0;i<vc_p.nelements();i++) {
 	//	os << vc_p[i]->longTypeName() << endl << vc_p[i]->siminfo() << endl <<
 	//	  "spwok = " << vc_p[i]->spwOK() << LogIO::POST;
 	os << vc_p[i]->siminfo() << "spwok = " << vc_p[i]->spwOK();
@@ -2014,13 +2014,13 @@ Bool Simulator::corrupt() {
 
 
 
-Bool Simulator::observe(const String&   sourcename,
+bool Simulator::observe(const String&   sourcename,
 			const String&   spwname,
 			const Quantity& startTime, 
 			const Quantity& stopTime,
-			const Bool add_observation,
-			const Bool state_sig,
-			const Bool state_ref,
+			const bool add_observation,
+			const bool state_sig,
+			const bool state_ref,
 			const double& state_cal,
 			const double& state_load,
 			const unsigned int state_sub_scan,
@@ -2067,14 +2067,14 @@ Bool Simulator::observe(const String&   sourcename,
 
 
 
-Bool Simulator::observemany(const Vector<String>&   sourcenames,
+bool Simulator::observemany(const Vector<String>&   sourcenames,
 			    const String&   spwname,
 			    const Vector<Quantity>& startTimes, 
 			    const Vector<Quantity>& stopTimes,
 			    const Vector<MDirection>& directions,
-			    const Bool add_observation=true,
-			    const Bool state_sig=true,
-			    const Bool state_ref=true,
+			    const bool add_observation=true,
+			    const bool state_sig=true,
+			    const bool state_ref=true,
 			    const double& state_cal=0.,
 			    const double& state_load=0.,
 			    const unsigned int state_sub_scan=0,
@@ -2122,9 +2122,9 @@ Bool Simulator::observemany(const Vector<String>&   sourcenames,
 
 
 
-Bool Simulator::predict(const Vector<String>& modelImage, 
+bool Simulator::predict(const Vector<String>& modelImage, 
 			   const String& compList,
-			   const Bool incremental) {
+			   const bool incremental) {
   
   LogIO os(LogOrigin("Simulator", "predict()", WHERE));
   
@@ -2146,9 +2146,9 @@ Bool Simulator::predict(const Vector<String>& modelImage,
 	 << LogIO::EXCEPTION;
     }
 
-    bool heterogeneous=False;
-    for (uInt i=1;i<diam_p.nelements();i++) 
-      if (diam_p(i)!=diam_p(0)) heterogeneous=True;
+    bool heterogeneous=false;
+    for (unsigned int i=1;i<diam_p.nelements();i++) 
+      if (diam_p(i)!=diam_p(0)) heterogeneous=true;
     if (heterogeneous) {
       if (compList!=String("")) {
 	os<<"Heterogeneous array is not supported for simulation from components.  Primary beam will be applied by telescope name.\n"<<LogIO::WARN;
@@ -2265,7 +2265,7 @@ Bool Simulator::predict(const Vector<String>& modelImage,
 
 
 
-Bool Simulator::createSkyEquation(const Vector<String>& image,
+bool Simulator::createSkyEquation(const Vector<String>& image,
 				     const String complist)
 {
 
@@ -2306,7 +2306,7 @@ Bool Simulator::createSkyEquation(const Vector<String>& image,
     if (nmodels_p > 0) {
       images_p.resize(nmodels_p); 
       
-      for (Int model=0;model<Int(nmodels_p);model++) {
+      for (int model=0;model<int(nmodels_p);model++) {
 	if(image(model)=="") {
 	  os << LogIO::SEVERE << "Need a name for model "  << model+1
 	     << LogIO::POST;
@@ -2318,11 +2318,11 @@ Bool Simulator::createSkyEquation(const Vector<String>& image,
 	    images_p[model]=0;
 	    os << "Opening model " << model << " named "
 	       << image(model) << LogIO::POST;
-	    images_p[model]=new PagedImage<Float>(image(model));
+	    images_p[model]=new PagedImage<float>(image(model));
 	    AlwaysAssert(images_p[model], AipsError);
 	    // RI TODO is this a logic problem with more than one source??
 	    // Add distance
-	    if((distance_p.nelements() > 0 && distance_p.nelements() <= static_cast<uInt>(nField)) && abs(distance_p[nField-1].get().getValue())>0.0) {
+	    if((distance_p.nelements() > 0 && distance_p.nelements() <= static_cast<unsigned int>(nField)) && abs(distance_p[nField-1].get().getValue())>0.0) {
 	      os << "  Refocusing to distance " << distance_p[nField-1].get("km").getValue()
 		 << " km" << LogIO::POST;
 	      Record info(images_p[model]->miscInfo());
@@ -2334,7 +2334,7 @@ Bool Simulator::createSkyEquation(const Vector<String>& image,
 	    CoordinateSystem cs = images_p[model]->coordinates();
 	    String errorMsg;
 	    cs.setSpectralConversion(errorMsg,MFrequency::showType(MFrequency::LSRK));
-	    Int spectralIndex=cs.findCoordinate(Coordinate::SPECTRAL);
+	    int spectralIndex=cs.findCoordinate(Coordinate::SPECTRAL);
 	    AlwaysAssert(spectralIndex>=0, AipsError);
 	    SpectralCoordinate spectralCoord=cs.spectralCoordinate(spectralIndex);
 	    Vector<String> units(1); units = "Hz";
@@ -2583,7 +2583,7 @@ void Simulator::destroySkyEquation()
   if(vp_p) delete vp_p; vp_p=0;
   if(componentList_p) delete componentList_p; componentList_p=0;
 
-  for (Int model=0;model<Int(nmodels_p);model++) {
+  for (int model=0;model<int(nmodels_p);model++) {
     if(images_p[model]) delete images_p[model]; images_p[model]=0;
   }
 };
@@ -2601,7 +2601,7 @@ void Simulator::destroySkyEquation()
 
 
 
-Bool Simulator::setlimits(const Double shadowLimit,
+bool Simulator::setlimits(const double shadowLimit,
 			  const Quantity& elevationLimit)
 {
   
@@ -2618,7 +2618,7 @@ Bool Simulator::setlimits(const Double shadowLimit,
   return true;
 }
       
-Bool Simulator::setauto(const Double autocorrwt) 
+bool Simulator::setauto(const double autocorrwt) 
 {
   
   LogIO os(LogOrigin("Simulator", "setauto()", WHERE));
@@ -2645,7 +2645,7 @@ void Simulator::makeVisSet() {
   sort[2] = MS::ARRAY_ID;
   sort[3] = MS::DATA_DESC_ID;
   sort[4] = MS::TIME;
-  Matrix<Int> noselection;
+  Matrix<int> noselection;
   if(mssel_p) {
     vs_p = new VisSet(*mssel_p,sort,noselection);
   }
@@ -2661,10 +2661,10 @@ void Simulator::makeVisSet() {
 
 
 
-Bool Simulator::setoptions(const String& ftmachine, const Int cache, const Int tile,
+bool Simulator::setoptions(const String& ftmachine, const int cache, const int tile,
 			      const String& gridfunction, const MPosition& mLocation,
-			      const Float padding, const Int facets, const Double maxData,
-			   const Int wprojPlanes)
+			      const float padding, const int facets, const double maxData,
+			   const int wprojPlanes)
 {
   LogIO os(LogOrigin("Simulator", "setoptions()", WHERE));
   
@@ -2690,7 +2690,7 @@ Bool Simulator::setoptions(const String& ftmachine, const Int cache, const Int t
 }
 
 
-Bool Simulator::detached() const
+bool Simulator::detached() const
 {
   return false;
 }
@@ -2708,15 +2708,15 @@ String Simulator::formatDirection(const MDirection& direction) {
   return oss.str();
 }
 
-String Simulator::formatTime(const Double time) {
+String Simulator::formatTime(const double time) {
   MVTime mvtime(Quantity(time, "s"));
   return mvtime.string(MVTime::DMY,7);
 }
 
 
 
-Bool Simulator::setdata(const Vector<Int>& spectralwindowids,
-			   const Vector<Int>& fieldids,
+bool Simulator::setdata(const Vector<int>& spectralwindowids,
+			   const Vector<int>& fieldids,
 			   const String& msSelect)
   
 {
@@ -2736,12 +2736,12 @@ Bool Simulator::setdata(const Vector<Int>& spectralwindowids,
     
    // Map the selected spectral window ids to data description ids
     MSDataDescColumns dataDescCol(ms_p->dataDescription());
-    Vector<Int> ddSpwIds=dataDescCol.spectralWindowId().getColumn();
+    Vector<int> ddSpwIds=dataDescCol.spectralWindowId().getColumn();
 
-    Vector<Int> datadescids(0);
-    for (uInt row=0; row<ddSpwIds.nelements(); row++) {
-      Bool found=false;
-      for (uInt j=0; j<spectralwindowids.nelements(); j++) {
+    Vector<int> datadescids(0);
+    for (unsigned int row=0; row<ddSpwIds.nelements(); row++) {
+      bool found=false;
+      for (unsigned int j=0; j<spectralwindowids.nelements(); j++) {
 	if (ddSpwIds(row)==spectralwindowids(j)) found=true;
       };
       if (found) {
@@ -2799,9 +2799,9 @@ Bool Simulator::setdata(const Vector<Int>& spectralwindowids,
       mssel_p=new MeasurementSet(*ms_p);
     }
     {
-      Int len = msSelect.length();
-      Int nspace = std::count(msSelect.begin(), msSelect.end(), ' ');
-      Bool nullSelect=(msSelect.empty() || nspace==len);
+      int len = msSelect.length();
+      int nspace = std::count(msSelect.begin(), msSelect.end(), ' ');
+      bool nullSelect=(msSelect.empty() || nspace==len);
       if (!nullSelect) {
 	os << "Now applying selection string " << msSelect << LogIO::POST;
 	MeasurementSet* mssel_p2;
@@ -2847,7 +2847,7 @@ Bool Simulator::setdata(const Vector<Int>& spectralwindowids,
 	//fieldsel=fieldids(0);
 	// RI TODO does sim:setdata need this?
 	nField=fieldids.nelements();
-	for (Int i=0;i<nField;i++) {
+	for (int i=0;i<nField;i++) {
 	  // RI TODO check whether index in field column is just i or need
 	  // to search for fieldid  
 	  (vs_p->iter()).msColumns().field().name().get(i,sourceName_p[i]);

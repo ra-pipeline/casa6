@@ -74,11 +74,11 @@ GroupWriteToNewMS::GroupWriteToNewMS(MeasurementSet& outms, MSColumns *msc,
 {
 }
 
-uInt GroupWriteToNewMS::write(MeasurementSet& outms, MSColumns *msc, VisBuffer& vb,
-                              uInt rowsdone, const VBRemapper& remapper, const Bool doFC,
-                              const Bool doFloat, const Bool doSpWeight)
+unsigned int GroupWriteToNewMS::write(MeasurementSet& outms, MSColumns *msc, VisBuffer& vb,
+                              unsigned int rowsdone, const VBRemapper& remapper, const bool doFC,
+                              const bool doFloat, const bool doSpWeight)
 {
-  uInt rowsnow = vb.nRow();
+  unsigned int rowsnow = vb.nRow();
   RefRows rowstoadd(rowsdone, rowsdone + rowsnow - 1);
 
   outms.addRow(rowsnow);
@@ -86,14 +86,14 @@ uInt GroupWriteToNewMS::write(MeasurementSet& outms, MSColumns *msc, VisBuffer& 
 
   msc->antenna1().putColumnCells(rowstoadd, vb.antenna1());
   msc->antenna2().putColumnCells(rowstoadd, vb.antenna2());
-  Vector<Int> arrID(rowsnow);
+  Vector<int> arrID(rowsnow);
   arrID.set(vb.arrayId());
   msc->arrayId().putColumnCells(rowstoadd, arrID);
   msc->data().putColumnCells(rowstoadd, vb.visCube());
   if(doFloat)
     msc->floatData().putColumnCells(rowstoadd, vb.floatDataCube());
 
-  Vector<Int> ddID(rowsnow);
+  Vector<int> ddID(rowsnow);
   ddID.set(vb.dataDescriptionId());
   msc->dataDescId().putColumnCells(rowstoadd, ddID);
 
@@ -101,7 +101,7 @@ uInt GroupWriteToNewMS::write(MeasurementSet& outms, MSColumns *msc, VisBuffer& 
   msc->feed1().putColumnCells(rowstoadd, vb.feed1());
   msc->feed2().putColumnCells(rowstoadd, vb.feed2());
 
-  Vector<Int> fieldID(rowsnow);
+  Vector<int> fieldID(rowsnow);
   fieldID.set(vb.fieldId());
   msc->fieldId().putColumnCells(rowstoadd, fieldID);
 

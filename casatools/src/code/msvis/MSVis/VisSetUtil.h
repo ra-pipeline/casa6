@@ -70,57 +70,57 @@ class VisSetUtil {
   
 public:
   // Calculate sensitivity
-  static void Sensitivity(VisSet &vs, casacore::Matrix<casacore::Double>& mssFreqSel,casacore::Matrix<casacore::Int>& mssChanSel,
-			  casacore::Quantity& pointsourcesens, casacore::Double& relativesens,
-			  casacore::Double& sumwt,
-			  casacore::Double& effectiveBandwidth,
-			  casacore::Double& effectiveIntegration,
-			  casacore::Int& nBaselines,
-			  casacore::Vector<casacore::Vector<casacore::Int> >& nData,
-			  casacore::Vector<casacore::Vector<casacore::Double> >& sumwtChan,
-			  casacore::Vector<casacore::Vector<casacore::Double> >& sumwtsqChan,
-			  casacore::Vector<casacore::Vector<casacore::Double> >& sumInverseVarianceChan);
+  static void Sensitivity(VisSet &vs, casacore::Matrix<double>& mssFreqSel,casacore::Matrix<int>& mssChanSel,
+			  casacore::Quantity& pointsourcesens, double& relativesens,
+			  double& sumwt,
+			  double& effectiveBandwidth,
+			  double& effectiveIntegration,
+			  int& nBaselines,
+			  casacore::Vector<casacore::Vector<int> >& nData,
+			  casacore::Vector<casacore::Vector<double> >& sumwtChan,
+			  casacore::Vector<casacore::Vector<double> >& sumwtsqChan,
+			  casacore::Vector<casacore::Vector<double> >& sumInverseVarianceChan);
   static void Sensitivity(ROVisibilityIterator &vi, 
-			  casacore::Matrix<casacore::Double>& mssFreqSel,
-			  casacore::Matrix<casacore::Int>& mssChanSel,
+			  casacore::Matrix<double>& mssFreqSel,
+			  casacore::Matrix<int>& mssChanSel,
 			  casacore::Quantity& pointsourcesens, 
-			  casacore::Double& relativesens,
-			  casacore::Double& sumwt,
-			  casacore::Double& effectiveBandwidth,
-			  casacore::Double& effectiveIntegration,
-			  casacore::Int& nBaselines,
-			  casacore::Vector<casacore::Vector<casacore::Int> >& nData,
-			  casacore::Vector<casacore::Vector<casacore::Double> >& sumwtChan,
-			  casacore::Vector<casacore::Vector<casacore::Double> >& sumwtsqChan,
-			  casacore::Vector<casacore::Vector<casacore::Double> >& sumInverseVarianceChan);
+			  double& relativesens,
+			  double& sumwt,
+			  double& effectiveBandwidth,
+			  double& effectiveIntegration,
+			  int& nBaselines,
+			  casacore::Vector<casacore::Vector<int> >& nData,
+			  casacore::Vector<casacore::Vector<double> >& sumwtChan,
+			  casacore::Vector<casacore::Vector<double> >& sumwtsqChan,
+			  casacore::Vector<casacore::Vector<double> >& sumInverseVarianceChan);
   // Hanning smoothing of spectral channels
   static void HanningSmooth(VisSet &vs, const casacore::String& dataCol="corrected", 
-			    const casacore::Bool& doFlagAndWeight=true);
+			    const bool& doFlagAndWeight=true);
   static void HanningSmooth(VisibilityIterator &vi, const casacore::String& dataCol="corrected",
-			    const casacore::Bool& doFlagAndWeight=true);
+			    const bool& doFlagAndWeight=true);
   // Subtract/add model from/to corrected visibility data
-  static void UVSub(VisSet &vs, casacore::Bool reverse=false);
-  static void UVSub(VisibilityIterator &vs, casacore::Bool reverse=false);
+  static void UVSub(VisSet &vs, bool reverse=false);
+  static void UVSub(VisibilityIterator &vs, bool reverse=false);
 
 
   // Add and (optionally) initialize scratch columns
-  static void addScrCols(casacore::MeasurementSet& ms, casacore::Bool addModel, casacore::Bool addCorr, 
-			 casacore::Bool init, casacore::Bool compress);
+  static void addScrCols(casacore::MeasurementSet& ms, bool addModel, bool addCorr, 
+			 bool init, bool compress);
 
   // Initialize scr cols
-  static void initScrCols(casacore::MeasurementSet& ms, casacore::Bool initModel, casacore::Bool initCorr);
-  static void initScrCols(VisibilityIterator& ms, casacore::Bool initModel, casacore::Bool initCorr);
+  static void initScrCols(casacore::MeasurementSet& ms, bool initModel, bool initCorr);
+  static void initScrCols(VisibilityIterator& ms, bool initModel, bool initCorr);
 
   // Remove OTF model keywords
   static void remOTFModel(casacore::MeasurementSet& ms);
 
   // Remove physical scrcols
-  static void remScrCols(casacore::MeasurementSet& ms, casacore::Bool remModel, casacore::Bool remCorr);
+  static void remScrCols(casacore::MeasurementSet& ms, bool remModel, bool remCorr);
 
    // Remove an existing cal set (a CORRECTED_DATA and MODEL_DATA 
   // column set and, optionally, any associated compression columns)
   //if removeModel=true...any model for OTF model vis saved in the header is removed
-  static void removeCalSet(casacore::MeasurementSet& ms, casacore::Bool removeModel=false);
+  static void removeCalSet(casacore::MeasurementSet& ms, bool removeModel=false);
 
 };
 

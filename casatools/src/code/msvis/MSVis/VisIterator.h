@@ -128,11 +128,11 @@ class ROVisIterator : public ROVisibilityIterator
   // At present the channel group iteration will always occur before the
   // interval iteration.
   ROVisIterator(const casacore::MeasurementSet& ms, 
-		const casacore::Block<casacore::Int>& sortColumns, 
-		casacore::Double timeInterval=0);
+		const casacore::Block<int>& sortColumns, 
+		double timeInterval=0);
 
-  ROVisIterator(const casacore::MeasurementSet & ms, const casacore::Block<casacore::Int>& sortColumns,
-                casacore::Double timeInterval, const ROVisibilityIterator::Factory & factory);
+  ROVisIterator(const casacore::MeasurementSet & ms, const casacore::Block<int>& sortColumns,
+                double timeInterval, const ROVisibilityIterator::Factory & factory);
 
 
   // Copy construct. This calls the assignment operator.
@@ -154,39 +154,39 @@ class ROVisIterator : public ROVisibilityIterator
   // (i.e. disregarding possible selection on the iterator, but
   //  including the selection set when creating the VisSet)
 
-  casacore::Vector<casacore::Int>& chanIds(casacore::Vector<casacore::Int>& chanids) const;
-  casacore::Vector<casacore::Int>& chanIds(casacore::Vector<casacore::Int>& chanids,casacore::Int spw) const;
+  casacore::Vector<int>& chanIds(casacore::Vector<int>& chanids) const;
+  casacore::Vector<int>& chanIds(casacore::Vector<int>& chanids,int spw) const;
 
   // Return selected correlation indices
-  casacore::Vector<casacore::Int>& corrIds(casacore::Vector<casacore::Int>& corrids) const;
+  casacore::Vector<int>& corrIds(casacore::Vector<int>& corrids) const;
 
   // Return the correlation type (returns casacore::Stokes enums)
-  casacore::Vector<casacore::Int>& corrType(casacore::Vector<casacore::Int>& corrTypes) const;
+  casacore::Vector<int>& corrType(casacore::Vector<int>& corrTypes) const;
 
   // Set up new chan/corr selection via casacore::Vector<casacore::Slice>
   void selectChannel(const casacore::Vector<casacore::Vector<casacore::Slice> >& chansel);
   void selectCorrelation(const casacore::Vector<casacore::Vector<casacore::Slice> >& corrsel);
 
   // Set up/return channel averaging bounds 
-  casacore::Vector<casacore::Matrix<casacore::Int> >& setChanAveBounds(casacore::Float factor, casacore::Vector<casacore::Matrix<casacore::Int> >& bounds);
+  casacore::Vector<casacore::Matrix<int> >& setChanAveBounds(float factor, casacore::Vector<casacore::Matrix<int> >& bounds);
 
   // Get selected spws and channel counts
-  void allSelectedSpectralWindows (casacore::Vector<casacore::Int> & spws, casacore::Vector<casacore::Int> & nvischan);
-  void lsrFrequency(const casacore::Int& spw, casacore::Vector<casacore::Double>& freq, casacore::Bool& convert, const  casacore::Bool ignoreconv=false);
+  void allSelectedSpectralWindows (casacore::Vector<int> & spws, casacore::Vector<int> & nvischan);
+  void lsrFrequency(const int& spw, casacore::Vector<double>& freq, bool& convert, const  bool ignoreconv=false);
 
   // The following throws an exception, because this isn't the
   // language of channel selection in VisIterator
-  void getChannelSelection(casacore::Block< casacore::Vector<casacore::Int> >&,
-                           casacore::Block< casacore::Vector<casacore::Int> >&,
-                           casacore::Block< casacore::Vector<casacore::Int> >&,
-                           casacore::Block< casacore::Vector<casacore::Int> >&,
-                           casacore::Block< casacore::Vector<casacore::Int> >&) 
+  void getChannelSelection(casacore::Block< casacore::Vector<int> >&,
+                           casacore::Block< casacore::Vector<int> >&,
+                           casacore::Block< casacore::Vector<int> >&,
+                           casacore::Block< casacore::Vector<int> >&,
+                           casacore::Block< casacore::Vector<int> >&) 
   { throw(casacore::AipsError("VisIterator::getChannelSelection: you can't do that!")); };
 
 
   // Return number of chans/corrs per spw/pol
-  casacore::Int numberChan(casacore::Int spw) const;
-  casacore::Int numberCorr(casacore::Int pol) const;
+  int numberChan(int spw) const;
+  int numberCorr(int pol) const;
 
 protected:
 
@@ -197,9 +197,9 @@ protected:
       VisibilityIteratorReadImpl *
       operator() (const asyncio::PrefetchColumns * prefetchColumns,
                   const casacore::Block<casacore::MeasurementSet>& mss,
-                  const casacore::Block<casacore::Int>& sortColumns,
-                  const casacore::Bool addDefaultSortCols,
-                  casacore::Double timeInterval) const;
+                  const casacore::Block<int>& sortColumns,
+                  const bool addDefaultSortCols,
+                  double timeInterval) const;
   private:
 
       ROVisIterator * vi_p;
@@ -273,8 +273,8 @@ public:
   // Note: The VisIterator is not initialized correctly by default, you
   // need to call origin() before using it to iterate.
   VisIterator();
-  VisIterator(casacore::MeasurementSet & ms, const casacore::Block<casacore::Int>& sortColumns, 
-	      casacore::Double timeInterval=0);
+  VisIterator(casacore::MeasurementSet & ms, const casacore::Block<int>& sortColumns, 
+	      double timeInterval=0);
 
   VisIterator(const VisIterator & MSI);
 
@@ -290,27 +290,27 @@ public:
   VisIterator & operator++();
 
   // Set/modify the flag row column; dimension casacore::Vector(nrow)
-  void setFlagRow(const casacore::Vector<casacore::Bool>& rowflags);
+  void setFlagRow(const casacore::Vector<bool>& rowflags);
 
   // Set/modify the flags in the data.
   // This sets the flags as found in the casacore::MS, casacore::Cube(npol,nchan,nrow),
   // where nrow is the number of rows in the current iteration (given by
   // nRow()).
-  void setFlag(const casacore::Cube<casacore::Bool>& flag);
+  void setFlag(const casacore::Cube<bool>& flag);
 
   // Set/modify the visibilities
   // This sets the data as found in the casacore::MS, casacore::Cube(npol,nchan,nrow).
   void setVis(const casacore::Cube<casacore::Complex>& vis, DataColumn whichOne);
 
   // Set the visibility and flags, and interpolate from velocities if needed
-  void setVisAndFlag(const casacore::Cube<casacore::Complex>& vis, const casacore::Cube<casacore::Bool>& flag,
+  void setVisAndFlag(const casacore::Cube<casacore::Complex>& vis, const casacore::Cube<bool>& flag,
 		     DataColumn whichOne);
 
   // Set/modify the weightMat
-  void setWeightMat(const casacore::Matrix<casacore::Float>& wtmat);
+  void setWeightMat(const casacore::Matrix<float>& wtmat);
 
   // Set/modify the weightSpectrum
-  void setWeightSpectrum(const casacore::Cube<casacore::Float>& wtsp);
+  void setWeightSpectrum(const casacore::Cube<float>& wtsp);
 
 protected:
 
@@ -321,9 +321,9 @@ protected:
       VisibilityIteratorReadImpl *
       operator() (const asyncio::PrefetchColumns * prefetchColumns,
                   const casacore::Block<casacore::MeasurementSet>& mss,
-                  const casacore::Block<casacore::Int>& sortColumns,
-                  const casacore::Bool addDefaultSortCols,
-                  casacore::Double timeInterval) const;
+                  const casacore::Block<int>& sortColumns,
+                  const bool addDefaultSortCols,
+                  double timeInterval) const;
   private:
 
       VisIterator * vi_p;
@@ -338,14 +338,14 @@ protected:
   void putDataColumn(DataColumn whichOne, const casacore::Cube<casacore::Complex>& data);
 
   // column access functions
-  virtual void putCol(casacore::ScalarColumn<casacore::Bool> &column, const casacore::Vector<casacore::Bool> &array);
+  virtual void putCol(casacore::ScalarColumn<bool> &column, const casacore::Vector<bool> &array);
 
-  virtual void putCol(casacore::ArrayColumn<casacore::Bool> &column, const casacore::Array<casacore::Bool> &array);
-  virtual void putCol(casacore::ArrayColumn<casacore::Float> &column, const casacore::Array<casacore::Float> &array);
+  virtual void putCol(casacore::ArrayColumn<bool> &column, const casacore::Array<bool> &array);
+  virtual void putCol(casacore::ArrayColumn<float> &column, const casacore::Array<float> &array);
   virtual void putCol(casacore::ArrayColumn<casacore::Complex> &column, const casacore::Array<casacore::Complex> &array);
 
-  virtual void putCol(casacore::ArrayColumn<casacore::Bool> &column, const casacore::Slicer &slicer, const casacore::Array<casacore::Bool> &array);
-  virtual void putCol(casacore::ArrayColumn<casacore::Float> &column, const casacore::Slicer &slicer, const casacore::Array<casacore::Float> &array);
+  virtual void putCol(casacore::ArrayColumn<bool> &column, const casacore::Slicer &slicer, const casacore::Array<bool> &array);
+  virtual void putCol(casacore::ArrayColumn<float> &column, const casacore::Slicer &slicer, const casacore::Array<float> &array);
   virtual void putCol(casacore::ArrayColumn<casacore::Complex> &column, const casacore::Slicer &slicer, const casacore::Array<casacore::Complex> &array);
 
   VisIteratorImpl * getImpl () const;

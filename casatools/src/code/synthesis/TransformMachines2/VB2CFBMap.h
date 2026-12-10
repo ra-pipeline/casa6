@@ -70,11 +70,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      
      virtual void setBLNeedsNewPOPG(vector<int>& vbRow2BLMap_p);
 
-     virtual casacore::Int mapAntIDToAntType(const casacore::Int& /*ant*/) {return 0;};
-     virtual casacore::Int makeVBRow2CFBMap(CFStore2& cfs,
+     virtual int mapAntIDToAntType(const int& /*ant*/) {return 0;};
+     virtual int makeVBRow2CFBMap(CFStore2& cfs,
      					    const VisBuffer2& vb, const casacore::Quantity& dPA,
-     					    const casacore::Vector<casacore::Int>& dataChan2ImChanMap,
-     					    const casacore::Vector<casacore::Int>& dataPol2ImPolMap,
+     					    const casacore::Vector<int>& dataChan2ImChanMap,
+     					    const casacore::Vector<int>& dataPol2ImPolMap,
                                             const std::shared_ptr<PointingOffsets>& po_p);
      /* void setPhaseGradPerRow(const std::shared_ptr<PointingOffsets>& po_p, */
      /* 			     const std::shared_ptr<CFBuffer>& cfb, */
@@ -97,7 +97,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      std::shared_ptr<BaselineType> baselineType_p;
      casacore::Vector< std::shared_ptr<PhaseGrad> >vectorPhaseGradCalculator_p;
      bool doPointing_p, needsNewPOPG_p, needsNewFieldPG_p;
-     casacore::Int PO_DEBUG_P, cachedFieldId_p;
+     int PO_DEBUG_P, cachedFieldId_p;
      /* casacore::Matrix< vector<int> > antennaGroups_p, cachedAntennaGroups_p; */
      /* casacore::Matrix< vector<float> > antennaPO_p, cachedAntennaPO_p; */
      vector<int> vbRow2BLMap_p;
@@ -110,7 +110,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      Vector<int> maxCFShape_p;
      casacore::Timer timer_p;
      float totalCost_p, totalVB_p;
-     casacore::Bool  computePhaseScreen_p;
+     bool  computePhaseScreen_p;
 
    };
  }

@@ -97,10 +97,10 @@ public:
   casacore::String myName_p;
   casacore::String msFileName_p;
 
-  casacore::TempImage<casacore::Float> *psf_p;
-  casacore::Matrix<casacore::Float> weight_p;
-  casacore::Vector<casacore::Float> beam_p; 
-  casacore::Array<casacore::Float> *beamArray_p;
+  casacore::TempImage<float> *psf_p;
+  casacore::Matrix<float> weight_p;
+  casacore::Vector<float> beam_p; 
+  casacore::Array<float> *beamArray_p;
   FTMachine* ft_p;
 
   // Form and fit the PSF/beam

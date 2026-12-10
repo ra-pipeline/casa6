@@ -97,10 +97,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //-----------------------------------------------------------------------
   //  
   void EPJones::makeComplexGrid(TempImage<Complex>& Grid, 
-				PagedImage<Float>& ModelImage,
+				PagedImage<float>& ModelImage,
 				VisBuffer& vb)
   {
-    Vector<Int> whichStokes(0);
+    Vector<int> whichStokes(0);
     CoordinateSystem cimageCoord =
       StokesImageUtil::CStokesCoord(//cimageShape,
 				    ModelImage.coordinates(),
@@ -130,7 +130,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     ROVisIter& vi(vs_p->iter());
     VisBuffer vb(vi);
     
-    PagedImage<Float> modelImage(modelImageName);
+    PagedImage<float> modelImage(modelImageName);
     makeComplexGrid(targetVisModel_,modelImage,vb);
     vi.originChunks();
     vi.origin();
@@ -144,10 +144,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  
   void EPJones::setSolve(const Record& solve)
   {
-    Int nFacets=1; Long cachesize=200000000;
-    Float paInc=1.0; // 1 deg.
+    int nFacets=1; long cachesize=200000000;
+    float paInc=1.0; // 1 deg.
     String cfCacheDirName("tmpCFCache.dir");
-    Bool doPBCorr=true, applyPointingOffsets=true;
+    bool doPBCorr=true, applyPointingOffsets=true;
     if (solve.isDefined("cfcache"))
       cfCacheDirName=solve.asString("cfcache");
     if (solve.isDefined("painc"))
@@ -260,7 +260,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     setSolved(true);
     setApplied(false);
     //  SolvableVisCal::setSolve(solve);
-    rcs_ = new CalSet<Float>(nSpw());
+    rcs_ = new CalSet<float>(nSpw());
   };
   //
   //-----------------------------------------------------------------------
@@ -273,7 +273,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  Cube<Float>& EPJones::loadPar() 
+  Cube<float>& EPJones::loadPar() 
   {
     return pointPar_;
   }
@@ -317,7 +317,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   // TBD: move spw to VisCal version?
   if (apply.isDefined("spwmap")) {
-    Vector<Int> spwmap(apply.asArrayInt("spwmap"));
+    Vector<int> spwmap(apply.asArrayInt("spwmap"));
     spwMap()(IPosition(1,0),IPosition(1,spwmap.nelements()-1))=spwmap;
   }
 
@@ -337,7 +337,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {
     case VisCalEnum::REAL:
       {
-	rcs_ = new CalSet<Float>(calTableName(),calTableSelect(),nSpw(),nPar(),nElem());
+	rcs_ = new CalSet<float>(calTableName(),calTableSelect(),nSpw(),nPar(),nElem());
 	//	rcs().initCalTableDesc(typeName(),parType());
 	break;
       }
@@ -364,17 +364,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void EPJones::differentiate(VisBuffer& vb,
 			      Cube<Complex>& Mout,
 			      Array<Complex>& dMout,
-			      Matrix<Bool>& Mflg) 
+			      Matrix<bool>& Mflg) 
   {
-    Int nCorr(2); // TBD
+    int nCorr(2); // TBD
     //
     // Load the offsets from the internal EPJones storage
     // (ultimately change the data structures to not need these copies)
     //
     IPosition ndx(1);
-    Cube<Float> pointingOffsets(nPar(),1,nAnt());
+    Cube<float> pointingOffsets(nPar(),1,nAnt());
     for(ndx(0)=0;ndx(0)<nAnt();ndx(0)++)
-      for(Int j=0;j<nPar();j++)
+      for(int j=0;j<nPar();j++)
 	{
 	  // Use solveRPar()(nPar,0,Ant)
 	  pointingOffsets(j,0,ndx(0)) = solveRPar()(j,0,ndx(0));//pointPar_(0,0,ndx(0));
@@ -424,8 +424,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // For now, copy the derivatives to the required data structure.
     //
-    for(Int j=0;j<nCorr;j++)
-      for(Int i=0;i<vb.nRow();i++)
+    for(int j=0;j<nCorr;j++)
+      for(int i=0;i<vb.nRow();i++)
 	{
 	  dMout(IPosition(5,j,0,0,i,0))=dVAz(j,0,i);
 	  dMout(IPosition(5,j,1,0,i,0))=dVEl(j,0,i);
@@ -444,16 +444,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //-----------------------------------------------------------------------
   //  
   void EPJones::differentiate(VisBuffer& vb,VisBuffer& dAZVB,VisBuffer& dELVB,
-			      Matrix<Bool>& Mflg) 
+			      Matrix<bool>& Mflg) 
   {
     //
     // Load the offsets from the internal EPJones storage
     // (ultimately change the data structures to not need these copies)
     //
     IPosition ndx(1);
-    Cube<Float> pointingOffsets(nPar(),1,nAnt());
+    Cube<float> pointingOffsets(nPar(),1,nAnt());
     for(ndx(0)=0;ndx(0)<nAnt();ndx(0)++)
-      for(Int j=0;j<nPar();j++)
+      for(int j=0;j<nPar();j++)
 	{
 	  pointingOffsets(j,0,ndx(0)) = solveRPar()(0,0,ndx(0));//pointPar_(0,0,ndx(0));
 	}
@@ -501,7 +501,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Mflg.reference(vb.flag());
   }
   
-  void EPJones::keep(const Int& slot)
+  void EPJones::keep(const int& slot)
   {
     if (prtlev()>4) cout << " SVC::keep(i)" << endl;
     
@@ -557,13 +557,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     // Create a pristine CalSet
     //  TBD: move this to inflate()?
-    rcs_ = new CalSet<Float>(nSpw());
+    rcs_ = new CalSet<float>(nSpw());
   }
   //
   //-----------------------------------------------------------------------
   //  
-  void EPJones::inflate(const Vector<Int>& nChan,const Vector<Int>& startChan,
-			const Vector<Int>& nSlot) 
+  void EPJones::inflate(const Vector<int>& nChan,const Vector<int>& startChan,
+			const Vector<int>& nSlot) 
   {
     if (prtlev()>3) cout << "  EPJ::inflate(,,)" << endl;
     //
@@ -602,7 +602,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     if (prtlev()>3) cout << " EPJ::initSolvePar()" << endl;
     
-    for (Int ispw=0;ispw<nSpw();++ispw) 
+    for (int ispw=0;ispw<nSpw();++ispw) 
       {
 	currSpw()=ispw;
       
@@ -639,7 +639,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  void EPJones::store(const String& table,const Bool& append) 
+  void EPJones::store(const String& table,const bool& append) 
   {
     if (prtlev()>3) cout << " EPJ::store(table,append)" << endl;
     
@@ -653,18 +653,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  Bool EPJones::verifyForSolve(VisBuffer& vb) 
+  bool EPJones::verifyForSolve(VisBuffer& vb) 
   {
     //  cout << "verifyForSolve..." << endl;
     
-    Int nAntForSolveFinal(-1);
-    Int nAntForSolve(0);
+    int nAntForSolveFinal(-1);
+    int nAntForSolve(0);
     
     // We will count baselines and weights per ant
     //   and set solveParOK accordingly
-    Vector<Int> blperant(nAnt(),0);
-    Vector<Double> wtperant(nAnt(),0.0);
-    Vector<Bool> antOK(nAnt(),false);
+    Vector<int> blperant(nAnt(),0);
+    Vector<double> wtperant(nAnt(),0.0);
+    Vector<bool> antOK(nAnt(),false);
     
     
     while (nAntForSolve!=nAntForSolveFinal) 
@@ -674,10 +674,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// TBD: optimize indexing with pointers in the following
 	blperant=0;
 	wtperant=0.0;
-	for (Int irow=0;irow<vb.nRow();++irow) 
+	for (int irow=0;irow<vb.nRow();++irow) 
 	  {
-	    Int a1=vb.antenna1()(irow);
-	    Int a2=vb.antenna2()(irow);
+	    int a1=vb.antenna1()(irow);
+	    int a2=vb.antenna2()(irow);
 	    if (!vb.flagRow()(irow) && a1!=a2) 
 	      {
 		if (!vb.flag()(focusChan(),irow)) 
@@ -685,14 +685,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		    blperant(a1)+=1;
 		    blperant(a2)+=1;
 	    
-		    wtperant(a1)+=Double(sum(vb.weightMat().column(irow)));
-		    wtperant(a2)+=Double(sum(vb.weightMat().column(irow)));
+		    wtperant(a1)+=double(sum(vb.weightMat().column(irow)));
+		    wtperant(a2)+=double(sum(vb.weightMat().column(irow)));
 		  }
 	      }
 	  }
       
 	antOK=false;
-	for (Int iant=0;iant<nAnt();++iant) 
+	for (int iant=0;iant<nAnt();++iant) 
 	  {
 	    if (blperant(iant)>3 &&
 		wtperant(iant)>0.0) 
@@ -717,7 +717,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     // Set a priori solution flags  
     solveParOK() = false;
-    for (Int iant=0;iant<nAnt();++iant)
+    for (int iant=0;iant<nAnt();++iant)
       if (antOK(iant))
 	// This ant ok
 	solveParOK().xyPlane(iant) = true;
@@ -736,9 +736,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  
   void EPJones::postSolveMassage(const VisBuffer& vb)
   {
-    Array<Float> sol;
-    Double PA = getPA(vb);
-    Float dL, dM;
+    Array<float> sol;
+    double PA = getPA(vb);
+    float dL, dM;
     IPosition ndx(3,0,0,0);
     
     for(ndx(2)=0;ndx(2)<nAnt();ndx(2)++)
@@ -754,30 +754,30 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  void EPJones::printActivity(const Int slotNo, const Int fieldId, 
-			      const Int spw, const Int nSolutions)
+  void EPJones::printActivity(const int slotNo, const int fieldId, 
+			      const int spw, const int nSolutions)
   {
-    Int nSlots, nMesg;
+    int nSlots, nMesg;
 
     nSlots = rcs().nTime(spw);
     
-    Double timeTaken = timer.all();
+    double timeTaken = timer.all();
     if (maxTimePerSolution < timeTaken) maxTimePerSolution = timeTaken;
     if (minTimePerSolution > timeTaken) minTimePerSolution = timeTaken;
     avgTimePerSolution += timeTaken;
-    Double avgT =  avgTimePerSolution/(nSolutions>0?nSolutions:1);
+    double avgT =  avgTimePerSolution/(nSolutions>0?nSolutions:1);
     //
     // Boost the no. of messages printed if the next message, based on
     // the average time per solution, is going to appear after a time
     // longer than my (SB) patience would permit!  The limit of
     // patience is set to 10 min.
     //
-    Float boost = avgT*printFraction(nSlots)*nSlots/(10*60.0);
+    float boost = avgT*printFraction(nSlots)*nSlots/(10*60.0);
     boost = (boost < 1.0)? 1.0:boost;
-    nMesg = (Int)(nSlots*printFraction(nSlots)/boost);
+    nMesg = (int)(nSlots*printFraction(nSlots)/boost);
     nMesg = (nMesg<1?1:nMesg);
     
-    Int tmp=abs(nSlots-slotNo); Bool print;
+    int tmp=abs(nSlots-slotNo); bool print;
     print = false;
     if ((slotNo == 0) || (slotNo == nSlots-1))  print=true;
     else if ((tmp > 0 ) && ((slotNo+1)%nMesg ==0)) print=true;
@@ -785,7 +785,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if (print)
       {
-	Int f = (Int)(100*(slotNo+1)/(nSlots>0?nSlots:1));
+	int f = (int)(100*(slotNo+1)/(nSlots>0?nSlots:1));
 	logSink()<< LogIO::NORMAL 
 		 << "Spw=" << spw << " slot=" << slotNo << "/" << nSlots 
                  << " field=" << fieldId << ". Done " << f << "%"
@@ -816,7 +816,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // Arrange for iteration over data - set up the VisIter and the VisBuffer
     //
-    Block<Int> columns;
+    Block<int> columns;
     if (interval()==0.0) 
       {
 	columns.resize(5);
@@ -844,25 +844,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     guessPar(vb);
     initSolve(vs);
     
-    Vector<Int> islot(vs.numberSpw(),0);
-    Int nGood(0);
+    Vector<int> islot(vs.numberSpw(),0);
+    int nGood(0);
     
     for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) 
       {
-	Int spw(vi.spectralWindow());
+	int spw(vi.spectralWindow());
 	// The following now works on the first VB only.  Is this right?
-	Bool vbOk=syncSolveMeta(vb,vi.fieldId());
+	bool vbOk=syncSolveMeta(vb,vi.fieldId());
 	
 	if (vbOk) 
 	  {
-	    Bool totalGoodSol(false);
-	    for (Int ich=nChanPar()-1;ich>-1;--ich) 
+	    bool totalGoodSol(false);
+	    for (int ich=nChanPar()-1;ich>-1;--ich) 
 	      {
 		focusChan()=ich;
-		Bool goodSoln;
+		bool goodSoln;
 		timer.mark();
 // 		goodSoln = (sds.solve(ve, *this, svb,nAnt(),islot(spw))<0)?false:True;
-		goodSoln = (sds.solve2(ve,vi,*this, nAnt(),islot(spw))<0)?false:True;
+		goodSoln = (sds.solve2(ve,vi,*this, nAnt(),islot(spw))<0)?false:true;
 //   		{
 //   		  cout << "Solutions = " << MVTime(vb.time()(0)/86400.0) 
 //   		       << solveRPar()*57.295*3600 << " "
@@ -895,7 +895,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			      VisBuffer& residuals,
 			      VisBuffer& dAZVB,
 			      VisBuffer& dELVB,
-			      Matrix<Bool>& Mflg)
+			      Matrix<bool>& Mflg)
   {
     VisBuffAccumulator resAvgr(nAnt(),preavg(),false),
       dRes1Avgr(nAnt(), preavg(), false),
@@ -922,7 +922,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     residuals.modelVisCube() = Complex(0,0);
     dAZVB.modelVisCube() = dELVB.modelVisCube() = Complex(0,0);  
-    static Int j=0;
+    static int j=0;
 /*
     cout << "EPJ::diff: " << residuals.modelVisCube().shape() << " "
                           << vb.visCube().shape() << " " 
@@ -1119,16 +1119,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // Quick-n-dirty implementation - to be replaced by use of CalInterp
   // class if-and-when that's ready for use
   //
-  void  EPJones::nearest(const Double thisTime, Array<Float>& vals)
+  void  EPJones::nearest(const double thisTime, Array<float>& vals)
   {
-    Array<Float>  par  = getOffsets(currSpw());
-    Vector<Double> time = getTime(currSpw());
+    Array<float>  par  = getOffsets(currSpw());
+    Vector<double> time = getTime(currSpw());
     //    Int nant=nAnt();
-    uInt nTimes = time.nelements(), slot=0;
-    Double dT=abs(time[0]-thisTime);
+    unsigned int nTimes = time.nelements(), slot=0;
+    double dT=abs(time[0]-thisTime);
     IPosition shp=par.shape();
 
-    for(uInt i=0;i<nTimes;i++)
+    for(unsigned int i=0;i<nTimes;i++)
       if (abs(time[i]-thisTime) < dT)
 	{
 	  dT = abs(time[i]-thisTime);
@@ -1137,15 +1137,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if (slot >= nTimes) throw(AipsError("EPJones::nearest(): Internal problem - "
 					"nearest slot is out of range"));
-    Array<Float> tmp=par(IPosition(4,0,0,0,slot), IPosition(4,shp[0]-1,shp[1]-1,shp[2]-1,slot));
+    Array<float> tmp=par(IPosition(4,0,0,0,slot), IPosition(4,shp[0]-1,shp[1]-1,shp[2]-1,slot));
     vals.resize();
     vals = tmp;
   }
 
 void EPJones::printRPar()
 {
-     Int n=solveRPar().shape()(2);
-     for(Int i=0;i<n;i++)
+     int n=solveRPar().shape()(2);
+     for(int i=0;i<n;i++)
 	cout << solveRPar()(0,0,i) << " "
              << solveRPar()(1,0,i) << " "
              << solveRPar()(2,0,i) << " "

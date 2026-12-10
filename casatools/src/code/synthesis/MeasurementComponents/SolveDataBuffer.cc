@@ -133,10 +133,10 @@ SolveDataBuffer::~SolveDataBuffer()
 //SolveDataBuffer& SolveDataBuffer::operator=(const VisBuffer& other)
 
   
-Bool SolveDataBuffer::Ok() {
+bool SolveDataBuffer::Ok() {
   // Ok if net unflagged weight is positive
   if (nfalse(flagCube())>0) {
-    Float wtsum=sum(weightSpectrum()(!flagCube()));
+    float wtsum=sum(weightSpectrum()(!flagCube()));
     return (wtsum>0.0f);
   }
   else
@@ -191,19 +191,19 @@ void SolveDataBuffer::enforceAPonData(const String& apmode)
 
   // ONLY if something to do
   if (apmode=="A" || apmode=="P") {
-    Int nCor(nCorrelations());
-    Int nChan(nChannels());
-    Int nRow(nRows());
-    Float amp(1.0);
+    int nCor(nCorrelations());
+    int nChan(nChannels());
+    int nRow(nRows());
+    float amp(1.0);
     Complex cor(1.0);
     
     Cube<Complex> vC; vC.reference(visCubeCorrected());
-    Cube<Float> wS; wS.reference(weightSpectrum());
+    Cube<float> wS; wS.reference(weightSpectrum());
 
-    for (Int irow=0;irow<nRow;++irow) {
+    for (int irow=0;irow<nRow;++irow) {
       if (!flagRow()(irow)) {
-	for (Int ich=0;ich<nChan;++ich) {
-	  for (Int icorr=0;icorr<nCor;icorr++) {
+	for (int ich=0;ich<nChan;++ich) {
+	  for (int icorr=0;icorr<nCor;icorr++) {
 	    if (!flagCube()(icorr,ich,irow)) {
 	      
 	      amp=abs(vC(icorr,ich,irow));
@@ -237,7 +237,7 @@ void SolveDataBuffer::enforceAPonData(const String& apmode)
 
 }
 
-void SolveDataBuffer::enforceSolveWeights(const Bool phandonly)
+void SolveDataBuffer::enforceSolveWeights(const bool phandonly)
 {
   // If requested set cross-hand weights to zero (also---or only---flags?)
   if(phandonly && this->nCorrelations()>2)
@@ -254,7 +254,7 @@ void SolveDataBuffer::enforceSolveWeights(const Bool phandonly)
 
 
 
-void SolveDataBuffer::setFocusChan(const Int focusChan) 
+void SolveDataBuffer::setFocusChan(const int focusChan) 
 {
 
   // Nominally focus on the whole data array
@@ -276,8 +276,8 @@ void SolveDataBuffer::setFocusChan(const Int focusChan)
 
 }
 
-void SolveDataBuffer::sizeResiduals(const Int& nPar,
-				    const Int& nDiff)
+void SolveDataBuffer::sizeResiduals(const int& nPar,
+				    const int& nDiff)
 {
 
   IPosition ip1(vb_->getShape());
@@ -326,47 +326,47 @@ void SolveDataBuffer::computeRMS()
   
   // Start from scratch every time this is called.
   rms_p = 0.0;
-  Double _sxx=0.0;
-  Double _swt=0.0; // Sum of weights.
+  double _sxx=0.0;
+  double _swt=0.0; // Sum of weights.
   // Iterate over residuals adding them to the rms.
-  Int _nCorr,_nChan,_nBase;
+  int _nCorr,_nChan,_nBase;
   residuals_p.shape(_nCorr, _nChan, _nBase);
-  const Cube<Bool>& wFC(this->const_workingFlagCube());
-  for (Int nco=0; nco<_nCorr; ++nco) {
-    for (Int nch=0; nch<_nChan; ++nch) {
-      for (Int nba=0; nba<_nBase; ++nba) {
+  const Cube<bool>& wFC(this->const_workingFlagCube());
+  for (int nco=0; nco<_nCorr; ++nco) {
+    for (int nch=0; nch<_nChan; ++nch) {
+      for (int nba=0; nba<_nBase; ++nba) {
         // Use only points with weights greater than 0.
         if (infocusWtSpec_p(nco, nch, nba) > 0) {
           // Use only unflagged points.
           if (!wFC(nco, nch, nba)) {
-            Float _wt=infocusWtSpec_p(nco, nch, nba);
+            float _wt=infocusWtSpec_p(nco, nch, nba);
             Complex _r=residuals_p(nco, nch, nba);
-            _sxx += Double(_wt*real(_r*conj(_r)));
-            _swt += Double(_wt);
+            _sxx += double(_wt*real(_r*conj(_r)));
+            _swt += double(_wt);
           } // flags
         } // weights
       } // baseline
     } // channel
   } // correlation
-  rms_p = Double(sqrt(_sxx/_swt));
+  rms_p = double(sqrt(_sxx/_swt));
 
 }
 
-void SolveDataBuffer::countFracAboveRMS(const casacore::Float& threshold)
+void SolveDataBuffer::countFracAboveRMS(const float& threshold)
 {
 
   // rms_p must have been filled 
   // using SolveDataBuffer::computeRMS()
   // before calling this function.
   frac_p=0.0;
-  Int above=0.0;
-  Int total=0.0;
-  Int _nCorr,_nChan,_nBase;
+  int above=0.0;
+  int total=0.0;
+  int _nCorr,_nChan,_nBase;
   residuals_p.shape(_nCorr, _nChan, _nBase);
-  const Cube<Bool>& wFC(this->const_workingFlagCube());
-  for (Int nco=0; nco<_nCorr; ++nco) {
-    for (Int nch=0; nch<_nChan; ++nch) {
-      for (Int nba=0; nba<_nBase; ++nba) {
+  const Cube<bool>& wFC(this->const_workingFlagCube());
+  for (int nco=0; nco<_nCorr; ++nco) {
+    for (int nch=0; nch<_nChan; ++nch) {
+      for (int nba=0; nba<_nBase; ++nba) {
         // Use only points with weights greater than 0.
         if (infocusWtSpec_p(nco, nch, nba) > 0) {
           // Use only unflagged points.
@@ -382,7 +382,7 @@ void SolveDataBuffer::countFracAboveRMS(const casacore::Float& threshold)
     } // channel
   } // correlation
   
-  frac_p = Float(above)/Float(total);
+  frac_p = float(above)/float(total);
 
 }
 
@@ -396,7 +396,7 @@ void SolveDataBuffer::updateWorkingFlags()
 
 
 // Manage working weights
-void SolveDataBuffer::updateWorkingWeights(Bool doL1, Float L1clamp)
+void SolveDataBuffer::updateWorkingWeights(bool doL1, float L1clamp)
 {
 
   workingWtSpec_p.resize(0,0,0);  // nominally forces implicit use of infocusWtSpec
@@ -405,23 +405,23 @@ void SolveDataBuffer::updateWorkingWeights(Bool doL1, Float L1clamp)
     //cout << "****Using L1 weights!!! (" << L1clamp << ") ******" << endl;
 
     workingWtSpec_p.assign(infocusWtSpec_p);  // init from nominal weights
-    const Cube<Bool>& wFC(this->const_workingFlagCube());   // adaptive access to 
+    const Cube<bool>& wFC(this->const_workingFlagCube());   // adaptive access to 
 
-    Cube<Float> Ramp(amplitude(this->residuals()));
+    Cube<float> Ramp(amplitude(this->residuals()));
 
     IPosition shRamp(Ramp.shape());
-    Int nCorr=shRamp(0);
-    Int nChan=shRamp(1);
-    Int nRow=shRamp(2);
+    int nCorr=shRamp(0);
+    int nChan=shRamp(1);
+    int nRow=shRamp(2);
 
     // TBD: assert common shapes!
 
-    for (Int irow=0;irow<nRow;++irow) {
+    for (int irow=0;irow<nRow;++irow) {
       if (!flagRow()(irow)) {
-	for (Int ich=0;ich<nChan;++ich) {
-	  for (Int icorr=0;icorr<nCorr;++icorr) {
-	    Float& nomWt=workingWtSpec_p(icorr,ich,irow);
-	    Float& Ra=Ramp(icorr,ich,irow);
+	for (int ich=0;ich<nChan;++ich) {
+	  for (int icorr=0;icorr<nCorr;++icorr) {
+	    float& nomWt=workingWtSpec_p(icorr,ich,irow);
+	    float& Ra=Ramp(icorr,ich,irow);
 	    if (!wFC(icorr,ich,irow) &&  
 		nomWt>0.0 &&
 		Ra>0.0 ) {
@@ -448,11 +448,11 @@ void SolveDataBuffer::reportData()
 
   Slice corrs(0,2,3), sl;  // p-hands only 
 
-  Vector<Int> a1(this->antenna1()), a2(this->antenna2());
+  Vector<int> a1(this->antenna1()), a2(this->antenna2());
   Cube<Complex> vCC(this->visCubeCorrected()(corrs,sl,sl));
   Cube<Complex> vCM(this->visCubeModel()(corrs,sl,sl));
-  Cube<Float> wtS(this->weightSpectrum()(corrs,sl,sl));
-  Cube<Bool> flg(this->flagCube()(corrs,sl,sl));
+  Cube<float> wtS(this->weightSpectrum()(corrs,sl,sl));
+  Cube<bool> flg(this->flagCube()(corrs,sl,sl));
 
   /*
   cout << "******Making weights globally uniform!!!!!!!!!!!!!!!!" << endl;
@@ -488,8 +488,8 @@ void SolveDataBuffer::reportData()
 
   cout << "Time=" << MVTime(time()(0)/C::day).string(MVTime::YMD,7) << endl;
   cout.precision(8);
-  for (Int irow=0;irow<nRows();++irow) {
-    for (Int ich=0;ich<nChannels();++ich) {
+  for (int irow=0;irow<nRows();++irow) {
+    for (int ich=0;ich<nChannels();++ich) {
       cout << std::setw(2) << a1(irow) << "-" << std::setw(2) << a2(irow) << " ";
       if (nChannels()>1) cout << "ich=" << ich << " ";
       cout << "fl=" << flg(Slice(),Slice(ich),Slice(irow)).nonDegenerate() << " ";
@@ -527,10 +527,10 @@ void SolveDataBuffer::initFromVB(const vi::VisBuffer2& vb)
 	  VisBufferComponent2::VisibilityCubeModel});
 
   // Copy required components from the supplied VB2:
-  vb_->copyComponents(vb,comps,True,True);   // will fetch things, if needed
+  vb_->copyComponents(vb,comps,true,true);   // will fetch things, if needed
 
   // Set weights for flagged data to zero
-  Cube<Float> wtsp(vb_->weightSpectrum());
+  Cube<float> wtsp(vb_->weightSpectrum());
   wtsp(vb_->flagCube())=0.0;
 
   // Store the frequeny info
@@ -554,7 +554,7 @@ void SolveDataBuffer::initFromVB(const vi::VisBuffer2& vb)
     freqs_+=100.0005e9; // _edge_ of first channel at 100 GHz.
     freqs_+=(10.0e9*vb.spectralWindows()(0));  // 10 GHz spacing of spws
 
-    Int nC=vb.nCorrelations();
+    int nC=vb.nCorrelations();
     corrs_.resize(nC);
     corrs_[0]=5;
     if (nC>1) corrs_[nC-1]=8;
@@ -565,7 +565,7 @@ void SolveDataBuffer::initFromVB(const vi::VisBuffer2& vb)
 
     // nAnt is last a2 index +1
     // Assumes simple sorting of these (which is how test data works)
-    Int nR=vb.nRows();
+    int nR=vb.nRows();
     nAnt_=vb.antenna2()(nR-1)+1;
   }
 
@@ -599,7 +599,7 @@ String SolveDataBuffer::polBasis() const
   // UNKNOWN, nominally
   String polBas("UNKNOWN");
 
-  Int nC(corrs_.nelements());
+  int nC(corrs_.nelements());
   if (nC<1)
     // Can't tell, so return UNKNOWN
     return polBas;
@@ -625,7 +625,7 @@ SDBList::SDBList() :
 SDBList::~SDBList() 
 {
   // Delete the SDBs
-  for (Int i=0;i<nSDB_;++i)
+  for (int i=0;i<nSDB_;++i)
     delete SDB_[i];
   SDB_.resize(0);
   nSDB_=0;
@@ -650,7 +650,7 @@ void SDBList::add(const vi::VisBuffer2& vb)
 
 }
 
-SolveDataBuffer& SDBList::operator()(Int i) 
+SolveDataBuffer& SDBList::operator()(int i) 
 {
   if (i<nSDB_)
     return *SDB_[i];
@@ -659,41 +659,41 @@ SolveDataBuffer& SDBList::operator()(Int i)
 
 }
 
-Int SDBList::aggregateObsId() const {
+int SDBList::aggregateObsId() const {
   if (nSDB_>0)
     // Obs Id from first SDB
     return SDB_[0]->observationId()(0);
   throw(AipsError("SDBList::aggregateObsId(): No SDBs in this SDBList yet."));
 }
 
-Int SDBList::aggregateScan() const {
+int SDBList::aggregateScan() const {
   if (nSDB_>0)
     // Scan number from first SDB
     return SDB_[0]->scan()(0);
   throw(AipsError("SDBList::aggregateScan(): No SDBs in this SDBList yet."));
 }
 
-Int SDBList::aggregateSpw() const {
+int SDBList::aggregateSpw() const {
   if (nSDB_>0)
     // from first SDB
     return SDB_[0]->spectralWindow()(0);
   throw(AipsError("SDBList::aggregateSpw(): No SDBs in this SDBList yet."));
 }
 
-Int SDBList::aggregateFld() const {
+int SDBList::aggregateFld() const {
   if (nSDB_>0)
     // from first SDB
     return SDB_[0]->fieldId()(0);
   throw(AipsError("SDBList::aggregateFld(): No SDBs in this SDBList yet."));
 }
 
-Double SDBList::aggregateTime() const {
+double SDBList::aggregateTime() const {
 
   // Simple average of the mean times in each SDB
   //  (TBD: Improve with attention to flags/weights?)
   if (nSDB_>0) {
-    Double aTime(0.0);
-    for (Int isdb=0;isdb<nSDB_;++isdb)
+    double aTime(0.0);
+    for (int isdb=0;isdb<nSDB_;++isdb)
       aTime+=mean(SDB_[isdb]->time());
     aTime/=nSDB_;
     return aTime;
@@ -702,16 +702,16 @@ Double SDBList::aggregateTime() const {
     throw(AipsError("SDBList::aggregateTime(): No SDBs in this SDBList yet."));
 }
 
-Double SDBList::aggregateTimeCentroid() const {
+double SDBList::aggregateTimeCentroid() const {
 
   // Weighted average of SDBs' timeCentroids
   if (nSDB_>0) {
-    Double aTime(0.0);
-    Double aWt(0.0);
-    Vector<Double> wtvD;
-    for (Int isdb=0;isdb<nSDB_;++isdb) {
+    double aTime(0.0);
+    double aWt(0.0);
+    Vector<double> wtvD;
+    for (int isdb=0;isdb<nSDB_;++isdb) {
       SolveDataBuffer& sdb(*SDB_[isdb]);
-      Vector<Float> wtv(partialSums(sdb.weightSpectrum(),IPosition(2,0,1)));
+      Vector<float> wtv(partialSums(sdb.weightSpectrum(),IPosition(2,0,1)));
       wtvD.resize(wtv.nelements());
       convertArray(wtvD,wtv);
       aTime+=sum(wtvD*sdb.timeCentroid());
@@ -735,12 +735,12 @@ Double SDBList::aggregateTimeCentroid() const {
 //   In future, we may _sum_ the SDBs nChans, and
 //    enable forming aggregate spectra (e.g., for common normalization)
 //    This will require focusChan loop over SDBs...
-Int SDBList::nChannels() const {
+int SDBList::nChannels() const {
 
-  Int nChan=SDB_[0]->nChannels();  // from first
+  int nChan=SDB_[0]->nChannels();  // from first
 
   // Trap non-uniformity, for now
-  for (Int isdb=1;isdb<nSDB_;++isdb)
+  for (int isdb=1;isdb<nSDB_;++isdb)
     AlwaysAssert((SDB_[isdb]->nChannels()==nChan),AipsError);
 
   // Reach here, then ok
@@ -748,7 +748,7 @@ Int SDBList::nChannels() const {
 
 }
 
-const Vector<Double>& SDBList::freqs() const {
+const Vector<double>& SDBList::freqs() const {
 
   if (nSDB_==0)
     throw(AipsError("SDBList::freqs(): No SDBs in this SDBList yet."));
@@ -756,7 +756,7 @@ const Vector<Double>& SDBList::freqs() const {
 
   if (nSDB_==1) {
     // Only one SDB, just return that one's freqs
-    const Vector<Double>& f(SDB_[0]->freqs());  // from first SDB
+    const Vector<double>& f(SDB_[0]->freqs());  // from first SDB
     return f;
   }
 
@@ -766,7 +766,7 @@ const Vector<Double>& SDBList::freqs() const {
     
     // How many channels in aggregate?
     //  (This will insist on uniformity over SDBs)
-    Int nchan(this->nChannels());   
+    int nchan(this->nChannels());   
     
     // Will accumulate mean freqs here
     freqs_.resize(nchan);
@@ -774,10 +774,10 @@ const Vector<Double>& SDBList::freqs() const {
     
     // Average over SDBs, counting each spw exactly _once_
     // Map to keep track of unique spws
-    std::set<Int> spws;
-    Int nSpw(0); 
-    for (Int isdb=0;isdb<nSDB_;++isdb) {
-      Int ispw=SDB_[isdb]->spectralWindow()(0);
+    std::set<int> spws;
+    int nSpw(0); 
+    for (int isdb=0;isdb<nSDB_;++isdb) {
+      int ispw=SDB_[isdb]->spectralWindow()(0);
       if (spws.count(ispw)<1) {
 	freqs_+=SDB_[isdb]->freqs();
 	spws.insert(ispw);  // Record that we got this spw
@@ -785,7 +785,7 @@ const Vector<Double>& SDBList::freqs() const {
       }
     }
     // Divide by nSpw
-    freqs_/=Double(nSpw);
+    freqs_/=double(nSpw);
     
   }
   // else:  freqs_ already filled previously...
@@ -796,23 +796,23 @@ const Vector<Double>& SDBList::freqs() const {
 
 
 // ~Centroid frequency over all SDBs
-casacore::Double SDBList::centroidFreq() const {
+double SDBList::centroidFreq() const {
 
   // Calculate a simple mean frequency, for now
-  Double fsum(0.0f);
-  Int nf(0);
-  for (Int isdb=0;isdb<nSDB_;++isdb) {
-    const Vector<Double> f(SDB_[isdb]->freqs());
-    for (uInt ich=0;ich<f.nelements();++ich) {
+  double fsum(0.0f);
+  int nf(0);
+  for (int isdb=0;isdb<nSDB_;++isdb) {
+    const Vector<double> f(SDB_[isdb]->freqs());
+    for (unsigned int ich=0;ich<f.nelements();++ich) {
       fsum+=f(ich);
       ++nf;
     }
   }
-  return fsum/Double(nf);
+  return fsum/double(nf);
 }
 
 // ~Centroid frequency over all SDBs
-casacore::Double SDBList::aggregateCentroidFreq() const {
+double SDBList::aggregateCentroidFreq() const {
 
   // Trap no data case
   if (nSDB_==0)
@@ -829,9 +829,9 @@ casacore::Double SDBList::aggregateCentroidFreq() const {
       // More than one SDB, need to gather simple mean
       // TBD:  weight this by per-SDB bandwidth
       aggCentroidFreq_=0.0;
-      for (Int isdb=0;isdb<nSDB_;++isdb)
+      for (int isdb=0;isdb<nSDB_;++isdb)
 	aggCentroidFreq_+=SDB_[isdb]->centroidFreq();
-      aggCentroidFreq_/=Double(nSDB_);
+      aggCentroidFreq_/=double(nSDB_);
     }
     // We've calculated it
     aggCentroidFreqOK_=true;
@@ -847,7 +847,7 @@ String SDBList::polBasis() const
   String polBas(SDB_[0]->polBasis());
 
   // Trap non-uniformity, for now
-  for (Int isdb=1;isdb<nSDB_;++isdb)
+  for (int isdb=1;isdb<nSDB_;++isdb)
     AlwaysAssert((SDB_[isdb]->polBasis()==polBas),AipsError);
  
   return polBas;
@@ -856,12 +856,12 @@ String SDBList::polBasis() const
 
 // How many antennas?
 //   Currently, this insists on uniformity over all SDBs
-Int SDBList::nAntennas() const {
+int SDBList::nAntennas() const {
 
-  Int nAnt=SDB_[0]->nAntennas();
+  int nAnt=SDB_[0]->nAntennas();
 
   // Trap non-uniformity, for now
-  for (Int isdb=1;isdb<nSDB_;++isdb)
+  for (int isdb=1;isdb<nSDB_;++isdb)
     AlwaysAssert((SDB_[isdb]->nAntennas()==nAnt),AipsError);
 
   // Reach here, then ok
@@ -871,12 +871,12 @@ Int SDBList::nAntennas() const {
 
 // How many correlations?
 //   Currently, this insists on uniformity over all SDBs
-Int SDBList::nCorrelations() const {
+int SDBList::nCorrelations() const {
 
-  Int nCorr=SDB_[0]->nCorrelations();
+  int nCorr=SDB_[0]->nCorrelations();
 
   // Trap non-uniformity, for now
-  for (Int isdb=1;isdb<nSDB_;++isdb)
+  for (int isdb=1;isdb<nSDB_;++isdb)
     AlwaysAssert((SDB_[isdb]->nCorrelations()==nCorr),AipsError);
 
   // Reach here, then ok
@@ -888,13 +888,13 @@ Int SDBList::nCorrelations() const {
 
 
 
-Bool SDBList::Ok() {
+bool SDBList::Ok() {
 
-  for (Int i=0;i<nSDB_;++i)
-    if (SDB_[i]->Ok()) return True;
+  for (int i=0;i<nSDB_;++i)
+    if (SDB_[i]->Ok()) return true;
 
   // If we get here, either no SDBs, or none have non-zero weight.
-  return False;
+  return false;
 
 }
 
@@ -908,42 +908,42 @@ void SDBList::divideCorrByModel()
 
 void SDBList::enforceAPonData(const String& apmode)
 {
-  for (Int i=0;i<nSDB_;++i)
+  for (int i=0;i<nSDB_;++i)
     SDB_[i]->enforceAPonData(apmode);
 }
-void SDBList::enforceSolveWeights(const Bool pHandOnly) 
+void SDBList::enforceSolveWeights(const bool pHandOnly) 
 {
-  for (Int i=0;i<nSDB_;++i)
+  for (int i=0;i<nSDB_;++i)
     SDB_[i]->enforceSolveWeights(pHandOnly);
 }
 
-void SDBList::sizeResiduals(const Int& nPar, const Int& nDiff)
+void SDBList::sizeResiduals(const int& nPar, const int& nDiff)
 {
-  for (Int i=0;i<nSDB_;++i)
+  for (int i=0;i<nSDB_;++i)
     SDB_[i]->sizeResiduals(nPar,nDiff);
 }
 void SDBList::initResidWithModel()
 {
-  for (Int i=0;i<nSDB_;++i)
+  for (int i=0;i<nSDB_;++i)
     SDB_[i]->initResidWithModel();
 }
 void SDBList::finalizeResiduals()
 {
-  for (Int i=0;i<nSDB_;++i)
+  for (int i=0;i<nSDB_;++i)
     SDB_[i]->finalizeResiduals();
 }
 
 // Manage working flags
 void SDBList::updateWorkingFlags()
 {
-  for (Int i=0;i<nSDB_;++i)
+  for (int i=0;i<nSDB_;++i)
     SDB_[i]->updateWorkingFlags();
 }
 
 // Manage working weights
-void SDBList::updateWorkingWeights(casacore::Bool doL1,casacore::Float clamp)
+void SDBList::updateWorkingWeights(bool doL1,float clamp)
 {
-  for (Int i=0;i<nSDB_;++i)
+  for (int i=0;i<nSDB_;++i)
     SDB_[i]->updateWorkingWeights(doL1,clamp);
 }
 
@@ -951,30 +951,30 @@ void SDBList::updateWorkingWeights(casacore::Bool doL1,casacore::Float clamp)
 void SDBList::reportData()
 {
   cout << "nSDB=" << nSDB_ << endl;
-  for (Int i=0;i<nSDB_;++i) {
+  for (int i=0;i<nSDB_;++i) {
     cout << "isdb=" << i << endl;
     SDB_[i]->reportData();
   }
 }
 
 
-Int SDBList::extendCrossHandBaselineFlags(String& message) 
+int SDBList::extendCrossHandBaselineFlags(String& message) 
 {
 
 
   // This enforces uniform nAnt in all SDBs
-  Int nAnt(this->nAntennas());
-  Int nBln=nAnt*(nAnt-1)/2;
+  int nAnt(this->nAntennas());
+  int nBln=nAnt*(nAnt-1)/2;
 
   // channelized flags per baseline, cross-corr pair
-  Cube<Bool> aggFlag(nChannels(),nAnt,nAnt,true);
+  Cube<bool> aggFlag(nChannels(),nAnt,nAnt,true);
 
 
   // Initialize aggregate flags 
   //  If an antenna pair is not avail here, it won't be used (default flagged)
   //  Subsequent SDBs might flag more baselines
 
-  Int isdb0(0);
+  int isdb0(0);
   {
 
     // Step forward to first SDB that has some unflagged data
@@ -987,16 +987,16 @@ Int SDBList::extendCrossHandBaselineFlags(String& message)
     if (isdb0==nSDB_)
       throw(AipsError("Accumulated data entirely flagged."));
     
-    Cube<Bool>& flc(SDB_[isdb0]->flagCube());
+    Cube<bool>& flc(SDB_[isdb0]->flagCube());
 
-    const Vector<Int>& a1(SDB_[isdb0]->antenna1());
-    const Vector<Int>& a2(SDB_[isdb0]->antenna2());
+    const Vector<int>& a1(SDB_[isdb0]->antenna1());
+    const Vector<int>& a2(SDB_[isdb0]->antenna2());
       
-    Int nRows(SDB_[isdb0]->nRows());
-    Int nChan(SDB_[isdb0]->nChannels());
+    int nRows(SDB_[isdb0]->nRows());
+    int nChan(SDB_[isdb0]->nChannels());
 
-    for (Int irow=0;irow<nRows;++irow) {
-      for (Int ichan=0;ichan<nChan;++ichan) {
+    for (int irow=0;irow<nRows;++irow) {
+      for (int ichan=0;ichan<nChan;++ichan) {
 	aggFlag(ichan,a1(irow),a2(irow))=(flc(1,ichan,irow)||flc(2,ichan,irow));  // Either cross-hand flagged
       }      
     }
@@ -1004,28 +1004,28 @@ Int SDBList::extendCrossHandBaselineFlags(String& message)
 
 
   // Accumulate from other SDBs
-  Int nBadSDB(0);
-  for (Int isdb=0;isdb<nSDB_;++isdb) {
+  int nBadSDB(0);
+  for (int isdb=0;isdb<nSDB_;++isdb) {
 
     // Skip the one we initialized with
     if (isdb==isdb0)
       continue;
 
-    Cube<Bool>& flc(SDB_[isdb]->flagCube());
-    const Vector<Int>& a1(SDB_[isdb]->antenna1());
-    const Vector<Int>& a2(SDB_[isdb]->antenna2());
+    Cube<bool>& flc(SDB_[isdb]->flagCube());
+    const Vector<int>& a1(SDB_[isdb]->antenna1());
+    const Vector<int>& a2(SDB_[isdb]->antenna2());
 
-    Int ngood=nfalse(flc);
+    int ngood=nfalse(flc);
     if (ngood==0) {
       nBadSDB+=1;
       continue;
     }
 
-    Int nRows(SDB_[isdb]->nRows());
-    Int nChan(SDB_[isdb]->nChannels());
+    int nRows(SDB_[isdb]->nRows());
+    int nChan(SDB_[isdb]->nChannels());
 
-    for (Int irow=0;irow<nRows;++irow) {
-      for (Int ichan=0;ichan<nChan;++ichan) {
+    for (int irow=0;irow<nRows;++irow) {
+      for (int ichan=0;ichan<nChan;++ichan) {
 	aggFlag(ichan,a1(irow),a2(irow))|=(flc(1,ichan,irow)||flc(2,ichan,irow));  // Either cross-hand flagged
       }      
     }
@@ -1040,21 +1040,21 @@ Int SDBList::extendCrossHandBaselineFlags(String& message)
   size_t medGoodBL=median(goodBL);
 
   // Count good channels (those with at least median number of good baselines)
-  Int goodChan=ntrue(goodBL>=medGoodBL);
+  int goodChan=ntrue(goodBL>=medGoodBL);
 
   // Apply aggregate flags to each SDB
   //cout << "Flag sum = ";
-  Int nGoodSDB(0);
-  for (Int isdb=0;isdb<nSDB_;++isdb) {
-    Cube<Bool>& flc(SDB_[isdb]->flagCube());
-    const Vector<Int>& a1(SDB_[isdb]->antenna1());
-    const Vector<Int>& a2(SDB_[isdb]->antenna2());
+  int nGoodSDB(0);
+  for (int isdb=0;isdb<nSDB_;++isdb) {
+    Cube<bool>& flc(SDB_[isdb]->flagCube());
+    const Vector<int>& a1(SDB_[isdb]->antenna1());
+    const Vector<int>& a2(SDB_[isdb]->antenna2());
 
-    Int nRows(SDB_[isdb]->nRows());
-    Int nChan(SDB_[isdb]->nChannels());
+    int nRows(SDB_[isdb]->nRows());
+    int nChan(SDB_[isdb]->nChannels());
       
-    for (Int irow=0;irow<nRows;++irow) {
-      for (Int ichan=0;ichan<nChan;++ichan) {
+    for (int irow=0;irow<nRows;++irow) {
+      for (int ichan=0;ichan<nChan;++ichan) {
 	if (aggFlag(ichan,a1(irow),a2(irow))) {
 	  flc(Slice(1,2,1),Slice(ichan),Slice(irow))=true;
 	}
@@ -1069,8 +1069,8 @@ Int SDBList::extendCrossHandBaselineFlags(String& message)
   // Assemble message
   std::ostringstream ostr;
   ostr << "There is usable (unflagged) data in " << nGoodSDB << " (of " << nSDB_ << " total) data segments, with " 
-       << goodChan << " good (of " << nChannels() << " total) channels (" << floor(10000.0*Double(goodChan)/Double(nChannels()))/100.0 << "%) having at least " 
-       << medGoodBL << " good (of " << nBln << " total) baselines (" << floor(10000.0*Double(medGoodBL)/Double(nBln))/100.0 <<"%).";
+       << goodChan << " good (of " << nChannels() << " total) channels (" << floor(10000.0*double(goodChan)/double(nChannels()))/100.0 << "%) having at least " 
+       << medGoodBL << " good (of " << nBln << " total) baselines (" << floor(10000.0*double(medGoodBL)/double(nBln))/100.0 <<"%).";
   //  cout << ostr << endl;
   message=ostr.str();
 

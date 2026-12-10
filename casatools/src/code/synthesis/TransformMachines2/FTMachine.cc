@@ -97,7 +97,7 @@ using namespace casa::vi;
 			   distance_p(0.0), lastFieldId_p(-1),lastMSId_p(-1), romscol_p(nullptr), romscolMSId_p(-1),
 			   useDoubleGrid_p(false),
 			   freqFrameValid_p(false),
-			   freqInterpMethod_p(InterpolateArray1D<Double,Complex>::nearestNeighbour),
+			   freqInterpMethod_p(InterpolateArray1D<double,Complex>::nearestNeighbour),
 			   pointingDirCol_p("DIRECTION"),
 			   cfStokes_p(), cfCache_p(), cfs_p(), cfwts_p(), cfs2_p(), cfwts2_p(),
 			   canComputeResiduals_p(false), toVis_p(true),
@@ -119,7 +119,7 @@ using namespace casa::vi;
     distance_p(0.0), lastFieldId_p(-1),lastMSId_p(-1), romscol_p(nullptr), romscolMSId_p(-1),
     useDoubleGrid_p(false),
     freqFrameValid_p(false),
-    freqInterpMethod_p(InterpolateArray1D<Double,Complex>::nearestNeighbour),
+    freqInterpMethod_p(InterpolateArray1D<double,Complex>::nearestNeighbour),
     pointingDirCol_p("DIRECTION"),
     cfStokes_p(), cfCache_p(cfcache), cfs_p(), cfwts_p(), cfs2_p(), cfwts2_p(),
     convFuncCtor_p(cf),canComputeResiduals_p(false), toVis_p(true), numthreads_p(-1),
@@ -250,7 +250,7 @@ using namespace casa::vi;
   }
 
   //----------------------------------------------------------------------
-  Bool FTMachine::changed(const vi::VisBuffer2&) {
+  bool FTMachine::changed(const vi::VisBuffer2&) {
       return false;
     }
   //----------------------------------------------------------------------
@@ -259,7 +259,7 @@ using namespace casa::vi;
     operator=(other);
   }
 
-  Bool FTMachine::doublePrecGrid(){
+  bool FTMachine::doublePrecGrid(){
     return useDoubleGrid_p;
   }
 
@@ -276,10 +276,10 @@ using namespace casa::vi;
      // ----------------------------------------------------------------
      {
        polInUse_p = 0;
-       uInt N=0;
-       for(uInt i=0;i<polMap.nelements();i++) if (polMap(i) > -1) polInUse_p++;
+       unsigned int N=0;
+       for(unsigned int i=0;i<polMap.nelements();i++) if (polMap(i) > -1) polInUse_p++;
        cfStokes_p.resize(polInUse_p);
-       for(uInt i=0;i<polMap.nelements();i++)
+       for(unsigned int i=0;i<polMap.nelements();i++)
  	if (polMap(i) > -1) {cfStokes_p(N) = vb.correlationTypes()(i);N++;}
      }
    }
@@ -319,11 +319,11 @@ using namespace casa::vi;
       // First get the CoordinateSystem for the image and then find
       // the DirectionCoordinate
       casacore::CoordinateSystem coords=image->coordinates();
-      Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+      int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
       AlwaysAssert(directionIndex>=0, AipsError);
       DirectionCoordinate
         directionCoord=coords.directionCoordinate(directionIndex);
-      Int spectralIndex=coords.findCoordinate(Coordinate::SPECTRAL);
+      int spectralIndex=coords.findCoordinate(Coordinate::SPECTRAL);
       AlwaysAssert(spectralIndex>-1, AipsError);
       spectralCoord_p=coords.spectralCoordinate(spectralIndex);
 
@@ -337,7 +337,7 @@ using namespace casa::vi;
 	mFrame_p.resetEpoch(coords.obsInfo().obsDate());
 	//Double firstTime=romscol_p->time()(0);
 
-	Double firstTime=coords.obsInfo().obsDate().get("s").getValue();
+	double firstTime=coords.obsInfo().obsDate().get("s").getValue();
         //First convert to HA-DEC or AZEL for parallax correction
         MDirection::Ref outref1(MDirection::AZEL, mFrame_p);
         MDirection tmphadec;
@@ -372,7 +372,7 @@ using namespace casa::vi;
         */
         //////////////
 
-	if(spectralCoord_p.frequencySystem(False)==MFrequency::REST){
+	if(spectralCoord_p.frequencySystem(false)==MFrequency::REST){
 	  ///We want the data frequency to be shifted to the SOURCE frame
 	  ///which is labelled REST as we have never defined the SOURCE frame didn't we
 	  initSourceFreqConv();
@@ -391,9 +391,9 @@ using namespace casa::vi;
       // what the world coordinates are for the phase center
       // pixel
       {
-        Vector<Double> pixelPhaseCenter(2);
-        pixelPhaseCenter(0) = Double( image->shape()(0) / 2 );
-        pixelPhaseCenter(1) = Double( image->shape()(1) / 2 );
+        Vector<double> pixelPhaseCenter(2);
+        pixelPhaseCenter(0) = double( image->shape()(0) / 2 );
+        pixelPhaseCenter(1) = double( image->shape()(1) / 2 );
         directionCoord.toWorld(mImage_p, pixelPhaseCenter);
       }
 
@@ -420,13 +420,13 @@ using namespace casa::vi;
 
       //Store the image/grid channels freq values
       {
-        Int chanNumbre=image->shape()(3);
-        Vector<Double> pixindex(chanNumbre);
+        int chanNumbre=image->shape()(3);
+        Vector<double> pixindex(chanNumbre);
         imageFreq_p.resize(chanNumbre);
-        Vector<Double> tempStorFreq(chanNumbre);
+        Vector<double> tempStorFreq(chanNumbre);
         indgen(pixindex);
         //    pixindex=pixindex+1.0;
-        for (Int ll=0; ll< chanNumbre; ++ll){
+        for (int ll=0; ll< chanNumbre; ++ll){
   	if( !spectralCoord_p.toWorld(tempStorFreq(ll), pixindex(ll))){
   	  logIO() << "Cannot get imageFreq " << LogIO::EXCEPTION;
 
@@ -464,7 +464,7 @@ using namespace casa::vi;
       matchChannel(vb);
       //chanMap=multiChanMap_p[vb.spectralWindows()(0)];
       if(chanMap.nelements() == 0)
-        chanMap=Vector<Int>(vb.getFrequencies(0).nelements(), -1);
+        chanMap=Vector<int>(vb.getFrequencies(0).nelements(), -1);
 
       {
         //logIO() << LogIO::DEBUGGING << "Channel Map: " << chanMap << LogIO::POST;
@@ -476,9 +476,9 @@ using namespace casa::vi;
 
 
       initPolInfo(vb);
-      Vector<Int> intpolmap(visPolMap_p.nelements());
-      for (uInt kk=0; kk < intpolmap.nelements(); ++kk){
-	intpolmap[kk]=Int(visPolMap_p[kk]);
+      Vector<int> intpolmap(visPolMap_p.nelements());
+      for (unsigned int kk=0; kk < intpolmap.nelements(); ++kk){
+	intpolmap[kk]=int(visPolMap_p[kk]);
       }
       pop_p->initCFMaps(intpolmap, polMap);
 
@@ -495,10 +495,10 @@ using namespace casa::vi;
     // image center are with in one pixel distance; Save some
     //  computation time especially for spectral cubes.
     casacore::CoordinateSystem coords=image->coordinates();
-    Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
     AlwaysAssert(directionIndex>=0, AipsError);
     auto const directionCoord=coords.directionCoordinate(directionIndex);
-    Vector<Double> equal= (mImage_p.getAngle()-
+    Vector<double> equal= (mImage_p.getAngle()-
 		vbutil_p->getPhaseCenter(vb, phaseCenterTime_p).getAngle()).getValue();
     if((abs(equal(0)) < abs(directionCoord.increment()(0)))
   	    && (abs(equal(1)) < abs(directionCoord.increment()(1)))){
@@ -535,7 +535,7 @@ using namespace casa::vi;
       if(!toRecord(error, rec))
         throw (AipsError("Could not initialize BriggsWeightor"));
       String wgtcolname=briggsWeightor_p->initImgWeightCol(vi, *image, rec);
-      tempFileNames_p.resize(tempFileNames_p.nelements()+1, True);
+      tempFileNames_p.resize(tempFileNames_p.nelements()+1, true);
       tempFileNames_p[tempFileNames_p.nelements()-1]=wgtcolname;
 
     }
@@ -608,11 +608,11 @@ using namespace casa::vi;
   }
 
 
-  Long FTMachine::estimateRAM(const std::shared_ptr<SIImageStore>& imstor){
+  long FTMachine::estimateRAM(const std::shared_ptr<SIImageStore>& imstor){
     //not set up yet
     if(!image && !imstor)
       return -1;
-    Long npixels=0;
+    long npixels=0;
     if(image)
       npixels=((image->shape()).product())/1024;
     else{
@@ -620,13 +620,13 @@ using namespace casa::vi;
         npixels=(imstor->getShape()).product()/1024;
     }
     if(npixels==0) npixels=1; //1 kPixels is minimum then
-    Long factor=sizeof(Complex);
+    long factor=sizeof(Complex);
     if(!toVis_p && useDoubleGrid_p)
       factor=sizeof(DComplex);
     return (npixels*factor);
   }
 
-  void FTMachine::shiftFreqToSource(Vector<Double>& freqs){
+  void FTMachine::shiftFreqToSource(Vector<double>& freqs){
     MDoppler dopshift;
     MEpoch ep(mFrame_p.epoch());
     if(mFrame_p.comet()){
@@ -642,15 +642,15 @@ using namespace casa::vi;
 
     }
     else{
-       Vector<Double> planetparam;
-       Vector<Double> earthparam;
+       Vector<double> planetparam;
+       Vector<double> earthparam;
        MEpoch::Convert toTDB(ep, MEpoch::TDB);
        earthparam=MeasTable::Planetary(MeasTable::EARTH, toTDB(ep).get("d").getValue());
        planetparam=MeasTable::Planetary(mtype_p, toTDB(ep).get("d").getValue());
        //GEOcentric param
        planetparam=planetparam-earthparam;
-       Vector<Double> unitdirvec(3);
-       Double dist=sqrt(planetparam(0)*planetparam(0)+planetparam(1)*planetparam(1)+planetparam(2)*planetparam(2));
+       Vector<double> unitdirvec(3);
+       double dist=sqrt(planetparam(0)*planetparam(0)+planetparam(1)*planetparam(1)+planetparam(2)*planetparam(2));
        unitdirvec(0)=planetparam(0)/dist;
        unitdirvec(1)=planetparam(1)/dist;
        unitdirvec(2)=planetparam(2)/dist;
@@ -659,21 +659,21 @@ using namespace casa::vi;
 
     }
 
-    Vector<Double> newfreqs=dopshift.shiftFrequency(freqs);
+    Vector<double> newfreqs=dopshift.shiftFrequency(freqs);
     freqs=newfreqs;
   }
 
-  Bool FTMachine::interpolateFrequencyTogrid(const vi::VisBuffer2& vb,
-  					     const Matrix<Float>& wt,
+  bool FTMachine::interpolateFrequencyTogrid(const vi::VisBuffer2& vb,
+  					     const Matrix<float>& wt,
   					     Cube<Complex>& data,
-  					     Cube<Int>& flags,
-  					     Matrix<Float>& weight,
+  					     Cube<int>& flags,
+  					     Matrix<float>& weight,
   					     FTMachine::Type type){
       Cube<Complex> origdata;
-      Cube<Bool> modflagCube;
+      Cube<bool> modflagCube;
       // Read flags from the vb.
       setSpectralFlag(vb,modflagCube);
-      Vector<Double> visFreq(vb.getFrequencies(0).nelements());
+      Vector<double> visFreq(vb.getFrequencies(0).nelements());
       //if(doConversion_p[vb.spectralWindows()[0]]){
       if(freqFrameValid_p){
         visFreq.resize(lsrFreq_p.shape());
@@ -702,7 +702,7 @@ using namespace casa::vi;
       else{
         throw(AipsError("Don't know which column is being regridded"));
       }
-      if((imageFreq_p.nelements()==1) || (freqInterpMethod_p== InterpolateArray1D<Double, Complex>::nearestNeighbour) || (vb.nChannels()==1)){
+      if((imageFreq_p.nelements()==1) || (freqInterpMethod_p== InterpolateArray1D<double, Complex>::nearestNeighbour) || (vb.nChannels()==1)){
         data.reference(origdata);
         // do something here for apply flag based on spw chan sels
         // e.g.
@@ -721,10 +721,10 @@ using namespace casa::vi;
         return false;
       }
 
-      Cube<Bool>flag;
+      Cube<bool>flag;
 
       //okay at this stage we have at least 2 channels
-      Double width=fabs(imageFreq_p[1]-imageFreq_p[0])/fabs(visFreq[1]-visFreq[0]);
+      double width=fabs(imageFreq_p[1]-imageFreq_p[0])/fabs(visFreq[1]-visFreq[0]);
       //if width is smaller than number of points needed for interpolation ...do it directly
       //
       // If image chan width is more than twice the data chan width, make a new list of
@@ -734,10 +734,10 @@ using namespace casa::vi;
          ((width >4.0) && (freqInterpMethod_p !=InterpolateArray1D<Double, Complex>::linear))){
       */
       if(width > 1.0){
-        Double minVF=min(visFreq);
-        Double maxVF=max(visFreq);
-        Double minIF=min(imageFreq_p);
-        Double maxIF=max(imageFreq_p);
+        double minVF=min(visFreq);
+        double maxVF=max(visFreq);
+        double minIF=min(imageFreq_p);
+        double maxIF=max(imageFreq_p);
         if( ((minIF-fabs(imageFreq_p[1]-imageFreq_p[0])/2.0) > maxVF) ||
   	  ((maxIF+fabs(imageFreq_p[1]-imageFreq_p[0])/2.0) < minVF)){
   	//This function should not have been called with image
@@ -748,10 +748,10 @@ using namespace casa::vi;
   	chanMap.set(-1);
         }
         else{ // Make a new list of frequencies.
-  	Bool found;
-  	uInt where=0;
+  	bool found;
+  	unsigned int where=0;
   	//Double interpwidth=visFreq[1]-visFreq[0];
-        Double interpwidth=copysign(fabs(imageFreq_p[1]-imageFreq_p[0])/floor(width), visFreq[1]-visFreq[0]);
+        double interpwidth=copysign(fabs(imageFreq_p[1]-imageFreq_p[0])/floor(width), visFreq[1]-visFreq[0]);
         //if(name() != "GridFT")
         //  cerr << "width " << width << " interpwidth " << interpwidth << endl;
   	if(minIF < minVF){ // Need to find the first image-channel with data in it
@@ -771,33 +771,33 @@ using namespace casa::vi;
 
           // This new list of frequencies starts at the first image channel minus half image channel.
   	// It ends at the last image channel plus half image channel.
-        Int ninterpchan=(Int)ceil((maxIF-minIF+fabs(imageFreq_p[1]-imageFreq_p[0]))/fabs(interpwidth))+2;
+        int ninterpchan=(int)ceil((maxIF-minIF+fabs(imageFreq_p[1]-imageFreq_p[0]))/fabs(interpwidth))+2;
   	chanMap.resize(ninterpchan);
   	chanMap.set(-1);
   	interpVisFreq_p.resize(ninterpchan);
   	interpVisFreq_p[0]=(interpwidth > 0) ? minIF : maxIF;
-        if(freqInterpMethod_p==InterpolateArray1D<Double, Complex>::linear)
+        if(freqInterpMethod_p==InterpolateArray1D<double, Complex>::linear)
           interpVisFreq_p[0]-=interpwidth;
-        if(freqInterpMethod_p==InterpolateArray1D<Double, Complex>::cubic)
+        if(freqInterpMethod_p==InterpolateArray1D<double, Complex>::cubic)
           interpVisFreq_p[0]-=2.0*interpwidth;
-        Double startedge=abs(imageFreq_p[1]-imageFreq_p[0])/2.0 -abs(interpwidth)/2.0;
+        double startedge=abs(imageFreq_p[1]-imageFreq_p[0])/2.0 -abs(interpwidth)/2.0;
   	interpVisFreq_p[0] =(interpwidth >0) ? (interpVisFreq_p[0]-startedge):(interpVisFreq_p[0]+startedge);
 
-  	for (Int k=1; k < ninterpchan; ++k){
+  	for (int k=1; k < ninterpchan; ++k){
   	  interpVisFreq_p[k] = interpVisFreq_p[k-1]+ interpwidth;
   	}
-        Double halfdiff=fabs((imageFreq_p[1]-imageFreq_p[0])/2.0);
-  	for (Int k=0; k < ninterpchan; ++k){
+        double halfdiff=fabs((imageFreq_p[1]-imageFreq_p[0])/2.0);
+  	for (int k=0; k < ninterpchan; ++k){
   	  ///chanmap with width
           //  	  Double nearestchanval = interpVisFreq_p[k]- (imageFreq_p[1]-imageFreq_p[0])/2.0;
  	  //where=binarySearchBrackets(found, imageFreq_p, nearestchanval, imageFreq_p.nelements());
-          Int which=-1;
-          for (Int j=0; j< Int(imageFreq_p.nelements()); ++j){
+          int which=-1;
+          for (int j=0; j< int(imageFreq_p.nelements()); ++j){
             //cerr <<  (imageFreq_p[j]-halfdiff)  << "   "   << (imageFreq_p[j]+halfdiff) << " val " << interpVisFreq_p[k] << endl;
             if( (interpVisFreq_p[k] >= (imageFreq_p[j]-halfdiff)) && (interpVisFreq_p[k] <  (imageFreq_p[j]+halfdiff)))
               which=j;
           }
-  	  if((which > -1) && (which < Int(imageFreq_p.nelements()))){
+  	  if((which > -1) && (which < int(imageFreq_p.nelements()))){
   	    chanMap[k]=which;
           }
           else{
@@ -823,7 +823,7 @@ using namespace casa::vi;
    	//Need to get  new interpolate functions that interpolate explicitly on the 2nd axis
   	//2 swap of axes needed
   	Cube<Complex> flipdata;
-  	Cube<Bool> flipflag;
+  	Cube<bool> flipflag;
 
           // Interpolate the data.
           //      Input flags are from the previous step ( setSpectralFlag ).
@@ -831,8 +831,8 @@ using namespace casa::vi;
           //                                   (for example, linear interp with only one data point)
   	swapyz(flipflag,modflagCube);
   	swapyz(flipdata,origdata);
-  	InterpolateArray1D<Double,Complex>::
-  	  interpolate(data,flag,interpVisFreq_p,visFreq,flipdata,flipflag,freqInterpMethod_p, False, False);
+  	InterpolateArray1D<double,Complex>::
+  	  interpolate(data,flag,interpVisFreq_p,visFreq,flipdata,flipflag,freqInterpMethod_p, false, false);
   	flipdata.resize();
   	swapyz(flipdata,data);
   	data.resize();
@@ -853,30 +853,30 @@ using namespace casa::vi;
         //   (1) Read in the flags from the vb ( setSpectralFlags -> modflagCube )
         //   (2) Collapse the flags along the polarization dimension to match shape of weight.
         //If BriggsWeightor is used weight is already interpolated so we can bypass this
-         InterpolateArray1D<casacore::Double,casacore::Complex>::InterpolationMethod weightinterp=freqInterpMethod_p;
+         InterpolateArray1D<double,casacore::Complex>::InterpolationMethod weightinterp=freqInterpMethod_p;
 
   if(briggsWeightor_p != nullptr){
-    weightinterp= InterpolateArray1D<casacore::Double,casacore::Complex>::nearestNeighbour;
+    weightinterp= InterpolateArray1D<double,casacore::Complex>::nearestNeighbour;
   }
       //InterpolateArray1D<casacore::Double,casacore::Complex>::InterpolationMethod weightinterp=InterpolateArray1D<casacore::Double,casacore::Complex>::nearestNeighbour;
-         Matrix<Bool> chanflag(wt.shape());
+         Matrix<bool> chanflag(wt.shape());
          AlwaysAssert( chanflag.shape()[0]==modflagCube.shape()[1], AipsError);
          AlwaysAssert( chanflag.shape()[1]==modflagCube.shape()[2], AipsError);
          chanflag=false;
-         for(uInt pol=0;pol<modflagCube.shape()[0];pol++)
+         for(unsigned int pol=0;pol<modflagCube.shape()[0];pol++)
   	 chanflag = chanflag | modflagCube.yzPlane(pol);
 
          // (3) Interpolate the weights.
          //      Input flags are the collapsed vb flags : 'chanflag'
          //      Output flags are in tempoutputflag
          //            - contains info about channels that couldn't be interpolated.
-         Matrix<Float> flipweight;
+         Matrix<float> flipweight;
          flipweight=transpose(wt);
-         Matrix<Bool> flipchanflag;
+         Matrix<bool> flipchanflag;
          flipchanflag=transpose(chanflag);
-         Matrix<Bool> tempoutputflag;
-         InterpolateArray1D<Double,Float>::
-  	 interpolate(weight,tempoutputflag, interpVisFreq_p, visFreq,flipweight,flipchanflag,weightinterp, False, False);
+         Matrix<bool> tempoutputflag;
+         InterpolateArray1D<double,float>::
+  	 interpolate(weight,tempoutputflag, interpVisFreq_p, visFreq,flipweight,flipchanflag,weightinterp, false, false);
          flipweight.resize();
          flipweight=transpose(weight);
          weight.resize();
@@ -897,7 +897,7 @@ using namespace casa::vi;
 
          AlwaysAssert( tempoutputflag.shape()[0]==flag.shape()[1], AipsError);
          AlwaysAssert( tempoutputflag.shape()[1]==flag.shape()[2], AipsError);
-         for(uInt pol=0;pol<flag.shape()[0];pol++)
+         for(unsigned int pol=0;pol<flag.shape()[0];pol++)
   	 flag.yzPlane(pol) = tempoutputflag | flag.yzPlane(pol);
 
          // Fill the output array of image-channel flags.
@@ -909,9 +909,9 @@ using namespace casa::vi;
     }
 
   void FTMachine::getInterpolateArrays(const vi::VisBuffer2& vb,
-  				       Cube<Complex>& data, Cube<Int>& flags){
+  				       Cube<Complex>& data, Cube<int>& flags){
 
-	Vector<Double> visFreq(vb.getFrequencies(0).nelements());
+	Vector<double> visFreq(vb.getFrequencies(0).nelements());
 
       //if(doConversion_p[vb.spectralWindows()[0]]){
       if(freqFrameValid_p){
@@ -923,8 +923,8 @@ using namespace casa::vi;
 
 
 
-      if((imageFreq_p.nelements()==1) || (freqInterpMethod_p== InterpolateArray1D<Double, Complex>::nearestNeighbour)||  (vb.nChannels()==1) ){
-        Cube<Bool> modflagCube;
+      if((imageFreq_p.nelements()==1) || (freqInterpMethod_p== InterpolateArray1D<double, Complex>::nearestNeighbour)||  (vb.nChannels()==1) ){
+        Cube<bool> modflagCube;
         setSpectralFlag(vb,modflagCube);
 
 		data.reference(vb.visCubeModel());
@@ -943,20 +943,20 @@ using namespace casa::vi;
       data.set(Complex(0.0,0.0));
       flags.set(0);
       //no need to degrid channels that does map over this vb
-      Int maxchan=max(chanMap);
-      for (uInt k =0 ; k < chanMap.nelements() ; ++k){
+      int maxchan=max(chanMap);
+      for (unsigned int k =0 ; k < chanMap.nelements() ; ++k){
         if(chanMap(k)==-1)
   	chanMap(k)=maxchan;
       }
-      Int minchan=min(chanMap);
+      int minchan=min(chanMap);
       if(minchan==maxchan)
         minchan=-1;
 
 
-      for(Int k = 0; k < minchan; ++k)
+      for(int k = 0; k < minchan; ++k)
         flags.xzPlane(k).set(1);
 
-      for(uInt k = maxchan + 1; k < imageFreq_p.nelements(); ++k)
+      for(unsigned int k = maxchan + 1; k < imageFreq_p.nelements(); ++k)
         flags.xzPlane(k).set(1);
 
       interpVisFreq_p.resize(imageFreq_p.nelements());
@@ -965,12 +965,12 @@ using namespace casa::vi;
       indgen(chanMap);
     }
 
-  Bool FTMachine::interpolateFrequencyFromgrid(vi::VisBuffer2& vb,
+  bool FTMachine::interpolateFrequencyFromgrid(vi::VisBuffer2& vb,
   					       Cube<Complex>& data,
   					       FTMachine::Type type){
 
       Cube<Complex> *origdata;
-      Vector<Double> visFreq(vb.getFrequencies(0).nelements());
+      Vector<double> visFreq(vb.getFrequencies(0).nelements());
 
       //if(doConversion_p[vb.spectralWindows()[0]]){
       if(freqFrameValid_p){
@@ -995,11 +995,11 @@ using namespace casa::vi;
     // Honour user selection of nearestNeighbour.
     //
 
-	Double width=fabs(imageFreq_p[1]-imageFreq_p[0])/fabs(visFreq[1]-visFreq[0]);
+	double width=fabs(imageFreq_p[1]-imageFreq_p[0])/fabs(visFreq[1]-visFreq[0]);
 
     if((imageFreq_p.nelements()==1) ||
        (vb.nChannels()==1) ||
-       (freqInterpMethod_p== InterpolateArray1D<Double, Complex>::nearestNeighbour) ){
+       (freqInterpMethod_p== InterpolateArray1D<double, Complex>::nearestNeighbour) ){
       interpVisFreq_p=visFreq;
       //cerr << "INTERPFROMGRID " << interpVisFreq_p << " vb.nchan " << vb.nChannels() << endl;
         origdata->reference(data);
@@ -1012,22 +1012,22 @@ using namespace casa::vi;
 		Cube<Complex> flipgrid;
 		flipgrid.resize();
 		swapyz(flipgrid,data);
-		Vector<Double> newImFreq;
+		Vector<double> newImFreq;
 		newImFreq=imageFreq_p;
 
 		//cerr << "width " << width << endl;
                 /* if(((width >2.0) && (freqInterpMethod_p==InterpolateArray1D<Double, Complex>::linear)) ||
                    ((width >4.0) && (freqInterpMethod_p !=InterpolateArray1D<Double, Complex>::linear))){*/
                 if(width > 1.0){
-			Int newNchan=Int(std::floor(width))*imageFreq_p.nelements();
+			int newNchan=int(std::floor(width))*imageFreq_p.nelements();
 			newImFreq.resize(newNchan);
-			Double newIncr= (imageFreq_p[1]-imageFreq_p[0])/std::floor(width);
-			Double newStart=imageFreq_p[0]-(imageFreq_p[1]-imageFreq_p[0])/2.0+newIncr/2.0;
+			double newIncr= (imageFreq_p[1]-imageFreq_p[0])/std::floor(width);
+			double newStart=imageFreq_p[0]-(imageFreq_p[1]-imageFreq_p[0])/2.0+newIncr/2.0;
 			Cube<Complex> newflipgrid(flipgrid.shape()[0], flipgrid.shape()[1], newNchan);
 
-			for (Int k=0; k < newNchan; ++k){
+			for (int k=0; k < newNchan; ++k){
 				newImFreq[k]=newStart+k*newIncr;
-				Int oldchan=k/Int(std::floor(width));
+				int oldchan=k/int(std::floor(width));
 				newflipgrid.xyPlane(k)=flipgrid.xyPlane(oldchan);
 
 			}
@@ -1052,16 +1052,16 @@ using namespace casa::vi;
 
       //cerr << "OUTFLAG " << anyEQ(True, outflag) << " chanmap " << chanMap << endl;
       /////End TESTOO
-      InterpolateArray1D<Double,Complex>::
+      InterpolateArray1D<double,Complex>::
         interpolate(flipdata,visFreq, newImFreq, flipgrid,freqInterpMethod_p);
 
 
 
-      Cube<Bool>  copyOfFlag;
+      Cube<bool>  copyOfFlag;
       //Vector<Int> mychanmap=multiChanMap_p[vb.spectralWindows()[0]];
       matchChannel(vb);
       copyOfFlag.assign(vb.flagCube());
-      for (uInt k=0; k< chanMap.nelements(); ++ k)
+      for (unsigned int k=0; k< chanMap.nelements(); ++ k)
 	if(chanMap(k) == -1)
 	  copyOfFlag.xzPlane(k).set(true);
       flipgrid.resize();
@@ -1073,7 +1073,7 @@ using namespace casa::vi;
     }
 
 
-  void FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
+  void FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
 			 const vi::VisBuffer2& vb)
 {
 
@@ -1090,7 +1090,7 @@ using namespace casa::vi;
      //if above failed it still can be changing if   polynome phasecenter or ephem
 
      if( (vb.subtableColumns().field().numPoly()(lastFieldId_p) >0) ||  (! (vb.subtableColumns().field().ephemerisId().isNull()) && (vb.subtableColumns().field().ephemerisId()(lastFieldId_p) > -1)))
-       doUVWRotation_p=True;
+       doUVWRotation_p=true;
    }
    if(doUVWRotation_p ||  fixMovingSource_p){
 
@@ -1119,7 +1119,7 @@ using namespace casa::vi;
 	//phasecenter.set(MVDirection(phasecenter.getAngle()+firstMovingDir_p.getAngle()-sourcenow.getAngle()));
 	 movingDirShift_p=MVDirection(sourcenow.getAngle()-firstMovingDir_p.getAngle());
 	 // cerr << "shift " << movingDirShift_p.getAngle() << endl;
-	inFieldPhaseCenter.shift(movingDirShift_p, False);
+	inFieldPhaseCenter.shift(movingDirShift_p, false);
     }
 
 
@@ -1157,8 +1157,8 @@ using namespace casa::vi;
       phaseShifter_p->reCalculate();
 
       // Now do the conversions
-      uInt nrows=dphase.nelements();
-      Vector<Double> thisRow(3);
+      unsigned int nrows=dphase.nelements();
+      Vector<double> thisRow(3);
       thisRow=0.0;
       //CoordinateSystem csys=image->coordinates();
       //DirectionCoordinate dc=csys.directionCoordinate(0);
@@ -1168,7 +1168,7 @@ using namespace casa::vi;
       //Vector<Float> scale(2);
       //scale(0)=dc.increment()(0);
       //scale(1)=dc.increment()(1);
-      for (uInt irow=0; irow<nrows;++irow) {
+      for (unsigned int irow=0; irow<nrows;++irow) {
 	thisRow.assign(uvw.column(irow));
 	//cerr << " uvw " << thisRow ;
 	// This is for frame change
@@ -1194,7 +1194,7 @@ using namespace casa::vi;
 }
 
 
-  void FTMachine::rotateUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
+  void FTMachine::rotateUVW(Matrix<double>& uvw, Vector<double>& dphase,
   			    const vi::VisBuffer2& vb)
     {
 
@@ -1210,7 +1210,7 @@ using namespace casa::vi;
       else{
 	//if above failed it still can be changing if   polynome phasecenter or ephem
 	if( (vb.subtableColumns().field().numPoly()(lastFieldId_p) >0) ||  (! (vb.subtableColumns().field().ephemerisId().isNull()) &&(vb.subtableColumns().field().ephemerisId()(lastFieldId_p) > -1)))
-	  doUVWRotation_p=True;
+	  doUVWRotation_p=true;
 
       }
       if(doUVWRotation_p || tangentSpecified_p || fixMovingSource_p){
@@ -1241,7 +1241,7 @@ using namespace casa::vi;
   	//cerr << "Rotating to fixed moving source " << MVDirection(phasecenter.getAngle()-firstMovingDir_p.getAngle()+sourcenow.getAngle()) << endl;
   	//phasecenter.set(MVDirection(phasecenter.getAngle()+firstMovingDir_p.getAngle()-sourcenow.getAngle()));
 	  movingDirShift_p=MVDirection(sourcenow.getAngle()-firstMovingDir_p.getAngle());
-	  phasecenter.shift(movingDirShift_p, False);
+	  phasecenter.shift(movingDirShift_p, false);
 	  //cerr    << sourcenow.toString() <<"  "<<(vbutil_p->getPhaseCenter(vb, phaseCenterTime_p)).toString() <<  " difference " << firstMovingDir_p.getAngle() - sourcenow.getAngle() << endl;
       }
 
@@ -1275,10 +1275,10 @@ using namespace casa::vi;
         uvwMachine_p->reCalculate();
 
         // Now do the conversions
-        uInt nrows=dphase.nelements();
-        Vector<Double> thisRow(3);
+        unsigned int nrows=dphase.nelements();
+        Vector<double> thisRow(3);
         thisRow=0.0;
-        uInt irow;
+        unsigned int irow;
         //#pragma omp parallel default(shared) private(irow,thisRow)
         {
   	//#pragma omp for
@@ -1290,7 +1290,7 @@ using namespace casa::vi;
         }//end pragma
       }
     }
-  void FTMachine::convUVW(Double& dphase, Vector<Double>& thisrow){
+  void FTMachine::convUVW(double& dphase, Vector<double>& thisrow){
     //for (uInt i=0;i<3;i++) thisRow(i)=uvw(i,row);
     uvwMachine_p->convertUVW(dphase, thisrow);
     //for (uint i=0;i<3;i++) uvw(i,row)=thisRow(i);
@@ -1298,22 +1298,22 @@ using namespace casa::vi;
   }
 
 
-  void FTMachine::locateuvw(const Double*& uvw, const Double*& dphase,
-			    const Double*& freq, const Int& nvchan,
-			    const Double*& scale, const Double*& offset,  const Int& sampling, Int*& loc, Int*& off, Complex*& phasor, const Int& row, const bool& doW){
+  void FTMachine::locateuvw(const double*& uvw, const double*& dphase,
+			    const double*& freq, const int& nvchan,
+			    const double*& scale, const double*& offset,  const int& sampling, int*& loc, int*& off, Complex*& phasor, const int& row, const bool& doW){
 
-    Int rowoff=row*nvchan;
-    Double phase;
-    Double pos;
-    Int nel= doW ? 3 : 2;
-    for (Int f=0; f<nvchan; ++f){
-      for (Int k=0; k <2; ++k){
+    int rowoff=row*nvchan;
+    double phase;
+    double pos;
+    int nel= doW ? 3 : 2;
+    for (int f=0; f<nvchan; ++f){
+      for (int k=0; k <2; ++k){
 	pos=(scale[k])*uvw[3*row+k]*(freq[f])/C::c+((offset[k])+1.0);
 	loc[(rowoff+f)*nel+k]=std::lround(pos);
-	off[(rowoff+f)*nel+k]=std::lround((Double(loc[(rowoff+f)*nel+k])-pos)*Double(sampling));
+	off[(rowoff+f)*nel+k]=std::lround((double(loc[(rowoff+f)*nel+k])-pos)*double(sampling));
 	//off[(rowoff+f)*2+k]=(loc[(rowoff+f)*2+k]-pos(k))*sampling;
       }
-      phase=-Double(2.0)*M_PI*dphase[row]*(freq[f])/C::c;
+      phase=-double(2.0)*M_PI*dphase[row]*(freq[f])/C::c;
       phasor[rowoff+f]=Complex(cos(phase), sin(phase));
 
       ///This is for W-Projection
@@ -1329,10 +1329,10 @@ using namespace casa::vi;
 
   }
 
-  void FTMachine::setnumthreads(Int num){
+  void FTMachine::setnumthreads(int num){
     numthreads_p=num;
   }
-  Int FTMachine::getnumthreads(){
+  int FTMachine::getnumthreads(){
     return numthreads_p;
   }
 
@@ -1341,9 +1341,9 @@ using namespace casa::vi;
   //
     // Refocus the array on a point at finite distance
     //
-    void FTMachine::refocus(Matrix<Double>& uvw, const Vector<Int>& ant1,
-  			  const Vector<Int>& ant2,
-  			  Vector<Double>& dphase, const vi::VisBuffer2& vb)
+    void FTMachine::refocus(Matrix<double>& uvw, const Vector<int>& ant1,
+  			  const Vector<int>& ant2,
+  			  Vector<double>& dphase, const vi::VisBuffer2& vb)
     {
 
       ok();
@@ -1353,20 +1353,20 @@ using namespace casa::vi;
         nAntenna_p=max(vb.antenna2())+1;
 
         // Positions of antennas
-        Matrix<Double> antPos(3,nAntenna_p);
+        Matrix<double> antPos(3,nAntenna_p);
         antPos=0.0;
-        Vector<Int> nAntPos(nAntenna_p);
+        Vector<int> nAntPos(nAntenna_p);
         nAntPos=0;
 
-        uInt aref = min(ant1);
+        unsigned int aref = min(ant1);
 
         // Now find the antenna locations: for this we just reference to a common
         // point. We ignore the time variation within this buffer.
-        uInt nrows=dphase.nelements();
-        for (uInt row=0;row<nrows;row++) {
-  	uInt a1=ant1(row);
-  	uInt a2=ant2(row);
-  	for(uInt dim=0;dim<3;dim++) {
+        unsigned int nrows=dphase.nelements();
+        for (unsigned int row=0;row<nrows;row++) {
+  	unsigned int a1=ant1(row);
+  	unsigned int a2=ant2(row);
+  	for(unsigned int dim=0;dim<3;dim++) {
   	  antPos(dim, a1)+=uvw(dim, row);
   	  antPos(dim, a2)-=uvw(dim, row);
   	}
@@ -1375,15 +1375,15 @@ using namespace casa::vi;
         }
 
         // Now remove the reference location
-        Vector<Double> center(3);
-        for(uInt dim=0;dim<3;dim++) {
+        Vector<double> center(3);
+        for(unsigned int dim=0;dim<3;dim++) {
   	center(dim) = antPos(dim,aref)/nAntPos(aref);
         }
 
         // Now normalize
-        for (uInt ant=0; ant<nAntenna_p; ant++) {
+        for (unsigned int ant=0; ant<nAntenna_p; ant++) {
   	if(nAntPos(ant)>0) {
-  	  for(uInt dim=0;dim<3;dim++) {
+  	  for(unsigned int dim=0;dim<3;dim++) {
   	    antPos(dim,ant)/=nAntPos(ant);
   	    antPos(dim,ant)-=center(dim);
   	  }
@@ -1393,19 +1393,19 @@ using namespace casa::vi;
         // Now calculate the offset needed to focus the array,
         // including the w term. This must have the correct asymptotic
         // form so that at infinity no net change occurs
-        for (uInt row=0;row<nrows;row++) {
-  	uInt a1=ant1(row);
-  	uInt a2=ant2(row);
+        for (unsigned int row=0;row<nrows;row++) {
+  	unsigned int a1=ant1(row);
+  	unsigned int a2=ant2(row);
 
-  	Double d1=distance_p*distance_p-2*distance_p*antPos(2,a1);
-  	Double d2=distance_p*distance_p-2*distance_p*antPos(2,a2);
-  	for(uInt dim=0;dim<3;dim++) {
+  	double d1=distance_p*distance_p-2*distance_p*antPos(2,a1);
+  	double d2=distance_p*distance_p-2*distance_p*antPos(2,a2);
+  	for(unsigned int dim=0;dim<3;dim++) {
   	  d1+=antPos(dim,a1)*antPos(dim,a1);
   	  d2+=antPos(dim,a2)*antPos(dim,a2);
   	}
   	d1=sqrt(d1);
   	d2=sqrt(d2);
-  	for(uInt dim=0;dim<2;dim++) {
+  	for(unsigned int dim=0;dim<2;dim++) {
   	  dphase(row)-=(antPos(dim,a1)*antPos(dim,a1)-antPos(dim,a2)*antPos(dim,a2))/(2*distance_p);
   	}
   	uvw(0,row)=distance_p*(antPos(0,a1)/d1-antPos(0,a2)/d2);
@@ -1420,8 +1420,8 @@ using namespace casa::vi;
     AlwaysAssert(uvwMachine_p, AipsError);
   }
 
-  Bool FTMachine::toRecord(String& error, RecordInterface& outRecord,
-			   Bool withImage, const String diskimage) {
+  bool FTMachine::toRecord(String& error, RecordInterface& outRecord,
+			   bool withImage, const String diskimage) {
     // Save the FTMachine to a Record
     //
     outRecord.define("name", this->name());
@@ -1436,8 +1436,8 @@ using namespace casa::vi;
 	  PagedImage<Complex> imCopy(TiledShape(toVis_p ? griddedData.shape(): image->shape()), image->coordinates(), diskimage);
 	  toVis_p ? imCopy.put(griddedData) : imCopy.copyData(*image);
 	  ImageUtilities::copyMiscellaneous(imCopy, *image);
-	  Vector<Double> pixcen(2);
-	  pixcen(0)=Double(imCopy.shape()(0)/2); pixcen(1)=Double(imCopy.shape()(1)/2);
+	  Vector<double> pixcen(2);
+	  pixcen(0)=double(imCopy.shape()(0)/2); pixcen(1)=double(imCopy.shape()(1)/2);
 	  dircoord.setReferencePixel(pixcen);
 	  cs.replaceCoordinate(dircoord, cs.findCoordinate(Coordinate::DIRECTION));
 	  imCopy.setCoordinateInfo(cs);
@@ -1450,8 +1450,8 @@ using namespace casa::vi;
       }
       else{
 	Record imrec;
-	Vector<Double> pixcen(2);
-	pixcen(0)=Double(griddedData.shape()(0)/2); pixcen(1)=Double(griddedData.shape()(1)/2);
+	Vector<double> pixcen(2);
+	pixcen(0)=double(griddedData.shape()(0)/2); pixcen(1)=double(griddedData.shape()(1)/2);
 	dircoord.setReferencePixel(pixcen);
 	cs.replaceCoordinate(dircoord, cs.findCoordinate(Coordinate::DIRECTION));
 	TempImage<Complex> imCopy(griddedData.shape(), cs);
@@ -1477,7 +1477,7 @@ using namespace casa::vi;
     outRecord.define("nvispol", nvispol);
     //no need to save uvwMachine_p
     outRecord.define("douvwrotation", doUVWRotation_p);
-    outRecord.define("freqinterpmethod", static_cast<Int>(freqInterpMethod_p));
+    outRecord.define("freqinterpmethod", static_cast<int>(freqInterpMethod_p));
     outRecord.define("spwchanselflag", spwChanSelFlag_p);
     outRecord.define("freqframevalid", freqFrameValid_p);
     //outRecord.define("selectedspw", selectedSpw_p);
@@ -1506,7 +1506,7 @@ using namespace casa::vi;
     return true;
   };
 
-  Bool FTMachine::saveMeasure(RecordInterface& rec, const String& name, String& err, const Measure& meas){
+  bool FTMachine::saveMeasure(RecordInterface& rec, const String& name, String& err, const Measure& meas){
     Record tmprec;
     MeasureHolder mh(meas);
     if(mh.toRecord(err, tmprec)){
@@ -1516,7 +1516,7 @@ using namespace casa::vi;
     return false;
   }
 
-  Bool FTMachine::fromRecord(String& error,
+  bool FTMachine::fromRecord(String& error,
 			     const RecordInterface& inRecord
 			     ) {
     // Restore an FTMachine from a Record
@@ -1548,12 +1548,12 @@ using namespace casa::vi;
 	if(! eldir.exists()){
 	  String subPathname[30];
 	  String sep = "/";
-	  uInt nw = split(theDiskImage, subPathname, 20, sep);
+	  unsigned int nw = split(theDiskImage, subPathname, 20, sep);
 	  String theposs=(subPathname[nw-1]);
-	  Bool isExistant=File(theposs).exists();
+	  bool isExistant=File(theposs).exists();
 	  if(isExistant)
 	    theDiskImage=theposs;
-	  for (uInt i=nw-2 ; i>0; --i){
+	  for (unsigned int i=nw-2 ; i>0; --i){
 	    theposs=subPathname[i]+"/"+theposs;
 	    File newEldir(theposs);
 	    if(newEldir.exists()){
@@ -1629,12 +1629,12 @@ using namespace casa::vi;
 
     inRecord.get("sumweight", sumWeight);
     if(toVis_p){
-      freqInterpMethod_p=InterpolateArray1D<Double, Complex>::nearestNeighbour;
+      freqInterpMethod_p=InterpolateArray1D<double, Complex>::nearestNeighbour;
     }
     else{
-     Int tmpInt;
+     int tmpInt;
       inRecord.get("freqinterpmethod", tmpInt);
-      freqInterpMethod_p=static_cast<InterpolateArray1D<Double, Complex >::InterpolationMethod>(tmpInt);
+      freqInterpMethod_p=static_cast<InterpolateArray1D<double, Complex >::InterpolationMethod>(tmpInt);
     }
     inRecord.get("numthreads", numthreads_p);
     inRecord.get("phasecentertime", phaseCenterTime_p);
@@ -1645,12 +1645,12 @@ using namespace casa::vi;
     briggsWeightor_p=nullptr;
     ft_p=FFT2D(true);
     if(!recoverMovingSourceState(error, inRecord))
-      return False;
+      return false;
     return true;
   };
-  Bool FTMachine::storeMovingSourceState(String& error, RecordInterface& outRecord){
+  bool FTMachine::storeMovingSourceState(String& error, RecordInterface& outRecord){
 
-    Bool retval=True;
+    bool retval=true;
     retval=retval && saveMeasure(outRecord, "mlocation_rec", error, mLocation_p);
     spectralCoord_p.save(outRecord, "spectralcoord");
     retval=retval && saveMeasure(outRecord, "movingdir_rec", error, movingDir_p);
@@ -1663,8 +1663,8 @@ using namespace casa::vi;
     }
     return retval;
   }
-  Bool FTMachine::recoverMovingSourceState(String& error, const RecordInterface& inRecord){
-    Bool retval=True;
+  bool FTMachine::recoverMovingSourceState(String& error, const RecordInterface& inRecord){
+    bool retval=true;
     inRecord.get("fixmovingsource", fixMovingSource_p);
     { const Record rec=inRecord.asRecord("firstmovingdir_rec");
       MeasureHolder mh;
@@ -1694,7 +1694,7 @@ using namespace casa::vi;
       String ephemtab;
       inRecord.get("ephemeristable", ephemtab);
       MeasComet laComet;
-      if(Table::isReadable(ephemtab, False)){
+      if(Table::isReadable(ephemtab, false)){
 	Table laTable(ephemtab);
 	Path leSentier(ephemtab);
 	laComet=MeasComet(laTable, leSentier.absoluteName());
@@ -1712,7 +1712,7 @@ using namespace casa::vi;
   }
 
 
-  void FTMachine::getImagingWeight(Matrix<Float>& imwgt, const vi::VisBuffer2& vb){
+  void FTMachine::getImagingWeight(Matrix<float>& imwgt, const vi::VisBuffer2& vb){
     //cerr << "BRIGGSweightor " << briggsWeightor_p.null()  << " or " << !briggsWeoght_p << endl;
     if((briggsWeightor_p == nullptr)){
       imwgt=vb.imagingWeight();
@@ -1729,7 +1729,7 @@ using namespace casa::vi;
   void FTMachine::makeImage(FTMachine::Type type,
 			    vi::VisibilityIterator2& vi,
 			    ImageInterface<Complex>& theImage,
-			    Matrix<Float>& weight) {
+			    Matrix<float>& weight) {
 
 
     logIO() << LogOrigin("FTMachine", "makeImage0") << LogIO::NORMAL;
@@ -1750,10 +1750,10 @@ using namespace casa::vi;
     initializeToSky(theImage,weight,*vb);
     //This call is a NOP for all weighting schemes except for cube-briggs-perchanweightdensity
     initBriggsWeightor(vi);
-    Bool useCorrected= !(MSColumns(vi.ms()).correctedData().isNull());
+    bool useCorrected= !(MSColumns(vi.ms()).correctedData().isNull());
     if((type==FTMachine::CORRECTED) && (!useCorrected))
       type=FTMachine::OBSERVED;
-    Bool normalize=true;
+    bool normalize=true;
     if(type==FTMachine::COVERAGE)
       normalize=false;
 
@@ -1796,7 +1796,7 @@ using namespace casa::vi;
 
 
 
-  Bool FTMachine::setFrameValidity(Bool validFrame){
+  bool FTMachine::setFrameValidity(bool validFrame){
 
     freqFrameValid_p=validFrame;
     return true;
@@ -1810,34 +1810,34 @@ using namespace casa::vi;
     }
   }
 
-  Vector<Int> FTMachine::channelMap(const vi::VisBuffer2& vb){
+  Vector<int> FTMachine::channelMap(const vi::VisBuffer2& vb){
     matchChannel(vb);
     return chanMap;
   }
-  Bool FTMachine::matchChannel(const vi::VisBuffer2& vb){
+  bool FTMachine::matchChannel(const vi::VisBuffer2& vb){
     //Int spw=vb.spectralWindows()[0];
     nvischan  = vb.nChannels();
     refreshMSColumns(vb);
     //Try to avoid a bug in visiter2 than once in a while gets nchan more than what is in ms
-    Int nchaninms = romscol_p->spectralWindow().numChan()(vb.spectralWindows()(0));
+    int nchaninms = romscol_p->spectralWindow().numChan()(vb.spectralWindows()(0));
     if(nvischan > nchaninms){
       nvischan = nchaninms;}
     //////////////////
     chanMap.resize(nvischan);
     chanMap.set(-1);
 
-    Vector<Double> lsrFreq(0);
+    Vector<double> lsrFreq(0);
 
     //cerr << "doConve " << spw << "   " << doConversion_p[spw] << " freqframeval " << freqFrameValid_p << endl;
     //cerr <<"valid frame " << freqFrameValid_p << " polmap "<< polMap << endl;
     //cerr << "spectral coord system " << spectralCoord_p.frequencySystem(False) << endl;
-    if (freqFrameValid_p &&spectralCoord_p.frequencySystem(False)!=MFrequency::REST ) {
+    if (freqFrameValid_p &&spectralCoord_p.frequencySystem(false)!=MFrequency::REST ) {
       lsrFreq=vb.getFrequencies(0,MFrequency::LSRK);
     }
     else {
       lsrFreq=vb.getFrequencies(0);
     }
-    if (spectralCoord_p.frequencySystem(False)==MFrequency::REST && fixMovingSource_p) {
+    if (spectralCoord_p.frequencySystem(false)==MFrequency::REST && fixMovingSource_p) {
 
       if (lastMSId_p != vb.msId()) {
         refreshMSColumns(vb);
@@ -1868,15 +1868,15 @@ using namespace casa::vi;
       }
       lsrFreq_p.resize(lsrFreq.nelements());
       lsrFreq_p=lsrFreq;
-      Vector<Double> c(1);
+      Vector<double> c(1);
       c=0.0;
-      Vector<Double> f(1);
-      Int nFound=0;
+      Vector<double> f(1);
+      int nFound=0;
 
-      Double minFreq;
-      Double maxFreq;
-      spectralCoord_p.toWorld(minFreq, Double(0));
-      spectralCoord_p.toWorld(maxFreq, Double(nchan));
+      double minFreq;
+      double maxFreq;
+      spectralCoord_p.toWorld(minFreq, double(0));
+      spectralCoord_p.toWorld(maxFreq, double(nchan));
       if(maxFreq < minFreq){
         f(0)=minFreq;
         minFreq=maxFreq;
@@ -1885,10 +1885,10 @@ using namespace casa::vi;
 
 
       //cout.precision(10);
-      for (Int chan=0;chan<nvischan;chan++) {
+      for (int chan=0;chan<nvischan;chan++) {
         f(0)=lsrFreq[chan];
         if(spectralCoord_p.toPixel(c, f)) {
-  	Int pixel=Int(floor(c(0)+0.5));  // round to chan freq at chan center
+  	int pixel=int(floor(c(0)+0.5));  // round to chan freq at chan center
   	//cerr << " chan " << chan << " f " << f(0) << " pixel "<< c(0) << "  " << pixel << endl;
   	/////////////
   	//c(0)=pixel;
@@ -1910,12 +1910,12 @@ using namespace casa::vi;
 	else{
 
 	  if(nvischan > 1){
-	    Double fwidth=lsrFreq[1]-lsrFreq[0];
-	    Double limit=0;
+	    double fwidth=lsrFreq[1]-lsrFreq[0];
+	    double limit=0;
 	    //Double where=c(0)*fabs(spectralCoord_p.increment()(0));
-	    if( freqInterpMethod_p==InterpolateArray1D<Double,Complex>::linear)
+	    if( freqInterpMethod_p==InterpolateArray1D<double,Complex>::linear)
 	      limit=2;
-	    else if( freqInterpMethod_p==InterpolateArray1D<Double,Complex>::cubic ||  freqInterpMethod_p==InterpolateArray1D<Double,Complex>::spline)
+	    else if( freqInterpMethod_p==InterpolateArray1D<double,Complex>::cubic ||  freqInterpMethod_p==InterpolateArray1D<double,Complex>::spline)
 	      limit=4;
             //cerr<< "where " << where << " pixel " << pixel << " fwidth " << fwidth << endl;
             /*
@@ -1965,11 +1965,11 @@ using namespace casa::vi;
 
     }
 
-  Bool FTMachine::matchPol(const vi::VisBuffer2& vb){
+  bool FTMachine::matchPol(const vi::VisBuffer2& vb){
     Vector<Stokes::StokesTypes> visPolMap(vb.getCorrelationTypesSelected());
     if((polMap.nelements() > 0) &&(visPolMap.nelements() == visPolMap_p.nelements()) &&allEQ(visPolMap, visPolMap_p))
-      return True;
-    Int stokesIndex=image->coordinates().findCoordinate(Coordinate::STOKES);
+      return true;
+    int stokesIndex=image->coordinates().findCoordinate(Coordinate::STOKES);
     AlwaysAssert(stokesIndex>-1, AipsError);
     StokesCoordinate stokesCoord=image->coordinates().stokesCoordinate(stokesIndex);
 
@@ -1980,12 +1980,12 @@ using namespace casa::vi;
     AlwaysAssert(nvispol>0, AipsError);
     polMap.resize(nvispol);
     polMap=-1;
-    Int pol=0;
-    Bool found=false;
+    int pol=0;
+    bool found=false;
     // First we try matching Stokes in the visibilities to
     // Stokes in the image that we are gridding into.
     for (pol=0;pol<nvispol;pol++) {
-      Int p=0;
+      int p=0;
       if(stokesCoord.toPixel(p, Stokes::type(visPolMap(pol)))) {
         AlwaysAssert(p<npol, AipsError);
         polMap(pol)=p;
@@ -1996,7 +1996,7 @@ using namespace casa::vi;
       // directly. If so then we need to check that the parallel
       // hands are present in the visibilities.
     if(!found) {
-      Int p=0;
+      int p=0;
       if(stokesCoord.toPixel(p, Stokes::I)) {
         polMap=-1;
         if(vb.polarizationFrame()==MSIter::Linear) {
@@ -2027,12 +2027,12 @@ using namespace casa::vi;
     	}
       };
     }
-    return True;
+    return true;
   }
 
   Vector<String> FTMachine::cleanupTempFiles(const String& mess){
     briggsWeightor_p=nullptr;
-    for(uInt k=0; k < tempFileNames_p.nelements(); ++k){
+    for(unsigned int k=0; k < tempFileNames_p.nelements(); ++k){
       if(Table::isReadable(tempFileNames_p[k])){
 	if(mess.size()==0){
 	  try{
@@ -2052,7 +2052,7 @@ using namespace casa::vi;
     }
     return tempFileNames_p;
   }
-  void FTMachine::gridOk(Int convSupport){
+  void FTMachine::gridOk(int convSupport){
 
     if (nx <= 2*convSupport) {
       logIO_p
@@ -2088,7 +2088,7 @@ using namespace casa::vi;
     String sourcename=sname;
     String ephemtab=ephtab;
     //if a table is given as sourcename...assume ephemerides
-    if(Table::isReadable(sourcename, False)){
+    if(Table::isReadable(sourcename, false)){
       sourcename="COMET";
       ephemtab=sname;
       ephemTableName_p = sname;
@@ -2097,7 +2097,7 @@ using namespace casa::vi;
     if(upcase(sourcename)=="TRACKFIELD"){
       //if(name().contains("MosaicFT"))
       //	throw(AipsError("Cannot use field phasecenter to track moving source in a Mosaic"));
-      fixMovingSource_p=True;
+      fixMovingSource_p=true;
       movingDir_p=MDirection(Quantity(0.0,"deg"), Quantity(90.0, "deg"));
       movingDir_p.setRefString("APP");
       ///Setting it to APP with movingDir_p==True  => should use the phasecenter to track
@@ -2106,14 +2106,14 @@ using namespace casa::vi;
     }
 
     MDirection::Types refType;
-    Bool  isValid = MDirection::getType(refType, sourcename);
+    bool  isValid = MDirection::getType(refType, sourcename);
     if(!isValid)
       throw(AipsError("Cannot recognize moving source "+sourcename));
     if(refType < MDirection::N_Types || refType > MDirection:: N_Planets )
       throw(AipsError(sourcename+" is not type of source we can track"));
     if(refType==MDirection::COMET){
       MeasComet laComet;
-      if(Table::isReadable(ephemtab, False)){
+      if(Table::isReadable(ephemtab, false)){
 	Table laTable(ephemtab);
 	Path leSentier(ephemtab);
 	laComet=MeasComet(laTable, leSentier.absoluteName());
@@ -2145,20 +2145,20 @@ using namespace casa::vi;
     String meth=method;
     casacore::ToLowerCaseInPlace(meth);
     if(casacore::StringContains(meth, "linear")){
-      freqInterpMethod_p=InterpolateArray1D<Double,Complex>::linear;
+      freqInterpMethod_p=InterpolateArray1D<double,Complex>::linear;
     }
     else if(casacore::StringContains(meth, "splin")){
-      freqInterpMethod_p=InterpolateArray1D<Double,Complex>::spline;
+      freqInterpMethod_p=InterpolateArray1D<double,Complex>::spline;
     }
     else if(casacore::StringContains(meth, "cub")){
-      freqInterpMethod_p=InterpolateArray1D<Double,Complex>::cubic;
+      freqInterpMethod_p=InterpolateArray1D<double,Complex>::cubic;
     }
     else{
-      freqInterpMethod_p=InterpolateArray1D<Double,Complex>::nearestNeighbour;
+      freqInterpMethod_p=InterpolateArray1D<double,Complex>::nearestNeighbour;
     }
 
   }
-  void FTMachine::setFreqInterpolation(const InterpolateArray1D<Double,Complex>::InterpolationMethod type){
+  void FTMachine::setFreqInterpolation(const InterpolateArray1D<double,Complex>::InterpolationMethod type){
     freqInterpMethod_p=type;
   }
 
@@ -2166,19 +2166,19 @@ using namespace casa::vi;
   void FTMachine::swapyz(Cube<Complex>& out, const Cube<Complex>& in)
   {
     IPosition inShape=in.shape();
-    uInt nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
+    unsigned int nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
     //resize breaks  references...so out better have the right shape
     //if references is not to be broken
     if(out.nelements()==0)
       out.resize(nxx,nyy,nzz);
-    Bool deleteIn,deleteOut;
+    bool deleteIn,deleteOut;
     const Complex* pin = in.getStorage(deleteIn);
     Complex* pout = out.getStorage(deleteOut);
-    uInt i=0, zOffset=0;
-    for (uInt iz=0; iz<nzz; ++iz, zOffset+=nxx) {
-      Int yOffset=zOffset;
-      for (uInt iy=0; iy<nyy; ++iy, yOffset+=nxx*nzz) {
-	for (uInt ix=0; ix<nxx; ++ix){
+    unsigned int i=0, zOffset=0;
+    for (unsigned int iz=0; iz<nzz; ++iz, zOffset+=nxx) {
+      int yOffset=zOffset;
+      for (unsigned int iy=0; iy<nyy; ++iy, yOffset+=nxx*nzz) {
+	for (unsigned int ix=0; ix<nxx; ++ix){
 	  pout[i++] = pin[ix+yOffset];
 	}
       }
@@ -2187,23 +2187,23 @@ using namespace casa::vi;
     in.freeStorage(pin,deleteIn);
   }
 
-  void FTMachine::swapyz(Cube<Complex>& out, const Cube<Bool>& outFlag, const Cube<Complex>& in)
+  void FTMachine::swapyz(Cube<Complex>& out, const Cube<bool>& outFlag, const Cube<Complex>& in)
   {
     IPosition inShape=in.shape();
-    uInt nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
+    unsigned int nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
     //resize breaks  references...so out better have the right shape
     //if references is not to be broken
     if(out.nelements()==0)
       out.resize(nxx,nyy,nzz);
-    Bool deleteIn,deleteOut, delFlag;
+    bool deleteIn,deleteOut, delFlag;
     const Complex* pin = in.getStorage(deleteIn);
-    const Bool* poutflag= outFlag.getStorage(delFlag);
+    const bool* poutflag= outFlag.getStorage(delFlag);
     Complex* pout = out.getStorage(deleteOut);
-    uInt i=0, zOffset=0;
-    for (uInt iz=0; iz<nzz; ++iz, zOffset+=nxx) {
-      Int yOffset=zOffset;
-      for (uInt iy=0; iy<nyy; ++iy, yOffset+=nxx*nzz) {
-	for (uInt ix=0; ix<nxx; ++ix){
+    unsigned int i=0, zOffset=0;
+    for (unsigned int iz=0; iz<nzz; ++iz, zOffset+=nxx) {
+      int yOffset=zOffset;
+      for (unsigned int iy=0; iy<nyy; ++iy, yOffset+=nxx*nzz) {
+	for (unsigned int ix=0; ix<nxx; ++ix){
 	  if(!poutflag[i])
 	    pout[i] = pin[ix+yOffset];
 	  ++i;
@@ -2216,20 +2216,20 @@ using namespace casa::vi;
   }
 
   // helper function to swap the y and z axes of a Cube
-  void FTMachine::swapyz(Cube<Bool>& out, const Cube<Bool>& in)
+  void FTMachine::swapyz(Cube<bool>& out, const Cube<bool>& in)
   {
     IPosition inShape=in.shape();
-    uInt nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
+    unsigned int nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
     if(out.nelements()==0)
       out.resize(nxx,nyy,nzz);
-    Bool deleteIn,deleteOut;
-    const Bool* pin = in.getStorage(deleteIn);
-    Bool* pout = out.getStorage(deleteOut);
-    uInt i=0, zOffset=0;
-    for (uInt iz=0; iz<nzz; iz++, zOffset+=nxx) {
-      Int yOffset=zOffset;
-      for (uInt iy=0; iy<nyy; iy++, yOffset+=nxx*nzz) {
-	for (uInt ix=0; ix<nxx; ix++) pout[i++] = pin[ix+yOffset];
+    bool deleteIn,deleteOut;
+    const bool* pin = in.getStorage(deleteIn);
+    bool* pout = out.getStorage(deleteOut);
+    unsigned int i=0, zOffset=0;
+    for (unsigned int iz=0; iz<nzz; iz++, zOffset+=nxx) {
+      int yOffset=zOffset;
+      for (unsigned int iy=0; iy<nyy; iy++, yOffset+=nxx*nzz) {
+	for (unsigned int ix=0; ix<nxx; ix++) pout[i++] = pin[ix+yOffset];
       }
     }
     out.putStorage(pout,deleteOut);
@@ -2254,37 +2254,37 @@ using namespace casa::vi;
 
   }
 
-  void FTMachine::setSpwChanSelection(const Cube<Int>& spwchansels) {
+  void FTMachine::setSpwChanSelection(const Cube<int>& spwchansels) {
     spwChanSelFlag_p.resize();
     spwChanSelFlag_p=spwchansels;
   }
 
-  void FTMachine::setSpwFreqSelection(const Matrix<Double>& spwFreqs)
+  void FTMachine::setSpwFreqSelection(const Matrix<double>& spwFreqs)
   {
     spwFreqSel_p.assign(spwFreqs);
     SynthesisUtils::expandFreqSelection(spwFreqs,expandedSpwFreqSel_p, expandedSpwConjFreqSel_p);
   }
 
-  void FTMachine::setSpectralFlag(const vi::VisBuffer2& vb, Cube<Bool>& modflagcube){
+  void FTMachine::setSpectralFlag(const vi::VisBuffer2& vb, Cube<bool>& modflagcube){
 
       modflagcube.resize(vb.flagCube().shape());
       modflagcube=vb.flagCube();
       if(!isPseudoI_p){
-	ArrayIterator<Bool> from(modflagcube, IPosition(1, 0));
+	ArrayIterator<bool> from(modflagcube, IPosition(1, 0));
 	while(!from.pastEnd()){
 	  if(anyTrue(from.array()))
-	    from.array().set(True);
+	    from.array().set(true);
 	  from.next();
 	}
       }
-      uInt nchan = vb.nChannels();
-      uInt msid = vb.msId();
-      uInt selspw = vb.spectralWindows()[0];
-      Bool spwFlagIsSet=( (spwChanSelFlag_p.nelements() > 0) && (spwChanSelFlag_p.shape()(1) > selspw) &&
+      unsigned int nchan = vb.nChannels();
+      unsigned int msid = vb.msId();
+      unsigned int selspw = vb.spectralWindows()[0];
+      bool spwFlagIsSet=( (spwChanSelFlag_p.nelements() > 0) && (spwChanSelFlag_p.shape()(1) > selspw) &&
   			(spwChanSelFlag_p.shape()(0) > msid) &&
   			(spwChanSelFlag_p.shape()(2) >=nchan));
       //cerr << "spwFlagIsSet " << spwFlagIsSet << endl;
-      for (uInt i=0;i<nchan;i++) {
+      for (unsigned int i=0;i<nchan;i++) {
         //Flag those channels that  did not get selected...
         //respect the flags from vb  if selected  or
         //if spwChanSelFlag is wrong shape
@@ -2294,10 +2294,10 @@ using namespace casa::vi;
       }
     }
 
-  Matrix<Double> FTMachine::negateUV(const vi::VisBuffer2& vb){
-    Matrix<Double> uvw(vb.uvw().shape());
+  Matrix<double> FTMachine::negateUV(const vi::VisBuffer2& vb){
+    Matrix<double> uvw(vb.uvw().shape());
     for (rownr_t i=0;i< vb.nRows() ; ++i) {
-      for (Int idim=0;idim<2; ++idim) uvw(idim,i)=-vb.uvw()(idim, i);
+      for (int idim=0;idim<2; ++idim) uvw(idim,i)=-vb.uvw()(idim, i);
       uvw(2,i)=vb.uvw()(2,i);
     }
     return uvw;
@@ -2313,13 +2313,13 @@ using namespace casa::vi;
     sj_p.resize();
     sj_p=sj;
     cout << "FTM : Set Sky Jones of length " << sj_p.nelements() << " and types ";
-    for( uInt i=0;i<sj_p.nelements();i++) cout << sj_p[i]->type() << " ";
+    for( unsigned int i=0;i<sj_p.nelements();i++) cout << sj_p[i]->type() << " ";
     cout << endl;
   }
   // Convert complex correlation planes to float Stokes planes
   void FTMachine::correlationToStokes(ImageInterface<Complex>& compImage,
-				      ImageInterface<Float>& resImage,
-				      const Bool dopsf)
+				      ImageInterface<float>& resImage,
+				      const bool dopsf)
   {
     // Convert correlation image to IQUV format
     AlwaysAssert(compImage.shape()[0]==resImage.shape()[0], AipsError);
@@ -2338,7 +2338,7 @@ using namespace casa::vi;
   };
 
   // Convert float Stokes planes to complex correlation planes
-  void FTMachine::stokesToCorrelation(ImageInterface<Float>& modelImage,
+  void FTMachine::stokesToCorrelation(ImageInterface<float>& modelImage,
 				      ImageInterface<Complex>& compImage)
   {
     /*
@@ -2359,17 +2359,17 @@ using namespace casa::vi;
 
   //------------------------------------------------------------------------------------------------------------------
 
-  void FTMachine::normalizeImage(ImageInterface<Float>& skyImage,
-				 Matrix<Float>& sumOfWts,
-				 ImageInterface<Float>& sensitivityImage,
-				 Bool dopsf, Float pblimit, Int normtype)
+  void FTMachine::normalizeImage(ImageInterface<float>& skyImage,
+				 Matrix<float>& sumOfWts,
+				 ImageInterface<float>& sensitivityImage,
+				 bool dopsf, float pblimit, int normtype)
   {
 
     //Normalize the sky Image
-    Int nXX=(skyImage).shape()(0);
-    Int nYY=(skyImage).shape()(1);
-    Int npola= (skyImage).shape()(2);
-    Int nchana= (skyImage).shape()(3);
+    int nXX=(skyImage).shape()(0);
+    int nYY=(skyImage).shape()(1);
+    int npola= (skyImage).shape()(2);
+    int nchana= (skyImage).shape()(3);
 
       IPosition pcentre(4,nXX/2,nYY/2,0,0);
     // IPosition psource(4,nXX/2+22,nYY/2,0,0);
@@ -2397,26 +2397,26 @@ using namespace casa::vi;
     IPosition trc(4, nXX, nYY, npola, nchana);
     blc(0)=0; blc(1)=0; trc(0)=nXX-1; trc(1)=nYY-1;
     //max weights per plane
-    for (Int pol=0; pol < npola; ++pol){
-      for (Int chan=0; chan < nchana ; ++chan){
+    for (int pol=0; pol < npola; ++pol){
+      for (int chan=0; chan < nchana ; ++chan){
 
 	blc(2)=pol; trc(2)=pol;
 	blc(3)=chan; trc(3)=chan;
 	Slicer sl(blc, trc, Slicer::endIsLast);
-	SubImage<Float> subSkyImage(skyImage, sl, false);
-	SubImage<Float> subSensitivityImage(sensitivityImage, sl, false);
-	SubImage<Float> subOutput(skyImage, sl, true);
-	Float sumWt = sumOfWts(pol,chan);
+	SubImage<float> subSkyImage(skyImage, sl, false);
+	SubImage<float> subSensitivityImage(sensitivityImage, sl, false);
+	SubImage<float> subOutput(skyImage, sl, true);
+	float sumWt = sumOfWts(pol,chan);
 	if(sumWt > 0.0){
 	  switch(normtype)
 	    {
 	    case 0: // only sum Of Weights - FTM only (ForSB)
-	      subOutput.copyData( (LatticeExpr<Float>)
+	      subOutput.copyData( (LatticeExpr<float>)
 				  ((dopsf?1.0:-1.0)*subSkyImage/(sumWt)));
 	      break;
 
 	    case 1: // only sensitivityImage   Ic/avgPB  (ForSB)
-	      subOutput.copyData( (LatticeExpr<Float>)
+	      subOutput.copyData( (LatticeExpr<float>)
 				  (iif(subSensitivityImage > (pblimit),
 				       (subSkyImage/(subSensitivityImage)),
 				       (subSkyImage))));
@@ -2424,7 +2424,7 @@ using namespace casa::vi;
 	      break;
 
 	    case 2: // sum of Weights and sensitivityImage  IGridded/(SoW*avgPB) and PSF --> Id (ForSB)
-	      subOutput.copyData( (LatticeExpr<Float>)
+	      subOutput.copyData( (LatticeExpr<float>)
 				  (iif(subSensitivityImage > (pblimit),
 				       ((dopsf?1.0:-1.0)*subSkyImage/(subSensitivityImage*sumWt)),
 				       //((dopsf?1.0:-1.0)*subSkyImage))));
@@ -2432,11 +2432,11 @@ using namespace casa::vi;
 	      break;
 
   	    case 3: // MULTIPLY by the sensitivityImage  avgPB
-	      subOutput.copyData( (LatticeExpr<Float>) (subSkyImage * subSensitivityImage) );
+	      subOutput.copyData( (LatticeExpr<float>) (subSkyImage * subSensitivityImage) );
 	      break;
 
   	    case 4: // DIVIDE by sqrt of sensitivityImage
-	      subOutput.copyData( (LatticeExpr<Float>)
+	      subOutput.copyData( (LatticeExpr<float>)
 				  (iif((subSensitivityImage) > (pblimit),
 				       (subSkyImage/(sqrt(subSensitivityImage))),
 				       (subSkyImage))));
@@ -2444,7 +2444,7 @@ using namespace casa::vi;
 	      break;
 
   	    case 5: // MULTIPLY by sqrt of sensitivityImage
-	      subOutput.copyData( (LatticeExpr<Float>)
+	      subOutput.copyData( (LatticeExpr<float>)
 				  (iif((subSensitivityImage) > (pblimit),
 				       (subSkyImage * (sqrt(subSensitivityImage))),
 				       (subSkyImage))));
@@ -2453,8 +2453,8 @@ using namespace casa::vi;
 
 	    case 6: // divide by non normalized sensitivity image
 	      {
-		Float elpblimit=max( subSensitivityImage).getFloat() * pblimit;
-		subOutput.copyData( (LatticeExpr<Float>)
+		float elpblimit=max( subSensitivityImage).getFloat() * pblimit;
+		subOutput.copyData( (LatticeExpr<float>)
 				    (iif(subSensitivityImage > (elpblimit),
 					 ((dopsf?1.0:-1.0)*subSkyImage/(subSensitivityImage)),
 					 0.0)));
@@ -2490,7 +2490,7 @@ using namespace casa::vi;
   {
     AlwaysAssert(imstore->getNTaylorTerms(false)==1, AipsError);
 
-    Matrix<Float> tempWts;
+    Matrix<float> tempWts;
 
     if(!(imstore->forwardGrid()).get())
       throw(AipsError("FTMAchine::InitializeToVisNew error imagestore has no valid grid initialized"));
@@ -2510,7 +2510,7 @@ using namespace casa::vi;
     //------------------------------------------------------------------------------------
     // Image Mosaic only :  Multiply the input model with the Primary Beam
     if(sj_p.nelements() >0 ){
-      for (uInt k=0; k < sj_p.nelements(); ++k){
+      for (unsigned int k=0; k < sj_p.nelements(); ++k){
 	(sj_p(k))->apply(*(imstore->forwardGrid()), *(imstore->forwardGrid()), vb, 0, true);
       }
     }
@@ -2524,7 +2524,7 @@ using namespace casa::vi;
   // Vectorized finalizeToVis is not implemented because it does nothing and is never called.
 
   // Vectorized InitializeToSky
-  void FTMachine::initializeToSkyNew(const Bool dopsf,
+  void FTMachine::initializeToSkyNew(const bool dopsf,
 				     const VisBuffer2& vb,
 				     std::shared_ptr<SIImageStore> imstore)
 
@@ -2536,7 +2536,7 @@ using namespace casa::vi;
     if( dopsf ) { imstore->psf(); } else { imstore->residual(); }
 
     // Initialize the complex grid (i.e. tell FTMachine what array to use internally)
-    Matrix<Float> sumWeight;
+    Matrix<float> sumWeight;
     if(!(imstore->backwardGrid()).get())
       throw(AipsError("FTMAchine::InitializeToSkyNew error imagestore has no valid grid initialized"));
     initializeToSky(*(imstore->backwardGrid()) , sumWeight , vb);
@@ -2544,14 +2544,14 @@ using namespace casa::vi;
   };
 
   // Vectorized finalizeToSky
-  void FTMachine::finalizeToSkyNew(Bool dopsf,
+  void FTMachine::finalizeToSkyNew(bool dopsf,
 				   const VisBuffer2& vb,
 				   std::shared_ptr<SIImageStore> imstore  )
   {
     // Check vector lengths.
     AlwaysAssert( imstore->getNTaylorTerms(false)==1, AipsError);
 
-    Matrix<Float> sumWeights;
+    Matrix<float> sumWeights;
     finalizeToSky();
 
     //------------------------------------------------------------------------------------
@@ -2559,7 +2559,7 @@ using namespace casa::vi;
     if(sj_p.nelements() == 0 )
       {
         // cerr << "TYPEID " << typeid( *(imstore->psf())).name() << "     " << typeid(typeid( *(imstore->psf())).name()).name() << endl;
-        shared_ptr<ImageInterface<Float> > theim(dopsf ? imstore->psf() : imstore->residual());
+        shared_ptr<ImageInterface<float> > theim(dopsf ? imstore->psf() : imstore->residual());
         //static_cast<decltype(imstore->residual())>(theim)->lock();
         { LatticeLocker lock1 (*theim, FileLocker::Write);
           correlationToStokes( getImage(sumWeights, false) , *theim, dopsf);
@@ -2580,15 +2580,15 @@ using namespace casa::vi;
 
 	// Take sumWeights from corrToStokes here....
         LatticeLocker lock1 (*(imstore->sumwt()), FileLocker::Write);
-        Bool donesumwt=(max(imstore->sumwt()->get()) > 0.0);
+        bool donesumwt=(max(imstore->sumwt()->get()) > 0.0);
         if(!donesumwt){
-          Matrix<Float> sumWeightStokes( (imstore->sumwt())->shape()[2], (imstore->sumwt())->shape()[3]   );
+          Matrix<float> sumWeightStokes( (imstore->sumwt())->shape()[2], (imstore->sumwt())->shape()[3]   );
         CoordinateSystem incoord=image->coordinates();
         CoordinateSystem outcoord=imstore->sumwt()->coordinates();
         StokesImageUtil::ToStokesSumWt(sumWeightStokes, sumWeights, outcoord, incoord);
 
 
-        Array<Float> sumWtArr(IPosition(4,1,1,sumWeights.shape()[0], sumWeights.shape()[1]));
+        Array<float> sumWtArr(IPosition(4,1,1,sumWeights.shape()[0], sumWeights.shape()[1]));
 
         IPosition blc(4, 0, 0, 0, 0);
          IPosition trc(4, 0, 0, sumWeightStokes.shape()[0]-1, sumWeightStokes.shape()[1]-1);
@@ -2614,41 +2614,41 @@ using namespace casa::vi;
       // Multiply complex image grid by PB.
       if( !dopsf )
 	{
-	  for (uInt k=0; k < sj_p.nelements(); ++k){
+	  for (unsigned int k=0; k < sj_p.nelements(); ++k){
 	    (sj_p(k))->apply(*(imstore->backwardGrid()), *(imstore->backwardGrid()), vb, 0, true);
 	  }
 	}
 
       // Convert from correlation to Stokes onto a new temporary grid.
-      SubImage<Float>  targetImage( ( dopsf ? *(imstore->psf()) : *(imstore->residual()) ) , true);
-      TempImage<Float> temp( targetImage.shape(), targetImage.coordinates() );
+      SubImage<float>  targetImage( ( dopsf ? *(imstore->psf()) : *(imstore->residual()) ) , true);
+      TempImage<float> temp( targetImage.shape(), targetImage.coordinates() );
       correlationToStokes( *(imstore->backwardGrid()), temp, false);
 
       // Add the temporary Stokes image to the residual or PSF, whichever is being made.
-      LatticeExpr<Float> addToRes( targetImage + temp );
+      LatticeExpr<float> addToRes( targetImage + temp );
       targetImage.copyData(addToRes);
 
       // Now, do the same with the weight image and sumwt ( only on the first pass )
       if( dopsf )
 	{
-	  SubImage<Float>  weightImage(  *(imstore->weight()) , true);
-	  TempImage<Float> temp(weightImage.shape(), weightImage.coordinates());
+	  SubImage<float>  weightImage(  *(imstore->weight()) , true);
+	  TempImage<float> temp(weightImage.shape(), weightImage.coordinates());
 	  getWeightImage(temp, sumWeights);
 
-	  for (uInt k=0; k < sj_p.nelements(); ++k){
+	  for (unsigned int k=0; k < sj_p.nelements(); ++k){
 	    (sj_p(k))->applySquare(temp,temp, vb, -1);
 	  }
 
-	  LatticeExpr<Float> addToWgt( weightImage + temp );
+	  LatticeExpr<float> addToWgt( weightImage + temp );
 	  weightImage.copyData(addToWgt);
 
 	  AlwaysAssert( ( (imstore->sumwt())->shape()[2] == sumWeights.shape()[0] ) &&
 			((imstore->sumwt())->shape()[3] == sumWeights.shape()[1] ) , AipsError );
 
-	  SubImage<Float>  sumwtImage(  *(imstore->sumwt()) , true);
-	  TempImage<Float> temp2(sumwtImage.shape(), sumwtImage.coordinates());
+	  SubImage<float>  sumwtImage(  *(imstore->sumwt()) , true);
+	  TempImage<float> temp2(sumwtImage.shape(), sumwtImage.coordinates());
 	  temp2.put( sumWeights.reform(sumwtImage.shape()) );
-	  LatticeExpr<Float> addToWgt2( sumwtImage + temp2 );
+	  LatticeExpr<float> addToWgt2( sumwtImage + temp2 );
 	  sumwtImage.copyData(addToWgt2);
 
 	  //cout << "In finalizeGridCoreMos : sumwt : " << sumwtImage.get() << endl;
@@ -2671,7 +2671,7 @@ void FTMachine::finalizeToWeightImage(const VisBuffer2& vb,
     // Check vector lengths.
     AlwaysAssert( imstore->getNTaylorTerms(false)==1, AipsError);
 
-    Matrix<Float> sumWeights;
+    Matrix<float> sumWeights;
 
     //------------------------------------------------------------------------------------
     // Straightforward case. No extra primary beams. No image mosaic
@@ -2694,7 +2694,7 @@ void FTMachine::finalizeToWeightImage(const VisBuffer2& vb,
 	if(sumWeights.nelements() >0){
           // Take sumWeights from corrToStokes here....
           LatticeLocker lock1 (*(imstore->sumwt()), FileLocker::Write);
-          Matrix<Float> sumWeightStokes( (imstore->sumwt())->shape()[2], (imstore->sumwt())->shape()[3]   );
+          Matrix<float> sumWeightStokes( (imstore->sumwt())->shape()[2], (imstore->sumwt())->shape()[3]   );
           StokesImageUtil::ToStokesSumWt( sumWeightStokes, sumWeights );
 
           AlwaysAssert( ( (imstore->sumwt())->shape()[2] == sumWeightStokes.shape()[0] ) &&
@@ -2712,24 +2712,24 @@ void FTMachine::finalizeToWeightImage(const VisBuffer2& vb,
 
       // Now, do the same with the weight image and sumwt ( only on the first pass )
 	{
-	  SubImage<Float>  weightImage(  *(imstore->weight()) , true);
-	  TempImage<Float> temp(weightImage.shape(), weightImage.coordinates());
+	  SubImage<float>  weightImage(  *(imstore->weight()) , true);
+	  TempImage<float> temp(weightImage.shape(), weightImage.coordinates());
 	  getWeightImage(temp, sumWeights);
 
-	  for (uInt k=0; k < sj_p.nelements(); ++k){
+	  for (unsigned int k=0; k < sj_p.nelements(); ++k){
 	    (sj_p(k))->applySquare(temp,temp, vb, -1);
 	  }
 
-	  LatticeExpr<Float> addToWgt( weightImage + temp );
+	  LatticeExpr<float> addToWgt( weightImage + temp );
 	  weightImage.copyData(addToWgt);
 
 	  AlwaysAssert( ( (imstore->sumwt())->shape()[2] == sumWeights.shape()[0] ) &&
 			((imstore->sumwt())->shape()[3] == sumWeights.shape()[1] ) , AipsError );
 
-	  SubImage<Float>  sumwtImage(  *(imstore->sumwt()) , true);
-	  TempImage<Float> temp2(sumwtImage.shape(), sumwtImage.coordinates());
+	  SubImage<float>  sumwtImage(  *(imstore->sumwt()) , true);
+	  TempImage<float> temp2(sumwtImage.shape(), sumwtImage.coordinates());
 	  temp2.put( sumWeights.reform(sumwtImage.shape()) );
-	  LatticeExpr<Float> addToWgt2( sumwtImage + temp2 );
+	  LatticeExpr<float> addToWgt2( sumwtImage + temp2 );
 	  sumwtImage.copyData(addToWgt2);
 
 	  //cout << "In finalizeGridCoreMos : sumwt : " << sumwtImage.get() << endl;
@@ -2748,7 +2748,7 @@ void FTMachine::finalizeToWeightImage(const VisBuffer2& vb,
 
 
 /////-----------------------------------------------
-  Bool FTMachine::changedSkyJonesLogic(const vi::VisBuffer2& vb, Bool& firstRow, Bool& internalRow)
+  bool FTMachine::changedSkyJonesLogic(const vi::VisBuffer2& vb, bool& firstRow, bool& internalRow)
   {
     firstRow=false;
     internalRow=false;
@@ -2761,7 +2761,7 @@ void FTMachine::finalizeToWeightImage(const VisBuffer2& vb,
       return false;
     if(ej->changed(vb,0))
       firstRow=true;
-    Int row2temp=0;
+    int row2temp=0;
     if(ej->changedBuffer(vb,0,row2temp)) {
       internalRow=true;
     }
@@ -2780,14 +2780,14 @@ void FTMachine::finalizeToWeightImage(const VisBuffer2& vb,
     return std::shared_ptr<double>();
   }
 
-  void FTMachine::setCFCache(std::shared_ptr<CFCache>& /*cfc*/, const Bool /*loadCFC*/)
+  void FTMachine::setCFCache(std::shared_ptr<CFCache>& /*cfc*/, const bool /*loadCFC*/)
   {
     throw(AipsError("FTMachine::setCFCache() directly called!"));
   }
 
 
 
-void FTMachine::findGridSector(const Int& nxp, const Int& nyp, const Int& ixsub, const Int& iysub, const Int& minx, const Int& miny, const Int& icounter, Int& x0, Int& y0, Int&  nxsub, Int& nysub, const Bool linear){
+void FTMachine::findGridSector(const int& nxp, const int& nyp, const int& ixsub, const int& iysub, const int& minx, const int& miny, const int& icounter, int& x0, int& y0, int&  nxsub, int& nysub, const bool linear){
   /* Vector<Int> ord(36);
        ord(0)=14;
       ord(1)=15;
@@ -2818,21 +2818,21 @@ void FTMachine::findGridSector(const Int& nxp, const Int& nyp, const Int& ixsub,
 
 
       {
-	Int elrow=icounter/ixsub;
-	Int elcol=(icounter-elrow*ixsub);
+	int elrow=icounter/ixsub;
+	int elcol=(icounter-elrow*ixsub);
 	//cerr << "row "<< elrow << " col " << elcol << endl;
 	//nxsub=Int(floor(((ceil(fabs(float(2*elcol+1-ixsub)/2.0))-1.0)*5 +1)*nxp/36.0 + 0.5));
-	Float factor=0;
+	float factor=0;
 	if(ixsub > 1){
-	  for (Int k=0; k < ixsub/2; ++k)
-	    factor= linear ? factor+(k+1): factor+sqrt(Float(k+1));
+	  for (int k=0; k < ixsub/2; ++k)
+	    factor= linear ? factor+(k+1): factor+sqrt(float(k+1));
 	  //factor= linear ? factor+(k+1): factor+(k+1)*(k+1)*(k+1);
 	  factor *= 2.0;
 	  if(linear)
-	    nxsub=Int(floor((ceil(fabs(float(2*elcol+1-ixsub)/2.0))/factor)*nxp + 0.5));
+	    nxsub=int(floor((ceil(fabs(float(2*elcol+1-ixsub)/2.0))/factor)*nxp + 0.5));
 	  else
 	    //nxsub=Int(floor((ceil(fabs(float(2*elcol+1-ixsub)/2.0))*ceil(fabs(float(2*elcol+1-ixsub)/2.0))*ceil(fabs(float(2*elcol+1-ixsub)/2.0))/factor)*nxp + 0.5));
-	    nxsub=Int(floor((sqrt(ceil(fabs(float(2*elcol+1-ixsub)/2.0)))/factor)*nxp + 0.5));
+	    nxsub=int(floor((sqrt(ceil(fabs(float(2*elcol+1-ixsub)/2.0)))/factor)*nxp + 0.5));
 	}
 	else{
 	  nxsub=nxp;
@@ -2844,23 +2844,23 @@ void FTMachine::findGridSector(const Int& nxp, const Int& nyp, const Int& ixsub,
 	  //x0+=Int(floor(((ceil(fabs(float(2*elcol+1-ixsub)/2.0))-1.0)*5 +1)*nxp/36.0+0.5));
 
 	  if(linear)
-	    x0+=Int(floor((ceil(fabs(float(2*elcol+1-ixsub)/2.0))/factor)*nxp + 0.5));
+	    x0+=int(floor((ceil(fabs(float(2*elcol+1-ixsub)/2.0))/factor)*nxp + 0.5));
 	  else
 	    //x0+=Int(floor((ceil(fabs(float(2*elcol+1-ixsub)/2.0))*ceil(fabs(float(2*elcol+1-ixsub)/2.0))*ceil(fabs(float(2*elcol+1-ixsub)/2.0))/factor)*nxp + 0.5));
-	    x0+=Int(floor((sqrt(ceil(fabs(float(2*elcol+1-ixsub)/2.0)))/factor)*nxp + 0.5));
+	    x0+=int(floor((sqrt(ceil(fabs(float(2*elcol+1-ixsub)/2.0)))/factor)*nxp + 0.5));
 	  elcol-=1;
 	}
 	factor=0;
 	if(iysub >1){
-	  for (Int k=0; k < iysub/2; ++k)
+	  for (int k=0; k < iysub/2; ++k)
 	    //factor=linear ? factor+(k+1): factor+(k+1)*(k+1)*(k+1);
-	    factor= linear ? factor+(k+1): factor+sqrt(Float(k+1));
+	    factor= linear ? factor+(k+1): factor+sqrt(float(k+1));
 	  factor *= 2.0;
 	  //nysub=Int(floor(((ceil(fabs(float(2*elrow+1-iysub)/2.0))-1.0)*5 +1)*nyp/36.0+0.5));
 	  if(linear)
-	    nysub=Int(floor((ceil(fabs(float(2*elrow+1-iysub)/2.0))/factor)*nyp + 0.5));
+	    nysub=int(floor((ceil(fabs(float(2*elrow+1-iysub)/2.0))/factor)*nyp + 0.5));
 	  else
-	    nysub=Int(floor((sqrt(ceil(fabs(float(2*elrow+1-iysub)/2.0)))/factor)*nyp + 0.5));
+	    nysub=int(floor((sqrt(ceil(fabs(float(2*elrow+1-iysub)/2.0)))/factor)*nyp + 0.5));
 	}
 	else{
 	  nysub=nyp;
@@ -2872,9 +2872,9 @@ void FTMachine::findGridSector(const Int& nxp, const Int& nyp, const Int& ixsub,
 	while(elrow >=0){
 	  //y0+=Int(floor(((ceil(fabs(float(2*elrow+1-iysub)/2.0))-1.0)*5 +1)*nyp/36.0+0.5));
 	  if(linear)
-	    y0+=Int(floor((ceil(fabs(float(2*elrow+1-iysub)/2.0))/factor)*nyp + 0.5));
+	    y0+=int(floor((ceil(fabs(float(2*elrow+1-iysub)/2.0))/factor)*nyp + 0.5));
 	  else
-	    y0+=Int(floor((sqrt(ceil(fabs(float(2*elrow+1-iysub)/2.0)))/factor)*nyp + 0.5));
+	    y0+=int(floor((sqrt(ceil(fabs(float(2*elrow+1-iysub)/2.0)))/factor)*nyp + 0.5));
 	    //y0+=Int(floor((ceil(fabs(float(2*elrow+1-iysub)/2.0))*ceil(fabs(float(2*elrow+1-iysub)/2.0))*ceil(fabs(float(2*elrow+1-iysub)/2.0))/factor)*nyp + 0.5));
 	  elrow-=1;
 	}
@@ -2893,12 +2893,12 @@ void FTMachine::findGridSector(const Int& nxp, const Int& nyp, const Int& ixsub,
 
 }
 
-  void FTMachine::tweakGridSector(const Int& nx, const Int& ny, const Int& ixsub, const Int& iysub){
+  void FTMachine::tweakGridSector(const int& nx, const int& ny, const int& ixsub, const int& iysub){
     //if(doneThreadPartition_p)
     //  return;
-    Vector<Int> x0, y0, nxsub, nysub;
-    Vector<Float> xcut(nx/2);
-    Vector<Float> ycut(ny/2);
+    Vector<int> x0, y0, nxsub, nysub;
+    Vector<float> xcut(nx/2);
+    Vector<float> ycut(ny/2);
     if(griddedData2.nelements() >0 ){
       //cerr << "shapes " << xcut.shape() << "   gd " << amplitude(griddedData2(IPosition(4, 0, ny/2-1, 0, 0), IPosition(4, nx/2-1, ny/2-1, 0,0))).shape() << endl;
       convertArray(xcut, amplitude(griddedData2(IPosition(4, 0, ny/2-1, 0, 0), IPosition(4, nx/2-1, ny/2-1, 0,0))).reform(xcut.shape()));
@@ -2909,11 +2909,11 @@ void FTMachine::findGridSector(const Int& nxp, const Int& nyp, const Int& ixsub,
       ycut=amplitude(griddedData(IPosition(4, nx/2-1, 0, 0, 0), IPosition(4, nx/2-1, ny/2-1, 0,0)));
     }
     //cerr << griddedData2.shape() << "   " << griddedData.shape() << endl;
-    Vector<Float> cumSumX(nx/2, 0);
+    Vector<float> cumSumX(nx/2, 0);
     //Vector<Float> cumSumX2(nx/2,0);
     cumSumX(0)=xcut(0);
     //cumSumX2(0)=cumSumX(0)*cumSumX(0);
-    Float sumX=sum(xcut);
+    float sumX=sum(xcut);
     if(sumX==0.0)
       return;
     //cerr << "sumX " << sumX << endl;
@@ -2923,11 +2923,11 @@ void FTMachine::findGridSector(const Int& nxp, const Int& nyp, const Int& ixsub,
     nxsub.resize(ixsub);
     nxsub=0;
     x0(0)=0;
-    Int counter=1;
-    for (Int k=1; k < nx/2; ++k){
+    int counter=1;
+    for (int k=1; k < nx/2; ++k){
       cumSumX(k)=cumSumX(k-1)+xcut(k);
       //cumSumX2(k)=cumSumX(k)*cumSumX(k);
-      Float nextEdge=sumX/(Float(ixsub/2)*Float(ixsub/2))*Float(counter)*Float(counter);
+      float nextEdge=sumX/(float(ixsub/2)*float(ixsub/2))*float(counter)*float(counter);
       if(cumSumX(k-1) < nextEdge && cumSumX(k) >= nextEdge){
 	x0(counter)=k;
 	//cerr << counter << "    "   << k << " diff " << x0(counter)-x0(counter-1) << endl;
@@ -2938,17 +2938,17 @@ void FTMachine::findGridSector(const Int& nxp, const Int& nyp, const Int& ixsub,
 
     x0(ixsub/2)=nx/2-1;
     nxsub(ixsub/2)=nxsub(ixsub/2-1)=nx/2-1-x0(ixsub/2-1);
-    for(Int k=ixsub/2+1; k < ixsub; ++k){
+    for(int k=ixsub/2+1; k < ixsub; ++k){
       x0(k)=x0(k-1)+ nxsub(ixsub-k);
       nxsub(k)=nxsub(ixsub-k-1);
     }
     nxsub(ixsub-1)+=1;
 
-    Vector<Float> cumSumY(ny/2, 0);
+    Vector<float> cumSumY(ny/2, 0);
     //Vector<Float> cumSumY2(ny/2,0);
     cumSumY(0)=ycut(0);
     //cumSumY2(0)=cumSumY(0)*cumSumY(0);
-    Float sumY=sum(ycut);
+    float sumY=sum(ycut);
     if(sumY==0.0)
       return;
     //sumY *=sumY;
@@ -2958,10 +2958,10 @@ void FTMachine::findGridSector(const Int& nxp, const Int& nyp, const Int& ixsub,
     nysub=0;
     y0(0)=0;
     counter=1;
-    for (Int k=1; k < ny/2; ++k){
+    for (int k=1; k < ny/2; ++k){
       cumSumY(k)=cumSumY(k-1)+ycut(k);
       //cumSumY2(k)=cumSumY(k)*cumSumY(k);
-      Float nextEdge=sumY/(Float(iysub/2)*Float(iysub/2))*Float(counter)*Float(counter);
+      float nextEdge=sumY/(float(iysub/2)*float(iysub/2))*float(counter)*float(counter);
       if(cumSumY(k-1) < nextEdge && cumSumY(k) >= nextEdge){
 	y0(counter)=k;
 	nysub(counter-1)=y0(counter)-y0(counter-1);
@@ -2971,7 +2971,7 @@ void FTMachine::findGridSector(const Int& nxp, const Int& nyp, const Int& ixsub,
 
     y0(ixsub/2)=ny/2-1;
     nysub(iysub/2)=nysub(iysub/2-1)=ny/2-1-y0(iysub/2-1);
-    for(Int k=iysub/2+1; k < iysub; ++k){
+    for(int k=iysub/2+1; k < iysub; ++k){
       y0(k)=y0(k-1)+ nysub(iysub-k);
       nysub(k)=nysub(iysub-k-1);
     }
@@ -2987,8 +2987,8 @@ void FTMachine::findGridSector(const Int& nxp, const Int& nyp, const Int& ixsub,
     ysect_p.resize(ixsub*iysub);
     nxsect_p.resize(ixsub*iysub);
     nysect_p.resize(ixsub*iysub);
-    for (Int iy=0; iy < iysub; ++iy){
-      for (Int ix=0; ix< ixsub; ++ix){
+    for (int iy=0; iy < iysub; ++iy){
+      for (int ix=0; ix< ixsub; ++ix){
 
 	xsect_p(iy*ixsub+ix)=x0[ix];
 	ysect_p(iy*ixsub+ix)=y0[iy];

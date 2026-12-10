@@ -42,9 +42,9 @@ StatWT::StatWT(const ROVisibilityIterator& vi,
                const MS::PredefinedColumns datacol,
                const String& fitspw,
                const String& outspw,
-               const Bool dorms,
-               const uInt minsamp,
-               const vector<uInt> selcorrs) :
+               const bool dorms,
+               const unsigned int minsamp,
+               const vector<unsigned int> selcorrs) :
   GroupWorker(vi),
   datacol_p(datacol),
   fitspw_p(fitspw),
@@ -108,12 +108,12 @@ StatWT::StatWT(const ROVisibilityIterator& vi,
 
   MSSelection mssel;
   mssel.setSpwExpr(outspw);
-  Matrix<Int> chansel = mssel.getChanList(&(invi_p.ms()), 1);
-  Vector<Int> spws(chansel.column(0));
-  uInt nselspws = spws.nelements();
+  Matrix<int> chansel = mssel.getChanList(&(invi_p.ms()), 1);
+  Vector<int> spws(chansel.column(0));
+  unsigned int nselspws = spws.nelements();
   selcorrs_p = selcorrs;
 
-  for(uInt i = 0; i < nselspws; ++i)
+  for(unsigned int i = 0; i < nselspws; ++i)
     outspws_p.insert(spws[i]);
 }
 
@@ -129,17 +129,17 @@ StatWT::~StatWT()
 //   return *this;
 // }
 
-Bool StatWT::process(VisBuffGroup& vbg)
+bool StatWT::process(VisBuffGroup& vbg)
 {
   LogIO os(LogOrigin("StatWT", "process()"));
-  Bool worked = true;
-  uInt nvbs = vbg.nBuf();
-  Int maxAnt = 0;
-  Int maxNCorr = 0;
-  Int maxSpw = 0;   // VisBuffGroupAcc is 1 of those things that uses SpW when
+  bool worked = true;
+  unsigned int nvbs = vbg.nBuf();
+  int maxAnt = 0;
+  int maxNCorr = 0;
+  int maxSpw = 0;   // VisBuffGroupAcc is 1 of those things that uses SpW when
                     // it should use DDID.
   
-  for(uInt bufnum = 0; bufnum < nvbs; ++bufnum){
+  for(unsigned int bufnum = 0; bufnum < nvbs; ++bufnum){
     if(vbg(bufnum).numberAnt() > maxAnt)        // Record maxAnt even for buffers
       maxAnt = vbg(bufnum).numberAnt();         // that won't be used in the fit.
     if(vbg(bufnum).nCorr() > maxNCorr)
@@ -152,7 +152,7 @@ Bool StatWT::process(VisBuffGroup& vbg)
       return false;
     }
 
-    Int spw = vbg(bufnum).spectralWindow();
+    int spw = vbg(bufnum).spectralWindow();
     if(fitmask_p.count(spw) > 0){               // This requires fitspw to
                                                 // follow the '' = nothing,
                                                 // '*' = everything convention.
@@ -161,17 +161,17 @@ Bool StatWT::process(VisBuffGroup& vbg)
     }
   }
 
-  Cube<Bool> chanmaskedflags;
+  Cube<bool> chanmaskedflags;
 
   // Map from hashFunction(ant1, ant2) to running number of visibilities[corr]
-  std::map<uInt, Vector<uInt> > ns;
+  std::map<unsigned int, Vector<unsigned int> > ns;
 
   // Map from hashFunction(ant1, ant2) to running mean[corr]
-  std::map<uInt, Vector<Complex> > means;
+  std::map<unsigned int, Vector<Complex> > means;
 
   // Map from hashFunction(ant1, ant2) to variance[corr], initially stored as
   // running sums of squared differences.
-  std::map<uInt, Vector<Double> > variances;
+  std::map<unsigned int, Vector<double> > variances;
 
   // The accumulation of sums for the variances could be parallelized.
   // See Chan, Tony F.; Golub, Gene H.; LeVeque, Randall J. (1979), "Updating
@@ -179,8 +179,8 @@ Bool StatWT::process(VisBuffGroup& vbg)
   // Technical Report STAN-CS-79-773, Department of Computer Science, Stanford
   // University.
 
-  for(uInt bufnum = 0; bufnum < nvbs; ++bufnum){
-    Int spw = vbg(bufnum).spectralWindow();
+  for(unsigned int bufnum = 0; bufnum < nvbs; ++bufnum){
+    int spw = vbg(bufnum).spectralWindow();
 
     if(fitmask_p.count(spw) > 0){
       VisBuffGroup::applyChanMask(chanmaskedflags, fitmask_p[spw], vbg(bufnum));
@@ -190,9 +190,9 @@ Bool StatWT::process(VisBuffGroup& vbg)
         return false;
     }
   }
-  for(std::map<uInt, Vector<Double> >::iterator it = variances.begin();
+  for(std::map<unsigned int, Vector<double> >::iterator it = variances.begin();
       it != variances.end(); ++it)
-    for(Int corr = 0; corr < maxNCorr; ++corr)
+    for(int corr = 0; corr < maxNCorr; ++corr)
       it->second[corr] /= (2.*ns[it->first][corr] - 1);
 
   // TODO
@@ -209,8 +209,8 @@ Bool StatWT::process(VisBuffGroup& vbg)
   // }
 
   //uInt oldrowsdone = rowsdone_p;
-  for(uInt bufnum = 0; bufnum < nvbs; ++bufnum){
-    uInt spw = vbg(bufnum).spectralWindow();
+  for(unsigned int bufnum = 0; bufnum < nvbs; ++bufnum){
+    unsigned int spw = vbg(bufnum).spectralWindow();
 
     rowsdone_p += vbg(bufnum).nRow();
     if(outspws_p.find(spw) != outspws_p.end()){
@@ -234,41 +234,41 @@ Bool StatWT::process(VisBuffGroup& vbg)
   return worked;
 }
 
-Bool StatWT::update_variances(std::map<uInt, Vector<uInt> >& ns,
-                              std::map<uInt, Vector<Complex> >& means,
-                              std::map<uInt, Vector<Double> >& variances,
+bool StatWT::update_variances(std::map<unsigned int, Vector<unsigned int> >& ns,
+                              std::map<unsigned int, Vector<Complex> >& means,
+                              std::map<unsigned int, Vector<double> >& variances,
                               const VisBuffer& vb,
-                              const Cube<Bool>& chanmaskedflags, const uInt maxAnt)
+                              const Cube<bool>& chanmaskedflags, const unsigned int maxAnt)
 {
   Cube<Complex> data(vb.dataCube(datacol_p));
 
   if(data.shape() != chanmaskedflags.shape())
     return false;
 
-  Bool retval = true;
-  uInt nCorr = data.shape()[0];
-  uInt nChan = data.shape()[1];
+  bool retval = true;
+  unsigned int nCorr = data.shape()[0];
+  unsigned int nChan = data.shape()[1];
   rownr_t nRows = data.shape()[2];
-  Vector<uInt> unflagged(nChan);
-  Vector<Int> a1(vb.antenna1());
-  Vector<Int> a2(vb.antenna2());
+  Vector<unsigned int> unflagged(nChan);
+  Vector<int> a1(vb.antenna1());
+  Vector<int> a2(vb.antenna2());
 
   for(rownr_t r = 0; r < nRows; ++r){
     if(!vb.flagRow()[r]){
-      uInt hr = hashFunction(a1[r], a2[r], maxAnt);
+      unsigned int hr = hashFunction(a1[r], a2[r], maxAnt);
       // setup defaults, clear on all-flagged not needed as variances == 0 is
       // skipped in apply_variances
       if(!ns.count(hr)){
-        ns[hr] = Vector<uInt>(nCorr, 0);
+        ns[hr] = Vector<unsigned int>(nCorr, 0);
         means[hr] = Vector<Complex>(nCorr, 0);
-        variances[hr] = Vector<Double>(nCorr, 0);
+        variances[hr] = Vector<double>(nCorr, 0);
       }
-      Vector<uInt> & vns = ns[hr];
+      Vector<unsigned int> & vns = ns[hr];
       Vector<Complex> & vmeans = means[hr];
-      Vector<Double> & vvariances = variances[hr];
+      Vector<double> & vvariances = variances[hr];
 
-      for(uInt corr = 0; corr < nCorr; ++corr){
-        for(uInt ch = 0; ch < nChan; ++ch){
+      for(unsigned int corr = 0; corr < nCorr; ++corr){
+        for(unsigned int ch = 0; ch < nChan; ++ch){
           if(!chanmaskedflags(corr, ch, r) && !vb.flagCube()(corr,ch,r)){
             Complex vis, vmoldmean, vmmean;
             ++vns[corr];
@@ -278,7 +278,7 @@ Bool StatWT::update_variances(std::map<uInt, Vector<uInt> >& ns,
             if(!dorms_p)  // It's not that Complex / Int isn't defined, it's
                           // that it is, along with Complex / Double, creating
                           // an ambiguity.
-              vmeans[corr] += vmoldmean / static_cast<Double>(vns[corr]);
+              vmeans[corr] += vmoldmean / static_cast<double>(vns[corr]);
 
             // This term is guaranteed to have its parts be nonnegative.
             vmmean = vis - vmeans[corr];
@@ -292,30 +292,30 @@ Bool StatWT::update_variances(std::map<uInt, Vector<uInt> >& ns,
   return retval;
 }
 
-Bool StatWT::apply_variances(VisBuffer& vb,
-                             std::map<uInt, Vector<uInt> >& ns,
-                             std::map<uInt, Vector<Double> >& variances,
-                             const uInt maxAnt)
+bool StatWT::apply_variances(VisBuffer& vb,
+                             std::map<unsigned int, Vector<unsigned int> >& ns,
+                             std::map<unsigned int, Vector<double> >& variances,
+                             const unsigned int maxAnt)
 {
-  Bool retval = true;
+  bool retval = true;
   IPosition shp(vb.flagCube().shape());
-  uInt nCorr = shp[0];
-  uInt nChan = shp[1];
+  unsigned int nCorr = shp[0];
+  unsigned int nChan = shp[1];
   rownr_t nRows = shp[2];
-  Vector<Int> a1(vb.antenna1());
-  Vector<Int> a2(vb.antenna2());
+  Vector<int> a1(vb.antenna1());
+  Vector<int> a2(vb.antenna2());
 
   for(rownr_t r = 0; r < nRows; ++r){
-    uInt hr = hashFunction(a1[r], a2[r], maxAnt);
-    Bool unflagged = false;
-    Bool havevar = ns.count(hr) > 0;
+    unsigned int hr = hashFunction(a1[r], a2[r], maxAnt);
+    bool unflagged = false;
+    bool havevar = ns.count(hr) > 0;
 
-    for(uInt corr = 0; corr < nCorr; ++corr){
+    for(unsigned int corr = 0; corr < nCorr; ++corr){
 	if(havevar &&
 	   (ns[hr][corr] >= minsamp_p) &&
 	   (0.0 < variances[hr][corr])){ // For some reason emacs likes 0 < v,
 					 // but not v > 0.
-	  Double var = variances[hr][corr];
+	  double var = variances[hr][corr];
 
 	  unflagged = true;
 	  vb.sigmaMat()(corr, r) = sqrt(var);
@@ -324,7 +324,7 @@ Bool StatWT::apply_variances(VisBuffer& vb,
 	else{
 	  vb.sigmaMat()(corr, r) = -1.0;
 	  vb.weightMat()(corr, r) = 0.0;
-	  for(uInt ch = 0; ch < nChan; ++ch){
+	  for(unsigned int ch = 0; ch < nChan; ++ch){
 	    vb.flagCube()(corr, ch, r) = true;
 	  }
 	}

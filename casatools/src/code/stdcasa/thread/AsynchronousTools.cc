@@ -80,7 +80,7 @@ private:
 };
 
 struct timespec
-convertMsDeltaToTimespec (Int milliseconds)
+convertMsDeltaToTimespec (int milliseconds)
 {
     // Get the time with a possible accuracy to microseconds and
     // then convert it into the timeout's data structure used by
@@ -512,7 +512,7 @@ Mutex::lock (Int milliseconds)
 }
 */
 
-Bool
+bool
 Mutex::trylock ()
 {
     bool gotLock = impl_p->mutex_p.try_lock ();
@@ -597,7 +597,7 @@ Semaphore::~Semaphore ()
     delete impl_p;
 }
 
-Int
+int
 Semaphore::getValue ()
 {
     int value;
@@ -614,7 +614,7 @@ Semaphore::post ()
     ThrowIfError (code == 0 ? 0 : errno, "Semaphore::post");
 }
 
-Bool
+bool
 Semaphore::trywait ()
 {
     int code = sem_trywait (impl_p->semaphore_p);
@@ -646,7 +646,7 @@ Semaphore::wait ()
     ThrowIfError (code == 0 ? 0 : errorCode, "Semaphore::wait");
 }
 
-Bool
+bool
 Semaphore::wait (int milliseconds)
 {
     Assert (milliseconds >= 0); // it's weird if it's negative
@@ -663,7 +663,7 @@ Semaphore::wait (int milliseconds)
     } while (code != 0 && errorCode == EINTR);
 
 
-    Bool gotSemaphore = true;
+    bool gotSemaphore = true;
 
     if (code == 0){
         gotSemaphore = true;

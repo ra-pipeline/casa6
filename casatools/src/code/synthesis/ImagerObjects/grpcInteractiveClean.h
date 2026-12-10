@@ -160,7 +160,7 @@ namespace casa {
         void pushDetails( );
         void updateCycleThreshold( grpcInteractiveCleanState & );
         void resetMinorCycleInitInfo( grpcInteractiveCleanState & );
-        void mergeMinorCycleSummary( const casacore::Array<casacore::Double>&, grpcInteractiveCleanState &, casacore::Int immod );
+        void mergeMinorCycleSummary( const casacore::Array<double>&, grpcInteractiveCleanState &, int immod );
 
         /**********
         casacore::Int interactivemask(const casacore::String& image, const casacore::String& mask, 
@@ -179,8 +179,8 @@ namespace casa {
         void resetMinorCycleInitInfo( );
         void addSummaryMajor( );
 
-        void mergeCycleInitializationRecord( casacore::Record &initRecord, casacore::Int immod );
-        void mergeCycleExecutionRecord( casacore::Record&, casacore::Int immod );
+        void mergeCycleInitializationRecord( casacore::Record &initRecord, int immod );
+        void mergeCycleExecutionRecord( casacore::Record&, int immod );
 
         void changeStopFlag( bool stopEnabled );
 

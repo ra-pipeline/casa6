@@ -89,9 +89,9 @@ BaseInterface::BaseInterface(Record &/*descParams*/)
 }
 BaseInterface::~BaseInterface(){}
 
-Int BaseInterface::inputs(Record &params)
+int BaseInterface::inputs(Record &params)
 {
-   Int rstat(0);
+   int rstat(0);
    while(!done){
       char *line = readline("casactl: ");
       if(line){
@@ -135,9 +135,9 @@ void BaseInterface::parse_it(Record &/*params*/, const char *line){
    }
 }
 
-Bool BaseInterface::go(const Record &/*params*/)
+bool BaseInterface::go(const Record &/*params*/)
 {
-   Bool rstat(true);
+   bool rstat(true);
    return rstat;
 }
 

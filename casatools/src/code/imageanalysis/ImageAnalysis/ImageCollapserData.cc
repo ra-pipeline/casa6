@@ -6,55 +6,55 @@
 using namespace casacore;
 namespace casa {
 
-std::shared_ptr<std::map<uInt, String>> ImageCollapserData::_funcNameMap = nullptr;
-std::shared_ptr<std::map<uInt, String>> ImageCollapserData::_minMatchMap = nullptr;
+std::shared_ptr<std::map<unsigned int, String>> ImageCollapserData::_funcNameMap = nullptr;
+std::shared_ptr<std::map<unsigned int, String>> ImageCollapserData::_minMatchMap = nullptr;
 std::shared_ptr<std::set<ImageCollapserData::AggregateType>>
 ImageCollapserData::_degenAxesSupported = nullptr;
 
-std::shared_ptr<const std::map<uInt, String>> ImageCollapserData::funcNameMap() {
+std::shared_ptr<const std::map<unsigned int, String>> ImageCollapserData::funcNameMap() {
 	if (! _funcNameMap) {
-		std::map<uInt, String> ref;
-		ref[(uInt)FLUX] = "flux";
-		ref[(uInt)MADM] = "madm";
-		ref[(uInt)MAX] = "max";
-		ref[(uInt)MEAN] = "mean";
-		ref[(uInt)MEDIAN] = "median";
-		ref[(uInt)MIN] = "min";
-		ref[(uInt)NPTS] = "npts";
-		ref[(uInt)RMS] = "rms";
-		ref[(uInt)SQRTSUM] = "sqrtsum";
-		ref[(uInt)SQRTSUM_NPIX_BEAM] = "sqrtsum_npix_beam";
-		ref[(uInt)SQRTSUM_NPIX] = "sqrtsum_npix";
-		ref[(uInt)STDDEV] = "stddev";
-		ref[(uInt)SUM] = "sum";
-		ref[(uInt)VARIANCE] = "variance";
-		ref[(uInt)XMADM] = "xmadm";
-		ref[(uInt)ZERO] = "zero";
-		_funcNameMap.reset(new std::map<uInt, String>(ref));
+		std::map<unsigned int, String> ref;
+		ref[(unsigned int)FLUX] = "flux";
+		ref[(unsigned int)MADM] = "madm";
+		ref[(unsigned int)MAX] = "max";
+		ref[(unsigned int)MEAN] = "mean";
+		ref[(unsigned int)MEDIAN] = "median";
+		ref[(unsigned int)MIN] = "min";
+		ref[(unsigned int)NPTS] = "npts";
+		ref[(unsigned int)RMS] = "rms";
+		ref[(unsigned int)SQRTSUM] = "sqrtsum";
+		ref[(unsigned int)SQRTSUM_NPIX_BEAM] = "sqrtsum_npix_beam";
+		ref[(unsigned int)SQRTSUM_NPIX] = "sqrtsum_npix";
+		ref[(unsigned int)STDDEV] = "stddev";
+		ref[(unsigned int)SUM] = "sum";
+		ref[(unsigned int)VARIANCE] = "variance";
+		ref[(unsigned int)XMADM] = "xmadm";
+		ref[(unsigned int)ZERO] = "zero";
+		_funcNameMap.reset(new std::map<unsigned int, String>(ref));
 	}
 	return _funcNameMap;
 }
 
-std::shared_ptr<const std::map<uInt, String>> ImageCollapserData::minMatchMap() {
+std::shared_ptr<const std::map<unsigned int, String>> ImageCollapserData::minMatchMap() {
 	if (! _minMatchMap) {
-		std::map<uInt, String> ref;
-		ref[(uInt)FLUX] = "f";
-		ref[(uInt)MADM] = "mad";
-		ref[(uInt)MAX] = "max";
-		ref[(uInt)MEAN] = "mea";
-		ref[(uInt)MEDIAN] = "med";
-		ref[(uInt)MIN] = "mi";
-		ref[(uInt)NPTS] = "n";
-		ref[(uInt)RMS] = "r";
-		ref[(uInt)SQRTSUM] = "sqrtsum";
-		ref[(uInt)SQRTSUM_NPIX_BEAM] = "sqrtsum_npix_beam";
-		ref[(uInt)SQRTSUM_NPIX] = "sqrtsum_npix";
-		ref[(uInt)STDDEV] = "st";
-		ref[(uInt)SUM] = "su";
-		ref[(uInt)VARIANCE] = "v";
-		ref[(uInt)XMADM] = "x";
-		ref[(uInt)ZERO] = "z";
-		_minMatchMap.reset(new std:: map<uInt, String>(ref));
+		std::map<unsigned int, String> ref;
+		ref[(unsigned int)FLUX] = "f";
+		ref[(unsigned int)MADM] = "mad";
+		ref[(unsigned int)MAX] = "max";
+		ref[(unsigned int)MEAN] = "mea";
+		ref[(unsigned int)MEDIAN] = "med";
+		ref[(unsigned int)MIN] = "mi";
+		ref[(unsigned int)NPTS] = "n";
+		ref[(unsigned int)RMS] = "r";
+		ref[(unsigned int)SQRTSUM] = "sqrtsum";
+		ref[(unsigned int)SQRTSUM_NPIX_BEAM] = "sqrtsum_npix_beam";
+		ref[(unsigned int)SQRTSUM_NPIX] = "sqrtsum_npix";
+		ref[(unsigned int)STDDEV] = "st";
+		ref[(unsigned int)SUM] = "su";
+		ref[(unsigned int)VARIANCE] = "v";
+		ref[(unsigned int)XMADM] = "x";
+		ref[(unsigned int)ZERO] = "z";
+		_minMatchMap.reset(new std:: map<unsigned int, String>(ref));
 	}
 	return _minMatchMap;
 }

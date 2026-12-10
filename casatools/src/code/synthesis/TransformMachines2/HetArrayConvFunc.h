@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <memory>
 //# HetArrayConvFunc.h: Definition for HetArrayConvFunc
 //# Copyright (C) 2008
@@ -70,7 +71,7 @@ namespace casa {
 		     typeToUse, const casacore::String vpTable="");
     //Constructor from record
     //if for prediction only no need to recover fluxscale
-    HetArrayConvFunc(const casacore::RecordInterface& rec, casacore::Bool calcFluxscale);
+    HetArrayConvFunc(const casacore::RecordInterface& rec, bool calcFluxscale);
     virtual ~HetArrayConvFunc();
 
     //Returns the convfunctions in the Arrays...the rowMap maps the vb.row 
@@ -78,79 +79,79 @@ namespace casa {
 
     virtual void findConvFunction(const casacore::ImageInterface<casacore::Complex>& iimage, 
 				  const vi::VisBuffer2& vb,
-				    const casacore::Int& convSampling,
-				  const casacore::Vector<casacore::Double>& visFreq,
+				    const int& convSampling,
+				  const casacore::Vector<double>& visFreq,
 				    casacore::Array<casacore::Complex>& convFunc,
 				    casacore::Array<casacore::Complex>& weightConvFunc,
-				    casacore::Vector<casacore::Int>& convsize,
-				    casacore::Vector<casacore::Int>& convSupport,
-				    casacore::Vector<casacore::Int>& polMap, casacore::Vector<casacore::Int>& chanMap, casacore::Vector<casacore::Int>& rowMap,
-				  const casacore::Bool getConjConvFuncs=false,
-				  const casacore::MVDirection& extraShift=casacore::MVDirection(0.0), const casacore::Bool useExtraShift=casacore::False
+				    casacore::Vector<int>& convsize,
+				    casacore::Vector<int>& convSupport,
+				    casacore::Vector<int>& polMap, casacore::Vector<int>& chanMap, casacore::Vector<int>& rowMap,
+				  const bool getConjConvFuncs=false,
+				  const casacore::MVDirection& extraShift=casacore::MVDirection(0.0), const bool useExtraShift=false
  								);
 
-    virtual casacore::ImageInterface<casacore::Float>&  getFluxScaleImage();
+    virtual casacore::ImageInterface<float>&  getFluxScaleImage();
     // slice flux scale images 
-    virtual void sliceFluxScale(const casacore::Int npol);
+    virtual void sliceFluxScale(const int npol);
     //Serialization
-   virtual casacore::Bool toRecord(casacore::RecordInterface& rec);
-   virtual casacore::Bool fromRecord(casacore::String& err, const casacore::RecordInterface& rec, casacore::Bool calcFluxscale=false);
+   virtual bool toRecord(casacore::RecordInterface& rec);
+   virtual bool fromRecord(casacore::String& err, const casacore::RecordInterface& rec, bool calcFluxscale=false);
    virtual void reset();
    virtual casacore::String name() {return casacore::String("HetArrayConvFunc");}
     //----------------------------------------------
     //Spply phase gradient to convfuncs 5 dim convfuncs expected X,Y, pol, chan, row
     virtual void rephaseConvFunc(const casacore::ImageInterface<casacore::Complex>& iimage, 
-                                 const vi::VisBuffer2& vb,const casacore::Int& convSampling, casacore::Array<casacore::Complex>& convFunc, 
-                                 casacore::Array<casacore::Complex>& weightConvFunc,const std::vector<casacore::Int>& pmap, const std::vector<casacore::Int>& cmap, const std::vector<casacore::Int>& rmap, const casacore::MVDirection& extraShift, const casacore::Bool useExtraShift);
+                                 const vi::VisBuffer2& vb,const int& convSampling, casacore::Array<casacore::Complex>& convFunc, 
+                                 casacore::Array<casacore::Complex>& weightConvFunc,const std::vector<int>& pmap, const std::vector<int>& cmap, const std::vector<int>& rmap, const casacore::MVDirection& extraShift, const bool useExtraShift);
 
     private:
-   void applyGradientToYLine(const casacore::Int iy, casacore::Complex*& convFunctions, 
-			     casacore::Complex*& convWeights, const casacore::Double pixXdir, const casacore::Double pixYdir, 
-			     casacore::Int convSize, const casacore::Int ndishpair, const casacore::Int nchan, const casacore::Int nPol);
+   void applyGradientToYLine(const int iy, casacore::Complex*& convFunctions, 
+			     casacore::Complex*& convWeights, const double pixXdir, const double pixYdir, 
+			     int convSize, const int ndishpair, const int nchan, const int nPol);
    //same as above except apply phasegradient on selected planes as defined by
    //pmap, cmap and rmap
-   void applyGradientToYLine(const casacore::Int iy, casacore::Complex*& convFunctions, 
-			     casacore::Complex*& convWeights, const casacore::Double pixXdir, const casacore::Double pixYdir, 
-			     casacore::Int convSize, const casacore::Int ndishpair, const casacore::Int nchan, const casacore::Int nPol, const std::vector<casacore::Int>& pmap, const std::vector<casacore::Int>& cmap, const std::vector<casacore::Int>& rmap);
-   void fillConjConvFunc(const casacore::Vector<casacore::Double>& beamFreqs);
-   casacore::Int conjSupport(const casacore::Vector<casacore::Double>& beamFreqs);
-      casacore::Int factorial(casacore::Int n);
+   void applyGradientToYLine(const int iy, casacore::Complex*& convFunctions, 
+			     casacore::Complex*& convWeights, const double pixXdir, const double pixYdir, 
+			     int convSize, const int ndishpair, const int nchan, const int nPol, const std::vector<int>& pmap, const std::vector<int>& cmap, const std::vector<int>& rmap);
+   void fillConjConvFunc(const casacore::Vector<double>& beamFreqs);
+   int conjSupport(const casacore::Vector<double>& beamFreqs);
+      int factorial(int n);
       // the return value are -1 or false for not in cache yet but pointing direction 
       //seems to be inside image
       // 1 if value is cached..we have stopped caching..so it should not return this value
       // 2 pointing is off image ...thus valid but not useful
-      casacore::Int checkPBOfField(const vi::VisBuffer2& vb, casacore::Vector<casacore::Int>& rowMap, const casacore::MVDirection& extraShift=casacore::MVDirection(0.0), const casacore::Bool useExtraShift=casacore::False);
+      int checkPBOfField(const vi::VisBuffer2& vb, casacore::Vector<int>& rowMap, const casacore::MVDirection& extraShift=casacore::MVDirection(0.0), const bool useExtraShift=false);
       void findAntennaSizes(const vi::VisBuffer2& vb);
-      void supportAndNormalize(casacore::Int plane, casacore::Int convSampling);
-      void supportAndNormalizeLatt(casacore::Int plane, casacore::Int convSampling, casacore::TempLattice<casacore::Complex>& convFuncLat,
+      void supportAndNormalize(int plane, int convSampling);
+      void supportAndNormalizeLatt(int plane, int convSampling, casacore::TempLattice<casacore::Complex>& convFuncLat,
 				   casacore::TempLattice<casacore::Complex>& weightConvFuncLat);
       void init(const PBMathInterface::PBClass typeToUse);
-      void makerowmap(const vi::VisBuffer2& vb, casacore::Vector<casacore::Int>& rowMap);
-      casacore::Float interpLanczos( const casacore::Double& x , const casacore::Double& y, const casacore::Double& nx, const casacore::Double& ny,   const casacore::Float* data, const casacore::Float a=3);
-      casacore::Float sinc(const casacore::Float x) ;
-      casacore::Array<casacore::Complex> resample(const casacore::Array<casacore::Complex>& inarray, const casacore::Double factor);
-      casacore::Matrix<casacore::Complex> resample2(const casacore::Matrix<casacore::Complex>& inarray, const casacore::Double factor);
+      void makerowmap(const vi::VisBuffer2& vb, casacore::Vector<int>& rowMap);
+      float interpLanczos( const double& x , const double& y, const double& nx, const double& ny,   const float* data, const float a=3);
+      float sinc(const float x) ;
+      casacore::Array<casacore::Complex> resample(const casacore::Array<casacore::Complex>& inarray, const double factor);
+      casacore::Matrix<casacore::Complex> resample2(const casacore::Matrix<casacore::Complex>& inarray, const double factor);
       PBMathInterface::PBClass pbClass_p;
       //std::map <casacore::String, casacore::Int> convFunctionMap_p;
-      casacore::Vector<casacore::Int64> convFunctionMap_p;
-      casacore::Int64 nDefined_p;
-      std::map<casacore::String, casacore::Int> antDiam2IndexMap_p;
-      casacore::Vector<casacore::Int> antIndexToDiamIndex_p;
+      casacore::Vector<std::int64_t> convFunctionMap_p;
+      std::int64_t nDefined_p;
+      std::map<casacore::String, int> antDiam2IndexMap_p;
+      casacore::Vector<int> antIndexToDiamIndex_p;
       casacore::Block<std::shared_ptr<PBMathInterface> > antMath_p;
-      casacore::Int msId_p;
-      casacore::Int actualConvIndex_p;
+      int msId_p;
+      int actualConvIndex_p;
       casacore::Array<casacore::Complex> convFunc_p;
       casacore::Array<casacore::Complex> weightConvFunc_p;
       casacore::Array<casacore::Complex> convSave_p;
       casacore::Array<casacore::Complex> weightSave_p;
-      casacore::Int convSize_p; 
+      int convSize_p; 
       casacore::String vpTable_p;
-      casacore::Vector<casacore::Int> convSupport_p;
+      casacore::Vector<int> convSupport_p;
       casacore::Block <std::shared_ptr<casacore::Array<casacore::Complex> > > convFunctions_p;
       casacore::Block < std::shared_ptr<casacore::Array<casacore::Complex> > > convFunctionsConjFreq_p;
       casacore::Block <std::shared_ptr<casacore::Array<casacore::Complex> > > convWeights_p;
-      casacore::Block<std::shared_ptr<casacore::Vector<casacore::Int> > > convSizes_p;
-      casacore::Block <std::shared_ptr<casacore::Vector<casacore::Int> > > convSupportBlock_p;
+      casacore::Block<std::shared_ptr<casacore::Vector<int> > > convSizes_p;
+      casacore::Block <std::shared_ptr<casacore::Vector<int> > > convSupportBlock_p;
 
     };
 }; //end of namespace refim

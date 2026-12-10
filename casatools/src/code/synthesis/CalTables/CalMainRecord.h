@@ -86,71 +86,71 @@ class CalMainRecord
 
    // Field accessors
    // a) define
-   void defineTime (const casacore::Double& time);
+   void defineTime (const double& time);
    void defineTime (const casacore::MEpoch& time);
-   void defineTimeEP (const casacore::Double& timeEP);
-   void defineInterval (const casacore::Double& interval);
-   void defineAntenna1 (const casacore::Int& antenna1);
-   void defineFeed1 (const casacore::Int& feed1);
-   void defineFieldId (const casacore::Int& fieldId);
-   void defineArrayId (const casacore::Int& arrayId);
-   void defineObsId (const casacore::Int& obsId);
-   void defineScanNo (const casacore::Int& scanNo);
-   void defineProcessorId (const casacore::Int& processorId);
-   void defineStateId (const casacore::Int& stateId);
-   void definePhaseId (const casacore::Int& phaseId);
-   void definePulsarBin (const casacore::Int& pulsarBin);
-   void definePulsarGateId (const casacore::Int& pulsarGateId);
-   void defineFreqGrp (const casacore::Int& freqGrp);
+   void defineTimeEP (const double& timeEP);
+   void defineInterval (const double& interval);
+   void defineAntenna1 (const int& antenna1);
+   void defineFeed1 (const int& feed1);
+   void defineFieldId (const int& fieldId);
+   void defineArrayId (const int& arrayId);
+   void defineObsId (const int& obsId);
+   void defineScanNo (const int& scanNo);
+   void defineProcessorId (const int& processorId);
+   void defineStateId (const int& stateId);
+   void definePhaseId (const int& phaseId);
+   void definePulsarBin (const int& pulsarBin);
+   void definePulsarGateId (const int& pulsarGateId);
+   void defineFreqGrp (const int& freqGrp);
    void defineFreqGrpName (const casacore::String& freqGrpName);
    void defineFieldName (const casacore::String& fieldName);
    void defineFieldCode (const casacore::String& fieldCode);
    void defineSourceName (const casacore::String& sourceName);
    void defineSourceCode (const casacore::String& sourceCode);
-   void defineCalGrp (const casacore::Int& calGrp);
+   void defineCalGrp (const int& calGrp);
    void defineGain (const casacore::Array<casacore::Complex>& gain);
-   void defineRefAnt (const casacore::Array<casacore::Int>& refAnt);
-   void defineRefFeed (const casacore::Array<casacore::Int>& refFeed);
-   void defineRefReceptor (const casacore::Array<casacore::Int>& refReceptor);
-   void defineRefFreq (const casacore::Array<casacore::Double>& refFreq);
-   void defineMeasFreqRef (const casacore::Int& measFreqRef);
-   void defineRefDir (const casacore::Array<casacore::Double>& refDir);
-   void defineMeasDirRef (const casacore::Int& measDirRef);
-   void defineCalDescId (const casacore::Int& calDescId);
-   void defineCalHistoryId (const casacore::Int& calHistoryId);
+   void defineRefAnt (const casacore::Array<int>& refAnt);
+   void defineRefFeed (const casacore::Array<int>& refFeed);
+   void defineRefReceptor (const casacore::Array<int>& refReceptor);
+   void defineRefFreq (const casacore::Array<double>& refFreq);
+   void defineMeasFreqRef (const int& measFreqRef);
+   void defineRefDir (const casacore::Array<double>& refDir);
+   void defineMeasDirRef (const int& measDirRef);
+   void defineCalDescId (const int& calDescId);
+   void defineCalHistoryId (const int& calHistoryId);
 
    // b) get
-   void getTime (casacore::Double& time);
-   void getTimeEP (casacore::Double& timeEP);
-   void getInterval (casacore::Double& interval);
-   void getAntenna1 (casacore::Int& antenna1);
-   void getFeed1 (casacore::Int& feed1);
-   void getFieldId (casacore::Int& fieldId);
-   void getArrayId (casacore::Int& arrayId);
-   void getObsId (casacore::Int& obsId);
-   void getScanNo (casacore::Int& scanNo);
-   void getProcessorId (casacore::Int& processorId);
-   void getStateId (casacore::Int& stateId);
-   void getPhaseId (casacore::Int& phaseId);
-   void getPulsarBin (casacore::Int& pulsarBin);
-   void getPulsarGateId (casacore::Int& pulsarGateId);
-   void getFreqGrp (casacore::Int& freqGrp);
+   void getTime (double& time);
+   void getTimeEP (double& timeEP);
+   void getInterval (double& interval);
+   void getAntenna1 (int& antenna1);
+   void getFeed1 (int& feed1);
+   void getFieldId (int& fieldId);
+   void getArrayId (int& arrayId);
+   void getObsId (int& obsId);
+   void getScanNo (int& scanNo);
+   void getProcessorId (int& processorId);
+   void getStateId (int& stateId);
+   void getPhaseId (int& phaseId);
+   void getPulsarBin (int& pulsarBin);
+   void getPulsarGateId (int& pulsarGateId);
+   void getFreqGrp (int& freqGrp);
    void getFreqGrpName (casacore::String& freqGrpName);
    void getFieldName (casacore::String& fieldName);
    void getFieldCode (casacore::String& fieldCode);
    void getSourceName (casacore::String& sourceName);
    void getSourceCode (casacore::String& sourceCode);
-   void getCalGrp (casacore::Int& calGrp);
+   void getCalGrp (int& calGrp);
    void getGain (casacore::Array<casacore::Complex>& gain);
-   void getRefAnt (casacore::Array<casacore::Int>& refAnt);
-   void getRefFeed (casacore::Array<casacore::Int>& refFeed);
-   void getRefReceptor (casacore::Array<casacore::Int>& refReceptor);
-   void getRefFreq (casacore::Array<casacore::Double>& refFreq);
-   void getMeasFreqRef (casacore::Int& measFreqRef);
-   void getRefDir (casacore::Array<casacore::Double>& refDir);
-   void getMeasDirRef (casacore::Int& measDirRef);
-   void getCalDescId (casacore::Int& calDescId);
-   void getCalHistoryId (casacore::Int& calHistoryId);
+   void getRefAnt (casacore::Array<int>& refAnt);
+   void getRefFeed (casacore::Array<int>& refFeed);
+   void getRefReceptor (casacore::Array<int>& refReceptor);
+   void getRefFreq (casacore::Array<double>& refFreq);
+   void getMeasFreqRef (int& measFreqRef);
+   void getRefDir (casacore::Array<double>& refDir);
+   void getMeasDirRef (int& measDirRef);
+   void getCalDescId (int& calDescId);
+   void getCalHistoryId (int& calHistoryId);
 
  protected:
    // Add to itsRecord
@@ -159,24 +159,24 @@ class CalMainRecord
    // Field accessors for fit parameters.
    // Used in separate parts of the inheritance tree.
    // a) define
-   void dTotalSolnOk (const casacore::Bool& totalSolnOk);
-   void dTotalFit (const casacore::Float& totalFit);
-   void dTotalFitWgt (const casacore::Float& totalFitWgt);
-   void dSolnOk (const casacore::Array <casacore::Bool>& solnOk);
-   void dFit (const casacore::Array <casacore::Float>& fit);
-   void dFitWgt (const casacore::Array <casacore::Float>& fitWgt);
-   void dFlag (const casacore::Array <casacore::Bool>& flag);
-   void dSnr (const casacore::Array <casacore::Float>& snr);
+   void dTotalSolnOk (const bool& totalSolnOk);
+   void dTotalFit (const float& totalFit);
+   void dTotalFitWgt (const float& totalFitWgt);
+   void dSolnOk (const casacore::Array <bool>& solnOk);
+   void dFit (const casacore::Array <float>& fit);
+   void dFitWgt (const casacore::Array <float>& fitWgt);
+   void dFlag (const casacore::Array <bool>& flag);
+   void dSnr (const casacore::Array <float>& snr);
 
    // b) get
-   void gTotalSolnOk (casacore::Bool& totalSolnOk);
-   void gTotalFit (casacore::Float& totalFit);
-   void gTotalFitWgt (casacore::Float& totalFitWgt);
-   void gSolnOk (casacore::Array <casacore::Bool>& solnOk);
-   void gFit (casacore::Array <casacore::Float>& fit);
-   void gFitWgt (casacore::Array <casacore::Float>& fitWgt);
-   void gFlag (casacore::Array <casacore::Bool>& flag);
-   void gSnr (casacore::Array <casacore::Float>& snr);
+   void gTotalSolnOk (bool& totalSolnOk);
+   void gTotalFit (float& totalFit);
+   void gTotalFitWgt (float& totalFitWgt);
+   void gSolnOk (casacore::Array <bool>& solnOk);
+   void gFit (casacore::Array <float>& fit);
+   void gFitWgt (casacore::Array <float>& fitWgt);
+   void gFlag (casacore::Array <bool>& flag);
+   void gSnr (casacore::Array <float>& snr);
 
  private:
    casacore::Record itsRecord;

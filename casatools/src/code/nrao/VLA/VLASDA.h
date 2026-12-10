@@ -118,7 +118,7 @@ public:
   // Construct this object to read data from the SDA of the given VLA logical
   // record. The SDA must begin at the specified number of bytes from the
   // beginning of the record (see the example above).
-  VLASDA(casacore::ByteSource& record, casacore::uInt offset);
+  VLASDA(casacore::ByteSource& record, unsigned int offset);
 
   // The destructor is trivial;
   ~VLASDA();
@@ -132,46 +132,46 @@ public:
   // Re-initialise this object so that it now reads data from the given VLA
   // logical record.  The sub-array data area that will be used begins at the
   // specified number of bytes from the beginning of the record.
-  void attach(casacore::ByteSource& record, casacore::uInt offset);
+  void attach(casacore::ByteSource& record, unsigned int offset);
 
   // returns the number of data channels in the specified CDA (including
   // the average channel)
-  casacore::uInt trueChannels(VLAEnum::CDA cda) const;
+  unsigned int trueChannels(VLAEnum::CDA cda) const;
     
   // returns the number of spectral channels in the specified CDA (excludes
   // channel zero)
-  casacore::uInt nChannels(VLAEnum::CDA cda) const;
+  unsigned int nChannels(VLAEnum::CDA cda) const;
     
   // returns the observed frequency (in Hz), at the band centre for the
   // specified CDA. This is the observed frequency after Doppler tracking has
   // been applied. It will correspond to the middle of the centre channel if
   // there are an odd number of channels and takes into account that some
   // channels may have been correlated but discarded prior to archiving.
-  casacore::Double obsFrequency(VLAEnum::CDA cda) const;
+  double obsFrequency(VLAEnum::CDA cda) const;
     
   // returns the observed frequency at the lower edge of the band, after
   // correcting for channels that have been correlated and discarded prior to
   // archiving the data. ie it returns the observed frequency of the lower edge
   // of the first channel in the data.
-  casacore::Double edgeFrequency(VLAEnum::CDA cda) const;
+  double edgeFrequency(VLAEnum::CDA cda) const;
 
   // returns true if Doppler tracking has been turned on for the specified
   // CDA. If so then the observed frequency is calculated from the source
   // radial velocity, the line rest frequency and the component of the earths
   // velocity relative to the source (in the specified reference Frame).
-  casacore::Bool dopplerTracking(VLAEnum::CDA cda) const;
+  bool dopplerTracking(VLAEnum::CDA cda) const;
 
   // returns the assumed rest frequency of the source radiation in Hz (for the
   // specified CDA). This number is supplied by the observer and used in the
   // doppler tracking calculations. The returned value is not meaningful if
   // doppler tracking is not used.
-  casacore::Double restFrequency(VLAEnum::CDA cda) const;
+  double restFrequency(VLAEnum::CDA cda) const;
     
   // returns the assumed radial velocity of the source in m/sec (for the
   // specified CDA). This number is supplied by the observer and used in the
   // doppler tracking calculations. The returned value is not meaningful if
   // doppler tracking is not used.
-  casacore::Double radialVelocity(VLAEnum::CDA cda) const;
+  double radialVelocity(VLAEnum::CDA cda) const;
 
   // Return the assumed rest frame that will be used when calculating the
   // observers motion relative to the source (for the specified CDA). This
@@ -188,15 +188,15 @@ public:
 
   // returns the bandwidth of an individual channel, in Hz, of the data in the
   // specified CDA.
-  casacore::Double channelWidth(VLAEnum::CDA cda) const;
+  double channelWidth(VLAEnum::CDA cda) const;
 
   // returns the total bandwidth, in Hz, over all the channels of the data in
   // the specified CDA. Throws an exception if which > 3.
-  casacore::Double correlatedBandwidth(VLAEnum::CDA cda) const;
+  double correlatedBandwidth(VLAEnum::CDA cda) const;
 
   // returns the total bandwidth, in Hz, of the front end filter in the
   // specified CDA. Throws an exception if which > 3.
-  casacore::Double filterBandwidth(VLAEnum::CDA cda) const;
+  double filterBandwidth(VLAEnum::CDA cda) const;
 
   // Return the correlator mode for this record. Only useful if you know what
   // these codes are. The functions immediatly following this one are probably
@@ -208,11 +208,11 @@ public:
   // A or C and 1 if the data is from IF's B or D. The returned value is
   // meaningless if the CDA is not used in the current record. This information
   // is obtained from knowing what the correlator modes represent.
-  casacore::uInt electronicPath(VLAEnum::CDA cda) const;
+  unsigned int electronicPath(VLAEnum::CDA cda) const;
 
   // Return the number of polarisations in the specified CDA. This information
   // is obtained from knowing what the correlator modes represent.
-  casacore::uInt npol(VLAEnum::CDA cda) const;
+  unsigned int npol(VLAEnum::CDA cda) const;
 
   // return a casacore::Matrix indicating which if's contributed to which correlations
   // within the specified CDA. The return casacore::Matrix always has two columns and the
@@ -223,7 +223,7 @@ public:
 
   // Return the subarray ID. This is a number between 1 and 4 indicating which
   // subarray this data corresponds to.
-  casacore::uInt subArray() const;
+  unsigned int subArray() const;
 
   // Return the casacore::Array configuration as a string. The string will contain at
   // between one and two characters and be somethings like "A", "D", "AD", etc
@@ -232,22 +232,22 @@ public:
   // Return the source RA and Dec at the standard epoch of this integration
   // (given by the epoch function). The returned casacore::Vector will always have two
   // elements being the RA and Dec in radians.
-  casacore::Vector<casacore::Double> sourceDir() const;
+  casacore::Vector<double> sourceDir() const;
 
   // Return the source name as typed in by the observer.
   casacore::String sourceName() const;
 
   // Return the source qualifier as typed in by the observer. This is really
   // the scan number. 
-  casacore::Int sourceQual() const;
+  int sourceQual() const;
 
   // Return the integration time in seconds. 
-  casacore::Double intTime() const;
+  double intTime() const;
 
   // Return the observation time in seconds of the centre of this
   // integration.  Zero seconds means midnight on the day specified win the
   // RCA.
-  casacore::Double obsTime() const;
+  double obsTime() const;
 
   // Return the observation program id.
   casacore::String obsId() const;
@@ -268,14 +268,14 @@ public:
 
   // returns whether the data spectrum has been Hanning smoothed (and every
   // second channel discarded). Always returns false for continuum data.
-  casacore::Bool smoothed() const;
+  bool smoothed() const;
 
 private:
   //# Contains a logical record
   mutable casacore::ByteSource itsRecord;
   // the offset to the start of this SDA in the record. An offset of zero means
   // this SDA is not used in this record.
-  casacore::uInt itsOffset;
+  unsigned int itsOffset;
 };
 #endif
 

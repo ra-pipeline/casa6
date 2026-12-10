@@ -47,30 +47,30 @@ public:
         ViImplementation2 *const vii,
         // std::shared_ptr<casacore::Bool>& mustComputeWtSp,
         const std::map<
-            casacore::Int, std::vector<StatWtTypes::ChanBin>
+            int, std::vector<StatWtTypes::ChanBin>
         >& chanBins,
         std::shared_ptr<
-            std::map<casacore::uInt, std::pair<casacore::uInt, casacore::uInt>>
+            std::map<unsigned int, std::pair<unsigned int, unsigned int>>
         >& samples,
-        StatWtTypes::Column column, casacore::Bool noModel,
-        const std::map<casacore::uInt, casacore::Cube<casacore::Bool>>&
+        StatWtTypes::Column column, bool noModel,
+        const std::map<unsigned int, casacore::Cube<bool>>&
             chanSelFlags,
         std::shared_ptr<
-            casacore::ClassicalStatistics<casacore::Double,
-            casacore::Array<casacore::Float>::const_iterator,
-            casacore::Array<casacore::Bool>::const_iterator>
+            casacore::ClassicalStatistics<double,
+            casacore::Array<float>::const_iterator,
+            casacore::Array<bool>::const_iterator>
         >& wtStats,
         std::shared_ptr<
-            const std::pair<casacore::Double, casacore::Double>
-        > wtrange, casacore::Bool combineCorr,
+            const std::pair<double, double>
+        > wtrange, bool combineCorr,
         std::shared_ptr<
             casacore::StatisticsAlgorithm<
-                casacore::Double,
-                casacore::Array<casacore::Float>::const_iterator,
-                casacore::Array<casacore::Bool>::const_iterator,
-                casacore::Array<casacore::Double>::const_iterator
+                double,
+                casacore::Array<float>::const_iterator,
+                casacore::Array<bool>::const_iterator,
+                casacore::Array<double>::const_iterator
             >
-        >& statAlg, casacore::Int minSamp
+        >& statAlg, int minSamp
     );
 
     ~StatWtClassicalDataAggregator();
@@ -79,23 +79,23 @@ public:
     void aggregate();
 
     void weightSingleChanBin(
-        casacore::Matrix<casacore::Float>& wtmat, casacore::Int nrows
+        casacore::Matrix<float>& wtmat, int nrows
     ) const;
 
     void weightSpectrumFlags(
-        casacore::Cube<casacore::Float>& wtsp,
-        casacore::Cube<casacore::Bool>& flagCube, casacore::Bool& checkFlags,
-        const casacore::Vector<casacore::Int>& ant1,
-        const casacore::Vector<casacore::Int>& ant2,
-        const casacore::Vector<casacore::Int>& spws,
-        const casacore::Vector<casacore::Double>& exposures,
+        casacore::Cube<float>& wtsp,
+        casacore::Cube<bool>& flagCube, bool& checkFlags,
+        const casacore::Vector<int>& ant1,
+        const casacore::Vector<int>& ant2,
+        const casacore::Vector<int>& spws,
+        const casacore::Vector<double>& exposures,
         const casacore::Vector<casacore::rownr_t>& rowIDs
      ) const;
 
 private:
 
     mutable std::map<
-        StatWtTypes::BaselineChanBin, casacore::Vector<casacore::Double>
+        StatWtTypes::BaselineChanBin, casacore::Vector<double>
     > _variances {};
 
     void _computeVariances(
@@ -103,10 +103,10 @@ private:
             StatWtTypes::BaselineChanBin, casacore::Cube<casacore::Complex>
         >& data,
         const std::map<
-            StatWtTypes::BaselineChanBin, casacore::Cube<casacore::Bool>
+            StatWtTypes::BaselineChanBin, casacore::Cube<bool>
         >& flags,
         const std::map<
-            StatWtTypes::BaselineChanBin, casacore::Vector<casacore::Double>
+            StatWtTypes::BaselineChanBin, casacore::Vector<double>
         >& exposures
     ) const;
 };

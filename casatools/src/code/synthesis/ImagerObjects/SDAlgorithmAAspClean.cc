@@ -61,7 +61,7 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-  SDAlgorithmAAspClean::SDAlgorithmAAspClean(Float fusedThreshold, bool isSingle, Int largestScale, Int stoppointmode):
+  SDAlgorithmAAspClean::SDAlgorithmAAspClean(float fusedThreshold, bool isSingle, int largestScale, int stoppointmode):
     SDAlgorithmBase(),
     itsMatPsf(), itsMatResidual(), itsMatModel(),
     itsCleaner(),
@@ -96,11 +96,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // get psf for each channel
     if (itsMCsetup)
     {
-      Matrix<Float> tempMat(itsMatPsf);
+      Matrix<float> tempMat(itsMatPsf);
       itsCleaner.setPsf(tempMat);
       // Initial scales are unchanged and only need to be
       // computed when psf width is updated
-      const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf()));
+      const float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf()));
       //if user does not provide the largest scale, we calculate it internally.
       itsCleaner.setUserLargestScale(itsUserLargestScale);
       // we do not use the shortest baseline approach below b/c of reasons in CAS-940 dated around Jan 2022
@@ -129,7 +129,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsCleaner.setInitScaleMasks(itsMatMask);
     itsCleaner.setaspcontrol(0, 0, 0, Quantity(0.0, "%"));/// Needs to come before the rest
 
-    Matrix<Float> tempMat1;
+    Matrix<float> tempMat1;
     tempMat1.reference(itsMatResidual);
     itsCleaner.setDirty( tempMat1 );
     // InitScaleXfrs and InitScaleMasks should already be set
@@ -140,21 +140,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  void SDAlgorithmAAspClean::takeOneStep( Float loopgain,
-					  Int cycleNiter,
-					  Float cycleThreshold,
-					  Float &peakresidual,
-					  Float &modelflux,
-					  Int &iterdone)
+  void SDAlgorithmAAspClean::takeOneStep( float loopgain,
+					  int cycleNiter,
+					  float cycleThreshold,
+					  float &peakresidual,
+					  float &modelflux,
+					  int &iterdone)
   {
     LogIO os( LogOrigin("SDAlgorithmAAspClean","takeOneStep", WHERE) );
 
     Quantity thresh(cycleThreshold, "Jy");
     itsCleaner.setaspcontrol(cycleNiter, loopgain, thresh, Quantity(0.0, "%"));
-    Matrix<Float> tempModel;
+    Matrix<float> tempModel;
     tempModel.reference( itsMatModel );
     //save the previous model
-    Matrix<Float> prevModel;
+    Matrix<float> prevModel;
     prevModel = itsMatModel;
 
     //cout << "AAspALMS,  matrix shape : " << tempModel.shape() << " array shape : " << itsMatModel.shape() << endl;
@@ -166,7 +166,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // -2 = not converged and either large scale hit negative or diverging
     // -3 = clean is diverging rather than converging
     itsCleaner.startingIteration( 0 );
-    Int retval = itsCleaner.aspclean( tempModel );
+    int retval = itsCleaner.aspclean( tempModel );
     iterdone = itsCleaner.numberIterations();
 
     if( retval==-1 ) {os << LogIO::WARN << "AspClean minor cycle stopped on cleaning consecutive smallest scale" << LogIO::POST; }

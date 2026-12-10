@@ -74,7 +74,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     cwImage_p=NULL;
     cwHighIm_p=NULL;
   }
-  Feather::Feather(const ImageInterface<Float>& SDImage, const ImageInterface<Float>& INTImage, Float sdscale) : dishDiam_p(-1.0), cweightCalced_p(false), cweightApplied_p(false), sdScale_p(sdscale){
+  Feather::Feather(const ImageInterface<float>& SDImage, const ImageInterface<float>& INTImage, float sdscale) : dishDiam_p(-1.0), cweightCalced_p(false), cweightApplied_p(false), sdScale_p(sdscale){
     
     setINTImage(INTImage);
     lowImOrig_p=NULL;
@@ -90,7 +90,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     cwImage_p=NULL;
   }
   
-  void Feather::setSDImage(const ImageInterface<Float>& SDImage){
+  void Feather::setSDImage(const ImageInterface<float>& SDImage){
     LogIO os(LogOrigin("Feather", "setSDImage()", WHERE));
     if((highIm_p == nullptr))
       throw(AipsError("High res image has to be defined before SD image"));
@@ -99,14 +99,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(lBeam_p.isNull())
       throw(AipsError("No Single dish restoring beam info in image"));
     CoordinateSystem csyslow=SDImage.coordinates();
-    std::shared_ptr<ImageInterface<Float> > sdcopy;
-    sdcopy.reset(new TempImage<Float>(SDImage.shape(), csyslow));
+    std::shared_ptr<ImageInterface<float> > sdcopy;
+    sdcopy.reset(new TempImage<float>(SDImage.shape(), csyslow));
     (*sdcopy).copyData(SDImage);
     ImageUtilities::copyMiscellaneous(*sdcopy, SDImage);
     if(SDImage.getDefaultMask() != "")
       Imager::copyMask(*sdcopy, SDImage,  SDImage.getDefaultMask());
-    std::unique_ptr<ImageInterface<Float> > copyPtr;
-    std::unique_ptr<ImageInterface<Float> > copyPtr2;
+    std::unique_ptr<ImageInterface<float> > copyPtr;
+    std::unique_ptr<ImageInterface<float> > copyPtr2;
     
       
     Vector<Stokes::StokesTypes> stokesvec;
@@ -116,7 +116,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       ImageUtilities::addDegenerateAxes (os, copyPtr, *sdcopy, "",
 					 false, false,"I", false, false,
 					 true);
-      sdcopy=std::shared_ptr<ImageInterface<Float> >(copyPtr.get(), [](auto*) {});
+      sdcopy=std::shared_ptr<ImageInterface<float> >(copyPtr.get(), [](auto*) {});
       
     }
     if(CoordinateUtil::findSpectralAxis(csyslow) <0){
@@ -125,19 +125,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					 false, true,
 					 "", false, false,
 					 true);
-      sdcopy=std::shared_ptr<ImageInterface<Float> >(copyPtr2.get(), [](auto*) {});
+      sdcopy=std::shared_ptr<ImageInterface<float> >(copyPtr2.get(), [](auto*) {});
     }
-    lowIm_p.reset(new TempImage<Float>(highIm_p->shape(), csysHigh_p));
+    lowIm_p.reset(new TempImage<float>(highIm_p->shape(), csysHigh_p));
     // regrid the single dish image
     {
-      Vector<Int> dirAxes=CoordinateUtil::findDirectionAxes(csysHigh_p);
+      Vector<int> dirAxes=CoordinateUtil::findDirectionAxes(csysHigh_p);
       IPosition axes(3,dirAxes(0),dirAxes(1),2);
-      Int spectralAxisIndex=CoordinateUtil::findSpectralAxis(csysHigh_p);
+      int spectralAxisIndex=CoordinateUtil::findSpectralAxis(csysHigh_p);
       axes(2)=spectralAxisIndex;
       if(sdcopy->getDefaultMask() != "")
 	lowIm_p->makeMask(sdcopy->getDefaultMask(), true, true, true, true);
 
-      ImageRegrid<Float> ir;
+      ImageRegrid<float> ir;
       ir.regrid(*lowIm_p, Interpolate2D::LINEAR, axes,  *sdcopy);
     }
     /*if(sdcopy->getDefaultMask() != ""){
@@ -150,7 +150,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     */
     
     if((lowImOrig_p == nullptr)){
-      lowImOrig_p.reset(new TempImage<Float>(lowIm_p->shape(), lowIm_p->coordinates(),0));
+      lowImOrig_p.reset(new TempImage<float>(lowIm_p->shape(), lowIm_p->coordinates(),0));
       lowImOrig_p->copyData(*lowIm_p);
       lBeamOrig_p=lBeam_p;
     }   
@@ -159,7 +159,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   void Feather::convolveINT(const GaussianBeam& newHighBeam){
     GaussianBeam toBeUsed(Quantity(0.0, "arcsec"),Quantity(0.0, "arcsec"), Quantity(0.0, "deg")) ;
-    Bool retval=true;
+    bool retval=true;
     try {
       //cerr << "highBeam " << hBeam_p.getMajor() << " " << hBeam_p.getMinor() << " " << hBeam_p.getPA() << endl; 
       retval=
@@ -183,20 +183,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     (void)retval; // avoid compiler warning
   }
 
-  void Feather::setINTImage(const ImageInterface<Float>& INTImage){
+  void Feather::setINTImage(const ImageInterface<float>& INTImage){
     LogIO os(LogOrigin("Feather", "setINTImage()", WHERE));
     ImageInfo highInfo=INTImage.imageInfo();
     hBeam_p=highInfo.restoringBeam();
     if(hBeam_p.isNull())
       throw(AipsError("No high-resolution restoring beam info in image"));
     csysHigh_p=INTImage.coordinates();
-    std::shared_ptr<ImageInterface<Float> > intcopy(new TempImage<Float>(INTImage.shape(), csysHigh_p));
+    std::shared_ptr<ImageInterface<float> > intcopy(new TempImage<float>(INTImage.shape(), csysHigh_p));
     (*intcopy).copyData(INTImage);
     ImageUtilities::copyMiscellaneous(*intcopy, INTImage);
     if(INTImage.getDefaultMask() != "")
       Imager::copyMask(*intcopy, INTImage,  INTImage.getDefaultMask());
-    std::unique_ptr<ImageInterface<Float> > copyPtr;
-    std::unique_ptr<ImageInterface<Float> > copyPtr2;
+    std::unique_ptr<ImageInterface<float> > copyPtr;
+    std::unique_ptr<ImageInterface<float> > copyPtr2;
     
       
     Vector<Stokes::StokesTypes> stokesvec;
@@ -205,7 +205,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       ImageUtilities::addDegenerateAxes (os, copyPtr, *intcopy, "",
 					 false, false,"I", false, false,
 					 true);
-      intcopy=std::shared_ptr<ImageInterface<Float> >(copyPtr.get(), [](auto*) {});
+      intcopy=std::shared_ptr<ImageInterface<float> >(copyPtr.get(), [](auto*) {});
       
     }
     if(CoordinateUtil::findSpectralAxis(csysHigh_p) <0){
@@ -214,11 +214,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					 false, true,
 					 "", false, false,
 					 true);
-      intcopy=std::shared_ptr<ImageInterface<Float> >(copyPtr2.get(), [](auto*) {});
+      intcopy=std::shared_ptr<ImageInterface<float> >(copyPtr2.get(), [](auto*) {});
     }
 
 
-    highIm_p.reset(new TempImage<Float>(intcopy->shape(), csysHigh_p));
+    highIm_p.reset(new TempImage<float>(intcopy->shape(), csysHigh_p));
     
     highIm_p->copyData(*intcopy);
     ImageUtilities::copyMiscellaneous(*highIm_p, *intcopy);
@@ -231,14 +231,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  Bool Feather::setEffectiveDishDiam(const Float xdiam, const Float ydiam){
+  bool Feather::setEffectiveDishDiam(const float xdiam, const float ydiam){
     dishDiam_p=ydiam >0 ? min(xdiam, ydiam) : xdiam;
     {//reset to the original SD image
       lowIm_p->copyData(*lowImOrig_p);
       lBeam_p=lBeamOrig_p;
     }
     //Change the beam of SD image
-    Double freq  = worldFreq(lowIm_p->coordinates(), 0);
+    double freq  = worldFreq(lowIm_p->coordinates(), 0);
     //cerr << "Freq " << freq << endl;
     Quantity halfpb=Quantity(1.22*C::c/freq/dishDiam_p, "rad");
     GaussianBeam newBeam(halfpb, halfpb, Quantity(0.0, "deg"));
@@ -264,23 +264,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     return true;
   }
-  void Feather::getEffectiveDishDiam(Float& xdiam, Float& ydiam){
+  void Feather::getEffectiveDishDiam(float& xdiam, float& ydiam){
     if(dishDiam_p <0){
       if(lBeam_p.isNull())
 	throw(AipsError("No Single dish restoring beam info in image"));
-      Double maj=lBeam_p.getMajor("rad");
-      Double freq  = worldFreq(csysHigh_p, 0);
+      double maj=lBeam_p.getMajor("rad");
+      double freq  = worldFreq(csysHigh_p, 0);
     //cerr << "Freq " << freq << endl;
       dishDiam_p=1.22*C::c/freq/maj;
     }
     xdiam=dishDiam_p;
     ydiam=dishDiam_p;
   }
-  void Feather::setSDScale(Float sdscale){
+  void Feather::setSDScale(float sdscale){
     sdScale_p=sdscale;
   }
   
-  void Feather::getFTCutSDImage(Vector<Float>& ux, Vector<Float>& xamp, Vector<Float>& uy, Vector<Float>& yamp, const Bool radial){
+  void Feather::getFTCutSDImage(Vector<float>& ux, Vector<float>& xamp, Vector<float>& uy, Vector<float>& yamp, const bool radial){
      if(radial){
       uy.resize();
       yamp.resize();
@@ -293,7 +293,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     getCutXY(ux, xamp, uy, yamp, cimagelow);
     
   }
-  void Feather::getFTCutIntImage(Vector<Float>& ux, Vector<Float>& xamp, Vector<Float>& uy, Vector<Float>& yamp, const Bool radial){
+  void Feather::getFTCutIntImage(Vector<float>& ux, Vector<float>& xamp, Vector<float>& uy, Vector<float>& yamp, const bool radial){
     if(radial){
       uy.resize();
       yamp.resize();
@@ -305,7 +305,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     getCutXY(ux, xamp, uy, yamp, cimagehigh);
 
   }
-  void Feather::getFeatherINT(Vector<Float>& ux, Vector<Float>& xamp, Vector<Float>& uy, Vector<Float>& yamp, Bool radial){
+  void Feather::getFeatherINT(Vector<float>& ux, Vector<float>& xamp, Vector<float>& uy, Vector<float>& yamp, bool radial){
 
     calcCWeightImage();
     if(radial){
@@ -320,9 +320,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       getCutXY(ux, xamp, uy, yamp, *cwImage_p);
     }
   }
-  void Feather::getFeatherSD(Vector<Float>& ux, Vector<Float>& xamp, Vector<Float>& uy, Vector<Float>& yamp, Bool radial, Bool normalize){
+  void Feather::getFeatherSD(Vector<float>& ux, Vector<float>& xamp, Vector<float>& uy, Vector<float>& yamp, bool radial, bool normalize){
     calcCWeightImage();
-    Vector<Float> xampInt, yampInt;
+    Vector<float> xampInt, yampInt;
     if(radial){
       uy.resize();
       yamp.resize();
@@ -333,28 +333,28 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else{
       getCutXY(ux, xampInt, uy, yampInt, *cwImage_p);
       yamp.resize();
-      yamp=(Float(1.0) - yampInt);
+      yamp=(float(1.0) - yampInt);
       if(!normalize) 
-	yamp=yamp*Float(sdScale_p*hBeam_p.getArea("arcsec2")/lBeam_p.getArea("arcsec2"));
+	yamp=yamp*float(sdScale_p*hBeam_p.getArea("arcsec2")/lBeam_p.getArea("arcsec2"));
     }
 
       xamp.resize();
-      xamp=(Float(1.0) - xampInt);
+      xamp=(float(1.0) - xampInt);
       if(!normalize)
-	xamp=xamp*Float(sdScale_p*hBeam_p.getArea("arcsec2")/lBeam_p.getArea("arcsec2"));
+	xamp=xamp*float(sdScale_p*hBeam_p.getArea("arcsec2")/lBeam_p.getArea("arcsec2"));
       
 
   }
-  void Feather::getFeatheredCutSD(Vector<Float>& ux, Vector<Float>& xamp, Vector<Float>& uy, Vector<Float>& yamp, Bool radial){
+  void Feather::getFeatheredCutSD(Vector<float>& ux, Vector<float>& xamp, Vector<float>& uy, Vector<float>& yamp, bool radial){
 
     getFTCutSDImage(ux, xamp, uy,yamp, radial);
-    xamp *=Float(sdScale_p*hBeam_p.getArea("arcsec2")/lBeam_p.getArea("arcsec2"));
+    xamp *=float(sdScale_p*hBeam_p.getArea("arcsec2")/lBeam_p.getArea("arcsec2"));
 
     if(yamp.nelements() >0)
-      yamp *=Float(sdScale_p*hBeam_p.getArea("arcsec2")/lBeam_p.getArea("arcsec2"));
+      yamp *=float(sdScale_p*hBeam_p.getArea("arcsec2")/lBeam_p.getArea("arcsec2"));
   }
   
-  void Feather::getFeatheredCutINT(Vector<Float>& ux, Vector<Float>& xamp, Vector<Float>& uy, Vector<Float>& yamp, Bool radial){
+  void Feather::getFeatheredCutINT(Vector<float>& ux, Vector<float>& xamp, Vector<float>& uy, Vector<float>& yamp, bool radial){
     applyFeather();
     if(radial){
       uy.resize();
@@ -380,19 +380,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     cwHighIm_p.reset(new TempImage<Complex>(highIm_p->shape(), highIm_p->coordinates() ));
     StokesImageUtil::From(*cwHighIm_p, *highIm_p);
     LatticeFFT::cfft2d( *cwHighIm_p );
-    Vector<Int> extraAxes(cwHighIm_p->shape().nelements()-2);
+    Vector<int> extraAxes(cwHighIm_p->shape().nelements()-2);
     if(extraAxes.nelements() > 0){
       
       if(extraAxes.nelements() ==2){
-	Int n3=cwHighIm_p->shape()(2);
-	Int n4=cwHighIm_p->shape()(3);
+	int n3=cwHighIm_p->shape()(2);
+	int n4=cwHighIm_p->shape()(3);
 	IPosition blc(cwHighIm_p->shape());
 	IPosition trc(cwHighIm_p->shape());
 	blc(0)=0; blc(1)=0;
 	trc(0)=cwHighIm_p->shape()(0)-1;
 	trc(1)=cwHighIm_p->shape()(1)-1;
-	for (Int j=0; j < n3; ++j){
-	  for (Int k=0; k < n4 ; ++k){
+	for (int j=0; j < n3; ++j){
+	  for (int k=0; k < n4 ; ++k){
 	    blc(2)=j; trc(2)=j;
 	      blc(3)=k; trc(3)=k;
 	      Slicer sl(blc, trc, Slicer::endIsLast);
@@ -416,34 +416,34 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if((highIm_p == nullptr))
       throw(AipsError("No Interferometer image was defined"));
     IPosition myshap(highIm_p->shape());
-    Vector<Int> dirAxes;
+    Vector<int> dirAxes;
     dirAxes=CoordinateUtil::findDirectionAxes(highIm_p->coordinates());
-    for( uInt k=0; k< myshap.nelements(); ++k){
-      if( (Int(k) != dirAxes[0]) && (Int(k) != dirAxes[1]))
+    for( unsigned int k=0; k< myshap.nelements(); ++k){
+      if( (int(k) != dirAxes[0]) && (int(k) != dirAxes[1]))
 	myshap(k)=1;
     }
       
     cwImage_p.reset(new TempImage<Complex>(myshap, highIm_p->coordinates()));
     {
-      TempImage<Float> lowpsf(myshap, cwImage_p->coordinates());
+      TempImage<float> lowpsf(myshap, cwImage_p->coordinates());
       lowpsf.set(0.0);
-      IPosition center(4, Int((myshap(0)/4)*2), 
-		       Int((myshap(1)/4)*2),0,0);
+      IPosition center(4, int((myshap(0)/4)*2), 
+		       int((myshap(1)/4)*2),0,0);
       lowpsf.putAt(1.0, center);
       StokesImageUtil::Convolve(lowpsf, lBeam_p, false);
       StokesImageUtil::From(*cwImage_p, lowpsf);
     }
     LatticeFFT::cfft2d( *cwImage_p );
     LatticeExprNode node = max( *cwImage_p );
-    Float fmax = abs(node.getComplex());
+    float fmax = abs(node.getComplex());
     cwImage_p->copyData(  (LatticeExpr<Complex>)( 1.0f - (*cwImage_p)/fmax ) );
     cweightCalced_p=true;
     cweightApplied_p=false;
   }
 
-  void Feather::getCutXY(Vector<Float>& ux, Vector<Float>& xamp, 
-			 Vector<Float>& uy, Vector<Float>& yamp, 
-			 const ImageInterface<Float>& image){
+  void Feather::getCutXY(Vector<float>& ux, Vector<float>& xamp, 
+			 Vector<float>& uy, Vector<float>& yamp, 
+			 const ImageInterface<float>& image){
 
    
     TempImage<Complex> cimage(image.shape(), image.coordinates() );
@@ -452,7 +452,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       ImageRegion elMask=image.getRegion(image.getDefaultMask(),
 					 RegionHandler::Masks); 
       LatticeRegion latReg=elMask.toLatticeRegion(image.coordinates(), image.shape());
-      ArrayLattice<Bool> pixmask(latReg.get());
+      ArrayLattice<bool> pixmask(latReg.get());
       LatticeExpr<Complex> myexpr(iif(pixmask, cimage, Complex(0.0)) );
       cimage.copyData(myexpr);
     
@@ -464,8 +464,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  void Feather::getRadialCut(Vector<Float>& radius, Vector<Float>& radialAmp, 
-			     const ImageInterface<Float>& image){
+  void Feather::getRadialCut(Vector<float>& radius, Vector<float>& radialAmp, 
+			     const ImageInterface<float>& image){
     
     TempImage<Complex> cimage(image.shape(), image.coordinates() );
     StokesImageUtil::From(cimage, image);
@@ -500,24 +500,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     */
 
   }
-  void Feather::getRadialUVval(const Int npix, const IPosition& imshape, const CoordinateSystem& csys, Vector<Float>& radius){
+  void Feather::getRadialUVval(const int npix, const IPosition& imshape, const CoordinateSystem& csys, Vector<float>& radius){
     
 ////Get the radial value in uv- units.
-    Double freq=worldFreq(csys, 0);
-    Int dirCoordIndex=csys.findCoordinate(Coordinate::DIRECTION);
+    double freq=worldFreq(csys, 0);
+    int dirCoordIndex=csys.findCoordinate(Coordinate::DIRECTION);
     DirectionCoordinate dc=csys.directionCoordinate(dirCoordIndex);
-    Vector<Bool> axes(2); axes(0)=true;axes(1)=true;
-    Vector<Int> elshape(2); 
-    Vector<Int> directionIndex=CoordinateUtil::findDirectionAxes(csys);
+    Vector<bool> axes(2); axes(0)=true;axes(1)=true;
+    Vector<int> elshape(2); 
+    Vector<int> directionIndex=CoordinateUtil::findDirectionAxes(csys);
     elshape(0)=imshape[directionIndex(0)];
     elshape(1)=imshape[directionIndex(1)];
     Coordinate* ftdc=dc.makeFourierCoordinate(axes,elshape);	
-    Vector<Double> xpix(npix);
+    Vector<double> xpix(npix);
     indgen(xpix);
-    xpix +=Double(imshape[directionIndex(0)])/2.0;
-    Matrix<Double> pix(2, npix);
-    Matrix<Double> world(2, npix);
-    Vector<Bool> failures;
+    xpix +=double(imshape[directionIndex(0)])/2.0;
+    Matrix<double> pix(2, npix);
+    Matrix<double> world(2, npix);
+    Vector<bool> failures;
     pix.row(1)=elshape(1)/2;
     pix.row(0)=xpix;
     ftdc->toWorldMany(world, pix, failures);
@@ -527,7 +527,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     convertArray(radius, xpix);
 
   } 
-  void Feather::getRadialCut(Vector<Float>& radialAmp, ImageInterface<Complex>& ftimage) {
+  void Feather::getRadialCut(Vector<float>& radialAmp, ImageInterface<Complex>& ftimage) {
     CoordinateSystem ftCoords(ftimage.coordinates());
     //////////////////////
     /*{
@@ -536,31 +536,31 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       thisScreen.copyData(le);
       }*/
    /////////////////////
-    Vector<Int> directionIndex=CoordinateUtil::findDirectionAxes(ftCoords);
-    Int spectralIndex=CoordinateUtil::findSpectralAxis(ftCoords);
+    Vector<int> directionIndex=CoordinateUtil::findDirectionAxes(ftCoords);
+    int spectralIndex=CoordinateUtil::findSpectralAxis(ftCoords);
     IPosition start=ftimage.shape();
     IPosition shape=ftimage.shape();
-    Int centreX=shape[directionIndex(0)]/2;
-    Int centreY=shape[directionIndex(1)]/2;
-    Int arrLen=min(centreX, centreY);
+    int centreX=shape[directionIndex(0)]/2;
+    int centreY=shape[directionIndex(1)]/2;
+    int arrLen=min(centreX, centreY);
     
     radialAmp.resize(arrLen);
     radialAmp.set(0.0);
     Array<Complex> tmpval;
      
-     for(uInt k=0; k < shape.nelements(); ++k){
+     for(unsigned int k=0; k < shape.nelements(); ++k){
        start[k]=0;
        ///value for a single pixel in x, y, and pol
-       if((k != uInt(spectralIndex)))
+       if((k != static_cast<unsigned int>(spectralIndex)))
 	 shape[k]=1;
      }
-     Int counter;
-     Float sumval;
-     for (Int pix =0 ; pix < arrLen; ++pix){
+     int counter;
+     float sumval;
+     for (int pix =0 ; pix < arrLen; ++pix){
        sumval=0;
        counter=0;
-       for (Int xval=0; xval <= pix; ++xval){
-	 Int yval=std::lround(sqrt(Double(pix*pix-xval*xval)));
+       for (int xval=0; xval <= pix; ++xval){
+	 int yval=std::lround(sqrt(double(pix*pix-xval*xval)));
 	 start[directionIndex[0]]=xval+centreX;
 	 start[directionIndex[1]]=yval+centreY;
 	 tmpval.resize();
@@ -574,23 +574,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  void Feather::getCutXY(Vector<Float>& ux, Vector<Float>& xamp, 
-			 Vector<Float>& uy, Vector<Float>& yamp, ImageInterface<Complex>& ftimage){
+  void Feather::getCutXY(Vector<float>& ux, Vector<float>& xamp, 
+			 Vector<float>& uy, Vector<float>& yamp, ImageInterface<Complex>& ftimage){
 
     CoordinateSystem ftCoords(ftimage.coordinates());
-    Double freq=worldFreq(ftCoords, 0);
+    double freq=worldFreq(ftCoords, 0);
 	////
-    Vector<Int> directionIndex=CoordinateUtil::findDirectionAxes(ftCoords);
-    Int spectralIndex=CoordinateUtil::findSpectralAxis(ftCoords);
+    Vector<int> directionIndex=CoordinateUtil::findDirectionAxes(ftCoords);
+    int spectralIndex=CoordinateUtil::findSpectralAxis(ftCoords);
     Array<Complex> tmpval;
     Vector<Complex> meanval;
     IPosition start=ftimage.shape();
     IPosition shape=ftimage.shape();
     shape[directionIndex(0)]=shape[directionIndex(0)]/2;
     shape[directionIndex(1)]=shape[directionIndex(1)]/2;
-    for(uInt k=0; k < shape.nelements(); ++k){
+    for(unsigned int k=0; k < shape.nelements(); ++k){
       start[k]=0;
-      if((k != uInt(directionIndex(1))) && (k != uInt(spectralIndex)))
+      if((k != static_cast<unsigned int>(directionIndex(1))) && (k != static_cast<unsigned int>(spectralIndex)))
 	shape[k]=1;
     }
     start[directionIndex(1)]=ftimage.shape()[directionIndex(1)]/2;
@@ -599,8 +599,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(shape[spectralIndex] >1){
       meanval.resize(shape[directionIndex(1)]);
       Matrix<Complex> retmpval(tmpval);
-      Bool colOrRow=spectralIndex > directionIndex(1);
-      for (uInt k=0; k < meanval.nelements(); ++k){
+      bool colOrRow=spectralIndex > directionIndex(1);
+      for (unsigned int k=0; k < meanval.nelements(); ++k){
 	meanval[k]=colOrRow ? mean(retmpval.row(k)) : mean(retmpval.column(k));
       }
     }
@@ -613,9 +613,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     shape=ftimage.shape();
     shape[directionIndex(0)]=shape[directionIndex(0)]/2;
     shape[directionIndex(1)]=shape[directionIndex(1)]/2;
-    for(uInt k=0; k < shape.nelements(); ++k){
+    for(unsigned int k=0; k < shape.nelements(); ++k){
       start[k]=0;
-      if((k != uInt(directionIndex(0))) && (k != uInt(spectralIndex)))
+      if((k != static_cast<unsigned int>(directionIndex(0))) && (k != static_cast<unsigned int>(spectralIndex)))
 	shape[k]=1;
     }
     start[directionIndex(1)]=ftimage.shape()[directionIndex(1)]/2;
@@ -623,9 +623,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     ftimage.getSlice(tmpval, start, shape, true);
     if(shape[spectralIndex] >1){
       meanval.resize(shape[directionIndex(0)]);
-      Bool colOrRow=spectralIndex > directionIndex(0);
+      bool colOrRow=spectralIndex > directionIndex(0);
       Matrix<Complex> retmpval(tmpval);
-      for (uInt k=0; k < meanval.nelements(); ++k){
+      for (unsigned int k=0; k < meanval.nelements(); ++k){
 	meanval[k]=colOrRow ? mean(retmpval.row(k)) : mean(retmpval.column(k));
       }
     }
@@ -635,28 +635,28 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     yamp.resize();
     yamp=amplitude(meanval); 
-    Int dirCoordIndex=ftCoords.findCoordinate(Coordinate::DIRECTION);
+    int dirCoordIndex=ftCoords.findCoordinate(Coordinate::DIRECTION);
     DirectionCoordinate dc=ftCoords.directionCoordinate(dirCoordIndex);
-    Vector<Bool> axes(2); axes(0)=true;axes(1)=true;
-    Vector<Int> elshape(2); 
+    Vector<bool> axes(2); axes(0)=true;axes(1)=true;
+    Vector<int> elshape(2); 
     elshape(0)=ftimage.shape()[directionIndex(0)];
     elshape(1)=ftimage.shape()[directionIndex(1)];
     Coordinate* ftdc=dc.makeFourierCoordinate(axes,elshape);	
-    Vector<Double> xpix(xamp.nelements());
+    Vector<double> xpix(xamp.nelements());
     indgen(xpix);
-    xpix +=Double(ftimage.shape()[directionIndex(0)])/2.0;
-    Matrix<Double> pix(2, xpix.nelements());
-    Matrix<Double> world(2, xpix.nelements());
-    Vector<Bool> failures;
+    xpix +=double(ftimage.shape()[directionIndex(0)])/2.0;
+    Matrix<double> pix(2, xpix.nelements());
+    Matrix<double> world(2, xpix.nelements());
+    Vector<bool> failures;
     pix.row(1)=elshape(0)/2;
     pix.row(0)=xpix;
     ftdc->toWorldMany(world, pix, failures);
     xpix=world.row(0);
 	//cerr << "xpix " << xpix << endl;
     xpix=fabs(xpix)*(C::c)/freq;
-    Vector<Double> ypix(yamp.nelements());
+    Vector<double> ypix(yamp.nelements());
     indgen(ypix);
-    ypix +=Double(ftimage.shape()[directionIndex(1)])/2.0;
+    ypix +=double(ftimage.shape()[directionIndex(1)])/2.0;
     pix.resize(2, ypix.nelements());
     world.resize();
     pix.row(1)=ypix;
@@ -674,20 +674,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
 	
 void Feather::saveFeatheredImage( const String& imagename ){
-    PagedImage<Float> featherImage(highIm_p->shape(), highIm_p->coordinates(), imagename );
+    PagedImage<float> featherImage(highIm_p->shape(), highIm_p->coordinates(), imagename );
     saveFeatheredImage(imagename);
   }
 
   
- void Feather::saveFeatheredImage(ImageInterface<Float>& featherImage){
+ void Feather::saveFeatheredImage(ImageInterface<float>& featherImage){
     applyFeather();
-    Int stokesAxis, spectralAxis;
+    int stokesAxis, spectralAxis;
     spectralAxis=CoordinateUtil::findSpectralAxis(csysHigh_p);
     Vector<Stokes::StokesTypes> stokesvec;
     stokesAxis=CoordinateUtil::findStokesAxis(stokesvec, csysHigh_p);
-    Vector<Int> dirAxes=CoordinateUtil::findDirectionAxes(csysHigh_p);
-    Int n3=highIm_p->shape()(stokesAxis);
-    Int n4=highIm_p->shape()(spectralAxis);
+    Vector<int> dirAxes=CoordinateUtil::findDirectionAxes(csysHigh_p);
+    int n3=highIm_p->shape()(stokesAxis);
+    int n4=highIm_p->shape()(spectralAxis);
     IPosition blc(highIm_p->shape());
     IPosition trc(highIm_p->shape());
     blc(dirAxes(0))=0; blc(dirAxes(1))=0;
@@ -696,9 +696,9 @@ void Feather::saveFeatheredImage( const String& imagename ){
     TempImage<Complex>cimagelow(lowIm_p->shape(), lowIm_p->coordinates());
     StokesImageUtil::From(cimagelow, *lowIm_p);
     LatticeFFT::cfft2d( cimagelow);
-    Float sdScaling  = sdScale_p*hBeam_p.getArea("arcsec2")/lBeam_p.getArea("arcsec2");
-    for (Int j=0; j < n3; ++j){
-      for (Int k=0; k < n4 ; ++k){
+    float sdScaling  = sdScale_p*hBeam_p.getArea("arcsec2")/lBeam_p.getArea("arcsec2");
+    for (int j=0; j < n3; ++j){
+      for (int k=0; k < n4 ; ++k){
 	blc(stokesAxis)=j; trc(stokesAxis)=j;
 	blc(spectralAxis)=k; trc(spectralAxis)=k;
 	Slicer sl(blc, trc, Slicer::endIsLast);
@@ -720,7 +720,7 @@ void Feather::saveFeatheredImage( const String& imagename ){
       //featherImage.setDefaultMask("mask0");
       Imager::copyMask(featherImage, *highIm_p, maskofHigh);
       if(maskofLow != String("")){
-	featherImage.pixelMask().copyData(LatticeExpr<Bool> (featherImage.pixelMask() && (lowIm_p->pixelMask())));
+	featherImage.pixelMask().copyData(LatticeExpr<bool> (featherImage.pixelMask() && (lowIm_p->pixelMask())));
 	
       }
     }
@@ -730,7 +730,7 @@ void Feather::saveFeatheredImage( const String& imagename ){
     }
  }
 
-  void Feather::applyDishDiam(ImageInterface<Complex>& image, GaussianBeam& beam, Float effDiam, ImageInterface<Float>& fftim, Vector<Quantity>& extraconv){
+  void Feather::applyDishDiam(ImageInterface<Complex>& image, GaussianBeam& beam, float effDiam, ImageInterface<float>& fftim, Vector<Quantity>& extraconv){
     /*
     MathFunc<Float> dd(SPHEROIDAL);
     Vector<Float> valsph(31);
@@ -749,7 +749,7 @@ void Feather::saveFeatheredImage( const String& imagename ){
       }*/
     //////////////////////
     
-    Double freq  = worldFreq(image.coordinates(), 0);
+    double freq  = worldFreq(image.coordinates(), 0);
     //cerr << "Freq " << freq << endl;
     Quantity halfpb=Quantity(1.22*C::c/freq/effDiam, "rad");
     //PBMath1DAiry elpb( Quantity(effDiam,"m"), Quantity(0.01,"m"),
@@ -779,8 +779,8 @@ void Feather::saveFeatheredImage( const String& imagename ){
     
     fftim.set(0.0);
    
-    IPosition center(4, Int((fftim.shape()(0)/4)*2), 
-		     Int((fftim.shape()(1)/4)*2),0,0);
+    IPosition center(4, int((fftim.shape()(0)/4)*2), 
+		     int((fftim.shape()(1)/4)*2),0,0);
     fftim.putAt(1.0, center);
     StokesImageUtil::Convolve(fftim, newBeam, false);
     StokesImageUtil::From(image, fftim);
@@ -828,7 +828,7 @@ void Feather::saveFeatheredImage( const String& imagename ){
 
 
    
- void Feather::feather(ImageInterface<Float>& featherImage, const ImageInterface<Float>& high, const ImageInterface<Float>& low0, const Float& sdScale, const String& lowPSF, const Bool useDefaultPB, const String& vpTableStr, Float effDiam, const Bool doHiPassFilterOnSD){
+ void Feather::feather(ImageInterface<float>& featherImage, const ImageInterface<float>& high, const ImageInterface<float>& low0, const float& sdScale, const String& lowPSF, const bool useDefaultPB, const String& vpTableStr, float effDiam, const bool doHiPassFilterOnSD){
 
    Feather plume;
    plume.setINTImage(high);
@@ -838,7 +838,7 @@ void Feather::saveFeatheredImage( const String& imagename ){
      getLowBeam(low0, lowPSF, useDefaultPB, vpTableStr, lBeam);
      if(lBeam.isNull())
        throw(AipsError("Do not have low resolution beam info "));
-     TempImage<Float> newLow(low0.shape(), low0.coordinates());
+     TempImage<float> newLow(low0.shape(), low0.coordinates());
      newLow.copyData(low0);
      lowInfo.removeRestoringBeam();
      lowInfo.setRestoringBeam(lBeam);
@@ -853,7 +853,7 @@ void Feather::saveFeatheredImage( const String& imagename ){
      plume.setEffectiveDishDiam(effDiam, effDiam);
    }
    else if(doHiPassFilterOnSD){
-     Float xdiam, ydiam;
+     float xdiam, ydiam;
      plume.getEffectiveDishDiam(xdiam, ydiam);
      plume.setEffectiveDishDiam(xdiam, ydiam);
    }
@@ -862,7 +862,7 @@ void Feather::saveFeatheredImage( const String& imagename ){
  }
   
 
-  void Feather::getLowBeam(const ImageInterface<Float>& low0, const String& lowPSF, const Bool useDefaultPB, const String& vpTableStr, GaussianBeam& lBeam){
+  void Feather::getLowBeam(const ImageInterface<float>& low0, const String& lowPSF, const bool useDefaultPB, const String& vpTableStr, GaussianBeam& lBeam){
     LogIO os(LogOrigin("Feather", "getLowBeam()", WHERE));
     PBMath * myPBp = 0;
     if((lowPSF=="") && lBeam.isNull()) {
@@ -880,7 +880,7 @@ void Feather::saveFeatheredImage( const String& imagename ){
 	}
 	Quantity qFreq;
 	{
-	  Double freq  = worldFreq(low0.coordinates(), 0);
+	  double freq  = worldFreq(low0.coordinates(), 0);
 	  qFreq = Quantity( freq, "Hz" );
 	}
 	String band;
@@ -907,12 +907,12 @@ void Feather::saveFeatheredImage( const String& imagename ){
     // get image center direction
     MDirection wcenter;  
     {
-      Int directionIndex=
+      int directionIndex=
 	low0.coordinates().findCoordinate(Coordinate::DIRECTION);
       AlwaysAssert(directionIndex>=0, AipsError);
       DirectionCoordinate
 	directionCoord=low0.coordinates().directionCoordinate(directionIndex);
-      Vector<Double> pcenter(2);
+      Vector<double> pcenter(2);
       pcenter(0) = low0.shape()(0)/2;
       pcenter(1) = low0.shape()(1)/2;    
       directionCoord.toWorld( wcenter, pcenter );
@@ -920,11 +920,11 @@ void Feather::saveFeatheredImage( const String& imagename ){
     
     // make the weight image 
       IPosition myshap(low0.shape());
-      for( uInt k=2; k< myshap.nelements(); ++k){
+      for( unsigned int k=2; k< myshap.nelements(); ++k){
 	myshap(k)=1;
       }
       
-      TempImage<Float> lowpsf0;
+      TempImage<float> lowpsf0;
       TempImage<Complex> cweight(myshap, low0.coordinates());
       if(lowPSF=="") {
 	os << LogIO::NORMAL // Loglevel INFO
@@ -934,7 +934,7 @@ void Feather::saveFeatheredImage( const String& imagename ){
 	  myPBp->applyPB(cweight, cweight, wcenter, Quantity(0.0, "deg"), 
 			 BeamSquint::NONE);
 	  
-	  lowpsf0=TempImage<Float>(cweight.shape(), cweight.coordinates());
+	  lowpsf0=TempImage<float>(cweight.shape(), cweight.coordinates());
 	  
 	  os << LogIO::NORMAL // Loglevel INFO
 	     << "Determining scaling from SD Primary Beam.\n"
@@ -950,21 +950,21 @@ void Feather::saveFeatheredImage( const String& imagename ){
            << "Using specified low resolution PSF to determine weighting.\n" 
 	   << LogIO::POST;
 	// regrid the single dish psf
-	PagedImage<Float> lowpsfDisk(lowPSF);
+	PagedImage<float> lowpsfDisk(lowPSF);
 	IPosition lshape(lowpsfDisk.shape());
 	lshape.resize(4);
 	lshape(2)=1; lshape(3)=1;
-	TempImage<Float>lowpsf(lshape,lowpsfDisk.coordinates());
+	TempImage<float>lowpsf(lshape,lowpsfDisk.coordinates());
 	IPosition blc(lowpsfDisk.shape());
 	IPosition trc(lowpsfDisk.shape());
 	blc(0)=0; blc(1)=0;
 	trc(0)=lowpsfDisk.shape()(0)-1;
 	trc(1)=lowpsfDisk.shape()(1)-1;
-	for( uInt k=2; k < lowpsfDisk.shape().nelements(); ++k){
+	for( unsigned int k=2; k < lowpsfDisk.shape().nelements(); ++k){
 	  blc(k)=0; trc(k)=0;	  	  
 	}// taking first plane
 	Slicer sl(blc, trc, Slicer::endIsLast);
-	lowpsf.copyData(SubImage<Float>(lowpsfDisk, sl, false));
+	lowpsf.copyData(SubImage<float>(lowpsfDisk, sl, false));
 	os << LogIO::NORMAL // Loglevel INFO
 	   << "Determining scaling from low resolution PSF.\n" << LogIO::POST;
 	StokesImageUtil::FitGaussianPSF(lowpsf, lBeam);
@@ -974,19 +974,19 @@ void Feather::saveFeatheredImage( const String& imagename ){
 
   }
 
-  Double Feather::worldFreq(const CoordinateSystem& cs, Int spectralpix){
+  double Feather::worldFreq(const CoordinateSystem& cs, int spectralpix){
     ///freq part
-    Int spectralIndex=cs.findCoordinate(Coordinate::SPECTRAL);
+    int spectralIndex=cs.findCoordinate(Coordinate::SPECTRAL);
     SpectralCoordinate
       spectralCoord=
       cs.spectralCoordinate(spectralIndex);
     Vector<String> units(1); units = "Hz";
     spectralCoord.setWorldAxisUnits(units);	
-    Vector<Double> spectralWorld(1);
-    Vector<Double> spectralPixel(1);
+    Vector<double> spectralWorld(1);
+    Vector<double> spectralPixel(1);
     spectralPixel(0) = spectralpix;
     spectralCoord.toWorld(spectralWorld, spectralPixel);  
-    Double freq  = spectralWorld(0);
+    double freq  = spectralWorld(0);
     return freq;
   }
 

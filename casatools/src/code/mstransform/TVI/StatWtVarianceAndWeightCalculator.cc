@@ -38,37 +38,37 @@ namespace casa {
 StatWtVarianceAndWeightCalculator::StatWtVarianceAndWeightCalculator(
     const shared_ptr<
         StatisticsAlgorithm<
-            Double, Array<Float>::const_iterator, Array<Bool>::const_iterator,
-            Array<Double>::const_iterator
+            double, Array<float>::const_iterator, Array<bool>::const_iterator,
+            Array<double>::const_iterator
         >
     > statAlg,
-    shared_ptr<map<uInt, pair<uInt, uInt>>> samples, Int minSamp
+    shared_ptr<map<unsigned int, pair<unsigned int, unsigned int>>> samples, int minSamp
 ) : _statAlg(statAlg->clone()), _samples(samples), _minSamp(minSamp) {}
 
 StatWtVarianceAndWeightCalculator::~StatWtVarianceAndWeightCalculator() {}
 
-Double StatWtVarianceAndWeightCalculator::computeVariance(
+double StatWtVarianceAndWeightCalculator::computeVariance(
     const Cube<Complex>& data,
-    const Cube<Bool>& flags, const Vector<Double>& exposures,
-    casacore::uInt spw
+    const Cube<bool>& flags, const Vector<double>& exposures,
+    unsigned int spw
 ) const {
     const auto npts = data.size();
-    if ((Int)npts < _minSamp || (Int)nfalse(flags) < _minSamp) {
+    if ((int)npts < _minSamp || (int)nfalse(flags) < _minSamp) {
         // not enough points, trivial
         return 0;
     }
     // called in multi-threaded mode, so need to clone this for each thread
     std::unique_ptr<
         StatisticsAlgorithm<
-            Double, Array<Float>::const_iterator,
-            Array<Bool>::const_iterator, Array<Double>::const_iterator
+            double, Array<float>::const_iterator,
+            Array<bool>::const_iterator, Array<double>::const_iterator
         >
     > statAlg(_statAlg->clone());
     // some data not flagged
     const auto realPart = real(data);
     const auto imagPart = imag(data);
     const auto mask = ! flags;
-    Cube<Double> exposureCube(data.shape());
+    Cube<double> exposureCube(data.shape());
     const auto nPlanes = data.nplane();
     for (size_t i=0; i<nPlanes; ++i) {
         exposureCube.xyPlane(i) = exposures[i];
@@ -88,14 +88,14 @@ Double StatWtVarianceAndWeightCalculator::computeVariance(
     // _samples.second can be updated in two different places, so use
     // a local (per thread) variable and update the object's private field in one
     // place
-    uInt updateSecond = False;
+    unsigned int updateSecond = false;
     if (varSum > 0) {
 #ifdef _OPENMP
 #pragma omp atomic
 #endif
         ++((*_samples)[spw].first);
         if (imagVar == 0 || realVar == 0) {
-            updateSecond = True;
+            updateSecond = true;
         }
         else {
             auto ratio = imagVar/realVar;
@@ -112,20 +112,20 @@ Double StatWtVarianceAndWeightCalculator::computeVariance(
     return varSum/2;
 }
 
-Double StatWtVarianceAndWeightCalculator::computeWeight(
-    const Cube<Complex>& data, const Cube<Bool>& flags,
-    const Vector<Double>& exposures, uInt spw, Double targetExposure
+double StatWtVarianceAndWeightCalculator::computeWeight(
+    const Cube<Complex>& data, const Cube<bool>& flags,
+    const Vector<double>& exposures, unsigned int spw, double targetExposure
 ) const {
     auto varEq = computeVariance(data, flags, exposures, spw);
     return varEq == 0 ? 0 : targetExposure/varEq;
 }
 
-Vector<Double> StatWtVarianceAndWeightCalculator::computeWeights(
-    const Cube<Complex>& data, const Cube<Bool>& flags,
-    const Vector<Double>& exposures, uInt spw
+Vector<double> StatWtVarianceAndWeightCalculator::computeWeights(
+    const Cube<Complex>& data, const Cube<bool>& flags,
+    const Vector<double>& exposures, unsigned int spw
 ) const {
     auto varEq = computeVariance(data, flags, exposures, spw);
-    return varEq == 0 ? Vector<Double>(exposures.size(), 0) : exposures/varEq;
+    return varEq == 0 ? Vector<double>(exposures.size(), 0) : exposures/varEq;
 }
 
 }

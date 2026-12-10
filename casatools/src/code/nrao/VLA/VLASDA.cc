@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <cstdint>
 #include <nrao/VLA/VLASDA.h>
 #include <casacore/casa/Utilities/Assert.h>
 #include <casacore/casa/BasicSL/String.h>
@@ -41,7 +42,7 @@ VLASDA::VLASDA()
 {
 }
 
-VLASDA::VLASDA(ByteSource& record, uInt offset)
+VLASDA::VLASDA(ByteSource& record, unsigned int offset)
   :itsRecord(record),
    itsOffset(offset)
 {
@@ -66,31 +67,31 @@ VLASDA& VLASDA::operator=(const VLASDA& other) {
   return *this;
 }
 
-void VLASDA::attach(ByteSource& record, uInt offset) {
+void VLASDA::attach(ByteSource& record, unsigned int offset) {
   itsRecord = record;
   itsOffset = offset;
   DebugAssert(record.isReadable(), AipsError);
   DebugAssert(record.isSeekable(), AipsError);
 }
 
-uInt VLASDA::trueChannels(VLAEnum::CDA cda) const {
-  Int64 where = itsOffset + 2*(18);
+unsigned int VLASDA::trueChannels(VLAEnum::CDA cda) const {
+  std::int64_t where = itsOffset + 2*(18);
   if (cda > VLAEnum::CDA1) where++;
   itsRecord.seek(where);
-  uChar byte;
+  unsigned char byte;
   itsRecord >> byte;
-  uInt exponent;
+  unsigned int exponent;
   if ((cda == VLAEnum::CDA0) || (cda == VLAEnum::CDA2)) {
     exponent = (byte & 0xf0) >> 4;
   } else {
     exponent = (byte & 0x0f);
   }
-  uInt nChan = 1;
+  unsigned int nChan = 1;
   return nChan << exponent;
 }
 
-uInt VLASDA::nChannels(VLAEnum::CDA cda) const {
-  uInt nChan = trueChannels(cda);
+unsigned int VLASDA::nChannels(VLAEnum::CDA cda) const {
+  unsigned int nChan = trueChannels(cda);
   if (nChan > 1) nChan--;
     // A special kludge because the first channel is the vector average of the
     // inner 3/4 of the remaining channels. I discard the first channel and
@@ -98,29 +99,29 @@ uInt VLASDA::nChannels(VLAEnum::CDA cda) const {
   return nChan;
 }
 
-Double VLASDA::obsFrequency(VLAEnum::CDA cda) const {
+double VLASDA::obsFrequency(VLAEnum::CDA cda) const {
   // Calculate the centre frequency using the edge frequency to allow for
   // channel offsets.
-  Double freq = edgeFrequency(cda);
+  double freq = edgeFrequency(cda);
   freq += nChannels(cda)/2.0 * channelWidth(cda);
   return freq;
 }
 
-Double VLASDA::edgeFrequency(VLAEnum::CDA cda) const {
+double VLASDA::edgeFrequency(VLAEnum::CDA cda) const {
 
-  uInt which=cda;
+  unsigned int which=cda;
   // Trap full-pol sp-line modes correctly
   if (correlatorMode()==VLAEnum::PA) which=0;  // only the A (& C) freq
   if (correlatorMode()==VLAEnum::PB) which=1;  // only the B (& D) freq
-  Int64 where = itsOffset + 2*(40+which*4) ;
+  std::int64_t where = itsOffset + 2*(40+which*4) ;
   itsRecord.seek(where);
-  Double edgeFreq;
+  double edgeFreq;
   itsRecord >> edgeFreq;
   edgeFreq *= 1E9;
 
   where = itsOffset + 2*(56+which*4) ;
   itsRecord.seek(where);
-  Double centreFreq;
+  double centreFreq;
   itsRecord >> centreFreq;
   centreFreq *= 1E9;
   if (edgeFreq > centreFreq) {//Looks like we are pointing to the upper edge
@@ -131,10 +132,10 @@ Double VLASDA::edgeFrequency(VLAEnum::CDA cda) const {
   if (nChannels(cda) > 1) {
     where = itsOffset + 2*(162+which);
     itsRecord.seek(where);
-    uShort offset;
+    unsigned short offset;
     itsRecord >> offset;
     if (offset > 0) {
-      edgeFreq += static_cast<Double>(offset)*channelWidth(cda);
+      edgeFreq += static_cast<double>(offset)*channelWidth(cda);
     }
   }
   if (nChannels(cda) > 1) { 
@@ -147,35 +148,35 @@ Double VLASDA::edgeFrequency(VLAEnum::CDA cda) const {
   return edgeFreq;
 }
 
-Bool VLASDA::dopplerTracking(VLAEnum::CDA cda) const {
-  Int64 where = itsOffset + 2*(153+uInt(cda))+1 ;
+bool VLASDA::dopplerTracking(VLAEnum::CDA cda) const {
+  std::int64_t where = itsOffset + 2*(153+static_cast<unsigned int>(cda))+1 ;
   itsRecord.seek(where);
-  Char code;
+  char code;
   itsRecord >> code;
   if (code == 'F' || code == ' ') return false;
   return true;
 }
 
-Double VLASDA::restFrequency(VLAEnum::CDA cda) const {
-  Double freq;
-  Int64 where = itsOffset + 2*(137+uInt(cda)*4) ;
+double VLASDA::restFrequency(VLAEnum::CDA cda) const {
+  double freq;
+  std::int64_t where = itsOffset + 2*(137+static_cast<unsigned int>(cda)*4) ;
   itsRecord.seek(where);
   itsRecord >> freq;
   return freq*1E6;
 }
 
-Double VLASDA::radialVelocity(VLAEnum::CDA cda) const {
-  Int64 where = itsOffset + 2*(121+uInt(cda)*4) ;
+double VLASDA::radialVelocity(VLAEnum::CDA cda) const {
+  std::int64_t where = itsOffset + 2*(121+static_cast<unsigned int>(cda)*4) ;
   itsRecord.seek(where);
-  Double rv;
+  double rv;
   itsRecord >> rv;
   return rv*1E3;
 }
 
 MFrequency::Types VLASDA::restFrame(VLAEnum::CDA cda) const {
-  Int64 where = itsOffset + 2*(153+uInt(cda)) ;
+  std::int64_t where = itsOffset + 2*(153+static_cast<unsigned int>(cda)) ;
   itsRecord.seek(where);
-  Char code;
+  char code;
   itsRecord >> code;
   switch (code) {
   case 'G':
@@ -194,9 +195,9 @@ MFrequency::Types VLASDA::restFrame(VLAEnum::CDA cda) const {
 }
 
 MDoppler::Types VLASDA::dopplerDefn(VLAEnum::CDA cda) const {
-  Int64 where = itsOffset + 2*(153+uInt(cda))+1 ;
+  std::int64_t where = itsOffset + 2*(153+static_cast<unsigned int>(cda))+1 ;
   itsRecord.seek(where);
-  Char code;
+  char code;
   itsRecord >> code;
   switch (code) {
   case 'Z':
@@ -208,25 +209,25 @@ MDoppler::Types VLASDA::dopplerDefn(VLAEnum::CDA cda) const {
   return  MDoppler::N_Types;
 }
 
-Double VLASDA::channelWidth(VLAEnum::CDA cda) const {
+double VLASDA::channelWidth(VLAEnum::CDA cda) const {
   if (trueChannels(cda) == 1) {
     return correlatedBandwidth(cda);
   } // As word 166 is only valid is spectral line mode!
-  const Int64 where = itsOffset + 2*(166+uInt(cda));
+  const std::int64_t where = itsOffset + 2*(166+static_cast<unsigned int>(cda));
   itsRecord.seek(where);
-  Short exponent;
+  short exponent;
   itsRecord >> exponent;
-  const Int factor = 1 << exponent;
-  return 50.0/Double(factor)*1E6;
+  const int factor = 1 << exponent;
+  return 50.0/double(factor)*1E6;
 }
 
-Double VLASDA::correlatedBandwidth(VLAEnum::CDA cda) const {
-  Int64 where = itsOffset + 2*(100) ;
+double VLASDA::correlatedBandwidth(VLAEnum::CDA cda) const {
+  std::int64_t where = itsOffset + 2*(100) ;
   if (cda > VLAEnum::CDA1) where++;
   itsRecord.seek(where);
-  uChar byte;
+  unsigned char byte;
   itsRecord >> byte;
-  Int code;
+  int code;
   if ((cda == VLAEnum::CDA0) || (VLAEnum::CDA2)) {
     code = (byte & 0xf0) >> 4;
   } else {
@@ -235,52 +236,52 @@ Double VLASDA::correlatedBandwidth(VLAEnum::CDA cda) const {
   if (trueChannels(cda) > 1) {
     if (code == 7) return 25.0/32.0 * 1E6;
     if (code == 9) return 25.0/128.0 * 1E6;
-    Int factor = 1 << code;
-    return 50.0/static_cast<Double>(factor) * 1E6;
+    int factor = 1 << code;
+    return 50.0/static_cast<double>(factor) * 1E6;
   } else {// continuum
     if (code == 7) return 25.0/128.0 * 1E6;
     if (code == 8) return 70.0 * 1E6;
     if (code == 9) return doubleInf();
-    Int factor = 1 << code;
-    return 50.0/static_cast<Double>(factor) * 1E6;
+    int factor = 1 << code;
+    return 50.0/static_cast<double>(factor) * 1E6;
   }
 }
 
-Double VLASDA::filterBandwidth(VLAEnum::CDA cda) const {
-  Int64 where = itsOffset + 2*(101) ;
+double VLASDA::filterBandwidth(VLAEnum::CDA cda) const {
+  std::int64_t where = itsOffset + 2*(101) ;
   if (cda > VLAEnum::CDA1) where++;
   itsRecord.seek(where);
-  uChar byte;
+  unsigned char byte;
   itsRecord >> byte;
-  Int code;
+  int code;
   if ((cda == VLAEnum::CDA0) || (VLAEnum::CDA2)) {
     code = (byte & 0xf0) >> 4;
   } else {
     code = (byte & 0x0f);
   }
   if (code == 4) {
-    Float retVal;
+    float retVal;
     setNaN(retVal);
     return retVal;
   }
   if (code == 3) return 1E200; // Should translate into Inf
-  Int factor = 1 << code;
-  return 50.0/Double(factor)*1E6;
+  int factor = 1 << code;
+  return 50.0/double(factor)*1E6;
 }
 
 VLAEnum::CorrMode VLASDA::correlatorMode() const {
-  const Int64 where = itsOffset + 2*(157) ;
+  const std::int64_t where = itsOffset + 2*(157) ;
   itsRecord.seek(where);
-  Char modeChars[4];
+  char modeChars[4];
   itsRecord.read(4, modeChars);
-  uInt strLen = 4;
+  unsigned int strLen = 4;
   if (modeChars[3] == ' ')  strLen--;
   if (strLen == 3 && modeChars[2] == ' ')  strLen--;
   if (strLen == 2 && modeChars[1] == ' ')  strLen--;
   return VLAEnum::corrMode(String(modeChars, strLen));
 }
 
-uInt VLASDA::npol(VLAEnum::CDA cda) const {
+unsigned int VLASDA::npol(VLAEnum::CDA cda) const {
   const VLAEnum::CorrMode mode = correlatorMode();
   switch (mode) {
   case VLAEnum::CONTINUUM:
@@ -483,7 +484,7 @@ Matrix<VLAEnum::IF> VLASDA::ifUsage(VLAEnum::CDA cda) const {
   return Matrix<VLAEnum::IF>(2,1);
 }
 
-uInt VLASDA::electronicPath(VLAEnum::CDA cda) const {
+unsigned int VLASDA::electronicPath(VLAEnum::CDA cda) const {
   const VLAEnum::CorrMode mode = correlatorMode();
   if (mode == VLAEnum::PA) return 0;
   if (mode == VLAEnum::PB) return 1;
@@ -491,41 +492,41 @@ uInt VLASDA::electronicPath(VLAEnum::CDA cda) const {
   return 1;
 }
 
-uInt VLASDA::subArray() const {
-  const Int64 where = itsOffset;
+unsigned int VLASDA::subArray() const {
+  const std::int64_t where = itsOffset;
   itsRecord.seek(where);
-  Short id;
+  short id;
   itsRecord >> id;
   DebugAssert(id >= 0, AipsError);
   return id;
 }
 
 String VLASDA::arrayConfig() const {
-  const Int64 where = itsOffset + 2*(10);
+  const std::int64_t where = itsOffset + 2*(10);
   itsRecord.seek(where);
-  Char c[2];
+  char c[2];
   itsRecord.read(2,c);
-  uInt len = 2;
+  unsigned int len = 2;
   if (c[1] == ' ') len = 1;
   return String(c, len);
 }
 
-Vector<Double> VLASDA::sourceDir() const {
-  Vector<Double> pos(2);
-  const Int64 where = itsOffset + 2*(24);
+Vector<double> VLASDA::sourceDir() const {
+  Vector<double> pos(2);
+  const std::int64_t where = itsOffset + 2*(24);
   itsRecord.seek(where);
-  Bool isACopy;
-  Double* dPtr = pos.getStorage(isACopy);
+  bool isACopy;
+  double* dPtr = pos.getStorage(isACopy);
   itsRecord.read(2,dPtr);
   pos.putStorage(dPtr, isACopy);
   return pos;
 }
 
 String VLASDA::sourceName() const {
-  Int64 where = itsOffset + 2*(1) ;
+  std::int64_t where = itsOffset + 2*(1) ;
   itsRecord.seek(where);
-  Int len = 16;
-  Char *c = new Char[len];
+  int len = 16;
+  char *c = new char[len];
   itsRecord.read(len, c);
   while (len > 0 && c[--len] == ' ');
   String name(c, len+1);
@@ -533,35 +534,35 @@ String VLASDA::sourceName() const {
   return name;
 }
 
-Int VLASDA::sourceQual() const {
-  Int64 where = itsOffset + 2*(9) ;
+int VLASDA::sourceQual() const {
+  std::int64_t where = itsOffset + 2*(9) ;
   itsRecord.seek(where);
-  Short qual;
+  short qual;
   itsRecord >> qual;
   return qual;
 }
 
-Double VLASDA::intTime() const {
-  Int64 where = itsOffset + 2*(19) ;
+double VLASDA::intTime() const {
+  std::int64_t where = itsOffset + 2*(19) ;
   itsRecord.seek(where);
-  Short interrupts;
+  short interrupts;
   itsRecord >> interrupts;
-  return Double(interrupts)/19.2;
+  return double(interrupts)/19.2;
 }
 
-Double VLASDA::obsTime() const {
-  Int64 where = itsOffset + 2*(72) ;
+double VLASDA::obsTime() const {
+  std::int64_t where = itsOffset + 2*(72) ;
   itsRecord.seek(where);
-  Double radians;
+  double radians;
   itsRecord >> radians;
   return radians/(2.0*M_PI) * 60.0 * 60.0 * 24.0 - intTime()/2.0;
 }
 
 String VLASDA::obsId() const {
-  Int64 where = itsOffset + 2*(11) ;
+  std::int64_t where = itsOffset + 2*(11) ;
   itsRecord.seek(where);
-  Int len = 6;
-  Char *c = new Char[len];
+  int len = 6;
+  char *c = new char[len];
   itsRecord.read(len, c);
   while (len > 0 && c[--len] == ' ');
   String name(c, len+1);
@@ -570,11 +571,11 @@ String VLASDA::obsId() const {
 }
 
 String VLASDA::obsMode() const {
-  const Int64 where = itsOffset + 2*(15);
+  const std::int64_t where = itsOffset + 2*(15);
   itsRecord.seek(where);
-  Char c[2];
+  char c[2];
   itsRecord.read(2,c);
-  uInt len = 2;
+  unsigned int len = 2;
   return String(c, len);
 }
 
@@ -665,17 +666,17 @@ String VLASDA::obsModeFull() const {
 }
 
 String VLASDA::calCode() const {
-  Int64 where = itsOffset + 2*(16) ;
+  std::int64_t where = itsOffset + 2*(16) ;
   itsRecord.seek(where);
-  Char c;
+  char c;
   itsRecord >> c;
   return String(1, c);
 }
 
 MDirection::Types VLASDA::epoch() const {
-  const Int64 where = itsOffset + 2*(161) ;
+  const std::int64_t where = itsOffset + 2*(161) ;
   itsRecord.seek(where);
-  Short year;
+  short year;
   itsRecord >> year;
   if (year == 2000) {
     return MDirection::J2000;
@@ -689,10 +690,10 @@ MDirection::Types VLASDA::epoch() const {
   return MDirection::N_Types;
 }
 
-Bool VLASDA::smoothed() const {
-  Int64 where = itsOffset + 2*(159) ;
+bool VLASDA::smoothed() const {
+  std::int64_t where = itsOffset + 2*(159) ;
   itsRecord.seek(where);
-  Char c;
+  char c;
   itsRecord >> c;
   if (c == 'H') return true;
   itsRecord >> c;

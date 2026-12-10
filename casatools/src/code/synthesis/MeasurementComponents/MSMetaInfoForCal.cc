@@ -43,7 +43,7 @@ using namespace vi;
 // Constructor
 MSMetaInfoForCal::MSMetaInfoForCal(String msname) : 
   msname_(msname), 
-  msOk_(False),
+  msOk_(false),
   nAnt_(4),
   nSpw_(1),
   nFld_(1),
@@ -63,16 +63,16 @@ MSMetaInfoForCal::MSMetaInfoForCal(String msname) :
     //  This ensures that smallish time-to-Id maps will get cached
     //   (instead of one-off column info needed to calculate them)
     //  This is appropriate for the the calibration context
-    Float msmdcache=0.95*4.0f*Float(ms_->nrow())/1e6;
+    float msmdcache=0.95*4.0f*float(ms_->nrow())/1e6;
     msmdcache=min(msmdcache,50.0);
     msmd_ = new MSMetaData(ms_,msmdcache);
 
     // MS seems to be available
-    msOk_=True;
+    msOk_=true;
     
     // Fill from msmd
     nAnt_=msmd_->nAntennas();
-    nSpw_=msmd_->nSpw(True);
+    nSpw_=msmd_->nSpw(true);
     nFld_=msmd_->nFields();
 
   }
@@ -83,43 +83,43 @@ MSMetaInfoForCal::MSMetaInfoForCal(String msname) :
 // Construct from a supplied MS object
 MSMetaInfoForCal::MSMetaInfoForCal(const MeasurementSet& ms) :
   msname_(ms.tableName()), 
-  msOk_(True),      // A good MS was supplied, presumably...
+  msOk_(true),      // A good MS was supplied, presumably...
   nAnt_(0),
   nSpw_(0),
   nFld_(0),
   centerFreqs_(0),
   ms_(NULL),        // ... but we won't have our own MS pointer
   msmd_(new MSMetaData(&ms,  // Form MSMetaData directly (not more than 50MB)
-		       min(50.0,0.95f*4.0f*Float(ms.nrow())/1e6))),
+		       min(50.0,0.95f*4.0f*float(ms.nrow())/1e6))),
   ssp_(NULL)
 {
   // Fill counters from msmd
   nAnt_=msmd_->nAntennas();
-  nSpw_=msmd_->nSpw(True);
+  nSpw_=msmd_->nSpw(true);
   nFld_=msmd_->nFields();
 }
 
 MSMetaInfoForCal::MSMetaInfoForCal(const MeasurementSet& ms, String msname) :
   msname_(msname), 
-  msOk_(True),      // A good MS was supplied, presumably...
+  msOk_(true),      // A good MS was supplied, presumably...
   nAnt_(0),
   nSpw_(0),
   nFld_(0),
   centerFreqs_(0),
   ms_(NULL),        // ... but we won't have our own MS pointer
   msmd_(new MSMetaData(&ms,  // Form MSMetaData directly (not more than 50MB)
-		       min(50.0,0.95f*4.0f*Float(ms.nrow())/1e6))),
+		       min(50.0,0.95f*4.0f*float(ms.nrow())/1e6))),
   ssp_(NULL)
 {
   // Fill counters from msmd
   nAnt_=msmd_->nAntennas();
-  nSpw_=msmd_->nSpw(True);
+  nSpw_=msmd_->nSpw(true);
   nFld_=msmd_->nFields();
 }
 
-MSMetaInfoForCal::MSMetaInfoForCal(uInt nAnt,uInt nSpw,uInt nFld) : 
+MSMetaInfoForCal::MSMetaInfoForCal(unsigned int nAnt,unsigned int nSpw,unsigned int nFld) : 
   msname_("<noms>"), 
-  msOk_(False),
+  msOk_(false),
   nAnt_(nAnt),
   nSpw_(nSpw),
   nFld_(nFld),
@@ -136,7 +136,7 @@ MSMetaInfoForCal::MSMetaInfoForCal(uInt nAnt,uInt nSpw,uInt nFld) :
 //   (useful for testing w/ actual (spoofed) data iteration
 MSMetaInfoForCal::MSMetaInfoForCal(const vi::SimpleSimVi2Parameters& sspar) :
   msname_("<noms>"), 
-  msOk_(False),
+  msOk_(false),
   nAnt_(sspar.nAnt_),
   nSpw_(sspar.nSpw_),
   nFld_(sspar.nField_),
@@ -178,12 +178,12 @@ const SimpleSimVi2Parameters& MSMetaInfoForCal::ssp() const {
 }
 
 // Antenna name, by index
-String MSMetaInfoForCal::antennaName(uInt iant) const {
+String MSMetaInfoForCal::antennaName(unsigned int iant) const {
   if (msOk_ && msmd_) {
-    std::map<String, uInt> mymap;
-    vector<uInt> ids(1);
+    std::map<String, unsigned int> mymap;
+    vector<unsigned int> ids(1);
     ids[0]=iant;
-    uInt nAnt=msmd_->nAntennas();
+    unsigned int nAnt=msmd_->nAntennas();
     if (iant < nAnt)
       return msmd_->getAntennaNames(mymap,ids)[0];
     else {
@@ -210,22 +210,22 @@ String MSMetaInfoForCal::antennaName(uInt iant) const {
 // Antenna names list, by index
 void MSMetaInfoForCal::antennaNames(Vector<String>& antnames) const {
   if (msOk_ && msmd_) {
-    std::map<String, uInt> mymap;
+    std::map<String, unsigned int> mymap;
     Vector<String> asV(msmd_->getAntennaNames(mymap));
     antnames.reference(asV);
   }
   else {
     antnames.resize(nAnt_);
-    for (uInt iant=0;iant<nAnt_;++iant)
+    for (unsigned int iant=0;iant<nAnt_;++iant)
       antnames[iant]="AntennaId"+casacore::ValueToString(iant);
   }
 }
 
 // Field name, by index
-String MSMetaInfoForCal::spwName(uInt ispw) const {
+String MSMetaInfoForCal::spwName(unsigned int ispw) const {
 
   if (msOk_ && msmd_) {
-    uInt nSpw=msmd_->nSpw(True);
+    unsigned int nSpw=msmd_->nSpw(true);
     if (ispw<nSpw)
       return msmd_->getSpwNames()[ispw];
     else {
@@ -250,12 +250,12 @@ String MSMetaInfoForCal::spwName(uInt ispw) const {
 }
 
 // Field name, by index
-String MSMetaInfoForCal::fieldName(uInt ifld) const {
+String MSMetaInfoForCal::fieldName(unsigned int ifld) const {
 
   if (msOk_ && msmd_) {
-    vector<uInt> ids(1);
+    vector<unsigned int> ids(1);
     ids[0]=ifld;
-    uInt nFld=msmd_->nFields();
+    unsigned int nFld=msmd_->nFields();
     if (ifld<nFld)
       return msmd_->getFieldNamesForFieldIDs(ids)[0];
     else {
@@ -286,13 +286,13 @@ void MSMetaInfoForCal::fieldNames(Vector<String>& fldnames) const {
   }
   else {
     fldnames.resize(nFld_);
-    for (uInt ifld=0;ifld<nFld_;++ifld)
+    for (unsigned int ifld=0;ifld<nFld_;++ifld)
       fldnames[ifld]="FieldId"+casacore::ValueToString(ifld);
   }
 }
 
 // Field id at time
-Int MSMetaInfoForCal::fieldIdAtTime(Double time) const {
+int MSMetaInfoForCal::fieldIdAtTime(double time) const {
   if (msOk_ && msmd_) {
     // Assume 0.1s is adequate time resolution (may need to revisit?)
     return *(msmd_->getFieldsForTimes(time,0.1).begin());
@@ -302,7 +302,7 @@ Int MSMetaInfoForCal::fieldIdAtTime(Double time) const {
 }
 
 // Scan number at time
-Int MSMetaInfoForCal::scanNumberAtTime(Double time) const {
+int MSMetaInfoForCal::scanNumberAtTime(double time) const {
   if (msOk_ && msmd_) {
     // Assume 0.1s is adequate time resolution (may need to revisit?)
     return *(msmd_->getScansForTimes(time,0.1,-1,-1).begin());
@@ -312,14 +312,14 @@ Int MSMetaInfoForCal::scanNumberAtTime(Double time) const {
 
 }
 
-Double MSMetaInfoForCal::centerFreq(uInt ispw) const {
+double MSMetaInfoForCal::centerFreq(unsigned int ispw) const {
   
   // If centerFreqs_ not yet filled, do it
   if (centerFreqs_.nelements()==0) {
     if (msOk_ && msmd_) {
       centerFreqs_.resize(nSpw());
       vector<Quantity> centerFreqQ=msmd_->getCenterFreqs();
-      for (uInt ispw=0;ispw<nSpw();++ispw) {
+      for (unsigned int ispw=0;ispw<nSpw();++ispw) {
 	centerFreqs_[ispw]=centerFreqQ[ispw].getValue("GHz");
       }
     }

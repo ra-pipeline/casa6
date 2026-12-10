@@ -51,9 +51,9 @@ public:
 
   // Constructor
   DJones(VisSet& vs);
-  DJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  DJones(casacore::String msname,int MSnAnt,int MSnSpw);
   DJones(const MSMetaInfoForCal& msmc);
-  DJones(const casacore::Int& nAnt);
+  DJones(const int& nAnt);
 
   virtual ~DJones();
 
@@ -77,7 +77,7 @@ public:
   virtual Jones::JonesType jonesType() { return Jones::General; };
 
   // We can solve for polarization with D
-  virtual casacore::Int solvePol() { return solvePol_; };
+  virtual int solvePol() { return solvePol_; };
 
   // Specialization that conditions raw data & model for OTF pol solving
   virtual void setUpForPolSolve(vi::VisBuffer2& vb);
@@ -85,7 +85,7 @@ public:
   // Hazard a guess at parameters
   virtual void guessPar(VisBuffer& vb);
   virtual void guessPar(SDBList& sdbs);
-  virtual void guessPar(SDBList&,const casacore::Bool&);  // VI2
+  virtual void guessPar(SDBList&,const bool&);  // VI2
 
   // Update the parameters from solving
   //  (in linear approx, we always set the source update to zero, for now!)
@@ -109,28 +109,28 @@ public:
 
   virtual void createCorruptor(const VisIter& vi, 
 			       const casacore::Record& simpar, 
-			       const casacore::Int nSim);
+			       const int nSim);
 protected:
 
   // D has two casacore::Complex parameters
-  virtual casacore::Int nPar() { return 2; };
+  virtual int nPar() { return 2; };
 
   // Jones matrix elements are trivial?
   //  true if GenLinear, false if General
-  virtual casacore::Bool trivialJonesElem() { return (jonesType()==Jones::GenLinear); };  
+  virtual bool trivialJonesElem() { return (jonesType()==Jones::GenLinear); };  
   // dD/dp are trivial
-  virtual casacore::Bool trivialDJ() { return true; };
+  virtual bool trivialDJ() { return true; };
 
   // Non-trivial Jones matrix calculation
-  virtual void calcOneJones(casacore::Vector<casacore::Complex>& mat, casacore::Vector<casacore::Bool>& mOk,
-			    const casacore::Vector<casacore::Complex>& par, const casacore::Vector<casacore::Bool>& pOk);
+  virtual void calcOneJones(casacore::Vector<casacore::Complex>& mat, casacore::Vector<bool>& mOk,
+			    const casacore::Vector<casacore::Complex>& par, const casacore::Vector<bool>& pOk);
 
   // Initialize trivial dJs
   virtual void initTrivDJ();
 
 private:
 
-  casacore::Int solvePol_;
+  int solvePol_;
   DJonesCorruptor *dcorruptor_p;
   
 
@@ -146,9 +146,9 @@ public:
 
   // Constructor
   DfJones(VisSet& vs);
-  DfJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  DfJones(casacore::String msname,int MSnAnt,int MSnSpw);
   DfJones(const MSMetaInfoForCal& msmc);
-  DfJones(const casacore::Int& nAnt);
+  DfJones(const int& nAnt);
 
   virtual ~DfJones();
 
@@ -158,7 +158,7 @@ public:
 
   // This is the freq-dep version of D 
   //   (this is the ONLY fundamental difference from D)
-  virtual casacore::Bool freqDepPar() { return true; };
+  virtual bool freqDepPar() { return true; };
   
 };
 
@@ -173,9 +173,9 @@ public:
 
   // Constructor
   DlinJones(VisSet& vs);
-  DlinJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  DlinJones(casacore::String msname,int MSnAnt,int MSnSpw);
   DlinJones(const MSMetaInfoForCal& msmc);
-  DlinJones(const casacore::Int& nAnt);
+  DlinJones(const int& nAnt);
 
   virtual ~DlinJones();
 
@@ -198,9 +198,9 @@ public:
 
   // Constructor
   DflinJones(VisSet& vs);
-  DflinJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  DflinJones(casacore::String msname,int MSnAnt,int MSnSpw);
   DflinJones(const MSMetaInfoForCal& msmc);
-  DflinJones(const casacore::Int& nAnt);
+  DflinJones(const int& nAnt);
 
   virtual ~DflinJones();
 
@@ -210,7 +210,7 @@ public:
 
   // This is the freq-dep version of D 
   //   (this is the ONLY fundamental difference from D)
-  virtual casacore::Bool freqDepPar() { return true; };
+  virtual bool freqDepPar() { return true; };
 
 };
 
@@ -224,9 +224,9 @@ public:
 
   // Constructor
   DllsJones(VisSet& vs);
-  DllsJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  DllsJones(casacore::String msname,int MSnAnt,int MSnSpw);
   DllsJones(const MSMetaInfoForCal& msmc);
-  DllsJones(const casacore::Int& nAnt);
+  DllsJones(const int& nAnt);
 
 
   virtual ~DllsJones();
@@ -239,8 +239,8 @@ public:
   virtual Jones::JonesType jonesType() { return Jones::General; };
 
   // Dlin now uses generic gather, but solves for itself per solution
-  virtual casacore::Bool useGenericGatherForSolve() { return true; };
-  virtual casacore::Bool useGenericSolveOne() { return false; }
+  virtual bool useGenericGatherForSolve() { return true; };
+  virtual bool useGenericSolveOne() { return false; }
 
   // Local implementation of selfSolveOne (generalized signature)
   //   call solveOneVB with the first (and only?) VB
@@ -269,9 +269,9 @@ public:
 
   // Constructor
   DfllsJones(VisSet& vs);
-  DfllsJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  DfllsJones(casacore::String msname,int MSnAnt,int MSnSpw);
   DfllsJones(const MSMetaInfoForCal& msmc);
-  DfllsJones(const casacore::Int& nAnt);
+  DfllsJones(const int& nAnt);
 
   virtual ~DfllsJones();
 
@@ -281,7 +281,7 @@ public:
 
   // This is the freq-dep version of D 
   //   (this is the ONLY fundamental difference from D)
-  virtual casacore::Bool freqDepPar() { return true; };
+  virtual bool freqDepPar() { return true; };
 
 };
 

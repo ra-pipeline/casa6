@@ -4,22 +4,22 @@ private:
 
 
 std::unique_ptr<casacore::LogIO> _log;
-std::unique_ptr<casacore::Function<casacore::Double, casacore::Double> > _functional;
+std::unique_ptr<casacore::Function<double, double> > _functional;
 
 functional(
-	casacore::Polynomial<casacore::Double>*& function
+	casacore::Polynomial<double>*& function
 );
 
 functional(
-	casacore::Gaussian1D<casacore::Double>*& function
+	casacore::Gaussian1D<double>*& function
 );
 
 functional(
-	casacore::Gaussian2D<casacore::Double>*& function
+	casacore::Gaussian2D<double>*& function
 );
 
 functional(
-	casacore::PowerLogarithmicPolynomial<casacore::Double>*& function
+	casacore::PowerLogarithmicPolynomial<double>*& function
 );
 
 /*

@@ -3,19 +3,19 @@
 using namespace casacore;
 namespace casa{
 
-  Double VLABandMinFreqDefaults[VLABeamCalc_NumBandCodes] = // (Hz)
+  double VLABandMinFreqDefaults[VLABeamCalc_NumBandCodes] = // (Hz)
     {
       1.34E9, 4.5E9, 8.0E9, 14.4E9, 22.0E9, 40.0E9, 0.1E9  
     };
-  Double VLABandMaxFreqDefaults[VLABeamCalc_NumBandCodes] = 
+  double VLABandMaxFreqDefaults[VLABeamCalc_NumBandCodes] = 
     {
       1.73E9, 5.0E9, 8.8E9, 15.4E9, 24.0E9, 50.0E9, 0.3E9      
     };
-  Double EVLABandMinFreqDefaults[EVLABeamCalc_NumBandCodes] = 
+  double EVLABandMinFreqDefaults[EVLABeamCalc_NumBandCodes] = 
     {
       0.9E9, 2.0E9, 4.0E9, 8.0E9, 12.0E9, 18.0E9, 26.5E9, 40.0E9 
     };
-  Double EVLABandMaxFreqDefaults[EVLABeamCalc_NumBandCodes] = 
+  double EVLABandMaxFreqDefaults[EVLABeamCalc_NumBandCodes] = 
     {
       2.0E9, 4.0E9, 8.0E9, 12.0E9, 18.0E9, 26.5E9, 40.0E9, 50.0E9
     };

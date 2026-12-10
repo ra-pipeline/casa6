@@ -34,7 +34,7 @@ namespace casa {
 Vi2FlagCubeDataProvider::Vi2FlagCubeDataProvider(
 	vi::VisibilityIterator2 *vi2,
 	const std::set<MSMainEnums::PredefinedColumns> &mergedColumns,
-	Bool omit_flagged_data)
+	bool omit_flagged_data)
 	: Vi2DataProvider(
 		vi2,
 		mergedColumns,
@@ -42,7 +42,7 @@ Vi2FlagCubeDataProvider::Vi2FlagCubeDataProvider(
 		omit_flagged_data,
 		false) {}
 
-const Cube<Bool>& Vi2FlagCubeDataProvider::dataArray() {
+const Cube<bool>& Vi2FlagCubeDataProvider::dataArray() {
 	return vi2->getVisBuffer()->flagCube();
 }
 

@@ -215,9 +215,9 @@ protected:
 
 	// variables used to initialize the FlagDataHandler
 	casacore::String msname_p;
-	casacore::uShort iterationApproach_p;
-	casacore::Double timeInterval_p;
-	casacore::Bool isMS_p;
+	unsigned short iterationApproach_p;
+	double timeInterval_p;
+	bool isMS_p;
 
 
 	// members to parse to selectData
@@ -238,11 +238,11 @@ protected:
 	casacore::String mode_p;
 	casacore::Record agentParams_p;
 	FlagAgentSummary *summaryAgent_p;
-	casacore::Bool combinescans_p;
-	casacore::Bool extendflags_p;
+	bool combinescans_p;
+	bool extendflags_p;
 
 	// true if there are apply and unapply parameters in the list
-	casacore::Bool mixed_p;
+	bool mixed_p;
 
 	// Display agent parameters
     casa::FlagAgentDisplay *displayAgent_p;
@@ -264,7 +264,7 @@ public:
 	void done();
 
 	// configure the tool, open the MS
-	bool open(casacore::String msname, casacore::Double ntime);
+	bool open(casacore::String msname, double ntime);
 
 	// parse the data selection
 	bool selectData(casacore::Record selrec);
@@ -284,7 +284,7 @@ public:
         bool initAgents();
 
 	// Run the tool and write the flags to the MS
-	casacore::Record run(casacore::Bool writeflags, casacore::Bool sequential=true);
+	casacore::Record run(bool writeflags, bool sequential=true);
 
 	// Flag backup methods
 	bool printFlagSelections();
@@ -297,34 +297,34 @@ public:
 	// Parse parameters for manual
 	bool parseManualParameters(casacore::String field, casacore::String spw, casacore::String array, casacore::String feed, casacore::String scan,
        	    casacore::String antenna, casacore::String uvrange, casacore::String timerange,casacore::String correlation,
-       	    casacore::String intent, casacore::String observation, casacore::Bool autocorr, casacore::Bool apply);
+       	    casacore::String intent, casacore::String observation, bool autocorr, bool apply);
 
 	// Parse parameters for clip
 	bool parseClipParameters(casacore::String field, casacore::String spw, casacore::String array, casacore::String feed, casacore::String scan,
        	    casacore::String antenna, casacore::String uvrange, casacore::String timerange,casacore::String correlation,
        	    casacore::String intent, casacore::String observation, casacore::String datacolumn,
-       	    casacore::Vector<casacore::Double> clipminmax, casacore::Bool clipoutside, casacore::Bool channelavg, casac::variant chanbin, casacore::Bool timeavg,
-       	    casacore::String timebin, casacore::Bool clipzeros, casacore::Bool apply);
+       	    casacore::Vector<double> clipminmax, bool clipoutside, bool channelavg, casac::variant chanbin, bool timeavg,
+       	    casacore::String timebin, bool clipzeros, bool apply);
 
 	// Parse parameters for quack
 	bool parseQuackParameters(casacore::String field, casacore::String spw, casacore::String array, casacore::String feed, casacore::String scan,
        	    casacore::String antenna, casacore::String uvrange, casacore::String timerange,casacore::String correlation,
-       	    casacore::String intent, casacore::String observation, casacore::String quackmode, casacore::Double quackinterval,
-       	    casacore::Bool quackincrement, casacore::Bool apply);
+       	    casacore::String intent, casacore::String observation, casacore::String quackmode, double quackinterval,
+       	    bool quackincrement, bool apply);
 
 	// Parse parameters for elevation
 	bool parseElevationParameters(casacore::String field, casacore::String spw, casacore::String array, casacore::String feed,
 			casacore::String scan, casacore::String antenna, casacore::String uvrange, casacore::String timerange, casacore::String correlation,
-       	    casacore::String intent, casacore::String observation, casacore::Double lowerlimit, casacore::Double upperlimit,
-       	    casacore::Bool apply);
+       	    casacore::String intent, casacore::String observation, double lowerlimit, double upperlimit,
+       	    bool apply);
 
 	// Parse parameters for tfcrop
 	bool parseTfcropParameters(casacore::String field, casacore::String spw, casacore::String array, casacore::String feed,
 			casacore::String scan, casacore::String antenna, casacore::String uvrange, casacore::String timerange, casacore::String correlation,
-       	    casacore::String intent, casacore::String observation, casacore::Double ntime, casacore::Bool combinescans,
-       	    casacore::String datacolumn, casacore::Double timecutoff, casacore::Double freqcutoff, casacore::String timefit,
-       	    casacore::String freqfit, casacore::Int maxnpieces, casacore::String flagdimension, casacore::String usewindowstats,
-       	    casacore::Int halfwin, casacore::Bool extendflags, casacore::Bool apply, casacore::Bool channelavg, casac::variant chanbin, casacore::Bool timeavg,
+       	    casacore::String intent, casacore::String observation, double ntime, bool combinescans,
+       	    casacore::String datacolumn, double timecutoff, double freqcutoff, casacore::String timefit,
+       	    casacore::String freqfit, int maxnpieces, casacore::String flagdimension, casacore::String usewindowstats,
+       	    int halfwin, bool extendflags, bool apply, bool channelavg, casac::variant chanbin, bool timeavg,
        	    casacore::String timebin);
 
 	// Parse parameters for the 'antint' mode (antenna integrations)
@@ -335,20 +335,20 @@ public:
 				   casacore::String correlation, casacore::String intent,
 				   casacore::String observation,
 				   casacore::String antint_ref_antenna,
-				   casacore::Double minchanfrac,
-				   casacore::Bool verbose, casacore::Bool apply);
+				   double minchanfrac,
+				   bool verbose, bool apply);
 
 	// Parse parameters for extend
 	bool parseExtendParameters(casacore::String field="", casacore::String spw="", casacore::String array="", casacore::String feed="",
 			casacore::String scan="", casacore::String antenna="", casacore::String uvrange="", casacore::String timerange="", casacore::String correlation="",
-       	    casacore::String intent="", casacore::String observation="", casacore::Double ntime=0.0, casacore::Bool combinescans=false,
-       	    casacore::Bool extendpols=true, casacore::Double growtime=50.0, casacore::Double growfreq=50.0, casacore::Bool growaround=false,
-       	    casacore::Bool flagneartime=false, casacore::Bool flagnearfreq=false, casacore::Bool apply=true);
+       	    casacore::String intent="", casacore::String observation="", double ntime=0.0, bool combinescans=false,
+       	    bool extendpols=true, double growtime=50.0, double growfreq=50.0, bool growaround=false,
+       	    bool flagneartime=false, bool flagnearfreq=false, bool apply=true);
 
 	// Parse parameters for summary
 	bool parseSummaryParameters(casacore::String field, casacore::String spw, casacore::String array, casacore::String feed,
 			casacore::String scan, casacore::String antenna, casacore::String uvrange, casacore::String timerange, casacore::String correlation,
-       	    casacore::String intent, casacore::String observation, casacore::Bool spwchan, casacore::Bool spwcorr, casacore::Bool basecnt, casacore::Bool fieldcnt,
+       	    casacore::String intent, casacore::String observation, bool spwchan, bool spwcorr, bool basecnt, bool fieldcnt,
        	    casacore::String name);
 
 private:
@@ -358,12 +358,12 @@ private:
 	AgentFlagger& operator=(const AgentFlagger &)  {return *this;};
 
 	// Maximum between two numbers
-	void getMax(casacore::Double value);
+	void getMax(double value);
 
 	// Check if mode is valid against a list of known modes
 	bool isModeValid(casacore::String mode);
 
-	casacore::Bool validateDataColumn(casacore::String datacol);
+	bool validateDataColumn(casacore::String datacol);
 
 	// Sink used to store history
 	casacore::LogSink logSink_p;
@@ -372,7 +372,7 @@ private:
 	static const bool dbg;
 
 	// Store the temporary maximum value
-	casacore::Double max_p;
+	double max_p;
 };
 
 

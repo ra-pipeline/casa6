@@ -108,7 +108,7 @@ template<class T> casacore::LogIO& ImageHistory<T>::getLogSink() {
 }
 
 template<class T> std::vector<String> ImageHistory<T>::get(
-    Bool list
+    bool list
 ) const {
     std::vector<String> t;
     const LoggerHolder& logger = _image->logger();
@@ -122,7 +122,7 @@ template<class T> std::vector<String> ImageHistory<T>::get(
                 ? LogOrigin(getClass(), __func__)
                 : LogOrigin(iter->location());
             msg.origin(lor);
-            Double jdn = iter->time()/C::day + C::MJD0;
+            double jdn = iter->time()/C::day + C::MJD0;
             Time mytime(jdn);
             msg.messageTime(mytime);
             msg.message(msgString, true);
@@ -175,7 +175,7 @@ ImageHistory<T>::getApplicationHistory(
 }
 
 template<class T> vector<std::string> ImageHistory<T>::getAsStdStrings(
-        casacore::Bool list
+        bool list
 ) const {
     vector<casacore::String> hist = get(list);
     vector<std::string> x;

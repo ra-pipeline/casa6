@@ -39,7 +39,7 @@ const casacore::String ImageConcatenator<T>::_class = "ImageConcatenator";
 template <class T>
 ImageConcatenator<T>::ImageConcatenator(
     std::vector<casacore::String>& imageNames, const casacore::String& outname,
-	casacore::Bool overwrite
+	bool overwrite
 ) : _imageNames(imageNames), _outname(outname), _overwrite(overwrite) {
     ThrowIf(
         _imageNames.size() < 2,
@@ -63,13 +63,13 @@ ImageConcatenator<T>::~ImageConcatenator() {}
 
 template <class T>
 void ImageConcatenator<T>::setAxis(int axis) {
-    uInt count = 0;
-    Int oAxis = 0;
+    unsigned int count = 0;
+    int oAxis = 0;
     for (const auto name: _imageNames) {
         auto image = ImageFactory::fromFile(name, T(0), false);
         if (axis >= 0) {
             ThrowIf(
-                axis >= (casacore::Int)image->ndim(),
+                axis >= (int)image->ndim(),
                 "Specified zero-based value of axis exceeds "
                 "number of dimensions in " + image->name()
             );
@@ -116,13 +116,13 @@ SPIIT ImageConcatenator<T>::concatenate() {
     auto myImage = ImageFactory::fromFile(_imageNames[0], T(0), false);
     auto ndim = myImage->ndim();
     const auto& csys = myImage->coordinates();
-    casacore::Int whichCoordinate, axisInCoordinate;
+    int whichCoordinate, axisInCoordinate;
     csys.findPixelAxis(whichCoordinate, axisInCoordinate, _axis);
     const auto ctype = csys.coordinate(whichCoordinate).type();
     const auto pix = csys.referencePixel();
    	auto isIncreasing = false;
-    casacore::Vector<casacore::Double> minVals;
-    casacore::uInt n = 0;
+    casacore::Vector<double> minVals;
+    unsigned int n = 0;
     if (! _relax || _reorder) {
 		n = _imageNames.size();
 		minVals.resize(n);
@@ -131,7 +131,7 @@ SPIIT ImageConcatenator<T>::concatenate() {
         );
     }
     auto dataType = myImage->dataType();
-    for (uInt i = 1; i < n; ++i) { 
+    for (unsigned int i = 1; i < n; ++i) { 
         auto myIm = ImageFactory::fromFile(_imageNames[i], T(0), false);
         ThrowIf(
             myIm->ndim() != ndim,
@@ -170,7 +170,7 @@ SPIIT ImageConcatenator<T>::concatenate() {
 			isIncreasing ? casacore::Sort::Ascending
 			    : casacore::Sort::Descending
 		);
-		casacore::Vector<casacore::uInt> indices;
+		casacore::Vector<unsigned int> indices;
 		sorter.sort(indices, n);
         auto tmp = _imageNames;
 		auto iter = tmp.begin();
@@ -199,7 +199,7 @@ SPIIT ImageConcatenator<T>::concatenate() {
         casacore::Directory eldir(p);
         eldir.create(_overwrite);
         auto rootdir = eldir.path().absoluteName();
-        casacore::uInt k = 0;
+        unsigned int k = 0;
         auto copyNames = _imageNames;
         // FIXME probably needs to be imageList since imageList can get screwed around above
         for (auto imname: _imageNames) {
@@ -261,7 +261,7 @@ template <class T> void ImageConcatenator<T>::setMode(const casacore::String& my
 
 template <class T> void ImageConcatenator<T>::_addImage(
 	std::shared_ptr<casacore::ImageConcat<T>> pConcat, const casacore::String& name,
-    casacore::Bool first
+    bool first
 ) const {
     if (first) {
         pConcat->setImage(*ImageFactory::fromFile(name, T(0), false), _relax);
@@ -284,8 +284,8 @@ template <class T> void ImageConcatenator<T>::_addImage(
 	}
 }
 
-template <class T> casacore::Bool ImageConcatenator<T>::_minAxisValues(
-    casacore::Double& mymin, const casacore::CoordinateSystem& csys,
+template <class T> bool ImageConcatenator<T>::_minAxisValues(
+    double& mymin, const casacore::CoordinateSystem& csys,
     const casacore::IPosition& shape
 ) const {
     auto pix = csys.referencePixel();

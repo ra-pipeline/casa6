@@ -74,7 +74,7 @@ public:
 	// to give the deconvolved Gaussian source.  The return is true if the model appears
 	// to be a point source and the output model will be set to
 	// the parameters of the beam.
-	static casacore::Bool deconvolve(
+	static bool deconvolve(
 		Angular2DGaussian& deconvolvedSize,
 		const Angular2DGaussian& convolvedSize,
 		const casacore::GaussianBeam& beam

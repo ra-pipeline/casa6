@@ -51,19 +51,19 @@ class BriggsCubeWeightor{
 
    BriggsCubeWeightor();
    BriggsCubeWeightor(vi::VisibilityIterator2& vi, const casacore::String& rmode,
-		       const casacore::Quantity& noise, const casacore::Double robust,
+		       const casacore::Quantity& noise, const double robust,
 		       const casacore::ImageInterface<casacore::Complex>& templateimage,
-                      const casacore::RecordInterface& inrec, const casacore::Double& fracBW,
-		       const casacore::Int superUniformBox=0,
-		      const casacore::Bool multiField=false);
+                      const casacore::RecordInterface& inrec, const double& fracBW,
+		       const int superUniformBox=0,
+		      const bool multiField=false);
    //This constructor will require that init be called at a later stage
    BriggsCubeWeightor(const casacore::String& rmode,
 		       const casacore::Quantity& noise,
-		      const casacore::Double robust, const casacore::Double& fracBW, const
-		      casacore::Int superUniformBox=0,
-		      const casacore::Bool multiField=false);
+		      const double robust, const double& fracBW, const
+		      int superUniformBox=0,
+		      const bool multiField=false);
     
-    void weightUniform(casacore::Matrix<casacore::Float>& imweight, const vi::VisBuffer2& vb);
+    void weightUniform(casacore::Matrix<float>& imweight, const vi::VisBuffer2& vb);
     //initialize
     // inRec is a record interface from FTMachine that is used to set the state of the weight gridder ftmachines
     //contains frame info etc.
@@ -71,43 +71,43 @@ class BriggsCubeWeightor{
     casacore::String initImgWeightCol(vi::VisibilityIterator2& vi,const casacore::ImageInterface<casacore::Complex>& templateimage, const casacore::RecordInterface& inRec);
 	
   private:
-    void initializeFTMachine(const casacore::uInt index, const casacore::ImageInterface<casacore::Complex>& templateimage, const casacore::RecordInterface& inrec);
-    void cube2Matrix(const casacore::Cube<casacore::Bool>& fcube, casacore::Matrix<casacore::Bool>& fMat);
+    void initializeFTMachine(const unsigned int index, const casacore::ImageInterface<casacore::Complex>& templateimage, const casacore::RecordInterface& inrec);
+    void cube2Matrix(const casacore::Cube<bool>& fcube, casacore::Matrix<bool>& fMat);
 
     casacore::String makeScratchImagingWeightTable(std::shared_ptr<casacore::Table>& weightTable, const casacore::String& postfix);
-	void getWeightUniform(const casacore::Array<casacore::Float>& wgtDensity, casacore::Matrix<casacore::Float>& imweight, const vi::VisBuffer2& vb);
-	void readWeightColumn(casacore::Matrix<casacore::Float>& imweight, const vi::VisBuffer2& vb);
-  void fillImgWeightCol(vi::VisibilityIterator2& vi, const casacore::Record&  inRec, const casacore::Int msid, const casacore::Int obsid, std::vector<pair<casacore::Int, casacore::Int> >& fieldsToUse, const casacore::uInt swingpad, const casacore::IPosition& origShp, casacore::CoordinateSystem cs);
-  casacore::Int estimateSwingChanPad(vi::VisibilityIterator2& vi, const casacore::Int msid, const casacore::Int obsid, const casacore::CoordinateSystem& cs, const casacore::Int imNChan, const casacore::String& ephemtab="");
-  casacore::Bool compareframe(const casacore::MFrequency::Types frame,
+	void getWeightUniform(const casacore::Array<float>& wgtDensity, casacore::Matrix<float>& imweight, const vi::VisBuffer2& vb);
+	void readWeightColumn(casacore::Matrix<float>& imweight, const vi::VisBuffer2& vb);
+  void fillImgWeightCol(vi::VisibilityIterator2& vi, const casacore::Record&  inRec, const int msid, const int obsid, std::vector<pair<int, int> >& fieldsToUse, const unsigned int swingpad, const casacore::IPosition& origShp, casacore::CoordinateSystem cs);
+  int estimateSwingChanPad(vi::VisibilityIterator2& vi, const int msid, const int obsid, const casacore::CoordinateSystem& cs, const int imNChan, const casacore::String& ephemtab="");
+  bool compareframe(const casacore::MFrequency::Types frame,
                               const vi::VisBuffer2& vb);
   casacore::Block<
-      std::shared_ptr<casacore::ImageInterface<casacore::Float>>>
+      std::shared_ptr<casacore::ImageInterface<float>>>
       grids_p;
 
   casacore::Block<std::shared_ptr<refim::GridFT>> ft_p;
-  std::map<casacore::String, casacore::Int> multiFieldMap_p;
-  std::map<casacore::Int, std::set<casacore::Int>> msObsMap_p;
-  casacore::Block<casacore::Vector<casacore::Float>> f2_p, d2_p;
-  casacore::Float uscale_p, vscale_p;
-  casacore::Int uorigin_p, vorigin_p;
-  casacore::Int nx_p, ny_p;
+  std::map<casacore::String, int> multiFieldMap_p;
+  std::map<int, std::set<int>> msObsMap_p;
+  casacore::Block<casacore::Vector<float>> f2_p, d2_p;
+  float uscale_p, vscale_p;
+  int uorigin_p, vorigin_p;
+  int nx_p, ny_p;
   casacore::String rmode_p;
   casacore::Quantity noise_p;
-  casacore::Double robust_p;
-  casacore::Int superUniformBox_p;
-  casacore::Bool multiField_p;
-  casacore::Bool initialized_p;
-  casacore::Double refFreq_p;
-  casacore::InterpolateArray1D<casacore::Double,
+  double robust_p;
+  int superUniformBox_p;
+  bool multiField_p;
+  bool initialized_p;
+  double refFreq_p;
+  casacore::InterpolateArray1D<double,
                                casacore::Complex>::InterpolationMethod
       freqInterpMethod_p;
-  casacore::Bool freqFrameValid_p;
+  bool freqFrameValid_p;
   VisImagingWeight visWgt_p;
 
-  casacore::Double fracBW_p;
+  double fracBW_p;
   std::shared_ptr<casacore::Table> wgtTab_p;
-  std::map<std::pair<casacore::uInt, casacore::rownr_t>, casacore::rownr_t>
+  std::map<std::pair<unsigned int, casacore::rownr_t>, casacore::rownr_t>
       vbrowms2wgtrow_p;
   casacore::String imWgtColName_p;
  };

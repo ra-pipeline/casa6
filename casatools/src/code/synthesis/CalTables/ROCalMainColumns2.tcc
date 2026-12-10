@@ -138,7 +138,7 @@ template<class T>
 void ROCalMainColumns2<T>::attach (const CalTable2& calTable, 
 				   casacore::TableColumn& tabCol, 
 				   MSCalEnums::colDef colEnum, 
-				   const casacore::Bool& optional)
+				   const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // casacore::Input:
@@ -167,7 +167,7 @@ template<class T>
 void ROCalMainColumns2<T>::attach (const CalTable2& calTable, 
 				   casacore::ROArrayMeasColumn<casacore::MFrequency>& tabCol,
 				   MSCalEnums::colDef colEnum, 
-				   const casacore::Bool& optional)
+				   const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // casacore::Input:
@@ -197,7 +197,7 @@ template<class T>
 void ROCalMainColumns2<T>::attach (const CalTable2& calTable, 
 				   casacore::ROArrayMeasColumn<casacore::MEpoch>& tabCol,
 				   MSCalEnums::colDef colEnum, 
-				   const casacore::Bool& optional)
+				   const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // casacore::Input:
@@ -227,7 +227,7 @@ template<class T>
 void ROCalMainColumns2<T>::attach (const CalTable2& calTable, 
 				   casacore::ROArrayMeasColumn<casacore::MDirection>& tabCol,
 				   MSCalEnums::colDef colEnum, 
-				   const casacore::Bool& optional)
+				   const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // casacore::Input:
@@ -257,7 +257,7 @@ template<class T>
 void ROCalMainColumns2<T>::attach (const CalTable2& calTable, 
 				   casacore::ROScalarMeasColumn<casacore::MEpoch>& tabCol,
 				   MSCalEnums::colDef colEnum, 
-				   const casacore::Bool& optional)
+				   const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // casacore::Input:
@@ -285,9 +285,9 @@ void ROCalMainColumns2<T>::attach (const CalTable2& calTable,
 
 template<class T>
 void ROCalMainColumns2<T>::attach (const CalTable2& calTable, 
-				   casacore::ROScalarQuantColumn<casacore::Double>& tabCol,
+				   casacore::ROScalarQuantColumn<double>& tabCol,
 				   MSCalEnums::colDef colEnum, 
-				   const casacore::Bool& optional)
+				   const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // casacore::Input:

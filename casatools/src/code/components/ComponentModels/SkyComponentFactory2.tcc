@@ -39,11 +39,11 @@ namespace casa {
 // moved from ImageAnalysis. See comments in ImageUtilities.h
 // TODO the only thing that uses this is ImageFitter. So move it there
 template <class T> SkyComponent SkyComponentFactory::encodeSkyComponent(
-    casacore::LogIO& os, casacore::Double& facToJy,
+    casacore::LogIO& os, double& facToJy,
     const casacore::ImageInterface<T>& subIm, ComponentType::Shape model,
-    const casacore::Vector<casacore::Double>& parameters,
-    casacore::Stokes::StokesTypes stokes, casacore::Bool xIsLong,
-    casacore::Bool deconvolveIt, const casacore::GaussianBeam& beam
+    const casacore::Vector<double>& parameters,
+    casacore::Stokes::StokesTypes stokes, bool xIsLong,
+    bool deconvolveIt, const casacore::GaussianBeam& beam
 ) {
     //
     // This function takes a vector of doubles and converts them to

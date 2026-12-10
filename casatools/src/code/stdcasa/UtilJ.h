@@ -65,7 +65,7 @@ class AipsErrorTrace : public casacore::AipsError {
 
 public:
 
-    AipsErrorTrace ( const casacore::String &msg, const casacore::String &filename, casacore::uInt lineNumber,
+    AipsErrorTrace ( const casacore::String &msg, const casacore::String &filename, unsigned int lineNumber,
                      Category c = GENERAL);
 
 };

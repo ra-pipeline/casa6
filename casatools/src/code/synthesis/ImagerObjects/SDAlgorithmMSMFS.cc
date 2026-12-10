@@ -63,7 +63,7 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
 
-    SDAlgorithmMSMFS::SDAlgorithmMSMFS( uInt nTaylorTerms, Vector<Float> scalesizes, Float smallscalebias):
+    SDAlgorithmMSMFS::SDAlgorithmMSMFS( unsigned int nTaylorTerms, Vector<float> scalesizes, float smallscalebias):
         SDAlgorithmBase(),
         //    itsImages(),
         itsMatPsfs(), itsMatResiduals(), itsMatModels(),
@@ -96,7 +96,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         itsMatModels.resize( itsNTerms );
 
         ////  Why is this needed ?  I hope this is by reference.
-        for(uInt tix=0; tix<2*itsNTerms-1; tix++)
+        for(unsigned int tix=0; tix<2*itsNTerms-1; tix++)
         {
             if(tix<itsNTerms)
             {
@@ -134,9 +134,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             itsMTCleaner.setntaylorterms( itsNTerms );
             itsMTCleaner.initialise( itsImages->getShape()[0], itsImages->getShape()[1] );
 
-            for(uInt tix=0; tix<2*itsNTerms-1; tix++)
+            for(unsigned int tix=0; tix<2*itsNTerms-1; tix++)
             {
-                Matrix<Float> tempMat;
+                Matrix<float> tempMat;
                 tempMat.reference( itsMatPsfs[tix] );
                 itsMTCleaner.setpsf( tix, tempMat );
                 ///	itsMTCleaner.setpsf( tix, itsMatPsfs[tix] );
@@ -156,17 +156,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
         // Parts to be repeated at each minor cycle start....
 
-        Matrix<Float> tempmask(itsMatMask);
+        Matrix<float> tempmask(itsMatMask);
         itsMTCleaner.setmask( tempmask );
 
-        for(uInt tix=0; tix<itsNTerms; tix++)
+        for(unsigned int tix=0; tix<itsNTerms; tix++)
         {
-            Matrix<Float> tempMat;
+            Matrix<float> tempMat;
             tempMat.reference( itsMatResiduals[tix] );
             itsMTCleaner.setresidual( tix, tempMat );
             //	itsMTCleaner.setresidual( tix, itsMatResiduals[tix] );
 
-            Matrix<Float> tempMat2;
+            Matrix<float> tempMat2;
             tempMat2.reference( itsMatModels[tix] );
             itsMTCleaner.setmodel( tix, tempMat2 );
             //	itsMTCleaner.setmodel( tix, itsMatModels[tix] );
@@ -176,10 +176,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         itsImages->calcFractionalBandwidth();
     }
 
-    Long SDAlgorithmMSMFS::estimateRAM(const vector<int>& imsize){
+    long SDAlgorithmMSMFS::estimateRAM(const vector<int>& imsize){
         ///taken from imager_resource_predictor.py
 
-        Long mem=0;
+        long mem=0;
         IPosition shp;
         if(itsImages){
             shp=itsImages->getShape();
@@ -192,32 +192,32 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         //throw(AipsError("Deconvolver cannot estimate the memory usage at this point"));
 
         // psf patches in the Hessian
-        Long nscales=itsScaleSizes.nelements();
-        Long n4d = (nscales * (nscales+1) / 2.0) * (itsNTerms * (itsNTerms+1) / 2);
+        long nscales=itsScaleSizes.nelements();
+        long n4d = (nscales * (nscales+1) / 2.0) * (itsNTerms * (itsNTerms+1) / 2);
 
-        Long nsupport = Long(Float(100.0/Float(shp(0)))* Float(100.0/Float(shp(1))* Float(n4d + nscales)));
+        long nsupport = long(float(100.0/float(shp(0)))* float(100.0/float(shp(1))* float(n4d + nscales)));
 
-        Long nfull = 2 + 2 + 3 * nscales + 3 * itsNTerms + (2 * itsNTerms - 1) + 2 * itsNTerms * nscales;
-        Long nfftserver = 1 + 2*2 ; /// 1 float and 2 complex
+        long nfull = 2 + 2 + 3 * nscales + 3 * itsNTerms + (2 * itsNTerms - 1) + 2 * itsNTerms * nscales;
+        long nfftserver = 1 + 2*2 ; /// 1 float and 2 complex
 
-        Long mystery = 1 + 1;  /// TODO
+        long mystery = 1 + 1;  /// TODO
 
-        Long ntotal = nsupport + nfull + nfftserver + mystery;
-        mem=sizeof(Float)*(shp(0))*(shp(1))*ntotal/1024;
+        long ntotal = nsupport + nfull + nfftserver + mystery;
+        mem=sizeof(float)*(shp(0))*(shp(1))*ntotal/1024;
 
         return mem;
     }
 
-    void SDAlgorithmMSMFS::takeOneStep( Float loopgain, Int cycleNiter, Float cycleThreshold, Float &peakresidual, Float &modelflux, Int &iterdone)
+    void SDAlgorithmMSMFS::takeOneStep( float loopgain, int cycleNiter, float cycleThreshold, float &peakresidual, float &modelflux, int &iterdone)
     {
 
         iterdone = itsMTCleaner.mtclean( cycleNiter, 0.0, loopgain, cycleThreshold );
 
         if( iterdone==-2 ) throw(AipsError("MT-Cleaner error : Non-invertible Hessian. Please check if the multi-frequency data selection is appropriate for a polynomial fit of the desired order."));
 
-        for(uInt tix=0; tix<itsNTerms; tix++)
+        for(unsigned int tix=0; tix<itsNTerms; tix++)
         {
-            Matrix<Float> tempMat;
+            Matrix<float> tempMat;
             tempMat.reference( itsMatModels[tix] );
 
             itsMTCleaner.getmodel( tix, tempMat ); //itsMatModels[tix] );
@@ -232,9 +232,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
         // Retrieve residual to be saved to the .residual file in finalizeDeconvolver
-        for(uInt tix=0; tix<itsNTerms; tix++)
+        for(unsigned int tix=0; tix<itsNTerms; tix++)
         {
-            casacore::Matrix<Float> tmp;
+            casacore::Matrix<float> tmp;
             itsMTCleaner.getresidual(tix, tmp); // possible room for optimization here -> get residual without extra tmp copy? maybe change getResidual to accept an array?
             itsMatResiduals[tix] = tmp;
         }
@@ -251,7 +251,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         //    itsModel.put( itsMatModel );
 
         // Why is this needed ?  If the matrices are by reference, then why do we need this ?
-        for(uInt tix=0; tix<itsNTerms; tix++)
+        for(unsigned int tix=0; tix<itsNTerms; tix++)
         {
             (itsImages->residual(tix))->put( itsMatResiduals[tix] );
             (itsImages->model(tix))->put( itsMatModels[tix] );
@@ -269,7 +269,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         //////  Put some image misc info in here, to say if it has been done or not.
 
         // Loop over polarization planes here, as MTC knows only about Matrices.
-        Int nSubChans, nSubPols;
+        int nSubChans, nSubPols;
 
         queryDesiredShape(nSubChans, nSubPols, imagestore->getShape());
 
@@ -277,10 +277,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         ImageBeamSet restoringBeams;
         restoringBeams.resize(nSubChans, nSubPols);
 
-        for( Int chanid=0; chanid<nSubChans;chanid++) // redundant since only 1 chan
+        for( int chanid=0; chanid<nSubChans;chanid++) // redundant since only 1 chan
         {
 
-            for( Int polid=0; polid<nSubPols;polid++) // one pol plane at a time
+            for( int polid=0; polid<nSubPols;polid++) // one pol plane at a time
             {
                 itsImages = imagestore->getSubImageStore( 0, 1, chanid, nSubChans, polid, nSubPols );
 
@@ -291,9 +291,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 {
 
                     itsMatPsfs.resize( 2*itsNTerms-1 );
-                    for(uInt tix=0; tix<2*itsNTerms-1; tix++)
+                    for(unsigned int tix=0; tix<2*itsNTerms-1; tix++)
                     {
-                        (itsImages->psf(tix))->get( itsMatPsfs[tix], True );
+                        (itsImages->psf(tix))->get( itsMatPsfs[tix], true );
                     }
 
                     //cout << "Setting up the MT Cleaner once" << endl;
@@ -302,9 +302,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                     itsMTCleaner.setntaylorterms( itsNTerms );
                     itsMTCleaner.initialise( itsImages->getShape()[0], itsImages->getShape()[1] );
 
-                    for(uInt tix=0; tix<2*itsNTerms-1; tix++)
+                    for(unsigned int tix=0; tix<2*itsNTerms-1; tix++)
                     {
-                        Matrix<Float> tempMat;
+                        Matrix<float> tempMat;
                         tempMat.reference( itsMatPsfs[tix] );
                         itsMTCleaner.setpsf( tix, tempMat );
                         ///	itsMTCleaner.setpsf( tix, itsMatPsfs[tix] );
@@ -314,28 +314,28 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 /// -----------------------------------------
 
 
-                Vector<TempImage<Float> > tempResOrig(itsNTerms);
+                Vector<TempImage<float> > tempResOrig(itsNTerms);
 
                 // Set residual images into mtcleaner
-                for(uInt tix=0; tix<itsNTerms; tix++)
+                for(unsigned int tix=0; tix<itsNTerms; tix++)
                 {
-                    Array<Float> tempArr;
-                    (itsImages->residual(tix))->get( tempArr, True );
-                    Matrix<Float> tempMat;
+                    Array<float> tempArr;
+                    (itsImages->residual(tix))->get( tempArr, true );
+                    Matrix<float> tempMat;
                     tempMat.reference( tempArr );
                     itsMTCleaner.setresidual( tix, tempMat );
 
                     // Also save them temporarily (copies)
-                    tempResOrig[tix] = TempImage<Float>(itsImages->getShape(), itsImages->residual(tix)->coordinates());
-                    tempResOrig[tix].copyData( LatticeExpr<Float>(* ( itsImages->residual(tix) ) ) );
+                    tempResOrig[tix] = TempImage<float>(itsImages->getShape(), itsImages->residual(tix)->coordinates());
+                    tempResOrig[tix].copyData( LatticeExpr<float>(* ( itsImages->residual(tix) ) ) );
                 }
 
                 // Modify the original in place
                 itsMTCleaner.computeprincipalsolution();
 
-                for(uInt tix=0; tix<itsNTerms; tix++)
+                for(unsigned int tix=0; tix<itsNTerms; tix++)
                 {
-                    Matrix<Float> tempRes;
+                    Matrix<float> tempRes;
                     itsMTCleaner.getresidual(tix,tempRes);
                     (itsImages->residual(tix))->put( tempRes );
                 }
@@ -348,8 +348,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 restoringBeams.setBeam(chanid, polid, thisBeam);
 
                 // Put back original unmodified residuals.o
-                for(uInt tix=0; tix<itsNTerms; tix++) {
-                    (itsImages->residual(tix))->copyData( LatticeExpr<Float>( tempResOrig(tix) ) );
+                for(unsigned int tix=0; tix<itsNTerms; tix++) {
+                    (itsImages->residual(tix))->copyData( LatticeExpr<float>( tempResOrig(tix) ) );
                 }
             } // for polid loop
         }// for chanid loop
@@ -360,7 +360,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         // because the PB does not change between runs, and attempting removeMask +
         // copyMask when mask0 is already on disk triggers a table-cache conflict
         if (nSubPols > 1) {
-            for (uInt tix=0; tix<itsNTerms; tix++)
+            for (unsigned int tix=0; tix<itsNTerms; tix++)
             {
                 if( imagestore->image(tix)->getDefaultMask() != "mask0" ) {
                     SIImageStore::copyMask(imagestore->residual(tix),imagestore->image(tix));
@@ -372,7 +372,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         // This log message is important. This call of imagestore->image(...) is the first call if there is
         // a multi-channel or multi-pol image. This is what will set the units correctly. Ref. CAS-13153
         os << LogIO::POST << "Restored images : ";
-        for(uInt tix=0; tix<itsNTerms; tix++)
+        for(unsigned int tix=0; tix<itsNTerms; tix++)
         {
             os << LogIO::POST << imagestore->image(tix)->name() << "  (model=" << imagestore->model(tix)->name() << ") " ;
 

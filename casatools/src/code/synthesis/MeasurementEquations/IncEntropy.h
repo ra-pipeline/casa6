@@ -116,7 +116,7 @@ class IncEntropy
 
   
   // calculate the entropy for the whole image
-  virtual casacore::Float formEntropy() = 0;
+  virtual float formEntropy() = 0;
   
   // calculate the Gradient dot Gradient matrix
   virtual void formGDG(casacore::Matrix<double> & ) = 0;
@@ -125,7 +125,7 @@ class IncEntropy
   virtual void formGDGStep(casacore::Matrix<double> & ) = 0;
   
   // calculate Gradient dot Step
-  virtual casacore::Double formGDS() = 0;
+  virtual double formGDS() = 0;
   
   // report the entropy type for a logging message
   virtual void  entropyType(casacore::String &) = 0;
@@ -139,15 +139,15 @@ class IncEntropy
   virtual void infoBanner() = 0;
 
   // infoPerIteration
-  virtual void infoPerIteration(casacore::uInt iteration) = 0;
+  virtual void infoPerIteration(unsigned int iteration) = 0;
 
   // are there any constraints on how the Image minimum
   // gets relaxed?
-  virtual casacore::Float relaxMin() = 0;
+  virtual float relaxMin() = 0;
   
   // each entropy type can have its distinct convergence
   // criteria
-  virtual casacore::Bool testConvergence() = 0;
+  virtual bool testConvergence() = 0;
 
  protected:
 
@@ -177,16 +177,16 @@ public:
   ~IncEntropyI();
 
   // calculate the entropy for the whole image
-  casacore::Float formEntropy();
+  float formEntropy();
   
   // calculate the Gradient dot Gradient matrix
-  void formGDG(casacore::Matrix<casacore::Double>& );
+  void formGDG(casacore::Matrix<double>& );
   
   // calculate the Gradient dot Gradient matrix, calculate Step
   void formGDGStep(casacore::Matrix<double> & );
   
   // calculate Gradient dot Step
-  casacore::Double formGDS();
+  double formGDS();
   
   // report the entropy type for a logging message
   void entropyType(casacore::String & str) 
@@ -199,14 +199,14 @@ public:
   void infoBanner();
 
   // infoIteration
-  void infoPerIteration(casacore::uInt iteration);
+  void infoPerIteration(unsigned int iteration);
 
   // relax image Min
-  casacore::Float relaxMin();
+  float relaxMin();
 
   // each entropy type can have its distinct convergence
   // criteria
-  casacore::Bool testConvergence();
+  bool testConvergence();
 
 protected:
   
@@ -229,16 +229,16 @@ public:
   ~IncEntropyEmptiness();
 
   // calculate the entropy for the whole image
-  casacore::Float formEntropy();
+  float formEntropy();
   
   // calculate the Gradient dot Gradient matrix
-  void formGDG(casacore::Matrix<casacore::Double>& );
+  void formGDG(casacore::Matrix<double>& );
   
   // calculate the Gradient dot Gradient matrix, calculate Step
   void formGDGStep(casacore::Matrix<double> & );
   
   // calculate Gradient dot Step
-  casacore::Double formGDS();
+  double formGDS();
   
   // report the entropy type for a logging message
   void entropyType(casacore::String & str) 
@@ -251,14 +251,14 @@ public:
   void infoBanner();
 
   // infoIteration
-  void infoPerIteration(casacore::uInt iteration);
+  void infoPerIteration(unsigned int iteration);
 
   // relax image Min
-  casacore::Float relaxMin();
+  float relaxMin();
 
   // each entropy type can have its distinct convergence
   // criteria
-  casacore::Bool testConvergence();
+  bool testConvergence();
 
 protected:
   

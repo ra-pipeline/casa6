@@ -44,8 +44,8 @@ template<class T> void ImageInputProcessor::process(
 	SPCIIT image,
 	const casacore::Record* regionPtr, const casacore::String& regionName,
 	const casacore::String& box, const casacore::String& chans,
-	const CasacRegionManager::StokesControl& stokesControl, const casacore::Bool& allowMultipleBoxes,
-	const std::vector<casacore::Coordinate::Type> *const &requiredCoordinateTypes, casacore::Bool verbose
+	const CasacRegionManager::StokesControl& stokesControl, const bool& allowMultipleBoxes,
+	const std::vector<casacore::Coordinate::Type> *const &requiredCoordinateTypes, bool verbose
 ) {
 	_process(
 		regionRecord, diagnostics, outputStruct, stokes,
@@ -62,9 +62,9 @@ template<class T> void ImageInputProcessor::_process(
     const casacore::Record *const &regionPtr,
     const casacore::String& regionName, const casacore::String& box,
     const casacore::String& chans, const CasacRegionManager::StokesControl& stokesControl,
-    const casacore::Bool& allowMultipleBoxes,
+    const bool& allowMultipleBoxes,
     const std::vector<casacore::Coordinate::Type> *const &requiredCoordinateTypes,
-    casacore::Bool verbose
+    bool verbose
 ) {
 	casacore::LogOrigin origin("ImageInputProcessor", __func__);
     *_log << origin;
@@ -126,7 +126,7 @@ template<class T> void ImageInputProcessor::_setRegion(
 				casacore::String res[2];
 				casacore::split(regionName, res, 2, ":");
 				imagename = res[0];
-				casacore::PagedImage<casacore::Float> other(imagename);
+				casacore::PagedImage<float> other(imagename);
 				imRegion = other.getRegion(res[1]);
 			}
 			else {

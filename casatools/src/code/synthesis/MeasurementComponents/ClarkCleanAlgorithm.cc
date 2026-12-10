@@ -83,7 +83,7 @@ void ClarkCleanAlgorithm::get()
   applicator.get(chan);
   applicator.get(nchan);
   if (model_sl_p) delete model_sl_p;
-  model_sl_p = new PagedArray<Float>(TiledShape(residual_sl.shape()));
+  model_sl_p = new PagedArray<float>(TiledShape(residual_sl.shape()));
   model_sl_p->set(0.0f);
   model_sl_p->setMaximumCacheSize(cache_p);
 }
@@ -108,15 +108,15 @@ void ClarkCleanAlgorithm::task()
 // the local data obtained from the controller.
 //
   LogIO os(LogOrigin("task","solve in parallel",WHERE));
-  PagedArray<Float> dirty_sl(TiledShape(residual_sl.shape()));
+  PagedArray<float> dirty_sl(TiledShape(residual_sl.shape()));
   dirty_sl.setMaximumCacheSize(cache_p);
   dirty_sl.put(residual_sl);
-  PagedArray<Float> resid_sl(TiledShape(residual_sl.shape()));
+  PagedArray<float> resid_sl(TiledShape(residual_sl.shape()));
   resid_sl.setMaximumCacheSize(cache_p);
   resid_sl.put(residual_sl);
 
-  ArrayLattice<Float> al_psf_sl(psf_sf);
-  Float psfmax;
+  ArrayLattice<float> al_psf_sl(psf_sf);
+  float psfmax;
   {
     LatticeExprNode node = max(al_psf_sl);
     psfmax = node.getFloat();
@@ -129,7 +129,7 @@ void ClarkCleanAlgorithm::task()
   } else {
     LatConvEquation eqn(al_psf_sl, dirty_sl);
     ClarkCleanLatModel cleaner(*model_sl_p);
-    ArrayLattice<Float> latMask(mask);
+    ArrayLattice<float> latMask(mask);
     if (mask.nelements() > 1) {
       cleaner.setMask(latMask);
     };

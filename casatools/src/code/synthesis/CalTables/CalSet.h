@@ -56,14 +56,14 @@ public:
 
   // Minimal, knows only how many potential spws
   //   (solve context)
-  CalSet(const casacore::Int& nSpw);
+  CalSet(const int& nSpw);
 
   // From full shape
-  CalSet(const casacore::Int& nSpw,
-	 const casacore::Int& nPar,
-	 const casacore::Vector<casacore::Int>& nChan,
-	 const casacore::Int& nElem,
-	 const casacore::Vector<casacore::Int>& nTime);
+  CalSet(const int& nSpw,
+	 const int& nPar,
+	 const casacore::Vector<int>& nChan,
+	 const int& nElem,
+	 const casacore::Vector<int>& nTime);
 
 
   // From existing CalTable
@@ -71,9 +71,9 @@ public:
   //   (for now, we will verify that filled solutions match nPar,nElem,nSpw)
   CalSet(const casacore::String& calTableName,
 	 const casacore::String& select,
-	 const casacore::Int& nSpw,
-	 const casacore::Int& nPar,
-	 const casacore::Int& nElem);
+	 const int& nSpw,
+	 const int& nPar,
+	 const int& nElem);
 
   // Copy
   CalSet(const CalSet& other);
@@ -85,61 +85,61 @@ public:
   virtual ~CalSet();
 
   // Resize caches
-  void resize(const casacore::Int& nPar,
-	      const casacore::Vector<casacore::Int>& nChan,
-	      const casacore::Int& nElem,
-	      const casacore::Vector<casacore::Int>& nTime);
+  void resize(const int& nPar,
+	      const casacore::Vector<int>& nChan,
+	      const int& nElem,
+	      const casacore::Vector<int>& nTime);
 
   // Access to shape info:
-  casacore::Int& nSpw() { return nSpw_; };
-  casacore::Int& nPar() { return nPar_; };
-  casacore::Vector<casacore::Int>& nChan()  { return nChan_; };
-  casacore::Int& nChan(const casacore::Int& spw)  { return nChan_(spw); };
-  casacore::Int& nElem()  { return nElem_; };
-  casacore::Vector<casacore::Int>& nTime()  { return nTime_; };
-  casacore::Int& nTime(const casacore::Int& spw) { return nTime_(spw); };
+  int& nSpw() { return nSpw_; };
+  int& nPar() { return nPar_; };
+  casacore::Vector<int>& nChan()  { return nChan_; };
+  int& nChan(const int& spw)  { return nChan_(spw); };
+  int& nElem()  { return nElem_; };
+  casacore::Vector<int>& nTime()  { return nTime_; };
+  int& nTime(const int& spw) { return nTime_(spw); };
 
   //  casacore::IPosition& shape(const casacore::Int& spw) { return casacore::IPosition(4,nPar(),nChan(spw),nElem(),nTime(spw)); };
-  casacore::IPosition shape(const casacore::Int& spw) { return casacore::IPosition(4,nPar_,nChan_(spw),nElem_,nTime_(spw)); };
+  casacore::IPosition shape(const int& spw) { return casacore::IPosition(4,nPar_,nChan_(spw),nElem_,nTime_(spw)); };
 
   // Set up spwOK according to solution availability
   inline void setSpwOK() { spwOK_ = (nTime()!=0); };
 
   // Report if solutions available for specified spw
-  casacore::Vector<casacore::Bool> spwOK() { return spwOK_; };
+  casacore::Vector<bool> spwOK() { return spwOK_; };
 
   // Freq list per spw
-  casacore::Vector<casacore::Double>& frequencies(const casacore::Int& spw) { return *freq_[spw]; };
+  casacore::Vector<double>& frequencies(const int& spw) { return *freq_[spw]; };
 
   // Temporary method to support current conventions in SVJ
-  void setStartChan(const casacore::Vector<casacore::Int>& startChan) {startChan_ = startChan;};
-  casacore::Vector<casacore::Int>& startChan() {return startChan_;};
+  void setStartChan(const casacore::Vector<int>& startChan) {startChan_ = startChan;};
+  casacore::Vector<int>& startChan() {return startChan_;};
 
   // Access to whole solution caches 
-  casacore::Vector<casacore::Double>& startTime(const casacore::Int& spw)    { return *MJDStart_[spw]; };
-  casacore::Vector<casacore::Double>& stopTime(const casacore::Int& spw)     { return *MJDStop_[spw]; };
-  casacore::Vector<casacore::Double>& time(const casacore::Int& spw)         { return *MJDTimeStamp_[spw]; };
-  casacore::Vector<casacore::Int>&    fieldId(const casacore::Int& spw)      { return *fieldId_[spw]; };
-  casacore::Vector<casacore::String>& fieldName(const casacore::Int& spw)    { return *fieldName_[spw]; };
-  casacore::Vector<casacore::String>& sourceName(const casacore::Int& spw)   { return *sourceName_[spw]; };
-  casacore::Array<T>&       par(const casacore::Int& spw)          { return *par_[spw]; };
-  casacore::Array<casacore::Bool>&    parOK(const casacore::Int& spw)        { return *parOK_[spw]; };
-  casacore::Array<casacore::Float>&   parErr(const casacore::Int& spw)       { return *parErr_[spw]; };
-  casacore::Array<casacore::Float>&   parSNR(const casacore::Int& spw)       { return *parSNR_[spw]; };
+  casacore::Vector<double>& startTime(const int& spw)    { return *MJDStart_[spw]; };
+  casacore::Vector<double>& stopTime(const int& spw)     { return *MJDStop_[spw]; };
+  casacore::Vector<double>& time(const int& spw)         { return *MJDTimeStamp_[spw]; };
+  casacore::Vector<int>&    fieldId(const int& spw)      { return *fieldId_[spw]; };
+  casacore::Vector<casacore::String>& fieldName(const int& spw)    { return *fieldName_[spw]; };
+  casacore::Vector<casacore::String>& sourceName(const int& spw)   { return *sourceName_[spw]; };
+  casacore::Array<T>&       par(const int& spw)          { return *par_[spw]; };
+  casacore::Array<bool>&    parOK(const int& spw)        { return *parOK_[spw]; };
+  casacore::Array<float>&   parErr(const int& spw)       { return *parErr_[spw]; };
+  casacore::Array<float>&   parSNR(const int& spw)       { return *parSNR_[spw]; };
 
   // Statistics
   //  casacore::Matrix<casacore::Bool>&   iSolutionOK(const casacore::Int& spw)  { return *iSolutionOK_[spw]; };
-  casacore::Matrix<casacore::Float>&  iFit(const casacore::Int& spw)         { return *iFit_[spw]; };
-  casacore::Matrix<casacore::Float>&  iFitwt(const casacore::Int& spw)       { return *iFitwt_[spw]; };
-  casacore::Vector<casacore::Bool>&   solutionOK(const casacore::Int& spw)   { return *solutionOK_[spw]; };
-  casacore::Vector<casacore::Float>&  fit(const casacore::Int& spw)          { return *fit_[spw]; };
-  casacore::Vector<casacore::Float>&  fitwt(const casacore::Int& spw)        { return *fitwt_[spw]; };
+  casacore::Matrix<float>&  iFit(const int& spw)         { return *iFit_[spw]; };
+  casacore::Matrix<float>&  iFitwt(const int& spw)       { return *iFitwt_[spw]; };
+  casacore::Vector<bool>&   solutionOK(const int& spw)   { return *solutionOK_[spw]; };
+  casacore::Vector<float>&  fit(const int& spw)          { return *fit_[spw]; };
+  casacore::Vector<float>&  fitwt(const int& spw)        { return *fitwt_[spw]; };
 
   // Store/Retrieve solutions to/from a table.
   //  (will evolve to use table iteration)
-  virtual void initCalTableDesc(const casacore::String& type, const casacore::Int& parType);
+  virtual void initCalTableDesc(const casacore::String& type, const int& parType);
   virtual void attach();
-  virtual void store(const casacore::String& file, const casacore::String& type, const casacore::Bool& append,
+  virtual void store(const casacore::String& file, const casacore::String& type, const bool& append,
 		     const casacore::String& msname="");
 //   virtual void store(const casacore::String& file, const casacore::String& type, 
 // 		     const casacore::String& msname, const casacore::Bool& append);
@@ -159,49 +159,49 @@ private:
   casacore::String calTableName_;
 
   // Number of Spectral windows
-  casacore::Int nSpw_;
+  int nSpw_;
 
   // Number of parameters describing this calibration component
-  casacore::Int nPar_;
+  int nPar_;
 
   // Number of channels
-  casacore::Vector<casacore::Int> nChan_;          // (nSpw_) number of _soln_ channels per spw
+  casacore::Vector<int> nChan_;          // (nSpw_) number of _soln_ channels per spw
 
   // Number of elements (ants or baselines)
-  casacore::Int nElem_;
+  int nElem_;
 
   // Number of time slots
-  casacore::Vector<casacore::Int> nTime_;         // (nSpw_) number of slots per spw
+  casacore::Vector<int> nTime_;         // (nSpw_) number of slots per spw
 
   // Spw OK?
-  casacore::Vector<casacore::Bool> spwOK_;
+  casacore::Vector<bool> spwOK_;
 
   // Channel frequencies, etc.
-  casacore::Vector<casacore::Int> startChan_;            // (nSpw_) start data channel per spw
-  casacore::PtrBlock<casacore::Vector<casacore::Double>*> freq_;   // [nSpw_](nChan_)
+  casacore::Vector<int> startChan_;            // (nSpw_) start data channel per spw
+  casacore::PtrBlock<casacore::Vector<double>*> freq_;   // [nSpw_](nChan_)
 
   // Per spw, per slot Meta information
-  casacore::PtrBlock<casacore::Vector<casacore::Double>*> MJDStart_;       // (nSpw_)(numberSlots_)
-  casacore::PtrBlock<casacore::Vector<casacore::Double>*> MJDStop_;        // (nSpw_)(numberSlots_)
-  casacore::PtrBlock<casacore::Vector<casacore::Double>*> MJDTimeStamp_;   // (nSpw_)(numberSlots_)
-  casacore::PtrBlock<casacore::Vector<casacore::Int>*>    fieldId_;        // (nSpw_)(numberSlots_)
+  casacore::PtrBlock<casacore::Vector<double>*> MJDStart_;       // (nSpw_)(numberSlots_)
+  casacore::PtrBlock<casacore::Vector<double>*> MJDStop_;        // (nSpw_)(numberSlots_)
+  casacore::PtrBlock<casacore::Vector<double>*> MJDTimeStamp_;   // (nSpw_)(numberSlots_)
+  casacore::PtrBlock<casacore::Vector<int>*>    fieldId_;        // (nSpw_)(numberSlots_)
   casacore::PtrBlock<casacore::Vector<casacore::String>*> fieldName_;      // (nSpw_)(numberSlots_)
   casacore::PtrBlock<casacore::Vector<casacore::String>*> sourceName_;     // (nSpw_)(numberSlots_)
 
   // Per spw, per channel, per element, per slot solution generic PARAMETER storage  
   casacore::PtrBlock<casacore::Array<T>*>      par_;    // (nSpw_)(nPar_,nSolnChan_,nElem_,numberSlots_)
-  casacore::PtrBlock<casacore::Array<casacore::Bool>*>   parOK_;  // (nSpw_)(nPar_,nSolnChan_,nElem_,numberSlots_)
-  casacore::PtrBlock<casacore::Array<casacore::Float>*>  parErr_; // (nSpw_)(nPar_,nSolnChan_,nElem_,numberSlots_)
-  casacore::PtrBlock<casacore::Array<casacore::Float>*>  parSNR_; // (nSpw_)(nPar_,nSolnChan_,nElem_,numberSlots_)
+  casacore::PtrBlock<casacore::Array<bool>*>   parOK_;  // (nSpw_)(nPar_,nSolnChan_,nElem_,numberSlots_)
+  casacore::PtrBlock<casacore::Array<float>*>  parErr_; // (nSpw_)(nPar_,nSolnChan_,nElem_,numberSlots_)
+  casacore::PtrBlock<casacore::Array<float>*>  parSNR_; // (nSpw_)(nPar_,nSolnChan_,nElem_,numberSlots_)
 
   // Statistics
   //  casacore::PtrBlock<casacore::Matrix<casacore::Bool>*> iSolutionOK_;  // [nSpw_](nElem_,nSlots_)
-  casacore::PtrBlock<casacore::Matrix<casacore::Float>*> iFit_;        // [nSpw_](nElem_,nSlots_)
-  casacore::PtrBlock<casacore::Matrix<casacore::Float>*> iFitwt_;      // [nSpw_](nElem_,nSlots_)
+  casacore::PtrBlock<casacore::Matrix<float>*> iFit_;        // [nSpw_](nElem_,nSlots_)
+  casacore::PtrBlock<casacore::Matrix<float>*> iFitwt_;      // [nSpw_](nElem_,nSlots_)
 
-  casacore::PtrBlock<casacore::Vector<casacore::Bool>*> solutionOK_;   // [nSpw_](numberSlots_)
-  casacore::PtrBlock<casacore::Vector<casacore::Float>*> fit_;         // [nSpw_](numberSlots_)
-  casacore::PtrBlock<casacore::Vector<casacore::Float>*> fitwt_;       // [nSpw_](numberSlots_)
+  casacore::PtrBlock<casacore::Vector<bool>*> solutionOK_;   // [nSpw_](numberSlots_)
+  casacore::PtrBlock<casacore::Vector<float>*> fit_;         // [nSpw_](numberSlots_)
+  casacore::PtrBlock<casacore::Vector<float>*> fitwt_;       // [nSpw_](numberSlots_)
 
   casacore::LogSink logSink_p;
   casacore::LogSink& logSink() {return logSink_p;};
@@ -217,8 +217,8 @@ private:
 // casacore::Smooth the solutions in a CalSet
   void smooth(CalSet<casacore::Complex>& cs,
 	      const casacore::String& smtype,
-	      const casacore::Double& smtime,
-	      casacore::Vector<casacore::Int> selfields);
+	      const double& smtime,
+	      casacore::Vector<int> selfields);
 
 } //# NAMESPACE CASA - END
 

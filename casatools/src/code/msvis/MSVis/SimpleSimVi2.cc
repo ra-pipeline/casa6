@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <memory>
 //# SimpleSimVi2.cc: Rudimentary data simulator--implementation
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
@@ -47,16 +48,16 @@ SimpleSimVi2Parameters::SimpleSimVi2Parameters() :
   nSpw_(1),
   nAnt_(4),
   nCorr_(4),
-  nTimePerField_(Vector<Int>(1,1)),
-  nChan_(Vector<Int>(1,1)),
+  nTimePerField_(Vector<int>(1,1)),
+  nChan_(Vector<int>(1,1)),
   date0_("2016/01/06/00:00:00."),
   dt_(1.0),
-  refFreq_(Vector<Double>(1,100.0e9)),
-  df_(Vector<Double>(1,1.0e6)),  // 1 MHz chans
+  refFreq_(Vector<double>(1,100.0e9)),
+  df_(Vector<double>(1,1.0e6)),  // 1 MHz chans
   doNoise_(false),
-  stokes_(Matrix<Float>(1,1,1.0)),
-  gain_(Matrix<Float>(1,1,1.0)),
-  tsys_(Matrix<Float>(1,1,1.0)),
+  stokes_(Matrix<float>(1,1,1.0)),
+  gain_(Matrix<float>(1,1,1.0)),
+  tsys_(Matrix<float>(1,1,1.0)),
   doNorm_(false),
   polBasis_("circ"),
   doAC_(false),
@@ -67,13 +68,13 @@ SimpleSimVi2Parameters::SimpleSimVi2Parameters() :
   antennaScope_(RowScope)
 {
   
-  Vector<Int> nTimePerField(nTimePerField_);
-  Vector<Int> nChan(nChan_);
-  Vector<Double> refFreq(refFreq_);
-  Vector<Double> df(df_);
-  Matrix<Float> stokes(stokes_);
-  Matrix<Float> gain(gain_);
-  Matrix<Float> tsys(tsys_);
+  Vector<int> nTimePerField(nTimePerField_);
+  Vector<int> nChan(nChan_);
+  Vector<double> refFreq(refFreq_);
+  Vector<double> df(df_);
+  Matrix<float> stokes(stokes_);
+  Matrix<float> gain(gain_);
+  Matrix<float> tsys(tsys_);
 
 
   // Generic initialization
@@ -81,12 +82,12 @@ SimpleSimVi2Parameters::SimpleSimVi2Parameters() :
 
 }
 
-SimpleSimVi2Parameters::SimpleSimVi2Parameters(Int nField,Int nScan,Int nSpw,Int nAnt,Int nCorr,
-					       const Vector<Int>& nTimePerField,const Vector<Int>& nChan,
+SimpleSimVi2Parameters::SimpleSimVi2Parameters(int nField,int nScan,int nSpw,int nAnt,int nCorr,
+					       const Vector<int>& nTimePerField,const Vector<int>& nChan,
 					       Complex c0,
 					       String polBasis,
-					       Bool autoPol,Bool doParang,
-					       Bool doAC) :
+					       bool autoPol,bool doParang,
+					       bool doAC) :
   nField_(nField),
   nScan_(nScan),
   nSpw_(nSpw),
@@ -96,13 +97,13 @@ SimpleSimVi2Parameters::SimpleSimVi2Parameters(Int nField,Int nScan,Int nSpw,Int
   nChan_(),
   date0_("2016/01/06/00:00:00."),   //  the rest are defaulted
   dt_(1.0),
-  refFreq_(Vector<Double>(1,100.0e9)),
-  df_(Vector<Double>(nSpw,1.0e6)),  // 1 MHz chans
-  doNoise_(False),
-  stokes_(Matrix<Float>(1,1,1.0)),
-  gain_(Matrix<Float>(1,1,1.0)),
-  tsys_(Matrix<Float>(1,1,1.0)),
-  doNorm_(False),
+  refFreq_(Vector<double>(1,100.0e9)),
+  df_(Vector<double>(nSpw,1.0e6)),  // 1 MHz chans
+  doNoise_(false),
+  stokes_(Matrix<float>(1,1,1.0)),
+  gain_(Matrix<float>(1,1,1.0)),
+  tsys_(Matrix<float>(1,1,1.0)),
+  doNorm_(false),
   polBasis_(polBasis),
   doAC_(doAC),
   c0_(c0),
@@ -112,18 +113,18 @@ SimpleSimVi2Parameters::SimpleSimVi2Parameters(Int nField,Int nScan,Int nSpw,Int
   antennaScope_(RowScope)
 {
 
-  Vector<Double> refFreq(nSpw_,100.0e9);
+  Vector<double> refFreq(nSpw_,100.0e9);
   // Make multiple spws adjacent (not identical) in frequency
-  Int uNChan=nChan.nelements();
-  for (Int i=1;i<nSpw_;i++) 
-    refFreq[i]=refFreq[i-1]+Double(nChan[(i-1)%uNChan]*df_[i-1]);
+  int uNChan=nChan.nelements();
+  for (int i=1;i<nSpw_;i++) 
+    refFreq[i]=refFreq[i-1]+double(nChan[(i-1)%uNChan]*df_[i-1]);
 
   // cout << "SSV::refFreq=" << refFreq << endl;
 
-  Vector<Double> df(df_);
-  Matrix<Float> stokes(stokes_);
-  Matrix<Float> gain(gain_);
-  Matrix<Float> tsys(tsys_);
+  Vector<double> df(df_);
+  Matrix<float> stokes(stokes_);
+  Matrix<float> gain(gain_);
+  Matrix<float> tsys(tsys_);
 
   //  cout << "SSVP(simple): stokes = " << stokes << " " << " doParang_=" << boolalpha << doParang_ << endl;
 
@@ -134,16 +135,16 @@ SimpleSimVi2Parameters::SimpleSimVi2Parameters(Int nField,Int nScan,Int nSpw,Int
 
 
 
-SimpleSimVi2Parameters::SimpleSimVi2Parameters(Int nField,Int nScan,Int nSpw,Int nAnt,Int nCorr,
-        const Vector<Int>& nTimePerField,const Vector<Int>& nChan,
-        String date0, Double dt,
-        const Vector<Double>& refFreq, const Vector<Double>& df,
-        const Matrix<Float>& stokes,
-        Bool doNoise,
-        const Matrix<Float>& gain, const Matrix<Float>& tsys,
-        Bool doNorm,
-        String polBasis, Bool doAC,
-        Complex c0, Bool doParang,
+SimpleSimVi2Parameters::SimpleSimVi2Parameters(int nField,int nScan,int nSpw,int nAnt,int nCorr,
+        const Vector<int>& nTimePerField,const Vector<int>& nChan,
+        String date0, double dt,
+        const Vector<double>& refFreq, const Vector<double>& df,
+        const Matrix<float>& stokes,
+        bool doNoise,
+        const Matrix<float>& gain, const Matrix<float>& tsys,
+        bool doNorm,
+        String polBasis, bool doAC,
+        Complex c0, bool doParang,
         MetadataScope spwScope,
         MetadataScope antennaScope) :
   nField_(nField),
@@ -251,8 +252,8 @@ void SimpleSimVi2Parameters::summary() const {
 }
 
   // Return frequencies for specified spw
-Vector<Double> SimpleSimVi2Parameters::freqs(Int spw) const {
-  Vector<Double> f(nChan_(spw));
+Vector<double> SimpleSimVi2Parameters::freqs(int spw) const {
+  Vector<double> f(nChan_(spw));
   indgen(f);
   f*=df_(spw);
   f+=(df_(spw)/2. + refFreq_(spw));
@@ -261,10 +262,10 @@ Vector<Double> SimpleSimVi2Parameters::freqs(Int spw) const {
 
 
 
-void SimpleSimVi2Parameters::initialize(const Vector<Int>& nTimePerField,const Vector<Int>& nChan,
-					const Vector<Double>& refFreq, const Vector<Double>& df,
-					const Matrix<Float>& stokes, 
-					const Matrix<Float>& gain, const Matrix<Float>& tsys) {
+void SimpleSimVi2Parameters::initialize(const Vector<int>& nTimePerField,const Vector<int>& nChan,
+					const Vector<double>& refFreq, const Vector<double>& df,
+					const Matrix<float>& stokes, 
+					const Matrix<float>& gain, const Matrix<float>& tsys) {
 
   nTimePerField_.resize(nField_);  // field-dep scan length
   if (nTimePerField.nelements()==1)
@@ -297,8 +298,8 @@ void SimpleSimVi2Parameters::initialize(const Vector<Int>& nTimePerField,const V
 
     // If requested, set Q=0.04*I, U=0.03*I 
     if (autoPol_) {
-      stokes_(Slice(1),Slice())=Float(stokes(0,0)*0.04f);
-      stokes_(Slice(2),Slice())=Float(stokes(0,0)*0.03f);
+      stokes_(Slice(1),Slice())=float(stokes(0,0)*0.04f);
+      stokes_(Slice(2),Slice())=float(stokes(0,0)*0.03f);
     }
   }
   else
@@ -367,16 +368,16 @@ SimpleSimVi2::SimpleSimVi2 (const SimpleSimVi2Parameters& pars)
   wt0_.resize(pars_.nSpw_);
   if (pars_.doNoise_) {
     convertArray(wt0_,pars_.df_);  // Float <- Double
-    wt0_*=Float(pars_.dt_);
+    wt0_*=float(pars_.dt_);
   }
   else 
     wt0_.set(1.0);
 
   // Fundamental vis are just stokes combos (complex)
-  const Int& nCor(pars_.nCorr_);
+  const int& nCor(pars_.nCorr_);
   vis0_.resize(nCor,pars_.nField_);
   vis0_.set(Complex(0.0));
-  for (Int ifld=0;ifld<pars_.nField_;++ifld) {
+  for (int ifld=0;ifld<pars_.nField_;++ifld) {
     if (pars_.polBasis_=="circ") {
       vis0_(0,ifld)=Complex(pars_.stokes_(0,ifld)+pars_.stokes_(3,ifld),0.0);
       if (nCor>1) {
@@ -445,10 +446,10 @@ void SimpleSimVi2::generateSubtables()
   auto refFreqCol = spwSubTablecols_p->refFrequency();
   refFreqCol.putColumn(pars_.refFreq_);
   auto chanFreqCol = spwSubTablecols_p->chanFreq();
-  for (Int i=0; i < pars_.nSpw_; i++)
+  for (int i=0; i < pars_.nSpw_; i++)
     chanFreqCol.put(i,  pars_.freqs(i));
   auto chanWidthCol = spwSubTablecols_p->chanWidth();
-  for (Int i=0; i < pars_.nSpw_; i++)
+  for (int i=0; i < pars_.nSpw_; i++)
     chanWidthCol.put(i, Vector<double>(pars_.nChan_(i), pars_.df_(i)));
 
   // Generating DD Subtable. There is only one polarizations,
@@ -481,7 +482,7 @@ SimpleSimVi2::~SimpleSimVi2 () { /*cout << " ~SSVi2:        " << this << endl;*/
 
   // Methods to control chunk iterator
 
-void SimpleSimVi2::originChunks (Bool)
+void SimpleSimVi2::originChunks (bool)
 {
   // Initialize global indices
   iChunk_=0;
@@ -504,7 +505,7 @@ void SimpleSimVi2::originChunks (Bool)
 }
 
 
-Bool SimpleSimVi2::moreChunks () const
+bool SimpleSimVi2::moreChunks () const
 { 
   // if there are more chunks...
   return iChunk_<nChunk_; 
@@ -593,7 +594,7 @@ void SimpleSimVi2::origin ()
   this->configureNewSubchunk();
 }
 
-Bool SimpleSimVi2::more () const
+bool SimpleSimVi2::more () const
 {
   // true if still more subchunks for this scan's field
   return (iSubChunk_<nSubchunk_);
@@ -653,13 +654,13 @@ void SimpleSimVi2::setFrequencySelections (const FrequencySelections &)
   SSVi2NotYetImplemented()
 }
 
-Bool SimpleSimVi2::existsColumn (VisBufferComponent2 id) const 
+bool SimpleSimVi2::existsColumn (VisBufferComponent2 id) const 
 {
-  Bool result;
+  bool result;
   switch (id){
 
   case VisBufferComponent2::VisibilityCubeFloat:
-    result = False;
+    result = false;
     break;
 
   case VisBufferComponent2::VisibilityCorrected:
@@ -670,11 +671,11 @@ Bool SimpleSimVi2::existsColumn (VisBufferComponent2 id) const
   case VisBufferComponent2::VisibilityCubeObserved:
   case VisBufferComponent2::WeightSpectrum:
   case VisBufferComponent2::SigmaSpectrum:
-    result = True;
+    result = true;
     break;
 
   default:
-    result = True; // required columns
+    result = true; // required columns
     break;
   }
 
@@ -698,12 +699,12 @@ const casacore::Vector<casacore::rownr_t>& SimpleSimVi2::nRowsPerShape () const
   return nRowsPerShape_;
 }
 
-const casacore::Vector<casacore::Int>& SimpleSimVi2::nChannelsPerShape () const
+const casacore::Vector<int>& SimpleSimVi2::nChannelsPerShape () const
 {
   return nChannPerShape_;
 }
 
-const casacore::Vector<casacore::Int>& SimpleSimVi2::nCorrelationsPerShape () const
+const casacore::Vector<int>& SimpleSimVi2::nCorrelationsPerShape () const
 {
   return nCorrsPerShape_;
 }
@@ -738,13 +739,13 @@ VisBuffer2 * SimpleSimVi2::getVisBuffer () const { return vb_.get(); }
   //   +=========================+
   
   // Return info
-void SimpleSimVi2::antenna1 (Vector<Int> & ant1) const {
+void SimpleSimVi2::antenna1 (Vector<int> & ant1) const {
   ant1.resize(nRows());
   if(pars_.antennaScope_ == RowScope)
   {
-    Int k=0;
-    for (Int i=0;i<(pars_.doAC_ ? pars_.nAnt_ : pars_.nAnt_-1);++i) {
-      for (Int j=(pars_.doAC_ ? i : i+1);j<pars_.nAnt_;++j) {
+    int k=0;
+    for (int i=0;i<(pars_.doAC_ ? pars_.nAnt_ : pars_.nAnt_-1);++i) {
+      for (int j=(pars_.doAC_ ? i : i+1);j<pars_.nAnt_;++j) {
           ant1[k]=i;
           ++k;
       }
@@ -753,13 +754,13 @@ void SimpleSimVi2::antenna1 (Vector<Int> & ant1) const {
   else
     ant1 = thisAntenna1_;
 }
-void SimpleSimVi2::antenna2 (Vector<Int> & ant2) const {
+void SimpleSimVi2::antenna2 (Vector<int> & ant2) const {
   ant2.resize(nRows());
   if(pars_.antennaScope_ == RowScope)
   {
-    Int k=0;
-    for (Int i=0;i<(pars_.doAC_ ? pars_.nAnt_ : pars_.nAnt_-1);++i) {
-      for (Int j=(pars_.doAC_ ? i : i+1);j<pars_.nAnt_;++j) {
+    int k=0;
+    for (int i=0;i<(pars_.doAC_ ? pars_.nAnt_ : pars_.nAnt_-1);++i) {
+      for (int j=(pars_.doAC_ ? i : i+1);j<pars_.nAnt_;++j) {
         ant2[k]=j;
         ++k;
       }
@@ -769,30 +770,30 @@ void SimpleSimVi2::antenna2 (Vector<Int> & ant2) const {
     ant2 = thisAntenna2_;
 }
 
-void SimpleSimVi2::corrType (Vector<Int> & corrs) const { 
-  const Int& nCor(pars_.nCorr_);
+void SimpleSimVi2::corrType (Vector<int> & corrs) const { 
+  const int& nCor(pars_.nCorr_);
   corrs.resize(nCor);
-  for (Int icor=0;icor<nCor;++icor) 
+  for (int icor=0;icor<nCor;++icor) 
     corrs[icor]=corrdef_[icor];
 }
 
-Int  SimpleSimVi2::dataDescriptionId () const { return thisSpw_; }
-void SimpleSimVi2::dataDescriptionIds (Vector<Int> & ddis) const { ddis.resize(nRows()); ddis.set(thisSpw_); }
-void SimpleSimVi2::exposure (Vector<Double> & expo) const { expo.resize(nRows()); expo.set(pars_.dt_); }
-void SimpleSimVi2::feed1 (Vector<Int> & fd1) const { fd1.resize(nRows()); fd1.set(0); }
-void SimpleSimVi2::feed2 (Vector<Int> & fd2) const { fd2.resize(nRows()); fd2.set(0); }
-void SimpleSimVi2::fieldIds (Vector<Int>& fieldids) const { fieldids.resize(nRows()); fieldids.set(thisField_); }
-void SimpleSimVi2::arrayIds (Vector<Int>& arrayids) const { arrayids.resize(nRows()); arrayids.set(0); }
+int  SimpleSimVi2::dataDescriptionId () const { return thisSpw_; }
+void SimpleSimVi2::dataDescriptionIds (Vector<int> & ddis) const { ddis.resize(nRows()); ddis.set(thisSpw_); }
+void SimpleSimVi2::exposure (Vector<double> & expo) const { expo.resize(nRows()); expo.set(pars_.dt_); }
+void SimpleSimVi2::feed1 (Vector<int> & fd1) const { fd1.resize(nRows()); fd1.set(0); }
+void SimpleSimVi2::feed2 (Vector<int> & fd2) const { fd2.resize(nRows()); fd2.set(0); }
+void SimpleSimVi2::fieldIds (Vector<int>& fieldids) const { fieldids.resize(nRows()); fieldids.set(thisField_); }
+void SimpleSimVi2::arrayIds (Vector<int>& arrayids) const { arrayids.resize(nRows()); arrayids.set(0); }
 String SimpleSimVi2::fieldName () const {return "Field"+String(1, thisField_); }
 
-void SimpleSimVi2::flag (Cube<Bool> & flags) const {
+void SimpleSimVi2::flag (Cube<bool> & flags) const {
   // unflagged
-  Vector<Cube<Bool>> flagsVec;
+  Vector<Cube<bool>> flagsVec;
   this->flag(flagsVec);
   flags = flagsVec[0];
 }
 
-void SimpleSimVi2::flag (Vector<Cube<Bool>> & flags) const {
+void SimpleSimVi2::flag (Vector<Cube<bool>> & flags) const {
   // unflagged
   flags.resize(nShapes());
   for (rownr_t ishape = 0 ; ishape < nShapes(); ++ishape)
@@ -802,17 +803,17 @@ void SimpleSimVi2::flag (Vector<Cube<Bool>> & flags) const {
   }
 }
 
-void SimpleSimVi2::flagRow (Vector<Bool> & rowflags) const { rowflags.resize(nRows()); rowflags.set(false); }
-void SimpleSimVi2::observationId (Vector<Int> & obsids) const { obsids.resize(nRows()); obsids.set(0); }
-Int SimpleSimVi2::polarizationId () const { return 0; }
-void SimpleSimVi2::processorId (Vector<Int> & procids) const { procids.resize(nRows()); procids.set(0); }
-void SimpleSimVi2::scan (Vector<Int> & scans) const { scans.resize(nRows()); scans.set(thisScan_); }
+void SimpleSimVi2::flagRow (Vector<bool> & rowflags) const { rowflags.resize(nRows()); rowflags.set(false); }
+void SimpleSimVi2::observationId (Vector<int> & obsids) const { obsids.resize(nRows()); obsids.set(0); }
+int SimpleSimVi2::polarizationId () const { return 0; }
+void SimpleSimVi2::processorId (Vector<int> & procids) const { procids.resize(nRows()); procids.set(0); }
+void SimpleSimVi2::scan (Vector<int> & scans) const { scans.resize(nRows()); scans.set(thisScan_); }
 String SimpleSimVi2::sourceName () const { return "Source"+String(1, thisField_); }
-void SimpleSimVi2::stateId (Vector<Int> & stateids) const { stateids.resize(nRows()); stateids.set(0); }
+void SimpleSimVi2::stateId (Vector<int> & stateids) const { stateids.resize(nRows()); stateids.set(0); }
 
-  Int SimpleSimVi2::polFrame () const { return 0; } // SSVi2NotYetImplemented() }
+  int SimpleSimVi2::polFrame () const { return 0; } // SSVi2NotYetImplemented() }
 
-void SimpleSimVi2::spectralWindows (Vector<Int> & spws) const 
+void SimpleSimVi2::spectralWindows (Vector<int> & spws) const 
 { 
   spws.resize(nRows()); 
   if(pars_.spwScope_ == ChunkScope || pars_.spwScope_ == SubchunkScope)
@@ -825,12 +826,12 @@ void SimpleSimVi2::spectralWindows (Vector<Int> & spws) const
   }
 }
 
-void SimpleSimVi2::polarizationIds (Vector<Int> & polIds) const { polIds.resize(nRows()); polIds.set(0);}
-void SimpleSimVi2::time (Vector<Double> & t) const { t.resize(nRows()); t.set(thisTime_); }
-void SimpleSimVi2::timeCentroid (Vector<Double> & t) const { t.resize(nRows()); t.set(thisTime_); }
+void SimpleSimVi2::polarizationIds (Vector<int> & polIds) const { polIds.resize(nRows()); polIds.set(0);}
+void SimpleSimVi2::time (Vector<double> & t) const { t.resize(nRows()); t.set(thisTime_); }
+void SimpleSimVi2::timeCentroid (Vector<double> & t) const { t.resize(nRows()); t.set(thisTime_); }
 
-void SimpleSimVi2::timeInterval (Vector<Double> & ti) const { ti.resize(nRows()); ti.set(pars_.dt_); }
-void SimpleSimVi2::uvw (Matrix<Double> & uvwmat) const { uvwmat.resize(3,nRows()); uvwmat.set(0); }  // zero for now
+void SimpleSimVi2::timeInterval (Vector<double> & ti) const { ti.resize(nRows()); ti.set(pars_.dt_); }
+void SimpleSimVi2::uvw (Matrix<double> & uvwmat) const { uvwmat.resize(3,nRows()); uvwmat.set(0); }  // zero for now
 
 void SimpleSimVi2::visibilityCorrected (Cube<Complex> & vis) const {
   // from DATA, for now
@@ -870,14 +871,14 @@ void SimpleSimVi2::visibilityObserved (Vector<Cube<Complex>> & vis) const {
   vis.resize(nShapes());
   this->visibilityModel(vis);
 
-  Vector<Int> a1;
-  Vector<Int> a2;
+  Vector<int> a1;
+  Vector<int> a2;
   this->antenna1(a1);
   this->antenna2(a2);
 
   Array<Complex> specvis;
-  Matrix<Float> G(pars_.gain_);
-  Matrix<Float> Tsys(pars_.tsys_);
+  Matrix<float> G(pars_.gain_);
+  Matrix<float> Tsys(pars_.tsys_);
 
   rownr_t vbRowIdx = 0;
   for (rownr_t ishape = 0 ; ishape < nShapes(); ++ishape)
@@ -910,13 +911,13 @@ void SimpleSimVi2::visibilityObserved (Vector<Cube<Complex>> & vis) const {
   }
 }
 
-void SimpleSimVi2::floatData (Cube<Float> & fcube) const {
-  Vector<Cube<Float>> fCubeVec;
+void SimpleSimVi2::floatData (Cube<float> & fcube) const {
+  Vector<Cube<float>> fCubeVec;
   this->floatData(fCubeVec);
   fcube = fCubeVec[0];
 }
 
-void SimpleSimVi2::floatData (Vector<Cube<Float>> & fcubes) const {
+void SimpleSimVi2::floatData (Vector<Cube<float>> & fcubes) const {
   fcubes.resize(nShapes());
   for (rownr_t ishape = 0 ; ishape < nShapes(); ++ishape)
   {
@@ -931,14 +932,14 @@ void SimpleSimVi2::floatData (Vector<Cube<Float>> & fcubes) const {
 
 IPosition SimpleSimVi2::visibilityShape () const { return IPosition(3,pars_.nCorr_,pars_.nChan_(thisSpw_),nRows()); }
 
-void SimpleSimVi2::sigma (Matrix<Float> & sigmat) const {
-  Vector<Matrix<Float>> sigVec;
+void SimpleSimVi2::sigma (Matrix<float> & sigmat) const {
+  Vector<Matrix<float>> sigVec;
   this->sigma(sigVec);
   sigmat = sigVec[0];
 }
 
-void SimpleSimVi2::sigma (Vector<Matrix<Float>> & sigmat) const {
-  Vector<Matrix<Float>> wtMatVec;
+void SimpleSimVi2::sigma (Vector<Matrix<float>> & sigmat) const {
+  Vector<Matrix<float>> wtMatVec;
   this->weight(wtMatVec);
   sigmat.resize(nShapes());
   for (rownr_t ishape = 0 ; ishape < nShapes(); ++ishape)
@@ -948,18 +949,18 @@ void SimpleSimVi2::sigma (Vector<Matrix<Float>> & sigmat) const {
   }
 }
 
-void SimpleSimVi2::weight (Matrix<Float> & wtmat) const {
-  Vector<Matrix<Float>> wtVec;
+void SimpleSimVi2::weight (Matrix<float> & wtmat) const {
+  Vector<Matrix<float>> wtVec;
   this->weight(wtVec);
   wtmat = wtVec[0];
 }
 
-void SimpleSimVi2::weight (Vector<Matrix<Float>> & wtMatVec) const {
+void SimpleSimVi2::weight (Vector<Matrix<float>> & wtMatVec) const {
   wtMatVec.resize(nShapes());
 
-  Vector<Int> spws;
-  Vector<Int> a1;
-  Vector<Int> a2;
+  Vector<int> spws;
+  Vector<int> a1;
+  Vector<int> a2;
   this->spectralWindows(spws);
   this->antenna1(a1);
   this->antenna2(a2);
@@ -973,33 +974,33 @@ void SimpleSimVi2::weight (Vector<Matrix<Float>> & wtMatVec) const {
       // non-ACs have twice this weight
       if(a1[vbRowIdx] != a2[vbRowIdx])
       {
-        Array<Float> thiswtmat(wtMatVec[ishape](Slice(),Slice(irow)));
-        thiswtmat*=Float(2.0);
+        Array<float> thiswtmat(wtMatVec[ishape](Slice(),Slice(irow)));
+        thiswtmat*=float(2.0);
       }
     }
   }
 }
 
-Bool SimpleSimVi2::weightSpectrumExists () const { return true; }
-Bool SimpleSimVi2::sigmaSpectrumExists () const { return true; } 
+bool SimpleSimVi2::weightSpectrumExists () const { return true; }
+bool SimpleSimVi2::sigmaSpectrumExists () const { return true; } 
 
-void SimpleSimVi2::weightSpectrum (Cube<Float> & wtsp) const {
-  Vector<Cube<Float>> wtspVec;
+void SimpleSimVi2::weightSpectrum (Cube<float> & wtsp) const {
+  Vector<Cube<float>> wtspVec;
   this->weightSpectrum(wtspVec);
   wtsp = wtspVec[0];
 }
 
-void SimpleSimVi2::weightSpectrum (Vector<Cube<Float>> & wtsp) const {
+void SimpleSimVi2::weightSpectrum (Vector<Cube<float>> & wtsp) const {
   wtsp.resize(nShapes());
 
-  Vector<Int> spws;
-  Vector<Int> a1;
-  Vector<Int> a2;
+  Vector<int> spws;
+  Vector<int> a1;
+  Vector<int> a2;
   this->spectralWindows(spws);
   this->antenna1(a1);
   this->antenna2(a2);
 
-  Matrix<Float> Tsys(pars_.tsys_);
+  Matrix<float> Tsys(pars_.tsys_);
 
   rownr_t vbRowIdx = 0;
   for (rownr_t ishape = 0 ; ishape < nShapes(); ++ishape)
@@ -1013,13 +1014,13 @@ void SimpleSimVi2::weightSpectrum (Vector<Cube<Float>> & wtsp) const {
         // non-ACs have twice this weight
         if(a1[vbRowIdx] != a2[vbRowIdx])
         {
-          Array<Float> thiswtsp(wtsp[ishape](Slice(),Slice(),Slice(irow)));
-          thiswtsp*=Float(2.0);
+          Array<float> thiswtsp(wtsp[ishape](Slice(),Slice(),Slice(irow)));
+          thiswtsp*=float(2.0);
         }
         if (!pars_.doNorm_) {
-          for (Int icorr=0;icorr<pars_.nCorr_;++icorr) {
-            Array<Float> thiswt(wtsp[ishape](Slice(icorr),Slice(),Slice(irow)));
-            Float c= Tsys(icorr/2,a1(vbRowIdx))*Tsys(icorr%2,a2(vbRowIdx));
+          for (int icorr=0;icorr<pars_.nCorr_;++icorr) {
+            Array<float> thiswt(wtsp[ishape](Slice(icorr),Slice(),Slice(irow)));
+            float c= Tsys(icorr/2,a1(vbRowIdx))*Tsys(icorr%2,a2(vbRowIdx));
             thiswt/=c;
           }
         }
@@ -1028,14 +1029,14 @@ void SimpleSimVi2::weightSpectrum (Vector<Cube<Float>> & wtsp) const {
   }
 }
 
-void SimpleSimVi2::sigmaSpectrum (Cube<Float> & sigsp) const {
-  Vector<Cube<Float>> sigspVec;
+void SimpleSimVi2::sigmaSpectrum (Cube<float> & sigsp) const {
+  Vector<Cube<float>> sigspVec;
   this->sigmaSpectrum(sigspVec);
   sigsp = sigspVec[0];
 }
 
-void SimpleSimVi2::sigmaSpectrum (Vector<Cube<Float>> & sigsp) const {
-  Vector<Cube<Float>> wtVec;
+void SimpleSimVi2::sigmaSpectrum (Vector<Cube<float>> & sigsp) const {
+  Vector<Cube<float>> wtVec;
   this->weightSpectrum(wtVec);
   sigsp.resize(nShapes());
   for (rownr_t ishape = 0 ; ishape < nShapes(); ++ishape)
@@ -1045,11 +1046,11 @@ void SimpleSimVi2::sigmaSpectrum (Vector<Cube<Float>> & sigsp) const {
   }
 }
 
-const casacore::Vector<casacore::Float>& SimpleSimVi2::feed_pa (casacore::Double t) const
+const casacore::Vector<float>& SimpleSimVi2::feed_pa (double t) const
 { 
   feedpa_.resize(nAntennas(),0.0f);
   if (pars_.doParang_)
-    feedpa_.set(0.05f*Float(t-t0_));  // 0.05 rad/s
+    feedpa_.set(0.05f*float(t-t0_));  // 0.05 rad/s
     
   return feedpa_;
 }
@@ -1068,20 +1069,20 @@ std::shared_ptr<WeightScaling> SimpleSimVi2::getWeightScaling () const {
 
 MEpoch SimpleSimVi2::getEpoch () const { SSVi2NotYetImplemented() }
   
-Vector<Int> SimpleSimVi2::getCorrelations () const { 
+Vector<int> SimpleSimVi2::getCorrelations () const { 
   // The correlation indices
-  Vector<Int> corrs(pars_.nCorr_);
+  Vector<int> corrs(pars_.nCorr_);
   indgen(corrs);
   return corrs;
 }
 
-Vector<Int> SimpleSimVi2::getChannels (Double, Int, Int spw, Int) const { 
-  Vector<Int> chans(pars_.nChan_(spw));
+Vector<int> SimpleSimVi2::getChannels (double, int, int spw, int) const { 
+  Vector<int> chans(pars_.nChan_(spw));
   indgen(chans);
   return chans;
 }
 
-Vector<Double> SimpleSimVi2::getFrequencies (Double, Int, Int spw, Int) const { 
+Vector<double> SimpleSimVi2::getFrequencies (double, int, int spw, int) const { 
   return pars_.freqs(spw);
   /*
   Vector<Double> freqs(pars_.nChan_(spw));
@@ -1092,28 +1093,28 @@ Vector<Double> SimpleSimVi2::getFrequencies (Double, Int, Int spw, Int) const {
   */
 }
 
-Vector<Double> SimpleSimVi2::getChanWidths (Double, Int, Int spw, Int) const { 
-  Vector<Double> widths(pars_.nChan_(spw),pars_.df_(spw));
+Vector<double> SimpleSimVi2::getChanWidths (double, int, int spw, int) const { 
+  Vector<double> widths(pars_.nChan_(spw),pars_.df_(spw));
   return widths;
 }
 
   // get back the selected spectral windows and spectral channels for
   // current ms
 
-const SpectralWindowChannels & SimpleSimVi2::getSpectralWindowChannels (Int /*msId*/, Int /*spectralWindowId*/) const { SSVi2NotYetImplemented() }
+const SpectralWindowChannels & SimpleSimVi2::getSpectralWindowChannels (int /*msId*/, int /*spectralWindowId*/) const { SSVi2NotYetImplemented() }
 
   // Return number of antennasm spws, polids, ddids
   
-Int SimpleSimVi2::nAntennas () const { return pars_.nAnt_; }
-Int SimpleSimVi2::nDataDescriptionIds () const { return pars_.nSpw_; }
-Int SimpleSimVi2::nPolarizationIds () const { return Int(1); }
+int SimpleSimVi2::nAntennas () const { return pars_.nAnt_; }
+int SimpleSimVi2::nDataDescriptionIds () const { return pars_.nSpw_; }
+int SimpleSimVi2::nPolarizationIds () const { return int(1); }
 
 rownr_t SimpleSimVi2::nRowsInChunk () const { SSVi2NotYetImplemented() } // number rows in current chunk
 rownr_t SimpleSimVi2::nRowsViWillSweep () const { SSVi2NotYetImplemented() } // number of rows in all selected ms's
 
-Int SimpleSimVi2::nSpectralWindows () const { return pars_.nSpw_; }
+int SimpleSimVi2::nSpectralWindows () const { return pars_.nSpw_; }
 
-Int SimpleSimVi2::nTimes() const {
+int SimpleSimVi2::nTimes() const {
     SSVi2NotYetImplemented();
 }
 
@@ -1135,7 +1136,7 @@ void SimpleSimVi2::configureNewSubchunk() {
   nRowsPerShape_.resize(nShapes_);
   nRowsPerShape_ = nRows_ / nShapes_;
 
-  Vector<Int> spws;
+  Vector<int> spws;
   spectralWindows(spws);
   nChannPerShape_.resize(nShapes_);
   if(pars_.spwScope_ == RowScope)
@@ -1162,25 +1163,25 @@ void SimpleSimVi2::addNoise(Cube<Complex>& vis, rownr_t vbRowOffset) const {
 
   IPosition sh3(vis.shape());
 
-  Int64 seed(thisScan_*1000000+thisField_*100000+thisSpw_*10000 + Int(thisTime_-t0_));
+  std::int64_t seed(thisScan_*1000000+thisField_*100000+thisSpw_*10000 + int(thisTime_-t0_));
   ACG r(seed);
   Normal rn(&r,0.0,1.0/wt0_(thisSpw_));
 
-  Vector<Int> a1;
-  Vector<Int> a2;
+  Vector<int> a1;
+  Vector<int> a2;
   this->antenna1(a1);
   this->antenna2(a2);
 
-  Matrix<Float> Tsys(pars_.tsys_);
-  for (Int i=0;i<sh3[2];++i) {
-    Float c(1.0);
+  Matrix<float> Tsys(pars_.tsys_);
+  for (int i=0;i<sh3[2];++i) {
+    float c(1.0);
     if (a1(i+vbRowOffset)!=a2(i+vbRowOffset))
       c=1./sqrt(2.0);
-    for (Int k=0;k<sh3[0];++k) {
-      Float d(c);
+    for (int k=0;k<sh3[0];++k) {
+      float d(c);
       if (!pars_.doNorm_)
 	d*=sqrt(Tsys(k/2,a1(i+vbRowOffset))*Tsys(k%2,a2(i+vbRowOffset)));
-      for (Int j=0;j<sh3[1];++j) {
+      for (int j=0;j<sh3[1];++j) {
 	vis(k,j,i)+=Complex(d)*Complex(rn(),rn());
       }
     }
@@ -1192,41 +1193,41 @@ void SimpleSimVi2::corruptByParang(Cube<Complex>& vis, rownr_t vbRowOffset) cons
 
 
   // Assumes constant time in this subchunk
-  Vector<Float> pa(this->feed_pa(thisTime_));
+  Vector<float> pa(this->feed_pa(thisTime_));
   // Row-wise antenna Ids
-  Vector<Int> a1;
-  Vector<Int> a2;
+  Vector<int> a1;
+  Vector<int> a2;
   this->antenna1(a1);
   this->antenna2(a2);
 
   Cube<Complex> v;
   if (pars_.polBasis_=="circ") {
     Matrix<Complex> P(2,pars_.nAnt_,Complex(1.0f));
-    for (Int iant=0;iant<pars_.nAnt_;++iant) {
-      Float& a(pa(iant));
+    for (int iant=0;iant<pars_.nAnt_;++iant) {
+      float& a(pa(iant));
       P(1,iant)=Complex(cos(a),sin(a));
       P(0,iant)=conj(P(1,iant));
     }
-    for (Int irow=0;irow<vis.shape()(2);++irow) {
-      Int& i(a1(irow+vbRowOffset)), j(a2(irow+vbRowOffset));
-      for (Int icor=0;icor<pars_.nCorr_;++icor) {
+    for (int irow=0;irow<vis.shape()(2);++irow) {
+      int& i(a1(irow+vbRowOffset)), j(a2(irow+vbRowOffset));
+      for (int icor=0;icor<pars_.nCorr_;++icor) {
 	v.reference(vis(Slice(icor,1,1),Slice(),Slice(irow,1,1)));
 	v*=(P(icor/2,i)*conj(P(icor%2,j)));   // cf PJones
       }
     }
   }
   else if (pars_.polBasis_=="lin") {
-    Matrix<Float> P(2,pars_.nAnt_,0.0f);
-    for (Int iant=0;iant<pars_.nAnt_;++iant) {
-      Float& a(pa(iant));
+    Matrix<float> P(2,pars_.nAnt_,0.0f);
+    for (int iant=0;iant<pars_.nAnt_;++iant) {
+      float& a(pa(iant));
       P(0,iant)=cos(a);
       P(1,iant)=sin(a);
     }
     Vector<Complex> v0(pars_.nCorr_),v1;
-    for (Int irow=0;irow<vis.shape()(2);++irow) {
-      Int& i(a1(irow+vbRowOffset)), j(a2(irow+vbRowOffset));
-      Float& C(P(0,i)),S(P(1,i)),c(P(0,j)),s(P(1,j));
-      for (Int ich=0;ich<pars_.nChan_(thisSpw_);++ich) {
+    for (int irow=0;irow<vis.shape()(2);++irow) {
+      int& i(a1(irow+vbRowOffset)), j(a2(irow+vbRowOffset));
+      float& C(P(0,i)),S(P(1,i)),c(P(0,j)),s(P(1,j));
+      for (int ich=0;ich<pars_.nChan_(thisSpw_);++ich) {
 	v1.reference(vis.xyPlane(irow).column(ich));
 	v0.assign(v1);  // _deep copy_ of this irow
 	v1(0)=( C*v0[0]+S*v0[2])*c    + ( C*v0[1]+S*v0[3])*s;

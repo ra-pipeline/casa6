@@ -142,7 +142,7 @@ template <class T> class MomentWindow : public MomentCalcBase<T>
 public:
     using AccumType = typename casacore::NumericTraits<T>::PrecisionType;
     using DataIterator = typename casacore::Vector<T>::const_iterator;
-    using MaskIterator = casacore::Vector<casacore::Bool>::const_iterator;
+    using MaskIterator = casacore::Vector<bool>::const_iterator;
 
 // Constructor.  The pointer is to a lattice containing the masking
 // lattice (created by ImageMoments or MSMoments).   We also need the 
@@ -151,25 +151,25 @@ public:
    MomentWindow(shared_ptr<casacore::Lattice<T>> pAncilliaryLattice,
                 MomentsBase<T>& iMom,
                 casacore::LogIO& os,
-                const casacore::uInt nLatticeOut);
+                const unsigned int nLatticeOut);
 
 // Destructor (does nothing).
   ~MomentWindow();
 
 // This function is not implemented and throws an exception.
    virtual void process(T& out,
-                        casacore::Bool& outMask,
+                        bool& outMask,
                         const casacore::Vector<T>& in,
-                        const casacore::Vector<casacore::Bool>& inMask,
+                        const casacore::Vector<bool>& inMask,
                         const casacore::IPosition& pos);
 
 // This function returns a vector of numbers from each input vector.
 // the output vector contains the moments known to the ImageMoments
 // or MSMoments object passed into the constructor.
    virtual void multiProcess(casacore::Vector<T>& out,
-                             casacore::Vector<casacore::Bool>& outMask,
+                             casacore::Vector<bool>& outMask,
                              const casacore::Vector<T>& in,
-                             const casacore::Vector<casacore::Bool>& inMask,
+                             const casacore::Vector<bool>& inMask,
                              const casacore::IPosition& pos);
 
                              
@@ -183,33 +183,33 @@ private:
    casacore::Vector<T> ancilliarySliceRef_p;
    casacore::Vector<T> selectedData_p;
    T stdDeviation_p, peakSNR_p;
-   casacore::Bool doFit_p;
+   bool doFit_p;
    casacore::IPosition sliceShape_p;
 
 // Automatically determine the spectral window
-   casacore::Bool getAutoWindow(casacore::uInt& nFailed,
-                      casacore::Vector<casacore::Int>& window,
+   bool getAutoWindow(unsigned int& nFailed,
+                      casacore::Vector<int>& window,
                       const casacore::Vector<T>& x,
                       const casacore::Vector<T>& y,
-                      const casacore::Vector<casacore::Bool>& mask,
+                      const casacore::Vector<bool>& mask,
                       const T peakSNR,
                       const T stdDeviation,
-                      const casacore::Bool doFit) const;
+                      const bool doFit) const;
 
    // Automatically determine the spectral window via Bosma's algorithm
-   casacore::Bool _getBosmaWindow (
-       casacore::Vector<casacore::Int>& window, const casacore::Vector<T>& y,
-       const casacore::Vector<casacore::Bool>& mask, const T peakSNR,
+   bool _getBosmaWindow (
+       casacore::Vector<int>& window, const casacore::Vector<T>& y,
+       const casacore::Vector<bool>& mask, const T peakSNR,
        const T stdDeviation
    ) const;
 
 // Take the fitted Gaussian parameters and set an N-sigma window.
 // If the window is too small return a Fail condition.
-   casacore::Bool setNSigmaWindow(casacore::Vector<casacore::Int>& window,  
+   bool setNSigmaWindow(casacore::Vector<int>& window,  
                         const T pos,
                         const T width,
-                        const casacore::Int nPts,
-                        const casacore::Int N) const;
+                        const int nPts,
+                        const int N) const;
 
 
   //# Make members of parent class known.

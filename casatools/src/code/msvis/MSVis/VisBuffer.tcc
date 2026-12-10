@@ -29,11 +29,11 @@
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 template<class T>
-void VisBuffer::chanAveVisCube(casacore::Cube<T>& data, casacore::Int nChanOut)
+void VisBuffer::chanAveVisCube(casacore::Cube<T>& data, int nChanOut)
 {
     using casacore::operator*;
   casacore::IPosition csh(data.shape());
-  casacore::Int nChan0 = csh(1);
+  int nChan0 = csh(1);
 
   if(nChan0 < nChanOut)
     // It's possible that data has already been averaged.  I could try
@@ -44,8 +44,8 @@ void VisBuffer::chanAveVisCube(casacore::Cube<T>& data, casacore::Int nChanOut)
 
   csh(1) = nChanOut;
 
-  casacore::Vector<casacore::Int>& chans(channel());
-  casacore::Bool areShifting = true;
+  casacore::Vector<int>& chans(channel());
+  bool areShifting = true;
   if(chans.nelements() > 0 && chans[0] == 0)
     areShifting = false;
   if(nChan0 == nChanOut && !areShifting)
@@ -53,27 +53,27 @@ void VisBuffer::chanAveVisCube(casacore::Cube<T>& data, casacore::Int nChanOut)
 
   casacore::Cube<T> newCube(csh);
   newCube = T(0.0);
-  casacore::Int nCor = nCorr();
-  casacore::Int ichan(0);
+  int nCor = nCorr();
+  int ichan(0);
 
-  const casacore::Bool doSpWt(visIter_p->existsWeightSpectrum());
+  const bool doSpWt(visIter_p->existsWeightSpectrum());
 
   // Make sure weightSpectrum() is unaveraged.
   if(doSpWt && (areShifting || weightSpectrum().shape()(1) < nChan0))
     fillWeightSpectrum();
 
-  casacore::Vector<casacore::Double> totwt(nCor);
-  for(casacore::Int row = 0; row < nRow(); ++row){
+  casacore::Vector<double> totwt(nCor);
+  for(int row = 0; row < nRow(); ++row){
     if(!flagRow()(row)){
       ichan = 0;
-      for(casacore::Int ochan = 0; ochan < nChanOut; ++ochan){
+      for(int ochan = 0; ochan < nChanOut; ++ochan){
 	totwt = 0;
 	while(chans[ichan] >= chanAveBounds_p(ochan, 0) &&
               chans[ichan] <= chanAveBounds_p(ochan, 1) &&
               ichan < nChan0){
-	  for(casacore::Int icor = 0; icor < nCor; ++icor){
+	  for(int icor = 0; icor < nCor; ++icor){
 	    if(!flagCube()(icor, ichan, row)){
-              casacore::Double wt = 1.0;
+              double wt = 1.0;
               
               if(doSpWt){ 
                 wt = weightSpectrum()(icor, ichan, row);
@@ -87,7 +87,7 @@ void VisBuffer::chanAveVisCube(casacore::Cube<T>& data, casacore::Int nChanOut)
           }
 	  ++ichan;
 	}
-	for(casacore::Int icor = 0; icor < nCor; ++icor){
+	for(int icor = 0; icor < nCor; ++icor){
 	  if(totwt[icor] > 0.0)
 	    //newCube(icor, ochan, row) *= T(1.0 / totwt[icor]);
 	    newCube(icor, ochan, row) *= 1.0 / totwt[icor];
@@ -101,10 +101,10 @@ void VisBuffer::chanAveVisCube(casacore::Cube<T>& data, casacore::Int nChanOut)
 }
 
 template<class T>
-void VisBuffer::chanAccCube(casacore::Cube<T>& cube, casacore::Int nChanOut)
+void VisBuffer::chanAccCube(casacore::Cube<T>& cube, int nChanOut)
 {
   casacore::IPosition csh(cube.shape());
-  casacore::Int nChan0 = csh(1);
+  int nChan0 = csh(1);
   csh(1) = nChanOut;
 
   if(nChan0 < nChanOut)
@@ -116,20 +116,20 @@ void VisBuffer::chanAccCube(casacore::Cube<T>& cube, casacore::Int nChanOut)
   if(nChan0 == nChanOut)
     return;                     // No-op.
 
-  casacore::Vector<casacore::Int>& chans(channel());
+  casacore::Vector<int>& chans(channel());
   casacore::Cube<T> newCube(csh);
   newCube = T(0.0);
-  casacore::Int nCor = nCorr();
-  casacore::Int ichan(0);
+  int nCor = nCorr();
+  int ichan(0);
 
-  for(casacore::Int row = 0; row < nRow(); ++row){
+  for(int row = 0; row < nRow(); ++row){
     if(!flagRow()(row)){
       ichan = 0;
-      for(casacore::Int ochan = 0; ochan < nChanOut; ++ochan){
+      for(int ochan = 0; ochan < nChanOut; ++ochan){
 	while(chans[ichan] >= chanAveBounds_p(ochan, 0) &&
               chans[ichan] <= chanAveBounds_p(ochan, 1) &&
               ichan < nChan0){
-	  for(casacore::Int icor = 0; icor < nCor; ++icor)
+	  for(int icor = 0; icor < nCor; ++icor)
 	    if(!flagCube()(icor, ichan, row))
               newCube(icor, ochan, row) += cube(icor, ichan, row);
 	  ++ichan;

@@ -103,15 +103,15 @@ class FluxCalc_SS_JPL_Butler
 
   // Chooses an object, and returns whether was successful.  It ignores the
   // case of objname.
-  casacore::Bool setObj(const casacore::String& objname);
+  bool setObj(const casacore::String& objname);
   
   void setTime(const casacore::MEpoch& time);
   //void setFreq(const casacore::MFrequency& freq);
 
   // These return whether or not the item has been set, and if has, copy their
   // item to the arg.
-  casacore::Bool getName(casacore::String& output) const;
-  casacore::Bool getTime(casacore::MEpoch& output) const;
+  bool getName(casacore::String& output) const;
+  bool getTime(casacore::MEpoch& output) const;
   //casacore::Bool getFreq(casacore::MFrequency& output) const;
 
   // Returns the default direction (N. Pole) on failure.
@@ -119,13 +119,13 @@ class FluxCalc_SS_JPL_Butler
 
   // Sets angdiam to the source's angular diameter in radians and returns the
   // object's component type (i.e. DISK), or UNKNOWN_SHAPE on failure.
-  ComponentType::Shape getShape(casacore::Double& angdiam);
+  ComponentType::Shape getShape(double& angdiam);
 
   // Returns the distance from the object to the Sun in AU, or -1 if unknown.
-  casacore::Double getHeliocentricDist();
+  double getHeliocentricDist();
 
   // returns the number of objects supported by this class.
-  casacore::uInt n_known() const;
+  unsigned int n_known() const;
   
   // Compute the flux densities, their uncertainties, and the angular diameter
   // of the calibration source for a set of frequencies.  It will try to read
@@ -142,16 +142,16 @@ class FluxCalc_SS_JPL_Butler
   //    value: the calculated flux.
   //    error: the estimated uncertainty of value.
   //    angdiam: angular diameter in radians
-  ComponentType::Shape compute(casacore::Vector<Flux<casacore::Double> >& values,
-                               casacore::Vector<Flux<casacore::Double> >& errors, casacore::Double& angdiam,
+  ComponentType::Shape compute(casacore::Vector<Flux<double> >& values,
+                               casacore::Vector<Flux<double> >& errors, double& angdiam,
                                const casacore::Vector<casacore::MFrequency>& mfreqs,
-			       const casacore::Bool report=true);
+			       const bool report=true);
 
   // Same as the above, but for a set of sets of frequencies, i.e.
   // mfreqs[spw] is a set of frequencies for channels in spectral window spw.
-  ComponentType::Shape compute(casacore::Vector<casacore::Vector<Flux<casacore::Double> > >& values,
-                               casacore::Vector<casacore::Vector<Flux<casacore::Double> > >& errors,
-                               casacore::Double& angdiam,
+  ComponentType::Shape compute(casacore::Vector<casacore::Vector<Flux<double> > >& values,
+                               casacore::Vector<casacore::Vector<Flux<double> > >& errors,
+                               double& angdiam,
                                const casacore::Vector<casacore::Vector<casacore::MFrequency> >& mfreqs);
  private:
   enum KnownObjects {
@@ -181,43 +181,43 @@ class FluxCalc_SS_JPL_Butler
 
   // Tries to set objnum_p to the KnownObject matching name_p.
   // Returns whether or not it found a match.
-  casacore::Bool setObjNum();
+  bool setObjNum();
 
   // Reads a JPL-Horizons ephemeris table to get temperature_p,
   // r_p (heliocentric distance), delta_p (geocentric distance),
   // and phang_p (phase angle).
   // Returns whether or not it was able to get the info.
-  casacore::Bool readEphem();
+  bool readEphem();
   
   // Compute the flux densities assuming a uniform disk blackbody,
   // and their uncertainties.
   // It does not check whether everything is setup, since it assumes
   // compute() already took care of it!
-  void compute_BB(casacore::Vector<Flux<casacore::Double> >& values,
-                  casacore::Vector<Flux<casacore::Double> >& errors, const casacore::Double angdiam,
+  void compute_BB(casacore::Vector<Flux<double> >& values,
+                  casacore::Vector<Flux<double> >& errors, const double angdiam,
                   const casacore::Vector<casacore::MFrequency>& mfreqs);
 
   // Like compute_BB(), except it uses a graybody model where each frequency
   // has a corresponding temperature.
-  void compute_GB(casacore::Vector<Flux<casacore::Double> >& values,
-                  casacore::Vector<Flux<casacore::Double> >& errors, const casacore::Double angdiam,
+  void compute_GB(casacore::Vector<Flux<double> >& values,
+                  casacore::Vector<Flux<double> >& errors, const double angdiam,
                   const casacore::Vector<casacore::MFrequency>& mfreqs,
-                  const casacore::Vector<casacore::Double>& temps);
+                  const casacore::Vector<double>& temps);
 
-  void compute_venus(casacore::Vector<Flux<casacore::Double> >& values,
-		     casacore::Vector<Flux<casacore::Double> >& errors, const casacore::Double angdiam,
+  void compute_venus(casacore::Vector<Flux<double> >& values,
+		     casacore::Vector<Flux<double> >& errors, const double angdiam,
 		     const casacore::Vector<casacore::MFrequency>& mfreqs);
-  void compute_jupiter(casacore::Vector<Flux<casacore::Double> >& values,
-                       casacore::Vector<Flux<casacore::Double> >& errors, const casacore::Double angdiam,
+  void compute_jupiter(casacore::Vector<Flux<double> >& values,
+                       casacore::Vector<Flux<double> >& errors, const double angdiam,
                        const casacore::Vector<casacore::MFrequency>& mfreqs);
-  void compute_uranus(casacore::Vector<Flux<casacore::Double> >& values,
-                      casacore::Vector<Flux<casacore::Double> >& errors, const casacore::Double angdiam,
+  void compute_uranus(casacore::Vector<Flux<double> >& values,
+                      casacore::Vector<Flux<double> >& errors, const double angdiam,
                       const casacore::Vector<casacore::MFrequency>& mfreqs);
-  void compute_neptune(casacore::Vector<Flux<casacore::Double> >& values,
-                       casacore::Vector<Flux<casacore::Double> >& errors, const casacore::Double angdiam,
+  void compute_neptune(casacore::Vector<Flux<double> >& values,
+                       casacore::Vector<Flux<double> >& errors, const double angdiam,
                        const casacore::Vector<casacore::MFrequency>& mfreqs);
-  void compute_pluto(casacore::Vector<Flux<casacore::Double> >& values,
-                     casacore::Vector<Flux<casacore::Double> >& errors, const casacore::Double angdiam,
+  void compute_pluto(casacore::Vector<Flux<double> >& values,
+                     casacore::Vector<Flux<double> >& errors, const double angdiam,
                      const casacore::Vector<casacore::MFrequency>& mfreqs);
 
   // Uses objnum_p to look up a mean temperature, and uses that.
@@ -225,55 +225,55 @@ class FluxCalc_SS_JPL_Butler
   // temperature.  Intended for use in a loop, i.e. print the
   // messages for the 1st spw but do not repeat them for the others.
   // Returns whether or not it was successful.
-  casacore::Bool compute_constant_temperature(casacore::Vector<Flux<casacore::Double> >& values,
-				    casacore::Vector<Flux<casacore::Double> >& errors,
-				    const casacore::Double angdiam,
+  bool compute_constant_temperature(casacore::Vector<Flux<double> >& values,
+				    casacore::Vector<Flux<double> >& errors,
+				    const double angdiam,
 				    const casacore::Vector<casacore::MFrequency>& mfreqs,
-				    const casacore::Bool report=true);  
+				    const bool report=true);  
 
   // Find the row in mjd closest to time_p, and the rows just before and after
   // it, taking boundaries into account.
-  casacore::Bool get_row_numbers(casacore::uInt& rowbef, casacore::uInt& rowclosest, casacore::uInt& rowaft,
-		       const casacore::ScalarColumn<casacore::Double>& mjd);
+  bool get_row_numbers(unsigned int& rowbef, unsigned int& rowclosest, unsigned int& rowaft,
+		       const casacore::ScalarColumn<double>& mjd);
 
   // Put a quadratic, linear, or nearest neighbor interpolation of colname into
   // val.  Returns whether or not it did it.
   // verbose: Send a message to the logger if nearest neighbor is used.
-  static casacore::Bool get_interpolated_value(casacore::Double& val, const casacore::String& colname,
-                                     const casacore::Table& tab, const casacore::uInt rowbef,
-                                     const casacore::uInt rowclosest, const casacore::uInt rowaft,
-                                     const casacore::Double f, const casacore::Double dt,
-                                     const casacore::Double tp1mt0, const casacore::Double t0mtm1,
-                                     const casacore::Bool verbose=true);
+  static bool get_interpolated_value(double& val, const casacore::String& colname,
+                                     const casacore::Table& tab, const unsigned int rowbef,
+                                     const unsigned int rowclosest, const unsigned int rowaft,
+                                     const double f, const double dt,
+                                     const double tp1mt0, const double t0mtm1,
+                                     const bool verbose=true);
 
   // casacore::Data members which are initialized in the c'tor's initialization list:
   casacore::String     name_p;
-  casacore::Bool       hasName_p;
+  bool       hasName_p;
   casacore::MEpoch     time_p;
-  casacore::Bool       hasTime_p;
+  bool       hasTime_p;
   // casacore::MFrequency freq_p;
   // casacore::Bool       hasFreq_p;
-  casacore::Bool       hasEphemInfo_p;
+  bool       hasEphemInfo_p;
   casacore::Unit       hertz_p;           // make it static and/or const?
-  casacore::Bool       has_ra_p;
-  casacore::Bool       has_dec_p;
-  casacore::Bool       has_illu_p;
+  bool       has_ra_p;
+  bool       has_dec_p;
+  bool       has_illu_p;
 
   // These are also initialized by the c'tor, but not in the initialization
   // list:
   FluxCalc_SS_JPL_Butler::KnownObjects objnum_p;
-  casacore::Bool                                 hasObjNum_p;
+  bool                                 hasObjNum_p;
 
   // casacore::Data members that are not initialized by the c'tor:
-  casacore::Double temperature_p; // in K
-  casacore::Double mean_rad_p;    // in AU (really!)
-  casacore::Double r_p;           // heliocentric distance in AU
-  casacore::Double delta_p;       // geocentric distance in AU
-  casacore::Double phang_p;       // Phase angle in radians.
-  casacore::Bool   has_r_p;
-  casacore::Double illu_p;        // Illumination, as a fraction.
-  casacore::Double ra_p;          // RA, in deg.
-  casacore::Double dec_p;         // Declination, in deg.
+  double temperature_p; // in K
+  double mean_rad_p;    // in AU (really!)
+  double r_p;           // heliocentric distance in AU
+  double delta_p;       // geocentric distance in AU
+  double phang_p;       // Phase angle in radians.
+  bool   has_r_p;
+  double illu_p;        // Illumination, as a fraction.
+  double ra_p;          // RA, in deg.
+  double dec_p;         // Declination, in deg.
 };
 
 

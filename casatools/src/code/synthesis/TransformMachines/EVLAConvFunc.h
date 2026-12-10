@@ -65,37 +65,37 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {};
     ~EVLAConvFunc() {};
     EVLAConvFunc& operator=(const EVLAConvFunc& other);
-    casacore::Int getVLABandID(casacore::Double& freq,casacore::String&telescopeName);
-    casacore::Bool findSupport(casacore::Array<casacore::Complex>& func, casacore::Float& threshold,casacore::Int& origin, casacore::Int& R);
+    int getVLABandID(double& freq,casacore::String&telescopeName);
+    bool findSupport(casacore::Array<casacore::Complex>& func, float& threshold,int& origin, int& R);
     void makeConvFunction(const casacore::ImageInterface<casacore::Complex>& image,
 			  const VisBuffer& vb,
-			  const casacore::Int wConvSize,
-			  const casacore::Float pa,
-			  const casacore::Float dpa,
+			  const int wConvSize,
+			  const float pa,
+			  const float dpa,
 			  CFStore& cfs,
-			  CFStore& cfwts, casacore::Bool fillCF=true);
+			  CFStore& cfwts, bool fillCF=true);
     int getVisParams(const VisBuffer& vb);
-    casacore::Int makePBPolnCoords(const VisBuffer&vb,
-			 const casacore::Vector<casacore::Int>& polMap,
-			 const casacore::Int& convSize,
-			 const casacore::Int& convSampling,
+    int makePBPolnCoords(const VisBuffer&vb,
+			 const casacore::Vector<int>& polMap,
+			 const int& convSize,
+			 const int& convSampling,
 			 const casacore::CoordinateSystem& skyCoord,
-			 const casacore::Int& skyNx, const casacore::Int& skyNy,
+			 const int& skyNx, const int& skyNy,
 			 casacore::CoordinateSystem& feedCoord,
-			 casacore::Vector<casacore::Int>& cfStokes);
+			 casacore::Vector<int>& cfStokes);
     //
     // Overloading these functions from ConvolutionFunction class
     //
-    void setPolMap(const casacore::Vector<casacore::Int>& polMap);
-    void setFeedStokes(const casacore::Vector<casacore::Int>& feedStokes);
+    void setPolMap(const casacore::Vector<int>& polMap);
+    void setFeedStokes(const casacore::Vector<int>& feedStokes);
   private:
-    casacore::Int bandID_p;
-    casacore::Float Diameter_p, Nant_p, HPBW, sigma;
+    int bandID_p;
+    float Diameter_p, Nant_p, HPBW, sigma;
     
     casacore::LogIO& logIO() {return logIO_p;}
     casacore::LogIO logIO_p;
-    casacore::Vector<casacore::Int> polMap_p;
-    casacore::Vector<casacore::Int> feedStokes_p;
+    casacore::Vector<int> polMap_p;
+    casacore::Vector<int> feedStokes_p;
     std::shared_ptr<IlluminationConvFunc> ATerm_p;
   };
 };

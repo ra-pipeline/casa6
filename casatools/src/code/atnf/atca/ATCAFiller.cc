@@ -55,7 +55,7 @@ String afterLastDot(const String& value) {
 } // namespace
 
 
-Int myround(Double x) { return Int(floor(x+0.5));}
+int myround(double x) { return int(floor(x+0.5));}
 
 ATCAFiller::ATCAFiller():
 appendMode_p(false),
@@ -83,11 +83,11 @@ flagCount_p(NFLAG,0)
 ATCAFiller::~ATCAFiller() 
 {}
 
-Bool ATCAFiller::open(const String& msName, const Vector<String>& rpfitsFiles,
-                      const Vector<String>& options, Int opcor)
+bool ATCAFiller::open(const String& msName, const Vector<String>& rpfitsFiles,
+                      const Vector<String>& options, int opcor)
 
 {
-  Int opt;
+  int opt;
 
   LogOrigin orig("ATCAFiller", "open()", WHERE);
   os_p = LogIO(orig);  
@@ -95,7 +95,7 @@ Bool ATCAFiller::open(const String& msName, const Vector<String>& rpfitsFiles,
   GenSort<String>::sort(rpfitsFiles_p);
   if (rpfitsFiles_p.nelements() > 0) {
      os_p << LogIO::NORMAL << "Expanded file names are : " << endl;
-     for (uInt i=0; i<rpfitsFiles_p.nelements(); i++) {
+     for (unsigned int i=0; i<rpfitsFiles_p.nelements(); i++) {
        if (rpfitsFiles_p(i).empty()) {
           os_p << "Input file number " << i+1 << " is empty" << LogIO::EXCEPTION;
        }
@@ -112,9 +112,9 @@ Bool ATCAFiller::open(const String& msName, const Vector<String>& rpfitsFiles,
   }
   opcor_p=opcor;
   
-  Bool compress=false;
+  bool compress=false;
   // cerr<<"options="<<opts<<endl;
-  for (opt=0; opt<Int(opts.nelements()); opt++) {
+  for (opt=0; opt<int(opts.nelements()); opt++) {
     if (downcase(opts(opt)) == "birdie") {
       birdie_p = true;
     }
@@ -164,7 +164,7 @@ Bool ATCAFiller::open(const String& msName, const Vector<String>& rpfitsFiles,
 }
 
 
-TableDesc ATCAFiller::atcaTableDesc(Bool compress)
+TableDesc ATCAFiller::atcaTableDesc(bool compress)
 {
   TableDesc td = MS::requiredTableDesc();
   // add the data column
@@ -173,34 +173,34 @@ TableDesc ATCAFiller::atcaTableDesc(Bool compress)
   td.rwColumnDesc(MS::columnName(MS::DATA)).rwKeywordSet().define("UNIT","Jy");
   if (compress) {
     String col = MS::columnName(MS::DATA);
-    td.addColumn(ArrayColumnDesc<Int>(col+"_COMPRESSED",
+    td.addColumn(ArrayColumnDesc<int>(col+"_COMPRESSED",
           "observed data compressed",2));
-    td.addColumn(ScalarColumnDesc<Float>(col+"_SCALE"));
-    td.addColumn(ScalarColumnDesc<Float>(col+"_OFFSET"));
+    td.addColumn(ScalarColumnDesc<float>(col+"_SCALE"));
+    td.addColumn(ScalarColumnDesc<float>(col+"_OFFSET"));
   }
       
   // add ATCA specific columns here..
   MS::addColumnToDesc(td,MS::PULSAR_BIN);
 
-  td.addColumn(ScalarColumnDesc<Int>("ATCA_SYSCAL_ID_ANT1",
+  td.addColumn(ScalarColumnDesc<int>("ATCA_SYSCAL_ID_ANT1",
                                      "Index into SysCal table for Antenna1"));
-  td.addColumn(ScalarColumnDesc<Int>("ATCA_SYSCAL_ID_ANT2",
+  td.addColumn(ScalarColumnDesc<int>("ATCA_SYSCAL_ID_ANT2",
                                      "Index into SysCal table for Antenna2"));
   // the tiled column indices
-  td.addColumn(ScalarColumnDesc<Int>("DATA_HYPERCUBE_ID",
+  td.addColumn(ScalarColumnDesc<int>("DATA_HYPERCUBE_ID",
                                      "Index for Data Tiling"));
-  td.addColumn(ScalarColumnDesc<Int>("SIGMA_HYPERCUBE_ID",
+  td.addColumn(ScalarColumnDesc<int>("SIGMA_HYPERCUBE_ID",
                                      "Index for Sigma Tiling"));
-  td.addColumn(ScalarColumnDesc<Int>("FLAG_HYPERCUBE_ID",
+  td.addColumn(ScalarColumnDesc<int>("FLAG_HYPERCUBE_ID",
                                      "Index for Flag Tiling"));
-  td.addColumn(ScalarColumnDesc<Int>("FLAG_CATEGORY_HYPERCUBE_ID",
+  td.addColumn(ScalarColumnDesc<int>("FLAG_CATEGORY_HYPERCUBE_ID",
                                      "Index for Flag Category Tiling"));
 
   return td;
 }
 
-MeasurementSet ATCAFiller::makeTable(const String& tableName, Bool compress, 
-    Bool cabb)
+MeasurementSet ATCAFiller::makeTable(const String& tableName, bool compress, 
+    bool cabb)
 {
   // make the MeasurementSet Table
   TableDesc atDesc = atcaTableDesc(compress);
@@ -278,11 +278,11 @@ MeasurementSet ATCAFiller::makeTable(const String& tableName, Bool compress,
   return ms;
 }
 
-void ATCAFiller::makeSubTables(MS& ms, Table::TableOption option, Bool cabb)
+void ATCAFiller::makeSubTables(MS& ms, Table::TableOption option, bool cabb)
 {
   // This routine is modeled after MS::makeDummySubtables
   // we make new tables with 0 rows
-  Int nrow=0;
+  int nrow=0;
 
   // Set up the subtables for the ATCA MS
 
@@ -371,7 +371,7 @@ void ATCAFiller::makeSubTables(MS& ms, Table::TableOption option, Bool cabb)
 
   // SpectralWindow
   TableDesc spwTD=MSSpectralWindow::requiredTableDesc();
-  if (!cabb) spwTD.addColumn(ScalarColumnDesc<Int>("ATCA_SAMPLER_BITS",
+  if (!cabb) spwTD.addColumn(ScalarColumnDesc<int>("ATCA_SAMPLER_BITS",
                                         "Number of bits used for sampling"));
   SetupNewTable spectralWindowSetup(ms.spectralWindowTableName(),spwTD,option);
   ms.rwKeywordSet().defineTable(MS::keywordName(MS::SPECTRAL_WINDOW),  
@@ -387,15 +387,15 @@ void ATCAFiller::makeSubTables(MS& ms, Table::TableOption option, Bool cabb)
   TableDesc sysCalTD=MSSysCal::requiredTableDesc();
   Vector<String> cols(4);
   if (!cabb) {
-    sysCalTD.addColumn(ArrayColumnDesc<Float>
+    sysCalTD.addColumn(ArrayColumnDesc<float>
                        ("ATCA_SAMP_STATS_NEG",
                         "Sampler statistics, negative level",
                         IPosition(1,2),ColumnDesc::Direct));
-    sysCalTD.addColumn(ArrayColumnDesc<Float>
+    sysCalTD.addColumn(ArrayColumnDesc<float>
                        ("ATCA_SAMP_STATS_ZERO",
                         "Sampler statistics, zero level",
                         IPosition(1,2),ColumnDesc::Direct));
-    sysCalTD.addColumn(ArrayColumnDesc<Float>
+    sysCalTD.addColumn(ArrayColumnDesc<float>
                        ("ATCA_SAMP_STATS_POS",
                         "Sampler statistics, positive level",
                         IPosition(1,2),ColumnDesc::Direct));
@@ -403,15 +403,15 @@ void ATCAFiller::makeSubTables(MS& ms, Table::TableOption option, Bool cabb)
     cols(2)="ATCA_SAMP_STATS_ZERO";
     cols(3)="ATCA_SAMP_STATS_POS";
   } else {
-    sysCalTD.addColumn(ArrayColumnDesc<Float>
+    sysCalTD.addColumn(ArrayColumnDesc<float>
                        ("ATCA_GTP",
                         "Noise Cal On+Off Autocorrelation",
                         IPosition(1,2),ColumnDesc::Direct));
-    sysCalTD.addColumn(ArrayColumnDesc<Float>
+    sysCalTD.addColumn(ArrayColumnDesc<float>
                        ("ATCA_SDO",
                         "Noise Cal On-Off Autocorrelation",
                         IPosition(1,2),ColumnDesc::Direct));
-    sysCalTD.addColumn(ArrayColumnDesc<Float>
+    sysCalTD.addColumn(ArrayColumnDesc<float>
                        ("ATCA_CALJY",
                         "Calibration factor",
                         IPosition(1,2),ColumnDesc::Direct));
@@ -420,15 +420,15 @@ void ATCAFiller::makeSubTables(MS& ms, Table::TableOption option, Bool cabb)
     cols(2)="ATCA_SDO";
     cols(3)="ATCA_CALJY";
   }
-  sysCalTD.addColumn(ScalarColumnDesc<Float>
+  sysCalTD.addColumn(ScalarColumnDesc<float>
                      ("ATCA_XY_AMPLITUDE",
                       "Noise source cross correlation amplitude"));
-  sysCalTD.addColumn(ScalarColumnDesc<Float>
+  sysCalTD.addColumn(ScalarColumnDesc<float>
                      ("ATCA_TRACK_ERR_MAX",
                       "Max tracking error over non blanked cycle"));
   TableQuantumDesc tqd1(sysCalTD,"ATCA_TRACK_ERR_MAX",Unit("arcsec"));
   tqd1.write(sysCalTD);
-  sysCalTD.addColumn(ScalarColumnDesc<Float>
+  sysCalTD.addColumn(ScalarColumnDesc<float>
                      ("ATCA_TRACK_ERR_RMS",
                       "RMS tracking error over non blanked cycle"));
   TableQuantumDesc tqd2(sysCalTD,"ATCA_TRACK_ERR_RMS",Unit("arcsec"));
@@ -452,7 +452,7 @@ void ATCAFiller::makeSubTables(MS& ms, Table::TableOption option, Bool cabb)
   sysCalSetup.bindAll(incStMan);
   TiledColumnStMan tiledStManSysCal("TiledSysCal",IPosition(2,2,1024));
   
-  for (uInt i=0; i<cols.nelements(); i++) {
+  for (unsigned int i=0; i<cols.nelements(); i++) {
     sysCalSetup.bindColumn(cols(i),tiledStManSysCal);
   }
   ms.rwKeywordSet().defineTable(ms.keywordName(MS::SYSCAL), 
@@ -470,22 +470,22 @@ void ATCAFiller::makeSubTables(MS& ms, Table::TableOption option, Bool cabb)
   MSWeather::addColumnToDesc(weatherTD,MSWeather::TEMPERATURE_FLAG);
   MSWeather::addColumnToDesc(weatherTD,MSWeather::WIND_DIRECTION_FLAG);
   MSWeather::addColumnToDesc(weatherTD,MSWeather::WIND_SPEED_FLAG);
-  weatherTD.addColumn(ScalarColumnDesc<Float>
+  weatherTD.addColumn(ScalarColumnDesc<float>
                      ("ATCA_RAIN_GAUGE",
                       "Rain since 10am local time"));
   TableQuantumDesc tqds0(weatherTD,"ATCA_RAIN_GAUGE",Unit("mm"));
   tqds0.write(weatherTD);
-  weatherTD.addColumn(ScalarColumnDesc<Float>
+  weatherTD.addColumn(ScalarColumnDesc<float>
                      ("ATCA_SEEMON_PHASE",
                       "Seeing monitor raw phase at 22GHz"));
   TableQuantumDesc tqds1(weatherTD,"ATCA_SEEMON_PHASE",Unit("rad"));
   tqds1.write(weatherTD);
-  weatherTD.addColumn(ScalarColumnDesc<Float>
+  weatherTD.addColumn(ScalarColumnDesc<float>
                      ("ATCA_SEEMON_RMS",
                       "Seeing monitor RMS phase"));
   TableQuantumDesc tqds2(weatherTD,"ATCA_SEEMON_RMS",Unit("mm"));
   tqds2.write(weatherTD);
-  weatherTD.addColumn(ScalarColumnDesc<Bool>
+  weatherTD.addColumn(ScalarColumnDesc<bool>
                      ("ATCA_SEEMON_FLAG",
                       "Seeing monitor flag"));
   SetupNewTable weatherSetup(ms.weatherTableName(),weatherTD,option);
@@ -494,22 +494,22 @@ void ATCAFiller::makeSubTables(MS& ms, Table::TableOption option, Bool cabb)
 
   // ATCA_SCAN_INFO
   TableDesc atsiTD;
-  atsiTD.addColumn(ScalarColumnDesc<Int>("ANTENNA_ID",
+  atsiTD.addColumn(ScalarColumnDesc<int>("ANTENNA_ID",
                                          "Antenna Id"));
-  atsiTD.addColumn(ScalarColumnDesc<Int>("SCAN_ID",
+  atsiTD.addColumn(ScalarColumnDesc<int>("SCAN_ID",
                                          "Scan number from main table"));
-  atsiTD.addColumn(ScalarColumnDesc<Int>("SPECTRAL_WINDOW_ID",
+  atsiTD.addColumn(ScalarColumnDesc<int>("SPECTRAL_WINDOW_ID",
                                          "Spectral window Id"));
-  atsiTD.addColumn(ArrayColumnDesc<Int>("FINE_ATTENUATOR",
+  atsiTD.addColumn(ArrayColumnDesc<int>("FINE_ATTENUATOR",
                                         "Fine Attenuator setting A,B",
                                          IPosition(1,2),ColumnDesc::Direct));
-  atsiTD.addColumn(ArrayColumnDesc<Int>("COARSE_ATTENUATOR",
+  atsiTD.addColumn(ArrayColumnDesc<int>("COARSE_ATTENUATOR",
                                         "COARSE Attenuator setting A,B",
                                          IPosition(1,2),ColumnDesc::Direct));
-  atsiTD.addColumn(ArrayColumnDesc<Int>("MM_ATTENUATOR",
+  atsiTD.addColumn(ArrayColumnDesc<int>("MM_ATTENUATOR",
                                         "mm Attenuator setting A,B",
                                          IPosition(1,2),ColumnDesc::Direct));
-  atsiTD.addColumn(ArrayColumnDesc<Float>("SUBREFLECTOR",
+  atsiTD.addColumn(ArrayColumnDesc<float>("SUBREFLECTOR",
                                   "Subreflector position(center,edge/tilt)",
                                          IPosition(1,2),ColumnDesc::Direct));
   TableQuantumDesc tqd3(atsiTD,"SUBREFLECTOR",Unit("m"));
@@ -522,9 +522,9 @@ void ATCAFiller::makeSubTables(MS& ms, Table::TableOption option, Bool cabb)
                                             "CAOBS Coordinate type"));
   atsiTD.addColumn(ScalarColumnDesc<String>("POINTING_INFO",
                                             "Pointing info - details of last point scan"));
-  atsiTD.addColumn(ScalarColumnDesc<Bool>("LINE_MODE",
+  atsiTD.addColumn(ScalarColumnDesc<bool>("LINE_MODE",
                                          "Line Mode: true=spectrum, false=mfs"));
-  atsiTD.addColumn(ScalarColumnDesc<Int>("CACAL_CNT",
+  atsiTD.addColumn(ScalarColumnDesc<int>("CACAL_CNT",
                                          "Online calibration counter"));
   
   SetupNewTable scanInfoSetup(ms.tableName()+"/ATCA_SCAN_INFO",atsiTD,option);
@@ -597,12 +597,12 @@ void ATCAFiller::init()
 }
 
 // list the current scan and return the current day in mjd
-void ATCAFiller::listScan(Double & mjd, Int scan, Double ut)
+void ATCAFiller::listScan(double & mjd, int scan, double ut)
 {
   // Convert observation date to mjd 
-    Int day,month,year;
+    int day,month,year;
     sscanf(names_.datobs,"%4d-%2d-%2d",&year,&month,&day);
-    MVTime mjd_date(year,month,(Double)day);
+    MVTime mjd_date(year,month,(double)day);
     mjd=mjd_date.second();
     mjd_date=MVTime((mjd_date.second()+ut)/C::day);
     os_p << LogIO::NORMAL << "Scan #   : "<< scan << endl;
@@ -612,7 +612,7 @@ void ATCAFiller::listScan(Double & mjd, Int scan, Double ut)
 }
 
 
-Bool ATCAFiller::fill() {
+bool ATCAFiller::fill() {
   if (!init_p) return false;
   if (!appendMode_p) {
     firstHeader_p = true;
@@ -622,10 +622,10 @@ Bool ATCAFiller::fill() {
     nScan_p=1; // we've seen the 1st header
     scanNo_p=-1; // make zero based for storage in MS
 
-    Int fileno;
-    Int offset=0;
+    int fileno;
+    int offset=0;
 
-    for (fileno=0; fileno<Int(rpfitsFiles_p.nelements())-offset; fileno++) {
+    for (fileno=0; fileno<int(rpfitsFiles_p.nelements())-offset; fileno++) {
       listHeader_p = true;
       currentFile_p = rpfitsFiles_p(fileno);
       fill1(currentFile_p);
@@ -646,14 +646,14 @@ Bool ATCAFiller::fill() {
     } else {
 
       RegularFile rFile(currentFile_p);
-      uInt newSize = rFile.size();
+      unsigned int newSize = rFile.size();
       os_p << LogIO::NORMAL << "new file size " << newSize << LogIO::POST;
       
       if ( newSize != fileSize_p) {
               fill1(currentFile_p);
       } else {
               
-        Int jstat=1; // close file
+        int jstat=1; // close file
         rpfitsin_(&jstat, vis, weight, &baseline, &ut, &u, &v, &w, 
                   &flg, &bin, &if_no, &sourceno);  
         
@@ -662,8 +662,8 @@ Bool ATCAFiller::fill() {
         Vector<String> elts=stringToVector(currentFile_p,std::regex("/"));
         String rpfitsDir_p = "";
         if (elts.nelements()>1) {
-          Int m = elts.nelements() - 1;
-          for (Int n=0; n < m; n++) {
+          int m = elts.nelements() - 1;
+          for (int n=0; n < m; n++) {
             rpfitsDir_p = rpfitsDir_p + elts(n) + "/";
           }
         }
@@ -675,7 +675,7 @@ Bool ATCAFiller::fill() {
         DirectoryIterator dirIter(dir, regexp);
         
         String entry;
-        Bool found = false;
+        bool found = false;
         while (!dirIter.pastEnd()) {
           entry = rpfitsDir_p+dirIter.name();
           os_p << LogIO::DEBUGGING << " file: "<< entry << LogIO::POST;
@@ -717,9 +717,9 @@ Bool ATCAFiller::fill() {
   return true;
 }
 
-Bool ATCAFiller::checkCABB(const String& rpfitsFile)
+bool ATCAFiller::checkCABB(const String& rpfitsFile)
 { 
-  Int jstat;  
+  int jstat;  
 
 
   String file = rpfitsFile;
@@ -747,9 +747,9 @@ Bool ATCAFiller::checkCABB(const String& rpfitsFile)
   else return false;  
 }
 
-Bool ATCAFiller::fill1(const String& rpfitsFile)
+bool ATCAFiller::fill1(const String& rpfitsFile)
 { 
-  Int jstat;  
+  int jstat;  
 
 
   String file = rpfitsFile;
@@ -772,8 +772,8 @@ Bool ATCAFiller::fill1(const String& rpfitsFile)
   // there is a header to be read instead
   jstat=0; 
   
-  Double lastUT=0,lastUT2=0;
-  Int lastScanNo=-1,lastIF=-1;
+  double lastUT=0,lastUT2=0;
+  int lastScanNo=-1,lastIF=-1;
   flagCount_p=0;
   while (jstat==0) {
     rpfitsin_(&jstat, vis, weight, &baseline, &ut, &u, &v, &w, &flg, &bin,
@@ -818,17 +818,17 @@ Bool ATCAFiller::fill1(const String& rpfitsFile)
             if_no--; // go from 1-based to 0-based indexing (f2c)
             sourceno--; // same here
             // skip unselected or garbled data
-            skipData_p=Bool(if_no<0 || !selected(if_no) || sourceno<0);
+            skipData_p=bool(if_no<0 || !selected(if_no) || sourceno<0);
             // reject auto correlations?
-            if (noac_p) skipData_p |= (Int(baseline)%257==0);
+            if (noac_p) skipData_p |= (int(baseline)%257==0);
             //cerr<<"SkipData="<<skipData_p<< " ifno="<<if_no<< " sourceno="<<sourceno<<endl;
           }
         }
       }
       if (!skipScan_p && !skipData_p && firstHeader_p && anten_.nant>0) {
         nAnt_p=anten_.nant;
-        Int NChan=if_.if_nfreq[if_no];
-        Int NPol=if_.if_nstok[if_no];
+        int NChan=if_.if_nfreq[if_no];
+        int NPol=if_.if_nstok[if_no];
         firstHeader_p=false;
         os_p << LogIO::NORMAL << " First data/header has NAnt="<<nAnt_p<<
           ", NChan="<<NChan<<", NPol="<<NPol<< LogIO::POST;
@@ -891,7 +891,7 @@ Bool ATCAFiller::fill1(const String& rpfitsFile)
     case 3:
       if (jstat == 3) {  // because of the break suppression in case 1
         if (!skipScan_p && !skipData_p && !storedHeader_p) {
-          storeHeader(True); // store sole header at end of file
+          storeHeader(true); // store sole header at end of file
           scanNo_p++;    // to capture last commands & log messages
           storedHeader_p=true;
         }
@@ -900,8 +900,8 @@ Bool ATCAFiller::fill1(const String& rpfitsFile)
         nScan_p++; // increment for next scan
         // print flagging stats for last scan
         if (flagCount_p(COUNT)>0) {
-          Vector<Float> perc(NFLAG);
-          for (Int i=0; i<NFLAG; i++) perc(i)=0.1*((1000*flagCount_p(i))/flagCount_p(COUNT));
+          Vector<float> perc(NFLAG);
+          for (int i=0; i<NFLAG; i++) perc(i)=0.1*((1000*flagCount_p(i))/flagCount_p(COUNT));
           os_p<< LogIO::NORMAL <<"Number of rows selected  : "<<flagCount_p(COUNT)<<endl; 
           os_p<< LogIO::NORMAL <<"Flagged                  : "<<perc(FLAG)<<"%"<<endl; 
           os_p<< LogIO::NORMAL <<"  Antenna off source     : "<<perc(ONLINE)<<"%"<<endl; 
@@ -978,7 +978,7 @@ void ATCAFiller::fillMeasureReferences()
   
   MFrequency::Types tp;
   MFrequency::getType(tp, msc_p->spectralWindow().refFrequency().keywordSet().asString("MEASURE_REFERENCE"));
-  Int meas_freq_ref = tp;
+  int meas_freq_ref = tp;
   msc_p->spectralWindow().measFreqRef().fillColumn(meas_freq_ref);
   msc_p->sysCal().time().rwKeywordSet().define(key,"UTC");
   msc_p->weather().time().rwKeywordSet().define(key,"UTC");
@@ -986,21 +986,21 @@ void ATCAFiller::fillMeasureReferences()
   msc_p->pointing().pointingOffset().rwKeywordSet().define(key,"AZEL");
 }
 
-ATCAFiller & ATCAFiller::scanRange(Int first, Int last)
+ATCAFiller & ATCAFiller::scanRange(int first, int last)
 {
   firstScan_p=first; 
   lastScan_p=max(0,last);
   return *this;
 }
 
-ATCAFiller & ATCAFiller::freqRange(Double low, Double high)
+ATCAFiller & ATCAFiller::freqRange(double low, double high)
 { 
   lowFreq_p=low;
   highFreq_p=high;
   return *this;
 }
 
-ATCAFiller & ATCAFiller::freqSel(const Vector<Int>& spws)
+ATCAFiller & ATCAFiller::freqSel(const Vector<int>& spws)
 { 
   spws_p=spws;
   return *this;
@@ -1012,10 +1012,10 @@ ATCAFiller & ATCAFiller::fields(const Vector<String>& fieldList)
   return *this;
 }
 
-ATCAFiller & ATCAFiller::bandwidth1(Int bandwidth1)
+ATCAFiller & ATCAFiller::bandwidth1(int bandwidth1)
 { 
   bandWidth1_p=0;
-  for (Int bw=2; bw<=256; bw*=2) {
+  for (int bw=2; bw<=256; bw*=2) {
     if(bw==bandwidth1) {
       bandWidth1_p=bw;
       break;
@@ -1024,10 +1024,10 @@ ATCAFiller & ATCAFiller::bandwidth1(Int bandwidth1)
   return *this;
 }
 
-ATCAFiller & ATCAFiller::numChan1(Int numchan1)
+ATCAFiller & ATCAFiller::numChan1(int numchan1)
 { 
   numChan1_p=0;
-  for (Int nchan=32; nchan<=16384; nchan*=2) {
+  for (int nchan=32; nchan<=16384; nchan*=2) {
     if((numchan1==nchan) || (numchan1==(nchan+1))) {
       numChan1_p=nchan+1;
       break;
@@ -1036,7 +1036,7 @@ ATCAFiller & ATCAFiller::numChan1(Int numchan1)
   return *this;
 }
 
-ATCAFiller & ATCAFiller::shadow(Float diam)
+ATCAFiller & ATCAFiller::shadow(float diam)
 { 
   shadow_p=0;
   if (diam>0) shadow_p=diam;
@@ -1058,8 +1058,8 @@ void ATCAFiller::storeHeader(bool last) {
     if (anten_.an_found) {
       gotAN_p=true;
       
-      for (Int i=0; i<nAnt_p; i++) {
-        Int ant=Int(anten_.ant_num[i]); // 1-based !
+      for (int i=0; i<nAnt_p; i++) {
+        int ant=int(anten_.ant_num[i]); // 1-based !
         if (ant!=i+1) { 
           os_p << LogIO::SEVERE 
                << "AN table corrupt, will try next one " << ant <<":"<<i<<":"<<nAnt_p
@@ -1068,12 +1068,12 @@ void ATCAFiller::storeHeader(bool last) {
           break;
         }
         atms_p.antenna().addRow();
-        Int n=atms_p.antenna().nrow()-1;
+        int n=atms_p.antenna().nrow()-1;
 
         String instrument = withoutTrailingSpaces(String(names_.instrument,16));
         String station(&names_.sta[i*8],8);
         os_p << LogIO::NORMAL <<"Antenna  : "<< station << " ";
-        Vector<Double> xyz(3); 
+        Vector<double> xyz(3); 
         xyz(0)=doubles_.x[i];xyz(1)=doubles_.y[i];xyz(2)=doubles_.z[i];
         os_p << " position:"<<xyz << endl;
         if (instrument=="ATCA" || cabb_p) {
@@ -1099,7 +1099,7 @@ void ATCAFiller::storeHeader(bool last) {
           msc_p->antenna().mount().put(n,"bizarre");
         }
         msc_p->antenna().position().put(n,xyz);
-        Vector<Double> offset(3); offset=0.; 
+        Vector<double> offset(3); offset=0.; 
         // todo: figure out coordinate system of offset
         offset(0)=doubles_.axis_offset[i];
         msc_p->antenna().offset().put(n,offset);
@@ -1135,11 +1135,11 @@ void ATCAFiller::storeHeader(bool last) {
   if (!last) checkField();
 }
 
-void ATCAFiller::storeATCAHeader(Bool last) {
-  uInt ncard = abs(param_.ncard);
+void ATCAFiller::storeATCAHeader(bool last) {
+  unsigned int ncard = abs(param_.ncard);
   //cout<<" #cards = "<<ncard<<endl;
   String cards = String(names_.card,ncard*80);
-  const Int nTypes = 10;
+  const int nTypes = 10;
   Block<String> types(nTypes);
   types[0]=  "OBSLOG";
   types[1] = "ATTEN";
@@ -1153,34 +1153,34 @@ void ATCAFiller::storeATCAHeader(Bool last) {
   types[9] = "POINTINF";
   String obsLog = "";
   String config = "none";
-  const Int nIF = if_.n_if;
-  const Int nAnt = anten_.nant;
-  Cube<Int> fine(2,nIF,nAnt,0),coarse(2,nIF,6,0);
-  Matrix<Int> mmAtt(nIF,nAnt,0);
-  Vector<Float> subrPos(nAnt,0),subrTilt(nAnt,0);
-  Matrix<Float> pointCorr(2,nAnt,0);
+  const int nIF = if_.n_if;
+  const int nAnt = anten_.nant;
+  Cube<int> fine(2,nIF,nAnt,0),coarse(2,nIF,6,0);
+  Matrix<int> mmAtt(nIF,nAnt,0);
+  Vector<float> subrPos(nAnt,0),subrTilt(nAnt,0);
+  Matrix<float> pointCorr(2,nAnt,0);
   newPointingCorr_p=false;
   flagScanType_p=false;
   String scanType,coordType,pointInfo;
-  Vector<Bool> lineMode(nIF);
-  Int cacalCnt=0;
+  Vector<bool> lineMode(nIF);
+  int cacalCnt=0;
 
-  Bool foundAny = false;
+  bool foundAny = false;
   String::size_type pos=cards.find("EPHEM12"); // last 'standard' card
   //cout << "pos="<<pos<<" String::npos=="<<String::npos<<endl;
   if (pos==String::npos) return;
-  uInt iFirst=pos/80+1;
-  for (uInt i=iFirst; i<ncard; i++) {
+  unsigned int iFirst=pos/80+1;
+  for (unsigned int i=iFirst; i<ncard; i++) {
     // extract card
     String card = cards.substr(i*80,80);
     //cout << "card = "<< card<<endl;
     // read antenna number (if present)
-    Int ant = 0;
+    int ant = 0;
     pos=card.find("CA0");
     if (pos!=String::npos) std::istringstream(card.substr(pos+2,2))>> ant;
     ant-=1; // zero based indexing
     if (ant>=nAnt) ant = -1;
-    for (Int j=0; j<nTypes; j++) {
+    for (int j=0; j<nTypes; j++) {
       if (card.find(types[j])==0) {
         foundAny=true;
         //cout << "Found card :"<<types[j]<<", ant="<<ant<<endl;
@@ -1195,14 +1195,14 @@ void ATCAFiller::storeATCAHeader(Bool last) {
         case 1: { //ATTEN
                   String::size_type pos=card.find("FINE=");
                   if (pos!=String::npos && ant>=0) {
-                    for (Int k=0; k<nIF; k++) {
+                    for (int k=0; k<nIF; k++) {
                       std::istringstream(card.substr(pos+5+k*2,1))>>fine(0,k,ant);
                       std::istringstream(card.substr(pos+6+k*2,1))>>fine(1,k,ant);
                     }
                   }
                   pos=card.find("COARSE=");
                   if (pos!=String::npos && ant>=0) {
-                    for (Int k=0; k<nIF; k++) {
+                    for (int k=0; k<nIF; k++) {
                      std::istringstream(card.substr(pos+7+k*2,1))>>coarse(0,k,ant);
                       std::istringstream(card.substr(pos+8+k*2,1))>>coarse(1,k,ant);
                     }
@@ -1299,16 +1299,16 @@ void ATCAFiller::storeATCAHeader(Bool last) {
     tmp=msc_p->observation().log()(obsId_p);
   }
   if (tmp.nelements()==0) tmp.resize(1);
-  Int index=tmp.nelements()-1;
+  int index=tmp.nelements()-1;
   tmp(index)+=obsLog;
   msc_p->observation().log().put(obsId_p,tmp);
   if ((nAnt*nIF)==0 || last) return;
 
   // find out spectral window index of IFs
-  Vector<Int> spwId(nIF,-1);
+  Vector<int> spwId(nIF,-1);
   if (if_no>=0) spwId(if_no)=spWId_p;
   if (nIF>1) {
-    for (Int ifNum=0; ifNum<nIF; ifNum++) {
+    for (int ifNum=0; ifNum<nIF; ifNum++) {
       if (ifNum!=if_no) {
         if (selected(ifNum)) spwId(ifNum)=checkSpW(ifNum);
       }
@@ -1317,7 +1317,7 @@ void ATCAFiller::storeATCAHeader(Bool last) {
   // reset to original spW
   if (if_no>0) checkSpW(if_no);
   
-  Int row=msScanInfo_p.nrow();
+  int row=msScanInfo_p.nrow();
   msScanInfo_p.addRow(nAnt*nIF);
   colScanInfoScanId.put(row,scanNo_p+1);
   colScanInfoCacal.put(row,cacalCnt);
@@ -1331,12 +1331,12 @@ void ATCAFiller::storeATCAHeader(Bool last) {
     pointingCorr_p.resize(0,0);
   }
      
-  Vector<Int> f(2),c(2),m(2);
-  Vector<Float> sr(2);
-  for (Int i=0; i<nIF; i++) {
+  Vector<int> f(2),c(2),m(2);
+  Vector<float> sr(2);
+  for (int i=0; i<nIF; i++) {
     colScanInfoSpWId.put(row,spwId(i));
     colScanInfoLineMode.put(row,lineMode(i));
-    for (Int ant=0; ant<nAnt; ant++) {
+    for (int ant=0; ant<nAnt; ant++) {
       colScanInfoAntId.put(row,ant);
       if (!cabb_p) {
         f(0)=fine(0,i,ant); f(1)=fine(1,i,ant);
@@ -1353,21 +1353,21 @@ void ATCAFiller::storeATCAHeader(Bool last) {
   }
 }
 
-String ATCAFiller::atcaPosToStation(Vector<Double>& xyz) {
+String ATCAFiller::atcaPosToStation(Vector<double>& xyz) {
   String station("NONE");
   // determine station from xyz position
   // Use W106 as reference
-  Double x106 = -4751615.0l;
-  Double y106 = 2791719.246l;
-  Double z106 = -3200483.747l;
-  Double incr = 6000.0l/392;
-  Bool north = (xyz(2)-z106)>1.0;
-  Bool east = (xyz(0)-x106)<1.0;
-  Int n = Int(floor(0.5l+
+  double x106 = -4751615.0l;
+  double y106 = 2791719.246l;
+  double z106 = -3200483.747l;
+  double incr = 6000.0l/392;
+  bool north = (xyz(2)-z106)>1.0;
+  bool east = (xyz(0)-x106)<1.0;
+  int n = int(floor(0.5l+
                     sqrt((xyz(0)-x106)*(xyz(0)-x106)+
                          (xyz(1)-y106)*(xyz(1)-y106)+
                          (xyz(2)-z106)*(xyz(2)-z106))/incr));
-  Bool invalid = (n>392);
+  bool invalid = (n>392);
   if (!invalid) {
     if (north) {
       std::ostringstream ostr; ostr << "N"<<n;
@@ -1381,7 +1381,7 @@ String ATCAFiller::atcaPosToStation(Vector<Double>& xyz) {
   return station;
 }
 
-Int ATCAFiller::checkSpW(Int ifNumber,Bool log) {
+int ATCAFiller::checkSpW(int ifNumber,bool log) {
   // Check if current if_no already in SpW Table
   // Add it if not, set SpWId_p index for our SpW Table
   // NOTE we should use ddId instead of SpWid everywhere, for now
@@ -1390,12 +1390,12 @@ Int ATCAFiller::checkSpW(Int ifNumber,Bool log) {
 
   if (if_.if_found) {
     spWId_p=-1;
-    for (Int i=0; i<nSpW_p; i++) {
-      Double freq = msc_p->spectralWindow().refFrequency()(i);
-      Double bw = msc_p->spectralWindow().totalBandwidth()(i);
-      Int nchan = msc_p->spectralWindow().numChan()(i);
-      Int polId = msc_p->dataDescription().polarizationId()(i);
-      Int npol = msc_p->polarization().numCorr()(polId);
+    for (int i=0; i<nSpW_p; i++) {
+      double freq = msc_p->spectralWindow().refFrequency()(i);
+      double bw = msc_p->spectralWindow().totalBandwidth()(i);
+      int nchan = msc_p->spectralWindow().numChan()(i);
+      int polId = msc_p->dataDescription().polarizationId()(i);
+      int npol = msc_p->polarization().numCorr()(polId);
       // compare freq and bw, cope with case where birdie option has reduced bw
       if (doubles_.if_freq[ifNumber]==freq &&
                 doubles_.if_bw[ifNumber]>=bw && doubles_.if_bw[ifNumber]<2*bw &&
@@ -1409,12 +1409,12 @@ Int ATCAFiller::checkSpW(Int ifNumber,Bool log) {
     if (spWId_p<0) { // i.e. not found
       spWId_p=nSpW_p++;
       atms_p.spectralWindow().addRow();
-      Int n=atms_p.spectralWindow().nrow()-1;
-      Double refFreq=doubles_.if_freq[ifNumber];
+      int n=atms_p.spectralWindow().nrow()-1;
+      double refFreq=doubles_.if_freq[ifNumber];
       msc_p->spectralWindow().refFrequency().put(n,refFreq);
       // no doppler tracking
-      Int nchan = if_.if_nfreq[ifNumber];
-      Int npol =if_.if_nstok[ifNumber];
+      int nchan = if_.if_nfreq[ifNumber];
+      int npol =if_.if_nstok[ifNumber];
 
       if (log) os_p << LogIO::NORMAL<< 
               "IF "<< ifNumber+1 << 
@@ -1422,12 +1422,12 @@ Int ATCAFiller::checkSpW(Int ifNumber,Bool log) {
               ", bandwidth = " << doubles_.if_bw[ifNumber]/1.e6 << "MHz" << 
               ", #channels = "<< nchan << LogIO::POST;
 
-      Double refChan=doubles_.if_ref[ifNumber]-1; // make zero based
-      Double chanSpac = doubles_.if_bw[ifNumber]/max(1,nchan-1);
-      Int inversion=if_.if_invert[ifNumber];
+      double refChan=doubles_.if_ref[ifNumber]-1; // make zero based
+      double chanSpac = doubles_.if_bw[ifNumber]/max(1,nchan-1);
+      int inversion=if_.if_invert[ifNumber];
       msc_p->spectralWindow().netSideband().put(n,inversion);
       chanSpac*=inversion;
-      Double chanBW = abs(chanSpac);
+      double chanBW = abs(chanSpac);
       if (!cabb_p && nchan==33) chanBW=chanBW*1.6;  // roughly
       if (!cabb_p && nchan==65) chanBW=chanBW*1.3;  // guess
           
@@ -1435,14 +1435,14 @@ Int ATCAFiller::checkSpW(Int ifNumber,Bool log) {
       // for 33 channel data (drop half the channels + edge) and fix
       // spw description  
       if (birdie_p && nchan == 33 && !cabb_p) {
-         Int bchan = birdChan(refFreq/1.e9, (Int)refChan, chanSpac/1.e9);
-         Int edge = 3 + (bchan+1)%2;
+         int bchan = birdChan(refFreq/1.e9, (int)refChan, chanSpac/1.e9);
+         int edge = 3 + (bchan+1)%2;
          nchan = (nchan - 2*edge + 1)/2;
          chanSpac*=2;
          refChan = (refChan - edge)/2;
       }    
-      Vector<Double> chanFreq(nchan), resolution(nchan),width(nchan);
-      for (Int ichan=0; ichan<nchan; ichan++)
+      Vector<double> chanFreq(nchan), resolution(nchan),width(nchan);
+      for (int ichan=0; ichan<nchan; ichan++)
         chanFreq(ichan)=refFreq+(ichan-refChan)*chanSpac;
       msc_p->spectralWindow().chanFreq().put(n,chanFreq);
       resolution=chanBW;
@@ -1454,32 +1454,32 @@ Int ATCAFiller::checkSpW(Int ifNumber,Bool log) {
           (nchan<33 ? abs(nchan*chanSpac) : doubles_.if_bw[ifNumber]));
       msc_p->spectralWindow().numChan().put(n,nchan);
 
-      Vector<Int> corrType(npol);
-      Matrix<Int> corrProduct(2,npol); corrProduct=0;
+      Vector<int> corrType(npol);
+      Matrix<int> corrProduct(2,npol); corrProduct=0;
       if (log) os_p << LogIO::NORMAL << "         : Polarizations ";
-      for (Int i=0; i<npol; i++) {
+      for (int i=0; i<npol; i++) {
           corrType(i) = Stokes::type
             (withoutTrailingSpaces(String(&names_.if_cstok[2*(i+ifNumber*MaxNPol)],2)));
       }
-      Vector<Int> tmp(npol); tmp=corrType;
+      Vector<int> tmp(npol); tmp=corrType;
       // Sort the polarizations to standard order
-      GenSort<Int>::sort(corrType);
+      GenSort<int>::sort(corrType);
       if (corrIndex_p.nrow()==0) {
         corrIndex_p.resize(64,4);
       }
-      if (Int(corrIndex_p.nrow())<=spWId_p) {
+      if (int(corrIndex_p.nrow())<=spWId_p) {
         corrIndex_p.resize(nSpW_p,4,true);
       }
       // Get the sort indices to rearrange the data to standard order
-      for (Int i=0;i<npol;i++) {
-        for (Int j=0;j<npol;j++) {
+      for (int i=0;i<npol;i++) {
+        for (int j=0;j<npol;j++) {
           if (corrType(j)==tmp(i)) corrIndex_p(spWId_p,i)=j;
         }
       }
 
       // Figure out the correlation products from the polarizations
       corrProduct.resize(2,npol); corrProduct=0;
-      for (Int i=0; i<npol; i++) {
+      for (int i=0; i<npol; i++) {
         Stokes::StokesTypes s=Stokes::type(corrType(i));
         auto receptor=Stokes::receptor1(s);
         if (receptor) corrProduct(0,i)=*receptor;
@@ -1491,10 +1491,10 @@ Int ATCAFiller::checkSpW(Int ifNumber,Bool log) {
       if (log) os_p << LogIO::POST;
 
       // try to find matching pol row
-      Int nPolRow = atms_p.polarization().nrow();
-      Int polRow = -1;
-      for (Int i = 0; i< nPolRow; i++) {
-        if (msc_p->polarization().numCorr()(i)== Int(if_.if_nstok[ifNumber])) {
+      int nPolRow = atms_p.polarization().nrow();
+      int polRow = -1;
+      for (int i = 0; i< nPolRow; i++) {
+        if (msc_p->polarization().numCorr()(i)== int(if_.if_nstok[ifNumber])) {
           if (allEQ(msc_p->polarization().corrType()(i),corrType)) {
             polRow=i;
             break;
@@ -1505,7 +1505,7 @@ Int ATCAFiller::checkSpW(Int ifNumber,Bool log) {
       if (polRow==-1) {
         atms_p.polarization().addRow();
         polRow = nPolRow;
-        msc_p->polarization().numCorr().put(polRow,Int(if_.if_nstok[ifNumber]));
+        msc_p->polarization().numCorr().put(polRow,int(if_.if_nstok[ifNumber]));
         msc_p->polarization().corrType().put(polRow,corrType);
         msc_p->polarization().corrProduct().put(polRow,corrProduct);
         msc_p->polarization().flagRow().put(polRow, false);
@@ -1515,8 +1515,8 @@ Int ATCAFiller::checkSpW(Int ifNumber,Bool log) {
       msc_p->dataDescription().polarizationId().put(n, polRow);
       msc_p->dataDescription().flagRow().put(n, false);
 
-      msc_p->spectralWindow().ifConvChain().put(n,Int(if_.if_chain[ifNumber])-1);
-      if (!cabb_p) colSamplerBits.put(n,Int(if_.if_sampl[ifNumber]));
+      msc_p->spectralWindow().ifConvChain().put(n,int(if_.if_chain[ifNumber])-1);
+      if (!cabb_p) colSamplerBits.put(n,int(if_.if_sampl[ifNumber]));
 
       // set up the TiledStorageManagers
       Record values1, values2, values3, values3c;
@@ -1529,9 +1529,9 @@ Int ATCAFiller::checkSpW(Int ifNumber,Bool log) {
       Record values5; values5.define("CORRECTED_HYPERCUBE_ID",spWId_p);
       //Record values6; values6.define("IMAGING_WT_HYPERCUBE_ID",spWId_p);
 
-      Int nChan=msc_p->spectralWindow().numChan()(spWId_p);
-      Int nCorr=msc_p->polarization().numCorr()(polRow);
-      Int nCat=3;
+      int nChan=msc_p->spectralWindow().numChan()(spWId_p);
+      int nCorr=msc_p->polarization().numCorr()(polRow);
+      int nCat=3;
 
       // Choose an appropriate tileshape
       IPosition dataShape(2,nCorr,nChan);
@@ -1558,7 +1558,7 @@ void ATCAFiller::checkObservation() {
   // Check if current observer already in OBSERVATION table
   String observer;
   obsId_p=-1;
-  for (uInt i=0; i<atms_p.observation().nrow(); i++) {
+  for (unsigned int i=0; i<atms_p.observation().nrow(); i++) {
     msc_p->observation().observer().get(i,observer);
     if (withoutTrailingSpaces(String(names_.rp_observer,16))==observer) {
       obsId_p=i;
@@ -1585,29 +1585,29 @@ void ATCAFiller::checkField() {
   // at some point.
 
   //0.1 arcsec tolerance for positional coincidence
-  const Double PosTol=0.1*C::arcsec; 
+  const double PosTol=0.1*C::arcsec; 
 
   if (su_.su_found) {
     fieldId_p=-1;
-    Bool seenSource = false;
-    Int numPol;
+    bool seenSource = false;
+    int numPol;
     String name;
     String su_name=withoutTrailingSpaces(String(&names_.su_name[sourceno*16],16));
-    for (Int i=0; i<nField_p; i++) {
+    for (int i=0; i<nField_p; i++) {
       msc_p->field().name().get(i,name);
       msc_p->field().numPoly().get(i,numPol);
 
       if (su_name==name) {
               IPosition shape(2, 2, numPol+1);
-              Matrix<Double> phaseDir(shape);
+              Matrix<double> phaseDir(shape);
               msc_p->field().phaseDir().get(i,phaseDir);
               if (abs(phaseDir(0, 0)-doubles_.su_ra[sourceno])<PosTol) { 
                 if (abs(phaseDir(1, 0)-doubles_.su_dec[sourceno])<PosTol) {
                   fieldId_p=i; // found it!
                   // now check if we've seen this field for this spectral window
-                  Vector<Int> sourceIdCol = msc_p->source().sourceId().getColumn();
-                  Vector<Int> spwIdCol = msc_p->source().spectralWindowId().getColumn();
-                  Vector<Int> spwids = spwIdCol(sourceIdCol==i).getCompressedArray();
+                  Vector<int> sourceIdCol = msc_p->source().sourceId().getColumn();
+                  Vector<int> spwIdCol = msc_p->source().spectralWindowId().getColumn();
+                  Vector<int> spwids = spwIdCol(sourceIdCol==i).getCompressedArray();
                   seenSource = (spwids.nelements()>0) && anyEQ(spwids,spWId_p);
                   break;
                 }
@@ -1621,15 +1621,15 @@ void ATCAFiller::checkField() {
       nsources_p++;
       sources_p = src;
 
-      Double epoch=mjd0_p+Double(proper_.pm_epoch);
-      Int numPol = 0;
+      double epoch=mjd0_p+double(proper_.pm_epoch);
+      int numPol = 0;
       if (abs(proper_.pm_ra)+abs(proper_.pm_dec) > 0) {
         numPol = 1;
       }
       IPosition shape(2, 2, numPol+1);
-      Matrix<Double> dir(shape);
+      Matrix<double> dir(shape);
       // convert proper motions from s & " per year to rad/s
-      const Double arcsecPerYear=C::arcsec/(365.25*C::day);
+      const double arcsecPerYear=C::arcsec/(365.25*C::day);
       dir(0, 0)=doubles_.su_ra[sourceno]; 
       dir(1, 0)=doubles_.su_dec[sourceno];
       if (numPol>0) {
@@ -1642,7 +1642,7 @@ void ATCAFiller::checkField() {
         if (numPol>0) os_p << LogIO::DEBUGGING << "Field:" << src << " has proper motion parameters"<<LogIO::POST;
         fieldId_p=nField_p++;
         atms_p.field().addRow();
-        Int nf=atms_p.field().nrow()-1;
+        int nf=atms_p.field().nrow()-1;
         // for now we have 1 field/source
         msc_p->field().sourceId().put(nf,fieldId_p); 
         msc_p->field().name().put(nf,withoutTrailingSpaces(src));
@@ -1657,15 +1657,15 @@ void ATCAFiller::checkField() {
       }
       dir(0, 0)=doubles_.su_pra[sourceno]; 
       dir(1, 0)=doubles_.su_pdec[sourceno];
-      Vector<Double> srcdir(2);
+      Vector<double> srcdir(2);
       srcdir(0)=doubles_.su_ra[sourceno]; 
       srcdir(1)=doubles_.su_dec[sourceno];
       atms_p.source().addRow();
-      Int ns=atms_p.source().nrow()-1;
+      int ns=atms_p.source().nrow()-1;
       msc_p->source().sourceId().put(ns,fieldId_p);
       msc_p->source().name().put(ns,withoutTrailingSpaces(src));
       msc_p->source().direction().put(ns,srcdir);
-      Vector<Double> rate(2);
+      Vector<double> rate(2);
       rate(0)=proper_.pm_ra*15.*arcsecPerYear; // (15"/s)
       rate(1)=proper_.pm_dec*arcsecPerYear;
       msc_p->source().properMotion().put(ns,rate);
@@ -1680,16 +1680,16 @@ void ATCAFiller::checkField() {
       // vel1 may be velocity at channel 1 instead of ref freq..
       
       msc_p->source().spectralWindowId().put(ns,spWId_p);
-      Vector<Double> sysv(1),restFreq(1);
+      Vector<double> sysv(1),restFreq(1);
       Vector<String> transition(1);
-      sysv = Double(doubles_.vel1);
+      sysv = double(doubles_.vel1);
       msc_p->source().sysvel().put(ns, sysv);
       msc_p->source().numLines().put(ns,1);
-      restFreq(0) = Double(doubles_.rfreq);
+      restFreq(0) = double(doubles_.rfreq);
       if (restFreq(0)<1.0) {
         // fill in an appropriate default
-        Double freq = msc_p->spectralWindow().refFrequency()(spWId_p);
-        Double bw = msc_p->spectralWindow().totalBandwidth()(spWId_p);
+        double freq = msc_p->spectralWindow().refFrequency()(spWId_p);
+        double bw = msc_p->spectralWindow().totalBandwidth()(spWId_p);
         if ( freq>1200.e6 && freq< 1450.e6 && bw <64.e6) {
           restFreq(0)= 1420.4e6;
           transition(0)="HI";
@@ -1705,18 +1705,18 @@ void ATCAFiller::checkField() {
       msc_p->source().calibrationGroup().put(ns,-1);
     }
 
-    Bool fillPointingTable=False; //Imaging fails with pointing table filled
+    bool fillPointingTable=false; //Imaging fails with pointing table filled
     if (fillPointingTable && 
         (fieldId_p != prev_fieldId_p || newPointingCorr_p)) {
       prev_fieldId_p = fieldId_p;
-      Double epoch=mjd0_p+Double(proper_.pm_epoch);
-      Int np=atms_p.pointing().nrow();
+      double epoch=mjd0_p+double(proper_.pm_epoch);
+      int np=atms_p.pointing().nrow();
       IPosition shape(2, 2, 1);
-      Matrix<Double> pointingDir(shape,0.0);
+      Matrix<double> pointingDir(shape,0.0);
       pointingDir(0, 0)=doubles_.su_pra[sourceno]; 
       pointingDir(1, 0)=doubles_.su_pdec[sourceno];
-      Matrix<Double> pointingOffset(shape,0.0);
-      for (Int i=0; i<nAnt_p; i++) {
+      Matrix<double> pointingOffset(shape,0.0);
+      for (int i=0; i<nAnt_p; i++) {
               atms_p.pointing().addRow();
               msc_p->pointing().antennaId().put(np+i, i+1);
         if (newPointingCorr_p) {
@@ -1729,7 +1729,7 @@ void ATCAFiller::checkField() {
           msc_p->pointing().numPoly().put(np, 0);
           msc_p->pointing().direction().put(np,pointingDir);
           msc_p->pointing().pointingOffset().put(np,pointingOffset);
-          msc_p->pointing().tracking().put(np,True);
+          msc_p->pointing().tracking().put(np,true);
         } else {
           if (newPointingCorr_p) {
             msc_p->pointing().pointingOffset().put(np,pointingOffset);
@@ -1745,7 +1745,7 @@ void ATCAFiller::storeSysCal()
 {
   // Conversion factor for atmospheric pressure
   Vector<String> const pressure_unit = msc_p->weather().pressure().keywordSet().asArrayString("QuantumUnits");
-  auto const pressure_conversion = Quantum<Double>(1.0, Unit("mbar")).getValue(Unit(pressure_unit[0]));
+  auto const pressure_conversion = Quantum<double>(1.0, Unit("mbar")).getValue(Unit(pressure_unit[0]));
 
   // RPFITS SysCal table layout:
   // sc_.sc_ant = 7 (1-6 is antenna 1-6 syscal data, 7th has ant=0 weather data)
@@ -1762,52 +1762,52 @@ void ATCAFiller::storeSysCal()
   //  13 : XYAmp (Jy)
   //  15: Tracking error Max (arcsec)
   //  16: Tracking error RMS (arcsec)
-  Int last_if_no=-2; // if_no can come out to be -1 if syscal rec is blank
-  Bool skip=false;
+  int last_if_no=-2; // if_no can come out to be -1 if syscal rec is blank
+  bool skip=false;
   sourceno=sc_.sc_srcno-1; // 0-based source number for this syscal record
-  Int scq=sc_.sc_q, scif=sc_.sc_if;
-  for (Int i=0; i<scif; i++) {
-    for (Int ant=0; ant<sc_.sc_ant; ant++) {
-      if (Int(sc_.sc_cal[scq*(i+scif*ant)+0])==0) {
+  int scq=sc_.sc_q, scif=sc_.sc_if;
+  for (int i=0; i<scif; i++) {
+    for (int ant=0; ant<sc_.sc_ant; ant++) {
+      if (int(sc_.sc_cal[scq*(i+scif*ant)+0])==0) {
         // special syscal record with antenna==0
         // field 7-12 contain weather data
         if (sc_.sc_ut!=lastWeatherUT_p) {
           lastWeatherUT_p = sc_.sc_ut;
-          Int nAnt = max(1,sc_.sc_ant-1);
-          Int row=atms_p.weather().nrow();
+          int nAnt = max(1,sc_.sc_ant-1);
+          int row=atms_p.weather().nrow();
           atms_p.weather().addRow(nAnt);
-          Double time=mjd0_p+Double(sc_.sc_ut);
-          for (Int iAnt=0; iAnt<nAnt; iAnt++,row++) {
+          double time=mjd0_p+double(sc_.sc_ut);
+          for (int iAnt=0; iAnt<nAnt; iAnt++,row++) {
             msc_p->weather().antennaId().put(row,iAnt);
             msc_p->weather().time().put(row,time);
-            msc_p->weather().interval().put(row,Double(param_.intbase));
+            msc_p->weather().interval().put(row,double(param_.intbase));
             msc_p->weather().temperature().put(row,  
-                Double(sc_.sc_cal[scq*(i+scif*ant)+1])+273.15); // C to K
+                double(sc_.sc_cal[scq*(i+scif*ant)+1])+273.15); // C to K
             msc_p->weather().pressure().put(row,    
-                Double(sc_.sc_cal[scq*(i+scif*ant)+2])*pressure_conversion); // mBar to Pa/hPa
+                double(sc_.sc_cal[scq*(i+scif*ant)+2])*pressure_conversion); // mBar to Pa/hPa
             msc_p->weather().relHumidity().put(row,  
-                Double(sc_.sc_cal[scq*(i+scif*ant)+3]));
+                double(sc_.sc_cal[scq*(i+scif*ant)+3]));
             msc_p->weather().windSpeed().put(row,   
-                Double(sc_.sc_cal[scq*(i+scif*ant)+4])/3.6); // km/s to m/s
+                double(sc_.sc_cal[scq*(i+scif*ant)+4])/3.6); // km/s to m/s
             msc_p->weather().windDirection().put(row,
-                Double(sc_.sc_cal[scq*(i+scif*ant)+5])*M_PI/180.0); // deg to rad
-            msc_p->weather().temperatureFlag().put(row,  Bool(sc_.sc_cal[scq*(i+scif*ant)+6]));
-            msc_p->weather().pressureFlag().put(row,     Bool(sc_.sc_cal[scq*(i+scif*ant)+6]));
-            msc_p->weather().relHumidityFlag().put(row,  Bool(sc_.sc_cal[scq*(i+scif*ant)+6]));
-            msc_p->weather().windSpeedFlag().put(row,    Bool(sc_.sc_cal[scq*(i+scif*ant)+6]));
-            msc_p->weather().windDirectionFlag().put(row,Bool(sc_.sc_cal[scq*(i+scif*ant)+6]));
-            colWeatherRainGauge.put(row,  Float(sc_.sc_cal[scq*(i+scif*ant)+7]));
-            colWeatherSeeMonPhase.put(row,  Float(sc_.sc_cal[scq*(i+scif*ant)+8]));
-            colWeatherSeeMonRMS.put(row,  Float(sc_.sc_cal[scq*(i+scif*ant)+9])/1000);
-            colWeatherSeeMonFlag.put(row,  Bool(sc_.sc_cal[scq*(i+scif*ant)+10]));
+                double(sc_.sc_cal[scq*(i+scif*ant)+5])*M_PI/180.0); // deg to rad
+            msc_p->weather().temperatureFlag().put(row,  bool(sc_.sc_cal[scq*(i+scif*ant)+6]));
+            msc_p->weather().pressureFlag().put(row,     bool(sc_.sc_cal[scq*(i+scif*ant)+6]));
+            msc_p->weather().relHumidityFlag().put(row,  bool(sc_.sc_cal[scq*(i+scif*ant)+6]));
+            msc_p->weather().windSpeedFlag().put(row,    bool(sc_.sc_cal[scq*(i+scif*ant)+6]));
+            msc_p->weather().windDirectionFlag().put(row,bool(sc_.sc_cal[scq*(i+scif*ant)+6]));
+            colWeatherRainGauge.put(row,  float(sc_.sc_cal[scq*(i+scif*ant)+7]));
+            colWeatherSeeMonPhase.put(row,  float(sc_.sc_cal[scq*(i+scif*ant)+8]));
+            colWeatherSeeMonRMS.put(row,  float(sc_.sc_cal[scq*(i+scif*ant)+9])/1000);
+            colWeatherSeeMonFlag.put(row,  bool(sc_.sc_cal[scq*(i+scif*ant)+10]));
           }
         }
         continue;
       }
-      if_no=Int(sc_.sc_cal[scq*(i+scif*ant)+1])-1; // make 0-based
+      if_no=int(sc_.sc_cal[scq*(i+scif*ant)+1])-1; // make 0-based
       if (if_no!=last_if_no) { // check if we want this one
           last_if_no=if_no; 
-          skip=Bool(if_no<0 || if_no>=if_.n_if || !selected(if_no));
+          skip=bool(if_no<0 || if_no>=if_.n_if || !selected(if_no));
           if (!skip) {
               checkSpW(if_no); // sets spWId_p corresponding to this if_no
               checkField(); // sets fieldId_p
@@ -1815,26 +1815,26 @@ void ATCAFiller::storeSysCal()
       }
       if (!skip) {
               atms_p.sysCal().addRow();
-              Int n=atms_p.sysCal().nrow()-1;
-              Double time=mjd0_p+Double(sc_.sc_ut);
+              int n=atms_p.sysCal().nrow()-1;
+              double time=mjd0_p+double(sc_.sc_ut);
               msc_p->sysCal().time().put(n,time);
               msc_p->sysCal().antennaId()
-                .put(n,Int(sc_.sc_cal[scq*(i+scif*ant)+0]-1)); // make 0-based
+                .put(n,int(sc_.sc_cal[scq*(i+scif*ant)+0]-1)); // make 0-based
               msc_p->sysCal().feedId().put(n,0);
-              msc_p->sysCal().interval().put(n,Double(param_.intbase));
+              msc_p->sysCal().interval().put(n,double(param_.intbase));
               msc_p->sysCal().spectralWindowId().put(n,spWId_p);
 
               msc_p->sysCal().phaseDiff().put(n,sc_.sc_cal[scq*(i+scif*ant)+2]);
 
-              Vector<Float> tSys(2);
+              Vector<float> tSys(2);
               // convert from sqrt(tsys*10) to true tsys
               tSys(0)=square(sc_.sc_cal[scq*(i+scif*ant)+3])/10.;
               tSys(1)=square(sc_.sc_cal[scq*(i+scif*ant)+4])/10.;
 
               msc_p->sysCal().tsys().put(n,tSys);
 
-              Vector<Float> a(2),b(2),c(2);
-              for (Int j=0; j<2; j++) {
+              Vector<float> a(2),b(2),c(2);
+              for (int j=0; j<2; j++) {
                 a(j)=sc_.sc_cal[scq*(i+scif*ant)+5+j*3];
                 b(j)=sc_.sc_cal[scq*(i+scif*ant)+6+j*3];
                 c(j)=sc_.sc_cal[scq*(i+scif*ant)+7+j*3];
@@ -1856,8 +1856,8 @@ void ATCAFiller::storeSysCal()
               colXYAmplitude.put(n,sc_.sc_cal[scq*(i+scif*ant)+13]);
               msc_p->sysCal().tcalFlag().put(n,true);
               msc_p->sysCal().trxFlag().put(n,true);
-             colTrackErrMax.put(n,Float(sc_.sc_cal[scq*(i+scif*ant)+14]));
-             colTrackErrRMS.put(n,Float(sc_.sc_cal[scq*(i+scif*ant)+15]));
+             colTrackErrMax.put(n,float(sc_.sc_cal[scq*(i+scif*ant)+14]));
+             colTrackErrRMS.put(n,float(sc_.sc_cal[scq*(i+scif*ant)+15]));
       }
     }
   }
@@ -1866,15 +1866,15 @@ void ATCAFiller::storeSysCal()
 
 void ATCAFiller::reweight()
 {
-  Int npol =if_.if_nstok[if_no];
-  Int nfreq=33;
-  Int n=2*nfreq-2;
-  FFTServer<Float, Complex> server;
+  int npol =if_.if_nstok[if_no];
+  int nfreq=33;
+  int n=2*nfreq-2;
+  FFTServer<float, Complex> server;
 
   Vector<Complex> cscr(33);
-  Vector<Float>   rscr(64);
+  Vector<float>   rscr(64);
 
-  static Float wts[64]={ 1.000000,    
+  static float wts[64]={ 1.000000,    
    1.028847, 1.0526778, 1.0711329, 1.083963, 1.0909837, 1.0921189,    
    1.0873495, 1.0767593, 1.0605253, 1.0389025, 1.0122122,
    0.9808576, 0.9453095, 0.9060848, 0.8637353, 0.8188493,    
@@ -1888,23 +1888,23 @@ void ATCAFiller::reweight()
    1.0122122, 1.0389025, 1.0605253, 1.0767593, 1.0873495, 1.0921189,    
    1.0909837, 1.083963, 1.0711329, 1.0526778, 1.028847 };
 
-  for (Int p=0; p<npol; p++) {
-    for (Int i=0; i<nfreq; i++)
+  for (int p=0; p<npol; p++) {
+    for (int i=0; i<nfreq; i++)
       cscr(i) = Complex(vis[0+2*(p+i*npol)],vis[1+2*(p+i*npol)]);
     server.fft0(rscr, cscr);
-    for (Int i=0; i<n; i++) rscr(i) = rscr(i)*wts[i];
+    for (int i=0; i<n; i++) rscr(i) = rscr(i)*wts[i];
     server.fft0(cscr, rscr);
-    for (Int i=0; i<nfreq; i++) {
+    for (int i=0; i<nfreq; i++) {
       vis[0+2*(p+i*npol)] = real(cscr(i));
       vis[1+2*(p+i*npol)] = imag(cscr(i));
     }
   }
 }
 
-Int ATCAFiller::birdChan(Double refFreq, Int refChan, Double chanSpac)
+int ATCAFiller::birdChan(double refFreq, int refChan, double chanSpac)
 {
-  Double flo = 0.128* myround(refFreq/0.128);
-  Int chan = refChan + myround((flo - refFreq)/chanSpac);
+  double flo = 0.128* myround(refFreq/0.128);
+  int chan = refChan + myround((flo - refFreq)/chanSpac);
   if(chan <= 0) {
     //    os_p << LogIO::NORMAL << "CHAN " << chan << "  ";
     chan = chan + myround(0.128/fabs(chanSpac));
@@ -1937,36 +1937,36 @@ void ATCAFiller::storeData()
 
   Record values4, values5, values6; 
 
-  Int n=atms_p.nrow()-1;
+  int n=atms_p.nrow()-1;
   if (n==0) gotSysCalId_p=false;
     
-  Int npol =if_.if_nstok[if_no];
-  Int nfreq=if_.if_nfreq[if_no];
+  int npol =if_.if_nstok[if_no];
+  int nfreq=if_.if_nfreq[if_no];
 
   String instrument = withoutTrailingSpaces(String(names_.instrument,16));
-  Bool atca = (instrument=="ATCA");
-  Bool atlba = (instrument=="ATLBA");
+  bool atca = (instrument=="ATCA");
+  bool atlba = (instrument=="ATLBA");
   
   // fill in the easy items
   // make antenna numbers 0-based
-  Int ant1=Int(baseline)/256-1, ant2=Int(baseline)%256-1;
+  int ant1=int(baseline)/256-1, ant2=int(baseline)%256-1;
   msc_p->antenna1().put(n,ant1);  
   msc_p->antenna2().put(n,ant2);
-  Bool flagData=flg;
+  bool flagData=flg;
   if (flagData) { flagCount_p(ONLINE)++;}
   if (autoFlag_p && flagScanType_p) { flagData=true; flagCount_p(SCANTYPE)++;}
-  Double exposure=Double(param_.intbase);
+  double exposure=double(param_.intbase);
   // averaging = number of integration periods averaged by correlator: 1,2 or 3
-  Int averaging = 1;
-  if (param_.intime>0) averaging = Int(exposure/param_.intime)+1; 
-  Double interval = averaging*Double(param_.intime);
+  int averaging = 1;
+  if (param_.intime>0) averaging = int(exposure/param_.intime)+1; 
+  double interval = averaging*double(param_.intime);
   // check for old data with intbase set to zero
-  Double blank=51.e-3; // standard 51 ms blank time at end of integration
+  double blank=51.e-3; // standard 51 ms blank time at end of integration
   if (exposure<0.001) exposure = interval-blank;
   if (interval==0.0) interval = exposure;
   
   // Is binning mode active?
-  Int nBin = Int(floor(param_.intime/exposure+0.01));
+  int nBin = int(floor(param_.intime/exposure+0.01));
   if (nBin<4) nBin=1; // short exposure due to long hold period.. 
   msc_p->dataDescId().put(n, spWId_p);
   if (ut!=lastUT_p) { // the ISM columns that don't change within integration
@@ -1980,7 +1980,7 @@ void ATCAFiller::storeData()
     msc_p->processorId().put(n,-1);
     msc_p->scanNumber().put(n,scanNo_p);
     msc_p->stateId().put(n,-1);
-    Double mjd=mjd0_p+ut;
+    double mjd=mjd0_p+ut;
     // try to figure out what the midpoint of the integration interval was
     if (nBin>1 || !atca) {
       msc_p->time().put(n,mjd);
@@ -1994,20 +1994,20 @@ void ATCAFiller::storeData()
     // due to blank, hold and averaging, but not binning]
     msc_p->timeCentroid().put(n,mjd);
   } 
-  Int pulsarBin = max(0,bin-1);// make zero-based (but catch unset value) 
+  int pulsarBin = max(0,bin-1);// make zero-based (but catch unset value) 
   msc_p->pulsarBin().put(n,pulsarBin); 
   if (hires_p && nBin>1) {
     // in hires mode we adjust timeCentroid to match the bin centers, but
     // uvw's still refer to center of interval (now given by time column)
     // Time column will still be in time order, but TimeCentroid is not.
-    Double midTime = msc_p->time()(n);
+    double midTime = msc_p->time()(n);
     msc_p->timeCentroid().put(n,midTime+(pulsarBin-nBin/2+0.5)*exposure/averaging);
   }
-  Vector<Double> uvw(3); uvw(0)=u; uvw(1)=v; uvw(2)=w;
+  Vector<double> uvw(3); uvw(0)=u; uvw(1)=v; uvw(2)=w;
   msc_p->uvw().put(n,uvw);
 
   // use exposure time as weight
-  Vector<Float> Weight(npol); Weight=exposure;
+  Vector<float> Weight(npol); Weight=exposure;
   msc_p->weight().put(n,Weight); 
   //#  Vector<Float> weightSpectrum(nfreq); weightSpectrum=exposure;
   //#  msc_p->weightSpectrum().put(n,weightSpectrum);
@@ -2018,15 +2018,15 @@ void ATCAFiller::storeData()
     lastSpWId_p=spWId_p;
     // we need to get the new syscal info
     // search backwards from last syscal row
-    Bool done=false;
-    Int nsc=atms_p.sysCal().nrow();
+    bool done=false;
+    int nsc=atms_p.sysCal().nrow();
     //# os_p << LogIO::NORMAL << " Current number of syscal rows="<<nsc<<LogIO::POST;
     sysCalId_p.resize(nAnt_p); sysCalId_p=-1;
     // search backwards, as it should be a recent entry
-    for (Int i=nsc-1; (i>=0 && !done); i--) {
+    for (int i=nsc-1; (i>=0 && !done); i--) {
       if (nearAbs(msc_p->sysCal().time()(i),mjd0_p+ut,0.5) && 
           msc_p->sysCal().spectralWindowId()(i)==spWId_p) {
-        Int ant=msc_p->sysCal().antennaId()(i);
+        int ant=msc_p->sysCal().antennaId()(i);
         if (ant>=0 && ant<nAnt_p) { //valid antenna
           sysCalId_p(ant)=i;
           done=(!(anyEQ(sysCalId_p,-1)));
@@ -2053,7 +2053,7 @@ void ATCAFiller::storeData()
     
 
   // flags and data
-  const Int nCat = 3; // three initial categories
+  const int nCat = 3; // three initial categories
   // define the categories
   Vector<String> cat(nCat);
   cat(0)="FLAG_CMD";
@@ -2068,15 +2068,15 @@ void ATCAFiller::storeData()
 
   // do birdie check here - reduce number of channels we will store
   // for 33 channel data (drop half the channels + edge) 
-  Double refFreq=doubles_.if_freq[if_no];
-  Double refChan=doubles_.if_ref[if_no]-1; // make zero based
-  Double chanSpac = doubles_.if_bw[if_no]/max(1,nfreq-1);
-  Int inversion=if_.if_invert[if_no];
+  double refFreq=doubles_.if_freq[if_no];
+  double refChan=doubles_.if_ref[if_no]-1; // make zero based
+  double chanSpac = doubles_.if_bw[if_no]/max(1,nfreq-1);
+  int inversion=if_.if_invert[if_no];
   chanSpac*=inversion;
-  Int bchan = -1;
-  Int edge = 0;
+  int bchan = -1;
+  int edge = 0;
   if (birdie_p && atca) {
-    bchan = birdChan(refFreq/1.e9, (Int)refChan, chanSpac/1.e9);
+    bchan = birdChan(refFreq/1.e9, (int)refChan, chanSpac/1.e9);
     if (nfreq == 33) {  // ATCA continuum mode - flag edge + every other channel
      edge = 3 + (bchan+1)%2;
      nfreq = (nfreq - 2*edge + 1)/2;
@@ -2085,17 +2085,17 @@ void ATCAFiller::storeData()
      bchan = (bchan -edge)/2;
     } 
   }
-  Bool band12mm = (refFreq>13.e9 && refFreq<28.e9);
-  Bool band3mm  = (refFreq>75.e9);
+  bool band12mm = (refFreq>13.e9 && refFreq<28.e9);
+  bool band3mm  = (refFreq>75.e9);
       
   Matrix<Complex> VIS(npol,nfreq);
-  Cube<Bool> flagCat(npol,nfreq,nCat,false);  
-  Matrix<Bool> flags= flagCat.xyPlane(1); // references flagCat's storage
+  Cube<bool> flagCat(npol,nfreq,nCat,false);  
+  Matrix<bool> flags= flagCat.xyPlane(1); // references flagCat's storage
   
   
   if (birdie_p) {
     if (bchan >= 0 && bchan < nfreq) {
-      for (Int i=0; i<npol; i++) {
+      for (int i=0; i<npol; i++) {
         flags(i, bchan) = true;       
       }
     }
@@ -2115,15 +2115,15 @@ void ATCAFiller::storeData()
  
   // correct for inversion - conjugate data; skip birdie channels
   // resort pols
-  for (Int j=0; j<nfreq; j++) {
-    Int k = (edge>0 ? (2*j+edge) : j);
-    for (Int i=0; i<npol; i++) {
-      Int ipol = corrIndex_p(spWId_p,i);
+  for (int j=0; j<nfreq; j++) {
+    int k = (edge>0 ? (2*j+edge) : j);
+    for (int i=0; i<npol; i++) {
+      int ipol = corrIndex_p(spWId_p,i);
       VIS(ipol,j)=Complex(vis[0+2*(i+k*npol)],inversion*vis[1+2*(i+k*npol)]);
     }
   }
   // Flag NaNs
-  Matrix<Bool> nanFlags = isNaN(real(VIS));
+  Matrix<bool> nanFlags = isNaN(real(VIS));
   nanFlags |= isNaN(imag(VIS));
   flags |= nanFlags;
 
@@ -2131,17 +2131,17 @@ void ATCAFiller::storeData()
   if (cabb_p) rfiFlag(flags);
     
   // correct for xy phase - multiply y correlation with opposite of xyphase
-  Int id1 = sysCalId_p(ant1);
+  int id1 = sysCalId_p(ant1);
   Complex gain1 = (id1!=-1 && !msc_p->sysCal().phaseDiffFlag()(id1) ?
                    exp(Complex(0,1)*msc_p->sysCal().phaseDiff()(id1)*inversion):
                    Complex(1,0));
   // negate xyphase for second antenna since the correlation product uses conjugate for ant2
-  Int id2 = sysCalId_p(ant2);
+  int id2 = sysCalId_p(ant2);
   Complex gain2 = (id2!=-1 && !msc_p->sysCal().phaseDiffFlag()(id2) ?
                    exp(-Complex(0,1)*msc_p->sysCal().phaseDiff()(id2)*inversion):
                    Complex(1,0));
-  Int polId = msc_p->dataDescription().polarizationId()(spWId_p);
-  Vector<Int> corrType = msc_p->polarization().corrType()(polId);
+  int polId = msc_p->dataDescription().polarizationId()(spWId_p);
+  Vector<int> corrType = msc_p->polarization().corrType()(polId);
   // 3mm receiver on CA02 got valid xyphase on 18Oct2007
   if (noxycorr_p || (band3mm && mjd0_p<MJD18Oct2007)) { gain1=gain2=1; }
   if (band3mm && mjd0_p>=MJD18Oct2007) {
@@ -2150,7 +2150,7 @@ void ATCAFiller::storeData()
   }
   // "-" because XY and YX corr need to be negated, except for 12mm until 2004
   if (!band12mm || mjd0_p>MJD01Jul2004) { gain1=-gain1; gain2=-gain2;}
-  for (Int i=0; i<npol; i++) {
+  for (int i=0; i<npol; i++) {
     switch (corrType(i)) {
     case Stokes::XX :
       break;
@@ -2185,9 +2185,9 @@ void ATCAFiller::storeData()
   
   // now calculate the sigma for this row
   //
-  Vector<Double> chnbw;  
+  Vector<double> chnbw;  
   msc_p->spectralWindow().resolution().get(spWId_p,chnbw);
-  Vector<Float> tsys1,tsys2;
+  Vector<float> tsys1,tsys2;
   //#  os_p << LogIO::NORMAL << "Looking up syscal info at rows: "<<sysCalId_p(ant1)<<" and "<<
   //#  sysCalId_p(ant2)<< LogIO::POST;
 
@@ -2197,15 +2197,15 @@ void ATCAFiller::storeData()
   if (sysCalId_p(ant2)!=-1 && !msc_p->sysCal().tsysFlag()(sysCalId_p(ant2)))
     msc_p->sysCal().tsys().get(sysCalId_p(ant2),tsys2);
   else { tsys2.resize(nAnt_p); tsys2=50.;}
-  Vector<Float> sigma(npol); sigma=0.;
-  Matrix<Int> corrProduct(2,npol);
+  Vector<float> sigma(npol); sigma=0.;
+  Matrix<int> corrProduct(2,npol);
   msc_p->polarization().corrProduct().get(polId,corrProduct);
 
   // sigma=sqrt(Tx1*Tx2)/sqrt(chnbw*intTime)*JyPerK;
-  Float JyPerK=13.; // guess for ATCA dishes at 3-20cm
-  Float factor=sqrt(chnbw(0)*exposure)/JyPerK;
-  for (Int pol=0; pol<npol; pol++) {
-    Float tsysAv=tsys1(corrProduct(0,pol))*tsys2(corrProduct(1,pol));
+  float JyPerK=13.; // guess for ATCA dishes at 3-20cm
+  float factor=sqrt(chnbw(0)*exposure)/JyPerK;
+  for (int pol=0; pol<npol; pol++) {
+    float tsysAv=tsys1(corrProduct(0,pol))*tsys2(corrProduct(1,pol));
     if (tsysAv>=0 && factor>0 ) sigma(pol)=sqrt(tsysAv)/factor;
   }
   msc_p->sigma().put(n,sigma);
@@ -2215,7 +2215,7 @@ void ATCAFiller::storeData()
   
 }
 
-void ATCAFiller::rfiFlag(Matrix<Bool> & flags) {
+void ATCAFiller::rfiFlag(Matrix<bool> & flags) {
   // CABB birdies
   // 1 MHz mode
   const int nb1=11;
@@ -2225,20 +2225,20 @@ void ATCAFiller::rfiFlag(Matrix<Bool> & flags) {
   static const int b2[nb2] = {8,16,24};
   
   // Get details of spectrum
-  Int nfreq=if_.if_nfreq[if_no];
-  Double bw=doubles_.if_bw[if_no];
-  Int chn=0;
+  int nfreq=if_.if_nfreq[if_no];
+  double bw=doubles_.if_bw[if_no];
+  int chn=0;
   // Flag birdies and edge channels
   if (bw>2.e9) {
     chn = nfreq*edge_p/200;
     if (nfreq==2049) {
       // CABB 2049 chan * 1 MHz continuum mode
-      for (Int i=0; i<nb1; i++) {
+      for (int i=0; i<nb1; i++) {
         flags.column(b1[i])=true;
       }
     } else if (nfreq==33) {
       // CABB 33 chan * 64 MHz continuum mode
-      for (Int i=0; i<nb2; i++) {
+      for (int i=0; i<nb2; i++) {
          flags.column(b2[i])=true;
       }
     }
@@ -2246,35 +2246,35 @@ void ATCAFiller::rfiFlag(Matrix<Bool> & flags) {
     // CABB zoom mode, 2049 or more channels (combined zooms)
     chn = 2049*edge_p/200;
   }  
-  for (Int i=0; i<chn; i++) flags.column(i)=true;
-  for (Int i=nfreq-chn; i<nfreq; i++) flags.column(i)=true;  
+  for (int i=0; i<chn; i++) flags.column(i)=true;
+  for (int i=nfreq-chn; i<nfreq; i++) flags.column(i)=true;  
 }
 
 void ATCAFiller::fillFeedTable() {
   // At present there is always only a single feed per antenna (at any
   // given spectralwindow).
-  Int nAnt=atms_p.antenna().nrow();
+  int nAnt=atms_p.antenna().nrow();
   //  Int nSpW=atms_p.spectralWindow().nrow();
   // Only X and Y receptors available
   Vector<String> rec_type(2); rec_type(0)="X"; rec_type(1)="Y";
   Matrix<Complex> polResponse(2,2); 
   polResponse=0.; polResponse(0,0)=polResponse(1,1)=1.;
-  Matrix<Double> offset(2,2); offset=0.;
-  Vector<Double> position(3); position=0.;
+  Matrix<double> offset(2,2); offset=0.;
+  Vector<double> position(3); position=0.;
   // X feed is at 45 degrees, Y at 135 degrees for all except 7mm
-  Vector<Double> receptorAngle(2); 
+  Vector<double> receptorAngle(2); 
   receptorAngle(0)=45*C::degree;
   receptorAngle(1)=135*C::degree;
   // Single entry, so we use the first spectral window
-  Double f = msc_p->spectralWindow().refFrequency()(0);
+  double f = msc_p->spectralWindow().refFrequency()(0);
   if (f>30e9 && f<50e9) receptorAngle+=90*C::degree;
 
   // fill the feed table
-  Int row=-1;
+  int row=-1;
   // in principle we should have a separate entry for each SpectralWindow
   // but at present all this is 'dummy' filled
   //  for (Int spw=0; spw<nSpW; spw++) {
-  for (Int ant=0; ant<nAnt; ant++) {
+  for (int ant=0; ant<nAnt; ant++) {
     atms_p.feed().addRow(); row++;
     msc_p->feed().antennaId().put(row,ant);
     msc_p->feed().beamId().put(row,-1);
@@ -2294,21 +2294,21 @@ void ATCAFiller::fillFeedTable() {
  
 void ATCAFiller::fillObservationTable() 
 {
-  Vector<Double> tim = msc_p->time().getColumn();
-  Vector<Int> obsid = msc_p->observationId().getColumn();
-  Int startInd;
-  Int endInd;
+  Vector<double> tim = msc_p->time().getColumn();
+  Vector<int> obsid = msc_p->observationId().getColumn();
+  int startInd;
+  int endInd;
 
-  Int nObs=atms_p.observation().nrow();
-  Vector<Double> vt(2);
-  for (Int obs=0; obs<nObs; obs++) {
+  int nObs=atms_p.observation().nrow();
+  Vector<double> vt(2);
+  for (int obs=0; obs<nObs; obs++) {
     // fill time range
     startInd = 0;
     endInd = atms_p.nrow()-1;
-    for (uInt i=0; i<atms_p.nrow(); i++) {
+    for (unsigned int i=0; i<atms_p.nrow(); i++) {
       if (obsid(i) == obs) { startInd = i; break; }
     }
-    for (uInt i=startInd; i<atms_p.nrow(); i++) {
+    for (unsigned int i=startInd; i<atms_p.nrow(); i++) {
       if (obsid(i) > obs) { endInd = i-1; break; }
     }
     vt(0) = tim(startInd);
@@ -2354,9 +2354,9 @@ void ATCAFiller::unlock()
   atms_p.weather().unlock();
 }
 
-Bool ATCAFiller::selected(Int ifNum)
+bool ATCAFiller::selected(int ifNum)
 {
-  Bool select=true;
+  bool select=true;
   //Check for rotten eggs
   if (if_.if_nfreq[ifNum]==0) 
     select=false;
@@ -2386,7 +2386,7 @@ Bool ATCAFiller::selected(Int ifNum)
   return select;
 }
 
-void ATCAFiller::shadow(Int row, Bool last)
+void ATCAFiller::shadow(int row, bool last)
 {
   // 1. collect together all rows with the same time
   // 2. determine which antennas are shadowed
@@ -2395,15 +2395,15 @@ void ATCAFiller::shadow(Int row, Bool last)
   if (last || msc_p->time()(row)!=prevTime_p) {
     // flag previous rows if needed
     if (nRowCache_p>0) {
-      Vector<Bool> flag(nAnt_p); flag=false;
-      Vector<Double> uvw;
-      for (Int i=0; i< nRowCache_p; i++) {
-        Int k=rowCache_p[i];
+      Vector<bool> flag(nAnt_p); flag=false;
+      Vector<double> uvw;
+      for (int i=0; i< nRowCache_p; i++) {
+        int k=rowCache_p[i];
         // check for shadowing: projected baseline < shadow diameter
         uvw = msc_p->uvw()(k);
         double uvd2=uvw(0)*uvw(0)+uvw(1)*uvw(1);
         if (uvd2>0) {
-          Bool shadowed = (uvd2<shadow_p*shadow_p);
+          bool shadowed = (uvd2<shadow_p*shadow_p);
           if (shadowed) {
             // w term decides which antenna is being shadowed
             if (uvw(2)>0) {
@@ -2419,10 +2419,10 @@ void ATCAFiller::shadow(Int row, Bool last)
         }
       }
       // now flag rows with shadowed antennas
-      for (Int i=0; i< nRowCache_p; i++) {
-        Int k=rowCache_p[i];
-        Int ant1 = msc_p->antenna1()(k);
-        Int ant2 = msc_p->antenna2()(k);
+      for (int i=0; i< nRowCache_p; i++) {
+        int k=rowCache_p[i];
+        int ant1 = msc_p->antenna1()(k);
+        int ant2 = msc_p->antenna2()(k);
         if (flag(ant1) || flag(ant2)) {
           flagCount_p(SHADOW)++;
           msc_p->flagRow().put(k,true);
@@ -2436,28 +2436,28 @@ void ATCAFiller::shadow(Int row, Bool last)
     }
   }
   if (!last) {
-    if (Int(rowCache_p.nelements())<=nRowCache_p) {
+    if (int(rowCache_p.nelements())<=nRowCache_p) {
       rowCache_p.resize(2*(nRowCache_p+1),true);
     }
     rowCache_p[nRowCache_p++]=row;
   }
 }
 
-Bool ATCAFiller::samplerFlag(Int row, Double posNegTolerance, 
-                             Double zeroTolerance) {
+bool ATCAFiller::samplerFlag(int row, double posNegTolerance, 
+                             double zeroTolerance) {
   // check the sampler stats for the current row, return false if data needs to
   // be flagged
 
-  const Float posNegRef = 17.3;
-  const Float zeroRef =50.0;
-  Vector<Int> rows(2);
+  const float posNegRef = 17.3;
+  const float zeroRef =50.0;
+  Vector<int> rows(2);
   rows(0) = colSysCalIdAnt1(row);
   rows(1) = colSysCalIdAnt2(row);
-  Bool flag = rows(0)<0 || rows(1)<0;
-  for (Int i=0; (!flag && i<2); i++) {
-    Vector<Float> neg = colSamplerStatsNeg(rows(i));
-    Vector<Float> pos = colSamplerStatsPos(rows(i));
-    Vector<Float> zero = colSamplerStatsZero(rows(i));
+  bool flag = rows(0)<0 || rows(1)<0;
+  for (int i=0; (!flag && i<2); i++) {
+    Vector<float> neg = colSamplerStatsNeg(rows(i));
+    Vector<float> pos = colSamplerStatsPos(rows(i));
+    Vector<float> zero = colSamplerStatsZero(rows(i));
     flag |=(abs(neg(0)-posNegRef)>posNegTolerance) ||
            (abs(neg(1)-posNegRef)>posNegTolerance) ||
            (abs(pos(0)-posNegRef)>posNegTolerance) ||
@@ -2468,8 +2468,8 @@ Bool ATCAFiller::samplerFlag(Int row, Double posNegTolerance,
   return flag;
 }
 
-Vector<Double> ATCAFiller::opacities(Vector<Double> fGHz, Float tempK,Float humi,Float press,
-                                     Float height) {
+Vector<double> ATCAFiller::opacities(Vector<double> fGHz, float tempK,float humi,float press,
+                                     float height) {
   // use (former) ASAP/Miriad code to calculate zenith opacities at a range of frequencies
   // given the surface weather conditions
   

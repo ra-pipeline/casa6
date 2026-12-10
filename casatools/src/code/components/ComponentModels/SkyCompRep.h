@@ -159,7 +159,7 @@ public:
 
   // Construct a SkyCompRep with a fully specified model for the shape, 
   // spectrum and flux.
-  SkyCompRep(const Flux<casacore::Double>& flux,
+  SkyCompRep(const Flux<double>& flux,
  	     const ComponentShape& shape, 
  	     const SpectralModel& spectrum);
   
@@ -176,8 +176,8 @@ public:
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual const Flux<casacore::Double>& flux() const;
-  virtual Flux<casacore::Double>& flux();
+  virtual const Flux<double>& flux() const;
+  virtual Flux<double>& flux();
   // </group>
 
   // See the corresponding functions in the
@@ -210,19 +210,19 @@ public:
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual casacore::Vector<casacore::Double>& optionalParameters();
-  virtual const casacore::Vector<casacore::Double>& optionalParameters() const;
+  virtual casacore::Vector<double>& optionalParameters();
+  virtual const casacore::Vector<double>& optionalParameters() const;
   // </group>
 
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual casacore::Bool isPhysical() const;
+  virtual bool isPhysical() const;
   
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual Flux<casacore::Double> sample(const casacore::MDirection& direction, 
+  virtual Flux<double> sample(const casacore::MDirection& direction, 
 			      const casacore::MVAngle& pixelLatSize,
 			      const casacore::MVAngle& pixelLongSize,
 			      const casacore::MFrequency& centerFrequency) const;
@@ -230,7 +230,7 @@ public:
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual void sample(casacore::Cube<casacore::Double>& samples,
+  virtual void sample(casacore::Cube<double>& samples,
 		      const casacore::Unit& reqUnit,
 		      const casacore::Vector<casacore::MVDirection>& directions, 
 		      const casacore::MeasRef<casacore::MDirection>& dirRef, 
@@ -242,23 +242,23 @@ public:
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual Flux<casacore::Double> visibility(const casacore::Vector<casacore::Double>& uvw,
-				  const casacore::Double& frequency) const;
+  virtual Flux<double> visibility(const casacore::Vector<double>& uvw,
+				  const double& frequency) const;
 
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
   virtual void visibility(casacore::Cube<casacore::DComplex>& visibilities,
-			  const casacore::Matrix<casacore::Double>& uvws,
-			  const casacore::Vector<casacore::Double>& frequencies) const;
+			  const casacore::Matrix<double>& uvws,
+			  const casacore::Vector<double>& frequencies) const;
 
   // See the corresponding functions in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual casacore::Bool fromRecord(casacore::String& errorMessage, 
+  virtual bool fromRecord(casacore::String& errorMessage, 
 			  const casacore::RecordInterface& record);
-  virtual casacore::Bool toRecord(casacore::String& errorMessage, 
+  virtual bool toRecord(casacore::String& errorMessage, 
 			casacore::RecordInterface& record) const;
   // </group>
 
@@ -275,7 +275,7 @@ public:
   // from the casacore::ImageInfo class.  It should be of length 3 or 0 (no beam).  
   //  A constant spectrum is used so any spectral index information in
   // the component is lost.
-  casacore::Vector<casacore::Double> toPixel (
+  casacore::Vector<double> toPixel (
 		  const casacore::Unit& brightnessUnitOut,
           const casacore::GaussianBeam& restoringBeam,
           const casacore::CoordinateSystem& cSys,
@@ -296,7 +296,7 @@ public:
   // Multiplying by fluxRatio converts the brightness units to Jy/whatever (e.g. mJy/beam
   // to Jy/beam). You must specify the type of shape to convert to.
   // The SkyComponent is given a  constant spectrum.
-  void fromPixel (casacore::Double& fluxRatio, const casacore::Vector<casacore::Double>& parameters,
+  void fromPixel (double& fluxRatio, const casacore::Vector<double>& parameters,
                   const casacore::Unit& brightnessUnitIn,
                   const casacore::GaussianBeam& restoringBeam,
                   const casacore::CoordinateSystem& cSys,
@@ -306,20 +306,20 @@ public:
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual casacore::Bool ok() const;
+  virtual bool ok() const;
 
 
 // Find the factor that converts whatever per whatevers (e.g. mJy per beam)
 // to Jy per whatevers (e.g. Jy per beam)
-   static casacore::Double convertToJy (const casacore::Unit& brightnessUnit);
+   static double convertToJy (const casacore::Unit& brightnessUnit);
 
    // Convert a peak flux density to integral flux density
 	static casacore::Quantity peakToIntegralFlux (
 		const casacore::DirectionCoordinate& dirCoord,
 		const ComponentType::Shape componentShape,
-		const casacore::Quantum<casacore::Double>& peakFlux,
-		const casacore::Quantum<casacore::Double>& majorAxis,
-		const casacore::Quantum<casacore::Double>& minorAxis,
+		const casacore::Quantum<double>& peakFlux,
+		const casacore::Quantum<double>& majorAxis,
+		const casacore::Quantum<double>& minorAxis,
 		const casacore::GaussianBeam& restoringBeam
 	);
 
@@ -339,9 +339,9 @@ public:
 private:
   std::shared_ptr<ComponentShape> itsShapePtr;
   std::shared_ptr<SpectralModel> itsSpectrumPtr;
-  Flux<casacore::Double> itsFlux;
+  Flux<double> itsFlux;
   casacore::String itsLabel;
-  casacore::Vector<casacore::Double> itsOptParms;
+  casacore::Vector<double> itsOptParms;
 
 
   // Make definitions to handle "/beam" and "/pixel" units.   The restoring beam
@@ -351,7 +351,7 @@ private:
 		  casacore::LogIO& os, const casacore::Unit& brightnessUnitIn,
 		  const casacore::DirectionCoordinate& dirCoord,
 		  const casacore::GaussianBeam& restoringBeam,
-		  const casacore::Bool integralIsJy
+		  const bool integralIsJy
   );
 
   // Remove the user defined "/beam" and "/pixel" definitions

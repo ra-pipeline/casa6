@@ -191,29 +191,29 @@ public:
   // implicitly assume a Gaussian distribution. They must have units with the
   // same dimensions as the Hz.
   // <group>
-  void setRefFrequencyError(const casacore::Quantum<casacore::Double>& newRefFreqErr);
-  const casacore::Quantum<casacore::Double>& refFrequencyError() const;
+  void setRefFrequencyError(const casacore::Quantum<double>& newRefFreqErr);
+  const casacore::Quantum<double>& refFrequencyError() const;
   // </group>
 
   // Return the scaling factor that indicates what proportion of the flux is at
   // the specified frequency. ie. if the centreFrequency argument is the
   // reference frequency then this function will always return one. At other
   // frequencies it will return a non-negative number.
-  virtual casacore::Double sample(const casacore::MFrequency& centerFrequency) const = 0;
+  virtual double sample(const casacore::MFrequency& centerFrequency) const = 0;
 
   // return full casacore::Stokes version especially for models which have different 
   // frequency dependence for the casacore::Stokes param (1 or 4 elements)
   // So as allow for fractional pol change and angle change of linear pol w.r.t frequency
   // A a four casacore::Vector of original IQUV should be passed in and it will hold the return values 
 
-  virtual void sampleStokes(const casacore::MFrequency& centerFrequency, casacore::Vector<casacore::Double>& stokesval ) const = 0;
+  virtual void sampleStokes(const casacore::MFrequency& centerFrequency, casacore::Vector<double>& stokesval ) const = 0;
   // Same as the previous function except that many frequencies can be sampled
   // at once. The reference frame must be the same for all the specified
   // frequencies. A default implementation of this function is available that
   // uses the sample function described above.  However customised versions of
   // this function will be more efficient as intermediate values only need to
   // be computed once.
-  virtual void sample(casacore::Vector<casacore::Double>& scale, 
+  virtual void sample(casacore::Vector<double>& scale, 
                       const casacore::Vector<casacore::MFrequency::MVType>& frequencies, 
                       const casacore::MFrequency::Ref& refFrame) const = 0;
 
@@ -223,7 +223,7 @@ public:
 // Uitimately this math should really go in Flux and FluxRep to where a rotation of linear pol is allowed
    
   virtual void sampleStokes(
-      casacore::Matrix<casacore::Double>& stokesval,
+      casacore::Matrix<double>& stokesval,
       const casacore::Vector<casacore::MFrequency::MVType>& frequencies, 
       const casacore::MFrequency::Ref& refFrame
   ) const = 0;
@@ -234,11 +234,11 @@ public:
 
   // return the number of parameters in this spectral shape and set/get them.
   // <group>
-  virtual casacore::uInt nParameters() const = 0;
-  virtual void setParameters(const casacore::Vector<casacore::Double>& newParms) = 0;
-  virtual casacore::Vector<casacore::Double> parameters() const = 0;
-  virtual void setErrors(const casacore::Vector<casacore::Double>& newErrors) = 0;
-  virtual casacore::Vector<casacore::Double> errors() const = 0;
+  virtual unsigned int nParameters() const = 0;
+  virtual void setParameters(const casacore::Vector<double>& newParms) = 0;
+  virtual casacore::Vector<double> parameters() const = 0;
+  virtual void setErrors(const casacore::Vector<double>& newErrors) = 0;
+  virtual casacore::Vector<double> errors() const = 0;
   // </group>
 
   // These functions convert between a record and a SpectralModel. This way
@@ -251,9 +251,9 @@ public:
   // representation of a frequency measure.  The interpretation of all other
   // fields depends on the specific spectral model used.
   // <group>
-  virtual casacore::Bool fromRecord(casacore::String& errorMessage, 
+  virtual bool fromRecord(casacore::String& errorMessage, 
 			  const casacore::RecordInterface& record) = 0;
-  virtual casacore::Bool toRecord(casacore::String& errorMessage,
+  virtual bool toRecord(casacore::String& errorMessage,
 			casacore::RecordInterface& record) const = 0;
   // </group>
 
@@ -264,7 +264,7 @@ public:
   // parameters. The new units must have the same dimensions as the existing
   // ones. If there is any problem parsing the record then an error message is
   // appended to the supplied string and the function returns false. 
-  virtual casacore::Bool convertUnit(casacore::String& errorMessage,
+  virtual bool convertUnit(casacore::String& errorMessage,
 			   const casacore::RecordInterface& record) = 0;
 
   // Return the spectral shape that the supplied record represents. The
@@ -279,7 +279,7 @@ public:
   // casacore::Function which checks the internal data of this class for correct
   // dimensionality and consistant values. Returns true if everything is fine
   // otherwise returns false.
-  virtual casacore::Bool ok() const;
+  virtual bool ok() const;
 
 protected:
   // The constructors and assignment operator are protected as only derived
@@ -302,10 +302,10 @@ protected:
   //exception is thrown if convert does not work.
   //No direction or epoch is available..so better ask for  a frame 
   // that works or better convert to the frame of the refFrequency .
-  casacore::Double refFreqInFrame(const casacore::MFrequency::Ref& frame) const;
+  double refFreqInFrame(const casacore::MFrequency::Ref& frame) const;
   // returns true if the quantum is not a non-negative quantity with units
   // dimensionally identical to the Hz
-  static casacore::Bool badError(const casacore::Quantum<casacore::Double>& quantum);
+  static bool badError(const casacore::Quantum<double>& quantum);
 
 private:
   //# The reference frequency of the spectral model

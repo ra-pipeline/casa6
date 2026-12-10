@@ -79,19 +79,19 @@ private:
 			((weight_pars.fieldNumber("rmode") != -1)
 			 ? weight_pars.asString("rmode")
 			 : casacore::String("norm"));
-		casacore::Double robust =
+		double robust =
 			((weight_pars.fieldNumber("robust") != -1)
 			 ? weight_pars.asDouble("robust")
 			 : 0.0);
-		casacore::Int npixels =
+		int npixels =
 			((weight_pars.fieldNumber("npixels") != -1)
 			 ? weight_pars.asInt("npixels")
 			 : 0);
-		casacore::Bool multifield =
+		bool multifield =
 			((weight_pars.fieldNumber("multifield") != -1)
 			 ? weight_pars.asBool("multifield")
 			 : false);
-		casacore::Bool usecubebriggs =
+		bool usecubebriggs =
 			((weight_pars.fieldNumber("usecubebrigss") != -1)
 			 ? weight_pars.asBool("usecubebriggs")
 			 : false);
@@ -219,7 +219,7 @@ template <class T>
 casacore::Quantity
 SynthesisImagerMixin<T>::asQuantity(
 	const casacore::Record &rec, const char *field_name) {
-	casacore::Bool success = false;
+	bool success = false;
 	casacore::QuantumHolder qh;
 	casacore::String err_str;
 	switch (rec.dataType(field_name)) {
@@ -246,7 +246,7 @@ casacore::Quantity
 SynthesisImagerMixin<T>::asQuantity(const casacore::String &field_name) {
 	casacore::QuantumHolder qh;
 	casacore::String err_str;
-	casacore::Bool success = qh.fromString(err_str, field_name);
+	bool success = qh.fromString(err_str, field_name);
 	if (!(success && qh.isQuantity())) {
 		std::ostringstream oss;
 		oss << "Error in converting quantity: " << err_str;

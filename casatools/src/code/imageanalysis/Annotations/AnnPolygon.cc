@@ -36,8 +36,8 @@ AnnPolygon::AnnPolygon(
 	const String& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
-	const Bool annotationOnly,
-	const Bool requireImageRegion
+	const bool annotationOnly,
+	const bool requireImageRegion
 ) : AnnRegion(
 		POLYGON, dirRefFrameString, csys, imShape, beginFreq,
 		endFreq, freqRefFrameString, dopplerString,
@@ -52,7 +52,7 @@ AnnPolygon::AnnPolygon(
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
 	const Vector<Stokes::StokesTypes>& stokes,
-	const Bool requireImageRegion
+	const bool requireImageRegion
 ) : AnnRegion(POLYGON, csys, imShape, stokes, requireImageRegion),
 	_origXPos(xPositions), _origYPos(yPositions) {
 	_init();
@@ -73,8 +73,8 @@ AnnPolygon::AnnPolygon(
 	const String& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
-	const Bool annotationOnly,
-	const Bool requireImageRegion
+	const bool annotationOnly,
+	const bool requireImageRegion
 ) : AnnRegion(
 		shape, dirRefFrameString, csys, imShape, beginFreq,
 		endFreq, freqRefFrameString, dopplerString,
@@ -99,7 +99,7 @@ AnnPolygon::AnnPolygon(
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
 	const Vector<Stokes::StokesTypes>& stokes,
-	const Bool requireImageRegion
+	const bool requireImageRegion
 ) : AnnRegion(shape, csys, imShape, stokes, requireImageRegion),
 	_origXPos(4), _origYPos(4) {
 	_initCorners(blcx, blcy, trcx, trcy);
@@ -122,8 +122,8 @@ AnnPolygon::AnnPolygon(
 	const String& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
-	const Bool annotationOnly,
-	const Bool requireImageRegion
+	const bool annotationOnly,
+	const bool requireImageRegion
 ) : AnnRegion(
 		shape, dirRefFrameString, csys, imShape, beginFreq,
 		endFreq, freqRefFrameString, dopplerString,
@@ -147,7 +147,7 @@ AnnPolygon::AnnPolygon(
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
 	const Vector<Stokes::StokesTypes>& stokes,
-	const Bool requireImageRegion
+	const bool requireImageRegion
 ) : AnnRegion(shape, csys, imShape, stokes, requireImageRegion),
 	_origXPos(4), _origYPos(4) {
 	_initCenterRectCorners(
@@ -178,7 +178,7 @@ Vector<MDirection> AnnPolygon::getCorners() const {
 ostream& AnnPolygon::print(ostream &os) const {
 	_printPrefix(os);
 	os << "poly [";
-	for (uInt i=0; i<_origXPos.size(); i++) {
+	for (unsigned int i=0; i<_origXPos.size(); i++) {
 		os << "[" << _printDirection(_origXPos[i], _origYPos[i]) << "]";
 		if (i < _origXPos.size()-1) {
 			os << ", ";
@@ -197,18 +197,18 @@ void AnnPolygon::worldVertices(vector<Quantity>& x, vector<Quantity>& y) const {
 	Vector<MDirection> corners = getConvertedDirections();
 	x.resize(corners.size());
 	y.resize(corners.size());
-	for (uInt i=0; i<corners.size(); i++) {
+	for (unsigned int i=0; i<corners.size(); i++) {
 		x[i] = Quantity(corners[i].getAngle(xUnit).getValue(xUnit)[0], xUnit);
 		y[i] = Quantity(corners[i].getAngle(yUnit).getValue(yUnit)[1], yUnit);
 	}
 }
 
-void AnnPolygon::pixelVertices(vector<Double>& x, vector<Double>& y) const {
+void AnnPolygon::pixelVertices(vector<double>& x, vector<double>& y) const {
 	vector<Quantity> xx, xy;
 	worldVertices(xx, xy);
 
 	const CoordinateSystem csys = getCsys();
-	Vector<Double> world = csys.referenceValue();
+	Vector<double> world = csys.referenceValue();
 	const IPosition dirAxes = _getDirectionAxes();
 	String xUnit = csys.worldAxisUnits()[dirAxes[0]];
 	String yUnit = csys.worldAxisUnits()[dirAxes[1]];
@@ -216,10 +216,10 @@ void AnnPolygon::pixelVertices(vector<Double>& x, vector<Double>& y) const {
 	x.resize(xx.size());
 	y.resize(xx.size());
 
-	for (uInt i=0; i<xx.size(); i++) {
+	for (unsigned int i=0; i<xx.size(); i++) {
 		world[dirAxes[0]] = xx[i].getValue(xUnit);
 		world[dirAxes[1]] = xy[i].getValue(yUnit);
-		Vector<Double> pixel;
+		Vector<double> pixel;
 		csys.toPixel(pixel, world);
 		x[i] = pixel[dirAxes[0]];
 		y[i] = pixel[dirAxes[1]];
@@ -248,7 +248,7 @@ void AnnPolygon::_initCorners(
 	const MDirection& trc,
 	const MDirection& corner4
 ) {
-	for (uInt i=0; i<4; i++) {
+	for (unsigned int i=0; i<4; i++) {
 		MDirection dir;
 		switch(i) {
 		case 0:
@@ -266,8 +266,8 @@ void AnnPolygon::_initCorners(
 		default:
 			break;
 		}
-		Quantum<Vector<Double> > dirq = dir.getAngle();
-		Vector<Double> x = dirq.getValue();
+		Quantum<Vector<double> > dirq = dir.getAngle();
+		Vector<double> x = dirq.getValue();
 		String unit = dirq.getUnit();
 		_origXPos[i] = Quantity(x[0], unit);
 		_origYPos[i] = Quantity(x[1], unit);
@@ -304,9 +304,9 @@ void AnnPolygon::_initCenterRectCorners(
 		"pixels, position angle must be zero"
 	);
 
-	Vector<Double> inc = getCsys().increment();
-	Double xFactor = inc(_getDirectionAxes()[0]) > 0 ? 1.0 : -1.0;
-	Double yFactor = inc(_getDirectionAxes()[1]) > 0 ? 1.0 : -1.0;
+	Vector<double> inc = getCsys().increment();
+	double xFactor = inc(_getDirectionAxes()[0]) > 0 ? 1.0 : -1.0;
+	double yFactor = inc(_getDirectionAxes()[1]) > 0 ? 1.0 : -1.0;
 
 	IPosition dirAxes = _getDirectionAxes();
 	Quantity wx = _lengthToAngle(widthx, dirAxes[0])/2;
@@ -314,17 +314,17 @@ void AnnPolygon::_initCenterRectCorners(
 
 	Vector<MDirection> corners(4);
 	MDirection center = _directionFromQuantities(centerx, centery);
-	for (uInt i=0; i<4; i++) {
+	for (unsigned int i=0; i<4; i++) {
 		corners[i] = MDirection(center);
-		Int xsign = i == 0 || i == 3 ? -1 : 1;
-		Int ysign = i == 0 || i == 1 ? -1 : 1;
+		int xsign = i == 0 || i == 3 ? -1 : 1;
+		int ysign = i == 0 || i == 1 ? -1 : 1;
 		Quantity x = xFactor*xsign*wx;
 		Quantity y = yFactor*ysign*wy;
 		if (positionAngle.getValue() != 0) {
 			// because the pa is measured from north through east (positive y to
 			// positive x), this corresponds to a clockwise rotation in normal coordinates
 			// so we have to flip the sign of the positionAngle to take that into account.
-			std::pair<Double, Double> rotated = Geometry::rotate2D(
+			std::pair<double, double> rotated = Geometry::rotate2D(
 				x.getValue("arcsec"), y.getValue("arcsec"), -positionAngle
 			);
 			x = Quantity(rotated.first, "arcsec");
@@ -343,19 +343,19 @@ void AnnPolygon::_init() {
 		);
 	}
 	AnnotationBase::Direction corners(_origXPos.size());
-	for (uInt i=0; i<_origXPos.size(); i++) {
+	for (unsigned int i=0; i<_origXPos.size(); i++) {
 		corners[i].first = _origXPos[i];
 		corners[i].second = _origYPos[i];
 	}
 	_checkAndConvertDirections(String(__FUNCTION__), corners);
-	Vector<Double> xv(_origXPos.size()), yv(_origYPos.size());
-	for (uInt i=0; i<xv.size(); i++) {
-		Vector<Double> coords = getConvertedDirections()[i].getAngle("rad").getValue();
+	Vector<double> xv(_origXPos.size()), yv(_origYPos.size());
+	for (unsigned int i=0; i<xv.size(); i++) {
+		Vector<double> coords = getConvertedDirections()[i].getAngle("rad").getValue();
 		xv[i] = coords[0];
 		yv[i] = coords[1];
 	}
-	Quantum<Vector<Double> > x(xv, "rad");
-	Quantum<Vector<Double> > y(yv, "rad");
+	Quantum<Vector<double> > x(xv, "rad");
+	Quantum<Vector<double> > y(yv, "rad");
 	try {
 		WCPolygon wpoly(
 			x, y, IPosition(_getDirectionAxes()),

@@ -40,7 +40,7 @@ class MDirection;
 
 namespace casa {
 
-class ImagePadder : public ImageTask<casacore::Float> {
+class ImagePadder : public ImageTask<float> {
 	// <summary>
 	// Top level interface for padding an image in direction space.
 	// </summary>
@@ -74,7 +74,7 @@ public:
 		const casacore::Record *const regionRec=0,
 		const casacore::String& box="", const casacore::String& chanInp="",
 		const casacore::String& stokes="", const casacore::String& maskInp="",
-		const casacore::String& outname="", const casacore::Bool overwrite=""
+		const casacore::String& outname="", const bool overwrite=""
 	);
 
 	// </group>
@@ -86,12 +86,12 @@ public:
 	// padded image. The returned pointer is created via new(); it is the caller's
 	// responsibility to delete the returned pointer. If <src>wantReturn</src> is false,
 	// a NULL pointer is returned and pointer deletion is performed internally.
-	SPIIF pad(const casacore::Bool wantReturn) const;
+	SPIIF pad(const bool wantReturn) const;
 
 	// set the number of pixels to use for padding and their values and if they should be
 	// masked on each edge of the direction plane. <src>good</src>=true means the padding
 	// pixels will not be masked (set to good, mask values = true).
-	void setPaddingPixels(const casacore::uInt nPixels, const casacore::Float value=0, const casacore::Bool good=false);
+	void setPaddingPixels(const unsigned int nPixels, const float value=0, const bool good=false);
 
 	casacore::String getClass() const;
 
@@ -107,9 +107,9 @@ protected:
  	}
 
 private:
-	casacore::uInt _nPixels;
-	casacore::Float _value;
-	casacore::Bool _good;
+	unsigned int _nPixels;
+	float _value;
+	bool _good;
 	static const casacore::String _class;
 
 	// disallow default constructor

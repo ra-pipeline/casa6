@@ -60,13 +60,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   protected:
     
     // Local functions to be overloaded by various algorithm deconvolvers.
-    void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
+    void takeOneStep( float loopgain, int cycleNiter, float cycleThreshold, float &peakresidual, float &modelflux, int &iterdone );
     //    virtual void initializeDeconvolver( casacore::Float &peakresidual, casacore::Float &modelflux );
     void initializeDeconvolver();
     void finalizeDeconvolver();
 
-    casacore::Array<casacore::Float> itsMatResidual, itsMatModel, itsMatPsf, itsMatMask;
-    casacore::Array<casacore::Float> itsMatDeltaModel;
+    casacore::Array<float> itsMatResidual, itsMatModel, itsMatPsf, itsMatMask;
+    casacore::Array<float> itsMatDeltaModel;
 
     std::shared_ptr<Entropy> itsEnt;
 

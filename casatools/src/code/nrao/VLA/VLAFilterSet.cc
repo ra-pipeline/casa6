@@ -71,28 +71,28 @@ VLAFilterSet& VLAFilterSet::operator=(const VLAFilterSet& other) {
 }
 
 void VLAFilterSet::addFilter(const VLAFilter& filter) {
-  const uInt n = nelements();
+  const unsigned int n = nelements();
   itsFilters.resize(n+1, true, true);
   itsFilters[n] = filter.clone();
   DebugAssert(ok(), AipsError);
 }
 
-void VLAFilterSet::removeFilter(const uInt which) {
+void VLAFilterSet::removeFilter(const unsigned int which) {
   AlwaysAssert(which < nelements(), AipsError);
   itsFilters.remove(which, true);
   DebugAssert(ok(), AipsError);
 }
 
-const VLAFilter& VLAFilterSet::filter(const uInt which) const {
+const VLAFilter& VLAFilterSet::filter(const unsigned int which) const {
   AlwaysAssert(which < nelements(), AipsError);
   DebugAssert(ok(), AipsError);
   return *(itsFilters[which]);
 }
 
-Bool VLAFilterSet::passThru(const VLALogicalRecord& record) const {
+bool VLAFilterSet::passThru(const VLALogicalRecord& record) const {
   DebugAssert(ok(), AipsError);
-  const uInt n = nelements();
-  uInt i = 0;
+  const unsigned int n = nelements();
+  unsigned int i = 0;
   while (i < n && itsFilters[i]->passThru(record)) {
     i++;
   }
@@ -103,12 +103,12 @@ Bool VLAFilterSet::passThru(const VLALogicalRecord& record) const {
   }
 }
 
-Bool VLAFilterSet::ok() const {
+bool VLAFilterSet::ok() const {
   // The LogIO class is only constructed if an error is detected for
   // performance reasons. Both function static and file static variables
   // where considered and rejected for this purpose.
-  const uInt n = nelements();
-  for (uInt i = 0; i < n; i++) {
+  const unsigned int n = nelements();
+  for (unsigned int i = 0; i < n; i++) {
     if (itsFilters[i] == 0) {
       //      cerr << "****************************" << i << ":" << n << endl;
       LogIO logErr(LogOrigin("VLAFilterSet", "ok()"));
@@ -118,7 +118,7 @@ Bool VLAFilterSet::ok() const {
       return false;
     }
   }
-  for (uInt i = 0; i < n; i++) {
+  for (unsigned int i = 0; i < n; i++) {
     if (!itsFilters[i]->ok()) {
       LogIO logErr(LogOrigin("VLAFilterSet", "ok()"));
       logErr << LogIO::SEVERE 
@@ -131,15 +131,15 @@ Bool VLAFilterSet::ok() const {
 }
 
 void VLAFilterSet::deleteAllFilters() {
-  for (uInt i = 0; i < nelements(); i++) {
+  for (unsigned int i = 0; i < nelements(); i++) {
     delete itsFilters[i];
     itsFilters[i] = 0;
   }
 }
 
 void VLAFilterSet::copyFilters(const VLAFilterSet& other) {
-  const uInt n = other.nelements();
-  for (uInt i = 0; i < n; i++) {
+  const unsigned int n = other.nelements();
+  for (unsigned int i = 0; i < n; i++) {
     DebugAssert(itsFilters[i] == 0, AipsError);
     itsFilters[i] = other.filter(i).clone();
   }

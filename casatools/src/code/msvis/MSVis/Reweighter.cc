@@ -98,7 +98,7 @@ namespace casa {
 typedef ROVisibilityIterator ROVisIter;
 typedef VisibilityIterator VisIter;
 
-Reweighter::Reweighter(const String& theMS, const Bool dorms, const uInt minsamp) :
+Reweighter::Reweighter(const String& theMS, const bool dorms, const unsigned int minsamp) :
   ms_p(MeasurementSet(theMS, Table::Update)),
   mssel_p(ms_p),
   dorms_p(dorms),
@@ -123,8 +123,8 @@ Reweighter::~Reweighter()
   msc_p = NULL;
 }
 
-Bool Reweighter::selectSpw(std::set<Int>& spwset, Vector<Int>& chanStartv,
-                           Vector<Int>& chanEndv, Vector<Int>& chanStepv,
+bool Reweighter::selectSpw(std::set<int>& spwset, Vector<int>& chanStartv,
+                           Vector<int>& chanEndv, Vector<int>& chanStepv,
                            const String& spwstr)
 {
   LogIO os(LogOrigin("Reweighter", "selectSpw()"));
@@ -137,12 +137,12 @@ Bool Reweighter::selectSpw(std::set<Int>& spwset, Vector<Int>& chanStartv,
   // Each row should have spw, start, stop, step
   // A single width is a default, but multiple widths should be used
   // literally.
-  Matrix<Int> chansel = mssel.getChanList(&ms_p, 1);
+  Matrix<int> chansel = mssel.getChanList(&ms_p, 1);
 
   if(chansel.nrow() > 0) {         // Use myspwstr if it selected anything...
-    Vector<Int> spwv(chansel.column(0));
+    Vector<int> spwv(chansel.column(0));
 
-    uInt nspwsel = spwv.size();
+    unsigned int nspwsel = spwv.size();
     chanStartv.resize(nspwsel);
     chanEndv.resize(nspwsel);
     chanStepv.resize(nspwsel);
@@ -151,9 +151,9 @@ Bool Reweighter::selectSpw(std::set<Int>& spwset, Vector<Int>& chanStartv,
     chanEndv   = chansel.column(2);
     chanStepv  = chansel.column(3);
 
-    uInt nspw = chanEndv.nelements();
+    unsigned int nspw = chanEndv.nelements();
 
-    for(uInt k = 0; k < nspw; ++k){
+    for(unsigned int k = 0; k < nspw; ++k){
       spwset.insert(spwv[k]);
 
       if(chanStepv[k] == 0)	// CAS-2224, triggered by spw='0:2'
@@ -166,14 +166,14 @@ Bool Reweighter::selectSpw(std::set<Int>& spwset, Vector<Int>& chanStartv,
   }
   else{                            // select everything and rely on widths.
     MSSpWindowColumns mySpwTab(ms_p.spectralWindow());
-    uInt nspw = mySpwTab.nrow();
-    Vector<Int> nchan(nspw);
+    unsigned int nspw = mySpwTab.nrow();
+    Vector<int> nchan(nspw);
 
     nchan = mySpwTab.numChan().getColumn();
             
     chanStartv.resize(nspw);
     chanStepv.resize(nspw);
-    for(uInt k = 0; k < nspw; ++k){
+    for(unsigned int k = 0; k < nspw; ++k){
       spwset.insert(k);      
       chanStartv[k] = 0;
       chanEndv[k]   = nchan[k] - 1;
@@ -185,11 +185,11 @@ Bool Reweighter::selectSpw(std::set<Int>& spwset, Vector<Int>& chanStartv,
   return true;
 }
 
-Bool Reweighter::selectCorrelations(const String& corrstr)
+bool Reweighter::selectCorrelations(const String& corrstr)
 {
   LogIO os(LogOrigin("Reweighter", "selectCorrelations()"));
   MSSelection mssel;
-  const Bool areSelecting = corrstr != "" && corrstr != "*";
+  const bool areSelecting = corrstr != "" && corrstr != "*";
 
   if(areSelecting)
     mssel.setPolnExpr(corrstr);
@@ -198,25 +198,25 @@ Bool Reweighter::selectCorrelations(const String& corrstr)
   return areSelecting;
 }
 
-Bool Reweighter::getCorrTypes(Vector<Int>& polIDs,
-                              Vector<Vector<Int> >& corrTypes,
+bool Reweighter::getCorrTypes(Vector<int>& polIDs,
+                              Vector<Vector<int> >& corrTypes,
                               const MSColumns& msc)
 {
-  Bool cando = true;
+  bool cando = true;
 
   polIDs = msc.dataDescription().polarizationId().getColumn();
   corrTypes = msc.polarization().corrType().getColumn();
   return cando;
 }
 
-Bool Reweighter::setmsselect(const String& fitspw, const String& outspw,
+bool Reweighter::setmsselect(const String& fitspw, const String& outspw,
                              const String& field,  const String& baseline,
                              const String& scan,   const String& subarray,
                              const String& correlation, const String& intent,
                              const String& obs)
 {
   LogIO os(LogOrigin("Reweighter", "setmsselect()"));
-  Bool  ok;
+  bool  ok;
     
   // All of the requested selection functions will be tried, even if an
   // earlier one has indicated its failure.  This allows all of the selection
@@ -245,7 +245,7 @@ Bool Reweighter::setmsselect(const String& fitspw, const String& outspw,
   ok = selectSource(selrec.asArrayInt("field"));
 
   if(baseline != ""){
-    Vector<Int> antid(0);
+    Vector<int> antid(0);
     Vector<String> antstr(1,baseline);
     selectAntenna(antid, antstr);
   }
@@ -266,13 +266,13 @@ Bool Reweighter::setmsselect(const String& fitspw, const String& outspw,
   return ok;
 }
 
-Bool Reweighter::selectSource(const Vector<Int>& fieldid)
+bool Reweighter::selectSource(const Vector<int>& fieldid)
 {
   LogIO os(LogOrigin("Reweighter", "selectSource()"));
-  Bool cando = true;
+  bool cando = true;
 
   if(fieldid.nelements() < 1){
-    fieldId_p = Vector<Int>(1, -1);
+    fieldId_p = Vector<int>(1, -1);
   }
   else if(fieldid.nelements() > ms_p.field().nrow()){
     os << LogIO::SEVERE
@@ -280,7 +280,7 @@ Bool Reweighter::selectSource(const Vector<Int>& fieldid)
        << LogIO::POST;
     cando = false;
   }
-  else if(max(fieldid) >= static_cast<Int>(ms_p.field().nrow())){
+  else if(max(fieldid) >= static_cast<int>(ms_p.field().nrow())){
     // Arriving here is very unlikely since if fieldid came from MSSelection
     // bad fields were presumably already quietly dropped.
     os << LogIO::SEVERE
@@ -326,13 +326,13 @@ MS::PredefinedColumns Reweighter::dataColStrToEnum(const String& col)
   return result;
 }
 
-void Reweighter::selectTime(Double timeBin, String timerng)
+void Reweighter::selectTime(double timeBin, String timerng)
 {  
   timeBin_p   = timeBin;
   timeRange_p = timerng;
 }  
   
-Bool Reweighter::reweight(String& colname, const String& combine)
+bool Reweighter::reweight(String& colname, const String& combine)
 {
     //Bool retval = true;
   LogIO os(LogOrigin("Reweighter", "reweight()"));
@@ -355,7 +355,7 @@ Bool Reweighter::reweight(String& colname, const String& combine)
     //Detaching the selected part
     ms_p = MeasurementSet();
 
-    Block<Int> sort;
+    Block<int> sort;
     if(!setSortOrder(sort, "obs,scan,state", false)){
       os << LogIO::WARN
          << "Something in the combine string is not supported for reweighting."
@@ -380,16 +380,16 @@ Bool Reweighter::reweight(String& colname, const String& combine)
     //  in the user interface, too.   (gmoellen, 2015Aug12)
 
     // Make a list of indices of selected correlations
-    vector<uInt> selcorrs;
-    uInt nSelCorrs=corrSlices_p[0].nelements();
+    vector<unsigned int> selcorrs;
+    unsigned int nSelCorrs=corrSlices_p[0].nelements();
     if (nSelCorrs>0) {
-     for (uInt i = 0; i < nSelCorrs; i++) {
+     for (unsigned int i = 0; i < nSelCorrs; i++) {
          Slice slice=corrSlices_p[0][i];
          selcorrs.push_back(slice.start());
      }
     }
     else { // no selection == all 
-      for (Int i = 0; i < viIn.nCorr(); i++) selcorrs.push_back(static_cast<uInt>(i));
+      for (int i = 0; i < viIn.nCorr(); i++) selcorrs.push_back(static_cast<unsigned int>(i));
     } 
 
     StatWT statwt(viIn, dataColStrToEnum(colname), fitspw_p, outspw_p, dorms_p,
@@ -445,9 +445,9 @@ Bool Reweighter::reweight(String& colname, const String& combine)
 
 void Reweighter::makeUnionSpw()
 {
-  std::set<Int> unionset = fitspwset_p;
-  std::set<Int>::iterator it;
-  uInt i = 0;
+  std::set<int> unionset = fitspwset_p;
+  std::set<int>::iterator it;
+  unsigned int i = 0;
 
   for(it = outspwset_p.begin(); it != outspwset_p.end(); ++it)
     unionset.insert(*it);
@@ -457,7 +457,7 @@ void Reweighter::makeUnionSpw()
     unionspw_p[i++] = *it;
 }
 
-Bool Reweighter::makeSelection()
+bool Reweighter::makeSelection()
 {    
   LogIO os(LogOrigin("Reweighter", "makeSelection()"));
     
@@ -466,7 +466,7 @@ Bool Reweighter::makeSelection()
   {
     // Matrix<Int> noselection;
     // VisSet vs(ms_p, noselection);
-    Block<Int> sort;
+    Block<int> sort;
     ROVisibilityIterator(ms_p, sort);
   }
    
@@ -524,16 +524,16 @@ Bool Reweighter::makeSelection()
     // numbers for negated antennas!
     //Vector<Int> selAnt1s(thisSelection.getAntenna1List());
     //Vector<Int> selAnt2s(thisSelection.getAntenna2List());
-    ScalarColumn<Int> ant1c(mssel_p, MS::columnName(MS::ANTENNA1));
-    ScalarColumn<Int> ant2c(mssel_p, MS::columnName(MS::ANTENNA2));
-    Vector<Int> selAnts(ant1c.getColumn());
-    uInt nAnts = selAnts.nelements();
+    ScalarColumn<int> ant1c(mssel_p, MS::columnName(MS::ANTENNA1));
+    ScalarColumn<int> ant2c(mssel_p, MS::columnName(MS::ANTENNA2));
+    Vector<int> selAnts(ant1c.getColumn());
+    unsigned int nAnts = selAnts.nelements();
 
     selAnts.resize(2 * nAnts, true);
     selAnts(Slice(nAnts, nAnts)) = ant2c.getColumn();
-    nAnts = GenSort<Int>::sort(selAnts, Sort::Ascending, Sort::NoDuplicates);
+    nAnts = GenSort<int>::sort(selAnts, Sort::Ascending, Sort::NoDuplicates);
     selAnts.resize(nAnts, true);
-    Int maxAnt = max(selAnts);
+    int maxAnt = max(selAnts);
 
     if(maxAnt < 0){
       os << LogIO::SEVERE
@@ -543,9 +543,9 @@ Bool Reweighter::makeSelection()
       return false;
     }
 
-    Bool trivial = true;
-    for(uInt k = 0; k < nAnts; ++k)
-      trivial &= (selAnts[k] == static_cast<Int>(k));   // trivial = selAnts == indgen(nAnts)
+    bool trivial = true;
+    for(unsigned int k = 0; k < nAnts; ++k)
+      trivial &= (selAnts[k] == static_cast<int>(k));   // trivial = selAnts == indgen(nAnts)
                                        // It is possible to exclude baselines
     antennaSel_p = !trivial;           // without excluding any antennas.
   }                                    // This still gets tripped up by VLA:OUT.
@@ -559,11 +559,11 @@ Bool Reweighter::makeSelection()
   return true;
 }
 
-Bool Reweighter::shouldWatch(Bool& conflict, const String& col,
+bool Reweighter::shouldWatch(bool& conflict, const String& col,
                              const String& uncombinable,
-                             const Bool verbose) const
+                             const bool verbose) const
 {
-  Bool wantWatch = !casacore::StringContains(combine_p, col);
+  bool wantWatch = !casacore::StringContains(combine_p, col);
 
   if(!wantWatch && casacore::StringContains(uncombinable, col)){
     conflict = true;
@@ -581,19 +581,19 @@ Bool Reweighter::shouldWatch(Bool& conflict, const String& col,
   return wantWatch;
 }
 
-Bool Reweighter::setSortOrder(Block<Int>& sort, const String& uncombinable,
-                              const Bool verbose) const
+bool Reweighter::setSortOrder(Block<int>& sort, const String& uncombinable,
+                              const bool verbose) const
 {
-  Bool conflict = false;
-  uInt n_cols_to_watch = 7;     // 3 + #(watchables), whether or not they are watched.
+  bool conflict = false;
+  unsigned int n_cols_to_watch = 7;     // 3 + #(watchables), whether or not they are watched.
 
   // Already separated by the chunking.
   //const Bool watch_array(!combine_p.contains("arr")); // Pirate talk for "array".
 
-  Bool watch_obs   = shouldWatch(conflict, "obs",   uncombinable, verbose);
-  Bool watch_scan  = shouldWatch(conflict, "scan",  uncombinable, verbose);
-  Bool watch_spw   = shouldWatch(conflict, "spw",   uncombinable, verbose);
-  Bool watch_state = shouldWatch(conflict, "state", uncombinable, verbose);
+  bool watch_obs   = shouldWatch(conflict, "obs",   uncombinable, verbose);
+  bool watch_scan  = shouldWatch(conflict, "scan",  uncombinable, verbose);
+  bool watch_spw   = shouldWatch(conflict, "spw",   uncombinable, verbose);
+  bool watch_state = shouldWatch(conflict, "state", uncombinable, verbose);
 
   // if(watch_obs)
   //   ++n_cols_to_watch;
@@ -604,7 +604,7 @@ Bool Reweighter::setSortOrder(Block<Int>& sort, const String& uncombinable,
   // if(watch_state)
   //   ++n_cols_to_watch;
 
-  uInt colnum = 1;
+  unsigned int colnum = 1;
 
   sort.resize(n_cols_to_watch);
   sort[0] = MS::ARRAY_ID;

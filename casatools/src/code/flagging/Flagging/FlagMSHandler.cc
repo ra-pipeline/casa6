@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <string>
 #include <sstream>
 //# FlagMSHandler.h: This file contains the implementation of the FlagMSHandler class.
@@ -50,7 +51,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // -----------------------------------------------------------------------
 // Default constructor
 // -----------------------------------------------------------------------
-FlagMSHandler::FlagMSHandler(std::string tablename, uShort iterationApproach, Double timeInterval):
+FlagMSHandler::FlagMSHandler(std::string tablename, unsigned short iterationApproach, double timeInterval):
 		FlagDataHandler(tablename,iterationApproach,timeInterval)
 {
 	selectedMeasurementSet_p = NULL;
@@ -105,15 +106,15 @@ FlagMSHandler::open()
 	// Read antenna names and diameters from Antenna table
 	MSAntennaColumns antennaSubTable(originalMeasurementSet_p->antenna());
 	antennaNames_p = new Vector<String>(antennaSubTable.name().getColumn());
-	antennaDiameters_p = new Vector<Double>(antennaSubTable.dishDiameter().getColumn());
+	antennaDiameters_p = new Vector<double>(antennaSubTable.dishDiameter().getColumn());
 	antennaPositions_p = new ScalarMeasColumn<MPosition>(antennaSubTable.positionMeas());
 
 	// File the baseline to Ant1xAnt2 map
 	String baseline;
-	std::pair<Int,Int> ant1ant2;
-	for (Int ant1Idx=0;ant1Idx < static_cast<Int>(antennaNames_p->size());ant1Idx++)
+	std::pair<int,int> ant1ant2;
+	for (int ant1Idx=0;ant1Idx < static_cast<int>(antennaNames_p->size());ant1Idx++)
 	{
-		for (Int ant2Idx=ant1Idx+1;ant2Idx < static_cast<Int>(antennaNames_p->size());ant2Idx++)
+		for (int ant2Idx=ant1Idx+1;ant2Idx < static_cast<int>(antennaNames_p->size());ant2Idx++)
 		{
 			ant1ant2.first = ant1Idx;
 			ant1ant2.second = ant2Idx;
@@ -132,12 +133,12 @@ FlagMSHandler::open()
 
 	// Read polarizations
 	MSPolarizationColumns polarizationSubTable(originalMeasurementSet_p->polarization());
-	ArrayColumn<Int> corrTypeColum = polarizationSubTable.corrType();
+	ArrayColumn<int> corrTypeColum = polarizationSubTable.corrType();
 	corrProducts_p = new std::vector<String>();
-	for (uInt polRow_idx=0;polRow_idx<corrTypeColum.nrow();polRow_idx++)
+	for (unsigned int polRow_idx=0;polRow_idx<corrTypeColum.nrow();polRow_idx++)
 	{
-		Array<Int> polRow = corrTypeColum(polRow_idx);
-		for (uInt corr_i=0;corr_i<polRow.size();corr_i++)
+		Array<int> polRow = corrTypeColum(polRow_idx);
+		for (unsigned int corr_i=0;corr_i<polRow.size();corr_i++)
 		{
 			switch (polRow(IPosition(1,corr_i)))
 			{
@@ -225,9 +226,9 @@ FlagMSHandler::open()
 
 	// Read reference frequencies per SPW
 	MSSpWindowColumns spwSubTable(originalMeasurementSet_p->spectralWindow());
-	ScalarColumn<Double> refFrequencies = spwSubTable.refFrequency();
+	ScalarColumn<double> refFrequencies = spwSubTable.refFrequency();
 	lambdaMap_p = new lambdaMap();
-	for (uInt spwidx=0;spwidx<refFrequencies.nrow();spwidx++)
+	for (unsigned int spwidx=0;spwidx<refFrequencies.nrow();spwidx++)
 	{
 		(*lambdaMap_p)[spwidx]=C::c/refFrequencies(spwidx);
 		*logger_p << LogIO::DEBUG1 << " spwidx: " << spwidx << " lambda: " << (*lambdaMap_p)[spwidx] << LogIO::POST;
@@ -509,7 +510,7 @@ FlagMSHandler::generateIterator()
     if (groupTimeSteps_p)
     {
       // Set row blocking to a huge number
-      uLong maxChunkRows = selectedMeasurementSet_p->nrow();
+      unsigned long maxChunkRows = selectedMeasurementSet_p->nrow();
       visibilityIterator_p->setRowBlocking(maxChunkRows);
 
       *logger_p << LogIO::NORMAL <<  "Setting row blocking to number of rows in selected table: " << maxChunkRows << LogIO::POST;
@@ -550,11 +551,11 @@ FlagMSHandler::applyChannelSelection(vi::VisIterImpl2LayerFactory *viFactory)
 
 	// Apply channel selection (in row selection cannot be done with MSSelection)
 	// NOTE: Each row of the Matrix has the following elements: SpwID StartCh StopCh Step
-	Matrix<Int> spwchan = measurementSetSelection_p->getChanList();
+	Matrix<int> spwchan = measurementSetSelection_p->getChanList();
     IPosition shape = spwchan.shape();
-    uInt nSelections = shape[0];
-	Int spw,channelStart,channelStop,channelStep,channelWidth;
-	for(uInt selection_i=0;selection_i<nSelections;selection_i++)
+    unsigned int nSelections = shape[0];
+	int spw,channelStart,channelStop,channelStep,channelWidth;
+	for(unsigned int selection_i=0;selection_i<nSelections;selection_i++)
 	{
 		// NOTE: selectChannel needs channelStart,channelWidth,channelStep
 		spw = spwchan(selection_i,0);
@@ -674,21 +675,21 @@ FlagMSHandler::nextBuffer()
     if (moreBuffers)
     {
         // Get flag  (WARNING: We have to modify the shape of the cube before re-assigning it)
-        Cube<Bool> curentFlagCube= visibilityBuffer_p->flagCube();
+        Cube<bool> curentFlagCube= visibilityBuffer_p->flagCube();
         modifiedFlagCube_p.resize(curentFlagCube.shape());
         modifiedFlagCube_p = curentFlagCube;
         originalFlagCube_p.resize(curentFlagCube.shape());
         originalFlagCube_p = curentFlagCube;
 
         // Get flag row (WARNING: We have to modify the shape of the cube before re-assigning it)
-        Vector<Bool> curentflagRow= visibilityBuffer_p->flagRow();
+        Vector<bool> curentflagRow= visibilityBuffer_p->flagRow();
         modifiedFlagRow_p.resize(curentflagRow.shape());
         modifiedFlagRow_p = curentflagRow;
         originalFlagRow_p.resize(curentflagRow.shape());
         originalFlagRow_p = curentflagRow;
 
         // Compute total number of flags per buffer to be used for generating the agents stats
-        Int64 currentBufferCounts = curentFlagCube.shape().product();
+        std::int64_t currentBufferCounts = curentFlagCube.shape().product();
         chunkCounts_p += currentBufferCounts;
         progressCounts_p += currentBufferCounts;
         msCounts_p += currentBufferCounts;
@@ -707,13 +708,13 @@ FlagMSHandler::nextBuffer()
             logger_p->origin(LogOrigin("FlagMSHandler",""));
 
             String corrs = "[ ";
-            for (uInt corr_i=0;corr_i<(uInt) visibilityBuffer_p->nCorrelations();corr_i++)
+            for (unsigned int corr_i=0;corr_i<(unsigned int) visibilityBuffer_p->nCorrelations();corr_i++)
             {
                 corrs += (*polarizationIndexMap_p)[corr_i] + " ";
             }
             corrs += "]";
 
-            *logger_p << "Chunk = " << chunkNo_p << " [progress: " << (Int)progress << "%]"
+            *logger_p << "Chunk = " << chunkNo_p << " [progress: " << (int)progress << "%]"
                 ", Observation = " << visibilityBuffer_p->observationId()[0] <<
                 ", Array = " << visibilityBuffer_p->arrayId()[0] <<
                 ", Scan = " << visibilityBuffer_p->scan()[0] <<
@@ -735,16 +736,16 @@ void
 FlagMSHandler::generateScanStartStopMap()
 {
 
-	Int scan;
-	Double start,stop;
-	Vector<Int> scans;
-	Vector<Double> times;
+	int scan;
+	double start,stop;
+	Vector<int> scans;
+	Vector<double> times;
 
-	Cube<Bool> flags;
-	uInt scanStartRow;
-	uInt scanStopRow;
-	uInt ncorrs,nchannels,nrows;
-	Bool stopSearch;
+	Cube<bool> flags;
+	unsigned int scanStartRow;
+	unsigned int scanStopRow;
+	unsigned int ncorrs,nchannels,nrows;
+	bool stopSearch;
 
 	if (scanStartStopMap_p == NULL) scanStartStopMap_p = new scanStartStopMap();
 
@@ -764,15 +765,15 @@ FlagMSHandler::generateScanStartStopMap()
 
 		// Look for effective scan start
 		stopSearch = false;
-		for (uInt row_i=0;row_i<nrows;row_i++)
+		for (unsigned int row_i=0;row_i<nrows;row_i++)
 		{
 			if (stopSearch) break;
 
-			for (uInt channel_i=0;channel_i<nchannels;channel_i++)
+			for (unsigned int channel_i=0;channel_i<nchannels;channel_i++)
 			{
 				if (stopSearch) break;
 
-				for (uInt corr_i=0;corr_i<ncorrs;corr_i++)
+				for (unsigned int corr_i=0;corr_i<ncorrs;corr_i++)
 				{
 					if (stopSearch) break;
 
@@ -792,15 +793,15 @@ FlagMSHandler::generateScanStartStopMap()
 
 		// Look for effective scan stop
 		stopSearch = false;
-		for (uInt row_i=0;row_i<nrows;row_i++)
+		for (unsigned int row_i=0;row_i<nrows;row_i++)
 		{
 			if (stopSearch) break;
 
-			for (uInt channel_i=0;channel_i<nchannels;channel_i++)
+			for (unsigned int channel_i=0;channel_i<nchannels;channel_i++)
 			{
 				if (stopSearch) break;
 
-				for (uInt corr_i=0;corr_i<ncorrs;corr_i++)
+				for (unsigned int corr_i=0;corr_i<ncorrs;corr_i++)
 				{
 					if (stopSearch) break;
 
@@ -912,7 +913,7 @@ FlagMSHandler::checkDoChunkLine(double progress)
 bool
 FlagMSHandler::summarySignal()
 {
-        Double progress = 100.0* ((Double) processedRows_p / (Double) selectedMeasurementSet_p->nrow());
+        double progress = 100.0* ((double) processedRows_p / (double) selectedMeasurementSet_p->nrow());
 
         // The summaries will be printed with INFO level. Do not bother building per-agent
         // (for potentially many agents) summaries if logger priority not enough
@@ -946,18 +947,18 @@ FlagMSHandler::processorTable()
 		/* Create a look-up boolean column to tell if a row is of type CORRELATOR.
 		   isCorrelatorType_p = true when PROCESSOR_ID is of TYPE CORRELATOR
 		 */
-		isCorrelatorType_p.resize(msSubtable.nrow(),False);
+		isCorrelatorType_p.resize(msSubtable.nrow(),false);
 
 		// Assign true to row in look-up table that have TYPE==CORRELATOR
-		for (uInt pid=0; pid<msSubtable.nrow(); pid++){
+		for (unsigned int pid=0; pid<msSubtable.nrow(); pid++){
 
 			String proc_type = typeCol.asString(pid);
 
 			if (proc_type.compare("CORRELATOR") == 0){
-				isCorrelatorType_p(pid) = True;
+				isCorrelatorType_p(pid) = true;
 			}
 			else
-				isCorrelatorType_p(pid) = False;
+				isCorrelatorType_p(pid) = false;
 
 			}
 	}
@@ -972,7 +973,7 @@ FlagMSHandler::processorTable()
 bool
 FlagMSHandler::checkIfSourceModelColumnExists()
 {
-	Vector<Int> fieldids;
+	Vector<int> fieldids;
 
 	if (casa::refim::VisModelData::hasAnyModel(*selectedMeasurementSet_p, fieldids)){
 		return true;

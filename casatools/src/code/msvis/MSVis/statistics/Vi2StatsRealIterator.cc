@@ -32,7 +32,7 @@
 using namespace casacore;
 namespace casa {
 
-Double
+double
 Vi2StatsRealIterator::operator*() {
 	return std::real(*array_iter);
 }

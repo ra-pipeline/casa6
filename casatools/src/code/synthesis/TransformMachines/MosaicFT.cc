@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <memory>
 //# MosaicFT.cc: Implementation of MosaicFT class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -88,8 +89,8 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
   MosaicFT::MosaicFT(SkyJones* sj, MPosition mloc, String stokes,
-		   Long icachesize, Int itilesize, 
-		     Bool usezero, Bool useDoublePrec)
+		   long icachesize, int itilesize, 
+		     bool usezero, bool useDoublePrec)
   : FTMachine(), sj_p(sj),
     imageCache(0),  cachesize(icachesize), tilesize(itilesize), gridder(nullptr),
     isTiled(false),
@@ -163,7 +164,7 @@ MosaicFT& MosaicFT::operator=(const MosaicFT& other)
     else{
       uvScale=other.uvScale;
       uvOffset=other.uvOffset;
-      gridder.reset(new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
+      gridder.reset(new ConvolveGridder<double, Complex>(IPosition(2, nx, ny),
                                                          uvScale, uvOffset,
                                                          "SF"));
     }
@@ -212,14 +213,14 @@ void MosaicFT::init() {
 
   uvScale.resize(2);
   uvScale=0.0;
-  uvScale(0)=Float(nx)*image->coordinates().increment()(0); 
-  uvScale(1)=Float(ny)*image->coordinates().increment()(1); 
+  uvScale(0)=float(nx)*image->coordinates().increment()(0); 
+  uvScale(1)=float(ny)*image->coordinates().increment()(1); 
     
   uvOffset.resize(2);
   uvOffset(0)=nx/2;
   uvOffset(1)=ny/2;
   
-  gridder.reset(new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
+  gridder.reset(new ConvolveGridder<double, Complex>(IPosition(2, nx, ny),
                                                      uvScale, uvOffset,
                                                      "SF"));
 
@@ -268,7 +269,7 @@ void MosaicFT::findConvFunction(const ImageInterface<Complex>& iimage,
   
   //oversample if image is small
   //But not more than 50000 pixels
-  convSampling=(max(nx, ny) < 50) ? 100: Int(ceil(5000.0/max(nx, ny)));
+  convSampling=(max(nx, ny) < 50) ? 100: int(ceil(5000.0/max(nx, ny)));
   if(convSampling <1) 
     convSampling=1;
   if((pbConvFunc_p == nullptr))
@@ -279,10 +280,10 @@ void MosaicFT::findConvFunction(const ImageInterface<Complex>& iimage,
   if(pbConvFunc_p->name()=="HetArrayConvFunc"){
     if(convSampling <10) 
       convSampling=10;
-    AipsrcValue<Int>::find (convSampling, "mosaic.oversampling", 10);
+    AipsrcValue<int>::find (convSampling, "mosaic.oversampling", 10);
   }
   pbConvFunc_p->findConvFunction(iimage, vb, convSampling, interpVisFreq_p, convFunc, weightConvFunc_p, convSizePlanes_p, convSupportPlanes_p,
-				 convPolMap_p, convChanMap_p, convRowMap_p, False);
+				 convPolMap_p, convChanMap_p, convRowMap_p, false);
 
   // cerr << "MAX of convFunc " << max(abs(convFunc)) << endl;
   //For now only use one size and support
@@ -350,15 +351,15 @@ void MosaicFT::prepGridForDegrid(){
   
 
   {///UnDo the grid correction
-      Int inx = lattice->shape()(0);
+      int inx = lattice->shape()(0);
       //Int iny = lattice->shape()(1);
       Vector<Complex> correction(inx);
       correction=Complex(1.0, 0.0);
 
       // Int npixCorr= max(nx,ny);
-      Vector<Float> sincConvX(nx);
-      for (Int ix=0;ix<nx;ix++) {
-	Float x=M_PI*Float(ix-nx/2)/(Float(nx)*Float(convSampling));
+      Vector<float> sincConvX(nx);
+      for (int ix=0;ix<nx;ix++) {
+	float x=M_PI*float(ix-nx/2)/(float(nx)*float(convSampling));
 	if(ix==nx/2) {
 	  sincConvX(ix)=1.0;
 	}
@@ -366,9 +367,9 @@ void MosaicFT::prepGridForDegrid(){
 	  sincConvX(ix)=sin(x)/x;
 	}
       }
-      Vector<Float> sincConvY(ny);
-      for (Int ix=0;ix<ny;ix++) {
-	Float x=M_PI*Float(ix-ny/2)/(Float(ny)*Float(convSampling));
+      Vector<float> sincConvY(ny);
+      for (int ix=0;ix<ny;ix++) {
+	float x=M_PI*float(ix-ny/2)/(float(ny)*float(convSampling));
 	if(ix==ny/2) {
 	  sincConvY(ix)=1.0;
 	}
@@ -385,9 +386,9 @@ void MosaicFT::prepGridForDegrid(){
 	//Int pol=lix.position()(2);
 	//Int chan=lix.position()(3);
 	
-	Int iy=lix.position()(1);
+	int iy=lix.position()(1);
 	//gridder->correctX1D(correction,iy);
-	for (Int ix=0;ix<nx;ix++) {
+	for (int ix=0;ix<nx;ix++) {
 	  correction(ix)=(sincConvX(ix)*sincConvY(iy));
 	}
 	lix.rwVectorCursor()*=correction;
@@ -453,7 +454,7 @@ void MosaicFT::finalizeToVis()
 
 
 void MosaicFT::initializeToSky(ImageInterface<Complex>& iimage,
-			       Matrix<Float>& weight,
+			       Matrix<float>& weight,
 			       const VisBuffer& vb)
 {
   // image always points to the image
@@ -592,9 +593,9 @@ void MosaicFT::finalizeToSky()
     LatticeFFT::cfft2d(*weightLattice, false);
     //Get the stokes right
     CoordinateSystem coords=convWeightImage_p->coordinates();
-    Int stokesIndex=coords.findCoordinate(Coordinate::STOKES);
-    Int npol=1;
-    Vector<Int> whichStokes(npol);
+    int stokesIndex=coords.findCoordinate(Coordinate::STOKES);
+    int npol=1;
+    Vector<int> whichStokes(npol);
     if(stokes_p=="I" || stokes_p=="RR" || stokes_p=="LL" ||stokes_p=="XX" 
        || stokes_p=="YY" || stokes_p=="Q" || stokes_p=="U" || stokes_p=="V"){
       npol=1;
@@ -649,7 +650,7 @@ void MosaicFT::finalizeToSky()
     imshp(2)=npol;
 
 
-    skyCoverage_p.reset(new TempImage<Float> (imshp, coords, 1.0));
+    skyCoverage_p.reset(new TempImage<float> (imshp, coords, 1.0));
     IPosition blc(4, (nx-image->shape()(0)+(nx%2==0))/2,
 		    (ny-image->shape()(1)+(ny%2==0))/2, 0, 0);
     IPosition stride(4, 1);
@@ -665,10 +666,10 @@ void MosaicFT::finalizeToSky()
       blc(0)=0; blc(1)=0; blc(3)=0;blc(2)=0;
       trc=skyCoverage_p->shape()-stride;
       trc(2)=0;
-      SubImage<Float> isubim(*skyCoverage_p, Slicer(blc, trc, Slicer::endIsLast));
-      for (Int k=1; k < npol; ++k){
+      SubImage<float> isubim(*skyCoverage_p, Slicer(blc, trc, Slicer::endIsLast));
+      for (int k=1; k < npol; ++k){
 	blc(2)=k; trc(2)=k;
-	SubImage<Float> quvsubim(*skyCoverage_p, Slicer(blc, trc, Slicer::endIsLast), true);
+	SubImage<float> quvsubim(*skyCoverage_p, Slicer(blc, trc, Slicer::endIsLast), true);
 	quvsubim.copyData(isubim);
       }
 
@@ -698,7 +699,7 @@ void MosaicFT::finalizeToSky()
 
 
 Array<Complex>* MosaicFT::getDataPointer(const IPosition& centerLoc2D,
-					 Bool readonly) {
+					 bool readonly) {
   Array<Complex>* result;
   // Is tiled: get tiles and set up offsets
   centerLoc(0)=centerLoc2D(0);
@@ -722,83 +723,83 @@ Array<Complex>* MosaicFT::getDataPointer(const IPosition& centerLoc2D,
 #endif
 
 extern "C" { 
-  void locuvw(const Double*, const Double*, const Double*, const Int*, const Double*, const Double*, const Int*, 
-	      Int*, Int*, Complex*, const Int*, const Int*, const Double*);
-  void gmoswgtd(const Int*/*nvispol*/, const Int*/*nvischan*/,
-		const Int*/*flag*/, const Int*/*rflag*/, const Float*/*weight*/, const Int*/*nrow*/, 
-		const Int*/*nx*/, const Int*/*ny*/, const Int*/*npol*/, const Int*/*nchan*/, 
-		const Int*/*support*/, const Int*/*convsize*/, const Int*/*sampling*/, 
-		const Int*/*chanmap*/, const Int*/*polmap*/,
-		DComplex* /*weightgrid*/, const Complex*/*convweight*/, const Int*/*convplanemap*/, 
-		const Int*/*convchanmap*/,  const Int*/*convpolmap*/, 
-		const Int*/*nconvplane*/, const Int*/*nconvchan*/, const Int*/*nconvpol*/, const Int*/*rbeg*/, 
-		const Int*/*rend*/, const Int*/*loc*/, const Int*/*off*/, const Complex*/*phasor*/);
- void gmoswgts(const Int*/*nvispol*/, const Int*/*nvischan*/,
-		const Int*/*flag*/, const Int*/*rflag*/, const Float*/*weight*/, const Int*/*nrow*/, 
-		const Int*/*nx*/, const Int*/*ny*/, const Int*/*npol*/, const Int*/*nchan*/, 
-		const Int*/*support*/, const Int*/*convsize*/, const Int*/*sampling*/, 
-		const Int*/*chanmap*/, const Int*/*polmap*/,
-		Complex* /*weightgrid*/, const Complex*/*convweight*/, const Int*/*convplanemap*/, 
-		const Int*/*convchanmap*/,  const Int*/*convpolmap*/, 
-		const Int*/*nconvplane*/, const Int*/*nconvchan*/, const Int*/*nconvpol*/, const Int*/*rbeg*/, 
-		const Int*/*rend*/, const Int*/*loc*/, const Int*/*off*/, const Complex*/*phasor*/);
+  void locuvw(const double*, const double*, const double*, const int*, const double*, const double*, const int*, 
+	      int*, int*, Complex*, const int*, const int*, const double*);
+  void gmoswgtd(const int*/*nvispol*/, const int*/*nvischan*/,
+		const int*/*flag*/, const int*/*rflag*/, const float*/*weight*/, const int*/*nrow*/, 
+		const int*/*nx*/, const int*/*ny*/, const int*/*npol*/, const int*/*nchan*/, 
+		const int*/*support*/, const int*/*convsize*/, const int*/*sampling*/, 
+		const int*/*chanmap*/, const int*/*polmap*/,
+		DComplex* /*weightgrid*/, const Complex*/*convweight*/, const int*/*convplanemap*/, 
+		const int*/*convchanmap*/,  const int*/*convpolmap*/, 
+		const int*/*nconvplane*/, const int*/*nconvchan*/, const int*/*nconvpol*/, const int*/*rbeg*/, 
+		const int*/*rend*/, const int*/*loc*/, const int*/*off*/, const Complex*/*phasor*/);
+ void gmoswgts(const int*/*nvispol*/, const int*/*nvischan*/,
+		const int*/*flag*/, const int*/*rflag*/, const float*/*weight*/, const int*/*nrow*/, 
+		const int*/*nx*/, const int*/*ny*/, const int*/*npol*/, const int*/*nchan*/, 
+		const int*/*support*/, const int*/*convsize*/, const int*/*sampling*/, 
+		const int*/*chanmap*/, const int*/*polmap*/,
+		Complex* /*weightgrid*/, const Complex*/*convweight*/, const int*/*convplanemap*/, 
+		const int*/*convchanmap*/,  const int*/*convpolmap*/, 
+		const int*/*nconvplane*/, const int*/*nconvchan*/, const int*/*nconvpol*/, const int*/*rbeg*/, 
+		const int*/*rend*/, const int*/*loc*/, const int*/*off*/, const Complex*/*phasor*/);
   void sectgmosd2(const Complex* /*values*/,
-		  Int* /*nvispol*/, Int* /*nvischan*/,
-		  Int* /*dopsf*/, const Int* /*flag*/, const Int* /*rflag*/, const Float* /*weight*/,
-		  Int* /* nrow*/, DComplex* /*grid*/, Int* /*nx*/, Int* /*ny*/, Int * /*npol*/, Int * /*nchan  */,
-		  Int*/*support*/, Int*/*convsize*/, Int*/*sampling*/, const Complex*/*convfunc*/,
-		  const Int*/*chanmap*/, const Int*/*polmap*/,
-		  Double*/*sumwgt*/, const Int*/*convplanemap*/,
-		  const Int*/*convchanmap*/, const Int*/*convpolmap*/, 
-		  Int*/*nconvplane*/, Int*/*nconvchan*/, Int* /*nconvpol*/,
-		  const Int*/*x0*/,const Int*/*y0*/, const Int*/*nxsub*/, const Int*/*nysub*/, const Int*/*rbeg*/, 
-		  const Int* /*rend*/, const Int*/*loc*/, const Int* /*off*/, const Complex*/*phasor*/);     
+		  int* /*nvispol*/, int* /*nvischan*/,
+		  int* /*dopsf*/, const int* /*flag*/, const int* /*rflag*/, const float* /*weight*/,
+		  int* /* nrow*/, DComplex* /*grid*/, int* /*nx*/, int* /*ny*/, int * /*npol*/, int * /*nchan  */,
+		  int*/*support*/, int*/*convsize*/, int*/*sampling*/, const Complex*/*convfunc*/,
+		  const int*/*chanmap*/, const int*/*polmap*/,
+		  double*/*sumwgt*/, const int*/*convplanemap*/,
+		  const int*/*convchanmap*/, const int*/*convpolmap*/, 
+		  int*/*nconvplane*/, int*/*nconvchan*/, int* /*nconvpol*/,
+		  const int*/*x0*/,const int*/*y0*/, const int*/*nxsub*/, const int*/*nysub*/, const int*/*rbeg*/, 
+		  const int* /*rend*/, const int*/*loc*/, const int* /*off*/, const Complex*/*phasor*/);     
 
  void sectgmoss2(const Complex* /*values*/,
-		  Int* /*nvispol*/, Int* /*nvischan*/,
-		  Int* /*dopsf*/, const Int* /*flag*/, const Int* /*rflag*/, const Float* /*weight*/,
-		  Int* /* nrow*/, Complex* /*grid*/, Int* /*nx*/, Int* /*ny*/, Int * /*npol*/, Int * /*nchan  */,
-		  Int*/*support*/, Int*/*convsize*/, Int*/*sampling*/, const Complex*/*convfunc*/,
-		  const Int*/*chanmap*/, const Int*/*polmap*/,
-		  Double*/*sumwgt*/, const Int*/*convplanemap*/,
-		  const Int*/*convchanmap*/, const Int*/*convpolmap*/, 
-		  Int*/*nconvplane*/, Int*/*nconvchan*/, Int* /*nconvpol*/,
-		  const Int*/*x0*/,const Int*/*y0*/, const Int*/*nxsub*/, const Int*/*nysub*/, const Int*/*rbeg*/, 
-		  const Int* /*rend*/, const Int*/*loc*/, const Int* /*off*/, const Complex*/*phasor*/);     
+		  int* /*nvispol*/, int* /*nvischan*/,
+		  int* /*dopsf*/, const int* /*flag*/, const int* /*rflag*/, const float* /*weight*/,
+		  int* /* nrow*/, Complex* /*grid*/, int* /*nx*/, int* /*ny*/, int * /*npol*/, int * /*nchan  */,
+		  int*/*support*/, int*/*convsize*/, int*/*sampling*/, const Complex*/*convfunc*/,
+		  const int*/*chanmap*/, const int*/*polmap*/,
+		  double*/*sumwgt*/, const int*/*convplanemap*/,
+		  const int*/*convchanmap*/, const int*/*convpolmap*/, 
+		  int*/*nconvplane*/, int*/*nconvchan*/, int* /*nconvpol*/,
+		  const int*/*x0*/,const int*/*y0*/, const int*/*nxsub*/, const int*/*nysub*/, const int*/*rbeg*/, 
+		  const int* /*rend*/, const int*/*loc*/, const int* /*off*/, const Complex*/*phasor*/);     
 
 
-  void gmosd2(const Double*,
-  	      Double*,
+  void gmosd2(const double*,
+  	      double*,
   	      const Complex*,
-  	      Int*,
-  	      Int*,
-  	      Int*,
-  	      const Int*,
-  	      const Int*,
-  	      const Float*,
-  	      Int*,
-  	      Int*,
-  	      Double*,
-  	      Double*,
+  	      int*,
+  	      int*,
+  	      int*,
+  	      const int*,
+  	      const int*,
+  	      const float*,
+  	      int*,
+  	      int*,
+  	      double*,
+  	      double*,
   	      DComplex*,
-  	      Int*,
-  	      Int*,
-  	      Int *,
-  	      Int *,
-  	      const Double*,
-  	      const Double*,
-  	      Int*,
-  	      Int*,
-  	      Int*,
+  	      int*,
+  	      int*,
+  	      int *,
+  	      int *,
+  	      const double*,
+  	      const double*,
+  	      int*,
+  	      int*,
+  	      int*,
   	      const Complex*,
-  	      Int*,
-  	      Int*,
-  	      Double*,
+  	      int*,
+  	      int*,
+  	      double*,
   	      DComplex*,
   	      Complex*,
-  	      Int*,
-  	      Int*,
-  	      Int*,Int*, Int*, Int*, Int*);
+  	      int*,
+  	      int*,
+  	      int*,int*, int*, int*, int*);
   /*  void gmoss(const Double*,
     	      Double*,
     	      const Complex*,
@@ -832,38 +833,38 @@ extern "C" {
     	      Int*,
     	      Int*);
   */
-    void gmoss2(const Double*,
-  	      Double*,
+    void gmoss2(const double*,
+  	      double*,
   	      const Complex*,
-  	      Int*,
-  	      Int*,
-  	      Int*,
-  	      const Int*,
-  	      const Int*,
-  	      const Float*,
-  	      Int*, //10
-  	      Int*,
-  	      Double*,
-  	      Double*,
+  	      int*,
+  	      int*,
+  	      int*,
+  	      const int*,
+  	      const int*,
+  	      const float*,
+  	      int*, //10
+  	      int*,
+  	      double*,
+  	      double*,
   	      Complex*,
-  	      Int*,
-  	      Int*,
-  	      Int *,
-  	      Int *,
-  	      const Double*,
-  	      const Double*, //20
-  	      Int*,
-  	      Int*,
-  	      Int*,
+  	      int*,
+  	      int*,
+  	      int *,
+  	      int *,
+  	      const double*,
+  	      const double*, //20
+  	      int*,
+  	      int*,
+  	      int*,
   	      const Complex*,
-  	      Int*,
-  	      Int*,
-  	      Double*,
+  	      int*,
+  	      int*,
+  	      double*,
   	      Complex*,
   	      Complex*,
-  	      Int*, //30
-  	      Int*,
-  	      Int*, Int*, Int*, Int*, Int*);
+  	      int*, //30
+  	      int*,
+  	      int*, int*, int*, int*, int*);
 
   /* void dmos(const Double*,
 	      Double*,
@@ -893,64 +894,64 @@ extern "C" {
               Int*);
   */
 
-  void dmos2(const Double*,
-  	      Double*,
+  void dmos2(const double*,
+  	      double*,
   	      Complex*,
-  	      Int*,
-  	      Int*,
-  	      const Int*,
-  	      const Int*,
-  	      Int*,
-  	      Int*,
-  	      Double*,
-  	      Double*,
+  	      int*,
+  	      int*,
+  	      const int*,
+  	      const int*,
+  	      int*,
+  	      int*,
+  	      double*,
+  	      double*,
   	      const Complex*,
-  	      Int*,
-  	      Int*,
-  	      Int *,
-  	      Int *,
-  	      const Double*,
-  	      const Double*,
-  	      Int*,
-  	      Int*,
-  	      Int*,
+  	      int*,
+  	      int*,
+  	      int *,
+  	      int *,
+  	      const double*,
+  	      const double*,
+  	      int*,
+  	      int*,
+  	      int*,
   	      const Complex*,
-  	      Int*,
-  	      Int*,
-  	      Int*,
-  	      Int*, Int*, Int*, Int*, Int*);
+  	      int*,
+  	      int*,
+  	      int*,
+  	      int*, int*, int*, int*, int*);
   void sectdmos2(Complex*,
-  	      Int*,
-  	      Int*,
-  	      const Int*,
-  	      const Int*,
-		 Int*,
+  	      int*,
+  	      int*,
+  	      const int*,
+  	      const int*,
+		 int*,
   	      const Complex*,
-  	      Int*,
-  	      Int*,
-  	      Int *,
-		 Int *,
-  	      Int*,
-  	      Int*,
-  	      Int*,
+  	      int*,
+  	      int*,
+  	      int *,
+		 int *,
+  	      int*,
+  	      int*,
+  	      int*,
   	      const Complex*,
-  	      const Int*,
-  	      const Int*,
-  	      const Int*,
-	      const  Int*, 
-	      const Int*, 
-	      Int*, Int*, Int*,
+  	      const int*,
+  	      const int*,
+  	      const int*,
+	      const  int*, 
+	      const int*, 
+	      int*, int*, int*,
 		 //rbeg
-		 const Int*,
-		 const Int*,
-		 const Int*,
-		 const Int*,
+		 const int*,
+		 const int*,
+		 const int*,
+		 const int*,
 		 const Complex*);
 
 	     
 
 }
-void MosaicFT::put(const VisBuffer& vb, Int row, Bool dopsf,
+void MosaicFT::put(const VisBuffer& vb, int row, bool dopsf,
 		   FTMachine::Type type)
 {
 
@@ -980,15 +981,15 @@ void MosaicFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   //cerr << "chanMap " << chanMap << endl;
  
 
-  const Matrix<Float> *imagingweight;
+  const Matrix<float> *imagingweight;
   imagingweight=&(vb.imagingWeight());
 
   if(dopsf) type=FTMachine::PSF;
 
   Cube<Complex> data;
   //Fortran gridder need the flag as ints 
-  Cube<Int> flags;
-  Matrix<Float> elWeight;
+  Cube<int> flags;
+  Matrix<float> elWeight;
   interpolateFrequencyTogrid(vb, *imagingweight,data, flags, elWeight, type);
   
   // This needs to be after the interp to get the interpolated channels
@@ -997,14 +998,14 @@ void MosaicFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   if(convSupport <= 0)
     return;
 
-  Bool iswgtCopy;
-  const Float *wgtStorage;
+  bool iswgtCopy;
+  const float *wgtStorage;
   wgtStorage=elWeight.getStorage(iswgtCopy);
 
 
   
 
-  Bool isCopy;
+  bool isCopy;
   const Complex *datStorage=0;
 
   // cerr << "dopsf " << dopsf << " isWeightCopy " << iswgtCopy << "  " << wgtStorage<< endl;
@@ -1013,7 +1014,7 @@ void MosaicFT::put(const VisBuffer& vb, Int row, Bool dopsf,
     
   
   // If row is -1 then we pass through all rows
-  Int startRow, endRow, nRow;
+  int startRow, endRow, nRow;
   if (row==-1) {
     nRow=vb.nRow();
     startRow=0;
@@ -1028,13 +1029,13 @@ void MosaicFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   // when null, this step takes about 50us per uvw point. This
   // is just barely noticeable for Stokes I continuum and
   // irrelevant for other cases.
-  Matrix<Double> uvw(3, vb.uvw().nelements());
+  Matrix<double> uvw(3, vb.uvw().nelements());
   uvw=0.0;
-  Vector<Double> dphase(vb.uvw().nelements());
+  Vector<double> dphase(vb.uvw().nelements());
   dphase=0.0;
   //NEGATING to correct for an image inversion problem
-  for (Int i=startRow;i<=endRow;i++) {
-    for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+  for (int i=startRow;i<=endRow;i++) {
+    for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
     uvw(2,i)=vb.uvw()(i)(2);
   }
   
@@ -1049,15 +1050,15 @@ void MosaicFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   //Warning 
 
   // Take care of translation of Bools to Integer
-  Int idopsf=0;
+  int idopsf=0;
   if(dopsf) idopsf=1;
   
   
-  Vector<Int> rowFlags(vb.nRow());
+  Vector<int> rowFlags(vb.nRow());
   rowFlags=0;
   rowFlags(vb.flagRow())=true;
   if(!usezero_p) {
-    for (Int rownr=startRow; rownr<=endRow; rownr++) {
+    for (int rownr=startRow; rownr<=endRow; rownr++) {
       if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
     }
   }
@@ -1069,40 +1070,40 @@ void MosaicFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   // Int doWeightGridding=1;
   // if(doneWeightImage_p)
   //  doWeightGridding=-1;
-  Bool del;
+  bool del;
   //    IPosition s(flags.shape());
   const IPosition& fs=flags.shape();
   //cerr << "flags shape " << fs << endl;
-  std::vector<Int>s(fs.begin(), fs.end());
-  Int nvp=s[0];
-  Int nvc=s[1];
-  Int nvisrow=s[2];
-  Int csamp=convSampling;
-  Bool uvwcopy; 
-  const Double *uvwstor=uvw.getStorage(uvwcopy);
-  Bool gridcopy;
-  Bool convcopy;
-  Bool wconvcopy;
+  std::vector<int>s(fs.begin(), fs.end());
+  int nvp=s[0];
+  int nvc=s[1];
+  int nvisrow=s[2];
+  int csamp=convSampling;
+  bool uvwcopy; 
+  const double *uvwstor=uvw.getStorage(uvwcopy);
+  bool gridcopy;
+  bool convcopy;
+  bool wconvcopy;
   const Complex *convstor=convFunc.getStorage(convcopy);
   const Complex *wconvstor=weightConvFunc_p.getStorage(wconvcopy);
-  Int nPolConv=convFunc.shape()[2];
-  Int nChanConv=convFunc.shape()[3];
-  Int nConvFunc=convFunc.shape()(4);
-  Bool weightcopy;
+  int nPolConv=convFunc.shape()[2];
+  int nChanConv=convFunc.shape()[3];
+  int nConvFunc=convFunc.shape()(4);
+  bool weightcopy;
   ////////**************************
-  Cube<Int> loc(2, nvc, nRow);
-  Cube<Int> off(2, nvc, nRow);
+  Cube<int> loc(2, nvc, nRow);
+  Cube<int> off(2, nvc, nRow);
   Matrix<Complex> phasor(nvc, nRow);
-  Bool delphase;
+  bool delphase;
   Complex * phasorstor=phasor.getStorage(delphase);
-  const Double * visfreqstor=interpVisFreq_p.getStorage(del);
-  const Double * scalestor=uvScale.getStorage(del);
-  const Double * offsetstor=uvOffset.getStorage(del);
-  Int * locstor=loc.getStorage(del);
-  Int * offstor=off.getStorage(del);
-  const Double *dpstor=dphase.getStorage(del);
-  Int irow;
-  Int nth=1;
+  const double * visfreqstor=interpVisFreq_p.getStorage(del);
+  const double * scalestor=uvScale.getStorage(del);
+  const double * offsetstor=uvOffset.getStorage(del);
+  int * locstor=loc.getStorage(del);
+  int * offstor=off.getStorage(del);
+  const double *dpstor=dphase.getStorage(del);
+  int irow;
+  int nth=1;
 #ifdef _OPENMP
   if(numthreads_p >0){
     nth=min(numthreads_p, omp_get_max_threads());
@@ -1113,9 +1114,9 @@ void MosaicFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   nth=min(4,nth);
   omp_set_dynamic(0);
 #endif
-  Double cinv=Double(1.0)/C::c;
+  double cinv=double(1.0)/C::c;
  
-  Int dow=0;
+  int dow=0;
 #pragma omp parallel default(none) private(irow) firstprivate(visfreqstor, nvc, scalestor, offsetstor, csamp, phasorstor, uvwstor, locstor, offstor, dpstor, dow, cinv) shared(startRow, endRow) num_threads(nth)  
 {
 #pragma omp for schedule(dynamic,1)
@@ -1127,7 +1128,7 @@ void MosaicFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   }  
 
  }//end pragma parallel
-Int x0, y0, nxsub, nysub, ixsub, iysub, icounter, ix, iy;
+int x0, y0, nxsub, nysub, ixsub, iysub, icounter, ix, iy;
   ixsub=1;
   iysub=1;
   //////***********************DEBUGGING
@@ -1145,29 +1146,29 @@ Int x0, y0, nxsub, nysub, ixsub, iysub, icounter, ix, iy;
   y0=1;
   nxsub=nx;
   nysub=ny;
-  Int rbeg=startRow+1;
-  Int rend=endRow+1;
-  Block<Matrix<Double> > sumwgt(ixsub*iysub);
-  Vector<Double *> swgtptr(ixsub*iysub);
-  Vector<Bool> swgtdel(ixsub*iysub);
+  int rbeg=startRow+1;
+  int rend=endRow+1;
+  Block<Matrix<double> > sumwgt(ixsub*iysub);
+  Vector<double *> swgtptr(ixsub*iysub);
+  Vector<bool> swgtdel(ixsub*iysub);
   for (icounter=0; icounter < ixsub*iysub; ++icounter){
     sumwgt[icounter].resize(sumWeight.shape());
     sumwgt[icounter].set(0.0);
     swgtptr[icounter]=sumwgt[icounter].getStorage(swgtdel(icounter));
   }
-  const Int* pmapstor=polMap.getStorage(del);
-  const Int* cmapstor=chanMap.getStorage(del);
-  Int nc=nchan;
-  Int np=npol;
-  Int nxp=nx;
-  Int nyp=ny;
-  Int csize=convSize;
-  const Int * flagstor=flags.getStorage(del);
-  const Int * rowflagstor=rowFlags.getStorage(del);
-  Int csupp=convSupport;
-  const Int *convrowmapstor=convRowMap_p.getStorage(del);
-  const Int *convchanmapstor=convChanMap_p.getStorage(del);
-  const Int *convpolmapstor=convPolMap_p.getStorage(del);
+  const int* pmapstor=polMap.getStorage(del);
+  const int* cmapstor=chanMap.getStorage(del);
+  int nc=nchan;
+  int np=npol;
+  int nxp=nx;
+  int nyp=ny;
+  int csize=convSize;
+  const int * flagstor=flags.getStorage(del);
+  const int * rowflagstor=rowFlags.getStorage(del);
+  int csupp=convSupport;
+  const int *convrowmapstor=convRowMap_p.getStorage(del);
+  const int *convchanmapstor=convChanMap_p.getStorage(del);
+  const int *convpolmapstor=convPolMap_p.getStorage(del);
   ////////***************************
 
 
@@ -1326,13 +1327,13 @@ Int x0, y0, nxsub, nysub, ixsub, iysub, icounter, ix, iy;
 }
 
 
-void MosaicFT::get(VisBuffer& vb, Int row)
+void MosaicFT::get(VisBuffer& vb, int row)
 {
   
 
   
   // If row is -1 then we pass through all rows
-  Int startRow, endRow, nRow;
+  int startRow, endRow, nRow;
   if (row==-1) {
     nRow=vb.nRow();
     startRow=0;
@@ -1350,13 +1351,13 @@ void MosaicFT::get(VisBuffer& vb, Int row)
 
 
   // Get the uvws in a form that Fortran can use
-  Matrix<Double> uvw(3, vb.uvw().nelements());
+  Matrix<double> uvw(3, vb.uvw().nelements());
   uvw=0.0;
-  Vector<Double> dphase(vb.uvw().nelements());
+  Vector<double> dphase(vb.uvw().nelements());
   dphase=0.0;
   //NEGATING to correct for an image inversion problem
-  for (Int i=startRow;i<=endRow;i++) {
-    for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+  for (int i=startRow;i<=endRow;i++) {
+    for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
     uvw(2,i)=vb.uvw()(i)(2);
   }
   
@@ -1384,7 +1385,7 @@ void MosaicFT::get(VisBuffer& vb, Int row)
     return;
 
   Cube<Complex> data;
-  Cube<Int> flags;
+  Cube<int> flags;
   getInterpolateArrays(vb, data, flags);
   //Need to get interpolated freqs
   findConvFunction(*image, vb);
@@ -1392,57 +1393,57 @@ void MosaicFT::get(VisBuffer& vb, Int row)
   if(convSupport <= 0)
     return;
   Complex *datStorage;
-  Bool isCopy;
+  bool isCopy;
   datStorage=data.getStorage(isCopy);
 
 
-  Vector<Int> rowFlags(vb.nRow());
+  Vector<int> rowFlags(vb.nRow());
   rowFlags=0;
   rowFlags(vb.flagRow())=true;
   if(!usezero_p) {
-    for (Int rownr=startRow; rownr<=endRow; rownr++) {
+    for (int rownr=startRow; rownr<=endRow; rownr++) {
       if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
     }
   }
-  Int nvp=data.shape()[0];
-  Int nvc=data.shape()[1];
-  Int nvisrow=data.shape()[2];
-  Int csamp=convSampling;
-  Int csize=convSize;
-  Int csupp=convSupport;
-  Int nc=nchan;
-  Int np=npol;
-  Int nxp=nx;
-  Int nyp=ny;
-  Bool uvwcopy; 
-  const Double *uvwstor=uvw.getStorage(uvwcopy);
-  Int nPolConv=convFunc.shape()[2];
-  Int nChanConv=convFunc.shape()[3];
-  Int nConvFunc=convFunc.shape()(4);
+  int nvp=data.shape()[0];
+  int nvc=data.shape()[1];
+  int nvisrow=data.shape()[2];
+  int csamp=convSampling;
+  int csize=convSize;
+  int csupp=convSupport;
+  int nc=nchan;
+  int np=npol;
+  int nxp=nx;
+  int nyp=ny;
+  bool uvwcopy; 
+  const double *uvwstor=uvw.getStorage(uvwcopy);
+  int nPolConv=convFunc.shape()[2];
+  int nChanConv=convFunc.shape()[3];
+  int nConvFunc=convFunc.shape()(4);
   ////////**************************
-  Cube<Int> loc(2, nvc, nRow);
-  Cube<Int> off(2, nvc, nRow);
+  Cube<int> loc(2, nvc, nRow);
+  Cube<int> off(2, nvc, nRow);
   Matrix<Complex> phasor(nvc, nRow);
-  Bool delphase;
-  Bool del;
-  const Int* pmapstor=polMap.getStorage(del);
-  const Int* cmapstor=chanMap.getStorage(del);
+  bool delphase;
+  bool del;
+  const int* pmapstor=polMap.getStorage(del);
+  const int* cmapstor=chanMap.getStorage(del);
   Complex * phasorstor=phasor.getStorage(delphase);
-  const Double * visfreqstor=interpVisFreq_p.getStorage(del);
-  const Double * scalestor=uvScale.getStorage(del);
-  const Double * offsetstor=uvOffset.getStorage(del);
-  const Int * flagstor=flags.getStorage(del);
-  const Int * rowflagstor=rowFlags.getStorage(del);
-  Int * locstor=loc.getStorage(del);
-  Int * offstor=off.getStorage(del);
-  const Double *dpstor=dphase.getStorage(del);
-  const Int *convrowmapstor=convRowMap_p.getStorage(del);
-  const Int *convchanmapstor=convChanMap_p.getStorage(del);
-  const Int *convpolmapstor=convPolMap_p.getStorage(del);
+  const double * visfreqstor=interpVisFreq_p.getStorage(del);
+  const double * scalestor=uvScale.getStorage(del);
+  const double * offsetstor=uvOffset.getStorage(del);
+  const int * flagstor=flags.getStorage(del);
+  const int * rowflagstor=rowFlags.getStorage(del);
+  int * locstor=loc.getStorage(del);
+  int * offstor=off.getStorage(del);
+  const double *dpstor=dphase.getStorage(del);
+  const int *convrowmapstor=convRowMap_p.getStorage(del);
+  const int *convchanmapstor=convChanMap_p.getStorage(del);
+  const int *convpolmapstor=convPolMap_p.getStorage(del);
   ////////***************************
 
-  Int irow;
-  Int nth=1;
+  int irow;
+  int nth=1;
  #ifdef _OPENMP
   if(numthreads_p >0){
     nth=min(numthreads_p, omp_get_max_threads());
@@ -1453,8 +1454,8 @@ void MosaicFT::get(VisBuffer& vb, Int row)
   nth=min(4,nth);
   omp_set_dynamic(0);
 #endif
-   Int dow=0;
-   Double cinv=Double(1.0)/C::c;
+   int dow=0;
+   double cinv=double(1.0)/C::c;
 #pragma omp parallel default(none) private(irow) firstprivate(visfreqstor, nvc, scalestor, offsetstor, csamp, phasorstor, uvwstor, locstor, offstor, dpstor, dow, cinv) shared(startRow, endRow) num_threads(nth)  
 {
 #pragma omp for schedule(dynamic,1)
@@ -1468,22 +1469,22 @@ void MosaicFT::get(VisBuffer& vb, Int row)
   }  
 
  }//end pragma parallel
- Int rbeg=startRow+1;
- Int rend=endRow+1;
- Int npart=1;
+ int rbeg=startRow+1;
+ int rend=endRow+1;
+ int npart=1;
  if (nth >3){
    npart=4;
  }
  else if(nth >1){
    npart=2; 
  }
- Bool gridcopy;
+ bool gridcopy;
  const Complex *gridstor=griddedData.getStorage(gridcopy);
- Bool convcopy;
+ bool convcopy;
  ////Degridding needs the conjugate ...doing it here
  Array<Complex> conjConvFunc=conj(convFunc);
  const Complex *convstor=conjConvFunc.getStorage(convcopy);
-  Int ix=0;
+  int ix=0;
 #pragma omp parallel default(none) private(ix, rbeg, rend) firstprivate(uvwstor, datStorage, flagstor, rowflagstor, convstor, pmapstor, cmapstor, gridstor, nxp, nyp, np, nc, csamp, csize, csupp, nvp, nvc, nvisrow, phasorstor, locstor, offstor, nPolConv, nChanConv, nConvFunc, convrowmapstor, convpolmapstor, convchanmapstor, npart)  num_threads(npart)
   {
     #pragma omp for schedule(dynamic,1) 
@@ -1669,8 +1670,8 @@ void MosaicFT::get(VisBuffer& vb, Int row)
 
 // Finalize the FFT to the Sky. Here we actually do the FFT and
 // return the resulting image
-ImageInterface<Complex>& MosaicFT::getImage(Matrix<Float>& weights,
-					    Bool normalize) 
+ImageInterface<Complex>& MosaicFT::getImage(Matrix<float>& weights,
+					    bool normalize) 
 {
   //AlwaysAssert(lattice, AipsError);
   AlwaysAssert(image, AipsError);
@@ -1724,15 +1725,15 @@ ImageInterface<Complex>& MosaicFT::getImage(Matrix<Float>& weights,
       LatticeFFT::cfft2d(*lattice,false);
     }
     {////Do the grid correction
-      Int inx = lattice->shape()(0);
+      int inx = lattice->shape()(0);
       //Int iny = lattice->shape()(1);
       Vector<Complex> correction(inx);
       correction=Complex(1.0, 0.0);
 
       // Int npixCorr= max(nx,ny);
-      Vector<Float> sincConvX(nx);
-      for (Int ix=0;ix<nx;ix++) {
-	Float x=M_PI*Float(ix-nx/2)/(Float(nx)*Float(convSampling));
+      Vector<float> sincConvX(nx);
+      for (int ix=0;ix<nx;ix++) {
+	float x=M_PI*float(ix-nx/2)/(float(nx)*float(convSampling));
 	if(ix==nx/2) {
 	  sincConvX(ix)=1.0;
 	}
@@ -1740,9 +1741,9 @@ ImageInterface<Complex>& MosaicFT::getImage(Matrix<Float>& weights,
 	  sincConvX(ix)=sin(x)/x;
 	}
       }
-      Vector<Float> sincConvY(ny);
-      for (Int ix=0;ix<ny;ix++) {
-	Float x=M_PI*Float(ix-ny/2)/(Float(ny)*Float(convSampling));
+      Vector<float> sincConvY(ny);
+      for (int ix=0;ix<ny;ix++) {
+	float x=M_PI*float(ix-ny/2)/(float(ny)*float(convSampling));
 	if(ix==ny/2) {
 	  sincConvY(ix)=1.0;
 	}
@@ -1758,12 +1759,12 @@ ImageInterface<Complex>& MosaicFT::getImage(Matrix<Float>& weights,
       LatticeStepper lsx(lattice->shape(), cursorShape, axisPath);
       LatticeIterator<Complex> lix(*lattice, lsx);
       for(lix.reset(); !lix.atEnd() ;lix++) {
-	Int pol=lix.position()(2);
-	Int chan=lix.position()(3);
+	int pol=lix.position()(2);
+	int chan=lix.position()(3);
 	if(weights(pol, chan)!=0.0) {
-	  Int iy=lix.position()(1);
+	  int iy=lix.position()(1);
 	  //gridder->correctX1D(correction,iy);
-	  for (Int ix=0;ix<nx;ix++) {
+	  for (int ix=0;ix<nx;ix++) {
 	    correction(ix)=1.0/(sincConvX(ix)*sincConvY(iy));
 	  }
 	  lix.rwVectorCursor()*=correction;
@@ -1800,8 +1801,8 @@ ImageInterface<Complex>& MosaicFT::getImage(Matrix<Float>& weights,
 }
 
 // Get weight image
-void MosaicFT::getWeightImage(ImageInterface<Float>& weightImage,
-			      Matrix<Float>& weights) 
+void MosaicFT::getWeightImage(ImageInterface<float>& weightImage,
+			      Matrix<float>& weights) 
 {
   
   logIO() << LogOrigin("MosaicFT", "getWeightImage") << LogIO::NORMAL;
@@ -1820,7 +1821,7 @@ void MosaicFT::getWeightImage(ImageInterface<Float>& weightImage,
 
 }
 
-void MosaicFT::getFluxImage(ImageInterface<Float>& fluxImage) {
+void MosaicFT::getFluxImage(ImageInterface<float>& fluxImage) {
 
   if (stokes_p=="QU" || stokes_p=="IV"){
     pbConvFunc_p->sliceFluxScale(2);
@@ -1843,8 +1844,8 @@ void MosaicFT::getFluxImage(ImageInterface<Float>& fluxImage) {
     IPosition axisPath(4, 0, 1, 2, 3);
     LatticeStepper lsout(outShape, cursorShape, axisPath);
     LatticeStepper lsin(inShape, cursorShape, axisPath);
-    LatticeIterator<Float> liout(fluxImage, lsout);
-    RO_LatticeIterator<Float> liin(pbConvFunc_p->getFluxScaleImage(), lsin);
+    LatticeIterator<float> liout(fluxImage, lsout);
+    RO_LatticeIterator<float> liin(pbConvFunc_p->getFluxScaleImage(), lsin);
     liin.reset();
     for(liout.reset();!liout.atEnd();liout++) {
       if(inShape(2)==1)
@@ -1861,17 +1862,17 @@ void MosaicFT::getFluxImage(ImageInterface<Float>& fluxImage) {
   }
 }
 
-std::shared_ptr<TempImage<Float> >& MosaicFT::getConvWeightImage(){
+std::shared_ptr<TempImage<float> >& MosaicFT::getConvWeightImage(){
   if(!doneWeightImage_p)
     finalizeToSky();
   return skyCoverage_p;
 }
 
-Bool MosaicFT::toRecord(String&  error,
-			RecordInterface& outRec, Bool withImage, const String diskimage)
+bool MosaicFT::toRecord(String&  error,
+			RecordInterface& outRec, bool withImage, const String diskimage)
 {  
   // Save the current MosaicFT object to an output state record
-  Bool retval = true;
+  bool retval = true;
   if(!FTMachine::toRecord(error, outRec, withImage, diskimage))
     return false;
   
@@ -1880,11 +1881,11 @@ Bool MosaicFT::toRecord(String&  error,
   }
   outRec.define("uvscale", uvScale);
   outRec.define("uvoffset", uvOffset);
-  outRec.define("cachesize", Int64(cachesize));
+  outRec.define("cachesize", std::int64_t(cachesize));
   outRec.define("tilesize", tilesize);
   outRec.define("maxabsdata", maxAbsData);
-  Vector<Int> center_loc(4), offset_loc(4);
-  for (Int k=0; k<4 ; k++){
+  Vector<int> center_loc(4), offset_loc(4);
+  for (int k=0; k<4 ; k++){
     center_loc(k)=centerLoc(k);
     offset_loc(k)=offsetLoc(k);
   }
@@ -1911,10 +1912,10 @@ Bool MosaicFT::toRecord(String&  error,
   return retval;
 }
 
-Bool MosaicFT::fromRecord(String& error,
+bool MosaicFT::fromRecord(String& error,
 			  const RecordInterface& inRec)
 {
-  Bool retval = true;
+  bool retval = true;
   pointingToImage=0;
   doneWeightImage_p=false;
   convWeightImage_p=nullptr;
@@ -1938,10 +1939,10 @@ Bool MosaicFT::fromRecord(String& error,
   cachesize=inRec.asInt64("cachesize");
   inRec.get("tilesize", tilesize);
   inRec.get("maxabsdata", maxAbsData);
-  Vector<Int> center_loc(4), offset_loc(4);
+  Vector<int> center_loc(4), offset_loc(4);
   inRec.get("centerloc", center_loc);
   inRec.get("offsetloc", offset_loc);
-  uInt ndim4 = 4;
+  unsigned int ndim4 = 4;
   centerLoc=IPosition(ndim4, center_loc(0), center_loc(1), center_loc(2), 
 		      center_loc(3));
   offsetLoc=IPosition(ndim4, offset_loc(0), offset_loc(1), offset_loc(2), 
@@ -1988,7 +1989,7 @@ void MosaicFT::ok() {
 void MosaicFT::makeImage(FTMachine::Type type, 
 			 VisSet& vs,
 			 ImageInterface<Complex>& theImage,
-			 Matrix<Float>& weight) {
+			 Matrix<float>& weight) {
   
   
   logIO() << LogOrigin("MosaicFT", "makeImage") << LogIO::NORMAL;
@@ -2051,12 +2052,12 @@ void MosaicFT::makeImage(FTMachine::Type type,
   getImage(weight, true);
 }
 
-Bool MosaicFT::getXYPos(const VisBuffer& vb, Int row) {
+bool MosaicFT::getXYPos(const VisBuffer& vb, int row) {
   
   
   const MSPointingColumns& act_mspc=vb.msColumns().pointing();
-  Int pointIndex=getIndex(act_mspc, vb.time()(row), vb.timeInterval()(row));
-  if((pointIndex<0)||pointIndex>=Int(act_mspc.time().nrow())) {
+  int pointIndex=getIndex(act_mspc, vb.time()(row), vb.timeInterval()(row));
+  if((pointIndex<0)||pointIndex>=int(act_mspc.time().nrow())) {
     //    ostringstream o;
     //    o << "Failed to find pointing information for time " <<
     //      MVTime(vb.time()(row)/86400.0);
@@ -2094,7 +2095,7 @@ Bool MosaicFT::getXYPos(const VisBuffer& vb, Int row) {
   
   worldPosMeas=(*pointingToImage)(worldPosMeas);
  
-  Bool result=directionCoord.toPixel(xyPos, worldPosMeas);
+  bool result=directionCoord.toPixel(xyPos, worldPosMeas);
   if(!result) {
     logIO_p << "Failed to find pixel location for " 
 	    << worldPosMeas.getAngle().getValue() << LogIO::EXCEPTION;
@@ -2111,17 +2112,17 @@ Bool MosaicFT::getXYPos(const VisBuffer& vb, Int row) {
 // history of previous matches. It is deterministic but not obvious.
 // One could cure this by searching but it would be considerably
 // costlier.
-Int MosaicFT::getIndex(const MSPointingColumns& mspc, const Double& time,
-		       const Double& /*interval*/) {
-  Int start=lastIndex_p;
+int MosaicFT::getIndex(const MSPointingColumns& mspc, const double& time,
+		       const double& /*interval*/) {
+  int start=lastIndex_p;
   // Search forwards
-  Int nrows=mspc.time().nrow();
+  int nrows=mspc.time().nrow();
   if(nrows<1) {
     //    logIO_p << "No rows in POINTING table - cannot proceed" << LogIO::EXCEPTION;
     return -1;
   }
-  for (Int i=start;i<nrows;i++) {
-    Double midpoint = mspc.time()(i); // time in POINTING table is midpoint
+  for (int i=start;i<nrows;i++) {
+    double midpoint = mspc.time()(i); // time in POINTING table is midpoint
     // If the interval in the pointing table is negative, use the last
     // entry. Note that this may be invalid (-1) but in that case 
     // the calling routine will generate an error
@@ -2139,8 +2140,8 @@ Int MosaicFT::getIndex(const MSPointingColumns& mspc, const Double& time,
     }
   }
   // Search backwards
-  for (Int i=start;i>=0;i--) {
-    Double midpoint = mspc.time()(i); // time in POINTING table is midpoint
+  for (int i=start;i>=0;i--) {
+    double midpoint = mspc.time()(i); // time in POINTING table is midpoint
     if(mspc.interval()(i)<0.0) {
       return lastIndex_p;
     }
@@ -2171,11 +2172,11 @@ void MosaicFT::addBeamCoverage(ImageInterface<Complex>& pbImage){
   // trc(2)=0;
   //  trc(3)=0;
   WCBox *wbox= new WCBox(LCBox(pbImage.shape()), cs);
-  SubImage<Float> toAddTo(*skyCoverage_p, ImageRegion(wbox), true);
-  TempImage<Float> beamStokes(pbImage.shape(), cs);
+  SubImage<float> toAddTo(*skyCoverage_p, ImageRegion(wbox), true);
+  TempImage<float> beamStokes(pbImage.shape(), cs);
   StokesImageUtil::To(beamStokes, pbImage);
   //  toAddTo.copyData((LatticeExpr<Float>)(toAddTo + beamStokes ));
-  skyCoverage_p->copyData((LatticeExpr<Float>)(*skyCoverage_p + beamStokes ));
+  skyCoverage_p->copyData((LatticeExpr<float>)(*skyCoverage_p + beamStokes ));
 
 
 }

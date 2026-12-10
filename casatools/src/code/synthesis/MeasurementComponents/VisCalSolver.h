@@ -101,8 +101,8 @@ public:
   ~VisCalSolver();
 
   // Do the solve
-  casacore::Bool solve(VisEquation& viseq, SolvableVisCal& svc, VisBuffer& svb);
-  casacore::Bool solve(VisEquation& viseq, SolvableVisCal& svc, VisBuffGroupAcc& vbga);
+  bool solve(VisEquation& viseq, SolvableVisCal& svc, VisBuffer& svb);
+  bool solve(VisEquation& viseq, SolvableVisCal& svc, VisBuffGroupAcc& vbga);
 
 protected:
 
@@ -115,38 +115,38 @@ protected:
   // Accessors to current svb's (differentiated) Residuals
   inline casacore::Cube<casacore::Complex>&    R()    { return R_; };
   inline casacore::Array<casacore::Complex>&   dR()   { return dR_; };
-  inline casacore::Matrix<casacore::Bool>&     Rflg() { return Rflg_; };
+  inline casacore::Matrix<bool>&     Rflg() { return Rflg_; };
 
   inline casacore::Array<casacore::Complex>&   dSrc()   { return dSrc_; };
 
   // Access to maxIter_
-  inline casacore::Int&    maxIter() { return maxIter_; };
+  inline int&    maxIter() { return maxIter_; };
 
   // Access to chi2
-  inline casacore::Double& chiSq()     { return chiSq_; };
-  inline casacore::Vector<casacore::Double>& chiSqV()     { return chiSqV_; };
-  inline casacore::Double& lastChiSq() { return lastChiSq_; };
-  inline casacore::Double& dChiSq()    { return dChiSq_; };
-  inline casacore::Double& sumWt()     { return sumWt_; };
-  inline casacore::Int&    nWt()       { return nWt_; };
+  inline double& chiSq()     { return chiSq_; };
+  inline casacore::Vector<double>& chiSqV()     { return chiSqV_; };
+  inline double& lastChiSq() { return lastChiSq_; };
+  inline double& dChiSq()    { return dChiSq_; };
+  inline double& sumWt()     { return sumWt_; };
+  inline int&    nWt()       { return nWt_; };
 
   // Access to parameters, & grad,hess,dp
-  inline casacore::Int&              nTotalPar() { return nTotalPar_; };
-  inline casacore::Int&              nCalPar()   { return nCalPar_; };
-  inline casacore::Int&              nSrcPar()   { return nSrcPar_; };
+  inline int&              nTotalPar() { return nTotalPar_; };
+  inline int&              nCalPar()   { return nCalPar_; };
+  inline int&              nSrcPar()   { return nSrcPar_; };
   inline casacore::Vector<casacore::Complex>&  par()       { return par_; };
-  inline casacore::Vector<casacore::Bool>&     parOK()     { return parOK_; };
-  inline casacore::Vector<casacore::Float>&    parErr()    { return parErr_; };
+  inline casacore::Vector<bool>&     parOK()     { return parOK_; };
+  inline casacore::Vector<float>&    parErr()    { return parErr_; };
   inline casacore::Vector<casacore::Complex>&  srcPar()    { return srcPar_; };
   inline casacore::Vector<casacore::DComplex>& grad()      { return grad_; };
-  inline casacore::Vector<casacore::Double>&   hess()      { return hess_; };
+  inline casacore::Vector<double>&   hess()      { return hess_; };
   inline casacore::Vector<casacore::Complex>&  dpar()      { return dpar_; };
   inline casacore::Vector<casacore::Complex>&  dCalPar()   { return dsrcpar_; };
   inline casacore::Vector<casacore::Complex>&  dSrcPar()   { return dcalpar_; };
   inline casacore::Vector<casacore::Complex>&  lastCalPar()   { return lastCalPar_; };
   inline casacore::Vector<casacore::Complex>&  lastSrcPar()   { return lastSrcPar_; };
 
-  inline casacore::Double&           lambda()    { return lambda_; };
+  inline double&           lambda()    { return lambda_; };
 
   // Initialize solving data
   void initSolve();
@@ -164,7 +164,7 @@ protected:
   void chiSquare2();
 
   // Check for convergence
-  casacore::Bool converged();
+  bool converged();
 
   // Internal solving methods
   void accGradHess();
@@ -180,12 +180,12 @@ protected:
   // Get and print par errors
   void getErrors();
 
-  void printPar(const casacore::Int& iter);
+  void printPar(const int& iter);
 
 private:
   
   // Diagnostic print level
-  inline casacore::Int& prtlev() { return prtlev_; };
+  inline int& prtlev() { return prtlev_; };
 
   // VisBuffer (from outside)
   VisBuffer* svb_;
@@ -198,35 +198,35 @@ private:
   SolvableVisCal* svc_;
 
   // Total Number of parameters
-  casacore::Int nTotalPar_;
-  casacore::Int nCalPar_;
-  casacore::Int nSrcPar_;
+  int nTotalPar_;
+  int nCalPar_;
+  int nSrcPar_;
 
   // Residual/Differentiation caches
   casacore::Cube<casacore::Complex>  R_;
   casacore::Array<casacore::Complex> dR_;
-  casacore::Matrix<casacore::Bool>    Rflg_;
+  casacore::Matrix<bool>    Rflg_;
 
   // Derivative wrt Q and U
   casacore::Array<casacore::Complex> dSrc_;
 
   // Maximum number of solve iterations to attempt
-  casacore::Int maxIter_;
+  int maxIter_;
 
   // Chi2, sum wts
-  casacore::Double chiSq_;
-  casacore::Vector<casacore::Double> chiSqV_;
-  casacore::Double lastChiSq_;
-  casacore::Double dChiSq_;
-  casacore::Double sumWt_;
-  casacore::Int    nWt_;
-  casacore::Int    cvrgcount_;
+  double chiSq_;
+  casacore::Vector<double> chiSqV_;
+  double lastChiSq_;
+  double dChiSq_;
+  double sumWt_;
+  int    nWt_;
+  int    cvrgcount_;
 
   // Parameter storage
   // (these are casacore::Complex to match the VisCal solvePar)
   casacore::Vector<casacore::Complex> par_;
-  casacore::Vector<casacore::Bool>    parOK_;
-  casacore::Vector<casacore::Float>   parErr_;
+  casacore::Vector<bool>    parOK_;
+  casacore::Vector<float>   parErr_;
   casacore::Vector<casacore::Complex> srcPar_;  
   casacore::Vector<casacore::Complex> lastCalPar_,lastSrcPar_;
 
@@ -237,16 +237,16 @@ private:
   // Gradient, Hessian
   //  (these are casacore::Double for precision in accumulation
   casacore::Vector<casacore::DComplex> grad_;
-  casacore::Vector<casacore::Double> hess_;
+  casacore::Vector<double> hess_;
 
   // LM factor
-  casacore::Double lambda_;
+  double lambda_;
 
   // Step optimization toggle
-  casacore::Bool optstep_;
+  bool optstep_;
 
   // Diagnostic print level
-  casacore::Int prtlev_;
+  int prtlev_;
 
 };
 

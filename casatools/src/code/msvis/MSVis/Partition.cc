@@ -157,7 +157,7 @@ Partition::~Partition()
 	SubMS::parseColumnNames("None");
 }
 
-Bool Partition::selectSpw(const String& spwstr)
+bool Partition::selectSpw(const String& spwstr)
 {
 	LogIO os(LogOrigin("Partition", "selectSpw()"));
 
@@ -177,7 +177,7 @@ Bool Partition::selectSpw(const String& spwstr)
 	mssel.setSpwExpr(myspwstr);
 
 	// Each row should have spw, start, stop, step
-	Matrix<Int> chansel = mssel.getChanList(&ms_p, 1);
+	Matrix<int> chansel = mssel.getChanList(&ms_p, 1);
 
 	if(chansel.nrow() > 0){         // Use myspwstr if it selected anything...
 		spw_p   = chansel.column(0);
@@ -191,23 +191,23 @@ Bool Partition::selectSpw(const String& spwstr)
 
 	// Check for and filter out selected spws that aren't included in
 	// DATA_DESCRIPTION.  (See CAS-1673 for an example.)
-	std::set<Int> badSelSpwSlots(SubMS::findBadSpws(ms_p, spw_p));
-	uInt nbadSelSpwSlots = badSelSpwSlots.size();
+	std::set<int> badSelSpwSlots(SubMS::findBadSpws(ms_p, spw_p));
+	unsigned int nbadSelSpwSlots = badSelSpwSlots.size();
 	if(nbadSelSpwSlots > 0){
 		os << LogIO::WARN << "Selected input spw(s)\n";
-		for(std::set<Int>::iterator bbit = badSelSpwSlots.begin();
+		for(std::set<int>::iterator bbit = badSelSpwSlots.begin();
 				bbit != badSelSpwSlots.end(); ++bbit)
 			os << spw_p[*bbit] << " ";
 		os << "\nwere not found in DATA_DESCRIPTION and are being excluded."
 				<< LogIO::POST;
 
-		uInt nSelSpw = spw_p.nelements();
-		uInt ngoodSelSpwSlots = nSelSpw - nbadSelSpwSlots;
-		Vector<Int> spwc(ngoodSelSpwSlots);
-		std::set<Int>::iterator bsend = badSelSpwSlots.end();
+		unsigned int nSelSpw = spw_p.nelements();
+		unsigned int ngoodSelSpwSlots = nSelSpw - nbadSelSpwSlots;
+		Vector<int> spwc(ngoodSelSpwSlots);
+		std::set<int>::iterator bsend = badSelSpwSlots.end();
 
-		uInt j = 0;
-		for(uInt k = 0; k < nSelSpw; ++k){
+		unsigned int j = 0;
+		for(unsigned int k = 0; k < nSelSpw; ++k){
 			if(badSelSpwSlots.find(k) == bsend){
 				spwc[j] = spw_p[k];
 				++j;
@@ -219,14 +219,14 @@ Bool Partition::selectSpw(const String& spwstr)
 	return true;
 }
 
-Bool Partition::setmsselect(const String& spw, const String& field,
+bool Partition::setmsselect(const String& spw, const String& field,
 		const String& baseline, const String& scan,
 		const String& uvrange, const String& taql,
 		const String& subarray, const String& intent,
 		const String& obs)
 {
 	LogIO os(LogOrigin("Partition", "setmsselect()"));
-	Bool  ok;
+	bool  ok;
 
 	String myspwstr(spw == "" ? "*" : spw);
 	Record selrec = ms_p.msseltoindex(myspwstr, field);
@@ -245,7 +245,7 @@ Bool Partition::setmsselect(const String& spw, const String& field,
 	}
 
 	if(baseline != ""){
-		Vector<Int> antid(0);
+		Vector<int> antid(0);
 		Vector<String> antstr(1,baseline);
 		selectAntenna(antid, antstr);
 	}
@@ -261,13 +261,13 @@ Bool Partition::setmsselect(const String& spw, const String& field,
 	return ok;
 }
 
-Bool Partition::selectSource(const Vector<Int>& fieldid)
+bool Partition::selectSource(const Vector<int>& fieldid)
 {
 	LogIO os(LogOrigin("Partition", "selectSource()"));
-	Bool cando = true;
+	bool cando = true;
 
 	if(fieldid.nelements() < 1){
-		fieldid_p = Vector<Int>(1, -1);
+		fieldid_p = Vector<int>(1, -1);
 	}
 	else if(fieldid.nelements() > ms_p.field().nrow()){
 		os << LogIO::SEVERE
@@ -275,7 +275,7 @@ Bool Partition::selectSource(const Vector<Int>& fieldid)
 				<< LogIO::POST;
 		cando = false;
 	}
-	else if(max(fieldid) >= static_cast<Int>(ms_p.field().nrow())){
+	else if(max(fieldid) >= static_cast<int>(ms_p.field().nrow())){
 		// Arriving here is very unlikely since if fieldid came from MSSelection
 		// bad fields were presumably already quietly dropped.
 		os << LogIO::SEVERE
@@ -302,19 +302,19 @@ void Partition::selectArray(const String& subarray)
 	// else arrayId_p will get set in makeSelection().
 }
 
-void Partition::selectTime(Double timeBin, String timerng)
+void Partition::selectTime(double timeBin, String timerng)
 {  
 	timeBin_p   = timeBin;
 	timeRange_p = timerng;
 }
 
 
-Bool Partition::makePartition(String& msname, String& colname,
-		const Vector<Int>& tileShape, const String& combine)
+bool Partition::makePartition(String& msname, String& colname,
+		const Vector<int>& tileShape, const String& combine)
 {
 	LogIO os(LogOrigin("Partition", "makePartition()"));
 	try{
-		if((spw_p.nelements()>0) && (max(spw_p) >= Int(ms_p.spectralWindow().nrow()))){
+		if((spw_p.nelements()>0) && (max(spw_p) >= int(ms_p.spectralWindow().nrow()))){
 			os << LogIO::SEVERE
 					<< "SpectralWindow selection contains elements that do not exist in "
 					<< "this MS"
@@ -378,11 +378,11 @@ Bool Partition::makePartition(String& msname, String& colname,
 			String dataManType = cdesc.dataManagerType();
 			String dataManGroup = cdesc.dataManagerGroup();
 
-			Bool tiled = (casacore::StringContains(dataManType, "Tiled"));
+			bool tiled = (casacore::StringContains(dataManType, "Tiled"));
 
 			if (tiled) {
 				ROTiledStManAccessor tsm(mssel_p, dataManGroup);
-				uInt nHyper = tsm.nhypercubes();
+				unsigned int nHyper = tsm.nhypercubes();
 
 				// Test clause
 				if(1){
@@ -397,11 +397,11 @@ Bool Partition::makePartition(String& msname, String& colname,
 
 
 				// Find smallest tile shape
-				Int highestProduct=-INT_MAX;
-				Int highestId=0;
-				for (uInt id=0; id < nHyper; id++) {
+				int highestProduct=-INT_MAX;
+				int highestId=0;
+				for (unsigned int id=0; id < nHyper; id++) {
 					IPosition tshp(tsm.getTileShape(id));
-					Int product = tshp.product();
+					int product = tshp.product();
 
 					os << LogIO::DEBUG2
 							<< "\thypercube " << id << ":\n"
@@ -417,7 +417,7 @@ Bool Partition::makePartition(String& msname, String& colname,
 						highestId = id;
 					}
 				}
-				Vector<Int> dataTileShape = tsm.getTileShape(highestId).asVector();
+				Vector<int> dataTileShape = tsm.getTileShape(highestId).asVector();
 
 				outpointer = setupMS(msname, mssel_p, maxnchan_p, maxncorr_p,
 						colNamesTok, dataTileShape);
@@ -463,18 +463,18 @@ Bool Partition::makePartition(String& msname, String& colname,
 }
 
 MeasurementSet* Partition::makeScratchPartition(const String& colname,
-		const Bool forceInMemory)
+		const bool forceInMemory)
 {
 	return makeScratchPartition(SubMS::parseColumnNames(colname, ms_p),
 			forceInMemory);
 }
 
 MeasurementSet* Partition::makeScratchPartition(const Vector<MS::PredefinedColumns>& whichDataCols,
-		const Bool forceInMemory)
+		const bool forceInMemory)
 {
 	LogIO os(LogOrigin("Partition", "makeScratchPartition()"));
 
-	if(max(fieldid_p) >= Int(ms_p.field().nrow())){
+	if(max(fieldid_p) >= int(ms_p.field().nrow())){
 		os << LogIO::SEVERE
 				<< "Field selection contains elements that do not exist in "
 				<< "this MS"
@@ -482,7 +482,7 @@ MeasurementSet* Partition::makeScratchPartition(const Vector<MS::PredefinedColum
 		ms_p=MeasurementSet();
 		return 0;
 	}
-	if(max(spw_p) >= Int(ms_p.spectralWindow().nrow())){
+	if(max(spw_p) >= int(ms_p.spectralWindow().nrow())){
 		os << LogIO::SEVERE
 				<< "SpectralWindow selection contains elements that do not exist in "
 				<< "this MS"
@@ -500,8 +500,8 @@ MeasurementSet* Partition::makeScratchPartition(const Vector<MS::PredefinedColum
 		return 0;
 	}
 	mscIn_p=new MSColumns(mssel_p);
-	Double sizeInMB= 1.5 * n_bytes() / (1024.0 * 1024.0);
-	String msname=AppInfo::workFileName(uInt(sizeInMB), "TempPartition");
+	double sizeInMB= 1.5 * n_bytes() / (1024.0 * 1024.0);
+	String msname=AppInfo::workFileName(static_cast<unsigned int>(sizeInMB), "TempPartition");
 
 	MeasurementSet* outpointer = setupMS(msname, mssel_p, maxnchan_p, maxncorr_p,
 			mscIn_p->observation().telescopeName()(0),
@@ -509,7 +509,7 @@ MeasurementSet* Partition::makeScratchPartition(const Vector<MS::PredefinedColum
 
 	outpointer->markForDelete();
 	//Hmmmmmm....memory......
-	if(sizeInMB <  (Double)(HostInfo::memoryTotal())/(2048.0)
+	if(sizeInMB <  (double)(HostInfo::memoryTotal())/(2048.0)
 			|| forceInMemory){
 		MeasurementSet* a = outpointer;
 		outpointer= new MeasurementSet(a->copyToMemoryTable("TmpMemoryMS"));
@@ -530,10 +530,10 @@ MeasurementSet* Partition::makeScratchPartition(const Vector<MS::PredefinedColum
 	return outpointer;
 }
 
-Bool Partition::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
+bool Partition::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 {
 	LogIO os(LogOrigin("Partition", "fillAllTables()"));
-	Bool success = true;
+	bool success = true;
 
 	// Copy the subtables before doing anything with the main table.  Otherwise
 	// MSColumns won't work.
@@ -561,7 +561,7 @@ Bool Partition::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	return success;
 }
 
-Bool Partition::makeSelection()
+bool Partition::makeSelection()
 {
 	LogIO os(LogOrigin("Partition", "makeSelection()"));
 
@@ -570,7 +570,7 @@ Bool Partition::makeSelection()
 	{
 		// Matrix<Int> noselection;
 		// VisSet vs(ms_p, noselection);
-		Block<Int> sort;
+		Block<int> sort;
 		ROVisibilityIterator(ms_p, sort);
 	}
 
@@ -618,23 +618,23 @@ Bool Partition::makeSelection()
 	// not be optimal.  However, the # of chans and corrs for DDID 0 may be very
 	// misrepresentative of the MS in general.
 	{
-		ScalarColumn<Int> polId(elms->dataDescription(),
+		ScalarColumn<int> polId(elms->dataDescription(),
 				MSDataDescription::columnName(MSDataDescription::POLARIZATION_ID));
-		ScalarColumn<Int> spwId(elms->dataDescription(),
+		ScalarColumn<int> spwId(elms->dataDescription(),
 				MSDataDescription::columnName(MSDataDescription::SPECTRAL_WINDOW_ID));
-		ScalarColumn<Int> ncorr(elms->polarization(),
+		ScalarColumn<int> ncorr(elms->polarization(),
 				MSPolarization::columnName(MSPolarization::NUM_CORR));
-		ScalarColumn<Int> nchan(elms->spectralWindow(),
+		ScalarColumn<int> nchan(elms->spectralWindow(),
 				MSSpectralWindow::columnName(MSSpectralWindow::NUM_CHAN));
 
-		uInt nddids = polId.nrow();
-		uInt nSelSpws = spw_p.nelements();
+		unsigned int nddids = polId.nrow();
+		unsigned int nSelSpws = spw_p.nelements();
 
 		maxnchan_p = 1;
 		maxncorr_p = 1;
-		for(uInt ddid = 0; ddid < nddids; ++ddid){
-			Int spw = spwId(ddid);
-			for(uInt k = 0; k < nSelSpws; ++k){
+		for(unsigned int ddid = 0; ddid < nddids; ++ddid){
+			int spw = spwId(ddid);
+			for(unsigned int k = 0; k < nSelSpws; ++k){
 				if(spw == spw_p[k]){			// If spw is selected...
 					if(nchan(spw) > maxnchan_p)
 						maxnchan_p = nchan(spw);
@@ -667,9 +667,9 @@ Bool Partition::makeSelection()
 }
 
 MeasurementSet* Partition::setupMS(const String& outFileName, const MeasurementSet& inms,
-		const Int nchan, const Int nCorr, const String& telescop,
+		const int nchan, const int nCorr, const String& telescop,
 		const Vector<MS::PredefinedColumns>& colNames,
-		const Int obstype)
+		const int obstype)
 {
 	//Choose an appropriate tileshape
 	IPosition dataShape(2, nCorr, nchan);
@@ -677,9 +677,9 @@ MeasurementSet* Partition::setupMS(const String& outFileName, const MeasurementS
 	return setupMS(outFileName, inms, nchan, nCorr, colNames, tileShape.asVector());
 }
 MeasurementSet* Partition::setupMS(const String& outFileName, const MeasurementSet& inms,
-		const Int nchan, const Int nCorr,
+		const int nchan, const int nCorr,
 		const Vector<MS::PredefinedColumns>& colNamesTok,
-		const Vector<Int>& tshape)
+		const Vector<int>& tshape)
 {
 
 	if(tshape.nelements() != 3)
@@ -713,8 +713,8 @@ MeasurementSet* Partition::setupMS(const String& outFileName, const MeasurementS
 	// Even though we know the data is going to be the same shape throughout I'll
 	// still create a column that has a variable shape as this will permit MS's
 	// with other shapes to be appended.
-	uInt ncols = colNamesTok.nelements();
-	const Bool mustWriteOnlyToData = SubMS::mustConvertToData(ncols, colNamesTok);
+	unsigned int ncols = colNamesTok.nelements();
+	const bool mustWriteOnlyToData = SubMS::mustConvertToData(ncols, colNamesTok);
 
 	if (mustWriteOnlyToData)
 	{
@@ -730,7 +730,7 @@ MeasurementSet* Partition::setupMS(const String& outFileName, const MeasurementS
 	else{
 
 		tiledDataNames.resize(ncols);
-		for(uInt i = 0; i < ncols; ++i){
+		for(unsigned int i = 0; i < ncols; ++i){
 			// Unfortunately MS::PredefinedColumns aren't ordered so that I can just check if
 			// colNamesTok[i] is in the "data range".
 			if(colNamesTok[i] == MS::DATA ||
@@ -773,7 +773,7 @@ MeasurementSet* Partition::setupMS(const String& outFileName, const MeasurementS
 
 	SetupNewTable newtab(outFileName, td, Table::New);
 
-	uInt cache_val=32768;
+	unsigned int cache_val=32768;
 	// Set the default Storage Manager to be the Incr one
 	IncrementalStMan incrStMan ("ISMData",cache_val);
 	newtab.bindAll(incrStMan, true);
@@ -847,7 +847,7 @@ MeasurementSet* Partition::setupMS(const String& outFileName, const MeasurementS
 		newtab.bindColumn(MS::columnName(MS::DATA), tiledStMan1Data);
 	}
 	else{
-		for(uInt i = 0; i < ncols; ++i){
+		for(unsigned int i = 0; i < ncols; ++i){
 			TiledShapeStMan tiledStMan1Data(tiledDataNames[i], tileShape);
 
 			newtab.bindColumn(MS::columnName(colNamesTok[i]), tiledStMan1Data);
@@ -894,7 +894,7 @@ void Partition::verifyColumns(const MeasurementSet&, // ms,
 		const Vector<MS::PredefinedColumns>& colNames)
 {
 	LogIO os(LogOrigin("Partition", "verifyColumns()"));
-	for(uInt i = 0; i < colNames.nelements(); ++i){
+	for(unsigned int i = 0; i < colNames.nelements(); ++i){
 		if(!ms_p.tableDesc().isColumn(MS::columnName(colNames[i]))){
 			std::ostringstream ostr;
 			ostr << "Desired column (" << MS::columnName(colNames[i])
@@ -904,9 +904,9 @@ void Partition::verifyColumns(const MeasurementSet&, // ms,
 	}
 }
 
-Bool Partition::fillAccessoryMainCols(){
+bool Partition::fillAccessoryMainCols(){
 	LogIO os(LogOrigin("Partition", "fillAccessoryMainCols()"));
-	uInt nrows = mssel_p.nrow();
+	unsigned int nrows = mssel_p.nrow();
 
 	msOut_p.addRow(nrows, true);
 
@@ -993,10 +993,10 @@ Bool Partition::fillAccessoryMainCols(){
 	return true;
 }
 
-Bool Partition::fillMainTable(const Vector<MS::PredefinedColumns>& colNames)
+bool Partition::fillMainTable(const Vector<MS::PredefinedColumns>& colNames)
 {  
 	LogIO os(LogOrigin("Partition", "fillMainTable()"));
-	Bool success = true;
+	bool success = true;
 	Timer timer;
 
 	fillAccessoryMainCols();
@@ -1004,9 +1004,9 @@ Bool Partition::fillMainTable(const Vector<MS::PredefinedColumns>& colNames)
 	//Deal with data
 	ArrayColumn<Complex> data;
 	Vector<MS::PredefinedColumns> complexCols;
-	const Bool doFloat = SubMS::sepFloat(colNames, complexCols);
-	const uInt nDataCols = complexCols.nelements();
-	const Bool writeToDataCol = SubMS::mustConvertToData(nDataCols, complexCols);
+	const bool doFloat = SubMS::sepFloat(colNames, complexCols);
+	const unsigned int nDataCols = complexCols.nelements();
+	const bool writeToDataCol = SubMS::mustConvertToData(nDataCols, complexCols);
 
 	// timer.mark();
 	// msc_p->weight().putColumn(mscIn_p->weight());
@@ -1026,7 +1026,7 @@ Bool Partition::fillMainTable(const Vector<MS::PredefinedColumns>& colNames)
 	//    << LogIO::POST;
 
 	os << LogIO::DEBUG1;
-	Bool didFC = false;
+	bool didFC = false;
 	timer.mark();
 	if(!mscIn_p->flagCategory().isNull() &&
 			mscIn_p->flagCategory().isDefined(0)){
@@ -1056,7 +1056,7 @@ Bool Partition::fillMainTable(const Vector<MS::PredefinedColumns>& colNames)
 	return success;
 }
 
-Bool Partition::getDataColumn(ArrayColumn<Complex>& data,
+bool Partition::getDataColumn(ArrayColumn<Complex>& data,
 		const MS::PredefinedColumns colName)
 {
 	if(colName == MS::DATA)
@@ -1070,7 +1070,7 @@ Bool Partition::getDataColumn(ArrayColumn<Complex>& data,
 	return true;
 }
 
-Bool Partition::getDataColumn(ArrayColumn<Float>& data,
+bool Partition::getDataColumn(ArrayColumn<float>& data,
 		const MS::PredefinedColumns colName)
 {
 	LogIO os(LogOrigin("Partition", "getDataColumn()"));
@@ -1085,9 +1085,9 @@ Bool Partition::getDataColumn(ArrayColumn<Float>& data,
 	return true;
 }
 
-Bool Partition::putDataColumn(MSColumns& msc, ArrayColumn<Complex>& data, 
+bool Partition::putDataColumn(MSColumns& msc, ArrayColumn<Complex>& data, 
 		const MS::PredefinedColumns colName,
-		const Bool writeToDataCol)
+		const bool writeToDataCol)
 {
 	if(writeToDataCol || colName == MS::DATA)
 		msc.data().putColumn(data);
@@ -1104,10 +1104,10 @@ Bool Partition::putDataColumn(MSColumns& msc, ArrayColumn<Complex>& data,
 	return true;
 }
 
-Bool Partition::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
-		const Bool writeToDataCol)
+bool Partition::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
+		const bool writeToDataCol)
 {
-	Block<Int> columns;
+	Block<int> columns;
 	// include scan and state iteration, for more optimal iteration
 	columns.resize(6);
 	columns[0]=MS::ARRAY_ID;
@@ -1121,26 +1121,26 @@ Bool Partition::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
 	Timer timer;
 	timer.mark();
 
-	Vector<Int> inscan, outscan;
+	Vector<int> inscan, outscan;
 #endif
 
 	ROVisIter viIn(mssel_p,columns,0.0);
 	VisIter viOut(msOut_p,columns,0.0);
 	viIn.setRowBlocking(1000);
 	viOut.setRowBlocking(1000);
-	Int iChunk(0), iChunklet(0);
+	int iChunk(0), iChunklet(0);
 	Cube<Complex> data;
-	Cube<Bool> flag;
+	Cube<bool> flag;
 
-	Matrix<Float> wtmat;
+	Matrix<float> wtmat;
 	viIn.originChunks();                                // Makes me feel better.
-	const Bool doWtSp(viIn.existsWeightSpectrum());
-	Cube<Float> wtsp;
+	const bool doWtSp(viIn.existsWeightSpectrum());
+	Cube<float> wtsp;
 
-	uInt ninrows = mssel_p.nrow();
+	unsigned int ninrows = mssel_p.nrow();
 	ProgressMeter meter(0.0, ninrows * 1.0, "partition", "rows copied", "", "",
 			true, 1);
-	uInt inrowsdone = 0;  // only for the meter.
+	unsigned int inrowsdone = 0;  // only for the meter.
 
 	for (iChunk=0,viOut.originChunks(),viIn.originChunks();
 			viOut.moreChunks(),viIn.moreChunks();
@@ -1176,7 +1176,7 @@ Bool Partition::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
 				viOut.setWeightSpectrum(wtsp);
 			}
 
-			for(Int colnum = colNames.nelements(); colnum--;){
+			for(int colnum = colNames.nelements(); colnum--;){
 				if(writeToDataCol || colNames[colnum] == MS::DATA) {
 					// write DATA, MODEL_DATA, or CORRECTED_DATA to DATA
 					switch (colNames[colnum]) {
@@ -1212,7 +1212,7 @@ Bool Partition::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
 			}
 
 #ifdef COPYTIMER	
-			Double t=timer.real();
+			double t=timer.real();
 			cout << "Chunk: " << iChunk << " " << iChunklet
 					<< " scn: " << viIn.scan(inscan)(0) << "/" << viOut.scan(outscan)(0)
 					<< "   "
@@ -1231,9 +1231,9 @@ Bool Partition::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
 	return true;
 }
 
-Bool Partition::putDataColumn(MSColumns& msc, ArrayColumn<Float>& data, 
+bool Partition::putDataColumn(MSColumns& msc, ArrayColumn<float>& data, 
 		const MS::PredefinedColumns colName,
-		const Bool writeToDataCol)
+		const bool writeToDataCol)
 {
 	LogIO os(LogOrigin("Partition", "putDataColumn()"));
 
@@ -1255,13 +1255,13 @@ Bool Partition::putDataColumn(MSColumns& msc, ArrayColumn<Float>& data,
 	return true;
 }
 
-Bool Partition::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
+bool Partition::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
 {
 	LogIO os(LogOrigin("Partition", "doTimeAver()"));
 
 	Vector<MS::PredefinedColumns> cmplxColLabels;
-	const Bool doFloat = SubMS::sepFloat(dataColNames, cmplxColLabels);
-	const uInt nCmplx = cmplxColLabels.nelements();
+	const bool doFloat = SubMS::sepFloat(dataColNames, cmplxColLabels);
+	const unsigned int nCmplx = cmplxColLabels.nelements();
 	if(doFloat && cmplxColLabels.nelements() > 0)           // 2010-12-14
 		os << LogIO::WARN
 		<< "Using VisibilityIterator to average both FLOAT_DATA and another DATA column is extremely experimental."
@@ -1280,10 +1280,10 @@ Bool Partition::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
 	// Already separated by the chunking.
 	//const Bool watch_array(!combine_p.contains("arr")); // Pirate talk for "array".
 
-	const Bool watch_scan(!casacore::StringContains(combine_p, "scan"));
-	const Bool watch_state(!casacore::StringContains(combine_p, "state"));
-	const Bool watch_obs(!casacore::StringContains(combine_p, "obs"));
-	uInt n_cols_to_watch = 4;     // At least.
+	const bool watch_scan(!casacore::StringContains(combine_p, "scan"));
+	const bool watch_state(!casacore::StringContains(combine_p, "state"));
+	const bool watch_obs(!casacore::StringContains(combine_p, "obs"));
+	unsigned int n_cols_to_watch = 4;     // At least.
 
 	if(watch_scan)
 		++n_cols_to_watch;
@@ -1292,8 +1292,8 @@ Bool Partition::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
 	if(watch_obs)
 		++n_cols_to_watch;
 
-	Block<Int> sort(n_cols_to_watch);
-	uInt colnum = 1;
+	Block<int> sort(n_cols_to_watch);
+	unsigned int colnum = 1;
 
 	sort[0] = MS::ARRAY_ID;
 	if(watch_scan){
@@ -1327,15 +1327,15 @@ Bool Partition::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
 	//vi.slurp();
 	//cerr << "Finished slurping." << endl;
 
-	const Bool doSpWeight = vi.existsWeightSpectrum();
+	const bool doSpWeight = vi.existsWeightSpectrum();
 
 	//os << LogIO::NORMAL2 << "outNrow = " << msOut_p.nrow() << LogIO::POST;
-	uInt rowsdone = 0;    // Output rows, used for the RefRows.
+	unsigned int rowsdone = 0;    // Output rows, used for the RefRows.
 
-	uInt ninrows = mssel_p.nrow();
+	unsigned int ninrows = mssel_p.nrow();
 	ProgressMeter meter(0.0, ninrows * 1.0, "partition", "rows averaged", "", "",
 			true, 1);
-	uInt inrowsdone = 0;  // only for the meter.
+	unsigned int inrowsdone = 0;  // only for the meter.
 
 	VisChunkAverager vca(dataColNames, doSpWeight);
 
@@ -1348,7 +1348,7 @@ Bool Partition::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
 
 		// Fill and time average vi's current chunk.
 		VisBuffer& avb(vca.average(vi));
-		uInt rowsnow = avb.nRow();
+		unsigned int rowsnow = avb.nRow();
 
 		if(rowsnow > 0){
 			RefRows rowstoadd(rowsdone, rowsdone + rowsnow - 1);
@@ -1364,12 +1364,12 @@ Bool Partition::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
 			msc_p->antenna1().putColumnCells(rowstoadd, avb.antenna1());
 			msc_p->antenna2().putColumnCells(rowstoadd, avb.antenna2());
 
-			Vector<Int> arrID(rowsnow);
+			Vector<int> arrID(rowsnow);
 			arrID.set(avb.arrayId());
 			msc_p->arrayId().putColumnCells(rowstoadd, arrID);
 
 			// outCmplxCols determines whether the input column is output to DATA or not.
-			for(uInt datacol = 0; datacol < nCmplx; ++datacol){
+			for(unsigned int datacol = 0; datacol < nCmplx; ++datacol){
 				if(dataColNames[datacol] == MS::DATA)
 					outCmplxCols[datacol].putColumnCells(rowstoadd, avb.visCube());
 				else if(dataColNames[datacol] == MS::MODEL_DATA)
@@ -1380,7 +1380,7 @@ Bool Partition::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
 			if(doFloat)
 				msc_p->floatData().putColumnCells(rowstoadd, avb.floatDataCube());
 
-			Vector<Int> ddID(rowsnow);
+			Vector<int> ddID(rowsnow);
 			ddID.set(avb.dataDescriptionId());
 			msc_p->dataDescId().putColumnCells(rowstoadd, ddID);
 
@@ -1388,7 +1388,7 @@ Bool Partition::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
 			msc_p->feed1().putColumnCells(rowstoadd, avb.feed1());
 			msc_p->feed2().putColumnCells(rowstoadd, avb.feed2());
 
-			Vector<Int> fieldID(rowsnow);
+			Vector<int> fieldID(rowsnow);
 			fieldID.set(avb.fieldId());
 			msc_p->fieldId().putColumnCells(rowstoadd, fieldID);
 
@@ -1433,7 +1433,7 @@ Bool Partition::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
 }
 
 void Partition::getDataColMap(MSMainColumns* msc, ArrayColumn<Complex>* mapper,
-		uInt ntok,
+		unsigned int ntok,
 		const Vector<MS::PredefinedColumns>& colEnums)
 {
 	// Set up a map from dataColumn indices to ArrayColumns in the output.
@@ -1445,7 +1445,7 @@ void Partition::getDataColMap(MSMainColumns* msc, ArrayColumn<Complex>* mapper,
 		mapper[0].reference(msc->data());
 	}
 	else{
-		for(uInt i = 0; i < ntok; ++i){
+		for(unsigned int i = 0; i < ntok; ++i){
 			if(colEnums[i] == MS::CORRECTED_DATA)
 				mapper[i].reference(msc->correctedData());
 			else if(colEnums[i] == MS::MODEL_DATA)

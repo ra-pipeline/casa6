@@ -138,7 +138,7 @@ size_t SideBandSeparatorBase::setupShift()
 }
 
 Vector<bool> SideBandSeparatorBase::collapseMask(const Matrix<bool> &flagMat,
-					 const vector<uInt> &inIdvec,
+					 const vector<unsigned int> &inIdvec,
 					 const bool signal)
 {
   LogIO os(LogOrigin("SideBandSeparatorBase","collapseFlag()", WHERE));
@@ -163,13 +163,13 @@ Vector<bool> SideBandSeparatorBase::collapseMask(const Matrix<bool> &flagMat,
   double tempshift;
   Vector<bool> shiftvec(nchan_, true);
   Vector<bool> accflag(nchan_, true);
-  uInt shiftId;
-  for (uInt i = 0 ; i < nspec; ++i) {
+  unsigned int shiftId;
+  for (unsigned int i = 0 ; i < nspec; ++i) {
     shiftId = inIdvec[i];
     tempshift = - thisShift->at(shiftId);
     shiftFlag(flagMat.column(i), tempshift, shiftvec);
     // Now accumulate Mask (true only if all data is valid)
-    for (uInt j = 0 ; j < nchan_ ; ++j)
+    for (unsigned int j = 0 ; j < nchan_ ; ++j)
 //      accflag[j] |= shiftvec[j];
     	accflag[j] &= shiftvec[j];
   }
@@ -183,7 +183,7 @@ Vector<bool> SideBandSeparatorBase::collapseMask(const Matrix<bool> &flagMat,
 
 
 Vector<float> SideBandSeparatorBase::solve(const Matrix<float> &specmat,
-				   const vector<uInt> &inIdvec,
+				   const vector<unsigned int> &inIdvec,
 				   const bool signal)
 {
   LogIO os(LogOrigin("SideBandSeparatorBase","solve()", WHERE));
@@ -216,8 +216,8 @@ Vector<float> SideBandSeparatorBase::solve(const Matrix<float> &specmat,
   Matrix<float> shiftSpecmat(nchan_, nspec, 0.);
   double tempshift;
   Vector<float> shiftspvec;
-  uInt shiftId;
-  for (uInt i = 0 ; i < nspec; i++) {
+  unsigned int shiftId;
+  for (unsigned int i = 0 ; i < nspec; i++) {
     shiftId = inIdvec[i];
     spshift[i] = otherShift->at(shiftId) - thisShift->at(shiftId);
     tempshift = - thisShift->at(shiftId);
@@ -273,11 +273,11 @@ void SideBandSeparatorBase::shiftSpectrum(const Vector<float> &invec,
   double rweight = fmod(shift, 1.);
   if (rweight < 0.) rweight += 1.;
   double lweight = 1. - rweight;
-  uInt lchan, rchan;
+  unsigned int lchan, rchan;
 
   outvec = 0;
-  for (uInt i = 0 ; i < nchan_ ; i++) {
-    lchan = uInt( floor( fmod( (i + shift), nchan_ ) ) );
+  for (unsigned int i = 0 ; i < nchan_ ; i++) {
+    lchan = static_cast<unsigned int>( floor( fmod( (i + shift), nchan_ ) ) );
     if (lchan < 0.) lchan += nchan_;
     rchan = ( (lchan + 1) % nchan_ );
     outvec(lchan) += invec(i) * lweight;
@@ -325,11 +325,11 @@ void SideBandSeparatorBase::shiftFlag(const Vector<bool> &invec,
     ruse = true;
     luse = false;
   }
-  uInt lchan, rchan;
+  unsigned int lchan, rchan;
 
   outvec = false;
-  for (uInt i = 0 ; i < nchan_ ; i++) {
-    lchan = uInt( floor( fmod( (i + shift), nchan_ ) ) );
+  for (unsigned int i = 0 ; i < nchan_ ; i++) {
+    lchan = static_cast<unsigned int>( floor( fmod( (i + shift), nchan_ ) ) );
     if (lchan < 0.) lchan += nchan_;
     rchan = ( (lchan + 1) % nchan_ );
     outvec(lchan) |= (invec(i) && luse);
@@ -364,18 +364,18 @@ void SideBandSeparatorBase::deconvolve(Matrix<float> &specmat,
 			  << ", min: " << minval << ")" << LogIO::POST;
   }
 
-  uInt ninsp = shiftvec.size();
+  unsigned int ninsp = shiftvec.size();
   outmat.resize(nchan_, ninsp*(ninsp-1)/2, 0.);
   Matrix<Complex> fftspmat(nchan_/2+1, ninsp, Complex(0.));
   Vector<float> rvecref(nchan_, 0.);
   Vector<Complex> cvecref(nchan_/2+1, Complex(0.));
-  uInt icol = 0;
+  unsigned int icol = 0;
   unsigned int nreject = 0;
 
   os << LogIO::DEBUG1 <<  "Starting initial FFT. The number of input spectra = " << ninsp << LogIO::POST;
   os << LogIO::DEBUG1 <<  "out matrix has ncolumn = " << outmat.ncolumn() << LogIO::POST;
 
-  for (uInt isp = 0 ; isp < ninsp ; isp++) {
+  for (unsigned int isp = 0 ; isp < ninsp ; isp++) {
     rvecref.reference( specmat.column(isp) );
     cvecref.reference( fftspmat.column(isp) );
 
@@ -397,11 +397,11 @@ void SideBandSeparatorBase::deconvolve(Matrix<float> &specmat,
   const Complex trans(0., 1.);
 
   os << LogIO::DEBUG1 <<  "starting actual deconvolution" << LogIO::POST;
-  for (uInt j = 0 ; j < ninsp ; j++) {
-    for (uInt k = j+1 ; k < ninsp ; k++) {
+  for (unsigned int j = 0 ; j < ninsp ; j++) {
+    for (unsigned int k = j+1 ; k < ninsp ; k++) {
       const double dx = (shiftvec[k] - shiftvec[j]) * 2. * PI * nchani;
 
-      for (uInt ichan = 0 ; ichan < cspec.size() ; ichan++){
+      for (unsigned int ichan = 0 ; ichan < cspec.size() ; ichan++){
     	  cspec[ichan] = ( fftspmat(ichan, j) + fftspmat(ichan, k) )*0.5;
     	  double phase = dx*ichan;
     	  if ( fabs( sin(phase) ) > threshold){
@@ -414,7 +414,7 @@ void SideBandSeparatorBase::deconvolve(Matrix<float> &specmat,
       } // end of channel loop
 //      os << LogIO::DEBUG1 <<  "done calculation of cspec" << LogIO::POST;
 
-      Vector<Float> rspec;
+      Vector<float> rspec;
       rspec.reference( outmat.column(icol) );
 
 //      os << LogIO::DEBUG1 <<  "Starting inverse FFT. icol = " << icol << LogIO::POST;
@@ -446,12 +446,12 @@ void SideBandSeparatorBase::aggregateMat(const Matrix<float> &inmat,
   os << LogIO::DEBUG1 << "Averaging " << inmat.ncolumn() << " spectra in the input matrix."
      << LogIO::POST;
 
-  const uInt nspec = inmat.ncolumn();
+  const unsigned int nspec = inmat.ncolumn();
   const double scale = 1./( (double) nspec );
   // initialize values with 0
   outvec.assign(nchan_, 0);
-  for (uInt isp = 0 ; isp < nspec ; isp++) {
-    for (uInt ich = 0 ; ich < nchan_ ; ich++) {
+  for (unsigned int isp = 0 ; isp < nspec ; isp++) {
+    for (unsigned int ich = 0 ; ich < nchan_ ; ich++) {
       outvec[ich] += inmat(ich, isp);
     }
   }
@@ -475,11 +475,11 @@ void SideBandSeparatorBase::subtractFromOther(const Matrix<float> &shiftmat,
   if (shift.size() != shiftmat.ncolumn())
     throw(AipsError("Internal error. The column numbers of input matrix != the number of elements in shift"));
 
-  const uInt nspec = shiftmat.ncolumn();
+  const unsigned int nspec = shiftmat.ncolumn();
   Vector<float> subsp(nchan_, 0.), shiftsub;
   Matrix<float> submat(nchan_, nspec, 0.);
-  for (uInt isp = 0 ; isp < nspec ; isp++) {
-    for (uInt ich = 0; ich < nchan_ ; ich++) {
+  for (unsigned int isp = 0 ; isp < nspec ; isp++) {
+    for (unsigned int ich = 0; ich < nchan_ ; ich++) {
       subsp(ich) = shiftmat(ich, isp) - invec[ich];
     }
     shiftsub.reference(submat.column(isp));
@@ -540,7 +540,7 @@ bool SideBandSeparatorBase::interpolateMaskedChannels(Array<float> spectrum,
 	return true;
 }
 
-Bool SideBandSeparatorBase::checkFile(const string name, string type)
+bool SideBandSeparatorBase::checkFile(const string name, string type)
 {
   File file(name);
   if (!file.exists()){
@@ -551,9 +551,9 @@ Bool SideBandSeparatorBase::checkFile(const string name, string type)
     // Check for file type
     switch (std::tolower(type[0])) {
     case 'f':
-      return file.isRegular(True);
+      return file.isRegular(true);
     case 'd':
-      return file.isDirectory(True);
+      return file.isDirectory(true);
     case 's':
       return file.isSymLink();
     default:
@@ -607,8 +607,8 @@ bool SideBandSeparatorII::getImageCoordinate(const string& imagename, Coordinate
       if (imageF) { //float image
 		  os << "Found float image" << LogIO::POST;
 		  npix = imageF->shape();
-		  ImageMetaData<Float> immd(imageF);
-		  vector<Int> myAxes;
+		  ImageMetaData<float> immd(imageF);
+		  vector<int> myAxes;
 		  csys =  immd.coordsys(myAxes);
 		  return true;
 	  } else if (std::get<1>(ret)) { // complex image
@@ -633,14 +633,14 @@ bool SideBandSeparatorII::compareImageAxes(const string& imagename, const Coordi
 	if (!getImageCoordinate(imagename, csys, npix)) {
 		throw( AipsError("Invalid image "+imagename) );
 	}
-	uInt ndim = refcsys.nWorldAxes();
+	unsigned int ndim = refcsys.nWorldAxes();
 	if (csys.nWorldAxes() != ndim || refnpix.size() != ndim || npix.size() != ndim) {
 		return false;
 	}
 	bool match = true;
-	constexpr Double frac_tol = 0.1;
-	for (uInt i = 0; i<refcsys.nCoordinates(); ++i) {
-		Double tolerance = frac_tol*abs(refcsys.increment()[i]);
+	constexpr double frac_tol = 0.1;
+	for (unsigned int i = 0; i<refcsys.nCoordinates(); ++i) {
+		double tolerance = frac_tol*abs(refcsys.increment()[i]);
 		match &= (npix[i]==refnpix[i]); // npix
 		match &= (abs(csys.increment()[i]-refcsys.increment()[i]) < tolerance); // incr
 		if (refcsys.type(i) == Coordinate::SPECTRAL) continue; // skip channel comparison
@@ -653,7 +653,7 @@ bool SideBandSeparatorII::compareImageAxes(const string& imagename, const Coordi
 void SideBandSeparatorII::setImageBandFrequency(const double refpix, const Quantity refval)
 {
     LogIO os(LogOrigin("SideBandSeparatorBase","setImageBandFrequency()", WHERE));
-	double freq_hz = refval.getValue("Hz", True);
+	double freq_hz = refval.getValue("Hz", true);
 	if (freq_hz < 0.0) throw( AipsError("Frequency should be positive") );
 	refFreqPix_ = refpix;
 	refFreqHz_ = freq_hz;
@@ -695,30 +695,30 @@ void SideBandSeparatorII::separate(const string& outfile, const bool overwrite)
   /*** analyze axis of reference image (data model dependent) ***/
   SPIIF refImage = images[0];
   IPosition const npix = refImage->shape();
-  uInt const ndim = npix.size();
-  ImageMetaData<Float> const immd(refImage);
-  vector<Int> myAxes;
+  unsigned int const ndim = npix.size();
+  ImageMetaData<float> const immd(refImage);
+  vector<int> myAxes;
   CoordinateSystem const csys =  immd.coordsys(myAxes);
   if (!csys.hasSpectralAxis())
 	  throw( AipsError("Could not find spectral axis.") );
-  Int spax_id = csys.spectralAxisNumber();
+  int spax_id = csys.spectralAxisNumber();
   nchan_ = npix[spax_id];
   IPosition specArrayShape(ndim, 1), specVecShape(1, nchan_);
   specArrayShape[spax_id] = nchan_;
 
   /*** prepare output image (data model dependent) ***/
   SPIIF sigImg, imgImg;
-  sigImg = ImageFactory::createImage<Float>(signame, csys, npix, True, overwrite, nullptr);
+  sigImg = ImageFactory::createImage<float>(signame, csys, npix, true, overwrite, nullptr);
   if (doboth_) {
 	  /*** define frequency coordinate of image sideband ***/
 	  CoordinateSystem imgcsys(csys);
 	  if (refFreqHz_ < 0.0) {
 		  os << LogIO::WARN << "Frequency information of image sideband is not set. Using the value of signal sideband" << LogIO::POST;
 	  } else {
-		  Int spax_id = imgcsys.spectralAxisNumber();
-		  Vector<Double> refpix = imgcsys.referencePixel();
-		  Vector<Double> refval = imgcsys.referenceValue();
-		  Vector<Double> incr = imgcsys.increment();
+		  int spax_id = imgcsys.spectralAxisNumber();
+		  Vector<double> refpix = imgcsys.referencePixel();
+		  Vector<double> refval = imgcsys.referenceValue();
+		  Vector<double> incr = imgcsys.increment();
 		  refpix[spax_id] = refFreqPix_;
 		  refval[spax_id] = refFreqHz_;
 		  incr[spax_id] *= -1.0;
@@ -726,14 +726,14 @@ void SideBandSeparatorII::separate(const string& outfile, const bool overwrite)
 		  imgcsys.setReferenceValue(refval);
 		  imgcsys.setIncrement(incr);
 	  }
-	  imgImg = ImageFactory::createImage<Float>(imgname, imgcsys, npix, True, overwrite, nullptr);
+	  imgImg = ImageFactory::createImage<float>(imgname, imgcsys, npix, true, overwrite, nullptr);
   }
 
   Matrix<float> specMat(nchan_, nshift_);
   Matrix<bool> maskMat(nchan_, nshift_);
   Array<float> sigSpec(specVecShape), imgSpec(specVecShape);
   Array<bool> sigMask(specVecShape), imgMask(specVecShape);
-  vector<uInt> dataIdvec;
+  vector<unsigned int> dataIdvec;
 
   /*** Generate FFTServer ***/
   fftsf.resize(IPosition(1, nchan_), FFTEnums::REALTOCOMPLEX);
@@ -744,15 +744,15 @@ void SideBandSeparatorII::separate(const string& outfile, const bool overwrite)
   for (int ipos = 0; ipos < npix.product()/nchan_; ipos++){
 	  dataIdvec.resize(0);
 	  /*** convert 1-D ipos to slicer in image coordinate ***/
-	  uInt denominator = 1;
-	  for (uInt i = 0; i < ndim; ++i) {
-		  if ((Int) i == spax_id) {
+	  unsigned int denominator = 1;
+	  for (unsigned int i = 0; i < ndim; ++i) {
+		  if ((int) i == spax_id) {
 			  start(i) = 0;
 			  end(i) = nchan_-1;
 			  stride(i) = 1;
 			  denominator *= nchan_;
 		  } else {
-			  uInt pos = ((ipos/denominator) % npix[i]);
+			  unsigned int pos = ((ipos/denominator) % npix[i]);
 			  start(i) = pos;
 			  end(i) = pos;
 			  stride(i) = npix[i];
@@ -806,7 +806,7 @@ void SideBandSeparatorII::separate(const string& outfile, const bool overwrite)
 }
 
 bool SideBandSeparatorII::getSpectraToSolve(const vector<SPIIF> &images, const Slicer &slicer,
-		  Matrix<float>& specMat, Matrix<bool>& maskMat, vector<uInt>& imgIdvec){
+		  Matrix<float>& specMat, Matrix<bool>& maskMat, vector<unsigned int>& imgIdvec){
 	imgIdvec.resize(0);
 	specMat.resize(nchan_, nshift_);
 	maskMat.resize(nchan_, nshift_);
@@ -814,8 +814,8 @@ bool SideBandSeparatorII::getSpectraToSolve(const vector<SPIIF> &images, const S
 	Array<bool> mask(IPosition(1,nchan_));
 	size_t nspec = 0;
 	for (size_t i = 0; i < images.size(); ++i) {
-		images[i]->getSlice(spec, slicer, False);
-		images[i]->getMaskSlice(mask, slicer, False);
+		images[i]->getSlice(spec, slicer, false);
+		images[i]->getMaskSlice(mask, slicer, false);
 		// Do interpolation of masked channels.
 		// The method return false if there is no valid data (mask is true for valid pixels)
 		// Skip if no valid channel in this spectrum
@@ -823,7 +823,7 @@ bool SideBandSeparatorII::getSpectraToSolve(const vector<SPIIF> &images, const S
 		// register this spectrum and mask to matrices to solve
 		specMat.column(nspec) = spec;
 		maskMat.column(nspec) = mask;
-		imgIdvec.push_back((uInt) i);
+		imgIdvec.push_back((unsigned int) i);
 		++nspec;
 	} // end of image loop
 	if (nspec < nshift_) {

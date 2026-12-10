@@ -43,7 +43,7 @@ public:
 
     // Perform the substitution. expr is the LEL expression to use for the new pixel values.
     // If updateMask is true, the false mask values will be changed to true.
-    void replace(const casacore::String& expr, casacore::Bool updateMask, casacore::Bool verbose);
+    void replace(const casacore::String& expr, bool updateMask, bool verbose);
 
     casacore::String getClass() const;
 

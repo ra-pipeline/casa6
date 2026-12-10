@@ -25,7 +25,7 @@ struct AntennaRecord {
   casacore::MPosition position;
   casacore::String type;
   casacore::String mount;
-  casacore::Double dish_diameter;
+  double dish_diameter;
 
   // optional
   casacore::String station;
@@ -57,7 +57,7 @@ struct AntennaRecord {
     table.addRow(1, true);
   }
 
-  casacore::Bool fill(casacore::uInt irow, AssociatingColumns &columns) {
+  bool fill(unsigned int irow, AssociatingColumns &columns) {
     if (columns.nrow() <= irow) {
       return false;
     }

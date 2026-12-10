@@ -61,7 +61,7 @@ MeasurementSet2::getMSSelection () const
     return msSelection_p;
 }
 
-Bool
+bool
 MeasurementSet2::wasCreatedWithSelection () const
 {
     return wasCreatedWithSelection_p;

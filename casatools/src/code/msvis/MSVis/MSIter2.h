@@ -48,30 +48,30 @@ namespace vi {  //# NAMESPACE VI - BEGIN
 class MSSmartInterval : public casacore::MSInterval
 {
 public:
-  explicit MSSmartInterval(casacore::Double interval,
-			   casacore::Vector<casacore::Double>& timeboundaries); 
+  explicit MSSmartInterval(double interval,
+			   casacore::Vector<double>& timeboundaries); 
   virtual ~MSSmartInterval() {}
-  virtual void setOffset(casacore::Double offset);
+  virtual void setOffset(double offset);
   virtual int comp(const void * obj1, const void * obj2) const;
 
 private:
 
     // Local versions of MSInterval::interval_p,offset_p so we
     //   can avoid function calls and obj copies in comp()
-    casacore::Double interval2_;
-    mutable casacore::Double offset2_;
+    double interval2_;
+    mutable double offset2_;
 
     // A list of enforced interval time boundaries (e.g., scan bounds).
     //   the interval grid will be re-registered to each 
     //   of the values in this Vector as supplied times cross them
-    casacore::Vector<casacore::Double> timeBounds_;
+    casacore::Vector<double> timeBounds_;
     int nBounds_;
 
     // Is specified interval effectively zero?
-    casacore::Bool zeroInterval_;
+    bool zeroInterval_;
 
     // Utility variables used in comp
-    mutable casacore::Bool found_;
+    mutable bool found_;
     mutable int bidx_;
     mutable double t1_,t2_;
 
@@ -199,18 +199,18 @@ public:
  
 protected:
   // handle the construction details
-  void construct2(const casacore::Block<int>& sortColumns, casacore::Bool addDefaultSortColumns);
+  void construct2(const casacore::Block<int>& sortColumns, bool addDefaultSortColumns);
 
   // set the iteration state
   virtual void setState();
 
-  virtual void discernEnforcedTimeBounds(casacore::Vector<casacore::Double>& solbounds,
-					 casacore::Bool scanBounded);
-  virtual void discernEnforcedTimeBounds(casacore::Vector<casacore::Double>& solbounds,
-					 casacore::Bool scanBounded,casacore::Bool fieldBounded);
-  virtual void discernEnforcedTimeBounds(casacore::Vector<casacore::Double>& solbounds,
-					 casacore::Bool scanBounded,casacore::Bool fieldBounded,
-					 casacore::Double dt);
+  virtual void discernEnforcedTimeBounds(casacore::Vector<double>& solbounds,
+					 bool scanBounded);
+  virtual void discernEnforcedTimeBounds(casacore::Vector<double>& solbounds,
+					 bool scanBounded,bool fieldBounded);
+  virtual void discernEnforcedTimeBounds(casacore::Vector<double>& solbounds,
+					 bool scanBounded,bool fieldBounded,
+					 double dt);
 
 };
 

@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <string>
 //# RFAFlagExaminer.cc: this defines RFAFlagExaminer
 //# Copyright (C) 2000,2001,2002
@@ -42,7 +43,7 @@
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-  const casacore::Bool dbg3 = false;
+  const bool dbg3 = false;
   
   // -----------------------------------------------------------------------
   // RFAFlagExaminer constructor
@@ -74,13 +75,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if( parseRange(sel_chan,parm,RF_CHANS)) 
       {
         casacore::String sch;
-        for( casacore::uInt i=0; i<sel_chan.ncolumn(); i++) 
+        for( unsigned int i=0; i<sel_chan.ncolumn(); i++) 
           {
             sprintf(s,"%d:%d",sel_chan(0,i),sel_chan(1,i));
             addString(sch,s,",");
           }
         addString(desc_str, casacore::String(RF_CHANS) + "=" +sch);
-        sel_chan(sel_chan>=0) += -(casacore::Int)indexingBase();
+        sel_chan(sel_chan>=0) += -(int)indexingBase();
       }
 
     // parse input arguments: correlations
@@ -89,7 +90,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         casacore::String ss;
         casacore::Vector<casacore::String> scorr( parm.asArrayString(RF_CORR)) ;
         sel_corr.resize( scorr.nelements()) ;
-        for( casacore::uInt i=0; i<scorr.nelements(); i++) 
+        for( unsigned int i=0; i<scorr.nelements(); i++) 
           {
             sel_corr(i) = casacore::Stokes::type( scorr(i)) ;
             if( sel_corr(i) == casacore::Stokes::Undefined) 
@@ -106,15 +107,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(dbg3)  std::cout << "FlagExaminer destructor " << std::endl;    
   }
 
-  casacore::Bool RFAFlagExaminer::newChunk(casacore::Int &maxmem)
+  bool RFAFlagExaminer::newChunk(int &maxmem)
     {
       /* For efficiency reasons, use arrays to collect 
          histogram data for in-row selections
       */
-      accumflags_channel = std::vector<casacore::uInt64>(chunk.num(CHAN), 0);
-      accumtotal_channel = std::vector<casacore::uInt64>(chunk.num(CHAN), 0);
-      accumflags_correlation = std::vector<casacore::uInt64>(chunk.num(CORR), 0);
-      accumtotal_correlation = std::vector<casacore::uInt64>(chunk.num(CORR), 0);
+      accumflags_channel = std::vector<std::uint64_t>(chunk.num(CHAN), 0);
+      accumtotal_channel = std::vector<std::uint64_t>(chunk.num(CHAN), 0);
+      accumflags_correlation = std::vector<std::uint64_t>(chunk.num(CORR), 0);
+      accumtotal_correlation = std::vector<std::uint64_t>(chunk.num(CORR), 0);
           
       return RFASelector::newChunk(maxmem);
     }
@@ -148,7 +149,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // processRow
   // Raises/clears flags for a single row, depending on current selection
   // -----------------------------------------------------------------------
-  void RFAFlagExaminer::processRow(casacore::uInt, casacore::uInt)
+  void RFAFlagExaminer::processRow(unsigned int, unsigned int)
   {
       // called often... if(dbg3)  std::cout << __FILE__ << ":" << __func__ << "():" << __LINE__ << std::endl;      
       return;
@@ -176,7 +177,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return;
   }
   
-  void RFAFlagExaminer::initializeIter (casacore::uInt) 
+  void RFAFlagExaminer::initializeIter (unsigned int) 
   {
       if(dbg3)  std::cout << __FILE__ << ":" << __func__ << "():" << __LINE__ << std::endl;
 
@@ -189,17 +190,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
       inTotalRowCount += chunk.visBuf().flagRow().nelements();
       
-      for(casacore::Int ii=0;
+      for(int ii=0;
 	  ii<chunk.visBuf().flag().shape()(0);
 	  ii++)
-	  for(casacore::Int jj=0;
+	  for(int jj=0;
 	      jj<chunk.visBuf().flag().shape()(1);
 	      jj++)
 	      if (chunk.visBuf().flag()(ii,jj)) inTotalFlags++;
   }
 
   // Is not called if this is the only agent
-  void RFAFlagExaminer::finalizeIter (casacore::uInt) 
+  void RFAFlagExaminer::finalizeIter (unsigned int) 
   {
     //cout << __FILE__ << ":" << __func__ << "():" << __LINE__ << std::endl;
 
@@ -212,13 +213,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    outTotalRowFlags++;
 	}
 
-    for (casacore::Int ii=0;
+    for (int ii=0;
 	 ii<chunk.visBuf().flag().shape()(0);
 	 ii++) {
 
 	outTotalCount += chunk.visBuf().flag().shape()(1);
 	
-	for (casacore::Int jj=0;
+	for (int jj=0;
 	     jj<chunk.visBuf().flag().shape()(1);
 	     jj++) {
 	    if (chunk.visBuf().flag()(ii,jj)) outTotalFlags++;
@@ -230,7 +231,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // updates some statistics   void RFAFlagExaminer::endRows(casacore::uInt it)
 
   // it: time index
-  void RFAFlagExaminer::iterFlag(casacore::uInt it)
+  void RFAFlagExaminer::iterFlag(unsigned int it)
   {
     if(dbg3)  std::cout << __FILE__ << ":" << __func__ << "():" << __LINE__ << std::endl;
 
@@ -238,10 +239,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     RFASelector::iterFlag(it);
     
     // count if within specific timeslots
-    const casacore::Vector<casacore::Double> &times( chunk.visBuf().time() );
-    casacore::Double t0 = times(it);
+    const casacore::Vector<double> &times( chunk.visBuf().time() );
+    double t0 = times(it);
     
-    casacore::Bool within_time_slot = true;
+    bool within_time_slot = true;
     
     if (sel_time.ncolumn()) {
 
@@ -254,31 +255,31 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (within_time_slot) {
 
 	// More counting and fill up final display variables.
-	const casacore::Vector<casacore::Int> &ifrs( chunk.ifrNums() );
-	const casacore::Vector<casacore::Int> &feeds( chunk.feedNums() );
-	const casacore::Vector<casacore::RigidVector<casacore::Double, 3> >&uvw( chunk.visBuf().uvw() );
+	const casacore::Vector<int> &ifrs( chunk.ifrNums() );
+	const casacore::Vector<int> &feeds( chunk.feedNums() );
+	const casacore::Vector<casacore::RigidVector<double, 3> >&uvw( chunk.visBuf().uvw() );
 
         unsigned spw = chunk.visBuf().spectralWindow();
         unsigned field = chunk.visBuf().fieldId();
-        const casacore::Vector<casacore::Int> &antenna1( chunk.visBuf().antenna1() );
-        const casacore::Vector<casacore::Int> &antenna2( chunk.visBuf().antenna2() );
-        const casacore::Vector<casacore::Int> &scan    ( chunk.visBuf().scan() );
-        const casacore::Vector<casacore::Int> &observation    ( chunk.visBuf().observationId() );
-        casacore::Int array    ( chunk.visBuf().arrayId() );
+        const casacore::Vector<int> &antenna1( chunk.visBuf().antenna1() );
+        const casacore::Vector<int> &antenna2( chunk.visBuf().antenna2() );
+        const casacore::Vector<int> &scan    ( chunk.visBuf().scan() );
+        const casacore::Vector<int> &observation    ( chunk.visBuf().observationId() );
+        int array    ( chunk.visBuf().arrayId() );
 
         const casacore::Vector<casacore::String> &antenna_names( chunk.antNames()) ;
 
 	// casacore::Vector<Vector<casacore::Double> > &uvw=NULL;//( chunk.visIter.uvw(uvw) );
 	//chunk.visIter().uvw(uvw);
-	casacore::Double uvdist=0.0;
+	double uvdist=0.0;
 	
 	// loop over rows
-	for (casacore::uInt i=0; i < ifrs.nelements(); i++) {
-	    casacore::Bool inrange=false;
+	for (unsigned int i=0; i < ifrs.nelements(); i++) {
+	    bool inrange=false;
 	    
 	    uvdist = sqrt( uvw(i)(0)*uvw(i)(0) + uvw(i)(1)*uvw(i)(1) );
 	    
-	    for( casacore::uInt j=0; j<sel_uvrange.ncolumn(); j++) {
+	    for( unsigned int j=0; j<sel_uvrange.ncolumn(); j++) {
 		if( uvdist >= sel_uvrange(0, j) &&
 		    uvdist <= sel_uvrange(1, j) ) 
 		    
@@ -299,8 +300,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
                 totalrowcount++;
 
-                casacore::uInt64 f = chunk.nfIfrTime(ifrs(i), it);
-                casacore::uInt64 c = chunk.num(CORR) * chunk.num(CHAN);
+                std::uint64_t f = chunk.nfIfrTime(ifrs(i), it);
+                std::uint64_t c = chunk.num(CORR) * chunk.num(CHAN);
 
                 // need nfIfrTimeCorr
                 // need nfIfrTimeChan
@@ -380,11 +381,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      This cannot happen in iterFlag(), which is called once per chunk,
      because the "flag" cursor needs to be updated once per row.
   */
-  RFA::IterMode RFAFlagExaminer::iterRow(casacore::uInt irow)
+  RFA::IterMode RFAFlagExaminer::iterRow(unsigned int irow)
     {
       unsigned ifr = chunk.ifrNum(irow);
       
-      for( casacore::uInt ich = 0;
+      for( unsigned int ich = 0;
            ich < chunk.num(CHAN); 
            ich++ ) {
 
@@ -393,7 +394,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           RFlagWord corrs = flag.getFlag(ich, ifr);
           unsigned n_flags = 0;
 
-          for (casacore::uInt icorr = 0; icorr < chunk.num(CORR); icorr++) {
+          for (unsigned int icorr = 0; icorr < chunk.num(CORR); icorr++) {
               if (corrs & 1) {
                   accumflags_correlation[icorr] += 1;
                   n_flags += 1;
@@ -460,7 +461,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(flag_everything) os << " all " ;
     os << casacore::LogIO::POST;
     
-    casacore::Double ffrac=0.0,rffrac=0.0;
+    double ffrac=0.0,rffrac=0.0;
     if(totalcount) ffrac = totalflags*100.0/totalcount;
     if(totalrowcount) rffrac = totalrowflags*100.0/totalrowcount;
 
@@ -495,25 +496,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {
       casacore::Record r;
 
-      r.define("flagged", (casacore::Double) accumTotalFlags);
-      r.define("total"  , (casacore::Double) accumTotalCount);
+      r.define("flagged", (double) accumTotalFlags);
+      r.define("total"  , (double) accumTotalCount);
 
 
-      for (std::map<std::string, std::map<std::string, casacore::uInt64> >::iterator j = accumtotal.begin();
+      for (std::map<std::string, std::map<std::string, std::uint64_t> >::iterator j = accumtotal.begin();
            j != accumtotal.end();
            j++) {
         /* Note here: loop over the keys of accumtotal, not accumflags,
            because accumflags may not have all channel keys */
         
           casacore::Record prop;
-          for (std::map<std::string, casacore::uInt64>::const_iterator i = j->second.begin();
+          for (std::map<std::string, std::uint64_t>::const_iterator i = j->second.begin();
                i != j->second.end();
                i++) {
             
               casacore::Record t;
 
-              t.define("flagged", (casacore::Double) accumflags[j->first][i->first]);
-              t.define("total", (casacore::Double) i->second);
+              t.define("flagged", (double) accumflags[j->first][i->first]);
+              t.define("total", (double) i->second);
               
               prop.defineRecord(i->first, t);
           }

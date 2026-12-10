@@ -32,7 +32,7 @@ public:
 		const SPCIIT image,
 		const casacore::Record *const region,
 		const casacore::String& maskInp,
-		const casacore::String& outname, casacore::Bool overwrite
+		const casacore::String& outname, bool overwrite
 	);
 
 	// destructor

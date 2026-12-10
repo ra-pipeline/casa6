@@ -159,39 +159,39 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //			const casacore::Vector<casacore::Int>& msIds);
   //For simple model a special case for speed 
   
-  void addFlatModel(const casacore::Vector<casacore::Double>& value, const casacore::Vector<casacore::Int>& validfieldids, 
-		    const casacore::Vector<casacore::Int>& msIds);
+  void addFlatModel(const casacore::Vector<double>& value, const casacore::Vector<int>& validfieldids, 
+		    const casacore::Vector<int>& msIds);
 
   //add componentlists or ftmachines 
-  void addModel(const casacore::RecordInterface& rec,  const casacore::Vector<casacore::Int>& msids, const vi::VisBuffer2& vb);
-  void addModel(const casacore::RecordInterface& /*rec*/,  const casacore::Vector<casacore::Int>& /*msids*/, const VisBuffer& /*vb*/){throw(casacore::AipsError("Called the wrong version of VisModelData"));};
+  void addModel(const casacore::RecordInterface& rec,  const casacore::Vector<int>& msids, const vi::VisBuffer2& vb);
+  void addModel(const casacore::RecordInterface& /*rec*/,  const casacore::Vector<int>& /*msids*/, const VisBuffer& /*vb*/){throw(casacore::AipsError("Called the wrong version of VisModelData"));};
 
 
   VisModelDataI * clone ();
 
   //put the model data for this VisBuffer in the modelVisCube
-  casacore::Bool getModelVis(vi::VisBuffer2& vb);
-  casacore::Bool getModelVis(VisBuffer& /*vb*/){throw(casacore::AipsError("called the wrong version of VisModelData"));};
+  bool getModelVis(vi::VisBuffer2& vb);
+  bool getModelVis(VisBuffer& /*vb*/){throw(casacore::AipsError("called the wrong version of VisModelData"));};
   //this is a helper function that writes the model record to the ms 
   void putModelI(const casacore::MeasurementSet& thems, const casacore::RecordInterface& rec,
-		 const casacore::Vector<casacore::Int>& validfields, const casacore::Vector<casacore::Int>& spws,
-		 const casacore::Vector<casacore::Int>& starts, const casacore::Vector<casacore::Int>& nchan,
-		 const casacore::Vector<casacore::Int>& incr, casacore::Bool iscomponentlist=true, casacore::Bool incremental=false)
+		 const casacore::Vector<int>& validfields, const casacore::Vector<int>& spws,
+		 const casacore::Vector<int>& starts, const casacore::Vector<int>& nchan,
+		 const casacore::Vector<int>& incr, bool iscomponentlist=true, bool incremental=false)
   {
     putModel (thems, rec, validfields, spws, starts, nchan, incr, iscomponentlist, incremental);
   }
-  static void putModel(const casacore::MeasurementSet& thems, const casacore::RecordInterface& rec, const casacore::Vector<casacore::Int>& validfields, const casacore::Vector<casacore::Int>& spws, const casacore::Vector<casacore::Int>& starts, const casacore::Vector<casacore::Int>& nchan,  const casacore::Vector<casacore::Int>& incr, casacore::Bool iscomponentlist=true, casacore::Bool incremental=false);
+  static void putModel(const casacore::MeasurementSet& thems, const casacore::RecordInterface& rec, const casacore::Vector<int>& validfields, const casacore::Vector<int>& spws, const casacore::Vector<int>& starts, const casacore::Vector<int>& nchan,  const casacore::Vector<int>& incr, bool iscomponentlist=true, bool incremental=false);
   //Verion 2.0 of putModel to support Intent
   // index Comb is a Matrix of n rows 4 columns 
   //Each row is a unique combination of field_id, spw_id, scan_number, state_id for which this
   //record is valid
   //chansel is Matrix of nspw rows and 4 columns (spw_id, start, nchan, incr)
   static void putModel(const casacore::MeasurementSet& thems,const casacore::RecordInterface& rec,
-		       const casacore::Matrix<casacore::Int>& indexComb, const casacore::Matrix<casacore::Int>& chansel,
-		       casacore::Bool iscomponentlist=true, casacore::Bool incremental=false);
-  void putModelI(const casacore::MeasurementSet& thems,const casacore::RecordInterface& rec, const casacore::Matrix<casacore::Int>& indexComb,
-		 const casacore::Matrix<casacore::Int>& chansel,
-		 casacore::Bool iscomponentlist=true, casacore::Bool incremental=false){
+		       const casacore::Matrix<int>& indexComb, const casacore::Matrix<int>& chansel,
+		       bool iscomponentlist=true, bool incremental=false);
+  void putModelI(const casacore::MeasurementSet& thems,const casacore::RecordInterface& rec, const casacore::Matrix<int>& indexComb,
+		 const casacore::Matrix<int>& chansel,
+		 bool iscomponentlist=true, bool incremental=false){
     putModel(thems, rec, indexComb, chansel, iscomponentlist, incremental);  
   };
 
@@ -204,26 +204,26 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   static void clearModel(const casacore::MeasurementSet& thems, const casacore::String field, const casacore::String spws=casacore::String(""));
 
   //Functions to see if model is defined in the casacore::MS either in the SOURCE table or else in the MAIN
-  casacore::Bool isModelDefinedI(const casacore::Int fieldId, const casacore::MeasurementSet& thems, casacore::String& key, casacore::Int& sourceRow)
+  bool isModelDefinedI(const int fieldId, const casacore::MeasurementSet& thems, casacore::String& key, int& sourceRow)
   {
     return isModelDefined (fieldId, thems, key, sourceRow);
   }
-  static casacore::Bool isModelDefined(const casacore::Int fieldId, const casacore::MeasurementSet& thems, casacore::String& key, casacore::Int& sourceRow);
-  static casacore::Bool isModelDefined(const casacore::String& elkey, const casacore::MeasurementSet& thems);
+  static bool isModelDefined(const int fieldId, const casacore::MeasurementSet& thems, casacore::String& key, int& sourceRow);
+  static bool isModelDefined(const casacore::String& elkey, const casacore::MeasurementSet& thems);
 
   //Get a given model that is defined by key
   //Forcing user to use a casacore::TableRecord rather than Generic casacore::RecordInterface ...just so as to avoid a copy.
-  casacore::Bool getModelRecordI(const casacore::String& theKey, casacore::TableRecord& theRec, const casacore::MeasurementSet& theMs)
+  bool getModelRecordI(const casacore::String& theKey, casacore::TableRecord& theRec, const casacore::MeasurementSet& theMs)
   {
     return getModelRecord (theKey, theRec, theMs);
   }
-  static casacore::Bool getModelRecord(const casacore::String& theKey, casacore::TableRecord& theRec, const casacore::MeasurementSet& theMs);
+  static bool getModelRecord(const casacore::String& theKey, casacore::TableRecord& theRec, const casacore::MeasurementSet& theMs);
 
   // List the fields in the logger
   static void listModel(const casacore::MeasurementSet& thems);
 
   // Returns true if any valid virtual model is found, fieldids of which are also returned 
-  static casacore::Bool hasAnyModel(const casacore::MeasurementSet& thems, casacore::Vector<casacore::Int>& fieldids);
+  static bool hasAnyModel(const casacore::MeasurementSet& thems, casacore::Vector<int>& fieldids);
   static FTMachine* NEW_FT(const casacore::Record& ftrec);
   //check if an addFT or addCompFT is necessary
   //casacore::Bool hasFT(casacore::Int msid, casacore::Int fieldid);
@@ -231,45 +231,45 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //returns a -1 if there is no model for this combination of ms,field,spw...but has not been  // checked yet if there is one
   //returns a -2 if it has been tested before but does have it.
   //returns a 1 if it has a model stored 
-  casacore::Int hasModel(casacore::Int msid, casacore::Int field, casacore::Int spw);
-  casacore::Bool isVersion2() {return (version_p==2);};
+  int hasModel(int msid, int field, int spw);
+  bool isVersion2() {return (version_p==2);};
   void init(const vi::VisBuffer2& vb);
   void init(const VisBuffer& /*vb*/){throw(casacore::AipsError("Called the wrong version of VisModelData"));};
  private:
   void initializeToVis();
-  casacore::Vector<std::shared_ptr<ComponentList> >getCL(const casacore::Int msId, const casacore::Int fieldId, casacore::Int spw);
-  casacore::Vector<std::shared_ptr<FTMachine> >getFT(const casacore::Int msId, const casacore::Int fieldId, casacore::Int spw);
-  static casacore::Bool addToRec(casacore::TableRecord& therec, const casacore::Vector<casacore::Int>& spws);
+  casacore::Vector<std::shared_ptr<ComponentList> >getCL(const int msId, const int fieldId, int spw);
+  casacore::Vector<std::shared_ptr<FTMachine> >getFT(const int msId, const int fieldId, int spw);
+  static bool addToRec(casacore::TableRecord& therec, const casacore::Vector<int>& spws);
   //Version 2.0 
-  static casacore::Bool addToRec(casacore::TableRecord& therec, const casacore::Matrix<casacore::Int>& combindex);
-  static casacore::Bool removeSpwFromMachineRec(casacore::RecordInterface& ftclrec, const casacore::Vector<casacore::Int>& spws);
-  static casacore::Bool removeFTFromRec(casacore::TableRecord& therec, const casacore::String& keyval, const casacore::Bool relabel=true);
-  static casacore::Bool removeSpw(casacore::TableRecord& therec, const casacore::Vector<casacore::Int>& spws, const casacore::Vector<casacore::Int>& fields=casacore::Vector<casacore::Int>(0));
-  static casacore::Bool putModelRecord(const casacore::Vector<casacore::Int>& fieldIds, casacore::TableRecord& theRec, casacore::MeasurementSet& theMS);
+  static bool addToRec(casacore::TableRecord& therec, const casacore::Matrix<int>& combindex);
+  static bool removeSpwFromMachineRec(casacore::RecordInterface& ftclrec, const casacore::Vector<int>& spws);
+  static bool removeFTFromRec(casacore::TableRecord& therec, const casacore::String& keyval, const bool relabel=true);
+  static bool removeSpw(casacore::TableRecord& therec, const casacore::Vector<int>& spws, const casacore::Vector<int>& fields=casacore::Vector<int>(0));
+  static bool putModelRecord(const casacore::Vector<int>& fieldIds, casacore::TableRecord& theRec, casacore::MeasurementSet& theMS);
   //Remove the casacore::Record which has the given key...will exterminate it from both the Source table or Main table
   static void removeRecordByKey(casacore::MeasurementSet& theMS, const casacore::String& theKey);
   //put the casacore::Record by key if sourcerownum=-1 then it is saved in the main table
   //this default should only be used  if the optional SOURCE table in non-existant
-  static void putRecordByKey(casacore::MeasurementSet& theMS, const casacore::String& theKey, const casacore::TableRecord& theRec, const casacore::Int sourceRowNum=-1);
+  static void putRecordByKey(casacore::MeasurementSet& theMS, const casacore::String& theKey, const casacore::TableRecord& theRec, const int sourceRowNum=-1);
   static void deleteDiskImage(casacore::MeasurementSet& theMS, const casacore::String& theKey);
-  static casacore::Int  firstSourceRowRecord(const casacore::Int field, const casacore::MeasurementSet& theMS, 
+  static int  firstSourceRowRecord(const int field, const casacore::MeasurementSet& theMS, 
 				   casacore::TableRecord& rec);
   static void modifyDiskImagePath(casacore::Record& rec, const vi::VisBuffer2& vb);
   void getMatchingMachines(casacore::Vector<std::shared_ptr<FTMachine> >& ft, casacore::Vector<std::shared_ptr<ComponentList> >& cl, const vi::VisBuffer2& vb);
-   void updateHolders(const vi::VisBuffer2& vb, const std::vector<casacore::Int>& index);
+   void updateHolders(const vi::VisBuffer2& vb, const std::vector<int>& index);
   //get all the combinations of field, spw, scan, state in this visbuffer
-  void getUniqueIndicesComb(const vi::VisBuffer2& vb, casacore::Vector< casacore::Vector<casacore::Int> >& retval);
+  void getUniqueIndicesComb(const vi::VisBuffer2& vb, casacore::Vector< casacore::Vector<int> >& retval);
   casacore::Block<casacore::Vector<std::shared_ptr<ComponentList> > > clholder_p;
   casacore::Block<casacore::Vector<std::shared_ptr<FTMachine> > > ftholder_p;
-  casacore::Block<casacore::Vector<casacore::Double> > flatholder_p;
+  casacore::Block<casacore::Vector<double> > flatholder_p;
   std::shared_ptr<ComponentFTMachine> cft_p;
-  casacore::Cube<casacore::Int> ftindex_p;
-  casacore::Cube<casacore::Int> clindex_p;
+  casacore::Cube<int> ftindex_p;
+  casacore::Cube<int> clindex_p;
   //These 2 maps will hold the index of ftholder_p or clholder_p from key (field_id, spw_id, scan, state, msid)
-  std::map<std::vector<casacore::Int>, casacore::Int > ftindex2_p;
-  std::map<std::vector<casacore::Int>, casacore::Int > clindex2_p;
-  casacore::Int version_p;
-  static casacore::Bool initialize;
+  std::map<std::vector<int>, int > ftindex2_p;
+  std::map<std::vector<int>, int > clindex2_p;
+  int version_p;
+  static bool initialize;
 };
 
 }// end namespace refim

@@ -60,22 +60,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	private:
 		void task();
 		void reset();
-          void writeBackToFullImage(const casacore::String imagename, const casacore::Int chanBeg, const casacore::Int chanEnd, std::shared_ptr<casacore::ImageInterface<casacore::Float> > subimptr);
-          void getSubImage(std::shared_ptr<casacore::ImageInterface<casacore::Float> >& subimptr, const casacore::Int chanBeg, const casacore::Int chanEnd, const casacore::String imagename, const casacore::Bool lock=false);
-          void divideModelByWeight(casacore::String imageName, std::shared_ptr<casacore::ImageInterface<casacore::Float> >&submodel, const casacore::Int startchan, const casacore::Int endchan, const casacore::String weightname);
+          void writeBackToFullImage(const casacore::String imagename, const int chanBeg, const int chanEnd, std::shared_ptr<casacore::ImageInterface<float> > subimptr);
+          void getSubImage(std::shared_ptr<casacore::ImageInterface<float> >& subimptr, const int chanBeg, const int chanEnd, const casacore::String imagename, const bool lock=false);
+          void divideModelByWeight(casacore::String imageName, std::shared_ptr<casacore::ImageInterface<float> >&submodel, const int startchan, const int endchan, const casacore::String weightname);
           std::shared_ptr<SIImageStore> subImageStore(const int whichImageId=0);
-          std::shared_ptr<SIImageStore> multiTermImageStore(const casacore::Int imId);
+          std::shared_ptr<SIImageStore> multiTermImageStore(const int imId);
 	  
-	  void copyBeamSet(casacore::ImageInterface<casacore::Float>& subpsf, const casacore::Int imageid);
+	  void copyBeamSet(casacore::ImageInterface<float>& subpsf, const int imageid);
 	  casacore::String myName_p;
 		casacore::Vector<SynthesisParamsSelect> dataSel_p;
 		casacore::Vector<SynthesisParamsImage> imSel_p;
 		casacore::Vector<SynthesisParamsGrid> gridSel_p;
 		casacore::Vector<casacore::Record> ftmRec_p;
 		casacore::Vector<casacore::Record> iftmRec_p;
-		casacore::Vector<casacore::Int> polRep_p;
-		casacore::Vector<casacore::Int> chanRange_p;
-		casacore::Bool dopsf_p;
+		casacore::Vector<int> polRep_p;
+		casacore::Vector<int> chanRange_p;
+		bool dopsf_p;
 		casacore::Record controlRecord_p;
 		casacore::Record weightParams_p;
 		casacore::Record returnRec_p;
@@ -86,10 +86,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  casacore::Vector<casacore::String> weightNames_p;
           casacore::Vector<casacore::String> pbNames_p;
           casacore::String movingSource_p;
-		casacore::Bool status_p;
-		casacore::Bool retuning_p;
-          casacore::Bool doPB_p;
-          casacore::Vector<casacore::Int> nterms_p;
+		bool status_p;
+		bool retuning_p;
+          bool doPB_p;
+          casacore::Vector<int> nterms_p;
 	};
 	
 	

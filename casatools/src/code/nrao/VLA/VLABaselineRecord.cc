@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <cstdint>
 #include <nrao/VLA/VLABaselineRecord.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -38,7 +39,7 @@ VLABaselineRecord::VLABaselineRecord()
 {
 }
 
-VLABaselineRecord::VLABaselineRecord(ByteSource& record, uInt offset)
+VLABaselineRecord::VLABaselineRecord(ByteSource& record, unsigned int offset)
   :itsRecord(record),
    itsOffset(offset)
 {
@@ -50,7 +51,7 @@ VLABaselineRecord::VLABaselineRecord(ByteSource& record, uInt offset)
 VLABaselineRecord::~VLABaselineRecord() {
 }
 
-void VLABaselineRecord::attach(ByteSource& record, uInt offset) {
+void VLABaselineRecord::attach(ByteSource& record, unsigned int offset) {
   DebugAssert(record.isReadable(), AipsError);
   DebugAssert(record.isSeekable(), AipsError);
   itsRecord = record;
@@ -79,7 +80,7 @@ VLABaselineRecord::Type VLABaselineRecord::type(const String& typeName) {
   String canonicalCase(typeName);
   casacore::ToLowerCaseInPlace(canonicalCase);
   VLABaselineRecord::Type t;
-  for (uInt i = 0; i < NUMBER_TYPES; i++) {
+  for (unsigned int i = 0; i < NUMBER_TYPES; i++) {
     t = (VLABaselineRecord::Type) i;
     if (casacore::EqualStringsAndNotEmpty(canonicalCase, VLABaselineRecord::name(t))) {
       return t;
@@ -88,10 +89,10 @@ VLABaselineRecord::Type VLABaselineRecord::type(const String& typeName) {
   return VLABaselineRecord::UNKNOWN_TYPE;
 }
 
-uInt VLABaselineRecord::scale(uInt headerOffset) const {
-  const Int64 where = itsOffset + headerOffset + 1;
+unsigned int VLABaselineRecord::scale(unsigned int headerOffset) const {
+  const std::int64_t where = itsOffset + headerOffset + 1;
   itsRecord.seek(where);
-  Char exponent;
+  char exponent;
   itsRecord >> exponent;
   // The exponent can sometimes be negative (after April 9 1997) - Another
   // undocumented feature.
@@ -100,31 +101,31 @@ uInt VLABaselineRecord::scale(uInt headerOffset) const {
   // cout << "exponent: " << setbase(10) << Int(exponent) << endl;
   // DONT ASK WHERE THE 8 COMES FROM ITS **UNDOCUMENTED** EXCEPT IN THE SOURCE
   // CODE FOR THE AIPS TASK FILLM!!!
-  uInt scale = 1 << (exponent+8);
+  unsigned int scale = 1 << (exponent+8);
   DebugAssert(scale != 0, AipsError);
   return scale;
 }
 
-uInt VLABaselineRecord::ant1(uInt headerOffset) const {
-  const Int64 where = itsOffset + headerOffset;
+unsigned int VLABaselineRecord::ant1(unsigned int headerOffset) const {
+  const std::int64_t where = itsOffset + headerOffset;
   itsRecord.seek(where);
-  uChar byte[2]; // read as two bytes to defeat byte swapping
+  unsigned char byte[2]; // read as two bytes to defeat byte swapping
   itsRecord.read(2, byte);
   byte[0] &= 0xe0;
   byte[0] >>= 5;
   byte[1] &= 0x03;
   byte[1] <<= 2;
-  uInt ant1 = byte[1] | byte[0];
+  unsigned int ant1 = byte[1] | byte[0];
   DebugAssert(ant1 < 32, AipsError);
   return ant1;
 }
 
-uInt VLABaselineRecord::ant2(uInt headerOffset) const {
-  const Int64 where = itsOffset + headerOffset + 1;
+unsigned int VLABaselineRecord::ant2(unsigned int headerOffset) const {
+  const std::int64_t where = itsOffset + headerOffset + 1;
   itsRecord.seek(where);
-  uChar byte;
+  unsigned char byte;
   itsRecord >> byte;
-  uInt ant2 = byte & 0x1f;
+  unsigned int ant2 = byte & 0x1f;
   DebugAssert(ant2 < 32, AipsError);
   return ant2;
 }

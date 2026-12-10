@@ -127,12 +127,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   // Code obtained from Deconvolver.cc
-  void SDAlgorithmMEM::takeOneStep( Float /*loopgain*/, 
-					    Int cycleNiter, 
-					    Float cycleThreshold, 
-					    Float &peakresidual, 
-					    Float &modelflux, 
-					    Int &iterdone)
+  void SDAlgorithmMEM::takeOneStep( float /*loopgain*/, 
+					    int cycleNiter, 
+					    float cycleThreshold, 
+					    float &peakresidual, 
+					    float &modelflux, 
+					    int &iterdone)
   {
     LogIO os( LogOrigin("SDAlgorithmMEM","takeOneStep",WHERE) );
     // tmp
@@ -154,10 +154,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsImages->model()->set( 0.0 );
     
     // Add to construction params
-    Float targetFlux=1.0;
-    Bool constrainTargetFlux=false;
-    Bool initializeModel=true; // Use incremental model ?
-    Bool imagePlane=true; // Use full image plane. Otherwise, use inner quarter.
+    float targetFlux=1.0;
+    bool constrainTargetFlux=false;
+    bool initializeModel=true; // Use incremental model ?
+    bool imagePlane=true; // Use full image plane. Otherwise, use inner quarter.
     
     CEMemModel memer( *itsEnt, *(itsImages->model()), cycleNiter, cycleThreshold,
 		      targetFlux, constrainTargetFlux, 
@@ -166,8 +166,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (!initializeModel) {
       Record info=itsImages->model()->miscInfo();
       try {
-	Float alpha = 0.0;
-	Float beta = 0.0;
+	float alpha = 0.0;
+	float beta = 0.0;
 	info.get("ALPHA", alpha);
 	memer.setAlpha(alpha);
 	info.get("BETA", beta);
@@ -187,7 +187,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     memer.setMask(*(itsImages->mask()));
 
-    std::shared_ptr<ResidualEquation<Lattice<Float> > > residEqn;
+    std::shared_ptr<ResidualEquation<Lattice<float> > > residEqn;
 
     if (imagePlane) {
       residEqn.reset(new IPLatConvEquation (*(itsImages->psf()), *(itsImages->residual())));

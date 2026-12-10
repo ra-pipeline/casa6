@@ -34,8 +34,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 //----------------------------------------------------------------------------
 
 // Static data initialization
-std::map <Int, String> CTEnums::theirFieldMap;
-std::map <Int, DataType> CTEnums::theirTypeMap;
+std::map <int, String> CTEnums::theirFieldMap;
+std::map <int, DataType> CTEnums::theirTypeMap;
 
 //----------------------------------------------------------------------------
 
@@ -97,7 +97,7 @@ void CTEnums::initMaps ()
 
 //----------------------------------------------------------------------------
 
-String CTEnums::fieldName (Int enumField)
+String CTEnums::fieldName (int enumField)
 {
 // Static function to look up the field name:
 // Inputs:
@@ -116,7 +116,7 @@ String CTEnums::fieldName (Int enumField)
 
 //----------------------------------------------------------------------------
 
-Block<String> CTEnums::fieldNames (const Vector<Int>& enumFields)
+Block<String> CTEnums::fieldNames (const Vector<int>& enumFields)
 {
 // Static function to look up a set of field names:
 // Inputs:
@@ -127,9 +127,9 @@ Block<String> CTEnums::fieldNames (const Vector<Int>& enumFields)
 //    Exception if invalid field enumeration.
 //
   // Return the column names
-  uInt nFields = enumFields.nelements();
+  unsigned int nFields = enumFields.nelements();
   Block<String> names(nFields);
-  for (uInt i=0; i < nFields; i++) {
+  for (unsigned int i=0; i < nFields; i++) {
     names[i] = fieldName (enumFields(i));
   };
   return names;
@@ -137,7 +137,7 @@ Block<String> CTEnums::fieldNames (const Vector<Int>& enumFields)
 
 //----------------------------------------------------------------------------
 
-DataType CTEnums::basicType (Int enumField)
+DataType CTEnums::basicType (int enumField)
 {
 // Static function to look up the basic field data type:
 // Inputs:

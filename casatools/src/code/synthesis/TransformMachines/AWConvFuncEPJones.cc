@@ -69,7 +69,7 @@ namespace casa{
   //----------------------------------------------------------------------
   // Find the offset between the VB and the image phase center
   //
-  Vector<Double> AWConvFuncEPJones::findPointingOffset(const ImageInterface<Complex>& image,
+  Vector<double> AWConvFuncEPJones::findPointingOffset(const ImageInterface<Complex>& image,
 						       const VisBuffer& vb)
   {
     storeImageParams(image,vb);
@@ -80,15 +80,15 @@ namespace casa{
 
     MDirection fieldDir=direction1_p;
     //shift from center
-    pixFieldGrad_p(0) = pixFieldGrad_p(0) - Double(nx_p / 2);
-    pixFieldGrad_p(1) = pixFieldGrad_p(1) - Double(ny_p / 2);
+    pixFieldGrad_p(0) = pixFieldGrad_p(0) - double(nx_p / 2);
+    pixFieldGrad_p(1) = pixFieldGrad_p(1) - double(ny_p / 2);
 
     //    Int convSampling=aTerm_p->getOversampling();
-    Int convSampling=getOversampling(*psTerm_p,*wTerm_p,*aTerm_p);
+    int convSampling=getOversampling(*psTerm_p,*wTerm_p,*aTerm_p);
 
     //phase gradient per pixel to apply
-    pixFieldGrad_p(0) = -pixFieldGrad_p(0)*2.0*M_PI/Double(nx_p)/Double(convSampling);
-    pixFieldGrad_p(1) = -pixFieldGrad_p(1)*2.0*M_PI/Double(ny_p)/Double(convSampling);
+    pixFieldGrad_p(0) = -pixFieldGrad_p(0)*2.0*M_PI/double(nx_p)/double(convSampling);
+    pixFieldGrad_p(1) = -pixFieldGrad_p(1)*2.0*M_PI/double(ny_p)/double(convSampling);
 
     return pixFieldGrad_p;
   }
@@ -97,15 +97,15 @@ namespace casa{
   //
   void AWConvFuncEPJones::makeConvFunction(const ImageInterface<Complex>& image,
 					   const VisBuffer& vb,
-					   const Int wConvSize,
+					   const int wConvSize,
 					   const std::shared_ptr<PolOuterProduct>& pop,
-					   const Float pa,
-					   const Float dpa,
-					   const Vector<Double>& uvScale, const Vector<Double>& uvOffset,
-					   const Matrix<Double>& spwFreqSel,
+					   const float pa,
+					   const float dpa,
+					   const Vector<double>& uvScale, const Vector<double>& uvOffset,
+					   const Matrix<double>& spwFreqSel,
 					   CFStore2& cfs,
 					   CFStore2& cfwts,
-					   Bool fillCF)
+					   bool fillCF)
   {
     findPointingOffset(image,vb);
     AWConvFunc::makeConvFunction(image,vb,wConvSize,pop,pa,dpa,uvScale,uvOffset,spwFreqSel,cfs,cfwts,fillCF);
@@ -148,7 +148,7 @@ namespace casa{
     //image signature changed...rather simplistic for now
     if((iimage.shape().product() != nx_p*ny_p*nchan_p*npol_p) || nchan_p < 1){
       csys_p=iimage.coordinates();
-      Int coordIndex=csys_p.findCoordinate(Coordinate::DIRECTION);
+      int coordIndex=csys_p.findCoordinate(Coordinate::DIRECTION);
       AlwaysAssert(coordIndex>=0, AipsError);
       directionIndex_p=coordIndex;
       dc_p=csys_p.directionCoordinate(directionIndex_p);
@@ -161,7 +161,7 @@ namespace casa{
       if (tel.length() == 0 || !casacore::StringContains(tel, "VLA") ||
 	  !MeasTable::Observatory(pos,tel)) {
 	// unknown observatory, use first antenna
-   	  Int ant1=vb.antenna1()(0);
+   	  int ant1=vb.antenna1()(0);
 	  pos=vb.msColumns().antenna().positionMeas()(ant1);
       }
       //cout << "TELESCOPE " << tel << endl;
@@ -179,7 +179,7 @@ namespace casa{
       // pointingPix_p.resize(nx_p, ny_p);
       // pointingPix_p.set(false);
       coordIndex=csys_p.findCoordinate(Coordinate::SPECTRAL);
-      Int pixAxis=csys_p.pixelAxes(coordIndex)[0];
+      int pixAxis=csys_p.pixelAxes(coordIndex)[0];
       nchan_p=iimage.shape()(pixAxis);
       coordIndex=csys_p.findCoordinate(Coordinate::STOKES);
       pixAxis=csys_p.pixelAxes(coordIndex)[0];

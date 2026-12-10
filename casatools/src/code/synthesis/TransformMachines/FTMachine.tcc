@@ -28,8 +28,8 @@
 
     thegrid.resize();
     void * ptr = nullptr;
-    casacore::Array<casacore::Float> tmpFloat;
-    casacore::Array<casacore::Double> tmpDouble;
+    casacore::Array<float> tmpFloat;
+    casacore::Array<double> tmpDouble;
     casacore::IPosition shp;
     bool del;
     if((whatType<Array<T>>()==casacore::TpArrayComplex)){
@@ -71,23 +71,23 @@
 
       tmpFloat.set(0.0);
       shp=tmpFloat.shape();
-      Int end_indx = 0;
+      int end_indx = 0;
       //cerr << "getgrid "  << sum(griddedData) << endl;
       casacore::IPosition in(4, 0, 0, 0, 0);
       casacore::IPosition out(4, 0,0,0,0);
 
       tmpFloat = real(griddedData);
       //cerr << "tmpFloat "  << sum(tmpFloat) << endl;
-      for (casacore::Int cc=0; cc< shp[3]; ++cc){
+      for (int cc=0; cc< shp[3]; ++cc){
 	in[3]=cc;
 	out[3]=cc;
-	for(casacore::Int pp=0; pp< shp[2]; ++pp){
+	for(int pp=0; pp< shp[2]; ++pp){
 	  in[2]=pp;
 	  out[2]=pp;
 
-	  for (casacore::Int yy=-shp[1]/2; yy< shp[1]-shp[1]/2; ++yy){
+	  for (int yy=-shp[1]/2; yy< shp[1]-shp[1]/2; ++yy){
 
-	    for(casacore::Int xx=-shp[0]/2; xx< shp[0]-shp[0]/2; ++xx){
+	    for(int xx=-shp[0]/2; xx< shp[0]-shp[0]/2; ++xx){
 	      in[0]=xx + shp[0]/2;
 	      in[1]=yy + shp[1]/2;
 	      out[0]=-xx + shp[0]/2;
@@ -126,16 +126,16 @@
       casacore::IPosition in(4, 0, 0, 0, 0);
       casacore::IPosition out(4, 0,0,0,0);
 
-      for (casacore::Int cc=0; cc< shp[3]; ++cc){
+      for (int cc=0; cc< shp[3]; ++cc){
 	in[3]=cc;
 	out[3]=cc;
-	for(casacore::Int pp=0; pp< shp[2]; ++pp){
+	for(int pp=0; pp< shp[2]; ++pp){
 	  in[2]=pp;
 	  out[2]=pp;
 
-	  for (casacore::Int yy=-shp[1]/2; yy< shp[1]-shp[1]/2; ++yy){
+	  for (int yy=-shp[1]/2; yy< shp[1]-shp[1]/2; ++yy){
 
-	    for(casacore::Int xx=-shp[0]/2; xx< shp[0]-shp[0]/2; ++xx){
+	    for(int xx=-shp[0]/2; xx< shp[0]-shp[0]/2; ++xx){
 	      in[0]=xx + shp[0]/2;
 	      in[1]=yy + shp[1]/2;
 	      out[0]=-xx + shp[0]/2;

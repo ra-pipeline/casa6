@@ -125,32 +125,32 @@ class FlagVersion
 
       // Specify the casacore::Table column names to use as flag columns.
       // For example, for a casacore::MS, they are "FLAG" and "FLAG_ROW". 
-      casacore::Bool attachFlagColumns(casacore::String version, casacore::ScalarColumn<casacore::Bool> &rowflag, 
-                 casacore::ArrayColumn<casacore::Bool> &flags, casacore::Table &subtab);
+      bool attachFlagColumns(casacore::String version, casacore::ScalarColumn<bool> &rowflag, 
+                 casacore::ArrayColumn<bool> &flags, casacore::Table &subtab);
 
       // Save current main table flags into a separate version 
       // These keeps a copy in the main table too. 
       // "merge" can be one of 'or','and','replace'
-      casacore::Bool saveFlagVersion( casacore::String versionname, casacore::String comment, 
+      bool saveFlagVersion( casacore::String versionname, casacore::String comment, 
                   casacore::String merge=casacore::String("replace") );
 
       // Copy flags from a flag version, into the main table 
-      casacore::Bool restoreFlagVersion(casacore::String versionname, 
+      bool restoreFlagVersion(casacore::String versionname, 
                      casacore::String merge=casacore::String("replace") );
 
       // Delete a version. This does not touch or update the main table 
-      casacore::Bool deleteFlagVersion( casacore::String versionname );
+      bool deleteFlagVersion( casacore::String versionname );
 
       // Clear all main table flags 
-      casacore::Bool clearAllFlags();
+      bool clearAllFlags();
 
    private:
       void FlagVersionError( casacore::String msg );
       
-      casacore::Bool readVersionList();
-      casacore::Bool saveFlagsInto(casacore::Table &fromFTab, casacore::Table &toFTab, 
+      bool readVersionList();
+      bool saveFlagsInto(casacore::Table &fromFTab, casacore::Table &toFTab, 
                 casacore::String merge = casacore::String("replace"));
-      casacore::Bool doesVersionExist( casacore::String versionname );
+      bool doesVersionExist( casacore::String versionname );
 
       /* Variables to be maintained for the root casacore::Table */
       casacore::String verlistfile_p;
@@ -162,7 +162,7 @@ class FlagVersion
       casacore::String tabname_p;
       casacore::Vector<casacore::String> versionlist_p;
       casacore::Vector<casacore::String> commentlist_p;
-      casacore::Bool fcol_p, frcol_p;
+      bool fcol_p, frcol_p;
       unsigned nrows_p;
 
       casacore::Table subflagtable_p;

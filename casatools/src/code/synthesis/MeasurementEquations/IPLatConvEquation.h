@@ -123,8 +123,8 @@ class IPLatConvEquation:
 public:
 
   // Construct the LatConvEquation setting the psf and measured data
-  IPLatConvEquation(casacore::Lattice<casacore::Float> & psf, 
-		  casacore::Lattice<casacore::Float> & dirtyImage);
+  IPLatConvEquation(casacore::Lattice<float> & psf, 
+		  casacore::Lattice<float> & dirtyImage);
 
   // Somewhere I read that a destructor should alway be defined even if it
   // does nothing (as this one does).
@@ -133,14 +133,14 @@ public:
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution.  
-  virtual casacore::Bool residual(casacore::Lattice<casacore::Float> & result, 
-			const LinearModel< casacore::Lattice<casacore::Float> > & model);
+  virtual bool residual(casacore::Lattice<float> & result, 
+			const LinearModel< casacore::Lattice<float> > & model);
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution.   Also return chisq.
-  virtual casacore::Bool residual(casacore::Lattice<casacore::Float> & result, casacore::Float & chisq, 
-			const LinearModel< casacore::Lattice<casacore::Float> > & model);
+  virtual bool residual(casacore::Lattice<float> & result, float & chisq, 
+			const LinearModel< casacore::Lattice<float> > & model);
 
 private:
 
@@ -148,7 +148,7 @@ private:
   IPLatConvEquation();
 
   // Factor by which we normalize the PSF for the second convolution
-  casacore::Float itsQ;
+  float itsQ;
 
 };
 

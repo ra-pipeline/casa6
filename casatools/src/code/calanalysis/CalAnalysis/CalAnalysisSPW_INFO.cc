@@ -109,7 +109,7 @@ CalAnalysis::SPW_INFO::SPW_INFO( const String& oTableName ) {
   String oSPWName( oTableName + "/SPECTRAL_WINDOW" );
 
   CTSpectralWindow oCalSPW( oSPWName, Table::Old );
-  ArrayColumn<Double> oFreqACD( MSSpWindowColumns(oCalSPW).chanFreq() );
+  ArrayColumn<double> oFreqACD( MSSpWindowColumns(oCalSPW).chanFreq() );
 
 
   // Initialize this instance
@@ -118,14 +118,14 @@ CalAnalysis::SPW_INFO::SPW_INFO( const String& oTableName ) {
 
   uiNumSPW = oFreqACD.nrow();
 
-  oSPW = Vector<uInt>( uiNumSPW );
-  indgen<uInt>( oSPW, 0 );
+  oSPW = Vector<unsigned int>( uiNumSPW );
+  indgen<unsigned int>( oSPW, 0 );
 
-  oNumChannel = Vector<uInt>( uiNumSPW );
-  for ( uInt s=0; s<uiNumSPW; s++ ) oNumChannel[s] = oFreqACD( s ).nelements();
+  oNumChannel = Vector<unsigned int>( uiNumSPW );
+  for ( unsigned int s=0; s<uiNumSPW; s++ ) oNumChannel[s] = oFreqACD( s ).nelements();
 
-  oFrequency = Vector<Vector<Double> >( uiNumSPW );
-  for ( uInt s=0; s<uiNumSPW; s++ ) oFrequency[s] = oFreqACD( s );
+  oFrequency = Vector<Vector<double> >( uiNumSPW );
+  for ( unsigned int s=0; s<uiNumSPW; s++ ) oFrequency[s] = oFreqACD( s );
 
 
   // Return
@@ -173,8 +173,8 @@ CalAnalysis::SPW_INFO::SPW_INFO( const SPW_INFO& oSPWInfoIn ) {
 
   oNumChannel = oSPWInfoIn.oNumChannel.copy();
 
-  oFrequency = Vector<Vector<Double> >( uiNumSPW );
-  for ( uInt s=0; s<uiNumSPW; s++ ) {
+  oFrequency = Vector<Vector<double> >( uiNumSPW );
+  for ( unsigned int s=0; s<uiNumSPW; s++ ) {
     oFrequency[s] = oSPWInfoIn.oFrequency[s].copy();
   }
 
@@ -219,11 +219,11 @@ CalAnalysis::SPW_INFO::SPW_INFO( void ) {
   bValid = false;
 
   uiNumSPW = 0;
-  oSPW = Vector<uInt>();
+  oSPW = Vector<unsigned int>();
 
-  oNumChannel = Vector<uInt>();
+  oNumChannel = Vector<unsigned int>();
 
-  oFrequency = Vector<Vector<Double> >();
+  oFrequency = Vector<Vector<double> >();
 
 
   // Return
@@ -307,8 +307,8 @@ CalAnalysis::SPW_INFO& CalAnalysis::SPW_INFO::operator=(
     oNumChannel = oSPWInfoIn.oNumChannel.copy();
 
     oFrequency.resize();
-    oFrequency = Vector<Vector<Double> >( uiNumSPW );
-    for ( uInt s=0; s<uiNumSPW; s++ ) {
+    oFrequency = Vector<Vector<double> >( uiNumSPW );
+    for ( unsigned int s=0; s<uiNumSPW; s++ ) {
       oFrequency[s].resize();
       oFrequency[s] = oSPWInfoIn.oFrequency[s].copy();
     }
@@ -363,12 +363,12 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Bool CalAnalysis::SPW_INFO::freq( const Vector<uInt>& oSPWIn,
-    const Vector<Vector<uInt> >& oChannelIn, Vector<Double>& oFreqOut ) const {
+bool CalAnalysis::SPW_INFO::freq( const Vector<unsigned int>& oSPWIn,
+    const Vector<Vector<unsigned int> >& oChannelIn, Vector<double>& oFreqOut ) const {
 
   // Declare the success boolean
 
-  Bool success( false );
+  bool success( false );
 
 
   // Check the inputs
@@ -383,14 +383,14 @@ Bool CalAnalysis::SPW_INFO::freq( const Vector<uInt>& oSPWIn,
 
   oFreqOut.resize();
 
-  uInt uiNumFreqOut = 0;
+  unsigned int uiNumFreqOut = 0;
 
 
   // Load the output frequency vector with the frequencies specified by the
   // spectral window and channel numbers
 
-  for ( uInt s=0; s<oSPWIn.nelements(); s++ ) {
-    for ( uInt c=0; c<oChannelIn[s].nelements(); c++ ) {
+  for ( unsigned int s=0; s<oSPWIn.nelements(); s++ ) {
+    for ( unsigned int c=0; c<oChannelIn[s].nelements(); c++ ) {
       oFreqOut.resize( ++uiNumFreqOut, true );
       oFreqOut[uiNumFreqOut-1] = oFrequency[oSPWIn[s]][oChannelIn[s][c]];
     }
@@ -444,13 +444,13 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Bool CalAnalysis::SPW_INFO::spwInfoCheck( const Vector<uInt>& oSPWIn,
-    const Vector<Vector<uInt> >& oChannelIn, Vector<uInt>& oSPWOut,
-    Vector<Vector<uInt> >& oChannelOut ) const {
+bool CalAnalysis::SPW_INFO::spwInfoCheck( const Vector<unsigned int>& oSPWIn,
+    const Vector<Vector<unsigned int> >& oChannelIn, Vector<unsigned int>& oSPWOut,
+    Vector<Vector<unsigned int> >& oChannelOut ) const {
 
   // Declare the success boolean
 
-  Bool success( false );
+  bool success( false );
 
 
   // Does this instance contain valid spectral window and channel numbers?
@@ -464,9 +464,9 @@ Bool CalAnalysis::SPW_INFO::spwInfoCheck( const Vector<uInt>& oSPWIn,
   // Get the output sorted unique spectral window number vector
 
   oSPWOut.resize();
-  unique<uInt>( oSPWIn, oSPWOut );
+  unique<unsigned int>( oSPWIn, oSPWOut );
 
-  uInt uiNumSPWOut = oSPWOut.nelements();
+  unsigned int uiNumSPWOut = oSPWOut.nelements();
 
 
   // Check the output spectral window numbers
@@ -476,8 +476,8 @@ Bool CalAnalysis::SPW_INFO::spwInfoCheck( const Vector<uInt>& oSPWIn,
     return success;
   }
 
-  for ( uInt s=0; s<uiNumSPWOut; s++ ) {
-    if ( !exists<uInt>( oSPWOut[s], oSPW ) ) {
+  for ( unsigned int s=0; s<uiNumSPWOut; s++ ) {
+    if ( !exists<unsigned int>( oSPWOut[s], oSPW ) ) {
       success = false;
       return success;
     }
@@ -488,17 +488,17 @@ Bool CalAnalysis::SPW_INFO::spwInfoCheck( const Vector<uInt>& oSPWIn,
   // window vector has duplicates, the channels corresponding to these
   // duplicates are concatenated.
 
-  uInt uiNumSPWIn = oSPWIn.nelements();
+  unsigned int uiNumSPWIn = oSPWIn.nelements();
 
   oChannelOut.resize( uiNumSPWOut, false );
 
-  for ( uInt so=0; so<uiNumSPWOut; so++ ) {
+  for ( unsigned int so=0; so<uiNumSPWOut; so++ ) {
     oChannelOut[so].resize();
-    for ( uInt si=0; si<uiNumSPWIn; si++ ) {
+    for ( unsigned int si=0; si<uiNumSPWIn; si++ ) {
       if ( oSPWIn[si] != oSPWOut[so] ) continue;
-      uInt uiNumChannelOut = oChannelOut[so].nelements();
-      uInt uiNumChannelIn = oChannelIn[si].nelements();
-      for ( uInt c=0; c<uiNumChannelIn; c++ ) {
+      unsigned int uiNumChannelOut = oChannelOut[so].nelements();
+      unsigned int uiNumChannelIn = oChannelIn[si].nelements();
+      for ( unsigned int c=0; c<uiNumChannelIn; c++ ) {
 	oChannelOut[so].resize( ++uiNumChannelOut, true );
         oChannelOut[so][uiNumChannelOut-1] = oChannelIn[si][c];
       }
@@ -508,9 +508,9 @@ Bool CalAnalysis::SPW_INFO::spwInfoCheck( const Vector<uInt>& oSPWIn,
 
   // Get output sorted unique channels within each spectral window
 
-  for ( uInt s=0; s<uiNumSPWOut; s++ ) {
-    Vector<uInt> oChannelTemp;
-    unique<uInt>(oChannelOut[s], oChannelTemp);
+  for ( unsigned int s=0; s<uiNumSPWOut; s++ ) {
+    Vector<unsigned int> oChannelTemp;
+    unique<unsigned int>(oChannelOut[s], oChannelTemp);
     oChannelOut[s].resize();
     oChannelOut[s] = oChannelTemp;
   }
@@ -518,9 +518,9 @@ Bool CalAnalysis::SPW_INFO::spwInfoCheck( const Vector<uInt>& oSPWIn,
 
   // Check the output channels for each spectral window
 
-  for ( uInt s=0; s<uiNumSPWOut; s++ ) {
-    uInt uiNumChannelOut = oChannelOut[s].nelements();
-    for ( uInt c=0; c<uiNumChannelOut; c++ ) {
+  for ( unsigned int s=0; s<uiNumSPWOut; s++ ) {
+    unsigned int uiNumChannelOut = oChannelOut[s].nelements();
+    for ( unsigned int c=0; c<uiNumChannelOut; c++ ) {
       if ( oChannelOut[s][c] >= oNumChannel[oSPWOut[s]] ) {
         success = false;
         return success;

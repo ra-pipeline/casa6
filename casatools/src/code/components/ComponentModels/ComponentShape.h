@@ -163,10 +163,10 @@ public:
   // are usually interpreted as the 1-sigma bounds in latitude/longitude and
   // implicitly assume a Gaussian distribution.
   // <group>
-  void setRefDirectionError(const casacore::Quantum<casacore::Double>& newRefDirErrLat, 
-			    const casacore::Quantum<casacore::Double>& newRefDirErrLong);
-  const casacore::Quantum<casacore::Double>& refDirectionErrorLat() const;
-  const casacore::Quantum<casacore::Double>& refDirectionErrorLong() const;
+  void setRefDirectionError(const casacore::Quantum<double>& newRefDirErrLat, 
+			    const casacore::Quantum<double>& newRefDirErrLong);
+  const casacore::Quantum<double>& refDirectionErrorLat() const;
+  const casacore::Quantum<double>& refDirectionErrorLong() const;
   // </group>
 
   // copy direction info from that object to this object
@@ -175,7 +175,7 @@ public:
   // Calculate the proportion of the flux that is in a pixel of specified size
   // centered in the specified direction. The returned value will always be
   // between zero and one (inclusive).
-  virtual casacore::Double sample(const casacore::MDirection& direction,
+  virtual double sample(const casacore::MDirection& direction,
 			const casacore::MVAngle& pixelLatSize, 
 			const casacore::MVAngle& pixelLongSize) const = 0;
 
@@ -185,7 +185,7 @@ public:
   // available that uses the single pixel sample function described above.
   // However customised versions of this function will be more efficient as
   // intermediate values only need to be computed once.
-  virtual void sample(casacore::Vector<casacore::Double>& scale, 
+  virtual void sample(casacore::Vector<double>& scale, 
 		      const casacore::Vector<casacore::MDirection::MVType>& directions, 
 		      const casacore::MDirection::Ref& refFrame,
 		      const casacore::MVAngle& pixelLatSize,
@@ -204,8 +204,8 @@ public:
   // component. This means for symmetric components, where the reference
   // direction is at the centre, that the Fourier transform will always be
   // real.
-  virtual casacore::DComplex visibility(const casacore::Vector<casacore::Double>& uvw,
-			      const casacore::Double& frequency) const = 0;
+  virtual casacore::DComplex visibility(const casacore::Vector<double>& uvw,
+			      const double& frequency) const = 0;
 
   // Same as the previous function except that many (u,v,w) points can be
   // sampled at once. The observation frequency is the same for all the
@@ -215,17 +215,17 @@ public:
   // visibility function described above.  However customised versions of this
   // function may be more efficient as intermediate values only need to be
   // computed once.
-  virtual void visibility(casacore::Vector<casacore::DComplex>& scale, const casacore::Matrix<casacore::Double>& uvw,
-			  const casacore::Double& frequency) const = 0;
+  virtual void visibility(casacore::Vector<casacore::DComplex>& scale, const casacore::Matrix<double>& uvw,
+			  const double& frequency) const = 0;
 
   //Same as above except for lots of frequencies too...scale rows is uvw points, columns
   // is frequency values
-  virtual void visibility(casacore::Matrix<casacore::DComplex>& scale, const casacore::Matrix<casacore::Double>& uvw,
-			  const casacore::Vector<casacore::Double>& frequency) const = 0;
+  virtual void visibility(casacore::Matrix<casacore::DComplex>& scale, const casacore::Matrix<double>& uvw,
+			  const casacore::Vector<double>& frequency) const = 0;
 
   // determine whether the shape is symmetric or not. If it is then all the
   // scale factors returned by the visibility functions will be real numbers.
-  virtual casacore::Bool isSymmetric() const = 0;
+  virtual bool isSymmetric() const = 0;
 
   // Return a pointer to a copy of the derived object upcast to a
   // ComponentShape object. The class that uses this function is responsible
@@ -237,13 +237,13 @@ public:
   // functions provide a way to set/get the error (nominally 1-sigma in an
   // implicit Gaussian distribution) in the corresponding parameter.
   // <group>
-  virtual casacore::uInt nParameters() const = 0;
-  virtual void setParameters(const casacore::Vector<casacore::Double>& newParms) = 0;
-  virtual casacore::Vector<casacore::Double> parameters() const = 0;
-  virtual void setErrors(const casacore::Vector<casacore::Double>& newErrs) = 0;
-  virtual casacore::Vector<casacore::Double> errors() const = 0;
-  virtual casacore::Vector<casacore::Double> optParameters() const = 0;
-  virtual void setOptParameters(const casacore::Vector<casacore::Double>& newOptParms) = 0;
+  virtual unsigned int nParameters() const = 0;
+  virtual void setParameters(const casacore::Vector<double>& newParms) = 0;
+  virtual casacore::Vector<double> parameters() const = 0;
+  virtual void setErrors(const casacore::Vector<double>& newErrs) = 0;
+  virtual casacore::Vector<double> errors() const = 0;
+  virtual casacore::Vector<double> optParameters() const = 0;
+  virtual void setOptParameters(const casacore::Vector<double>& newOptParms) = 0;
   // </group>
 
   // These functions convert between a record and a ComponentShape. This way
@@ -256,9 +256,9 @@ public:
   // measure.  The interpretation of all other fields depends on the specific
   // component shape used.
   // <group>
-  virtual casacore::Bool fromRecord(casacore::String& errorMessage, 
+  virtual bool fromRecord(casacore::String& errorMessage, 
 			  const casacore::RecordInterface& record) = 0;
-  virtual casacore::Bool toRecord(casacore::String& errorMessage,
+  virtual bool toRecord(casacore::String& errorMessage,
 			casacore::RecordInterface& record) const = 0;
   // </group>
 
@@ -270,7 +270,7 @@ public:
   // the existing ones. If there is any problem parsing the record then an
   // error message is appended to the supplied string and the function returns
   // false.
-  virtual casacore::Bool convertUnit(casacore::String& errorMessage,
+  virtual bool convertUnit(casacore::String& errorMessage,
 			   const casacore::RecordInterface& record) = 0;
   
   // Return the shape that the supplied record represents. The
@@ -284,17 +284,17 @@ public:
 
   // Convert component shape to absolute pixels.  The returned
   // vector is the longitude and latitude location in absolute pixels.
-  virtual casacore::Vector<casacore::Double> toPixel (const casacore::DirectionCoordinate& dirCoord) const;
+  virtual casacore::Vector<double> toPixel (const casacore::DirectionCoordinate& dirCoord) const;
 
   // Fill the shape direction from the vector (longitude and latitude
   // in absolute pixels).  The return value is always true.
-  virtual casacore::Bool fromPixel (const casacore::Vector<casacore::Double>& parameters,
+  virtual bool fromPixel (const casacore::Vector<double>& parameters,
                           const casacore::DirectionCoordinate& dirCoord);
 
   // casacore::Function which checks the internal data of this class for correct
   // dimensionality and consistant values. Returns true if everything is fine
   // otherwise returns false.
-  virtual casacore::Bool ok() const;
+  virtual bool ok() const;
 
   // Return a pointer to the object. All subclasses must implement. 
   virtual const ComponentShape* getPtr() const = 0;
@@ -322,15 +322,15 @@ protected:
 
   //# Try and decide if the two reference directions are different, as the
   //# casacore::MeasRef<T>::operator== function is too restrictive.
-  static casacore::Bool differentRefs(const casacore::MeasRef<casacore::MDirection>& ref1,
+  static bool differentRefs(const casacore::MeasRef<casacore::MDirection>& ref1,
 			    const casacore::MeasRef<casacore::MDirection>& ref2);
 
   // returns true if the quantum is not a non-negative angular quantity
-  static casacore::Bool badError(const casacore::Quantum<casacore::Double>& quantum);
+  static bool badError(const casacore::Quantum<double>& quantum);
 
   // Turns the specified field in the specified record into an casacore::Quantum 
   // with angular units
-  static casacore::Bool fromAngQRecord(casacore::Quantum<casacore::Double>& returnValue, 
+  static bool fromAngQRecord(casacore::Quantum<double>& returnValue, 
 			     casacore::String& errorMessage,
 			     const casacore::String& fieldString, 
 			     const casacore::RecordInterface& record);
@@ -339,8 +339,8 @@ private:
   //# The reference direction of the component
   casacore::MDirection itsDir;
   //# The errors in the reference direction of the component in radians
-  casacore::Quantum<casacore::Double> itsDirErrLat;
-  casacore::Quantum<casacore::Double> itsDirErrLong;
+  casacore::Quantum<double> itsDirErrLat;
+  casacore::Quantum<double> itsDirErrLong;
 };
 
 } //# NAMESPACE CASA - END

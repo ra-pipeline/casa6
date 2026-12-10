@@ -77,49 +77,49 @@ class SerialTransport : public PTransport {
   virtual ~SerialTransport(){}
 
   // Default source and message tag values
-  virtual casacore::Int anyTag() {return -1;};
-  virtual casacore::Int anySource() {return -1;};
+  virtual int anyTag() {return -1;};
+  virtual int anySource() {return -1;};
   
   // Define the rank of the controller process
-  virtual casacore::Int controllerRank() {return 0;};
+  virtual int controllerRank() {return 0;};
 
   // Get and put functions on the data transport layer
-  virtual casacore::Int put(const casacore::Array<casacore::Float> &);
-  virtual casacore::Int put(const casacore::Array<casacore::Double> &);
-  virtual casacore::Int put(const casacore::Array<casacore::Complex> &);
-  virtual casacore::Int put(const casacore::Array<casacore::DComplex> &);
-  virtual casacore::Int put(const casacore::Array<casacore::Int> &);
-  virtual casacore::Int put(const casacore::Float &);
-  virtual casacore::Int put(const casacore::Double &);
-  virtual casacore::Int put(const casacore::Complex &);
-  virtual casacore::Int put(const casacore::DComplex &);
-  virtual casacore::Int put(const casacore::Int &);
-  virtual casacore::Int put(const casacore::String &);
-  virtual casacore::Int put(const casacore::Bool &);
-  virtual casacore::Int put(const casacore::Record &);
+  virtual int put(const casacore::Array<float> &);
+  virtual int put(const casacore::Array<double> &);
+  virtual int put(const casacore::Array<casacore::Complex> &);
+  virtual int put(const casacore::Array<casacore::DComplex> &);
+  virtual int put(const casacore::Array<int> &);
+  virtual int put(const float &);
+  virtual int put(const double &);
+  virtual int put(const casacore::Complex &);
+  virtual int put(const casacore::DComplex &);
+  virtual int put(const int &);
+  virtual int put(const casacore::String &);
+  virtual int put(const bool &);
+  virtual int put(const casacore::Record &);
 
-  virtual casacore::Int get(casacore::Array<casacore::Float> &);
-  virtual casacore::Int get(casacore::Array<casacore::Double> &);
-  virtual casacore::Int get(casacore::Array<casacore::Complex> &);
-  virtual casacore::Int get(casacore::Array<casacore::DComplex> &);
-  virtual casacore::Int get(casacore::Array<casacore::Int> &);
-  virtual casacore::Int get(casacore::Float &);
-  virtual casacore::Int get(casacore::Double &);
-  virtual casacore::Int get(casacore::Complex &);
-  virtual casacore::Int get(casacore::DComplex &);
-  virtual casacore::Int get(casacore::Int &);
-  virtual casacore::Int get(casacore::String &);
-  virtual casacore::Int get(casacore::Bool &);
-  virtual casacore::Int get(casacore::Record &);
+  virtual int get(casacore::Array<float> &);
+  virtual int get(casacore::Array<double> &);
+  virtual int get(casacore::Array<casacore::Complex> &);
+  virtual int get(casacore::Array<casacore::DComplex> &);
+  virtual int get(casacore::Array<int> &);
+  virtual int get(float &);
+  virtual int get(double &);
+  virtual int get(casacore::Complex &);
+  virtual int get(casacore::DComplex &);
+  virtual int get(int &);
+  virtual int get(casacore::String &);
+  virtual int get(bool &);
+  virtual int get(casacore::Record &);
   ///IsFinalized is just a dummy here as no finalization is needed
-  virtual casacore::Bool isFinalized(){ return true; };
+  virtual bool isFinalized(){ return true; };
  private:
-  casacore::uInt inQue;
-  casacore::uInt outQue;
-  casacore::uInt lastInQue;
+  unsigned int inQue;
+  unsigned int outQue;
+  unsigned int lastInQue;
   casacore::PtrBlock<void *> _data;
   
-  casacore::Int add2Queue(void *);
+  int add2Queue(void *);
   void *getFromQueue();
 };
 

@@ -12,11 +12,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 class SakuraUtils {
 public:
-  static casacore::Bool InitializeSakura();
+  static bool InitializeSakura();
   static void CleanUpSakura();
-  static casacore::Bool IsSakuraInitialized();
+  static bool IsSakuraInitialized();
 private:
-  static casacore::Bool is_initialized_;
+  static bool is_initialized_;
 };
 
 class SakuraDriver {

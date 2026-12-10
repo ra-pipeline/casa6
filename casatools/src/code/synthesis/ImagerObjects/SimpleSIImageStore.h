@@ -39,55 +39,55 @@ class SimpleSIImageStore : public SIImageStore
 public:
 	
 	SimpleSIImageStore(casacore::String &imageName,
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &modelim,
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &residim,
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &psfim,
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &weightim,
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &restoredim,
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &maskim,
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &sumwtim,
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &gridwtim,
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &pbim,
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &restoredpbcorim,
-                    const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &tempworkimage=nullptr,       
-		   const casacore::Bool useweightimage=false);
+	       const std::shared_ptr<casacore::ImageInterface<float> > &modelim,
+	       const std::shared_ptr<casacore::ImageInterface<float> > &residim,
+	       const std::shared_ptr<casacore::ImageInterface<float> > &psfim,
+	       const std::shared_ptr<casacore::ImageInterface<float> > &weightim,
+	       const std::shared_ptr<casacore::ImageInterface<float> > &restoredim,
+	       const std::shared_ptr<casacore::ImageInterface<float> > &maskim,
+	       const std::shared_ptr<casacore::ImageInterface<float> > &sumwtim,
+	       const std::shared_ptr<casacore::ImageInterface<float> > &gridwtim,
+	       const std::shared_ptr<casacore::ImageInterface<float> > &pbim,
+	       const std::shared_ptr<casacore::ImageInterface<float> > &restoredpbcorim,
+                    const std::shared_ptr<casacore::ImageInterface<float> > &tempworkimage=nullptr,       
+		   const bool useweightimage=false);
 	
 	virtual casacore::String getType(){return "SimpleSIImageStore";};
 	
-	virtual std::shared_ptr<casacore::ImageInterface<casacore::Float> > psf(casacore::uInt term=0);
-	virtual std::shared_ptr<casacore::ImageInterface<casacore::Float> > residual(casacore::uInt term=0);
-    virtual std::shared_ptr<casacore::ImageInterface<casacore::Float> > weight(casacore::uInt term=0);
-    virtual std::shared_ptr<casacore::ImageInterface<casacore::Float> > model(casacore::uInt term=0);
+	virtual std::shared_ptr<casacore::ImageInterface<float> > psf(unsigned int term=0);
+	virtual std::shared_ptr<casacore::ImageInterface<float> > residual(unsigned int term=0);
+    virtual std::shared_ptr<casacore::ImageInterface<float> > weight(unsigned int term=0);
+    virtual std::shared_ptr<casacore::ImageInterface<float> > model(unsigned int term=0);
 //    virtual std::shared_ptr<casacore::ImageInterface<casacore::Float> > image(casacore::uInt term=0);
-    virtual std::shared_ptr<casacore::ImageInterface<casacore::Float> > mask(casacore::uInt term=0);
-    virtual std::shared_ptr<casacore::ImageInterface<casacore::Float> > pb(casacore::uInt term=0);
-  virtual std::shared_ptr<casacore::ImageInterface<casacore::Float> > tempworkimage(casacore::uInt term=0);
-    virtual std::shared_ptr<casacore::ImageInterface<casacore::Complex> > forwardGrid(casacore::uInt term=0);
-    virtual std::shared_ptr<casacore::ImageInterface<casacore::Complex> > backwardGrid(casacore::uInt term=0);
+    virtual std::shared_ptr<casacore::ImageInterface<float> > mask(unsigned int term=0);
+    virtual std::shared_ptr<casacore::ImageInterface<float> > pb(unsigned int term=0);
+  virtual std::shared_ptr<casacore::ImageInterface<float> > tempworkimage(unsigned int term=0);
+    virtual std::shared_ptr<casacore::ImageInterface<casacore::Complex> > forwardGrid(unsigned int term=0);
+    virtual std::shared_ptr<casacore::ImageInterface<casacore::Complex> > backwardGrid(unsigned int term=0);
     
-    virtual std::shared_ptr<casacore::ImageInterface<casacore::Float> > sumwt(casacore::uInt term=0);
+    virtual std::shared_ptr<casacore::ImageInterface<float> > sumwt(unsigned int term=0);
 	
 	
 
-  virtual casacore::Bool hasSensitivity(){return (bool) itsWeight;}
-  virtual casacore::Bool hasPB(){return (bool) itsPB;}
+  virtual bool hasSensitivity(){return (bool) itsWeight;}
+  virtual bool hasPB(){return (bool) itsPB;}
 
-  virtual casacore::Bool hasMask(){return (bool) itsMask; }
-  virtual casacore::Bool hasModel() {return (bool) itsModel;}
-  virtual casacore::Bool hasPsf() {return (bool) itsPsf;}
-  virtual casacore::Bool hasResidual() {return (bool) itsResidual;}
+  virtual bool hasMask(){return (bool) itsMask; }
+  virtual bool hasModel() {return (bool) itsModel;}
+  virtual bool hasPsf() {return (bool) itsPsf;}
+  virtual bool hasResidual() {return (bool) itsResidual;}
   //hasResidualImage is not overloaded 
-  virtual casacore::Bool hasResidualImage() {return false;}
-  virtual casacore::Bool hasSumWt() {return (bool) itsSumWt;}
+  virtual bool hasResidualImage() {return false;}
+  virtual bool hasSumWt() {return (bool) itsSumWt;}
   ///So far no need for overloading this
   //virtual casacore::Bool hasRestored() {return doesImageExist(itsImageName+imageExts(IMAGE));}
-  virtual std::shared_ptr<SIImageStore> getSubImageStore(const casacore::Int facet=0, const casacore::Int nfacets=1, 
-						    const casacore::Int chan=0, const casacore::Int nchanchunks=1, 
-						    const casacore::Int pol=0, const casacore::Int npolchunks=1);
-  virtual casacore::Bool releaseLocks();
+  virtual std::shared_ptr<SIImageStore> getSubImageStore(const int facet=0, const int nfacets=1, 
+						    const int chan=0, const int nchanchunks=1, 
+						    const int pol=0, const int npolchunks=1);
+  virtual bool releaseLocks();
 
 private:
-  std::shared_ptr<casacore::ImageInterface<casacore::Float> > itsPsf, itsModel, itsResidual, itsWeight, itsImage, itsSumWt, itsImagePBcor, itsPB, itsTempWorkIm;
+  std::shared_ptr<casacore::ImageInterface<float> > itsPsf, itsModel, itsResidual, itsWeight, itsImage, itsSumWt, itsImagePBcor, itsPB, itsTempWorkIm;
   	std::shared_ptr<casacore::ImageInterface<casacore::Complex> > itsForwardGrid, itsBackwardGrid;
 
 

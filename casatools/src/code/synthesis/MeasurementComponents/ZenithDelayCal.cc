@@ -47,7 +47,7 @@ ZenithDelayJones::ZenithDelayJones(VisSet& vs) :
   if (prtlev()>2) cout << "ZenithDelayJones::ZenithDelayJones(vs)" << endl;
 }
 
-ZenithDelayJones::ZenithDelayJones(String msname,Int MSnAnt,Int MSnSpw) :
+ZenithDelayJones::ZenithDelayJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw), 
   VisMueller(msname,MSnAnt,MSnSpw),
   TJones(msname,MSnAnt,MSnSpw),
@@ -130,8 +130,8 @@ void ZenithDelayJones::syncMeta(const VisBuffer& vb) {
   // Current time's zenith angle...
   za().resize(nAnt());
   Vector<MDirection> antazel(vb.azel(currTime()));
-  Double* a=za().data();
-  for (Int iant=0;iant<nAnt();++iant,++a) {
+  double* a=za().data();
+  for (int iant=0;iant<nAnt();++iant,++a) {
     (*a)=M_PI_2 - antazel(iant).getAngle().getValue()(1);
   }
 
@@ -153,13 +153,13 @@ void ZenithDelayJones::syncMeta2(const vi::VisBuffer2& vb) {
   // Current time's zenith angle...
   za().resize(nAnt());
   Vector<MDirection> antazel(vb.azel(currTime()));
-  Double* a=za().data();
-  for (Int iant=0;iant<nAnt();++iant,++a) 
+  double* a=za().data();
+  for (int iant=0;iant<nAnt();++iant,++a) 
     (*a)=M_PI_2 - antazel(iant).getAngle().getValue()(1);
 
 }
 
-casacore::Double ZenithDelayJones::getRefTime_() {
+double ZenithDelayJones::getRefTime_() {
   // Extract the value for the reference time from the caltable
   //
   const TableRecord& tr(ct_->keywordSet());
@@ -196,15 +196,15 @@ void ZenithDelayJones::calcPar() {
   zenithdelay_.set(0.0);
 
   // This time stamp relative to the reference time.
-  Double dt=currTime()-refTime_;
-  Double dt2=dt*dt;
+  double dt=currTime()-refTime_;
+  double dt2=dt*dt;
 
-  Double* cd0=clockdelay0_.data();
-  Double* cd1=clockdelay1_.data();
-  Double* zd=zenithdelay_.data();
-  Double* a=za().data();
+  double* cd0=clockdelay0_.data();
+  double* cd1=clockdelay1_.data();
+  double* zd=zenithdelay_.data();
+  double* a=za().data();
 
-  for (Int iant=0;iant<nAnt();++iant,++cd0,++cd1,++zd,++a) {
+  for (int iant=0;iant<nAnt();++iant,++cd0,++cd1,++zd,++a) {
     // Parameters have units of ns, ns/s, ns/s^2
     // Zenith delay.
     (*zd)=currRPar()(0,0,iant) + currRPar()(1,0,iant)*dt + currRPar()(2,0,iant)*dt2;
@@ -237,9 +237,9 @@ void ZenithDelayJones::calcAllJones() {
   // Nominally no non-trivial cal
   currJElem()=Complex(1.0);
 
-  Double phase(0.0);
-  for (Int iant=0; iant<nAnt(); iant++) {
-    for (Int ich=0; ich<nChanMat(); ich++) {
+  double phase(0.0);
+  for (int iant=0; iant<nAnt(); iant++) {
+    for (int ich=0; ich<nChanMat(); ich++) {
       // Pol 0.
       // currFreq is in GHz, and the delays are in s.
       phase=2.0*M_PI*(zenithdelay_(iant)+clockdelay0_(iant))*currFreq()(ich)*1.0e9;
@@ -267,7 +267,7 @@ void ZenithDelayJones::calcAllJones() {
 
 }
 
-std::function<casacore::Double(casacore::Double)> ZenithDelayJones::getAirmassModel() {
+std::function<double(double)> ZenithDelayJones::getAirmassModel() {
   // Extract the value for the airmass model from the caltable keyword "AMassMod"
   // and return a lambda with the airmass model.
   casacore::String ammod;
@@ -286,12 +286,12 @@ std::function<casacore::Double(casacore::Double)> ZenithDelayJones::getAirmassMo
   }
 
   if (ammod == "secant") {
-     return [](const casacore::Double& za) {
+     return [](const double& za) {
 	     return 1.0/cos(za);
      };
   }
   else if (ammod == "secant cubed") {
-     return [](const casacore::Double& za) {
+     return [](const double& za) {
 	     return pow(1.0/cos(za), 3);
      };
   }

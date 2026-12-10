@@ -36,21 +36,21 @@ asdmCasaXMLUtil::~asdmCasaXMLUtil()
    XMLPlatformUtils::Terminate();
 }
 
-Bool asdmCasaXMLUtil::toCasaRecord(Record &/*outRec*/, String &/*inString*/)
+bool asdmCasaXMLUtil::toCasaRecord(Record &/*outRec*/, String &/*inString*/)
 {
-   Bool rstat(false);
+   bool rstat(false);
    return rstat;
 }
 
-Bool asdmCasaXMLUtil::fromCasaRecord(String &/*outString*/, const Record &/*inRec*/)
+bool asdmCasaXMLUtil::fromCasaRecord(String &/*outString*/, const Record &/*inRec*/)
 {
-   Bool rstat(false);
+   bool rstat(false);
    return rstat;
 }
 
-Bool asdmCasaXMLUtil::readXMLFile(Table &outTab, const String &fileName, const String &tableName)
+bool asdmCasaXMLUtil::readXMLFile(Table &outTab, const String &fileName, const String &tableName)
 {
-   Bool rstat(false);
+   bool rstat(false);
    const char* xmlFile = fileName.c_str();
    SAX2XMLReader* parser = XMLReaderFactory::createXMLReader();
    parser->setFeature(XMLUni::fgSAX2CoreValidation, true); // optional 
@@ -85,9 +85,9 @@ Bool asdmCasaXMLUtil::readXMLFile(Table &outTab, const String &fileName, const S
    return rstat;
 }
 
-Bool asdmCasaXMLUtil::writeXMLFile(const String &/*fileName*/, const Record & /*inRec*/)
+bool asdmCasaXMLUtil::writeXMLFile(const String &/*fileName*/, const Record & /*inRec*/)
 {
-   Bool rstat(false);
+   bool rstat(false);
    return rstat;
 }
 

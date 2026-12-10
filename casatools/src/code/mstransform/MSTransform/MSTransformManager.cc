@@ -39,12 +39,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 /////////////////////////////////////////////
 namespace MSTransformations
 {
-	Double wtToSigma(Double weight)
+	double wtToSigma(double weight)
 	{
 		return weight > FLT_MIN ? 1.0 / std::sqrt (weight) : -1.0;
 	}
 
-	Double sigmaToWeight(Double sigma)
+	double sigmaToWeight(double sigma)
 	{
 		return sigma > FLT_MIN ? 1.0 / std::pow (sigma,2) : 0.0;
 	}
@@ -162,7 +162,7 @@ void MSTransformManager::initialize()
 	// support for shifting across large offset/angles
 	dx_p = 0;
 	dy_p = 0;
-	tviphaseshift_p = False;
+	tviphaseshift_p = false;
 	tviphaseshiftConfig_p = Record();
 
 	// Time transformation parameters
@@ -180,7 +180,7 @@ void MSTransformManager::initialize()
 	callibRec_p = Record();
 
 	// UVContSub parameters
-	uvcontsub_p = False;
+	uvcontsub_p = false;
 	uvcontsubRec_p = Record();
 
 	// Spw averaging
@@ -209,7 +209,7 @@ void MSTransformManager::initialize()
 	outputMsCols_p = NULL;
 
 	// VI/VB related members
-	sortColumns_p = Block<Int>(7);
+	sortColumns_p = Block<int>(7);
 	sortColumns_p[0] = MS::OBSERVATION_ID;
 	sortColumns_p[1] = MS::ARRAY_ID;
 	sortColumns_p[2] = MS::SCAN_NUMBER;
@@ -285,7 +285,7 @@ void MSTransformManager::initialize()
 	bufferMode_p = false;
 	userBufferMode_p = false;
 	reindex_p = true;
-	factory_p = False;
+	factory_p = false;
 	interactive_p = false;
 	spectrumReshape_p = false;
 	cubeTransformation_p = false;
@@ -484,9 +484,9 @@ void MSTransformManager::parseMsSpecParams(Record &configuration)
 		{
 			if ( configuration.type(exists) == casacore::TpInt )
 			{
-				Int mode;
+				int mode;
 				configuration.get (exists, mode);
-				tileShape_p = Vector<Int>(1,mode);
+				tileShape_p = Vector<int>(1,mode);
 			}
 			else if ( configuration.type(exists) == casacore::TpArrayInt)
 			{
@@ -652,18 +652,18 @@ void MSTransformManager::parseChanAvgParams(Record &configuration)
     {
         if ( configuration.type(exists) == casacore::TpInt )
         {
-            Int freqbin;
+            int freqbin;
             configuration.get (exists, freqbin);
 
             if (freqbin < 2)
             {
                 logger_p << LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
 						        << "Channel bin is " << freqbin << " disabling channel average" << LogIO::POST;
-                channelAverage_p = False;
+                channelAverage_p = false;
             }
             else
             {
-                freqbin_p = Vector<Int>(1,freqbin);
+                freqbin_p = Vector<int>(1,freqbin);
 
             }
         }
@@ -1312,7 +1312,7 @@ void MSTransformManager::parseAtmCorrectionParams(casacore::Record &configuratio
         doAtmCor_p = configuration.asBool(key);
         atmCorConfig_p = configuration;
     } else {
-        doAtmCor_p = False;
+        doAtmCor_p = false;
     }
 }
 
@@ -1362,7 +1362,7 @@ void MSTransformManager::open()
 	checkSPWChannelsKnownLimitation();
 
 	// Determine channel specification for output MS
-	Vector<Int> chanSpec;
+	Vector<int> chanSpec;
 	bool spectralRegridding = combinespws_p or regridding_p;
 	if (channelAverage_p and !spectralRegridding)
 	{
@@ -1370,7 +1370,7 @@ void MSTransformManager::open()
 	}
 	else
 	{
-		chanSpec = Vector<Int>(1,1);
+		chanSpec = Vector<int>(1,1);
 	}
 
 	// Set-up splitter object
@@ -1412,8 +1412,8 @@ void MSTransformManager::open()
     // jagonzal (CAS-5349): Reindex antenna columns when there is antenna selection
     if (!baselineSelection_p.empty() and reindex_p)
     {
-    	Vector<Int> antennaRemapper = dataHandler_p->getAntennaRemapper();
-    	for (uInt oldIndex=0;oldIndex<antennaRemapper.size();oldIndex++)
+    	Vector<int> antennaRemapper = dataHandler_p->getAntennaRemapper();
+    	for (unsigned int oldIndex=0;oldIndex<antennaRemapper.size();oldIndex++)
     	{
     		inputOutputAntennaIndexMap_p[oldIndex] = antennaRemapper[oldIndex];
     	}
@@ -1582,7 +1582,7 @@ void MSTransformManager::setup()
 	// Subtable manipulation for polarization averaging
 	if (polAverage_p) {
 //	  Int nInputPolarizations = outputMs_p->polarization().nrow();
-	  Int averagedPolId = getAveragedPolarizationId();
+	  int averagedPolId = getAveragedPolarizationId();
 	  reindexPolarizationIdInDataDesc(averagedPolId);
 	}
 
@@ -1743,7 +1743,7 @@ void MSTransformManager::setup()
 
 	if (nspws_p > 1)
 	{
-		uInt totalNumberOfOutputChannels = 0;
+		unsigned int totalNumberOfOutputChannels = 0;
 		if (combinespws_p)
 		{
 			totalNumberOfOutputChannels = inputOutputSpwMap_p[0].second.NUM_CHAN;
@@ -1751,7 +1751,7 @@ void MSTransformManager::setup()
 		// jagonzal: This is the case when there is only one input SPW and there is no need to combine
 		else
 		{
-			uInt spwId = 0;
+			unsigned int spwId = 0;
 	    	if (outputInputSPWIndexMap_p.size()>0)
 	    	{
 	    		spwId = outputInputSPWIndexMap_p[0];
@@ -1852,12 +1852,12 @@ IPosition MSTransformManager::getTransformedShape(vi::VisBuffer2 *visBuffer)
 	}
 	else if (regridding_p)
 	{
-		Int inputSpw = visBuffer->spectralWindows()(0);
+		int inputSpw = visBuffer->spectralWindows()(0);
 		outputCubeShape(1) = inputOutputSpwMap_p[inputSpw].second.NUM_CHAN;
 	}
 	else if (channelAverage_p)
 	{
-		Int inputSpw = visBuffer->spectralWindows()(0);
+		int inputSpw = visBuffer->spectralWindows()(0);
 		outputCubeShape(1) = numOfOutChanMap_p[inputSpw];
 	}
 	else
@@ -1938,7 +1938,7 @@ void MSTransformManager::setBufferMode(bool on)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::setChannelAverageKernel(uInt mode)
+void MSTransformManager::setChannelAverageKernel(unsigned int mode)
 {
 	switch (mode)
 	{
@@ -2004,7 +2004,7 @@ void MSTransformManager::setChannelAverageKernel(uInt mode)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::setSmoothingKernel(uInt mode)
+void MSTransformManager::setSmoothingKernel(unsigned int mode)
 {
 	switch (mode)
 	{
@@ -2034,7 +2034,7 @@ void MSTransformManager::setSmoothingKernel(uInt mode)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::setSmoothingFourierKernel(uInt mode)
+void MSTransformManager::setSmoothingFourierKernel(unsigned int mode)
 {
   if (smoothFourier_p) {
     switch (mode)
@@ -2077,11 +2077,11 @@ void MSTransformManager::initDataSelectionParams()
         if (!observationSelection_p.empty())
         {
             mssel.setObservationExpr(observationSelection_p);
-            Vector<Int> observationList = mssel.getObservationList(inputMs_p);
+            Vector<int> observationList = mssel.getObservationList(inputMs_p);
             logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
 					        << "Selected Observations Ids are " << observationList << LogIO::POST;
 
-            for (uInt index=0; index < observationList.size(); index++)
+            for (unsigned int index=0; index < observationList.size(); index++)
             {
                 inputOutputObservationIndexMap_p[observationList(index)] = index;
             }
@@ -2090,11 +2090,11 @@ void MSTransformManager::initDataSelectionParams()
         if (!arraySelection_p.empty())
         {
             mssel.setArrayExpr(arraySelection_p);
-            Vector<Int> arrayList = mssel.getSubArrayList(inputMs_p);
+            Vector<int> arrayList = mssel.getSubArrayList(inputMs_p);
             logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
 					        << "Selected Arrays Ids are " << arrayList << LogIO::POST;
 
-            for (uInt index=0; index < arrayList.size(); index++)
+            for (unsigned int index=0; index < arrayList.size(); index++)
             {
                 inputOutputArrayIndexMap_p[arrayList(index)] = index;
             }
@@ -2103,11 +2103,11 @@ void MSTransformManager::initDataSelectionParams()
         if (!scanSelection_p.empty())
         {
             mssel.setScanExpr(scanSelection_p);
-            Vector<Int> scanList = mssel.getScanList(inputMs_p);
+            Vector<int> scanList = mssel.getScanList(inputMs_p);
             logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
 					        << "Selected Scans Ids are " << scanList << LogIO::POST;
 
-            for (uInt index=0; index < scanList.size(); index++)
+            for (unsigned int index=0; index < scanList.size(); index++)
             {
                 inputOutputScanIndexMap_p[scanList(index)] = index;
             }
@@ -2116,11 +2116,11 @@ void MSTransformManager::initDataSelectionParams()
         if (!scanIntentSelection_p.empty())
         {
             mssel.setStateExpr(scanIntentSelection_p);
-            Vector<Int> scanIntentList = mssel.getStateObsModeList(inputMs_p);
+            Vector<int> scanIntentList = mssel.getStateObsModeList(inputMs_p);
             logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
 					        << "Selected Scans Intents Ids are " << scanIntentList << LogIO::POST;
 
-            for (uInt index=0; index < scanIntentList.size(); index++)
+            for (unsigned int index=0; index < scanIntentList.size(); index++)
             {
                 inputOutputScanIntentIndexMap_p[scanIntentList(index)] = index;
             }
@@ -2129,11 +2129,11 @@ void MSTransformManager::initDataSelectionParams()
         if (!fieldSelection_p.empty())
         {
             mssel.setFieldExpr(fieldSelection_p);
-            Vector<Int> fieldList = mssel.getFieldList(inputMs_p);
+            Vector<int> fieldList = mssel.getFieldList(inputMs_p);
             logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
 					        << "Selected Fields Ids are " << fieldList << LogIO::POST;
 
-            for (uInt index=0; index < fieldList.size(); index++)
+            for (unsigned int index=0; index < fieldList.size(); index++)
             {
                 inputOutputFieldIndexMap_p[fieldList(index)] = index;
             }
@@ -2144,30 +2144,30 @@ void MSTransformManager::initDataSelectionParams()
     if (!spwSelection_p.empty())
     {
         mssel.setSpwExpr(spwSelection_p);
-        Matrix<Int> spwchan = mssel.getChanList(inputMs_p);
+        Matrix<int> spwchan = mssel.getChanList(inputMs_p);
 
         // Get the DD IDs of this spw selection
-        Vector<Int> spwddi = mssel.getSPWDDIDList(inputMs_p);
+        Vector<int> spwddi = mssel.getSPWDDIDList(inputMs_p);
 
         // Take into account the polarization selections
         if (!polarizationSelection_p.empty()){
             mssel.setPolnExpr(polarizationSelection_p.c_str());
-            Vector<Int> polddi = mssel.getDDIDList(inputMs_p);
+            Vector<int> polddi = mssel.getDDIDList(inputMs_p);
             if (polddi.size() > 0){
                 // make an intersection
-                Vector<Int> commonDDI = set_intersection(spwddi, polddi);
-                uInt nddids = commonDDI.size();
+                Vector<int> commonDDI = set_intersection(spwddi, polddi);
+                unsigned int nddids = commonDDI.size();
                 if (nddids > 0){
                     spwddi.resize(nddids);
-                    for (uInt ii = 0; ii < nddids; ++ii){
+                    for (unsigned int ii = 0; ii < nddids; ++ii){
                         spwddi[ii] = commonDDI[ii];
                     }
                 }
             }
         }
 
-        uInt nddi = spwddi.size();
-        Int ddid;
+        unsigned int nddi = spwddi.size();
+        int ddid;
         logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
 				        << "Selected SPWs Ids are " << spwchan << LogIO::POST;
         // Example of MS with repeated SPW ID in DD table:
@@ -2184,7 +2184,7 @@ void MSTransformManager::initDataSelectionParams()
         // Do the mapping of DD between input and output
         if (reindex_p)
         {
-            for(uInt selection_ii=0;selection_ii<nddi;selection_ii++)
+            for(unsigned int selection_ii=0;selection_ii<nddi;selection_ii++)
             {
                 // Get dd id and set the input-output dd map
                 // This will only be used to write the DD ids in the main table
@@ -2194,13 +2194,13 @@ void MSTransformManager::initDataSelectionParams()
         }
 
         IPosition shape = spwchan.shape();
-        uInt nSelections = shape[0];
-        Int spw,channelStart,channelStop,channelStep,channelWidth;
+        unsigned int nSelections = shape[0];
+        int spw,channelStart,channelStop,channelStep,channelWidth;
         if (channelSelector_p == NULL) channelSelector_p = new vi::FrequencySelectionUsingChannels();
 
         // Do the spw mapping between input and output
-        uInt outputSpwIndex = 0;
-        for(uInt selection_i=0;selection_i<nSelections;selection_i++)
+        unsigned int outputSpwIndex = 0;
+        for(unsigned int selection_i=0;selection_i<nSelections;selection_i++)
         {
             // Get spw id and set the input-output spw map
             spw = spwchan(selection_i,0);
@@ -2233,7 +2233,7 @@ void MSTransformManager::initDataSelectionParams()
                 numOfSelChanMap_p[spw] += channelWidth;
             }
 
-            for (Int inpChan=channelStart;inpChan<=channelStop;inpChan += channelStep)
+            for (int inpChan=channelStart;inpChan<=channelStop;inpChan += channelStep)
             {
                 inputOutputChanIndexMap_p[spw].push_back(inpChan);
             }
@@ -2245,12 +2245,12 @@ void MSTransformManager::initDataSelectionParams()
     {
         spwSelection_p = "*";
         mssel.setSpwExpr(spwSelection_p);
-        Matrix<Int> spwchan = mssel.getChanList(inputMs_p);
+        Matrix<int> spwchan = mssel.getChanList(inputMs_p);
 
         IPosition shape = spwchan.shape();
-        uInt nSelections = shape[0];
-        Int spw,channelStart,channelStop,channelWidth;
-        for(uInt selection_i=0;selection_i<nSelections;selection_i++)
+        unsigned int nSelections = shape[0];
+        int spw,channelStart,channelStop,channelWidth;
+        for(unsigned int selection_i=0;selection_i<nSelections;selection_i++)
         {
             // Get spw id and set the input-output spw map
             spw = spwchan(selection_i,0);
@@ -2268,11 +2268,11 @@ void MSTransformManager::initDataSelectionParams()
         //           DDI-SPW relation,  therefore it is necessary to map input-output DDIS
         if (reindex_p)
         {
-            Vector<Int> spwddi = mssel.getSPWDDIDList(inputMs_p);
+            Vector<int> spwddi = mssel.getSPWDDIDList(inputMs_p);
 
-            Int ddid;
-            uInt nddi = spwddi.size();
-            for(uInt selection_ii=0;selection_ii<nddi;selection_ii++)
+            int ddid;
+            unsigned int nddi = spwddi.size();
+            for(unsigned int selection_ii=0;selection_ii<nddi;selection_ii++)
             {
                 // Get dd id and set the input-output dd map
                 // This will only be used to write the DD ids in the main table
@@ -2297,11 +2297,11 @@ void MSTransformManager::initDataSelectionParams()
         }
 
         //Vector<Int> spwList = mssel.getSpwList(inputMs_p);
-        Matrix<Int> spwchan = mssel.getChanList(inputMs_p);
+        Matrix<int> spwchan = mssel.getChanList(inputMs_p);
 
         // jagonzal (CAS-7149): Have to remove duplicates: With multiple pols per SPW
         // each SPWId appears various (see times test_chanavg_spw_with_diff_pol_shape)
-        vector<Int> noDupSpwList;
+        vector<int> noDupSpwList;
         for (size_t idx=0;idx < spwchan.nrow(); idx++)
         {
             if (find(noDupSpwList.begin(),noDupSpwList.end(),spwchan(idx,0)) == noDupSpwList.end())
@@ -2312,20 +2312,20 @@ void MSTransformManager::initDataSelectionParams()
 
         //spwList.resize(noDupSpwList.size());
         //for (uInt idx=0;idx < noDupSpwList.size(); idx++) spwList(idx) = noDupSpwList[idx];
-        Vector<Int> spwList(noDupSpwList);
+        Vector<int> spwList(noDupSpwList);
 
         if (freqbin_p.size() == 1)
         {
             if(combinespws_p)
             {
-                uInt spwAfterComb = 0;
+                unsigned int spwAfterComb = 0;
                 freqbinMap_p[spwAfterComb] = freqbin_p(spwAfterComb);
             }
             else
             {
                 // jagonzal (CAS-8018): Update chanbin, otherwise there is a problem with dropped channels
-                Int freqbin = freqbin_p(0);
-                freqbin_p.resize(spwList.size(),True);
+                int freqbin = freqbin_p(0);
+                freqbin_p.resize(spwList.size(),true);
                 freqbin_p = freqbin;
 
                 for (size_t spw_i=0;spw_i<spwList.size();spw_i++)
@@ -2334,7 +2334,7 @@ void MSTransformManager::initDataSelectionParams()
 
                     // jagonzal (new WEIGHT/SIGMA convention)
                     // jagonzal (CAS-7149): Cut chanbin to not exceed n# selected channels
-                    if (freqbin_p(spw_i) > (Int)numOfSelChanMap_p[spwList(spw_i)])
+                    if (freqbin_p(spw_i) > (int)numOfSelChanMap_p[spwList(spw_i)])
                     {
                         logger_p << LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
 							             << "Number of selected channels " << numOfSelChanMap_p[spwList(spw_i)]
@@ -2371,7 +2371,7 @@ void MSTransformManager::initDataSelectionParams()
                     freqbinMap_p[spwList(spw_i)] = freqbin_p(spw_i);
                     // jagonzal (new WEIGHT/SIGMA convention)
                     // jagonzal (CAS-7149): Cut chanbin to not exceed n# selected channels
-                    if (freqbin_p(spw_i) > (Int)numOfSelChanMap_p[spwList(spw_i)])
+                    if (freqbin_p(spw_i) > (int)numOfSelChanMap_p[spwList(spw_i)])
                     {
                         logger_p << LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
 								        << "Number of selected channels " << numOfSelChanMap_p[spwList(spw_i)]
@@ -2410,13 +2410,13 @@ void MSTransformManager::initDataSelectionParams()
         // when there is no spw selection
         if (spwSelection_p.empty() and reindex_p)
         {
-            std::vector<Int> polddids = mssel.getDDIDList(inputMs_p).tovector();
+            std::vector<int> polddids = mssel.getDDIDList(inputMs_p).tovector();
             // The output from MSSelection might not be sorted
             std::sort(polddids.begin(), polddids.end());
 
             // Make the in/out DD mapping
             size_t nddids = polddids.size();
-            Int dd;
+            int dd;
             for(size_t ii=0;ii<nddids;ii++)
             {
                 // Get dd id and set the input-output dd map
@@ -2501,10 +2501,10 @@ casacore::MFrequency::Types MSTransformManager::determineInputRefFrame() {
   if (reindex_p) {
     result = MFrequency::castType(spwCols.measFreqRef()(0));
   } else {
-    Int firstSelectedDDI = selectedInputMsCols_p->dataDescId()(0);
+    int firstSelectedDDI = selectedInputMsCols_p->dataDescId()(0);
     MSDataDescription ddiTable = outputMs_p->dataDescription();
     MSDataDescColumns ddiCols(ddiTable);
-    Int firstSelectedSPW = ddiCols.spectralWindowId()(firstSelectedDDI);
+    int firstSelectedSPW = ddiCols.spectralWindowId()(firstSelectedDDI);
     result = MFrequency::castType(spwCols.measFreqRef()(firstSelectedSPW));
   }
 
@@ -2522,9 +2522,9 @@ casacore::MDirection MSTransformManager::determinePhaseCenter() {
 
   // Determine phase center
   if (phaseCenterPar_p->type() == casac::variant::INT) {
-    Int fieldIdForPhaseCenter = phaseCenterPar_p->toInt();
+    int fieldIdForPhaseCenter = phaseCenterPar_p->toInt();
 
-    if (fieldIdForPhaseCenter >= (Int)inputMSFieldCols_p->nrow() ||
+    if (fieldIdForPhaseCenter >= (int)inputMSFieldCols_p->nrow() ||
 	fieldIdForPhaseCenter < 0) {
       logger_p << LogIO::SEVERE << LogOrigin("MSTransformManager", __FUNCTION__)
 	       << "Selected FIELD_ID to determine phase center does not exist "
@@ -2555,7 +2555,7 @@ casacore::MDirection MSTransformManager::determinePhaseCenter() {
       }
 
       // CAS-8870: Mstransform with outframe=’SOURCE’ crashes because of ephemeris type
-      Int firstSelectedField = selectedInputMsCols_p->fieldId()(0);
+      int firstSelectedField = selectedInputMsCols_p->fieldId()(0);
       if (inputOutputFieldIndexMap_p.find(firstSelectedField) !=
 	  inputOutputFieldIndexMap_p.end()) {
 	firstSelectedField = inputOutputFieldIndexMap_p[firstSelectedField];
@@ -2602,16 +2602,16 @@ void MSTransformManager::regridSpwSubTable()
   MSSpWindowColumns spwCols(spwTable);
 
   // Access columns which have to be modified
-  ArrayColumn<Double> chanFreqCol = spwCols.chanFreq();
-  ArrayColumn<Double> chanWidthCol = spwCols.chanWidth();
-  ArrayColumn<Double> effectiveBWCol = spwCols.effectiveBW();
-  ArrayColumn<Double> resolutionCol = spwCols.resolution();
-  ScalarColumn<Int> numChanCol = spwCols.numChan();
-  ScalarColumn<Double> refFrequencyCol = spwCols.refFrequency();
-  ScalarColumn<Double> totalBandwidthCol = spwCols.totalBandwidth();
-  ScalarColumn<Int> measFreqRefCol = spwCols.measFreqRef();
+  ArrayColumn<double> chanFreqCol = spwCols.chanFreq();
+  ArrayColumn<double> chanWidthCol = spwCols.chanWidth();
+  ArrayColumn<double> effectiveBWCol = spwCols.effectiveBW();
+  ArrayColumn<double> resolutionCol = spwCols.resolution();
+  ScalarColumn<int> numChanCol = spwCols.numChan();
+  ScalarColumn<double> refFrequencyCol = spwCols.refFrequency();
+  ScalarColumn<double> totalBandwidthCol = spwCols.totalBandwidth();
+  ScalarColumn<int> measFreqRefCol = spwCols.measFreqRef();
 
-  Int spwId;
+  int spwId;
   for(rownr_t spw_idx=0; spw_idx<nInputSpws; ++spw_idx) {
     if (outputInputSPWIndexMap_p.size() > 0) {
       spwId = outputInputSPWIndexMap_p[spw_idx];
@@ -2627,14 +2627,14 @@ void MSTransformManager::regridSpwSubTable()
 	     << "Regridding SPW with Id " <<  spwId << LogIO::POST;
 
     // Get input frequencies and widths
-    Vector<Double> originalChanFreq(chanFreqCol(spw_idx));
-    Vector<Double> originalChanWidth(chanWidthCol(spw_idx));
+    Vector<double> originalChanFreq(chanFreqCol(spw_idx));
+    Vector<double> originalChanWidth(chanWidthCol(spw_idx));
 
     // Calculate output SPW
-    Vector<Double> regriddedCHAN_FREQ;
-    Vector<Double> regriddedCHAN_WIDTH;
-    Vector<Double> inputCHAN_FREQ;
-    Vector<Double> inputCHAN_WIDTH;
+    Vector<double> regriddedCHAN_FREQ;
+    Vector<double> regriddedCHAN_WIDTH;
+    Vector<double> inputCHAN_FREQ;
+    Vector<double> inputCHAN_WIDTH;
     regridSpwAux(spwId, MFrequency::castType(spwCols.measFreqRef()(spw_idx)),
 		 originalChanFreq, originalChanWidth,
 		 inputCHAN_FREQ, inputCHAN_WIDTH,
@@ -2654,9 +2654,9 @@ void MSTransformManager::regridSpwSubTable()
     // CAS-6778: Support for new ref. frame SOURCE that requires radial velocity correction
     if(outputReferenceFrame_p==MFrequency::GEO) {
       // i.e. outframe was GEO or SOURCE
-      measFreqRefCol.put(spw_idx, (Int)MFrequency::REST);
+      measFreqRefCol.put(spw_idx, (int)MFrequency::REST);
     } else {
-      measFreqRefCol.put(spw_idx, (Int)outputReferenceFrame_p);
+      measFreqRefCol.put(spw_idx, (int)outputReferenceFrame_p);
     }
 
     // Add input-output SPW pair to map
@@ -2670,7 +2670,7 @@ void MSTransformManager::regridSpwSubTable()
 				     MeasFrame(phaseCenter_p, observatoryPosition_p, referenceTime_p));
       refTimeFreqTransEngine_p = MFrequency::Convert(MSTransformations::Hz, inputFrameRef, outputFrameRef);
 
-      for(uInt chan_idx=0; chan_idx < inputOutputSpwMap_p[spwId].first.CHAN_FREQ.size();
+      for(unsigned int chan_idx=0; chan_idx < inputOutputSpwMap_p[spwId].first.CHAN_FREQ.size();
 	  ++chan_idx) {
 	inputOutputSpwMap_p[spwId].first.CHAN_FREQ_aux[chan_idx] =
 	  refTimeFreqTransEngine_p(inputOutputSpwMap_p[spwId].first.CHAN_FREQ[chan_idx]).
@@ -2694,20 +2694,20 @@ void MSTransformManager::regridAndCombineSpwSubtable()
     MSSpWindowColumns spwCols(spwTable);
 
     // Access columns which have to be modified
-    ArrayColumn<Double> chanFreqCol = spwCols.chanFreq();
-    ArrayColumn<Double> chanWidthCol = spwCols.chanWidth();
-    ArrayColumn<Double> effectiveBWCol = spwCols.effectiveBW();
-    ArrayColumn<Double> resolutionCol = spwCols.resolution();
-    ScalarColumn<Int> numChanCol = spwCols.numChan();
-    ScalarColumn<Double> refFrequencyCol = spwCols.refFrequency();
-    ScalarColumn<Double> totalBandwidthCol = spwCols.totalBandwidth();
-    ScalarColumn<Int> measFreqRefCol = spwCols.measFreqRef();
+    ArrayColumn<double> chanFreqCol = spwCols.chanFreq();
+    ArrayColumn<double> chanWidthCol = spwCols.chanWidth();
+    ArrayColumn<double> effectiveBWCol = spwCols.effectiveBW();
+    ArrayColumn<double> resolutionCol = spwCols.resolution();
+    ScalarColumn<int> numChanCol = spwCols.numChan();
+    ScalarColumn<double> refFrequencyCol = spwCols.refFrequency();
+    ScalarColumn<double> totalBandwidthCol = spwCols.totalBandwidth();
+    ScalarColumn<int> measFreqRefCol = spwCols.measFreqRef();
 
     // Create list of input channels
     vector<channelInfo> inputChannels;
     for(rownr_t spw_idx=0; spw_idx<nInputSpws; spw_idx++)
     {
-    	Int spwId;
+    	int spwId;
 		if (outputInputSPWIndexMap_p.size())
 		{
 			spwId = outputInputSPWIndexMap_p[spw_idx];
@@ -2720,13 +2720,13 @@ void MSTransformManager::regridAndCombineSpwSubtable()
 		// jagonzal: Skip this SPW in non-reindex mode
     	if ((!reindex_p) and (numOfSelChanMap_p.find(spw_idx) == numOfSelChanMap_p.end())) continue;
 
-    	Vector<Double> originalChanFreq(chanFreqCol(spw_idx));
-    	Vector<Double> originalChanWidth(chanWidthCol(spw_idx));
-    	Vector<Double> inputEffectiveBW(effectiveBWCol(spw_idx));
-    	Vector<Double> inputResolution(resolutionCol(spw_idx));
-    	uInt nChannels = originalChanFreq.size();
+    	Vector<double> originalChanFreq(chanFreqCol(spw_idx));
+    	Vector<double> originalChanWidth(chanWidthCol(spw_idx));
+    	Vector<double> inputEffectiveBW(effectiveBWCol(spw_idx));
+    	Vector<double> inputResolution(resolutionCol(spw_idx));
+    	unsigned int nChannels = originalChanFreq.size();
 
-    	for (uInt chan_idx=0;chan_idx<nChannels;chan_idx++)
+    	for (unsigned int chan_idx=0;chan_idx<nChannels;chan_idx++)
     	{
     		channelInfo channelInfo_idx;
     		channelInfo_idx.SPW_id = spwId;
@@ -2750,19 +2750,19 @@ void MSTransformManager::regridAndCombineSpwSubtable()
     logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
 	     << "Calculate combined SPW frequencies" << LogIO::POST;
 
-    Vector<Double> combinedCHAN_FREQ;
-    Vector<Double> combinedCHAN_WIDTH;
-    std::vector<std::vector<Int> > averageWhichChan;
-    std::vector<std::vector<Int> > averageWhichSPW;
-    std::vector<std::vector<Double> > averageChanFrac;
-    MSTransformRegridder::combineSpws(logger_p,outMsName_p,Vector<Int>(1,-1),
+    Vector<double> combinedCHAN_FREQ;
+    Vector<double> combinedCHAN_WIDTH;
+    std::vector<std::vector<int> > averageWhichChan;
+    std::vector<std::vector<int> > averageWhichSPW;
+    std::vector<std::vector<double> > averageChanFrac;
+    MSTransformRegridder::combineSpws(logger_p,outMsName_p,Vector<int>(1,-1),
     								  combinedCHAN_FREQ,combinedCHAN_WIDTH,
 									  averageWhichChan, averageWhichSPW, averageChanFrac, true);
 
 	// Create list of combined channels
 	vector<channelInfo> combinedChannels;
-	uInt nCombinedChannels = combinedCHAN_FREQ.size();
-	for (uInt chan_idx=0;chan_idx<nCombinedChannels;chan_idx++)
+	unsigned int nCombinedChannels = combinedCHAN_FREQ.size();
+	for (unsigned int chan_idx=0;chan_idx<nCombinedChannels;chan_idx++)
 	{
 		channelInfo channelInfo_idx;
 		channelInfo_idx.SPW_id = 0;
@@ -2787,7 +2787,7 @@ void MSTransformManager::regridAndCombineSpwSubtable()
 		for (auto k = 0lu; k < combChanIter->contribFrac.size(); k++)
 		{
 			// combineSpws sorts spw so we need to map back to input selection to get correct input spw
-			uInt spw_idx = combChanIter->contribSPW_id[k];
+			unsigned int spw_idx = combChanIter->contribSPW_id[k];
 			if (outputInputSPWIndexMap_p.size())
 			{
 				spw_idx = outputInputSPWIndexMap_p[spw_idx];
@@ -2802,10 +2802,10 @@ void MSTransformManager::regridAndCombineSpwSubtable()
 	}
 
     /// Calculate output SPW ///////////////////////////////
-    Vector<Double> regriddedCHAN_FREQ;
-    Vector<Double> regriddedCHAN_WIDTH;
-    Vector<Double> inputCHAN_FREQ;
-    Vector<Double> inputCHAN_WIDTH;
+    Vector<double> regriddedCHAN_FREQ;
+    Vector<double> regriddedCHAN_WIDTH;
+    Vector<double> inputCHAN_FREQ;
+    Vector<double> inputCHAN_WIDTH;
     regridSpwAux(0,inputReferenceFrame_p,combinedCHAN_FREQ,combinedCHAN_WIDTH,inputCHAN_FREQ,inputCHAN_WIDTH,regriddedCHAN_FREQ,regriddedCHAN_WIDTH,string("Combined"));
     spwInfo inputSpw(inputCHAN_FREQ,inputCHAN_WIDTH);
     spwInfo outputSpw(regriddedCHAN_FREQ,regriddedCHAN_WIDTH);
@@ -2816,8 +2816,8 @@ void MSTransformManager::regridAndCombineSpwSubtable()
     		<< "Write output SPW subtable " << LogIO::POST;
 
     // Delete combined SPWs (reverse to preserve row number)
-    uInt rowsToDelete = nInputSpws-1;
-    for(Int spw_idx=rowsToDelete; spw_idx>0; spw_idx--)
+    unsigned int rowsToDelete = nInputSpws-1;
+    for(int spw_idx=rowsToDelete; spw_idx>0; spw_idx--)
     {
     	spwTable.removeRow(spw_idx);
     }
@@ -2844,7 +2844,7 @@ void MSTransformManager::regridAndCombineSpwSubtable()
     			MeasFrame(phaseCenter_p, observatoryPosition_p, referenceTime_p));
     	refTimeFreqTransEngine_p = MFrequency::Convert(MSTransformations::Hz, inputFrameRef, outputFrameRef);
 
-        for(uInt chan_idx=0; chan_idx<inputOutputSpwMap_p[0].first.CHAN_FREQ.size(); chan_idx++)
+        for(unsigned int chan_idx=0; chan_idx<inputOutputSpwMap_p[0].first.CHAN_FREQ.size(); chan_idx++)
         {
         	inputOutputSpwMap_p[0].first.CHAN_FREQ_aux[chan_idx] =
 		  refTimeFreqTransEngine_p(inputOutputSpwMap_p[0].first.CHAN_FREQ[chan_idx]).
@@ -2860,13 +2860,13 @@ void MSTransformManager::regridAndCombineSpwSubtable()
 // Auxiliary method common whenever re-gridding is necessary (with or without combining
 // the SPWs). It regrids one SPW.
 // -----------------------------------------------------------------------
-void MSTransformManager::regridSpwAux(Int spwId, MFrequency::Types spwInputRefFrame,
-				      Vector<Double> &originalCHAN_FREQ,
-				      Vector<Double> &originalCHAN_WIDTH,
-				      Vector<Double> &inputCHAN_FREQ,
-				      Vector<Double> &inputCHAN_WIDTH,
-				      Vector<Double> &regriddedCHAN_FREQ,
-				      Vector<Double> &regriddedCHAN_WIDTH,
+void MSTransformManager::regridSpwAux(int spwId, MFrequency::Types spwInputRefFrame,
+				      Vector<double> &originalCHAN_FREQ,
+				      Vector<double> &originalCHAN_WIDTH,
+				      Vector<double> &inputCHAN_FREQ,
+				      Vector<double> &inputCHAN_WIDTH,
+				      Vector<double> &regriddedCHAN_FREQ,
+				      Vector<double> &regriddedCHAN_WIDTH,
 				      string msg)
 {
 
@@ -2916,7 +2916,7 @@ void MSTransformManager::regridSpwAux(Int spwId, MFrequency::Types spwInputRefFr
   logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
 	   << "Calculate frequencies in output reference frame " << LogIO::POST;
 
-  Double weightScale;
+  double weightScale;
   bool ret = MSTransformRegridder::calcChanFreqs(logger_p,
 						 regriddedCHAN_FREQ, regriddedCHAN_WIDTH,
 						 weightScale, inputCHAN_FREQ,
@@ -3000,14 +3000,14 @@ void MSTransformManager::separateSpwSubtable()
 			MSSpWindowColumns spwCols(spwTable);
 
 			// Access columns which have to be separated
-			ArrayColumn<Double> chanFreqCol = spwCols.chanFreq();
-			Vector<Double> chanFreq = chanFreqCol(0);
-			ArrayColumn<Double> chanWidthCol = spwCols.chanWidth();
-			Vector<Double> chanWidth = chanWidthCol(0);
-			ArrayColumn<Double> effectiveBWCol = spwCols.chanWidth();
-			Vector<Double> effectiveBW = effectiveBWCol(0);
-			ArrayColumn<Double> resolutionCol = spwCols.resolution();
-			Vector<Double> resolution = resolutionCol(0);
+			ArrayColumn<double> chanFreqCol = spwCols.chanFreq();
+			Vector<double> chanFreq = chanFreqCol(0);
+			ArrayColumn<double> chanWidthCol = spwCols.chanWidth();
+			Vector<double> chanWidth = chanWidthCol(0);
+			ArrayColumn<double> effectiveBWCol = spwCols.chanWidth();
+			Vector<double> effectiveBW = effectiveBWCol(0);
+			ArrayColumn<double> resolutionCol = spwCols.resolution();
+			Vector<double> resolution = resolutionCol(0);
 
 			// Resize columns to be separated
 			// jagonzal (jagonzal (CAS-7435)): Last spw must have fewer channels
@@ -3040,10 +3040,10 @@ void MSTransformManager::separateSpwSubtable()
 			*/
 
 			// Calculate bandwidth per output spw
-			Double totalBandwidth = chanWidth(0)*chansPerOutputSpw_p;
+			double totalBandwidth = chanWidth(0)*chansPerOutputSpw_p;
 
-			uInt rowIndex = 0;
-			for (uInt spw_i=0; spw_i<nspws_p; spw_i++)
+			unsigned int rowIndex = 0;
+			for (unsigned int spw_i=0; spw_i<nspws_p; spw_i++)
 			{
 				// Columns that can be just copied
 				if (rowIndex > 0)
@@ -3100,7 +3100,7 @@ void MSTransformManager::separateSpwSubtable()
                     if (spwTable.tableDesc().isColumn("SDM_NUM_BIN") &&
                         spwTable.tableDesc().columnDescSet().isDefined("SDM_NUM_BIN"))
                     {
-                        ScalarColumn<Int> snbCol(spwTable, "SDM_NUM_BIN");
+                        ScalarColumn<int> snbCol(spwTable, "SDM_NUM_BIN");
                         snbCol.put(rowIndex, snbCol(0));
                     }
 
@@ -3184,27 +3184,27 @@ void MSTransformManager::separateFeedSubtable()
 			MSFeedColumns feedCols(feedtable);
 
 		    // Get original content from columns
-			Array<Double> position = feedCols.position().getColumn();
-			Array<Double> beamOffset = feedCols.beamOffset().getColumn();
+			Array<double> position = feedCols.position().getColumn();
+			Array<double> beamOffset = feedCols.beamOffset().getColumn();
 			Array<String> polarizationType = feedCols.polarizationType().getColumn();
 			Array<Complex> polResponse = feedCols.polResponse().getColumn();
-			Array<Double> receptorAngle = feedCols.receptorAngle().getColumn();
-			Array<Int> antennaId = feedCols.antennaId().getColumn();
-			Array<Int> beamId = feedCols.beamId().getColumn();
-			Array<Int> feedId = feedCols.feedId().getColumn();
-			Array<Double> interval = feedCols.interval().getColumn();
-			Array<Int> numReceptors = feedCols.numReceptors().getColumn();
-			Array<Int> spectralWindowId = feedCols.spectralWindowId().getColumn();
-			Array<Double> time = feedCols.time().getColumn();
+			Array<double> receptorAngle = feedCols.receptorAngle().getColumn();
+			Array<int> antennaId = feedCols.antennaId().getColumn();
+			Array<int> beamId = feedCols.beamId().getColumn();
+			Array<int> feedId = feedCols.feedId().getColumn();
+			Array<double> interval = feedCols.interval().getColumn();
+			Array<int> numReceptors = feedCols.numReceptors().getColumn();
+			Array<int> spectralWindowId = feedCols.spectralWindowId().getColumn();
+			Array<double> time = feedCols.time().getColumn();
 
 			// Optional columns
-			Array<Double> focusLength;
+			Array<double> focusLength;
 			if (MSTransformDataHandler::columnOk(feedCols.focusLength()))
 			{
 				focusLength = feedCols.focusLength().getColumn();
 			}
 
-			Array<Int> phasedFeedId;
+			Array<int> phasedFeedId;
 			if (MSTransformDataHandler::columnOk(feedCols.phasedFeedId()))
 			{
 				phasedFeedId = feedCols.phasedFeedId().getColumn();
@@ -3212,7 +3212,7 @@ void MSTransformManager::separateFeedSubtable()
 
 			auto nRowsPerSpw = feedCols.spectralWindowId().nrow();
 		    auto rowIndex = nRowsPerSpw;
-		    for (uInt spw_i=1; spw_i<nspws_p; spw_i++)
+		    for (unsigned int spw_i=1; spw_i<nspws_p; spw_i++)
 		    {
 		    	// Add rows
 		    	feedtable.addRow(nRowsPerSpw);
@@ -3286,19 +3286,19 @@ void MSTransformManager::separateSourceSubtable()
 			MSSourceColumns sourceCols(sourcetable);
 
 		    // Get original content from columns
-			Array<Double> direction = sourceCols.direction().getColumn();
-			Array<Double> properMotion = sourceCols.properMotion().getColumn();
-			Array<Int> calibrationGroup = sourceCols.calibrationGroup().getColumn();
+			Array<double> direction = sourceCols.direction().getColumn();
+			Array<double> properMotion = sourceCols.properMotion().getColumn();
+			Array<int> calibrationGroup = sourceCols.calibrationGroup().getColumn();
 			Array<String> code = sourceCols.code().getColumn();
-			Array<Double> interval = sourceCols.interval().getColumn();
+			Array<double> interval = sourceCols.interval().getColumn();
 			Array<String> name = sourceCols.name().getColumn();
-			Array<Int> numLines = sourceCols.numLines().getColumn();
-			Array<Int> sourceId = sourceCols.sourceId().getColumn();
-			Array<Int> spectralWindowId = sourceCols.spectralWindowId().getColumn();
-			Array<Double> time = sourceCols.time().getColumn();
+			Array<int> numLines = sourceCols.numLines().getColumn();
+			Array<int> sourceId = sourceCols.sourceId().getColumn();
+			Array<int> spectralWindowId = sourceCols.spectralWindowId().getColumn();
+			Array<double> time = sourceCols.time().getColumn();
 
 			// Optional columns
-			Array<Double> position;
+			Array<double> position;
 			if (MSTransformDataHandler::columnOk(sourceCols.position()))
 			{
 				position = sourceCols.position().getColumn();
@@ -3310,19 +3310,19 @@ void MSTransformManager::separateSourceSubtable()
 				transition = sourceCols.transition().getColumn();
 			}
 
-			Array<Double> restFrequency;
+			Array<double> restFrequency;
 			if (MSTransformDataHandler::columnOk(sourceCols.restFrequency()))
 			{
 				restFrequency = sourceCols.restFrequency().getColumn();
 			}
 
-			Array<Double> sysvel;
+			Array<double> sysvel;
 			if (MSTransformDataHandler::columnOk(sourceCols.sysvel()))
 			{
 				sysvel = sourceCols.sysvel().getColumn();
 			}
 
-			Array<Int> pulsarId;
+			Array<int> pulsarId;
 			if (MSTransformDataHandler::columnOk(sourceCols.pulsarId()))
 			{
 				pulsarId = sourceCols.pulsarId().getColumn();
@@ -3337,7 +3337,7 @@ void MSTransformManager::separateSourceSubtable()
 
 			auto nRowsPerSpw = sourceCols.spectralWindowId().nrow();
 		    auto rowIndex = nRowsPerSpw;
-		    for (uInt spw_i=1; spw_i<nspws_p; spw_i++)
+		    for (unsigned int spw_i=1; spw_i<nspws_p; spw_i++)
 		    {
 		    	// Add rows
 		    	sourcetable.addRow(nRowsPerSpw);
@@ -3430,14 +3430,14 @@ void MSTransformManager::separateSyscalSubtable()
           	MSSysCalColumns syscalCols(syscalTable);
 
 			// Get original content from columns
-			Array<Int> antennaId = syscalCols.antennaId().getColumn();
-			Array<Int> feedId = syscalCols.feedId().getColumn();
-			Array<Double> interval = syscalCols.interval().getColumn();
-			Array<Int> spectralWindowId = syscalCols.spectralWindowId().getColumn();
-			Array<Double> time = syscalCols.time().getColumn();
+			Array<int> antennaId = syscalCols.antennaId().getColumn();
+			Array<int> feedId = syscalCols.feedId().getColumn();
+			Array<double> interval = syscalCols.interval().getColumn();
+			Array<int> spectralWindowId = syscalCols.spectralWindowId().getColumn();
+			Array<double> time = syscalCols.time().getColumn();
 
 			// Optional columns
-			Array<Float> phaseDiff;
+			Array<float> phaseDiff;
 			if (MSTransformDataHandler::columnOk(syscalCols.phaseDiff()))
 			{
 				phaseDiff = syscalCols.phaseDiff().getColumn();
@@ -3449,7 +3449,7 @@ void MSTransformManager::separateSyscalSubtable()
 				phaseDiffFlag = syscalCols.phaseDiffFlag().getColumn();
 			}
 
-			Array<Float> tant;
+			Array<float> tant;
 			if (MSTransformDataHandler::columnOk(syscalCols.tant()))
 			{
 				tant = syscalCols.tant().getColumn();
@@ -3461,13 +3461,13 @@ void MSTransformManager::separateSyscalSubtable()
 				tantFlag = syscalCols.tantFlag().getColumn();
 			}
 
-			Array<Float> tantSpectrum;
+			Array<float> tantSpectrum;
 			if (MSTransformDataHandler::columnOk(syscalCols.tantSpectrum()))
 			{
 				tantSpectrum = syscalCols.tantSpectrum().getColumn();
 			}
 
-			Array<Float> tantTsys;
+			Array<float> tantTsys;
 			if (MSTransformDataHandler::columnOk(syscalCols.tantTsys()))
 			{
 				tantTsys = syscalCols.tantTsys().getColumn();
@@ -3479,13 +3479,13 @@ void MSTransformManager::separateSyscalSubtable()
 				tantTsysFlag = syscalCols.tantTsysFlag().getColumn();
 			}
 
-			Array<Float> tantTsysSpectrum;
+			Array<float> tantTsysSpectrum;
 			if (MSTransformDataHandler::columnOk(syscalCols.tantTsysSpectrum()))
 			{
 				tantTsysSpectrum = syscalCols.tantTsysSpectrum().getColumn();
 			}
 
-			Array<Float> tcal;
+			Array<float> tcal;
 			if (MSTransformDataHandler::columnOk(syscalCols.tcal()))
 			{
 				tcal = syscalCols.tcal().getColumn();
@@ -3497,13 +3497,13 @@ void MSTransformManager::separateSyscalSubtable()
 				tcalFlag = syscalCols.tcalFlag().getColumn();
 			}
 
-			Array<Float> tcalSpectrum;
+			Array<float> tcalSpectrum;
 			if (MSTransformDataHandler::columnOk(syscalCols.tcalSpectrum()))
 			{
 				tcalSpectrum = syscalCols.tcalSpectrum().getColumn();
 			}
 
-			Array<Float> trx;
+			Array<float> trx;
 			if (MSTransformDataHandler::columnOk(syscalCols.trx()))
 			{
 				trx = syscalCols.trx().getColumn();
@@ -3515,13 +3515,13 @@ void MSTransformManager::separateSyscalSubtable()
 				trxFlag = syscalCols.trxFlag().getColumn();
 			}
 
-			Array<Float> trxSpectrum;
+			Array<float> trxSpectrum;
 			if (MSTransformDataHandler::columnOk(syscalCols.trxSpectrum()))
 			{
 				trxSpectrum = syscalCols.trxSpectrum().getColumn();
 			}
 
-			Array<Float> tsky;
+			Array<float> tsky;
 			if (MSTransformDataHandler::columnOk(syscalCols.tsky()))
 			{
 				tsky = syscalCols.tsky().getColumn();
@@ -3533,13 +3533,13 @@ void MSTransformManager::separateSyscalSubtable()
 				tskyFlag = syscalCols.tskyFlag().getColumn();
 			}
 
-			Array<Float> tskySpectrum;
+			Array<float> tskySpectrum;
 			if (MSTransformDataHandler::columnOk(syscalCols.tskySpectrum()))
 			{
 				tskySpectrum = syscalCols.tskySpectrum().getColumn();
 			}
 
-			Array<Float> tsys;
+			Array<float> tsys;
 			if (MSTransformDataHandler::columnOk(syscalCols.tsys()))
 			{
 				tsys = syscalCols.tsys().getColumn();
@@ -3551,7 +3551,7 @@ void MSTransformManager::separateSyscalSubtable()
 				tsysFlag = syscalCols.tsysFlag().getColumn();
 			}
 
-			Array<Float> tsysSpectrum;
+			Array<float> tsysSpectrum;
 			if (MSTransformDataHandler::columnOk(syscalCols.tsysSpectrum()))
 			{
 				tsysSpectrum = syscalCols.tsysSpectrum().getColumn();
@@ -3560,7 +3560,7 @@ void MSTransformManager::separateSyscalSubtable()
 
 			auto nRowsPerSpw = syscalCols.spectralWindowId().nrow();
 			auto rowIndex = nRowsPerSpw;
-			for (uInt spw_i=1; spw_i<nspws_p; spw_i++)
+			for (unsigned int spw_i=1; spw_i<nspws_p; spw_i++)
 			{
 				// Add rows
 				syscalTable.addRow(nRowsPerSpw);
@@ -3718,19 +3718,19 @@ void MSTransformManager::separateFreqOffsetSubtable()
     		MSFreqOffsetColumns freqoffsetCols(freqoffsetTable);
 
     		// Get original content from columns
-    		Array<Int> antenna1 = freqoffsetCols.antenna1().getColumn();
-    		Array<Int> antenna2 = freqoffsetCols.antenna2().getColumn();
-    		Array<Int> feedId = freqoffsetCols.feedId().getColumn();
-    		Array<Double> interval = freqoffsetCols.interval().getColumn();
-    		Array<Double> offset = freqoffsetCols.offset().getColumn();
-    		Array<Int> spectralWindowId = freqoffsetCols.spectralWindowId().getColumn();
-    		Array<Double> time = freqoffsetCols.time().getColumn();
+    		Array<int> antenna1 = freqoffsetCols.antenna1().getColumn();
+    		Array<int> antenna2 = freqoffsetCols.antenna2().getColumn();
+    		Array<int> feedId = freqoffsetCols.feedId().getColumn();
+    		Array<double> interval = freqoffsetCols.interval().getColumn();
+    		Array<double> offset = freqoffsetCols.offset().getColumn();
+    		Array<int> spectralWindowId = freqoffsetCols.spectralWindowId().getColumn();
+    		Array<double> time = freqoffsetCols.time().getColumn();
 
     		// NOTE (jagonzal): FreqOffset does not have optional columns
 
     		auto nRowsPerSpw = freqoffsetCols.spectralWindowId().nrow();
     		auto rowIndex = nRowsPerSpw;
-    		for (uInt spw_i=1; spw_i<nspws_p; spw_i++)
+    		for (unsigned int spw_i=1; spw_i<nspws_p; spw_i++)
     		{
     			// Add rows
     			freqoffsetTable.addRow(nRowsPerSpw);
@@ -3785,58 +3785,58 @@ void MSTransformManager::separateCalDeviceSubtable()
 	    			<< " Multiplexing CALDEVICE sub-table to take into account new SPWs " << LogIO::POST;
 
 	        // Get RW access to columns
-			ScalarColumn<Int> antennaIdCol(subtable, "ANTENNA_ID");
-			ScalarColumn<Int> feedIdCol(subtable, "FEED_ID");
-			ScalarColumn<Int> spectralWindowIdCol(subtable, "SPECTRAL_WINDOW_ID");
-			ScalarColumn<Double> timeCol(subtable, "TIME");
-			ScalarColumn<Double> intervalCol(subtable, "INTERVAL");
-			ScalarColumn<Int> numCalLoadCol(subtable, "NUM_CAL_LOAD");
+			ScalarColumn<int> antennaIdCol(subtable, "ANTENNA_ID");
+			ScalarColumn<int> feedIdCol(subtable, "FEED_ID");
+			ScalarColumn<int> spectralWindowIdCol(subtable, "SPECTRAL_WINDOW_ID");
+			ScalarColumn<double> timeCol(subtable, "TIME");
+			ScalarColumn<double> intervalCol(subtable, "INTERVAL");
+			ScalarColumn<int> numCalLoadCol(subtable, "NUM_CAL_LOAD");
 			ArrayColumn<String> calLoadNamesCol(subtable, "CAL_LOAD_NAMES");
-			ScalarColumn<Int> numReceptorCol(subtable, "NUM_RECEPTOR");
-			ArrayColumn<Float> noiseCalCol(subtable, "NOISE_CAL");
-			ArrayColumn<Float> calEffCol(subtable, "CAL_EFF");
-			ArrayColumn<Double> temperatureLoadCol(subtable, "TEMPERATURE_LOAD");
+			ScalarColumn<int> numReceptorCol(subtable, "NUM_RECEPTOR");
+			ArrayColumn<float> noiseCalCol(subtable, "NOISE_CAL");
+			ArrayColumn<float> calEffCol(subtable, "CAL_EFF");
+			ArrayColumn<double> temperatureLoadCol(subtable, "TEMPERATURE_LOAD");
 
 	        // Get original content of columns
-			Array<Int> antennaId;
+			Array<int> antennaId;
 			if (MSTransformDataHandler::columnOk(antennaIdCol))
 				antennaId = antennaIdCol.getColumn();
-			Array<Int> feedId;
+			Array<int> feedId;
 			if (MSTransformDataHandler::columnOk(feedIdCol))
 				feedId = feedIdCol.getColumn();
-			Array<Int> spectralWindowId;
+			Array<int> spectralWindowId;
 			if (MSTransformDataHandler::columnOk(spectralWindowIdCol))
 				spectralWindowId = spectralWindowIdCol.getColumn();
-			Array<Double> time;
+			Array<double> time;
 			if (MSTransformDataHandler::columnOk(timeCol))
 				time = timeCol.getColumn();
-			Array<Double> interval;
+			Array<double> interval;
 			if (MSTransformDataHandler::columnOk(intervalCol))
 				interval = intervalCol.getColumn();
 
-			Array<Int> numCalLoad;
+			Array<int> numCalLoad;
 			if (MSTransformDataHandler::columnOk(numCalLoadCol))
 				numCalLoad = numCalLoadCol.getColumn();
 			Array<String> calLoadNames;
 			if (MSTransformDataHandler::columnOk(calLoadNamesCol))
 				calLoadNames = calLoadNamesCol.getColumn();
-			Array<Int> numReceptor;
+			Array<int> numReceptor;
 			if (MSTransformDataHandler::columnOk(numReceptorCol))
 				numReceptor = numReceptorCol.getColumn();
-			Array<Float> noiseCal;
+			Array<float> noiseCal;
 			if (MSTransformDataHandler::columnOk(noiseCalCol))
 				noiseCal = noiseCalCol.getColumn();
-			Array<Float> calEff;
+			Array<float> calEff;
 			if (MSTransformDataHandler::columnOk(calEffCol))
 				calEff = calEffCol.getColumn();
-			Array<Double> temperatureLoad;
+			Array<double> temperatureLoad;
 			if (MSTransformDataHandler::columnOk(temperatureLoadCol))
 				temperatureLoad = temperatureLoadCol.getColumn();
 
 
-	    	uInt nRowsPerSpw = spectralWindowId.nelements();
-	        uInt rowIndex = nRowsPerSpw;
-	        for (uInt spw_i=1; spw_i<nspws_p; spw_i++)
+	    	unsigned int nRowsPerSpw = spectralWindowId.nelements();
+	        unsigned int rowIndex = nRowsPerSpw;
+	        for (unsigned int spw_i=1; spw_i<nspws_p; spw_i++)
 	        {
 	        	// Add rows
 	        	subtable.addRow(nRowsPerSpw);
@@ -3906,45 +3906,45 @@ void MSTransformManager::separateSysPowerSubtable()
 	    			<< " Multiplexing SYSPOWER sub-table to take into account new SPWs " << LogIO::POST;
 
 	        // Get RW access to columns
-			ScalarColumn<Int> antennaIdCol(subtable, "ANTENNA_ID");
-			ScalarColumn<Int> feedIdCol(subtable, "FEED_ID");
-			ScalarColumn<Int> spectralWindowIdCol(subtable, "SPECTRAL_WINDOW_ID");
-			ScalarColumn<Double> timeCol(subtable, "TIME");
-			ScalarColumn<Double> intervalCol(subtable, "INTERVAL");
-			ArrayColumn<Float> switchedDiffCol(subtable, "SWITCHED_DIFF");
-			ArrayColumn<Float> switchedSumCol(subtable, "SWITCHED_SUM");
-			ArrayColumn<Float> requantizerGainCol(subtable, "REQUANTIZER_GAIN");
+			ScalarColumn<int> antennaIdCol(subtable, "ANTENNA_ID");
+			ScalarColumn<int> feedIdCol(subtable, "FEED_ID");
+			ScalarColumn<int> spectralWindowIdCol(subtable, "SPECTRAL_WINDOW_ID");
+			ScalarColumn<double> timeCol(subtable, "TIME");
+			ScalarColumn<double> intervalCol(subtable, "INTERVAL");
+			ArrayColumn<float> switchedDiffCol(subtable, "SWITCHED_DIFF");
+			ArrayColumn<float> switchedSumCol(subtable, "SWITCHED_SUM");
+			ArrayColumn<float> requantizerGainCol(subtable, "REQUANTIZER_GAIN");
 
 	        // Get original content of columns
-			Array<Int> antennaId;
+			Array<int> antennaId;
 			if (MSTransformDataHandler::columnOk(antennaIdCol))
 				antennaId = antennaIdCol.getColumn();
-			Array<Int> feedId;
+			Array<int> feedId;
 			if (MSTransformDataHandler::columnOk(feedIdCol))
 				feedId = feedIdCol.getColumn();
-			Array<Int> spectralWindowId;
+			Array<int> spectralWindowId;
 			if (MSTransformDataHandler::columnOk(spectralWindowIdCol))
 				spectralWindowId = spectralWindowIdCol.getColumn();
-			Array<Double> time;
+			Array<double> time;
 			if (MSTransformDataHandler::columnOk(timeCol))
 				time = timeCol.getColumn();
-			Array<Double> interval;
+			Array<double> interval;
 			if (MSTransformDataHandler::columnOk(intervalCol))
 				interval = intervalCol.getColumn();
 
-			Array<Float> switchedDiff;
+			Array<float> switchedDiff;
 			if (MSTransformDataHandler::columnOk(switchedDiffCol))
 				switchedDiff = switchedDiffCol.getColumn();
-			Array<Float> switchedSum;
+			Array<float> switchedSum;
 			if (MSTransformDataHandler::columnOk(switchedSumCol))
 				switchedSum = switchedSumCol.getColumn();
-			Array<Float> requantizerGain;
+			Array<float> requantizerGain;
 			if (MSTransformDataHandler::columnOk(requantizerGainCol))
 				requantizerGain = requantizerGainCol.getColumn();
 
 	    	auto nRowsPerSpw = spectralWindowId.nelements();
 	        auto rowIndex = nRowsPerSpw;
-	        for (uInt spw_i=1; spw_i<nspws_p; spw_i++)
+	        for (unsigned int spw_i=1; spw_i<nspws_p; spw_i++)
 	        {
 	        	// Add rows
 	        	subtable.addRow(nRowsPerSpw);
@@ -3997,17 +3997,17 @@ void MSTransformManager::separateSysPowerSubtable()
 // Return polarization id corresponding to polarization averaged data (Stokes I)
 // Append Polarization row if necessary
 // -----------------------------------------------------------------------
-Int MSTransformManager::getAveragedPolarizationId() {
+int MSTransformManager::getAveragedPolarizationId() {
   logger_p << LogOrigin("MSTransformManager", __func__, WHERE);
   MSPolarizationColumns cols(outputMs_p->polarization());
-  Int polId = -1;
+  int polId = -1;
   auto nrow = cols.nrow();
   for (rownr_t i = 0; i < nrow; ++i) {
     auto const numCorr = cols.numCorr()(i);
     auto const flagRow = cols.flagRow()(i);
-    if (numCorr == 1 && flagRow == False) {
-      Vector<Int> const corrType = cols.corrType()(i);
-      Int const corrType0 = corrType[0];
+    if (numCorr == 1 && flagRow == false) {
+      Vector<int> const corrType = cols.corrType()(i);
+      int const corrType0 = corrType[0];
       if (Stokes::type(corrType0) == Stokes::I) {
         logger_p << "Matched " << i << LogIO::POST;
         polId = i;
@@ -4018,13 +4018,13 @@ Int MSTransformManager::getAveragedPolarizationId() {
 
   if (polId < 0) {
     // add new row to PolarizationTable
-    outputMs_p->polarization().addRow(1, False);
+    outputMs_p->polarization().addRow(1, false);
     polId = nrow;
-    Matrix<Int> corrProduct(2, 1, 0);
+    Matrix<int> corrProduct(2, 1, 0);
     cols.corrProduct().put(polId, corrProduct);
-    Vector<Int> corrType(1, Stokes::I);
+    Vector<int> corrType(1, Stokes::I);
     cols.corrType().put(polId, corrType);
-    cols.flagRow().put(polId, False);
+    cols.flagRow().put(polId, false);
     cols.numCorr().put(polId, 1);
   }
 
@@ -4034,23 +4034,23 @@ Int MSTransformManager::getAveragedPolarizationId() {
 // -----------------------------------------------------------------------
 // Re-index POLARIZATION_ID's in DATA_DESCRIPTION table
 // -----------------------------------------------------------------------
-void MSTransformManager::reindexPolarizationIdInDataDesc(Int newPolarizationId) {
+void MSTransformManager::reindexPolarizationIdInDataDesc(int newPolarizationId) {
   logger_p << LogOrigin("MSTransformManager", __func__, WHERE);
   logger_p << "new polid is " << newPolarizationId << LogIO::POST;
   MSDataDescColumns ddcols(outputMs_p->dataDescription());
   MSPolarizationColumns pcols(outputMs_p->polarization());
   rownr_t nrow = ddcols.nrow();
-  auto __isValidType = [&](Vector<Int> const &ctype) {
-    return (anyEQ(ctype, (Int)Stokes::XX) && anyEQ(ctype, (Int)Stokes::YY))
-      || (anyEQ(ctype, (Int)Stokes::RR) && anyEQ(ctype, (Int)Stokes::LL));
+  auto __isValidType = [&](Vector<int> const &ctype) {
+    return (anyEQ(ctype, (int)Stokes::XX) && anyEQ(ctype, (int)Stokes::YY))
+      || (anyEQ(ctype, (int)Stokes::RR) && anyEQ(ctype, (int)Stokes::LL));
   };
   for (rownr_t i = 0; i < nrow; ++i) {
-    Int const polarizationId = ddcols.polarizationId()(i);
-    Int nCorr = pcols.numCorr()(polarizationId);
-    Vector<Int> corrType = pcols.corrType()(polarizationId);
+    int const polarizationId = ddcols.polarizationId()(i);
+    int nCorr = pcols.numCorr()(polarizationId);
+    Vector<int> corrType = pcols.corrType()(polarizationId);
     bool flagRow = pcols.flagRow()(polarizationId);
     bool needReindex = (polarizationId != newPolarizationId) &&
-        (nCorr > 1) && (flagRow == False) && __isValidType(corrType);
+        (nCorr > 1) && (flagRow == false) && __isValidType(corrType);
     if (needReindex) {
       logger_p << "ddid " << i << " polid " << polarizationId << " needs reindex" << LogIO::POST;
       ddcols.polarizationId().put(i, newPolarizationId);
@@ -4062,20 +4062,20 @@ void MSTransformManager::reindexPolarizationIdInDataDesc(Int newPolarizationId) 
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::checkAndPreaverageChannelsIfNeeded(Int spwId,
-							    Vector<Double> &inputCHAN_FREQ,
-							    Vector<Double> &inputCHAN_WIDTH,
+void MSTransformManager::checkAndPreaverageChannelsIfNeeded(int spwId,
+							    Vector<double> &inputCHAN_FREQ,
+							    Vector<double> &inputCHAN_WIDTH,
 
-							    const Vector<Double> &originalCHAN_FREQ,
-							    const Vector<Double> &originalCHAN_WIDTH,
-							    const Vector<Double> &regriddedCHAN_FREQ,
-							    const Vector<Double> &regriddedCHAN_WIDTH
+							    const Vector<double> &originalCHAN_FREQ,
+							    const Vector<double> &originalCHAN_WIDTH,
+							    const Vector<double> &regriddedCHAN_FREQ,
+							    const Vector<double> &regriddedCHAN_WIDTH
 							    ) {
   // Check if pre-averaging step is necessary
   if (freqbinMap_p.find(spwId) == freqbinMap_p.end()) {
-    Double weightScaleDummy;
-    Vector<Double> tmpCHAN_FREQ;
-    Vector<Double> tmpCHAN_WIDTH;
+    double weightScaleDummy;
+    Vector<double> tmpCHAN_FREQ;
+    Vector<double> tmpCHAN_WIDTH;
     MSTransformRegridder::calcChanFreqs(logger_p, tmpCHAN_FREQ, tmpCHAN_WIDTH,
 					weightScaleDummy, originalCHAN_FREQ,
 					originalCHAN_WIDTH, phaseCenter_p,
@@ -4089,20 +4089,20 @@ void MSTransformManager::checkAndPreaverageChannelsIfNeeded(Int spwId,
 					velocityType_p, false // verbose
 					);
 
-    Double avgCombinedWidth = 0;
-    for (uInt chanIdx = 0; chanIdx < tmpCHAN_WIDTH.size(); ++chanIdx) {
+    double avgCombinedWidth = 0;
+    for (unsigned int chanIdx = 0; chanIdx < tmpCHAN_WIDTH.size(); ++chanIdx) {
       avgCombinedWidth += tmpCHAN_WIDTH(chanIdx);
     }
     avgCombinedWidth /= tmpCHAN_WIDTH.size();
 
-    Double avgRegriddedWidth = 0;
-    for (uInt chanIdx=0;chanIdx<regriddedCHAN_WIDTH.size();chanIdx++) {
+    double avgRegriddedWidth = 0;
+    for (unsigned int chanIdx=0;chanIdx<regriddedCHAN_WIDTH.size();chanIdx++) {
       avgRegriddedWidth += regriddedCHAN_WIDTH(chanIdx);
     }
     avgRegriddedWidth /= regriddedCHAN_WIDTH.size();
 
-    Double widthFactor = fabs(avgRegriddedWidth/avgCombinedWidth);
-    uInt widthFactorInt =  (uInt)floor(widthFactor + 0.001);
+    double widthFactor = fabs(avgRegriddedWidth/avgCombinedWidth);
+    unsigned int widthFactorInt =  (unsigned int)floor(widthFactor + 0.001);
 
     if ((widthFactorInt >= 2) and 2*widthFactorInt <= originalCHAN_WIDTH.size()) {
       if (!enableChanPreAverage_p) {
@@ -4143,11 +4143,11 @@ void MSTransformManager::checkAndPreaverageChannelsIfNeeded(Int spwId,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::doPreAveragingBeforeRegridding(uInt widthFactor, Int spwId,
-							const Vector<Double> &originalCHAN_FREQ,
-							const Vector<Double> &originalCHAN_WIDTH,
-							Vector<Double> &inputCHAN_FREQ,
-							Vector<Double> &inputCHAN_WIDTH) {
+void MSTransformManager::doPreAveragingBeforeRegridding(unsigned int widthFactor, int spwId,
+							const Vector<double> &originalCHAN_FREQ,
+							const Vector<double> &originalCHAN_WIDTH,
+							Vector<double> &inputCHAN_FREQ,
+							Vector<double> &inputCHAN_WIDTH) {
   channelAverage_p = true;
   freqbinMap_p[spwId] = widthFactor;
   newWeightFactorMap_p[spwId] /= widthFactor; // jagonzal: Remove channel width contribution to the scale factor
@@ -4171,14 +4171,14 @@ void MSTransformManager::doPreAveragingBeforeRegridding(uInt widthFactor, Int sp
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::calculateIntermediateFrequencies(	Int spwId,
-																const Vector<Double> &inputChanFreq,
-																const Vector<Double> &inputChanWidth,
-																Vector<Double> &intermediateChanFreq,
-																Vector<Double> &intermediateChanWidth)
+void MSTransformManager::calculateIntermediateFrequencies(	int spwId,
+																const Vector<double> &inputChanFreq,
+																const Vector<double> &inputChanWidth,
+																Vector<double> &intermediateChanFreq,
+																Vector<double> &intermediateChanWidth)
 {
-	uInt mumOfInterChan = inputChanFreq.size() / freqbinMap_p[spwId];
-	uInt lastChannelWidth = inputChanFreq.size() % freqbinMap_p[spwId];
+	unsigned int mumOfInterChan = inputChanFreq.size() / freqbinMap_p[spwId];
+	unsigned int lastChannelWidth = inputChanFreq.size() % freqbinMap_p[spwId];
 	if (lastChannelWidth > 0)
 	{
 		mumOfInterChan += 1;
@@ -4190,7 +4190,7 @@ void MSTransformManager::calculateIntermediateFrequencies(	Int spwId,
 	simpleAverage(freqbinMap_p[spwId], inputChanFreq, intermediateChanFreq);
 	simpleAverage(freqbinMap_p[spwId], inputChanWidth, intermediateChanWidth);
 
-	for (uInt chanIdx=0;chanIdx<mumOfInterChan;chanIdx++)
+	for (unsigned int chanIdx=0;chanIdx<mumOfInterChan;chanIdx++)
 	{
 		intermediateChanWidth[chanIdx] *= freqbinMap_p[spwId];
 	}
@@ -4222,15 +4222,15 @@ void MSTransformManager::calculateIntermediateFrequencies(	Int spwId,
  * @param outCHAN_WIDTH final output channel widths
  * @param widthFactor avg(output_widths) / avg(input_widths)
  */
-void MSTransformManager::initGridForRegridTClean(const Vector<Double> &originalCHAN_FREQ,
-						 const Vector<Double> &outCHAN_FREQ,
-						 const Vector<Double> &outCHAN_WIDTH,
-						 Double widthFactor)
+void MSTransformManager::initGridForRegridTClean(const Vector<double> &originalCHAN_FREQ,
+						 const Vector<double> &outCHAN_FREQ,
+						 const Vector<double> &outCHAN_WIDTH,
+						 double widthFactor)
 {
   // build grid with widths of the input channels but aligned with the output
   // grid
   regridTCleanCHAN_FREQ_p.resize(originalCHAN_FREQ.size());
-  Vector<Double> regridTCleanCHAN_WIDTH_p;
+  Vector<double> regridTCleanCHAN_WIDTH_p;
   regridTCleanCHAN_WIDTH_p.resize(regridTCleanCHAN_FREQ_p.size());
 
   const auto &outputFreqs = outCHAN_FREQ;
@@ -4240,11 +4240,11 @@ void MSTransformManager::initGridForRegridTClean(const Vector<Double> &originalC
   auto startIdx = negativeWidths ? (outCHAN_FREQ.size() -1) : 0;
   regridTCleanCHAN_FREQ_p[0] = outCHAN_FREQ[startIdx] - outCHAN_WIDTH[startIdx]/2.;
   regridTCleanCHAN_WIDTH_p[0] = outCHAN_WIDTH[startIdx] / widthFactor;
-  Double widthFactorIdx = static_cast<Double>(regridTCleanCHAN_FREQ_p.size()) /
+  double widthFactorIdx = static_cast<double>(regridTCleanCHAN_FREQ_p.size()) /
     outCHAN_FREQ.size();
 
   for (size_t idx = 1; idx < regridTCleanCHAN_FREQ_p.size(); ++idx) {
-    Int outIdx = static_cast<Int>(idx / widthFactorIdx);
+    int outIdx = static_cast<int>(idx / widthFactorIdx);
     regridTCleanCHAN_WIDTH_p[idx] = outCHAN_WIDTH[outIdx] / widthFactorIdx;
     regridTCleanCHAN_FREQ_p[idx] = regridTCleanCHAN_FREQ_p[idx-1] +
       regridTCleanCHAN_WIDTH_p[idx];
@@ -4256,8 +4256,8 @@ void MSTransformManager::initGridForRegridTClean(const Vector<Double> &originalC
   regridTCleanChanMap_p = -1;
   const auto &intermFreqs = regridTCleanCHAN_FREQ_p;
   const auto &outputWidths = outCHAN_WIDTH;
-  for (uInt mapIdx = 0; mapIdx < regridTCleanChanMap_p.size(); ++mapIdx) {
-    for (uInt outIdx = 0; outIdx < outputFreqs.size(); ++outIdx) {
+  for (unsigned int mapIdx = 0; mapIdx < regridTCleanChanMap_p.size(); ++mapIdx) {
+    for (unsigned int outIdx = 0; outIdx < outputFreqs.size(); ++outIdx) {
       if (intermFreqs[mapIdx] >= outputFreqs[outIdx] - outputWidths[outIdx]/2. and
 	  intermFreqs[mapIdx] < outputFreqs[outIdx] + outputWidths[outIdx]/2.) {
 	regridTCleanChanMap_p(mapIdx) = outIdx;
@@ -4271,7 +4271,7 @@ void MSTransformManager::initGridForRegridTClean(const Vector<Double> &originalC
 // -----------------------------------------------------------------------
 // Method to set all the elements of a scalar column to a given value
 // -----------------------------------------------------------------------
-void MSTransformManager::reindexColumn(ScalarColumn<Int> &inputCol, Int value)
+void MSTransformManager::reindexColumn(ScalarColumn<int> &inputCol, int value)
 {
 	for(rownr_t idx=0; idx<inputCol.nrow(); idx++)
 	{
@@ -4295,17 +4295,17 @@ void MSTransformManager::reindexSourceSubTable()
 
     	MSSource sourceSubtable = outputMs_p->source();
     	MSSourceColumns tableCols(sourceSubtable);
-       	ScalarColumn<Int> spectralWindowId = tableCols.spectralWindowId();
-       	ScalarColumn<Int> sourceId = tableCols.sourceId();
+       	ScalarColumn<int> spectralWindowId = tableCols.spectralWindowId();
+       	ScalarColumn<int> sourceId = tableCols.sourceId();
         reindexColumn(spectralWindowId,0);
 
         // Remove duplicates
         std::vector<rownr_t> duplicateIdx;
-    	std::vector< std::pair<uInt,uInt> > sourceIdSpwIdMap;
+    	std::vector< std::pair<unsigned int,unsigned int> > sourceIdSpwIdMap;
 
     	for (rownr_t idx = 0; idx < spectralWindowId.nrow(); idx++)
     	{
-    		std::pair<uInt,uInt> sourceIdSpwId = std::make_pair(spectralWindowId(idx),sourceId(idx));
+    		std::pair<unsigned int,unsigned int> sourceIdSpwId = std::make_pair(spectralWindowId(idx),sourceId(idx));
 
     		if (std::find(sourceIdSpwIdMap.begin(),sourceIdSpwIdMap.end(),sourceIdSpwId) != sourceIdSpwIdMap.end())
     		{
@@ -4344,8 +4344,8 @@ void MSTransformManager::reindexDDISubTable()
     	MSDataDescColumns ddiCols(ddiTable);
 
     	// Add a new row for each of the separated SPWs
-    	uInt rowIndex = 0;
-      for (uInt spw_i=0; spw_i<nspws_p; spw_i++)
+    	unsigned int rowIndex = 0;
+      for (unsigned int spw_i=0; spw_i<nspws_p; spw_i++)
     	{
     		if (rowIndex > 0)
     		{
@@ -4405,22 +4405,22 @@ void MSTransformManager::reindexFeedSubTable()
 
     	MSFeed feedSubtable = outputMs_p->feed();
     	MSFeedColumns tableCols(feedSubtable);
-    	ScalarColumn<Int> feedId = tableCols.feedId();
-    	ScalarColumn<Int> antennaId = tableCols.antennaId();
-    	ScalarColumn<Int> spectralWindowId = tableCols.spectralWindowId();
-    	ScalarColumn<Double> time = tableCols.time();
+    	ScalarColumn<int> feedId = tableCols.feedId();
+    	ScalarColumn<int> antennaId = tableCols.antennaId();
+    	ScalarColumn<int> spectralWindowId = tableCols.spectralWindowId();
+    	ScalarColumn<double> time = tableCols.time();
 
     	// Re-index SPWId to be 0
     	reindexColumn(spectralWindowId,0);
 
     	// Remove duplicates
     	std::vector<rownr_t> duplicateIdx;
-    	std::map< std::pair<uInt,uInt> , Double > antennaFeedTimeMap;
-    	std::map< std::pair<uInt,uInt> , Double >::iterator antennaFeedTimeIter;
+    	std::map< std::pair<unsigned int,unsigned int> , double > antennaFeedTimeMap;
+    	std::map< std::pair<unsigned int,unsigned int> , double >::iterator antennaFeedTimeIter;
 
     	for (rownr_t idx = 0; idx < spectralWindowId.nrow(); idx++)
     	{
-    		std::pair<uInt,uInt> antennaFeedPair = std::make_pair(antennaId(idx),feedId(idx));
+    		std::pair<unsigned int,unsigned int> antennaFeedPair = std::make_pair(antennaId(idx),feedId(idx));
     		antennaFeedTimeIter = antennaFeedTimeMap.find(antennaFeedPair);
 
     		if (antennaFeedTimeIter != antennaFeedTimeMap.end())
@@ -4465,22 +4465,22 @@ void MSTransformManager::reindexSysCalSubTable()
 
     	MSSysCal syscalSubtable = outputMs_p->sysCal();
     	MSSysCalColumns tableCols(syscalSubtable);
-    	ScalarColumn<Int> feedId = tableCols.feedId();
-    	ScalarColumn<Int> antennaId = tableCols.antennaId();
-    	ScalarColumn<Int> spectralWindowId = tableCols.spectralWindowId();
-    	ScalarColumn<Double> time = tableCols.time();
+    	ScalarColumn<int> feedId = tableCols.feedId();
+    	ScalarColumn<int> antennaId = tableCols.antennaId();
+    	ScalarColumn<int> spectralWindowId = tableCols.spectralWindowId();
+    	ScalarColumn<double> time = tableCols.time();
 
     	// Re-index SPWId to be 0
     	reindexColumn(spectralWindowId,0);
 
     	// Remove duplicates
     	std::vector<rownr_t> duplicateIdx;
-    	std::map< std::pair<uInt,uInt> , Double > antennaFeedTimeMap;
-    	std::map< std::pair<uInt,uInt> , Double >::iterator antennaFeedTimeIter;
+    	std::map< std::pair<unsigned int,unsigned int> , double > antennaFeedTimeMap;
+    	std::map< std::pair<unsigned int,unsigned int> , double >::iterator antennaFeedTimeIter;
 
     	for (rownr_t idx = 0; idx < spectralWindowId.nrow(); idx++)
     	{
-    		std::pair<uInt,uInt> antennaFeedPair = std::make_pair(antennaId(idx),feedId(idx));
+    		std::pair<unsigned int,unsigned int> antennaFeedPair = std::make_pair(antennaId(idx),feedId(idx));
     		antennaFeedTimeIter = antennaFeedTimeMap.find(antennaFeedPair);
 
     		if (antennaFeedTimeIter != antennaFeedTimeMap.end())
@@ -4524,23 +4524,23 @@ void MSTransformManager::reindexFreqOffsetSubTable()
 
     	MSFreqOffset freqoffsetSubtable = outputMs_p->freqOffset();
     	MSFreqOffsetColumns tableCols(freqoffsetSubtable);
-    	ScalarColumn<Int> feedId = tableCols.feedId();
-    	ScalarColumn<Int> antenna1 = tableCols.antenna1();
-    	ScalarColumn<Int> antenna2 = tableCols.antenna2();
-    	ScalarColumn<Int> spectralWindowId = tableCols.spectralWindowId();
-    	ScalarColumn<Double> time = tableCols.time();
+    	ScalarColumn<int> feedId = tableCols.feedId();
+    	ScalarColumn<int> antenna1 = tableCols.antenna1();
+    	ScalarColumn<int> antenna2 = tableCols.antenna2();
+    	ScalarColumn<int> spectralWindowId = tableCols.spectralWindowId();
+    	ScalarColumn<double> time = tableCols.time();
 
     	// Re-index SPWId to be 0
     	reindexColumn(spectralWindowId,0);
 
     	// Remove duplicates
     	std::vector<rownr_t> duplicateIdx;
-    	std::map< std::pair < std::pair<uInt,uInt> , uInt> , Double > antennaFeedTimeMap;
-    	std::map< std::pair < std::pair<uInt,uInt> , uInt> , Double >::iterator antennaFeedTimeIter;
+    	std::map< std::pair < std::pair<unsigned int,unsigned int> , unsigned int> , double > antennaFeedTimeMap;
+    	std::map< std::pair < std::pair<unsigned int,unsigned int> , unsigned int> , double >::iterator antennaFeedTimeIter;
 
     	for (rownr_t idx = 0; idx < spectralWindowId.nrow(); idx++)
     	{
-    		std::pair < std::pair<uInt,uInt> , uInt> antennaFeedPair = std::make_pair(std::make_pair(antenna1(idx),antenna2(idx)),feedId(idx));
+    		std::pair < std::pair<unsigned int,unsigned int> , unsigned int> antennaFeedPair = std::make_pair(std::make_pair(antenna1(idx),antenna2(idx)),feedId(idx));
     		antennaFeedTimeIter = antennaFeedTimeMap.find(antennaFeedPair);
 
     		if (antennaFeedTimeIter != antennaFeedTimeMap.end())
@@ -4587,22 +4587,22 @@ void MSTransformManager::reindexGenericTimeDependentSubTable(const String& subta
 	    			<< "Re-indexing SPW column of " << subtabname
 	    			<< " sub-table and removing duplicates " << LogIO::POST;
 
-			ScalarColumn<Int> feedId(subtable, "FEED_ID");
-			ScalarColumn<Int> antennaId(subtable, "ANTENNA_ID");
-			ScalarColumn<Int> spectralWindowId(subtable, "SPECTRAL_WINDOW_ID");
-			ScalarColumn<Double> time(subtable, "TIME");
+			ScalarColumn<int> feedId(subtable, "FEED_ID");
+			ScalarColumn<int> antennaId(subtable, "ANTENNA_ID");
+			ScalarColumn<int> spectralWindowId(subtable, "SPECTRAL_WINDOW_ID");
+			ScalarColumn<double> time(subtable, "TIME");
 
 	    	// Re-index SPWId to be 0
 	    	reindexColumn(spectralWindowId,0);
 
 	    	// Remove duplicates
 	    	std::vector<rownr_t> duplicateIdx;
-	    	std::map< std::pair<uInt,uInt> , Double > antennaFeedTimeMap;
-	    	std::map< std::pair<uInt,uInt> , Double >::iterator antennaFeedTimeIter;
+	    	std::map< std::pair<unsigned int,unsigned int> , double > antennaFeedTimeMap;
+	    	std::map< std::pair<unsigned int,unsigned int> , double >::iterator antennaFeedTimeIter;
 
 	    	for (rownr_t idx = 0; idx < spectralWindowId.nrow(); idx++)
 	    	{
-	    		std::pair<uInt,uInt> antennaFeedPair = std::make_pair(antennaId(idx),feedId(idx));
+	    		std::pair<unsigned int,unsigned int> antennaFeedPair = std::make_pair(antennaId(idx),feedId(idx));
 	    		antennaFeedTimeIter = antennaFeedTimeMap.find(antennaFeedPair);
 
 	    		if (antennaFeedTimeIter != antennaFeedTimeMap.end())
@@ -4665,7 +4665,7 @@ void MSTransformManager::getInputNumberOfChannels()
     MSSpectralWindow spwTable = inputMs_p->spectralWindow();
     auto nInputSpws = spwTable.nrow();
     MSSpWindowColumns spwCols(spwTable);
-    ScalarColumn<Int> numChanCol = spwCols.numChan();
+    ScalarColumn<int> numChanCol = spwCols.numChan();
 
     // Get number of output channels per input spw
     for(rownr_t spw_idx=0; spw_idx<nInputSpws; spw_idx++)
@@ -4685,19 +4685,19 @@ void MSTransformManager::dropNonUniformWidthChannels()
 	MSSpectralWindow spwTable = outputMs_p->spectralWindow();
 	auto nInputSpws = spwTable.nrow();
 	MSSpWindowColumns spwCols(spwTable);
-    ArrayColumn<Double> chanFreqCol = spwCols.chanFreq();
-    ArrayColumn<Double> chanWidthCol = spwCols.chanWidth();
-    ArrayColumn<Double> effectiveBWCol = spwCols.effectiveBW();
-    ArrayColumn<Double> resolutionCol = spwCols.resolution();
-    ScalarColumn<Int> numChanCol = spwCols.numChan();
-    ScalarColumn<Double> totalBandwidthCol = spwCols.totalBandwidth();
+    ArrayColumn<double> chanFreqCol = spwCols.chanFreq();
+    ArrayColumn<double> chanWidthCol = spwCols.chanWidth();
+    ArrayColumn<double> effectiveBWCol = spwCols.effectiveBW();
+    ArrayColumn<double> resolutionCol = spwCols.resolution();
+    ScalarColumn<int> numChanCol = spwCols.numChan();
+    ScalarColumn<double> totalBandwidthCol = spwCols.totalBandwidth();
 
-	uInt nChans;
-	Int spwId;
+	unsigned int nChans;
+	int spwId;
 	for(rownr_t spw_idx=0; spw_idx<nInputSpws; spw_idx++)
 	{
 		nChans = numChanCol(spw_idx);
-		Vector<Double> widthVector = chanWidthCol(spw_idx);
+		Vector<double> widthVector = chanWidthCol(spw_idx);
 
     	if (outputInputSPWIndexMap_p.size()>0)
     	{
@@ -4715,9 +4715,9 @@ void MSTransformManager::dropNonUniformWidthChannels()
 
     	if (dataHandler_p->getDroppedChannelsMap().find(spwId) != dataHandler_p->getDroppedChannelsMap().end())
     	{
-    		vector<Int>::iterator iter;
-    		Double droppedWidth = 0;
-    		vector<Int> &droppedChannels = dataHandler_p->getDroppedChannelsMap()[spwId];
+    		vector<int>::iterator iter;
+    		double droppedWidth = 0;
+    		vector<int> &droppedChannels = dataHandler_p->getDroppedChannelsMap()[spwId];
     		for (iter = droppedChannels.begin(); iter != droppedChannels.end(); iter++)
     		{
     			logger_p 	<< LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
@@ -4730,7 +4730,7 @@ void MSTransformManager::dropNonUniformWidthChannels()
     		}
 
     		// Calculate final number of channels
-    		uInt nChansFinal = nChans-droppedChannels.size();
+    		unsigned int nChansFinal = nChans-droppedChannels.size();
 
     		if (nChansFinal <= 0)
     		{
@@ -4749,20 +4749,20 @@ void MSTransformManager::dropNonUniformWidthChannels()
     		totalBandwidthCol.put(spw_idx, totalBandwidthCol(spw_idx)-droppedWidth);
 
     		// Get current vectors
-    		Vector<Double> effectiveBWVector = effectiveBWCol(spw_idx);
-    		Vector<Double> resolutionVector = resolutionCol(spw_idx);
-    		Vector<Double> frequencyVector = chanFreqCol(spw_idx);
+    		Vector<double> effectiveBWVector = effectiveBWCol(spw_idx);
+    		Vector<double> resolutionVector = resolutionCol(spw_idx);
+    		Vector<double> frequencyVector = chanFreqCol(spw_idx);
 
     		// Declare new vectors
-    		Vector<Double> newWidthVector(nChansFinal);
-    		Vector<Double> newEffectiveBWVector(nChansFinal);
-    		Vector<Double> newResolutionVector(nChansFinal);
-    		Vector<Double> newFrequencyVector(nChansFinal);
+    		Vector<double> newWidthVector(nChansFinal);
+    		Vector<double> newEffectiveBWVector(nChansFinal);
+    		Vector<double> newResolutionVector(nChansFinal);
+    		Vector<double> newFrequencyVector(nChansFinal);
 
     		// Create a new frequency vector
-    		uInt finalIdx = 0;
-    		vector<Int>::iterator matchIdx;
-    		for (uInt idx=0;idx < widthVector.size(); idx++)
+    		unsigned int finalIdx = 0;
+    		vector<int>::iterator matchIdx;
+    		for (unsigned int idx=0;idx < widthVector.size(); idx++)
     		{
     			matchIdx = find (droppedChannels.begin(), droppedChannels.end(), idx);
     			if (matchIdx == droppedChannels.end() )
@@ -4797,7 +4797,7 @@ void MSTransformManager::getOutputNumberOfChannels()
 {
 	if (regridding_p or combinespws_p)
 	{
-		map<uInt,uInt>::iterator iter;
+		map<unsigned int,unsigned int>::iterator iter;
 		for(iter = numOfSelChanMap_p.begin(); iter != numOfSelChanMap_p.end(); iter++)
 		{
 			if (freqbinMap_p.find(iter->first) == freqbinMap_p.end())
@@ -4820,12 +4820,12 @@ void MSTransformManager::getOutputNumberOfChannels()
 	MSSpectralWindow spwTable = outputMs_p->spectralWindow();
     auto nInputSpws = spwTable.nrow();
     MSSpWindowColumns spwCols(spwTable);
-    ScalarColumn<Int> numChanCol = spwCols.numChan();
-    ArrayColumn<Double> chanFreqCol = spwCols.chanFreq();
+    ScalarColumn<int> numChanCol = spwCols.numChan();
+    ArrayColumn<double> chanFreqCol = spwCols.chanFreq();
 
     if (combinespws_p)
     {
-		map<uInt,uInt>::iterator iter;
+		map<unsigned int,unsigned int>::iterator iter;
 		for(iter = numOfSelChanMap_p.begin(); iter != numOfSelChanMap_p.end(); iter++)
 		{
 			// Note: This will truncate the result, but it is ok because we are dropping the last channel
@@ -4835,7 +4835,7 @@ void MSTransformManager::getOutputNumberOfChannels()
     else
     {
 	    // Get number of output channels per input spw
-	    Int spwId;
+	    int spwId;
 	    for(rownr_t spw_idx=0; spw_idx<nInputSpws; spw_idx++)
 	    {
 	    	if (outputInputSPWIndexMap_p.size()>0)
@@ -4859,13 +4859,13 @@ void MSTransformManager::getOutputNumberOfChannels()
 // -----------------------------------------------------------------------
 void MSTransformManager::calculateWeightAndSigmaFactors()
 {
-	map<uInt,uInt>::iterator iter;
+	map<unsigned int,unsigned int>::iterator iter;
 	for(iter = numOfSelChanMap_p.begin(); iter != numOfSelChanMap_p.end(); iter++)
 	{
-		weightFactorMap_p[iter->first] = (Float)numOfSelChanMap_p[iter->first] /
-										(Float)numOfInpChanMap_p[iter->first];
-		sigmaFactorMap_p[iter->first] = 1./sqrt((Float)numOfSelChanMap_p[iter->first] /
-										(Float)numOfOutChanMap_p[iter->first]);
+		weightFactorMap_p[iter->first] = (float)numOfSelChanMap_p[iter->first] /
+										(float)numOfInpChanMap_p[iter->first];
+		sigmaFactorMap_p[iter->first] = 1./sqrt((float)numOfSelChanMap_p[iter->first] /
+										(float)numOfOutChanMap_p[iter->first]);
 	}
 
 	return;
@@ -4877,7 +4877,7 @@ void MSTransformManager::calculateWeightAndSigmaFactors()
 void MSTransformManager::calculateNewWeightAndSigmaFactors()
 {
 
-	map<uInt, uInt>::iterator iter;
+	map<unsigned int, unsigned int>::iterator iter;
 	for (iter = numOfSelChanMap_p.begin(); iter != numOfSelChanMap_p.end(); iter++)
 	{
 		// Populateremaining SPWs of weight factor map
@@ -4960,7 +4960,7 @@ void MSTransformManager::checkSPWChannelsKnownLimitation()
 
   auto firstNum = numOfSelChanMap_p.begin()->second;
   auto diff = std::find_if(numOfSelChanMap_p.begin(), numOfSelChanMap_p.end(),
-			   [&firstNum](const std::pair<casacore::uInt,casacore::uInt> &other) {
+			   [&firstNum](const std::pair<unsigned int,unsigned int> &other) {
 			     return firstNum != other.second; });
 
 
@@ -4994,7 +4994,7 @@ void MSTransformManager::checkCorrelatorPreaveraging()
       auto effBWCol = spwColumns.effectiveBW();
       auto chanWidthCol = spwColumns.chanWidth();
       ScalarColumn<String> windowFunctionCol(spwTable, "SDM_WINDOW_FUNCTION");
-      ScalarColumn<Int> numBinCol(spwTable, "SDM_NUM_BIN");
+      ScalarColumn<int> numBinCol(spwTable, "SDM_NUM_BIN");
       for (size_t spwIdx = 0; spwIdx < nrows; spwIdx++)
       {
         auto numBin =  numBinCol(spwIdx);
@@ -5540,15 +5540,15 @@ void MSTransformManager::colCheckInfo(const String& inputColName, const String& 
 // -----------------------------------------------------------------------
 void MSTransformManager::setIterationApproach()
 {
-	uInt nSortColumns = 7;
+	unsigned int nSortColumns = 7;
 
 	if (casacore::StringContains(timespan_p, "scan")) nSortColumns -= 1;
 	if (casacore::StringContains(timespan_p, "state")) nSortColumns -= 1;
 	if (casacore::StringContains(timespan_p, "field")) nSortColumns -= 1;
 	if ((combinespws_p) || (spwAverage_p)) nSortColumns -= 1;
 
-	sortColumns_p = Block<Int>(nSortColumns);
-	uInt sortColumnIndex = 0;
+	sortColumns_p = Block<int>(nSortColumns);
+	unsigned int sortColumnIndex = 0;
 
 	sortColumns_p[0] = MS::OBSERVATION_ID;
 	sortColumnIndex += 1;
@@ -5632,12 +5632,12 @@ void MSTransformManager::generateIterator()
 	if (uvcontsub_p)
 	{
 		// First determine number of layers
-		uInt nTVIs = 1;
+		unsigned int nTVIs = 1;
 		if (timeAverage_p) nTVIs++;
 		if (uvcontsub_p) nTVIs++;
 
 		// Init vector of TVI factories and populate it
-		uInt TVIFactoryIdx = 0;
+		unsigned int TVIFactoryIdx = 0;
 		Vector<vi::ViiLayerFactory*> TVIFactories(nTVIs);
 
 		// Data layer
@@ -5732,10 +5732,10 @@ void MSTransformManager::generateIterator()
 			else if (tviphaseshift_p) {
 
 				// First determine number of layers
-				uInt nTVIs = (timeAverage_p ? 3 : 2);
+				unsigned int nTVIs = (timeAverage_p ? 3 : 2);
 
 				// Init vector of TVI factories and populate it
-				uInt TVIFactoryIdx = 0;
+				unsigned int TVIFactoryIdx = 0;
 				Vector<vi::ViiLayerFactory*> TVIFactories(nTVIs);
 
 				// Data layer
@@ -5792,10 +5792,10 @@ void MSTransformManager::generateIterator()
 	else if (tviphaseshift_p) {
 
 		// First determine number of layers
-		uInt nTVIs = (timeAverage_p ? 3 : 2);
+		unsigned int nTVIs = (timeAverage_p ? 3 : 2);
 
 		// Init vector of TVI factories and populate it
-		uInt TVIFactoryIdx = 0;
+		unsigned int TVIFactoryIdx = 0;
 		Vector<vi::ViiLayerFactory*> TVIFactories(nTVIs);
 
 		// Data layer
@@ -5845,7 +5845,7 @@ void MSTransformManager::generateIterator()
 void MSTransformManager::setupBufferTransformations(vi::VisBuffer2 *vb)
 {
 	// Calculate number of rows to add to the output MS depending on the combination parameters
-	uInt rowsToAdd = 0;
+	unsigned int rowsToAdd = 0;
 
 	if ((combinespws_p) or (nspws_p > 1))
 	{
@@ -5853,16 +5853,16 @@ void MSTransformManager::setupBufferTransformations(vi::VisBuffer2 *vb)
 		// Which are the elements that can be combined in one chunk
 		rowIndex_p.clear();
 		baselineMap_p.clear();
-		Vector<Int> antenna1 = vb->antenna1();
-		Vector<Int> antenna2 = vb->antenna2();
-		Vector<Int> scan = vb->scan();
-		Vector<Int> state = vb->stateId();
-		Int relativeTimeInMiliseconds = 0;
-		for (uInt row=0;row<antenna1.size();row++)
+		Vector<int> antenna1 = vb->antenna1();
+		Vector<int> antenna2 = vb->antenna2();
+		Vector<int> scan = vb->scan();
+		Vector<int> state = vb->stateId();
+		int relativeTimeInMiliseconds = 0;
+		for (unsigned int row=0;row<antenna1.size();row++)
 		{
-			pair<uInt,uInt> baseline = std::make_pair(antenna1(row),antenna2(row));
-			relativeTimeInMiliseconds = (Int)floor(1E3*(vb->time()(row) - vb->time()(0)));
-			pair< pair<uInt,uInt>, uInt > baselineTime = std::make_pair(baseline,relativeTimeInMiliseconds);
+			pair<unsigned int,unsigned int> baseline = std::make_pair(antenna1(row),antenna2(row));
+			relativeTimeInMiliseconds = (int)floor(1E3*(vb->time()(row) - vb->time()(0)));
+			pair< pair<unsigned int,unsigned int>, unsigned int > baselineTime = std::make_pair(baseline,relativeTimeInMiliseconds);
 
 			// Fill row index vector with to the first row for every element in the baseline map
 			if (baselineMap_p.find(baselineTime) == baselineMap_p.end())
@@ -5881,7 +5881,7 @@ void MSTransformManager::setupBufferTransformations(vi::VisBuffer2 *vb)
 		// follow the baselineMap order but the input order
 		if (combinespws_p)
 		{
-			uInt rowIndex = 0;
+			unsigned int rowIndex = 0;
 			rowIndex_p.clear();
 			for (baselineMap::iterator iter = baselineMap_p.begin(); iter != baselineMap_p.end(); iter++)
 			{
@@ -5972,7 +5972,7 @@ void MSTransformManager::initFrequencyTransGrid(vi::VisBuffer2 *vb)
 
 	freqTransEngine_p = MFrequency::Convert(MSTransformations::Hz, inputFrameRef, outputFrameRef);
 
-	Int spwIndex = 0;
+	int spwIndex = 0;
 	if (not combinespws_p)
 	{
 		// jagonzal : It is not necessary to map spwIndex because we
@@ -5983,24 +5983,24 @@ void MSTransformManager::initFrequencyTransGrid(vi::VisBuffer2 *vb)
 
 	if (fftShiftEnabled_p)
 	{
-		uInt centralChan = inputOutputSpwMap_p[spwIndex].first.CHAN_FREQ.size()/2;
+		unsigned int centralChan = inputOutputSpwMap_p[spwIndex].first.CHAN_FREQ.size()/2;
 
-		Double oldCentralFrequencyBeforeRegridding = inputOutputSpwMap_p[spwIndex].first.CHAN_FREQ[centralChan];
-		Double newCentralFrequencyBeforeRegriddingAtCurrentTime =
+		double oldCentralFrequencyBeforeRegridding = inputOutputSpwMap_p[spwIndex].first.CHAN_FREQ[centralChan];
+		double newCentralFrequencyBeforeRegriddingAtCurrentTime =
 				freqTransEngine_p(oldCentralFrequencyBeforeRegridding).get(MSTransformations::Hz).getValue();
 
 		// CAS-6778: Support for new ref. frame SOURCE that requires radial velocity correction
 		if (radVelSignificant)
 		{
-			Vector<Double> tmp(1,newCentralFrequencyBeforeRegriddingAtCurrentTime);
+			Vector<double> tmp(1,newCentralFrequencyBeforeRegriddingAtCurrentTime);
 			newCentralFrequencyBeforeRegriddingAtCurrentTime = radVelCorr.shiftFrequency(tmp)(0);
 		}
 
-		Double newCentralFrequencyBeforeRegriddingAtReferenceTime = inputOutputSpwMap_p[spwIndex].first.CHAN_FREQ_aux[centralChan];
-		Double absoluteShift = newCentralFrequencyBeforeRegriddingAtCurrentTime - newCentralFrequencyBeforeRegriddingAtReferenceTime;
+		double newCentralFrequencyBeforeRegriddingAtReferenceTime = inputOutputSpwMap_p[spwIndex].first.CHAN_FREQ_aux[centralChan];
+		double absoluteShift = newCentralFrequencyBeforeRegriddingAtCurrentTime - newCentralFrequencyBeforeRegriddingAtReferenceTime;
 
-		Double chanWidth = inputOutputSpwMap_p[spwIndex].second.CHAN_FREQ[1] - inputOutputSpwMap_p[spwIndex].second.CHAN_FREQ[0];
-		Double bandwidth = inputOutputSpwMap_p[spwIndex].second.CHAN_FREQ[inputOutputSpwMap_p[spwIndex].second.NUM_CHAN-1] - inputOutputSpwMap_p[spwIndex].second.CHAN_FREQ[0];
+		double chanWidth = inputOutputSpwMap_p[spwIndex].second.CHAN_FREQ[1] - inputOutputSpwMap_p[spwIndex].second.CHAN_FREQ[0];
+		double bandwidth = inputOutputSpwMap_p[spwIndex].second.CHAN_FREQ[inputOutputSpwMap_p[spwIndex].second.NUM_CHAN-1] - inputOutputSpwMap_p[spwIndex].second.CHAN_FREQ[0];
 		bandwidth += chanWidth;
 
 		fftShift_p = - absoluteShift / bandwidth;
@@ -6024,7 +6024,7 @@ void MSTransformManager::initFrequencyTransGrid(vi::VisBuffer2 *vb)
 	}
 	else
 	{
-	    for(uInt chan_idx=0; chan_idx<inputOutputSpwMap_p[spwIndex].first.CHAN_FREQ.size(); chan_idx++)
+	    for(unsigned int chan_idx=0; chan_idx<inputOutputSpwMap_p[spwIndex].first.CHAN_FREQ.size(); chan_idx++)
 	    {
 	    	inputOutputSpwMap_p[spwIndex].first.CHAN_FREQ_aux[chan_idx] =
 	    	freqTransEngine_p(inputOutputSpwMap_p[spwIndex].first.CHAN_FREQ[chan_idx]).get(MSTransformations::Hz).getValue();
@@ -6067,8 +6067,8 @@ void MSTransformManager::fillIdCols(vi::VisBuffer2 *vb,RefRows &rowRef)
 {
     // Declare common auxiliary variables
     RefRows absoluteRefRows(rowRef.firstRow(),rowRef.firstRow()+nRowsToAdd_p-1);
-    Vector<Int> tmpVectorInt(nRowsToAdd_p,0);
-    Vector<Double> tmpVectorDouble(nRowsToAdd_p,0.0);
+    Vector<int> tmpVectorInt(nRowsToAdd_p,0);
+    Vector<double> tmpVectorDouble(nRowsToAdd_p,0.0);
     Vector<bool> tmpVectorbool(nRowsToAdd_p,false);
 
     // Special case for Data description Id
@@ -6128,8 +6128,8 @@ void MSTransformManager::fillIdCols(vi::VisBuffer2 *vb,RefRows &rowRef)
 
     if (combinespws_p)
     {
-        Matrix<Double> tmpUvw(IPosition(2,3,rowRef.nrows()),0.0);
-        Matrix<Float> tmpMatrixFloat(IPosition(2,vb->nCorrelations(),rowRef.nrows()),0.0);
+        Matrix<double> tmpUvw(IPosition(2,3,rowRef.nrows()),0.0);
+        Matrix<float> tmpMatrixFloat(IPosition(2,vb->nCorrelations(),rowRef.nrows()),0.0);
 
         mapMatrix(vb->uvw(),tmpUvw);
         writeMatrix(tmpUvw,outputMsCols_p->uvw(),rowRef,nspws_p);
@@ -6193,7 +6193,7 @@ void MSTransformManager::fillIdCols(vi::VisBuffer2 *vb,RefRows &rowRef)
             if (correctedToData_p) {
 
               // weight -> weight
-                Matrix<Float> weights = vb->weight();
+                Matrix<float> weights = vb->weight();
                 if (newWeightFactorMap_p.size() > 0)
                 {
                     if ( (newWeightFactorMap_p.find(vb->spectralWindows()(0))  != newWeightFactorMap_p.end()) and
@@ -6212,7 +6212,7 @@ void MSTransformManager::fillIdCols(vi::VisBuffer2 *vb,RefRows &rowRef)
             else if(!bothDataColumnsAreOutput_p)
             {
                 // sigma -> sigma
-                Matrix<Float> sigma = vb->sigma();
+                Matrix<float> sigma = vb->sigma();
                 if (newSigmaFactorMap_p.size() > 0)
                 {
                     if ( (newSigmaFactorMap_p.find(vb->spectralWindows()(0)) != newSigmaFactorMap_p.end()) and
@@ -6233,7 +6233,7 @@ void MSTransformManager::fillIdCols(vi::VisBuffer2 *vb,RefRows &rowRef)
             else
             {
                 // weight -> weight
-                Matrix<Float> weights = vb->weight();
+                Matrix<float> weights = vb->weight();
                 if (newWeightFactorMap_p.size() > 0)
                 {
                     if ( (newWeightFactorMap_p.find(vb->spectralWindows()(0))  != newWeightFactorMap_p.end()) and
@@ -6245,7 +6245,7 @@ void MSTransformManager::fillIdCols(vi::VisBuffer2 *vb,RefRows &rowRef)
                 writeMatrix(weights,outputMsCols_p->weight(),rowRef,nspws_p);
 
                 // sigma -> sigma
-                Matrix<Float> sigma = vb->sigma();
+                Matrix<float> sigma = vb->sigma();
                 if (newSigmaFactorMap_p.size() > 0)
                 {
                     if ( (newSigmaFactorMap_p.find(vb->spectralWindows()(0)) != newSigmaFactorMap_p.end()) and
@@ -6291,7 +6291,7 @@ template <class T> void MSTransformManager::transformAndWriteNotReindexableVecto
 template <class T> void MSTransformManager::transformAndWriteReindexableVector(	const Vector<T> &inputVector,
 															Vector<T> &outputVector,
 															bool constant,
-															map<uInt,uInt> &inputOutputIndexMap,
+															map<unsigned int,unsigned int> &inputOutputIndexMap,
 															ScalarColumn<T> &outputCol,
 															RefRows &rowReference)
 {
@@ -6312,7 +6312,7 @@ template <class T> void MSTransformManager::transformAndWriteReindexableVector(	
 // ------------------------------------------------------------------------------------
 //
 // ------------------------------------------------------------------------------------
-bool MSTransformManager::transformDDIVector(const Vector<Int> &inputVector,Vector<Int> &outputVector)
+bool MSTransformManager::transformDDIVector(const Vector<int> &inputVector,Vector<int> &outputVector)
 {
 	bool transformed = true;
 
@@ -6320,10 +6320,10 @@ bool MSTransformManager::transformDDIVector(const Vector<Int> &inputVector,Vecto
 	{
 		if (nspws_p > 1)
 		{
-			uInt absoluteIndex = 0;
-			for (uInt index=0; index<rowIndex_p.size();index++)
+			unsigned int absoluteIndex = 0;
+			for (unsigned int index=0; index<rowIndex_p.size();index++)
 			{
-				for (uInt spwIndex=0;spwIndex < nspws_p; spwIndex++)
+				for (unsigned int spwIndex=0;spwIndex < nspws_p; spwIndex++)
 				{
 					outputVector(absoluteIndex) = ddiStart_p + spwIndex;
 					absoluteIndex += 1;
@@ -6346,12 +6346,12 @@ bool MSTransformManager::transformDDIVector(const Vector<Int> &inputVector,Vecto
 // ------------------------------------------------------------------------------------
 //
 // ------------------------------------------------------------------------------------
-void MSTransformManager::mapAndAverageVector(	const Vector<Double> &inputVector,
-												Vector<Double> &outputVector)
+void MSTransformManager::mapAndAverageVector(	const Vector<double> &inputVector,
+												Vector<double> &outputVector)
 {
-	Double vec_average = 0;
-	vector<uInt> baselineRows;
-	uInt row, counts, absoluteIndex = 0;
+	double vec_average = 0;
+	vector<unsigned int> baselineRows;
+	unsigned int row, counts, absoluteIndex = 0;
 	for (baselineMap::iterator iter = baselineMap_p.begin(); iter != baselineMap_p.end(); iter++)
 	{
 		// Get baseline rows vector
@@ -6379,7 +6379,7 @@ void MSTransformManager::mapAndAverageVector(	const Vector<Double> &inputVector,
 		if (counts) vec_average /= counts;
 
 		// Set value in output vector
-		for (uInt spwIndex=0;spwIndex < nspws_p; spwIndex++)
+		for (unsigned int spwIndex=0;spwIndex < nspws_p; spwIndex++)
 		{
 			outputVector(absoluteIndex) = vec_average;
 			absoluteIndex += 1;
@@ -6396,8 +6396,8 @@ void MSTransformManager::mapAndAverageVector(	const Vector<bool> &inputVector,
 												Vector<bool> &outputVector)
 {
 	bool vec_average = false;
-	vector<uInt> baselineRows;
-	uInt row, counts, absoluteIndex = 0;
+	vector<unsigned int> baselineRows;
+	unsigned int row, counts, absoluteIndex = 0;
 	for (baselineMap::iterator iter = baselineMap_p.begin(); iter != baselineMap_p.end(); iter++)
 	{
 		// Get baseline rows vector
@@ -6420,7 +6420,7 @@ void MSTransformManager::mapAndAverageVector(	const Vector<bool> &inputVector,
 		}
 
 		// Set value in output vector
-		for (uInt spwIndex=0;spwIndex < nspws_p; spwIndex++)
+		for (unsigned int spwIndex=0;spwIndex < nspws_p; spwIndex++)
 		{
 			outputVector(absoluteIndex) = vec_average;
 			absoluteIndex += 1;
@@ -6441,18 +6441,18 @@ template <class T> void MSTransformManager::mapAndAverageMatrix(	const Matrix<T>
 																		vi::VisBuffer2 *vb)
 {
 	// Get number of columns
-	uInt nCols = outputMatrix.shape()(0);
+	unsigned int nCols = outputMatrix.shape()(0);
 
     // Access FLAG_ROW in case we need to convolute the average
 	Vector<bool> flags;
 	if (convolveFlags) flags = vb->flagRow();
 
     // Fill output array with the combined data from each SPW
-	uInt row;
-	uInt baseline_index = 0;
-	Double normalizingFactor = 0;
-	Double contributionFactor = 0;
-	vector<uInt> baselineRows;
+	unsigned int row;
+	unsigned int baseline_index = 0;
+	double normalizingFactor = 0;
+	double contributionFactor = 0;
+	vector<unsigned int> baselineRows;
 	for (baselineMap::iterator iter = baselineMap_p.begin(); iter != baselineMap_p.end(); iter++)
 	{
 		// Get baseline rows vector
@@ -6462,7 +6462,7 @@ template <class T> void MSTransformManager::mapAndAverageMatrix(	const Matrix<T>
 		normalizingFactor = 0;
 
 		// Compute combined value from each SPW
-		for (vector<uInt>::iterator iter_row = baselineRows.begin();iter_row != baselineRows.end(); iter_row++)
+		for (vector<unsigned int>::iterator iter_row = baselineRows.begin();iter_row != baselineRows.end(); iter_row++)
 		{
 			row = *iter_row;
 			if (convolveFlags)
@@ -6474,7 +6474,7 @@ template <class T> void MSTransformManager::mapAndAverageMatrix(	const Matrix<T>
 				contributionFactor = 1;
 			}
 
-			for (uInt col = 0; col < nCols; col++)
+			for (unsigned int col = 0; col < nCols; col++)
 			{
 				outputMatrix(col,baseline_index) += contributionFactor*inputMatrix(col,row);
 			}
@@ -6485,7 +6485,7 @@ template <class T> void MSTransformManager::mapAndAverageMatrix(	const Matrix<T>
 		// Normalize accumulated value
 		if (normalizingFactor>0)
 		{
-			for (uInt col = 0; col < nCols; col++)
+			for (unsigned int col = 0; col < nCols; col++)
 			{
 				outputMatrix(col,baseline_index) /= normalizingFactor;
 			}
@@ -6502,20 +6502,20 @@ template <class T> void MSTransformManager::mapAndAverageMatrix(	const Matrix<T>
 // -----------------------------------------------------------------------
 template <class T> void MSTransformManager::mapAndScaleMatrix(	const Matrix<T> &inputMatrix,
 																		Matrix<T> &outputMatrix,
-																		map<uInt,T> scaleMap,
-																		Vector<Int> spws)
+																		map<unsigned int,T> scaleMap,
+																		Vector<int> spws)
 {
 	// Reset output Matrix
 	outputMatrix = 0;
 
 	// Get number of columns
-	uInt nCols = outputMatrix.shape()(0);
+	unsigned int nCols = outputMatrix.shape()(0);
 
     // Fill output array with the combined data from each SPW
-	Int spw;
-	uInt row;
-	uInt baseline_index = 0;
-	vector<uInt> baselineRows;
+	int spw;
+	unsigned int row;
+	unsigned int baseline_index = 0;
+	vector<unsigned int> baselineRows;
 	T contributionFactor;
 	for (baselineMap::iterator iter = baselineMap_p.begin(); iter != baselineMap_p.end(); iter++)
 	{
@@ -6536,7 +6536,7 @@ template <class T> void MSTransformManager::mapAndScaleMatrix(	const Matrix<T> &
 			contributionFactor = 1;
 		}
 
-		for (uInt col = 0; col < nCols; col++)
+		for (unsigned int col = 0; col < nCols; col++)
 		{
 			outputMatrix(col,baseline_index) = contributionFactor*inputMatrix(col,row);
 		}
@@ -6558,7 +6558,7 @@ void MSTransformManager::fillDataCols(vi::VisBuffer2 *vb,RefRows &rowRef)
 	{
 		// Get applicable *_SPECTRUM (copy constructor uses reference semantics)
 		// If channel average or combine, otherwise no need to copy
-		const Cube<Float> &applicableSpectrum = getApplicableSpectrum(vb,iter->first);
+		const Cube<float> &applicableSpectrum = getApplicableSpectrum(vb,iter->first);
 
 		// Apply transformations
 		switch (iter->first)
@@ -6706,7 +6706,7 @@ void MSTransformManager::fillWeightCols(vi::VisBuffer2 *vb,RefRows &rowRef)
 		setSmoothingFourierKernel(MSTransformations::plainSmoothSpectrum);
 
 		// Dummy auxiliary weightSpectrum
-		const Cube<Float> applicableSpectrum;
+		const Cube<float> applicableSpectrum;
 
 		if (spectrumTransformation_p)
 		{
@@ -6716,7 +6716,7 @@ void MSTransformManager::fillWeightCols(vi::VisBuffer2 *vb,RefRows &rowRef)
 			RefRows rowRefSpectrum(rowRef.firstRow(), rowRef.firstRow() + nRowsToAdd_p-1);
 
 			// Switch on buffer mode
-			Cube<Float> transformedSpectrum;
+			Cube<float> transformedSpectrum;
 			Cube<bool> transformedFlag;
 			if (not userBufferMode_p)
 			{
@@ -6864,7 +6864,7 @@ void MSTransformManager::fillWeightCols(vi::VisBuffer2 *vb,RefRows &rowRef)
 			// VI/VB only allocates and populates sigmaSpectrum on request
 			// But its contents are not usable for this case
 			// So we should just create a local storage
-			Cube<Float> sigmaSpectrum;
+			Cube<float> sigmaSpectrum;
 			sigmaSpectrum = vb->weightSpectrum(); // Copy constructor does not use reference semantics, but deep copy
 			// Apply transformation
 			arrayTransformInPlace(sigmaSpectrum, vi::AveragingTvi2::weightToSigma);
@@ -6928,7 +6928,7 @@ template <class T> void MSTransformManager::setTileShape(	RefRows &rowRef,
 }
 
 // explicit instatiation for the use from SDMSManager
-template void MSTransformManager::setTileShape<Float>(RefRows &, ArrayColumn<Float> &);
+template void MSTransformManager::setTileShape<float>(RefRows &, ArrayColumn<float> &);
 template void MSTransformManager::setTileShape<bool>(RefRows &, ArrayColumn<bool> &);
 template void MSTransformManager::setTileShape<Complex>(RefRows &, ArrayColumn<Complex> &);
 
@@ -6937,17 +6937,17 @@ template void MSTransformManager::setTileShape<Complex>(RefRows &, ArrayColumn<C
 // ----------------------------------------------------------------------------------------
 void MSTransformManager::transformAndWriteSpectrum(	vi::VisBuffer2 *vb,
 													RefRows &rowRef,
-													const Cube<Float> &inputSpectrum,
-													ArrayColumn<Float> &outputCubeCol,
-													ArrayColumn<Float> &outputMatrixCol,
+													const Cube<float> &inputSpectrum,
+													ArrayColumn<float> &outputCubeCol,
+													ArrayColumn<float> &outputMatrixCol,
 													MSTransformations::weightTransformation weightTransformation,
 													bool  /* flushSpectrumCube */)
 {
 	// Dummy auxiliary weightSpectrum
-	const Cube<Float> applicableSpectrum;
+	const Cube<float> applicableSpectrum;
 
 	// Check if weight scaling has to be applied
-	Float weightScale = 0, sigmaScale = 0;
+	float weightScale = 0, sigmaScale = 0;
 	if (refFrameTransformation_p)
 	{
 		if ( (newWeightFactorMap_p.find(vb->spectralWindows()(0))  != newWeightFactorMap_p.end()) and
@@ -7051,7 +7051,7 @@ void MSTransformManager::transformAndWriteSpectrum(	vi::VisBuffer2 *vb,
 	}
 	else
 	{
-		Matrix<Float> means = vi::AveragingTvi2::average(*weightSpectrum_p,*flagCube_p);
+		Matrix<float> means = vi::AveragingTvi2::average(*weightSpectrum_p,*flagCube_p);
 		writeMatrix(means,outputMatrixCol,rowRef,1);
 	}
 
@@ -7061,7 +7061,7 @@ void MSTransformManager::transformAndWriteSpectrum(	vi::VisBuffer2 *vb,
 // -----------------------------------------------------------------------
 // Get *_SPECTRUM column to use depending on the input col
 // -----------------------------------------------------------------------
-const Cube<Float>& MSTransformManager::getApplicableSpectrum(vi::VisBuffer2 *vb, MS::PredefinedColumns datacol)
+const Cube<float>& MSTransformManager::getApplicableSpectrum(vi::VisBuffer2 *vb, MS::PredefinedColumns datacol)
 {
 	if (propagateWeights_p)
 	{
@@ -7118,7 +7118,7 @@ const Cube<Float>& MSTransformManager::getApplicableSpectrum(vi::VisBuffer2 *vb,
 // -----------------------------------------------------------------------
 // Get output weight column
 // -----------------------------------------------------------------------
-ArrayColumn<Float>&  MSTransformManager::getOutputWeightColumn(vi::VisBuffer2 *, MS::PredefinedColumns datacol)
+ArrayColumn<float>&  MSTransformManager::getOutputWeightColumn(vi::VisBuffer2 *, MS::PredefinedColumns datacol)
 {
 	if (userBufferMode_p)
 	{
@@ -7161,7 +7161,7 @@ ArrayColumn<Float>&  MSTransformManager::getOutputWeightColumn(vi::VisBuffer2 *,
 // -----------------------------------------------------------------------
 // Pupulate weightSpectrum derived from sigmaSpectrum
 // -----------------------------------------------------------------------
-const Cube<Float>& MSTransformManager::getWeightSpectrumFromSigmaSpectrum(vi::VisBuffer2 *vb)
+const Cube<float>& MSTransformManager::getWeightSpectrumFromSigmaSpectrum(vi::VisBuffer2 *vb)
 {
 	if (weightSpectrumFromSigmaFilled_p)
 	{
@@ -7180,7 +7180,7 @@ const Cube<Float>& MSTransformManager::getWeightSpectrumFromSigmaSpectrum(vi::Vi
 // -----------------------------------------------------------------------
 // Populate a synthetic flat unit weightSpectrum to be use for MODEL_DATA
 // -----------------------------------------------------------------------
-const Cube<Float>& MSTransformManager::getWeightSpectrumFlat(vi::VisBuffer2 *vb)
+const Cube<float>& MSTransformManager::getWeightSpectrumFlat(vi::VisBuffer2 *vb)
 {
 	if (weightSpectrumFlatFilled_p)
 	{
@@ -7206,7 +7206,7 @@ const Cube<Float>& MSTransformManager::getWeightSpectrumFlat(vi::VisBuffer2 *vb)
 template <class T> void MSTransformManager::writeMatrix(	const Matrix<T> &inputMatrix,
 																ArrayColumn<T> &outputCol,
 																RefRows &rowRef,
-																uInt nBlocks)
+																unsigned int nBlocks)
 {
 	if (nBlocks == 1)
 	{
@@ -7216,12 +7216,12 @@ template <class T> void MSTransformManager::writeMatrix(	const Matrix<T> &inputM
 	{
 		// jagonzal (CAS-8492): Huge bug, each input row must
 		// be copied n times not the whole matrix n times
-		uInt outRowIdx = 0;
+		unsigned int outRowIdx = 0;
 		size_t nInputRows = inputMatrix.shape()(1);
 		Matrix<T> outputMatrix(IPosition(2,3,nInputRows*nBlocks));
 		for (size_t inputRowIdx = 0; inputRowIdx<nInputRows; inputRowIdx++)
 		{
-			for (uInt blockIdx = 0; blockIdx<nBlocks; blockIdx++)
+			for (unsigned int blockIdx = 0; blockIdx<nBlocks; blockIdx++)
 			{
 				outputMatrix.column(outRowIdx) = inputMatrix.column(inputRowIdx);
 				outRowIdx += 1;
@@ -7272,7 +7272,7 @@ void MSTransformManager::transformCubeOfData(	vi::VisBuffer2 *vb,
 													const Cube<Complex> &inputDataCube,
 													ArrayColumn<Complex> &outputDataCol,
 													ArrayColumn<bool> *outputFlagCol,
-													const Cube<Float> &inputWeightCube)
+													const Cube<float> &inputWeightCube)
 {
 	(*this.*transformCubeOfDataComplex_p)(vb,rowRef,inputDataCube,outputDataCol,outputFlagCol,inputWeightCube);
 	return;
@@ -7283,10 +7283,10 @@ void MSTransformManager::transformCubeOfData(	vi::VisBuffer2 *vb,
 // -----------------------------------------------------------------------
 void MSTransformManager::transformCubeOfData(	vi::VisBuffer2 *vb,
 													RefRows &rowRef,
-													const Cube<Float> &inputDataCube,
-													ArrayColumn<Float> &outputDataCol,
+													const Cube<float> &inputDataCube,
+													ArrayColumn<float> &outputDataCol,
 													ArrayColumn<bool> *outputFlagCol,
-													const Cube<Float> &inputWeightCube)
+													const Cube<float> &inputWeightCube)
 {
 	(*this.*transformCubeOfDataFloat_p)(vb,rowRef,inputDataCube,outputDataCol,outputFlagCol,inputWeightCube);
 	return;
@@ -7300,7 +7300,7 @@ template <class T> void MSTransformManager::copyCubeOfData(	vi::VisBuffer2 *vb,
 																const Cube<T> &inputDataCube,
 																ArrayColumn<T> &outputDataCol,
 																ArrayColumn<bool> *outputFlagCol,
-																const Cube<Float> & /* inputWeightCube */)
+																const Cube<float> & /* inputWeightCube */)
 {
 	writeCube(inputDataCube,outputDataCol,rowRef);
 	if (outputFlagCol != NULL)
@@ -7319,7 +7319,7 @@ template <class T> void MSTransformManager::combineCubeOfData(	vi::VisBuffer2 *v
 																	const Cube<T> &inputDataCube,
 																	ArrayColumn<T> &outputDataCol,
 																	ArrayColumn<bool> *outputFlagCol,
-																	const Cube<Float> &inputWeightCube)
+																	const Cube<float> &inputWeightCube)
 {
 	// Write flag column too?
 	if (outputFlagCol != NULL)
@@ -7339,42 +7339,42 @@ template <class T> void MSTransformManager::combineCubeOfData(	vi::VisBuffer2 *v
 	const Cube<bool> inputFlagCube = vb->flagCube();
 
 	// Get input SPWs and exposures
-	Vector<Int> spws = vb->spectralWindows();
-	Vector<Double> exposures = vb->exposure();
+	Vector<int> spws = vb->spectralWindows();
+	Vector<double> exposures = vb->exposure();
 
 	// Get input cube shape
 	IPosition inputCubeShape = inputDataCube.shape();
-	uInt nInputCorrelations = inputCubeShape(0);
+	unsigned int nInputCorrelations = inputCubeShape(0);
 
 	// Initialize input planes
 	IPosition inputPlaneShape(2,nInputCorrelations, numOfCombInputChanMap_p[0]);
-	Matrix<Double> normalizingFactorPlane(inputPlaneShape);
+	Matrix<double> normalizingFactorPlane(inputPlaneShape);
 	Matrix<T> inputPlaneData(inputPlaneShape);
 	Matrix<bool> inputPlaneFlags(inputPlaneShape,false);
-	Matrix<Float> inputPlaneWeights(inputPlaneShape);
+	Matrix<float> inputPlaneWeights(inputPlaneShape);
 
 	// Initialize output planes
 	IPosition outputPlaneShape(2,nInputCorrelations, inputOutputSpwMap_p[0].second.NUM_CHAN);
 	Matrix<T> outputPlaneData(outputPlaneShape);
 	Matrix<bool> outputPlaneFlags(outputPlaneShape);
 
-	Int spw = 0;
-	Double weight;
-	uInt inputChannel;
+	int spw = 0;
+	double weight;
+	unsigned int inputChannel;
 	bool inputChanelFlag;
-	Double normalizingFactor;
-	uInt row = 0, baseline_index = 0;
-	vector<uInt> baselineRows;
-	map<Int, uInt> spwRowMap;
-	map<Int, uInt>::iterator spwRowMapIter;
-	map<Int, uInt> spwFractionCountsMap;
+	double normalizingFactor;
+	unsigned int row = 0, baseline_index = 0;
+	vector<unsigned int> baselineRows;
+	map<int, unsigned int> spwRowMap;
+	map<int, unsigned int>::iterator spwRowMapIter;
+	map<int, unsigned int> spwFractionCountsMap;
 	bool unityContributors = false;
 	vector< channelContribution > contributions;
 	vector< channelContribution >::iterator contributionsIter;
-	map < Int , map < uInt, bool > > removeContributionsMap;
+	map < int , map < unsigned int, bool > > removeContributionsMap;
 
 	bool combinationOfSPWsWithDifferentExposure = false;
-	Double exposure = 0;
+	double exposure = 0;
 
 	relativeRow_p = 0; // Initialize relative row for buffer mode
 	for (baselineMap::iterator iter = baselineMap_p.begin(); iter != baselineMap_p.end(); iter++)
@@ -7397,7 +7397,7 @@ template <class T> void MSTransformManager::combineCubeOfData(	vi::VisBuffer2 *v
 		{
 			combinationOfSPWsWithDifferentExposure = true;
 			addWeightSpectrumContribution_p = &MSTransformManager::addWeightSpectrumContribution;
-			for (vector<uInt>::iterator iter_row = baselineRows.begin();iter_row != baselineRows.end(); iter_row++)
+			for (vector<unsigned int>::iterator iter_row = baselineRows.begin();iter_row != baselineRows.end(); iter_row++)
 			{
 				row = *iter_row;
 				spw = spws(row);
@@ -7408,7 +7408,7 @@ template <class T> void MSTransformManager::combineCubeOfData(	vi::VisBuffer2 *v
 		{
 			exposure = exposures(*baselineRows.begin());
 			combinationOfSPWsWithDifferentExposure = false;
-			for (vector<uInt>::iterator iter_row = baselineRows.begin();iter_row != baselineRows.end(); iter_row++)
+			for (vector<unsigned int>::iterator iter_row = baselineRows.begin();iter_row != baselineRows.end(); iter_row++)
 			{
 				row = *iter_row;
 				spw = spws(row);
@@ -7447,11 +7447,11 @@ template <class T> void MSTransformManager::combineCubeOfData(	vi::VisBuffer2 *v
 		}
 
 
-		for (uInt outputChannel = 0; outputChannel < numOfCombInputChanMap_p[0]; outputChannel++)
+		for (unsigned int outputChannel = 0; outputChannel < numOfCombInputChanMap_p[0]; outputChannel++)
 		{
 			contributions = inputOutputChanFactorMap_p[outputChannel];
 
-			for (uInt pol = 0; pol < inputDataCube.shape()(0); pol++)
+			for (unsigned int pol = 0; pol < inputDataCube.shape()(0); pol++)
 			{
 				spwFractionCountsMap.clear();
 				unityContributors = false;
@@ -7521,9 +7521,9 @@ template <class T> void MSTransformManager::combineCubeOfData(	vi::VisBuffer2 *v
 
 		// Normalize combined data and determine input plane flags
 		inputPlaneFlags = false;
-		for (uInt outputChannel = 0; outputChannel < numOfCombInputChanMap_p[0]; outputChannel++)
+		for (unsigned int outputChannel = 0; outputChannel < numOfCombInputChanMap_p[0]; outputChannel++)
 		{
-			for (uInt pol = 0; pol < nInputCorrelations; pol++)
+			for (unsigned int pol = 0; pol < nInputCorrelations; pol++)
 			{
 				normalizingFactor = normalizingFactorPlane(pol,outputChannel);
 				if (normalizingFactor >= 0.999999) // we lose a couple significant digits in the subtractions
@@ -7564,11 +7564,11 @@ template <class T> void MSTransformManager::combineCubeOfData(	vi::VisBuffer2 *v
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::addWeightSpectrumContribution(	Double &weight,
-															uInt &pol,
-															uInt &inputChannel,
-															uInt &row,
-															const Cube<Float> &inputWeightsCube)
+void MSTransformManager::addWeightSpectrumContribution(	double &weight,
+															unsigned int &pol,
+															unsigned int &inputChannel,
+															unsigned int &row,
+															const Cube<float> &inputWeightsCube)
 {
 	weight *= inputWeightsCube(pol,inputChannel,row);
 
@@ -7578,11 +7578,11 @@ void MSTransformManager::addWeightSpectrumContribution(	Double &weight,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::dontAddWeightSpectrumContribution(	Double &,
-																uInt &,
-																uInt &,
-																uInt &,
-																const Cube<Float> &)
+void MSTransformManager::dontAddWeightSpectrumContribution(	double &,
+																unsigned int &,
+																unsigned int &,
+																unsigned int &,
+																const Cube<float> &)
 {
 	return;
 }
@@ -7590,13 +7590,13 @@ void MSTransformManager::dontAddWeightSpectrumContribution(	Double &,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::fillWeightsPlane(	uInt pol,
-												uInt inputChannel,
-												uInt outputChannel,
-												uInt inputRow,
-												const Cube<Float> &inputWeightsCube,
-												Matrix<Float> &inputWeightsPlane,
-												Double factor)
+void MSTransformManager::fillWeightsPlane(	unsigned int pol,
+												unsigned int inputChannel,
+												unsigned int outputChannel,
+												unsigned int inputRow,
+												const Cube<float> &inputWeightsCube,
+												Matrix<float> &inputWeightsPlane,
+												double factor)
 {
 	inputWeightsPlane(pol,outputChannel) += factor*inputWeightsCube(pol,inputChannel,inputRow);
 
@@ -7606,10 +7606,10 @@ void MSTransformManager::fillWeightsPlane(	uInt pol,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::normalizeWeightsPlane(	uInt pol,
-													uInt outputChannel,
-													Matrix<Float> &inputPlaneWeights,
-													Matrix<Double> &normalizingFactorPlane)
+void MSTransformManager::normalizeWeightsPlane(	unsigned int pol,
+													unsigned int outputChannel,
+													Matrix<float> &inputPlaneWeights,
+													Matrix<double> &normalizingFactorPlane)
 {
 	inputPlaneWeights(pol,outputChannel) /= normalizingFactorPlane(pol,outputChannel);
 
@@ -7624,10 +7624,10 @@ template <class T> void MSTransformManager::averageCubeOfData(	vi::VisBuffer2 *v
 																	const Cube<T> &inputDataCube,
 																	ArrayColumn<T> &outputDataCol,
 																	ArrayColumn<bool> *outputFlagCol,
-																	const Cube<Float> &inputWeightCube)
+																	const Cube<float> &inputWeightCube)
 {
 	// Get input spw and flag and weight cubes
-	Int inputSpw = vb->spectralWindows()(0);
+	int inputSpw = vb->spectralWindows()(0);
 	const Cube<bool> inputFlagsCube = vb->flagCube();
 
 	// Define output plane shape
@@ -7648,10 +7648,10 @@ template <class T> void MSTransformManager::smoothCubeOfData(	vi::VisBuffer2 *vb
 																	const Cube<T> &inputDataCube,
 																	ArrayColumn<T> &outputDataCol,
 																	ArrayColumn<bool> *outputFlagCol,
-																	const Cube<Float> &inputWeightCube)
+																	const Cube<float> &inputWeightCube)
 {
 	// Get input spw and flag cube
-	Int inputSpw = vb->spectralWindows()(0);
+	int inputSpw = vb->spectralWindows()(0);
 	const Cube<bool> inputFlagsCube = vb->flagCube();
 
 	// Define output plane shape
@@ -7673,10 +7673,10 @@ template <class T> void MSTransformManager::regridCubeOfData(	vi::VisBuffer2 *vb
 																	const Cube<T> &inputDataCube,
 																	ArrayColumn<T> &outputDataCol,
 																	ArrayColumn<bool> *outputFlagCol,
-																	const Cube<Float> &inputWeightCube)
+																	const Cube<float> &inputWeightCube)
 {
 	// Get input spw and flag cube
-	Int inputSpw = vb->spectralWindows()(0);
+	int inputSpw = vb->spectralWindows()(0);
 	const Cube<bool> inputFlagsCube = vb->flagCube();
 
 	// Define output plane shape
@@ -7693,11 +7693,11 @@ template <class T> void MSTransformManager::regridCubeOfData(	vi::VisBuffer2 *vb
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template <class T> void MSTransformManager::transformAndWriteCubeOfData(	Int inputSpw,
+template <class T> void MSTransformManager::transformAndWriteCubeOfData(	int inputSpw,
 																				RefRows &rowRef,
 																				const Cube<T> &inputDataCube,
 																				const Cube<bool> &inputFlagsCube,
-																				const Cube<Float> &inputWeightsCube,
+																				const Cube<float> &inputWeightsCube,
 																				IPosition &outputPlaneShape,
 																				ArrayColumn<T> &outputDataCol,
 																				ArrayColumn<bool> *outputFlagCol)
@@ -7722,12 +7722,12 @@ template <class T> void MSTransformManager::transformAndWriteCubeOfData(	Int inp
 	}
 
 	// Get input number of rows
-	uInt nInputRows = inputDataCube.shape()(2);
+	unsigned int nInputRows = inputDataCube.shape()(2);
 
 	// Initialize input planes
 	Matrix<T> inputPlaneData;
 	Matrix<bool> inputPlaneFlags;
-	Matrix<Float> inputPlaneWeights;
+	Matrix<float> inputPlaneWeights;
 
 	// Initialize output planes
 	Matrix<T> outputPlaneData(outputPlaneShape);
@@ -7735,7 +7735,7 @@ template <class T> void MSTransformManager::transformAndWriteCubeOfData(	Int inp
 
 	// Iterate row by row in order to extract a plane
 	relativeRow_p = 0; // Initialize relative row for buffer mode
-	for (uInt rowIndex=0; rowIndex < nInputRows; rowIndex++)
+	for (unsigned int rowIndex=0; rowIndex < nInputRows; rowIndex++)
 	{
 		// Initialize output flags plane
 		outputPlaneFlags = false;
@@ -7764,7 +7764,7 @@ template <class T> void MSTransformManager::separateCubeOfData(	vi::VisBuffer2 *
 																	const Cube<T> &inputDataCube,
 																	ArrayColumn<T> &outputDataCol,
 																	ArrayColumn<bool> *outputFlagCol,
-																	const Cube<Float> & /* inputWeightCube */)
+																	const Cube<float> & /* inputWeightCube */)
 {
 	// Write flag column too?
 	if (outputFlagCol != NULL)
@@ -7781,7 +7781,7 @@ template <class T> void MSTransformManager::separateCubeOfData(	vi::VisBuffer2 *
 	}
 
 	// Get input flags, spw and number of rows
-	uInt nInputRows = inputDataCube.shape()(2);
+	unsigned int nInputRows = inputDataCube.shape()(2);
 	const Cube<bool> inputFlagsCube = vb->flagCube();
 
 	// Initialize input planes
@@ -7790,7 +7790,7 @@ template <class T> void MSTransformManager::separateCubeOfData(	vi::VisBuffer2 *
 
 	// Iterate row by row in order to extract a plane
 	relativeRow_p = 0; // Initialize relative row for buffer mode
-	for (uInt rowIndex=0; rowIndex < nInputRows; rowIndex++)
+	for (unsigned int rowIndex=0; rowIndex < nInputRows; rowIndex++)
 	{
 		// Fill input planes by reference
 		inputPlaneData = inputDataCube.xyPlane(rowIndex);
@@ -7810,9 +7810,9 @@ template <class T> void MSTransformManager::separateCubeOfData(	vi::VisBuffer2 *
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::setWeightsPlaneByReference(	uInt inputRow,
-															const Cube<Float> &inputWeightsCube,
-															Matrix<Float> &inputWeightsPlane)
+void MSTransformManager::setWeightsPlaneByReference(	unsigned int inputRow,
+															const Cube<float> &inputWeightsCube,
+															Matrix<float> &inputWeightsPlane)
 {
 	inputWeightsPlane = inputWeightsCube.xyPlane(inputRow);
 }
@@ -7820,18 +7820,18 @@ void MSTransformManager::setWeightsPlaneByReference(	uInt inputRow,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template <class T> void MSTransformManager::transformAndWritePlaneOfData(	Int inputSpw,
-																				uInt row,
+template <class T> void MSTransformManager::transformAndWritePlaneOfData(	int inputSpw,
+																				unsigned int row,
 																				Matrix<T> &inputDataPlane,
 																				Matrix<bool> &inputFlagsPlane,
-																				Matrix<Float> &inputWeightsPlane,
+																				Matrix<float> &inputWeightsPlane,
 																				Matrix<T> &outputDataPlane,
 																				Matrix<bool> &outputFlagsPlane,
 																				ArrayColumn<T> &outputDataCol,
 																				ArrayColumn<bool> *outputFlagCol)
 {
 	// Get input number of correlations
-	uInt nCorrs = inputDataPlane.shape()(0);
+	unsigned int nCorrs = inputDataPlane.shape()(0);
 
 	// Get output plane shape
 	IPosition outputPlaneShape = outputDataPlane.shape();
@@ -7839,12 +7839,12 @@ template <class T> void MSTransformManager::transformAndWritePlaneOfData(	Int in
 	// Initialize vectors
 	Vector<T> inputDataStripe;
 	Vector<bool> inputFlagsStripe;
-	Vector<Float> inputWeightsStripe;
+	Vector<float> inputWeightsStripe;
 	Vector<T> outputDataStripe;
 	Vector<bool> outputFlagsStripe;
 
 	// Iterate correlation by correlation in order to extract a vector
-	for (uInt corrIndex=0; corrIndex < nCorrs; corrIndex++)
+	for (unsigned int corrIndex=0; corrIndex < nCorrs; corrIndex++)
 	{
 		// Fill input stripes by reference
 		inputDataStripe.reference(inputDataPlane.row(corrIndex));
@@ -7866,7 +7866,7 @@ template <class T> void MSTransformManager::transformAndWritePlaneOfData(	Int in
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::writeOutputPlanes(	uInt row,
+void MSTransformManager::writeOutputPlanes(	unsigned int row,
 											Matrix<Complex> &outputDataPlane,
 											Matrix<bool> &outputFlagsPlane,
 											ArrayColumn<Complex> &outputDataCol,
@@ -7878,10 +7878,10 @@ void MSTransformManager::writeOutputPlanes(	uInt row,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::writeOutputPlanes(	uInt row,
-											Matrix<Float> &outputDataPlane,
+void MSTransformManager::writeOutputPlanes(	unsigned int row,
+											Matrix<float> &outputDataPlane,
 											Matrix<bool> &outputFlagsPlane,
-											ArrayColumn<Float> &outputDataCol,
+											ArrayColumn<float> &outputDataCol,
 											ArrayColumn<bool> &outputFlagCol)
 {
 	(*this.*writeOutputPlanesFloat_p)(row,outputDataPlane,outputFlagsPlane,outputDataCol,outputFlagCol);
@@ -7950,7 +7950,7 @@ void MSTransformManager::setOutputbuffer(Cube<Complex> *& dataBufferPointer,Cube
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::setOutputbuffer(Cube<Float> *& dataBufferPointer,Cube<bool> *& flagBufferPointer)
+void MSTransformManager::setOutputbuffer(Cube<float> *& dataBufferPointer,Cube<bool> *& flagBufferPointer)
 {
 	switch (dataBuffer_p)
 	{
@@ -8014,7 +8014,7 @@ void MSTransformManager::setOutputbuffer(Cube<Float> *& dataBufferPointer,Cube<b
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template <class T> void  MSTransformManager::bufferOutputPlanes(	uInt ,
+template <class T> void  MSTransformManager::bufferOutputPlanes(	unsigned int ,
 																	Matrix<T> &outputDataPlane,
 																	Matrix<bool> &outputFlagsPlane,
 																	ArrayColumn<T> &,
@@ -8040,7 +8040,7 @@ template <class T> void  MSTransformManager::bufferOutputPlanes(	uInt ,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template <class T> void MSTransformManager::bufferOutputPlanesInSlices(	uInt,
+template <class T> void MSTransformManager::bufferOutputPlanesInSlices(	unsigned int,
 																		Matrix<T> &outputDataPlane,
 																		Matrix<bool> &outputFlagsPlane,
 																		ArrayColumn<T> & /* outputDataCol */,
@@ -8053,15 +8053,15 @@ template <class T> void MSTransformManager::bufferOutputPlanesInSlices(	uInt,
 
 	// Copy data to buffer
 	IPosition outputPlaneShape = outputDataPlane.shape();
-	uInt nCorrs = outputPlaneShape(0);
+	unsigned int nCorrs = outputPlaneShape(0);
 	IPosition outputPlaneShape_i(2,nCorrs,chansPerOutputSpw_p);
 	Slice sliceX(0,nCorrs);
 
-	uInt spw_i;
-	uInt nspws = nspws_p-1;
+	unsigned int spw_i;
+	unsigned int nspws = nspws_p-1;
 	for (spw_i=0;spw_i<nspws;spw_i++)
 	{
-		uInt outRow = relativeRow_p+spw_i;
+		unsigned int outRow = relativeRow_p+spw_i;
 		Slice sliceY(chansPerOutputSpw_p*spw_i,chansPerOutputSpw_p);
 		Matrix<T> outputPlane_i = outputDataPlane(sliceX,sliceY);
 		dataBufferPointer->xyPlane(outRow) = outputPlane_i;
@@ -8073,7 +8073,7 @@ template <class T> void MSTransformManager::bufferOutputPlanesInSlices(	uInt,
 		}
 	}
 
-	uInt outRow = relativeRow_p+spw_i;
+	unsigned int outRow = relativeRow_p+spw_i;
 	Slice sliceY(chansPerOutputSpw_p*spw_i,tailOfChansforLastSpw_p);
 	Matrix<T> outputPlane_i = outputDataPlane(sliceX,sliceY);
 	outputPlane_i.resize(outputPlaneShape_i,true); // Resize uses a new storage and copies the old values to it
@@ -8097,7 +8097,7 @@ template <class T> void MSTransformManager::bufferOutputPlanesInSlices(	uInt,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template <class T> void MSTransformManager::writeOutputPlanesInBlock(	uInt row,
+template <class T> void MSTransformManager::writeOutputPlanesInBlock(	unsigned int row,
 																			Matrix<T> &outputDataPlane,
 																			Matrix<bool> &outputFlagsPlane,
 																			ArrayColumn<T> &outputDataCol,
@@ -8116,7 +8116,7 @@ template <class T> void MSTransformManager::writeOutputPlanesInBlock(	uInt row,
 void MSTransformManager::writeOutputFlagsPlane(	Matrix<bool> &outputPlane,
 													ArrayColumn<bool> &outputCol,
 													IPosition &outputPlaneShape,
-													uInt &outputRow)
+													unsigned int &outputRow)
 {
 	outputCol.setShape(outputRow,outputPlaneShape);
 	outputCol.put(outputRow, outputPlane);
@@ -8125,29 +8125,29 @@ void MSTransformManager::writeOutputFlagsPlane(	Matrix<bool> &outputPlane,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template <class T> void MSTransformManager::writeOutputPlanesInSlices(	uInt row,
+template <class T> void MSTransformManager::writeOutputPlanesInSlices(	unsigned int row,
 																			Matrix<T> &outputDataPlane,
 																			Matrix<bool> &outputFlagsPlane,
 																			ArrayColumn<T> &outputDataCol,
 																			ArrayColumn<bool> &outputFlagCol)
 {
 	IPosition outputPlaneShape = outputDataPlane.shape();
-	uInt nCorrs = outputPlaneShape(0);
+	unsigned int nCorrs = outputPlaneShape(0);
 	IPosition outputPlaneShape_i(2,nCorrs,chansPerOutputSpw_p);
 	Slice sliceX(0,nCorrs);
 
-	uInt spw_i;
-	uInt nspws = nspws_p-1;
+	unsigned int spw_i;
+	unsigned int nspws = nspws_p-1;
 	for (spw_i=0;spw_i<nspws;spw_i++)
 	{
-		uInt outRow = row+spw_i;
+		unsigned int outRow = row+spw_i;
 		Slice sliceY(chansPerOutputSpw_p*spw_i,chansPerOutputSpw_p);
 		writeOutputPlaneSlices(outputDataPlane,outputDataCol,sliceX,sliceY,outputPlaneShape_i,outRow);
 		(*this.*writeOutputFlagsPlaneSlices_p)(	outputFlagsPlane,outputFlagCol,
 												sliceX,sliceY,outputPlaneShape_i,outRow);
 	}
 
-	uInt outRow = row+spw_i;
+	unsigned int outRow = row+spw_i;
 	IPosition outputPlaneShape_tail(2,nCorrs,tailOfChansforLastSpw_p);
 	Slice sliceY(chansPerOutputSpw_p*spw_i,tailOfChansforLastSpw_p);
 	writeOutputPlaneReshapedSlices(outputDataPlane,outputDataCol,sliceX,sliceY,outputPlaneShape_tail,outRow);
@@ -8163,7 +8163,7 @@ void MSTransformManager::writeOutputFlagsPlaneSlices(	Matrix<bool> &outputPlane,
 															Slice &sliceX,
 															Slice &sliceY,
 															IPosition &outputPlaneShape,
-															uInt &outputRow)
+															unsigned int &outputRow)
 {
 	writeOutputPlaneSlices(outputPlane,outputCol,sliceX,sliceY,outputPlaneShape,outputRow);
 }
@@ -8176,7 +8176,7 @@ void MSTransformManager::writeOutputFlagsPlaneReshapedSlices(	Matrix<bool> &outp
 																	Slice &sliceX,
 																	Slice &sliceY,
 																	IPosition &outputPlaneShape,
-																	uInt &outputRow)
+																	unsigned int &outputRow)
 {
 	writeOutputPlaneReshapedSlices(outputPlane,outputCol,sliceX,sliceY,outputPlaneShape,outputRow);
 }
@@ -8189,7 +8189,7 @@ template <class T> void MSTransformManager::writeOutputPlaneSlices(	Matrix<T> &o
 																		Slice &sliceX,
 																		Slice &sliceY,
 																		IPosition &outputPlaneShape,
-																		uInt &outputRow)
+																		unsigned int &outputRow)
 {
 	Matrix<T> outputPlane_i = outputPlane(sliceX,sliceY);
 	outputCol.setShape(outputRow,outputPlaneShape);
@@ -8204,7 +8204,7 @@ template <class T> void MSTransformManager::writeOutputPlaneReshapedSlices(	Matr
 																				Slice &sliceX,
 																				Slice &sliceY,
 																				IPosition &outputPlaneShape,
-																				uInt &outputRow)
+																				unsigned int &outputRow)
 {
 	Matrix<T> outputPlane_i = outputPlane(sliceX,sliceY);
 	outputPlane_i.resize(outputPlaneShape,true);
@@ -8215,9 +8215,9 @@ template <class T> void MSTransformManager::writeOutputPlaneReshapedSlices(	Matr
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::setWeightStripeByReference(	uInt corrIndex,
-															Matrix<Float> &inputWeightsPlane,
-															Vector<Float> &inputWeightsStripe)
+void MSTransformManager::setWeightStripeByReference(	unsigned int corrIndex,
+															Matrix<float> &inputWeightsPlane,
+															Vector<float> &inputWeightsStripe)
 {
 	inputWeightsStripe.reference(inputWeightsPlane.row(corrIndex));
 }
@@ -8225,10 +8225,10 @@ void MSTransformManager::setWeightStripeByReference(	uInt corrIndex,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::transformStripeOfData(Int inputSpw,
+void MSTransformManager::transformStripeOfData(int inputSpw,
 					       const Vector<Complex> &inputDataStripe,
 					       const Vector<bool> &inputFlagsStripe,
-					       const Vector<Float> &inputWeightsStripe,
+					       const Vector<float> &inputWeightsStripe,
 					       Vector<Complex> &outputDataStripe,
 					       Vector<bool> &outputFlagsStripe)
 {
@@ -8263,11 +8263,11 @@ void MSTransformManager::transformStripeOfData(Int inputSpw,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::transformStripeOfData(Int inputSpw,
-					       const Vector<Float> &inputDataStripe,
+void MSTransformManager::transformStripeOfData(int inputSpw,
+					       const Vector<float> &inputDataStripe,
 					       const Vector<bool> &inputFlagsStripe,
-					       const Vector<Float> &inputWeightsStripe,
-					       Vector<Float> &outputDataStripe,
+					       const Vector<float> &inputWeightsStripe,
+					       Vector<float> &outputDataStripe,
 					       Vector<bool> &outputFlagsStripe)
 {
 	(*this.*transformStripeOfDataFloat_p)(	inputSpw,inputDataStripe,inputFlagsStripe,inputWeightsStripe,
@@ -8277,17 +8277,17 @@ void MSTransformManager::transformStripeOfData(Int inputSpw,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template <class T> void MSTransformManager::average(Int inputSpw,
+template <class T> void MSTransformManager::average(int inputSpw,
 						    const Vector<T> &inputDataStripe,
 						    const Vector<bool> &inputFlagsStripe,
-						    const Vector<Float> &inputWeightsStripe,
+						    const Vector<float> &inputWeightsStripe,
 						    Vector<T> &outputDataStripe,
 						    Vector<bool> &outputFlagsStripe)
 {
-	uInt width = freqbinMap_p[inputSpw];
-	uInt startChan = 0;
-	uInt outChanIndex = 0;
-	uInt tail = inputDataStripe.size() % width;
+	unsigned int width = freqbinMap_p[inputSpw];
+	unsigned int startChan = 0;
+	unsigned int outChanIndex = 0;
+	unsigned int tail = inputDataStripe.size() % width;
 	while (outChanIndex < outputDataStripe.size())
 	{
 		averageKernel(	inputDataStripe,inputFlagsStripe,inputWeightsStripe,
@@ -8310,18 +8310,18 @@ template <class T> void MSTransformManager::average(Int inputSpw,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template <class T> void  MSTransformManager::simpleAverage(uInt width,
+template <class T> void  MSTransformManager::simpleAverage(unsigned int width,
 							   const Vector<T> &inputData,
 							   Vector<T> &outputData)
 {
 	// Dummy variables
 	Vector<bool> inputFlags,outputFlags;
-	Vector<Float> inputWeights;
+	Vector<float> inputWeights;
 
-	uInt startChan = 0;
-	uInt outChanIndex = 0;
-	uInt tail = inputData.size() % width;
-	uInt limit = inputData.size() - tail;
+	unsigned int startChan = 0;
+	unsigned int outChanIndex = 0;
+	unsigned int tail = inputData.size() % width;
+	unsigned int limit = inputData.size() - tail;
 	while (startChan < limit)
 	{
 		simpleAverageKernel(inputData,inputFlags,inputWeights,outputData,outputFlags,startChan,outChanIndex,width);
@@ -8344,12 +8344,12 @@ template <class T> void  MSTransformManager::simpleAverage(uInt width,
 // -----------------------------------------------------------------------
 void MSTransformManager::averageKernel(const Vector<Complex> &inputData,
 				       const Vector<bool> &inputFlags,
-				       const Vector<Float> &inputWeights,
+				       const Vector<float> &inputWeights,
 				       Vector<Complex> &outputData,
 				       Vector<bool> &outputFlags,
-				       uInt startInputPos,
-				       uInt outputPos,
-				       uInt width)
+				       unsigned int startInputPos,
+				       unsigned int outputPos,
+				       unsigned int width)
 {
 	(*this.*averageKernelComplex_p)(	inputData,inputFlags,inputWeights,
 										outputData,outputFlags,startInputPos,outputPos,width);
@@ -8359,14 +8359,14 @@ void MSTransformManager::averageKernel(const Vector<Complex> &inputData,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::averageKernel(const Vector<Float> &inputData,
+void MSTransformManager::averageKernel(const Vector<float> &inputData,
 				       const Vector<bool> &inputFlags,
-				       const Vector<Float> &inputWeights,
-				       Vector<Float> &outputData,
+				       const Vector<float> &inputWeights,
+				       Vector<float> &outputData,
 				       Vector<bool> &outputFlags,
-				       uInt startInputPos,
-				       uInt outputPos,
-											uInt width)
+				       unsigned int startInputPos,
+				       unsigned int outputPos,
+											unsigned int width)
 {
 	(*this.*averageKernelFloat_p)(	inputData,inputFlags,inputWeights,
 									outputData,outputFlags,startInputPos,outputPos,width);
@@ -8378,15 +8378,15 @@ void MSTransformManager::averageKernel(const Vector<Float> &inputData,
 // -----------------------------------------------------------------------
 template <class T> void MSTransformManager::simpleAverageKernel(const Vector<T> &inputData,
 								const Vector<bool> &,
-								const Vector<Float> &,
+								const Vector<float> &,
 								Vector<T> &outputData,
 								Vector<bool> &,
-								uInt startInputPos,
-								uInt outputPos,
-																	uInt width)
+								unsigned int startInputPos,
+								unsigned int outputPos,
+																	unsigned int width)
 {
-	uInt pos = startInputPos + 1;
-	uInt counts = 1;
+	unsigned int pos = startInputPos + 1;
+	unsigned int counts = 1;
 	T avg = inputData(startInputPos);
 	while (counts < width)
 	{
@@ -8410,16 +8410,16 @@ template <class T> void MSTransformManager::simpleAverageKernel(const Vector<T> 
 // -----------------------------------------------------------------------
 template <class T> void MSTransformManager::flagAverageKernel(const Vector<T> &inputData,
 							      const Vector<bool> &inputFlags,
-							      const Vector<Float> &,
+							      const Vector<float> &,
 							      Vector<T> &outputData,
 							      Vector<bool> &outputFlags,
-							      uInt startInputPos,
-							      uInt outputPos,
-							      uInt width)
+							      unsigned int startInputPos,
+							      unsigned int outputPos,
+							      unsigned int width)
 {
-	uInt samples = 1;
-	uInt pos = startInputPos + 1;
-	uInt counts = !inputFlags(startInputPos);
+	unsigned int samples = 1;
+	unsigned int pos = startInputPos + 1;
+	unsigned int counts = !inputFlags(startInputPos);
 	T avg = inputData(startInputPos)*(!inputFlags(startInputPos));
 	while (samples < width)
 	{
@@ -8448,16 +8448,16 @@ template <class T> void MSTransformManager::flagAverageKernel(const Vector<T> &i
 // -----------------------------------------------------------------------
 template <class T> void MSTransformManager::weightAverageKernel(const Vector<T> &inputData,
 								const Vector<bool> &,
-								const Vector<Float> &inputWeights,
+								const Vector<float> &inputWeights,
 								Vector<T> &outputData,
 								Vector<bool> &outputFlags,
-								uInt startInputPos,
-								uInt outputPos,
-								uInt width)
+								unsigned int startInputPos,
+								unsigned int outputPos,
+								unsigned int width)
 {
-	uInt samples = 1;
-	uInt pos = startInputPos + 1;
-	Float counts = inputWeights(startInputPos);
+	unsigned int samples = 1;
+	unsigned int pos = startInputPos + 1;
+	float counts = inputWeights(startInputPos);
 	T avg = inputData(startInputPos)*inputWeights(startInputPos);
 	while (samples < width)
 	{
@@ -8486,15 +8486,15 @@ template <class T> void MSTransformManager::weightAverageKernel(const Vector<T> 
 // -----------------------------------------------------------------------
 template <class T> void MSTransformManager::cumSumKernel(const Vector<T> &inputData,
 							 const Vector<bool> &,
-							 const Vector<Float> &,
+							 const Vector<float> &,
 							 Vector<T> &outputData,
 							 Vector<bool> &,
-							 uInt startInputPos,
-							 uInt outputPos,
-							 uInt width)
+							 unsigned int startInputPos,
+							 unsigned int outputPos,
+							 unsigned int width)
 {
-	uInt pos = startInputPos + 1;
-	uInt counts = 1;
+	unsigned int pos = startInputPos + 1;
+	unsigned int counts = 1;
 	T avg = inputData(startInputPos);
 	while (counts < width)
 	{
@@ -8513,17 +8513,17 @@ template <class T> void MSTransformManager::cumSumKernel(const Vector<T> &inputD
 // -----------------------------------------------------------------------
 template <class T> void MSTransformManager::flagWeightAverageKernel(const Vector<T> &inputData,
 								    const Vector<bool> &inputFlags,
-								    const Vector<Float> &inputWeights,
+								    const Vector<float> &inputWeights,
 								    Vector<T> &outputData,
 								    Vector<bool> &outputFlags,
-								    uInt startInputPos,
-								    uInt outputPos,
-								    uInt width)
+								    unsigned int startInputPos,
+								    unsigned int outputPos,
+								    unsigned int width)
 {
-	uInt samples = 1;
-	uInt pos = startInputPos + 1;
-	Float totalWeight = inputWeights(startInputPos)*(!inputFlags(startInputPos));
-	Float counts = totalWeight;
+	unsigned int samples = 1;
+	unsigned int pos = startInputPos + 1;
+	float totalWeight = inputWeights(startInputPos)*(!inputFlags(startInputPos));
+	float counts = totalWeight;
 	T avg = inputData(startInputPos)*totalWeight;
 	while (samples < width)
 	{
@@ -8553,15 +8553,15 @@ template <class T> void MSTransformManager::flagWeightAverageKernel(const Vector
 // -----------------------------------------------------------------------
 template <class T> void MSTransformManager::flagCumSumKernel(const Vector<T> &inputData,
 							     const Vector<bool> &inputFlags,
-							     const Vector<Float> &,
+							     const Vector<float> &,
 							     Vector<T> &outputData,
 							     Vector<bool> &,
-							     uInt startInputPos,
-							     uInt outputPos,
-							     uInt width)
+							     unsigned int startInputPos,
+							     unsigned int outputPos,
+							     unsigned int width)
 {
-	uInt samples = 1;
-	uInt pos = startInputPos + 1;
+	unsigned int samples = 1;
+	unsigned int pos = startInputPos + 1;
 	T avg = inputData(startInputPos)*(!inputFlags(startInputPos));
 	while (samples < width)
 	{
@@ -8580,19 +8580,19 @@ template <class T> void MSTransformManager::flagCumSumKernel(const Vector<T> &in
 // -----------------------------------------------------------------------
 template <class T> void MSTransformManager::flagNonZeroAverageKernel(const Vector<T> &inputData,
 								     const Vector<bool> &inputFlags,
-								     const Vector<Float> & /* inputWeights */,
+								     const Vector<float> & /* inputWeights */,
 								     Vector<T> &outputData,
 								     Vector<bool> &outputFlags,
-								     uInt startInputPos,
-								     uInt outputPos,
-								     uInt width)
+								     unsigned int startInputPos,
+								     unsigned int outputPos,
+								     unsigned int width)
 {
 	T avg = 0;
-	uInt samples = 0;
-	uInt inputPos = 0;
+	unsigned int samples = 0;
+	unsigned int inputPos = 0;
 	bool accumulatorFlag = inputFlags(startInputPos);
 
-	for (uInt sample_i=0;sample_i<width;sample_i++)
+	for (unsigned int sample_i=0;sample_i<width;sample_i++)
 	{
 		// Get input index
 		inputPos = startInputPos + sample_i;
@@ -8642,19 +8642,19 @@ template <class T> void MSTransformManager::flagNonZeroAverageKernel(const Vecto
 // -----------------------------------------------------------------------
 template <class T> void MSTransformManager::flagWeightNonZeroAverageKernel(const Vector<T> &inputData,
 									   const Vector<bool> &inputFlags,
-									   const Vector<Float> &inputWeights,
+									   const Vector<float> &inputWeights,
 									   Vector<T> &outputData,
 									   Vector<bool> &outputFlags,
-									   uInt startInputPos,
-									   uInt outputPos,
-									   uInt width)
+									   unsigned int startInputPos,
+									   unsigned int outputPos,
+									   unsigned int width)
 {
 	T avg = 0;
 	T normalization = 0;
-	uInt inputPos = 0;
+	unsigned int inputPos = 0;
 	bool accumulatorFlag = inputFlags(startInputPos);
 
-	for (uInt sample_i=0;sample_i<width;sample_i++)
+	for (unsigned int sample_i=0;sample_i<width;sample_i++)
 	{
 		// Get input index
 		inputPos = startInputPos + sample_i;
@@ -8703,18 +8703,18 @@ template <class T> void MSTransformManager::flagWeightNonZeroAverageKernel(const
 // -----------------------------------------------------------------------
 template <class T> void MSTransformManager::flagCumSumNonZeroKernel(const Vector<T> &inputData,
 								    const Vector<bool> &inputFlags,
-								    const Vector<Float> & /* inputWeights */,
+								    const Vector<float> & /* inputWeights */,
 								    Vector<T> &outputData,
 								    Vector<bool> &outputFlags,
-								    uInt startInputPos,
-								    uInt outputPos,
-								    uInt width)
+								    unsigned int startInputPos,
+								    unsigned int outputPos,
+								    unsigned int width)
 {
 	T avg = 0;
-	uInt inputPos = 0;
+	unsigned int inputPos = 0;
 	bool accumulatorFlag = inputFlags(startInputPos);
 
-	for (uInt sample_i=0;sample_i<width;sample_i++)
+	for (unsigned int sample_i=0;sample_i<width;sample_i++)
 	{
 		// Get input index
 		inputPos = startInputPos + sample_i;
@@ -8747,35 +8747,35 @@ template <class T> void MSTransformManager::flagCumSumNonZeroKernel(const Vector
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template <class T> void MSTransformManager::smooth(Int ,
+template <class T> void MSTransformManager::smooth(int ,
 						   const Vector<T> &inputDataStripe,
 						   const Vector<bool> &inputFlagsStripe,
-						   const Vector<Float> &inputWeightsStripe,
+						   const Vector<float> &inputWeightsStripe,
 						   Vector<T> &outputDataStripe,
 						   Vector<bool> &outputFlagsStripe)
 {
 	// Calculate limits
-	uInt width = smoothBin_p;
-	uInt halfWidth = width / 2;
-	uInt outChanStart = halfWidth;
-	uInt outChanStop = inputDataStripe.size() - outChanStart;
+	unsigned int width = smoothBin_p;
+	unsigned int halfWidth = width / 2;
+	unsigned int outChanStart = halfWidth;
+	unsigned int outChanStop = inputDataStripe.size() - outChanStart;
 
 	// Main loop
-	for (uInt outChan = outChanStart; outChan<outChanStop; outChan++)
+	for (unsigned int outChan = outChanStart; outChan<outChanStop; outChan++)
 	{
 		smoothKernel(	inputDataStripe,inputFlagsStripe,inputWeightsStripe,
 						outputDataStripe,outputFlagsStripe,outChan);
 	}
 
 	// Flag lower edge
-	for (uInt outChan = 0; outChan<outChanStart; outChan++)
+	for (unsigned int outChan = 0; outChan<outChanStart; outChan++)
 	{
 		outputFlagsStripe(outChan) = true;
 		outputDataStripe(outChan) = inputDataStripe(outChan);
 	}
 
 	// Flag higher edge
-	for (uInt outChan = outChanStop; outChan<inputDataStripe.size(); outChan++)
+	for (unsigned int outChan = outChanStop; outChan<inputDataStripe.size(); outChan++)
 	{
 		outputFlagsStripe(outChan) = true;
 		outputDataStripe(outChan) = inputDataStripe(outChan);
@@ -8789,10 +8789,10 @@ template <class T> void MSTransformManager::smooth(Int ,
 // -----------------------------------------------------------------------
 void MSTransformManager::smoothKernel(const Vector<Complex> &inputData,
 				      const Vector<bool> &inputFlags,
-				      const Vector<Float> &inputWeights,
+				      const Vector<float> &inputWeights,
 				      Vector<Complex> &outputData,
 				      Vector<bool> &outputFlags,
-				      uInt outputPos)
+				      unsigned int outputPos)
 {
 	(*this.*smoothKernelComplex_p)(	inputData,inputFlags,inputWeights,
 										outputData,outputFlags,outputPos);
@@ -8802,12 +8802,12 @@ void MSTransformManager::smoothKernel(const Vector<Complex> &inputData,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::smoothKernel(const Vector<Float> &inputData,
+void MSTransformManager::smoothKernel(const Vector<float> &inputData,
 				      const Vector<bool> &inputFlags,
-				      const Vector<Float> &inputWeights,
-				      Vector<Float> &outputData,
+				      const Vector<float> &inputWeights,
+				      Vector<float> &outputData,
 				      Vector<bool> &outputFlags,
-				      uInt outputPos)
+				      unsigned int outputPos)
 {
 	(*this.*smoothKernelFloat_p)(	inputData,inputFlags,inputWeights,
 									outputData,outputFlags,outputPos);
@@ -8819,19 +8819,19 @@ void MSTransformManager::smoothKernel(const Vector<Float> &inputData,
 // -----------------------------------------------------------------------
 template <class T> void  MSTransformManager::plainSmooth(const Vector<T> &inputData,
 							 const Vector<bool> &inputFlags,
-							 const Vector<Float> &,
+							 const Vector<float> &,
 							 Vector<T> &outputData,
 							 Vector<bool> &outputFlags,
-							 uInt outputPos)
+							 unsigned int outputPos)
 {
-	uInt halfWidth = smoothBin_p / 2;
+	unsigned int halfWidth = smoothBin_p / 2;
 
 	// Initialization
 	outputFlags(outputPos) = inputFlags(outputPos-halfWidth);
 	outputData(outputPos) = smoothCoeff_p(0)*inputData(outputPos-halfWidth);
 
 	// Main loop
-	for (uInt i = 1; i<smoothBin_p;i++)
+	for (unsigned int i = 1; i<smoothBin_p;i++)
 	{
 		outputData(outputPos) += smoothCoeff_p(i)*inputData(outputPos-halfWidth+i);
 
@@ -8847,12 +8847,12 @@ template <class T> void  MSTransformManager::plainSmooth(const Vector<T> &inputD
 // -----------------------------------------------------------------------
 template <class T> void  MSTransformManager::plainSmoothSpectrum(const Vector<T> &inputData,
 								 const Vector<bool> &inputFlags,
-								 const Vector<Float> &,
+								 const Vector<float> &,
 								 Vector<T> &outputData,
 								 Vector<bool> &outputFlags,
-								 uInt outputPos)
+								 unsigned int outputPos)
 {
-	uInt halfWidth = smoothBin_p / 2;
+	unsigned int halfWidth = smoothBin_p / 2;
 
 	// Initialization (mind for zeros as there is a division operation)
 	if (inputData(outputPos-halfWidth) <= FLT_MIN)
@@ -8867,7 +8867,7 @@ template <class T> void  MSTransformManager::plainSmoothSpectrum(const Vector<T>
 	}
 
 	// Main accumulation loop
-	for (uInt i = 1; i<smoothBin_p;i++)
+	for (unsigned int i = 1; i<smoothBin_p;i++)
 	{
 		// Mind for zeros as there is a division operation
 		if (inputData(outputPos-halfWidth+i) <= FLT_MIN)
@@ -8895,10 +8895,10 @@ template <class T> void  MSTransformManager::plainSmoothSpectrum(const Vector<T>
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template <class T> void MSTransformManager::regrid(Int inputSpw,
+template <class T> void MSTransformManager::regrid(int inputSpw,
 						   const Vector<T> &inputDataStripe,
 						   const Vector<bool> &inputFlagsStripe,
-						   const Vector<Float> &inputWeightsStripe,
+						   const Vector<float> &inputWeightsStripe,
 						   Vector<T> &outputDataStripe,
 						   Vector<bool> &outputFlagsStripe)
 {
@@ -8915,10 +8915,10 @@ template <class T> void MSTransformManager::regrid(Int inputSpw,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::regridCore(Int inputSpw,
+void MSTransformManager::regridCore(int inputSpw,
 				    const Vector<Complex> &inputDataStripe,
 				    const Vector<bool> &inputFlagsStripe,
-				    const Vector<Float> &inputWeightsStripe,
+				    const Vector<float> &inputWeightsStripe,
 				    Vector<Complex> &outputDataStripe,
 				    Vector<bool> &outputFlagsStripe)
 {
@@ -8934,11 +8934,11 @@ void MSTransformManager::regridCore(Int inputSpw,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-  void MSTransformManager::regridCore(Int inputSpw,
-				      const Vector<Float> &inputDataStripe,
+  void MSTransformManager::regridCore(int inputSpw,
+				      const Vector<float> &inputDataStripe,
 				      const Vector<bool> &inputFlagsStripe,
-				      const Vector<Float> &inputWeightsStripe,
-				      Vector<Float> &outputDataStripe,
+				      const Vector<float> &inputWeightsStripe,
+				      Vector<float> &outputDataStripe,
 				      Vector<bool> &outputFlagsStripe)
 {
 	(*this.*regridCoreFloat_p)(	inputSpw,
@@ -8952,10 +8952,10 @@ void MSTransformManager::regridCore(Int inputSpw,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::fftshift(Int ,
+void MSTransformManager::fftshift(int ,
 				  const Vector<Complex> &inputDataStripe,
 				  const Vector<bool> &inputFlagsStripe,
-				  const Vector<Float> &,
+				  const Vector<float> &,
 				  Vector<Complex> &outputDataStripe,
 				  Vector<bool> &outputFlagsStripe)
 {
@@ -8963,8 +8963,8 @@ void MSTransformManager::fftshift(Int ,
     					outputFlagsStripe,
     					(const Vector<Complex>)inputDataStripe,
     					(const Vector<bool>)inputFlagsStripe,
-    					(const uInt)0, // In vectors axis 0 is the only dimension
-    					(const Double)fftShift_p,
+    					(const unsigned int)0, // In vectors axis 0 is the only dimension
+    					(const double)fftShift_p,
     					false, // A good data point has its flag set to false
     					false);
 }
@@ -8972,29 +8972,29 @@ void MSTransformManager::fftshift(Int ,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::fftshift(Int ,
-				  const Vector<Float> &inputDataStripe,
+void MSTransformManager::fftshift(int ,
+				  const Vector<float> &inputDataStripe,
 				  const Vector<bool> &inputFlagsStripe,
-				  const Vector<Float> &,
-				  Vector<Float> &outputDataStripe,
+				  const Vector<float> &,
+				  Vector<float> &outputDataStripe,
 				  Vector<bool> &outputFlagsStripe)
 {
     fFFTServer_p.fftshift(outputDataStripe,
     					outputFlagsStripe,
-    					(const Vector<Float>)inputDataStripe,
+    					(const Vector<float>)inputDataStripe,
     					(const Vector<bool>)inputFlagsStripe,
-    					(const uInt)0, // In vectors axis 0 is the only dimension
-    					(const Double)fftShift_p,
+    					(const unsigned int)0, // In vectors axis 0 is the only dimension
+    					(const double)fftShift_p,
     					false); // A good data point has its flag set to false
 }
 
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template <class T> void MSTransformManager::interpol1D(Int inputSpw,
+template <class T> void MSTransformManager::interpol1D(int inputSpw,
 						       const Vector<T> &inputDataStripe,
 						       const Vector<bool> &inputFlagsStripe,
-						       const Vector<Float> &,
+						       const Vector<float> &,
 						       Vector<T> &outputDataStripe,
 						       Vector<bool> &outputFlagsStripe)
 {
@@ -9005,7 +9005,7 @@ template <class T> void MSTransformManager::interpol1D(Int inputSpw,
   }
 
   if (!regridTClean_p) {
-    InterpolateArray1D<Double,T>::interpolate(outputDataStripe, // Output data
+    InterpolateArray1D<double,T>::interpolate(outputDataStripe, // Output data
 					      outputFlagsStripe, // Output flags
 					      inputOutputSpwMap_p[inputSpw].second.CHAN_FREQ, // Out chan freq
 					      inputOutputSpwMap_p[inputSpw].first.CHAN_FREQ_aux, // In chan freq
@@ -9042,7 +9042,7 @@ template <class T> void MSTransformManager::interpol1D(Int inputSpw,
  *        input visibilities into wider channels
  * @param outputFlagsStripe flags for outputDataStripe
  */
-template <class T> void MSTransformManager::interpolateByChannelMap(Int spw,
+template <class T> void MSTransformManager::interpolateByChannelMap(int spw,
 								    const Vector<T> &inputDataStripe,
 								    const Vector<bool> &inputFlagsStripe,
 								    Vector<T> &outputDataStripe,
@@ -9052,7 +9052,7 @@ template <class T> void MSTransformManager::interpolateByChannelMap(Int spw,
   Vector<bool> intermFlagsStripe;
   // Bring frequencies from input grid to fake output grid ( the
   // one with same widths as the original input channels).
-  InterpolateArray1D<Double,T>::interpolate(intermDataStripe,
+  InterpolateArray1D<double,T>::interpolate(intermDataStripe,
 					    intermFlagsStripe,
 					    regridTCleanCHAN_FREQ_p, // Out channel freqs
 					    inputOutputSpwMap_p[spw].first.CHAN_FREQ_aux, // Input chan freqs
@@ -9066,11 +9066,11 @@ template <class T> void MSTransformManager::interpolateByChannelMap(Int spw,
   // Aggregate fine grain fake output channels into the final
   // output channels
   outputDataStripe = 0;
-  Vector<Double> outWeights;
+  Vector<double> outWeights;
   outWeights.resize(outputDataStripe.size());
   outWeights = 0.;
-  for (uInt mapIdx = 0; mapIdx < regridTCleanChanMap_p.size(); ++mapIdx) {
-    Int outIdx = regridTCleanChanMap_p[mapIdx];
+  for (unsigned int mapIdx = 0; mapIdx < regridTCleanChanMap_p.size(); ++mapIdx) {
+    int outIdx = regridTCleanChanMap_p[mapIdx];
     if (outIdx < 0)
       continue;
 
@@ -9085,10 +9085,10 @@ template <class T> void MSTransformManager::interpolateByChannelMap(Int spw,
 // ------------------------------------------------------------------------
 // casacore::fftshift does not interpolate, it needs interpolation+fftshift
 // ------------------------------------------------------------------------
-template <class T> void MSTransformManager::interpol1Dfftshift(Int inputSpw,
+template <class T> void MSTransformManager::interpol1Dfftshift(int inputSpw,
 							       const Vector<T> &inputDataStripe,
 							       const Vector<bool> &inputFlagsStripe,
-							       const Vector<Float> &inputWeightsStripe,
+							       const Vector<float> &inputWeightsStripe,
 							       Vector<T> &outputDataStripe,
 							       Vector<bool> &outputFlagsStripe)
 {
@@ -9105,10 +9105,10 @@ template <class T> void MSTransformManager::interpol1Dfftshift(Int inputSpw,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template <class T> void MSTransformManager::averageRegrid(Int inputSpw,
+template <class T> void MSTransformManager::averageRegrid(int inputSpw,
 							  const Vector<T> &inputDataStripe,
 							  const Vector<bool> &inputFlagsStripe,
-							  const Vector<Float> &inputWeightsStripe,
+							  const Vector<float> &inputWeightsStripe,
 							  Vector<T> &outputDataStripe,
 							  Vector<bool> &outputFlagsStripe)
 {
@@ -9125,10 +9125,10 @@ template <class T> void MSTransformManager::averageRegrid(Int inputSpw,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template <class T> void MSTransformManager::smoothRegrid(Int inputSpw,
+template <class T> void MSTransformManager::smoothRegrid(int inputSpw,
 							 const Vector<T> &inputDataStripe,
 							 const Vector<bool> &inputFlagsStripe,
-							 const Vector<Float> &inputWeightsStripe,
+							 const Vector<float> &inputWeightsStripe,
 							 Vector<T> &outputDataStripe,
 							 Vector<bool> &outputFlagsStripe)
 {
@@ -9145,10 +9145,10 @@ template <class T> void MSTransformManager::smoothRegrid(Int inputSpw,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template <class T> void MSTransformManager::averageSmooth(Int inputSpw,
+template <class T> void MSTransformManager::averageSmooth(int inputSpw,
 							  const Vector<T> &inputDataStripe,
 							  const Vector<bool> &inputFlagsStripe,
-							  const Vector<Float> &inputWeightsStripe,
+							  const Vector<float> &inputWeightsStripe,
 							  Vector<T> &outputDataStripe,
 							  Vector<bool> &outputFlagsStripe)
 {
@@ -9165,10 +9165,10 @@ template <class T> void MSTransformManager::averageSmooth(Int inputSpw,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-  template <class T> void MSTransformManager::averageSmoothRegrid(Int inputSpw,
+  template <class T> void MSTransformManager::averageSmoothRegrid(int inputSpw,
 								  const Vector<T> &inputDataStripe,
 								  const Vector<bool> &inputFlagsStripe,
-								  const Vector<Float> &inputWeightsStripe,
+								  const Vector<float> &inputWeightsStripe,
 								  Vector<T> &outputDataStripe,
 								  Vector<bool> &outputFlagsStripe)
 {
@@ -9187,24 +9187,24 @@ template <class T> void MSTransformManager::averageSmooth(Int inputSpw,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::smoothFourierFloat(Int,
-					    const Vector<Float> &inputDataStripe,
+void MSTransformManager::smoothFourierFloat(int,
+					    const Vector<float> &inputDataStripe,
 					    const Vector<bool> &inputFlagStripe,
-					    const Vector<Float> &,
-					    Vector<Float> &outputDataStripe,
+					    const Vector<float> &,
+					    Vector<float> &outputDataStripe,
 					    Vector<bool> &outputFlagStripe)
 {
     // replace flagged channel data with zero
     auto mutableInputDataStripe = inputDataStripe;
-    Int const numChan = mutableInputDataStripe.nelements();
-    for (Int ichan = 0; ichan < numChan; ++ichan) {
+    int const numChan = mutableInputDataStripe.nelements();
+    for (int ichan = 0; ichan < numChan; ++ichan) {
         if (inputFlagStripe[ichan]) {
             mutableInputDataStripe[ichan] = 0.0f;
         }
     }
 
     // execute convolution
-    Convolver<Float> *convolver = getConvolver(numChan);
+    Convolver<float> *convolver = getConvolver(numChan);
     convolver->linearConv(outputDataStripe, mutableInputDataStripe);
 
     // copy input flags
@@ -9214,14 +9214,14 @@ void MSTransformManager::smoothFourierFloat(Int,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::smoothFourierComplex(Int n,
+void MSTransformManager::smoothFourierComplex(int n,
 					      const Vector<Complex> &inputDataStripe,
 					      const Vector<bool> &inputFlagStripe,
-					      const Vector<Float> &inputWeightStripe,
+					      const Vector<float> &inputWeightStripe,
 					      Vector<Complex> &outputDataStripe, Vector<bool> &outputFlagStripe)
 {
-    Vector<Float> inputDataStripeFloat = real(inputDataStripe);
-    Vector<Float> outputDataStripeFloat(inputDataStripeFloat.nelements());
+    Vector<float> inputDataStripeFloat = real(inputDataStripe);
+    Vector<float> outputDataStripeFloat(inputDataStripeFloat.nelements());
     smoothFourierFloat(n, inputDataStripeFloat, inputFlagStripe,
             inputWeightStripe, outputDataStripeFloat, outputFlagStripe);
     convertArray(outputDataStripe, outputDataStripeFloat);
@@ -9230,7 +9230,7 @@ void MSTransformManager::smoothFourierComplex(Int n,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Convolver<Float> *MSTransformManager::getConvolver(Int const numChan) {
+Convolver<float> *MSTransformManager::getConvolver(int const numChan) {
     if (convolverPool_.find(numChan) == convolverPool_.end()) {
         throw AipsError("Failed to get convolver. Smoothing is not properly configured.");
     }

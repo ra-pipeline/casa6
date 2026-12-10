@@ -43,8 +43,8 @@ public:
   typedef CalibratingVi2FactoryI* (*CalViFac_byRec_Generator)(casacore::MeasurementSet*,
 							      const casacore::Record&,
 							      const IteratingParameters&);
-  static casacore::Bool setGenerator(CalViFacGenerator);
-  static casacore::Bool set_byRec_Generator(CalViFac_byRec_Generator);
+  static bool setGenerator(CalViFacGenerator);
+  static bool set_byRec_Generator(CalViFac_byRec_Generator);
 
   CalibratingVi2FactoryI() {}
   virtual ~CalibratingVi2FactoryI() {}

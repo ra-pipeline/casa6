@@ -69,14 +69,14 @@ public:
   RFAUVBinner  ( RFChunkStats &ch,const casacore::RecordInterface &parm ); 
   virtual ~RFAUVBinner () {};
   
-  virtual casacore::uInt estimateMemoryUse ();
-  virtual casacore::Bool newChunk (casacore::Int &maxmem);
+  virtual unsigned int estimateMemoryUse ();
+  virtual bool newChunk (int &maxmem);
   virtual void endChunk ();
   virtual void startData (bool verbose);
   virtual void startDry (bool verbose);
-  virtual IterMode iterTime (casacore::uInt it);
-  virtual IterMode iterRow  (casacore::uInt ir);
-  virtual IterMode iterDry  (casacore::uInt it);
+  virtual IterMode iterTime (unsigned int it);
+  virtual IterMode iterRow  (unsigned int ir);
+  virtual IterMode iterDry  (unsigned int it);
   virtual IterMode endData  ();
   virtual IterMode endDry  ();
 
@@ -84,28 +84,28 @@ public:
   static const casacore::RecordInterface & getDefaults ();
   
 protected:
-  casacore::IPosition computeBin( casacore::Float uv,casacore::Float y,casacore::uInt ich );
+  casacore::IPosition computeBin( float uv,float y,unsigned int ich );
 
-  casacore::Double  threshold;
-  casacore::uInt    min_population;
-  casacore::uInt    nbin_y,nbin_uv;
-  casacore::Bool    binned;
+  double  threshold;
+  unsigned int    min_population;
+  unsigned int    nbin_y,nbin_uv;
+  bool    binned;
   
 // current UVW column
-  casacore::Vector< casacore::RigidVector<casacore::Double,3> > *puvw;
+  casacore::Vector< casacore::RigidVector<double,3> > *puvw;
 
 // lattice of yvalues [NCH,NIFR,NTIME]
   RFFloatLattice yvalue;
 // matrix of UV distances [NIFR,NTIME]
-  casacore::Matrix<casacore::Float> uvdist;
+  casacore::Matrix<float> uvdist;
 
 // ranges and bin sizes
-  casacore::Vector<casacore::Float> ymin,ymax,ybinsize,
+  casacore::Vector<float> ymin,ymax,ybinsize,
 // for UV, we have individual ranges/bins per each channel
                uvmin,uvmax,uvbinsize;
 // bin counts
-  casacore::Cube<casacore::Int> bincounts;
-  casacore::Vector<casacore::Int> totcounts;
+  casacore::Cube<int> bincounts;
+  casacore::Vector<int> totcounts;
 };
 
 

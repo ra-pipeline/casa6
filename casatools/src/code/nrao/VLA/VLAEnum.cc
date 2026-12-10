@@ -75,7 +75,7 @@ VLAEnum::CorrMode VLAEnum::corrMode(const String& modeString) {
   String canonicalCase(modeString);
   casacore::ToUpperCaseInPlace(canonicalCase);
   VLAEnum::CorrMode m;
-  for (uInt i = 0; i < NUMBER_MODES; i++) {
+  for (unsigned int i = 0; i < NUMBER_MODES; i++) {
     m = VLAEnum::CorrMode(i);
     if (casacore::EqualStringsAndNotEmpty(canonicalCase, VLAEnum::name(m))) {
 	    switch(m) {

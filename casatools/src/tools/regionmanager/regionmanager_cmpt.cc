@@ -84,10 +84,10 @@ regionmanager::box(const std::vector<double>& blc, const std::vector<double>& tr
     *_log << LogOrigin("regionmanager", __func__);
 
     try {
-    	Vector<Double> dblc(blc);
-    	Vector<Double> dtrc(trc);
-    	Vector<Double> dinc(inc);
-    	Bool useAllDefaults = false;
+    	Vector<double> dblc(blc);
+    	Vector<double> dtrc(trc);
+    	Vector<double> dinc(inc);
+    	bool useAllDefaults = false;
 
     	if( (dtrc.nelements()==1 && dtrc[0]<0)
                  && (dblc.nelements()==1 && dblc[0]<1) ) {
@@ -536,7 +536,7 @@ regionmanager::intersection(const ::casac::variant& regions, const std::string& 
 	    if(reg0.get() && reg1.get()) {
 	        intersectReg = std::unique_ptr<ImageRegion>(_regMan->doIntersection(*reg0, *reg1));
 	    }
-	    for (uInt k=2; k < (lesRegions->nfields()); ++k){
+	    for (unsigned int k=2; k < (lesRegions->nfields()); ++k){
 		rec1.assign(lesRegions->asRecord(casacore::RecordFieldId(k)));
 
 		reg0 = std::unique_ptr<ImageRegion>(ImageRegion::fromRecord(rec1, ""));
@@ -687,22 +687,22 @@ vector<long> regionmanager::selectedchannels(
 		ThrowIf(
 			! csys.hasSpectralAxis(), "Associated coordinate system has no spectral axis"
 		);
-		uInt nChannels = shape[csys.spectralAxisNumber()];
-		uInt nSelectedChannels;
-        vector<uInt> ranges = _regMan->setSpectralRanges(
+		unsigned int nChannels = shape[csys.spectralAxisNumber()];
+		unsigned int nSelectedChannels;
+        vector<unsigned int> ranges = _regMan->setSpectralRanges(
 			specification, nSelectedChannels,
 			IPosition(vector<int>(shape.begin(),shape.end()))
 		);
 		vector<long> chans(0);
-		vector<uInt>::const_iterator end = ranges.end();
-		vector<uInt>::const_iterator iter = ranges.begin();
+		vector<unsigned int>::const_iterator end = ranges.end();
+		vector<unsigned int>::const_iterator iter = ranges.begin();
 
 		while (iter!=end && *iter < nChannels) {
-			uInt rBegin = *iter;
+			unsigned int rBegin = *iter;
 			iter++;
-			uInt rEnd = *iter;
+			unsigned int rEnd = *iter;
 			iter++;
-			for (uInt i=rBegin; i<=rEnd; i++) {
+			for (unsigned int i=rBegin; i<=rEnd; i++) {
 				if (i >= nChannels) {
 					break;
 				}
@@ -726,16 +726,16 @@ casacore::ImageRegion* regionmanager::dounion(const std::unique_ptr<casacore::Re
     );
 
     PtrBlock<const ImageRegion*> unionRegions;
-    uInt nreg = regions->nfields();
+    unsigned int nreg = regions->nfields();
     unionRegions.resize(nreg);
-    for (uInt i = 0; i < nreg; i++) {
+    for (unsigned int i = 0; i < nreg; i++) {
         TableRecord trec;
         trec.assign(regions->asRecord(casacore::RecordFieldId(i)));
         unionRegions[i] = ImageRegion::fromRecord(trec, "");
     }
     WCUnion leUnion(unionRegions);
     std::unique_ptr<ImageRegion> retval(new ImageRegion(leUnion));
-    for (uInt i = 0; i < nreg; i++) {
+    for (unsigned int i = 0; i < nreg; i++) {
     	delete unionRegions[i];
     }
 
@@ -772,7 +772,7 @@ regionmanager::wbox(const ::casac::variant& blc, const ::casac::variant& trc, co
 	    ThrowCc("trc has to be a string or vector of strings");
 	}
  
-	Vector<Int>pixaxes(pixelaxes);
+	Vector<int>pixaxes(pixelaxes);
 	std::unique_ptr<casacore::Record> csysRec(toRecord(csys));
 	if((csysRec->nfields()) != 0){ 
 	    std::unique_ptr<casacore::Record> csysRec(toRecord(csys));
@@ -829,7 +829,7 @@ regionmanager::wpolygon(const ::casac::variant& x, const ::casac::variant& y,
 
 	std::unique_ptr<ImageRegion> leRegion;
 
-	Vector<Int>pixaxes(pixelaxes);
+	Vector<int>pixaxes(pixelaxes);
 	std::unique_ptr<casacore::Record> csysRec(toRecord(csys));
 	if((csysRec->nfields()) != 0){ 
 	    std::unique_ptr<casacore::Record> csysRec(toRecord(csys));
@@ -920,7 +920,7 @@ record* regionmanager::frombcs(
     		_regMan->setcoordsys(*coordsys);
     	}
     	String diagnostics;
-    	uInt nSelectedChannels;
+    	unsigned int nSelectedChannels;
     	IPosition imShape(vector<int>(shape.begin(),shape.end()));
     	String myStokes(stokes);
     	String myChans(chans);

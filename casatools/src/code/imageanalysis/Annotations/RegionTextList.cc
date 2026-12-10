@@ -47,7 +47,7 @@ RegionTextList::RegionTextList(
     const String& filename, const CoordinateSystem& csys,
     const IPosition shape,
     const String& prependRegion, const String& globalOverrideChans, const String& globalOverrrideStokes,
-    const Int requireAtLeastThisVersion, Bool verbose, Bool requireImageRegion
+    const int requireAtLeastThisVersion, bool verbose, bool requireImageRegion
 ) : _csys(csys), _shape(shape), _canGetRegion(true) {
     RegionTextParser parser(
         filename, csys, shape, requireAtLeastThisVersion,
@@ -65,7 +65,7 @@ RegionTextList::RegionTextList(
     const CoordinateSystem& csys, const String& text,
     const IPosition shape, const String& prependRegion,
     const String& globalOverrideChans, const String& globalOverrrideStokes,
-    Bool verbose, Bool requireImageRegion
+    bool verbose, bool requireImageRegion
 ) : _csys(csys), _shape(shape), _canGetRegion(true) {
     RegionTextParser parser(
         csys, shape, text, prependRegion, globalOverrideChans,
@@ -90,13 +90,13 @@ void RegionTextList::addLine(const AsciiAnnotationFileLine& line) {
             if (! region->isAnnotationOnly()) {
                 auto wcregion = region->getRegion2();
                 if (region->isDifference() && _regions.size() == 0) {
-                    Vector<Double> blc, trc;
+                    Vector<double> blc, trc;
                     _csys.toWorld(blc, IPosition(_csys.nPixelAxes(), 0));
                     _csys.toWorld(trc, _shape);
                     Vector<Quantity> qblc(blc.size()), qtrc(trc.size());
                     const auto wUnits = _csys.worldAxisUnits();
-                    Vector<Int> absRel(blc.size(), RegionType::Abs);
-                    for (uInt i=0; i<qblc.size(); i++) {
+                    Vector<int> absRel(blc.size(), RegionType::Abs);
+                    for (unsigned int i=0; i<qblc.size(); i++) {
                         qblc[i] = Quantity(blc[i], wUnits[i]);
                         qtrc[i] = Quantity(blc[i], wUnits[i]);
                     }
@@ -142,13 +142,13 @@ std::shared_ptr<const WCRegion> RegionTextList::getRegion() const {
     if (! foundDifference) {
         // no complementary regions, just union the whole lot
         unionRegions.resize(_regions.size());
-        for (uInt i=0; i<_regions.size(); ++i) {
+        for (unsigned int i=0; i<_regions.size(); ++i) {
             unionRegions[i] = _regions[i].get();
         }
         _composite.reset(new WCUnion(false, unionRegions));
         return _composite;
     }
-    uInt count = 0;
+    unsigned int count = 0;
     for (const auto isUnion: _union) {
         if (isUnion) {
             auto newSize = unionRegions.size() + 1;
@@ -176,12 +176,12 @@ std::shared_ptr<const WCRegion> RegionTextList::getRegion() const {
     return _composite;
 }
 
-uInt RegionTextList::nLines() const {
+unsigned int RegionTextList::nLines() const {
     return _lines.size();
 }
 
 AsciiAnnotationFileLine RegionTextList::lineAt(
-    const uInt i
+    const unsigned int i
 ) const {
     ThrowIf(i >= _lines.size(), "Index out of range");
     return _lines[i];

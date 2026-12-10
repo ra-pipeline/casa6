@@ -87,16 +87,16 @@ public:
     template <class T> static SPIIT createImage(
         const casacore::String& outfile,
         const casacore::CoordinateSystem& cSys, const casacore::IPosition& shape,
-        casacore::Bool log, casacore::Bool overwrite,
+        bool log, bool overwrite,
         const std::vector<std::pair<casacore::LogOrigin, casacore::String> > *const &msgs
     );
 
     // create a ComponentListImage
     static std::shared_ptr<ComponentListImage> createComponentListImage(
         const casacore::String& outfile, const casacore::Record& cl,
-        const casacore::Vector<casacore::Int>& shape,
-        const casacore::Record& csys, casacore::Bool overwrite,
-        casacore::Bool log, casacore::Bool cache
+        const casacore::Vector<int>& shape,
+        const casacore::Record& csys, bool overwrite,
+        bool log, bool cache
     );
 
     static casacore::String className() {
@@ -111,9 +111,9 @@ public:
 
     static SPIIF floatImageFromShape(
     	const casacore::String& outfile,
-    	const casacore::Vector<casacore::Int>& shape,
-    	const casacore::Record& csys, casacore::Bool linear=true,
-    	casacore::Bool overwrite=false, casacore::Bool verbose=true,
+    	const casacore::Vector<int>& shape,
+    	const casacore::Record& csys, bool linear=true,
+    	bool overwrite=false, bool verbose=true,
         const std::vector<
             std::pair<casacore::LogOrigin, casacore::String>
         > *const &msgs=nullptr
@@ -121,9 +121,9 @@ public:
 
     static SPIIC complexImageFromShape(
     	const casacore::String& outfile,
-    	const casacore::Vector<casacore::Int>& shape,
-    	const casacore::Record& csys, casacore::Bool linear=true,
-    	casacore::Bool overwrite=false, casacore::Bool verbose=true,
+    	const casacore::Vector<int>& shape,
+    	const casacore::Record& csys, bool linear=true,
+    	bool overwrite=false, bool verbose=true,
         const std::vector<
             std::pair<casacore::LogOrigin, casacore::String>
         > *const &msgs=nullptr
@@ -131,18 +131,18 @@ public:
 
     static SPIID doubleImageFromShape(
         const casacore::String& outfile,
-        const casacore::Vector<casacore::Int>& shape,
-        const casacore::Record& csys, casacore::Bool linear=true,
-        casacore::Bool overwrite=false, casacore::Bool verbose=true,
+        const casacore::Vector<int>& shape,
+        const casacore::Record& csys, bool linear=true,
+        bool overwrite=false, bool verbose=true,
         const std::vector<
             std::pair<casacore::LogOrigin, casacore::String>
         > *const &msgs=nullptr
     );
 
     static SPIIDC complexDoubleImageFromShape(
-        const casacore::String& outfile, const casacore::Vector<casacore::Int>& shape,
-        const casacore::Record& csys, casacore::Bool linear=true,
-        casacore::Bool overwrite=false, casacore::Bool verbose=true,
+        const casacore::String& outfile, const casacore::Vector<int>& shape,
+        const casacore::Record& csys, bool linear=true,
+        bool overwrite=false, bool verbose=true,
         const std::vector<
             std::pair<casacore::LogOrigin, casacore::String>
         > *const &msgs=nullptr
@@ -153,14 +153,14 @@ public:
     static ITUPLE fromImage(
         const casacore::String& outfile, const casacore::String& infile,
         const casacore::Record& region, const casacore::String& mask,
-        casacore::Bool dropdeg=false,
-        casacore::Bool overwrite=false
+        bool dropdeg=false,
+        bool overwrite=false
     );
 
     template <class T> static SPIIT imageFromArray(
     	const casacore::String& outfile, const casacore::Array<T>& pixels,
-    	const casacore::Record& csys, casacore::Bool linear=false,
-    	casacore::Bool overwrite=false, casacore::Bool verbose=true,
+    	const casacore::Record& csys, bool linear=false,
+    	bool overwrite=false, bool verbose=true,
     	const std::vector<
     	    std::pair<casacore::LogOrigin, casacore::String>
         > *const &msgs=nullptr
@@ -175,9 +175,9 @@ public:
 */
     template <class T> static SPIIT fromShape(
         const casacore::String& outfile,
-        const casacore::Vector<casacore::Int>& shape,
-        const casacore::Record& csys, casacore::Bool linear=false,
-        casacore::Bool overwrite=false, casacore::Bool verbose=false,
+        const casacore::Vector<int>& shape,
+        const casacore::Record& csys, bool linear=false,
+        bool overwrite=false, bool verbose=false,
         const std::vector<
             std::pair<casacore::LogOrigin, casacore::String>
         > *const &msgs=nullptr
@@ -206,56 +206,56 @@ public:
     template<class T>
     static std::shared_ptr<casacore::ImageInterface<std::complex<T>>> makeComplex(
     	SPCIIT realPart, SPCIIT imagPart, const casacore::String& outfile,
-		const casacore::Record& region, casacore::Bool overwrite = false
+		const casacore::Record& region, bool overwrite = false
     );
 
     // exactly one of the pointers will not be null, indicating the
     // pixel data type. Cache is only used if the image is a CompoenentListImage
     static ITUPLE fromFile(
-        const casacore::String& filename, casacore::Bool cache=casacore::True
+        const casacore::String& filename, bool cache=true
     );
 
     // for specific types
     static SPIIF fromFile(
-        const casacore::String& filename, casacore::Float, casacore::Bool cache=casacore::True
+        const casacore::String& filename, float, bool cache=true
     );
 
     static SPIID fromFile(
-        const casacore::String& filename, casacore::Double, casacore::Bool cache=casacore::True
+        const casacore::String& filename, double, bool cache=true
     );
 
     static SPIIC fromFile(
-        const casacore::String& filename, casacore::Complex, casacore::Bool cache=casacore::True
+        const casacore::String& filename, casacore::Complex, bool cache=true
     );
 
     static SPIIDC fromFile(
-        const casacore::String& filename, casacore::DComplex, casacore::Bool cache=casacore::True
+        const casacore::String& filename, casacore::DComplex, bool cache=true
     ); 
 
     static SPIIF fromFITS(
         const casacore::String& outfile, const casacore::String& fitsfile,
-        const casacore::Int whichrep, const casacore::Int whichhdu,
-        const casacore::Bool zeroBlanks, const casacore::Bool overwrite
+        const int whichrep, const int whichhdu,
+        const bool zeroBlanks, const bool overwrite
     );
 
     static std::pair<SPIIF, SPIIC> fromRecord(
         const casacore::RecordInterface& rec, const casacore::String& imagename=""
     );
 
-    template <class T> static void remove(SPIIT& image, casacore::Bool verbose);
+    template <class T> static void remove(SPIIT& image, bool verbose);
 
     // if successful, image will be reset to point to new image upon return
     static void rename(
-    	SPIIF& image, const casacore::String& name, const casacore::Bool overwrite
+    	SPIIF& image, const casacore::String& name, const bool overwrite
     );
 
     static void rename(
-    	SPIIC& image, const casacore::String& name, const casacore::Bool overwrite
+    	SPIIC& image, const casacore::String& name, const bool overwrite
     );
 
     // open a canonical image
     static SPIIF testImage(
-        const casacore::String& outfile, const casacore::Bool overwrite,
+        const casacore::String& outfile, const bool overwrite,
         const casacore::String& imagetype="2d"
     );
 /*
@@ -268,13 +268,13 @@ public:
     );
 */
     static void toFITS(
-    	SPCIIF image, const casacore::String& outfile, casacore::Bool velocity,
-		casacore::Bool optical, casacore::Int bitpix, casacore::Double minpix, casacore::Double maxpix,
+    	SPCIIF image, const casacore::String& outfile, bool velocity,
+		bool optical, int bitpix, double minpix, double maxpix,
 		const casacore::Record& region, const casacore::String& mask,
-		casacore::Bool overwrite=false, casacore::Bool dropdeg=false, casacore::Bool deglast=false,
-		casacore::Bool dropstokes=false, casacore::Bool stokeslast=false,
-		casacore::Bool wavelength=false, casacore::Bool airWavelength=false,
-		const casacore::String& origin="", casacore::Bool stretch=false, casacore::Bool history=true
+		bool overwrite=false, bool dropdeg=false, bool deglast=false,
+		bool dropstokes=false, bool stokeslast=false,
+		bool wavelength=false, bool airWavelength=false,
+		const casacore::String& origin="", bool stretch=false, bool history=true
     );
 
 private:
@@ -295,7 +295,7 @@ private:
         const casacore::IPosition& shape
     );
 
-    static void _checkOutfile(const casacore::String& outfile, casacore::Bool overwrite);
+    static void _checkOutfile(const casacore::String& outfile, bool overwrite);
 
     static ITUPLE _fromLatticeBase(
         std::unique_ptr<casacore::LatticeBase>& latt
@@ -314,7 +314,7 @@ private:
     // upone return
     template <class T> static ITUPLE _rename(
     	SPIIT& image, const casacore::String& name,
-    	const casacore::Bool overwrite
+    	const bool overwrite
     );
 
 };

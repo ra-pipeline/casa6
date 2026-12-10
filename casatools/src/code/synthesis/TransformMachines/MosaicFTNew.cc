@@ -100,8 +100,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 // Finalize the FFT to the Sky. Here we actually do the FFT and
 // return the resulting image
-ImageInterface<Complex>& MosaicFTNew::getImage(Matrix<Float>& weights,
-					    Bool normalize) 
+ImageInterface<Complex>& MosaicFTNew::getImage(Matrix<float>& weights,
+					    bool normalize) 
 {
   //AlwaysAssert(lattice, AipsError);
   AlwaysAssert(image, AipsError);
@@ -153,13 +153,13 @@ ImageInterface<Complex>& MosaicFTNew::getImage(Matrix<Float>& weights,
     }
     
     {
-      Int inx = lattice->shape()(0);
-      Int iny = lattice->shape()(1);
+      int inx = lattice->shape()(0);
+      int iny = lattice->shape()(1);
       Vector<Complex> correction(inx);
       correction=Complex(1.0, 0.0);
-      Vector<Float> sincConvX(nx);
-      for (Int ix=0;ix<nx;ix++) {
-	Float x=M_PI*Float(ix-nx/2)/(Float(nx)*Float(convSampling));
+      Vector<float> sincConvX(nx);
+      for (int ix=0;ix<nx;ix++) {
+	float x=M_PI*float(ix-nx/2)/(float(nx)*float(convSampling));
 	if(ix==nx/2) {
 	  sincConvX(ix)=1.0;
 	}
@@ -167,9 +167,9 @@ ImageInterface<Complex>& MosaicFTNew::getImage(Matrix<Float>& weights,
 	  sincConvX(ix)=sin(x)/x;
 	}
       }
-      Vector<Float> sincConvY(ny);
-      for (Int ix=0;ix<ny;ix++) {
-	Float x=M_PI*Float(ix-ny/2)/(Float(ny)*Float(convSampling));
+      Vector<float> sincConvY(ny);
+      for (int ix=0;ix<ny;ix++) {
+	float x=M_PI*float(ix-ny/2)/(float(ny)*float(convSampling));
 	if(ix==ny/2) {
 	  sincConvY(ix)=1.0;
 	}
@@ -185,24 +185,24 @@ ImageInterface<Complex>& MosaicFTNew::getImage(Matrix<Float>& weights,
       LatticeIterator<Complex> lix(*lattice, lsx);
       for(lix.reset();!lix.atEnd();lix++) 
 	{
-	Int pol=lix.position()(2);
-	Int chan=lix.position()(3);
-	Int iy=lix.position()(1);
-	for (Int ix=0;ix<nx;ix++) {
+	int pol=lix.position()(2);
+	int chan=lix.position()(3);
+	int iy=lix.position()(1);
+	for (int ix=0;ix<nx;ix++) {
 	    correction(ix)=1.0/(sincConvX(ix)*sincConvY(iy));
 	}
 	if(normalize) 
 	  {
 	    if(weights(pol, chan)!=0.0) 
 	      {
-		Complex rnorm(Float(inx)*Float(iny)/weights(pol,chan));
+		Complex rnorm(float(inx)*float(iny)/weights(pol,chan));
 		lix.rwVectorCursor()*=rnorm*correction;
 	      }
 	    else {
 	      lix.woCursor()=0.0;
 	    }
 	}	  else {
-	  Complex rnorm(Float(inx)*Float(iny));
+	  Complex rnorm(float(inx)*float(iny));
 	  lix.rwVectorCursor()*=rnorm*correction;
 	}
       }
@@ -230,8 +230,8 @@ ImageInterface<Complex>& MosaicFTNew::getImage(Matrix<Float>& weights,
 }
 
 // Get weight image
-void MosaicFTNew::getWeightImage(ImageInterface<Float>& weightImage,
-			      Matrix<Float>& weights) 
+void MosaicFTNew::getWeightImage(ImageInterface<float>& weightImage,
+			      Matrix<float>& weights) 
 {
   
   logIO() << LogOrigin("MosaicFTNew", "getWeightImage") << LogIO::NORMAL;
@@ -239,10 +239,10 @@ void MosaicFTNew::getWeightImage(ImageInterface<Float>& weightImage,
   weights.resize(sumWeight.shape());
   convertArray(weights,sumWeight);
 
-  Float inx = skyCoverage_p->shape()(0);
-  Float iny = skyCoverage_p->shape()(1);
+  float inx = skyCoverage_p->shape()(0);
+  float iny = skyCoverage_p->shape()(1);
 
-  weightImage.copyData( (LatticeExpr<Float>) ( (*skyCoverage_p)*inx*iny ) );
+  weightImage.copyData( (LatticeExpr<float>) ( (*skyCoverage_p)*inx*iny ) );
 
   skyCoverage_p->tempClose();
 

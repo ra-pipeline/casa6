@@ -99,10 +99,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					       const IPosition &imshape,
 					       const String &objectname,
 					       const Record &miscinfo,
-					       const Int /*nfacets*/,
-					       const Bool /*overwrite*/,
-					       uInt ntaylorterms,
-					       Bool useweightimage)
+					       const int /*nfacets*/,
+					       const bool /*overwrite*/,
+					       unsigned int ntaylorterms,
+					       bool useweightimage)
   {
     LogIO os( LogOrigin("SIImageStoreMultiTerm","Open new Images",WHERE) );
 
@@ -147,14 +147,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   // Used from SynthesisNormalizer::makeImageStore()
-  SIImageStoreMultiTerm::SIImageStoreMultiTerm(const String &imagename, uInt ntaylorterms,
-                                               const Bool ignorefacets, const Bool ignoresumwt)
+  SIImageStoreMultiTerm::SIImageStoreMultiTerm(const String &imagename, unsigned int ntaylorterms,
+                                               const bool ignorefacets, const bool ignoresumwt)
   {
     LogIO os( LogOrigin("SIImageStoreMultiTerm","Open existing Images",WHERE) );
 
     itsNTerms = ntaylorterms;
 
-    auto fltPtrReset = [](Block<shared_ptr<ImageInterface<Float> > >&a) {for(uInt i=0; i < a.nelements(); ++i) a[i].reset();  };
+    auto fltPtrReset = [](Block<shared_ptr<ImageInterface<float> > >&a) {for(unsigned int i=0; i < a.nelements(); ++i) a[i].reset();  };
     itsPsfs.resize(2 * itsNTerms - 1); fltPtrReset(itsPsfs);
     itsModels.resize(itsNTerms); fltPtrReset(itsModels);
     itsResiduals.resize(itsNTerms); fltPtrReset(itsResiduals);
@@ -169,7 +169,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     
     itsMiscInfo=Record();
-    auto cmplxPtrReset = [](Block<shared_ptr<ImageInterface<Complex> > >&a) {for(uInt i=0; i < a.nelements(); ++i) a[i].reset();  };
+    auto cmplxPtrReset = [](Block<shared_ptr<ImageInterface<Complex> > >&a) {for(unsigned int i=0; i < a.nelements(); ++i) a[i].reset();  };
     itsForwardGrids.resize(itsNTerms); cmplxPtrReset(itsForwardGrids);
     itsBackwardGrids.resize(2 * itsNTerms - 1); cmplxPtrReset(itsBackwardGrids);
 
@@ -182,10 +182,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsNPolChunks = 1;
     itsPolId = 0;
 
-    Bool exists=true;
-    Bool sumwtexists=true;
-    Bool modelexists=true;
-    for(uInt tix=0;tix<2*itsNTerms-1;tix++) 
+    bool exists=true;
+    bool sumwtexists=true;
+    bool modelexists=true;
+    for(unsigned int tix=0;tix<2*itsNTerms-1;tix++) 
       {
 	if( tix<itsNTerms ) {
 	    exists &= ( doesImageExist( itsImageName+".residual.tt"+casacore::String(casacore::ValueToString(tix)) ) ||
@@ -203,7 +203,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //  All this is just for the shape and coordinate system.
     if( exists || modelexists || doesImageExist(itsImageName+String(".gridwt")) )
       {
-	std::shared_ptr<ImageInterface<Float> > imptr;
+	std::shared_ptr<ImageInterface<float> > imptr;
 	if( doesImageExist(itsImageName+String(".psf.tt0")) )
 	  {
 	    buildImage( imptr, (itsImageName+String(".psf.tt0")) );
@@ -247,7 +247,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
     if( sumwtexists )
       {
-	std::shared_ptr<ImageInterface<Float> > imptr;
+	std::shared_ptr<ImageInterface<float> > imptr;
 	//	imptr.reset( new PagedImage<Float> (itsImageName+String(".sumwt.tt0")) );
 	buildImage( imptr, (itsImageName+String(".sumwt.tt0")) );
 	itsNFacets = imptr->shape()[0];
@@ -271,7 +271,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	else
 	  {
 	    os << "SumWt.ttx do not exist. Proceeding only with PSFs" << LogIO::POST;
-	    std::shared_ptr<ImageInterface<Float> > imptr;
+	    std::shared_ptr<ImageInterface<float> > imptr;
 	    //	imptr.reset( new PagedImage<Float> (itsImageName+String(".sumwt.tt0")) );
 	    if( doesImageExist(itsImageName+String(".residual.tt0")) )
 	      {buildImage( imptr, (itsImageName+String(".residual.tt0")) );}
@@ -280,7 +280,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    
 	    itsNFacets = 1;
 	    itsFacetId = 0;
-	    itsUseWeight = False;
+	    itsUseWeight = false;
 	    itsCoordSys = imptr->coordinates();
 	    itsMiscInfo=imptr->miscInfo();
 	  }
@@ -347,28 +347,28 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // used from getSubImageStore(), for example when creating the facets list
   // this would be safer if it was refactored as a copy constructor of the generic stuff +
   // initialization of the facet related parameters
-  SIImageStoreMultiTerm::SIImageStoreMultiTerm(const Block<std::shared_ptr<ImageInterface<Float> > > &modelims,
-					       const Block<std::shared_ptr<ImageInterface<Float> > > &residims,
-					       const Block<std::shared_ptr<ImageInterface<Float> > > &psfims,
-					       const Block<std::shared_ptr<ImageInterface<Float> > > &weightims,
-					       const Block<std::shared_ptr<ImageInterface<Float> > > &restoredims,
-					       const Block<std::shared_ptr<ImageInterface<Float> > > &sumwtims,
-					       const Block<std::shared_ptr<ImageInterface<Float> > > &pbims,
-					       const Block<std::shared_ptr<ImageInterface<Float> > > &restoredpbcorims,
-					       const std::shared_ptr<ImageInterface<Float> > &newmask,
-					       const std::shared_ptr<ImageInterface<Float> > &newalpha,
-					       const std::shared_ptr<ImageInterface<Float> > &newbeta,
-					       const std::shared_ptr<ImageInterface<Float> > &newalphaerror,
-					       const std::shared_ptr<ImageInterface<Float> > &newalphapbcor,
-					       const std::shared_ptr<ImageInterface<Float> > &newbetapbcor,
+  SIImageStoreMultiTerm::SIImageStoreMultiTerm(const Block<std::shared_ptr<ImageInterface<float> > > &modelims,
+					       const Block<std::shared_ptr<ImageInterface<float> > > &residims,
+					       const Block<std::shared_ptr<ImageInterface<float> > > &psfims,
+					       const Block<std::shared_ptr<ImageInterface<float> > > &weightims,
+					       const Block<std::shared_ptr<ImageInterface<float> > > &restoredims,
+					       const Block<std::shared_ptr<ImageInterface<float> > > &sumwtims,
+					       const Block<std::shared_ptr<ImageInterface<float> > > &pbims,
+					       const Block<std::shared_ptr<ImageInterface<float> > > &restoredpbcorims,
+					       const std::shared_ptr<ImageInterface<float> > &newmask,
+					       const std::shared_ptr<ImageInterface<float> > &newalpha,
+					       const std::shared_ptr<ImageInterface<float> > &newbeta,
+					       const std::shared_ptr<ImageInterface<float> > &newalphaerror,
+					       const std::shared_ptr<ImageInterface<float> > &newalphapbcor,
+					       const std::shared_ptr<ImageInterface<float> > &newbetapbcor,
 					       const CoordinateSystem& csys,
 					       const IPosition &imshape,
 					       const String &imagename,
 					       const String &objectname,
 					       const Record &miscinfo,
-					       const Int facet, const Int nfacets,
-					       const Int chan, const Int nchanchunks,
-					       const Int pol, const Int npolchunks)
+					       const int facet, const int nfacets,
+					       const int chan, const int nchanchunks,
+					       const int pol, const int npolchunks)
   {
     itsPsfs=psfims;
     itsModels=modelims;
@@ -420,13 +420,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // Set these to null, to be set later upon first access.
     // Setting to null will hopefully set all elements of each array, to NULL.
-    itsPsfs=std::shared_ptr<ImageInterface<Float> >();  
-    itsModels=std::shared_ptr<ImageInterface<Float> >();
-    itsResiduals=std::shared_ptr<ImageInterface<Float> >();
-    itsWeights=std::shared_ptr<ImageInterface<Float> >();
-    itsImages=std::shared_ptr<ImageInterface<Float> >();
-    itsSumWts=std::shared_ptr<ImageInterface<Float> >();
-    itsPBs=std::shared_ptr<ImageInterface<Float> >();
+    itsPsfs=std::shared_ptr<ImageInterface<float> >();  
+    itsModels=std::shared_ptr<ImageInterface<float> >();
+    itsResiduals=std::shared_ptr<ImageInterface<float> >();
+    itsWeights=std::shared_ptr<ImageInterface<float> >();
+    itsImages=std::shared_ptr<ImageInterface<float> >();
+    itsSumWts=std::shared_ptr<ImageInterface<float> >();
+    itsPBs=std::shared_ptr<ImageInterface<float> >();
 
     itsMask.reset( );
 
@@ -440,7 +440,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  uInt SIImageStoreMultiTerm::getNTaylorTerms(Bool dopsf)
+  unsigned int SIImageStoreMultiTerm::getNTaylorTerms(bool dopsf)
   {
     return dopsf ? (2*itsNTerms-1) : itsNTerms;
    }
@@ -514,11 +514,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //////////////////////////////////////////////////////////////////////////////////////////////////////
   //////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  Bool SIImageStoreMultiTerm::releaseLocks() 
+  bool SIImageStoreMultiTerm::releaseLocks() 
   {
     LogIO os( LogOrigin("SIImageStoreMultiTerm","releaseLocks",WHERE) );
 
-    for(uInt tix=0; tix<2*itsNTerms-1; tix++)
+    for(unsigned int tix=0; tix<2*itsNTerms-1; tix++)
       {
 	if( itsPsfs[tix] ) releaseImage( itsPsfs[tix] );
 	if( itsWeights[tix] ) releaseImage( itsWeights[tix] );
@@ -543,11 +543,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return true; // do something more intelligent here.
   }
 
-  Bool SIImageStoreMultiTerm::releaseComplexGrids() 
+  bool SIImageStoreMultiTerm::releaseComplexGrids() 
   {
     LogIO os( LogOrigin("SIImageStoreMultiTerm","releaseComplexGrids",WHERE) );
 
-    for(uInt tix=0; tix<2*itsNTerms-1; tix++)
+    for(unsigned int tix=0; tix<2*itsNTerms-1; tix++)
       {
 	if( itsBackwardGrids[tix] ) releaseImage( itsBackwardGrids[tix] );
 	if( tix < itsNTerms )
@@ -555,15 +555,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    if( itsForwardGrids[tix] ) releaseImage( itsForwardGrids[tix] );
 	  }
       }
-    return True; // do something more intelligent here.
+    return true; // do something more intelligent here.
   }
 
 
-  Double SIImageStoreMultiTerm::getReferenceFrequency()
+  double SIImageStoreMultiTerm::getReferenceFrequency()
   {
-    Double theRefFreq;
+    double theRefFreq;
 
-    Vector<Double> refpix = (itsCoordSys.spectralCoordinate()).referencePixel();
+    Vector<double> refpix = (itsCoordSys.spectralCoordinate()).referencePixel();
     AlwaysAssert( refpix.nelements()>0, AipsError );
     (itsCoordSys.spectralCoordinate()).toWorld( theRefFreq, refpix[0] );
     //    cout << "Reading ref freq as : " << theRefFreq << endl;
@@ -575,7 +575,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   Vector<String> SIImageStoreMultiTerm::getModelImageName()
   {
     Vector<String> mods(itsNTerms);
-    for(uInt tix=0;tix<itsNTerms;tix++)
+    for(unsigned int tix=0;tix<itsNTerms;tix++)
       {mods[tix]=itsImageName + imageExts(MODEL)+".tt"+casacore::String(casacore::ValueToString(tix));}
     return mods;
   }
@@ -590,7 +590,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if( modelnames.nelements() > 0 && modelnames.nelements() <= itsNTerms )
       {
-	for(uInt tix=0;tix<modelnames.nelements();tix++)
+	for(unsigned int tix=0;tix<modelnames.nelements();tix++)
 	  {
 	    setModelImageOne( modelnames[tix], tix );
 	  }
@@ -639,25 +639,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //////////////////////////////////////////////////////////////////////////////////////////////////////
   //////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::psf(uInt term)
+  std::shared_ptr<ImageInterface<float> > SIImageStoreMultiTerm::psf(unsigned int term)
   {
     AlwaysAssert( itsPsfs.nelements() > term, AipsError );
     accessImage( itsPsfs[term], itsParentPsfs[term], imageExts(PSF)+".tt"+casacore::String(casacore::ValueToString(term)) );
     return itsPsfs[term];
   }
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::residual(uInt term)
+  std::shared_ptr<ImageInterface<float> > SIImageStoreMultiTerm::residual(unsigned int term)
   {
     accessImage( itsResiduals[term], itsParentResiduals[term], imageExts(RESIDUAL)+".tt"+casacore::String(casacore::ValueToString(term)) );
     //    Record mi = itsResiduals[term]->miscInfo(); ostringstream oss;mi.print(oss);cout<<"MiscInfo(res) " << term << " : " << oss.str() << endl;
 
     return itsResiduals[term];
   }
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::weight(uInt term)
+  std::shared_ptr<ImageInterface<float> > SIImageStoreMultiTerm::weight(unsigned int term)
   {
     accessImage( itsWeights[term], itsParentWeights[term], imageExts(WEIGHT)+".tt"+casacore::String(casacore::ValueToString(term)) );
     return itsWeights[term];
   }
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::sumwt(uInt term)
+  std::shared_ptr<ImageInterface<float> > SIImageStoreMultiTerm::sumwt(unsigned int term)
   {
     accessImage( itsSumWts[term], itsParentSumWts[term], imageExts(SUMWT)+".tt"+casacore::String(casacore::ValueToString(term)) );
 
@@ -668,7 +668,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     return itsSumWts[term];
   }
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::model(uInt term)
+  std::shared_ptr<ImageInterface<float> > SIImageStoreMultiTerm::model(unsigned int term)
   {
 
     accessImage( itsModels[term], itsParentModels[term], imageExts(MODEL)+".tt"+casacore::String(casacore::ValueToString(term)) );
@@ -678,7 +678,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsModels[term];
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::image(uInt term)
+  std::shared_ptr<ImageInterface<float> > SIImageStoreMultiTerm::image(unsigned int term)
   {
 
     accessImage( itsImages[term], itsParentImages[term], imageExts(IMAGE)+".tt"+casacore::String(casacore::ValueToString(term)) );
@@ -686,14 +686,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsImages[term];
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::pb(uInt term)
+  std::shared_ptr<ImageInterface<float> > SIImageStoreMultiTerm::pb(unsigned int term)
   {
 
     accessImage( itsPBs[term], itsParentPBs[term], imageExts(PB)+".tt"+casacore::String(casacore::ValueToString(term)) );
     return itsPBs[term];
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::imagepbcor(uInt term)
+  std::shared_ptr<ImageInterface<float> > SIImageStoreMultiTerm::imagepbcor(unsigned int term)
   {
 
     accessImage( itsImagePBcors[term], itsParentImagePBcors[term], imageExts(IMAGE)+".tt"+casacore::String(casacore::ValueToString(term))+ ".pbcor" );
@@ -701,10 +701,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsImagePBcors[term];
   }
 
-    std::shared_ptr<ImageInterface<Complex> > SIImageStoreMultiTerm::forwardGrid(uInt term){
+    std::shared_ptr<ImageInterface<Complex> > SIImageStoreMultiTerm::forwardGrid(unsigned int term){
     if( itsForwardGrids[term] )// && (itsForwardGrids[term]->shape() == itsImageShape))
       return itsForwardGrids[term];
-    Vector<Int> whichStokes(0);
+    Vector<int> whichStokes(0);
     IPosition cimageShape;
     cimageShape=itsImageShape;
     CoordinateSystem cimageCoord = StokesImageUtil::CStokesCoord( itsCoordSys,
@@ -714,12 +714,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsForwardGrids[term].reset(new TempImage<Complex>(TiledShape(cimageShape, tileShape()), cimageCoord, memoryBeforeLattice()));
     return itsForwardGrids[term];
   }
-  std::shared_ptr<ImageInterface<Complex> > SIImageStoreMultiTerm::backwardGrid(uInt term){
+  std::shared_ptr<ImageInterface<Complex> > SIImageStoreMultiTerm::backwardGrid(unsigned int term){
 
   	  if( itsBackwardGrids[term] && (itsBackwardGrids[term]->shape() == itsImageShape))
   		  return itsBackwardGrids[term];
 	  //	  cout << "MT : Making backward grid of shape : " << itsImageShape << endl;
-    Vector<Int> whichStokes(0);
+    Vector<int> whichStokes(0);
     IPosition cimageShape;
     cimageShape=itsImageShape;
     CoordinateSystem cimageCoord = StokesImageUtil::CStokesCoord( itsCoordSys,
@@ -730,7 +730,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsBackwardGrids[term];
     }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::alpha()
+  std::shared_ptr<ImageInterface<float> > SIImageStoreMultiTerm::alpha()
   {
     if( itsAlpha && itsAlpha->shape() == itsImageShape ) { return itsAlpha; }
     //    checkRef( itsAlpha , "alpha" );
@@ -739,7 +739,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsAlpha;
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::beta()
+  std::shared_ptr<ImageInterface<float> > SIImageStoreMultiTerm::beta()
   {
     if( itsBeta && itsBeta->shape() == itsImageShape ) { return itsBeta; }
     //    checkRef( itsBeta , "beta" );
@@ -748,7 +748,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsBeta;
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::alphaerror()
+  std::shared_ptr<ImageInterface<float> > SIImageStoreMultiTerm::alphaerror()
   {
     if( itsAlphaError && itsAlphaError->shape() == itsImageShape ) { return itsAlphaError; }
     //    checkRef( itsAlpha , "alpha" );
@@ -757,20 +757,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsAlphaError;
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::alphapbcor()
+  std::shared_ptr<ImageInterface<float> > SIImageStoreMultiTerm::alphapbcor()
   {
     if( itsAlphaPBcor && itsAlphaPBcor->shape() == itsImageShape ) { return itsAlphaPBcor; }
     //    checkRef( itsAlphaPBcor , "alpha" );
-    itsAlphaPBcor = openImage( itsImageName+String(".alpha.pbcor"), False );
+    itsAlphaPBcor = openImage( itsImageName+String(".alpha.pbcor"), false );
     //    itsAlphaPBcor->setUnits("Alpha");
     return itsAlphaPBcor;
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::betapbcor()
+  std::shared_ptr<ImageInterface<float> > SIImageStoreMultiTerm::betapbcor()
   {
     if( itsBetaPBcor && itsBetaPBcor->shape() == itsImageShape ) { return itsBetaPBcor; }
     //    checkRef( itsBetaPBcor , "beta" );
-    itsBetaPBcor = openImage( itsImageName+String(".beta.pbcor"), False );
+    itsBetaPBcor = openImage( itsImageName+String(".beta.pbcor"), false );
     //    itsBetaPBcor->setUnits("Beta");
     return itsBetaPBcor;
   }
@@ -778,7 +778,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
     // TODO : Move to an image-wrapper class ? Same function exists in SynthesisDeconvolver.
-  Bool SIImageStoreMultiTerm::doesImageExist(String imagename)
+  bool SIImageStoreMultiTerm::doesImageExist(String imagename)
   {
     LogIO os( LogOrigin("SIImageStoreMultiTerm","doesImageExist",WHERE) );
     Directory image( imagename );
@@ -786,9 +786,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  void SIImageStoreMultiTerm::resetImages( Bool resetpsf, Bool resetresidual, Bool resetweight )
+  void SIImageStoreMultiTerm::resetImages( bool resetpsf, bool resetresidual, bool resetweight )
   {
-    for(uInt tix=0;tix<2*itsNTerms-1;tix++)
+    for(unsigned int tix=0;tix<2*itsNTerms-1;tix++)
       {
 	if( resetpsf ) psf(tix)->set(0.0);
 
@@ -804,14 +804,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
   
   void SIImageStoreMultiTerm::addImages( std::shared_ptr<SIImageStore> imagestoadd,
-					 Bool addpsf, Bool addresidual, Bool addweight, Bool adddensity)
+					 bool addpsf, bool addresidual, bool addweight, bool adddensity)
   {
-    for(uInt tix=0;tix<2*itsNTerms-1;tix++)
+    for(unsigned int tix=0;tix<2*itsNTerms-1;tix++)
       {
 	
 	if(addpsf)
 	  {
-	    LatticeExpr<Float> adderPsf( *(psf(tix)) + *(imagestoadd->psf(tix)) ); 
+	    LatticeExpr<float> adderPsf( *(psf(tix)) + *(imagestoadd->psf(tix)) ); 
 	    psf(tix)->copyData(adderPsf);	
 	  }
 	if(addweight)
@@ -819,36 +819,36 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	    if(getUseWeightImage( *(imagestoadd->sumwt(tix)) ) ) // Access and add weight only if it is needed.
 	      {
-		LatticeExpr<Float> adderWeight( *(weight(tix)) + *(imagestoadd->weight(tix)) ); 
+		LatticeExpr<float> adderWeight( *(weight(tix)) + *(imagestoadd->weight(tix)) ); 
 		weight(tix)->copyData(adderWeight);
 	      }
 
-	    LatticeExpr<Float> adderSumWt( *(sumwt(tix)) + *(imagestoadd->sumwt(tix)) ); 
+	    LatticeExpr<float> adderSumWt( *(sumwt(tix)) + *(imagestoadd->sumwt(tix)) ); 
 	    sumwt(tix)->copyData(adderSumWt);
 	    setUseWeightImage( *sumwt(tix),  getUseWeightImage(*(imagestoadd->sumwt(tix)) ) );
 	  }
 
 	if(tix < itsNTerms && addresidual)
 	  {
-	    LatticeExpr<Float> adderRes( *(residual(tix)) + *(imagestoadd->residual(tix)) ); 
+	    LatticeExpr<float> adderRes( *(residual(tix)) + *(imagestoadd->residual(tix)) ); 
 	    residual(tix)->copyData(adderRes);
 	  }
 
 	if( tix==0 && adddensity )
 	  {
-	    LatticeExpr<Float> adderDensity( *(gridwt()) + *(imagestoadd->gridwt()) ); 
+	    LatticeExpr<float> adderDensity( *(gridwt()) + *(imagestoadd->gridwt()) ); 
 	    gridwt()->copyData(adderDensity);
 	  }
 
       }
   }
 
-  void SIImageStoreMultiTerm::dividePSFByWeight(const Float /*pblimit*/)
+  void SIImageStoreMultiTerm::dividePSFByWeight(const float /*pblimit*/)
   {
     LogIO os( LogOrigin("SIImageStoreMultiTerm","dividePSFByWeight",WHERE) );
 
     ////    for(uInt tix=0;tix<2*itsNTerms-1;tix++)
-    for(Int tix=2*itsNTerms-1-1;tix>-1;tix--) // AAH go backwards so that zeroth term is normalized last..... sigh sigh sigh.
+    for(int tix=2*itsNTerms-1-1;tix>-1;tix--) // AAH go backwards so that zeroth term is normalized last..... sigh sigh sigh.
       {
 
 	//cout << "npsfs : " << itsPsfs.nelements() << " and tix : " << tix << endl;
@@ -867,7 +867,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LogIO os(LogOrigin("SIImageStoreMultiTerm", "divideWeightByWeight", WHERE));
 
     ////    for(uInt tix=0;tix<2*itsNTerms-1;tix++)
-    for (Int tix = 2 * itsNTerms - 1 - 1;tix > -1;tix--) // AAH go backwards so that zeroth term is normalized last..... sigh sigh sigh.
+    for (int tix = 2 * itsNTerms - 1 - 1;tix > -1;tix--) // AAH go backwards so that zeroth term is normalized last..... sigh sigh sigh.
     {
 
       if ( itsUseWeight) {
@@ -876,7 +876,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     }
   }
- void SIImageStoreMultiTerm::normalizePrimaryBeam(const Float pblimit)
+ void SIImageStoreMultiTerm::normalizePrimaryBeam(const float pblimit)
   {
     LogIO os( LogOrigin("SIImageStoreMultiTerm","normalizePrimaryBeam",WHERE) );
     if ( itsUseWeight) {
@@ -889,7 +889,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   // Make another for the PSF too.
-  void SIImageStoreMultiTerm::divideResidualByWeight(Float pblimit, const String normtype)
+  void SIImageStoreMultiTerm::divideResidualByWeight(float pblimit, const String normtype)
   {
     LogIO os( LogOrigin("SIImageStoreMultiTerm","divideResidualByWeight",WHERE) );
 
@@ -898,7 +898,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	itsPBScaleFactor = getPbMax();
       }
 
-    for(uInt tix=0;tix<itsNTerms;tix++)
+    for(unsigned int tix=0;tix<itsNTerms;tix++)
       {
 
 	divideImageByWeightVal( *residual(tix) );
@@ -906,35 +906,35 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//	if(doesImageExist(itsImageName+String(".weight.tt0"))  )
 	if( itsUseWeight )
 	{
-	    LatticeExpr<Float> ratio;
-	    Float scalepb = fabs(pblimit) * itsPBScaleFactor * itsPBScaleFactor ;
+	    LatticeExpr<float> ratio;
+	    float scalepb = fabs(pblimit) * itsPBScaleFactor * itsPBScaleFactor ;
 	    if( normtype=="flatnoise"){
-	      LatticeExpr<Float> deno = LatticeExpr<Float> ( sqrt( abs(*(weight(0)) ) ) * itsPBScaleFactor );
+	      LatticeExpr<float> deno = LatticeExpr<float> ( sqrt( abs(*(weight(0)) ) ) * itsPBScaleFactor );
 	      os << LogIO::NORMAL1 << "Dividing " << itsImageName << ".residual.tt" << casacore::ValueToString(tix);
 	      os << " by [ sqrt(weightimage) * " << itsPBScaleFactor ;
 	      os << " ] to get flat noise with unit pb peak."<< LogIO::POST;
-	      LatticeExpr<Float> mask( iif( (deno) > scalepb , 1.0, 0.0 ) );
-	      LatticeExpr<Float> maskinv( iif( (deno) > scalepb , 0.0, 1.0 ) );
-	      ratio=LatticeExpr<Float> ( ( (*(residual(tix))) * mask ) / ( deno + maskinv ) );
+	      LatticeExpr<float> mask( iif( (deno) > scalepb , 1.0, 0.0 ) );
+	      LatticeExpr<float> maskinv( iif( (deno) > scalepb , 0.0, 1.0 ) );
+	      ratio=LatticeExpr<float> ( ( (*(residual(tix))) * mask ) / ( deno + maskinv ) );
 	    }
 	    else if(normtype=="pbsquare"){
-	      Float deno =  itsPBScaleFactor*itsPBScaleFactor ;
+	      float deno =  itsPBScaleFactor*itsPBScaleFactor ;
 	      os << LogIO::NORMAL1 << "Dividing " << itsImageName << ".residual.tt" << casacore::ValueToString(tix);
 	      os  << deno ;
 	      os << " ] to get optimal sig/noise with unit pb peak."<< LogIO::POST;
 	      
-	      ratio=LatticeExpr<Float> ( ( *(residual(tix)) ) / ( deno ) );
+	      ratio=LatticeExpr<float> ( ( *(residual(tix)) ) / ( deno ) );
 	      
 
 
 	    }
 	    else if( normtype=="flatsky") {
-	       LatticeExpr<Float> deno( *(weight(0)) );
+	       LatticeExpr<float> deno( *(weight(0)) );
 	      os << LogIO::NORMAL1 << "Dividing " << itsImageName << ".residual.tt" << casacore::ValueToString(tix);
 	      os << " by [ weight ] to get flat sky"<< LogIO::POST;
-	      LatticeExpr<Float> mask( iif( (deno) > scalepb , 1.0, 0.0 ) );
-	      LatticeExpr<Float> maskinv( iif( (deno) > scalepb , 0.0, 1.0 ) );
-	      ratio=LatticeExpr<Float> ( ( (*(residual(tix))) * mask ) / ( deno + maskinv ) );
+	      LatticeExpr<float> mask( iif( (deno) > scalepb , 1.0, 0.0 ) );
+	      LatticeExpr<float> maskinv( iif( (deno) > scalepb , 0.0, 1.0 ) );
+	      ratio=LatticeExpr<float> ( ( (*(residual(tix))) * mask ) / ( deno + maskinv ) );
 	    }
 	    else{
 			throw(AipsError("Don't know how to proceed with normtype "+normtype));
@@ -952,7 +952,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
   }
 
-  void SIImageStoreMultiTerm::divideModelByWeight(Float pblimit, const String normtype)
+  void SIImageStoreMultiTerm::divideModelByWeight(float pblimit, const String normtype)
   {
     LogIO os( LogOrigin("SIImageStoreMultiTerm","divideModelByWeight",WHERE) );
 
@@ -961,7 +961,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
 
 	if( normtype=="flatsky") {
-	  Array<Float> arrmod;
+	  Array<float> arrmod;
 	  model(0)->get( arrmod, true );
 
 	  os << "Model is already flat sky with peak flux : " << max(arrmod);
@@ -972,25 +972,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	  itsPBScaleFactor = getPbMax();
 
-	for(uInt tix=0;tix<itsNTerms;tix++)
-	  { LatticeExpr<Float> deno;
+	for(unsigned int tix=0;tix<itsNTerms;tix++)
+	  { LatticeExpr<float> deno;
 	    if(normtype=="flatnoise"){
 	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+".model"+casacore::String(casacore::ValueToString(tix));
 	      os << " by [ sqrt(weight) / " << itsPBScaleFactor ;
 	      os <<" ] to get to flat sky model before prediction" << LogIO::POST;
 	    
-	      deno = LatticeExpr<Float> ( sqrt( abs(*(weight(0))) ) / itsPBScaleFactor );
+	      deno = LatticeExpr<float> ( sqrt( abs(*(weight(0))) ) / itsPBScaleFactor );
 	    }
 	    else if(normtype=="pbsquare"){
 	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+".model"+casacore::String(casacore::ValueToString(tix));
 	      os << " by [ (weight) / " << itsPBScaleFactor*itsPBScaleFactor ;
 	      os <<" ] to get an optimal sig/noise  model before prediction" << LogIO::POST;
 	    
-	      deno = LatticeExpr<Float> (  abs(*(weight(0)))  / (itsPBScaleFactor*itsPBScaleFactor) );
+	      deno = LatticeExpr<float> (  abs(*(weight(0)))  / (itsPBScaleFactor*itsPBScaleFactor) );
 	    }
-	    LatticeExpr<Float> mask( iif( (deno) > fabs(pblimit) , 1.0, 0.0 ) );
-	    LatticeExpr<Float> maskinv( iif( (deno) > fabs(pblimit) , 0.0, 1.0 ) );
-	    LatticeExpr<Float> ratio( ( (*(model(tix))) * mask ) / ( deno + maskinv ) );
+	    LatticeExpr<float> mask( iif( (deno) > fabs(pblimit) , 1.0, 0.0 ) );
+	    LatticeExpr<float> maskinv( iif( (deno) > fabs(pblimit) , 0.0, 1.0 ) );
+	    LatticeExpr<float> ratio( ( (*(model(tix))) * mask ) / ( deno + maskinv ) );
 
 	    itsModels[tix]->copyData(ratio);
 	  }    
@@ -998,7 +998,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  void SIImageStoreMultiTerm::multiplyModelByWeight(Float pblimit, const String normtype)
+  void SIImageStoreMultiTerm::multiplyModelByWeight(float pblimit, const String normtype)
   {
     LogIO os( LogOrigin("SIImageStoreMultiTerm","multiplyModelByWeight",WHERE) );
 
@@ -1014,30 +1014,30 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	  itsPBScaleFactor = getPbMax();
 
-	for(uInt tix=0;tix<itsNTerms;tix++)
+	for(unsigned int tix=0;tix<itsNTerms;tix++)
 	  {
-	    LatticeExpr<Float> deno;
+	    LatticeExpr<float> deno;
 	    if( normtype=="flatnoise") {
 	      os << LogIO::NORMAL1 << "Multiplying " << itsImageName+".model"+casacore::String(casacore::ValueToString(tix));
 	      os << " by [ sqrt(weight) / " << itsPBScaleFactor;
 	      os <<  " ] to take model back to flat noise with unit pb peak." << LogIO::POST;
 	  
-	      deno=LatticeExpr<Float> ( sqrt( abs(*(weight(0)) ) ) / itsPBScaleFactor );
+	      deno=LatticeExpr<float> ( sqrt( abs(*(weight(0)) ) ) / itsPBScaleFactor );
 	    }
 	    else if ( normtype=="pbsquare"){
 	      os << LogIO::NORMAL1 << "Multiplying " << itsImageName+".model"+casacore::String(casacore::ValueToString(tix));
 	      os << " by [ weight / " << itsPBScaleFactor*itsPBScaleFactor;
 	      os <<  " ] to take model back to optima sig/noise with unit pb peak." << LogIO::POST;
 	  
-	      deno=LatticeExpr<Float> (  abs(*(weight(0))  ) / (itsPBScaleFactor*itsPBScaleFactor) );
+	      deno=LatticeExpr<float> (  abs(*(weight(0))  ) / (itsPBScaleFactor*itsPBScaleFactor) );
 	    }
 	    else{
 	      throw(AipsError("No idea of what to do for  "+normtype));
 	    }
 
-	  LatticeExpr<Float> mask( iif( (deno) > fabs(pblimit) , 1.0, 0.0 ) );
-	  LatticeExpr<Float> maskinv( iif( (deno) > fabs(pblimit) , 0.0, 1.0 ) );
-	  LatticeExpr<Float> ratio( ( (*(model(tix))) * mask ) * ( deno + maskinv ) );
+	  LatticeExpr<float> mask( iif( (deno) > fabs(pblimit) , 1.0, 0.0 ) );
+	  LatticeExpr<float> maskinv( iif( (deno) > fabs(pblimit) , 0.0, 1.0 ) );
+	  LatticeExpr<float> ratio( ( (*(model(tix))) * mask ) * ( deno + maskinv ) );
 
 	    itsModels[tix]->copyData(ratio);
 	  }    
@@ -1045,12 +1045,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  void SIImageStoreMultiTerm::restore(GaussianBeam& rbeam, String& usebeam, uInt /*term*/, Float psfcutoff)
+  void SIImageStoreMultiTerm::restore(GaussianBeam& rbeam, String& usebeam, unsigned int /*term*/, float psfcutoff)
   {
 
     LogIO os( LogOrigin("SIImageStoreMultiTerm","restore",WHERE) );
 
-    for(uInt tix=0; tix<itsNTerms; tix++)
+    for(unsigned int tix=0; tix<itsNTerms; tix++)
       {
 	SIImageStore::restore(rbeam, usebeam, tix, psfcutoff);
       }
@@ -1070,11 +1070,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
 
 	// Check if this is Stokes I.
-	Bool isOnlyStokesI=True;
+	bool isOnlyStokesI=true;
 
-	Vector<Int> stokes (  (itsParentCoordSys.stokesCoordinate()).stokes() );
+	Vector<int> stokes (  (itsParentCoordSys.stokesCoordinate()).stokes() );
 	AlwaysAssert( stokes.nelements()>0 , AipsError);
-	if( stokes.nelements()>1 || stokes[0]!=1 ) isOnlyStokesI=False;
+	if( stokes.nelements()>1 || stokes[0]!=1 ) isOnlyStokesI=false;
 
 	if( ! isOnlyStokesI )
 	  { os << "Alpha and Beta images will not be computed for images that contain anything other than stokes I in them." << LogIO::POST; }
@@ -1084,8 +1084,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      {
 		// Calculate alpha and beta
 		LatticeExprNode leMaxRes = max( *( residual(0) ) );
-		Float maxres = leMaxRes.getFloat();
-		Float specthreshold = maxres/10.0;  //////////// do something better here..... 
+		float maxres = leMaxRes.getFloat();
+		float specthreshold = maxres/10.0;  //////////// do something better here..... 
 		
 		os << "Calculating spectral parameters for Intensity > peakresidual/10 = " << specthreshold << " Jy/beam" << LogIO::POST;
 
@@ -1093,9 +1093,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		/////// Calculate alpha
 		if(imtype=="image")
 		  {
-		    LatticeExpr<Float> mask1(iif(((*(image(0))))>(specthreshold),1.0,0.0));
-		    LatticeExpr<Float> mask0(iif(((*(image(0))))>(specthreshold),0.0,1.0));
-		    LatticeExpr<Float> alphacalc( (((*(image(1))))*mask1)/(((*(image(0))))+(mask0)) );
+		    LatticeExpr<float> mask1(iif(((*(image(0))))>(specthreshold),1.0,0.0));
+		    LatticeExpr<float> mask0(iif(((*(image(0))))>(specthreshold),0.0,1.0));
+		    LatticeExpr<float> alphacalc( (((*(image(1))))*mask1)/(((*(image(0))))+(mask0)) );
 		    alpha()->copyData(alphacalc);
 		    
 		    ImageInfo ii = image(0)->imageInfo();
@@ -1104,14 +1104,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		    //alpha()->table().unmarkForDelete();
 		    
 		    // Make a mask for the alpha image
-		    LatticeExpr<Bool> lemask(iif(((*(image(0))) > specthreshold) , True, False));
+		    LatticeExpr<bool> lemask(iif(((*(image(0))) > specthreshold) , true, false));
 		    removeMask( alpha() );
 		    createMask( lemask, (alpha()) );
 
 		    /////// Calculate alpha error
 		    alphaerror()->set(0.0);
 
-		    LatticeExpr<Float> alphacalcerror( abs(alphacalc) * sqrt( ( (*residual(0)*mask1)/(*image(0)+mask0) )*( (*residual(0)*mask1)/(*image(0)+mask0) ) + ( (*residual(1)*mask1)/(*image(1)+mask0) )*( (*residual(1)*mask1)/(*image(1)+mask0) )  ) );
+		    LatticeExpr<float> alphacalcerror( abs(alphacalc) * sqrt( ( (*residual(0)*mask1)/(*image(0)+mask0) )*( (*residual(0)*mask1)/(*image(0)+mask0) ) + ( (*residual(1)*mask1)/(*image(1)+mask0) )*( (*residual(1)*mask1)/(*image(1)+mask0) )  ) );
 		    alphaerror()->copyData(alphacalcerror);
 		    alphaerror()->setImageInfo(ii);
 		    removeMask(alphaerror());
@@ -1122,7 +1122,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		if(itsNTerms>2) // calculate beta too.
 		  {
 			beta()->set(0.0);
-			LatticeExpr<Float> betacalc( (*image(2)*mask1)/((*image(0))+(mask0))-0.5*(*alpha())*((*alpha())-1.0) );
+			LatticeExpr<float> betacalc( (*image(2)*mask1)/((*image(0))+(mask0))-0.5*(*alpha())*((*alpha())-1.0) );
 			beta()->copyData(betacalc);
 			beta()->setImageInfo(ii);
 			//imbeta.setUnits(Unit("Spectral Curvature"));
@@ -1134,9 +1134,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  }
 		else
 		  {
-		    LatticeExpr<Float> mask1(iif(((*(imagepbcor(0))))>(specthreshold),1.0,0.0));
-		    LatticeExpr<Float> mask0(iif(((*(imagepbcor(0))))>(specthreshold),0.0,1.0));
-		    LatticeExpr<Float> alphacalc( (((*(imagepbcor(1))))*mask1)/(((*(imagepbcor(0))))+(mask0)) );
+		    LatticeExpr<float> mask1(iif(((*(imagepbcor(0))))>(specthreshold),1.0,0.0));
+		    LatticeExpr<float> mask0(iif(((*(imagepbcor(0))))>(specthreshold),0.0,1.0));
+		    LatticeExpr<float> alphacalc( (((*(imagepbcor(1))))*mask1)/(((*(imagepbcor(0))))+(mask0)) );
 		    alphapbcor()->copyData(alphacalc);
 		    
 		    ImageInfo ii = image(0)->imageInfo();
@@ -1145,7 +1145,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		    //alpha()->table().unmarkForDelete();
 		    
 		    // Make a mask for the alpha image
-		    LatticeExpr<Bool> lemask(iif(((*(imagepbcor(0))) > specthreshold) , True, False));
+		    LatticeExpr<bool> lemask(iif(((*(imagepbcor(0))) > specthreshold) , true, false));
 		    removeMask( alphapbcor() );
 		    createMask( lemask, (alphapbcor()) );
 
@@ -1153,7 +1153,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		if(itsNTerms>2) // calculate beta too.
 		  {
 			betapbcor()->set(0.0);
-			LatticeExpr<Float> betacalc( (*imagepbcor(2)*mask1)/((*imagepbcor(0))+(mask0))-0.5*(*alphapbcor())*((*alphapbcor())-1.0) );
+			LatticeExpr<float> betacalc( (*imagepbcor(2)*mask1)/((*imagepbcor(0))+(mask0))-0.5*(*alphapbcor())*((*alphapbcor())-1.0) );
 			betapbcor()->copyData(betacalc);
 			betapbcor()->setImageInfo(ii);
 			//imbeta.setUnits(Unit("Spectral Curvature"));
@@ -1180,7 +1180,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     os << "Multi-term PBcor : Dividing all Taylor coefficient images by the tt0 average PB. Please refer to documentation of the 'pbcor' parameter in tclean for information about accurate correction of wideband primary beam effects." << LogIO::POST;
 
-    for(uInt tix=0; tix<itsNTerms; tix++)
+    for(unsigned int tix=0; tix<itsNTerms; tix++)
       {
 	SIImageStore::pbcor(tix);
       }	
@@ -1195,18 +1195,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // Construct Hessian.
     
-    Matrix<Float> hess(IPosition(2,itsNTerms,itsNTerms));
-    for(uInt tay1=0;tay1<itsNTerms;tay1++)
-      for(uInt tay2=0;tay2<itsNTerms;tay2++)
+    Matrix<float> hess(IPosition(2,itsNTerms,itsNTerms));
+    for(unsigned int tay1=0;tay1<itsNTerms;tay1++)
+      for(unsigned int tay2=0;tay2<itsNTerms;tay2++)
 	{
 	  //uInt taymin = (tay1<=tay2)? tay1 : tay2;
 	  //uInt taymax = (tay1>=tay2)? tay1 : tay2;
 	  //uInt ind = (taymax*(taymax+1)/2)+taymin;
 
-	  uInt ind = tay1+tay2;
+	  unsigned int ind = tay1+tay2;
 	  AlwaysAssert( ind < 2*itsNTerms-1, AipsError );
 
-	  Array<Float> lsumwt;
+	  Array<float> lsumwt;
 	  sumwt( ind )->get( lsumwt, false );
 	  //	  cout << "lsumwt shape : " << lsumwt.shape() << endl;
 	  AlwaysAssert( lsumwt.shape().nelements()==4, AipsError );
@@ -1221,14 +1221,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Invert Hessian. 
     try
       {
-	Float deter=0.0;
-	Matrix<Float> invhess;
+	float deter=0.0;
+	Matrix<float> invhess;
 	invertSymPosDef(invhess,deter,hess);
 	os << "Multi-Term Covariance Matrix : " << invhess << LogIO::POST;
 
 	// Just print the sqrt of the diagonal elements. 
 	
-	for(uInt tix=0;tix<itsNTerms;tix++)
+	for(unsigned int tix=0;tix<itsNTerms;tix++)
 	  {
 	    os << "[" << itsImageName << "][Taylor"<< tix << "] Theoretical sensitivity (Jy/bm):" ;
 	    if( invhess(tix,tix) > 0.0 ) { os << sqrt(invhess(tix,tix)) << LogIO::POST; }
@@ -1240,9 +1240,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	os << LogIO::WARN << "Cannot invert Hessian Matrix : " << x.getMesg()  << " || Calculating approximate sensitivity " << LogIO::POST;
 	
 	// Approximate : 1/h^2
-	for(uInt tix=0;tix<itsNTerms;tix++)
+	for(unsigned int tix=0;tix<itsNTerms;tix++)
 	  {
-	    Array<Float> lsumwt;
+	    Array<float> lsumwt;
 	    AlwaysAssert( 2*tix < 2*itsNTerms-1, AipsError );
 	    sumwt(2*tix)->get( lsumwt , false ); 
 	    
@@ -1276,23 +1276,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     calcFractionalBandwidth();
   }
  
-  Double SIImageStoreMultiTerm::calcFractionalBandwidth()
+  double SIImageStoreMultiTerm::calcFractionalBandwidth()
   {
 
     LogIO os( LogOrigin("SIImageStoreMultiTerm","calcFractionalBandwidth",WHERE) );
 
-    Double fbw=1.0;
+    double fbw=1.0;
 
-    for(uInt i=0; i<itsCoordSys.nCoordinates(); i++)
+    for(unsigned int i=0; i<itsCoordSys.nCoordinates(); i++)
     {
       if( itsCoordSys.type(i) == Coordinate::SPECTRAL )
 	{
 	  SpectralCoordinate speccoord(itsCoordSys.spectralCoordinate(i));
-	  Double startfreq=0.0,startpixel=-0.5;
-	  Double endfreq=0.0,endpixel=+0.5;
+	  double startfreq=0.0,startpixel=-0.5;
+	  double endfreq=0.0,endpixel=+0.5;
 	  speccoord.toWorld(startfreq,startpixel);
 	  speccoord.toWorld(endfreq,endpixel);
-	  Double midfreq = (endfreq+startfreq)/2.0;
+	  double midfreq = (endfreq+startfreq)/2.0;
 	  fbw = ((endfreq - startfreq)/midfreq) * 100.0;
 	  os << "MFS frequency range : " << startfreq/1.0e+9 << " GHz -> " << endfreq/1.0e+9 << "GHz."; 
 	  os << "Fractional Bandwidth : " << fbw << " %.";
@@ -1304,12 +1304,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
  
   // Check for non-zero model (this is different from getting model flux, for derived SIIMMT)
-  Bool SIImageStoreMultiTerm::isModelEmpty()
+  bool SIImageStoreMultiTerm::isModelEmpty()
   {
     /// There MUST be a more efficient way to do this !!!!!  I hope. 
     /// Maybe save this info and change it anytime model() is accessed.... 
-    Bool emptymodel=true;
-    for(uInt tix=0;tix<itsNTerms;tix++)
+    bool emptymodel=true;
+    for(unsigned int tix=0;tix<itsNTerms;tix++)
       {
 	//if( fabs( getModelFlux(tix) ) > 1e-08  ) emptymodel=false;
 	if( doesImageExist(itsImageName+".model.tt"+casacore::String(casacore::ValueToString(tix))) &&
@@ -1322,8 +1322,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     LogIO os( LogOrigin("SIImageStoreMultiTerm","printImageStats",WHERE) );
     // FIXME minresmask needs to be initialized here, or else compiler complains
-    Float minresmask = 0, maxresmask, minres, maxres;
-    ArrayLattice<Bool> pixelmask(residual()->getMask());
+    float minresmask = 0, maxresmask, minres, maxres;
+    ArrayLattice<bool> pixelmask(residual()->getMask());
 
     //    findMinMax( residual()->get(), mask()->get(), minres, maxres, minresmask, maxresmask );
 
@@ -1334,7 +1334,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
     else
       {
-        LatticeExpr<Float> reswithpixmask(iif(pixelmask, *residual(), 0));
+        LatticeExpr<float> reswithpixmask(iif(pixelmask, *residual(), 0));
 	//LatticeExprNode pres( max( *residual() ) );
 	LatticeExprNode pres( max( reswithpixmask ) );
 	maxres = pres.getFloat();
@@ -1350,15 +1350,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     os << "over full image : (" << maxres << "," << minres << ")" << LogIO::POST;
 
     os << "[" << itsImageName << "] Total Model Flux : " ;
-    for(uInt tix=0;tix<itsNTerms;tix++)
+    for(unsigned int tix=0;tix<itsNTerms;tix++)
       {os << getModelFlux(tix) << "(tt" << casacore::ValueToString(tix) << ")"; }
     os<<LogIO::POST;
 
   }
 
-  std::shared_ptr<SIImageStore> SIImageStoreMultiTerm::getSubImageStore(const Int facet, const Int nfacets, 
-							  const Int chan, const Int nchanchunks, 
-							  const Int pol, const Int npolchunks)
+  std::shared_ptr<SIImageStore> SIImageStoreMultiTerm::getSubImageStore(const int facet, const int nfacets, 
+							  const int chan, const int nchanchunks, 
+							  const int pol, const int npolchunks)
   {
       std::shared_ptr<SIImageStore> multiTermStore (std::make_shared<SIImageStoreMultiTerm>(itsModels, itsResiduals, itsPsfs, itsWeights, itsImages, itsSumWts, itsPBs, itsImagePBcors, itsMask, itsAlpha, itsBeta, itsAlphaError,itsAlphaPBcor, itsBetaPBcor,  itsCoordSys, itsParentImageShape, itsImageName, itsObjectName, itsMiscInfo, facet, nfacets, chan, nchanchunks, pol, npolchunks));
       return multiTermStore;

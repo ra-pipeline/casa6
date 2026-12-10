@@ -76,7 +76,7 @@ public:
 	ImageRegridder(
 		const SPCIIT image, const casacore::Record *const regionRec,
 		const casacore::String& maskInp, const casacore::String& outname,
-		casacore::Bool overwrite, const casacore::CoordinateSystem& csysTo,
+		bool overwrite, const casacore::CoordinateSystem& csysTo,
 		const casacore::IPosition& axes, const casacore::IPosition& shape
 	);
 
@@ -87,7 +87,7 @@ public:
 		const SPCIIT templateIm,
 		const casacore::IPosition& axes=casacore::IPosition(),
 		const casacore::Record *const regionRec=0,
-		const casacore::String& maskInp="", casacore::Bool overwrite=false,
+		const casacore::String& maskInp="", bool overwrite=false,
 		const casacore::IPosition& shape=casacore::IPosition()
 	);
 	// </group>
@@ -100,20 +100,20 @@ public:
 
 	inline casacore::String getClass() const { return _class; }
 
-	void setDebug(casacore::Int debug) { _debug = debug; }
+	void setDebug(int debug) { _debug = debug; }
 
 private:
 	mutable SPIIT _subimage;
-	casacore::Int _debug;
+	int _debug;
 	static const casacore::String _class;
 
 	SPIIT _regrid() const;
 
 	SPIIT _regridByVelocity() const;
 
-	casacore::Bool _doImagesOverlap(SPCIIT image0, SPCIIT image1) const;
+	bool _doImagesOverlap(SPCIIT image0, SPCIIT image1) const;
 
-	static casacore::Vector<std::pair<casacore::Double, casacore::Double> >
+	static casacore::Vector<std::pair<double, double> >
 	_getDirectionCorners(
 		const casacore::DirectionCoordinate& dc,
 		const casacore::IPosition& directionShape
@@ -126,12 +126,12 @@ private:
 
 	SPIIT _decimateStokes(SPIIT workIm) const;
 
-	static casacore::Bool _doRectanglesIntersect(
+	static bool _doRectanglesIntersect(
 		const casacore::Vector<
-		    std::pair<casacore::Double, casacore::Double>
+		    std::pair<double, double>
 	    >& corners0,
 		const casacore::Vector<
-		    std::pair<casacore::Double, casacore::Double>
+		    std::pair<double, double>
 	    >& corners1
 	);
 

@@ -49,18 +49,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // most cases).  
     // <group>
     //
-    AWProjectWBFT(casacore::Int nFacets, casacore::Long cachesize,
+    AWProjectWBFT(int nFacets, long cachesize,
 		  std::shared_ptr<CFCache>& cfcache,
 		  std::shared_ptr<ConvolutionFunction>& cf,
 		  std::shared_ptr<VisibilityResamplerBase>& visResampler,
-		  casacore::Bool applyPointingOffset=true,
-		  casacore::Bool doPBCorr=true,
-		  casacore::Int tilesize=16, 
-		  casacore::Float paSteps=5.0, 
-		  casacore::Float pbLimit=5e-4,
-		  casacore::Bool usezero=false,
-		  casacore::Bool conjBeams_p=true,
-		  casacore::Bool doublePrecGrid=false);
+		  bool applyPointingOffset=true,
+		  bool doPBCorr=true,
+		  int tilesize=16, 
+		  float paSteps=5.0, 
+		  float pbLimit=5e-4,
+		  bool usezero=false,
+		  bool conjBeams_p=true,
+		  bool doublePrecGrid=false);
     // </group>
     
     // Construct from a casacore::Record containing the AWProjectWBFT state
@@ -77,10 +77,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual casacore::String name() const {return "AWProjectWBFT";};
 
 
-    casacore::Int findPointingOffsets(const VisBuffer& vb, casacore::Array<casacore::Float> &l_off, casacore::Array<casacore::Float> &m_off,
-			    casacore::Bool Evaluate);
+    int findPointingOffsets(const VisBuffer& vb, casacore::Array<float> &l_off, casacore::Array<float> &m_off,
+			    bool Evaluate);
     void normalizeAvgPB();
-    void normalizeAvgPB(casacore::ImageInterface<casacore::Complex>& /*inImage*/, casacore::ImageInterface<casacore::Float>& /*outImage*/) 
+    void normalizeAvgPB(casacore::ImageInterface<casacore::Complex>& /*inImage*/, casacore::ImageInterface<float>& /*outImage*/) 
     {throw(casacore::AipsError("AWPWBFT::normalizeAvgPB(Complex,Float)"));}
 
     //
@@ -99,7 +99,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     virtual void makeSensitivityImage(const VisBuffer& vb, 
 				      const casacore::ImageInterface<casacore::Complex>& imageTemplate,
-				      casacore::ImageInterface<casacore::Float>& sensitivityImage);
+				      casacore::ImageInterface<float>& sensitivityImage);
     //
     // In AWProjectWBFT and its derivatives, sensitivity image is
     // computed by accumulating weight functions (images) during the
@@ -111,13 +111,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // normalization (by pixel volume) is also done.
     //
     virtual void makeSensitivityImage(casacore::Lattice<casacore::Complex>& wtImage,
-				      casacore::ImageInterface<casacore::Float>& sensitivityImage,
-				      const casacore::Matrix<casacore::Float>& sumWt=casacore::Matrix<casacore::Float>(),
-				      const casacore::Bool& doFFTNorm=true);
+				      casacore::ImageInterface<float>& sensitivityImage,
+				      const casacore::Matrix<float>& sumWt=casacore::Matrix<float>(),
+				      const bool& doFFTNorm=true);
     virtual void makeSensitivitySqImage(casacore::Lattice<casacore::Complex>& wtImage,
 					casacore::ImageInterface<casacore::Complex>& sensitivitySqImage,
-					const casacore::Matrix<casacore::Float>& sumWt=casacore::Matrix<casacore::Float>(),
-					const casacore::Bool& doFFTNorm=true);
+					const casacore::Matrix<float>& sumWt=casacore::Matrix<float>(),
+					const bool& doFFTNorm=true);
 
     //
     // Method used to make normalized image from gridded visibilites.
@@ -127,7 +127,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // normalizeImage() which uses the sensitivty image computed by
     // makeSensitivtyImage().
     //
-    virtual casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<casacore::Float>&, casacore::Bool normalize=true);
+    virtual casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<float>&, bool normalize=true);
     //
     // Method used to convert the pixel value of the PB image, passed
     // as pbPixValue, to a value used for PB-normalization.
@@ -137,7 +137,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // (this value is typically the user-defined parameter in the
     // private member variable pbLimit_p).
     //
-    inline virtual casacore::Float pbFunc(const casacore::Float& /*pbPixValue*/, const casacore::Float& /*pbLimit*/) 
+    inline virtual float pbFunc(const float& /*pbPixValue*/, const float& /*pbLimit*/) 
     {return  1.0;};
     //   {casacore::Float tt=(pbPixValue);return  (abs(tt) >= pbLimit)?tt:1.0;};
  
@@ -145,19 +145,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    //    {casacore::Float tt=sqrt(pbPixValue);return  (abs(tt) >= pbLimit)?tt:1.0;};
 
     virtual void finalizeToSky();
-    virtual void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,  casacore::Matrix<casacore::Float>& weight,
+    virtual void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,  casacore::Matrix<float>& weight,
 				 const VisBuffer& vb);
 
     void setObservatoryLocation(const casacore::MPosition& mLocation) {mLocation_p=mLocation;};
 
-    virtual casacore::Bool verifyShapes(casacore::IPosition shape0, casacore::IPosition shape1)
+    virtual bool verifyShapes(casacore::IPosition shape0, casacore::IPosition shape1)
     {(void)shape0; (void)shape1;return false;};
 
     //
     // Returns true if accumulation during gridding to compute the
     // average PB must be done.
     //
-    virtual casacore::Bool computeAvgPB(const casacore::Double& /*actualPA*/, const casacore::Double& /*lastPAUsedForWtImg*/) 
+    virtual bool computeAvgPB(const double& /*actualPA*/, const double& /*lastPAUsedForWtImg*/) 
     {return (avgPBReady_p==false);};
 
     // virtual void setMiscInfo(const casacore::Int qualifier)
@@ -165,26 +165,26 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    {qualifier_p = qualifier;taylorQualifier_p = "_MFS_"+casacore::String(casacore::ValueToString(qualifier_p))+"_";};
 
     //  virtual void ComputeResiduals(VisBuffer&vb, casacore::Bool useCorrected) {};
-    virtual void setCFCache(std::shared_ptr<CFCache>& cfc, const casacore::Bool resetCFC=true);
+    virtual void setCFCache(std::shared_ptr<CFCache>& cfc, const bool resetCFC=true);
 
   protected:
     virtual void ftWeightImage(casacore::Lattice<casacore::Complex>& wtImage, 
-			       const casacore::Matrix<casacore::Float>& sumWt,
-			       const casacore::Bool& doFFTNorm);
+			       const casacore::Matrix<float>& sumWt,
+			       const bool& doFFTNorm);
 
     virtual void resampleDataToGrid(casacore::Array<casacore::Complex>& griddedData,VBStore& vbs, 
-				    const VisBuffer& vb, casacore::Bool& dopsf);
+				    const VisBuffer& vb, bool& dopsf);
     virtual void resampleDataToGrid(casacore::Array<casacore::DComplex>& griddedData,VBStore& vbs, 
-				    const VisBuffer& vb, casacore::Bool& dopsf);
+				    const VisBuffer& vb, bool& dopsf);
     //    virtual void resampleGridToData(VBStore& vbs, const VisBuffer& vb);
     void resampleCFToGrid(casacore::Array<casacore::Complex>& wtsGrid, 
 			  VBStore& vbs, const VisBuffer& vb);
 
-    casacore::Bool avgPBReady_p,resetPBs_p, wtImageFTDone_p;
+    bool avgPBReady_p,resetPBs_p, wtImageFTDone_p;
 
   private:
     casacore::String tt_pp;
-    casacore::Vector<casacore::Int> fieldIds_p;
+    casacore::Vector<int> fieldIds_p;
     casacore::TempImage<casacore::Complex> griddedWeights, griddedConjWeights;
     CFStore rotatedCFWts_p;
     std::shared_ptr<VisibilityResamplerBase> visResamplerWt_p;
@@ -239,7 +239,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // 				   casacore::Double area,
     // 				   casacore::Int& doGrad,
     // 				   casacore::Int paIndex);
-    casacore::Bool oneTimeMessage_p;
+    bool oneTimeMessage_p;
   };
 } //# NAMESPACE CASA - END
 

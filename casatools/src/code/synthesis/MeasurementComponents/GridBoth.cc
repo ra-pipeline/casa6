@@ -54,13 +54,13 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-GridBoth::GridBoth(SkyJones& sj, Long icachesize,
-		   Int itilesize, 
+GridBoth::GridBoth(SkyJones& sj, long icachesize,
+		   int itilesize, 
 		   String sdConvType,
 		   String synConvType,
-		   Float padding,
-		   Float sdScale,
-		   Float sdWeight)
+		   float padding,
+		   float sdScale,
+		   float sdWeight)
   : FTMachine(), synMachine_p(0), sdMachine_p(0), lastMachine_p(0),
     sdImage_p(0), synImage_p(0), sdScale_p(sdScale), sdWeight_p(sdWeight)
 {
@@ -70,14 +70,14 @@ GridBoth::GridBoth(SkyJones& sj, Long icachesize,
   ok();
 }
 
-GridBoth::GridBoth(SkyJones& sj, Long icachesize,
-		   Int itilesize, 
+GridBoth::GridBoth(SkyJones& sj, long icachesize,
+		   int itilesize, 
 		   MPosition mLocation,
 		   String sdConvType,
 		   String synConvType,
-		   Float padding,
-		   Float sdScale,
-		   Float sdWeight)
+		   float padding,
+		   float sdScale,
+		   float sdWeight)
   : FTMachine(), synMachine_p(0), sdMachine_p(0), lastMachine_p(0),
     sdImage_p(0), synImage_p(0), sdScale_p(sdScale), sdWeight_p(sdWeight)
 {
@@ -87,15 +87,15 @@ GridBoth::GridBoth(SkyJones& sj, Long icachesize,
   ok();
 }
 
-GridBoth::GridBoth(SkyJones& sj, Long icachesize,
-		   Int itilesize, 
+GridBoth::GridBoth(SkyJones& sj, long icachesize,
+		   int itilesize, 
 		   MPosition mLocation,
 		   MDirection mDirection,
 		   String sdConvType,
 		   String synConvType,
-		   Float padding,
-		   Float sdScale,
-		   Float sdWeight)
+		   float padding,
+		   float sdScale,
+		   float sdWeight)
   
   : FTMachine(), synMachine_p(0), sdMachine_p(0), lastMachine_p(0),
     sdImage_p(0), synImage_p(0), sdScale_p(sdScale), sdWeight_p(sdWeight)
@@ -146,7 +146,7 @@ GridBoth::~GridBoth() {
 }
 
 //----------------------------------------------------------------------
-Bool GridBoth::changed(const VisBuffer& vb) {
+bool GridBoth::changed(const VisBuffer& vb) {
   return synMachine_p->changed(vb)||sdMachine_p->changed(vb);
 }
 
@@ -187,7 +187,7 @@ void GridBoth::finalizeToVis()
 // Initialize the transform to the Sky. Here we have to setup and initialize the
 // grid. 
 void GridBoth::initializeToSky(ImageInterface<Complex>& iimage,
-			       Matrix<Float>& weight, const VisBuffer& vb)
+			       Matrix<float>& weight, const VisBuffer& vb)
 {
   
   ok();
@@ -196,7 +196,7 @@ void GridBoth::initializeToSky(ImageInterface<Complex>& iimage,
 
   image=&iimage;
   
-  Matrix<Float> sdWeights, synWeights;
+  Matrix<float> sdWeights, synWeights;
 
   if(sdImage_p) delete sdImage_p;
  
@@ -226,14 +226,14 @@ void GridBoth::finalizeToSky()
   sdMachine_p->finalizeToSky();
 }
 
-void GridBoth::put(const VisBuffer& vb, Int row, Bool dopsf, 
+void GridBoth::put(const VisBuffer& vb, int row, bool dopsf, 
 		   FTMachine::Type type)
 {
   synMachine_p->put(vb, row, dopsf, type);
   sdMachine_p->put(vb, row, dopsf, type);
 }
 
-void GridBoth::get(VisBuffer& vb, Int row)
+void GridBoth::get(VisBuffer& vb, int row)
 {
   synMachine_p->get(vb, row);
   Cube<Complex> synModelVis(vb.modelVisCube().copy());
@@ -245,8 +245,8 @@ void GridBoth::get(VisBuffer& vb, Int row)
 
 // Finalize the transform to the Sky. We take the final images and
 // add them together, returning the resulting image
-ImageInterface<Complex>& GridBoth::getImage(Matrix<Float>& weights,
-					    Bool normalize) 
+ImageInterface<Complex>& GridBoth::getImage(Matrix<float>& weights,
+					    bool normalize) 
 {
   ok();
   AlwaysAssert(image, AipsError);
@@ -256,7 +256,7 @@ ImageInterface<Complex>& GridBoth::getImage(Matrix<Float>& weights,
   
   logIO() << LogOrigin("GridBoth", "getImage") << LogIO::NORMAL;
   
-  Matrix<Float> synWeights, sdWeights;
+  Matrix<float> synWeights, sdWeights;
 
   sdImage_p->copyData(sdMachine_p->getImage(sdWeights, false));
   synImage_p->copyData(synMachine_p->getImage(synWeights, false));
@@ -265,7 +265,7 @@ ImageInterface<Complex>& GridBoth::getImage(Matrix<Float>& weights,
   image->copyData(le);
 
   if(normalize) {
-    TempImage<Float> weightImage(image->shape(), image->coordinates());
+    TempImage<float> weightImage(image->shape(), image->coordinates());
     getWeightImage(weightImage, weights);
     if(max(weights)==0.0) {
       logIO() << LogIO::WARN << "No useful data in GridBoth: weights all zero"
@@ -281,7 +281,7 @@ ImageInterface<Complex>& GridBoth::getImage(Matrix<Float>& weights,
   return *image;
 }
 
-void GridBoth::getWeightImage(ImageInterface<Float>& weightImage, Matrix<Float>& weights)
+void GridBoth::getWeightImage(ImageInterface<float>& weightImage, Matrix<float>& weights)
 {
   ok();
 
@@ -294,15 +294,15 @@ void GridBoth::getWeightImage(ImageInterface<Float>& weightImage, Matrix<Float>&
   
   logIO() << LogOrigin("GridBoth", "getWeightImage") << LogIO::NORMAL;
   
-  TempImage<Float> sdWeightImage(sdImage_p->shape(), sdImage_p->coordinates());
-  TempImage<Float> synWeightImage(synImage_p->shape(), synImage_p->coordinates());
+  TempImage<float> sdWeightImage(sdImage_p->shape(), sdImage_p->coordinates());
+  TempImage<float> synWeightImage(synImage_p->shape(), synImage_p->coordinates());
 
-  Matrix<Float> synWeights, sdWeights;
+  Matrix<float> synWeights, sdWeights;
 
   sdMachine_p->getWeightImage(sdWeightImage, sdWeights);
   synMachine_p->getWeightImage(synWeightImage, synWeights);
  
-  LatticeExpr<Float> le(synWeightImage+sdWeight_p*sdWeightImage);
+  LatticeExpr<float> le(synWeightImage+sdWeight_p*sdWeightImage);
   weightImage.copyData(le);
   
   weights.resize(synWeights.shape());
@@ -310,8 +310,8 @@ void GridBoth::getWeightImage(ImageInterface<Float>& weightImage, Matrix<Float>&
 }
 
 // Both these need filling out!
-Bool GridBoth::toRecord(String& error, RecordInterface& outRec, 
-			Bool withImage, const String diskimage ) {
+bool GridBoth::toRecord(String& error, RecordInterface& outRec, 
+			bool withImage, const String diskimage ) {
   ok();
   String im1=""; 
   String im2="";
@@ -323,7 +323,7 @@ Bool GridBoth::toRecord(String& error, RecordInterface& outRec,
     sdMachine_p->toRecord(error, outRec, withImage, im2);
 }
 
-Bool GridBoth::fromRecord(String& error, const RecordInterface& inRec)
+bool GridBoth::fromRecord(String& error, const RecordInterface& inRec)
 {
   ok();
   return synMachine_p->fromRecord(error, inRec) && 

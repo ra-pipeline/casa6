@@ -62,7 +62,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 #  define MEMFACTOR 18.0
 #endif
 
-ImageSkyModel::ImageSkyModel(const Int maxNumModels) :
+ImageSkyModel::ImageSkyModel(const int maxNumModels) :
   maxnmodels_p(maxNumModels), 
   nmodels_p(0), 
   componentList_p(0), 
@@ -79,11 +79,11 @@ ImageSkyModel::ImageSkyModel(const Int maxNumModels) :
    
  }
 
-void ImageSkyModel::setMaxNumberModels(const Int maxNumModels) {
+void ImageSkyModel::setMaxNumberModels(const int maxNumModels) {
   maxnmodels_p = maxNumModels;
 }
 
-Bool ImageSkyModel::add(ComponentList& compList)
+bool ImageSkyModel::add(ComponentList& compList)
 {
   if(componentList_p==0) {
     componentList_p=new ComponentList(compList);
@@ -92,7 +92,7 @@ Bool ImageSkyModel::add(ComponentList& compList)
   return false;
 }
 
-Bool ImageSkyModel::updatemodel(ComponentList& compList)
+bool ImageSkyModel::updatemodel(ComponentList& compList)
 {
   if(componentList_p!=0) {
     delete componentList_p;
@@ -105,7 +105,7 @@ Bool ImageSkyModel::updatemodel(ComponentList& compList)
 }
   
 
-Bool ImageSkyModel::updatemodel(const Int thismodel, ImageInterface<Float>& image){
+bool ImageSkyModel::updatemodel(const int thismodel, ImageInterface<float>& image){
   if(nmodels_p < thismodel)
     throw(AipsError("Programming error " + casacore::ValueToString(thismodel) + " is larger than the number of models"));
   image_p[thismodel]=&image;
@@ -115,9 +115,9 @@ Bool ImageSkyModel::updatemodel(const Int thismodel, ImageInterface<Float>& imag
   return true;
 }
 
-Int ImageSkyModel::add(ImageInterface<Float>& image, const Int maxNumXfr)
+int ImageSkyModel::add(ImageInterface<float>& image, const int maxNumXfr)
 {
-  Int thismodel=nmodels_p;
+  int thismodel=nmodels_p;
   nmodels_p++;
   /////Avoid using nfs file if memory is available
   try{
@@ -153,7 +153,7 @@ Int ImageSkyModel::add(ImageInterface<Float>& image, const Int maxNumXfr)
   cimage_p[thismodel]=0;
   residual_p[thismodel]=0;
 
-  for (Int numXFR=0;numXFR<maxNumXFR_p;numXFR++) {
+  for (int numXFR=0;numXFR<maxNumXFR_p;numXFR++) {
     cxfr_p[thismodel*maxNumXFR_p+numXFR]=0;
   }
   residualImage_p[thismodel]=0;
@@ -176,7 +176,7 @@ Int ImageSkyModel::add(ImageInterface<Float>& image, const Int maxNumXfr)
   return thismodel;
 }
 
-Bool ImageSkyModel::addResidual(Int thismodel, ImageInterface<Float>& residual)
+bool ImageSkyModel::addResidual(int thismodel, ImageInterface<float>& residual)
 {
   LogIO os(LogOrigin("ImageSkyModel", "addResidual"));
   if(thismodel>=nmodels_p||thismodel<0) {
@@ -196,7 +196,7 @@ Bool ImageSkyModel::addResidual(Int thismodel, ImageInterface<Float>& residual)
 
 ImageSkyModel::~ImageSkyModel() {
   if(componentList_p) delete componentList_p; componentList_p=0;
-  for (Int thismodel=0;thismodel<nmodels_p;thismodel++) {
+  for (int thismodel=0;thismodel<nmodels_p;thismodel++) {
     if(residualImage_p[thismodel]) {    
       //(residualImage_p[thismodel])->clearCache();
       //(residualImage_p[thismodel])->tempClose();
@@ -209,7 +209,7 @@ ImageSkyModel::~ImageSkyModel() {
       delete cimage_p[thismodel]; 
     }
     cimage_p[thismodel]=0;
-    for(Int numXFR=0;numXFR<maxNumXFR_p;numXFR++) {
+    for(int numXFR=0;numXFR<maxNumXFR_p;numXFR++) {
       if(cxfr_p[thismodel*maxNumXFR_p+numXFR])
         delete cxfr_p[thismodel*maxNumXFR_p+numXFR];
       cxfr_p[thismodel*maxNumXFR_p+numXFR]=0;
@@ -231,10 +231,10 @@ ImageSkyModel& ImageSkyModel::operator=(const ImageSkyModel& other) {
     pgplotter_p=other.pgplotter_p;
     donePSF_p=other.donePSF_p;
     nmodels_p=other.nmodels_p;
-    for (Int thismodel=0;thismodel<nmodels_p;thismodel++) {
+    for (int thismodel=0;thismodel<nmodels_p;thismodel++) {
       image_p[thismodel]=other.image_p[thismodel];
       cimage_p[thismodel]=other.cimage_p[thismodel];
-      for(Int numXFR=0;numXFR<maxNumXFR_p;numXFR++) {
+      for(int numXFR=0;numXFR<maxNumXFR_p;numXFR++) {
 	cxfr_p[thismodel*maxNumXFR_p+numXFR]=
 	  other.cxfr_p[thismodel*maxNumXFR_p+numXFR];
       }
@@ -260,12 +260,12 @@ void ImageSkyModel::makeApproxPSFs(SkyEquation& se) {
   LogIO os(LogOrigin("ImageSkyModel", "makeApproxPSFs"));
 
   if(!donePSF_p){
-    for (Int thismodel=0;thismodel<nmodels_p;thismodel++) {
+    for (int thismodel=0;thismodel<nmodels_p;thismodel++) {
       //make sure the psf images are made
       PSF(thismodel);
     }
     se.makeApproxPSF(psf_p);
-    for (Int thismodel=0;thismodel<nmodels_p;thismodel++) {
+    for (int thismodel=0;thismodel<nmodels_p;thismodel++) {
       //beam(thismodel) = 0.0;
       if(!StokesImageUtil::FitGaussianPSF(PSF(thismodel),
 					  beam(thismodel))) {
@@ -286,27 +286,27 @@ void ImageSkyModel::makeApproxPSFs(SkyEquation& se) {
 void ImageSkyModel::initializeGradients() {
   sumwt_p=0.0;
   chisq_p=0.0;
-  for (Int thismodel=0;thismodel<nmodels_p;thismodel++) {
+  for (int thismodel=0;thismodel<nmodels_p;thismodel++) {
     cImage(thismodel).set(Complex(0.0));
     gS(thismodel).set(0.0);
     ggS(thismodel).set(0.0);
   }
 }
 
-Bool ImageSkyModel::makeNewtonRaphsonStep(SkyEquation& se, Bool incremental, Bool modelToMS) 
+bool ImageSkyModel::makeNewtonRaphsonStep(SkyEquation& se, bool incremental, bool modelToMS) 
 {
   LogIO os(LogOrigin("ImageSkyModel", "makeNewtonRaphsonStep"));
   se.gradientsChiSquared(incremental, modelToMS);
   // os << "Image normalization moved to CSE!!" << LogIO::WARN << LogIO::POST;
 
   // Now for each model, we find the recommended step
-  LatticeExpr<Float> le;
+  LatticeExpr<float> le;
   if(numberOfModels()>0) {
-    for(Int thismodel=0;thismodel<nmodels_p;thismodel++) {
+    for(int thismodel=0;thismodel<nmodels_p;thismodel++) {
       if(isSolveable(thismodel)) {
 	// SB
 	// Use the following code without the CSE::tmpNormalizeImage()
-	if (isImageNormalized()) le = LatticeExpr<Float>(gS(thismodel));
+	if (isImageNormalized()) le = LatticeExpr<float>(gS(thismodel));
 	else                     le = (iif(ggS(thismodel)>(0.0), -gS(thismodel)/ggS(thismodel), 0.0));
 
 	// Use the following code when using CSE::tmpNormalizeImage()
@@ -321,28 +321,28 @@ Bool ImageSkyModel::makeNewtonRaphsonStep(SkyEquation& se, Bool incremental, Boo
 
 // Simply finds residual image: i.e. Dirty Image if started with
 // zero'ed image. We work from corrected visibilities only!
-Bool ImageSkyModel::solve(SkyEquation& se) {
+bool ImageSkyModel::solve(SkyEquation& se) {
   return solveResiduals(se);
 }
 
 // Simply finds residual image: i.e. Dirty Image if started with
 // zero'ed image. We work from corrected visibilities only!
-Bool ImageSkyModel::solveResiduals(SkyEquation& se, Bool modelToMS) {
+bool ImageSkyModel::solveResiduals(SkyEquation& se, bool modelToMS) {
   makeNewtonRaphsonStep(se, false, modelToMS);
   return true;
 }
 
 // Return residual image: to be used by callers when it is known that the
 // current residual image is correct
-ImageInterface<Float>& ImageSkyModel::getResidual(Int model) {
+ImageInterface<float>& ImageSkyModel::getResidual(int model) {
   return ImageSkyModel::residual(model);
 }
 
-Bool ImageSkyModel::isEmpty(Int model) 
+bool ImageSkyModel::isEmpty(int model) 
 {
   const IPosition tileShape = image(model).niceCursorShape();
   TiledLineStepper ls(image(model).shape(), tileShape, 0);
-  RO_LatticeIterator<Float> li(image(model), ls);
+  RO_LatticeIterator<float> li(image(model), ls);
   
   for(li.reset();!li.atEnd();li++) {
     if(max(abs(li.cursor()))>0.0) return false;
@@ -350,7 +350,7 @@ Bool ImageSkyModel::isEmpty(Int model)
   return true;
 }
 
-ImageInterface<Float>& ImageSkyModel::image(Int model) 
+ImageInterface<float>& ImageSkyModel::image(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
@@ -360,16 +360,16 @@ ImageInterface<Float>& ImageSkyModel::image(Int model)
 
 
 
-ImageInterface<Complex>& ImageSkyModel::cImage(Int model) 
+ImageInterface<Complex>& ImageSkyModel::cImage(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
 
   //if(model>0&&(cimage_p[model-1])) cimage_p[model-1]->tempClose();
 
-  Double memoryMB=HostInfo::memoryFree()/1024/(MEMFACTOR*maxnmodels_p);
+  double memoryMB=HostInfo::memoryFree()/1024/(MEMFACTOR*maxnmodels_p);
   if(cimage_p[model]==0) {
-    Vector<Int> whichStokes(0);
+    Vector<int> whichStokes(0);
     IPosition cimageShape;
     cimageShape=image_p[model]->shape();
 
@@ -406,12 +406,12 @@ ImageInterface<Complex>& ImageSkyModel::cImage(Int model)
 };
 
 
-Bool ImageSkyModel::hasXFR(Int model) 
+bool ImageSkyModel::hasXFR(int model) 
 {
   return (cxfr_p[model]);
 }
 
-ImageInterface<Complex>& ImageSkyModel::XFR(Int model, Int numXFR) 
+ImageInterface<Complex>& ImageSkyModel::XFR(int model, int numXFR) 
 {
 
   AlwaysAssert(nmodels_p>0, AipsError);
@@ -420,12 +420,12 @@ ImageInterface<Complex>& ImageSkyModel::XFR(Int model, Int numXFR)
     ++maxNumXFR_p;
     cxfr_p.resize(nmodels_p*maxNumXFR_p, true);
     //initialize the extra pointers to 0
-    for (Int k = 0; k <nmodels_p; ++k){
+    for (int k = 0; k <nmodels_p; ++k){
       cxfr_p[nmodels_p*(maxNumXFR_p-1)+k]=0;
     }
   }
   AlwaysAssert(numXFR<maxNumXFR_p, AipsError);
-  Double memoryMB=HostInfo::memoryTotal(true)/1024/(MEMFACTOR*maxnmodels_p);
+  double memoryMB=HostInfo::memoryTotal(true)/1024/(MEMFACTOR*maxnmodels_p);
   if(cxfr_p[model*maxNumXFR_p+numXFR]==0) {
 
     TempImage<Complex>* cxfrPtr = 0;
@@ -469,17 +469,17 @@ ImageInterface<Complex>& ImageSkyModel::XFR(Int model, Int numXFR)
 };
 
 
-ImageInterface<Float>& ImageSkyModel::PSF(Int model) 
+ImageInterface<float>& ImageSkyModel::PSF(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
 
   //if(model>0&&(psf_p[model-1])) psf_p[model-1]->tempClose();
 
-  Double memoryMB=HostInfo::memoryTotal(true)/1024/(MEMFACTOR*maxnmodels_p);
+  double memoryMB=HostInfo::memoryTotal(true)/1024/(MEMFACTOR*maxnmodels_p);
   if(psf_p[model]==0) {
-        TempImage<Float>* psfPtr = 
-	  new TempImage<Float> (TiledShape(image_p[model]->shape(), tileShape(model)), 
+        TempImage<float>* psfPtr = 
+	  new TempImage<float> (TiledShape(image_p[model]->shape(), tileShape(model)), 
 			    image_p[model]->coordinates(),
 				(workDirOnNFS_p || useMem_p) ? memoryMB : 0);
     
@@ -494,7 +494,7 @@ ImageInterface<Float>& ImageSkyModel::PSF(Int model)
 };
 
 
-ImageInterface<Float>& ImageSkyModel::residual(Int model) {
+ImageInterface<float>& ImageSkyModel::residual(int model) {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
@@ -505,10 +505,10 @@ ImageInterface<Float>& ImageSkyModel::residual(Int model) {
   }
   else {
     if(residualImage_p[model]==0) {
-      Double memoryMB=HostInfo::memoryFree()/1024.0/(MEMFACTOR*maxnmodels_p);
+      double memoryMB=HostInfo::memoryFree()/1024.0/(MEMFACTOR*maxnmodels_p);
       
-      TempImage<Float>* tempImagePtr =
-	new TempImage<Float> (TiledShape(image_p[model]->shape(), 
+      TempImage<float>* tempImagePtr =
+	new TempImage<float> (TiledShape(image_p[model]->shape(), 
 			      image_p[model]->niceCursorShape()),
 			      //IPosition(4, min(image_p[model]->shape()(0), 1000), min(image_p[model]->shape()(1), 1000), 1, 1)), 
 			       image_p[model]->coordinates(), memoryMB);
@@ -525,7 +525,7 @@ ImageInterface<Float>& ImageSkyModel::residual(Int model) {
   }
 }
 
-ImageInterface<Float>& ImageSkyModel::gS(Int model) 
+ImageInterface<float>& ImageSkyModel::gS(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
@@ -533,10 +533,10 @@ ImageInterface<Float>& ImageSkyModel::gS(Int model)
   //if(model>0&&(gS_p[model-1])) gS_p[model-1]->tempClose();
 
   if(gS_p[model]==0) {
-    Double memoryMB=HostInfo::memoryTotal(true)/1024/(MEMFACTOR*maxnmodels_p);
+    double memoryMB=HostInfo::memoryTotal(true)/1024/(MEMFACTOR*maxnmodels_p);
     
-      TempImage<Float>* gSPtr = 
-	new TempImage<Float> (TiledShape(image_p[model]->shape(), tileShape(model)), 
+      TempImage<float>* gSPtr = 
+	new TempImage<float> (TiledShape(image_p[model]->shape(), tileShape(model)), 
 			      image_p[model]->coordinates(), (workDirOnNFS_p || useMem_p) ? memoryMB : 0);
     
       //gSPtr->setMaximumCacheSize(gSPtr->shape().product()/10);
@@ -549,16 +549,16 @@ ImageInterface<Float>& ImageSkyModel::gS(Int model)
   return *gS_p[model];
 };
 
-ImageInterface<Float>& ImageSkyModel::ggS(Int model) 
+ImageInterface<float>& ImageSkyModel::ggS(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
 
   //if(model>0&&(ggS_p[model-1])) ggS_p[model-1]->tempClose();
 
   if(ggS_p[model]==0) {
-    Double memoryMB=HostInfo::memoryTotal(true)/1024/(MEMFACTOR*maxnmodels_p);
-    TempImage<Float>* ggSPtr = 
-      new TempImage<Float> (TiledShape(image_p[model]->shape(), tileShape(model)),
+    double memoryMB=HostInfo::memoryTotal(true)/1024/(MEMFACTOR*maxnmodels_p);
+    TempImage<float>* ggSPtr = 
+      new TempImage<float> (TiledShape(image_p[model]->shape(), tileShape(model)),
 			    image_p[model]->coordinates(),
 			    (workDirOnNFS_p || useMem_p) ? memoryMB : 0);
     
@@ -573,17 +573,17 @@ ImageInterface<Float>& ImageSkyModel::ggS(Int model)
   return *ggS_p[model];
 };
 
-ImageInterface<Float>& ImageSkyModel::fluxScale(Int model) 
+ImageInterface<float>& ImageSkyModel::fluxScale(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
 
   //  if(model>0&&(fluxScale_p[model-1])) fluxScale_p[model-1]->tempClose();
 
   if(fluxScale_p[model]==0) {
-    Double memoryMB=HostInfo::memoryTotal(true)/1024/(MEMFACTOR*maxnmodels_p);
+    double memoryMB=HostInfo::memoryTotal(true)/1024/(MEMFACTOR*maxnmodels_p);
     
-      TempImage<Float>* fluxScalePtr = 
-	new TempImage<Float> (TiledShape(image_p[model]->shape(), tileShape(model)),       
+      TempImage<float>* fluxScalePtr = 
+	new TempImage<float> (TiledShape(image_p[model]->shape(), tileShape(model)),       
 			    image_p[model]->coordinates(),
 			      (workDirOnNFS_p || useMem_p) ? memoryMB : 0);
     
@@ -604,7 +604,7 @@ ImageInterface<Float>& ImageSkyModel::fluxScale(Int model)
   return *fluxScale_p[model];
 };
 
-ImageInterface<Float>& ImageSkyModel::work(Int model) 
+ImageInterface<float>& ImageSkyModel::work(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
@@ -612,10 +612,10 @@ ImageInterface<Float>& ImageSkyModel::work(Int model)
   //  if(model>0&&(work_p[model-1])) work_p[model-1]->tempClose();
 
   if(work_p[model]==0) {
-    Double memoryMB=HostInfo::memoryTotal(true)/1024/(MEMFACTOR*maxnmodels_p);
+    double memoryMB=HostInfo::memoryTotal(true)/1024/(MEMFACTOR*maxnmodels_p);
     
-    TempImage<Float>* workPtr = 
-      new TempImage<Float> (TiledShape(image_p[model]->shape(),tileShape(model)),
+    TempImage<float>* workPtr = 
+      new TempImage<float> (TiledShape(image_p[model]->shape(),tileShape(model)),
 			    image_p[model]->coordinates(),
 			    (workDirOnNFS_p || useMem_p) ? memoryMB : 0);
     
@@ -629,7 +629,7 @@ ImageInterface<Float>& ImageSkyModel::work(Int model)
   return *work_p[model];
 };
 
-ImageInterface<Float>& ImageSkyModel::deltaImage(Int model) 
+ImageInterface<float>& ImageSkyModel::deltaImage(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
@@ -637,9 +637,9 @@ ImageInterface<Float>& ImageSkyModel::deltaImage(Int model)
   // if(model>0&&(deltaimage_p[model-1])) deltaimage_p[model-1]->tempClose();
 
   if(deltaimage_p[model]==0) {
-    Double memoryMB=HostInfo::memoryTotal(true)/1024/(MEMFACTOR*maxnmodels_p);
-        TempImage<Float>* deltaimagePtr = 
-	  new TempImage<Float> (TiledShape(image_p[model]->shape(),tileShape(model)), 
+    double memoryMB=HostInfo::memoryTotal(true)/1024/(MEMFACTOR*maxnmodels_p);
+        TempImage<float>* deltaimagePtr = 
+	  new TempImage<float> (TiledShape(image_p[model]->shape(),tileShape(model)), 
 			    image_p[model]->coordinates(),
 				(workDirOnNFS_p || useMem_p) ? memoryMB : 0);
     
@@ -653,19 +653,19 @@ ImageInterface<Float>& ImageSkyModel::deltaImage(Int model)
   return *deltaimage_p[model];
 };
 
-Matrix<Float>& ImageSkyModel::weight(Int model) 
+Matrix<float>& ImageSkyModel::weight(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
   if(weight_p[model]==0) {
-    weight_p[model] = new Matrix<Float>(1,1);
+    weight_p[model] = new Matrix<float>(1,1);
     AlwaysAssert(weight_p[model], AipsError);
-    *weight_p[model]=Float(0.0);
+    *weight_p[model]=float(0.0);
   }
   return *weight_p[model];
 };
 
-ImageBeamSet& ImageSkyModel::beam(Int model) 
+ImageBeamSet& ImageSkyModel::beam(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
@@ -679,26 +679,26 @@ ImageBeamSet& ImageSkyModel::beam(Int model)
 };
 
 
-Bool ImageSkyModel::free(Int model) 
+bool ImageSkyModel::free(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
-  Bool previous=solve_p[model];
+  bool previous=solve_p[model];
   solve_p[model]=true;
   return previous;
 };
 
-Bool ImageSkyModel::fix(Int model) 
+bool ImageSkyModel::fix(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
-  Bool previous=solve_p[model];
+  bool previous=solve_p[model];
   solve_p[model]=false;
   return previous;
 };
 
 
-Bool ImageSkyModel::isSolveable(Int model) 
+bool ImageSkyModel::isSolveable(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
@@ -706,21 +706,21 @@ Bool ImageSkyModel::isSolveable(Int model)
 };
 
 
-Bool ImageSkyModel::doFluxScale(Int model) 
+bool ImageSkyModel::doFluxScale(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
   return doFluxScale_p[model];
 };
 
-void ImageSkyModel::mandateFluxScale(Int model) 
+void ImageSkyModel::mandateFluxScale(int model) 
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
   doFluxScale_p[model]=true;
 };
 
-Bool ImageSkyModel::hasComponentList()
+bool ImageSkyModel::hasComponentList()
 {
   return (componentList_p);
 }
@@ -731,27 +731,27 @@ ComponentList& ImageSkyModel::componentList()
   return *componentList_p;
 }
 
-Long ImageSkyModel::cacheSize(Int model){
+long ImageSkyModel::cacheSize(int model){
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
   //  Long cachesize=(image_p[model]->shape()[0])*(image_p[model]->shape()[1])/4;
-  Long cachesize=(image_p[model]->shape().product());
+  long cachesize=(image_p[model]->shape().product());
   // return Long((HostInfo::memoryFree()/(sizeof(Float)*16)*1024));
 
   return cachesize;
 }
 
-IPosition ImageSkyModel::tileShape(Int model){
+IPosition ImageSkyModel::tileShape(int model){
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
-  Int x=Int(sqrt(Double(tileVol_p)));
+  int x=int(sqrt(double(tileVol_p)));
   IPosition shp(4, min(image_p[model]->shape()(0), x), min(image_p[model]->shape()(1), x), 1, 1);
   
   return shp;
 }
 
-void ImageSkyModel::setMemoryUse(Bool useMem){
+void ImageSkyModel::setMemoryUse(bool useMem){
   useMem_p=useMem;
 }
-void ImageSkyModel::setTileVol(Int  tileVol){
+void ImageSkyModel::setTileVol(int  tileVol){
   tileVol_p=tileVol;
 }
 

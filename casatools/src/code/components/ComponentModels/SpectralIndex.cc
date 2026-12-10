@@ -48,16 +48,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 SpectralIndex::SpectralIndex()
   :SpectralModel(),
    itsIndex(0.0),
-   itsStokesIndex(Vector<Double>(1, 0.0)),
+   itsStokesIndex(Vector<double>(1, 0.0)),
    itsError(0.0)
 {
   DebugAssert(ok(), AipsError);
 }
 
-SpectralIndex::SpectralIndex(const MFrequency& refFreq, Double exponent)
+SpectralIndex::SpectralIndex(const MFrequency& refFreq, double exponent)
   :SpectralModel(refFreq),
    itsIndex(exponent),
-   itsStokesIndex(Vector<Double>(1, exponent)),
+   itsStokesIndex(Vector<double>(1, exponent)),
    itsError(0.0)
 {
   DebugAssert(ok(), AipsError);
@@ -93,16 +93,16 @@ ComponentType::SpectralShape SpectralIndex::type() const {
   return ComponentType::SPECTRAL_INDEX;
 }
 
-const Double& SpectralIndex::index() const {
+const double& SpectralIndex::index() const {
    DebugAssert(ok(), AipsError);
    return itsIndex;
 }
-const Vector<Double>& SpectralIndex::stokesIndex() const {
+const Vector<double>& SpectralIndex::stokesIndex() const {
   DebugAssert(ok(), AipsError);
   return itsStokesIndex;
 
 }
-  void SpectralIndex::setIndex(const Double& newIndex) { 
+  void SpectralIndex::setIndex(const double& newIndex) { 
   itsIndex = newIndex;
   itsStokesIndex.resize(1);
   itsStokesIndex[0]=newIndex;
@@ -110,18 +110,18 @@ const Vector<Double>& SpectralIndex::stokesIndex() const {
 }
 
 
-  void SpectralIndex::setStokesIndex(const Vector<Double>& newIndex) { 
+  void SpectralIndex::setStokesIndex(const Vector<double>& newIndex) { 
   itsIndex = newIndex[0];
   itsStokesIndex.resize();
   itsStokesIndex=newIndex;
   DebugAssert(ok(), AipsError);
 }
 
-Double SpectralIndex::sample(const MFrequency& centerFreq) const {
+double SpectralIndex::sample(const MFrequency& centerFreq) const {
   DebugAssert(ok(), AipsError);
   const MFrequency& refFreq(refFrequency());
   const MFrequency::Ref& centerFreqFrame(centerFreq.getRef());
-  Double nu0;
+  double nu0;
   if (centerFreqFrame != refFreq.getRef()) {
     nu0 = MFrequency::Convert(refFreq,centerFreqFrame)().getValue().getValue();
   } else {
@@ -131,14 +131,14 @@ Double SpectralIndex::sample(const MFrequency& centerFreq) const {
     throw(AipsError("SpectralIndex::sample(...) - "
 		    "the reference frequency is zero or negative"));
   }
-  const Double nu = centerFreq.getValue().getValue();
+  const double nu = centerFreq.getValue().getValue();
   return pow(nu/nu0, itsIndex);
 }
 
 void SpectralIndex::sampleStokes(
-    const MFrequency& centerFreq, Vector<Double>& iquv
+    const MFrequency& centerFreq, Vector<double>& iquv
 ) const {
-    Vector<Double> scale(4);
+    Vector<double> scale(4);
     if(itsStokesIndex.nelements()==1){
       scale.resize(1);
       scale(0)=sample(centerFreq);
@@ -147,13 +147,13 @@ void SpectralIndex::sampleStokes(
     }
     if(iquv.nelements() != 4)
       throw(AipsError("SpectralIndex::sampleStokes(...) 4 stokes parameters expected"));
-    Double nu0=refFreqInFrame(centerFreq.getRef());
+    double nu0=refFreqInFrame(centerFreq.getRef());
     
     if (nu0 <= 0.0) {
       throw(AipsError("SpectralIndex::sampleStokes(...) - "
 		    "the reference frequency is zero or negative"));
     }
-    const Double nu = centerFreq.getValue().getValue();
+    const double nu = centerFreq.getValue().getValue();
     iquv[0] *= pow(nu/nu0, itsStokesIndex[0]);
     //u and v get scaled so that fractional linear pol 
     // is scaled by pow(nu/nu0, alpha[1]);
@@ -162,7 +162,7 @@ void SpectralIndex::sampleStokes(
     //similarly for scaling of fractional  circular pol
     
 
-    for (uInt k=1; k < 3; ++k){
+    for (unsigned int k=1; k < 3; ++k){
       iquv[k]*=pow(nu/nu0, itsStokesIndex[0]+itsStokesIndex[1]);
     }
     ///RM type rotation of linear pol. 
@@ -172,11 +172,11 @@ void SpectralIndex::sampleStokes(
       // Q'= cos(2*angle)*Q - sin(2*angle)*U
       // U'= sin(2*angle) *Q + cos(2*angle)*U
       // Q' and U' preserves fractional linear pol..and rotates it by angle
-      Double twoalpha=2*itsStokesIndex[2]*C::c*C::c*(nu0*nu0-nu*nu)/(nu*nu*nu0*nu0);
-      Double cos2alph=cos(twoalpha); 
-      Double sin2alph=sin(twoalpha);
+      double twoalpha=2*itsStokesIndex[2]*C::c*C::c*(nu0*nu0-nu*nu)/(nu*nu*nu0*nu0);
+      double cos2alph=cos(twoalpha); 
+      double sin2alph=sin(twoalpha);
       //Q'
-      Double tempQ=cos2alph*iquv[1]-sin2alph*iquv[2];
+      double tempQ=cos2alph*iquv[1]-sin2alph*iquv[2];
       //U'
       iquv[2]=sin2alph*iquv[1]+cos2alph*iquv[2];
       iquv[1]=tempQ;
@@ -184,15 +184,15 @@ void SpectralIndex::sampleStokes(
     iquv[3]*=pow(nu/nu0, itsStokesIndex[0]+itsStokesIndex[3]);
     
 }
-void SpectralIndex::sample(Vector<Double>& scale, 
+void SpectralIndex::sample(Vector<double>& scale, 
 			   const Vector<MFrequency::MVType>& frequencies, 
 			   const MFrequency::Ref& refFrame) const {
   DebugAssert(ok(), AipsError);
-  const uInt nSamples = frequencies.nelements();
+  const unsigned int nSamples = frequencies.nelements();
   DebugAssert(scale.nelements() == nSamples, AipsError);
 
   const MFrequency& refFreq(refFrequency());
-  Double nu0;
+  double nu0;
   if (refFrame != refFreq.getRef()) {
     nu0 = MFrequency::Convert(refFreq, refFrame)().getValue().getValue();
   } else {
@@ -203,15 +203,15 @@ void SpectralIndex::sample(Vector<Double>& scale,
 		    "the reference frequency is zero or negative"));
   }
 
-  Double nu;
-  for (uInt i = 0; i < nSamples; i++) {
+  double nu;
+  for (unsigned int i = 0; i < nSamples; i++) {
     nu = frequencies(i).getValue();
     scale(i) = pow(nu/nu0, itsIndex);
   }
 }
 
 void SpectralIndex::sampleStokes(
-    Matrix<Double>& iquv, const Vector<MFrequency::MVType>& frequencies, 
+    Matrix<double>& iquv, const Vector<MFrequency::MVType>& frequencies, 
     const MFrequency::Ref& refFrame
 ) const {
     ThrowIf(
@@ -222,14 +222,14 @@ void SpectralIndex::sampleStokes(
     const auto nu0 = refFreqInFrame(refFrame); 
     ThrowIf(nu0 <= 0.0, "the reference frequency is zero or negative");
 
-    Double nu;
+    double nu;
     //fractional linear and circular pol variation
     //u and v get scaled so that fractional linear pol 
     // is scaled by pow(nu/nu0, alpha[1]);
     // as I is scaled by alpha[0]
     //easily shown then that u and q are scaled by pow(nu/nu0, alpha[0]+alpha[1])
     //similarly for scaling of fractional  circular pol
-    for (uInt i=0; i<nSamples; ++i) {
+    for (unsigned int i=0; i<nSamples; ++i) {
         nu = frequencies(i).getValue();
         iquv(i, 0) *= pow(nu/nu0, itsStokesIndex(0));
         iquv(i, 3) *= pow(nu/nu0, itsStokesIndex(0) + itsStokesIndex(3));
@@ -243,13 +243,13 @@ void SpectralIndex::sampleStokes(
         // Q'= cos(2*angle)*Q - sin(2*angle)*U
         // U'= sin(2*angle) *Q + cos(2*angle)*U
         // Q' and U' preserves fractional linear pol..and rotates it by angle
-        for (uInt i = 0; i < nSamples; i++) {
+        for (unsigned int i = 0; i < nSamples; i++) {
             nu = frequencies(i).getValue();
-            Double twoalpha = 2*itsStokesIndex[2]*C::c*C::c*(nu0*nu0-nu*nu)/(nu*nu*nu0*nu0);
-            Double cos2alph = cos(twoalpha); 
-            Double sin2alph = sin(twoalpha);
+            double twoalpha = 2*itsStokesIndex[2]*C::c*C::c*(nu0*nu0-nu*nu)/(nu*nu*nu0*nu0);
+            double cos2alph = cos(twoalpha); 
+            double sin2alph = sin(twoalpha);
             //Q'
-            Double tempQ = cos2alph*iquv(i, 1) - sin2alph*iquv(i, 2);
+            double tempQ = cos2alph*iquv(i, 1) - sin2alph*iquv(i, 2);
             //U'
             iquv(i, 2) = sin2alph*iquv(i, 1) + cos2alph*iquv(i, 2);
             iquv(i, 1) = tempQ;
@@ -264,23 +264,23 @@ SpectralModel* SpectralIndex::clone() const {
   return tmpPtr;
 }
 
-uInt SpectralIndex::nParameters() const {
+unsigned int SpectralIndex::nParameters() const {
   DebugAssert(ok(), AipsError);
   return 1;
 }
 
-void SpectralIndex::setParameters(const Vector<Double>& newSpectralParms) {
+void SpectralIndex::setParameters(const Vector<double>& newSpectralParms) {
   DebugAssert(newSpectralParms.nelements() == nParameters(), AipsError);
   itsIndex = newSpectralParms(0);
   DebugAssert(ok(), AipsError);
 }
 
-Vector<Double> SpectralIndex::parameters() const {
+Vector<double> SpectralIndex::parameters() const {
   DebugAssert(ok(), AipsError);
-  return Vector<Double>(1, itsIndex);
+  return Vector<double>(1, itsIndex);
 }
 
-void SpectralIndex::setErrors(const Vector<Double>& newSpectralErrs) {
+void SpectralIndex::setErrors(const Vector<double>& newSpectralErrs) {
   DebugAssert(newSpectralErrs.nelements() == nParameters(), AipsError);
   if (newSpectralErrs(0) < 0.0) {
     LogIO logErr(LogOrigin("SpectralIndex", "setErrors(...)"));
@@ -291,12 +291,12 @@ void SpectralIndex::setErrors(const Vector<Double>& newSpectralErrs) {
   DebugAssert(ok(), AipsError);
 }
 
-Vector<Double> SpectralIndex::errors() const {
+Vector<double> SpectralIndex::errors() const {
   DebugAssert(ok(), AipsError);
-  return Vector<Double>(1, itsError);
+  return Vector<double>(1, itsError);
 }
 
-Bool SpectralIndex::fromRecord(String& errorMessage, 
+bool SpectralIndex::fromRecord(String& errorMessage, 
  			       const RecordInterface& record) {
   if (!SpectralModel::fromRecord(errorMessage, record)) return false;
   if (!record.isDefined(String("index"))) {
@@ -311,7 +311,7 @@ Bool SpectralIndex::fromRecord(String& errorMessage,
        errorMessage += "The 'index' field must be a scalar\n";
        return false;
      }
-     Double indexVal;
+     double indexVal;
      switch (record.dataType(index)) {
      case TpDouble:
      case TpFloat:
@@ -325,7 +325,7 @@ Bool SpectralIndex::fromRecord(String& errorMessage,
      setIndex(indexVal);
   }
   if(record.isDefined("stokesindex")){
-    Vector<Double> tempstokes=record.asArrayDouble("stokesindex");
+    Vector<double> tempstokes=record.asArrayDouble("stokesindex");
     if((tempstokes.nelements() != 4) && (tempstokes.nelements() != 1) ){
       errorMessage += "Stokes indices is not of length 1 or 4\n";
       return false;
@@ -335,7 +335,7 @@ Bool SpectralIndex::fromRecord(String& errorMessage,
   }
 //
   {
-      Vector<Double> errorVals(1, 0.0);
+      Vector<double> errorVals(1, 0.0);
       if (record.isDefined("error")) {
         const RecordFieldId error("error");
         const IPosition shape(1,1);
@@ -362,7 +362,7 @@ Bool SpectralIndex::fromRecord(String& errorMessage,
   return true;
 }
 
-Bool SpectralIndex::toRecord(String& errorMessage,
+bool SpectralIndex::toRecord(String& errorMessage,
  			     RecordInterface& record) const {
   DebugAssert(ok(), AipsError);
   if (!SpectralModel::toRecord(errorMessage, record)) return false;
@@ -373,7 +373,7 @@ Bool SpectralIndex::toRecord(String& errorMessage,
   return true;
 }
 
-Bool SpectralIndex::convertUnit(String& errorMessage,
+bool SpectralIndex::convertUnit(String& errorMessage,
 				const RecordInterface& record) {
   const String fieldString("index");
   if (!record.isDefined(fieldString)) {
@@ -390,7 +390,7 @@ Bool SpectralIndex::convertUnit(String& errorMessage,
   return true;
 }
 
-Bool SpectralIndex::ok() const {
+bool SpectralIndex::ok() const {
     if (!SpectralModel::ok()) return false;
     ThrowIf(
         refFrequency().getValue().getValue() <= 0.0,

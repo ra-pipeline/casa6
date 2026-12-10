@@ -39,7 +39,7 @@ template<class T> RFlagWord RFChunkStats::getCorrMask ( const casacore::Vector<T
 {
   RFlagWord mask=0;
   // loop over polzn spec
-  for( casacore::uInt i=0; i<corrspec.nelements(); i++ )
+  for( unsigned int i=0; i<corrspec.nelements(); i++ )
   {
     // convert element of polspec to casacore::Stokes type
     casacore::Stokes::StokesTypes type = casacore::Stokes::type( corrspec(i) );
@@ -49,7 +49,7 @@ template<class T> RFlagWord RFChunkStats::getCorrMask ( const casacore::Vector<T
       throw(casacore::AipsError( "Unknown correlation type: " + oss.str()));
     }
     // find this type in current corrarizations
-    casacore::Int icorr = findCorrType(type,corrtypes);
+    int icorr = findCorrType(type,corrtypes);
     if( icorr>=0 )
       mask |= (1<<icorr);
   }

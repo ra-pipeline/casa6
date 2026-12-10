@@ -65,7 +65,7 @@ ImageDecomposer<T>::ImageDecomposer(const casacore::ImageInterface<T>& image)
    itsMaxIter(256),
    itsConvCriteria(0.001)
 {
-  itsMapPtr = new casacore::TempLattice<casacore::Int>(casacore::TiledShape(itsShape), 1); 
+  itsMapPtr = new casacore::TempLattice<int>(casacore::TiledShape(itsShape), 1); 
   if (!itsMapPtr) {
      delete itsImagePtr;
      throw(casacore::AipsError("Failed to create internal TempLattice"));
@@ -85,7 +85,7 @@ ImageDecomposer<T>::ImageDecomposer(const ImageDecomposer<T>& other)
    itsNRegions(0),
    itsNComponents(0)
 {
-  itsMapPtr = new casacore::TempLattice<casacore::Int>(casacore::TiledShape(itsShape), 1);  
+  itsMapPtr = new casacore::TempLattice<int>(casacore::TiledShape(itsShape), 1);  
   if (!itsMapPtr) {
      delete itsImagePtr;
      throw(casacore::AipsError("Failed to create internal TempLattice"));
@@ -171,15 +171,15 @@ void ImageDecomposer<T>::setImage(casacore::ImageInterface<T>& image)
 */
 
 template <class T>
-void ImageDecomposer<T>::setDeblend(casacore::Bool deblendIt)
+void ImageDecomposer<T>::setDeblend(bool deblendIt)
 {
   itsDeblendIt = deblendIt;
   return;
 }
 
 template <class T>
-void ImageDecomposer<T>::setDeblendOptions(T thresholdVal,casacore::uInt nContour,
-                                           casacore::Int minRange, casacore::Int nAxis)
+void ImageDecomposer<T>::setDeblendOptions(T thresholdVal,unsigned int nContour,
+                                           int minRange, int nAxis)
 {
   itsThresholdVal = thresholdVal;
   itsNContour = nContour;
@@ -189,15 +189,15 @@ void ImageDecomposer<T>::setDeblendOptions(T thresholdVal,casacore::uInt nContou
 }
 
 template <class T>
-void ImageDecomposer<T>::setFit(casacore::Bool fitIt)
+void ImageDecomposer<T>::setFit(bool fitIt)
 {
   itsFitIt = fitIt;
   return;
 }   
 
 template <class T>
-void ImageDecomposer<T>::setFitOptions(T maximumRMS, casacore::Int maxRetries, 
-                                       casacore::uInt maxIter, T convCriteria)
+void ImageDecomposer<T>::setFitOptions(T maximumRMS, int maxRetries, 
+                                       unsigned int maxIter, T convCriteria)
 {
   itsMaximumRMS = maximumRMS;
   itsMaxRetries = maxRetries;
@@ -225,13 +225,13 @@ void ImageDecomposer<T>::copyOptions(const ImageDecomposer<T> &other)
 
 
 template <class T>
-int ImageDecomposer<T>::getCell(casacore::Int x, casacore::Int y) const
+int ImageDecomposer<T>::getCell(int x, int y) const
 {
   return itsMapPtr->getAt(casacore::IPosition(2,x,y));
 }
 
 template <class T>
-int ImageDecomposer<T>::getCell(casacore::Int x, casacore::Int y, casacore::Int z) const
+int ImageDecomposer<T>::getCell(int x, int y, int z) const
 {
   return itsMapPtr->getAt(casacore::IPosition(3,x,y,z));
 }
@@ -243,19 +243,19 @@ int ImageDecomposer<T>::getCell(const casacore::IPosition& coord) const
 
 
 template <class T>
-void ImageDecomposer<T>::setCell(casacore::Int x, casacore::Int y, casacore::Int sval)
+void ImageDecomposer<T>::setCell(int x, int y, int sval)
 {
   itsMapPtr->putAt(sval, casacore::IPosition(2,x,y));
   return;
 }
 template <class T>
-void ImageDecomposer<T>::setCell(casacore::Int x, casacore::Int y, casacore::Int z, casacore::Int sval)
+void ImageDecomposer<T>::setCell(int x, int y, int z, int sval)
 {
   itsMapPtr->putAt(sval, casacore::IPosition(3,x,y,z));
   return;
 }
 template <class T>
-void ImageDecomposer<T>::setCell(const casacore::IPosition& coord, casacore::Int sval)
+void ImageDecomposer<T>::setCell(const casacore::IPosition& coord, int sval)
 {
   itsMapPtr->putAt(sval, coord);
   return;
@@ -268,7 +268,7 @@ casacore::IPosition ImageDecomposer<T>::shape() const
 }
 
 template <class T>
-int ImageDecomposer<T>::shape(casacore::uInt axis) const
+int ImageDecomposer<T>::shape(unsigned int axis) const
 {
   if (itsDim > axis) return itsShape(axis);
   return 1;
@@ -279,13 +279,13 @@ int ImageDecomposer<T>::shape(casacore::uInt axis) const
 //and/or decomposed.
 
 template <class T>
-casacore::uInt ImageDecomposer<T>::numRegions() const
+unsigned int ImageDecomposer<T>::numRegions() const
 {
   return itsNRegions;
 }
 
 template <class T>
-casacore::uInt ImageDecomposer<T>::numComponents() const
+unsigned int ImageDecomposer<T>::numComponents() const
 {
   return itsNComponents;
 }
@@ -303,13 +303,13 @@ bool ImageDecomposer<T>::isDecomposed() const
 }
 
 template <class T>
-T ImageDecomposer<T>::getImageVal(casacore::Int x, casacore::Int y) const
+T ImageDecomposer<T>::getImageVal(int x, int y) const
 {
   return getImageVal(casacore::IPosition(2,x,y));
 }
 
 template <class T>
-T ImageDecomposer<T>::getImageVal(casacore::Int x, casacore::Int y, casacore::Int z) const
+T ImageDecomposer<T>::getImageVal(int x, int y, int z) const
 {
   return getImageVal(casacore::IPosition(3,x,y,z));
 }
@@ -322,13 +322,13 @@ T ImageDecomposer<T>::getImageVal(casacore::IPosition coord) const
 
   
 template <class T>
-int ImageDecomposer<T>::getContourVal(casacore::Int x, casacore::Int y, const casacore::Vector<T>& clevels) const
+int ImageDecomposer<T>::getContourVal(int x, int y, const casacore::Vector<T>& clevels) const
 {
   return getContourVal(casacore::IPosition(2,x,y), clevels);
 }
 
 template <class T>
-int ImageDecomposer<T>::getContourVal(casacore::Int x, casacore::Int y, casacore::Int z,
+int ImageDecomposer<T>::getContourVal(int x, int y, int z,
                                       const casacore::Vector<T>& clevels) const
 {
   return getContourVal(casacore::IPosition(3,x,y,z), clevels); 
@@ -339,7 +339,7 @@ int ImageDecomposer<T>::getContourVal(casacore::IPosition coord,
                                       const casacore::Vector<T>& clevels) const
 {
   T val = itsImagePtr->getAt(coord);
-  for (casacore::uInt c = 0; c < clevels.nelements(); c++) {
+  for (unsigned int c = 0; c < clevels.nelements(); c++) {
     if (val < clevels(c)) return c - 1;
   }
   return clevels.nelements()-1;
@@ -348,7 +348,7 @@ int ImageDecomposer<T>::getContourVal(casacore::IPosition coord,
 template <class T>
 int ImageDecomposer<T>::getContourVal(T val, const casacore::Vector<T>& clevels) const
 {
-  for (casacore::uInt c = 0; c < clevels.nelements(); c++) {
+  for (unsigned int c = 0; c < clevels.nelements(); c++) {
     if (val < clevels(c)) return c - 1;
   }
   return clevels.nelements()-1;
@@ -363,7 +363,7 @@ casacore::Vector<T> ImageDecomposer<T>::autoContour(T mincon, T maxcon, T inc) c
   }
   if ((maxcon - mincon) * inc < 0) inc = -inc;
 
-  casacore::Int c = 0;
+  int c = 0;
   for (T cl = mincon; cl <= maxcon; cl += inc) c++;
 
   casacore::Vector<T> contours(c);
@@ -375,7 +375,7 @@ casacore::Vector<T> ImageDecomposer<T>::autoContour(T mincon, T maxcon, T inc) c
 }
 
 template <class T>
-casacore::Vector<T> ImageDecomposer<T>::autoContour(casacore::Int nContours, T minValue) const
+casacore::Vector<T> ImageDecomposer<T>::autoContour(int nContours, T minValue) const
 {
 // IMPR: a noise estimate to determine default value of lowest contour
 // would be useful.
@@ -389,7 +389,7 @@ casacore::Vector<T> ImageDecomposer<T>::autoContour(casacore::Int nContours, T m
 
 // Make maximum contour ~1/3 contour increment less than max value of image
 
-  for (casacore::Int i=0; i<nContours; i++) {
+  for (int i=0; i<nContours; i++) {
     contours(i) =  minValue + (maxValue-minValue)*i/(nContours-1);
   }
 //
@@ -398,7 +398,7 @@ casacore::Vector<T> ImageDecomposer<T>::autoContour(casacore::Int nContours, T m
 
 template <class T>
 casacore::Vector<T> ImageDecomposer<T>::autoContour(const casacore::Function1D<T>& fn,
-                                          casacore::Int ncontours, T minvalue) const
+                                          int ncontours, T minvalue) const
 {
 // NOTE: This function has not been recently tested.
 
@@ -406,7 +406,7 @@ casacore::Vector<T> ImageDecomposer<T>::autoContour(const casacore::Function1D<T
   T maxvalue;
   T calibzero, calibmax;
 // 
-  for (casacore::Int i=1; i<ncontours; i++) {
+  for (int i=1; i<ncontours; i++) {
     if (fn(T(i-1))>fn(T(i))) {
        throw(casacore::AipsError("ImageDecomposer<T>::autoContour-"
                        " fn must be nondecreasing in domain"));
@@ -418,7 +418,7 @@ casacore::Vector<T> ImageDecomposer<T>::autoContour(const casacore::Function1D<T
   calibzero = minvalue - fn(T(0));
   calibmax = (maxvalue - calibzero) / fn(ncontours - 1);
 //
-  for (casacore::Int i=0; i<ncontours; i++) {
+  for (int i=0; i<ncontours; i++) {
     contours(i) = calibzero + calibmax*fn(i);
   }
 //
@@ -433,15 +433,15 @@ casacore::Matrix<T> ImageDecomposer<T>::componentList() const
   casacore::Matrix<T> worldList;
   worldList = itsList;
 
-  for (casacore::uInt g = 0; g < itsNComponents; g++)
+  for (unsigned int g = 0; g < itsNComponents; g++)
   {
-    casacore::Vector<casacore::Double> centercoords(itsDim);  //casacore::CoordinateSystem uses casacore::Double only
-    casacore::Vector<casacore::Double> compwidth(itsDim);
-    for (casacore::uInt d = 0; d < itsDim; d++)
+    casacore::Vector<double> centercoords(itsDim);  //casacore::CoordinateSystem uses casacore::Double only
+    casacore::Vector<double> compwidth(itsDim);
+    for (unsigned int d = 0; d < itsDim; d++)
     {
       centercoords(d) = itsList(g,1+d);
     }
-    for (casacore::uInt d = 0; d < itsDim; d++)
+    for (unsigned int d = 0; d < itsDim; d++)
     {
       compwidth(d) = itsList(g,1+itsDim+d);
     }
@@ -450,11 +450,11 @@ casacore::Matrix<T> ImageDecomposer<T>::componentList() const
     itsImagePtr->coordinates().toWorld(compwidth, compwidth);
     itsImagePtr->coordinates().makeWorldRelative(compwidth);
 
-    for (casacore::uInt d = 0; d < itsDim; d++)
+    for (unsigned int d = 0; d < itsDim; d++)
     {
       worldList(g,1+d) = centercoords(d);
     }
-    for (casacore::uInt d = 0; d < itsDim; d++)
+    for (unsigned int d = 0; d < itsDim; d++)
     {
       if (itsDim == 2 && d == 1) continue; // 2d: axis ratio, not x-width
       worldList(g,1+itsDim+d) = compwidth(d);
@@ -520,10 +520,10 @@ void ImageDecomposer<T>::findAreaGlobalMax(T& maxval, casacore::IPosition& maxva
 
 template <class T>
 casacore::Vector<T> ImageDecomposer<T>::findAreaLocalMax(casacore::IPosition blc, casacore::IPosition trc,
-                                               casacore::Int naxis) const
+                                               int naxis) const
 {
-  casacore::uInt const blocksize = 10;
-  casacore::uInt maxn = 0;
+  unsigned int const blocksize = 10;
+  unsigned int maxn = 0;
   casacore::Vector<T> maxvals;
   correctBlcTrc (blc, trc);
 //
@@ -549,10 +549,10 @@ template <class T>
 void ImageDecomposer<T>::findAreaLocalMax(casacore::Vector<T>& maxvals, 
                                           casacore::Block<casacore::IPosition>& maxvalpos,
                                           casacore::IPosition blc, casacore::IPosition trc,
-                                          casacore::Int naxis) const
+                                          int naxis) const
 {
-  casacore::uInt const blocksize = 10;
-  casacore::uInt maxn = 0;
+  unsigned int const blocksize = 10;
+  unsigned int maxn = 0;
   maxvals.resize();
   maxvalpos.resize(0);
   correctBlcTrc(blc, trc);
@@ -580,10 +580,10 @@ void ImageDecomposer<T>::findAreaLocalMax(casacore::Vector<T>& maxvals,
 
 
 template <class T>
-casacore::Vector<T> ImageDecomposer<T>::findRegionLocalMax(casacore::Int regionID, casacore::Int naxis) const
+casacore::Vector<T> ImageDecomposer<T>::findRegionLocalMax(int regionID, int naxis) const
 {
-  casacore::uInt const blocksize = 10;
-  casacore::uInt maxn = 0;
+  unsigned int const blocksize = 10;
+  unsigned int maxn = 0;
   casacore::Vector<T> maxvals;
   {
     casacore::IPosition pos(itsDim,0); 
@@ -606,10 +606,10 @@ casacore::Vector<T> ImageDecomposer<T>::findRegionLocalMax(casacore::Int regionI
 template <class T>
 void ImageDecomposer<T>::findRegionLocalMax(casacore::Vector<T>& maxvals, 
                                             casacore::Block<casacore::IPosition>& maxvalpos,
-                                            casacore::Int regionID, casacore::Int naxis) const
+                                            int regionID, int naxis) const
 {
-  casacore::uInt const blocksize = 10;
-  casacore::uInt maxn = 0;
+  unsigned int const blocksize = 10;
+  unsigned int maxn = 0;
   maxvals.resize();
   maxvalpos.resize(0);
 //
@@ -643,7 +643,7 @@ casacore::Vector<T> ImageDecomposer<T>::findAllRegionGlobalMax() const
   //one, the array returned by this function begin with zero, so there is
   //an offset of one between itsMapPtr IDs and those used by this function.
 
-  casacore::Int r;
+  int r;
   T val; 
   casacore::Vector<T> maxval(itsNRegions);
   maxval = 0.0; 
@@ -670,7 +670,7 @@ void ImageDecomposer<T>::findAllRegionGlobalMax(casacore::Vector<T>& maxvals,
   //one, the arrays returned by this function begin with zero, so there is
   //an offset of one between itsMapPtr IDs and those used by this function.
 
-  casacore::Int r;
+  int r;
   T val; 
 
   maxvals.resize(itsNRegions);
@@ -697,7 +697,7 @@ void ImageDecomposer<T>::findAllRegionGlobalMax(casacore::Vector<T>& maxvals,
 
 
 template <class T>
-bool ImageDecomposer<T>::isLocalMax(const casacore::IPosition& pos, casacore::Int naxis) const
+bool ImageDecomposer<T>::isLocalMax(const casacore::IPosition& pos, int naxis) const
 {
   if (pos.nelements()==2) {
      return isLocalMax(pos(0), pos(1), naxis);
@@ -711,15 +711,15 @@ bool ImageDecomposer<T>::isLocalMax(const casacore::IPosition& pos, casacore::In
 }
 
 template <class T>
-bool ImageDecomposer<T>::isLocalMax(casacore::Int x, casacore::Int y, casacore::Int naxis) const
+bool ImageDecomposer<T>::isLocalMax(int x, int y, int naxis) const
 {
   T val = getImageVal(x,y);
-  casacore::Int ximin = (x>0)? -1:0;
-  casacore::Int yimin = (y>0)? -1:0;
-  casacore::Int ximax = (x+1<shape(0))? 1:0;
-  casacore::Int yimax = (y+1<shape(1))? 1:0;
-  for (casacore::Int xi=ximin; xi<=ximax; xi++) {
-    for (casacore::Int yi=yimin; yi<=yimax; yi++) {
+  int ximin = (x>0)? -1:0;
+  int yimin = (y>0)? -1:0;
+  int ximax = (x+1<shape(0))? 1:0;
+  int yimax = (y+1<shape(1))? 1:0;
+  for (int xi=ximin; xi<=ximax; xi++) {
+    for (int yi=yimin; yi<=yimax; yi++) {
       if   ( ((naxis > 0) || !(xi || yi))
           && ((naxis > 1) || !(xi && yi))
 	  && (getImageVal(x+xi,y+yi) > val))  {
@@ -732,18 +732,18 @@ bool ImageDecomposer<T>::isLocalMax(casacore::Int x, casacore::Int y, casacore::
 }
 
 template <class T>
-bool ImageDecomposer<T>::isLocalMax(casacore::Int x, casacore::Int y, casacore::Int z, casacore::Int naxis) const
+bool ImageDecomposer<T>::isLocalMax(int x, int y, int z, int naxis) const
 {
   T maxval = getImageVal(x,y,z);
-  casacore::Int ximin = (x>0)? -1:0;
-  casacore::Int yimin = (y>0)? -1:0;
-  casacore::Int zimin = (z>0)? -1:0;
-  casacore::Int ximax = (x+1<shape(0))? 1:0;
-  casacore::Int yimax = (y+1<shape(1))? 1:0;
-  casacore::Int zimax = (z+1<shape(2))? 1:0;
-  for (casacore::Int xi=ximin; xi<=ximax; xi++) {
-    for (casacore::Int yi=yimin; yi<=yimax; yi++) {
-      for (casacore::Int zi=zimin; zi<=zimax; zi++) {
+  int ximin = (x>0)? -1:0;
+  int yimin = (y>0)? -1:0;
+  int zimin = (z>0)? -1:0;
+  int ximax = (x+1<shape(0))? 1:0;
+  int yimax = (y+1<shape(1))? 1:0;
+  int zimax = (z+1<shape(2))? 1:0;
+  for (int xi=ximin; xi<=ximax; xi++) {
+    for (int yi=yimin; yi<=yimax; yi++) {
+      for (int zi=zimin; zi<=zimax; zi++) {
         if ( ((naxis > 0) || !(xi || yi || zi))
           && ((naxis > 1) || !((xi && yi) || (xi && zi) || (yi && zi) ))      
           && ((naxis > 2) || !(xi && yi && zi))
@@ -774,9 +774,9 @@ void ImageDecomposer<T>::estimateComponentWidths(casacore::Matrix<T>& width,
 // calculateMoments() except on non-deblended images.
 
   width.resize(maxvalpos.nelements(), itsDim);
-  casacore::Bool dblflag; 
+  bool dblflag; 
 //
-  for (casacore::uInt r = 0; r < maxvalpos.nelements(); r++) {
+  for (unsigned int r = 0; r < maxvalpos.nelements(); r++) {
     casacore::IPosition lpos(itsDim);
     casacore::IPosition rpos(itsDim);
     casacore::IPosition maxpos(itsDim); 
@@ -784,7 +784,7 @@ void ImageDecomposer<T>::estimateComponentWidths(casacore::Matrix<T>& width,
     T maxvalr = getImageVal(maxpos);
     T thrval = maxvalr*0.25;
     T val, prevval;
-    for (casacore::uInt a = 0; a < itsDim; a++) {
+    for (unsigned int a = 0; a < itsDim; a++) {
       dblflag = 0;
       lpos = maxpos;
       val = maxvalr;
@@ -839,7 +839,7 @@ void ImageDecomposer<T>::estimateComponentWidths(casacore::Matrix<T>& width,
 }
 
 template <class T>
-casacore::Array<T> ImageDecomposer<T>::calculateMoments(casacore::Int region) const
+casacore::Array<T> ImageDecomposer<T>::calculateMoments(int region) const
 {
   // Calculates the moments of an image region up to second order.  
 
@@ -946,7 +946,7 @@ void ImageDecomposer<T>::boundRegions(casacore::Block<casacore::IPosition>& blc,
   DebugAssert(blc.nelements() == itsNRegions, casacore::AipsError);
   DebugAssert(trc.nelements() == itsNRegions, casacore::AipsError);
    
-  for (casacore::uInt r=0; r<itsNRegions; r++) {
+  for (unsigned int r=0; r<itsNRegions; r++) {
     blc[r] = itsShape;
     trc[r] = casacore::IPosition(itsDim,0);
   }
@@ -954,11 +954,11 @@ void ImageDecomposer<T>::boundRegions(casacore::Block<casacore::IPosition>& blc,
   {
     casacore::IPosition pos(itsDim,0); 
     decrement(pos);
-    casacore::Int r;
+    int r;
     while (increment(pos,shape())) {
         r = getCell(pos);
         if (r > 0) {
-          for (casacore::uInt i = 0; i < itsDim; i++) {
+          for (unsigned int i = 0; i < itsDim; i++) {
             if (blc[r-1](i) > pos(i)) blc[r-1](i) = pos(i);
             if (trc[r-1](i) <= pos(i)) trc[r-1](i) = pos(i)+1;
           }
@@ -985,13 +985,13 @@ template <class T>
 void ImageDecomposer<T>::clear()
 {
   //Clear the component map
-  casacore::LatticeIterator<casacore::Int> iter(*itsMapPtr);
-  casacore::Bool deleteIt;
-  casacore::Int* p = 0;
+  casacore::LatticeIterator<int> iter(*itsMapPtr);
+  bool deleteIt;
+  int* p = 0;
   for (iter.reset(); !iter.atEnd(); iter++) {
-     casacore::Array<casacore::Int>& tmp = iter.rwCursor();
+     casacore::Array<int>& tmp = iter.rwCursor();
      p = tmp.getStorage(deleteIt);
-     for (casacore::uInt i=0; i<tmp.nelements(); i++) if (p[i] != MASKED) p[i] = 0;
+     for (unsigned int i=0; i<tmp.nelements(); i++) if (p[i] != MASKED) p[i] = 0;
      tmp.putStorage(p, deleteIt);
   }
   itsNRegions = 0;
@@ -1004,7 +1004,7 @@ void ImageDecomposer<T>::clear()
 
 
 template <class T>
-void ImageDecomposer<T>::destroyRegions(const casacore::Vector<casacore::Bool>& killRegion)
+void ImageDecomposer<T>::destroyRegions(const casacore::Vector<bool>& killRegion)
 {
   //Wipes out any regions whose corresponding values in killRegion are true
   // by setting all pixel values in the componentmap set to that region to
@@ -1015,7 +1015,7 @@ void ImageDecomposer<T>::destroyRegions(const casacore::Vector<casacore::Bool>& 
     casacore::IPosition pos(itsDim,0); decrement(pos);
     while (increment(pos,shape()))
     {     
-      casacore::Int reg = getCell(pos);
+      int reg = getCell(pos);
       if (reg > 0 && killRegion(reg-1)) setCell(pos,0);
     } 
   }
@@ -1035,9 +1035,9 @@ void ImageDecomposer<T>::renumberRegions()
   // 113  becomes 112
   // 113          112
 
-  casacore::Vector<casacore::Bool> regpresent(itsNRegions+1, 0);
-  casacore::Vector<casacore::Int> renumregs(itsNRegions+1);
-  casacore::uInt const ngpar = itsDim * 3;
+  casacore::Vector<bool> regpresent(itsNRegions+1, 0);
+  casacore::Vector<int> renumregs(itsNRegions+1);
+  unsigned int const ngpar = itsDim * 3;
 
   //any region that has any pixel members is flagged as 1, others left 0
 
@@ -1045,14 +1045,14 @@ void ImageDecomposer<T>::renumberRegions()
     casacore::IPosition pos(itsDim,0); decrement(pos);
     while (increment(pos,shape()))
     {     
-      casacore::Int reg = getCell(pos);
+      int reg = getCell(pos);
       if (reg >= 0) regpresent(reg) = 1;
     } 
   }
 
   //determine new # of regions and which regions will be renumbered to what
-  casacore::uInt newnr = 0;
-  for (casacore::uInt r = 1; r <= itsNRegions; r++)
+  unsigned int newnr = 0;
+  for (unsigned int r = 1; r <= itsNRegions; r++)
     if (regpresent(r)) renumregs(r) = ++newnr;
 
   if (newnr < itsNRegions)
@@ -1064,7 +1064,7 @@ void ImageDecomposer<T>::renumberRegions()
       casacore::IPosition pos(itsDim,0); decrement(pos);
       while (increment(pos,shape()))
       {     
-        casacore::Int reg = getCell(pos);
+        int reg = getCell(pos);
         if (reg >= 0) setCell(pos, renumregs(reg));
       }
     }
@@ -1075,9 +1075,9 @@ void ImageDecomposer<T>::renumberRegions()
       casacore::Matrix<T> oldcomponentlist(itsList);
 
       itsList.resize(newnr, ngpar);   
-      for (casacore::Int c = 0; c < casacore::Int(itsNComponents); c++)
+      for (int c = 0; c < int(itsNComponents); c++)
         if (regpresent(c+1) && (c+1 != renumregs(c+1)))
-          for (casacore::uInt p = 0; p < 9; p++)
+          for (unsigned int p = 0; p < 9; p++)
             itsList(renumregs(c+1)-1,p) = oldcomponentlist(c+1,p);
 
       itsNComponents = newnr;
@@ -1099,7 +1099,7 @@ void ImageDecomposer<T>::synthesize(const ImageDecomposer<T>& subdecomposer,
 // program does not perform any blending between components.  
 // Otherwise, false detections are likely.
 
-  casacore::uInt ngpar = 0;
+  unsigned int ngpar = 0;
   if (itsDim == 2) ngpar = 6; 
   if (itsDim == 3) ngpar = 9;
 
@@ -1107,7 +1107,7 @@ void ImageDecomposer<T>::synthesize(const ImageDecomposer<T>& subdecomposer,
 // is closer.
 
   casacore::IPosition scanlimit(itsDim);  //submap-indexed
-  for (casacore::uInt i=0; i<itsDim; i++)  {
+  for (unsigned int i=0; i<itsDim; i++)  {
     if (subdecomposer.shape(i) > shape(i) - blc(i)) {
       scanlimit(i) = shape(i) - blc(i);
     } else {
@@ -1135,14 +1135,14 @@ void ImageDecomposer<T>::synthesize(const ImageDecomposer<T>& subdecomposer,
     casacore::Matrix<T> oldList;   
     oldList = itsList;
     itsList.resize(itsNComponents+subdecomposer.numComponents(),ngpar);
-    for (casacore::uInt c = 0; c < itsNComponents; c++) {
-      for (casacore::uInt p = 0; p < ngpar; p++) {
+    for (unsigned int c = 0; c < itsNComponents; c++) {
+      for (unsigned int p = 0; p < ngpar; p++) {
         itsList(c,p) = oldList(c,p);  //copy after resize
       }
     }
 
-    for (casacore::uInt subc = 0; subc < subdecomposer.numComponents(); subc++) {
-      for (casacore::uInt p = 0; p < ngpar; p++) {
+    for (unsigned int subc = 0; subc < subdecomposer.numComponents(); subc++) {
+      for (unsigned int p = 0; p < ngpar; p++) {
         itsList(itsNComponents+subc,p)=subdecomposer.itsList(subc,p);     
       }
       // make adjustments to center values due to offset
@@ -1171,7 +1171,7 @@ void ImageDecomposer<T>::synthesize(const ImageDecomposer<T>& subdecomposer,
 
 
 template <class T>
-casacore::uInt ImageDecomposer<T>::identifyRegions(T thrval, casacore::Int naxis)
+unsigned int ImageDecomposer<T>::identifyRegions(T thrval, int naxis)
 {
 // Performs a single threshold scan on the image.  In other words,
 // identifies all contigous blocks of pixels in the target image above the
@@ -1183,10 +1183,10 @@ casacore::uInt ImageDecomposer<T>::identifyRegions(T thrval, casacore::Int naxis
 // more efficient.  However, it complicated the code excessively (this
 // program is already far too long.)  It could be resurrected if necessary.
 
-  casacore::Int const blocksize = 1024;  //increment to grow size of anchor array
-  casacore::Int const pageexpsize = 128;
-  casacore::Int cnum = 0;  //region number
-  if (naxis > casacore::Int(itsDim)) naxis = itsDim;  
+  int const blocksize = 1024;  //increment to grow size of anchor array
+  int const pageexpsize = 128;
+  int cnum = 0;  //region number
+  if (naxis > int(itsDim)) naxis = itsDim;  
 
 // The program first scans through the image until it finds any pixel in
 // any region.  Once there, it immediately scans all 6 adjacent pixels, 
@@ -1226,12 +1226,12 @@ casacore::uInt ImageDecomposer<T>::identifyRegions(T thrval, casacore::Int naxis
 // So the program allocates 'pages' of anchors as they become necessary,
 // but continually deletes pages of anchors that have already been used.
 
-    casacore::Int seta = -1;   //index of highest established anchor
-    casacore::Int geta = -1;   //index of highest analyzed anchor
+    int seta = -1;   //index of highest established anchor
+    int geta = -1;   //index of highest analyzed anchor
                      //the active surface is all anchors geta < a < seta
-    casacore::PtrBlock<casacore::Matrix<casacore::Int> *> aindex(pageexpsize);  //anchor structure
-    casacore::Int setblock = -1;  //index of page containing highest established anchor
-    casacore::Int getblock = -1;  //index of page containing highest analyzed anchor
+    casacore::PtrBlock<casacore::Matrix<int> *> aindex(pageexpsize);  //anchor structure
+    int setblock = -1;  //index of page containing highest established anchor
+    int getblock = -1;  //index of page containing highest analyzed anchor
     setCell(pos,cnum);
 
     do  { //(geta < seta)  
@@ -1244,16 +1244,16 @@ casacore::uInt ImageDecomposer<T>::identifyRegions(T thrval, casacore::Int naxis
       //naxis = 2: scan 18 adjacent cells (axes and 2-axis diagonals)
       //naxis = 3: scan 26 adjacent cells (axes and 2/3-axis diagonals)
 
-      casacore::Int ximin = (pos(0)>0)? -1:0;
-      casacore::Int yimin = (pos(1)>0)? -1:0;
-      casacore::Int zimin = ((itsDim>=3)&&(pos(2)>0))? -1:0;
-      casacore::Int ximax = (pos(0)+1<shape(0))? 1:0;
-      casacore::Int yimax = (pos(1)+1<shape(1))? 1:0;
-      casacore::Int zimax = ((itsDim>=3)&&(pos(2)+1<shape(2)))? 1:0;  //safe for 2D
+      int ximin = (pos(0)>0)? -1:0;
+      int yimin = (pos(1)>0)? -1:0;
+      int zimin = ((itsDim>=3)&&(pos(2)>0))? -1:0;
+      int ximax = (pos(0)+1<shape(0))? 1:0;
+      int yimax = (pos(1)+1<shape(1))? 1:0;
+      int zimax = ((itsDim>=3)&&(pos(2)+1<shape(2)))? 1:0;  //safe for 2D
 //
-      for (casacore::Int xi=ximin; xi<=ximax; xi++) {
-        for (casacore::Int yi=yimin; yi<=yimax; yi++) {
-          for (casacore::Int zi=zimin; zi<=zimax; zi++) {
+      for (int xi=ximin; xi<=ximax; xi++) {
+        for (int yi=yimin; yi<=yimax; yi++) {
+          for (int zi=zimin; zi<=zimax; zi++) {
             if ( (xi || yi || zi) &&
                 ((naxis > 1) || !((xi && yi) || (xi && zi) || (yi && zi) )) &&
 	        ((naxis > 2) || !(xi && yi && zi))) {
@@ -1274,11 +1274,11 @@ casacore::uInt ImageDecomposer<T>::identifyRegions(T thrval, casacore::Int naxis
                   if ((setblock % pageexpsize == 0) && setblock) {
                     aindex.resize(((setblock/pageexpsize)+1)*pageexpsize);
 	          }
-                  aindex[setblock] = new casacore::Matrix<casacore::Int>(blocksize,itsDim);
+                  aindex[setblock] = new casacore::Matrix<int>(blocksize,itsDim);
                 }
 
                 //set new anchor
-                for (casacore::uInt axis = 0; axis < itsDim; axis ++) {
+                for (unsigned int axis = 0; axis < itsDim; axis ++) {
                   (*(aindex[setblock]))(seta%blocksize,axis) = ipos(axis);
 		}
 
@@ -1303,7 +1303,7 @@ casacore::uInt ImageDecomposer<T>::identifyRegions(T thrval, casacore::Int naxis
 
       if (geta <= seta) {
         //go to lowest anchor
-        for (casacore::uInt axis = 0; axis < itsDim; axis++) {
+        for (unsigned int axis = 0; axis < itsDim; axis++) {
           pos(axis) = (*(aindex[getblock]))(geta%blocksize,axis);
 	}
         //cout << ">>A" << geta << "  " << endl;
@@ -1315,7 +1315,7 @@ casacore::uInt ImageDecomposer<T>::identifyRegions(T thrval, casacore::Int naxis
 
 template <class T>
 void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours, 
-                                        casacore::Int minRange, casacore::Int naxis)
+                                        int minRange, int naxis)
 {
 
 // Performs the contour decomposition on a blended image to generate a 
@@ -1323,16 +1323,16 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
 // by performing threshold scans at each contour level and recognizing
 // as individual any components that are distinct above any such level.
 
-  casacore::Int const printIntermediates = 0;
-  casacore::Int const blocksize = 3;
-  casacore::Int ncontours = contours.nelements(); 
+  int const printIntermediates = 0;
+  int const blocksize = 3;
+  int ncontours = contours.nelements(); 
 
   ImageDecomposer<T> contourMap(*this);//Component map thresholded at current
                                        //contour level; "lower" contour
   casacore::Block<casacore::IPosition> regcenter; //Coordinates of first pixel found in each 
                               //component (a rough estimate of the center)
                               //Indexing for this array is offset by one.
-  casacore::Vector<casacore::Int> originlevel;    //first contour in which region was detected
+  casacore::Vector<int> originlevel;    //first contour in which region was detected
                               //Indexing for this array is offset by one.
                               //If set to -1 the region is defunct.
   
@@ -1348,10 +1348,10 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
 // regions, correspondent regions, and blending regions, and assigns the
 // pixels in the main itsMapPtr based on this information.
 
-  for (casacore::Int c = ncontours-1; c >= 0; c--) {
+  for (int c = ncontours-1; c >= 0; c--) {
     if (printIntermediates == 2) cout << endl << "CONTOUR " << c << endl;
 
-    casacore::Int lowreg, highreg;   //number of regions in lower contour, current pmap
+    int lowreg, highreg;   //number of regions in lower contour, current pmap
     contourMap.clear();    //only necessary if region grows between contours
 
     lowreg = contourMap.identifyRegions(contours(c),naxis);
@@ -1363,11 +1363,11 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
       contourMap.display();
     }
 
-    casacore::Vector<casacore::Int> root(highreg+1, 0);      //Indicates corresponding object 
+    casacore::Vector<int> root(highreg+1, 0);      //Indicates corresponding object 
                                          // in lower contour
-    casacore::Vector<casacore::Int> nOffspring(lowreg+1, 0); //Total number of different objects
+    casacore::Vector<int> nOffspring(lowreg+1, 0); //Total number of different objects
                                          // above this region
-    casacore::Block<casacore::Vector<casacore::Int>*> offspring(lowreg+1); //Region IDs of objects above 
+    casacore::Block<casacore::Vector<int>*> offspring(lowreg+1); //Region IDs of objects above 
                                              // this region
 
     // Can't finish allocation until nOffspring is known.
@@ -1376,7 +1376,7 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
 // regions as defined in the lower contour.  Simultaneously mark all
 // regions in the lower contour that have "offspring" above.
 
-    for (casacore::Int r = 1; r <= highreg; r++)    {
+    for (int r = 1; r <= highreg; r++)    {
       casacore::IPosition pos(itsDim,0); decrement(pos);
       while (increment(pos,shape()) && !root(r)){
         if (getCell(pos) == r) {
@@ -1388,13 +1388,13 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
 
 // Set up offspring array
 
-    for (casacore::Int r = 1; r <= lowreg; r++) {
-      offspring[r] = new casacore::Vector<casacore::Int>(nOffspring(r));
+    for (int r = 1; r <= lowreg; r++) {
+      offspring[r] = new casacore::Vector<int>(nOffspring(r));
     }
 
-    for (casacore::Int lr = 1; lr <= lowreg; lr++) {
-      casacore::Int f = 0;
-      for (casacore::Int hr = 1; hr <= highreg; hr++) {
+    for (int lr = 1; lr <= lowreg; lr++) {
+      int f = 0;
+      for (int hr = 1; hr <= highreg; hr++) {
         if (root(hr) == lr) (*offspring[lr])(f++) = hr;
       }
     }
@@ -1403,12 +1403,12 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
       cout << "Contour Level " << c << endl;
       cout << highreg << ' ' << lowreg << endl;
 
-      for (casacore::Int hr = 1; hr <= highreg; hr++) {
+      for (int hr = 1; hr <= highreg; hr++) {
         cout << "root of " << hr << ':' << root(hr) << endl;
       }
 
-      for (casacore::Int lr = 1; lr <= lowreg; lr++) {
-        for (casacore::Int f = 0; f < nOffspring(lr); f++) {
+      for (int lr = 1; lr <= lowreg; lr++) {
+        for (int f = 0; f < nOffspring(lr); f++) {
           cout << "offspring of " << lr << ':' << (*offspring[lr])(f) << endl;
         }
       }
@@ -1423,23 +1423,23 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
     // region number in the pmap
 
     if (minRange > 1) {
-      for (casacore::Int lr = 1; lr <= lowreg; lr++) {
+      for (int lr = 1; lr <= lowreg; lr++) {
         if (nOffspring(lr) > 1) {
-          for (casacore::Int f = 0; f < nOffspring(lr); f++) {
-            casacore::Int fr = (*offspring[lr])(f);
+          for (int f = 0; f < nOffspring(lr); f++) {
+            int fr = (*offspring[lr])(f);
 
             if (originlevel(fr-1) - c < minRange)
 	    {
               //Find the closest offspring
-              casacore::Int mindistsq = 1073741823;  //maximum casacore::Int value
-              casacore::Int frabs = 0;               //closest region
-              for (casacore::Int f2 = 0; f2 < nOffspring(lr); f2++) {
+              int mindistsq = 1073741823;  //maximum casacore::Int value
+              int frabs = 0;               //closest region
+              for (int f2 = 0; f2 < nOffspring(lr); f2++) {
                 if (f2 == f) continue;
-                casacore::Int fr2 = (*offspring[lr])(f2);
-                casacore::Int distsq = 0;
+                int fr2 = (*offspring[lr])(f2);
+                int distsq = 0;
                 if (originlevel(fr2-1) == -1) continue;
-                for (casacore::uInt a = 0; a < itsDim; a++) {
-                  distsq += casacore::square(casacore::Int(regcenter[fr2-1](a)-regcenter[fr-1](a)));
+                for (unsigned int a = 0; a < itsDim; a++) {
+                  distsq += casacore::square(int(regcenter[fr2-1](a)-regcenter[fr-1](a)));
 	        }
                 if (distsq < mindistsq) {
                   frabs = fr2;
@@ -1449,10 +1449,10 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
               if (frabs == 0)
 	      {
                 //No valid closest offspring - find biggest offspring
-                for (casacore::Int f2 = 0; f2 < nOffspring(lr); f2++) {
+                for (int f2 = 0; f2 < nOffspring(lr); f2++) {
                   if (f2 == f) continue;
-                  casacore::Int fr2 = (*offspring[lr])(f2);
-                  casacore::Int maxlevel = 0;
+                  int fr2 = (*offspring[lr])(f2);
+                  int maxlevel = 0;
                   if (originlevel(fr2-1) == -1) continue;
                   if (originlevel(fr2-1) > maxlevel) {
                     frabs = fr2;
@@ -1497,20 +1497,20 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
 // in the current pmap until it finds a pixel belonging to a region there,
 // to which the new pixel is assigned. 
 
-    casacore::Int cgindex = 1;  //component index base, global for this contour
+    int cgindex = 1;  //component index base, global for this contour
     ImageDecomposer<T> copyMap(*this); //The original data must be temporarily
                                        //preserved while the componentmap is 
                                        //overwritten for comparisons between 
                                        //nearby pixels
 
-    for (casacore::Int lr = 1; lr <= lowreg; lr++) {
+    for (int lr = 1; lr <= lowreg; lr++) {
       if (nOffspring(lr) >= 2) {
         casacore::IPosition pos(itsDim,0); decrement(pos);
         while (increment(pos,shape())) {
 
           // Renumber pixels that already exist in the pmap
           if ((contourMap.getCell(pos)==lr)&&(copyMap.getCell(pos))) {  
-            for (casacore::Int f = 0; f < nOffspring(lr); f++) {
+            for (int f = 0; f < nOffspring(lr); f++) {
 
               // Translate old pmap id to new pmap id
               if ((*offspring[lr])(f) == copyMap.getCell(pos)) 
@@ -1521,20 +1521,20 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
           // Number new pixels.
 
           if ((contourMap.getCell(pos)==lr)&&(!copyMap.getCell(pos))) {
-            casacore::Int pinh = 0;  //region as defined in pmap pixel is set to
-            casacore::Int srad = 1;  //search radius
-            casacore::uInt naxis = 1;
+            int pinh = 0;  //region as defined in pmap pixel is set to
+            int srad = 1;  //search radius
+            unsigned int naxis = 1;
 
             // cout << "Searching for nearest cell to " << pos << endl;
 
             while(!pinh && srad < 250) {    //search increasing naxis, srad
               // IMPR: an N-dimensional structure would be better here. 
-	      casacore::Int xi, yi, zi;
-	      casacore::Int ximin = (pos(0)-srad < 0)?                   -pos(0) : -srad;
-              casacore::Int ximax = (pos(0)+srad >= shape(0))? shape(0)-pos(0)-1 :  srad;
-              casacore::Int yimin = (pos(1)-srad < 0)?                   -pos(1) : -srad;
-              casacore::Int yimax = (pos(1)+srad >= shape(1))? shape(1)-pos(1)-1 :  srad;
-              casacore::Int zimin = 0, zimax = 0;
+	      int xi, yi, zi;
+	      int ximin = (pos(0)-srad < 0)?                   -pos(0) : -srad;
+              int ximax = (pos(0)+srad >= shape(0))? shape(0)-pos(0)-1 :  srad;
+              int yimin = (pos(1)-srad < 0)?                   -pos(1) : -srad;
+              int yimax = (pos(1)+srad >= shape(1))? shape(1)-pos(1)-1 :  srad;
+              int zimin = 0, zimax = 0;
               if (itsDim == 2) {
                  zimin = 0; zimax = 0;
               }
@@ -1559,11 +1559,11 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
 		        continue;
                       }
                           
-                      casacore::Int inh = copyMap.getCell(ipos);
+                      int inh = copyMap.getCell(ipos);
                       if (inh<=0) continue;
                       if (!pinh) {
                         pinh = inh;
-                        for (casacore::Int f = 0; f < nOffspring(lr); f++) {
+                        for (int f = 0; f < nOffspring(lr); f++) {
 
                          // Translate old pmap id to new pmap id
 
@@ -1593,7 +1593,7 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
 // Now scan nonforked regions that exist in both contours.
 // This is as simple as just renumbering the region.
 
-    for (casacore::Int lr = 1; lr <= lowreg; lr++) {
+    for (int lr = 1; lr <= lowreg; lr++) {
       if (nOffspring(lr) == 1) {
         casacore::IPosition pos(itsDim,0); 
         decrement(pos);
@@ -1609,11 +1609,11 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
 // but since these are new regions, add their initial positions to the seed
 // arrays and increment the region count.
 
-    for (casacore::Int lr = 1; lr <= lowreg; lr++)  { 
+    for (int lr = 1; lr <= lowreg; lr++)  { 
       if (nOffspring(lr) == 0) {
 
         casacore::IPosition newregioncenter(itsDim,0);
-        casacore::uInt topcells = 0;
+        unsigned int topcells = 0;
         {
           casacore::IPosition pos(itsDim,0); 
           decrement(pos);
@@ -1650,7 +1650,7 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
 
   if (printIntermediates == 2) {
     cout << "Located the following seeds:" << endl;
-    for (casacore::uInt s = 0; s < itsNRegions; s++)
+    for (unsigned int s = 0; s < itsNRegions; s++)
       cout << s << " at "  << regcenter[s]
            << " in component #" << getCell(regcenter[s]) << endl;
   }
@@ -1660,11 +1660,11 @@ void ImageDecomposer<T>::deblendRegions(const casacore::Vector<T>& contours,
     decrement(pos);
     while (increment(pos,shape())) {
       if (getCell(pos) == INDETERMINATE) {
-	casacore::Int mindistsq = 1073741823;  //maximum casacore::Int value
-        for (casacore::uInt s = 0; s < itsNRegions; s++) {
-          casacore::Int distsq = 0;
+	int mindistsq = 1073741823;  //maximum casacore::Int value
+        for (unsigned int s = 0; s < itsNRegions; s++) {
+          int distsq = 0;
           if (originlevel(s) == -1) continue; //defunct region
-          for (casacore::uInt a = 0; a < itsDim; a++) {
+          for (unsigned int a = 0; a < itsDim; a++) {
             distsq += (pos(a) - regcenter[s](a)) * (pos(a) - regcenter[s](a));
 	  }
           if (distsq < mindistsq) {
@@ -1690,7 +1690,7 @@ void ImageDecomposer<T>::decomposeImage()
   {
   // Find contiguous regions via thresholding
 
-    casacore::uInt nRegions = identifyRegions(itsThresholdVal,itsNAxis);
+    unsigned int nRegions = identifyRegions(itsThresholdVal,itsNAxis);
     cout << "Found " << nRegions << " regions" << endl;
 
   // Fit each region.  A further pass is done through each region
@@ -1702,8 +1702,8 @@ void ImageDecomposer<T>::decomposeImage()
   }
   else
   {
-    const casacore::Bool showProcess = false;
-    casacore::Bool varyContours = false; //this is always false now...
+    const bool showProcess = false;
+    bool varyContours = false; //this is always false now...
 
   // Make a local decomposer
 
@@ -1721,15 +1721,15 @@ void ImageDecomposer<T>::decomposeImage()
 
   // Find contiguous regions via thresholding
 
-    casacore::uInt nRegions = thresholdMap.identifyRegions(itsThresholdVal, itsNAxis);
-    casacore::uInt nBadRegions = 0;
+    unsigned int nRegions = thresholdMap.identifyRegions(itsThresholdVal, itsNAxis);
+    unsigned int nBadRegions = 0;
     if (itsMinRange > 1)
     {
       // Eliminate weak regions
       casacore::Vector<T> maxvals;
       maxvals = thresholdMap.findAllRegionGlobalMax();
-      casacore::Vector<casacore::Bool> killRegion(nRegions,0);
-      for (casacore::uInt r = 0; r < nRegions; r++) {
+      casacore::Vector<bool> killRegion(nRegions,0);
+      for (unsigned int r = 0; r < nRegions; r++) {
         if (thresholdMap.getContourVal(maxvals(r),mainContours)+1 <itsMinRange)
         {
           killRegion(r) = 1;
@@ -1758,7 +1758,7 @@ void ImageDecomposer<T>::decomposeImage()
     if (showProcess) {
       cout << "Bounded " << nRegions<<" regions for decomposition and fitting:"
            << endl;
-      for (casacore::uInt r = 0; r < nRegions; r++) {
+      for (unsigned int r = 0; r < nRegions; r++) {
         cout << r+1 <<": " << blc[r] << trc[r] << endl;
       }
     }
@@ -1769,7 +1769,7 @@ void ImageDecomposer<T>::decomposeImage()
   // very high-sigma component that may extend into another region, this
   // is not taken into account by the other region
 
-    for (casacore::uInt r=0; r<nRegions; r++) {
+    for (unsigned int r=0; r<nRegions; r++) {
 
       // Make a decomposer for this region
 
@@ -1785,7 +1785,7 @@ void ImageDecomposer<T>::decomposeImage()
       {
         casacore::IPosition pos(subpmap.itsDim,0); decrement(pos);
         while (increment(pos,subpmap.shape())) {     
-          if (thresholdMap.getCell(blc[r] + pos) != casacore::Int(r+1)) {
+          if (thresholdMap.getCell(blc[r] + pos) != int(r+1)) {
             subpmap.setCell(pos, MASKED);
 	  }
         }
@@ -1850,16 +1850,16 @@ void ImageDecomposer<T>::decomposeImage()
 // -----------------
 
 template <class T>
-casacore::Matrix<T> ImageDecomposer<T>::fitRegion(casacore::Int nregion)
+casacore::Matrix<T> ImageDecomposer<T>::fitRegion(int nregion)
 {
   cout << "Fit Region " << nregion << endl;
 
 // Fits multiple gaussians to a single region.  First performs  a local 
 // maximum scan to estimate the number of components in the region.
 
-  casacore::uInt nGaussians = 0;
-  casacore::uInt npoints = 0;
-  casacore::uInt ngpar = 0;
+  unsigned int nGaussians = 0;
+  unsigned int npoints = 0;
+  unsigned int ngpar = 0;
   if (itsDim == 2) ngpar = 6; 
   if (itsDim == 3) ngpar = 9;
   if (!isDerived()) nregion = 0;  //fit to all data.
@@ -1880,13 +1880,13 @@ casacore::Matrix<T> ImageDecomposer<T>::fitRegion(casacore::Int nregion)
   casacore::Vector<T> dataValues(npoints);
   casacore::Vector<T> sigma(npoints);  
   sigma = 1.0;
-  casacore::uInt k = 0;
+  unsigned int k = 0;
   {
     casacore::IPosition pos(itsDim,0); 
     decrement(pos);
     while (increment(pos,shape())) {
       if (getCell(pos) == nregion) {
-        for (casacore::uInt i = 0; i<itsDim; i++) {
+        for (unsigned int i = 0; i<itsDim; i++) {
           positions(k,i) = T(pos(i));
 	}
         dataValues(k) = getImageVal(pos);    
@@ -1913,7 +1913,7 @@ casacore::Matrix<T> ImageDecomposer<T>::fitRegion(casacore::Int nregion)
   casacore::Matrix<T> solution(nGaussians, ngpar);
 
   if (itsDim == 2) {
-    for (casacore::uInt r = 0; r < nGaussians; r++) {
+    for (unsigned int r = 0; r < nGaussians; r++) {
       initestimate(r,0) = maxval(r);
       initestimate(r,1) = maxvalpos[r](0);
       initestimate(r,2) = maxvalpos[r](1);
@@ -1923,7 +1923,7 @@ casacore::Matrix<T> ImageDecomposer<T>::fitRegion(casacore::Int nregion)
     }
   }
   if (itsDim == 3) {
-    for (casacore::uInt r = 0; r < nGaussians; r++)  {
+    for (unsigned int r = 0; r < nGaussians; r++)  {
       initestimate(r,0) = maxval(r);
       initestimate(r,1) = maxvalpos[r](0);
       initestimate(r,2) = maxvalpos[r](1); 
@@ -1952,7 +1952,7 @@ void ImageDecomposer<T>::fitRegions()
 // If the map is not yet thresholded, will fit to the entire image as if it
 // were a single composite object, which will be very slow.
 
-  casacore::uInt ngpar = 0;
+  unsigned int ngpar = 0;
   if (itsDim == 2) ngpar = 6; 
   if (itsDim == 3) ngpar = 9;
 
@@ -1961,21 +1961,21 @@ void ImageDecomposer<T>::fitRegions()
     return;
   }
 //
-  for (casacore::uInt r = 1; r <= itsNRegions; r++) {
+  for (unsigned int r = 1; r <= itsNRegions; r++) {
     casacore::Matrix<T> subitsList;
     casacore::Matrix<T> olditsList;
     subitsList = fitRegion(r);
     olditsList = itsList;
     itsList.resize(itsNComponents + subitsList.nrow(), ngpar);
 //
-    for (casacore::uInt c = 0; c < itsNComponents; c++) {
-      for (casacore::uInt p = 0; p < ngpar; p++) {
+    for (unsigned int c = 0; c < itsNComponents; c++) {
+      for (unsigned int p = 0; p < ngpar; p++) {
         itsList(c,p) = olditsList(c,p);
       }
     }
 
-    for (casacore::uInt subc = 0; subc < subitsList.nrow(); subc++) {
-      for (casacore::uInt p = 0; p < ngpar; p++) {
+    for (unsigned int subc = 0; subc < subitsList.nrow(); subc++) {
+      for (unsigned int p = 0; p < ngpar; p++) {
         itsList(itsNComponents+subc, p) = subitsList(subc, p);
       }
     }
@@ -1998,8 +1998,8 @@ void ImageDecomposer<T>::fitComponents()
 // If the deblended flag is true, the function will treat each region as
 // an individual component and will fit that many gaussians to the image
 
-  casacore::uInt ngpar = itsDim * 3;
-  casacore::uInt npoints = 0;
+  unsigned int ngpar = itsDim * 3;
+  unsigned int npoints = 0;
 
   if (!isDerived()) {
     throw(casacore::AipsError("Cannot fit until components are deblended"
@@ -2024,10 +2024,10 @@ void ImageDecomposer<T>::fitComponents()
   {
     casacore::IPosition pos(itsDim,0); 
     decrement(pos);
-    casacore::uInt p = 0;
+    unsigned int p = 0;
     while (increment(pos,shape())) {
       if (getCell(pos) > 0) {
-        for (casacore::uInt i=0; i<itsDim; i++) {
+        for (unsigned int i=0; i<itsDim; i++) {
           positions(p,i) = T(pos(i));
 	}
         dataValues(p) = getImageVal(pos);
@@ -2056,8 +2056,8 @@ void ImageDecomposer<T>::fitComponents()
 template <class T>
 casacore::Matrix<T> ImageDecomposer<T>::estimateComponents()
 {
-  casacore::uInt ngaussians = itsNRegions;
-  casacore::uInt ngpar = 0;
+  unsigned int ngaussians = itsNRegions;
+  unsigned int ngpar = 0;
   if (itsDim == 2) ngpar = 6; 
   if (itsDim == 3) ngpar = 9;
   if (!isDerived()) {
@@ -2079,7 +2079,7 @@ casacore::Matrix<T> ImageDecomposer<T>::estimateComponents()
 // (3D parameter 8) was not derived rigorously and may not be correct, though
 // it works very well overall.
 
-  for (casacore::uInt r = 0; r < ngaussians; r++)
+  for (unsigned int r = 0; r < ngaussians; r++)
   {
     if (itsDim == 2) {
       casacore::Matrix<T> M;
@@ -2133,7 +2133,7 @@ casacore::Matrix<T> ImageDecomposer<T>::fitGauss(const casacore::Matrix<T>& posi
 // solution in image (world) coordinates.
   
   //casacore::uInt ngpar = 0;
-  casacore::uInt ngaussians = initestimate.nrow();
+  unsigned int ngaussians = initestimate.nrow();
   //if (itsDim == 2) ngpar = 6; 
   //if (itsDim == 3) ngpar = 9;
 
@@ -2188,21 +2188,21 @@ void ImageDecomposer<T>::display() const
 // Displays the componentmap in a terminal environment as an array of 
 // characters on screen.  
 
-  casacore::Int windowwidth = 80;
-  casacore::Int const spacing = 4;
-  casacore::Int const cposinc = shape(0) * 2 + spacing;
+  int windowwidth = 80;
+  int const spacing = 4;
+  int const cposinc = shape(0) * 2 + spacing;
   if (cposinc > windowwidth) windowwidth = cposinc;
-  casacore::Int cpos = 0;
+  int cpos = 0;
 //
-  casacore::Int z = 0;
-  casacore::Int benchz = 0;
+  int z = 0;
+  int benchz = 0;
 //
   //cerr << "shape = " << shape() << endl;
   while (z < shape(2)) {
-    for (casacore::Int y = 0; y < shape(1); y++) {
+    for (int y = 0; y < shape(1); y++) {
       z = benchz;
       while ((cpos += cposinc) < windowwidth && z < shape(2)) {
-        for (casacore::Int x = 0; x < itsShape(0); x++) {
+        for (int x = 0; x < itsShape(0); x++) {
           if (getCell(x,y,z) >= 0) {
              cout << getCell(x,y,z);
           } else if (getCell(x,y,z) == INDETERMINATE) {
@@ -2237,19 +2237,19 @@ void ImageDecomposer<T>::displayContourMap(const casacore::Vector<T>& clevels) c
 // Displays the target image as a contourmap in a terminal environment as 
 // an array of characters on screen.  
 
-  casacore::Int windowwidth = 80;
-  casacore::Int const spacing = 4;
-  casacore::Int const cposinc = shape(0) * 2 + spacing;
+  int windowwidth = 80;
+  int const spacing = 4;
+  int const cposinc = shape(0) * 2 + spacing;
   if (cposinc > windowwidth) windowwidth = cposinc;
-  casacore::Int cpos = 0;
+  int cpos = 0;
 
-  casacore::Int z = 0;
-  casacore::Int benchz = 0;
+  int z = 0;
+  int benchz = 0;
   cout << "Contour levels:" << clevels << endl;
 
   if (itsDim == 2) {
-    for (casacore::Int y = 0; y < shape(1); y++) {
-      for (casacore::Int x = 0; x < shape(0); x++) {
+    for (int y = 0; y < shape(1); y++) {
+      for (int x = 0; x < shape(0); x++) {
         if (getContourVal(x,y,clevels) >= 0) {
           cout << getContourVal(x,y,clevels); 
         }
@@ -2272,10 +2272,10 @@ void ImageDecomposer<T>::displayContourMap(const casacore::Vector<T>& clevels) c
     //the above specialization was written, but it would be nice if 3-D
     //IPositions worked on 2-D images in casacore::SubImage as well as TempImage.
   while (z < shape(2)) {
-    for (casacore::Int y = 0; y < shape(1); y++) {
+    for (int y = 0; y < shape(1); y++) {
       z = benchz;
       while ((cpos += cposinc) < windowwidth && (z < shape(2))) {
-        for (casacore::Int x = 0; x < shape(0); x++) {
+        for (int x = 0; x < shape(0); x++) {
           if (getContourVal(x,y,z,clevels) >= 0) {
             cout << getContourVal(x,y,z,clevels); 
           }
@@ -2311,7 +2311,7 @@ void ImageDecomposer<T>::printComponents() const
   casacore::Matrix<T> clist;
   clist = componentList();
 
-  for (casacore::uInt g = 0; g < clist.nrow(); g++)
+  for (unsigned int g = 0; g < clist.nrow(); g++)
   {
     cout << g+1 << ": ";
     if (itsList(g,0) == T(0)) {
@@ -2352,8 +2352,8 @@ void ImageDecomposer<T>::correctBlcTrc(casacore::IPosition& blc, casacore::IPosi
 {
   //Ensures blc and trc correctly describe the limits of a rectangular block.
 
-  casacore::Int t;
-  for (casacore::uInt i = 0; i<itsDim; i++)  {
+  int t;
+  for (unsigned int i = 0; i<itsDim; i++)  {
     if (blc(i)<0) blc(i) = 0;     
     if (trc(i)>shape(i)) trc(i) = shape(i);
     if (trc(i)<0) trc(i) = 0;     
@@ -2369,7 +2369,7 @@ void ImageDecomposer<T>::correctBlcTrc(casacore::IPosition& blc, casacore::IPosi
 }
 
 template <class T>
-inline casacore::Bool ImageDecomposer<T>::increment(casacore::IPosition& pos,
+inline bool ImageDecomposer<T>::increment(casacore::IPosition& pos,
                                           const casacore::IPosition& limit) const
 {
 // N-Dimensional looping function: use in place of nested for loops
@@ -2379,7 +2379,7 @@ inline casacore::Bool ImageDecomposer<T>::increment(casacore::IPosition& pos,
 // better, omitted completely by using LatticeIterators.
 
   pos(itsDim-1)++;
-  for (casacore::uInt i = itsDim-1; i>0; i--) { 
+  for (unsigned int i = itsDim-1; i>0; i--) { 
     if (pos(i) == limit(i)) {
        pos(i) = 0; 
        pos(i-1)++;

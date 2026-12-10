@@ -65,22 +65,22 @@ functional::functional() : _log(new LogIO())
 }
 
 functional::functional(
-	Gaussian1D<Double>*& function //, Gaussian1D<AutoDiff<Double> >*& first
+	Gaussian1D<double>*& function //, Gaussian1D<AutoDiff<Double> >*& first
 ) :  _log(new LogIO()), _functional(function) //, _firstDeriv(first)
 {}
 
 functional::functional(
-	Gaussian2D<Double>*& function
+	Gaussian2D<double>*& function
 ) :  _log(new LogIO()), _functional(function)
 {}
 
 functional::functional(
-	PowerLogarithmicPolynomial<Double>*& function
+	PowerLogarithmicPolynomial<double>*& function
 ) :  _log(new LogIO()), _functional(function)
 {}
 
 functional::functional(
-	Polynomial<Double>*& function
+	Polynomial<double>*& function
 ) :  _log(new LogIO()), _functional(function)
 {}
 
@@ -137,7 +137,7 @@ variant* functional::f(const variant& v) {
 					return new variant(_functional->operator()(x[0], x[1]));
 				}
 				for (vector<double>::const_iterator iter=x.begin(); iter!=x.end(); iter++) {
-					Double x = *iter;
+					double x = *iter;
 					iter++;
 					f.push_back(_functional->operator ()(x, *iter));
 				}
@@ -168,7 +168,7 @@ functional::done() {
 	const double height, const double center, const double fwhm
 ) {
 	_FUNC2(
-		Gaussian1D<Double> *g = new Gaussian1D<Double>(height, center, fwhm);
+		Gaussian1D<double> *g = new Gaussian1D<double>(height, center, fwhm);
 		/*
 		Gaussian1D<AutoDiff<Double> > *dg = new Gaussian1D<AutoDiff<Double> >();
 		AutoDiff<Double> da(height, 3, Gaussian1D<Double>::HEIGHT);
@@ -206,9 +206,9 @@ functional* functional::gaussian2d(
 		else if (! mypa.isConform("rad")) {
 			throw AipsError("pa units must be angular");
 		}
-        Vector<Double> const mycenterV(mycenter);
-        Vector<Double> const myfwhmV(myfwhm);
-		Gaussian2D<Double> *g = new Gaussian2D<Double>(amplitude, mycenterV, myfwhmV, mypa.getValue("rad"));
+        Vector<double> const mycenterV(mycenter);
+        Vector<double> const myfwhmV(myfwhm);
+		Gaussian2D<double> *g = new Gaussian2D<double>(amplitude, mycenterV, myfwhmV, mypa.getValue("rad"));
 		return new functional(g);
 
 	);
@@ -219,8 +219,8 @@ functional* functional::gaussian2d(
 	const vector<double>& parms
 ) {
 	_FUNC2(
-		Polynomial<Double> *poly = new Polynomial<Double>(parms.size());
-		poly->setCoefficients(Vector<Double>(parms));
+		Polynomial<double> *poly = new Polynomial<double>(parms.size());
+		poly->setCoefficients(Vector<double>(parms));
 		return new functional(poly);
 	);
 }
@@ -229,7 +229,7 @@ functional* functional::gaussian2d(
 	const vector<double>& parms
 ) {
 	_FUNC2(
-		PowerLogarithmicPolynomial<Double> *plp = new PowerLogarithmicPolynomial<Double>(parms);
+		PowerLogarithmicPolynomial<double> *plp = new PowerLogarithmicPolynomial<double>(parms);
 		return new functional(plp);
 	);
 }

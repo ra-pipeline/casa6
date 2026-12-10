@@ -91,18 +91,18 @@ void FreqAxisTVI::formChanMap()
     // Refresh map
     spwInpChanIdxMap_p.clear();
 
-    for (Int ispw = 0; ispw < inputVii_p->nSpectralWindows(); ++ispw)
+    for (int ispw = 0; ispw < inputVii_p->nSpectralWindows(); ++ispw)
     {
         // TBD trap unselected spws with a continue
 
-        Vector<Int> chansV;
+        Vector<int> chansV;
         chansV.reference(inputVii_p->getChannels(0.0, -1, ispw, 0));
 
-        Int nChan = chansV.nelements();
+        int nChan = chansV.nelements();
         if (nChan > 0)
         {
             spwInpChanIdxMap_p[ispw].clear(); // creates ispw's map
-            for (Int ich = 0; ich < nChan; ++ich)
+            for (int ich = 0; ich < nChan; ++ich)
             {
                 spwInpChanIdxMap_p[ispw].push_back(chansV[ich]); // accum into map
             }
@@ -146,19 +146,19 @@ void FreqAxisTVI::next()
 
 void FreqAxisTVI::configureShapes()
 {
-    Vector<Int> spws;
+    Vector<int> spws;
     spectralWindows(spws);
-    Vector<Int> channels = getChannels (0, 0, spws (0) , msId());
-    nChannPerShape_ = casacore::Vector<casacore::Int> (1, channels.nelements());
+    Vector<int> channels = getChannels (0, 0, spws (0) , msId());
+    nChannPerShape_ = casacore::Vector<int> (1, channels.nelements());
 }
 
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Bool FreqAxisTVI::existsColumn (VisBufferComponent2 id) const
+bool FreqAxisTVI::existsColumn (VisBufferComponent2 id) const
 {
 
-	Bool ret;
+	bool ret;
 	switch (id)
 	{
 		case VisBufferComponent2::WeightSpectrum:
@@ -184,11 +184,11 @@ Bool FreqAxisTVI::existsColumn (VisBufferComponent2 id) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Vector<Int> FreqAxisTVI::getChannels (Double,Int,Int spectralWindowId,Int) const
+Vector<int> FreqAxisTVI::getChannels (double,int,int spectralWindowId,int) const
 {
-	Vector<Int> ret(spwOutChanNumMap_p[spectralWindowId]);
+	Vector<int> ret(spwOutChanNumMap_p[spectralWindowId]);
 
-	for (uInt chanIdx = 0; chanIdx<spwOutChanNumMap_p[spectralWindowId];chanIdx++)
+	for (unsigned int chanIdx = 0; chanIdx<spwOutChanNumMap_p[spectralWindowId];chanIdx++)
 	{
 		ret(chanIdx) = chanIdx;
 	}
@@ -196,7 +196,7 @@ Vector<Int> FreqAxisTVI::getChannels (Double,Int,Int spectralWindowId,Int) const
 	return ret;
 }
 
-const casacore::Vector<casacore::Int>&
+const casacore::Vector<int>&
 FreqAxisTVI::nChannelsPerShape () const
 {
     return nChannPerShape_;
@@ -206,7 +206,7 @@ FreqAxisTVI::nChannelsPerShape () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void FreqAxisTVI::writeFlagRow (const Vector<Bool> & flag)
+void FreqAxisTVI::writeFlagRow (const Vector<bool> & flag)
 {
 	getVii()->writeFlagRow(flag);
 }
@@ -214,10 +214,10 @@ void FreqAxisTVI::writeFlagRow (const Vector<Bool> & flag)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void FreqAxisTVI::flagRow (Vector<Bool> & flagRow) const
+void FreqAxisTVI::flagRow (Vector<bool> & flagRow) const
 {
 	// Get flagCube from own VisBuffer
-	const Cube<Bool> &flagCube = getVisBuffer()->flagCube();
+	const Cube<bool> &flagCube = getVisBuffer()->flagCube();
 
 	// Calculate output flagRow
 	accumulateFlagCube(flagCube,flagRow);
@@ -226,13 +226,13 @@ void FreqAxisTVI::flagRow (Vector<Bool> & flagRow) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void FreqAxisTVI::weight (Matrix<Float> & weight) const
+void FreqAxisTVI::weight (Matrix<float> & weight) const
 {
 	if (weightSpectrumExists()) // Defined by each derived class or inner TVI
 	{
 		// Get flags and weightSpectrum from own VisBuffer
-		const Cube<Bool> &flags = getVisBuffer()->flagCube();
-		const Cube<Float> &weightSpectrum = getVisBuffer()->weightSpectrum();
+		const Cube<bool> &flags = getVisBuffer()->flagCube();
+		const Cube<float> &weightSpectrum = getVisBuffer()->weightSpectrum();
 
 		// Calculate output weight
 		accumulateWeightCube(weightSpectrum,flags,weight);
@@ -248,13 +248,13 @@ void FreqAxisTVI::weight (Matrix<Float> & weight) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void FreqAxisTVI::sigma (Matrix<Float> & sigma) const
+void FreqAxisTVI::sigma (Matrix<float> & sigma) const
 {
 	if (sigmaSpectrumExists())
 	{
 		// Get flags and sigmaSpectrum from own VisBuffer
-		const Cube<Bool> &flags = getVisBuffer()->flagCube();
-		const Cube<Float> &sigmaSpectrum = getVisBuffer()->sigmaSpectrum();
+		const Cube<bool> &flags = getVisBuffer()->flagCube();
+		const Cube<float> &sigmaSpectrum = getVisBuffer()->sigmaSpectrum();
 
 		// Calculate output sigma
 		accumulateWeightCube(sigmaSpectrum,flags,sigma);

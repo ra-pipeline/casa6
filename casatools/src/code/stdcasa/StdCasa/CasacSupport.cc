@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <sstream>
 #include <string>
 #include <stdcasa/StdCasa/CasacSupport.h>
@@ -29,7 +30,7 @@ String toCasaString(const casac::variant& var){
     Vector<String> outvec=toVectorString(var.toStringVec());
     if(outvec.nelements() >0)
       out=outvec[0];
-    for (uInt k =1; k < outvec.nelements(); ++k){
+    for (unsigned int k =1; k < outvec.nelements(); ++k){
       out=out+String(",")+outvec[k];
     }
   }
@@ -71,7 +72,7 @@ Quantity casaQuantity(const casac::variant &theVar){
    // Strange "defaults" like BOOLVECs can come in are expected to go out as
    // 0.0.  Therefore unhandled types should produce a default Quantity, not an
    // exception.
-   Bool triedAndFailed = false;
+   bool triedAndFailed = false;
 
    const ::casac::variant::TYPE theType = theVar.type();
 
@@ -92,7 +93,7 @@ Quantity casaQuantity(const casac::variant &theVar){
 
      //qh = casacore::QuantumHolder(casacore::Quantity(const_cast<Double &>(const_cast<casac::variant &>(theVar).asDouble()),
      //unitless));
-     qh = casacore::QuantumHolder(casacore::Quantity(const_cast<Double &>(const_cast<casac::variant &>(theVar).asDouble())));
+     qh = casacore::QuantumHolder(casacore::Quantity(const_cast<double &>(const_cast<casac::variant &>(theVar).asDouble())));
 
      triedAndFailed = false;
    }
@@ -124,8 +125,8 @@ Quantity casaQuantity(const casac::variant &theVar){
    }
 }
 
-Quantum<Vector<Double> > casaQuantumVector(const casac::variant& thevar){
-  Quantum<Vector<Double> > retval(Vector<Double> (), Unit(""));
+Quantum<Vector<double> > casaQuantumVector(const casac::variant& thevar){
+  Quantum<Vector<double> > retval(Vector<double> (), Unit(""));
   //For now we know (at least till we have more time) how to deal with records only
   if(thevar.type() != ::casac::variant::RECORD){
     return retval;
@@ -137,7 +138,7 @@ Quantum<Vector<Double> > casaQuantumVector(const casac::variant& thevar){
   if(qh.fromRecord(error, *ptrRec)){
     try {
       if(qh.isQuantumVectorDouble()){
-	Quantum<Vector<Double> >retval1=qh.asQuantumVectorDouble();
+	Quantum<Vector<double> >retval1=qh.asQuantumVectorDouble();
 	return retval1;
       }
     }
@@ -149,7 +150,7 @@ Quantum<Vector<Double> > casaQuantumVector(const casac::variant& thevar){
   return retval;
 }
 
-Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casacore::Quantity>& theQuants){
+bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casacore::Quantity>& theQuants){
 
   casacore::Vector<casacore::String> lesStrings;
   if (theval.type()== ::casac::variant::STRING){
@@ -157,7 +158,7 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
   }
   else if(theval.type()== ::casac::variant::STRINGVEC){
     //Force resize as toStringVec sometimes give the wrong length (bug?)
-    Vector<Int> leShape(theval.arrayshape());
+    Vector<int> leShape(theval.arrayshape());
     lesStrings=toVectorString(theval.toStringVec());
     lesStrings.resize(product(leShape), true);
   }
@@ -165,11 +166,11 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
   casacore::QuantumHolder qh;
   String error;
   theQuants.resize(lesStrings.nelements());
-  for (uInt k=0; k < lesStrings.nelements(); ++k){
+  for (unsigned int k=0; k < lesStrings.nelements(); ++k){
     //Drat QuantumHolder does not handle pix
     if(casacore::StringContains(lesStrings[k], "pix")){
       lesStrings[k]=std::string(casacore::GetStringUpToExcluding(lesStrings[k], "pix"));
-      Double value=atof(lesStrings[k].c_str());
+      double value=atof(lesStrings[k].c_str());
       theQuants[k]=casacore::Quantity(value, "pix");
     }
     else{
@@ -208,7 +209,7 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
   return r;
 }
 
-::casac::record* recordFromQuantity(const Quantum<Vector<Double> >& q)
+::casac::record* recordFromQuantity(const Quantum<Vector<double> >& q)
 {
   ::casac::record *r=0;
   try {
@@ -234,7 +235,7 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
  */
 ::casac::record *fromRecord(const Record &theRec){
     ::casac::record *transcribedRec = new ::casac::record();
-    for(uInt i=0; i<theRec.nfields(); i++){
+    for(unsigned int i=0; i<theRec.nfields(); i++){
 	    // std::cerr << theRec.name(i) << " " << theRec.dataType(i) << std::endl;
        switch(theRec.dataType(i)){
           case TpBool :
@@ -280,7 +281,7 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
                break;
           case TpArrayBool :
                {
-               Array<Bool> tmpArray = theRec.asArrayBool(i);
+               Array<bool> tmpArray = theRec.asArrayBool(i);
                //Vector<ssize_t> tmpShape = (tmpArray.shape()).asVector();
                Vector<ssize_t> tmpShape(tmpArray.shape( ).begin( ),tmpArray.shape( ).end( ));
 	       //std::cerr << "Vector Shape " << tmpShape << std::endl;
@@ -302,7 +303,7 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
           case TpArrayInt :
                {
                Array<int> tmpArray = theRec.asArrayInt(i);
-               Vector<Int> tmpShape = (tmpArray.shape()).asVector();
+               Vector<int> tmpShape = (tmpArray.shape()).asVector();
                std::vector<ssize_t> vecShape(tmpShape.begin(),tmpShape.end());
                std::vector<long> tmpVec;
                std::for_each( tmpArray.begin( ), tmpArray.end( ), [&](int v){tmpVec.push_back((long)v);} );
@@ -311,18 +312,18 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
                break;
           case TpArrayUInt :
                {
-               Array<uInt> tmpArray = theRec.asArrayuInt(i);
-               Vector<Int> tmpShape = (tmpArray.shape()).asVector();
+               Array<unsigned int> tmpArray = theRec.asArrayuInt(i);
+               Vector<int> tmpShape = (tmpArray.shape()).asVector();
                std::vector<ssize_t> vecShape(tmpShape.begin( ),tmpShape.end( ));
                std::vector<unsigned long> tmpVec;
-               std::for_each( tmpArray.begin( ), tmpArray.end( ), [&](uInt v){tmpVec.push_back((unsigned long)v);} );
+               std::for_each( tmpArray.begin( ), tmpArray.end( ), [&](unsigned int v){tmpVec.push_back((unsigned long)v);} );
                transcribedRec->insert(theRec.name(i).c_str(), casac::variant(tmpVec, vecShape));
                }
                break;
 	  case TpArrayInt64 :
                {
-               Array<Int64> tmpArray = theRec.asArrayInt64(i);
-               Vector<Int> tmpShape = (tmpArray.shape()).asVector();
+               Array<std::int64_t> tmpArray = theRec.asArrayInt64(i);
+               Vector<int> tmpShape = (tmpArray.shape()).asVector();
                std::vector<ssize_t> vecShape(tmpShape.begin( ),tmpShape.end( ));
                std::vector<long> tmpVec(tmpArray.begin(),tmpArray.end());
                transcribedRec->insert(theRec.name(i).c_str(), casac::variant(tmpVec, vecShape));
@@ -330,13 +331,13 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
                break;
           case TpArrayFloat :
 	       {
-               Array<Float> tmpArray = theRec.asArrayFloat(i);
-               Vector<Int> tmpShape = (tmpArray.shape()).asVector();
+               Array<float> tmpArray = theRec.asArrayFloat(i);
+               Vector<int> tmpShape = (tmpArray.shape()).asVector();
 	       //std::cerr << "Vector Shape " << tmpShape << std::endl;
                std::vector<ssize_t> vecShape(tmpShape.begin( ),tmpShape.end( ));
-               std::vector<Float> tmpVec;
+               std::vector<float> tmpVec;
                tmpArray.tovector(tmpVec);
-	       std::vector<Double> dtmpVec(tmpVec.size());
+	       std::vector<double> dtmpVec(tmpVec.size());
 	       for(unsigned int j=0;j<tmpVec.size();j++)
 	           dtmpVec[j] = tmpVec[j];
                transcribedRec->insert(theRec.name(i).c_str(), casac::variant(dtmpVec, vecShape));
@@ -344,11 +345,11 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
 	       break;
           case TpArrayDouble :
                {
-               Array<Double> tmpArray = theRec.asArrayDouble(i);
-               Vector<Int> tmpShape = (tmpArray.shape()).asVector();
+               Array<double> tmpArray = theRec.asArrayDouble(i);
+               Vector<int> tmpShape = (tmpArray.shape()).asVector();
 	       //std::cerr << "Vector Shape " << tmpShape << std::endl;
                std::vector<ssize_t> vecShape(tmpShape.begin( ),tmpShape.end( ));
-               std::vector<Double> tmpVec;
+               std::vector<double> tmpVec;
                tmpArray.tovector(tmpVec);
                transcribedRec->insert(theRec.name(i).c_str(), casac::variant(tmpVec, vecShape));
                }
@@ -356,7 +357,7 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
           case TpArrayComplex :
                {
                Array<casacore::Complex> tmpArray = theRec.asArrayComplex(i);
-               Vector<Int> tmpShape = (tmpArray.shape()).asVector();
+               Vector<int> tmpShape = (tmpArray.shape()).asVector();
                std::vector<ssize_t> vecShape(tmpShape.begin( ),tmpShape.end( ));
                std::vector<casacore::Complex> tmpVec;
                tmpArray.tovector(tmpVec);
@@ -369,7 +370,7 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
           case TpArrayDComplex :
                {
                Array<DComplex> tmpArray = theRec.asArrayDComplex(i);
-               Vector<Int> tmpShape = (tmpArray.shape()).asVector();
+               Vector<int> tmpShape = (tmpArray.shape()).asVector();
                std::vector<ssize_t> vecShape(tmpShape.begin( ),tmpShape.end( ));
                std::vector<DComplex> tmpVec;
                tmpArray.tovector(tmpVec);
@@ -382,7 +383,7 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
           case TpArrayString :
                {
                Array<String> tmpArray = theRec.asArrayString(i);
-               Vector<Int> tmpShape = (tmpArray.shape()).asVector();
+               Vector<int> tmpShape = (tmpArray.shape()).asVector();
                std::vector<ssize_t> vecShape(tmpShape.begin( ),tmpShape.end( ));
                std::vector<casacore::String> tmpVec;
                tmpArray.tovector(tmpVec);
@@ -433,10 +434,10 @@ Record *toRecord(const ::casac::record &theRec){
               {transcribedRec->define(RecordFieldId((*rec_it).first), (*rec_it).second.toBool());}
                break;
             case ::casac::variant::INT :
-              {transcribedRec->define(RecordFieldId((*rec_it).first), Int((*rec_it).second.getInt()));}
+              {transcribedRec->define(RecordFieldId((*rec_it).first), int((*rec_it).second.getInt()));}
                break;
             case ::casac::variant::UINT :
-              {transcribedRec->define(RecordFieldId((*rec_it).first), Int((*rec_it).second.getuInt()));}
+              {transcribedRec->define(RecordFieldId((*rec_it).first), int((*rec_it).second.getuInt()));}
                break;
             case ::casac::variant::DOUBLE :
               transcribedRec->define(RecordFieldId((*rec_it).first), (*rec_it).second.getDouble());
@@ -449,13 +450,13 @@ Record *toRecord(const ::casac::record &theRec){
                break;
             case ::casac::variant::BOOLVEC :
                {
-	       Vector<Int> shapeVec((*rec_it).second.arrayshape());
-               Vector<Bool>boolVec((*rec_it).second.getBoolVec());
+	       Vector<int> shapeVec((*rec_it).second.arrayshape());
+               Vector<bool>boolVec((*rec_it).second.getBoolVec());
                IPosition tshape(shapeVec);
-               Array<Bool> boolArr(tshape);
+               Array<bool> boolArr(tshape);
                int i(0);
-	       Array<Bool>::iterator boolArrend = boolArr.end();
-               for(Array<Bool>::iterator iter = boolArr.begin();
+	       Array<bool>::iterator boolArrend = boolArr.end();
+               for(Array<bool>::iterator iter = boolArr.begin();
                                          iter != boolArrend; ++iter)
                    *iter = boolVec[i++];
                transcribedRec->define(RecordFieldId((*rec_it).first), boolArr);
@@ -463,13 +464,13 @@ Record *toRecord(const ::casac::record &theRec){
                break;
             case ::casac::variant::INTVEC :
                {
-               Vector<Int> shapeVec((*rec_it).second.arrayshape());
-               Vector<Int> intVec((*rec_it).second.getIntVec());
+               Vector<int> shapeVec((*rec_it).second.arrayshape());
+               Vector<int> intVec((*rec_it).second.getIntVec());
                IPosition tshape(shapeVec);
-               Array<Int> intArr(tshape);
+               Array<int> intArr(tshape);
                int i(0);
-	       Array<Int>::iterator intArrend = intArr.end();
-               for(Array<Int>::iterator iter = intArr.begin();
+	       Array<int>::iterator intArrend = intArr.end();
+               for(Array<int>::iterator iter = intArr.begin();
                                          iter != intArrend; ++iter)
                    *iter = intVec[i++];
                transcribedRec->define(RecordFieldId((*rec_it).first), intArr);
@@ -477,13 +478,13 @@ Record *toRecord(const ::casac::record &theRec){
                break;
             case ::casac::variant::UINTVEC :
                {
-               Vector<Int> shapeVec((*rec_it).second.arrayshape());
-               Vector<uInt> uintVec((*rec_it).second.getuIntVec());
+               Vector<int> shapeVec((*rec_it).second.arrayshape());
+               Vector<unsigned int> uintVec((*rec_it).second.getuIntVec());
                IPosition tshape(shapeVec);
-               Array<uInt> intArr(tshape);
+               Array<unsigned int> intArr(tshape);
                int i(0);
-               Array<uInt>::iterator intArrend = intArr.end();
-               for(Array<uInt>::iterator iter = intArr.begin();
+               Array<unsigned int>::iterator intArrend = intArr.end();
+               for(Array<unsigned int>::iterator iter = intArr.begin();
                                          iter != intArrend; ++iter)
                    *iter = uintVec[i++];
                transcribedRec->define(RecordFieldId((*rec_it).first), intArr);
@@ -491,13 +492,13 @@ Record *toRecord(const ::casac::record &theRec){
                break;
             case ::casac::variant::DOUBLEVEC :
                {
-               Vector<Double> doubleVec((*rec_it).second.getDoubleVec());
-               Vector<Int> shapeVec((*rec_it).second.arrayshape());
+               Vector<double> doubleVec((*rec_it).second.getDoubleVec());
+               Vector<int> shapeVec((*rec_it).second.arrayshape());
                IPosition tshape(shapeVec);
-               Array<Double> doubleArr(tshape);
+               Array<double> doubleArr(tshape);
                int i(0);
-	       Array<Double>::iterator doubleArrEnd = doubleArr.end();
-               for(Array<Double>::iterator iter = doubleArr.begin();
+	       Array<double>::iterator doubleArrEnd = doubleArr.end();
+               for(Array<double>::iterator iter = doubleArr.begin();
                                          iter != doubleArrEnd; ++iter)
                    *iter = doubleVec[i++];
                transcribedRec->define(RecordFieldId((*rec_it).first), doubleArr);
@@ -506,7 +507,7 @@ Record *toRecord(const ::casac::record &theRec){
             case ::casac::variant::COMPLEXVEC :
                {
                Vector<DComplex> complexVec((*rec_it).second.getComplexVec());
-               Vector<Int> shapeVec((*rec_it).second.arrayshape());
+               Vector<int> shapeVec((*rec_it).second.arrayshape());
                IPosition tshape(shapeVec);
                Array<DComplex> complexArr(tshape);
 	       Array<DComplex>::iterator complexArrEnd = complexArr.end();
@@ -519,7 +520,7 @@ Record *toRecord(const ::casac::record &theRec){
                break;
             case ::casac::variant::STRINGVEC :
                {
-               Vector<Int> shapeVec((*rec_it).second.arrayshape());
+               Vector<int> shapeVec((*rec_it).second.arrayshape());
                std::vector<std::string> tmp = (*rec_it).second.getStringVec();
                const Array<String> &stringArr(toVectorString(tmp));
                //stringArr.reform(IPosition(shapeVec));
@@ -577,8 +578,8 @@ casac::variant *fromValueHolder(const ValueHolder &theVH){
                  break;
             case TpArrayBool :
 	         {
-		    Array<Bool> tArr(theVH.asArrayBool());
-		    Vector<Int> ts = tArr.shape().asVector();
+		    Array<bool> tArr(theVH.asArrayBool());
+		    Vector<int> ts = tArr.shape().asVector();
 		    std::vector<ssize_t> tShape(ts.begin( ),ts.end( ));
 		    std::vector<bool> tData;
 		    tArr.tovector(tData);
@@ -587,10 +588,10 @@ casac::variant *fromValueHolder(const ValueHolder &theVH){
                  break;
             case TpArrayUChar :
 	         {
-		    Array<uChar> tArr(theVH.asArrayuChar());
-		    Vector<Int> ts = tArr.shape().asVector();
+		    Array<unsigned char> tArr(theVH.asArrayuChar());
+		    Vector<int> ts = tArr.shape().asVector();
 		    std::vector<ssize_t> tShape(ts.begin( ),ts.end( ));
-		    std::vector<uChar> tData;
+		    std::vector<unsigned char> tData;
 		    tArr.tovector(tData);
 		    std::vector<long> tD(tData.size());
 		    for(unsigned int i=0;i<tData.size();i++)
@@ -600,10 +601,10 @@ casac::variant *fromValueHolder(const ValueHolder &theVH){
                  break;
             case TpArrayShort :
 	         {
-		    Array<Short> tArr(theVH.asArrayShort());
-		    Vector<Int> ts = tArr.shape().asVector();
+		    Array<short> tArr(theVH.asArrayShort());
+		    Vector<int> ts = tArr.shape().asVector();
 		    std::vector<ssize_t> tShape(ts.begin( ),ts.end( ));
-		    std::vector<Short> tData;
+		    std::vector<short> tData;
 		    tArr.tovector(tData);
 		    std::vector<long> tD(tData.size());
 		    for(unsigned int i=0;i<tData.size();i++)
@@ -613,10 +614,10 @@ casac::variant *fromValueHolder(const ValueHolder &theVH){
                  break;
             case TpArrayUShort :
 	         {
-		    Array<uShort> tArr(theVH.asArrayuShort());
-		    Vector<Int> ts = tArr.shape().asVector();
+		    Array<unsigned short> tArr(theVH.asArrayuShort());
+		    Vector<int> ts = tArr.shape().asVector();
 		    std::vector<ssize_t> tShape(ts.begin( ),ts.end( ));
-		    std::vector<uShort> tData;
+		    std::vector<unsigned short> tData;
 		    tArr.tovector(tData);
 		    std::vector<long> tD(tData.size());
 		    for(unsigned int i=0;i<tData.size();i++)
@@ -626,29 +627,29 @@ casac::variant *fromValueHolder(const ValueHolder &theVH){
                  break;
             case TpArrayInt :
 	         {
-		    Array<Int> tArr(theVH.asArrayInt());
-		    Vector<Int> ts = tArr.shape().asVector();
+		    Array<int> tArr(theVH.asArrayInt());
+		    Vector<int> ts = tArr.shape().asVector();
 	            //std::cerr << "Vector Shape " << ts << std::endl;
 		    std::vector<ssize_t> tShape(ts.begin( ),ts.end( ));
 		    std::vector<long> tData;
-            std::for_each( tArr.begin( ), tArr.end( ), [&](Int v){tData.push_back((long)v);} );
+            std::for_each( tArr.begin( ), tArr.end( ), [&](int v){tData.push_back((long)v);} );
 		    theV = new casac::variant(tData, tShape);
 	         }
                  break;
             case TpArrayUInt :
                  {
-                    Array<uInt> tArr(theVH.asArrayuInt());
-                    Vector<Int> ts = tArr.shape().asVector();
+                    Array<unsigned int> tArr(theVH.asArrayuInt());
+                    Vector<int> ts = tArr.shape().asVector();
                     std::vector<ssize_t> tShape(ts.begin( ),ts.end( ));
                     std::vector<unsigned long> tData;
-                    std::for_each( tArr.begin( ), tArr.end( ), [&](Int v){tData.push_back((unsigned long)v);} );
+                    std::for_each( tArr.begin( ), tArr.end( ), [&](int v){tData.push_back((unsigned long)v);} );
                     theV = new casac::variant(tData, tShape);
                  }
                  break;
             case TpArrayFloat :
 	         {
-		    Array<Float> tArr(theVH.asArrayFloat());
-		    Vector<Int> ts = tArr.shape().asVector();
+		    Array<float> tArr(theVH.asArrayFloat());
+		    Vector<int> ts = tArr.shape().asVector();
 		    //std::cerr << ts << std::endl;
 	            //std::cerr << "Vector Shape " << ts << std::endl;
 		    std::vector<ssize_t> tShape(ts.begin( ),ts.end( ));
@@ -662,8 +663,8 @@ casac::variant *fromValueHolder(const ValueHolder &theVH){
 	         break;
             case TpArrayDouble :
 	         {
-		    Array<Double> tArr(theVH.asArrayDouble());
-		    Vector<Int> ts = tArr.shape().asVector();
+		    Array<double> tArr(theVH.asArrayDouble());
+		    Vector<int> ts = tArr.shape().asVector();
 	            //std::cerr << "Vector Shape " << ts << std::endl;
 		    std::vector<ssize_t> tShape(ts.begin( ),ts.end( ));
 		    std::vector<double> tData;
@@ -674,7 +675,7 @@ casac::variant *fromValueHolder(const ValueHolder &theVH){
             case TpArrayComplex :
 	         {
 		    Array<Complex> tArr(theVH.asArrayComplex());
-		    Vector<Int> ts = tArr.shape().asVector();
+		    Vector<int> ts = tArr.shape().asVector();
 		    std::vector<ssize_t> tShape(ts.begin( ),ts.end( ));
 		    std::vector<std::complex<float> > tData;
 		    tArr.tovector(tData);
@@ -687,7 +688,7 @@ casac::variant *fromValueHolder(const ValueHolder &theVH){
             case TpArrayDComplex :
 	         {
 		    Array<DComplex> tArr(theVH.asArrayDComplex());
-		    Vector<Int> ts = tArr.shape().asVector();
+		    Vector<int> ts = tArr.shape().asVector();
 		    std::vector<ssize_t> tShape(ts.begin( ),ts.end( ));
 		    std::vector<std::complex<double> > tData;
 		    tArr.tovector(tData);
@@ -698,7 +699,7 @@ casac::variant *fromValueHolder(const ValueHolder &theVH){
 	         {
 		         // Truly ugly...
 		    Array<String> tArr(theVH.asArrayString());
-		    Vector<Int> ts = tArr.shape().asVector();
+		    Vector<int> ts = tArr.shape().asVector();
 		    std::vector<ssize_t> tShape(ts.begin( ),ts.end( ));
 		    std::vector<String> tData;
 		    tArr.tovector(tData);
@@ -748,13 +749,13 @@ ValueHolder *toValueHolder(const casac::variant &theV){
 			break;
 		case casac::variant::BOOLVEC :
 			{
-			Vector<Bool> boolVec(theV.getBoolVec());
-			Vector<Int>shapeVec(theV.arrayshape());
+			Vector<bool> boolVec(theV.getBoolVec());
+			Vector<int>shapeVec(theV.arrayshape());
                         IPosition tshape(shapeVec);
-			Array<Bool> tVec(tshape);
+			Array<bool> tVec(tshape);
                         int i(0);
-			Array<Bool>::iterator tVecEnd = tVec.end();
-                        for(Array<Bool>::iterator iter = tVec.begin();
+			Array<bool>::iterator tVecEnd = tVec.end();
+                        for(Array<bool>::iterator iter = tVec.begin();
                                          iter != tVecEnd; ++iter)
                             *iter = boolVec[i++];
 			theVH = new ValueHolder(tVec);
@@ -762,13 +763,13 @@ ValueHolder *toValueHolder(const casac::variant &theV){
 			break;
 		case casac::variant::INTVEC :
 			{
-			Vector<Int> intVec(theV.getIntVec());
-			Vector<Int>shapeVec(theV.arrayshape());
+			Vector<int> intVec(theV.getIntVec());
+			Vector<int>shapeVec(theV.arrayshape());
                         IPosition tshape(shapeVec);
-			Array<Int> tVec(tshape);
+			Array<int> tVec(tshape);
                         int i(0);
-			Array<Int>::iterator tVecEnd = tVec.end();
-                        for(Array<Int>::iterator iter = tVec.begin();
+			Array<int>::iterator tVecEnd = tVec.end();
+                        for(Array<int>::iterator iter = tVec.begin();
                                          iter != tVecEnd; ++iter)
                             *iter = intVec[i++];
 			theVH = new ValueHolder(tVec);
@@ -776,13 +777,13 @@ ValueHolder *toValueHolder(const casac::variant &theV){
 			break;
 		case casac::variant::DOUBLEVEC :
 			{
-			Vector<Double> doubleVec(theV.getDoubleVec());
-			Vector<Int>shapeVec(theV.arrayshape());
+			Vector<double> doubleVec(theV.getDoubleVec());
+			Vector<int>shapeVec(theV.arrayshape());
                         IPosition tshape(shapeVec);
-			Array<Double> tVec(tshape);
-			Array<Double>::iterator tVecEnd = tVec.end();
+			Array<double> tVec(tshape);
+			Array<double>::iterator tVecEnd = tVec.end();
                         int i(0);
-                        for(Array<Double>::iterator iter = tVec.begin();
+                        for(Array<double>::iterator iter = tVec.begin();
                                          iter != tVecEnd; ++iter)
                             *iter = doubleVec[i++];
 			theVH = new ValueHolder(tVec);
@@ -791,7 +792,7 @@ ValueHolder *toValueHolder(const casac::variant &theV){
 		case casac::variant::COMPLEXVEC :
 			{
 			Vector<DComplex> complexVec(theV.getComplexVec());
-			Vector<Int>shapeVec(theV.arrayshape());
+			Vector<int>shapeVec(theV.arrayshape());
                         IPosition tshape(shapeVec);
 			Array<DComplex> tVec(tshape);
 			Array<DComplex>::iterator tVecEnd = tVec.end();
@@ -807,7 +808,7 @@ ValueHolder *toValueHolder(const casac::variant &theV){
 			{
                         std::vector<std::string> tmp = theV.getStringVec();
 			Vector<String> stringArr(toVectorString(tmp));
-			Vector<Int>shapeVec(theV.arrayshape());
+			Vector<int>shapeVec(theV.arrayshape());
                         IPosition tshape(shapeVec);
                         Array<String> tVec(tshape);
 			int i(0);
@@ -825,7 +826,7 @@ ValueHolder *toValueHolder(const casac::variant &theV){
 	return theVH;
 }
 
-Bool casaMDirection(const ::casac::variant& theVar,
+bool casaMDirection(const ::casac::variant& theVar,
 		    MDirection& theMeas){
 
   casacore::MeasureHolder mh;
@@ -898,9 +899,9 @@ Bool casaMDirection(const ::casac::variant& theVar,
       casacore::Quantity val2(90.0, "deg");
       theMeas=MDirection(val1, val2);
       MDirection::Types ref;
-      Int numAll;
-      Int numExtra;
-      const uInt *dum;
+      int numAll;
+      int numExtra;
+      const unsigned int *dum;
       const String *allTypes=MDirection::allMyTypes(numAll, numExtra, dum);
       //if it is SUN moon etc
       if(MDirection::getType(ref,str[0])){
@@ -913,7 +914,7 @@ Bool casaMDirection(const ::casac::variant& theVar,
       }
       if(!MDirection::getType(ref, str[0])){
 	Vector<String> all(numExtra);
-        for(Int k =0; k < numExtra; ++k){
+        for(int k =0; k < numExtra; ++k){
 	  all[k]=*(allTypes+numAll-k-1);
 	}
 	std::ostringstream oss;
@@ -939,17 +940,17 @@ Bool casaMDirection(const ::casac::variant& theVar,
 //  return ang_as_formatted_str(out,qang,format,precision=2);
 //}
 
-Bool ang_as_formatted_str(std::string& out, const casacore::Quantity& qang,
-                          const std::string& format, const Int precision=2)
+bool ang_as_formatted_str(std::string& out, const casacore::Quantity& qang,
+                          const std::string& format, const int precision=2)
 {
-  Bool retval = true;
+  bool retval = true;
 
   try{
     //hms, dms, deg, rad, +deg.
     casacore::String form(format);
     casacore::ToLowerCaseInPlace(form);
 
-    Int ndig=6+precision;
+    int ndig=6+precision;
 
     MVAngle ang(qang);
     if(form == "dms"){
@@ -985,10 +986,10 @@ Bool ang_as_formatted_str(std::string& out, const casacore::Quantity& qang,
   return retval;
 }
 
-Bool MDirection2str(const MDirection& in, std::string& out)
+bool MDirection2str(const MDirection& in, std::string& out)
 {
-  Quantum<Vector<Double> > lonlat(in.getAngle());
-  Vector<Double> lonlatval(lonlat.getValue());
+  Quantum<Vector<double> > lonlat(in.getAngle());
+  Vector<double> lonlatval(lonlat.getValue());
   Unit           inunit(lonlat.getUnit());
   std::string refcode(in.getRefString());
 
@@ -997,7 +998,7 @@ Bool MDirection2str(const MDirection& in, std::string& out)
 
   std::string lon("");
   std::string lat("");
-  Bool success;
+  bool success;
   if(refcode == "J2000" || refcode[0] == 'B'){
     success = ang_as_formatted_str(lon, qlon, "hms", 2);
     success = success && ang_as_formatted_str(lat, qlat, "dms", 2);
@@ -1012,7 +1013,7 @@ Bool MDirection2str(const MDirection& in, std::string& out)
   return success;
 }
 
-Bool casaMFrequency(const ::casac::variant& theVar,
+bool casaMFrequency(const ::casac::variant& theVar,
 		    MFrequency& theMeas){
   casacore::MeasureHolder mh;
   casacore::QuantumHolder qh;
@@ -1078,7 +1079,7 @@ Bool casaMFrequency(const ::casac::variant& theVar,
 
 }
 
-Bool casaMPosition(const ::casac::variant& theVar,
+bool casaMPosition(const ::casac::variant& theVar,
 		   MPosition& theMeas){
   casacore::MeasureHolder mh;
   casacore::QuantumHolder qh;
@@ -1153,7 +1154,7 @@ Bool casaMPosition(const ::casac::variant& theVar,
 }
 
 
-Bool casaMRadialVelocity(const ::casac::variant& theVar,
+bool casaMRadialVelocity(const ::casac::variant& theVar,
 			 MRadialVelocity& theMeas){
   casacore::MeasureHolder mh;
   casacore::QuantumHolder qh;
@@ -1214,7 +1215,7 @@ Bool casaMRadialVelocity(const ::casac::variant& theVar,
   return true;
 }
 
-Bool casaMEpoch(const ::casac::variant& theVar,
+bool casaMEpoch(const ::casac::variant& theVar,
                 MEpoch& theMeas){
 
   casacore::MeasureHolder mh;
@@ -1278,11 +1279,11 @@ Bool casaMEpoch(const ::casac::variant& theVar,
 
 
 }
-Int sepCommaEmptyToVectorStrings(Vector<String>& lesStrings,
+int sepCommaEmptyToVectorStrings(Vector<String>& lesStrings,
 				 const std::string& str){
 
     casacore::String oneStr=String(str);
-    Int nsep=0;
+    int nsep=0;
     // decide if its comma seperated or empty space seperated
     casacore::String sep;
     if((nsep=casacore::SubStringCount(oneStr, ",")) > 0){
@@ -1301,8 +1302,8 @@ Int sepCommaEmptyToVectorStrings(Vector<String>& lesStrings,
       String *splitstrings = new String[nsep+1];
       nsep=split(oneStr, splitstrings, nsep+1, sep);
       lesStrings.resize(nsep);
-      Int index=0;
-      for (Int k=0; k < nsep; ++k){
+      int index=0;
+      for (int k=0; k < nsep; ++k){
 	if((String(splitstrings[k]) == String(""))
 	   || (String(splitstrings[k]) == String(" "))){
 	  lesStrings.resize(lesStrings.nelements()-1, true);
@@ -1319,13 +1320,13 @@ Int sepCommaEmptyToVectorStrings(Vector<String>& lesStrings,
 
 }
 
-Int sepCommaToVectorStrings(Vector<String>& lesStrings,
+int sepCommaToVectorStrings(Vector<String>& lesStrings,
 				 const std::string& str){
 
     casacore::String oneStr=String(str);
     // decide if its comma seperated or empty space seperated
     String sep=",";
-    Int nsep=casacore::SubStringCount(oneStr, sep);
+    int nsep=casacore::SubStringCount(oneStr, sep);
     if(nsep == 0){
       lesStrings.resize(1);
       lesStrings=oneStr;
@@ -1335,8 +1336,8 @@ Int sepCommaToVectorStrings(Vector<String>& lesStrings,
       String *splitstrings = new String[nsep+1];
       nsep=split(oneStr, splitstrings, nsep+1, sep);
       lesStrings.resize(nsep);
-      Int index=0;
-      for (Int k=0; k < nsep; ++k){
+      int index=0;
+      for (int k=0; k < nsep; ++k){
 	if((String(splitstrings[k]) == String(""))
 	   || (String(splitstrings[k]) == String(" "))){
 	  lesStrings.resize(lesStrings.nelements()-1, true);

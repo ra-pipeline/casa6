@@ -57,8 +57,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   void AWProjectWBFTNew::ftWeightImage(Lattice<Complex>& wtImage, 
-				    const Matrix<Float>& sumWt,
-				    const Bool& doFFTNorm)
+				    const Matrix<float>& sumWt,
+				    const bool& doFFTNorm)
   {
     LogIO log_l(LogOrigin("AWProjectWBFTNew", "ftWeightImage[R&D]"));
     if (wtImageFTDone_p) return;
@@ -90,7 +90,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // }
     wtImageFTDone_p=true;
 
-    Int sizeX=wtImage.shape()(0), sizeY=wtImage.shape()(1);
+    int sizeX=wtImage.shape()(0), sizeY=wtImage.shape()(1);
 
     Array<Complex> wtBuf; wtImage.get(wtBuf,false);
     ArrayLattice<Complex> wtLat(wtBuf,true);
@@ -131,7 +131,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//sumwt_l = getSumOfCFWeights()(pol_l,chan_l);
 
 	wtImIter.rwCursor() = (wtImIter.rwCursor()
-			       *Float(sizeX)*Float(sizeY)
+			       *float(sizeX)*float(sizeY)
 			       //U			       /sumwt_l
 			       );
 

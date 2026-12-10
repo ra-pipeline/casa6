@@ -78,7 +78,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {copy(other);}
 
     virtual String name() {return String("CPUResampler");}
-    virtual Bool needCFPhaseScreen()=0;
+    virtual bool needCFPhaseScreen()=0;
     virtual ~VisibilityResamplerBase() {};
 
     VisibilityResamplerBase& operator=(const VisibilityResamplerBase& other);
@@ -86,13 +86,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual VisibilityResamplerBase* clone() = 0;
 
     virtual void copy(const VisibilityResamplerBase& other);
-    virtual void setParams(const casacore::Vector<casacore::Double>& uvwScale, 
-			   const casacore::Vector<casacore::Double>& offset,
-			   const casacore::Vector<casacore::Double>& dphase) = 0;
+    virtual void setParams(const casacore::Vector<double>& uvwScale, 
+			   const casacore::Vector<double>& offset,
+			   const casacore::Vector<double>& dphase) = 0;
 
-    virtual void setMaps(const casacore::Vector<casacore::Int>& chanMap, const casacore::Vector<casacore::Int>& polMap) = 0;
-    virtual void setCFMaps(const casacore::Vector<casacore::Int>& cfMap, const casacore::Vector<casacore::Int>& conjCFMap)=0;
-    virtual void setFreqMaps(const casacore::Matrix<casacore::Double>& spwChanFreqs, const casacore::Matrix<casacore::Double>& spwnChanConjFreqs) = 0;
+    virtual void setMaps(const casacore::Vector<int>& chanMap, const casacore::Vector<int>& polMap) = 0;
+    virtual void setCFMaps(const casacore::Vector<int>& cfMap, const casacore::Vector<int>& conjCFMap)=0;
+    virtual void setFreqMaps(const casacore::Matrix<double>& spwChanFreqs, const casacore::Matrix<double>& spwnChanConjFreqs) = 0;
 
     virtual void setConvFunc(const CFStore& cfs) = 0;
     virtual void setPATolerance(const double& dPA) = 0;
@@ -108,12 +108,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // second one does it on a single precision grid.
     //
     virtual void DataToGrid(casacore::Array<casacore::DComplex>& griddedData, VBStore& vbs, 
-			    casacore::Matrix<casacore::Double>& sumwt, const casacore::Bool& dopsf,
-			    casacore::Bool useConjFreqCF=false) = 0;
+			    casacore::Matrix<double>& sumwt, const bool& dopsf,
+			    bool useConjFreqCF=false) = 0;
 
     virtual void DataToGrid(casacore::Array<casacore::Complex>& griddedData, VBStore& vbs, 
-    			    casacore::Matrix<casacore::Double>& sumwt, const casacore::Bool& dopsf,
-			    casacore::Bool useConjFreqCF=false) = 0;
+    			    casacore::Matrix<double>& sumwt, const bool& dopsf,
+			    bool useConjFreqCF=false) = 0;
     //
     //------------------------------------------------------------------------------
     //
@@ -126,31 +126,31 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     // Forward looking genealogical baggage -- required for the
     // MultiThreadedVisibilityResampler
-    virtual void init(const casacore::Bool& doublePrecision) = 0;
-    virtual void GatherGrids(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) = 0;
-    virtual void GatherGrids(casacore::Array<casacore::Complex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) = 0;
+    virtual void init(const bool& doublePrecision) = 0;
+    virtual void GatherGrids(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<double>& sumwt) = 0;
+    virtual void GatherGrids(casacore::Array<casacore::Complex>& griddedData, casacore::Matrix<double>& sumwt) = 0;
     virtual void initializePutBuffers(const casacore::Array<casacore::DComplex>& griddedData,
-				      const casacore::Matrix<casacore::Double>& sumwt) = 0;
+				      const casacore::Matrix<double>& sumwt) = 0;
     virtual void initializePutBuffers(const casacore::Array<casacore::Complex>& griddedData,
-				      const casacore::Matrix<casacore::Double>& sumwt) = 0;
+				      const casacore::Matrix<double>& sumwt) = 0;
     virtual void initializeDataBuffers(VBStore& vbs)=0;
-    virtual void initGridder(const uInt& /*NProcs*/,
+    virtual void initGridder(const unsigned int& /*NProcs*/,
 			     const std::array<unsigned, 4>& /*grid_size*/,
 			     const std::array<float, 2>& /*grid_scale*/) {};
     virtual sumofweight_fp resetGridder(casacore::Array<casacore::DComplex>& /*griddedData2*/) {sumofweight_fp tt; return tt;};
     //
     // Aliases for more readable code at the FTMachine layer.
     //
-    virtual inline void finalizeToSky(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) 
+    virtual inline void finalizeToSky(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<double>& sumwt) 
     {GatherGrids(griddedData, sumwt);};
-    virtual inline void finalizeToSky(casacore::Array<casacore::Complex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) 
+    virtual inline void finalizeToSky(casacore::Array<casacore::Complex>& griddedData, casacore::Matrix<double>& sumwt) 
     {GatherGrids(griddedData, sumwt);};
-    inline void initializeToSky(const casacore::Array<casacore::DComplex>& griddedData,const casacore::Matrix<casacore::Double>& sumwt) 
+    inline void initializeToSky(const casacore::Array<casacore::DComplex>& griddedData,const casacore::Matrix<double>& sumwt) 
     {initializePutBuffers(griddedData, sumwt);};
-    inline void initializeToSky(const casacore::Array<casacore::Complex>& griddedData,const casacore::Matrix<casacore::Double>& sumwt)
+    inline void initializeToSky(const casacore::Array<casacore::Complex>& griddedData,const casacore::Matrix<double>& sumwt)
     {initializePutBuffers(griddedData, sumwt);};
-    const casacore::Vector<casacore::Int> getCFMap() {return cfMap_p;};
-    const casacore::Vector<casacore::Int> getConjCFMap() {return conjCFMap_p;};
+    const casacore::Vector<int> getCFMap() {return cfMap_p;};
+    const casacore::Vector<int> getConjCFMap() {return conjCFMap_p;};
 
     // get pointers to storage for gridded visibilities or weight;
     // size to number of elements in storage; may not be implemented
@@ -175,7 +175,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    virtual void setModelImage(const std::unique_ptr<hpg::GridValueArray> /*HPGModelImage*/) {};
     virtual void setModelImage(const std::string& /*HPGModelImage*/) {};
     virtual void setModelImage(std::shared_ptr<casacore::ImageInterface<casacore::Complex> > /*HPGModelImage*/) {};
-    casacore::Double runTimeG_p, runTimeDG_p, runTimeG1_p, runTimeG2_p, runTimeG3_p, runTimeG4_p, runTimeG5_p, runTimeG6_p, runTimeG7_p,griddingTime;
+    double runTimeG_p, runTimeDG_p, runTimeG1_p, runTimeG2_p, runTimeG3_p, runTimeG4_p, runTimeG5_p, runTimeG6_p, runTimeG7_p,griddingTime;
     casacore::Timer timer_p;
     //
     //------------------------------------------------------------------------------
@@ -184,40 +184,40 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     //  private:
   protected:
-    casacore::Vector<casacore::Double> uvwScale_p, offset_p, dphase_p;
-    casacore::Vector<casacore::Int> chanMap_p, polMap_p;
-    casacore::Matrix<casacore::Double> spwChanFreq_p, spwChanConjFreq_p;
+    casacore::Vector<double> uvwScale_p, offset_p, dphase_p;
+    casacore::Vector<int> chanMap_p, polMap_p;
+    casacore::Matrix<double> spwChanFreq_p, spwChanConjFreq_p;
     CFStore convFuncStore_p;
     //    casacore::Int inc0_p, inc1_p, inc2_p, inc3_p;
-    casacore::Vector<casacore::Int> inc_p;
-    casacore::Int* __restrict__ incPtr_p;
-    casacore::Vector<casacore::Int> cfMap_p, conjCFMap_p;
+    casacore::Vector<int> inc_p;
+    int* __restrict__ incPtr_p;
+    casacore::Vector<int> cfMap_p, conjCFMap_p;
 //    VBRow2CFMapType vbRow2CFMap_p;
     double paTolerance_p;
     casacore::Matrix<casacore::Complex> cached_phaseGrad_p;
     std::shared_ptr<refim::VB2CFBMap> vb2CFBMap_p;
 
-    void sgrid(casacore::Int& ndim, 
-	       casacore::Double* __restrict__  pos, 
-	       casacore::Int* __restrict__  loc, 
-	       casacore::Int* __restrict__  off, 
-    	       casacore::Complex& phasor, const casacore::Int& irow, 
-	       const casacore::Double* __restrict__  uvw, 
-    	       const casacore::Double& dphase, const casacore::Double& freq, 
-    	       const casacore::Double* __restrict__  scale, 
-	       const casacore::Double* __restrict__  offset,
-    	       const casacore::Float* __restrict__  sampling);
+    void sgrid(int& ndim, 
+	       double* __restrict__  pos, 
+	       int* __restrict__  loc, 
+	       int* __restrict__  off, 
+    	       casacore::Complex& phasor, const int& irow, 
+	       const double* __restrict__  uvw, 
+    	       const double& dphase, const double& freq, 
+    	       const double* __restrict__  scale, 
+	       const double* __restrict__  offset,
+    	       const float* __restrict__  sampling);
 
-    inline casacore::Bool onGrid (const casacore::Int& nx, const casacore::Int& ny, 
-			const casacore::Vector<casacore::Int>& __restrict__ loc, 
-			const casacore::Vector<casacore::Int>& __restrict__ support) __restrict__ 
+    inline bool onGrid (const int& nx, const int& ny, 
+			const casacore::Vector<int>& __restrict__ loc, 
+			const casacore::Vector<int>& __restrict__ support) __restrict__ 
     {
       return (((loc(0)-support[0]) >= 0 ) && ((loc(0)+support[0]) < nx) &&
 	      ((loc(1)-support[1]) >= 0 ) && ((loc(1)+support[1]) < ny));
     };
-    inline casacore::Bool onGrid (const casacore::Int& nx, const casacore::Int& ny, 
-			const casacore::Int& loc0, const casacore::Int& loc1, 
-			const casacore::Int& support) __restrict__ 
+    inline bool onGrid (const int& nx, const int& ny, 
+			const int& loc0, const int& loc1, 
+			const int& support) __restrict__ 
     {
       return (((loc0-support) >= 0 ) && ((loc0+support) < nx) &&
 	      ((loc1-support) >= 0 ) && ((loc1+support) < ny));
@@ -238,73 +238,73 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
 
     // This is called less frequently.  Currently once per VisBuffer
-    inline void cacheAxisIncrements(const casacore::Int& n0, const casacore::Int& n1, const casacore::Int& n2, const casacore::Int& n3)
+    inline void cacheAxisIncrements(const int& n0, const int& n1, const int& n2, const int& n3)
     {
       //      inc0_p=1, inc1_p=inc0_p*n0, inc2_p=inc1_p*n1, inc3_p=inc2_p*n2;(void)n3;
       inc_p.resize(4);
       inc_p[0]=1; inc_p[1]=inc_p[0]*n0; inc_p[2]=inc_p[1]*n1; inc_p[3]=inc_p[2]*n2;(void)n3;
-      casacore::Bool D;
+      bool D;
       incPtr_p = inc_p.getStorage(D);
     }
-    inline void cacheAxisIncrements(const casacore::Vector<casacore::Int>& n)
+    inline void cacheAxisIncrements(const casacore::Vector<int>& n)
     {cacheAxisIncrements(n[0],n[1],n[2],n[3]);}
 
-    inline void cacheAxisIncrements(const casacore::Vector<casacore::Int>& n, casacore::Vector<casacore::Int>& inc)
+    inline void cacheAxisIncrements(const casacore::Vector<int>& n, casacore::Vector<int>& inc)
     {inc.resize(4);inc[0]=1; inc[1]=inc[0]*n[0]; inc[2]=inc[1]*n[1]; inc[3]=inc[2]*n[2];(void)n[3];}
 
-    inline void cacheAxisIncrements(const casacore::Int n[4], casacore::Int inc[4])
+    inline void cacheAxisIncrements(const int n[4], int inc[4])
     {inc[0]=1; inc[1]=inc[0]*n[0]; inc[2]=inc[1]*n[1]; inc[3]=inc[2]*n[2];(void)n[3];}
 
     // Version that use internally cached inc_p
     //    template <class T>
-    inline void addTo4DArray(casacore::DComplex* __restrict__& store, casacore::Int* __restrict__& iPos, 
-			     casacore::Complex& nvalue, casacore::Double& wt) __restrict__ 
+    inline void addTo4DArray(casacore::DComplex* __restrict__& store, int* __restrict__& iPos, 
+			     casacore::Complex& nvalue, double& wt) __restrict__ 
     {addTo4DArray(store, iPos, incPtr_p, nvalue, wt);}
 
-    inline void addTo4DArray(casacore::Complex* __restrict__& store, casacore::Int* __restrict__& iPos, 
-			     casacore::Complex& nvalue, casacore::Double& wt) __restrict__ 
+    inline void addTo4DArray(casacore::Complex* __restrict__& store, int* __restrict__& iPos, 
+			     casacore::Complex& nvalue, double& wt) __restrict__ 
     {addTo4DArray(store, iPos, incPtr_p, nvalue, wt);}
 
     
     // Version where inc_p is supplied from outside
-    inline void addTo4DArray(casacore::DComplex* __restrict__& store, casacore::Int* __restrict__& iPos, 
-			     casacore::Int* __restrict__ inc, casacore::Complex& nvalue, casacore::Double& wt) __restrict__ 
+    inline void addTo4DArray(casacore::DComplex* __restrict__& store, int* __restrict__& iPos, 
+			     int* __restrict__ inc, casacore::Complex& nvalue, double& wt) __restrict__ 
     {store[iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]] += (nvalue*casacore::Complex(wt));}
 
-    inline void addTo4DArray(casacore::Complex* __restrict__& store, casacore::Int* __restrict__& iPos, 
-			     casacore::Int* __restrict__ inc, casacore::Complex& nvalue, casacore::Double& wt) __restrict__ 
+    inline void addTo4DArray(casacore::Complex* __restrict__& store, int* __restrict__& iPos, 
+			     int* __restrict__ inc, casacore::Complex& nvalue, double& wt) __restrict__ 
     {store[iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]] += (nvalue*casacore::Complex(wt));}
 
 
     inline casacore::Complex getFrom4DArray(const casacore::Complex* __restrict__& store, 
-				  const casacore::Int* __restrict__& iPos, 
-				  const casacore::Vector<casacore::Int>& inc) 
+				  const int* __restrict__& iPos, 
+				  const casacore::Vector<int>& inc) 
     //  __restrict__ 
     {return store[iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]];};
 
     inline casacore::Complex getFrom4DArray(const casacore::Complex* __restrict__& store, 
-				  const casacore::Vector<casacore::Int> iPos, const casacore::Vector<casacore::Int>& inc) 
+				  const casacore::Vector<int> iPos, const casacore::Vector<int>& inc) 
     //  __restrict__ 
     {return store[iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]];};
 
     inline casacore::DComplex getFrom4DArray(const casacore::DComplex* __restrict__& store, 
-		                   const casacore::Int* __restrict__& iPos, 
-				   const casacore::Vector<casacore::Int>& inc) 
+		                   const int* __restrict__& iPos, 
+				   const casacore::Vector<int>& inc) 
     //  __restrict__ 
     {return store[iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]];};
 
     inline casacore::DComplex getFrom4DArray(const casacore::DComplex* __restrict__& store, 
-				  const casacore::Vector<casacore::Int> iPos, const casacore::Vector<casacore::Int>& inc) 
+				  const casacore::Vector<int> iPos, const casacore::Vector<int>& inc) 
     //  __restrict__ 
     {return store[iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]];};
 
 
     // The following two methods are called in the innermost loop.
-    inline casacore::Complex getFrom4DArray(const casacore::Complex* __restrict__& store, const casacore::Int* __restrict__& iPos) 
+    inline casacore::Complex getFrom4DArray(const casacore::Complex* __restrict__& store, const int* __restrict__& iPos) 
     //  __restrict__ 
     {return getFrom4DArray(store, iPos, inc_p);}
 
-    inline casacore::DComplex getFrom4DArray(const casacore::DComplex* __restrict__& store, const casacore::Int* __restrict__& iPos) 
+    inline casacore::DComplex getFrom4DArray(const casacore::DComplex* __restrict__& store, const int* __restrict__& iPos) 
     //  __restrict__ 
     {return getFrom4DArray(store, iPos, inc_p);}
 

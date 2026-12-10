@@ -86,72 +86,72 @@ class PTransport {
   virtual ~PTransport() {}
 
   // Return the number of processes
-  casacore::Int numThreads() {return numprocs;};
+  int numThreads() {return numprocs;};
 
   // Return the current process rank
-  casacore::Int cpu() {return myCpu;}
+  int cpu() {return myCpu;}
 
   // Set the properties of the current connection including
   // source/destination and message tag.
-  casacore::Int connect(casacore::Int i) {aWorker=i; return i;}
+  int connect(int i) {aWorker=i; return i;}
   void connectAnySource() {aWorker=anySource(); return;};
   void connectToController() {aWorker=controllerRank(); return;};
-  void setTag(casacore::Int tag) {aTag=tag; return;};
+  void setTag(int tag) {aTag=tag; return;};
   void setAnyTag() {aTag=anyTag(); return;};
   
   // Status functions for worker/controller designation
-  casacore::Bool isController() {return (cpu()==controllerRank());};
-  casacore::Bool isWorker() {return (cpu()!=controllerRank());};
+  bool isController() {return (cpu()==controllerRank());};
+  bool isWorker() {return (cpu()!=controllerRank());};
   
   // Default source and message tag values
-  virtual casacore::Int anyTag() = 0;
-  virtual casacore::Int anySource() = 0;
+  virtual int anyTag() = 0;
+  virtual int anySource() = 0;
   
   // Define the rank of the controller process
-  virtual casacore::Int controllerRank() = 0;
+  virtual int controllerRank() = 0;
   
   // Get and put functions on the parallel data transport layer
-  virtual casacore::Int put(const casacore::Array<casacore::Float> &) = 0;
-  virtual casacore::Int put(const casacore::Array<casacore::Double> &) = 0;
-  virtual casacore::Int put(const casacore::Array<casacore::Complex> &) = 0;
-  virtual casacore::Int put(const casacore::Array<casacore::DComplex> &) = 0;
-  virtual casacore::Int put(const casacore::Array<casacore::Int> &) = 0;
-  virtual casacore::Int put(const casacore::Float &) = 0;
-  virtual casacore::Int put(const casacore::Double &) = 0;
-  virtual casacore::Int put(const casacore::Complex &) = 0;
-  virtual casacore::Int put(const casacore::DComplex &) = 0;
-  virtual casacore::Int put(const casacore::Int &) = 0;
-  virtual casacore::Int put(const casacore::String &) = 0;
-  virtual casacore::Int put(const casacore::Bool &) = 0;
-  virtual casacore::Int put(const casacore::Record &) = 0;
+  virtual int put(const casacore::Array<float> &) = 0;
+  virtual int put(const casacore::Array<double> &) = 0;
+  virtual int put(const casacore::Array<casacore::Complex> &) = 0;
+  virtual int put(const casacore::Array<casacore::DComplex> &) = 0;
+  virtual int put(const casacore::Array<int> &) = 0;
+  virtual int put(const float &) = 0;
+  virtual int put(const double &) = 0;
+  virtual int put(const casacore::Complex &) = 0;
+  virtual int put(const casacore::DComplex &) = 0;
+  virtual int put(const int &) = 0;
+  virtual int put(const casacore::String &) = 0;
+  virtual int put(const bool &) = 0;
+  virtual int put(const casacore::Record &) = 0;
 
-  virtual casacore::Int get(casacore::Array<casacore::Float> &) = 0;
-  virtual casacore::Int get(casacore::Array<casacore::Double> &) = 0;
-  virtual casacore::Int get(casacore::Array<casacore::Complex> &) = 0;
-  virtual casacore::Int get(casacore::Array<casacore::DComplex> &) = 0;
-  virtual casacore::Int get(casacore::Array<casacore::Int> &) = 0;
-  virtual casacore::Int get(casacore::Float &) = 0;
-  virtual casacore::Int get(casacore::Double &) = 0;
-  virtual casacore::Int get(casacore::Complex &) = 0;
-  virtual casacore::Int get(casacore::DComplex &) = 0;
-  virtual casacore::Int get(casacore::Int &) = 0;
-  virtual casacore::Int get(casacore::String &) = 0;
-  virtual casacore::Int get(casacore::Bool &) = 0;
-  virtual casacore::Int get(casacore::Record &) = 0;
+  virtual int get(casacore::Array<float> &) = 0;
+  virtual int get(casacore::Array<double> &) = 0;
+  virtual int get(casacore::Array<casacore::Complex> &) = 0;
+  virtual int get(casacore::Array<casacore::DComplex> &) = 0;
+  virtual int get(casacore::Array<int> &) = 0;
+  virtual int get(float &) = 0;
+  virtual int get(double &) = 0;
+  virtual int get(casacore::Complex &) = 0;
+  virtual int get(casacore::DComplex &) = 0;
+  virtual int get(int &) = 0;
+  virtual int get(casacore::String &) = 0;
+  virtual int get(bool &) = 0;
+  virtual int get(casacore::Record &) = 0;
   //check if MPI layer has been finalized
-  virtual casacore::Bool isFinalized()=0;
+  virtual bool isFinalized()=0;
  protected: 
   // Number of processes
-  casacore::Int numprocs;
+  int numprocs;
   
   // Rank of current process
-  casacore::Int myCpu;
+  int myCpu;
    
   // Current source or destination process
-  casacore::Int aWorker;
+  int aWorker;
 
   // Current message tag
-  casacore::Int aTag;
+  int aTag;
 
   bool debug_p = false;
 };

@@ -55,52 +55,52 @@ public:
     // The caller is responsible for pointer management.
 	StatWtColConfig(
 	    casacore::MeasurementSet* ms, casacore::MeasurementSet* selMS,
-	    casacore::Bool preview, const casacore::String& dataColumn,
+	    bool preview, const casacore::String& dataColumn,
 	    const casac::variant& chanbin
 	);
 
     ~StatWtColConfig();
 
     void getColWriteFlags(
-        casacore::Bool& mustWriteWt, casacore::Bool& mustWriteWtSp,
-        casacore::Bool& mustWriteSig, casacore::Bool& mustWriteSigSp
+        bool& mustWriteWt, bool& mustWriteWtSp,
+        bool& mustWriteSig, bool& mustWriteSigSp
     ) const;
 
 private:
     casacore::MeasurementSet* _ms;
     casacore::MeasurementSet* _selMS;
-    casacore::Bool _mustWriteWt = false;
-    casacore::Bool _mustWriteWtSp = false;
-    casacore::Bool _mustInitWtSp = false;
-    casacore::Bool _mustWriteSig = false;
-    casacore::Bool _mustWriteSigSp = false;
-    casacore::Bool _mustInitSigSp = false;
-    casacore::Bool _possiblyWriteSigma = false;
-    casacore::Bool _preview = false;
+    bool _mustWriteWt = false;
+    bool _mustWriteWtSp = false;
+    bool _mustInitWtSp = false;
+    bool _mustWriteSig = false;
+    bool _mustWriteSigSp = false;
+    bool _mustInitSigSp = false;
+    bool _possiblyWriteSigma = false;
+    bool _preview = false;
     casacore::String _dataColumn = "";
-    casacore::Bool _doChanBin = false;
+    bool _doChanBin = false;
 
     // determine if the MS has a WEIGHT/SIGMA_SPECTRUM column, if it must
     // be written, and/or if it must be initialized.
     void _dealWithSpectrumColumn(
-        casacore::Bool& hasSpec, casacore::Bool& mustWriteSpec,
-        casacore::Bool& mustInitSpec, casacore::Bool mustWriteNonSpec,
+        bool& hasSpec, bool& mustWriteSpec,
+        bool& mustInitSpec, bool mustWriteNonSpec,
         const casacore::String& colName, const casacore::String& descName,
-        casacore::Bool specIsInitialized, const casacore::String& mgrName
+        bool specIsInitialized, const casacore::String& mgrName
     );
 
     void _determineFlags();
 
     void _hasSpectrumIsSpectrumInitialized(
-        casacore::Bool& hasSpectrum, casacore::Bool& spectrumIsInitialzied,
+        bool& hasSpectrum, bool& spectrumIsInitialzied,
         casacore::MS::PredefinedColumns col
     ) const;
 
     void _initSpecColsIfNecessary();
 
     static void _setEqual(
-        casacore::Cube<casacore::Float>& newsp, 
-        const casacore::Matrix<casacore::Float>& col
+        casacore::Cube<float>& newsp, 
+        const casacore::Matrix<float>& col
     );
 };
 

@@ -26,14 +26,14 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
 // Definition of static members for common pre-processing
-vector< vector<Double> > FlagAgentElevation::antennaPointingMap_p;
+vector< vector<double> > FlagAgentElevation::antennaPointingMap_p;
 casa::async::Mutex FlagAgentElevation::staticMembersMutex_p;
 vector<bool> FlagAgentElevation::startedProcessing_p;
 bool FlagAgentElevation::preProcessingDone_p = false;
-uShort FlagAgentElevation::nAgents_p = 0;
+unsigned short FlagAgentElevation::nAgents_p = 0;
 
 
-FlagAgentElevation::FlagAgentElevation(FlagDataHandler *dh, Record config, Bool writePrivateFlagCube, Bool flag):
+FlagAgentElevation::FlagAgentElevation(FlagDataHandler *dh, Record config, bool writePrivateFlagCube, bool flag):
 		FlagAgentBase(dh,config,ROWS_PREPROCESS_BUFFER,writePrivateFlagCube,flag)
 {
 	setAgentParameters(config);
@@ -140,20 +140,20 @@ FlagAgentElevation::preProcessBuffer(const vi::VisBuffer2 &visBuffer)
 void
 FlagAgentElevation::preProcessBufferCore(const vi::VisBuffer2 &visBuffer)
 {
-	Vector<Double> time = visBuffer.time();
-	uInt nRows = time.size();
+	Vector<double> time = visBuffer.time();
+	unsigned int nRows = time.size();
 	antennaPointingMap_p.clear();
 	antennaPointingMap_p.reserve(nRows);
-	for (uInt row_i=0;row_i<nRows;row_i++)
+	for (unsigned int row_i=0;row_i<nRows;row_i++)
 	{
 		Vector<MDirection> azimuth_elevation = visBuffer.azel(time[row_i]);
-		Int ant1 = visBuffer.antenna1()[row_i];
-		Int ant2 = visBuffer.antenna2()[row_i];
+		int ant1 = visBuffer.antenna1()[row_i];
+		int ant2 = visBuffer.antenna2()[row_i];
 
 		double antenna1_elevation = azimuth_elevation[ant1].getAngle("deg").getValue()[1];
 		double antenna2_elevation = azimuth_elevation[ant2].getAngle("deg").getValue()[1];
 
-		vector<Double> item(2);
+		vector<double> item(2);
 		item[0] = antenna1_elevation;
 		item[1] = antenna2_elevation;
 		antennaPointingMap_p.push_back(item);
@@ -163,7 +163,7 @@ FlagAgentElevation::preProcessBufferCore(const vi::VisBuffer2 &visBuffer)
 }
 
 bool
-FlagAgentElevation::computeRowFlags(const vi::VisBuffer2 &/*visBuffer*/, FlagMapper &/*flags*/, uInt row)
+FlagAgentElevation::computeRowFlags(const vi::VisBuffer2 &/*visBuffer*/, FlagMapper &/*flags*/, unsigned int row)
 {
     double antenna1_elevation = antennaPointingMap_p.at(row).at(0);
     double antenna2_elevation = antennaPointingMap_p.at(row).at(1);

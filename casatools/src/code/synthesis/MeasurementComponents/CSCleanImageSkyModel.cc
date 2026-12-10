@@ -55,31 +55,31 @@
 using namespace casacore;
 namespace casa {
 
-Int CSCleanImageSkyModel::add(ImageInterface<Float>& image,
-			      const Int maxNumXfr)
+int CSCleanImageSkyModel::add(ImageInterface<float>& image,
+			      const int maxNumXfr)
 {
   return CleanImageSkyModel::add(image, maxNumXfr);
 };
 
-Bool CSCleanImageSkyModel::addMask(Int image,
-				   ImageInterface<Float>& mask)
+bool CSCleanImageSkyModel::addMask(int image,
+				   ImageInterface<float>& mask)
 {
   return CleanImageSkyModel::addMask(image, mask);
 };
 
-Bool CSCleanImageSkyModel::addResidual(Int image,
-				       ImageInterface<Float>& residual) 
+bool CSCleanImageSkyModel::addResidual(int image,
+				       ImageInterface<float>& residual) 
 {
   return ImageSkyModel::addResidual(image, residual);
 };
 
 // Clean solver
-Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
+bool CSCleanImageSkyModel::solve(SkyEquation& se) {
 
   LogIO os(LogOrigin("CSCleanImageSkyModel","solve"));
-  Bool converged=true;
+  bool converged=true;
   if(modified_p) {
-    makeNewtonRaphsonStep(se, false, (numberIterations()<1)?true:False);
+    makeNewtonRaphsonStep(se, false, (numberIterations()<1)?true:false);
   }
 
   if( numberIterations() < 1)
@@ -95,9 +95,9 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
   // from an image, one would think.
   //
   CoordinateSystem psfCoord=PSF(0).coordinates();
-  Int dirIndex = psfCoord.findCoordinate(Coordinate::DIRECTION);
+  int dirIndex = psfCoord.findCoordinate(Coordinate::DIRECTION);
   DirectionCoordinate dc=psfCoord.directionCoordinate(dirIndex);
-  Vector<Double> incr=dc.increment();
+  Vector<double> incr=dc.increment();
   //
   // The fitted beam params. are in arcsec.  Increments returned
   // by the coordinate system are in radians.
@@ -106,14 +106,14 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
   incr = abs(incr);
 
   // Validate PSFs for each field
-  Vector<Float> psfmax(numberOfModels()); psfmax=0.0;
-  Vector<Float> psfmaxouter(numberOfModels()); psfmaxouter=0.0;
-  Vector<Float> psfmin(numberOfModels()); psfmin=1.0;
-  Block<Vector<Float> > resmax(numberOfModels());
-  Block<Vector<Float> > resmin(numberOfModels());
+  Vector<float> psfmax(numberOfModels()); psfmax=0.0;
+  Vector<float> psfmaxouter(numberOfModels()); psfmaxouter=0.0;
+  Vector<float> psfmin(numberOfModels()); psfmin=1.0;
+  Block<Vector<float> > resmax(numberOfModels());
+  Block<Vector<float> > resmin(numberOfModels());
 
-  Float maxSidelobe=0.0;
-  Int model;
+  float maxSidelobe=0.0;
+  int model;
   os << LogIO::NORMAL1;   // Loglevel INFO
   for (model=0;model<numberOfModels();model++) {
     if(isSolveable(model)) {
@@ -123,15 +123,15 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
       blc(2) = 0;  trc(2) = 0;
       blc(3) = 0;  trc(3) = 0;
 
-      SubLattice<Float> subPSF;
-      Int k =0;
-      Int numchan= PSF(model).shape()(3);
+      SubLattice<float> subPSF;
+      int k =0;
+      int numchan= PSF(model).shape()(3);
       //PSF of first non zero plane
       while(psfmax(model) < 0.1 && k< numchan){
         blc(3)= k;
 	trc(3)=k;
 	LCBox onePlane(blc, trc, PSF(model).shape());
-	subPSF=SubLattice<Float> ( PSF(model), onePlane, true);
+	subPSF=SubLattice<float> ( PSF(model), onePlane, true);
 	{
 	  LatticeExprNode node = max(subPSF);
 	  psfmax(model) = node.getFloat();
@@ -155,15 +155,15 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
       // min/max. using only the inner quater of the PSF.
       //
       GaussianBeam elbeam0=beam(0)(0,0);
-      Int mainLobeSizeInPixels = (Int)(max(elbeam0.getMajor("arcsec")/incr[0],elbeam0.getMinor("arcsec")/incr[1]));
-      Vector<Float> psfOuterMinMax(2);
+      int mainLobeSizeInPixels = (int)(max(elbeam0.getMajor("arcsec")/incr[0],elbeam0.getMinor("arcsec")/incr[1]));
+      Vector<float> psfOuterMinMax(2);
       psfOuterMinMax = outerMinMax(subPSF, mainLobeSizeInPixels);
       psfmaxouter(model)=psfOuterMinMax(1);
       psfmin(model) = psfOuterMinMax(0);
 
       
       os << "Model " << model+1 << ": Estimated size of the PSF mainlobe = " 
-	 << (Int)(elbeam0.getMajor("arcsec")/incr[0]+0.5) << " X " << (Int)(elbeam0.getMinor("arcsec")/incr[1] + 0.5) << " pixels" 
+	 << (int)(elbeam0.getMajor("arcsec")/incr[0]+0.5) << " X " << (int)(elbeam0.getMinor("arcsec")/incr[1] + 0.5) << " pixels" 
 	 << endl;
       os << "Model " << model+1 << ": PSF Peak, min, max sidelobe = "
 	 << psfmax(model) << ", " << psfmin(model) << ", " <<
@@ -174,23 +174,23 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
   }
   os << LogIO::POST;
 	
-  Float absmax=threshold();
-  Float oldmax=absmax;
-  Float cycleThreshold=0.0;
-  Block< Vector<Int> > iterations(numberOfModels());
-  Int maxIterations=0;
-  Int oldMaxIterations=0;
+  float absmax=threshold();
+  float oldmax=absmax;
+  float cycleThreshold=0.0;
+  Block< Vector<int> > iterations(numberOfModels());
+  int maxIterations=0;
+  int oldMaxIterations=0;
     
   // Loop over major cycles
-  Int cycle=0;
-  Bool stop=false;
+  int cycle=0;
+  bool stop=false;
 
   if (displayProgress_p) {
     progress_p = new ClarkCleanProgress( pgplotter_p );
   } else {
     progress_p = 0;
   }
-  Bool lastCycleWriteModel=false;
+  bool lastCycleWriteModel=false;
   while((absmax>=threshold())&& (maxIterations<numberIterations()) &&!stop) {
 
     os << LogIO::NORMAL << "*** Starting major cycle " << cycle + 1 
@@ -204,7 +204,7 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
     //   << "Starting major cycle : making residual images for all fields"
     //   << LogIO::POST;
     if(modified_p) {
-      Bool incremental(cycle>1);
+      bool incremental(cycle>1);
       if (incremental&&(itsSubAlgorithm == "fast")) {
 	os << LogIO::NORMAL1         // Loglevel INFO
            << "Using XFR-based shortcut for residual calculation"
@@ -249,7 +249,7 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
       }
       // Calculate the threshold for this cycle. Add a safety factor
       // This will be fixed someday by an option for an increasing threshold
-      Float fudge = cycleFactor_p * maxSidelobe;
+      float fudge = cycleFactor_p * maxSidelobe;
       if (fudge > 0.8) fudge = 0.8;   // painfully slow!
 
       cycleThreshold=max(threshold(), fudge * absmax);
@@ -259,10 +259,10 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
       
       for (model=0;model<numberOfModels();model++) {
 	
-	Int nx=image(model).shape()(0);
-	Int ny=image(model).shape()(1);
-	Int npol=image(model).shape()(2);
-	Int nchan=image(model).shape()(3);
+	int nx=image(model).shape()(0);
+	int ny=image(model).shape()(1);
+	int npol=image(model).shape()(2);
+	int nchan=image(model).shape()(3);
 	
 	AlwaysAssert((npol==1)||(npol==2)||(npol==4), AipsError);
 	    
@@ -291,7 +291,7 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
 	    // polarization so we iterate over polarization LAST
 	    
 	    // Now clean each channel
-	    for (Int chan=0;chan<nchan;++chan) {
+	    for (int chan=0;chan<nchan;++chan) {
 	      if(nchan>1) {
 		os << LogIO::NORMAL         // Loglevel PROGRESS
                    <<"Processing channel number "<<chan<<" of "<<nchan 
@@ -302,16 +302,16 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
 		LCBox psfbox(IPosition(4, 0, 0, 0, chan), 
 			     IPosition(4, nx-1, ny-1, 0, chan),
 			     PSF(model).shape());
-		SubLattice<Float>  psf_sl (PSF(model), psfbox, false);
+		SubLattice<float>  psf_sl (PSF(model), psfbox, false);
 		
 		LCBox imagebox(IPosition(4, 0, 0, 0, chan), 
 			       IPosition(4, nx-1, ny-1, npol-1, chan), 
 			       residual(model).shape());
 		
 		
-		SubLattice<Float>  residual_sl (residual(model), imagebox, true);
-		SubLattice<Float>  image_sl (image(model), imagebox, true);
-		SubLattice<Float>  deltaimage_sl (deltaImage(model), imagebox, true);
+		SubLattice<float>  residual_sl (residual(model), imagebox, true);
+		SubLattice<float>  image_sl (image(model), imagebox, true);
+		SubLattice<float>  deltaimage_sl (deltaImage(model), imagebox, true);
 		// Now make a convolution equation for this
 		// residual image and psf and then clean it
 		{
@@ -345,9 +345,9 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
 		  }
 		  os << LogIO::NORMAL         // Loglevel PROGRESS
                      << "Starting minor cycle of Clean" << LogIO::POST;
-		  SubLattice<Float> mask_sl;
+		  SubLattice<float> mask_sl;
 		  if(hasMask(model)) {
-		    mask_sl=SubLattice<Float>  (mask(model), psfbox, true);
+		    mask_sl=SubLattice<float>  (mask(model), psfbox, true);
 		    cleaner.setMask(mask_sl);
 		  }
 		
@@ -373,7 +373,7 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
 		  
 		  os << LogIO::NORMAL2    // Loglevel PROGRESS
                      << "Adding increment to existing model" << LogIO::POST;
-		  LatticeExpr<Float> expr=image_sl+deltaimage_sl;
+		  LatticeExpr<float> expr=image_sl+deltaimage_sl;
 		  image_sl.copyData(expr);
 		}
 	      }
@@ -425,7 +425,7 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
     os << LogIO::NORMAL    // Loglevel PROGRESS
        << "Finalizing residual images for all fields" << LogIO::POST;
     makeNewtonRaphsonStep(se, false, true);
-    Float finalabsmax=maxField(resmax, resmin);
+    float finalabsmax=maxField(resmax, resmin);
 
     os << LogIO::NORMAL    // Loglevel INFO
        << "Final maximum residual = " << finalabsmax << LogIO::POST;
@@ -448,48 +448,48 @@ Bool CSCleanImageSkyModel::solve(SkyEquation& se) {
   
   
 // Find maximum residual
-Float CSCleanImageSkyModel::maxField(Block<Vector<Float> >& imagemax,
-				     Block<Vector<Float> >& imagemin) {
+float CSCleanImageSkyModel::maxField(Block<Vector<float> >& imagemax,
+				     Block<Vector<float> >& imagemin) {
 
   LogIO os(LogOrigin("ImageSkyModel","maxField"));
   
-  Float absmax=0.0;
+  float absmax=0.0;
 
   // Loop over all models
-  for (Int model=0;model<numberOfModels();model++) {
+  for (int model=0;model<numberOfModels();model++) {
 
     imagemax[model].resize(image(model).shape()(3));
     imagemin[model].resize(image(model).shape()(3));
     // Remember that the residual image can be either as specified
     // or created specially.
-    ImageInterface<Float>* imagePtr=0;
+    ImageInterface<float>* imagePtr=0;
     if(residual_p[model]) {
       imagePtr=residual_p[model];
     }
     else {
-      imagePtr=(ImageInterface<Float> *)residualImage_p[model];
+      imagePtr=(ImageInterface<float> *)residualImage_p[model];
     }
     AlwaysAssert(imagePtr, AipsError);
     AlwaysAssert(imagePtr->shape().nelements()==4, AipsError);
-    Int nx=imagePtr->shape()(0);
-    Int ny=imagePtr->shape()(1);
-    Int npol=imagePtr->shape()(2);
+    int nx=imagePtr->shape()(0);
+    int ny=imagePtr->shape()(1);
+    int npol=imagePtr->shape()(2);
     
     AlwaysAssert((npol==1)||(npol==2)||(npol==4), AipsError);
     
     // Loop over all channels
     IPosition onePlane(4, nx, ny, 1, 1);
     LatticeStepper ls(imagePtr->shape(), onePlane, IPosition(4, 0, 1, 2, 3));
-    RO_LatticeIterator<Float> imageli(*imagePtr, ls);
+    RO_LatticeIterator<float> imageli(*imagePtr, ls);
     
     // If we are using a mask then reset the region to be
     // cleaned
-    Array<Float> maskArray;
-    RO_LatticeIterator<Float> maskli;
+    Array<float> maskArray;
+    RO_LatticeIterator<float> maskli;
     if(hasMask(model)) {
-      Int mx=mask(model).shape()(0);
-      Int my=mask(model).shape()(1);
-      Int mpol=mask(model).shape()(2);
+      int mx=mask(model).shape()(0);
+      int my=mask(model).shape()(1);
+      int mpol=mask(model).shape()(2);
       //AlwaysAssert(mx==nx, AipsError);
       //AlwaysAssert(my==ny, AipsError);
       //AlwaysAssert(mpol==npol, AipsError);
@@ -499,14 +499,14 @@ Float CSCleanImageSkyModel::maxField(Block<Vector<Float> >& imagemax,
       LatticeStepper mls(mask(model).shape(), onePlane,
 			 IPosition(4, 0, 1, 2, 3));
       
-      maskli=RO_LatticeIterator<Float> (mask(model), mls);
+      maskli=RO_LatticeIterator<float> (mask(model), mls);
       maskli.reset();
       if (maskli.cursor().shape().nelements() > 1) maskArray=maskli.cursor();
     }
     
-    Int chan=0;
-    Int polpl=0;
-    Float imax, imin;
+    int chan=0;
+    int polpl=0;
+    float imax, imin;
     imax=-1E20; imagemax[model]=imax;
     imin=+1E20; imagemin[model]=imin;
     imageli.reset();
@@ -519,7 +519,7 @@ Float CSCleanImageSkyModel::maxField(Block<Vector<Float> >& imagemax,
       
       // If we are using a mask then multiply by it
       if (hasMask(model)) {
-	Array<Float> limage=imageli.cursor();
+	Array<float> limage=imageli.cursor();
 	//limage*=maskArray;
 	minMaxMasked(imin, imax, imageposmin, imageposmax, limage, maskArray);
 	maskli++;
@@ -545,23 +545,23 @@ Float CSCleanImageSkyModel::maxField(Block<Vector<Float> >& imagemax,
 };
     
 
-Vector<Float> CSCleanImageSkyModel::outerMinMax(Lattice<Float> & lat, const uInt nCenter ) 
+Vector<float> CSCleanImageSkyModel::outerMinMax(Lattice<float> & lat, const unsigned int nCenter ) 
 {
-  Array<Float> arr = lat.get();
+  Array<float> arr = lat.get();
   IPosition pos( arr.shape() );
-  uInt nx = lat.shape()(0);
-  uInt ny = lat.shape()(1);
-  uInt innerx = lat.shape()(0)/4;
-  uInt innery = lat.shape()(1)/4;
-  uInt nxc = 0;
-  uInt nyc = 0;
-  Float amax = 0.0;
-  Vector<Float> amax2,minMax(2);
+  unsigned int nx = lat.shape()(0);
+  unsigned int ny = lat.shape()(1);
+  unsigned int innerx = lat.shape()(0)/4;
+  unsigned int innery = lat.shape()(1)/4;
+  unsigned int nxc = 0;
+  unsigned int nyc = 0;
+  float amax = 0.0;
+  Vector<float> amax2,minMax(2);
   //
   // First locate the location of the peak
   //
-  for (uInt ix = 0; ix < nx; ix++) 
-    for (uInt iy = 0; iy < ny; iy++) 
+  for (unsigned int ix = 0; ix < nx; ix++) 
+    for (unsigned int iy = 0; iy < ny; iy++) 
       if (arr(IPosition(4, ix, iy, 0, 0)) > amax) 
 	{
 	  nxc = ix;
@@ -572,21 +572,21 @@ Vector<Float> CSCleanImageSkyModel::outerMinMax(Lattice<Float> & lat, const uInt
   // Now exclude the mainlobe center on the location of the peak to
   // get the max. outer sidelobe.
   //
-  Float myMax=0.0;
-  Float myMin=0.0;
+  float myMax=0.0;
+  float myMin=0.0;
 
-  uInt nxL = nxc - nCenter;
-  uInt nxH = nxc + nCenter;
-  uInt nyL = nyc - nCenter;
-  uInt nyH = nyc + nCenter;
-  uInt nx0 = nxc - innerx/2, nx1 = nxc + innerx/2;
-  uInt ny0 = nyc - innery/2, ny1 = nyc + innery/2;
+  unsigned int nxL = nxc - nCenter;
+  unsigned int nxH = nxc + nCenter;
+  unsigned int nyL = nyc - nCenter;
+  unsigned int nyH = nyc + nCenter;
+  unsigned int nx0 = nxc - innerx/2, nx1 = nxc + innerx/2;
+  unsigned int ny0 = nyc - innery/2, ny1 = nyc + innery/2;
   
   //
   // Search only in the square with innerx and innery pixels on each side.
   //
-  for (uInt ix = nx0; ix < nx1; ix++) {
-    for (uInt iy = ny0; iy < ny1; iy++) {
+  for (unsigned int ix = nx0; ix < nx1; ix++) {
+    for (unsigned int iy = ny0; iy < ny1; iy++) {
       if ( !(ix >= nxL && ix <= nxH &&  iy >= nyL && iy <= nyH) ) {
 	if (arr(IPosition(4, ix, iy, 0, 0)) > myMax) 
 	  myMax = arr(IPosition(4, ix, iy, 0, 0));

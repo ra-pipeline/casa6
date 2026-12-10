@@ -38,12 +38,12 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 		 const unsigned nVisPol,
 		 unsigned startRow,  unsigned endRow,
 		 const unsigned startChan, const unsigned endChan,
-		 const casacore::Vector<casacore::Int>& chanMap,
-		 const casacore::Vector<casacore::Int>& polMap,
+		 const casacore::Vector<int>& chanMap,
+		 const casacore::Vector<int>& polMap,
 		 const casa::PolMapType& /*muellerNdx*/,
 		 const casa::PolMapType& muellerVals, 
 		 const casacore::Vector<double>& dphase,
-		 const casacore::Vector<casacore::Vector<casacore::Double> >& pointingOffsets,
+		 const casacore::Vector<casacore::Vector<double> >& pointingOffsets,
 		 const hpg::CFSimpleIndexer& cfsi
 		 )
 {
@@ -75,10 +75,10 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
     for(unsigned j=0;j<visElements[i].nelements();j++)
       visElements[i][j] = ((3-visElements[i][j])*5)%N;
 
-  Bool Dummy;
-  const Double *freq//=casaVBS.freq_p.getStorage(Dummy);
+  bool Dummy;
+  const double *freq//=casaVBS.freq_p.getStorage(Dummy);
     = casaVB.getFrequencies(0).getStorage(Dummy);
-  Int vbSpw = casaVBS.vb_p->spectralWindows()(0);
+  int vbSpw = casaVBS.vb_p->spectralWindows()(0);
   //
   // CFSimpleIneders is filled in by HPGLoadCF().  It's extents
   // therefore carries the information about CFArray that is currently
@@ -111,9 +111,9 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 		    {
 		      
 		      //Double freq = casaVB.getFrequencies(irow)(ichan);
-		      Double dataWVal = casaVB.uvw()(2,irow);
+		      double dataWVal = casaVB.uvw()(2,irow);
 
-		      Int cfWNdx=0, cfFreqNdx=0; // Narrow band AProjection only.
+		      int cfWNdx=0, cfFreqNdx=0; // Narrow band AProjection only.
 
 		      if ((cfsi_extents[2] > 1) && (cfsi_extents[3]==1)) // W-only or WB-AWP case. All W-CFs for _a_ SPW only are loaded
 			{
@@ -135,7 +135,7 @@ unsigned mRow=0;
 			      
 			      if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
 				{
-				  for (uInt mc=0; mc<visElements[mRow].nelements(); mc++) 
+				  for (unsigned int mc=0; mc<visElements[mRow].nelements(); mc++) 
 				    { 
 				      int visVecElement=visElements[mRow][mc];
 				      //cerr <<  "visVecElement " <<  visVecElement <<  " mrow " <<  mRow <<  " mc " <<  mc <<  endl;

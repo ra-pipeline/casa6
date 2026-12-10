@@ -59,7 +59,7 @@ SpectralElement* SpectralElementFactory::fromRecord(
 		throw AipsError("Unknown spectral type in SpectralElement::fromRecord\n");
 	}
 
-	Vector<Double> errs;
+	Vector<double> errs;
 
 	// Get the errors if defined in record
 
@@ -69,13 +69,13 @@ SpectralElement* SpectralElementFactory::fromRecord(
 			in.get("errors", errs);
 		}
 		else if (dataType == TpArrayFloat) {
-			Vector<Float> v;
+			Vector<float> v;
 			in.get("errors", v);
 			errs.resize(v.nelements());
 			convertArray(errs, v);
 		}
 		else if (dataType == TpArrayInt) {
-			Vector<Int> v;
+			Vector<int> v;
 			in.get("errors", v);
 			errs.resize(v.nelements());
 			convertArray(errs, v);
@@ -88,20 +88,20 @@ SpectralElement* SpectralElementFactory::fromRecord(
 		}
 	}
 
-	Vector<Double> param;
+	Vector<double> param;
 	if (in.isDefined(("parameters"))) {
 		DataType dataType = in.dataType("parameters");
 		if (dataType == TpArrayDouble) {
 			in.get("parameters", param);
 		}
 		else if (dataType == TpArrayFloat) {
-			Vector<Float> v;
+			Vector<float> v;
 			in.get("parameters", v);
 			param.resize(v.nelements());
 			convertArray(param, v);
 		}
 		else if (dataType == TpArrayInt) {
-			Vector<Int> v;
+			Vector<int> v;
 			in.get("parameters", v);
 			param.resize(v.nelements());
 			convertArray(param, v);
@@ -196,7 +196,7 @@ SpectralElement* SpectralElementFactory::fromRecord(
 			throw AipsError("fixed matrix not defined in record");
 		}
 		Record gaussians = in.asRecord("gaussians");
-		uInt i = 0;
+		unsigned int i = 0;
 		std::vector<GaussianSpectralElement> comps(0);
 		while(true) {
 			String id = "*" + casacore::ValueToString(i);
@@ -213,7 +213,7 @@ SpectralElement* SpectralElementFactory::fromRecord(
 				break;
 			}
 		}
-		Matrix<Double> fixedMatrix = in.asArrayDouble("fixedMatrix");
+		Matrix<double> fixedMatrix = in.asArrayDouble("fixedMatrix");
 		fixedMatrix.reform(IPosition(2, comps.size()-1, 3));
 		specEl = std::unique_ptr<SpectralElement>(new GaussianMultipletSpectralElement(comps, fixedMatrix));
 	}

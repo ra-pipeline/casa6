@@ -115,7 +115,7 @@ public:
   // works for dataset G192. But for dataset NGC7538, one has to give a tolerance
   // as larger as 60 times its channel width ( 60000000Hz ). For other dataset, the
   // user has to try out the proper tolerance.
-  VLAFiller(casacore::MeasurementSet& output, VLALogicalRecord& input, casacore::Double freqTolerance=0.0, casacore::Bool autocorr=false, const casacore::String& antnamescheme="new", const casacore::Bool& applyTsys=true);
+  VLAFiller(casacore::MeasurementSet& output, VLALogicalRecord& input, double freqTolerance=0.0, bool autocorr=false, const casacore::String& antnamescheme="new", const bool& applyTsys=true);
 
   // Does nothing special
   ~VLAFiller();
@@ -131,13 +131,13 @@ public:
   // to the logger just before this function completes. If verbose is one then
   // a message is sent for every record copied to the output MS. If verbose is
   // two a message is sent every second record and so on.
-  void fill(casacore::Int verbose=1);
+  void fill(int verbose=1);
 
   // Construct an empty casacore::MeasurementSet with the supplied table name. Throw
   // an exception (casacore::AipsError) if the specified casacore::Table already exists unless the
   // overwrite argument is set to true.
   static casacore::MeasurementSet emptyMS(const casacore::Path& tableName, 
- 				const casacore::Bool overwrite=false);
+ 				const bool overwrite=false);
   
   // Open the casacore::MeasurementSet with the supplied name. Throw an exception
   // (casacore::AipsError) if the specified casacore::Table does not exist. By default the casacore::Table is
@@ -145,21 +145,21 @@ public:
   // Set/VLA" ie., the casacore::MS must have been created with this class. Otherwise an
   // exception is thrown.
   static casacore::MeasurementSet openMS(const casacore::Path& tableName, 
- 			       const casacore::Bool readonly=false);
+ 			       const bool readonly=false);
   
   // Return an empty casacore::MeasurementSet with the supplied table name. Creates a
   // empty measurement set unless one with the specified name already exists
   // and overwrite is false. Then it opens the existing measurement set for
   // read/write access.
   static casacore::MeasurementSet getMS(const casacore::Path& tableName, 
-			      const casacore::Bool overwrite=false);
+			      const bool overwrite=false);
   
   // Set the stop Parameters for filling
    void setStopParams(casacore::String &, casacore::String &);
 private:
   // Read one record from the input and copies it to the casacore::MS if it is not
   // filtered out. Returns false if a record could not be read.
-  casacore::Bool fillOne();
+  bool fillOne();
 
   // Send to the logger info about how the filler is going
   void logCurrentRecord(IterationStatus& counts);
@@ -169,40 +169,40 @@ private:
   void summarise();
 
   //# Add an entry to the antenna subtable
-  casacore::uInt addAntenna(const casacore::MPosition& antennaPos, casacore::uInt whichAnt);
+  unsigned int addAntenna(const casacore::MPosition& antennaPos, unsigned int whichAnt);
 
   //# Add an entry to the feed subtable
-  void addFeed(casacore::uInt whichAnt);
+  void addFeed(unsigned int whichAnt);
 
   //# Add an entry to the field subtable
-  casacore::uInt addField(const casacore::MDirection& refDir);
+  unsigned int addField(const casacore::MDirection& refDir);
 
   //# Add an entry to the pointing subtable
-  casacore::uInt addPointing(const casacore::MDirection& antennaDir,
-		   const casacore::MDirection& fieldDir, casacore::uInt whichAnt);
+  unsigned int addPointing(const casacore::MDirection& antennaDir,
+		   const casacore::MDirection& fieldDir, unsigned int whichAnt);
   // # Add an entry to the doppler dubtable
-  casacore::uInt addDoppler( const VLAEnum::CDA cda ); 
+  unsigned int addDoppler( const VLAEnum::CDA cda ); 
   //# Add an entry to the spectral-window subtable
-  casacore::uInt addSpectralWindow(const VLAEnum::CDA cda, const casacore::MFrequency& refFreq,
-			 const casacore::uInt nChan,
-			 const casacore::Double bandwidth,
-			 const casacore::uInt ifChain);
+  unsigned int addSpectralWindow(const VLAEnum::CDA cda, const casacore::MFrequency& refFreq,
+			 const unsigned int nChan,
+			 const double bandwidth,
+			 const unsigned int ifChain);
 
   //# Add an entry to the polarization subtable
-  casacore::uInt addPolarization(const casacore::Vector<casacore::Stokes::StokesTypes>& pol);
+  unsigned int addPolarization(const casacore::Vector<casacore::Stokes::StokesTypes>& pol);
 
   //# Add an entry to the data description subtable
-  casacore::uInt addDataDescription(casacore::uInt spwId, casacore::uInt polId);
+  unsigned int addDataDescription(unsigned int spwId, unsigned int polId);
 
   //# Add an entry in the source subtable
-  casacore::uInt addSource(const casacore::MDirection& dir );
+  unsigned int addSource(const casacore::MDirection& dir );
 
   //# Add a hypercube to the columns that use the Tiled casacore::Data Storage manager.
-  void addHypercubes(casacore::uInt nPol, casacore::uInt nChan);
+  void addHypercubes(unsigned int nPol, unsigned int nChan);
 
   //# Add the specified number of rows tp the specified hypercubes
-  void extendHypercubes(const casacore::Block<casacore::uInt>& nPol, const casacore::Block<casacore::uInt>& nChan, 
-			casacore::uInt rows);
+  void extendHypercubes(const casacore::Block<unsigned int>& nPol, const casacore::Block<unsigned int>& nChan, 
+			unsigned int rows);
   
   //# Reconcile duplicate field names
   void fixFieldDuplicates(casacore::MSField& msFld);
@@ -210,11 +210,11 @@ private:
   //# Determine whether to stop the fill for on-line filling
   casacore::String projectCode;
   casacore::MVEpoch stopTime;
-  casacore::Bool checkStop;
-  casacore::Bool fillStarted;
-  casacore::Bool stopFilling(VLALogicalRecord &);
+  bool checkStop;
+  bool fillStarted;
+  bool stopFilling(VLALogicalRecord &);
   //# pol index RR=0, RL=1, LR=2, LL needed just for index data
-  casacore::Int polIndexer(casacore::Stokes::StokesTypes& stokes);
+  int polIndexer(casacore::Stokes::StokesTypes& stokes);
 
   //# Makes sure the type (epoch) is valid, logs a warning (once) if not
   //# assumes B1950_VLA if not valid
@@ -272,29 +272,29 @@ private:
 
   //# The field Id for the most recently copied record. Negative if no record
   //# has been copied.
-  casacore::Block<casacore::Int> itsFldId;
+  casacore::Block<int> itsFldId;
 
   //# The antenna Id's for all the antennas in the most recently copied
   //# record. Zero length if no record has been copied.
-  casacore::Block<casacore::Int> itsAntId;
+  casacore::Block<int> itsAntId;
 
   //# The spectral window Id's for all the CDA's in the most recently copied
   //# record. Always of length 4. Contains -1 is the CDA is unused.
-  casacore::Block<casacore::Int> itsSpId;
+  casacore::Block<int> itsSpId;
 
   //# The polarization Id for the most recently copied record. Negative if no
   //# record has been copied. There is one for each Spectral Id.
-  casacore::Block<casacore::Int> itsPolId;
+  casacore::Block<int> itsPolId;
 
   //# The data description Id's for the most recently copied record. Negative
   //# if no record has been copied.
-  casacore::Block<Block<casacore::Int> > itsDataId;
+  casacore::Block<Block<int> > itsDataId;
 
   //# The length of these blocks is set to the maximum number of
   //# subarrays(4). The itsNewScan block is true if the field, spectral window
   //# etc. has changed and the itsScan casacore::Block indicates the scan number.
-  casacore::Bool itsNewScan;
-  casacore::Block<casacore::Int> itsScan;
+  bool itsNewScan;
+  casacore::Block<int> itsScan;
   //# A string, containing projkect names, that is accumulated when filling and
   //# written to the OBSERVATION subtable.
   casacore::String itsProject;
@@ -313,13 +313,13 @@ private:
   casacore::TiledDataStManAccessor itsCorrDataAcc;
   casacore::TiledDataStManAccessor itsChanFlagAcc;
   casacore::Block<casacore::IPosition> itsDataShapes;
-  casacore::Double itsFreqTolerance;
-  casacore::Bool itsApplyTsys;
-  casacore::Bool itsNewAntName;
-  casacore::Bool itsKeepAutoCorr;
-  casacore::Bool itsEVLAisOn;
-  casacore::Bool itsInitEpoch;
-  casacore::Bool itsRevBeenWarned;
+  double itsFreqTolerance;
+  bool itsApplyTsys;
+  bool itsNewAntName;
+  bool itsKeepAutoCorr;
+  bool itsEVLAisOn;
+  bool itsInitEpoch;
+  bool itsRevBeenWarned;
   std::unordered_map<std::string, bool> itsTransferWarned;
   bool itsNoPolInfoWarned;
   bool itsZeroEpochWarned;

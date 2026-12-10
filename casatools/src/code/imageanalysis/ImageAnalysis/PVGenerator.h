@@ -28,6 +28,7 @@
 #ifndef IMAGES_PVGENERATOR_H
 #define IMAGES_PVGENERATOR_H
 
+#include <cstdint>
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 #include <casacore/casa/namespace.h>
 
@@ -39,7 +40,7 @@ class MDirection;
 
 namespace casa {
 
-class PVGenerator : public ImageTask<casacore::Float> {
+class PVGenerator : public ImageTask<float> {
     // <summary>
     // Top level interface for generating position-velocity images
     // </summary>
@@ -84,7 +85,7 @@ public:
         const SPCIIF image,
         const casacore::Record *const &regionRec, const casacore::String& chanInp,
         const casacore::String& stokes, const casacore::String& maskInp,
-        const casacore::String& outname, const casacore::Bool overwrite
+        const casacore::String& outname, const bool overwrite
     );
 
     PVGenerator(const PVGenerator&) = delete;
@@ -99,19 +100,19 @@ public:
     // set the end points of the slice in direction space. casacore::Input values represent pixel
     // coordinates in the input image.
     void setEndpoints(
-        const std::pair<casacore::Double, casacore::Double>& start,
-        const std::pair<casacore::Double, casacore::Double>& end
+        const std::pair<double, double>& start,
+        const std::pair<double, double>& end
     );
 
     // set end points given center in pixels, length of segment in pixels, and position angle
     // taken in the normal astronomical sense, measured from north through east.
     void setEndpoints(
-        const std::pair<casacore::Double, casacore::Double>& center, casacore::Double length,
+        const std::pair<double, double>& center, double length,
         const casacore::Quantity& pa
     );
 
     void setEndpoints(
-        const std::pair<casacore::Double, casacore::Double>& center, const casacore::Quantity& length,
+        const std::pair<double, double>& center, const casacore::Quantity& length,
         const casacore::Quantity& pa
     );
 
@@ -122,7 +123,7 @@ public:
 
     // <src>length in pixels</src>
     void setEndpoints(
-        const casacore::MDirection& center, casacore::Double length,
+        const casacore::MDirection& center, double length,
         const casacore::Quantity& pa
     );
 
@@ -135,7 +136,7 @@ public:
     // (no averaging). 3 => Average three pixels, one pixel on either side of the slice and the
     // pixel lying on the slice.
     // Note this average is done after the image has been rotated.
-    void setWidth(casacore::uInt width);
+    void setWidth(unsigned int width);
     // This will set the width by rounding <src>q</src> up so that the width is an odd number of pixels.
     void setWidth(const casacore::Quantity& q);
 
@@ -158,47 +159,47 @@ protected:
         return v;
      }
 
-    virtual casacore::Bool _mustHaveSquareDirectionPixels() const {return true;}
+    virtual bool _mustHaveSquareDirectionPixels() const {return true;}
 
 private:
-    std::unique_ptr<std::vector<casacore::Double> > _start, _end;
-    casacore::uInt _width;
+    std::unique_ptr<std::vector<double> > _start, _end;
+    unsigned int _width;
     casacore::String _unit;
     static const casacore::String _class;
 
     void _checkRotatedImageSanity(
-        SPCIIF rotated, const Vector<Double>& rotPixStart,
-        const Vector<Double>& rotPixEnd, Int xAxis, Int yAxis,
-        Double xdiff, Double ydiff
+        SPCIIF rotated, const Vector<double>& rotPixStart,
+        const Vector<double>& rotPixEnd, int xAxis, int yAxis,
+        double xdiff, double ydiff
     ) const;
 
     SPIIF _doCollapse(
-        Int& collapsedAxis, SPCIIF rotated, Int xAxis, Int yAxis, const Vector<Double>& rotPixStart,
-        const Vector<Double>& rotPixEnd, Double halfwidth
+        int& collapsedAxis, SPCIIF rotated, int xAxis, int yAxis, const Vector<double>& rotPixStart,
+        const Vector<double>& rotPixEnd, double halfwidth
     ) const;
 
     SPCIIF _doRotate(
-        SPIIF subImage, const std::vector<Double>& start, const std::vector<Double>& end,
-        Int xAxis, Int yAxis, Double halfwidth, Double paInRad
+        SPIIF subImage, const std::vector<double>& start, const std::vector<double>& end,
+        int xAxis, int yAxis, double halfwidth, double paInRad
     ) const;
 
-    SPIIF _dropDegen(SPIIF collapsed, Int collapsedAxis) const;
+    SPIIF _dropDegen(SPIIF collapsed, int collapsedAxis) const;
 
-    void _checkWidth(const casacore::Int64 xShape, const casacore::Int64 yShape) const;
+    void _checkWidth(const std::int64_t xShape, const std::int64_t yShape) const;
 
     void _checkWidthSanity(
-        Double paInRad, Double halfwidth, const std::vector<Double>& start,
-        const std::vector<Double>& end, SPCIIF subImage, Int xAxis, Int yAxis
+        double paInRad, double halfwidth, const std::vector<double>& start,
+        const std::vector<double>& end, SPCIIF subImage, int xAxis, int yAxis
     ) const;
 
     casacore::Quantity _increment() const;
 
     void _moveRefPixel(
-        SPIIF subImage, CoordinateSystem& subCoords, const std::vector<Double>& start,
-        const std::vector<Double>& end, Double paInDeg, Int xAxis, Int yAxis
+        SPIIF subImage, CoordinateSystem& subCoords, const std::vector<double>& start,
+        const std::vector<double>& end, double paInDeg, int xAxis, int yAxis
     ) const;
     
-    static casacore::String _pairToString(const std::pair<casacore::Double, casacore::Double>& p);
+    static casacore::String _pairToString(const std::pair<double, double>& p);
 
 };
 }

@@ -92,7 +92,7 @@ public:
 
 
   // GSpline gathers/solves for itself
-  virtual casacore::Bool useGenericGatherForSolve() { return false; };
+  virtual bool useGenericGatherForSolve() { return false; };
 
   // Type of Jones matrix according to nPar()
   // TBD:
@@ -123,7 +123,7 @@ public:
 
   // GSPLINE has one trivial casacore::Complex parameter (single pol, for now)
   // TBD:
-  virtual casacore::Int nPar() { return 2; };
+  virtual int nPar() { return 2; };
 
   // Calc G pars from spline info
   virtual void calcPar();
@@ -134,8 +134,8 @@ public:
   VisSet* vs_p;
 
   // Private variables containing the solver parameters
-  casacore::Bool solveAmp_p, solvePhase_p;
-  casacore::Double splinetime_p;
+  bool solveAmp_p, solvePhase_p;
+  double splinetime_p;
 
   // casacore::Time for which the current calibration cache is valid
   //casacore::Double cacheTimeValid_p;
@@ -148,38 +148,38 @@ public:
   // Parameters for raw phase removal from another spw
   //VisSet* rawvs_p;
   //casacore::Bool rawPhaseRemoval_p;
-  std::map<casacore::String, casacore::Int> timeValueMap_p;
-  casacore::Matrix<casacore::Double> rawPhase_p;
+  std::map<casacore::String, int> timeValueMap_p;
+  casacore::Matrix<double> rawPhase_p;
 
   // Solution timestamp
-  casacore::Double solTimeStamp_p;
+  double solTimeStamp_p;
 
 
   // Create and fill an empty output calibration buffer
-  void newCalBuffer (const casacore::Vector<casacore::Int>& fieldIdKeys, 
-		     const casacore::Vector<casacore::Int>& antennaId);
+  void newCalBuffer (const casacore::Vector<int>& fieldIdKeys, 
+		     const casacore::Vector<int>& antennaId);
 
   // Compute the number of spline knots required and their location
-  casacore::Int getKnots (const casacore::Vector<casacore::Double>& times, casacore::Vector<casacore::Double>& knots);
+  int getKnots (const casacore::Vector<double>& times, casacore::Vector<double>& knots);
 
   // Update the output calibration table
-  virtual void updateCalTable (const casacore::Vector<casacore::Int>& fieldIdKeys,
-			       const casacore::Vector<casacore::Int>& antennaId,
+  virtual void updateCalTable (const casacore::Vector<int>& fieldIdKeys,
+			       const casacore::Vector<int>& antennaId,
 			       const casacore::Vector<casacore::String>& freqGrpName,
 			       const casacore::Vector<casacore::String>& polyType,
 			       const casacore::Vector<casacore::String>& polyMode,
 			       const casacore::Vector<casacore::Complex>& scaleFactor,
-			       const casacore::Matrix<casacore::Double>& polyCoeffAmp,
-			       const casacore::Matrix<casacore::Double>& polyCoeffPhase,
+			       const casacore::Matrix<double>& polyCoeffAmp,
+			       const casacore::Matrix<double>& polyCoeffPhase,
 			       const casacore::Vector<casacore::String>& phaseUnits,
-			       const casacore::Vector<casacore::Double>& splineKnotsAmp,
-			       const casacore::Vector<casacore::Double>& splineKnotsPhase,
+			       const casacore::Vector<double>& splineKnotsAmp,
+			       const casacore::Vector<double>& splineKnotsPhase,
 			       const casacore::Vector<casacore::MFrequency>& refFreq,
-			       const casacore::Vector<casacore::Int>& refAnt);
+			       const casacore::Vector<int>& refAnt);
   
   // Compute a spline polynomial value
-  casacore::Double getSplineVal (casacore::Double x, casacore::Vector<casacore::Double>& knots,
-		       casacore::Vector<casacore::Double>& coeff);
+  double getSplineVal (double x, casacore::Vector<double>& knots,
+		       casacore::Vector<double>& coeff);
 
 
 /*
@@ -192,20 +192,20 @@ public:
 */
 
   //Plot solutions as compare with data
-  void plotsolve(const casacore::Vector<casacore::Double>& x, 
-		 const casacore::Matrix<casacore::Double>& yall, 
-		 const casacore::Matrix<casacore::Double>& weightall, 
-		 const casacore::Vector<casacore::Double>& errall, 
-		 casacore::Matrix<casacore::Double>& coeff, casacore::Bool phasesoln);
+  void plotsolve(const casacore::Vector<double>& x, 
+		 const casacore::Matrix<double>& yall, 
+		 const casacore::Matrix<double>& weightall, 
+		 const casacore::Vector<double>& errall, 
+		 casacore::Matrix<double>& coeff, bool phasesoln);
 
   // Return all field id.'s in the underlying MS
-  casacore::Vector<casacore::Int> fieldIdRange();
+  casacore::Vector<int> fieldIdRange();
 
   //Logging solution and rms
-  void writeAsciiLog(const casacore::String& filename, const casacore::Matrix<casacore::Double>& coeff, const casacore::Vector<casacore::Double>& rmsFit, casacore::Bool phasesoln);
+  void writeAsciiLog(const casacore::String& filename, const casacore::Matrix<double>& coeff, const casacore::Vector<double>& rmsFit, bool phasesoln);
 
-  casacore::Int numpoint_p;
-  casacore::Double phaseWrap_p;
+  int numpoint_p;
+  double phaseWrap_p;
 
 
 };

@@ -79,49 +79,49 @@ FluxStandard::~FluxStandard()
 
 //----------------------------------------------------------------------------
 
-Bool FluxStandard::compute (const String& sourceName, 
+bool FluxStandard::compute (const String& sourceName, 
                             const MDirection& sourceDir,
                             const MFrequency& mfreq,
                             const MEpoch& mtime,
-			    Flux <Double>& value, Flux <Double>& error)
+			    Flux <double>& value, Flux <double>& error)
 {
   // I refuse to duplicate the monstrosity below to skip a short for loop.
-  Vector<Flux<Double> > fluxes(1);
-  Vector<Flux<Double> > errors(1);
+  Vector<Flux<double> > fluxes(1);
+  Vector<Flux<double> > errors(1);
   Vector<MFrequency> mfreqs(1);
   
   mfreqs[0] = mfreq;
-  Bool success = compute(sourceName, sourceDir, mfreqs, mtime, fluxes, errors);
+  bool success = compute(sourceName, sourceDir, mfreqs, mtime, fluxes, errors);
   
   value = fluxes[0];
   error = errors[0];
   return success;
 }
 
-Bool FluxStandard::compute(const String& sourceName, 
+bool FluxStandard::compute(const String& sourceName, 
                            const MDirection& sourceDir,
                            const Vector<Vector<MFrequency> >& mfreqs,
                            const MEpoch& mtime,
-                           Vector<Vector<Flux<Double> > >& values,
-                           Vector<Vector<Flux<Double> > >& errors)
+                           Vector<Vector<Flux<double> > >& values,
+                           Vector<Vector<Flux<double> > >& errors)
 {
-  Bool success = true;
-  uInt nspws = mfreqs.nelements();
+  bool success = true;
+  unsigned int nspws = mfreqs.nelements();
 
-  for(uInt spw = 0; spw < nspws; ++spw)
+  for(unsigned int spw = 0; spw < nspws; ++spw)
     success &= compute(sourceName, sourceDir, mfreqs[spw], mtime, values[spw], errors[spw],
                        spw == 0);
 
   return success;
 }
 
-Bool FluxStandard::compute(const String& sourceName, 
+bool FluxStandard::compute(const String& sourceName, 
                            const MDirection& sourceDir,
                            const Vector<MFrequency>& mfreqs,
                            const MEpoch& mtime,
-                           Vector<Flux<Double> >& values,
-                           Vector<Flux<Double> >& errors,
-                           const Bool verbose)
+                           Vector<Flux<double> >& values,
+                           Vector<Flux<double> >& errors,
+                           const bool verbose)
 {
 // Compute the flux density for a specified source at a specified set of
 // frequencies.
@@ -166,7 +166,7 @@ Bool FluxStandard::compute(const String& sourceName,
 
   //std::shared_ptr<FluxCalcQS> fluxStdPtr;
   std::shared_ptr<FluxCalcVQS> fluxStdPtr;
-  Bool timeVariable(false);
+  bool timeVariable(false);
   if(itsFluxScale == BAARS)
     fluxStdPtr.reset(new NSTDS::FluxStdBaars);
   else if(itsFluxScale == PERLEY_90)
@@ -260,17 +260,17 @@ Bool FluxStandard::compute(const String& sourceName,
 //                                           ComponentLists.  "" if no
 //                                           components were made.
 //
-Bool FluxStandard::computeCL(const String& sourceName,
+bool FluxStandard::computeCL(const String& sourceName,
                              const Vector<Vector<MFrequency> >& mfreqs,
                              const MEpoch& mtime, const MDirection& position,
-                             Vector<Vector<Flux<Double> > >& values,
-                             Vector<Vector<Flux<Double> > >& errors,
+                             Vector<Vector<Flux<double> > >& values,
+                             Vector<Vector<Flux<double> > >& errors,
                              Vector<String>& clpaths,
 			     const String& prefix)
 {
   LogIO os(LogOrigin("FluxStandard", "computeCL"));
-  uInt nspws = mfreqs.nelements();
-  Bool success = false;
+  unsigned int nspws = mfreqs.nelements();
+  bool success = false;
 
   if(itsFluxScale < FluxStandard::HAS_RESOLUTION_INFO){
     if(this->compute(sourceName, position, mfreqs, mtime, values, errors)){
@@ -279,7 +279,7 @@ Bool FluxStandard::computeCL(const String& sourceName,
       PointShape point(position.getValue().separation(dummy.getValue()) < 1e-7 &&
 		       position.getRef() == dummy.getRef() ? direction_p : position);
 
-      for(uInt spw = 0; spw < nspws; ++spw){
+      for(unsigned int spw = 0; spw < nspws; ++spw){
         clpaths[spw] = makeComponentList(sourceName, mfreqs[spw], mtime,
                                          values[spw], point,
 					 prefix + "spw" + casacore::String(casacore::ValueToString(spw)) + "_");
@@ -289,9 +289,9 @@ Bool FluxStandard::computeCL(const String& sourceName,
   }
   else if(itsFluxScale == FluxStandard::SS_JPL_BUTLER){
     FluxCalc_SS_JPL_Butler ssobj(sourceName, mtime);
-    Double angdiam;
+    double angdiam;
 
-    for(uInt spw = 0; spw < nspws; ++spw){
+    for(unsigned int spw = 0; spw < nspws; ++spw){
       ComponentType::Shape cmpshape = ssobj.compute(values[spw], errors[spw], angdiam,
                                                     mfreqs[spw], spw == 0);
     
@@ -354,17 +354,17 @@ void FluxStandard::setInterpMethod(const String& interpmethod)
 String FluxStandard::makeComponentList(const String& sourceName,
                                        const Vector<MFrequency>& mfreqs,
                                        const MEpoch& mtime,
-                                       const Vector<Flux<Double> >& values,
+                                       const Vector<Flux<double> >& values,
                                        const ComponentShape& cmp,
 				       const String& prefix)
 {
   LogIO os(LogOrigin("FluxStandard", "makeComponentList"));
-  uInt nchans = mfreqs.nelements();
+  unsigned int nchans = mfreqs.nelements();
 
   if(nchans > 1){
     Vector<MVFrequency> freqvals(nchans);
 
-    for(uInt c = 0; c < nchans; ++c)
+    for(unsigned int c = 0; c < nchans; ++c)
       freqvals[c] = mfreqs[c].getValue();
 
     TabularSpectrum ts(mfreqs[0], freqvals, values, mfreqs[0].getRef());
@@ -383,7 +383,7 @@ String FluxStandard::makeComponentList(const String& sourceName,
 String FluxStandard::makeComponentList(const String& sourceName,
                                        const MFrequency& mfreq,
                                        const MEpoch& mtime,
-                                       const Flux<Double>& fluxval,
+                                       const Flux<double>& fluxval,
                                        const ComponentShape& cmp,
                                        const SpectralModel& spectrum,
 				       const String& prefix)
@@ -422,8 +422,8 @@ String FluxStandard::makeComponentList(const String& sourceName,
     cl.add(skycomp);
     // Since fluxval is given for mfreq, it should update the reference frequency
     // set via SpectralIndex (TT)
-    Int ncl=cl.nelements();
-    Vector<Int> which(1);
+    int ncl=cl.nelements();
+    Vector<int> which(1);
     which(0) = ncl-1;
     MVFrequency mvfreq = MVFrequency(mfreq.get("Hz").getValue());
     cl.setRefFrequency(which,mvfreq);
@@ -434,7 +434,7 @@ String FluxStandard::makeComponentList(const String& sourceName,
 
 //----------------------------------------------------------------------------
 
-Bool FluxStandard::matchStandard (const String& name, 
+bool FluxStandard::matchStandard (const String& name, 
 				  FluxStandard::FluxScale& stdEnum,
 				  String& stdName)
 {
@@ -455,7 +455,7 @@ Bool FluxStandard::matchStandard (const String& name,
   // Local lowercase copy of input string
   String lname = name;
   casacore::ToLowerCaseInPlace(lname);
-  Bool matched = true;
+  bool matched = true;
 
   // Case input string match of:
   //

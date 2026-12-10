@@ -112,10 +112,10 @@ void PredictAlgorithm::task(){
   ms_p= new MeasurementSet(msName_p, TableLock(TableLock::UserNoReadLocking),
 			   Table::Update);
         
-  Block<Int> sort(0);
-  Matrix<Int> noselection;
+  Block<int> sort(0);
+  Matrix<int> noselection;
   noselection=MeasurementSet::ANTENNA1;
-  Double interval=0; 
+  double interval=0; 
   ms_p->unlock(); 
 
   // Construct the VisibilityIterator
@@ -142,8 +142,8 @@ void PredictAlgorithm::task(){
   initializeGet(vi, 0, model_p, incremental_p);
 
 
-  Int chunkNo=0;
-  Int intraChunk=0;
+  int chunkNo=0;
+  int intraChunk=0;
   // Iterate through the visibility data
 
   for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
@@ -171,15 +171,15 @@ void PredictAlgorithm::task(){
 
 };
 
-void PredictAlgorithm::initializeGet(const VisBuffer& vb, Int /*row*/, Int /*model*/,
-				     Bool /*incremental*/) {
+void PredictAlgorithm::initializeGet(const VisBuffer& vb, int /*row*/, int /*model*/,
+				     bool /*incremental*/) {
 
   // Need to add support for varying SkyJones
   ft_p->initializeToVis(*cImage_p, vb);
 }
 
-VisBuffer& PredictAlgorithm::getModelVis(VisBuffer& result, Int /*model*/,
-                                         Bool /*incremental*/) {
+VisBuffer& PredictAlgorithm::getModelVis(VisBuffer& result, int /*model*/,
+                                         bool /*incremental*/) {
   
   // Need to add support for varying SkyJones
 

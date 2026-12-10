@@ -58,8 +58,8 @@ namespace casa{
   //
   //--------------------------------------------------------------
   //
-  void AppRC::init(const string& filename, const Bool addPID,
-		   const Bool deleteFile) 
+  void AppRC::init(const string& filename, const bool addPID,
+		   const bool deleteFile) 
   {
     addPID_p=addPID; deleteFile_p=deleteFile;
     if (rc_p == NULL)
@@ -90,7 +90,7 @@ namespace casa{
   //
   //--------------------------------------------------------------
   //
-  string AppRC::get(const string& name, Int& val) 
+  string AppRC::get(const string& name, int& val) 
   {
     string strVal=rc_p->get(name); 
     if (strVal != "")
@@ -100,21 +100,21 @@ namespace casa{
   //
   //--------------------------------------------------------------
   //
-  string AppRC::get(const string& name, Float& val) 
+  string AppRC::get(const string& name, float& val) 
   {
     string strVal=rc_p->get(name); 
     if (strVal != "")
-      val=(Float)atof(strVal.c_str());
+      val=(float)atof(strVal.c_str());
     return strVal;
   }
   //
   //--------------------------------------------------------------
   //
-  string AppRC::get(const string& name, Double& val) 
+  string AppRC::get(const string& name, double& val) 
   {
     string strVal=rc_p->get(name); 
     if (strVal != "")
-      val=(Double)atof(strVal.c_str());
+      val=(double)atof(strVal.c_str());
     return strVal;
   }
   //
@@ -125,7 +125,7 @@ namespace casa{
   //
   //--------------------------------------------------------------
   //
-  void AppRC::put(const string& name, const Int& val) 
+  void AppRC::put(const string& name, const int& val) 
   {
     std::ostringstream tt; tt << val;
     put(name,tt.str());
@@ -133,7 +133,7 @@ namespace casa{
   //
   //--------------------------------------------------------------
   //
-  void AppRC::put(const string& name, const Float& val) 
+  void AppRC::put(const string& name, const float& val) 
   {
     std::ostringstream tt; tt << val;
     put(name,tt.str());
@@ -141,18 +141,18 @@ namespace casa{
   //
   //--------------------------------------------------------------
   //
-  void AppRC::put(const string& name, const Double& val) 
+  void AppRC::put(const string& name, const double& val) 
   {
     std::ostringstream tt; tt << val;
     put(name,tt.str());
  
  }
  
-  Double AppRC::getMemoryAvailable(string envVarName)
+  double AppRC::getMemoryAvailable(string envVarName)
   {
     AppRC myRC;
     string def_rc_val=myRC.get("system.resources.memory");
-    Double memval=-1.0;
+    double memval=-1.0;
     if(def_rc_val.size() >0){
       //This is in MB usually
       std::stringstream(def_rc_val) >> memval;
@@ -163,7 +163,7 @@ namespace casa{
       memval=HostInfo::memoryTotal(true);
       memval*=1e3;
     }
-    Double valfromenv=-1.0;
+    double valfromenv=-1.0;
     //Assuming it is in MB
     valfromenv=SynthesisUtils::getenv(envVarName.c_str(), valfromenv);
     valfromenv *=1e6;

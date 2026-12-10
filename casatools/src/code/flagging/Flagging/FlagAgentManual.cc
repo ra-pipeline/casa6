@@ -25,7 +25,7 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-FlagAgentManual::FlagAgentManual(FlagDataHandler *dh, Record config, Bool writePrivateFlagCube, Bool flag):
+FlagAgentManual::FlagAgentManual(FlagDataHandler *dh, Record config, bool writePrivateFlagCube, bool flag):
 		FlagAgentBase(dh,config,ROWS,writePrivateFlagCube,flag)
 {
 	initialize(config);
@@ -57,7 +57,7 @@ FlagAgentManual::initialize(Record config)
 }
 
 bool
-FlagAgentManual::computeRowFlags(const vi::VisBuffer2 &/*visBuffer*/, FlagMapper &/*flags*/, uInt /*row*/)
+FlagAgentManual::computeRowFlags(const vi::VisBuffer2 &/*visBuffer*/, FlagMapper &/*flags*/, unsigned int /*row*/)
 {
 	return true;
 

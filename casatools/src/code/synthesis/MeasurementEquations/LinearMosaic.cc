@@ -48,8 +48,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 	}
-	LinearMosaic::LinearMosaic(const String outim, const String outwgt, const MDirection& imcen, const Int nx,
-			const Int ny, const Quantity cellx, const Quantity celly, const Int linmostype) :outImage_p(NULL), outWgt_p(NULL), linmosType_p(linmostype) {
+	LinearMosaic::LinearMosaic(const String outim, const String outwgt, const MDirection& imcen, const int nx,
+			const int ny, const Quantity cellx, const Quantity celly, const int linmostype) :outImage_p(NULL), outWgt_p(NULL), linmosType_p(linmostype) {
 		outImName_p=outim;
 		///Null image so assigning same weight type as requested
 		imageWeightType_p=linmostype;
@@ -63,12 +63,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		celly_p=celly;
 
 	 }
-	LinearMosaic::LinearMosaic(const String outim, const String outwgt, const MDirection& imcen, const Int nx, const Int ny,
-				   Vector<std::shared_ptr<ImageInterface<Float> > >& ims,
-				   Vector<std::shared_ptr<ImageInterface<Float> > >& wgtims, const Int linmostype) : linmosType_p(linmostype){
-		Int nchan=ims[0]->shape()[3];
-		Int npol=ims[0]->shape()[2];
-		for (uInt k=0; k< ims.nelements(); ++k){
+	LinearMosaic::LinearMosaic(const String outim, const String outwgt, const MDirection& imcen, const int nx, const int ny,
+				   Vector<std::shared_ptr<ImageInterface<float> > >& ims,
+				   Vector<std::shared_ptr<ImageInterface<float> > >& wgtims, const int linmostype) : linmosType_p(linmostype){
+		int nchan=ims[0]->shape()[3];
+		int npol=ims[0]->shape()[2];
+		for (unsigned int k=0; k< ims.nelements(); ++k){
 			if(nchan != ims[k]->shape()[3] || nchan != wgtims[k]->shape()[3])
 				ThrowCc("images should have the same number of channels");
 			if(npol != ims[k]->shape()[2] || npol != (wgtims[k])->shape()[2])
@@ -77,40 +77,40 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		CoordinateSystem cs=ims[0]->coordinates();
 		makeEmptyImage(outim, cs, imcen, nx, ny,npol, nchan);
 		makeEmptyImage(outwgt, cs, imcen, nx, ny,npol, nchan);
-		PagedImage<Float> outdiskim(outim);
-		PagedImage<Float> outdiskwgt(outwgt);
+		PagedImage<float> outdiskim(outim);
+		PagedImage<float> outdiskwgt(outwgt);
 		setOutImages(outdiskim, outdiskwgt, 2, 2);
 		makeMosaic(ims, wgtims);
 
 	}
-	void LinearMosaic::setlinmostype(const Int linmostype){
+	void LinearMosaic::setlinmostype(const int linmostype){
 		linmosType_p=linmostype;
 	}
-	Bool LinearMosaic::makeMosaic(ImageInterface<Float>& outim, ImageInterface<Float>& outwgt,
-				      Vector<std::shared_ptr<ImageInterface<Float> > >& ims,
-				      Vector<std::shared_ptr<ImageInterface<Float> > >& wgtims){
+	bool LinearMosaic::makeMosaic(ImageInterface<float>& outim, ImageInterface<float>& outwgt,
+				      Vector<std::shared_ptr<ImageInterface<float> > >& ims,
+				      Vector<std::shared_ptr<ImageInterface<float> > >& wgtims){
 
-		Bool retval=true;
+		bool retval=true;
 		if(ims.nelements() != wgtims.nelements())
 			ThrowCc("Unequal number of images and weight images ");
-		for (uInt k=0; k < ims.nelements(); ++k){
+		for (unsigned int k=0; k < ims.nelements(); ++k){
 			retval=retval && addOnToImage(outim, outwgt, *(ims[k]), *(wgtims[k]), (k==ims.nelements()-1));
 		}
 		return retval;
 
 	}
-	Bool LinearMosaic::makeMosaic(
-                                          Vector<std::shared_ptr<ImageInterface<Float> > >& ims,
-                                          Vector<std::shared_ptr<ImageInterface<Float> > >& wgtims){
+	bool LinearMosaic::makeMosaic(
+                                          Vector<std::shared_ptr<ImageInterface<float> > >& ims,
+                                          Vector<std::shared_ptr<ImageInterface<float> > >& wgtims){
 
-			Bool retval=true;
+			bool retval=true;
 			if((outImage_p == nullptr) && outImName_p=="")
 				ThrowCc("No output image or weight image defined");
 			if((outImage_p == nullptr))
 				createOutImages(ims[0]->coordinates(), ims[0]->shape()[2], ims[0]->shape()[3] );
 			if(ims.nelements() != wgtims.nelements())
 				ThrowCc("Unequal number of images and weight images ");
-			for (uInt k=0; k < ims.nelements(); ++k){
+			for (unsigned int k=0; k < ims.nelements(); ++k){
 				retval=retval && addOnToImage(*outImage_p, *outWgt_p, *(ims[k]), *(wgtims[k]), (k==ims.nelements()-1));
 				ims[k]=0;
 				wgtims[k]=0;
@@ -118,48 +118,48 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			return retval;
 
 		}
-	void LinearMosaic::setOutImages(ImageInterface<Float>& outim, ImageInterface<Float>& outwgt, const Int imageWeightType, const Int weightType){
-		outImage_p=std::shared_ptr<ImageInterface<Float> >(&outim, [](auto*) {});
-		outWgt_p = std::shared_ptr<ImageInterface<Float> >(&outwgt, [](auto*) {});
+	void LinearMosaic::setOutImages(ImageInterface<float>& outim, ImageInterface<float>& outwgt, const int imageWeightType, const int weightType){
+		outImage_p=std::shared_ptr<ImageInterface<float> >(&outim, [](auto*) {});
+		outWgt_p = std::shared_ptr<ImageInterface<float> >(&outwgt, [](auto*) {});
 		imageWeightType_p=imageWeightType;
 		weightType_p=weightType;
 	}
-	void LinearMosaic::setOutImages(const String& outim, const String& outwgt, const Int imageWeightType, const Int weightType){
-			outImage_p.reset(new PagedImage<Float>(outim));
-			outWgt_p.reset(new PagedImage<Float>(outwgt));
+	void LinearMosaic::setOutImages(const String& outim, const String& outwgt, const int imageWeightType, const int weightType){
+			outImage_p.reset(new PagedImage<float>(outim));
+			outWgt_p.reset(new PagedImage<float>(outwgt));
 			imageWeightType_p=imageWeightType;
 			weightType_p=weightType;
 	}
-	Bool LinearMosaic::addOnToImage(ImageInterface<Float>& outim, ImageInterface<Float>& outwgt, const ImageInterface<Float>& inIm,
-			  const ImageInterface<Float>& inWgt, Bool unWeightOutIm){
+	bool LinearMosaic::addOnToImage(ImageInterface<float>& outim, ImageInterface<float>& outwgt, const ImageInterface<float>& inIm,
+			  const ImageInterface<float>& inWgt, bool unWeightOutIm){
 
 		if(inIm.shape() != inWgt.shape())
 		  ThrowCc("Image "+ inIm.name() + " and Weight image "+inWgt.name() +". have to be similar...please regrid appropriately");
-		Double meminMB=Double(HostInfo::memoryTotal(true))/1024.0;
+		double meminMB=double(HostInfo::memoryTotal(true))/1024.0;
 
 		//if(!outImIsWeighted){
 		{
 		  // cerr << "limosType " << linmosType_p << " imageWeightType " << imageWeightType_p << " weightType " << weightType_p << endl;
 			if(linmosType_p==2){
 			  if(weightType_p==1)
-			    outwgt.copyData((LatticeExpr<Float>)(outwgt*outwgt));
+			    outwgt.copyData((LatticeExpr<float>)(outwgt*outwgt));
 			  weightType_p=2;
 			  if(imageWeightType_p==1)
-			    outim.copyData((LatticeExpr<Float>)(outim*sqrt(outwgt)));
+			    outim.copyData((LatticeExpr<float>)(outim*sqrt(outwgt)));
 			  else if( imageWeightType_p==0)
-			    outim.copyData((LatticeExpr<Float>)(outim*outwgt));
+			    outim.copyData((LatticeExpr<float>)(outim*outwgt));
 			  imageWeightType_p=2;
 			    
 			}
 			//cerr << " imageWeightType " << imageWeightType_p << " weightType " << weightType_p << endl;
 			if(linmosType_p==1){
 			  	if(weightType_p==2)
-					outwgt.copyData((LatticeExpr<Float>)(sqrt(abs(outwgt))));
+					outwgt.copyData((LatticeExpr<float>)(sqrt(abs(outwgt))));
 				weightType_p=1;
 				if(imageWeightType_p==0)
-					outim.copyData((LatticeExpr<Float>)(outim*outwgt));
+					outim.copyData((LatticeExpr<float>)(outim*outwgt));
 				else if( imageWeightType_p==2)
-					outim.copyData((LatticeExpr<Float>)(iif(outwgt > (0.0),
+					outim.copyData((LatticeExpr<float>)(iif(outwgt > (0.0),
 						       (outim/outwgt), 0)));
 				imageWeightType_p=1;
 			       
@@ -182,45 +182,45 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		WCBox wbox(lbox, incs);
 		//cerr << "wbox " << wbox.toRecord("") << endl;
 		ImageRegion imagreg(wbox );
-		SubImage<Float> subOutIm;
-		SubImage<Float> subOutWgt;
+		SubImage<float> subOutIm;
+		SubImage<float> subOutWgt;
 		try{
 	       	
-		  subOutIm=SubImage<Float>(outim, imagreg, true);
-		  subOutWgt=SubImage<Float>(outwgt, imagreg, true);
+		  subOutIm=SubImage<float>(outim, imagreg, true);
+		  subOutWgt=SubImage<float>(outwgt, imagreg, true);
 		}
 		catch(...){
 			//Failed to make a subimage let us use the full image
 		  //cerr << "Failed to make subImage " << x.what()<< endl;
-			subOutIm=SubImage<Float>(outim, true);
-			subOutWgt=SubImage<Float>(outwgt, true);
+			subOutIm=SubImage<float>(outim, true);
+			subOutWgt=SubImage<float>(outwgt, true);
 
 		}
-		TempImage<Float> fullImage(subOutWgt.shape(), subOutIm.coordinates(), meminMB/8.0);
-		TempImage<Float> fullWeight(subOutWgt.shape(), subOutIm.coordinates(), meminMB/8.0);
+		TempImage<float> fullImage(subOutWgt.shape(), subOutIm.coordinates(), meminMB/8.0);
+		TempImage<float> fullWeight(subOutWgt.shape(), subOutIm.coordinates(), meminMB/8.0);
 		fullImage.set(0.0);
 		fullWeight.set(0.0);
-		ImageRegrid<Float> regridder;
+		ImageRegrid<float> regridder;
 		{
 
 			if(linmosType_p==2){
-				TempImage<Float> trueWeightIm(inWgt.shape(), inWgt.coordinates(), meminMB/8.0);
+				TempImage<float> trueWeightIm(inWgt.shape(), inWgt.coordinates(), meminMB/8.0);
 				if(inWgt.getDefaultMask() != ""){
 				  Imager::copyMask(trueWeightIm, inWgt,  inWgt.getDefaultMask());
 				  fullWeight.makeMask(inWgt.getDefaultMask(), true, true, true, true);
 				}
-				trueWeightIm.copyData((LatticeExpr<Float>)(inWgt*inWgt));
+				trueWeightIm.copyData((LatticeExpr<float>)(inWgt*inWgt));
 				
 				regridder.regrid( fullWeight, Interpolate2D::LINEAR,
 						IPosition(2,0,1), trueWeightIm);
-				TempImage<Float> inWeightedIm(inIm.shape(), inIm.coordinates(), meminMB/8.0);	
+				TempImage<float> inWeightedIm(inIm.shape(), inIm.coordinates(), meminMB/8.0);	
 				if(inIm.getDefaultMask() != ""){
 				  Imager::copyMask(inWeightedIm, inIm,  inIm.getDefaultMask());
 				  fullImage.makeMask(inIm.getDefaultMask(), true, true, true, true);
 				}
 				
-				inWeightedIm.copyData((LatticeExpr<Float>)(inIm*inWgt));
-				ImageRegrid<Float> regridder;
+				inWeightedIm.copyData((LatticeExpr<float>)(inIm*inWgt));
+				ImageRegrid<float> regridder;
 				regridder.regrid( fullImage, Interpolate2D::LINEAR,
 						IPosition(2,0,1), inWeightedIm);
 
@@ -239,9 +239,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			}
 		}
 
-		subOutWgt.copyData((LatticeExpr<Float>)(subOutWgt+fullWeight));
+		subOutWgt.copyData((LatticeExpr<float>)(subOutWgt+fullWeight));
 		
-		subOutIm.copyData((LatticeExpr<Float>)(subOutIm+fullImage));
+		subOutIm.copyData((LatticeExpr<float>)(subOutIm+fullImage));
 		//if(wMax > 0.0){
 		//	outim.copyData((LatticeExpr<Float>)(outim/wMax));
 		//	outwgt.copyData((LatticeExpr<Float>)(outwgt/wMax));
@@ -254,8 +254,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  LatticeExprNode elmax = max( outwgt );
 		  
 		  //Cannot trust anything below 1e-6
-		  Float wMinLimit =  1e-6* elmax.getFloat();
-		  outim.copyData((LatticeExpr<Float>)(iif(outwgt > (wMinLimit),
+		  float wMinLimit =  1e-6* elmax.getFloat();
+		  outim.copyData((LatticeExpr<float>)(iif(outwgt > (wMinLimit),
 						       (outim/outwgt), 0)));
 		  //LatticeExprNode outmax = max( outim );
 		  
@@ -267,36 +267,36 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	}
 
 
-	void LinearMosaic::saultWeightImage(const String& outimname, const Float& fracPeakWgt){
+	void LinearMosaic::saultWeightImage(const String& outimname, const float& fracPeakWgt){
 		if((outImage_p == nullptr))
 			ThrowCc("Mosaic image and weight must be set");
-		PagedImage<Float> outdiskim(outImage_p->shape(), outImage_p->coordinates(), outimname);
+		PagedImage<float> outdiskim(outImage_p->shape(), outImage_p->coordinates(), outimname);
 		LatticeExprNode elmax = max( *outWgt_p );
-		Float wMax =  elmax.getFloat();
+		float wMax =  elmax.getFloat();
 		wMax *=fracPeakWgt;
-		LatticeExpr<Float> weightMath;
+		LatticeExpr<float> weightMath;
 		if(imageWeightType_p==0){
 			if(weightType_p==2)
-				weightMath=(LatticeExpr<Float>)(iif((*outWgt_p) > (wMax),
+				weightMath=(LatticeExpr<float>)(iif((*outWgt_p) > (wMax),
 									       (*outImage_p), (*outImage_p)*(*outWgt_p)));
 			else if(weightType_p==1)
-				weightMath=(LatticeExpr<Float>)(iif((*outWgt_p) > (wMax),
+				weightMath=(LatticeExpr<float>)(iif((*outWgt_p) > (wMax),
 													       (*outImage_p), (*outImage_p)*(*outWgt_p)*(*outWgt_p)));
 		}
 		if(imageWeightType_p==1){
 			if( weightType_p==2)
-				weightMath=(LatticeExpr<Float>)(iif((*outWgt_p) > (wMax),
+				weightMath=(LatticeExpr<float>)(iif((*outWgt_p) > (wMax),
 													       (*outImage_p)/sqrt(*outWgt_p), (*outImage_p)*sqrt(*outWgt_p)));
 			else if(weightType_p==1)
-				weightMath=(LatticeExpr<Float>)(iif((*outWgt_p) > (wMax),
+				weightMath=(LatticeExpr<float>)(iif((*outWgt_p) > (wMax),
 																	       (*outImage_p)/(*outWgt_p), (*outImage_p)*(*outWgt_p)));
 		}
 		if(imageWeightType_p==2){
 					if( weightType_p==2)
-						weightMath=(LatticeExpr<Float>)(iif((*outWgt_p) > (wMax),
+						weightMath=(LatticeExpr<float>)(iif((*outWgt_p) > (wMax),
 															       (*outImage_p)/(*outWgt_p), (*outImage_p)));
 					else if(weightType_p==1)
-						weightMath=(LatticeExpr<Float>)(iif((*outWgt_p) > (wMax),
+						weightMath=(LatticeExpr<float>)(iif((*outWgt_p) > (wMax),
 																			       (*outImage_p)/((*outWgt_p)*(*outWgt_p)), (*outImage_p)));
 		}
 
@@ -304,33 +304,33 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 	}
-	void LinearMosaic::createOutImages(const CoordinateSystem& cs, const Int npol, const Int nchan ){
+	void LinearMosaic::createOutImages(const CoordinateSystem& cs, const int npol, const int nchan ){
 		makeEmptyImage(outImName_p, cs, imcen_p, nx_p, ny_p, npol, nchan );
 		makeEmptyImage(outWgtName_p, cs, imcen_p, nx_p, ny_p, npol, nchan );
-		outImage_p.reset(new PagedImage<Float>(outImName_p));
-		outWgt_p.reset(new PagedImage<Float>(outWgtName_p));
+		outImage_p.reset(new PagedImage<float>(outImName_p));
+		outWgt_p.reset(new PagedImage<float>(outWgtName_p));
 	}
-	void LinearMosaic::makeEmptyImage(const String imagename, const CoordinateSystem& cs, const MDirection& imcen, const Int nx, const Int ny,
-				const Int npol, const Int nchan){
+	void LinearMosaic::makeEmptyImage(const String imagename, const CoordinateSystem& cs, const MDirection& imcen, const int nx, const int ny,
+				const int npol, const int nchan){
 		CoordinateSystem outcs=cs;
-		Int dirAx=outcs.findCoordinate(Coordinate::DIRECTION);
+		int dirAx=outcs.findCoordinate(Coordinate::DIRECTION);
 		DirectionCoordinate dc=outcs.directionCoordinate(dirAx);
-		Vector<Double> incr=dc.increment();
+		Vector<double> incr=dc.increment();
 		String elunit=dc.worldAxisUnits()[0];
 		if(cellx_p.getValue() !=  0.0)
 			incr[0]=-cellx_p.getValue(elunit);
 		if(celly_p.getValue() != 0.0)
 			incr[1]=celly_p.getValue(elunit);
 		dc.setIncrement(incr);
-		Vector<Double> cenVec(2);
-		cenVec[0]=Double(nx)/2.0; cenVec[1]=Double(ny)/2.0;
+		Vector<double> cenVec(2);
+		cenVec[0]=double(nx)/2.0; cenVec[1]=double(ny)/2.0;
 		dc.setReferencePixel(cenVec);
 		MDirection::Types eltype;
 		MDirection::getType(eltype, imcen.getRefString());
 		dc.setReferenceValue(imcen.getAngle().getValue(elunit));
 		dc.setReferenceFrame(eltype);
 		outcs.replaceCoordinate(dc, dirAx);
-		PagedImage<Float> outdiskim(IPosition(4, nx, ny, npol, nchan), outcs, imagename);
+		PagedImage<float> outdiskim(IPosition(4, nx, ny, npol, nchan), outcs, imagename);
 		outdiskim.set(0.0);
 	}
 

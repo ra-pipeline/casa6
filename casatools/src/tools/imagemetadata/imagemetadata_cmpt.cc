@@ -94,7 +94,7 @@ bool imagemetadata::open(const std::string& infile) {
         std::tie(imageF, imageC, std::ignore, std::ignore)
             = ImageFactory::fromFile(infile);
         if (imageF) {
-			_mdf.reset(new ImageMetaDataRW<Float>(imageF));
+			_mdf.reset(new ImageMetaDataRW<float>(imageF));
 		}
 		else if (imageC) {
 			_mdc.reset(new ImageMetaDataRW<Complex>(imageC));

@@ -101,7 +101,7 @@ UVMod::UVMod(VisSet& vs) :
   //  cout << "UVMod ctor " << endl;
 
   // Local copy of VisSet, with correct chunking
-  Block<Int> columns;
+  Block<int> columns;
   columns.resize(4);
   columns[0]=MS::ARRAY_ID;
   columns[1]=MS::FIELD_ID;
@@ -139,8 +139,8 @@ UVMod::~UVMod() {
 
 }
 void UVMod::setModel(const ComponentType::Shape type, 
-		     const Vector<Double> inpar,
-		     const Vector<Bool> invary) {
+		     const Vector<double> inpar,
+		     const Vector<bool> invary) {
 
   //  cout << "UVM::setModel" << endl;
   //  cout << " type = " << type << endl;
@@ -182,7 +182,7 @@ void UVMod::setModel(const ComponentType::Shape type,
       par()(5)*=(M_PI/180.0);
       
       // Set shape pars (all in rad)
-      Vector<Double> gpar(3,0.0);  //  a, b, pa
+      Vector<double> gpar(3,0.0);  //  a, b, pa
       gpar(0)=par()(3)*(M_PI/180.0/60.0/60.0);  
       gpar(1)=gpar(0)*par()(4);                  
       gpar(2)=par()(5);
@@ -225,14 +225,14 @@ void UVMod::setModel(const ComponentType::Shape type,
   nVary()=nPar();
 
   // If invary specified, set vary() accordingly
-  for (uInt i=0; i<invary.nelements();i++)
+  for (unsigned int i=0; i<invary.nelements();i++)
     if (!invary(i)) {
       vary()(i) = false;
       nVary()-=1;
     }
 }
 
-Bool UVMod::modelfit(const Int& maxiter, const String file) {
+bool UVMod::modelfit(const int& maxiter, const String file) {
 
   //  cout << "UVMod::modelfit" << endl;
 
@@ -257,13 +257,13 @@ Bool UVMod::modelfit(const Int& maxiter, const String file) {
     logsink.post(message);
   }
 
-  Int iter(0);
+  int iter(0);
   // Begin solution iterations
   //  Guarantee first pass, which gets initial chi2,
   //  then evaluate convergence by chi2 comparisons
 
-  Bool parOK(true);
-  for (Int validiter=0;validiter<=maxiter;iter++,validiter++) {
+  bool parOK(true);
+  for (int validiter=0;validiter<=maxiter;iter++,validiter++) {
     
     //    cout << "iter =" << iter << endl;
 
@@ -377,8 +377,8 @@ Bool UVMod::modelfit(const Int& maxiter, const String file) {
   }
 
   //
-  Double A; 
-  A = chiSq()/Double(2*nWt()-nVary());
+  double A; 
+  A = chiSq()/double(2*nWt()-nVary());
   //  grad()/=A;
   //  hess()/=A;
 
@@ -406,12 +406,12 @@ Bool UVMod::modelfit(const Int& maxiter, const String file) {
 
   cout << "cov()  = " << hess() << endl;
 
-  Matrix<Double> corr;
+  Matrix<double> corr;
 
   corr = hess();
 
-  for (Int i=0; i<nPar(); i++) {
-    for (Int j=i; j<nPar(); j++) {
+  for (int i=0; i<nPar(); i++) {
+    for (int j=i; j<nPar(); j++) {
       corr(i,j)/=sqrt(hess()(i,i)*hess()(j,j));
     }
   }
@@ -423,8 +423,8 @@ Bool UVMod::modelfit(const Int& maxiter, const String file) {
        << " will be underestimated by at least a factor sqrt(reduced chi2). If " << endl
        << " the fit is systematically poor, the errors are much worse."  << endl;
 
-  Vector<Double> err(nPar(),0.0);
-  for (Int ipar=0; ipar<nPar(); ipar++) 
+  Vector<double> err(nPar(),0.0);
+  for (int ipar=0; ipar<nPar(); ipar++) 
     if (vary()(ipar))
       err(ipar)=sqrt(hess()(ipar,ipar));
   
@@ -503,19 +503,19 @@ void UVMod::chiSquare() {
   residual();
 
   // Pointer access to vb elements
-  const Bool*  flr=&svb().flagRow()(0);
-  const Bool*  fl= &svb().flag()(0,0);
-  const Int*   a1= &svb().antenna1()(0);
-  const Int*   a2= &svb().antenna2()(0);
-  const Float* wt= &svb().weight()(0);
+  const bool*  flr=&svb().flagRow()(0);
+  const bool*  fl= &svb().flag()(0,0);
+  const int*   a1= &svb().antenna1()(0);
+  const int*   a2= &svb().antenna2()(0);
+  const float* wt= &svb().weight()(0);
 
 
-  Int nCorr = R().shape()(0);
+  int nCorr = R().shape()(0);
 
   DComplex* res;
 
   // Loop over row/channel
-  Int irow(0),ich(0),icorr(0);
+  int irow(0),ich(0),icorr(0);
   for (irow=0;irow<svb().nRow();irow++,flr++,a1++,a2++,wt++) {
     if (!(*flr) && (*a1)!=(*a2)) { // not flagrow nor AC
       fl=&svb().flag()(0,irow);
@@ -526,8 +526,8 @@ void UVMod::chiSquare() {
 	  for (icorr=0; icorr<nCorr; icorr++,res++) {
 
 	    if ( polWt()(icorr) ) {
-	      chiSq() += Double(*wt)*real((*res)*conj(*res));
-	      sumWt() += Double(*wt);
+	      chiSq() += double(*wt)*real((*res)*conj(*res));
+	      sumWt() += double(*wt);
 	      nWt()   += 1;
 
 	    /*
@@ -559,18 +559,18 @@ void UVMod::residual() {
   //  cout << "UVM::residual" << endl;
 
   // Shapes
-  Int nRow= svb().nRow();
-  Int nChan=svb().nChannel();
+  int nRow= svb().nRow();
+  int nChan=svb().nChannel();
 
   // Data Access
-  const Bool*    flagR= &svb().flagRow()(0);
-  const Bool*    flag=  &svb().flag()(0,0);
-  const Int*     a1= &svb().antenna1()(0);
-  const Int*     a2= &svb().antenna2()(0);
-  const RigidVector<Double,3>* uvw = &svb().uvw()(0);
+  const bool*    flagR= &svb().flagRow()(0);
+  const bool*    flag=  &svb().flag()(0,0);
+  const int*     a1= &svb().antenna1()(0);
+  const int*     a2= &svb().antenna2()(0);
+  const RigidVector<double,3>* uvw = &svb().uvw()(0);
 
   // Prepare residuals array
-  Int nCorr = svb().correctedVisCube().shape()(0);
+  int nCorr = svb().correctedVisCube().shape()(0);
   R().resize(nCorr,nChan,nRow);
   convertArray(R(),svb().correctedVisCube());
 
@@ -582,15 +582,15 @@ void UVMod::residual() {
   dR()=DComplex(0.0);
 
   // Calculate wave number per frequency
-  Vector<Double> freq = svb().frequency();
-  Vector<Double> waveNum = (2.0*M_PI)*freq/C::c;
+  Vector<double> freq = svb().frequency();
+  Vector<double> waveNum = (2.0*M_PI)*freq/C::c;
 
   //  cout << "waveNum = " << waveNum << endl;
 
   //  cout << "Polarizations = " << svb().corrType() << endl;
 
 
-  Vector<Int> corridx = svb().corrType();
+  Vector<int> corridx = svb().corrType();
 
   // Ensure component is in correct pol
   ComponentType::Polarisation pol(ComponentType::CIRCULAR);
@@ -621,15 +621,15 @@ void UVMod::residual() {
   DComplex D, dphdx, dphdy;
 
   // short-hand access to pars
-  Vector<Double> p;
+  Vector<double> p;
   p.reference(par());
 
   // Utility
   Vector<DComplex> dMdG;
-  Double cospa;
-  Double sinpa;
-  Double dGda(0.0), G(0.0), g1(0.0),g2(0.0);
-  Double pi2a2(0.0);
+  double cospa;
+  double sinpa;
+  double dGda(0.0), G(0.0), g1(0.0),g2(0.0);
+  double pi2a2(0.0);
   if (nPar()>3)
     pi2a2=M_PI*M_PI*p(3)*p(3);
 	    
@@ -638,17 +638,17 @@ void UVMod::residual() {
   DComplex *dres = &dR()(IPosition(4,0,0,0,0));
 
   // iterate rows
-  for (Int row=0; row<nRow; row++,flagR++,uvw++,a1++,a2++) {
+  for (int row=0; row<nRow; row++,flagR++,uvw++,a1++,a2++) {
 
     if (!*flagR && (*a1)!=(*a2)) { // not flagrow nor AC
 
       flag = &svb().flag()(0,row);
-      for (Int chn=0; chn<nChan; chn++,flag++) {
+      for (int chn=0; chn<nChan; chn++,flag++) {
 	
 	// if this data channel unflagged
 	if (!*flag) {
 
-	  Vector<Double> uvw2(uvw->vector());
+	  Vector<double> uvw2(uvw->vector());
 	  // The model visbility vector
 	  M=skycomp(0).visibility(uvw2,freq(chn)).value();
 
@@ -656,7 +656,7 @@ void UVMod::residual() {
 	  uvw2/=(648000/M_PI);
 
 	  // Direction phase factors (OPTIMIZED?)
-	  Double phase=waveNum(chn)*( uvw2(0)*p(1)+uvw2(1)*p(2) );
+	  double phase=waveNum(chn)*( uvw2(0)*p(1)+uvw2(1)*p(2) );
 	  D=DComplex(cos(phase),sin(phase));
 	  dphdx=DComplex(0.0,uvw2(0)*waveNum(chn));
 	  dphdy=DComplex(0.0,uvw2(1)*waveNum(chn));
@@ -696,8 +696,8 @@ void UVMod::residual() {
 	  // Fill R, dR by element:
 	  res  = &R()(0,chn,row);
 	  dres = &dR()(IPosition(4,0,0,chn,row));
-	  Int cidx(0);
-	  for (Int icorr=0; icorr<nCorr; icorr++,res++,dres++) {
+	  int cidx(0);
+	  for (int icorr=0; icorr<nCorr; icorr++,res++,dres++) {
 
 	    if (polWt()(icorr)) {
 
@@ -747,13 +747,13 @@ void UVMod::accGradHess() {
 
   //  cout << "UVM::accGradHess" << endl;
   
-  const Bool*  flagR= &svb().flagRow()(0);
-  const Bool*  flag=  &svb().flag()(0,0);
-  const Int*   a1=    &svb().antenna1()(0);
-  const Int*   a2=    &svb().antenna2()(0);
-  const Float* wt=    &svb().weight()(0);
+  const bool*  flagR= &svb().flagRow()(0);
+  const bool*  flag=  &svb().flag()(0,0);
+  const int*   a1=    &svb().antenna1()(0);
+  const int*   a2=    &svb().antenna2()(0);
+  const float* wt=    &svb().weight()(0);
 
-  Int nCorr = R().shape()(0);
+  int nCorr = R().shape()(0);
 
   DComplex *res;
   DComplex *dres1, *dres2;
@@ -763,31 +763,31 @@ void UVMod::accGradHess() {
 
   //  cout << endl;
 
-  for (Int irow=0;irow<svb().nRow();irow++,a1++,a2++,flagR++,wt++) {
+  for (int irow=0;irow<svb().nRow();irow++,a1++,a2++,flagR++,wt++) {
    
     if (!(*flagR)) {
 
       flag=  &svb().flag()(0,irow);
-      for (Int ich=0;ich<svb().nChannel();ich++,flag++) {
+      for (int ich=0;ich<svb().nChannel();ich++,flag++) {
 	
 	if (!(*flag)) {
 	  
 	  res = &R()(0,ich,irow);
-	  for (Int icorr=0; icorr<nCorr; icorr++,res++) {
+	  for (int icorr=0; icorr<nCorr; icorr++,res++) {
 	    	
 	    if ( polWt()(icorr) ) {
 	      dres1 = &dR()(IPosition(4,icorr,0,ich,irow));
-	      for (Int ipar0=0;ipar0<nPar();ipar0++,dres1+=nCorr) {
+	      for (int ipar0=0;ipar0<nPar();ipar0++,dres1+=nCorr) {
 		
 		// Only if this parameter varies, calc grad/hess
 		if (vary()(ipar0)) {
-		  grad()(ipar0)       += (Double(*wt)*real( (*res)   * conj(*dres1) ) );
-		  hess()(ipar0,ipar0) += (Double(*wt)*real( (*dres1) * conj(*dres1) ) );
+		  grad()(ipar0)       += (double(*wt)*real( (*res)   * conj(*dres1) ) );
+		  hess()(ipar0,ipar0) += (double(*wt)*real( (*dres1) * conj(*dres1) ) );
 
 		  dres2 = dres1+nCorr;
-		  for (Int ipar1=ipar0+1;ipar1<nPar();ipar1++,dres2+=nCorr) {
+		  for (int ipar1=ipar0+1;ipar1<nPar();ipar1++,dres2+=nCorr) {
 		    if (vary()(ipar1))
-		      hess()(ipar0,ipar1) += (Double(*wt)*real( (*dres1) * conj(*dres2) ) );
+		      hess()(ipar0,ipar1) += (double(*wt)*real( (*dres1) * conj(*dres2) ) );
 		  }
 		}
 	      }
@@ -806,12 +806,12 @@ void UVMod::accGradHess() {
 
 }
 
-void UVMod::solveGradHess(const Bool& doCovar) {
+void UVMod::solveGradHess(const bool& doCovar) {
 
   //  cout << "UVM::solveGradHess" << endl;
 
   // Treat diagonal
-  for (Int ipar=0; ipar<nPar(); ipar++) {
+  for (int ipar=0; ipar<nPar(); ipar++) {
     // Ensure non-zero diag
     if (hess()(ipar,ipar)==0.0)   // corresponds to vary()(ipar)=false
       hess()(ipar,ipar)=1.0;
@@ -825,14 +825,14 @@ void UVMod::solveGradHess(const Bool& doCovar) {
 
 
   char uplo('U');
-  Int n(nPar());
-  Int nrhs(1);
-  Bool deleteaa, deletebb;
-  Int lda(n);
-  Int ldb(n);
-  Int info;
-  Double *aa;
-  Double *bb;
+  int n(nPar());
+  int nrhs(1);
+  bool deleteaa, deletebb;
+  int lda(n);
+  int ldb(n);
+  int info;
+  double *aa;
+  double *bb;
     
   if (sumWt() > 0.0) {
     
@@ -854,7 +854,7 @@ void UVMod::solveGradHess(const Bool& doCovar) {
 
 }
 
-Bool UVMod::updPar() {
+bool UVMod::updPar() {
 
   //  cout << "UVM::updPar" << endl;
 
@@ -881,13 +881,13 @@ Bool UVMod::updPar() {
 
 }
 
-Bool UVMod::setCompPar() {
+bool UVMod::setCompPar() {
 
   // Update I flux:
   skycomp(0).flux().convertPol(ComponentType::STOKES);
   skycomp(0).flux().setValue(par()(0));
 
-  Double rad2as(180.0*60.0*60.0/M_PI);
+  double rad2as(180.0*60.0*60.0/M_PI);
 
   // Update (relative) direction:
   MVDirection mvdir(par()(1)/rad2as,par()(2)/rad2as);
@@ -901,7 +901,7 @@ Bool UVMod::setCompPar() {
     while (par()(5) > M_PI/2.0)  par()(5)-=M_PI;
     while (par()(5) < -M_PI/2.0) par()(5)+=M_PI;
     
-    Vector<Double> gpar(skycomp(0).shape().parameters());  //  a, b, pa
+    Vector<double> gpar(skycomp(0).shape().parameters());  //  a, b, pa
     //    cout << "gpar = " << gpar << endl;
     gpar(0)=par()(3)/rad2as;   // a (rad)
     gpar(1)=gpar(0)*par()(4);  // b = a*r (rad)
@@ -920,7 +920,7 @@ Bool UVMod::setCompPar() {
   return true;
 }
 
-void UVMod::printPar(const Int& iter) {
+void UVMod::printPar(const int& iter) {
 
   //  cout << "UVM::printPar" << endl;
   
@@ -928,7 +928,7 @@ void UVMod::printPar(const Int& iter) {
   skycomp(0).flux().convertPol(ComponentType::STOKES);
 
   // Extract flux:
-  Vector<Double> f;
+  Vector<double> f;
   skycomp(0).flux().value(f);
 
   if (iter==0) {
@@ -944,7 +944,7 @@ void UVMod::printPar(const Int& iter) {
   //  cout << " lastchi2=" << lastChiSq() << " ";
 
   if (iter>0 && (chiSq()-lastChiSq())>DBL_EPSILON ) cout << "(";
-  cout << " reduced chi2=" << chiSq()/Double(2*nWt()-nVary());
+  cout << " reduced chi2=" << chiSq()/double(2*nWt()-nVary());
   if (iter>0 && (chiSq()-lastChiSq())>DBL_EPSILON ) cout << ")";
 
   //  cout << "(" << lamb() << ")";
@@ -954,7 +954,7 @@ void UVMod::printPar(const Int& iter) {
        << skycomp(0).shape().refDirection().getAngle(Unit("arcsec"));
 
   if (skycomp(0).shape().nParameters()>0) {
-    Vector<Double> gpar(skycomp(0).shape().parameters());  //  a, b, pa
+    Vector<double> gpar(skycomp(0).shape().parameters());  //  a, b, pa
     cout << ",  shape=["
 	 << gpar(0)*180.0*60.0*60.0/M_PI << ", "   // a (arcsec)
 	 << gpar(1)/gpar(0) << ", "                 // r

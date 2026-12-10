@@ -81,7 +81,7 @@ protected:
     void shiftUVWPhases();
 
 	// only used when not using wide-field algorithm (not wideFieldMode_p)
-	casacore::Double dx_p, dy_p;
+	double dx_p, dy_p;
 
 	std::unordered_map<int, casacore::MDirection> phaseCenterSpec_p;
 	// CAS-12706 Members wide-field phase shifting algorithm
@@ -93,8 +93,8 @@ protected:
 	casacore::String referenceTimeUnits_p;
 
 	// buffer to pass shift from shiftUVWPhases() => TVI uvw/data cols
-	casacore::Matrix<casacore::Double> newUVW_p;
-	casacore::Vector<casacore::Double> phaseShift_p;
+	casacore::Matrix<double> newUVW_p;
+	casacore::Vector<double> phaseShift_p;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -152,9 +152,9 @@ template<class T> class PhaseShiftingTransformEngine : public FreqAxisTransformE
 
 public:
 
-	PhaseShiftingTransformEngine(casacore::Double dx, casacore::Double dy,
-								casacore::Matrix<casacore::Double> *uvw,
-								casacore::Vector<casacore::Double> *frequencies,
+	PhaseShiftingTransformEngine(double dx, double dy,
+								casacore::Matrix<double> *uvw,
+								casacore::Vector<double> *frequencies,
 								DataCubeMap *inputData,
 								DataCubeMap *outputData);
 
@@ -164,9 +164,9 @@ public:
 
 protected:
 
-	casacore::Double dx_p, dy_p;
-	casacore::Matrix<casacore::Double> *uvw_p;
-	casacore::Vector<casacore::Double> *frequencies_p;
+	double dx_p, dy_p;
+	casacore::Matrix<double> *uvw_p;
+	casacore::Vector<double> *frequencies_p;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -182,9 +182,9 @@ template<class T> class WideFieldPhaseShiftingTransformEngine : public FreqAxisT
 
 public:
 
-	WideFieldPhaseShiftingTransformEngine(const casacore::Vector<casacore::Double> &phaseShift,
-								casacore::Matrix<casacore::Double> *uvw,
-								casacore::Vector<casacore::Double> *frequencies,
+	WideFieldPhaseShiftingTransformEngine(const casacore::Vector<double> &phaseShift,
+								casacore::Matrix<double> *uvw,
+								casacore::Vector<double> *frequencies,
 								DataCubeMap *inputData,
 								DataCubeMap *outputData);
 
@@ -194,9 +194,9 @@ public:
 
 protected:
 
-	casacore::Vector<casacore::Double> phaseShift_p;
-	casacore::Matrix<casacore::Double> *uvw_p;
-	casacore::Vector<casacore::Double> *frequencies_p;
+	casacore::Vector<double> phaseShift_p;
+	casacore::Matrix<double> *uvw_p;
+	casacore::Vector<double> *frequencies_p;
 };
 
 

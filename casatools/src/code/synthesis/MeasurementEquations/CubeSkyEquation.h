@@ -50,93 +50,93 @@ class ROVisibilityIterator;
 class CubeSkyEquation : public SkyEquation {
 
  public:
-  CubeSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft, ComponentFTMachine& cft, casacore::Bool noModelCol=false);
+  CubeSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft, ComponentFTMachine& cft, bool noModelCol=false);
  
   //Read only iterator...hence no scratch col
-  CubeSkyEquation(SkyModel& sm, ROVisibilityIterator& vi, FTMachine& ft, ComponentFTMachine& cft, casacore::Bool noModelCol=false);
+  CubeSkyEquation(SkyModel& sm, ROVisibilityIterator& vi, FTMachine& ft, ComponentFTMachine& cft, bool noModelCol=false);
 
   virtual ~CubeSkyEquation();
-  virtual void predict(casacore::Bool incremental=false, casacore::MS::PredefinedColumns Type=casacore::MS::MODEL_DATA);
-  virtual void gradientsChiSquared(casacore::Bool incremental, casacore::Bool commitModel=false);
+  virtual void predict(bool incremental=false, casacore::MS::PredefinedColumns Type=casacore::MS::MODEL_DATA);
+  virtual void gradientsChiSquared(bool incremental, bool commitModel=false);
   
-  virtual void initializePutSlice(const VisBuffer& vb, casacore::Bool dopsf, casacore::Int cubeSlice=0, casacore::Int nCubeSlice=1);
-  virtual void newInitializePutSlice(const VisBuffer& vb, casacore::Bool dopsf, casacore::Int cubeSlice=0, casacore::Int nCubeSlice=1);
-  virtual void oldInitializePutSlice(const VisBuffer& vb, casacore::Bool dopsf, casacore::Int cubeSlice=0, casacore::Int nCubeSlice=1);
-  virtual void putSlice(VisBuffer& vb, casacore::Bool dopsf, 
-			FTMachine::Type col,casacore::Int cubeSlice=0, 
-			casacore::Int nCubeSlice=1);
-  virtual void finalizePutSlice(const VisBuffer& vb,  casacore::Bool dopsf,
-				casacore::Int cubeSlice=0, casacore::Int nCubeSlice=1);
-  virtual void newFinalizePutSlice(const VisBuffer& vb,  casacore::Bool dopsf,
-				   casacore::Int cubeSlice=0, casacore::Int nCubeSlice=1);
-  virtual void oldFinalizePutSlice(const VisBuffer& vb,  casacore::Bool dopsf,
-				   casacore::Int cubeSlice=0, casacore::Int nCubeSlice=1);
-  void initializeGetSlice(const VisBuffer& vb, casacore::Int row,
-			  casacore::Bool incremental, casacore::Int cubeSlice=0, 
-			  casacore::Int nCubeSlice=1);   
-  void newInitializeGetSlice(const VisBuffer& vb, casacore::Int row,
-			     casacore::Bool incremental, casacore::Int cubeSlice=0, 
-			     casacore::Int nCubeSlice=1);   
-  void oldInitializeGetSlice(const VisBuffer& vb, casacore::Int row,
-			     casacore::Bool incremental, casacore::Int cubeSlice=0, 
-			     casacore::Int nCubeSlice=1);   
+  virtual void initializePutSlice(const VisBuffer& vb, bool dopsf, int cubeSlice=0, int nCubeSlice=1);
+  virtual void newInitializePutSlice(const VisBuffer& vb, bool dopsf, int cubeSlice=0, int nCubeSlice=1);
+  virtual void oldInitializePutSlice(const VisBuffer& vb, bool dopsf, int cubeSlice=0, int nCubeSlice=1);
+  virtual void putSlice(VisBuffer& vb, bool dopsf, 
+			FTMachine::Type col,int cubeSlice=0, 
+			int nCubeSlice=1);
+  virtual void finalizePutSlice(const VisBuffer& vb,  bool dopsf,
+				int cubeSlice=0, int nCubeSlice=1);
+  virtual void newFinalizePutSlice(const VisBuffer& vb,  bool dopsf,
+				   int cubeSlice=0, int nCubeSlice=1);
+  virtual void oldFinalizePutSlice(const VisBuffer& vb,  bool dopsf,
+				   int cubeSlice=0, int nCubeSlice=1);
+  void initializeGetSlice(const VisBuffer& vb, int row,
+			  bool incremental, int cubeSlice=0, 
+			  int nCubeSlice=1);   
+  void newInitializeGetSlice(const VisBuffer& vb, int row,
+			     bool incremental, int cubeSlice=0, 
+			     int nCubeSlice=1);   
+  void oldInitializeGetSlice(const VisBuffer& vb, int row,
+			     bool incremental, int cubeSlice=0, 
+			     int nCubeSlice=1);   
   virtual VisBuffer& getSlice(VisBuffer& vb, 
-			      casacore::Bool incremental, casacore::Int cubeSlice=0,
-			      casacore::Int nCubeSlice=1); 
+			      bool incremental, int cubeSlice=0,
+			      int nCubeSlice=1); 
   void finalizeGetSlice();
-  void isLargeCube(casacore::ImageInterface<casacore::Complex>& theIm, casacore::Int& nCubeSlice);
+  void isLargeCube(casacore::ImageInterface<casacore::Complex>& theIm, int& nCubeSlice);
   //void makeApproxPSF(casacore::Int model, casacore::ImageInterface<casacore::Float>& psf);
   //virtual void makeApproxPSF(casacore::Int model, casacore::ImageInterface<casacore::Float>& psf); 
-  void makeApproxPSF(casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * >& psfs);
+  void makeApproxPSF(casacore::PtrBlock<casacore::ImageInterface<float> * >& psfs);
 
   //Get the flux scale that the ftmachines have if they have
-  virtual void getCoverageImage(casacore::Int model, casacore::ImageInterface<casacore::Float>& im);
+  virtual void getCoverageImage(int model, casacore::ImageInterface<float>& im);
 
   //get the weight image from the ftmachines
-  virtual void getWeightImage(const casacore::Int model, casacore::ImageInterface<casacore::Float>& weightim);
-  void tmpWBNormalizeImage(casacore::Bool& dopsf, const casacore::Float& pbLimit);
+  virtual void getWeightImage(const int model, casacore::ImageInterface<float>& weightim);
+  void tmpWBNormalizeImage(bool& dopsf, const float& pbLimit);
 
-  casacore::Bool isNewFTM();
-  void setPhaseCenterTime(const casacore::Double time);
+  bool isNewFTM();
+  void setPhaseCenterTime(const double time);
 
  protected:
 
   void configureAsyncIo (ROVisibilityIterator * & oldRvi, VisibilityIterator * & oldWvi);
 
   //Different versions of psf making
-  void makeSimplePSF(casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * >& psfs);
-  void makeMosaicPSF(casacore::PtrBlock<casacore::ImageInterface<casacore::Float> * >& psfs);
+  void makeSimplePSF(casacore::PtrBlock<casacore::ImageInterface<float> * >& psfs);
+  void makeMosaicPSF(casacore::PtrBlock<casacore::ImageInterface<float> * >& psfs);
   virtual void fixImageScale();
   casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > >imGetSlice_p;
   casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > >imPutSlice_p;
-  casacore::Block<casacore::Matrix<casacore::Float> >weightSlice_p;
+  casacore::Block<casacore::Matrix<float> >weightSlice_p;
   casacore::Slicer sl_p;
-  casacore::Int nchanPerSlice_p;
+  int nchanPerSlice_p;
   // Type of copy 
   // 0 => a independent image just with coordinates gotten from cImage
   // 1 => a subImage referencing cImage ...no image copy
-  void sliceCube(std::shared_ptr<casacore::ImageInterface<casacore::Complex> >& slice,casacore::Int model, casacore::Int cubeSlice, casacore::Int nCubeSlice, casacore::Int typeOfCopy=0);
-  void sliceCube(casacore::SubImage<casacore::Float>*& slice,casacore::ImageInterface<casacore::Float>& image, casacore::Int cubeSlice, casacore::Int nCubeSlice);
+  void sliceCube(std::shared_ptr<casacore::ImageInterface<casacore::Complex> >& slice,int model, int cubeSlice, int nCubeSlice, int typeOfCopy=0);
+  void sliceCube(casacore::SubImage<float>*& slice,casacore::ImageInterface<float>& image, int cubeSlice, int nCubeSlice);
   //frequency range from image
-  casacore::Bool getFreqRange(ROVisibilityIterator& vi, const casacore::CoordinateSystem& coords,
-		  casacore::Int slice, casacore::Int nslice);
+  bool getFreqRange(ROVisibilityIterator& vi, const casacore::CoordinateSystem& coords,
+		  int slice, int nslice);
 
-  casacore::Bool isNewFTM(FTMachine *);
+  bool isNewFTM(FTMachine *);
  private:
   // if skyjones changed in get or put we need to tell put or get respectively
   // about it
   void init(FTMachine& ft);
 
-  casacore::Bool destroyVisibilityIterator_p;
+  bool destroyVisibilityIterator_p;
 
-  casacore::Bool internalChangesPut_p;
-  casacore::Bool internalChangesGet_p;
-  casacore::Bool firstOneChangesPut_p;
-  casacore::Bool firstOneChangesGet_p;
+  bool internalChangesPut_p;
+  bool internalChangesGet_p;
+  bool firstOneChangesPut_p;
+  bool firstOneChangesGet_p;
 
-  casacore::Block< casacore::Vector<casacore::Int> >blockNumChanGroup_p, blockChanStart_p;
-  casacore::Block< casacore::Vector<casacore::Int> > blockChanWidth_p, blockChanInc_p;
-  casacore::Block<casacore::Vector<casacore::Int> > blockSpw_p;
+  casacore::Block< casacore::Vector<int> >blockNumChanGroup_p, blockChanStart_p;
+  casacore::Block< casacore::Vector<int> > blockChanWidth_p, blockChanInc_p;
+  casacore::Block<casacore::Vector<int> > blockSpw_p;
   casacore::Block<std::shared_ptr<FTMachine> > ftm_p;
   casacore::Block<std::shared_ptr<FTMachine> > iftm_p;
 

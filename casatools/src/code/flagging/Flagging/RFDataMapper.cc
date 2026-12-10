@@ -77,7 +77,7 @@ static Cube<Complex> * CubeMapResObs ( VisBuffer &vb )
 
 
 // a dummyRowMapper for uninitialized row mappings
-Float RFDataMapper::dummyRowMapper (uInt)
+float RFDataMapper::dummyRowMapper (unsigned int)
 {
   throw( AipsError("DataMapper: call to unititialized RowMapper") );
 }
@@ -85,7 +85,7 @@ Float RFDataMapper::dummyRowMapper (uInt)
 // define a bunch of row mapper for various UVW stuff
 #define UVW ((*puvw)(ir))
 #define UVRowMapper(name,expr) \
-  Float RFDataMapper::name##_RowMapper (uInt ir) \
+  float RFDataMapper::name##_RowMapper (unsigned int ir) \
   { return expr; }
 UVRowMapper(U,UVW(0));
 UVRowMapper(V,UVW(1));
@@ -115,13 +115,13 @@ const RFDataMapper::CubeMapperFunc
 // RFDataMapper::getCubeMapper
 // Maps column name to a cube mapper function
 // -----------------------------------------------------------------------
-RFDataMapper::CubeMapperFunc RFDataMapper::getCubeMapper( const String &column,Bool throw_excp )
+RFDataMapper::CubeMapperFunc RFDataMapper::getCubeMapper( const String &column,bool throw_excp )
 { 
 // setup cube mapper
   if( !column.length() )
     return COL_MAP[0];
   String col( upcase(column) );
-  for( uInt i=0; i<sizeof(COL_ID)/sizeof(COL_ID[0]); i++ ) {
+  for( unsigned int i=0; i<sizeof(COL_ID)/sizeof(COL_ID[0]); i++ ) {
     if( casacore::EqualStringsAndNotEmpty(col, COL_ID[i]) )
       return COL_MAP[i];
   }
@@ -164,7 +164,7 @@ RFDataMapper::RFDataMapper ( const Vector<String> &expr0,const String &defcol )
   Vector<String> expr( splitExpression(expr0) );
 // first, check for per-row expressions (i.e., UVW, etc.)
 // at this point, assume we have a per-row expression (i.e. UVW, etc.)
-  Bool absof=false;
+  bool absof=false;
   String el = upcase(expr(0));
   if( el == "ABS" ) 
   {
@@ -240,7 +240,7 @@ RFDataMapper::RFDataMapper ( const Vector<String> &expr0,const String &defcol )
 
 // invalid expression, so throw an exception
   String s;
-  for( uInt i=0; i<expr.nelements(); i++ )
+  for( unsigned int i=0; i<expr.nelements(); i++ )
   {
     if( i )
       s+=" ";
@@ -258,7 +258,7 @@ RFDataMapper::~RFDataMapper ()
 // computes a correlations mask
 RFlagWord RFDataMapper::corrMask ( const VisibilityIterator &vi )
 {
-  Vector<Int> corr;
+  Vector<int> corr;
   vi.corrType(corr);
 // for a visibilities mapper, ask the DDMapper
   if( mytype == MAPCORR )

@@ -76,8 +76,8 @@ public:
 	// <src>logfile</src> Logfile to list results to. Only used if list=true. If empty, no logfile is created.
 	// <src>append</src> Append results to logfile (true) or overwrite logfile (false) if it exists? Only used if list=true and logfile not empty.
 	SearchEngine(
-		const SplatalogueTable* const table, const casacore::Bool list,
-		const casacore::String& logfile, const casacore::Bool append
+		const SplatalogueTable* const table, const bool list,
+		const casacore::String& logfile, const bool append
 	);
 
 	//destuctor
@@ -85,15 +85,15 @@ public:
 
 	// Search the table. It is the caller's responsibility to delete the returned pointer.
 	SplatalogueTable* search(
-		const casacore::String& resultsTableName, const casacore::Double freqLow, const casacore::Double freqHigh,
-		const casacore::Vector<casacore::String>& species, const casacore::Bool recommendedOnly,
+		const casacore::String& resultsTableName, const double freqLow, const double freqHigh,
+		const casacore::Vector<casacore::String>& species, const bool recommendedOnly,
 		const casacore::Vector<casacore::String>& chemNames, const casacore::Vector<casacore::String>& qns,
-		const casacore::Double intensityLow, const casacore::Double intensityHigh,
-		const casacore::Double smu2Low, const casacore::Double smu2High,
-		const casacore::Double logaLow, const casacore::Double logaHigh,
-		const casacore::Double elLow, const casacore::Double elHigh,
-		const casacore::Double euLow, const casacore::Double euHigh,
-		const casacore::Bool includeRRLs, const casacore::Bool onlyRRLs
+		const double intensityLow, const double intensityHigh,
+		const double smu2Low, const double smu2High,
+		const double logaLow, const double logaHigh,
+		const double elLow, const double elHigh,
+		const double euLow, const double euHigh,
+		const bool includeRRLs, const bool onlyRRLs
 	) const;
 
 	// Get the unique species in the table.
@@ -106,11 +106,11 @@ private:
 	casacore::LogIO *_log;
 	const SplatalogueTable *_table;
 	casacore::String _logfile;
-	const casacore::Bool _list, _append;
+	const bool _list, _append;
 	SearchEngine();
 
 	casacore::String _getBetweenClause(
-		const casacore::String& col, const casacore::Double low, const casacore::Double high
+		const casacore::String& col, const double low, const double high
 	) const;
 
 	// If the query table is currently not on disk, this method will temporarily

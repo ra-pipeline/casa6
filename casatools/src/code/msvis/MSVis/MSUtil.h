@@ -43,99 +43,99 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //freq range provided in the frame the user stated. 
     //The conversion from the data frame will be done properly for finding this
     //spw, start, nchan will be resized appropriately
-    static void getSpwInFreqRange(casacore::Vector<casacore::Int>& spw, casacore::Vector<casacore::Int>& start,
-				  casacore::Vector<casacore::Int>& nchan,
+    static void getSpwInFreqRange(casacore::Vector<int>& spw, casacore::Vector<int>& start,
+				  casacore::Vector<int>& nchan,
 				  const casacore::MeasurementSet& ms, 
-				  const casacore::Double freqStart,
-				  const casacore::Double freqEnd,
-				  const casacore::Double freqStep,
+				  const double freqStart,
+				  const double freqEnd,
+				  const double freqStep,
 				  const casacore::MFrequency::Types freqframe=casacore::MFrequency::LSRK, 
-				  const casacore::Int fieldId=0);
+				  const int fieldId=0);
     
     //A version of the above for all the fields in the MS
-    static void getSpwInFreqRangeAllFields(casacore::Vector<casacore::Int>& spw, casacore::Vector<casacore::Int>& start,
-			  casacore::Vector<casacore::Int>& nchan,
+    static void getSpwInFreqRangeAllFields(casacore::Vector<int>& spw, casacore::Vector<int>& start,
+			  casacore::Vector<int>& nchan,
 			  const casacore::MeasurementSet& ms,
-			  const casacore::Double freqStart,
-			  const casacore::Double freqEnd,
-			  const casacore::Double freqStep,
+			  const double freqStart,
+			  const double freqEnd,
+			  const double freqStep,
 			  const casacore::MFrequency::Types freqframe=casacore::MFrequency::LSRK);
 	//Get the channel range in a spw  and a given frequency range in given frame
-     static void getChannelRangeFromFreqRange(casacore::Int& start,
-				  casacore::Int& nchan,
+     static void getChannelRangeFromFreqRange(int& start,
+				  int& nchan,
 				  const casacore::MeasurementSet& ms,
-				  const casacore::Int spw,
-				  const casacore::Double freqStart,
-				  const casacore::Double freqEnd,
-				  const casacore::Double freqStep,
+				  const int spw,
+				  const double freqStart,
+				  const double freqEnd,
+				  const double freqStep,
 			    const casacore::MFrequency::Types freqframe= casacore::MFrequency::LSRK);
      //Get SPW selection in MS that match freqs  in SOURCE frame for a moving source defined by ephemeris table or TRACKFIELD or DE-200 source name
      static void getSpwInSourceFreqRange(
-		 casacore::Vector<casacore::Int>& spw,
-		 casacore::Vector<casacore::Int>& start,
-		 casacore::Vector<casacore::Int>& nchan,
+		 casacore::Vector<int>& spw,
+		 casacore::Vector<int>& start,
+		 casacore::Vector<int>& nchan,
 		 const casacore::MeasurementSet& ms, 
-		 const casacore::Double freqStart,
-		 const casacore::Double freqEnd,
-		 const casacore::Double freqStep,
+		 const double freqStart,
+		 const double freqEnd,
+		 const double freqStep,
 		 const casacore::String& ephemtabOrSourceName,
-		 const casacore::Int fieldId);
+		 const int fieldId);
      
     // The following wil provide the range of frequency convered in the frame requested by the spw, channel selection 
  
-     static casacore::Bool getFreqRangeInSpw( casacore::Double& freqStart,
-			      casacore::Double& freqEnd, 
-			      const casacore::Vector<casacore::Int>& spw, 
-			      const casacore::Vector<casacore::Int>& start,
-			      const casacore::Vector<casacore::Int>& nchan,
+     static bool getFreqRangeInSpw( double& freqStart,
+			      double& freqEnd, 
+			      const casacore::Vector<int>& spw, 
+			      const casacore::Vector<int>& start,
+			      const casacore::Vector<int>& nchan,
 			      const casacore::MeasurementSet& ms, 
 			      const casacore::MFrequency::Types freqframe=casacore::MFrequency::LSRK,
-				   const casacore::Int fieldId=0, const casacore::Bool edge=true );
+				   const int fieldId=0, const bool edge=true );
      ///This version does not use a fieldid but uses the ones in the ms
-     static casacore::Bool getFreqRangeInSpw( casacore::Double& freqStart,
-			      casacore::Double& freqEnd, 
-			      const casacore::Vector<casacore::Int>& spw, 
-			      const casacore::Vector<casacore::Int>& start,
-			      const casacore::Vector<casacore::Int>& nchan,
+     static bool getFreqRangeInSpw( double& freqStart,
+			      double& freqEnd, 
+			      const casacore::Vector<int>& spw, 
+			      const casacore::Vector<int>& start,
+			      const casacore::Vector<int>& nchan,
 			      const casacore::MeasurementSet& ms, 
 			      const casacore::MFrequency::Types freqframe=casacore::MFrequency::LSRK,
-			       const casacore::Bool edge=true );
+			       const bool edge=true );
      
      //if useFieldInMS=True fieldids are ignored
-     static casacore::Bool getFreqRangeInSpw( casacore::Double& freqStart,
-			      casacore::Double& freqEnd, 
-			      const casacore::Vector<casacore::Int>& spw, 
-			      const casacore::Vector<casacore::Int>& start,
-			      const casacore::Vector<casacore::Int>& nchan,
+     static bool getFreqRangeInSpw( double& freqStart,
+			      double& freqEnd, 
+			      const casacore::Vector<int>& spw, 
+			      const casacore::Vector<int>& start,
+			      const casacore::Vector<int>& nchan,
 			      const casacore::MeasurementSet& ms, 
 			      const casacore::MFrequency::Types freqframe,
-					      const casacore::Vector<casacore::Int>& fieldId, const casacore::Bool edge=true, const casacore::Bool useFieldsInMS=false );
+					      const casacore::Vector<int>& fieldId, const bool edge=true, const bool useFieldsInMS=false );
      
      //This version gets the range of frequency in SOURCE frame for an ephem source
      //either trackDIr should be a known planet or ephemPath should not be an
      //empty string. Also return a systemic velocity w.r.t TOPO  at the closest time in
      // the ms of the reference epoch provided
-     static  casacore::Bool getFreqRangeAndRefFreqShift( casacore::Double& freqStart,
-							 casacore::Double& freqEnd,
+     static  bool getFreqRangeAndRefFreqShift( double& freqStart,
+							 double& freqEnd,
 							 casacore::Quantity& sysvel,
 							 const casacore::MEpoch& refEp,
-							 const casacore::Vector<casacore::Int>& spw,
-							 const casacore::Vector<casacore::Int>& start,
-							 const casacore::Vector<casacore::Int>& nchan,
+							 const casacore::Vector<int>& spw,
+							 const casacore::Vector<int>& start,
+							 const casacore::Vector<int>& nchan,
 							 const casacore::MeasurementSet& ms, 
 						      
 						       const casacore::String& ephemPath=casacore::String(""),
 						       const casacore::MDirection& trackDir=casacore::MDirection(casacore::MDirection::APP),
-						       const casacore::Bool fromEdge=true);
+						       const bool fromEdge=true);
      
     //Return all the selected SPW types selected in the selected casacore::MS if the input ms
     //is a reference MS. Else it will return all the types in the  SPW table
     static casacore::Vector<casacore::String> getSpectralFrames(casacore::Vector<casacore::MFrequency::Types>& types, const casacore::MeasurementSet& ms);
 
-    static void getIndexCombination(const casacore::MSColumns& mscol, casacore::Matrix<casacore::Int>& retval);
+    static void getIndexCombination(const casacore::MSColumns& mscol, casacore::Matrix<int>& retval);
   private:
-    static void rejectConsecutive(const casacore::Vector<casacore::Double>& t, casacore::Vector<casacore::Double>& retval, casacore::Vector<casacore::Int>& indx);
-    static void setupSourceObsVelSystem(const casacore::String& ephemTable, const casacore::MeasurementSet& ms,   const casacore::Int& fieldid, casacore::MDoppler& toSource, casacore::MDoppler& toObs, casacore::MeasFrame& mFrame);
+    static void rejectConsecutive(const casacore::Vector<double>& t, casacore::Vector<double>& retval, casacore::Vector<int>& indx);
+    static void setupSourceObsVelSystem(const casacore::String& ephemTable, const casacore::MeasurementSet& ms,   const int& fieldid, casacore::MDoppler& toSource, casacore::MDoppler& toObs, casacore::MeasFrame& mFrame);
     
   };
 } //# NAMESPACE CASA - END

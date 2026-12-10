@@ -37,16 +37,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // Create a specialized VisCal from VisSet
 void smoothCT(NewCalTable ct,
 	      const casacore::String& smtype,
-	      const casacore::Double& smtime,
-	      casacore::Vector<casacore::Int> selfields,
+	      const double& smtime,
+	      casacore::Vector<int> selfields,
 		  const bool ratesmooth);
 
 // Extract time-dep scan and field id info from the specified casacore::MS,
 //   and assign them to the NewCalTable
 void assignCTScanField(NewCalTable& ct, casacore::String msName, 
-		       casacore::Bool doField=true, 
-		       casacore::Bool doScan=true,
-		       casacore::Bool doObs=true);
+		       bool doField=true, 
+		       bool doScan=true,
+		       bool doObs=true);
 
 } //# NAMESPACE CASA - END
 

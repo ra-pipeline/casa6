@@ -81,7 +81,7 @@ SplatalogueTable* ListConverter::load() {
 void ListConverter::_parseLists() {
 	_log->origin(LogOrigin("ListConverter", __FUNCTION__));
 
-	uInt transitionIndex = 0;
+	unsigned int transitionIndex = 0;
 	Regex blankLine("^[ \n\t\r\v\f]+$");
 	Regex lastLine("^Found [0-9]+ rows");
 	Regex debye2("D<sup>2</sup>");
@@ -94,7 +94,7 @@ void ListConverter::_parseLists() {
 		iter != _listFiles.end(); iter++
 	) {
 		RegularFileIO fileIO(*iter);
-		Int bufSize = 10000;
+		int bufSize = 10000;
 		char *buffer = new char[bufSize];
 		int nRead;
 		String contents;
@@ -107,7 +107,7 @@ void ListConverter::_parseLists() {
 		contents += chunk;
 
 		Vector<String> lines = stringToVector(contents, '\n');
-		uInt newSize = _frequency.size() + lines.size();
+		unsigned int newSize = _frequency.size() + lines.size();
 		_species.resize(newSize, true);
 		_chemName.resize(newSize, true);
 		_qns.resize(newSize, true);
@@ -119,7 +119,7 @@ void ListConverter::_parseLists() {
 		_logA.resize(newSize, true);
 		_eL.resize(newSize, true);
 		_eU.resize(newSize, true);
-		uInt lineCount = 0;
+		unsigned int lineCount = 0;
 		for(Vector<String>::iterator liter=lines.begin(); liter!=lines.end(); liter++) {
 			if (
 				liter->empty() || (*liter).at(std::string::size_type(0)) == '#'
@@ -129,7 +129,7 @@ void ListConverter::_parseLists() {
 				lineCount++;
 				continue;
 			}
-			uInt tabCount = std::count((*liter).begin(), (*liter).end(), '\t');
+			unsigned int tabCount = std::count((*liter).begin(), (*liter).end(), '\t');
 			if (tabCount != 10) {
 				*_log << "bad format for line " << (lineCount+1)
 					<< " in file " << iter->path().baseName() << LogIO::EXCEPTION;
@@ -220,7 +220,7 @@ void ListConverter::_parseLists() {
 				*_log << LogIO::NORMAL << "Parsing line " << lineCount << " of file "
 					<< iter->path().baseName() << LogIO::POST;
 			}
-			Bool recFreq = recommended.length() > 0;
+			bool recFreq = recommended.length() > 0;
 			if (! casacore::RegexMatches(frequency, RXdouble) ) {
 				*_log << "File " << filename << ", line " << lineCount
 					<< ": frequency value " << frequency << " is not numeric"
@@ -280,19 +280,19 @@ void ListConverter::_parseLists() {
 }
 
 
-SplatalogueTable* ListConverter::_defineTable(const uInt nrows) {
+SplatalogueTable* ListConverter::_defineTable(const unsigned int nrows) {
 	String descName = _tableName + "_desc";
 	TableDesc td(descName,TableDesc::Scratch);
 	td.addColumn (ScalarColumnDesc<String>(SplatalogueTable::SPECIES, SplatalogueTable::SPECIES));
-	td.addColumn (ScalarColumnDesc<Bool>(SplatalogueTable::RECOMMENDED, SplatalogueTable::RECOMMENDED));
+	td.addColumn (ScalarColumnDesc<bool>(SplatalogueTable::RECOMMENDED, SplatalogueTable::RECOMMENDED));
 	td.addColumn (ScalarColumnDesc<String>(SplatalogueTable::CHEMICAL_NAME, SplatalogueTable::CHEMICAL_NAME));
-	td.addColumn (ScalarColumnDesc<Double>(SplatalogueTable::FREQUENCY, SplatalogueTable::FREQUENCY));
+	td.addColumn (ScalarColumnDesc<double>(SplatalogueTable::FREQUENCY, SplatalogueTable::FREQUENCY));
 	td.addColumn (ScalarColumnDesc<String>(SplatalogueTable::QUANTUM_NUMBERS, SplatalogueTable::QUANTUM_NUMBERS));
-	td.addColumn (ScalarColumnDesc<Float>(SplatalogueTable::INTENSITY, SplatalogueTable::INTENSITY));
-	td.addColumn (ScalarColumnDesc<Float>(SplatalogueTable::SMU2, SplatalogueTable::SMU2));
-	td.addColumn (ScalarColumnDesc<Float>(SplatalogueTable::LOGA, SplatalogueTable::LOGA));
-	td.addColumn (ScalarColumnDesc<Float>(SplatalogueTable::EL, SplatalogueTable::EL));
-	td.addColumn (ScalarColumnDesc<Float>(SplatalogueTable::EU, SplatalogueTable::EU));
+	td.addColumn (ScalarColumnDesc<float>(SplatalogueTable::INTENSITY, SplatalogueTable::INTENSITY));
+	td.addColumn (ScalarColumnDesc<float>(SplatalogueTable::SMU2, SplatalogueTable::SMU2));
+	td.addColumn (ScalarColumnDesc<float>(SplatalogueTable::LOGA, SplatalogueTable::LOGA));
+	td.addColumn (ScalarColumnDesc<float>(SplatalogueTable::EL, SplatalogueTable::EL));
+	td.addColumn (ScalarColumnDesc<float>(SplatalogueTable::EU, SplatalogueTable::EU));
 	td.addColumn (ScalarColumnDesc<String>(SplatalogueTable::LINELIST, SplatalogueTable::LINELIST));
 	SetupNewTable tableSetup(_tableName, td, Table::New);
 	StandardStMan stm;
@@ -317,23 +317,23 @@ SplatalogueTable* ListConverter::_defineTable(const uInt nrows) {
 void ListConverter::_addData(const SplatalogueTable* table) const {
 	ScalarColumn<String> col(*table, SplatalogueTable::SPECIES);
 	col.putColumn(_species);
-	ScalarColumn<Bool> rcol(*table, SplatalogueTable::RECOMMENDED);
+	ScalarColumn<bool> rcol(*table, SplatalogueTable::RECOMMENDED);
 	rcol.putColumn(_recommended);
 	ScalarColumn<String> cncol(*table, SplatalogueTable::CHEMICAL_NAME);
 	cncol.putColumn(_chemName);
-	ScalarColumn<Double> fcol(*table,SplatalogueTable::FREQUENCY);
+	ScalarColumn<double> fcol(*table,SplatalogueTable::FREQUENCY);
 	fcol.putColumn(_frequency);
 	ScalarColumn<String> qncol(*table, SplatalogueTable::QUANTUM_NUMBERS);
 	qncol.putColumn(_qns);
-	ScalarColumn<Float> icol(*table, SplatalogueTable::INTENSITY);
+	ScalarColumn<float> icol(*table, SplatalogueTable::INTENSITY);
 	icol.putColumn(_intensity);
-	ScalarColumn<Float> smu2col(*table, SplatalogueTable::SMU2);
+	ScalarColumn<float> smu2col(*table, SplatalogueTable::SMU2);
 	smu2col.putColumn(_smu2);
-	ScalarColumn<Float> lacol(*table, SplatalogueTable::LOGA);
+	ScalarColumn<float> lacol(*table, SplatalogueTable::LOGA);
 	lacol.putColumn(_logA);
-	ScalarColumn<Float> elcol(*table, SplatalogueTable::EL);
+	ScalarColumn<float> elcol(*table, SplatalogueTable::EL);
 	elcol.putColumn(_eL);
-	ScalarColumn<Float> eucol(*table, SplatalogueTable::EU);
+	ScalarColumn<float> eucol(*table, SplatalogueTable::EU);
 	eucol.putColumn(_eU);
 	ScalarColumn<String> llcol(*table, SplatalogueTable::LINELIST);
 	llcol.putColumn(_lineList);

@@ -115,15 +115,15 @@ public:
   ***/
   virtual ~FluxCalcVQS();
 
-  virtual casacore::Bool operator()(Flux<casacore::Double>& value, Flux<casacore::Double>& error,
-                          const casacore::MFrequency& mfreq, const casacore::Bool updatecoeffs) = 0;
-  casacore::Bool operator()(casacore::Vector<Flux<casacore::Double> >& values,
-                  casacore::Vector<Flux<casacore::Double> >& errors,
+  virtual bool operator()(Flux<double>& value, Flux<double>& error,
+                          const casacore::MFrequency& mfreq, const bool updatecoeffs) = 0;
+  bool operator()(casacore::Vector<Flux<double> >& values,
+                  casacore::Vector<Flux<double> >& errors,
                   const casacore::Vector<casacore::MFrequency>& mfreqs);
   
   //for time variable case with interpolation method 
-  casacore::Bool operator()(casacore::Vector<Flux<casacore::Double> >& values,
-                  casacore::Vector<Flux<casacore::Double> >& errors,
+  bool operator()(casacore::Vector<Flux<double> >& values,
+                  casacore::Vector<Flux<double> >& errors,
                   const casacore::Vector<casacore::MFrequency>& mfreqs, 
                   const casacore::MEpoch& mtime,
                   const casacore::String& interpmethod);
@@ -134,7 +134,7 @@ public:
 
   // Sets srcEnum_p = srcNameToEnum(sourceName), and returns
   // srcEnum_p != FCQS::UNKNOWN_SOURCE
-  virtual casacore::Bool setSource(const casacore::String& sourceName, const casacore::MDirection& sourceDir);
+  virtual bool setSource(const casacore::String& sourceName, const casacore::MDirection& sourceDir);
 
   FCVQS::Source getSrcEnum();
 
@@ -146,14 +146,14 @@ public:
   // Interpolate for time variable source
   void interpolate(const casacore::String& interpmethod);
   // Set the coefficients from one epoch where i is row number in the original data table  
-  void setSourceCoeffsfromVec(casacore::uInt& i);
+  void setSourceCoeffsfromVec(unsigned int& i);
   // Get currently set coefficients
-  casacore::RigidVector<casacore::Vector<casacore::Float>,2 >  getCurrentCoeffs() {return tvcoeffs_p;}
+  casacore::RigidVector<casacore::Vector<float>,2 >  getCurrentCoeffs() {return tvcoeffs_p;}
   //casacore::RigidVector<casacore::Double,2 >  getValidFreqRange() {return validfreqrange_p;}
   casacore::Vector<casacore::MFrequency>  getValidFreqRange() {return validfreqrange_p;}
 
   //keep track if it is non-time var source for Perley-Butler2013
-  void isTimeVar(casacore::Bool istimevar); 
+  void isTimeVar(bool istimevar); 
 
 protected:
   FluxCalcVQS();   // Initializes names_p.
@@ -168,20 +168,20 @@ private:
   //std::map<FCQS::Source, casacore::MDirection> directions_p;
 
   // get interpolate method enum
-  casacore::Interpolate1D<casacore::Double,casacore::Float>::Method getInterpMethod_p(const casacore::String& interpmethod);
+  casacore::Interpolate1D<double,float>::Method getInterpMethod_p(const casacore::String& interpmethod);
 
   //convert epochs in year.frac to mjds
-  void convertYearFracToMjd(const casacore::Vector<casacore::Double>& yearfrac, casacore::Vector<casacore::Double>& mjds);
+  void convertYearFracToMjd(const casacore::Vector<double>& yearfrac, casacore::Vector<double>& mjds);
 
-  casacore::Vector<casacore::Double> epochvec_p;
-  casacore::Matrix<casacore::Float> coeffsmat_p;
-  casacore::Matrix<casacore::Float> coefferrsmat_p;
-  casacore::Vector<casacore::Float> fluxes_p;
+  casacore::Vector<double> epochvec_p;
+  casacore::Matrix<float> coeffsmat_p;
+  casacore::Matrix<float> coefferrsmat_p;
+  casacore::Vector<float> fluxes_p;
   //casacore::Vector<casacore::Float> tvcoeffs_p;
-  casacore::RigidVector<casacore::Vector<casacore::Float>,2> tvcoeffs_p;
+  casacore::RigidVector<casacore::Vector<float>,2> tvcoeffs_p;
   casacore::Vector<casacore::MFrequency> validfreqrange_p;
   casacore::Table Table_p;
-  casacore::Bool istimevar_p;
+  bool istimevar_p;
   //virtual casacore::Bool setCoeffs() = 0;
   //
 };

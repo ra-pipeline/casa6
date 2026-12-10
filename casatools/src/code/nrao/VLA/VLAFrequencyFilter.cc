@@ -49,8 +49,8 @@ VLAFrequencyFilter::VLAFrequencyFilter(const MVFrequency& centreFrequency,
   :itsTopEdge(0.0),
    itsBottomEdge(0.0)
 {
-  const Double halfBandwidth = bandwidth.getValue()/2.0;
-  const Double refFreq = centreFrequency.getValue();
+  const double halfBandwidth = bandwidth.getValue()/2.0;
+  const double refFreq = centreFrequency.getValue();
   itsTopEdge = refFreq + halfBandwidth;
   itsBottomEdge = refFreq - halfBandwidth;
   DebugAssert(ok(), AipsError);
@@ -79,30 +79,30 @@ operator=(const VLAFrequencyFilter& other) {
 }
 
 void VLAFrequencyFilter::refFrequency(const MVFrequency& refFrequency) {
-  const Double halfBandwidth = (itsTopEdge - itsBottomEdge)/2.0;
-  const Double refFreq = refFrequency.getValue();
+  const double halfBandwidth = (itsTopEdge - itsBottomEdge)/2.0;
+  const double refFreq = refFrequency.getValue();
   itsTopEdge = refFreq + halfBandwidth;
   itsBottomEdge = refFreq - halfBandwidth;
   DebugAssert(ok(), AipsError);
 }
 
 void VLAFrequencyFilter::bandwidth(const MVFrequency& bandwidth) {
-  const Double refFreq = (itsTopEdge - itsBottomEdge)/2.0;
-  const Double halfBandwidth = bandwidth/2.0;
+  const double refFreq = (itsTopEdge - itsBottomEdge)/2.0;
+  const double halfBandwidth = bandwidth/2.0;
   itsTopEdge = refFreq + halfBandwidth;
   itsBottomEdge = refFreq - halfBandwidth;
   DebugAssert(ok(), AipsError);
 }
 
-Bool VLAFrequencyFilter::passThru(const VLALogicalRecord& record) const {
+bool VLAFrequencyFilter::passThru(const VLALogicalRecord& record) const {
   // first workout which CDA's are used in this input record.
   // for each CDA used.
   const VLASDA& sda =  record.SDA();
-  for (uInt c = 0; c < 4; c++) {
+  for (unsigned int c = 0; c < 4; c++) {
     if (record.CDA(c).isValid()) {
       const VLAEnum::CDA whichCDA = static_cast<VLAEnum::CDA>(c);
-      const Double bottomEdge = sda.edgeFrequency(whichCDA);
-      const Double topEdge = bottomEdge + 
+      const double bottomEdge = sda.edgeFrequency(whichCDA);
+      const double topEdge = bottomEdge + 
 	sda.nChannels(whichCDA) * sda.channelWidth(whichCDA);
 //       cerr << setprecision(4) << "This record (CDA" << c << "): " 
 // 	   << bottomEdge << " - " << topEdge
@@ -125,7 +125,7 @@ VLAFilter* VLAFrequencyFilter::clone() const {
   return tmpPtr;
 }
 
-Bool VLAFrequencyFilter::ok() const {
+bool VLAFrequencyFilter::ok() const {
   // The LogIO class is only constructed if an error is detected for
   // performance reasons. Both function static and file static variables
   // where considered and rejected for this purpose.

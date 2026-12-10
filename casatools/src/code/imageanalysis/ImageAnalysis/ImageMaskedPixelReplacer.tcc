@@ -48,7 +48,7 @@ ImageMaskedPixelReplacer<T>::ImageMaskedPixelReplacer(
 
 template <class T>
 void ImageMaskedPixelReplacer<T>::replace(
-	const casacore::String& expr, casacore::Bool updateMask, casacore::Bool verbose
+	const casacore::String& expr, bool updateMask, bool verbose
 ) {
 	casacore::LogOrigin lor(_class, __func__);
 	*this->_getLog() << lor;
@@ -72,7 +72,7 @@ void ImageMaskedPixelReplacer<T>::replace(
 		! subImage->isMasked() && ! subImage->hasPixelMask(),
 		"Selected region of image has no mask"
 	);
-	casacore::Array<casacore::Bool> mymask(subImage->shape(), true);
+	casacore::Array<bool> mymask(subImage->shape(), true);
 	if (subImage->isMasked()) {
 		mymask = mymask && subImage->getMask();
 	}
@@ -98,9 +98,9 @@ void ImageMaskedPixelReplacer<T>::replace(
 
 	// Update the mask if desired
 	if (updateMask) {
-		casacore::Lattice<casacore::Bool>& mask = subImage->pixelMask();
+		casacore::Lattice<bool>& mask = subImage->pixelMask();
 		casacore::LatticeExprNode node(iif(!mask, true, mask));
-		casacore::LatticeExpr<casacore::Bool> expr(node);
+		casacore::LatticeExpr<bool> expr(node);
 		mask.copyData(expr);
 	}
 	this->addHistory(lor, "Replaced values of masked pixels by " + expr);
@@ -110,15 +110,15 @@ template <class T>void ImageMaskedPixelReplacer<T>::_makeRegionBlock(
 	casacore::PtrBlock<const casacore::ImageRegion*>& imageRegions,
 	const casacore::Record& regions
 ) {
-	for (casacore::uInt j = 0; j < imageRegions.nelements(); j++) {
+	for (unsigned int j = 0; j < imageRegions.nelements(); j++) {
 		delete imageRegions[j];
 	}
 	imageRegions.resize(0, true, true);
-	casacore::uInt nreg = regions.nfields();
+	unsigned int nreg = regions.nfields();
 	if (nreg > 0) {
 		imageRegions.resize(nreg);
 		imageRegions.set(static_cast<casacore::ImageRegion*> (0));
-		for (casacore::uInt i = 0; i < nreg; i++) {
+		for (unsigned int i = 0; i < nreg; i++) {
 			imageRegions[i] = casacore::ImageRegion::fromRecord(regions.asRecord(i), "");
 		}
 	}

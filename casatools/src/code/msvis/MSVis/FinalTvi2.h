@@ -98,7 +98,7 @@ public:
 
     FinalTvi2 (ViImplementation2 * inputVi,
                casacore::MeasurementSet & finalMs,
-               casacore::Bool isWritable);
+               bool isWritable);
 
     // Destructor
 
@@ -151,18 +151,18 @@ public:
     // because the interface requires them but the intended use of FinalTvi2 expects
     // that the data will be output using only the writeBackChanges method.
 
-    virtual void writeFlag (const casacore::Matrix<casacore::Bool> & flag);
-    virtual void writeFlag (const casacore::Cube<casacore::Bool> & flag);
-    virtual void writeFlagRow (const casacore::Vector<casacore::Bool> & rowflags);
-    virtual void writeFlagCategory(const casacore::Array<casacore::Bool>& fc);
+    virtual void writeFlag (const casacore::Matrix<bool> & flag);
+    virtual void writeFlag (const casacore::Cube<bool> & flag);
+    virtual void writeFlagRow (const casacore::Vector<bool> & rowflags);
+    virtual void writeFlagCategory(const casacore::Array<bool>& fc);
     virtual void writeVisCorrected (const casacore::Cube<casacore::Complex> & vis);
     virtual void writeVisModel (const casacore::Cube<casacore::Complex> & vis);
     virtual void writeVisObserved (const casacore::Cube<casacore::Complex> & vis);
-    virtual void writeWeight (const casacore::Matrix<casacore::Float> & wt);
-    virtual void writeWeightSpectrum (const casacore::Cube<casacore::Float> & wtsp);
-    virtual void writeSigma (const casacore::Matrix <casacore::Float> & sig);
-    virtual void writeModel(const casacore::RecordInterface& rec, casacore::Bool iscomponentlist=true,
-                            casacore::Bool incremental=false);
+    virtual void writeWeight (const casacore::Matrix<float> & wt);
+    virtual void writeWeightSpectrum (const casacore::Cube<float> & wtsp);
+    virtual void writeSigma (const casacore::Matrix <float> & sig);
+    virtual void writeModel(const casacore::RecordInterface& rec, bool iscomponentlist=true,
+                            bool incremental=false);
 
 protected:
 
@@ -181,7 +181,7 @@ protected:
 private:
 
     ViColumns2     columns_p;
-    casacore::Bool           columnsAttached_p;
+    bool           columnsAttached_p;
     casacore::MeasurementSet ms_p;
 
 };

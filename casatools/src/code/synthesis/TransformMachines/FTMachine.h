@@ -156,10 +156,10 @@ public:
 
   // Vectorized InitializeToVis
   virtual void initializeToVis(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec,
-			       casacore::PtrBlock<casacore::SubImage<casacore::Float> *> & modelImageVec, 
-			       casacore::PtrBlock<casacore::SubImage<casacore::Float> *>& weightImageVec, 
-			       casacore::PtrBlock<casacore::SubImage<casacore::Float> *>& fluxScaleVec, 
-			       casacore::Block<casacore::Matrix<casacore::Float> >& weightsVec,
+			       casacore::PtrBlock<casacore::SubImage<float> *> & modelImageVec, 
+			       casacore::PtrBlock<casacore::SubImage<float> *>& weightImageVec, 
+			       casacore::PtrBlock<casacore::SubImage<float> *>& fluxScaleVec, 
+			       casacore::Block<casacore::Matrix<float> >& weightsVec,
 			       const VisBuffer& vb);
 
   virtual void initializeToVisNew(const VisBuffer& vb,
@@ -175,15 +175,15 @@ public:
   //-------------------------------------------------------------------------------------
   // Initialize transform to Sky plane
   virtual void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,
-			       casacore::Matrix<casacore::Float>& weight, const VisBuffer& vb) = 0;
+			       casacore::Matrix<float>& weight, const VisBuffer& vb) = 0;
 
   // Vectorized InitializeToSky
   virtual void initializeToSky(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec,
-			       casacore::Block<casacore::Matrix<casacore::Float> >& weightsVec, 
+			       casacore::Block<casacore::Matrix<float> >& weightsVec, 
 			       const VisBuffer& vb, 
-			       const casacore::Bool dopsf=false);
+			       const bool dopsf=false);
 
-  virtual void initializeToSkyNew(const casacore::Bool dopsf, 
+  virtual void initializeToSkyNew(const bool dopsf, 
 				  const VisBuffer& vb, 
 				  std::shared_ptr<SIImageStore> imstore);
 
@@ -195,38 +195,38 @@ public:
 
   // Vectorized finalizeToSky
   virtual void finalizeToSky(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec,
-			     casacore::PtrBlock<casacore::SubImage<casacore::Float> *> & resImageVec, 
-			     casacore::PtrBlock<casacore::SubImage<casacore::Float> *>& weightImageVec, 
-			     casacore::PtrBlock<casacore::SubImage<casacore::Float> *>& fluxScaleVec, 
-			     casacore::Bool dopsf, 
-			     casacore::Block<casacore::Matrix<casacore::Float> >& weightsVec, const VisBuffer& vb);
+			     casacore::PtrBlock<casacore::SubImage<float> *> & resImageVec, 
+			     casacore::PtrBlock<casacore::SubImage<float> *>& weightImageVec, 
+			     casacore::PtrBlock<casacore::SubImage<float> *>& fluxScaleVec, 
+			     bool dopsf, 
+			     casacore::Block<casacore::Matrix<float> >& weightsVec, const VisBuffer& vb);
 
-  virtual void finalizeToSkyNew(casacore::Bool dopsf, 
+  virtual void finalizeToSkyNew(bool dopsf, 
 					   const VisBuffer& vb,
 					   std::shared_ptr<SIImageStore> imstore  );
 
   //-------------------------------------------------------------------------------------
 
   // Get actual coherence from grid
-  virtual void get(VisBuffer& vb, casacore::Int row=-1) = 0;
+  virtual void get(VisBuffer& vb, int row=-1) = 0;
 
 
   // Put coherence to grid
-  virtual void put(const VisBuffer& vb, casacore::Int row=-1, casacore::Bool dopsf=false, 
+  virtual void put(const VisBuffer& vb, int row=-1, bool dopsf=false, 
 		   FTMachine::Type type= FTMachine::OBSERVED)=0;
 
   // Non const vb version - so that weights can be modified in-place
   // Currently, used only by MultiTermFT
-  virtual void put(VisBuffer& vb, casacore::Int row=-1, casacore::Bool dopsf=false, 
+  virtual void put(VisBuffer& vb, int row=-1, bool dopsf=false, 
   	           FTMachine::Type type= FTMachine::OBSERVED)
                     {put((const VisBuffer&)vb,row,dopsf,type);};
 
   //-------------------------------------------------------------------------------------
   virtual void correlationToStokes(casacore::ImageInterface<casacore::Complex>& compImage, 
-				   casacore::ImageInterface<casacore::Float>& resImage, 
-				   const casacore::Bool dopsf);
+				   casacore::ImageInterface<float>& resImage, 
+				   const bool dopsf);
  
-  virtual void stokesToCorrelation(casacore::ImageInterface<casacore::Float>& modelImage,
+  virtual void stokesToCorrelation(casacore::ImageInterface<float>& modelImage,
 				   casacore::ImageInterface<casacore::Complex>& compImage);
 
   /*
@@ -236,21 +236,21 @@ public:
   */
 
   virtual void normalizeImage(casacore::Lattice<casacore::Complex>&,//skyImage,
-			      const casacore::Matrix<casacore::Double>&,// sumOfWts,
-			      casacore::Lattice<casacore::Float>&,// sensitivityImage,
-			      casacore::Bool /*fftNorm*/){return;};
+			      const casacore::Matrix<double>&,// sumOfWts,
+			      casacore::Lattice<float>&,// sensitivityImage,
+			      bool /*fftNorm*/){return;};
 
-  virtual void normalizeImage(casacore::ImageInterface<casacore::Float>& skyImage,
-			      casacore::Matrix<casacore::Float>& sumOfWts,
-			      casacore::ImageInterface<casacore::Float>& sensitivityImage,
-			      casacore::Bool dopsf, casacore::Float pblimit, casacore::Int normtype);
+  virtual void normalizeImage(casacore::ImageInterface<float>& skyImage,
+			      casacore::Matrix<float>& sumOfWts,
+			      casacore::ImageInterface<float>& sensitivityImage,
+			      bool dopsf, float pblimit, int normtype);
 
 
   // All FTMachines that fill weightimage, need to set this.
   // TODO : Make this pure virtual.
-  virtual casacore::Bool useWeightImage(){return false;}; 
-  virtual casacore::Bool isSkyJonesSet(){return (sj_p.nelements()>0) && sj_p[0] != nullptr  ;}
-  virtual casacore::Bool isSkyJonesChanged(VisBuffer& vb, casacore::Int row){if(sj_p.nelements()>0){return sj_p[0]->changed(vb,row);} else {return false;} };
+  virtual bool useWeightImage(){return false;}; 
+  virtual bool isSkyJonesSet(){return (sj_p.nelements()>0) && sj_p[0] != nullptr  ;}
+  virtual bool isSkyJonesChanged(VisBuffer& vb, int row){if(sj_p.nelements()>0){return sj_p[0]->changed(vb,row);} else {return false;} };
 
   // Set SkyJones if image domain corrections /applycation are needed
   // To reset the the FTMachine for stopping image based correction/applycation
@@ -258,7 +258,7 @@ public:
   // The pointers have to be handled by the caller ..no delete happening here
   virtual void setSkyJones(casacore::Vector<std::shared_ptr<SkyJones> >& sj);
   
-  casacore::Bool changedSkyJonesLogic(const VisBuffer& vb, casacore::Bool& firstRow, casacore::Bool& internalRow);
+  bool changedSkyJonesLogic(const VisBuffer& vb, bool& firstRow, bool& internalRow);
 
  
   //-------------------------------------------------------------------------------------
@@ -266,67 +266,67 @@ public:
   // Get the gridded visibilities or weight 
   template <typename T> void getGrid(casacore::Array<T>& thegrid);
    // Get the final image
-  virtual casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<casacore::Float>&, casacore::Bool normalize=true) = 0;
+  virtual casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<float>&, bool normalize=true) = 0;
 
   virtual const std::shared_ptr<ConvolutionFunction>& getAWConvFunc() {return convFuncCtor_p;};
 
   virtual void findConvFunction(const casacore::ImageInterface<casacore::Complex>&,// image,
 				const VisBuffer& /*vb*/) {};
   // Get the final weights image
-  virtual void getWeightImage(casacore::ImageInterface<casacore::Float>& weightImage, casacore::Matrix<casacore::Float>& weights) = 0;
+  virtual void getWeightImage(casacore::ImageInterface<float>& weightImage, casacore::Matrix<float>& weights) = 0;
 
   // Get a flux (divide by this to get a flux density correct image) 
   // image if there is one
-  virtual void getFluxImage(casacore::ImageInterface<casacore::Float>& image){(void)image;};
+  virtual void getFluxImage(casacore::ImageInterface<float>& image){(void)image;};
 
   // Make the entire image
   virtual void makeImage(FTMachine::Type type,
 			 VisSet& vs,
 			 casacore::ImageInterface<casacore::Complex>& image,
-			 casacore::Matrix<casacore::Float>& weight);
+			 casacore::Matrix<float>& weight);
   // Make the entire image using a ROVisIter
   virtual void makeImage(FTMachine::Type type,
 			 ROVisibilityIterator& vi,
 			 casacore::ImageInterface<casacore::Complex>& image,
-			 casacore::Matrix<casacore::Float>& weight);
+			 casacore::Matrix<float>& weight);
 
   //-------------------------------------------------------------------------------------
 
   // Rotate the uvw from the observed phase center to the
   // desired phase center.
-  void girarUVW(casacore::Matrix<casacore::Double>& uvw, casacore::Vector<casacore::Double>& dphase,
+  void girarUVW(casacore::Matrix<double>& uvw, casacore::Vector<double>& dphase,
    		const VisBuffer& vb);
-  void rotateUVW(casacore::Matrix<casacore::Double>& uvw, casacore::Vector<casacore::Double>& dphase,
+  void rotateUVW(casacore::Matrix<double>& uvw, casacore::Vector<double>& dphase,
 		 const VisBuffer& vb);
 
   // Refocus on a finite distance
-  void refocus(casacore::Matrix<casacore::Double>& uvw, const casacore::Vector<casacore::Int>& ant1,
-	       const casacore::Vector<casacore::Int>& ant2,
-	       casacore::Vector<casacore::Double>& dphase, const VisBuffer& vb);
+  void refocus(casacore::Matrix<double>& uvw, const casacore::Vector<int>& ant1,
+	       const casacore::Vector<int>& ant2,
+	       casacore::Vector<double>& dphase, const VisBuffer& vb);
 
   //helper function for openmp to call ...no private dependency
-  static void locateuvw(const casacore::Double*& uvw, const casacore::Double*&dphase, const casacore::Double*& freq, const casacore::Int& nchan, const casacore::Double*& scale, const casacore::Double*& offset,  const casacore::Int& sampling, casacore::Int*& loc,casacore::Int*& off, casacore::Complex*& phasor, const casacore::Int& row, const casacore::Bool& doW=false); 
+  static void locateuvw(const double*& uvw, const double*&dphase, const double*& freq, const int& nchan, const double*& scale, const double*& offset,  const int& sampling, int*& loc,int*& off, casacore::Complex*& phasor, const int& row, const bool& doW=false); 
 		 
 
   // Save and restore the FTMachine to and from a record
-  virtual casacore::Bool toRecord(casacore::String& error, casacore::RecordInterface& outRecord, 
-			casacore::Bool withImage=false, const casacore::String diskimagename="");
-  virtual casacore::Bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRecord);
+  virtual bool toRecord(casacore::String& error, casacore::RecordInterface& outRecord, 
+			bool withImage=false, const casacore::String diskimagename="");
+  virtual bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRecord);
 
   // Has this operator changed since the last application?
-  virtual casacore::Bool changed(const VisBuffer& vb);
+  virtual bool changed(const VisBuffer& vb);
 
   // Can this FTMachine be represented by Fourier convolutions?
-  virtual casacore::Bool isFourier() {return false;}
+  virtual bool isFourier() {return false;}
 
   //set  spw for cube that will be used;
-  casacore::Bool setSpw(casacore::Vector<casacore::Int>& spw, casacore::Bool validFrame);
+  bool setSpw(casacore::Vector<int>& spw, bool validFrame);
 
   //return whether the ftmachine is using a double precision grid
-  virtual casacore::Bool doublePrecGrid();
+  virtual bool doublePrecGrid();
 
   // To make sure no padding is used in certain gridders
-  virtual void setNoPadding(casacore::Bool nopad){(void)nopad;};
+  virtual void setNoPadding(bool nopad){(void)nopad;};
   
   // Return the name of the machine
 
@@ -345,8 +345,8 @@ public:
   //each iteration..this is used when the phasecenter in the field table is either 
   //a polynomial or has a ephemerides tables associated with it
   //Using double in the units and epoch-frame of the ms(s) ..caller is responsible for conversion
-  void setPhaseCenterTime(const casacore::Double time){phaseCenterTime_p=time;};
-  casacore::Double getPhaseCenterTime(){return phaseCenterTime_p;};
+  void setPhaseCenterTime(const double time){phaseCenterTime_p=time;};
+  double getPhaseCenterTime(){return phaseCenterTime_p;};
   //reset stuff in an FTMachine
   virtual void reset(){};
 
@@ -359,44 +359,44 @@ public:
 
   virtual casacore::String getPointingDirColumnInUse();
 
-  virtual void setSpwChanSelection(const casacore::Cube<casacore::Int>& spwchansels);
-  virtual casacore::Cube<casacore::Int> getSpwChanSelection(){return spwChanSelFlag_p;};
-  virtual void setSpwFreqSelection(const casacore::Matrix<casacore::Double>& spwfreqs);
-  virtual casacore::Matrix<casacore::Double> getSpwFreqSelection() {return spwFreqSel_p;};
+  virtual void setSpwChanSelection(const casacore::Cube<int>& spwchansels);
+  virtual casacore::Cube<int> getSpwChanSelection(){return spwChanSelFlag_p;};
+  virtual void setSpwFreqSelection(const casacore::Matrix<double>& spwfreqs);
+  virtual casacore::Matrix<double> getSpwFreqSelection() {return spwFreqSel_p;};
 
   // set the order of the Taylor term for MFS this is to tell
   // A-casacore::Projection to qualify the accumulated avgPB for each Taylor
   // term in the CFCache.
-  virtual void setMiscInfo(const casacore::Int qualifier)=0;
+  virtual void setMiscInfo(const int qualifier)=0;
 
-  virtual void setCanComputeResiduals(casacore::Bool& b) {canComputeResiduals_p=b;};
-  virtual casacore::Bool canComputeResiduals() {return canComputeResiduals_p;};
+  virtual void setCanComputeResiduals(bool& b) {canComputeResiduals_p=b;};
+  virtual bool canComputeResiduals() {return canComputeResiduals_p;};
   //
   // Make the VB and VBStore interefaces for the interim re-factoring
   // work.  Finally removed the VB interface.
-  virtual void ComputeResiduals(VisBuffer&vb, casacore::Bool useCorrected) = 0;
-  virtual casacore::Float getPBLimit() {return pbLimit_p;};
+  virtual void ComputeResiduals(VisBuffer&vb, bool useCorrected) = 0;
+  virtual float getPBLimit() {return pbLimit_p;};
   //virtual void ComputeResiduals(VBStore& vb)=0;
   //get and set numthreads
-  void setnumthreads(casacore::Int n);
-  casacore::Int getnumthreads();
+  void setnumthreads(int n);
+  int getnumthreads();
 
-  virtual void setCFCache(std::shared_ptr<CFCache>& cfc, const casacore::Bool resetCFC=true);
+  virtual void setCFCache(std::shared_ptr<CFCache>& cfc, const bool resetCFC=true);
   std::shared_ptr<CFCache> getCFCache() {return cfCache_p;};
   casacore::String getCacheDir() { return cfCache_p->getCacheDir(); };
 
-  virtual void setDryRun(casacore::Bool val) 
+  virtual void setDryRun(bool val) 
   {
     isDryRun=val;
     //cerr << "FTM: " << isDryRun << endl;
   };
-  virtual casacore::Bool dryRun() {return isDryRun;}
-  virtual casacore::Bool isUsingCFCache() 
+  virtual bool dryRun() {return isDryRun;}
+  virtual bool isUsingCFCache() 
   {
     // cerr << "@#%$@% = " << cfCache_p.use_count() << endl;
     return (cfCache_p.use_count()!=0);
   }
-  casacore::Bool isDryRun;
+  bool isDryRun;
 
 protected:
 
@@ -415,105 +415,105 @@ protected:
   casacore::MeasFrame mFrame_p;
 
   // Direction of desired tangent plane
-  casacore::Bool tangentSpecified_p;
+  bool tangentSpecified_p;
   casacore::MDirection mTangent_p;
 
   casacore::MDirection mImage_p;
 
   // moving source stuff
   casacore::MDirection movingDir_p;
-  casacore::Bool fixMovingSource_p;
+  bool fixMovingSource_p;
   casacore::MDirection firstMovingDir_p;
     
 
-  casacore::Double distance_p;
+  double distance_p;
 
-  casacore::uInt nAntenna_p;
+  unsigned int nAntenna_p;
 
-  casacore::Int lastFieldId_p;
-  casacore::Int lastMSId_p;
+  int lastFieldId_p;
+  int lastMSId_p;
   //Use douple precision grid in gridding process
-  casacore::Bool useDoubleGrid_p;
+  bool useDoubleGrid_p;
 
   virtual void initMaps(const VisBuffer& vb);
   virtual void initPolInfo(const VisBuffer& vb);
 
 
   // Sum of weights per polarization and per chan
-  casacore::Matrix<casacore::Double> sumWeight, sumCFWeight;
+  casacore::Matrix<double> sumWeight, sumCFWeight;
 
   // Sizes
-  casacore::Int nx, ny, npol, nchan, nvischan, nvispol;
+  int nx, ny, npol, nchan, nvischan, nvispol;
 
   // Maps of channels and polarization
-  casacore::Vector<casacore::Int> chanMap, polMap;
+  casacore::Vector<int> chanMap, polMap;
   
 
   // Is casacore::Stokes I only? iso XX,XY,YX,YY or LL,LR,RL,RR.
-  casacore::Bool isIOnly;
+  bool isIOnly;
 
   // Default Position used for phase rotations
   casacore::MPosition mLocation_p;
 
   // Set if uvwrotation is necessary
 
-  casacore::Bool doUVWRotation_p;
+  bool doUVWRotation_p;
   virtual void ok();
 
   // check if image is big enough for gridding
   
-  virtual void gridOk (casacore::Int gridsupport);
+  virtual void gridOk (int gridsupport);
 
   
   // setup multiple spectral window for cubes
-  casacore::Block <casacore::Vector <casacore::Int> > multiChanMap_p;
-  casacore::Vector<casacore::Int> selectedSpw_p;
-  casacore::Vector<casacore::Int> nVisChan_p;
-  casacore::Bool matchChannel(const casacore::Int& spw, 
+  casacore::Block <casacore::Vector <int> > multiChanMap_p;
+  casacore::Vector<int> selectedSpw_p;
+  casacore::Vector<int> nVisChan_p;
+  bool matchChannel(const int& spw, 
 		    const VisBuffer& vb);
 
   //redo all spw chan match especially if ms has changed underneath 
-  casacore::Bool matchAllSpwChans(const VisBuffer& vb);
+  bool matchAllSpwChans(const VisBuffer& vb);
 
   //interpolate visibility data of vb to grid frequency definition
   //flag will be set the one as described in interpolateArray1D
   //return false if no interpolation is done...for e.g for nearest case
-  virtual casacore::Bool interpolateFrequencyTogrid(const VisBuffer& vb, 
-					  const casacore::Matrix<casacore::Float>& wt,
+  virtual bool interpolateFrequencyTogrid(const VisBuffer& vb, 
+					  const casacore::Matrix<float>& wt,
 					  casacore::Cube<casacore::Complex>& data, 
-					  casacore::Cube<casacore::Int>& flag,
-					  casacore::Matrix<casacore::Float>& weight,
+					  casacore::Cube<int>& flag,
+					  casacore::Matrix<float>& weight,
 					  FTMachine::Type type=FTMachine::OBSERVED ); 
   //degridded data interpolated back onto visibilities
-  virtual casacore::Bool interpolateFrequencyFromgrid(VisBuffer& vb, 
+  virtual bool interpolateFrequencyFromgrid(VisBuffer& vb, 
 					    casacore::Cube<casacore::Complex>& data,
 					    FTMachine::Type type=FTMachine::MODEL );
   
 
   //Interpolate visibilities to be degridded upon
   virtual void getInterpolateArrays(const VisBuffer& vb,
-				    casacore::Cube<casacore::Complex>& data, casacore::Cube<casacore::Int>& flag);
+				    casacore::Cube<casacore::Complex>& data, casacore::Cube<int>& flag);
 
 
-  void setSpectralFlag(const VisBuffer& vb, casacore::Cube<casacore::Bool>& modflagcube); 
+  void setSpectralFlag(const VisBuffer& vb, casacore::Cube<bool>& modflagcube); 
 
   //helper to save Measures in a record
-  casacore::Bool saveMeasure(casacore::RecordInterface& rec, const casacore::String& name, casacore::String& error, const casacore::Measure& ms);
+  bool saveMeasure(casacore::RecordInterface& rec, const casacore::String& name, casacore::String& error, const casacore::Measure& ms);
 
   // Private variables needed for spectral frame conversion 
   casacore::SpectralCoordinate spectralCoord_p;
-  casacore::Vector<casacore::Bool> doConversion_p;
-  casacore::Bool freqFrameValid_p;
-  casacore::Vector<casacore::Double> imageFreq_p;
+  casacore::Vector<bool> doConversion_p;
+  bool freqFrameValid_p;
+  casacore::Vector<double> imageFreq_p;
   //casacore::Vector of float lsrfreq needed for regridding
-  casacore::Vector<casacore::Double> lsrFreq_p;
-  casacore::Vector<casacore::Double> interpVisFreq_p;
-  casacore::InterpolateArray1D<casacore::Double,casacore::Complex>::InterpolationMethod freqInterpMethod_p;
+  casacore::Vector<double> lsrFreq_p;
+  casacore::Vector<double> interpVisFreq_p;
+  casacore::InterpolateArray1D<double,casacore::Complex>::InterpolationMethod freqInterpMethod_p;
   casacore::String pointingDirCol_p;
-  casacore::Cube<casacore::Int> spwChanSelFlag_p;
-  casacore::Matrix<casacore::Double> spwFreqSel_p, expandedSpwFreqSel_p,expandedSpwConjFreqSel_p;
-  casacore::Vector<casacore::Int> cfStokes_p;
-  casacore::Int polInUse_p;
+  casacore::Cube<int> spwChanSelFlag_p;
+  casacore::Matrix<double> spwFreqSel_p, expandedSpwFreqSel_p,expandedSpwConjFreqSel_p;
+  casacore::Vector<int> cfStokes_p;
+  int polInUse_p;
 
   std::shared_ptr<CFCache> cfCache_p;
   CFStore cfs_p, cfwts_p;
@@ -522,9 +522,9 @@ protected:
   std::shared_ptr<ConvolutionFunction> convFuncCtor_p;
   std::shared_ptr<PolOuterProduct> pop_p;
 
-  casacore::Bool canComputeResiduals_p;
-  casacore::Bool toVis_p;
-  casacore::Int numthreads_p;
+  bool canComputeResiduals_p;
+  bool toVis_p;
+  int numthreads_p;
   
   // casacore::Array for non-tiled gridding
   // These are common to most FTmachines
@@ -532,23 +532,23 @@ protected:
   casacore::Array<casacore::DComplex> griddedData2;
 
 
-  casacore::Float pbLimit_p;
+  float pbLimit_p;
   //  casacore::Vector<SkyJones *> sj_p;
   casacore::Vector<std::shared_ptr<SkyJones> > sj_p;
   //A holder for the complex image if nobody else is keeping it
   std::shared_ptr<casacore::ImageInterface<casacore::Complex> > cmplxImage_p;
 
   FFT2D ft_p;
-  casacore::Double phaseCenterTime_p;
+  double phaseCenterTime_p;
  private:
   //Some temporary wasteful function for swapping axes because we don't 
   //Interpolation along the second axis...will need to implement 
   //interpolation on y axis of a cube. 
   
   void swapyz(casacore::Cube<casacore::Complex>& out, const casacore::Cube<casacore::Complex>& in);
-  void swapyz(casacore::Cube<casacore::Complex>& out, const casacore::Cube<casacore::Bool>& outFlag, const casacore::Cube<casacore::Complex>& in);
-  void swapyz(casacore::Cube<casacore::Bool>& out, const casacore::Cube<casacore::Bool>& in);
-  void convUVW(casacore::Double& dphase, casacore::Vector<casacore::Double>& thisrow);
+  void swapyz(casacore::Cube<casacore::Complex>& out, const casacore::Cube<bool>& outFlag, const casacore::Cube<casacore::Complex>& in);
+  void swapyz(casacore::Cube<bool>& out, const casacore::Cube<bool>& in);
+  void convUVW(double& dphase, casacore::Vector<double>& thisrow);
   
 
 };

@@ -66,7 +66,7 @@ void ImageTwoPtCorr<T>::autoCorrelation (casacore::ImageInterface<T>& imOut,
                                          const casacore::ImageInterface<T>& imIn,
                                          const casacore::IPosition& axes, 
                                          typename casacore::LatticeTwoPtCorr<T>::Method method,
-                                         casacore::Bool progress) const
+                                         bool progress) const
 {
    AlwaysAssert(imIn.shape().nelements()==imOut.shape().nelements(), casacore::AipsError);
    casacore::LogIO os(casacore::LogOrigin("ImageTwoPtCorr", "structureFunction(...)", WHERE));
@@ -98,7 +98,7 @@ template <class T>
 void ImageTwoPtCorr<T>::autoCorrelation (casacore::ImageInterface<T>& imOut,
                                          const casacore::ImageInterface<T>& imIn, 
                                          typename casacore::LatticeTwoPtCorr<T>::Method method,
-                                         casacore::Bool progress) const
+                                         bool progress) const
 {
    casacore::IPosition axes;
    autoCorrelation (imOut, imIn, axes, method, progress);
@@ -142,14 +142,14 @@ void ImageTwoPtCorr<T>::setCoordinateSystem (casacore::ImageInterface<T>& out,
    casacore::CoordinateSystem cSys = in.coordinates();
    casacore::IPosition shape = out.shape();
 //
-   casacore::Bool holdsOne;
+   bool holdsOne;
    if (casacore::CoordinateUtil::holdsSky (holdsOne, cSys, axes.asVector())) {
 
 // Replace DC by a LC
 
       casacore::String error;
-      casacore::Int dC;
-      casacore::Vector<casacore::Int> pixelAxes, worldAxes;
+      int dC;
+      casacore::Vector<int> pixelAxes, worldAxes;
       casacore::CoordinateUtil::findSky (error, dC, pixelAxes, worldAxes, cSys);
       casacore::DirectionCoordinate dCoord = cSys.directionCoordinate(dC);
 //
@@ -159,26 +159,26 @@ void ImageTwoPtCorr<T>::setCoordinateSystem (casacore::ImageInterface<T>& out,
 //
       casacore::Vector<casacore::String> units(dCoord.worldAxisUnits().copy());
 //
-      casacore::Vector<casacore::Double> refVal(2);
+      casacore::Vector<double> refVal(2);
       refVal = 0.0;
 //
-      casacore::Vector<casacore::Double> inc(dCoord.increment().copy());
-      casacore::Matrix<casacore::Double> pc(2,2); 
+      casacore::Vector<double> inc(dCoord.increment().copy());
+      casacore::Matrix<double> pc(2,2); 
       pc= 0.0; 
       pc.diagonal() = 1.0;
 //
-      casacore::Vector<casacore::Double> refPix(2);
+      casacore::Vector<double> refPix(2);
       refPix(0) = (shape(pixelAxes(0))-1) / 2;       // shape is odd (n = 2*lmax+1)
       refPix(1) = (shape(pixelAxes(1))-1) / 2;
 //
       casacore::LinearCoordinate lCoord (names, units, refVal, inc, pc, refPix);
       cSys.replaceCoordinate (lCoord, dC);
    } else {
-      casacore::Vector<casacore::Double> refVal(cSys.referenceValue());    // Refererence 
+      casacore::Vector<double> refVal(cSys.referenceValue());    // Refererence 
       refVal(axes(0)) = 0.0;
       refVal(axes(1)) = 0.0;
 //
-      casacore::Vector<casacore::Double> refPix(cSys.referencePixel());      
+      casacore::Vector<double> refPix(cSys.referencePixel());      
       refPix(axes(0)) = (shape(axes(0))-1) / 2;       // shape is odd (n = 2*lmax+1)
       refPix(axes(1)) = (shape(axes(1))-1) / 2;
   }
@@ -199,9 +199,9 @@ IPosition ImageTwoPtCorr<T>::setUpAxes (const casacore::IPosition& axes,
 // Find the Sky
 
    casacore::String error;
-   casacore::Int dC;
-   casacore::Vector<casacore::Int> pixelAxes, worldAxes;
-   casacore::Bool foundSky = casacore::CoordinateUtil::findSky(error, dC, pixelAxes, worldAxes, cSys);
+   int dC;
+   casacore::Vector<int> pixelAxes, worldAxes;
+   bool foundSky = casacore::CoordinateUtil::findSky(error, dC, pixelAxes, worldAxes, cSys);
 //
    if (axes.nelements()==0) {
       os << casacore::LogIO::NORMAL << "Selected Sky axes" << casacore::LogIO::POST;
@@ -226,7 +226,7 @@ IPosition ImageTwoPtCorr<T>::setUpAxes (const casacore::IPosition& axes,
 
    if (axes.nelements()==2) {
      if (foundSky) {
-       casacore::Bool bad = (axes2(0)==pixelAxes(0) && axes2(1)!=pixelAxes(1)) ||
+       bool bad = (axes2(0)==pixelAxes(0) && axes2(1)!=pixelAxes(1)) ||
                   (axes2(0)==pixelAxes(1) && axes2(1)!=pixelAxes(0));
        if (bad) {
           os << "You cannot specify just one of the DirectionCoordinate (sky) axes" << casacore::LogIO::EXCEPTION;

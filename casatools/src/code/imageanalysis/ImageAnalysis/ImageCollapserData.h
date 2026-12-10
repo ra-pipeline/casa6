@@ -86,13 +86,13 @@ public:
 
 	static std::shared_ptr<const std::set<AggregateType>> aggTypesSupportedDegenAxes();
 
-	static std::shared_ptr<const std::map<casacore::uInt, casacore::String>> funcNameMap();
+	static std::shared_ptr<const std::map<unsigned int, casacore::String>> funcNameMap();
 
-	static std::shared_ptr<const std::map<casacore::uInt, casacore::String>> minMatchMap();
+	static std::shared_ptr<const std::map<unsigned int, casacore::String>> minMatchMap();
 
 private:
 
-	static std::shared_ptr<std::map<casacore::uInt, casacore::String>> _funcNameMap, _minMatchMap;
+	static std::shared_ptr<std::map<unsigned int, casacore::String>> _funcNameMap, _minMatchMap;
 
 	static std::shared_ptr<std::set<AggregateType>> _degenAxesSupported;
 

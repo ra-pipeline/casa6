@@ -43,8 +43,8 @@ VLASourceFilter::VLASourceFilter()
 }
 
 VLASourceFilter::VLASourceFilter(const String& sourceName,
-				 const Int sourceQual,
-				 const Bool keepblanks) 
+				 const int sourceQual,
+				 const bool keepblanks) 
   :itsSource(sourceName),
    itsQual(sourceQual),
    itsKeepBlanks(keepblanks)
@@ -76,7 +76,7 @@ VLASourceFilter& VLASourceFilter::operator=(const VLASourceFilter& other) {
   return *this;
 }
 
-Bool VLASourceFilter::passThru(const VLALogicalRecord& record) const {
+bool VLASourceFilter::passThru(const VLALogicalRecord& record) const {
 //   cerr << "This record source name: |" << record.SDA().sourceName()
 //        << "| \trequired source name: |" << itsSource << "|";
   String sourceName = record.SDA().sourceName();
@@ -105,7 +105,7 @@ VLAFilter* VLASourceFilter::clone() const {
   return tmpPtr;
 }
 
-Bool VLASourceFilter::ok() const {
+bool VLASourceFilter::ok() const {
   // The LogIO class is only constructed if an error is detected for
   // performance reasons. Both function static and file static variables
   // where considered and rejected for this purpose.

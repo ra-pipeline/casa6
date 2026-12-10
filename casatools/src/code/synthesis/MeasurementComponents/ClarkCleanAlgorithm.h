@@ -53,17 +53,17 @@ class ClarkCleanAlgorithm : public Algorithm {
 
  private:
   // Local copies of the data and input parameters
-  casacore::PagedArray<casacore::Float> *model_sl_p;
-  casacore::Array<casacore::Float>      residual_sl;
-  casacore::Array<casacore::Float>      psf_sf;
-  casacore::Array<casacore::Float>      mask;
-  casacore::Float        gain;
-  casacore::Float        threshold;
-  casacore::Int          numberIterations;
-  casacore::Int          chan;
-  casacore::Int          nchan;
+  casacore::PagedArray<float> *model_sl_p;
+  casacore::Array<float>      residual_sl;
+  casacore::Array<float>      psf_sf;
+  casacore::Array<float>      mask;
+  float        gain;
+  float        threshold;
+  int          numberIterations;
+  int          chan;
+  int          nchan;
   casacore::String       myName;
-  casacore::Int cache_p;
+  int cache_p;
 
   // Do the Clark CLEAN on the assigned data
   void task();

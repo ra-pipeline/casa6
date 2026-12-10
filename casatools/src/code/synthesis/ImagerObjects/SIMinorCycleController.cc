@@ -61,11 +61,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   SIMinorCycleController::~SIMinorCycleController(){}
 
 
-  Int SIMinorCycleController::majorCycleRequired(Float currentPeakResidual)
+  int SIMinorCycleController::majorCycleRequired(float currentPeakResidual)
   {
     LogIO os( LogOrigin("SIMinorCycleController",__FUNCTION__,WHERE) );
     
-    Int stopCode=0;
+    int stopCode=0;
 
     // Reached iteration limit
     if (itsCycleIterDone >= itsCycleNiter ) {stopCode=1;}
@@ -109,18 +109,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  Float SIMinorCycleController::getLoopGain()
+  float SIMinorCycleController::getLoopGain()
   {
     return itsLoopGain;
   }
   
   
-  void SIMinorCycleController::setUpdatedModelFlag(Bool updatedmodel)
+  void SIMinorCycleController::setUpdatedModelFlag(bool updatedmodel)
   {
     itsUpdatedModelFlag = updatedmodel;
   }
 
-  void SIMinorCycleController::incrementMinorCycleCount(Int itersDonePerStep)
+  void SIMinorCycleController::incrementMinorCycleCount(int itersDonePerStep)
   {
     /*
     if( itersDonePerStep <= 0 )
@@ -136,7 +136,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsCycleIterDone += itersDonePerStep;
   }
 
-  Float SIMinorCycleController::getPeakResidual()
+  float SIMinorCycleController::getPeakResidual()
   {
     return itsPeakResidual;
   }
@@ -144,7 +144,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // This is the max residual across all channels/stokes (subimages).
   // This is returned in the end-minor-cycle record.
   /// TODO : Make arrays/lists for peakresidual per 'subimage'. Max over subims gets returned.
-  void SIMinorCycleController::setPeakResidual(Float peakResidual)
+  void SIMinorCycleController::setPeakResidual(float peakResidual)
   {
     itsPeakResidual = peakResidual;
     //    cout << "Setting peak res (SIMinorCycleController) : " << itsPeakResidual << endl;
@@ -154,7 +154,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  void SIMinorCycleController::setPeakResidualNoMask(Float peakResidual)
+  void SIMinorCycleController::setPeakResidualNoMask(float peakResidual)
   {
     itsPeakResidualNoMask = peakResidual;
     //    cout << "Setting peak res (SIMinorCycleController) : " << itsPeakResidual << endl;
@@ -164,34 +164,34 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  void SIMinorCycleController::setMadRMS(Float madRMS)
+  void SIMinorCycleController::setMadRMS(float madRMS)
   {
     itsMadRMS = madRMS;
   }
 
-  Float SIMinorCycleController::getNsigma()
+  float SIMinorCycleController::getNsigma()
   {
     return itsNsigma;
   }
 
-  void SIMinorCycleController::setNsigma(Float nSigma)
+  void SIMinorCycleController::setNsigma(float nSigma)
   {
     itsNsigma = nSigma;
   }
 
-  void SIMinorCycleController::setNsigmaThreshold(Float nsigmaThreshold)
+  void SIMinorCycleController::setNsigmaThreshold(float nsigmaThreshold)
   {
     
     LogIO os( LogOrigin("SIMinorCycleController",__FUNCTION__,WHERE) );
     itsNsigmaThreshold = nsigmaThreshold;
   }
 
-  void SIMinorCycleController::setPBMask(Float pbMaskLevel)
+  void SIMinorCycleController::setPBMask(float pbMaskLevel)
   {
     itsPBMaskLevel = pbMaskLevel;
   }
 
-  void SIMinorCycleController::setMaskSum(Float maskSum)
+  void SIMinorCycleController::setMaskSum(float maskSum)
   {
     itsMaskSum = maskSum;
   }
@@ -207,42 +207,42 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsIterDiff=-1;
   }
 
-  Float SIMinorCycleController::getIntegratedFlux()
+  float SIMinorCycleController::getIntegratedFlux()
   {
     return itsIntegratedFlux;
   }
 
-  void SIMinorCycleController::addIntegratedFlux(Float integratedFlux)
+  void SIMinorCycleController::addIntegratedFlux(float integratedFlux)
   {
     itsIntegratedFlux += integratedFlux;
   }
 
-  Float SIMinorCycleController::getMaxPsfSidelobe()
+  float SIMinorCycleController::getMaxPsfSidelobe()
   {
     return itsMaxPsfSidelobe;
   }
 
-  void SIMinorCycleController::setMaxPsfSidelobe(Float maxPsfSidelobe)
+  void SIMinorCycleController::setMaxPsfSidelobe(float maxPsfSidelobe)
   {
     itsMaxPsfSidelobe = maxPsfSidelobe;
   }
 
-  Int SIMinorCycleController::getIterDone()
+  int SIMinorCycleController::getIterDone()
   {
     return itsIterDone;
   }
 
-  Int SIMinorCycleController::getCycleNiter()
+  int SIMinorCycleController::getCycleNiter()
   {
     return itsCycleNiter;
   }
 
-  Float SIMinorCycleController::getCycleThreshold()
+  float SIMinorCycleController::getCycleThreshold()
   {
     return itsCycleThreshold;
   }
  
-  Bool SIMinorCycleController::isThresholdReached()
+  bool SIMinorCycleController::isThresholdReached()
   {
     return itsIsThresholdReached;
   }
@@ -265,7 +265,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return returnRecord;
   }
 
-  Float SIMinorCycleController::getPBMask() {
+  float SIMinorCycleController::getPBMask() {
     return itsPBMaskLevel;
   }
 
@@ -339,9 +339,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsCycleIterDone = 0;
   }
 
-  void SIMinorCycleController::addSummaryMinor(uInt deconvolverid, uInt chan, uInt pol,
-                                               Int cycleStartIter, Int startIterDone, Float startmodelflux, Float startpeakresidual, Float startpeakresidualnomask,
-                                               Float modelflux, Float peakresidual, Float peakresidualnomask, Float masksum, Int mpiRank, Int stopCode, bool fullsummary)
+  void SIMinorCycleController::addSummaryMinor(unsigned int deconvolverid, unsigned int chan, unsigned int pol,
+                                               int cycleStartIter, int startIterDone, float startmodelflux, float startpeakresidual, float startpeakresidualnomask,
+                                               float modelflux, float peakresidual, float peakresidualnomask, float masksum, int mpiRank, int stopCode, bool fullsummary)
   {
     LogIO os( LogOrigin("SIMinorCycleController", __FUNCTION__ ,WHERE) );
     IPosition shp = itsSummaryMinor.shape();
@@ -353,9 +353,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      // make it non-cummulative for all cases
      itsSummaryMinor( IPosition(2, 0, shp[1] ) ) = itsIterDone - startIterDone;
      // peak residual
-     itsSummaryMinor( IPosition(2, 1, shp[1] ) ) = (Double) peakresidual;
+     itsSummaryMinor( IPosition(2, 1, shp[1] ) ) = (double) peakresidual;
      // model flux
-     itsSummaryMinor( IPosition(2, 2, shp[1] ) ) = (Double) modelflux;
+     itsSummaryMinor( IPosition(2, 2, shp[1] ) ) = (double) modelflux;
      // cycle threshold
      itsSummaryMinor( IPosition(2, 3, shp[1] ) ) = itsCycleThreshold;
      // mapper id (or multifield id temporary CAS-13683 workaround)
@@ -370,15 +370,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
          // starting iterations done
          itsSummaryMinor( IPosition(2, 8, shp[1] ) ) = startIterDone;
          // starting peak residual
-         itsSummaryMinor( IPosition(2, 9, shp[1] ) ) = (Double) startpeakresidual;
+         itsSummaryMinor( IPosition(2, 9, shp[1] ) ) = (double) startpeakresidual;
          // starting model flux
-         itsSummaryMinor( IPosition(2, 10, shp[1] ) ) = (Double) startmodelflux;
+         itsSummaryMinor( IPosition(2, 10, shp[1] ) ) = (double) startmodelflux;
          // starting peak residual, not limited to the user's mask
-         itsSummaryMinor( IPosition(2, 11, shp[1] ) ) = (Double) startpeakresidualnomask;
+         itsSummaryMinor( IPosition(2, 11, shp[1] ) ) = (double) startpeakresidualnomask;
          // peak residual, not limited to the user's mask
-         itsSummaryMinor( IPosition(2, 12, shp[1] ) ) = (Double) peakresidualnomask;
+         itsSummaryMinor( IPosition(2, 12, shp[1] ) ) = (double) peakresidualnomask;
          // number of pixels in the mask
-         itsSummaryMinor( IPosition(2, 13, shp[1] ) ) = (Double) masksum;
+         itsSummaryMinor( IPosition(2, 13, shp[1] ) ) = (double) masksum;
          // mpi server
          itsSummaryMinor( IPosition(2, 14, shp[1] ) ) = mpiRank;
          // outlier field id, to be provided in grpcInteractiveCleanManager::mergeMinorCycleSummary

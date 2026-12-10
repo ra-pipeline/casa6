@@ -32,7 +32,7 @@
 using namespace casacore;
 namespace casa {
 
-Bool GaussianDeconvolver::deconvolve(
+bool GaussianDeconvolver::deconvolve(
 	Angular2DGaussian& deconvolvedSize,
 	const Angular2DGaussian& convolvedSize,
 	const GaussianBeam& beam
@@ -43,29 +43,29 @@ Bool GaussianDeconvolver::deconvolve(
 	Unit minorAxisModelUnit = deconvolvedSize.getMinor().getFullUnit();
 
 	// Get values in radians
-	Double majorSource = convolvedSize.getMajor().getValue(radians);
-	Double minorSource = convolvedSize.getMinor().getValue(radians);
-	Double thetaSource = convolvedSize.getPA(true).getValue(radians);
-	Double majorBeam = beam.getMajor().getValue(radians);
-	Double minorBeam = beam.getMinor().getValue(radians);
-	Double thetaBeam = beam.getPA(true).getValue(radians);
+	double majorSource = convolvedSize.getMajor().getValue(radians);
+	double minorSource = convolvedSize.getMinor().getValue(radians);
+	double thetaSource = convolvedSize.getPA(true).getValue(radians);
+	double majorBeam = beam.getMajor().getValue(radians);
+	double minorBeam = beam.getMinor().getValue(radians);
+	double thetaBeam = beam.getPA(true).getValue(radians);
 	// Do the sums
 
-	Double alpha  = square(majorSource*cos(thetaSource)) +
+	double alpha  = square(majorSource*cos(thetaSource)) +
 		square(minorSource*sin(thetaSource)) -
 		square(majorBeam*cos(thetaBeam)) -
 		square(minorBeam*sin(thetaBeam));
-	Double beta   = square(majorSource*sin(thetaSource)) +
+	double beta   = square(majorSource*sin(thetaSource)) +
 		square(minorSource*cos(thetaSource)) -
 		square(majorBeam*sin(thetaBeam)) -
 		square(minorBeam*cos(thetaBeam));
-	Double gamma  = 2 * ( (square(minorSource)-square(majorSource))*sin(thetaSource)*cos(thetaSource) -
+	double gamma  = 2 * ( (square(minorSource)-square(majorSource))*sin(thetaSource)*cos(thetaSource) -
 		(square(minorBeam)-square(majorBeam))*sin(thetaBeam)*cos(thetaBeam) );
 	// Set result in radians
 
-	Double s = alpha + beta;
-	Double t = sqrt(square(alpha-beta) + square(gamma));
-	Double limit = min(majorSource,minorSource);
+	double s = alpha + beta;
+	double t = sqrt(square(alpha-beta) + square(gamma));
+	double limit = min(majorSource,minorSource);
 	limit = min(limit,majorBeam);
 	limit = min(limit,minorBeam);
 	limit = 0.1*limit*limit;

@@ -65,10 +65,10 @@ public:
   // Non virtual. Wrapper function implemented only in the base class. 
   void deconvolve( SIMinorCycleController& loopController,  
 		   std::shared_ptr<SIImageStore> &imagestore,
-		   casacore::Int deconvolverid, 
-                   casacore::Bool isautomasking=false, 
+		   int deconvolverid, 
+                   bool isautomasking=false, 
                    //casacore::Bool fastnoise=true);
-                   casacore::Bool fastnoise=true,
+                   bool fastnoise=true,
                    casacore::Record robuststats=casacore::Record(),
                    bool fullsummary=false);
 
@@ -81,27 +81,27 @@ public:
 
   virtual casacore::String getAlgorithmName(){return itsAlgorithmName;};
 
-  virtual casacore::uInt getNTaylorTerms(){return 1;};
+  virtual unsigned int getNTaylorTerms(){return 1;};
   ///returns the estimate of memory used in kilobytes (kB);
-  virtual casacore::Long estimateRAM(const std::vector<int>& imsize);
+  virtual long estimateRAM(const std::vector<int>& imsize);
 protected:
 
   // Pure virtual functions to be implemented by various algorithm deconvolvers.
-  virtual void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, 
-			    casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int& iterdone )=0;
+  virtual void takeOneStep( float loopgain, int cycleNiter, float cycleThreshold, 
+			    float &peakresidual, float &modelflux, int& iterdone )=0;
   //  virtual void initializeDeconvolver( casacore::Float &peakresidual, casacore::Float &modelflux )=0;
   virtual void initializeDeconvolver()=0;
   virtual void finalizeDeconvolver()=0;
 
   // Base Class implements the option of single-plane images for the minor cycle.
-  virtual void queryDesiredShape(casacore::Int &nchanchunks, casacore::Int& npolchunks, casacore::IPosition imshape);
+  virtual void queryDesiredShape(int &nchanchunks, int& npolchunks, casacore::IPosition imshape);
 
 
   // Non virtual. Implemented only in the base class.
-  casacore::Int checkStop( SIMinorCycleController &loopcontrols, casacore::Float currentresidual );
-  casacore::Bool findMaxAbs(const casacore::Array<casacore::Float>& lattice,casacore::Float& maxAbs,casacore::IPosition& posMaxAbs);
-  casacore::Bool findMaxAbsMask(const casacore::Array<casacore::Float>& lattice,const casacore::Array<casacore::Float>& mask,
-		      casacore::Float& maxAbs,casacore::IPosition& posMaxAbs);
+  int checkStop( SIMinorCycleController &loopcontrols, float currentresidual );
+  bool findMaxAbs(const casacore::Array<float>& lattice,float& maxAbs,casacore::IPosition& posMaxAbs);
+  bool findMaxAbsMask(const casacore::Array<float>& lattice,const casacore::Array<float>& mask,
+		      float& maxAbs,casacore::IPosition& posMaxAbs);
 
   // Algorithm name
   casacore::String itsAlgorithmName;
@@ -112,8 +112,8 @@ protected:
   //   casacore::SubImage<casacore::Float> itsResidual, itsPsf, itsModel, itsImage;
   
   casacore::IPosition itsMaxPos;
-  casacore::Float itsPeakResidual;
-  casacore::Float itsModelFlux;
+  float itsPeakResidual;
+  float itsModelFlux;
 
   SDMaskHandler itsMaskHandler;
   //casacore::Array<casacore::Float> itsMatMask;

@@ -46,7 +46,7 @@ public:
             const casacore::String& fnname = "",
             const casacore::String& clname = "", 
             casacore::LogMessage::Priority msglevel=casacore::LogMessage::DEBUG1,
-            casacore::Bool onconsole = false);
+            bool onconsole = false);
    void FnEnter(casacore::String fnname, casacore::String clname);
    void FnExit(casacore::String fnname, casacore::String clname);
    void FnPass(casacore::String fnname, casacore::String clname);

@@ -54,27 +54,27 @@ public:
 
     virtual ~VbCacheItemBase () {}
 
-    virtual void appendRows (casacore::rownr_t nRowsToAdd, casacore::Bool truncate = false) = 0;
-    virtual void clear (casacore::Bool clearStatusOnly = false) = 0;
+    virtual void appendRows (casacore::rownr_t nRowsToAdd, bool truncate = false) = 0;
+    virtual void clear (bool clearStatusOnly = false) = 0;
     virtual void clearDirty () = 0;
-    virtual void copyRowElement (casacore::Int sourceRow, casacore::Int destinationRow) = 0;
+    virtual void copyRowElement (int sourceRow, int destinationRow) = 0;
     virtual void fill () const = 0;
     VisBufferComponent2
     getComponent () const
     {
         return vbComponent_p;
     }
-    virtual casacore::Bool isArray () const = 0;
-    virtual casacore::Bool isDirty () const = 0;
-    virtual casacore::Bool isPresent () const = 0;
-    virtual casacore::Bool isShapeOk () const = 0;
-    virtual void resize (casacore::Bool /*copyValues*/) {}
+    virtual bool isArray () const = 0;
+    virtual bool isDirty () const = 0;
+    virtual bool isPresent () const = 0;
+    virtual bool isShapeOk () const = 0;
+    virtual void resize (bool /*copyValues*/) {}
     virtual void setDirty () = 0;
     virtual casacore::String shapeErrorMessage () const = 0;
 
 protected:
 
-    virtual void copy (const VbCacheItemBase * other, casacore::Bool fetchIfNeeded) = 0;
+    virtual void copy (const VbCacheItemBase * other, bool fetchIfNeeded) = 0;
 
     VisBufferImpl2 * getVb () const
     {
@@ -82,20 +82,20 @@ protected:
     }
 
     virtual void initialize (VisBufferCache * cache, VisBufferImpl2 * vb, VisBufferComponent2 component,
-                             casacore::Bool isKey = true);
+                             bool isKey = true);
 
-    casacore::Bool isKey () const { return isKey_p;}
+    bool isKey () const { return isKey_p;}
     bool isMutable () const { return isMutable_p; }
 
-    virtual void setAsPresent (casacore::Bool isPresent = true) const = 0;
-    void setIsKey (casacore::Bool isKey)
+    virtual void setAsPresent (bool isPresent = true) const = 0;
+    void setIsKey (bool isKey)
     {
         isKey_p = isKey;
     }
 
 private:
 
-    casacore::Bool isKey_p;
+    bool isKey_p;
     const bool isMutable_p;
     VisBufferComponent2 vbComponent_p;
     VisBufferImpl2 * vb_p; // [use]
@@ -104,7 +104,7 @@ private:
 
 typedef std::vector<VbCacheItemBase *> CacheRegistry;
 
-template <typename T, casacore::Bool IsComputed = false>
+template <typename T, bool IsComputed = false>
 class VbCacheItem : public VbCacheItemBase {
 
     friend class VisBufferImpl2;
@@ -120,13 +120,13 @@ public:
 
     virtual ~VbCacheItem () {}
 
-    virtual void appendRows (casacore::rownr_t, casacore::Bool)
+    virtual void appendRows (casacore::rownr_t, bool)
     {
         // Noop for scalars
     }
 
     virtual void
-    clear (casacore::Bool clearStatusOnly)
+    clear (bool clearStatusOnly)
     {
         if (! clearStatusOnly) {
             clearValue (item_p);
@@ -141,7 +141,7 @@ public:
         isDirty_p = false;
     }
 
-    virtual void copyRowElement (casacore::Int /*sourceRow*/, casacore::Int /*destinationRow*/) {} // noop
+    virtual void copyRowElement (int /*sourceRow*/, int /*destinationRow*/) {} // noop
 
 
     virtual void
@@ -174,7 +174,7 @@ public:
     }
 
     T &
-    getRef (casacore::Bool fillIfAbsent = true)
+    getRef (bool fillIfAbsent = true)
     {
         if (! isPresent() && fillIfAbsent){
             fill ();
@@ -194,30 +194,30 @@ public:
     void
     initialize (VisBufferCache * cache, VisBufferImpl2 * vb, Filler filler,
                 VisBufferComponent2 component = VisBufferComponent2::Unknown,
-                casacore::Bool isKey = true)
+                bool isKey = true)
     {
         VbCacheItemBase::initialize (cache, vb, component, isKey);
         filler_p = filler;
     }
 
-    casacore::Bool isArray () const
+    bool isArray () const
     {
         return false;
     }
 
-    casacore::Bool
+    bool
     isDirty () const
     {
         return isDirty_p;
     }
 
-    casacore::Bool
+    bool
     isPresent () const
     {
         return isPresent_p;
     }
 
-    virtual casacore::Bool
+    virtual bool
     isShapeOk () const
     {
         return true;
@@ -306,7 +306,7 @@ protected:
         value.resize();
     }
 
-    static void clearValue (casacore::Int & value){
+    static void clearValue (int & value){
         value = 0;
     }
 
@@ -344,7 +344,7 @@ protected:
 //    }
 
     virtual void
-    copy (const VbCacheItemBase * otherRaw, casacore::Bool fetchIfNeeded)
+    copy (const VbCacheItemBase * otherRaw, bool fetchIfNeeded)
     {
         const VbCacheItem<T, IsComputed> * other =
             dynamic_cast <const VbCacheItem<T, IsComputed> *> (otherRaw);
@@ -377,7 +377,7 @@ protected:
     }
 
     void
-    setAsPresent (casacore::Bool isPresent = true) const
+    setAsPresent (bool isPresent = true) const
     {
         isPresent_p = isPresent;
     }
@@ -385,12 +385,12 @@ protected:
 private:
 
     Filler       filler_p;
-    mutable casacore::Bool isDirty_p;
-    mutable casacore::Bool isPresent_p;
+    mutable bool isDirty_p;
+    mutable bool isPresent_p;
     mutable T    item_p;
 };
 
-template <typename T, casacore::Bool IsComputed = false>
+template <typename T, bool IsComputed = false>
 class VbCacheItemArray : public VbCacheItem<T, IsComputed> {
 public:
 
@@ -401,13 +401,13 @@ public:
     : VbCacheItem<T, IsComputed> (isMutable), capacity_p (0), shapePattern_p (NoCheck) {}
     virtual ~VbCacheItemArray () {}
 
-    virtual void appendRows (casacore::rownr_t nRows, casacore::Bool truncate)
+    virtual void appendRows (casacore::rownr_t nRows, bool truncate)
     {
 
         // Only used when time averaging
 
         casacore::IPosition shape = this->getItem().shape();
-        casacore::Int nDims = shape.size();
+        int nDims = shape.size();
 
         if (nDims == 0 || shapePattern_p == NoCheck){
             // This item is empty or unfillable so leave it alone.
@@ -440,8 +440,8 @@ public:
             // to be copied in the event that the array needs to be resized
             // (i.e., reallocated).
 
-            casacore::Bool shapeOk = true; // will ignore last dimension
-            for (casacore::uInt i = 0; i < currentShape.nelements() - 1; i++){
+            bool shapeOk = true; // will ignore last dimension
+            for (unsigned int i = 0; i < currentShape.nelements() - 1; i++){
                 shapeOk = shapeOk && desiredShape [i] == currentShape [i];
             }
 
@@ -464,7 +464,7 @@ public:
         }
     }
 
-    virtual void copyRowElement (casacore::Int sourceRow, casacore::Int destinationRow)
+    virtual void copyRowElement (int sourceRow, int destinationRow)
     {
         copyRowElementAux (this->getItem(), sourceRow, destinationRow);
     }
@@ -481,33 +481,33 @@ public:
                 Filler filler,
                 VisBufferComponent2 component,
                 ShapePattern shapePattern,
-                casacore::Bool isKey)
+                bool isKey)
     {
         VbCacheItem<T, IsComputed>::initialize (cache, vb, filler, component, isKey);
         shapePattern_p = shapePattern;
     }
 
 
-    virtual casacore::Bool
+    virtual bool
     isShapeOk () const
     {
         // Check to see if the shape of this data item is consistent
         // with the expected shape.
 
-        casacore::Bool result = shapePattern_p == NoCheck ||
+        bool result = shapePattern_p == NoCheck ||
                       this->getItem().shape() == this->getVb()->getValidShape (shapePattern_p);
 
         return result;
     }
 
 
-    casacore::Bool isArray () const
+    bool isArray () const
     {
         return true;
     }
 
     void
-    resize (casacore::Bool copyValues)
+    resize (bool copyValues)
     {
         if (shapePattern_p != NoCheck){
 
@@ -535,7 +535,7 @@ public:
         // Now check for a conformant shape.
 
         casacore::IPosition itemShape = newItem.shape();
-        casacore::Bool parameterShapeOk = shapePattern_p == NoCheck ||
+        bool parameterShapeOk = shapePattern_p == NoCheck ||
                                 itemShape == this->getVb()->getValidShape (shapePattern_p);
         ThrowIf (! parameterShapeOk,
                  "Invalid parameter shape:: " + shapeErrorMessage (& itemShape));
@@ -588,43 +588,43 @@ protected:
     }
 
     static void
-    copyRowElementAux (casacore::Cube<typename T::value_type> & cube, casacore::Int sourceRow, casacore::Int destinationRow)
+    copyRowElementAux (casacore::Cube<typename T::value_type> & cube, int sourceRow, int destinationRow)
     {
         casacore::IPosition shape = cube.shape();
-        casacore::Int nI = shape(1);
-        casacore::Int nJ = shape(0);
+        int nI = shape(1);
+        int nJ = shape(0);
 
-        for (casacore::Int i = 0; i < nI; i++){
-            for (casacore::Int j = 0; j < nJ; j++){
+        for (int i = 0; i < nI; i++){
+            for (int j = 0; j < nJ; j++){
                 cube (j, i, destinationRow) = cube (j, i, sourceRow);
             }
         }
     }
 
     static void
-    copyRowElementAux (casacore::Matrix<typename T::value_type> & matrix, casacore::Int sourceRow, casacore::Int destinationRow)
+    copyRowElementAux (casacore::Matrix<typename T::value_type> & matrix, int sourceRow, int destinationRow)
     {
         casacore::IPosition shape = matrix.shape();
-        casacore::Int nJ = shape(0);
+        int nJ = shape(0);
 
-        for (casacore::Int j = 0; j < nJ; j++){
+        for (int j = 0; j < nJ; j++){
             matrix (j, destinationRow) = matrix (j, sourceRow);
         }
     }
 
     static void
-    copyRowElementAux (casacore::Array<typename T::value_type> & array, casacore::Int sourceRow, casacore::Int destinationRow)
+    copyRowElementAux (casacore::Array<typename T::value_type> & array, int sourceRow, int destinationRow)
     {
         casacore::IPosition shape = array.shape();
         AssertCc (shape.nelements() == 4);
 
-        casacore::Int nH = shape(2);
-        casacore::Int nI = shape(1);
-        casacore::Int nJ = shape(0);
+        int nH = shape(2);
+        int nI = shape(1);
+        int nJ = shape(0);
 
-        for (casacore::Int h = 0; h < nH; h++){
-            for (casacore::Int i = 0; i < nI; i++){
-                for (casacore::Int j = 0; j < nJ; j++){
+        for (int h = 0; h < nH; h++){
+            for (int i = 0; i < nI; i++){
+                for (int j = 0; j < nJ; j++){
                     array (casacore::IPosition (4, j, i, h, destinationRow)) =
                         array (casacore::IPosition (4, j, i, h, sourceRow));
                 }
@@ -633,18 +633,18 @@ protected:
     }
 
     static void
-    copyRowElementAux (casacore::Vector<typename T::value_type> & vector, casacore::Int sourceRow, casacore::Int destinationRow)
+    copyRowElementAux (casacore::Vector<typename T::value_type> & vector, int sourceRow, int destinationRow)
     {
         vector (destinationRow) = vector (sourceRow);
     }
 
 private:
 
-    casacore::Int capacity_p;
+    int capacity_p;
     ShapePattern shapePattern_p;
 };
 
-template <typename T, casacore::Bool IsComputed = false>
+template <typename T, bool IsComputed = false>
 class VbCacheItemVectorInt : public VbCacheItem<T, IsComputed> {
 public:
 
@@ -655,9 +655,9 @@ public:
     : VbCacheItem<T, IsComputed> (isMutable), shapePattern_p (NoCheck) {}
     virtual ~VbCacheItemVectorInt () {}
 
-    virtual void appendRows (casacore::Int nRows, casacore::Bool truncate) {(void)nRows;(void)truncate;} // no-op
+    virtual void appendRows (int nRows, bool truncate) {(void)nRows;(void)truncate;} // no-op
 
-    virtual void copyRowElement (casacore::Int sourceRow, casacore::Int destinationRow) {(void)sourceRow;(void)destinationRow;} //no-op
+    virtual void copyRowElement (int sourceRow, int destinationRow) {(void)sourceRow;(void)destinationRow;} //no-op
 
     void
     initialize (VisBufferCache * cache,
@@ -665,33 +665,33 @@ public:
                 Filler filler,
                 VisBufferComponent2 component,
                 ShapePattern shapePattern,
-                casacore::Bool isKey) //DONE
+                bool isKey) //DONE
     {
         VbCacheItem<T, IsComputed>::initialize (cache, vb, filler, component, isKey);
         shapePattern_p = shapePattern;
     }
 
 
-    virtual casacore::Bool
+    virtual bool
     isShapeOk () const //DONE
     {
         // Check to see if the shape of this data item is consistent
         // with the expected shape.
 
-        casacore::Bool result = shapePattern_p == NoCheck;
+        bool result = shapePattern_p == NoCheck;
         result = result || this->getItem().size() ==
             this->getVb()->getValidVectorShapes(shapePattern_p).size();
         return result;
     }
 
 
-    casacore::Bool isArray () const
+    bool isArray () const
     {
         return false;
     }
 
     void
-    resize (casacore::Bool copyValues) //DONE
+    resize (bool copyValues) //DONE
     {
         if (shapePattern_p != NoCheck){
 
@@ -739,7 +739,7 @@ protected:
 
 
     virtual casacore::String
-    sizeErrorMessage (casacore::Int badSize) const
+    sizeErrorMessage (int badSize) const
     {
         std::ostringstream os;
 
@@ -764,7 +764,7 @@ private:
     ShapePattern shapePattern_p;
 };
 
-template <typename T, casacore::Bool IsComputed = false>
+template <typename T, bool IsComputed = false>
 class VbCacheItemVectorArray : public VbCacheItem<T, IsComputed> {
 public:
 
@@ -775,7 +775,7 @@ public:
     : VbCacheItem<T, IsComputed> (isMutable), shapePattern_p (NoCheck) {}
     virtual ~VbCacheItemVectorArray () {}
 
-    virtual void appendRows (casacore::Int nRows, casacore::Bool truncate)
+    virtual void appendRows (int nRows, bool truncate)
     {
         casacore::IPosition shape = this->getItem().shape();
         (void)truncate;
@@ -790,7 +790,7 @@ public:
         }
     }
 
-    virtual void copyRowElement (casacore::Int sourceRow, casacore::Int destinationRow)
+    virtual void copyRowElement (int sourceRow, int destinationRow)
     {
         copyRowElementAux (this->getItem(), sourceRow, destinationRow);
     }
@@ -801,20 +801,20 @@ public:
                 Filler filler,
                 VisBufferComponent2 component,
                 ShapePattern shapePattern,
-                casacore::Bool isKey)
+                bool isKey)
     {
         VbCacheItem<T, IsComputed>::initialize (cache, vb, filler, component, isKey);
         shapePattern_p = shapePattern;
     }
 
 
-    virtual casacore::Bool
+    virtual bool
     isShapeOk () const
     {
         // Check to see if the shape of this data item is consistent
         // with the expected shape.
 
-        casacore::Bool result = shapePattern_p == NoCheck;
+        bool result = shapePattern_p == NoCheck;
         result = result || this->getItem().size() ==
             this->getVb()->getValidVectorShapes(shapePattern_p).size();
         if (result)
@@ -827,13 +827,13 @@ public:
     }
 
 
-    casacore::Bool isArray () const
+    bool isArray () const
     {
         return true;
     }
 
     void
-    resize (casacore::Bool copyValues)
+    resize (bool copyValues)
     {
         if (shapePattern_p != NoCheck){
 
@@ -852,7 +852,7 @@ public:
     }
 
     void
-    resizeRows (casacore::Int newNRows)
+    resizeRows (int newNRows)
     {
         if (shapePattern_p != NoCheck){
             // This will count the rows of each array and as soon as the number of rows exceeds
@@ -926,7 +926,7 @@ public:
 protected:
 
     virtual casacore::String
-    shapeErrorMessage (casacore::Int i, const casacore::IPosition * badShape = 0) const
+    shapeErrorMessage (int i, const casacore::IPosition * badShape = 0) const
     {
 
         ThrowIf (shapePattern_p == NoCheck,
@@ -951,7 +951,7 @@ protected:
     }
 
     virtual casacore::String
-    sizeErrorMessage (casacore::Int badSize) const
+    sizeErrorMessage (int badSize) const
     {
         std::ostringstream os;
 
@@ -966,7 +966,7 @@ protected:
     }
 
     static void
-    copyRowElementAux (casacore::Vector<casacore::Cube<typename T::value_type::value_type>> & cubeVector, casacore::Int sourceRow, casacore::Int destinationRow)
+    copyRowElementAux (casacore::Vector<casacore::Cube<typename T::value_type::value_type>> & cubeVector, int sourceRow, int destinationRow)
     {
         int nCumRows=0, sourceCube =-1, destinationCube = -1;
         int sourceCubeRow = 0, destinationCubeRow = 0;
@@ -990,18 +990,18 @@ protected:
                  "Copying rows between incompatible cubes is not allowed");
 
         casacore::IPosition shape = cubeVector[sourceCube].shape();
-        casacore::Int nI = shape(1);
-        casacore::Int nJ = shape(0);
+        int nI = shape(1);
+        int nJ = shape(0);
 
-        for (casacore::Int i = 0; i < nI; i++){
-            for (casacore::Int j = 0; j < nJ; j++){
+        for (int i = 0; i < nI; i++){
+            for (int j = 0; j < nJ; j++){
                 cubeVector[destinationCube] (j, i, destinationCubeRow) = cubeVector[sourceCube] (j, i, sourceCubeRow);
             }
         }
     }
 
     static void
-    copyRowElementAux (casacore::Vector<casacore::Matrix<typename T::value_type::value_type>> & matrixVector, casacore::Int sourceRow, casacore::Int destinationRow)
+    copyRowElementAux (casacore::Vector<casacore::Matrix<typename T::value_type::value_type>> & matrixVector, int sourceRow, int destinationRow)
     {
         int nCumRows=0, sourceMatrix =-1, destinationMatrix = -1;
         casacore::rownr_t sourceMatrixRow = 0, destinationMatrixRow = 0;
@@ -1025,15 +1025,15 @@ protected:
                  "Copying rows between incompatible matrices is not allowed");
 
         casacore::IPosition shape = matrixVector[sourceMatrix].shape();
-        casacore::Int nJ = shape(0);
+        int nJ = shape(0);
 
-        for (casacore::Int j = 0; j < nJ; j++){
+        for (int j = 0; j < nJ; j++){
             matrixVector[destinationMatrix] (j, destinationMatrixRow) = matrixVector[sourceMatrix] (j, sourceMatrixRow);
         }
     }
    
     static void
-    copyRowElementAux (casacore::Vector<casacore::Vector<typename T::value_type::value_type>> & vectorVector, casacore::Int sourceRow, casacore::Int destinationRow)
+    copyRowElementAux (casacore::Vector<casacore::Vector<typename T::value_type::value_type>> & vectorVector, int sourceRow, int destinationRow)
     {
         int nCumRows=0, sourceVector =-1, destinationVector = -1;
         int sourceVectorRow, destinationVectorRow;
@@ -1077,83 +1077,83 @@ public:
     VisBufferCache (VisBufferImpl2 * vb);
 
     void appendComplete ();
-    casacore::Int appendRow ();
+    int appendRow ();
     void initialize (VisBufferImpl2 * vb);
     void registerItem (VbCacheItemBase * item);
 
     // The values that are potentially cached.
 
-    VbCacheItemArray <casacore::Vector<casacore::Int> > antenna1_p;
-    VbCacheItemArray <casacore::Vector<casacore::Int> > antenna2_p;
-    VbCacheItemArray <casacore::Vector<casacore::Int> > arrayId_p;
+    VbCacheItemArray <casacore::Vector<int> > antenna1_p;
+    VbCacheItemArray <casacore::Vector<int> > antenna2_p;
+    VbCacheItemArray <casacore::Vector<int> > arrayId_p;
     VbCacheItemArray <casacore::Vector<casacore::SquareMatrix<casacore::Complex, 2> >, true> cjones_p;
     VbCacheItemArray <casacore::Cube<casacore::Complex> > correctedVisCube_p;
     VbCacheItemVectorArray <casacore::Vector<casacore::Cube<casacore::Complex>>> correctedVisCubes_p;
 //    VbCacheItemArray <casacore::Matrix<CStokesVector> > correctedVisibility_p;
-    VbCacheItemArray <casacore::Vector<casacore::Int> > corrType_p;
-    VbCacheItem <casacore::Int> dataDescriptionId_p;
-    VbCacheItemArray <casacore::Vector<casacore::Int> > dataDescriptionIds_p;
+    VbCacheItemArray <casacore::Vector<int> > corrType_p;
+    VbCacheItem <int> dataDescriptionId_p;
+    VbCacheItemArray <casacore::Vector<int> > dataDescriptionIds_p;
     VbCacheItemArray <casacore::Vector<casacore::MDirection> > direction1_p; //where the first antenna/feed is pointed to
     VbCacheItemArray <casacore::Vector<casacore::MDirection> > direction2_p; //where the second antenna/feed is pointed to
-    VbCacheItemArray <casacore::Vector<casacore::Double> > exposure_p;
-    VbCacheItemArray <casacore::Vector<casacore::Int> > feed1_p;
-    VbCacheItemArray <casacore::Vector<casacore::Float> > feed1Pa_p;
-    VbCacheItemArray <casacore::Vector<casacore::Int> > feed2_p;
-    VbCacheItemArray <casacore::Vector<casacore::Float> > feed2Pa_p;
-    VbCacheItemArray <casacore::Vector<casacore::Int> > fieldId_p;
+    VbCacheItemArray <casacore::Vector<double> > exposure_p;
+    VbCacheItemArray <casacore::Vector<int> > feed1_p;
+    VbCacheItemArray <casacore::Vector<float> > feed1Pa_p;
+    VbCacheItemArray <casacore::Vector<int> > feed2_p;
+    VbCacheItemArray <casacore::Vector<float> > feed2Pa_p;
+    VbCacheItemArray <casacore::Vector<int> > fieldId_p;
 //    VbCacheItemArray <casacore::Matrix<casacore::Bool> > flag_p;
-    VbCacheItemArray <casacore::Array<casacore::Bool> > flagCategory_p;
-    VbCacheItemArray <casacore::Vector<casacore::Array<casacore::Bool>>> flagCategories_p;
-    VbCacheItemArray <casacore::Cube<casacore::Bool> > flagCube_p;
-    VbCacheItemVectorArray <casacore::Vector<casacore::Cube<casacore::Bool>>> flagCubes_p;
-    VbCacheItemArray <casacore::Vector<casacore::Bool> > flagRow_p;
-    VbCacheItemArray <casacore::Cube<casacore::Float> > floatDataCube_p;
-    VbCacheItemVectorArray <casacore::Vector<casacore::Cube<casacore::Float>>> floatDataCubes_p;
-    VbCacheItemArray <casacore::Matrix<casacore::Float> > imagingWeight_p;
+    VbCacheItemArray <casacore::Array<bool> > flagCategory_p;
+    VbCacheItemArray <casacore::Vector<casacore::Array<bool>>> flagCategories_p;
+    VbCacheItemArray <casacore::Cube<bool> > flagCube_p;
+    VbCacheItemVectorArray <casacore::Vector<casacore::Cube<bool>>> flagCubes_p;
+    VbCacheItemArray <casacore::Vector<bool> > flagRow_p;
+    VbCacheItemArray <casacore::Cube<float> > floatDataCube_p;
+    VbCacheItemVectorArray <casacore::Vector<casacore::Cube<float>>> floatDataCubes_p;
+    VbCacheItemArray <casacore::Matrix<float> > imagingWeight_p;
     VbCacheItemArray <casacore::Cube<casacore::Complex> > modelVisCube_p;
     VbCacheItemVectorArray <casacore::Vector<casacore::Cube<casacore::Complex>>> modelVisCubes_p;
 //    VbCacheItemArray <casacore::Matrix<CStokesVector> > modelVisibility_p;
-    VbCacheItem <casacore::Int> nAntennas_p;
-    VbCacheItem <casacore::Int> nChannels_p;
-    VbCacheItem <casacore::Int> nCorrelations_p;
-    VbCacheItem <casacore::Int> nRows_p;
-    VbCacheItem <casacore::Int> nShapes_p;
+    VbCacheItem <int> nAntennas_p;
+    VbCacheItem <int> nChannels_p;
+    VbCacheItem <int> nCorrelations_p;
+    VbCacheItem <int> nRows_p;
+    VbCacheItem <int> nShapes_p;
     VbCacheItemVectorInt <casacore::Vector<casacore::rownr_t>> nRowsPerShape_p;
-    VbCacheItemVectorInt <casacore::Vector<casacore::Int>> nChannelsPerShape_p;
-    VbCacheItemVectorInt <casacore::Vector<casacore::Int>> nCorrelationsPerShape_p;
-    VbCacheItemArray <casacore::Vector<casacore::Int> > observationId_p;
+    VbCacheItemVectorInt <casacore::Vector<int>> nChannelsPerShape_p;
+    VbCacheItemVectorInt <casacore::Vector<int>> nCorrelationsPerShape_p;
+    VbCacheItemArray <casacore::Vector<int> > observationId_p;
     VbCacheItem <casacore::MDirection> phaseCenter_p;
-    VbCacheItem <casacore::Int> polFrame_p;
-    VbCacheItem <casacore::Int> polarizationId_p;
-    VbCacheItemArray <casacore::Vector<casacore::Int> > processorId_p;
+    VbCacheItem <int> polFrame_p;
+    VbCacheItem <int> polarizationId_p;
+    VbCacheItemArray <casacore::Vector<int> > processorId_p;
     VbCacheItemArray <casacore::Vector<casacore::rownr_t> > rowIds_p;
-    VbCacheItemArray <casacore::Vector<casacore::Int> > scan_p;
-    VbCacheItemArray <casacore::Matrix<casacore::Float> > sigma_p;
-    VbCacheItemVectorArray <casacore::Vector<casacore::Matrix<casacore::Float>>> sigmas_p;
+    VbCacheItemArray <casacore::Vector<int> > scan_p;
+    VbCacheItemArray <casacore::Matrix<float> > sigma_p;
+    VbCacheItemVectorArray <casacore::Vector<casacore::Matrix<float>>> sigmas_p;
     //VbCacheItemArray <casacore::Matrix<casacore::Float> > sigmaMat_p;
-    VbCacheItemArray <casacore::Vector<casacore::Int> > spectralWindows_p;
-    VbCacheItemArray <casacore::Vector<casacore::Int> > stateId_p;
-    VbCacheItemArray <casacore::Vector<casacore::Double> > time_p;
-    VbCacheItemArray <casacore::Vector<casacore::Double> > timeCentroid_p;
-    VbCacheItemArray <casacore::Vector<casacore::Double> > timeInterval_p;
-    VbCacheItemArray <casacore::Matrix<casacore::Double> > uvw_p;
+    VbCacheItemArray <casacore::Vector<int> > spectralWindows_p;
+    VbCacheItemArray <casacore::Vector<int> > stateId_p;
+    VbCacheItemArray <casacore::Vector<double> > time_p;
+    VbCacheItemArray <casacore::Vector<double> > timeCentroid_p;
+    VbCacheItemArray <casacore::Vector<double> > timeInterval_p;
+    VbCacheItemArray <casacore::Matrix<double> > uvw_p;
     VbCacheItemArray <casacore::Cube<casacore::Complex> > visCube_p;
     VbCacheItemVectorArray <casacore::Vector<casacore::Cube<casacore::Complex>>> visCubes_p;
 //    VbCacheItemArray <casacore::Matrix<CStokesVector> > visibility_p;
-    VbCacheItemArray <casacore::Matrix<casacore::Float> > weight_p;
-    VbCacheItemVectorArray <casacore::Vector<casacore::Matrix<casacore::Float>>> weights_p;
+    VbCacheItemArray <casacore::Matrix<float> > weight_p;
+    VbCacheItemVectorArray <casacore::Vector<casacore::Matrix<float>>> weights_p;
     //VbCacheItemArray <casacore::Matrix<casacore::Float> > weightMat_p;
-    VbCacheItemArray <casacore::Cube<casacore::Float> > weightSpectrum_p;
-    VbCacheItemVectorArray <casacore::Vector<casacore::Cube<casacore::Float>>> weightSpectra_p;
-    VbCacheItemArray <casacore::Cube<casacore::Float> > sigmaSpectrum_p;
-    VbCacheItemVectorArray <casacore::Vector<casacore::Cube<casacore::Float>>> sigmaSpectra_p;
+    VbCacheItemArray <casacore::Cube<float> > weightSpectrum_p;
+    VbCacheItemVectorArray <casacore::Vector<casacore::Cube<float>>> weightSpectra_p;
+    VbCacheItemArray <casacore::Cube<float> > sigmaSpectrum_p;
+    VbCacheItemVectorArray <casacore::Vector<casacore::Cube<float>>> sigmaSpectra_p;
 
     CacheRegistry registry_p;
 
     template <typename T, typename U>
     static void
     sortCorrelationItem (vi::VbCacheItem<T> & dataItem, casacore::IPosition & blc, casacore::IPosition & trc,
-                         casacore::IPosition & mat, U & tmp, casacore::Bool sort)
+                         casacore::IPosition & mat, U & tmp, bool sort)
     {
 
         T & data = dataItem.getRef ();
@@ -1196,7 +1196,7 @@ public:
     class FrequencyCache {
     public:
 
-        typedef casacore::Vector<T> (ViImplementation2::* Updater) (casacore::Double, casacore::Int, casacore::Int, casacore::Int) const;
+        typedef casacore::Vector<T> (ViImplementation2::* Updater) (double, int, int, int) const;
 
         FrequencyCache (Updater updater)
         : frame_p (-1),
@@ -1206,10 +1206,10 @@ public:
           updater_p (updater)
         {}
 
-        casacore::Int frame_p;
-        casacore::Int msId_p;
-        casacore::Int spectralWindowId_p;
-        casacore::Double time_p;
+        int frame_p;
+        int msId_p;
+        int spectralWindowId_p;
+        double time_p;
         Updater updater_p;
         casacore::Vector<T> values_p;
 
@@ -1221,13 +1221,13 @@ public:
 
         void
         updateCacheIfNeeded (const ViImplementation2 * rovi,
-                             casacore::Int rowInBuffer,
-                             casacore::Int frame,
+                             int rowInBuffer,
+                             int frame,
                              const VisBufferImpl2 * vb)
         {
-            casacore::Int msId = vb->msId();
-            casacore::Int spectralWindowId = vb->spectralWindows()(rowInBuffer);
-            casacore::Double time = vb->time()(rowInBuffer);
+            int msId = vb->msId();
+            int spectralWindowId = vb->spectralWindows()(rowInBuffer);
+            double time = vb->time()(rowInBuffer);
 
             if (time == time_p && frame == frame_p && msId == msId_p &&
                 spectralWindowId == spectralWindowId_p){
@@ -1267,27 +1267,27 @@ public:
       weightScaling_p ( )
     {}
 
-    casacore::Int appendCapacity_p;
-    casacore::Int appendSize_p;
-    casacore::Bool areCorrelationsSorted_p; // Have correlations been sorted by sortCorr?
-    FrequencyCache<casacore::Int> channelNumbers_p;
-    casacore::Vector<casacore::Int> correlations_p;
+    int appendCapacity_p;
+    int appendSize_p;
+    bool areCorrelationsSorted_p; // Have correlations been sorted by sortCorr?
+    FrequencyCache<int> channelNumbers_p;
+    casacore::Vector<int> correlations_p;
     casacore::Vector<casacore::Stokes::StokesTypes> correlationsDefined_p;
     casacore::Vector<casacore::Stokes::StokesTypes> correlationsSelected_p;
     VisBufferComponents2 dirtyComponents_p;
-    FrequencyCache<casacore::Double> frequencies_p;
-    casacore::Bool isAttached_p;
-    casacore::Bool isFillable_p;
-    casacore::Bool isNewMs_p;
-    casacore::Bool isNewArrayId_p;
-    casacore::Bool isNewFieldId_p;
-    casacore::Bool isNewSpectralWindow_p;
-    casacore::Bool isRekeyable_p;
-    casacore::Bool isWritable_p;
-    casacore::Int msId_p;
+    FrequencyCache<double> frequencies_p;
+    bool isAttached_p;
+    bool isFillable_p;
+    bool isNewMs_p;
+    bool isNewArrayId_p;
+    bool isNewFieldId_p;
+    bool isNewSpectralWindow_p;
+    bool isRekeyable_p;
+    bool isWritable_p;
+    int msId_p;
     casacore::String msName_p;
-    casacore::Bool newMs_p;
-    mutable casacore::Int pointingTableLastRow_p;
+    bool newMs_p;
+    mutable int pointingTableLastRow_p;
     Subchunk subchunk_p;
     casacore::Vector<casacore::IPosition> validShapes_p;
     casacore::Vector<casacore::Vector<casacore::IPosition>> validVectorShapes_p;

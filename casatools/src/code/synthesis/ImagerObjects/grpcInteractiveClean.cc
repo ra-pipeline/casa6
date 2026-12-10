@@ -467,7 +467,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
                 setControlsFromRecord( iterpars );
-                Int nSummaryFields = !state.FullSummary ? 7 : SIMinorCycleController::nSummaryFields;
+                int nSummaryFields = !state.FullSummary ? 7 : SIMinorCycleController::nSummaryFields;
                 state.SummaryMinor.reformOrResize(casacore::IPosition(2, nSummaryFields ,0));
 
             } catch( AipsError &x ) {
@@ -479,7 +479,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	void grpcInteractiveCleanManager::updateCycleThreshold( grpcInteractiveCleanState &state ) {
 		static const auto debug = getenv("GRPC_DEBUG");
 
-		Float psffraction = state.MaxPsfSidelobe * state.CycleFactor;
+		float psffraction = state.MaxPsfSidelobe * state.CycleFactor;
 
 		psffraction = max(psffraction, state.MinPsfFraction);
 		psffraction = min(psffraction, state.MaxPsfFraction);
@@ -630,7 +630,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                            float cycleThreshold     = state.CycleThreshold;
                            maxCycleIterations = min(maxCycleIterations, state.Niter - state.IterDone);
                            cycleThreshold = max(cycleThreshold, state.Threshold);
-                           bool thresholdReached = (cycleThreshold==state.Threshold)? True : False;
+                           bool thresholdReached = (cycleThreshold==state.Threshold)? true : false;
 
                            rec.define( RecordFieldId("cycleniter"),  maxCycleIterations);
                            rec.define( RecordFieldId("cyclethreshold"), cycleThreshold);
@@ -652,7 +652,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
                            float usePeakRes;
 
-                           if( lastcyclecheck==True ) { usePeakRes = state.MinorCyclePeakResidual; }
+                           if( lastcyclecheck==true ) { usePeakRes = state.MinorCyclePeakResidual; }
                            else { usePeakRes = state.PeakResidual; }
 
                            // for debugging, remove it later
@@ -742,7 +742,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 		//cout << "peak res : " << state.PeakResidual << "   state.minPR : " << state.MinPeakResidual << endl;
 
-		if( lastcyclecheck==False)
+		if( lastcyclecheck==false)
 		  {
 		    if( fabs(state.PeakResidual) < state.MinPeakResidual )
 		      {state.MinPeakResidual = fabs(state.PeakResidual);}
@@ -795,7 +795,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                            return dummy; } ) );
 	}
 
-	void grpcInteractiveCleanManager::mergeCycleInitializationRecord( Record &initRecord, casacore::Int immod ){
+	void grpcInteractiveCleanManager::mergeCycleInitializationRecord( Record &initRecord, int immod ){
         LogIO os( LogOrigin("grpcInteractiveCleanManager",__FUNCTION__,WHERE) );
 
         access( (void*) 0,
@@ -829,7 +829,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	}
 
 
-	void grpcInteractiveCleanManager::mergeMinorCycleSummary( const Array<Double> &summary, grpcInteractiveCleanState &state, Int immod ){
+	void grpcInteractiveCleanManager::mergeMinorCycleSummary( const Array<double> &summary, grpcInteractiveCleanState &state, int immod ){
 		IPosition cShp = state.SummaryMinor.shape();
 		IPosition nShp = summary.shape();
 
@@ -899,7 +899,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		}
 	}
 
-	void grpcInteractiveCleanManager::mergeCycleExecutionRecord( Record& execRecord, Int immod ){
+	void grpcInteractiveCleanManager::mergeCycleExecutionRecord( Record& execRecord, int immod ){
         LogIO os( LogOrigin("grpcInteractiveCleanManager",__FUNCTION__,WHERE) );
 
         access( (void*) 0,
@@ -1140,8 +1140,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         LogIO os(LogOrigin("grpcInteractiveCleanGui", __FUNCTION__, WHERE));
 
         try {
-            PagedImage<Float> oldImage( imageName );
-            PagedImage<Float> newImage( TiledShape( oldImage.shape(), oldImage.niceCursorShape()),
+            PagedImage<float> oldImage( imageName );
+            PagedImage<float> newImage( TiledShape( oldImage.shape(), oldImage.niceCursorShape()),
                                         oldImage.coordinates(), newImageName );
             newImage.set(0.0);
             newImage.table().flush(true, true);
@@ -1154,7 +1154,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     float grpcInteractiveCleanGui::maskSum(const std::string &maskname) {
 
-        PagedImage<Float> mask( maskname );
+        PagedImage<float> mask( maskname );
 
         LatticeExprNode msum( sum( mask ) );
         float maskSum = msum.getFloat( );
@@ -1719,7 +1719,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                            return dummy;
                        } ) );
 
-		  Bool alldone=true;
+		  bool alldone=true;
 		  for ( ind = 0; ind < clean_images.size( ); ++ind ) {
 		      alldone = alldone & ( fabs(itsActionCodes[ind])==3 );
 		  }

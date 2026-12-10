@@ -50,10 +50,10 @@ namespace casa {
 
 ViReadImplAsync::ViReadImplAsync (const Block<MeasurementSet> & mss,
                                   const PrefetchColumns & prefetchColumns,
-                                  const Block<Int> & sortColumns,
-                                  const Bool addDefaultSortCols,
-                                  Double timeInterval,
-                                  Bool writable)
+                                  const Block<int> & sortColumns,
+                                  const bool addDefaultSortCols,
+                                  double timeInterval,
+                                  bool writable)
 : visBufferAsync_p (NULL),
   vlaData_p (NULL),
   vlat_p (NULL)
@@ -64,14 +64,14 @@ ViReadImplAsync::ViReadImplAsync (const Block<MeasurementSet> & mss,
 
 ViReadImplAsync::ViReadImplAsync (const PrefetchColumns & prefetchColumns,
                                   const VisibilityIteratorReadImpl & other,
-                                  Bool writable)
+                                  bool writable)
 : visBufferAsync_p (NULL),
   vlaData_p (NULL),
   vlat_p (NULL)
 {
     Block<MeasurementSet> mss (other.measurementSets_p.size());
 
-    for (int i = 0; i < (Int) other.measurementSets_p.size(); i++){
+    for (int i = 0; i < (int) other.measurementSets_p.size(); i++){
         mss [i] = other.measurementSets_p [i];
     }
 
@@ -83,7 +83,7 @@ ViReadImplAsync::ViReadImplAsync (const PrefetchColumns & prefetchColumns,
     // Pass over to the VLAT some of the VI modifiers if they are
     // not at the default value.
 
-    Bool needViReset = false;
+    bool needViReset = false;
 
     if (other.timeInterval_p != 0){
         setInterval (other.timeInterval_p);
@@ -138,7 +138,7 @@ ViReadImplAsync::advance ()
     fillVisBuffer ();
 }
 
-Bool
+bool
 ViReadImplAsync::allBeamOffsetsZero () const
 {
     ThrowIf (visBufferAsync_p == NULL, "No attached VisBufferAsync");
@@ -217,7 +217,7 @@ ViReadImplAsync::augmentPrefetchColumns (const PrefetchColumns & prefetchColumns
     return prefetchColumns;
 }
 
-const Cube<RigidVector<Double, 2> >&
+const Cube<RigidVector<double, 2> >&
 ViReadImplAsync::getBeamOffsets () const
 {
     ThrowIf (visBufferAsync_p == NULL, "No attached VisBufferAsync");
@@ -236,10 +236,10 @@ ViReadImplAsync::clone () const
 void
 ViReadImplAsync::construct(const Block<MeasurementSet> & mss,
                            const PrefetchColumns & prefetchColumns,
-                           const Block<Int> & sortColumns,
-                           const Bool addDefaultSortCols,
-                           Double timeInterval,
-                           Bool writable)
+                           const Block<int> & sortColumns,
+                           const bool addDefaultSortCols,
+                           double timeInterval,
+                           bool writable)
 {
     AsynchronousInterface::initializeLogging();
 
@@ -255,7 +255,7 @@ ViReadImplAsync::construct(const Block<MeasurementSet> & mss,
 
     // Create and initialize the Asynchronous Interface
 
-    Int nReadAheadBuffers = getDefaultNBuffers ();
+    int nReadAheadBuffers = getDefaultNBuffers ();
 
     interface_p = new AsynchronousInterface (nReadAheadBuffers);
     interface_p->initialize();
@@ -381,11 +381,11 @@ ViReadImplAsync::fillVisBuffer()
 //}
 
 void
-ViReadImplAsync::getChannelSelection(Block< Vector<Int> >& blockNGroup,
-                                     Block< Vector<Int> >& blockStart,
-                                     Block< Vector<Int> >& blockWidth,
-                                     Block< Vector<Int> >& blockIncr,
-                                     Block< Vector<Int> >& blockSpw){
+ViReadImplAsync::getChannelSelection(Block< Vector<int> >& blockNGroup,
+                                     Block< Vector<int> >& blockStart,
+                                     Block< Vector<int> >& blockWidth,
+                                     Block< Vector<int> >& blockIncr,
+                                     Block< Vector<int> >& blockSpw){
 
     asyncio::ChannelSelection channelSelection = vlaData_p->getChannelSelection ();
     channelSelection.get (blockNGroup, blockStart, blockWidth, blockIncr, blockSpw);
@@ -395,7 +395,7 @@ int
 ViReadImplAsync::getDefaultNBuffers ()
 {
     int nBuffers;
-    casacore::AipsrcValue<Int>::find (nBuffers, ROVisibilityIterator::getAsyncRcBase () + ".nBuffers", 2);
+    casacore::AipsrcValue<int>::find (nBuffers, ROVisibilityIterator::getAsyncRcBase () + ".nBuffers", 2);
 
     return nBuffers;
 }
@@ -438,23 +438,23 @@ ViReadImplAsync::getVisBuffer ()
 //}
 
 
-Bool
+bool
 ViReadImplAsync::more () const
 {
     // Returns true if the lookahead data structure has the next subchunk.
 
-    Bool b = vlaData_p->isValidSubChunk (subchunk_p);
+    bool b = vlaData_p->isValidSubChunk (subchunk_p);
 
     return b;
 }
 
-Bool
+bool
 ViReadImplAsync::moreChunks () const
 {
     // Returns true if the looahead data structure has the first subchunk of the
     // next chunk.
 
-    Bool b = vlaData_p->isValidChunk (subchunk_p.chunk());
+    bool b = vlaData_p->isValidChunk (subchunk_p.chunk());
 
     return b;
 }
@@ -468,7 +468,7 @@ ViReadImplAsync::msColumns() const
 }
 
 
-Int
+int
 ViReadImplAsync::msId() const
 {
     ThrowIf (msId_p < 0, "MS ID value not currently known.");
@@ -495,7 +495,7 @@ ViReadImplAsync::nextChunk ()
     return * this;
 }
 
-Int
+int
 ViReadImplAsync::nRowChunk() const
 {
     ThrowIfNoVbaAttached ();
@@ -504,7 +504,7 @@ ViReadImplAsync::nRowChunk() const
 }
 
 
-Int
+int
 ViReadImplAsync::numberSpw()
 {
     ThrowIfNoVbaAttached ();
@@ -576,7 +576,7 @@ ViReadImplAsync::updateMsd ()
 }
 
 
-const Cube<Double>&
+const Cube<double>&
 ViReadImplAsync::receptorAngles() const
 {
     ThrowIf (visBufferAsync_p == NULL, "No attached VisBufferAsync");
@@ -602,12 +602,12 @@ ViReadImplAsync::saveMss (const MeasurementSet & ms)
 }
 
 VisibilityIteratorReadImpl&
-ViReadImplAsync::selectVelocity (Int nChan,
+ViReadImplAsync::selectVelocity (int nChan,
                                  const MVRadialVelocity& vStart,
                                  const MVRadialVelocity& vInc,
                                  MRadialVelocity::Types rvType,
                                  MDoppler::Types dType,
-                                 Bool precise)
+                                 bool precise)
 {
     SelectVelocityModifier * svm = new SelectVelocityModifier (nChan, vStart, vInc, rvType, dType, precise);
 
@@ -619,11 +619,11 @@ ViReadImplAsync::selectVelocity (Int nChan,
 }
 
 VisibilityIteratorReadImpl&
-ViReadImplAsync::selectChannel(Int nGroup,
-                               Int start,
-                               Int width,
-                               Int increment,
-                               Int spectralWindow)
+ViReadImplAsync::selectChannel(int nGroup,
+                               int start,
+                               int width,
+                               int increment,
+                               int spectralWindow)
 {
     SelectChannelModifier * scm = new SelectChannelModifier (nGroup, start, width, increment, spectralWindow);
 
@@ -634,11 +634,11 @@ ViReadImplAsync::selectChannel(Int nGroup,
 }
 
 VisibilityIteratorReadImpl&
-ViReadImplAsync::selectChannel(const Block< Vector<Int> >& blockNGroup,
-                               const Block< Vector<Int> >& blockStart,
-                               const Block< Vector<Int> >& blockWidth,
-                               const Block< Vector<Int> >& blockIncr,
-                               const Block< Vector<Int> >& blockSpw)
+ViReadImplAsync::selectChannel(const Block< Vector<int> >& blockNGroup,
+                               const Block< Vector<int> >& blockStart,
+                               const Block< Vector<int> >& blockWidth,
+                               const Block< Vector<int> >& blockIncr,
+                               const Block< Vector<int> >& blockSpw)
 {
     SelectChannelModifier * scm = new SelectChannelModifier (blockNGroup, blockStart, blockWidth,
                                                              blockIncr, blockSpw);
@@ -656,7 +656,7 @@ ViReadImplAsync::selectChannel(const Block< Vector<Int> >& blockNGroup,
 }
 
 void
-ViReadImplAsync::setInterval (Double timeInterval)
+ViReadImplAsync::setInterval (double timeInterval)
 {
     SetIntervalModifier * sim = new SetIntervalModifier (timeInterval);
 
@@ -665,7 +665,7 @@ ViReadImplAsync::setInterval (Double timeInterval)
 
 
 void
-ViReadImplAsync::setRowBlocking(Int nRow)
+ViReadImplAsync::setRowBlocking(int nRow)
 {
     SetRowBlockingModifier * srbm = new SetRowBlockingModifier (nRow);
 
@@ -770,26 +770,26 @@ ViWriteImplAsync::getReadImpl()
 }
 
 void
-ViWriteImplAsync::putModel(const RecordInterface& rec, Bool iscomponentlist, Bool incremental)
+ViWriteImplAsync::putModel(const RecordInterface& rec, bool iscomponentlist, bool incremental)
 {
 //visBufferAsync_p;
     //Throw ("ViWriteImplAsync::putModel not implemented!!!");
 
-  Vector<Int> fields = getReadImpl()->msColumns().fieldId().getColumn();
-  const Int option = Sort::HeapSort | Sort::NoDuplicates;
+  Vector<int> fields = getReadImpl()->msColumns().fieldId().getColumn();
+  const int option = Sort::HeapSort | Sort::NoDuplicates;
   const Sort::Order order = Sort::Ascending;
 
-  Int nfields = GenSort<Int>::sort (fields, order, option);
+  int nfields = GenSort<int>::sort (fields, order, option);
 
   // Make sure  we have the right size
 
   fields.resize(nfields, true);
-  Int msid = getReadImpl()->msId();
+  int msid = getReadImpl()->msId();
 
-  Vector<Int> spws =  getReadImpl()->msChannels_p.spw_p[msid];
-  Vector<Int> starts = getReadImpl()->msChannels_p.start_p[msid];
-  Vector<Int> nchan = getReadImpl()->msChannels_p.width_p[msid];
-  Vector<Int> incr = getReadImpl()->msChannels_p.inc_p[msid];
+  Vector<int> spws =  getReadImpl()->msChannels_p.spw_p[msid];
+  Vector<int> starts = getReadImpl()->msChannels_p.start_p[msid];
+  Vector<int> nchan = getReadImpl()->msChannels_p.width_p[msid];
+  Vector<int> incr = getReadImpl()->msChannels_p.inc_p[msid];
 
   std::shared_ptr<VisModelDataI> visModelData (VisModelDataI::create());
 
@@ -801,7 +801,7 @@ ViWriteImplAsync::putModel(const RecordInterface& rec, Bool iscomponentlist, Boo
 
 
 void
-ViWriteImplAsync::setFlag(const Matrix<Bool>& flag)
+ViWriteImplAsync::setFlag(const Matrix<bool>& flag)
 {
     AsynchronousInterface * interface = getReadImpl()->interface_p;
     WriteQueue & writeQueue = interface->getWriteQueue();
@@ -811,7 +811,7 @@ ViWriteImplAsync::setFlag(const Matrix<Bool>& flag)
 }
 
 void
-ViWriteImplAsync::setFlag(const Cube<Bool>& flag)
+ViWriteImplAsync::setFlag(const Cube<bool>& flag)
 {
     AsynchronousInterface * interface = getReadImpl()->interface_p;
     WriteQueue & writeQueue = interface->getWriteQueue();
@@ -822,7 +822,7 @@ ViWriteImplAsync::setFlag(const Cube<Bool>& flag)
 }
 
 void
-ViWriteImplAsync::setFlagCategory (const Array<Bool> & flagCategory)
+ViWriteImplAsync::setFlagCategory (const Array<bool> & flagCategory)
 {
     AsynchronousInterface * interface = getReadImpl()->interface_p;
     WriteQueue & writeQueue = interface->getWriteQueue();
@@ -834,7 +834,7 @@ ViWriteImplAsync::setFlagCategory (const Array<Bool> & flagCategory)
 
 
 void
-ViWriteImplAsync::setFlagRow(const Vector<Bool>& rowflags)
+ViWriteImplAsync::setFlagRow(const Vector<bool>& rowflags)
 {
     AsynchronousInterface * interface = getReadImpl()->interface_p;
     WriteQueue & writeQueue = interface->getWriteQueue();
@@ -869,7 +869,7 @@ ViWriteImplAsync::setVis(const Cube<Complex>& vis, DataColumn whichOne)
 }
 
 void
-ViWriteImplAsync::setVisAndFlag(const Cube<Complex>& vis, const Cube<Bool>& flag,
+ViWriteImplAsync::setVisAndFlag(const Cube<Complex>& vis, const Cube<bool>& flag,
                                 DataColumn whichOne)
 {
     setVis (vis, whichOne);
@@ -877,7 +877,7 @@ ViWriteImplAsync::setVisAndFlag(const Cube<Complex>& vis, const Cube<Bool>& flag
 }
 
 void
-ViWriteImplAsync::setWeight(const Vector<Float>& wt)
+ViWriteImplAsync::setWeight(const Vector<float>& wt)
 {
     AsynchronousInterface * interface = getReadImpl()->interface_p;
     WriteQueue & writeQueue = interface->getWriteQueue();
@@ -887,7 +887,7 @@ ViWriteImplAsync::setWeight(const Vector<Float>& wt)
 }
 
 void
-ViWriteImplAsync::setWeightMat(const Matrix<Float>& wtmat)
+ViWriteImplAsync::setWeightMat(const Matrix<float>& wtmat)
 {
     AsynchronousInterface * interface = getReadImpl()->interface_p;
     WriteQueue & writeQueue = interface->getWriteQueue();
@@ -898,7 +898,7 @@ ViWriteImplAsync::setWeightMat(const Matrix<Float>& wtmat)
 }
 
 void
-ViWriteImplAsync::setWeightSpectrum(const Cube<Float>& wtsp)
+ViWriteImplAsync::setWeightSpectrum(const Cube<float>& wtsp)
 {
     AsynchronousInterface * interface = getReadImpl()->interface_p;
     WriteQueue & writeQueue = interface->getWriteQueue();
@@ -909,7 +909,7 @@ ViWriteImplAsync::setWeightSpectrum(const Cube<Float>& wtsp)
 }
 
 void
-ViWriteImplAsync::setSigma(const Vector<Float>& sig)
+ViWriteImplAsync::setSigma(const Vector<float>& sig)
 {
     AsynchronousInterface * interface = getReadImpl()->interface_p;
     WriteQueue & writeQueue = interface->getWriteQueue();
@@ -920,7 +920,7 @@ ViWriteImplAsync::setSigma(const Vector<Float>& sig)
 }
 
 void
-ViWriteImplAsync::setSigmaMat(const Matrix<Float>& sigmat)
+ViWriteImplAsync::setSigmaMat(const Matrix<float>& sigmat)
 {
     AsynchronousInterface * interface = getReadImpl()->interface_p;
     WriteQueue & writeQueue = interface->getWriteQueue();

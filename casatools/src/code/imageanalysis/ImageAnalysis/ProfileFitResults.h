@@ -58,23 +58,23 @@ class ProfileFitResults {
 
 public:
 
-	ProfileFitResults(const ImageFit1D<casacore::Float>& fitter);
+	ProfileFitResults(const ImageFit1D<float>& fitter);
 
 	~ProfileFitResults() {};
 
 	const SpectralList getList() const {return _spectralList; }
 
-	casacore::Bool converged() const {return _converged; }
+	bool converged() const {return _converged; }
 
-	casacore::uInt getNumberIterations() const { return _iterations; }
+	unsigned int getNumberIterations() const { return _iterations; }
 
-	casacore::Bool isValid() const { return _isValid; }
+	bool isValid() const { return _isValid; }
 
-    casacore::Bool succeeded() const { return _succeeded; }
+    bool succeeded() const { return _succeeded; }
 private:
 	SpectralList _spectralList;
-	casacore::Bool _converged, _isValid, _succeeded;
-	casacore::uInt _iterations;
+	bool _converged, _isValid, _succeeded;
+	unsigned int _iterations;
 
 };
 

@@ -7,7 +7,7 @@ template<class T> ImageHanningSmoother<T>::ImageHanningSmoother(
     const SPCIIT image,
     const casacore::Record *const region,
     const casacore::String& mask,
-    const casacore::String& outname, casacore::Bool overwrite
+    const casacore::String& outname, bool overwrite
 ) : Image1DSmoother<T>(
         image, region, mask, outname, overwrite
     ) {
@@ -19,7 +19,7 @@ template<class T> SPIIT ImageHanningSmoother<T>::_smooth(
     const casacore::ImageInterface<T>& image
 ) const {
     casacore::IPosition inTileShape = image.niceCursorShape();
-    casacore::uInt axis = this->_getAxis();
+    unsigned int axis = this->_getAxis();
     casacore::TiledLineStepper inNav(image.shape(), inTileShape, axis);
     casacore::RO_MaskedLatticeIterator<T> inIter(image, inNav);
     casacore::IPosition sliceShape(image.ndim(), 1);
@@ -70,20 +70,20 @@ template<class T> casacore::Array<T> ImageHanningSmoother<T>::_hanningSmooth(
 ) const {
     // although the passed in array may have more than one
     // dimensions, only one of those will have length > 1
-    casacore::uInt size = in.size();
+    unsigned int size = in.size();
     casacore::Array<T> out(in.shape(), T(0.0));
 
-    casacore::uInt count = 1;
-    casacore::uInt end = size - 1;
+    unsigned int count = 1;
+    unsigned int end = size - 1;
     typename casacore::Array<T>::const_iterator prev = in.begin();
     typename casacore::Array<T>::const_iterator cur = in.begin();
     cur++;
     typename casacore::Array<T>::const_iterator next = in.begin();
     next++;
     next++;
-    casacore::Bool skip = this->_getDecimate()
+    bool skip = this->_getDecimate()
         && this->_getDecimationFunction() == ImageDecimatorData::COPY;
-    casacore::uInt inc = skip ? 2 : 1;
+    unsigned int inc = skip ? 2 : 1;
     if (skip && size % 2 == 0) {
         end--;
     }
@@ -95,7 +95,7 @@ template<class T> casacore::Array<T> ImageHanningSmoother<T>::_hanningSmooth(
     while (count < end) {
         *outIter = 0.25*(*prev + *next)
             + 0.5 * (*cur);
-        for (casacore::uInt i=0; i<inc; i++) {
+        for (unsigned int i=0; i<inc; i++) {
             outIter++;
             prev++;
             cur++;

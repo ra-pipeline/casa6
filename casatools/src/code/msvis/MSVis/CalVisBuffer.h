@@ -84,21 +84,21 @@ public:
 
   // Assignment, optionally without copying the data across; with copy=true
   // this is identical to normal assignment operator
-  CalVisBuffer& assign(const VisBuffer& vb, casacore::Bool copy=true);
+  CalVisBuffer& assign(const VisBuffer& vb, bool copy=true);
 
   // Update (simple) coord info 
   // (this OVERRIDES VisBuffer::updateCoordInfo(), which does more)
-  void updateCoordInfo(const VisBuffer * vb = NULL, const casacore::Bool dirDependent=true);
+  void updateCoordInfo(const VisBuffer * vb = NULL, const bool dirDependent=true);
 
   // Apply amp-only or phase-only to data
   void enforceAPonData(const casacore::String& apmode);
 
   // Set the focus channel
   //  (forms references to focus-channel flag/data/model)
-  void setFocusChan(const casacore::Int focusChan=-1);
+  void setFocusChan(const int focusChan=-1);
 
   // Size/init/finalize the residuals workspaces
-  void sizeResiduals(const casacore::Int& nPar,const casacore::Int& nDiff);
+  void sizeResiduals(const int& nPar,const int& nDiff);
   void initResidWithModel();
   void finalizeResiduals();
 
@@ -113,8 +113,8 @@ public:
   //  casacore::Cube<casacore::Bool>& infocusFlagCube() { return infocusFlagCube_p; }
   //  const casacore::Cube<casacore::Bool>& infocusFlagCube() const {return this->infocusFlagCube();}
 
-  casacore::Matrix<casacore::Bool>& infocusFlag() { return infocusFlag_p; }
-  const casacore::Matrix<casacore::Bool>& infocusFlag() const {return infocusFlag_p;}
+  casacore::Matrix<bool>& infocusFlag() { return infocusFlag_p; }
+  const casacore::Matrix<bool>& infocusFlag() const {return infocusFlag_p;}
 
   casacore::Cube<casacore::Complex>& infocusVisCube() { return infocusVisCube_p; }
   const casacore::Cube<casacore::Complex>& infocusVisCube() const {return infocusVisCube_p;}
@@ -127,8 +127,8 @@ public:
   const casacore::Cube<casacore::Complex>& residuals() const {return residuals_p;}
 
   // Workspace for flags of the residuals
-  casacore::Matrix<casacore::Bool>& residFlag() { return residFlag_p; }
-  const casacore::Matrix<casacore::Bool>& residFlag() const {return residFlag_p;}
+  casacore::Matrix<bool>& residFlag() { return residFlag_p; }
+  const casacore::Matrix<bool>& residFlag() const {return residFlag_p;}
 
   // Workspace for the differentiated residuals
   casacore::Array<casacore::Complex>& diffResiduals() { return diffResiduals_p; }
@@ -139,16 +139,16 @@ public:
 private:
 
   // The current in-focus channel
-  casacore::Int focusChan_p;
+  int focusChan_p;
 
   // actual storage for the data
   //  casacore::Cube<casacore::Bool> infocusFlagCube_p;
-  casacore::Matrix<casacore::Bool> infocusFlag_p;
+  casacore::Matrix<bool> infocusFlag_p;
   casacore::Cube<casacore::Complex> infocusVisCube_p;
   casacore::Cube<casacore::Complex> infocusModelVisCube_p;
 
   casacore::Cube<casacore::Complex> residuals_p;
-  casacore::Matrix<casacore::Bool> residFlag_p;
+  casacore::Matrix<bool> residFlag_p;
   casacore::Array<casacore::Complex> diffResiduals_p;
 };
 

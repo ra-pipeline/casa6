@@ -31,11 +31,11 @@ class StatWtTypes {
 
 public:
     
-    using Baseline = std::pair<casacore::uInt, casacore::uInt>;
+    using Baseline = std::pair<unsigned int, unsigned int>;
 
     struct ChanBin {
-        casacore::uInt start = 0;
-        casacore::uInt end = 0;
+        unsigned int start = 0;
+        unsigned int end = 0;
 
         bool operator<(const ChanBin& other) const {
             if (start < other.start) {
@@ -77,7 +77,7 @@ public:
 
     struct BaselineChanBin {
         Baseline baseline = std::make_pair(0, 0);
-        casacore::uInt spw = 0;
+        unsigned int spw = 0;
         vi::StatWtTypes::ChanBin chanBin;
         bool operator<(const BaselineChanBin& other) const {
             if (baseline < other.baseline) {

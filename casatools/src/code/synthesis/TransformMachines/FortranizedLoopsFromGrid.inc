@@ -29,12 +29,12 @@
 {
   const Complex *gridPtr;
   Complex  *phaseGradPtr;
-  Int *supportPtr, *cfShapePtr,
+  int *supportPtr, *cfShapePtr,
     *locPtr, *igrdposPtr, //*ilocPtr, *tilocPtr, 
     *convOriginPtr;
-  Float  *samplingPtr;
-  Double *offPtr;
-  Bool dummy;
+  float  *samplingPtr;
+  double *offPtr;
+  bool dummy;
 
   gridPtr       = grid.getStorage(dummy);
   phaseGradPtr  = cached_phaseGrad_p.getStorage(dummy);
@@ -47,10 +47,10 @@
   //tilocPtr      = tiloc.getStorage(dummy);
   offPtr        = off.getStorage(dummy);
   convOriginPtr = convOrigin.getStorage(dummy);
-  Int finitePointingOffsets_int = (finitePointingOffset?1:0);
-  Int cf0=cfShape(0), cf1=cfShape(1), cf2=cfShape(2), cf3=cfShape(3);
-  Int gnx = nx, gny = ny, gnp = nGridPol, gnc=nGridChan;
-  Int phx=cached_phaseGrad_p.shape()[0], phy=cached_phaseGrad_p.shape()[1];
+  int finitePointingOffsets_int = (finitePointingOffset?1:0);
+  int cf0=cfShape(0), cf1=cfShape(1), cf2=cfShape(2), cf3=cfShape(3);
+  int gnx = nx, gny = ny, gnp = nGridPol, gnc=nGridChan;
+  int phx=cached_phaseGrad_p.shape()[0], phy=cached_phaseGrad_p.shape()[1];
 
   //
   // Call the FORTRAN function with the gridding inner-loops (in synthesis/fortran/faccumulateFromGrid.f)

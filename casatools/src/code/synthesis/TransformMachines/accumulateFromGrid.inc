@@ -3,16 +3,16 @@
 #if (_LOCAL_SINGLETHREADED)
   template <class T>
   void AWVisResampler::accumulateFromGrid(T& nvalue, 
-     const T* __restrict__& grid, Vector<Int>& iGrdPos,
-     Complex* __restrict__& convFuncV, Double& wVal, 
-     Vector<Int>& scaledSupport, Vector<Float>& scaledSampling, 
-     Vector<Double>& offset, Vector<Int>& convOrigin, Vector<Int>& cfShape,
-     Vector<Int>& loc, Complex& phasor, Double& sinDPA, Double& cosDPA,
-     Bool& finitePointingOffset, Matrix<Complex>& cached_phaseGrad_p)
+     const T* __restrict__& grid, Vector<int>& iGrdPos,
+     Complex* __restrict__& convFuncV, double& wVal, 
+     Vector<int>& scaledSupport, Vector<float>& scaledSampling, 
+     Vector<double>& offset, Vector<int>& convOrigin, Vector<int>& cfShape,
+     Vector<int>& loc, Complex& phasor, double& sinDPA, double& cosDPA,
+     bool& finitePointingOffset, Matrix<Complex>& cached_phaseGrad_p)
   {
     (void)sinDPA; (void)cosDPA; (void)cfShape; // Keep the compiler warnings off for now
     Complex wt, norm=0.0;
-    Vector<Int> iCFPos(4,0),iLoc(4,0);
+    Vector<int> iCFPos(4,0),iLoc(4,0);
 
     // cerr << scaledSupport << endl
     // 	 << scaledSampling << endl
@@ -22,13 +22,13 @@
     IPosition phaseGradOrigin_l; 
     phaseGradOrigin_l = cached_phaseGrad_p.shape()/2;
 
-    for(Int iy=-scaledSupport[1]; iy <= scaledSupport[1]; iy++) 
+    for(int iy=-scaledSupport[1]; iy <= scaledSupport[1]; iy++) 
       {
 	iLoc[1]    = static_cast<int>(scaledSampling[1]*iy+offset[1]);
 	iCFPos[1]  = iLoc[1] + convOrigin[1];
 	iGrdPos[1] = loc[1]+iy;
 
-	for(Int ix=-scaledSupport[0]; ix <= scaledSupport[0]; ix++) 
+	for(int ix=-scaledSupport[0]; ix <= scaledSupport[0]; ix++) 
 	  {
 	    iLoc[0]    = static_cast<int>(scaledSampling[0]*ix+offset[0]);
 	    iCFPos[0]  = iLoc[0] + convOrigin[0];
@@ -57,23 +57,23 @@
   //
   template <class T>
   void AWVisResampler::accumulateFromGrid(T& nvalue, 
-     const T* __restrict__& grid, Vector<Int>& iGrdPos,
-     Complex* __restrict__& convFuncV, Double& wVal, 
-     Vector<Int>& scaledSupport, Vector<Float>& scaledSampling, 
-     Vector<Double>& offset, Vector<Int>& convOrigin, Vector<Int>& cfShape,
-     Vector<Int>& loc, Complex& phasor, Double& sinDPA, Double& cosDPA,
-     Bool& finitePointingOffset, Matrix<Complex>& cached_phaseGrad_p)
+     const T* __restrict__& grid, Vector<int>& iGrdPos,
+     Complex* __restrict__& convFuncV, double& wVal, 
+     Vector<int>& scaledSupport, Vector<float>& scaledSampling, 
+     Vector<double>& offset, Vector<int>& convOrigin, Vector<int>& cfShape,
+     Vector<int>& loc, Complex& phasor, double& sinDPA, double& cosDPA,
+     bool& finitePointingOffset, Matrix<Complex>& cached_phaseGrad_p)
   {
     Complex wt, norm=0.0;
-    Vector<Int> iCFPos(4,0);
-    Bool dummy;
+    Vector<int> iCFPos(4,0);
+    bool dummy;
   
     //---------Multi-threading related code starts----------------
     // Code to make the loops below thread safe.  CASA Array (and
     // derived classes) are not thread-safe.  So extract the pointers
     // and use them with raw indexing.
     //
-    Int *iCFPosPtr=iCFPos.getStorage(dummy), 
+    int *iCFPosPtr=iCFPos.getStorage(dummy), 
       *scaledSupportPtr=scaledSupport.getStorage(dummy),
       *iGrdPosPtr=iGrdPos.getStorage(dummy),
       *locPtr=loc.getStorage(dummy),
@@ -81,16 +81,16 @@
       *convOriginPtr=convOrigin.getStorage(dummy),
       *gridInc_pPtr=gridInc_p.getStorage(dummy),
       *phaseGradOriginPtr;
-    Float *scaledSamplingPtr=scaledSampling.getStorage(dummy);
-    Double *offsetPtr=offset.getStorage(dummy);
+    float *scaledSamplingPtr=scaledSampling.getStorage(dummy);
+    double *offsetPtr=offset.getStorage(dummy);
     Complex *cached_phaseGrad_pPtr=cached_phaseGrad_p.getStorage(dummy);
-    Int phaseGradNx=cached_phaseGrad_p.shape()[0],
+    int phaseGradNx=cached_phaseGrad_p.shape()[0],
       phaseGradNy=cached_phaseGrad_p.shape()[1];
-    Vector<Int> phaseGradOrigin_l; 
+    Vector<int> phaseGradOrigin_l; 
     phaseGradOrigin_l = cached_phaseGrad_p.shape().asVector()/2;
     phaseGradOriginPtr = phaseGradOrigin_l.getStorage(dummy);
     //---------Multi-threading related code ends-----------------
-    Int Nth = 1;
+    int Nth = 1;
 #ifdef _OPENMP
     Nth=max(omp_get_max_threads()-2,1);
 #endif
@@ -102,13 +102,13 @@
     // 	 << cfShape << endl
     // 	 << convOrigin << endl;
     
-    for(Int iy=-scaledSupportPtr[1]; iy <= scaledSupportPtr[1]; iy++) 
+    for(int iy=-scaledSupportPtr[1]; iy <= scaledSupportPtr[1]; iy++) 
       {
 	iCFPosPtr[1]=(scaledSamplingPtr[1]*iy+offsetPtr[1])+convOriginPtr[1];
 	iGrdPosPtr[1]=locPtr[1]+iy;
 
-	for (Int th=0;th<Nth;th++) {iTHNValue[th]=0.0;iTHNorm[th]=0.0;}
-	Int thID=0;
+	for (int th=0;th<Nth;th++) {iTHNValue[th]=0.0;iTHNorm[th]=0.0;}
+	int thID=0;
 #pragma omp parallel default(none) firstprivate(iCFPosPtr,iGrdPosPtr) \
   private(wt,thID) \
   shared(scaledSupportPtr, scaledSamplingPtr, convOriginPtr, offsetPtr,\
@@ -119,13 +119,13 @@
 	  //=================================================================
 	  //============= OMP LOOP===========================================
 #pragma omp for
-	for(Int ix=-scaledSupportPtr[0]; ix <= scaledSupportPtr[0]; ix++) 
+	for(int ix=-scaledSupportPtr[0]; ix <= scaledSupportPtr[0]; ix++) 
 	  {
 #ifdef _OPENMP
 	    thID=omp_get_thread_num();
 #endif
-	    Int localCFPos[4];localCFPos[2]=localCFPos[3]=0;
-	    Int localGrdPos[4];localGrdPos[2]=iGrdPosPtr[2];localGrdPos[3]=iGrdPosPtr[3];
+	    int localCFPos[4];localCFPos[2]=localCFPos[3]=0;
+	    int localGrdPos[4];localGrdPos[2]=iGrdPosPtr[2];localGrdPos[3]=iGrdPosPtr[3];
 	    localCFPos[1]=iCFPosPtr[1];
 	    localGrdPos[1]=iGrdPosPtr[1];
 
@@ -160,7 +160,7 @@
 	} // End omp for
 	  //=================================================================
 	  //============= OMP LOOP===========================================
-	for (Int th=0;th<Nth;th++) {nvalue += iTHNValue[th]; norm += iTHNorm[th];}
+	for (int th=0;th<Nth;th++) {nvalue += iTHNValue[th]; norm += iTHNorm[th];}
       }
     nvalue *= conj(phasor)/norm;
     delete [] iTHNorm;

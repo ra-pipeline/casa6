@@ -48,7 +48,7 @@ public:
     PixelValueManipulator(
         const SPCIIT image, const casacore::Record *const regionRec,
         const casacore::String& mask,
-        casacore::Bool verboseDuringConstruction=casacore::True
+        bool verboseDuringConstruction=true
     );
 
     ~PixelValueManipulator() {}
@@ -56,9 +56,9 @@ public:
     static void addNoise(
         SPIIT image, const casacore::String& type,
         const casacore::Record& region,
-        const casacore::Vector<casacore::Double>& pars,
-        casacore::Bool zero,
-        const std::pair<casacore::Int, casacore::Int> *const &seeds
+        const casacore::Vector<double>& pars,
+        bool zero,
+        const std::pair<int, int> *const &seeds
     );
 
     // <src>dirFrame</src> and <src>freqFrame</src> are the codes for the
@@ -69,13 +69,13 @@ public:
     static casacore::Record* coordMeasures(
         casacore::Quantum<T>& intensity, casacore::Record& direction,
         casacore::Record& frequency, casacore::Record& velocity,
-        SPCIIT image, const casacore::Vector<casacore::Double>& pixel,
+        SPCIIT image, const casacore::Vector<double>& pixel,
         const casacore::String& dirFrame, const casacore::String& freqFrame
     );
 
     // set axes to average over. If invert is true, select all axes other than
     // the specified axes to average over.
-    void setAxes(const casacore::IPosition& axes, casacore::Bool invert=false);
+    void setAxes(const casacore::IPosition& axes, bool invert=false);
 
     // Get pixel values, pixel mask values, etc.
     // The return casacore::Record has the following fields:
@@ -88,25 +88,25 @@ public:
     // in pixel coordinates
 
     static casacore::Record* getSlice(
-        SPCIIT image, const casacore::Vector<casacore::Double>& x,
-        const casacore::Vector<casacore::Double>& y,
-        const casacore::Vector<casacore::Int>& axes,
-        const casacore::Vector<casacore::Int>& coord,
-        casacore::Int npts=0, const casacore::String& method="linear"
+        SPCIIT image, const casacore::Vector<double>& x,
+        const casacore::Vector<double>& y,
+        const casacore::Vector<int>& axes,
+        const casacore::Vector<int>& coord,
+        int npts=0, const casacore::String& method="linear"
     );
 
     static void put(
         SPIIT image, const casacore::Array<T>& pixelsArray,
-        const casacore::Vector<casacore::Int>& blc,
-        const casacore::Vector<casacore::Int>& inc, casacore::Bool list,
-        casacore::Bool locking, casacore::Bool replicate
+        const casacore::Vector<int>& blc,
+        const casacore::Vector<int>& inc, bool list,
+        bool locking, bool replicate
     );
 
-    static casacore::Bool putRegion(
+    static bool putRegion(
         SPIIT image, const casacore::Array<T>& pixels,
-        const casacore::Array<casacore::Bool>& mask,
-        casacore::Record& region, casacore::Bool list,
-        casacore::Bool usemask, casacore::Bool replicateArray
+        const casacore::Array<bool>& mask,
+        casacore::Record& region, bool list,
+        bool usemask, bool replicateArray
     );
 
     // get the aggregated values along the specified pixel axis using the region
@@ -147,7 +147,7 @@ public:
     // coordinate values, and "xUnit" is a casacore::String containing the
     // coordinate unit, and "yUnit" is a string containing the ordinate unit.
     casacore::Record getProfile(
-        casacore::uInt axis, const casacore::String& function,
+        unsigned int axis, const casacore::String& function,
         const casacore::String& unit,
         PixelValueManipulatorData::SpectralType specType
             =PixelValueManipulatorData::DEFAULT,
@@ -156,7 +156,7 @@ public:
     );
 
     casacore::Record getProfile(
-        casacore::uInt axis, ImageCollapserData::AggregateType function,
+        unsigned int axis, ImageCollapserData::AggregateType function,
         const casacore::String& unit,
         PixelValueManipulatorData::SpectralType specType
             =PixelValueManipulatorData::DEFAULT,
@@ -172,8 +172,8 @@ public:
         casacore::ImageInterface<T>& target,
         const casacore::ImageInterface<T>& image,
         const casacore::Record& region,
-        const casacore::Vector<casacore::Double>& locatePixel,
-        casacore::Bool verbose
+        const casacore::Vector<double>& locatePixel,
+        bool verbose
     );
 
     // Make a block of regions from a Record
@@ -185,19 +185,19 @@ public:
     );
 
     casacore::Record pixelValue(
-        const casacore::Vector<casacore::Int>& pixel
+        const casacore::Vector<int>& pixel
     ) const;
 
     void pixelValue(
-        casacore::Bool& offImage, casacore::Quantum<T>& value,
-        casacore::Bool& mask, casacore::Vector<casacore::Int>& pos
+        bool& offImage, casacore::Quantum<T>& value,
+        bool& mask, casacore::Vector<int>& pos
     ) const;
 
     // set specified pixels or mask equal to provided scalar value
-    static casacore::Bool set(
+    static bool set(
         SPIIF image, const casacore::String& pixels,
-        const casacore::Int pixelmask, casacore::Record& region,
-        const casacore::Bool list = false
+        const int pixelmask, casacore::Record& region,
+        const bool list = false
     );
 
     // set region name for logging purposes. Only used if the logfile is set.
@@ -212,9 +212,9 @@ protected:
         return std::vector<casacore::Coordinate::Type>();
     }
 
-    casacore::Bool _hasLogfileSupport() const { return true; }
+    bool _hasLogfileSupport() const { return true; }
 
-    casacore::Bool _supportsMultipleRegions() const {return true;}
+    bool _supportsMultipleRegions() const {return true;}
 
 private:
     casacore::IPosition _axes, _lastChunkShape;
@@ -227,22 +227,22 @@ private:
     ) const;
 
     SPIIT _doComposite(
-        casacore::uInt axis, const casacore::String& function, Operator op
+        unsigned int axis, const casacore::String& function, Operator op
     ) const;
 
     SPIIT _doSingle(
-        casacore::uInt axis, const casacore::String& function
+        unsigned int axis, const casacore::String& function
     ) const;
 
     casacore::Record _doWorld(
         SPIIT collapsed, const casacore::String& unit,
         PixelValueManipulatorData::SpectralType specType,
         const casacore::Quantity *const restFreq, const casacore::String& frame,
-        casacore::uInt axis
+        unsigned int axis
     ) const;
 
     void _doNoncomformantUnit(
-        casacore::Vector<casacore::Double>& coords,
+        casacore::Vector<double>& coords,
         const casacore::CoordinateSystem& csys,
         const casacore::String& unit,
         PixelValueManipulatorData::SpectralType specType,
@@ -250,7 +250,7 @@ private:
         const casacore::String& axisUnit
     ) const;
 
-    casacore::Vector<casacore::uInt> _npts(casacore::uInt axis) const;
+    casacore::Vector<unsigned int> _npts(unsigned int axis) const;
 };
 
 }

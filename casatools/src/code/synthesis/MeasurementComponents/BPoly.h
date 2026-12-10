@@ -90,9 +90,9 @@ public:
   virtual casacore::String longTypeName() { return "B Jones Poly (bandpass)"; };
 
   // BPOLY gathers generically...
-  virtual casacore::Bool useGenericGatherForSolve() { return true; };
+  virtual bool useGenericGatherForSolve() { return true; };
   // ...then solves for itself per solution:
-  virtual casacore::Bool useGenericSolveOne() { return false; };
+  virtual bool useGenericSolveOne() { return false; };
 
   // Type of Jones matrix according to nPar()
   virtual Jones::JonesType jonesType() { return Jones::Diagonal; };
@@ -115,7 +115,7 @@ public:
 protected:
 
   // BPOLY has two trivial casacore::Complex parameter (formed at fill)
-  virtual casacore::Int nPar() { return 2; };
+  virtual int nPar() { return 2; };
 
   // Calculate current parameters
   virtual void calcPar();
@@ -128,45 +128,45 @@ private:
   VisSet* vs_p;
 
   // Private variables containing the solver parameters
-  casacore::Int degamp_p, degphase_p;
-  casacore::Bool visnorm_p;
-  casacore::Int maskcenter_p;
-  casacore::Float maskedge_p;
+  int degamp_p, degphase_p;
+  bool visnorm_p;
+  int maskcenter_p;
+  float maskedge_p;
 
   // Derived solver parameters
   // Center mask half width (in channels)
-  casacore::Int maskcenterHalf_p;
+  int maskcenterHalf_p;
   // Fractional edge mask
-  casacore::Float maskedgeFrac_p;
+  float maskedgeFrac_p;
 
   // Some meta info
-  casacore::Double solTimeStamp;
-  casacore::Int solSpwId;
-  casacore::Int solFldId;
+  double solTimeStamp;
+  int solSpwId;
+  int solFldId;
 
   // CalDescId per spw
-  casacore::Vector<casacore::Int> calDescId_p;
+  casacore::Vector<int> calDescId_p;
 
   // Determine if a given channel is masked
-  casacore::Bool maskedChannel (const casacore::Int& chan, const casacore::Int& nChan);
+  bool maskedChannel (const int& chan, const int& nChan);
 
   // Update the output calibration table to include the
   // current solution parameters
   void updateCalTable (const casacore::String& freqGrpName, 
-		       const casacore::Vector<casacore::Int>& antennaId,
+		       const casacore::Vector<int>& antennaId,
 		       const casacore::Vector<casacore::String>& polyType, 
 		       const casacore::Vector<casacore::Complex>& scaleFactor,
-		       const casacore::Matrix<casacore::Double>& validDomain,
-		       const casacore::Matrix<casacore::Double>& polyCoeffAmp,
-		       const casacore::Matrix<casacore::Double>& polyCoeffPhase,
+		       const casacore::Matrix<double>& validDomain,
+		       const casacore::Matrix<double>& polyCoeffAmp,
+		       const casacore::Matrix<double>& polyCoeffPhase,
 		       const casacore::Vector<casacore::String>& phaseUnits,
 		       const casacore::Vector<casacore::Complex>& sideBandRef,
 		       const casacore::Vector<casacore::MFrequency>& refFreq, 
-		       const casacore::Vector<casacore::Int>& refAnt);
+		       const casacore::Vector<int>& refAnt);
 
   // Compute a casacore::Chebyshev polynomial using the CLIC library
-  casacore::Double getChebVal (const casacore::Vector<casacore::Double>& coeff, const casacore::Double& xinit,
-		     const casacore::Double& xfinal, const casacore::Double& x);
+  double getChebVal (const casacore::Vector<double>& coeff, const double& xinit,
+		     const double& xfinal, const double& x);
 
   // Load bandpass parameters from a calibration table and
   // pre-compute the corrections (and their inverse)
@@ -174,24 +174,24 @@ private:
 
   // Utility function to return the bandwidth-weighted average 
   // frequency for a set of spectral window id.'s
-  casacore::Double meanFrequency (const casacore::Vector<casacore::Int>& spwids);
+  double meanFrequency (const casacore::Vector<int>& spwids);
 
   // Utility function to return the frequency group name for a given spw. id.
-  casacore::String freqGrpName (const casacore::Int& spwId);
+  casacore::String freqGrpName (const int& spwId);
 
   // Utility function to return the spw id.'s in a given freq. group
-  casacore::Vector<casacore::Int> spwIdsInGroup (const casacore::String& freqGrpName);
+  casacore::Vector<int> spwIdsInGroup (const casacore::String& freqGrpName);
 
   // Utility function to return the frequency axis for a given spw. id.
-  casacore::Vector<casacore::Double> freqAxis (const casacore::Int& spwId);
+  casacore::Vector<double> freqAxis (const int& spwId);
 
-  void plotsolve2(const casacore::Vector<casacore::Double>& x, 
-		  const casacore::Matrix<casacore::Double>& ampdata, 
-		  const casacore::Matrix<casacore::Double>& phadata, 
-		  const casacore::Matrix<casacore::Double>& wtdata, 
-		  const casacore::Vector<casacore::Int>& ant1idx, const casacore::Vector<casacore::Int>& ant2idx, 
-		  const casacore::Vector<casacore::Double>& amperr, casacore::Matrix<casacore::Double>& ampcoeff, 
-		  const casacore::Vector<casacore::Double>& phaerr, casacore::Matrix<casacore::Double>& phacoeff) ;
+  void plotsolve2(const casacore::Vector<double>& x, 
+		  const casacore::Matrix<double>& ampdata, 
+		  const casacore::Matrix<double>& phadata, 
+		  const casacore::Matrix<double>& wtdata, 
+		  const casacore::Vector<int>& ant1idx, const casacore::Vector<int>& ant2idx, 
+		  const casacore::Vector<double>& amperr, casacore::Matrix<double>& ampcoeff, 
+		  const casacore::Vector<double>& phaerr, casacore::Matrix<double>& phacoeff) ;
 
 };
 

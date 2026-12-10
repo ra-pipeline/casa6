@@ -70,7 +70,7 @@ namespace casa { //# name space casa begins
     
   }
 
-  ImagePol::ImagePol(ImageInterface<Float>& im) :  itsLog(0),itsImPol(0)
+  ImagePol::ImagePol(ImageInterface<float>& im) :  itsLog(0),itsImPol(0)
   {
     open(im);
     
@@ -83,7 +83,7 @@ namespace casa { //# name space casa begins
       delete itsImPol;
   }
 
-  Bool ImagePol::open(ImageInterface<Float>& im){
+  bool ImagePol::open(ImageInterface<float>& im){
     if(!itsLog)
       itsLog= new LogIO();
     if(itsImPol)
@@ -94,8 +94,8 @@ namespace casa { //# name space casa begins
 
   }
 
-  Bool ImagePol::open(const String& infile) {
-    Bool rstat(false);
+  bool ImagePol::open(const String& infile) {
+    bool rstat(false);
 
     if(!itsLog) itsLog = new LogIO();
     *itsLog << LogOrigin("ImagePol", "open(const String& infile)");
@@ -107,7 +107,7 @@ namespace casa { //# name space casa begins
     if(itsImPol) delete itsImPol;
     itsImPol=0;
     //
-    ImageInterface<Float>* imagePointer = 0;
+    ImageInterface<float>* imagePointer = 0;
     ImageUtilities::openImage (imagePointer, infile);
 
     //
@@ -124,13 +124,13 @@ namespace casa { //# name space casa begins
     return rstat;
   }
 
-  Bool
-  ImagePol::imagepoltestimage(const String& outFile, const Vector<Double>& rm,
-			      Bool rmDefault, Double pa0, Double sigma,
-			      Int nx, Int ny, Int nf, Double f0, Double df)
+  bool
+  ImagePol::imagepoltestimage(const String& outFile, const Vector<double>& rm,
+			      bool rmDefault, double pa0, double sigma,
+			      int nx, int ny, int nf, double f0, double df)
   {
 
-    Bool rstat(false);
+    bool rstat(false);
 
     if (itsLog==0) itsLog= new LogIO();
     *itsLog << LogOrigin("ImagePol", "imagepoltestimage");
@@ -144,24 +144,24 @@ namespace casa { //# name space casa begins
     itsImPol = 0;
 
     // If not given make RM with no ambiguity
-    Vector<Float> rm2(rm.size());
+    Vector<float> rm2(rm.size());
     if (rmDefault) {
-      Double l1 = QC::c( ).getValue(Unit("m/s")) / f0;
-      Double l2 = QC::c( ).getValue(Unit("m/s")) / (f0+df);
+      double l1 = QC::c( ).getValue(Unit("m/s")) / f0;
+      double l2 = QC::c( ).getValue(Unit("m/s")) / (f0+df);
       rm2.resize(1);
       rm2(0) = M_PI / 2 / (l1*l1 - l2*l2);
     } else {
-      for (uInt i = 0; i < rm.size(); i++) rm2[i] = rm[i];
+      for (unsigned int i = 0; i < rm.size(); i++) rm2[i] = rm[i];
     }
 
-    const uInt nRM = rm2.nelements();
+    const unsigned int nRM = rm2.nelements();
     //
     if (nRM == 1) {
       *itsLog << LogIO::NORMAL << "Using Rotation Measure = " << rm2(0)
       	      << " radians/m/m" << endl;
     } else {
       *itsLog << LogIO::NORMAL  << "Using Rotation Measures : " << endl;
-      for (uInt i=0; i<nRM; i++) {
+      for (unsigned int i=0; i<nRM; i++) {
 	*itsLog << "                          " << rm2(i)
 		<< " radians/m/m" << endl;
       }
@@ -174,7 +174,7 @@ namespace casa { //# name space casa begins
 
     // Make image
     IPosition shape(4,nx,ny,4,nf);
-    ImageInterface<Float>* pImOut = 0;
+    ImageInterface<float>* pImOut = 0;
     makeIQUVImage(pImOut, outFile, sigma, pa0*M_PI/180.0, rm2, shape, f0, df);
     try {
       itsImPol = new ImagePolarimetry(*pImOut);
@@ -192,11 +192,11 @@ namespace casa { //# name space casa begins
   }
 
 
-  Bool ImagePol::depolratio(ImageInterface<Float>*& returnim,
-			    const String& infile, Bool debias, 
-			    Double clip, Double sigma, 
+  bool ImagePol::depolratio(ImageInterface<float>*& returnim,
+			    const String& infile, bool debias, 
+			    double clip, double sigma, 
 			    const String& outfile){
-    Bool rstat(false);
+    bool rstat(false);
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
       *itsLog <<"No attached image, please use open "
@@ -204,12 +204,12 @@ namespace casa { //# name space casa begins
       return rstat;
     }
     auto im1=itsImPol->imageInterface();
-    std::unique_ptr<ImageInterface<Float> > im2;
+    std::unique_ptr<ImageInterface<float> > im2;
     ImageUtilities::openImage(im2, infile);
-    ImageExpr<Float> tmpim=itsImPol->depolarizationRatio(*im1, *im2, 
+    ImageExpr<float> tmpim=itsImPol->depolarizationRatio(*im1, *im2, 
 							 debias, 
-							 Float(clip),
-							 Float(sigma));
+							 float(clip),
+							 float(sigma));
 
     String err;
     if(!copyImage(returnim, tmpim, outfile, true)){
@@ -222,7 +222,7 @@ namespace casa { //# name space casa begins
   }
 
   
-Bool ImagePol::complexlinpol(const String& outfile) {
+bool ImagePol::complexlinpol(const String& outfile) {
     *itsLog << LogOrigin("ImagePolProxy", __FUNCTION__);
     if (! itsImPol) {
         *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -266,7 +266,7 @@ Bool ImagePol::complexlinpol(const String& outfile) {
   }
 
   // sigma
-  Float ImagePol::sigma(Float clip) const {
+  float ImagePol::sigma(float clip) const {
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -277,21 +277,21 @@ Bool ImagePol::complexlinpol(const String& outfile) {
   }
 
   // Stokes I
-  Bool ImagePol::stokesI(ImageInterface<Float>*& rtnim, const String& outfile){
-    Bool rstat(false);
+  bool ImagePol::stokesI(ImageInterface<float>*& rtnim, const String& outfile){
+    bool rstat(false);
     *itsLog << LogOrigin("imagepol", "stokesI(...)");
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
 	      << LogIO::POST;
       return rstat;
     }
-    ImageExpr<Float> expr = itsImPol->stokesI();
+    ImageExpr<float> expr = itsImPol->stokesI();
     // Create output image
     rstat = copyImage (rtnim, expr, outfile, true);
     return rstat;
   }
 
-  Float ImagePol::sigmaStokesI(Float clip) const {
+  float ImagePol::sigmaStokesI(float clip) const {
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -302,22 +302,22 @@ Bool ImagePol::complexlinpol(const String& outfile) {
   }
 
   // Stokes Q
-  Bool ImagePol::stokesQ(ImageInterface<Float>*& rtnim, const String& outfile){
-    Bool rstat(false);
+  bool ImagePol::stokesQ(ImageInterface<float>*& rtnim, const String& outfile){
+    bool rstat(false);
     *itsLog << LogOrigin("imagepol", "stokesQ(...)");
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
 	      << LogIO::POST;
       return rstat;
     }
-    ImageExpr<Float> expr = itsImPol->stokesQ();
+    ImageExpr<float> expr = itsImPol->stokesQ();
 
     // Create output image if needed
     rstat = copyImage (rtnim, expr, outfile, true);
     return rstat;
   }
 
-  Float ImagePol::sigmaStokesQ(Float clip) const {
+  float ImagePol::sigmaStokesQ(float clip) const {
     *itsLog << LogOrigin("imagepol", "sigmaStokesQ(...)");
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -328,22 +328,22 @@ Bool ImagePol::complexlinpol(const String& outfile) {
   }
 
   // Stokes U
-  Bool ImagePol::stokesU(ImageInterface<Float>*& rtnim, const String& outfile){
-    Bool rstat(false);
+  bool ImagePol::stokesU(ImageInterface<float>*& rtnim, const String& outfile){
+    bool rstat(false);
     *itsLog << LogOrigin("imagepol", "stokesU(...)");
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
 	      << LogIO::POST;
       return rstat;
     }
-    ImageExpr<Float> expr = itsImPol->stokesU();
+    ImageExpr<float> expr = itsImPol->stokesU();
 
     // Create output image if needed
     rstat = copyImage (rtnim, expr, outfile, true);
     return rstat;
   }
 
-  Float ImagePol::sigmaStokesU(Float clip) const {
+  float ImagePol::sigmaStokesU(float clip) const {
     *itsLog << LogOrigin("imagepol", "sigmaStokesU(...)");
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -354,22 +354,22 @@ Bool ImagePol::complexlinpol(const String& outfile) {
   }
 
   // Stokes V
-  Bool ImagePol::stokesV(ImageInterface<Float>*& rtnim, const String& outfile){
-    Bool rstat(false);
+  bool ImagePol::stokesV(ImageInterface<float>*& rtnim, const String& outfile){
+    bool rstat(false);
     *itsLog << LogOrigin("imagepol", "stokesV(...)");
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
 	      << LogIO::POST;
       return rstat;
     }
-    ImageExpr<Float> expr = itsImPol->stokesV();
+    ImageExpr<float> expr = itsImPol->stokesV();
 
     // Create output image if needed
     rstat = copyImage (rtnim, expr, outfile, true);
     return rstat;
   }
 
-  Float ImagePol::sigmaStokesV(Float clip) const {
+  float ImagePol::sigmaStokesV(float clip) const {
    *itsLog << LogOrigin("imagepol", "sigmaStokesV(...)");
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -379,7 +379,7 @@ Bool ImagePol::complexlinpol(const String& outfile) {
     return itsImPol->sigmaStokesV(clip);
   }
 
-  Float ImagePol::sigmaLinPolInt(Float clip, Float sigma) const {
+  float ImagePol::sigmaLinPolInt(float clip, float sigma) const {
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -389,7 +389,7 @@ Bool ImagePol::complexlinpol(const String& outfile) {
     return itsImPol->sigmaLinPolInt(clip, sigma);
   }
 
-  Float ImagePol::sigmaTotPolInt(Float clip, Float sigma) const {
+  float ImagePol::sigmaTotPolInt(float clip, float sigma) const {
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -459,9 +459,9 @@ Bool ImagePol::complexlinpol(const String& outfile) {
     copyMiscellaneous (*pOutComplex, *(itsImPol->imageInterface()));
   }
 
-  Bool ImagePol::sigmaLinPolPosAng(ImageInterface<Float>*& rtnim, Float clip,
-				   Float sigma, const String& outfile) {
-    Bool rstat(false);
+  bool ImagePol::sigmaLinPolPosAng(ImageInterface<float>*& rtnim, float clip,
+				   float sigma, const String& outfile) {
+    bool rstat(false);
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -469,8 +469,8 @@ Bool ImagePol::complexlinpol(const String& outfile) {
       return rstat;
     }
 
-    Bool radians = false;
-    ImageExpr<Float> expr = itsImPol->sigmaLinPolPosAng(radians, clip, sigma);
+    bool radians = false;
+    ImageExpr<float> expr = itsImPol->sigmaLinPolPosAng(radians, clip, sigma);
 
     // Create output image if needed
     rstat = copyImage (rtnim, expr, outfile, true);
@@ -479,9 +479,9 @@ Bool ImagePol::complexlinpol(const String& outfile) {
 
 
   // Fractional linearly polarized intensity
-  Bool ImagePol::fracLinPol(ImageInterface<Float>*& rtnim, Bool debias,
-			    Float clip, Float sigma, const String& outfile) {
-    Bool rstat(false);
+  bool ImagePol::fracLinPol(ImageInterface<float>*& rtnim, bool debias,
+			    float clip, float sigma, const String& outfile) {
+    bool rstat(false);
     *itsLog << LogOrigin("imagepol", "fracLinPol(...)");
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -489,7 +489,7 @@ Bool ImagePol::complexlinpol(const String& outfile) {
       return rstat;
     }
 
-    ImageExpr<Float> expr = itsImPol->fracLinPol(debias, clip, sigma);
+    ImageExpr<float> expr = itsImPol->fracLinPol(debias, clip, sigma);
 
     // Create output image
     rstat = copyImage (rtnim, expr, outfile, true);
@@ -497,9 +497,9 @@ Bool ImagePol::complexlinpol(const String& outfile) {
   }
 
 
-  Bool ImagePol::sigmaFracLinPol(ImageInterface<Float>*& rtnim, Float clip,
-				 Float sigma, const String& outfile){
-    Bool rstat(false);
+  bool ImagePol::sigmaFracLinPol(ImageInterface<float>*& rtnim, float clip,
+				 float sigma, const String& outfile){
+    bool rstat(false);
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -507,7 +507,7 @@ Bool ImagePol::complexlinpol(const String& outfile) {
       return rstat;
     }
 
-    ImageExpr<Float> expr = itsImPol->sigmaFracLinPol(clip, sigma);
+    ImageExpr<float> expr = itsImPol->sigmaFracLinPol(clip, sigma);
 
     // Create output image if needed
     rstat = copyImage (rtnim, expr, outfile, true);
@@ -516,9 +516,9 @@ Bool ImagePol::complexlinpol(const String& outfile) {
 
 
   // Fractional total polarized intensity
-  Bool ImagePol::fracTotPol(ImageInterface<Float>*& rtnim, Bool debias,
-			    Float clip, Float sigma, const String& outfile) {
-    Bool rstat(false);
+  bool ImagePol::fracTotPol(ImageInterface<float>*& rtnim, bool debias,
+			    float clip, float sigma, const String& outfile) {
+    bool rstat(false);
     *itsLog << LogOrigin("imagepol", "fracTotPol(...)");
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -526,7 +526,7 @@ Bool ImagePol::complexlinpol(const String& outfile) {
       return rstat;
     }
 
-    ImageExpr<Float> expr = itsImPol->fracTotPol(debias, clip, sigma);
+    ImageExpr<float> expr = itsImPol->fracTotPol(debias, clip, sigma);
 
     // Create output image if needed
     rstat = copyImage (rtnim, expr, outfile, true);
@@ -534,9 +534,9 @@ Bool ImagePol::complexlinpol(const String& outfile) {
   }
 
 
-  Bool ImagePol::sigmaFracTotPol(ImageInterface<Float>*& rtnim, Float clip,
-		       Float sigma, const String& outfile){
-    Bool rstat(false);
+  bool ImagePol::sigmaFracTotPol(ImageInterface<float>*& rtnim, float clip,
+		       float sigma, const String& outfile){
+    bool rstat(false);
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -544,7 +544,7 @@ Bool ImagePol::complexlinpol(const String& outfile) {
       return rstat;
     }
 
-    ImageExpr<Float> expr = itsImPol->sigmaFracTotPol(clip, sigma);
+    ImageExpr<float> expr = itsImPol->sigmaFracTotPol(clip, sigma);
 
     // Create output image if needed
     rstat = copyImage (rtnim, expr, outfile, true);
@@ -553,21 +553,21 @@ Bool ImagePol::complexlinpol(const String& outfile) {
 
 
   // Depolarization ratio
-  Bool ImagePol::depolarizationRatio (ImageInterface<Float>*& rtnim, 
+  bool ImagePol::depolarizationRatio (ImageInterface<float>*& rtnim, 
 			    const String& infile,
-			    Bool debias, Float clip,
-			    Float sigma, const String& outfile) {
-    Bool rstat(false);
+			    bool debias, float clip,
+			    float sigma, const String& outfile) {
+    bool rstat(false);
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
       *itsLog << "No attached image, please use open "
 	      << LogIO::EXCEPTION;
     }
     auto imagePointer1 = itsImPol->imageInterface();
-    ImageInterface<Float>* imagePointer2 = 0;
+    ImageInterface<float>* imagePointer2 = 0;
     ImageUtilities::openImage (imagePointer2, infile);
     //
-    ImageExpr<Float> expr =
+    ImageExpr<float> expr =
       ImagePolarimetry::depolarizationRatio(*imagePointer1, *imagePointer2,
 					    debias, clip, sigma);
     //
@@ -581,11 +581,11 @@ Bool ImagePol::complexlinpol(const String& outfile) {
   }
 
 
-  Bool ImagePol::sigmaDepolarizationRatio (ImageInterface<Float>*& rtnim,
+  bool ImagePol::sigmaDepolarizationRatio (ImageInterface<float>*& rtnim,
 				 const String& infile,
-				 Bool debias, Float clip,
-				 Float sigma, const String& outfile) {
-    Bool rstat(false);
+				 bool debias, float clip,
+				 float sigma, const String& outfile) {
+    bool rstat(false);
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -595,10 +595,10 @@ Bool ImagePol::complexlinpol(const String& outfile) {
     //
     auto imagePointer1 = itsImPol->imageInterface();
     //
-    ImageInterface<Float>* imagePointer2 = 0;
+    ImageInterface<float>* imagePointer2 = 0;
     ImageUtilities::openImage(imagePointer2, infile);
     //
-    ImageExpr<Float> expr =
+    ImageExpr<float> expr =
       ImagePolarimetry::sigmaDepolarizationRatio(*imagePointer1,
 						 *imagePointer2,
 						 debias, clip, sigma);
@@ -618,7 +618,7 @@ Bool ImagePol::complexlinpol(const String& outfile) {
 			      const String& outfilePA,
 			      const String& outfileReal,
 			      const String& outfileImag,
-			      Bool zeroZeroLag) {
+			      bool zeroZeroLag) {
 
     *itsLog << LogOrigin("imagepol", __FUNCTION__, WHERE);
     if(itsImPol==0){
@@ -641,16 +641,16 @@ Bool ImagePol::complexlinpol(const String& outfile) {
 	       itsImPol->isMasked(), true);
 
     // Make output amplitude and position angle images
-    ImageInterface<Float>* pOutAmp = 0;
-    ImageInterface<Float>* pOutPA = 0;
+    ImageInterface<float>* pOutAmp = 0;
+    ImageInterface<float>* pOutPA = 0;
     makeImage (pOutAmp, outfileAmp, cSysPol, shapePol,
 	       itsImPol->isMasked(), false);
     makeImage (pOutPA, outfilePA, cSysPol, shapePol,
 	       itsImPol->isMasked(), false);
 
     // Make output real and imaginary images
-    ImageInterface<Float>* pOutReal = 0;
-    ImageInterface<Float>* pOutImag = 0;
+    ImageInterface<float>* pOutReal = 0;
+    ImageInterface<float>* pOutImag = 0;
     makeImage (pOutReal, outfileReal, cSysPol, shapePol,
 	       itsImPol->isMasked(), false);
     makeImage (pOutImag, outfileImag, cSysPol, shapePol,
@@ -664,7 +664,7 @@ Bool ImagePol::complexlinpol(const String& outfile) {
     auto p = itsImPol->imageInterface();
     if (pOutAmp!=0) {
       LatticeExprNode node(abs(*pOutComplex));
-      LatticeExpr<Float> le(node);
+      LatticeExpr<float> le(node);
       LatticeUtilities::copyDataAndMask(*itsLog, *pOutAmp, le);
       //
       pOutAmp->setCoordinateInfo(pOutComplex->coordinates());
@@ -675,7 +675,7 @@ Bool ImagePol::complexlinpol(const String& outfile) {
     }
     if (pOutPA!=0) {
       LatticeExprNode node(pa(imag(*pOutComplex),real(*pOutComplex)));  // degrees
-      LatticeExpr<Float> le(node);
+      LatticeExpr<float> le(node);
       LatticeUtilities::copyDataAndMask(*itsLog, *pOutPA, le);
       //
       pOutPA->setCoordinateInfo(pOutComplex->coordinates());
@@ -686,7 +686,7 @@ Bool ImagePol::complexlinpol(const String& outfile) {
     }
     if (pOutReal!=0) {
       LatticeExprNode node(real(*pOutComplex));
-      LatticeExpr<Float> le(node);
+      LatticeExpr<float> le(node);
       LatticeUtilities::copyDataAndMask(*itsLog, *pOutReal, le);
       pOutReal->setCoordinateInfo(pOutComplex->coordinates());
       copyMiscellaneous (*pOutReal, *p);
@@ -696,7 +696,7 @@ Bool ImagePol::complexlinpol(const String& outfile) {
     }
     if (pOutImag!=0) {
       LatticeExprNode node(imag(*pOutComplex));
-      LatticeExpr<Float> le(node);
+      LatticeExpr<float> le(node);
       LatticeUtilities::copyDataAndMask(*itsLog, *pOutImag, le);
       pOutImag->setCoordinateInfo(pOutComplex->coordinates());
       copyMiscellaneous (*pOutImag, *p);
@@ -710,8 +710,8 @@ void ImagePol::rotationMeasure(
     const String& outRM, const String& outRMErr,
     const String& outPA0, const String& outPA0Err,
     const String& outNTurns, const String& outChiSq,
-    Int axis2, Float sigmaQU, Float rmFg,
-    Float rmMax, Float maxPaErr
+    int axis2, float sigmaQU, float rmFg,
+    float rmMax, float maxPaErr
 ) {
     // Find Rotation Measure from traditional method
     *itsLog << LogOrigin("ImagePol", __func__);
@@ -723,34 +723,34 @@ void ImagePol::rotationMeasure(
     // Make output images.  Give them all a mask as we don't know if output
     // will be masked or not.
     CoordinateSystem cSysRM;
-    Int fAxis, sAxis;
-    Int axis = axis2;
+    int fAxis, sAxis;
+    int axis = axis2;
     IPosition shapeRM = itsImPol->rotationMeasureShape(
         cSysRM, fAxis, sAxis, *itsLog, axis
     );
-    ImageInterface<Float>* pRMOut = 0;
-    ImageInterface<Float>* pRMOutErr = 0;
+    ImageInterface<float>* pRMOut = 0;
+    ImageInterface<float>* pRMOutErr = 0;
     makeImage (pRMOut, outRM, cSysRM, shapeRM, true, false);
     // manage naked pointers so exception throwing doesn't leave open images
-    std::unique_ptr<ImageInterface<Float> > managed5(pRMOut);
+    std::unique_ptr<ImageInterface<float> > managed5(pRMOut);
     makeImage (pRMOutErr, outRMErr, cSysRM, shapeRM, true, false);
-    std::unique_ptr<ImageInterface<Float> > managed6(pRMOutErr);
+    std::unique_ptr<ImageInterface<float> > managed6(pRMOutErr);
     CoordinateSystem cSysPA;
     IPosition shapePA = itsImPol->positionAngleShape(
         cSysPA, fAxis, sAxis, *itsLog, axis
     );
-    ImageInterface<Float>* pPA0Out = 0;
-    ImageInterface<Float>* pPA0OutErr = 0;
+    ImageInterface<float>* pPA0Out = 0;
+    ImageInterface<float>* pPA0OutErr = 0;
     makeImage (pPA0Out, outPA0, cSysPA, shapePA, true, false);
-    std::unique_ptr<ImageInterface<Float> > managed1(pPA0Out);
+    std::unique_ptr<ImageInterface<float> > managed1(pPA0Out);
     makeImage (pPA0OutErr, outPA0Err, cSysPA, shapePA, true, false);
-    std::unique_ptr<ImageInterface<Float> > managed2(pPA0OutErr);
-    ImageInterface<Float>* pNTurnsOut = 0;
+    std::unique_ptr<ImageInterface<float> > managed2(pPA0OutErr);
+    ImageInterface<float>* pNTurnsOut = 0;
     makeImage (pNTurnsOut, outNTurns, cSysRM, shapeRM, true, false);
-    std::unique_ptr<ImageInterface<Float> > managed3(pNTurnsOut);
-    ImageInterface<Float>* pChiSqOut = 0;
+    std::unique_ptr<ImageInterface<float> > managed3(pNTurnsOut);
+    ImageInterface<float>* pChiSqOut = 0;
     makeImage (pChiSqOut, outChiSq, cSysRM, shapeRM, true, false);
-    std::unique_ptr<ImageInterface<Float> > managed4(pChiSqOut);
+    std::unique_ptr<ImageInterface<float> > managed4(pChiSqOut);
     itsImPol->rotationMeasure(
     	pRMOut, pRMOutErr, pPA0Out, pPA0OutErr,
     	pNTurnsOut, pChiSqOut, 
@@ -797,8 +797,8 @@ void ImagePol::rotationMeasure(
 	      << LogIO::EXCEPTION;
     }
 
-    Bool doRI = !real.empty() && !imag.empty();
-    Bool doAP = !amp.empty() && !phase.empty();
+    bool doRI = !real.empty() && !imag.empty();
+    bool doAP = !amp.empty() && !phase.empty();
     if (doRI && doAP) {
       *itsLog << "You must give either real and imaginary, or amplitude and phase; Not all four of them"
 	      << LogIO::EXCEPTION;
@@ -814,10 +814,10 @@ void ImagePol::rotationMeasure(
     // Make Expression. Only limited Stokes types that make sense are allowed.
     ImageExpr<Complex>* pExpr = 0;
     if (doRI) {
-      PagedImage<Float> rr(real);
+      PagedImage<float> rr(real);
       Stokes::StokesTypes tR = stokesType(rr.coordinates());
       //
-      PagedImage<Float> ii(imag);
+      PagedImage<float> ii(imag);
       Stokes::StokesTypes tI = stokesType(ii.coordinates());
       //
       if (tR!=Stokes::Q || tI!=Stokes::U) {
@@ -831,17 +831,17 @@ void ImagePol::rotationMeasure(
       pExpr = new ImageExpr<Complex>(le, String("ComplexLinearPolarization"));
       fiddleStokesCoordinate(*pExpr, typeOut);
     } else {
-      PagedImage<Float> aa(amp);
+      PagedImage<float> aa(amp);
       Stokes::StokesTypes tA = stokesType(aa.coordinates());
       //
-      PagedImage<Float> pp(phase);
+      PagedImage<float> pp(phase);
       Stokes::StokesTypes tP = stokesType(pp.coordinates());
       //
       if (tP!=Stokes::Pangle) {
 	*itsLog << "The phase must be of Stokes type position angle (Pangle)"
 		<< LogIO::EXCEPTION;
       }
-      Float fac = 1.0;
+      float fac = 1.0;
       String units = pp.units().getName();
       if (casacore::StringContains(units, String("deg"))) {
 	fac = M_PI / 180.0;
@@ -894,9 +894,9 @@ void ImagePol::rotationMeasure(
 
   // Private functions
 
-  Bool ImagePol::copyImage(ImageInterface<Float>*& out, 
-			   const ImageInterface<Float>& in, 
-			   const String& outfile, Bool overwrite){
+  bool ImagePol::copyImage(ImageInterface<float>*& out, 
+			   const ImageInterface<float>& in, 
+			   const String& outfile, bool overwrite){
 
     // if no outfile, just make out image from the input image
     if (outfile.empty()){
@@ -914,7 +914,7 @@ void ImagePol::rotationMeasure(
     }
 
     // Create output image
-    out= new PagedImage<Float>(in.shape(), in.coordinates(), outfile);
+    out= new PagedImage<float>(in.shape(), in.coordinates(), outfile);
     if (out == 0) {
       *itsLog << "Failed to create PagedImage" << LogIO::EXCEPTION;
     } else {
@@ -933,7 +933,7 @@ void ImagePol::rotationMeasure(
 
   }
 
-  Bool ImagePol::makeMask(ImageInterface<Float>& out, Bool init){
+  bool ImagePol::makeMask(ImageInterface<float>& out, bool init){
 
     if (out.canDefineRegion()) {
 
@@ -957,7 +957,7 @@ void ImagePol::rotationMeasure(
     }
     
   }
-  Bool ImagePol::makeMask(ImageInterface<Complex>& out, Bool init){
+  bool ImagePol::makeMask(ImageInterface<Complex>& out, bool init){
 
     if (out.canDefineRegion()) {
 
@@ -983,10 +983,10 @@ void ImagePol::rotationMeasure(
   }
 
 
-  Bool ImagePol::makeImage(ImageInterface<Float>*& out, 
+  bool ImagePol::makeImage(ImageInterface<float>*& out, 
 			   const String& outfile, const CoordinateSystem& cSys,
-			   const IPosition& shape, Bool isMasked,
-			   Bool tempAllowed) {
+			   const IPosition& shape, bool isMasked,
+			   bool tempAllowed) {
     // Verify outfile
     if (outfile.empty()) {
       if (!tempAllowed) return false;
@@ -1000,20 +1000,20 @@ void ImagePol::rotationMeasure(
     //}
 
 
-    uInt ndim = shape.nelements();
+    unsigned int ndim = shape.nelements();
     if (ndim != cSys.nPixelAxes()) {
       *itsLog << "Supplied CoordinateSystem and image shape are inconsistent"
 	      << LogIO::EXCEPTION;
     }
     if (outfile.empty()) {
-       out = new TempImage<Float>(shape, cSys);
+       out = new TempImage<float>(shape, cSys);
        if (out == 0) {
           *itsLog << "Failed to create TempImage" << LogIO::EXCEPTION;
        }
        *itsLog << LogIO::NORMAL << "Creating (temp)image of shape "
 	       << out->shape() << LogIO::POST;
     } else {
-       out = new PagedImage<Float>(shape, cSys, outfile);
+       out = new PagedImage<float>(shape, cSys, outfile);
        if (out == 0) {
 	 *itsLog << "Failed to create PagedImage" << LogIO::EXCEPTION;
        }
@@ -1028,10 +1028,10 @@ void ImagePol::rotationMeasure(
     return true;
   }
 
-Bool ImagePol::_makeImage(
+bool ImagePol::_makeImage(
     ImageInterface<Complex>*& out, const String& outfile,
-    const CoordinateSystem& cSys, const IPosition& shape, Bool isMasked,
-    Bool tempAllowed
+    const CoordinateSystem& cSys, const IPosition& shape, bool isMasked,
+    bool tempAllowed
 ) {
     const auto ndim = shape.nelements();
     if (ndim != cSys.nPixelAxes()) {
@@ -1086,30 +1086,30 @@ SPIIC ImagePol::_makeImage(
 }
 
   void ImagePol::copyMiscellaneous (ImageInterface<Complex>& out,
-				    const ImageInterface<Float>& in)
+				    const ImageInterface<float>& in)
   {
     out.setMiscInfo(in.miscInfo());
     out.appendLog(in.logger());
   }
 
-  void ImagePol::copyMiscellaneous (ImageInterface<Float>& out,
-				    const ImageInterface<Float>& in)
+  void ImagePol::copyMiscellaneous (ImageInterface<float>& out,
+				    const ImageInterface<float>& in)
   {
     out.setMiscInfo(in.miscInfo());
     out.appendLog(in.logger());
   }
 
 
-  void ImagePol::fiddleStokesCoordinate(ImageInterface<Float>& ie,
+  void ImagePol::fiddleStokesCoordinate(ImageInterface<float>& ie,
 					Stokes::StokesTypes type)
   {
     CoordinateSystem cSys = ie.coordinates();
     //
-    Int afterCoord = -1;
-    Int iStokes = cSys.findCoordinate(Coordinate::STOKES, afterCoord);
+    int afterCoord = -1;
+    int iStokes = cSys.findCoordinate(Coordinate::STOKES, afterCoord);
     //
-    Vector<Int> which(1);
-    which(0) = Int(type);
+    Vector<int> which(1);
+    which(0) = int(type);
     StokesCoordinate stokes(which);
     cSys.replaceCoordinate(stokes, iStokes);
     ie.setCoordinateInfo(cSys);
@@ -1120,23 +1120,23 @@ SPIIC ImagePol::_makeImage(
   {
     CoordinateSystem cSys = ie.coordinates();
     //
-    Int afterCoord = -1;
-    Int iStokes = cSys.findCoordinate(Coordinate::STOKES, afterCoord);
+    int afterCoord = -1;
+    int iStokes = cSys.findCoordinate(Coordinate::STOKES, afterCoord);
     //
-    Vector<Int> which(1);
-    which(0) = Int(type);
+    Vector<int> which(1);
+    which(0) = int(type);
     StokesCoordinate stokes(which);
     cSys.replaceCoordinate(stokes, iStokes);
     ie.setCoordinateInfo(cSys);
   }
 
 
-  Bool ImagePol::makeIQUVImage (ImageInterface<Float>*& pImOut, 
+  bool ImagePol::makeIQUVImage (ImageInterface<float>*& pImOut, 
 				const String& outfile, 
-				Double sigma, Double pa0, 
-				const Vector<Float>& rm, 
+				double sigma, double pa0, 
+				const Vector<float>& rm, 
 				const IPosition& shape,
-				Double f0, Double dF)
+				double f0, double dF)
     //
     // Must be 4D
     //
@@ -1147,7 +1147,7 @@ SPIIC ImagePol::_makeImage(
     CoordinateSystem cSys;
     CoordinateUtil::addDirAxes(cSys);
     //
-    Vector<Int> whichStokes(4);
+    Vector<int> whichStokes(4);
     whichStokes(0) = Stokes::I;
     whichStokes(1) = Stokes::Q;
     whichStokes(2) = Stokes::U;
@@ -1155,9 +1155,9 @@ SPIIC ImagePol::_makeImage(
     StokesCoordinate stokesCoord(whichStokes);
     cSys.addCoordinate(stokesCoord);
     //
-    const Int nchan = shape(3);
-    Double df = dF / nchan;
-    Double refpix = 0.0;
+    const int nchan = shape(3);
+    double df = dF / nchan;
+    double refpix = 0.0;
     SpectralCoordinate spectCoord(MFrequency::TOPO, f0, df, refpix, f0);
     cSys.addCoordinate(spectCoord);
    
@@ -1167,16 +1167,16 @@ SPIIC ImagePol::_makeImage(
     // Make image 
     makeImage (pImOut, outfile, cSys, shape, false, true);
     //
-    uInt stokesAxis = 2;
-    uInt spectralAxis = 3;
+    unsigned int stokesAxis = 2;
+    unsigned int spectralAxis = 3;
    
     // Fill image with I, Q, U and V. 
     fillIQUV (*pImOut, stokesAxis, spectralAxis, rm, pa0);
 
     // Add noise 
-    Array<Float> slice = pImOut->get();
-    Float maxVal = max(slice);
-    Float t = sigma * maxVal;
+    Array<float> slice = pImOut->get();
+    float maxVal = max(slice);
+    float t = sigma * maxVal;
     *itsLog << LogIO::NORMAL << "Using sigma            = "
 	    << t << LogIO::POST;
     MLCG gen;
@@ -1186,9 +1186,9 @@ SPIIC ImagePol::_makeImage(
     return true;
   }
 
-Bool  ImagePol::fillIQUV (ImageInterface<Float>& im, uInt stokesAxis, 
-                         uInt spectralAxis, const Vector<Float>& rm, 
-                         Float pa0)
+bool  ImagePol::fillIQUV (ImageInterface<float>& im, unsigned int stokesAxis, 
+                         unsigned int spectralAxis, const Vector<float>& rm, 
+                         float pa0)
   //
   // Image must be 4D
   //
@@ -1196,41 +1196,41 @@ Bool  ImagePol::fillIQUV (ImageInterface<Float>& im, uInt stokesAxis,
 
   // Find spectral coordinate
   const CoordinateSystem& cSys = im.coordinates();   
-  Int spectralCoord, iDum;
+  int spectralCoord, iDum;
   cSys.findPixelAxis(spectralCoord, iDum, spectralAxis);
   const SpectralCoordinate& sC = cSys.spectralCoordinate(spectralCoord);
   //
   IPosition shape = im.shape();
-  Double c = QC::c( ).getValue(Unit("m/s"));
-  Double lambdasq;
+  double c = QC::c( ).getValue(Unit("m/s"));
+  double lambdasq;
   MFrequency freq;
   IPosition blc(4,0);
   IPosition trc(shape-1);
   //
-  Double ii = 2.0;                      // arbitrary
-  Double vv = 0.05 * ii;                // arbitrary
-  const Int n = shape(3);
-  const uInt nRM = rm.nelements();
-  for (Int i=0; i<n; i++) {
-    if (!sC.toWorld(freq, Double(i))) {
+  double ii = 2.0;                      // arbitrary
+  double vv = 0.05 * ii;                // arbitrary
+  const int n = shape(3);
+  const unsigned int nRM = rm.nelements();
+  for (int i=0; i<n; i++) {
+    if (!sC.toWorld(freq, double(i))) {
       *itsLog << sC.errorMessage() << LogIO::EXCEPTION;
     }
-    Double fac = c / freq.get(Unit("Hz")).getValue();
+    double fac = c / freq.get(Unit("Hz")).getValue();
     lambdasq = fac*fac;
     //
-    Double chi = rm(0)*lambdasq + pa0;
-    Double q = cos(2*chi);
-    Double u = sin(2*chi);
+    double chi = rm(0)*lambdasq + pa0;
+    double q = cos(2*chi);
+    double u = sin(2*chi);
     //
     if (nRM > 1) {
-      for (uInt j=1; j<nRM; j++) {
+      for (unsigned int j=1; j<nRM; j++) {
 	chi = rm(j)*lambdasq + pa0;
 	q += cos(2*chi);
 	u += sin(2*chi);
       }
     }
-    q = q / Double(nRM);
-    u = u / Double(nRM);
+    q = q / double(nRM);
+    u = u / double(nRM);
     //
     blc(spectralAxis) = i;                // channel
     trc(spectralAxis) = i;
@@ -1238,14 +1238,14 @@ Bool  ImagePol::fillIQUV (ImageInterface<Float>& im, uInt stokesAxis,
       blc(stokesAxis) = 1;                // Q       
       trc(stokesAxis) = 1;                
       Slicer sl(blc, trc, Slicer::endIsLast);
-      SubImage<Float> subImage(im, sl, true);
+      SubImage<float> subImage(im, sl, true);
       subImage.set(q);
     }
     {
       blc(stokesAxis) = 2;                // U
       trc(stokesAxis) = 2;                
       Slicer sl(blc, trc, Slicer::endIsLast);
-      SubImage<Float> subImage(im, sl, true);
+      SubImage<float> subImage(im, sl, true);
       subImage.set(u);
     }
   }
@@ -1256,25 +1256,25 @@ Bool  ImagePol::fillIQUV (ImageInterface<Float>& im, uInt stokesAxis,
     blc(stokesAxis) = 0;                // I
     trc(stokesAxis) = 0;                
     Slicer sl(blc, trc, Slicer::endIsLast);
-    SubImage<Float> subImage(im, sl, true);
+    SubImage<float> subImage(im, sl, true);
     subImage.set(ii);
   }
   {
     blc(stokesAxis) = 3;                // V
     trc(stokesAxis) = 3;                
     Slicer sl(blc, trc, Slicer::endIsLast);
-    SubImage<Float> subImage(im, sl, true);
+    SubImage<float> subImage(im, sl, true);
     subImage.set(vv);
   }
   return true;
   
 }
 
-void ImagePol::addNoise (Array<Float>& slice, Normal& noiseGen) 
+void ImagePol::addNoise (Array<float>& slice, Normal& noiseGen) 
 {
-   Bool deleteIt;
-   Float* p = slice.getStorage(deleteIt);
-   for (uInt i=0; i<slice.nelements(); i++) {
+   bool deleteIt;
+   float* p = slice.getStorage(deleteIt);
+   for (unsigned int i=0; i<slice.nelements(); i++) {
       p[i] += noiseGen();
    }
    slice.putStorage(p, deleteIt);
@@ -1282,16 +1282,16 @@ void ImagePol::addNoise (Array<Float>& slice, Normal& noiseGen)
 
 void ImagePol::centreRefPix (CoordinateSystem& cSys, const IPosition& shape)
 {
-   Int after = -1;
-   Int iS = cSys.findCoordinate(Coordinate::STOKES, after);
-   Int sP = -1;
+   int after = -1;
+   int iS = cSys.findCoordinate(Coordinate::STOKES, after);
+   int sP = -1;
    if (iS>=0) {
-      Vector<Int> pixelAxes = cSys.pixelAxes(iS);
+      Vector<int> pixelAxes = cSys.pixelAxes(iS);
       sP = pixelAxes(0);
    }
-   Vector<Double> refPix = cSys.referencePixel();
-   for (Int i=0; i<Int(refPix.nelements()); i++) {
-     if (i!=sP) refPix(i) = Double(shape(i) / 2);
+   Vector<double> refPix = cSys.referencePixel();
+   for (int i=0; i<int(refPix.nelements()); i++) {
+     if (i!=sP) refPix(i) = double(shape(i) / 2);
    }     
    cSys.setReferencePixel(refPix);
 }
@@ -1300,10 +1300,10 @@ void ImagePol::centreRefPix (CoordinateSystem& cSys, const IPosition& shape)
 Stokes::StokesTypes ImagePol::stokesType(const CoordinateSystem& cSys) 
 {
   Stokes::StokesTypes type = Stokes::Undefined;
-  Int afterCoord = -1;
-  Int iStokes = cSys.findCoordinate(Coordinate::STOKES, afterCoord);
+  int afterCoord = -1;
+  int iStokes = cSys.findCoordinate(Coordinate::STOKES, afterCoord);
   if (iStokes >=0) {
-    Vector<Int> which = cSys.stokesCoordinate(iStokes).stokes();
+    Vector<int> which = cSys.stokesCoordinate(iStokes).stokes();
     if (which.nelements()>1) {
         *itsLog << "Stokes axis must be of length unity" << LogIO::EXCEPTION;
       } else {

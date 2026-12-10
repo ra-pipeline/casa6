@@ -7,7 +7,7 @@ namespace casa {
 template<class T> TwoPointCorrelator<T>::TwoPointCorrelator(
 	const SPCIIT image, const casacore::Record *const region,
 	const casacore::String& maskInp,
-	const casacore::String& outname, casacore::Bool overwrite
+	const casacore::String& outname, bool overwrite
 ) : ImageTask<T>(
 		image, region, maskInp, outname, overwrite
 ) {
@@ -17,7 +17,7 @@ template<class T> TwoPointCorrelator<T>::TwoPointCorrelator(
 template<class T> void TwoPointCorrelator<T>::setAxes(const casacore::IPosition& axes) {
 	auto ndim = this->_getImage()->ndim();
 	ThrowIf(
-		! axes.empty() && *max_element(axes.begin(), axes.end()) >= (casacore::Int)ndim,
+		! axes.empty() && *max_element(axes.begin(), axes.end()) >= (int)ndim,
 		"All axes must be less than the number of "
 		"axes in the image which is " + casacore::String(casacore::ValueToString(ndim))
 	);
@@ -47,7 +47,7 @@ template<class T> SPIIT TwoPointCorrelator<T>::correlate() {
 	// Do the work.  The Miscellaneous items and units are dealt with
 	// by function ImageTwoPtCorr::autoCorrelation
 	ImageTwoPtCorr<T> twoPt;
-	casacore::Bool showProgress = true;
+	bool showProgress = true;
 	twoPt.autoCorrelation(tmp, *subImage, axes, _method, showProgress);
 	return this->_prepareOutputImage(tmp);
 }

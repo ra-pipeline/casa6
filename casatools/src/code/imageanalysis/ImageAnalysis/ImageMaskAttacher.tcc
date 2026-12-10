@@ -27,9 +27,9 @@
 
 namespace casa {
 
-template<class T> casacore::Bool ImageMaskAttacher::makeMask(
+template<class T> bool ImageMaskAttacher::makeMask(
 	casacore::ImageInterface<T>& out, casacore::String& maskName,
-	casacore::Bool init, casacore::Bool makeDefault, casacore::LogIO& os, casacore::Bool list
+	bool init, bool makeDefault, casacore::LogIO& os, bool list
 ) {
 	os << casacore::LogOrigin("ImageMaskAttacher", __func__);
 	if (out.canDefineRegion()) {

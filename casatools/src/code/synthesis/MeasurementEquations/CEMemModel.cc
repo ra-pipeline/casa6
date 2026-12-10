@@ -55,13 +55,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 //----------------------------------------------------------------------
 CEMemModel::CEMemModel(Entropy &ent, 
-		       Lattice<Float> & model,
-		       uInt nIntegrations,
-		       Float sigma,
-		       Float targetFlux,
-		       Bool useFluxConstraint,
-		       Bool initializeModel,
-		       Bool doImageplane) :
+		       Lattice<float> & model,
+		       unsigned int nIntegrations,
+		       float sigma,
+		       float targetFlux,
+		       bool useFluxConstraint,
+		       bool initializeModel,
+		       bool doImageplane) :
   itsEntropy_ptr(&ent),
   itsResidualEquation_ptr(0),
   itsModel_ptr(&model),
@@ -87,14 +87,14 @@ CEMemModel::CEMemModel(Entropy &ent,
 
 //----------------------------------------------------------------------
 CEMemModel::CEMemModel(Entropy &ent, 
-		       Lattice<Float> & model,
-		       Lattice<Float> & prior,
-		       uInt nIntegrations,
-		       Float sigma,
-		       Float targetFlux,
-		       Bool useFluxConstraint,
-		       Bool initializeModel,
-		       Bool doImageplane) :
+		       Lattice<float> & model,
+		       Lattice<float> & prior,
+		       unsigned int nIntegrations,
+		       float sigma,
+		       float targetFlux,
+		       bool useFluxConstraint,
+		       bool initializeModel,
+		       bool doImageplane) :
   itsEntropy_ptr(&ent),
   itsResidualEquation_ptr(0),
   itsModel_ptr(&model),
@@ -120,15 +120,15 @@ CEMemModel::CEMemModel(Entropy &ent,
 
 //----------------------------------------------------------------------
 CEMemModel::CEMemModel(Entropy &ent, 
-		       Lattice<Float> & model,
-		       Lattice<Float> & prior,
-		       Lattice<Float> & mask,
-		       uInt nIntegrations,
-		       Float sigma,
-		       Float targetFlux,
-		       Bool useFluxConstraint,
-		       Bool initializeModel,
-		       Bool doImageplane)
+		       Lattice<float> & model,
+		       Lattice<float> & prior,
+		       Lattice<float> & mask,
+		       unsigned int nIntegrations,
+		       float sigma,
+		       float targetFlux,
+		       bool useFluxConstraint,
+		       bool initializeModel,
+		       bool doImageplane)
   :
   itsEntropy_ptr(&ent),
   itsResidualEquation_ptr(0),
@@ -165,7 +165,7 @@ CEMemModel::~CEMemModel()
 
 
 //----------------------------------------------------------------------
-void CEMemModel::setPrior(Lattice<Float> & prior)
+void CEMemModel::setPrior(Lattice<float> & prior)
 {
   checkImages(itsModel_ptr, &prior); 
   itsPrior_ptr = &prior; 
@@ -173,19 +173,19 @@ void CEMemModel::setPrior(Lattice<Float> & prior)
 }
 
 //----------------------------------------------------------------------
-Float CEMemModel::getThreshold()
+float CEMemModel::getThreshold()
 {
   if (itsThresholdSpeedup<= 0.0) {
     return itsThreshold0;
   } else {
-    Float factor = (1 + (Float)(itsIteration - itsFirstIteration)/((Float)(itsThresholdSpeedup)) );
+    float factor = (1 + (float)(itsIteration - itsFirstIteration)/((float)(itsThresholdSpeedup)) );
     return (itsThreshold0 * factor);
   }
 };
 
 
 //----------------------------------------------------------------------
-Bool CEMemModel::initStuff()
+bool CEMemModel::initStuff()
 {
   checkImage(itsModel_ptr);
 
@@ -201,14 +201,14 @@ Bool CEMemModel::initStuff()
   formFlux();
   itsDefaultLevel = abs(itsTargetFlux) / itsNumberPixels;
 
-  Float clipVal = 1.0e-7;
+  float clipVal = 1.0e-7;
   if (itsPrior_ptr != 0) {
     itsDefaultLevel = 0.0;
-    Lattice<Float> &prior = *itsPrior_ptr;
-    prior.copyData(  (LatticeExpr<Float>) (iif(prior < clipVal, clipVal, prior)) );     
+    Lattice<float> &prior = *itsPrior_ptr;
+    prior.copyData(  (LatticeExpr<float>) (iif(prior < clipVal, clipVal, prior)) );     
   }
 
-  Lattice<Float> &model = *itsModel_ptr;
+  Lattice<float> &model = *itsModel_ptr;
   if (itsInitializeModel) {
     if (itsDefaultLevel > 0.0) {
       model.set(itsDefaultLevel);
@@ -217,7 +217,7 @@ Bool CEMemModel::initStuff()
     }
   } else {
     // use the model passed in, but clip it to avoid negativity
-     model.copyData( (LatticeExpr<Float>) (iif(model<clipVal, clipVal, model)) );     
+     model.copyData( (LatticeExpr<float>) (iif(model<clipVal, clipVal, model)) );     
   }
 
   applyMask( model );  // zero out masked pixels in model
@@ -230,12 +230,12 @@ Bool CEMemModel::initStuff()
   itsDoInit = true;
   itsAlpha = 0;
   itsBeta = 0;
-  Bool isOK = true;
+  bool isOK = true;
 
   //Create temporary images
 
-  itsStep_ptr = new TempLattice<Float> (itsModel_ptr->shape(), 2);
-  itsResidual_ptr = new TempLattice<Float> (itsModel_ptr->shape(), 2);
+  itsStep_ptr = new TempLattice<float> (itsModel_ptr->shape(), 2);
+  itsResidual_ptr = new TempLattice<float> (itsModel_ptr->shape(), 2);
   if (itsStep_ptr &&  itsResidual_ptr) {
     itsStep_ptr->set(0.0);
     itsResidual_ptr->set(0.0);
@@ -260,7 +260,7 @@ void CEMemModel::initializeAlphaBeta()
     itsAlpha = max(0.0,  itsGDG(H,C)/ itsGDG(C,C) );
     itsBeta = 0.0;
   } else {
-    Double det = itsGDG(C,C)*itsGDG(F,F) - itsGDG(C,F)*itsGDG(C,F);
+    double det = itsGDG(C,C)*itsGDG(F,F) - itsGDG(C,F)*itsGDG(C,F);
     itsAlpha = (itsGDG(F,F)*itsGDG(H,C) - itsGDG(C,F)*itsGDG(H,F) )/det;
     itsBeta =  (itsGDG(C,C)*itsGDG(H,F) - itsGDG(C,F)*itsGDG(H,C) )/det;
   }
@@ -273,13 +273,13 @@ void CEMemModel::updateAlphaBeta()
 {
 
   // code stolen from SDE's mem.f
-  Double a = itsGDG(C,J)/itsGDG(C,C);
-  Double b = square(a) - (itsGDG(J, J) - itsGain*itsLength)/ itsGDG(C, C);
+  double a = itsGDG(C,J)/itsGDG(C,C);
+  double b = square(a) - (itsGDG(J, J) - itsGain*itsLength)/ itsGDG(C, C);
 
-  Double dAMax;
-  Double dAMin;
-  Double dBMax;
-  Double dBMin;
+  double dAMax;
+  double dAMin;
+  double dBMax;
+  double dBMin;
 
   if (b > 0.0) {
     b = sqrt(b);
@@ -290,10 +290,10 @@ void CEMemModel::updateAlphaBeta()
     dAMin = 0.0;
   }
 
-  Double dChisq;
-  Double dAlpha;
-  Double dBeta;
-  Double dFlux;
+  double dChisq;
+  double dAlpha;
+  double dBeta;
+  double dFlux;
 
   if ( ! itsUseFluxConstraint ) {
     dChisq =  itsChisq -  itsTargetChisq + itsGDG (C, J);
@@ -315,7 +315,7 @@ void CEMemModel::updateAlphaBeta()
     
     dChisq = itsChisq - itsTargetChisq + itsGDG(C, J);
     dFlux = itsFlux - itsTargetFlux +  itsGDG(F, J);
-    Double det = itsGDG(C, C)*itsGDG(F, F) - square(itsGDG(F, C));
+    double det = itsGDG(C, C)*itsGDG(F, F) - square(itsGDG(F, C));
     dAlpha = (itsGDG(F, F)*dChisq - itsGDG(C, F)*dFlux)/det;
     dBeta =  (itsGDG(C, C)*dFlux  - itsGDG(C, F)*dChisq)/det;
     
@@ -351,7 +351,7 @@ void CEMemModel::changeAlphaBeta()
 
 
 //----------------------------------------------------------------------
-Bool CEMemModel::checkImage(const Lattice<Float>* /*im*/)
+bool CEMemModel::checkImage(const Lattice<float>* /*im*/)
 {
   // I guess we don't have anything to do
   return true;
@@ -360,11 +360,11 @@ Bool CEMemModel::checkImage(const Lattice<Float>* /*im*/)
 
 
 //----------------------------------------------------------------------
-Bool CEMemModel::checkImages(const Lattice<Float> *one, const Lattice<Float> *other)
+bool CEMemModel::checkImages(const Lattice<float> *one, const Lattice<float> *other)
 {
-  Bool isOK = true;
+  bool isOK = true;
 
-  for (uInt i = 0; i < one->ndim(); i++) {
+  for (unsigned int i = 0; i < one->ndim(); i++) {
     AlwaysAssert(one->shape()(i) == other->shape()(i), AipsError);
   }
   return isOK;
@@ -372,9 +372,9 @@ Bool CEMemModel::checkImages(const Lattice<Float> *one, const Lattice<Float> *ot
 
 
 //----------------------------------------------------------------------
-Bool CEMemModel::ok() 
+bool CEMemModel::ok() 
 {
-  Bool isOK = true;
+  bool isOK = true;
   if (!itsModel_ptr) {
     isOK = false;
   } else {
@@ -400,7 +400,7 @@ Bool CEMemModel::ok()
   return isOK;
 };
 
-void CEMemModel::setMask(Lattice<Float> & mask)
+void CEMemModel::setMask(Lattice<float> & mask)
 { 
   checkImages(itsModel_ptr, &mask); 
   itsMask_ptr = &mask;
@@ -421,11 +421,11 @@ void CEMemModel::state()
 }
 
 //----------------------------------------------------------------------
-Bool CEMemModel::solve(ResidualEquation<Lattice<Float> >  & eqn) 
+bool CEMemModel::solve(ResidualEquation<Lattice<float> >  & eqn) 
 {
   itsResidualEquation_ptr = &eqn;
-  Bool converged = false;
-  Bool endNow = false;
+  bool converged = false;
+  bool endNow = false;
   state();
 
   itsEntropy_ptr->infoBanner();
@@ -471,9 +471,9 @@ Bool CEMemModel::solve(ResidualEquation<Lattice<Float> >  & eqn)
   return converged;
 };
 
-Bool CEMemModel::testConvergenceThreshold()
+bool CEMemModel::testConvergenceThreshold()
 { 
-  Bool less = false; 
+  bool less = false; 
   if (getThreshold() > 0.0) {
    if (itsCurrentPeakResidual < getThreshold() ) {
      less = true;
@@ -482,9 +482,9 @@ Bool CEMemModel::testConvergenceThreshold()
   return less;
 };
 
-Bool CEMemModel::applyMask( Lattice<Float> & lat ) {
+bool CEMemModel::applyMask( Lattice<float> & lat ) {
   if (itsMask_ptr) {
-    LatticeExpr<Float> exp = ( (*itsMask_ptr) * (lat) );
+    LatticeExpr<float> exp = ( (*itsMask_ptr) * (lat) );
     lat.copyData( exp );
     return true;
   } else {
@@ -515,8 +515,8 @@ void  CEMemModel::oneIteration()
   relaxMin();
   
   // limit the step to less than the gain
-  Float scale = 1.0;
-  Float scalem = 1.0;
+  float scale = 1.0;
+  float scalem = 1.0;
   if (itsNormGrad > 0.0)
     scalem = itsGain/itsNormGrad;
   scale = min(1.0f, scalem);
@@ -532,9 +532,9 @@ void  CEMemModel::oneIteration()
 
   if (itsThreshold0 > 0.0) {
     LatticeExprNode LEN = max(*itsResidual_ptr);
-    Float rmax = LEN.getFloat();
+    float rmax = LEN.getFloat();
     LEN = min(*itsResidual_ptr);
-    Float rmin = LEN.getFloat();
+    float rmin = LEN.getFloat();
     itsCurrentPeakResidual =  max (abs(rmax), abs(rmin));
   }
 
@@ -543,10 +543,10 @@ void  CEMemModel::oneIteration()
   
 
   // determine optimal step
-  Double eps = 1.0;
+  double eps = 1.0;
   if (itsGradDotStep0 != itsGradDotStep1) 
     eps = itsGradDotStep0/(itsGradDotStep0-itsGradDotStep1);
-  if (scale != 0.0f) eps = min(eps, (Double)(scalem/scale) );
+  if (scale != 0.0f) eps = min(eps, (double)(scalem/scale) );
   if (eps <= 0.0) {
     eps = 1.0;
     itsLog << "warning: eps = 0.0" << LogIO::WARN;
@@ -565,9 +565,9 @@ void  CEMemModel::oneIteration()
 
     if (itsThreshold0 > 0.0) {
       LatticeExprNode LEN = max(*itsResidual_ptr);
-      Float rmax = LEN.getFloat();
+      float rmax = LEN.getFloat();
       LEN = min(*itsResidual_ptr);
-      Float rmin = LEN.getFloat();
+      float rmin = LEN.getFloat();
       itsCurrentPeakResidual =  max (abs(rmax), abs(rmin));
     }
     
@@ -602,32 +602,32 @@ void CEMemModel::calculateStep()
 
 
 //----------------------------------------------------------------------
-void CEMemModel::takeStep(Float wt1, Float wt2)
+void CEMemModel::takeStep(float wt1, float wt2)
 {
-  Lattice<Float> &model = *itsModel_ptr;
-  Lattice<Float> &step  = *itsStep_ptr;
+  Lattice<float> &model = *itsModel_ptr;
+  Lattice<float> &step  = *itsStep_ptr;
   LatticeExprNode  node;
 
   applyMask( step );
 
   node = max ( (wt1*model  + wt2*step), itsRequiredModelMin);
-  model.copyData( (LatticeExpr<Float>)node);
+  model.copyData( (LatticeExpr<float>)node);
 };
 
 
 
 //----------------------------------------------------------------------
-Float CEMemModel::formFlux()
+float CEMemModel::formFlux()
 {
   itsFlux = 0.0;
   itsModelMin =  1e+20;
   itsModelMax = -1e+20;
 
-  Lattice<Float> &model = *itsModel_ptr;
+  Lattice<float> &model = *itsModel_ptr;
   TiledLineStepper mtls(model.shape(), model.niceCursorShape(), 0);
-  RO_LatticeIterator<Float> mod( model, mtls); 
+  RO_LatticeIterator<float> mod( model, mtls); 
   for (mod.reset(); !mod.atEnd(); mod++) {
-    for (uInt i=0;i<mod.vectorCursor().nelements();i++) {
+    for (unsigned int i=0;i<mod.vectorCursor().nelements();i++) {
       itsFlux +=  mod.vectorCursor()(i);
       if (mod.vectorCursor()(i) > itsModelMax)
 	itsModelMax = mod.vectorCursor()(i);

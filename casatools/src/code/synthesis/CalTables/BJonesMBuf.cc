@@ -42,8 +42,8 @@ BJonesMBuf::BJonesMBuf() : SolvableVisJonesMBuf()
 
 //----------------------------------------------------------------------------
 
-BJonesMBuf::BJonesMBuf (const Vector<Int>& calIndices,
-			const Block<Vector<Int> >& indexValues) : 
+BJonesMBuf::BJonesMBuf (const Vector<int>& calIndices,
+			const Block<Vector<int> >& indexValues) : 
   SolvableVisJonesMBuf (calIndices, indexValues)
 {
 // Construct from a set of cal buffer indices and specified index values
@@ -96,8 +96,8 @@ BJonesPolyMBuf::BJonesPolyMBuf() : BJonesMBuf()
 
 //----------------------------------------------------------------------------
 
-BJonesPolyMBuf::BJonesPolyMBuf (const Vector<Int>& calIndices,
-				const Block<Vector<Int> >& indexValues) : 
+BJonesPolyMBuf::BJonesPolyMBuf (const Vector<int>& calIndices,
+				const Block<Vector<int> >& indexValues) : 
   BJonesMBuf (calIndices, indexValues)
 {
 // Construct from a set of cal buffer indices and specified index values
@@ -144,18 +144,18 @@ BJonesPolyMBuf::BJonesPolyMBuf (CalIterBase& calIter) : BJonesMBuf (calIter)
 
 //----------------------------------------------------------------------------
 
-Int BJonesPolyMBuf::append (CalTable& calTable)
+int BJonesPolyMBuf::append (CalTable& calTable)
 {
 // Append the current calibration buffer to a calibration table
 // Input:
 //    calTable            CalTable&          Calibration table
 //
   // Extend the inherited parent class method
-  Int nAdded = SolvableVisJonesMBuf::append(calTable);
+  int nAdded = SolvableVisJonesMBuf::append(calTable);
 
   // Compute the row numbers already added by the parent class
-  uInt endRow = calTable.nRowMain() - 1;
-  uInt startRow = endRow - nAdded + 1;
+  unsigned int endRow = calTable.nRowMain() - 1;
+  unsigned int startRow = endRow - nAdded + 1;
 
   // Attach a calibration table columns accessor
   BJonesPolyMCol bjpMainCol(dynamic_cast<BJonesPolyTable&>(calTable));
@@ -178,7 +178,7 @@ Int BJonesPolyMBuf::append (CalTable& calTable)
 
 //----------------------------------------------------------------------------
 
-Int BJonesPolyMBuf::nRow()
+int BJonesPolyMBuf::nRow()
 {
 // Return the maximum number of rows in the calibration buffer
 // Input from private data:
@@ -196,11 +196,11 @@ Int BJonesPolyMBuf::nRow()
 //    nRow                Int                Maximum number of rows
 //
   // Extend the inherited parent class method
-  Int nRowParent = SolvableVisJonesMBuf::nRow();
+  int nRowParent = SolvableVisJonesMBuf::nRow();
 
   // Process each local column individually
-  Vector<Int> colLength(11);
-  Int n = 0;
+  Vector<int> colLength(11);
+  int n = 0;
   colLength(n++) = nRowParent;
   colLength(n++) = polyType().nelements();
   colLength(n++) = polyMode().nelements();
@@ -221,18 +221,18 @@ Int BJonesPolyMBuf::nRow()
 
 //----------------------------------------------------------------------------
 
-Bool BJonesPolyMBuf::putAntGain (const Int& antennaId, 
+bool BJonesPolyMBuf::putAntGain (const int& antennaId, 
 				 const String& sFreqGrpName,
 				 const String& sPolyType, 
 				 const Complex& sScaleFactor,
-				 const Vector<Double>& sValidDomain,
-				 const Int& sNPolyAmp, const Int& sNPolyPhase, 
-				 const Vector<Double>& sPolyCoeffAmp,
-				 const Vector<Double>& sPolyCoeffPhase,
+				 const Vector<double>& sValidDomain,
+				 const int& sNPolyAmp, const int& sNPolyPhase, 
+				 const Vector<double>& sPolyCoeffAmp,
+				 const Vector<double>& sPolyCoeffPhase,
 				 const String& sPhaseUnits,
 				 const Complex& sSideBandRef, 
 				 const MFrequency& sRefFreq,
-				 const Int& sRefAnt)
+				 const int& sRefAnt)
 {
 // Update the parametrized solution for a given antenna id.
 // Input:
@@ -253,22 +253,22 @@ Bool BJonesPolyMBuf::putAntGain (const Int& antennaId,
 //    sRefAnt             const Int &            Reference antenna id.
 //
   // Initialization
-  Bool retval = false;
+  bool retval = false;
 
   // Find all calibration buffer rows for the antenna 1 id.
-  Vector<Int> matchingRows = matchAntenna1(antennaId);
-  Int nMatch = matchingRows.nelements();
+  Vector<int> matchingRows = matchAntenna1(antennaId);
+  int nMatch = matchingRows.nelements();
 
   if (nMatch > 0) {
     retval = true;
     // Update each matched row
-    for (Int i=0; i < nMatch; i++) {
-      uInt row = matchingRows(i);
+    for (int i=0; i < nMatch; i++) {
+      unsigned int row = matchingRows(i);
       freqGrpName()(row) = sFreqGrpName;
       polyType()(row) = sPolyType;
       polyMode()(row) = "A&P";
       scaleFactor()(row) = sScaleFactor;
-      for (uInt pos=0; pos < 2; pos++) {
+      for (unsigned int pos=0; pos < 2; pos++) {
 	IPosition domainPos(2, pos, row);
 	validDomain()(domainPos) = sValidDomain(pos);
       };
@@ -288,22 +288,22 @@ Bool BJonesPolyMBuf::putAntGain (const Int& antennaId,
       };
 
       // Update all array elements
-      for (Int recep=0; recep < ampCoeffShape(0); recep++) {
-	for (Int spw=0; spw < ampCoeffShape(1); spw++) {
-	  for (Int chan=0; chan < ampCoeffShape(2); chan++) {
+      for (int recep=0; recep < ampCoeffShape(0); recep++) {
+	for (int spw=0; spw < ampCoeffShape(1); spw++) {
+	  for (int chan=0; chan < ampCoeffShape(2); chan++) {
 	    IPosition ipos4(4, recep, spw, chan, row);
 	    // Reference frequency and antenna
 	    refFreqMeas()(ipos4) = sRefFreq;
 	    refAnt()(ipos4) = sRefAnt;
 
 	    // Amplitude polynomial coefficients
-	    for (Int coeff=0; coeff < 2*sNPolyAmp; coeff++) {
+	    for (int coeff=0; coeff < 2*sNPolyAmp; coeff++) {
 	      IPosition ipos5(5, recep, spw, chan, coeff, row);
 	      polyCoeffAmp()(ipos5) = sPolyCoeffAmp(coeff);
 	    };
 
 	    // Phase polynomial coefficients
-	    for (Int coeff=0; coeff < 2*sNPolyPhase; coeff++) {
+	    for (int coeff=0; coeff < 2*sNPolyPhase; coeff++) {
 	      IPosition ipos5(5, recep, spw, chan, coeff, row);
 	      polyCoeffPhase()(ipos5) = sPolyCoeffPhase(coeff);
 	    };
@@ -380,7 +380,7 @@ Vector<Complex>& BJonesPolyMBuf::scaleFactor()
 
 //----------------------------------------------------------------------------
 
-Array<Double>& BJonesPolyMBuf::validDomain()
+Array<double>& BJonesPolyMBuf::validDomain()
 {
 // VALID_DOMAIN data field accessor
 // Input from private data:
@@ -399,7 +399,7 @@ Array<Double>& BJonesPolyMBuf::validDomain()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& BJonesPolyMBuf::nPolyAmp()
+Vector<int>& BJonesPolyMBuf::nPolyAmp()
 {
 // N_POLY_AMP data field accessor
 // Input from private data:
@@ -418,7 +418,7 @@ Vector<Int>& BJonesPolyMBuf::nPolyAmp()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& BJonesPolyMBuf::nPolyPhase()
+Vector<int>& BJonesPolyMBuf::nPolyPhase()
 {
 // N_POLY_PHASE data field accessor
 // Input from private data:
@@ -437,7 +437,7 @@ Vector<Int>& BJonesPolyMBuf::nPolyPhase()
 
 //----------------------------------------------------------------------------
 
-Array<Double>& BJonesPolyMBuf::polyCoeffAmp()
+Array<double>& BJonesPolyMBuf::polyCoeffAmp()
 {
 // POLY_COEFF_AMP data field accessor
 // Input from private data:
@@ -456,7 +456,7 @@ Array<Double>& BJonesPolyMBuf::polyCoeffAmp()
 
 //----------------------------------------------------------------------------
 
-Array<Double>& BJonesPolyMBuf::polyCoeffPhase()
+Array<double>& BJonesPolyMBuf::polyCoeffPhase()
 {
 // POLY_COEFF_PHASE data field accessor
 // Input from private data:
@@ -546,7 +546,7 @@ void BJonesPolyMBuf::invalidate()
 
 //----------------------------------------------------------------------------
 
-  void BJonesPolyMBuf::fillAttributes (const Vector<Int>& /*calIndices*/)
+  void BJonesPolyMBuf::fillAttributes (const Vector<int>& /*calIndices*/)
 {
 // Resize all BJonesPoly attribute columns and set to their default values
 // Input:
@@ -568,7 +568,7 @@ void BJonesPolyMBuf::invalidate()
   // Process each BJonesPoly cal buffer column separately
   //
   // Use the maximum number of rows currently defined in the cal buffer
-  uInt nrow = nRow();
+  unsigned int nrow = nRow();
 
   // POLY_TYPE
   polyType().resize(nrow);
@@ -597,10 +597,10 @@ void BJonesPolyMBuf::invalidate()
 
   // Array-based columns POLY_COEFF_AMP and POLY_COEFF_PHASE (set 
   // to default unit length in each dimension)
-  uInt numSpw = 1;
-  uInt numChan = 1;
-  uInt numReceptors = 1;
-  uInt numCoeff = 1;
+  unsigned int numSpw = 1;
+  unsigned int numChan = 1;
+  unsigned int numReceptors = 1;
+  unsigned int numCoeff = 1;
   IPosition coeffSize(5, numReceptors, numSpw, numChan, numCoeff, nrow);
 
   polyCoeffAmp().resize(coeffSize);

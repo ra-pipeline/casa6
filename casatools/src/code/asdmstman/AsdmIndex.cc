@@ -35,7 +35,7 @@
 using namespace casacore;
 namespace casa {
 
-  uInt AsdmIndex::dataSize() const
+  unsigned int AsdmIndex::dataSize() const
   {
     int polSize;
     switch (dataType) {
@@ -74,7 +74,7 @@ namespace casa {
   AipsIO& operator<< (AipsIO& os, const AsdmIndex& ix)
   {
     // This is version 1 of the index.
-    os << Short(1) << ix.dataType << ix.fileNr
+    os << short(1) << ix.dataType << ix.fileNr
        << ix.nBl << ix.nSpw << ix.nChan << ix.nPol
        << ix.stepBl << ix.iSpw << ix.row << ix.fileOffset << ix.blockOffset;
     os.put (ix.scaleFactors);
@@ -83,7 +83,7 @@ namespace casa {
 
   AipsIO& operator>> (AipsIO& os, AsdmIndex& ix)
   {
-    Short version;
+    short version;
     os >> version >> ix.dataType >> ix.fileNr;
     os >> ix.nBl >> ix.nSpw >> ix.nChan >> ix.nPol
        >> ix.stepBl >> ix.iSpw >> ix.row >> ix.fileOffset >> ix.blockOffset;
@@ -92,7 +92,7 @@ namespace casa {
   }
 
   std::ostream& operator<<(std::ostream& os, const AsdmIndex& ix) {
-    cout << Short(1)
+    cout << short(1)
 	 <<":"  << ix.dataType
 	 << ":" << ix.fileNr
 	 << ":" << ix.nBl

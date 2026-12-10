@@ -40,8 +40,8 @@ public:
 	~LogFilterParallel();
 	LogFilterParallel* clone() const;
 
-	casacore::Bool pass(const casacore::LogMessage& message) const;
-	void filterOut(const casacore::Char *text);
+	bool pass(const casacore::LogMessage& message) const;
+	void filterOut(const char *text);
 
 private:
 

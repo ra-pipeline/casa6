@@ -207,8 +207,8 @@ using namespace sdgrid_perfs;
 
 #endif
 
-SDGrid::SDGrid(SkyJones& sj, Int icachesize, Int itilesize,
-	       String iconvType, Int userSupport, Bool useImagingWeight)
+SDGrid::SDGrid(SkyJones& sj, int icachesize, int itilesize,
+	       String iconvType, int userSupport, bool useImagingWeight)
   : FTMachine(), sj_p(&sj), imageCache(0), wImageCache(0),
     cachesize(icachesize), tilesize(itilesize),
     isTiled(false), wImage(0), arrayLattice(0),  wArrayLattice(0), lattice(0), wLattice(0), convType(iconvType),
@@ -223,8 +223,8 @@ SDGrid::SDGrid(SkyJones& sj, Int icachesize, Int itilesize,
   initPerfs();
 }
 
-SDGrid::SDGrid(MPosition& mLocation, SkyJones& sj, Int icachesize, Int itilesize,
-	       String iconvType, Int userSupport, Float minweight, Bool clipminmax, Bool useImagingWeight)
+SDGrid::SDGrid(MPosition& mLocation, SkyJones& sj, int icachesize, int itilesize,
+	       String iconvType, int userSupport, float minweight, bool clipminmax, bool useImagingWeight)
   : FTMachine(),  sj_p(&sj), imageCache(0), wImageCache(0),
     cachesize(icachesize), tilesize(itilesize),
     isTiled(false), wImage(0), arrayLattice(0),  wArrayLattice(0), lattice(0), wLattice(0), convType(iconvType),
@@ -240,8 +240,8 @@ SDGrid::SDGrid(MPosition& mLocation, SkyJones& sj, Int icachesize, Int itilesize
   initPerfs();
 }
 
-SDGrid::SDGrid(Int icachesize, Int itilesize,
-	       String iconvType, Int userSupport, Bool useImagingWeight)
+SDGrid::SDGrid(int icachesize, int itilesize,
+	       String iconvType, int userSupport, bool useImagingWeight)
   : FTMachine(), sj_p(0), imageCache(0), wImageCache(0),
     cachesize(icachesize), tilesize(itilesize),
     isTiled(false), wImage(0), arrayLattice(0),  wArrayLattice(0), lattice(0), wLattice(0), convType(iconvType),
@@ -256,8 +256,8 @@ SDGrid::SDGrid(Int icachesize, Int itilesize,
   initPerfs();
 }
 
-SDGrid::SDGrid(MPosition &mLocation, Int icachesize, Int itilesize,
-	       String iconvType, Int userSupport, Float minweight, Bool clipminmax, Bool useImagingWeight)
+SDGrid::SDGrid(MPosition &mLocation, int icachesize, int itilesize,
+	       String iconvType, int userSupport, float minweight, bool clipminmax, bool useImagingWeight)
   : FTMachine(), sj_p(0), imageCache(0), wImageCache(0),
     cachesize(icachesize), tilesize(itilesize),
     isTiled(false), wImage(0), arrayLattice(0),  wArrayLattice(0), lattice(0), wLattice(0), convType(iconvType),
@@ -274,9 +274,9 @@ SDGrid::SDGrid(MPosition &mLocation, Int icachesize, Int itilesize,
   initPerfs();
 }
 
-SDGrid::SDGrid(MPosition &mLocation, Int icachesize, Int itilesize,
-	       String iconvType, Float truncate, Float gwidth, Float jwidth,
-	       Float minweight, Bool clipminmax, Bool useImagingWeight)
+SDGrid::SDGrid(MPosition &mLocation, int icachesize, int itilesize,
+	       String iconvType, float truncate, float gwidth, float jwidth,
+	       float minweight, bool clipminmax, bool useImagingWeight)
   : FTMachine(), sj_p(0), imageCache(0), wImageCache(0),
     cachesize(icachesize), tilesize(itilesize),
     isTiled(false), wImage(0), arrayLattice(0),  wArrayLattice(0), lattice(0), wLattice(0), convType(iconvType),
@@ -333,7 +333,7 @@ SDGrid& SDGrid::operator=(const SDGrid& other)
     wArrayLattice=other.wArrayLattice;
     convType=other.convType;
     if(other.wImage !=0)
-      wImage=(TempImage<Float> *)other.wImage->cloneII();
+      wImage=(TempImage<float> *)other.wImage->cloneII();
     else
       wImage=0;
     pointingDirCol_p=other.pointingDirCol_p;
@@ -365,13 +365,13 @@ String SDGrid::name() const{
 }
 
 void
-SDGrid::setEnableCache(Bool doEnable) {
+SDGrid::setEnableCache(bool doEnable) {
     cacheIsEnabled = doEnable;
 }
 
 //----------------------------------------------------------------------
 // Odds are that it changed.....
-Bool SDGrid::changed(const VisBuffer& /*vb*/) {
+bool SDGrid::changed(const VisBuffer& /*vb*/) {
   return false;
 }
 
@@ -392,13 +392,13 @@ SDGrid::SDGrid(const SDGrid& other)
 #endif
 
 extern "C" {
-   void grdsf(Double*, Double*);
-   void grdgauss(Double*, Double*, Double*);
-   void grdjinc1(Double*, Double*, Int*, Double*);
+   void grdsf(double*, double*);
+   void grdgauss(double*, double*, double*);
+   void grdjinc1(double*, double*, int*, double*);
 }
 
 void SDGrid::dumpConvolutionFunction(const casacore::String &outfile,
-        const casacore::Vector<casacore::Float> &f) const {
+        const casacore::Vector<float> &f) const {
 
     ofstream ofs(outfile.c_str());
     for (size_t i = 0 ; i < f.nelements() ; i++) {
@@ -443,7 +443,7 @@ void SDGrid::init() {
         convSize=convSampling*(2*convSupport+2);
         convFunc.resize(convSize);
         convFunc=0.0;
-        for (Int i=0;i<convSize/2;i++) {
+        for (int i=0;i<convSize/2;i++) {
             convFunc(i)=1.0;
         }
     }
@@ -454,57 +454,57 @@ void SDGrid::init() {
         convSize=convSampling*(2*convSupport+2);
         convFunc.resize(convSize);
         convFunc=0.0;
-        for (Int i=0;i<convSampling*convSupport;i++) {
-            Double nu=Double(i)/Double(convSupport*convSampling);
-            Double val;
+        for (int i=0;i<convSampling*convSupport;i++) {
+            double nu=double(i)/double(convSupport*convSampling);
+            double val;
             grdsf(&nu, &val);
             convFunc(i)=(1.0-nu*nu)*val;
         }
     }
     else if (convType=="gauss") {
         // default is b=1.0 (Mangum et al. 2007)
-        Double hwhm=(gwidth_p > 0.0) ? Double(gwidth_p) : sqrt(log(2.0));
-        Float truncate=(truncate_p >= 0.0) ? truncate_p : 3.0*hwhm;
+        double hwhm=(gwidth_p > 0.0) ? double(gwidth_p) : sqrt(log(2.0));
+        float truncate=(truncate_p >= 0.0) ? truncate_p : 3.0*hwhm;
         convSampling=100;
-        Int itruncate=(Int)(truncate*Double(convSampling)+0.5);
+        int itruncate=(int)(truncate*double(convSampling)+0.5);
         logIO() << LogIO::DEBUG1 << "hwhm=" << hwhm << LogIO::POST;
         logIO() << LogIO::DEBUG1 << "itruncate=" << itruncate << LogIO::POST;
         //convSupport=(Int)(truncate+0.5);
-        convSupport = (Int)(truncate);
-        convSupport += (((truncate-(Float)convSupport) > 0.0) ? 1 : 0);
+        convSupport = (int)(truncate);
+        convSupport += (((truncate-(float)convSupport) > 0.0) ? 1 : 0);
         convSize=convSampling*(2*convSupport+2);
         convFunc.resize(convSize);
         convFunc=0.0;
-        Double val, x;
-        for (Int i = 0 ; i <= itruncate ; i++) {
-            x = Double(i)/Double(convSampling);
+        double val, x;
+        for (int i = 0 ; i <= itruncate ; i++) {
+            x = double(i)/double(convSampling);
             grdgauss(&hwhm, &x, &val);
             convFunc(i)=val;
         }
     }
     else if (convType=="gjinc") {
         // default is b=2.52, c=1.55 (Mangum et al. 2007)
-        Double hwhm = (gwidth_p > 0.0) ? Double(gwidth_p) : sqrt(log(2.0))*2.52;
-        Double c = (jwidth_p > 0.0) ? Double(jwidth_p) : 1.55;
+        double hwhm = (gwidth_p > 0.0) ? double(gwidth_p) : sqrt(log(2.0))*2.52;
+        double c = (jwidth_p > 0.0) ? double(jwidth_p) : 1.55;
         //Float truncate = truncate_p;
         convSampling = 100;
-        Int itruncate=(Int)(truncate_p*Double(convSampling)+0.5);
+        int itruncate=(int)(truncate_p*double(convSampling)+0.5);
         logIO() << LogIO::DEBUG1 << "hwhm=" << hwhm << LogIO::POST;
         logIO() << LogIO::DEBUG1 << "c=" << c << LogIO::POST;
         logIO() << LogIO::DEBUG1 << "itruncate=" << itruncate << LogIO::POST;
         //convSupport=(truncate_p >= 0.0) ? (Int)(truncate_p+0.5) : (Int)(2*c+0.5);
-        Float convSupportF = (truncate_p >= 0.0) ? truncate_p : (2*c);
-        convSupport = (Int)convSupportF;
-        convSupport += (((convSupportF-(Float)convSupport) > 0.0) ? 1 : 0);
+        float convSupportF = (truncate_p >= 0.0) ? truncate_p : (2*c);
+        convSupport = (int)convSupportF;
+        convSupport += (((convSupportF-(float)convSupport) > 0.0) ? 1 : 0);
         convSize=convSampling*(2*convSupport+2);
         convFunc.resize(convSize);
         convFunc=0.0;
         //UNUSED: Double r;
-        Double x, val1, val2;
-        Int normalize = 1;
+        double x, val1, val2;
+        int normalize = 1;
         if (itruncate >= 0) {
-            for (Int i = 0 ; i < itruncate ; i++) {
-                x = Double(i) / Double(convSampling);
+            for (int i = 0 ; i < itruncate ; i++) {
+                x = double(i) / double(convSampling);
                 //r = Double(i) / (Double(hwhm)*Double(convSampling));
                 grdgauss(&hwhm, &x, &val1);
                 grdjinc1(&c, &x, &normalize, &val2);
@@ -513,8 +513,8 @@ void SDGrid::init() {
         }
         else {
             // default is to truncate at first null
-            for (Int i=0;i<convSize;i++) {
-                x = Double(i) / Double(convSampling);
+            for (int i=0;i<convSize;i++) {
+                x = double(i) / double(convSampling);
                 //r = Double(i) / (Double(hwhm)*Double(convSampling));
                 grdjinc1(&c, &x, &normalize, &val2);
                 if (val2 <= 0.0) {
@@ -537,7 +537,7 @@ void SDGrid::init() {
     // dumpConvolutionFunction(outfile,convFunc);
 
     if (wImage) delete wImage;
-    wImage = new TempImage<Float>(image->shape(), image->coordinates());
+    wImage = new TempImage<float>(image->shape(), image->coordinates());
 
 }
 
@@ -617,26 +617,26 @@ void SDGrid::findPBAsConvFunction(const ImageInterface<Complex>& image,
   // Make a one dimensional image to calculate the
   // primary beam. We oversample this by a factor of
   // convSampling.
-  Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+  int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
   AlwaysAssert(directionIndex>=0, AipsError);
   DirectionCoordinate dc=coords.directionCoordinate(directionIndex);
-  Vector<Double> sampling;
+  Vector<double> sampling;
   sampling = dc.increment();
-  sampling*=1.0/Double(convSampling);
+  sampling*=1.0/double(convSampling);
   dc.setIncrement(sampling);
 
   // Set the reference value to the first pointing in the coordinate
   // system used in the POINTING table.
   {
-    uInt row=0;
+    unsigned int row=0;
 
     // reset lastAntID_p to use correct antenna position
     lastAntID_p = -1;
 
     const MSPointingColumns& act_mspc = vb.msColumns().pointing();
-    Bool nullPointingTable=(act_mspc.nrow() < 1);
+    bool nullPointingTable=(act_mspc.nrow() < 1);
     // uInt pointIndex=getIndex(*mspc, vb.time()(row), vb.timeInterval()(row), vb.antenna1()(row));
-    Int pointIndex=-1;
+    int pointIndex=-1;
     if(!nullPointingTable){
       //if(vb.newMS()) This thing is buggy...using msId change
       if(vb.msId() != msId_p){
@@ -652,7 +652,7 @@ void SDGrid::findPBAsConvFunction(const ImageInterface<Complex>& image,
 	pointIndex=getIndex(act_mspc, vb.time()(row), vb.timeInterval()(row), vb.antenna1()(row));
 
     }
-    if(!nullPointingTable && ((pointIndex<0)||(pointIndex>=Int(act_mspc.time().nrow())))) {
+    if(!nullPointingTable && ((pointIndex<0)||(pointIndex>=int(act_mspc.time().nrow())))) {
       std::ostringstream o;
       o << "Failed to find pointing information for time " <<
 	MVTime(vb.time()(row)/86400.0);
@@ -711,12 +711,12 @@ void SDGrid::findPBAsConvFunction(const ImageInterface<Complex>& image,
   // keep original reference pixel here and subtract it from
   // the reference pixel after dc.setReferenceValue instead
   // of setting reference pixel to (0,0).
-  Vector<Double> const originalReferencePixel = dc.referencePixel();
+  Vector<double> const originalReferencePixel = dc.referencePixel();
   dc.setReferenceValue(worldPosMeas.getAngle().getValue());
   //Vector<Double> unitVec(2);
   //unitVec=0.0;
   //dc.setReferencePixel(unitVec);
-  Vector<Double> updatedReferencePixel = dc.referencePixel() - originalReferencePixel;
+  Vector<double> updatedReferencePixel = dc.referencePixel() - originalReferencePixel;
   dc.setReferencePixel(updatedReferencePixel);
 
   coords.replaceCoordinate(dc, directionIndex);
@@ -732,10 +732,10 @@ void SDGrid::findPBAsConvFunction(const ImageInterface<Complex>& image,
   sj_p->apply(onedPB, onedPB, vb, 0);
 
   IPosition pbSlice(4, convSize, 1, 1, 1);
-  Vector<Float> tempConvFunc=real(onedPB.getSlice(start, pbSlice, true));
+  Vector<float> tempConvFunc=real(onedPB.getSlice(start, pbSlice, true));
   // Find number of significant points
-  uInt cfLen=0;
-  for(uInt i=0;i<tempConvFunc.nelements();++i) {
+  unsigned int cfLen=0;
+  for(unsigned int i=0;i<tempConvFunc.nelements();++i) {
     if(tempConvFunc(i)<1e-3) break;
     ++cfLen;
   }
@@ -745,7 +745,7 @@ void SDGrid::findPBAsConvFunction(const ImageInterface<Complex>& image,
 	    << " - no points to be gridded on this image?" << LogIO::POST;
     cfLen=1;
   }
-  Vector<Float> trimConvFunc=tempConvFunc(Slice(0,cfLen-1,1));
+  Vector<float> trimConvFunc=tempConvFunc(Slice(0,cfLen-1,1));
 
   // Now fill in the convolution function vector
   convSupport=cfLen/convSampling;
@@ -784,7 +784,7 @@ void SDGrid::initializeToVis(ImageInterface<Complex>& iimage,
   // First get the CoordinateSystem for the image and then find
   // the DirectionCoordinate
   CoordinateSystem coords=image->coordinates();
-  Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+  int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
   AlwaysAssert(directionIndex>=0, AipsError);
   directionCoord=coords.directionCoordinate(directionIndex);
   /*if((image->shape().product())>cachesize) {
@@ -819,7 +819,7 @@ void SDGrid::initializeToVis(ImageInterface<Complex>& iimage,
     arrayLattice = new ArrayLattice<Complex>(griddedData);
 
     if(wArrayLattice) delete wArrayLattice; wArrayLattice=0;
-    wArrayLattice = new ArrayLattice<Float>(wGriddedData);
+    wArrayLattice = new ArrayLattice<float>(wGriddedData);
     wArrayLattice->set(0.0);
     wLattice=wArrayLattice;
 
@@ -861,7 +861,7 @@ void SDGrid::finalizeToVis()
 // Initialize the FFT to the Sky.
 // Here we have to setup and initialize the grid.
 void SDGrid::initializeToSky(ImageInterface<Complex>& iimage,
-        Matrix<Float>& weight, const VisBuffer& vb)
+        Matrix<float>& weight, const VisBuffer& vb)
 {
     // image always points to the image
     image=&iimage;
@@ -895,7 +895,7 @@ void SDGrid::initializeToSky(ImageInterface<Complex>& iimage,
     // First get the CoordinateSystem for the image
     // and then find the DirectionCoordinate
     CoordinateSystem coords = image->coordinates();
-    Int directionIndex = coords.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex = coords.findCoordinate(Coordinate::DIRECTION);
     AlwaysAssert(directionIndex >= 0, AipsError);
     directionCoord = coords.directionCoordinate(directionIndex);
 
@@ -915,7 +915,7 @@ void SDGrid::initializeToSky(ImageInterface<Complex>& iimage,
     wGriddedData.resize(gridShape);
     wGriddedData=0.0;
     if (wArrayLattice) delete wArrayLattice;
-    wArrayLattice = new ArrayLattice<Float>(wGriddedData);
+    wArrayLattice = new ArrayLattice<float>(wGriddedData);
     wLattice = wArrayLattice;
     AlwaysAssert(wLattice, AipsError);
 
@@ -954,7 +954,7 @@ void SDGrid::finalizeToSky()
 }
 
 Array<Complex>* SDGrid::getDataPointer(const IPosition& centerLoc2D,
-				       Bool readonly) {
+				       bool readonly) {
   Array<Complex>* result;
   // Is tiled: get tiles and set up offsets
   centerLoc(0)=centerLoc2D(0);
@@ -962,9 +962,9 @@ Array<Complex>* SDGrid::getDataPointer(const IPosition& centerLoc2D,
   result=&imageCache->tile(offsetLoc, centerLoc, readonly);
   return result;
 }
-Array<Float>* SDGrid::getWDataPointer(const IPosition& centerLoc2D,
-				      Bool readonly) {
-  Array<Float>* result;
+Array<float>* SDGrid::getWDataPointer(const IPosition& centerLoc2D,
+				      bool readonly) {
+  Array<float>* result;
   // Is tiled: get tiles and set up offsets
   centerLoc(0)=centerLoc2D(0);
   centerLoc(1)=centerLoc2D(1);
@@ -980,76 +980,76 @@ Array<Float>* SDGrid::getWDataPointer(const IPosition& centerLoc2D,
 #endif
 
 extern "C" {
-   void ggridsd(Double*,
+   void ggridsd(double*,
 		const Complex*,
-                Int*,
-                Int*,
-                Int*,
-		const Int*,
-		const Int*,
-		const Float*,
-		Int*,
-		Int*,
+                int*,
+                int*,
+                int*,
+		const int*,
+		const int*,
+		const float*,
+		int*,
+		int*,
 		Complex*,
-		Float*,
-                Int*,
-		Int*,
-		Int *,
-		Int *,
-                Int*,
-		Int*,
-		Float*,
-		Int*,
-		Int*,
-		Double*);
-   void ggridsdclip(Double*,
+		float*,
+                int*,
+		int*,
+		int *,
+		int *,
+                int*,
+		int*,
+		float*,
+		int*,
+		int*,
+		double*);
+   void ggridsdclip(double*,
                  const Complex*,
-                 Int*,
-                 Int*,
-                 Int*,
-                 const Int*,
-                 const Int*,
-                 const Float*,
-                 Int*,
-                 Int*,
+                 int*,
+                 int*,
+                 int*,
+                 const int*,
+                 const int*,
+                 const float*,
+                 int*,
+                 int*,
                  Complex*,
-                 Float*,
-                 Int*,
+                 float*,
+                 int*,
                  Complex*,
-                 Float*,
+                 float*,
                  Complex*,
-                 Float*,
-                 Int*,
-                 Int*,
-                 Int *,
-                 Int *,
-                 Int*,
-                 Int*,
-                 Float*,
-                 Int*,
-                 Int*,
-                 Double*);
-   void dgridsd(Double*,
+                 float*,
+                 int*,
+                 int*,
+                 int *,
+                 int *,
+                 int*,
+                 int*,
+                 float*,
+                 int*,
+                 int*,
+                 double*);
+   void dgridsd(double*,
 		Complex*,
-                Int*,
-                Int*,
-		const Int*,
-		const Int*,
-		Int*,
-		Int*,
+                int*,
+                int*,
+		const int*,
+		const int*,
+		int*,
+		int*,
 		const Complex*,
-                Int*,
-		Int*,
-		Int *,
-		Int *,
-                Int*,
-		Int*,
-		Float*,
-		Int*,
-		Int*);
+                int*,
+		int*,
+		int *,
+		int *,
+                int*,
+		int*,
+		float*,
+		int*,
+		int*);
 }
 
-void SDGrid::put(const VisBuffer& vb, Int row, Bool dopsf,
+void SDGrid::put(const VisBuffer& vb, int row, bool dopsf,
         FTMachine::Type type)
 {
     LogIO os(LogOrigin("SDGrid", "put"));
@@ -1086,7 +1086,7 @@ void SDGrid::put(const VisBuffer& vb, Int row, Bool dopsf,
     if (max(chanMap)==-1)
       return;
 
-    Matrix<Float> imagingweight;
+    Matrix<float> imagingweight;
     pickWeights(vb, imagingweight);
 
     if (type==FTMachine::PSF || type==FTMachine::COVERAGE)
@@ -1095,8 +1095,8 @@ void SDGrid::put(const VisBuffer& vb, Int row, Bool dopsf,
 
     Cube<Complex> data;
     //Fortran gridder need the flag as ints
-    Cube<Int> flags;
-    Matrix<Float> elWeight;
+    Cube<int> flags;
+    Matrix<float> elWeight;
     {
         #if defined(SDGRID_PERFS)
         StartStop trigger(cInterpolateFrequencyToGrid);
@@ -1104,16 +1104,16 @@ void SDGrid::put(const VisBuffer& vb, Int row, Bool dopsf,
         interpolateFrequencyTogrid(vb, imagingweight,data, flags, elWeight, type);
     }
 
-    Bool iswgtCopy;
-    const Float *wgtStorage;
+    bool iswgtCopy;
+    const float *wgtStorage;
     wgtStorage=elWeight.getStorage(iswgtCopy);
-    Bool isCopy;
+    bool isCopy;
     const Complex *datStorage = nullptr;
     if (!dopsf)
         datStorage = data.getStorage(isCopy);
 
     // If row is -1 then we pass through all rows
-    Int startRow, endRow, nRow;
+    int startRow, endRow, nRow;
     if (row == -1) {
         nRow = vb.nRow();
         startRow = 0;
@@ -1123,21 +1123,21 @@ void SDGrid::put(const VisBuffer& vb, Int row, Bool dopsf,
         startRow = endRow = row;
     }
 
-    Vector<Int> rowFlags(vb.flagRow().nelements(),0);
-    for (Int rownr=startRow; rownr<=endRow; rownr++) {
+    Vector<int> rowFlags(vb.flagRow().nelements(),0);
+    for (int rownr=startRow; rownr<=endRow; rownr++) {
         if (vb.flagRow()(rownr)) rowFlags(rownr) = 1;
     }
 
     // Take care of translation of Bools to Integer
-    Int idopsf = dopsf ? 1 : 0;
+    int idopsf = dopsf ? 1 : 0;
 
     /*if(isTiled) {
     }
     else*/
     {
-        Matrix<Double> xyPositions(2, endRow - startRow + 1);
+        Matrix<double> xyPositions(2, endRow - startRow + 1);
         xyPositions = -1e9; // make sure failed getXYPos does not fall on grid
-        for (Int rownr=startRow; rownr<=endRow; rownr++) {
+        for (int rownr=startRow; rownr<=endRow; rownr++) {
             if (getXYPos(vb, rownr)) {
                 xyPositions(0, rownr) = xyPos(0);
                 xyPositions(1, rownr) = xyPos(1);
@@ -1147,15 +1147,15 @@ void SDGrid::put(const VisBuffer& vb, Int row, Bool dopsf,
             #if defined(SDGRID_PERFS)
             StartStop trigger(cGridData);
             #endif
-            Bool del;
+            bool del;
             //      IPosition s(data.shape());
             const IPosition& fs=flags.shape();
-            std::vector<Int> s(fs.begin(), fs.end());
-            Bool datCopy, wgtCopy;
+            std::vector<int> s(fs.begin(), fs.end());
+            bool datCopy, wgtCopy;
             Complex * datStor=griddedData.getStorage(datCopy);
-            Float * wgtStor=wGriddedData.getStorage(wgtCopy);
+            float * wgtStor=wGriddedData.getStorage(wgtCopy);
 
-            Bool call_ggridsd = !clipminmax_ || dopsf;
+            bool call_ggridsd = !clipminmax_ || dopsf;
 
             if (call_ggridsd) {
 
@@ -1184,16 +1184,16 @@ void SDGrid::put(const VisBuffer& vb, Int row, Bool dopsf,
 
             }
             else {
-                Bool gminCopy;
+                bool gminCopy;
                 Complex *gminStor = gmin_.getStorage(gminCopy);
-                Bool gmaxCopy;
+                bool gmaxCopy;
                 Complex *gmaxStor = gmax_.getStorage(gmaxCopy);
-                Bool wminCopy;
-                Float *wminStor = wmin_.getStorage(wminCopy);
-                Bool wmaxCopy;
-                Float *wmaxStor = wmax_.getStorage(wmaxCopy);
-                Bool npCopy;
-                Int *npStor = npoints_.getStorage(npCopy);
+                bool wminCopy;
+                float *wminStor = wmin_.getStorage(wminCopy);
+                bool wmaxCopy;
+                float *wmaxStor = wmax_.getStorage(wmaxCopy);
+                bool npCopy;
+                int *npStor = npoints_.getStorage(npCopy);
 
                 ggridsdclip(xyPositions.getStorage(del),
                     datStorage,
@@ -1238,14 +1238,14 @@ void SDGrid::put(const VisBuffer& vb, Int row, Bool dopsf,
     elWeight.freeStorage(wgtStorage,iswgtCopy);
 }
 
-void SDGrid::get(VisBuffer& vb, Int row)
+void SDGrid::get(VisBuffer& vb, int row)
 {
   LogIO os(LogOrigin("SDGrid", "get"));
 
   gridOk(convSupport);
 
   // If row is -1 then we pass through all rows
-  Int startRow, endRow, nRow;
+  int startRow, endRow, nRow;
   if (row==-1) {
     nRow=vb.nRow();
     startRow=0;
@@ -1284,17 +1284,17 @@ void SDGrid::get(VisBuffer& vb, Int row)
   if(max(chanMap)==-1)
     return;
   Cube<Complex> data;
-  Cube<Int> flags;
+  Cube<int> flags;
   getInterpolateArrays(vb, data, flags);
 
   Complex *datStorage;
-  Bool isCopy;
+  bool isCopy;
   datStorage=data.getStorage(isCopy);
   // NOTE: with MS V2.0 the pointing could change per antenna and timeslot
   //
-  Vector<Int> rowFlags(vb.flagRow().nelements());
+  Vector<int> rowFlags(vb.flagRow().nelements());
   rowFlags=0;
-  for (Int rownr=startRow; rownr<=endRow; rownr++) {
+  for (int rownr=startRow; rownr<=endRow; rownr++) {
     if(vb.flagRow()(rownr)) rowFlags(rownr)=1;
     //single dish yes ?
     if(max(vb.uvw()(rownr).vector()) > 0.0) rowFlags(rownr)=1;
@@ -1348,19 +1348,19 @@ void SDGrid::get(VisBuffer& vb, Int row)
   }
   else*/
   {
-    Matrix<Double> xyPositions(2, endRow-startRow+1);
+    Matrix<double> xyPositions(2, endRow-startRow+1);
     xyPositions=-1e9;
-    for (Int rownr=startRow; rownr<=endRow; rownr++) {
+    for (int rownr=startRow; rownr<=endRow; rownr++) {
       if(getXYPos(vb, rownr)) {
 	xyPositions(0, rownr)=xyPos(0);
 	xyPositions(1, rownr)=xyPos(1);
       }
     }
 
-    Bool del;
+    bool del;
     //    IPosition s(data.shape());
     const IPosition& fs=data.shape();
-    std::vector<Int> s(fs.begin(), fs.end());
+    std::vector<int> s(fs.begin(), fs.end());
     dgridsd(xyPositions.getStorage(del),
 	    datStorage,
 	    &s[0],
@@ -1407,7 +1407,7 @@ void setupVisBufferForFTMachineType(FTMachine::Type type, VisBuffer& vb) {
 
 inline
 void getParamsForFTMachineType(const ROVisibilityIterator& vi, FTMachine::Type in_type,
-          casacore::Bool& out_dopsf, FTMachine::Type& out_type) {
+          bool& out_dopsf, FTMachine::Type& out_type) {
 
     // Tune input type of FTMachine
     auto haveCorrectedData = not (vi.msColumns().correctedData().isNull());
@@ -1492,7 +1492,7 @@ void SDGrid::nextChunk(ROVisibilityIterator &vi) {
 void SDGrid::makeImage(FTMachine::Type inType,
                 ROVisibilityIterator& vi,
                 ImageInterface<Complex>& theImage,
-                Matrix<Float>& weight) {
+                Matrix<float>& weight) {
 
     // Attach visibility buffer (VisBuffer) to visibility iterator (VisibilityIterator)
     VisBuffer vb(vi);
@@ -1518,14 +1518,14 @@ void SDGrid::makeImage(FTMachine::Type inType,
     for (vi.originChunks(); vi.moreChunks(); nextChunk(vi)) {
         abortOnPolFrameChange(imgPolRep, firstMsName, vi);
         FTMachine::Type actualType;
-        Bool doPSF;
+        bool doPSF;
         if (vi.newMS()) { // Note: the first MS is a new MS
             getParamsForFTMachineType(vi, inType, doPSF, actualType);
             handleNewMs(vi, theImage);
         }
         for (vi.origin(); vi.more(); vi++) {
             setupVisBufferForFTMachineType(actualType, vb);
-            constexpr Int allVbRows = -1;
+            constexpr int allVbRows = -1;
             put(vb, allVbRows, doPSF, actualType);
         }
     }
@@ -1545,8 +1545,8 @@ void SDGrid::makeImage(FTMachine::Type inType,
 }
 
 // Finalize : optionally normalize by weight image
-ImageInterface<Complex>& SDGrid::getImage(Matrix<Float>& weights,
-					  Bool normalize)
+ImageInterface<Complex>& SDGrid::getImage(Matrix<float>& weights,
+					  bool normalize)
 {
   AlwaysAssert(lattice, AipsError);
   AlwaysAssert(image, AipsError);
@@ -1590,15 +1590,15 @@ ImageInterface<Complex>& SDGrid::getImage(Matrix<Float>& weights,
     // below.
 
     IPosition pos(4);
-    for (Int chan=0; chan < nchan; ++chan){
+    for (int chan=0; chan < nchan; ++chan){
       pos[3]=chan;
-      for( Int pol=0; pol < npol; ++ pol){
+      for( int pol=0; pol < npol; ++ pol){
 	pos[2]=pol;
-	for (Int y=0; y < ny ; ++y){
+	for (int y=0; y < ny ; ++y){
 	  pos[1]=y;
-	  for (Int x=0; x < nx; ++x){
+	  for (int x=0; x < nx; ++x){
 	    pos[0]=x;
-	    Float wgt=wGriddedData(pos);
+	    float wgt=wGriddedData(pos);
 	    if(wgt > minWeight_p)
 	      griddedData(pos)=griddedData(pos)/wgt;
 	    else
@@ -1628,7 +1628,7 @@ ImageInterface<Complex>& SDGrid::getImage(Matrix<Float>& weights,
 }
 
 // Return weights image
-void SDGrid::getWeightImage(ImageInterface<Float>& weightImage, Matrix<Float>& weights)
+void SDGrid::getWeightImage(ImageInterface<float>& weightImage, Matrix<float>& weights)
 {
   AlwaysAssert(lattice, AipsError);
   AlwaysAssert(image, AipsError);
@@ -1653,25 +1653,25 @@ void SDGrid::ok() {
 // history of previous matches. It is deterministic but not obvious.
 // One could cure this by searching but it would be considerably
 // costlier.
-Int SDGrid::getIndex(const MSPointingColumns& mspc, const Double& time,
-		     const Double& interval, const Int& antid) {
+int SDGrid::getIndex(const MSPointingColumns& mspc, const double& time,
+		     const double& interval, const int& antid) {
   //Int start=lastIndex_p;
-  Int start=lastIndexPerAnt_p[antid];
-  Double tol=interval < 0.0 ? time*DBL_EPSILON : interval/2.0;
+  int start=lastIndexPerAnt_p[antid];
+  double tol=interval < 0.0 ? time*DBL_EPSILON : interval/2.0;
   // Search forwards
-  Int nrows=mspc.time().nrow();
-  for (Int i=start;i<nrows;i++) {
+  int nrows=mspc.time().nrow();
+  for (int i=start;i<nrows;i++) {
     // Check for ANTENNA_ID. When antid<0 (default) ANTENNA_ID in POINTING table < 0 is ignored.
     // MS v2 definition indicates ANTENNA_ID in POINING >= 0.
     if (antid >= 0 && mspc.antennaId()(i) != antid) {
       continue;
     }
 
-    Double midpoint = mspc.time()(i); // time in POINTING table is midpoint
+    double midpoint = mspc.time()(i); // time in POINTING table is midpoint
     // If the interval in the pointing table is negative, use the last
     // entry. Note that this may be invalid (-1) but in that case
     // the calling routine will generate an error
-    Double mspc_interval = mspc.interval()(i);
+    double mspc_interval = mspc.interval()(i);
 
     if(mspc_interval<0.0) {
       //return lastIndex_p;
@@ -1689,12 +1689,12 @@ Int SDGrid::getIndex(const MSPointingColumns& mspc, const Double& time,
     }
   }
   // Search backwards
-  for (Int i=start;i>=0;i--) {
+  for (int i=start;i>=0;i--) {
     if (antid >= 0 && mspc.antennaId()(i) != antid) {
       continue;
     }
-    Double midpoint = mspc.time()(i); // time in POINTING table is midpoint
-    Double mspc_interval = mspc.interval()(i);
+    double midpoint = mspc.time()(i); // time in POINTING table is midpoint
+    double mspc_interval = mspc.interval()(i);
     if(mspc_interval<0.0) {
       //return lastIndex_p;
       return lastIndexPerAnt_p[antid];
@@ -1714,7 +1714,7 @@ Int SDGrid::getIndex(const MSPointingColumns& mspc, const Double& time,
   return -1;
 }
 
-Bool SDGrid::getXYPos(const VisBuffer& vb, Int row) {
+bool SDGrid::getXYPos(const VisBuffer& vb, int row) {
 
     // Cache control
     if (cacheIsEnabled and cache.isReadable()) {
@@ -1745,8 +1745,8 @@ Bool SDGrid::getXYPos(const VisBuffer& vb, Int row) {
     //     - for the antenna of specified row,
     //     - at a time close enough to the time at which
     //       data of specified row was taken using that antenna
-    constexpr Int invalidIndex = -1;
-    Int pointingIndex = invalidIndex;
+    constexpr int invalidIndex = -1;
+    int pointingIndex = invalidIndex;
     if (havePointings) {
         #if defined(SDGRID_PERFS)
         StartStop trigger(cSearchValidPointing);
@@ -1775,7 +1775,7 @@ Bool SDGrid::getXYPos(const VisBuffer& vb, Int row) {
         // | POINTING.TIME - MAIN.TIME | <= 0.5*(POINTING.INTERVAL + tolerance)
 
         // Try first using a tiny tolerance
-        constexpr Double useTinyTolerance = -1.0;
+        constexpr double useTinyTolerance = -1.0;
         pointingIndex = getIndex(pointingColumns, rowTime, useTinyTolerance , rowAntenna1);
 
         auto foundPointing = (pointingIndex >= 0);
@@ -1806,10 +1806,10 @@ Bool SDGrid::getXYPos(const VisBuffer& vb, Int row) {
     //    Decide now if we need to interpolate antenna's pointing direction
     //    at data-taking time:
     //    we'll do so when data is sampled faster than pointings are recorded
-    Bool needInterpolation = False;
+    bool needInterpolation = false;
     if (havePointings) {
         const auto pointingInterval = pointingColumns.interval()(pointingIndex);
-        if (rowTimeInterval < pointingInterval) needInterpolation = True;
+        if (rowTimeInterval < pointingInterval) needInterpolation = true;
     }
     const auto mustInterpolate = havePointings && needInterpolation;
 
@@ -1999,7 +1999,7 @@ Bool SDGrid::getXYPos(const VisBuffer& vb, Int row) {
         MDirection::Ref outref1(MDirection::AZEL, mFrame_p);
         MDirection tmphadec = MDirection::Convert(movingDir_p, outref1)();
         MDirection actSourceDir = (*pointingToImage)(tmphadec);
-        Vector<Double> actPix;
+        Vector<double> actPix;
         directionCoord.toPixel(actPix, actSourceDir);
 
         //cout << row << " scan " << vb.scan()(row) << "xyPos " << xyPos
@@ -2011,7 +2011,7 @@ Bool SDGrid::getXYPos(const VisBuffer& vb, Int row) {
     return rowPixel.isValid;
 }
 
-MDirection SDGrid::directionMeas(const MSPointingColumns& mspc, const Int& index){
+MDirection SDGrid::directionMeas(const MSPointingColumns& mspc, const int& index){
   if (pointingDirCol_p == "TARGET") {
     return mspc.targetMeas(index);
   } else if (pointingDirCol_p == "POINTING_OFFSET") {
@@ -2038,18 +2038,18 @@ MDirection SDGrid::directionMeas(const MSPointingColumns& mspc, const Int& index
 // for the cases, interpolation of the pointing direction requires
 // when data sampling rate higher than the pointing data recording
 // (e.g. fast OTF)
-MDirection SDGrid::directionMeas(const MSPointingColumns& mspc, const Int& index,
-                                 const Double& time){
+MDirection SDGrid::directionMeas(const MSPointingColumns& mspc, const int& index,
+                                 const double& time){
   //spline interpolation
   if (isSplineInterpolationReady) {
-    Int antid = mspc.antennaId()(index);
+    int antid = mspc.antennaId()(index);
     if (interpolator->doSplineInterpolation(antid)) {
       return interpolator->interpolateDirectionMeasSpline(mspc, time, index, antid);
     }
   }
 
   //linear interpolation (as done before CAS-7911)
-  Int index1, index2;
+  int index1, index2;
   if (time < mspc.time()(index)) {
     if (index > 0) {
       index1 = index-1;
@@ -2059,10 +2059,10 @@ MDirection SDGrid::directionMeas(const MSPointingColumns& mspc, const Int& index
       index2 = index+1;
     }
   } else {
-    if (index < Int(mspc.nrow()-1)) {
+    if (index < int(mspc.nrow()-1)) {
       index1 = index;
       index2 = index+1;
-    } else if (index == Int(mspc.nrow()-1) || (mspc.time()(index)-mspc.time()(index+1))>2*mspc.interval()(index)) {
+    } else if (index == int(mspc.nrow()-1) || (mspc.time()(index)-mspc.time()(index+1))>2*mspc.interval()(index)) {
       index1 = index-1;
       index2 = index;
     }
@@ -2071,17 +2071,17 @@ MDirection SDGrid::directionMeas(const MSPointingColumns& mspc, const Int& index
 }
 
 MDirection SDGrid::interpolateDirectionMeas(const MSPointingColumns& mspc,
-                                            const Double& time,
-                                            const Int& index,
-                                            const Int& indx1,
-                                            const Int& indx2){
-  Vector<Double> dir1,dir2;
-  Vector<Double> newdir(2),scanRate(2);
-  Double dLon, dLat;
-  Double ftime,ftime2,ftime1,dtime;
+                                            const double& time,
+                                            const int& index,
+                                            const int& indx1,
+                                            const int& indx2){
+  Vector<double> dir1,dir2;
+  Vector<double> newdir(2),scanRate(2);
+  double dLon, dLat;
+  double ftime,ftime2,ftime1,dtime;
   MDirection newDirMeas;
   MDirection::Ref rf;
-  Bool isfirstRefPt;
+  bool isfirstRefPt;
 
   if (indx1 == index) {
     isfirstRefPt = true;
@@ -2149,7 +2149,7 @@ MDirection SDGrid::interpolateDirectionMeas(const MSPointingColumns& mspc,
   return newDirMeas;
 }
 
-void SDGrid::pickWeights(const VisBuffer& vb, Matrix<Float>& weight){
+void SDGrid::pickWeights(const VisBuffer& vb, Matrix<float>& weight){
   #if defined(SDGRID_PERFS)
   StartStop trigger(cPickWeights);
   #endif
@@ -2159,7 +2159,7 @@ void SDGrid::pickWeights(const VisBuffer& vb, Matrix<Float>& weight){
   if (useImagingWeight_p) {
     weight.reference(vb.imagingWeight());
   } else {
-    const Cube<Float> weightSpec(vb.weightSpectrum());
+    const Cube<float> weightSpec(vb.weightSpectrum());
     weight.resize(vb.nChannel(), vb.nRow());
 
     // CAS-9957 correct weight propagation from linear/circular correlations to Stokes I
@@ -2213,14 +2213,14 @@ void SDGrid::pickWeights(const VisBuffer& vb, Matrix<Float>& weight){
 
 void SDGrid::clipMinMax() {
   if (clipminmax_) {
-    Bool gmin_b, gmax_b, wmin_b, wmax_b, np_b;
+    bool gmin_b, gmax_b, wmin_b, wmax_b, np_b;
     const auto *gmin_p = gmin_.getStorage(gmin_b);
     const auto *gmax_p = gmax_.getStorage(gmax_b);
     const auto *wmin_p = wmin_.getStorage(wmin_b);
     const auto *wmax_p = wmax_.getStorage(wmax_b);
     const auto *np_p = npoints_.getStorage(np_b);
 
-    Bool data_b, weight_b, sumw_b;
+    bool data_b, weight_b, sumw_b;
     auto data_p = griddedData.getStorage(data_b);
     auto weight_p = wGriddedData.getStorage(weight_b);
     auto sumw_p = sumWeight.getStorage(sumw_b);
@@ -2261,7 +2261,7 @@ void SDGrid::clipMinMax() {
   }
 }
 
-SDGrid::MaskedPixelRef::MaskedPixelRef(Vector<Double>& xyIn, Bool isValidIn)
+SDGrid::MaskedPixelRef::MaskedPixelRef(Vector<double>& xyIn, bool isValidIn)
   : xy {xyIn},
     isValid {isValidIn}
 {}
@@ -2273,7 +2273,7 @@ SDGrid::MaskedPixelRef::operator=(const SDGrid::MaskedPixelRef &other) {
   return *this;
 }
 
-SDGrid::MaskedPixel::MaskedPixel(Double xIn, Double yIn, Bool isValidIn)
+SDGrid::MaskedPixel::MaskedPixel(double xIn, double yIn, bool isValidIn)
     : x {xIn},
       y {yIn},
       isValid {isValidIn}
@@ -2367,17 +2367,17 @@ SDGrid::Cache::close() {
     canWrite = false;
 }
 
-Bool
+bool
 SDGrid::Cache::isReadable() const {
     return isOpened and canRead;
 }
 
-Bool
+bool
 SDGrid::Cache::isWriteable() const {
     return isOpened and canWrite;
 }
 
-Bool
+bool
 SDGrid::Cache::isEmpty() const {
     return msCaches.empty();
 }
@@ -2395,7 +2395,7 @@ SDGrid::Cache::MsCache::MsCache(const String& msPathIn, const String& msTableNam
     pixels.reserve(nRows);
 }
 
-Bool SDGrid::Cache::MsCache::isConsistent() const {
+bool SDGrid::Cache::MsCache::isConsistent() const {
   return pixels.size() == nRows;
 }
 
@@ -2451,7 +2451,7 @@ SDGrid::Cache::loadRowPixel() {
 }
 
 SDGrid::CacheManager::CacheManager(Cache& cacheIn,
-    Bool onDutyIn,  Cache::AccessMode accessModeIn)
+    bool onDutyIn,  Cache::AccessMode accessModeIn)
     : cache {cacheIn},
       onDuty {onDutyIn},
       accessMode {accessModeIn}
@@ -2469,7 +2469,7 @@ SDGrid::CacheManager::~CacheManager()
 }
 
 SDGrid::CacheWriter::CacheWriter(Cache& cacheIn,
-    Bool onDutyIn)
+    bool onDutyIn)
     : cache {cacheIn},
       onDuty {onDutyIn}
 {}
@@ -2494,7 +2494,7 @@ const String & SDGrid::toString(const ConvertFirst convertFirst) {
         return name[static_cast<size_t>(convertFirst)];
     default:
         String errMsg {"Illegal ConvertFirst enum: "};
-        errMsg += casacore::ValueToString(static_cast<Int>(convertFirst));
+        errMsg += casacore::ValueToString(static_cast<int>(convertFirst));
         throw AipsError(
             errMsg,
             __FILE__,
@@ -2531,26 +2531,26 @@ SDGrid::ConvertFirst SDGrid::fromString(const String & name) {
     processingScheme = fromString(name);
  }
 
-Bool SDGrid::mustConvertPointingColumn(
+bool SDGrid::mustConvertPointingColumn(
         const MeasurementSet &ms
     ) {
     const auto haveCachedSpectraPixelCoordinates =
         cacheIsEnabled and cache.isReadable();
-    if (haveCachedSpectraPixelCoordinates) return False;
+    if (haveCachedSpectraPixelCoordinates) return false;
 
     switch(processingScheme){
-    case ConvertFirst::ALWAYS: return True;
-    case ConvertFirst::NEVER:  return False;
+    case ConvertFirst::ALWAYS: return true;
+    case ConvertFirst::NEVER:  return false;
     case ConvertFirst::AUTO:
         {
             const auto nPointings = ms.pointing().nrow();
             const auto nSelectedDataRows = ms.nrow();
-            return nSelectedDataRows > nPointings ? True : False;
+            return nSelectedDataRows > nPointings ? true : false;
         }
     default:
         String errMsg {"Unexpected invalid state: "};
         errMsg += "ConvertFirst processingScheme=";
-        errMsg += casacore::ValueToString(static_cast<Int>(static_cast<Int>(processingScheme)));
+        errMsg += casacore::ValueToString(static_cast<int>(static_cast<int>(processingScheme)));
         errMsg += " ms=" + ms.tableName();
         throw AipsError(
             errMsg,
@@ -2560,7 +2560,7 @@ Bool SDGrid::mustConvertPointingColumn(
         );
     }
     // Avoid potential compiler warning
-    return False;
+    return false;
 }
 
 void SDGrid::handleNewMs(
@@ -2599,7 +2599,7 @@ metaDirectionComputer(
                 &MSPointingColumns::directionMeas,
                 &pointingColumns,
                 _1,
-                Double {0.0}
+                double {0.0}
             );
             break;
         case Column::TARGET:
@@ -2607,7 +2607,7 @@ metaDirectionComputer(
                 &MSPointingColumns::targetMeas,
                 &pointingColumns,
                 _1,
-                Double {0.0}
+                double {0.0}
             );
             break;
         case Column::SOURCE_OFFSET:
@@ -2615,7 +2615,7 @@ metaDirectionComputer(
                 &MSPointingColumns::sourceOffsetMeas,
                 &pointingColumns,
                 _1,
-                Double {0.0}
+                double {0.0}
             );
             break;
         case Column::POINTING_OFFSET:
@@ -2623,7 +2623,7 @@ metaDirectionComputer(
                 &MSPointingColumns::pointingOffsetMeas,
                 &pointingColumns,
                 _1,
-                Double {0.0}
+                double {0.0}
             );
             break;
         case Column::ENCODER:
@@ -2784,7 +2784,7 @@ void SDGrid::convertPointingColumn(
 
     // Main loop control
     const auto pointingRows = ms.pointing().nrow();
-    constexpr Int invalidAntennaId = -1;
+    constexpr int invalidAntennaId = -1;
     auto previousPointing_AntennaId {invalidAntennaId};
 
     // Main loop
@@ -2827,7 +2827,7 @@ void SDGrid::initRamPointingTable(
     LogIO logger {LogOrigin {"SDGrid", "initRamPointingTable"}};
     logger << "Start" << LogIO::POST;
 
-    constexpr auto doNotCopyRows = True;
+    constexpr auto doNotCopyRows = true;
     ramPointingTable = pointingTable.copyToMemoryTable(
         pointingTable.tableName() +
         "." + MSPointing::columnName(columnEnum) +

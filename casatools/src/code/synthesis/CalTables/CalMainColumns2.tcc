@@ -139,7 +139,7 @@ template<class T>
 void CalMainColumns2<T>::attach (CalTable2& calTable, 
 				 casacore::TableColumn& tabCol, 
 				 MSCalEnums::colDef colEnum, 
-				 const casacore::Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // casacore::Input:
@@ -168,7 +168,7 @@ template<class T>
 void CalMainColumns2<T>::attach (CalTable2& calTable, 
 				 casacore::ArrayMeasColumn<casacore::MEpoch>& tabCol, 
 				 MSCalEnums::colDef colEnum, 
-				 const casacore::Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // casacore::Input:
@@ -198,7 +198,7 @@ template<class T>
 void CalMainColumns2<T>::attach (CalTable2& calTable, 
 				 casacore::ArrayMeasColumn<casacore::MFrequency>& tabCol, 
 				 MSCalEnums::colDef colEnum, 
-				 const casacore::Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // casacore::Input:
@@ -228,7 +228,7 @@ template<class T>
 void CalMainColumns2<T>::attach (CalTable2& calTable, 
 				 casacore::ArrayMeasColumn<casacore::MDirection>& tabCol, 
 				 MSCalEnums::colDef colEnum, 
-				 const casacore::Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // casacore::Input:
@@ -258,7 +258,7 @@ template<class T>
 void CalMainColumns2<T>::attach (CalTable2& calTable, 
 				 casacore::ScalarMeasColumn<casacore::MEpoch>& tabCol, 
 				 MSCalEnums::colDef colEnum, 
-				 const casacore::Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // casacore::Input:
@@ -286,9 +286,9 @@ void CalMainColumns2<T>::attach (CalTable2& calTable,
 
 template<class T>
 void CalMainColumns2<T>::attach (CalTable2& calTable, 
-				 casacore::ScalarQuantColumn<casacore::Double>& tabCol, 
+				 casacore::ScalarQuantColumn<double>& tabCol, 
 				 MSCalEnums::colDef colEnum, 
-				 const casacore::Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // casacore::Input:

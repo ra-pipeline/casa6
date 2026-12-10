@@ -35,10 +35,10 @@ namespace casa {
 MSChecker::MSChecker(const MeasurementSet& ms) : _ms(ms) {}
 
 void MSChecker::checkReferentialIntegrity() const {
-    Int nrows = 0;
+    int nrows = 0;
     String colname, tablename;
-    uInt nAnts = _ms.antenna().nrow();
-    for (uInt i=0; i<5; ++i) {
+    unsigned int nAnts = _ms.antenna().nrow();
+    for (unsigned int i=0; i<5; ++i) {
         switch (i) {
         case 0:
             nrows = nAnts;
@@ -68,8 +68,8 @@ void MSChecker::checkReferentialIntegrity() const {
         default:
             break;
         }
-        Vector<Int> data;
-        ScalarColumn<Int>(_ms, colname).getColumn(data);
+        Vector<int> data;
+        ScalarColumn<int>(_ms, colname).getColumn(data);
         ThrowIf(
             anyGE(data, nrows),
             "Illegal " + colname + " value " + casacore::String(casacore::ValueToString(max(data)))

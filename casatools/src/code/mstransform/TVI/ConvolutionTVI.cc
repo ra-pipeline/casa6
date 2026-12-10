@@ -54,10 +54,10 @@ ConvolutionTVI::ConvolutionTVI(	ViImplementation2 * inputVii,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Bool ConvolutionTVI::parseConfiguration(const Record &configuration)
+bool ConvolutionTVI::parseConfiguration(const Record &configuration)
 {
 	int exists = -1;
-	Bool ret = true;
+	bool ret = true;
 
 	// Parse kernel parameter (optional)
 	exists = -1;
@@ -89,9 +89,9 @@ Bool ConvolutionTVI::parseConfiguration(const Record &configuration)
 void ConvolutionTVI::initialize()
 {
 	// Populate nchan input-output maps
-	Int spw;
-	uInt spw_idx = 0;
-	map<Int,vector<Int> >::iterator iter;
+	int spw;
+	unsigned int spw_idx = 0;
+	map<int,vector<int> >::iterator iter;
 	for(iter=spwInpChanIdxMap_p.begin();iter!=spwInpChanIdxMap_p.end();iter++)
 	{
 		spw = iter->first;
@@ -106,14 +106,14 @@ void ConvolutionTVI::initialize()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void ConvolutionTVI::flag(Cube<Bool>& flagCube) const
+void ConvolutionTVI::flag(Cube<bool>& flagCube) const
 {
 	// Get input VisBuffer and SPW
 	VisBuffer2 *vb = getVii()->getVisBuffer();
 
 	// Configure Transformation Engine
-	ConvolutionLogicalORKernel<Bool> kernel(&convCoeff_p);
-	ConvolutionTransformEngine<Bool> transformer(&kernel,convCoeff_p.size());
+	ConvolutionLogicalORKernel<bool> kernel(&convCoeff_p);
+	ConvolutionTransformEngine<bool> transformer(&kernel,convCoeff_p.size());
 
 	// Transform data
 	transformFreqAxis(vb->flagCube(),flagCube,transformer);
@@ -124,14 +124,14 @@ void ConvolutionTVI::flag(Cube<Bool>& flagCube) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void ConvolutionTVI::floatData (Cube<Float> & vis) const
+void ConvolutionTVI::floatData (Cube<float> & vis) const
 {
 	// Get input VisBuffer and SPW
 	VisBuffer2 *vb = getVii()->getVisBuffer();
 
 	// Configure Transformation Engine
-	ConvolutionDataKernel<Float> kernel(&convCoeff_p);
-	ConvolutionTransformEngine<Float> transformer(&kernel,convCoeff_p.size());
+	ConvolutionDataKernel<float> kernel(&convCoeff_p);
+	ConvolutionTransformEngine<float> transformer(&kernel,convCoeff_p.size());
 
 	// Transform data
 	transformFreqAxis(vb->visCubeFloat(),vis,transformer);
@@ -196,14 +196,14 @@ void ConvolutionTVI::visibilityModel (Cube<Complex> & vis) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void ConvolutionTVI::weightSpectrum(Cube<Float> &weightSp) const
+void ConvolutionTVI::weightSpectrum(Cube<float> &weightSp) const
 {
 	// Get input VisBuffer and SPW
 	VisBuffer2 *vb = getVii()->getVisBuffer();
 
 	// Configure Transformation Engine
-	ConvolutionWeightPropagationKernel<Float> kernel(&convCoeff_p);
-	ConvolutionTransformEngine<Float> transformer(&kernel,convCoeff_p.size());
+	ConvolutionWeightPropagationKernel<float> kernel(&convCoeff_p);
+	ConvolutionTransformEngine<float> transformer(&kernel,convCoeff_p.size());
 
 	// Transform data
 	transformFreqAxis(vb->weightSpectrum(),weightSp,transformer);
@@ -214,17 +214,17 @@ void ConvolutionTVI::weightSpectrum(Cube<Float> &weightSp) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void ConvolutionTVI::sigmaSpectrum(Cube<Float> &sigmaSp) const
+void ConvolutionTVI::sigmaSpectrum(Cube<float> &sigmaSp) const
 {
 	// Get input VisBuffer and SPW
 	VisBuffer2 *vb = getVii()->getVisBuffer();
 
 	// Configure Transformation Engine
-	ConvolutionWeightPropagationKernel<Float> kernel(&convCoeff_p);
-	ConvolutionTransformEngine<Float> transformer(&kernel,convCoeff_p.size());
+	ConvolutionWeightPropagationKernel<float> kernel(&convCoeff_p);
+	ConvolutionTransformEngine<float> transformer(&kernel,convCoeff_p.size());
 
 	// Get weightSpectrum from sigmaSpectrum
-	Cube<Float> weightSpFromSigmaSp;
+	Cube<float> weightSpFromSigmaSp;
 	weightSpFromSigmaSp.resize(vb->sigmaSpectrum().shape(),false);
 	weightSpFromSigmaSp = vb->sigmaSpectrum(); // = Operator makes a copy
 	arrayTransformInPlace (weightSpFromSigmaSp,sigmaToWeight);
@@ -277,7 +277,7 @@ vi::ViImplementation2 * ConvolutionTVIFactory::createVi() const
 // -----------------------------------------------------------------------
 template<class T> ConvolutionTransformEngine<T>::ConvolutionTransformEngine
 												(ConvolutionKernel<T> *kernel,
-												uInt width)
+												unsigned int width)
 {
 	width_p = width;
 	convolutionKernel_p = kernel;
@@ -289,10 +289,10 @@ template<class T> ConvolutionTransformEngine<T>::ConvolutionTransformEngine
 template<class T> void ConvolutionTransformEngine<T>::transform(Vector<T> &inputVector,
 																Vector<T> &outputVector)
 {
-	uInt startChanIndex = 0;
-	uInt outChanStart = width_p / 2;
-	uInt outChanIndex = outChanStart;
-	uInt outChanStop = inputVector.size() - width_p / 2;
+	unsigned int startChanIndex = 0;
+	unsigned int outChanStart = width_p / 2;
+	unsigned int outChanIndex = outChanStart;
+	unsigned int outChanStop = inputVector.size() - width_p / 2;
 	while (startChanIndex < outChanStop)
 	{
 		convolutionKernel_p->kernel(inputVector,outputVector,startChanIndex,outChanIndex);
@@ -301,14 +301,14 @@ template<class T> void ConvolutionTransformEngine<T>::transform(Vector<T> &input
 	}
 
 	// Process low end
-	for (uInt chanIndex = 0; chanIndex<outChanStart; chanIndex++)
+	for (unsigned int chanIndex = 0; chanIndex<outChanStart; chanIndex++)
 	{
 		convolutionKernel_p->kernel(inputVector,outputVector,chanIndex,chanIndex);
 		chanIndex += 1;
 	}
 
 	// Process high end
-	for (uInt chanIndex = outChanStop; chanIndex<inputVector.size(); chanIndex++)
+	for (unsigned int chanIndex = outChanStop; chanIndex<inputVector.size(); chanIndex++)
 	{
 		convolutionKernel_p->kernel(inputVector,outputVector,chanIndex,chanIndex);
 		chanIndex += 1;
@@ -320,7 +320,7 @@ template<class T> void ConvolutionTransformEngine<T>::transform(Vector<T> &input
 //////////////////////////////////////////////////////////////////////////
 // ConvolutionKernel class
 //////////////////////////////////////////////////////////////////////////
-template<class T> ConvolutionKernel<T>::ConvolutionKernel(Vector<Float> *convCoeff)
+template<class T> ConvolutionKernel<T>::ConvolutionKernel(Vector<float> *convCoeff)
 {
 	convCoeff_p = convCoeff;
 	width_p = convCoeff->size();
@@ -333,7 +333,7 @@ template<class T> ConvolutionKernel<T>::ConvolutionKernel(Vector<Float> *convCoe
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> ConvolutionDataKernel<T>::ConvolutionDataKernel(Vector<Float> *convCoeff):
+template<class T> ConvolutionDataKernel<T>::ConvolutionDataKernel(Vector<float> *convCoeff):
 		ConvolutionKernel<T>(convCoeff)
 {
 
@@ -344,8 +344,8 @@ template<class T> ConvolutionDataKernel<T>::ConvolutionDataKernel(Vector<Float> 
 // -----------------------------------------------------------------------
 template<class T> void ConvolutionDataKernel<T>::kernel(	Vector<T> &inputVector,
 															Vector<T> &outputVector,
-															uInt startInputPos,
-															uInt outputPos)
+															unsigned int startInputPos,
+															unsigned int outputPos)
 {
 	// Do not process edges
 	if (startInputPos == outputPos)
@@ -358,7 +358,7 @@ template<class T> void ConvolutionDataKernel<T>::kernel(	Vector<T> &inputVector,
 	outputVector(outputPos) = (*convCoeff_p)(0)*inputVector(startInputPos);
 
 	// Main loop
-	for (uInt chanIndex = 1; chanIndex<width_p; chanIndex++)
+	for (unsigned int chanIndex = 1; chanIndex<width_p; chanIndex++)
 	{
 		outputVector(outputPos) += (*convCoeff_p)(chanIndex)*inputVector(startInputPos+chanIndex);
 	}
@@ -373,7 +373,7 @@ template<class T> void ConvolutionDataKernel<T>::kernel(	Vector<T> &inputVector,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> ConvolutionLogicalORKernel<T>::ConvolutionLogicalORKernel(Vector<Float> *convCoeff):
+template<class T> ConvolutionLogicalORKernel<T>::ConvolutionLogicalORKernel(Vector<float> *convCoeff):
 		ConvolutionKernel<T>(convCoeff)
 {
 
@@ -385,8 +385,8 @@ template<class T> ConvolutionLogicalORKernel<T>::ConvolutionLogicalORKernel(Vect
 // -----------------------------------------------------------------------
 template<class T> void ConvolutionLogicalORKernel<T>::kernel(	Vector<T> &inputVector,
 																Vector<T> &outputVector,
-																uInt startInputPos,
-																uInt outputPos)
+																unsigned int startInputPos,
+																unsigned int outputPos)
 {
 	// Flag edges
 	if (startInputPos == outputPos)
@@ -395,9 +395,9 @@ template<class T> void ConvolutionLogicalORKernel<T>::kernel(	Vector<T> &inputVe
 		return;
 	}
 
-	Bool outputFlag = false;
+	bool outputFlag = false;
 	// Output sample is flagged if any of the contributors are flagged
-	for (uInt chanIndex = 0; chanIndex<width_p; chanIndex++)
+	for (unsigned int chanIndex = 0; chanIndex<width_p; chanIndex++)
 	{
 		if (inputVector(startInputPos+chanIndex))
 		{
@@ -418,7 +418,7 @@ template<class T> void ConvolutionLogicalORKernel<T>::kernel(	Vector<T> &inputVe
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-template<class T> ConvolutionWeightPropagationKernel<T>::ConvolutionWeightPropagationKernel(Vector<Float> *convCoeff):
+template<class T> ConvolutionWeightPropagationKernel<T>::ConvolutionWeightPropagationKernel(Vector<float> *convCoeff):
 		ConvolutionKernel<T>(convCoeff)
 {
 
@@ -429,8 +429,8 @@ template<class T> ConvolutionWeightPropagationKernel<T>::ConvolutionWeightPropag
 // -----------------------------------------------------------------------
 template<class T> void ConvolutionWeightPropagationKernel<T>::kernel(	Vector<T> &inputVector,
 																		Vector<T> &outputVector,
-																		uInt startInputPos,
-																		uInt outputPos)
+																		unsigned int startInputPos,
+																		unsigned int outputPos)
 {
 	// Do not process edges
 	if (startInputPos == outputPos)
@@ -447,7 +447,7 @@ template<class T> void ConvolutionWeightPropagationKernel<T>::kernel(	Vector<T> 
 	}
 
 	// Main accumulation loop
-	for (uInt chanIndex = 1; chanIndex<width_p; chanIndex++)
+	for (unsigned int chanIndex = 1; chanIndex<width_p; chanIndex++)
 	{
 		// Mind for zeros as there is a division operation
 		if (inputVector(startInputPos+chanIndex) > FLT_MIN)

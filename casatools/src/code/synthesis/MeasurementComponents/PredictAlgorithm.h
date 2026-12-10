@@ -92,13 +92,13 @@ class PredictAlgorithm : public Algorithm {
 
 private:
   // Private data
-  casacore::Int model_p;
+  int model_p;
 
   casacore::TempImage<casacore::Complex> *cImage_p;
   casacore::String myName_p;
   casacore::String msName_p;
-  casacore::Bool incremental_p;
-  casacore::TempImage<casacore::Float> psf_p;
+  bool incremental_p;
+  casacore::TempImage<float> psf_p;
   FTMachine* ft_p;
   casacore::MeasurementSet *ms_p ; 
 
@@ -106,12 +106,12 @@ private:
   void task();
 
   // Initialize the visibility grid 
-  void initializeGet(const VisBuffer& vb, casacore::Int row, casacore::Int model, 
-		     casacore::Bool incremental);
+  void initializeGet(const VisBuffer& vb, int row, int model, 
+		     bool incremental);
 
   // FT and put the result into the model visibility column of the visbuffer 
-  VisBuffer& getModelVis(VisBuffer& vb, casacore::Int model,
-			 casacore::Bool incremental);
+  VisBuffer& getModelVis(VisBuffer& vb, int model,
+			 bool incremental);
 
 };
 

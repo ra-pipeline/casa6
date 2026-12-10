@@ -59,26 +59,26 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     virtual void makeFullJones(casacore::ImageInterface<casacore::Complex>& pbImage,
 			       const VisBuffer2& vb,
-			       casacore::Bool doSquint, casacore::Int& bandID, casacore::Double freqVal);
+			       bool doSquint, int& bandID, double freqVal);
 
-    virtual void applySky(casacore::ImageInterface<casacore::Float>& outputImages,
+    virtual void applySky(casacore::ImageInterface<float>& outputImages,
 			  const VisBuffer2& vb, 
-			  const casacore::Bool doSquint=true,
-			  const casacore::Int& cfKey=0,
-			  const casacore::Int& muellerTerm=0,
-			  const casacore::Double freqVal=-1.0);
+			  const bool doSquint=true,
+			  const int& cfKey=0,
+			  const int& muellerTerm=0,
+			  const double freqVal=-1.0);
     virtual void applySky(casacore::ImageInterface<casacore::Complex>& outputImages,
 			  const VisBuffer2& vb, 
-			  const casacore::Bool doSquint=true,
-			  const casacore::Int& cfKey=0,
-			  const casacore::Int& muellerTerm=0,
-			  const casacore::Double freqVal=-1.0);
+			  const bool doSquint=true,
+			  const int& cfKey=0,
+			  const int& muellerTerm=0,
+			  const double freqVal=-1.0);
     virtual void applySky(casacore::ImageInterface<casacore::Complex>& outImages,
-			  const casacore::Double& pa,
-			  const casacore::Bool doSquint,
-			  const casacore::Int& cfKey,
-			  const casacore::Int& muellerTerm,
-			  const casacore::Double freqVal=-1.0);
+			  const double& pa,
+			  const bool doSquint,
+			  const int& cfKey,
+			  const int& muellerTerm,
+			  const double freqVal=-1.0);
     //Average RR and LL beam 
     //This is the best to avoid considering the squint of the VLA R and L receptors 
     void applyAvgSkyJones(casacore::ImageInterface<casacore::Complex> &outImages);
@@ -87,19 +87,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // this is not for heterogenous antennas R and L are assumed to come from exactly similar
     //  antennas
     void applyDiagSkyJones(casacore::ImageInterface<casacore::Complex>& outImages,
-                                                 const casacore::Double pa);
+                                                 const double pa);
 
     // you have to call the following to set between VLA and EVLA (otherwise default is EVLA)
-    void cacheVBInfo(const casacore::String& telescopeName, const casacore::Float& diameter);
+    void cacheVBInfo(const casacore::String& telescopeName, const float& diameter);
     void cacheVBInfo(const VisBuffer2& vb);
-    casacore::Int getBandID(const casacore::Double& freq, const casacore::String& telescopeName, const casacore::String& bandName);
+    int getBandID(const double& freq, const casacore::String& telescopeName, const casacore::String& bandName);
     //As this is a specialization for VLA or EVLA
-    static casacore::String getVLABandName(const casacore::Double& freq, const casacore::String& tel="EVLA");
-    casacore::Int getBandID(const casacore::Double& freq, const casacore::String& bandname="");
-    virtual casacore::Vector<casacore::Int> vbRow2CFKeyMap(const VisBuffer2& vb, casacore::Int& nUnique)
-    {casacore::Vector<casacore::Int> tmp; tmp.resize(vb.nRows()); tmp=0; nUnique=1; return tmp;}
+    static casacore::String getVLABandName(const double& freq, const casacore::String& tel="EVLA");
+    int getBandID(const double& freq, const casacore::String& bandname="");
+    virtual casacore::Vector<int> vbRow2CFKeyMap(const VisBuffer2& vb, int& nUnique)
+    {casacore::Vector<int> tmp; tmp.resize(vb.nRows()); tmp=0; nUnique=1; return tmp;}
 
-    virtual void getPolMap(casacore::Vector<casacore::Int>& polMap) {polMap.resize(0);polMap=polMap_p;};
+    virtual void getPolMap(casacore::Vector<int>& polMap) {polMap.resize(0);polMap=polMap_p;};
 
     // For this class, these will be served from the base classs (ATerm.h)
     // virtual casacore::Int getConvSize() {return CONVSIZE;};
@@ -109,23 +109,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   protected:
     int getVisParams(const VisBuffer2& vb,const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem());
-    casacore::Bool findSupport(casacore::Array<casacore::Complex>& func, casacore::Float& threshold,casacore::Int& origin, casacore::Int& R);
-    casacore::Int getVLABandID(casacore::Double& freq,casacore::String&telescopeName, const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem());
-    casacore::Int makePBPolnCoords(const VisBuffer2&vb,
-			 const casacore::Int& convSize,
-			 const casacore::Int& convSampling,
+    bool findSupport(casacore::Array<casacore::Complex>& func, float& threshold,int& origin, int& R);
+    int getVLABandID(double& freq,casacore::String&telescopeName, const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem());
+    int makePBPolnCoords(const VisBuffer2&vb,
+			 const int& convSize,
+			 const int& convSampling,
 			 const casacore::CoordinateSystem& skyCoord,
-			 const casacore::Int& skyNx, const casacore::Int& skyNy,
+			 const int& skyNx, const int& skyNy,
 			 casacore::CoordinateSystem& feedCoord);
     void setApertureParams(ApertureCalcParams& ap,
-			   const casacore::Float& Freq, const casacore::Float& pa, 
-			   const casacore::Int& bandID,
+			   const float& Freq, const float& pa, 
+			   const int& bandID,
 			   const casacore::IPosition& skyShape,
-			   const casacore::Vector<casacore::Double>& uvIncr);
+			   const casacore::Vector<double>& uvIncr);
 
   private:
-    casacore::Vector<casacore::Int> polMap_p;
-    casacore::Vector<casacore::Int> feedStokes_p;
+    casacore::Vector<int> polMap_p;
+    casacore::Vector<int> feedStokes_p;
   };
 };
 };

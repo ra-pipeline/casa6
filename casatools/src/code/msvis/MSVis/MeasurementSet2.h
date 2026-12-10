@@ -22,7 +22,7 @@ public:
     MeasurementSet2 & operator= (const MeasurementSet2 & other);
 
     const casacore::MSSelection * getMSSelection () const;
-    casacore::Bool wasCreatedWithSelection () const;
+    bool wasCreatedWithSelection () const;
 
     static MeasurementSet2 create (const casacore::String & filename, const casacore::MSSelection * msSelection);
 
@@ -33,7 +33,7 @@ protected:
 private:
 
     casacore::MSSelection * msSelection_p;     // [own]
-    casacore::Bool wasCreatedWithSelection_p;
+    bool wasCreatedWithSelection_p;
 
 };
 

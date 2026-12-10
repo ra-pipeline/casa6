@@ -204,8 +204,8 @@ quanta::getvalue(const ::casac::variant& v)
   if(v.type()==::casac::variant::RECORD) {
     QuantumHolder qh = quantumHolderFromVar(v);
     if (qh.isQuantumVectorDouble() ) {
-      Quantum<Vector<Double> > qv = qh.asQuantumVectorDouble();
-      Vector<Double> vd = qv.getValue();
+      Quantum<Vector<double> > qv = qh.asQuantumVectorDouble();
+      Vector<double> vd = qv.getValue();
       int n = vd.size();
       std::vector<double> svd(n);
       for (int i=0; i < n; i++) svd[i]=vd[i];
@@ -232,7 +232,7 @@ quanta::getunit(const ::casac::variant& v)
   if(v.type()==::casac::variant::RECORD) {
     QuantumHolder qh = quantumHolderFromVar(v);
     if (qh.isQuantumVectorDouble() ) {
-      Quantum<Vector<Double> > qv = qh.asQuantumVectorDouble();
+      Quantum<Vector<double> > qv = qh.asQuantumVectorDouble();
       return qv.getFullUnit().getName();
     }
   }
@@ -376,7 +376,7 @@ quanta::map(const std::string& v)
   if (v == "Constants" || v == "constants" || v == "const" ||
           v == "Const") {
     oss << "== Constants ====\n";
-    const uInt N = 20;
+    const unsigned int N = 20;
     static String types[N] = {
       "pi    3.14..           ",
       "ee    2.71..           ",
@@ -405,13 +405,13 @@ quanta::map(const std::string& v)
       QC::mp_me( ), QC::mu0( ), QC::epsilon0( ), QC::k( ), QC::F( ), QC::me( ), QC::re( ), QC::a0( ),
       QC::R0( ), QC::k2( )
     };
-    for (uInt i = 0; i < N; i++)
+    for (unsigned int i = 0; i < N; i++)
       oss << types[i] << "\t\t" << res[i] << "\n";
   } else {
-    const uInt N = 5;
+    const unsigned int N = 5;
     static String types[N] = {"all", "Prefix", "SI", "Custom", "User"};
 
-    uInt p = MUString::minimaxNC(v, N, types);
+    unsigned int p = MUString::minimaxNC(v, N, types);
 
     if (p >= N) {
       oss << "Unknown mapping requested" << endl;
@@ -460,26 +460,26 @@ quanta::angle(const ::casac::variant& v, const long prec, const std::vector<std:
 {
   //  Quantum<Vector<Double> > val(Vector<Double>(v.value), String(v.units));
   casacore::Quantity q = casaQuantity(v);
-  Vector<Double> vd(1);
+  Vector<double> vd(1);
   vd[0]=q.getValue();
-  Quantum<Vector<Double> > val( vd, q.getUnit());
+  Quantum<Vector<double> > val( vd, q.getUnit());
 
-  Vector<Int> shape(1); // need to simplify code if we can assume 1-dim!!!
+  Vector<int> shape(1); // need to simplify code if we can assume 1-dim!!!
   shape[0] = (val.getValue()).size();
   Vector<String> fmt = toVectorString(form);
   Vector<String> returnval;
 
-  Int fm = quanta::makeFormA(fmt);
-  Int nelem = val.getValue().nelements();
+  int fm = quanta::makeFormA(fmt);
+  int nelem = val.getValue().nelements();
   if (nelem > 0) {
-    Int nrow = shape(shape.nelements()-1);
-    Int ncol = nelem/nrow;
+    int nrow = shape(shape.nelements()-1);
+    int ncol = nelem/nrow;
     returnval.resize(nrow);
-    Int k = 0;
-    for (Int i=0; i<nrow; i++) {
+    int k = 0;
+    for (int i=0; i<nrow; i++) {
       std::ostringstream oss;
       if (ncol > 1 && showform) oss << '[';
-      for (Int j=0; j<ncol; j++) {
+      for (int j=0; j<ncol; j++) {
 	if (j>0) {
 	  if (showform) oss << ", ";
 	  else oss << " ";
@@ -504,26 +504,26 @@ quanta::time(const ::casac::variant& v, const long prec,
 {
   //  Quantum<Vector<Double> > val(Vector<Double>(v.value), String(v.units));
   casacore::Quantity q = casaQuantity(v);
-  Vector<Double> vd(1);
+  Vector<double> vd(1);
   vd[0]=q.getValue();
-  Quantum<Vector<Double> > val( vd, q.getUnit());
+  Quantum<Vector<double> > val( vd, q.getUnit());
 
-  Vector<Int> shape(1);   // need to simplify code if we can assume 1-dim!!!
+  Vector<int> shape(1);   // need to simplify code if we can assume 1-dim!!!
   shape[0] = (val.getValue()).size();
   Vector<String> fmt = toVectorString(form);
   Vector<String> returnval;
 
-  Int fm = quanta::makeFormT(fmt);
-  Int nelem = val.getValue().nelements();
+  int fm = quanta::makeFormT(fmt);
+  int nelem = val.getValue().nelements();
   if (nelem > 0) {
-    Int nrow = shape(shape.nelements()-1);
-    Int ncol = nelem/nrow;
+    int nrow = shape(shape.nelements()-1);
+    int ncol = nelem/nrow;
     returnval.resize(nrow);
-    Int k = 0;
-    for (Int i=0; i<nrow; i++) {
+    int k = 0;
+    for (int i=0; i<nrow; i++) {
       std::ostringstream oss;
       if (ncol > 1 && showform) oss << '[';
-      for (Int j=0; j<ncol; j++) {
+      for (int j=0; j<ncol; j++) {
 	if (j>0) {
 	  if (showform) oss << ", ";
 	  else oss << " ";
@@ -756,7 +756,7 @@ quanta::pow(const ::casac::variant& v, const long a)
 quanta::constants(const std::string& v)
 {
   String in(v);
-  const uInt N = 20;
+  const unsigned int N = 20;
   String str;
   static String types[N] = {
     "pi", "ee", "c", "G", "h", "HI", "R", "NA", "e", "mp",
@@ -769,7 +769,7 @@ quanta::constants(const std::string& v)
     QC::mp_me( ), QC::mu0( ), QC::epsilon0( ), QC::k( ), QC::F( ), QC::me( ), QC::re( ), QC::a0( ),
     QC::R0( ), QC::k2( )
   };
-  uInt p = MUString::minimaxNC(in, N, types);
+  unsigned int p = MUString::minimaxNC(in, N, types);
   if (p >= N ) return recordFromQuantity(casacore::Quantity(0.,""));
   return recordFromQuantity(res[p]);
 }
@@ -817,21 +817,21 @@ quanta::splitdate(const ::casac::variant& v)
   Record rval;
   rval.define(RecordFieldId("mjd"), x.day());
   rval.define(RecordFieldId("year"), x.year());
-  rval.define(RecordFieldId("yearday"), static_cast<Int>(x.yearday()));
-  rval.define(RecordFieldId("month"),static_cast<Int>(x.month()));
-  rval.define(RecordFieldId("monthday"),static_cast<Int>(x.monthday()));
-  rval.define(RecordFieldId("week"),static_cast<Int>(x.yearweek()));
-  rval.define(RecordFieldId("weekday"),static_cast<Int>(x.weekday()));
-  Double y(fmod(x.day(), 1.0));
-  rval.define(RecordFieldId("hour"),static_cast<Int>(y*24.0));
+  rval.define(RecordFieldId("yearday"), static_cast<int>(x.yearday()));
+  rval.define(RecordFieldId("month"),static_cast<int>(x.month()));
+  rval.define(RecordFieldId("monthday"),static_cast<int>(x.monthday()));
+  rval.define(RecordFieldId("week"),static_cast<int>(x.yearweek()));
+  rval.define(RecordFieldId("weekday"),static_cast<int>(x.weekday()));
+  double y(fmod(x.day(), 1.0));
+  rval.define(RecordFieldId("hour"),static_cast<int>(y*24.0));
   y = fmod(y*24.0, 1.0);
-  rval.define(RecordFieldId("min"),static_cast<Int>(y*60.0));
+  rval.define(RecordFieldId("min"),static_cast<int>(y*60.0));
   y = fmod(y*60.0, 1.0);
-  rval.define(RecordFieldId("sec"),static_cast<Int>(y*60.0));
-  rval.define(RecordFieldId("s"),static_cast<Double>(y*60.0));
+  rval.define(RecordFieldId("sec"),static_cast<int>(y*60.0));
+  rval.define(RecordFieldId("s"),static_cast<double>(y*60.0));
   y = fmod(y*60.0, 1.0);
-  rval.define(RecordFieldId("msec"),static_cast<Int>(y*1000.0));
-  rval.define(RecordFieldId("usec"),static_cast<Int>(y*1.0e6));
+  rval.define(RecordFieldId("msec"),static_cast<int>(y*1000.0));
+  rval.define(RecordFieldId("usec"),static_cast<int>(y*1.0e6));
   return fromRecord(rval);
 }
 
@@ -923,13 +923,13 @@ void quanta::mapInsert(Record &out,
 }
 
 Record quanta::mapit(const String &tp) {
-  const uInt N = 5;
+  const unsigned int N = 5;
   Record tmp;
   String str;
   static String types[N] = {
     "all", "Prefix", "SI", "Custom", "User"};
 
-  uInt p = MUString::minimaxNC(tp, N, types);
+  unsigned int p = MUString::minimaxNC(tp, N, types);
 
   if (p >= N) {
     tmp.define(RecordFieldId(String("Error")),
@@ -947,15 +947,15 @@ Record quanta::mapit(const String &tp) {
   return tmp;
 }
 
-Int quanta::makeFormT(const Vector<String> &in) {
-  Int res = MVTime::giveMe("time");
-  for (uInt i = 0; i<in.size(); i++) res |= MVTime::giveMe(in(i));
+int quanta::makeFormT(const Vector<String> &in) {
+  int res = MVTime::giveMe("time");
+  for (unsigned int i = 0; i<in.size(); i++) res |= MVTime::giveMe(in(i));
   return res;
 }
 
-Int quanta::makeFormA(const Vector<String> &in) {
-  Int res = MVAngle::giveMe("angle");
-  for (uInt i = 0; i<in.size(); i++) res |= MVAngle::giveMe(in(i));
+int quanta::makeFormA(const Vector<String> &in) {
+  int res = MVAngle::giveMe("angle");
+  for (unsigned int i = 0; i<in.size(); i++) res |= MVAngle::giveMe(in(i));
   return res;
 }
 
@@ -991,17 +991,17 @@ quanta::frqcv(const casacore::Quantity val, const casacore::Quantity arg) {
 
 // tfreq - table freq formatter
 Vector<String>
-quanta:: tfreq(const Quantum<Vector<Double> > &val, const Vector<int> &arg,
-	       const String &form, const Bool form2) {
+quanta:: tfreq(const Quantum<Vector<double> > &val, const Vector<int> &arg,
+	       const String &form, const bool form2) {
   Vector<String> retval;
 
-  Int nelem = val.getValue().nelements();
-  Vector<Double> x(val.getValue());
+  int nelem = val.getValue().nelements();
+  Vector<double> x(val.getValue());
   casacore::Quantity y;
   Unit inun(val.getFullUnit());
   try {
     Unit outun(form);
-    for (Int i=0; i<nelem; i++) {
+    for (int i=0; i<nelem; i++) {
       y = casacore::Quantity(x(i), inun);
       x(i)= MVFrequency(y).get(outun).getValue();
     };
@@ -1012,14 +1012,14 @@ quanta:: tfreq(const Quantum<Vector<Double> > &val, const Vector<int> &arg,
 	    << LogIO::POST;
   }
   if (nelem > 0) {
-    Int nrow = arg(arg.nelements()-1);
-    Int ncol = nelem/nrow;
+    int nrow = arg(arg.nelements()-1);
+    int ncol = nelem/nrow;
     retval.resize(nrow);
-    Int k = 0;
-    for (Int i=0; i<nrow; i++) {
+    int k = 0;
+    for (int i=0; i<nrow; i++) {
       std::ostringstream oss;
       if (ncol > 1) oss << '[';
-      for (Int j=0; j<ncol; j++) {
+      for (int j=0; j<ncol; j++) {
 	if (j>0) oss << ", ";
 	oss << x(k);
 	k++;
@@ -1036,11 +1036,11 @@ quanta:: tfreq(const Quantum<Vector<Double> > &val, const Vector<int> &arg,
 
 //// Two useless(?) classes from DOquanta.cc
 // unit(vector)
-casacore::Quantum<casacore::Array<casacore::Double> >
-quanta::unitv(const Array<Double> v, const String& unitname) {
+casacore::Quantum<casacore::Array<double> >
+quanta::unitv(const Array<double> v, const String& unitname) {
   // returnval().getValue().resize(IPosition());
   // returnval() = Quantum<Array<Double> >(val(), arg());
-  return Quantum<Array<Double> >(v, unitname);
+  return Quantum<Array<double> >(v, unitname);
 }
 
 casacore::Array<casacore::QuantumHolder>

@@ -61,7 +61,7 @@ CTDesc::CTDesc() :
 
 //----------------------------------------------------------------------------
 
-CTDesc::CTDesc(Bool addObsId) : 
+CTDesc::CTDesc(bool addObsId) : 
   addObsId_(addObsId),
   itsCalMainDesc(defaultCalMain())
 {
@@ -142,45 +142,45 @@ TableDesc CTDesc::defaultCalMain (const String& partype,
 
   // Cal Main columns (MS Main indices)
   // keys
-  td.addColumn (ScalarColumnDesc <Double> (NCT::fieldName (NCT::TIME),
+  td.addColumn (ScalarColumnDesc <double> (NCT::fieldName (NCT::TIME),
 					   ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <Int> (NCT::fieldName (NCT::FIELD_ID),
+  td.addColumn (ScalarColumnDesc <int> (NCT::fieldName (NCT::FIELD_ID),
 					ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <Int> (NCT::fieldName (NCT::SPECTRAL_WINDOW_ID),
+  td.addColumn (ScalarColumnDesc <int> (NCT::fieldName (NCT::SPECTRAL_WINDOW_ID),
 					ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <Int> (NCT::fieldName (NCT::ANTENNA1),
+  td.addColumn (ScalarColumnDesc <int> (NCT::fieldName (NCT::ANTENNA1),
 					ColumnDesc::Direct));
   // ANTENNA2 is refant (when relevant), or 2nd antenna for baseline-based
-  td.addColumn (ScalarColumnDesc <Int> (NCT::fieldName (NCT::ANTENNA2),
+  td.addColumn (ScalarColumnDesc <int> (NCT::fieldName (NCT::ANTENNA2),
 					ColumnDesc::Direct));
   //non keys
-  td.addColumn (ScalarColumnDesc <Double> (NCT::fieldName (NCT::INTERVAL),
+  td.addColumn (ScalarColumnDesc <double> (NCT::fieldName (NCT::INTERVAL),
 					   ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <Int> (NCT::fieldName (NCT::SCAN_NUMBER),
+  td.addColumn (ScalarColumnDesc <int> (NCT::fieldName (NCT::SCAN_NUMBER),
 					ColumnDesc::Direct));
 
   // We might be opting out of OBS_ID... (usually not)
   //   (usually not; this is to maintain support for older existing
   //    cal tables that don't have this column)
   if (addObsId_) {
-    td.addColumn (ScalarColumnDesc <Int> (NCT::fieldName (NCT::OBSERVATION_ID),
+    td.addColumn (ScalarColumnDesc <int> (NCT::fieldName (NCT::OBSERVATION_ID),
 					  ColumnDesc::Direct));
   }
   //Parameter columns
   if (partype=="Complex")
     td.addColumn (ArrayColumnDesc <Complex>  (NCT::fieldName (NCT::CPARAM)));
   else if (partype=="Float")
-    td.addColumn (ArrayColumnDesc <Float>  (NCT::fieldName (NCT::FPARAM)));
+    td.addColumn (ArrayColumnDesc <float>  (NCT::fieldName (NCT::FPARAM)));
 
   // TBD: we should handle improper partype better, but conformant() 
   //  currently requires neither PARAM column in case of default defaultCalMain...
   //  else
   //    throw(AipsError("CTDesc(): Unknown ParType requested."));
 
-  td.addColumn (ArrayColumnDesc <Float>  (NCT::fieldName (NCT::PARAMERR)));
-  td.addColumn (ArrayColumnDesc <Bool>  (NCT::fieldName (NCT::FLAG)));
-  td.addColumn (ArrayColumnDesc <Float>  (NCT::fieldName (NCT::SNR)));
-  td.addColumn (ArrayColumnDesc <Float>  (NCT::fieldName (NCT::WEIGHT)));
+  td.addColumn (ArrayColumnDesc <float>  (NCT::fieldName (NCT::PARAMERR)));
+  td.addColumn (ArrayColumnDesc <bool>  (NCT::fieldName (NCT::FLAG)));
+  td.addColumn (ArrayColumnDesc <float>  (NCT::fieldName (NCT::SNR)));
+  td.addColumn (ArrayColumnDesc <float>  (NCT::fieldName (NCT::WEIGHT)));
 
   // Add TableMeasures information for designated Measures/Quanta columns
   // 
@@ -241,8 +241,8 @@ TableDesc CTDesc::insertDesc (const TableDesc& tableDesc,
 //
   TableDesc tdout;
   ColumnDesc* colDesc;
-  Int ncol = tableDesc.ncolumn();
-  Int jcol;
+  int ncol = tableDesc.ncolumn();
+  int jcol;
 
   // Loop over the number of columns in the input table descriptor
   for (jcol = 0; jcol < ncol; jcol++) {

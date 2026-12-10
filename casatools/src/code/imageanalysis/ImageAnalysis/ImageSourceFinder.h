@@ -113,18 +113,18 @@ public:
 	// a default width of 3 and position angle 0 is returned in the GAUSSIAN component.
 	// Because  the flux of the component is integrated, this rough shape influences the
 	// flux values as well.
-	ComponentList findSources (casacore::Int nMax);
+	ComponentList findSources (int nMax);
 
 	// Find one source in sky plane.  Exception if no sky
-	SkyComponent findSourceInSky(casacore::Vector<casacore::Double>& absPixel);
+	SkyComponent findSourceInSky(casacore::Vector<double>& absPixel);
 
-	void setCutoff(casacore::Double cutoff) { _cutoff = cutoff; }
+	void setCutoff(double cutoff) { _cutoff = cutoff; }
 
-	void setAbsFind(casacore::Bool af) { _absFind = af; }
+	void setAbsFind(bool af) { _absFind = af; }
 
-	void setDoPoint(casacore::Bool dp) { _doPoint = dp; }
+	void setDoPoint(bool dp) { _doPoint = dp; }
 
-	void setWidth(casacore::Int w) { _width = w; }
+	void setWidth(int w) { _width = w; }
 
 	casacore::String getClass() const {
 		const static casacore::String x = "ImageSourceFinder";
@@ -143,19 +143,19 @@ protected:
     	return std::vector<casacore::Coordinate::Type>(1, casacore::Coordinate::DIRECTION);
     }
 
-    inline casacore::Bool _supportsMultipleRegions() const {return true;}
+    inline bool _supportsMultipleRegions() const {return true;}
 
-    inline casacore::Bool _supportsMultipleBeams() const {return false;}
+    inline bool _supportsMultipleBeams() const {return false;}
 
 
 private:
-	casacore::Double _cutoff = 0.1;
-	casacore::Bool _absFind = true;
-	casacore::Bool _doPoint = true;
-	casacore::Int _width = 4;
+	double _cutoff = 0.1;
+	bool _absFind = true;
+	bool _doPoint = true;
+	int _width = 4;
 
 	// Find strong (point) sources
-	ComponentList _findSources(casacore::Int nMax);
+	ComponentList _findSources(int nMax);
 };
 
 

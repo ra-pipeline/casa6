@@ -71,8 +71,8 @@ public:
   // interval iteration.
   ROVisIteratorImpl(ROVisIterator * rovi,
                     const MeasurementSet& ms,
-                    const Block<Int>& sortColumns,
-                    Double timeInterval=0);
+                    const Block<int>& sortColumns,
+                    double timeInterval=0);
 
   // Copy construct. This calls the assignment operator.
   ROVisIteratorImpl(const ROVisIteratorImpl & other);
@@ -90,62 +90,62 @@ public:
   ROVisIteratorImpl & operator++();
 
   // Selected spws and channel counts
-  virtual void allSelectedSpectralWindows (Vector<Int> & spws, Vector<Int> & nvischan);
+  virtual void allSelectedSpectralWindows (Vector<int> & spws, Vector<int> & nvischan);
 
   // 
-  virtual void lsrFrequency(const Int& spw, Vector<Double>& freq, Bool& convert, const  Bool ignoreconv=false);
+  virtual void lsrFrequency(const int& spw, Vector<double>& freq, bool& convert, const  bool ignoreconv=false);
 
 
   // The following throws an exception, because this isn't the
   // language of channel selection in VisIterator
-  virtual void getChannelSelection(Block< Vector<Int> >&,
-				   Block< Vector<Int> >&,
-				   Block< Vector<Int> >&,
-				   Block< Vector<Int> >&,
-				   Block< Vector<Int> >&)
+  virtual void getChannelSelection(Block< Vector<int> >&,
+				   Block< Vector<int> >&,
+				   Block< Vector<int> >&,
+				   Block< Vector<int> >&,
+				   Block< Vector<int> >&)
   { throw(AipsError("ROVisIteratorImpl::getChannelSelection: you can't do that!")); };
 
   // Return channel numbers in selected VisSet spectrum
   // (i.e. disregarding possible selection on the iterator, but
   //  including the selection set when creating the VisSet)
-  Vector<Int>& channel(Vector<Int>& chan) const;
-  Vector<Int>& chanIds(Vector<Int>& chanids) const;
-  Vector<Int>& chanIds(Vector<Int>& chanids,Int spw) const;
+  Vector<int>& channel(Vector<int>& chan) const;
+  Vector<int>& chanIds(Vector<int>& chanids) const;
+  Vector<int>& chanIds(Vector<int>& chanids,int spw) const;
 
   // Return selected correlation indices
-  Vector<Int>& corrIds(Vector<Int>& corrids) const;
+  Vector<int>& corrIds(Vector<int>& corrids) const;
 
   // Return flag for each polarization, channel and row
-  Cube<Bool>& flag(Cube<Bool>& flags) const;
+  Cube<bool>& flag(Cube<bool>& flags) const;
 
   // Return current frequencies
-  Vector<Double>& frequency(Vector<Double>& freq) const;
+  Vector<double>& frequency(Vector<double>& freq) const;
 
   // Return the correlation type (returns Stokes enums)
-  Vector<Int>& corrType(Vector<Int>& corrTypes) const;
+  Vector<int>& corrType(Vector<int>& corrTypes) const;
 
   // Return sigma matrix (pol-dep)
-  Matrix<Float>& sigmaMat(Matrix<Float>& sigmat) const;
+  Matrix<float>& sigmaMat(Matrix<float>& sigmat) const;
 
   // Return the visibilities as found in the MS, Cube(npol,nchan,nrow).
   Cube<Complex>& visibility(Cube<Complex>& vis,
 			    DataColumn whichOne) const;
   // Return weight matrix
-  Matrix<Float>& weightMat(Matrix<Float>& wtmat) const;
+  Matrix<float>& weightMat(Matrix<float>& wtmat) const;
 
   // Return weightspectrum (a weight for each corr & channel)
-  Cube<Float>& weightSpectrum(Cube<Float>& wtsp) const;
+  Cube<float>& weightSpectrum(Cube<float>& wtsp) const;
 
   // Set up new chan/corr selection via Vector<Slice>
   void selectChannel(const Vector<Vector<Slice> >& chansel);
   void selectCorrelation(const Vector<Vector<Slice> >& corrsel);
 
   // Set up/return channel averaging bounds
-  Vector<Matrix<Int> >& setChanAveBounds(Float factor, Vector<Matrix<Int> >& bounds);
+  Vector<Matrix<int> >& setChanAveBounds(float factor, Vector<Matrix<int> >& bounds);
 
   // Return number of chans/corrs per spw/pol
-  Int numberChan(Int spw) const;
-  Int numberCorr(Int pol) const;
+  int numberChan(int spw) const;
+  int numberCorr(int pol) const;
 
   // Return the row ids as from the original root table. This is useful
   // to find correspondance between a given row in this iteration to the
@@ -153,7 +153,7 @@ public:
   Vector<rownr_t>& rowIds(Vector<rownr_t>& rowids) const;
 
   // Need to override this and not use getColArray
-  Vector<RigidVector<Double,3> >& uvw(Vector<RigidVector<Double,3> >& uvwvec) const;
+  Vector<RigidVector<double,3> >& uvw(Vector<RigidVector<double,3> >& uvwvec) const;
 
 protected:
 
@@ -180,29 +180,29 @@ protected:
 			     Cube<Complex>& data) const;
 
   // Column access functions
-  void getCol(const ScalarColumn<Bool> &column, Vector<Bool> &array, Bool resize = false) const;
-  void getCol(const ScalarColumn<Int> &column, Vector<Int> &array, Bool resize = false) const;
-  void getCol(const ScalarColumn<Double> &column, Vector<Double> &array, Bool resize = false) const;
+  void getCol(const ScalarColumn<bool> &column, Vector<bool> &array, bool resize = false) const;
+  void getCol(const ScalarColumn<int> &column, Vector<int> &array, bool resize = false) const;
+  void getCol(const ScalarColumn<double> &column, Vector<double> &array, bool resize = false) const;
 
-  void getCol(const ArrayColumn<Bool> &column, Array<Bool> &array, Bool resize = false) const;
-  void getCol(const ArrayColumn<Float> &column, Array<Float> &array, Bool resize = false) const;
-  void getCol(const ArrayColumn<Double> &column, Array<Double> &array, Bool resize = false) const;
-  void getCol(const ArrayColumn<Complex> &column, Array<Complex> &array, Bool resize = false) const;
+  void getCol(const ArrayColumn<bool> &column, Array<bool> &array, bool resize = false) const;
+  void getCol(const ArrayColumn<float> &column, Array<float> &array, bool resize = false) const;
+  void getCol(const ArrayColumn<double> &column, Array<double> &array, bool resize = false) const;
+  void getCol(const ArrayColumn<Complex> &column, Array<Complex> &array, bool resize = false) const;
 
-  void getCol(const ArrayColumn<Bool> &column, const Slicer &slicer, Array<Bool> &array, Bool resize = false) const;
-  void getCol(const ArrayColumn<Float> &column, const Slicer &slicer, Array<Float> &array, Bool resize = false) const;
-  void getCol(const ArrayColumn<Complex> &column, const Slicer &slicer, Array<Complex> &array, Bool resize = false) const;
+  void getCol(const ArrayColumn<bool> &column, const Slicer &slicer, Array<bool> &array, bool resize = false) const;
+  void getCol(const ArrayColumn<float> &column, const Slicer &slicer, Array<float> &array, bool resize = false) const;
+  void getCol(const ArrayColumn<Complex> &column, const Slicer &slicer, Array<Complex> &array, bool resize = false) const;
 
 
   // New slicer supports multiple Slices in channel and correlation
 
-  Vector<Matrix<Int> >   chanAveBounds_p;
+  Vector<Matrix<int> >   chanAveBounds_p;
   Vector<Vector<Slice> > chanSlices_p;
   Vector<Vector<Slice> > corrSlices_p;
   Vector<Vector<Slice> > newSlicer_p;
   Vector<Vector<Slice> > newWtSlicer_p;
   Table                  selTable_p;
-  Bool                   useNewSlicer_p;
+  bool                   useNewSlicer_p;
 
 };
 
@@ -227,8 +227,8 @@ public:
   // interval iteration.
   VisIteratorImpl(ROVisIterator * rovi,
                     const MeasurementSet& ms,
-                    const Block<Int>& sortColumns,
-                    Double timeInterval=0);
+                    const Block<int>& sortColumns,
+                    double timeInterval=0);
 
   // Copy construct. This calls the assignment operator.
   VisIteratorImpl(const ROVisIteratorImpl & other);
@@ -296,27 +296,27 @@ public:
   //Vector<RigidVector<Double,3> >& uvw(Vector<RigidVector<Double,3> >& uvwvec) const;
 
   // Set/modify the flag row column; dimension Vector(nrow)
-  void setFlagRow(const Vector<Bool>& rowflags);
+  void setFlagRow(const Vector<bool>& rowflags);
 
   // Set/modify the flags in the data.
   // This sets the flags as found in the MS, Cube(npol,nchan,nrow),
   // where nrow is the number of rows in the current iteration (given by
   // nRow()).
-  void setFlag(const Cube<Bool>& flag);
+  void setFlag(const Cube<bool>& flag);
 
   // Set/modify the visibilities
   // This sets the data as found in the MS, Cube(npol,nchan,nrow).
   void setVis(const Cube<Complex>& vis, DataColumn whichOne);
 
   // Set the visibility and flags, and interpolate from velocities if needed
-  void setVisAndFlag(const Cube<Complex>& vis, const Cube<Bool>& flag,
+  void setVisAndFlag(const Cube<Complex>& vis, const Cube<bool>& flag,
 		     DataColumn whichOne);
 
   // Set/modify the weightMat
-  void setWeightMat(const Matrix<Float>& wtmat);
+  void setWeightMat(const Matrix<float>& wtmat);
 
   // Set/modify the weightSpectrum
-  void setWeightSpectrum(const Cube<Float>& wtsp);
+  void setWeightSpectrum(const Cube<float>& wtsp);
 
 protected:
 
@@ -373,14 +373,14 @@ protected:
 //  Bool                   useNewSlicer_p;
 
   ArrayColumn<Complex> rwColVis_p;
-  ArrayColumn<Float> rwColFloatVis_p;
+  ArrayColumn<float> rwColFloatVis_p;
   ArrayColumn<Complex> rwColModelVis_p;
   ArrayColumn<Complex> rwColCorrVis_p;
-  ArrayColumn<Float> rwColWeight_p;
-  ArrayColumn<Float> rwColWeightSpectrum_p;
-  ArrayColumn<Float> rwColSigma_p;
-  ArrayColumn<Bool> rwColFlag_p;
-  ScalarColumn<Bool> rwColFlagRow_p;
+  ArrayColumn<float> rwColWeight_p;
+  ArrayColumn<float> rwColWeightSpectrum_p;
+  ArrayColumn<float> rwColSigma_p;
+  ArrayColumn<bool> rwColFlag_p;
+  ScalarColumn<bool> rwColFlagRow_p;
 };
 
 //     ********************
@@ -395,12 +395,12 @@ ROVisIterator::ROVisIterator()
 {
 }
 
-ROVisIterator::ROVisIterator(const MeasurementSet & ms, const Block<Int>& sortColumns, Double timeInterval)
+ROVisIterator::ROVisIterator(const MeasurementSet & ms, const Block<int>& sortColumns, double timeInterval)
 : ROVisibilityIterator (ms, sortColumns, timeInterval, Factory (this))
 {}
 
-ROVisIterator::ROVisIterator(const MeasurementSet & ms, const Block<Int>& sortColumns,
-                             Double timeInterval, const ROVisibilityIterator::Factory & factory)
+ROVisIterator::ROVisIterator(const MeasurementSet & ms, const Block<int>& sortColumns,
+                             double timeInterval, const ROVisibilityIterator::Factory & factory)
 : ROVisibilityIterator (ms, sortColumns, timeInterval, factory)
 {}
 
@@ -434,27 +434,27 @@ ROVisIterator::operator++()
     return * this;
 }
 
-Vector<Int>&
-ROVisIterator::chanIds(Vector<Int>& chanids) const
+Vector<int>&
+ROVisIterator::chanIds(Vector<int>& chanids) const
 {
     return getReadImpl()->chanIds(chanids);
 }
 
-Vector<Int>&
-ROVisIterator::chanIds(Vector<Int>& chanids, Int spw) const
+Vector<int>&
+ROVisIterator::chanIds(Vector<int>& chanids, int spw) const
 {
     return getReadImpl()->chanIds(chanids, spw);
 }
 
-Vector<Int>&
-ROVisIterator::corrIds(Vector<Int>& corrids) const
+Vector<int>&
+ROVisIterator::corrIds(Vector<int>& corrids) const
 {
     return getReadImpl()->corrIds(corrids);
 }
 
 
-Vector<Int>&
-ROVisIterator::corrType(Vector<Int>& corrTypes) const
+Vector<int>&
+ROVisIterator::corrType(Vector<int>& corrTypes) const
 {
     return getReadImpl()->corrType(corrTypes);
 }
@@ -481,8 +481,8 @@ ROVisIterator::selectCorrelation(const Vector<Vector<Slice> >& corrsel)
     return getReadImpl()->selectCorrelation(corrsel);
 }
 
-Vector<Matrix<Int> >&
-ROVisIterator::setChanAveBounds(Float factor, Vector<Matrix<Int> >& bounds)
+Vector<Matrix<int> >&
+ROVisIterator::setChanAveBounds(float factor, Vector<Matrix<int> >& bounds)
 {
     return getReadImpl()->setChanAveBounds(factor, bounds);
 }
@@ -517,7 +517,7 @@ ROVisIteratorImpl::setTileCache()
   // Get the first row number for this DDID.
   Vector<rownr_t> rownums;
   rowIds(rownums);
-  uInt startrow = rownums[0];
+  unsigned int startrow = rownums[0];
 
   Vector<String> columns(8);
   // complex
@@ -533,7 +533,7 @@ ROVisIteratorImpl::setTileCache()
   // double
   columns(7)=MS::columnName(MS::UVW);
   //
-  for(uInt k = 0; k < columns.nelements(); ++k){
+  for(unsigned int k = 0; k < columns.nelements(); ++k){
     if(cds.isDefined(columns(k))){
       const ColumnDesc& cdesc = cds[columns(k)];
       String dataManType="";
@@ -574,11 +574,11 @@ ROVisIteratorImpl::setTileCache()
              (columns[k] != MS::columnName(MS::UVW))){
             // Figure out how many tiles are needed to span the selected channels.
             const IPosition tileShape(tacc.tileShape(startrow));
-            Vector<Int> ids;
+            Vector<int> ids;
             chanIds(ids);
-            uInt startTile = ids[0] / tileShape[1];
-            uInt endTile = ids[ids.nelements() - 1] / tileShape[1];
-            uInt cachesize = endTile - startTile + 1;
+            unsigned int startTile = ids[0] / tileShape[1];
+            unsigned int endTile = ids[ids.nelements() - 1] / tileShape[1];
+            unsigned int cachesize = endTile - startTile + 1;
 
             // and the selected correlations.
             corrIds(ids);
@@ -604,7 +604,7 @@ ROVisIteratorImpl::setTileCache()
             float nTiles0 = hShape [0] / (float) (tileShape [0]);
             float nTiles1 = hShape [1] / (float) (tileShape [1]);
 
-            cachesize = (uInt) (ceil (nTiles0) * ceil (nTiles1));
+            cachesize = (unsigned int) (ceil (nTiles0) * ceil (nTiles1));
 
             tacc.setCacheSize(startrow, cachesize);
           }
@@ -622,25 +622,25 @@ ROVisIteratorImpl::setTileCache()
 
 
 // Selected spws and channel counts
-void ROVisIterator::allSelectedSpectralWindows (Vector<Int> & spws, Vector<Int> & nvischan)
+void ROVisIterator::allSelectedSpectralWindows (Vector<int> & spws, Vector<int> & nvischan)
 {
   getReadImpl()->allSelectedSpectralWindows(spws,nvischan);
 }
 
-void ROVisIterator::lsrFrequency(const Int& spw, Vector<Double>& freq, Bool& convert, const  Bool ignoreconv)
+void ROVisIterator::lsrFrequency(const int& spw, Vector<double>& freq, bool& convert, const  bool ignoreconv)
 {
   getReadImpl()->lsrFrequency(spw,freq,convert,ignoreconv);
 }
 
 
-Int
-ROVisIterator::numberChan(Int spw) const
+int
+ROVisIterator::numberChan(int spw) const
 {
     return getReadImpl()->numberChan(spw);
 }
 
-Int
-ROVisIterator::numberCorr(Int pol) const
+int
+ROVisIterator::numberCorr(int pol) const
 {
     return getReadImpl()->numberCorr(pol);
 }
@@ -654,9 +654,9 @@ ROVisIterator::getDataColumn(DataColumn whichOne, const Vector<Vector<Slice> >& 
 VisibilityIteratorReadImpl *
 ROVisIterator::Factory::operator() (const asyncio::PrefetchColumns * /*prefetchColumns*/,
                                     const Block<MeasurementSet>& mss,
-                                    const Block<Int>& sortColumns,
-                                    const Bool /*addDefaultSortCols*/,
-                                    Double timeInterval) const
+                                    const Block<int>& sortColumns,
+                                    const bool /*addDefaultSortCols*/,
+                                    double timeInterval) const
 {
     return new ROVisIteratorImpl (vi_p, mss[0], sortColumns, timeInterval);
 }
@@ -673,8 +673,8 @@ ROVisIteratorImpl::ROVisIteratorImpl() {}
 
 ROVisIteratorImpl::ROVisIteratorImpl(ROVisIterator * rovi,
                                      const MeasurementSet &ms,
-                                     const Block<Int>& sortColumns,
-                                     Double timeInterval)
+                                     const Block<int>& sortColumns,
+                                     double timeInterval)
 : VisibilityIteratorReadImpl(rovi, Block<MeasurementSet> (1, ms), sortColumns, true, timeInterval),
   useNewSlicer_p(false)
 {
@@ -758,28 +758,28 @@ void ROVisIteratorImpl::updateSlicer()
 // 
 
 // Selected spws and channel counts
-void ROVisIteratorImpl::allSelectedSpectralWindows (Vector<Int> & spws, Vector<Int> & nvischan) {
+void ROVisIteratorImpl::allSelectedSpectralWindows (Vector<int> & spws, Vector<int> & nvischan) {
 
-  Vector<Int> ddids;
+  Vector<int> ddids;
   msColumns().dataDescId().getColumn(ddids);
-  Int ndd=genSort(ddids, Sort::Ascending, (Sort::QuickSort | Sort::NoDuplicates));
+  int ndd=genSort(ddids, Sort::Ascending, (Sort::QuickSort | Sort::NoDuplicates));
   ddids.resize(ndd,true);
   //  cout << "ddids = " << ddids << endl;
-  Vector<Int> spwperdd;
+  Vector<int> spwperdd;
   msColumns().dataDescription().spectralWindowId().getColumn(spwperdd);
   //  cout << "spwperdd = " << spwperdd << endl;
   spws.resize(ndd);
   nvischan.resize(numberSpw());
   nvischan.set(-1);
-  for (Int idd=0;idd<ndd;++idd) {
+  for (int idd=0;idd<ndd;++idd) {
     spws(idd)=spwperdd(ddids(idd));
     nvischan(spws(idd))=this->numberChan(spws(idd));
   }
 
 }
 
-void ROVisIteratorImpl::lsrFrequency(const Int& spw, Vector<Double>& freq, 
-				     Bool& convert, const  Bool ignoreconv) {
+void ROVisIteratorImpl::lsrFrequency(const int& spw, Vector<double>& freq, 
+				     bool& convert, const  bool ignoreconv) {
 
 
   MFrequency::Types obsMFreqType = (MFrequency::Types) msIter_p.msColumns ().spectralWindow ().measFreqRef ()(spw);
@@ -798,17 +798,17 @@ void ROVisIteratorImpl::lsrFrequency(const Int& spw, Vector<Double>& freq,
 
   // Get the requested spw's nominal frequencies (all of them)
   //  (we will index these with channel ids later)
-  Vector<Double> chanFreq(0);
+  Vector<double> chanFreq(0);
   chanFreq = msIter_p.msColumns ().spectralWindow ().chanFreq ()(spw);
 
   // The selected channel ids for the requested spw
-  Vector<Int> chans(0);
+  Vector<int> chans(0);
   this->chanIds(chans,spw);
-  Int nchan=chans.nelements();
+  int nchan=chans.nelements();
 
   // Create output frequencies
   freq.resize(nchan);
-  for (Int ich=0;ich<nchan;++ich) {
+  for (int ich=0;ich<nchan;++ich) {
     if (convert)
       freq[ich]=tolsr(chanFreq(chans(ich))).getValue().getValue();
     else
@@ -820,16 +820,16 @@ void ROVisIteratorImpl::lsrFrequency(const Int& spw, Vector<Double>& freq,
 
 
 // (Alternative syntax for ROVisIter::chanIds)
-Vector<Int>& ROVisIteratorImpl::channel(Vector<Int>& chan) const
+Vector<int>& ROVisIteratorImpl::channel(Vector<int>& chan) const
 { return this->chanIds(chan); }
 
 
-Vector<Int>& ROVisIteratorImpl::chanIds(Vector<Int>& chanids) const
+Vector<int>& ROVisIteratorImpl::chanIds(Vector<int>& chanids) const
 {
   return chanIds(chanids,msIter_p.spectralWindowId());
 }
 
-Vector<Int>& ROVisIteratorImpl::chanIds(Vector<Int>& chanids, Int spw) const
+Vector<int>& ROVisIteratorImpl::chanIds(Vector<int>& chanids, int spw) const
 {
 
   chanids.resize(this->numberChan(spw));
@@ -838,13 +838,13 @@ Vector<Int>& ROVisIteratorImpl::chanIds(Vector<Int>& chanids, Int spw) const
   if (chanSlices_p(spw).nelements() > 0 ) {
     
     Vector<Slice> slices(chanSlices_p(spw));
-    Int nslices=slices.nelements();
+    int nslices=slices.nelements();
     
-    Int ich0=0;
-    for (Int i=0;i<nslices;++i) {
-      Int nchan=slices(i).length();
-      Int start=slices(i).start();
-      for (Int ich=0;ich<nchan;++ich,++ich0) 
+    int ich0=0;
+    for (int i=0;i<nslices;++i) {
+      int nchan=slices(i).length();
+      int start=slices(i).start();
+      for (int ich=0;ich<nchan;++ich,++ich0) 
 	chanids(ich0)=start+ich;
     }
   }
@@ -882,23 +882,23 @@ void ROVisIteratorImpl::setSelTable()
 }
 
 // Return native correlation _indices_
-Vector<Int>& ROVisIteratorImpl::corrIds(Vector<Int>& corrids) const
+Vector<int>& ROVisIteratorImpl::corrIds(Vector<int>& corrids) const
 {
-  Int pol = msIter_p.polarizationId();
+  int pol = msIter_p.polarizationId();
 
   corrids.resize(this->numberCorr(pol));
 
   Vector<Slice> slices(corrSlices_p(pol));
-  Int nslices=slices.nelements();
+  int nslices=slices.nelements();
   
   // if non-trivial slices available
   if (nslices > 0 ) {
     
-    Int icor0=0;
-    for (Int i=0;i<nslices;++i) {
-      Int ncorr=slices(i).length();
-      Int start=slices(i).start();
-      for (Int icor=0;icor<ncorr;++icor,++icor0) 
+    int icor0=0;
+    for (int i=0;i<nslices;++i) {
+      int ncorr=slices(i).length();
+      int start=slices(i).start();
+      for (int icor=0;icor<ncorr;++icor,++icor0) 
 	corrids(icor0)=start+icor;
     }
   }
@@ -910,29 +910,29 @@ Vector<Int>& ROVisIteratorImpl::corrIds(Vector<Int>& corrids) const
   return corrids;
 }
 
-Vector<Int>&
-ROVisIteratorImpl::corrType(Vector<Int>& corrTypes) const
+Vector<int>&
+ROVisIteratorImpl::corrType(Vector<int>& corrTypes) const
 {
 
   // Get the nominal corrType list
-  Int polId = msIter_p.polarizationId();
-  Vector<Int> nomCorrTypes;
+  int polId = msIter_p.polarizationId();
+  Vector<int> nomCorrTypes;
   msIter_p.msColumns().polarization().corrType().get(polId,nomCorrTypes,true);
 
   // Get the 0-based corr indices
-  Vector<Int> corrids;
+  Vector<int> corrids;
   corrIds(corrids);
 
   // Set the corrType values by the corrids
-  Int nCor=corrids.nelements();
+  int nCor=corrids.nelements();
   corrTypes.resize(nCor);
-  for (Int icor=0;icor<nCor;++icor)
+  for (int icor=0;icor<nCor;++icor)
     corrTypes[icor]=nomCorrTypes[corrids[icor]];
 
   return corrTypes;
 }
 
-Cube<Bool>& ROVisIteratorImpl::flag(Cube<Bool>& flags) const
+Cube<bool>& ROVisIteratorImpl::flag(Cube<bool>& flags) const
 {
   if (useNewSlicer_p){
       columns_p.flag_p.getColumn(newSlicer_p,flags,true);
@@ -943,7 +943,7 @@ Cube<Bool>& ROVisIteratorImpl::flag(Cube<Bool>& flags) const
   return flags;
 }
 
-Vector<Double>& ROVisIteratorImpl::frequency(Vector<Double>& freq) const
+Vector<double>& ROVisIteratorImpl::frequency(Vector<double>& freq) const
 {
   
   // We need to change some internals transparently
@@ -951,13 +951,13 @@ Vector<Double>& ROVisIteratorImpl::frequency(Vector<Double>& freq) const
 
   if (! cache_p.freqCacheOK_p) {
     cache_p.freqCacheOK_p=true;
-    const Vector<Double>& chanFreq=msIter_p.frequency();
-    Vector<Int> chan;
+    const Vector<double>& chanFreq=msIter_p.frequency();
+    Vector<int> chan;
     channel(chan);
-    Int nch=chan.nelements();
+    int nch=chan.nelements();
     cache_p.frequency_p.resize(nch);
 
-    for (Int i=0;i<nch;++i){
+    for (int i=0;i<nch;++i){
       cache_p.frequency_p(i)=chanFreq(chan(i));
     }
   }
@@ -989,7 +989,7 @@ void ROVisIteratorImpl::getDataColumn(DataColumn whichOne,
   switch (whichOne) {
   case ROVisIterator::Observed:
     if (floatDataFound_p) {
-      Cube<Float> dataFloat;
+      Cube<float> dataFloat;
       columns_p.floatVis_p.getColumn(slices,dataFloat,true);
       data.resize(dataFloat.shape());
       convertArray(data,dataFloat);
@@ -1007,7 +1007,7 @@ void ROVisIteratorImpl::getDataColumn(DataColumn whichOne,
  
 };
 
-Matrix<Float>& ROVisIteratorImpl::sigmaMat(Matrix<Float>& sigmat) const
+Matrix<float>& ROVisIteratorImpl::sigmaMat(Matrix<float>& sigmat) const
 {
   if (useNewSlicer_p) columns_p.sigma_p.getColumn(newWtSlicer_p,sigmat,true);
   else {
@@ -1017,7 +1017,7 @@ Matrix<Float>& ROVisIteratorImpl::sigmaMat(Matrix<Float>& sigmat) const
   return sigmat;
 }
 
-Matrix<Float>& ROVisIteratorImpl::weightMat(Matrix<Float>& wtmat) const
+Matrix<float>& ROVisIteratorImpl::weightMat(Matrix<float>& wtmat) const
 {
   if (useNewSlicer_p) columns_p.weight_p.getColumn(newWtSlicer_p,wtmat,true);
   else {
@@ -1027,7 +1027,7 @@ Matrix<Float>& ROVisIteratorImpl::weightMat(Matrix<Float>& wtmat) const
   return wtmat;
 }
 
-Cube<Float>& ROVisIteratorImpl::weightSpectrum(Cube<Float>& wtsp) const
+Cube<float>& ROVisIteratorImpl::weightSpectrum(Cube<float>& wtsp) const
 {
   if (this->existsWeightSpectrum()) {
     if (useNewSlicer_p) columns_p.weightSpectrum_p.getColumn(newSlicer_p,wtsp,true);
@@ -1044,7 +1044,7 @@ Cube<Float>& ROVisIteratorImpl::weightSpectrum(Cube<Float>& wtsp) const
 void ROVisIteratorImpl::selectChannel(const Vector<Vector<Slice> >& chansel) {
   //  cout << "selectChannel!...vss..." << flush;
 
-  if (chansel.nelements() != uInt(numberSpw()))
+  if (chansel.nelements() != static_cast<unsigned int>(numberSpw()))
     throw(AipsError("Specified channel slices has incorrect number of spws."));
   
   chanSlices_p.resize(numberSpw(),false);
@@ -1061,7 +1061,7 @@ void ROVisIteratorImpl::selectCorrelation(const Vector<Vector<Slice> >& corrsel)
 
   //  cout << "selectCorrelation!...vvs..." << flush;
 
-  if (corrsel.nelements() != uInt(numberPol()))
+  if (corrsel.nelements() != static_cast<unsigned int>(numberPol()))
     throw(AipsError("Specified correlation slices has incorrect number of polIds."));
   
   corrSlices_p.resize(numberPol(),false);
@@ -1074,8 +1074,8 @@ void ROVisIteratorImpl::selectCorrelation(const Vector<Vector<Slice> >& corrsel)
 
 }
 
-Vector<Matrix<Int> >& ROVisIteratorImpl::setChanAveBounds(Float factor,
-						      Vector<Matrix<Int> >& bounds)
+Vector<Matrix<int> >& ROVisIteratorImpl::setChanAveBounds(float factor,
+						      Vector<Matrix<int> >& bounds)
 {
   if(!useNewSlicer_p)
     throw(AipsError("Help!"));
@@ -1087,45 +1087,45 @@ Vector<Matrix<Int> >& ROVisIteratorImpl::setChanAveBounds(Float factor,
   if (factor > 0) {
  
     // Decipher averaging factor
-    Int width = 1;
+    int width = 1;
     if(factor > 1.0)
-      width = Int(factor); // factor supplied in channel units
+      width = int(factor); // factor supplied in channel units
  
     // Calculate bounds for each spw
-    for(Int ispw = 0; ispw < numberSpw(); ++ispw){
+    for(int ispw = 0; ispw < numberSpw(); ++ispw){
    
       // Number of SELECTED channels PRIOR to averaging
-      Int nChan0 = numberChan(ispw);
+      int nChan0 = numberChan(ispw);
    
       // factor might have been supplied as a fraction;
       //  width is then potentially spw-dependent
       if(factor <= 1.0)
-	width = Int(factor * Float(nChan0));
+	width = int(factor * float(nChan0));
    
       // Get the selected channel list
-      Vector<Int> chans;
+      Vector<int> chans;
       chanIds(chans, ispw);
 
       // The nominal number of output channels depends on the full
       // range of channels selected (not the number of them)
       //  (will be revised later, if nec.)
-      Int nChanOut0 = 1 + (chans[nChan0 - 1] - chans[0]) / width;
+      int nChanOut0 = 1 + (chans[nChan0 - 1] - chans[0]) / width;
    
       // Initialize the bounds container for this spw
-      Matrix<Int>& currBounds(bounds[ispw]);
+      Matrix<int>& currBounds(bounds[ispw]);
       currBounds.resize(nChanOut0, 4);
       //currBounds.set(0);
    
-      Int outChan = 0;
-      Int firstchan = chans[0];
-      Int lastchan = chans[nChan0 - 1];
+      int outChan = 0;
+      int firstchan = chans[0];
+      int lastchan = chans[nChan0 - 1];
 
       // Index of input channel in SELECTED list, i.e.
       // ich = vi.chanIds(chanids, spw)[selchanind].
-      uInt selchanind = 0;
+      unsigned int selchanind = 0;
 
-      for(Int ich = firstchan; ich <= lastchan; ich += width){
-        Int w = width;
+      for(int ich = firstchan; ich <= lastchan; ich += width){
+        int w = width;
 
         // Use a clamped width in case (lastchan - firstchan + 1) % width != 0.
         if(ich + w - 1 > lastchan)
@@ -1233,16 +1233,16 @@ Vector<Matrix<Int> >& ROVisIteratorImpl::setChanAveBounds(Float factor,
 
 // }
 
-Int ROVisIteratorImpl::numberChan(Int spw) const {
+int ROVisIteratorImpl::numberChan(int spw) const {
 
   // Nominally all channels this spw
-  Int nchan=msColumns().spectralWindow().numChan()(spw);
+  int nchan=msColumns().spectralWindow().numChan()(spw);
 
   if (useNewSlicer_p) {
-    Int nslices=chanSlices_p(spw).nelements();
+    int nslices=chanSlices_p(spw).nelements();
     if (nslices > 0 ) {
       nchan=0;
-      for (Int isl=0;isl<nslices;++isl) 
+      for (int isl=0;isl<nslices;++isl) 
 	nchan+=chanSlices_p(spw)(isl).length();
     }
   }
@@ -1252,17 +1252,17 @@ Int ROVisIteratorImpl::numberChan(Int spw) const {
 }
 
 
-Int ROVisIteratorImpl::numberCorr(Int pol) const {
+int ROVisIteratorImpl::numberCorr(int pol) const {
 
   // Nominally all correlations this pol
-  Int ncorr=msColumns().polarization().numCorr()(pol);
+  int ncorr=msColumns().polarization().numCorr()(pol);
 
   if (useNewSlicer_p) {
-    Int nslices=corrSlices_p(pol).nelements();
+    int nslices=corrSlices_p(pol).nelements();
     if (nslices > 0 ) {
       // Accumulate from slice lengths
       ncorr=0;
-      for (Int isl=0;isl<nslices;++isl) 
+      for (int isl=0;isl<nslices;++isl) 
 	ncorr+=corrSlices_p(pol)(isl).length();
     }
   }
@@ -1271,66 +1271,66 @@ Int ROVisIteratorImpl::numberCorr(Int pol) const {
 
 }
 
-void ROVisIteratorImpl::getCol(const ScalarColumn<Bool> &column, Vector<Bool> &array, Bool resize) const
+void ROVisIteratorImpl::getCol(const ScalarColumn<bool> &column, Vector<bool> &array, bool resize) const
 {
     column.getColumn(array, resize);
 }
 
-void ROVisIteratorImpl::getCol(const ScalarColumn<Int> &column, Vector<Int> &array, Bool resize) const
+void ROVisIteratorImpl::getCol(const ScalarColumn<int> &column, Vector<int> &array, bool resize) const
 {
     column.getColumn(array, resize);
 }
 
-void ROVisIteratorImpl::getCol(const ScalarColumn<Double> &column, Vector<Double> &array, Bool resize) const
+void ROVisIteratorImpl::getCol(const ScalarColumn<double> &column, Vector<double> &array, bool resize) const
 {
     column.getColumn(array, resize);
 }
 
-void ROVisIteratorImpl::getCol(const ArrayColumn<Bool> &column, Array<Bool> &array, Bool resize) const
+void ROVisIteratorImpl::getCol(const ArrayColumn<bool> &column, Array<bool> &array, bool resize) const
 {
     column.getColumn(array, resize);
 }
 
-void ROVisIteratorImpl::getCol(const ArrayColumn<Float> &column, Array<Float> &array, Bool resize) const
+void ROVisIteratorImpl::getCol(const ArrayColumn<float> &column, Array<float> &array, bool resize) const
 {
     column.getColumn(array, resize);
 }
 
-void ROVisIteratorImpl::getCol(const ArrayColumn<Double> &column, Array<Double> &array, Bool resize) const
+void ROVisIteratorImpl::getCol(const ArrayColumn<double> &column, Array<double> &array, bool resize) const
 {
     column.getColumn(array, resize);
 }
 
-void ROVisIteratorImpl::getCol(const ArrayColumn<Complex> &column, Array<Complex> &array, Bool resize) const
+void ROVisIteratorImpl::getCol(const ArrayColumn<Complex> &column, Array<Complex> &array, bool resize) const
 {
     column.getColumn(array, resize);
 }
 
-void ROVisIteratorImpl::getCol(const ArrayColumn<Bool> &column, const Slicer &slicer, Array<Bool> &array, Bool resize) const
+void ROVisIteratorImpl::getCol(const ArrayColumn<bool> &column, const Slicer &slicer, Array<bool> &array, bool resize) const
 {
     column.getColumn(slicer, array, resize);
 }
 
-void ROVisIteratorImpl::getCol(const ArrayColumn<Float> &column, const Slicer &slicer, Array<Float> &array, Bool resize) const
+void ROVisIteratorImpl::getCol(const ArrayColumn<float> &column, const Slicer &slicer, Array<float> &array, bool resize) const
 {
     column.getColumn(slicer, array, resize);
 }
 
-void ROVisIteratorImpl::getCol(const ArrayColumn<Complex> &column, const Slicer &slicer, Array<Complex> &array, Bool resize) const
+void ROVisIteratorImpl::getCol(const ArrayColumn<Complex> &column, const Slicer &slicer, Array<Complex> &array, bool resize) const
 {
     column.getColumn(slicer, array, resize);
 }
 
 
-Vector<RigidVector<Double,3> >& 
-ROVisIteratorImpl::uvw(Vector<RigidVector<Double,3> >& uvwvec) const
+Vector<RigidVector<double,3> >& 
+ROVisIteratorImpl::uvw(Vector<RigidVector<double,3> >& uvwvec) const
 {
     uvwvec.resize(curNumRow_p);
     getCol(columns_p.uvw_p, cache_p.uvwMat_p,true);
     // get a pointer to the raw storage for quick access
-    Bool deleteIt;
-    Double* pmat = cache_p.uvwMat_p.getStorage(deleteIt);
-    for (uInt row=0; row<curNumRow_p; row++, pmat+=3) uvwvec(row)=pmat;
+    bool deleteIt;
+    double* pmat = cache_p.uvwMat_p.getStorage(deleteIt);
+    for (unsigned int row=0; row<curNumRow_p; row++, pmat+=3) uvwvec(row)=pmat;
     return uvwvec;
 }
 
@@ -1353,8 +1353,8 @@ ROVisIteratorImpl::attachTable() const
 VisIterator::VisIterator() {}
 
 VisIterator::VisIterator(MeasurementSet &MS, 
-			 const Block<Int>& sortColumns, 
-			 Double timeInterval)
+			 const Block<int>& sortColumns, 
+			 double timeInterval)
   : ROVisIterator (MS, sortColumns, timeInterval, Factory (this))
 {}
 
@@ -1409,7 +1409,7 @@ VisIterator::getImpl () const
     return impl;
 }
 
-void VisIterator::setFlagRow(const Vector<Bool>& rowflags)
+void VisIterator::setFlagRow(const Vector<bool>& rowflags)
 {
     getImpl() -> setFlagRow (rowflags);
 };
@@ -1419,24 +1419,24 @@ void VisIterator::setVis(const Cube<Complex>& vis, DataColumn whichOne)
     getImpl () -> setVis (vis, whichOne);
 }
 
-void VisIterator::setFlag(const Cube<Bool>& flags)
+void VisIterator::setFlag(const Cube<bool>& flags)
 {
     getImpl () -> setFlag (flags);
 }
 
 void VisIterator::setVisAndFlag(const Cube<Complex>& vis,
-				       const Cube<Bool>& flag,
+				       const Cube<bool>& flag,
 				       DataColumn whichOne)
 {
     getImpl () -> setVisAndFlag (vis, flag, whichOne);
 }
 
-void VisIterator::setWeightMat(const Matrix<Float>& weightMat)
+void VisIterator::setWeightMat(const Matrix<float>& weightMat)
 {
     getImpl () -> setWeightMat (weightMat);
 }
 
-void VisIterator::setWeightSpectrum(const Cube<Float>& weightSpectrum)
+void VisIterator::setWeightSpectrum(const Cube<float>& weightSpectrum)
 {
     getImpl () -> setWeightSpectrum (weightSpectrum);
 }
@@ -1462,17 +1462,17 @@ Vector<rownr_t>& ROVisIteratorImpl::rowIds(Vector<rownr_t>& rowids) const
 }
 
 
-void VisIterator::putCol(ScalarColumn<Bool> &column, const Vector<Bool> &array)
+void VisIterator::putCol(ScalarColumn<bool> &column, const Vector<bool> &array)
 {
     column.putColumn(array);
 }
 
-void VisIterator::putCol(ArrayColumn<Bool> &column, const Array<Bool> &array)
+void VisIterator::putCol(ArrayColumn<bool> &column, const Array<bool> &array)
 {
     column.putColumn(array);
 }
 
-void VisIterator::putCol(ArrayColumn<Float> &column, const Array<Float> &array)
+void VisIterator::putCol(ArrayColumn<float> &column, const Array<float> &array)
 {
     column.putColumn(array);
 }
@@ -1482,12 +1482,12 @@ void VisIterator::putCol(ArrayColumn<Complex> &column, const Array<Complex> &arr
     column.putColumn(array);
 }
 
-void VisIterator::putCol(ArrayColumn<Bool> &column, const Slicer &slicer, const Array<Bool> &array)
+void VisIterator::putCol(ArrayColumn<bool> &column, const Slicer &slicer, const Array<bool> &array)
 {
     column.putColumn(slicer, array);
 }
 
-void VisIterator::putCol(ArrayColumn<Float> &column, const Slicer &slicer, const Array<Float> &array)
+void VisIterator::putCol(ArrayColumn<float> &column, const Slicer &slicer, const Array<float> &array)
 {
     column.putColumn(slicer, array);
 }
@@ -1500,9 +1500,9 @@ void VisIterator::putCol(ArrayColumn<Complex> &column, const Slicer &slicer, con
 VisibilityIteratorReadImpl *
 VisIterator::Factory::operator() (const asyncio::PrefetchColumns * /*prefetchColumns*/,
                                   const Block<MeasurementSet>& mss,
-                                  const Block<Int>& sortColumns,
-                                  const Bool /*addDefaultSortCols*/,
-                                  Double timeInterval) const
+                                  const Block<int>& sortColumns,
+                                  const bool /*addDefaultSortCols*/,
+                                  double timeInterval) const
 {
     return new VisIteratorImpl (vi_p, mss[0], sortColumns, timeInterval);
 }
@@ -1517,8 +1517,8 @@ VisIterator::Factory::operator() (const asyncio::PrefetchColumns * /*prefetchCol
 
 VisIteratorImpl::VisIteratorImpl(ROVisIterator * rovi,
                                  const MeasurementSet& ms,
-                                 const Block<Int>& sortColumns,
-                                 Double timeInterval)
+                                 const Block<int>& sortColumns,
+                                 double timeInterval)
 : ROVisIteratorImpl (rovi, ms, sortColumns, timeInterval)
 {
 }
@@ -1602,7 +1602,7 @@ VisIteratorImpl::putDataColumn(DataColumn whichOne,
     case VisibilityIterator::Observed:
 
         if (floatDataFound_p) {
-            Cube<Float> dataFloat=real(data);
+            Cube<float> dataFloat=real(data);
             rwColFloatVis_p.putColumn(slices,dataFloat);
         } else {
             rwColVis_p.putColumn(slices,data);
@@ -1633,7 +1633,7 @@ VisIteratorImpl::putDataColumn(DataColumn whichOne,
     case VisibilityIterator::Observed:
 
         if (floatDataFound_p) {
-            Cube<Float> dataFloat=real(data);
+            Cube<float> dataFloat=real(data);
             rwColFloatVis_p.putColumn(dataFloat);
         } else {
             rwColVis_p.putColumn(data);
@@ -1654,7 +1654,7 @@ VisIteratorImpl::putDataColumn(DataColumn whichOne,
 
 
 void
-VisIteratorImpl::setFlag(const Cube<Bool>& flags)
+VisIteratorImpl::setFlag(const Cube<bool>& flags)
 {
     if (useNewSlicer_p){
         rwColFlag_p.putColumn (newSlicer_p, flags);
@@ -1665,7 +1665,7 @@ VisIteratorImpl::setFlag(const Cube<Bool>& flags)
 }
 
 void
-VisIteratorImpl::setFlagRow(const Vector<Bool>& rowflags)
+VisIteratorImpl::setFlagRow(const Vector<bool>& rowflags)
 {
     rwColFlagRow_p.putColumn(rowflags);
 };
@@ -1685,7 +1685,7 @@ VisIteratorImpl::setVis(const Cube<Complex>& vis, DataColumn whichOne)
 
 void
 VisIteratorImpl::setVisAndFlag(const Cube<Complex>& vis,
-                               const Cube<Bool>& flag,
+                               const Cube<bool>& flag,
                                DataColumn whichOne)
 {
     this->setFlag(flag);
@@ -1693,7 +1693,7 @@ VisIteratorImpl::setVisAndFlag(const Cube<Complex>& vis,
 }
 
 void
-VisIteratorImpl::setWeightMat(const Matrix<Float>& weightMat)
+VisIteratorImpl::setWeightMat(const Matrix<float>& weightMat)
 {
     if (useNewSlicer_p){
         rwColWeight_p.putColumn (newWtSlicer_p, weightMat);
@@ -1704,7 +1704,7 @@ VisIteratorImpl::setWeightMat(const Matrix<Float>& weightMat)
 }
 
 void
-VisIteratorImpl::setWeightSpectrum(const Cube<Float>& weightSpectrum)
+VisIteratorImpl::setWeightSpectrum(const Cube<float>& weightSpectrum)
 {
     if (existsWeightSpectrum()) {
 

@@ -68,14 +68,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 //
 
 // Construct from freq info and a data-like Cube<Complex>
-DelayFFT::DelayFFT(Double f0, Double df, Double padBW, 
-		   Cube<Complex> V,Cube<Float> wt) :
+DelayFFT::DelayFFT(double f0, double df, double padBW, 
+		   Cube<Complex> V,Cube<float> wt) :
   f0_(f0),
   df_(df),
   padBW_(padBW),
   nCorr_(V.shape()(0)),
   //nPadChan_(Int(0.5+padBW/abs(df))),
-  nPadChan_(Int(0.5+abs(padBW/df_))),
+  nPadChan_(int(0.5+abs(padBW/df_))),
   nElem_(V.shape()(2)),
   refant_(-1),  // ok?
   Vpad_(),
@@ -100,14 +100,14 @@ DelayFFT::DelayFFT(Double f0, Double df, Double padBW,
 
 
 // Construct from freq info and shape, w/ initialization
-DelayFFT::DelayFFT(Double f0, Double df, Double padBW, 
-		   Int nCorr, Int nElem, Int refant, Complex v0, Float wt) :
+DelayFFT::DelayFFT(double f0, double df, double padBW, 
+		   int nCorr, int nElem, int refant, Complex v0, float wt) :
   f0_(f0),
   df_(df),
   padBW_(padBW),
   nCorr_(nCorr),
   //nPadChan_(Int(0.5+padBW/abs(df))),
-  nPadChan_(Int(0.5+abs(padBW/df_))),
+  nPadChan_(int(0.5+abs(padBW/df_))),
   nElem_(nElem),
   refant_(refant), 
   Vpad_(),
@@ -128,13 +128,13 @@ DelayFFT::DelayFFT(Double f0, Double df, Double padBW,
 }
 
 
-DelayFFT::DelayFFT(const VisBuffer& vb,Double padBW,Int refant) :
+DelayFFT::DelayFFT(const VisBuffer& vb,double padBW,int refant) :
   f0_(vb.frequency()(0)/1.e9),      // GHz
   df_(vb.frequency()(1)/1.e9-f0_),
   padBW_(padBW),
   nCorr_(0),    // set in body
   //nPadChan_(Int(0.5+padBW/abs(df_))),
-  nPadChan_(Int(0.5+abs(padBW/df_))),
+  nPadChan_(int(0.5+abs(padBW/df_))),
   nElem_(vb.numberAnt()), // antenna-based
   refant_(refant),
   Vpad_(),
@@ -146,13 +146,13 @@ DelayFFT::DelayFFT(const VisBuffer& vb,Double padBW,Int refant) :
   //  cout << "ctor1: " << f0_ << " " << df_ << " " << padBW_ << " " << nPadChan_ << endl;
 
   // VB facts
-  Int nCorr=vb.nCorr();
-  Int nChan=vb.nChannel();
-  Int nRow=vb.nRow();
+  int nCorr=vb.nCorr();
+  int nChan=vb.nChannel();
+  int nRow=vb.nRow();
 
   // Discern effective shapes
   nCorr_=(nCorr>1 ? 2 : 1); // number of p-hands
-  Int sC=(nCorr>2 ? 3 : 1); // step for p-hands
+  int sC=(nCorr>2 ? 3 : 1); // step for p-hands
   
   // Shape the data
   IPosition ip1(3,nCorr_,nPadChan_,nElem_);
@@ -162,9 +162,9 @@ DelayFFT::DelayFFT(const VisBuffer& vb,Double padBW,Int refant) :
   //  this->state();
 
   // Fill the relevant data
-  Int iant=0;
-  for (Int irow=0;irow<nRow;++irow) {
-    Int a1(vb.antenna1()(irow)), a2(vb.antenna2()(irow));
+  int iant=0;
+  for (int irow=0;irow<nRow;++irow) {
+    int a1(vb.antenna1()(irow)), a2(vb.antenna2()(irow));
     if (!vb.flagRow()(irow) && a1!=a2) {
 
       if (a1==refant)
@@ -180,14 +180,14 @@ DelayFFT::DelayFFT(const VisBuffer& vb,Double padBW,Int refant) :
       Cube<Complex> vC(vb.visCube()(sl0));
 
       // Divide by non-zero amps
-      Cube<Float> vCa(amplitude(vC));
+      Cube<float> vCa(amplitude(vC));
       vCa(vCa<FLT_EPSILON)=1.0;
       vC/=vCa;
 
       // Zero flagged channels
       Slicer fsl0(Slice(),Slice(irow,1,1));
-      Array<Bool> fl(vb.flag()(fsl0).nonDegenerate(IPosition(1,0)));
-      for (Int icor=0;icor<nCorr_;++icor) 
+      Array<bool> fl(vb.flag()(fsl0).nonDegenerate(IPosition(1,0)));
+      for (int icor=0;icor<nCorr_;++icor) 
 	vC(Slice(icor,1,1),Slice(),Slice()).nonDegenerate(IPosition(1,1))(fl)=Complex(0.0);
 
       // TBD: apply weights
@@ -200,13 +200,13 @@ DelayFFT::DelayFFT(const VisBuffer& vb,Double padBW,Int refant) :
   //cout << "...end DelayFFT(vb)" << endl;
 	      
 }
-DelayFFT::DelayFFT(SolveDataBuffer& sdb,Double padBW,Int refant,Int nElem) :
+DelayFFT::DelayFFT(SolveDataBuffer& sdb,double padBW,int refant,int nElem) :
   f0_(sdb.freqs()(0)/1e9),      // GHz
   df_(sdb.freqs()(1)/1e9-f0_),
   padBW_(padBW),
   nCorr_(0),    // set in body
   //nPadChan_(Int(0.5+padBW_/abs(df_))),
-  nPadChan_(Int(0.5+abs(padBW/df_))),
+  nPadChan_(int(0.5+abs(padBW/df_))),
   nElem_(nElem), // antenna-based
   refant_(refant),
   Vpad_(),
@@ -215,13 +215,13 @@ DelayFFT::DelayFFT(SolveDataBuffer& sdb,Double padBW,Int refant,Int nElem) :
 {
 
   // VB facts
-  Int nCorr=sdb.nCorrelations();
-  Int nChan=sdb.nChannels();
-  Int nRow=sdb.nRows();
+  int nCorr=sdb.nCorrelations();
+  int nChan=sdb.nChannels();
+  int nRow=sdb.nRows();
 
   // Discern effective shapes
   nCorr_=(nCorr>1 ? 2 : 1); // number of p-hands
-  Int sC=(nCorr>2 ? 3 : 1); // step for p-hands
+  int sC=(nCorr>2 ? 3 : 1); // step for p-hands
   
   // Shape the data
   IPosition ip1(3,nCorr_,nPadChan_,nElem_);
@@ -231,9 +231,9 @@ DelayFFT::DelayFFT(SolveDataBuffer& sdb,Double padBW,Int refant,Int nElem) :
   //  this->state();
 
   // Fill the relevant data
-  Int iant=0;
-  for (Int irow=0;irow<nRow;++irow) {
-    Int a1(sdb.antenna1()(irow)), a2(sdb.antenna2()(irow));
+  int iant=0;
+  for (int irow=0;irow<nRow;++irow) {
+    int a1(sdb.antenna1()(irow)), a2(sdb.antenna2()(irow));
     if (!sdb.flagRow()(irow) && a1!=a2) {
 
       if (a1==refant)
@@ -254,8 +254,8 @@ DelayFFT::DelayFFT(SolveDataBuffer& sdb,Double padBW,Int refant,Int nElem) :
       //vC/=vCa;
 
       // Zero flagged channels
-      Cube<Bool> fl(sdb.flagCube()(sl0));
-      Cube<Float> wt(sdb.weightSpectrum()(sl0));
+      Cube<bool> fl(sdb.flagCube()(sl0));
+      Cube<float> wt(sdb.weightSpectrum()(sl0));
       vC(fl)=Complex(0.0);
       wt(fl)=0.0f;
       
@@ -273,7 +273,7 @@ DelayFFT::DelayFFT(SolveDataBuffer& sdb,Double padBW,Int refant,Int nElem) :
 void DelayFFT::FFT() {
 
   // We always transform only the chan axis (1)
-  Vector<Bool> ax(3,false);
+  Vector<bool> ax(3,false);
   ax(1)=true;
 
   // Transform
@@ -283,17 +283,17 @@ void DelayFFT::FFT() {
 
 }
 
-void DelayFFT::shift(Double f) {
+void DelayFFT::shift(double f) {
   
   // Shift _this_ at f0_, to _that_ at f
 
-  Double shift=-(f0_-f)/df_;              // samples  
-  Vector<Double> ph(nPadChan_);  indgen(ph);   // indices
+  double shift=-(f0_-f)/df_;              // samples  
+  Vector<double> ph(nPadChan_);  indgen(ph);   // indices
   //  ph-=Double(nPadChan_/2);                     // centered
-  ph/=Double(nPadChan_);                       // cycles/sample
+  ph/=double(nPadChan_);                       // cycles/sample
   ph*=shift;                                   // cycles
   ph*=((2.0*M_PI));                               // rad
-  Vector<Double> fsh(nPadChan_*2);
+  Vector<double> fsh(nPadChan_*2);
   fsh(Slice(0,nPadChan_,2))=cos(ph);
   fsh(Slice(1,nPadChan_,2))=sin(ph);
   Vector<DComplex> csh(nPadChan_);
@@ -302,8 +302,8 @@ void DelayFFT::shift(Double f) {
   convertArray(sh,csh);  // downcovert to Complex
 
   // Apply to each elem, corr
-  for (Int ielem=0;ielem<nElem_;++ielem)
-    for (Int icorr=0;icorr<nCorr_;++icorr) {
+  for (int ielem=0;ielem<nElem_;++ielem)
+    for (int icorr=0;icorr<nCorr_;++icorr) {
       Vector<Complex> v(Vpad_.xyPlane(ielem).row(icorr));
       v*=sh;
     }
@@ -320,10 +320,10 @@ void DelayFFT::add(const DelayFFT& other) {
   AlwaysAssert( (other.nPadChan_<=nPadChan_), AipsError);
   AlwaysAssert( (other.nElem_==nElem_), AipsError);
 
-  Int oNchan=other.nPadChan_;
-  Int lo(0);
+  int oNchan=other.nPadChan_;
+  int lo(0);
   while (lo < nPadChan_) {
-    Int nch=min(oNchan,nPadChan_-lo);  // ensure we don't overrun (impossible anyway?)
+    int nch=min(oNchan,nPadChan_-lo);  // ensure we don't overrun (impossible anyway?)
     Slicer sl0(Slice(),Slice(0,nch,1),Slice());
     Slicer sl1(Slice(),Slice(lo,nch,1),Slice());
     Cube<Complex> v1(Vpad_(sl1)), v0(other.Vpad_(sl0));
@@ -343,7 +343,7 @@ void DelayFFT::addWithDupAndShift(const DelayFFT& other) {
   //   (as long as they are congruent:  other must have channel bandwidth that is integral multiple of this's)
 
 
-  const Int& oNPadChan(other.nPadChan_);
+  const int& oNPadChan(other.nPadChan_);
 
   // Verify shapes match adequately
   AlwaysAssert( (other.nCorr_==nCorr_), AipsError);         // Same on corr axis
@@ -357,7 +357,7 @@ void DelayFFT::addWithDupAndShift(const DelayFFT& other) {
   Cube<Complex> oDupShifted(Vpad_.shape(),Complex(0.0));
 
   // Duplicate other into workspace
-  Int lo(0);
+  int lo(0);
   while (lo < nPadChan_) {
     Slicer sl0(Slice(),Slice(0,oNPadChan,1),Slice());
     Slicer sl1(Slice(),Slice(lo,oNPadChan,1),Slice());
@@ -381,19 +381,19 @@ void DelayFFT::addWithDupAndShift(const DelayFFT& other) {
   // Form and apply shift
 
   // Generate delay-dep phase shift Vector
-  Vector<Double> ph(nPadChan_);  indgen(ph);   // delay index
-  Int nPC2(nPadChan_/2);
-  Vector<Double> ph2(ph(Slice(nPC2,nPC2,1)));  // (2nd half is negative)
-  ph2-=Double(nPadChan_);                      // unfolded
+  Vector<double> ph(nPadChan_);  indgen(ph);   // delay index
+  int nPC2(nPadChan_/2);
+  Vector<double> ph2(ph(Slice(nPC2,nPC2,1)));  // (2nd half is negative)
+  ph2-=double(nPadChan_);                      // unfolded
 
-  ph/=Double(oNPadChan);                       // cycles/sample for INCOMING delay function!
+  ph/=double(oNPadChan);                       // cycles/sample for INCOMING delay function!
 
-  Double shift=-(other.f0_-f0_);               // Shift _other_ to this at f0_
+  double shift=-(other.f0_-f0_);               // Shift _other_ to this at f0_
   shift/=other.df_;                            // Shift in samples (for INCOMING!)  
   ph*=shift;                                   // cycles
   ph*=((2.0*M_PI));                               // rad
 
-  Vector<Double> fsh(nPadChan_*2);
+  Vector<double> fsh(nPadChan_*2);
   fsh(Slice(0,nPadChan_,2))=cos(ph);
   fsh(Slice(1,nPadChan_,2))=sin(ph);
   Vector<DComplex> csh(nPadChan_);
@@ -402,8 +402,8 @@ void DelayFFT::addWithDupAndShift(const DelayFFT& other) {
   convertArray(sh,csh);  // downcovert from DComplex to Complex
 
   // Apply to each elem, corr of shifted
-  for (Int ielem=0;ielem<nElem_;++ielem) {
-    for (Int icorr=0;icorr<nCorr_;++icorr) {
+  for (int ielem=0;ielem<nElem_;++ielem) {
+    for (int icorr=0;icorr<nCorr_;++icorr) {
       Vector<Complex> v(oDupShifted.xyPlane(ielem).row(icorr));
       v*=sh;
     }
@@ -420,33 +420,33 @@ void DelayFFT::searchPeak() {
   delay_.set(0.0);
   flag_.resize(nCorr_,nElem_);
   flag_.set(true);  // all flagged
-  Vector<Float> amp,pha;
-  Int ipk;
-  Float alo,amax,ahi,fpk;
-  for (Int ielem=0;ielem<nElem_;++ielem) {
+  Vector<float> amp,pha;
+  int ipk;
+  float alo,amax,ahi,fpk;
+  for (int ielem=0;ielem<nElem_;++ielem) {
     if (ielem==refant_)
       continue;
-    for (Int icorr=0;icorr<nCorr_;++icorr) {
+    for (int icorr=0;icorr<nCorr_;++icorr) {
       amp=amplitude(Vpad_(Slice(icorr,1,1),Slice(),Slice(ielem,1,1)));
       //pha=    phase(Vpad_(Slice(icorr,1,1),Slice(),Slice(ielem,1,1)))*(180.0/M_PI);
       amax=-1.0;
       ipk=0;
-      for (Int ich=0;ich<nPadChan_;++ich) {
+      for (int ich=0;ich<nPadChan_;++ich) {
 	if (amp[ich]>amax) {
 	  ipk=ich;
 	  amax=amp[ich];
 	}
       }
 
-      Int ilo(ipk>0 ? ipk-1 : (nPadChan_-1));
-      Int ihi(ipk<(nPadChan_-1) ? ipk+1 : 0);
+      int ilo(ipk>0 ? ipk-1 : (nPadChan_-1));
+      int ihi(ipk<(nPadChan_-1) ? ipk+1 : 0);
       alo=amp(ilo);
       ahi=amp(ihi);
 
-      Float denom=(alo-2.*amax+ahi);
+      float denom=(alo-2.*amax+ahi);
       if (amax>0.0 && abs(denom)>0.0) {
-	fpk=Float(ipk)+0.5-(ahi-amax)/denom;
-	Float delay=fpk/Float(nPadChan_);  // cycles/sample
+	fpk=float(ipk)+0.5-(ahi-amax)/denom;
+	float delay=fpk/float(nPadChan_);  // cycles/sample
 	if (delay>0.5) delay-=1.0;         // fold
 	delay/=df_;                        // nsec
 
@@ -478,7 +478,7 @@ void DelayFFT::searchPeak() {
   
   // delays for ants>refant must be negated!
   if (refant_>-1 && refant_<(nElem_-1)) {  // at least 1 such ant
-    Matrix<Float> d2(delay_(Slice(),Slice(refant_+1,nElem_-refant_-1,1)));
+    Matrix<float> d2(delay_(Slice(),Slice(refant_+1,nElem_-refant_-1,1)));
     d2*=-1.0f;
   }
 
@@ -511,20 +511,20 @@ void DelayFFT::state() {
 //
 
 // Construct from freq info and a data-like Cube<Complex>
-CrossDelayFFT::CrossDelayFFT(Double f0, Double df, Double padBW, 
+CrossDelayFFT::CrossDelayFFT(double f0, double df, double padBW, 
 		   Cube<Complex> V) :
   DelayFFT(f0,df,padBW,V)
 {}
 
 
 // Construct from freq info and shape, w/ initialization
-CrossDelayFFT::CrossDelayFFT(Double f0, Double df, Double padBW) :
+CrossDelayFFT::CrossDelayFFT(double f0, double df, double padBW) :
   DelayFFT(f0,df,padBW,1,1,-1,Complex(0.0))
 {}
 
 // Construct from a (single) SDB
 //  (init DelayFFT via freq info/shape ctor, and fill data _here_
-CrossDelayFFT::CrossDelayFFT(SolveDataBuffer& sdb,Double padBW) :
+CrossDelayFFT::CrossDelayFFT(SolveDataBuffer& sdb,double padBW) :
   DelayFFT(sdb.freqs()(0)/1e9,
 	   (sdb.freqs()(1)-sdb.freqs()(0))/1e9,
 	   padBW,
@@ -535,10 +535,10 @@ CrossDelayFFT::CrossDelayFFT(SolveDataBuffer& sdb,Double padBW) :
   AlwaysAssert(Vpad_.shape()(2)==1,AipsError);  // Working array only 1 elem
   
   // SDB facts
-  Int nCorr=sdb.nCorrelations();
+  int nCorr=sdb.nCorrelations();
   AlwaysAssert(nCorr==4,AipsError);   // Must have full set of correlations!
-  Int nChan=sdb.nChannels();
-  Int nRow=sdb.nRows();
+  int nChan=sdb.nChannels();
+  int nRow=sdb.nRows();
   
   //  this->state();
 
@@ -553,15 +553,15 @@ CrossDelayFFT::CrossDelayFFT(SolveDataBuffer& sdb,Double padBW) :
   sdb.flagCube()(qp)(sdb.flagCube()(pq))=true;
   sdb.weightSpectrum()(sdb.flagCube())=0.0f;
   Cube<Complex> Vsum(2,sdb.nChannels(),1,Complex(0.0));
-  Cube<Float> wtsum(2,sdb.nChannels(),1,0.0f);
-  for (Int irow=0;irow<nRow;++irow) {
-    Int a1(sdb.antenna1()(irow)), a2(sdb.antenna2()(irow));
+  Cube<float> wtsum(2,sdb.nChannels(),1,0.0f);
+  for (int irow=0;irow<nRow;++irow) {
+    int a1(sdb.antenna1()(irow)), a2(sdb.antenna2()(irow));
     if (!sdb.flagRow()(irow) && a1!=a2) {  // not flagged, not an AC
 
       // Accumulate cross-hands
       Slicer xh(Slice(1,2,1),Slice(),Slice(irow,1,1));
       Cube<Complex> Vxh(sdb.visCubeCorrected()(xh));
-      Cube<Float> Wxh(sdb.weightSpectrum()(xh));
+      Cube<float> Wxh(sdb.weightSpectrum()(xh));
       Vsum=Vsum+Vxh*Wxh;
       wtsum=wtsum+Wxh;
     }
@@ -598,7 +598,7 @@ KJones::KJones(VisSet& vs) :
 
 }
 
-KJones::KJones(String msname,Int MSnAnt,Int MSnSpw) :
+KJones::KJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   GJones(msname,MSnAnt,MSnSpw)             // immediate parent
@@ -629,7 +629,7 @@ KJones::KJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "K::K(msmc)" << endl;
 }
 
-KJones::KJones(const Int& nAnt) :
+KJones::KJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   GJones(nAnt)
@@ -656,7 +656,7 @@ void KJones::setApply(const Record& apply) {
   //  from the CalTable
   MSSpectralWindow ctSpw(ct_->spectralWindow());
   MSSpWindowColumns ctSpwCol(ctSpw);
-  Int nCalSpws(ctSpw.nrow());
+  int nCalSpws(ctSpw.nrow());
 
   String ctvers=ct_->CASAvers();
   if (ctvers==String("Unknown") ||    // pre-5.3.0-80 (no version recorded in table)
@@ -677,16 +677,16 @@ void KJones::setApply(const Record& apply) {
   }
   else {
   // Use the "physical" (centroid) frequency, per spw 
-    Vector<Double> chanfreq;
+    Vector<double> chanfreq;
     // Nominally, there should be nSpw() (MS) reference frequencies,
     //  but caltable may have more (or less)
     KrefFreqs_.resize(max(nSpw(),nCalSpws)); KrefFreqs_.set(0.0);
     // Fill KrefFreqs_ with as many as caltable can support (nCalSpws)
     //   assuming identity with MS spw ids, for now (spwmap applied below)
     //  (if nCalSpws>nSpw(), maybe spwmap will need more than nSpw() spws)
-    for (Int ispw=0;ispw<nCalSpws;++ispw) {
+    for (int ispw=0;ispw<nCalSpws;++ispw) {
       ctSpwCol.chanFreq().get(ispw,chanfreq,true);  // reshape, if nec.
-      Int nch=chanfreq.nelements();
+      int nch=chanfreq.nelements();
       KrefFreqs_(ispw)=chanfreq(nch/2);
     }
   }
@@ -699,10 +699,10 @@ void KJones::setApply(const Record& apply) {
     
   /// Re-assign KrefFreq_ according spwmap (if any)
   if (spwMap().nelements()>0) {
-    Vector<Double> tmpfreqs;
+    Vector<double> tmpfreqs;
     tmpfreqs.assign(KrefFreqs_);
-    AlwaysAssert(spwMap().nelements()<=uInt(nSpw()),AipsError);  // Should be guaranteed by now
-    for (uInt ispw=0;ispw<spwMap().nelements();++ispw)
+    AlwaysAssert(spwMap().nelements()<=static_cast<unsigned int>(nSpw()),AipsError);  // Should be guaranteed by now
+    for (unsigned int ispw=0;ispw<spwMap().nelements();++ispw)
       if (spwMap()(ispw)>-1)
 	KrefFreqs_(ispw)=tmpfreqs(spwMap()(ispw));
   }
@@ -738,7 +738,7 @@ void KJones::setCallib(const Record& callib,
 
   // Extract per-spw ref Freq for phase(delay) calculation
   //  from the CalTable
-  Int nCTSpw(cpp_->nCTSpw());   // number of spws in _caltable_
+  int nCTSpw(cpp_->nCTSpw());   // number of spws in _caltable_
   String ctvers=cpp_->CTCASAvers();
   if (ctvers==String("Unknown") ||    // pre-5.3.0-80 (no version recorded in table)
       ctvers==String("5.3.0-100") ||  // a few pre-release versions with reverted behavior
@@ -764,9 +764,9 @@ void KJones::setCallib(const Record& callib,
     // Fill KrefFreqs_ with as many as caltable can support (nCTSpw)
     //   assuming identity with MS spw ids, for now (spwmap applied below)
     //  (if nCTSpw>nSpw(), maybe spwmap will need more than nSpw() spws)
-    for (Int ispw=0;ispw<nCTSpw;++ispw) {
-      const Vector<Double>& f(cpp_->freqIn(ispw));
-      Int nf=f.nelements();
+    for (int ispw=0;ispw<nCTSpw;++ispw) {
+      const Vector<double>& f(cpp_->freqIn(ispw));
+      int nf=f.nelements();
       KrefFreqs_[ispw]=f[nf/2];  // center (usually this will be same as [0])
     }
   }
@@ -783,7 +783,7 @@ void KJones::setCallib(const Record& callib,
 	      << LogIO::POST;
 
   // Catch spwmap that is too long
-  if (spwMap().nelements()>uInt(nSpw()))
+  if (spwMap().nelements()>static_cast<unsigned int>(nSpw()))
     throw(AipsError("Specified spwmap has more elements ("+casacore::ValueToString(spwMap().nelements())+") than the number of spectral windows in the MS ("+casacore::ValueToString(nSpw())+")."));
 
   // Catch spwmap indices not available in the caltable
@@ -792,10 +792,10 @@ void KJones::setCallib(const Record& callib,
   
   // Re-assign KrefFreq_ according spwmap (if any)
   if (spwMap().nelements()>0) {
-    Vector<Double> tmpfreqs;
+    Vector<double> tmpfreqs;
     tmpfreqs.assign(KrefFreqs_);
-    AlwaysAssert(spwMap().nelements()<=uInt(nSpw()),AipsError);  // Should be guaranteed by now
-    for (uInt ispw=0;ispw<spwMap().nelements();++ispw)
+    AlwaysAssert(spwMap().nelements()<=static_cast<unsigned int>(nSpw()),AipsError);  // Should be guaranteed by now
+    for (unsigned int ispw=0;ispw<spwMap().nelements();++ispw)
       if (spwMap()(ispw)>-1)
 	KrefFreqs_(ispw)=tmpfreqs(spwMap()(ispw));
   }
@@ -828,26 +828,26 @@ void KJones::calcAllJones() {
   //  do Jones calc if OK
 
   Vector<Complex> oneJones;
-  Vector<Bool> oneJOK;
-  Vector<Float> onePar;
-  Vector<Bool> onePOK;
+  Vector<bool> oneJOK;
+  Vector<float> onePar;
+  Vector<bool> onePOK;
 
   ArrayIterator<Complex> Jiter(currJElem(),1);
-  ArrayIterator<Bool>    JOKiter(currJElemOK(),1);
-  ArrayIterator<Float>   Piter(currRPar(),1);
-  ArrayIterator<Bool>    POKiter(currParOK(),1);
+  ArrayIterator<bool>    JOKiter(currJElemOK(),1);
+  ArrayIterator<float>   Piter(currRPar(),1);
+  ArrayIterator<bool>    POKiter(currParOK(),1);
 
-  Double phase(0.0);
-  for (Int iant=0; iant<nAnt(); iant++) {
+  double phase(0.0);
+  for (int iant=0; iant<nAnt(); iant++) {
 
-    for (Int ich=0; ich<nChanMat(); ich++) {
+    for (int ich=0; ich<nChanMat(); ich++) {
       
       oneJones.reference(Jiter.array());
       oneJOK.reference(JOKiter.array());
       onePar.reference(Piter.array());
       onePOK.reference(POKiter.array());
 
-      for (Int ipar=0;ipar<nPar();++ipar) {
+      for (int ipar=0;ipar<nPar();++ipar) {
 	if (onePOK(ipar)) { 
 	  phase=2.0*M_PI*onePar(ipar)*(currFreq()(ich)-KrefFreqs_(currSpw()));
 	  oneJones(ipar)=Complex(cos(phase),sin(phase));
@@ -902,32 +902,32 @@ void KJones::selfSolveOne(SDBList& sdbs) {
 
 void KJones::solveOneVBmbd(VisBuffGroupAcc& vbga) {
 
-  Int nbuf=vbga.nBuf();
+  int nbuf=vbga.nBuf();
 
-  Vector<Int> nch(nbuf,0);
-  Vector<Double> f0(nbuf,0.0);
-  Vector<Double> df(nbuf,0.0);
-  Double flo(1e15),fhi(0.0);
+  Vector<int> nch(nbuf,0);
+  Vector<double> f0(nbuf,0.0);
+  Vector<double> df(nbuf,0.0);
+  double flo(1e15),fhi(0.0);
 
-  for (Int ibuf=0;ibuf<nbuf;++ibuf) {
+  for (int ibuf=0;ibuf<nbuf;++ibuf) {
     VisBuffer& vb(vbga(ibuf));
-    Vector<Double>& chf(vb.frequency());
+    Vector<double>& chf(vb.frequency());
     nch(ibuf)=vbga(ibuf).nChannel();
     f0(ibuf)=chf(0)/1.0e9;           // GHz
     df(ibuf)=(chf(1)-chf(0))/1.0e9;  // GHz
     flo=min(flo,f0[ibuf]);
     fhi=max(fhi,f0[ibuf]+nch[ibuf]*df[ibuf]);
   }
-  Double tbw=fhi-flo;
+  double tbw=fhi-flo;
   //  cout << "tbw = " << tbw << "  (" << flo << "-" << fhi << ")" << endl;
 
-  Double ptbw=tbw*8;  // pad total bw by 8X
+  double ptbw=tbw*8;  // pad total bw by 8X
   // TBD:  verifty that all df are factors of tbw
 
-  Int nCor=vbga(0).nCorr();
+  int nCor=vbga(0).nCorr();
 
   DelayFFT sumfft(f0[0],min(df),ptbw,(nCor>1 ? 2 : 1),vbga(0).numberAnt(),refant(),Complex(0.0));
-  for (Int ibuf=0;ibuf<nbuf;++ibuf) {
+  for (int ibuf=0;ibuf<nbuf;++ibuf) {
     DelayFFT delfft1(vbga(ibuf),ptbw,refant());
     delfft1.FFT();
     delfft1.shift(f0[0]);
@@ -942,9 +942,9 @@ void KJones::solveOneVBmbd(VisBuffGroupAcc& vbga) {
   //  cout << "sum: " << sumfft.delay()(Slice(0,1,1),Slice()) << endl;
   
   // Keep solutions
-  Matrix<Float> sRP(solveRPar().nonDegenerate(1));
+  Matrix<float> sRP(solveRPar().nonDegenerate(1));
   sRP=sumfft.delay();  
-  Matrix<Bool> sPok(solveParOK().nonDegenerate(1));
+  Matrix<bool> sPok(solveParOK().nonDegenerate(1));
   sPok=(!sumfft.flag());
 
 }
@@ -952,16 +952,16 @@ void KJones::solveOneVBmbd(VisBuffGroupAcc& vbga) {
 
 void KJones::solveOneSDBmbd(SDBList& sdbs) {
 
-  Int nbuf=sdbs.nSDB();
+  int nbuf=sdbs.nSDB();
   
-  Vector<Int> nch(nbuf,0);
-  Vector<Double> f0(nbuf,0.0);     // the effective ref frequency for each
-  Vector<Double> df(nbuf,0.0);     // negative will mean LSB
-  Double flo(1e15),fhi(0.0);       // absolute low and high frequencies (SB-independent)
+  Vector<int> nch(nbuf,0);
+  Vector<double> f0(nbuf,0.0);     // the effective ref frequency for each
+  Vector<double> df(nbuf,0.0);     // negative will mean LSB
+  double flo(1e15),fhi(0.0);       // absolute low and high frequencies (SB-independent)
 
-  for (Int ibuf=0;ibuf<nbuf;++ibuf) {
+  for (int ibuf=0;ibuf<nbuf;++ibuf) {
     SolveDataBuffer& sdb(sdbs(ibuf));
-    Vector<Double> chf(sdb.freqs());
+    Vector<double> chf(sdb.freqs());
     nch(ibuf)=sdbs(ibuf).nChannels();
     f0(ibuf)=chf(0)/1.0e9;           // GHz
     df(ibuf)=(chf(1)-chf(0))/1.0e9;  // GHz
@@ -971,7 +971,7 @@ void KJones::solveOneSDBmbd(SDBList& sdbs) {
   flo/=1e9;   // GHz
   fhi/=1e9;   // GHz
 
-  Double sb(0.0);
+  double sb(0.0);
   if (allLT(df,0.0)) sb=-1.0;   // All LSB
   if (allGT(df,0.0)) sb=1.0;    // All USB
   if (sb==0.0)                  // Mixed!  (FORBIDDEN!)
@@ -984,9 +984,9 @@ void KJones::solveOneSDBmbd(SDBList& sdbs) {
   */
 
   // Channel bandwidth extremes
-  Double adfmax=max(abs(df));   // unsigned!
-  Double adfmin=min(abs(df));   // unsigned!
-  Double sdfmin(sb*adfmin);   // Signed ( <0.0 for LSB)
+  double adfmax=max(abs(df));   // unsigned!
+  double adfmin=min(abs(df));   // unsigned!
+  double sdfmin(sb*adfmin);   // Signed ( <0.0 for LSB)
 
   //cout << "adfmax=" << adfmax << endl;
 
@@ -996,10 +996,10 @@ void KJones::solveOneSDBmbd(SDBList& sdbs) {
   //  NB: Assumes max channel bandwidth is an integral multiple of all narrower ones.
   //      This is generally true, and is more strictly enforced in the addWithDupAndShift 
   //      call below....
-  Double tbw=floor(2.0+(fhi-flo)/adfmax)*adfmax;
+  double tbw=floor(2.0+(fhi-flo)/adfmax)*adfmax;
 
   // Pad the total bandwith 8X
-  Double ptbw=tbw*8;  
+  double ptbw=tbw*8;  
   // TBD:  verifty that all df are factors of tbw
 
   /*
@@ -1008,11 +1008,11 @@ void KJones::solveOneSDBmbd(SDBList& sdbs) {
        << endl;
   */
 
-  Int nCor=sdbs(0).nCorrelations();
+  int nCor=sdbs(0).nCorrelations();
   
   DelayFFT sumfft(f0[0],sdfmin,ptbw,(nCor>1 ? 2 : 1),nAnt(),refant(),Complex(0.0));
 
-  for (Int ibuf=0;ibuf<nbuf;++ibuf) {
+  for (int ibuf=0;ibuf<nbuf;++ibuf) {
     //cout << endl << "ibuf=" << ibuf << "-----------------" << endl;
     DelayFFT delfft1(sdbs(ibuf),ptbw,refant(),nAnt());
     //delfft1.state();
@@ -1029,9 +1029,9 @@ void KJones::solveOneSDBmbd(SDBList& sdbs) {
   sumfft.searchPeak();
 
   // Keep solutions
-  Matrix<Float> sRP(solveRPar().nonDegenerate(1));
+  Matrix<float> sRP(solveRPar().nonDegenerate(1));
   sRP=sumfft.delay();  
-  Matrix<Bool> sPok(solveParOK().nonDegenerate(1));
+  Matrix<bool> sPok(solveParOK().nonDegenerate(1));
   sPok=(!sumfft.flag());
 
 }
@@ -1040,7 +1040,7 @@ void KJones::solveOneSDBmbd(SDBList& sdbs) {
 // Do the FFTs
 void KJones::solveOneVB(const VisBuffer& vb) {
 
-  Int nChan=vb.nChannel();
+  int nChan=vb.nChannel();
 
   solveRPar()=0.0;
   solveParOK()=false;
@@ -1050,13 +1050,13 @@ void KJones::solveOneVB(const VisBuffer& vb) {
   //  cout << "vb.corrType() = " << vb.corrType() << endl;
 
   // FFT parallel-hands only
-  Int nCorr=vb.nCorr();
-  Int nC= (nCorr>1 ? 2 : 1);  // number of parallel hands
-  Int sC= (nCorr>2 ? 3 : 1);  // step by 3 for full pol data
+  int nCorr=vb.nCorr();
+  int nC= (nCorr>1 ? 2 : 1);  // number of parallel hands
+  int sC= (nCorr>2 ? 3 : 1);  // step by 3 for full pol data
 
   // I/O shapes
-  Int fact(8);
-  Int nPadChan=nChan*fact;
+  int fact(8);
+  int nPadChan=nChan*fact;
 
   IPosition ip0=vb.visCube().shape();
   IPosition ip1=ip0;
@@ -1075,7 +1075,7 @@ void KJones::solveOneVB(const VisBuffer& vb) {
   vpad(sl1)=slvis(sl0);
 
   // We will only transform frequency axis of 3D array
-  Vector<Bool> ax(3,false);
+  Vector<bool> ax(3,false);
   ax(1)=true;
   
   // Do the FFT
@@ -1083,24 +1083,24 @@ void KJones::solveOneVB(const VisBuffer& vb) {
   LatticeFFT::cfft(c,ax);        
 
   // Find peak in each FFT
-  Int ipk=0;
-  Float amax(0.0);
-  Vector<Float> amp;
+  int ipk=0;
+  float amax(0.0);
+  Vector<float> amp;
 
   //  cout << "Time=" << MVTime(refTime()/C::day).string(MVTime::YMD,7)
   //       << " Spw=" << currSpw() << ":" << endl;
 
-  for (Int irow=0;irow<vb.nRow();++irow) {
+  for (int irow=0;irow<vb.nRow();++irow) {
     if (!vb.flagRow()(irow) &&
 	vb.antenna1()(irow)!=vb.antenna2()(irow) &&
 	(vb.antenna1()(irow)==refant() || 
 	 vb.antenna2()(irow)==refant()) ) {
 
-      for (Int icor=0;icor<ip1(0);++icor) {
+      for (int icor=0;icor<ip1(0);++icor) {
 	amp=amplitude(vpad(Slice(icor,1,1),Slice(),Slice(irow,1,1)));
 	ipk=1;
 	amax=0;
-	for (Int ich=1;ich<nPadChan-1;++ich) {
+	for (int ich=1;ich<nPadChan-1;++ich) {
 	  if (amp(ich)>amax) {
 	    ipk=ich;
 	    amax=amp(ich);
@@ -1117,18 +1117,18 @@ void KJones::solveOneVB(const VisBuffer& vb) {
        	// Derive refined peak (fractional) channel
 	// via parabolic interpolation of peak and neighbor channels
 
-	Vector<Float> amp3(amp(IPosition(1,ipk-1),IPosition(1,ipk+1)));
-	Float denom(amp3(0)-2.0*amp3(1)+amp3(2));
+	Vector<float> amp3(amp(IPosition(1,ipk-1),IPosition(1,ipk+1)));
+	float denom(amp3(0)-2.0*amp3(1)+amp3(2));
 
 	if (amax>0.0 && abs(denom)>0) {
 
-	  Float fipk=Float(ipk)+0.5-(amp3(2)-amp3(1))/denom;
+	  float fipk=float(ipk)+0.5-(amp3(2)-amp3(1))/denom;
 	    
 	  // Handle FFT offset and scale
-	  Float delay=(fipk-Float(nPadChan/2))/Float(nPadChan); // cycles/sample
+	  float delay=(fipk-float(nPadChan/2))/float(nPadChan); // cycles/sample
 	  
 	  // Convert to cycles/Hz and then to nsec
-	  Double df=vb.frequency()(1)-vb.frequency()(0);
+	  double df=vb.frequency()(1)-vb.frequency()(0);
 	  delay/=df;
 	  delay/=1.0e-9;
 	  
@@ -1193,7 +1193,7 @@ void KJones::solveOneVB(const VisBuffer& vb) {
 // Do the FFTs
 void KJones::solveOneSDB(SolveDataBuffer& sdb) {
 
-  Int nChan=sdb.nChannels();
+  int nChan=sdb.nChannels();
 
   solveRPar()=0.0;
   solveParOK()=false;
@@ -1203,13 +1203,13 @@ void KJones::solveOneSDB(SolveDataBuffer& sdb) {
   //  cout << "sdb.correlationTypes() = " << sdb.correlationTypes() << endl;
 
   // FFT parallel-hands only
-  Int nCorr=sdb.nCorrelations();
-  Int nC= (nCorr>1 ? 2 : 1);  // number of parallel hands
-  Int sC= (nCorr>2 ? 3 : 1);  // step by 3 for full pol data
+  int nCorr=sdb.nCorrelations();
+  int nC= (nCorr>1 ? 2 : 1);  // number of parallel hands
+  int sC= (nCorr>2 ? 3 : 1);  // step by 3 for full pol data
 
   // I/O shapes
-  Int fact(8);
-  Int nPadChan=nChan*fact;
+  int fact(8);
+  int nPadChan=nChan*fact;
 
   IPosition ip0=sdb.visCubeCorrected().shape();
   IPosition ip1=ip0;
@@ -1228,7 +1228,7 @@ void KJones::solveOneSDB(SolveDataBuffer& sdb) {
   vpad(sl1)=slvis(sl0);
 
   // We will only transform frequency axis of 3D array
-  Vector<Bool> ax(3,false);
+  Vector<bool> ax(3,false);
   ax(1)=true;
   
   // Do the FFT
@@ -1236,24 +1236,24 @@ void KJones::solveOneSDB(SolveDataBuffer& sdb) {
   LatticeFFT::cfft(c,ax);        
 
   // Find peak in each FFT
-  Int ipk=0;
-  Float amax(0.0);
-  Vector<Float> amp;
+  int ipk=0;
+  float amax(0.0);
+  Vector<float> amp;
 
   //  cout << "Time=" << MVTime(refTime()/C::day).string(MVTime::YMD,7)
   //       << " Spw=" << currSpw() << ":" << endl;
 
-  for (Int irow=0;irow<sdb.nRows();++irow) {
+  for (int irow=0;irow<sdb.nRows();++irow) {
     if (!sdb.flagRow()(irow) &&
 	sdb.antenna1()(irow)!=sdb.antenna2()(irow) &&
 	(sdb.antenna1()(irow)==refant() || 
 	 sdb.antenna2()(irow)==refant()) ) {
 
-      for (Int icor=0;icor<ip1(0);++icor) {
+      for (int icor=0;icor<ip1(0);++icor) {
 	amp=amplitude(vpad(Slice(icor,1,1),Slice(),Slice(irow,1,1)));
 	ipk=1;
 	amax=0;
-	for (Int ich=1;ich<nPadChan-1;++ich) {
+	for (int ich=1;ich<nPadChan-1;++ich) {
 	  if (amp(ich)>amax) {
 	    ipk=ich;
 	    amax=amp(ich);
@@ -1270,18 +1270,18 @@ void KJones::solveOneSDB(SolveDataBuffer& sdb) {
        	// Derive refined peak (fractional) channel
 	// via parabolic interpolation of peak and neighbor channels
 
-	Vector<Float> amp3(amp(IPosition(1,ipk-1),IPosition(1,ipk+1)));
-	Float denom(amp3(0)-2.0*amp3(1)+amp3(2));
+	Vector<float> amp3(amp(IPosition(1,ipk-1),IPosition(1,ipk+1)));
+	float denom(amp3(0)-2.0*amp3(1)+amp3(2));
 
 	if (amax>0.0 && abs(denom)>0) {
 
-	  Float fipk=Float(ipk)+0.5-(amp3(2)-amp3(1))/denom;
+	  float fipk=float(ipk)+0.5-(amp3(2)-amp3(1))/denom;
 	    
 	  // Handle FFT offset and scale
-	  Float delay=(fipk-Float(nPadChan/2))/Float(nPadChan); // cycles/sample
+	  float delay=(fipk-float(nPadChan/2))/float(nPadChan); // cycles/sample
 	  
 	  // Convert to cycles/Hz and then to nsec
-	  Double df=sdb.freqs()(1)-sdb.freqs()(0);
+	  double df=sdb.freqs()(1)-sdb.freqs()(0);
 	  delay/=df;
 	  delay/=1.0e-9;
 	  
@@ -1364,7 +1364,7 @@ KcrossJones::KcrossJones(VisSet& vs) :
 
 }
 
-KcrossJones::KcrossJones(String msname,Int MSnAnt,Int MSnSpw) :
+KcrossJones::KcrossJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   KJones(msname,MSnAnt,MSnSpw)              // immediate parent
@@ -1398,7 +1398,7 @@ KcrossJones::KcrossJones(const MSMetaInfoForCal& msmc) :
   */
 }
 
-KcrossJones::KcrossJones(const Int& nAnt) :
+KcrossJones::KcrossJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   KJones(nAnt)
@@ -1444,21 +1444,21 @@ void KcrossJones::solveOneVB(const VisBuffer& vb) {
   solveRPar()=0.0;
   solveParOK()=false;
 
-  Int fact(8);
-  Int nChan=vb.nChannel();
-  Int nPadChan=nChan*fact;
+  int fact(8);
+  int nChan=vb.nChannel();
+  int nPadChan=nChan*fact;
 
   // Collapse cross-hands over baseline
   Vector<Complex> sumvis(nPadChan);
   sumvis.set(Complex(0.0));
   Vector<Complex> slsumvis(sumvis(Slice(nChan*(fact-1)/2,nChan,1)));
-  Vector<Float> sumwt(nChan);
+  Vector<float> sumwt(nChan);
   sumwt.set(0.0);
-  for (Int irow=0;irow<vb.nRow();++irow) {
+  for (int irow=0;irow<vb.nRow();++irow) {
     if (!vb.flagRow()(irow) &&
 	vb.antenna1()(irow)!=vb.antenna2()(irow)) {
 
-      for (Int ich=0;ich<nChan;++ich) {
+      for (int ich=0;ich<nChan;++ich) {
 
 	if (!vb.flag()(ich,irow)) {
 	  // 1st cross-hand
@@ -1490,11 +1490,11 @@ void KcrossJones::solveOneVB(const VisBuffer& vb) {
   LatticeFFT::cfft(c,true);        
       
   // Find peak in each FFT
-  Vector<Float> amp=amplitude(sumvis);
+  Vector<float> amp=amplitude(sumvis);
 
-  Int ipk=0;
-  Float amax(0.0);
-  for (Int ich=0;ich<nPadChan;++ich) {
+  int ipk=0;
+  float amax(0.0);
+  for (int ich=0;ich<nPadChan;++ich) {
     if (amp(ich)>amax) {
       ipk=ich;
       amax=amp(ich);
@@ -1503,19 +1503,19 @@ void KcrossJones::solveOneVB(const VisBuffer& vb) {
 	
   // Derive refined peak (fractional) channel
   // via parabolic interpolation of peak and neighbor channels
-  Float fipk=ipk;
+  float fipk=ipk;
   // Interpolate the peak (except at edges!)
   if (ipk>0 && ipk<(nPadChan-1)) {
-    Vector<Float> amp3(amp(IPosition(1,ipk-1),IPosition(1,ipk+1)));
-    fipk=Float(ipk)+0.5-(amp3(2)-amp3(1))/(amp3(0)-2.0*amp3(1)+amp3(2));
-    Vector<Float> pha3=phase(sumvis(IPosition(1,ipk-1),IPosition(1,ipk+1)));
+    Vector<float> amp3(amp(IPosition(1,ipk-1),IPosition(1,ipk+1)));
+    fipk=float(ipk)+0.5-(amp3(2)-amp3(1))/(amp3(0)-2.0*amp3(1)+amp3(2));
+    Vector<float> pha3=phase(sumvis(IPosition(1,ipk-1),IPosition(1,ipk+1)));
   }
 
   // Handle FFT offset and scale
-  Float delay=(fipk-Float(nPadChan/2))/Float(nPadChan); // cycles/sample
+  float delay=(fipk-float(nPadChan/2))/float(nPadChan); // cycles/sample
 
   // Convert to cycles/Hz and then to nsec
-  Double df=vb.frequency()(1)-vb.frequency()(0);
+  double df=vb.frequency()(1)-vb.frequency()(0);
   delay/=df;
   delay/=1.0e-9;
 
@@ -1534,30 +1534,30 @@ void KcrossJones::solveOneSDB(SolveDataBuffer& sdb) {
   solveRPar()=0.0;
   solveParOK()=false;
 
-  Int fact(8);
-  Int nChan=sdb.nChannels();
-  Int nPadChan=nChan*fact;
+  int fact(8);
+  int nChan=sdb.nChannels();
+  int nPadChan=nChan*fact;
 
   // Collapse cross-hands over baseline
   Vector<Complex> sumvis(nPadChan);
   sumvis.set(Complex(0.0));
   Vector<Complex> slsumvis(sumvis(Slice(nChan*(fact-1)/2,nChan,1)));
-  Vector<Float> sumwt(nChan);
+  Vector<float> sumwt(nChan);
   sumwt.set(0.0);
-  for (Int irow=0;irow<sdb.nRows();++irow) {
+  for (int irow=0;irow<sdb.nRows();++irow) {
     if (!sdb.flagRow()(irow) &&
 	sdb.antenna1()(irow)!=sdb.antenna2()(irow)) {
 
-      for (Int ich=0;ich<nChan;++ich) {
+      for (int ich=0;ich<nChan;++ich) {
 	if (!sdb.flagCube()(1,ich,irow)) {
 	  // 1st cross-hand
-	  Float& wt(sdb.weightSpectrum()(1,ich,irow));
+	  float& wt(sdb.weightSpectrum()(1,ich,irow));
 	  slsumvis(ich)+=(sdb.visCubeCorrected()(1,ich,irow)*wt);
 	  sumwt(ich)+=wt;
 	}
 	if (!sdb.flagCube()(2,ich,irow)) {
 	  // 2nd cross-hand
-	  Float& wt(sdb.weightSpectrum()(2,ich,irow));
+	  float& wt(sdb.weightSpectrum()(2,ich,irow));
 	  slsumvis(ich)+=conj(sdb.visCubeCorrected()(2,ich,irow)*wt);
 	  sumwt(ich)+=wt;
 	}
@@ -1583,11 +1583,11 @@ void KcrossJones::solveOneSDB(SolveDataBuffer& sdb) {
   LatticeFFT::cfft(c,true);        
       
   // Find peak in each FFT
-  Vector<Float> amp=amplitude(sumvis);
+  Vector<float> amp=amplitude(sumvis);
 
-  Int ipk=0;
-  Float amax(0.0);
-  for (Int ich=0;ich<nPadChan;++ich) {
+  int ipk=0;
+  float amax(0.0);
+  for (int ich=0;ich<nPadChan;++ich) {
     if (amp(ich)>amax) {
       ipk=ich;
       amax=amp(ich);
@@ -1596,19 +1596,19 @@ void KcrossJones::solveOneSDB(SolveDataBuffer& sdb) {
 	
   // Derive refined peak (fractional) channel
   // via parabolic interpolation of peak and neighbor channels
-  Float fipk=ipk;
+  float fipk=ipk;
   // Interpolate the peak (except at edges!)
   if (ipk>0 && ipk<(nPadChan-1)) {
-    Vector<Float> amp3(amp(IPosition(1,ipk-1),IPosition(1,ipk+1)));
-    fipk=Float(ipk)+0.5-(amp3(2)-amp3(1))/(amp3(0)-2.0*amp3(1)+amp3(2));
-    Vector<Float> pha3=phase(sumvis(IPosition(1,ipk-1),IPosition(1,ipk+1)));
+    Vector<float> amp3(amp(IPosition(1,ipk-1),IPosition(1,ipk+1)));
+    fipk=float(ipk)+0.5-(amp3(2)-amp3(1))/(amp3(0)-2.0*amp3(1)+amp3(2));
+    Vector<float> pha3=phase(sumvis(IPosition(1,ipk-1),IPosition(1,ipk+1)));
   }
 
   // Handle FFT offset and scale
-  Float delay=(fipk-Float(nPadChan/2))/Float(nPadChan); // cycles/sample
+  float delay=(fipk-float(nPadChan/2))/float(nPadChan); // cycles/sample
 
   // Convert to cycles/Hz and then to nsec
-  Double df=sdb.freqs()(1)-sdb.freqs()(0);
+  double df=sdb.freqs()(1)-sdb.freqs()(0);
   delay/=df;
   delay/=1.0e-9;
 
@@ -1623,25 +1623,25 @@ void KcrossJones::solveOneSDB(SolveDataBuffer& sdb) {
 
 void KcrossJones::solveOneSDBmbd(SDBList& sdbs) {
 
-  Int nbuf=sdbs.nSDB();
+  int nbuf=sdbs.nSDB();
   
-  Vector<Int> nch(nbuf,0);
-  Vector<Double> f0(nbuf,0.0);
-  Vector<Double> df(nbuf,0.0);
-  Double flo(1e15),fhi(0.0);
+  Vector<int> nch(nbuf,0);
+  Vector<double> f0(nbuf,0.0);
+  Vector<double> df(nbuf,0.0);
+  double flo(1e15),fhi(0.0);
 
-  for (Int ibuf=0;ibuf<nbuf;++ibuf) {
+  for (int ibuf=0;ibuf<nbuf;++ibuf) {
     SolveDataBuffer& sdb(sdbs(ibuf));
-    Vector<Double> chf(sdb.freqs());
+    Vector<double> chf(sdb.freqs());
     nch(ibuf)=sdbs(ibuf).nChannels();
     f0(ibuf)=chf(0)/1.0e9;           // GHz
     df(ibuf)=(chf(1)-chf(0))/1.0e9;  // GHz
     flo=min(flo,f0[ibuf]);
     fhi=max(fhi,f0[ibuf]+nch[ibuf]*df[ibuf]);
   }
-  Double tbw=fhi-flo;
+  double tbw=fhi-flo;
 
-  Double ptbw=tbw*8;  // pad total bw by 8X
+  double ptbw=tbw*8;  // pad total bw by 8X
   // TBD:  verifty that all df are factors of tbw
 
   /*
@@ -1651,11 +1651,11 @@ void KcrossJones::solveOneSDBmbd(SDBList& sdbs) {
   */
 
   // Must always have 4 correlations when doing cross-hand delays
-  Int nCor=sdbs(0).nCorrelations();
+  int nCor=sdbs(0).nCorrelations();
   AlwaysAssert(nCor==4,AipsError);
   
   CrossDelayFFT sumfft(f0[0],min(df),ptbw);
-  for (Int ibuf=0;ibuf<nbuf;++ibuf) {
+  for (int ibuf=0;ibuf<nbuf;++ibuf) {
     CrossDelayFFT delfft1(sdbs(ibuf),ptbw);
     delfft1.FFT();
     delfft1.shift(f0[0]);
@@ -1695,7 +1695,7 @@ KMBDJones::KMBDJones(VisSet& vs) :
   KrefFreqs_.set(0.0);
 }
 
-KMBDJones::KMBDJones(String msname,Int MSnAnt,Int MSnSpw) :
+KMBDJones::KMBDJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   KJones(msname,MSnAnt,MSnSpw)             // immediate parent
@@ -1719,7 +1719,7 @@ KMBDJones::KMBDJones(const MSMetaInfoForCal& msmc) :
   KrefFreqs_.set(0.0);
 }
 
-KMBDJones::KMBDJones(const Int& nAnt) :
+KMBDJones::KMBDJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   KJones(nAnt)
@@ -1767,7 +1767,7 @@ KAntPosJones::KAntPosJones(VisSet& vs) :
 
 }
 
-KAntPosJones::KAntPosJones(String msname,Int MSnAnt,Int MSnSpw) :
+KAntPosJones::KAntPosJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   KJones(msname,MSnAnt,MSnSpw),              // immediate parent
@@ -1796,7 +1796,7 @@ KAntPosJones::KAntPosJones(const MSMetaInfoForCal& msmc) :
 }
 
 
-KAntPosJones::KAntPosJones(const Int& nAnt) :
+KAntPosJones::KAntPosJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   KJones(nAnt),
@@ -1822,7 +1822,7 @@ void KAntPosJones::setApply(const Record& apply) {
 	    << ": Overriding with spwmap=[0] since " << this->typeName() 
 	    << " is not spw-dependent)"
 	    << LogIO::POST;
-  spwMap().assign(Vector<Int>(1,0));
+  spwMap().assign(Vector<int>(1,0));
 
   // Remove spwmap from record, and pass along to generic code
   Record newapply;
@@ -1848,19 +1848,19 @@ void KAntPosJones::setCallib(const Record& callib,
 
   // Enforce hardwired spwmap in a new revised callib
   Record newcallib;
-  newcallib.define("calwt",Bool(callib.asBool("calwt")));
+  newcallib.define("calwt",bool(callib.asBool("calwt")));
   newcallib.define("tablename",String(callib.asString("tablename")));
 
   // Loop over separate callib slices, if any 
   //  (formally, probably not needed, but some pipelines are redundant, e.g., over fields groups)
-  for (uInt icls=0;icls<callib.nfields();++icls) {
+  for (unsigned int icls=0;icls<callib.nfields();++icls) {
     //cout << icls << " name=" << callib.name(icls) << " type=" << callib.type(icls) << " isRecord=" << (callib.type(icls)==TpRecord) << endl;
     if (callib.type(icls)==TpRecord) {
       Record thiscls;
       String slname(callib.name(icls));
       thiscls=callib.asRecord(slname);  // copy
       thiscls.removeField("spwmap");
-      thiscls.define("spwmap",Vector<Int>(nSpw(),0));
+      thiscls.define("spwmap",Vector<int>(nSpw(),0));
       newcallib.defineRecord(slname,thiscls);
     }
   }
@@ -1881,7 +1881,7 @@ void KAntPosJones::setCallib(const Record& callib,
 	    << ": Overriding with spwmap=[0] since " << this->typeName() 
 	    << " is not spw-dependent)"
 	    << LogIO::POST;
-  spwMap().assign(Vector<Int>(1,0));
+  spwMap().assign(Vector<int>(1,0));
 
   // Extract per-spw ref Freq for phase(delay) calculation
   //  from the CalTable
@@ -1890,9 +1890,9 @@ void KAntPosJones::setCallib(const Record& callib,
 
   // Re-assign KrefFreq_ according spwmap (if any)
   if (spwMap().nelements()>0) {
-    Vector<Double> tmpfreqs;
+    Vector<double> tmpfreqs;
     tmpfreqs.assign(KrefFreqs_);
-    for (uInt ispw=0;ispw<spwMap().nelements();++ispw)
+    for (unsigned int ispw=0;ispw<spwMap().nelements();++ispw)
       if (spwMap()(ispw)>-1)
 	KrefFreqs_(ispw)=tmpfreqs(spwMap()(ispw));
   }
@@ -1909,22 +1909,22 @@ void KAntPosJones::specify(const Record& specify) {
 
   LogMessage message(LogOrigin("KAntPosJones","specify"));
 
-  Vector<Int> spws;
-  Vector<Int> antennas;
-  Vector<Double> parameters;
+  Vector<int> spws;
+  Vector<int> antennas;
+  Vector<double> parameters;
 
-  Int Nant(0);
+  int Nant(0);
 
   // Handle old VLA rotation, if necessary
-  Bool doVLARot(false);
-  Matrix<Double> vlaRot=Rot3D(0,0.0);
+  bool doVLARot(false);
+  Matrix<double> vlaRot=Rot3D(0,0.0);
   if (specify.isDefined("caltype") ) {
     String caltype=upcase(specify.asString("caltype"));
     if (casacore::StringContains(upcase(caltype), "VLA")) {
       doVLARot=true;
       MPosition vlaCenter;
       AlwaysAssert(MeasTable::Observatory(vlaCenter,"VLA"),AipsError);
-      Double vlalong=vlaCenter.getValue().getLong();
+      double vlalong=vlaCenter.getValue().getLong();
       //      vlalong=-107.617722*M_PI/180.0;
       cout << "We will rotate specified offsets by VLA longitude = " 
 	   << vlalong*180.0/M_PI << endl;
@@ -1959,7 +1959,7 @@ void KAntPosJones::specify(const Record& specify) {
     //    cout << "parameters = ]" << parameters << "[" << endl;
   }
 
-  Int npar=parameters.nelements();
+  int npar=parameters.nelements();
   
   // Can't proceed of no parameters were specified
   if (npar==0)
@@ -1978,8 +1978,8 @@ void KAntPosJones::specify(const Record& specify) {
   currSpw()=0;
 
   // Loop over specified antennas
-  Int ipar(0);
-  for (Int iant=0;iant<Nant;++iant) {
+  int ipar(0);
+  for (int iant=0;iant<Nant;++iant) {
     if (Nant>1)
       ip1(2)=ip0(2)=antennas(iant);
 
@@ -1987,7 +1987,7 @@ void KAntPosJones::specify(const Record& specify) {
     ipar=ipar%npar;
     
     // The current 3-vector of position corrections
-    Vector<Double> apar(parameters(IPosition(1,ipar),IPosition(1,ipar+2)));
+    Vector<double> apar(parameters(IPosition(1,ipar),IPosition(1,ipar+2)));
 
     // If old VLA, rotate them
     if (doVLARot) {
@@ -1997,13 +1997,13 @@ void KAntPosJones::specify(const Record& specify) {
     }
 
     // Loop over 3 parameters, each antenna
-    for (Int ipar0=0;ipar0<3;++ipar0) {
+    for (int ipar0=0;ipar0<3;++ipar0) {
       ip1(0)=ip0(0)=ipar0;
 
-      Array<Float> sl(solveAllRPar()(ip0,ip1));
+      Array<float> sl(solveAllRPar()(ip0,ip1));
     
       // Acccumulation is addition for ant pos corrections
-      sl+=Float(apar(ipar0));
+      sl+=float(apar(ipar0));
       ++ipar;
     }
   }
@@ -2072,16 +2072,16 @@ void KAntPosJones::calcAllJones() {
   MBaseline::Ref mbskyref(MBaseline::fromDirType(MDirection::castType(phasedir_p.getRef().getType())));
   MBaseline::Convert mbcverter(mb,mbskyref);
 
-  Double phase(0.0);
-  for (Int iant=0; iant<nAnt(); iant++) {
+  double phase(0.0);
+  for (int iant=0; iant<nAnt(); iant++) {
 
-    Vector<Float> rpars(currRPar().xyPlane(iant).column(0));
-    Vector<Double> dpars(rpars.nelements());
+    Vector<float> rpars(currRPar().xyPlane(iant).column(0));
+    Vector<double> dpars(rpars.nelements());
     convertArray(dpars,rpars);
 
     // We need the w offset (in direction of source) implied
     //  by the antenna position correction
-    Double dw(0.0);
+    double dw(0.0);
       
     // Only do complicated calculation if there 
     //   is a non-zero ant pos error
@@ -2117,7 +2117,7 @@ void KAntPosJones::calcAllJones() {
       //if (iant==26) cout << " -> " << dw << endl;
 
       // Form the complex corrections per chan (freq)
-      for (Int ich=0; ich<nChanMat(); ++ich) {
+      for (int ich=0; ich<nChanMat(); ++ich) {
         
 	// NB: currFreq() is in GHz
 	phase=2.0*M_PI*dw*currFreq()(ich);
@@ -2142,10 +2142,10 @@ bool KAntPosJones::vlaTrDelCorrApplicable(bool checkCalTable) {
   // Nominally OFF
   doTrDelCorr_=false;
 
-  Int nobs(msmc().msmd().nObservations());
+  int nobs(msmc().msmd().nObservations());
   //  MUST be VLA
   Vector<String> obsnames(msmc().msmd().getObservatoryNames());
-  for (Int iobs=0;iobs<nobs;++iobs)
+  for (int iobs=0;iobs<nobs;++iobs)
     if (!casacore::StringContains(obsnames(iobs), "VLA")) return false;
   
   // Reach here only if all obs are VLA
@@ -2236,12 +2236,12 @@ void KAntPosJones::initTrDelCorr() {
 
   // Apply user-supplied factor from keyword
   if (userEterm_!=1.0) {
-    logSink() << "Applying user-supplied scalefactor="+casacore::ValueToString(static_cast<Double>(userEterm_))+" to the trop delay correction."
+    logSink() << "Applying user-supplied scalefactor="+casacore::ValueToString(static_cast<double>(userEterm_))+" to the trop delay correction."
 	      << LogIO::WARN << LogIO::POST;
     eterm_*=userEterm_;
   }
 
-  logSink() << "Tropospheric delay error correction coefficient="+casacore::ValueToString(static_cast<Double>(eterm_/1e-12))+" (ps/m)"
+  logSink() << "Tropospheric delay error correction coefficient="+casacore::ValueToString(static_cast<double>(eterm_/1e-12))+" (ps/m)"
 	    << LogIO::WARN << LogIO::POST;
 
   losDist_.resize(nAnt());  // distance from center
@@ -2249,7 +2249,7 @@ void KAntPosJones::initTrDelCorr() {
 
   // Local VLA geometry
   Vector<String> sta(msmc().msmd().getAntennaStations());
-  Vector<Double> vlapos(msmc().msmd().getObservatoryPosition(0).get("m").getValue("m"));
+  Vector<double> vlapos(msmc().msmd().getObservatoryPosition(0).get("m").getValue("m"));
   Vector<MPosition> mpos(msmc().msmd().getAntennaPositions());
 
   // Process each antenna
@@ -2271,7 +2271,7 @@ void KAntPosJones::initTrDelCorr() {
     }
 
     // Set distance from center (m)
-    Vector<Double> ipos(mpos(iant).get("m").getValue("m"));
+    Vector<double> ipos(mpos(iant).get("m").getValue("m"));
     losDist_(iant)=sqrt(square(ipos(0)-vlapos(0))+
 			square(ipos(1)-vlapos(1))+
 			square(ipos(2)-vlapos(2)));  // m from center
@@ -2286,13 +2286,13 @@ void KAntPosJones::initTrDelCorr() {
 
 
 
-Double KAntPosJones::calcTrDelError(Int iant) {
+double KAntPosJones::calcTrDelError(int iant) {
 
   // Time-dep part of the calculation
-  Double dgeo(1.0);
-  Vector<Double> iazel(azel_(iant).getAngle().getValue());
-  Double az=iazel(0);
-  Double el=iazel(1);
+  double dgeo(1.0);
+  Vector<double> iazel(azel_(iant).getAngle().getValue());
+  double az=iazel(0);
+  double el=iazel(1);
   dgeo*=cos(az-armAz_(iant));
   dgeo/=tan(el);
   dgeo/=sin(el);

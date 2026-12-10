@@ -121,10 +121,10 @@ public:
     // created as all good.
     // Status is returned, if false, error message can be recovered with <src>errorMessage</src>
     // <group>
-    casacore::Bool setData (const casacore::Vector<casacore::Double>& x, const casacore::Vector<T>& y, const casacore::Vector<casacore::Bool>& mask,
-                  const casacore::Vector<casacore::Double>& weight);
-    casacore::Bool setData (const casacore::Vector<casacore::Double>& x, const casacore::Vector<T>& y, const casacore::Vector<casacore::Bool>& mask);
-    casacore::Bool setData (const casacore::Vector<casacore::Double>& x, const casacore::Vector<T>& y);
+    bool setData (const casacore::Vector<double>& x, const casacore::Vector<T>& y, const casacore::Vector<bool>& mask,
+                  const casacore::Vector<double>& weight);
+    bool setData (const casacore::Vector<double>& x, const casacore::Vector<T>& y, const casacore::Vector<bool>& mask);
+    bool setData (const casacore::Vector<double>& x, const casacore::Vector<T>& y);
     // </group>
 
     // Set a SpectralList of SpectralElements to fit for.
@@ -142,7 +142,7 @@ public:
     // by default. You can recover the list of elements with function getList.
     // Status is returned, if false, error message can be 
     // recovered with <src>errorMessage</src>
-    casacore::Bool setGaussianElements (casacore::uInt nGauss);
+    bool setGaussianElements (unsigned int nGauss);
 
     // Add new SpectralElement(s) to the SpectralList (can be empty)
     // of SpectralElements to be fit for.  
@@ -169,41 +169,41 @@ public:
     // ie no ranges, just specific pixels are to be provided. In this case, specified values
     // which are greater than or equal to the number of pixels are tacitly ignored.
     // <group>
-    casacore::Bool setXRangeMask (const casacore::Vector<casacore::uInt>& startIndex,
-                       const casacore::Vector<casacore::uInt>& endIndex,
-                       casacore::Bool insideIsGood=true);
-    casacore::Bool setXRangeMask (const casacore::Vector<T>& startIndex,
+    bool setXRangeMask (const casacore::Vector<unsigned int>& startIndex,
+                       const casacore::Vector<unsigned int>& endIndex,
+                       bool insideIsGood=true);
+    bool setXRangeMask (const casacore::Vector<T>& startIndex,
                        const casacore::Vector<T>& endIndex,
-                       casacore::Bool insideIsGood=true);
+                       bool insideIsGood=true);
 
-    casacore::Bool setXMask(const std::set<casacore::uInt>& indices, casacore::Bool specifiedPixelsAreGood);
+    bool setXMask(const std::set<unsigned int>& indices, bool specifiedPixelsAreGood);
     // </group>
 
     // Recover masks.  These are the data mask (setData) the range
     // mask (setRangeMask may be length zero) and the total 
     // mask combining the two.
     // <group>
-    casacore::Vector<casacore::Bool> getDataMask() const {return itsDataMask;};
-    casacore::Vector<casacore::Bool> getRangeMask() const {return itsRangeMask;}
-    casacore::Vector<casacore::Bool> getTotalMask() const {return makeTotalMask();};
+    casacore::Vector<bool> getDataMask() const {return itsDataMask;};
+    casacore::Vector<bool> getRangeMask() const {return itsRangeMask;}
+    casacore::Vector<bool> getTotalMask() const {return makeTotalMask();};
     // </group>
 
     // Do the fit and return status.  Returns convergence status.
     // Error conditions in the solution process will generate
     // an casacore::AipsError exception and you should catch these yourself.
-    casacore::Bool fit ();
+    bool fit ();
 
     // Get Chi Squared of fit
-    casacore::Double getChiSquared () const {return itsFitter.chiSq();}
+    double getChiSquared () const {return itsFitter.chiSq();}
 
     // Get number of iterations for last fit
-    casacore::Double getNumberIterations () const {return itsFitter.nIterations();}
+    double getNumberIterations () const {return itsFitter.nIterations();}
 
     // Recover the list of elements.  You can get the elements
     // as initially estimated (fit=false), or after fitting 
     // (fit=true).  In the latter case, the SpectralElements
     // hold the parameters and errors of the fit.
-    const SpectralList& getList (casacore::Bool fit=true) const;
+    const SpectralList& getList (bool fit=true) const;
 
     // Recover vectors for the estimate, fit and residual.
     // If you don't specify which element, all elements are included
@@ -211,20 +211,20 @@ public:
     // condition exists (e.g. asking for fit before you do one). In this
     // case an error message can be recovered with function <src>errorMessage</src>.
     //<group>
-    casacore::Vector<T> getEstimate (casacore::Int which=-1) const;
-    casacore::Vector<T> getFit (casacore::Int which=-1) const;
-    casacore::Vector<T> getResidual (casacore::Int which=-1, casacore::Bool fit=true)  const;
+    casacore::Vector<T> getEstimate (int which=-1) const;
+    casacore::Vector<T> getFit (int which=-1) const;
+    casacore::Vector<T> getResidual (int which=-1, bool fit=true)  const;
     //</group>
 
     // Recover the error message
     casacore::String errorMessage () const {return itsError;};
 
 private:
-   casacore::Vector<casacore::Double> itsX;                    // Abcissa (really should not be type T)
+   casacore::Vector<double> itsX;                    // Abcissa (really should not be type T)
    casacore::Vector<T> itsY;                         // Ordinate 
-   casacore::Vector<casacore::Double> itsWeight;               // Weights 
-   casacore::Vector<casacore::Bool> itsDataMask;               // casacore::Data mask
-   casacore::Vector<casacore::Bool> itsRangeMask;              // Mask associated with ranges
+   casacore::Vector<double> itsWeight;               // Weights 
+   casacore::Vector<bool> itsDataMask;               // casacore::Data mask
+   casacore::Vector<bool> itsRangeMask;              // Mask associated with ranges
 //
    SpectralList itsList;                   // casacore::List of elements to fit for
 //
@@ -232,8 +232,8 @@ private:
    mutable casacore::String itsError;                // Error message
 
 // Functions
-   casacore::Vector<casacore::Bool> makeTotalMask() const;
-   SpectralList getSubsetList (const SpectralList& list, casacore::Int which)  const;
+   casacore::Vector<bool> makeTotalMask() const;
+   SpectralList getSubsetList (const SpectralList& list, int which)  const;
    void checkType() const;
    void copy(const ProfileFit1D<T>& other);
 };

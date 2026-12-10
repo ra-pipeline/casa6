@@ -248,8 +248,8 @@ public:
     ImageMoments (
         const casacore::ImageInterface<T>& image,
         casacore::LogIO &os,
-        casacore::Bool overWriteOutput=false,
-        casacore::Bool showProgress=true
+        bool overWriteOutput=false,
+        bool showProgress=true
     );
 
     ImageMoments(const ImageMoments<T> &other) = delete;
@@ -264,7 +264,7 @@ public:
     // call this function, the default state of the class is to set the
     // moment axis to the spectral axis if it can find one.  Otherwise
     // an error will result.
-    casacore::Bool setMomentAxis (casacore::Int momentAxis);
+    bool setMomentAxis (int momentAxis);
 
     // This function invokes smoothing of the input image.  Give <src>casacore::Int</src>
     // arrays for the axes (0 relative) to be smoothed and the smoothing kernel
@@ -277,16 +277,16 @@ public:
     // parameters.  If you don't call this function the default state of the
     // class is to do no smoothing.  The kernel types are specified with
     // the casacore::VectorKernel::KernelTypes enum
-    casacore::Bool setSmoothMethod(
-        const casacore::Vector<casacore::Int>& smoothAxes,
-        const casacore::Vector<casacore::Int>& kernelTypes,
-        const casacore::Vector<casacore::Quantum<casacore::Double> >& kernelWidths
+    bool setSmoothMethod(
+        const casacore::Vector<int>& smoothAxes,
+        const casacore::Vector<int>& kernelTypes,
+        const casacore::Vector<casacore::Quantum<double> >& kernelWidths
    );
 
-   casacore::Bool setSmoothMethod(
-       const casacore::Vector<casacore::Int>& smoothAxes,
-       const casacore::Vector<casacore::Int>& kernelTypes,
-       const casacore::Vector<casacore::Double>& kernelWidths
+   bool setSmoothMethod(
+       const casacore::Vector<int>& smoothAxes,
+       const casacore::Vector<int>& kernelTypes,
+       const casacore::Vector<double>& kernelWidths
    );
 
    // This is the function that does all the computational work.  It should be called
@@ -308,13 +308,13 @@ public:
    // variable, the default state of the class is to set the output name root to
    // the name of the input file.
    std::vector<std::shared_ptr<casacore::MaskedLattice<T> > >  createMoments(
-       casacore::Bool doTemp, const casacore::String& outFileName,
-       casacore::Bool removeAxes=true
+       bool doTemp, const casacore::String& outFileName,
+       bool removeAxes=true
    );
 
    // Set a new image.  A return value of <src>false</src> indicates the
    // image had an invalid type (this class only accepts casacore::Float or casacore::Double images).
-   casacore::Bool setNewImage (const casacore::ImageInterface<T>& image);
+   bool setNewImage (const casacore::ImageInterface<T>& image);
 
    // Get CoordinateSystem
    const casacore::CoordinateSystem& coordinates() {return _image->coordinates();};

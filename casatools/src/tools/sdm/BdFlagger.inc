@@ -605,31 +605,31 @@ namespace casac {
      * @parameter flag the column FLAG in the MS Main table
      * @parameter flagRow the column FLAG_ROW in the MS Main table
      */
-    static bool putCell( FLAG_SHAPE* flagShape_p, FLAG_V* flag_v_p, uInt iRow0,
-                         ArrayColumn<Bool> &flag, ScalarColumn<Bool> flagRow ) {
+    static bool putCell( FLAG_SHAPE* flagShape_p, FLAG_V* flag_v_p, unsigned int iRow0,
+                         ArrayColumn<bool> &flag, ScalarColumn<bool> flagRow ) {
 
         LOGENTER("putCell");
-        uInt numChan = flagShape_p->first;
-        uInt numCorr = flagShape_p->second;
+        unsigned int numChan = flagShape_p->first;
+        unsigned int numCorr = flagShape_p->second;
 
         bool cellFlagged = false;
         bool flagged = false;
 
-        Matrix<Bool> flagCell(IPosition(2, numCorr, numChan));
+        Matrix<bool> flagCell(IPosition(2, numCorr, numChan));
         if (debug) {
             cout << "irow0 = " << iRow0 << endl;
             cout << "expecting a cell of shape numCorr=" << numCorr << ", numChan=" << numChan << endl;
             cout << "actual shape is " << flag.shape(iRow0) << endl;
         }
-        flag.get((uInt)iRow0, flagCell);
+        flag.get((unsigned int)iRow0, flagCell);
         bool allSet = true;
         //unsigned int notNullBDF =  count_if(flag_v_p->begin(), flag_v_p->end(), isNotNull);
         //if (notNullBDF) cout << "row " << iRow0 << " - putCell in front of " << flag_v_p->size() << " elements of which " << notNullBDF << " are not null";
         int notNull = 0;
         int k = 0;
         if (ddebug) cout << "Put into MS :" ;
-        for (uInt i = 0;  i < numChan; i++) {
-            for (uInt j = 0; j < numCorr; j++) {
+        for (unsigned int i = 0;  i < numChan; i++) {
+            for (unsigned int j = 0; j < numCorr; j++) {
                 flagged = flag_v_p->at(k++) != (char) 0;
                 if (ddebug) cout << flagged << " " ;
                 if (flagged) notNull++;
@@ -639,10 +639,10 @@ namespace casac {
             }
         }
         if (ddebug) cout << endl;
-        flag.put((uInt)iRow0, flagCell);
+        flag.put((unsigned int)iRow0, flagCell);
         //if (notNull)  cout << "row " << iRow0 <<  " - putCell counted actually" << notNull << " non null flags so that cellFlagged = " << cellFlagged << endl;
 
-        flagRow.put((uInt)iRow0, flagRow.get((uInt)iRow0) || allSet);  // Let's OR the content of flagRow with what's found in the BDF flags.
+        flagRow.put((unsigned int)iRow0, flagRow.get((unsigned int)iRow0) || allSet);  // Let's OR the content of flagRow with what's found in the BDF flags.
 
         LOGEXIT("putCell");
         return cellFlagged;
@@ -651,13 +651,13 @@ namespace casac {
     /*
      * Used for correlator data.
      */
-    static pair<uInt, uInt> mergeAndPut( CorrelationModeMod::CorrelationMode correlationMode,
+    static pair<unsigned int, unsigned int> mergeAndPut( CorrelationModeMod::CorrelationMode correlationMode,
                                          CorrelationModeMod::CorrelationMode ocorrelationMode,
                                          MSFlagAccumulator<char>& autoAccumulator,
                                          MSFlagAccumulator<char>& crossAccumulator,
-                                         uInt iRow0,
-                                         ArrayColumn<Bool>& flag,
-                                         ScalarColumn<Bool> flagRow) {
+                                         unsigned int iRow0,
+                                         ArrayColumn<bool>& flag,
+                                         ScalarColumn<bool> flagRow) {
         LOGENTER("mergeAnPut");
 
         unsigned int	numIntegration = autoAccumulator.numIntegration();
@@ -733,8 +733,8 @@ namespace casac {
     /*
      * Used for Radiometer data.
      */
-    static pair<uInt, uInt> put( MSFlagAccumulator<char>& accumulator, uInt iRow0,
-                                 ArrayColumn<Bool>& flag, ScalarColumn<Bool> flagRow,
+    static pair<unsigned int, unsigned int> put( MSFlagAccumulator<char>& accumulator, unsigned int iRow0,
+                                 ArrayColumn<bool>& flag, ScalarColumn<bool> flagRow,
                                  bool skipFirstIntegration=false) {
         LOGENTER("put");
         pair< vector<FLAG_SHAPE * >*,
@@ -744,7 +744,7 @@ namespace casac {
         vector<vector<char> *>* values_p_v_p = cds.second;
         unsigned int numCells = shapes_p_v_p->size();
 
-        uInt numFlaggedRows = 0;
+        unsigned int numFlaggedRows = 0;
         for (unsigned int i = 0; i < numCells; i++) {
             FLAG_V * flag_v_p = values_p_v_p->at(i);
             int numChan = shapes_p_v_p->at(i)->first;
@@ -753,8 +753,8 @@ namespace casac {
             bool cellFlagged = false;
             bool flagged = false;
 
-            Matrix<Bool> flagCell(IPosition(2, numCorr, numChan));
-            flag.get((uInt)iRow0, flagCell);
+            Matrix<bool> flagCell(IPosition(2, numCorr, numChan));
+            flag.get((unsigned int)iRow0, flagCell);
 
             bool allSet = true;
 
@@ -769,9 +769,9 @@ namespace casac {
                 }
             if (cellFlagged) numFlaggedRows ++;
 
-            flag.put((uInt)iRow0, flagCell);
+            flag.put((unsigned int)iRow0, flagCell);
             //    flagRow.put((uInt)iRow0, flagRow.get((uInt)iRow0) || allSet);  // Let's OR the content of flagRow with what's found in the BDF flags.
-            flagRow.put((uInt)iRow0, allSet);  // Let's OR the content of flagRow with what's found in the BDF flags.
+            flagRow.put((unsigned int)iRow0, allSet);  // Let's OR the content of flagRow with what's found in the BDF flags.
             iRow0++;
         }
 
@@ -880,13 +880,13 @@ namespace casac {
     static void processCorrelatorFlags( unsigned int numIntegration, const string &bdfPath,
                                         const vector<string> &antennas,
                                         const vector<pair<string, string> > &dataDescriptions,
-                                        MSFlagEval &flagEval, uInt &iMSRow,
-                                        ArrayColumn<Bool> &flag, ScalarColumn<Bool> &flagRow,
+                                        MSFlagEval &flagEval, unsigned int &iMSRow,
+                                        ArrayColumn<bool> &flag, ScalarColumn<bool> &flagRow,
                                         CorrelationModeMod::CorrelationMode ocorrelationMode ) {
 
         std::regex  ALMACorrelatorFlagsAxesRegex("(BAL )?ANT (BAB )?(SPW )?(POL )?");
 
-        uInt numFlaggedRows = 0;
+        unsigned int numFlaggedRows = 0;
         SDMDataObjectStreamReader sdosr;
 
         sdosr.open(bdfPath);
@@ -954,7 +954,7 @@ namespace casac {
                 crossAccumulator.nextIntegration();
         }
 
-        pair<uInt, uInt> putReturn = mergeAndPut(correlationMode,
+        pair<unsigned int, unsigned int> putReturn = mergeAndPut(correlationMode,
                                                  ocorrelationMode,
                                                  autoAccumulator,
                                                  crossAccumulator,
@@ -973,14 +973,14 @@ namespace casac {
                                                const string &bdfPath, uint64_t bdfSliceSizeInMb,
                                                const vector<string> &antennas,
                                                const vector<pair<string, string> > &dataDescriptions,
-                                               MSFlagEval &flagEval, uInt &iMSRow,
-                                               ArrayColumn<Bool> &flag, ScalarColumn<Bool> &flagRow,
+                                               MSFlagEval &flagEval, unsigned int &iMSRow,
+                                               ArrayColumn<bool> &flag, ScalarColumn<bool> &flagRow,
                                                CorrelationModeMod::CorrelationMode ocorrelationMode ) {
 
         // Regular expressions for the correct sequences of axes in the flags in the case of ALMA data.
         std::regex  ALMACorrelatorFlagsAxesRegex("(BAL )?ANT (BAB )?(SPW )?(POL )?");
 
-        uInt numFlaggedRows = 0;
+        unsigned int numFlaggedRows = 0;
         SDMDataObjectStreamReader sdosr;
 
         sdosr.open(bdfPath);
@@ -1058,7 +1058,7 @@ namespace casac {
                     if ( correlationMode != CorrelationModeMod::AUTO_ONLY )
                         crossAccumulator.nextIntegration();
                 }
-                pair<uInt, uInt> putReturn = mergeAndPut(correlationMode,
+                pair<unsigned int, unsigned int> putReturn = mergeAndPut(correlationMode,
                                                          ocorrelationMode,
                                                          autoAccumulator,
                                                          crossAccumulator,
@@ -1102,7 +1102,7 @@ namespace casac {
                 if ( correlationMode != CorrelationModeMod::AUTO_ONLY )
                     crossAccumulator.nextIntegration();
             }
-            pair<uInt, uInt> putReturn = mergeAndPut(correlationMode,
+            pair<unsigned int, unsigned int> putReturn = mergeAndPut(correlationMode,
                                                      ocorrelationMode,
                                                      autoAccumulator,
                                                      crossAccumulator,
@@ -1290,8 +1290,8 @@ namespace casac {
 
         Table mainTable;
         // ArrayColumn<Complex>	data;
-        ArrayColumn<Bool>	flag;
-        ScalarColumn<Bool>	flagRow;
+        ArrayColumn<bool>	flag;
+        ScalarColumn<bool>	flagRow;
 
         try {
             mainTable = Table (ms, Table::Update);
@@ -1355,8 +1355,8 @@ namespace casac {
         infostream << v.size() << " of them in the selected exec blocks / scans." << endl;
         info(infostream.str());
 
-        uInt	iMSRow	    = 0;	// Row index in the MS Main table.
-        uInt	iMSRowBegin = 0;	// Index of the first row in the MS Main table of the slice corresponding to one row in the ASDM Main table.
+        unsigned int	iMSRow	    = 0;	// Row index in the MS Main table.
+        unsigned int	iMSRowBegin = 0;	// Index of the first row in the MS Main table of the slice corresponding to one row in the ASDM Main table.
 
         unsigned int numFlaggedRowsTotal = 0;
 
@@ -1413,7 +1413,7 @@ namespace casac {
             string bdfPath = dsName+"/ASDMBinary/"+dataUID;
             if (debug) cout << "BDF " << bdfPath << endl;
             ProcessorType pt = cfgR->getProcessorType();
-            uInt numFlaggedRows = 0;
+            unsigned int numFlaggedRows = 0;
             try {
                 infostream.str("");
                 infostream << "ASDM Main row #" << mainRowIndex[iASDMIndex]
@@ -1539,7 +1539,7 @@ namespace casac {
                                        << numIntegrations << " integrations done so far.";
                             info(infostream.str());
 
-                            pair<uInt, uInt> putReturn = put(accumulator, iMSRow, flag, flagRow,skipFirstIntegration);
+                            pair<unsigned int, unsigned int> putReturn = put(accumulator, iMSRow, flag, flagRow,skipFirstIntegration);
                             //	  accumulator.dump(cout, true);
                             iMSRow = putReturn.first;
                             numFlaggedRows = putReturn.second;

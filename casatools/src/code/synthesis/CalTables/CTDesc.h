@@ -89,7 +89,7 @@ class CTDesc
    virtual ~CTDesc() {};
 
    // Alternative ctor that enables OBS_ID opt-out
-   CTDesc(casacore::Bool addObsId);
+   CTDesc(bool addObsId);
 
    // Construct from some external info
    CTDesc (const casacore::String& partype,
@@ -118,7 +118,7 @@ class CTDesc
 
 
    // Support (discouraged) ctor that can opt out of OBSERVATION_ID
-   casacore::Bool addObsId_;
+   bool addObsId_;
 
    // casacore::Table descriptors
    casacore::TableDesc itsCalMainDesc;

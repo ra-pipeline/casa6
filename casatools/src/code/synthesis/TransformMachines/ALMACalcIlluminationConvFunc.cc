@@ -73,14 +73,14 @@ namespace casa{
 
   CoordinateSystem ALMACalcIlluminationConvFunc::makeUVCoords(CoordinateSystem& imageCoordSys,
 							     IPosition& shape,
-                                                              Double /*refFreq*/)
+                                                              double /*refFreq*/)
   {
     CoordinateSystem FTCoords = imageCoordSys;
 
-    Int dirIndex=FTCoords.findCoordinate(Coordinate::DIRECTION);
+    int dirIndex=FTCoords.findCoordinate(Coordinate::DIRECTION);
     DirectionCoordinate dc=imageCoordSys.directionCoordinate(dirIndex);
-    Vector<Bool> axes(2); axes=true;
-    Vector<Int> dirShape(2); dirShape(0)=shape(0);dirShape(1)=shape(1);
+    Vector<bool> axes(2); axes=true;
+    Vector<int> dirShape(2); dirShape(0)=shape(0);dirShape(1)=shape(1);
     Coordinate* FTdc=dc.makeFourierCoordinate(axes,dirShape);
 
     FTCoords.replaceCoordinate(*FTdc,dirIndex);
@@ -91,10 +91,10 @@ namespace casa{
   //----------------------------------------------------------------------
   // Write PB to the pbImage
   //
-  void ALMACalcIlluminationConvFunc::applyPB(ImageInterface<Float>& pbImage,
+  void ALMACalcIlluminationConvFunc::applyPB(ImageInterface<float>& pbImage,
 					     const VisBuffer& vb,
-					     Bool doSquint,
-					     Int cfKey)
+					     bool doSquint,
+					     int cfKey)
   {
     CoordinateSystem skyCS(pbImage.coordinates());
     IPosition skyShape(pbImage.shape());
@@ -104,15 +104,15 @@ namespace casa{
     MVFrequency freqQ(vb.msColumns().spectralWindow().refFrequencyQuant()(0));
     MEpoch obsTime(vb.msColumns().timeQuant()(0));
     String antType = ALMAAperture::antTypeStrFromType(ALMAAperture::antennaTypesFromCFKey(cfKey)[0]); // take the first antenna
-    Int bandID = BeamCalc::Instance()->getBandID(freqQ.getValue(), "ALMA", ""/*bandname*/, antType, obsTime, otherAntRayPath_p);
+    int bandID = BeamCalc::Instance()->getBandID(freqQ.getValue(), "ALMA", ""/*bandname*/, antType, obsTime, otherAntRayPath_p);
 
     regridAperture(skyCS, skyShape, uvGrid, vb, doSquint, bandID);
     fillPB(*(ap.aperture),pbImage);
   }
   void ALMACalcIlluminationConvFunc::applyPB(ImageInterface<Complex>& pbImage, 
 					     const VisBuffer& vb,
-					     Bool doSquint,
-					     Int cfKey)
+					     bool doSquint,
+					     int cfKey)
   {
     CoordinateSystem skyCS(pbImage.coordinates());
     IPosition skyShape(pbImage.shape());
@@ -129,18 +129,18 @@ namespace casa{
     antType2 = antType;
 
     cout << "cfkey, type1, type2 " << cfKey << " " << antType << " " << antType2 << endl;
-    Int bandID = BeamCalc::Instance()->getBandID(freqQ.getValue(), "ALMA", ""/*bandname*/, antType, obsTime, otherAntRayPath_p);
+    int bandID = BeamCalc::Instance()->getBandID(freqQ.getValue(), "ALMA", ""/*bandname*/, antType, obsTime, otherAntRayPath_p);
 
     regridAperture(skyCS, skyShape, uvGrid, vb, doSquint, bandID);
     pbImage.setCoordinateInfo(skyCS);
     fillPB(*(ap.aperture),pbImage);
   }
 
-  void ALMACalcIlluminationConvFunc::applyPB(ImageInterface<Float>& pbImage,
+  void ALMACalcIlluminationConvFunc::applyPB(ImageInterface<float>& pbImage,
 					     const String& telescope, const MEpoch& obsTime, 
 					     const String& antType0, const String& /*antType1*/,
-					     const MVFrequency& freqQ, Double pa,
-					     Bool doSquint)
+					     const MVFrequency& freqQ, double pa,
+					     bool doSquint)
   {
     CoordinateSystem skyCS(pbImage.coordinates());
     IPosition skyShape(pbImage.shape());
@@ -148,7 +148,7 @@ namespace casa{
     TempImage<Complex> uvGrid;
     if (maximumCacheSize() > 0) uvGrid.setMaximumCacheSize(maximumCacheSize());
 
-    Int bandID = BeamCalc::Instance()->getBandID(freqQ.getValue(), telescope, ""/*bandname*/, antType0, obsTime, otherAntRayPath_p);
+    int bandID = BeamCalc::Instance()->getBandID(freqQ.getValue(), telescope, ""/*bandname*/, antType0, obsTime, otherAntRayPath_p);
     // antType1 ignored for the moment
     regridAperture(skyCS, skyShape, uvGrid, telescope, freqQ, pa, doSquint, bandID);
     fillPB(*(ap.aperture),pbImage);
@@ -157,8 +157,8 @@ namespace casa{
   void ALMACalcIlluminationConvFunc::applyPB(ImageInterface<Complex>& pbImage, 
 					     const String& telescope, const MEpoch& obsTime, 
 					     const String& antType0, const String& /*antType1*/,
-					     const MVFrequency& freqQ, Double pa,
-					     Bool doSquint)
+					     const MVFrequency& freqQ, double pa,
+					     bool doSquint)
   {
     CoordinateSystem skyCS(pbImage.coordinates());
     IPosition skyShape(pbImage.shape());
@@ -166,7 +166,7 @@ namespace casa{
     TempImage<Complex> uvGrid;
     if (maximumCacheSize() > 0) uvGrid.setMaximumCacheSize(maximumCacheSize());
 
-    Int bandID = BeamCalc::Instance()->getBandID(freqQ.getValue(), telescope, ""/*bandname*/, antType0, obsTime, otherAntRayPath_p);
+    int bandID = BeamCalc::Instance()->getBandID(freqQ.getValue(), telescope, ""/*bandname*/, antType0, obsTime, otherAntRayPath_p);
     // antType1 ignored for the moment
     regridAperture(skyCS, skyShape, uvGrid, telescope, freqQ, pa, doSquint, bandID);
     pbImage.setCoordinateInfo(skyCS);
@@ -176,8 +176,8 @@ namespace casa{
   void ALMACalcIlluminationConvFunc::applyVP(ImageInterface<Complex>& pbImage, 
 					     const String& telescope, const MEpoch& obsTime, 
 					     const String& antType0, const String& /*antType1*/,
-					     const MVFrequency& freqQ, Double pa,
-					     Bool doSquint)
+					     const MVFrequency& freqQ, double pa,
+					     bool doSquint)
   {
     CoordinateSystem skyCS(pbImage.coordinates());
     IPosition skyShape(pbImage.shape());
@@ -185,7 +185,7 @@ namespace casa{
     TempImage<Complex> uvGrid;
     if (maximumCacheSize() > 0) uvGrid.setMaximumCacheSize(maximumCacheSize());
 
-    Int bandID = BeamCalc::Instance()->getBandID(freqQ.getValue(), telescope, ""/*bandname*/, antType0, obsTime, otherAntRayPath_p);
+    int bandID = BeamCalc::Instance()->getBandID(freqQ.getValue(), telescope, ""/*bandname*/, antType0, obsTime, otherAntRayPath_p);
     // antType1 ignored for the moment
     regridAperture(skyCS, skyShape, uvGrid, telescope, freqQ, pa, doSquint, bandID);
     pbImage.setCoordinateInfo(skyCS);
@@ -199,20 +199,20 @@ namespace casa{
 						   IPosition& skyShape,
 						   TempImage<Complex>& uvGrid,
 						   const VisBuffer& vb,
-						   Bool doSquint, Int bandID)
+						   bool doSquint, int bandID)
   {
     LogIO logIO(LogOrigin("ALMACalcIlluminationConvFunc","regrid"));
     CoordinateSystem skyCoords(skyCS);
 
     //UNUSED: Int index;
-    Float pa;
+    float pa;
 
     pa = getPA(vb);
 
     String telescopeName=vb.msColumns().observation().telescopeName().getColumn()[0];
 
-    Float freqHi;
-    Vector<Double> chanFreq = vb.frequency();
+    float freqHi;
+    Vector<double> chanFreq = vb.frequency();
 
     freqHi = max(chanFreq);
     //freqLo = min(chanFreq);
@@ -226,19 +226,19 @@ namespace casa{
 						   IPosition& skyShape,
 						   TempImage<Complex>& uvGrid,
 						   const VisBuffer &vb,
-						   const Vector<Float>& paList,
-						   Bool doSquint, Int bandID)
+						   const Vector<float>& paList,
+						   bool doSquint, int bandID)
   {
     CoordinateSystem skyCoords(skyCS);
 
-    Float pa, Freq;
+    float pa, Freq;
     if (bandID != -1) ap.band = bandID;
     AlwaysAssert(ap.band>=-1, AipsError);
-    Vector<Double> chanFreq = vb.frequency();
+    Vector<double> chanFreq = vb.frequency();
 
     const MSSpWindowColumns& spwCol = vb.msColumns().spectralWindow();
-    ArrayColumn<Double> chanfreq = spwCol.chanFreq();
-    ScalarColumn<Double> reffreq = spwCol.refFrequency();
+    ArrayColumn<double> chanfreq = spwCol.chanFreq();
+    ScalarColumn<double> reffreq = spwCol.refFrequency();
     //    Freq = sum(chanFreq)/chanFreq.nelements();
 
     Freq = max(chanfreq.getColumn());
@@ -246,10 +246,10 @@ namespace casa{
     CoordinateSystem uvCoords = makeUVCoords(skyCoords,imsize,Freq);
     uvGrid.setCoordinateInfo(uvCoords);
 	
-    Int index = uvCoords.findCoordinate(Coordinate::LINEAR);
+    int index = uvCoords.findCoordinate(Coordinate::LINEAR);
     LinearCoordinate lc=uvCoords.linearCoordinate(index);
-    Vector<Double> incr = lc.increment();
-    Double Lambda = C::c/Freq;
+    Vector<double> incr = lc.increment();
+    double Lambda = C::c/Freq;
     ap.freq = Freq/1E9;
 	
     ap.nx = skyShape(0); ap.ny = skyShape(1);
@@ -274,19 +274,19 @@ namespace casa{
     //
     // Accumulate apertures for a list of PA
     //
-    Vector<Int> poln(4);
+    Vector<int> poln(4);
     poln(0) = Stokes::XX;
     poln(1) = Stokes::XY;
     poln(2) = Stokes::YX;
     poln(3) = Stokes::YY;
 
-    for(uInt ipa=0;ipa<paList.nelements();ipa++)
+    for(unsigned int ipa=0;ipa<paList.nelements();ipa++)
       {
 	pa = paList[ipa];
 
 	ap.pa=pa;
 	ap.aperture->set(0.0);
-	for(uInt i=0; i<4; i++){
+	for(unsigned int i=0; i<4; i++){
 	  BeamCalc::Instance()->calculateApertureLinPol(&ap, poln(i));
 	}
 	//
@@ -318,7 +318,7 @@ namespace casa{
 		      PolnXIndex(0)=PolnYIndex(0)=tndx(0);
 		      PolnXIndex(1)=PolnYIndex(1)=tndx(1);
 		      Complex val, Xval, Yval;
-		      Float phase;
+		      float phase;
 		      val = ap.aperture->getAt(tndx);
 		      Xval = ap.aperture->getAt(PolnXIndex);
 		      Yval = ap.aperture->getAt(PolnYIndex);
@@ -360,20 +360,20 @@ namespace casa{
 						    TempImage<Complex>& /*uvGrid*/,
 						    const String& telescope,
 						    const MVFrequency& freqQ,
-						    Float pa,
-						    Bool doSquint, 
-						    Int bandID)
+						    float pa,
+						    bool doSquint, 
+						    int bandID)
   {
     LogIO logIO(LogOrigin("ALMACalcIlluminationConvFunc","regridAperture"));
     CoordinateSystem skyCoords(skyCS);
 
-    Int index;
+    int index;
     if (bandID != -1) ap.band = bandID;
     AlwaysAssert(ap.band>=-1, AipsError);
 
     String telescopeName=telescope;
 
-    Float Freq;
+    float Freq;
 
     if (lastPA == pa){
       logIO << "Your CPU is being used to do computations for the same PA as for the previous call.  Report this!" 
@@ -391,12 +391,12 @@ namespace casa{
     
     index = uvCoords.findCoordinate(Coordinate::LINEAR);
     LinearCoordinate lc=uvCoords.linearCoordinate(index);
-    Vector<Double> incr = lc.increment();
-    Double Lambda = C::c/Freq;
+    Vector<double> incr = lc.increment();
+    double Lambda = C::c/Freq;
       
     index = skyCS.findCoordinate(Coordinate::SPECTRAL);
     SpectralCoordinate SpC = skyCS.spectralCoordinate(index);
-    Vector<Double> refVal = SpC.referenceValue();
+    Vector<double> refVal = SpC.referenceValue();
     refVal(0) = freqQ.getValue();
     SpC.setReferenceValue(refVal);
     skyCS.replaceCoordinate(SpC,index);
@@ -415,13 +415,13 @@ namespace casa{
     ap.pa=pa;
     ap.aperture->set(0.0);
 
-    Vector<Int> poln(4);
+    Vector<int> poln(4);
     poln(0) = Stokes::XX;
     poln(1) = Stokes::XY;
     poln(2) = Stokes::YX;
     poln(3) = Stokes::YY;
 
-    for(uInt i=0; i<4; i++){
+    for(unsigned int i=0; i<4; i++){
       BeamCalc::Instance()->calculateApertureLinPol(&ap, poln(i));
     }
 
@@ -453,7 +453,7 @@ namespace casa{
 		PolnXIndex(0)=PolnYIndex(0)=tndx(0);
 		PolnXIndex(1)=PolnYIndex(1)=tndx(1);
 		Complex val, Xval, Yval;
-		Float phase;
+		float phase;
 		val = ap.aperture->getAt(tndx);
 		Yval = ap.aperture->getAt(PolnYIndex);
 		phase = arg(Xval);  Xval=Complex(cos(phase),sin(phase));
@@ -470,7 +470,7 @@ namespace casa{
     SpectralCoordinate spectralCoord(MFrequency::TOPO,Freq,1.0,0.0);
     
     index = uvCoords.findCoordinate(Coordinate::STOKES);
-    Int inStokes = uvCoords.stokesCoordinate(index).stokes()(0);
+    int inStokes = uvCoords.stokesCoordinate(index).stokes()(0);
 
     uvCoords.replaceCoordinate(polnCoord,index);
     index = uvCoords.findCoordinate(Coordinate::SPECTRAL);
@@ -491,13 +491,13 @@ namespace casa{
   
   void ALMACalcIlluminationConvFunc::fillPB(ImageInterface<Complex>& inImg,
 					   ImageInterface<Complex>& outImg,
-					   Bool Square)
+					   bool Square)
   {
     IPosition imsize(outImg.shape());
     IPosition ndx(outImg.shape());
     IPosition inShape(inImg.shape()),inNdx;
-    Vector<Int> inStokes,outStokes;
-    Int index,s,index1;
+    Vector<int> inStokes,outStokes;
+    int index,s,index1;
     index = inImg.coordinates().findCoordinate(Coordinate::STOKES);
     inStokes = inImg.coordinates().stokesCoordinate(index).stokes();
     index = outImg.coordinates().findCoordinate(Coordinate::STOKES);
@@ -511,7 +511,7 @@ namespace casa{
 
     ndx(3)=0;
     for(ndx(2)=0;ndx(2)<imsize(2);ndx(2)++){ // The poln axes
-      Bool found = false;
+      bool found = false;
       for(s=0;s<inShape(2);s++){
 	if (inStokes(s) == outStokes(ndx(2))){
 	  found = true;
@@ -542,13 +542,13 @@ namespace casa{
 
   void ALMACalcIlluminationConvFunc::fillVP(ImageInterface<Complex>& inImg,
 					    ImageInterface<Complex>& outImg,
-					    Bool Square)
+					    bool Square)
   {
     IPosition imsize(outImg.shape());
     IPosition ndx(outImg.shape());
     IPosition inShape(inImg.shape()),inNdx;
-    Vector<Int> inStokes,outStokes;
-    Int index,s,index1;
+    Vector<int> inStokes,outStokes;
+    int index,s,index1;
     index = inImg.coordinates().findCoordinate(Coordinate::STOKES);
     inStokes = inImg.coordinates().stokesCoordinate(index).stokes();
     index = outImg.coordinates().findCoordinate(Coordinate::STOKES);
@@ -579,15 +579,15 @@ namespace casa{
   }
   
   void ALMACalcIlluminationConvFunc::fillPB(ImageInterface<Complex>& inImg,
-					   ImageInterface<Float>& outImg,
-					   Bool Square)
+					   ImageInterface<float>& outImg,
+					   bool Square)
   {
     IPosition imsize(outImg.shape());
     IPosition ndx(outImg.shape());
     IPosition inShape(inImg.shape()),inNdx;
     
-    Vector<Int> inStokes,outStokes;
-    Int index,s;
+    Vector<int> inStokes,outStokes;
+    int index,s;
     index = inImg.coordinates().findCoordinate(Coordinate::STOKES);
     inStokes = inImg.coordinates().stokesCoordinate(index).stokes();
     index = outImg.coordinates().findCoordinate(Coordinate::STOKES);
@@ -668,7 +668,7 @@ namespace casa{
     //
     IPosition t(4,0,0,0,0),n0(4,0,0,0,0),n1(4,0,0,0,0);
 
-    Float peak;
+    float peak;
     peak=0;
     for(t(2)=0;t(2)<shape(2);t(2)++)
       for(t(1)=0;t(1)<shape(1);t(1)++)

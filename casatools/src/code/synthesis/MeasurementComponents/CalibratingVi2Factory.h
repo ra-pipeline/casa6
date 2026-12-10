@@ -161,7 +161,7 @@ protected:
 
 private:
 
-  casacore::Bool valid_p;
+  bool valid_p;
   casacore::MeasurementSet* ms_p;
   CalibratingParameters calpar_p;
   IteratingParameters iterpar_p;

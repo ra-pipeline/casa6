@@ -141,7 +141,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // #######  Gridding / De-gridding functions ###########
   // #############################################
   // #############################################
-  void SIMapperImageMosaic::initializeGrid(vi::VisBuffer2& vb, Bool dopsf, Bool firstaccess)
+  void SIMapperImageMosaic::initializeGrid(vi::VisBuffer2& vb, bool dopsf, bool firstaccess)
   {
     
     LogIO os( LogOrigin("SIMapperImageMosaic","initializeGrid",WHERE) );
@@ -164,7 +164,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
   
 
-  void SIMapperImageMosaic::initializeGrid(VisBuffer& vb, Bool dopsf, Bool firstaccess)
+  void SIMapperImageMosaic::initializeGrid(VisBuffer& vb, bool dopsf, bool firstaccess)
   {
     
     LogIO os( LogOrigin("SIMapperImageMosaic","initializeGrid",WHERE) );
@@ -176,7 +176,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     ift_p->initializeToSkyNew( dopsf, vb, itsImages);
     
-    Bool dirDep= ift_p->isSkyJonesSet(); //  (!ejgrid_p.null());
+    bool dirDep= ift_p->isSkyJonesSet(); //  (!ejgrid_p.null());
     dirDep= dirDep || ((ift_p->name()) == "MosaicFT");
     ovb_p.assign(vb, false);
     ovb_p.updateCoordInfo(&vb, dirDep);
@@ -186,7 +186,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
   
 
-  void SIMapperImageMosaic::grid(vi::VisBuffer2& vb, Bool dopsf, refim::FTMachine::Type col)
+  void SIMapperImageMosaic::grid(vi::VisBuffer2& vb, bool dopsf, refim::FTMachine::Type col)
    {
      LogIO os( LogOrigin("SIMapperImageMosaic","grid",WHERE) );
      if(!useViVb2_p)
@@ -195,22 +195,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      if((ift2_p == nullptr))
        return;
      
-      Int nRow=vb.nRows();
-      Bool internalChanges=false;  // Does this VB change inside itself?
-      Bool firstOneChanges=false;  // Has this VB changed from the previous one?
+      int nRow=vb.nRows();
+      bool internalChanges=false;  // Does this VB change inside itself?
+      bool firstOneChanges=false;  // Has this VB changed from the previous one?
       if((ift2_p->name() != "MosaicFT")    && (ift2_p->name() != "PBWProjectFT") &&
 	 (ift2_p->name() != "AWProjectFT") && (ift2_p->name() != "AWProjectWBFT")) {
 	ift2_p->changedSkyJonesLogic(vb, firstOneChanges, internalChanges);
       }
       //First ft machine change should be indicative
       //anyways right now we are allowing only 1 ftmachine for GridBoth
-      Bool IFTChanged=ift2_p->changed(vb);
+      bool IFTChanged=ift2_p->changed(vb);
 
       // cout << "gridCoreMos : internalChanges : " << internalChanges << "  firstchange : " << firstOneChanges << endl;
       
       if(internalChanges) {
 	// Yes there are changes: go row by row.
-	for (Int row=0; row<nRow; row++) 
+	for (int row=0; row<nRow; row++) 
 	  {
 	    ////	  if(IFTChanged||ejgrid_p->changed(vb,row)) 
 	    if(IFTChanged|| ift2_p->isSkyJonesChanged(vb,row)) 
@@ -242,7 +242,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   /////////////////OLD vi/vb version
-  void SIMapperImageMosaic::grid(VisBuffer& vb, Bool dopsf, FTMachine::Type col)
+  void SIMapperImageMosaic::grid(VisBuffer& vb, bool dopsf, FTMachine::Type col)
    {
      LogIO os( LogOrigin("SIMapperImageMosaic","grid",WHERE) );
      if(useViVb2_p)
@@ -251,22 +251,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      if((ift_p == nullptr))
        return;
      
-      Int nRow=vb.nRow();
-      Bool internalChanges=false;  // Does this VB change inside itself?
-      Bool firstOneChanges=false;  // Has this VB changed from the previous one?
+      int nRow=vb.nRow();
+      bool internalChanges=false;  // Does this VB change inside itself?
+      bool firstOneChanges=false;  // Has this VB changed from the previous one?
       if((ift_p->name() != "MosaicFT")    && (ift_p->name() != "PBWProjectFT") &&
 	 (ift_p->name() != "AWProjectFT") && (ift_p->name() != "AWProjectWBFT")) {
 	ift_p->changedSkyJonesLogic(vb, firstOneChanges, internalChanges);
       }
       //First ft machine change should be indicative
       //anyways right now we are allowing only 1 ftmachine for GridBoth
-      Bool IFTChanged=ift_p->changed(vb);
+      bool IFTChanged=ift_p->changed(vb);
 
       // cout << "gridCoreMos : internalChanges : " << internalChanges << "  firstchange : " << firstOneChanges << endl;
       
       if(internalChanges) {
 	// Yes there are changes: go row by row.
-	for (Int row=0; row<nRow; row++) 
+	for (int row=0; row<nRow; row++) 
 	  {
 	    ////	  if(IFTChanged||ejgrid_p->changed(vb,row)) 
 	    if(IFTChanged|| ift_p->isSkyJonesChanged(vb,row)) 
@@ -296,7 +296,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      
    }
 
-  void SIMapperImageMosaic::finalizeGrid(vi::VisBuffer2& vb, Bool dopsf)
+  void SIMapperImageMosaic::finalizeGrid(vi::VisBuffer2& vb, bool dopsf)
     {
       LogIO os( LogOrigin("SIMapperImageMosaic","finalizeGrid",WHERE) );
      if(!useViVb2_p)
@@ -309,7 +309,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
   //////////////OLD VI/VB version
-  void SIMapperImageMosaic::finalizeGrid(VisBuffer& vb, Bool dopsf)
+  void SIMapperImageMosaic::finalizeGrid(VisBuffer& vb, bool dopsf)
     {
       LogIO os( LogOrigin("SIMapperImageMosaic","finalizeGrid",WHERE) );
      if(useViVb2_p)
@@ -321,7 +321,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       ift_p->finalizeToSkyNew( dopsf, vb, itsImages );
     }
 
-  void SIMapperImageMosaic::initializeDegrid(vi::VisBuffer2& vb, const Int /*row*/)
+  void SIMapperImageMosaic::initializeDegrid(vi::VisBuffer2& vb, const int /*row*/)
   {
     LogIO os( LogOrigin("SIMapperImageMosaic", "initializeDegrid",WHERE) );
      if(!useViVb2_p)
@@ -360,7 +360,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   //////////////////OLD vi/vb version
-  void SIMapperImageMosaic::initializeDegrid(VisBuffer& vb, const Int /*row*/)
+  void SIMapperImageMosaic::initializeDegrid(VisBuffer& vb, const int /*row*/)
   {
     LogIO os( LogOrigin("SIMapperImageMosaic", "initializeDegrid",WHERE) );
      if(useViVb2_p)
@@ -410,23 +410,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Cube<Complex> origCube;
       origCube.assign(vb.visCubeModel()); 
 
-      Int nRow=vb.nRows();
-      Bool internalChanges=false;  // Does this VB change inside itself?
-      Bool firstOneChanges=false;  // Has this VB changed from the previous one?
+      int nRow=vb.nRows();
+      bool internalChanges=false;  // Does this VB change inside itself?
+      bool firstOneChanges=false;  // Has this VB changed from the previous one?
       
       if((ft2_p != nullptr && (ft2_p->name() != "MosaicFT")    && (ft2_p->name() != "PBWProjectFT") &&
 	  (ft2_p->name() != "AWProjectFT") && (ft2_p->name() != "AWProjectWBFT")) || (cft2_p != nullptr)) {
 	ft2_p->changedSkyJonesLogic(vb, firstOneChanges, internalChanges);
       }
       //anyways right now we are allowing only 1 ftmachine for GridBoth
-      Bool FTChanged=ft2_p->changed(vb);
+      bool FTChanged=ft2_p->changed(vb);
       
       if(internalChanges)
 	{
 	  // Yes there are changes within this buffer: go row by row.
 	  // This will automatically catch a change in the FTMachine so
 	  // we don't have to check for that.
-	  for (Int row=0; row<nRow; row++)
+	  for (int row=0; row<nRow; row++)
 	    {
 	      ////	      if(FTChanged||ejdegrid_p->changed(vb,row))
 	      if(FTChanged||  ft2_p->isSkyJonesChanged(vb,row) )
@@ -472,23 +472,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Cube<Complex> origCube;
       origCube.assign(vb.modelVisCube()); 
 
-      Int nRow=vb.nRow();
-      Bool internalChanges=false;  // Does this VB change inside itself?
-      Bool firstOneChanges=false;  // Has this VB changed from the previous one?
+      int nRow=vb.nRow();
+      bool internalChanges=false;  // Does this VB change inside itself?
+      bool firstOneChanges=false;  // Has this VB changed from the previous one?
       
       if((ft_p != nullptr && (ft_p->name() != "MosaicFT")    && (ft_p->name() != "PBWProjectFT") &&
 	  (ft_p->name() != "AWProjectFT") && (ft_p->name() != "AWProjectWBFT")) || (cft_p != nullptr)) {
 	ft_p->changedSkyJonesLogic(vb, firstOneChanges, internalChanges);
       }
       //anyways right now we are allowing only 1 ftmachine for GridBoth
-      Bool FTChanged=ft_p->changed(vb);
+      bool FTChanged=ft_p->changed(vb);
       
       if(internalChanges)
 	{
 	  // Yes there are changes within this buffer: go row by row.
 	  // This will automatically catch a change in the FTMachine so
 	  // we don't have to check for that.
-	  for (Int row=0; row<nRow; row++)
+	  for (int row=0; row<nRow; row++)
 	    {
 	      ////	      if(FTChanged||ejdegrid_p->changed(vb,row))
 	      if(FTChanged||  ft_p->isSkyJonesChanged(vb,row) )

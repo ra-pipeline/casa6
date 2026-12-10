@@ -151,17 +151,17 @@ namespace casac {
         
         // SPECTRAL_WINDOW non-standard columns
         casacore::ScalarColumn<casacore::String> *itsWinFuncCol;
-        casacore::ScalarColumn<casacore::Int> *itsNumBinCol;
+        casacore::ScalarColumn<int> *itsNumBinCol;
         casacore::ScalarColumn<casacore::String> *itsCorrBitCol;
-        casacore::ArrayColumn<casacore::Int> *itsOrigFreqSlicesCol;
-        casacore::ArrayColumn<casacore::Int> *itsNumBinFactorsCol;
-        casacore::ScalarColumn<casacore::Bool> *itsQuantizationCol;
-        casacore::ScalarColumn<casacore::Int> *itsQuantizationBitsCol;
-        casacore::ArrayColumn<casacore::Bool> *itsRequantizationCol;
-        casacore::ArrayColumn<casacore::Int> *itsRequantizationBitsCol;
+        casacore::ArrayColumn<int> *itsOrigFreqSlicesCol;
+        casacore::ArrayColumn<int> *itsNumBinFactorsCol;
+        casacore::ScalarColumn<bool> *itsQuantizationCol;
+        casacore::ScalarColumn<int> *itsQuantizationBitsCol;
+        casacore::ArrayColumn<bool> *itsRequantizationCol;
+        casacore::ArrayColumn<int> *itsRequantizationBitsCol;
         
         // FEED non-standard columns
-        casacore::ScalarColumn<casacore::Int> *itsRcvrGenCol;
+        casacore::ScalarColumn<int> *itsRcvrGenCol;
         casacore::ArrayColumn<casacore::String> *itsFreqBandCol;
         
         casacore::String itsMSPath;

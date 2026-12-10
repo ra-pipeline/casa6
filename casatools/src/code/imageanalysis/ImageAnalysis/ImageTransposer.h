@@ -33,7 +33,7 @@
 #include <memory>
 
 namespace casa {
-class ImageTransposer : public ImageTask<casacore::Float> {
+class ImageTransposer : public ImageTask<float> {
     // <summary>
       // Top level interface for transposing image axes
       // </summary>
@@ -63,7 +63,7 @@ public:
 	// not allow inverting.
 	ImageTransposer(
 			const SPCIIF image,
-		casacore::uInt order, const casacore::String& outputImage
+		unsigned int order, const casacore::String& outputImage
 	);
 
 	// This constructor allows both transposing and inverting of axes
@@ -97,13 +97,13 @@ protected:
 	}
 
 private:
-	casacore::Vector<casacore::Int> _order;
+	casacore::Vector<int> _order;
 	casacore::IPosition _reverse;
 	static const casacore::String _class;
 
-	casacore::Vector<casacore::Int> _getOrder(casacore::uInt order) const;
+	casacore::Vector<int> _getOrder(unsigned int order) const;
 
-	casacore::Vector<casacore::Int> _getOrder(const casacore::String& order);
+	casacore::Vector<int> _getOrder(const casacore::String& order);
 };
 }
 

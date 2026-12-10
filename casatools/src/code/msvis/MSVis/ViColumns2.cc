@@ -58,7 +58,7 @@ ViColumns2::attachColumns (const Table & t, bool attachSpecialColumns)
     flagCategory_p.attach (t, MS::columnName (MS::FLAG_CATEGORY));
     flagRow_p.attach (t, MS::columnName (MS::FLAG_ROW));
 
-    floatVis_p = ArrayColumn<Float>();
+    floatVis_p = ArrayColumn<float>();
     if (cds.isDefined (MS::columnName (MS::FLOAT_DATA))) {
         floatVis_p.attach (t, MS::columnName (MS::FLOAT_DATA));
         floatDataFound_p = true;
@@ -88,12 +88,12 @@ ViColumns2::attachColumns (const Table & t, bool attachSpecialColumns)
 
     weight_p.attach (t, MS::columnName (MS::WEIGHT));
 
-    weightSpectrum_p = ArrayColumn<Float>();
+    weightSpectrum_p = ArrayColumn<float>();
     if (cds.isDefined (MS::columnName (MS::WEIGHT_SPECTRUM))) {
         weightSpectrum_p.attach (t, MS::columnName (MS::WEIGHT_SPECTRUM));
     }
 
-    sigmaSpectrum_p = ArrayColumn<Float>();
+    sigmaSpectrum_p = ArrayColumn<float>();
     if (cds.isDefined (MS::columnName (MS::SIGMA_SPECTRUM))) {
     	sigmaSpectrum_p.attach (t, MS::columnName (MS::SIGMA_SPECTRUM));
     }
@@ -108,7 +108,7 @@ ViColumns2::attachColumns (const Table & t, bool attachSpecialColumns)
     }
 }
 
-Bool
+bool
 ViColumns2::isFloatDataPresent () const
 {
     return floatDataFound_p;

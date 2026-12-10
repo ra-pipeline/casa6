@@ -59,20 +59,20 @@ TransformingVi2::next ()
      getVii()->next ();
 }
 
-Bool
+bool
 TransformingVi2::allBeamOffsetsZero ()  const
 {
     return getVii()->allBeamOffsetsZero ();
 }
 
 void
-TransformingVi2::antenna1 (Vector<Int> & ant1)  const
+TransformingVi2::antenna1 (Vector<int> & ant1)  const
 {
      getVii()->antenna1 (ant1);
 }
 
 void
-TransformingVi2::antenna2 (Vector<Int> & ant2)  const
+TransformingVi2::antenna2 (Vector<int> & ant2)  const
 {
      getVii()->antenna2 (ant2);
 }
@@ -84,19 +84,19 @@ TransformingVi2::antennaMounts ()  const
 }
 
 void
-TransformingVi2::arrayIds (Vector<Int>& ids)  const
+TransformingVi2::arrayIds (Vector<int>& ids)  const
 {
     return getVii()->arrayIds (ids);
 }
 
 const Vector<MDirection> &
-TransformingVi2::azel (Double time)  const
+TransformingVi2::azel (double time)  const
 {
     return getVii()->azel (time);
 }
 
 MDirection
-TransformingVi2::azel0 (Double time)  const
+TransformingVi2::azel0 (double time)  const
 {
     return getVii()->azel0 (time);
 }
@@ -121,13 +121,13 @@ TransformingVi2::configureNewSubchunk (){
 }
 
 void
-TransformingVi2::configureNewSubchunk (Int msId, const String & msName, Bool isNewMs,
-                                       Bool isNewArrayId, Bool isNewFieldId,
-                                       Bool isNewSpectralWindow, const Subchunk & subchunk,
+TransformingVi2::configureNewSubchunk (int msId, const String & msName, bool isNewMs,
+                                       bool isNewArrayId, bool isNewFieldId,
+                                       bool isNewSpectralWindow, const Subchunk & subchunk,
                                        const casacore::Vector<casacore::rownr_t>& nRowsPerShape,
-                                       const casacore::Vector<casacore::Int>& nChannelsPerShape,
-                                       const casacore::Vector<casacore::Int>& nCorrelationsPerShape,
-                                       const Vector<Int> & correlations,
+                                       const casacore::Vector<int>& nChannelsPerShape,
+                                       const casacore::Vector<int>& nCorrelationsPerShape,
+                                       const Vector<int> & correlations,
                                        const Vector<Stokes::StokesTypes> & correlationsDefined,
                                        const Vector<Stokes::StokesTypes> & correlationsSelected,
                                        std::shared_ptr<WeightScaling> weightScaling)
@@ -151,12 +151,12 @@ TransformingVi2::configureNewSubchunk (Int msId, const String & msName, Bool isN
 
 
 void
-TransformingVi2::corrType (Vector<Int> & corrTypes)  const
+TransformingVi2::corrType (Vector<int> & corrTypes)  const
 {
      getVii()->corrType (corrTypes);
 }
 
-Int
+int
 TransformingVi2::dataDescriptionId ()  const
 {
     return getVii()->dataDescriptionId ();
@@ -168,38 +168,38 @@ TransformingVi2::dataDescriptionIds(Vector<int>& ddIds) const
     getVii()->dataDescriptionIds (ddIds);
 }
 
-Bool
+bool
 TransformingVi2::existsColumn (VisBufferComponent2 id)  const
 {
     return getVii()->existsColumn (id);
 }
 
 void
-TransformingVi2::exposure (Vector<Double> & expo)  const
+TransformingVi2::exposure (Vector<double> & expo)  const
 {
      getVii()->exposure (expo);
 }
 
 void
-TransformingVi2::feed1 (Vector<Int> & fd1)  const
+TransformingVi2::feed1 (Vector<int> & fd1)  const
 {
      getVii()->feed1 (fd1);
 }
 
 void
-TransformingVi2::feed2 (Vector<Int> & fd2)  const
+TransformingVi2::feed2 (Vector<int> & fd2)  const
 {
      getVii()->feed2 (fd2);
 }
 
-const Vector<Float> &
-TransformingVi2::feed_pa (Double time)  const
+const Vector<float> &
+TransformingVi2::feed_pa (double time)  const
 {
     return getVii()->feed_pa (time);
 }
 
 void
-TransformingVi2::fieldIds (Vector<Int>& ids)  const
+TransformingVi2::fieldIds (Vector<int>& ids)  const
 {
     return getVii()->fieldIds (ids);
 }
@@ -211,68 +211,68 @@ TransformingVi2::fieldName ()  const
 }
 
 void
-TransformingVi2::flag (Cube<Bool> & flags)  const
+TransformingVi2::flag (Cube<bool> & flags)  const
 {
      getVii()->flag (flags);
 }
 
 void
-TransformingVi2::flag (Vector<Cube<Bool>> & flags)  const
+TransformingVi2::flag (Vector<Cube<bool>> & flags)  const
 {
      getVii()->flag (flags);
 }
 
 void
-TransformingVi2::flag (Matrix<Bool> & flags)  const
+TransformingVi2::flag (Matrix<bool> & flags)  const
 {
      getVii()->flag (flags);
 }
 
 void
-TransformingVi2::flagCategory (Array<Bool> & flagCategories)  const
+TransformingVi2::flagCategory (Array<bool> & flagCategories)  const
 {
      getVii()->flagCategory (flagCategories);
 }
 
-Bool
+bool
 TransformingVi2::flagCategoryExists ()  const
 {
     return getVii()->flagCategoryExists ();
 }
 
 void
-TransformingVi2::flagRow (Vector<Bool> & rowflags)  const
+TransformingVi2::flagRow (Vector<bool> & rowflags)  const
 {
      getVii()->flagRow (rowflags);
 }
 
 void
-TransformingVi2::floatData (Cube<Float> & fcube)  const
+TransformingVi2::floatData (Cube<float> & fcube)  const
 {
      getVii()->floatData (fcube);
 }
 
 void
-TransformingVi2::floatData (Vector<Cube<Float>> & fcube)  const
+TransformingVi2::floatData (Vector<Cube<float>> & fcube)  const
 {
      getVii()->floatData (fcube);
 }
 
-const Cube<RigidVector<Double, 2> > &
+const Cube<RigidVector<double, 2> > &
 TransformingVi2::getBeamOffsets ()  const
 {
     return getVii()->getBeamOffsets ();
 }
 
-Vector<Int>
-TransformingVi2::getChannels (Double time, Int frameOfReference,
-                              Int spectralWindowId, Int msId)  const
+Vector<int>
+TransformingVi2::getChannels (double time, int frameOfReference,
+                              int spectralWindowId, int msId)  const
 {
     return getVii()->getChannels (time, frameOfReference,
                                   spectralWindowId, msId);
 }
 
-Vector<Int>
+Vector<int>
 TransformingVi2::getCorrelations () const
 {
     return getVii()->getCorrelations();
@@ -296,17 +296,17 @@ TransformingVi2::getEpoch ()  const
     return getVii()->getEpoch ();
 }
 
-Vector<Double>
-TransformingVi2::getFrequencies (Double time, Int frameOfReference,
-                                 Int spectralWindowId, Int msId)  const
+Vector<double>
+TransformingVi2::getFrequencies (double time, int frameOfReference,
+                                 int spectralWindowId, int msId)  const
 {
     return getVii()->getFrequencies (time, frameOfReference,
                                      spectralWindowId, msId);
 }
 
-Vector<Double>
-TransformingVi2::getChanWidths (Double time, Int frameOfReference,
-                                   Int spectralWindowId, Int msId)  const
+Vector<double>
+TransformingVi2::getChanWidths (double time, int frameOfReference,
+                                   int spectralWindowId, int msId)  const
 {
     return getVii()->getChanWidths (time, frameOfReference,
                                        spectralWindowId, msId);
@@ -318,13 +318,13 @@ TransformingVi2::getImagingWeightGenerator ()  const
     return getVii()->getImagingWeightGenerator ();
 }
 
-Double
+double
 TransformingVi2::getInterval ()  const
 {
     return getVii()->getInterval ();
 }
 
-Int
+int
 TransformingVi2::getNMs () const
 {
     return getVii()->getNMs ();
@@ -348,13 +348,13 @@ TransformingVi2::getPointingAngle (int antenna, double time) const
     return getVii()->getPointingAngle (antenna, time);
 }
 
-Vector<Float>
+Vector<float>
 TransformingVi2::getReceptor0Angle ()
 {
     return getVii()->getReceptor0Angle ();
 }
 
-Int
+int
 TransformingVi2::getReportingFrameOfReference ()  const
 {
     return getVii()->getReportingFrameOfReference ();
@@ -373,7 +373,7 @@ TransformingVi2::getSortColumns ()  const
 }
 
 const SpectralWindowChannels &
-TransformingVi2::getSpectralWindowChannels (Int msId, Int spectralWindowId)  const
+TransformingVi2::getSpectralWindowChannels (int msId, int spectralWindowId)  const
 {
     return getVii()->getSpectralWindowChannels (msId, spectralWindowId);
 }
@@ -392,37 +392,37 @@ TransformingVi2::getVii () const
     return inputVii_p;
 }
 
-Double
-TransformingVi2::hourang (Double time)  const
+double
+TransformingVi2::hourang (double time)  const
 {
     return getVii()->hourang (time);
 }
 
-Bool
+bool
 TransformingVi2::isNewArrayId ()  const
 {
     return getVii()->isNewArrayId ();
 }
 
-Bool
+bool
 TransformingVi2::isNewFieldId ()  const
 {
     return getVii()->isNewFieldId ();
 }
 
-Bool
+bool
 TransformingVi2::isNewMs ()  const
 {
     return getVii()->isNewMs ();
 }
 
-Bool
+bool
 TransformingVi2::isNewSpectralWindow ()  const
 {
     return getVii()->isNewSpectralWindow ();
 }
 
-Bool
+bool
 TransformingVi2::isWritable ()  const
 {
     return getVii()->isWritable ();
@@ -434,13 +434,13 @@ TransformingVi2::jonesC (Vector<SquareMatrix<Complex, 2> > & cjones)  const
      getVii()->jonesC (cjones);
 }
 
-Bool
+bool
 TransformingVi2::more ()  const
 {
     return getVii()->more ();
 }
 
-Bool
+bool
 TransformingVi2::moreChunks ()  const
 {
     return getVii()->moreChunks ();
@@ -458,7 +458,7 @@ TransformingVi2::ms ()  const
     return getVii()->ms ();
 }
 
-Int
+int
 TransformingVi2::msId ()  const
 {
     return getVii()->msId ();
@@ -469,19 +469,19 @@ String TransformingVi2::msName () const
     return getVii()->msName ();
 }
 
-Int
+int
 TransformingVi2::nAntennas ()  const
 {
     return getVii()->nAntennas ();
 }
 
-Int
+int
 TransformingVi2::nDataDescriptionIds ()  const
 {
     return getVii()->nDataDescriptionIds ();
 }
 
-Int
+int
 TransformingVi2::nPolarizationIds ()  const
 {
     return getVii()->nPolarizationIds ();
@@ -505,13 +505,13 @@ TransformingVi2::nRowsPerShape () const
     return getVii()->nRowsPerShape ();
 }
 
-const casacore::Vector<casacore::Int>&
+const casacore::Vector<int>&
 TransformingVi2::nChannelsPerShape () const
 {
     return getVii()->nChannelsPerShape ();
 }
 
-const casacore::Vector<casacore::Int>&
+const casacore::Vector<int>&
 TransformingVi2::nCorrelationsPerShape () const
 {
     return getVii()->nCorrelationsPerShape ();
@@ -529,13 +529,13 @@ TransformingVi2::nRowsViWillSweep ()  const
     return getVii()->nRowsViWillSweep ();
 }
 
-Int
+int
 TransformingVi2::nSpectralWindows ()  const
 {
     return getVii()->nSpectralWindows ();
 }
 
-Int TransformingVi2::nTimes() const {
+int TransformingVi2::nTimes() const {
     return getVii()->nTimes();
 }
 
@@ -546,7 +546,7 @@ TransformingVi2::nextChunk ()
 }
 
 void
-TransformingVi2::observationId (Vector<Int> & obsids)  const
+TransformingVi2::observationId (Vector<int> & obsids)  const
 {
      getVii()->observationId (obsids);
 }
@@ -558,19 +558,19 @@ TransformingVi2::origin ()
 }
 
 void
-TransformingVi2::originChunks (Bool forceRewind)
+TransformingVi2::originChunks (bool forceRewind)
 {
      getVii()->originChunks (forceRewind);
 }
 
-const Vector<Float> &
-TransformingVi2::parang (Double time)  const
+const Vector<float> &
+TransformingVi2::parang (double time)  const
 {
     return getVii()->parang (time);
 }
 
-const Float &
-TransformingVi2::parang0 (Double time)  const
+const float &
+TransformingVi2::parang0 (double time)  const
 {
     return getVii()->parang0 (time);
 }
@@ -581,32 +581,32 @@ TransformingVi2::phaseCenter ()  const
     return getVii()->phaseCenter ();
 }
 
-Int
+int
 TransformingVi2::polFrame ()  const
 {
     return getVii()->polFrame ();
 }
 
-Int
+int
 TransformingVi2::polarizationId ()  const
 {
     return getVii()->polarizationId ();
 }
 
 void
-TransformingVi2::processorId (Vector<Int> & procids)  const
+TransformingVi2::processorId (Vector<int> & procids)  const
 {
      getVii()->processorId (procids);
 }
 
-const Cube<Double> &
+const Cube<double> &
 TransformingVi2::receptorAngles ()  const
 {
     return getVii()->receptorAngles ();
 }
 
 void
-TransformingVi2::scan (Vector<Int> & scans)  const
+TransformingVi2::scan (Vector<int> & scans)  const
 {
      getVii()->scan (scans);
 }
@@ -618,13 +618,13 @@ TransformingVi2::setFrequencySelections (const FrequencySelections & selection)
 }
 
 void
-TransformingVi2::setInterval (Double timeInterval)
+TransformingVi2::setInterval (double timeInterval)
 {
      getVii()->setInterval (timeInterval);
 }
 
 void
-TransformingVi2::setReportingFrameOfReference (Int frame)
+TransformingVi2::setReportingFrameOfReference (int frame)
 {
      getVii()->setReportingFrameOfReference (frame);
 }
@@ -650,13 +650,13 @@ TransformingVi2::setVisBuffer (VisBuffer2 * vb)
 }
 
 void
-TransformingVi2::sigma (Matrix<Float> & sig)  const
+TransformingVi2::sigma (Matrix<float> & sig)  const
 {
      getVii()->sigma (sig);
 }
 
 void
-TransformingVi2::sigma (Vector<Matrix<Float>> & sig)  const
+TransformingVi2::sigma (Vector<Matrix<float>> & sig)  const
 {
      getVii()->sigma (sig);
 }
@@ -674,19 +674,19 @@ TransformingVi2::sourceName ()  const
 }
 
 void
-TransformingVi2::spectralWindows (Vector<Int> & spws) const
+TransformingVi2::spectralWindows (Vector<int> & spws) const
 {
     getVii()->spectralWindows (spws);
 }
 
 void
-TransformingVi2::polarizationIds (Vector<Int> & spws) const
+TransformingVi2::polarizationIds (Vector<int> & spws) const
 {
     getVii()->polarizationIds (spws);
 }
 
 void
-TransformingVi2::stateId (Vector<Int> & stateids)  const
+TransformingVi2::stateId (Vector<int> & stateids)  const
 {
      getVii()->stateId (stateids);
 }
@@ -698,19 +698,19 @@ TransformingVi2::subtableColumns ()  const
 }
 
 void
-TransformingVi2::time (Vector<Double> & t)  const
+TransformingVi2::time (Vector<double> & t)  const
 {
      getVii()->time (t);
 }
 
 void
-TransformingVi2::timeCentroid (Vector<Double> & t)  const
+TransformingVi2::timeCentroid (Vector<double> & t)  const
 {
      getVii()->timeCentroid (t);
 }
 
 void
-TransformingVi2::timeInterval (Vector<Double> & ti)  const
+TransformingVi2::timeInterval (Vector<double> & ti)  const
 {
      getVii()->timeInterval (ti);
 }
@@ -722,7 +722,7 @@ TransformingVi2::useImagingWeight (const VisImagingWeight & imWgt)
 }
 
 void
-TransformingVi2::uvw (Matrix<Double> & uvwmat)  const
+TransformingVi2::uvw (Matrix<double> & uvwmat)  const
 {
     getVii()->uvw (uvwmat);
 }
@@ -770,48 +770,48 @@ TransformingVi2::visibilityShape ()  const
 }
 
 void
-TransformingVi2::weight (Matrix<Float> & wt)  const
+TransformingVi2::weight (Matrix<float> & wt)  const
 {
      getVii()->weight (wt);
 }
 
 void
-TransformingVi2::weight (Vector<Matrix<Float>> & wt)  const
+TransformingVi2::weight (Vector<Matrix<float>> & wt)  const
 {
      getVii()->weight (wt);
 }
 
 void
-TransformingVi2::weightSpectrum (Cube<Float> & wtsp)  const
+TransformingVi2::weightSpectrum (Cube<float> & wtsp)  const
 {
      getVii()->weightSpectrum (wtsp);
 }
 
 void
-TransformingVi2::weightSpectrum (Vector<Cube<Float>> & wtsp)  const
+TransformingVi2::weightSpectrum (Vector<Cube<float>> & wtsp)  const
 {
      getVii()->weightSpectrum (wtsp);
 }
 
 void
-TransformingVi2::sigmaSpectrum (Cube<Float> & sigsp)  const
+TransformingVi2::sigmaSpectrum (Cube<float> & sigsp)  const
 {
      getVii()->sigmaSpectrum (sigsp);
 }
 
 void
-TransformingVi2::sigmaSpectrum (Vector<Cube<Float>> & sigsp)  const
+TransformingVi2::sigmaSpectrum (Vector<Cube<float>> & sigsp)  const
 {
      getVii()->sigmaSpectrum (sigsp);
 }
 
-Bool
+bool
 TransformingVi2::weightSpectrumExists ()  const
 {
     return getVii()->weightSpectrumExists ();
 }
 
-Bool
+bool
 TransformingVi2::sigmaSpectrumExists ()  const
 {
     return getVii()->sigmaSpectrumExists ();
@@ -824,38 +824,38 @@ TransformingVi2::writeBackChanges (VisBuffer2 * /*vb*/)
 }
 
 void
-TransformingVi2::writeFlag (const Matrix<Bool> & /*flag*/)
+TransformingVi2::writeFlag (const Matrix<bool> & /*flag*/)
 {
     Tvi2NotImplemented ();
 }
 
 void
-TransformingVi2::writeFlag (const Cube<Bool> & /*flag*/)
+TransformingVi2::writeFlag (const Cube<bool> & /*flag*/)
 {
     Tvi2NotImplemented ();
 }
 
 void
-TransformingVi2::writeFlagCategory (const Array<Bool>& /*fc*/)
+TransformingVi2::writeFlagCategory (const Array<bool>& /*fc*/)
 {
     Tvi2NotImplemented ();
 }
 
 void
-TransformingVi2::writeFlagRow (const Vector<Bool> & /*rowflags*/)
+TransformingVi2::writeFlagRow (const Vector<bool> & /*rowflags*/)
 {
     Tvi2NotImplemented ();
 }
 
 void
-TransformingVi2::writeModel (const RecordInterface& /*rec*/, Bool /*iscomponentlist*/,
-                            Bool /*incremental*/)
+TransformingVi2::writeModel (const RecordInterface& /*rec*/, bool /*iscomponentlist*/,
+                            bool /*incremental*/)
 {
     Tvi2NotImplemented ();
 }
 
 void
-TransformingVi2::writeSigma (const Matrix<Float> & /*sig*/)
+TransformingVi2::writeSigma (const Matrix<float> & /*sig*/)
 {
     Tvi2NotImplemented ();
 }
@@ -903,7 +903,7 @@ TransformingVi2::writeVisObserved (const Cube<Complex> & /*vis*/)
 }
 
 void
-TransformingVi2::writeWeight (const Matrix<Float> & /*wt*/)
+TransformingVi2::writeWeight (const Matrix<float> & /*wt*/)
 {
     Tvi2NotImplemented ();
 }
@@ -915,13 +915,13 @@ TransformingVi2::writeWeight (const Matrix<Float> & /*wt*/)
 //}
 
 void
-TransformingVi2::writeWeightSpectrum (const Cube<Float> & /*wtsp*/)
+TransformingVi2::writeWeightSpectrum (const Cube<float> & /*wtsp*/)
 {
     Tvi2NotImplemented ();
 }
 
 void
-TransformingVi2::writeSigmaSpectrum (const Cube<Float> & /*wtsp*/)
+TransformingVi2::writeSigmaSpectrum (const Cube<float> & /*wtsp*/)
 {
     Tvi2NotImplemented ();
 }
@@ -932,7 +932,7 @@ TransformingVi2::setWeightScaling (std::shared_ptr <WeightScaling> weightScaling
     getVii()->setWeightScaling(weightScaling);
 }
 
-Bool
+bool
 TransformingVi2::hasWeightScaling () const
 {
     return getVii()->hasWeightScaling();
@@ -947,7 +947,7 @@ TransformingVi2::getWeightScaling () const
 // -----------------------------------------------------------------------
 // Utility method to calculate FLAG_ROW from flag cube with the applicable convention
 // -----------------------------------------------------------------------
-void TransformingVi2::calculateFlagRowFromFlagCube (const Cube<Bool> &flagCube, Vector<Bool> &flagRow)
+void TransformingVi2::calculateFlagRowFromFlagCube (const Cube<bool> &flagCube, Vector<bool> &flagRow)
 {
 	// Get original shape
 	IPosition shape = flagCube.shape();
@@ -959,7 +959,7 @@ void TransformingVi2::calculateFlagRowFromFlagCube (const Cube<Bool> &flagCube, 
 	flagRow.resize(nRows,false);
 	flagRow = false;
 
-	Bool rowFlagValue = false;
+	bool rowFlagValue = false;
 	for (size_t row_i =0;row_i<nRows;row_i++)
 	{
 		rowFlagValue = true;

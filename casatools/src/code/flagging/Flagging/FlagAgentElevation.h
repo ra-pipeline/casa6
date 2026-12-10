@@ -31,7 +31,7 @@ class FlagAgentElevation : public FlagAgentBase {
 
 public:
 
-	FlagAgentElevation(FlagDataHandler *dh, casacore::Record config, casacore::Bool writePrivateFlagCube = false, casacore::Bool flag = true);
+	FlagAgentElevation(FlagDataHandler *dh, casacore::Record config, bool writePrivateFlagCube = false, bool flag = true);
 	~FlagAgentElevation();
 
 protected:
@@ -43,7 +43,7 @@ protected:
 	void preProcessBufferCore(const vi::VisBuffer2 &visBuffer);
 
 	// Compute flags afor a given mapped visibility point
-	bool computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &flags, casacore::uInt row);
+	bool computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &flags, unsigned int row);
 
 	// Parse configuration parameters
 	void setAgentParameters(casacore::Record config);
@@ -51,16 +51,16 @@ protected:
 private:
 
 	/// casacore::Input parameters ///
-	casacore::Double lowerlimit_p;
-	casacore::Double upperlimit_p;
+	double lowerlimit_p;
+	double upperlimit_p;
 
 	// Declaration of static members for common pre-processing
-	casacore::uShort agentNumber_p;
-	static std::vector< std::vector<casacore::Double> > antennaPointingMap_p;
+	unsigned short agentNumber_p;
+	static std::vector< std::vector<double> > antennaPointingMap_p;
 	static casa::async::Mutex staticMembersMutex_p;
 	static std::vector<bool> startedProcessing_p;
 	static bool preProcessingDone_p;
-	static casacore::uShort nAgents_p;
+	static unsigned short nAgents_p;
 };
 
 

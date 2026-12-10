@@ -98,8 +98,8 @@ class Applicator {
   ~Applicator();
 
   // Initialization (includes parallel transport initialization)
-  void init(casacore::Int argc, casacore::Char *argv[]);
-  void initThreads(casacore::Int argc, casacore::Char *argv[]);
+  void init(int argc, char *argv[]);
+  void initThreads(int argc, char *argv[]);
   void initThreads();
   // release workers from loop
   void destroyThreads();
@@ -111,20 +111,20 @@ class Applicator {
 
   // Status functions to indicate whether this Applicator is
   // executing as a controller or worker process
-  casacore::Bool isController();
-  casacore::Bool isWorker();
+  bool isController();
+  bool isWorker();
 
   // true if executing serially
-  casacore::Bool isSerial() {return serial;};
+  bool isSerial() {return serial;};
 
   // Return the number of processes
-  casacore::Int numProcs() {return nProcs;};
+  int numProcs() {return nProcs;};
 
   // Assign the next free worker process to a specified Algorithm
-  casacore::Bool nextAvailProcess(Algorithm &a, casacore::Int &rank);
+  bool nextAvailProcess(Algorithm &a, int &rank);
 
   // Return the rank of the next process to complete the specified Algorithm
-  casacore::Int nextProcessDone(Algorithm &a, casacore::Bool &allDone);
+  int nextProcessDone(Algorithm &a, bool &allDone);
 
   // Signal that a worker process is done
   void done();
@@ -133,56 +133,56 @@ class Applicator {
   void apply(Algorithm &a);
 
   // Put and get methods to be executed on the parallel transport layer
-  casacore::Int put(const casacore::Array<casacore::Float> &an) {return comm->put(an);};
-  casacore::Int put(const casacore::Array<casacore::Double> &an) {return comm->put(an);};
-  casacore::Int put(const casacore::Array<casacore::Int> &an) {return comm->put(an);};
-  casacore::Int put(const casacore::Array<casacore::Complex> &an) {return comm->put(an);};
-  casacore::Int put(const casacore::Array<casacore::DComplex> &an) {return comm->put(an);};
-  casacore::Int put(const casacore::Float &n) {return comm->put(n);};
-  casacore::Int put(const casacore::Complex &n) {return comm->put(n);};
-  casacore::Int put(const casacore::DComplex &n) {return comm->put(n);};
-  casacore::Int put(const casacore::Double &n) {return comm->put(n);};
-  casacore::Int put(const casacore::Int &n) {return comm->put(n);};
-  casacore::Int put(const casacore::Bool &b) {return comm->put(b);};
-  casacore::Int put(const casacore::String &s) {return comm->put(s);};
-  casacore::Int put(const casacore::Record &r) {return comm->put(r);};
+  int put(const casacore::Array<float> &an) {return comm->put(an);};
+  int put(const casacore::Array<double> &an) {return comm->put(an);};
+  int put(const casacore::Array<int> &an) {return comm->put(an);};
+  int put(const casacore::Array<casacore::Complex> &an) {return comm->put(an);};
+  int put(const casacore::Array<casacore::DComplex> &an) {return comm->put(an);};
+  int put(const float &n) {return comm->put(n);};
+  int put(const casacore::Complex &n) {return comm->put(n);};
+  int put(const casacore::DComplex &n) {return comm->put(n);};
+  int put(const double &n) {return comm->put(n);};
+  int put(const int &n) {return comm->put(n);};
+  int put(const bool &b) {return comm->put(b);};
+  int put(const casacore::String &s) {return comm->put(s);};
+  int put(const casacore::Record &r) {return comm->put(r);};
 
-  casacore::Int get(casacore::Array<casacore::Float> &an) {return comm->get(an);};
-  casacore::Int get(casacore::Array<casacore::Double> &an) {return comm->get(an);};
-  casacore::Int get(casacore::Array<casacore::Complex> &an) {return comm->get(an);};
-  casacore::Int get(casacore::Array<casacore::DComplex> &an) {return comm->get(an);};
-  casacore::Int get(casacore::Array<casacore::Int> &an) {return comm->get(an);};
-  casacore::Int get(casacore::Float &n) {return comm->get(n);};
-  casacore::Int get(casacore::Double &n) {return comm->get(n);};
-  casacore::Int get(casacore::Complex &n) {return comm->get(n);};
-  casacore::Int get(casacore::DComplex &n) {return comm->get(n);};
-  casacore::Int get(casacore::Int &n) {return comm->get(n);};
-  casacore::Int get(casacore::Bool &b) {return comm->get(b);};
-  casacore::Int get(casacore::String &s) {return comm->get(s);};
-  casacore::Int get(casacore::Record &r) {return comm->get(r);};
+  int get(casacore::Array<float> &an) {return comm->get(an);};
+  int get(casacore::Array<double> &an) {return comm->get(an);};
+  int get(casacore::Array<casacore::Complex> &an) {return comm->get(an);};
+  int get(casacore::Array<casacore::DComplex> &an) {return comm->get(an);};
+  int get(casacore::Array<int> &an) {return comm->get(an);};
+  int get(float &n) {return comm->get(n);};
+  int get(double &n) {return comm->get(n);};
+  int get(casacore::Complex &n) {return comm->get(n);};
+  int get(casacore::DComplex &n) {return comm->get(n);};
+  int get(int &n) {return comm->get(n);};
+  int get(bool &b) {return comm->get(b);};
+  int get(casacore::String &s) {return comm->get(s);};
+  int get(casacore::Record &r) {return comm->get(r);};
 
  private:
   // Pointer to the parallel transport
   PTransport *comm;
 
   // casacore::Map of known algorithm names and id.'s
-  std::map<casacore::String, casacore::Int> algorithmIds;
-  std::map<casacore::Int, Algorithm*> knownAlgorithms;
+  std::map<casacore::String, int> algorithmIds;
+  std::map<int, Algorithm*> knownAlgorithms;
 
   // ID for the last Algorithm defined.
-  casacore::Int LastID;
+  int LastID;
 
   // true if no more processes are free
-  casacore::Bool usedAllThreads;
+  bool usedAllThreads;
 
   // true if executing in serial
-  casacore::Bool serial;
+  bool serial;
 
   // Number of processes
-  casacore::Int nProcs;
+  int nProcs;
 
   // Process status list
-  casacore::Vector<casacore::Int> procStatus;
+  casacore::Vector<int> procStatus;
 
   // Executed by worker process waiting for an assigned task
   void loop();
@@ -192,11 +192,11 @@ class Applicator {
 
   // Utility functions for the current list of processes, and their status
   void setupProcStatus();
-  casacore::Int findFreeProc(casacore::Bool &lastOne);
+  int findFreeProc(bool &lastOne);
 
   bool debug_p = false;
   bool initialized_p;
-  casacore::Int donesig_p; //have to keep in context in serial case
+  int donesig_p; //have to keep in context in serial case
 };
 
 

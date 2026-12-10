@@ -43,8 +43,8 @@ VLACDA::VLACDA()
   //  cout << "VLACDA::VLACDA()" << endl;
 }
 
-VLACDA::VLACDA(ByteSource& record, uInt offset, uInt baselineSize,
-	       uInt nant, uInt nchan)
+VLACDA::VLACDA(ByteSource& record, unsigned int offset, unsigned int baselineSize,
+	       unsigned int nant, unsigned int nchan)
   :itsRecord(record),
    itsOffset(offset),
    itsBaselineSize(baselineSize),
@@ -95,8 +95,8 @@ VLACDA& VLACDA::operator=(const VLACDA& other) {
   return *this;
 }
 
-void VLACDA::deleteACorr(uInt start) {
-  for (uInt a = start; a < itsNant; a++) {
+void VLACDA::deleteACorr(unsigned int start) {
+  for (unsigned int a = start; a < itsNant; a++) {
     VLABaselineRecord*& ptr = itsACorr[a];
     if (ptr != 0) {
       delete ptr;
@@ -105,9 +105,9 @@ void VLACDA::deleteACorr(uInt start) {
   }
 }
 
-void VLACDA::deleteXCorr(uInt start) {
-  const uInt nCorr = itsNant*(itsNant-1)/2;
-  for (uInt a = start; a < nCorr; a++) {
+void VLACDA::deleteXCorr(unsigned int start) {
+  const unsigned int nCorr = itsNant*(itsNant-1)/2;
+  for (unsigned int a = start; a < nCorr; a++) {
     VLABaselineRecord*& ptr = itsXCorr[a];
     if (ptr != 0) {
       delete ptr;
@@ -116,8 +116,8 @@ void VLACDA::deleteXCorr(uInt start) {
   }
 }
 
-void VLACDA::attach(ByteSource& newRecord, uInt newOffset,
-		    uInt newBaselineSize, uInt newNant, uInt newChan) {
+void VLACDA::attach(ByteSource& newRecord, unsigned int newOffset,
+		    unsigned int newBaselineSize, unsigned int newNant, unsigned int newChan) {
   //  cout << "VLACDA::attach(...)" << endl;
   DebugAssert(newRecord.isNull() || newRecord.isReadable(), AipsError);
   DebugAssert(newRecord.isNull() || newRecord.isSeekable(), AipsError);
@@ -126,21 +126,21 @@ void VLACDA::attach(ByteSource& newRecord, uInt newOffset,
   itsBaselineSize = newBaselineSize;
   // pointers are only deleted if newNant < itsNant;
   deleteACorr(newNant);
-  const uInt newNcorr = (newNant*(newNant-1))/2;
+  const unsigned int newNcorr = (newNant*(newNant-1))/2;
   deleteXCorr(newNcorr);
   itsACorr.resize(newNant, false, true);
   itsXCorr.resize(newNcorr, false, true);
-  for (uInt a = itsNant; a < newNant; a++) { // only done if newNant > itsNant
+  for (unsigned int a = itsNant; a < newNant; a++) { // only done if newNant > itsNant
     itsACorr[a] = 0;
   }
-  for (uInt a = itsNant*(itsNant-1)/2; a < newNcorr; a++) {
+  for (unsigned int a = itsNant*(itsNant-1)/2; a < newNcorr; a++) {
     itsXCorr[a] = 0;
   }
   itsNant = newNant;
 
-  const uInt xCorrOffset = itsOffset + itsBaselineSize*itsNant;
+  const unsigned int xCorrOffset = itsOffset + itsBaselineSize*itsNant;
   if (newChan == 1 && itsNchan == 1) {
-    for (uInt a = 0; a < itsNant; a++) {
+    for (unsigned int a = 0; a < itsNant; a++) {
       DebugAssert(itsACorr[a] == 0 ||
 		  itsACorr[a]->type() == VLABaselineRecord::CONTINUUM, 
 		  AipsError);
@@ -149,7 +149,7 @@ void VLACDA::attach(ByteSource& newRecord, uInt newOffset,
 	ptr->attach(itsRecord, itsOffset+itsBaselineSize*a);
       }
     }
-    for (uInt a = 0; a < newNcorr; a++) {
+    for (unsigned int a = 0; a < newNcorr; a++) {
       DebugAssert(itsXCorr[a] == 0 ||
 		  itsXCorr[a]->type() == VLABaselineRecord::CONTINUUM, 
 		  AipsError);
@@ -159,7 +159,7 @@ void VLACDA::attach(ByteSource& newRecord, uInt newOffset,
       }
     }
   } else if (newChan > 1 && itsNchan > 1) {
-    for (uInt a = 0; a < itsNant; a++) {
+    for (unsigned int a = 0; a < itsNant; a++) {
       DebugAssert(itsACorr[a] == 0 || 
 		  itsACorr[a]->type() == VLABaselineRecord::SPECTRALLINE, 
 		  AipsError);
@@ -168,7 +168,7 @@ void VLACDA::attach(ByteSource& newRecord, uInt newOffset,
 	ptr->attach(itsRecord, itsOffset+itsBaselineSize*a, newChan);
       }
     }
-    for (uInt a = 0; a < newNcorr; a++) {
+    for (unsigned int a = 0; a < newNcorr; a++) {
       DebugAssert(itsXCorr[a] == 0 ||
 		  itsXCorr[a]->type() == VLABaselineRecord::SPECTRALLINE, 
 		  AipsError);
@@ -184,11 +184,11 @@ void VLACDA::attach(ByteSource& newRecord, uInt newOffset,
   itsNchan = newChan;
 }
 
-Bool VLACDA::isValid() const {
+bool VLACDA::isValid() const {
   return (itsOffset != 0);
 }
 
-const VLABaselineRecord& VLACDA::autoCorr(uInt which) const {
+const VLABaselineRecord& VLACDA::autoCorr(unsigned int which) const {
   DebugAssert(which < itsACorr.nelements(), AipsError);
   if (itsACorr[which] == 0) {
     if (itsNchan == 1) {
@@ -203,10 +203,10 @@ const VLABaselineRecord& VLACDA::autoCorr(uInt which) const {
   return *itsACorr[which];
 }
 
-const VLABaselineRecord& VLACDA::crossCorr(uInt which) const {
+const VLABaselineRecord& VLACDA::crossCorr(unsigned int which) const {
   DebugAssert(which < itsXCorr.nelements(), AipsError);
   if (itsXCorr[which] == 0) {
-    const uInt xCorrOffset = itsBaselineSize*itsNant + itsOffset;
+    const unsigned int xCorrOffset = itsBaselineSize*itsNant + itsOffset;
     if (itsNchan == 1) {
       itsXCorr[which] = 
 	new VLAContinuumRecord(itsRecord, xCorrOffset+itsBaselineSize*which);

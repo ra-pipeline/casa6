@@ -84,10 +84,10 @@ class ROTJonesPolyMCol : public ROTJonesMCol
   const casacore::ScalarColumn<casacore::String>& polyType() const {return polyType_p;};
   const casacore::ScalarColumn<casacore::String>& polyMode() const {return polyMode_p;};
   const casacore::ScalarColumn<casacore::Complex>& scaleFactor() const {return scaleFactor_p;};
-  const casacore::ScalarColumn<casacore::Int>& nPolyAmp() const {return nPolyAmp_p;};
-  const casacore::ScalarColumn<casacore::Int>& nPolyPhase() const {return nPolyPhase_p;};
-  const casacore::ArrayColumn<casacore::Double>& polyCoeffAmp() const {return polyCoeffAmp_p;};
-  const casacore::ArrayColumn<casacore::Double>& polyCoeffPhase() const 
+  const casacore::ScalarColumn<int>& nPolyAmp() const {return nPolyAmp_p;};
+  const casacore::ScalarColumn<int>& nPolyPhase() const {return nPolyPhase_p;};
+  const casacore::ArrayColumn<double>& polyCoeffAmp() const {return polyCoeffAmp_p;};
+  const casacore::ArrayColumn<double>& polyCoeffPhase() const 
     {return polyCoeffPhase_p;};
   const casacore::ScalarColumn<casacore::String>& phaseUnits() const {return phaseUnits_p;};
 
@@ -105,10 +105,10 @@ class ROTJonesPolyMCol : public ROTJonesMCol
   casacore::ScalarColumn<casacore::String> polyType_p;
   casacore::ScalarColumn<casacore::String> polyMode_p;
   casacore::ScalarColumn<casacore::Complex> scaleFactor_p;
-  casacore::ScalarColumn<casacore::Int> nPolyAmp_p;
-  casacore::ScalarColumn<casacore::Int> nPolyPhase_p;
-  casacore::ArrayColumn<casacore::Double> polyCoeffAmp_p;
-  casacore::ArrayColumn<casacore::Double> polyCoeffPhase_p;
+  casacore::ScalarColumn<int> nPolyAmp_p;
+  casacore::ScalarColumn<int> nPolyPhase_p;
+  casacore::ArrayColumn<double> polyCoeffAmp_p;
+  casacore::ArrayColumn<double> polyCoeffPhase_p;
   casacore::ScalarColumn<casacore::String> phaseUnits_p;
 };
 
@@ -161,10 +161,10 @@ class TJonesPolyMCol : public TJonesMCol
   casacore::ScalarColumn<casacore::String>& polyType() {return polyType_p;};
   casacore::ScalarColumn<casacore::String>& polyMode() {return polyMode_p;};
   casacore::ScalarColumn<casacore::Complex>& scaleFactor() {return scaleFactor_p;};
-  casacore::ScalarColumn<casacore::Int>& nPolyAmp() {return nPolyAmp_p;};
-  casacore::ScalarColumn<casacore::Int>& nPolyPhase() {return nPolyPhase_p;};
-  casacore::ArrayColumn<casacore::Double>& polyCoeffAmp() {return polyCoeffAmp_p;};
-  casacore::ArrayColumn<casacore::Double>& polyCoeffPhase() {return polyCoeffPhase_p;};
+  casacore::ScalarColumn<int>& nPolyAmp() {return nPolyAmp_p;};
+  casacore::ScalarColumn<int>& nPolyPhase() {return nPolyPhase_p;};
+  casacore::ArrayColumn<double>& polyCoeffAmp() {return polyCoeffAmp_p;};
+  casacore::ArrayColumn<double>& polyCoeffPhase() {return polyCoeffPhase_p;};
   casacore::ScalarColumn<casacore::String>& phaseUnits() {return phaseUnits_p;};
 
  protected:
@@ -181,10 +181,10 @@ class TJonesPolyMCol : public TJonesMCol
   casacore::ScalarColumn<casacore::String> polyType_p;
   casacore::ScalarColumn<casacore::String> polyMode_p;
   casacore::ScalarColumn<casacore::Complex> scaleFactor_p;
-  casacore::ScalarColumn<casacore::Int> nPolyAmp_p;
-  casacore::ScalarColumn<casacore::Int> nPolyPhase_p;
-  casacore::ArrayColumn<casacore::Double> polyCoeffAmp_p;
-  casacore::ArrayColumn<casacore::Double> polyCoeffPhase_p;
+  casacore::ScalarColumn<int> nPolyAmp_p;
+  casacore::ScalarColumn<int> nPolyPhase_p;
+  casacore::ArrayColumn<double> polyCoeffAmp_p;
+  casacore::ArrayColumn<double> polyCoeffPhase_p;
   casacore::ScalarColumn<casacore::String> phaseUnits_p;
 };
 
@@ -235,11 +235,11 @@ class ROTJonesSplineMCol : public ROTJonesPolyMCol
   virtual ~ROTJonesSplineMCol() {};
 
   // Read-only column accessors
-  const casacore::ScalarColumn<casacore::Int>& nKnotsAmp() const {return nKnotsAmp_p;};
-  const casacore::ScalarColumn<casacore::Int>& nKnotsPhase() const {return nKnotsPhase_p;};
-  const casacore::ArrayColumn<casacore::Double>& splineKnotsAmp() const 
+  const casacore::ScalarColumn<int>& nKnotsAmp() const {return nKnotsAmp_p;};
+  const casacore::ScalarColumn<int>& nKnotsPhase() const {return nKnotsPhase_p;};
+  const casacore::ArrayColumn<double>& splineKnotsAmp() const 
     {return splineKnotsAmp_p;};
-  const casacore::ArrayColumn<casacore::Double>& splineKnotsPhase() const
+  const casacore::ArrayColumn<double>& splineKnotsPhase() const
     {return splineKnotsPhase_p;};
 
  protected:
@@ -253,10 +253,10 @@ class ROTJonesSplineMCol : public ROTJonesPolyMCol
   ROTJonesSplineMCol& operator= (const ROTJonesSplineMCol&);
 
   // Private column accessors
-  casacore::ScalarColumn<casacore::Int> nKnotsAmp_p;
-  casacore::ScalarColumn<casacore::Int> nKnotsPhase_p;
-  casacore::ArrayColumn<casacore::Double> splineKnotsAmp_p;
-  casacore::ArrayColumn<casacore::Double> splineKnotsPhase_p;
+  casacore::ScalarColumn<int> nKnotsAmp_p;
+  casacore::ScalarColumn<int> nKnotsPhase_p;
+  casacore::ArrayColumn<double> splineKnotsAmp_p;
+  casacore::ArrayColumn<double> splineKnotsPhase_p;
 };
 
 // <summary> 
@@ -305,10 +305,10 @@ class TJonesSplineMCol : public TJonesPolyMCol
   virtual ~TJonesSplineMCol() {};
 
   // Read-write column accessors
-  casacore::ScalarColumn<casacore::Int>& nKnotsAmp() {return nKnotsAmp_p;};
-  casacore::ScalarColumn<casacore::Int>& nKnotsPhase() {return nKnotsPhase_p;};
-  casacore::ArrayColumn<casacore::Double>& splineKnotsAmp() {return splineKnotsAmp_p;};
-  casacore::ArrayColumn<casacore::Double>& splineKnotsPhase() {return splineKnotsPhase_p;};
+  casacore::ScalarColumn<int>& nKnotsAmp() {return nKnotsAmp_p;};
+  casacore::ScalarColumn<int>& nKnotsPhase() {return nKnotsPhase_p;};
+  casacore::ArrayColumn<double>& splineKnotsAmp() {return splineKnotsAmp_p;};
+  casacore::ArrayColumn<double>& splineKnotsPhase() {return splineKnotsPhase_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -321,10 +321,10 @@ class TJonesSplineMCol : public TJonesPolyMCol
   TJonesSplineMCol& operator= (const TJonesSplineMCol&);
 
   // Private column accessors
-  casacore::ScalarColumn<casacore::Int> nKnotsAmp_p;
-  casacore::ScalarColumn<casacore::Int> nKnotsPhase_p;
-  casacore::ArrayColumn<casacore::Double> splineKnotsAmp_p;
-  casacore::ArrayColumn<casacore::Double> splineKnotsPhase_p;
+  casacore::ScalarColumn<int> nKnotsAmp_p;
+  casacore::ScalarColumn<int> nKnotsPhase_p;
+  casacore::ArrayColumn<double> splineKnotsAmp_p;
+  casacore::ArrayColumn<double> splineKnotsPhase_p;
 };
 
 

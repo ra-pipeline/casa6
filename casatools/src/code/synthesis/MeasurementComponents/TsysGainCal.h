@@ -52,9 +52,9 @@ public:
 
   // Constructor
   StandardTsys(VisSet& vs);
-  StandardTsys(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  StandardTsys(casacore::String msname,int MSnAnt,int MSnSpw);
   StandardTsys(const MSMetaInfoForCal& msmc);
-  StandardTsys(const casacore::Int& nAnt);
+  StandardTsys(const int& nAnt);
 
   virtual ~StandardTsys();
 
@@ -76,23 +76,23 @@ public:
   virtual void specify(const casacore::Record& specify);
 
   // In general, we are freq-dep
-  virtual casacore::Bool freqDepPar() { return freqDepTsys_; };
+  virtual bool freqDepPar() { return freqDepTsys_; };
 
   // Specialized to turn on spectral weight calibration
-  virtual void correct2(vi::VisBuffer2& vb, casacore::Bool trial=false, 
-			casacore::Bool doWtSp=false, casacore::Bool dosync=true);
+  virtual void correct2(vi::VisBuffer2& vb, bool trial=false, 
+			bool doWtSp=false, bool dosync=true);
 
 protected:
 
   // The Jones matrix elements are not the parameters
   //  ( j = sqrt(p) )
-  virtual casacore::Bool trivialJonesElem() { return false; };
+  virtual bool trivialJonesElem() { return false; };
 
   // Specialized calcPar that does some sanity checking
   virtual void calcPar();
 
   // Invert doInv for Tsys corrections
-  virtual void syncJones(const casacore::Bool& doInv) { BJones::syncJones(!doInv); };
+  virtual void syncJones(const bool& doInv) { BJones::syncJones(!doInv); };
   
   // Calculate Jones matrix elements from Tsys (j = sqrt(p) )
   virtual void calcAllJones();
@@ -105,7 +105,7 @@ protected:
   virtual void calcWtScale2();  // called by local syncWtScale only
 
   using BJones::keepNCT;
-  virtual void keepNCT(const casacore::Vector<casacore::Int>& ants);
+  virtual void keepNCT(const casacore::Vector<int>& ants);
 
 private:
 
@@ -113,10 +113,10 @@ private:
   casacore::String sysCalTabName_;
 
   // Signal formation of channelized weight calibration
-  casacore::Bool freqDepCalWt_;
+  bool freqDepCalWt_;
 
   // Signal presence of channelized Tsys data
-  casacore::Bool freqDepTsys_;
+  bool freqDepTsys_;
 
   // <nothing>
 

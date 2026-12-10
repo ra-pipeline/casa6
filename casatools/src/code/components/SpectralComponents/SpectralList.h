@@ -90,7 +90,7 @@ class SpectralList {
   // Default constructor creates an empty list
   SpectralList();
   // Construct a list with a maximum length of n (0: unlimited length)
-  explicit SpectralList(casacore::uInt nmax);
+  explicit SpectralList(unsigned int nmax);
   // Construct with an initial element
   explicit SpectralList(const SpectralElement &in);
   // Copy constructor (deep copy)
@@ -104,19 +104,19 @@ class SpectralList {
   // Assignment (copy semantics)
   SpectralList &operator=(const SpectralList &other);
   // Evaluate the value of the sum of the elements at x
-  casacore::Double operator()(const casacore::Double x) const;
+  double operator()(const double x) const;
   // Get element n
   // <thrown>
   //  <li> casacore::AipsError if illegal n
   // </thrown>
   // <group>
-  const SpectralElement* operator[](const casacore::uInt n) const;
-  SpectralElement* operator[](const casacore::uInt n);
+  const SpectralElement* operator[](const unsigned int n) const;
+  SpectralElement* operator[](const unsigned int n);
   // </group>
 
   //# Member functions
   // Get the number of elements in list
-  casacore::uInt nelements() const { return list_p.nelements(); };
+  unsigned int nelements() const { return list_p.nelements(); };
 
   // Get the profile values for all elements in list. The evaluation
   // is for the length of the given <src>prof</src>, assuming x values of
@@ -142,8 +142,8 @@ class SpectralList {
 
   // Add elements to list (false if list has max length and full)
   // <group>
-  casacore::Bool add(const SpectralElement &in);
-  casacore::Bool add(const SpectralList &in);
+  bool add(const SpectralElement &in);
+  bool add(const SpectralList &in);
   // </group>
   // Insert in sort order in the list
   // <group>
@@ -152,33 +152,33 @@ class SpectralList {
   // </group>
   // Set an element in the list. Return false if more than one place beyond
   // end of list; or if beyond max size.
-  casacore::Bool set(const SpectralElement &in, const casacore::uInt which);
+  bool set(const SpectralElement &in, const unsigned int which);
 
   // Clear the list
   void clear();
 
   // Set a maximum size of the list
-  void set(const casacore::uInt nmax);
+  void set(const unsigned int nmax);
 
   // casacore::Sort the list on the first parameter (i.e. peak value for Gaussian)
   void sort();
 
   // Convert to and from a casacore::Record (see details in SpectralElement)
   // <group>
-  casacore::Bool fromRecord (casacore::String& errMsg, const casacore::RecordInterface& container);
-  casacore::Bool toRecord(casacore::RecordInterface& container) const;
+  bool fromRecord (casacore::String& errMsg, const casacore::RecordInterface& container);
+  bool toRecord(casacore::RecordInterface& container) const;
   //</group>
 
  private:
   //#Data
   // Max length allowed of list
-  casacore::uInt nmax_p;
+  unsigned int nmax_p;
   // casacore::List of elements
   casacore::PtrBlock<SpectralElement *> list_p;
 
   //# Member functions
   // Compare two elements
-  casacore::Int compar(const SpectralElement &p1, const SpectralElement &p2) const;
+  int compar(const SpectralElement &p1, const SpectralElement &p2) const;
 
 };
 

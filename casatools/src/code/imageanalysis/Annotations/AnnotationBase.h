@@ -130,16 +130,16 @@ public:
 	static const casacore::String DEFAULT_LABEL;
 	static const RGB DEFAULT_COLOR;
 	static const LineStyle DEFAULT_LINESTYLE;
-	static const casacore::uInt DEFAULT_LINEWIDTH;
-	static const casacore::uInt DEFAULT_SYMBOLSIZE;
-	static const casacore::uInt DEFAULT_SYMBOLTHICKNESS;
+	static const unsigned int DEFAULT_LINEWIDTH;
+	static const unsigned int DEFAULT_SYMBOLSIZE;
+	static const unsigned int DEFAULT_SYMBOLTHICKNESS;
 	static const casacore::String DEFAULT_FONT;
-	static const casacore::uInt DEFAULT_FONTSIZE;
+	static const unsigned int DEFAULT_FONTSIZE;
 	static const FontStyle DEFAULT_FONTSTYLE;
-	static const casacore::Bool DEFAULT_USETEX;
+	static const bool DEFAULT_USETEX;
 	static const RGB DEFAULT_LABELCOLOR;
 	static const casacore::String DEFAULT_LABELPOS;
-	static const std::vector<casacore::Int> DEFAULT_LABELOFF;
+	static const std::vector<int> DEFAULT_LABELOFF;
 
 	static const casacore::Regex rgbHexRegex;
 
@@ -187,40 +187,40 @@ public:
 
 	LineStyle getLineStyle() const;
 
-	void setLineWidth(const casacore::uInt linewidth);
+	void setLineWidth(const unsigned int linewidth);
 
-	casacore::uInt getLineWidth() const;
+	unsigned int getLineWidth() const;
 
-	void setSymbolSize(const casacore::uInt symbolsize);
+	void setSymbolSize(const unsigned int symbolsize);
 
-	casacore::uInt getSymbolSize() const;
+	unsigned int getSymbolSize() const;
 
-	void setSymbolThickness(const casacore::uInt symbolthickness);
+	void setSymbolThickness(const unsigned int symbolthickness);
 
-	casacore::uInt getSymbolThickness() const;
+	unsigned int getSymbolThickness() const;
 
 	void setFont(const casacore::String& font);
 
 	casacore::String getFont() const;
 
-	void setFontSize(const casacore::uInt fontsize);
+	void setFontSize(const unsigned int fontsize);
 
-	casacore::uInt getFontSize() const;
+	unsigned int getFontSize() const;
 
 	void setFontStyle(const FontStyle& fontstyle);
 
 	FontStyle getFontStyle() const;
 
-	void setUseTex(const casacore::Bool usetex);
+	void setUseTex(const bool usetex);
 
-	casacore::Bool isUseTex() const;
+	bool isUseTex() const;
 
 	// is the object a region?
-	virtual casacore::Bool isRegion() const;
+	virtual bool isRegion() const;
 
 	// is the object only an annotation? Can only be false if the object
 	// is a region
-	inline virtual casacore::Bool isAnnotationOnly() const { return true; }
+	inline virtual bool isAnnotationOnly() const { return true; }
 
 	// set "pix" as valid unit. This should be called externally
 	// before creating quantities which have pixel units.
@@ -249,9 +249,9 @@ public:
 	void setLabelPosition(const casacore::String& position);
 
 	// <src>offset</src> must have two elements
-	void setLabelOffset(const std::vector<casacore::Int>& offset);
+	void setLabelOffset(const std::vector<int>& offset);
 
-    std::vector<casacore::Int> getLabelOffset() const;
+    std::vector<int> getLabelOffset() const;
 
 	virtual std::ostream& print(std::ostream &os) const = 0;
 
@@ -309,7 +309,7 @@ public:
 	// if restfreq=casacore::Quantity(0, "Hz") -> use the rest frequency associated with the coordinate system
 	// Tacitly does nothing if the coordinate system has no spectral axis.
 	// Returns true if frequencies actually need to be set and were set.
-	virtual casacore::Bool setFrequencyLimits(
+	virtual bool setFrequencyLimits(
 		const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
 		const casacore::String& freqRefFrame,
@@ -389,7 +389,7 @@ protected:
 	}
 
 	// return a string representing a pixel value, precision 1.
-	static casacore::String _printPixel(const casacore::Double& d);
+	static casacore::String _printPixel(const double& d);
 
 	casacore::MDirection::Types _getDirectionRefFrame() const { return _directionRefFrame; }
 
@@ -402,9 +402,9 @@ private:
     RGB _color, _labelColor;
 	FontStyle _fontstyle;
 	LineStyle _linestyle;
-	casacore::uInt _fontsize, _linewidth, _symbolsize,
+	unsigned int _fontsize, _linewidth, _symbolsize,
 		_symbolthickness;
-	casacore::Bool _usetex;
+	bool _usetex;
 	casacore::Vector<casacore::MDirection> _convertedDirections;
 	casacore::Vector<casacore::MFrequency> _convertedFreqLimits;
 	casacore::Quantity _beginFreq, _endFreq, _restFreq;
@@ -412,12 +412,12 @@ private:
 	casacore::MFrequency::Types _freqRefFrame;
 	casacore::MDoppler::Types _dopplerType;
 
-	std::map<Keyword, casacore::Bool> _globals;
+	std::map<Keyword, bool> _globals;
 	std::map<Keyword, casacore::String> _params;
-	casacore::Bool _printGlobals;
-    std::vector<casacore::Int> _labelOff;
+	bool _printGlobals;
+    std::vector<int> _labelOff;
 
-	static casacore::Bool _doneUnitInit, _doneColorInit;
+	static bool _doneUnitInit, _doneColorInit;
 	static std::map<casacore::String, LineStyle> _lineStyleMap;
 	static std::map<casacore::String, Type> _typeMap;
 	static std::map<std::string, RGB> _colors;
@@ -433,7 +433,7 @@ private:
 
 	static RGB _colorStringToRGB(const casacore::String& s);
 
-	static casacore::Bool _isRGB(const RGB& rgb);
+	static bool _isRGB(const RGB& rgb);
 
 	void _testConvertToPixel() const;
 

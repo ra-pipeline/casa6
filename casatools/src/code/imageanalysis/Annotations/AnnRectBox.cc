@@ -36,8 +36,8 @@ AnnRectBox::AnnRectBox(
 	const String& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
-	const Bool annotationOnly,
-	const Bool requireImageRegion
+	const bool annotationOnly,
+	const bool requireImageRegion
 ) : AnnPolygon(
 		RECT_BOX, blcx, blcy, trcx, trcy,
 		dirRefFrameString, csys, imShape,
@@ -59,7 +59,7 @@ AnnRectBox::AnnRectBox(
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
 	const Vector<Stokes::StokesTypes>& stokes,
-	const Bool requireImageRegion
+	const bool requireImageRegion
 ) : AnnPolygon(
 	RECT_BOX, blcx, blcy, trcx, trcy, csys, imShape, stokes,
 	requireImageRegion

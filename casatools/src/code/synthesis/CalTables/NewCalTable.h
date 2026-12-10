@@ -125,11 +125,11 @@ class NewCalTable : public casacore::Table
 		casacore::Table::TableType ttype = casacore::Table::Plain);
 
    // Construct from setupNewTable 
-   NewCalTable (casacore::SetupNewTable& newTab, casacore::uInt nrow = 0, casacore::Bool initialize = false);
+   NewCalTable (casacore::SetupNewTable& newTab, unsigned int nrow = 0, bool initialize = false);
    
    // Create an empty NewCalTable conveniently
    NewCalTable(casacore::String tableName,VisCalEnum::VCParType parType,
-	       casacore::String typeName,casacore::String msName,casacore::Bool doSingleChan);
+	       casacore::String typeName,casacore::String msName,bool doSingleChan);
 
    // Construct from a specified table name, and access option. Used
    // for accessing existing tables.
@@ -145,12 +145,12 @@ class NewCalTable : public casacore::Table
    static NewCalTable createCT(const casacore::String& tableName, 
 			       casacore::Table::TableOption access, 
 			       casacore::Table::TableType ttype, 
-			       casacore::Bool doBackCompat=true);
+			       bool doBackCompat=true);
 
    static NewCalTable* createCTptr(const casacore::String& tableName, 
 				   casacore::Table::TableOption access, 
 				   casacore::Table::TableType ttype, 
-				   casacore::Bool doBackCompat=true);
+				   bool doBackCompat=true);
 
 
 
@@ -163,23 +163,23 @@ class NewCalTable : public casacore::Table
    // Create a vanilla NewCalTable from shapes (for testing purposes)
    //  Default rTime is 2012/01/06/12:00:00
    NewCalTable(casacore::String tableName,casacore::String CorF,
-	       casacore::Int nObs=1, casacore::Int nScanPerObs=1,casacore::Int nTimePerScan=1,
-	       casacore::Int nAnt=1, casacore::Int nSpw=1, casacore::Vector<casacore::Int> nChan=casacore::Vector<casacore::Int>(1,1), 
-	       casacore::Int nFld=1, 
-	       casacore::Double rTime=0.0, casacore::Double tint=0.0,
-	       casacore::Bool disk=false, casacore::Bool verbose=false);
+	       int nObs=1, int nScanPerObs=1,int nTimePerScan=1,
+	       int nAnt=1, int nSpw=1, casacore::Vector<int> nChan=casacore::Vector<int>(1,1), 
+	       int nFld=1, 
+	       double rTime=0.0, double tint=0.0,
+	       bool disk=false, bool verbose=false);
 
    // Create an empty NewCalTable from a SimpleSimVi2Parameters object
    // NB: only for testing, for now
    NewCalTable(casacore::String tableName, casacore::String CorF, casacore::String caltype,
 	       const vi::SimpleSimVi2Parameters& ssp,
-	       casacore::Bool disk=false,casacore::Bool verbose=false);
+	       bool disk=false,bool verbose=false);
 
    // Assignment operator
    NewCalTable& operator= (const NewCalTable& other);
 
    // Handle backward compatibility
-   static casacore::Bool CTBackCompat(const casacore::String& caltable);
+   static bool CTBackCompat(const casacore::String& caltable);
 
    // Set the casacore::TableInfo record
    void setTableInfo();
@@ -193,7 +193,7 @@ class NewCalTable : public casacore::Table
    void copyMemCalSubtable(const casacore::Table& otherSubtable, casacore::Table& subTable);
 
    // casacore::Complex parameters?  (else casacore::Float)
-   casacore::Bool isComplex();
+   bool isComplex();
 
    // Report the polarization basis (from header record)
    casacore::String polBasis();
@@ -202,10 +202,10 @@ class NewCalTable : public casacore::Table
    casacore::String CASAvers();
 
    // Get a row from cal_main
-   casacore::Record getRowMain (const casacore::Int& jrow);
+   casacore::Record getRowMain (const int& jrow);
     
    // Put a row to cal_main
-   void putRowMain (const casacore::Int& jrow, CTMainRecord& tableRec);
+   void putRowMain (const int& jrow, CTMainRecord& tableRec);
 
    // Get rows of the data from the main table
    //   void fillRowsMain ();
@@ -214,7 +214,7 @@ class NewCalTable : public casacore::Table
    void setMetaInfo (const casacore::String& msName);
 
    //validate input table desc. over required caltable desc
-   static casacore::Bool conformant(const casacore::TableDesc& tabDesc);
+   static bool conformant(const casacore::TableDesc& tabDesc);
 
    // save to disk
    void writeToDisk(const casacore::String& tableName); 
@@ -233,31 +233,31 @@ class NewCalTable : public casacore::Table
    // Provide RO access to 
    //   inline ROCTMainColumns mcols() const {return ROCTMainColumns(*this);};
 
-   static casacore::Complex NCTtestvalueC(casacore::Int iant,casacore::Int ispw,casacore::Double ich,casacore::Double time,casacore::Double refTime,casacore::Double tint);
-   static casacore::Float NCTtestvalueF(casacore::Int iant,casacore::Int ispw,casacore::Double ich,casacore::Double time,casacore::Double refTime,casacore::Double tint);
+   static casacore::Complex NCTtestvalueC(int iant,int ispw,double ich,double time,double refTime,double tint);
+   static float NCTtestvalueF(int iant,int ispw,double ich,double time,double refTime,double tint);
 
    // Fill in antenna-based solutions
    //  (obsId-less version calls obsId-capable version w/ obsId=0)
-   void fillAntBasedMainRows(casacore::uInt nrows, 
-			     casacore::Double time,casacore::Double interval,
-			     casacore::Int fieldId,casacore::uInt spwId,casacore::Int scanNo,
-			     const casacore::Vector<casacore::Int>& ant1list, casacore::Int refant,
+   void fillAntBasedMainRows(unsigned int nrows, 
+			     double time,double interval,
+			     int fieldId,unsigned int spwId,int scanNo,
+			     const casacore::Vector<int>& ant1list, int refant,
 			     const casacore::Cube<casacore::Complex>& cparam,
-			     const casacore::Cube<casacore::Bool>& flag,
-			     const casacore::Cube<casacore::Float>& paramErr,
-			     const casacore::Cube<casacore::Float>& snr);
-   void fillAntBasedMainRows(casacore::uInt nrows, 
-			     casacore::Double time,casacore::Double interval,
-			     casacore::Int fieldId,casacore::uInt spwId,casacore::Int obsId,casacore::Int scanNo,
-			     const casacore::Vector<casacore::Int>& ant1list, casacore::Int refant,
+			     const casacore::Cube<bool>& flag,
+			     const casacore::Cube<float>& paramErr,
+			     const casacore::Cube<float>& snr);
+   void fillAntBasedMainRows(unsigned int nrows, 
+			     double time,double interval,
+			     int fieldId,unsigned int spwId,int obsId,int scanNo,
+			     const casacore::Vector<int>& ant1list, int refant,
 			     const casacore::Cube<casacore::Complex>& cparam,
-			     const casacore::Cube<casacore::Bool>& flag,
-			     const casacore::Cube<casacore::Float>& paramErr,
-			     const casacore::Cube<casacore::Float>& snr);
+			     const casacore::Cube<bool>& flag,
+			     const casacore::Cube<float>& paramErr,
+			     const casacore::Cube<float>& snr);
 
    // Reset spw freq info
-   void setSpwFreqs(casacore::Int spw, const casacore::Vector<casacore::Double>& freq, 
-		    const casacore::Vector<casacore::Double>& chanwidth=casacore::Vector<casacore::Double>());
+   void setSpwFreqs(int spw, const casacore::Vector<double>& freq, 
+		    const casacore::Vector<double>& chanwidth=casacore::Vector<double>());
 
    // Set FLAG_ROW in SPECTRAL_WINDOW subtable for spws absent in MAIN
    void flagAbsentSpws();
@@ -272,15 +272,15 @@ class NewCalTable : public casacore::Table
 
    // Services for generic test table ctor
    //  Default rTime is 2012/01/06/12:00:00
-   void fillGenericContents(casacore::Int nObs=1, casacore::Int nScanPerObs=1, casacore::Int nTimePerScan=1,
-			    casacore::Int nAnt=1, casacore::Int nSpw=1, casacore::Vector<casacore::Int> nChan=casacore::Vector<casacore::Int>(1,1), 
-			    casacore::Int nFld=1, 
-			    casacore::Double rTime=0.0, casacore::Double tint=0.0,
-			    casacore::Bool verbose=false);
-   void fillGenericObs(casacore::Int nObs);
-   void fillGenericField(casacore::Int nFld);
-   void fillGenericAntenna(casacore::Int nAnt);
-   void fillGenericSpw(casacore::Int nSpw,casacore::Vector<casacore::Int>& nChan);
+   void fillGenericContents(int nObs=1, int nScanPerObs=1, int nTimePerScan=1,
+			    int nAnt=1, int nSpw=1, casacore::Vector<int> nChan=casacore::Vector<int>(1,1), 
+			    int nFld=1, 
+			    double rTime=0.0, double tint=0.0,
+			    bool verbose=false);
+   void fillGenericObs(int nObs);
+   void fillGenericField(int nFld);
+   void fillGenericAntenna(int nAnt);
+   void fillGenericSpw(int nSpw,casacore::Vector<int>& nChan);
      
    // Init subtables from SimpleSimVi2Parameters
    void fillGenericObs(const vi::SimpleSimVi2Parameters& ssp);

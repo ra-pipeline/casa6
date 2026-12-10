@@ -88,20 +88,20 @@ class SkyEquation;
 class CSCleanImageSkyModel : public CleanImageSkyModel {
 public:
 
-  virtual casacore::Int add(casacore::ImageInterface<casacore::Float>& image, const casacore::Int maxNumXfr=100);
+  virtual int add(casacore::ImageInterface<float>& image, const int maxNumXfr=100);
 
-  virtual casacore::Bool addResidual(casacore::Int image, casacore::ImageInterface<casacore::Float>& residual);
+  virtual bool addResidual(int image, casacore::ImageInterface<float>& residual);
 
-  virtual casacore::Bool addMask(casacore::Int image, casacore::ImageInterface<casacore::Float>& mask);
+  virtual bool addMask(int image, casacore::ImageInterface<float>& mask);
 
   // Solve for this SkyModel
-  virtual casacore::Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
 protected:
   // Return the maximum absolute value per field
-  casacore::Float maxField(casacore::Block<casacore::Vector<casacore::Float> >& imagemax, casacore::Block<casacore::Vector<casacore::Float> >& imagemin);
+  float maxField(casacore::Block<casacore::Vector<float> >& imagemax, casacore::Block<casacore::Vector<float> >& imagemin);
   // Return maximum abs outer sidelobe, more than nCenter pixels from the center
-  casacore::Vector<casacore::Float> outerMinMax(casacore::Lattice<casacore::Float> & lat, const casacore::uInt nCenter );
+  casacore::Vector<float> outerMinMax(casacore::Lattice<float> & lat, const unsigned int nCenter );
   // Pointer to the progress display object
   ClarkCleanProgress *progress_p;
 

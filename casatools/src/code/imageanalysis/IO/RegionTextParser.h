@@ -57,23 +57,23 @@ class RegionTextParser {
 
 public:
 
-    static const casacore::Int CURRENT_VERSION;
+    static const int CURRENT_VERSION;
     static const casacore::Regex MAGIC;
 
     // because of nonstandard access patterns, be careful when using ParamValue and ParamSet
     // outside this class. These should probably be made into full fledged classes at some
     // point.
     struct ParamValue {
-        casacore::Double doubleVal;
-        casacore::Int intVal;
+        double doubleVal;
+        int intVal;
         casacore::String stringVal;
-        casacore::Bool boolVal;
+        bool boolVal;
         AnnotationBase::LineStyle lineStyleVal;
         AnnotationBase::FontStyle fontStyleVal;
         std::shared_ptr<std::pair<casacore::MFrequency, casacore::MFrequency> > freqRange;
         casacore::Vector<casacore::Stokes::StokesTypes> stokes;
         AnnotationBase::RGB color;
-        std::vector<casacore::Int> intVec;
+        std::vector<int> intVec;
     };
 
     using ParamSet = std::map<AnnotationBase::Keyword, ParamValue>;
@@ -95,12 +95,12 @@ public:
 	// CAS-12631: added for CARTA, which can import regions outside an image.
     RegionTextParser(
         const casacore::String& filename, const casacore::CoordinateSystem& csys,
-        const casacore::IPosition& imShape, const casacore::Int requireAtLeastThisVersion,
+        const casacore::IPosition& imShape, const int requireAtLeastThisVersion,
         const casacore::String& prependRegion="",
         const casacore::String& globalOverrideChans="",
         const casacore::String& globalOverrrideStokes="",
-        casacore::Bool verbose=true,
-        casacore::Bool requireImageRegion=true
+        bool verbose=true,
+        bool requireImageRegion=true
     );
 
     RegionTextParser(
@@ -110,8 +110,8 @@ public:
         const casacore::String& prependRegion="",
         const casacore::String& globalOverrideChans="",
         const casacore::String& globalOverrrideStokes="",
-        casacore::Bool verbose=true,
-        casacore::Bool requireImageRegion=true
+        bool verbose=true,
+        bool requireImageRegion=true
     );
     //</group>
 
@@ -119,13 +119,13 @@ public:
 
     RegionTextParser& operator=(const RegionTextParser&) = delete;
 
-    casacore::Int getFileVersion() const;
+    int getFileVersion() const;
 
     std::vector<AsciiAnnotationFileLine> getLines() const;
 
     // get the parameter set from a line of <src>text</src>. <src>preamble</src> is prepended to exception messages.
     static ParamSet getParamSet(
-        casacore::Bool& spectralParmsUpdated,
+        bool& spectralParmsUpdated,
         casacore::LogIO& log, const casacore::String& text, const casacore::String& preamble,
         const casacore::CoordinateSystem& csys,
         std::shared_ptr<std::pair<casacore::MFrequency, casacore::MFrequency> > overridingFreqRange,
@@ -145,18 +145,18 @@ private:
     ParamSet _currentGlobals;
     std::vector<AsciiAnnotationFileLine> _lines;
     casacore::Vector<AnnotationBase::Keyword> _globalKeysToApply;
-    casacore::Int _fileVersion;
+    int _fileVersion;
     casacore::IPosition _imShape;
-    casacore::uInt _regions;
-    casacore::Bool _verbose = true;
+    unsigned int _regions;
+    bool _verbose = true;
 
     std::shared_ptr<std::pair<casacore::MFrequency, casacore::MFrequency> > _overridingFreqRange;
 
     std::shared_ptr<casacore::Vector<casacore::Stokes::StokesTypes> > _overridingCorrRange;
 
-    void _parse(const casacore::String& contents, const casacore::String& fileDesc, casacore::Bool requireImageRegion);
+    void _parse(const casacore::String& contents, const casacore::String& fileDesc, bool requireImageRegion);
 
-    casacore::Array<casacore::String> _extractTwoPairs(casacore::uInt& end, const casacore::String& string) const;
+    casacore::Array<casacore::String> _extractTwoPairs(unsigned int& end, const casacore::String& string) const;
 
     // extract s1 and s2 from a string of the form "[s1, s2]"
     static casacore::Vector<casacore::String> _extractSinglePair(const casacore::String& string);
@@ -171,7 +171,7 @@ private:
     ) const;
 
     ParamSet _getCurrentParamSet(
-        casacore::Bool& spectralParmsUpdated, ParamSet& newParams,
+        bool& spectralParmsUpdated, ParamSet& newParams,
         casacore::String& consumeMe, const casacore::String& preamble
     ) const;
 
@@ -183,8 +183,8 @@ private:
         const std::vector<casacore::Quantity>& quantities,
         const casacore::String& textString,
         const ParamSet& currentParamSet,
-        const casacore::Bool annOnly, const casacore::Bool isDifference,
-        const casacore::String& preamble, casacore::Bool requireImageRegion
+        const bool annOnly, const bool isDifference,
+        const casacore::String& preamble, bool requireImageRegion
     );
 
     std::pair<casacore::Quantity, casacore::Quantity> _quantitiesFromFrequencyString(
@@ -224,7 +224,7 @@ private:
     void _extractQuantityPairAndString(
         std::pair<casacore::Quantity, casacore::Quantity>& quantities, casacore::String& string,
         casacore::String& consumeMe, const casacore::String& preamble,
-        const casacore::Bool requireQuotesAroundString
+        const bool requireQuotesAroundString
     ) const;
 
     casacore::Vector<casacore::Quantity> _extractQuantitiesFromPair(
@@ -233,7 +233,7 @@ private:
 
     void _determineVersion(
         const casacore::String& chunk, const casacore::String& filename,
-        const casacore::Int requireAtLeastThisVersion
+        const int requireAtLeastThisVersion
     );
 
     // set the casacore::Stokes/polarizations/correlations that will override all global and per line correlation

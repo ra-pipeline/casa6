@@ -29,6 +29,7 @@
 #ifndef SYNTHESIS_VISCAL_H
 #define SYNTHESIS_VISCAL_H
 
+#include <cstdint>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -85,11 +86,11 @@ public:
 
   VisCal(VisSet& vs);
   
-  VisCal(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  VisCal(casacore::String msname,int MSnAnt,int MSnSpw);
 
   VisCal(const MSMetaInfoForCal& msmc);
   
-  VisCal(const casacore::Int& nAnt);
+  VisCal(const int& nAnt);
   
   virtual ~VisCal();
 
@@ -109,44 +110,44 @@ public:
 
   // Number of pars per ant/bln
   //    (Must be implemented in specializations!)
-  virtual casacore::Int nPar()=0;
+  virtual int nPar()=0;
 
   // Report calibration availability per spw
   //  (always true for non-tabular?)
-  virtual casacore::Vector<casacore::Bool> spwOK() { return casacore::Vector<casacore::Bool>(nSpw(),true); };
-  virtual casacore::Bool spwOK(casacore::Int) { return true; };
+  virtual casacore::Vector<bool> spwOK() { return casacore::Vector<bool>(nSpw(),true); };
+  virtual bool spwOK(int) { return true; };
 
   // Calibration available?
   //  (always true for non-tabular)
-  virtual casacore::Bool calAvailable(vi::VisBuffer2&) { return true;};
+  virtual bool calAvailable(vi::VisBuffer2&) { return true;};
 
   // Calibration expected AND available? 
   //  (always assume true for non-tabular)
-  virtual casacore::Bool VBOKforCalApply(vi::VisBuffer2&) { return true;};
+  virtual bool VBOKforCalApply(vi::VisBuffer2&) { return true;};
 
   // Frequency-dependent Parameters?  Nominally not.
-  virtual casacore::Bool freqDepPar() { return false; };
+  virtual bool freqDepPar() { return false; };
 
   // Number of par channels in current spw
-  inline const casacore::Int& nChanPar() const { return nChanPar_[currSpw_]; };
+  inline const int& nChanPar() const { return nChanPar_[currSpw_]; };
   
   // Frequency-dependent Matrices?  Nominally same as freqDepPar.
-  virtual casacore::Bool freqDepMat() { return freqDepPar(); };
+  virtual bool freqDepMat() { return freqDepPar(); };
 
   // Freq-dep Weight scaling?  // almost always false
-  virtual casacore::Bool freqDepCalWt() { return false; };
+  virtual bool freqDepCalWt() { return false; };
 
   // Matrices time-dependent per parameter set (nominally no)
-  virtual casacore::Bool timeDepMat() { return false; };
+  virtual bool timeDepMat() { return false; };
 
   // Is this calibration matrix to be applied?
-  inline casacore::Bool isApplied() {return applied_;};
+  inline bool isApplied() {return applied_;};
 
   // Is this solveable? (never via this interface)
-  virtual casacore::Bool isSolvable() {return false;};
+  virtual bool isSolvable() {return false;};
 
   // Return the time interval over which this calibration is constant
-  inline virtual casacore::Double& interval() {return interval_;}
+  inline virtual double& interval() {return interval_;}
 
   // Set the application parameters
   virtual void setApply();
@@ -161,19 +162,19 @@ public:
   inline virtual casacore::String siminfo() { return applyinfo(); };
 
   // Trigger calibration of weights
-  inline casacore::Bool& calWt() { return calWt_; };
+  inline bool& calWt() { return calWt_; };
 
   // Apply calibration to data in VisBuffer (correct casacore::Data or corrupt Model)
   //  (in-place versions)
-  virtual void correct(VisBuffer& vb, casacore::Bool trial=false);
-  virtual void correct2(vi::VisBuffer2& vb, casacore::Bool trial=false, 
-			casacore::Bool doWtSp=false, casacore::Bool dosync=true);
+  virtual void correct(VisBuffer& vb, bool trial=false);
+  virtual void correct2(vi::VisBuffer2& vb, bool trial=false, 
+			bool doWtSp=false, bool dosync=true);
   virtual void corrupt(VisBuffer& vb);
   virtual void corrupt2(vi::VisBuffer2& vb);
 
   // Apply calibration to data in VisBuffer; 
   //  (alternate output versions)
-  virtual void correct(VisBuffer& vb, casacore::Cube<casacore::Complex>& Vout,casacore::Bool trial=false);
+  virtual void correct(VisBuffer& vb, casacore::Cube<casacore::Complex>& Vout,bool trial=false);
   virtual void corrupt(VisBuffer& vb, casacore::Cube<casacore::Complex>& Mout);
   virtual void corrupt2(vi::VisBuffer2& vb, casacore::Cube<casacore::Complex>& Mout);
 
@@ -187,11 +188,11 @@ public:
   virtual void currMetaNote();
 
   // Set the print level
-  inline void setPrtlev(const casacore::Int& prtlev) { prtlev_=prtlev; };
+  inline void setPrtlev(const int& prtlev) { prtlev_=prtlev; };
 
   // Baseline index from antenna indices: (assumes a1<=a2 !!)
-  inline casacore::Int blnidx(const casacore::Int& a1, 
-		    const casacore::Int& a2) { return  a1*nAnt() - a1*(a1+1)/2 + a2; };
+  inline int blnidx(const int& a1, 
+		    const int& a2) { return  a1*nAnt() - a1*(a1+1)/2 + a2; };
 
   inline casacore::String& extraTag() { return extratag_; };
 
@@ -221,50 +222,50 @@ public:
 
   // Access (public) to current solution parameters and matrices
   inline virtual casacore::Cube<casacore::Complex>& currCPar()  {return (*currCPar_[currSpw()]);};
-  inline virtual casacore::Cube<casacore::Float>&   currRPar()  {return (*currRPar_[currSpw()]);};
-  inline virtual casacore::Cube<casacore::Bool>&    currParOK() {return (*currParOK_[currSpw()]);};
+  inline virtual casacore::Cube<float>&   currRPar()  {return (*currRPar_[currSpw()]);};
+  inline virtual casacore::Cube<bool>&    currParOK() {return (*currParOK_[currSpw()]);};
 
 
 protected:
 
   // Set applied state flag
-  inline void setApplied(const casacore::Bool& flag) {applied_=flag;};
+  inline void setApplied(const bool& flag) {applied_=flag;};
 
   inline casacore::String& msName() { return msName_; };
 
   // General Shape Info 
-  inline casacore::Int& nSpw() { return nSpw_; };
-  inline casacore::Int& nAnt() { return nAnt_; };
-  inline casacore::Int& nBln() { return nBln_; };
+  inline int& nSpw() { return nSpw_; };
+  inline int& nAnt() { return nAnt_; };
+  inline int& nBln() { return nBln_; };
 
   // The number of sets of parameters under consideration
-  virtual casacore::Int& nElem()=0;
+  virtual int& nElem()=0;
 
   // Number of Calibration matrices on ant/bln axis
-  virtual casacore::Int nCalMat()=0;
+  virtual int nCalMat()=0;
 
   // Current in-focus spw
-  inline casacore::Int& currSpw() { return currSpw_; };
+  inline int& currSpw() { return currSpw_; };
 
   // Current coords
-  inline casacore::Double& lastTime()                { return lastTime_(currSpw()); };
-  inline casacore::Double& currTime()                { return currTime_(currSpw()); };
-  inline casacore::Int&    currScan()                { return currScan_(currSpw()); };
-  inline casacore::Int&    currObs()                 { return currObs_(currSpw()); };
-  inline casacore::Int&    currField()               { return currField_(currSpw()); };
-  inline casacore::Int&    currIntent()              { return currIntent_(currSpw()); };
-  inline casacore::Vector<casacore::Double>& currFreq()        { return currFreq_; };
+  inline double& lastTime()                { return lastTime_(currSpw()); };
+  inline double& currTime()                { return currTime_(currSpw()); };
+  inline int&    currScan()                { return currScan_(currSpw()); };
+  inline int&    currObs()                 { return currObs_(currSpw()); };
+  inline int&    currField()               { return currField_(currSpw()); };
+  inline int&    currIntent()              { return currIntent_(currSpw()); };
+  inline casacore::Vector<double>& currFreq()        { return currFreq_; };
 
-  inline casacore::Double& refTime()                 { return refTime_; };
-  inline casacore::Double& refFreq()                 { return refFreq_; };
+  inline double& refTime()                 { return refTime_; };
+  inline double& refFreq()                 { return refFreq_; };
 
   // Current spectral shapes
-  inline casacore::Int& nChanPar()              { return nChanPar_[currSpw_]; };
-  inline casacore::Int& nChanMat()              { return nChanMat_[currSpw_]; };
-  inline casacore::Int& startChan()             { return startChan_[currSpw_];};
-  inline casacore::Vector<casacore::Int>& nChanParList()  { return nChanPar_; };
-  inline casacore::Vector<casacore::Int>& nChanMatList()  { return nChanMat_; };
-  inline casacore::Vector<casacore::Int>& startChanList() { return startChan_;};
+  inline int& nChanPar()              { return nChanPar_[currSpw_]; };
+  inline int& nChanMat()              { return nChanMat_[currSpw_]; };
+  inline int& startChan()             { return startChan_[currSpw_];};
+  inline casacore::Vector<int>& nChanParList()  { return nChanPar_; };
+  inline casacore::Vector<int>& nChanMatList()  { return nChanMat_; };
+  inline casacore::Vector<int>& startChanList() { return startChan_;};
 
   // Access to matrix renderings of Visibilities
   inline VisVector& V() { return (*V_[currSpw()]); };
@@ -272,13 +273,13 @@ protected:
   // Validation of calibration parameters
   inline void invalidateP() {PValid_(currSpw())=false;};
   inline void validateP()   {PValid_(currSpw())=true;};
-  inline casacore::Bool PValid()      {return PValid_(currSpw());};
+  inline bool PValid()      {return PValid_(currSpw());};
 
   // Invalidate cal matrices generically 
   virtual void invalidateCalMat()=0;
 
   // Access to weight-scaling factors
-  inline casacore::Cube<casacore::Float>& currWtScale() { return (*currWtScale_[currSpw()]); };
+  inline casacore::Cube<float>& currWtScale() { return (*currWtScale_[currSpw()]); };
 
   // Flag counting
   virtual void countInFlag(const VisBuffer& vb);
@@ -287,16 +288,16 @@ protected:
   virtual void countOutFlag2(const vi::VisBuffer2& vb);
 
   // Row-by-row apply to a casacore::Cube<casacore::Complex> (generic)
-  virtual void applyCal(VisBuffer& vb, casacore::Cube<casacore::Complex>& Vout,casacore::Bool trial=false)=0;
+  virtual void applyCal(VisBuffer& vb, casacore::Cube<casacore::Complex>& Vout,bool trial=false)=0;
   virtual void applyCal2(vi::VisBuffer2& vb, 
-			 casacore::Cube<casacore::Complex>& Vout,casacore::Cube<casacore::Float>& Wout,
-			 casacore::Bool trial=false)=0;
+			 casacore::Cube<casacore::Complex>& Vout,casacore::Cube<float>& Wout,
+			 bool trial=false)=0;
 
   // Synchronize "gains" with a VisBuffer or another VisCal
   virtual void syncCal(const VisBuffer& vb,
-		       const casacore::Bool& doInv=false);
+		       const bool& doInv=false);
   virtual void syncCal2(const vi::VisBuffer2& vb,
-		       const casacore::Bool& doInv=false);
+		       const bool& doInv=false);
   virtual void syncCal(VisCal& vc);
 
   // Set internal meta data from a VisBuffer or another VisCal
@@ -304,20 +305,20 @@ protected:
   virtual void syncMeta2(const vi::VisBuffer2& vb);
   void syncMeta(VisCal& vc);
 
-  void syncMeta(const casacore::Int& spw,
-		const casacore::Double& time,
-		const casacore::Int& field,
-		const casacore::Vector<casacore::Double>& freq,
-		const casacore::Int& nchan);
+  void syncMeta(const int& spw,
+		const double& time,
+		const int& field,
+		const casacore::Vector<double>& freq,
+		const int& nchan);
 
   // Set the calibration matrix channelization
-  void setCalChannelization(const casacore::Int& nChanDat);
+  void setCalChannelization(const int& nChanDat);
 
   // Test for need of new calibration
   void checkCurrCal();
 
   // Synchronize "gains" with current meta-data
-  virtual void syncCal(const casacore::Bool& doInv=false);
+  virtual void syncCal(const bool& doInv=false);
 
   // Sync parameters for current meta data
   virtual void syncPar();
@@ -326,13 +327,13 @@ protected:
   virtual void calcPar();
 
   // Sync matrices generically for current meta data 
-  virtual void syncCalMat(const casacore::Bool& doInv=false)=0;
+  virtual void syncCalMat(const bool& doInv=false)=0;
 
   // Return print (cout) level
-  inline casacore::Int& prtlev() { return prtlev_; };
+  inline int& prtlev() { return prtlev_; };
 
   // set current field index vector to given field id
-  void setCurrField(const casacore::Int& ifld);
+  void setCurrField(const int& ifld);
 
   // Access to the MSMetaInfoForCal (throws if none)
   const MSMetaInfoForCal& msmc() const
@@ -360,63 +361,63 @@ private:
   const bool delmsmc_;  // must delete _only_ if locally formed
 
   // Number of Spectral windows
-  casacore::Int nSpw_;
+  int nSpw_;
 
   // Number of antennas
-  casacore::Int nAnt_;
+  int nAnt_;
 
   // Number of baselines
-  casacore::Int nBln_;
+  int nBln_;
 
   // Current synchronized spw
-  casacore::Int currSpw_;
+  int currSpw_;
 
   // Current indices
-  casacore::Vector<casacore::Double> currTime_;
-  casacore::Vector<casacore::Int> currScan_;
-  casacore::Vector<casacore::Int> currObs_;
-  casacore::Vector<casacore::Int> currField_;
-  casacore::Vector<casacore::Int> currIntent_;
-  casacore::Vector<casacore::Double> currFreq_;
-  casacore::Vector<casacore::Double> lastTime_;
-  casacore::Double refTime_;
-  casacore::Double refFreq_;
+  casacore::Vector<double> currTime_;
+  casacore::Vector<int> currScan_;
+  casacore::Vector<int> currObs_;
+  casacore::Vector<int> currField_;
+  casacore::Vector<int> currIntent_;
+  casacore::Vector<double> currFreq_;
+  casacore::Vector<double> lastTime_;
+  double refTime_;
+  double refFreq_;
 
   // Channel counts
-  casacore::Vector<casacore::Int> nChanPar_, nChanMat_;
-  casacore::Vector<casacore::Int> startChan_;
+  casacore::Vector<int> nChanPar_, nChanMat_;
+  casacore::Vector<int> startChan_;
 
   // Solution timescale (context-dependent)
-  casacore::Double interval_;
+  double interval_;
 
   // Application flag
-  casacore::Bool applied_;
+  bool applied_;
 
   // In-focus channel for single-chan solves on multi-chan data
-  casacore::Int focusChan_;
+  int focusChan_;
 
   // VisVector wrapper (per Spw)
   casacore::PtrBlock<VisVector*> V_;
 
   // Current parameters
   casacore::PtrBlock<casacore::Cube<casacore::Complex>*>  currCPar_;   // [nSpw](nPar,nChanPar,nElm)
-  casacore::PtrBlock<casacore::Cube<casacore::Float>*>    currRPar_;   // [nSpw](nPar,nChanPar,nElm)
-  casacore::PtrBlock<casacore::Cube<casacore::Bool>*>     currParOK_;  // [nSpw](nPar,nChanPar,nElm)
+  casacore::PtrBlock<casacore::Cube<float>*>    currRPar_;   // [nSpw](nPar,nChanPar,nElm)
+  casacore::PtrBlock<casacore::Cube<bool>*>     currParOK_;  // [nSpw](nPar,nChanPar,nElm)
 
   // Paremeter validity
-  casacore::Vector<casacore::Bool> PValid_;
+  casacore::Vector<bool> PValid_;
 
   // Trigger calibration of weights
-  casacore::Bool calWt_;
+  bool calWt_;
 
   // Weight scale factors
-  casacore::PtrBlock<casacore::Cube<casacore::Float>*> currWtScale_;  // [nSpw](nPar,nChan,nElm)
+  casacore::PtrBlock<casacore::Cube<float>*> currWtScale_;  // [nSpw](nPar,nChan,nElm)
 
   // Flag counting
-  casacore::Int64 ndataIn_, nflagIn_, nflagOut_;
+  std::int64_t ndataIn_, nflagIn_, nflagOut_;
 
   // Print level
-  casacore::Int prtlev_;
+  int prtlev_;
 
   casacore::String extratag_;  // e.g. to tag as noise scale
 
@@ -435,11 +436,11 @@ public:
   // Constructor
   VisMueller(VisSet& vs);
 
-  VisMueller(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  VisMueller(casacore::String msname,int MSnAnt,int MSnSpw);
 
   VisMueller(const MSMetaInfoForCal& msmc);
 
-  VisMueller(const casacore::Int& nAnt);
+  VisMueller(const int& nAnt);
 
   virtual ~VisMueller();
 
@@ -455,27 +456,27 @@ public:
 protected:
 
   // Total number of parameter sets required
-  virtual casacore::Int& nElem() { return nBln(); };
+  virtual int& nElem() { return nBln(); };
 
   // Number of Cal Matrices to form on baseline axis
   //  (Mueller, apply context: nBln())
-  virtual casacore::Int nCalMat() { return nBln(); };
+  virtual int nCalMat() { return nBln(); };
 
   // Are the parameters the matrix elements? 
   //   (or is a non-trivial calculation required?)
   //    (Must be implemented in specializations!)
-  virtual casacore::Bool trivialMuellerElem()=0;
+  virtual bool trivialMuellerElem()=0;
 
   // Are we applying via Mueller multiplication?
   //   (necessarily true for native Muellers)
-  virtual casacore::Bool applyByMueller() { return true; };
+  virtual bool applyByMueller() { return true; };
 
   // Access to matrix renderings of Muellers
   inline Mueller& M()   { return (*M_[currSpw()]); };
 
   // Access to current matrices
   inline casacore::Cube<casacore::Complex>& currMElem()   {return (*currMElem_[currSpw()]);};
-  inline casacore::Cube<casacore::Bool>&    currMElemOK() {return (*currMElemOK_[currSpw()]);};
+  inline casacore::Cube<bool>&    currMElemOK() {return (*currMElemOK_[currSpw()]);};
 
   // Invalidate cal matrices generically (at this level, just Mueller)
   inline virtual void invalidateCalMat() { invalidateM(); };
@@ -483,27 +484,27 @@ protected:
   // Validation of Mueller matrices (for currSpw)
   inline void invalidateM() {MValid_(currSpw())=false;};
   inline void validateM()   {MValid_(currSpw())=true;};
-  inline casacore::Bool MValid()      {return MValid_(currSpw());};
+  inline bool MValid()      {return MValid_(currSpw());};
 
   // Row-by-row apply to a casacore::Cube<casacore::Complex> (applyByMueller override)
-  virtual void applyCal(VisBuffer& vb, casacore::Cube<casacore::Complex>& Vout,casacore::Bool trial=false);
+  virtual void applyCal(VisBuffer& vb, casacore::Cube<casacore::Complex>& Vout,bool trial=false);
   virtual void applyCal2(vi::VisBuffer2& vb, 
-			 casacore::Cube<casacore::Complex>& Vout,casacore::Cube<casacore::Float>& Wout,
-			 casacore::Bool trial=false);
+			 casacore::Cube<casacore::Complex>& Vout,casacore::Cube<float>& Wout,
+			 bool trial=false);
   //  { throw(casacore::AipsError("VisMueller::applyCal2 NYI!!!!!!!!!!!!!")); };
 
   // Sync matrices for current meta data (Mueller override)
-  virtual void syncCalMat(const casacore::Bool& doInv=false);
+  virtual void syncCalMat(const bool& doInv=false);
 
   // Sync Mueller matrix elements for current parameters
-  virtual void syncMueller(const casacore::Bool& doInv=false);
+  virtual void syncMueller(const bool& doInv=false);
 
   // Calculate an ensemble of Mueller matrices (all baselines, channels)
   virtual void calcAllMueller();
 
   // Calculate a single Mueller matrix by some means
-  virtual void calcOneMueller(casacore::Vector<casacore::Complex>& mat, casacore::Vector<casacore::Bool>& mOk,
-			      const casacore::Vector<casacore::Complex>& par, const casacore::Vector<casacore::Bool>& pOk);
+  virtual void calcOneMueller(casacore::Vector<casacore::Complex>& mat, casacore::Vector<bool>& mOk,
+			      const casacore::Vector<casacore::Complex>& par, const casacore::Vector<bool>& pOk);
 
   // Invert Mueller matrices
   virtual void invMueller();
@@ -523,7 +524,7 @@ protected:
   virtual void calcWtScale();
 
   // Update the wt vector for a baseline
-  virtual void updateWt(casacore::Vector<casacore::Float>& wt,const casacore::Int& a1,const casacore::Int& a2);
+  virtual void updateWt(casacore::Vector<float>& wt,const int& a1,const int& a2);
 
 
 private:
@@ -542,10 +543,10 @@ private:
 
   // Current Mueller matrix elements
   casacore::PtrBlock<casacore::Cube<casacore::Complex>*> currMElem_;    // [nSpw]([1,2,4,16],nChanMat,nBln)
-  casacore::PtrBlock<casacore::Cube<casacore::Bool>*>    currMElemOK_;  // [nSpw]([1,2,4,16],nChanMat,nBln)
+  casacore::PtrBlock<casacore::Cube<bool>*>    currMElemOK_;  // [nSpw]([1,2,4,16],nChanMat,nBln)
 
   // Mueller validity
-  casacore::Vector<casacore::Bool> MValid_;
+  casacore::Vector<bool> MValid_;
 
 };
 
@@ -563,11 +564,11 @@ public:
   // Constructor
   VisJones(VisSet& vs);
 
-  VisJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  VisJones(casacore::String msname,int MSnAnt,int MSnSpw);
 
   VisJones(const MSMetaInfoForCal& msmc);
 
-  VisJones(const casacore::Int& nAnt);
+  VisJones(const int& nAnt);
 
   virtual ~VisJones();
 
@@ -588,24 +589,24 @@ public:
 protected:
 
   // Number of parameter sets is number of antennas
-  inline virtual casacore::Int& nElem() { return nAnt(); };
+  inline virtual int& nElem() { return nAnt(); };
 
   // Number of Cal Matrices to form on antenna axis
   //  (Jones, apply context: nAnt())
-  virtual casacore::Int nCalMat() { return nAnt(); };
+  virtual int nCalMat() { return nAnt(); };
 
   // Jones matrices can never be trivial Muellers!
-  virtual casacore::Bool trivialMuellerElem() { return false; };
+  virtual bool trivialMuellerElem() { return false; };
 
   // Are the parameters the Jones matrix elements?
   //   (or is a non-trivial calculation required?)
   //    (Must be implemented in specializations!)
-  virtual casacore::Bool trivialJonesElem()=0;
+  virtual bool trivialJonesElem()=0;
 
   // Are we applying via Mueller or Jones multiplication?
   //   (probably by Jones for native Jones?)
-  virtual casacore::Bool applyByMueller() { return false; };
-  virtual casacore::Bool applyByJones()   { return true; };
+  virtual bool applyByMueller() { return false; };
+  virtual bool applyByJones()   { return true; };
 
   // Access to matrix renderings of Jones matrices
   inline Jones& J1() { return *J1_[currSpw()]; };
@@ -613,7 +614,7 @@ protected:
 
   // Access to Jones matrix element array
   inline casacore::Cube<casacore::Complex>& currJElem() {return (*currJElem_[currSpw()]);};
-  inline casacore::Cube<casacore::Bool>& currJElemOK()  {return (*currJElemOK_[currSpw()]);};
+  inline casacore::Cube<bool>& currJElemOK()  {return (*currJElemOK_[currSpw()]);};
 
   // Invalidate cal matrices generically (at this level, both Mueller and Jones)
   inline virtual void invalidateCalMat() { invalidateM(); invalidateJ(); };
@@ -621,30 +622,30 @@ protected:
   // Validation of Jones matrices
   inline void invalidateJ() {JValid_(currSpw())=false;};
   inline void validateJ()   {JValid_(currSpw())=true;};
-  inline casacore::Bool JValid()      {return JValid_(currSpw());};
+  inline bool JValid()      {return JValid_(currSpw());};
 
   // Row-by-row apply to a casacore::Cube<casacore::Complex> (applyByJones override)
-  virtual void applyCal(VisBuffer& vb, casacore::Cube<casacore::Complex>& Vout,casacore::Bool trial=false);
+  virtual void applyCal(VisBuffer& vb, casacore::Cube<casacore::Complex>& Vout,bool trial=false);
   virtual void applyCal2(vi::VisBuffer2& vb, 
-			 casacore::Cube<casacore::Complex>& Vout,casacore::Cube<casacore::Float>& Wout,
-			 casacore::Bool trial=false);
+			 casacore::Cube<casacore::Complex>& Vout,casacore::Cube<float>& Wout,
+			 bool trial=false);
 
   // Sync matrices for current meta data (VisJones override)
-  virtual void syncCalMat(const casacore::Bool& doInv=false);
+  virtual void syncCalMat(const bool& doInv=false);
 
   // Calculate an ensemble of Mueller matrices (all baselines, channels)
   //  (only meaningful if applyByMueller()=T)
   virtual void calcAllMueller();
 
   // Synchronize current Jones matrices
-  virtual void syncJones(const casacore::Bool& doInv=false);
+  virtual void syncJones(const bool& doInv=false);
 
   // Calculate an ensemble of Jones matrices (all antennas, channels)
   virtual void calcAllJones();
 
   // Calculate a single Jones matrix by some means from parameters
-  virtual void calcOneJones(casacore::Vector<casacore::Complex>& mat, casacore::Vector<casacore::Bool>& mOk, 
-			    const casacore::Vector<casacore::Complex>& par, const casacore::Vector<casacore::Bool>& pOk );
+  virtual void calcOneJones(casacore::Vector<casacore::Complex>& mat, casacore::Vector<bool>& mOk, 
+			    const casacore::Vector<casacore::Complex>& par, const casacore::Vector<bool>& pOk );
 
   // Invert Jones matrices
   virtual void invJones();
@@ -664,8 +665,8 @@ protected:
   virtual void calcWtScale();
 
   // Update the wt vector for a baseline
-  virtual void updateWt(casacore::Vector<casacore::Float>& wt,const casacore::Int& a1,const casacore::Int& a2);
-  virtual void updateWt2(casacore::Matrix<casacore::Float>& wt,const casacore::Int& a1,const casacore::Int& a2);
+  virtual void updateWt(casacore::Vector<float>& wt,const int& a1,const int& a2);
+  virtual void updateWt2(casacore::Matrix<float>& wt,const int& a1,const int& a2);
 
 private:
 
@@ -684,10 +685,10 @@ private:
 
   // Current Jones matrix-element arrays
   casacore::PtrBlock<casacore::Cube<casacore::Complex>*> currJElem_;    // [nSpw](nJElem,nChanMat,nAnt)
-  casacore::PtrBlock<casacore::Cube<casacore::Bool>*>    currJElemOK_;  // [nSpw](nJElem,nChanMat,nAnt)
+  casacore::PtrBlock<casacore::Cube<bool>*>    currJElemOK_;  // [nSpw](nJElem,nChanMat,nAnt)
 
   // Jones validity, per spw
-  casacore::Vector<casacore::Bool> JValid_;
+  casacore::Vector<bool> JValid_;
 
 
 };

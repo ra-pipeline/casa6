@@ -34,7 +34,7 @@ namespace casa {
 Vi2ArrayIdDataProvider::Vi2ArrayIdDataProvider(
 	vi::VisibilityIterator2 *vi2,
 	const std::set<MSMainEnums::PredefinedColumns> &mergedColumns,
-	Bool omit_flagged_data)
+	bool omit_flagged_data)
 	: Vi2DataProvider(
 		vi2,
 		mergedColumns,
@@ -42,7 +42,7 @@ Vi2ArrayIdDataProvider::Vi2ArrayIdDataProvider(
 		omit_flagged_data,
 		false) {}
 
-const Vector<Int>& Vi2ArrayIdDataProvider::dataArray() {
+const Vector<int>& Vi2ArrayIdDataProvider::dataArray() {
 	return vi2->getVisBuffer()->arrayId();
 }
 

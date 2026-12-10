@@ -39,7 +39,7 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 extern Applicator applicator;
 
-  CubeMajorCycleAlgorithm::CubeMajorCycleAlgorithm() : myName_p("CubeMajorCycleAlgorithm"),  ftmRec_p(0), iftmRec_p(0), polRep_p(0),startmodel_p(0), residualNames_p(0), psfNames_p(0), sumwtNames_p(0), weightNames_p(0), pbNames_p(0), movingSource_p(""),status_p(False), retuning_p(True), doPB_p(False), nterms_p(0){
+  CubeMajorCycleAlgorithm::CubeMajorCycleAlgorithm() : myName_p("CubeMajorCycleAlgorithm"),  ftmRec_p(0), iftmRec_p(0), polRep_p(0),startmodel_p(0), residualNames_p(0), psfNames_p(0), sumwtNames_p(0), weightNames_p(0), pbNames_p(0), movingSource_p(""),status_p(false), retuning_p(true), doPB_p(false), nterms_p(0){
 	
 }
 CubeMajorCycleAlgorithm::~CubeMajorCycleAlgorithm() {
@@ -70,12 +70,12 @@ void CubeMajorCycleAlgorithm::get() {
 	//Somewhere before this we have to make sure that vecSelPars has more than 0 fields)
 	dataSel_p.resize(vecSelParsRec.nfields());
 	/// Fill the private variables
-	for (Int k=0; k < Int(dataSel_p.nelements()); ++k){
+	for (int k=0; k < int(dataSel_p.nelements()); ++k){
 		(dataSel_p[k]).fromRecord(vecSelParsRec.asRecord(casacore::ValueToString(k)));
 	//	cerr << k << "datasel " << vecSelParsRec.asRecord(casacore::ValueToString(k)) << endl;
 	}
 	//imsel and gridsel should be the same numbers (number of image fields)
-	Int nmajorcycles=0;
+	int nmajorcycles=0;
 	if(controlRecord_p.isDefined("nmajorcycles"))
 		controlRecord_p.get("nmajorcycles",nmajorcycles);
 	imSel_p.resize(vecImParsRec.nfields());
@@ -90,7 +90,7 @@ void CubeMajorCycleAlgorithm::get() {
 	//Int CPUID;
 	//MPI_Comm_rank(MPI_COMM_WORLD, &CPUID);
 	//////////////////
-	for (uInt k=0; k < imSel_p.nelements(); ++k){
+	for (unsigned int k=0; k < imSel_p.nelements(); ++k){
 		Record imSelRec=vecImParsRec.asRecord(casacore::ValueToString(k));
 		//cerr << k << " imsel " << imSelRec << endl;
 		if(imSelRec.isDefined("polrep"))
@@ -136,14 +136,14 @@ void CubeMajorCycleAlgorithm::put() {
 	
 void CubeMajorCycleAlgorithm::task(){
 	LogIO logger(LogOrigin("CubeMajorCycleAlgorithm", "task", WHERE));
-	status_p = True;
+	status_p = true;
         try{
           //Timer tim;
           //tim.mark();
           //SynthesisImagerVi2 imgr;
           //imgr.selectData(dataSel_p);
           // We do not use chanchunking in this model
-          for (uInt k=0; k < gridSel_p.nelements(); ++k)
+          for (unsigned int k=0; k < gridSel_p.nelements(); ++k)
             gridSel_p[k].chanchunks = 1;
           
           //imgr.defineImage(imSel_p,gridSel_p);
@@ -154,10 +154,10 @@ void CubeMajorCycleAlgorithm::task(){
           //std::shared_ptr<SIImageStore> subImStor=imstor->getSubImageStore(0, 1, chanId_p, nchan, 0,1);
           
           SynthesisImagerVi2 subImgr;
-	  subImgr.setCubeGridding(False);
-          for (Int k=0; k < Int(dataSel_p.nelements()); ++k){
+	  subImgr.setCubeGridding(false);
+          for (int k=0; k < int(dataSel_p.nelements()); ++k){
             //The original SynthesisImager would have cleared the model if it was requested
-            dataSel_p[k].incrmodel=True;
+            dataSel_p[k].incrmodel=true;
             dataSel_p[k].freqbeg="";
             subImgr.selectData(dataSel_p[k]);
           }
@@ -171,7 +171,7 @@ void CubeMajorCycleAlgorithm::task(){
           //Do multifield in one process only for now 
           //TODO if all fields have same nchan then partition all on all subcalls
           if(chanRange_p[0]==0){
-            for (uInt k=0; k < imSel_p.nelements(); ++k){
+            for (unsigned int k=0; k < imSel_p.nelements(); ++k){
               subImStorShared[k]=subImageStore(k);
               subImStor[k]=std::shared_ptr<SIImageStore>(subImStorShared[k]);
 	     
@@ -192,7 +192,7 @@ void CubeMajorCycleAlgorithm::task(){
               subImgr.defineImage(subImStor[0],  imSel_p[0], gridSel_p[0]);
             }
           }
-          subImgr.setCubeGridding(False);
+          subImgr.setCubeGridding(false);
           // TO DO get weight param and set weight
           // Modified to fix CAS-13660 bug for natural weight setting with uvtaper
           if(!weightParams_p.isDefined("type") ){
@@ -227,7 +227,7 @@ void CubeMajorCycleAlgorithm::task(){
             if(outrec.isDefined("tempfilenames")){
 	      returnRec_p.define("tempfilenames", outrec.asArrayString("tempfilenames"));
 	    }
-            for(uInt k=0; k < subImStor.nelements(); ++k){
+            for(unsigned int k=0; k < subImStor.nelements(); ++k){
               if(controlRecord_p.isDefined("dividebyweight") && controlRecord_p.asBool("dividebyweight")){
                 {
                   if(controlRecord_p.isDefined("normpars")){
@@ -235,7 +235,7 @@ void CubeMajorCycleAlgorithm::task(){
                     SynthesisNormalizer norm;
                     if(nterms_p[k] > 0){
                       if(!normpars.isDefined("nterms"))
-                        normpars.define("nterms", uInt(nterms_p[k]));
+                        normpars.define("nterms", static_cast<unsigned int>(nterms_p[k]));
                       normpars.define("deconvolver", "mtmfs");
                     }
                     
@@ -254,7 +254,7 @@ void CubeMajorCycleAlgorithm::task(){
                 if(subImStor[k]->hasModel())
                   subImStor[k]->model()->unlock();
               }
-              Int chanBeg=0; Int chanEnd=0;
+              int chanBeg=0; int chanEnd=0;
               if(k==0){
                 chanBeg=chanRange_p[0];
                 chanEnd=chanRange_p[1];
@@ -292,14 +292,14 @@ void CubeMajorCycleAlgorithm::task(){
             
       subImgr.makePB();
             
-            for(uInt k=0; k < subImStor.nelements(); ++k){
+            for(unsigned int k=0; k < subImStor.nelements(); ++k){
               if(controlRecord_p.isDefined("dividebyweight") && controlRecord_p.asBool("dividebyweight"))
 		{
                   if(controlRecord_p.isDefined("normpars")){
                     Record normpars=controlRecord_p.asRecord("normpars");
                     if(nterms_p[k] > 0){
                       if(!normpars.isDefined("nterms"))
-                        normpars.define("nterms", uInt(nterms_p[k]));
+                        normpars.define("nterms", static_cast<unsigned int>(nterms_p[k]));
                       normpars.define("deconvolver", "mtmfs");
                     }
                     //                        cerr  << k << " " << nterms_p[k] <<" NORMPARS " << normpars << endl;
@@ -319,7 +319,7 @@ void CubeMajorCycleAlgorithm::task(){
                     //subImStor[k]->psf()->flush();
                   }
 		}
-              Int chanBeg=0; Int chanEnd=0;
+              int chanBeg=0; int chanEnd=0;
               if(k==0){
                 chanBeg=chanRange_p[0];
                 chanEnd=chanRange_p[1];
@@ -347,7 +347,7 @@ void CubeMajorCycleAlgorithm::task(){
             }
           }
 	//cerr << "***Time gridding/ffting " << tim.real() << endl;
-          status_p = True;
+          status_p = true;
         }
         catch (AipsError x) {
 
@@ -374,7 +374,7 @@ void CubeMajorCycleAlgorithm::task(){
 	  }
 
           logger << LogIO::SEVERE << "Unknown exception "  << LogIO::POST;
-          status_p=False;
+          status_p=false;
         }
 }
 String&	CubeMajorCycleAlgorithm::name(){
@@ -384,7 +384,7 @@ String&	CubeMajorCycleAlgorithm::name(){
   shared_ptr<SIImageStore> CubeMajorCycleAlgorithm::subImageStore(const int imId){
 	//For some reason multiterm deconvolver is allowed with cubes !
 	String isMTdeconv="";
-        nterms_p.resize(imId+1, True);
+        nterms_p.resize(imId+1, true);
         nterms_p[imId]=-1;
 	if(imId==0 && imSel_p[imId].deconvolver=="mtmfs"){
           isMTdeconv=".tt0";
@@ -397,11 +397,11 @@ String&	CubeMajorCycleAlgorithm::name(){
 	if(imId > 0 && !Table::isReadable(sumwgtname)){
 		return multiTermImageStore(imId);
 	}
-	shared_ptr<ImageInterface<Float> >subpsf(nullptr);
-	shared_ptr<ImageInterface<Float> >subresid(nullptr);
-	shared_ptr<ImageInterface<Float> >submodel(nullptr);
-	shared_ptr<ImageInterface<Float> > subweight(nullptr);
-        shared_ptr<ImageInterface<Float> > subpb(nullptr);
+	shared_ptr<ImageInterface<float> >subpsf(nullptr);
+	shared_ptr<ImageInterface<float> >subresid(nullptr);
+	shared_ptr<ImageInterface<float> >submodel(nullptr);
+	shared_ptr<ImageInterface<float> > subweight(nullptr);
+        shared_ptr<ImageInterface<float> > subpb(nullptr);
 	//cerr << imId << " sumwt name " << sumwgtname << endl;
 	String workingdir="";
 	if(controlRecord_p.isDefined("workingdirectory"))
@@ -419,25 +419,25 @@ String&	CubeMajorCycleAlgorithm::name(){
 	else
 		workingdir="";
 	///Use user locking to make sure locks are compliant
-	PagedImage<Float> sumwt(sumwgtname, TableLock::UserLocking);
+	PagedImage<float> sumwt(sumwgtname, TableLock::UserLocking);
         sumwt.lock(FileLocker::Write, 200);
 	//PagedImage<Float> sumwt(sumwgtname, TableLock::AutoNoReadLocking);
-        if(sumwtNames_p.nelements() <= uInt(imId)){
-          sumwtNames_p.resize(imId+1, True);
-          psfNames_p.resize(imId+1, True);
-          residualNames_p.resize(imId+1, True);
+        if(sumwtNames_p.nelements() <= static_cast<unsigned int>(imId)){
+          sumwtNames_p.resize(imId+1, true);
+          psfNames_p.resize(imId+1, true);
+          residualNames_p.resize(imId+1, true);
           sumwtNames_p[imId]=sumwgtname;
           residualNames_p[imId]=residname;
           psfNames_p[imId]=psfname;
         }
-        Int nchannels=sumwt.shape()[3];
+        int nchannels=sumwt.shape()[3];
 
        
        
 	//Should be partitioning for main image only
 	//chanRange
-	Int chanBeg=0;
-	Int chanEnd=0;
+	int chanBeg=0;
+	int chanEnd=0;
 	if(imId==0){
 		chanBeg=chanRange_p[0];
 		chanEnd=chanRange_p[1];
@@ -474,19 +474,19 @@ String&	CubeMajorCycleAlgorithm::name(){
 	if(dopsf_p){
           //PagedImage<Float> psf(psfname, TableLock::UserNoReadLocking);
           //subpsf.reset(SpectralImageUtil::getChannel(psf, chanBeg, chanEnd, true));
-          getSubImage(subpsf, chanBeg, chanEnd, psfname, False);
+          getSubImage(subpsf, chanBeg, chanEnd, psfname, false);
 	  //cerr << "PBNAMES " << pbNames_p << endl;
 	  if(Table::isReadable(pbNames_p[imId])){
 
-	    doPB_p=True;
-	    getSubImage(subpb, chanBeg, chanEnd, pbNames_p[imId], False);
+	    doPB_p=true;
+	    getSubImage(subpb, chanBeg, chanEnd, pbNames_p[imId], false);
 	  }
 	}
 	else{
           //need to loop over all fields somewhere
           //PagedImage<Float> resid(residname, TableLock::UserNoReadLocking);
           //subresid.reset(SpectralImageUtil::getChannel(resid, chanBeg, chanEnd, true));
-          getSubImage(subresid, chanBeg, chanEnd, residname, False);
+          getSubImage(subresid, chanBeg, chanEnd, residname, false);
  
           if(controlRecord_p.isDefined("modelnames")){
 			Vector<String> modelnames(controlRecord_p.asArrayString("modelnames"));
@@ -499,8 +499,8 @@ String&	CubeMajorCycleAlgorithm::name(){
                           	
 				
 				///Pass some extra channels for interpolation while degridding..should match or be less than in SynthesisImager::tuneSelect
-				Int startmodchan=(chanBeg-2) >0 ? chanBeg-2 : 0;
-				Int endmodchan=(chanEnd+2) < nchannels ? chanEnd+2 : nchannels-1 ;
+				int startmodchan=(chanBeg-2) >0 ? chanBeg-2 : 0;
+				int endmodchan=(chanEnd+2) < nchannels ? chanEnd+2 : nchannels-1 ;
                                 if((gridSel_p[0]).ftmachine=="awphpg"){
                                   ////Only one channel is used
                                   startmodchan=chanBeg;
@@ -513,7 +513,7 @@ String&	CubeMajorCycleAlgorithm::name(){
 				//Bool writeisneeded=(imSel_p.nelements()!=1 || startmodel_p[imId].nelements() >0);
                                 //PagedImage<Float> model(modelnames[imId], TableLock::UserNoReadLocking);
 				//submodel.reset(SpectralImageUtil::getChannel(model, startmodchan, endmodchan, writeisneeded));
-				getSubImage(submodel, startmodchan, endmodchan, modelnames[imId], True);
+				getSubImage(submodel, startmodchan, endmodchan, modelnames[imId], true);
                                 //
                                 if(Table::isReadable(weightNames_p[imId])){
                                   divideModelByWeight(imSel_p[imId].imageName, submodel, startmodchan, endmodchan, weightNames_p[imId]);
@@ -530,11 +530,11 @@ String&	CubeMajorCycleAlgorithm::name(){
 	if(Table::isReadable(weightNames_p[imId])){
 	  //PagedImage<Float> weight(weightnames[imId], TableLock::UserNoReadLocking);
 	  //subweight.reset(SpectralImageUtil::getChannel(weight, chanBeg, chanEnd, true));
-	  getSubImage(subweight, chanBeg, chanEnd, weightNames_p[imId], True); 
+	  getSubImage(subweight, chanBeg, chanEnd, weightNames_p[imId], true); 
 	}
-	shared_ptr<ImageInterface<Float> >subsumwt(nullptr);
+	shared_ptr<ImageInterface<float> >subsumwt(nullptr);
         //	subsumwt.reset(SpectralImageUtil::getChannel(sumwt, chanBeg, chanEnd, true));
-        getSubImage(subsumwt, chanBeg, chanEnd, sumwgtname, True);
+        getSubImage(subsumwt, chanBeg, chanEnd, sumwgtname, true);
 	bool useweightimage=(subweight) ? true : false;
         shared_ptr<SIImageStore> subimstor(new SimpleSIImageStore(imSel_p[imId].imageName, submodel, subresid, subpsf, subweight, nullptr, nullptr, subsumwt, nullptr, subpb, nullptr, nullptr, useweightimage));
 	if(polRep_p[imId]< 0)
@@ -550,8 +550,8 @@ String&	CubeMajorCycleAlgorithm::name(){
 }
 
   
-  std::shared_ptr<SIImageStore> CubeMajorCycleAlgorithm::multiTermImageStore(const Int imId){
-	uInt nterms=0;
+  std::shared_ptr<SIImageStore> CubeMajorCycleAlgorithm::multiTermImageStore(const int imId){
+	unsigned int nterms=0;
 	String sumwgtname=imSel_p[imId].imageName+".sumwt.tt"+casacore::String(casacore::ValueToString(nterms));
 	while (Table::isReadable(sumwgtname)){
 		++nterms;
@@ -562,24 +562,24 @@ String&	CubeMajorCycleAlgorithm::name(){
 	}
 	nterms=(nterms+1)/2;
         nterms_p[imId]=nterms;
-        shared_ptr<SIImageStore> subimstor(new SIImageStoreMultiTerm(imSel_p[imId].imageName, nterms, True));
+        shared_ptr<SIImageStore> subimstor(new SIImageStoreMultiTerm(imSel_p[imId].imageName, nterms, true));
 	if(polRep_p[imId]< 0)
 		throw(AipsError("data polarization type is not defined"));
 	StokesImageUtil::PolRep polrep=(StokesImageUtil::PolRep)polRep_p[imId];
 	subimstor->setDataPolFrame(polrep);
 	return subimstor;
 }
-  void CubeMajorCycleAlgorithm::divideModelByWeight(casacore::String imageName, shared_ptr<ImageInterface<Float> >&submodel, const Int startchan, const Int endchan, const String weightname){
+  void CubeMajorCycleAlgorithm::divideModelByWeight(casacore::String imageName, shared_ptr<ImageInterface<float> >&submodel, const int startchan, const int endchan, const String weightname){
     if(controlRecord_p.isDefined("dividebyweight") && controlRecord_p.asBool("dividebyweight")){
       if(controlRecord_p.isDefined("normpars")){
                         Record normpars=controlRecord_p.asRecord("normpars");
                         SynthesisNormalizer norm;
                         norm.setupNormalizer(normpars);
-                        shared_ptr<ImageInterface<Float> > subweight(nullptr);
-                        getSubImage(subweight, startchan, endchan, weightname, True);
+                        shared_ptr<ImageInterface<float> > subweight(nullptr);
+                        getSubImage(subweight, startchan, endchan, weightname, true);
 			LatticeLocker lock1(*(subweight), FileLocker::Read);
 			LatticeLocker lock2(*(submodel), FileLocker::Read);
-                        std::shared_ptr<SIImageStore> subimstor(new SimpleSIImageStore(imageName, submodel, nullptr, nullptr, subweight, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, True));
+                        std::shared_ptr<SIImageStore> subimstor(new SimpleSIImageStore(imageName, submodel, nullptr, nullptr, subweight, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, true));
                         norm.setImageStore(subimstor);
                         norm.divideModelByWeight();
                         
@@ -599,39 +599,39 @@ void CubeMajorCycleAlgorithm::reset(){
 		iftmRec_p.resize();
 		polRep_p.resize();
 		chanRange_p.resize();
-		dopsf_p=False;
+		dopsf_p=false;
 		controlRecord_p=Record();
 		weightParams_p=Record();
 		returnRec_p=Record();
 		startmodel_p.resize();
-		status_p=False;
+		status_p=false;
                 residualNames_p.resize();
                 psfNames_p.resize();
                 sumwtNames_p.resize();
 		weightNames_p.resize();
                 pbNames_p.resize();
                 movingSource_p="";
-                retuning_p=True;
-                doPB_p=False;
+                retuning_p=true;
+                doPB_p=false;
                 nterms_p.resize();
                 
 	
 	
 }
 	
-  void CubeMajorCycleAlgorithm::getSubImage(std::shared_ptr<ImageInterface<Float> >& subimptr, const Int chanBeg, const Int chanEnd, const String imagename, const Bool copy){
+  void CubeMajorCycleAlgorithm::getSubImage(std::shared_ptr<ImageInterface<float> >& subimptr, const int chanBeg, const int chanEnd, const String imagename, const bool copy){
     LogIO os( LogOrigin("CubeMajorCycle","getSubImage",WHERE) );
-    std::shared_ptr<PagedImage<Float> > im(nullptr);
+    std::shared_ptr<PagedImage<float> > im(nullptr);
     {///work around
-      uInt exceptCounter=0;
+      unsigned int exceptCounter=0;
       while(true){
 	try{
-	  im.reset(new PagedImage<Float> (imagename, TableLock::UserLocking));
+	  im.reset(new PagedImage<float> (imagename, TableLock::UserLocking));
 	  //PagedImage<Float> im(imagename, TableLock::AutoNoReadLocking);
           im->lock(FileLocker::Read, 1000);
-          SubImage<Float> *tmpptr=nullptr;
+          SubImage<float> *tmpptr=nullptr;
           tmpptr=SpectralImageUtil::getChannel(*im, chanBeg, chanEnd, false);
-          subimptr.reset(new TempImage<Float>(TiledShape(tmpptr->shape(), tmpptr->niceCursorShape()), tmpptr->coordinates()));
+          subimptr.reset(new TempImage<float>(TiledShape(tmpptr->shape(), tmpptr->niceCursorShape()), tmpptr->coordinates()));
           
           if(copy)
             subimptr->copyData(*tmpptr);
@@ -662,18 +662,18 @@ void CubeMajorCycleAlgorithm::reset(){
 
   }
 
-  void CubeMajorCycleAlgorithm::writeBackToFullImage(const String imagename, const Int chanBeg, const Int chanEnd, std::shared_ptr<ImageInterface<Float> > subimptr){
+  void CubeMajorCycleAlgorithm::writeBackToFullImage(const String imagename, const int chanBeg, const int chanEnd, std::shared_ptr<ImageInterface<float> > subimptr){
     LogIO os( LogOrigin("CubeMajorCycle","writebacktofullimage",WHERE) );
-    std::shared_ptr<PagedImage<Float> > im(nullptr);
+    std::shared_ptr<PagedImage<float> > im(nullptr);
     {///work around
-      uInt exceptCounter=0;
+      unsigned int exceptCounter=0;
       while(true){
 	try{
-	  im.reset(new PagedImage<Float> (imagename, TableLock::UserLocking));
+	  im.reset(new PagedImage<float> (imagename, TableLock::UserLocking));
 	  
           
           //PagedImage<Float> im(imagename, TableLock::AutoLocking);
-          SubImage<Float> *tmpptr=nullptr;
+          SubImage<float> *tmpptr=nullptr;
           {
             tmpptr=SpectralImageUtil::getChannel(*im, chanBeg, chanEnd, true);
             LatticeLocker lock1 (*(tmpptr), FileLocker::Write);
@@ -707,21 +707,21 @@ void CubeMajorCycleAlgorithm::reset(){
 
     
   }
-  void CubeMajorCycleAlgorithm::copyBeamSet(ImageInterface<Float>& subpsf, const Int imageid){
+  void CubeMajorCycleAlgorithm::copyBeamSet(ImageInterface<float>& subpsf, const int imageid){
     //For now lets do for the main image only
     if(imageid != 0)
       return;
     ImageBeamSet iibeamset=subpsf.imageInfo().getBeamSet();
-    uInt nchan=chanRange_p[1]-chanRange_p[0]+1;
+    unsigned int nchan=chanRange_p[1]-chanRange_p[0]+1;
     if(nchan ==iibeamset.nchan()){
       Matrix<GaussianBeam> gbs=iibeamset.getBeams();
-      Cube<Float> beams(nchan, iibeamset.nstokes(),3);
+      Cube<float> beams(nchan, iibeamset.nstokes(),3);
       
-      for (uInt k=0; k < nchan; ++k){
-	for (uInt j=0; j < iibeamset.nstokes(); ++j){
+      for (unsigned int k=0; k < nchan; ++k){
+	for (unsigned int j=0; j < iibeamset.nstokes(); ++j){
 	  beams(k,j, 0)=gbs(k, 0).getMajor("arcsec");
 	  beams(k,j, 1)=gbs(k, 0).getMinor("arcsec");
-	  beams(k,j, 2)=gbs(k, 0).getPA("deg", True);
+	  beams(k,j, 2)=gbs(k, 0).getPA("deg", true);
 	}
       }
       returnRec_p.define("imageid", imageid);

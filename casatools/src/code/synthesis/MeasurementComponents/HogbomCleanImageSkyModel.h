@@ -83,16 +83,16 @@ class HogbomCleanImageSkyModel : public CleanImageSkyModel {
 public:
 
   // Solve for this SkyModel
-  virtual casacore::Bool solve (SkyEquation& me);
-  casacore::Matrix<casacore::Float>* makeMaskMatrix(const casacore::Int& nx, 
-				const casacore::Int& ny,
-				casacore::Int& newNx,
-				casacore::Int& newNy,
-				casacore::RO_LatticeIterator<casacore::Float>& maskIter,
-				casacore::Int& xbeg,
-				casacore::Int& xend,
-				casacore::Int& ybeg,
-				casacore::Int& yend);
+  virtual bool solve (SkyEquation& me);
+  casacore::Matrix<float>* makeMaskMatrix(const int& nx, 
+				const int& ny,
+				int& newNx,
+				int& newNy,
+				casacore::RO_LatticeIterator<float>& maskIter,
+				int& xbeg,
+				int& xend,
+				int& ybeg,
+				int& yend);
 
 private:
 };

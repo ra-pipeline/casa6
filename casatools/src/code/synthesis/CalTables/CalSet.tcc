@@ -64,7 +64,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // ------------------------------------------------------------------
 
 // From shape only, this is the solve context
-template<class T> CalSet<T>::CalSet(const casacore::Int& nSpw) :
+template<class T> CalSet<T>::CalSet(const int& nSpw) :
   calTableName_(""),
   nSpw_(nSpw),
   nPar_(0),
@@ -97,11 +97,11 @@ template<class T> CalSet<T>::CalSet(const casacore::Int& nSpw) :
 };
 
 // From shape only, this is the solve context
-template<class T> CalSet<T>::CalSet(const casacore::Int& nSpw,
-				    const casacore::Int& nPar,
-				    const casacore::Vector<casacore::Int>& nChan,
-				    const casacore::Int& nElem,
-				    const casacore::Vector<casacore::Int>& nTime) :
+template<class T> CalSet<T>::CalSet(const int& nSpw,
+				    const int& nPar,
+				    const casacore::Vector<int>& nChan,
+				    const int& nElem,
+				    const casacore::Vector<int>& nTime) :
   calTableName_(""),
   nSpw_(nSpw),
   nPar_(nPar),
@@ -139,9 +139,9 @@ template<class T> CalSet<T>::CalSet(const casacore::Int& nSpw,
 // From existing CalTable name, this is apply context
 template<class T> CalSet<T>::CalSet(const casacore::String& calTableName,
 				    const casacore::String& select,
-				    const casacore::Int& nSpw,
-				    const casacore::Int& nPar,
-				    const casacore::Int& nElem) : 
+				    const int& nSpw,
+				    const int& nPar,
+				    const int& nElem) : 
   calTableName_(calTableName),
   nSpw_(nSpw),
   nPar_(nPar),
@@ -184,10 +184,10 @@ template<class T> CalSet<T>::~CalSet() {
   deflate();
 }
 
-template<class T> void CalSet<T>::resize(const casacore::Int& nPar,
-					 const casacore::Vector<casacore::Int>& nChan,
-					 const casacore::Int& nElem,
-					 const casacore::Vector<casacore::Int>& nTime) {
+template<class T> void CalSet<T>::resize(const int& nPar,
+					 const casacore::Vector<int>& nChan,
+					 const int& nElem,
+					 const casacore::Vector<int>& nTime) {
   nPar_=nPar;
   nChan_=nChan;
   nElem_=nElem;
@@ -210,31 +210,31 @@ template<class T> void CalSet<T>::inflate() {
   // Delete exiting cache
   deflate();
 
-  for (casacore::Int ispw=0; ispw<nSpw_; ispw++) {
-    casacore::uInt ntime=nTime_(ispw);
+  for (int ispw=0; ispw<nSpw_; ispw++) {
+    unsigned int ntime=nTime_(ispw);
     if (ntime > 0) {
 
-      freq_[ispw]         = new casacore::Vector<casacore::Double>(nChan_(ispw),0.0);
+      freq_[ispw]         = new casacore::Vector<double>(nChan_(ispw),0.0);
       
-      MJDStart_[ispw]     = new casacore::Vector<casacore::Double>(ntime,0.0);
-      MJDStop_[ispw]      = new casacore::Vector<casacore::Double>(ntime,0.0);
-      MJDTimeStamp_[ispw] = new casacore::Vector<casacore::Double>(ntime,0.0);
+      MJDStart_[ispw]     = new casacore::Vector<double>(ntime,0.0);
+      MJDStop_[ispw]      = new casacore::Vector<double>(ntime,0.0);
+      MJDTimeStamp_[ispw] = new casacore::Vector<double>(ntime,0.0);
       fieldName_[ispw]    = new casacore::Vector<casacore::String>(ntime,"");
       sourceName_[ispw]   = new casacore::Vector<casacore::String>(ntime,"");
-      fieldId_[ispw]      = new casacore::Vector<casacore::Int>(ntime,-1);
+      fieldId_[ispw]      = new casacore::Vector<int>(ntime,-1);
 
       casacore::IPosition parshape(4,nPar_,nChan_(ispw),nElem_,ntime);
       par_[ispw]     = new casacore::Array<T>(parshape,(T)1.0);
-      parOK_[ispw]   = new casacore::Array<casacore::Bool>(parshape,false);
-      parErr_[ispw]  = new casacore::Array<casacore::Float>(parshape,0.0f);
-      parSNR_[ispw]  = new casacore::Array<casacore::Float>(parshape,0.0f);
+      parOK_[ispw]   = new casacore::Array<bool>(parshape,false);
+      parErr_[ispw]  = new casacore::Array<float>(parshape,0.0f);
+      parSNR_[ispw]  = new casacore::Array<float>(parshape,0.0f);
 
       //      iSolutionOK_[ispw]  = new casacore::Matrix<casacore::Bool>(nElem_,ntime,false);
-      iFit_[ispw]         = new casacore::Matrix<casacore::Float>(nElem_,ntime,0.0f);
-      iFitwt_[ispw]       = new casacore::Matrix<casacore::Float>(nElem_,ntime,0.0f);
-      solutionOK_[ispw]   = new casacore::Vector<casacore::Bool>(ntime,false);
-      fit_[ispw]          = new casacore::Vector<casacore::Float>(ntime,0.0f);
-      fitwt_[ispw]        = new casacore::Vector<casacore::Float>(ntime,0.0f);
+      iFit_[ispw]         = new casacore::Matrix<float>(nElem_,ntime,0.0f);
+      iFitwt_[ispw]       = new casacore::Matrix<float>(nElem_,ntime,0.0f);
+      solutionOK_[ispw]   = new casacore::Vector<bool>(ntime,false);
+      fit_[ispw]          = new casacore::Vector<float>(ntime,0.0f);
+      fitwt_[ispw]        = new casacore::Vector<float>(ntime,0.0f);
     }
   }
 
@@ -247,7 +247,7 @@ template<class T> void CalSet<T>::deflate() {
   
   // Delete parameter memory
 
-  for (casacore::Int ispw=0; ispw<nSpw_; ispw++) {
+  for (int ispw=0; ispw<nSpw_; ispw++) {
     if (MJDStart_[ispw])     delete MJDStart_[ispw];
     if (MJDStop_[ispw])      delete MJDStop_[ispw];
     if (MJDTimeStamp_[ispw]) delete MJDTimeStamp_[ispw];
@@ -315,31 +315,31 @@ template<class T> void CalSet<T>::load (const casacore::String& file,
   svjtab.select2(select);
 
   // Get no. of antennas and time slots
-  casacore::Int numberAnt = svjtab.maxAntenna() + 1;
+  int numberAnt = svjtab.maxAntenna() + 1;
 
   //  cout << "Initial selection: " << timer.all_usec()/1.0e6 << endl;
   timer.mark();
 
   AlwaysAssert(numberAnt==nElem_,casacore::AipsError)
 
-  casacore::Int nDesc=svjtab.nRowDesc();
-  casacore::Vector<casacore::Int> spwmap(nDesc,-1);
+  int nDesc=svjtab.nRowDesc();
+  casacore::Vector<int> spwmap(nDesc,-1);
 
-  casacore::Vector<casacore::Int> nRowPerCDI;
+  casacore::Vector<int> nRowPerCDI;
   svjtab.rowsPerCalDescId(nRowPerCDI);
 
   //  cout << "Optimized CDI count: " << timer.all_usec()/1.0e6 << endl;
   timer.mark();
 
-  for (casacore::Int idesc=0;idesc<nDesc;idesc++) {
+  for (int idesc=0;idesc<nDesc;idesc++) {
 
     // This cal desc
     CalDescRecord* calDescRec = new CalDescRecord (svjtab.getRowDesc(idesc));
 
     // Get this spw ID
-    casacore::Vector<casacore::Int> spwlist;
+    casacore::Vector<int> spwlist;
     calDescRec->getSpwId(spwlist);
-    casacore::Int nSpw; spwlist.shape(nSpw);
+    int nSpw; spwlist.shape(nSpw);
     if (nSpw > 1) {};  // ERROR!!!  Should only be one spw per cal desc!
     spwmap(idesc)=spwlist(0);
 
@@ -354,13 +354,13 @@ template<class T> void CalSet<T>::load (const casacore::String& file,
     // In next few steps, need to watch for repeat spws in new cal descs!!
 
     // Get number of channels this spw
-    casacore::Vector<casacore::Int> nchanlist;
+    casacore::Vector<int> nchanlist;
 
     calDescRec->getNumChan(nchanlist);
     nChan_(spwmap(idesc))=nchanlist(0);
 
     // Get channel range / start channel
-    casacore::Cube<casacore::Int> chanRange;
+    casacore::Cube<int> chanRange;
     calDescRec->getChanRange(chanRange);
     startChan_(spwmap(idesc))=chanRange(0,0,0);
 
@@ -380,20 +380,20 @@ template<class T> void CalSet<T>::load (const casacore::String& file,
   inflate();
 
   // Remember if we found and filled any solutions
-  casacore::Bool solfillok(false);
+  bool solfillok(false);
 
   //  cout << "CalSet inflated: " << timer.all_usec()/1.0e6 << endl;
 
 
   // Fill per caldesc
-  casacore::Double ttime(0.0);
-  for (casacore::Int idesc=0;idesc<nDesc;idesc++) {
+  double ttime(0.0);
+  for (int idesc=0;idesc<nDesc;idesc++) {
 
     //    cout << "CDI = " << idesc << " "<< flush;
 
     timer.mark();
 
-    casacore::Int thisSpw=spwmap(idesc);
+    int thisSpw=spwmap(idesc);
       
     // Reopen and globally select caltable
     //SolvableVisJonesTable svjtabspw(file);
@@ -417,7 +417,7 @@ template<class T> void CalSet<T>::load (const casacore::String& file,
 
     //    cout << " casacore::Sort: " << timer.all_usec()/1.0e6 << flush;
 
-    casacore::Int nrow = svjtabspw.nRowMain();
+    int nrow = svjtabspw.nRowMain();
     casacore::IPosition out(3,0,0,0);   // par, chan, row
     casacore::IPosition in(4,0,0,0,0);  // par, chan, ant, slot
     if (nrow>0) {
@@ -434,31 +434,31 @@ template<class T> void CalSet<T>::load (const casacore::String& file,
       ROSolvableCalSetMCol<T> *svjmcol;
       svjmcol= new ROSolvableCalSetMCol<T>(svjtabspw);
 
-      casacore::Vector<casacore::Int>    calDescId;  (*svjmcol).calDescId().getColumn(calDescId);
-      casacore::Vector<casacore::Double> time;       (*svjmcol).time().getColumn(time);
-      casacore::Vector<casacore::Double> interval;   (*svjmcol).interval().getColumn(interval);
-      casacore::Vector<casacore::Int>    antenna1;   (*svjmcol).antenna1().getColumn(antenna1);
+      casacore::Vector<int>    calDescId;  (*svjmcol).calDescId().getColumn(calDescId);
+      casacore::Vector<double> time;       (*svjmcol).time().getColumn(time);
+      casacore::Vector<double> interval;   (*svjmcol).interval().getColumn(interval);
+      casacore::Vector<int>    antenna1;   (*svjmcol).antenna1().getColumn(antenna1);
       //      cout << "antennas = " << antenna1 << endl;
-      casacore::Vector<casacore::Int>    fieldId;    (*svjmcol).fieldId().getColumn(fieldId);
+      casacore::Vector<int>    fieldId;    (*svjmcol).fieldId().getColumn(fieldId);
       //      cout << "fieldId = " << fieldId << endl;
       casacore::Vector<casacore::String> fieldName;  (*svjmcol).fieldName().getColumn(fieldName);
       casacore::Vector<casacore::String> sourceName; (*svjmcol).sourceName().getColumn(sourceName);
-      casacore::Vector<casacore::Bool>   totalSolOk; (*svjmcol).totalSolnOk().getColumn(totalSolOk);
-      casacore::Vector<casacore::Float>  totalFit;   (*svjmcol).totalFit().getColumn(totalFit);
-      casacore::Vector<casacore::Float>  totalFitWt; (*svjmcol).totalFitWgt().getColumn(totalFitWt);
+      casacore::Vector<bool>   totalSolOk; (*svjmcol).totalSolnOk().getColumn(totalSolOk);
+      casacore::Vector<float>  totalFit;   (*svjmcol).totalFit().getColumn(totalFit);
+      casacore::Vector<float>  totalFitWt; (*svjmcol).totalFitWgt().getColumn(totalFitWt);
       casacore::Array<T> gain;       (*svjmcol).gain().getColumn(gain);
-      casacore::Cube<casacore::Bool>     solOk;      (*svjmcol).solnOk().getColumn(solOk);
-      casacore::Cube<casacore::Float>    fit;        (*svjmcol).fit().getColumn(fit);
-      casacore::Cube<casacore::Float>    fitWt;      (*svjmcol).fitWgt().getColumn(fitWt);
-      casacore::Cube<casacore::Bool>     flag;       (*svjmcol).flag().getColumn(flag);
-      casacore::Cube<casacore::Float>    snr;        (*svjmcol).snr().getColumn(snr);
+      casacore::Cube<bool>     solOk;      (*svjmcol).solnOk().getColumn(solOk);
+      casacore::Cube<float>    fit;        (*svjmcol).fit().getColumn(fit);
+      casacore::Cube<float>    fitWt;      (*svjmcol).fitWgt().getColumn(fitWt);
+      casacore::Cube<bool>     flag;       (*svjmcol).flag().getColumn(flag);
+      casacore::Cube<float>    snr;        (*svjmcol).snr().getColumn(snr);
 
       // Read the calibration information
-      casacore::Double /*lastTime(-1.0),*/ thisTime(0.0), thisInterval(0.0);
-      casacore::Int islot(-1);
-      casacore::Int iant;
+      double /*lastTime(-1.0),*/ thisTime(0.0), thisInterval(0.0);
+      int islot(-1);
+      int iant;
 
-      for (casacore::Int irow=0; irow<nrow; irow++) {
+      for (int irow=0; irow<nrow; irow++) {
 	out(2)=irow;
 
 	thisTime=time(irow);
@@ -491,12 +491,12 @@ template<class T> void CalSet<T>::load (const casacore::String& file,
 	(*iFit_[thisSpw])(iant,islot) = fit(0,0,irow);
 	(*iFitwt_[thisSpw])(iant,islot) = fitWt(0,0,irow);
 	
-	for (casacore::Int ichan=0; ichan<nChan_(thisSpw); ichan++) {
+	for (int ichan=0; ichan<nChan_(thisSpw); ichan++) {
 
 
 	  out(1)=in(1)=ichan;
 
-	  for (casacore::Int ipar=0; ipar<nPar_; ipar++) {
+	  for (int ipar=0; ipar<nPar_; ipar++) {
 	    in(0)=out(0)=ipar;
 	    (*par_[thisSpw])(in)=gain(out);
 	    (*parOK_[thisSpw])(in) = (solOk(out) && !flag(out));
@@ -509,7 +509,7 @@ template<class T> void CalSet<T>::load (const casacore::String& file,
 
     //    cout << "cs fields = " << *fieldId_[thisSpw] << endl;
 
-    casacore::Double itime=timer.all_usec()/1.0e6;
+    double itime=timer.all_usec()/1.0e6;
     ttime+=itime;
 
     //    cout << " Totals: " << itime << " " << ttime << endl;
@@ -524,7 +524,7 @@ template<class T> void CalSet<T>::load (const casacore::String& file,
 
 };
 
-template<class T> void CalSet<T>::initCalTableDesc(const casacore::String& type, const casacore::Int& parType)
+template<class T> void CalSet<T>::initCalTableDesc(const casacore::String& type, const int& parType)
 {
   if (calTabDesc_) {delete calTabDesc_;calTabDesc_=NULL;}
   calTabDesc_=new CalTableDesc2(type,parType);
@@ -537,7 +537,7 @@ template<class T> void CalSet<T>::attach()
 
 template<class T> void CalSet<T>::store (const casacore::String& file, 
 					 const casacore::String& type,
-					 const casacore::Bool& append,
+					 const bool& append,
 					 const casacore::String& msname)
 {
   // Write the solutions to an output calibration table
@@ -547,8 +547,8 @@ template<class T> void CalSet<T>::store (const casacore::String& file,
   //
 
   // total rows to be written per Spw
-  casacore::Vector<casacore::Int> nRow(nSpw_,0);
-  for (casacore::Int iSpw=0;iSpw<nSpw_;iSpw++) 
+  casacore::Vector<int> nRow(nSpw_,0);
+  for (int iSpw=0;iSpw<nSpw_;iSpw++) 
     if (solutionOK_[iSpw])
       nRow(iSpw)=nElem_*ntrue(*(solutionOK_[iSpw]));
 
@@ -558,8 +558,8 @@ template<class T> void CalSet<T>::store (const casacore::String& file,
 
   // Initialization:
   // No. of rows in cal_main, cal_desc and cal_history
-  casacore::Int nMain = 0; 
-  casacore::Int nDesc = 0;
+  int nMain = 0; 
+  int nDesc = 0;
   //casacore::Int nHist = 0;
   
   if (calTabDesc_ == NULL)
@@ -595,19 +595,19 @@ template<class T> void CalSet<T>::store (const casacore::String& file,
   
   // Write every spw w/ max number of channels 
   //  (eventually, CalTable should permit variable-shape cols)
-  casacore::Int maxNumChan(1);
-  for (casacore::Int iSpw=0; iSpw<nSpw_; iSpw++) 
+  int maxNumChan(1);
+  for (int iSpw=0; iSpw<nSpw_; iSpw++) 
     if (par_[iSpw]!=NULL) 
       maxNumChan=std::max(maxNumChan,nChan_(iSpw));
 
   // Some default values
-  casacore::Double dzero = 0;
+  double dzero = 0;
   casacore::IPosition ip(2,1,maxNumChan);
 
   // CalDesc Sub-table records
   CalDescRecord* descRec;
-  casacore::Vector<casacore::Int> calDescNum(nSpw_); calDescNum=-1;
-  for (casacore::Int iSpw=0; iSpw<nSpw_; iSpw++) {
+  casacore::Vector<int> calDescNum(nSpw_); calDescNum=-1;
+  for (int iSpw=0; iSpw<nSpw_; iSpw++) {
 
     // Write a CalDesc for each spw which has solutions
     // Note: CalDesc index != SpwId, in general
@@ -620,8 +620,8 @@ template<class T> void CalSet<T>::store (const casacore::String& file,
       // Check if this spw already in CAL_DESC 
       //      cout << "spwCol = " << cd.spwId().getColumn() << endl;
 
-      casacore::Bool newCD(true);
-      for (casacore::Int iCD=0;iCD<nDesc;iCD++) {
+      bool newCD(true);
+      for (int iCD=0;iCD<nDesc;iCD++) {
 
 	casacore::IPosition iCDip(1,0);
 	if ( iSpw==(cd.spwId()(iCD))(iCDip) ) {
@@ -635,13 +635,13 @@ template<class T> void CalSet<T>::store (const casacore::String& file,
       if (newCD) {
 
 	// Cal_desc fields
-	casacore::Vector <casacore::Int> spwId(1,iSpw);
-	casacore::Matrix <casacore::Double> chanFreq(ip, dzero); 
-	casacore::Matrix <casacore::Double> chanWidth(ip, dzero);
+	casacore::Vector <int> spwId(1,iSpw);
+	casacore::Matrix <double> chanFreq(ip, dzero); 
+	casacore::Matrix <double> chanWidth(ip, dzero);
 	casacore::Array <casacore::String> polznType(ip, casacore::String(""));
-	casacore::Cube <casacore::Int> chanRange(casacore::IPosition(3,2,1,maxNumChan), 0);
-	casacore::Vector <casacore::Int> numChan(1,nChan_(iSpw));
-	for (casacore::Int ichan=0; ichan<nChan_(iSpw); ichan++) {
+	casacore::Cube <int> chanRange(casacore::IPosition(3,2,1,maxNumChan), 0);
+	casacore::Vector <int> numChan(1,nChan_(iSpw));
+	for (int ichan=0; ichan<nChan_(iSpw); ichan++) {
 	  chanRange(0,0,ichan)=startChan_(iSpw);
 	  chanRange(1,0,ichan)=startChan_(iSpw) + nChan_(iSpw) -1;
 	}
@@ -680,80 +680,80 @@ template<class T> void CalSet<T>::store (const casacore::String& file,
   
   // Starting row in this slot
 
-  for (casacore::Int iSpw=0; iSpw<nSpw_; iSpw++) {
+  for (int iSpw=0; iSpw<nSpw_; iSpw++) {
 
     // Write table for spws which have solutions
     if (par_[iSpw]!=NULL) {
 
       // Create references to cal data for this spw
-      casacore::Vector<casacore::Bool>    thisSolOK;        thisSolOK.reference(*(solutionOK_[iSpw]));
-      casacore::Vector<casacore::Double>  thisMJDTimeStamp; thisMJDTimeStamp.reference(*(MJDTimeStamp_[iSpw]));
-      casacore::Vector<casacore::Double>  thisMJDStart;     thisMJDStart.reference(*(MJDStart_[iSpw]));
-      casacore::Vector<casacore::Double>  thisMJDStop;      thisMJDStop.reference(*(MJDStop_[iSpw]));
-      casacore::Vector<casacore::Int>     thisFieldId;      thisFieldId.reference(*(fieldId_[iSpw]));
+      casacore::Vector<bool>    thisSolOK;        thisSolOK.reference(*(solutionOK_[iSpw]));
+      casacore::Vector<double>  thisMJDTimeStamp; thisMJDTimeStamp.reference(*(MJDTimeStamp_[iSpw]));
+      casacore::Vector<double>  thisMJDStart;     thisMJDStart.reference(*(MJDStart_[iSpw]));
+      casacore::Vector<double>  thisMJDStop;      thisMJDStop.reference(*(MJDStop_[iSpw]));
+      casacore::Vector<int>     thisFieldId;      thisFieldId.reference(*(fieldId_[iSpw]));
       casacore::Vector<casacore::String>  thisFieldName;    thisFieldName.reference(*(fieldName_[iSpw]));
       casacore::Vector<casacore::String>  thisSourceName;   thisSourceName.reference(*(sourceName_[iSpw]));
-      casacore::Vector<casacore::Float>   thisFit;          thisFit.reference(*(fit_[iSpw]));
-      casacore::Vector<casacore::Float>   thisFitwt;        thisFitwt.reference(*(fitwt_[iSpw]));
+      casacore::Vector<float>   thisFit;          thisFit.reference(*(fit_[iSpw]));
+      casacore::Vector<float>   thisFitwt;        thisFitwt.reference(*(fitwt_[iSpw]));
       //      casacore::Array<casacore::Complex>  thisAntGain;      thisAntGain.reference(*(par_[iSpw]));
       casacore::Array<T>  thisAntGain;      thisAntGain.reference(*(par_[iSpw]));
       //      casacore::Matrix<casacore::Bool>    thisISolutionOK;  thisISolutionOK.reference(*(iSolutionOK_[iSpw]));
-      casacore::Matrix<casacore::Float>   thisIFit;         thisIFit.reference(*(iFit_[iSpw]));
-      casacore::Matrix<casacore::Float>   thisIFitwt;       thisIFitwt.reference(*(iFitwt_[iSpw]));
+      casacore::Matrix<float>   thisIFit;         thisIFit.reference(*(iFit_[iSpw]));
+      casacore::Matrix<float>   thisIFitwt;       thisIFitwt.reference(*(iFitwt_[iSpw]));
 
-      casacore::Int thisnRow=nRow(iSpw);
+      int thisnRow=nRow(iSpw);
       
       // Only if there are rows to add to table
       if (thisnRow > 0) {
 
 	// These are constant columns (with boring values, currently)
-	casacore::Vector<casacore::Double> timeEP(thisnRow,0.0);
-	casacore::Vector<casacore::Int> feed1(thisnRow,0);
-	casacore::Vector<casacore::Int> arrayId(thisnRow,0);
-	casacore::Vector<casacore::Int> obsId(thisnRow,0);
-	casacore::Vector<casacore::Int> scanNum(thisnRow,0);
-	casacore::Vector<casacore::Int> procId(thisnRow,0);
-	casacore::Vector<casacore::Int> stateId(thisnRow,0);
-	casacore::Vector<casacore::Int> phaseId(thisnRow,0);
-	casacore::Vector<casacore::Int> pulsarBin(thisnRow,0);
-	casacore::Vector<casacore::Int> pulsarGateId(thisnRow,0);
-	casacore::Vector<casacore::Int> freqGroup(thisnRow,0);
-	casacore::Vector<casacore::Int> calHistId(thisnRow,0);
+	casacore::Vector<double> timeEP(thisnRow,0.0);
+	casacore::Vector<int> feed1(thisnRow,0);
+	casacore::Vector<int> arrayId(thisnRow,0);
+	casacore::Vector<int> obsId(thisnRow,0);
+	casacore::Vector<int> scanNum(thisnRow,0);
+	casacore::Vector<int> procId(thisnRow,0);
+	casacore::Vector<int> stateId(thisnRow,0);
+	casacore::Vector<int> phaseId(thisnRow,0);
+	casacore::Vector<int> pulsarBin(thisnRow,0);
+	casacore::Vector<int> pulsarGateId(thisnRow,0);
+	casacore::Vector<int> freqGroup(thisnRow,0);
+	casacore::Vector<int> calHistId(thisnRow,0);
 	
 	// This is constant
-	casacore::Vector<casacore::Int> calDescId(thisnRow,calDescNum(iSpw));
+	casacore::Vector<int> calDescId(thisnRow,calDescNum(iSpw));
 	
 	// These are constant per slot
 	//   (these cols should be incremental)
-	casacore::Vector<casacore::Double> time(thisnRow,0.0);
-	casacore::Vector<casacore::Double> interval(thisnRow,0.0);
-	casacore::Vector<casacore::Int>    fieldId(thisnRow,0);
+	casacore::Vector<double> time(thisnRow,0.0);
+	casacore::Vector<double> interval(thisnRow,0.0);
+	casacore::Vector<int>    fieldId(thisnRow,0);
 	casacore::Vector<casacore::String> fieldName(thisnRow,"");
 	casacore::Vector<casacore::String> sourceName(thisnRow,"");
-	casacore::Vector<casacore::Bool>   totalSolOk(thisnRow,false);
-	casacore::Vector<casacore::Float>  totalFit(thisnRow,0.0);
-	casacore::Vector<casacore::Float>  totalFitWt(thisnRow,0.0);
+	casacore::Vector<bool>   totalSolOk(thisnRow,false);
+	casacore::Vector<float>  totalFit(thisnRow,0.0);
+	casacore::Vector<float>  totalFitWt(thisnRow,0.0);
 	
 	// These vary
-	casacore::Vector<casacore::Int>    antenna1(thisnRow,0);
+	casacore::Vector<int>    antenna1(thisnRow,0);
 	casacore::Cube<T>  gain(casacore::IPosition(3,nPar(),maxNumChan,thisnRow),T(0.0));
-	casacore::Cube<casacore::Bool>     solOk(nPar(),maxNumChan,thisnRow,false);
-	casacore::Cube<casacore::Float>    fit(1,maxNumChan,thisnRow,0.0);
-	casacore::Cube<casacore::Float>    fitWt(1,maxNumChan,thisnRow,0.0);
-	casacore::Cube<casacore::Bool>     flag(nPar(),maxNumChan,thisnRow,false);
-	casacore::Cube<casacore::Float>    snr(nPar(),maxNumChan,thisnRow,false);
+	casacore::Cube<bool>     solOk(nPar(),maxNumChan,thisnRow,false);
+	casacore::Cube<float>    fit(1,maxNumChan,thisnRow,0.0);
+	casacore::Cube<float>    fitWt(1,maxNumChan,thisnRow,0.0);
+	casacore::Cube<bool>     flag(nPar(),maxNumChan,thisnRow,false);
+	casacore::Cube<float>    snr(nPar(),maxNumChan,thisnRow,false);
 
 	casacore::IPosition out(3,0,0,0);   // par, chan, row
 	casacore::IPosition in(4,0,0,0,0);  // par, chan, ant, slot
-	casacore::Int thisRow(0);
-	for (casacore::Int islot = 0; islot < nTime_(iSpw); islot++) {
+	int thisRow(0);
+	for (int islot = 0; islot < nTime_(iSpw); islot++) {
 	  in(3)=islot;
 	  if (thisSolOK(islot)) {
 	    
 	    // Fill slot-constant cols:
 	    casacore::Slice thisSlice(thisRow,nElem_);
 	    time(thisSlice)=thisMJDTimeStamp(islot);
-	    casacore::Double dt=(thisMJDStop(islot) - thisMJDStart(islot));
+	    double dt=(thisMJDStop(islot) - thisMJDStart(islot));
 	    if (dt<0.0) dt=1.0;
 	    interval(thisSlice)=dt;
 	    fieldId(thisSlice)=thisFieldId(islot);
@@ -764,7 +764,7 @@ template<class T> void CalSet<T>::store (const casacore::String& file,
 	    totalFitWt(thisSlice)=thisFitwt(islot);
 	    
 	    // Loop over the number of antennas
-	    for (casacore::Int iant = 0; iant < nElem_; iant++) {
+	    for (int iant = 0; iant < nElem_; iant++) {
 	      out(2)=thisRow;
 	      in(2)=iant;
 	      // Antenna index
@@ -775,14 +775,14 @@ template<class T> void CalSet<T>::store (const casacore::String& file,
 			    casacore::IPosition(4,nPar()-1,nChan_(iSpw)-1,iant,islot)).nonDegenerate(2);
 
 	      // Per-chan fit pars
-	      for (casacore::Int ichan=0; ichan<nChan_(iSpw); ichan++) {
+	      for (int ichan=0; ichan<nChan_(iSpw); ichan++) {
 		// Gain stats  (slot constant, per spw?)
 		//solOk(0,ichan,thisRow) = thisISolutionOK(iant,islot);
 		fit(0,ichan,thisRow) = thisIFit(iant,islot);
 		fitWt(0,ichan,thisRow) = thisIFitwt(iant,islot);
 
 
-		for (casacore::Int ipar=0; ipar<nPar(); ++ipar) {
+		for (int ipar=0; ipar<nPar(); ++ipar) {
 		  solOk(ipar,ichan,thisRow) = parOK(iSpw)(casacore::IPosition(4,ipar,ichan,iant,islot));
 		  flag(ipar,ichan,thisRow) = !solOk(ipar,ichan,thisRow);
 		  snr(ipar,ichan,thisRow) = parSNR(iSpw)(casacore::IPosition(4,ipar,ichan,iant,islot));

@@ -31,7 +31,7 @@ template <class T> const casacore::String SepImageConvolverTask<T>::CLASS_NAME =
 
 template <class T> SepImageConvolverTask<T>::SepImageConvolverTask(
     const SPCIIT image, const casacore::Record *const &region,
-    const casacore::String& mask, const casacore::String& outname, const casacore::Bool overwrite
+    const casacore::String& mask, const casacore::String& outname, const bool overwrite
 ) : ImageTask<T>(image, "", region, "", "", "", mask, outname, overwrite),
     _kernels(), _scale(0) {
     this->_construct(true);
@@ -62,17 +62,17 @@ template <class T> SPIIT SepImageConvolverTask<T>::convolve() {
     *this->_getLog() << LogIO::NORMAL << "Kernel widths: "
         << _kernelWidths << LogIO::POST;  
     SepImageConvolver<T> sic(*subImage, *this->_getLog(), true);
-    Bool useImageShapeExactly = false;
+    bool useImageShapeExactly = false;
     const auto naxes = _axes.size();
-    for (uInt i=0; i<naxes; ++i) {
+    for (unsigned int i=0; i<naxes; ++i) {
         VectorKernel::KernelTypes type = VectorKernel::toKernelType(_kernels[i]);
         sic.setKernel(
-            uInt(_axes[i]), type, _kernelWidths[i], autoScale,
+            static_cast<unsigned int>(_axes[i]), type, _kernelWidths[i], autoScale,
             useImageShapeExactly, myscale
         );
         *this->_getLog() << casacore::LogIO::NORMAL << "Axis " << _axes[i]
             << " : kernel shape = "
-            << sic.getKernelShape(uInt(_axes[i])) << casacore::LogIO::POST;
+            << sic.getKernelShape(static_cast<unsigned int>(_axes[i])) << casacore::LogIO::POST;
     }
     auto output = this->_prepareOutputImage(*subImage);
     sic.convolve(*output);

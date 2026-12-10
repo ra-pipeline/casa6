@@ -148,7 +148,7 @@ public:
   
   // Construct a SkyComponent with a fully specified model for the shape, 
   // spectrum and flux.
-  SkyComponent(const Flux<casacore::Double> & flux,
+  SkyComponent(const Flux<double> & flux,
 	       const ComponentShape & shape, 
 	       const SpectralModel & spectrum);
 
@@ -165,8 +165,8 @@ public:
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual Flux<casacore::Double> & flux();
-  virtual const Flux<casacore::Double> & flux() const;
+  virtual Flux<double> & flux();
+  virtual const Flux<double> & flux() const;
   // </group>
 
   // See the corresponding functions in the
@@ -199,19 +199,19 @@ public:
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual casacore::Vector<casacore::Double> & optionalParameters();
-  virtual const casacore::Vector<casacore::Double> & optionalParameters() const;
+  virtual casacore::Vector<double> & optionalParameters();
+  virtual const casacore::Vector<double> & optionalParameters() const;
   // </group>
 
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual casacore::Bool isPhysical() const;
+  virtual bool isPhysical() const;
   
   // See the corresponding functions in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual Flux<casacore::Double> sample(const casacore::MDirection & direction, 
+  virtual Flux<double> sample(const casacore::MDirection & direction, 
 			      const casacore::MVAngle & pixelLatSize, 
 			      const casacore::MVAngle & pixelLongSize, 
 			      const casacore::MFrequency & centerFrequency) const;
@@ -219,7 +219,7 @@ public:
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual void sample(casacore::Cube<casacore::Double>& samples,
+  virtual void sample(casacore::Cube<double>& samples,
 		      const casacore::Unit& reqUnit,
 		      const casacore::Vector<casacore::MVDirection>& directions, 
 		      const casacore::MeasRef<casacore::MDirection>& dirRef, 
@@ -231,23 +231,23 @@ public:
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual Flux<casacore::Double> visibility(const casacore::Vector<casacore::Double> & uvw,
-				  const casacore::Double & frequency) const;
+  virtual Flux<double> visibility(const casacore::Vector<double> & uvw,
+				  const double & frequency) const;
 
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
   virtual void visibility(casacore::Cube<casacore::DComplex>& visibilities,
-			  const casacore::Matrix<casacore::Double>& uvws,
-			  const casacore::Vector<casacore::Double>& frequencies) const;
+			  const casacore::Matrix<double>& uvws,
+			  const casacore::Vector<double>& frequencies) const;
 
   // See the corresponding functions in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual casacore::Bool fromRecord(casacore::String & errorMessage, 
+  virtual bool fromRecord(casacore::String & errorMessage, 
 			  const casacore::RecordInterface & record);
-  virtual casacore::Bool toRecord(casacore::String & errorMessage, 
+  virtual bool toRecord(casacore::String & errorMessage, 
 			casacore::RecordInterface & record) const;
   // </group>
 
@@ -259,15 +259,15 @@ public:
   // See the corresponding functions in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  casacore::Bool ok() const;
+  bool ok() const;
 
   // Convert from and to pixel vectors. See the SkyCompRep class for details.
   // <group>
-   casacore::Vector<casacore::Double> toPixel (const casacore::Unit& brightnessUnitIn,
+   casacore::Vector<double> toPixel (const casacore::Unit& brightnessUnitIn,
                            const casacore::GaussianBeam& restoringBeam,
                            const casacore::CoordinateSystem& cSys,
                            casacore::Stokes::StokesTypes stokes) const;
-  void fromPixel (casacore::Double& fluxRatio, const casacore::Vector<casacore::Double>& parameters,
+  void fromPixel (double& fluxRatio, const casacore::Vector<double>& parameters,
                   const casacore::Unit& brightnessUnitIn,
                   const casacore::GaussianBeam& restoringBeam,
                   const casacore::CoordinateSystem& cSys,
@@ -283,7 +283,7 @@ public:
   // been multiplied by 1/cos(latitude), but the associated angle reported as an angular measure
   // will not have this factor applied to it, nor will the error reported in pixels.
   virtual casacore::String summarize(
-		 const casacore::DirectionCoordinate *const &dc = 0, casacore::Bool longErrOnGreatCircle=false
+		 const casacore::DirectionCoordinate *const &dc = 0, bool longErrOnGreatCircle=false
   ) const;
 
   // If the <src>dc</src> parameter is specified, also return the corresponding world
@@ -295,8 +295,8 @@ public:
   // as an angular measure will not have this factor applied to it, nor will the error reported in
   // pixels.
   casacore::String positionToString(
-          std::shared_ptr<casacore::Vector<casacore::Double>>& pixelCoords,
-		  const casacore::DirectionCoordinate *const &dc=nullptr, casacore::Bool longErrOnGreatCircle=false
+          std::shared_ptr<casacore::Vector<double>>& pixelCoords,
+		  const casacore::DirectionCoordinate *const &dc=nullptr, bool longErrOnGreatCircle=false
   ) const;
 
 private:

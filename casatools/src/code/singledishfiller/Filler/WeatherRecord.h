@@ -21,16 +21,16 @@ struct WeatherRecord {
   typedef casacore::MSWeatherColumns AssociatingColumns;
 
   // mandatory
-  casacore::Int antenna_id;
-  casacore::Double time;
-  casacore::Double interval;
+  int antenna_id;
+  double time;
+  double interval;
 
   // optional
-  casacore::Float temperature;
-  casacore::Float pressure;
-  casacore::Float rel_humidity;
-  casacore::Float wind_speed;
-  casacore::Float wind_direction;
+  float temperature;
+  float pressure;
+  float rel_humidity;
+  float wind_speed;
+  float wind_direction;
 
   // method
   void clear() {
@@ -68,7 +68,7 @@ struct WeatherRecord {
     table.addRow(1, true);
   }
 
-  casacore::Bool fill(casacore::uInt irow, AssociatingColumns &columns) {
+  bool fill(unsigned int irow, AssociatingColumns &columns) {
     if (columns.nrow() <= irow) {
       return false;
     }

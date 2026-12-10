@@ -409,11 +409,11 @@ namespace casa{
        map for every VB row. This will then allow for the computation of the phase grad
        once per phase grad per vb. */
 
-    const Int nRows=vb.nRows(); 
-    const Int nx = cachedAntennaGroups_p.nrow(), ny = cachedAntennaGroups_p.ncolumn();
-    Int numAntGroups=0;
+    const int nRows=vb.nRows(); 
+    const int nx = cachedAntennaGroups_p.nrow(), ny = cachedAntennaGroups_p.ncolumn();
+    int numAntGroups=0;
     vector<int> mapAntType1, mapAntType2;
-    const Vector<Int> antenna1 = vb.antenna1(), antenna2 = vb.antenna2();
+    const Vector<int> antenna1 = vb.antenna1(), antenna2 = vb.antenna2();
 
     mapAntGrp_p.resize(nx,ny);
     mapAntType1.resize(nRows);

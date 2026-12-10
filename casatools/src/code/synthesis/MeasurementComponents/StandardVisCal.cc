@@ -79,7 +79,7 @@ PJones::PJones(VisSet& vs) :
   if (prtlev()>2) cout << "P::P(vs)" << endl;
 }
 
-PJones::PJones(String msname,Int MSnAnt,Int MSnSpw) :
+PJones::PJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw), 
   VisMueller(msname,MSnAnt,MSnSpw),
   VisJones(msname,MSnAnt,MSnSpw),
@@ -150,11 +150,11 @@ void PJones::calcPar() {
   currParOK()=true;
 
   // Fill currCPar() with exp(i*pa)
-  Float* a=pa().data();
+  float* a=pa().data();
   Complex* cp=currCPar().data();
-  Double ang(0.0);
-  for (Int iant=0;iant<nAnt();++iant,++a,++cp) {
-    ang=Double(*a);
+  double ang(0.0);
+  for (int iant=0;iant<nAnt();++iant,++a,++cp) {
+    ang=double(*a);
     (*cp) = Complex(cos(ang),sin(ang));  // as a complex number
   }
   //  cout << "ang = " << ang << endl;
@@ -166,8 +166,8 @@ void PJones::calcPar() {
 }
 
 // Calculate a single Jones matrix by some means from parameters
-void PJones::calcOneJones(Vector<Complex>& mat, Vector<Bool>& mOk,
-			  const Vector<Complex>& par, const Vector<Bool>& pOk ) {
+void PJones::calcOneJones(Vector<Complex>& mat, Vector<bool>& mOk,
+			  const Vector<Complex>& par, const Vector<bool>& pOk ) {
 
   if (prtlev()>10) cout << "       P::calcOneJones()" << endl;
 
@@ -184,7 +184,7 @@ void PJones::calcOneJones(Vector<Complex>& mat, Vector<Bool>& mOk,
     }
       // Linear version:
     case Jones::General: {
-      Float a=arg(par(0));
+      float a=arg(par(0));
       mat(0)=mat(3)=cos(a);
       mat(1)=sin(a);
       mat(2)=-mat(1);
@@ -215,7 +215,7 @@ TJones::TJones(VisSet& vs) :
   if (prtlev()>2) cout << "T::T(vs)" << endl;
 }
 
-TJones::TJones(String msname,Int MSnAnt,Int MSnSpw) :
+TJones::TJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisJones(msname,MSnAnt,MSnSpw),   // immediate parent
@@ -234,7 +234,7 @@ TJones::TJones(const MSMetaInfoForCal& msmc) :
 }
 
 
-TJones::TJones(const Int& nAnt) :
+TJones::TJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   SolvableVisJones(nAnt),
@@ -261,9 +261,9 @@ void TJones::guessPar(VisBuffer& vb) {
   //  nCorr = 2: use icorr=[0,1]
   //  nCorr = 4: use icorr=[0,3]
 
-  Int nCorr(1);
-  Int nDataCorr(vb.visCube().shape()(0));
-  Vector<Int> corridx(1,0);
+  int nCorr(1);
+  int nDataCorr(vb.visCube().shape()(0));
+  Vector<int> corridx(1,0);
   if (nDataCorr==2) {
     nCorr=2;
     corridx.resize(nCorr);
@@ -279,9 +279,9 @@ void TJones::guessPar(VisBuffer& vb) {
 
   // Find out which ants are available
   // TBD: count nominal guessant rows, insist not much less than nAnt
-  Vector<Bool> antok(nAnt(),false);
-  Vector<Bool> rowok(vb.nRow(),false);
-  for (Int irow=0;irow<vb.nRow();++irow) {
+  Vector<bool> antok(nAnt(),false);
+  Vector<bool> rowok(vb.nRow(),false);
+  for (int irow=0;irow<vb.nRow();++irow) {
     // Is this row ok?
     rowok(irow)= (!vb.flagRow()(irow) &&
 		  (vb.antenna1()(irow)!=vb.antenna2()(irow)) &&
@@ -293,7 +293,7 @@ void TJones::guessPar(VisBuffer& vb) {
   }
 
   // Assume refant is the target ant, for starters
-  Int guessant(refant());
+  int guessant(refant());
 
   // If no refant specified, or no data for refant
   //   base first guess on first good ant
@@ -305,27 +305,27 @@ void TJones::guessPar(VisBuffer& vb) {
   AlwaysAssert(guessant>-1,AipsError);
 
   Cube<Complex>& V(vb.visCube());
-  Float amp(0.0),ampave(0.0);
-  Int namp(0);
+  float amp(0.0),ampave(0.0);
+  int namp(0);
   solveCPar()=Complex(0.0);
-  for (Int irow=1;irow<vb.nRow();++irow) {  // why not row zero? copied from Calibrator
+  for (int irow=1;irow<vb.nRow();++irow) {  // why not row zero? copied from Calibrator
 
     if (rowok(irow)) {
-      Int a1=vb.antenna1()(irow);
-      Int a2=vb.antenna2()(irow);
+      int a1=vb.antenna1()(irow);
+      int a2=vb.antenna2()(irow);
 
       // If this row contains the guessant
       if (a1 == guessant || a2==guessant) {
       
-	for (Int icorr=0;icorr<nCorr;icorr++) {
+	for (int icorr=0;icorr<nCorr;icorr++) {
 	  Complex& Vi(V(corridx(icorr),0,irow));
 	  amp=abs(Vi);
 	  if (amp>0.0f) {
 	    if (a1 == guessant)
-	      solveCPar()(0,0,a2)+=(conj(Vi)/amp/Float(nCorr));
+	      solveCPar()(0,0,a2)+=(conj(Vi)/amp/float(nCorr));
 	    //	      solveCPar()(0,0,a2)+=(conj(Vi)/Float(nCorr));
 	    else
-	      solveCPar()(0,0,a1)+=((Vi)/amp/Float(nCorr));
+	      solveCPar()(0,0,a1)+=((Vi)/amp/float(nCorr));
 	    //	      solveCPar()(0,0,a1)+=((Vi)/Float(nCorr));
 	    
 	    ampave+=amp;
@@ -345,7 +345,7 @@ void TJones::guessPar(VisBuffer& vb) {
   // Scale them by the mean amplitude
 
   if (namp>0) {
-    ampave/=Float(namp);
+    ampave/=float(namp);
     ampave=sqrt(ampave);
     //  solveCPar()*=Complex(ampave);
     solveCPar()/=Complex(ampave);
@@ -366,7 +366,7 @@ void TJones::guessPar(VisBuffer& vb) {
 }
 
 
-void TJones::guessPar(SDBList& sdbs,const Bool&) {
+void TJones::guessPar(SDBList& sdbs,const bool&) {
 
   if (prtlev()>4) cout << "   T::guessPar(sdbs)" << endl;
 
@@ -383,9 +383,9 @@ void TJones::guessPar(SDBList& sdbs,const Bool&) {
   //  nCorr = 2: use icorr=[0,1]
   //  nCorr = 4: use icorr=[0,3]
   
-  Int nCorr(1);
-  Int nDataCorr(sdb.nCorrelations());
-  Vector<Int> corridx(1,0);
+  int nCorr(1);
+  int nDataCorr(sdb.nCorrelations());
+  Vector<int> corridx(1,0);
   if (nDataCorr==2) {
     nCorr=2;
     corridx.resize(nCorr);
@@ -401,24 +401,24 @@ void TJones::guessPar(SDBList& sdbs,const Bool&) {
   
   // Find out which ants are available
   // TBD: count nominal guessant rows, insist not much less than nAnt
-  Int nRow=sdb.nRows();
-  Vector<Bool> antok(nAnt(),False);
-  Vector<Bool> rowok(nRow,False);
-  for (Int irow=0;irow<nRow;++irow) {
-    const Int& a1(sdb.antenna1()(irow));
-    const Int& a2(sdb.antenna2()(irow));
+  int nRow=sdb.nRows();
+  Vector<bool> antok(nAnt(),false);
+  Vector<bool> rowok(nRow,false);
+  for (int irow=0;irow<nRow;++irow) {
+    const int& a1(sdb.antenna1()(irow));
+    const int& a2(sdb.antenna2()(irow));
     // Is this row ok?
     rowok(irow)= (!sdb.flagRow()(irow) &&
 		  (a1!=a2) &&
 		  nfalse(sdb.flagCube().xyPlane(irow))> 0 );
     if (rowok(irow)) {
-      antok(a1)=True;
-      antok(a2)=True;
+      antok(a1)=true;
+      antok(a2)=true;
     }
   }
   
   // Assume refant is the target ant, for starters
-  Int guessant(refant());
+  int guessant(refant());
   
   // If no refant specified, or no data for refant
   //   base first guess on first good ant
@@ -430,27 +430,27 @@ void TJones::guessPar(SDBList& sdbs,const Bool&) {
   AlwaysAssert(guessant>-1,AipsError);
   
   const Cube<Complex>& V(sdb.visCubeCorrected());
-  Float amp(0.0),ampave(0.0);
-  Int namp(0);
+  float amp(0.0),ampave(0.0);
+  int namp(0);
   solveCPar()=Complex(0.0);
-  for (Int irow=1;irow<nRow;++irow) {  // why not row zero? copied from Calibrator
+  for (int irow=1;irow<nRow;++irow) {  // why not row zero? copied from Calibrator
     
     if (rowok(irow)) {
-      const Int& a1(sdb.antenna1()(irow));
-      const Int& a2(sdb.antenna2()(irow));
+      const int& a1(sdb.antenna1()(irow));
+      const int& a2(sdb.antenna2()(irow));
       
       // If this row contains the guessant
       if (a1 == guessant || a2==guessant) {
 	
-	for (Int icorr=0;icorr<nCorr;icorr++) {
+	for (int icorr=0;icorr<nCorr;icorr++) {
 	  const Complex& Vi(V(corridx(icorr),0,irow));
 	  amp=abs(Vi);
 	  if (amp>0.0f) {
 	    if (a1 == guessant)
-	      solveCPar()(0,0,a2)+=(conj(Vi)/amp/Float(nCorr));
+	      solveCPar()(0,0,a2)+=(conj(Vi)/amp/float(nCorr));
 	    //        solveCPar()(0,0,a2)+=(conj(Vi)/Float(nCorr));
 	    else
-	      solveCPar()(0,0,a1)+=((Vi)/amp/Float(nCorr));
+	      solveCPar()(0,0,a1)+=((Vi)/amp/float(nCorr));
 	    //        solveCPar()(0,0,a1)+=((Vi)/Float(nCorr));
             
 	    ampave+=amp;
@@ -470,7 +470,7 @@ void TJones::guessPar(SDBList& sdbs,const Bool&) {
   // Scale them by the mean amplitude
 
   if (namp>0) {
-    ampave/=Float(namp);
+    ampave/=float(namp);
     ampave=sqrt(ampave);
     //  solveCPar()*=Complex(ampave);
     solveCPar()/=Complex(ampave);
@@ -480,7 +480,7 @@ void TJones::guessPar(SDBList& sdbs,const Bool&) {
   else
     solveCPar()=Complex(0.3);
   
-  solveParOK()=True;
+  solveParOK()=true;
   
   /*
     cout << "Guess:" << endl
@@ -518,18 +518,18 @@ void TJones::setSolve(const Record& solve) {
   casacore::ToUpperCaseInPlace(solmode());
   rmsthresh().resize(0);
   if (solve.isDefined("rmsthresh")) {
-    Vector<Double> rmsth;
+    Vector<double> rmsth;
     rmsth=solve.asArrayDouble("rmsthresh");  // parse from record as Vector<Double>
-    Int nrms=rmsth.nelements();
+    int nrms=rmsth.nelements();
     rmsthresh().resize(0);
     if (nrms>0) {
       rmsthresh().resize(nrms);
       convertArray(rmsthresh(), rmsth); // convert into Float array
     }
   }
-  Int nrms=rmsthresh().nelements();
+  int nrms=rmsthresh().nelements();
   if (nrms==0 && casacore::StringContains(solmode(), "R")) {
-    rmsthresh().assign(Vector<Float>(std::vector<Float>({7.0,5.0,4.0,3.5,3.0,2.8,2.6,2.4,2.2,2.5})));
+    rmsthresh().assign(Vector<float>(std::vector<float>({7.0,5.0,4.0,3.5,3.0,2.8,2.6,2.4,2.2,2.5})));
   }
 
   if (typeName()=="G Jones" || typeName()=="T Jones") {
@@ -547,7 +547,7 @@ void TJones::setSolve(const Record& solve) {
 //============================================================
 
 
-void TJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int nSim) {
+void TJones::createCorruptor(const VisIter& vi, const Record& simpar, const int nSim) {
   LogIO os(LogOrigin("T", "createCorruptor()", WHERE));
 
   tcorruptor_p = new AtmosCorruptor(nSim);
@@ -556,17 +556,17 @@ void TJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
   // call generic parent to set corr,spw,etc info
   SolvableVisCal::createCorruptor(vi,simpar,nSim);
   
-  Int Seed(1234);
+  int Seed(1234);
   if (simpar.isDefined("seed")) {    
     Seed=simpar.asInt("seed");
   }
   
-  Int rxType(0); // 0=2SB, 1=DSB
+  int rxType(0); // 0=2SB, 1=DSB
   if (simpar.isDefined("rxType")) {    
     rxType=simpar.asInt("rxType");
   }
   
-  Float Beta(1.1); // exponent for generalized 1/f noise
+  float Beta(1.1); // exponent for generalized 1/f noise
   if (simpar.isDefined("beta")) {    
     Beta=simpar.asFloat("beta");
   }
@@ -586,7 +586,7 @@ void TJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
       tcorruptor_p->initialize(rxType);
     else if (simMode == "individual" or simMode == "screen") {
 
-      Float Scale(1.); // RELATIVE scale of fluctuations (to mean_pwv)
+      float Scale(1.); // RELATIVE scale of fluctuations (to mean_pwv)
       if (simpar.isDefined("delta_pwv")) {
 	if (simpar.asFloat("delta_pwv")>1.) {
 	  Scale=1.;
@@ -617,9 +617,9 @@ void TJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
       }
 
       // RI todo T::createCorr make min screen granularity a user parameter
-      Float minFBM_interval = 0.1; // generate screens on >0.1s intervals
-      Float defaultFBM_interval = 10.; 
-      Float fBM_interval=max(interval(), minFBM_interval); 
+      float minFBM_interval = 0.1; // generate screens on >0.1s intervals
+      float defaultFBM_interval = 10.; 
+      float fBM_interval=max(interval(), minFBM_interval); 
       if (interval() <= 0.){ // use default value
 	fBM_interval = defaultFBM_interval;
       } else if ( (fBM_interval - interval()) > 1E-5 ){
@@ -670,7 +670,7 @@ TfJones::TfJones(VisSet& vs) :
   if (prtlev()>2) cout << "Tf::Tf(vs)" << endl;
 }
 
-TfJones::TfJones(String msname,Int MSnAnt,Int MSnSpw) :
+TfJones::TfJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   TJones(msname,MSnAnt,MSnSpw)              // immediate parent
@@ -687,7 +687,7 @@ TfJones::TfJones(const MSMetaInfoForCal& msmc) :
 }
 
 
-TfJones::TfJones(const Int& nAnt) :
+TfJones::TfJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   TJones(nAnt)
@@ -713,7 +713,7 @@ GJones::GJones(VisSet& vs) :
   if (prtlev()>2) cout << "G::G(vs)" << endl;
 }
 
-GJones::GJones(String msname,Int MSnAnt,Int MSnSpw) :
+GJones::GJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisJones(msname,MSnAnt,MSnSpw),    // immediate parent
@@ -731,7 +731,7 @@ GJones::GJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "G::G(msmc)" << endl;
 }
 
-GJones::GJones(const Int& nAnt) :
+GJones::GJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   SolvableVisJones(nAnt),
@@ -756,18 +756,18 @@ void GJones::setSolve(const Record& solve) {
   casacore::ToUpperCaseInPlace(solmode());
   rmsthresh().resize(0);
   if (solve.isDefined("rmsthresh")) {
-    Vector<Double> rmsth;
+    Vector<double> rmsth;
     rmsth=solve.asArrayDouble("rmsthresh");  // parse from record as Vector<Double>
-    Int nrms=rmsth.nelements();
+    int nrms=rmsth.nelements();
     rmsthresh().resize(0);
     if (nrms>0) {
       rmsthresh().resize(nrms);
       convertArray(rmsthresh(), rmsth); // convert into Float array
     }
   }
-  Int nrms=rmsthresh().nelements();
+  int nrms=rmsthresh().nelements();
   if (nrms==0 && casacore::StringContains(solmode(), "R")) {
-    rmsthresh().assign(Vector<Float>(std::vector<Float>({7.0,5.0,4.0,3.5,3.0,2.8,2.6,2.4,2.2,2.5})));
+    rmsthresh().assign(Vector<float>(std::vector<float>({7.0,5.0,4.0,3.5,3.0,2.8,2.6,2.4,2.2,2.5})));
   }
 
   if (typeName()=="G Jones" || typeName()=="T Jones") {
@@ -792,9 +792,9 @@ void GJones::guessPar(VisBuffer& vb) {
   //  nCorr = 2: use icorr=[0,1]
   //  nCorr = 4: use icorr=[0,3]
 
-  Int nCorr(2);
-  Int nDataCorr(vb.visCube().shape()(0));
-  Vector<Int> corridx(nCorr,0);
+  int nCorr(2);
+  int nDataCorr(vb.visCube().shape()(0));
+  Vector<int> corridx(nCorr,0);
   if (nDataCorr==2) {
     corridx(0)=0;
     corridx(1)=1;
@@ -804,7 +804,7 @@ void GJones::guessPar(VisBuffer& vb) {
     corridx(1)=3;
   }
 
-  Int guesschan(vb.visCube().shape()(1)-1);
+  int guesschan(vb.visCube().shape()(1)-1);
 
   //  cout << "guesschan = " << guesschan << endl;
   //  cout << "nCorr = " << nCorr << endl;
@@ -812,9 +812,9 @@ void GJones::guessPar(VisBuffer& vb) {
 
 
   // Find out which ants are available
-  Vector<Int> antok(nAnt(),0);
-  Vector<Bool> rowok(vb.nRow(),false);
-  for (Int irow=0;irow<vb.nRow();++irow) {
+  Vector<int> antok(nAnt(),0);
+  Vector<bool> rowok(vb.nRow(),false);
+  for (int irow=0;irow<vb.nRow();++irow) {
     // Is this row ok
     rowok(irow)= (!vb.flagRow()(irow) &&
 		  vb.antenna1()(irow)!=vb.antenna2()(irow) &&
@@ -826,7 +826,7 @@ void GJones::guessPar(VisBuffer& vb) {
   }
 
   // Assume refant is the target ant, for starters
-  Int guessant(refant());
+  int guessant(refant());
   //  Int guessant(-1);
 
   // If no refant specified, or no data for refant
@@ -843,14 +843,14 @@ void GJones::guessPar(VisBuffer& vb) {
   AlwaysAssert(guessant>-1,AipsError);
 
   Cube<Complex>& V(vb.visCube());
-  Float amp(0.0),ampave(0.0);
-  Int namp(0);
+  float amp(0.0),ampave(0.0);
+  int namp(0);
   solveCPar()=Complex(0.0);
-  for (Int irow=1;irow<vb.nRow();++irow) {
+  for (int irow=1;irow<vb.nRow();++irow) {
 
     if (rowok(irow) && !vb.flag()(guesschan,irow)) {
-      Int a1=vb.antenna1()(irow);
-      Int a2=vb.antenna2()(irow);
+      int a1=vb.antenna1()(irow);
+      int a2=vb.antenna2()(irow);
 
       // If this row contains the guessant
       if (a1 == guessant || a2==guessant) {
@@ -860,7 +860,7 @@ void GJones::guessPar(VisBuffer& vb) {
 	//	     << amplitude(vb.visCube().xyPlane(irow).column(guesschan)) << " "
 	//	     << endl;
 
-	for (Int icorr=0;icorr<nCorr;icorr++) {
+	for (int icorr=0;icorr<nCorr;icorr++) {
 	  Complex& Vi(V(corridx(icorr),guesschan,irow));
 	  amp=abs(Vi);
 	  if (amp>0.0f) {
@@ -880,7 +880,7 @@ void GJones::guessPar(VisBuffer& vb) {
   // Scale them by the mean amplitude
 
   if (namp>0) {
-    ampave/=Float(namp);
+    ampave/=float(namp);
     ampave=sqrt(ampave);
     //  solveCPar()*=Complex(ampave);
     solveCPar()/=Complex(ampave);
@@ -904,7 +904,7 @@ void GJones::guessPar(VisBuffer& vb) {
   */
 }
 
-void GJones::guessPar(SDBList& sdbs, const Bool& corrDepFlags) {
+void GJones::guessPar(SDBList& sdbs, const bool& corrDepFlags) {
 
   if (prtlev()>4) cout << "   G::guessPar(sdbs)" << endl;
 
@@ -918,9 +918,9 @@ void GJones::guessPar(SDBList& sdbs, const Bool& corrDepFlags) {
   //  nCorr = 2: use icorr=[0,1]
   //  nCorr = 4: use icorr=[0,3]
 
-  Int nCorr(2);
-  Int nDataCorr(sdb.nCorrelations());
-  Vector<Int> corridx(nCorr,0);
+  int nCorr(2);
+  int nDataCorr(sdb.nCorrelations());
+  Vector<int> corridx(nCorr,0);
   if (nDataCorr==2) {
     corridx(0)=0;
     corridx(1)=1;
@@ -930,7 +930,7 @@ void GJones::guessPar(SDBList& sdbs, const Bool& corrDepFlags) {
     corridx(1)=3;
   }
 
-  Int guesschan(sdb.nChannels()-1);
+  int guesschan(sdb.nChannels()-1);
 
   /*
   cout << "guesschan = " << guesschan << endl;
@@ -939,13 +939,13 @@ void GJones::guessPar(SDBList& sdbs, const Bool& corrDepFlags) {
   */
 
   // Find out which ants are available
-  Int nRow=sdb.nRows();
-  Vector<Int> antok(nAnt(),0);
-  Vector<Bool> rowok(nRow,False);
-  for (Int irow=0;irow<nRow;++irow) {
+  int nRow=sdb.nRows();
+  Vector<int> antok(nAnt(),0);
+  Vector<bool> rowok(nRow,false);
+  for (int irow=0;irow<nRow;++irow) {
 
-    const Int& a1(sdb.antenna1()(irow));
-    const Int& a2(sdb.antenna2()(irow));
+    const int& a1(sdb.antenna1()(irow));
+    const int& a2(sdb.antenna2()(irow));
 
     // Is this row ok?
     rowok(irow)= (!sdb.flagRow()(irow) &&
@@ -953,7 +953,7 @@ void GJones::guessPar(SDBList& sdbs, const Bool& corrDepFlags) {
 
     if (!corrDepFlags) {
       // All relevant correlations must be good
-      for (Int icorr=0;icorr<nCorr;++icorr)
+      for (int icorr=0;icorr<nCorr;++icorr)
 	rowok(irow)=(rowok(irow) && !sdb.flagCube()(corridx[icorr],guesschan,irow));
     }
 
@@ -964,7 +964,7 @@ void GJones::guessPar(SDBList& sdbs, const Bool& corrDepFlags) {
   }
 
   // Assume refant is the target ant, for starters
-  Int guessant(refant());
+  int guessant(refant());
   //  Int guessant(-1);
 
   // If no refant specified, or no data for refant
@@ -981,14 +981,14 @@ void GJones::guessPar(SDBList& sdbs, const Bool& corrDepFlags) {
   AlwaysAssert(guessant>-1,AipsError);
 
   const Cube<Complex>& V(sdb.visCubeCorrected());
-  Float amp(0.0),ampave(0.0);
-  Int namp(0);
+  float amp(0.0),ampave(0.0);
+  int namp(0);
   solveCPar()=Complex(0.0);
-  for (Int irow=0;irow<nRow;++irow) {
+  for (int irow=0;irow<nRow;++irow) {
 
     if (rowok(irow)) {
-      const Int& a1=sdb.antenna1()(irow);
-      const Int& a2=sdb.antenna2()(irow);
+      const int& a1=sdb.antenna1()(irow);
+      const int& a2=sdb.antenna2()(irow);
 
       // If this row contains the guessant
       if (a1 == guessant || a2==guessant) {
@@ -998,7 +998,7 @@ void GJones::guessPar(SDBList& sdbs, const Bool& corrDepFlags) {
 	//           << amplitude(sdb.visCube().xyPlane(irow).column(guesschan)) << " "
 	//           << endl;
 
-        for (Int icorr=0;icorr<nCorr;icorr++) {
+        for (int icorr=0;icorr<nCorr;icorr++) {
           const Complex& Vi(V(corridx(icorr),guesschan,irow));
           amp=abs(Vi);
           if (amp>0.0f) {
@@ -1018,7 +1018,7 @@ void GJones::guessPar(SDBList& sdbs, const Bool& corrDepFlags) {
   // Scale them by the mean amplitude
 
   if (namp>0) {
-    ampave/=Float(namp);
+    ampave/=float(namp);
     ampave=sqrt(ampave);
     //  solveCPar()*=Complex(ampave);
     solveCPar()/=Complex(ampave);
@@ -1028,7 +1028,7 @@ void GJones::guessPar(SDBList& sdbs, const Bool& corrDepFlags) {
   else
     solveCPar()=Complex(0.3);
 
-  solveParOK()=True;
+  solveParOK()=true;
 
   //For scalar data, Set "other" pol soln to zero
   if (nDataCorr == 1)
@@ -1063,7 +1063,7 @@ void GJones::initTrivDJ() {
 }
 
 
-void GJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int nSim) {
+void GJones::createCorruptor(const VisIter& vi, const Record& simpar, const int nSim) {
 {
 
   LogIO os(LogOrigin("G", "createCorruptor()", WHERE));  
@@ -1075,7 +1075,7 @@ void GJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
   // call generic parent to set corr,spw,etc info
   SolvableVisCal::createCorruptor(vi,simpar,nSim);
   
-  Int Seed(1234);
+  int Seed(1234);
   if (simpar.isDefined("seed")) {    
     Seed=simpar.asInt("seed");
   }
@@ -1104,12 +1104,12 @@ void GJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
         
     if (simpar.asString("mode")=="fbm") {
 
-      Float Beta(1.1); // exponent for generalized 1/f noise
+      float Beta(1.1); // exponent for generalized 1/f noise
       if (simpar.isDefined("beta")) {    
 	Beta=simpar.asFloat("beta");
       }
       
-      Float Scale(.15); // scale of fluctuations 
+      float Scale(.15); // scale of fluctuations 
       if (simpar.isDefined("amplitude")) {
 	Scale=simpar.asFloat("amplitude");
 	if (Scale>=.9) {
@@ -1118,7 +1118,7 @@ void GJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
 	}
       }
 
-      Float fBM_interval=max(interval(),5.); // generate screens on 5s intervals or longer
+      float fBM_interval=max(interval(),5.); // generate screens on 5s intervals or longer
       corruptor_p->setEvenSlots(fBM_interval);
       gcorruptor_p->initialize(Seed,Beta,Scale);
     
@@ -1157,7 +1157,7 @@ BJones::BJones(VisSet& vs) :
   if (prtlev()>2) cout << "B::B(vs)" << endl;
 }
 
-BJones::BJones(String msname,Int MSnAnt,Int MSnSpw) :
+BJones::BJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   GJones(msname,MSnAnt,MSnSpw),             // immediate parent
@@ -1175,7 +1175,7 @@ BJones::BJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "B::B(msmc)" << endl;
 }
 
-BJones::BJones(const Int& nAnt) :
+BJones::BJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   GJones(nAnt),
@@ -1222,13 +1222,13 @@ void BJones::normalize() {
     IPosition itax(2,0,2);
    
     while (!ctiter.pastEnd()) {
-      Cube<Bool> fl(ctiter.flag());
+      Cube<bool> fl(ctiter.flag());
       
       if (nfalse(fl)>0) {
 	Cube<Complex> p(ctiter.cparam());
 	ArrayIterator<Complex> soliter(p,itax,false);
-	ArrayIterator<Bool> fliter(fl,itax,false);
-	Int ipol(0);
+	ArrayIterator<bool> fliter(fl,itax,false);
+	int ipol(0);
 	while (!soliter.pastEnd()) {
 	  Complex normfactor=normSolnArray(soliter.array(),!fliter.array(),true); // Do phase
 	  logSink() << " Normalization factor (" << solNorm().normtypeString() << ") for"
@@ -1293,15 +1293,15 @@ void BJones::fillChanGaps() {
     IPosition itax(2,0,2);
    
     while (!ctiter.pastEnd()) {
-      Cube<Bool> fl(ctiter.flag());
+      Cube<bool> fl(ctiter.flag());
       
       if (nfalse(fl)>0) {
 	Cube<Complex> p(ctiter.cparam());
 	ArrayIterator<Complex> soliter(p,itax,false);
-	ArrayIterator<Bool> fliter(fl,itax,false);
-	Array<Bool> sok;
+	ArrayIterator<bool> fliter(fl,itax,false);
+	Array<bool> sok;
 	while (!soliter.pastEnd()) {
-	  Array<Bool> thfl(fliter.array());
+	  Array<bool> thfl(fliter.array());
 	  sok.assign(!thfl);
 	  fillChanGapArray(soliter.array(),sok);
 	  thfl=!sok;  // sok is revised (shapes necessarily match)
@@ -1319,19 +1319,19 @@ void BJones::fillChanGaps() {
 }
 
 void BJones::fillChanGapArray(Array<Complex>& sol,
-			      Array<Bool>& solOK) {
+			      Array<bool>& solOK) {
 
   // TBD: Do this with InterpolateArray1D a la CTPatchedInterp::resampleInFreq
 
   // Make the arrays 1D
   Vector<Complex> solv(sol.reform(IPosition(1,sol.nelements())));
-  Vector<Bool> solOKv(solOK.reform(IPosition(1,solOK.nelements())));
+  Vector<bool> solOKv(solOK.reform(IPosition(1,solOK.nelements())));
 
-  Int nChan(solv.nelements());
-  Bool done(false);
-  Int ich(0), ch1(-1), ch2(-1);
-  Int dch(1);
-  Float a0, da, a, p0, dp, p, fch;
+  int nChan(solv.nelements());
+  bool done(false);
+  int ich(0), ch1(-1), ch2(-1);
+  int dch(1);
+  float a0, da, a, p0, dp, p, fch;
 
   // Advance to first unflagged channel
   while(!solOKv(ich) && ich<nChan) ++ich;
@@ -1377,7 +1377,7 @@ void BJones::fillChanGapArray(Array<Complex>& sol,
 
 	  // interpolate the intervening channels
 	  while (ich<ch2) {
-	    fch=Float(ich-ch1)/Float(dch);
+	    fch=float(ich-ch1)/float(dch);
 	    a=a0 + da*fch;
 	    p=p0 + dp*fch;
 
@@ -1413,17 +1413,17 @@ void BJones::calcWtScale() {
 
 
   // Access pre-chan-interp'd bandpass amplitude/flags
-  Cube<Float> amps;
-  Cube<Bool> ampfl;
+  Cube<float> amps;
+  Cube<bool> ampfl;
 
 
   if (cpp_) {
-    Cube<Float> tr;
+    Cube<float> tr;
     cpp_->getTresult(tr,ampfl,currObs(),currScan(),currField(),currIntent(),currSpw());
     amps.reference(tr(Slice(0,2,2),Slice(),Slice()));
   }
   else if (ci_) {
-    amps=Cube<Float>(ci_->tresultF(currObs(),currScan(),currField(),currSpw()))(Slice(0,2,2),Slice(),Slice());
+    amps=Cube<float>(ci_->tresultF(currObs(),currScan(),currField(),currSpw()))(Slice(0,2,2),Slice(),Slice());
     ampfl=ci_->tresultFlag(currObs(),currScan(),currField(),currSpw());
   }
   else
@@ -1437,12 +1437,12 @@ void BJones::calcWtScale() {
   
   IPosition ash(amps.shape());
   ash(1)=1;  // only one channel in the weights
-  Cube<Float> cWS(currWtScale());
+  Cube<float> cWS(currWtScale());
 
   IPosition it3(2,0,2);
-  ArrayIterator<Float> A(amps,it3,false);
-  ArrayIterator<Bool> Aok(ampfl,it3,false);
-  ArrayIterator<Float> cWSi(cWS,it3,false);
+  ArrayIterator<float> A(amps,it3,false);
+  ArrayIterator<bool> Aok(ampfl,it3,false);
+  ArrayIterator<float> cWSi(cWS,it3,false);
     
   while (!A.pastEnd()) {
 
@@ -1474,7 +1474,7 @@ JJones::JJones(VisSet& vs) :
   if (prtlev()>2) cout << "J::J(vs)" << endl;
 }
 
-JJones::JJones(String msname,Int MSnAnt,Int MSnSpw) :
+JJones::JJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisJones(msname,MSnAnt,MSnSpw)    // immediate parent
@@ -1490,7 +1490,7 @@ JJones::JJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "J::J(msmc)" << endl;
 }
 
-JJones::JJones(const Int& nAnt) :
+JJones::JJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   SolvableVisJones(nAnt)
@@ -1528,9 +1528,9 @@ void JJones::guessPar(VisBuffer& vb) {
   // This method sets the off-diag = 0.0,
   //  and the on-diag as if this were G
 
-  Int nCorr(2);
-  Int nDataCorr(vb.visCube().shape()(0));
-  Vector<Int> corridx(nCorr,0);
+  int nCorr(2);
+  int nDataCorr(vb.visCube().shape()(0));
+  Vector<int> corridx(nCorr,0);
   if (nDataCorr==2) {
     corridx(0)=0;
     corridx(1)=1;
@@ -1541,12 +1541,12 @@ void JJones::guessPar(VisBuffer& vb) {
   }
 
   Cube<Complex>& V(vb.visCube());
-  Float amp(0.0),ampave(0.0);
-  Int namp(0);
+  float amp(0.0),ampave(0.0);
+  int namp(0);
   solveCPar()=Complex(0.0);
-  for (Int irow=1;irow<nAnt();++irow) {
+  for (int irow=1;irow<nAnt();++irow) {
 
-    for (Int icorr=0;icorr<nCorr;icorr++) {
+    for (int icorr=0;icorr<nCorr;icorr++) {
       Complex& Vi(V(corridx(icorr),0,irow));
       amp=abs(Vi);
       if (amp>0.0f) {
@@ -1560,7 +1560,7 @@ void JJones::guessPar(VisBuffer& vb) {
   }
 
   // Scale them by the mean amplitude
-  ampave/=Float(namp);
+  ampave/=float(namp);
   ampave=sqrt(ampave);
   solveCPar()*=Complex(ampave);
   solveParOK()=true;
@@ -1605,7 +1605,7 @@ JfJones::JfJones(VisSet& vs) :
   if (prtlev()>2) cout << "Jf::Jf(vs)" << endl;
 }
 
-JfJones::JfJones(String msname,Int MSnAnt,Int MSnSpw) :
+JfJones::JfJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   JJones(msname,MSnAnt,MSnSpw)              // immediate parent
@@ -1621,7 +1621,7 @@ JfJones::JfJones(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "Jf::Jf(msmc)" << endl;
 }
 
-JfJones::JfJones(const Int& nAnt) :
+JfJones::JfJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   JJones(nAnt)
@@ -2007,7 +2007,7 @@ TOpac::TOpac(VisSet& vs) :
   if (prtlev()>2) cout << "TOpac::TOpac(vs)" << endl;
 }
 
-TOpac::TOpac(String msname,Int MSnAnt,Int MSnSpw) :
+TOpac::TOpac(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw), 
   VisMueller(msname,MSnAnt,MSnSpw),
   TJones(msname,MSnAnt,MSnSpw),
@@ -2066,7 +2066,7 @@ void TOpac::setApply(const Record& applypar) {
       opacity_.resize();
       opacity_=applypar.asArrayDouble("opacity");
     }
-    Int nopac=opacity_.nelements();
+    int nopac=opacity_.nelements();
     
     if (nopac>0 && sum(opacity_)>0.0) {
 
@@ -2079,11 +2079,11 @@ void TOpac::setApply(const Record& applypar) {
 	opacity_(IPosition(1,nopac),IPosition(1,nSpw()-1))=opacity_(nopac-1);
       }
     
-      Int oldspw; oldspw=currSpw();
-      for (Int ispw=0;ispw<nSpw();++ispw) {
+      int oldspw; oldspw=currSpw();
+      for (int ispw=0;ispw<nSpw();++ispw) {
 	currSpw()=ispw;
 	currRPar().resize(1,1,nAnt());
-	currRPar()=Float(opacity_(ispw));
+	currRPar()=float(opacity_(ispw));
 	currParOK().resize(1,1,nAnt());
 	currParOK()=true;
       }
@@ -2119,8 +2119,8 @@ void TOpac::syncMeta(const VisBuffer& vb) {
   // Current time's zenith angle...
   za().resize(nAnt());
   Vector<MDirection> antazel(vb.azel(currTime()));
-  Double* a=za().data();
-  for (Int iant=0;iant<nAnt();++iant,++a) 
+  double* a=za().data();
+  for (int iant=0;iant<nAnt();++iant,++a) 
     (*a)=M_PI_2 - antazel(iant).getAngle().getValue()(1);
 
 }
@@ -2134,8 +2134,8 @@ void TOpac::syncMeta2(const vi::VisBuffer2& vb) {
   // Current time's zenith angle...
   za().resize(nAnt());
   Vector<MDirection> antazel(vb.azel(currTime()));
-  Double* a=za().data();
-  for (Int iant=0;iant<nAnt();++iant,++a) 
+  double* a=za().data();
+  for (int iant=0;iant<nAnt();++iant,++a) 
     (*a)=M_PI_2 - antazel(iant).getAngle().getValue()(1);
 
 }
@@ -2167,12 +2167,12 @@ void TOpac::calcAllJones() {
   currJElemOK()=currParOK();
 
   Complex* J=currJElem().data();
-  Float*  op=currRPar().data();
-  Bool*   opok=currParOK().data();
-  Double* a=za().data();
-  for (Int iant=0; iant<nAnt(); ++iant,++J,++op,++opok,++a) {
+  float*  op=currRPar().data();
+  bool*   opok=currParOK().data();
+  double* a=za().data();
+  for (int iant=0; iant<nAnt(); ++iant,++J,++op,++opok,++a) {
     if ((*opok) && (*a)<M_PI_2) 
-      (*J) = Complex(sqrt(exp(-1.0 * Double(*op)/cos(*a))));
+      (*J) = Complex(sqrt(exp(-1.0 * double(*op)/cos(*a))));
   }
 
 }
@@ -2190,7 +2190,7 @@ TfOpac::TfOpac(VisSet& vs) :
   if (prtlev()>2) cout << "TfOpac::TfOpac(vs)" << endl;
 }
 
-TfOpac::TfOpac(String msname,Int MSnAnt,Int MSnSpw) :
+TfOpac::TfOpac(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   TOpac(msname,MSnAnt,MSnSpw)              // immediate parent
@@ -2228,13 +2228,13 @@ void TfOpac::calcAllJones() {
   currJElemOK()=currParOK();
 
   Complex* J=currJElem().data();
-  Float*  op=currRPar().data();
-  Bool*   opok=currParOK().data();
-  Double* a=za().data();
-  for (Int iant=0; iant<nAnt(); ++iant,++a) {
-    for (Int ich=0; ich<nChanMat(); ich++, J++, op++, opok++) {
+  float*  op=currRPar().data();
+  bool*   opok=currParOK().data();
+  double* a=za().data();
+  for (int iant=0; iant<nAnt(); ++iant,++a) {
+    for (int ich=0; ich<nChanMat(); ich++, J++, op++, opok++) {
       if ((*opok) && (*a)<M_PI_2) 
-        (*J) = Complex(sqrt(exp(-1.0 * Double(*op)/cos(*a))));
+        (*J) = Complex(sqrt(exp(-1.0 * double(*op)/cos(*a))));
     }
   }
 }
@@ -2262,7 +2262,7 @@ MMueller::MMueller(VisSet& vs) :
   if (prtlev()>2) cout << "M::M(vs)" << endl;
 }
 
-MMueller::MMueller(String msname,Int MSnAnt,Int MSnSpw) :
+MMueller::MMueller(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisMueller(msname,MSnAnt,MSnSpw),    // immediate parent
@@ -2280,7 +2280,7 @@ MMueller::MMueller(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "M::M(msmc)" << endl;
 }
 
-MMueller::MMueller(const Int& nAnt) :
+MMueller::MMueller(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   SolvableVisMueller(nAnt),
@@ -2314,8 +2314,8 @@ void MMueller::newselfSolve(VisSet& vs, VisEquation& ve) {
 
   // Initialize the svc according to current VisSet
   //  (this counts intervals, sizes CalSet)
-  Vector<Int> nChunkPerSol;
-  Int nSol = sizeUpSolve(vs,nChunkPerSol);
+  Vector<int> nChunkPerSol;
+  int nSol = sizeUpSolve(vs,nChunkPerSol);
   
   // Create the Caltable
   createMemCalTable();
@@ -2327,19 +2327,19 @@ void MMueller::newselfSolve(VisSet& vs, VisEquation& ve) {
   //  cout << "nSol = " << nSol << endl;
   //  cout << "nChunkPerSol = " << nChunkPerSol << endl;
 
-  Vector<Int> slotidx(vs.numberSpw(),-1);
+  Vector<int> slotidx(vs.numberSpw(),-1);
 
-  Int nGood(0);
+  int nGood(0);
   vi.originChunks();
-  for (Int isol=0;isol<nSol && vi.moreChunks();++isol) {
+  for (int isol=0;isol<nSol && vi.moreChunks();++isol) {
 
     // Arrange to accumulate
     VisBuffAccumulator vba(nAnt(),preavg(),false);
     
-    for (Int ichunk=0;ichunk<nChunkPerSol(isol);++ichunk) {
+    for (int ichunk=0;ichunk<nChunkPerSol(isol);++ichunk) {
 
       // Current _chunk_'s spw
-      Int spw(vi.spectralWindow());
+      int spw(vi.spectralWindow());
 
       // Abort if we encounter a spw for which a priori cal not available
       if (!ve.spwOK(spw))
@@ -2388,9 +2388,9 @@ void MMueller::newselfSolve(VisSet& vs, VisEquation& ve) {
     // Establish meta-data for this interval
     //  (some of this may be used _during_ solve)
     //  (this sets currSpw() in the SVC)
-    Bool vbOk=syncSolveMeta(svb,-1);
+    bool vbOk=syncSolveMeta(svb,-1);
 
-    Int thisSpw=spwMap()(svb.spectralWindow());
+    int thisSpw=spwMap()(svb.spectralWindow());
     slotidx(thisSpw)++;
 
     // We are actually solving for all channels simultaneously
@@ -2412,8 +2412,8 @@ void MMueller::newselfSolve(VisSet& vs, VisEquation& ve) {
       // Zero flagged data
       IPosition vblc(3,0,0,0);
       IPosition vtrc(visshape);  vtrc-=1;      
-      Int nCorr(visshape(0));
-      for (Int i=0;i<nCorr;++i) {
+      int nCorr(visshape(0));
+      for (int i=0;i<nCorr;++i) {
 	vblc(0)=vtrc(0)=i;
 	svb.visCube()(vblc,vtrc).reform(visshape.getLast(2))(svb.flag())=Complex(1.0);
       }
@@ -2506,7 +2506,7 @@ void MMueller::selfSolveOne(SDBList& sdbs) {
 
 }
 
-void MMueller::createCorruptor(const VisIter& vi, const Record& simpar, const Int nSim) 
+void MMueller::createCorruptor(const VisIter& vi, const Record& simpar, const int nSim) 
 {
   LogIO os(LogOrigin("MM", "createCorruptor()", WHERE));
 
@@ -2520,7 +2520,7 @@ void MMueller::createCorruptor(const VisIter& vi, const Record& simpar, const In
   // call generic parent to set corr,spw,etc info
   SolvableVisCal::createCorruptor(vi,simpar,nSim);
 
-  Int rxType(0); // 0=2SB, 1=DSB
+  int rxType(0); // 0=2SB, 1=DSB
   if (simpar.isDefined("rxType")) {    
     rxType=simpar.asInt("rxType");
   }
@@ -2536,7 +2536,7 @@ void MMueller::solveOne(SDBList& sdbs) {
   
   // This just a simple average of the parallel-hand
 
-  Int nSDB=sdbs.nSDB();
+  int nSDB=sdbs.nSDB();
 
   //cout << "nSDB=" << nSDB << endl;
 
@@ -2550,30 +2550,30 @@ void MMueller::solveOne(SDBList& sdbs) {
   solveCPar()=Complex(0.0);
   solveParOK()=false;
 
-  Cube<Float> sumwt(solveCPar().shape(),0.0f);
-  Int nChan=sdbs.nChannels();
+  Cube<float> sumwt(solveCPar().shape(),0.0f);
+  int nChan=sdbs.nChannels();
   AlwaysAssert(nChan==nChanPar(),AipsError);  // channelization should be consistent
-  Int nCorr=sdbs.nCorrelations();
-  Int dCorr=( nCorr==4 ? 3 : 1 );
+  int nCorr=sdbs.nCorrelations();
+  int dCorr=( nCorr==4 ? 3 : 1 );
 
-  for (Int isdb=0;isdb<nSDB;++isdb) {
+  for (int isdb=0;isdb<nSDB;++isdb) {
     SolveDataBuffer& sdb(sdbs(isdb));
     
-    Int nRow=sdb.nRows();
+    int nRow=sdb.nRows();
 
     // Zero flagged data
     Cube<Complex> vc(sdb.visCubeCorrected()); // non-const access
     vc(sdb.flagCube())=Complex(0.0);
 
-    const Vector<Int>& a1(sdb.antenna1()), a2(sdb.antenna2());
+    const Vector<int>& a1(sdb.antenna1()), a2(sdb.antenna2());
 
     Cube<Complex> vis,sol;
-    Cube<Float> wt,swt;
-    Cube<Bool> fl,solok;
+    Cube<float> wt,swt;
+    Cube<bool> fl,solok;
     Slice chsl; // whole slice on chan axis
-    for (Int irow=0;irow<nRow;++irow) {
+    for (int irow=0;irow<nRow;++irow) {
       Slice vrsl(irow,1,1), srsl(blnidx(a1(irow),a2(irow)),1,1);
-      for (Int icor=0;icor<nCorr;icor+=dCorr) {
+      for (int icor=0;icor<nCorr;icor+=dCorr) {
 	Slice vcsl(icor,1,1), scsl(icor%2,1,1);
 
 	vis.reference(sdb.visCubeCorrected()(vcsl,chsl,vrsl));
@@ -2613,7 +2613,7 @@ MfMueller::MfMueller(VisSet& vs) :
   if (prtlev()>2) cout << "Mf::Mf(vs)" << endl;
 }
 
-MfMueller::MfMueller(String msname,Int MSnAnt,Int MSnSpw) :
+MfMueller::MfMueller(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   MMueller(msname,MSnAnt,MSnSpw)            // immediate parent
@@ -2629,7 +2629,7 @@ MfMueller::MfMueller(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "Mf::Mf(msmc)" << endl;
 }
 
-MfMueller::MfMueller(const Int& nAnt) :
+MfMueller::MfMueller(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   MMueller(nAnt)
@@ -2665,12 +2665,12 @@ void MfMueller::normalize() {
     IPosition itax(2,0,2);
    
     while (!ctiter.pastEnd()) {
-      Cube<Bool> fl(ctiter.flag());
+      Cube<bool> fl(ctiter.flag());
       
       if (nfalse(fl)>0) {
 	Cube<Complex> p(ctiter.cparam());
 	ArrayIterator<Complex> soliter(p,itax,false);
-	ArrayIterator<Bool> fliter(fl,itax,false);
+	ArrayIterator<bool> fliter(fl,itax,false);
 	while (!soliter.pastEnd()) {
 	  normSolnArray(soliter.array(),!fliter.array(),true); // Do phase
 	  soliter.next();

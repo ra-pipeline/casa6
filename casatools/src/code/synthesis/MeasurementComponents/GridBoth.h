@@ -119,26 +119,26 @@ public:
   // mTangent is specified then the uvw rotation is done for
   // that location iso the image center.
   // <group>
-  GridBoth(SkyJones& sj, casacore::Long cachesize, casacore::Int tilesize,
+  GridBoth(SkyJones& sj, long cachesize, int tilesize,
 	   casacore::String sdConvType="BOX",
 	   casacore::String synConvType="SF",
-	   casacore::Float padding=1.0,
-	   casacore::Float sdScale=1.0,
-	   casacore::Float sdWeight=1.0);
-  GridBoth(SkyJones& sj, casacore::Long cachesize, casacore::Int tilesize,
+	   float padding=1.0,
+	   float sdScale=1.0,
+	   float sdWeight=1.0);
+  GridBoth(SkyJones& sj, long cachesize, int tilesize,
 	   casacore::MPosition mLocation,
 	   casacore::String sdConvType="BOX",
 	   casacore::String synConvType="SF",
-	   casacore::Float padding=1.0,
-	   casacore::Float sdScale=1.0,
-	   casacore::Float sdWeight=1.0);
-  GridBoth(SkyJones& sj, casacore::Long cachesize, casacore::Int tilesize,
+	   float padding=1.0,
+	   float sdScale=1.0,
+	   float sdWeight=1.0);
+  GridBoth(SkyJones& sj, long cachesize, int tilesize,
 	   casacore::MPosition mLocation, casacore::MDirection mTangent,
 	   casacore::String sdConvType="BOX",
 	   casacore::String synConvType="SF",
-	   casacore::Float padding=1.0,
-	   casacore::Float sdScale=1.0,
-	   casacore::Float sdWeight=1.0);
+	   float padding=1.0,
+	   float sdScale=1.0,
+	   float sdWeight=1.0);
   // </group>
 
   // Copy constructor
@@ -162,7 +162,7 @@ public:
   void finalizeToVis();
 
   // Initialize transform to Sky plane: initializes the image
-  void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,  casacore::Matrix<casacore::Float>& weight,
+  void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,  casacore::Matrix<float>& weight,
 		       const VisBuffer& vb);
 
   // Finalize transform to Sky plane: flushes the image
@@ -171,33 +171,33 @@ public:
   void finalizeToSky();
 
   // Get actual coherence from grid by degridding
-  void get(VisBuffer& vb, casacore::Int row=-1);
+  void get(VisBuffer& vb, int row=-1);
 
   // Put coherence to grid by gridding.
-  void put(const VisBuffer& vb, casacore::Int row=-1, casacore::Bool dopsf=false,
+  void put(const VisBuffer& vb, int row=-1, bool dopsf=false,
 	   FTMachine::Type type=FTMachine::OBSERVED);
 
   // Get the final image: do the Fourier transform and
   // grid-correct, then optionally normalize by the summed weights
-  casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<casacore::Float>&, casacore::Bool normalize=true);
+  casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<float>&, bool normalize=true);
   virtual void normalizeImage(casacore::Lattice<casacore::Complex>& /*skyImage*/,
-			      const casacore::Matrix<casacore::Double>& /*sumOfWts*/,
-			      casacore::Lattice<casacore::Float>& /*sensitivityImage*/,
-			      casacore::Bool /*fftNorm*/)
+			      const casacore::Matrix<double>& /*sumOfWts*/,
+			      casacore::Lattice<float>& /*sensitivityImage*/,
+			      bool /*fftNorm*/)
     {throw(casacore::AipsError("GridBoth::normalizeImage() called"));}
 
   // Get the final weights image
-  void getWeightImage(casacore::ImageInterface<casacore::Float>&, casacore::Matrix<casacore::Float>&);
+  void getWeightImage(casacore::ImageInterface<float>&, casacore::Matrix<float>&);
 
   // Save and restore the GridFT to and from a record
-  virtual casacore::Bool toRecord(casacore::String& error, casacore::RecordInterface& outRec, 
-			casacore::Bool withImage=false, const casacore::String diskimage="");
-  virtual casacore::Bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
+  virtual bool toRecord(casacore::String& error, casacore::RecordInterface& outRec, 
+			bool withImage=false, const casacore::String diskimage="");
+  virtual bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
 
   // Has this operator changed since the last application?
-  virtual casacore::Bool changed(const VisBuffer& vb);
-  virtual void setMiscInfo(const casacore::Int qualifier){(void)qualifier;};
-  virtual void ComputeResiduals(VisBuffer&/*vb*/, casacore::Bool /*useCorrected*/) {};
+  virtual bool changed(const VisBuffer& vb);
+  virtual void setMiscInfo(const int qualifier){(void)qualifier;};
+  virtual void ComputeResiduals(VisBuffer&/*vb*/, bool /*useCorrected*/) {};
   virtual casacore::String name() const { return "GridBoth";};
 
 private:
@@ -210,7 +210,7 @@ private:
   casacore::TempImage<casacore::Complex>* sdImage_p;
   casacore::TempImage<casacore::Complex>* synImage_p;
 
-  casacore::Float sdScale_p, sdWeight_p;
+  float sdScale_p, sdWeight_p;
 
   void ok();
 

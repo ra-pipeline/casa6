@@ -78,7 +78,7 @@ public:
 		const casacore::Quantity& x, const casacore::Quantity& y,
 		const casacore::String& dirRefFrameString,
 		const casacore::CoordinateSystem& csys,
-		const casacore::Char symbolChar,
+		const char symbolChar,
 		const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
 		const casacore::String& freqRefFrame,
@@ -102,18 +102,18 @@ public:
 
 	Symbol getSymbol() const;
 
-	static Symbol charToSymbol(const casacore::Char c);
+	static Symbol charToSymbol(const char c);
 
-	static casacore::Char symbolToChar(const Symbol s);
+	static char symbolToChar(const Symbol s);
 
 	virtual std::ostream& print(std::ostream &os) const;
 
 private:
 	AnnotationBase::Direction _inputDirection;
 	Symbol _symbol;
-	casacore::Char _symbolChar;
+	char _symbolChar;
 	const static casacore::String _class;
-	static std::map<casacore::Char, Symbol> _symbolMap;
+	static std::map<char, Symbol> _symbolMap;
 
 	static void _initMap();
 

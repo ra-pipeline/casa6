@@ -57,7 +57,7 @@ synthesisimstore::~synthesisimstore()
 bool
 synthesisimstore::done()
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   try 
     {

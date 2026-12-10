@@ -75,8 +75,8 @@ public:
     // erase all messages. Cannot be undone!
     void clear();
 
-    std::vector<casacore::String> get(casacore::Bool list) const;
-    std::vector<std::string> getAsStdStrings(casacore::Bool list) const;
+    std::vector<casacore::String> get(bool list) const;
+    std::vector<std::string> getAsStdStrings(bool list) const;
 
     // return a vector<String> containing a formatted application 
     // summary. Nothing is written to them image that is useful for

@@ -41,7 +41,7 @@ public:
 
 	// Default constructor
 	// NOTE: casacore::Time interval 0 groups all time steps together in one chunk.
-	FlagMSHandler(std::string msname, casacore::uShort iterationApproach = SUB_INTEGRATION, casacore::Double timeInterval = 0);
+	FlagMSHandler(std::string msname, unsigned short iterationApproach = SUB_INTEGRATION, double timeInterval = 0);
 
 	// Default destructor
 	~FlagMSHandler();

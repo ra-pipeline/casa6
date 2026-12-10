@@ -117,7 +117,7 @@ namespace casa {
 // <motivation>
 // </motivation>
 
-class ComponentImager: public ImageTask<casacore::Float> {
+class ComponentImager: public ImageTask<float> {
 public:
 
 	ComponentImager() = delete;
@@ -133,11 +133,11 @@ public:
 		_list = list;
 	}
 
-	void setSubtract(casacore::Bool b) { _subtract = b; }
+	void setSubtract(bool b) { _subtract = b; }
 
 	casacore::String getClass() const { return "ComponentImager"; }
 
-	void modify(casacore::Bool verbose);
+	void modify(bool verbose);
 
 	// Project the componentlist onto the image.  If any of the coordinate
 	// transformations for a particular pixel fail (e.g. coordinate system
@@ -146,7 +146,7 @@ public:
 	// that are already masked mask=F) will not have their values changed
 	// (perhaps this behaviour should be changed).
 	static void project(
-		casacore::ImageInterface<casacore::Float>& image,
+		casacore::ImageInterface<float>& image,
 		const ComponentList& list
 	);
 
@@ -156,7 +156,7 @@ private:
 
 	ComponentList _list;
 
-	casacore::Bool _subtract = false;
+	bool _subtract = false;
 
    	CasacRegionManager::StokesControl _getStokesControl() const {
    		return CasacRegionManager::USE_ALL_STOKES;
@@ -167,11 +167,11 @@ private:
     }
 
 	static std::unique_ptr<ComponentList> _doPoints(
-		casacore::ImageInterface<casacore::Float>& image, const ComponentList& list,
+		casacore::ImageInterface<float>& image, const ComponentList& list,
 		int longAxis, int latAxis, const casacore::Unit& fluxUnits,
 		const casacore::MeasRef<casacore::MDirection>& dirRef, const casacore::MVAngle& pixelLatSize,
 		const casacore::MVAngle& pixelLongSize, const casacore::Vector<casacore::MVFrequency>& freqValues,
-		const casacore::MeasRef<casacore::MFrequency>& freqRef, casacore::Int freqAxis, casacore::Int polAxis, casacore::uInt nStokes
+		const casacore::MeasRef<casacore::MFrequency>& freqRef, int freqAxis, int polAxis, unsigned int nStokes
 	);
 
 };

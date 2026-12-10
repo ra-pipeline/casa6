@@ -88,7 +88,7 @@ public:
                          casacore::MSColumns *msc,
                          const VBRemapper& remapper,
                          const ROVisibilityIterator& invi,
-                         const casacore::uInt fitorder=1,
+                         const unsigned int fitorder=1,
                          const casacore::MS::PredefinedColumns datacols=casacore::MS::DATA,
                          const casacore::String& fitspw="*",
                          const casacore::String& outspw="*");
@@ -106,7 +106,7 @@ public:
   // virtual asyncio::PrefetchColumns *prefetchColumns() const;
 
   // This is where all the work gets done!
-  virtual casacore::Bool process(VisBuffGroup& vbg);
+  virtual bool process(VisBuffGroup& vbg);
 
   void setTVIDebug(bool debug) {tvi_debug = debug;}
   void setWantCont(bool want_cont) {want_cont_p = want_cont;}
@@ -118,7 +118,7 @@ private:
   // Initialized by c'tor:
 
   // Order of the fit polynomials.
-  casacore::uInt fitorder_p;
+  unsigned int fitorder_p;
   
   // Which of DATA, MODEL_DATA, or CORRECTED_DATA to fit.
   // It will always _write_ to DATA if datacols_p.nelements() == 1, and write
@@ -128,11 +128,11 @@ private:
 
   casacore::String fitspw_p;      // Line-free channels used for the fit.  Can include ;
   casacore::String outspw_p;      // Channels to write out.  Does not yet support ;.
-  casacore::uInt   rowsdone_p;    // How many rows have been written so far.
-  std::set<casacore::Int> outspws_p;  // Spws to write out.
+  unsigned int   rowsdone_p;    // How many rows have been written so far.
+  std::set<int> outspws_p;  // Spws to write out.
   
-  casacore::Bool doWS_p;                               // Is WEIGHT_SPECTRUM present?
-  casacore::Bool doFC_p;                               // Is FLAG_CATEGORY present?
+  bool doWS_p;                               // Is WEIGHT_SPECTRUM present?
+  bool doFC_p;                               // Is FLAG_CATEGORY present?
 
   // Not initialized by c'tor:
 
@@ -140,12 +140,12 @@ private:
   // c'ting and d'ting.
   casacore::Cube<casacore::Complex> coeffs_p; // casacore::Polynomial coefficients for the continuum, indexed by (corr,
                           // order, hash(ant1, ant2).
-  casacore::Cube<casacore::Bool> coeffsOK_p;  // Flags on the sol'ns, indexed by (corr,
+  casacore::Cube<bool> coeffsOK_p;  // Flags on the sol'ns, indexed by (corr,
                           // order, hash(ant1, ant2).
 
-  std::set<casacore::Int> appliedSpWs_p;
+  std::set<int> appliedSpWs_p;
 
-  std::map<casacore::Int, casacore::Vector<casacore::Bool>*> fitmask_p;      // spw -> a list of flags by chan
+  std::map<int, casacore::Vector<bool>*> fitmask_p;      // spw -> a list of flags by chan
 
   bool tvi_debug;
   bool want_cont_p;

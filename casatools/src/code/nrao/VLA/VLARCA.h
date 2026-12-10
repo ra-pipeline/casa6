@@ -99,38 +99,38 @@ public:
   void attach(casacore::ByteSource& record);
   
   // return the length of this logical record
-  casacore::uInt length() const;
+  unsigned int length() const;
   
   // return the revision of this logical record
-  casacore::uInt revision() const;
+  unsigned int revision() const;
   
   // return the position (in bytes) of the start of the SDA, from the
   // beginning of the logical record.
-  casacore::uInt SDAOffset() const;
+  unsigned int SDAOffset() const;
   
   // return the position (in bytes) of the start of the specified ADA, from the
   // beginning of the logical record.
-  casacore::uInt ADAOffset(casacore::uInt which) const;
+  unsigned int ADAOffset(unsigned int which) const;
   
   // return the number of antennas in the sub-array that this logical record
   // contains data for.
-  casacore::uInt nAntennas() const;
+  unsigned int nAntennas() const;
   
   // return the position (in bytes) of the start of the specified CDA, from the
   // beginning of the logical record.
-  casacore::uInt CDAOffset(casacore::uInt which) const;
+  unsigned int CDAOffset(unsigned int which) const;
   
   // return the number of bytes in the header of a baseline record in the
   // specified CDA
-  casacore::uInt CDAHeaderBytes(casacore::uInt which) const;
+  unsigned int CDAHeaderBytes(unsigned int which) const;
 
   // return the number of bytes in the baseline record, including the header in
   // the specified CDA
-  casacore::uInt CDABaselineBytes(casacore::uInt which) const;
+  unsigned int CDABaselineBytes(unsigned int which) const;
 
   // return the time in Modified Julian Days that is the reference point for
   // the times given in this record. 
-  casacore::uInt obsDay() const;
+  unsigned int obsDay() const;
 
 private:
   //# Contains a logical record

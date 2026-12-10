@@ -76,13 +76,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 class ImageDataSampling : public DataSampling {
 public:
 
-  ImageDataSampling(const casacore::ImageInterface<casacore::Float>& dirty,
-		    const casacore::ImageInterface<casacore::Float>& psf,
-		    const casacore::ImageInterface<casacore::Float>& sigma);
+  ImageDataSampling(const casacore::ImageInterface<float>& dirty,
+		    const casacore::ImageInterface<float>& psf,
+		    const casacore::ImageInterface<float>& sigma);
 
-  ImageDataSampling(const casacore::ImageInterface<casacore::Float>& dirty,
-		    const casacore::ImageInterface<casacore::Float>& psf,
-		    const casacore::Float sigma);
+  ImageDataSampling(const casacore::ImageInterface<float>& dirty,
+		    const casacore::ImageInterface<float>& psf,
+		    const float sigma);
 
   // Copy constructor
   ImageDataSampling(const ImageDataSampling &other);
@@ -94,10 +94,10 @@ public:
 
 private:
 
-  void init(const casacore::ImageInterface<casacore::Float>& dirty,
-	    const casacore::ImageInterface<casacore::Float>& psf,
-	    const casacore::ImageInterface<casacore::Float>* sigmaImagePtr,
-	    const casacore::Float sigma);
+  void init(const casacore::ImageInterface<float>& dirty,
+	    const casacore::ImageInterface<float>& psf,
+	    const casacore::ImageInterface<float>* sigmaImagePtr,
+	    const float sigma);
 
   void ok();
 

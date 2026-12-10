@@ -86,35 +86,35 @@ class CTMainRecord
 
    // Field accessors
    // a) define
-   void defineTime (const casacore::Double& time);
+   void defineTime (const double& time);
    void defineTime (const casacore::MEpoch& time);
-   void defineFieldId (const casacore::Int& fieldId);
-   void defineSpwId (const casacore::Int& spwId);
-   void defineAntenna1 (const casacore::Int& antenna1);
-   void defineAntenna2 (const casacore::Int& antenna2);
-   void defineInterval (const casacore::Double& interval);
-   void defineScanNo (const casacore::Int& scanNo);
-   void defineObsId (const casacore::Int& obsId);
+   void defineFieldId (const int& fieldId);
+   void defineSpwId (const int& spwId);
+   void defineAntenna1 (const int& antenna1);
+   void defineAntenna2 (const int& antenna2);
+   void defineInterval (const double& interval);
+   void defineScanNo (const int& scanNo);
+   void defineObsId (const int& obsId);
    void defineCParam (const casacore::Array<casacore::Complex>& param);
-   void defineFParam (const casacore::Array<casacore::Float>& param);
-   void defineParamerr (const casacore::Array<casacore::Float>& paramerr);
-   void defineFlag (const casacore::Array<casacore::Bool>& flag);
-   void defineSnr (const casacore::Array<casacore::Float>& snr);
-   void defineWeight (const casacore::Array<casacore::Float>& weight);
+   void defineFParam (const casacore::Array<float>& param);
+   void defineParamerr (const casacore::Array<float>& paramerr);
+   void defineFlag (const casacore::Array<bool>& flag);
+   void defineSnr (const casacore::Array<float>& snr);
+   void defineWeight (const casacore::Array<float>& weight);
 
    // b) get
-   void getTime (casacore::Double& time);
-   void getFieldId (casacore::Int& fieldId);
-   void getSpwId (casacore::Int& spwId);
-   void getAntenna1 (casacore::Int& antenna1);
-   void getAntenna2 (casacore::Int& antenna2);
-   void getInterval (casacore::Double& interval);
-   void getScanNo (casacore::Int& scanNo);
+   void getTime (double& time);
+   void getFieldId (int& fieldId);
+   void getSpwId (int& spwId);
+   void getAntenna1 (int& antenna1);
+   void getAntenna2 (int& antenna2);
+   void getInterval (double& interval);
+   void getScanNo (int& scanNo);
    void getParam (casacore::Array<casacore::Complex>& param);
-   void getParamerr (casacore::Array<casacore::Float>& paramerr);
-   void getFlag (casacore::Array<casacore::Bool>& flag);
-   void getSnr (casacore::Array<casacore::Float>& snr);
-   void getWeight (casacore::Array<casacore::Float>& weight);
+   void getParamerr (casacore::Array<float>& paramerr);
+   void getFlag (casacore::Array<bool>& flag);
+   void getSnr (casacore::Array<float>& snr);
+   void getWeight (casacore::Array<float>& weight);
 
  protected:
    // Add to itsRecord

@@ -84,7 +84,7 @@ class VisBuffer;
 //   <li> averaging over other indices.
 // </todo>
 
-typedef std::map<casacore::uInt, std::vector<casacore::Int> > mapuIvIType;
+typedef std::map<unsigned int, std::vector<int> > mapuIvIType;
 
 class VisChunkAverager //: public VisBuffAccumulator
 {
@@ -92,8 +92,8 @@ public:
   // Construct from which *DATA column(s) to read and whether or not to use
   // WEIGHT_SPECTRUM.
   VisChunkAverager(const casacore::Vector<casacore::MS::PredefinedColumns>& dataCols,
-                   const casacore::Bool doSpWeight,
-                   const casacore::Vector<casacore::Matrix<casacore::Int> >& chBounds=casacore::Vector<casacore::Matrix<casacore::Int> >());
+                   const bool doSpWeight,
+                   const casacore::Vector<casacore::Matrix<int> >& chBounds=casacore::Vector<casacore::Matrix<int> >());
 
   // Null destructor
   ~VisChunkAverager();
@@ -120,14 +120,14 @@ public:
   // time_to_break is set to the TIME of the earliest collision, or the end of
   // the buffer if none are found.
   //
-  static casacore::Bool check_chunk(ROVisibilityIterator& vi, casacore::Double& time_to_break,
-                          const casacore::Bool watch_obs, const casacore::Bool watch_scan,
-                          const casacore::Bool watch_state);
+  static bool check_chunk(ROVisibilityIterator& vi, double& time_to_break,
+                          const bool watch_obs, const bool watch_scan,
+                          const bool watch_state);
 
 
   // max(a, b) in Math.h is so overloaded, and (u)casacore::Int is so promotable, that
   // they're unusable together.
-  casacore::uInt uIntMax(const casacore::uInt a, const casacore::uInt b) const { return a > b ? a : b; }
+  unsigned int uIntMax(const unsigned int a, const unsigned int b) const { return a > b ? a : b; }
 
 private:
   // Prohibit null constructor, copy constructor and assignment for now
@@ -139,8 +139,8 @@ private:
   void initialize(VisBuffer& vb);
 
   // Normalize the accumulation (finish the average).
-  void normalize(const casacore::Double minTime, const casacore::Double maxTime,
-                 const casacore::Double firstinterval, const casacore::Double lastinterval);
+  void normalize(const double minTime, const double maxTime,
+                 const double firstinterval, const double lastinterval);
 
   // Force vb to read all the columns (modified by colEnums_p and
   // doSpWeight_p).
@@ -157,15 +157,15 @@ private:
   // Sorting a set of the returned keys is equivalent to sorting by
   // (procid, ant1, ant2, feed1, feed2).
   //
-  casacore::uInt hashFunction(const casacore::Int ant1, const casacore::Int ant2,
-                    const casacore::Int feed1, const casacore::Int feed2,
-                    const casacore::Int procid) const;
+  unsigned int hashFunction(const int ant1, const int ant2,
+                    const int feed1, const int feed2,
+                    const int procid) const;
 
   // These return their success values.  (They could fail if any of ant1, ant2,
   // feed1, feed2, or procid are < 0, but that shouldn't happen and isn't
   // checked for.)
-  casacore::Bool setupHashFunction(ROVisibilityIterator& vi);
-  casacore::Bool makeHashMap(ROVisibilityIterator& vi);
+  bool setupHashFunction(ROVisibilityIterator& vi);
+  bool makeHashMap(ROVisibilityIterator& vi);
 
   // Check whether any of the unflagged rows in vi's current chunk have the
   // same casacore::MS key (not counting TIME) but different values for the columns in
@@ -179,37 +179,37 @@ private:
   // casacore::MS::OBSERVATION_ID, and/or nothing.  Otherwise an casacore::AipsError will be
   // thrown.  casacore::MS::ARRAY_ID is already separated by the chunking.
   //
-  casacore::Bool findCollision(ROVisibilityIterator& vi, casacore::Double& time_to_break,
-                     const casacore::Bool watchObs, const casacore::Bool watchScan,
-                     const casacore::Bool watchState);
+  bool findCollision(ROVisibilityIterator& vi, double& time_to_break,
+                     const bool watchObs, const bool watchScan,
+                     const bool watchState);
 
   // Helper function for findCollision().
-  casacore::Bool checkForBreak(casacore::Vector<casacore::Int>& firstVals, const casacore::Int i, const casacore::uInt slotnum,
-                     const casacore::uInt chunkletNum,
-                     const std::vector<casacore::Int>& inrows_for_slot) const;
+  bool checkForBreak(casacore::Vector<int>& firstVals, const int i, const unsigned int slotnum,
+                     const unsigned int chunkletNum,
+                     const std::vector<int>& inrows_for_slot) const;
 
   // Start of initialization list.
   // Which of DATA, MODEL_DATA, and/or CORRECTED_DATA to use.
   casacore::Vector<casacore::MS::PredefinedColumns> colEnums_p;
 
   // Use WEIGHT_SPECTRUM?
-  casacore::Bool doSpWeight_p;
+  bool doSpWeight_p;
 
   // Used for both selecting and averaging channels.
-  casacore::Vector<casacore::Matrix<casacore::Int> > chanAveBounds_p;
+  casacore::Vector<casacore::Matrix<int> > chanAveBounds_p;
   // End of initialization list.
 
   // Is everything setup for hashFunction()?
-  casacore::Bool readyToHash_p;
+  bool readyToHash_p;
 
   // Is sphash_to_inprows_p OK?
-  casacore::Bool haveHashMap_p;
+  bool haveHashMap_p;
 
   // Maxima for hashFunction().
-  casacore::uInt maxant1p1_p;
-  casacore::uInt maxant2p1_p;
-  casacore::uInt maxfeed1p1_p;
-  casacore::uInt maxfeed2p1_p;
+  unsigned int maxant1p1_p;
+  unsigned int maxant2p1_p;
+  unsigned int maxfeed1p1_p;
+  unsigned int maxfeed2p1_p;
   // casacore::uInt maxprocp1_p; Not needed
 
   // A map from a sparse hash of "baseline" to a vector of input row numbers
@@ -224,10 +224,10 @@ private:
   mapuIvIType sphash_to_inprows_p;
 
   // Number of correlations and channels
-  casacore::Int nCorr_p, nChan_p;
+  int nCorr_p, nChan_p;
 
   // The number of flag categories.  0 if flagCategory() is invalid.
-  casacore::Int nCat_p;
+  int nCat_p;
 
   // Averaging buffer
   CalVisBuffer avBuf_p;

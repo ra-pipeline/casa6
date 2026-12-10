@@ -134,7 +134,7 @@ ROCalMainColumns::ROCalMainColumns (const CalTable& calTable)
 void ROCalMainColumns::attach (const CalTable& calTable, 
 			       TableColumn& tabCol, 
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -162,7 +162,7 @@ void ROCalMainColumns::attach (const CalTable& calTable,
 void ROCalMainColumns::attach (const CalTable& calTable, 
 			       ROArrayMeasColumn<MFrequency>& tabCol, 
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -191,7 +191,7 @@ void ROCalMainColumns::attach (const CalTable& calTable,
 void ROCalMainColumns::attach (const CalTable& calTable, 
 			       ROArrayMeasColumn<MEpoch>& tabCol, 
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -220,7 +220,7 @@ void ROCalMainColumns::attach (const CalTable& calTable,
 void ROCalMainColumns::attach (const CalTable& calTable, 
 			       ROArrayMeasColumn<MDirection>& tabCol, 
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -249,7 +249,7 @@ void ROCalMainColumns::attach (const CalTable& calTable,
 void ROCalMainColumns::attach (const CalTable& calTable, 
 			       ROScalarMeasColumn<MEpoch>& tabCol, 
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -276,9 +276,9 @@ void ROCalMainColumns::attach (const CalTable& calTable,
 //----------------------------------------------------------------------------
 
 void ROCalMainColumns::attach (const CalTable& calTable, 
-			       ROScalarQuantColumn<Double>& tabCol, 
+			       ROScalarQuantColumn<double>& tabCol, 
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -405,7 +405,7 @@ CalMainColumns::CalMainColumns (CalTable& calTable)
 void CalMainColumns::attach (CalTable& calTable, 
 			     TableColumn& tabCol, 
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -433,7 +433,7 @@ void CalMainColumns::attach (CalTable& calTable,
 void CalMainColumns::attach (CalTable& calTable, 
 			     ArrayMeasColumn<MEpoch>& tabCol, 
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -462,7 +462,7 @@ void CalMainColumns::attach (CalTable& calTable,
 void CalMainColumns::attach (CalTable& calTable, 
 			     ArrayMeasColumn<MFrequency>& tabCol, 
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -491,7 +491,7 @@ void CalMainColumns::attach (CalTable& calTable,
 void CalMainColumns::attach (CalTable& calTable, 
 			     ArrayMeasColumn<MDirection>& tabCol, 
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -520,7 +520,7 @@ void CalMainColumns::attach (CalTable& calTable,
 void CalMainColumns::attach (CalTable& calTable, 
 			     ScalarMeasColumn<MEpoch>& tabCol, 
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -547,9 +547,9 @@ void CalMainColumns::attach (CalTable& calTable,
 //----------------------------------------------------------------------------
 
 void CalMainColumns::attach (CalTable& calTable, 
-			     ScalarQuantColumn<Double>& tabCol, 
+			     ScalarQuantColumn<double>& tabCol, 
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:

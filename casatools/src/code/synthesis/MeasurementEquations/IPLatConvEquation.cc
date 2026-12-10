@@ -42,8 +42,8 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-IPLatConvEquation::IPLatConvEquation(Lattice<Float> & psf, 
-				     Lattice<Float> & dirtyImage)
+IPLatConvEquation::IPLatConvEquation(Lattice<float> & psf, 
+				     Lattice<float> & dirtyImage)
   : LatConvEquation(psf, dirtyImage)
 {
   itsQ = sum(psf).getFloat();
@@ -53,16 +53,16 @@ IPLatConvEquation::~IPLatConvEquation()
 {
 }
 
-Bool IPLatConvEquation::residual(Lattice<Float> & result, 
-			       const LinearModel< Lattice<Float> > & model) {
+bool IPLatConvEquation::residual(Lattice<float> & result, 
+			       const LinearModel< Lattice<float> > & model) {
 
   if (LatConvEquation::residual(result, model)) {
     // Image Plane requires a second convolution
-    TempLattice<Float> intermediate(result.shape());
+    TempLattice<float> intermediate(result.shape());
     intermediate.copyData(result);
     LatticeModel intermediateModel (intermediate);
     if (LatConvEquation::evaluate(result, intermediateModel)) {
-      result.copyData( LatticeExpr<Float>(result/itsQ) );
+      result.copyData( LatticeExpr<float>(result/itsQ) );
       return true;
     }
   }
@@ -70,16 +70,16 @@ Bool IPLatConvEquation::residual(Lattice<Float> & result,
 }
 
 
-Bool IPLatConvEquation::residual(Lattice<Float> & result, 
-			       Float & chisq,
-			       const LinearModel<Lattice<Float> > & model) {
+bool IPLatConvEquation::residual(Lattice<float> & result, 
+			       float & chisq,
+			       const LinearModel<Lattice<float> > & model) {
   if (LatConvEquation::residual(result, chisq, model)) {
     // Image Plane requires a second convolution
-    TempLattice<Float> intermediate(result.shape());
+    TempLattice<float> intermediate(result.shape());
     intermediate.copyData(result);
     LatticeModel intermediateModel (intermediate);
     if (LatConvEquation::evaluate(result, intermediateModel)) {
-     result.copyData( LatticeExpr<Float>(result/itsQ) );
+     result.copyData( LatticeExpr<float>(result/itsQ) );
       return true;
     }
   }

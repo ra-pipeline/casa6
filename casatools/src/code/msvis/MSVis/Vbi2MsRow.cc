@@ -89,25 +89,25 @@ Vbi2MsRow::changeRow (rownr_t row)
 // Scalar getters
 //
 
-Int
+int
 Vbi2MsRow::antenna1 () const
 {
     return vbi2_p->antenna1 () (row ());
 }
 
-Int
+int
 Vbi2MsRow::antenna2 () const
 {
     return vbi2_p->antenna2 () (row ());
 }
 
-Int
+int
 Vbi2MsRow::arrayId () const
 {
     return vbi2_p->arrayId () (row ());
 }
 
-Int
+int
 Vbi2MsRow::correlationType () const
 {
     return vbi2_p->correlationTypes () (row ());
@@ -116,7 +116,7 @@ Vbi2MsRow::correlationType () const
 
 template <typename T, typename U>
 void
-Vbi2MsRow::copyIf (Bool copyThis, Vbi2MsRow * other,
+Vbi2MsRow::copyIf (bool copyThis, Vbi2MsRow * other,
                    void (Vbi2MsRow::* setter) (T),
                    U (Vbi2MsRow::* getter) () const)
 {
@@ -171,25 +171,25 @@ Vbi2MsRow::copy (Vbi2MsRow * other,
 }
 
 
-Int
+int
 Vbi2MsRow::dataDescriptionId () const
 {
     return vbi2_p->dataDescriptionIds () (row ());
 }
 
-Int
+int
 Vbi2MsRow::feed1 () const
 {
     return vbi2_p->feed1 () (row ());
 }
 
-Int
+int
 Vbi2MsRow::feed2 () const
 {
     return vbi2_p->feed2 () (row ());
 }
 
-Int
+int
 Vbi2MsRow::fieldId () const
 {
     return vbi2_p->fieldId () (row ());
@@ -202,99 +202,99 @@ Vbi2MsRow::getVbi () const
 }
 
 
-Bool
+bool
 Vbi2MsRow::isRowFlagged () const
 {
     return vbi2_p->flagRow () (row ());
 }
 
-const Matrix<Bool> &
+const Matrix<bool> &
 Vbi2MsRow::flags () const
 {
     return flagCache_p.getCachedPlane (vbi2_p, row());
 }
 
-Matrix<Bool> &
+Matrix<bool> &
 Vbi2MsRow::flagsMutable ()
 {
     return flagCache_p.getCachedPlane (vbi2_p, row());
 }
 
-Bool
-Vbi2MsRow::isFlagged (Int correlation, Int channel) const
+bool
+Vbi2MsRow::isFlagged (int correlation, int channel) const
 {
     return vbi2_p->flagCube () (correlation,channel, row ());
 }
 
 
-Int
+int
 Vbi2MsRow::observationId () const
 {
     return vbi2_p->observationId () (row ());
 }
 
-Int
+int
 Vbi2MsRow::processorId () const
 {
     return vbi2_p->processorId () (row ());
 }
 
-Int
+int
 Vbi2MsRow::scanNumber () const
 {
     return vbi2_p->scan () (row ());
 }
 
-Int
+int
 Vbi2MsRow::stateId () const
 {
     return vbi2_p->stateId () (row ());
 }
 
-Double
+double
 Vbi2MsRow::exposure () const
 {
     return vbi2_p->exposure () (row ());
 }
 
-Double
+double
 Vbi2MsRow::interval () const
 {
     return vbi2_p->timeInterval () (row ());
 }
 
-Int
+int
 Vbi2MsRow::rowId () const
 {
     return vbi2_p->rowIds() (row());
 }
 
-Float
-Vbi2MsRow::sigma (Int correlation) const
+float
+Vbi2MsRow::sigma (int correlation) const
 {
     return vbi2_p->sigma () (correlation, row ());
 }
 
-Int
+int
 Vbi2MsRow::spectralWindow () const
 {
     return vbi2_p->spectralWindows() (row());
 }
 
 
-Double
+double
 Vbi2MsRow::time () const
 {
     return vbi2_p->time () (row ());
 }
-Double
+double
 Vbi2MsRow::timeCentroid () const
 {
     return vbi2_p->timeCentroid () (row ());
 }
 
-Float
-Vbi2MsRow::weight (Int correlation) const
+float
+Vbi2MsRow::weight (int correlation) const
 {
     return vbi2_p->weight () (correlation, row ());
 }
@@ -306,7 +306,7 @@ Vbi2MsRow::weight (Int correlation) const
 //
 
 void
-Vbi2MsRow::setAntenna1 (Int value)
+Vbi2MsRow::setAntenna1 (int value)
 {
     AssertWritable();
 
@@ -314,7 +314,7 @@ Vbi2MsRow::setAntenna1 (Int value)
 }
 
 void
-Vbi2MsRow::setAntenna2 (Int value)
+Vbi2MsRow::setAntenna2 (int value)
 {
     AssertWritable();
 
@@ -322,7 +322,7 @@ Vbi2MsRow::setAntenna2 (Int value)
 }
 
 void
-Vbi2MsRow::setArrayId (Int value)
+Vbi2MsRow::setArrayId (int value)
 {
     AssertWritable();
 
@@ -330,7 +330,7 @@ Vbi2MsRow::setArrayId (Int value)
 }
 
 void
-Vbi2MsRow::setCorrelationType (Int value)
+Vbi2MsRow::setCorrelationType (int value)
 {
     AssertWritable();
 
@@ -340,7 +340,7 @@ Vbi2MsRow::setCorrelationType (Int value)
 
 
 void
-Vbi2MsRow::setDataDescriptionId (Int value)
+Vbi2MsRow::setDataDescriptionId (int value)
 {
     AssertWritable();
 
@@ -348,7 +348,7 @@ Vbi2MsRow::setDataDescriptionId (Int value)
 }
 
 void
-Vbi2MsRow::setFeed1 (Int value)
+Vbi2MsRow::setFeed1 (int value)
 {
     AssertWritable();
 
@@ -356,7 +356,7 @@ Vbi2MsRow::setFeed1 (Int value)
 }
 
 void
-Vbi2MsRow::setFeed2 (Int value)
+Vbi2MsRow::setFeed2 (int value)
 {
     AssertWritable();
 
@@ -364,7 +364,7 @@ Vbi2MsRow::setFeed2 (Int value)
 }
 
 void
-Vbi2MsRow::setFieldId (Int value)
+Vbi2MsRow::setFieldId (int value)
 {
     AssertWritable();
 
@@ -372,7 +372,7 @@ Vbi2MsRow::setFieldId (Int value)
 }
 
 void
-Vbi2MsRow::setRowId (Int value)
+Vbi2MsRow::setRowId (int value)
 {
     AssertWritable();
 
@@ -380,7 +380,7 @@ Vbi2MsRow::setRowId (Int value)
 }
 
 void
-Vbi2MsRow::setRowFlag (Bool isFlagged)
+Vbi2MsRow::setRowFlag (bool isFlagged)
 {
     AssertWritable ();
 
@@ -388,7 +388,7 @@ Vbi2MsRow::setRowFlag (Bool isFlagged)
 }
 
 void
-Vbi2MsRow::setFlags (Bool isFlagged, Int correlation, Int channel)
+Vbi2MsRow::setFlags (bool isFlagged, int correlation, int channel)
 {
     AssertWritable ();
 
@@ -396,16 +396,16 @@ Vbi2MsRow::setFlags (Bool isFlagged, Int correlation, Int channel)
 }
 
 void
-Vbi2MsRow::setFlags (const Matrix<Bool> & value)
+Vbi2MsRow::setFlags (const Matrix<bool> & value)
 {
     AssertWritable ();
 
-    Matrix<Bool> & flags = flagCache_p.getCachedPlane (vbi2_p, row());
+    Matrix<bool> & flags = flagCache_p.getCachedPlane (vbi2_p, row());
     flags = value;
 }
 
 void
-Vbi2MsRow::setObservationId (Int value)
+Vbi2MsRow::setObservationId (int value)
 {
     AssertWritable();
 
@@ -413,7 +413,7 @@ Vbi2MsRow::setObservationId (Int value)
 }
 
 void
-Vbi2MsRow::setProcessorId (Int value)
+Vbi2MsRow::setProcessorId (int value)
 {
     AssertWritable();
 
@@ -421,7 +421,7 @@ Vbi2MsRow::setProcessorId (Int value)
 }
 
 void
-Vbi2MsRow::setScanNumber (Int value)
+Vbi2MsRow::setScanNumber (int value)
 {
     AssertWritable();
 
@@ -429,13 +429,13 @@ Vbi2MsRow::setScanNumber (Int value)
 }
 
 void
-Vbi2MsRow::setSpectralWindow (Int value)
+Vbi2MsRow::setSpectralWindow (int value)
 {
     vbi2_p->cache_p->spectralWindows_p.getRef (false)(row ()) = value;
 }
 
 void
-Vbi2MsRow::setStateId (Int value)
+Vbi2MsRow::setStateId (int value)
 {
     AssertWritable();
 
@@ -443,7 +443,7 @@ Vbi2MsRow::setStateId (Int value)
 }
 
 void
-Vbi2MsRow::setExposure (Double value)
+Vbi2MsRow::setExposure (double value)
 {
     AssertWritable();
 
@@ -451,7 +451,7 @@ Vbi2MsRow::setExposure (Double value)
 }
 
 void
-Vbi2MsRow::setInterval (Double value)
+Vbi2MsRow::setInterval (double value)
 {
     AssertWritable();
 
@@ -459,7 +459,7 @@ Vbi2MsRow::setInterval (Double value)
 }
 
 void
-Vbi2MsRow::setSigma (Int correlation, Float value)
+Vbi2MsRow::setSigma (int correlation, float value)
 {
     AssertWritable();
 
@@ -467,7 +467,7 @@ Vbi2MsRow::setSigma (Int correlation, Float value)
 }
 
 void
-Vbi2MsRow::setTime (Double value)
+Vbi2MsRow::setTime (double value)
 {
     AssertWritable();
 
@@ -475,7 +475,7 @@ Vbi2MsRow::setTime (Double value)
 }
 
 void
-Vbi2MsRow::setTimeCentroid (Double value)
+Vbi2MsRow::setTimeCentroid (double value)
 {
     AssertWritable();
 
@@ -483,7 +483,7 @@ Vbi2MsRow::setTimeCentroid (Double value)
 }
 
 void
-Vbi2MsRow::setWeight (Int correlation, Float value)
+Vbi2MsRow::setWeight (int correlation, float value)
 {
     AssertWritable();
 
@@ -496,52 +496,52 @@ Vbi2MsRow::setWeight (Int correlation, Float value)
 //
 
 const Complex &
-Vbi2MsRow::corrected (Int correlation, Int channel) const
+Vbi2MsRow::corrected (int correlation, int channel) const
 {
     return vbi2_p->visCubeCorrected () (correlation, channel, row ());
 }
 
 
-Float
-Vbi2MsRow::weightSpectrum (Int correlation, Int channel) const
+float
+Vbi2MsRow::weightSpectrum (int correlation, int channel) const
 {
     return vbi2_p->weightSpectrum () (correlation, channel, row ());
 }
 
 
-Float
-Vbi2MsRow::sigmaSpectrum (Int correlation, Int channel) const
+float
+Vbi2MsRow::sigmaSpectrum (int correlation, int channel) const
 {
     return vbi2_p->sigmaSpectrum () (correlation, channel, row ());
 }
 
 
 const Complex &
-Vbi2MsRow::model (Int correlation, Int channel) const
+Vbi2MsRow::model (int correlation, int channel) const
 {
     return vbi2_p->visCubeModel () (correlation, channel, row ());
 }
 
 
 const Complex &
-Vbi2MsRow::observed (Int correlation, Int channel) const
+Vbi2MsRow::observed (int correlation, int channel) const
 {
     return vbi2_p->visCube () (correlation, channel, row ());
 }
 
-const Float & Vbi2MsRow::singleDishData (Int correlation, Int channel) const
+const float & Vbi2MsRow::singleDishData (int correlation, int channel) const
 {
     return vbi2_p->visCubeFloat () (correlation, channel, row ());
 }
 
-const Vector<Double>
+const Vector<double>
 Vbi2MsRow::uvw () const
 {
     return vbi2_p->uvw ().column (row());
 }
 
 void
-Vbi2MsRow::setUvw (const Vector<Double> & value)
+Vbi2MsRow::setUvw (const Vector<double> & value)
 {
     vbi2_p->cache_p->uvw_p.getRef(false).column (row()) = value;
 }
@@ -609,106 +609,106 @@ Vbi2MsRow::setObserved (const Matrix<Complex> & value)
     observed = value;
 }
 
-const Vector<Float> &
+const Vector<float> &
 Vbi2MsRow::sigma () const
 {
     return sigmaCache_p.getCachedColumn (vbi2_p, row());
 }
 
-Vector<Float> &
+Vector<float> &
 Vbi2MsRow::sigmaMutable () const
 {
     return sigmaCache_p.getCachedColumn (vbi2_p, row());
 }
 
 void
-Vbi2MsRow::setSigma (const Vector<Float> & value)
+Vbi2MsRow::setSigma (const Vector<float> & value)
 {
     AssertWritable();
 
-    Vector<Float> & sigma = sigmaCache_p.getCachedColumn (vbi2_p, row());
+    Vector<float> & sigma = sigmaCache_p.getCachedColumn (vbi2_p, row());
     sigma = value;
 }
 
-const Matrix<Float> Vbi2MsRow::singleDishData () const
+const Matrix<float> Vbi2MsRow::singleDishData () const
 {
     return vbi2_p->visCubeFloat ().xyPlane (row());
 }
 
-Matrix<Float>
+Matrix<float>
 Vbi2MsRow::singleDishDataMutable ()
 {
     return vbi2_p->visCubeFloat ().xyPlane (row());
 }
 
 void
-Vbi2MsRow::setSingleDishData (const Matrix<Float> & value)
+Vbi2MsRow::setSingleDishData (const Matrix<float> & value)
 {
     vbi2_p->cache_p->floatDataCube_p.getRef(false).xyPlane (row()) = value;
 }
 
 
 
-const Vector<Float> &
+const Vector<float> &
 Vbi2MsRow::weight () const
 {
     return weightCache_p.getCachedColumn (vbi2_p, row());
 }
 
-Vector<Float> &
+Vector<float> &
 Vbi2MsRow::weightMutable () const
 {
     return weightCache_p.getCachedColumn (vbi2_p, row());
 }
 
 void
-Vbi2MsRow::setWeight (const Vector<Float> & value)
+Vbi2MsRow::setWeight (const Vector<float> & value)
 {
     AssertWritable();
 
-    Vector<Float> & weight = weightCache_p.getCachedColumn (vbi2_p, row());
+    Vector<float> & weight = weightCache_p.getCachedColumn (vbi2_p, row());
     weight = value;
 }
 
 void
-Vbi2MsRow::setWeightSpectrum (const Matrix<Float> & value)
+Vbi2MsRow::setWeightSpectrum (const Matrix<float> & value)
 {
     AssertWritable();
 
-    Matrix<Float> & weightSpectrum = weightSpectrumCache_p.getCachedPlane (vbi2_p, row());
+    Matrix<float> & weightSpectrum = weightSpectrumCache_p.getCachedPlane (vbi2_p, row());
     weightSpectrum = value;
 }
 
-const Matrix<Float> &
+const Matrix<float> &
 Vbi2MsRow::weightSpectrum () const
 {
     return weightSpectrumCache_p.getCachedPlane (vbi2_p, row());
 }
 
-Matrix<Float> &
+Matrix<float> &
 Vbi2MsRow::weightSpectrumMutable () const
 {
     return weightSpectrumCache_p.getCachedPlane (vbi2_p, row());
 }
 
-const Matrix<Float> &
+const Matrix<float> &
 Vbi2MsRow::sigmaSpectrum () const
 {
     return sigmaSpectrumCache_p.getCachedPlane (vbi2_p, row());
 }
 
-Matrix<Float> &
+Matrix<float> &
 Vbi2MsRow::sigmaSpectrumMutable () const
 {
     return sigmaSpectrumCache_p.getCachedPlane (vbi2_p, row());
 }
 
 void
-Vbi2MsRow::setSigmaSpectrum (const Matrix<Float> & value)
+Vbi2MsRow::setSigmaSpectrum (const Matrix<float> & value)
 {
     AssertWritable();
 
-    Matrix<Float> & sigmaSpectrum = sigmaSpectrumCache_p.getCachedPlane (vbi2_p, row());
+    Matrix<float> & sigmaSpectrum = sigmaSpectrumCache_p.getCachedPlane (vbi2_p, row());
     sigmaSpectrum = value;
 }
 
@@ -718,7 +718,7 @@ Vbi2MsRow::setSigmaSpectrum (const Matrix<Float> & value)
 //
 
 void
-Vbi2MsRow::setCorrected (Int correlation, Int channel, const Complex & value)
+Vbi2MsRow::setCorrected (int correlation, int channel, const Complex & value)
 {
     AssertWritable();
 
@@ -726,7 +726,7 @@ Vbi2MsRow::setCorrected (Int correlation, Int channel, const Complex & value)
 }
 
 void
-Vbi2MsRow::setWeightSpectrum (Int correlation, Int channel, Float value)
+Vbi2MsRow::setWeightSpectrum (int correlation, int channel, float value)
 {
     AssertWritable();
 
@@ -735,7 +735,7 @@ Vbi2MsRow::setWeightSpectrum (Int correlation, Int channel, Float value)
 
 
 void
-Vbi2MsRow::setSigmaSpectrum (Int correlation, Int channel, Float value)
+Vbi2MsRow::setSigmaSpectrum (int correlation, int channel, float value)
 {
     AssertWritable();
 
@@ -744,7 +744,7 @@ Vbi2MsRow::setSigmaSpectrum (Int correlation, Int channel, Float value)
 
 
 void
-Vbi2MsRow::setModel (Int correlation, Int channel, const Complex & value)
+Vbi2MsRow::setModel (int correlation, int channel, const Complex & value)
 {
     AssertWritable();
 
@@ -752,7 +752,7 @@ Vbi2MsRow::setModel (Int correlation, Int channel, const Complex & value)
 }
 
 void
-Vbi2MsRow::setObserved (Int correlation, Int channel, const Complex & value)
+Vbi2MsRow::setObserved (int correlation, int channel, const Complex & value)
 {
     AssertWritable();
 
@@ -760,7 +760,7 @@ Vbi2MsRow::setObserved (Int correlation, Int channel, const Complex & value)
 }
 
 void
-Vbi2MsRow::setSingleDishData (Int correlation, Int channel, const Float & value)
+Vbi2MsRow::setSingleDishData (int correlation, int channel, const float & value)
 {
     AssertWritable();
 

@@ -29,9 +29,9 @@
 
 // These parameters define the fundamental physical data record
 // characteristics.  I'd be surprised if they ever have to be changed.
-const uInt VLAArchiveInput::BlockSize = 2048;
-const uInt VLAArchiveInput::HeaderSize = 4;
-const uInt VLAArchiveInput::MaxBlocksPerPhysicalRecord = 13;
+const unsigned int VLAArchiveInput::BlockSize = 2048;
+const unsigned int VLAArchiveInput::HeaderSize = 4;
+const unsigned int VLAArchiveInput::MaxBlocksPerPhysicalRecord = 13;
 
 VLAArchiveInput::~VLAArchiveInput() {
 }
@@ -44,7 +44,7 @@ const ByteSource& VLAArchiveInput::logicalRecord() const {
   return itsRecord;
 }
 
-Bool VLAArchiveInput::hasData() const {
+bool VLAArchiveInput::hasData() const {
   MemoryIO *nonconstmemio = const_cast<MemoryIO *>(itsMemIO.get());
   return nonconstmemio->length() != 0 ? true: false;
 }

@@ -50,8 +50,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // From NewCalTable
 CTTimeInterp1::CTTimeInterp1(NewCalTable& ct,
 			     const String& timetype,
-			     Array<Float>& result,
-			     Array<Bool>& rflag) :
+			     Array<float>& result,
+			     Array<bool>& rflag) :
   ct_(ct),
   mcols_p(NULL),
   timeType_(timetype),
@@ -79,7 +79,7 @@ CTTimeInterp1::CTTimeInterp1(NewCalTable& ct,
 
   // Record referenced timelist_
   //  TBD: handle flagged times
-  Vector<Double> dtime;
+  Vector<double> dtime;
   mcols_p->time().getColumn(dtime);
   domain_(0)=min(dtime);
   domain_(1)=max(dtime);
@@ -96,17 +96,17 @@ CTTimeInterp1::CTTimeInterp1(NewCalTable& ct,
 
   // Create the _time_ interpolator
   //  TBD:  f(par) (because flags may be different for each par...)
-  tInterpolator_p = new Interpolate1D<Float,Array<Float> >();
+  tInterpolator_p = new Interpolate1D<float,Array<float> >();
   setInterpType(timeType_);
 
   // Get fiducial frequency
 
   // Get cycles, if nec.
   if (casacore::StringContains(timetype, "PD")) {
-    Int spw=mcols_p->spwId()(0);
+    int spw=mcols_p->spwId()(0);
     MSSpWindowColumns spwcol(ct_.spectralWindow());
-    Int nChan=spwcol.numChan()(spw);
-    cfreq_=Vector<Double>(spwcol.chanFreq()(spw))(nChan/2);
+    int nChan=spwcol.numChan()(spw);
+    cfreq_=Vector<double>(spwcol.chanFreq()(spw))(nChan/2);
     //cout << "cfreq_ = " << cfreq_ << endl;
     mcols_p->cycles(cycles_);
     //cout << "ant = " << mcols_p->antenna1()(0) << ":  cycles_ = " << cycles_ << endl;
@@ -128,7 +128,7 @@ CTTimeInterp1::~CTTimeInterp1() {
     delete mcols_p;
 };
 
-Bool CTTimeInterp1::interpolate(Double newtime) {
+bool CTTimeInterp1::interpolate(double newtime) {
 
   if (CTTIMEINTERPVERB1) {cout.precision(12);cout << "CTTimeInterp1::interpolate("<<newtime<<"):" << endl;}
 
@@ -141,12 +141,12 @@ Bool CTTimeInterp1::interpolate(Double newtime) {
   // A new time is specified, so some work may be required
 
   // Convert supplied time value to Float (referenced to timeRef_)
-  Float fnewtime(newtime-timeRef_);
+  float fnewtime(newtime-timeRef_);
 
   // Establish registration in time
-  Bool exact(false);
-  Int newIdx(currIdx_);
-  Bool newReg=findTimeRegistration(newIdx,exact,fnewtime);
+  bool exact(false);
+  int newIdx(currIdx_);
+  bool newReg=findTimeRegistration(newIdx,exact,fnewtime);
 
   if (CTTIMEINTERPVERB1) 
     cout <<boolalpha<< " newReg="<<newReg<< " newIdx="<<newIdx<< " exact="<<exact
@@ -157,23 +157,23 @@ Bool CTTimeInterp1::interpolate(Double newtime) {
     // Only bother if not 'nearest' nor exact...
     if (!casacore::StringContains(timeType(), "nearest") && !exact) {
       if (casacore::StringContains(timeType(), "linear")) {
-	ScalarSampledFunctional<Float> xf(timelist_(Slice(newIdx,2)));
-	Vector<uInt> rows(2); indgen(rows); rows+=uInt(newIdx);
-	Array<Float> ya(mcols_p->fparamArray("",rows));
-	ArraySampledFunctional<Array<Float> > yf(ya);
+	ScalarSampledFunctional<float> xf(timelist_(Slice(newIdx,2)));
+	Vector<unsigned int> rows(2); indgen(rows); rows+=static_cast<unsigned int>(newIdx);
+	Array<float> ya(mcols_p->fparamArray("",rows));
+	ArraySampledFunctional<Array<float> > yf(ya);
 	tInterpolator_p->setData(xf,yf,true);
       } else if (casacore::StringContains(timeType(), "cubic")) { // Added for CAS-10787 (16/2/2018 WK)
-	Int newIdxCubic(newIdx-1);
+	int newIdxCubic(newIdx-1);
 	if (newIdxCubic < 0) {
 	  newIdxCubic = 0;
-	} else if (newIdxCubic > (Int)timelist_.nelements()-4) {
+	} else if (newIdxCubic > (int)timelist_.nelements()-4) {
 	  newIdxCubic = timelist_.nelements()-4;
 	}
 	//cout << "{newIdxCubic = " << newIdxCubic << " / " << timelist_.nelements() << "}" << flush;
-	ScalarSampledFunctional<Float> xf(timelist_(Slice(newIdxCubic,4)));
-	Vector<uInt> rows(4); indgen(rows); rows+=uInt(newIdxCubic);
-	Array<Float> ya(mcols_p->fparamArray("",rows));
-	ArraySampledFunctional<Array<Float> > yf(ya);
+	ScalarSampledFunctional<float> xf(timelist_(Slice(newIdxCubic,4)));
+	Vector<unsigned int> rows(4); indgen(rows); rows+=static_cast<unsigned int>(newIdxCubic);
+	Array<float> ya(mcols_p->fparamArray("",rows));
+	ArraySampledFunctional<Array<float> > yf(ya);
 	tInterpolator_p->setData(xf,yf,true);
       }
     }
@@ -186,7 +186,7 @@ Bool CTTimeInterp1::interpolate(Double newtime) {
 
   if (casacore::StringContains(timeType(), "nearest") || exact) {
     if (CTTIMEINTERPVERB1) cout << " nearest or exact" << endl;
-    Cube<Float> r(mcols_p->fparamArray("",Vector<uInt>(1,newIdx)));
+    Cube<float> r(mcols_p->fparamArray("",Vector<unsigned int>(1,newIdx)));
     result_=r.xyPlane(0);
     rflag_=flaglist_.xyPlane(newIdx);
   }
@@ -208,9 +208,9 @@ Bool CTTimeInterp1::interpolate(Double newtime) {
  
 }
 
-Bool CTTimeInterp1::interpolate(Double newtime, Double freq) {
+bool CTTimeInterp1::interpolate(double newtime, double freq) {
 
-  Bool newcal=this->interpolate(newtime);
+  bool newcal=this->interpolate(newtime);
 
   if (newcal && casacore::StringContains(timeType(), "PD"))
     applyPhaseDelay(freq);
@@ -219,13 +219,13 @@ Bool CTTimeInterp1::interpolate(Double newtime, Double freq) {
 
 }
 
-void CTTimeInterp1::state(Bool verbose) {
+void CTTimeInterp1::state(bool verbose) {
 
   cout << endl << "-state---------" << endl;
   cout.precision(12);
   cout << " timeType_= " << timeType_ << endl;
   cout << " ntime    = " << timelist_.nelements() << endl;
-  cout << " currTime_= " << currTime_ << " (" << Float(currTime_-timeRef_) << ")" << endl;
+  cout << " currTime_= " << currTime_ << " (" << float(currTime_-timeRef_) << ")" << endl;
   cout << " currIdx_ = " << currIdx_ << endl;
   cout << " timeRef_ = " << timeRef_ << endl;
   cout << " domain_  = " << domain_ << endl;
@@ -241,29 +241,29 @@ void CTTimeInterp1::setInterpType(String strtype) {
   timeType_=strtype;
   currTime_=-999.0; // ensure force refreshed calculation
   if (casacore::StringContains(strtype, "nearest")) {
-    tInterpolator_p->setMethod(Interpolate1D<Float,Array<Float> >::nearestNeighbour);
+    tInterpolator_p->setMethod(Interpolate1D<float,Array<float> >::nearestNeighbour);
     return;
   }
   if (casacore::StringContains(strtype, "linear")) {
-    tInterpolator_p->setMethod(Interpolate1D<Float,Array<Float> >::linear);
+    tInterpolator_p->setMethod(Interpolate1D<float,Array<float> >::linear);
     return;
   }
   if (casacore::StringContains(strtype, "cubic")) {
-    tInterpolator_p->setMethod(Interpolate1D<Float,Array<Float> >::cubic);
+    tInterpolator_p->setMethod(Interpolate1D<float,Array<float> >::cubic);
     return;
   }
   if (casacore::StringContains(strtype, "spline")) {
-    tInterpolator_p->setMethod(Interpolate1D<Float,Array<Float> >::spline);
+    tInterpolator_p->setMethod(Interpolate1D<float,Array<float> >::spline);
     return;
   }
   throw(AipsError("Unknown interp type: '"+strtype+"'!!"));
 }
 
-Bool CTTimeInterp1::findTimeRegistration(Int& idx,Bool& exact,Float newtime) {
+bool CTTimeInterp1::findTimeRegistration(int& idx,bool& exact,float newtime) {
 
   if (CTTIMEINTERPVERB1) cout << " CTTimeInterp1::findTimeRegistration()" << endl;
 
-  Int ntime=timelist_.nelements();
+  int ntime=timelist_.nelements();
 
   // If only one time in timelist, that's it, and its exact (behave as nearest)
   if (ntime==1) {
@@ -314,14 +314,14 @@ Bool CTTimeInterp1::findTimeRegistration(Int& idx,Bool& exact,Float newtime) {
 
 }
 
-void CTTimeInterp1::applyPhaseDelay(Double freq) {
+void CTTimeInterp1::applyPhaseDelay(double freq) {
 
   if (freq>0.0) {
     IPosition blc(2,1,0),trc(result_.shape()-1),stp(2,2,1);
-    Matrix<Float> rph(result_(blc,trc,stp));
+    Matrix<float> rph(result_(blc,trc,stp));
     if (cfreq_>0.0) {
       rph+=cycles_.xyPlane(currIdx_);
-      rph*=Float(freq/cfreq_);
+      rph*=float(freq/cfreq_);
     }
   }
   else

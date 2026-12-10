@@ -56,11 +56,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		SynthesisParamsImage imSel_p;
 		SynthesisParamsGrid gridSel_p;
 		casacore::Record ftmRec_p;
-		casacore::Int polRep_p;
-		casacore::Int imageType_p;
-		casacore::Vector<casacore::Int> chanRange_p;
+		int polRep_p;
+		int imageType_p;
+		casacore::Vector<int> chanRange_p;
 		casacore::Record weightParams_p;
-		casacore::Bool status_p;
+		bool status_p;
 		casacore::String cimageName_p;
 	};
 	

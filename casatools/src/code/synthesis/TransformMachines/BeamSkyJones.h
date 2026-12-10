@@ -117,15 +117,15 @@ public:
   // <group>
   casacore::ImageInterface<casacore::Complex>& apply(const casacore::ImageInterface<casacore::Complex>& in,
 				 casacore::ImageInterface<casacore::Complex>& out,
-				 const VisBuffer& vb, casacore::Int row,
-				 casacore::Bool forward=true);
-  casacore::ImageInterface<casacore::Float>& apply(const casacore::ImageInterface<casacore::Float>& in,
-				     casacore::ImageInterface<casacore::Float>& out,
-				     const VisBuffer& vb, casacore::Int row);
+				 const VisBuffer& vb, int row,
+				 bool forward=true);
+  casacore::ImageInterface<float>& apply(const casacore::ImageInterface<float>& in,
+				     casacore::ImageInterface<float>& out,
+				     const VisBuffer& vb, int row);
 
-  casacore::ImageInterface<casacore::Float>& applySquare(const casacore::ImageInterface<casacore::Float>& in,
-				     casacore::ImageInterface<casacore::Float>& out,
-				     const VisBuffer& vb, casacore::Int row);
+  casacore::ImageInterface<float>& applySquare(const casacore::ImageInterface<float>& in,
+				     casacore::ImageInterface<float>& out,
+				     const VisBuffer& vb, int row);
   // </group>
 
   // Apply Jones matrix to a sky component (and adjoint)
@@ -136,11 +136,11 @@ public:
   // <group>
   SkyComponent& apply(SkyComponent& in,
 		      SkyComponent& out,
-		      const VisBuffer& vb, casacore::Int row,
-		      casacore::Bool forward = true, casacore::Bool fullspectral=false);
+		      const VisBuffer& vb, int row,
+		      bool forward = true, bool fullspectral=false);
   SkyComponent& applySquare(SkyComponent& in,
 			    SkyComponent& out,
-			    const VisBuffer& vb, casacore::Int row, casacore::Bool fullspectral=false);
+			    const VisBuffer& vb, int row, bool fullspectral=false);
   // </group>
 
   // Understand if things have changed since last PB application
@@ -151,11 +151,11 @@ public:
 
   // Has this operator changed since the last Application?
   // (or more properly, since the last update() ) 
-  virtual casacore::Bool changed(const VisBuffer& vb, casacore::Int row);
+  virtual bool changed(const VisBuffer& vb, int row);
 
   // Does the operator change in this visbuffer or since the last call?
   // May not be useful -- check it out:  m.a.h. Dec 30 1999
-  virtual casacore::Bool change(const VisBuffer& vb);
+  virtual bool change(const VisBuffer& vb);
 
   // Does this operator changed in this VisBuffer,
   // starting with row1?
@@ -164,13 +164,13 @@ public:
   // NOTE: need to first call changed(const VisBuffer& vb, casacore::Int row) and
   // shield the user from the case where the fieldID has changed
   // (which only changes in blocks)
-  virtual casacore::Bool changedBuffer(const VisBuffer& vb, casacore::Int row1, casacore::Int& row2);
+  virtual bool changedBuffer(const VisBuffer& vb, int row1, int& row2);
 
   // Update the FieldID, Telescope, pointingDirection, Parallactic angle info
-  void update(const VisBuffer& vb, casacore::Int row);
+  void update(const VisBuffer& vb, int row);
 
   // if (changed) {update()}
-  virtual void assure (const VisBuffer& vb, casacore::Int row);
+  virtual void assure (const VisBuffer& vb, int row);
   // </group>
 
   // Return the type of this Jones matrix (actual type of derived class).
@@ -179,14 +179,14 @@ public:
   // Apply gradient
   virtual casacore::ImageInterface<casacore::Complex>& 
   applyGradient(casacore::ImageInterface<casacore::Complex>& result, const VisBuffer& vb,
-		casacore::Int row);
+		int row);
 
   virtual SkyComponent&
   applyGradient(SkyComponent& result, const VisBuffer& vb,
-		casacore::Int row);
+		int row);
 
   // Is this solveable?
-  virtual casacore::Bool isSolveable() {return false;};
+  virtual bool isSolveable() {return false;};
 
   // Initialize for gradient search
   virtual void initializeGradients();
@@ -195,12 +195,12 @@ public:
   virtual void finalizeGradients();
  
   // Add to Gradient Chisq
-  virtual void addGradients(const VisBuffer& vb, casacore::Int row, const casacore::Float sumwt, 
-			    const casacore::Float chisq, const casacore::Matrix<casacore::Complex>& c, 
-			    const casacore::Matrix<casacore::Float>& f);
+  virtual void addGradients(const VisBuffer& vb, int row, const float sumwt, 
+			    const float chisq, const casacore::Matrix<casacore::Complex>& c, 
+			    const casacore::Matrix<float>& f);
  
   // Solve
-  virtual casacore::Bool solve (SkyEquation& se);
+  virtual bool solve (SkyEquation& se);
   
   // Manage the PBMath objects
   // <group>
@@ -212,7 +212,7 @@ public:
   // Note. It would be nice to change the interface and make antennaID
   // and feedID the second and the third parameter, respectively.
   void setPBMath(const casacore::String &telescope, PBMath &myPBmath,
-                 const casacore::Int &antennaID = -1, const casacore::Int &feedID = -1);
+                 const int &antennaID = -1, const int &feedID = -1);
   
   // get the PBMath object; returns false if that one doesn't exist,
   // true if it does exist and is OK
@@ -220,22 +220,22 @@ public:
   // for all telescope/antenna/feed combinations
   // Not sure why we need such a low-level method declared as public,
   // retained to preserve old interface
-  casacore::Bool getPBMath(casacore::uInt whichAnt, PBMath &myPBMath) const;
+  bool getPBMath(unsigned int whichAnt, PBMath &myPBMath) const;
   
   // get the PBMath object; returns false if that one doesn't exist,
   // true if it does exist and is OK
   // antennaID and feedID default to -1 to preserve the old interface
   // TODO: change the interface and make antennaID and feedID the
   // second and third parameter respectively to have a better looking code
-  casacore::Bool getPBMath(const casacore::String &telescope, PBMath &myPBMath,
-                 const casacore::Int &antennaID = -1, const casacore::Int &feedID = -1) const;
+  bool getPBMath(const casacore::String &telescope, PBMath &myPBMath,
+                 const int &antennaID = -1, const int &feedID = -1) const;
 
   casacore::Quantity getPAIncrement() {return casacore::Quantity(parallacticAngleIncrement_p,"rad");}
 
   casacore::Quantity getSkyPositionThreshold() {return casacore::Quantity(skyPositionThreshold_p,"rad");}
   
   // Return true if all antennas share a common VP
-  casacore::Bool isHomogeneous() const;
+  bool isHomogeneous() const;
   //</group>
   
   // Get the casacore::ImageRegion of the primary beam on an Image for a given pointing
@@ -250,49 +250,49 @@ public:
   // present in the input image.
   casacore::ImageRegion*  extent (const casacore::ImageInterface<casacore::Complex>& im, 
 			const VisBuffer& vb,  
-			const casacore::Int irow=-1,			
-			const casacore::Float fPad=1.2,  
-			const casacore::Int iChan=0, 
+			const int irow=-1,			
+			const float fPad=1.2,  
+			const int iChan=0, 
 			const SkyJones::SizeType sizeType=SkyJones::COMPOSITE);
 
-  casacore::ImageRegion*  extent (const casacore::ImageInterface<casacore::Float>& im, 
-			const VisBuffer& vb,  const casacore::Int irow=-1,
-			const casacore::Float fPad=1.2,  const casacore::Int iChan=0, 
+  casacore::ImageRegion*  extent (const casacore::ImageInterface<float>& im, 
+			const VisBuffer& vb,  const int irow=-1,
+			const float fPad=1.2,  const int iChan=0, 
 			const SkyJones::SizeType sizeType=SkyJones::COMPOSITE);
 
   // summarize the PBMaths contained here.
   // n = -1 => terse table
   // n =  0 => table plus constructor values
   // n =  m => plot m samples of the PB profile
-  virtual void summary(casacore::Int n=0);
+  virtual void summary(int n=0);
 
   //return the telescope it is on at this state
   casacore::String telescope();
 
   //Get an idea of the support of the PB in number of pixels
-  virtual casacore::Int support(const VisBuffer& vb, const casacore::CoordinateSystem& cs);
+  virtual int support(const VisBuffer& vb, const casacore::CoordinateSystem& cs);
 
 private:  
 
 
 
 
-  casacore::Int lastFieldId_p;
+  int lastFieldId_p;
 
-  casacore::Int lastArrayId_p;
+  int lastArrayId_p;
 
-  casacore::Int lastMSId_p;
+  int lastMSId_p;
 
-  casacore::Double lastTime_p;
+  double lastTime_p;
   BeamSquint::SquintType doSquint_p;
 
-  casacore::Double  parallacticAngleIncrement_p; // a parallactic angle threshold
+  double  parallacticAngleIncrement_p; // a parallactic angle threshold
                         // beyond which the operator is considered to be
 			// changed (in radians)
-  casacore::Double  skyPositionThreshold_p;     // a sky position threshold beyond
+  double  skyPositionThreshold_p;     // a sky position threshold beyond
                         // which the operator is considered to be changed
 			// (in radians)
-  casacore::Block<casacore::Double> lastParallacticAngles_p; // a cache of parallactic angles
+  casacore::Block<double> lastParallacticAngles_p; // a cache of parallactic angles
                         // used when the operator was applied last time.
 			// One value in radians for each beam model in PBMaths.
 			// A zero-length block means that the operator
@@ -311,32 +311,32 @@ private:
   casacore::Block<casacore::String> myTelescopes_p;
 
   // Antenna IDs (parallel with PBMaths)
-  casacore::Block<casacore::Int> myAntennaIDs_p;
+  casacore::Block<int> myAntennaIDs_p;
   // Feed IDs (parallel with PBMaths)
-  casacore::Block<casacore::Int> myFeedIDs_p;
+  casacore::Block<int> myFeedIDs_p;
 
   // cache of the indices to the PBMaths container for antenna/feed 1 and 2  
   mutable const VisBuffer *lastUpdateVisBuffer_p; // to ensure that the cache
                                           // is filled for the correct
 					  // VisBuffer. The value is used
 					  // for comparison only
-  mutable casacore::Int lastUpdateRow_p;  // to ensure that the cache is filled for
+  mutable int lastUpdateRow_p;  // to ensure that the cache is filled for
                                 // correct row in the VisBuffer
-  mutable casacore::Int lastUpdateIndex1_p; // index of the first antenna/feed
-  mutable casacore::Int lastUpdateIndex2_p; // index of the second antenna/feed
+  mutable int lastUpdateIndex1_p; // index of the first antenna/feed
+  mutable int lastUpdateIndex2_p; // index of the second antenna/feed
   //
 
-  mutable casacore::Bool hasBeenApplied;  // true if the operator has been applied at least once
+  mutable bool hasBeenApplied;  // true if the operator has been applied at least once
 
   // update the indices cache. This method could be made protected in the
   // future (need access functions for lastUpdateIndex?_p to benefit from it)
   // Cache will be valid for a given VisBuffer and row
-  void updatePBMathIndices(const VisBuffer &vb, casacore::Int row) const;
+  void updatePBMathIndices(const VisBuffer &vb, int row) const;
 
 protected:
   // return true if two directions are close enough to consider the
   // operator unchanged, false otherwise
-  casacore::Bool directionsCloseEnough(const casacore::MDirection &dir1,
+  bool directionsCloseEnough(const casacore::MDirection &dir1,
                              const casacore::MDirection &dir2) const;
   			     
   // return index of compareTelescope, compareAntenna and compareFeed in
@@ -349,9 +349,9 @@ protected:
   // It would be good to rename this function to indexBeams as this name
   // is more appropriate. 
   //
-  casacore::Int indexTelescope(const casacore::String & compareTelescope,
-                     const casacore::Int &compareAntenna=-1,
-		     const casacore::Int &compareFeed=-1) const;
+  int indexTelescope(const casacore::String & compareTelescope,
+                     const int &compareAntenna=-1,
+		     const int &compareFeed=-1) const;
   casacore::MDirection convertDir(const VisBuffer& vb, const casacore::MDirection& inDir, const casacore::MDirection::Types outType);
   casacore::String telescope_p;
   std::shared_ptr<VisBufferUtil> vbutil_p;

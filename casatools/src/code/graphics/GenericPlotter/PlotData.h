@@ -918,8 +918,8 @@ public:
 
         double val = static_cast<double>(data(0, 0));
         m_valFrom = m_valTo = val;
-        for(casacore::uInt i = 0; i < data.nrow(); i++) {
-            for(casacore::uInt j = 0; j < data.ncolumn(); j++) {
+        for(unsigned int i = 0; i < data.nrow(); i++) {
+            for(unsigned int j = 0; j < data.ncolumn(); j++) {
                 val = static_cast<double>(data(i, j));
                 if(val < m_valFrom) m_valFrom = val;
                 if(val > m_valTo) m_valTo = val;

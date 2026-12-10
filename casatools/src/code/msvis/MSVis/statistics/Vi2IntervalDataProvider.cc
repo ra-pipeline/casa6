@@ -34,7 +34,7 @@ namespace casa {
 Vi2IntervalDataProvider::Vi2IntervalDataProvider(
 	vi::VisibilityIterator2 *vi2,
 	const std::set<MSMainEnums::PredefinedColumns> &mergedColumns,
-	Bool omit_flagged_data)
+	bool omit_flagged_data)
 	: Vi2DataProvider(
 		vi2,
 		mergedColumns,
@@ -42,7 +42,7 @@ Vi2IntervalDataProvider::Vi2IntervalDataProvider(
 		omit_flagged_data,
 		false) {}
 
-const Vector<Double>&
+const Vector<double>&
 Vi2IntervalDataProvider::dataArray() {
 	return vi2->getVisBuffer()->timeInterval();
 }

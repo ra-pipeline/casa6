@@ -49,8 +49,8 @@ template<class T> String ImageMetaData<T>::_getBrightnessUnit() const {
 }
 
 template<class T> casacore::Record ImageMetaData<T>::summary(
-    const casacore::String& doppler, const casacore::Bool list,
-    const casacore::Bool pixelorder, const casacore::Bool verbose
+    const casacore::String& doppler, const bool list,
+    const bool pixelorder, const bool verbose
 ) {
     auto log = this->_getLog();
     log << casacore::LogOrigin("ImageMetaData", __func__);
@@ -82,7 +82,7 @@ template<class T> casacore::Record ImageMetaData<T>::summary(
     auto axisunits = s.axisUnits(pixelorder);
 
     auto shape = this->_getShape();
-    retval.define("ndim", (casacore::Int)shape.size());
+    retval.define("ndim", (int)shape.size());
     retval.define("shape", shape.asVector());
     retval.define("tileshape", s.tileShape().asVector());
     retval.define("axisnames", axes);
@@ -113,7 +113,7 @@ template<class T> casacore::Record ImageMetaData<T>::summary(
     return retval;
 }
 
-template <class T> Record ImageMetaData<T>::toRecord(Bool verbose) const {
+template <class T> Record ImageMetaData<T>::toRecord(bool verbose) const {
     if (_header.empty()) {
         _header = this->_makeHeader();
     }
@@ -173,9 +173,9 @@ template <class T> String ImageMetaData<T>::_getImType() const {
 
 template <class T> vector<Quantity> ImageMetaData<T>::_getIncrements() const {
     if (_increment.size() == 0) {
-        Vector<Double> incs = _getCoords().increment();
+        Vector<double> incs = _getCoords().increment();
         Vector<String> units = _getAxisUnits();
-        for (uInt i=0; i<incs.size(); i++) {
+        for (unsigned int i=0; i<incs.size(); i++) {
             _increment.push_back(Quantity(incs[i], units[i]));
         }
     }
@@ -217,7 +217,7 @@ template <class T> String ImageMetaData<T>::_getProjection() const {
     return _projection;
 }
 
-template <class T> Vector<Double> ImageMetaData<T>::_getRefPixel() const {
+template <class T> Vector<double> ImageMetaData<T>::_getRefPixel() const {
     if (_refPixel.size() == 0) {
         _refPixel = _getCoords().referencePixel();
     }
@@ -238,9 +238,9 @@ template <class T> Vector<String> ImageMetaData<T>::_getStokes() const {
 
 template <class T> Vector<Quantity> ImageMetaData<T>::_getRefValue() const {
     if (_refVal.size() == 0) {
-        Vector<Double> vals = _getCoords().referenceValue();
+        Vector<double> vals = _getCoords().referenceValue();
         Vector<String> units = _getAxisUnits();
-        for (uInt i=0; i<vals.size(); i++) {
+        for (unsigned int i=0; i<vals.size(); i++) {
             _refVal.push_back(Quantity(vals[i], units[i]));
         }
     }

@@ -94,11 +94,11 @@ public:
 
 private:
 
-  casacore::Int lastIndex_p;
+  int lastIndex_p;
 
   // casacore::Int nRows_p;
 
-  casacore::Int getIndex(const casacore::MSPointingColumns& mspc, const casacore::Double& time);
+  int getIndex(const casacore::MSPointingColumns& mspc, const double& time);
 
   void ok();
 

@@ -64,15 +64,15 @@ public:
   RFAFlagCubeBase  ( RFChunkStats &ch,const casacore::RecordInterface &parm );
   virtual ~RFAFlagCubeBase ();
   
-  virtual casacore::uInt estimateMemoryUse ();  
-  virtual casacore::Bool newChunk ( casacore::Int &maxmem );
+  virtual unsigned int estimateMemoryUse ();  
+  virtual bool newChunk ( int &maxmem );
   virtual void endChunk ();
   virtual void startData (bool verbose);
   virtual void startDry (bool verbose);
   virtual void startFlag (bool verbose);
-  virtual IterMode iterTime (casacore::uInt it);
-  virtual IterMode iterDry  (casacore::uInt it);
-  virtual void iterFlag     (casacore::uInt it);
+  virtual IterMode iterTime (unsigned int it);
+  virtual IterMode iterDry  (unsigned int it);
+  virtual void iterFlag     (unsigned int it);
   virtual IterMode endData  ();
   virtual IterMode endDry   ();
 

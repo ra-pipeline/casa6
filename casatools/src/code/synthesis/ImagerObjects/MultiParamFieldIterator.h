@@ -40,7 +40,7 @@ class MultiParamFieldIterator
 	                       int> {
 	std::array<casacore::Record *,N> records;
 	casacore::String prefix;
-	casacore::uInt field_index;
+	unsigned int field_index;
 
 public:
 	MultiParamFieldIterator()

@@ -47,7 +47,7 @@ public:
 
   // Constructor
   EGainCurve(VisSet& vs);
-  EGainCurve(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  EGainCurve(casacore::String msname,int MSnAnt,int MSnSpw);
   EGainCurve(const MSMetaInfoForCal& msmc);
 
   virtual ~EGainCurve();
@@ -81,13 +81,13 @@ public:
 protected:
 
   // EGainCurve has eight casacore::Float pars per ant (4 per pol)
-  virtual casacore::Int nPar() { return 8; };
+  virtual int nPar() { return 8; };
 
   // Jones matrix elements are NOT trivial
-  virtual casacore::Bool trivialJonesElem() { return false; };
+  virtual bool trivialJonesElem() { return false; };
 
   // Access to z.a. data
-  casacore::Vector<casacore::Double>& za() { return za_; };
+  casacore::Vector<double>& za() { return za_; };
 
   // Detect zenith angle for this vb
   virtual void syncMeta(const VisBuffer& vb);
@@ -108,22 +108,22 @@ private:
   casacore::String gainCurveSrc_;
 
   // The observation start time (for selecting gain curves)
-  casacore::Double obstime_;
+  double obstime_;
 
   // The ant name list (for selecting gain curves)
   casacore::Vector<casacore::String> antnames_;
 
   // The spw ref frequencies (for selecting gain curves)
-  casacore::Vector<casacore::Double> spwfreqs_;
+  casacore::Vector<double> spwfreqs_;
 
   // The spw band names (for selecting gain curves)
   casacore::Vector<casacore::String> spwbands_;
 
   // Zenith angles
-  casacore::Vector<casacore::Double> za_;
+  casacore::Vector<double> za_;
 
   // Effeciency samples
-  casacore::Vector<casacore::Double> eff_;
+  casacore::Vector<double> eff_;
 };
 
 class EPowerCurve : public EGainCurve {
@@ -131,7 +131,7 @@ public:
 
   // Constructor
   EPowerCurve(VisSet& vs);
-  EPowerCurve(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  EPowerCurve(casacore::String msname,int MSnAnt,int MSnSpw);
   EPowerCurve(const MSMetaInfoForCal& msmc);
 
   virtual ~EPowerCurve();
@@ -147,7 +147,7 @@ public:
 protected:
 
   // EPowerCurve has 16 casacore::Float pars per ant (8 per pol)
-  virtual casacore::Int nPar() { return 16; };
+  virtual int nPar() { return 16; };
 
   // Calculate the EPowerCurve matrix for all ants
   virtual void calcAllJones();

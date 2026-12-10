@@ -54,7 +54,7 @@ String throughRegexMatch(const std::string& text, const Regex& pattern) {
 } // namespace
 
 
-const Int RegionTextParser::CURRENT_VERSION = 0;
+const int RegionTextParser::CURRENT_VERSION = 0;
 const Regex RegionTextParser::MAGIC("^#CRTF");
 
 const String RegionTextParser::sOnePair = "[[:space:]]*\\[[^\\[,]+,[^\\[,]+\\][[:space:]]*";
@@ -69,10 +69,10 @@ const Regex RegionTextParser::startNPair("^" + sNPair);
 RegionTextParser::RegionTextParser(
     const String& filename, const CoordinateSystem& csys,
     const IPosition& imShape,
-    const Int requireAtLeastThisVersion,
+    const int requireAtLeastThisVersion,
     const String& prependRegion,
     const String& globalOverrideChans, const String& globalOverrrideStokes,
-    Bool verbose, bool requireImageRegion
+    bool verbose, bool requireImageRegion
 ) : _csys(csys), _log(new LogIO()), _currentGlobals(),
     _lines(), _globalKeysToApply(), _fileVersion(-1), _imShape(imShape),
     _regions(0), _verbose(verbose) {
@@ -97,7 +97,7 @@ RegionTextParser::RegionTextParser(
     _setOverridingChannelRange(globalOverrideChans);
     _setOverridingCorrelations(globalOverrrideStokes);
     RegularFileIO fileIO(file);
-    Int bufSize = 4096;
+    int bufSize = 4096;
     std::unique_ptr<char> buffer(new char[bufSize]);
     int nRead;
     String contents;
@@ -124,7 +124,7 @@ RegionTextParser::RegionTextParser(
     const CoordinateSystem& csys, const IPosition& imShape,
     const String& text, const String& prependRegion,
     const String& globalOverrideChans, const String& globalOverrrideStokes,
-    Bool verbose, Bool requireImageRegion
+    bool verbose, bool requireImageRegion
 ) : _csys(csys), _log(new LogIO()), _currentGlobals(), _lines(),
     _globalKeysToApply(), _fileVersion(-1), _imShape(imShape), _regions(0),
     _verbose(verbose) {
@@ -141,7 +141,7 @@ RegionTextParser::RegionTextParser(
 
 RegionTextParser::~RegionTextParser() {}
 
-Int RegionTextParser::getFileVersion() const {
+int RegionTextParser::getFileVersion() const {
     ThrowIf(
         _fileVersion < 0,
         "File version not associated with simple text strings"
@@ -155,7 +155,7 @@ vector<AsciiAnnotationFileLine> RegionTextParser::getLines() const {
 
 void RegionTextParser::_determineVersion(
     const String& chunk, const String& filename,
-    const Int requireAtLeastThisVersion
+    const int requireAtLeastThisVersion
 ) {
     *_log << LogOrigin("RegionTextParser", __FUNCTION__);
     if (_fileVersion >= 0) {
@@ -222,7 +222,7 @@ void RegionTextParser::_parse(const String& contents, const String& fileDesc, bo
     static const Regex startGlobal("^global[[:space:]]+");
     AnnotationBase::unitInit();
     auto lines = stringToVector(contents, '\n');
-    uInt lineCount = 0;
+    unsigned int lineCount = 0;
     auto qFreqs = _overridingFreqRange
         ? std::pair<Quantity, Quantity>(
             Quantity(_overridingFreqRange->first.getValue().getValue(), "Hz"),
@@ -231,11 +231,11 @@ void RegionTextParser::_parse(const String& contents, const String& fileDesc, bo
         : std::pair<Quantity, Quantity>(Quantity(0), Quantity(0));
     for(auto iter=lines.cbegin(); iter!=lines.cend(); ++iter) {
         ++lineCount;
-        Bool annOnly = false;
+        bool annOnly = false;
         std::ostringstream preambleoss;
         preambleoss << fileDesc + " line# " << lineCount << ": ";
         const auto preamble = preambleoss.str();
-        Bool difference = false;
+        bool difference = false;
         casacore::TrimInPlace((*iter));
         if (
             iter->empty() || (*iter).starts_with("#")
@@ -246,7 +246,7 @@ void RegionTextParser::_parse(const String& contents, const String& fileDesc, bo
         }
         auto consumeMe = *iter;
         // consumeMe.downcase();
-        Bool spectralParmsUpdated;
+        bool spectralParmsUpdated;
         ParamSet newParams;
         if ((casacore::RegexIndex(consumeMe, startDiff) != std::string::npos)) {
             difference = true;
@@ -345,7 +345,7 @@ void RegionTextParser::_parse(const String& contents, const String& fileDesc, bo
             }
         }
         _globalKeysToApply.resize(globalsLessLocal.size(), false);
-        uInt i = 0;
+        unsigned int i = 0;
         for (
             ParamSet::const_iterator iter=globalsLessLocal.begin();
             iter != globalsLessLocal.end(); ++iter
@@ -393,7 +393,7 @@ AnnotationBase::Type RegionTextParser::_getAnnotationType(
     const static Regex startOnePairOneSingle("^" + sOnePairOneSingle);
     casacore::TrimInPlace(consumeMe);
     String tmp = throughRegexMatch(consumeMe, Regex("[[:alpha:]]+"));
-    consumeMe.erase(0, (Int)tmp.length());
+    consumeMe.erase(0, (int)tmp.length());
     casacore::TrimInPlace(consumeMe);
     auto annotationType = AnnotationBase::typeFromString(tmp);
     std::pair<Quantity, Quantity> myPair;
@@ -579,7 +579,7 @@ AnnotationBase::Type RegionTextParser::_getAnnotationType(
 }
 
 RegionTextParser::ParamSet RegionTextParser::getParamSet(
-    Bool& spectralParmsUpdated, LogIO& log,
+    bool& spectralParmsUpdated, LogIO& log,
     const String& text, const String& preamble,
     const CoordinateSystem& csys,
     std::shared_ptr<std::pair<MFrequency, MFrequency> > overridingFreqRange,
@@ -604,7 +604,7 @@ RegionTextParser::ParamSet RegionTextParser::getParamSet(
         auto keyword = consumeMe.substr(0, equalPos);
         TrimInPlace(keyword);
         ToLowerCaseInPlace(keyword);
-        consumeMe.erase(0, (Int)equalPos + 1);
+        consumeMe.erase(0, (int)equalPos + 1);
         casacore::TrimInPlace(consumeMe);
         if (keyword == "label") {
             key = AnnotationBase::LABEL;
@@ -745,7 +745,7 @@ RegionTextParser::ParamSet RegionTextParser::getParamSet(
                 // the brackets have been stripped, add them back to make it easier
                 // to parse with a method already in existence
                 auto pair = _extractSinglePair("[" + v + "]");
-                paramValue.intVec = vector<Int>();
+                paramValue.intVec = vector<int>();
 
                 for (
                     auto iter=pair.begin();
@@ -773,7 +773,7 @@ RegionTextParser::ParamSet RegionTextParser::getParamSet(
 
 RegionTextParser::ParamSet
 RegionTextParser::_getCurrentParamSet(
-    Bool& spectralParmsUpdated, ParamSet& newParams,
+    bool& spectralParmsUpdated, ParamSet& newParams,
     String& consumeMe, const String& preamble
 ) const {
     auto currentParams = _currentGlobals;
@@ -820,8 +820,8 @@ void RegionTextParser::_createAnnotation(
     const vector<Quantity>& quantities,
     const String& textString,
     const ParamSet& currentParamSet,
-    const Bool annOnly, const Bool isDifference,
-    const String& preamble, Bool requireImageRegion
+    const bool annOnly, const bool isDifference,
+    const String& preamble, bool requireImageRegion
 ) {
     std::shared_ptr<AnnotationBase> annotation;
     Vector<Stokes::StokesTypes> stokes(0);
@@ -877,7 +877,7 @@ void RegionTextParser::_createAnnotation(
             {
                 Vector<Quantity> x(qDirs.size()/2);
                 Vector<Quantity> y(qDirs.size()/2);
-                for (uInt i=0; i<x.size(); ++i) {
+                for (unsigned int i=0; i<x.size(); ++i) {
                     x[i] = qDirs[2*i];
                     y[i] = qDirs[2*i + 1];
                 }
@@ -1016,13 +1016,13 @@ void RegionTextParser::_createAnnotation(
     _addLine(line);
 }
 
-Array<String> RegionTextParser::_extractTwoPairs(uInt& end, const String& string) const {
+Array<String> RegionTextParser::_extractTwoPairs(unsigned int& end, const String& string) const {
     end = 0;
-    Int firstBegin = string.find('[', 1);
-    Int firstEnd = string.find(']', firstBegin);
+    int firstBegin = string.find('[', 1);
+    int firstEnd = string.find(']', firstBegin);
     auto firstPair = string.substr(firstBegin, firstEnd - firstBegin + 1);
-    Int secondBegin = string.find('[', firstEnd);
-    Int secondEnd = string.find(']', secondBegin);
+    int secondBegin = string.find('[', firstEnd);
+    int secondEnd = string.find(']', secondBegin);
     auto secondPair = string.substr(secondBegin, secondEnd - secondBegin + 1);
     auto first = _extractSinglePair(firstPair);
     auto second = _extractSinglePair(secondPair);
@@ -1037,16 +1037,16 @@ Array<String> RegionTextParser::_extractTwoPairs(uInt& end, const String& string
 }
 
 Vector<String> RegionTextParser::_extractSinglePair(const String& string) {
-    Char quotes[2];
+    char quotes[2];
     quotes[0] = '\'';
     quotes[1] = '"';
-    Int firstBegin = string.find('[', 0) + 1;
-    Int firstEnd = string.find(',', firstBegin);
+    int firstBegin = string.find('[', 0) + 1;
+    int firstEnd = string.find(',', firstBegin);
     auto first = string.substr(firstBegin, firstEnd - firstBegin);
     TrimInPlace(first);
     TrimInPlace(first, std::string_view(quotes, 2));
-    Int secondBegin = firstEnd + 1;
-    Int secondEnd = string.find(']', secondBegin);
+    int secondBegin = firstEnd + 1;
+    int secondEnd = string.find(']', secondBegin);
     auto second = string.substr(secondBegin, secondEnd - secondBegin);
     TrimInPlace(second);
     TrimInPlace(second, std::string_view(quotes, 2));
@@ -1074,7 +1074,7 @@ String RegionTextParser::_doLabel(
         throw AipsError(err.str());
     }
     const auto label = consumeMe.substr(1, posCloseQuote - 1);
-    consumeMe.erase(0, (Int)posCloseQuote + 1);
+    consumeMe.erase(0, (int)posCloseQuote + 1);
     return label;
 }
 
@@ -1089,13 +1089,13 @@ String RegionTextParser::_getKeyValue(
                 << consumeMe;
             ThrowCc(err.str());
         }
-        Int closeBracketPos = consumeMe.find("]");
+        int closeBracketPos = consumeMe.find("]");
         // don't save the open and close brackets
         value = consumeMe.substr(1, closeBracketPos - 1);
         consumeMe.erase(0, closeBracketPos + 1);
     }
     if (casacore::StringContains(consumeMe, ",")) {
-        Int commaPos = consumeMe.find(",");
+        int commaPos = consumeMe.find(",");
         if (value.empty()) {
             value = consumeMe.substr(0, commaPos);
         }
@@ -1107,7 +1107,7 @@ String RegionTextParser::_getKeyValue(
         consumeMe = "";
     }
     casacore::TrimInPlace(consumeMe);
-    Char quotes[2];
+    char quotes[2];
     quotes[0] = '\'';
     quotes[1] = '"';
     casacore::TrimInPlace(value);
@@ -1125,11 +1125,11 @@ Vector<Quantity> RegionTextParser::_extractTwoQuantityPairsAndSingleQuantity(
     casacore::TrimInPlace(consumeMe);
     casacore::LTrimInPlace(consumeMe, ',');
     casacore::TrimInPlace(consumeMe);
-    Char quotes[2];
+    char quotes[2];
     quotes[0] = '\'';
     quotes[1] = '"';
 
-    Int end = consumeMe.find(']', 0);
+    int end = consumeMe.find(']', 0);
     String qString = consumeMe.substr(0, end);
     casacore::TrimInPlace(qString);
 
@@ -1146,20 +1146,20 @@ Vector<Quantity> RegionTextParser::_extractTwoQuantityPairsAndSingleQuantity(
 void RegionTextParser::_extractQuantityPairAndString(
     std::pair<Quantity, Quantity>& quantities, String& string,
     String& consumeMe, const String& preamble,
-    const Bool requireQuotesAroundString
+    const bool requireQuotesAroundString
 ) const {
     // erase the left '['
     consumeMe.erase(0, 1);
     String pairString = throughRegexMatch(consumeMe, startOnePair);
     quantities = _extractSingleQuantityPair(pairString, preamble);
-    consumeMe.erase(0, (Int)pairString.length() + 1);
+    consumeMe.erase(0, (int)pairString.length() + 1);
     casacore::TrimInPlace(consumeMe);
     casacore::LTrimInPlace(consumeMe, ',');
     casacore::TrimInPlace(consumeMe);
-    Int end = 0;
+    int end = 0;
     String::size_type startSearchPos = 0;
     if (requireQuotesAroundString) {
-        Char quoteChar = consumeMe.at(std::string::size_type(0));
+        char quoteChar = consumeMe.at(std::string::size_type(0));
         if (quoteChar != '\'' && quoteChar != '"') {
             *_log << preamble
                 << "Quotes around string required but no quotes were found";
@@ -1175,7 +1175,7 @@ void RegionTextParser::_extractQuantityPairAndString(
     string = consumeMe.substr(0, end);
     consumeMe.erase(0, end + 1);
     casacore::TrimInPlace(string);
-    Char quotes[2];
+    char quotes[2];
     quotes[0] = '\'';
     quotes[1] = '"';
     casacore::TrimInPlace(string, std::string_view(quotes, 2));
@@ -1207,11 +1207,11 @@ Vector<Quantity> RegionTextParser::_extractTwoQuantityPairs(
 ) const {
     const Regex startbTwoPair("^" + bTwoPair);
     String mySubstring = throughRegexMatch(String(consumeMe), startbTwoPair);
-    uInt end = 0;
+    unsigned int end = 0;
     Array<String> pairs = _extractTwoPairs(end, mySubstring);
     Vector<Quantity> quantities(4);
 
-    for (uInt i=0; i<4; ++i) {
+    for (unsigned int i=0; i<4; ++i) {
         String desc("string " + casacore::ValueToString(i));
         String value = pairs(IPosition(2, i/2, i%2));
         if (! readQuantity(quantities[i], value)) {
@@ -1219,7 +1219,7 @@ Vector<Quantity> RegionTextParser::_extractTwoQuantityPairs(
                 << " (" << value << ") to quantity." << LogIO::EXCEPTION;
         }
     }
-    consumeMe.erase(0, (Int)end + 1);
+    consumeMe.erase(0, (int)end + 1);
     return quantities;
 }
 
@@ -1228,7 +1228,7 @@ Vector<Quantity> RegionTextParser::_extractNQuantityPairs (
 ) const {
     String pairs = throughRegexMatch(consumeMe, Regex("\\] *\\]"));
     String nPairs(pairs);
-    consumeMe.erase(0, (Int)pairs.length() + 1);
+    consumeMe.erase(0, (int)pairs.length() + 1);
     casacore::TrimInPlace(pairs);
     // remove the left most [
     pairs.erase(0, 1);
@@ -1241,7 +1241,7 @@ Vector<Quantity> RegionTextParser::_extractNQuantityPairs (
             qs.resize(qs.size() + 2, true);
             qs[qs.size() - 2] = myqs.first;
             qs[qs.size() - 1] = myqs.second;
-            pairs.erase(0, (Int)pairs.find(']', 0) + 1);
+            pairs.erase(0, (int)pairs.find(']', 0) + 1);
             casacore::TrimInPlace(pairs);
             casacore::LTrimInPlace(pairs, ',');
             casacore::TrimInPlace(pairs);
@@ -1261,7 +1261,7 @@ std::pair<Quantity, Quantity> RegionTextParser::_extractSingleQuantityPair(
     String mySubstring = std::string(casacore::GetStringUpToIncluding(String(pairString), sOnePair, 0));
     Vector<String> pair = _extractSinglePair(mySubstring);
     std::pair<Quantity, Quantity> quantities;
-    for (uInt i=0; i<2; ++i) {
+    for (unsigned int i=0; i<2; ++i) {
         String value = pair[i];
         ThrowIf(
             ! readQuantity(
@@ -1287,7 +1287,7 @@ void RegionTextParser::_setOverridingCorrelations(const String& globalOverrideSt
     String myCommaSeperatedString;
     vector<String>::const_iterator iter = myStokes.begin();
     vector<String>::const_iterator end = myStokes.end();
-    uInt count = 0;
+    unsigned int count = 0;
     while(iter != end) {
         myCommaSeperatedString += *iter;
         if (count < myStokes.size() - 1) {
@@ -1309,13 +1309,13 @@ void RegionTextParser::_setOverridingChannelRange(
         // no global override specified
         return;
     }
-    uInt nSelectedChannels = 0;
-    uInt nChannels = _imShape[_csys.spectralAxisNumber(false)];
-    std::vector<uInt> myChanRange =  ParameterParser::spectralRangesFromChans(
+    unsigned int nSelectedChannels = 0;
+    unsigned int nChannels = _imShape[_csys.spectralAxisNumber(false)];
+    std::vector<unsigned int> myChanRange =  ParameterParser::spectralRangesFromChans(
         nSelectedChannels, globalOverrideChans,
         nChannels
     );
-    uInt nRanges = myChanRange.size();
+    unsigned int nRanges = myChanRange.size();
     if (nRanges == 0) {
         // no channel range specified
         return;
@@ -1355,9 +1355,9 @@ RegionTextParser::_stokesFromString(
 ) {
     const auto maxn = Stokes::NumberOfTypes;
     std::unique_ptr<std::string[]> res(new std::string[maxn]);
-    Int nStokes = split(stokes, res.get( ), maxn, ",");
+    int nStokes = split(stokes, res.get( ), maxn, ",");
     Vector<Stokes::StokesTypes> myTypes(nStokes);
-    for (Int i=0; i<nStokes; ++i) {
+    for (int i=0; i<nStokes; ++i) {
         String x(res.get( )[i]);
         casacore::TrimInPlace(x);
         myTypes[i] = Stokes::type(x);

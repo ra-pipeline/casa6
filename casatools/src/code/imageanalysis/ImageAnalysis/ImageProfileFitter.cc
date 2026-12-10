@@ -55,20 +55,20 @@ ImageProfileFitter::ImageProfileFitter(
     const SPCIIF image, const String& region,
     const Record *const &regionPtr,    const String& box,
     const String& chans, const String& stokes,
-    const String& mask, const Int axis,
-    const uInt ngauss, Bool overwrite
-) : ImageTask<Float>(
+    const String& mask, const int axis,
+    const unsigned int ngauss, bool overwrite
+) : ImageTask<float>(
         image, region, regionPtr, box, chans, stokes,
-        mask, "", False
+        mask, "", false
     ),
     _residual(), _model(), _xUnit(), _centerName(),
     _centerErrName(), _fwhmName(), _fwhmErrName(),
     _ampName(), _ampErrName(), _integralName(),
     _integralErrName(), _plpName(), _plpErrName(), _sigmaName(),
-    _abscissaDivisorForDisplay("1"), _multiFit(False),
-    /*_deleteImageOnDestruct(False),*/ _logResults(True),
-    _isSpectralIndex(False), _createResid(False), _overwrite(overwrite),
-    _storeFits(True),
+    _abscissaDivisorForDisplay("1"), _multiFit(false),
+    /*_deleteImageOnDestruct(False),*/ _logResults(true),
+    _isSpectralIndex(false), _createResid(false), _overwrite(overwrite),
+    _storeFits(true),
     _polyOrder(-1), _fitAxis(axis), _nGaussSinglets(ngauss),
     _nGaussMultiplets(0), _nLorentzSinglets(0), _nPLPCoeffs(0),
     _nLTPCoeffs(0), _minGoodPoints(1), _nProfiles(0), _nAttempted(0), _nSucceeded(0),
@@ -84,20 +84,20 @@ ImageProfileFitter::ImageProfileFitter(
     const SPCIIF image, const String& region,
     const Record *const &regionPtr,    const String& box,
     const String& chans, const String& stokes,
-    const String& mask, const Int axis,
-    const String& estimatesFilename, Bool overwrite
-) : ImageTask<Float>(
+    const String& mask, const int axis,
+    const String& estimatesFilename, bool overwrite
+) : ImageTask<float>(
         image, region, regionPtr, box, chans, stokes,
-        mask, "", False
+        mask, "", false
     ),
     _residual(), _model(), _xUnit(), _centerName(),
     _centerErrName(), _fwhmName(), _fwhmErrName(),
     _ampName(), _ampErrName(), _integralName(),
     _integralErrName(), _plpName(), _plpErrName(), _sigmaName(),
-    _abscissaDivisorForDisplay("1"), _multiFit(False),
-    /*_deleteImageOnDestruct(False),*/ _logResults(True),
-    _isSpectralIndex(False), _createResid(False), _overwrite(overwrite),
-    _storeFits(True),
+    _abscissaDivisorForDisplay("1"), _multiFit(false),
+    /*_deleteImageOnDestruct(False),*/ _logResults(true),
+    _isSpectralIndex(false), _createResid(false), _overwrite(overwrite),
+    _storeFits(true),
     _polyOrder(-1), _fitAxis(axis), _nGaussSinglets(0),
     _nGaussMultiplets(0), _nLorentzSinglets(0), _nPLPCoeffs(0),
     _nLTPCoeffs(0), _minGoodPoints(1), _nProfiles(0), _nAttempted(0), _nSucceeded(0),
@@ -120,20 +120,20 @@ ImageProfileFitter::ImageProfileFitter(
     const SPCIIF image, const String& region,
     const Record *const &regionPtr,    const String& box,
     const String& chans, const String& stokes,
-    const String& mask, const Int axis,
-    const SpectralList& spectralList, Bool overwrite
-) : ImageTask<Float>(
+    const String& mask, const int axis,
+    const SpectralList& spectralList, bool overwrite
+) : ImageTask<float>(
         image, region, regionPtr, box, chans, stokes,
-        mask, "", False
+        mask, "", false
     ),
     _residual(), _model(), _xUnit(), _centerName(),
     _centerErrName(), _fwhmName(), _fwhmErrName(),
     _ampName(), _ampErrName(), _integralName(),
     _integralErrName(), _plpName(), _plpErrName(), _sigmaName(),
-    _abscissaDivisorForDisplay("1"), _multiFit(False),
-    /* _deleteImageOnDestruct(False),*/ _logResults(True),
-    _isSpectralIndex(False), _createResid(False), _overwrite(overwrite),
-    _storeFits(True),
+    _abscissaDivisorForDisplay("1"), _multiFit(false),
+    /* _deleteImageOnDestruct(False),*/ _logResults(true),
+    _isSpectralIndex(false), _createResid(false), _overwrite(overwrite),
+    _storeFits(true),
     _polyOrder(-1), _fitAxis(axis), _nGaussSinglets(0),
     _nGaussMultiplets(0), _nLorentzSinglets(0), _nPLPCoeffs(0),
     _nLTPCoeffs(0), _minGoodPoints(1), _nProfiles(0), _nAttempted(0), _nSucceeded(0),
@@ -148,7 +148,7 @@ ImageProfileFitter::ImageProfileFitter(
     _nonPolyEstimates = spectralList;
     _nGaussSinglets = 0;
     _nGaussMultiplets = 0;
-    for (uInt i=0; i<_nonPolyEstimates.nelements(); i++) {
+    for (unsigned int i=0; i<_nonPolyEstimates.nelements(); i++) {
         SpectralElement::Types myType = _nonPolyEstimates[i]->getType();
         switch(myType) {
         case SpectralElement::GAUSSIAN:
@@ -217,19 +217,19 @@ ImageProfileFitter::ImageProfileFitter(
 
 ImageProfileFitter::~ImageProfileFitter() {}
 
-Record ImageProfileFitter::fit(Bool doDetailedResults) {
+Record ImageProfileFitter::fit(bool doDetailedResults) {
     // do this check here rather than at construction because _polyOrder can be set
     // after construction but before fit() is called
     _checkNGaussAndPolyOrder();
     LogOrigin logOrigin(_class, __func__);
     *_getLog() << logOrigin;
-    std::unique_ptr<ImageInterface<Float> > originalSigma;
+    std::unique_ptr<ImageInterface<float> > originalSigma;
     {
-        _subImage = SubImageFactory<Float>::createSubImageRO(
+        _subImage = SubImageFactory<float>::createSubImageRO(
             *_getImage(), *_getRegion(), _getMask(), 0,
             AxesSpecifier(), _getStretch()
         );
-        uInt nUnknowns = _nUnknowns();
+        unsigned int nUnknowns = _nUnknowns();
         ThrowIf(
             nUnknowns >= _subImage->shape()[_fitAxis],
             "There are not enough points ("
@@ -241,11 +241,11 @@ Record ImageProfileFitter::fit(Bool doDetailedResults) {
             if (! _sigmaName.empty()) {
                 originalSigma.reset(_sigma->cloneII());
             }
-            std::shared_ptr<const SubImage<Float> > sigmaSubImage (SubImageFactory<Float>::createSubImageRO(
+            std::shared_ptr<const SubImage<float> > sigmaSubImage (SubImageFactory<float>::createSubImageRO(
                 *_sigma, *_getRegion(), _getMask(), 0, AxesSpecifier(), _getStretch()
             ));
             _sigma.reset(
-                new TempImage<Float>(
+                new TempImage<float>(
                     sigmaSubImage->shape(), sigmaSubImage->coordinates()
                 )
             );
@@ -262,33 +262,33 @@ Record ImageProfileFitter::fit(Bool doDetailedResults) {
         || ! _ltpName.empty() || ! _ltpErrName.empty();
     try {
         if (! _multiFit) {
-            ImageCollapser<Float> collapser(
-                _subImage, IPosition(1, _fitAxis), True,
-                ImageCollapserData::MEAN, "", True
+            ImageCollapser<float> collapser(
+                _subImage, IPosition(1, _fitAxis), true,
+                ImageCollapserData::MEAN, "", true
             );
             SPIIF x = collapser.collapse();
             // _subImage needs to be a SubImage<Float> object
-            _subImage = SubImageFactory<Float>::createSubImageRO(
+            _subImage = SubImageFactory<float>::createSubImageRO(
                 *x, Record(), "", _getLog().get(),
-                AxesSpecifier(), False
+                AxesSpecifier(), false
             );
             if (_sigma.get()) {
-                Array<Bool> sigmaMask = _sigma->get() != Array<Float>(_sigma->shape(), 0.0f);
+                Array<bool> sigmaMask = _sigma->get() != Array<float>(_sigma->shape(), 0.0f);
                 if (anyTrue(! sigmaMask)) {
                     if (_sigma->hasPixelMask()) {
                         sigmaMask = sigmaMask && _sigma->pixelMask().get();
                     }
                     else {
-                        _sigma->makeMask("sigmamask", True, True, False);
+                        _sigma->makeMask("sigmamask", true, true, false);
                     }
                     _sigma->pixelMask().put(sigmaMask);
                 }
-                ImageCollapser<Float> collapsedSigma(
-                    _sigma, IPosition(1, _fitAxis), True,
-                    ImageCollapserData::MEAN, "", True
+                ImageCollapser<float> collapsedSigma(
+                    _sigma, IPosition(1, _fitAxis), true,
+                    ImageCollapserData::MEAN, "", true
                 );
                 SPIIF collapsed = collapsedSigma.collapse();
-                std::shared_ptr<TempImage<Float> >ctmp (std::dynamic_pointer_cast<TempImage<Float> >(collapsed));
+                std::shared_ptr<TempImage<float> >ctmp (std::dynamic_pointer_cast<TempImage<float> >(collapsed));
                 ThrowIf(! ctmp, "Dynamic cast failed");
                 _sigma = ctmp;
             }
@@ -338,34 +338,34 @@ Record ImageProfileFitter::fit(Bool doDetailedResults) {
     }
     resultHandler.writeImages(_nConverged > 0);
     if (_modelImage) {
-        _modelImage = _prepareOutputImage(*_modelImage, _model, _overwrite, True);
+        _modelImage = _prepareOutputImage(*_modelImage, _model, _overwrite, true);
     }
     if (_residImage) {
-        _residImage = _prepareOutputImage(*_residImage, _residual, _overwrite, True);
+        _residImage = _prepareOutputImage(*_residImage, _residual, _overwrite, true);
     }
     if (originalSigma && ! _sigmaName.empty()) {
-        _prepareOutputImage(*originalSigma, _sigmaName, True, True);
+        _prepareOutputImage(*originalSigma, _sigmaName, true, true);
     }
     return _results;
 }
 
-uInt ImageProfileFitter::_nUnknowns() const {
-    uInt n = 0;
+unsigned int ImageProfileFitter::_nUnknowns() const {
+    unsigned int n = 0;
     if (_polyOrder >= 0) {
         n += _polyOrder + 1;
     }
     if (_nGaussSinglets > 0) {
         n += 3*_nGaussSinglets;
     }
-    uInt nel = _nonPolyEstimates.nelements();
+    unsigned int nel = _nonPolyEstimates.nelements();
     if (n == 0) {
         return n;
     }
-    for (uInt i=0; i<nel; ++i) {
+    for (unsigned int i=0; i<nel; ++i) {
         const SpectralElement *const x = _nonPolyEstimates[i];
-        Vector<Bool> fixed = x->fixed();
-        Vector<Bool>::const_iterator iter = fixed.begin();
-        Vector<Bool>::const_iterator end = fixed.end();
+        Vector<bool> fixed = x->fixed();
+        Vector<bool>::const_iterator iter = fixed.begin();
+        Vector<bool>::const_iterator end = fixed.end();
         while (iter != end) {
             if (*iter) {
                 --n;
@@ -380,7 +380,7 @@ uInt ImageProfileFitter::_nUnknowns() const {
 }
 
 
-void ImageProfileFitter::setPolyOrder(Int p) {
+void ImageProfileFitter::setPolyOrder(int p) {
     ThrowIf(p < 0,"A polynomial cannot have a negative order");
     ThrowIf(
         _nPLPCoeffs > 0,
@@ -395,28 +395,28 @@ void ImageProfileFitter::setPolyOrder(Int p) {
     _polyOrder = p;
 }
 
-void ImageProfileFitter::setGoodAmpRange(const Double minv, const Double maxv) {
+void ImageProfileFitter::setGoodAmpRange(const double minv, const double maxv) {
     _goodAmpRange.reset(
-        new std::pair<Double, Double>(min(minv, maxv), max(minv, maxv))
+        new std::pair<double, double>(min(minv, maxv), max(minv, maxv))
     );
 }
 
-void ImageProfileFitter::setGoodCenterRange(const Double minv, const Double maxv) {
+void ImageProfileFitter::setGoodCenterRange(const double minv, const double maxv) {
     _goodCenterRange.reset(
-        new std::pair<Double, Double>(min(minv, maxv), max(minv, maxv))
+        new std::pair<double, double>(min(minv, maxv), max(minv, maxv))
     );
 }
 
-void ImageProfileFitter::setGoodFWHMRange(const Double minv, const Double maxv) {
+void ImageProfileFitter::setGoodFWHMRange(const double minv, const double maxv) {
     _goodFWHMRange.reset(
-        new std::pair<Double, Double>(min(minv, maxv), max(minv, maxv))
+        new std::pair<double, double>(min(minv, maxv), max(minv, maxv))
     );
 }
 
-void ImageProfileFitter::setSigma(const Array<Float>& sigma) {
-    std::unique_ptr<TempImage<Float> > temp;
+void ImageProfileFitter::setSigma(const Array<float>& sigma) {
+    std::unique_ptr<TempImage<float> > temp;
     if (sigma.ndim() == _getImage()->ndim()) {
-        temp.reset(new TempImage<Float>(
+        temp.reset(new TempImage<float>(
             sigma.shape(), _getImage()->coordinates())
         );
     }
@@ -424,29 +424,29 @@ void ImageProfileFitter::setSigma(const Array<Float>& sigma) {
         SpectralCoordinate sp;
         CoordinateSystem csys;
         csys.addCoordinate(sp);
-        temp.reset(new TempImage<Float>(sigma.shape(), csys));
+        temp.reset(new TempImage<float>(sigma.shape(), csys));
     }
     temp->put(sigma);
     setSigma(temp.get());
 }
 
-void ImageProfileFitter::setSigma(const ImageInterface<Float>* const &sigma) {
-    if (anyTrue(sigma->get() < Array<Float>(sigma->shape(), 0.0f))) {
+void ImageProfileFitter::setSigma(const ImageInterface<float>* const &sigma) {
+    if (anyTrue(sigma->get() < Array<float>(sigma->shape(), 0.0f))) {
         *_getLog() << "All sigma values must be non-negative" << LogIO::EXCEPTION;
     }
-    Float mymax = fabs(max(sigma->get()));
+    float mymax = fabs(max(sigma->get()));
     if (
         sigma->ndim() == _getImage()->ndim()
         && sigma->shape() == _getImage()->shape()
     ) {
         SPIIF clone(sigma->cloneII());
-        _sigma = std::dynamic_pointer_cast<TempImage<Float> >(clone);
+        _sigma = std::dynamic_pointer_cast<TempImage<float> >(clone);
         if (! _sigma) {
-            SPIIF x = SubImageFactory<Float>::createImage(
-                *sigma, "", Record(), "", False, False ,True, False
+            SPIIF x = SubImageFactory<float>::createImage(
+                *sigma, "", Record(), "", false, false ,true, false
             );
             if (x) {
-                _sigma = std::dynamic_pointer_cast<TempImage<Float> >(x);
+                _sigma = std::dynamic_pointer_cast<TempImage<float> >(x);
                 ThrowIf(
                     ! _sigma,
                     "Unable to create temporary weights image"
@@ -480,15 +480,15 @@ void ImageProfileFitter::setSigma(const ImageInterface<Float>* const &sigma) {
         }
         IPosition dataToInsertShape(_getImage()->ndim(), 1);
         dataToInsertShape[_fitAxis] = _getImage()->shape()[_fitAxis];
-        _sigma.reset(new TempImage<Float>(_getImage()->shape(), _getImage()->coordinates()));
-        Array<Float> dataToInsert(IPosition(1, _getImage()->shape()[_fitAxis]));
+        _sigma.reset(new TempImage<float>(_getImage()->shape(), _getImage()->coordinates()));
+        Array<float> dataToInsert(IPosition(1, _getImage()->shape()[_fitAxis]));
         dataToInsert = sigma->get(sigma->ndim() == _getImage()->ndim());
         // normalize
         if (mymax != 1) {
             dataToInsert /= mymax;
         }
-        Array<Float> sigmaData = _sigma->get();
-        ArrayIterator<Float> iter(sigmaData, IPosition(1, _fitAxis), True);
+        Array<float> sigmaData = _sigma->get();
+        ArrayIterator<float> iter(sigmaData, IPosition(1, _fitAxis), true);
         while(! iter.pastEnd()) {
             iter.array() = dataToInsert;
             iter.next();
@@ -507,7 +507,7 @@ Record ImageProfileFitter::getResults() const {
     return _results;
 }
 
-void ImageProfileFitter::setAbscissaDivisor(Double d) {
+void ImageProfileFitter::setAbscissaDivisor(double d) {
     if (! _isSpectralIndex) {
         *_getLog() << LogOrigin(_class, __func__);
         *_getLog() << LogIO::WARN << "This object is not configured to fit a "
@@ -542,7 +542,7 @@ std::vector<OutputDestinationChecker::OutputStruct> ImageProfileFitter::_getOutp
         OutputDestinationChecker::OutputStruct modelImage;
         modelImage.label = "model image";
         modelImage.outputFile = &_model;
-        modelImage.required = True;
+        modelImage.required = true;
         modelImage.replaceable = _overwrite;
         outputs.push_back(modelImage);
     }
@@ -550,7 +550,7 @@ std::vector<OutputDestinationChecker::OutputStruct> ImageProfileFitter::_getOutp
         OutputDestinationChecker::OutputStruct residImage;
         residImage.label = "residual image";
         residImage.outputFile = &_residual;
-        residImage.required = True;
+        residImage.required = true;
         residImage.replaceable = _overwrite;
         outputs.push_back(residImage);
     }
@@ -573,7 +573,7 @@ void ImageProfileFitter::_finishConstruction() {
     LogOrigin logOrigin(_class, __func__);
     _isSpectralIndex = _nPLPCoeffs + _nLTPCoeffs > 0;
     ThrowIf(
-        _fitAxis >= (Int)_getImage()->ndim(),
+        _fitAxis >= (int)_getImage()->ndim(),
         "Specified fit axis " + casacore::String(casacore::ValueToString(_fitAxis))
         + " must be less than the number of image axes ("
         + casacore::String(casacore::ValueToString(_getImage()->ndim())) + ")"
@@ -600,14 +600,14 @@ Bool ImageProfileFitter::_inVelocitySpace() const {
 }
 */
 
-Double ImageProfileFitter::getWorldValue(
+double ImageProfileFitter::getWorldValue(
     double pixelVal, const IPosition& imPos, const String& units,
     bool velocity, bool wavelength, int tabularIndex, MFrequency::Types freqType ) const {
-    Vector<Double> pixel(imPos.size());
-    for (uInt i=0; i<pixel.size(); i++) {
+    Vector<double> pixel(imPos.size());
+    for (unsigned int i=0; i<pixel.size(); i++) {
         pixel[i] = imPos[i];
     }
-    Vector<Double> world(pixel.size());
+    Vector<double> world(pixel.size());
     // in pixels here
     pixel[_fitAxis] = pixelVal;
     _subImage->coordinates().toWorld(world, pixel);
@@ -616,23 +616,23 @@ Double ImageProfileFitter::getWorldValue(
     if ( tabularIndex >= 0 ) {
         const CoordinateSystem& cSys = _subImage->coordinates();
         TabularCoordinate tabCoord = cSys.tabularCoordinate( tabularIndex );
-        Vector<Double> worlds = tabCoord.worldValues();
+        Vector<double> worlds = tabCoord.worldValues();
         spectCoord = SpectralCoordinate( freqType, worlds );
     }
     //Use the default spectral axis for conversion
     else {
         spectCoord = _subImage->coordinates().spectralCoordinate();
     }
-    Double convertedVal;
+    double convertedVal;
     if (velocity) {
         spectCoord.setVelocity( units );
         spectCoord.frequencyToVelocity(convertedVal, world(_fitAxis));
     }
     else if ( wavelength  ) {
         spectCoord.setWavelengthUnit( units );
-        Vector<Double> worldVal(1);
+        Vector<double> worldVal(1);
         worldVal[0] = world(_fitAxis);
-        Vector<Double> waveVal(1);
+        Vector<double> waveVal(1);
         spectCoord.frequencyToWavelength(waveVal, worldVal);
         convertedVal = waveVal[0];
     }
@@ -650,9 +650,9 @@ void ImageProfileFitter::_fitallprofiles() {
     if (
         ! _model.empty()
         && ! (
-            _modelImage = SubImageFactory<Float>::createImage(
+            _modelImage = SubImageFactory<float>::createImage(
                 *_subImage, "", Record(), "",
-                False, _overwrite ,False, False, True
+                false, _overwrite ,false, false, true
             )
         )
     ) {
@@ -661,19 +661,19 @@ void ImageProfileFitter::_fitallprofiles() {
     if (
         (! _residual.empty() || _createResid)
         && ! (
-            _residImage = SubImageFactory<Float>::createImage(
+            _residImage = SubImageFactory<float>::createImage(
                 *_subImage, "", Record(), "",
-                False, _overwrite ,False, False, True
+                false, _overwrite ,false, false, true
             )
         )
     ) {
         *_getLog() << LogIO::WARN << "Failed to create residual image" << LogIO::POST;
     }
-    Bool showProgress = True;
+    bool showProgress = true;
     _fitProfiles(showProgress);
 }
 
-void ImageProfileFitter::_fitProfiles(Bool showProgress) {
+void ImageProfileFitter::_fitProfiles(bool showProgress) {
     IPosition inShape = _subImage->shape();
     if (_modelImage) {
         AlwaysAssert(inShape.isEqual(_modelImage->shape()), AipsError);
@@ -684,8 +684,8 @@ void ImageProfileFitter::_fitProfiles(Bool showProgress) {
     const auto nDim = _subImage->ndim();
     IPosition sliceShape(nDim, 1);
     sliceShape(_fitAxis) = inShape(_fitAxis);
-    Array<Float> resultData(sliceShape);
-    Array<Bool> resultMask(sliceShape);
+    Array<float> resultData(sliceShape);
+    Array<bool> resultMask(sliceShape);
     String doppler = "";
     auto csys = _subImage->coordinates();
     _xUnit = csys.spectralCoordinate().worldAxisUnits()[0];
@@ -700,10 +700,10 @@ void ImageProfileFitter::_fitProfiles(Bool showProgress) {
         );
     }
     String errMsg;
-    ImageFit1D<Float>::AbcissaType abcissaType;
+    ImageFit1D<float>::AbcissaType abcissaType;
     auto abscissaUnits = _isSpectralIndex ? "native" : "pix";
     ThrowIf(
-        ! ImageFit1D<Float>::setAbcissaState(
+        ! ImageFit1D<float>::setAbcissaState(
             errMsg, abcissaType, csys, abscissaUnits, doppler, _fitAxis
         ), errMsg
     );
@@ -722,41 +722,41 @@ void ImageProfileFitter::_fitProfiles(Bool showProgress) {
         );
     }
     SPCIIF fitData = _subImage;
-    std::set<uInt> myGoodPlanes;
+    std::set<unsigned int> myGoodPlanes;
     if (! _goodPlanes.empty()) {
         IPosition origin(_subImage->ndim(), 0);
-        Vector<Double> world(_subImage->ndim(), 0);
+        Vector<double> world(_subImage->ndim(), 0);
         csys.toWorld(world, origin);
         const CoordinateSystem imcsys = _getImage()->coordinates();
-        Int imageOff = Int(imcsys.toPixel(world)[_fitAxis] + 0.5);
+        int imageOff = int(imcsys.toPixel(world)[_fitAxis] + 0.5);
         AlwaysAssert(imageOff >= 0, AipsError);
-        std::vector<Int> goodPlanes(_goodPlanes.begin(), _goodPlanes.end());
+        std::vector<int> goodPlanes(_goodPlanes.begin(), _goodPlanes.end());
         if (imageOff > 0) {
-            goodPlanes = std::vector<Int>(_goodPlanes.size());
+            goodPlanes = std::vector<int>(_goodPlanes.size());
             std::transform(
                 _goodPlanes.begin(), _goodPlanes.end(), goodPlanes.begin(),
                 std::bind(std::minus<int>(), std::placeholders::_1, imageOff)
             );
         }
-        std::vector<Int>::iterator iter = goodPlanes.begin();
+        std::vector<int>::iterator iter = goodPlanes.begin();
         while (iter != goodPlanes.end() && *iter < 0) {
             goodPlanes.erase(iter);
             iter = goodPlanes.begin();
         }
-        myGoodPlanes = std::set<uInt>(goodPlanes.begin(), goodPlanes.end());
+        myGoodPlanes = std::set<unsigned int>(goodPlanes.begin(), goodPlanes.end());
     }
-    Bool checkMinPts = fitData->isMasked();
-    Array<Bool> fitMask;
+    bool checkMinPts = fitData->isMasked();
+    Array<bool> fitMask;
     if (checkMinPts) {
         fitMask = (
-            partialNTrue(fitData->getMask(False), IPosition(1, _fitAxis))
+            partialNTrue(fitData->getMask(false), IPosition(1, _fitAxis))
             >= (long unsigned int) _minGoodPoints
         );
         IPosition oldShape = fitMask.shape();
         IPosition newShape(fitMask.ndim() + 1);
-        uInt oldIndex = 0;
-        for (uInt i=0; i<newShape.size(); ++i) {
-            if (i == (uInt)_fitAxis) {
+        unsigned int oldIndex = 0;
+        for (unsigned int i=0; i<newShape.size(); ++i) {
+            if (i == (unsigned int)_fitAxis) {
                 newShape[i] = 1;
             }
             else {
@@ -774,35 +774,35 @@ void ImageProfileFitter::_fitProfiles(Bool showProgress) {
 }
 
 void ImageProfileFitter::_loopOverFits(
-    SPCIIF fitData, Bool showProgress,
-    std::shared_ptr<ProgressMeter> progressMeter, Bool checkMinPts,
-    const Array<Bool>& fitMask, ImageFit1D<Float>::AbcissaType abcissaType,
+    SPCIIF fitData, bool showProgress,
+    std::shared_ptr<ProgressMeter> progressMeter, bool checkMinPts,
+    const Array<bool>& fitMask, ImageFit1D<float>::AbcissaType abcissaType,
     const IPosition& fitterShape, const IPosition& sliceShape,
-    const std::set<uInt> goodPlanes
+    const std::set<unsigned int> goodPlanes
 ) {
     *_getLog() << LogOrigin(_class, __func__);
-    Lattice<Bool>* pFitMask = _modelImage && _modelImage->hasPixelMask()
+    Lattice<bool>* pFitMask = _modelImage && _modelImage->hasPixelMask()
         && _modelImage->pixelMask().isWritable()
         ? &(_modelImage->pixelMask())
         : 0;
-    Lattice<Bool>* pResidMask = _residImage && _residImage->hasPixelMask()
+    Lattice<bool>* pResidMask = _residImage && _residImage->hasPixelMask()
         && _residImage->pixelMask().isWritable()
         ? &(_residImage->pixelMask())
         : 0;
     vector<IPosition> goodPos(0);
     SpectralList newEstimates = _nonPolyEstimates;
-    ImageFit1D<Float> fitter = _sigma
-        ? ImageFit1D<Float>(fitData, _sigma, _fitAxis)
-        : ImageFit1D<Float>(fitData, _fitAxis);
-    Bool isSpectral = _fitAxis == _subImage->coordinates().spectralAxisNumber();
+    ImageFit1D<float> fitter = _sigma
+        ? ImageFit1D<float>(fitData, _sigma, _fitAxis)
+        : ImageFit1D<float>(fitData, _fitAxis);
+    bool isSpectral = _fitAxis == _subImage->coordinates().spectralAxisNumber();
 
     // calculate the abscissa values only once if they will not change
     // with position
-    Double *divisorPtr = 0;
-    Vector<Double> abscissaValues(0);
-    Bool fitSuccess = False;
+    double *divisorPtr = 0;
+    Vector<double> abscissaValues(0);
+    bool fitSuccess = false;
     if (isSpectral) {
-        abscissaValues = fitter.makeAbscissa(abcissaType, True, 0);
+        abscissaValues = fitter.makeAbscissa(abcissaType, true, 0);
         if (_isSpectralIndex) {
             _setAbscissaDivisorIfNecessary(abscissaValues);
             if (_abscissaDivisor != 1) {
@@ -816,15 +816,15 @@ void ImageProfileFitter::_loopOverFits(
     }
     std::unique_ptr<const PolynomialSpectralElement> polyEl;
     if (_polyOrder >= 0) {
-        polyEl.reset(new PolynomialSpectralElement(Vector<Double>(_polyOrder + 1, 0)));
+        polyEl.reset(new PolynomialSpectralElement(Vector<double>(_polyOrder + 1, 0)));
         if (newEstimates.nelements() > 0) {
             newEstimates.add(*polyEl);
         }
     }
-    uInt nOrigComps = newEstimates.nelements();
-    Array<Double> (*xfunc)(const Array<Double>&) = 0;
-    Array<Double> (*yfunc)(const Array<Double>&) = 0;
-    Bool abscissaSet = ! abscissaValues.empty();
+    unsigned int nOrigComps = newEstimates.nelements();
+    Array<double> (*xfunc)(const Array<double>&) = 0;
+    Array<double> (*yfunc)(const Array<double>&) = 0;
+    bool abscissaSet = ! abscissaValues.empty();
     if (_nLTPCoeffs > 0) {
         if (! abscissaSet) {
             xfunc = casacore::log;
@@ -837,15 +837,15 @@ void ImageProfileFitter::_loopOverFits(
     }
     IPosition inTileShape = fitData->niceCursorShape();
     TiledLineStepper stepper (fitData->shape(), inTileShape, _fitAxis);
-    RO_MaskedLatticeIterator<Float> inIter(*fitData, stepper);
-    uInt nProfiles = 0;
-    Bool hasXMask = ! goodPlanes.empty();
-    Bool hasNonPolyEstimates = _nonPolyEstimates.nelements() > 0;
-    Bool updateOutput = _modelImage || _residImage;
-    Bool storeGoodPos = hasNonPolyEstimates && ! _fitters.empty();
+    RO_MaskedLatticeIterator<float> inIter(*fitData, stepper);
+    unsigned int nProfiles = 0;
+    bool hasXMask = ! goodPlanes.empty();
+    bool hasNonPolyEstimates = _nonPolyEstimates.nelements() > 0;
+    bool updateOutput = _modelImage || _residImage;
+    bool storeGoodPos = hasNonPolyEstimates && ! _fitters.empty();
     for (inIter.reset(); ! inIter.atEnd(); ++inIter, ++nProfiles) {
         if (showProgress && /*nProfiles % mark == 0 &&*/ nProfiles > 0) {
-            progressMeter->update(Double(nProfiles));
+            progressMeter->update(double(nProfiles));
         }
         const IPosition& curPos = inIter.position();
         if (checkMinPts && ! fitMask(curPos)) {
@@ -858,16 +858,16 @@ void ImageProfileFitter::_loopOverFits(
         }
         else {
             fitter.setData(
-                curPos, abcissaType, True, divisorPtr, xfunc, yfunc
+                curPos, abcissaType, true, divisorPtr, xfunc, yfunc
             );
         }
-        Bool canFit = _setFitterElements(
+        bool canFit = _setFitterElements(
             fitter, newEstimates, polyEl, goodPos,
             fitterShape, curPos, nOrigComps
         );
         if (canFit) {
             if (hasXMask) {
-                fitter.setXMask(goodPlanes, True);
+                fitter.setXMask(goodPlanes, true);
             }
             try {
                 fitSuccess = fitter.fit();
@@ -886,11 +886,11 @@ void ImageProfileFitter::_loopOverFits(
                 }
             }
             catch (const AipsError& x) {
-                fitSuccess = False;
+                fitSuccess = false;
             }
         }
         else {
-            fitSuccess = False;
+            fitSuccess = false;
         }
         if (fitter.succeeded()) {
             ++_nSucceeded;
@@ -908,14 +908,14 @@ void ImageProfileFitter::_loopOverFits(
 }
 
 void ImageProfileFitter::_updateModelAndResidual(
-    Bool fitOK, const ImageFit1D<Float>& fitter,
+    bool fitOK, const ImageFit1D<float>& fitter,
     const IPosition& sliceShape, const IPosition& curPos,
-    Lattice<Bool>* const &pFitMask,
-    Lattice<Bool>* const &pResidMask
+    Lattice<bool>* const &pFitMask,
+    Lattice<bool>* const &pResidMask
 ) const {
-    static const Array<Float> failData(sliceShape, NAN);
-    static const Array<Bool> failMask(sliceShape, False);
-    Array<Bool> resultMask = fitOK
+    static const Array<float> failData(sliceShape, NAN);
+    static const Array<bool> failMask(sliceShape, false);
+    Array<bool> resultMask = fitOK
         ? fitter.getDataMask().reform(sliceShape)
         : failMask;
     if (_modelImage) {
@@ -938,17 +938,17 @@ void ImageProfileFitter::_updateModelAndResidual(
     }
 }
 
-Bool ImageProfileFitter::_setFitterElements(
-    ImageFit1D<Float>& fitter, SpectralList& newEstimates,
+bool ImageProfileFitter::_setFitterElements(
+    ImageFit1D<float>& fitter, SpectralList& newEstimates,
     const std::unique_ptr<const PolynomialSpectralElement>& polyEl,
     const std::vector<IPosition>& goodPos,
     const IPosition& fitterShape, const IPosition& curPos,
-    uInt nOrigComps
+    unsigned int nOrigComps
 ) const {
     if (_nonPolyEstimates.nelements() == 0) {
         if (_nGaussSinglets > 0) {
             fitter.setGaussianElements (_nGaussSinglets);
-            uInt ng = fitter.getList(False).nelements();
+            unsigned int ng = fitter.getList(false).nelements();
             if (ng != _nGaussSinglets && ! _haveWarnedAboutGuessingGaussians) {
                 *this->_getLog() << LogOrigin(getClass(), __func__) << LogIO::WARN;
                 if (ng == 0) {
@@ -967,15 +967,15 @@ Bool ImageProfileFitter::_setFitterElements(
                         "this run will not be logged)";
                 }
                 *this->_getLog() << "."    << LogIO::POST;
-                _haveWarnedAboutGuessingGaussians = True;
+                _haveWarnedAboutGuessingGaussians = true;
             }
         }
         if (polyEl.get()) {
             fitter.addElement(*polyEl);
         }
         else {
-            if (fitter.getList(False).nelements() == 0) {
-                return False;
+            if (fitter.getList(false).nelements() == 0) {
+                return false;
             }
         }
     }
@@ -983,7 +983,7 @@ Bool ImageProfileFitter::_setFitterElements(
         // user supplied initial estimates
         if (goodPos.size() > 0) {
             IPosition nearest;
-            Int minDist2 = 0;
+            int minDist2 = 0;
             for (
                 IPosition::const_iterator iter=fitterShape.begin();
                 iter!=fitterShape.end(); iter++
@@ -995,15 +995,15 @@ Bool ImageProfileFitter::_setFitterElements(
                 iter != goodPos.rend(); iter++
             ) {
                 IPosition diff = curPos - *iter;
-                Int dist2 = 0;
-                Bool larger = False;
+                int dist2 = 0;
+                bool larger = false;
                 for (
                     IPosition::const_iterator ipositer=diff.begin();
                     ipositer!=diff.end(); ipositer++
                 ) {
                     dist2 += *ipositer * *ipositer;
                     if(dist2 >= minDist2) {
-                        larger = True;
+                        larger = true;
                         break;
                     }
                 }
@@ -1023,19 +1023,19 @@ Bool ImageProfileFitter::_setFitterElements(
         }
         fitter.setElements(newEstimates);
     }
-    return True;
+    return true;
 }
 
 void ImageProfileFitter::_setAbscissaDivisorIfNecessary(
-    const Vector<Double>& abscissaValues
+    const Vector<double>& abscissaValues
 ) {
     if (_abscissaDivisor == 0) {
         setAbscissaDivisor(1);
         if (abscissaValues.size() > 0) {
-            Double minAbs = min(abs(abscissaValues));
-            Double maxAbs = max(abs(abscissaValues));
-            Double l = (Int)log10(sqrt(minAbs*maxAbs));
-            Double p = std::pow(10.0, l);
+            double minAbs = min(abs(abscissaValues));
+            double maxAbs = max(abs(abscissaValues));
+            double l = (int)log10(sqrt(minAbs*maxAbs));
+            double p = std::pow(10.0, l);
             setAbscissaDivisor(p);
         }
     }
@@ -1046,12 +1046,12 @@ void ImageProfileFitter::_setAbscissaDivisorIfNecessary(
 }
 
 void ImageProfileFitter::_flagFitterIfNecessary(
-    ImageFit1D<Float>& fitter
+    ImageFit1D<float>& fitter
 ) const {
-    Bool checkComps = _goodAmpRange || _goodCenterRange
+    bool checkComps = _goodAmpRange || _goodCenterRange
         || _goodFWHMRange;
-    SpectralList solutions = fitter.getList(True);
-    for (uInt i=0; i<solutions.nelements(); ++i) {
+    SpectralList solutions = fitter.getList(true);
+    for (unsigned int i=0; i<solutions.nelements(); ++i) {
         if (
             anyTrue(isNaN(solutions[i]->get()))
             || anyTrue(isNaN(solutions[i]->getError()))
@@ -1081,7 +1081,7 @@ void ImageProfileFitter::_flagFitterIfNecessary(
                     const GaussianMultipletSpectralElement*
                 >(solutions[i]);
                 Vector<GaussianSpectralElement> gse(gm->getGaussians());
-                for (uInt j=0; j<gse.size(); j++) {
+                for (unsigned int j=0; j<gse.size(); j++) {
                     if (! _isPCFSolutionOK(&gse[i])) {
                         fitter.invalidate();
                         return;
@@ -1096,39 +1096,39 @@ void ImageProfileFitter::_flagFitterIfNecessary(
     }
 }
 
-Bool ImageProfileFitter::_isPCFSolutionOK(
+bool ImageProfileFitter::_isPCFSolutionOK(
     const PCFSpectralElement *const &pcf
 ) const {
     if (_goodAmpRange) {
-        Double amp = pcf->getAmpl();
+        double amp = pcf->getAmpl();
         if (
             amp < _goodAmpRange->first
             || amp > _goodAmpRange->second
             || fabs(pcf->getAmplErr()/amp) > 100
         ) {
-            return False;
+            return false;
         }
     }
     if (_goodCenterRange) {
-        Double center = pcf->getCenter();
+        double center = pcf->getCenter();
         if (
             center < _goodCenterRange->first
             || center > _goodCenterRange->second
         ) {
-            return False;
+            return false;
         }
     }
     if (_goodFWHMRange) {
-        Double fwhm = pcf->getFWHM();
+        double fwhm = pcf->getFWHM();
         if (
             fwhm < _goodFWHMRange->first
             || fwhm > _goodFWHMRange->second
             || fabs(pcf->getFWHMErr()/fwhm) > 100
         ) {
-            return False;
+            return false;
         }
     }
-    return True;
+    return true;
 }
 
 const Array<std::shared_ptr<ProfileFitResults> >& ImageProfileFitter::getFitters() const{

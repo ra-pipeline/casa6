@@ -185,62 +185,62 @@ public:
   // <group>
   virtual casacore::ImageInterface<casacore::Complex>& apply(const casacore::ImageInterface<casacore::Complex>& in,
 					 casacore::ImageInterface<casacore::Complex>& out,
-					 const VisBuffer& vb, casacore::Int row,
-					 casacore::Bool forward=true) = 0;
+					 const VisBuffer& vb, int row,
+					 bool forward=true) = 0;
 
-  virtual casacore::ImageInterface<casacore::Float>& apply(const casacore::ImageInterface<casacore::Float>& in,
-					 casacore::ImageInterface<casacore::Float>& out,
-					 const VisBuffer& vb, casacore::Int row) = 0;
+  virtual casacore::ImageInterface<float>& apply(const casacore::ImageInterface<float>& in,
+					 casacore::ImageInterface<float>& out,
+					 const VisBuffer& vb, int row) = 0;
 
-  virtual casacore::ImageInterface<casacore::Float>& applySquare(const casacore::ImageInterface<casacore::Float>& in,
-					     casacore::ImageInterface<casacore::Float>& out,
-					     const VisBuffer& vb, casacore::Int row) = 0;
+  virtual casacore::ImageInterface<float>& applySquare(const casacore::ImageInterface<float>& in,
+					     casacore::ImageInterface<float>& out,
+					     const VisBuffer& vb, int row) = 0;
   // </group>
 
   // Apply Jones matrix to a sky component (and adjoint)
   // <group>
   virtual SkyComponent& apply(SkyComponent& in,
 			      SkyComponent& out,
-			      const VisBuffer& vb, casacore::Int row, casacore::Bool forward=true, casacore::Bool fullSpectrum=false) = 0;
+			      const VisBuffer& vb, int row, bool forward=true, bool fullSpectrum=false) = 0;
   virtual SkyComponent& applySquare(SkyComponent& in,
 				    SkyComponent& out,
-				    const VisBuffer& vb, casacore::Int row, casacore::Bool fullspectrum=false) = 0;
+				    const VisBuffer& vb, int row, bool fullspectrum=false) = 0;
   // </group>
 
   // Has this operator changed since the last application?
-  virtual casacore::Bool changed(const VisBuffer& vb, casacore::Int row) = 0;
+  virtual bool changed(const VisBuffer& vb, int row) = 0;
 
   // Does this operator changed in this VisBuffer,
   // starting with row1?
   // If yes, we return in row2, the last row that has the
   // same SkyJones as row1.
-  virtual casacore::Bool changedBuffer(const VisBuffer& vb, casacore::Int row1, casacore::Int& row2) = 0;
+  virtual bool changedBuffer(const VisBuffer& vb, int row1, int& row2) = 0;
 
   // Reset
   virtual void reset() = 0;
 
   // Assure
-  virtual void assure(const VisBuffer& vb, casacore::Int row) = 0;
+  virtual void assure(const VisBuffer& vb, int row) = 0;
 
   // Does the operator change in this visbuffer or since the last
   // call?       
   // I'm not sure this is useful -- come back to it
   // m.a.h.  Dec 30 1999
-  virtual casacore::Bool change(const VisBuffer& vb) = 0;
+  virtual bool change(const VisBuffer& vb) = 0;
 
   // Return the type of this Jones matrix (actual type of derived class).
   virtual Type type() = 0;
 
   // Apply gradient
   virtual casacore::ImageInterface<casacore::Complex>& 
-  applyGradient(casacore::ImageInterface<casacore::Complex>& result, const VisBuffer& vb, casacore::Int row)
+  applyGradient(casacore::ImageInterface<casacore::Complex>& result, const VisBuffer& vb, int row)
   = 0;
   virtual SkyComponent&
-  applyGradient(SkyComponent& result, const VisBuffer& vb, casacore::Int row)
+  applyGradient(SkyComponent& result, const VisBuffer& vb, int row)
   = 0;
 
   // Is this solveable?
-  virtual casacore::Bool isSolveable()=0;
+  virtual bool isSolveable()=0;
 
   // Initialize for gradient search
   virtual void initializeGradients()=0;
@@ -249,12 +249,12 @@ public:
   virtual void finalizeGradients()=0;
  
   // Add to Gradient Chisq
-  virtual void addGradients(const VisBuffer& vb, casacore::Int row, const casacore::Float sumwt, 
-			    const casacore::Float chisq, const casacore::Matrix<casacore::Complex>& c, 
-			    const casacore::Matrix<casacore::Float>& f)=0;
+  virtual void addGradients(const VisBuffer& vb, int row, const float sumwt, 
+			    const float chisq, const casacore::Matrix<casacore::Complex>& c, 
+			    const casacore::Matrix<float>& f)=0;
  
   // Solve
-  virtual casacore::Bool solve (SkyEquation& se) = 0;
+  virtual bool solve (SkyEquation& se) = 0;
 
   // Get the casacore::ImageRegion of the primary beam on an Image for a given pointing
   // Note: casacore::ImageRegion is not necesarily constrained to lie within the
@@ -271,23 +271,23 @@ public:
 
   virtual casacore::ImageRegion*  extent (const casacore::ImageInterface<casacore::Complex>& im, 
 				const VisBuffer& vb, 
-				const casacore::Int irow=-1,                        
-				const casacore::Float fPad=1.2,  
-				const casacore::Int iChan=0, 
+				const int irow=-1,                        
+				const float fPad=1.2,  
+				const int iChan=0, 
 				const SkyJones::SizeType sizeType=COMPOSITE)=0;
-  virtual casacore::ImageRegion*  extent (const casacore::ImageInterface<casacore::Float>& im, 
+  virtual casacore::ImageRegion*  extent (const casacore::ImageInterface<float>& im, 
 				const VisBuffer& vb,  
-				const casacore::Int irow=-1,
-				const casacore::Float fPad=1.2,  
-				const casacore::Int iChan=0, 
+				const int irow=-1,
+				const float fPad=1.2,  
+				const int iChan=0, 
 				const SkyJones::SizeType sizeType=COMPOSITE)=0;
 
   virtual casacore::String telescope()=0;
   
-  virtual casacore::Int support(const VisBuffer& vb, const casacore::CoordinateSystem& cs)=0;
+  virtual int support(const VisBuffer& vb, const casacore::CoordinateSystem& cs)=0;
 
-  virtual void setThreshold(const casacore::Float t){threshold_p=t;};
-  virtual casacore::Float threshold(){return  threshold_p;};
+  virtual void setThreshold(const float t){threshold_p=t;};
+  virtual float threshold(){return  threshold_p;};
 
 
 protected:
@@ -307,7 +307,7 @@ protected:
     return "Not known";
   };
 
-  casacore::Float threshold_p;
+  float threshold_p;
  
 
 private:    

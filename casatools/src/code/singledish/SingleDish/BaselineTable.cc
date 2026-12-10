@@ -56,12 +56,12 @@ const String BaselineTable::name_ = "APPLY_BASELINE";
 BaselineTable::BaselineTable(const MeasurementSet& parent)
 {
   TableDesc td("", "1", TableDesc::Scratch);
-  td.addColumn(ScalarColumnDesc<uInt>("SCANNO"));
-  td.addColumn(ScalarColumnDesc<uInt>("BEAMNO"));
-  td.addColumn(ScalarColumnDesc<uInt>("ANTNO"));
-  td.addColumn(ScalarColumnDesc<uInt>("IFNO"));
-  td.addColumn(ScalarColumnDesc<uInt>("FREQ_ID"));
-  td.addColumn(ScalarColumnDesc<Double>("TIME"));
+  td.addColumn(ScalarColumnDesc<unsigned int>("SCANNO"));
+  td.addColumn(ScalarColumnDesc<unsigned int>("BEAMNO"));
+  td.addColumn(ScalarColumnDesc<unsigned int>("ANTNO"));
+  td.addColumn(ScalarColumnDesc<unsigned int>("IFNO"));
+  td.addColumn(ScalarColumnDesc<unsigned int>("FREQ_ID"));
+  td.addColumn(ScalarColumnDesc<double>("TIME"));
   TableMeasRefDesc measRef(MEpoch::UTC); // UTC as default
   TableMeasValueDesc measVal(td, "TIME");
   TableMeasDesc<MEpoch> mepochCol(measVal, measRef);
@@ -111,20 +111,20 @@ void BaselineTable::attachBaseColumns()
 }
 void BaselineTable::setup()
 {
-  table_.addColumn(ArrayColumnDesc<Bool>("APPLY"));
-  table_.addColumn(ArrayColumnDesc<uInt>("FUNC_TYPE"));
-  table_.addColumn(ArrayColumnDesc<Int>("FUNC_PARAM"));
-  table_.addColumn(ArrayColumnDesc<Float>("FUNC_FPARAM"));
-  table_.addColumn(ArrayColumnDesc<uInt>("MASKLIST"));
-  table_.addColumn(ArrayColumnDesc<Float>("RESULT"));
-  table_.addColumn(ArrayColumnDesc<Float>("RMS"));
-  table_.addColumn(ScalarColumnDesc<uInt>("NCHAN"));
-  table_.addColumn(ArrayColumnDesc<Float>("CLIP_THRESHOLD"));
-  table_.addColumn(ArrayColumnDesc<uInt>("CLIP_ITERATION"));
-  table_.addColumn(ArrayColumnDesc<Bool>("USE_LF"));
-  table_.addColumn(ArrayColumnDesc<Float>("LF_THRESHOLD"));
-  table_.addColumn(ArrayColumnDesc<uInt>("LF_AVERAGE"));
-  table_.addColumn(ArrayColumnDesc<uInt>("LF_EDGE"));
+  table_.addColumn(ArrayColumnDesc<bool>("APPLY"));
+  table_.addColumn(ArrayColumnDesc<unsigned int>("FUNC_TYPE"));
+  table_.addColumn(ArrayColumnDesc<int>("FUNC_PARAM"));
+  table_.addColumn(ArrayColumnDesc<float>("FUNC_FPARAM"));
+  table_.addColumn(ArrayColumnDesc<unsigned int>("MASKLIST"));
+  table_.addColumn(ArrayColumnDesc<float>("RESULT"));
+  table_.addColumn(ArrayColumnDesc<float>("RMS"));
+  table_.addColumn(ScalarColumnDesc<unsigned int>("NCHAN"));
+  table_.addColumn(ArrayColumnDesc<float>("CLIP_THRESHOLD"));
+  table_.addColumn(ArrayColumnDesc<unsigned int>("CLIP_ITERATION"));
+  table_.addColumn(ArrayColumnDesc<bool>("USE_LF"));
+  table_.addColumn(ArrayColumnDesc<float>("LF_THRESHOLD"));
+  table_.addColumn(ArrayColumnDesc<unsigned int>("LF_AVERAGE"));
+  table_.addColumn(ArrayColumnDesc<unsigned int>("LF_EDGE"));
 
   table_.rwKeywordSet().define("ApplyType", "BASELINE");
 
@@ -162,32 +162,32 @@ void BaselineTable::save(const std::string &filename)
   table_.deepCopy(inname, Table::New);
 }
 
-bool BaselineTable::getApply(uInt irow, uInt ipol) const
+bool BaselineTable::getApply(unsigned int irow, unsigned int ipol) const
 {
-  Vector<Bool> apply = applyCol_.get(irow);
+  Vector<bool> apply = applyCol_.get(irow);
   return static_cast<bool>(apply[ipol]);
 }
 
-std::vector<bool> BaselineTable::getMask(uInt irow, uInt ipol)
+std::vector<bool> BaselineTable::getMask(unsigned int irow, unsigned int ipol)
 {
-  uInt nchan = nchanCol_.get(irow);
-  Matrix<uInt> masklist = maskCol_.get(irow);
+  unsigned int nchan = nchanCol_.get(irow);
+  Matrix<unsigned int> masklist = maskCol_.get(irow);
   return getMaskFromMaskList(nchan, masklist.row(ipol));
 }
 
-uint BaselineTable::getBaselineType(uInt irow, uInt ipol) const
+uint BaselineTable::getBaselineType(unsigned int irow, unsigned int ipol) const
 {
-  Vector<uInt> ftype = ftypeCol_.get(irow);
+  Vector<unsigned int> ftype = ftypeCol_.get(irow);
   return static_cast<uint>(ftype[ipol]);
 }
 
-int BaselineTable::getFPar(uInt irow, uInt ipol, uInt bltype) const
+int BaselineTable::getFPar(unsigned int irow, unsigned int ipol, unsigned int bltype) const
 {
   auto fpar = fparCol_.get(irow);  // Get the stored data
 
   assert(fpar.ndim() == 1 || fpar.ndim() == 2);
   if (fpar.ndim() == 2) {  // If it is a matrix
-    Matrix<Int> fpar_data = fpar;
+    Matrix<int> fpar_data = fpar;
 
     if (bltype == BaselineType_kSinusoid)
       return static_cast<int>(max(fpar_data.row(ipol)));
@@ -196,16 +196,16 @@ int BaselineTable::getFPar(uInt irow, uInt ipol, uInt bltype) const
     return res;
   } 
   else {  // If it is a vector
-    Vector<Int> fpar_data = fpar;
+    Vector<int> fpar_data = fpar;
     return static_cast<int>(fpar_data[ipol]);
   }
 }
 
-std::vector<size_t> BaselineTable::getFParSinusoid(uInt irow, uInt ipol) const
+std::vector<size_t> BaselineTable::getFParSinusoid(unsigned int irow, unsigned int ipol) const
 {
   // To retrieve number of waves array
-  Matrix<Int> fparsin = fparCol_.get(irow);
-  Vector<Int> vector_nwave = fparsin.row(ipol);
+  Matrix<int> fparsin = fparCol_.get(irow);
+  Vector<int> vector_nwave = fparsin.row(ipol);
   std::vector<size_t>preprocess(vector_nwave.begin(), vector_nwave.end());
   // Due to the use of Matrix in bltable creation, the shape must be rectangular
   // By the default initialized by 0s, therefore the following situation can occur
@@ -220,8 +220,8 @@ std::vector<size_t> BaselineTable::getFParSinusoid(uInt irow, uInt ipol) const
   return std::vector<size_t>(preprocess.begin(), it);
 }
 
-void BaselineTable::setbasedata(uInt irow, uInt scanno, uInt beamno, uInt antno, 
-				uInt ifno, uInt freqid, Double time)
+void BaselineTable::setbasedata(unsigned int irow, unsigned int scanno, unsigned int beamno, unsigned int antno, 
+				unsigned int ifno, unsigned int freqid, double time)
 {
   scanCol_.put(irow, scanno);
   beamCol_.put(irow, beamno);
@@ -231,25 +231,25 @@ void BaselineTable::setbasedata(uInt irow, uInt scanno, uInt beamno, uInt antno,
   freqidCol_.put(irow, freqid);
 }
 
-void BaselineTable::setdata(uInt irow, uInt scanno, 
-			    uInt beamno, uInt antno, uInt ifno, 
-			    uInt freqid, Double time, 
-			    Array<Bool> apply, 
-		            Array<uInt> ftype,
-		            Array<Int> fpar, 
-		            Array<Float> ffpar, 
-		            Array<uInt> mask,
-			    Array<Float> res,
-		            Array<Float> rms, 
-		            uInt nchan, 
-		            Array<Float> cthres,
-		            Array<uInt> citer, 
-			    Array<Bool> uself, 
-		            Array<Float> lfthres, 
-		            Array<uInt> lfavg, 
-		            Array<uInt> lfedge)
+void BaselineTable::setdata(unsigned int irow, unsigned int scanno, 
+			    unsigned int beamno, unsigned int antno, unsigned int ifno, 
+			    unsigned int freqid, double time, 
+			    Array<bool> apply, 
+		            Array<unsigned int> ftype,
+		            Array<int> fpar, 
+		            Array<float> ffpar, 
+		            Array<unsigned int> mask,
+			    Array<float> res,
+		            Array<float> rms, 
+		            unsigned int nchan, 
+		            Array<float> cthres,
+		            Array<unsigned int> citer, 
+			    Array<bool> uself, 
+		            Array<float> lfthres, 
+		            Array<unsigned int> lfavg, 
+		            Array<unsigned int> lfedge)
 {
-  if (irow >= (uInt)nrow()) {
+  if (irow >= (unsigned int)nrow()) {
     std::stringstream ss;
     ss << "row index out of range[irow=" << irow << "][nrow=" << nrow() << "]";
     throw AipsError(ss.str());
@@ -272,25 +272,25 @@ void BaselineTable::setdata(uInt irow, uInt scanno,
   lfedgeCol_.put(irow, lfedge);
 }
 
-void BaselineTable::appenddata(uInt scanno, uInt beamno, 
-			       uInt antno, uInt ifno, 
-			       uInt freqid, Double time, 
-			       Array<Bool> apply, 
-			       Array<uInt> ftype, 
-			       Array<Int> fpar, 
-			       Array<Float> ffpar, 
-			       Array<uInt> mask,
-			       Array<Float> res,
-			       Array<Float> rms,
-			       uInt nchan, 
-			       Array<Float> cthres,
-			       Array<uInt> citer, 
-			       Array<Bool> uself, 
-			       Array<Float> lfthres, 
-			       Array<uInt> lfavg, 
-			       Array<uInt> lfedge)
+void BaselineTable::appenddata(unsigned int scanno, unsigned int beamno, 
+			       unsigned int antno, unsigned int ifno, 
+			       unsigned int freqid, double time, 
+			       Array<bool> apply, 
+			       Array<unsigned int> ftype, 
+			       Array<int> fpar, 
+			       Array<float> ffpar, 
+			       Array<unsigned int> mask,
+			       Array<float> res,
+			       Array<float> rms,
+			       unsigned int nchan, 
+			       Array<float> cthres,
+			       Array<unsigned int> citer, 
+			       Array<bool> uself, 
+			       Array<float> lfthres, 
+			       Array<unsigned int> lfavg, 
+			       Array<unsigned int> lfedge)
 {
-  uInt irow = nrow();
+  unsigned int irow = nrow();
   table_.addRow(1, true);
   setdata(irow, scanno, beamno, antno, ifno, freqid, time, 
 	  apply, ftype, fpar, ffpar, mask, res, rms, 
@@ -299,34 +299,34 @@ void BaselineTable::appenddata(uInt scanno, uInt beamno,
 
 void BaselineTable::appendbasedata(int scanno, int beamno, 
 				   int antno, int ifno, 
-				   int freqid, Double time)
+				   int freqid, double time)
 {
-  uInt irow = nrow();
+  unsigned int irow = nrow();
   table_.addRow(1, true);
-  setbasedata(irow, uInt(scanno), uInt(beamno), uInt(antno), 
-	      uInt(ifno), uInt(freqid), time);
+  setbasedata(irow, static_cast<unsigned int>(scanno), static_cast<unsigned int>(beamno), static_cast<unsigned int>(antno), 
+	      static_cast<unsigned int>(ifno), static_cast<unsigned int>(freqid), time);
 }
 
-void BaselineTable::setresult(uInt irow, 
-			      Vector<Float> res, 
-			      Array<Float> rms)
+void BaselineTable::setresult(unsigned int irow, 
+			      Vector<float> res, 
+			      Array<float> rms)
 {
   resCol_.put(irow, res);
   rmsCol_.put(irow, rms);
 }
 
-uInt BaselineTable::getNChan(int irow)
+unsigned int BaselineTable::getNChan(int irow)
 {
   return nchanCol_.get(irow);
 }
 
-uInt BaselineTable::nchan(uInt ifno)
+unsigned int BaselineTable::nchan(unsigned int ifno)
 {
-  uInt tmp = ifno;
+  unsigned int tmp = ifno;
   return tmp;
 }
 
-std::vector<bool> BaselineTable::getMaskFromMaskList(uInt const nchan, Vector<uInt> const& masklist)
+std::vector<bool> BaselineTable::getMaskFromMaskList(unsigned int const nchan, Vector<unsigned int> const& masklist)
 {
   if (masklist.size() % 2 != 0) {
     throw(AipsError("masklist must have even number of elements."));
@@ -334,8 +334,8 @@ std::vector<bool> BaselineTable::getMaskFromMaskList(uInt const nchan, Vector<uI
 
   std::vector<bool> res((int)nchan, false);
 
-  for (uInt j = 0; j < masklist.size(); j += 2) {
-    for (int i = masklist[j]; i <= min((Int)nchan-1, (Int)masklist[j+1]); ++i) {
+  for (unsigned int j = 0; j < masklist.size(); j += 2) {
+    for (int i = masklist[j]; i <= min((int)nchan-1, (int)masklist[j+1]); ++i) {
       res[i] = true;
     }
     if (masklist[j+1] == nchan-1) {

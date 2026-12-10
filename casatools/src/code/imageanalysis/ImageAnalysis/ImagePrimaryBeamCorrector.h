@@ -35,7 +35,7 @@
 
 namespace casa {
 
-class ImagePrimaryBeamCorrector : public ImageTask<casacore::Float> {
+class ImagePrimaryBeamCorrector : public ImageTask<float> {
 	// <summary>
 	// Top level interface for primary beam correction.
 	// </summary>
@@ -83,19 +83,19 @@ public:
 		const casacore::String& region, const casacore::String& box,
 		const casacore::String& chanInp, const casacore::String& stokes,
 		const casacore::String& maskInp,
-		const casacore::String& outname, const casacore::Bool overwrite,
-		const casacore::Float cutoff, const casacore::Bool useCutoff, const Mode mode
+		const casacore::String& outname, const bool overwrite,
+		const float cutoff, const bool useCutoff, const Mode mode
 	);
 
 	ImagePrimaryBeamCorrector(
 		const SPCIIF image,
-		const casacore::Array<casacore::Float>& pbArray,
+		const casacore::Array<float>& pbArray,
 		const casacore::Record * const &regionPtr,
 		const casacore::String& region, const casacore::String& box,
 		const casacore::String& chanInp, const casacore::String& stokes,
 		const casacore::String& maskInp,
-		const casacore::String& outname, const casacore::Bool overwrite,
-		const casacore::Float cutoff, const casacore::Bool useCutoff, const Mode mode
+		const casacore::String& outname, const bool overwrite,
+		const float cutoff, const bool useCutoff, const Mode mode
 	);
 
 	// </group>
@@ -105,7 +105,7 @@ public:
 
 	// perform the correction. If <src>wantReturn</src> is true, return a pointer to the
 	// collapsed image.
-	SPIIF correct(casacore::Bool wantReturn);
+	SPIIF correct(bool wantReturn);
 
 	casacore::String getClass() const;
 
@@ -118,9 +118,9 @@ protected:
 private:
 	SPIIF _pbImage{};
 
-	casacore::Float _cutoff{0};
+	float _cutoff{0};
 	Mode _mode{DIVIDE};
-	casacore::Bool _useCutoff{casacore::True}, _concatHistories{casacore::True};
+	bool _useCutoff{true}, _concatHistories{true};
 	const static casacore::String _class;
 
 	void _checkPBSanity();

@@ -134,8 +134,8 @@ public:
   // coefficients.
   PowerLogPoly(
     const casacore::MFrequency& refFreq,
-    casacore::Vector<casacore::Double> coeffs
-      = casacore::Vector<casacore::Double>(0)
+    casacore::Vector<double> coeffs
+      = casacore::Vector<double>(0)
   );
 
   // The copy constructor uses copy semantics
@@ -154,21 +154,21 @@ public:
   // the specified frequency. ie. if the centerFrequency argument is the
   // reference frequency then this function will always return one. At other
   // frequencies it will return a non-negative number.
-  virtual casacore::Double sample(const casacore::MFrequency& centerFrequency) const;
+  virtual double sample(const casacore::MFrequency& centerFrequency) const;
 
   // The returned vector contains four elements, one each for I, Q, U, V.
   // The I value is computed by calling sample(). The Q, U, and V values
   // are identical to the input values of the Vector.
   virtual void sampleStokes(
     const casacore::MFrequency& centerFrequency,
-    casacore::Vector<casacore::Double>& iquv
+    casacore::Vector<double>& iquv
   ) const;
 
     // Same as the previous function except that many frequencies can be sampled
     // at once. The reference frame must be the same for all the specified
     // frequencies. The scale Vector must be of length frequencies.size()
     virtual void sample(
-        casacore::Vector<casacore::Double>& scale, 
+        casacore::Vector<double>& scale, 
         const casacore::Vector<casacore::MFrequency::MVType>& frequencies, 
         const casacore::MFrequency::Ref& refFrame
     ) const;
@@ -176,7 +176,7 @@ public:
     // The scale Matrix must be of shape (frequencies.size(), 4), and all the
     // Only the zeroth elements of the rows will be modified.
     virtual void sampleStokes(
-        casacore::Matrix<casacore::Double>& scale,
+        casacore::Matrix<double>& scale,
 		const casacore::Vector<casacore::MFrequency::MVType>& frequencies, 
 		const casacore::MFrequency::Ref& refFrame
     ) const;
@@ -188,15 +188,15 @@ public:
 
   // return the number of parameters. 
   // <group>
-  virtual casacore::uInt nParameters() const;
+  virtual unsigned int nParameters() const;
   // note that setParameters will adjust the size of _errors Vector for consistency
   // if necessary and will use copyValues=True
-  virtual void setParameters(const casacore::Vector<casacore::Double>& newSpectralParms);
-  virtual casacore::Vector<casacore::Double> parameters() const;
+  virtual void setParameters(const casacore::Vector<double>& newSpectralParms);
+  virtual casacore::Vector<double> parameters() const;
   // note that setErros will adjust the size of _coeffs Vector for consistency 
   // if necessary and will use copyValues=True
-  virtual void setErrors(const casacore::Vector<casacore::Double>& newSpectralErrs);
-  virtual casacore::Vector<casacore::Double> errors() const;
+  virtual void setErrors(const casacore::Vector<double>& newSpectralErrs);
+  virtual casacore::Vector<double> errors() const;
   // </group>
 
   // These functions convert between a casacore::Record and a PowerLogPoly. These
@@ -205,29 +205,29 @@ public:
   // the record is malformed and append an error message to the supplied string
   // giving the reason.
   // <group>
-  virtual casacore::Bool fromRecord(
+  virtual bool fromRecord(
     casacore::String& errorMessage, const casacore::RecordInterface& record
   );
-  virtual casacore::Bool toRecord(
+  virtual bool toRecord(
     casacore::String& errorMessage, casacore::RecordInterface& record
   ) const;
   // </group>
 
-  virtual casacore::Bool convertUnit(
+  virtual bool convertUnit(
     casacore::String& errorMessage, const casacore::RecordInterface& record
   );
 
   // casacore::Function which checks the internal data of this class for consistant
   // values. Returns true if everything is fine otherwise returns false.
-  virtual casacore::Bool ok() const;
+  virtual bool ok() const;
 
 private:
-  casacore::Vector<casacore::Double> _coeffs = {0};
-  casacore::Vector<casacore::Double> _errors = {0};
+  casacore::Vector<double> _coeffs = {0};
+  casacore::Vector<double> _errors = {0};
 
-  casacore::Double _getNu0(const casacore::MFrequency::Ref& refFrame) const;
+  double _getNu0(const casacore::MFrequency::Ref& refFrame) const;
 
-  casacore::Double _getIntensityRatio(casacore::Double x) const;
+  double _getIntensityRatio(double x) const;
 };
 
 } //# NAMESPACE CASA - END

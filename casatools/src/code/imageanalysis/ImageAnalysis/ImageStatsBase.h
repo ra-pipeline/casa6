@@ -71,10 +71,10 @@ public:
 
     ~ImageStatsBase();
 
-    void configureBiweight(casacore::Int maxIter);
+    void configureBiweight(int maxIter);
 
     void configureChauvenet(
-        casacore::Double zscore, casacore::Int maxIterations
+        double zscore, int maxIterations
     );
 
     void configureClassical(ImageStatsData::PreferredClassicalAlgorithm p);
@@ -83,18 +83,18 @@ public:
     void configureFitToHalf(
         casacore::FitToHalfStatisticsData::CENTER centerType,
         casacore::FitToHalfStatisticsData::USE_DATA useData,
-        casacore::Double centerValue
+        double centerValue
     );
 
     // configure hinges-fences algorithm
-    void configureHingesFences(casacore::Double f);
+    void configureHingesFences(double f);
 
 protected:
 
     struct AlgConf {
         casacore::StatisticsData::ALGORITHM algorithm;
         // hinges-fences f factor
-        casacore::Double hf;
+        double hf;
         // fit to have center type
         casacore::FitToHalfStatisticsData::CENTER ct;
         // fit to half data portion to use
@@ -102,9 +102,9 @@ protected:
         // fit to half center value
         T cv;
         // Chauvenet zscore
-        casacore::Double zs;
+        double zs;
         // Chauvenet/Biweight max iterations
-        casacore::Int mi;
+        int mi;
     };
 
     ImageStatsBase(
@@ -112,7 +112,7 @@ protected:
         const casacore::Record *const &regionPtr,
         const casacore::String& maskInp,
         const casacore::String& outname="",
-        casacore::Bool overwrite=false
+        bool overwrite=false
     );
 
     casacore::String _configureAlgorithm();

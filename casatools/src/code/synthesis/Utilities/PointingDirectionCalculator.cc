@@ -96,12 +96,12 @@ NullLogger nulllogger;
 
 namespace {
 #define ARRAY_DIRECTION(ColumnName) \
-inline MDirection ColumnName ## Accessor(MSPointingColumns &pointingColumns, uInt rownr) { \
+inline MDirection ColumnName ## Accessor(MSPointingColumns &pointingColumns, unsigned int rownr) { \
     return pointingColumns.ColumnName ## Meas(rownr); \
 }
 
 #define SCALAR_DIRECTION(ColumnName) \
-inline MDirection ColumnName ## Accessor(MSPointingColumns &pointingColumns, uInt rownr) { \
+inline MDirection ColumnName ## Accessor(MSPointingColumns &pointingColumns, unsigned int rownr) { \
     return pointingColumns.ColumnName ## Meas()(rownr); \
 }
 
@@ -118,7 +118,7 @@ SCALAR_DIRECTION(encoder)
 inline void performMovingSourceCorrection(
         std::shared_ptr<MDirection::Convert> &convertToAzel,
         std::shared_ptr<MDirection::Convert> &convertToCelestial,
-        Vector<Double> &direction) {
+        Vector<double> &direction) {
     // moving source handling
     // If moving source is specified, output direction list is always
     // offset from reference position of moving source
@@ -131,14 +131,14 @@ inline void performMovingSourceCorrection(
 
     MDirection srcAzel = (*convertToAzel)();
     MDirection srcDirection = (*convertToCelestial)(srcAzel);
-    Vector<Double> srcDirectionVal = srcDirection.getAngle("rad").getValue();
+    Vector<double> srcDirectionVal = srcDirection.getAngle("rad").getValue();
     direction -= srcDirectionVal;
 }
 
 inline void skipMovingSourceCorrection(
         std::shared_ptr<MDirection::Convert> &/*convertToAzel*/,
         std::shared_ptr<MDirection::Convert> &/*convertToCelestial*/,
-        Vector<Double> &/*direction*/) {
+        Vector<double> &/*direction*/) {
 
         debuglog << "MovingSourceCorrection <NO ACTION>" << debugpost;
 
@@ -370,7 +370,7 @@ void PointingDirectionCalculator::setDirectionColumn(String const &columnName) {
 }
 
 void PointingDirectionCalculator::setFrame(String const frameType) {
-    Bool status = MDirection::getType(directionType_, frameType);
+    bool status = MDirection::getType(directionType_, frameType);
     if (!status) {
         LogIO os(LogOrigin("PointingDirectionCalculator", "setFrame", WHERE));
         os << LogIO::WARN << "Conversion of frame string \"" << frameType
@@ -429,15 +429,15 @@ void PointingDirectionCalculator::unsetMovingSource() {
 }
 
 
-Matrix<Double> PointingDirectionCalculator::getDirection() {
+Matrix<double> PointingDirectionCalculator::getDirection() {
     assert(selectedMS_ != nullptr);
-    uInt const nrow = selectedMS_->nrow();
+    unsigned int const nrow = selectedMS_->nrow();
     debuglog << "selectedMS_->nrow() = " << nrow << debugpost;
-    Vector<Double> outDirectionFlattened(2 * nrow);
+    Vector<double> outDirectionFlattened(2 * nrow);
     // column major data offset and increment for outDirectionFlattened,
     // and output matrix shape
-    uInt offset = nrow;
-    uInt increment = 1;
+    unsigned int offset = nrow;
+    unsigned int increment = 1;
     // matrix shape: number of rows is nrow and number of columns is 2
     IPosition outShape(2, nrow, 2);
     if (shape_ == PointingDirectionCalculator::ROW_MAJOR) {
@@ -448,26 +448,26 @@ Matrix<Double> PointingDirectionCalculator::getDirection() {
         outShape = IPosition(2, 2, nrow);
     }
 
-    for (uInt i = 0; i < numAntennaBoundary_ - 1; ++i) {
-        uInt start = antennaBoundary_[i];
-        uInt end = antennaBoundary_[i + 1];
-        uInt currentAntenna = antennaColumn_(start);
+    for (unsigned int i = 0; i < numAntennaBoundary_ - 1; ++i) {
+        unsigned int start = antennaBoundary_[i];
+        unsigned int end = antennaBoundary_[i + 1];
+        unsigned int currentAntenna = antennaColumn_(start);
 
         resetAntennaPosition(currentAntenna);
 
         debuglog << "antenna " << currentAntenna << " start " << start
                 << " end " << end << debugpost;
-        uInt const nrowPointing = pointingTimeUTC_.nelements();
+        unsigned int const nrowPointing = pointingTimeUTC_.nelements();
         debuglog << "nrowPointing = " << nrowPointing << debugpost;
         debuglog << "pointingTimeUTC = " << min(pointingTimeUTC_) << "~"
         << max(pointingTimeUTC_) << debugpost;
 
-        for (uInt j = start; j < end; ++j) {
+        for (unsigned int j = start; j < end; ++j) {
             debuglog << "start index " << j << debugpost;
 
             // doGetDirection call //
 
-            Vector<Double> direction = doGetDirection(j,currentAntenna); // CAS-8418 args werre changed.
+            Vector<double> direction = doGetDirection(j,currentAntenna); // CAS-8418 args werre changed.
 
             debuglog << "index for lat: " << (j * increment)
                     << " (cf. outDirectionFlattened.nelements()="
@@ -480,7 +480,7 @@ Matrix<Double> PointingDirectionCalculator::getDirection() {
         debuglog << "done antenna " << currentAntenna << debugpost;
     }
     debuglog << "done getDirection" << debugpost;
-    return Matrix < Double > (outShape, outDirectionFlattened.data());
+    return Matrix < double > (outShape, outDirectionFlattened.data());
 }
 
 //**************************************************
@@ -490,19 +490,19 @@ Matrix<Double> PointingDirectionCalculator::getDirection() {
 //   number of data is insufficient
 // - Interpolation path in the module was separated.
 //***************************************************
-Vector<Double> PointingDirectionCalculator::doGetDirection(uInt irow, uInt antID) {
+Vector<double> PointingDirectionCalculator::doGetDirection(unsigned int irow, unsigned int antID) {
      debuglog << "doGetDirection(" << irow << "," << antID << ")" << debugpost;
 
 // sec:1 Linear , Spline common//
-    Double currentTime =  timeColumn_.convert(irow, MEpoch::UTC).get("s").getValue();
+    double currentTime =  timeColumn_.convert(irow, MEpoch::UTC).get("s").getValue();
     resetTime(currentTime);
 
     // search and interpolate if necessary
-    Bool exactMatch;
-    uInt const nrowPointing = pointingTimeUTC_.nelements();
+    bool exactMatch;
+    unsigned int const nrowPointing = pointingTimeUTC_.nelements();
     // pointingTableIndexCache_ is not so effective in terms of performance
     // simple binary search may be enough,
-    Int index = binarySearch(exactMatch, pointingTimeUTC_, currentTime,
+    int index = binarySearch(exactMatch, pointingTimeUTC_, currentTime,
             nrowPointing, 0);
     debuglog << "binarySearch result " << index << debugpost;
     debuglog << "Time " << setprecision(16) << currentTime << " idx=" << index
@@ -519,14 +519,14 @@ Vector<Double> PointingDirectionCalculator::doGetDirection(uInt irow, uInt antID
     } else if (index <= 0) {
         debuglog << "take 0th row" << debugpost;
         direction = accessor_(*pointingColumns_, 0);
-    } else if (index > (Int) (nrowPointing - 1)) {
+    } else if (index > (int) (nrowPointing - 1)) {
         debuglog << "take final row" << debugpost;
         direction = accessor_(*pointingColumns_, nrowPointing - 1);
     } else {
         debuglog << "linear interpolation " << debugpost;
 
         // commonly used result buffer .. //
-        Vector<Double> interpolated(2);
+        Vector<double> interpolated(2);
 
         //*
         // CAS-8418 Time Gap
@@ -539,14 +539,14 @@ Vector<Double> PointingDirectionCalculator::doGetDirection(uInt irow, uInt antID
             // CAS-8418::  Spline Interpolation section.
             //-
 
-            Double t0 = pointingTimeUTC_[index - 1];
-            Double dtime =  (currentTime - t0) ;
+            double t0 = pointingTimeUTC_[index - 1];
+            double dtime =  (currentTime - t0) ;
 
             // determin section on 'uIndex'
-            uInt uIndex;
+            unsigned int uIndex;
             if( index >=1 ){
                 uIndex = index-1;
-            } else if (index > (Int)(nrowPointing-1) ) {
+            } else if (index > (int)(nrowPointing-1) ) {
                  uIndex = nrowPointing-1;
             } else  {
                  std::stringstream ss; ss  << "BUGCHECK, never come here. "  << endl;
@@ -572,13 +572,13 @@ Vector<Double> PointingDirectionCalculator::doGetDirection(uInt irow, uInt antID
 
             // LINEAR/SPLINE common
             // Convert the interpolated diretion from MDirection to Vector //
-              direction = MDirection(Quantum<Vector<Double> >(interpolated, "rad"),refType1);
+              direction = MDirection(Quantum<Vector<double> >(interpolated, "rad"),refType1);
         }
         else // LINEAR (basically same as original code)//
         {
-            Double t0 = pointingTimeUTC_[index - 1];
-            Double t1 = pointingTimeUTC_[index];
-            Double dt = t1 - t0;
+            double t0 = pointingTimeUTC_[index - 1];
+            double t1 = pointingTimeUTC_[index];
+            double dt = t1 - t0;
 
             debuglog << "Interpolate between " << setprecision(16) << index - 1
                   << " (" << t0 << ") and " << index << " (" << t1 << ")"
@@ -605,15 +605,15 @@ Vector<Double> PointingDirectionCalculator::doGetDirection(uInt irow, uInt antID
                          MDirection::Ref(refType1, referenceFrameLocal))();
             }
 
-            Vector<Double> dirVal1 = dir1.getAngle("rad").getValue();
-            Vector<Double> dirVal2 = dir2.getAngle("rad").getValue();
-            Vector<Double> scanRate = dirVal2 - dirVal1;
+            Vector<double> dirVal1 = dir1.getAngle("rad").getValue();
+            Vector<double> dirVal2 = dir2.getAngle("rad").getValue();
+            Vector<double> scanRate = dirVal2 - dirVal1;
 
             interpolated = dirVal1 + scanRate * (currentTime - t0) / dt;
 
             // LINEAR/SPLINE common
             // Convert the interpolated diretion from MDirection to Vector //
-              direction = MDirection(Quantum<Vector<Double> >(interpolated, "rad"),refType1);
+              direction = MDirection(Quantum<Vector<double> >(interpolated, "rad"),refType1);
 
         }
     }
@@ -623,7 +623,7 @@ Vector<Double> PointingDirectionCalculator::doGetDirection(uInt irow, uInt antID
             << direction.getAngle("rad").getValue() << " (unit rad reference frame "
             << direction.getRefString()
             << ")" << debugpost;
-    Vector<Double> outVal(2);
+    Vector<double> outVal(2);
     if (direction.getRefString() == MDirection::showType(directionType_)) {
         outVal = direction.getAngle("rad").getValue();
     } else {
@@ -640,7 +640,7 @@ Vector<Double> PointingDirectionCalculator::doGetDirection(uInt irow, uInt antID
     return outVal;
 }
 
-Vector<Double> PointingDirectionCalculator::getDirection(uInt i) {
+Vector<double> PointingDirectionCalculator::getDirection(unsigned int i) {
     if (i >= selectedMS_->nrow()) {
         std::stringstream ss;
         ss << "Out of range row index: " << i << " (nrow for selected MS "
@@ -648,10 +648,10 @@ Vector<Double> PointingDirectionCalculator::getDirection(uInt i) {
         throw AipsError(ss.str());
     }
     debuglog << "start row " << i << debugpost;
-    Int currentAntennaIndex = antennaColumn_(i);
+    int currentAntennaIndex = antennaColumn_(i);
     debuglog << "currentAntennaIndex = " << currentAntennaIndex
             << " lastAntennaIndex_ = " << lastAntennaIndex_ << debugpost;
-    Double currentTime =
+    double currentTime =
             timeColumn_.convert(i, MEpoch::UTC).get("s").getValue();
     resetAntennaPosition(currentAntennaIndex);
     debuglog << "currentTime = " << currentTime << " lastTimeStamp_ = "
@@ -661,7 +661,7 @@ Vector<Double> PointingDirectionCalculator::getDirection(uInt i) {
     }
     debuglog << "doGetDirection" << debugpost;
 
-    Vector<Double> direction = doGetDirection(i,currentAntennaIndex);  // CAS-8418 args were changed
+    Vector<double> direction = doGetDirection(i,currentAntennaIndex);  // CAS-8418 args were changed
 
     return direction;
 }
@@ -671,10 +671,10 @@ Vector<rownr_t> PointingDirectionCalculator::getRowId() {
 }
 
 Vector<rownr_t> PointingDirectionCalculator::getRowIdForOriginalMS() {
-    return selectedMS_->rowNumbers(*originalMS_, True);
+    return selectedMS_->rowNumbers(*originalMS_, true);
 }
 
-rownr_t PointingDirectionCalculator::getRowId(uInt i) {
+rownr_t PointingDirectionCalculator::getRowId(unsigned int i) {
     return selectedMS_->rowNumbers()[i];
 }
 
@@ -683,16 +683,16 @@ void PointingDirectionCalculator::inspectAntenna() {
     // selectedMS_ must be sorted by ["ANTENNA1", "TIME"]
     antennaBoundary_.resize(selectedMS_->antenna().nrow() + 1);
     antennaBoundary_ = -1;
-    uInt count = 0;           // CAS-8418 :: Int ->iUnt //
+    unsigned int count = 0;           // CAS-8418 :: Int ->iUnt //
     antennaBoundary_[count] = 0;
 
     ++count;
 
-    Vector<Int> antennaList = antennaColumn_.getColumn();
-    uInt nrow = antennaList.nelements();
-    Int lastAnt = antennaList[0];
+    Vector<int> antennaList = antennaColumn_.getColumn();
+    unsigned int nrow = antennaList.nelements();
+    int lastAnt = antennaList[0];
 
-    for (uInt i = 0; i < nrow; ++i) {
+    for (unsigned int i = 0; i < nrow; ++i) {
         if (antennaList[i] != lastAnt) {
             antennaBoundary_[count] = i;
             ++count;
@@ -711,7 +711,7 @@ void PointingDirectionCalculator::inspectAntenna() {
     debuglog << "antennaBoundary_=" << antennaBoundary_ << debugpost;
 }
 
-void PointingDirectionCalculator::initPointingTable(Int const antennaId) {
+void PointingDirectionCalculator::initPointingTable(int const antennaId) {
     if (pointingTable_ != nullptr && pointingColumns_ != nullptr
             && pointingTable_->nrow() > 0
             && pointingColumns_->antennaId()(0) == antennaId) {
@@ -744,11 +744,11 @@ void PointingDirectionCalculator::initPointingTable(Int const antennaId) {
     pointingColumns_.reset(new MSPointingColumns(*pointingTable_));
 
     // initialize pointingTimeUTC_
-    uInt const nrowPointing = pointingTable_->nrow();
+    unsigned int const nrowPointing = pointingTable_->nrow();
     pointingTimeUTC_.resize(nrowPointing);
     ScalarMeasColumn<MEpoch> pointingTimeColumn =
             pointingColumns_->timeMeas();
-    for (uInt i = 0; i < nrowPointing; ++i) {
+    for (unsigned int i = 0; i < nrowPointing; ++i) {
         MEpoch e = pointingTimeColumn(i);
         if (e.getRefString() == MEpoch::showType(MEpoch::UTC)) {
             pointingTimeUTC_[i] = e.get("s").getValue();
@@ -764,10 +764,10 @@ void PointingDirectionCalculator::initPointingTable(Int const antennaId) {
     debuglog << "done initPointingTable" << debugpost;
 }
 
-void PointingDirectionCalculator::resetAntennaPosition(Int const antennaId) {
+void PointingDirectionCalculator::resetAntennaPosition(int const antennaId) {
     MSAntenna antennaTable = selectedMS_->antenna();
-    uInt nrow = antennaTable.nrow();
-    if (antennaId < 0 || (Int) nrow <= antennaId) {
+    unsigned int nrow = antennaTable.nrow();
+    if (antennaId < 0 || (int) nrow <= antennaId) {
         std::stringstream ss;
         ss << "Internal Error: Invalid ANTENNA_ID is specified (" << antennaId
                 << ")." << endl;
@@ -787,7 +787,7 @@ void PointingDirectionCalculator::resetAntennaPosition(Int const antennaId) {
     }
 }
 
-void PointingDirectionCalculator::resetTime(Double const timestamp) {
+void PointingDirectionCalculator::resetTime(double const timestamp) {
     debuglog << "resetTime(Double " << timestamp << ")" << debugpost;
     debuglog << "lastTimeStamp_ = " << lastTimeStamp_ << " timestamp = "
             << timestamp << debugpost;
@@ -932,16 +932,16 @@ public:
          AntennaBoundary(casacore::MeasurementSet const &ms) ;
         ~AntennaBoundary() { };
 
-        std::pair<casacore::uInt, casacore::uInt>  getAntennaBoundary( casacore::uInt n );
+        std::pair<unsigned int, unsigned int>  getAntennaBoundary( unsigned int n );
 
-        casacore::uInt  getNumOfAntenna() {return numAntennaBoundary_ - 1;}
+        unsigned int  getNumOfAntenna() {return numAntennaBoundary_ - 1;}
 
         casacore::MSPointing  getPointingHandle() { return hPointing_; };
 
 private:
        //  AntennaBoundary on Pointing Tablle
-         casacore::Vector<casacore::uInt>            antennaBoundary_;
-         casacore::uInt                              numAntennaBoundary_;
+         casacore::Vector<unsigned int>            antennaBoundary_;
+         unsigned int                              numAntennaBoundary_;
 
        // Pointing Table handle
          casacore::MSPointing hPointing_;
@@ -955,7 +955,7 @@ AntennaBoundary::AntennaBoundary(MeasurementSet const &ms)
         antennaBoundary_.resize(ms.antenna().nrow() + 1);
         antennaBoundary_ = -1;
 
-        Int count = 0;
+        int count = 0;
         antennaBoundary_[count] = 0;
         ++count;
 
@@ -979,13 +979,13 @@ AntennaBoundary::AntennaBoundary(MeasurementSet const &ms)
 
         // Antenna List //
 
-        ScalarColumn<casacore::Int>  antennaColumn = columnPointing->antennaId();
-        Vector<Int> antennaList =  antennaColumn.getColumn();
+        ScalarColumn<int>  antennaColumn = columnPointing->antennaId();
+        Vector<int> antennaList =  antennaColumn.getColumn();
 
-        uInt nrow = antennaList.nelements();
-        Int lastAnt = antennaList[0];
+        unsigned int nrow = antennaList.nelements();
+        int lastAnt = antennaList[0];
 
-        for (uInt i = 0; i < nrow; ++i)
+        for (unsigned int i = 0; i < nrow; ++i)
         {
             if (antennaList[i] > lastAnt)
             {
@@ -1008,9 +1008,9 @@ AntennaBoundary::AntennaBoundary(MeasurementSet const &ms)
 
 }
 // getAntenaBoundary(start, end) //
-std::pair<casacore::uInt, casacore::uInt> AntennaBoundary::getAntennaBoundary( casacore::uInt n )
+std::pair<unsigned int, unsigned int> AntennaBoundary::getAntennaBoundary( unsigned int n )
 {
-    std::pair<casacore::uInt, casacore::uInt> pos(antennaBoundary_[n],antennaBoundary_[n+1]);
+    std::pair<unsigned int, unsigned int> pos(antennaBoundary_[n],antennaBoundary_[n+1]);
     return pos;
 }
 
@@ -1034,7 +1034,7 @@ void SplineInterpolation::init(MeasurementSet const &ms,
     // Antenna Bounday //
 
         AntennaBoundary  antb(ms);
-        uInt numAnt = antb.getNumOfAntenna();
+        unsigned int numAnt = antb.getNumOfAntenna();
 
     // prepere MS handle from selectedMS_
         MSPointing hPoint = antb.getPointingHandle();
@@ -1051,26 +1051,26 @@ void SplineInterpolation::init(MeasurementSet const &ms,
 
     // Column handle (only time,direction are needed, others are reserved) //
 
-      ScalarColumn<Double> pointingTime           = columnPointing ->time();
-      ScalarColumn<Double> pointingInterval       = columnPointing ->interval();
+      ScalarColumn<double> pointingTime           = columnPointing ->time();
+      ScalarColumn<double> pointingInterval       = columnPointing ->interval();
 
     // Following columns are accessed by 'accessor_'   //
 
-      ArrayColumn<Double>  pointingDirection      = columnPointing ->direction();
-      ArrayColumn<Double>  pointingTarget         = columnPointing ->target();
-      ArrayColumn<Double>  pointingPointingOffset = columnPointing ->pointingOffset();
-      ArrayColumn<Double>  pointingSourceOffset   = columnPointing ->sourceOffset();
-      ArrayColumn<Double>  pointingencoder        = columnPointing ->encoder();
+      ArrayColumn<double>  pointingDirection      = columnPointing ->direction();
+      ArrayColumn<double>  pointingTarget         = columnPointing ->target();
+      ArrayColumn<double>  pointingPointingOffset = columnPointing ->pointingOffset();
+      ArrayColumn<double>  pointingSourceOffset   = columnPointing ->sourceOffset();
+      ArrayColumn<double>  pointingencoder        = columnPointing ->encoder();
 
-    for(uInt ant=0; ant <numAnt; ant++)
+    for(unsigned int ant=0; ant <numAnt; ant++)
     {
         // Antenna Bounday Pos(start,end) //
-          std::pair<uInt,uInt> pos = antb.getAntennaBoundary(ant);
-          uInt startPos = pos.first;
-          uInt endPos   = pos.second;
+          std::pair<unsigned int,unsigned int> pos = antb.getAntennaBoundary(ant);
+          unsigned int startPos = pos.first;
+          unsigned int endPos   = pos.second;
 
         // define size of each antenna
-          uInt size = endPos - startPos;
+          unsigned int size = endPos - startPos;
           tmp_dir [ant]. resize(size);
           tmp_time[ant]. resize(size);
 
@@ -1080,18 +1080,18 @@ void SplineInterpolation::init(MeasurementSet const &ms,
 
         // set up //
           std::fill(tmp_timegap[ant].begin(), tmp_timegap[ant].end(), false); // DEFAULT = false //
-          Double prv_time =  pointingTime.get(startPos); // For making diff time
+          double prv_time =  pointingTime.get(startPos); // For making diff time
         // for each row //
-        for (uInt row = startPos; row < endPos; row++)
+        for (unsigned int row = startPos; row < endPos; row++)
         {
-            uInt index = row - startPos;
+            unsigned int index = row - startPos;
 
             // resizei (for Dir) //
             tmp_dir[ant][index].resize(2);
 
-            Double        time    = pointingTime.get(row);
+            double        time    = pointingTime.get(row);
             MDirection     dir    = my_accessor(*columnPointing, row);
-            Vector<Double> dirVal = dir.getAngle("rad").getValue();
+            Vector<double> dirVal = dir.getAngle("rad").getValue();
 
             // set on Vector //
             tmp_time[ant][index] = time;
@@ -1100,11 +1100,11 @@ void SplineInterpolation::init(MeasurementSet const &ms,
             // CAS-8418 Time Gap //
 
               /* Pointing Interval */
-              Double p_interval =  pointingInterval.  get(row);
+              double p_interval =  pointingInterval.  get(row);
               p_interval  = round(10000.0 * p_interval)/10000.0;  // Round at 0.0001 order
 
               /* Measured Interval */
-              Double dd = time - prv_time;
+              double dd = time - prv_time;
               dd  = round(10000.0 * dd)/10000.0;  // Round at 0.0001 order
 
               tmp_dtime[ant][index] = dd; // record backward diff //
@@ -1176,10 +1176,10 @@ void SplineInterpolation::init(MeasurementSet const &ms,
     // (N >=4)
     //-
 
-    for(uInt ant=0; ant <numAnt; ant++)
+    for(unsigned int ant=0; ant <numAnt; ant++)
     {
-        uInt s_time =tmp_time[ant].size();
-        uInt s_dir  =tmp_dir [ant].size();
+        unsigned int s_time =tmp_time[ant].size();
+        unsigned int s_dir  =tmp_dir [ant].size();
         if ((s_time < 4)||(s_dir < 4))
         {
           // Warning .. //
@@ -1211,14 +1211,14 @@ void SplineInterpolation::init(MeasurementSet const &ms,
 //+
 // Interpolation Calculation
 //-
-casacore::Vector<casacore::Double> SplineInterpolation::calculate(uInt index,
-                                                                  Double dt,
-                                                                  uInt antID )
+casacore::Vector<double> SplineInterpolation::calculate(unsigned int index,
+                                                                  double dt,
+                                                                  unsigned int antID )
 {
     debuglog << "SplineInterpolation::calculate()" << debugpost;
 
     // Error check //
-    uInt arraySize = coeff_[antID].size();
+    unsigned int arraySize = coeff_[antID].size();
     if(  index >= arraySize)
     {
         // Exception handling is to be here... //
@@ -1231,24 +1231,24 @@ casacore::Vector<casacore::Double> SplineInterpolation::calculate(uInt index,
     auto pCoeff_1 =coeff_[antID][index][0];
     auto pCoeff_2 =coeff_[antID][index][1];
 
-    Double a0 = pCoeff_1[0];
-    Double a1 = pCoeff_1[1];
-    Double a2 = pCoeff_1[2];
-    Double a3 = pCoeff_1[3];
+    double a0 = pCoeff_1[0];
+    double a1 = pCoeff_1[1];
+    double a2 = pCoeff_1[2];
+    double a3 = pCoeff_1[3];
 
-    Double b0 = pCoeff_2[0];
-    Double b1 = pCoeff_2[1];
-    Double b2 = pCoeff_2[2];
-    Double b3 = pCoeff_2[3];
+    double b0 = pCoeff_2[0];
+    double b1 = pCoeff_2[1];
+    double b2 = pCoeff_2[2];
+    double b3 = pCoeff_2[3];
 
    // Spline Calc //
 
-    Double Xs =  (((0* dt + a3)*dt + a2)*dt + a1)*dt + a0;
-    Double Ys =  (((0* dt + b3)*dt + b2)*dt + b1)*dt + b0;
+    double Xs =  (((0* dt + a3)*dt + a2)*dt + a1)*dt + a0;
+    double Ys =  (((0* dt + b3)*dt + b2)*dt + b1)*dt + b0;
 
     // Return //
 
-    Vector<Double> outval(2);
+    Vector<double> outval(2);
     outval[0] = Xs;
     outval[1] = Ys;
 

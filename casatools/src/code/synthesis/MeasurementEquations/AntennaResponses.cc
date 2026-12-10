@@ -76,7 +76,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     init(path);
   }
 
-  Bool AntennaResponses::init(const String& path){
+  bool AntennaResponses::init(const String& path){
     // reset members to empty
 
     paths_p.resize(); 
@@ -114,7 +114,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  Bool AntennaResponses::append(const String& path){
+  bool AntennaResponses::append(const String& path){
 
     if(isInit(path)){
       // Returns false if the path was already read before.
@@ -126,31 +126,31 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Table tab(path);    
 
     // get number of rows
-    uInt numRows = tab.nrow();
+    unsigned int numRows = tab.nrow();
 
-    uInt nPaths = paths_p.nelements();
+    unsigned int nPaths = paths_p.nelements();
 
     if(numRows>0){
       // read columns and append to vectors;
 
-      ScalarColumn<Int> beamIdCol(tab, "BEAM_ID");
+      ScalarColumn<int> beamIdCol(tab, "BEAM_ID");
       ScalarColumn<String> nameCol(tab, "NAME");
-      ScalarColumn<Int> beamNumberCol(tab, "BEAM_NUMBER");
+      ScalarColumn<int> beamNumberCol(tab, "BEAM_NUMBER");
       ROScalarMeasColumn<MEpoch> startTimeCol(tab, "START_TIME");
       ScalarColumn<String> antennaTypeCol(tab, "ANTENNA_TYPE");
       ScalarColumn<String> receiverTypeCol(tab, "RECEIVER_TYPE");
-      ScalarColumn<Int> numSubbandsCol(tab, "NUM_SUBBANDS");
+      ScalarColumn<int> numSubbandsCol(tab, "NUM_SUBBANDS");
       ArrayColumn<String> bandNameCol(tab, "BAND_NAME");
-      ROArrayQuantColumn<Double> subbandMinFreqCol(tab, "SUBBAND_MIN_FREQ");
-      ROArrayQuantColumn<Double> subbandMaxFreqCol(tab, "SUBBAND_MAX_FREQ");
+      ROArrayQuantColumn<double> subbandMinFreqCol(tab, "SUBBAND_MIN_FREQ");
+      ROArrayQuantColumn<double> subbandMaxFreqCol(tab, "SUBBAND_MAX_FREQ");
       ROScalarMeasColumn<MDirection> centerCol(tab, "CENTER");
       ROScalarMeasColumn<MDirection> validCenterMinCol(tab, "VALID_CENTER_MIN");
       ROScalarMeasColumn<MDirection> validCenterMaxCol(tab, "VALID_CENTER_MAX");
-      ArrayColumn<Int> functionTypeCol(tab, "FUNCTION_TYPE");   
+      ArrayColumn<int> functionTypeCol(tab, "FUNCTION_TYPE");   
       ArrayColumn<String> functionNameCol(tab, "FUNCTION_NAME");
-      ArrayColumn<uInt> functionChannelCol(tab, "FUNCTION_CHANNEL");
-      ROArrayQuantColumn<Double> nomFreqCol(tab, "NOMINAL_FREQ");
-      ROArrayQuantColumn<Double> rotAngOffsetCol(tab, "RESPONSE_ROTATION_OFFSET");
+      ArrayColumn<unsigned int> functionChannelCol(tab, "FUNCTION_CHANNEL");
+      ROArrayQuantColumn<double> nomFreqCol(tab, "NOMINAL_FREQ");
+      ROArrayQuantColumn<double> rotAngOffsetCol(tab, "RESPONSE_ROTATION_OFFSET");
 
       numRows_p += numRows;
 
@@ -175,8 +175,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       pathIndex_p.resize(numRows_p,true);
 
-      for(uInt i=0; i<numRows; i++){
-	uInt j = i + numRows_p - numRows;
+      for(unsigned int i=0; i<numRows; i++){
+	unsigned int j = i + numRows_p - numRows;
 	BeamId_p(j) = beamIdCol(i);
 	ObsName_p(j) = nameCol(i);
 	BeamNumber_p(j) = beamNumberCol(i);
@@ -188,24 +188,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	Vector<Quantity> tQ;
 	tQ = subbandMinFreqCol(i);
-	uInt nSubB = tQ.nelements();
+	unsigned int nSubB = tQ.nelements();
 	SubbandMinFreq_p(j).resize(nSubB);
-	for(uInt k=0; k<nSubB; k++){
+	for(unsigned int k=0; k<nSubB; k++){
 	  SubbandMinFreq_p(j)(k) = MVFrequency(tQ(k));
 	}
 	tQ = subbandMaxFreqCol(i);
 	SubbandMaxFreq_p(j).resize(nSubB);
-	for(uInt k=0; k<nSubB; k++){
+	for(unsigned int k=0; k<nSubB; k++){
 	  SubbandMaxFreq_p(j)(k) = MVFrequency(tQ(k));
 	}
 	tQ = nomFreqCol(i);
 	NomFreq_p(j).resize(nSubB);
-	for(uInt k=0; k<nSubB; k++){
+	for(unsigned int k=0; k<nSubB; k++){
 	  NomFreq_p(j)(k) = MVFrequency(tQ(k));
 	}
 	tQ = rotAngOffsetCol(i);
 	RotAngOffset_p(j).resize(nSubB);
-	for(uInt k=0; k<nSubB; k++){
+	for(unsigned int k=0; k<nSubB; k++){
 	  RotAngOffset_p(j)(k) = MVAngle(tQ(k));
 	}
 
@@ -213,10 +213,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	ValidCenterMin_p(j) = validCenterMinCol(i);
 	ValidCenterMax_p(j) = validCenterMaxCol(i);
 
-	Vector<Int> tFType;
+	Vector<int> tFType;
 	tFType = functionTypeCol(i);
 	FuncType_p(j).resize(nSubB);
-	for(uInt k=0; k<nSubB; k++){
+	for(unsigned int k=0; k<nSubB; k++){
 	  FuncType_p(j)(k) = FuncType(tFType(k));
 	}
 
@@ -240,14 +240,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  Bool AntennaResponses::isInit(){
+  bool AntennaResponses::isInit(){
 
     return (paths_p.nelements()!=0);
   }
 
-  Bool AntennaResponses::isInit(const String& path){
-    Bool found = false;
-    for (uInt i=0; i<paths_p.nelements(); i++){
+  bool AntennaResponses::isInit(const String& path){
+    bool found = false;
+    for (unsigned int i=0; i<paths_p.nelements(); i++){
       if(paths_p(i) == path){
 	found = true;
       }
@@ -255,7 +255,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return found;
   }
 
-  Bool AntennaResponses::getRowAndIndex(uInt& row, uInt& subBand,
+  bool AntennaResponses::getRowAndIndex(unsigned int& row, unsigned int& subBand,
 					const String& obsName,
 					const MEpoch& obsTime,
 					const MFrequency& freq,
@@ -263,13 +263,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					const String& antennaType,
 					const MDirection& center,
 					const String& receiverType,
-					const Int& beamNumber){
-    Bool rval = false;
+					const int& beamNumber){
+    bool rval = false;
     Unit uS("s");
     Unit uHz("Hz");
 
     // for the combination INTERNAL + 0 freq, return the row and index for the first freq found
-    Bool matchFreq = !((freq.get(uHz).getValue() == 0.) && requFType==INTERNAL);
+    bool matchFreq = !((freq.get(uHz).getValue() == 0.) && requFType==INTERNAL);
 
     // calculate azimuth, elevation, and topo frequency
     // first, get the reference frame 
@@ -285,7 +285,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     mp=MPosition::Convert(mp, MPosition::ITRF)();
     MeasFrame frame(mp, obsTime);
-    Vector<Double> azel = MDirection::Convert(center, 
+    Vector<double> azel = MDirection::Convert(center, 
 					      MDirection::Ref(MDirection::AZEL,
 							      frame)		
 			      )().getAngle("deg").getValue();
@@ -297,8 +297,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
 
     // loop over rows
-    uInt i,j;
-    vector<uInt> rowV, subBandV;
+    unsigned int i,j;
+    vector<unsigned int> rowV, subBandV;
     vector<Quantity> timeV;
     for(i=0; i<numRows_p; i++){
       if(ObsName_p(i) == obsName
@@ -309,7 +309,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	 ){
 	// remains to test center and freq and functype
 	// first freq and functype
-	Bool found = false;
+	bool found = false;
 	for(j=0; j<NumSubbands_p(i); j++){
 	  //cout << "f " << f << " min " << SubbandMinFreq_p(i)(j).get() 
 	  //     << " max " << SubbandMaxFreq_p(i)(j).get() << endl;
@@ -325,18 +325,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 	}
 	if(found){ // now test center
-	  Vector<Double> azelMin = MDirection::Convert(ValidCenterMin_p(i), 
+	  Vector<double> azelMin = MDirection::Convert(ValidCenterMin_p(i), 
 						       MDirection::Ref(MDirection::AZEL,
 								       frame)
 						       )().getAngle("deg").getValue();
-	  Vector<Double> azelMax = MDirection::Convert(ValidCenterMax_p(i), 
+	  Vector<double> azelMax = MDirection::Convert(ValidCenterMax_p(i), 
 						       MDirection::Ref(MDirection::AZEL,
 								       frame)
 						       )().getAngle("deg").getValue();
 
 	  // need to accomodate the ambiguity of the AZ
-	  Double modAz = fmod(azel(0) - azelMin(0),360.);
-	  Double modAzMax = fmod(azelMax(0) - azelMin(0), 360.);
+	  double modAz = fmod(azel(0) - azelMin(0),360.);
+	  double modAzMax = fmod(azelMax(0) - azelMin(0), 360.);
 
 // 	  cout << " i, j, " << i << ", " << j << " az min actual max" << azelMin(0) << " " 
 // 	       << azel(0) << " " << azelMax(0) << endl;
@@ -357,7 +357,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     } // end for
 
     if(rval){
-      Vector<uInt> sortIndex;
+      Vector<unsigned int> sortIndex;
       GenSortIndirect<Quantity>::sort(sortIndex, Vector<Quantity>(timeV));
       // take the latest row
       row = rowV[sortIndex(sortIndex.nelements()-1)];
@@ -367,19 +367,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  Bool AntennaResponses::getRowAndIndex(uInt& row, uInt& subBand,
+  bool AntennaResponses::getRowAndIndex(unsigned int& row, unsigned int& subBand,
 					const String& obsName,
-					const Int& beamId,
+					const int& beamId,
 					const MFrequency& freq){
 
-    Bool rval = false;
+    bool rval = false;
     Unit uHz("Hz");
 
     // calculate topo frequency
     Quantity f = MFrequency::Convert(freq, MFrequency::TOPO)().get(uHz);
 
     // loop over rows
-    uInt i,j;
+    unsigned int i,j;
     for(i=0; i<numRows_p; i++){
       if(ObsName_p(i) == obsName
 	 && BeamNumber_p(i) == beamId
@@ -407,8 +407,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  Bool AntennaResponses::getImageName(String& functionImageName, // the path to the image
-				      uInt& functionChannel, // the channel to use
+  bool AntennaResponses::getImageName(String& functionImageName, // the path to the image
+				      unsigned int& functionChannel, // the channel to use
 				      MFrequency& nomFreq, // nominal frequency of the image (in the given channel)
 				      FuncTypes& fType, // the function type of the image
 				      MVAngle& rotAngOffset, // response rotation angle offset
@@ -419,9 +419,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				      const String& antennaType,
 				      const MDirection& center,
 				      const String& receiverType,
-				      const Int& beamNumber){
+				      const int& beamNumber){
     
-    uInt row, subBand;
+    unsigned int row, subBand;
 
     if(!getRowAndIndex(row, subBand,
 		       obsName, obsTime, freq,
@@ -447,8 +447,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   // overloaded method with additional output hi and lo ends of validity range
-  Bool AntennaResponses::getImageName(String& functionImageName, // the path to the image
-				      uInt& functionChannel, // the channel to use
+  bool AntennaResponses::getImageName(String& functionImageName, // the path to the image
+				      unsigned int& functionChannel, // the channel to use
 				      MFrequency& nomFreq, // nominal frequency of the image (in the given channel)
 				      MFrequency& loFreq, // lower end of the frequency validity range
 				      MFrequency& hiFreq, // upper end of the frequency validity range
@@ -461,9 +461,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				      const String& antennaType,
 				      const MDirection& center,
 				      const String& receiverType,
-				      const Int& beamNumber){
+				      const int& beamNumber){
     
-    uInt row, subBand;
+    unsigned int row, subBand;
 
     if(!getRowAndIndex(row, subBand,
 		       obsName, obsTime, freq,
@@ -494,15 +494,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		
   // overloaded method: similar to previous but using beamId
   // (instead of obs. time, ant. type,  rec. type, and center)
-  Bool AntennaResponses::getImageName(String& functionImageName,
-				      uInt& functionChannel,
+  bool AntennaResponses::getImageName(String& functionImageName,
+				      unsigned int& functionChannel,
 				      MFrequency& nomFreq, // nominal frequency of the image
 				      FuncTypes& fType, // the function type of the image
 				      MVAngle& rotAngOffset, // response rotation angle offset
 				      const String& obsName, // (the observatory name, e.g. "ALMA" or "ACA")
-				      const Int& beamId,
+				      const int& beamId,
 				      const MFrequency& freq){
-    uInt row, subBand;
+    unsigned int row, subBand;
 
     if(!getRowAndIndex(row, subBand,
 		       obsName, beamId, freq)){
@@ -530,22 +530,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
   }
 
-  Bool AntennaResponses::getAntennaTypes(Vector<String>& antTypes,
+  bool AntennaResponses::getAntennaTypes(Vector<String>& antTypes,
 					 const String& obsName, // (the observatory name, e.g. "ALMA" or "ACA")
 					 const MEpoch& obsTime,
 					 const MFrequency& freq,
 					 const FuncTypes& requFType,
 					 const MDirection& center,
 					 const String& receiverType,
-					 const Int& beamNumber){
-    Bool rval = false;
+					 const int& beamNumber){
+    bool rval = false;
     Unit uS("s");
     Unit uHz("Hz");
     
     antTypes.resize(0);
 
     // for the combination INTERNAL + 0 freq, return the row and index for the first freq found
-    Bool matchFreq = !((freq.get(uHz).getValue() == 0.) && requFType==INTERNAL);
+    bool matchFreq = !((freq.get(uHz).getValue() == 0.) && requFType==INTERNAL);
 
     // calculate azimuth, elevation, and topo frequency
     // first, get the reference frame 
@@ -561,7 +561,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     mp=MPosition::Convert(mp, MPosition::ITRF)();
     MeasFrame frame(mp, obsTime);
-    Vector<Double> azel = MDirection::Convert(center, 
+    Vector<double> azel = MDirection::Convert(center, 
 					      MDirection::Ref(MDirection::AZEL,
 							      frame)		
 			      )().getAngle("deg").getValue();
@@ -573,8 +573,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
 
     // loop over rows
-    uInt i,j;
-    std::map<String, Int > antTypeMap;
+    unsigned int i,j;
+    std::map<String, int > antTypeMap;
     for(i=0; i<numRows_p; i++){
       if(ObsName_p(i) == obsName
 	 && StartTime_p(i).get(uS) <= obsTime.get(uS)
@@ -583,7 +583,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	 ){
 	// remains to test center and freq and functype
 	// first freq and functype
-	Bool found = false;
+	bool found = false;
 	for(j=0; j<NumSubbands_p(i); j++){
 	  //cout << "f " << f << " min " << SubbandMinFreq_p(i)(j).get() 
 	  //     << " max " << SubbandMaxFreq_p(i)(j).get() << endl;
@@ -599,18 +599,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 	}
 	if(found){ // now test center
-	  Vector<Double> azelMin = MDirection::Convert(ValidCenterMin_p(i), 
+	  Vector<double> azelMin = MDirection::Convert(ValidCenterMin_p(i), 
 						       MDirection::Ref(MDirection::AZEL,
 								       frame)
 						       )().getAngle("deg").getValue();
-	  Vector<Double> azelMax = MDirection::Convert(ValidCenterMax_p(i), 
+	  Vector<double> azelMax = MDirection::Convert(ValidCenterMax_p(i), 
 						       MDirection::Ref(MDirection::AZEL,
 								       frame)
 						       )().getAngle("deg").getValue();
 
 	  // need to accomodate the ambiguity of the AZ
-	  Double modAz = fmod(azel(0) - azelMin(0),360.);
-	  Double modAzMax = fmod(azelMax(0) - azelMin(0), 360.);
+	  double modAz = fmod(azel(0) - azelMin(0),360.);
+	  double modAzMax = fmod(azelMax(0) - azelMin(0), 360.);
 
 	  if((fabs(azelMin(0)-azelMax(0))<1e-5 // all AZ are valid (accomodate numerical problems at 360 deg)
 	      || ( 0. <= modAz  && modAz <= modAzMax))
@@ -618,7 +618,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    // memorize the antenna type
 	    if( antTypeMap.find(AntennaType_p(i)) == antTypeMap.end( ) ){
 	      rval = true;
-	      antTypeMap.insert(std::pair<String, Int >(AntennaType_p(i),1));
+	      antTypeMap.insert(std::pair<String, int >(AntennaType_p(i),1));
 	    }
 	  }
 	}
@@ -627,7 +627,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if(rval){
       antTypes.resize(antTypeMap.size( ));
-      uInt count = 0;
+      unsigned int count = 0;
       for( auto iter = antTypeMap.begin( ); iter != antTypeMap.end( ); ++iter, ++count ){
         antTypes(count) = iter->first;
       }
@@ -638,15 +638,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  Bool AntennaResponses::putRow(uInt& row,
+  bool AntennaResponses::putRow(unsigned int& row,
 				const String& obsName,
-				const Int& beamId,
+				const int& beamId,
 				const Vector<String>& bandName,
 				const Vector<MVFrequency>& subbandMinFreq,
 				const Vector<MVFrequency>& subbandMaxFreq,
 				const Vector<FuncTypes>& funcType,
 				const Vector<String>& funcName,
-				const Vector<uInt>& funcChannel,
+				const Vector<unsigned int>& funcChannel,
 				const Vector<MVFrequency>& nomFreq,
 				const Vector<MVAngle>& rotAngOffset,
 				const String& antennaType,
@@ -655,7 +655,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				const MDirection& validCenterMin,
 				const MDirection& validCenterMax,
 				const String& receiverType,
-				const Int& beamNumber){
+				const int& beamNumber){
     // Put the given row into the present antenna reponses table (in memory).
 
     // Returns false, if the table was not initialised or the given data was
@@ -670,7 +670,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     // Consistency checks: 
     //   - all vectors have same dimension which is then used to set numSubbands
-    uInt tNumSubbands = bandName.nelements();
+    unsigned int tNumSubbands = bandName.nelements();
     if(!(
 	 tNumSubbands == subbandMinFreq.nelements() &&
 	 tNumSubbands == subbandMaxFreq.nelements() &&
@@ -686,8 +686,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       return false;
     }
     //   - beamId is unique for the given observatory
-    Bool isUnique = true;
-    for(uInt i=0; i<numRows_p; i++){
+    bool isUnique = true;
+    for(unsigned int i=0; i<numRows_p; i++){
       if(ObsName_p(i)==obsName && BeamId_p(i)==beamId && row!=i){
 	isUnique = false;
 	break;
@@ -712,7 +712,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       return false;
     }
     
-    uInt theRow = 0;
+    unsigned int theRow = 0;
 
     // If the row exists at the position given by uInt row, it is overwritten.
     if(row<numRows_p){
@@ -774,25 +774,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     TableDesc tD("AntennaResponsesDesc", TableDesc::New);
     tD.comment() = "antenna responses table";
 
-    tD.addColumn(ScalarColumnDesc<Int> ("BEAM_ID", "unique for the given observatory name"));
+    tD.addColumn(ScalarColumnDesc<int> ("BEAM_ID", "unique for the given observatory name"));
     tD.addColumn(ScalarColumnDesc<String> ("NAME", "name of the observatory as in the Observatories table"));
-    tD.addColumn(ScalarColumnDesc<Int> ("BEAM_NUMBER", "for observataories which support several simultaneous beams, zero-based"));
-    tD.addColumn(ScalarColumnDesc<Double> ("START_TIME", "the time from which onwards this table row is valid, measure fixed to UTC"));
+    tD.addColumn(ScalarColumnDesc<int> ("BEAM_NUMBER", "for observataories which support several simultaneous beams, zero-based"));
+    tD.addColumn(ScalarColumnDesc<double> ("START_TIME", "the time from which onwards this table row is valid, measure fixed to UTC"));
     tD.addColumn(ScalarColumnDesc<String> ("ANTENNA_TYPE", "for heterogeneous arrays: indication of the antenna type"));
     tD.addColumn(ScalarColumnDesc<String> ("RECEIVER_TYPE", "permits multiple receivers per band"));
-    tD.addColumn(ScalarColumnDesc<Int> ("NUM_SUBBANDS", "number of elements in the array columns in this table"));
+    tD.addColumn(ScalarColumnDesc<int> ("NUM_SUBBANDS", "number of elements in the array columns in this table"));
     tD.addColumn(ArrayColumnDesc<String> ("BAND_NAME", "name of the frequency band"));
-    tD.addColumn(ArrayColumnDesc<Double> ("SUBBAND_MIN_FREQ", "minimum frequency of the subband in the observatory frame"));
-    tD.addColumn(ArrayColumnDesc<Double> ("SUBBAND_MAX_FREQ", "maximum frequency of the subband in the observatory frame"));
-    tD.addColumn(ArrayColumnDesc<Double> ("CENTER", "the nominal center sky position where this row is valid"));
-    tD.addColumn(ScalarColumnDesc<Int> ("CENTER_REF", ColumnDesc::Direct));
-    tD.addColumn(ArrayColumnDesc<Double> ("VALID_CENTER_MIN", "sky position validity range min values"));
-    tD.addColumn(ArrayColumnDesc<Double> ("VALID_CENTER_MAX", "sky position validity range max values"));
-    tD.addColumn(ArrayColumnDesc<Int> ("FUNCTION_TYPE"));
+    tD.addColumn(ArrayColumnDesc<double> ("SUBBAND_MIN_FREQ", "minimum frequency of the subband in the observatory frame"));
+    tD.addColumn(ArrayColumnDesc<double> ("SUBBAND_MAX_FREQ", "maximum frequency of the subband in the observatory frame"));
+    tD.addColumn(ArrayColumnDesc<double> ("CENTER", "the nominal center sky position where this row is valid"));
+    tD.addColumn(ScalarColumnDesc<int> ("CENTER_REF", ColumnDesc::Direct));
+    tD.addColumn(ArrayColumnDesc<double> ("VALID_CENTER_MIN", "sky position validity range min values"));
+    tD.addColumn(ArrayColumnDesc<double> ("VALID_CENTER_MAX", "sky position validity range max values"));
+    tD.addColumn(ArrayColumnDesc<int> ("FUNCTION_TYPE"));
     tD.addColumn(ArrayColumnDesc<String> ("FUNCTION_NAME"));
-    tD.addColumn(ArrayColumnDesc<uInt> ("FUNCTION_CHANNEL"));
-    tD.addColumn(ArrayColumnDesc<Double> ("NOMINAL_FREQ"));
-    tD.addColumn(ArrayColumnDesc<Double> ("RESPONSE_ROTATION_OFFSET"));
+    tD.addColumn(ArrayColumnDesc<unsigned int> ("FUNCTION_CHANNEL"));
+    tD.addColumn(ArrayColumnDesc<double> ("NOMINAL_FREQ"));
+    tD.addColumn(ArrayColumnDesc<double> ("RESPONSE_ROTATION_OFFSET"));
 
     // Add TableMeasures information for designated Measures/Quanta columns
 
@@ -831,26 +831,26 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(numRows_p>0){
       // fill the table
 
-      ScalarColumn<Int> beamIdCol(tab, "BEAM_ID");
+      ScalarColumn<int> beamIdCol(tab, "BEAM_ID");
       ScalarColumn<String> nameCol(tab, "NAME");
-      ScalarColumn<Int> beamNumberCol(tab, "BEAM_NUMBER");
+      ScalarColumn<int> beamNumberCol(tab, "BEAM_NUMBER");
       ScalarMeasColumn<MEpoch> startTimeCol(tab, "START_TIME");
       ScalarColumn<String> antennaTypeCol(tab, "ANTENNA_TYPE");
       ScalarColumn<String> receiverTypeCol(tab, "RECEIVER_TYPE");
-      ScalarColumn<Int> numSubbandsCol(tab, "NUM_SUBBANDS");
+      ScalarColumn<int> numSubbandsCol(tab, "NUM_SUBBANDS");
       ArrayColumn<String> bandNameCol(tab, "BAND_NAME");
-      ArrayQuantColumn<Double> subbandMinFreqCol(tab, "SUBBAND_MIN_FREQ");
-      ArrayQuantColumn<Double> subbandMaxFreqCol(tab, "SUBBAND_MAX_FREQ");
+      ArrayQuantColumn<double> subbandMinFreqCol(tab, "SUBBAND_MIN_FREQ");
+      ArrayQuantColumn<double> subbandMaxFreqCol(tab, "SUBBAND_MAX_FREQ");
       ScalarMeasColumn<MDirection> centerCol(tab, "CENTER");
       ScalarMeasColumn<MDirection> validCenterMinCol(tab, "VALID_CENTER_MIN");
       ScalarMeasColumn<MDirection> validCenterMaxCol(tab, "VALID_CENTER_MAX");
-      ArrayColumn<Int> functionTypeCol(tab, "FUNCTION_TYPE");   
+      ArrayColumn<int> functionTypeCol(tab, "FUNCTION_TYPE");   
       ArrayColumn<String> functionNameCol(tab, "FUNCTION_NAME");
-      ArrayColumn<uInt> functionChannelCol(tab, "FUNCTION_CHANNEL");
-      ArrayQuantColumn<Double> nomFreqCol(tab, "NOMINAL_FREQ");
-      ArrayQuantColumn<Double> rotAngOffsetCol(tab, "RESPONSE_ROTATION_OFFSET");
+      ArrayColumn<unsigned int> functionChannelCol(tab, "FUNCTION_CHANNEL");
+      ArrayQuantColumn<double> nomFreqCol(tab, "NOMINAL_FREQ");
+      ArrayQuantColumn<double> rotAngOffsetCol(tab, "RESPONSE_ROTATION_OFFSET");
 
-      for(uInt i=0; i<numRows_p; i++){
+      for(unsigned int i=0; i<numRows_p; i++){
 	beamIdCol.put(i, BeamId_p(i));
 	nameCol.put(i, ObsName_p(i));
 	beamNumberCol.put(i, BeamNumber_p(i));
@@ -861,22 +861,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	bandNameCol.put(i, BandName_p(i));
 
 	Vector<Quantity> bMF(SubbandMinFreq_p(i).nelements());
-	for(uInt k=0; k<bMF.nelements(); k++){
+	for(unsigned int k=0; k<bMF.nelements(); k++){
 	  bMF(k) = (SubbandMinFreq_p(i)(k)).get(); // convert MVFrequency to Quantity in Hz
 	}
 	subbandMinFreqCol.put(i, bMF); 
 
-	for(uInt k=0; k<bMF.nelements(); k++){
+	for(unsigned int k=0; k<bMF.nelements(); k++){
 	  bMF(k) = (SubbandMaxFreq_p(i)(k)).get(); // convert MVFrequency to Quantity in Hz
 	}
 	subbandMaxFreqCol.put(i, bMF);
 
-	for(uInt k=0; k<bMF.nelements(); k++){
+	for(unsigned int k=0; k<bMF.nelements(); k++){
 	  bMF(k) = (NomFreq_p(i)(k)).get(); // convert MVFrequency to Quantity in Hz
 	}
 	nomFreqCol.put(i, bMF);
 
-	for(uInt k=0; k<bMF.nelements(); k++){
+	for(unsigned int k=0; k<bMF.nelements(); k++){
 	  bMF(k) = (RotAngOffset_p(i)(k)).get(Unit("deg")); // convert MVAngle to Quantity in deg
 	}
 	rotAngOffsetCol.put(i, bMF);
@@ -885,9 +885,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	validCenterMinCol.put(i, ValidCenterMin_p(i));
 	validCenterMaxCol.put(i, ValidCenterMax_p(i));
 
-	Vector<Int> iFT(FuncType_p(i).nelements());
-	for(uInt k=0; k<iFT.nelements(); k++){
-	  iFT(k) = static_cast<Int>(FuncType_p(i)(k));
+	Vector<int> iFT(FuncType_p(i).nelements());
+	for(unsigned int k=0; k<iFT.nelements(); k++){
+	  iFT(k) = static_cast<int>(FuncType_p(i)(k));
 	}
 	functionTypeCol.put(i, iFT);
 
@@ -901,8 +901,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  AntennaResponses::FuncTypes AntennaResponses::FuncType(Int i){
-    if(-1 < i && i < static_cast<Int>(AntennaResponses::N_FuncTypes) ){
+  AntennaResponses::FuncTypes AntennaResponses::FuncType(int i){
+    if(-1 < i && i < static_cast<int>(AntennaResponses::N_FuncTypes) ){
       return static_cast<AntennaResponses::FuncTypes>(i);
     }
     else{
@@ -922,15 +922,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  Bool AntennaResponses::getBandName(String& bandName, 
+  bool AntennaResponses::getBandName(String& bandName, 
 				     const String& obsName,
 				     const MVFrequency& freq){    
     // brute force search
     Quantity f = freq.get();
     bandName = "";
-    Bool rval = false;
+    bool rval = false;
 
-    uInt i, j;
+    unsigned int i, j;
 
     for(i=0; i<numRows_p; i++){
       if(obsName == ObsName_p(i)){

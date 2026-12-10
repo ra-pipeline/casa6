@@ -47,9 +47,9 @@ using namespace casa;
 using namespace casa::refim;
 
   
-  AWPLPG::AWPLPG(SkyJones* sj, const Int nw,  Bool dosquint, const Double painc, MPosition mloc, String stokes,  const Bool usezero, const Bool useDoublePrec,  const casacore::Bool usePointing): MosaicFTNew(sj, mloc, stokes, Long(1000000), 16, usezero, True, False, usePointing), doSquint_p(dosquint), paInc_p(painc), nw_p(nw) {
+  AWPLPG::AWPLPG(SkyJones* sj, const int nw,  bool dosquint, const double painc, MPosition mloc, String stokes,  const bool usezero, const bool useDoublePrec,  const bool usePointing): MosaicFTNew(sj, mloc, stokes, long(1000000), 16, usezero, true, false, usePointing), doSquint_p(dosquint), paInc_p(painc), nw_p(nw) {
 
-    useDoubleGrid_p=True; //We'll always use double prec for this grid
+    useDoubleGrid_p=true; //We'll always use double prec for this grid
 
   }
   AWPLPG::AWPLPG(const AWPLPG& other) : MosaicFTNew(other)
@@ -79,7 +79,7 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
  
   //oversample if image is small
   //But not more than 10000 pixels
- convSampling=(max(nx, ny) < 100) ? 100: Int(ceil(10000.0/max(nx, ny)));
+ convSampling=(max(nx, ny) < 100) ? 100: int(ceil(10000.0/max(nx, ny)));
 
   if(convSampling <10) 
     convSampling=10;
@@ -97,9 +97,9 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
    { //Lets get the frame to convert to
     MFrequency::Types fframe;
    
-    Int spw = vb.spectralWindows()(0);
+    int spw = vb.spectralWindows()(0);
     MDirection d;
-    cs.directionCoordinate(0).toWorld(d, Vector<Double>(2,0));
+    cs.directionCoordinate(0).toWorld(d, Vector<double>(2,0));
     MPosition p= cs.obsInfo().telescopePosition();
     MEpoch e = cs.obsInfo().obsDate();
     fframe=(MFrequency::Types)vb.subtableColumns().spectralWindow().measFreqRef()(spw);
@@ -130,13 +130,13 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
       }
       pbConvFunc_p->setVBUtil(vbutil_p);
     }
-    std::vector<Double> freqs;
-    std::set<Int> fields;
-    std::vector<Double> pAs;
-    Double maxW=0.0;
+    std::vector<double> freqs;
+    std::set<int> fields;
+    std::vector<double> pAs;
+    double maxW=0.0;
     for (vi->originChunks(); vi->moreChunks(); vi->nextChunk()) {
           for (vi->origin(); vi->more(); vi->next()) {
-              std::vector<Double> chunkfreq;
+              std::vector<double> chunkfreq;
 
               fields.insert(vb.fieldId()(0));
               pbConvFunc_p->findUsefulChannels(chunkfreq, vb, frange);
@@ -180,7 +180,7 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
     //(*awConvs_p).setSingleField((fields.size()==1) && (nw_p==1));
     (*awConvs_p).setSingleField((fields.size() == 1));
 
-    Double paMax=0.0;
+    double paMax=0.0;
     if(pAs.size()>1){
       std::sort(pAs.begin(), pAs.end());
       last=std::unique(pAs.begin(), pAs.end());
@@ -196,13 +196,13 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
 
     if (nw_p == 0)
       nw_p = 1;
-    Vector<Double> wVals(nw_p,0);
+    Vector<double> wVals(nw_p,0);
     if(nw_p >1){
-      Double st=maxW/(Double(nw_p-1)*Double(nw_p-1));
+      double st=maxW/(double(nw_p-1)*double(nw_p-1));
       for (int k=0; k <nw_p; ++k)
-        wVals[k]=Double(k*k)*st;
+        wVals[k]=double(k*k)*st;
     }
-    (*awConvs_p).addConvFunc(Vector<Double>(freqs), wVals, paMax);
+    (*awConvs_p).addConvFunc(Vector<double>(freqs), wVals, paMax);
 
     pbConvFunc_p->setAWConvFuncHolder(awConvs_p);
 
@@ -210,7 +210,7 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
   
 }
   
- void AWPLPG::findConvFunction(const ImageInterface<Complex>& iimage, const vi::VisBuffer2& vb, const Matrix<Double>& rotuvw, const bool ispsf ){
+ void AWPLPG::findConvFunction(const ImageInterface<Complex>& iimage, const vi::VisBuffer2& vb, const Matrix<double>& rotuvw, const bool ispsf ){
   //
   // pbConvFunc_p.phasegradient=
   //double time0=omp_get_wtime();
@@ -271,19 +271,19 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
     //awConvs_p->getConvIndices(convPolMap_p,  convChanMap_p,  convRowMap_p,  vb, rotuvw);
     //cerr <<  "min max convrowmap " <<  min(convRowMap_p) <<  "  " <<  max(convRowMap_p) <<  " supp " <<   max(convSupportPlanes_p) <<  " csize " << max(convSizePlanes_p) <<  " convchanmap "<< min(convChanMap_p) <<  "    " << max(convChanMap_p) << " convsamp " << convSampling << endl;
     //cerr << "LENGTHS bef" << convRowMap_p.size() << "  " << convChanMap_p.size()   << "   " << convPolMap_p.size() << endl;
-    std::vector<Int> pmapused = convPolMap_p.tovector();
+    std::vector<int> pmapused = convPolMap_p.tovector();
     {
       std::sort(pmapused.begin(),  pmapused.end());
       auto last = std::unique(pmapused.begin(),  pmapused.end());
       pmapused.erase(last,  pmapused.end());
     }
-     std::vector<Int> cmapused=convChanMap_p.tovector();
+     std::vector<int> cmapused=convChanMap_p.tovector();
     {
       std::sort(cmapused.begin(),  cmapused.end());
       auto last = std::unique(cmapused.begin(),  cmapused.end());
       cmapused.erase(last,  cmapused.end());
     }
-     std::vector<Int> rmapused=abs(convRowMap_p).tovector();
+     std::vector<int> rmapused=abs(convRowMap_p).tovector();
     {
       std::sort(rmapused.begin(),  rmapused.end());
       auto last = std::unique(rmapused.begin(),  rmapused.end());
@@ -337,57 +337,57 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
 
 
 extern "C" { 
-  void locuvw(const Double*, const Double*, const Double*, const Int*, const Double*, const Double*, const Int*, 
-	      Int*, Int*, Complex*, const Int*, const Int*, const Double*);
-  void gmoswgtd2(const Int*/*nvispol*/, const Int*/*nvischan*/,
-		const Int*/*flag*/, const Int*/*rflag*/, const Float*/*weight*/, const Int*/*nrow*/, 
-		const Int*/*nx*/, const Int*/*ny*/, const Int*/*npol*/, const Int*/*nchan*/, 
-		const Int*/*support*/, const Int*/*convsize*/, const Int*/*sampling*/, 
-		const Int*/*chanmap*/, const Int*/*polmap*/,
-		DComplex* /*weightgrid*/, Double* /*sumwt*/, const Complex*/*convweight*/, const Int*/*convplanemap*/, 
-		const Int*/*convchanmap*/,  const Int*/*convpolmap*/, 
-		const Int*/*nconvplane*/, const Int*/*nconvchan*/, const Int*/*nconvpol*/, const Int*/*rbeg*/, 
-		const Int*/*rend*/, const Int*/*loc*/, const Int*/*off*/, const Complex*/*phasor*/);
+  void locuvw(const double*, const double*, const double*, const int*, const double*, const double*, const int*, 
+	      int*, int*, Complex*, const int*, const int*, const double*);
+  void gmoswgtd2(const int*/*nvispol*/, const int*/*nvischan*/,
+		const int*/*flag*/, const int*/*rflag*/, const float*/*weight*/, const int*/*nrow*/, 
+		const int*/*nx*/, const int*/*ny*/, const int*/*npol*/, const int*/*nchan*/, 
+		const int*/*support*/, const int*/*convsize*/, const int*/*sampling*/, 
+		const int*/*chanmap*/, const int*/*polmap*/,
+		DComplex* /*weightgrid*/, double* /*sumwt*/, const Complex*/*convweight*/, const int*/*convplanemap*/, 
+		const int*/*convchanmap*/,  const int*/*convpolmap*/, 
+		const int*/*nconvplane*/, const int*/*nconvchan*/, const int*/*nconvpol*/, const int*/*rbeg*/, 
+		const int*/*rend*/, const int*/*loc*/, const int*/*off*/, const Complex*/*phasor*/);
 
 
   void sectgmosd3(const Complex* /*values*/,
-		  Int* /*nvispol*/, Int* /*nvischan*/,
-		  Int* /*dopsf*/, const Int* /*flag*/, const Int* /*rflag*/, const Float* /*weight*/,
-		  Int* /* nrow*/, DComplex* /*grid*/, Int* /*nx*/, Int* /*ny*/, Int * /*npol*/, Int * /*nchan  */,
-		  const Int*/*support*/, Int*/*convsize*/, Int*/*sampling*/, const Complex*/*convfunc*/,
-		  const Int*/*chanmap*/, const Int*/*polmap*/,
-		  Double*/*sumwgt*/, const Int*/*convplanemap*/,
-		  const Int*/*convchanmap*/, const Int*/*convpolmap*/, 
-		  Int*/*nconvplane*/, Int*/*nconvchan*/, Int* /*nconvpol*/,
-		  const Int*/*x0*/,const Int*/*y0*/, const Int*/*nxsub*/, const Int*/*nysub*/, const Int*/*rbeg*/, 
-		  const Int* /*rend*/, const Int*/*loc*/, const Int* /*off*/, const Complex*/*phasor*/);     
+		  int* /*nvispol*/, int* /*nvischan*/,
+		  int* /*dopsf*/, const int* /*flag*/, const int* /*rflag*/, const float* /*weight*/,
+		  int* /* nrow*/, DComplex* /*grid*/, int* /*nx*/, int* /*ny*/, int * /*npol*/, int * /*nchan  */,
+		  const int*/*support*/, int*/*convsize*/, int*/*sampling*/, const Complex*/*convfunc*/,
+		  const int*/*chanmap*/, const int*/*polmap*/,
+		  double*/*sumwgt*/, const int*/*convplanemap*/,
+		  const int*/*convchanmap*/, const int*/*convpolmap*/, 
+		  int*/*nconvplane*/, int*/*nconvchan*/, int* /*nconvpol*/,
+		  const int*/*x0*/,const int*/*y0*/, const int*/*nxsub*/, const int*/*nysub*/, const int*/*rbeg*/, 
+		  const int* /*rend*/, const int*/*loc*/, const int* /*off*/, const Complex*/*phasor*/);     
 
   void sectdmos3(Complex*,
-  	      Int*,
-  	      Int*,
-  	      const Int*,
-  	      const Int*,
-		 Int*,
+  	      int*,
+  	      int*,
+  	      const int*,
+  	      const int*,
+		 int*,
   	      const Complex*,
-  	      Int*,
-  	      Int*,
-  	      Int *,
-		 Int *,
-		 const Int*,    //support
-  	      Int*,
-  	      Int*,
+  	      int*,
+  	      int*,
+  	      int *,
+		 int *,
+		 const int*,    //support
+  	      int*,
+  	      int*,
   	      const Complex*,
-  	      const Int*,
-  	      const Int*,
-  	      const Int*,
-	      const  Int*, 
-	      const Int*, 
-	      Int*, Int*, Int*,
+  	      const int*,
+  	      const int*,
+  	      const int*,
+	      const  int*, 
+	      const int*, 
+	      int*, int*, int*,
 		 //rbeg
-		 const Int*,
-		 const Int*,
-		 const Int*,
-		 const Int*,
+		 const int*,
+		 const int*,
+		 const int*,
+		 const int*,
 		 const Complex*);
 
 	     

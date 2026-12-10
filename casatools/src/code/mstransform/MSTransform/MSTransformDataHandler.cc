@@ -139,7 +139,7 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(St
 		return my_colNameVect;
 	}
 
-	uInt nNames;
+	unsigned int nNames;
 
 	if(casacore::StringContains(col, "ALL"))
 	{
@@ -214,7 +214,7 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(	S
 	// Are we choosy?
 	const bool doAny = casacore::StringContains(col, "ALL") || casacore::StringContains(col, "ANY");
 
-	uInt nPoss;
+	unsigned int nPoss;
 	if (doAny)
 	{
 		nPoss = 5;
@@ -246,9 +246,9 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(	S
             }
         }
 
-	uInt nFound = 0;
+	unsigned int nFound = 0;
 	my_colNameVect.resize(0);
-	for (uInt i = 0; i < nPoss; ++i)
+	for (unsigned int i = 0; i < nPoss; ++i)
 	{
 		if (msref.tableDesc().isColumn(MS::columnName(wanted[i])))
 		{
@@ -288,7 +288,7 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(	S
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-uInt MSTransformDataHandler::dataColStrToEnums(const String& col, Vector<MS::PredefinedColumns>& colvec)
+unsigned int MSTransformDataHandler::dataColStrToEnums(const String& col, Vector<MS::PredefinedColumns>& colvec)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 	String tmpNames(col);
@@ -297,7 +297,7 @@ uInt MSTransformDataHandler::dataColStrToEnums(const String& col, Vector<MS::Pre
 
 	// split name string into individual names
 	char * pch;
-	Int it = 0;
+	int it = 0;
 	pch = strtok((char*) tmpNames.c_str(), " ,");
 	while (pch != NULL)
 	{
@@ -307,10 +307,10 @@ uInt MSTransformDataHandler::dataColStrToEnums(const String& col, Vector<MS::Pre
 		pch = strtok(NULL, " ,");
 	}
 
-	uInt nNames = tokens.nelements();
+	unsigned int nNames = tokens.nelements();
 
-	uInt nFound = 0;
-	for (uInt i = 0; i < nNames; ++i)
+	unsigned int nFound = 0;
+	for (unsigned int i = 0; i < nNames; ++i)
 	{
 		colvec.resize(nFound + 1, true);
 		colvec[nFound] = MS::UNDEFINED_COLUMN;
@@ -372,7 +372,7 @@ uInt MSTransformDataHandler::dataColStrToEnums(const String& col, Vector<MS::Pre
 bool MSTransformDataHandler::setmsselect(	const String& spw, const String& field,
                         					const String& baseline, const String& scan,
                         					const String& uvrange, const String& taql,
-                        					const Vector<Int>& step, const String& subarray,
+                        					const Vector<int>& step, const String& subarray,
                         					const String& correlation, const String& intent,
                         					const String& obs, const String& feed)
 {
@@ -398,7 +398,7 @@ bool MSTransformDataHandler::setmsselect(	const String& spw, const String& field
 
 	if (baseline != "")
 	{
-		Vector<Int> antid(0);
+		Vector<int> antid(0);
 		Vector<String> antstr(1, baseline);
 		selectAntenna(antid, antstr);
 	}
@@ -424,7 +424,7 @@ bool MSTransformDataHandler::setmsselect(	const String& spw, const String& field
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::selectSource(const Vector<Int>& fieldid)
+bool MSTransformDataHandler::selectSource(const Vector<int>& fieldid)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
@@ -432,14 +432,14 @@ bool MSTransformDataHandler::selectSource(const Vector<Int>& fieldid)
 
 	if (fieldid.nelements() < 1)
 	{
-		fieldid_p = Vector<Int> (1, -1);
+		fieldid_p = Vector<int> (1, -1);
 	}
 	else if (fieldid.nelements() > ms_p.field().nrow())
 	{
 		os << LogIO::SEVERE << "More fields were requested than are in the input MS." << LogIO::POST;
 		cando = false;
 	}
-	else if (max(fieldid) >= static_cast<Int> (ms_p.field().nrow()))
+	else if (max(fieldid) >= static_cast<int> (ms_p.field().nrow()))
 	{
 		// Arriving here is very unlikely since if fieldid came from MSSelection
 		// bad fields were presumably already quietly dropped.
@@ -463,7 +463,7 @@ bool MSTransformDataHandler::selectSource(const Vector<Int>& fieldid)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::selectSpw(const String& spwstr,const Vector<Int>& steps)
+bool MSTransformDataHandler::selectSpw(const String& spwstr,const Vector<int>& steps)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
@@ -481,7 +481,7 @@ bool MSTransformDataHandler::selectSpw(const String& spwstr,const Vector<Int>& s
 	}
 	else
 	{
-		for (uInt k = 0; k < widths_p.nelements(); ++k)
+		for (unsigned int k = 0; k < widths_p.nelements(); ++k)
 		{
 			if (widths_p[k] == 0)
 			{
@@ -493,7 +493,7 @@ bool MSTransformDataHandler::selectSpw(const String& spwstr,const Vector<Int>& s
 
 	// Each row should have spw, start, stop, step
 	// A single width is a default, but multiple widths should be used literally.
-	Matrix<Int> chansel = mssel.getChanList(&ms_p, 1);
+	Matrix<int> chansel = mssel.getChanList(&ms_p, 1);
 
 	if (chansel.nrow() > 0)
 	{
@@ -503,7 +503,7 @@ bool MSTransformDataHandler::selectSpw(const String& spwstr,const Vector<Int>& s
 		chanEnd_p = chansel.column(2);
 		chanStep_p = chansel.column(3);
 
-		uInt nspw = chanEnd_p.nelements();
+		unsigned int nspw = chanEnd_p.nelements();
 		nchan_p.resize(nspw);
 
 		// A single width is a default, but multiple widths should be used literally.
@@ -519,13 +519,13 @@ bool MSTransformDataHandler::selectSpw(const String& spwstr,const Vector<Int>& s
 		if (widths_p.nelements() < nspw)
 		{
 			widths_p.resize(nspw, true);
-			for (uInt k = 1; k < nspw; ++k)
+			for (unsigned int k = 1; k < nspw; ++k)
 			{
 				widths_p[k] = widths_p[0];
 			}
 		}
 
-		for (uInt k = 0; k < nspw; ++k)
+		for (unsigned int k = 0; k < nspw; ++k)
 		{
 			// CAS-2224, triggered by spw='0:2' (as opposed to '0:2~2').
 			if (chanStep_p[k] == 0) chanStep_p[k] = 1;
@@ -538,7 +538,7 @@ bool MSTransformDataHandler::selectSpw(const String& spwstr,const Vector<Int>& s
 	{
 		// Select everything and rely on widths.
 		MSSpWindowColumns mySpwTab(ms_p.spectralWindow());
-		uInt nspw = mySpwTab.nrow();
+		unsigned int nspw = mySpwTab.nrow();
 
 		nchan_p = mySpwTab.numChan().getColumn();
 
@@ -547,7 +547,7 @@ bool MSTransformDataHandler::selectSpw(const String& spwstr,const Vector<Int>& s
 
 		chanStart_p.resize(nspw);
 		chanStep_p.resize(nspw);
-		for (uInt k = 0; k < nspw; ++k)
+		for (unsigned int k = 0; k < nspw; ++k)
 		{
 			chanStart_p[k] = 0;
 			chanEnd_p[k] = nchan_p[k] - 1;
@@ -559,7 +559,7 @@ bool MSTransformDataHandler::selectSpw(const String& spwstr,const Vector<Int>& s
 			if (widths_p.nelements() == 1)
 			{
 				widths_p.resize(spw_p.nelements(), true);
-				for (uInt k = 1; k < spw_p.nelements(); ++k)
+				for (unsigned int k = 1; k < spw_p.nelements(); ++k)
 				{
 					widths_p[k] = widths_p[0];
 				}
@@ -574,7 +574,7 @@ bool MSTransformDataHandler::selectSpw(const String& spwstr,const Vector<Int>& s
 			}
 		}
 
-		for (uInt k = 0; k < nspw; ++k)
+		for (unsigned int k = 0; k < nspw; ++k)
 		{
 			nchan_p[k] = 1 + (nchan_p[k] - 1) / widths_p[k];
 		}
@@ -582,12 +582,12 @@ bool MSTransformDataHandler::selectSpw(const String& spwstr,const Vector<Int>& s
 
 	// Check for and filter out selected spws that aren't included in DATA_DESCRIPTION.
 	// (See CAS-1673 for an example.)
-	std::set<Int> selectedSpwNotInDD(MSTransformDataHandler::findSpwsNotInDD(ms_p, spw_p));
-	uInt nSelectedSpwNotInDD = selectedSpwNotInDD.size();
+	std::set<int> selectedSpwNotInDD(MSTransformDataHandler::findSpwsNotInDD(ms_p, spw_p));
+	unsigned int nSelectedSpwNotInDD = selectedSpwNotInDD.size();
 	if (nSelectedSpwNotInDD > 0)
 	{
 		os << LogIO::NORMAL << "The following a priori selected input spw(s)\n";
-		for (std::set<Int>::iterator spwit = selectedSpwNotInDD.begin();
+		for (std::set<int>::iterator spwit = selectedSpwNotInDD.begin();
 		     spwit != selectedSpwNotInDD.end(); ++spwit)
 		{
 			os << spw_p[*spwit] << " ";
@@ -596,17 +596,17 @@ bool MSTransformDataHandler::selectSpw(const String& spwstr,const Vector<Int>& s
 		      "table reference them) and therefore "
 		      "are not included to the output." << LogIO::POST;
 
-		uInt nSelSpw = spw_p.nelements();
-		uInt ngoodSelSpwSlots = nSelSpw - nSelectedSpwNotInDD;
-		Vector<Int> spwc(ngoodSelSpwSlots);
-		Vector<Int> chanStartc(ngoodSelSpwSlots);
-		Vector<Int> chanEndc(ngoodSelSpwSlots);
-		Vector<Int> nchanc(ngoodSelSpwSlots);
-		Vector<Int> chanStepc(ngoodSelSpwSlots);
-		std::set<Int>::iterator spwNotDDEnd = selectedSpwNotInDD.end();
+		unsigned int nSelSpw = spw_p.nelements();
+		unsigned int ngoodSelSpwSlots = nSelSpw - nSelectedSpwNotInDD;
+		Vector<int> spwc(ngoodSelSpwSlots);
+		Vector<int> chanStartc(ngoodSelSpwSlots);
+		Vector<int> chanEndc(ngoodSelSpwSlots);
+		Vector<int> nchanc(ngoodSelSpwSlots);
+		Vector<int> chanStepc(ngoodSelSpwSlots);
+		std::set<int>::iterator spwNotDDEnd = selectedSpwNotInDD.end();
 
-		uInt j = 0;
-		for (uInt k = 0; k < nSelSpw; ++k)
+		unsigned int j = 0;
+		for (unsigned int k = 0; k < nSelSpw; ++k)
 		{
 			if (selectedSpwNotInDD.find(k) == spwNotDDEnd)
 			{
@@ -637,21 +637,21 @@ bool MSTransformDataHandler::selectSpw(const String& spwstr,const Vector<Int>& s
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-std::set<Int> MSTransformDataHandler::findSpwsNotInDD(MeasurementSet& ms,Vector<Int> spwv)
+std::set<int> MSTransformDataHandler::findSpwsNotInDD(MeasurementSet& ms,Vector<int> spwv)
 {
-	ScalarColumn<Int> spws_in_dd(	ms.dataDescription(),
+	ScalarColumn<int> spws_in_dd(	ms.dataDescription(),
 									MSDataDescription::columnName(MSDataDescription::SPECTRAL_WINDOW_ID));
-	std::set<Int> uniqSpwsInDD;
-	uInt nspwsInDD = spws_in_dd.nrow();
+	std::set<int> uniqSpwsInDD;
+	unsigned int nspwsInDD = spws_in_dd.nrow();
 
-	for (uInt ddrow = 0; ddrow < nspwsInDD; ++ddrow)
+	for (unsigned int ddrow = 0; ddrow < nspwsInDD; ++ddrow)
 	{
 		uniqSpwsInDD.insert(spws_in_dd(ddrow));
 	}
 
-	std::set<Int> badSelSpwSlots;
-	std::set<Int>::iterator ddend = uniqSpwsInDD.end();
-	for (uInt k = 0; k < spwv.nelements(); ++k)
+	std::set<int> badSelSpwSlots;
+	std::set<int>::iterator ddend = uniqSpwsInDD.end();
+	for (unsigned int k = 0; k < spwv.nelements(); ++k)
 	{
 		if (uniqSpwsInDD.find(spwv[k]) == ddend)
 		{
@@ -665,7 +665,7 @@ std::set<Int> MSTransformDataHandler::findSpwsNotInDD(MeasurementSet& ms,Vector<
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformDataHandler::selectAntenna(const Vector<Int>& antennaids,const Vector<String>& antennaSel)
+void MSTransformDataHandler::selectAntenna(const Vector<int>& antennaids,const Vector<String>& antennaSel)
 {
 	antennaSel_p = MSTransformDataHandler::pickAntennas(antennaId_p, antennaSelStr_p, antennaids,antennaSel);
 	return;
@@ -674,9 +674,9 @@ void MSTransformDataHandler::selectAntenna(const Vector<Int>& antennaids,const V
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::pickAntennas(	Vector<Int>& selected_antennaids,
+bool MSTransformDataHandler::pickAntennas(	Vector<int>& selected_antennaids,
 			 	 	 	 	 	 	 	 	Vector<String>& selected_antenna_strs,
-			 	 	 	 	 	 	 	 	const Vector<Int>& antennaids,
+			 	 	 	 	 	 	 	 	const Vector<int>& antennaids,
 			 	 	 	 	 	 	 	 	const Vector<String>& antennaSel)
 {
 	bool didSelect = true;
@@ -739,7 +739,7 @@ bool MSTransformDataHandler::selectCorrelations(const String& corrstr)
 // -----------------------------------------------------------------------
 bool MSTransformDataHandler::getCorrMaps(MSSelection& mssel,
                                          const MeasurementSet& ms,
-                                         Vector<Vector<Int> >& outToIn,
+                                         Vector<Vector<int> >& outToIn,
                                          const bool areSelecting)
 {
 
@@ -747,34 +747,34 @@ bool MSTransformDataHandler::getCorrMaps(MSSelection& mssel,
     bool cando = true;
 
     // The total number of polids
-    uInt npol = ms.polarization().nrow();
+    unsigned int npol = ms.polarization().nrow();
 
     // Nominally empty selection for all polids
     outToIn.resize(npol);
-    outToIn.set(Vector<Int> ());
+    outToIn.set(Vector<int> ());
     if (areSelecting)
     {
         // Get the corr indices as an ordered map
-        std::map<Int, Vector<Vector<Int> > > corrmap(mssel.getCorrMap(&ms));
+        std::map<int, Vector<Vector<int> > > corrmap(mssel.getCorrMap(&ms));
 
         // Iterate over the ordered map to fill the vector maps
         for ( auto mi = corrmap.begin( ); mi != corrmap.end( ); ++mi)
         {
-            Int pol = mi->first;
+            int pol = mi->first;
             std::vector<int> correlations_idx = mi->second[0].tovector();
             std::sort(correlations_idx.begin(), correlations_idx.end());
-            outToIn[pol] = Vector<Int>(correlations_idx);
+            outToIn[pol] = Vector<int>(correlations_idx);
         }
     }
     else
     { 	// Make outToIn an identity map.
-        ScalarColumn<Int> numCorr(ms.polarization(),MSPolarization::columnName(MSPolarization::NUM_CORR));
+        ScalarColumn<int> numCorr(ms.polarization(),MSPolarization::columnName(MSPolarization::NUM_CORR));
 
-        for (uInt polid = 0; polid < npol; ++polid)
+        for (unsigned int polid = 0; polid < npol; ++polid)
         {
-            uInt ncorr = numCorr(polid);
+            unsigned int ncorr = numCorr(polid);
             outToIn[polid].resize(ncorr);
-            for (uInt cid = 0; cid < ncorr; ++cid)
+            for (unsigned int cid = 0; cid < ncorr; ++cid)
             {
                 outToIn[polid][cid] = cid;
             }
@@ -787,7 +787,7 @@ bool MSTransformDataHandler::getCorrMaps(MSSelection& mssel,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformDataHandler::selectTime(Double timeBin, String timerng)
+void MSTransformDataHandler::selectTime(double timeBin, String timerng)
 {
 	timeBin_p   = timeBin;
 	timeRange_p = timerng;
@@ -800,7 +800,7 @@ bool MSTransformDataHandler::makeMSBasicStructure(String& msname,
                                                   String& colname,
                                                   bool produceModel,
                                                   bool createWeightSpectrumCols,
-                                                  const Vector<Int>& tileShape,
+                                                  const Vector<int>& tileShape,
                                                   const String& combine,
                                                   Table::TableOption option)
 {
@@ -808,7 +808,7 @@ bool MSTransformDataHandler::makeMSBasicStructure(String& msname,
         os << LogIO::DEBUG1 << "Preparing to setup output MS with createWeightSpectrumCols: "
            << createWeightSpectrumCols << LogIO::POST;;
 
-	if ((spw_p.nelements() > 0) && (max(spw_p) >= Int(ms_p.spectralWindow().nrow())))
+	if ((spw_p.nelements() > 0) && (max(spw_p) >= int(ms_p.spectralWindow().nrow())))
 	{
 		os << LogIO::SEVERE << "SpectralWindow selection contains elements that do not exist in this MS" << LogIO::POST;
 		ms_p = MeasurementSet();
@@ -921,7 +921,7 @@ bool MSTransformDataHandler::makeMSBasicStructure(String& msname,
 bool MSTransformDataHandler::isAllColumns(const Vector<MS::PredefinedColumns>& colNames)
 {
 	bool dCol = false, mCol = false, cCol = false;
-	for (uInt i = 0; i < colNames.nelements(); i++)
+	for (unsigned int i = 0; i < colNames.nelements(); i++)
 	{
 		if (colNames[i] == MS::DATA) dCol = true;
 		else if (colNames[i] == MS::MODEL_DATA) mCol = true;
@@ -1013,12 +1013,12 @@ bool MSTransformDataHandler::makeSelection()
 	spw2ddid_p = thisSelection.getSPWDDIDList(elms);
 
 	const MSDataDescription ddtable = elms->dataDescription();
-	ScalarColumn<Int> polId(ddtable,MSDataDescription::columnName(MSDataDescription::POLARIZATION_ID));
+	ScalarColumn<int> polId(ddtable,MSDataDescription::columnName(MSDataDescription::POLARIZATION_ID));
 	const MSPolarization poltable = elms->polarization();
-	ArrayColumn<Int> pols(poltable,MSPolarization::columnName(MSPolarization::CORR_TYPE));
+	ArrayColumn<int> pols(poltable,MSPolarization::columnName(MSPolarization::CORR_TYPE));
 
 	// Get the list of DDI for the selected polarizations
-	Vector<Int> polDDIList = thisSelection.getDDIDList(elms);
+	Vector<int> polDDIList = thisSelection.getDDIDList(elms);
 
 	// When polDDIList is empty, do not do an intersection
 	bool doIntersection = true;
@@ -1030,11 +1030,11 @@ bool MSTransformDataHandler::makeSelection()
 	// intersection between selected DDI from spw selection and
 	// selected DDI from polarization selection
 	if (doIntersection) {
-		Vector<Int> intersectedDDI = set_intersection(spw2ddid_p, polDDIList);
-		uInt nddids = intersectedDDI.size();
+		Vector<int> intersectedDDI = set_intersection(spw2ddid_p, polDDIList);
+		unsigned int nddids = intersectedDDI.size();
 		if (nddids > 0){
 			spw2ddid_p.resize(nddids);
-			for (uInt ii = 0; ii < nddids; ++ii){
+			for (unsigned int ii = 0; ii < nddids; ++ii){
 				spw2ddid_p[ii] = intersectedDDI[ii];
 			}
 		}
@@ -1046,15 +1046,15 @@ bool MSTransformDataHandler::makeSelection()
 
 
 	// This is actually the number of selected DDI
-	uInt nDDIs = spw2ddid_p.size();
+	unsigned int nDDIs = spw2ddid_p.size();
 
 	inNumCorr_p.resize(nDDIs);
 	ncorr_p.resize(nDDIs);
 
 	// Map the correlations from input selected DDI to output
-	for (uInt k = 0; k < nDDIs; ++k)
+	for (unsigned int k = 0; k < nDDIs; ++k)
 	{
-		Int ddid = spw2ddid_p[k];
+		int ddid = spw2ddid_p[k];
 
 		// Number of input correlations for each DDI
 		// It reads the nelements of the CORR_TYPE column cell
@@ -1104,18 +1104,18 @@ bool MSTransformDataHandler::makeSelection()
 
 		// jagonzal: Scanning the main table is extremely inefficient, and depends on TaQL
 		//           Therefore simply remove the negated antennas from getAntenna1List
-		vector<Int> antsSel;
+		vector<int> antsSel;
 
 		// Get antennas selected on position 1
-		Vector<Int> ant1List = thisSelection.getAntenna1List();
-		for (uInt idx=0;idx<ant1List.size();idx++)
+		Vector<int> ant1List = thisSelection.getAntenna1List();
+		for (unsigned int idx=0;idx<ant1List.size();idx++)
 		{
 			if (ant1List(idx) >= 0) antsSel.push_back(ant1List(idx));
 		}
 
 		// Get antennas selected on position 2
-		Vector<Int> ant2List = thisSelection.getAntenna2List();
-		for (uInt idx=0;idx<ant2List.size();idx++)
+		Vector<int> ant2List = thisSelection.getAntenna2List();
+		for (unsigned int idx=0;idx<ant2List.size();idx++)
 		{
 			if (ant2List(idx) >= 0) antsSel.push_back(ant2List(idx));
 		}
@@ -1124,9 +1124,9 @@ bool MSTransformDataHandler::makeSelection()
 		std::sort(antsSel.begin(), antsSel.end());
 		antsSel.erase(std::unique(antsSel.begin(), antsSel.end()),antsSel.end());
 
-		Vector<Int> selAnts(antsSel);
-		uInt nAnts = selAnts.size();
-		Int maxAnt = max(selAnts);
+		Vector<int> selAnts(antsSel);
+		unsigned int nAnts = selAnts.size();
+		int maxAnt = max(selAnts);
 
 		if (maxAnt < 0)
 		{
@@ -1141,7 +1141,7 @@ bool MSTransformDataHandler::makeSelection()
 		//So if you see -1 in the main, feed, or pointing tables, fix it
 		antNewIndex_p.set(-1);
 
-    for (uInt k = 0; k < nAnts; ++k)
+    for (unsigned int k = 0; k < nAnts; ++k)
       antNewIndex_p[selAnts[k]] = k;
 
     //If the total number of output antennas is the same as the input antennas
@@ -1174,11 +1174,11 @@ bool MSTransformDataHandler::makeSelection()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const Int nchan,
-                                                const Int nCorr, const String& telescop,
+MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const int nchan,
+                                                const int nCorr, const String& telescop,
                                                 const Vector<MS::PredefinedColumns>& colNames,
                                                 bool createWeightSpectrumCols,
-                                                const Int obstype, const bool compress,
+                                                const int obstype, const bool compress,
                                                 const asdmStManUseAlternatives asdmStManUse,
                                                 Table::TableOption option)
  {
@@ -1192,11 +1192,11 @@ MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const 
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
- MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const Int nchan,
-                                                 const Int nCorr,
+ MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const int nchan,
+                                                 const int nCorr,
                                                  const Vector<MS::PredefinedColumns>& colNamesTok,
                                                  bool createWeightSpectrumCols,
-                                                 const Vector<Int>& tshape, const bool compress,
+                                                 const Vector<int>& tshape, const bool compress,
                                                  const asdmStManUseAlternatives asdmStManUse,
                                                  Table::TableOption option)
  {
@@ -1242,7 +1242,7 @@ MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const 
 	// Even though we know the data is going to be the same shape throughout I'll
 	// still create a column that has a variable shape as this will permit MS's
 	// with other shapes to be appended.
-	uInt ncols = colNamesTok.nelements();
+	unsigned int ncols = colNamesTok.nelements();
 	const bool mustWriteOnlyToData = mustConvertToData(ncols, colNamesTok);
 	if (mustWriteOnlyToData)
 	{
@@ -1259,7 +1259,7 @@ MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const 
 	else
 	{
 		tiledDataNames.resize(ncols);
-		for (uInt i = 0; i < ncols; ++i)
+		for (unsigned int i = 0; i < ncols; ++i)
 		{
 			// Unfortunately MS::PredefinedColumns aren't ordered so that
 			// I can just check if colNamesTok[i] is in the "data range".
@@ -1315,7 +1315,7 @@ MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const 
 
 	SetupNewTable newtab(MSFileName, td, option);
 
-	uInt cache_val = 32768;
+	unsigned int cache_val = 32768;
 
 	// Set the default Storage Manager to be the Incr one
 	IncrementalStMan incrStMan("ISMData", cache_val);
@@ -1383,7 +1383,7 @@ MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const 
 	}
 	else
 	{
-		for (uInt i = 0; i < ncols; ++i)
+		for (unsigned int i = 0; i < ncols; ++i)
 		{
 			TiledShapeStMan tiledStMan1Data(tiledDataNames[i], tileShape);
 			newtab.bindColumn(MS::columnName(colNamesTok[i]), tiledStMan1Data);
@@ -1570,20 +1570,20 @@ bool MSTransformDataHandler::fillFieldTable()
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
-	uInt nAddedCols = addOptionalColumns(mssel_p.field(), msOut_p.field(), true);
+	unsigned int nAddedCols = addOptionalColumns(mssel_p.field(), msOut_p.field(), true);
 
 	MSFieldColumns msField(msOut_p.field());
 
 	const MSFieldColumns& fieldIn = mscIn_p->field();
 	ScalarColumn<String> code(fieldIn.code());
-	ArrayColumn<Double> delayDir(fieldIn.delayDir());
+	ArrayColumn<double> delayDir(fieldIn.delayDir());
 	ScalarColumn<bool> flagRow(fieldIn.flagRow());
 	ScalarColumn<String> name(fieldIn.name());
-	ScalarColumn<Int> numPoly(fieldIn.numPoly());
-	ArrayColumn<Double> phaseDir(fieldIn.phaseDir());
-	ArrayColumn<Double> refDir(fieldIn.referenceDir());
-	ScalarColumn<Int> sourceId(fieldIn.sourceId());
-	ScalarColumn<Double> time(fieldIn.time());
+	ScalarColumn<int> numPoly(fieldIn.numPoly());
+	ArrayColumn<double> phaseDir(fieldIn.phaseDir());
+	ArrayColumn<double> refDir(fieldIn.referenceDir());
+	ScalarColumn<int> sourceId(fieldIn.sourceId());
+	ScalarColumn<double> time(fieldIn.time());
 
 	String refstr;
 	String nameVarRefColDelayDir, nameVarRefColPhaseDir, nameVarRefColRefDir;
@@ -1608,10 +1608,10 @@ bool MSTransformDataHandler::fillFieldTable()
 		delayDir.keywordSet().asRecord("MEASINFO").get("TabRefTypes", refTypeV);
 		msField.delayDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefTypes", refTypeV);
 
-		Vector<uInt> refCodeV;
+		Vector<unsigned int> refCodeV;
 		delayDir.keywordSet().asRecord("MEASINFO").get("TabRefCodes", refCodeV);
 		msField.delayDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefCodes", refCodeV);
-		Int refid = msField.delayDir().keywordSet().asRecord("MEASINFO").fieldNumber("Ref");
+		int refid = msField.delayDir().keywordSet().asRecord("MEASINFO").fieldNumber("Ref");
 
 		// Erase the redundant Ref keyword
 		if (refid >= 0)
@@ -1638,11 +1638,11 @@ bool MSTransformDataHandler::fillFieldTable()
 		phaseDir.keywordSet().asRecord("MEASINFO").get("TabRefTypes", refTypeV);
 		msField.phaseDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefTypes", refTypeV);
 
-		Vector<uInt> refCodeV;
+		Vector<unsigned int> refCodeV;
 		phaseDir.keywordSet().asRecord("MEASINFO").get("TabRefCodes", refCodeV);
 		msField.phaseDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefCodes", refCodeV);
 
-		Int refid = msField.phaseDir().keywordSet().asRecord("MEASINFO").fieldNumber("Ref");
+		int refid = msField.phaseDir().keywordSet().asRecord("MEASINFO").fieldNumber("Ref");
 		if (refid >= 0)
 		{
 			msField.phaseDir().rwKeywordSet().asrwRecord("MEASINFO").removeField(RecordFieldId(refid));
@@ -1668,11 +1668,11 @@ bool MSTransformDataHandler::fillFieldTable()
 		refDir.keywordSet().asRecord("MEASINFO").get("TabRefTypes", refTypeV);
 		msField.referenceDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefTypes", refTypeV);
 
-		Vector<uInt> refCodeV;
+		Vector<unsigned int> refCodeV;
 		refDir.keywordSet().asRecord("MEASINFO").get("TabRefCodes", refCodeV);
 		msField.referenceDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefCodes", refCodeV);
 
-		Int refid = msField.referenceDir().keywordSet().asRecord("MEASINFO").fieldNumber("Ref");
+		int refid = msField.referenceDir().keywordSet().asRecord("MEASINFO").fieldNumber("Ref");
 		if (refid >= 0)
 		{
 			msField.referenceDir().rwKeywordSet().asrwRecord("MEASINFO").removeField(RecordFieldId(refid));
@@ -1704,7 +1704,7 @@ bool MSTransformDataHandler::fillFieldTable()
 
 		msOut_p.field().addRow(fieldid_p.nelements());
 
-		for (uInt k = 0; k < fieldid_p.nelements(); ++k)
+		for (unsigned int k = 0; k < fieldid_p.nelements(); ++k)
 		{
 			fieldRelabel_p[fieldid_p[k]] = k;
 
@@ -1717,7 +1717,7 @@ bool MSTransformDataHandler::fillFieldTable()
 			msField.referenceDir().put(k, refDir(fieldid_p[k]));
 			msField.time().put(k, time(fieldid_p[k]));
 
-			Int inSrcID = sourceId(fieldid_p[k]);
+			int inSrcID = sourceId(fieldid_p[k]);
 			if (inSrcID < 0)
 			{
 				msField.sourceId().put(k, -1);
@@ -1735,9 +1735,9 @@ bool MSTransformDataHandler::fillFieldTable()
 			// need to copy the reference column
 			if (!nameVarRefColDelayDir.empty())
 			{
-				ScalarColumn<Int> dM(mssel_p.field(), nameVarRefColDelayDir);
-				ScalarColumn<Int> cdMDirRef(msOut_p.field(),nameVarRefColDelayDir);
-				for (uInt k = 0; k < fieldid_p.nelements(); ++k)
+				ScalarColumn<int> dM(mssel_p.field(), nameVarRefColDelayDir);
+				ScalarColumn<int> cdMDirRef(msOut_p.field(),nameVarRefColDelayDir);
+				for (unsigned int k = 0; k < fieldid_p.nelements(); ++k)
 				{
 					cdMDirRef.put(k, dM(fieldid_p[k]));
 				}
@@ -1746,9 +1746,9 @@ bool MSTransformDataHandler::fillFieldTable()
 			// need to copy the reference column
 			if (!nameVarRefColPhaseDir.empty())
 			{
-				ScalarColumn<Int> dM(mssel_p.field(), nameVarRefColPhaseDir);
-				ScalarColumn<Int> cdMDirRef(msOut_p.field(),nameVarRefColPhaseDir);
-				for (uInt k = 0; k < fieldid_p.nelements(); ++k)
+				ScalarColumn<int> dM(mssel_p.field(), nameVarRefColPhaseDir);
+				ScalarColumn<int> cdMDirRef(msOut_p.field(),nameVarRefColPhaseDir);
+				for (unsigned int k = 0; k < fieldid_p.nelements(); ++k)
 				{
 					cdMDirRef.put(k, dM(fieldid_p[k]));
 				}
@@ -1757,9 +1757,9 @@ bool MSTransformDataHandler::fillFieldTable()
 			// need to copy the reference column
 			if (!nameVarRefColRefDir.empty())
 			{
-				ScalarColumn<Int> dM(mssel_p.field(), nameVarRefColRefDir);
-				ScalarColumn<Int> cdMDirRef(msOut_p.field(),nameVarRefColRefDir);
-				for (uInt k = 0; k < fieldid_p.nelements(); ++k)
+				ScalarColumn<int> dM(mssel_p.field(), nameVarRefColRefDir);
+				ScalarColumn<int> cdMDirRef(msOut_p.field(),nameVarRefColRefDir);
+				for (unsigned int k = 0; k < fieldid_p.nelements(); ++k)
 				{
 					cdMDirRef.put(k, dM(fieldid_p[k]));
 				}
@@ -1783,11 +1783,11 @@ bool MSTransformDataHandler::copyEphemerisTable(MSFieldColumns & msField)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 	const MSFieldColumns& fieldIn = mscIn_p->field();
-	ScalarColumn<Int> eID(fieldIn.ephemerisId());
+	ScalarColumn<int> eID(fieldIn.ephemerisId());
 
 	if (eID.hasContent())
 	{
-		uInt nField;
+		unsigned int nField;
 		if (reindex_p)
 		{
 			nField = fieldid_p.nelements();
@@ -1800,9 +1800,9 @@ bool MSTransformDataHandler::copyEphemerisTable(MSFieldColumns & msField)
 		String destPathName = Path(msOut_p.field().tableName()).absoluteName();
 		ScalarColumn<String> name(fieldIn.name());
 
-		for (uInt k = 0; k < nField; ++k)
+		for (unsigned int k = 0; k < nField; ++k)
 		{
-			uInt fieldId;
+			unsigned int fieldId;
 			if (reindex_p)
 			{
 				fieldId = fieldid_p[k];
@@ -1812,7 +1812,7 @@ bool MSTransformDataHandler::copyEphemerisTable(MSFieldColumns & msField)
 				fieldId = k;
 			}
 
-			Int theEphId = eID(fieldId);
+			int theEphId = eID(fieldId);
 
 			// There is an ephemeris attached to this field
 			if (theEphId > -1)
@@ -1863,21 +1863,21 @@ bool MSTransformDataHandler::fillPolTable()
 
 	// Input polarization table
 	const MSPolarization &poltable = mssel_p.polarization();
-	ScalarColumn<Int> numCorr(poltable,MSPolarization::columnName(MSPolarization::NUM_CORR));
-	ArrayColumn<Int> corrType(poltable,MSPolarization::columnName(MSPolarization::CORR_TYPE));
-	ArrayColumn<Int> corrProd(poltable,MSPolarization::columnName(MSPolarization::CORR_PRODUCT));
+	ScalarColumn<int> numCorr(poltable,MSPolarization::columnName(MSPolarization::NUM_CORR));
+	ArrayColumn<int> corrType(poltable,MSPolarization::columnName(MSPolarization::CORR_TYPE));
+	ArrayColumn<int> corrProd(poltable,MSPolarization::columnName(MSPolarization::CORR_PRODUCT));
 	ScalarColumn<bool> flagRow(poltable,MSPolarization::columnName(MSPolarization::FLAG_ROW));
 
 	// Output polarization table
 	MSPolarizationColumns& msPol(msc_p->polarization());
 
 	// Fill output polarization table
-	uInt nPol = poltable.nrow(); // nOutputPol = nInputPol (no PolId re-index)
+	unsigned int nPol = poltable.nrow(); // nOutputPol = nInputPol (no PolId re-index)
 	corrSlice_p.resize(nPol);
-	for (uInt polId = 0; polId < nPol; polId++)
+	for (unsigned int polId = 0; polId < nPol; polId++)
 	{
-		uInt ncorr = inPolOutCorrToInCorrMap_p[polId].nelements();
-		const Vector<Int> inCT(corrType(polId));
+		unsigned int ncorr = inPolOutCorrToInCorrMap_p[polId].nelements();
+		const Vector<int> inCT(corrType(polId));
 
 		// Add row
 		msOut_p.polarization().addRow();
@@ -1914,17 +1914,17 @@ bool MSTransformDataHandler::fillPolTable()
 		}
 
 		// Apply slices to correlation type and product
-		Vector<Int> outCT;
-		const Matrix<Int> inCP(corrProd(polId));
-		Matrix<Int> outCP;
+		Vector<int> outCT;
+		const Matrix<int> inCP(corrProd(polId));
+		Matrix<int> outCP;
 		outCT.resize(ncorr);
 		outCP.resize(2, ncorr);
-		for (uInt k = 0; k < ncorr; ++k)
+		for (unsigned int k = 0; k < ncorr; ++k)
 		{
-			Int inCorrInd = inPolOutCorrToInCorrMap_p[polId][k];
+			int inCorrInd = inPolOutCorrToInCorrMap_p[polId][k];
 
 			outCT[k] = inCT[inCorrInd];
-			for (uInt feedind = 0; feedind < 2; ++feedind)
+			for (unsigned int feedind = 0; feedind < 2; ++feedind)
 			{
 				outCP(feedind, k) = inCP(feedind, inCorrInd);
 			}
@@ -1947,34 +1947,34 @@ bool MSTransformDataHandler::fillDDITable()
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
 	// Input selected DDIs based on joint SPW-Pol selection
-	uInt nddid = spw2ddid_p.size();
+	unsigned int nddid = spw2ddid_p.size();
 
 	// Input ddi table
 	const MSDataDescription &inputDDI = mssel_p.dataDescription();
 
-	ScalarColumn<Int> polIdCol(inputDDI, MSDataDescription::columnName(MSDataDescription::POLARIZATION_ID));
-	ScalarColumn<Int> spwIdCol(inputDDI,MSDataDescription::columnName(MSDataDescription::SPECTRAL_WINDOW_ID));
+	ScalarColumn<int> polIdCol(inputDDI, MSDataDescription::columnName(MSDataDescription::POLARIZATION_ID));
+	ScalarColumn<int> spwIdCol(inputDDI,MSDataDescription::columnName(MSDataDescription::SPECTRAL_WINDOW_ID));
 
 	// Get selected SPWs
-	Vector<Int> selectedSpwIds(nddid);
-	for (uInt row=0; row<spw2ddid_p.size(); ++row)
+	Vector<int> selectedSpwIds(nddid);
+	for (unsigned int row=0; row<spw2ddid_p.size(); ++row)
 	{
 		selectedSpwIds[row] = spwIdCol(spw2ddid_p[row]);
 	}
 
 	// Get list of unique selected SPWs
 	bool option(false);
-	Sort sortSpws(spw_p.getStorage(option), sizeof(Int));
-	sortSpws.sortKey((uInt) 0, TpInt);
-	Vector<uInt> spwsortindex, spwuniqinds;
+	Sort sortSpws(spw_p.getStorage(option), sizeof(int));
+	sortSpws.sortKey((unsigned int) 0, TpInt);
+	Vector<unsigned int> spwsortindex, spwuniqinds;
 	sortSpws.sort(spwsortindex, spw_p.nelements());
-	uInt nuniqSpws = sortSpws.unique(spwuniqinds, spwsortindex);
+	unsigned int nuniqSpws = sortSpws.unique(spwuniqinds, spwsortindex);
 	spw_uniq_p.resize(nuniqSpws);
 
 	// Make map from input to output SPWs
 	spwRelabel_p.resize(mscIn_p->spectralWindow().nrow());
 	spwRelabel_p.set(-1);
-	for (uInt k = 0; k < nuniqSpws; ++k)
+	for (unsigned int k = 0; k < nuniqSpws; ++k)
 	{
 		spw_uniq_p[k] = spw_p[spwuniqinds[k]];
 		spwRelabel_p[spw_uniq_p[k]] = k;
@@ -1988,22 +1988,22 @@ bool MSTransformDataHandler::fillDDITable()
 	}
 
 	// Output SPECTRAL_WINDOW_ID column
-	Vector<Int> newSPWId(nddid);
-	for (uInt ddi=0; ddi<nddid; ddi++)
+	Vector<int> newSPWId(nddid);
+	for (unsigned int ddi=0; ddi<nddid; ddi++)
 	{
 		newSPWId[ddi] = spwRelabel_p[spwIdCol(spw2ddid_p[ddi])];
 	}
 
 	// Output POLARIZATION_ID column
-	Vector<Int> newPolId(nddid);
-	for (uInt ddi=0; ddi<nddid; ddi++)
+	Vector<int> newPolId(nddid);
+	for (unsigned int ddi=0; ddi<nddid; ddi++)
 	{
 		newPolId[ddi] = polIdCol(spw2ddid_p[ddi]);
 	}
 
 	// Fill output DDI table
 	MSDataDescColumns& outputDDI(msc_p->dataDescription());
-	for (uInt ddi=0; ddi<nddid; ddi++)
+	for (unsigned int ddi=0; ddi<nddid; ddi++)
 	{
 		msOut_p.dataDescription().addRow();
 		outputDDI.flagRow().put(ddi, false);
@@ -2043,14 +2043,14 @@ bool MSTransformDataHandler::fillSPWTable()
 	bool haveSpwCorrBit = mssel_p.spectralWindow().tableDesc().isColumn("SDM_CORR_BIT") &&
                               mssel_p.spectralWindow().tableDesc().columnDescSet().isDefined("SDM_CORR_BIT");
 
-	uInt nuniqSpws = spw_uniq_p.size();
+	unsigned int nuniqSpws = spw_uniq_p.size();
 
 	// This sets the number of input channels for each spw. But
 	// it considers that a SPW ID contains only one set of channels.
 	// I hope this is true!!
 	// Write to SPECTRAL_WINDOW table
 	inNumChan_p.resize(spw_p.nelements());
-	for (uInt k = 0; k < spw_p.nelements(); ++k)
+	for (unsigned int k = 0; k < spw_p.nelements(); ++k)
 	{
 	        inNumChan_p[k] = inSpWCols.numChan()(spw_p[k]);
 	}
@@ -2067,20 +2067,20 @@ bool MSTransformDataHandler::fillSPWTable()
 	}
 
 
-	Vector<Vector<Int> > spwinds_of_uniq_spws(nuniqSpws);
+	Vector<Vector<int> > spwinds_of_uniq_spws(nuniqSpws);
 	totnchan_p.resize(nuniqSpws);
-	for (uInt k = 0; k < nuniqSpws; ++k)
+	for (unsigned int k = 0; k < nuniqSpws; ++k)
 	{
-		Int maxchan = 0;
-		uInt j = 0;
+		int maxchan = 0;
+		unsigned int j = 0;
 
 		totnchan_p[k] = 0;
 		spwinds_of_uniq_spws[k].resize();
-		for (uInt spwind = 0; spwind < spw_p.nelements(); ++spwind)
+		for (unsigned int spwind = 0; spwind < spw_p.nelements(); ++spwind)
 		{
 			if (spw_p[spwind] == spw_uniq_p[k])
 			{
-				Int highchan = nchan_p[spwind] * chanStep_p[spwind] + chanStart_p[spwind];
+				int highchan = nchan_p[spwind] * chanStep_p[spwind] + chanStart_p[spwind];
 
 				if (highchan > maxchan) maxchan = highchan;
 
@@ -2106,24 +2106,24 @@ bool MSTransformDataHandler::fillSPWTable()
 
 	// min_k is an index for getting an spw index via spw_uniq_p[min_k].
 	// k is an index for getting an spw index via spw_p[k].
-	for (uInt min_k = 0; min_k < nuniqSpws; ++min_k)
+	for (unsigned int min_k = 0; min_k < nuniqSpws; ++min_k)
 	{
-		uInt k = spwinds_of_uniq_spws[min_k][0];
-		uInt outSPWId = reindex_p? min_k : spw_p[k];
+		unsigned int k = spwinds_of_uniq_spws[min_k][0];
+		unsigned int outSPWId = reindex_p? min_k : spw_p[k];
 
 		if (spwinds_of_uniq_spws[min_k].nelements() > 1 || nchan_p[k] != inSpWCols.numChan()(spw_p[k]))
 		{
-			Vector<Double> effBWIn = inSpWCols.effectiveBW()(spw_uniq_p[min_k]);
-			Int nOutChan = totnchan_p[min_k];
-			Vector<Double> chanFreqOut(nOutChan);
-			Vector<Double> chanFreqIn = inSpWCols.chanFreq()(spw_uniq_p[min_k]);
-			Vector<Double> chanWidthOut(nOutChan);
-			Vector<Double> chanWidthIn = inSpWCols.chanWidth()(spw_uniq_p[min_k]);
-			Vector<Double> spwResolOut(nOutChan);
-			Vector<Double> spwResolIn = inSpWCols.resolution()(spw_uniq_p[min_k]);
-			Vector<Double> effBWOut(nOutChan);
-			Int outChan = 0;
-			Int outChanNotDropped = 0;
+			Vector<double> effBWIn = inSpWCols.effectiveBW()(spw_uniq_p[min_k]);
+			int nOutChan = totnchan_p[min_k];
+			Vector<double> chanFreqOut(nOutChan);
+			Vector<double> chanFreqIn = inSpWCols.chanFreq()(spw_uniq_p[min_k]);
+			Vector<double> chanWidthOut(nOutChan);
+			Vector<double> chanWidthIn = inSpWCols.chanWidth()(spw_uniq_p[min_k]);
+			Vector<double> spwResolOut(nOutChan);
+			Vector<double> spwResolIn = inSpWCols.resolution()(spw_uniq_p[min_k]);
+			Vector<double> effBWOut(nOutChan);
+			int outChan = 0;
+			int outChanNotDropped = 0;
 
 			keepShape_p = false;
 
@@ -2132,20 +2132,20 @@ bool MSTransformDataHandler::fillSPWTable()
 			bool neginc = chanFreqIn[chanFreqIn.nelements() - 1] < chanFreqIn[0];
 
 			effBWOut.set(0.0);
-			Double totalBW = 0.0;
-			for (uInt rangeNum = 0; rangeNum < spwinds_of_uniq_spws[min_k].nelements(); ++rangeNum)
+			double totalBW = 0.0;
+			for (unsigned int rangeNum = 0; rangeNum < spwinds_of_uniq_spws[min_k].nelements(); ++rangeNum)
 			{
 				k = spwinds_of_uniq_spws[min_k][rangeNum];
 
-				Int span = chanStep_p[k] * widths_p[k];
+				int span = chanStep_p[k] * widths_p[k];
 
-				for (Int j = 0; j < nchan_p[k]; ++j)
+				for (int j = 0; j < nchan_p[k]; ++j)
 				{
-					Int inpChan = chanStart_p[k] + j * span;
+					int inpChan = chanStart_p[k] + j * span;
 
 					if (span >= 1)
 					{
-						Int lastChan = inpChan + span - 1;
+						int lastChan = inpChan + span - 1;
 
 						if (lastChan > chanEnd_p[k])
 						{
@@ -2154,7 +2154,7 @@ bool MSTransformDataHandler::fillSPWTable()
 							// fewer input channels than the other bins.
 							lastChan = chanEnd_p[k];
 
-							Int nchan = lastChan - inpChan + 1;
+							int nchan = lastChan - inpChan + 1;
 							os 	<< LogIO::NORMAL
 								<< "The last output channel of spw "
 								<< spw_p[k] << " has only " << nchan
@@ -2168,7 +2168,7 @@ bool MSTransformDataHandler::fillSPWTable()
 						}
 						else
 						{
-							for (Int inputChan = inpChan;inputChan<=lastChan;inputChan++)
+							for (int inputChan = inpChan;inputChan<=lastChan;inputChan++)
 							{
 								spwSelectedChannelMap_p[spw_p[k]][outChanNotDropped].push_back(inputChan);
 							}
@@ -2178,7 +2178,7 @@ bool MSTransformDataHandler::fillSPWTable()
 						chanFreqOut[outChan] = (chanFreqIn[inpChan]
 								+ chanFreqIn[lastChan]) / 2;
 
-						Double sep = chanFreqIn[lastChan] - chanFreqIn[inpChan];
+						double sep = chanFreqIn[lastChan] - chanFreqIn[inpChan];
 
 						if (neginc) sep = -sep;
 
@@ -2188,7 +2188,7 @@ bool MSTransformDataHandler::fillSPWTable()
 
 						spwResolOut[outChan] = 0.5 * (spwResolIn[inpChan] + spwResolIn[lastChan]) + sep;
 
-						for (Int avgChan = inpChan; avgChan <= lastChan; avgChan += chanStep_p[k])
+						for (int avgChan = inpChan; avgChan <= lastChan; avgChan += chanStep_p[k])
 						{
 							effBWOut[outChan] += effBWIn[avgChan];
 						}
@@ -2247,8 +2247,8 @@ bool MSTransformDataHandler::fillSPWTable()
         }
         if (haveSpwSNB) 
         {
-            ScalarColumn<Int> inSnbCol(mssel_p.spectralWindow(), "SDM_NUM_BIN");
-            ScalarColumn<Int> outSnbCol(msOut_p.spectralWindow(), "SDM_NUM_BIN");
+            ScalarColumn<int> inSnbCol(mssel_p.spectralWindow(), "SDM_NUM_BIN");
+            ScalarColumn<int> outSnbCol(msOut_p.spectralWindow(), "SDM_NUM_BIN");
             outSnbCol.put(outSPWId, inSnbCol(spw_p[k]));
         }
         if (haveSpwCorrBit) 
@@ -2263,20 +2263,20 @@ bool MSTransformDataHandler::fillSPWTable()
 			if (reindex_p)
 			{
 				// Get list of SPWs associated to his one
-				std::vector<Int> selectedSPWs = spw_p.tovector();
+				std::vector<int> selectedSPWs = spw_p.tovector();
 
 				// Get the list of selected SPWs and association nature
-				Array<Int> assocSpwId = inSpWCols.assocSpwId()(spw_p[k]);
+				Array<int> assocSpwId = inSpWCols.assocSpwId()(spw_p[k]);
 				Array<String> assocNature = inSpWCols.assocNature()(spw_p[k]);
 
 				// Find which associated SPWs are selected, and store the transformed Id
-				std::vector<Int>::iterator findIt;
-				std::vector<Int> selectedAssocSpwId;
+				std::vector<int>::iterator findIt;
+				std::vector<int> selectedAssocSpwId;
 				std::vector<String> selectedAssocNature;
-				for (uInt idx=0;idx<assocSpwId.size();idx++)
+				for (unsigned int idx=0;idx<assocSpwId.size();idx++)
 				{
 					IPosition pos(1,idx);
-					Int spw = assocSpwId(pos);
+					int spw = assocSpwId(pos);
 					findIt = find (selectedSPWs.begin(), selectedSPWs.end(), spw);
 					if (findIt != selectedSPWs.end())
 					{
@@ -2286,7 +2286,7 @@ bool MSTransformDataHandler::fillSPWTable()
 				}
 
 				// Store selected associated SPW Ids
-				Vector<Int> selectedAssocSpwIdVector(selectedAssocSpwId);
+				Vector<int> selectedAssocSpwIdVector(selectedAssocSpwId);
 				msSpW.assocSpwId().put(min_k, selectedAssocSpwIdVector);
 
 				// Store selected association nature
@@ -2310,22 +2310,22 @@ bool MSTransformDataHandler::fillSPWTable()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-uInt MSTransformDataHandler::addOptionalColumns(const Table& inTab, Table& outTab,const bool beLazy)
+unsigned int MSTransformDataHandler::addOptionalColumns(const Table& inTab, Table& outTab,const bool beLazy)
 {
-	uInt nAdded = 0;
+	unsigned int nAdded = 0;
 	const TableDesc& inTD = inTab.actualTableDesc();
 
 	// Only rely on the # of columns if you are sure that inTab and outTab
 	// can't have the same # of columns without having _different_ columns,
 	// i.e. use beLazy if outTab.actualTableDesc() is in its default state.
-	uInt nInCol = inTD.ncolumn();
+	unsigned int nInCol = inTD.ncolumn();
 	if (!beLazy || nInCol > outTab.actualTableDesc().ncolumn())
 	{
 		LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
 		Vector<String> oldColNames = inTD.columnNames();
 
-		for (uInt k = 0; k < nInCol; ++k)
+		for (unsigned int k = 0; k < nInCol; ++k)
 		{
 			if (!outTab.actualTableDesc().isColumn(oldColNames[k]))
 			{
@@ -2360,9 +2360,9 @@ void MSTransformDataHandler::relabelSources()
 	{
 		// Note that mscIn_p->field().sourceId() has ALL of the
 		// sourceIDs in the input MS, not just the selected ones.
-		const Vector<Int>& inSrcIDs = mscIn_p->field().sourceId().getColumn();
+		const Vector<int>& inSrcIDs = mscIn_p->field().sourceId().getColumn();
 
-		Int highestInpSrc = max(inSrcIDs);
+		int highestInpSrc = max(inSrcIDs);
 
 		// Ensure space for -1.
 		if (highestInpSrc < 0) highestInpSrc = 0;
@@ -2373,10 +2373,10 @@ void MSTransformDataHandler::relabelSources()
 
 		// Enable sourceIDs that are actually referred
 		// by selected fields, and remap them using j.
-		uInt j = 0;
-		for (uInt k = 0; k < fieldid_p.nelements(); ++k)
+		unsigned int j = 0;
+		for (unsigned int k = 0; k < fieldid_p.nelements(); ++k)
 		{
-			Int fldInSrcID = inSrcIDs[fieldid_p[k]];
+			int fldInSrcID = inSrcIDs[fieldid_p[k]];
 
 			if (fldInSrcID > -1)
 			{
@@ -2422,18 +2422,18 @@ void MSTransformDataHandler::copySubtable(const String& tabName, const Table& in
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformDataHandler::make_map(std::map<Int, Int>& mapper, const Vector<Int>& inv)
+void MSTransformDataHandler::make_map(std::map<int, int>& mapper, const Vector<int>& inv)
 {
-  std::set<Int> valSet;
+  std::set<int> valSet;
 
 	// Strange, but slightly more efficient than going forward.
-	for (Int i = inv.nelements(); i--;)
+	for (int i = inv.nelements(); i--;)
 	{
 		valSet.insert(inv[i]);
 	}
 
-	uInt remaval = 0;
-	for (std::set<Int>::const_iterator vs_iter = valSet.begin(); vs_iter != valSet.end(); ++vs_iter)
+	unsigned int remaval = 0;
+	for (std::set<int>::const_iterator vs_iter = valSet.begin(); vs_iter != valSet.end(); ++vs_iter)
 	{
 		mapper[*vs_iter] = remaval;
 		++remaval;
@@ -2470,7 +2470,7 @@ bool MSTransformDataHandler::copyPointing()
 				MSPointing& newPoint = msOut_p.pointing();
 
 				// Add optional columns if present in oldPoint.
-				uInt nAddedCols = addOptionalColumns(oldPoint, newPoint, true);
+				unsigned int nAddedCols = addOptionalColumns(oldPoint, newPoint, true);
 				os << LogIO::DEBUG1 << "POINTING has " << nAddedCols << " optional columns." << LogIO::POST;
 
 				const MSPointingColumns oldPCs(oldPoint);
@@ -2479,26 +2479,26 @@ bool MSTransformDataHandler::copyPointing()
 				newPCs.setDirectionRef(MDirection::castType(oldPCs.directionMeasCol().getMeasRef().getType()));
 				newPCs.setEncoderDirectionRef(MDirection::castType(oldPCs.encoderMeas().getMeasRef().getType()));
 
-				const ScalarColumn<Int>& antIds = oldPCs.antennaId();
-				const ScalarColumn<Double>& time = oldPCs.time();
-				ScalarColumn<Int>& outants = newPCs.antennaId();
+				const ScalarColumn<int>& antIds = oldPCs.antennaId();
+				const ScalarColumn<double>& time = oldPCs.time();
+				ScalarColumn<int>& outants = newPCs.antennaId();
 
-				uInt nTRanges = selTimeRanges_p.ncolumn();
+				unsigned int nTRanges = selTimeRanges_p.ncolumn();
 
-				uInt outRow = 0;
+				unsigned int outRow = 0;
 
 				// Int for comparison
-				Int maxSelAntp1 = antNewIndex_p.nelements();
+				int maxSelAntp1 = antNewIndex_p.nelements();
 				// with newAntInd.
-				for (uInt inRow = 0; inRow < antIds.nrow(); ++inRow)
+				for (unsigned int inRow = 0; inRow < antIds.nrow(); ++inRow)
 				{
-					Int newAntInd = antIds(inRow);
+					int newAntInd = antIds(inRow);
 					if (antennaSel_p)
 					{
 						newAntInd = newAntInd < maxSelAntp1 ? antNewIndex_p[newAntInd] : -1;
 					}
 
-					Double t = time(inRow);
+					double t = time(inRow);
 
 					if (newAntInd > -1)
 					{
@@ -2509,7 +2509,7 @@ bool MSTransformDataHandler::copyPointing()
 						}
 						else
 						{
-							for (uInt tr = 0; tr < nTRanges; ++tr)
+							for (unsigned int tr = 0; tr < nTRanges; ++tr)
 							{
 								if (t >= selTimeRanges_p(0, tr) && t <= selTimeRanges_p(1, tr))
 								{
@@ -2575,7 +2575,7 @@ bool MSTransformDataHandler::copySource()
 		MSSource& newSource = msOut_p.source();
 
 		// Add optional columns if present in oldSource.
-		uInt nAddedCols = addOptionalColumns(oldSource, newSource, true);
+		unsigned int nAddedCols = addOptionalColumns(oldSource, newSource, true);
 		os << LogIO::DEBUG1 << "SOURCE has " << nAddedCols << " optional columns." << LogIO::POST;
 
 		const MSSourceColumns incols(oldSource);
@@ -2594,22 +2594,22 @@ bool MSTransformDataHandler::copySource()
 			return true;
 		}
 
-		const ScalarColumn<Int>& inSId = incols.sourceId();
-		ScalarColumn<Int>& outSId = outcols.sourceId();
-		const ScalarColumn<Int>& inSPW = incols.spectralWindowId();
-		ScalarColumn<Int>& outSPW = outcols.spectralWindowId();
+		const ScalarColumn<int>& inSId = incols.sourceId();
+		ScalarColumn<int>& outSId = outcols.sourceId();
+		const ScalarColumn<int>& inSPW = incols.spectralWindowId();
+		ScalarColumn<int>& outSPW = outcols.spectralWindowId();
 
 		// row number in output.
-		uInt outrn = 0;
-		uInt nInputRows = inSId.nrow();
+		unsigned int outrn = 0;
+		unsigned int nInputRows = inSId.nrow();
 		// inSidVal is Int.
-		Int maxSId = sourceRelabel_p.nelements();
-		Int maxSPWId = spwRelabel_p.nelements();
-		for (uInt inrn = 0; inrn < nInputRows; ++inrn)
+		int maxSId = sourceRelabel_p.nelements();
+		int maxSPWId = spwRelabel_p.nelements();
+		for (unsigned int inrn = 0; inrn < nInputRows; ++inrn)
 		{
-			Int inSidVal = inSId(inrn);
+			int inSidVal = inSId(inrn);
 			// -1 means the source is valid for any SPW.
-			Int inSPWVal = inSPW(inrn);
+			int inSPWVal = inSPW(inrn);
 			if (inSidVal >= maxSId)
 			{
 				os << LogIO::WARN << "Invalid SOURCE ID in SOURCE table row " << inrn << LogIO::POST;
@@ -2661,11 +2661,11 @@ bool MSTransformDataHandler::copyAntenna()
 	}
 	else
 	{
-		uInt nAnt = antNewIndex_p.nelements();
+		unsigned int nAnt = antNewIndex_p.nelements();
 		// Don't use min() here, it's too overloaded.
 		if (nAnt > oldAnt.nrow()) nAnt = oldAnt.nrow();
 
-		for (uInt k = 0; k < nAnt; ++k)
+		for (unsigned int k = 0; k < nAnt; ++k)
 		{
 			if (antNewIndex_p[k] > -1) TableCopy::copyRows(newAnt, oldAnt, antNewIndex_p[k], k, 1, false);
 		}
@@ -2697,14 +2697,14 @@ bool MSTransformDataHandler::copyFeed()
 	}
 	else
 	{
-		const Vector<Int>& antIds = incols.antennaId().getColumn();
-		const Vector<Int>& spwIds = incols.spectralWindowId().getColumn();
+		const Vector<int>& antIds = incols.antennaId().getColumn();
+		const Vector<int>& spwIds = incols.spectralWindowId().getColumn();
 
 		// Copy selected rows.
-		uInt totNFeeds = antIds.nelements();
-		uInt totalSelFeeds = 0;
-		Int maxSelAntp1 = antNewIndex_p.nelements();
-		for (uInt k = 0; k < totNFeeds; ++k)
+		unsigned int totNFeeds = antIds.nelements();
+		unsigned int totalSelFeeds = 0;
+		int maxSelAntp1 = antNewIndex_p.nelements();
+		for (unsigned int k = 0; k < totNFeeds; ++k)
 		{
 			// antenna must be selected, and spwId must be -1 (any) or selected.
 			if (	antIds[k] < maxSelAntp1 &&
@@ -2718,10 +2718,10 @@ bool MSTransformDataHandler::copyFeed()
 		}
 
 		// Remap antenna and spw #s.
-		ScalarColumn<Int>& antCol = outcols.antennaId();
-		ScalarColumn<Int>& spwCol = outcols.spectralWindowId();
+		ScalarColumn<int>& antCol = outcols.antennaId();
+		ScalarColumn<int>& spwCol = outcols.spectralWindowId();
 
-		for (uInt k = 0; k < totalSelFeeds; ++k)
+		for (unsigned int k = 0; k < totalSelFeeds; ++k)
 		{
 
 			antCol.put(k, antNewIndex_p[antCol(k)]);
@@ -2734,9 +2734,9 @@ bool MSTransformDataHandler::copyFeed()
 	if (newFeed.nrow() < 1 and spw_p.size() == 1){
 	    // Using the MSMetaData class
 	    MSMetaData msmeta(&mssel_p, 0);
-	    std::set<uInt> wvrspw = msmeta.getWVRSpw();
-	    for (std::set<uInt>::iterator bbit = wvrspw.begin(); bbit != wvrspw.end(); ++bbit){
-	        if ((uInt)spw_p[0] == *bbit){
+	    std::set<unsigned int> wvrspw = msmeta.getWVRSpw();
+	    for (std::set<unsigned int>::iterator bbit = wvrspw.begin(); bbit != wvrspw.end(); ++bbit){
+	        if ((unsigned int)spw_p[0] == *bbit){
 	            os << LogIO::DEBUG1 << "Skipping spw="<<*bbit<<" because it is WVR and has no FEED content" << LogIO::POST;
 	            return true;
 	        }
@@ -2756,7 +2756,7 @@ bool MSTransformDataHandler::copyFeed()
 // -----------------------------------------------------------------------
 //  Get the processorId corresponding to a given DDI
 // -----------------------------------------------------------------------
-Int MSTransformDataHandler::getProcessorId(Int dataDescriptionId, String msname)
+int MSTransformDataHandler::getProcessorId(int dataDescriptionId, String msname)
 {
     std::ostringstream taql;
     taql << "SELECT PROCESSOR_ID from " << msname;
@@ -2765,7 +2765,7 @@ Int MSTransformDataHandler::getProcessorId(Int dataDescriptionId, String msname)
 
     casacore::TableProxy *firstSelectedRow = new TableProxy(tableCommand(taql.str()).table());
     Record colWrapper = firstSelectedRow->getVarColumn(String("PROCESSOR_ID"),0,1,1);
-    casacore::Vector<Int> processorId = colWrapper.asArrayInt("r1");
+    casacore::Vector<int> processorId = colWrapper.asArrayInt("r1");
 
     delete firstSelectedRow;
     return processorId[0];
@@ -2792,7 +2792,7 @@ bool MSTransformDataHandler::copyFlag_Cmd()
 			LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
 			// Add optional columns if present in oldFlag_Cmd.
-			uInt nAddedCols = addOptionalColumns(oldFlag_Cmd, newFlag_Cmd, true);
+			unsigned int nAddedCols = addOptionalColumns(oldFlag_Cmd, newFlag_Cmd, true);
 			os << LogIO::DEBUG1 << "FLAG_CMD has " << nAddedCols << " optional columns." << LogIO::POST;
 
 			const MSFlagCmdColumns oldFCs(oldFlag_Cmd);
@@ -2820,7 +2820,7 @@ bool MSTransformDataHandler::copyHistory()
 	MSHistory& newHistory = msOut_p.history();
 
 	// Add optional columns if present in oldHistory.
-	uInt nAddedCols = addOptionalColumns(oldHistory, newHistory, true);
+	unsigned int nAddedCols = addOptionalColumns(oldHistory, newHistory, true);
 	os << LogIO::DEBUG1 << "HISTORY has " << nAddedCols << " optional columns." << LogIO::POST;
 
 	const MSHistoryColumns oldHCs(oldHistory);
@@ -2843,10 +2843,10 @@ bool MSTransformDataHandler::copyObservation()
 	MSObservationColumns newObsCols(newObs);
 	newObsCols.setEpochRef(MEpoch::castType(oldObsCols.releaseDateMeas().getMeasRef().getType()));
 
-	uInt nObs = selObsId_p.nelements();
+	unsigned int nObs = selObsId_p.nelements();
 	if (nObs > 0 and reindex_p)
 	{
-		for (uInt outrn = 0; outrn < nObs; ++outrn)
+		for (unsigned int outrn = 0; outrn < nObs; ++outrn)
 		{
 			TableCopy::copyRows(newObs, oldObs, outrn, selObsId_p[outrn], 1);
 		}
@@ -2900,22 +2900,22 @@ bool MSTransformDataHandler::copyState()
 				// Get list of selected scan intent indexes
 				MSSelection mssel;
 				mssel.setStateExpr(intentString_p);
-				Vector<Int> scanIntentList = mssel.getStateObsModeList(getInputMS());
+				Vector<int> scanIntentList = mssel.getStateObsModeList(getInputMS());
 				//
 				// Populate state re-mapper using all selected indexes (not only the implicit ones)
 				stateRemapper_p.clear();
-				for (uInt index=0; index < scanIntentList.size(); index++)
+				for (unsigned int index=0; index < scanIntentList.size(); index++)
 				{
 					stateRemapper_p[scanIntentList(index)] = index;
 				}
 				///////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-				uInt nStates = stateRemapper_p.size();
+				unsigned int nStates = stateRemapper_p.size();
 
 				// stateRemapper_p goes from input to output, as is wanted in most
 				// places.  Here we need a map going the other way, so make one.
-				Vector<Int> outStateToInState(nStates);
-				std::map<Int, Int>::iterator mit;
+				Vector<int> outStateToInState(nStates);
+				std::map<int, int>::iterator mit;
 
 				for (mit = stateRemapper_p.begin(); mit != stateRemapper_p.end(); ++mit)
 				{
@@ -2923,7 +2923,7 @@ bool MSTransformDataHandler::copyState()
 				}
 
 
-				for (uInt outrn = 0; outrn < nStates; ++outrn)
+				for (unsigned int outrn = 0; outrn < nStates; ++outrn)
 				{
 					TableCopy::copyRows(newState, oldState, outrn,outStateToInState[outrn], 1);
 				}
@@ -2967,7 +2967,7 @@ bool MSTransformDataHandler::copySyscal()
 
 			LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
-			uInt nAddedCols = addOptionalColumns(oldSysc, newSysc, true);
+			unsigned int nAddedCols = addOptionalColumns(oldSysc, newSysc, true);
 			os << LogIO::DEBUG1 << "SYSCAL has " << nAddedCols << " optional columns." << LogIO::POST;
 
 			const MSSysCalColumns incols(oldSysc);
@@ -2980,14 +2980,14 @@ bool MSTransformDataHandler::copySyscal()
 			}
 			else
 			{
-				const Vector<Int>& antIds = incols.antennaId().getColumn();
-				const Vector<Int>& spwIds = incols.spectralWindowId().getColumn();
+				const Vector<int>& antIds = incols.antennaId().getColumn();
+				const Vector<int>& spwIds = incols.spectralWindowId().getColumn();
 
 				// Copy selected rows.
-				uInt totNSyscals = antIds.nelements();
-				uInt totalSelSyscals = 0;
-				Int maxSelAntp1 = antNewIndex_p.nelements(); // Int for comparison with antIds.
-				for (uInt k = 0; k < totNSyscals; ++k)
+				unsigned int totNSyscals = antIds.nelements();
+				unsigned int totalSelSyscals = 0;
+				int maxSelAntp1 = antNewIndex_p.nelements(); // Int for comparison with antIds.
+				for (unsigned int k = 0; k < totNSyscals; ++k)
 				{
 					// antenna must be selected, and spwId must be -1 (any) or selected.
 					if (	antIds[k] < maxSelAntp1 &&
@@ -3001,10 +3001,10 @@ bool MSTransformDataHandler::copySyscal()
 				}
 
 				// Remap antenna and spw #s.
-				ScalarColumn<Int>& antCol = outcols.antennaId();
-				ScalarColumn<Int>& spwCol = outcols.spectralWindowId();
+				ScalarColumn<int>& antCol = outcols.antennaId();
+				ScalarColumn<int>& spwCol = outcols.spectralWindowId();
 
-				for (uInt k = 0; k < totalSelSyscals; ++k)
+				for (unsigned int k = 0; k < totalSelSyscals; ++k)
 				{
 					antCol.put(k, antNewIndex_p[antCol(k)]);
 					if (spwCol(k) > -1) spwCol.put(k, spwRelabel_p[spwCol(k)]);
@@ -3038,7 +3038,7 @@ bool MSTransformDataHandler::copyWeather()
 
 			LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
-			uInt nAddedCols = addOptionalColumns(oldWeath, newWeath, true);
+			unsigned int nAddedCols = addOptionalColumns(oldWeath, newWeath, true);
 			os << LogIO::DEBUG1 << "WEATHER has " << nAddedCols << " optional columns." << LogIO::POST;
 
 			const MSWeatherColumns oldWCs(oldWeath);
@@ -3051,13 +3051,13 @@ bool MSTransformDataHandler::copyWeather()
 			}
 			else
 			{
-				const Vector<Int>& antIds(oldWCs.antennaId().getColumn());
-				ScalarColumn<Int>& outants = newWCs.antennaId();
+				const Vector<int>& antIds(oldWCs.antennaId().getColumn());
+				ScalarColumn<int>& outants = newWCs.antennaId();
 
-				uInt selRow = 0;
-				Int maxSelAntp1 = antNewIndex_p.nelements();
+				unsigned int selRow = 0;
+				int maxSelAntp1 = antNewIndex_p.nelements();
 
-				for (uInt k = 0; k < antIds.nelements(); ++k)
+				for (unsigned int k = 0; k < antIds.nelements(); ++k)
 				{
 					// Weather station is on antenna?
 					if (antIds[k] > -1)
@@ -3065,7 +3065,7 @@ bool MSTransformDataHandler::copyWeather()
 						// remap ant num
 						if (antIds[k] < maxSelAntp1)
 						{
-							Int newAntInd = antNewIndex_p[antIds[k]];
+							int newAntInd = antNewIndex_p[antIds[k]];
 
 							// Ant selected?
 							if (newAntInd > -1)
@@ -3117,20 +3117,20 @@ bool MSTransformDataHandler::filterOptSubtable(const String& subtabname)
 
 				// At this point msOut_p has subtab with 0 rows.
 				Table outtab(msOut_p.tableName() + '/' + subtabname,Table::Update);
-				ScalarColumn<Int> inAntIdCol(intab, "ANTENNA_ID");
-				ScalarColumn<Int> inSpwIdCol(intab, "SPECTRAL_WINDOW_ID");
-				const Vector<Int>& antIds = inAntIdCol.getColumn();
-				const Vector<Int>& spwIds = inSpwIdCol.getColumn();
+				ScalarColumn<int> inAntIdCol(intab, "ANTENNA_ID");
+				ScalarColumn<int> inSpwIdCol(intab, "SPECTRAL_WINDOW_ID");
+				const Vector<int>& antIds = inAntIdCol.getColumn();
+				const Vector<int>& spwIds = inSpwIdCol.getColumn();
 
 				// Copy selected rows.
-				uInt totNOuttabs = antIds.nelements();
-				uInt totalSelOuttabs = 0;
+				unsigned int totNOuttabs = antIds.nelements();
+				unsigned int totalSelOuttabs = 0;
 
 				// Int for comparison with antIds.
-				Int maxSelAntp1 = antNewIndex_p.nelements();
+				int maxSelAntp1 = antNewIndex_p.nelements();
 
 				bool haveRemappingProblem = false;
-				for (uInt inrow = 0; inrow < totNOuttabs; ++inrow)
+				for (unsigned int inrow = 0; inrow < totNOuttabs; ++inrow)
 				{
 					// antenna must be selected, and spwId must be -1 (any) or selected.
 					// Extra care must be taken because for a while MSes had CALDEVICE
@@ -3140,7 +3140,7 @@ bool MSTransformDataHandler::filterOptSubtable(const String& subtabname)
 					{
 
 						if (spwIds[inrow] < 0 ||
-								(spwIds[inrow] < static_cast<Int> (spwRelabel_p.nelements()) &&
+								(spwIds[inrow] < static_cast<int> (spwRelabel_p.nelements()) &&
 										spwRelabel_p[spwIds[inrow]] > -1))
 						{
 							TableCopy::copyRows(outtab, intab, totalSelOuttabs,inrow, 1, false);
@@ -3153,7 +3153,7 @@ bool MSTransformDataHandler::filterOptSubtable(const String& subtabname)
 						// is not necessarily an error.  It's not even possible to catch
 						// all the spw errors, so we settle for catching the ones we can
 						// and reliably avoiding segfaults.
-						else if (spwIds[inrow] >= static_cast<Int> (spwRelabel_p.nelements()))
+						else if (spwIds[inrow] >= static_cast<int> (spwRelabel_p.nelements()))
 						{
 							haveRemappingProblem = true;
 						}
@@ -3176,10 +3176,10 @@ bool MSTransformDataHandler::filterOptSubtable(const String& subtabname)
 
 
 				// Remap antenna and spw #s.
-				ScalarColumn<Int> outAntCol(outtab, "ANTENNA_ID");
-				ScalarColumn<Int> outSpwCol(outtab, "SPECTRAL_WINDOW_ID");
+				ScalarColumn<int> outAntCol(outtab, "ANTENNA_ID");
+				ScalarColumn<int> outSpwCol(outtab, "SPECTRAL_WINDOW_ID");
 
-				for (uInt k = 0; k < totalSelOuttabs; ++k)
+				for (unsigned int k = 0; k < totalSelOuttabs; ++k)
 				{
 					outAntCol.put(k, antNewIndex_p[outAntCol(k)]);
 					if (outSpwCol(k) > -1) outSpwCol.put(k, spwRelabel_p[outSpwCol(k)]);
@@ -3208,7 +3208,7 @@ bool MSTransformDataHandler::copyGenericSubtables()
 	// created by MS::createDefaultSubtables().  Don't try to write over them - a
 	// locking error will result.
 	const TableRecord& outkws = msOut_p.keywordSet();
-	for (uInt i = 0; i < outkws.nfields(); ++i)
+	for (unsigned int i = 0; i < outkws.nfields(); ++i)
 	{
 		if (outkws.type(i) == TpTable && inkws.isDefined(outkws.name(i)))
 		{
@@ -3218,7 +3218,7 @@ bool MSTransformDataHandler::copyGenericSubtables()
 
 	// Find ephemerides files
 	std::vector<String> ephemerides;
-	for (uInt i = 0; i < inkws.nfields(); ++i)
+	for (unsigned int i = 0; i < inkws.nfields(); ++i)
 	{
 		if (inkws.type(i) == TpTable && casacore::StringContains(inkws.name(i), "EPHEM"))
 		{
@@ -3227,7 +3227,7 @@ bool MSTransformDataHandler::copyGenericSubtables()
 	}
 
 	// Remove ephemerides files
-	for (uInt i = 0; i < ephemerides.size(); ++i)
+	for (unsigned int i = 0; i < ephemerides.size(); ++i)
 	{
 		inkws.removeField(ephemerides.at(i));
 	}
@@ -3240,7 +3240,7 @@ bool MSTransformDataHandler::copyGenericSubtables()
 	// which seems to be copying subtables at one level deeper, but not recursively?
 	const TableDesc& inDesc = mssel_p.tableDesc();
 	const TableDesc& outDesc = msOut_p.tableDesc();
-	for (uInt i = 0; i < outDesc.ncolumn(); ++i)
+	for (unsigned int i = 0; i < outDesc.ncolumn(); ++i)
 	{
 		// Only writable cols can have keywords (and thus subtables) defined.
 		if (msOut_p.isColumnWritable(i))
@@ -3291,17 +3291,17 @@ bool MSTransformDataHandler::mergeSpwSubTables(Vector<String> filenames)
         	MSSpWindowColumns spwCols_0(spwTable_0);
 
 			// Map subMS with spw_id to merge the FEED table later
-			Vector<uInt> mapSubmsSpwid;
+			Vector<unsigned int> mapSubmsSpwid;
 
 			// subMS_0000 starts with spw 0
-			uInt spwStart = 0;
+			unsigned int spwStart = 0;
 			mapSubmsSpwid.resize(filenames.size());
 			mapSubmsSpwid[0] = spwStart;
 
 			// for next subMS
-			uInt rowIndex = spwTable_0.nrow();
+			unsigned int rowIndex = spwTable_0.nrow();
 			spwStart = spwStart + rowIndex;
-			for (uInt subms_index=1;subms_index < filenames.size();subms_index++)
+			for (unsigned int subms_index=1;subms_index < filenames.size();subms_index++)
 			{
 				String filename_i = filenames(subms_index);
 				MeasurementSet ms_i(filename_i);
@@ -3311,7 +3311,7 @@ bool MSTransformDataHandler::mergeSpwSubTables(Vector<String> filenames)
 				{
 					MSSpWindowColumns spwCols_i(spwTable_i);
 
-					uInt nrow = spwTable_i.nrow();
+					unsigned int nrow = spwTable_i.nrow();
 					spwTable_0.addRow(nrow);
 
 					// Map of this subMS to spw ID
@@ -3320,7 +3320,7 @@ bool MSTransformDataHandler::mergeSpwSubTables(Vector<String> filenames)
 					// for next subMS
 					spwStart = spwStart + nrow;
 
-					for (uInt subms_row_index=0;subms_row_index<spwTable_i.nrow();subms_row_index++)
+					for (unsigned int subms_row_index=0;subms_row_index<spwTable_i.nrow();subms_row_index++)
 					{
 						spwCols_0.measFreqRef().put(rowIndex,spwCols_i.measFreqRef()(subms_row_index));
 						spwCols_0.chanFreq().put(rowIndex,spwCols_i.chanFreq()(subms_row_index));
@@ -3367,8 +3367,8 @@ bool MSTransformDataHandler::mergeSpwSubTables(Vector<String> filenames)
                         if (spwTable_i.tableDesc().isColumn("SDM_NUM_BIN") &&
                             spwTable_i.tableDesc().columnDescSet().isDefined("SDM_NUM_BIN"))
                         {
-                            ScalarColumn<Int> snbCol_i(spwTable_i, "SDM_NUM_BIN");
-                            ScalarColumn<Int> snbCol_0(spwTable_0, "SDM_NUM_BIN");
+                            ScalarColumn<int> snbCol_i(spwTable_i, "SDM_NUM_BIN");
+                            ScalarColumn<int> snbCol_0(spwTable_0, "SDM_NUM_BIN");
                             snbCol_0.put(rowIndex, snbCol_i(subms_row_index));
                         }
                         if (spwTable_i.tableDesc().isColumn("SDM_CORR_BIT") &&
@@ -3431,8 +3431,8 @@ bool MSTransformDataHandler::mergeDDISubTables(Vector<String> filenames)
 
         	MSDataDescColumns ddiCols_0(ddiTable_0);
 
-        	uInt rowIndex = ddiTable_0.nrow();
-        	for (uInt subms_index=1;subms_index < filenames.size();subms_index++)
+        	unsigned int rowIndex = ddiTable_0.nrow();
+        	for (unsigned int subms_index=1;subms_index < filenames.size();subms_index++)
         	{
         		String filename_i = filenames(subms_index);
         		MeasurementSet ms_i(filename_i);
@@ -3444,16 +3444,16 @@ bool MSTransformDataHandler::mergeDDISubTables(Vector<String> filenames)
 
             		ddiTable_0.addRow(dditable_i.nrow());
 
-            		for (uInt subms_row_index=0;subms_row_index<dditable_i.nrow();subms_row_index++)
+            		for (unsigned int subms_row_index=0;subms_row_index<dditable_i.nrow();subms_row_index++)
             		{
             			// get the last spw id entered in the 0th DD table
-            			uInt spwid = ddiCols_0.spectralWindowId().get(rowIndex-1);
+            			unsigned int spwid = ddiCols_0.spectralWindowId().get(rowIndex-1);
 
             			ddiCols_0.flagRow().put(rowIndex,ddicols_i.flagRow()(subms_row_index));
             			ddiCols_0.polarizationId().put(rowIndex,ddicols_i.polarizationId()(subms_row_index));
 
             			// Take into account that some SPW may be pointed by several DDIs
-            			uInt deltaDDI = 1;
+            			unsigned int deltaDDI = 1;
             			if (subms_row_index>0)
             			{
             				deltaDDI = ddicols_i.spectralWindowId()(subms_row_index) - ddicols_i.spectralWindowId()(subms_row_index-1);
@@ -3486,7 +3486,7 @@ bool MSTransformDataHandler::mergeDDISubTables(Vector<String> filenames)
 // -----------------------------------------------------------------------
 // Method to merge FEED sub-tables from SubMSs to create the MMS-level FEED sub-table
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::mergeFeedSubTables(Vector<String> filenames, Vector<uInt> mapSubmsSpwid)
+bool MSTransformDataHandler::mergeFeedSubTables(Vector<String> filenames, Vector<unsigned int> mapSubmsSpwid)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
@@ -3511,8 +3511,8 @@ bool MSTransformDataHandler::mergeFeedSubTables(Vector<String> filenames, Vector
 
         MSFeedColumns feedCols_0(feedTable_0);
 
-        uInt rowIndex = feedTable_0.nrow();
-        for (uInt subms_index=1;subms_index < filenames.size();subms_index++)
+        unsigned int rowIndex = feedTable_0.nrow();
+        for (unsigned int subms_index=1;subms_index < filenames.size();subms_index++)
         {
             String filename_i = filenames(subms_index);
             MeasurementSet ms_i(filename_i);
@@ -3528,7 +3528,7 @@ bool MSTransformDataHandler::mergeFeedSubTables(Vector<String> filenames, Vector
                 RefRows refRow(rowIndex,rowIndex+feedtable_i.nrow()-1);
 
                 // Re-index SPW col
-                Vector<Int> spectralWindowId_output(feedtable_i.nrow(),mapSubmsSpwid[subms_index]);
+                Vector<int> spectralWindowId_output(feedtable_i.nrow(),mapSubmsSpwid[subms_index]);
                 spectralWindowId_output += feedcols_i.spectralWindowId().getColumn();
                 feedCols_0.spectralWindowId().putColumnCells(refRow,spectralWindowId_output);
 
@@ -3584,7 +3584,7 @@ bool MSTransformDataHandler::mergeFeedSubTables(Vector<String> filenames, Vector
 // -----------------------------------------------------------------------
 // Method to merge Source sub-tables from SubMSs to create the MMS-level FEED sub-table
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::mergeSourceSubTables(Vector<String> filenames, Vector<uInt> mapSubmsSpwid)
+bool MSTransformDataHandler::mergeSourceSubTables(Vector<String> filenames, Vector<unsigned int> mapSubmsSpwid)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
@@ -3608,8 +3608,8 @@ bool MSTransformDataHandler::mergeSourceSubTables(Vector<String> filenames, Vect
 
 			MSSourceColumns sourceCols_0(sourceTable_0);
 
-			uInt rowIndex = sourceTable_0.nrow();
-			for (uInt subms_index=1;subms_index < filenames.size();subms_index++)
+			unsigned int rowIndex = sourceTable_0.nrow();
+			for (unsigned int subms_index=1;subms_index < filenames.size();subms_index++)
 			{
 				String filename_i = filenames(subms_index);
 				MeasurementSet ms_i(filename_i);
@@ -3625,7 +3625,7 @@ bool MSTransformDataHandler::mergeSourceSubTables(Vector<String> filenames, Vect
 		        	RefRows refRow(rowIndex,rowIndex+sourcetable_i.nrow()-1);
 
 		        	// Re-index SPW col
-		        	Vector<Int> spectralWindowId_output(sourcetable_i.nrow(),mapSubmsSpwid[subms_index]);
+		        	Vector<int> spectralWindowId_output(sourcetable_i.nrow(),mapSubmsSpwid[subms_index]);
 		        	spectralWindowId_output += sourcecols_i.spectralWindowId().getColumn();
 		        	sourceCols_0.spectralWindowId().putColumnCells(refRow,spectralWindowId_output);
 
@@ -3698,7 +3698,7 @@ bool MSTransformDataHandler::mergeSourceSubTables(Vector<String> filenames, Vect
 // -----------------------------------------------------------------------
 // Method to merge Syscal sub-tables from SubMSs to create the MMS-level Syscal sub-table
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::mergeSyscalSubTables(Vector<String> filenames, Vector<uInt> mapSubmsSpwid)
+bool MSTransformDataHandler::mergeSyscalSubTables(Vector<String> filenames, Vector<unsigned int> mapSubmsSpwid)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
@@ -3723,8 +3723,8 @@ bool MSTransformDataHandler::mergeSyscalSubTables(Vector<String> filenames, Vect
 
         MSSysCalColumns syscalCols_0(syscalTable_0);
 
-        uInt rowIndex = syscalTable_0.nrow();
-        for (uInt subms_index=1;subms_index < filenames.size();subms_index++)
+        unsigned int rowIndex = syscalTable_0.nrow();
+        for (unsigned int subms_index=1;subms_index < filenames.size();subms_index++)
         {
             String filename_i = filenames(subms_index);
             MeasurementSet ms_i(filename_i);
@@ -3740,7 +3740,7 @@ bool MSTransformDataHandler::mergeSyscalSubTables(Vector<String> filenames, Vect
                 RefRows refRow(rowIndex,rowIndex+syscaltable_i.nrow()-1);
 
                 // Re-index SPW col
-                Vector<Int> spectralWindowId_output(syscaltable_i.nrow(),mapSubmsSpwid[subms_index]);
+                Vector<int> spectralWindowId_output(syscaltable_i.nrow(),mapSubmsSpwid[subms_index]);
                 spectralWindowId_output += syscalcols_i.spectralWindowId().getColumn();
                 syscalCols_0.spectralWindowId().putColumnCells(refRow,spectralWindowId_output);
 
@@ -3880,7 +3880,7 @@ bool MSTransformDataHandler::mergeSyscalSubTables(Vector<String> filenames, Vect
 // -----------------------------------------------------------------------
 // Method to merge FreqOffset sub-tables from SubMSs to create the MMS-level FreqOffset sub-table
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::mergeFreqOffsetTables(Vector<String> filenames, Vector<uInt> mapSubmsSpwid)
+bool MSTransformDataHandler::mergeFreqOffsetTables(Vector<String> filenames, Vector<unsigned int> mapSubmsSpwid)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
@@ -3904,8 +3904,8 @@ bool MSTransformDataHandler::mergeFreqOffsetTables(Vector<String> filenames, Vec
 
 			MSFreqOffsetColumns freqoffsetCols_0(freqoffsetTable_0);
 
-			uInt rowIndex = freqoffsetTable_0.nrow();
-			for (uInt subms_index=1;subms_index < filenames.size();subms_index++)
+			unsigned int rowIndex = freqoffsetTable_0.nrow();
+			for (unsigned int subms_index=1;subms_index < filenames.size();subms_index++)
 			{
 				String filename_i = filenames(subms_index);
 				MeasurementSet ms_i(filename_i);
@@ -3921,7 +3921,7 @@ bool MSTransformDataHandler::mergeFreqOffsetTables(Vector<String> filenames, Vec
 		        	RefRows refRow(rowIndex,rowIndex+freqoffsettable_i.nrow()-1);
 
 		        	// Re-index SPW col
-		        	Vector<Int> spectralWindowId_output(freqoffsettable_i.nrow(),mapSubmsSpwid[subms_index]);
+		        	Vector<int> spectralWindowId_output(freqoffsettable_i.nrow(),mapSubmsSpwid[subms_index]);
 		        	spectralWindowId_output += freqoffsetcols_i.spectralWindowId().getColumn();
 		        	freqoffsetCols_0.spectralWindowId().putColumnCells(refRow,spectralWindowId_output);
 
@@ -3962,7 +3962,7 @@ bool MSTransformDataHandler::mergeFreqOffsetTables(Vector<String> filenames, Vec
 // -----------------------------------------------------------------------
 // Method to merge CalDevice sub-tables from SubMSs to create the MMS-level CalDevice sub-table
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::mergeCalDeviceSubtables(Vector<String> filenames, Vector<uInt> mapSubmsSpwid)
+bool MSTransformDataHandler::mergeCalDeviceSubtables(Vector<String> filenames, Vector<unsigned int> mapSubmsSpwid)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
@@ -3985,46 +3985,46 @@ bool MSTransformDataHandler::mergeCalDeviceSubtables(Vector<String> filenames, V
 	    			<< "Merging CALDEVICE sub-tables from all sub-MSs to form MMS-level CALDEVICE sub-table" << LogIO::POST;
 
 	        // Get RW access to columns
-			ScalarColumn<Int> antennaIdCol_0(subtable_0, "ANTENNA_ID");
-			ScalarColumn<Int> feedIdCol_0(subtable_0, "FEED_ID");
-			ScalarColumn<Int> spectralWindowIdCol_0(subtable_0, "SPECTRAL_WINDOW_ID");
-			ScalarColumn<Double> timeCol_0(subtable_0, "TIME");
-			ScalarColumn<Double> intervalCol_0(subtable_0, "INTERVAL");
+			ScalarColumn<int> antennaIdCol_0(subtable_0, "ANTENNA_ID");
+			ScalarColumn<int> feedIdCol_0(subtable_0, "FEED_ID");
+			ScalarColumn<int> spectralWindowIdCol_0(subtable_0, "SPECTRAL_WINDOW_ID");
+			ScalarColumn<double> timeCol_0(subtable_0, "TIME");
+			ScalarColumn<double> intervalCol_0(subtable_0, "INTERVAL");
 
-			ScalarColumn<Int> numCalLoadCol_0(subtable_0, "NUM_CAL_LOAD");
+			ScalarColumn<int> numCalLoadCol_0(subtable_0, "NUM_CAL_LOAD");
 			ArrayColumn<String> calLoadNamesCol_0(subtable_0, "CAL_LOAD_NAMES");
-			ScalarColumn<Int> numReceptorCol_0(subtable_0, "NUM_RECEPTOR");
-			ArrayColumn<Float> noiseCalCol_0(subtable_0, "NOISE_CAL");
-			ArrayColumn<Float> calEffCol_0(subtable_0, "CAL_EFF");
-			ArrayColumn<Double> temperatureLoadCol_0(subtable_0, "TEMPERATURE_LOAD");
+			ScalarColumn<int> numReceptorCol_0(subtable_0, "NUM_RECEPTOR");
+			ArrayColumn<float> noiseCalCol_0(subtable_0, "NOISE_CAL");
+			ArrayColumn<float> calEffCol_0(subtable_0, "CAL_EFF");
+			ArrayColumn<double> temperatureLoadCol_0(subtable_0, "TEMPERATURE_LOAD");
 
 	        // Get original content of columns
-			Vector<Int> antennaId_0;
+			Vector<int> antennaId_0;
 			if (columnOk(antennaIdCol_0)) antennaId_0 = antennaIdCol_0.getColumn();
-			Vector<Int> feedId_0;
+			Vector<int> feedId_0;
 			if (columnOk(feedIdCol_0)) feedId_0 = feedIdCol_0.getColumn();
-			Vector<Int> spectralWindowId_0;
+			Vector<int> spectralWindowId_0;
 			if (columnOk(spectralWindowIdCol_0)) spectralWindowId_0 = spectralWindowIdCol_0.getColumn();
-			Vector<Double> time_0;
+			Vector<double> time_0;
 			if (columnOk(timeCol_0)) time_0 = timeCol_0.getColumn();
-			Vector<Double> interval_0;
+			Vector<double> interval_0;
 			if (columnOk(intervalCol_0)) interval_0 = intervalCol_0.getColumn();
 
-			Vector<Int> numCalLoad_0;
+			Vector<int> numCalLoad_0;
 			if (columnOk(numCalLoadCol_0)) numCalLoad_0 = numCalLoadCol_0.getColumn();
 			Array<String> calLoadNames_0;
 			if (columnOk(calLoadNamesCol_0)) calLoadNames_0 = calLoadNamesCol_0.getColumn();
-			Vector<Int> numReceptor_0;
+			Vector<int> numReceptor_0;
 			if (columnOk(numReceptorCol_0)) numReceptor_0 = numReceptorCol_0.getColumn();
-			Array<Float> noiseCal_0;
+			Array<float> noiseCal_0;
 			if (columnOk(noiseCalCol_0)) noiseCal_0 = noiseCalCol_0.getColumn();
-			Array<Float> calEff_0;
+			Array<float> calEff_0;
 			if (columnOk(calEffCol_0)) calEff_0 = calEffCol_0.getColumn();
-			Array<Double> temperatureLoad_0;
+			Array<double> temperatureLoad_0;
 			if (columnOk(temperatureLoadCol_0)) temperatureLoad_0 = temperatureLoadCol_0.getColumn();
 
-			uInt rowIndex = subtable_0.nrow();
-			for (uInt subms_index=1;subms_index < filenames.size();subms_index++)
+			unsigned int rowIndex = subtable_0.nrow();
+			for (unsigned int subms_index=1;subms_index < filenames.size();subms_index++)
 			{
 				String filename_i = filenames(subms_index);
 				MeasurementSet ms_i(filename_i);
@@ -4033,42 +4033,42 @@ bool MSTransformDataHandler::mergeCalDeviceSubtables(Vector<String> filenames, V
 				if (subtable_i.nrow() > 0)
 				{
 			        // Get RW access to columns
-					ScalarColumn<Int> antennaIdCol_i(subtable_i, "ANTENNA_ID");
-					ScalarColumn<Int> feedIdCol_i(subtable_i, "FEED_ID");
-					ScalarColumn<Int> spectralWindowIdCol_i(subtable_i, "SPECTRAL_WINDOW_ID");
-					ScalarColumn<Double> timeCol_i(subtable_i, "TIME");
-					ScalarColumn<Double> intervalCol_i(subtable_i, "INTERVAL");
+					ScalarColumn<int> antennaIdCol_i(subtable_i, "ANTENNA_ID");
+					ScalarColumn<int> feedIdCol_i(subtable_i, "FEED_ID");
+					ScalarColumn<int> spectralWindowIdCol_i(subtable_i, "SPECTRAL_WINDOW_ID");
+					ScalarColumn<double> timeCol_i(subtable_i, "TIME");
+					ScalarColumn<double> intervalCol_i(subtable_i, "INTERVAL");
 
-					ScalarColumn<Int> numCalLoadCol_i(subtable_i, "NUM_CAL_LOAD");
+					ScalarColumn<int> numCalLoadCol_i(subtable_i, "NUM_CAL_LOAD");
 					ArrayColumn<String> calLoadNamesCol_i(subtable_i, "CAL_LOAD_NAMES");
-					ScalarColumn<Int> numReceptorCol_i(subtable_i, "NUM_RECEPTOR");
-					ArrayColumn<Float> noiseCalCol_i(subtable_i, "NOISE_CAL");
-					ArrayColumn<Float> calEffCol_i(subtable_i, "CAL_EFF");
-					ArrayColumn<Double> temperatureLoadCol_i(subtable_i, "TEMPERATURE_LOAD");
+					ScalarColumn<int> numReceptorCol_i(subtable_i, "NUM_RECEPTOR");
+					ArrayColumn<float> noiseCalCol_i(subtable_i, "NOISE_CAL");
+					ArrayColumn<float> calEffCol_i(subtable_i, "CAL_EFF");
+					ArrayColumn<double> temperatureLoadCol_i(subtable_i, "TEMPERATURE_LOAD");
 
 			        // Get original content of columns
-					Vector<Int> antennaId_i;
+					Vector<int> antennaId_i;
 					if (columnOk(antennaIdCol_i)) antennaId_i = antennaIdCol_i.getColumn();
-					Vector<Int> feedId_i;
+					Vector<int> feedId_i;
 					if (columnOk(feedIdCol_i)) feedId_i = feedIdCol_i.getColumn();
-					Vector<Int> spectralWindowId_i;
+					Vector<int> spectralWindowId_i;
 					if (columnOk(spectralWindowIdCol_i)) spectralWindowId_i = spectralWindowIdCol_i.getColumn();
-					Vector<Double> time_i;
+					Vector<double> time_i;
 					if (columnOk(timeCol_i)) time_i = timeCol_i.getColumn();
-					Vector<Double> interval_i;
+					Vector<double> interval_i;
 					if (columnOk(intervalCol_i)) interval_i = intervalCol_i.getColumn();
 
-					Vector<Int> numCalLoad_i;
+					Vector<int> numCalLoad_i;
 					if (columnOk(numCalLoadCol_i)) numCalLoad_i = numCalLoadCol_i.getColumn();
 					Array<String> calLoadNames_i;
 					if (columnOk(calLoadNamesCol_i)) calLoadNames_i = calLoadNamesCol_i.getColumn();
-					Vector<Int> numReceptor_i;
+					Vector<int> numReceptor_i;
 					if (columnOk(numReceptorCol_i)) numReceptor_i = numReceptorCol_i.getColumn();
-					Array<Float> noiseCal_i;
+					Array<float> noiseCal_i;
 					if (columnOk(noiseCalCol_i)) noiseCal_i = noiseCalCol_i.getColumn();
-					Array<Float> calEff_i;
+					Array<float> calEff_i;
 					if (columnOk(calEffCol_i)) calEff_i = calEffCol_i.getColumn();
-					Array<Double> temperatureLoad_i;
+					Array<double> temperatureLoad_i;
 					if (columnOk(temperatureLoadCol_i)) temperatureLoad_i = temperatureLoadCol_i.getColumn();
 
 					// Add n# rows to subtable_i equivalent to n# rows from subtable_0
@@ -4078,7 +4078,7 @@ bool MSTransformDataHandler::mergeCalDeviceSubtables(Vector<String> filenames, V
 		        	RefRows refRow(rowIndex,rowIndex+subtable_i.nrow()-1);
 
 		        	// Re-index SPW col
-		        	Vector<Int> spectralWindowId_output(spectralWindowId_i.size(),mapSubmsSpwid[subms_index]);
+		        	Vector<int> spectralWindowId_output(spectralWindowId_i.size(),mapSubmsSpwid[subms_index]);
 		        	spectralWindowId_output += spectralWindowId_i;
 		        	spectralWindowIdCol_0.putColumnCells(refRow,spectralWindowId_output);
 
@@ -4161,7 +4161,7 @@ bool MSTransformDataHandler::mergeCalDeviceSubtables(Vector<String> filenames, V
 // -----------------------------------------------------------------------
 // Method to merge SysPower sub-tables from SubMSs to create the MMS-level SysPower sub-table
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::mergeSysPowerSubtables(Vector<String> filenames, Vector<uInt> mapSubmsSpwid)
+bool MSTransformDataHandler::mergeSysPowerSubtables(Vector<String> filenames, Vector<unsigned int> mapSubmsSpwid)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
@@ -4184,37 +4184,37 @@ bool MSTransformDataHandler::mergeSysPowerSubtables(Vector<String> filenames, Ve
 	    			<< "Merging SYSPOWER sub-tables from all sub-MSs to form MMS-level SYSPOWER sub-table" << LogIO::POST;
 
 	        // Get RW access to columns
-			ScalarColumn<Int> antennaIdCol_0(subtable_0, "ANTENNA_ID");
-			ScalarColumn<Int> feedIdCol_0(subtable_0, "FEED_ID");
-			ScalarColumn<Int> spectralWindowIdCol_0(subtable_0, "SPECTRAL_WINDOW_ID");
-			ScalarColumn<Double> timeCol_0(subtable_0, "TIME");
-			ScalarColumn<Double> intervalCol_0(subtable_0, "INTERVAL");
+			ScalarColumn<int> antennaIdCol_0(subtable_0, "ANTENNA_ID");
+			ScalarColumn<int> feedIdCol_0(subtable_0, "FEED_ID");
+			ScalarColumn<int> spectralWindowIdCol_0(subtable_0, "SPECTRAL_WINDOW_ID");
+			ScalarColumn<double> timeCol_0(subtable_0, "TIME");
+			ScalarColumn<double> intervalCol_0(subtable_0, "INTERVAL");
 
-			ArrayColumn<Float> switchedDiffCol_0(subtable_0, "SWITCHED_DIFF");
-			ArrayColumn<Float> switchedSumCol_0(subtable_0, "SWITCHED_SUM");
-			ArrayColumn<Float> requantizerGainCol_0(subtable_0, "REQUANTIZER_GAIN");
+			ArrayColumn<float> switchedDiffCol_0(subtable_0, "SWITCHED_DIFF");
+			ArrayColumn<float> switchedSumCol_0(subtable_0, "SWITCHED_SUM");
+			ArrayColumn<float> requantizerGainCol_0(subtable_0, "REQUANTIZER_GAIN");
 
 	        // Get original content of columns
-			Vector<Int> antennaId_0;
+			Vector<int> antennaId_0;
 			if (columnOk(antennaIdCol_0)) antennaId_0 = antennaIdCol_0.getColumn();
-			Vector<Int> feedId_0;
+			Vector<int> feedId_0;
 			if (columnOk(feedIdCol_0)) feedId_0 = feedIdCol_0.getColumn();
-			Vector<Int> spectralWindowId_0;
+			Vector<int> spectralWindowId_0;
 			if (columnOk(spectralWindowIdCol_0)) spectralWindowId_0 = spectralWindowIdCol_0.getColumn();
-			Vector<Double> time_0;
+			Vector<double> time_0;
 			if (columnOk(timeCol_0)) time_0 = timeCol_0.getColumn();
-			Vector<Double> interval_0;
+			Vector<double> interval_0;
 			if (columnOk(intervalCol_0)) interval_0 = intervalCol_0.getColumn();
 
-			Array<Float> switchedDiff_0;
+			Array<float> switchedDiff_0;
 			if (columnOk(switchedDiffCol_0)) switchedDiff_0 = switchedDiffCol_0.getColumn();
-			Array<Float> switchedSum_0;
+			Array<float> switchedSum_0;
 			if (columnOk(switchedSumCol_0)) switchedSum_0 = switchedSumCol_0.getColumn();
-			Array<Float> requantizerGain_0;
+			Array<float> requantizerGain_0;
 			if (columnOk(requantizerGainCol_0)) requantizerGain_0 = requantizerGainCol_0.getColumn();
 
-			uInt rowIndex = subtable_0.nrow();
-			for (uInt subms_index=1;subms_index < filenames.size();subms_index++)
+			unsigned int rowIndex = subtable_0.nrow();
+			for (unsigned int subms_index=1;subms_index < filenames.size();subms_index++)
 			{
 				String filename_i = filenames(subms_index);
 				MeasurementSet ms_i(filename_i);
@@ -4223,33 +4223,33 @@ bool MSTransformDataHandler::mergeSysPowerSubtables(Vector<String> filenames, Ve
 				if (subtable_i.nrow() > 0)
 				{
 			        // Get RW access to columns
-					ScalarColumn<Int> antennaIdCol_i(subtable_i, "ANTENNA_ID");
-					ScalarColumn<Int> feedIdCol_i(subtable_i, "FEED_ID");
-					ScalarColumn<Int> spectralWindowIdCol_i(subtable_i, "SPECTRAL_WINDOW_ID");
-					ScalarColumn<Double> timeCol_i(subtable_i, "TIME");
-					ScalarColumn<Double> intervalCol_i(subtable_i, "INTERVAL");
+					ScalarColumn<int> antennaIdCol_i(subtable_i, "ANTENNA_ID");
+					ScalarColumn<int> feedIdCol_i(subtable_i, "FEED_ID");
+					ScalarColumn<int> spectralWindowIdCol_i(subtable_i, "SPECTRAL_WINDOW_ID");
+					ScalarColumn<double> timeCol_i(subtable_i, "TIME");
+					ScalarColumn<double> intervalCol_i(subtable_i, "INTERVAL");
 
-					ArrayColumn<Float> switchedDiffCol_i(subtable_i, "SWITCHED_DIFF");
-					ArrayColumn<Float> switchedSumCol_i(subtable_i, "SWITCHED_SUM");
-					ArrayColumn<Float> requantizerGainCol_i(subtable_i, "REQUANTIZER_GAIN");
+					ArrayColumn<float> switchedDiffCol_i(subtable_i, "SWITCHED_DIFF");
+					ArrayColumn<float> switchedSumCol_i(subtable_i, "SWITCHED_SUM");
+					ArrayColumn<float> requantizerGainCol_i(subtable_i, "REQUANTIZER_GAIN");
 
 			        // Get original content of columns
-					Vector<Int> antennaId_i;
+					Vector<int> antennaId_i;
 					if (columnOk(antennaIdCol_i)) antennaId_i = antennaIdCol_i.getColumn();
-					Vector<Int> feedId_i;
+					Vector<int> feedId_i;
 					if (columnOk(feedIdCol_i)) feedId_i = feedIdCol_i.getColumn();
-					Vector<Int> spectralWindowId_i;
+					Vector<int> spectralWindowId_i;
 					if (columnOk(spectralWindowIdCol_i)) spectralWindowId_i = spectralWindowIdCol_i.getColumn();
-					Vector<Double> time_i;
+					Vector<double> time_i;
 					if (columnOk(timeCol_i)) time_i = timeCol_i.getColumn();
-					Vector<Double> interval_i;
+					Vector<double> interval_i;
 					if (columnOk(intervalCol_i)) interval_i = intervalCol_i.getColumn();
 
-					Array<Float> switchedDiff_i;
+					Array<float> switchedDiff_i;
 					if (columnOk(switchedDiffCol_i)) switchedDiff_i = switchedDiffCol_i.getColumn();
-					Array<Float> switchedSum_i;
+					Array<float> switchedSum_i;
 					if (columnOk(switchedSumCol_i)) switchedSum_i = switchedSumCol_i.getColumn();
-					Array<Float> requantizerGain_i;
+					Array<float> requantizerGain_i;
 					if (columnOk(requantizerGainCol_i)) requantizerGain_i = requantizerGainCol_i.getColumn();
 
 					// Add n# rows to subtable_i equivalent to n# rows from subtable_0
@@ -4259,7 +4259,7 @@ bool MSTransformDataHandler::mergeSysPowerSubtables(Vector<String> filenames, Ve
 		        	RefRows refRow(rowIndex,rowIndex+subtable_i.nrow()-1);
 
 		        	// Re-index SPW col
-		        	Vector<Int> spectralWindowId_output(spectralWindowId_i.size(),mapSubmsSpwid[subms_index]);
+		        	Vector<int> spectralWindowId_output(spectralWindowId_i.size(),mapSubmsSpwid[subms_index]);
 		        	spectralWindowId_output += spectralWindowId_i;
 		        	spectralWindowIdCol_0.putColumnCells(refRow,spectralWindowId_output);
 
@@ -4366,7 +4366,7 @@ bool MSTransformDataHandler::mergeSysPowerSubtables(Vector<String> filenames, Ve
 void MSTransformDataHandler::copyMainTableKeywords (TableRecord& outKeys,
 		const TableRecord& inKeys)
 {
-	for (uInt i=0; i<inKeys.nfields(); i++) {
+	for (unsigned int i=0; i<inKeys.nfields(); i++) {
 		if (inKeys.type(i) == TpString) {
 			// Add keywords for MAIN table columns such as FLOAT_DATA
 			String ikey = inKeys.name(i);

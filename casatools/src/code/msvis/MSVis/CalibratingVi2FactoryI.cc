@@ -57,7 +57,7 @@ CalibratingVi2FactoryI::generate(MeasurementSet* ms,
 }
 
 // -----------------------------------------------------------------------
-Bool
+bool
 CalibratingVi2FactoryI::setGenerator(CalViFacGenerator cvfg) {
 
   generator_p=cvfg;
@@ -66,7 +66,7 @@ CalibratingVi2FactoryI::setGenerator(CalViFacGenerator cvfg) {
 
 }
 // -----------------------------------------------------------------------
-Bool
+bool
 CalibratingVi2FactoryI::set_byRec_Generator(CalViFac_byRec_Generator cvfg) {
 
   byRec_generator_p=cvfg;

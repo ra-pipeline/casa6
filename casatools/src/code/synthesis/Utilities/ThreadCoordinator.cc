@@ -41,7 +41,7 @@ using namespace casa::async;
 using namespace casacore;
 namespace casa {
 
-ThreadCoordinatorBase::ThreadCoordinatorBase (Int nThreads, bool logStates)
+ThreadCoordinatorBase::ThreadCoordinatorBase (int nThreads, bool logStates)
   : nThreads_p (nThreads),
     barrier_p (new Barrier(nThreads)),
     logStates_p (logStates),
@@ -99,7 +99,7 @@ ThreadCoordinatorBase::logState (const String & tag) const
     }
 }
 
-Bool
+bool
 ThreadCoordinatorBase::waitForWork (const Thread * thisThread)
 {
 

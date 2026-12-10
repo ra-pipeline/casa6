@@ -92,62 +92,62 @@ public:
   //Regrid the data on a new frequency grid (defined by outFreqGrid) , on the frequency 
   //frame (defined by freqFrame). It will pass back the interpolated data and flags 
  
-  casacore::Bool interpolateFrequency(casacore::Cube<casacore::Complex>& data, 
-			    casacore::Cube<casacore::Bool>& flags, 
+  bool interpolateFrequency(casacore::Cube<casacore::Complex>& data, 
+			    casacore::Cube<bool>& flags, 
 			    const VisBuffer& vb,
-			    const casacore::Vector<casacore::Float>& outFreqGrid, const casacore::MS::PredefinedColumns whichCol=casacore::MS::DATA,
+			    const casacore::Vector<float>& outFreqGrid, const casacore::MS::PredefinedColumns whichCol=casacore::MS::DATA,
 			    const casacore::MFrequency::Types freqFrame=casacore::MFrequency::LSRK,
-			    const casacore::InterpolateArray1D< casacore::Float, casacore::Complex>::InterpolationMethod interp = 
-			    (casacore::InterpolateArray1D<casacore::Float,casacore::Complex>::nearestNeighbour));
+			    const casacore::InterpolateArray1D< float, casacore::Complex>::InterpolationMethod interp = 
+			    (casacore::InterpolateArray1D<float,casacore::Complex>::nearestNeighbour));
 
   // Converts the frequency in this visbuffer to the frame requested
-  void convertFrequency(casacore::Vector<casacore::Double>& outFreq, 
+  void convertFrequency(casacore::Vector<double>& outFreq, 
 			const VisBuffer& vb, 
 			const casacore::MFrequency::Types freqFrame);
   //This one is just to test VisBuffer2 internal conversions
-  void convertFrequency(casacore::Vector<casacore::Double>& outFreq, 
+  void convertFrequency(casacore::Vector<double>& outFreq, 
 			const vi::VisBuffer2& vb, 
 			const casacore::MFrequency::Types freqFrame);
   //This is a helper function as vi2 does not have a get Freq range for the data selected
-  static void getFreqRange(casacore::Double& freqMin, casacore::Double& freqMax,  vi::VisibilityIterator2& vi, casacore::MFrequency::Types freqFrame);
+  static void getFreqRange(double& freqMin, double& freqMax,  vi::VisibilityIterator2& vi, casacore::MFrequency::Types freqFrame);
 
   //Get the freqRange from in Frame to range it represents in outFrame for 
   //all the fields and time selected in the vi
   //Returns False if failed to do any conversion.
-  static casacore::Bool getFreqRangeFromRange(casacore::Double& outfreqMin, casacore::Double& outfreqMax,  const casacore::MFrequency::Types inFreqFrame, const casacore::Double infreqMin, const casacore::Double infreqMax, vi::VisibilityIterator2& vi, casacore::MFrequency::Types outFreqFrame);
+  static bool getFreqRangeFromRange(double& outfreqMin, double& outfreqMax,  const casacore::MFrequency::Types inFreqFrame, const double infreqMin, const double infreqMax, vi::VisibilityIterator2& vi, casacore::MFrequency::Types outFreqFrame);
 
   // Converts the frequency in this VisBuffer to velocity in the frame/def requested
-  void toVelocity(casacore::Vector<casacore::Double>& outVel, 
+  void toVelocity(casacore::Vector<double>& outVel, 
 		  const VisBuffer& vb, 
 		  const casacore::MFrequency::Types freqFrame,
 		  const casacore::MVFrequency restFreq,
 		  const casacore::MDoppler::Types veldef);
 
   // Converts the frequencies on given row of VisBuffer2 to velocity in the frame/def requested
-  void toVelocity(casacore::Vector<casacore::Double>& outVel,
+  void toVelocity(casacore::Vector<double>& outVel,
   		  const vi::VisBuffer2& vb,
   		  const casacore::MFrequency::Types freqFrame,
   		  const casacore::MVFrequency restFreq,
   		  const casacore::MDoppler::Types veldef,
-  		  const casacore::Int row=0);
+  		  const int row=0);
 
   /// same as above but can be a detached Visbuffer ...the iterator is used explicitly
   /// to get some info like direction from field table and frame from spectral window table
-  void toVelocity(casacore::Vector<casacore::Double>& outVel,
+  void toVelocity(casacore::Vector<double>& outVel,
     		  const vi::VisBuffer2& vb,
     		  const vi::VisibilityIterator2& iter,
     		  const casacore::MFrequency::Types freqFrame,
     		  const casacore::MVFrequency restFreq,
     		  const casacore::MDoppler::Types veldef,
-    		  const casacore::Int row=0);
+    		  const int row=0);
 
 
   ////get the velocity values for the frequencies passed in
   /// for  the epoch and direction.
   /// If rest frequency is -ve then the middle channel is used as the rest value
-  void toVelocity(casacore::Vector<casacore::Double>& outVel,
+  void toVelocity(casacore::Vector<double>& outVel,
   		  const casacore::MFrequency::Types outfreqFrame,
-  		  const casacore::Vector<casacore::Double>& inFreq,
+  		  const casacore::Vector<double>& inFreq,
   		  const casacore::MFrequency::Types inFreqFrame,
   		  const casacore::MEpoch& ep,
   		  const casacore::MDirection& dir,
@@ -157,37 +157,37 @@ public:
   //Rotate the uvw in the vb along with giving the phase needed to convert the visibilities to a new phasecenter
   // will return a false if it is a NoOP...don't need then to waste time
   //applying the phasor etc 
-   casacore::Bool rotateUVW(const vi::VisBuffer2&vb, const casacore::MDirection& desiredDir,
-		  casacore::Matrix<casacore::Double>& uvw, casacore::Vector<casacore::Double>& dphase);
+   bool rotateUVW(const vi::VisBuffer2&vb, const casacore::MDirection& desiredDir,
+		  casacore::Matrix<double>& uvw, casacore::Vector<double>& dphase);
 
    /// get the pointing direction for a given integration and antenna id
    /// will cache it for large pointing table specially so that it can be reused pronto
-   casacore::MDirection getPointingDir(const VisBuffer& vb, const casacore::Int antid, const casacore::Int row);
-   casacore::MDirection getPointingDir(const vi::VisBuffer2& vb, const casacore::Int antid, const casacore::Int row, const casacore::MDirection::Types dirframe=casacore::MDirection::AZELGEO, const casacore::Bool usePointing=true);
+   casacore::MDirection getPointingDir(const VisBuffer& vb, const int antid, const int row);
+   casacore::MDirection getPointingDir(const vi::VisBuffer2& vb, const int antid, const int row, const casacore::MDirection::Types dirframe=casacore::MDirection::AZELGEO, const bool usePointing=true);
    //get the phaseCenter for a given time   ..cached so that it does not need to do small read every time of access
    // time -ve means   use the first time in the vb
-    casacore::MDirection getPhaseCenter(const vi::VisBuffer2& vb, const casacore::Double time=-1.0);
+    casacore::MDirection getPhaseCenter(const vi::VisBuffer2& vb, const double time=-1.0);
     ///Get the ephemeris direction of a source fieldid of vb at time given 
     //or the first time in the visBuffer 
-    casacore::MDirection getEphemDir(const vi::VisBuffer2& vb, const casacore::Double time=-1.0);
+    casacore::MDirection getEphemDir(const vi::VisBuffer2& vb, const double time=-1.0);
 	
  private:
-  void swapyz(casacore::Cube<casacore::Bool>& out, const casacore::Cube<casacore::Bool>& in);
+  void swapyz(casacore::Cube<bool>& out, const casacore::Cube<bool>& in);
   void swapyz(casacore::Cube<casacore::Complex>& out, const casacore::Cube<casacore::Complex>& in);
-  void rejectConsecutive(const casacore::Vector<casacore::Double>& t, casacore::Vector<casacore::Double>& retval);
-  void rejectConsecutive(const casacore::Vector<casacore::Double>& t, casacore::Vector<casacore::Double>& retval, casacore::Vector<casacore::Int>& indx);
+  void rejectConsecutive(const casacore::Vector<double>& t, casacore::Vector<double>& retval);
+  void rejectConsecutive(const casacore::Vector<double>& t, casacore::Vector<double>& retval, casacore::Vector<int>& indx);
   //A quicker pointing index finder
   //void pointingIndex(const casacore::MSPointing& pcols, const casacore::Int antenna, const casacore::Int ntimes,  casacore::Double*& ptime, casacore::Vector<casacore::Int>& indices,casacore::Vector<casacore::MDirection>& direction );
-  void pointingIndex( casacore::Double*& timecol, casacore::Int*& antcol, casacore::Double*& intervalcol, const casacore::rownr_t nrow, const casacore::Int antenna, const casacore::Int ntimes,  casacore::Double*& ptime, casacore::Vector<ssize_t>& indices );
+  void pointingIndex( double*& timecol, int*& antcol, double*& intervalcol, const casacore::rownr_t nrow, const int antenna, const int ntimes,  double*& ptime, casacore::Vector<ssize_t>& indices );
   //get ephemeris based direction corrected for parallax for the position in the frame
-  casacore::MDirection getEphemBasedPhaseDir(const vi::VisBuffer2& vb, const casacore::String& ephemPath, const casacore::MDirection&refDir,  const casacore::Double t);
+  casacore::MDirection getEphemBasedPhaseDir(const vi::VisBuffer2& vb, const casacore::String& ephemPath, const casacore::MDirection&refDir,  const double t);
   // A casacore::MeasFrame for conversions
   casacore::MeasFrame mframe_;
-  casacore::Int oldMSId_p;
-  casacore::Int oldPCMSId_p;
+  int oldMSId_p;
+  int oldPCMSId_p;
   casacore::Vector<std::map<std::pair<double,int>, int> > timeAntIndex_p;
   casacore::Vector<casacore::Vector<casacore::MDirection> > cachedPointingDir_p;
-  casacore::Vector<std::map<casacore::Double, casacore::MDirection> > cachedPhaseCenter_p;
+  casacore::Vector<std::map<double, casacore::MDirection> > cachedPhaseCenter_p;
 };
 
 } //# NAMESPACE CASA - END

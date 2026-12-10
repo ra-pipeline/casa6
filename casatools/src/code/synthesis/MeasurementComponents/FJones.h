@@ -44,7 +44,7 @@ public:
 
   // Constructor
   FJones(VisSet& vs);
-  FJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  FJones(casacore::String msname,int MSnAnt,int MSnSpw);
   FJones(const MSMetaInfoForCal& msmc);
 
   virtual ~FJones();
@@ -60,8 +60,8 @@ public:
   Jones::JonesType jonesType() { return pjonestype_; };
 
   // Par is freq-INdep, but matrix is freq-dep
-  virtual casacore::Bool freqDepPar() { return false; };
-  virtual casacore::Bool freqDepMat() { return true; };
+  virtual bool freqDepPar() { return false; };
+  virtual bool freqDepMat() { return true; };
 
   // We have casacore::Float parameters
   virtual VisCalEnum::VCParType parType() { return VisCalEnum::REAL; };
@@ -80,13 +80,13 @@ public:
 protected:
 
   // FJones has one casacore::Float par per ant
-  virtual casacore::Int nPar() { return 1; };
+  virtual int nPar() { return 1; };
 
   // Jones matrix elements are NOT trivial
-  virtual casacore::Bool trivialJonesElem() { return false; };
+  virtual bool trivialJonesElem() { return false; };
 
   // Access to z.a. data
-  casacore::Vector<casacore::Double>& za() { return za_; };
+  casacore::Vector<double>& za() { return za_; };
 
   // Detect pol basis and some geometry
   virtual void syncMeta(const VisBuffer& vb);
@@ -114,13 +114,13 @@ private:
   casacore::String tecimname_;
 
   // zenith angle per antenna
-  casacore::Vector<casacore::Double> za_;
+  casacore::Vector<double> za_;
 
   // The magnetic field
-  casacore::Vector<casacore::Double> BlosG_;
+  casacore::Vector<double> BlosG_;
 
   // Units
-  casacore::Double radper_;
+  double radper_;
 
   // Lin (general) or Circ (diag)
   Jones::JonesType pjonestype_;

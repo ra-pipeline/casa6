@@ -5,34 +5,34 @@
 //
 //--------------------------------------------------------------------------------
 {
-  Vector<Int> iCFPos(4,0);
-  Int iLoc[2];
-  Bool Dummy;
+  Vector<int> iCFPos(4,0);
+  int iLoc[2];
+  bool Dummy;
   Complex wt;
 
-  const Int * __restrict__ gridInc_p_ptr = gridInc_p.getStorage(Dummy);
+  const int * __restrict__ gridInc_p_ptr = gridInc_p.getStorage(Dummy);
   const Complex * __restrict__ gridStore = grid.getStorage(Dummy);
-  const Int* support_ptr    = support.getStorage(Dummy);
-  const Float *sampling_ptr = sampling.getStorage(Dummy);
-  const Double *off_ptr           = off.getStorage(Dummy);
-  const Int* convOrigin_ptr       = convOrigin.getStorage(Dummy);
-  const Int *loc_ptr = loc.getStorage(Dummy);
+  const int* support_ptr    = support.getStorage(Dummy);
+  const float *sampling_ptr = sampling.getStorage(Dummy);
+  const double *off_ptr           = off.getStorage(Dummy);
+  const int* convOrigin_ptr       = convOrigin.getStorage(Dummy);
+  const int *loc_ptr = loc.getStorage(Dummy);
 
-  Int * __restrict__       igrdpos_ptr   = igrdpos.getStorage(Dummy);
-  Int *iCFPos_ptr                 = iCFPos.getStorage(Dummy);
-  Int *cfInc_p_ptr                = cfInc_p.getStorage(Dummy);
-  Int phaseGradOrigin_l[2]; 
+  int * __restrict__       igrdpos_ptr   = igrdpos.getStorage(Dummy);
+  int *iCFPos_ptr                 = iCFPos.getStorage(Dummy);
+  int *cfInc_p_ptr                = cfInc_p.getStorage(Dummy);
+  int phaseGradOrigin_l[2]; 
   
   phaseGradOrigin_l[0] = cached_phaseGrad_p.shape()(0)/2 ;
   phaseGradOrigin_l[1] = cached_phaseGrad_p.shape()(1)/2;
    
-  for(Int iy=-support_ptr[1]; iy <= support_ptr[1]; iy++) 
+  for(int iy=-support_ptr[1]; iy <= support_ptr[1]; iy++) 
     {
       iLoc[1]    = SynthesisUtils::nint(sampling_ptr[1]*iy+off_ptr[1]);
       igrdpos_ptr[1] = loc_ptr[1]+iy;
       iCFPos_ptr[1]  = iLoc[1] + convOrigin_ptr[1];
 
-      for(Int ix=-support_ptr[0]; ix <= support_ptr[0]; ix++) 
+      for(int ix=-support_ptr[0]; ix <= support_ptr[0]; ix++) 
 	{
 	  iLoc[0]    = SynthesisUtils::nint(sampling_ptr[0]*ix+off_ptr[0]);
 	  igrdpos_ptr[0] = loc_ptr[0]+ix;

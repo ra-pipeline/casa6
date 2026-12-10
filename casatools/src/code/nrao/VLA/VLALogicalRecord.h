@@ -188,10 +188,10 @@ public:
 
   // Reads the next logical record from the ByteSource. Returns false if there
   // was a problem assembling the next record.
-  casacore::Bool read();
+  bool read();
 
   // Returns true if this class is attached to a VLAArchiveInput object.
-  casacore::Bool isValid() const;
+  bool isValid() const;
 
   // returns a reference to a class which can be used to interpret the data in
   // the casacore::Record Control Area of the current logical record.
@@ -206,7 +206,7 @@ public:
   // can have have up to four correlator data areas and the argument is used to
   // specify which one you are interested in. And exception is thrown if the
   // input argument is greater than three.
-  const VLACDA& CDA(casacore::uInt which) const;
+  const VLACDA& CDA(unsigned int which) const;
 
   // returns a reference to a class which can be used to interpret the data in
   // the Antenna casacore::Data Area (ADA) of the current logical record. A logical
@@ -214,13 +214,13 @@ public:
   // record and the argument is used to specify which one you are interested
   // in. And exception is thrown if the input argument is not less than the
   // number of antennas in this subarray.
-  const VLAADA& ADA(casacore::uInt which) const;
+  const VLAADA& ADA(unsigned int which) const;
 
   // Return the polarisations of the data in the specified CDA. This
   // information is obtained from knowing what the correlator modes represent
   // and checking the IF transfer switch for the specified antennas.
   casacore::Vector<casacore::Stokes::StokesTypes> polarisations(VLAEnum::CDA cda, 
-					    casacore::uInt ant1=0, casacore::uInt ant2=0) const;
+					    unsigned int ant1=0, unsigned int ant2=0) const;
 
 private: 
   //# A pointer to a class which can read VLA Archives from a variety of

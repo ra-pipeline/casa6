@@ -103,7 +103,7 @@ class ProfileFitterEstimatesFileParser {
 		SpectralList _spectralList;
 		std::vector<casacore::String> _fixedValues;
 		casacore::LogIO _log;
-		std::vector<casacore::Double> _peakValues, _centerValues, _fwhmValues;
+		std::vector<double> _peakValues, _centerValues, _fwhmValues;
 		casacore::String _contents;
 
 		// parse the file

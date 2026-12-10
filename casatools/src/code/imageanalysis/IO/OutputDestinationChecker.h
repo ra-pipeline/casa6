@@ -62,9 +62,9 @@ public:
 		// pointer to the output name
 		casacore::String *outputFile;
 		// is this file required to be written, or can the task continue if it cannot be?
-		casacore::Bool required;
+		bool required;
 		// If a file by the same name already exists, will the task allow it to be overwritten?
-		casacore::Bool replaceable;
+		bool replaceable;
 	};
 
     OutputDestinationChecker();
@@ -78,7 +78,7 @@ public:
 
     // Get the number of channels that have been selected. The process() method must
     // be called prior to calling this method or an exception is thrown.
-    casacore::uInt nSelectedChannels() const;
+    unsigned int nSelectedChannels() const;
 
 };
 

@@ -39,7 +39,7 @@ namespace casa{
   using namespace refim;
   ATerm::ATerm(): CFTerms()
   {
-    Int userValue;
+    int userValue;
 
     cachedOverSampling_p=OVERSAMPLING;
     userValue = SynthesisUtils::getenv("ATerm.OVERSAMPLING",OVERSAMPLING);
@@ -59,12 +59,12 @@ namespace casa{
       }
   };
 
-  Int ATerm::makePBPolnCoords(//const VisBuffer&vb,
-			      const Vector<Int>& vbCorrType,
-			      const Int& convSize,
-			      const Int& convSampling,
+  int ATerm::makePBPolnCoords(//const VisBuffer&vb,
+			      const Vector<int>& vbCorrType,
+			      const int& convSize,
+			      const int& convSampling,
 			      const CoordinateSystem& skyCoord,
-			      const Int& skyNx, const Int& /*skyNy*/,
+			      const int& skyNx, const int& /*skyNy*/,
 			      CoordinateSystem& feedCoord)
   //				     Vector<Int>& cfStokes)
   {
@@ -74,17 +74,17 @@ namespace casa{
     // the ideal illumination pattern. We want this on a fine grid in
     // the UV plane
     //
-    Int directionIndex=skyCoord.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex=skyCoord.findCoordinate(Coordinate::DIRECTION);
     AlwaysAssert(directionIndex>=0, AipsError);
     DirectionCoordinate dc=skyCoord.directionCoordinate(directionIndex);
-    Vector<Double> sampling;
+    Vector<double> sampling;
     sampling = dc.increment();
-    sampling*=Double(convSampling);
-    sampling*=Double(skyNx)/Double(convSize);
+    sampling*=double(convSampling);
+    sampling*=double(skyNx)/double(convSize);
     dc.setIncrement(sampling);
     
     
-    Vector<Double> unitVec(2);
+    Vector<double> unitVec(2);
     unitVec=convSize/2;
     dc.setReferencePixel(unitVec);
     
@@ -94,22 +94,22 @@ namespace casa{
     //
     // Make an image with circular polarization axis.
     //
-    Int NPol=0,M,N=0;
+    int NPol=0,M,N=0;
     M=polMap_p_base.nelements();
-    for(Int i=0;i<M;i++) if (polMap_p_base(i) > -1) NPol++;
-    Vector<Int> poln(NPol);
+    for(int i=0;i<M;i++) if (polMap_p_base(i) > -1) NPol++;
+    Vector<int> poln(NPol);
     
-    Int index;
-    Vector<Int> inStokes;
+    int index;
+    Vector<int> inStokes;
     index = feedCoord.findCoordinate(Coordinate::STOKES);
     inStokes = feedCoord.stokesCoordinate(index).stokes();
     N = 0;
     try
       {
 	//	cerr << "### " << polMap_p_base << " " << vb.corrType() << endl;
-	for(Int i=0;i<M;i++) if (polMap_p_base(i) > -1) {poln(N) = vbCorrType(i);N++;}
+	for(int i=0;i<M;i++) if (polMap_p_base(i) > -1) {poln(N) = vbCorrType(i);N++;}
 	StokesCoordinate polnCoord(poln);
-	Int StokesIndex = feedCoord.findCoordinate(Coordinate::STOKES);
+	int StokesIndex = feedCoord.findCoordinate(Coordinate::STOKES);
 	feedCoord.replaceCoordinate(polnCoord,StokesIndex);
 	//	cfStokes = poln;
       }

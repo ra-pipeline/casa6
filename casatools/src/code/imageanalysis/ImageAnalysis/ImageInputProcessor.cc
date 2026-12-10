@@ -52,7 +52,7 @@ ImageInputProcessor::~ImageInputProcessor() {
 	delete _log;
 }
 
-uInt ImageInputProcessor::nSelectedChannels() const {
+unsigned int ImageInputProcessor::nSelectedChannels() const {
 	if (! _processHasRun) {
 	    *_log << LogOrigin("ImageInputProcessor", __func__);
 		*_log << "Programming logic error, ImageInputProcessor::process() must be called "
@@ -67,31 +67,31 @@ String ImageInputProcessor::_stokesFromRecord(
 	// FIXME This implementation is incorrect for complex, recursive records
     String stokes = "";
  	if(csys.hasPolarizationCoordinate()) {
- 		Int polAxis = csys.polarizationAxisNumber();
- 		uInt stokesBegin, stokesEnd;
+ 		int polAxis = csys.polarizationAxisNumber();
+ 		unsigned int stokesBegin, stokesEnd;
  		std::unique_ptr<ImageRegion> imreg(ImageRegion::fromRecord(region, ""));
- 		Array<Float> blc, trc;
- 		Bool oneRelAccountedFor = false;
+ 		Array<float> blc, trc;
+ 		bool oneRelAccountedFor = false;
  		if (imreg->isLCSlicer()) {
  			blc = imreg->asLCSlicer().blc();
  			trc = imreg->asLCSlicer().trc();
-	 		stokesBegin = (uInt)((Vector<Float>)blc)[polAxis];
-	 		stokesEnd = (uInt)((Vector<Float>)trc)[polAxis];
+	 		stokesBegin = (unsigned int)((Vector<float>)blc)[polAxis];
+	 		stokesEnd = (unsigned int)((Vector<float>)trc)[polAxis];
 	 		oneRelAccountedFor = true;
  		}
  		else if (RegionManager::isPixelRegion(*(ImageRegion::fromRecord(region, "")))) {
 			region.toArray("blc", blc);
 			region.toArray("trc", trc);
-	 		stokesBegin = (uInt)((Vector<Float>)blc)[polAxis];
-	 		stokesEnd = (uInt)((Vector<Float>)trc)[polAxis];
+	 		stokesBegin = (unsigned int)((Vector<float>)blc)[polAxis];
+	 		stokesEnd = (unsigned int)((Vector<float>)trc)[polAxis];
 		}
 		else {
 			Record blcRec = region.asRecord("blc");
 			Record trcRec = region.asRecord("trc");
-			stokesBegin = (Int)blcRec.asRecord(
+			stokesBegin = (int)blcRec.asRecord(
 				"*" + casacore::ValueToString(polAxis - 1)
 			).asDouble("value");
-			stokesEnd = (Int)trcRec.asRecord(
+			stokesEnd = (int)trcRec.asRecord(
 				"*" + casacore::ValueToString(polAxis - 1)
 			).asDouble("value");
 		}
@@ -100,7 +100,7 @@ String ImageInputProcessor::_stokesFromRecord(
  			stokesBegin--;
  			stokesEnd--;
  		}
- 		for (uInt i=stokesBegin; i<=stokesEnd; i++) {
+ 		for (unsigned int i=stokesBegin; i<=stokesEnd; i++) {
  			stokes += csys.stokesAtPixel(i);
  		}
  	}
@@ -117,10 +117,10 @@ void ImageInputProcessor::_setRegion(
  	diagnostics = "used provided region record";
 }
 
-String ImageInputProcessor::_pairsToString(const std::vector<uInt>& pairs) const {
+String ImageInputProcessor::_pairsToString(const std::vector<unsigned int>& pairs) const {
 	std::ostringstream os;
-	uInt nPairs = pairs.size()/2;
-	for (uInt i=0; i<nPairs; i++) {
+	unsigned int nPairs = pairs.size()/2;
+	for (unsigned int i=0; i<nPairs; i++) {
 		os << pairs[2*i] << " - " << pairs[2*i + 1];
 		if (i < nPairs - 1) {
 			os << "; ";

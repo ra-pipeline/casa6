@@ -60,15 +60,15 @@ public:
     // If you want to select just one pixel in the "range", you must specify that pixel
     // in both parts of the pair. So if you want to select pixels 0 through 5 and pixel 13,
     // you'd specify ranges[0] = 0; ranges[1] = 5; ranges[2] = 13; ranges[3] = 13
-    static std::vector<casacore::uInt> consolidateAndOrderRanges(
-        casacore::uInt& nSelected, const std::vector<casacore::uInt>& ranges
+    static std::vector<unsigned int> consolidateAndOrderRanges(
+        unsigned int& nSelected, const std::vector<unsigned int>& ranges
     );
 
 	// get spectral ranges from chans parameter,
 	// nSelectedChannels will have the total number of channels selected for the
 	// specification, for an image that has nChannels.
-	static std::vector<casacore::uInt> spectralRangesFromChans(
-		casacore::uInt& nSelectedChannels, const casacore::String& specification, const casacore::uInt nChannels
+	static std::vector<unsigned int> spectralRangesFromChans(
+		unsigned int& nSelectedChannels, const casacore::String& specification, const unsigned int nChannels
 	);
 
 	// get a vector of correlations, represented by casacore::String, from a stokes string specifcation,

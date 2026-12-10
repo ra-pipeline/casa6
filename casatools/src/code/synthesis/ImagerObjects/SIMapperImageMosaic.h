@@ -70,16 +70,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   virtual ~SIMapperImageMosaic();
 
   ///// Major Cycle Functions
-  void initializeGrid(vi::VisBuffer2& vb, casacore::Bool dopsf, casacore::Bool firstaccess=false);
-  void grid(vi::VisBuffer2& vb, casacore::Bool dopsf, refim::FTMachine::Type col);
-  void finalizeGrid(vi::VisBuffer2& vb, casacore::Bool dopsf);
-  void initializeDegrid(vi::VisBuffer2& vb, casacore::Int row=-1);
+  void initializeGrid(vi::VisBuffer2& vb, bool dopsf, bool firstaccess=false);
+  void grid(vi::VisBuffer2& vb, bool dopsf, refim::FTMachine::Type col);
+  void finalizeGrid(vi::VisBuffer2& vb, bool dopsf);
+  void initializeDegrid(vi::VisBuffer2& vb, int row=-1);
   void degrid(vi::VisBuffer2& vb);
   /////////////////////// OLD VI/VB versions
-  void initializeGrid(VisBuffer& vb, casacore::Bool dopsf, casacore::Bool firstaccess=false);
-  void grid(VisBuffer& vb, casacore::Bool dopsf, FTMachine::Type col);
-  void finalizeGrid(VisBuffer& vb, casacore::Bool dopsf);
-  void initializeDegrid(VisBuffer& vb, casacore::Int row=-1);
+  void initializeGrid(VisBuffer& vb, bool dopsf, bool firstaccess=false);
+  void grid(VisBuffer& vb, bool dopsf, FTMachine::Type col);
+  void finalizeGrid(VisBuffer& vb, bool dopsf);
+  void initializeDegrid(VisBuffer& vb, int row=-1);
   void degrid(VisBuffer& vb);
 
   //////////////the return value is false if no valid record is being returned
@@ -88,7 +88,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   virtual casacore::String getImageName(){return itsImages->getName();};
   virtual std::shared_ptr<SIImageStore> imageStore(){return itsImages;};
-  virtual casacore::Bool releaseImageLocks(){return itsImages->releaseLocks();};
+  virtual bool releaseImageLocks(){return itsImages->releaseLocks();};
 
 protected:
   //  casacore::Bool changedSkyJonesLogic(const vi::VisBuffer2& vb, casacore::Bool& firstRow, casacore::Bool& internalRow, const casacore::Bool grid=true);
@@ -101,7 +101,7 @@ protected:
   VisBuffer ovb_p;
   vi::VisBuffer2* vb_p;
 
-  casacore::Bool firstaccess_p;
+  bool firstaccess_p;
 
 };
 

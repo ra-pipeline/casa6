@@ -36,8 +36,8 @@ AnnEllipse::AnnEllipse(
 	const String& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
-	const Bool annotationOnly,
-	const Bool requireImageRegion
+	const bool annotationOnly,
+	const bool requireImageRegion
 ) : AnnRegion(
 		ELLIPSE, dirRefFrameString, csys, imShape, beginFreq,
 		endFreq, freqRefFrameString, dopplerString,
@@ -55,7 +55,7 @@ AnnEllipse::AnnEllipse(
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
 	const Vector<Stokes::StokesTypes>& stokes,
-	const Bool requireImageRegion
+	const bool requireImageRegion
 ) : AnnRegion(ELLIPSE, csys, imShape, stokes, requireImageRegion),
 	_inputCenter(AnnotationBase::Direction(1)), _inputSemiMajorAxis(semiMajorAxis),
 	_inputSemiMinorAxis(semiMinorAxis),
@@ -81,7 +81,7 @@ AnnEllipse& AnnEllipse::operator= (
 	return *this;
 }
 
-Bool AnnEllipse::operator== (
+bool AnnEllipse::operator== (
 	const AnnEllipse& other
 )const {
 	if (this == &other) {
@@ -142,8 +142,8 @@ void AnnEllipse::_init(
 		"pixels, position angle must be zero"
 	);
 	const CoordinateSystem csys = getCsys();
-	uInt x = csys.isDirectionAbscissaLongitude() ? 0 : 1;
-	uInt y = x == 0 ? 1 : 0;
+	unsigned int x = csys.isDirectionAbscissaLongitude() ? 0 : 1;
+	unsigned int y = x == 0 ? 1 : 0;
 	_convertedSemiMajorAxis = _lengthToAngle(_inputSemiMajorAxis, _getDirectionAxes()[y]);
 	_convertedSemiMinorAxis = _lengthToAngle(_inputSemiMinorAxis, _getDirectionAxes()[x]);
 	_convertedPositionAngle = _inputPositionAngle;
@@ -172,7 +172,7 @@ void AnnEllipse::_init(
 
 	_checkAndConvertDirections(String(__func__), _inputCenter);
 
-	Vector<Double> coords = getConvertedDirections()[0].getAngle("rad").getValue();
+	Vector<double> coords = getConvertedDirections()[0].getAngle("rad").getValue();
 
 	Vector<Quantity> qCenter(2);
 	qCenter[0] = Quantity(coords[0], "rad");

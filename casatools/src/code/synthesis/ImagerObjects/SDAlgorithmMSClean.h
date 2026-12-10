@@ -52,30 +52,30 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
     
     // Empty constructor
-    SDAlgorithmMSClean(casacore::Vector<casacore::Float> scalesizes,
-		       casacore::Float smallscalebias=0.6, 
+    SDAlgorithmMSClean(casacore::Vector<float> scalesizes,
+		       float smallscalebias=0.6, 
 		       // casacore::Int stoplargenegatives=-2, 
-		       casacore::Int stoppointmode=-1 );
+		       int stoppointmode=-1 );
     virtual  ~SDAlgorithmMSClean();
     
     //returns the estimate of memory used in kilobytes (kB);
-    virtual casacore::Long estimateRAM( const std::vector<int>& imsize);
+    virtual long estimateRAM( const std::vector<int>& imsize);
   protected:
     
     // Local functions to be overloaded by various algorithm deconvolvers.
-    void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, 
-		      casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
+    void takeOneStep( float loopgain, int cycleNiter, float cycleThreshold, 
+		      float &peakresidual, float &modelflux, int &iterdone );
     void initializeDeconvolver();
     void finalizeDeconvolver();
 
-    casacore::Array<casacore::Float> itsMatPsf, itsMatResidual, itsMatModel;
-    casacore::Array<casacore::Float> itsMatMask;  // Make an array if we eventually use multi-term masks...
+    casacore::Array<float> itsMatPsf, itsMatResidual, itsMatModel;
+    casacore::Array<float> itsMatMask;  // Make an array if we eventually use multi-term masks...
 
     MatrixCleaner itsCleaner;
-    casacore::Vector<casacore::Float> itsScaleSizes;
-    casacore::Float itsSmallScaleBias;
+    casacore::Vector<float> itsScaleSizes;
+    float itsSmallScaleBias;
     //casacore::Int itsStopLargeNegatives;
-    casacore::Int itsStopPointMode;
+    int itsStopPointMode;
 
   private:
     //casacore::Bool itsMCsetup; 

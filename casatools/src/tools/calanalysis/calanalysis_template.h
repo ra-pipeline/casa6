@@ -3,8 +3,8 @@
 // --- //
 
 template <typename T>
-Bool calanalysis::writeInput( const CalAnalysis::OUTPUT<T>& oOutput,
-    const casacore::uInt& row, const casacore::uInt& col, ::casac::record& oRecIter ) {
+bool calanalysis::writeInput( const CalAnalysis::OUTPUT<T>& oOutput,
+    const unsigned int& row, const unsigned int& col, ::casac::record& oRecIter ) {
 
   // Write the field
 
@@ -89,8 +89,8 @@ Bool calanalysis::writeInput( const CalAnalysis::OUTPUT<T>& oOutput,
 // --- //
 
 template <typename T>
-Bool calanalysis::writeData( const CalAnalysis::OUTPUT<T>& oOutput,
-    const casacore::uInt& row, const casacore::uInt& col, ::casac::record& oRecIter ) {
+bool calanalysis::writeData( const CalAnalysis::OUTPUT<T>& oOutput,
+    const unsigned int& row, const unsigned int& col, ::casac::record& oRecIter ) {
 
   // Write the non-iteration axis
 
@@ -108,7 +108,7 @@ Bool calanalysis::writeData( const CalAnalysis::OUTPUT<T>& oOutput,
 
   // Get the number of abscissae
 
-  casacore::uInt uiNumAbs = oOutput.oOut(row,col).oData.oAbs.nelements();
+  unsigned int uiNumAbs = oOutput.oOut(row,col).oData.oAbs.nelements();
 
 
   // Write the abscissae from the non-iteration axis (either times or
@@ -116,7 +116,7 @@ Bool calanalysis::writeData( const CalAnalysis::OUTPUT<T>& oOutput,
 
   std::vector<double> oAbs( uiNumAbs );
 
-  for ( casacore::uInt a=0; a<uiNumAbs; a++ ) {
+  for ( unsigned int a=0; a<uiNumAbs; a++ ) {
     oAbs[a] = oOutput.oOut(row,col).oData.oAbs[a];
   }
   
@@ -127,7 +127,7 @@ Bool calanalysis::writeData( const CalAnalysis::OUTPUT<T>& oOutput,
 
   std::vector<double> oValue( uiNumAbs );
 
-  for ( casacore::uInt a=0; a<uiNumAbs; a++ ) {
+  for ( unsigned int a=0; a<uiNumAbs; a++ ) {
     oValue[a] = oOutput.oOut(row,col).oData.oValue[a];
   }
 
@@ -138,7 +138,7 @@ Bool calanalysis::writeData( const CalAnalysis::OUTPUT<T>& oOutput,
 
   std::vector<double> oValueErr( uiNumAbs );
 
-  for ( casacore::uInt a=0; a<uiNumAbs; a++ ) {
+  for ( unsigned int a=0; a<uiNumAbs; a++ ) {
     oValueErr[a] = oOutput.oOut(row,col).oData.oValueErr[a];
   }
 
@@ -149,7 +149,7 @@ Bool calanalysis::writeData( const CalAnalysis::OUTPUT<T>& oOutput,
 
   std::vector<bool> oFlag( uiNumAbs );
 
-  for ( casacore::uInt a=0; a<uiNumAbs; a++ ) {
+  for ( unsigned int a=0; a<uiNumAbs; a++ ) {
     oFlag[a] = oOutput.oOut(row,col).oData.oFlag[a];
   }
 
@@ -165,8 +165,8 @@ Bool calanalysis::writeData( const CalAnalysis::OUTPUT<T>& oOutput,
 // --- //
 
 template <typename T>
-Bool calanalysis::writeFit( const CalStats::ARG<T>& oArg,
-    const CalAnalysis::OUTPUT<T>& oOutput, const casacore::uInt& row, const casacore::uInt& col,
+bool calanalysis::writeFit( const CalStats::ARG<T>& oArg,
+    const CalAnalysis::OUTPUT<T>& oOutput, const unsigned int& row, const unsigned int& col,
     ::casac::record& oRecIter ) {
 
   // Write the fit order, type, and weight parameters
@@ -196,10 +196,10 @@ Bool calanalysis::writeFit( const CalStats::ARG<T>& oArg,
 
   // Write the fit parameters
 
-  casacore::uInt uiNumPars = oOutput.oOut(row,col).oT.oPars.nelements();
+  unsigned int uiNumPars = oOutput.oOut(row,col).oT.oPars.nelements();
   std::vector<double> oPars( uiNumPars );
 
-  for ( casacore::uInt p=0; p<uiNumPars; p++ ) {
+  for ( unsigned int p=0; p<uiNumPars; p++ ) {
     oPars[p] = oOutput.oOut(row,col).oT.oPars[p];
   }
 
@@ -210,7 +210,7 @@ Bool calanalysis::writeFit( const CalStats::ARG<T>& oArg,
 
   std::vector<double> oVars( uiNumPars );
 
-  for ( casacore::uInt p=0; p<uiNumPars; p++ ) {
+  for ( unsigned int p=0; p<uiNumPars; p++ ) {
     oVars[p] = oOutput.oOut(row,col).oT.oCovars(p,p);
   }
 
@@ -221,8 +221,8 @@ Bool calanalysis::writeFit( const CalStats::ARG<T>& oArg,
 
   std::vector<double> oCovars( uiNumPars * (uiNumPars-1) / 2 );
 
-  for ( casacore::uInt pr=0,p=0; pr<uiNumPars; pr++ ) {
-    for ( casacore::uInt pc=pr+1; pc<uiNumPars; pc++,p++ ) {
+  for ( unsigned int pr=0,p=0; pr<uiNumPars; pr++ ) {
+    for ( unsigned int pc=pr+1; pc<uiNumPars; pc++,p++ ) {
       oCovars[p] = oOutput.oOut(row,col).oT.oCovars(pr,pc);
     }
   }
@@ -232,10 +232,10 @@ Bool calanalysis::writeFit( const CalStats::ARG<T>& oArg,
 
   // Write the fit model
 
-  casacore::uInt uiNumData = oOutput.oOut(row,col).oT.oModel.nelements();
+  unsigned int uiNumData = oOutput.oOut(row,col).oT.oModel.nelements();
   std::vector<double> oModel( uiNumData );
 
-  for ( casacore::uInt d=0; d<uiNumData; d++ ) {
+  for ( unsigned int d=0; d<uiNumData; d++ ) {
     oModel[d] = oOutput.oOut(row,col).oT.oModel[d];
   }
 
@@ -246,7 +246,7 @@ Bool calanalysis::writeFit( const CalStats::ARG<T>& oArg,
 
   std::vector<double> oRes( uiNumData );
 
-  for ( casacore::uInt d=0; d<uiNumData; d++ ) {
+  for ( unsigned int d=0; d<uiNumData; d++ ) {
     oRes[d] = oOutput.oOut(row,col).oT.oRes[d];
   }
 
@@ -255,14 +255,14 @@ Bool calanalysis::writeFit( const CalStats::ARG<T>& oArg,
 
   // Write the fit residual variance
 
-  casacore::Double dResVar = oOutput.oOut(row,col).oT.dResVar;
+  double dResVar = oOutput.oOut(row,col).oT.dResVar;
 
   oRecIter.insert( std::string("resVar"), dResVar );
 
 
   // Write the fit residual mean
 
-  casacore::Double dResMean = oOutput.oOut(row,col).oT.dResMean;
+  double dResMean = oOutput.oOut(row,col).oT.dResMean;
 
   oRecIter.insert( std::string("resMean"), dResMean );
 

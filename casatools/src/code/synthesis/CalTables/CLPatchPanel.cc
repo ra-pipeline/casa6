@@ -56,14 +56,14 @@ CalPatchKey::CalPatchKey(IPosition keyids) :
 {}
 
 // Lexographical lessthan
-Bool CalPatchKey::operator<(const CalPatchKey& other) const {
+bool CalPatchKey::operator<(const CalPatchKey& other) const {
 
   // This method does a lexigraphical less-than, wherein negative
   //  elements in either operand behave as equal (reflexively not
   //  less than)
 
   // Loop over elements in precendence order
-  for (Int i=0;i<6;++i) {
+  for (int i=0;i<6;++i) {
     if (cpk_[i]>-1 && other.cpk_[i]>-1 && cpk_[i]!=other.cpk_[i])
       // both non-negative and not equal, so evaluate element <
       return cpk_[i]<other.cpk_[i];
@@ -72,7 +72,7 @@ Bool CalPatchKey::operator<(const CalPatchKey& other) const {
   return false;
 }
 
-MSCalPatchKey::MSCalPatchKey(Int obs,Int scan,Int fld,Int ent,Int spw,Int ant) :
+MSCalPatchKey::MSCalPatchKey(int obs,int scan,int fld,int ent,int spw,int ant) :
   CalPatchKey(IPosition(6,obs,scan,fld,ent,spw,ant)),
   obs_(obs),scan_(scan),fld_(fld),ent_(ent),spw_(spw),ant_(ant)
 {}
@@ -88,7 +88,7 @@ String MSCalPatchKey::print() const {
 }
 
 
-CTCalPatchKey::CTCalPatchKey(Int clsl,Int obs,Int scan,Int fld,Int spw,Int ant) :
+CTCalPatchKey::CTCalPatchKey(int clsl,int obs,int scan,int fld,int spw,int ant) :
   CalPatchKey(IPosition(6,clsl,obs,scan,fld,spw,ant)),
   clsl_(clsl),obs_(obs),scan_(scan),fld_(fld),spw_(spw),ant_(ant)
 {}
@@ -108,66 +108,66 @@ CalMap::CalMap() :
   vcalmap_()
 {}
 
-CalMap::CalMap(const Vector<Int>& calmap) :
+CalMap::CalMap(const Vector<int>& calmap) :
   vcalmap_(calmap)
 {
   //  cout << "calmap addresses: " << calmap.data() << " " << vcalmap_.data()
   //       << " nrefs= " << calmap.nrefs() << " " << vcalmap_.nrefs() << endl;
 }
 
-Int CalMap::operator()(Int msid) const {
+int CalMap::operator()(int msid) const {
   // TBD: reconsider algorithm (maybe just return msid if over-run?)
-  Int ncalmap=vcalmap_.nelements();
+  int ncalmap=vcalmap_.nelements();
   return (msid<ncalmap ? vcalmap_(msid) :
 	  (ncalmap>0 ? vcalmap_(ncalmap-1) : msid) ); // Avoid going off end
 }
 
-Vector<Int> CalMap::ctids(const Vector<Int>& msids) const {
-  uInt ncalmap=vcalmap_.nelements();
+Vector<int> CalMap::ctids(const Vector<int>& msids) const {
+  unsigned int ncalmap=vcalmap_.nelements();
 
   // If vector map unspecified, the calling context must work it out
   //  (for obs, scan, fld, it means no specific mapping, just use all avaiable;
   //     for spw, ant, it means [probably] use the same id)
   if (ncalmap<1 ||
       (ncalmap==1 && vcalmap_[0]<0))
-    return Vector<Int>(1,-1);
+    return Vector<int>(1,-1);
 
-  Vector<Bool> calmask(ncalmap,false);
+  Vector<bool> calmask(ncalmap,false);
   if (msids.nelements()==1 &&
       msids[0]<0)
     // MS ids indefinite, so all are ok
     calmask.set(true);
   else {
     // just do the ones that are requested
-    for (uInt i=0;i<msids.nelements();++i) {
-      const uInt& thismsid=msids(i);
+    for (unsigned int i=0;i<msids.nelements();++i) {
+      const unsigned int& thismsid=msids(i);
       calmask(thismsid<ncalmap?thismsid:ncalmap-1)=true;
     }
   }
-  Vector<Int> reqids;
+  Vector<int> reqids;
   reqids=vcalmap_(calmask).getCompressedArray();
-  Int nsort=genSort(reqids,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
+  int nsort=genSort(reqids,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
   reqids.resize(nsort,true);
   return reqids;
 }
 
-Vector<Int> CalMap::msids(Int ctid,const Vector<Int>& superset) const {
+Vector<int> CalMap::msids(int ctid,const Vector<int>& superset) const {
 
-  uInt ncalmap=vcalmap_.nelements();
+  unsigned int ncalmap=vcalmap_.nelements();
 
   // If vector map unspecified, return [-1] which signals to calling
   //  context that it must figure it out on its own (all or identity)
   if (ncalmap<1 ||
       (ncalmap==1 && vcalmap_[0]<0) )
-    return Vector<Int>(1,-1);
+    return Vector<int>(1,-1);
 
   // mask vcalmap_ by specified ctid...
-  Vector<Int> msidlist(ncalmap);
+  Vector<int> msidlist(ncalmap);
   indgen(msidlist);
-  Vector<Bool> msidmask(vcalmap_==ctid);
+  Vector<bool> msidmask(vcalmap_==ctid);
   // ...and limit to superset, if specified
   if (superset.nelements()>0 && superset[0]>-1)
-    for (Int i=0;i<Int(msidmask.nelements());++i)
+    for (int i=0;i<int(msidmask.nelements());++i)
       if (!anyEQ(superset,i))
 	msidmask[i]=false;  // exclude if not in superset
 
@@ -181,7 +181,7 @@ FieldCalMap::FieldCalMap() :
   fieldcalmap_("")
 {}
 
-FieldCalMap::FieldCalMap(const Vector<Int>& calmap) :
+FieldCalMap::FieldCalMap(const Vector<int>& calmap) :
   CalMap(calmap),
   fieldcalmap_("")
 {}
@@ -233,14 +233,14 @@ void FieldCalMap::setNearestFieldMap(const NewCalTable& ctasms, const NewCalTabl
 void FieldCalMap::setNearestFieldMap(const MSFieldColumns& msfc, const ROCTColumns& ctc) {
 
   // Nominally, this many field need a map
-  Int nMSFlds=msfc.nrow();
+  int nMSFlds=msfc.nrow();
   vcalmap_.resize(nMSFlds);
   vcalmap_.set(-1);  // no map
 
   // Discern _available_ fields in the CT
-  Vector<Int> ctFlds;
+  Vector<int> ctFlds;
   ctc.fieldId().getColumn(ctFlds);
-  Int nAvFlds=genSort(ctFlds,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
+  int nAvFlds=genSort(ctFlds,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
   ctFlds.resize(nAvFlds,true);
 
   // If only one CT field, just use it
@@ -249,20 +249,20 @@ void FieldCalMap::setNearestFieldMap(const MSFieldColumns& msfc, const ROCTColum
   else {
     // For each MS field, find the nearest available CT field
     MDirection msdir,ctdir;
-    Vector<Double> sep(nAvFlds);
+    Vector<double> sep(nAvFlds);
     IPosition ipos(1,0);  // get the first direction stored (no poly yet)
-    for (Int iMSFld=0;iMSFld<nMSFlds;++iMSFld) {
+    for (int iMSFld=0;iMSFld<nMSFlds;++iMSFld) {
       msdir=msfc.phaseDirMeas(iMSFld); // MS fld dir
       sep.set(DBL_MAX);
-      for (Int iCTFld=0;iCTFld<nAvFlds;++iCTFld) {
+      for (int iCTFld=0;iCTFld<nAvFlds;++iCTFld) {
 	// Get cal field direction, converted to ms field frame
 	ctdir=ctc.field().phaseDirMeas(ctFlds(iCTFld));
 	MDirection::Convert(ctdir,msdir.getRef());
 	sep(iCTFld)=ctdir.getValue().separation(msdir.getValue());
       }
       // Sort separations
-      Vector<uInt> ord;
-      Int nsep=genSort(ord,sep,Sort::Ascending,Sort::QuickSort);
+      Vector<unsigned int> ord;
+      int nsep=genSort(ord,sep,Sort::Ascending,Sort::QuickSort);
 
       //cout << iMSFld << ":" << endl;
       //cout << "    ord=" << ord << endl;
@@ -285,7 +285,7 @@ void FieldCalMap::setSelectedFieldMap(const String& fieldsel,
 				      const NewCalTable& ct) {
 
   // Nominally, this many fields need a map
-  Int nMSFlds=ms.field().nrow();
+  int nMSFlds=ms.field().nrow();
   vcalmap_.resize(nMSFlds);
   vcalmap_.set(-1);  // no map
 
@@ -293,7 +293,7 @@ void FieldCalMap::setSelectedFieldMap(const String& fieldsel,
   MSSelection mss;
   mss.setFieldExpr(fieldsel);
   TableExprNode ten=mss.toTableExprNode(&cti);
-  Vector<Int> fieldlist=mss.getFieldList();
+  Vector<int> fieldlist=mss.getFieldList();
 
   if (fieldlist.nelements()>1)
     throw(AipsError("Field mapping by selection can support only one field."));
@@ -317,7 +317,7 @@ void FieldCalMap::setSelectedFieldMap(const String& fieldsel,
     MSSelection mss;
     mss.setFieldExpr(fieldsel);
     TableExprNode ten=mss.toTableExprNode(&cti);
-    Vector<Int> fieldlist=mss.getFieldList();
+    Vector<int> fieldlist=mss.getFieldList();
 
     // Nominally, don't apply selection externally
     extfldsel="";
@@ -329,7 +329,7 @@ void FieldCalMap::setSelectedFieldMap(const String& fieldsel,
       // exactly 1 means fldmap=[f]*nfld
 
       // Nominally, this many fields need a map
-      Int nMSFlds=ms.field().nrow();
+      int nMSFlds=ms.field().nrow();
       vcalmap_.resize(nMSFlds);
       vcalmap_.set(fieldlist[0]);
     }
@@ -377,7 +377,7 @@ ScanCalMap::ScanCalMap(const String scancalmap, const MeasurementSet& ms) :
 {
   if (scancalmap=="self") {
     MSColumns msc(ms);
-    Vector<Int> msScans;
+    Vector<int> msScans;
     msc.scanNumber().getColumn(msScans);
     vcalmap_.resize(max(msScans) + 1);
     indgen(vcalmap_);
@@ -390,9 +390,9 @@ ScanCalMap::ScanCalMap(const String scancalmap, const MeasurementSet& ms) :
 
 CalLibSlice::CalLibSlice(String obs, String scan, String fld, String ent, String spw,
 			 String tinterp,String finterp,
-			 Vector<Int> obsmap, Vector<Int> scanmap,
-			 Vector<Int> fldmap,
-			 Vector<Int> spwmap, Vector<Int> antmap) :
+			 Vector<int> obsmap, Vector<int> scanmap,
+			 Vector<int> fldmap,
+			 Vector<int> spwmap, Vector<int> antmap) :
   obs(obs),scan(scan),fld(fld),ent(ent),spw(spw),
   tinterp(tinterp),finterp(finterp),
   obsmap(obsmap),scanmap(scanmap),fldmap(fldmap),
@@ -438,14 +438,14 @@ CalLibSlice::CalLibSlice(const Record& clslice,
   if (clslice.isDefined("obsmap")) {
     //cout << "obsmap.dataType() = " << clslice.dataType("obsmap") << endl;
     if (clslice.dataType("obsmap")==TpArrayInt)
-      obsmap=CalMap(Vector<Int>(clslice.asArrayInt("obsmap")));
+      obsmap=CalMap(Vector<int>(clslice.asArrayInt("obsmap")));
     if (clslice.dataType("obsmap")==TpString)
       obsmap=ObsCalMap(clslice.asString("obsmap"),ms);
   }
   if (clslice.isDefined("scanmap")) {
     //cout << "scanmap.dataType() = " << clslice.dataType("scanmap") << endl;
     if (clslice.dataType("scanmap")==TpArrayInt)
-      scanmap=CalMap(Vector<Int>(clslice.asArrayInt("scanmap")));
+      scanmap=CalMap(Vector<int>(clslice.asArrayInt("scanmap")));
     if (clslice.dataType("scanmap")==TpString)
       scanmap=ScanCalMap(clslice.asString("scanmap"),ms);
   }
@@ -490,7 +490,7 @@ Record CalLibSlice::asRecord() {
   return rec;
 }
 
-Bool CalLibSlice::validateCLS(const Record& clslice) {
+bool CalLibSlice::validateCLS(const Record& clslice) {
 
   String missing("");
 
@@ -562,7 +562,7 @@ CLPPResult::CLPPResult(const IPosition& shape) :
   result_(shape,0.0),
   resultFlag_(shape,true)
 {}
-CLPPResult::CLPPResult(uInt nPar,uInt nFPar,uInt nChan,uInt nElem) :
+CLPPResult::CLPPResult(unsigned int nPar,unsigned int nFPar,unsigned int nChan,unsigned int nElem) :
   result_(nFPar,nChan,nElem,0.0),
   resultFlag_(nPar,nChan,nElem,true)
 {}
@@ -573,7 +573,7 @@ CLPPResult& CLPPResult::operator=(const CLPPResult& other) {
   resultFlag_.reference(other.resultFlag_);
   return *this;
 }
-void CLPPResult::resize(uInt nPar,uInt nFPar,uInt nChan,uInt nElem) {
+void CLPPResult::resize(unsigned int nPar,unsigned int nFPar,unsigned int nChan,unsigned int nElem) {
   result_.resize(nFPar,nChan,nElem);
   result_.set(1.0);
   resultFlag_.resize(nPar,nChan,nElem);
@@ -584,7 +584,7 @@ void CLPPResult::resize(uInt nPar,uInt nFPar,uInt nChan,uInt nElem) {
 CLPatchPanel::CLPatchPanel(const String& ctname,
 			   const Record& callib,
 			   VisCalEnum::MatrixType mtype,
-			   Int nPar,
+			   int nPar,
 			   const CTTIFactoryPtr cttifactoryptr) :
   ct_(NewCalTable::createCT(ctname,Table::Old,Table::Memory)),
   ctasms_(NewCalTable::createCT(ctname,Table::Old,Table::Memory)),
@@ -650,7 +650,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
   CTSpWindowColumns ctspw(ct_.spectralWindow());
   ctspw.numChan().getColumn(nChanIn_);
   freqIn_.resize(nCTSpw_);
-  for (uInt iCTspw=0;iCTspw<ctspw.nrow();++iCTspw)
+  for (unsigned int iCTspw=0;iCTspw<ctspw.nrow();++iCTspw)
     ctspw.chanFreq().get(iCTspw,freqIn_(iCTspw),true);
   ctspw.refFrequency().getColumn(refFreqIn_);
 
@@ -662,9 +662,9 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
   // Loop over callib slices
   //  (a callib slice is one MS selection and interp setup for the present caltable)
-  uInt nkey=callib.nfields();
-  Int icls=-1;
-  for (uInt ikey=0;ikey<nkey;++ikey) {
+  unsigned int nkey=callib.nfields();
+  int icls=-1;
+  for (unsigned int ikey=0;ikey<nkey;++ikey) {
 
     // skip
     if (callib.type(ikey)!=TpRecord)
@@ -683,15 +683,15 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
     this->selectOnCT(clsms,ctasms_,cls.obs,cls.scan,cls.fld,cls.spw,"");
 
     // Extract the MS indices we must calibrate
-    Vector<Int> reqMSobs(1,-1),reqMSscan(1,-1),reqMSfld(1,-1);
+    Vector<int> reqMSobs(1,-1),reqMSscan(1,-1),reqMSfld(1,-1);
     if (cls.obs.length()>0)
       reqMSobs.reference(this->getCLuniqueObsIds(clsms));
     if (cls.scan.length()>0)
       reqMSscan.reference(this->getCLuniqueScanIds(clsms));
     if (cls.fld.length()>0)
       reqMSfld.reference(this->getCLuniqueFldIds(clsms));
-    Vector<Int> reqMSspw(this->getCLuniqueSpwIds(clsms));
-    Vector<Int> reqMSant(nMSAnt_);
+    Vector<int> reqMSspw(this->getCLuniqueSpwIds(clsms));
+    Vector<int> reqMSant(nMSAnt_);
     indgen(reqMSant);
 
     //    cout << "reqMSobs = " << reqMSobs << endl;
@@ -701,7 +701,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
     //    cout << "reqMSant = " << reqMSant << endl;
 
     // The intent list from the callib instance, to be used to index the msci_
-    Vector<Int> theseMSint(1,-1);  // Details TBD
+    Vector<int> theseMSint(1,-1);  // Details TBD
 
     //    cout << "theseMSint = " << theseMSint << endl;
 
@@ -709,14 +709,14 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
     // The net CT obs required for the MS obs according to the obsmap
     //  (in principle, this may contain CT obs ids that aren't available)
-    Vector<Int> reqCTobs=cls.obsmap.ctids(reqMSobs);
+    Vector<int> reqCTobs=cls.obsmap.ctids(reqMSobs);
 
     //    cout << "reqCTobs = " << reqCTobs << endl;
 
     // For each required CT obs (and thus the MS obs ids requiring it)
     NewCalTable obsselCT(ct_);
-    for (uInt iCTobs=0;iCTobs<reqCTobs.nelements();++iCTobs) {
-      Int& thisCTobs=reqCTobs(iCTobs);
+    for (unsigned int iCTobs=0;iCTobs<reqCTobs.nelements();++iCTobs) {
+      int& thisCTobs=reqCTobs(iCTobs);
 
       // Apply thisCTobs selection to the CT
       //   (only if a meaningful obsid is specified)
@@ -725,7 +725,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
       // The MS obss to be calibrated by thisCTobs (limited by the req superset)
       //  (could be [-1], which means all)
-      Vector<Int> theseMSobs=cls.obsmap.msids(thisCTobs,reqMSobs);
+      Vector<int> theseMSobs=cls.obsmap.msids(thisCTobs,reqMSobs);
       if (theseMSobs.nelements()==1 && theseMSobs[0]<0)
 	theseMSobs.reference(reqMSobs);
       //      cout << " thisCTobs = " << thisCTobs << ": theseMSobs = " << theseMSobs << endl;
@@ -734,14 +734,14 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
       // The net CT scan required for the MS scan according to the scanmap
       //  (in principle, this may contain CT scan ids that aren't available)
-      Vector<Int> reqCTscan=cls.scanmap.ctids(reqMSscan);
+      Vector<int> reqCTscan=cls.scanmap.ctids(reqMSscan);
 
       //    cout << "reqCTscan = " << reqCTscan << endl;
 
       // For each required CT scan (and thus the MS scan ids requiring it)
       NewCalTable scanselCT(obsselCT);
-      for (uInt iCTscan=0;iCTscan<reqCTscan.nelements();++iCTscan) {
-	Int& thisCTscan=reqCTscan(iCTscan);
+      for (unsigned int iCTscan=0;iCTscan<reqCTscan.nelements();++iCTscan) {
+	int& thisCTscan=reqCTscan(iCTscan);
 
 	// Apply thisCTscan selection to the CT
 	//   (only if a meaningful scan is specified)
@@ -750,7 +750,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
 	// The MS scans to be calibrated by thisCTscan (limited by the req superset)
 	//  (could be [-1], which means all)
-	Vector<Int> theseMSscan=cls.scanmap.msids(thisCTscan,reqMSscan);
+	Vector<int> theseMSscan=cls.scanmap.msids(thisCTscan,reqMSscan);
 	if (theseMSscan.nelements()==1 && theseMSscan[0]<0)
 	  theseMSscan.reference(reqMSscan);
 	//      cout << " thisCTscan = " << thisCTscan << ": theseMSscan = " << theseMSscan << endl;
@@ -761,15 +761,15 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	// The net CT fld required for the MS fld according to the fldmap
 	//  (in principle, this may contain CT fld ids that aren't available)
 	// NB: currently all [-1] or singles; "some" is TBD
-	Vector<Int> reqCTfld=cls.fldmap.ctids(reqMSfld);
+	Vector<int> reqCTfld=cls.fldmap.ctids(reqMSfld);
 
 	//      cout << " reqCTfld = " << reqCTfld << endl;
 
 
 	// For each required CT fld:
 	NewCalTable fldselCT(scanselCT);
-	for (uInt iCTfld=0;iCTfld<reqCTfld.nelements();++iCTfld) {
-	  Int& thisCTfld=reqCTfld(iCTfld);   // TBD: generalize to multiple fields?
+	for (unsigned int iCTfld=0;iCTfld<reqCTfld.nelements();++iCTfld) {
+	  int& thisCTfld=reqCTfld(iCTfld);   // TBD: generalize to multiple fields?
 
 	  // Apply thisCTfld selection to the CT
 	  if (thisCTfld!=-1)
@@ -792,9 +792,9 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
 	  // For each required _MS_ spw:
 	  NewCalTable spwselCT(fldselCT);
-	  for (uInt iMSspw=0;iMSspw<reqMSspw.nelements();++iMSspw) {
-	    Int& thisMSspw=reqMSspw(iMSspw);
-	    Int thisCTspw=cls.spwmap(thisMSspw);
+	  for (unsigned int iMSspw=0;iMSspw<reqMSspw.nelements();++iMSspw) {
+	    int& thisMSspw=reqMSspw(iMSspw);
+	    int thisCTspw=cls.spwmap(thisMSspw);
 	    if (thisCTspw<0) thisCTspw=thisMSspw; // MUST BE DEFINITE!
 
 	    // Apply thisCTspw selection to CT
@@ -805,9 +805,9 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	    clTres_[iclTres]=CLPPResult(nPar_,nFPar_,nChanIn_[thisCTspw],nMSElem_);
 
 	    NewCalTable antselCT(spwselCT);
-	    for (uInt iMSant=0;iMSant<reqMSant.nelements();++iMSant) {
-	      Int& thisMSant=reqMSant(iMSant);
-	      Int thisCTant=cls.antmap(thisMSant);
+	    for (unsigned int iMSant=0;iMSant<reqMSant.nelements();++iMSant) {
+	      int& thisMSant=reqMSant(iMSant);
+	      int thisCTant=cls.antmap(thisMSant);
 	      if (thisCTant<0) thisCTant=thisMSant;
 
 	      // Apply thisCTant selection to CT
@@ -822,8 +822,8 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
 	      if (ci_.count(ici1)<1) {
 		ciname_[ici1]=ici0.print()+" rows="+casacore::String(casacore::ValueToString(antselCT.nrow()));
-		Array<Float> r(clTres_[iclTres].result(thisMSant));
-		Array<Bool> rf(clTres_[iclTres].resultFlag(thisMSant));
+		Array<float> r(clTres_[iclTres].result(thisMSant));
+		Array<bool> rf(clTres_[iclTres].resultFlag(thisMSant));
 		ci_[ici1]=(*cttifactoryptr_)(antselCT,cls.tinterp,r,rf);
 		//	      cout << "Creating: CT("<<ici1.print() << ") --> CT(" << ici0.print() << ")" << endl;
 	      }
@@ -831,14 +831,14 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 		throw(AipsError("Attempted duplicate CTCalPatchKey!"));
 
 	      // Now distribute this CTTimeInterp1 instance to all relevant MS indices
-	      for (uInt iMSobs=0;iMSobs<theseMSobs.nelements();++iMSobs) {
-		Int& thisMSobs=theseMSobs(iMSobs);
-		for (uInt iMSscan=0;iMSscan<theseMSscan.nelements();++iMSscan) {
-		  Int& thisMSscan=theseMSscan(iMSscan);
-		  for (uInt iMSfld=0;iMSfld<theseMSfld.nelements();++iMSfld) {
-		    Int& thisMSfld=theseMSfld(iMSfld);
-		    for (uInt iMSint=0;iMSint<theseMSint.nelements();++iMSint) {
-		      Int& thisMSint=theseMSint(iMSint);
+	      for (unsigned int iMSobs=0;iMSobs<theseMSobs.nelements();++iMSobs) {
+		int& thisMSobs=theseMSobs(iMSobs);
+		for (unsigned int iMSscan=0;iMSscan<theseMSscan.nelements();++iMSscan) {
+		  int& thisMSscan=theseMSscan(iMSscan);
+		  for (unsigned int iMSfld=0;iMSfld<theseMSfld.nelements();++iMSfld) {
+		    int& thisMSfld=theseMSfld(iMSfld);
+		    for (unsigned int iMSint=0;iMSint<theseMSint.nelements();++iMSint) {
+		      int& thisMSint=theseMSint(iMSint);
 
 		      MSCalPatchKey ims(thisMSobs,thisMSscan,thisMSfld,thisMSint,thisMSspw,thisMSant);
 		      if (msci_.count(ims)<1) {
@@ -879,7 +879,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 			   const MeasurementSet& ms,
 			   const Record& callib,
 			   VisCalEnum::MatrixType mtype,
-			   Int nPar,
+			   int nPar,
 			   const CTTIFactoryPtr cttifactoryptr) :
   ct_(NewCalTable::createCT(ctname,Table::Old,Table::Memory)),
   ctasms_(), // null, in this context
@@ -946,7 +946,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
   CTSpWindowColumns ctspw(ct_.spectralWindow());
   ctspw.numChan().getColumn(nChanIn_);
   freqIn_.resize(nCTSpw_);
-  for (uInt iCTspw=0;iCTspw<ctspw.nrow();++iCTspw)
+  for (unsigned int iCTspw=0;iCTspw<ctspw.nrow();++iCTspw)
     ctspw.chanFreq().get(iCTspw,freqIn_(iCTspw),true);
   ctspw.refFrequency().getColumn(refFreqIn_);
 
@@ -958,9 +958,9 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
   // Loop over callib slices
   //  (a callib slice is one MS selection and interp setup for the present caltable)
-  uInt nkey=callib.nfields();
-  Int icls=-1;
-  for (uInt ikey=0;ikey<nkey;++ikey) {
+  unsigned int nkey=callib.nfields();
+  int icls=-1;
+  for (unsigned int ikey=0;ikey<nkey;++ikey) {
 
     // CalTable name might be needed below (eg, for log messages)
     String ctname=std::string(casacore::GetStringUpToExcluding(Path(ct_.getPartNames()[0]).baseName(), ".tempMemCalTable"));
@@ -1025,42 +1025,42 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
     //    for by the current cl?)
 
     // OBS Ids in selected MS to be calibrated by this cl instance
-    Vector<Int> reqMSobs(1,-1); // assume all, indescriminately
+    Vector<int> reqMSobs(1,-1); // assume all, indescriminately
     if (cls.obs.length()>0)
       // if CL is obs-specific, we must not be indescriminate
       reqMSobs.reference(this->getMSuniqueIds(clsms,"obs"));
     //cout << "reqMSobs = " << reqMSobs << endl;
 
     // SCAN Ids in selected MS to be calibrated by this cl instance
-    Vector<Int> reqMSscan(1,-1); // assume all, indescriminately
+    Vector<int> reqMSscan(1,-1); // assume all, indescriminately
     if (cls.scan.length()>0)
       // if CL is scan-specific, we must not be indescriminate
       reqMSscan.reference(this->getMSuniqueIds(clsms,"scan"));
     //cout << "reqMSscan = " << reqMSscan << endl;
 
     // FIELD Ids in selected MS to be calibrated by this cl instance
-    Vector<Int> reqMSfld(1,-1); // assume all, indescriminately
+    Vector<int> reqMSfld(1,-1); // assume all, indescriminately
     if (cls.fld.length()>0)  // if selected, maybe we only need a subset
       // if CL is fld-specific, we must not be indescriminate
       reqMSfld.reference(this->getMSuniqueIds(clsms,"fld"));
     //cout << "reqMSfld = " << reqMSfld << endl;
 
     // INTENT Ids in selected MS to be calibrated by this cl instance
-    Vector<Int> reqMSint(1,-1); // assume all
+    Vector<int> reqMSint(1,-1); // assume all
     if (cls.ent.length()>0)
       reqMSint.reference(this->getMSuniqueIds(clsms,"intent"));
     //cout << "reqMSint = " << reqMSint << endl;
-    Vector<Int> theseMSint(reqMSint);
+    Vector<int> theseMSint(reqMSint);
 
     // SPW Ids in selected MS to be calibrated by this cl instance
     // We are never indescriminate about spw
-    Vector<Int> reqMSspw(this->getMSuniqueIds(clsms,"spw"));
+    Vector<int> reqMSspw(this->getMSuniqueIds(clsms,"spw"));
     //cout << "reqMSspw = " << reqMSspw << endl;
 
     // ANTENNA in selected MS to be calibrated by this cl instance
     // We are never indescriminate about ant
     //  (For now, we will do all MS ants)
-    Vector<Int> reqMSant(nMSAnt_);
+    Vector<int> reqMSant(nMSAnt_);
     indgen(reqMSant);
     //cout << "reqMSant = " << reqMSant << endl;
 
@@ -1073,15 +1073,15 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
     // The net CT obs required for the MS obs according to the obsmap
     //   We will create separate interpolator groups for each
-    Vector<Int> reqCTobs=cls.obsmap.ctids(reqMSobs);
+    Vector<int> reqCTobs=cls.obsmap.ctids(reqMSobs);
     //cout << "reqCTobs = " << reqCTobs << endl;
     // For each required CT obs (and thus the MS obs ids requiring it)
-    for (uInt iCTobs=0;iCTobs<reqCTobs.nelements();++iCTobs) {
-      Int& thisCTobs=reqCTobs(iCTobs);
+    for (unsigned int iCTobs=0;iCTobs<reqCTobs.nelements();++iCTobs) {
+      int& thisCTobs=reqCTobs(iCTobs);
 
       // The MS OBSs (subset of reqMSobs) to be calibrated by thisCTobs
       //  (could be [-1], which means all)
-      Vector<Int> theseMSobs=cls.obsmap.msids(thisCTobs,reqMSobs);
+      Vector<int> theseMSobs=cls.obsmap.msids(thisCTobs,reqMSobs);
       if (theseMSobs.nelements()==1 && theseMSobs[0]<0)
 	theseMSobs.reference(reqMSobs);
       //cout << " thisCTobs = " << thisCTobs << ": theseMSobs = " << theseMSobs << endl;
@@ -1095,23 +1095,23 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
       catch (...) {  //  MSSelectionNullSelection x ) {
 
 	// Required CT obs does not exist in the caltable
-	recordBadMSIndices(theseMSobs,reqMSscan,reqMSfld,reqMSint,Vector<Int>(1,-1));  // all spws
+	recordBadMSIndices(theseMSobs,reqMSscan,reqMSfld,reqMSint,Vector<int>(1,-1));  // all spws
 	continue;  // jump to next CT obs
       }
 
 
       // The net CT scan required for the MS scan according to the scanmap
       //   We will create separate interpolator groups for each
-      Vector<Int> reqCTscan=cls.scanmap.ctids(reqMSscan);
+      Vector<int> reqCTscan=cls.scanmap.ctids(reqMSscan);
       //cout << "reqCTscan = " << reqCTscan << endl;
       // For each required CT scan (and thus the MS scan ids requiring it)
       NewCalTable scanselCT(obsselCT);
-      for (uInt iCTscan=0;iCTscan<reqCTscan.nelements();++iCTscan) {
-	Int& thisCTscan=reqCTscan(iCTscan);
+      for (unsigned int iCTscan=0;iCTscan<reqCTscan.nelements();++iCTscan) {
+	int& thisCTscan=reqCTscan(iCTscan);
 
 	// The MS SCANs (subset of reqMSscan) to be calibrated by thisCTscan
 	//  (could be [-1], which means all)
-	Vector<Int> theseMSscan=cls.scanmap.msids(thisCTscan,reqMSscan);
+	Vector<int> theseMSscan=cls.scanmap.msids(thisCTscan,reqMSscan);
 	if (theseMSscan.nelements()==1 && theseMSscan[0]<0)
 	  theseMSscan.reference(reqMSscan);
 	//cout << " thisCTscan = " << thisCTscan << ": theseMSscan = " << theseMSscan << endl;
@@ -1125,20 +1125,20 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	catch (...) {  //  MSSelectionNullSelection x ) {
 
 	  // Required CT scan does not exist in the caltable
-	  recordBadMSIndices(reqMSobs,theseMSscan,reqMSfld,reqMSint,Vector<Int>(1,-1));  // all spws
+	  recordBadMSIndices(reqMSobs,theseMSscan,reqMSfld,reqMSint,Vector<int>(1,-1));  // all spws
 	  continue;  // jump to next CT scan
 	}
 
 
 	// The net CT fld required for the MS fld according to the fldmap
 	// NB: currently all [-1] or singles; "some" is TBD
-	Vector<Int> reqCTfld=cls.fldmap.ctids(reqMSfld);
+	Vector<int> reqCTfld=cls.fldmap.ctids(reqMSfld);
 	//cout << " reqCTfld = " << reqCTfld << endl;
 
 	// For each required CT fld:
 	NewCalTable fldselCT(scanselCT);
-	for (uInt iCTfld=0;iCTfld<reqCTfld.nelements();++iCTfld) {
-	  Int& thisCTfld=reqCTfld(iCTfld);   // TBD: generalize to multiple fields?
+	for (unsigned int iCTfld=0;iCTfld<reqCTfld.nelements();++iCTfld) {
+	  int& thisCTfld=reqCTfld(iCTfld);   // TBD: generalize to multiple fields?
 
 	  // The MS flds to be calibrated by thisCTfld
 	  //  (could be [-1], which means all)
@@ -1156,7 +1156,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	  catch (...) {  //  MSSelectionNullSelection x ) {
 
 	    // Required CT fld does not exist in the caltable (for current CT obs, scan)
-	    recordBadMSIndices(theseMSobs,theseMSscan,theseMSfld,reqMSint,Vector<Int>(1,-1));  // all spws
+	    recordBadMSIndices(theseMSobs,theseMSscan,theseMSfld,reqMSint,Vector<int>(1,-1));  // all spws
 	    continue;  // jump to next fld
 	  }
 
@@ -1164,9 +1164,9 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
 	  // For each required _MS_ spw:
 	  NewCalTable spwselCT(fldselCT);
-	  for (uInt iMSspw=0;iMSspw<reqMSspw.nelements();++iMSspw) {
-	    Int& thisMSspw=reqMSspw(iMSspw);
-	    Int thisCTspw=cls.spwmap(thisMSspw);
+	  for (unsigned int iMSspw=0;iMSspw<reqMSspw.nelements();++iMSspw) {
+	    int& thisMSspw=reqMSspw(iMSspw);
+	    int thisCTspw=cls.spwmap(thisMSspw);
 	    if (thisCTspw<0) thisCTspw=thisMSspw; // MUST BE DEFINITE!
 
 	    //cout << "   thisCTspw=" << thisCTspw << "--> thisMSspw="<<thisMSspw<<endl;
@@ -1178,7 +1178,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	    catch (...) {  //  MSSelectionNullSelection x ) {
 
 	      // Required CT spw does not exist in the caltable (for current CT obs, scan, fld)
-	      recordBadMSIndices(theseMSobs,theseMSscan,theseMSfld,reqMSint,Vector<Int>(1,thisMSspw));  // current spw
+	      recordBadMSIndices(theseMSobs,theseMSscan,theseMSfld,reqMSint,Vector<int>(1,thisMSspw));  // current spw
 	      continue;  // jump to next spw
 	    }
 
@@ -1195,10 +1195,10 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	    clTres_[iclTres]=CLPPResult(nPar_,nFPar_,nChanIn_[thisCTspw],nMSElem_);
 
 	    NewCalTable antselCT(spwselCT);
-	    Bool doLinkResults(true);  // initialize true, so it will happen if relevant code reached
-	    for (uInt iMSant=0;iMSant<reqMSant.nelements();++iMSant) {
-	      Int& thisMSant=reqMSant(iMSant);
-	      Int thisCTant=cls.antmap(thisMSant);
+	    bool doLinkResults(true);  // initialize true, so it will happen if relevant code reached
+	    for (unsigned int iMSant=0;iMSant<reqMSant.nelements();++iMSant) {
+	      int& thisMSant=reqMSant(iMSant);
+	      int thisCTant=cls.antmap(thisMSant);
 	      if (thisCTant<0) thisCTant=thisMSant;
 
 	      // Apply thisCTant selection to CT
@@ -1221,8 +1221,8 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
 	      if (ci_.count(ici1)<1) {
 		ciname_[ici1]=ici0.print()+" rows="+casacore::String(casacore::ValueToString(antselCT.nrow()));
-		Array<Float> r(clTres_[iclTres].result(thisMSant));
-		Array<Bool> rf(clTres_[iclTres].resultFlag(thisMSant));
+		Array<float> r(clTres_[iclTres].result(thisMSant));
+		Array<bool> rf(clTres_[iclTres].resultFlag(thisMSant));
 		ci_[ici1]=(*cttifactoryptr_)(antselCT,cls.tinterp,r,rf);
 		//if (iMSant==0) cout << "   Creating: CT("<<ici1.print() << ") --> CT(" << ici0.print() << ")  (all antennas)" << endl;
 	      }
@@ -1230,14 +1230,14 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 		throw(AipsError("Attempted duplicate CTCalPatchKey!"));
 
 	      // Now distribute this CTTimeInterp1 instance to all relevant MS indices
-	      for (uInt iMSobs=0;iMSobs<theseMSobs.nelements();++iMSobs) {
-		Int& thisMSobs=theseMSobs(iMSobs);
-		for (uInt iMSscan=0;iMSscan<theseMSscan.nelements();++iMSscan) {
-		  Int& thisMSscan=theseMSscan(iMSscan);
-		  for (uInt iMSfld=0;iMSfld<theseMSfld.nelements();++iMSfld) {
-		    Int& thisMSfld=theseMSfld(iMSfld);
-		    for (uInt iMSint=0;iMSint<theseMSint.nelements();++iMSint) {
-		      Int& thisMSint=theseMSint(iMSint);
+	      for (unsigned int iMSobs=0;iMSobs<theseMSobs.nelements();++iMSobs) {
+		int& thisMSobs=theseMSobs(iMSobs);
+		for (unsigned int iMSscan=0;iMSscan<theseMSscan.nelements();++iMSscan) {
+		  int& thisMSscan=theseMSscan(iMSscan);
+		  for (unsigned int iMSfld=0;iMSfld<theseMSfld.nelements();++iMSfld) {
+		    int& thisMSfld=theseMSfld(iMSfld);
+		    for (unsigned int iMSint=0;iMSint<theseMSint.nelements();++iMSint) {
+		      int& thisMSint=theseMSint(iMSint);
 
 		      MSCalPatchKey ims(thisMSobs,thisMSscan,thisMSfld,thisMSint,thisMSspw,thisMSant);
 		      if (msci_.count(ims)<1) {
@@ -1260,7 +1260,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 		  } // iMSfld
 		} // iMSscan
 	      } // iMSobs
-	      doLinkResults = False; // Don't do it again
+	      doLinkResults = false; // Don't do it again
 	    } // iMSant
 	  } // iMSspw
 	} // iCTfld
@@ -1272,17 +1272,17 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
 } // ctor
 
-void CLPatchPanel::recordBadMSIndices(const Vector<Int>& obs, const Vector<Int>& scan,
-				      const Vector<Int>& fld,
-				      const Vector<Int>& ent, const Vector<Int>& spw) {
+void CLPatchPanel::recordBadMSIndices(const Vector<int>& obs, const Vector<int>& scan,
+				      const Vector<int>& fld,
+				      const Vector<int>& ent, const Vector<int>& spw) {
 
 
   // Record bad _MS_ indices
-  for (uInt iobs=0;iobs<obs.nelements();++iobs) {
-    for (uInt iscan=0;iscan<scan.nelements();++iscan) {
-      for (uInt ifld=0;ifld<fld.nelements();++ifld) {
-	for (uInt ient=0;ient<ent.nelements();++ient) {
-	  for (uInt ispw=0;ispw<spw.nelements();++ispw) {
+  for (unsigned int iobs=0;iobs<obs.nelements();++iobs) {
+    for (unsigned int iscan=0;iscan<scan.nelements();++iscan) {
+      for (unsigned int ifld=0;ifld<fld.nelements();++ifld) {
+	for (unsigned int ient=0;ient<ent.nelements();++ient) {
+	  for (unsigned int ispw=0;ispw<spw.nelements();++ispw) {
 
 	    MSCalPatchKey ims(obs[iobs],scan[iscan],fld[ifld],ent[ient],spw[ispw],-1);  // All ants
 	    if (badmsciname_.count(ims)<1) {
@@ -1353,12 +1353,12 @@ void CLPatchPanel::selectOnCTorMS(Table& ctout,MSSelectableTable& msst,
 
 }
 
-Vector<Int> CLPatchPanel::getCLuniqueIds(NewCalTable& ct, String vcol) {
+Vector<int> CLPatchPanel::getCLuniqueIds(NewCalTable& ct, String vcol) {
 
   ROCTMainColumns ctmc(ct);
 
   // Extract the requested column as a Vector
-  Vector<Int> colv;
+  Vector<int> colv;
   if (vcol=="obs")
     ctmc.obsId().getColumn(colv);
   else if (vcol=="scan")
@@ -1371,19 +1371,19 @@ Vector<Int> CLPatchPanel::getCLuniqueIds(NewCalTable& ct, String vcol) {
     throw(AipsError("Unsupported column in CLPatchPanel::getCLuniqueIds"));
 
   // Reduce to a unique list
-  uInt nuniq=genSort(colv,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
+  unsigned int nuniq=genSort(colv,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
   colv.resize(nuniq,true);
 
   return colv;
 
 }
 
-Vector<Int> CLPatchPanel::getMSuniqueIds(MeasurementSet& ms, String which) {
+Vector<int> CLPatchPanel::getMSuniqueIds(MeasurementSet& ms, String which) {
 
   MSColumns msc(ms);
 
   // Extract the requested column as a Vector
-  Vector<Int> colv;
+  Vector<int> colv;
   if (which=="obs")
     msc.observationId().getColumn(colv);
   else if (which=="scan")
@@ -1398,14 +1398,14 @@ Vector<Int> CLPatchPanel::getMSuniqueIds(MeasurementSet& ms, String which) {
     throw(AipsError("Unsupported column in CLPatchPanel::getCLuniqueIds"));
 
   // Reduce to a unique list
-  uInt nuniq=genSort(colv,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
+  unsigned int nuniq=genSort(colv,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
   colv.resize(nuniq,true);
 
   // In case of spw, translate from ddid
   if (which=="spw") {
-    Vector<Int> spwids;
+    Vector<int> spwids;
     msc.dataDescription().spectralWindowId().getColumn(spwids);
-    for (uInt i=0;i<colv.nelements();++i)
+    for (unsigned int i=0;i<colv.nelements();++i)
       colv[i]=spwids[colv[i]];
   }
 
@@ -1441,12 +1441,12 @@ CLPatchPanel::~CLPatchPanel() {
 }
 
 // Is specific calibration explicitly available for a obs,scan,fld,intent,spw,ant combination?
-Bool CLPatchPanel::calAvailable(casacore::Int msobs, casacore::Int msscan, casacore::Int msfld,
-				casacore::Int msent, casacore::Int msspw, casacore::Int msant) {
+bool CLPatchPanel::calAvailable(int msobs, int msscan, int msfld,
+				int msent, int msspw, int msant) {
 
   const MSCalPatchKey key(msobs,msscan,msfld,msent,msspw,msant);
 
-  Bool avail=msTres_.count(key)>0;
+  bool avail=msTres_.count(key)>0;
 
   // Record lack of available calibration for this specific data selection,
   //  so we can report it at the end.
@@ -1474,11 +1474,11 @@ Bool CLPatchPanel::calAvailable(casacore::Int msobs, casacore::Int msscan, casac
 //  to support calibrating them.  In such cases, calAvailable() returns false, and
 //  this CL is agnostic w.r.t. such data and lets it pass thru unchanged.
 //  Returns TRUE when the specified MS indices are calibrateable or passable.
-Bool CLPatchPanel::MSIndicesOK(casacore::Int msobs, casacore::Int msscan, casacore::Int msfld,
-			       casacore::Int msent, casacore::Int msspw, casacore::Int msant) {
+bool CLPatchPanel::MSIndicesOK(int msobs, int msscan, int msfld,
+			       int msent, int msspw, int msant) {
 
   const MSCalPatchKey key(msobs,msscan,msfld,msent,msspw,msant);
-  Bool bad=badmsciname_.count(key)>0;
+  bool bad=badmsciname_.count(key)>0;
   // if  (bad) {
   //    cout << Path(ct_.tableName()).baseName().before(".tempMem") << " should but can't calibrate: " << key.print() << endl;
   // }
@@ -1488,14 +1488,14 @@ Bool CLPatchPanel::MSIndicesOK(casacore::Int msobs, casacore::Int msscan, casaco
 
 }
 
-Bool CLPatchPanel::interpolate(Cube<Complex>& resultC, Cube<Bool>& resFlag,
-			       Int msobs, Int msscan, Int msfld, Int msent, Int msspw,
-			       Double time, Double freq) {
+bool CLPatchPanel::interpolate(Cube<Complex>& resultC, Cube<bool>& resFlag,
+			       int msobs, int msscan, int msfld, int msent, int msspw,
+			       double time, double freq) {
 
-  Bool newcal(false);
+  bool newcal(false);
 
   // resultC and resFlag will be unchanged if newcal remains false
-  Cube<Float> f; // temporary to reference Float interpolation result
+  Cube<float> f; // temporary to reference Float interpolation result
   newcal=interpolate(f,resFlag,msobs,msscan,msfld,msent,msspw,time,freq);
   if (newcal)
     // convert to complex and have resultC take over ownership
@@ -1505,14 +1505,14 @@ Bool CLPatchPanel::interpolate(Cube<Complex>& resultC, Cube<Bool>& resFlag,
 
 }
 
-Bool CLPatchPanel::interpolate(Cube<Complex>& resultC, Cube<Bool>& resFlag,
-			       Int msobs, Int msscan, Int msfld, Int msent, Int msspw,
-			       Double time, const Vector<Double>& freq) {
+bool CLPatchPanel::interpolate(Cube<Complex>& resultC, Cube<bool>& resFlag,
+			       int msobs, int msscan, int msfld, int msent, int msspw,
+			       double time, const Vector<double>& freq) {
 
-  Bool newcal(false);
+  bool newcal(false);
 
   // resultC and resFlag will be unchanged if newcal remains false
-  Cube<Float> f; // temporary to reference Float interpolation result
+  Cube<float> f; // temporary to reference Float interpolation result
   newcal=interpolate(f,resFlag,msobs,msscan,msfld,msent,msspw,time,freq);
 
   if (newcal)
@@ -1524,14 +1524,14 @@ Bool CLPatchPanel::interpolate(Cube<Complex>& resultC, Cube<Bool>& resFlag,
 }
 
 
-Bool CLPatchPanel::interpolate(Cube<Float>& resultR, Cube<Bool>& resFlag,
-			       Int msobs, Int msscan, Int msfld, Int msent, Int msspw,
-			       Double time, Double freq) {
+bool CLPatchPanel::interpolate(Cube<float>& resultR, Cube<bool>& resFlag,
+			       int msobs, int msscan, int msfld, int msent, int msspw,
+			       double time, double freq) {
 
   if (CTPATCHPANELVERB) cout << "CLPatchPanel::interpolate(...)" << endl;
 
   // NB: resultR and resFlag will be unchanged if newcal remains false
-  Bool newcal(false);
+  bool newcal(false);
 
   // Suppled arrays reference the result (if available)
   MSCalPatchKey ires(msobs,msscan,msfld,msent,msspw,-1);
@@ -1551,7 +1551,7 @@ Bool CLPatchPanel::interpolate(Cube<Float>& resultR, Cube<Bool>& resFlag,
   lastresadd_(msspw)=msTres_[ires].result_.data();
 
   // Loop over _output_ elements
-  for (Int iMSElem=0;iMSElem<nMSElem_;++iMSElem) {
+  for (int iMSElem=0;iMSElem<nMSElem_;++iMSElem) {
     // Call fully _patched_ time-interpolator, keeping track of 'newness'
     //  fills ctTres_ implicitly
     MSCalPatchKey ims(msobs,msscan,msfld,msent,msspw,iMSElem);
@@ -1572,14 +1572,14 @@ Bool CLPatchPanel::interpolate(Cube<Float>& resultR, Cube<Bool>& resFlag,
 }
 
 
-Bool CLPatchPanel::interpolate(Cube<Float>& resultR, Cube<Bool>& resFlag,
-			       Int msobs, Int msscan, Int msfld, Int msent, Int msspw,
-			       Double time, const Vector<Double>& freq) {
+bool CLPatchPanel::interpolate(Cube<float>& resultR, Cube<bool>& resFlag,
+			       int msobs, int msscan, int msfld, int msent, int msspw,
+			       double time, const Vector<double>& freq) {
 
   if (CTPATCHPANELVERB) cout << "CLPatchPanel::interpolate(Cube<F>,...,Vector<D>)" << endl;
 
   // NB: resultR and resFlag will be unchanged if newcal remains false
-  Bool newcal(false);
+  bool newcal(false);
 
   // Suppled arrays reference the result (if available)
   MSCalPatchKey ires(msobs,msscan,msfld,msent,msspw,-1);
@@ -1599,10 +1599,10 @@ Bool CLPatchPanel::interpolate(Cube<Float>& resultR, Cube<Bool>& resFlag,
   lastresadd_(msspw)=msTres_[ires].result_.data();
 
   // Sometimes we need to force the freq interp, even if the time-interp isn't new
-  Bool forceFinterp=false || newcal;
+  bool forceFinterp=false || newcal;
 
   // The follow occurs unnecessarily in mosaics when newcal=false (i.e., when resampleInFreq won't be called below)
-  uInt nMSChan=freq.nelements();    // The number of requested channels
+  unsigned int nMSChan=freq.nelements();    // The number of requested channels
   if (msFres_.count(ires)>0) {
     if (msFres_[ires].result_.nelements()==0 ||
 	msFres_[ires].result(0).ncolumn()!=nMSChan) {
@@ -1613,7 +1613,7 @@ Bool CLPatchPanel::interpolate(Cube<Float>& resultR, Cube<Bool>& resFlag,
     throw(AipsError("Error finding msFres_ in CLPatchPanel::interpolate(C<F>,...,V<D>)"));
 
   // Loop over _output_ antennas
-  for (Int iMSElem=0;iMSElem<nMSElem_;++iMSElem) {
+  for (int iMSElem=0;iMSElem<nMSElem_;++iMSElem) {
     // Call time interpolation calculation; resample in freq if new
     //   (fills msTRes_ implicitly)
 
@@ -1622,10 +1622,10 @@ Bool CLPatchPanel::interpolate(Cube<Float>& resultR, Cube<Bool>& resFlag,
       if (msci_[ims]->interpolate(time) || forceFinterp) {
 
 	// Resample in frequency
-	Matrix<Float>   fR( msFres_[ires].result(iMSElem) );
-	Matrix<Bool> fRflg( msFres_[ires].resultFlag(iMSElem) );
-	Matrix<Float>   tR( msTres_[ires].result(iMSElem) );
-	Matrix<Bool> tRflg( msTres_[ires].resultFlag(iMSElem) );
+	Matrix<float>   fR( msFres_[ires].result(iMSElem) );
+	Matrix<bool> fRflg( msFres_[ires].resultFlag(iMSElem) );
+	Matrix<float>   tR( msTres_[ires].result(iMSElem) );
+	Matrix<bool> tRflg( msTres_[ires].resultFlag(iMSElem) );
 	resampleInFreq(fR,fRflg,freq,tR,tRflg,freqIn_(ctspw_[ires]),finterp_[ires]);
 
 	// Calibration is new
@@ -1643,8 +1643,8 @@ Bool CLPatchPanel::interpolate(Cube<Float>& resultR, Cube<Bool>& resFlag,
   return newcal;
 }
 
-Bool CLPatchPanel::getTresult(Cube<Float>& resultR, Cube<Bool>& resFlag,
-			      Int obs, Int scan, Int fld, Int ent, Int spw) {
+bool CLPatchPanel::getTresult(Cube<float>& resultR, Cube<bool>& resFlag,
+			      int obs, int scan, int fld, int ent, int spw) {
 
   MSCalPatchKey mskey(obs,scan,fld,ent,spw,-1);
 
@@ -1712,8 +1712,8 @@ void CLPatchPanel::state() {
 }
 
 // Resample in frequency
-void CLPatchPanel::resampleInFreq(Matrix<Float>& fres,Matrix<Bool>& fflg,const Vector<Double>& fout,
-				  Matrix<Float>& tres,Matrix<Bool>& tflg,const Vector<Double>& fin,
+void CLPatchPanel::resampleInFreq(Matrix<float>& fres,Matrix<bool>& fflg,const Vector<double>& fout,
+				  Matrix<float>& tres,Matrix<bool>& tflg,const Vector<double>& fin,
 				  String finterp) {
 
   if (CTPATCHPANELVERB) cout << "  CLPatchPanel::resampleInFreq(...)" << endl;
@@ -1724,22 +1724,22 @@ void CLPatchPanel::resampleInFreq(Matrix<Float>& fres,Matrix<Bool>& fflg,const V
     return;
   }
 
-  Int flparmod=nFPar_/nPar_;    // for indexing the flag Matrices on the par axis
+  int flparmod=nFPar_/nPar_;    // for indexing the flag Matrices on the par axis
 
-  Bool unWrapPhase=flparmod>1;
+  bool unWrapPhase=flparmod>1;
 
   //  cout << "nFPar_,nPar_,flparmod = " << nFPar_ << "," << nPar_ << "," << flparmod << endl;
 
   fres=0.0;
 
-  for (Int ifpar=0;ifpar<nFPar_;++ifpar) {
+  for (int ifpar=0;ifpar<nFPar_;++ifpar) {
 
     // Slice by par (each Matrix row)
-    Vector<Float> fresi(fres.row(ifpar)), tresi(tres.row(ifpar));
-    Vector<Bool> fflgi(fflg.row(ifpar/flparmod)), tflgi(tflg.row(ifpar/flparmod));
+    Vector<float> fresi(fres.row(ifpar)), tresi(tres.row(ifpar));
+    Vector<bool> fflgi(fflg.row(ifpar/flparmod)), tflgi(tflg.row(ifpar/flparmod));
 
     // Mask time result by flags
-    Vector<Double> mfin=fin(!tflgi).getCompressedArray();
+    Vector<double> mfin=fin(!tflgi).getCompressedArray();
 
     if (mfin.nelements()==0) {
       //   cout << ifpar << " All chans flagged!" << endl;
@@ -1751,7 +1751,7 @@ void CLPatchPanel::resampleInFreq(Matrix<Float>& fres,Matrix<Bool>& fflg,const V
     }
 
     mfin/=1.0e9; // in GHz
-    Vector<Float> mtresi=tresi(!tflgi).getCompressedArray();
+    Vector<float> mtresi=tresi(!tflgi).getCompressedArray();
 
     // Trap case of same in/out frequencies
     if (fout.nelements()==mfin.nelements() && allNear(fout,mfin,1.e-10)) {
@@ -1762,7 +1762,7 @@ void CLPatchPanel::resampleInFreq(Matrix<Float>& fres,Matrix<Bool>& fflg,const V
     }
 
     if (ifpar%2==1 && unWrapPhase) {
-      for (uInt i=1;i<mtresi.nelements();++i) {
+      for (unsigned int i=1;i<mtresi.nelements();++i) {
         while ( (mtresi(i)-mtresi(i-1))>M_PI ) mtresi(i)-=(2.0*M_PI);
         while ( (mtresi(i)-mtresi(i-1))<-M_PI ) mtresi(i)+=(2.0*M_PI);
       }
@@ -1787,16 +1787,16 @@ void CLPatchPanel::resampleInFreq(Matrix<Float>& fres,Matrix<Bool>& fflg,const V
     // TBD: optimize the following by forming Slices in the
     //     while loops and doing Array assignment once afterwords
 
-    Int nfreq=fout.nelements();
-    Int lo=0;
-    Int hi=fresi.nelements()-1;
-    Double inlo(mfin(0));
-    Int ihi=mtresi.nelements()-1;
-    Double inhi(mfin(ihi));
+    int nfreq=fout.nelements();
+    int lo=0;
+    int hi=fresi.nelements()-1;
+    double inlo(mfin(0));
+    int ihi=mtresi.nelements()-1;
+    double inhi(mfin(ihi));
 
     // Handle 'nearest' extrapolation in sideband-dep way
-    Bool inUSB(inhi>inlo);
-    Bool outUSB(fout(hi)>fout(lo));
+    bool inUSB(inhi>inlo);
+    bool outUSB(fout(hi)>fout(lo));
     if (inUSB) {
       if (outUSB) {
 	while (lo<nfreq && fout(lo)<=inlo) fresi(lo++)=mtresi(0);
@@ -1824,38 +1824,38 @@ void CLPatchPanel::resampleInFreq(Matrix<Float>& fres,Matrix<Bool>& fflg,const V
 
     // Use InterpolateArray1D to fill in the middle
     IPosition blc(1,lo), trc(1,hi);
-    Vector<Float> slfresi(fresi(blc,trc));
-    Vector<Double> slfout(fout(blc,trc));
+    Vector<float> slfresi(fresi(blc,trc));
+    Vector<double> slfout(fout(blc,trc));
 
-    InterpolateArray1D<Double,Float>::interpolate(slfresi,slfout,mfin,mtresi,this->ftype(finterp));
+    InterpolateArray1D<double,float>::interpolate(slfresi,slfout,mfin,mtresi,this->ftype(finterp));
 
   }
 }
 
 
 
-void CLPatchPanel::resampleFlagsInFreq(Vector<Bool>& flgout,const Vector<Double>& fout,
-				       Vector<Bool>& flgin,const Vector<Double>& fin,
+void CLPatchPanel::resampleFlagsInFreq(Vector<bool>& flgout,const Vector<double>& fout,
+				       Vector<bool>& flgin,const Vector<double>& fin,
 				       String finterp) {
 
   //  cout << "resampleFlagsInFreq" << endl;
 
-#define NEAREST InterpolateArray1D<Double,Float>::nearestNeighbour
-#define LINEAR InterpolateArray1D<Double,Float>::linear
-#define CUBIC InterpolateArray1D<Double,Float>::cubic
-#define SPLINE InterpolateArray1D<Double,Float>::spline
+#define NEAREST InterpolateArray1D<double,float>::nearestNeighbour
+#define LINEAR InterpolateArray1D<double,float>::linear
+#define CUBIC InterpolateArray1D<double,float>::cubic
+#define SPLINE InterpolateArray1D<double,float>::spline
 
 
   // Handle chan-dep flags
   if (casacore::StringContains(finterp, "flag")) {
 
-    InterpolateArray1D<Double,Float>::InterpolationMethod interpMeth=this->ftype(finterp);
+    InterpolateArray1D<double,float>::InterpolationMethod interpMeth=this->ftype(finterp);
 
-    Vector<Double> finGHz=fin/1e9;
+    Vector<double> finGHz=fin/1e9;
 
     // Determine implied mode-dep flags indexed by channel registration
-    uInt nflg=flgin.nelements();
-    Vector<Bool> flreg(nflg,false);
+    unsigned int nflg=flgin.nelements();
+    Vector<bool> flreg(nflg,false);
     switch (interpMeth) {
     case NEAREST: {
       // Just use input flags
@@ -1863,14 +1863,14 @@ void CLPatchPanel::resampleFlagsInFreq(Vector<Bool>& flgout,const Vector<Double>
       break;
     }
     case LINEAR: {
-      for (uInt i=0;i<nflg-1;++i)
+      for (unsigned int i=0;i<nflg-1;++i)
         flreg[i]=(flgin[i] || flgin[i+1]);
       flreg[nflg-1]=flreg[nflg-2];
       break;
     }
     case CUBIC:
     case SPLINE: {
-      for (uInt i=1;i<nflg-2;++i)
+      for (unsigned int i=1;i<nflg-2;++i)
         flreg[i]=(flgin[i-1] || flgin[i] || flgin[i+1] || flgin[i+2]);
       flreg[0]=flreg[1];
       flreg[nflg-2]=flreg[nflg-3];
@@ -1882,12 +1882,12 @@ void CLPatchPanel::resampleFlagsInFreq(Vector<Bool>& flgout,const Vector<Double>
 
 
     // Now step through requested chans, setting flags
-    uInt ireg=0;
-    uInt nflgout=flgout.nelements();
-    for (uInt iflgout=0;iflgout<nflgout;++iflgout) {
+    unsigned int ireg=0;
+    unsigned int nflgout=flgout.nelements();
+    for (unsigned int iflgout=0;iflgout<nflgout;++iflgout) {
 
       // Find nominal registration (the _index_ just left)
-      Bool exact(false);
+      bool exact(false);
       ireg=binarySearch(exact,finGHz,fout(iflgout),nflg,0);
 
       // If registration is exact, assign verbatim
@@ -1951,18 +1951,18 @@ void CLPatchPanel::resampleFlagsInFreq(Vector<Bool>& flgout,const Vector<Double>
 
 }
 
-InterpolateArray1D<Double,Float>::InterpolationMethod CLPatchPanel::ftype(String& strtype) {
+InterpolateArray1D<double,float>::InterpolationMethod CLPatchPanel::ftype(String& strtype) {
   if (casacore::StringContains(strtype, "nearest"))
-    return InterpolateArray1D<Double,Float>::nearestNeighbour;
+    return InterpolateArray1D<double,float>::nearestNeighbour;
   if (casacore::StringContains(strtype, "linear"))
-    return InterpolateArray1D<Double,Float>::linear;
+    return InterpolateArray1D<double,float>::linear;
   if (casacore::StringContains(strtype, "cubic"))
-    return InterpolateArray1D<Double,Float>::cubic;
+    return InterpolateArray1D<double,float>::cubic;
   if (casacore::StringContains(strtype, "spline"))
-    return InterpolateArray1D<Double,Float>::spline;
+    return InterpolateArray1D<double,float>::spline;
 
   //  cout << "Using linear for freq interpolation as last resort." << endl;
-  return InterpolateArray1D<Double,Float>::linear;
+  return InterpolateArray1D<double,float>::linear;
 
 
 }

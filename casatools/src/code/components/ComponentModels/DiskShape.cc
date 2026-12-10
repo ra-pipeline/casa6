@@ -62,9 +62,9 @@ DiskShape::DiskShape()
 }
 
 DiskShape::DiskShape(const MDirection& direction, 
-             const Quantum<Double>& majorAxis,
-             const Quantum<Double>& minorAxis,
-             const Quantum<Double>& positionAngle)
+             const Quantum<double>& majorAxis,
+             const Quantum<double>& minorAxis,
+             const Quantum<double>& positionAngle)
   :TwoSidedShape(direction, majorAxis.getFullUnit(),
          minorAxis.getFullUnit(), positionAngle.getFullUnit()),
    _majorAxis(majorAxis.getValue("rad")),
@@ -76,9 +76,9 @@ DiskShape::DiskShape(const MDirection& direction,
 }
 
 DiskShape::DiskShape(const MDirection& direction,
-             const Quantum<Double>& width,
-             const Double axialRatio,
-             const Quantum<Double>& positionAngle) 
+             const Quantum<double>& width,
+             const double axialRatio,
+             const Quantum<double>& positionAngle) 
   :TwoSidedShape(direction, width.getFullUnit(),
          width.getFullUnit(), positionAngle.getFullUnit()),
    _majorAxis(width.getValue("rad")),
@@ -120,9 +120,9 @@ ComponentType::Shape DiskShape::type() const {
   return ComponentType::DISK;
 }
 
-void DiskShape::setWidthInRad(const Double majorAxis,
-                  const Double minorAxis, 
-                  const Double positionAngle) {
+void DiskShape::setWidthInRad(const double majorAxis,
+                  const double minorAxis, 
+                  const double positionAngle) {
   static const double epsilon = 1.0e-17;
   _majorAxis = majorAxis;
   _minorAxis = minorAxis;
@@ -134,36 +134,36 @@ void DiskShape::setWidthInRad(const Double majorAxis,
   DebugAssert(ok(), AipsError);
 }
 
-Double DiskShape::majorAxisInRad() const {
+double DiskShape::majorAxisInRad() const {
   DebugAssert(ok(), AipsError);
   return _majorAxis;
 }
 
-Double DiskShape::minorAxisInRad() const {
+double DiskShape::minorAxisInRad() const {
   DebugAssert(ok(), AipsError);
   return _minorAxis;
 }
 
-Double DiskShape::positionAngleInRad() const {
+double DiskShape::positionAngleInRad() const {
   DebugAssert(ok(), AipsError);
   return _pa;
 }
 
-Double DiskShape::sample(const MDirection& direction, 
+double DiskShape::sample(const MDirection& direction, 
              const MVAngle& pixelLatSize,
              const MVAngle& pixelLongSize) const {
   DebugAssert(ok(), AipsError);
   const MDirection& compDir(refDirection());
   const MDirection::Ref& compDirFrame(compDir.getRef());
   const MDirection::MVType* compDirValue = &(compDir.getValue());
-  Bool deleteValue = false;
+  bool deleteValue = false;
   // Convert direction to the same frame as the reference direction
   if (ComponentShape::differentRefs(direction.getRef(), compDirFrame)) {
     compDirValue = new MDirection::MVType
       (MDirection::Convert(compDir, direction.getRef())().getValue());
     deleteValue = true;
   }
-  Double retVal = _calcSample(*compDirValue, direction.getValue(),
+  double retVal = _calcSample(*compDirValue, direction.getValue(),
                  _majorAxis/2.0, _minorAxis/2.0, 
                  _recipArea*pixelLatSize.radian()*
                  pixelLongSize.radian());
@@ -171,43 +171,43 @@ Double DiskShape::sample(const MDirection& direction,
   return retVal;
 }
 
-void DiskShape::sample(Vector<Double>& scale, 
+void DiskShape::sample(Vector<double>& scale, 
                const Vector<MVDirection>& directions, 
                const MDirection::Ref& refFrame,
                const MVAngle& pixelLatSize,
                const MVAngle& pixelLongSize) const {
   DebugAssert(ok(), AipsError);
-  const uInt nSamples = directions.nelements();
+  const unsigned int nSamples = directions.nelements();
   DebugAssert(scale.nelements() == nSamples, AipsError);
 
   const MDirection& compDir(refDirection());
   const MDirection::Ref& compDirFrame(compDir.getRef());
   const MDirection::MVType* compDirValue = &(compDir.getValue());
-  Bool deleteValue = false;
+  bool deleteValue = false;
   // Convert direction to the same frame as the reference direction
   if (refFrame != compDirFrame) {
     compDirValue = new MDirection::MVType
       (MDirection::Convert(compDir, refFrame)().getValue());
     deleteValue = true;
   }
-  const Double majRad = _majorAxis/2.0; 
-  const Double minRad = _minorAxis/2.0; 
-  const Double pixValue = _recipArea * 
+  const double majRad = _majorAxis/2.0; 
+  const double minRad = _minorAxis/2.0; 
+  const double pixValue = _recipArea * 
     pixelLatSize.radian() * pixelLongSize.radian();
-  for (uInt i = 0; i < nSamples; i++) {
+  for (unsigned int i = 0; i < nSamples; i++) {
     scale(i) = _calcSample(*compDirValue, directions(i), 
               majRad, minRad, pixValue);
   }
   if (deleteValue) delete compDirValue;
 }
 
-DComplex DiskShape::visibility(const Vector<Double>& uvw,
-                   const Double& frequency) const {
+DComplex DiskShape::visibility(const Vector<double>& uvw,
+                   const double& frequency) const {
   DebugAssert(uvw.nelements() == 3, AipsError);
   DebugAssert(frequency > 0, AipsError);
   DebugAssert(ok(), AipsError);
-  Double u = uvw(0);
-  Double v = uvw(1);
+  double u = uvw(0);
+  double v = uvw(1);
   if (near(u + v, 0.0)) return DComplex(1.0, 0.0);
   if (!nearAbs(_pa, 0.0)) {
     _rotateVis(u, v, cos(_pa), sin(_pa));
@@ -216,38 +216,38 @@ DComplex DiskShape::visibility(const Vector<Double>& uvw,
 }
 
 void DiskShape::visibility(Matrix<DComplex>& scale,
-               const Matrix<Double>& uvw,
-               const Vector<Double>& frequency) const {
+               const Matrix<double>& uvw,
+               const Vector<double>& frequency) const {
 
   scale.resize(uvw.ncolumn(), frequency.nelements());
 
   VectorIterator<DComplex> iter(scale, 0);
-  for ( uInt k =0 ; k < frequency.nelements() ; ++k){
+  for ( unsigned int k =0 ; k < frequency.nelements() ; ++k){
     visibility(iter.vector(), uvw, frequency(k));
     iter.next(); 
   }
 }
 
 void DiskShape::visibility(Vector<DComplex>& scale,
-               const Matrix<Double>& uvw,
-               const Double& frequency) const {
+               const Matrix<double>& uvw,
+               const double& frequency) const {
   DebugAssert(ok(), AipsError);
-  const uInt nSamples = scale.nelements();
+  const unsigned int nSamples = scale.nelements();
   DebugAssert(uvw.ncolumn() == nSamples, AipsError);
   DebugAssert(uvw.nrow() == 3, AipsError);
   DebugAssert(frequency > 0, AipsError);
   
-  Bool doRotation = false;
-  Double cpa = 1.0, spa = 0.0;
+  bool doRotation = false;
+  double cpa = 1.0, spa = 0.0;
   if (!nearAbs(_pa, 0.0)) {
     doRotation = true;
     cpa = cos(_pa);
     spa = sin(_pa);
   }
 
-  const Double factor = M_PI * frequency/C::c;
-  Double u, v;
-  for (uInt i = 0; i < nSamples; i++) {
+  const double factor = M_PI * frequency/C::c;
+  double u, v;
+  for (unsigned int i = 0; i < nSamples; i++) {
     u = uvw(0, i);
     v = uvw(1, i);
     // DComplex& thisVis = scale(i);
@@ -271,7 +271,7 @@ ComponentShape* DiskShape::clone() const {
   return tmpPtr;
 }
 
-Bool DiskShape::ok() const {
+bool DiskShape::ok() const {
   // The LogIO class is only constructed if an error is detected for
   // performance reasons. Both function static and file static variables
   // where considered and rejected for this purpose.
@@ -309,33 +309,33 @@ const ComponentShape* DiskShape::getPtr() const {
     return this;
 }
 
-Double DiskShape::_calcVis(Double u, Double v, const Double factor) const {
+double DiskShape::_calcVis(double u, double v, const double factor) const {
   u *= _minorAxis;
   v *= _majorAxis;
-  const Double r = hypot(u, v) * factor;
+  const double r = hypot(u, v) * factor;
   return 2.0 * j1(r)/r;
 }
 
-void DiskShape::_rotateVis(Double& u, Double& v, 
-              const Double cpa, const Double spa) {
-  const Double utemp = u;
+void DiskShape::_rotateVis(double& u, double& v, 
+              const double cpa, const double spa) {
+  const double utemp = u;
   u = u * cpa - v * spa;
   v = utemp * spa + v * cpa;
 }
 
-Double DiskShape::_area() const {
+double DiskShape::_area() const {
     return M_PI_4 * _majorAxis * _minorAxis; 
 }
 
-Double DiskShape::_calcSample(const MDirection::MVType& compDirValue, 
+double DiskShape::_calcSample(const MDirection::MVType& compDirValue, 
                  const MDirection::MVType& dirVal, 
-                 const Double majRad, const Double minRad, 
-                 const Double pixValue) const {
-  const Double separation = compDirValue.separation(dirVal);
+                 const double majRad, const double minRad, 
+                 const double pixValue) const {
+  const double separation = compDirValue.separation(dirVal);
   if (separation <= majRad) {
-    const Double pa = compDirValue.positionAngle(dirVal) - _pa;
-    const Double x = abs(separation*cos(pa));
-    const Double y = abs(separation*sin(pa));
+    const double pa = compDirValue.positionAngle(dirVal) - _pa;
+    const double x = abs(separation*cos(pa));
+    const double y = abs(separation*sin(pa));
     if ((x <= majRad) && 
     (y <= minRad) && 
     (y <= minRad * sqrt(1 - square(x/majRad)))) {

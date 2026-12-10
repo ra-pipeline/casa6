@@ -33,13 +33,13 @@ public:
 	~C11Timer();
 
 	// return mean duration, in seconds, of all start/stop cycles
-	casacore::Double meanDuration() const;
+	double meanDuration() const;
 
 	// duration in seconds of most recent start/stop cycle
-	casacore::Double duration() const;
+	double duration() const;
 
 	// number of start/stop cycles
-	casacore::uInt nCycles() const;
+	unsigned int nCycles() const;
 
 	// (re)start the timer
 	void start();
@@ -50,12 +50,12 @@ public:
 	// total duration in seconds, sum of all start/stop cycles
 	// doesn't include the duration of the current cycle if the
 	// timer is currently running
-	casacore::Double totalDuration() const;
+	double totalDuration() const;
 
 private:
     std::chrono::steady_clock::time_point _start;
 	std::chrono::duration<double> _duration, _totalDuration;
-	casacore::uInt _nCycles;
+	unsigned int _nCycles;
 
 
 };

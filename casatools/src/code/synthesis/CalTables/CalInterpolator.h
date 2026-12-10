@@ -87,7 +87,7 @@ class CalInterpolator
 
   // Compute the interpolated calibration correction for a given 
   // visibility buffer row.
-  virtual casacore::Bool getVal (const casacore::Int& /*row*/, casacore::Matrix<casacore::Complex>& /*jonesMatrix*/){return false;};
+  virtual bool getVal (const int& /*row*/, casacore::Matrix<casacore::Complex>& /*jonesMatrix*/){return false;};
 
  protected:
   // Public construction is prohibited.

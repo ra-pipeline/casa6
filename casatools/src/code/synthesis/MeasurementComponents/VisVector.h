@@ -43,14 +43,14 @@ public:
   enum VisType{One=1, Two=2, Four=4};
   
   // Construct from length 
-  VisVector(const VisType& len, const casacore::Bool& owner=false);
+  VisVector(const VisType& len, const bool& owner=false);
 
   // Dtor
   ~VisVector();
 
   // Assignment (data copy)
   inline VisVector& operator=(const VisVector& vv) {
-    for (casacore::Int i=0;i<vistype_;i++) {
+    for (int i=0;i<vistype_;i++) {
       v_[i]=vv.v_[i];
       if (f0_ && vv.f0_) f_[i]=vv.f_[i];
     }
@@ -70,7 +70,7 @@ public:
   };
   
   // Reassign origin
-  inline void sync(casacore::Complex& vis, casacore::Bool& flag) { 
+  inline void sync(casacore::Complex& vis, bool& flag) { 
     if (!owner_)  {v0_=&vis; f0_=&flag; origin();}
     else          {throw(casacore::AipsError("Illegal VisVector sync")); }
   };
@@ -91,7 +91,7 @@ public:
   };
 
   // Advance step vectors forward
-  inline void advance(const casacore::Int& step) { 
+  inline void advance(const int& step) { 
     if (!owner_)  {v_+=(step*vistype_); if (f0_) f_+=(step*vistype_);}
     else          throw(casacore::AipsError("Illegal VisVector advance")); 
   };
@@ -101,7 +101,7 @@ public:
   void polznUnMap();
 
   inline void zero() { 
-    for (casacore::Int i=0;i<vistype_;i++) {v_[i]=casacore::Complex(0.0);if (f0_) f_[i]=true;} 
+    for (int i=0;i<vistype_;i++) {v_[i]=casacore::Complex(0.0);if (f0_) f_[i]=true;} 
   };
 
   // Print it out
@@ -131,15 +131,15 @@ private:
   
   // Does the VisVector own the storage, or are
   //  we pointing to something external
-  casacore::Bool owner_;
+  bool owner_;
 
   // Pointer to origin
   casacore::Complex *v0_;
-  casacore::Bool *f0_;
+  bool *f0_;
 
   // Moving pointer
   casacore::Complex *v_;
-  casacore::Bool *f_;
+  bool *f_;
 
   
 };
@@ -147,7 +147,7 @@ private:
 // Globals:
 
 // Return VisType according to length of data array corr axis
-VisVector::VisType visType(const casacore::Int& ncorr);
+VisVector::VisType visType(const int& ncorr);
 
 
 } //# NAMESPACE CASA - END

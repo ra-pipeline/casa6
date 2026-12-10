@@ -49,36 +49,36 @@ namespace casa {
 #define gcppeij gcppeij_
 #define globalGCFPtr globalgcfptr_
 #endif
-    typedef void (*GCFPtr)(casacore::Double *griduvw, casacore::Double *area,
-			   casacore::Double *raoff1, casacore::Double *decoff1,
-			   casacore::Double *raoff2, casacore::Double *decoff2, 
-			   casacore::Int *doGrad,
+    typedef void (*GCFPtr)(double *griduvw, double *area,
+			   double *raoff1, double *decoff1,
+			   double *raoff2, double *decoff2, 
+			   int *doGrad,
 			   casacore::Complex *weight,
 			   casacore::Complex *dweight1,
 			   casacore::Complex *dweight2,
-			   casacore::Double *currentCFPA);
+			   double *currentCFPA);
     
-    extern void gcppeij(casacore::Double *griduvw, casacore::Double *area,
-		   casacore::Double *raoff1, casacore::Double *decoff1,
-		   casacore::Double *raoff2, casacore::Double *decoff2, 
-		   casacore::Int *doGrad,
+    extern void gcppeij(double *griduvw, double *area,
+		   double *raoff1, double *decoff1,
+		   double *raoff2, double *decoff2, 
+		   int *doGrad,
 		   casacore::Complex *weight,
 		   casacore::Complex *dweight1,
 		   casacore::Complex *dweight2,
-		   casacore::Double *currentCFPA);
+		   double *currentCFPA);
     extern IlluminationConvFunc gwEij;
     //
     //---------------------------------------------------------------
     //
     //  IlluminationConvFunc gwEij;
-    void gcppeij(casacore::Double *griduvw, casacore::Double *area,
-		 casacore::Double *raoff1, casacore::Double *decoff1,
-		 casacore::Double *raoff2, casacore::Double *decoff2, 
-		 casacore::Int *doGrad,
+    void gcppeij(double *griduvw, double *area,
+		 double *raoff1, double *decoff1,
+		 double *raoff2, double *decoff2, 
+		 int *doGrad,
 		 casacore::Complex *weight,
 		 casacore::Complex *dweight1,
 		 casacore::Complex *dweight2,
-		 casacore::Double *currentCFPA);
+		 double *currentCFPA);
 
     /*
     void (*globalGCFPtr)(casacore::Double*griduvw, casacore::Double *area,

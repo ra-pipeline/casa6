@@ -66,10 +66,10 @@ LogFilterParallel* LogFilterParallel::clone() const
 }
 
 
-Bool LogFilterParallel::pass(const LogMessage& message) const
+bool LogFilterParallel::pass(const LogMessage& message) const
 {
-	Bool ret = false;
-	Bool priorityPass = LogFilter::pass(message);
+	bool ret = false;
+	bool priorityPass = LogFilter::pass(message);
 
 	if (priorityPass)
 	{
@@ -92,7 +92,7 @@ Bool LogFilterParallel::pass(const LogMessage& message) const
 }
 
 
-void LogFilterParallel::filterOut(const Char *text)
+void LogFilterParallel::filterOut(const char *text)
 {
 	filterOutVector_p.push_back(String(text));
 }

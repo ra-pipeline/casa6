@@ -209,8 +209,8 @@ std::vector<std::string> calanalysis::field( const bool name ) {
 
   // Get the fields, either by name or number
 
-  Vector<uInt> oField( poCA->field() );
-  uInt uiNumField = oField.nelements();
+  Vector<unsigned int> oField( poCA->field() );
+  unsigned int uiNumField = oField.nelements();
 
   std::vector<std::string> field( uiNumField );
 
@@ -222,11 +222,11 @@ std::vector<std::string> calanalysis::field( const bool name ) {
     Vector<String> oFieldString;
     oROSC.getColumn( oFieldString, true );
 
-    for ( uInt f=0; f<uiNumField; f++ ) field[f] = oFieldString[f];
+    for ( unsigned int f=0; f<uiNumField; f++ ) field[f] = oFieldString[f];
 
   } else {
 
-    for ( uInt f=0; f<uiNumField; f++ ) field[f] = uint2string( oField[f] );
+    for ( unsigned int f=0; f<uiNumField; f++ ) field[f] = uint2string( oField[f] );
 
   }
 
@@ -271,8 +271,8 @@ std::vector<std::string> calanalysis::antenna( const bool name ) {
 
   // Get the antennas, either by name or number
 
-  Vector<uInt> oAntenna( poCA->antenna() );
-  uInt uiNumAntenna = oAntenna.nelements();
+  Vector<unsigned int> oAntenna( poCA->antenna() );
+  unsigned int uiNumAntenna = oAntenna.nelements();
 
   std::vector<std::string> antenna( uiNumAntenna );
 
@@ -284,11 +284,11 @@ std::vector<std::string> calanalysis::antenna( const bool name ) {
     Vector<String> oAntennaString;
     oROSC.getColumn( oAntennaString, true );
 
-    for ( uInt a=0; a<uiNumAntenna; a++ ) antenna[a] = oAntennaString[a];
+    for ( unsigned int a=0; a<uiNumAntenna; a++ ) antenna[a] = oAntennaString[a];
 
   } else {
 
-    for ( uInt a=0; a<uiNumAntenna; a++ ) {
+    for ( unsigned int a=0; a<uiNumAntenna; a++ ) {
       antenna[a] = uint2string( oAntenna[a] );
     }
 
@@ -340,12 +340,12 @@ std::vector<std::string> calanalysis::antenna1( const bool name ) {
 
   // Load the antenna 1 names of numbers and return them
 
-  Vector<uInt> oAntenna1( poCA->antenna1() );
-  uInt uiNumAntenna1 = oAntenna1.nelements();
+  Vector<unsigned int> oAntenna1( poCA->antenna1() );
+  unsigned int uiNumAntenna1 = oAntenna1.nelements();
 
   std::vector<std::string> antenna1( uiNumAntenna1 );
 
-  for ( uInt a1=0; a1<uiNumAntenna1; a1++ ) {
+  for ( unsigned int a1=0; a1<uiNumAntenna1; a1++ ) {
     antenna1[a1] = antenna[oAntenna1[a1]];
   }
 
@@ -392,12 +392,12 @@ std::vector<std::string> calanalysis::antenna2( const bool name ) {
 
   // Load the antenna 2 names of numbers and return them
 
-  Vector<Int> oAntenna2( poCA->antenna2() );
-  uInt uiNumAntenna2 = oAntenna2.nelements();
+  Vector<int> oAntenna2( poCA->antenna2() );
+  unsigned int uiNumAntenna2 = oAntenna2.nelements();
 
   std::vector<std::string> antenna2( uiNumAntenna2 );
 
-  for ( uInt a2=0; a2<uiNumAntenna2; a2++ ) {
+  for ( unsigned int a2=0; a2<uiNumAntenna2; a2++ ) {
     if ( oAntenna2[a2] != -1 ) {
       antenna2[a2] = antenna[oAntenna2[a2]];
     } else {
@@ -448,10 +448,10 @@ std::vector<std::string> calanalysis::feed( void ) {
   // Get the feeds and return them
 
   Vector<String> oFeed( poCA->feed() );
-  uInt uiNumFeed = oFeed.nelements();
+  unsigned int uiNumFeed = oFeed.nelements();
 
   std::vector<std::string> feed( uiNumFeed );
-  for ( uInt f=0; f<uiNumFeed; f++ ) feed[f] = oFeed[f];
+  for ( unsigned int f=0; f<uiNumFeed; f++ ) feed[f] = oFeed[f];
 
   return( feed );
 
@@ -491,11 +491,11 @@ std::vector<double> calanalysis::time( void ) {
 
   // Get the times and return them
 
-  Vector<Double> oTime( poCA->time() );
-  uInt uiNumTime = oTime.nelements();
+  Vector<double> oTime( poCA->time() );
+  unsigned int uiNumTime = oTime.nelements();
 
   std::vector<double> time( uiNumTime );
-  for ( uInt t=0; t<uiNumTime; t++ ) time[t] = oTime[t];
+  for ( unsigned int t=0; t<uiNumTime; t++ ) time[t] = oTime[t];
 
   return( time );
 
@@ -535,8 +535,8 @@ std::vector<std::string> calanalysis::spw( const bool name ) {
 
   // Get the spectral windows, either by name or number
 
-  Vector<uInt> oSPW( poCA->spw() );
-  uInt uiNumSPW = oSPW.nelements();
+  Vector<unsigned int> oSPW( poCA->spw() );
+  unsigned int uiNumSPW = oSPW.nelements();
 
   std::vector<std::string> spw( uiNumSPW );
 
@@ -548,11 +548,11 @@ std::vector<std::string> calanalysis::spw( const bool name ) {
     Vector<String> oSPWString;
     oROSC.getColumn( oSPWString, true );
 
-    for ( uInt s=0; s<uiNumSPW; s++ ) spw[s] = oSPWString[s];
+    for ( unsigned int s=0; s<uiNumSPW; s++ ) spw[s] = oSPWString[s];
 
   } else {
 
-    for ( uInt s=0; s<uiNumSPW; s++ ) spw[s] = uint2string( oSPW[s] );
+    for ( unsigned int s=0; s<uiNumSPW; s++ ) spw[s] = uint2string( oSPW[s] );
 
   }
 
@@ -578,11 +578,11 @@ std::vector<long> calanalysis::numchannel( void ) {
 
   // Get the numbers of channels and return them
 
-  Vector<uInt> oNumChannel( poCA->numChannel() );
-  uInt uiNumSPW = oNumChannel.nelements();
+  Vector<unsigned int> oNumChannel( poCA->numChannel() );
+  unsigned int uiNumSPW = oNumChannel.nelements();
 
   std::vector<long> numchannel( uiNumSPW );
-  for ( uInt s=0; s<uiNumSPW; s++ ) numchannel[s] = (long) oNumChannel[s];
+  for ( unsigned int s=0; s<uiNumSPW; s++ ) numchannel[s] = (long) oNumChannel[s];
 
   return( numchannel );
 
@@ -605,12 +605,12 @@ std::vector<long> calanalysis::numchannel( void ) {
 
   // Get the frequencies and return them
 
-  Vector<Vector<Double> > voFreq( poCA->freq() );
-  uInt uiNumSPW = voFreq.nelements();
+  Vector<Vector<double> > voFreq( poCA->freq() );
+  unsigned int uiNumSPW = voFreq.nelements();
 
-  for ( uInt s=0; s<uiNumSPW; s++ ) {
+  for ( unsigned int s=0; s<uiNumSPW; s++ ) {
     std::vector<double> freq( voFreq[s].nelements() );
-    for ( uInt c=0; c<voFreq[s].nelements(); c++ ) freq[c] = voFreq[s][c];
+    for ( unsigned int c=0; c<voFreq[s].nelements(); c++ ) freq[c] = voFreq[s][c];
     poRecord->insert( std::string( uint2string(s) ), freq );
   }
 
@@ -645,7 +645,7 @@ std::vector<long> calanalysis::numchannel( void ) {
 
   CalAnalysis::INPUT oInput;
 
-  Bool bInput = parseInput( field, antenna, timerange, spw, feed, axis, ap,
+  bool bInput = parseInput( field, antenna, timerange, spw, feed, axis, ap,
       norm, unwrap, jumpmax, oInput );
 
   if ( !bInput ) {
@@ -680,25 +680,25 @@ std::vector<long> calanalysis::numchannel( void ) {
   // number of rows times the number of columns.  Each row and column represents
   // an iteration in the CalStats() instance.
 
-  uInt uiNumOutput = oOutput.nelements();
+  unsigned int uiNumOutput = oOutput.nelements();
 
-  uInt uiNumIter = 0;
+  unsigned int uiNumIter = 0;
 
 
   // Load the output record with the caltable data.  Each iteration corresponds
   // to a single field, antenna1, antenna2, feed, and frequency or time.
 
-  for ( uInt o=0; o<uiNumOutput; o++ ) {
+  for ( unsigned int o=0; o<uiNumOutput; o++ ) {
 
-    uInt uiNumRow = oOutput[o].oOut.shape()[0];
-    uInt uiNumCol = oOutput[o].oOut.shape()[1];
+    unsigned int uiNumRow = oOutput[o].oOut.shape()[0];
+    unsigned int uiNumCol = oOutput[o].oOut.shape()[1];
 
-    for ( uInt row=0; row<uiNumRow; row++ ) {
-      for ( uInt col=0; col<uiNumCol; col++ ) {
+    for ( unsigned int row=0; row<uiNumRow; row++ ) {
+      for ( unsigned int col=0; col<uiNumCol; col++ ) {
 
         ::casac::record oRecIter;
 
-        Bool bWriteInput = writeInput( oOutput[o], row, col, oRecIter );
+        bool bWriteInput = writeInput( oOutput[o], row, col, oRecIter );
 
         if ( !bWriteInput ) {
           LogIO log( LogOrigin( "calanalysis", "get()", WHERE ) );
@@ -706,7 +706,7 @@ std::vector<long> calanalysis::numchannel( void ) {
           return( poRecord );
 	}
 
-        Bool bWriteData = writeData( oOutput[o], row, col, oRecIter );
+        bool bWriteData = writeData( oOutput[o], row, col, oRecIter );
 
         if ( !bWriteData ) {
           LogIO log( LogOrigin( "calanalysis", "get()", WHERE ) );
@@ -759,7 +759,7 @@ std::vector<long> calanalysis::numchannel( void ) {
 
   CalAnalysis::INPUT oInput;
 
-  Bool bInput = parseInput( field, antenna, timerange, spw, feed, axis, ap,
+  bool bInput = parseInput( field, antenna, timerange, spw, feed, axis, ap,
       norm, unwrap, jumpmax, oInput );
 
   if ( !bInput ) {
@@ -773,7 +773,7 @@ std::vector<long> calanalysis::numchannel( void ) {
 
   CalStats::ARG<CalStatsFitter::FIT> oArg;
 
-  Bool bArg = parseArg( order, type, weight, oArg );
+  bool bArg = parseArg( order, type, weight, oArg );
 
   if ( !bArg ) {
     LogIO log( LogOrigin( "calanalysis", "fit()", WHERE ) );
@@ -802,25 +802,25 @@ std::vector<long> calanalysis::numchannel( void ) {
   // number of rows times the number of columns.  Each row and column represents
   // an iteration in the CalStats() instance.
 
-  uInt uiNumOutput = oOutput.nelements();
+  unsigned int uiNumOutput = oOutput.nelements();
 
-  uInt uiNumIter = 0;
+  unsigned int uiNumIter = 0;
 
 
   // Load the output record with the caltable data.  Each iteration corresponds
   // to a single field, antenna1, antenna2, feed, and frequency or time.
 
-  for ( uInt o=0; o<uiNumOutput; o++ ) {
+  for ( unsigned int o=0; o<uiNumOutput; o++ ) {
 
-    uInt uiNumRow = oOutput[o].oOut.shape()[0];
-    uInt uiNumCol = oOutput[o].oOut.shape()[1];
+    unsigned int uiNumRow = oOutput[o].oOut.shape()[0];
+    unsigned int uiNumCol = oOutput[o].oOut.shape()[1];
 
-    for ( uInt row=0; row<uiNumRow; row++ ) {
-      for ( uInt col=0; col<uiNumCol; col++ ) {
+    for ( unsigned int row=0; row<uiNumRow; row++ ) {
+      for ( unsigned int col=0; col<uiNumCol; col++ ) {
 
         ::casac::record oRecIter;
 
-        Bool bWriteInput = writeInput( oOutput[o], row, col, oRecIter );
+        bool bWriteInput = writeInput( oOutput[o], row, col, oRecIter );
 
         if ( !bWriteInput ) {
           LogIO log( LogOrigin( "calanalysis", "fit()", WHERE ) );
@@ -828,7 +828,7 @@ std::vector<long> calanalysis::numchannel( void ) {
           return( poRecord );
 	}
 
-        Bool bWriteData = writeData( oOutput[o], row, col, oRecIter );
+        bool bWriteData = writeData( oOutput[o], row, col, oRecIter );
 
         if ( !bWriteData ) {
           LogIO log( LogOrigin( "calanalysis", "fit()", WHERE ) );
@@ -836,7 +836,7 @@ std::vector<long> calanalysis::numchannel( void ) {
           return( poRecord );
 	}
 
-        Bool bWriteFit = writeFit( oArg, oOutput[o], row, col, oRecIter );
+        bool bWriteFit = writeFit( oArg, oOutput[o], row, col, oRecIter );
 
         if ( !bWriteFit ) {
           LogIO log( LogOrigin( "calanalysis", "fit()", WHERE ) );
@@ -871,7 +871,7 @@ std::string calanalysis::uint2string(const unsigned int &number) {
 
 // --- //
 
-Bool calanalysis::parseInput( const ::casac::variant& field,
+bool calanalysis::parseInput( const ::casac::variant& field,
     const ::casac::variant& antenna, const ::casac::variant& timerange,
     const ::casac::variant& spw, const ::casac::variant& feed,
     const std::string& axis, const std::string& ap, const bool& norm,
@@ -879,7 +879,7 @@ Bool calanalysis::parseInput( const ::casac::variant& field,
 
   // Parse the field variant
 
-  Bool bField = parseField( field, oInput.oField );
+  bool bField = parseField( field, oInput.oField );
 
   if ( !bField ) {
     LogIO log( LogOrigin( "calanalysis", "parseInput()", WHERE ) );
@@ -890,7 +890,7 @@ Bool calanalysis::parseInput( const ::casac::variant& field,
 
   // Parse the antenna variant
 
-  Bool bAntenna = parseAntenna( antenna, oInput.oAntenna1, oInput.oAntenna2 );
+  bool bAntenna = parseAntenna( antenna, oInput.oAntenna1, oInput.oAntenna2 );
 
   if ( !bAntenna ) {
     LogIO log( LogOrigin( "calanalysis", "parseInput()", WHERE ) );
@@ -901,7 +901,7 @@ Bool calanalysis::parseInput( const ::casac::variant& field,
 
   // Parse the time range variant
 
-  Bool bTimeRange = parseTimeRange( timerange, oInput.dStartTime,
+  bool bTimeRange = parseTimeRange( timerange, oInput.dStartTime,
       oInput.dStopTime, oInput.oTime );
 
   if ( !bTimeRange ) {
@@ -913,7 +913,7 @@ Bool calanalysis::parseInput( const ::casac::variant& field,
 
   // Parse the spw variant
 
-  Bool bSPW = parseSPW( spw, oInput.oSPW, oInput.oChannel );
+  bool bSPW = parseSPW( spw, oInput.oSPW, oInput.oChannel );
 
   if ( !bSPW ) {
     LogIO log( LogOrigin( "calanalysis", "parseInput()", WHERE ) );
@@ -924,7 +924,7 @@ Bool calanalysis::parseInput( const ::casac::variant& field,
 
   // Parse the feed variant
 
-  Bool bFeed = parseFeed( feed, oInput.oFeed );
+  bool bFeed = parseFeed( feed, oInput.oFeed );
 
   if ( !bFeed ) {
     LogIO log( LogOrigin( "calanalysis", "parseInput()", WHERE ) );
@@ -935,7 +935,7 @@ Bool calanalysis::parseInput( const ::casac::variant& field,
 
   // Parse the user-defined iteration axis string
 
-  Bool bAxis = parseAxis( axis, oInput.eAxisIterUserID );
+  bool bAxis = parseAxis( axis, oInput.eAxisIterUserID );
 
   if ( !bAxis ) {
     LogIO log( LogOrigin( "calanalysis", "parseInput()", WHERE ) );
@@ -946,7 +946,7 @@ Bool calanalysis::parseInput( const ::casac::variant& field,
 
   // Parse the (real, amplitude, phase) RAP
 
-  Bool bRAP = parseRAP( ap, oInput.eRAP );
+  bool bRAP = parseRAP( ap, oInput.eRAP );
 
   if ( !bRAP ) {
     LogIO log( LogOrigin( "calanalysis", "parseInput()", WHERE ) );
@@ -964,7 +964,7 @@ Bool calanalysis::parseInput( const ::casac::variant& field,
 
   // Parse the jumpmax double
 
-  Bool bJumpMax = parseJumpMax( jumpmax, oInput.dJumpMax );
+  bool bJumpMax = parseJumpMax( jumpmax, oInput.dJumpMax );
 
   if ( !bJumpMax ) {
     LogIO log( LogOrigin( "calanalysis", "parseInput()", WHERE ) );
@@ -981,8 +981,8 @@ Bool calanalysis::parseInput( const ::casac::variant& field,
 
 // --- //
 
-Bool calanalysis::parseField( const ::casac::variant& field,
-    Vector<uInt>& oField ) {
+bool calanalysis::parseField( const ::casac::variant& field,
+    Vector<unsigned int>& oField ) {
 
   // Initialize the instances required for calibration table selection
 
@@ -1008,10 +1008,10 @@ Bool calanalysis::parseField( const ::casac::variant& field,
     oMSS.setFieldExpr( oFieldString );
     oMSS.toTableExprNode( &oNCTI );
 
-    Vector<Int> oFieldTemp( oMSS.getFieldList() );
+    Vector<int> oFieldTemp( oMSS.getFieldList() );
     oField.resize( oFieldTemp.nelements(), false );
 
-    convertArray<uInt,Int>( oField, oFieldTemp );
+    convertArray<unsigned int,int>( oField, oFieldTemp );
 
   }
 
@@ -1034,8 +1034,8 @@ Bool calanalysis::parseField( const ::casac::variant& field,
 
 // --- //
 
-Bool calanalysis::parseAntenna( const ::casac::variant& antenna,
-    Vector<uInt>& oAntenna1, Vector<Int>& oAntenna2 ) {
+bool calanalysis::parseAntenna( const ::casac::variant& antenna,
+    Vector<unsigned int>& oAntenna1, Vector<int>& oAntenna2 ) {
 
   // Initialize the instances required for calibration table selection
 
@@ -1061,16 +1061,16 @@ Bool calanalysis::parseAntenna( const ::casac::variant& antenna,
     oMSS.setAntennaExpr( oAntennaString );
     oMSS.toTableExprNode( &oNCTI );
 
-    Vector<Int> oAntenna1Temp( oMSS.getAntenna1List() );
+    Vector<int> oAntenna1Temp( oMSS.getAntenna1List() );
     oAntenna1.resize( oAntenna1Temp.nelements(), false );
 
-    convertArray<uInt,Int>( oAntenna1, oAntenna1Temp );
+    convertArray<unsigned int,int>( oAntenna1, oAntenna1Temp );
 
     oAntenna2.resize();
     if ( poCA->antenna2()[0] != -1 ) {
       oAntenna2 = oMSS.getAntenna2List();
     } else {
-      oAntenna2 = Vector<Int>( 1, -1 );
+      oAntenna2 = Vector<int>( 1, -1 );
     }
 
   }
@@ -1097,8 +1097,8 @@ Bool calanalysis::parseAntenna( const ::casac::variant& antenna,
 
 // --- //
 
-Bool calanalysis::parseTimeRange( const ::casac::variant& timerange,
-    Double& dStartTime, Double& dStopTime, Vector<Double>& oTime ) {
+bool calanalysis::parseTimeRange( const ::casac::variant& timerange,
+    double& dStartTime, double& dStopTime, Vector<double>& oTime ) {
 
   // Initialize the instances required for calibration table selection
 
@@ -1116,11 +1116,11 @@ Bool calanalysis::parseTimeRange( const ::casac::variant& timerange,
 
   // Get the start time and stop time selections
 
-  Vector<Double> oTimeRange;
+  Vector<double> oTimeRange;
 
   if ( oTimeRangeString != String("") ) {
 
-    oTimeRange = Vector<Double>(timerange.toDoubleVec());
+    oTimeRange = Vector<double>(timerange.toDoubleVec());
 
     if ( oTimeRange.nelements() != 2 ) {
       dStartTime = 0.0;
@@ -1143,10 +1143,10 @@ Bool calanalysis::parseTimeRange( const ::casac::variant& timerange,
 
   // Get all of the times corresponding to the time range
 
-  Vector<Double> oTimeTemp( poCA->time() );
+  Vector<double> oTimeTemp( poCA->time() );
   oTime.resize();
 
-  for ( uInt tt=0, uiNumTime=0; tt<oTimeTemp.nelements(); tt++ ) {
+  for ( unsigned int tt=0, uiNumTime=0; tt<oTimeTemp.nelements(); tt++ ) {
     if ( oTimeTemp[tt] >= dStartTime && oTimeTemp[tt] <= dStopTime ) {
       oTime.resize( ++uiNumTime, true );
       oTime[uiNumTime-1] = oTimeTemp[tt];
@@ -1162,8 +1162,8 @@ Bool calanalysis::parseTimeRange( const ::casac::variant& timerange,
 
 // --- //
 
-Bool calanalysis::parseSPW( const ::casac::variant& spw,
-    Vector<uInt>& oSPW, Vector<Vector<uInt> >& oChannel ) {
+bool calanalysis::parseSPW( const ::casac::variant& spw,
+    Vector<unsigned int>& oSPW, Vector<Vector<unsigned int> >& oChannel ) {
 
   // Initialize the instances required for calibration table selection
 
@@ -1185,44 +1185,44 @@ Bool calanalysis::parseSPW( const ::casac::variant& spw,
   // Get the spectral windows and corresponding channels.  Duplicate spectral
   // windows and channels are removed and the remaining are sorted.
 
-  uInt uiNumSPW;
+  unsigned int uiNumSPW;
 
   try {
 
     oMSS.setSpwExpr( oSPWString );
     oMSS.toTableExprNode( &oNCTI );
 
-    Vector<Int> oSPWTemp( oMSS.getSpwList() );
+    Vector<int> oSPWTemp( oMSS.getSpwList() );
     oSPW.resize( oSPWTemp.nelements() );
-    convertArray<uInt,Int>( oSPW, oSPWTemp );
+    convertArray<unsigned int,int>( oSPW, oSPWTemp );
 
-    Matrix<Int> oChanListTemp( oMSS.getChanList() );
-    Matrix<uInt> oChanList( oChanListTemp.shape() );
-    convertArray<uInt,Int>( oChanList, oChanListTemp );
+    Matrix<int> oChanListTemp( oMSS.getChanList() );
+    Matrix<unsigned int> oChanList( oChanListTemp.shape() );
+    convertArray<unsigned int,int>( oChanList, oChanListTemp );
 
     uiNumSPW = oSPW.nelements();
 
-    Vector<Int> oSPWRev( max(oSPW)+1, -1 );
-    for ( uInt s=0; s<uiNumSPW; s++ ) oSPWRev[oSPW[s]] = (Int) s;
+    Vector<int> oSPWRev( max(oSPW)+1, -1 );
+    for ( unsigned int s=0; s<uiNumSPW; s++ ) oSPWRev[oSPW[s]] = (int) s;
 
-    uInt uiNumRow = oChanList.shape()[0];
-    Vector<Vector<uInt> > oChannelTemp( uiNumSPW );
+    unsigned int uiNumRow = oChanList.shape()[0];
+    Vector<Vector<unsigned int> > oChannelTemp( uiNumSPW );
 
-    for ( uInt r=0; r<uiNumRow; r++ ) {
-      uInt uiSPW = (uInt) oSPWRev[oChanList(r,0)];
-      uInt uiStart = oChanList(r,1);
-      uInt uiStop = oChanList(r,2);
-      uInt uiStep = oChanList(r,3);
-      for ( uInt c=uiStart; c<=uiStop; c+=uiStep ) {
-        uInt uiNumChannel = oChannelTemp[uiSPW].nelements();
+    for ( unsigned int r=0; r<uiNumRow; r++ ) {
+      unsigned int uiSPW = (unsigned int) oSPWRev[oChanList(r,0)];
+      unsigned int uiStart = oChanList(r,1);
+      unsigned int uiStop = oChanList(r,2);
+      unsigned int uiStep = oChanList(r,3);
+      for ( unsigned int c=uiStart; c<=uiStop; c+=uiStep ) {
+        unsigned int uiNumChannel = oChannelTemp[uiSPW].nelements();
         oChannelTemp[uiSPW].resize( uiNumChannel+1, true );
         oChannelTemp[uiSPW][uiNumChannel] = c;
       }
     }
 
     oChannel.resize( uiNumSPW );
-    for ( uInt s=0; s<uiNumSPW; s++ ) {
-      CalAnalysis::unique<uInt>( oChannelTemp[s], oChannel[s] );
+    for ( unsigned int s=0; s<uiNumSPW; s++ ) {
+      CalAnalysis::unique<unsigned int>( oChannelTemp[s], oChannel[s] );
     }
 
   }
@@ -1238,8 +1238,8 @@ Bool calanalysis::parseSPW( const ::casac::variant& spw,
 
   if ( oSPW.nelements() == 0 ) return( false );
 
-  uInt uiNumChannelAll = 0;
-  for ( uInt s=0; s<uiNumSPW; s++ ) uiNumChannelAll += oChannel[s].nelements();
+  unsigned int uiNumChannelAll = 0;
+  for ( unsigned int s=0; s<uiNumSPW; s++ ) uiNumChannelAll += oChannel[s].nelements();
   if ( uiNumChannelAll == 0 ) return( false );
 
 
@@ -1251,7 +1251,7 @@ Bool calanalysis::parseSPW( const ::casac::variant& spw,
 
 // --- //
 
-Bool calanalysis::parseFeed( const ::casac::variant& feed,
+bool calanalysis::parseFeed( const ::casac::variant& feed,
     Vector<String>& oFeed ) {
 
   // Initialize the instances required for calibration table selection
@@ -1282,7 +1282,7 @@ Bool calanalysis::parseFeed( const ::casac::variant& feed,
   try {
 
     String* aoFeed = new String [10000]; // Arbitrarily large
-    uInt uiNumFeed = split( oFeedString, aoFeed, 10000, ',' );
+    unsigned int uiNumFeed = split( oFeedString, aoFeed, 10000, ',' );
     if ( uiNumFeed > 10000 ) {
       delete [] aoFeed;
       oFeed.resize();
@@ -1291,7 +1291,7 @@ Bool calanalysis::parseFeed( const ::casac::variant& feed,
 
     Vector<String> oFeedTemp( uiNumFeed );
 
-    for ( uInt f=0; f<uiNumFeed; f++ ) {
+    for ( unsigned int f=0; f<uiNumFeed; f++ ) {
       casacore::TrimInPlace(aoFeed[f]); casacore::ToUpperCaseInPlace(aoFeed[f]);
       if ( !CalAnalysis::exists<String>( aoFeed[f], poCA->feed() ) ) {
         delete [] aoFeed;
@@ -1332,7 +1332,7 @@ Bool calanalysis::parseFeed( const ::casac::variant& feed,
 
 // --- //
 
-Bool calanalysis::parseAxis( const std::string& axis,
+bool calanalysis::parseAxis( const std::string& axis,
     CalStats::AXIS& eAxisIterUserID ) {
 
   // Convert the input string to an uppercase CASA string of length 1
@@ -1364,7 +1364,7 @@ Bool calanalysis::parseAxis( const std::string& axis,
 
 // --- //
 
-Bool calanalysis::parseRAP( const std::string& ap, CalAnalysis::RAP& eRAP ) {
+bool calanalysis::parseRAP( const std::string& ap, CalAnalysis::RAP& eRAP ) {
 
   // Convert the input string to an uppercase CASA string of length 1
 
@@ -1401,7 +1401,7 @@ Bool calanalysis::parseRAP( const std::string& ap, CalAnalysis::RAP& eRAP ) {
 
 // --- //
 
-Bool calanalysis::parseJumpMax( const double& jumpmax, Double& dJumpMax ) {
+bool calanalysis::parseJumpMax( const double& jumpmax, double& dJumpMax ) {
 
   // Get the maximum phase jump
 
@@ -1418,12 +1418,12 @@ Bool calanalysis::parseJumpMax( const double& jumpmax, Double& dJumpMax ) {
 
 // --- //
 
-Bool calanalysis::parseArg( const std::string& order, const std::string& type,
+bool calanalysis::parseArg( const std::string& order, const std::string& type,
     const bool& weight, CalStats::ARG<CalStatsFitter::FIT>& oArg ) {
 
   // Parse the fit order string
 
-  Bool bOrder = parseOrder( order, oArg.eOrder );
+  bool bOrder = parseOrder( order, oArg.eOrder );
 
   if ( !bOrder ) {
     LogIO log( LogOrigin( "calanalysis", "parseArg()", WHERE ) );
@@ -1434,7 +1434,7 @@ Bool calanalysis::parseArg( const std::string& order, const std::string& type,
 
   // Parse the fit type string
 
-  Bool bType = parseType( type, oArg.eType );
+  bool bType = parseType( type, oArg.eType );
 
   if ( !bType ) {
     LogIO log( LogOrigin( "calanalysis", "parseArg()", WHERE ) );
@@ -1445,7 +1445,7 @@ Bool calanalysis::parseArg( const std::string& order, const std::string& type,
 
   // Parse the fit weight boolean
 
-  Bool bWeight = parseWeight( weight, oArg.eWeight );
+  bool bWeight = parseWeight( weight, oArg.eWeight );
 
   if ( !bWeight ) {
     LogIO log( LogOrigin( "calanalysis", "parseArg()", WHERE ) );
@@ -1462,7 +1462,7 @@ Bool calanalysis::parseArg( const std::string& order, const std::string& type,
 
 // --- //
 
-Bool calanalysis::parseOrder( const std::string& order,
+bool calanalysis::parseOrder( const std::string& order,
     CalStatsFitter::ORDER& eOrder ) {
 
   // Convert the input string to an uppercase CASA string of length 1
@@ -1496,7 +1496,7 @@ Bool calanalysis::parseOrder( const std::string& order,
 
 // --- //
 
-Bool calanalysis::parseType( const std::string& type,
+bool calanalysis::parseType( const std::string& type,
     CalStatsFitter::TYPE& eType ) {
 
   // Convert the input string to an uppercase CASA string of length 1
@@ -1528,7 +1528,7 @@ Bool calanalysis::parseType( const std::string& type,
 
 // --- //
 
-Bool calanalysis::parseWeight( const bool& weight,
+bool calanalysis::parseWeight( const bool& weight,
     CalStatsFitter::WEIGHT& eWeight ) {
 
   // Get the fit weight

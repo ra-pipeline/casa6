@@ -64,7 +64,7 @@ VLAProjectFilter& VLAProjectFilter::operator=(const VLAProjectFilter& other) {
   return *this;
 }
 
-Bool VLAProjectFilter::passThru(const VLALogicalRecord& record) const {
+bool VLAProjectFilter::passThru(const VLALogicalRecord& record) const {
 //   cerr << "This record ID: |" << record.SDA().obsId()
 //        << "| \trequired ID: |" << itsProject << "|";
   if (itsProject.empty()) return true;
@@ -85,7 +85,7 @@ VLAFilter* VLAProjectFilter::clone() const {
   return tmpPtr;
 }
 
-Bool VLAProjectFilter::ok() const {
+bool VLAProjectFilter::ok() const {
   // The LogIO class is only constructed if an error is detected for
   // performance reasons. Both function static and file static variables
   // where considered and rejected for this purpose.

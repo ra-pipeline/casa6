@@ -31,7 +31,7 @@ PrefetchColumns::prefetchColumnsAll ()
 }
 
 PrefetchColumns
-PrefetchColumns::prefetchAllColumnsExcept (Int firstColumn, ...)
+PrefetchColumns::prefetchAllColumnsExcept (int firstColumn, ...)
 {
     // Build a set of Prefetch columns named except.
     // The last arg must be either negative or
@@ -66,14 +66,14 @@ PrefetchColumns::prefetchAllColumnsExcept (Int firstColumn, ...)
 }
 
 String
-PrefetchColumns::columnName (Int id)
+PrefetchColumns::columnName (int id)
 {
     assert (id >= 0 && id < VisBufferComponents::N_VisBufferComponents);
 
     // This method is called only occasionally for debuggin so at this time a
     // brute-force implmentation is acceptable.
 
-    map<Int,String> names;
+    map<int,String> names;
 
     names [VisBufferComponents::Ant1] = "Ant1";
     names [VisBufferComponents::Ant2] = "Ant2";
@@ -127,7 +127,7 @@ PrefetchColumns::columnName (Int id)
 
 
 PrefetchColumns
-PrefetchColumns::prefetchColumns (Int firstColumn, ...)
+PrefetchColumns::prefetchColumns (int firstColumn, ...)
 {
     // Returns a set of Prefetch columns.  The last arg must be either negative or
     // greater than or equal to N_PrefetchColumnIds
@@ -136,12 +136,12 @@ PrefetchColumns::prefetchColumns (Int firstColumn, ...)
 
     va_start (vaList, firstColumn);
 
-    Int id = firstColumn;
+    int id = firstColumn;
     PrefetchColumns pc;
 
     while (id >= 0 && id < VisBufferComponents::N_VisBufferComponents){
         pc.insert ((VisBufferComponents::EnumType) id);
-        id = va_arg (vaList, Int);
+        id = va_arg (vaList, int);
     }
 
     va_end (vaList);
@@ -156,8 +156,8 @@ ROVisibilityIterator::ROVisibilityIterator ()
 {}
 
 ROVisibilityIterator::ROVisibilityIterator (const MeasurementSet& ms,
-                                            const Block<Int>& sortColumns,
-                                            Double timeInterval,
+                                            const Block<int>& sortColumns,
+                                            double timeInterval,
                                             const Factory & factory)
 {
     construct (NULL, Block<MeasurementSet> (1, ms), sortColumns, true,
@@ -165,9 +165,9 @@ ROVisibilityIterator::ROVisibilityIterator (const MeasurementSet& ms,
 }
 
 ROVisibilityIterator::ROVisibilityIterator (const MeasurementSet& ms,
-                                            const Block<Int>& sortColumns,
-                                            const Bool addDefaultSortCols,
-                                            Double timeInterval)
+                                            const Block<int>& sortColumns,
+                                            const bool addDefaultSortCols,
+                                            double timeInterval)
 {
     construct (NULL, Block<MeasurementSet> (1, ms), sortColumns, addDefaultSortCols,
                timeInterval, false, Factory ());
@@ -175,25 +175,25 @@ ROVisibilityIterator::ROVisibilityIterator (const MeasurementSet& ms,
 
 
 ROVisibilityIterator::ROVisibilityIterator (const Block<MeasurementSet>& mss,
-                                            const Block<Int>& sortColumns,
-                                            Double timeInterval)
+                                            const Block<int>& sortColumns,
+                                            double timeInterval)
 {
     construct (NULL, mss, sortColumns, true, timeInterval, false, Factory ());
 }
 
 ROVisibilityIterator::ROVisibilityIterator (const Block<MeasurementSet>& mss,
-                                            const Block<Int>& sortColumns,
-                                            const Bool addDefaultSortCols,
-                                            Double timeInterval)
+                                            const Block<int>& sortColumns,
+                                            const bool addDefaultSortCols,
+                                            double timeInterval)
 {
     construct (NULL, mss, sortColumns, addDefaultSortCols, timeInterval, false, Factory());
 }
 
 ROVisibilityIterator::ROVisibilityIterator(const asyncio::PrefetchColumns * prefetchColumns,
                                            const MeasurementSet& ms,
-                                           const Block<Int>& sortColumns,
-                                           const Bool addDefaultSortCols,
-                                           Double timeInterval)
+                                           const Block<int>& sortColumns,
+                                           const bool addDefaultSortCols,
+                                           double timeInterval)
 {
     construct (prefetchColumns, Block<MeasurementSet> (1, ms), sortColumns, addDefaultSortCols,
                timeInterval, false, Factory ());
@@ -201,9 +201,9 @@ ROVisibilityIterator::ROVisibilityIterator(const asyncio::PrefetchColumns * pref
 
 ROVisibilityIterator::ROVisibilityIterator (const asyncio::PrefetchColumns * prefetchColumns,
                                             const Block<MeasurementSet>& mss,
-                                            const Block<Int>& sortColumns,
-                                            const Bool addDefaultSortCols,
-                                            Double timeInterval)
+                                            const Block<int>& sortColumns,
+                                            const bool addDefaultSortCols,
+                                            double timeInterval)
 {
     construct (prefetchColumns, mss, sortColumns, addDefaultSortCols, timeInterval, false, Factory());
 }
@@ -213,10 +213,10 @@ ROVisibilityIterator::ROVisibilityIterator (const asyncio::PrefetchColumns * pre
 
 ROVisibilityIterator::ROVisibilityIterator (const asyncio::PrefetchColumns * prefetchColumns,
                                             const Block<MeasurementSet>& mss,
-                                            const Block<Int>& sortColumns,
-                                            const Bool addDefaultSortCols,
-                                            Double timeInterval,
-                                            Bool writable)
+                                            const Block<int>& sortColumns,
+                                            const bool addDefaultSortCols,
+                                            double timeInterval,
+                                            bool writable)
 {
     construct (prefetchColumns, mss, sortColumns, addDefaultSortCols, timeInterval, writable, Factory());
 }
@@ -227,11 +227,11 @@ ROVisibilityIterator::ROVisibilityIterator (const asyncio::PrefetchColumns * pre
 {
     // For potentially creating an asynchronous ROVI from a synchronous one
 
-    Bool createAsAsynchronous = prefetchColumns != NULL && isAsynchronousIoEnabled ();
+    bool createAsAsynchronous = prefetchColumns != NULL && isAsynchronousIoEnabled ();
 
     if (createAsAsynchronous){
 
-        Bool writable = dynamic_cast <const VisibilityIterator *> (& other) != NULL;
+        bool writable = dynamic_cast <const VisibilityIterator *> (& other) != NULL;
 
         readImpl_p = new ViReadImplAsync (* prefetchColumns, * other.readImpl_p, writable);
     }
@@ -259,10 +259,10 @@ ROVisibilityIterator::~ROVisibilityIterator ()
 void
 ROVisibilityIterator::construct (const asyncio::PrefetchColumns * prefetchColumns,
                                  const Block<MeasurementSet>& mss,
-                                 const Block<Int>& sortColumns,
-                                 const Bool addDefaultSortCols,
-                                 Double timeInterval,
-                                 Bool writable,
+                                 const Block<int>& sortColumns,
+                                 const bool addDefaultSortCols,
+                                 double timeInterval,
+                                 bool writable,
                                  const Factory & factory)
 {
     readImpl_p = factory (prefetchColumns, mss, sortColumns, addDefaultSortCols, timeInterval);
@@ -272,7 +272,7 @@ ROVisibilityIterator::construct (const asyncio::PrefetchColumns * prefetchColumn
         // Factory didn't create the read implementation so decide whether to create a
         // synchronous or asynchronous read implementation.
 
-        Bool createAsAsynchronous = prefetchColumns != NULL && isAsynchronousIoEnabled ();
+        bool createAsAsynchronous = prefetchColumns != NULL && isAsynchronousIoEnabled ();
 
         if (createAsAsynchronous){
             readImpl_p = new ViReadImplAsync (mss, * prefetchColumns, sortColumns,
@@ -332,7 +332,7 @@ ROVisibilityIterator::advance ()
     readImpl_p->advance ();
 }
 
-Bool
+bool
 ROVisibilityIterator::allBeamOffsetsZero () const
 {
     CheckImplementationPointerR ();
@@ -340,21 +340,21 @@ ROVisibilityIterator::allBeamOffsetsZero () const
 }
 
 void
-ROVisibilityIterator::allSelectedSpectralWindows (Vector<Int>& spws, Vector<Int>& nvischan)
+ROVisibilityIterator::allSelectedSpectralWindows (Vector<int>& spws, Vector<int>& nvischan)
 {
     CheckImplementationPointerR ();
     readImpl_p->allSelectedSpectralWindows (spws, nvischan);
 }
 
-Vector<Int>&
-ROVisibilityIterator::antenna1 (Vector<Int>& ant1) const
+Vector<int>&
+ROVisibilityIterator::antenna1 (Vector<int>& ant1) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->antenna1 (ant1);
 }
 
-Vector<Int>&
-ROVisibilityIterator::antenna2 (Vector<Int>& ant2) const
+Vector<int>&
+ROVisibilityIterator::antenna2 (Vector<int>& ant2) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->antenna2 (ant2);
@@ -367,7 +367,7 @@ ROVisibilityIterator::antennaMounts () const
     return readImpl_p->antennaMounts ();
 }
 
-const Block<Int>& ROVisibilityIterator::getSortColumns() const
+const Block<int>& ROVisibilityIterator::getSortColumns() const
 {
   CheckImplementationPointerR();
   return readImpl_p->getSortColumns();
@@ -388,7 +388,7 @@ ROVisibilityIterator::ms () const
     return readImpl_p->ms ();
 }
 
-Int
+int
 ROVisibilityIterator::arrayId () const
 {
     CheckImplementationPointerR ();
@@ -418,48 +418,48 @@ ROVisibilityIterator::attachVisBuffer (VisBuffer& vb)
 }
 
 Vector<MDirection>
-ROVisibilityIterator::azel (Double time) const
+ROVisibilityIterator::azel (double time) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->azel (time);
 }
 
 MDirection
-ROVisibilityIterator::azel0 (Double time) const
+ROVisibilityIterator::azel0 (double time) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->azel0 (time);
 }
 
 void
-ROVisibilityIterator::azelCalculate (Double time, MSDerivedValues & msd, Vector<MDirection> & azel,
-                                     Int nAnt, const MEpoch & mEpoch0)
+ROVisibilityIterator::azelCalculate (double time, MSDerivedValues & msd, Vector<MDirection> & azel,
+                                     int nAnt, const MEpoch & mEpoch0)
 {
     VisibilityIteratorReadImpl::azelCalculate (time, msd, azel, nAnt, mEpoch0);
 }
 
 void
-ROVisibilityIterator::azel0Calculate (Double time, MSDerivedValues & msd,
+ROVisibilityIterator::azel0Calculate (double time, MSDerivedValues & msd,
 		                      MDirection & azel0, const MEpoch & mEpoch0)
 {
     VisibilityIteratorReadImpl::azel0Calculate (time, msd, azel0, mEpoch0);
 }
 
-Vector<Int>&
-ROVisibilityIterator::channel (Vector<Int>& chan) const
+Vector<int>&
+ROVisibilityIterator::channel (Vector<int>& chan) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->channel (chan);
 }
 
-Int
+int
 ROVisibilityIterator::channelGroupSize () const
 {
     CheckImplementationPointerR ();
     return readImpl_p->channelGroupSize ();
 }
 
-Int
+int
 ROVisibilityIterator::channelIndex () const
 {
     CheckImplementationPointerR ();
@@ -474,14 +474,14 @@ ROVisibilityIterator::CJones (Vector<SquareMatrix<Complex,2> >& cjones) const
 }
 
 
-Vector<Int>&
-ROVisibilityIterator::corrType (Vector<Int>& corrTypes) const
+Vector<int>&
+ROVisibilityIterator::corrType (Vector<int>& corrTypes) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->corrType (corrTypes);
 }
 
-Int
+int
 ROVisibilityIterator::dataDescriptionId () const
 {
     CheckImplementationPointerR ();
@@ -502,7 +502,7 @@ ROVisibilityIterator::doChannelSelection ()
     readImpl_p->doChannelSelection ();
 }
 
-Bool
+bool
 ROVisibilityIterator::existsColumn (VisBufferComponents::EnumType id) const
 {
     CheckImplementationPointerR ();
@@ -510,58 +510,58 @@ ROVisibilityIterator::existsColumn (VisBufferComponents::EnumType id) const
     return readImpl_p->existsColumn (id);
 }
 
-Bool ROVisibilityIterator::existsFlagCategory() const
+bool ROVisibilityIterator::existsFlagCategory() const
 {
   CheckImplementationPointerR ();
   return readImpl_p->existsFlagCategory();
 }
 
-Bool
+bool
 ROVisibilityIterator::existsWeightSpectrum () const
 {
     CheckImplementationPointerR ();
     return readImpl_p->existsWeightSpectrum ();
 }
 
-Vector<Double>&
-ROVisibilityIterator::exposure (Vector<Double>& expo) const
+Vector<double>&
+ROVisibilityIterator::exposure (Vector<double>& expo) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->exposure (expo);
 }
 
-Vector<Float>
-ROVisibilityIterator::feed_paCalculate(Double time, MSDerivedValues & msd,
-  									    Int nAntennas, const MEpoch & mEpoch0,
-									    const Vector<Float> & receptor0Angle)
+Vector<float>
+ROVisibilityIterator::feed_paCalculate(double time, MSDerivedValues & msd,
+  									    int nAntennas, const MEpoch & mEpoch0,
+									    const Vector<float> & receptor0Angle)
 {
     return VisibilityIteratorReadImpl::feed_paCalculate (time, msd, nAntennas, mEpoch0, receptor0Angle);
 }
 
 
 
-Vector<Int>&
-ROVisibilityIterator::feed1 (Vector<Int>& fd1) const
+Vector<int>&
+ROVisibilityIterator::feed1 (Vector<int>& fd1) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->feed1 (fd1);
 }
 
-Vector<Int>&
-ROVisibilityIterator::feed2 (Vector<Int>& fd2) const
+Vector<int>&
+ROVisibilityIterator::feed2 (Vector<int>& fd2) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->feed2 (fd2);
 }
 
-Vector<Float>
-ROVisibilityIterator::feed_pa (Double time) const
+Vector<float>
+ROVisibilityIterator::feed_pa (double time) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->feed_pa (time);
 }
 
-Int
+int
 ROVisibilityIterator::fieldId () const
 {
     CheckImplementationPointerR ();
@@ -575,49 +575,49 @@ ROVisibilityIterator::fieldName () const
     return readImpl_p->fieldName ();
 }
 
-Cube<Bool>&
-ROVisibilityIterator::flag (Cube<Bool>& flags) const
+Cube<bool>&
+ROVisibilityIterator::flag (Cube<bool>& flags) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->flag (flags);
 }
 
-Matrix<Bool>&
-ROVisibilityIterator::flag (Matrix<Bool>& flags) const
+Matrix<bool>&
+ROVisibilityIterator::flag (Matrix<bool>& flags) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->flag (flags);
 }
 
-Array<Bool>&
-ROVisibilityIterator::flagCategory (Array<Bool>& flagCategories) const
+Array<bool>&
+ROVisibilityIterator::flagCategory (Array<bool>& flagCategories) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->flagCategory (flagCategories);
 }
 
-Vector<Bool>&
-ROVisibilityIterator::flagRow (Vector<Bool>& rowflags) const
+Vector<bool>&
+ROVisibilityIterator::flagRow (Vector<bool>& rowflags) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->flagRow (rowflags);
 }
 
-Cube<Float>&
-ROVisibilityIterator::floatData (Cube<Float>& fcube) const
+Cube<float>&
+ROVisibilityIterator::floatData (Cube<float>& fcube) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->floatData (fcube);
 }
 
-Vector<Double>&
-ROVisibilityIterator::frequency (Vector<Double>& freq) const
+Vector<double>&
+ROVisibilityIterator::frequency (Vector<double>& freq) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->frequency (freq);
 }
 
-const Cube<RigidVector<Double, 2> >&
+const Cube<RigidVector<double, 2> >&
 ROVisibilityIterator::getBeamOffsets () const
 {
     CheckImplementationPointerR ();
@@ -647,11 +647,11 @@ ROVisibilityIterator::getBeamOffsets () const
 //}
 
 void
-ROVisibilityIterator::getChannelSelection (Block< Vector<Int> >& blockNGroup,
-                                           Block< Vector<Int> >& blockStart,
-                                           Block< Vector<Int> >& blockWidth,
-                                           Block< Vector<Int> >& blockIncr,
-                                           Block< Vector<Int> >& blockSpw)
+ROVisibilityIterator::getChannelSelection (Block< Vector<int> >& blockNGroup,
+                                           Block< Vector<int> >& blockStart,
+                                           Block< Vector<int> >& blockWidth,
+                                           Block< Vector<int> >& blockIncr,
+                                           Block< Vector<int> >& blockSpw)
 {
     CheckImplementationPointerR ();
     readImpl_p->getChannelSelection (blockNGroup, blockStart, blockWidth, blockIncr, blockSpw);
@@ -672,70 +672,70 @@ ROVisibilityIterator::getChannelSelection (Block< Vector<Int> >& blockNGroup,
 //}
 
 void
-ROVisibilityIterator::getCol (const ScalarColumn<Bool> &column, Vector<Bool> &array, Bool resize ) const
+ROVisibilityIterator::getCol (const ScalarColumn<bool> &column, Vector<bool> &array, bool resize ) const
 {
     CheckImplementationPointerR ();
     readImpl_p->getCol (column, array, resize);
 }
 
 void
-ROVisibilityIterator::getCol (const ScalarColumn<Int> &column, Vector<Int> &array, Bool resize ) const
+ROVisibilityIterator::getCol (const ScalarColumn<int> &column, Vector<int> &array, bool resize ) const
 {
     CheckImplementationPointerR ();
     readImpl_p->getCol (column, array, resize);
 }
 
 void
-ROVisibilityIterator::getCol (const ScalarColumn<Double> &column, Vector<Double> &array, Bool resize ) const
+ROVisibilityIterator::getCol (const ScalarColumn<double> &column, Vector<double> &array, bool resize ) const
 {
     CheckImplementationPointerR ();
     readImpl_p->getCol (column, array, resize);
 }
 
 void
-ROVisibilityIterator::getCol (const ArrayColumn<Bool> &column, Array<Bool> &array, Bool resize ) const
+ROVisibilityIterator::getCol (const ArrayColumn<bool> &column, Array<bool> &array, bool resize ) const
 {
     CheckImplementationPointerR ();
     readImpl_p->getCol (column, array, resize);
 }
 
 void
-ROVisibilityIterator::getCol (const ArrayColumn<Float> &column, Array<Float> &array, Bool resize ) const
+ROVisibilityIterator::getCol (const ArrayColumn<float> &column, Array<float> &array, bool resize ) const
 {
     CheckImplementationPointerR ();
     readImpl_p->getCol (column, array, resize);
 }
 
 void
-ROVisibilityIterator::getCol (const ArrayColumn<Double> &column, Array<Double> &array, Bool resize ) const
+ROVisibilityIterator::getCol (const ArrayColumn<double> &column, Array<double> &array, bool resize ) const
 {
     CheckImplementationPointerR ();
     readImpl_p->getCol (column, array, resize);
 }
 
 void
-ROVisibilityIterator::getCol (const ArrayColumn<Complex> &column, Array<Complex> &array, Bool resize ) const
+ROVisibilityIterator::getCol (const ArrayColumn<Complex> &column, Array<Complex> &array, bool resize ) const
 {
     CheckImplementationPointerR ();
     readImpl_p->getCol (column, array, resize);
 }
 
 void
-ROVisibilityIterator::getCol (const ArrayColumn<Bool> &column, const Slicer &slicer, Array<Bool> &array, Bool resize ) const
+ROVisibilityIterator::getCol (const ArrayColumn<bool> &column, const Slicer &slicer, Array<bool> &array, bool resize ) const
 {
     CheckImplementationPointerR ();
     readImpl_p->getCol (column, slicer, array, resize);
 }
 
 void
-ROVisibilityIterator::getCol (const ArrayColumn<Float> &column, const Slicer &slicer, Array<Float> &array, Bool resize ) const
+ROVisibilityIterator::getCol (const ArrayColumn<float> &column, const Slicer &slicer, Array<float> &array, bool resize ) const
 {
     CheckImplementationPointerR ();
     readImpl_p->getCol (column, slicer, array, resize);
 }
 
 void
-ROVisibilityIterator::getCol (const ArrayColumn<Complex> &column, const Slicer &slicer, Array<Complex> &array, Bool resize ) const
+ROVisibilityIterator::getCol (const ArrayColumn<Complex> &column, const Slicer &slicer, Array<Complex> &array, bool resize ) const
 {
     CheckImplementationPointerR ();
     readImpl_p->getCol (column, slicer, array, resize);
@@ -756,7 +756,7 @@ ROVisibilityIterator::getDataColumn (DataColumn whichOne, Cube<Complex>& data) c
     readImpl_p->getDataColumn (whichOne, data);
 }
 
-Int
+int
 ROVisibilityIterator::getDataDescriptionId () const
 {
     CheckImplementationPointerR ();
@@ -764,14 +764,14 @@ ROVisibilityIterator::getDataDescriptionId () const
 }
 
 void
-ROVisibilityIterator::getFloatDataColumn (const Slicer& slicer, Cube<Float>& data) const
+ROVisibilityIterator::getFloatDataColumn (const Slicer& slicer, Cube<float>& data) const
 {
     CheckImplementationPointerR ();
     readImpl_p->getFloatDataColumn (slicer, data);
 }
 
 void
-ROVisibilityIterator::getFloatDataColumn (Cube<Float>& data) const
+ROVisibilityIterator::getFloatDataColumn (Cube<float>& data) const
 {
     CheckImplementationPointerR ();
     readImpl_p->getFloatDataColumn (data);
@@ -792,13 +792,13 @@ ROVisibilityIterator::getFloatDataColumn (Cube<Float>& data) const
 //}
 
 void
-ROVisibilityIterator::getLsrInfo (Block<Int> & channelGroupNumber,
-                                  Block<Int> & channelIncrement,
-                                  Block<Int> & channelStart,
-                                  Block<Int> & channelWidth,
+ROVisibilityIterator::getLsrInfo (Block<int> & channelGroupNumber,
+                                  Block<int> & channelIncrement,
+                                  Block<int> & channelStart,
+                                  Block<int> & channelWidth,
                                   MPosition & observatoryPositon,
                                   MDirection & phaseCenter,
-                                  Bool & velocitySelection) const
+                                  bool & velocitySelection) const
 {
     CheckImplementationPointerR ();
     readImpl_p->getLsrInfo (channelGroupNumber, channelIncrement, channelStart, channelWidth, observatoryPositon, phaseCenter, velocitySelection);
@@ -818,7 +818,7 @@ ROVisibilityIterator::getMSD () const
     return readImpl_p->getMSD ();
 }
 
-Int
+int
 ROVisibilityIterator::getMeasurementSetId () const
 {
     CheckImplementationPointerR ();
@@ -832,7 +832,7 @@ ROVisibilityIterator::getMeasurementSets () const
     return readImpl_p->getMeasurementSets ();
 }
 
-Int
+int
 ROVisibilityIterator::getNAntennas () const
 {
     CheckImplementationPointerR ();
@@ -869,19 +869,19 @@ ROVisibilityIterator::getReadImpl () const
 }
 
 void
-ROVisibilityIterator::getSpwInFreqRange (Block<Vector<Int> >& spw,
-                                         Block<Vector<Int> >& start,
-                                         Block<Vector<Int> >& nchan,
-                                         Double freqStart,
-                                         Double freqEnd,
-                                         Double freqStep,
+ROVisibilityIterator::getSpwInFreqRange (Block<Vector<int> >& spw,
+                                         Block<Vector<int> >& start,
+                                         Block<Vector<int> >& nchan,
+                                         double freqStart,
+                                         double freqEnd,
+                                         double freqStep,
                                          MFrequency::Types freqFrame)
 {
     CheckImplementationPointerR ();
     readImpl_p->getSpwInFreqRange (spw, start, nchan, freqStart, freqEnd, freqStep, freqFrame);
 }
 
-void ROVisibilityIterator::getFreqInSpwRange(Double& freqStart, Double& freqEnd, MFrequency::Types freqframe){
+void ROVisibilityIterator::getFreqInSpwRange(double& freqStart, double& freqEnd, MFrequency::Types freqframe){
   CheckImplementationPointerR ();
   readImpl_p->getFreqInSpwRange(freqStart, freqEnd, freqframe);
 }
@@ -902,7 +902,7 @@ ROVisibilityIterator::getTopoFreqs ()
 }
 
 void
-ROVisibilityIterator::getTopoFreqs (Vector<Double> & lsrFreq, Vector<Double> & selFreq)
+ROVisibilityIterator::getTopoFreqs (Vector<double> & lsrFreq, Vector<double> & selFreq)
 {
     CheckImplementationPointerR ();
     readImpl_p->getTopoFreqs (lsrFreq, selFreq);
@@ -915,15 +915,15 @@ ROVisibilityIterator::getVisBuffer ()
     return readImpl_p->getVisBuffer ();
 }
 
-Double
-ROVisibilityIterator::hourang (Double time) const
+double
+ROVisibilityIterator::hourang (double time) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->hourang (time);
 }
 
-Double
-ROVisibilityIterator::hourangCalculate (Double time, MSDerivedValues & msd, const MEpoch & mEpoch0)
+double
+ROVisibilityIterator::hourangCalculate (double time, MSDerivedValues & msd, const MEpoch & mEpoch0)
 {
     return VisibilityIteratorReadImpl::hourangCalculate (time, msd, mEpoch0);
 }
@@ -952,65 +952,65 @@ ROVisibilityIterator::getImagingWeightGenerator () const
 //}
 
 
-Bool
+bool
 ROVisibilityIterator::isAsynchronous () const
 {
-    Bool isAsync = readImpl_p != NULL && dynamic_cast<const ViReadImplAsync *> (readImpl_p) != NULL;
+    bool isAsync = readImpl_p != NULL && dynamic_cast<const ViReadImplAsync *> (readImpl_p) != NULL;
 
     return isAsync;
 }
 
 
-Bool
+bool
 ROVisibilityIterator::isAsynchronousIoEnabled()
 {
     // Determines whether asynchronous I/O is enabled by looking for the
     // expected AipsRc value.  If not found then async i/o is disabled.
 
-    Bool isEnabled;
-    AipsrcValue<Bool>::find (isEnabled, getAsyncRcBase () + ".enabled", false);
+    bool isEnabled;
+    AipsrcValue<bool>::find (isEnabled, getAsyncRcBase () + ".enabled", false);
 
     return isEnabled;
 }
 
-Bool
-ROVisibilityIterator::isInSelectedSPW (const Int& spw)
+bool
+ROVisibilityIterator::isInSelectedSPW (const int& spw)
 {
     CheckImplementationPointerR ();
     return readImpl_p->isInSelectedSPW (spw);
 }
 
-Bool
+bool
 ROVisibilityIterator::isWritable () const
 {
     CheckImplementationPointerR ();
     return readImpl_p->isWritable ();
 }
 
-Vector<Double>&
-ROVisibilityIterator::lsrFrequency (Vector<Double>& freq) const
+Vector<double>&
+ROVisibilityIterator::lsrFrequency (Vector<double>& freq) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->lsrFrequency (freq);
 }
 
 void
-ROVisibilityIterator::lsrFrequency (const Int& spw, Vector<Double>& freq, Bool& convert, const Bool ignoreconv)
+ROVisibilityIterator::lsrFrequency (const int& spw, Vector<double>& freq, bool& convert, const bool ignoreconv)
 {
     CheckImplementationPointerR ();
     readImpl_p->lsrFrequency (spw, freq, convert, ignoreconv);
 }
 
 void
-ROVisibilityIterator::lsrFrequency (const Int& spw,
-                            Vector<Double>& freq,
-                            Bool & convert,
-                            const Block<Int> & chanStart,
-                            const Block<Int> & chanWidth,
-                            const Block<Int> & chanInc,
-                            const Block<Int> & numChanGroup,
-                            const ArrayColumn <Double> & chanFreqs,
-                            const ScalarColumn<Int> & obsMFreqTypes,
+ROVisibilityIterator::lsrFrequency (const int& spw,
+                            Vector<double>& freq,
+                            bool & convert,
+                            const Block<int> & chanStart,
+                            const Block<int> & chanWidth,
+                            const Block<int> & chanInc,
+                            const Block<int> & numChanGroup,
+                            const ArrayColumn <double> & chanFreqs,
+                            const ScalarColumn<int> & obsMFreqTypes,
                             const MEpoch & ep,
                             const MPosition & obsPos,
                             const MDirection & dir)
@@ -1020,14 +1020,14 @@ ROVisibilityIterator::lsrFrequency (const Int& spw,
 }
 
 
-Bool
+bool
 ROVisibilityIterator::more () const
 {
     CheckImplementationPointerR ();
     return readImpl_p->more ();
 }
 
-Bool
+bool
 ROVisibilityIterator::moreChunks () const
 {
     CheckImplementationPointerR ();
@@ -1041,63 +1041,63 @@ ROVisibilityIterator::msColumns () const
     return readImpl_p->msColumns ();
 }
 
-Int
+int
 ROVisibilityIterator::msId () const
 {
     CheckImplementationPointerR ();
     return readImpl_p->msId ();
 }
 
-Int
+int
 ROVisibilityIterator::nCorr () const
 {
     CheckImplementationPointerR ();
     return readImpl_p->nCorr ();
 }
 
-Int
+int
 ROVisibilityIterator::nRow () const
 {
     CheckImplementationPointerR ();
     return readImpl_p->nRow ();
 }
 
-Int
+int
 ROVisibilityIterator::nRowChunk () const
 {
     CheckImplementationPointerR ();
     return readImpl_p->nRowChunk ();
 }
 
-Int
+int
 ROVisibilityIterator::nSubInterval () const
 {
     CheckImplementationPointerR ();
     return readImpl_p->nSubInterval ();
 }
 
-Bool
+bool
 ROVisibilityIterator::newArrayId () const
 {
     CheckImplementationPointerR ();
     return readImpl_p->newArrayId ();
 }
 
-Bool
+bool
 ROVisibilityIterator::newFieldId () const
 {
     CheckImplementationPointerR ();
     return readImpl_p->newFieldId ();
 }
 
-Bool
+bool
 ROVisibilityIterator::newMS () const
 {
     CheckImplementationPointerR ();
     return readImpl_p->newMS ();
 }
 
-Bool
+bool
 ROVisibilityIterator::newSpectralWindow () const
 {
     CheckImplementationPointerR ();
@@ -1113,43 +1113,43 @@ ROVisibilityIterator::nextChunk ()
     return * this;
 }
 
-Int
+int
 ROVisibilityIterator::numberAnt ()
 {
     CheckImplementationPointerR ();
     return readImpl_p->numberAnt ();
 }
 
-Int
+int
 ROVisibilityIterator::numberCoh ()
 {
     CheckImplementationPointerR ();
     return readImpl_p->numberCoh ();
 }
 
-Int
+int
 ROVisibilityIterator::numberDDId ()
 {
     CheckImplementationPointerR ();
     return readImpl_p->numberDDId ();
 }
 
-Int
+int
 ROVisibilityIterator::numberPol ()
 {
     CheckImplementationPointerR ();
     return readImpl_p->numberPol ();
 }
 
-Int
+int
 ROVisibilityIterator::numberSpw ()
 {
     CheckImplementationPointerR ();
     return readImpl_p->numberSpw ();
 }
 
-Vector<Int>&
-ROVisibilityIterator::observationId (Vector<Int>& obsids) const
+Vector<int>&
+ROVisibilityIterator::observationId (Vector<int>& obsids) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->observationId (obsids);
@@ -1170,35 +1170,35 @@ ROVisibilityIterator::originChunks ()
 }
 
 void
-ROVisibilityIterator::originChunks (Bool forceRewind)
+ROVisibilityIterator::originChunks (bool forceRewind)
 {
     CheckImplementationPointerR ();
     readImpl_p->originChunks (forceRewind);
 }
 
-Vector<Float>
-ROVisibilityIterator::parang (Double time) const
+Vector<float>
+ROVisibilityIterator::parang (double time) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->parang (time);
 }
 
-const Float&
-ROVisibilityIterator::parang0 (Double time) const
+const float&
+ROVisibilityIterator::parang0 (double time) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->parang0 (time);
 }
 
 
-Float
-ROVisibilityIterator::parang0Calculate (Double time, MSDerivedValues & msd, const MEpoch & epoch0)
+float
+ROVisibilityIterator::parang0Calculate (double time, MSDerivedValues & msd, const MEpoch & epoch0)
 {
     return VisibilityIteratorReadImpl::parang0Calculate (time, msd, epoch0);
 }
 
-Vector<Float>
-ROVisibilityIterator::parangCalculate (Double time, MSDerivedValues & msd,
+Vector<float>
+ROVisibilityIterator::parangCalculate (double time, MSDerivedValues & msd,
                                        int nAntennas, const MEpoch mEpoch0)
 {
     return VisibilityIteratorReadImpl::parangCalculate (time, msd, nAntennas, mEpoch0);
@@ -1211,40 +1211,40 @@ ROVisibilityIterator::phaseCenter () const
     return readImpl_p->phaseCenter ();
 }
 const MDirection
-ROVisibilityIterator::phaseCenter (const Int fieldid, const Double time) const
+ROVisibilityIterator::phaseCenter (const int fieldid, const double time) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->phaseCenter (fieldid, time);
 }
-Int
+int
 ROVisibilityIterator::polFrame () const
 {
     CheckImplementationPointerR ();
     return readImpl_p->polFrame ();
 }
 
-Int
+int
 ROVisibilityIterator::polarizationId () const
 {
     CheckImplementationPointerR ();
     return readImpl_p->polarizationId ();
 }
 
-Vector<Int>&
-ROVisibilityIterator::processorId (Vector<Int>& procids) const
+Vector<int>&
+ROVisibilityIterator::processorId (Vector<int>& procids) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->processorId (procids);
 }
 
-const Cube<Double>&
+const Cube<double>&
 ROVisibilityIterator::receptorAngles () const
 {
     CheckImplementationPointerR ();
     return readImpl_p->receptorAngles ();
 }
 
-Vector<Float>
+Vector<float>
 ROVisibilityIterator::getReceptor0Angle ()
 {
     CheckImplementationPointerR ();
@@ -1267,19 +1267,19 @@ ROVisibilityIterator::getRowIds() const
     return readImpl_p->getRowIds();
 }
 
-Vector<Int>&
-ROVisibilityIterator::scan (Vector<Int>& scans) const
+Vector<int>&
+ROVisibilityIterator::scan (Vector<int>& scans) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->scan (scans);
 }
 
 ROVisibilityIterator&
-ROVisibilityIterator::selectChannel (Int nGroup, 
-                                     Int start,
-                                     Int width,
-                                     Int increment,
-                                     Int spectralWindow)
+ROVisibilityIterator::selectChannel (int nGroup, 
+                                     int start,
+                                     int width,
+                                     int increment,
+                                     int spectralWindow)
 {
     CheckImplementationPointerR ();
     readImpl_p->selectChannel (nGroup, start, width, increment, spectralWindow);
@@ -1289,11 +1289,11 @@ ROVisibilityIterator::selectChannel (Int nGroup,
 }
 
 ROVisibilityIterator&
-ROVisibilityIterator::selectChannel (Block< Vector<Int> >& blockNGroup,
-                                     Block< Vector<Int> >& blockStart,
-                                     Block< Vector<Int> >& blockWidth,
-                                     Block< Vector<Int> >& blockIncr,
-                                     Block< Vector<Int> >& blockSpw)
+ROVisibilityIterator::selectChannel (Block< Vector<int> >& blockNGroup,
+                                     Block< Vector<int> >& blockStart,
+                                     Block< Vector<int> >& blockWidth,
+                                     Block< Vector<int> >& blockIncr,
+                                     Block< Vector<int> >& blockSpw)
 {
     CheckImplementationPointerR ();
     readImpl_p->selectChannel (blockNGroup, blockStart, blockWidth, blockIncr, blockSpw);
@@ -1302,12 +1302,12 @@ ROVisibilityIterator::selectChannel (Block< Vector<Int> >& blockNGroup,
 }
 
 ROVisibilityIterator&
-ROVisibilityIterator::selectVelocity (Int nChan,
+ROVisibilityIterator::selectVelocity (int nChan,
                                       const MVRadialVelocity& vStart,
                                       const MVRadialVelocity& vInc,
                                       MRadialVelocity::Types rvType,
                                       MDoppler::Types dType,
-                                      Bool precise)
+                                      bool precise)
 {
     CheckImplementationPointerR ();
 
@@ -1317,27 +1317,27 @@ ROVisibilityIterator::selectVelocity (Int nChan,
 }
 
 void
-ROVisibilityIterator::setAsyncEnabled (Bool enable)
+ROVisibilityIterator::setAsyncEnabled (bool enable)
 {
     CheckImplementationPointerR ();
     readImpl_p->setAsyncEnabled (enable);
 }
 
-Double ROVisibilityIterator::getInterval() const
+double ROVisibilityIterator::getInterval() const
 {
     CheckImplementationPointerR ();
     return readImpl_p->getInterval();
 }
 
 void
-ROVisibilityIterator::setInterval (Double timeInterval)
+ROVisibilityIterator::setInterval (double timeInterval)
 {
     CheckImplementationPointerR ();
     readImpl_p->setInterval (timeInterval);
 }
 
 void
-ROVisibilityIterator::setRowBlocking (Int nRows) // for use by Async I/O *ONLY
+ROVisibilityIterator::setRowBlocking (int nRows) // for use by Async I/O *ONLY
 {
     CheckImplementationPointerR ();
     readImpl_p->setRowBlocking (nRows);
@@ -1364,24 +1364,24 @@ ROVisibilityIterator::setTileCache ()
     readImpl_p->setTileCache ();
 }
 
-Vector<Float>&
-ROVisibilityIterator::sigma (Vector<Float>& sig) const
+Vector<float>&
+ROVisibilityIterator::sigma (Vector<float>& sig) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->sigma (sig);
 }
 
-Matrix<Float>&
-ROVisibilityIterator::sigmaMat (Matrix<Float>& sigmat) const
+Matrix<float>&
+ROVisibilityIterator::sigmaMat (Matrix<float>& sigmat) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->sigmaMat (sigmat);
 }
 
 void
-ROVisibilityIterator::slicesToMatrices (Vector<Matrix<Int> >& matv,
+ROVisibilityIterator::slicesToMatrices (Vector<Matrix<int> >& matv,
                                         const Vector<Vector<Slice> >& slicesv,
-                                        const Vector<Int>& widthsv) const
+                                        const Vector<int>& widthsv) const
 {
     CheckImplementationPointerR ();
     readImpl_p->slicesToMatrices (matv, slicesv, widthsv);
@@ -1401,36 +1401,36 @@ ROVisibilityIterator::sourceName () const
     return readImpl_p->sourceName ();
 }
 
-Int
+int
 ROVisibilityIterator::spectralWindow () const
 {
     CheckImplementationPointerR ();
     return readImpl_p->spectralWindow ();
 }
 
-Vector<Int>&
-ROVisibilityIterator::stateId (Vector<Int>& stateids) const
+Vector<int>&
+ROVisibilityIterator::stateId (Vector<int>& stateids) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->stateId (stateids);
 }
 
-Vector<Double>&
-ROVisibilityIterator::time (Vector<Double>& t) const
+Vector<double>&
+ROVisibilityIterator::time (Vector<double>& t) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->time (t);
 }
 
-Vector<Double>&
-ROVisibilityIterator::timeCentroid (Vector<Double>& t) const
+Vector<double>&
+ROVisibilityIterator::timeCentroid (Vector<double>& t) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->timeCentroid (t);
 }
 
-Vector<Double>&
-ROVisibilityIterator::timeInterval (Vector<Double>& ti) const
+Vector<double>&
+ROVisibilityIterator::timeInterval (Vector<double>& ti) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->timeInterval (ti);
@@ -1457,15 +1457,15 @@ ROVisibilityIterator::useImagingWeight (const VisImagingWeight& imWgt)
     readImpl_p->useImagingWeight (imWgt);
 }
 
-Vector<RigidVector<Double, 3> >&
-ROVisibilityIterator::uvw (Vector<RigidVector<Double, 3> >& uvwvec) const
+Vector<RigidVector<double, 3> >&
+ROVisibilityIterator::uvw (Vector<RigidVector<double, 3> >& uvwvec) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->uvw (uvwvec);
 }
 
-Matrix<Double>&
-ROVisibilityIterator::uvwMat (Matrix<Double>& uvwmat) const
+Matrix<double>&
+ROVisibilityIterator::uvwMat (Matrix<double>& uvwmat) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->uvwMat (uvwmat);
@@ -1504,22 +1504,22 @@ ROVisibilityIterator::visibilityShape () const
     return readImpl_p->visibilityShape ();
 }
 
-Vector<Float>&
-ROVisibilityIterator::weight (Vector<Float>& wt) const
+Vector<float>&
+ROVisibilityIterator::weight (Vector<float>& wt) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->weight (wt);
 }
 
-Matrix<Float>&
-ROVisibilityIterator::weightMat (Matrix<Float>& wtmat) const
+Matrix<float>&
+ROVisibilityIterator::weightMat (Matrix<float>& wtmat) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->weightMat (wtmat);
 }
 
-Cube<Float>&
-ROVisibilityIterator::weightSpectrum (Cube<Float>& wtsp) const
+Cube<float>&
+ROVisibilityIterator::weightSpectrum (Cube<float>& wtsp) const
 {
     CheckImplementationPointerR ();
     return readImpl_p->weightSpectrum (wtsp);
@@ -1533,8 +1533,8 @@ VisibilityIterator::VisibilityIterator ()
 {}
 
 VisibilityIterator::VisibilityIterator (MeasurementSet & ms,
-                                        const Block<Int>& sortColumns,
-                                        Double timeInterval)
+                                        const Block<int>& sortColumns,
+                                        double timeInterval)
 : ROVisibilityIterator (NULL, Block<MeasurementSet> (1, ms), sortColumns,
                         true, timeInterval, true)
 
@@ -1543,9 +1543,9 @@ VisibilityIterator::VisibilityIterator (MeasurementSet & ms,
 }
 
 VisibilityIterator::VisibilityIterator (MeasurementSet & ms,
-                                        const Block<Int>& sortColumns,
-                                        const Bool addDefaultSortCols,
-                                        Double timeInterval)
+                                        const Block<int>& sortColumns,
+                                        const bool addDefaultSortCols,
+                                        double timeInterval)
 : ROVisibilityIterator (NULL, Block<MeasurementSet> (1, ms), sortColumns,
                         addDefaultSortCols, timeInterval, true)
 {
@@ -1553,17 +1553,17 @@ VisibilityIterator::VisibilityIterator (MeasurementSet & ms,
 }
 
 VisibilityIterator::VisibilityIterator (const Block<MeasurementSet>& mss,
-                                        const Block<Int>& sortColumns,
-                                        Double timeInterval)
+                                        const Block<int>& sortColumns,
+                                        double timeInterval)
 : ROVisibilityIterator (NULL, mss, sortColumns, true, timeInterval, true)
 {
     construct ();
 }
 
 VisibilityIterator::VisibilityIterator (const Block<MeasurementSet>& mss,
-                                        const Block<Int>& sortColumns,
-                                        const Bool addDefaultSortCols,
-                                        Double timeInterval)
+                                        const Block<int>& sortColumns,
+                                        const bool addDefaultSortCols,
+                                        double timeInterval)
 : ROVisibilityIterator (NULL, mss, sortColumns, addDefaultSortCols, timeInterval, true)
 {
     construct ();
@@ -1571,9 +1571,9 @@ VisibilityIterator::VisibilityIterator (const Block<MeasurementSet>& mss,
 
 VisibilityIterator::VisibilityIterator (const asyncio::PrefetchColumns * prefetchColumns,
                                         MeasurementSet & ms,
-                                        const Block<Int>& sortColumns,
-                                        const Bool addDefaultSortCols,
-                                        Double timeInterval)
+                                        const Block<int>& sortColumns,
+                                        const bool addDefaultSortCols,
+                                        double timeInterval)
 : ROVisibilityIterator (prefetchColumns, Block<MeasurementSet> (1, ms), sortColumns,
                         addDefaultSortCols, timeInterval, true)
 {
@@ -1583,9 +1583,9 @@ VisibilityIterator::VisibilityIterator (const asyncio::PrefetchColumns * prefetc
 
 VisibilityIterator::VisibilityIterator (const asyncio::PrefetchColumns * prefetchColumns,
                                         const Block<MeasurementSet>& mss,
-                                        const Block<Int>& sortColumns,
-                                        const Bool addDefaultSortCols,
-                                        Double timeInterval)
+                                        const Block<int>& sortColumns,
+                                        const bool addDefaultSortCols,
+                                        double timeInterval)
 : ROVisibilityIterator (prefetchColumns, mss, sortColumns,
                         addDefaultSortCols, timeInterval, true)
 {
@@ -1608,7 +1608,7 @@ VisibilityIterator::VisibilityIterator (const asyncio::PrefetchColumns * prefetc
                                         const VisibilityIterator & other)
 : ROVisibilityIterator (prefetchColumns, other)
 {
-    Bool createAsAsynchronous = prefetchColumns != NULL && isAsynchronousIoEnabled ();
+    bool createAsAsynchronous = prefetchColumns != NULL && isAsynchronousIoEnabled ();
 
     if (createAsAsynchronous){
         writeImpl_p = new ViWriteImplAsync (* prefetchColumns, * other.writeImpl_p, this);
@@ -1691,48 +1691,48 @@ VisibilityIterator::getWriteImpl () const
     return writeImpl_p;
 }
 
-Bool
+bool
 VisibilityIterator::isWritable () const
 {
     return true;
 }
 
 void
-VisibilityIterator::setFlag (const Matrix<Bool>& flag)
+VisibilityIterator::setFlag (const Matrix<bool>& flag)
 {
     CheckImplementationPointerW ();
     writeImpl_p->setFlag (flag);
 }
 
 void
-VisibilityIterator::setFlag (const Cube<Bool>& flag)
+VisibilityIterator::setFlag (const Cube<bool>& flag)
 {
     CheckImplementationPointerW ();
     writeImpl_p->setFlag (flag);
 }
 void
-VisibilityIterator::setFlagCategory(const Array<Bool>& flagCategory)
+VisibilityIterator::setFlagCategory(const Array<bool>& flagCategory)
 {
     CheckImplementationPointerW ();
     writeImpl_p->setFlagCategory (flagCategory);
 }
 
 void
-VisibilityIterator::setFlagRow (const Vector<Bool>& rowflags)
+VisibilityIterator::setFlagRow (const Vector<bool>& rowflags)
 {
     CheckImplementationPointerW ();
     writeImpl_p->setFlagRow (rowflags);
 }
 
 void
-VisibilityIterator::setSigma (const Vector<Float>& sig)
+VisibilityIterator::setSigma (const Vector<float>& sig)
 {
     CheckImplementationPointerW ();
     writeImpl_p->setSigma (sig);
 }
 
 void
-VisibilityIterator::setSigmaMat (const Matrix<Float>& sigmat)
+VisibilityIterator::setSigmaMat (const Matrix<float>& sigmat)
 {
     CheckImplementationPointerW ();
     writeImpl_p->setSigmaMat (sigmat);
@@ -1753,7 +1753,7 @@ VisibilityIterator::setVis (const Cube<Complex>& vis, DataColumn whichOne)
 }
 
 void
-VisibilityIterator::setVisAndFlag (const Cube<Complex>& vis, const Cube<Bool>& flag,
+VisibilityIterator::setVisAndFlag (const Cube<Complex>& vis, const Cube<bool>& flag,
                                    DataColumn whichOne)
 {
     CheckImplementationPointerW ();
@@ -1761,27 +1761,27 @@ VisibilityIterator::setVisAndFlag (const Cube<Complex>& vis, const Cube<Bool>& f
 }
 
 void
-VisibilityIterator::setWeight (const Vector<Float>& wt)
+VisibilityIterator::setWeight (const Vector<float>& wt)
 {
     CheckImplementationPointerW ();
     writeImpl_p->setWeight (wt);
 }
 
 void
-VisibilityIterator::setWeightMat (const Matrix<Float>& wtmat)
+VisibilityIterator::setWeightMat (const Matrix<float>& wtmat)
 {
     CheckImplementationPointerW ();
     writeImpl_p->setWeightMat (wtmat);
 }
 
 void
-VisibilityIterator::setWeightSpectrum (const Cube<Float>& wtsp)
+VisibilityIterator::setWeightSpectrum (const Cube<float>& wtsp)
 {
     CheckImplementationPointerW ();
     writeImpl_p->setWeightSpectrum (wtsp);
 }
 
-void VisibilityIterator::putModel(const RecordInterface& rec, Bool iscomponentlist, Bool incremental){
+void VisibilityIterator::putModel(const RecordInterface& rec, bool iscomponentlist, bool incremental){
   CheckImplementationPointerW ();
   writeImpl_p->putModel(rec, iscomponentlist, incremental);
   

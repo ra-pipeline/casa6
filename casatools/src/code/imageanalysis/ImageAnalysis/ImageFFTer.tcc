@@ -7,7 +7,7 @@ namespace casa {
 template<class T> ImageFFTer<T>::ImageFFTer(
 	const SPCIIT image,
 	const casacore::Record *const region,
-	const casacore::String& maskInp, const casacore::Vector<casacore::uInt>& axes
+	const casacore::String& maskInp, const casacore::Vector<unsigned int>& axes
 ) : ImageTask<T>(
 		image, "", region, "", "", "",
 		maskInp, "", false
@@ -41,8 +41,8 @@ template<class T> void ImageFFTer<T>::fft() const {
 	}
 	else {
 		// Set vector of bools specifying axes
-		casacore::Vector<casacore::Bool> which(subImage->ndim(), false);
-		for(casacore::uInt i: _axes) {
+		casacore::Vector<bool> which(subImage->ndim(), false);
+		for(unsigned int i: _axes) {
 			which(_axes(i)) = true;
 		}
 		*this->_getLog() << casacore::LogIO::NORMAL << "FFT zero-based axes "

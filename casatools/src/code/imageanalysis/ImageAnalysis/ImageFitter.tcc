@@ -74,8 +74,8 @@ template <class T> ImageFitter<T>::ImageFitter(
         && regionRec == 0 && region.empty()
     ) {
         const CoordinateSystem& csys = image->coordinates();
-        Int polAxis = csys.polarizationAxisNumber();
-        Int stokesVal = (Int)csys.toWorld(IPosition(image->ndim(), 0))[polAxis];
+        int polAxis = csys.polarizationAxisNumber();
+        int stokesVal = (int)csys.toWorld(IPosition(image->ndim(), 0))[polAxis];
         this->_setStokes(Stokes::name(Stokes::type(stokesVal)));
     }
     this->_construct();
@@ -86,8 +86,8 @@ template <class T> ImageFitter<T>::~ImageFitter() {}
 
 template <class T> std::pair<ComponentList, ComponentList> ImageFitter<T>::fit() {
     SPIIT modelImage, residualImage, templateImage;
-    Bool doResid = ! _residual.empty();
-    Bool doModel = ! _model.empty();
+    bool doResid = ! _residual.empty();
+    bool doModel = ! _model.empty();
     if (doResid || doModel) {
         if (doResid) {
             residualImage = _createImageTemplate();
@@ -98,7 +98,7 @@ template <class T> std::pair<ComponentList, ComponentList> ImageFitter<T>::fit()
             templateImage = modelImage;
         }
     }
-    uInt ngauss = _estimates.nelements() > 0 ? _estimates.nelements() : 1;
+    unsigned int ngauss = _estimates.nelements() > 0 ? _estimates.nelements() : 1;
     Vector<String> models(ngauss, "gaussian");
     if (_doZeroLevel) {
         models.resize(ngauss+1, true);
@@ -149,7 +149,7 @@ template <class T> std::pair<ComponentList, ComponentList> ImageFitter<T>::fit()
     *this->_getLog() << origin;
     *this->_getLog() << LogIO::NORMAL << resultsString << LogIO::POST;
     ComponentList convolvedList, deconvolvedList;
-    Bool anyConverged = false;
+    bool anyConverged = false;
     Array<T> residPixels, modelPixels;
     _fitLoop(
         anyConverged, convolvedList, deconvolvedList,
@@ -232,13 +232,13 @@ template <class T> void ImageFitter<T>::_createOutputRecord(
     String error;
     Record allConvolved, allDeconvolved;
     convolved.toRecord(error, allConvolved);
-    Bool dodecon = decon.nelements() > 0;
+    bool dodecon = decon.nelements() > 0;
     if (dodecon > 0) {
         decon.toRecord(error, allDeconvolved);
     }
-    Bool addBeam = ! _allBeams.empty();
-    uInt n = convolved.nelements();
-    for (uInt i=0; i<n; ++i) {
+    bool addBeam = ! _allBeams.empty();
+    unsigned int n = convolved.nelements();
+    for (unsigned int i=0; i<n; ++i) {
         Record peak;
         peak.define("value", _allConvolvedPeakIntensities[i].getValue());
         String unit = _allConvolvedPeakIntensities[i].getUnit();
@@ -271,13 +271,13 @@ template <class T> void ImageFitter<T>::_createOutputRecord(
         if (dodecon) {
             Record sub1 = allDeconvolved.asRecord(compString);
             if (decon.getShape(i)->type() == ComponentType::GAUSSIAN) {
-                Double areaRatio = (
+                double areaRatio = (
                     static_cast<const GaussianShape *>(convolved.getShape(i))->getArea()
                     / static_cast<const GaussianShape *>(decon.getShape(i))->getArea()
                 ).getValue("");
                 if (areaRatio < 1e6) {
                     Record peak;
-                    Double x = _allConvolvedPeakIntensities[i].getValue()*areaRatio;
+                    double x = _allConvolvedPeakIntensities[i].getValue()*areaRatio;
                     peak.define("value", x);
                     String unit = _allConvolvedPeakIntensities[i].getUnit();
                     peak.define("unit", unit);
@@ -307,37 +307,37 @@ template <class T> void ImageFitter<T>::_createOutputRecord(
     const auto& dc = this->_getImage()->coordinates().directionCoordinate();
     auto inc = dc.increment();
     auto units = dc.worldAxisUnits();
-    Vector<Double> pixelsPerArcsec(2);
+    Vector<double> pixelsPerArcsec(2);
     pixelsPerArcsec[0] = abs(1/Quantity(inc[0], units[0]).getValue("arcsec"));
     pixelsPerArcsec[1] = abs(1/Quantity(inc[1], units[1]).getValue("arcsec"));
     _output.define("pixelsperarcsec", pixelsPerArcsec);
     if (_doZeroLevel) {
         Record z;
-        z.define("value", Vector<Double>(_zeroLevelOffsetSolution));
+        z.define("value", Vector<double>(_zeroLevelOffsetSolution));
         z.define("unit", _bUnit);
         _output.defineRecord("zerooff", z);
-        z.define("value", Vector<Double>(_zeroLevelOffsetError));
+        z.define("value", Vector<double>(_zeroLevelOffsetError));
         _output.defineRecord("zeroofferr", z);
     }
 }
 
 template <class T> void ImageFitter<T>::_fitLoop(
-    Bool& anyConverged, ComponentList& convolvedList,
+    bool& anyConverged, ComponentList& convolvedList,
     ComponentList& deconvolvedList, SPIIT templateImage,
     SPIIT residualImage, SPIIT modelImage,
     String& resultsString
 ) {
-    Bool converged = false;
-    Bool deconvolve = false;
-    Bool fit = true;
-    Double zeroLevelOffsetSolution, zeroLevelOffsetError;
-    Double zeroLevelOffsetEstimate = _doZeroLevel ? _zeroLevelOffsetEstimate : 0;
-    uInt ngauss = _estimates.nelements() > 0 ? _estimates.nelements() : 1;
+    bool converged = false;
+    bool deconvolve = false;
+    bool fit = true;
+    double zeroLevelOffsetSolution, zeroLevelOffsetError;
+    double zeroLevelOffsetEstimate = _doZeroLevel ? _zeroLevelOffsetEstimate : 0;
+    unsigned int ngauss = _estimates.nelements() > 0 ? _estimates.nelements() : 1;
     Vector<String> models(ngauss, "gaussian");
     IPosition planeShape(this->_getImage()->ndim(), 1);
     ImageMetaData<T> md(this->_getImage());
-    Vector<Int> dirShape = md.directionShape();
-    Vector<Int> dirAxisNumbers = this->_getImage()->coordinates().directionAxesNumbers();
+    Vector<int> dirShape = md.directionShape();
+    Vector<int> dirAxisNumbers = this->_getImage()->coordinates().directionAxesNumbers();
     planeShape[dirAxisNumbers[0]] = dirShape[0];
     planeShape[dirAxisNumbers[1]] = dirShape[1];
     if (_doZeroLevel) {
@@ -348,12 +348,12 @@ template <class T> void ImageFitter<T>::_fitLoop(
     }
     String errmsg;
     LogOrigin origin(getClass(), __func__);
-    std::pair<Int, Int> pixelOffsets;
+    std::pair<int, int> pixelOffsets;
     const CoordinateSystem csys = this->_getImage()->coordinates();
-    Bool hasSpectralAxis = csys.hasSpectralAxis();
-    uInt spectralAxisNumber = csys.spectralAxisNumber();
-    Bool outputImages = residualImage || modelImage;
-    std::shared_ptr<ArrayLattice<Bool> > initMask;
+    bool hasSpectralAxis = csys.hasSpectralAxis();
+    unsigned int spectralAxisNumber = csys.spectralAxisNumber();
+    bool outputImages = residualImage || modelImage;
+    std::shared_ptr<ArrayLattice<bool> > initMask;
     std::shared_ptr<TempImage<T>> tImage;
     IPosition location(this->_getImage()->ndim(), 0);
     for (_curChan=_chanVec[0]; _curChan<=_chanVec[1]; _curChan++) {
@@ -363,7 +363,7 @@ template <class T> void ImageFitter<T>::_fitLoop(
         Fit2D fitter(*this->_getLog());
         _setIncludeExclude(fitter);
         Array<T> pixels;
-        Array<Bool> pixelMask;
+        Array<bool> pixelMask;
         _curConvolvedList = ComponentList();
         _curDeconvolvedList = ComponentList();
         try {
@@ -437,14 +437,14 @@ template <class T> void ImageFitter<T>::_fitLoop(
 
 template <class T> void ImageFitter<T>::_doConverged(
     ComponentList& convolvedList, ComponentList& deconvolvedList,
-    Double& zeroLevelOffsetEstimate, std::pair<Int, Int>& pixelOffsets,
+    double& zeroLevelOffsetEstimate, std::pair<int, int>& pixelOffsets,
     SPIIT& residualImage, SPIIT& modelImage,
     std::shared_ptr<TempImage<T>>& tImage,
-    std::shared_ptr<ArrayLattice<Bool> >& initMask,
-    Double zeroLevelOffsetSolution, Double zeroLevelOffsetError,
-    Bool hasSpectralAxis, Int spectralAxisNumber, Bool outputImages,
+    std::shared_ptr<ArrayLattice<bool> >& initMask,
+    double zeroLevelOffsetSolution, double zeroLevelOffsetError,
+    bool hasSpectralAxis, int spectralAxisNumber, bool outputImages,
     const IPosition& planeShape, const Array<T>& pixels,
-    const Array<Bool>& pixelMask, const Fit2D& fitter
+    const Array<bool>& pixelMask, const Fit2D& fitter
 ) {
     convolvedList.addList(_curConvolvedList);
     deconvolvedList.addList(_curDeconvolvedList);
@@ -489,8 +489,8 @@ template <class T> void ImageFitter<T>::_doConverged(
         ThrowIf(! fittedResid, "Dynamic cast failed");
         if (! fittedResid->hasPixelMask()) {
             fittedResid->attachMask(
-                ArrayLattice<Bool>(
-                    Array<Bool>(fittedResid->shape(), true)
+                ArrayLattice<bool>(
+                    Array<bool>(fittedResid->shape(), true)
                 )
             );
         }
@@ -503,8 +503,8 @@ template <class T> void ImageFitter<T>::_doConverged(
             )
         );
         initMask.reset(
-            new ArrayLattice<Bool>(
-                Array<Bool>(curResidPixels.shape(), true)
+            new ArrayLattice<bool>(
+                Array<bool>(curResidPixels.shape(), true)
             )
         );
         tImage->attachMask(*initMask);
@@ -514,7 +514,7 @@ template <class T> void ImageFitter<T>::_doConverged(
     LCPixelSet lcResidMask(pixelMask, LCBox(pixelMask.shape()));
     std::unique_ptr<MaskedLattice<T>> maskedLattice(fittedResid->cloneML());
     LatticeStatistics<T> lStats(*maskedLattice, false);
-    Array<Double> stat;
+    Array<double> stat;
     lStats.getStatistic(stat, LatticeStatistics<T>::RMS, true);
     _residStats.define("rms", stat[0]);
     lStats.getStatistic(stat, LatticeStatistics<T>::SIGMA, true);
@@ -523,7 +523,7 @@ template <class T> void ImageFitter<T>::_doConverged(
 }
 
 template <class T> void ImageFitter<T>::setZeroLevelEstimate(
-    Double estimate, Bool isFixed
+    double estimate, bool isFixed
 ) {
     _doZeroLevel = true;
     _zeroLevelOffsetEstimate = estimate;
@@ -537,7 +537,7 @@ template <class T> void ImageFitter<T>::unsetZeroLevelEstimate() {
 }
 
 template <class T> void ImageFitter<T>::getZeroLevelSolution(
-    vector<Double>& solution, vector<Double>& error
+    vector<double>& solution, vector<double>& error
 ) {
     ThrowIf(! _fitDone, "Fit hasn't been done yet");
     ThrowIf(! _doZeroLevel, "Zero level was not fit");
@@ -546,7 +546,7 @@ template <class T> void ImageFitter<T>::getZeroLevelSolution(
 }
 
 template <class T> void ImageFitter<T>::setRMS(const Quantity& rms) {
-    Double v = rms.getValue();
+    double v = rms.getValue();
     ThrowIf(v <= 0, "rms must be positive.");
     if (rms.getUnit().empty()) {
         _rms = v;
@@ -560,7 +560,7 @@ template <class T> void ImageFitter<T>::setRMS(const Quantity& rms) {
     }
 }
 
-template <class T> void ImageFitter<T>::setNoiseFWHM(Double d) {
+template <class T> void ImageFitter<T>::setNoiseFWHM(double d) {
     const DirectionCoordinate dCoord = this->_getImage()->coordinates().directionCoordinate();
     _noiseFWHM.reset(
         new Quantity(
@@ -606,14 +606,14 @@ template <class T> void ImageFitter<T>::setNoiseFWHM(const Quantity& q) {
     }
 }
 
-template <class T> Double ImageFitter<T>::_correlatedOverallSNR(
-    uInt comp, Double a, Double b,  Double signalToNoise
+template <class T> double ImageFitter<T>::_correlatedOverallSNR(
+    unsigned int comp, double a, double b,  double signalToNoise
 ) const {
-    Double fac = signalToNoise/2*(sqrt(_majorAxes[comp]*_minorAxes[comp])/(*_noiseFWHM)).getValue("");
-    Double p = (*_noiseFWHM/_majorAxes[comp]).getValue("");
-    Double fac1 = pow(1 + p*p, a/2);
-    Double q = (*_noiseFWHM/_minorAxes[comp]).getValue("");
-    Double fac2 = pow(1 + q*q, b/2);
+    double fac = signalToNoise/2*(sqrt(_majorAxes[comp]*_minorAxes[comp])/(*_noiseFWHM)).getValue("");
+    double p = (*_noiseFWHM/_majorAxes[comp]).getValue("");
+    double fac1 = pow(1 + p*p, a/2);
+    double q = (*_noiseFWHM/_minorAxes[comp]).getValue("");
+    double fac2 = pow(1 + q*q, b/2);
     return fac*fac1*fac2;
 }
 
@@ -624,9 +624,9 @@ template <class T> GaussianBeam ImageFitter<T>::_getCurrentBeam() const {
 }
 
 template <class T> void ImageFitter<T>::_calculateErrors() {
-    static const Double f1 = sqrt(8*M_LN2);
+    static const double f1 = sqrt(8*M_LN2);
     static const Quantity fac(sqrt(M_PI)/f1, "");
-    uInt ncomps = _curConvolvedList.nelements();
+    unsigned int ncomps = _curConvolvedList.nelements();
     _majorAxes.resize(ncomps);
     _majorAxisErrors.resize(ncomps);
     _minorAxes.resize(ncomps);
@@ -652,8 +652,8 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
             )
         );
     }
-    Double signalToNoise = 0;
-    for (uInt i=0; i<ncomps; ++i) {
+    double signalToNoise = 0;
+    for (unsigned int i=0; i<ncomps; ++i) {
         const auto* gShape = static_cast<const GaussianShape *>(
             _curConvolvedList.getShape(i)
         );
@@ -664,15 +664,15 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
         _curConvolvedList.getFlux(fluxQuant, i);
         // TODO there is probably a better way to get the flux component we want...
         auto polarization = _curConvolvedList.getStokes(i);
-        uInt polnum = 0;
-        for (uInt j=0; j<polarization.size(); ++j) {
+        unsigned int polnum = 0;
+        for (unsigned int j=0; j<polarization.size(); ++j) {
             if (polarization[j] == _kludgedStokes) {
                 _fluxDensities[i] = fluxQuant[j];
                 polnum = j;
                 break;
             }
         }
-        Double baseFac = 0;
+        double baseFac = 0;
         {
             // peak intensities and peak intensity errors
 
@@ -685,7 +685,7 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
             // peak is already in brightness unit which is what we want
             signalToNoise = abs(_peakIntensities[i]).getValue()/rms;
             if (_correlatedNoise) {
-                Double overallSNR = _correlatedOverallSNR(i, 1.5, 1.5, signalToNoise);
+                double overallSNR = _correlatedOverallSNR(i, 1.5, 1.5, signalToNoise);
                 baseFac = M_SQRT2/overallSNR;
             }
             else {
@@ -703,7 +703,7 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
             _allConvolvedPeakIntensities.push_back(_peakIntensities[i]);
             _allConvolvedPeakIntensityErrors.push_back(_peakIntensityErrors[i]);
         }
-        Double cor1 = ! _correlatedNoise
+        double cor1 = ! _correlatedNoise
             || (casacore::StringContains(_fixed[i], "a") && casacore::StringContains(_fixed[i], "x"))
             ? 0
             : M_SQRT2/_correlatedOverallSNR(
@@ -711,7 +711,7 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
             );
         // the only way for the minor axis to be fixed is if both the major axis
         // and the axial ratio (b) are fixed
-        Double cor2 = ! _correlatedNoise
+        double cor2 = ! _correlatedNoise
             || (
                 casacore::StringContains(_fixed[i], "a") && casacore::StringContains(_fixed[i], "b")
                 && casacore::StringContains(_fixed[i], "y") && casacore::StringContains(_fixed[i], "p")
@@ -752,8 +752,8 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
                 if (_correlatedNoise) {
                     baseFac = cor2;
                 }
-                Double ma = _majorAxes[i].getValue("arcsec");
-                Double mi = _minorAxes[i].getValue("arcsec");
+                double ma = _majorAxes[i].getValue("arcsec");
+                double mi = _minorAxes[i].getValue("arcsec");
                 _positionAngleErrors[i] = ma == mi
                     ? QC::qTurn( )
                     :  Quantity(baseFac*M_SQRT2*(ma*mi/(ma*ma - mi*mi)), "rad");
@@ -766,7 +766,7 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
         }
         {
             // x and y errors
-            Bool fixFullPos = casacore::StringContains(_fixed[i], "x") && casacore::StringContains(_fixed[i], "y");
+            bool fixFullPos = casacore::StringContains(_fixed[i], "x") && casacore::StringContains(_fixed[i], "y");
             Quantity sigmaX0, sigmaY0;
             if (fixFullPos) {
                 sigmaX0 = Quantity(0, "arcsec");
@@ -782,19 +782,19 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
                 }
                 sigmaY0 =  baseFac*_minorAxes[i]/f1;
             }
-            Double pr = fixFullPos ? 0 : (-1)*(_positionAngles[i] + QC::qTurn( )).getValue("rad");
-            Double cp = fixFullPos ? 0 : cos(pr);
-            Double sp = fixFullPos ? 0 : sin(pr);
+            double pr = fixFullPos ? 0 : (-1)*(_positionAngles[i] + QC::qTurn( )).getValue("rad");
+            double cp = fixFullPos ? 0 : cos(pr);
+            double sp = fixFullPos ? 0 : sin(pr);
             Quantity longErr(0, "arcsec");
             if (! casacore::StringContains(_fixed[i], "x")) {
-                Double xc = (sigmaX0*cp).getValue("arcsec");
-                Double ys = (sigmaY0*sp).getValue("arcsec");
+                double xc = (sigmaX0*cp).getValue("arcsec");
+                double ys = (sigmaY0*sp).getValue("arcsec");
                 longErr.setValue(sqrt(xc*xc + ys*ys));
             }
             Quantity latErr(0, "arcsec");
             if (! casacore::StringContains(_fixed[i], "y")) {
-                Double xs = (sigmaX0*sp).getValue("arcsec");
-                Double yc = (sigmaY0*cp).getValue("arcsec");
+                double xs = (sigmaX0*sp).getValue("arcsec");
+                double yc = (sigmaY0*cp).getValue("arcsec");
                 latErr.setValue(sqrt(xs*xs + yc*yc));
             }
             newShape->setRefDirectionError(latErr, longErr);
@@ -802,10 +802,10 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
         {
             // flux density errors
             if (_correlatedNoise) {
-                Double fracA = (_peakIntensityErrors[i]/_peakIntensities[i]).getValue("");
-                Double fracMaj = (_majorAxisErrors[i]/_majorAxes[i]).getValue("");
-                Double fracMin = (_minorAxisErrors[i]/_minorAxes[i]).getValue("");
-                Double y = (*_noiseFWHM*(*_noiseFWHM)/_majorAxes[i]/_minorAxes[i]).getValue("");
+                double fracA = (_peakIntensityErrors[i]/_peakIntensities[i]).getValue("");
+                double fracMaj = (_majorAxisErrors[i]/_majorAxes[i]).getValue("");
+                double fracMin = (_minorAxisErrors[i]/_minorAxes[i]).getValue("");
+                double y = (*_noiseFWHM*(*_noiseFWHM)/_majorAxes[i]/_minorAxes[i]).getValue("");
                 _fluxDensityErrors[i] = _fluxDensities[i];
                 _fluxDensityErrors[i] *= sqrt(
                     fracA*fracA + y*(fracMaj*fracMaj + fracMin*fracMin)
@@ -819,7 +819,7 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
         }
         _allFluxDensities.push_back(_fluxDensities[i]);
         _allFluxDensityErrors.push_back(_fluxDensityErrors[i]);
-        _curConvolvedList.setShape(Vector<Int>(1, i), *newShape);
+        _curConvolvedList.setShape(Vector<int>(1, i), *newShape);
         Vector<std::complex<double> > errors(4, std::complex<double>(0, 0));
         errors[polnum] = std::complex<double>(_fluxDensityErrors[i].getValue(), 0);
         _curConvolvedList.component(i).flux().setErrors(errors);
@@ -870,27 +870,27 @@ template <class T> void ImageFitter<T>::_setIncludeExclude(Fit2D& fitter) const 
 }
 
 
-template <class T> Bool ImageFitter<T>::converged(uInt plane) const {
+template <class T> bool ImageFitter<T>::converged(unsigned int plane) const {
     ThrowIf(! _fitDone, "fit has not yet been performed");
     return _fitConverged[plane];
 }
 
-template <class T> Vector<Bool> ImageFitter<T>::converged() const {
+template <class T> Vector<bool> ImageFitter<T>::converged() const {
     return _fitConverged;
 }
 
-template <class T> void ImageFitter<T>::_getStandardDeviations(Double& inputStdDev, Double& residStdDev) const {
+template <class T> void ImageFitter<T>::_getStandardDeviations(double& inputStdDev, double& residStdDev) const {
     inputStdDev = _getStatistic("sigma", _curChan - _chanVec[0], inputStats);
     residStdDev = _getStatistic("sigma", 0, _residStats);
 }
 
-template <class T> void ImageFitter<T>::_getRMSs(Double& inputRMS, Double& residRMS) const {
+template <class T> void ImageFitter<T>::_getRMSs(double& inputRMS, double& residRMS) const {
     inputRMS = _getStatistic("rms", _curChan - _chanVec[0], inputStats);
     residRMS = _getStatistic("rms", 0, _residStats);
 }
 
-template <class T> Double ImageFitter<T>::_getStatistic(const String& type, const uInt index, const Record& stats) const {
-    Vector<Double> statVec;
+template <class T> double ImageFitter<T>::_getStatistic(const String& type, const unsigned int index, const Record& stats) const {
+    Vector<double> statVec;
     stats.get(stats.fieldNumber(type), statVec);
     return statVec[index];
 }
@@ -948,8 +948,8 @@ template <class T> void ImageFitter<T>::_finishConstruction(const String& estima
     }
 
     CasacRegionManager rm(this->_getImage()->coordinates());
-    uInt nSelectedChannels;
-    _chanVec = Vector<uInt>(this->_getChans().empty()
+    unsigned int nSelectedChannels;
+    _chanVec = Vector<unsigned int>(this->_getChans().empty()
         ? rm.setSpectralRanges(
             nSelectedChannels, this->_getRegion(), this->_getImage()->shape()
         )
@@ -971,12 +971,12 @@ template <class T> void ImageFitter<T>::_finishConstruction(const String& estima
     _fitConverged.resize(nSelectedChannels);
     // check units
     Quantity q = Quantity(1, _bUnit);
-    Bool unitOK = q.isConform("Jy/rad2")
+    bool unitOK = q.isConform("Jy/rad2")
         || q.isConform("Jy*m/s/rad2") || q.isConform("K");
     if (! unitOK) {
         Vector<String> angUnits(2, "beam");
         angUnits[1] = "pixel";
-        for (uInt i=0; i<angUnits.size(); i++) {
+        for (unsigned int i=0; i<angUnits.size(); i++) {
             if (casacore::StringContains(_bUnit, angUnits[i])) {
                 UnitMap::putUser(angUnits[i], UnitVal(1,String("rad2")));
                 if (
@@ -1001,11 +1001,11 @@ template <class T> void ImageFitter<T>::_finishConstruction(const String& estima
     }
 }
 
-template <class T> String ImageFitter<T>::_resultsToString(uInt nPixels) {
+template <class T> String ImageFitter<T>::_resultsToString(unsigned int nPixels) {
     std::ostringstream summary;
     summary << "*** Details of fit for channel number " << _curChan << endl;
     summary << "Number of pixels used in fit: " << nPixels <<  endl;
-    uInt relChan = _curChan - _chanVec[0];
+    unsigned int relChan = _curChan - _chanVec[0];
     if (_fitConverged[relChan]) {
         if (_noBeam) {
             *this->_getLog() << LogIO::WARN << "Flux density not reported because "
@@ -1022,9 +1022,9 @@ template <class T> String ImageFitter<T>::_resultsToString(uInt nPixels) {
                 << " +/- " << _zeroLevelOffsetError[relChan] << " "
                 << units << endl;
         }
-        uInt n = _curConvolvedList.nelements();
-        for (uInt i=0; i<n; ++i) {
-            shared_ptr<Vector<Double>> x;
+        unsigned int n = _curConvolvedList.nelements();
+        for (unsigned int i=0; i<n; ++i) {
+            shared_ptr<Vector<double>> x;
 
             summary << "Fit on " << this->_getImage()->name(true) << " component " << i << endl;
             summary << _curConvolvedList.component(i).positionToString(
@@ -1050,7 +1050,7 @@ template <class T> String ImageFitter<T>::_statisticsToString() const {
     // it.
     // stats << "       --- Chi-squared of fit " << chiSquared << endl;
     stats << "Input and residual image statistics (to be used as a rough guide only as to goodness of fit)" << endl;
-    Double inputStdDev, residStdDev, inputRMS, residRMS;
+    double inputStdDev, residStdDev, inputRMS, residRMS;
     _getStandardDeviations(inputStdDev, residStdDev);
     _getRMSs(inputRMS, residRMS);
     String unit = _fluxDensities[0].getUnit();
@@ -1061,12 +1061,12 @@ template <class T> String ImageFitter<T>::_statisticsToString() const {
     return stats.str();
 }
 
-template <class T> Double ImageFitter<T>::_getRMS() const {
+template <class T> double ImageFitter<T>::_getRMS() const {
     if (_rms > 0) {
         return _rms;
     }
     else {
-        return Vector<Double>(_residStats.asArrayDouble("rms"))[0];
+        return Vector<double>(_residStats.asArrayDouble("rms"))[0];
     }
 }
 
@@ -1077,12 +1077,12 @@ template <class T> void ImageFitter<T>::_setDeconvolvedSizes() {
     GaussianBeam beam = this->_getImage()->imageInfo().restoringBeam(
         _chanPixNumber, _stokesPixNumber
     );
-    uInt n = _curConvolvedList.nelements();
+    unsigned int n = _curConvolvedList.nelements();
     static const Quantity tiny(1e-60, "arcsec");
     static const Quantity zero(0, "deg");
     _deconvolvedMessages.resize(n);
     _deconvolvedMessages.set("");
-    for (uInt i=0; i<n; i++) {
+    for (unsigned int i=0; i<n; i++) {
         Quantity maj = _majorAxes[i];
         Quantity minor = _minorAxes[i];
         Quantity pa = _positionAngles[i];
@@ -1095,10 +1095,10 @@ template <class T> void ImageFitter<T>::_setDeconvolvedSizes() {
         Quantity emaj = _majorAxisErrors[i];
         Quantity emin = _minorAxisErrors[i];
         Quantity epa  = _positionAngleErrors[i];
-        Bool fitSuccess = false;
+        bool fitSuccess = false;
         Angular2DGaussian bestSol(maj, minor, pa);
         Angular2DGaussian bestDecon;
-        Bool isPointSource = true;
+        bool isPointSource = true;
         try {
             isPointSource = GaussianDeconvolver::deconvolve(bestDecon, bestSol, beam);
             fitSuccess = true;
@@ -1119,7 +1119,7 @@ template <class T> void ImageFitter<T>::_setDeconvolvedSizes() {
                     minor + emin,
                     pa - epa
                 );
-                Bool isPointSource1 = true;
+                bool isPointSource1 = true;
                 //Bool fitSuccess1 = false;
                 try {
                     isPointSource1 = GaussianDeconvolver::deconvolve(decon, largest, beam);
@@ -1137,7 +1137,7 @@ template <class T> void ImageFitter<T>::_setDeconvolvedSizes() {
                     lsize = decon;
                 }
                 largest.setPA(pa + epa);
-                Bool isPointSource2 = true;
+                bool isPointSource2 = true;
                 //Bool fitSuccess2 = false;
                 try {
                     isPointSource2 = GaussianDeconvolver::deconvolve(decon, largest, beam);
@@ -1183,17 +1183,17 @@ template <class T> void ImageFitter<T>::_setDeconvolvedSizes() {
                 paRange[1] = pa + epa;
                 Angular2DGaussian sourceIn;
                 Quantity mymajor, myminor;
-                for (uInt i=0; i<2; i++) {
-                    for (uInt j=0; j<2; j++) {
+                for (unsigned int i=0; i<2; i++) {
+                    for (unsigned int j=0; j<2; j++) {
                         // have to check in case ranges overlap, CAS-5211
                         mymajor = max(majRange[i], minRange[j]);
                         myminor = min(majRange[i], minRange[j]);
                         if (mymajor.getValue() > 0 && myminor.getValue() > 0) {
                             sourceIn.setMajorMinor(mymajor, myminor);
-                            for (uInt k=0; k<2; k++) {
+                            for (unsigned int k=0; k<2; k++) {
                                 sourceIn.setPA(paRange[k]);
                                 decon = Angular2DGaussian();
-                                Bool isPoint;
+                                bool isPoint;
                                 try {
                                     isPoint = GaussianDeconvolver::deconvolve(decon, sourceIn, beam);
                                 }
@@ -1235,19 +1235,19 @@ template <class T> void ImageFitter<T>::_setDeconvolvedSizes() {
         }
         _deconvolvedMessages[i] = size.str();
         if (point) {
-            _curDeconvolvedList.setShape(Vector<Int>(1, i), *point);
+            _curDeconvolvedList.setShape(Vector<int>(1, i), *point);
         }
         else {
-            _curDeconvolvedList.setShape(Vector<Int>(1, i), *gaussShape);
+            _curDeconvolvedList.setShape(Vector<int>(1, i), *gaussShape);
         }
     }
 }
 
-template <class T> String ImageFitter<T>::_sizeToString(const uInt compNumber) const {
+template <class T> String ImageFitter<T>::_sizeToString(const unsigned int compNumber) const {
     std::ostringstream size;
     const ComponentShape* compShape = _curConvolvedList.getShape(compNumber);
     AlwaysAssert(compShape->type() == ComponentType::GAUSSIAN, AipsError);
-    Bool hasBeam = this->_getImage()->imageInfo().hasBeam();
+    bool hasBeam = this->_getImage()->imageInfo().hasBeam();
     size << "Image component size";
     if (hasBeam) {
         size << " (convolved with beam)";
@@ -1276,7 +1276,7 @@ template <class T> String ImageFitter<T>::_sizeToString(const uInt compNumber) c
     return size.str();
 }
 
-template <class T> String ImageFitter<T>::_spectrumToString(uInt compNumber) const {
+template <class T> String ImageFitter<T>::_spectrumToString(unsigned int compNumber) const {
     const auto unitPrefix = ImageFitterResults<T>::unitPrefixes(true);
     std::ostringstream spec;
     const SpectralModel& spectrum = _curConvolvedList.component(compNumber).spectrum();
@@ -1284,14 +1284,14 @@ template <class T> String ImageFitter<T>::_spectrumToString(uInt compNumber) con
     Quantity c(C::c, "m/s");
     auto wavelength = c/frequency;
     String prefUnit;
-    for (uInt i=0; i<unitPrefix.size(); i++) {
+    for (unsigned int i=0; i<unitPrefix.size(); i++) {
         prefUnit = unitPrefix[i] + "Hz";
         if (frequency.getValue(prefUnit) > 1) {
             frequency.convert(prefUnit);
             break;
         }
     }
-    for (uInt i=0; i<unitPrefix.size(); i++) {
+    for (unsigned int i=0; i<unitPrefix.size(); i++) {
         prefUnit = unitPrefix[i] + "m";
         if (wavelength.getValue(prefUnit) > 1) {
             wavelength.convert(prefUnit);
@@ -1313,26 +1313,26 @@ template <class T> SPIIT ImageFitter<T>::_createImageTemplate() const {
 }
 
 template <class T> void ImageFitter<T>::_fitsky(
-    Fit2D& fitter, Array<T>& pixels, Array<Bool>& pixelMask,
-    Bool& converged, Double& zeroLevelOffsetSolution,
-       Double& zeroLevelOffsetError, std::pair<Int, Int>& pixelOffsets,
-    const Vector<String>& models, const Bool fitIt,
-    const Bool deconvolveIt, const Double zeroLevelEstimate
+    Fit2D& fitter, Array<T>& pixels, Array<bool>& pixelMask,
+    bool& converged, double& zeroLevelOffsetSolution,
+       double& zeroLevelOffsetError, std::pair<int, int>& pixelOffsets,
+    const Vector<String>& models, const bool fitIt,
+    const bool deconvolveIt, const double zeroLevelEstimate
 ) {
     LogOrigin origin(_class, __func__);
     *this->_getLog() << origin;
     String error;
     Vector<SkyComponent> estimate;
-    uInt n = _estimates.nelements();
+    unsigned int n = _estimates.nelements();
     estimate.resize(n);
-    for (uInt i = 0; i < n; i++) {
+    for (unsigned int i = 0; i < n; i++) {
         estimate(i) = _estimates.component(i);
     }
     converged = false;
-    const uInt nModels = models.nelements();
-    const uInt nGauss = _doZeroLevel ? nModels - 1 : nModels;
-    const uInt nMasks = _fixed.nelements();
-    const uInt nEstimates = estimate.nelements();
+    const unsigned int nModels = models.nelements();
+    const unsigned int nGauss = _doZeroLevel ? nModels - 1 : nModels;
+    const unsigned int nMasks = _fixed.nelements();
+    const unsigned int nEstimates = estimate.nelements();
     ThrowIf(
         nModels == 0,
         "No models have been specified"
@@ -1355,8 +1355,8 @@ template <class T> void ImageFitter<T>::_fitsky(
         "Invalid region specification. The extent of the region in the direction plane must be "
         "at least two pixels in both dimensions"
     );
-    Vector<Double> imRefPix = this->_getImage()->coordinates().directionCoordinate().referencePixel();
-    Vector<Double> subRefPix = subImageTmp->coordinates().directionCoordinate().referencePixel();
+    Vector<double> imRefPix = this->_getImage()->coordinates().directionCoordinate().referencePixel();
+    Vector<double> subRefPix = subImageTmp->coordinates().directionCoordinate().referencePixel();
     pixelOffsets.first = (int)floor(subRefPix[0] - imRefPix[0] + 0.5);
     pixelOffsets.second = (int)floor(subRefPix[1] - imRefPix[1] + 0.5);
     SubImage<T> allAxesSubImage;
@@ -1369,12 +1369,12 @@ template <class T> void ImageFitter<T>::_fitsky(
         IPosition stride(imShape.nelements(), 1);
         const CoordinateSystem& imcsys = subImageTmp->coordinates();
         if (imcsys.hasSpectralAxis()) {
-            uInt spectralAxisNumber = imcsys.spectralAxisNumber();
+            unsigned int spectralAxisNumber = imcsys.spectralAxisNumber();
             startPos[spectralAxisNumber] = _curChan - _chanVec[0];
             endPos[spectralAxisNumber] = startPos[spectralAxisNumber];
         }
         if (imcsys.hasPolarizationCoordinate()) {
-            uInt stokesAxisNumber = imcsys.polarizationAxisNumber();
+            unsigned int stokesAxisNumber = imcsys.polarizationAxisNumber();
             startPos[stokesAxisNumber] = imcsys.stokesPixelNumber(this->_getStokes());
             endPos[stokesAxisNumber] = startPos[stokesAxisNumber];
         }
@@ -1391,7 +1391,7 @@ template <class T> void ImageFitter<T>::_fitsky(
     );
     // Make sure the region is 2D and that it holds the sky.  Exception if not.
     const CoordinateSystem& cSys = subImage.coordinates();
-    Bool xIsLong = cSys.isDirectionAbscissaLongitude();
+    bool xIsLong = cSys.isDirectionAbscissaLongitude();
     pixels = subImage.get(true);
     pixelMask = subImage.getMask(true).copy();
     // What Stokes type does this plane hold ?
@@ -1405,7 +1405,7 @@ template <class T> void ImageFitter<T>::_fitsky(
     // Must use subImage in calls as converting positions to absolute
     // pixel and vice versa
     if (! fitIt) {
-        Vector<Double> parameters;
+        Vector<double> parameters;
         parameters = _singleParameterEstimate(
             fitter, Fit2D::GAUSSIAN, maskedPixels,
             minVal, maxVal, minPos, maxPos
@@ -1413,7 +1413,7 @@ template <class T> void ImageFitter<T>::_fitsky(
 
         // Encode as SkyComponent and return
         Vector<SkyComponent> result(1);
-        Double facToJy;
+        double facToJy;
         result(0) = SkyComponentFactory::encodeSkyComponent(
             *this->_getLog(), facToJy, allAxesSubImage,
             _convertModelType(Fit2D::GAUSSIAN), parameters, stokes, xIsLong,
@@ -1425,7 +1425,7 @@ template <class T> void ImageFitter<T>::_fitsky(
     // For ease of use, make each model have a mask string
     Vector<String> fixedParameters = _fixed.copy();
     fixedParameters.resize(nModels, true);
-    for (uInt j=0; j<nModels; ++j) {
+    for (unsigned int j=0; j<nModels; ++j) {
         if (j >= nMasks) {
             fixedParameters(j) = String("");
         }
@@ -1436,7 +1436,7 @@ template <class T> void ImageFitter<T>::_fitsky(
         nEstimates == 0 && nGauss > 1,
         "Can only auto estimate for a gaussian model"
     );
-    for (uInt i = 0; i < nModels; ++i) {
+    for (unsigned int i = 0; i < nModels; ++i) {
         // If we ask to fit a POINT component, that really means a
         // Gaussian of shape the restoring beam.  So fix the shape
         // parameters and make it Gaussian
@@ -1450,7 +1450,7 @@ template <class T> void ImageFitter<T>::_fitsky(
             fixedParameters[i],
             modelType
         );
-        Vector<Double> parameters;
+        Vector<double> parameters;
         if (nEstimates == 0 && modelType == Fit2D::GAUSSIAN) {
             // Auto estimate
             parameters = _singleParameterEstimate(
@@ -1502,13 +1502,13 @@ template <class T> void ImageFitter<T>::_fitsky(
         return;
     }
     Vector<SkyComponent> result(_doZeroLevel ? nModels - 1 : nModels);
-    Double facToJy;
-    uInt j = 0;
-    Bool doDeconvolved = this->_getImage()->imageInfo().hasBeam();
+    double facToJy;
+    unsigned int j = 0;
+    bool doDeconvolved = this->_getImage()->imageInfo().hasBeam();
     GaussianBeam beam = this->_getImage()->imageInfo().restoringBeam(
         _chanPixNumber, _stokesPixNumber
     );
-    for (uInt i = 0; i < nModels; ++i) {
+    for (unsigned int i = 0; i < nModels; ++i) {
         if (fitter.type(i) == Fit2D::LEVEL) {
             zeroLevelOffsetSolution = fitter.availableSolution(i)[0];
             zeroLevelOffsetError = fitter.availableErrors(i)[0];
@@ -1517,8 +1517,8 @@ template <class T> void ImageFitter<T>::_fitsky(
             ComponentType::Shape modelType = _convertModelType(
                 Fit2D::type(modelTypes(i))
             );
-            Vector<Double> solution = fitter.availableSolution(i);
-            Vector<Double> errors = fitter.availableErrors(i);
+            Vector<double> solution = fitter.availableSolution(i);
+            Vector<double> errors = fitter.availableErrors(i);
             ThrowIf(
                 anyLT(errors, 0.0),
                 "At least one calculated error is less than zero"
@@ -1553,16 +1553,16 @@ template <class T> void ImageFitter<T>::_fitsky(
     _setBeam(beam, j);
 }
 
-template <class T> void ImageFitter<T>::_setBeam(GaussianBeam& beam, uInt ngauss) {
+template <class T> void ImageFitter<T>::_setBeam(GaussianBeam& beam, unsigned int ngauss) {
     if (beam.isNull()) {
         return;
     }
     beam.convert("arcsec", "arcsec", "deg");
-    Double ster = beam.getArea("sr");
-    Double _pWidth = _pixelWidth().getValue("rad");
-    Double pixelArea = _pWidth*_pWidth;
-    Double pixels = ster/pixelArea;
-    for (uInt i=0; i<ngauss; i++) {
+    double ster = beam.getArea("sr");
+    double _pWidth = _pixelWidth().getValue("rad");
+    double pixelArea = _pWidth*_pWidth;
+    double pixels = ster/pixelArea;
+    for (unsigned int i=0; i<ngauss; i++) {
         _allBeams.push_back(beam);
         _allBeamsPix.push_back(pixels);
         _allBeamsSter.push_back(ster);
@@ -1570,10 +1570,10 @@ template <class T> void ImageFitter<T>::_setBeam(GaussianBeam& beam, uInt ngauss
 }
 
 template <class T> void ImageFitter<T>::_setSum(
-    const SkyComponent& comp, const SubImage<T>& im, uInt compNum
+    const SkyComponent& comp, const SubImage<T>& im, unsigned int compNum
 ) {
     const GaussianShape& g = static_cast<const GaussianShape&>(comp.shape());
-    Quantum<Vector<Double> > dir = g.refDirection().getAngle();
+    Quantum<Vector<double> > dir = g.refDirection().getAngle();
     Quantity xcen(dir.getValue()[0], dir.getUnit());
     Quantity ycen(dir.getValue()[1], dir.getUnit());
     Quantity sMajor = g.majorAxis()/2;
@@ -1591,8 +1591,8 @@ template <class T> void ImageFitter<T>::_setSum(
     ImageStatsCalculator<T> statsCalc(tmp, 0,    String(""), false);
     statsCalc.setList(false);
     statsCalc.setVerbose(false);
-    Array<Double> mySums = statsCalc.statistics().asArrayDouble("sum");
-    Double mysum = 0;
+    Array<double> mySums = statsCalc.statistics().asArrayDouble("sum");
+    double mysum = 0;
     if (mySums.empty()) {
         *this->_getLog() << LogIO::WARN << "Found no pixels over which to "
             << "sum for component " << compNum << ". This may indicate a "
@@ -1606,7 +1606,7 @@ template <class T> void ImageFitter<T>::_setSum(
 }
 
 
-template <class T> Vector<Double> ImageFitter<T>::_singleParameterEstimate(
+template <class T> Vector<double> ImageFitter<T>::_singleParameterEstimate(
     Fit2D& fitter, Fit2D::Types model, const MaskedArray<T>& pixels,
     T minVal, T maxVal, const IPosition& minPos,
     const IPosition& maxPos
@@ -1616,7 +1616,7 @@ template <class T> Vector<Double> ImageFitter<T>::_singleParameterEstimate(
     // Return the initial fit guess as either the model, an auto guess,
     // or some combination.
     *this->_getLog() << LogOrigin(_class, __func__);
-    Vector<Double> parameters;
+    Vector<double> parameters;
     if (model == Fit2D::GAUSSIAN || model == Fit2D::DISK) {
         // Auto determine estimate
         parameters = fitter.estimate(
@@ -1631,14 +1631,14 @@ template <class T> Vector<Double> ImageFitter<T>::_singleParameterEstimate(
             IPosition shape = pixels.shape();
             if (abs(minVal) > abs(maxVal)) {
                 parameters(0) = minVal; // height
-                parameters(1) = Double(minPos(0)); // x cen
-                parameters(2) = Double(minPos(1)); // y cen
+                parameters(1) = double(minPos(0)); // x cen
+                parameters(2) = double(minPos(1)); // y cen
             } else {
                 parameters(0) = maxVal; // height
-                parameters(1) = Double(maxPos(0)); // x cen
-                parameters(2) = Double(maxPos(1)); // y cen
+                parameters(1) = double(maxPos(0)); // x cen
+                parameters(2) = double(maxPos(1)); // y cen
             }
-            parameters(3) = Double(std::max(shape(0), shape(1)) / 2); // major axis
+            parameters(3) = double(std::max(shape(0), shape(1)) / 2); // major axis
             parameters(4) = 0.9 * parameters(3); // minor axis
             parameters(5) = 0.0; // position angle
         }
@@ -1668,8 +1668,8 @@ template <class T> ComponentType::Shape ImageFitter<T>::_convertModelType(Fit2D:
 }
 
 template <class T> void ImageFitter<T>::_fitskyExtractBeam(
-    Vector<Double>& parameters, const ImageInfo& imageInfo,
-    const Bool xIsLong, const CoordinateSystem& cSys
+    Vector<double>& parameters, const ImageInfo& imageInfo,
+    const bool xIsLong, const CoordinateSystem& cSys
 ) const {
     // We need the restoring beam shape as well.
     GaussianBeam beam = imageInfo.restoringBeam(_chanPixNumber, _stokesPixNumber);
@@ -1693,8 +1693,8 @@ template <class T> void ImageFitter<T>::_fitskyExtractBeam(
         pixelAxes(1) = 0;
         pixelAxes(0) = 1;
     }
-    Bool doRef = true;
-    Vector<Double> dParameters;
+    bool doRef = true;
+    Vector<double> dParameters;
     SkyComponentFactory::worldWidthsToPixel(
         dParameters, wParameters, cSys, pixelAxes, doRef
     );

@@ -64,9 +64,9 @@ String show_version_info()
 
 // Convert fits date string of form dd/mm/yy to mjd seconds
 
-Double date2mjd(const String& date)
+double date2mjd(const String& date)
 {
-  Int day,month,year;
+  int day,month,year;
   
   if (date[2] == '/') {     // old FITS style (dd/mm/yy)
     sscanf(date.c_str(),"%2d/%2d/%2d",&day,&month,&year);
@@ -77,7 +77,7 @@ Double date2mjd(const String& date)
     sscanf(date.c_str(),"%4d-%2d-%2d",&year,&month,&day);
     //sscanf(date,"%4d-%2d-%2dT%2d:%2d:%f",&year,&month,&day,&hour,&min,&sec);
   }
-  MVTime mjd_date(year,month,(Double)day);
+  MVTime mjd_date(year,month,(double)day);
   return mjd_date.second();
 }
 
@@ -101,8 +101,8 @@ void linecal(int ndata, float *data, float phi1, float phi2)
 }
 
 // ==============================================================================================
-Importmiriad::Importmiriad(String& infile, Int debug, 
-                         Bool Qtsys, Bool Qarrays, Bool Qlinecal)
+Importmiriad::Importmiriad(String& infile, int debug, 
+                         bool Qtsys, bool Qarrays, bool Qlinecal)
 {
   infile_p = infile;
   debug_p = debug;
@@ -125,9 +125,9 @@ Importmiriad::Importmiriad(String& infile, Int debug,
   if (Debug(1)) os_p << LogIO::DEBUG1 << (Qarrays_p ? "split arrays" : "single array forced") << LogIO::POST;
   if (Debug(1)) os_p << LogIO::DEBUG1 << (Qlinecal_p ? "linecal applied" : "linecal not applied") << LogIO::POST;
 
-  if (sizeof(double) != sizeof(Double))
+  if (sizeof(double) != sizeof(double))
     os_p<< LogIO::SEVERE<<"Double != double; importmiriad will probably fail" << LogIO::POST;
-  if (sizeof(int) != sizeof(Int))
+  if (sizeof(int) != sizeof(int))
     os_p << LogIO::SEVERE<<"int != Int; importmiriad will probably fail" << LogIO::POST;
 
   // open miriad dataset
@@ -173,19 +173,19 @@ void Importmiriad::Warning(char *msg)
 }
 
 // ==============================================================================================
-Bool Importmiriad::Debug(int level)
+bool Importmiriad::Debug(int level)
 {
-  Bool ok=false;
+  bool ok=false;
   if (level <= debug_p) ok=true;
   return ok;
 }
 
 // ==============================================================================================
-void Importmiriad::checkInput(Block<Int>& spw, Block<Int>& wide)
+void Importmiriad::checkInput(Block<int>& spw, Block<int>& wide)
 {
-  Int i, nread, nwread, vlen, vupd;
+  int i, nread, nwread, vlen, vupd;
   char vtype[10], vdata[256];
-  Float epoch;
+  float epoch;
 
   if (Debug(1)) os_p << LogIO::DEBUG1 << "Importmiriad::checkInput" << LogIO::POST;
 
@@ -205,17 +205,17 @@ void Importmiriad::checkInput(Block<Int>& spw, Block<Int>& wide)
       // get the initial correllator setup
       check_window();
       // setup the 'keep' array to specify which data we want to keep
-      keep_p.resize(MAXWIN+MAXWIDE); keep_p.set(False);
+      keep_p.resize(MAXWIN+MAXWIDE); keep_p.set(false);
       if (spw.nelements()>0) {
-        for (Int i=0; i<MAXWIN+MAXWIDE; i++) keep_p[i]=(spw[0]==-1);
-        for (uInt i=0; i<spw.nelements(); i++) {
+        for (int i=0; i<MAXWIN+MAXWIDE; i++) keep_p[i]=(spw[0]==-1);
+        for (unsigned int i=0; i<spw.nelements(); i++) {
           if (spw[i]>=0 && spw[i]<win[0].nspect) keep_p[spw[i]]=true;
         }
       }
-      Int n=win[0].nspect;
+      int n=win[0].nspect;
       if (wide.nelements()>0) {
-        for (Int i=0; i<win[0].nwide; i++) keep_p[n+i]=(wide[0]==-1);
-        for (uInt i=0; i<wide.nelements(); i++) {
+        for (int i=0; i<win[0].nwide; i++) keep_p[n+i]=(wide[0]==-1);
+        for (unsigned int i=0; i<wide.nelements(); i++) {
           if (wide[i]>0 && wide[i]<win[0].nwide) keep_p[n+wide[i]]=true;
         }
       }
@@ -254,14 +254,14 @@ void Importmiriad::checkInput(Block<Int>& spw, Block<Int>& wide)
         uvgetvr_c(uv_handle_p,H_REAL,"systemp",(char *)systemp,nants_p*win[freqSet_p].nspect);
         if (Debug(1)) {
           os_p << LogIO::DEBUG1 << "Found systemps (first scan)" ;
-          for (Int i=0; i<nants_p; i++)  os_p << systemp[i] << " ";
+          for (int i=0; i<nants_p; i++)  os_p << systemp[i] << " ";
           os_p << LogIO::POST;
         }
       } else {
         uvgetvr_c(uv_handle_p,H_REAL,"wsystemp",(char *)systemp,nants_p);
         if (Debug(1)) {
           os_p << LogIO::DEBUG1 << "Found wsystemps (first scan)" ;
-          for (Int i=0; i<nants_p; i++)  os_p << systemp[i] << " ";
+          for (int i=0; i<nants_p; i++)  os_p << systemp[i] << " ";
           os_p << LogIO::POST;
         }
       }
@@ -270,7 +270,7 @@ void Importmiriad::checkInput(Block<Int>& spw, Block<Int>& wide)
         uvgetvr_c(uv_handle_p,H_DBLE,"restfreq",(char *)win[freqSet_p].restfreq,win[freqSet_p].nspect);
         if (Debug(1)) {
           os_p << LogIO::DEBUG1 << "Found restfreq (first scan)" ;
-          for (Int i=0; i<win[freqSet_p].nspect; i++)  os_p << win[freqSet_p].restfreq[i] << " ";
+          for (int i=0; i<win[freqSet_p].nspect; i++)  os_p << win[freqSet_p].restfreq[i] << " ";
           os_p << LogIO::POST;
         }
       }
@@ -382,7 +382,7 @@ void Importmiriad::checkInput(Block<Int>& spw, Block<Int>& wide)
   //os_p << "Found " << nvis << " records" << LogIO::POST;
   uvrewind_c(uv_handle_p);
 
-  Int numCorr = npol_p;
+  int numCorr = npol_p;
   corrType_p.resize(numCorr); 
   for (i=0; i < numCorr; i++) {
     // note: 1-based ref pix
@@ -401,13 +401,13 @@ void Importmiriad::checkInput(Block<Int>& spw, Block<Int>& wide)
     }
   }
 
-  Vector<Int> tmp(numCorr); tmp=corrType_p;
+  Vector<int> tmp(numCorr); tmp=corrType_p;
   // Sort the polarizations to standard order
-  GenSort<Int>::sort(corrType_p);
+  GenSort<int>::sort(corrType_p);
   corrIndex_p.resize(numCorr);
   // Get the sort indices to rearrange the data to standard order
   for (i=0;i<numCorr;i++) {
-    for (Int j=0;j<numCorr;j++) {
+    for (int j=0;j<numCorr;j++) {
       if (corrType_p(j)==tmp(i)) corrIndex_p(i)=j;
     }
   }
@@ -423,12 +423,12 @@ void Importmiriad::checkInput(Block<Int>& spw, Block<Int>& wide)
 }
 
 // ==============================================================================================
-void Importmiriad::setupMeasurementSet(const String& MSFileName, Bool useTSM)
+void Importmiriad::setupMeasurementSet(const String& MSFileName, bool useTSM)
 {
   if (Debug(1)) os_p << LogIO::DEBUG1 << "Importmiriad::setupMeasurementSet" << LogIO::POST;
 
-  Int nCorr =  (array_p=="CARMA" ? 1 : npol_p); // # stokes (1 for CARMA for now)
-  Int nChan = nchan_p;  // we are only exporting the narrow channels to the MS
+  int nCorr =  (array_p=="CARMA" ? 1 : npol_p); // # stokes (1 for CARMA for now)
+  int nChan = nchan_p;  // we are only exporting the narrow channels to the MS
 
   // Make the MS table
   TableDesc td = MS::requiredTableDesc();
@@ -480,7 +480,7 @@ void Importmiriad::setupMeasurementSet(const String& MSFileName, Bool useTSM)
   newtab.bindColumn(MS::columnName(MS::ANTENNA2), aipsStMan);
   if (useTSM) {
     // choose a tile size in the channel direction that is <=10
-    Int tileSize=(nChan+nChan/10)/(nChan/10+1);
+    int tileSize=(nChan+nChan/10)/(nChan/10+1);
     // make the tile about 32k big
     TiledColumnStMan tiledStMan1("TiledData",
                                  IPosition(3,nCorr,tileSize,
@@ -503,7 +503,7 @@ void Importmiriad::setupMeasurementSet(const String& MSFileName, Bool useTSM)
 #else
   //  NEW CODE TO ACCOMODATE VARYING SHAPED COLUMNS 
   if (useTSM) {
-    Int tileSize=nChan/10+1;
+    int tileSize=nChan/10+1;
 
     TiledShapeStMan tiledStMan1("TiledData",
                                  IPosition(3,nCorr,tileSize,
@@ -546,7 +546,7 @@ void Importmiriad::setupMeasurementSet(const String& MSFileName, Bool useTSM)
   //  MSSpectralWindow::columnName(MSSpectralWindow::ASSOC_NATURE),
   //  MSSpectralWindow::columnStandardComment(MSSpectralWindow::ASSOC_NATURE)));
 
-  ms.spectralWindow().addColumn(ScalarColumnDesc<Int>(
+  ms.spectralWindow().addColumn(ScalarColumnDesc<int>(
     MSSpectralWindow::columnName(MSSpectralWindow::DOPPLER_ID),
     MSSpectralWindow::columnStandardComment(MSSpectralWindow::DOPPLER_ID)));
 
@@ -594,7 +594,7 @@ void Importmiriad::fillObsTables()
   if (Debug(1)) os_p << LogIO::DEBUG1 << "Importmiriad::fillObsTables" << LogIO::POST;
 
   char hline[256];
-  Int heof;
+  int heof;
 
   ms_p.observation().addRow();
   MSObservationColumns msObsCol(ms_p.observation());
@@ -607,7 +607,7 @@ void Importmiriad::fillObsTables()
     blog(0) = "See HISTORY for CARMA observing log";
     msObsCol.log().put(0,blog);
   }
-  Vector<Double> range(2);
+  Vector<double> range(2);
   MSColumns msCol(ms_p);
   range(0) = msCol.time()(0)-1;
   range(1) = msCol.time()(ms_p.nrow()-1)+1;
@@ -623,7 +623,7 @@ void Importmiriad::fillObsTables()
   MSHistoryColumns msHisCol(ms_p.history());
 
   String history;
-  Int row=-1;
+  int row=-1;
   hisopen_c(uv_handle_p,"read");
   for (;;) {
     hisread_c(uv_handle_p,hline,256,&heof);
@@ -651,23 +651,23 @@ void Importmiriad::fillMSMainTable()
   if (Debug(1)) os_p << LogIO::DEBUG1 << "Importmiriad::fillMSMainTable" << LogIO::POST;
 
   MSColumns& msc(*msc_p);           // Get access to the MS columns, new way
-  Int nCorr = (array_p=="CARMA" ? 1 : npol_p); // # stokes (1 for CARMA for now)
-  Int nChan = MAXCHAN;              // max # channels to be written
+  int nCorr = (array_p=="CARMA" ? 1 : npol_p); // # stokes (1 for CARMA for now)
+  int nChan = MAXCHAN;              // max # channels to be written
   if (Debug(1)) os_p << LogIO::DEBUG1 << "nCorr = "<<nCorr<<", nChan = "<< nChan <<LogIO::POST;
-  Int nCat  = 3;                    // # initial flagging categories (fixed at 3)
-  Int iscan = 0;
-  Int ifield_old = 0;
+  int nCat  = 3;                    // # initial flagging categories (fixed at 3)
+  int iscan = 0;
+  int ifield_old = 0;
 
   Matrix<Complex> vis(nCorr,nChan);
-  Vector<Float>   sigma(nCorr);
+  Vector<float>   sigma(nCorr);
   Vector<String>  cat(nCat);
   cat(0)="FLAG_CMD";
   cat(1)="ORIGINAL";
   cat(2)="USER";
   msc.flagCategory().rwKeywordSet().define("CATEGORY",cat);
-  Cube<Bool> flagCat(nCorr,nChan,nCat,false);  
-  Matrix<Bool> flag = flagCat.xyPlane(0); // references flagCat's storage
-  Vector<Float> w1(nCorr), w2(nCorr);
+  Cube<bool> flagCat(nCorr,nChan,nCat,false);  
+  Matrix<bool> flag = flagCat.xyPlane(0); // references flagCat's storage
+  Vector<float> w1(nCorr), w2(nCorr);
 
   uvrewind_c(uv_handle_p);
   
@@ -675,9 +675,9 @@ void Importmiriad::fillMSMainTable()
   nAnt_p[0]=0;
 
   receptorAngle_p.resize(1);
-  Int group, row=-1;
-  Double interval;
-  Bool lastRowFlag = false;
+  int group, row=-1;
+  double interval;
+  bool lastRowFlag = false;
 
   //os_p << "Found  " << win[0].nspect << " spectral window" << (win[0].nspect>1 ? "s":"") << LogIO::POST;
 
@@ -687,9 +687,9 @@ void Importmiriad::fillMSMainTable()
     uvread_c(uv_handle_p, preamble, data, flags, MAXCHAN, &nread);
     // os_p << "UVREAD: " << data[0] << " " << data[1] << LogIO::POST;
 
-    Float baseline = preamble[4];
-    Int ant1 = Int(baseline)/256;              // baseline = 256*A1 + A2
-    Int ant2 = Int(baseline) - ant1*256;       // mostly A1 <= A2
+    float baseline = preamble[4];
+    int ant1 = int(baseline)/256;              // baseline = 256*A1 + A2
+    int ant2 = int(baseline) - ant1*256;       // mostly A1 <= A2
 
 
     if (Debug(9)) os_p << LogIO::DEBUG2 << "UVREAD: " << nread << LogIO::POST;
@@ -700,7 +700,7 @@ void Importmiriad::fillMSMainTable()
         nwread=0;
 
     // get time in MJD seconds ; input was in JD
-    Double time = (preamble[3] - 2400000.5) * C::day;
+    double time = (preamble[3] - 2400000.5) * C::day;
     if (time>time_p) {
       if (time_p==0) timeFirst_p=time;
       // new time slot (assuming time sorted data)
@@ -739,7 +739,7 @@ void Importmiriad::fillMSMainTable()
     // in case there are multiple arrays???
     // TODO: code should just assuming single array
     
-    Vector<Double> uvw(3);
+    Vector<double> uvw(3);
     uvw(0) = -preamble[0] * 1e-9; // convert to seconds
     uvw(1) = -preamble[1] * 1e-9; // MIRIAD uses nanosec
     uvw(2) = -preamble[2] * 1e-9; // note - sign (CASA vs. MIRIAD convention)
@@ -761,33 +761,33 @@ void Importmiriad::fillMSMainTable()
     // In the (optional) loop over all spectral windows, subsets of
     // these arrays will be written out
 
-    for (Int i=0; i<nCorr; i++) {
-      Int count = 0;                // index into data[] array
+    for (int i=0; i<nCorr; i++) {
+      int count = 0;                // index into data[] array
       if (i>0) uvread_c(uv_handle_p, preamble, data, flags, MAXCHAN, &nread);
       //if (group==0) {
       //        os_p << "pol="<< pol<<", nread="<<nread<<LogIO::POST;
       //  os_p << "data(500)="<< data[1000] <<", "<< data[1001] <<LogIO::POST;
       //}
-      for (Int chan=0; chan<nChan; chan++) {
+      for (int chan=0; chan<nChan; chan++) {
 
         // miriad uses bl=ant1-ant2, FITS/AIPS/CASA use bl=ant2-ant1
         // apart from using -(UVW)'s, the visib need to be conjugated as well
-        Bool  visFlag =  (flags[count/2] == 0) ? false : true;
-        Float visReal = +data[count]; count++; 
-        Float visImag = -data[count]; count++;
-        Float wt = 1.0;
+        bool  visFlag =  (flags[count/2] == 0) ? false : true;
+        float visReal = +data[count]; count++; 
+        float visImag = -data[count]; count++;
+        float wt = 1.0;
         if (!visFlag) wt = -wt;
         
         // check flags array !! need separate counter (count/2)
-        Int pol = corrIndex_p(i);
+        int pol = corrIndex_p(i);
         flag(pol,chan) = (wt<=0); 
         vis(pol,chan) = Complex(visReal,visImag);
       } // chan
       //if (group==0) os_p << "vis = "<<vis(pol,500)<<LogIO::POST;
     } // pol
 
-    Int ispw=-1;
-    for (Int sno=0; sno < win[freqSet_p].nspect; sno++) {
+    int ispw=-1;
+    for (int sno=0; sno < win[freqSet_p].nspect; sno++) {
       if (not keep_p(sno)) continue;    
       // IFs go to separate rows in the MS, pol's do not!
       ms_p.addRow(); 
@@ -807,13 +807,13 @@ void Importmiriad::fillMSMainTable()
       }
       
       Matrix<Complex> tvis(nCorr,win[freqSet_p].nschan[sno]);
-      Cube<Bool> tflagCat(nCorr,win[freqSet_p].nschan[sno],nCat,false);  
-      Matrix<Bool> tflag = tflagCat.xyPlane(0); // references flagCat's storage
+      Cube<bool> tflagCat(nCorr,win[freqSet_p].nschan[sno],nCat,false);  
+      Matrix<bool> tflag = tflagCat.xyPlane(0); // references flagCat's storage
       
-      Int woffset = win[freqSet_p].ischan[sno]-1;
-      Int wsize   = win[freqSet_p].nschan[sno];
-      for (Int j=0; j<nCorr; j++) {
-        for (Int i=0; i< wsize; i++) {
+      int woffset = win[freqSet_p].ischan[sno]-1;
+      int wsize   = win[freqSet_p].nschan[sno];
+      for (int j=0; j<nCorr; j++) {
+        for (int i=0; i< wsize; i++) {
           tvis(j,i) = vis(j,i+woffset);
           tflag(j,i) = flag(j,i+woffset);
         }
@@ -824,7 +824,7 @@ void Importmiriad::fillMSMainTable()
       msc.flag().put(row,tflag);
       msc.flagCategory().put(row,tflagCat);
 
-      Bool rowFlag = allEQ(flag,true);
+      bool rowFlag = allEQ(flag,true);
       if (rowFlag != lastRowFlag) {
         msc.flagRow().put(row,rowFlag);
         lastRowFlag = rowFlag;
@@ -838,8 +838,8 @@ void Importmiriad::fillMSMainTable()
       interval = inttime_p;
       msc.exposure().put(row,interval);
       msc.interval().put(row,interval);
-      Float chnbw = win[freqSet_p].sdf[sno]*1e9;
-      Float factor = interval * abs(chnbw)/jyperk_p/jyperk_p;
+      float chnbw = win[freqSet_p].sdf[sno]*1e9;
+      float factor = interval * abs(chnbw)/jyperk_p/jyperk_p;
       // sigma=sqrt(Tx1*Tx2)/sqrt(chnbw*intTime)*JyPerK;
       if (Qtsys_p) {    
         w2 = 1.0; 
@@ -897,10 +897,10 @@ void Importmiriad::fillMSMainTable()
 void Importmiriad::fillAntennaTable()
 {
   if (Debug(1)) os_p << LogIO::DEBUG1 << "Importmiriad::fillAntennaTable" << LogIO::POST;
-  Int nAnt=nants_p;
+  int nAnt=nants_p;
 
 #if 0
-  Int array = nArray_p;
+  int array = nArray_p;
   // we don't have 'array' yet, and nAnt_p isnt' big enough....
   if (nAnt_p[array]>MAXANT)
     throw(AipsError("Too many antennas -- should never occur"));
@@ -957,7 +957,7 @@ void Importmiriad::fillAntennaTable()
   // Should check the 'antdiam' UV variable, but it doesn't appear to 
   // exist in our CARMA datasets.
   // So, fill in some likely values
-  Float diameter=25;                        //# most common size (:-)
+  float diameter=25;                        //# most common size (:-)
   if (array_p=="ATCA")     diameter=22;     //# only at 'low' freq !!
   if (array_p=="HATCREEK") diameter=6;
   if (array_p=="BIMA")     diameter=6;
@@ -979,19 +979,19 @@ void Importmiriad::fillAntennaTable()
     os_p << "Ant configuration not supported yet" << LogIO::POST;
 
   MSAntennaColumns& ant(msc_p->antenna());
-  Vector<Double> antXYZ(3);
+  Vector<double> antXYZ(3);
 
   // add antenna info to table
   if (nArray_p == 0) {                   // check if needed
     ant.setPositionRef(MPosition::ITRF);
     //ant.setPositionRef(MPosition::WGS84);
   }
-  Int row=ms_p.antenna().nrow()-1;
+  int row=ms_p.antenna().nrow()-1;
 
   if (Debug(2)) os_p << LogIO::DEBUG2 << "Importmiriad::fillAntennaTable row=" << row+1 
        << " array " << nArray_p+1 << LogIO::POST;
 
-  for (Int i=0; i<nAnt; i++) {
+  for (int i=0; i<nAnt; i++) {
 
     ms_p.antenna().addRow(); 
     row++;
@@ -1030,15 +1030,15 @@ void Importmiriad::fillAntennaTable()
     ant.station().put(row,"ANT" + casacore::ValueToString(i+1));  // unknown PADs, so for now ANT#
     ant.type().put(row,"GROUND-BASED");
 
-    Vector<Double> offsets(3);
+    Vector<double> offsets(3);
     offsets=0.0;
     // store absolute positions, with all offsets 0
 
 #if 1
     // from MirFiller; but why we're rotating this? To reverse miriad's rotation
     // of y-axis to local East
-    Double arrayLong = atan2(arrayXYZ_p(1),arrayXYZ_p(0));
-    Matrix<Double> posRot = Rot3D(2,arrayLong);
+    double arrayLong = atan2(arrayXYZ_p(1),arrayXYZ_p(0));
+    Matrix<double> posRot = Rot3D(2,arrayLong);
     antXYZ = product(posRot,antXYZ);
 #endif
 
@@ -1097,15 +1097,15 @@ void Importmiriad::fillSyscalTable()
   //if (Debug(1)) os_p << "Importmiriad::fillSyscalTable" << LogIO::POST;
 
   MSSysCalColumns&     msSys(msc_p->sysCal());
-  Vector<Float> Systemp(1);    // should we set both receptors same?
-  Int row = ms_p.sysCal().nrow();
+  Vector<float> Systemp(1);    // should we set both receptors same?
+  int row = ms_p.sysCal().nrow();
 
   //  if (Debug(1)) 
   //   for (Int i=0; i<nants_p; i++)
   //     os_p  << "SYSTEMP: " << i << ": " << systemp[i] << LogIO::POST;
 
-  for (Int j=0; j<win[freqSet_p].nspect; j++) {
-    for (Int i=0; i<nants_p; i++) {
+  for (int j=0; j<win[freqSet_p].nspect; j++) {
+    for (int i=0; i<nants_p; i++) {
       ms_p.sysCal().addRow(); 
       msSys.antennaId().put(row,i);   //  i, or i+nants_offset_p ????
       msSys.feedId().put(row,0);
@@ -1136,9 +1136,9 @@ void Importmiriad::fillSpectralWindowTable(String vel)
   MSPolarizationColumns&  msPol(msc_p->polarization());
   MSDopplerColumns&       msDop(msc_p->doppler());
 
-  Int nCorr = ( array_p=="CARMA" ? 1 : npol_p);            // CARMA wants 1 polarization 
-  Int i, side;
-  Double BW = 0.0;
+  int nCorr = ( array_p=="CARMA" ? 1 : npol_p);            // CARMA wants 1 polarization 
+  int i, side;
+  double BW = 0.0;
 
   MDirection::Types dirtype = epochRef_p;    // MDirection::B1950 or MDirection::J2000;
   MEpoch ep(Quantity(time_p, "s"), MEpoch::UTC);
@@ -1152,7 +1152,7 @@ void Importmiriad::fillSpectralWindowTable(String vel)
   // Keep previous default, for ATCA leave at TOPO (multi-source data)
   if (array_p!="ATCA" && velsys=="") velsys="LSRK";
   
-  Bool convert=true;
+  bool convert=true;
   MFrequency::Types freqsys_p;
   if (velsys=="LSRK") {
     freqsys_p = MFrequency::LSRK;        // LSRD vs. LSRK
@@ -1185,13 +1185,13 @@ void Importmiriad::fillSpectralWindowTable(String vel)
       msDop.velDefMeas().put(i,MDoppler(Quantity(0),MDoppler::RADIO));
     }
   }
-  Int ddid=-1;
-  for (Int k=0; k < nFreqSet_p; k++) {
-    for (Int i=0; i < win[k].nspect; i++) {
+  int ddid=-1;
+  for (int k=0; k < nFreqSet_p; k++) {
+    for (int i=0; i < win[k].nspect; i++) {
       if(not keep_p(i)) continue;
       ddid++;
-      Int n = win[k].nschan[i];
-      Vector<Double> f(n), w(n),cs(n);
+      int n = win[k].nschan[i];
+      Vector<double> f(n), w(n),cs(n);
       
       ms_p.spectralWindow().addRow();
       ms_p.dataDescription().addRow();
@@ -1202,13 +1202,13 @@ void Importmiriad::fillSpectralWindowTable(String vel)
 
       msSpW.numChan().put(ddid,win[k].nschan[i]);
       BW = 0.0;
-      Double fwin = win[k].sfreq[i]*1e9;
+      double fwin = win[k].sfreq[i]*1e9;
       if (convert) {
         if (Debug(1)) os_p << LogIO::DEBUG1 << "Fwin: OBS=" << fwin/1e9;
         fwin = tolsr(fwin).getValue().getValue();
         if (Debug(1)) os_p << LogIO::DEBUG1 << " LSR=" << fwin/1e9 << LogIO::POST;
       }
-      for (Int j=0; j < win[k].nschan[i]; j++) {
+      for (int j=0; j < win[k].nschan[i]; j++) {
         f(j) = fwin + j * win[k].sdf[i] * 1e9;
         w(j) = abs(win[k].sdf[i]*1e9);
         cs(j) = win[k].sdf[i]*1e9;
@@ -1231,7 +1231,7 @@ void Importmiriad::fillSpectralWindowTable(String vel)
       msSpW.chanWidth().put(ddid,cs); // MSSelection wants width<0 if spectrum inverted
       msSpW.effectiveBW().put(ddid,w);
       msSpW.totalBandwidth().put(ddid,BW);
-      Int ifchain = win[k].chain[i];
+      int ifchain = win[k].chain[i];
       msSpW.ifConvChain().put(ddid,ifchain);
       // can also do it implicitly via Measures you give to the freq's
       msSpW.measFreqRef().put(ddid,freqsys_p);
@@ -1281,10 +1281,10 @@ void Importmiriad::fillFieldTable()
 
   MSFieldColumns& msField(msc_p->field());
 
-  Vector<Double> radec(2), pm(2);
+  Vector<double> radec(2), pm(2);
   Vector<MDirection> radecMeas(1);
-  Int fld;
-  Double cosdec;
+  int fld;
+  double cosdec;
 
   if (Debug(1)) os_p << LogIO::DEBUG1 << "Importmiriad::fillFieldTable() adding " << nfield 
                      << " fields" << LogIO::POST;
@@ -1332,18 +1332,18 @@ void Importmiriad::fillSourceTable()
   // just use -1. This means there is only a single rest frequency.
   
   if (Debug(1)) os_p << LogIO::DEBUG1 << "Importmiriad::fillSourceTable" << LogIO::POST;
-  Int ns = 0;
-  Int skip;
+  int ns = 0;
+  int skip;
 
   MSSourceColumns& msSource(msc_p->source());
 
-  Vector<Double> radec(2);
-  Vector<Double> restFreq(1),sysvel(1);
+  Vector<double> radec(2);
+  Vector<double> restFreq(1),sysvel(1);
   sysvel(0)=0;
-  Int m=win[0].nspect;
+  int m=win[0].nspect;
   restFreq(0)=0;
   // pick first non zero restFreq
-  for (Int i=0; i<m; i++) {
+  for (int i=0; i<m; i++) {
     if (win[0].restfreq[i]>0) {
       restFreq(0) = win[0].restfreq[i] * 1e9;    // convert from GHz to Hz
       break;
@@ -1361,10 +1361,10 @@ void Importmiriad::fillSourceTable()
   
 
   // 
-  for (uInt src=0; src < source_p.nelements(); src++) {
+  for (unsigned int src=0; src < source_p.nelements(); src++) {
 
     skip = 0;
-    for (uInt i=0; i<src; i++) {               // loop over sources to avoid duplicates
+    for (unsigned int i=0; i<src; i++) {               // loop over sources to avoid duplicates
       if (source_p[i] == source_p[src]) {
         skip=1; cerr<<"Found duplicate source name! Fix code!"<<LogIO::POST;
         break;
@@ -1413,7 +1413,7 @@ void Importmiriad::fillFeedTable()
   // of polarization so the following should work.
   MSPolarizationColumns& msPolC(msc_p->polarization());
 
-  Int numCorr=msPolC.numCorr()(0);
+  int numCorr=msPolC.numCorr()(0);
   Vector<String> rec_type(2); rec_type="";
   if (corrType_p(0)>=Stokes::RR && corrType_p(numCorr-1)<=Stokes::LL) {
       rec_type(0)="R"; rec_type(1)="L";
@@ -1424,9 +1424,9 @@ void Importmiriad::fillFeedTable()
 
   Matrix<Complex> polResponse(2,2); 
   polResponse=0.; polResponse(0,0)=polResponse(1,1)=1.;
-  Matrix<Double> offset(2,2); offset=0.;
-  Vector<Double> position(3); position=0.;
-  Vector<Double> ra(2);
+  Matrix<double> offset(2,2); offset=0.;
+  Vector<double> position(3); position=0.;
+  Vector<double> ra(2);
   ra = 0.0;
   if (array_p == "ATCA") {
     ra(0)=M_PI/4;
@@ -1437,11 +1437,11 @@ void Importmiriad::fillFeedTable()
 
   // fill the feed table
   // will only do UP TO the largest antenna referenced in the dataset
-  Int row=-1;
+  int row=-1;
   if (Debug(3)) os_p << LogIO::DEBUG2 << nAnt_p.nelements() << LogIO::POST;
-  for (Int arr=0; arr< (Int)nAnt_p.nelements(); arr++) {   
+  for (int arr=0; arr< (int)nAnt_p.nelements(); arr++) {   
     if (Debug(3)) os_p << LogIO::DEBUG2  << nAnt_p[arr] << LogIO::POST; 
-    for (Int ant=0; ant<nAnt_p[arr]; ant++) {
+    for (int ant=0; ant<nAnt_p[arr]; ant++) {
       ms_p.feed().addRow(); row++;
 
       msfc.antennaId().put(row,ant);
@@ -1596,7 +1596,7 @@ void Importmiriad::Tracking(int record)
       uvgetvr_c(uv_handle_p,H_REAL,"systemp",(char *)systemp,nants_p*win[freqSet_p].nspect);
       if (Debug(3)) {
         os_p << LogIO::DEBUG2 << "Found systemps (new scan)" ;
-        for (Int i=0; i<nants_p; i++)  os_p << systemp[i] << " ";
+        for (int i=0; i<nants_p; i++)  os_p << systemp[i] << " ";
         os_p << LogIO::POST;
       }
       fillSyscalTable();
@@ -1607,7 +1607,7 @@ void Importmiriad::Tracking(int record)
       uvgetvr_c(uv_handle_p,H_REAL,"wsystemp",(char *)systemp,nants_p);
       if (Debug(3)) {
         os_p << LogIO::DEBUG2 << "Found wsystemps (new scan)" ;
-        for (Int i=0; i<nants_p; i++)  os_p << systemp[i] << " ";
+        for (int i=0; i<nants_p; i++)  os_p << systemp[i] << " ";
         os_p << LogIO::POST;
       }
     }
@@ -1623,7 +1623,7 @@ void Importmiriad::Tracking(int record)
     object_p = vdata;  
 
     j=-1;
-    for (uInt i=0; i<source_p.nelements(); i++) {    // find first matching source name
+    for (unsigned int i=0; i<source_p.nelements(); i++) {    // find first matching source name
       if (source_p[i] == object_p) {
               j = i ;
               os_p << "Found old source: " << object_p << LogIO::POST;
@@ -1662,7 +1662,7 @@ void Importmiriad::Tracking(int record)
     if (vupd2) uvgetvr_c(uv_handle_p,H_REAL,"ddec",(char *)&ddec_p, 1);
 
     j=-1;
-    for (uInt i=0; i<source_p.nelements(); i++) {    // find first matching source name
+    for (unsigned int i=0; i<source_p.nelements(); i++) {    // find first matching source name
       if (source_p[i] == object_p) {
         j = i ;
         break;
@@ -1670,7 +1670,7 @@ void Importmiriad::Tracking(int record)
     }
     // j should always be >= 0 now, and is the source index
     k=-1;
-    for (Int i=0; i<nfield; i++) { // check if we had this pointing/source before 
+    for (int i=0; i<nfield; i++) { // check if we had this pointing/source before 
       if (dra[i] == dra_p && ddec[i] == ddec_p && field[i] == j) {
         k = i;
         break;
@@ -1727,9 +1727,9 @@ void Importmiriad::check_window()
 {
   int vlen,vupd;
   char vtype[10];
-  Int next = nFreqSet_p;
+  int next = nFreqSet_p;
   if (Debug(2)) os_p << LogIO::DEBUG2 << "Importmiriad::check_window" << LogIO::POST;
-  Int idx, nchan=0, nspect=0, nwide=0;
+  int idx, nchan=0, nspect=0, nwide=0;
 
   uvrdvr_c(uv_handle_p,H_INT,"nchan",(char *)&nchan, (char *)&nchan, 1);
   uvrdvr_c(uv_handle_p,H_INT,"nspect",(char *)&nspect,(char *)&nspect, 1);
@@ -1766,13 +1766,13 @@ void Importmiriad::check_window()
     }
   }
 
-  for (Int i=0; i<nspect; i++) {
+  for (int i=0; i<nspect; i++) {
     win[next].code[i] = 'N';
   }
 
   idx = (nspect > 0 ? nspect : 0);           // idx points into the combined win.xxx[] elements
-  for (Int i=0; i<nwide; i++) {
-    Int side = (win[next].sdf[i] < 0 ? -1 : 1);
+  for (int i=0; i<nwide; i++) {
+    int side = (win[next].sdf[i] < 0 ? -1 : 1);
     win[next].code[idx]     = 'S';
     win[next].ischan[idx]   = nchan + i + 1;
     win[next].nschan[idx]   = 1;
@@ -1784,8 +1784,8 @@ void Importmiriad::check_window()
   
   if (nspect>0) {
     // Got all the window details, now check if we already have this one
-    Bool found=false;
-    for (Int i=0; i<nFreqSet_p; i++) {
+    bool found=false;
+    for (int i=0; i<nFreqSet_p; i++) {
       // compare win[i] and win[next]
       found=compareWindows(win[i],win[next]);
       if (found) {
@@ -1799,7 +1799,7 @@ void Importmiriad::check_window()
            << " nwide=" << nwide << LogIO::POST;
       os_p << LogIO::DEBUG1 << "(N=narrow    W=wide,   S=spectral window averages)" << LogIO::POST;
 
-      for (Int i=0; i<nspect+nwide; i++)
+      for (int i=0; i<nspect+nwide; i++)
         os_p << LogIO::DEBUG1 << win[next].code[i] << ": " << i+1  << " " << keep_p(i) << " "
              << win[next].nschan[i] << " " << win[next].ischan[i] << " " 
              << win[next].sfreq[i] <<  " " << win[next].sdf[i] <<  " " << win[next].restfreq[i]
@@ -1815,8 +1815,8 @@ void Importmiriad::check_window()
     }
     // Calculate datadesc_id offset
     ddid_p=0;
-    for (Int i=0; i<freqSet_p; i++){
-      for (Int j=0; j<win[i].nspect+win[i].nwide; j++) {
+    for (int i=0; i<freqSet_p; i++){
+      for (int j=0; j<win[i].nspect+win[i].nwide; j++) {
         if (keep_p(j)) ddid_p+=1;
       }
     }
@@ -1824,13 +1824,13 @@ void Importmiriad::check_window()
 }
 
 // ==============================================================================================
-Bool Importmiriad::compareWindows(WINDOW& win1,WINDOW& win2)
+bool Importmiriad::compareWindows(WINDOW& win1,WINDOW& win2)
 {
   // Check if two freq/corr windows are the same (within tolerance)
   if (win1.nspect!= win2.nspect || win1.nwide!=win2.nwide) return false;
-  for (Int i=0; i<win1.nspect; i++){
+  for (int i=0; i<win1.nspect; i++){
     if (win1.nschan[i]!=win2.nschan[i]) return false;
-    Double w = abs(win1.sdf[i]);
+    double w = abs(win1.sdf[i]);
     if (abs(win1.sdf[i]-win2.sdf[i])>0.01*w) return false;
     if (abs(win1.sfreq[i]-win2.sfreq[i])>0.5*w) return false;
     if (abs(win1.restfreq[i]-win2.restfreq[i])>0.5*w) return false;

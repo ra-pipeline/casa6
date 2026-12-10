@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <cstdint>
 #include <nrao/VLA/VLARCA.h>
 #include <casacore/casa/Utilities/Assert.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -56,19 +57,19 @@ VLARCA& VLARCA::operator=(const VLARCA& other) {
   return *this;
 }
 
-uInt VLARCA::length() const {
-  const Int64 where = 0;
+unsigned int VLARCA::length() const {
+  const std::int64_t where = 0;
   itsRecord.seek(where);
-  Int length;
+  int length;
   itsRecord >> length;
   DebugAssert(length > 0, AipsError);
   return 2*length; // The length is returned in bytes NOT words
 }
 
-uInt VLARCA::revision() const {
-  const Int64 where = 2*3;
+unsigned int VLARCA::revision() const {
+  const std::int64_t where = 2*3;
   itsRecord.seek(where);
-  Short rev;
+  short rev;
   itsRecord >> rev;
   DebugAssert(rev > 0, AipsError);
   return rev; 
@@ -80,67 +81,67 @@ void VLARCA::attach(ByteSource& record) {
   DebugAssert(record.isSeekable(), AipsError);
 }
 
-uInt VLARCA::SDAOffset() const {
-  const Int64 where = 2*(12);
+unsigned int VLARCA::SDAOffset() const {
+  const std::int64_t where = 2*(12);
   itsRecord.seek(where);
-  uInt offset;
+  unsigned int offset;
   itsRecord >> offset;
   return offset*2; // The offset is in bytes NOT words
 }
 
-uInt VLARCA::ADAOffset(uInt which) const {
+unsigned int VLARCA::ADAOffset(unsigned int which) const {
   DebugAssert(which < nAntennas(), AipsError);
-  Int64 where = 2*(14);
+  std::int64_t where = 2*(14);
   itsRecord.seek(where);
-  uInt offset;
+  unsigned int offset;
   itsRecord >> offset;
   if (which != 0) {
-    uShort ADASize;
+    unsigned short ADASize;
     itsRecord >> ADASize;
     offset += which*ADASize;
   }
   return offset*2; // The offset is in bytes NOT words
 }
 
-uInt VLARCA::nAntennas() const {
-  const Int64 where = 2*17;
+unsigned int VLARCA::nAntennas() const {
+  const std::int64_t where = 2*17;
   itsRecord.seek(where);
-  uShort nant;
+  unsigned short nant;
   itsRecord >> nant;
   return nant;
 }
 
-uInt VLARCA::CDAOffset(uInt which) const {
+unsigned int VLARCA::CDAOffset(unsigned int which) const {
   AlwaysAssert(which < 4, AipsError);
-  const Int64 where = 2*(which*4+18);
+  const std::int64_t where = 2*(which*4+18);
   itsRecord.seek(where);
-  uInt offset;
+  unsigned int offset;
   itsRecord >> offset;
   return offset*2; // The offset is in bytes NOT words
 }
 
-uInt VLARCA::CDAHeaderBytes(uInt which) const {
+unsigned int VLARCA::CDAHeaderBytes(unsigned int which) const {
   AlwaysAssert(which < 4, AipsError);
-  const Int64 where = 2*(which*4+20);
+  const std::int64_t where = 2*(which*4+20);
   itsRecord.seek(where);
-  Short headerBytes;
+  short headerBytes;
   itsRecord >> headerBytes;
   return headerBytes*2; // The length is returned in bytes NOT words
 }
 
-uInt VLARCA::CDABaselineBytes(uInt which) const {
+unsigned int VLARCA::CDABaselineBytes(unsigned int which) const {
   AlwaysAssert(which < 4, AipsError);
-  const Int64 where = 2*(which*4+21);
+  const std::int64_t where = 2*(which*4+21);
   itsRecord.seek(where);
-  Short baselineBytes;
+  short baselineBytes;
   itsRecord >> baselineBytes;
   return baselineBytes*2; // The length is returned in bytes NOT words
 }
 
-uInt VLARCA::obsDay() const {
-  const Int64 where = 2*(4);
+unsigned int VLARCA::obsDay() const {
+  const std::int64_t where = 2*(4);
   itsRecord.seek(where);
-  uInt date;
+  unsigned int date;
   itsRecord >> date;
   return date;
 }

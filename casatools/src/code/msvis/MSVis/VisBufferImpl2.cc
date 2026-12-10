@@ -191,7 +191,7 @@ VisBufferCache::registerItem (VbCacheItemBase * item)
 }
 
 void
-VbCacheItemBase::initialize (VisBufferCache * cache, VisBufferImpl2 * vb, VisBufferComponent2 component, Bool isKey)
+VbCacheItemBase::initialize (VisBufferCache * cache, VisBufferImpl2 * vb, VisBufferComponent2 component, bool isKey)
 {
     vbComponent_p = component;
     vb_p = vb;
@@ -232,7 +232,7 @@ VisBufferImpl2::~VisBufferImpl2 ()
 
 void
 VisBufferImpl2::appendRow (Vbi2MsRow * rowSrc,
-                           Int initialCapacity,
+                           int initialCapacity,
                            const VisBufferComponents2 & optionalComponentsToCopy,
                            bool doCopy)
 {
@@ -296,7 +296,7 @@ VisBufferImpl2::appendRow (Vbi2MsRow * rowSrc,
 
     if (state_p->appendSize_p >= cache_p->time_p.getItem().shape().last()){
 
-        Int desiredNRows = max (state_p->appendSize_p, initialCapacity);
+        int desiredNRows = max (state_p->appendSize_p, initialCapacity);
 
         for (CacheRegistry::iterator i = cache_p->registry_p.begin();
                 i != cache_p->registry_p.end();
@@ -341,7 +341,7 @@ VisBufferImpl2::appendRowsComplete ()
     state_p->appendSize_p = 0; //
 }
 
-Int
+int
 VisBufferImpl2::appendSize () const
 {
     return state_p->appendSize_p;
@@ -349,20 +349,20 @@ VisBufferImpl2::appendSize () const
 
 
 
-Bool
+bool
 VisBufferImpl2::areCorrelationsInCanonicalOrder () const
 {
-  Vector<Int> corrs(correlationTypes());
+  Vector<int> corrs(correlationTypes());
 
   // Only a meaningful question is all 4 corrs present
 
-  Bool result = corrs.nelements () == 4 &&
+  bool result = corrs.nelements () == 4 &&
                 (corrs (1) == Stokes::LL || corrs (1) == Stokes::YY);
 
   return result;
 }
 
-Bool
+bool
 VisBufferImpl2::areCorrelationsSorted() const
 {
     return state_p->areCorrelationsSorted_p = false;
@@ -389,7 +389,7 @@ VisBufferImpl2::checkVisIterBase (const char * func, const char * file, int line
 }
 
 void
-VisBufferImpl2::cacheClear (Bool markAsCached)
+VisBufferImpl2::cacheClear (bool markAsCached)
 {
     for (CacheRegistry::iterator i = cache_p->registry_p.begin();
          i != cache_p->registry_p.end();
@@ -406,7 +406,7 @@ VisBufferImpl2::cacheClear (Bool markAsCached)
 void
 VisBufferImpl2::cacheResizeAndZero (const VisBufferComponents2 & components)
 {
-    Bool doAll = components.empty();
+    bool doAll = components.empty();
 
     for (CacheRegistry::iterator i = cache_p->registry_p.begin();
          i != cache_p->registry_p.end();
@@ -457,7 +457,7 @@ VisBufferImpl2::construct (ViImplementation2 * vi, VisBufferOptions options)
 }
 
 void
-VisBufferImpl2::copy (const VisBuffer2 & otherRaw, Bool fetchIfNeeded)
+VisBufferImpl2::copy (const VisBuffer2 & otherRaw, bool fetchIfNeeded)
 {
     copyComponents (otherRaw, VisBufferComponents2::exceptThese({VisBufferComponent2::FlagCategory}),
                     true, fetchIfNeeded);
@@ -466,8 +466,8 @@ VisBufferImpl2::copy (const VisBuffer2 & otherRaw, Bool fetchIfNeeded)
 void
 VisBufferImpl2::copyComponents (const VisBuffer2 & otherRaw,
                                 const VisBufferComponents2 & components,
-                                Bool allowShapeChange,
-                                Bool fetchIfNeeded)
+                                bool allowShapeChange,
+                                bool fetchIfNeeded)
 {
     const VisBufferImpl2 * other = dynamic_cast<const VisBufferImpl2 *> (& otherRaw);
 
@@ -498,7 +498,7 @@ VisBufferImpl2::copyComponents (const VisBuffer2 & otherRaw,
                       other->getCorrelationTypesSelected(),
                       other->getWeightScaling());
 
-    Bool wasFillable = isFillable();
+    bool wasFillable = isFillable();
     setFillable (true);
 
     for (CacheRegistry::iterator dst = cache_p->registry_p.begin(),
@@ -525,8 +525,8 @@ VisBufferImpl2::copyComponents (const VisBuffer2 & otherRaw,
 }
 
 void
-VisBufferImpl2::copyCoordinateInfo (const VisBuffer2 * vb, Bool dirDependent,
-                                    Bool allowShapeChange, Bool fetchIfNeeded)
+VisBufferImpl2::copyCoordinateInfo (const VisBuffer2 * vb, bool dirDependent,
+                                    bool allowShapeChange, bool fetchIfNeeded)
 {
 
     VisBufferComponents2 components =
@@ -556,7 +556,7 @@ VisBufferImpl2::copyCoordinateInfo (const VisBuffer2 * vb, Bool dirDependent,
 }
 
 void
-VisBufferImpl2::copyRow (Int sourceRow, Int destinationRow)
+VisBufferImpl2::copyRow (int sourceRow, int destinationRow)
 {
     for (CacheRegistry::iterator i = cache_p->registry_p.begin();
          i != cache_p->registry_p.end();
@@ -649,27 +649,27 @@ VisBufferImpl2::dirtyComponentsSet (VisBufferComponent2 component)
 }
 
 
-Bool
+bool
 VisBufferImpl2::isAttached () const
 {
     return state_p->isAttached_p;
 }
 
-Bool
+bool
 VisBufferImpl2::isFillable () const
 {
     return state_p->isFillable_p;
 }
 
 
-Int
+int
 VisBufferImpl2::msId () const
 {
     return state_p->msId_p;
 }
 
 String
-VisBufferImpl2::msName (Bool stripPath) const
+VisBufferImpl2::msName (bool stripPath) const
 {
     String result;
 
@@ -685,8 +685,8 @@ VisBufferImpl2::msName (Bool stripPath) const
     return result;
 }
 
-Double
-VisBufferImpl2::getFrequency (Int rowInBuffer, Int frequencyIndex, Int frame) const
+double
+VisBufferImpl2::getFrequency (int rowInBuffer, int frequencyIndex, int frame) const
 {
     if (frame == FrameNotSpecified){
         frame = getViiP()->getReportingFrameOfReference();
@@ -697,8 +697,8 @@ VisBufferImpl2::getFrequency (Int rowInBuffer, Int frequencyIndex, Int frame) co
     return state_p->frequencies_p.values_p (frequencyIndex);
 }
 
-const Vector<Double> &
-VisBufferImpl2::getFrequencies (Int rowInBuffer, Int frame) const
+const Vector<double> &
+VisBufferImpl2::getFrequencies (int rowInBuffer, int frame) const
 {
     if (frame == FrameNotSpecified){
         frame = getViiP()->getReportingFrameOfReference();
@@ -709,25 +709,25 @@ VisBufferImpl2::getFrequencies (Int rowInBuffer, Int frame) const
     return state_p->frequencies_p.values_p;
 }
 
-Int
-VisBufferImpl2::getChannelNumber (Int rowInBuffer, Int frequencyIndex) const
+int
+VisBufferImpl2::getChannelNumber (int rowInBuffer, int frequencyIndex) const
 {
     state_p->channelNumbers_p.updateCacheIfNeeded (getViiP(), rowInBuffer, 0, this);
 
     return state_p->channelNumbers_p.values_p (frequencyIndex);
 }
 
-const Vector<Int> &
-VisBufferImpl2::getChannelNumbers (Int rowInBuffer) const
+const Vector<int> &
+VisBufferImpl2::getChannelNumbers (int rowInBuffer) const
 {
     state_p->channelNumbers_p.updateCacheIfNeeded (getViiP(), rowInBuffer, 0, this);
 
     return state_p->channelNumbers_p.values_p;
 }
 
-Vector<Int> VisBufferImpl2::getChannelNumbersSelected (Int outputChannelIndex) const
+Vector<int> VisBufferImpl2::getChannelNumbersSelected (int outputChannelIndex) const
 {
-    return Vector<Int>(1,outputChannelIndex);
+    return Vector<int>(1,outputChannelIndex);
 }
 
 Vector<Stokes::StokesTypes>
@@ -743,7 +743,7 @@ VisBufferImpl2::getCorrelationTypesSelected () const
 }
 
 
-Vector<Int>
+Vector<int>
 VisBufferImpl2::getCorrelationTypes () const
 {
 	return state_p->correlations_p.copy();
@@ -764,7 +764,7 @@ VisBufferImpl2::getSubchunk () const
 }
 
 IPosition
-VisBufferImpl2::getValidShape (Int i) const
+VisBufferImpl2::getValidShape (int i) const
 {
     ThrowIf (i < 0 || i >= (int) state_p->validShapes_p.nelements(),
              casacore::FormatString ("Invalid shape requested: %d", i));
@@ -773,7 +773,7 @@ VisBufferImpl2::getValidShape (Int i) const
 }
 
 Vector<IPosition>
-VisBufferImpl2::getValidVectorShapes (Int i) const
+VisBufferImpl2::getValidVectorShapes (int i) const
 {
     ThrowIf (i < 0 || i >= (int) state_p->validVectorShapes_p.nelements(),
              casacore::FormatString ("Invalid shape requested: %d", i));
@@ -812,10 +812,10 @@ VisBufferImpl2::getShape () const
 }
 
 
-Bool
+bool
 VisBufferImpl2::hasShape () const
 {
-    Bool hasShape = cache_p->nCorrelations_p.isPresent() && cache_p->nCorrelations_p.get() > 0;
+    bool hasShape = cache_p->nCorrelations_p.isPresent() && cache_p->nCorrelations_p.get() > 0;
     hasShape = hasShape && cache_p->nChannels_p.isPresent() && cache_p->nChannels_p.get() > 0;
     hasShape = hasShape && cache_p->nRows_p.isPresent() && cache_p->nRows_p.get() > 0;
 
@@ -829,38 +829,38 @@ VisBufferImpl2::invalidate ()
     setFillable (false); // buffer is in limbo
 }
 
-Bool
+bool
 VisBufferImpl2::isNewArrayId () const
 {
     return state_p->isNewArrayId_p;
 }
 
-Bool
+bool
 VisBufferImpl2::isNewFieldId () const
 {
     return state_p->isNewFieldId_p;
 }
 
-Bool
+bool
 VisBufferImpl2::isNewMs() const
 {
     return state_p->isNewMs_p;
 }
 
-Bool
+bool
 VisBufferImpl2::isNewSpectralWindow () const
 {
     return state_p->isNewSpectralWindow_p;
 }
 
-Bool
+bool
 VisBufferImpl2::isRekeyable () const
 {
     return state_p->isRekeyable_p;
 }
 
 
-Bool
+bool
 VisBufferImpl2::isWritable () const
 {
     return state_p->isWritable_p;
@@ -883,14 +883,14 @@ VisBufferImpl2::normalize()
     // Get references to the cached values to be used in the
     // normalization.
 
-    Int nCorrelations = this->nCorrelations ();
+    int nCorrelations = this->nCorrelations ();
 
-    const Vector<Bool> & rowFlagged = cache_p->flagRow_p.get ();
-    const Cube<Bool> & flagged = cache_p->flagCube_p.get ();
+    const Vector<bool> & rowFlagged = cache_p->flagRow_p.get ();
+    const Cube<bool> & flagged = cache_p->flagCube_p.get ();
 
     Cube<Complex> & visCube = cache_p->visCube_p.getRef();
     Cube<Complex> & modelCube = cache_p->modelVisCube_p.getRef();
-    Matrix<Float> & weight = cache_p->weight_p.getRef();
+    Matrix<float> & weight = cache_p->weight_p.getRef();
 
     // Normalize each row.
 
@@ -910,10 +910,10 @@ VisBufferImpl2::normalize()
 
 // Rotate visibility phase for given vector (dim = nrow of vb) of phases (metres)
 void
-VisBufferImpl2::phaseCenterShift(const Vector<Double>& phase)
+VisBufferImpl2::phaseCenterShift(const Vector<double>& phase)
 {
 	// Use the frequencies corresponding to the SPW of the first row in the buffer
-	Vector<Double> freq(getFrequencies(0));
+	Vector<double> freq(getFrequencies(0));
 
 	// Set vis cube references
 	Cube<Complex> visCubeRef;
@@ -934,12 +934,12 @@ VisBufferImpl2::phaseCenterShift(const Vector<Double>& phase)
 
 
 	Complex cph;
-	Double ph, udx;
+	double ph, udx;
 	for (rownr_t row_idx = 0; row_idx < nRows(); ++row_idx)
 	{
 		udx = phase(row_idx) * -2.0 * M_PI / C::c; // in radian/Hz
 
-		for (Int chan_idx = 0; chan_idx < nChannels(); ++chan_idx)
+		for (int chan_idx = 0; chan_idx < nChannels(); ++chan_idx)
 		{
 			// Calculate the Complex factor for this row and channel
 			ph = udx * freq(chan_idx);
@@ -949,7 +949,7 @@ VisBufferImpl2::phaseCenterShift(const Vector<Double>& phase)
 				cph = Complex(cos(ph), sin(ph));
 
 				// Shift each correlation:
-				for (Int corr_idx = 0; corr_idx < nCorrelations(); ++corr_idx)
+				for (int corr_idx = 0; corr_idx < nCorrelations(); ++corr_idx)
 				{
 					if (cache_p->visCube_p.isPresent())
 					{
@@ -973,16 +973,16 @@ VisBufferImpl2::phaseCenterShift(const Vector<Double>& phase)
 
 // Rotate visibility phase for phase center offsets
 void
-VisBufferImpl2::phaseCenterShift(Double dx, Double dy)
+VisBufferImpl2::phaseCenterShift(double dx, double dy)
 {
 	// Offsets in radians (input is arcsec)
 	dx *= (M_PI / 180.0 / 3600.0);
 	dy *= (M_PI / 180.0 / 3600.0);
 
 	// Extra path as fraction of U and V
-	Vector<Double> udx;
+	Vector<double> udx;
 	udx = uvw().row(0);
-	Vector<Double> vdy;
+	Vector<double> vdy;
 	vdy = uvw().row(1);
 	udx *= dx; // in m
 	vdy *= dy;
@@ -994,16 +994,16 @@ VisBufferImpl2::phaseCenterShift(Double dx, Double dy)
 }
 
 void
-VisBufferImpl2::normalizeRow (Int row, Int nCorrelations, const Cube<Bool> & flagged,
+VisBufferImpl2::normalizeRow (int row, int nCorrelations, const Cube<bool> & flagged,
                               Cube<Complex> & visCube, Cube<Complex> & modelCube,
-                              Matrix<Float> & weightMat)
+                              Matrix<float> & weightMat)
 {
-    Vector<Float> amplitudeSum = Vector<Float> (nCorrelations, 0.0f);
-    Vector<Int> count = Vector<Int> (nCorrelations, 0);
+    Vector<float> amplitudeSum = Vector<float> (nCorrelations, 0.0f);
+    Vector<int> count = Vector<int> (nCorrelations, 0);
 
-    for (Int channel = 0; channel < nChannels (); channel ++) {
+    for (int channel = 0; channel < nChannels (); channel ++) {
 
-        for (Int correlation = 0; correlation < nCorrelations; correlation ++) {
+        for (int correlation = 0; correlation < nCorrelations; correlation ++) {
 
             if (flagged (correlation, channel, row)){
                 continue;  // data is flagged so skip over it
@@ -1013,7 +1013,7 @@ VisBufferImpl2::normalizeRow (Int row, Int nCorrelations, const Cube<Bool> & fla
             // Otherwise divide the observed value by the model value and
             // set the model value to 1.0.
 
-            Float amplitude = abs (modelCube(correlation, channel, row));
+            float amplitude = abs (modelCube(correlation, channel, row));
 
             if (amplitude <= 0.0f) { // zero data if model is zero
 
@@ -1038,7 +1038,7 @@ VisBufferImpl2::normalizeRow (Int row, Int nCorrelations, const Cube<Bool> & fla
 
     // Adjust the weight matrix entries for this row appropriately
 
-    for (Int correlation = 0; correlation < nCorrelations; correlation++) {
+    for (int correlation = 0; correlation < nCorrelations; correlation++) {
 
         if (count (correlation) > 0) {
 
@@ -1067,13 +1067,13 @@ VisBufferImpl2::resetWeightsUsingSigma ()
 
     if (getViiP()->sigmaSpectrumExists()) {
       // Init WS from SS for calibration
-      Cube<Float> wtsp(nCorrelations(),nChannels(),nRows(),0.0);
-      const Cube <Float> & sigmaSpec = this->sigmaSpectrum ();
+      Cube<float> wtsp(nCorrelations(),nChannels(),nRows(),0.0);
+      const Cube <float> & sigmaSpec = this->sigmaSpectrum ();
 
       for (rownr_t irow=0;irow<nRows();++irow) {
-	for (Int ichan=0;ichan<nChannels();++ichan) {
-	  for (Int icorr=0;icorr<nCorrelations();++icorr) {
-	    const Float &s=sigmaSpec(icorr,ichan,irow);
+	for (int ichan=0;ichan<nChannels();++ichan) {
+	  for (int icorr=0;icorr<nCorrelations();++icorr) {
+	    const float &s=sigmaSpec(icorr,ichan,irow);
 	    wtsp(icorr,ichan,irow) = (s>0.0 ? 1.0f/square(s) : 0.0);
 	  }
 	}
@@ -1084,12 +1084,12 @@ VisBufferImpl2::resetWeightsUsingSigma ()
     }
     else {
       // Init WS from S, broadcast on chan axis
-      Cube<Float> wtsp(nCorrelations(),nChannels(),nRows(),0.0);
-      const Matrix <Float> & sigma = this->sigma ();
+      Cube<float> wtsp(nCorrelations(),nChannels(),nRows(),0.0);
+      const Matrix <float> & sigma = this->sigma ();
 
       for (rownr_t irow=0;irow<nRows();++irow) {
-	for (Int icorr=0;icorr<nCorrelations();++icorr) {
-	  const Float &s=sigma(icorr,irow);
+	for (int icorr=0;icorr<nCorrelations();++icorr) {
+	  const float &s=sigma(icorr,irow);
 	  wtsp(Slice(icorr,1,1),Slice(),Slice(irow,1,1)) =
 	    (s>0.0 ? 1.0f/square(s) : 0.0);
 	}
@@ -1100,12 +1100,12 @@ VisBufferImpl2::resetWeightsUsingSigma ()
   }
   else {
     // Not using WS, fill W from S
-    Matrix<Float> wtm(nCorrelations(),nRows(),0.0);
-    const Matrix <Float> & sigma = this->sigma ();
+    Matrix<float> wtm(nCorrelations(),nRows(),0.0);
+    const Matrix <float> & sigma = this->sigma ();
     
     for (rownr_t irow=0;irow<nRows();++irow) {
-      for (Int icorr=0;icorr<nCorrelations();++icorr) {
-	const Float &s=sigma(icorr,irow);
+      for (int icorr=0;icorr<nCorrelations();++icorr) {
+	const float &s=sigma(icorr,irow);
 	wtm(icorr,irow) = (s>0.0 ? 1.0f/square(s) : 0.0);
       }
     }
@@ -1116,14 +1116,14 @@ VisBufferImpl2::resetWeightsUsingSigma ()
 }
 
 void
-VisBufferImpl2::setIterationInfo (Int msId,
+VisBufferImpl2::setIterationInfo (int msId,
                                   const String & msName,
-                                  Bool isNewMs,
-                                  Bool isNewArrayId,
-                                  Bool isNewFieldId,
-                                  Bool isNewSpectralWindow,
+                                  bool isNewMs,
+                                  bool isNewArrayId,
+                                  bool isNewFieldId,
+                                  bool isNewSpectralWindow,
                                   const Subchunk & subchunk,
-                                  const Vector<Int> & correlations,
+                                  const Vector<int> & correlations,
                                   const Vector<Stokes::StokesTypes> & correlationsDefined,
                                   const Vector<Stokes::StokesTypes> & correlationsSelected,
                                   std::shared_ptr <WeightScaling> weightScaling)
@@ -1145,7 +1145,7 @@ VisBufferImpl2::setIterationInfo (Int msId,
 }
 
 void
-VisBufferImpl2::setFillable (Bool isFillable)
+VisBufferImpl2::setFillable (bool isFillable)
 {
     state_p->isFillable_p = isFillable;
 }
@@ -1153,17 +1153,17 @@ VisBufferImpl2::setFillable (Bool isFillable)
 
 
 void
-VisBufferImpl2::configureNewSubchunk (Int msId,
+VisBufferImpl2::configureNewSubchunk (int msId,
                                       const String & msName,
-                                      Bool isNewMs,
-                                      Bool isNewArrayId,
-                                      Bool isNewFieldId,
-                                      Bool isNewSpectralWindow,
+                                      bool isNewMs,
+                                      bool isNewArrayId,
+                                      bool isNewFieldId,
+                                      bool isNewSpectralWindow,
                                       const Subchunk & subchunk,
                                       const casacore::Vector<casacore::rownr_t>& nRowsPerShape, 
-                                      const casacore::Vector<casacore::Int>& nChannelsPerShape,
-                                      const casacore::Vector<casacore::Int>& nCorrelationsPerShape,
-                                      const Vector<Int> & correlations,
+                                      const casacore::Vector<int>& nChannelsPerShape,
+                                      const casacore::Vector<int>& nCorrelationsPerShape,
+                                      const Vector<int> & correlations,
                                       const Vector<Stokes::StokesTypes> & correlationsDefined,
                                       const Vector<Stokes::StokesTypes> & correlationsSelected,
                                       std::shared_ptr<WeightScaling> weightScaling)
@@ -1197,14 +1197,14 @@ VisBufferImpl2::configureNewSubchunk (Int msId,
 }
 
 void
-VisBufferImpl2::setRekeyable (Bool isRekeyable)
+VisBufferImpl2::setRekeyable (bool isRekeyable)
 {
     state_p->isRekeyable_p = isRekeyable;
 }
 
 void
-VisBufferImpl2::setShape (Int nCorrelations, Int nChannels, rownr_t nRows,
-                          Bool clearTheCache)
+VisBufferImpl2::setShape (int nCorrelations, int nChannels, rownr_t nRows,
+                          bool clearTheCache)
 {
     ThrowIf (hasShape() && ! isRekeyable(),
              "Operation setShape is illegal on nonrekeyable VisBuffer");
@@ -1218,8 +1218,8 @@ VisBufferImpl2::setShape (Int nCorrelations, Int nChannels, rownr_t nRows,
     cache_p->nRows_p.setSpecial(nRows);
 
     Vector<rownr_t> nRowsPerShape(1);
-    Vector<Int> nChannelsPerShape(1);
-    Vector<Int> nCorrelationsPerShape(1);
+    Vector<int> nChannelsPerShape(1);
+    Vector<int> nCorrelationsPerShape(1);
     nRowsPerShape[0] = nRows;
     nChannelsPerShape[0] = nChannels;
     nCorrelationsPerShape[0] = nCorrelations;
@@ -1254,7 +1254,7 @@ VisBufferImpl2::setupValidShapes ()
 }
 
 bool
-VisBufferImpl2::setWritability (Bool newWritability)
+VisBufferImpl2::setWritability (bool newWritability)
 {
     bool oldWritability = state_p->isWritable_p;
     state_p->isWritable_p = newWritability;
@@ -1291,8 +1291,8 @@ VisBufferImpl2::sortCorrelationsAux (bool makeSorted)
 
         weight();    // (ensures it is filled)
 
-        Vector<Float> wtmp(nRows ());
-        Vector<Float> w1, w2, w3;
+        Vector<float> wtmp(nRows ());
+        Vector<float> w1, w2, w3;
         IPosition wblc (1, 0, 0);
         IPosition wtrc (2, 0, nRows () - 1);
         IPosition vec (1, nRows ());
@@ -1317,7 +1317,7 @@ VisBufferImpl2::sortCorrelationsAux (bool makeSorted)
 
         // Finally sort the float data cube
 
-        Matrix<Float> tmp2 (nChannels (), nRows ());
+        Matrix<float> tmp2 (nChannels (), nRows ());
 
         VisBufferCache::sortCorrelationItem (cache_p->floatDataCube_p, blc, trc, mat, tmp2, makeSorted);
 
@@ -1412,7 +1412,7 @@ VisBufferImpl2::writeChangesBack ()
 }
 
 void
-VisBufferImpl2::initWeightSpectrum(const Cube<Float>& wtspec) 
+VisBufferImpl2::initWeightSpectrum(const Cube<float>& wtspec) 
 {
     ThrowIf (! state_p->isAttached_p,
              "Call to writeChangesBack on unattached VisBuffer.");
@@ -1427,7 +1427,7 @@ VisBufferImpl2::initWeightSpectrum(const Cube<Float>& wtspec)
 }
 
 void
-VisBufferImpl2::initSigmaSpectrum(const Cube<Float>& wtspec) 
+VisBufferImpl2::initSigmaSpectrum(const Cube<float>& wtspec) 
 {
     ThrowIf (! state_p->isAttached_p,
              "Call to writeChangesBack on unattached VisBuffer.");
@@ -1452,7 +1452,7 @@ VisBufferImpl2::subtableColumns () const {
   return getViiP()->subtableColumns();
 }  
 
-casacore::Bool
+bool
 VisBufferImpl2::existsColumn(VisBufferComponent2 id) const {
 	return getViiP()->existsColumn(id);
 }
@@ -1465,37 +1465,37 @@ VisBufferImpl2::existsColumn(VisBufferComponent2 id) const {
 
 
 MDirection
-VisBufferImpl2::azel0(Double time) const
+VisBufferImpl2::azel0(double time) const
 {
   return getViiP()->azel0(time);
 }
 
 const Vector<MDirection> &
-VisBufferImpl2::azel(Double time) const
+VisBufferImpl2::azel(double time) const
 {
   return getViiP()->azel(time);
 }
 
-const Vector<Float> &
-VisBufferImpl2::feedPa(Double time) const
+const Vector<float> &
+VisBufferImpl2::feedPa(double time) const
 {
   return getViiP()->feed_pa(time);
 }
 
-Double
-VisBufferImpl2::hourang(Double time) const
+double
+VisBufferImpl2::hourang(double time) const
 {
   return getViiP()->hourang(time);
 }
 
-Float
-VisBufferImpl2::parang0(Double time) const
+float
+VisBufferImpl2::parang0(double time) const
 {
   return getViiP()->parang0(time);
 }
 
-const Vector<Float> &
-VisBufferImpl2::parang(Double time) const
+const Vector<float> &
+VisBufferImpl2::parang(double time) const
 {
   return getViiP()->parang(time);
 }
@@ -1506,38 +1506,38 @@ VisBufferImpl2::parang(Double time) const
 //      |             |
 //      +-------------+
 
-const Vector<Int> &
+const Vector<int> &
 VisBufferImpl2::antenna1 () const
 {
     return cache_p->antenna1_p.get ();
 }
 
 void
-VisBufferImpl2::setAntenna1 (const Vector<Int> & value)
+VisBufferImpl2::setAntenna1 (const Vector<int> & value)
 {
     cache_p->antenna1_p.set (value);
 }
 
-const Vector<Int> &
+const Vector<int> &
 VisBufferImpl2::antenna2 () const
 {
     return cache_p->antenna2_p.get ();
 }
 
 void
-VisBufferImpl2::setAntenna2 (const Vector<Int> & value)
+VisBufferImpl2::setAntenna2 (const Vector<int> & value)
 {
     cache_p->antenna2_p.set (value);
 }
 
-const Vector<Int> &
+const Vector<int> &
 VisBufferImpl2::arrayId () const
 {
     return cache_p->arrayId_p.get ();
 }
 
 void
-VisBufferImpl2::setArrayId (const Vector<Int> &value)
+VisBufferImpl2::setArrayId (const Vector<int> &value)
 {
     cache_p->arrayId_p.set (value);
 }
@@ -1548,7 +1548,7 @@ VisBufferImpl2::cjones () const
     return cache_p->cjones_p.get ();
 }
 
-const Vector<Int> &
+const Vector<int> &
 VisBufferImpl2::correlationTypes () const
 {
     return cache_p->corrType_p.get ();
@@ -1560,7 +1560,7 @@ VisBufferImpl2::correlationTypes () const
 //    return cache_p->dataDescriptionId_p.get ();
 //}
 
-const Vector<Int> &
+const Vector<int> &
 VisBufferImpl2::dataDescriptionIds () const
 {
 	return cache_p->dataDescriptionIds_p.get ();
@@ -1573,7 +1573,7 @@ VisBufferImpl2::dataDescriptionIds () const
 //}
 
 void
-VisBufferImpl2::setDataDescriptionIds (const Vector<Int> & value)
+VisBufferImpl2::setDataDescriptionIds (const Vector<int> & value)
 {
     cache_p->dataDescriptionIds_p.set (value);
 }
@@ -1591,62 +1591,62 @@ VisBufferImpl2::direction2 () const
     return cache_p->direction2_p.get ();
 }
 
-const Vector<Double> &
+const Vector<double> &
 VisBufferImpl2::exposure () const
 {
     return cache_p->exposure_p.get ();
 }
 
 void
-VisBufferImpl2::setExposure (const Vector<Double> & value)
+VisBufferImpl2::setExposure (const Vector<double> & value)
 {
     cache_p->exposure_p.set (value);
 }
 
-const Vector<Int> &
+const Vector<int> &
 VisBufferImpl2::feed1 () const
 {
     return cache_p->feed1_p.get ();
 }
 
 void
-VisBufferImpl2::setFeed1 (const Vector<Int> & value)
+VisBufferImpl2::setFeed1 (const Vector<int> & value)
 {
     cache_p->feed1_p.set (value);
 }
 
-const Vector<Float> &
+const Vector<float> &
 VisBufferImpl2::feedPa1 () const
 {
     return cache_p->feed1Pa_p.get ();
 }
 
-const Vector<Int> &
+const Vector<int> &
 VisBufferImpl2::feed2 () const
 {
     return cache_p->feed2_p.get ();
 }
 
 void
-VisBufferImpl2::setFeed2 (const Vector<Int> & value)
+VisBufferImpl2::setFeed2 (const Vector<int> & value)
 {
     cache_p->feed2_p.set (value);
 }
 
-const Vector<Float> &
+const Vector<float> &
 VisBufferImpl2::feedPa2 () const
 {
     return cache_p->feed2Pa_p.get ();
 }
 
-const Vector<Int> &
+const Vector<int> &
 VisBufferImpl2::fieldId () const
 {
     return cache_p->fieldId_p.get ();
 }
 
 void
-VisBufferImpl2::setFieldId (const Vector<Int> & value)
+VisBufferImpl2::setFieldId (const Vector<int> & value)
 {
     cache_p->fieldId_p.set (value);
 }
@@ -1663,92 +1663,92 @@ VisBufferImpl2::setFieldId (const Vector<Int> & value)
 //    cache_p->flag_p.set (value);
 //}
 
-const Array<Bool> &
+const Array<bool> &
 VisBufferImpl2::flagCategory () const
 {
     return cache_p->flagCategory_p.get();
 }
 
 void
-VisBufferImpl2::setFlagCategory (const Array<Bool>& value)
+VisBufferImpl2::setFlagCategory (const Array<bool>& value)
 {
     cache_p->flagCategory_p.set (value);
 }
 
-const casacore::Vector<casacore::Array<casacore::Bool>> &
+const casacore::Vector<casacore::Array<bool>> &
 VisBufferImpl2::flagCategories () const
 {
     return cache_p->flagCategories_p.get();
 }
 
 void
-VisBufferImpl2::setFlagCategories (const casacore::Vector<casacore::Array<casacore::Bool>>& value)
+VisBufferImpl2::setFlagCategories (const casacore::Vector<casacore::Array<bool>>& value)
 {
     cache_p->flagCategories_p.set (value);
 }
 
-const Cube<Bool> &
+const Cube<bool> &
 VisBufferImpl2::flagCube () const
 {
     return cache_p->flagCube_p.get ();
 }
 
-const Vector<Cube<Bool>> &
+const Vector<Cube<bool>> &
 VisBufferImpl2::flagCubes () const
 {
     return cache_p->flagCubes_p.get ();
 }
 
-Cube<Bool> &
+Cube<bool> &
 VisBufferImpl2::flagCubeRef ()
 {
     return cache_p->flagCube_p.getRef ();
 }
 
-Vector<Cube<Bool>> &
+Vector<Cube<bool>> &
 VisBufferImpl2::flagCubesRef ()
 {
     return cache_p->flagCubes_p.getRef ();
 }
 
 void
-VisBufferImpl2::setFlagCube (const Cube<Bool>& value)
+VisBufferImpl2::setFlagCube (const Cube<bool>& value)
 {
     cache_p->flagCube_p.set (value);
 }
 
 void
-VisBufferImpl2::setFlagCubes (const Vector<Cube<Bool>>& value)
+VisBufferImpl2::setFlagCubes (const Vector<Cube<bool>>& value)
 {
     cache_p->flagCubes_p.set (value);
 }
 
-const Vector<Bool> &
+const Vector<bool> &
 VisBufferImpl2::flagRow () const
 {
     return cache_p->flagRow_p.get ();
 }
 
-Vector<Bool> &
+Vector<bool> &
 VisBufferImpl2::flagRowRef ()
 {
     return cache_p->flagRow_p.getRef ();
 }
 
 void
-VisBufferImpl2::setFlagRow (const Vector<Bool>& value)
+VisBufferImpl2::setFlagRow (const Vector<bool>& value)
 {
     cache_p->flagRow_p.set (value);
 }
 
-const Matrix<Float> &
+const Matrix<float> &
 VisBufferImpl2::imagingWeight () const
 {
     return cache_p->imagingWeight_p.get ();
 }
 
 void
-VisBufferImpl2::setImagingWeight (const Matrix<Float> & newImagingWeight)
+VisBufferImpl2::setImagingWeight (const Matrix<float> & newImagingWeight)
 {
     cache_p->imagingWeight_p.set (newImagingWeight);
 }
@@ -1760,19 +1760,19 @@ VisBufferImpl2::setImagingWeight (const Matrix<Float> & newImagingWeight)
 //    return cache_p->lsrFrequency_p.get ();
 //}
 
-Int
+int
 VisBufferImpl2::nAntennas () const
 {
     return cache_p->nAntennas_p.get ();
 }
 
-Int
+int
 VisBufferImpl2::nChannels () const
 {
     return cache_p->nChannels_p.get ();
 }
 
-Int
+int
 VisBufferImpl2::nCorrelations () const
 {
     return cache_p->nCorrelations_p.get();
@@ -1796,26 +1796,26 @@ VisBufferImpl2::nRowsPerShape () const
     return cache_p->nRowsPerShape_p.get ();
 }
 
-const Vector<Int> &
+const Vector<int> &
 VisBufferImpl2::nChannelsPerShape () const
 {
     return cache_p->nChannelsPerShape_p.get ();
 }
 
-const Vector<Int> &
+const Vector<int> &
 VisBufferImpl2::nCorrelationsPerShape () const
 {
     return cache_p->nCorrelationsPerShape_p.get ();
 }
 
-const Vector<Int> &
+const Vector<int> &
 VisBufferImpl2::observationId () const
 {
     return cache_p->observationId_p.get ();
 }
 
 void
-VisBufferImpl2::setObservationId (const Vector<Int> & value)
+VisBufferImpl2::setObservationId (const Vector<int> & value)
 {
     cache_p->observationId_p.set (value);
 }
@@ -1826,26 +1826,26 @@ VisBufferImpl2::phaseCenter () const
     return cache_p->phaseCenter_p.get ();
 }
 
-Int
+int
 VisBufferImpl2::polarizationFrame () const
 {
     return cache_p->polFrame_p.get ();
 }
 
-Int
+int
 VisBufferImpl2::polarizationId () const
 {
     return cache_p->polarizationId_p.get ();
 }
 
-const Vector<Int> &
+const Vector<int> &
 VisBufferImpl2::processorId () const
 {
     return cache_p->processorId_p.get ();
 }
 
 void
-VisBufferImpl2::setProcessorId (const Vector<Int> & value)
+VisBufferImpl2::setProcessorId (const Vector<int> & value)
 {
     cache_p->processorId_p.set (value);
 }
@@ -1856,38 +1856,38 @@ VisBufferImpl2::rowIds () const
     return cache_p->rowIds_p.get ();
 }
 
-const Vector<Int> &
+const Vector<int> &
 VisBufferImpl2::scan () const
 {
     return cache_p->scan_p.get ();
 }
 
 void
-VisBufferImpl2::setScan (const Vector<Int> & value)
+VisBufferImpl2::setScan (const Vector<int> & value)
 {
     cache_p->scan_p.set (value);
 }
 
-const Matrix<Float> &
+const Matrix<float> &
 VisBufferImpl2::sigma () const
 {
     return cache_p->sigma_p.get ();
 }
 
-const Vector<Matrix<Float>> &
+const Vector<Matrix<float>> &
 VisBufferImpl2::sigmas () const
 {
     return cache_p->sigmas_p.get ();
 }
 
 void
-VisBufferImpl2::setSigma (const Matrix<Float> & sigmas)
+VisBufferImpl2::setSigma (const Matrix<float> & sigmas)
 {
     cache_p->sigma_p.set (sigmas);
 }
 
 void
-VisBufferImpl2::setSigmas (const Vector<Matrix<Float>> & sigmas)
+VisBufferImpl2::setSigmas (const Vector<Matrix<float>> & sigmas)
 {
     cache_p->sigmas_p.set (sigmas);
 }
@@ -1898,75 +1898,75 @@ VisBufferImpl2::setSigmas (const Vector<Matrix<Float>> & sigmas)
 //    return cache_p->sigmaMat_p.get ();
 //}
 
-const Vector<Int> &
+const Vector<int> &
 VisBufferImpl2::spectralWindows () const
 {
     return cache_p->spectralWindows_p.get ();
 }
 
 void
-VisBufferImpl2::setSpectralWindows (const Vector<Int> & spectralWindows)
+VisBufferImpl2::setSpectralWindows (const Vector<int> & spectralWindows)
 {
     cache_p->spectralWindows_p.set (spectralWindows);
 }
 
 
-const Vector<Int> &
+const Vector<int> &
 VisBufferImpl2::stateId () const
 {
     return cache_p->stateId_p.get ();
 }
 
 void
-VisBufferImpl2::setStateId (const Vector<Int> & value)
+VisBufferImpl2::setStateId (const Vector<int> & value)
 {
     cache_p->stateId_p.set (value);
 }
 
-const Vector<Double> &
+const Vector<double> &
 VisBufferImpl2::time () const
 {
     return cache_p->time_p.get ();
 }
 
 void
-VisBufferImpl2::setTime (const Vector<Double> & value)
+VisBufferImpl2::setTime (const Vector<double> & value)
 {
     cache_p->time_p.set (value);
 }
 
-const Vector<Double> &
+const Vector<double> &
 VisBufferImpl2::timeCentroid () const
 {
     return cache_p->timeCentroid_p.get ();
 }
 
 void
-VisBufferImpl2::setTimeCentroid (const Vector<Double> & value)
+VisBufferImpl2::setTimeCentroid (const Vector<double> & value)
 {
     cache_p->timeCentroid_p.set (value);
 }
 
-const Vector<Double> &
+const Vector<double> &
 VisBufferImpl2::timeInterval () const
 {
     return cache_p->timeInterval_p.get ();
 }
 
 void
-VisBufferImpl2::setTimeInterval (const Vector<Double> & value)
+VisBufferImpl2::setTimeInterval (const Vector<double> & value)
 {
     cache_p->timeInterval_p.set (value);
 }
 
-const Matrix<Double> &
+const Matrix<double> &
 VisBufferImpl2::uvw () const
 {
     return cache_p->uvw_p.get ();
 }
 
 void
-VisBufferImpl2::setUvw (const Matrix<Double> & value)
+VisBufferImpl2::setUvw (const Matrix<double> & value)
 {
     cache_p->uvw_p.set (value);
 }
@@ -2019,26 +2019,26 @@ VisBufferImpl2::setVisCubesCorrected (const Vector<Cube<Complex>> & value)
 //    cache_p->correctedVisibility_p.set (value);
 //}
 
-const Cube<Float> &
+const Cube<float> &
 VisBufferImpl2::visCubeFloat () const
 {
     return cache_p->floatDataCube_p.get ();
 }
 
 void
-VisBufferImpl2::setVisCubeFloat (const Cube<Float> & value)
+VisBufferImpl2::setVisCubeFloat (const Cube<float> & value)
 {
     cache_p->floatDataCube_p.set (value);
 }
 
-const Vector<Cube<Float>> &
+const Vector<Cube<float>> &
 VisBufferImpl2::visCubesFloat () const
 {
     return cache_p->floatDataCubes_p.get ();
 }
 
 void
-VisBufferImpl2::setVisCubesFloat (const Vector<Cube<Float>> & value)
+VisBufferImpl2::setVisCubesFloat (const Vector<Cube<float>> & value)
 {
     cache_p->floatDataCubes_p.set (value);
 }
@@ -2092,7 +2092,7 @@ VisBufferImpl2::setVisCubesModel (const Vector<Cube<Complex>> & value)
 //}
 
 ms::MsRow *
-VisBufferImpl2::getRow (Int row) const
+VisBufferImpl2::getRow (int row) const
 {
     ms::MsRow * msRow = new ms::Vbi2MsRow (row, this);
 
@@ -2100,7 +2100,7 @@ VisBufferImpl2::getRow (Int row) const
 }
 
 ms::MsRow *
-VisBufferImpl2::getRowMutable (Int row)
+VisBufferImpl2::getRowMutable (int row)
 {
     ms::MsRow * msRow  = new ms::Vbi2MsRow (row, this);
 
@@ -2121,16 +2121,16 @@ VisBufferImpl2::getRowMutable (Int row)
 //}
 
 void
-VisBufferImpl2::setVisCubeModel(const Vector<Float>& stokesIn)
+VisBufferImpl2::setVisCubeModel(const Vector<float>& stokesIn)
 {
 
   enum {I, Q, U, V};
 
-  Vector<Float> stokes (4, 0.0);
+  Vector<float> stokes (4, 0.0);
 
   stokes [I] = 1.0;  // Stokes parameters, nominally unpolarized, unit I
 
-  for (uInt i = 0; i < stokesIn.nelements(); ++i){
+  for (unsigned int i = 0; i < stokesIn.nelements(); ++i){
       stokes [i] = stokesIn [i];
   }
 
@@ -2154,7 +2154,7 @@ VisBufferImpl2::setVisCubeModel(const Vector<Float>& stokesIn)
   }
 
   // A map onto the actual correlations in the VisBuffer  (which may be a subset)
-  Vector<Int> corrmap;
+  Vector<int> corrmap;
   corrmap.assign(correlationTypes());  // actual copy, to avoid changing correlationTypes()!
   corrmap -= corrmap(0);
 
@@ -2163,7 +2163,7 @@ VisBufferImpl2::setVisCubeModel(const Vector<Float>& stokesIn)
   // Set the modelVisCube accordingly
   Cube<Complex> visCube (getViiP()->visibilityShape(), 0.0);
 
-  for (Int icorr = 0; icorr < nCorrelations (); ++icorr){
+  for (int icorr = 0; icorr < nCorrelations (); ++icorr){
     if (abs(stokesFinal(corrmap(icorr))) > 0.0) {
       visCube (Slice (icorr, 1, 1), Slice(), Slice()).set(stokesFinal (corrmap (icorr)));
     }
@@ -2234,26 +2234,26 @@ VisBufferImpl2::setVisCubes (const Vector<Cube<Complex>> & value)
 //    cache_p->visibility_p.set (value);
 //}
 
-const Matrix<Float> &
+const Matrix<float> &
 VisBufferImpl2::weight () const
 {
     return cache_p->weight_p.get ();
 }
 
 void
-VisBufferImpl2::setWeight (const Matrix<Float>& value)
+VisBufferImpl2::setWeight (const Matrix<float>& value)
 {
     cache_p->weight_p.set (value);
 }
 
-const Vector<Matrix<Float>> &
+const Vector<Matrix<float>> &
 VisBufferImpl2::weights () const
 {
     return cache_p->weights_p.get ();
 }
 
 void
-VisBufferImpl2::setWeights (const Vector<Matrix<Float>>& value)
+VisBufferImpl2::setWeights (const Vector<Matrix<float>>& value)
 {
     cache_p->weights_p.set (value);
 }
@@ -2270,13 +2270,13 @@ VisBufferImpl2::setWeights (const Vector<Matrix<Float>>& value)
 //    cache_p->weightMat_p.set (value);
 //}
 
-const Cube<Float> &
+const Cube<float> &
 VisBufferImpl2::weightSpectrum () const
 {
     return cache_p->weightSpectrum_p.get ();
 }
 
-Cube<Float> &
+Cube<float> &
 VisBufferImpl2::weightSpectrumRef ()
 {
     return cache_p->weightSpectrum_p.getRef();
@@ -2284,61 +2284,61 @@ VisBufferImpl2::weightSpectrumRef ()
 
 
 void
-VisBufferImpl2::setWeightSpectrum (const Cube<Float>& value)
+VisBufferImpl2::setWeightSpectrum (const Cube<float>& value)
 {
     cache_p->weightSpectrum_p.set (value);
 }
 
-const Vector<Cube<Float>> &
+const Vector<Cube<float>> &
 VisBufferImpl2::weightSpectra () const
 {
     return cache_p->weightSpectra_p.get ();
 }
 
-Vector<Cube<Float>> &
+Vector<Cube<float>> &
 VisBufferImpl2::weightSpectraRef ()
 {
     return cache_p->weightSpectra_p.getRef();
 }
 
 void
-VisBufferImpl2::setWeightSpectra (const Vector<Cube<Float>>& value)
+VisBufferImpl2::setWeightSpectra (const Vector<Cube<float>>& value)
 {
     cache_p->weightSpectra_p.set (value);
 }
 
-const Cube<Float> &
+const Cube<float> &
 VisBufferImpl2::sigmaSpectrum () const
 {
     return cache_p->sigmaSpectrum_p.get ();
 }
 
-Cube<Float> &
+Cube<float> &
 VisBufferImpl2::sigmaSpectrumRef ()
 {
     return cache_p->sigmaSpectrum_p.getRef();
 }
 
 void
-VisBufferImpl2::setSigmaSpectrum (const Cube<Float>& value)
+VisBufferImpl2::setSigmaSpectrum (const Cube<float>& value)
 {
     cache_p->sigmaSpectrum_p.set (value);
 }
 
-const Vector<Cube<Float>> &
+const Vector<Cube<float>> &
 VisBufferImpl2::sigmaSpectra () const
 {
     return cache_p->sigmaSpectra_p.get ();
 }
 
-Vector<Cube<Float>> &
+Vector<Cube<float>> &
 VisBufferImpl2::sigmaSpectraRef ()
 {
     return cache_p->sigmaSpectra_p.getRef();
 }
 
 void
-VisBufferImpl2::setSigmaSpectra (const Vector<Cube<Float>>& value)
+VisBufferImpl2::setSigmaSpectra (const Vector<Cube<float>>& value)
 {
     cache_p->sigmaSpectra_p.set (value);
 }
@@ -2353,7 +2353,7 @@ VisBufferImpl2::setSigmaSpectra (const Vector<Cube<Float>>& value)
 
 
 void
-VisBufferImpl2::fillAntenna1 (Vector<Int>& value) const
+VisBufferImpl2::fillAntenna1 (Vector<int>& value) const
 {
   CheckVisIter ();
 
@@ -2362,7 +2362,7 @@ VisBufferImpl2::fillAntenna1 (Vector<Int>& value) const
 
 
 void
-VisBufferImpl2::fillAntenna2 (Vector<Int>& value) const
+VisBufferImpl2::fillAntenna2 (Vector<int>& value) const
 {
   CheckVisIter ();
 
@@ -2370,7 +2370,7 @@ VisBufferImpl2::fillAntenna2 (Vector<Int>& value) const
 }
 
 void
-VisBufferImpl2::fillArrayId (Vector<Int>& value) const
+VisBufferImpl2::fillArrayId (Vector<int>& value) const
 {
   CheckVisIter ();
 
@@ -2378,7 +2378,7 @@ VisBufferImpl2::fillArrayId (Vector<Int>& value) const
 }
 
 void
-VisBufferImpl2::fillCorrType (Vector<Int>& value) const
+VisBufferImpl2::fillCorrType (Vector<int>& value) const
 {
   CheckVisIter ();
 
@@ -2434,7 +2434,7 @@ VisBufferImpl2::fillCubesObserved (Vector<Cube <Complex>> & value) const
 }
 
 void
-VisBufferImpl2::fillDataDescriptionId  (Int& value) const
+VisBufferImpl2::fillDataDescriptionId  (int& value) const
 {
   CheckVisIter ();
 
@@ -2442,7 +2442,7 @@ VisBufferImpl2::fillDataDescriptionId  (Int& value) const
 }
 
 void
-VisBufferImpl2::fillDataDescriptionIds  (Vector<Int>& value) const
+VisBufferImpl2::fillDataDescriptionIds  (Vector<int>& value) const
 {
   CheckVisIter ();
 
@@ -2478,9 +2478,9 @@ VisBufferImpl2::fillDirection2 (Vector<MDirection>& value) const
 
 void
 VisBufferImpl2::fillDirectionAux (Vector<MDirection>& value,
-                                  const Vector<Int> & antenna,
-                                  const Vector<Int> &feed,
-                                  const Vector<Float> & feedPa) const
+                                  const Vector<int> & antenna,
+                                  const Vector<int> &feed,
+                                  const Vector<float> & feedPa) const
 {
     value.resize (nRows());
 
@@ -2498,7 +2498,7 @@ VisBufferImpl2::fillDirectionAux (Vector<MDirection>& value,
     }
 
 
-    for (uInt row = 0; row < antenna.nelements(); ++row) {
+    for (unsigned int row = 0; row < antenna.nelements(); ++row) {
 
         DebugAssert(antenna (row) >= 0 && feed (row) >= 0, AipsError);
 
@@ -2512,15 +2512,15 @@ VisBufferImpl2::fillDirectionAux (Vector<MDirection>& value,
 
         if (!getViiP()->allBeamOffsetsZero()) {
 
-            RigidVector<Double, 2> beamOffset = getViiP()->getBeamOffsets()(0, antenna (row),
+            RigidVector<double, 2> beamOffset = getViiP()->getBeamOffsets()(0, antenna (row),
                                                                            feed (row));
 
             if (downcase (getViiP()->antennaMounts()(antenna (row))) == "alt-az") {
 
-                SquareMatrix<Double, 2> xform(SquareMatrix<Double, 2>::General);
+                SquareMatrix<double, 2> xform(SquareMatrix<double, 2>::General);
 
-                Double cpa = cos(feedPa(row));
-                Double spa = sin(feedPa(row));
+                double cpa = cos(feedPa(row));
+                double spa = sin(feedPa(row));
 
                 xform(0, 0) = cpa;
                 xform(1, 1) = cpa;
@@ -2537,7 +2537,7 @@ VisBufferImpl2::fillDirectionAux (Vector<MDirection>& value,
 }
 
 void
-VisBufferImpl2::fillExposure (Vector<Double>& value) const
+VisBufferImpl2::fillExposure (Vector<double>& value) const
 {
   CheckVisIter ();
 
@@ -2545,7 +2545,7 @@ VisBufferImpl2::fillExposure (Vector<Double>& value) const
 }
 
 void
-VisBufferImpl2::fillFeed1 (Vector<Int>& value) const
+VisBufferImpl2::fillFeed1 (Vector<int>& value) const
 {
   CheckVisIter ();
 
@@ -2553,7 +2553,7 @@ VisBufferImpl2::fillFeed1 (Vector<Int>& value) const
 }
 
 void
-VisBufferImpl2::fillFeed2 (Vector<Int>& value) const
+VisBufferImpl2::fillFeed2 (Vector<int>& value) const
 {
   CheckVisIter ();
 
@@ -2561,7 +2561,7 @@ VisBufferImpl2::fillFeed2 (Vector<Int>& value) const
 }
 
 void
-VisBufferImpl2::fillFeedPa1 (Vector <Float> & feedPa) const
+VisBufferImpl2::fillFeedPa1 (Vector <float> & feedPa) const
 {
   CheckVisIterBase ();
 
@@ -2578,7 +2578,7 @@ VisBufferImpl2::fillFeedPa1 (Vector <Float> & feedPa) const
 
 
 void
-VisBufferImpl2::fillFeedPa2 (Vector <Float> & feedPa) const
+VisBufferImpl2::fillFeedPa2 (Vector <float> & feedPa) const
 {
   CheckVisIterBase ();
 
@@ -2594,13 +2594,13 @@ VisBufferImpl2::fillFeedPa2 (Vector <Float> & feedPa) const
 }
 
 void
-VisBufferImpl2::fillFeedPaAux (Vector <Float> & feedPa,
-                              const Vector <Int> & antenna,
-                              const Vector <Int> & feed) const
+VisBufferImpl2::fillFeedPaAux (Vector <float> & feedPa,
+                              const Vector <int> & antenna,
+                              const Vector <int> & feed) const
 {
-  for (uInt row = 0; row < feedPa.nelements(); ++row) {
+  for (unsigned int row = 0; row < feedPa.nelements(); ++row) {
 
-    const Vector<Float>& antennaPointingAngle = this->feedPa (time ()(row));
+    const Vector<float>& antennaPointingAngle = this->feedPa (time ()(row));
 
     Assert(antenna (row) >= 0 && antenna (row) < (int) antennaPointingAngle.nelements());
 
@@ -2621,7 +2621,7 @@ VisBufferImpl2::fillFeedPaAux (Vector <Float> & feedPa,
 }
 
 void
-VisBufferImpl2::fillFieldId (Vector<Int>& value) const
+VisBufferImpl2::fillFieldId (Vector<int>& value) const
 {
   CheckVisIter ();
 
@@ -2629,7 +2629,7 @@ VisBufferImpl2::fillFieldId (Vector<Int>& value) const
 }
 
 void
-VisBufferImpl2::fillFlag (Matrix<Bool>& value) const
+VisBufferImpl2::fillFlag (Matrix<bool>& value) const
 {
   CheckVisIter ();
 
@@ -2637,7 +2637,7 @@ VisBufferImpl2::fillFlag (Matrix<Bool>& value) const
 }
 
 void
-VisBufferImpl2::fillFlagCategory (Array<Bool>& value) const
+VisBufferImpl2::fillFlagCategory (Array<bool>& value) const
 {
   CheckVisIter();
 
@@ -2645,7 +2645,7 @@ VisBufferImpl2::fillFlagCategory (Array<Bool>& value) const
 }
 
 void
-VisBufferImpl2::fillFlagCube (Cube<Bool>& value) const
+VisBufferImpl2::fillFlagCube (Cube<bool>& value) const
 {
   CheckVisIter ();
 
@@ -2653,7 +2653,7 @@ VisBufferImpl2::fillFlagCube (Cube<Bool>& value) const
 }
 
 void
-VisBufferImpl2::fillFlagCubes (Vector<Cube<Bool>>& value) const
+VisBufferImpl2::fillFlagCubes (Vector<Cube<bool>>& value) const
 {
   CheckVisIter ();
 
@@ -2661,7 +2661,7 @@ VisBufferImpl2::fillFlagCubes (Vector<Cube<Bool>>& value) const
 }
 
 void
-VisBufferImpl2::fillFlagRow (Vector<Bool>& value) const
+VisBufferImpl2::fillFlagRow (Vector<bool>& value) const
 {
   CheckVisIter ();
 
@@ -2669,7 +2669,7 @@ VisBufferImpl2::fillFlagRow (Vector<Bool>& value) const
 }
 
 void
-VisBufferImpl2::fillFloatData (Cube<Float>& value) const
+VisBufferImpl2::fillFloatData (Cube<float>& value) const
 {
   CheckVisIter ();
 
@@ -2677,7 +2677,7 @@ VisBufferImpl2::fillFloatData (Cube<Float>& value) const
 }
 
 void
-VisBufferImpl2::fillFloatCubes (Vector<Cube<Float>>& value) const
+VisBufferImpl2::fillFloatCubes (Vector<Cube<float>>& value) const
 {
   CheckVisIter ();
 
@@ -2685,7 +2685,7 @@ VisBufferImpl2::fillFloatCubes (Vector<Cube<Float>>& value) const
 }
 
 void
-VisBufferImpl2::fillImagingWeight (Matrix<Float> & value) const
+VisBufferImpl2::fillImagingWeight (Matrix<float> & value) const
 {
     const VisImagingWeight & weightGenerator = getViiP()->getImagingWeightGenerator ();
 
@@ -2696,9 +2696,9 @@ VisBufferImpl2::fillImagingWeight (Matrix<Float> & value) const
 
     value.resize (IPosition (2, nChannels(), nRows()));
 
-    Matrix<Bool> flagMat;
+    Matrix<bool> flagMat;
     flagMat.assign(flagCube().yzPlane(0));
-    std::logical_and<Bool> andOp;
+    std::logical_and<bool> andOp;
 
     /*
     Vector<Float> wts (nRows (), 0);
@@ -2708,8 +2708,8 @@ VisBufferImpl2::fillImagingWeight (Matrix<Float> & value) const
     */
 
     // Extract weights correctly
-    Matrix<Float> wtm;  // [nchan,nrow]
-    Cube<Float> wtc;  //  [ncorr,nchan,nrow]
+    Matrix<float> wtm;  // [nchan,nrow]
+    Cube<float> wtc;  //  [ncorr,nchan,nrow]
     if (getViiP()->weightSpectrumExists())
       wtc.reference(weightSpectrum());
     else 
@@ -2719,10 +2719,10 @@ VisBufferImpl2::fillImagingWeight (Matrix<Float> & value) const
     weightGenerator.unPolChanWeight(wtm,wtc);
 
 
-    for (Int i = 1; i < nCorrelations(); ++ i){
+    for (int i = 1; i < nCorrelations(); ++ i){
 
-        Matrix<Bool> flagPlane = flagCube().yzPlane(i);
-        arrayTransform<Bool,Bool,Bool,std::logical_and<Bool> > (flagMat, flagPlane, flagMat, andOp);
+        Matrix<bool> flagPlane = flagCube().yzPlane(i);
+        arrayTransform<bool,bool,bool,std::logical_and<bool> > (flagMat, flagPlane, flagMat, andOp);
     }
 
     if (weightGenerator.getType () == "uniform") {
@@ -2753,7 +2753,7 @@ VisBufferImpl2::fillJonesC (Vector<SquareMatrix<Complex, 2> >& value) const
 }
 
 void
-VisBufferImpl2::fillNAntennas (Int & value) const
+VisBufferImpl2::fillNAntennas (int & value) const
 {
   CheckVisIter ();
 
@@ -2761,7 +2761,7 @@ VisBufferImpl2::fillNAntennas (Int & value) const
 }
 
 void
-VisBufferImpl2::fillNChannel (Int &) const
+VisBufferImpl2::fillNChannel (int &) const
 {
   CheckVisIter ();
 
@@ -2771,7 +2771,7 @@ VisBufferImpl2::fillNChannel (Int &) const
 }
 
 void
-VisBufferImpl2::fillNCorr (Int &) const
+VisBufferImpl2::fillNCorr (int &) const
 {
   CheckVisIter ();
 
@@ -2781,7 +2781,7 @@ VisBufferImpl2::fillNCorr (Int &) const
 }
 
 void
-VisBufferImpl2::fillNRow (Int&) const
+VisBufferImpl2::fillNRow (int&) const
 {
   CheckVisIter ();
 
@@ -2791,7 +2791,7 @@ VisBufferImpl2::fillNRow (Int&) const
 }
 
 void
-VisBufferImpl2::fillNShapes (Int&) const
+VisBufferImpl2::fillNShapes (int&) const
 {
   CheckVisIter ();
 
@@ -2811,7 +2811,7 @@ VisBufferImpl2::fillNRowPerShape (Vector<rownr_t> &) const
 }
 
 void
-VisBufferImpl2::fillNChannelPerShape (Vector<Int> &) const
+VisBufferImpl2::fillNChannelPerShape (Vector<int> &) const
 {
   CheckVisIter ();
 
@@ -2821,7 +2821,7 @@ VisBufferImpl2::fillNChannelPerShape (Vector<Int> &) const
 }
 
 void
-VisBufferImpl2::fillNCorrPerShape (Vector<Int> &) const
+VisBufferImpl2::fillNCorrPerShape (Vector<int> &) const
 {
   CheckVisIter ();
 
@@ -2831,7 +2831,7 @@ VisBufferImpl2::fillNCorrPerShape (Vector<Int> &) const
 }
 
 void
-VisBufferImpl2::fillObservationId (Vector<Int>& value) const
+VisBufferImpl2::fillObservationId (Vector<int>& value) const
 {
   CheckVisIter();
 
@@ -2847,7 +2847,7 @@ VisBufferImpl2::fillPhaseCenter (MDirection& value) const
 }
 
 void
-VisBufferImpl2::fillPolFrame (Int& value) const
+VisBufferImpl2::fillPolFrame (int& value) const
 {
   CheckVisIter ();
 
@@ -2855,7 +2855,7 @@ VisBufferImpl2::fillPolFrame (Int& value) const
 }
 
 void
-VisBufferImpl2::fillPolarizationId (Int& value) const
+VisBufferImpl2::fillPolarizationId (int& value) const
 {
   CheckVisIter ();
 
@@ -2863,7 +2863,7 @@ VisBufferImpl2::fillPolarizationId (Int& value) const
 }
 
 void
-VisBufferImpl2::fillProcessorId (Vector<Int>& value) const
+VisBufferImpl2::fillProcessorId (Vector<int>& value) const
 {
   CheckVisIter();
 
@@ -2880,7 +2880,7 @@ VisBufferImpl2::fillRowIds (Vector<rownr_t>& value) const
 
 
 void
-VisBufferImpl2::fillScan (Vector<Int>& value) const
+VisBufferImpl2::fillScan (Vector<int>& value) const
 {
   CheckVisIter ();
 
@@ -2888,14 +2888,14 @@ VisBufferImpl2::fillScan (Vector<Int>& value) const
 }
 
 void
-VisBufferImpl2::fillSigma (Matrix<Float>& value) const
+VisBufferImpl2::fillSigma (Matrix<float>& value) const
 {
   CheckVisIter ();
   getViiP()->sigma (value);
 }
 
 void
-VisBufferImpl2::fillSigmas (Vector<Matrix<Float>>& value) const
+VisBufferImpl2::fillSigmas (Vector<Matrix<float>>& value) const
 {
   CheckVisIter ();
 
@@ -2911,7 +2911,7 @@ VisBufferImpl2::fillSigmas (Vector<Matrix<Float>>& value) const
 //}
 
 void
-VisBufferImpl2::fillSpectralWindows (Vector<Int>& value) const
+VisBufferImpl2::fillSpectralWindows (Vector<int>& value) const
 {
   CheckVisIter ();
 
@@ -2919,7 +2919,7 @@ VisBufferImpl2::fillSpectralWindows (Vector<Int>& value) const
 }
 
 void
-VisBufferImpl2::fillStateId (Vector<Int>& value) const
+VisBufferImpl2::fillStateId (Vector<int>& value) const
 {
   CheckVisIter();
 
@@ -2928,7 +2928,7 @@ VisBufferImpl2::fillStateId (Vector<Int>& value) const
 
 
 void
-VisBufferImpl2::fillTime (Vector<Double>& value) const
+VisBufferImpl2::fillTime (Vector<double>& value) const
 {
   CheckVisIter ();
 
@@ -2936,7 +2936,7 @@ VisBufferImpl2::fillTime (Vector<Double>& value) const
 }
 
 void
-VisBufferImpl2::fillTimeCentroid (Vector<Double>& value) const
+VisBufferImpl2::fillTimeCentroid (Vector<double>& value) const
 {
   CheckVisIter ();
 
@@ -2944,7 +2944,7 @@ VisBufferImpl2::fillTimeCentroid (Vector<Double>& value) const
 }
 
 void
-VisBufferImpl2::fillTimeInterval (Vector<Double>& value) const
+VisBufferImpl2::fillTimeInterval (Vector<double>& value) const
 {
   CheckVisIter ();
 
@@ -2952,7 +2952,7 @@ VisBufferImpl2::fillTimeInterval (Vector<Double>& value) const
 }
 
 void
-VisBufferImpl2::fillUvw (Matrix<Double>& value) const
+VisBufferImpl2::fillUvw (Matrix<double>& value) const
 {
   CheckVisIter ();
 
@@ -2985,7 +2985,7 @@ VisBufferImpl2::fillUvw (Matrix<Double>& value) const
 
 
 void
-VisBufferImpl2::fillWeight (Matrix<Float>& value) const
+VisBufferImpl2::fillWeight (Matrix<float>& value) const
 {
   CheckVisIter ();
 
@@ -2993,7 +2993,7 @@ VisBufferImpl2::fillWeight (Matrix<Float>& value) const
 }
 
 void
-VisBufferImpl2::fillWeights (Vector<Matrix<Float>>& value) const
+VisBufferImpl2::fillWeights (Vector<Matrix<float>>& value) const
 {
   CheckVisIter ();
 
@@ -3001,7 +3001,7 @@ VisBufferImpl2::fillWeights (Vector<Matrix<Float>>& value) const
 }
 
 void
-VisBufferImpl2::fillWeightSpectrum (Cube<Float>& value) const
+VisBufferImpl2::fillWeightSpectrum (Cube<float>& value) const
 {
     CheckVisIter ();
 
@@ -3013,7 +3013,7 @@ VisBufferImpl2::fillWeightSpectrum (Cube<Float>& value) const
 
         // Weight spectrum doesn't exist so create on using the weight column.
 
-        Matrix<Float> theWeights;
+        Matrix<float> theWeights;
         theWeights = weight();  // need a mutable copy so ensure no sharing.
 
         // The weight is the sum of the weight across all channels
@@ -3030,12 +3030,12 @@ VisBufferImpl2::fillWeightSpectrum (Cube<Float>& value) const
         //                  Or even better direct array assignment
         for (rownr_t row = 0; row < nRows(); row ++){
 
-            for (Int correlation = 0; correlation < nCorrelations (); correlation ++){
+            for (int correlation = 0; correlation < nCorrelations (); correlation ++){
 
-                Int nChan = nChannels();
+                int nChan = nChannels();
                 float theWeight = theWeights (correlation, row);
 
-                for (Int channel = 0; channel < nChan; channel ++){
+                for (int channel = 0; channel < nChan; channel ++){
 
                     value (correlation, channel, row) = theWeight;
                 }
@@ -3046,7 +3046,7 @@ VisBufferImpl2::fillWeightSpectrum (Cube<Float>& value) const
 }
 
 void
-VisBufferImpl2::fillWeightSpectra (Vector<Cube<Float>>& value) const
+VisBufferImpl2::fillWeightSpectra (Vector<Cube<float>>& value) const
 {
     CheckVisIter ();
 
@@ -3074,11 +3074,11 @@ VisBufferImpl2::fillWeightSpectra (Vector<Cube<Float>>& value) const
 
             for (rownr_t row = 0; row < nRows; row ++){
 
-                for (Int correlation = 0; correlation < nCorrelations; correlation ++){
+                for (int correlation = 0; correlation < nCorrelations; correlation ++){
 
                     float theWeight = theWeights[ishape] (correlation, row);
 
-                    for (Int channel = 0; channel < nChannels; channel ++){
+                    for (int channel = 0; channel < nChannels; channel ++){
                     
                         value[ishape] (correlation, channel, row) = theWeight;
                     }
@@ -3090,7 +3090,7 @@ VisBufferImpl2::fillWeightSpectra (Vector<Cube<Float>>& value) const
 }
 
 void
-VisBufferImpl2::fillSigmaSpectrum (Cube<Float>& value) const
+VisBufferImpl2::fillSigmaSpectrum (Cube<float>& value) const
 {
     CheckVisIter ();
 
@@ -3106,7 +3106,7 @@ VisBufferImpl2::fillSigmaSpectrum (Cube<Float>& value) const
 
         // Sigma spectrum doesn't exist so create on using the sigma column.
 
-        const Matrix<Float> & theSigmas = sigma();
+        const Matrix<float> & theSigmas = sigma();
         /////theSigmas = sigma();  // need a mutable copy so ensure no sharing.
 
         value.resize (IPosition (3, nCorrelations, nChannels, nRows));
@@ -3118,11 +3118,11 @@ VisBufferImpl2::fillSigmaSpectrum (Cube<Float>& value) const
 
         for (rownr_t row = 0; row < nRows; row ++){
 
-            for (Int correlation = 0; correlation < nCorrelations; correlation ++){
+            for (int correlation = 0; correlation < nCorrelations; correlation ++){
 
                 float theSigma = theSigmas (correlation, row);
 
-                for (Int channel = 0; channel < nChannels; channel ++){
+                for (int channel = 0; channel < nChannels; channel ++){
 
                     value (correlation, channel, row) = theSigma;
                 }
@@ -3133,7 +3133,7 @@ VisBufferImpl2::fillSigmaSpectrum (Cube<Float>& value) const
 }
 
 void
-VisBufferImpl2::fillSigmaSpectra (Vector<Cube<Float>>& value) const
+VisBufferImpl2::fillSigmaSpectra (Vector<Cube<float>>& value) const
 {
     CheckVisIter ();
 
@@ -3161,11 +3161,11 @@ VisBufferImpl2::fillSigmaSpectra (Vector<Cube<Float>>& value) const
 
             for (rownr_t row = 0; row < nRows; row ++){
 
-                for (Int correlation = 0; correlation < nCorrelations; correlation ++){
+                for (int correlation = 0; correlation < nCorrelations; correlation ++){
 
                     float theSigma = theSigmas[ishape] (correlation, row);
 
-                    for (Int channel = 0; channel < nChannels; channel ++){
+                    for (int channel = 0; channel < nChannels; channel ++){
                     
                         value[ishape] (correlation, channel, row) = theSigma;
                     }
@@ -3176,13 +3176,13 @@ VisBufferImpl2::fillSigmaSpectra (Vector<Cube<Float>>& value) const
     }
 }
 
-Float
-VisBufferImpl2::getWeightScaled (Int row) const
+float
+VisBufferImpl2::getWeightScaled (int row) const
 {
-    Float sum = 0;
-    Int n = nCorrelations();
+    float sum = 0;
+    int n = nCorrelations();
 
-    for (Int correlation = 0; correlation < n; ++ correlation){
+    for (int correlation = 0; correlation < n; ++ correlation){
 
         sum += getWeightScaled (correlation, row);
     }
@@ -3190,8 +3190,8 @@ VisBufferImpl2::getWeightScaled (Int row) const
     return sum / n;
 }
 
-Float
-VisBufferImpl2::getWeightScaled (Int correlation, Int row) const
+float
+VisBufferImpl2::getWeightScaled (int correlation, int row) const
 {
     if (flagRow () (row)){
         return 0;
@@ -3199,10 +3199,10 @@ VisBufferImpl2::getWeightScaled (Int correlation, Int row) const
 
     if (weightSpectrumPresent()){
 
-        Float sum = 0;
-        Int n = nChannels ();
+        float sum = 0;
+        int n = nChannels ();
 
-        for (Int channel = 0; channel < n; ++ channel){
+        for (int channel = 0; channel < n; ++ channel){
 
             sum += getWeightScaled (correlation, channel, row);
 
@@ -3212,7 +3212,7 @@ VisBufferImpl2::getWeightScaled (Int correlation, Int row) const
     }
     else {
 
-        Float theWeight = weight () (correlation, row);
+        float theWeight = weight () (correlation, row);
 
         if (state_p->weightScaling_p != nullptr){
             theWeight = (* state_p->weightScaling_p) (theWeight);
@@ -3222,14 +3222,14 @@ VisBufferImpl2::getWeightScaled (Int correlation, Int row) const
     }
 }
 
-Float
-VisBufferImpl2::getWeightScaled (Int correlation, Int channel, Int row) const
+float
+VisBufferImpl2::getWeightScaled (int correlation, int channel, int row) const
 {
     // Get the weight from the weightSpectrum if it is present (either it was
     // read from the MS or it was set by the user); otherwise get the weight
     // from the weight column.
 
-    Float theWeight = 0;
+    float theWeight = 0;
 
     if (weightSpectrumPresent ()){
 
@@ -3248,13 +3248,13 @@ VisBufferImpl2::getWeightScaled (Int correlation, Int channel, Int row) const
     return theWeight;
 }
 
-Float
-VisBufferImpl2::getSigmaScaled (Int row) const
+float
+VisBufferImpl2::getSigmaScaled (int row) const
 {
-    Float sum = 0;
-    Int n = nCorrelations();
+    float sum = 0;
+    int n = nCorrelations();
 
-    for (Int correlation = 0; correlation < n; ++ correlation){
+    for (int correlation = 0; correlation < n; ++ correlation){
 
         sum += getWeightScaled (correlation, row);
     }
@@ -3262,8 +3262,8 @@ VisBufferImpl2::getSigmaScaled (Int row) const
     return sum / n;
 }
 
-Float
-VisBufferImpl2::getSigmaScaled (Int correlation, Int row) const
+float
+VisBufferImpl2::getSigmaScaled (int correlation, int row) const
 {
     if (flagRow () (row)){
         return 0;
@@ -3271,10 +3271,10 @@ VisBufferImpl2::getSigmaScaled (Int correlation, Int row) const
 
     if (weightSpectrumPresent()){
 
-        Float sum = 0;
-        Int n = nChannels ();
+        float sum = 0;
+        int n = nChannels ();
 
-        for (Int channel = 0; channel < n; ++ channel){
+        for (int channel = 0; channel < n; ++ channel){
 
             sum += getWeightScaled (correlation, channel, row);
 
@@ -3284,7 +3284,7 @@ VisBufferImpl2::getSigmaScaled (Int correlation, Int row) const
     }
     else {
 
-        Float theWeight = weight () (correlation, row);
+        float theWeight = weight () (correlation, row);
 
         if (state_p->weightScaling_p != nullptr){
             theWeight = (* state_p->weightScaling_p) (theWeight);
@@ -3294,14 +3294,14 @@ VisBufferImpl2::getSigmaScaled (Int correlation, Int row) const
     }
 }
 
-Float
-VisBufferImpl2::getSigmaScaled (Int correlation, Int channel, Int row) const
+float
+VisBufferImpl2::getSigmaScaled (int correlation, int channel, int row) const
 {
     // Get the weight from the weightSpectrum if it is present (either it was
     // read from the MS or it was set by the user); otherwise get the weight
     // from the weight column.
 
-    Float theWeight = 0;
+    float theWeight = 0;
 
     if (weightSpectrumPresent ()){
 
@@ -3326,19 +3326,19 @@ VisBufferImpl2::getWeightScaling () const
     return state_p->weightScaling_p;
 }
 
-Bool
+bool
 VisBufferImpl2::weightSpectrumPresent () const
 {
-    Bool present = cache_p->weightSpectrum_p.isPresent() ||
+    bool present = cache_p->weightSpectrum_p.isPresent() ||
                    (isAttached() && getViiP()->weightSpectrumExists());
 
     return present;
 }
 
-Bool
+bool
 VisBufferImpl2::sigmaSpectrumPresent () const
 {
-    Bool present = cache_p->sigmaSpectrum_p.isPresent() ||
+    bool present = cache_p->sigmaSpectrum_p.isPresent() ||
                    (isAttached() && getViiP()->sigmaSpectrumExists());
 
     return present;

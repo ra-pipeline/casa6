@@ -110,8 +110,8 @@ EVLASwPow::EVLASwPow(VisSet& vs) :
   GJones(vs),              // immediate parent
   sysPowTabName_(vs.syspowerTableName()),
   calDevTabName_(vs.caldeviceTableName()),
-  correff_(Float(0.932)),     // EVLA-specific net corr efficiency (4bit)
-  frgrotscale_(Float(1.176)), // EVLA-specific fringe rotation mean _scale_
+  correff_(float(0.932)),     // EVLA-specific net corr efficiency (4bit)
+  frgrotscale_(float(1.176)), // EVLA-specific fringe rotation mean _scale_
   //nyquist_(1.0),
   effChBW_()
 
@@ -124,19 +124,19 @@ EVLASwPow::EVLASwPow(VisSet& vs) :
   // Get spw total bandwidths
   const MSSpWindowColumns& spwcols = vs.iter().msColumns().spectralWindow();
   effChBW_.resize(nSpw());
-  for (Int ispw=0;ispw<nSpw();++ispw) 
-    effChBW_(ispw)=Vector<Double>(spwcols.effectiveBW()(0))(0);
+  for (int ispw=0;ispw<nSpw();++ispw) 
+    effChBW_(ispw)=Vector<double>(spwcols.effectiveBW()(0))(0);
   
 }
 
-EVLASwPow::EVLASwPow(String msname,Int MSnAnt,Int MSnSpw) :
+EVLASwPow::EVLASwPow(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   GJones(msname,MSnAnt,MSnSpw),             // immediate parent
   sysPowTabName_(""),
   calDevTabName_(""),
-  correff_(Float(0.932)),     // EVLA-specific net corr efficiency (4bit)
-  frgrotscale_(Float(1.176)), // EVLA-specific fringe rotation mean _scale_
+  correff_(float(0.932)),     // EVLA-specific net corr efficiency (4bit)
+  frgrotscale_(float(1.176)), // EVLA-specific fringe rotation mean _scale_
   //nyquist_(1.0),
   effChBW_()
 
@@ -157,8 +157,8 @@ EVLASwPow::EVLASwPow(String msname,Int MSnAnt,Int MSnSpw) :
   MSColumns mscol(ms);
   const MSSpWindowColumns& spwcols = mscol.spectralWindow();
   effChBW_.resize(nSpw());
-  for (Int ispw=0;ispw<nSpw();++ispw) 
-    effChBW_(ispw)=Vector<Double>(spwcols.effectiveBW()(0))(0);
+  for (int ispw=0;ispw<nSpw();++ispw) 
+    effChBW_(ispw)=Vector<double>(spwcols.effectiveBW()(0))(0);
   
 }
 
@@ -168,8 +168,8 @@ EVLASwPow::EVLASwPow(const MSMetaInfoForCal& msmc) :
   GJones(msmc),             // immediate parent
   sysPowTabName_(""),
   calDevTabName_(""),
-  correff_(Float(0.932)),     // EVLA-specific net corr efficiency (4bit)
-  frgrotscale_(Float(1.176)), // EVLA-specific fringe rotation mean _scale_
+  correff_(float(0.932)),     // EVLA-specific net corr efficiency (4bit)
+  frgrotscale_(float(1.176)), // EVLA-specific fringe rotation mean _scale_
   //nyquist_(1.0),
   effChBW_()
 
@@ -190,12 +190,12 @@ EVLASwPow::EVLASwPow(const MSMetaInfoForCal& msmc) :
   MSColumns mscol(ms);
   const MSSpWindowColumns& spwcols = mscol.spectralWindow();
   effChBW_.resize(nSpw());
-  for (Int ispw=0;ispw<nSpw();++ispw) 
-    effChBW_(ispw)=Vector<Double>(spwcols.effectiveBW()(0))(0);
+  for (int ispw=0;ispw<nSpw();++ispw) 
+    effChBW_(ispw)=Vector<double>(spwcols.effectiveBW()(0))(0);
   
 }
 
-EVLASwPow::EVLASwPow(const Int& nAnt) :
+EVLASwPow::EVLASwPow(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   GJones(nAnt)
@@ -270,10 +270,10 @@ void EVLASwPow::specify(const Record& specify) {
   logSink() << "Filling switched-power (" << sptype(swptype) << ") data from the SYSPOWER table." << LogIO::POST;
 
   // The net digital factor for antenna-based (voltage) gain
-  Float dig=sqrt(correff_*frgrotscale_);
+  float dig=sqrt(correff_*frgrotscale_);
 
   // Keep a count of the number of Tsys found per spw/ant
-  Matrix<Int> goodcount(nSpw(),nElem(),0), badcount(nSpw(),nElem(),0);
+  Matrix<int> goodcount(nSpw(),nElem(),0), badcount(nSpw(),nElem(),0);
 
   Block<String> columns(2);
   columns[0] = "TIME";
@@ -282,7 +282,7 @@ void EVLASwPow::specify(const Record& specify) {
   TableIterator sysPowIter(sysPowTab,columns);
 
   // Count iterations
-  Int niter(0);
+  int niter(0);
   while (!sysPowIter.pastEnd()) {
     ++niter;
     sysPowIter.next();
@@ -293,13 +293,13 @@ void EVLASwPow::specify(const Record& specify) {
 
   // Iterate
   // Vectors for referencing slices of working info
-  Vector<Float> currpsum,currpdif,currrq,currtcal,gain,tsys;  
+  Vector<float> currpsum,currpdif,currrq,currtcal,gain,tsys;  
 
   // Emit progress meter reports (at least until we improve performance)
   cerr << "Switched-Power ("+sptype(swptype)+") calculation: 0";
   ProgressMeter pm(0.,niter , "", "", "", "", true, niter/100);
 
-  Int iter(0);
+  int iter(0);
   while (!sysPowIter.pastEnd()) {
 
     // Update the progress meter
@@ -307,23 +307,23 @@ void EVLASwPow::specify(const Record& specify) {
 
     Table itab(sysPowIter.table());
 
-    ScalarColumn<Int> spwCol(itab,"SPECTRAL_WINDOW_ID");
-    ScalarColumn<Double> timeCol(itab,"TIME");
-    ScalarColumn<Double> intervalCol(itab,"INTERVAL");
-    ScalarColumn<Int> antCol(itab,"ANTENNA_ID");
-    ArrayColumn<Float> swsumCol(itab,"SWITCHED_SUM");
-    ArrayColumn<Float> swdiffCol(itab,"SWITCHED_DIFF");
-    ArrayColumn<Float> rqCol(itab,"REQUANTIZER_GAIN");
+    ScalarColumn<int> spwCol(itab,"SPECTRAL_WINDOW_ID");
+    ScalarColumn<double> timeCol(itab,"TIME");
+    ScalarColumn<double> intervalCol(itab,"INTERVAL");
+    ScalarColumn<int> antCol(itab,"ANTENNA_ID");
+    ArrayColumn<float> swsumCol(itab,"SWITCHED_SUM");
+    ArrayColumn<float> swdiffCol(itab,"SWITCHED_DIFF");
+    ArrayColumn<float> rqCol(itab,"REQUANTIZER_GAIN");
 
-    Int ispw=spwCol(0);
+    int ispw=spwCol(0);
 
-    Double timestamp=timeCol(0);
+    double timestamp=timeCol(0);
     //    Double interval=intervalCol(0);
 
-    Vector<Int> ants;
+    Vector<int> ants;
     antCol.getColumn(ants);
 
-    Matrix<Float> psum,pdif,rq;
+    Matrix<float> psum,pdif,rq;
     swsumCol.getColumn(psum);
     swdiffCol.getColumn(pdif);
     rqCol.getColumn(rq);
@@ -333,7 +333,7 @@ void EVLASwPow::specify(const Record& specify) {
     AlwaysAssert(psumshape.isEqual(pdifshape),AipsError);
 
     // the number of receptors
-    Int nrec=psumshape(0);
+    int nrec=psumshape(0);
 
     // Now prepare to record pars in the caltable
     currSpw()=ispw;
@@ -348,8 +348,8 @@ void EVLASwPow::specify(const Record& specify) {
     solveAllParSNR()=1.0;
 
     IPosition blc(3,0,0,0),trc(3,2*nrec-1,0,0),stp(3,nrec,1,1);
-    for (uInt iant=0;iant<ants.nelements();++iant) {
-      Int thisant=ants(iant);
+    for (unsigned int iant=0;iant<ants.nelements();++iant) {
+      int thisant=ants(iant);
 
       // Reference this ant's info
       currpsum.reference(psum.column(iant));
@@ -358,7 +358,7 @@ void EVLASwPow::specify(const Record& specify) {
       currtcal.reference(tcals_.xyPlane(ispw).column(thisant));
 
       // If any of the required values are goofy, we'll skip this antenna
-      Bool good;
+      bool good;
       switch (swptype) {
       case EVLASwPow::SWPOW: {
 	good=(allGT(currtcal,FLT_EPSILON) &&
@@ -463,8 +463,8 @@ void EVLASwPow::specify(const Record& specify) {
   //  assignCTScanField(*ct_,msName());
 
   logSink() << "GOOD gain counts per spw for antenna Ids 0-"<<nElem()-1<<":" << LogIO::POST;
-  for (Int ispw=0;ispw<nSpw();++ispw) {
-    Vector<Int> goodcountspw(goodcount.row(ispw));
+  for (int ispw=0;ispw<nSpw();++ispw) {
+    Vector<int> goodcountspw(goodcount.row(ispw));
     if (sum(goodcountspw)>0)
       logSink() << "  Spw " << ispw << ": " << goodcountspw 
 		<< " (" << sum(goodcountspw) << ")" 
@@ -474,8 +474,8 @@ void EVLASwPow::specify(const Record& specify) {
   }
 
   logSink() << "BAD gain counts per spw for antenna Ids 0-"<<nElem()-1<<":" << LogIO::POST;
-  for (Int ispw=0;ispw<nSpw();++ispw) {
-    Vector<Int> badcountspw(badcount.row(ispw));
+  for (int ispw=0;ispw<nSpw();++ispw) {
+    Vector<int> badcountspw(badcount.row(ispw));
     if (sum(badcountspw)>0)
       logSink() << "  Spw " << ispw << ": " << badcountspw 
 		<< " (" << sum(badcountspw) << ")" 
@@ -483,15 +483,15 @@ void EVLASwPow::specify(const Record& specify) {
   }
 
   logSink() << "BAD gain count FRACTION per spw for antenna Ids 0-"<<nElem()-1<<":" << LogIO::POST;
-  for (Int ispw=0;ispw<nSpw();++ispw) {
-    Vector<Float> badcountspw(badcount.row(ispw).shape());
-    Vector<Float> goodcountspw(goodcount.row(ispw).shape());
+  for (int ispw=0;ispw<nSpw();++ispw) {
+    Vector<float> badcountspw(badcount.row(ispw).shape());
+    Vector<float> goodcountspw(goodcount.row(ispw).shape());
     convertArray(badcountspw,badcount.row(ispw));
     convertArray(goodcountspw,goodcount.row(ispw));
     if (sum(badcountspw)>0.0f) {
-      Vector<Float> fracbad=badcountspw/(badcountspw+goodcountspw);
+      Vector<float> fracbad=badcountspw/(badcountspw+goodcountspw);
       fracbad=floor(1000.0f*fracbad)/1000.0f;
-      Float fracbadsum=sum(badcountspw)/(sum(badcountspw)+sum(goodcountspw));
+      float fracbadsum=sum(badcountspw)/(sum(badcountspw)+sum(goodcountspw));
       fracbadsum=floor(1000.0f*fracbadsum)/1000.0f;
       logSink() << "  Spw " << ispw << ": " << fracbad
 		<< " (" << fracbadsum << ")" 
@@ -516,43 +516,43 @@ void EVLASwPow::fillTcals() {
   tcals_.set(-1.0f);
 
   // Iterate over CALDEVICE table
-  Int iter(0);
-  Vector<Int> islot(nSpw(),0);
+  int iter(0);
+  Vector<int> islot(nSpw(),0);
 
-  Bool ignoreSolar(false);
+  bool ignoreSolar(false);
   while (!calDevIter.pastEnd()) {
 
     Table itab(calDevIter.table());
 
-    ScalarColumn<Int> spwCol(itab,"SPECTRAL_WINDOW_ID");
-    ScalarColumn<Double> timeCol(itab,"TIME");
-    ScalarColumn<Double> intervalCol(itab,"INTERVAL");
-    ScalarColumn<Int> antCol(itab,"ANTENNA_ID");
-    ScalarColumn<Int> numLoadCol(itab,"NUM_CAL_LOAD");
+    ScalarColumn<int> spwCol(itab,"SPECTRAL_WINDOW_ID");
+    ScalarColumn<double> timeCol(itab,"TIME");
+    ScalarColumn<double> intervalCol(itab,"INTERVAL");
+    ScalarColumn<int> antCol(itab,"ANTENNA_ID");
+    ScalarColumn<int> numLoadCol(itab,"NUM_CAL_LOAD");
 
-    ArrayColumn<Float> noiseCalCol(itab,"NOISE_CAL");
+    ArrayColumn<float> noiseCalCol(itab,"NOISE_CAL");
 
-    Int ispw=spwCol(0);
-    Int iant=antCol(0);
-    Int nTcal=noiseCalCol(0).nelements();
+    int ispw=spwCol(0);
+    int iant=antCol(0);
+    int nTcal=noiseCalCol(0).nelements();
 
     if (nTcal==1) {
       // One value (not clear this was ever the case)
-      Vector<Float> thisTcal=noiseCalCol(0);
+      Vector<float> thisTcal=noiseCalCol(0);
       AlwaysAssert(thisTcal.nelements()==1,AipsError);
       tcals_.xyPlane(ispw).column(iant)=thisTcal(0);
     }
     else if (nTcal==2) {
       // Pre-solar Tcal support: two values
-      Vector<Float> thisTcal=noiseCalCol(0);
+      Vector<float> thisTcal=noiseCalCol(0);
       AlwaysAssert(thisTcal.nelements()==2,AipsError);
       tcals_.xyPlane(ispw).column(iant)=thisTcal;
     }
     else if (nTcal==4) {
       ignoreSolar=true;  // we will ignore solar Tcals
-      Matrix<Float> thisTcalMat=noiseCalCol(0);
+      Matrix<float> thisTcalMat=noiseCalCol(0);
       AlwaysAssert(thisTcalMat.shape()==IPosition(2,2,2),AipsError);
-      Int tcalset(0);  // first pair, for now, which is ordinary non-solar Tcals
+      int tcalset(0);  // first pair, for now, which is ordinary non-solar Tcals
       tcals_.xyPlane(ispw).column(iant)=thisTcalMat(Slice(tcalset,1,1),Slice());
     }
 
@@ -579,10 +579,10 @@ void EVLASwPow::calcAllJones() {
 
 void EVLASwPow::syncWtScale() {
 
-  Int nPolWt=currRPar().shape()(0)/2;
+  int nPolWt=currRPar().shape()(0)/2;
   currWtScale().resize(nPolWt,1,nAnt());
 
-  Cube<Float> Tsys(currRPar()(Slice(1,2,2),Slice(),Slice()));
+  Cube<float> Tsys(currRPar()(Slice(1,2,2),Slice(),Slice()));
   Tsys(Tsys<FLT_MIN)=1.0;  // OK?
 
   currWtScale() = 1.0f/Tsys;

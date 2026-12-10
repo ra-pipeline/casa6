@@ -106,7 +106,7 @@ class FitterEstimatesFileParser {
 		ComponentList _componentList;
 		casacore::Vector<casacore::String> _fixedValues;
 		std::unique_ptr<casacore::LogIO> _log;
-		casacore::Vector<casacore::Double> _peakValues, _xposValues, _yposValues;
+		casacore::Vector<double> _peakValues, _xposValues, _yposValues;
 		casacore::Vector<casacore::Quantity> _majValues, _minValues, _paValues;
 		casacore::String _contents;
 

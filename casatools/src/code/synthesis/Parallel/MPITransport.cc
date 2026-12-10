@@ -52,7 +52,7 @@ MPITransport::MPITransport() : PTransport()
   connectAnySource();
 };
 
-MPITransport::MPITransport(Int argc, Char *argv[]) : PTransport()
+MPITransport::MPITransport(int argc, char *argv[]) : PTransport()
 {
    if (debug_p) {
        cerr << "constructing MPITransport" << std::endl;
@@ -79,21 +79,21 @@ MPITransport::~MPITransport(){
     MPI_Finalize();
 }
 
-Bool MPITransport::isFinalized()
+bool MPITransport::isFinalized()
 {
     int flag;
     MPI_Finalized(&flag);
-    return Bool(flag);
+    return bool(flag);
 }
 
-Int MPITransport::anyTag()
+int MPITransport::anyTag()
 {
 // Return the value which indicates an unset tag
 //
    return MPI_ANY_TAG;
 };
 
-Int MPITransport::anySource()
+int MPITransport::anySource()
 {
 // Return the value which indicates an unset source
 //
@@ -101,16 +101,16 @@ Int MPITransport::anySource()
 };
 
 // produce a contiguous vector of per-dimension sizes from a shape/Iposition
-const std::vector<uInt> makeContiguousSizes(uInt ndim, const IPosition &ipos) {
-    std::vector<uInt> sizes(ndim);
-    for (uInt idx=0; idx<ndim; ++idx) {
+const std::vector<unsigned int> makeContiguousSizes(unsigned int ndim, const IPosition &ipos) {
+    std::vector<unsigned int> sizes(ndim);
+    for (unsigned int idx=0; idx<ndim; ++idx) {
         sizes[idx] = ipos[idx];
     }
     return sizes;
 }
 
-Int MPITransport::put(const Array<Float> &af){
-   uInt ndim(af.ndim());
+int MPITransport::put(const Array<float> &af){
+   unsigned int ndim(af.ndim());
    setDestAndTag(sendTo, myOp);
    IPosition ipos = af.shape();
       // Send the number of dimensions
@@ -125,14 +125,14 @@ Int MPITransport::put(const Array<Float> &af){
    MPI_Send((void *)sizes.data(), ndim,  MPI_INT, sendTo, myOp,
             MPI_COMM_WORLD);
       // Send the data
-   Bool deleteit;
+   bool deleteit;
    MPI_Send((void *)af.getStorage(deleteit), af.nelements(),  MPI_FLOAT,
              sendTo, myOp, MPI_COMM_WORLD);
    return(0);
 }
 
-Int MPITransport::put(const Array<Double> &af){
-   uInt ndim(af.ndim());
+int MPITransport::put(const Array<double> &af){
+   unsigned int ndim(af.ndim());
    const IPosition ipos = af.shape();
    setDestAndTag(sendTo, myOp);
    MPI_Send((void *)&ndim, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
@@ -141,14 +141,14 @@ Int MPITransport::put(const Array<Double> &af){
    MPI_Send((const void *)sizes.data(), ndim,  MPI_INT, sendTo, myOp,
             MPI_COMM_WORLD);
       // Send the data
-   Bool deleteit;
+   bool deleteit;
    MPI_Send((void *)af.getStorage(deleteit), af.nelements(),  MPI_DOUBLE,
              sendTo, myOp, MPI_COMM_WORLD);
    return(0);
 }
 
-Int MPITransport::put(const Array<Int> &af){
-   uInt ndim(af.ndim());
+int MPITransport::put(const Array<int> &af){
+   unsigned int ndim(af.ndim());
    IPosition ipos = af.shape();
    setDestAndTag(sendTo, myOp);
    MPI_Send((void *)&ndim, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
@@ -157,14 +157,14 @@ Int MPITransport::put(const Array<Int> &af){
    MPI_Send((void *)sizes.data(), ndim,  MPI_INT, sendTo, myOp,
             MPI_COMM_WORLD);
       // Send the data
-   Bool deleteit;
+   bool deleteit;
    MPI_Send((void *)af.getStorage(deleteit), af.nelements(),  MPI_INT,
              sendTo, myOp, MPI_COMM_WORLD);
    return(0);
 }
 
-Int MPITransport::put(const Array<Complex> &af){
-   uInt ndim(af.ndim());
+int MPITransport::put(const Array<Complex> &af){
+   unsigned int ndim(af.ndim());
    setDestAndTag(sendTo, myOp);
    IPosition ipos = af.shape();
       // Send the number of dimensions
@@ -174,14 +174,14 @@ Int MPITransport::put(const Array<Complex> &af){
    MPI_Send((const void *)sizes.data(), ndim,  MPI_INT, sendTo, myOp,
             MPI_COMM_WORLD);
       // Send the data
-   Bool deleteit;
+   bool deleteit;
    MPI_Send((void *)af.getStorage(deleteit), 2*af.nelements(),  MPI_FLOAT,
              sendTo, myOp, MPI_COMM_WORLD);
    return(0);
 }
 
-Int MPITransport::put(const Array<DComplex> &af){
-   uInt ndim(af.ndim());
+int MPITransport::put(const Array<DComplex> &af){
+   unsigned int ndim(af.ndim());
    setDestAndTag(sendTo, myOp);
    IPosition ipos = af.shape();
       // Send the number of dimensions
@@ -191,68 +191,68 @@ Int MPITransport::put(const Array<DComplex> &af){
    MPI_Send((void *)sizes.data(), ndim,  MPI_INT, sendTo, myOp,
             MPI_COMM_WORLD);
       // Send the data
-   Bool deleteit;
+   bool deleteit;
    MPI_Send((void *)af.getStorage(deleteit), 2*af.nelements(),  MPI_DOUBLE,
              sendTo, myOp, MPI_COMM_WORLD);
    return(0);
 }
 
-Int MPITransport::put(const Float &f){
+int MPITransport::put(const float &f){
    setDestAndTag(sendTo, myOp);
    MPI_Send((void *)&f, 1, MPI_FLOAT, sendTo, myOp, MPI_COMM_WORLD);
    return(0);
 }
-Int MPITransport::put(const Complex &f){
+int MPITransport::put(const Complex &f){
    setDestAndTag(sendTo, myOp);
    MPI_Send((void *)&f, 2, MPI_FLOAT, sendTo, myOp, MPI_COMM_WORLD);
    return(0);
 }
-Int MPITransport::put(const DComplex &f){
+int MPITransport::put(const DComplex &f){
    setDestAndTag(sendTo, myOp);
    MPI_Send((void *)&f, 2, MPI_DOUBLE, sendTo, myOp, MPI_COMM_WORLD);
    return(0);
 }
 
-Int MPITransport::put(const Double &d){
+int MPITransport::put(const double &d){
    setDestAndTag(sendTo, myOp);
    MPI_Send((void *)&d, 1, MPI_DOUBLE, sendTo, myOp, MPI_COMM_WORLD);
    return(0);
 }
-Int MPITransport::put(const Int &i){
+int MPITransport::put(const int &i){
    setDestAndTag(sendTo, myOp);
    // warning: sstat set but not used!
-   Int sstat = MPI_Send((void *)&i, 1, MPI_INT, sendTo, myOp, MPI_COMM_WORLD);
+   int sstat = MPI_Send((void *)&i, 1, MPI_INT, sendTo, myOp, MPI_COMM_WORLD);
    (void) sstat; // warning: unused sstat
    return(0);
 }
-Int MPITransport::put(const Bool &b){
+int MPITransport::put(const bool &b){
    setDestAndTag(sendTo, myOp);
-   Int i(b);
+   int i(b);
    // warning: sstat set but not used!
-   Int sstat = MPI_Send((void *)&i, 1, MPI_INT, sendTo, myOp, MPI_COMM_WORLD);
+   int sstat = MPI_Send((void *)&i, 1, MPI_INT, sendTo, myOp, MPI_COMM_WORLD);
    (void) sstat; // warning: unused sstat
    return(0);
 }
 
-Int MPITransport::put(const Record &r){
+int MPITransport::put(const Record &r){
    setDestAndTag(sendTo, myOp);
    auto buffer = std::make_shared<MemoryIO>();
    AipsIO rBuf(buffer);
    rBuf.putstart("MPIRecord",1);
    rBuf << r;
    rBuf.putend();
-   uInt bytes2send=rBuf.getpos();
+   unsigned int bytes2send=rBuf.getpos();
    //cerr << "Bytes 2 send " << bytes2send << endl;
    // warning: sstat set but not used!
-   Int sstat = MPI_Send((void *)&bytes2send, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
+   int sstat = MPI_Send((void *)&bytes2send, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
    sstat = MPI_Send((void *)buffer->getBuffer(), bytes2send, MPI_UNSIGNED_CHAR, sendTo, myOp,
                     MPI_COMM_WORLD);
    (void) sstat; // warning: unused sstat
    return(0);
 }
 
-Int MPITransport::put(const String &s){
-   uInt ndim(s.length());
+int MPITransport::put(const String &s){
+   unsigned int ndim(s.length());
    setDestAndTag(sendTo, myOp);
       // Send the length of the string
    MPI_Send((void *)&ndim, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
@@ -262,79 +262,79 @@ Int MPITransport::put(const String &s){
    return(0);
 }
 
-Int MPITransport::get(Array<Float> &af){
+int MPITransport::get(Array<float> &af){
       // Get the number of dimensions
    setSourceAndTag(getFrom, myOp);
    MPI_Status status;
-   uInt ndim;
+   unsigned int ndim;
    MPI_Recv(&ndim, 1, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the shape vector
    aTag = myOp = status.MPI_TAG;
    aWorker = getFrom = status.MPI_SOURCE;
-   std::vector<uInt> ashape(ndim);
+   std::vector<unsigned int> ashape(ndim);
    MPI_Recv(ashape.data(), ndim, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the data
-   Int nelements(1);
+   int nelements(1);
    {
-   for(uInt i=0;i<ndim;i++){
+   for(unsigned int i=0;i<ndim;i++){
       nelements *= ashape[i];
    }
    }
-   Float *data = new Float[nelements];
+   float *data = new float[nelements];
    MPI_Recv(data, nelements, MPI_FLOAT, getFrom, myOp, MPI_COMM_WORLD,
             &status);
    IPosition ipos(ndim, ndim);
-   for(uInt i=0;i<ndim;i++)
+   for(unsigned int i=0;i<ndim;i++)
       ipos(i) = ashape[i];
    af.takeStorage(ipos, data, TAKE_OVER);
 
    return(status.MPI_SOURCE);
 }
 
-Int MPITransport::get(Array<Double> &af){
+int MPITransport::get(Array<double> &af){
       // Get the number of dimensions
    MPI_Status status;
    setSourceAndTag(getFrom, myOp);
-   uInt ndim;
+   unsigned int ndim;
    MPI_Recv(&ndim, 1, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the shape vector
    aTag = myOp = status.MPI_TAG;
    aWorker = getFrom = status.MPI_SOURCE;
-   std::vector<uInt> ashape(ndim);
+   std::vector<unsigned int> ashape(ndim);
    MPI_Recv(ashape.data(), ndim, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the data
-   Int nelements(1);
+   int nelements(1);
    {
-   for(uInt i=0;i<ndim;i++){
+   for(unsigned int i=0;i<ndim;i++){
       nelements *= ashape[i];
    }
    }
-   Double *data = new Double[nelements];
+   double *data = new double[nelements];
    MPI_Recv(data, nelements, MPI_DOUBLE, getFrom, myOp, MPI_COMM_WORLD,
             &status);
    IPosition ipos(ndim, ndim);
-   for(uInt i=0;i<ndim;i++)
+   for(unsigned int i=0;i<ndim;i++)
       ipos(i) = ashape[i];
    af.takeStorage(ipos, data, TAKE_OVER);
 
    return(status.MPI_SOURCE);
 }
 
-Int MPITransport::get(Array<Complex> &af){
+int MPITransport::get(Array<Complex> &af){
       // Get the number of dimensions
    MPI_Status status;
    setSourceAndTag(getFrom, myOp);
-   uInt ndim;
+   unsigned int ndim;
    MPI_Recv(&ndim, 1, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the shape vector
    aTag = myOp = status.MPI_TAG;
    aWorker = getFrom = status.MPI_SOURCE;
-   std::vector<uInt> ashape(ndim);
+   std::vector<unsigned int> ashape(ndim);
    MPI_Recv(ashape.data(), ndim, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the data
-   Int nelements(1);
+   int nelements(1);
    {
-   for(uInt i=0;i<ndim;i++){
+   for(unsigned int i=0;i<ndim;i++){
       nelements *= ashape[i];
    }
    }
@@ -342,28 +342,28 @@ Int MPITransport::get(Array<Complex> &af){
    MPI_Recv(data, 2*nelements, MPI_FLOAT, getFrom, myOp, MPI_COMM_WORLD,
             &status);
    IPosition ipos(ndim, ndim);
-   for(uInt i=0;i<ndim;i++)
+   for(unsigned int i=0;i<ndim;i++)
       ipos(i) = ashape[i];
    af.takeStorage(ipos, data, TAKE_OVER);
 
    return(status.MPI_SOURCE);
 }
 
-Int MPITransport::get(Array<DComplex> &af){
+int MPITransport::get(Array<DComplex> &af){
       // Get the number of dimensions
    MPI_Status status;
-   uInt ndim;
+   unsigned int ndim;
    setSourceAndTag(getFrom, myOp);
    MPI_Recv(&ndim, 1, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the shape vector
    aTag = myOp = status.MPI_TAG;
    aWorker = getFrom = status.MPI_SOURCE;
-   std::vector<uInt> ashape(ndim);
+   std::vector<unsigned int> ashape(ndim);
    MPI_Recv(ashape.data(), ndim, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the data
-   Int nelements(1);
+   int nelements(1);
    {
-   for(uInt i=0;i<ndim;i++){
+   for(unsigned int i=0;i<ndim;i++){
       nelements *= ashape[i];
    }
    }
@@ -371,72 +371,72 @@ Int MPITransport::get(Array<DComplex> &af){
    MPI_Recv(data, 2*nelements, MPI_DOUBLE, getFrom, myOp, MPI_COMM_WORLD,
             &status);
    IPosition ipos(ndim, ndim);
-   for(uInt i=0;i<ndim;i++)
+   for(unsigned int i=0;i<ndim;i++)
       ipos(i) = ashape[i];
    af.takeStorage(ipos, data, TAKE_OVER);
 
    return(status.MPI_SOURCE);
 }
 
-Int MPITransport::get(Array<Int> &af){
+int MPITransport::get(Array<int> &af){
       // Get the number of dimensions
    MPI_Status status;
-   uInt ndim;
+   unsigned int ndim;
    setSourceAndTag(getFrom, myOp);
    MPI_Recv(&ndim, 1, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the shape vector
    aTag = myOp = status.MPI_TAG;
    aWorker = getFrom = status.MPI_SOURCE;
-   std::vector<uInt> ashape(ndim);
+   std::vector<unsigned int> ashape(ndim);
    MPI_Recv(ashape.data(), ndim, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the data
-   Int nelements(1);
+   int nelements(1);
    {
-   for(uInt i=0;i<ndim;i++){
+   for(unsigned int i=0;i<ndim;i++){
       nelements *= ashape[i];
    }
    }
-   Int *data = new Int[nelements];
+   int *data = new int[nelements];
    MPI_Recv(data, nelements, MPI_INT, getFrom, myOp, MPI_COMM_WORLD,
             &status);
    IPosition ipos(ndim, ndim);
-   for(uInt i=0;i<ndim;i++)
+   for(unsigned int i=0;i<ndim;i++)
       ipos(i) = ashape[i];
    af.takeStorage(ipos, data, TAKE_OVER);
 
    return(status.MPI_SOURCE);
 }
 
-Int MPITransport::get(Float &f){
+int MPITransport::get(float &f){
    MPI_Status status;
    setSourceAndTag(getFrom, myOp);
    MPI_Recv(&f, 1, MPI_FLOAT, getFrom, myOp, MPI_COMM_WORLD, &status);
    return(status.MPI_SOURCE);
 }
 
-Int MPITransport::get(Double &d){
+int MPITransport::get(double &d){
    MPI_Status status;
    setSourceAndTag(getFrom, myOp);
    MPI_Recv(&d, 1, MPI_DOUBLE, getFrom, myOp, MPI_COMM_WORLD, &status);
    return(status.MPI_SOURCE);
 }
 
-Int MPITransport::get(Complex &f){
+int MPITransport::get(Complex &f){
    MPI_Status status;
    setSourceAndTag(getFrom, myOp);
    MPI_Recv(&f, 2, MPI_FLOAT, getFrom, myOp, MPI_COMM_WORLD, &status);
    return(status.MPI_SOURCE);
 }
 
-Int MPITransport::get(DComplex &d){
+int MPITransport::get(DComplex &d){
    MPI_Status status;
    setSourceAndTag(getFrom, myOp);
    MPI_Recv(&d, 2, MPI_DOUBLE, getFrom, myOp, MPI_COMM_WORLD, &status);
    return(status.MPI_SOURCE);
 }
 
-Int MPITransport::get(Int &i){
-   Int r_status(1);
+int MPITransport::get(int &i){
+   int r_status(1);
    MPI_Status status;
    setSourceAndTag(getFrom, myOp);
    r_status = MPI_Recv(&i, 1, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
@@ -444,11 +444,11 @@ Int MPITransport::get(Int &i){
    return(status.MPI_SOURCE);
 }
 
-Int MPITransport::get(Bool &b){
-   Int r_status(1);
+int MPITransport::get(bool &b){
+   int r_status(1);
    MPI_Status status;
    setSourceAndTag(getFrom, myOp);
-   Int i;
+   int i;
    r_status = MPI_Recv(&i, 1, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
    (void) r_status; // warning: unused r_status
    if(i == 0)
@@ -458,34 +458,34 @@ Int MPITransport::get(Bool &b){
    return(status.MPI_SOURCE);
 }
 
-Int MPITransport::get(Record &r){
+int MPITransport::get(Record &r){
    MPI_Status status;
    (void) status; // warning: unused status
    setSourceAndTag(getFrom, myOp);
    // Get the size of the record in bytes
-   uInt bytesSent;
+   unsigned int bytesSent;
    MPI_Recv(&bytesSent, 1, MPI_UNSIGNED, getFrom, myOp, MPI_COMM_WORLD, &status);
    // Now fill the buffer full of bytes from the record
-   std::vector<uChar> buffer(bytesSent);
+   std::vector<unsigned char> buffer(bytesSent);
    MPI_Recv(buffer.data(), bytesSent, MPI_UNSIGNED_CHAR, getFrom, myOp, MPI_COMM_WORLD, &status);
    auto nBuf = std::make_shared<MemoryIO>(buffer.data(), bytesSent);
    AipsIO rBuf(nBuf);
-   uInt version = rBuf.getstart("MPIRecord");
+   unsigned int version = rBuf.getstart("MPIRecord");
    (void)version; // warning: unused version
    rBuf >> r;
    rBuf.getend();
    return(0);
 }
 
-Int MPITransport::get(String &s){
+int MPITransport::get(String &s){
    MPI_Status status;
    (void) status; // warning: unused status
    setSourceAndTag(getFrom, myOp);
       // Get the length of the string
-   uInt i;
+   unsigned int i;
    MPI_Recv(&i, 1, MPI_UNSIGNED, getFrom, myOp, MPI_COMM_WORLD, &status);
    // Send the characters
-   Char *theChars = new Char[i+1];
+   char *theChars = new char[i+1];
    MPI_Recv(theChars, i, MPI_CHAR, getFrom, myOp, MPI_COMM_WORLD, &status);
 
    *(theChars+i) = 0;
@@ -494,7 +494,7 @@ Int MPITransport::get(String &s){
    return(status.MPI_SOURCE);
 }
 
-void MPITransport::setSourceAndTag(Int &source, Int &tag)
+void MPITransport::setSourceAndTag(int &source, int &tag)
 {
 // Set source and tag for MPI_Recv commands
 //
@@ -510,7 +510,7 @@ void MPITransport::setSourceAndTag(Int &source, Int &tag)
   return;
 };
 
-void MPITransport::setDestAndTag(Int &dest, Int &tag)
+void MPITransport::setDestAndTag(int &dest, int &tag)
 {
 // Set destination and tag for MPI_Send commands
 //

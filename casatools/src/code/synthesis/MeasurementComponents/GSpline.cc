@@ -65,22 +65,22 @@ using casacore::operator*;
 #endif
 
 extern "C" { 
-  void polyant(Int*, Int*, Int*, Int*, Int*, Int*, Int*, Int*,
-               Double*, Double*, Double*, Double*, Double*, Double*,
-               Double*, Double* );
-  void splinant(Int*, Int*, Int*, Int*, Int*, Int*, Int*, Int*,
-               Double*, Double*, Double*, Double*, Double*, Double*,
-               Double*, Double*, Double* );
+  void polyant(int*, int*, int*, int*, int*, int*, int*, int*,
+               double*, double*, double*, double*, double*, double*,
+               double*, double* );
+  void splinant(int*, int*, int*, int*, int*, int*, int*, int*,
+               double*, double*, double*, double*, double*, double*,
+               double*, double*, double* );
 
-  void getbspl(Int*, Double*, Double*, Double*, Double*, Int*);
+  void getbspl(int*, double*, double*, double*, double*, int*);
 
-  void phaseant(Int*, Int*, Int*, Int*, Double*, Double*, Double*, Double*, 
-		Int*, Double*, Double*);
+  void phaseant(int*, int*, int*, int*, double*, double*, double*, double*, 
+		int*, double*, double*);
 
-  void ampliant(Int*, Int*, Int*, Int*, Double*, Double*, Double*, Double*, 
-		Int*, Double*, Double*);
+  void ampliant(int*, int*, int*, int*, double*, double*, double*, double*, 
+		int*, double*, double*);
 
-  void cheb(Int*, Double*, Double*, Int*);
+  void cheb(int*, double*, double*, int*);
 }
 
 //----------------------------------------------------------------------------
@@ -290,7 +290,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   }
 
   // Arrange for iteration over data
-  Block<Int> columns;
+  Block<int> columns;
   // avoid scan iteration
   columns.resize(4);
   columns[0]=MS::ARRAY_ID;
@@ -302,10 +302,10 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   VisBuffer vb(vi);
 
   // Count polarizations
-  Int nPH(0);
+  int nPH(0);
   for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
     vi.origin();
-    Int ncorr(vb.corrType().nelements());
+    int ncorr(vb.corrType().nelements());
     nPH= max(nPH,min(ncorr,2));
   }
 
@@ -314,19 +314,19 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   // Initialize time-series accumulation buffers for the
   // corrected and corrupted visibility data and associated
   // weights. 
-  std::map<String,Int> timeValueMap;
-  Vector<Double> timeValues;
+  std::map<String,int> timeValueMap;
+  Vector<double> timeValues;
   PtrBlock<Matrix<Complex>* > visTimeSeries;
-  PtrBlock<Matrix<Double>* > weightTimeSeries;
-  Int nTimeSeries = 0;
+  PtrBlock<Matrix<double>* > weightTimeSeries;
+  int nTimeSeries = 0;
 
   // Initialize antenna indices
-  Vector<Int> ant1(nBln(), -1);
-  Vector<Int> ant2(nBln(), -1);
+  Vector<int> ant1(nBln(), -1);
+  Vector<int> ant2(nBln(), -1);
 
-  Int k=0;
-  for (Int a1=0; a1 < nAnt(); a1++) {
-    for (Int a2=a1; a2 < nAnt(); a2++,k++) {
+  int k=0;
+  for (int a1=0; a1 < nAnt(); a1++) {
+    for (int a2=a1; a2 < nAnt(); a2++,k++) {
       ant1(k) = a1 + 1;
       ant2(k) = a2 + 1;
       //      cout << a1 << " " << a2 << " " << k << " " << blnidx(a1,a2) << endl;
@@ -334,10 +334,10 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   };
 
   // Iterate, accumulating the averaged visibility time-series
-  Int chunk;
+  int chunk;
   // Mean reference frequency
-  Double meanFreq = 0;
-  Int nMeanFreq = 0;
+  double meanFreq = 0;
+  int nMeanFreq = 0;
 
   // With current VisIter sort order, this chunking does
   //   all times for each spw and field
@@ -346,8 +346,8 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 
     // Extract the current visibility buffer spectral window id.
     // and number for frequency channels
-    Int spwid = vi.spectralWindow();
-    Int nChan = vs.numberChan()(spwid);
+    int spwid = vi.spectralWindow();
+    int nChan = vs.numberChan()(spwid);
     String fieldName = vi.fieldName();
 
     os << LogIO::NORMAL 
@@ -400,8 +400,8 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
     // NB: The svb VisBuffer has many timestamps in it....
 
     // index to parallel hands (assumes canonical order)
-    Int nCorr = svb.corrType().nelements();
-    Vector<Int> polidx(2,0);
+    int nCorr = svb.corrType().nelements();
+    Vector<int> polidx(2,0);
     polidx(1)=nCorr-1;
     
     // Accumulate mean frequency of the averaged data
@@ -410,18 +410,18 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 
     // Iterate over the current accumulated visibility buffer, obtaining
     // a common time series in the visibility data
-    for (Int row=0; row < svb.nRow(); row++) {
+    for (int row=0; row < svb.nRow(); row++) {
       // Antenna numbers
-      Int ant1num = svb.antenna1()(row);
-      Int ant2num = svb.antenna2()(row);
+      int ant1num = svb.antenna1()(row);
+      int ant2num = svb.antenna2()(row);
 
       // Reject auto-correlation data
       if (ant1num != ant2num) {
 	// Compute baseline index
-	Int baselineIndex = blnidx(ant1num,ant2num);
+	int baselineIndex = blnidx(ant1num,ant2num);
 
 	// Weight
-	Vector<Float> rowWeight(svb.weightMat().column(row));
+	Vector<float> rowWeight(svb.weightMat().column(row));
 	if (sum(rowWeight) > 0) {
 	  // Map the current time stamp to a time series index
 	  // using 0.1 second precision, i.e. time values within
@@ -429,26 +429,26 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 	  // within the same bin.
 	  MVTime mvt(svb.time()(row) / C::day);
 	  String timeKey = mvt.string(MVTime::TIME, 7);
-	  Int timeIndex = 0;
+	  int timeIndex = 0;
 	  // Check the time stamp index to this precision
       if (timeValueMap.find(timeKey) != timeValueMap.end( )) {
 	    timeIndex = timeValueMap[timeKey];
 	  } else {
 	    // Create a new time series entry
 	    timeIndex = nTimeSeries++;
-	    timeValueMap.insert(std::pair<casacore::String, casacore::Int>(timeKey, timeIndex));
+	    timeValueMap.insert(std::pair<casacore::String, int>(timeKey, timeIndex));
 	    timeValues.resize(nTimeSeries, true);
 	    timeValues(timeIndex) = svb.time()(row);
 	    Complex czero(0,0);
 	    visTimeSeries.resize(nTimeSeries, true);
 	    visTimeSeries[timeIndex] = new Matrix<Complex>(nBln(),nPH, czero);
 	    weightTimeSeries.resize(nTimeSeries, true);
-	    weightTimeSeries[timeIndex] = new Matrix<Double>(nBln(),nPH, 0);
+	    weightTimeSeries[timeIndex] = new Matrix<double>(nBln(),nPH, 0);
 	  };
 
 	  // Accumulate the current visbility row in the common time series
-	  for (Int ip=0;ip<nPH;++ip) {
-	    Double dwt=Double(rowWeight(polidx(ip)));
+	  for (int ip=0;ip<nPH;++ip) {
+	    double dwt=double(rowWeight(polidx(ip)));
 	    (*visTimeSeries[timeIndex])(baselineIndex,ip) +=
 	      svb.visCube()(polidx(ip),0,row) * dwt;
 	    (*weightTimeSeries[timeIndex])(baselineIndex,ip) += dwt;
@@ -461,24 +461,24 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   // Create amplitude, phase and weight arrays per time-slot
   // and interferometer index in the form required by the
   // GILDAS solver, splinant.
-  Int nTimes = timeValueMap.size( );
+  int nTimes = timeValueMap.size( );
 
   os << LogIO::NORMAL 
      << "Number of timestamps in data = " << nTimes
      << LogIO::POST;
 
-  Vector<Double> time(nTimes, 0);
-  Cube<Double> amp(nTimes, nBln(), nPH, 0);
-  Cube<Double> phase(nTimes, nBln(), nPH, 0);
-  Cube<Double> weight(nTimes, nBln(),nPH, 0);
+  Vector<double> time(nTimes, 0);
+  Cube<double> amp(nTimes, nBln(), nPH, 0);
+  Cube<double> phase(nTimes, nBln(), nPH, 0);
+  Cube<double> weight(nTimes, nBln(),nPH, 0);
   //
   // First create a simple index in order of ascending time ordinate
-  Vector<Int> index(nTimes);
+  Vector<int> index(nTimes);
   indgen(index);
-  for (Int j=0; j < nTimes; j++) {
-    for (Int k=j+1; k < nTimes; k++) {
+  for (int j=0; j < nTimes; j++) {
+    for (int k=j+1; k < nTimes; k++) {
       if (timeValues(index(j)) > timeValues(index(k))) {
-	Int swap = index(j);
+	int swap = index(j);
 	index(j) = index(k);
 	index(k) = swap;
       };
@@ -487,16 +487,16 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 
   // Fill the amplitude, phase and weight arrays with normalized 
   // and scaled vaues from the accumulated time series.
-  for (Int t=0; t < nTimes; t++) {
-    for (Int baselineIndex=0; baselineIndex < nBln(); ++baselineIndex) {
+  for (int t=0; t < nTimes; t++) {
+    for (int baselineIndex=0; baselineIndex < nBln(); ++baselineIndex) {
       // Iterate in ascending time order
-      Int indx = index(t);
+      int indx = index(t);
       // Time
       time(t) = timeValues(indx);
 
-      for (Int ip=0;ip<nPH;++ip) {
+      for (int ip=0;ip<nPH;++ip) {
 
-	Double wgt = (*weightTimeSeries[indx])(baselineIndex,ip);
+	double wgt = (*weightTimeSeries[indx])(baselineIndex,ip);
 	if (wgt > 0) {
 	  Complex vis = (*visTimeSeries[indx])(baselineIndex,ip);
 	  
@@ -507,7 +507,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 
 	  // Phase
 	  if(solvePhase_p){
-	    Double visPhase = arg(vis);
+	    double visPhase = arg(vis);
 	    visPhase = remainder(visPhase, 2*M_PI);
 	    if (visPhase > M_PI) {
 	      visPhase -= 2 * M_PI;
@@ -530,7 +530,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   //  cout << "weight.shape() = " << weight.shape() << endl;
 
   // Delete the accumulation buffers
-  for (Int k=0; k < nTimes; k++) {
+  for (int k=0; k < nTimes; k++) {
     delete(visTimeSeries[k]);
     delete(weightTimeSeries[k]);
   };
@@ -539,8 +539,8 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   //  Double t0=86400.0*floor(min(time)/86400.0);
 
   // Compute the number of spline knots
-  Vector<Double> knots, ampKnots(1,0.0), phaKnots(1,0.0);
-  Int nKnots = getKnots(time, knots);
+  Vector<double> knots, ampKnots(1,0.0), phaKnots(1,0.0);
+  int nKnots = getKnots(time, knots);
   
   os << LogIO::NORMAL 
      << "Number of cubic spline control points = " << nKnots-4
@@ -570,24 +570,24 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 
   // Declare work arrays and returned value
   // arrays to be used by the solver
-  Matrix<Double> wk1(4, nTimes);
-  Matrix<Double> wk2(4*nAnt(), nKnots*nAnt());
-  Vector<Double> wk3(nKnots*nAnt());
-  Vector<Double> rmsfit(nBln(),0);
+  Matrix<double> wk1(4, nTimes);
+  Matrix<double> wk2(4*nAnt(), nKnots*nAnt());
+  Vector<double> wk3(nKnots*nAnt());
+  Vector<double> rmsfit(nBln(),0);
 
-  Double dzero(0);
+  double dzero(0);
 
   // GSpline is nominally dual-pol
-  Cube<Double> polyCoeffAmp(nAnt(),nKnots,2, dzero);
-  Cube<Double> polyCoeffPhase(nAnt(),nKnots,2, dzero);
+  Cube<double> polyCoeffAmp(nAnt(),nKnots,2, dzero);
+  Cube<double> polyCoeffPhase(nAnt(),nKnots,2, dzero);
 
   // Fit using spline polynomials (GILDAS splinant)
-  Bool dum;
-  Int iy;
+  bool dum;
+  int iy;
   // GILDAS solver uses one-relative antenna numbers
-  Int rAnt = refant() + 1;
-  Int nBL(nBln());
-  Int nA(nAnt());
+  int rAnt = refant() + 1;
+  int nBL(nBln());
+  int nA(nAnt());
 
   if (solveAmp_p) {
     // Amplitude solution
@@ -601,7 +601,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 
     iy = 1;
     
-    for (Int ip=0;ip<nPH;++ip) {
+    for (int ip=0;ip<nPH;++ip) {
 
       splinant(&iy,
 	       &nTimes,
@@ -638,26 +638,26 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
        << "Searching for and correcting phase-wraps on each baseline."
        << LogIO::POST;
 
-    for (Int ip=0;ip<nPH;++ip) {
+    for (int ip=0;ip<nPH;++ip) {
       
-      for(Int bsInd=0; bsInd < nBln() ; ++bsInd){
+      for(int bsInd=0; bsInd < nBln() ; ++bsInd){
 	
-	Int npoi=numpoint_p; 
+	int npoi=numpoint_p; 
 	if (npoi < 2) npoi=2;
 	
-	for (Int k1=npoi; k1 < nTimes-npoi; k1=k1+(npoi/2)){
-	  Vector<Double> vecAheadPh(npoi), vecBheadPh(npoi);
-	  for (Int k=0; k < npoi; ++k){
+	for (int k1=npoi; k1 < nTimes-npoi; k1=k1+(npoi/2)){
+	  Vector<double> vecAheadPh(npoi), vecBheadPh(npoi);
+	  for (int k=0; k < npoi; ++k){
 	    vecBheadPh[k]=phase(k1-k-1,bsInd,ip);
 	    vecAheadPh[k]=phase(k1+k, bsInd,ip);
 	  }
-	  Double medA=median(vecAheadPh);
-	  Double medB=median(vecBheadPh);
+	  double medA=median(vecAheadPh);
+	  double medB=median(vecBheadPh);
 	  if((medA- medB) >phaseWrap_p)
-	    for(Int k=k1; k< nTimes; ++k)
+	    for(int k=k1; k< nTimes; ++k)
 	      phase(k, bsInd,ip) -= 2*M_PI;
 	  if((medA-medB) < -phaseWrap_p)
-	    for(Int k=k1; k< nTimes; ++k)
+	    for(int k=k1; k< nTimes; ++k)
 	      phase(k, bsInd,ip) += 2*M_PI;
 	  
 	}
@@ -665,33 +665,33 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 	if(nTimes >npoi*2){
 	  
 	  //the last npoi pts
-	  Vector<Double> vecAheadPh(npoi), vecBheadPh(npoi);
-	  for (Int k=0; k <npoi; ++k){
+	  Vector<double> vecAheadPh(npoi), vecBheadPh(npoi);
+	  for (int k=0; k <npoi; ++k){
 	    vecBheadPh[k]=phase(nTimes-2*npoi+k,bsInd,ip);
 	    vecAheadPh[k]=phase(nTimes-npoi+k, bsInd,ip);
 	  }
-	  Double medA=median(vecAheadPh);
-	  Double medB=median(vecBheadPh);
+	  double medA=median(vecAheadPh);
+	  double medB=median(vecBheadPh);
 	  if((medA- medB) > phaseWrap_p)
-	    for(Int k=(nTimes-npoi); k< nTimes; ++k)
+	    for(int k=(nTimes-npoi); k< nTimes; ++k)
 	      phase(k, bsInd,ip) -= 2*M_PI;
 	  if((medA-medB) < -phaseWrap_p)
-	    for(Int k=(nTimes-npoi); k< nTimes; ++k)
+	    for(int k=(nTimes-npoi); k< nTimes; ++k)
 	      phase(k, bsInd,ip) += 2*M_PI;
 	  
 	  // The first npoi points
 	  
-	  for (Int k=0; k <npoi; ++k){
+	  for (int k=0; k <npoi; ++k){
 	    vecBheadPh[k]=phase(k,bsInd,ip);
 	    vecAheadPh[k]=phase(npoi+k, bsInd,ip);
 	  }
 	  medA=median(vecAheadPh);
 	  medB=median(vecBheadPh);
 	  if((medA- medB) > phaseWrap_p)
-	    for(Int k=0; k< npoi; ++k)
+	    for(int k=0; k< npoi; ++k)
 	      phase(k, bsInd,ip) += 2*M_PI;
 	  if((medA-medB) < -phaseWrap_p)
-	    for(Int k=0; k< npoi; ++k)
+	    for(int k=0; k< npoi; ++k)
 	      phase(k, bsInd,ip) -= 2*M_PI;
 	  
 	}
@@ -706,7 +706,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
     phaKnots=knots;
     iy = 2;
 
-    for (Int ip=0;ip<nPH;++ip) {
+    for (int ip=0;ip<nPH;++ip) {
 
       wk1=0.0; wk2=0.0; wk3=0.0;
 
@@ -747,9 +747,9 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   };
 
   // Update the output calibration table
-  Vector<Int> antId(nAnt());
+  Vector<int> antId(nAnt());
   indgen(antId);
-  Vector<Int> fieldIdKeys = fieldIdRange();
+  Vector<int> fieldIdKeys = fieldIdRange();
   Vector<String> freqGrpName(nAnt(), "");
   Vector<String> polyType(nAnt(), "SPLINE");
   Vector<String> polyMode(nAnt(), apmode());
@@ -762,7 +762,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 
   Vector<Complex> scaleFactor(nAnt(), Complex(1,0));
   Vector<String> phaseUnits(nAnt(), "RADIANS");
-  Vector<Int> refAnt(nAnt(), refant());
+  Vector<int> refAnt(nAnt(), refant());
   
   // Use mean frequency as the reference frequency
   if (nMeanFreq > 0) meanFreq = meanFreq / nMeanFreq;
@@ -790,8 +790,8 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   //       << polyCoeffPhase.reform(IPosition(2,nAnt(),nKnots*2)).shape() << endl;
 
 
-  Matrix<Double> ampco(polyCoeffAmp.reform(IPosition(2,nAnt(),nKnots*2)));
-  Matrix<Double> phaco(polyCoeffPhase.reform(IPosition(2,nAnt(),nKnots*2)));
+  Matrix<double> ampco(polyCoeffAmp.reform(IPosition(2,nAnt(),nKnots*2)));
+  Matrix<double> phaco(polyCoeffPhase.reform(IPosition(2,nAnt(),nKnots*2)));
 
   updateCalTable(fieldIdKeys, antId, freqGrpName, polyType, polyMode, 
 		 scaleFactor, 
@@ -812,8 +812,8 @@ void GJonesSpline::calcPar() {
 
   LogIO os (LogOrigin("GJonesSpline", "calcPar", WHERE));
 
-  Double freqRatio=1.0;
-  Double vbFreqHz = 1.0e9*mean(currFreq());
+  double freqRatio=1.0;
+  double vbFreqHz = 1.0e9*mean(currFreq());
 
   //  cout << "vbFreqHz = " << vbFreqHz << endl;
 
@@ -822,18 +822,18 @@ void GJonesSpline::calcPar() {
   currParOK()=false;
 
   // Compute them, per antenna
-  for (Int iant=0; iant < nAnt(); iant++) {
+  for (int iant=0; iant < nAnt(); iant++) {
 
     // Match this antenna id. and the visibility buffer field id. 
     // in the calibration buffer
-    Vector<Int> matchingRows = 
+    Vector<int> matchingRows = 
       calBuffer_p->matchAntenna1AndFieldId(iant,currField());
 
     if (matchingRows.nelements() > 0) {
       // Matching calibration solution found
-      Int row = matchingRows(0);
-      Vector<Double> ampVal(2,1.0);
-      Vector<Double> phaseVal(2,0.0);
+      int row = matchingRows(0);
+      Vector<double> ampVal(2,1.0);
+      Vector<double> phaseVal(2,0.0);
       Complex gain(calBuffer_p->scaleFactor()(row));
       String mode = calBuffer_p->polyMode()(row);
 
@@ -846,7 +846,7 @@ void GJonesSpline::calcPar() {
       refFreqPos = 0;
       refFreqPos.setLast(IPosition(1,row));
       MFrequency refFreq = calBuffer_p->refFreqMeas()(refFreqPos);
-      Double refFreqHz = refFreq.get("Hz").getValue();
+      double refFreqHz = refFreq.get("Hz").getValue();
       freqRatio = abs(refFreqHz) > 0 ? vbFreqHz / refFreqHz : 1.0;
       //      cout << "freqRatio = " << freqRatio << endl;
 
@@ -855,11 +855,11 @@ void GJonesSpline::calcPar() {
 	// Extract amplitude spline polynomial knots
 	IPosition ampKnotsPos = calBuffer_p->splineKnotsAmp().shape();
 	ampKnotsPos = 0;
-	Int nAmpKnotsPos = ampKnotsPos.nelements();
+	int nAmpKnotsPos = ampKnotsPos.nelements();
 	ampKnotsPos[nAmpKnotsPos-1] = row;
-	Int nKnots = calBuffer_p->nKnotsAmp()(row);
-	Vector<Double> ampKnots(nKnots);
-	for (Int k=0; k < nKnots; k++) {
+	int nKnots = calBuffer_p->nKnotsAmp()(row);
+	Vector<double> ampKnots(nKnots);
+	for (int k=0; k < nKnots; k++) {
 	  ampKnotsPos[nAmpKnotsPos-2] = k;
 	  ampKnots(k) = calBuffer_p->splineKnotsAmp()(ampKnotsPos);
 	};
@@ -867,11 +867,11 @@ void GJonesSpline::calcPar() {
 	// Extract amplitude spline polynomial coefficients
 	IPosition ampCoeffPos = calBuffer_p->polyCoeffAmp().shape();
 	ampCoeffPos = 0;
-	Int nAmpCoeffPos = ampCoeffPos.nelements();
+	int nAmpCoeffPos = ampCoeffPos.nelements();
 	ampCoeffPos[nAmpCoeffPos-1] = row;
-	Int nPoly = calBuffer_p->nPolyAmp()(row);
-	Vector<Double> ampCoeff(2*nPoly);
-	for (Int k=0; k < 2*nPoly; k++) {
+	int nPoly = calBuffer_p->nPolyAmp()(row);
+	Vector<double> ampCoeff(2*nPoly);
+	for (int k=0; k < 2*nPoly; k++) {
 	  ampCoeffPos[nAmpCoeffPos-2] = k;
 	  ampCoeff(k) = calBuffer_p->polyCoeffAmp()(ampCoeffPos);
 	};
@@ -879,8 +879,8 @@ void GJonesSpline::calcPar() {
 	//	cout << "ampCoeff = " << ampCoeff << endl;
 
 	// Compute amplitude spline polynomial value
-	Vector<Double> ac;
-	for (Int i=0;i<2;++i) {
+	Vector<double> ac;
+	for (int i=0;i<2;++i) {
 	  ac.reference(ampCoeff(IPosition(1,i*nPoly),
 				IPosition(1,(i+1)*nPoly-1)));
 	  ampVal(i) *= exp(getSplineVal(currTime(), ampKnots, ac));
@@ -894,11 +894,11 @@ void GJonesSpline::calcPar() {
 	  // Extract phase spline polynomial knots
 	  IPosition phaseKnotsPos = calBuffer_p->splineKnotsPhase().shape();
 	  phaseKnotsPos = 0;
-	  Int nPhaseKnotsPos = phaseKnotsPos.nelements();
+	  int nPhaseKnotsPos = phaseKnotsPos.nelements();
 	  phaseKnotsPos[nPhaseKnotsPos-1] = row;
-	  Int nKnots = calBuffer_p->nKnotsPhase()(row);
-	  Vector<Double> phaseKnots(nKnots);
-	  for (Int k=0; k < nKnots; k++) {
+	  int nKnots = calBuffer_p->nKnotsPhase()(row);
+	  Vector<double> phaseKnots(nKnots);
+	  for (int k=0; k < nKnots; k++) {
 	    phaseKnotsPos[nPhaseKnotsPos-2] = k;
 	    phaseKnots(k) = calBuffer_p->splineKnotsPhase()(phaseKnotsPos);
 	  };
@@ -906,11 +906,11 @@ void GJonesSpline::calcPar() {
 	  // Extract phase spline polynomial coefficients
 	  IPosition phaseCoeffPos = calBuffer_p->polyCoeffPhase().shape();
 	  phaseCoeffPos = 0;
-	  Int nPhaseCoeffPos = phaseCoeffPos.nelements();
+	  int nPhaseCoeffPos = phaseCoeffPos.nelements();
 	  phaseCoeffPos[nPhaseCoeffPos-1] = row;
-	  Int nPoly = calBuffer_p->nPolyPhase()(row);
-	  Vector<Double> phaseCoeff(2*nPoly);
-	  for (Int k=0; k < 2*nPoly; k++) {
+	  int nPoly = calBuffer_p->nPolyPhase()(row);
+	  Vector<double> phaseCoeff(2*nPoly);
+	  for (int k=0; k < 2*nPoly; k++) {
 	    phaseCoeffPos[nPhaseCoeffPos-2] = k;
 	    phaseCoeff(k) = calBuffer_p->polyCoeffPhase()(phaseCoeffPos);
 	  };
@@ -918,8 +918,8 @@ void GJonesSpline::calcPar() {
 	  //	  cout << "phaseCoeff = " << phaseCoeff << endl;
 	  
 	  // Compute phase spline polynomial value
-	  Vector<Double> pc;
-	  for (Int i=0;i<2;++i) {
+	  Vector<double> pc;
+	  for (int i=0;i<2;++i) {
 	    pc.reference(phaseCoeff(IPosition(1,i*nPoly),
 				    IPosition(1,(i+1)*nPoly-1)));
 
@@ -940,7 +940,7 @@ void GJonesSpline::calcPar() {
       //      cout << "phaseVal = " << phaseVal << endl;
       
       // Fill the (matrix element) parameters
-      for (Int i=0;i<2;++i) {
+      for (int i=0;i<2;++i) {
 	currCPar()(i,0,iant) = gain * ampVal(i) * Complex(cos(phaseVal(i)), 
 							  sin(phaseVal(i)) );
 	currParOK()(i,0,iant) = true;
@@ -959,8 +959,8 @@ void GJonesSpline::calcPar() {
 
 //----------------------------------------------------------------------------
 
-void GJonesSpline::newCalBuffer (const Vector<Int>& fieldIdKeys,
-				 const Vector<Int>& antennaId)
+void GJonesSpline::newCalBuffer (const Vector<int>& fieldIdKeys,
+				 const Vector<int>& antennaId)
 {
 // Create and fill and empty output calibration buffer
 // Input:
@@ -976,10 +976,10 @@ void GJonesSpline::newCalBuffer (const Vector<Int>& fieldIdKeys,
 
   // Initialize the GJonesSpline calibration buffer, spanning the 
   // antenna id.'s and field id.'s specified.
-  Vector<Int> key(2);
+  Vector<int> key(2);
   key(0) = MSC::ANTENNA1;
   key(1) = MSC::FIELD_ID;
-  Block<Vector<Int> > keyvals(2);
+  Block<Vector<int> > keyvals(2);
   keyvals[0] = antennaId;
   keyvals[1] = fieldIdKeys;
   calBuffer_p = new GJonesSplineMBuf(key, keyvals);
@@ -989,7 +989,7 @@ void GJonesSpline::newCalBuffer (const Vector<Int>& fieldIdKeys,
 
 //----------------------------------------------------------------------------
 
-Int GJonesSpline::getKnots (const Vector<Double>& times, Vector<Double>& knots)
+int GJonesSpline::getKnots (const Vector<double>& times, Vector<double>& knots)
 {
 // Compute the number and location of the spline knots
 // Input:
@@ -1001,23 +1001,23 @@ Int GJonesSpline::getKnots (const Vector<Double>& times, Vector<Double>& knots)
   LogIO os (LogOrigin("GJonesSpline", "getKnots()", WHERE));
 
   // Use algorithm in GILDAS, with user-defined timescale
-  Int n=times.nelements();
-  Int nSeg = Int(0.5 + (times(n-1)-times(0))/splinetime_p);
+  int n=times.nelements();
+  int nSeg = int(0.5 + (times(n-1)-times(0))/splinetime_p);
   nSeg = max(1,nSeg);     // never fewer than 1, obviously
-  Int ncenterKnots = nSeg -1;
-  Double step = (times(n-1) - times(0)) / nSeg;
+  int ncenterKnots = nSeg -1;
+  double step = (times(n-1) - times(0)) / nSeg;
 
   os << LogIO::NORMAL
      << "Gridded splinetime = " << step << " sec."
      << LogIO::POST;
 
-  Int numOfknots = ncenterKnots + 8; 
+  int numOfknots = ncenterKnots + 8; 
   //cout << "numOfknots" << numOfknots << endl;
   knots.resize(numOfknots);
   knots(0)=knots(1) = knots(2) = knots(3) = times(0);
   knots(numOfknots-1) = knots(numOfknots-2) = knots(numOfknots-3) =
     knots(numOfknots-4)=times(n-1);
-  for(Int k=0; k < ncenterKnots; k++){
+  for(int k=0; k < ncenterKnots; k++){
     knots(k+4) = times(0)+ (k + 1) * step;
   }
 
@@ -1026,19 +1026,19 @@ Int GJonesSpline::getKnots (const Vector<Double>& times, Vector<Double>& knots)
 
 //----------------------------------------------------------------------------
 
-void GJonesSpline::updateCalTable (const Vector<Int>& fieldIdKeys,
-				   const Vector<Int>& antennaId,
+void GJonesSpline::updateCalTable (const Vector<int>& fieldIdKeys,
+				   const Vector<int>& antennaId,
 				   const Vector<String>& freqGrpName,
 				   const Vector<String>& polyType,
 				   const Vector<String>& polyMode,
 				   const Vector<Complex>& scaleFactor,
-				   const Matrix<Double>& polyCoeffAmp,
-				   const Matrix<Double>& polyCoeffPhase,
+				   const Matrix<double>& polyCoeffAmp,
+				   const Matrix<double>& polyCoeffPhase,
 				   const Vector<String>& phaseUnits,
-				   const Vector<Double>& splineKnotsAmp,
-				   const Vector<Double>& splineKnotsPhase,
+				   const Vector<double>& splineKnotsAmp,
+				   const Vector<double>& splineKnotsPhase,
 				   const Vector<MFrequency>& refFreq,
-				   const Vector<Int>& refAnt)
+				   const Vector<int>& refAnt)
 {
 // Update the output calibration table
 // Input:
@@ -1064,10 +1064,10 @@ void GJonesSpline::updateCalTable (const Vector<Int>& fieldIdKeys,
   LogIO os (LogOrigin("GJonesSpline", "updateCalTable", WHERE));
 
   // Add each solution to the calibration buffer
-  for (uInt k=0; k < antennaId.nelements(); k++) {
-    for (uInt j=0; j < fieldIdKeys.nelements(); j++) {
+  for (unsigned int k=0; k < antennaId.nelements(); k++) {
+    for (unsigned int j=0; j < fieldIdKeys.nelements(); j++) {
       // Find matching rows for this antenna and field id.
-      Vector<Int> matchingRows = 
+      Vector<int> matchingRows = 
 	calBuffer_p->matchAntenna1AndFieldId(antennaId(k), fieldIdKeys(j));
 
       // Update the matching rows in the calibration buffer
@@ -1106,7 +1106,7 @@ void GJonesSpline::updateCalTable (const Vector<Int>& fieldIdKeys,
 
   // Add CAL_DESC
   CalDescRecord cdr;
-  cdr.defineSpwId(Vector<Int>(1,-1));
+  cdr.defineSpwId(Vector<int>(1,-1));
   cdr.defineMSName(Path(msName()).baseName());
   calTable.putRowDesc(0,cdr);
 
@@ -1115,9 +1115,9 @@ void GJonesSpline::updateCalTable (const Vector<Int>& fieldIdKeys,
 
 //----------------------------------------------------------------------------
 
-Double GJonesSpline::getSplineVal (Double x, 
-				   Vector<Double>& knots,
-				   Vector<Double>& coeff)
+double GJonesSpline::getSplineVal (double x, 
+				   Vector<double>& knots,
+				   Vector<double>& coeff)
 {
 // Compute a polynomial spline value using the GILDAS routine getbspl
 // Input:
@@ -1130,10 +1130,10 @@ Double GJonesSpline::getSplineVal (Double x,
   LogIO os (LogOrigin("GJonesSpline", "getSplineVal()", WHERE));
 
   // Use GILDAS library routine, getbspl
-  Int numOfknots=knots.nelements();
-  Int failflag;
-  Bool dum;
-  Double yval;
+  int numOfknots=knots.nelements();
+  int failflag;
+  bool dum;
+  double yval;
   getbspl(&numOfknots, 
 	  knots.getStorage(dum),
 	  coeff.getStorage(dum),
@@ -1144,11 +1144,11 @@ Double GJonesSpline::getSplineVal (Double x,
 }
 
 //----------------------------------------------------------------------------
-void GJonesSpline::plotsolve(const Vector<Double>& x, 
-			   const Matrix<Double>& yall, 
-			   const Matrix<Double>& weightall, 
-			   const Vector<Double>& errall, 
-			   Matrix<Double>& coeff, Bool phasesoln){
+void GJonesSpline::plotsolve(const Vector<double>& x, 
+			   const Matrix<double>& yall, 
+			   const Matrix<double>& weightall, 
+			   const Vector<double>& errall, 
+			   Matrix<double>& coeff, bool phasesoln){
 
 
 
@@ -1179,30 +1179,30 @@ void GJonesSpline::plotsolve(const Vector<Double>& x,
 
   PGPlotter pg(device);
   pg.subp(4,3);
-  Vector<Double> knots;
+  Vector<double> knots;
   getKnots(x,knots);
-  Int numpoints= max(x.shape().asVector());
-  Int numplotpoints=20*numpoints;
-  Int num_valid_points=0;
-  Vector<Float> x1(numpoints);
-  Vector<Float> y1(numpoints);
-  Vector<Float> errarray(numpoints); 
-  Vector<Double>  xval(numplotpoints);
-  Vector<Float> xfloatval(numplotpoints);
-  Vector<Float> soly1(numplotpoints);
-  Vector<Double> y, weight;
-  Double err;
-  Int num_ant = nAnt();
-  Vector<Double> ant1coeff, ant2coeff; 
+  int numpoints= max(x.shape().asVector());
+  int numplotpoints=20*numpoints;
+  int num_valid_points=0;
+  Vector<float> x1(numpoints);
+  Vector<float> y1(numpoints);
+  Vector<float> errarray(numpoints); 
+  Vector<double>  xval(numplotpoints);
+  Vector<float> xfloatval(numplotpoints);
+  Vector<float> soly1(numplotpoints);
+  Vector<double> y, weight;
+  double err;
+  int num_ant = nAnt();
+  Vector<double> ant1coeff, ant2coeff; 
 
   //  Float max_data, min_data, max_err;
   //  max_err=max(errall);
   //  max_data=max(yall)+1.5*max_err;
   //  min_data=min(yall)-1.5*max_err;
 
-  for (Int ant1=0; ant1 < num_ant; ++ant1){
-    for (Int ant2=ant1+1; ant2 < num_ant; ++ant2){
-      Int basnum=ant1*num_ant-ant1*(ant1+1)/2+ant2-1-ant1;
+  for (int ant1=0; ant1 < num_ant; ++ant1){
+    for (int ant2=ant1+1; ant2 < num_ant; ++ant2){
+      int basnum=ant1*num_ant-ant1*(ant1+1)/2+ant2-1-ant1;
 
       x1.resize(numpoints);
       y1.resize(numpoints);
@@ -1216,18 +1216,18 @@ void GJonesSpline::plotsolve(const Vector<Double>& x,
       err=errall[basnum];
       num_valid_points=0;
 
-      for(Int k=0; k < numpoints; k++){
+      for(int k=0; k < numpoints; k++){
 	if (weight(k)>0){
 	  x1(num_valid_points)=x(k)-x(0);
 	  y1(num_valid_points)=y(k);
 	  if(phasesoln==true){
 	    y1(num_valid_points)=remainder(y1(num_valid_points), 2*M_PI);
 	    y1(num_valid_points)=y1(num_valid_points)/M_PI*180.0;
-	    errarray(num_valid_points)=Float(err)*180.0/M_PI;
+	    errarray(num_valid_points)=float(err)*180.0/M_PI;
 	  } 
 	  else{
 	    y1(num_valid_points)=exp(y1(num_valid_points));
-	    errarray(num_valid_points)=Float(err)*y1(num_valid_points);
+	    errarray(num_valid_points)=float(err)*y1(num_valid_points);
 	  }
 	  num_valid_points+=1;
 	}; // weight(k) > 0
@@ -1239,13 +1239,13 @@ void GJonesSpline::plotsolve(const Vector<Double>& x,
 	return;  
       }
 
-      for(Int k=0; k < numplotpoints; k++){
-	xval[k]= (k)*((x[numpoints-1]-x[0]))/Double(numplotpoints-1)
+      for(int k=0; k < numplotpoints; k++){
+	xval[k]= (k)*((x[numpoints-1]-x[0]))/double(numplotpoints-1)
 	  +(x[0]);	
 	
 	if(phasesoln==true){
 	  soly1(k)=0; 
-	  Double xx, yy1, yy2;
+	  double xx, yy1, yy2;
 	  xx=xval[k];
 	  yy1=getSplineVal(xx, knots, ant1coeff);
 	  yy2=getSplineVal(xx, knots, ant2coeff);
@@ -1261,7 +1261,7 @@ void GJonesSpline::plotsolve(const Vector<Double>& x,
 	}
 	else{
 
-	  Double xx, yy1, yy2;
+	  double xx, yy1, yy2;
 	  xx=xval[k];
 	  yy1=getSplineVal(xx, knots, ant1coeff);
 	  yy2=getSplineVal(xx, knots, ant2coeff);  
@@ -1272,7 +1272,7 @@ void GJonesSpline::plotsolve(const Vector<Double>& x,
 	  
 	}
 	
-	xfloatval(k)=Float(xval(k)-xval(0));
+	xfloatval(k)=float(xval(k)-xval(0));
       }
 
 
@@ -1282,17 +1282,17 @@ void GJonesSpline::plotsolve(const Vector<Double>& x,
       errarray.resize(num_valid_points, true);
       pg.sci(1);
 
-      Float max_data, min_data, max_err;
+      float max_data, min_data, max_err;
       max_err=max(errarray);
       max_data=max(y1);
       min_data=min(y1);
       max_data=max(max_data, max(soly1))+1.5*max_err;
       min_data=min(min_data, min(soly1))-1.5*max_err;
 
-      Float min_x= min(xfloatval);
-      Float max_x= max(xfloatval);
+      float min_x= min(xfloatval);
+      float max_x= max(xfloatval);
 
-      Float edge=(max_x -min_x)*0.05;
+      float edge=(max_x -min_x)*0.05;
       min_x-=edge;
       max_x+=edge;
 
@@ -1329,7 +1329,7 @@ void GJonesSpline::plotsolve(const Vector<Double>& x,
 
 //---------------------------------------------------------------------------
 
-Vector<Int> GJonesSpline::fieldIdRange()
+Vector<int> GJonesSpline::fieldIdRange()
 {
 // Return all field id.'s in the underlying MS
 // Output:
@@ -1343,7 +1343,7 @@ Vector<Int> GJonesSpline::fieldIdRange()
   const MSFieldColumns& fldCol(mscol.field());
 
   // Fill vector containing all field id.'s
-  Vector<Int> retval(fldCol.nrow());
+  Vector<int> retval(fldCol.nrow());
   indgen(retval);
 
   return retval;
@@ -1507,9 +1507,9 @@ Double GJonesSpline::getRawPhase(Int ant1, Int ant2, Double time){
 
 */
 
-void GJonesSpline::writeAsciiLog(const String& filename, const Matrix<Double>& coeff, const Vector<Double>& rmsFit, Bool phasesoln){
+void GJonesSpline::writeAsciiLog(const String& filename, const Matrix<double>& coeff, const Vector<double>& rmsFit, bool phasesoln){
 
-  Int numAnt=coeff.shape().asVector()(0);
+  int numAnt=coeff.shape().asVector()(0);
   const char* fil=filename.c_str();
   ofstream outLog(fil);
 
@@ -1520,7 +1520,7 @@ void GJonesSpline::writeAsciiLog(const String& filename, const Matrix<Double>& c
     outLog << "*****AMPLITUDE summary********"<< endl;
   }
     outLog << "Antenna based spline coefficients " << endl;
-  for (Int k=0; k < numAnt; k++){
+  for (int k=0; k < numAnt; k++){
     outLog << "  " << k+1 << "   " << coeff.row(k) << endl;
     
   }
@@ -1528,9 +1528,9 @@ void GJonesSpline::writeAsciiLog(const String& filename, const Matrix<Double>& c
 
   outLog << " RMS Fit per baseline " << endl;
   outLog << "Antenna1      Antenna2      rmsfit" << endl;
-  for (Int ant1=0; ant1 < numAnt; ++ant1){
-    for (Int ant2=ant1+1; ant2 < numAnt; ++ant2){
-      Int basnum=ant1*numAnt-ant1*(ant1+1)/2+ant2-1-ant1;
+  for (int ant1=0; ant1 < numAnt; ++ant1){
+    for (int ant2=ant1+1; ant2 < numAnt; ++ant2){
+      int basnum=ant1*numAnt-ant1*(ant1+1)/2+ant2-1-ant1;
       outLog << "   " << ant1+1 << "           " << ant2+1 << "            " 
 	     << rmsFit[basnum] << endl;  
     }

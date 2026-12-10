@@ -50,7 +50,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 template <class MT>
 bool SpectralFit::fit(const casacore::Vector<MT> &y,
 		      const casacore::Vector<MT> &x,
-		      const casacore::Vector<casacore::Bool> *mask) {
+		      const casacore::Vector<bool> *mask) {
   casacore::Vector<MT> sigma(x.nelements());
   sigma = 1.0;
   return fit(sigma, y, x, mask);
@@ -59,17 +59,17 @@ bool SpectralFit::fit(const casacore::Vector<MT> &y,
 template <class MT>
 bool SpectralFit::fit(
 	const casacore::Vector<MT> &sigma, const casacore::Vector<MT> &y,
-	const casacore::Vector<MT> &x, const casacore::Vector<casacore::Bool> *mask
+	const casacore::Vector<MT> &x, const casacore::Vector<bool> *mask
 ) {
 	casacore::NonLinearFitLM<MT> fitter;
 	iter_p = 0;
 	// The functions to fit
 	casacore::CompoundFunction<casacore::AutoDiff<MT> > func;
-	casacore::uInt ncomps = slist_p.nelements();
+	unsigned int ncomps = slist_p.nelements();
 	std::unique_ptr<casacore::Function<casacore::AutoDiff<MT> > > autodiff;
-	for (casacore::uInt i=0; i<ncomps; i++) {
+	for (unsigned int i=0; i<ncomps; i++) {
 		SpectralElement *elem = slist_p[i];
-		casacore::uInt nparms = elem->getOrder();
+		unsigned int nparms = elem->getOrder();
 		SpectralElement::Types type = slist_p[i]->getType();
 		switch(type) {
 		case SpectralElement::GAUSSIAN: {
@@ -96,7 +96,7 @@ bool SpectralFit::fit(
 		}
 		break;
 		case SpectralElement::POWERLOGPOLY: {
-			casacore::Vector<casacore::Double> parms = elem->get();
+			casacore::Vector<double> parms = elem->get();
 			autodiff.reset(new casacore::PowerLogarithmicPolynomial<casacore::AutoDiff<MT> > (nparms));
 		}
 		break;
@@ -112,9 +112,9 @@ bool SpectralFit::fit(
 		default:
 			throw casacore::AipsError("SpectralFit::fit(): Logic Error: Unhandled SpectralElement type");
 		}
-		casacore::Vector<casacore::Double> parms = elem->get();
-		casacore::Vector<casacore::Bool> fixed = elem->fixed();
-		for (casacore::uInt j=0; j<nparms; j++) {
+		casacore::Vector<double> parms = elem->get();
+		casacore::Vector<bool> fixed = elem->fixed();
+		for (unsigned int j=0; j<nparms; j++) {
 			(*autodiff)[j] = casacore::AutoDiff<MT>(parms[j], nparms, j);
 			if (j == PCFSpectralElement::WIDTH && type == SpectralElement::GAUSSIAN) {
 				(*autodiff)[j] *= GaussianSpectralElement::SigmaToFWHM;
@@ -136,16 +136,16 @@ bool SpectralFit::fit(
 	// Number of iterations
 	iter_p = fitter.currentIteration();
 	chiSq_p = fitter.getChi2();
-	casacore::uInt j = 0;
-	casacore::Vector<casacore::Double> tmp, terr;
-	for (casacore::uInt i=0; i<ncomps; i++) {
+	unsigned int j = 0;
+	casacore::Vector<double> tmp, terr;
+	for (unsigned int i=0; i<ncomps; i++) {
 		SpectralElement *element = slist_p[i];
-		casacore::uInt nparms = element->getOrder();
+		unsigned int nparms = element->getOrder();
 		tmp.resize(nparms);
 		terr.resize(nparms);
 		SpectralElement::Types type = element->getType();
-		for (casacore::uInt k=0; k<nparms; k++) {
-			casacore::Bool convertGaussWidth = k==PCFSpectralElement::WIDTH && type == SpectralElement::GAUSSIAN;
+		for (unsigned int k=0; k<nparms; k++) {
+			bool convertGaussWidth = k==PCFSpectralElement::WIDTH && type == SpectralElement::GAUSSIAN;
 			tmp(k) = convertGaussWidth
 				? sol(j) / GaussianSpectralElement::SigmaToFWHM
 				: sol(j);

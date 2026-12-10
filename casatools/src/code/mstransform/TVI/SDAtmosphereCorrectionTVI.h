@@ -98,7 +98,7 @@ class SDAtmosphereCorrectionVi2Factory;
 class SDAtmosphereCorrectionTVI final : public TransformingVi2 {
 
 public:
-  using SpwId = casacore::Int;
+  using SpwId = int;
 
   // Destructor
 
@@ -113,7 +113,7 @@ public:
   // Methods to control and monitor subchunk iteration
   virtual void origin() override;
   virtual void next() override;
-  virtual void originChunks(casacore::Bool forceRewind = false) override;
+  virtual void originChunks(bool forceRewind = false) override;
   virtual void nextChunk() override;
 
   // Return the visibilities as found in the casacore::MS, casacore::Cube (npol,nchan,nrow).
@@ -122,7 +122,7 @@ public:
   virtual void visibilityObserved(casacore::Cube<casacore::Complex> & vis) const override;
 
   // Return FLOAT_DATA as a casacore::Cube (npol, nchan, nrow) if found in the MS.
-  virtual void floatData(casacore::Cube<casacore::Float> & fcube) const override;
+  virtual void floatData(casacore::Cube<float> & fcube) const override;
 
 protected:
   // Constructor
@@ -141,39 +141,39 @@ private:
   void initializeChunk();
 
   // sync with the current chunk/subchunk
-  casacore::Bool updateSkyStatus(atm::SkyStatus &skyStatus, casacore::Int atmTimeIndex);
-  casacore::Vector<casacore::Double> updateCorrectionFactor(atm::SkyStatus &skyStatus, casacore::Double const currentTime);
+  bool updateSkyStatus(atm::SkyStatus &skyStatus, int atmTimeIndex);
+  casacore::Vector<double> updateCorrectionFactor(atm::SkyStatus &skyStatus, double const currentTime);
   void updateCorrectionFactorInAdvance();
 
   // read necessary data from MS
   void readMain(casacore::String const &msName);
-  void readPointing(casacore::String const &msName, casacore::Int const referenceAntenna);
+  void readPointing(casacore::String const &msName, int const referenceAntenna);
   void readAsdmAsIsTables(casacore::String const &msName);
 
   // user inputs
   casacore::Vector<SpwId> processSpwList_;
-  casacore::Vector<casacore::Double> gainFactorList_;
-  casacore::Double userPressureValue_;
-  casacore::Double userTemperatureValue_;
-  casacore::Double userRelHumidityValue_;
-  casacore::Double userPwvValue_;
+  casacore::Vector<double> gainFactorList_;
+  double userPressureValue_;
+  double userTemperatureValue_;
+  double userRelHumidityValue_;
+  double userPwvValue_;
   casacore::Record configuration_;
 
   // measurements recorded in MS
-  casacore::Vector<casacore::Double> offSourceTime_;
-  casacore::Interpolate1D<casacore::Double, casacore::Double> elevationInterpolator_;
+  casacore::Vector<double> offSourceTime_;
+  casacore::Interpolate1D<double, double> elevationInterpolator_;
 
-  casacore::Vector<casacore::Double> pwvData_;
+  casacore::Vector<double> pwvData_;
 
-  casacore::Vector<casacore::Double> atmTime_;
-  casacore::Vector<casacore::Double> atmTemperatureData_;
-  casacore::Vector<casacore::Double> atmPressureData_;
-  casacore::Vector<casacore::Double> atmRelHumidityData_;
+  casacore::Vector<double> atmTime_;
+  casacore::Vector<double> atmTemperatureData_;
+  casacore::Vector<double> atmPressureData_;
+  casacore::Vector<double> atmRelHumidityData_;
 
   // spw related
   std::map<SpwId, bool> isTdmSpw_;
   std::map<SpwId, bool> doSmooth_;
-  std::map<SpwId, casacore::uInt> nchanPerSpw_;
+  std::map<SpwId, unsigned int> nchanPerSpw_;
 
   // current iterator status
   SpwId currentSpwId_;
@@ -182,8 +182,8 @@ private:
   // ATM
   unsigned int atmType_;
   std::map<SpwId, std::unique_ptr<atm::SkyStatus> > atmSkyStatusPerSpw_;
-  std::vector<casacore::Vector<casacore::Double> > correctionFactorList_;
-  std::vector<casacore::Int> indexForCorrection_;
+  std::vector<casacore::Vector<double> > correctionFactorList_;
+  std::vector<int> indexForCorrection_;
 
   // OpenMP related stuff
   int numThreads_;
@@ -226,7 +226,7 @@ public:
     ViImplementation2 *inputVII);
   SDAtmosphereCorrectionVi2Factory(casacore::Record const &configuration,
     casacore::MeasurementSet const *ms, SortColumns const sortColumns,
-    casacore::Double timeInterval, casacore::Bool isWritable);
+    double timeInterval, bool isWritable);
 
   // Destructor
   virtual ~SDAtmosphereCorrectionVi2Factory() = default;

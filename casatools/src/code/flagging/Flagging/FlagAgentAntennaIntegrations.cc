@@ -39,8 +39,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
  */
 FlagAgentAntennaIntegrations::FlagAgentAntennaIntegrations(
                               FlagDataHandler *dh, casacore::Record config,
-                              casacore::Bool writePrivateFlagCube, 
-                              casacore::Bool flag):
+                              bool writePrivateFlagCube, 
+                              bool flag):
   FlagAgentBase(dh, config, FlagAgentBase::ROWS_PREPROCESS_BUFFER, writePrivateFlagCube,
 		flag)
 {
@@ -104,10 +104,10 @@ void FlagAgentAntennaIntegrations::setAgentParameters(casacore::Record config,
  *
  * @throws AipsError if no antenna is found by the name given..
  */
-casacore::uInt
+unsigned int
 FlagAgentAntennaIntegrations::findAntennaID(const casacore::String &name,
 					    const casacore::Vector<casacore::String> *antennaNames) {
-  casacore::uInt idx = 0;
+  unsigned int idx = 0;
   for( ; idx < antennaNames->nelements(); ++idx) {
     if (name == antennaNames->operator()(idx)) {
 	break;
@@ -155,7 +155,7 @@ FlagAgentAntennaIntegrations::preProcessBuffer(const vi::VisBuffer2 &visBuffer)
   const auto &polChanRowFlags = visBuffer.flagCube();
   auto currentTime = time_p[0];
   auto baselineIdx = 0;
-  for (casacore::uInt rowIdx = 0; rowIdx < rowCnt; ++rowIdx) {
+  for (unsigned int rowIdx = 0; rowIdx < rowCnt; ++rowIdx) {
     if (ant1[rowIdx] != antIdx_p and ant2[rowIdx] != antIdx_p)
       continue;
 
@@ -184,14 +184,14 @@ FlagAgentAntennaIntegrations::preProcessBuffer(const vi::VisBuffer2 &visBuffer)
  * @param row row index for 
  * @param baselineIdx index for the table of baseline-channel flags. Counting from 0.
  */
-void FlagAgentAntennaIntegrations::checkAnyPolarizationFlagged(const casacore::Cube<casacore::Bool> &polChanRowFlags, 
+void FlagAgentAntennaIntegrations::checkAnyPolarizationFlagged(const casacore::Cube<bool> &polChanRowFlags, 
 							       TableFlagPerBaselinePerChannel &flagPerBaselinePerChannel,
-							       casacore::uInt row, casacore::uInt baselineIdx) {
+							       unsigned int row, unsigned int baselineIdx) {
 
   const auto channelCnt = polChanRowFlags.ncolumn();
   const auto polCnt = polChanRowFlags.nrow();
-  for (casacore::uInt chanIdx = 0; chanIdx < channelCnt; ++chanIdx) {
-    for (casacore::uInt polIdx = 0; polIdx < polCnt; ++polIdx) {
+  for (unsigned int chanIdx = 0; chanIdx < channelCnt; ++chanIdx) {
+    for (unsigned int polIdx = 0; polIdx < polCnt; ++polIdx) {
       // assume that all polarization products must be unflagged for a baseline to be
       // deemed unflagged
       if (polChanRowFlags(polIdx, chanIdx, row)) {
@@ -215,7 +215,7 @@ void FlagAgentAntennaIntegrations::checkAnyPolarizationFlagged(const casacore::C
  */
 void
 FlagAgentAntennaIntegrations::doPreProcessingTimePoint(FlaggedTimesMap &flaggedTimes, 
-						       casacore::Double rowTime,
+						       double rowTime,
 						       TableFlagPerBaselinePerChannel &flagPerBaselinePerChannel)
 {
 
@@ -240,17 +240,17 @@ FlagAgentAntennaIntegrations::doPreProcessingTimePoint(FlaggedTimesMap &flaggedT
  */
 void
 FlagAgentAntennaIntegrations::doPreProcessingTimePointMultiChannel(FlaggedTimesMap &flaggedTimes,
-								   casacore::Double rowTime,
+								   double rowTime,
 								   const TableFlagPerBaselinePerChannel &flagPerBaselinePerChannel)
 {
 
   const auto baseCnt = flagPerBaselinePerChannel.size();
   const auto channelCnt = flagPerBaselinePerChannel.front().size();
 
-  casacore::uInt flaggedChannelsCnt = 0;
-  for (casacore::uInt chanIdx = 0; chanIdx < channelCnt; ++chanIdx) {
+  unsigned int flaggedChannelsCnt = 0;
+  for (unsigned int chanIdx = 0; chanIdx < channelCnt; ++chanIdx) {
     auto allBaselinesFlagged = true;
-    for (casacore::uInt baseIdx = 0; baseIdx < baseCnt; ++baseIdx) {
+    for (unsigned int baseIdx = 0; baseIdx < baseCnt; ++baseIdx) {
       if (!flagPerBaselinePerChannel[baseIdx][chanIdx]) {
 	allBaselinesFlagged = false;
 	break;
@@ -291,12 +291,12 @@ FlagAgentAntennaIntegrations::doPreProcessingTimePointMultiChannel(FlaggedTimesM
  */
 void
 FlagAgentAntennaIntegrations::doPreProcessingTimePointSingleChannel(FlaggedTimesMap &flaggedTimes, 
-								    casacore::Double rowTime,
+								    double rowTime,
 								    const TableFlagPerBaselinePerChannel &flagPerBaselinePerChannel)
 {
 
   const auto baseCnt = flagPerBaselinePerChannel.size();
-  for (casacore::uInt baseIdx = 0; baseIdx < baseCnt; ++baseIdx) {
+  for (unsigned int baseIdx = 0; baseIdx < baseCnt; ++baseIdx) {
     // A baseline is flagged if the only channel selected is flagged
     // Found a baseline that is not flagged:
     if (!flagPerBaselinePerChannel[baseIdx].front())
@@ -314,7 +314,7 @@ FlagAgentAntennaIntegrations::doPreProcessingTimePointSingleChannel(FlaggedTimes
 
 bool
 FlagAgentAntennaIntegrations::computeRowFlags(const vi::VisBuffer2 &visBuffer,
-					      FlagMapper &/*flags*/, casacore::uInt row)
+					      FlagMapper &/*flags*/, unsigned int row)
 {
   auto flag = false;
   // As per preprocessBuffer(), all rows for this point in time have to be flagged

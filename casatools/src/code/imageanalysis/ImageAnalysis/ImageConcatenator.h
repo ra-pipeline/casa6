@@ -71,7 +71,7 @@ public:
 
     ImageConcatenator(
         std::vector<casacore::String>& images,
-        const casacore::String& outname, casacore::Bool overwrite
+        const casacore::String& outname, bool overwrite
     );
 
 
@@ -86,15 +86,15 @@ public:
 	// Set the axis along which to do the concatenation. A negative value
 	// of <src>axis</src> means use the spectral axis. An exception is thrown
 	// if <src>axis</src> is negative and the image has no spectral axis.
-	void setAxis(casacore::Int axis);
+	void setAxis(int axis);
 
-	void setTempClose(casacore::Bool b) { _tempClose = b; }
+	void setTempClose(bool b) { _tempClose = b; }
 
     void setMode(const casacore::String& mymode);
 
-	void setRelax(casacore::Bool b) { _relax = b; }
+	void setRelax(bool b) { _relax = b; }
 
-	void setReorder(casacore::Bool b) { _reorder = b; }
+	void setReorder(bool b) { _reorder = b; }
 
 	casacore::String getClass() const;
 
@@ -109,24 +109,24 @@ protected:
 private:
     std::vector<casacore::String> _imageNames;
     casacore::String _outname;
-    casacore::Bool _overwrite;
-    casacore::Int _axis = -1;
-    casacore::Bool _tempClose = false;
-    casacore::Bool _relax = false;
-    casacore::Bool _reorder = false;
+    bool _overwrite;
+    int _axis = -1;
+    bool _tempClose = false;
+    bool _relax = false;
+    bool _reorder = false;
     MODE _mode = PAGED;
     static const casacore::String _class;
 
     // returns true if world coordinate values increase
     // with pixel coordinate values
-    casacore::Bool _minAxisValues(
-        casacore::Double& min, const casacore::CoordinateSystem& csys,
+    bool _minAxisValues(
+        double& min, const casacore::CoordinateSystem& csys,
         const casacore::IPosition& shape
     ) const;
 
     void _addImage(
 	    std::shared_ptr<casacore::ImageConcat<T>> pConcat,
-	    const casacore::String& name, casacore::Bool first
+	    const casacore::String& name, bool first
 	) const;
 
 };

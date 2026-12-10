@@ -49,7 +49,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 /// FlagAgentBase implementation ///
 ////////////////////////////////////
 
-FlagAgentBase::FlagAgentBase(FlagDataHandler *dh, Record config, uShort iterationApproach, Bool writePrivateFlagCube, Bool flag):
+FlagAgentBase::FlagAgentBase(FlagDataHandler *dh, Record config, unsigned short iterationApproach, bool writePrivateFlagCube, bool flag):
     logger_p(new LogIO(LogOrigin("FlagAgentBase",__FUNCTION__,WHERE)))
 {
 	// Initialize logger
@@ -121,7 +121,7 @@ FlagAgentBase::FlagAgentBase(FlagDataHandler *dh, Record config, uShort iteratio
 
 	// Check if async processing is enabled
 	backgroundMode_p = false;
-	AipsrcValue<Bool>::find (backgroundMode_p,"FlagAgent.background", false);
+	AipsrcValue<bool>::find (backgroundMode_p,"FlagAgent.background", false);
 
 	if (backgroundMode_p)
 	{
@@ -196,7 +196,7 @@ FlagAgentBase::initialize()
    timeavg_p = false;
    timebin_p = 0.0;
    channelavg_p = false;
-   chanbin_p = Vector<Int>(1, 1);
+   chanbin_p = Vector<int>(1, 1);
 
    //// Initialize configuration ////
 
@@ -455,7 +455,7 @@ FlagAgentBase::runCore()
 		if (writePrivateFlagCube_p)
 		{
 			if (privateFlagCube_p) delete privateFlagCube_p;
-			privateFlagCube_p = new Cube<Bool>(commonFlagCube_p->shape(),!flag_p);
+			privateFlagCube_p = new Cube<bool>(commonFlagCube_p->shape(),!flag_p);
 		}
 
 		switch (iterationApproach_p)
@@ -794,7 +794,7 @@ FlagAgentBase::setDataSelection(Record config)
 			if (flagDataHandler_p->parseExpression(parser))
 			{
 				uvwList_p=parser.getUVList();
-				Vector<Bool> units = parser.getUVUnitsList();
+				Vector<bool> units = parser.getUVUnitsList();
 				if (units[0]==1)
 				{
 					uvwUnits_p = true; //Meters
@@ -1462,7 +1462,7 @@ FlagAgentBase::setAgentParameters(Record config)
 			}
 
 			bool expressionInitialized = false;
-			for (uInt corr_i=0;corr_i<flagDataHandler_p->corrProducts_p->size();corr_i++)
+			for (unsigned int corr_i=0;corr_i<flagDataHandler_p->corrProducts_p->size();corr_i++)
 			{
 				// jagonzal (CAS-4234): Now we have the I corr product in the list
 				// but we have to skip it when expanding the "ABS ALL" expressions
@@ -1529,9 +1529,9 @@ FlagAgentBase::setAgentParameters(Record config)
 		{
 			if ( config.type(exists) == casacore::TpInt )
 			{
-				Int chanbin;
+				int chanbin;
 				config.get (exists, chanbin);
-				chanbin_p = Vector<Int>(1,chanbin);
+				chanbin_p = Vector<int>(1,chanbin);
 			}
 			else if ( config.type(exists) == casacore::TpArrayInt)
 			{
@@ -1586,7 +1586,7 @@ FlagAgentBase::setAgentParameters(Record config)
 void
 FlagAgentBase::generateAllIndex()
 {
-	Int nPolarizations,nChannels,nRows;
+	int nPolarizations,nChannels,nRows;
 	commonFlagCube_p->shape(nPolarizations,nChannels,nRows);
 	generateRowsIndex(nRows);
 	generateChannelIndex(nChannels);
@@ -1596,16 +1596,16 @@ FlagAgentBase::generateAllIndex()
 }
 
 void
-FlagAgentBase::generateRowsIndex(uInt nRows)
+FlagAgentBase::generateRowsIndex(unsigned int nRows)
 {
 	// For uvw range filter
-	Matrix<Double> uvw;
+	Matrix<double> uvw;
 
 	rowsIndex_p.clear();
 	if (filterRows_p)
 	{
-		Double u,v,uvDistance;
-		for (uInt row_i=0;row_i<nRows;row_i++)
+		double u,v,uvDistance;
+		for (unsigned int row_i=0;row_i<nRows;row_i++)
 		{
 			// Check observation id
 			if ((observationList_p.size()>0) and (find(flagDataHandler_p->sortOrder_p,MS::OBSERVATION_ID)==false) )
@@ -1654,8 +1654,8 @@ FlagAgentBase::generateRowsIndex(uInt nRows)
 				// CAS-4270: Convert uvdist in lambda units
 				if (uvwUnits_p == false)
 				{
-					Int spw = visibilityBuffer_p->spectralWindows()(0);
-					Double Lambda = (*flagDataHandler_p->getLambdaMap())[spw];
+					int spw = visibilityBuffer_p->spectralWindows()(0);
+					double Lambda = (*flagDataHandler_p->getLambdaMap())[spw];
 					uvDistance /= Lambda;
 				}
 
@@ -1698,23 +1698,23 @@ FlagAgentBase::generateRowsIndex(uInt nRows)
 }
 
 void
-FlagAgentBase::generateChannelIndex(uInt nChannels)
+FlagAgentBase::generateChannelIndex(unsigned int nChannels)
 {
 	channelIndex_p.clear();
 	if (filterChannels_p)
 	{
 		// First find channel start and stop for this spw
-		Int currentSpw = visibilityBuffer_p->spectralWindows()(0);
-		Int nSpw,width;
-		uInt channelStart = 0,channelStop = UINT_MAX;
+		int currentSpw = visibilityBuffer_p->spectralWindows()(0);
+		int nSpw,width;
+		unsigned int channelStart = 0,channelStop = UINT_MAX;
 		channelList_p.shape(nSpw,width);
-		for (uShort spw_i=0;spw_i<nSpw;spw_i++)
+		for (unsigned short spw_i=0;spw_i<nSpw;spw_i++)
 		{
 			if (channelList_p(spw_i,0) == currentSpw)
 			{
 				channelStart = channelList_p(spw_i,1);
 				channelStop = channelList_p(spw_i,2);
-				for (uInt channel_i=0;channel_i<nChannels;channel_i++)
+				for (unsigned int channel_i=0;channel_i<nChannels;channel_i++)
 				{
 					if ((channel_i>=channelStart) and (channel_i<=channelStop)) channelIndex_p.push_back(channel_i);
 				}
@@ -1730,7 +1730,7 @@ FlagAgentBase::generateChannelIndex(uInt nChannels)
 }
 
 void
-FlagAgentBase::generatePolarizationIndex(uInt nPolarizations)
+FlagAgentBase::generatePolarizationIndex(unsigned int nPolarizations)
 {
 	polarizationIndex_p.clear();
 	if (filterPols_p)
@@ -1739,14 +1739,14 @@ FlagAgentBase::generatePolarizationIndex(uInt nPolarizations)
 		// but this functionality is not implemented yet, therefore we are getting
 		// it from the RW Visibility Iterator which is always a conventional one
 		// (not asyn I/O which does not implement it)
-		Int polId = visibilityBuffer_p->polarizationId();
+		int polId = visibilityBuffer_p->polarizationId();
 
                 // This will be empty when the 'correlation=' selection takes only
                 // polarizations that are not present in the current SPW.
                 const auto &polarizations = polarizationList_p[polId];
 
 		// Get accepted polarizations
-		for (uInt polarization_i=0;polarization_i<nPolarizations;polarization_i++)
+		for (unsigned int polarization_i=0;polarization_i<nPolarizations;polarization_i++)
 		{
 			if (!find(polarizations,polarization_i)) continue;
 			polarizationIndex_p.push_back(polarization_i);
@@ -1761,18 +1761,18 @@ FlagAgentBase::generatePolarizationIndex(uInt nPolarizations)
 	return;
 }
 
-std::vector<uInt> *
-FlagAgentBase::generateAntennaPairRowsIndex(Int antenna1, Int antenna2)
+std::vector<unsigned int> *
+FlagAgentBase::generateAntennaPairRowsIndex(int antenna1, int antenna2)
 {
 	// Retrieve common rows for this antenna pair from FlagDataHandler
-	std::vector<uInt> commonRows = (*flagDataHandler_p->getAntennaPairMap())[std::make_pair(antenna1,antenna2)];
+	std::vector<unsigned int> commonRows = (*flagDataHandler_p->getAntennaPairMap())[std::make_pair(antenna1,antenna2)];
 
 	// Second step: Filter out unnecessary rows
-	std::vector<uInt> *privateRows = NULL;
+	std::vector<unsigned int> *privateRows = NULL;
 	if (filterRows_p)
 	{
-		privateRows = new std::vector<uInt>();
-		for (std::vector<uInt>::iterator iter=commonRows.begin();iter!=commonRows.end();iter++)
+		privateRows = new std::vector<unsigned int>();
+		for (std::vector<unsigned int>::iterator iter=commonRows.begin();iter!=commonRows.end();iter++)
 		{
 			if (std::find(rowsIndex_p.begin(),rowsIndex_p.end(),*iter) != rowsIndex_p.end())
 			{
@@ -1782,17 +1782,17 @@ FlagAgentBase::generateAntennaPairRowsIndex(Int antenna1, Int antenna2)
 	}
 	else
 	{
-		privateRows = new std::vector<uInt>((*flagDataHandler_p->getAntennaPairMap())[std::make_pair(antenna1,antenna2)]);
+		privateRows = new std::vector<unsigned int>((*flagDataHandler_p->getAntennaPairMap())[std::make_pair(antenna1,antenna2)]);
 	}
 
 	return privateRows;
 }
 
 void
-FlagAgentBase::indigen(vector<uInt> &index, uInt size)
+FlagAgentBase::indigen(vector<unsigned int> &index, unsigned int size)
 {
 	index.reserve(size);
-	for (uInt i=0; i<size; i++ )
+	for (unsigned int i=0; i<size; i++ )
 	{
 		index.push_back(i);
 	}
@@ -1801,7 +1801,7 @@ FlagAgentBase::indigen(vector<uInt> &index, uInt size)
 }
 
 bool
-FlagAgentBase::isZero(Float number)
+FlagAgentBase::isZero(float number)
 {
 	int type = std::fpclassify(number);
 	switch (type)
@@ -1829,7 +1829,7 @@ FlagAgentBase::isZero(Float number)
 }
 
 bool
-FlagAgentBase::isZero(Double number)
+FlagAgentBase::isZero(double number)
 {
 	int type = std::fpclassify(number);
 	switch (type)
@@ -1857,7 +1857,7 @@ FlagAgentBase::isZero(Double number)
 }
 
 bool
-FlagAgentBase::isNaN(Float number)
+FlagAgentBase::isNaN(float number)
 {
 	int type = std::fpclassify(number);
 	switch (type)
@@ -1881,7 +1881,7 @@ FlagAgentBase::isNaN(Float number)
 }
 
 bool
-FlagAgentBase::isNaN(Double number)
+FlagAgentBase::isNaN(double number)
 {
 	int type = std::fpclassify(number);
 	switch (type)
@@ -1905,7 +1905,7 @@ FlagAgentBase::isNaN(Double number)
 }
 
 bool
-FlagAgentBase::isNaNOrZero(Float number)
+FlagAgentBase::isNaNOrZero(float number)
 {
 	int type = std::fpclassify(number);
 	switch (type)
@@ -1936,7 +1936,7 @@ FlagAgentBase::isNaNOrZero(Float number)
 }
 
 bool
-FlagAgentBase::isNaNOrZero(Double number)
+FlagAgentBase::isNaNOrZero(double number)
 {
 	int type = std::fpclassify(number);
 	switch (type)
@@ -1990,7 +1990,7 @@ FlagAgentBase::chunkSummary()
     if (chunkNaNs_p > 0)
     {
         tableNaNs_p += chunkNaNs_p;
-        *logger_p << LogIO::NORMAL << "=> "  << "Number of NaNs detected so far: " <<  (Double)chunkNaNs_p << LogIO::POST;
+        *logger_p << LogIO::NORMAL << "=> "  << "Number of NaNs detected so far: " <<  (double)chunkNaNs_p << LogIO::POST;
     }
 
     chunkFlags_p = 0;
@@ -2022,7 +2022,7 @@ FlagAgentBase::tableSummary()
 
 	if (tableNaNs_p > 0)
 	{
-		*logger_p << LogIO::NORMAL << "=> "  << "Total number NaNs detected in table selection: " <<  (Double)tableNaNs_p << LogIO::POST;
+		*logger_p << LogIO::NORMAL << "=> "  << "Total number NaNs detected in table selection: " <<  (double)tableNaNs_p << LogIO::POST;
 	}
 
 	tableFlags_p = 0;
@@ -2031,9 +2031,9 @@ FlagAgentBase::tableSummary()
 }
 
 bool
-FlagAgentBase::find(const Vector<Int> &validRange, Int element)
+FlagAgentBase::find(const Vector<int> &validRange, int element)
 {
-	for (uShort idx=0;idx<validRange.size(); idx++)
+	for (unsigned short idx=0;idx<validRange.size(); idx++)
 	{
 		if (element == validRange[idx]) return true;
 	}
@@ -2041,11 +2041,11 @@ FlagAgentBase::find(const Vector<Int> &validRange, Int element)
 }
 
 bool
-FlagAgentBase::find(const Matrix<Double> &validRange, Double element)
+FlagAgentBase::find(const Matrix<double> &validRange, double element)
 {
 	IPosition size = validRange.shape();
 
-	for (uInt timeSel_i=0;timeSel_i<size(1);timeSel_i++)
+	for (unsigned int timeSel_i=0;timeSel_i<size(1);timeSel_i++)
 	{
 		if (element>=validRange(0,timeSel_i) and element<=validRange(1,timeSel_i)) return true;
 	}
@@ -2054,12 +2054,12 @@ FlagAgentBase::find(const Matrix<Double> &validRange, Double element)
 }
 
 bool
-FlagAgentBase::find(const Matrix<Int> &validPairs, Int element1, Int element2)
+FlagAgentBase::find(const Matrix<int> &validPairs, int element1, int element2)
 {
-	Int x,y;
+	int x,y;
 	validPairs.shape(x,y);
 
-	for (Int i=0;i<x;i++)
+	for (int i=0;i<x;i++)
 	{
 		if ((validPairs(i,0) == element1) and (validPairs(i,1) == element2)) return !antennaNegation_p;
 		if ((validPairs(i,0) == element2) and (validPairs(i,1) == element1)) return !antennaNegation_p;
@@ -2071,7 +2071,7 @@ FlagAgentBase::find(const Matrix<Int> &validPairs, Int element1, Int element2)
 bool
 FlagAgentBase::find(const Block<int> &columns, int col)
 {
-	for (uInt i=0; i<columns.nelements(); i++)
+	for (unsigned int i=0; i<columns.nelements(); i++)
 	{
 		if (columns[i] == col) return true;
 	}
@@ -2136,10 +2136,10 @@ FlagAgentBase::iterateRows()
 	logger_p->origin(LogOrigin(agentName_p,__FUNCTION__,WHERE));
 
 	// Create FlagMapper objects and parse the correlation selection
-	vector< vector<uInt> > selectedCorrelations;
-	for (uInt pol_i=0;pol_i<polarizationIndex_p.size();pol_i++)
+	vector< vector<unsigned int> > selectedCorrelations;
+	for (unsigned int pol_i=0;pol_i<polarizationIndex_p.size();pol_i++)
 	{
-		vector<uInt> correlationProduct;
+		vector<unsigned int> correlationProduct;
 		correlationProduct.push_back(polarizationIndex_p[pol_i]);
 		selectedCorrelations.push_back(correlationProduct);
 	}
@@ -2174,9 +2174,9 @@ FlagAgentBase::iterateRows()
         }
 
 	// Loop through selected rows
-	Int rowIdx = 0;
+	int rowIdx = 0;
 	bool flagRow = false;
-	vector<uInt>::iterator rowIter;
+	vector<unsigned int>::iterator rowIter;
 	for (rowIter = rowsIndex_p.begin(); rowIter != rowsIndex_p.end(); ++rowIter)
 	{
 		if (multiThreading_p and (rowIdx % nThreads_p != threadId_p))
@@ -2248,8 +2248,8 @@ FlagAgentBase::iterateInRows()
 	}
 
 	// Iterate through rows
-	Int rowIdx = 0;
-	vector<uInt>::iterator rowIter;
+	int rowIdx = 0;
+	vector<unsigned int>::iterator rowIter;
 	for (rowIter = rowsIndex_p.begin();rowIter != rowsIndex_p.end();rowIter++)
 	{
 		if (multiThreading_p and (rowIdx % nThreads_p != threadId_p))
@@ -2287,8 +2287,8 @@ FlagAgentBase::iterateAntennaPairs()
 	if (!checkVisExpression(flagDataHandler_p->getPolarizationMap())) return;
 
 	antennaPairMapIterator myAntennaPairMapIterator;
-	std::pair<Int,Int> antennaPair;
-	std::vector<uInt> *antennaRows = NULL;
+	std::pair<int,int> antennaPair;
+	std::vector<unsigned int> *antennaRows = NULL;
 	IPosition cubeShape;
 
 	// Create VisMapper and FlagMapper objects and parse the polarization expression
@@ -2312,7 +2312,7 @@ FlagAgentBase::iterateAntennaPairs()
 	}
 
 
-	uShort antennaPairdIdx = 0;
+	unsigned short antennaPairdIdx = 0;
 	for (myAntennaPairMapIterator=flagDataHandler_p->getAntennaPairMap()->begin(); myAntennaPairMapIterator != flagDataHandler_p->getAntennaPairMap()->end(); ++myAntennaPairMapIterator)
 	{
 		if (multiThreading_p and (antennaPairdIdx % nThreads_p != threadId_p))
@@ -2366,7 +2366,7 @@ FlagAgentBase::iterateAntennaPairs()
 		// jagonzal (CAS-4913, CAS-5344): If we are unflagging FLAG_ROWS must be unset
 		if (not flag_p)
 		{
-			for (uInt baselineRowIdx=0;baselineRowIdx<antennaRows->size();baselineRowIdx++)
+			for (unsigned int baselineRowIdx=0;baselineRowIdx<antennaRows->size();baselineRowIdx++)
 			{
 				flagsMap.applyFlagRow(baselineRowIdx);
 			}
@@ -2387,15 +2387,15 @@ FlagAgentBase::iterateAntennaPairsFlags()
 	logger_p->origin(LogOrigin(agentName_p,__FUNCTION__,WHERE));
 
 	antennaPairMapIterator myAntennaPairMapIterator;
-	std::pair<Int,Int> antennaPair;
-	std::vector<uInt> *antennaRows = NULL;
+	std::pair<int,int> antennaPair;
+	std::vector<unsigned int> *antennaRows = NULL;
 	IPosition cubeShape;
 
 	// Create VisMapper and FlagMapper objects and parse the polarization expression
-	vector< vector<uInt> > selectedCorrelations;
-	for (uInt pol_i=0;pol_i<polarizationIndex_p.size();pol_i++)
+	vector< vector<unsigned int> > selectedCorrelations;
+	for (unsigned int pol_i=0;pol_i<polarizationIndex_p.size();pol_i++)
 	{
-		vector<uInt> correlationProduct;
+		vector<unsigned int> correlationProduct;
 		correlationProduct.push_back(polarizationIndex_p[pol_i]);
 		selectedCorrelations.push_back(correlationProduct);
 	}
@@ -2418,7 +2418,7 @@ FlagAgentBase::iterateAntennaPairsFlags()
 	}
 
 
-	uShort antennaPairdIdx = 0;
+	unsigned short antennaPairdIdx = 0;
 	for (myAntennaPairMapIterator=flagDataHandler_p->getAntennaPairMap()->begin(); myAntennaPairMapIterator != flagDataHandler_p->getAntennaPairMap()->end(); ++myAntennaPairMapIterator)
 	{
 		if (multiThreading_p and (antennaPairdIdx % nThreads_p != threadId_p))
@@ -2469,7 +2469,7 @@ FlagAgentBase::iterateAntennaPairsFlags()
 		// jagonzal (CAS-4913, CAS-5344): If we are unflagging FLAG_ROWS must be unset
 		if (not flag_p)
 		{
-			for (uInt baselineRowIdx=0;baselineRowIdx<antennaRows->size();baselineRowIdx++)
+			for (unsigned int baselineRowIdx=0;baselineRowIdx<antennaRows->size();baselineRowIdx++)
 			{
 				flagsMap.applyFlagRow(baselineRowIdx);
 			}
@@ -2490,7 +2490,7 @@ FlagAgentBase::iterateAntennaPairsInteractive(antennaPairMap *antennaPairMap_ptr
 	if (!checkVisExpression(flagDataHandler_p->getPolarizationMap())) return;
 
 	// Iterate through antenna pair map
-	std::pair<Int,Int> antennaPair;
+	std::pair<int,int> antennaPair;
 	antennaPairMapIterator myAntennaPairMapIterator;
 	for (myAntennaPairMapIterator=antennaPairMap_ptr->begin(); myAntennaPairMapIterator != antennaPairMap_ptr->end(); ++myAntennaPairMapIterator)
 	{
@@ -2505,15 +2505,15 @@ FlagAgentBase::iterateAntennaPairsInteractive(antennaPairMap *antennaPairMap_ptr
 }
 
 void
-FlagAgentBase::processAntennaPair(Int antenna1,Int antenna2)
+FlagAgentBase::processAntennaPair(int antenna1,int antenna2)
 {
 	logger_p->origin(LogOrigin(agentName_p,__FUNCTION__,WHERE));
 
-	std::pair<Int,Int> antennaPair = std::make_pair(antenna1,antenna2);
+	std::pair<int,int> antennaPair = std::make_pair(antenna1,antenna2);
 	antennaPairMapIterator index = flagDataHandler_p->getAntennaPairMap()->find(antennaPair);
 	if (index != flagDataHandler_p->getAntennaPairMap()->end())
 	{
-		std::vector<uInt> *antennaRows = generateAntennaPairRowsIndex(antennaPair.first,antennaPair.second);
+		std::vector<unsigned int> *antennaRows = generateAntennaPairRowsIndex(antennaPair.first,antennaPair.second);
 		if (antennaRows->empty())
 		{
 			*logger_p << LogIO::WARN <<  " Requested baseline (" << antennaPair.first << "," << antennaPair.second << ") does not have any rows in this chunk" << LogIO::POST;
@@ -2572,7 +2572,7 @@ FlagAgentBase::passFinal(const vi::VisBuffer2 & /*visBuffer*/)
 }
 
 void
-FlagAgentBase::setVisibilitiesMap(std::vector<uInt> *rows,VisMapper *visMap)
+FlagAgentBase::setVisibilitiesMap(std::vector<unsigned int> *rows,VisMapper *visMap)
 {
 	// First step: Get reference visibility cubes
 	Cube<Complex> *leftVisCube = NULL;
@@ -2646,30 +2646,30 @@ FlagAgentBase::setVisibilitiesMap(std::vector<uInt> *rows,VisMapper *visMap)
 }
 
 void
-FlagAgentBase::setFlagsMap(std::vector<uInt> *rows,FlagMapper *flagMap)
+FlagAgentBase::setFlagsMap(std::vector<unsigned int> *rows,FlagMapper *flagMap)
 {
 	// First step create common/private CubeViews
-	CubeView<Bool> *commonFlagCube = NULL;
-	CubeView<Bool> *originalFlagCube = NULL;
-	CubeView<Bool> *privateFlagCube = NULL;
+	CubeView<bool> *commonFlagCube = NULL;
+	CubeView<bool> *originalFlagCube = NULL;
+	CubeView<bool> *privateFlagCube = NULL;
 
 	// Second step create CubeViews from selected vis cubes
-	commonFlagCube= new CubeView<Bool>(commonFlagCube_p,rows,&channelIndex_p);
-	originalFlagCube= new CubeView<Bool>(originalFlagCube_p,rows,&channelIndex_p);
-	if (writePrivateFlagCube_p) privateFlagCube= new CubeView<Bool>(privateFlagCube_p,rows,&channelIndex_p);
+	commonFlagCube= new CubeView<bool>(commonFlagCube_p,rows,&channelIndex_p);
+	originalFlagCube= new CubeView<bool>(originalFlagCube_p,rows,&channelIndex_p);
+	if (writePrivateFlagCube_p) privateFlagCube= new CubeView<bool>(privateFlagCube_p,rows,&channelIndex_p);
 
 	// Third step: Set CubeViews in mapper
 	flagMap->setParentCubes(commonFlagCube,originalFlagCube,privateFlagCube);
 
 	// 4th step create common/private CubeViews
-	VectorView<Bool> *commonFlagRow = NULL;
-	VectorView<Bool> *originalFlagRow = NULL;
-	VectorView<Bool> *privateFlagRow = NULL;
+	VectorView<bool> *commonFlagRow = NULL;
+	VectorView<bool> *originalFlagRow = NULL;
+	VectorView<bool> *privateFlagRow = NULL;
 
 	// 5th step create CubeViews from selected vis cubes
-	commonFlagRow= new VectorView<Bool>(commonFlagRow_p,rows);
-	originalFlagRow= new VectorView<Bool>(originalFlagRow_p,rows);
-	if (writePrivateFlagCube_p) privateFlagRow= new VectorView<Bool>(privateFlagRow_p,rows);
+	commonFlagRow= new VectorView<bool>(commonFlagRow_p,rows);
+	originalFlagRow= new VectorView<bool>(originalFlagRow_p,rows);
+	if (writePrivateFlagCube_p) privateFlagRow= new VectorView<bool>(privateFlagRow_p,rows);
 
 	// 6th step: Set CubeViews in mapper
 	flagMap->setParentFlagRow(commonFlagRow,originalFlagRow,privateFlagRow);
@@ -2677,7 +2677,7 @@ FlagAgentBase::setFlagsMap(std::vector<uInt> *rows,FlagMapper *flagMap)
 	return;
 }
 
-Bool
+bool
 FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 {
 	logger_p->origin(LogOrigin(agentName_p,__FUNCTION__,WHERE));
@@ -2952,7 +2952,7 @@ FlagAgentBase::checkVisExpression(polarizationMap *polMap)
 }
 
 bool
-FlagAgentBase::computeRowFlags(const vi::VisBuffer2 &/*visBuffer*/, FlagMapper &/*flags*/, uInt /*row*/)
+FlagAgentBase::computeRowFlags(const vi::VisBuffer2 &/*visBuffer*/, FlagMapper &/*flags*/, unsigned int /*row*/)
 {
 	// TODO: This method must be re-implemented in the derived classes
 	return false;
@@ -2960,7 +2960,7 @@ FlagAgentBase::computeRowFlags(const vi::VisBuffer2 &/*visBuffer*/, FlagMapper &
 
 bool
 FlagAgentBase::computeInRowFlags(const vi::VisBuffer2 &/*visBuffer*/, VisMapper &/*visibilities*/,
-                                 FlagMapper &/*flags*/, uInt /*row*/)
+                                 FlagMapper &/*flags*/, unsigned int /*row*/)
 {
 	// TODO: This method must be re-implemented in the derived classes
 	return false;
@@ -2968,8 +2968,8 @@ FlagAgentBase::computeInRowFlags(const vi::VisBuffer2 &/*visBuffer*/, VisMapper 
 
 bool
 FlagAgentBase::computeAntennaPairFlags(const vi::VisBuffer2 &/*visBuffer*/, VisMapper &/*visibilities*/,
-                                       FlagMapper &/*flags*/,Int /*antenna1*/,Int /*antenna2*/,
-                                       vector<uInt> &/*rows*/)
+                                       FlagMapper &/*flags*/,int /*antenna1*/,int /*antenna2*/,
+                                       vector<unsigned int> &/*rows*/)
 {
 	// TODO: This method must be re-implemented in the derived classes
 	return false;
@@ -2977,7 +2977,7 @@ FlagAgentBase::computeAntennaPairFlags(const vi::VisBuffer2 &/*visBuffer*/, VisM
 
 bool
 FlagAgentBase::computeAntennaPairFlags(const vi::VisBuffer2 &/*visBuffer*/,FlagMapper &/*flags*/,
-                                       Int /*antenna1*/,Int /*antenna2*/,vector<uInt> &/*rows*/)
+                                       int /*antenna1*/,int /*antenna2*/,vector<unsigned int> &/*rows*/)
 {
 	// TODO: This method must be re-implemented in the derived classes
 	return false;

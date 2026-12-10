@@ -40,7 +40,7 @@ public:
 //  virtual VisCalEnum::VCParType parType() { return VisCalEnum::REAL; }
 
   // useGenericGatherForSolve must return true to migrate VI/VB2 based implementation
-  virtual casacore::Bool useGenericGatherForSolve() override {
+  virtual bool useGenericGatherForSolve() override {
     // it should finally return true, but to pass the unit test, it should return false
     // so, at the moment, return value is configurable depending on whether it is called
     // from old Calibrater or not
@@ -48,7 +48,7 @@ public:
     return ret;
   }
   // Do not use generic data gathering mechanism for solve
-  virtual casacore::Bool useGenericSolveOne() override {
+  virtual bool useGenericSolveOne() override {
     return false;
   }
 
@@ -58,10 +58,10 @@ public:
 
   // This is the freq-dep version of G
   //   (this is the ONLY fundamental difference from G)
-  virtual casacore::Bool freqDepPar() override { return true; };
+  virtual bool freqDepPar() override { return true; };
 
   // Freq-dep Weight scaling
-  virtual casacore::Bool freqDepCalWt() override { return true; };
+  virtual bool freqDepCalWt() override { return true; };
 
   // Report solve info/params, e.g., for logging
   virtual casacore::String solveinfo() override;
@@ -84,9 +84,9 @@ private:
   template<class Accessor>
   void executeDoubleCircleGainCal(casacore::MeasurementSet const &ms);
 
-  casacore::Double central_disk_size_;
-  casacore::Bool smooth_;
-  casacore::Vector<casacore::Int> currAnt_;
+  double central_disk_size_;
+  bool smooth_;
+  casacore::Vector<int> currAnt_;
   SDDoubleCircleGainCalImpl worker_;
 };
 

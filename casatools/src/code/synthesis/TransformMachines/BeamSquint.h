@@ -127,7 +127,7 @@ public:
   void show();
 
   //Is BeamSquint nonNull?
-  casacore::Bool isNonNull();
+  bool isNonNull();
 
   //Return the squint's casacore::MDirection scaled to a particular frequency
   casacore::MDirection& scale(const casacore::Quantity& refFreq);

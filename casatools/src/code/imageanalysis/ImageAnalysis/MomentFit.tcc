@@ -50,7 +50,7 @@ template <class T>
 MomentFit<T>::MomentFit(
     MomentsBase<T>& iMom,
     casacore::LogIO& os,
-    const casacore::uInt nLatticeOut)
+    const unsigned int nLatticeOut)
 : iMom_p(iMom),
   os_p(os)
 {
@@ -104,9 +104,9 @@ MomentFit<T>::~MomentFit()
 
 template <class T> 
 void MomentFit<T>::process(T&,
-                            casacore::Bool&,
+                            bool&,
                             const casacore::Vector<T>&,
-                            const casacore::Vector<casacore::Bool>&,
+                            const casacore::Vector<bool>&,
                             const casacore::IPosition&)
 {
    throw(casacore::AipsError("MomentFit<T>::process not implemented"));
@@ -114,9 +114,9 @@ void MomentFit<T>::process(T&,
 
 template <class T> void MomentFit<T>::multiProcess(
     casacore::Vector<T>& moments,
-    casacore::Vector<casacore::Bool>& momentsMask,
+    casacore::Vector<bool>& momentsMask,
     const casacore::Vector<T>& profileIn,
-    const casacore::Vector<casacore::Bool>& profileInMask,
+    const casacore::Vector<bool>& profileInMask,
     const casacore::IPosition& inPos
 ) {
     // Generate moments from a Gaussian fit of this profile
@@ -142,8 +142,8 @@ template <class T> void MomentFit<T>::multiProcess(
     // coordinates, but did not pre compute them
     //
     if (! preComp && (doCoordRandom_p || doCoordProfile_p)) {
-        for (casacore::uInt i=0; i<inPos.size(); ++i) {
-            pixelIn_p[i] = casacore::Double(inPos[i]);
+        for (unsigned int i=0; i<inPos.size(); ++i) {
+            pixelIn_p[i] = double(inPos[i]);
         }
     }
     // Set Gaussian functional values.  We reuse the same functional that
@@ -158,15 +158,15 @@ template <class T> void MomentFit<T>::multiProcess(
     typename casacore::NumericTraits<T>::PrecisionType s0Sq = 0.0;
     typename casacore::NumericTraits<T>::PrecisionType s1  = 0.0;
     typename casacore::NumericTraits<T>::PrecisionType s2  = 0.0;
-    casacore::Int iMin = -1;
-    casacore::Int iMax = -1;
+    int iMin = -1;
+    int iMax = -1;
     T dMin =  1.0e30;
     T dMax = -1.0e30;
-    casacore::Double coord = 0.0;
+    double coord = 0.0;
     T xx;
     casacore::Vector<T> gData(nPts);
 
-    casacore::uInt i,j;
+    unsigned int i,j;
     for (i=0, j=0; i<nPts; ++i) {
         if (profileInMask(i)) {
             xx = i;
@@ -178,7 +178,7 @@ template <class T> void MomentFit<T>::multiProcess(
             else if (doCoordProfile_p) {
                 coord = this->getMomentCoord(
                     iMom_p, pixelIn_p,
-                    worldOut_p,casacore::Double(i)
+                    worldOut_p,double(i)
                 );
             }
             this->accumSums(

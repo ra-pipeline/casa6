@@ -11,9 +11,9 @@
 
 using namespace casacore;
 namespace casa {
-Bool SakuraUtils::is_initialized_ = false;
+bool SakuraUtils::is_initialized_ = false;
   
-Bool SakuraUtils::InitializeSakura() {
+bool SakuraUtils::InitializeSakura() {
   // return if already initialized
   if (is_initialized_) {
     return true;
@@ -42,7 +42,7 @@ void SakuraUtils::CleanUpSakura() {
   }
 }
 
-Bool SakuraUtils::IsSakuraInitialized() {
+bool SakuraUtils::IsSakuraInitialized() {
   LogIO logger(LogOrigin("SakuraUtils", "IsSakuraInitialized", WHERE));
   logger << LogIO::DEBUGGING << "sakura is "
 	 << ((is_initialized_) ? "" : "not ") << "initialized." << LogIO::POST;

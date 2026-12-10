@@ -16,7 +16,7 @@
 namespace casa {
 
 template<class T> ImageExprCalculator<T>::ImageExprCalculator(
-    const casacore::String& expression, const casacore::String& outname, casacore::Bool overwrite
+    const casacore::String& expression, const casacore::String& outname, bool overwrite
 ) : _expr(expression), _outname(outname),
     _overwrite(overwrite), _log() {
     ThrowIf(_expr.empty(), "You must specify an expression");
@@ -70,7 +70,7 @@ template<class T> SPIIT ImageExprCalculator<T>::compute() const {
 }
 
 template<class T> void ImageExprCalculator<T>::compute2(
-    SPIIT image, const casacore::String& expr, casacore::Bool verbose
+    SPIIT image, const casacore::String& expr, bool verbose
 ) {
     casacore::LogIO log;
     log << casacore::LogOrigin("ImageExprCalculator", __func__);
@@ -81,7 +81,7 @@ template<class T> void ImageExprCalculator<T>::compute2(
     PixelValueManipulator<T>::makeRegionBlock(tempRegs, regions);
     auto node = casacore::ImageExprParse::command(expr, temps, tempRegs);
     auto type = node.dataType();
-    casacore::Bool isReal = casacore::isReal(type);
+    bool isReal = casacore::isReal(type);
     std::ostringstream os;
     os << type;
     ThrowIf(
@@ -154,7 +154,7 @@ template<class T> void ImageExprCalculator<T>::_calc(
         }
     }
     // Make a casacore::LatticeExpr and see if it is masked
-    casacore::Bool exprIsMasked = node.isMasked();
+    bool exprIsMasked = node.isMasked();
     if (exprIsMasked) {
         if (! image->isMasked()) {
             // The image does not have a default mask set.  So try and make it one.
@@ -278,11 +278,11 @@ template<class T> SPIIT ImageExprCalculator<T>::_imagecalc(
     }
     else if ((casacore::RegexIndex(_expr, casacore::Regex("pa\\(*")) != std::string::npos)) {
         image->setUnits("deg");
-        casacore::Vector<casacore::Int> newstokes(1);
+        casacore::Vector<int> newstokes(1);
         newstokes = casacore::Stokes::Pangle;
         casacore::StokesCoordinate scOut(newstokes);
         casacore::CoordinateSystem cSys = image->coordinates();
-        casacore::Int iStokes = cSys.findCoordinate(casacore::Coordinate::STOKES, -1);
+        int iStokes = cSys.findCoordinate(casacore::Coordinate::STOKES, -1);
         cSys.replaceCoordinate(scOut, iStokes);
         image->setCoordinateInfo(cSys);
     }
@@ -296,15 +296,15 @@ template<class T> void ImageExprCalculator<T>::_makeRegionBlock(
     casacore::PtrBlock<const casacore::ImageRegion*>& regions,
     const casacore::Record& Regions
 ) {
-    for (casacore::uInt j = 0; j < regions.nelements(); j++) {
+    for (unsigned int j = 0; j < regions.nelements(); j++) {
         delete regions[j];
     }
     regions.resize(0, true, true);
-    casacore::uInt nreg = Regions.nfields();
+    unsigned int nreg = Regions.nfields();
     if (nreg > 0) {
         regions.resize(nreg);
         regions.set(static_cast<casacore::ImageRegion*> (0));
-        for (casacore::uInt i = 0; i < nreg; i++) {
+        for (unsigned int i = 0; i < nreg; i++) {
             regions[i] = casacore::ImageRegion::fromRecord(Regions.asRecord(i), "");
         }
     }
@@ -347,7 +347,7 @@ template<class T> void ImageExprCalculator<T>::_checkImages() const {
                             if (mybs.shape() == beamSet->shape()) {
                                 String s0, s1;
                                 // figure out precision to present unequal beams, CAS-13081
-                                uInt i = 5;
+                                unsigned int i = 5;
                                 for (; i<100; i += 5) {
                                     std::ostringstream os0;
                                     std::ostringstream os1;

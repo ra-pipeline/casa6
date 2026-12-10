@@ -12,10 +12,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 template<class M>
 casacore::TempImage<M>* ImageSkyModel::getTempImage(const casacore::TiledShape& imgShp,
                                           const casacore::CoordinateSystem& imgCoords,
-                                          const casacore::uInt nMouthsToFeed)
+                                          const unsigned int nMouthsToFeed)
 {
   casacore::TempImage<M>* timgptr = NULL;
-  casacore::Double memoryMB = casacore::HostInfo::memoryTotal() / 1024.0 / MEMFACTOR;
+  double memoryMB = casacore::HostInfo::memoryTotal() / 1024.0 / MEMFACTOR;
 
   if(nMouthsToFeed > 1) // esp. !0
     memoryMB /= nMouthsToFeed;

@@ -164,14 +164,14 @@ public:
     // of <src>false</src> indicates you asked for an out of range
     // moment.  If you don't call this function, the default state of the
     // class is to request the integrated intensity.
-    casacore::Bool setMoments (const casacore::Vector<casacore::Int>& moments);
+    bool setMoments (const casacore::Vector<int>& moments);
 
     // Set the moment axis (0 relative).  A return value of <src>false</src>
     // indicates that the axis was not contained in the image. If you don't
     // call this function, the default state of the class is to set the
     // moment axis to the spectral axis if it can find one.  Otherwise
     // an error will result.
-    virtual casacore::Bool setMomentAxis (casacore::Int) = 0;
+    virtual bool setMomentAxis (int) = 0;
 
     // The method by which you compute the moments is specified by calling
     // (or not calling) the <src>setWinFitMethod</src> and
@@ -195,7 +195,7 @@ public:
     // If you don't call this function, then neither the windowing nor fitting
     // methods are invoked.  A return value of <src>false</src> indicates
     // that you asked for an illegal method.
-    casacore::Bool setWinFitMethod(const casacore::Vector<casacore::Int>& method);
+    bool setWinFitMethod(const casacore::Vector<int>& method);
 
     // This function invokes smoothing of the input image.  Give <src>casacore::Int</src>
     // arrays for the axes (0 relative) to be smoothed and the smoothing kernel
@@ -209,15 +209,15 @@ public:
     // class is to do no smoothing.  The kernel types are specified with
     // the casacore::VectorKernel::KernelTypes enum
     // <group>
-    virtual casacore::Bool setSmoothMethod(
-            const casacore::Vector<casacore::Int>&, const casacore::Vector<casacore::Int>&,
-            const casacore::Vector<casacore::Quantum<casacore::Double> >&
+    virtual bool setSmoothMethod(
+            const casacore::Vector<int>&, const casacore::Vector<int>&,
+            const casacore::Vector<casacore::Quantum<double> >&
     ) = 0;
 
-    casacore::Bool setSmoothMethod(
-        const casacore::Vector<casacore::Int>& smoothAxes,
-        const casacore::Vector<casacore::Int>& kernelTypes,
-        const casacore::Vector<casacore::Double>& kernelWidths
+    bool setSmoothMethod(
+        const casacore::Vector<int>& smoothAxes,
+        const casacore::Vector<int>& kernelTypes,
+        const casacore::Vector<double>& kernelWidths
     );
     // </group>
 
@@ -253,7 +253,7 @@ public:
     // to have access this to this image when trying to get the pixel
     // <src>include</src> or <src>exclude</src> range correct for the smooth-clip
     // method.  The default state of the class is to not output the smoothed image.
-    casacore::Bool setSmoothOutName(const casacore::String& smOut);
+    bool setSmoothOutName(const casacore::String& smOut);
 
     // Set Velocity type.  This is used for moments for which the moment axis is
     // a spectral axis for which the coordinate is traditionally presented in
@@ -281,11 +281,11 @@ public:
     // A new value is added to the output vector (which is resized appropriately) if any of the
     // substrings "window", "fit" or "interactive" (actually "win", "box" and
     // "inter" will do) is present.
-    static casacore::Vector<casacore::Int> toMethodTypes (const casacore::String& methods);
+    static casacore::Vector<int> toMethodTypes (const casacore::String& methods);
 
     virtual casacore::IPosition getShape() const = 0;
 
-    casacore::Bool shouldConvertToVelocity() const { return convertToVelocity_p; }
+    bool shouldConvertToVelocity() const { return convertToVelocity_p; }
 
 protected:
 
@@ -294,37 +294,37 @@ protected:
     // or whether an intercative choice dialog widget appears (overWriteOutput=F)
     // You may also determine whether a progress meter is displayed or not.
     MomentsBase(
-        casacore::LogIO &os, casacore::Bool overWriteOutput=false,
-        casacore::Bool showProgress=true
+        casacore::LogIO &os, bool overWriteOutput=false,
+        bool showProgress=true
     );
 
     casacore::LogIO os_p;
-    casacore::Bool showProgress_p;
-    casacore::Int momentAxisDefault_p {-10};
+    bool showProgress_p;
+    int momentAxisDefault_p {-10};
     T peakSNR_p {T(3)};
     T stdDeviation_p {T(0)};
     T yMin_p {T(0)};
     T yMax_p {T(0)};
     casacore::String out_p;
     casacore::String smoothOut_p {};
-    casacore::Bool goodParameterStatus_p {true};
-    casacore::Bool doWindow_p {false};
-    casacore::Bool doFit_p {false};
-    casacore::Bool doSmooth_p {false};
-    casacore::Bool noInclude_p {true};
-    casacore::Bool noExclude_p {true};
-    casacore::Bool fixedYLimits_p {false};
+    bool goodParameterStatus_p {true};
+    bool doWindow_p {false};
+    bool doFit_p {false};
+    bool doSmooth_p {false};
+    bool noInclude_p {true};
+    bool noExclude_p {true};
+    bool fixedYLimits_p {false};
 
-    casacore::Int momentAxis_p {momentAxisDefault_p};
-    casacore::Int worldMomentAxis_p;
-    casacore::Vector<casacore::Int> kernelTypes_p {};
+    int momentAxis_p {momentAxisDefault_p};
+    int worldMomentAxis_p;
+    casacore::Vector<int> kernelTypes_p {};
     casacore::Vector<casacore::Quantity> kernelWidths_p {};
-    casacore::Vector<casacore::Int> moments_p {1, INTEGRATED};
+    casacore::Vector<int> moments_p {1, INTEGRATED};
     casacore::Vector<T> selectRange_p {};
-    casacore::Vector<casacore::Int> smoothAxes_p {};
-    casacore::Bool overWriteOutput_p;
+    casacore::Vector<int> smoothAxes_p {};
+    bool overWriteOutput_p;
     casacore::String error_p {};
-    casacore::Bool convertToVelocity_p {false};
+    bool convertToVelocity_p {false};
     casacore::MDoppler::Types velocityType_p {casacore::MDoppler::RADIO};
 
     // Check that the combination of methods that the user has requested is valid
@@ -334,23 +334,23 @@ protected:
     // Take the user's data inclusion and exclusion data ranges and
     // generate the range and Booleans to say what sort it is
     void _setIncludeExclude (
-        casacore::Vector<T>& range, casacore::Bool& noInclude,
-        casacore::Bool& noExclude, const casacore::Vector<T>& include,
+        casacore::Vector<T>& range, bool& noInclude,
+        bool& noExclude, const casacore::Vector<T>& include,
         const casacore::Vector<T>& exclude
     );
 
     // Set the output image suffixes and units
-    casacore::Bool _setOutThings(
+    bool _setOutThings(
         casacore::String& suffix, casacore::Unit& momentUnits,
         const casacore::Unit& imageUnits, const casacore::String& momentAxisUnits,
-        const casacore::Int moment, casacore::Bool convertToVelocity
+        const int moment, bool convertToVelocity
     );
 
     // Make output Coordinates
     casacore::CoordinateSystem _makeOutputCoordinates(
         casacore::IPosition& outShape, const casacore::CoordinateSystem& cSysIn,
-        const casacore::IPosition& inShape, casacore::Int momentAxis,
-        casacore::Bool removeAxis
+        const casacore::IPosition& inShape, int momentAxis,
+        bool removeAxis
     );
 };
 

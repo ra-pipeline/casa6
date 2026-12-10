@@ -33,8 +33,8 @@ namespace casa {
 const String ImagePolTask::CLASS_NAME = "ImagePolTask";
 
 ImagePolTask::ImagePolTask(
-    const SPCIIF image, const String& outname, Bool overwrite
-) : ImageTask<Float>(image, nullptr, "", outname, overwrite) {
+    const SPCIIF image, const String& outname, bool overwrite
+) : ImageTask<float>(image, nullptr, "", outname, overwrite) {
     _findStokes();
     _createBeamsEqMat();
 }
@@ -45,20 +45,20 @@ String ImagePolTask::getClass() const {
     return CLASS_NAME;
 }
 
-Float ImagePolTask::sigmaLinPolInt(Float clip, Float sigma) {
+float ImagePolTask::sigmaLinPolInt(float clip, float sigma) {
     *_getLog() <<LogOrigin(CLASS_NAME, __func__, WHERE);
     ThrowIf(
         ! _stokesImage[Q] && ! _stokesImage[U]==0,
         "This image does not have Stokes Q and U so cannot provide linear polarization"
     );
-    _checkQUBeams(False);
-    Float sigma2 = 0.0;
+    _checkQUBeams(false);
+    float sigma2 = 0.0;
     if (sigma > 0) {
         sigma2 = sigma;
     }
     else {
-       Float sq = _sigma(Q, clip);
-       Float su = _sigma(U, clip);
+       float sq = _sigma(Q, clip);
+       float su = _sigma(U, clip);
        sigma2 = (sq+su)/2.0;
        *_getLog() << LogIO::NORMAL << "Determined noise from Q&U images to be "
            << sigma2 << LogIO::POST;
@@ -66,9 +66,9 @@ Float ImagePolTask::sigmaLinPolInt(Float clip, Float sigma) {
    return sigma2;
 }
 
-Bool ImagePolTask::_checkBeams(
+bool ImagePolTask::_checkBeams(
     const std::vector<StokesTypes>& stokes,
-    Bool requireChannelEquality, Bool throws
+    bool requireChannelEquality, bool throws
 ) const {
     for (const auto i: stokes) {
         for (const auto j: stokes) {
@@ -82,7 +82,7 @@ Bool ImagePolTask::_checkBeams(
                     "beams for the stokes planes necessary for this computation "
                     "are not equal."
                 );
-                return False;
+                return false;
             }
         }
     }
@@ -101,22 +101,22 @@ Bool ImagePolTask::_checkBeams(
                     "to all the others along its spectral axis so this "
                     "computation cannot be performed"
                 );
-                return False;
+                return false;
             }
         }
     }
-    return True;
+    return true;
 }
 
 void ImagePolTask::_createBeamsEqMat() {
     const auto hasMultiBeams = _getImage()->imageInfo().hasMultipleBeams();
-    for (uInt i=0; i<4; ++i) {
-        for (uInt j=i; j<4; ++j) {
+    for (unsigned int i=0; i<4; ++i) {
+        for (unsigned int j=i; j<4; ++j) {
             if (! _stokesImage[i] || ! _stokesImage[j]) {
-                _beamsEqMat(i, j) = False;
+                _beamsEqMat(i, j) = false;
             }
             else if (i == j) {
-                _beamsEqMat(i, j) = True;
+                _beamsEqMat(i, j) = true;
             }
             else if (hasMultiBeams) {
                 _beamsEqMat(i, j) = (
@@ -125,36 +125,36 @@ void ImagePolTask::_createBeamsEqMat() {
                 );
             }
             else {
-                _beamsEqMat(i, j) = True;
+                _beamsEqMat(i, j) = true;
             }
             _beamsEqMat(j, i) = _beamsEqMat(i, j);
         }
     }
 }
 
-casacore::Bool ImagePolTask::_checkIQUBeams(
-    Bool requireChannelEquality, Bool throws
+bool ImagePolTask::_checkIQUBeams(
+    bool requireChannelEquality, bool throws
 ) const {
     std::vector<StokesTypes> types { I, Q, U };
     return _checkBeams(types, requireChannelEquality, throws);
 }
 
-Bool ImagePolTask::_checkIVBeams(
-    Bool requireChannelEquality, Bool throws
+bool ImagePolTask::_checkIVBeams(
+    bool requireChannelEquality, bool throws
 ) const {
     std::vector<StokesTypes> types {I, V};
     return _checkBeams(types, requireChannelEquality, throws);
 }
 
-Bool ImagePolTask::_checkQUBeams(
-    Bool requireChannelEquality, Bool throws
+bool ImagePolTask::_checkQUBeams(
+    bool requireChannelEquality, bool throws
 ) const {
     std::vector<StokesTypes> types {Q, U};
     return _checkBeams(types, requireChannelEquality, throws);
 }
 
 void ImagePolTask::_fiddleStokesCoordinate(
-    ImageInterface<Float>& im, Stokes::StokesTypes type
+    ImageInterface<float>& im, Stokes::StokesTypes type
 ) const {
    CoordinateSystem cSys = im.coordinates();
    _fiddleStokesCoordinate(cSys, type);
@@ -164,10 +164,10 @@ void ImagePolTask::_fiddleStokesCoordinate(
 void ImagePolTask::_fiddleStokesCoordinate(
     CoordinateSystem& cSys, Stokes::StokesTypes type
 ) const {
-    Int afterCoord = -1;
-    Int iStokes = cSys.findCoordinate(Coordinate::STOKES, afterCoord);
-    Vector<Int> which(1);
-    which(0) = Int(type);
+    int afterCoord = -1;
+    int iStokes = cSys.findCoordinate(Coordinate::STOKES, afterCoord);
+    Vector<int> which(1);
+    which(0) = int(type);
     StokesCoordinate stokes(which);
     cSys.replaceCoordinate(stokes, iStokes);
 }
@@ -189,7 +189,7 @@ void ImagePolTask::_findStokes() {
     const auto shape = _getImage()->shape();
     IPosition blc(ndim, 0);
     auto trc = shape - 1;
-    Int pix;
+    int pix;
     if (stokes.toPixel(pix, Stokes::I)) {
         _stokesImage[I] = _makeSubImage(blc, trc, stokesAxis, pix);
     }
@@ -219,8 +219,8 @@ SPCIIF ImagePolTask::_getStokesImage(StokesTypes type) const {
 }
 
 LatticeExprNode ImagePolTask::_makePolIntNode(
-    Bool debias, Float clip, Float sigma,
-    Bool doLin, Bool doCirc
+    bool debias, float clip, float sigma,
+    bool doLin, bool doCirc
 ) {
     LatticeExprNode linNode, circNode;
     if (doLin) {
@@ -244,34 +244,34 @@ LatticeExprNode ImagePolTask::_makePolIntNode(
 }
 
 SPIIF ImagePolTask::_makeSubImage(
-    IPosition& blc, IPosition& trc, Int axis, Int pix
+    IPosition& blc, IPosition& trc, int axis, int pix
 ) const {
     blc(axis) = pix;
     trc(axis) = pix;
     LCSlicer slicer(blc, trc, RegionType::Abs);
     ImageRegion region(slicer);
-    return SPIIF(new SubImage<Float>(*_getImage(), region));
+    return SPIIF(new SubImage<float>(*_getImage(), region));
 }
 
 void ImagePolTask::_maskAndZeroNaNs(SPIIF out) {
     auto isnan = isNaN(*out);
     if (any(isnan).getBool()) {
-        LatticeExpr<Bool> mask(! isnan);
+        LatticeExpr<bool> mask(! isnan);
         if (! out->hasPixelMask()) {
             String x;
-            ImageMaskAttacher::makeMask(*out, x, True, True, *_getLog(), False);
+            ImageMaskAttacher::makeMask(*out, x, true, true, *_getLog(), false);
         }
         auto& pixelMask = out->pixelMask();
-        LatticeExpr<Bool> newMask(mask && LatticeExpr<Bool>(out->pixelMask()));
+        LatticeExpr<bool> newMask(mask && LatticeExpr<bool>(out->pixelMask()));
         pixelMask.copyData(newMask);
-        out->copyData(LatticeExpr<Float>(iif(isnan, 0, *out)));
+        out->copyData(LatticeExpr<float>(iif(isnan, 0, *out)));
     }
 }
 
-void ImagePolTask::_setDoLinDoCirc(Bool& doLin, Bool& doCirc, Bool requireI) const {
+void ImagePolTask::_setDoLinDoCirc(bool& doLin, bool& doCirc, bool requireI) const {
     *_getLog() << LogOrigin(CLASS_NAME, __func__, WHERE);
     doLin = _stokesImage[Q] && _stokesImage[U];
-    doCirc = Bool(_stokesImage[V]);
+    doCirc = bool(_stokesImage[V]);
     AlwaysAssert((doLin||doCirc), AipsError);    // Should never happen
     if (requireI && ! _stokesImage[I]) {
         *_getLog() << "This image does not have Stokes I so this calculation cannot be carried out"
@@ -279,28 +279,28 @@ void ImagePolTask::_setDoLinDoCirc(Bool& doLin, Bool& doCirc, Bool requireI) con
     }
     if (doLin) {
         if (_stokesImage[I]) {
-            if (! _checkIQUBeams(False, False)) {
+            if (! _checkIQUBeams(false, false)) {
                 *_getLog() << LogIO::WARN
                     << "I, Q, and U beams are not the same, cannot do linear portion"
                     << LogIO::POST;
-                doLin = False;
+                doLin = false;
             }
         }
         else {
-            if (! _checkQUBeams(False, False)) {
+            if (! _checkQUBeams(false, false)) {
                 *_getLog() << LogIO::WARN
                     << "Q, and U beams are not the same, cannot do linear portion"
                     << LogIO::POST;
-                doLin = False;
+                doLin = false;
             }
         }
     }
     if (doCirc) {
-        if (_stokesImage[I] && ! _checkIVBeams(False, False)) {
+        if (_stokesImage[I] && ! _checkIVBeams(false, false)) {
             *_getLog() << LogIO::WARN
                 << "I and V beams are not the same, cannot do circular portion"
                 << LogIO::POST;
-            doCirc = False;
+            doCirc = false;
         }
     }
     if (! doLin && ! doCirc) {
@@ -308,7 +308,7 @@ void ImagePolTask::_setDoLinDoCirc(Bool& doLin, Bool& doCirc, Bool requireI) con
     }
 }
 
-void ImagePolTask::_setInfo(ImageInterface<Float>& im, const StokesTypes stokes) const {
+void ImagePolTask::_setInfo(ImageInterface<float>& im, const StokesTypes stokes) const {
     ImageInfo info = _getImage()->imageInfo();
     if (info.hasMultipleBeams()) {
         info.setBeams(_stokesImage[stokes]->imageInfo().getBeamSet());
@@ -316,15 +316,15 @@ void ImagePolTask::_setInfo(ImageInterface<Float>& im, const StokesTypes stokes)
     im.setImageInfo(info);
 }
 
-Float ImagePolTask::_sigma(Float clip) {
+float ImagePolTask::_sigma(float clip) {
     *_getLog() << LogOrigin(CLASS_NAME, __func__, WHERE);
-    Float sigma2 = 0.0;
+    float sigma2 = 0.0;
     if (_stokesImage[V]) {
         *_getLog() << LogIO::NORMAL << "Determined noise from V image to be ";
         sigma2 = _sigma(V, clip);
     }
     else if (
-        _stokesImage[Q] && _stokesImage[U] && _checkQUBeams(False, False)
+        _stokesImage[Q] && _stokesImage[U] && _checkQUBeams(false, false)
     ) {
         sigma2 = sigmaLinPolInt(clip);
     }
@@ -344,7 +344,7 @@ Float ImagePolTask::_sigma(Float clip) {
     return sigma2;
 }
 
-Float ImagePolTask::_sigma (StokesTypes index, Float clip) {
+float ImagePolTask::_sigma (StokesTypes index, float clip) {
     auto clip2 = abs(clip);
     if (clip2==0.0) {
         clip2 = 10.0;
@@ -358,10 +358,10 @@ Float ImagePolTask::_sigma (StokesTypes index, Float clip) {
         const auto p = _stokesImage[index];
         LatticeExprNode n1 (*p);
         LatticeExprNode n2 (n1[abs(n1-mean(n1)) < clip2*stddev(n1)]);
-        LatticeExpr<Float> le(n2);
-        _stokesStats[index].reset(new LatticeStatistics<Float>(le, false, false));
+        LatticeExpr<float> le(n2);
+        _stokesStats[index].reset(new LatticeStatistics<float>(le, false, false));
     }
-    Array<Float> sigmaA;
+    Array<float> sigmaA;
     _stokesStats[index]->getConvertedStatistic(sigmaA, LatticeStatsBase::SIGMA);
     ThrowIf(
         sigmaA.empty(), "No good points in clipped determination of the noise "

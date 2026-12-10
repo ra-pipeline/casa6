@@ -176,10 +176,10 @@ VisBufferUtil::VisBufferUtil(const MeasFrame& mframe): oldMSId_p(-1) {
 	mframe_=mframe;
 
 }
-Bool VisBufferUtil::rotateUVW(const vi::VisBuffer2&vb, const MDirection& desiredDir,
-				Matrix<Double>& uvw, Vector<Double>& dphase){
+bool VisBufferUtil::rotateUVW(const vi::VisBuffer2&vb, const MDirection& desiredDir,
+				Matrix<double>& uvw, Vector<double>& dphase){
 
-    Bool retval=true;
+    bool retval=true;
     mframe_.resetEpoch(vb.time()(0));
     UVWMachine uvwMachine(desiredDir, vb.phaseCenter(), mframe_,
 			false, false);
@@ -189,7 +189,7 @@ Bool VisBufferUtil::rotateUVW(const vi::VisBuffer2&vb, const MDirection& desired
     if(uvw.nelements() ==0)
       uvw=vb.uvw();
     for (rownr_t row=0; row< vb.nRows(); ++row){
-      Vector<Double> eluvw(uvw.column(row));
+      Vector<double> eluvw(uvw.column(row));
       uvwMachine.convertUVW(dphase(row), eluvw);
     }
 
@@ -203,20 +203,20 @@ void VisBufferUtil::makePSFVisBuffer(VisBuffer& vb) {
 }
 
 
-Bool VisBufferUtil::interpolateFrequency(Cube<Complex>& data,
-					 Cube<Bool>& flag,
+bool VisBufferUtil::interpolateFrequency(Cube<Complex>& data,
+					 Cube<bool>& flag,
 					 const VisBuffer& vb,
-					 const Vector<Float>& outFreqGrid,
+					 const Vector<float>& outFreqGrid,
 					 const MS::PredefinedColumns whichCol,
 					 const MFrequency::Types freqFrame,
-					 const InterpolateArray1D<Float,Complex>::InterpolationMethod interpMethod){
+					 const InterpolateArray1D<float,Complex>::InterpolationMethod interpMethod){
 
   Cube<Complex> origdata;
   // Convert the visibility frequency to the frame requested
-  Vector<Double> visFreqD;
+  Vector<double> visFreqD;
   convertFrequency(visFreqD, vb, freqFrame);
   //convert it to Float
-  Vector<Float> visFreq(visFreqD.nelements());
+  Vector<float> visFreq(visFreqD.nelements());
   convertArray(visFreq, visFreqD);
 
   //Assign which column is to be regridded to origdata
@@ -233,13 +233,13 @@ Bool VisBufferUtil::interpolateFrequency(Cube<Complex>& data,
     throw(AipsError("Don't know which column is being regridded"));
   }
   Cube<Complex> flipdata;
-  Cube<Bool> flipflag;
+  Cube<bool> flipflag;
   //The interpolator interpolates on the 3rd axis only...so need to flip the axes (y,z)
   swapyz(flipflag,vb.flagCube());
   swapyz(flipdata,origdata);
 
   //interpolate the data and the flag to the output frequency grid
-  InterpolateArray1D<Float,Complex>::
+  InterpolateArray1D<float,Complex>::
     interpolate(data,flag, outFreqGrid,visFreq,flipdata,flipflag,interpMethod);
   flipdata.resize();
   //reflip the data and flag to be in the same order as in Visbuffer output
@@ -254,21 +254,21 @@ Bool VisBufferUtil::interpolateFrequency(Cube<Complex>& data,
   return true;
 
 }
-  void VisBufferUtil::getFreqRange(Double& freqMin, Double& freqMax, vi::VisibilityIterator2& vi, MFrequency::Types freqFrame){
+  void VisBufferUtil::getFreqRange(double& freqMin, double& freqMax, vi::VisibilityIterator2& vi, MFrequency::Types freqFrame){
     vi.originChunks();
     vi.origin();
 
-    Double freqEnd=0.0;
-    Double freqStart=DBL_MAX;
+    double freqEnd=0.0;
+    double freqStart=DBL_MAX;
     vi::VisBuffer2* vb=vi.getVisBuffer();
     for (vi.originChunks(); vi.moreChunks();vi.nextChunk())
     	{
 	  for (vi.origin(); vi.more();vi.next())
     		{
-		  Double localmax, localmin;
+		  double localmax, localmin;
                   IPosition localmaxpos(1,0);
                   IPosition localminpos(1,0);
-		  Vector<Double> freqs=vb->getFrequencies(0, freqFrame);
+		  Vector<double> freqs=vb->getFrequencies(0, freqFrame);
 		  if(freqs.nelements() ==0){
 		    throw(AipsError("Frequency selection error" ));
 		  }
@@ -278,10 +278,10 @@ Bool VisBufferUtil::interpolateFrequency(Cube<Complex>& data,
 		  //freqEnd=max(freqEnd, localmax);
 		  //freqStart=min(freqStart, localmin);
 
-                  Int nfreq = freqs.nelements();
-                  Vector<Int> curspws = vb->spectralWindows();
+                  int nfreq = freqs.nelements();
+                  Vector<int> curspws = vb->spectralWindows();
                   // as the vb row 0 is used for getFrequencies, the same row 0 is used here
-                  Vector<Double> chanWidths = vi.subtableColumns().spectralWindow().chanWidth()(curspws[0]);
+                  Vector<double> chanWidths = vi.subtableColumns().spectralWindow().chanWidth()(curspws[0]);
                   // freqs are in channel center freq so add the half the width to the values to return the edge frequencies
                   if (nfreq==1) {
 		    freqEnd=max(freqEnd, localmax+fabs(chanWidths[0]/2.0));
@@ -298,13 +298,13 @@ Bool VisBufferUtil::interpolateFrequency(Cube<Complex>& data,
     freqMax=freqEnd;
   }
 
-  Bool VisBufferUtil::getFreqRangeFromRange(casacore::Double& outfreqMin, casacore::Double& outfreqMax,  const casacore::MFrequency::Types inFreqFrame, const casacore::Double infreqMin, const casacore::Double infreqMax, vi::VisibilityIterator2& vi, casacore::MFrequency::Types outFreqFrame){
+  bool VisBufferUtil::getFreqRangeFromRange(double& outfreqMin, double& outfreqMax,  const casacore::MFrequency::Types inFreqFrame, const double infreqMin, const double infreqMax, vi::VisibilityIterator2& vi, casacore::MFrequency::Types outFreqFrame){
 
 
     if(inFreqFrame==outFreqFrame){
       outfreqMin=infreqMin;
       outfreqMax=infreqMax;
-      return True;
+      return true;
     }
 
 
@@ -346,7 +346,7 @@ Bool VisBufferUtil::interpolateFrequency(Cube<Complex>& data,
 
 	    // Reset the direction (ASSUMES phaseCenter is constant in the VisBuffer)
 	    mFrame.resetDirection(vb->phaseCenter());
-	    Double temp=toNewFrame(infreqMin).getValue().getValue();
+	    double temp=toNewFrame(infreqMin).getValue().getValue();
 	    if(temp < outfreqMin)
 	      outfreqMin = temp;
 
@@ -358,22 +358,22 @@ Bool VisBufferUtil::interpolateFrequency(Cube<Complex>& data,
     }
     catch(...){
       //Could not do a conversion
-      return False;
+      return false;
 
     }
       //cerr << "min " << outfreqMin << " max " << outfreqMax << endl;
-      return True;
+      return true;
 
   }
 
-void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
+void VisBufferUtil::convertFrequency(Vector<double>& outFreq,
 				     const VisBuffer& vb,
 				     const MFrequency::Types freqFrame){
-   Int spw=vb.spectralWindow();
+   int spw=vb.spectralWindow();
    MFrequency::Types obsMFreqType=(MFrequency::Types)(vb.msColumns().spectralWindow().measFreqRef()(spw));
 
    // The input frequencies (a reference)
-   Vector<Double> inFreq(vb.frequency());
+   Vector<double> inFreq(vb.frequency());
 
    // The output frequencies
    outFreq.resize(inFreq.nelements());
@@ -405,7 +405,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 				    MFrequency::Ref(newMFreqType, mframe_));
 
      // Do the conversion
-     for (uInt k=0; k< inFreq.nelements(); ++k)
+     for (unsigned int k=0; k< inFreq.nelements(); ++k)
        outFreq(k)=toNewFrame(inFreq(k)).getValue().getValue();
 
    }
@@ -416,20 +416,20 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 
  }
 
-void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
+void VisBufferUtil::convertFrequency(Vector<double>& outFreq,
 				     const vi::VisBuffer2& vb,
 				     const MFrequency::Types freqFrame){
-  Int spw=vb.spectralWindows()(0);
+  int spw=vb.spectralWindows()(0);
   MFrequency::Types obsMFreqType=(MFrequency::Types)(MSColumns(vb.ms()).spectralWindow().measFreqRef()(spw));
 
 
 
    // The input frequencies
-  Vector<Int> chanNums=vb.getChannelNumbers(0);
+  Vector<int> chanNums=vb.getChannelNumbers(0);
 
-  Vector<Double> inFreq(chanNums.nelements());
-  Vector<Double> spwfreqs=MSColumns(vb.ms()).spectralWindow().chanFreq().get(spw);
-  for (uInt k=0; k < chanNums.nelements(); ++k){
+  Vector<double> inFreq(chanNums.nelements());
+  Vector<double> spwfreqs=MSColumns(vb.ms()).spectralWindow().chanFreq().get(spw);
+  for (unsigned int k=0; k < chanNums.nelements(); ++k){
 
     inFreq[k]=spwfreqs[chanNums[k]];
   }
@@ -464,7 +464,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 				    MFrequency::Ref(newMFreqType, mframe_));
 
      // Do the conversion
-     for (uInt k=0; k< inFreq.nelements(); ++k)
+     for (unsigned int k=0; k< inFreq.nelements(); ++k)
        outFreq(k)=toNewFrame(inFreq(k)).getValue().getValue();
 
    }
@@ -477,14 +477,14 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 
  }
 
- void VisBufferUtil::toVelocity(Vector<Double>& outVel,
+ void VisBufferUtil::toVelocity(Vector<double>& outVel,
 				const VisBuffer& vb,
 				const MFrequency::Types freqFrame,
 				const MVFrequency restFreq,
 				const MDoppler::Types veldef){
 
    // The input frequencies (a reference)
-   Vector<Double> inFreq(vb.frequency());
+   Vector<double> inFreq(vb.frequency());
 
    // The output velocities
    outVel.resize(inFreq.nelements());
@@ -497,7 +497,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
    mframe_.resetDirection(vb.msColumns().field().phaseDirMeasCol()(vb.fieldId())(IPosition(1,0)));
 
    // The frequency conversion engine:
-   Int spw=vb.spectralWindow();
+   int spw=vb.spectralWindow();
    MFrequency::Types obsMFreqType=(MFrequency::Types)(vb.msColumns().spectralWindow().measFreqRef()(spw));
 
    MFrequency::Types newMFreqType=freqFrame;
@@ -519,7 +519,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
      rf=toNewFrame(inFreq(vb.nChannel()/2)).getValue();
 
    // Do the conversions
-   for (uInt k=0; k< inFreq.nelements(); ++k){
+   for (unsigned int k=0; k< inFreq.nelements(); ++k){
 	 //cerr <<"old freq " << toNewFrame(inFreq(k)).getValue().get().getValue() << endl;
      MDoppler eh = toNewFrame(inFreq(k)).toDoppler(rf);
      MDoppler eh2 = dopConv(eh);
@@ -528,13 +528,13 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 
  }
 
- void VisBufferUtil::toVelocity(Vector<Double>& outVel,
+ void VisBufferUtil::toVelocity(Vector<double>& outVel,
  				const vi::VisBuffer2& vb,
  				const MFrequency::Types freqFrame,
  				const MVFrequency restFreq,
- 				const MDoppler::Types veldef, const Int row){
+ 				const MDoppler::Types veldef, const int row){
 
-	 	 Vector<Double> inFreq;
+	 	 Vector<double> inFreq;
 	 	 inFreq=vb.getFrequencies(row, freqFrame);
 	 	// cerr << "Freqs " << inFreq << endl;
 	 	// The output velocities
@@ -550,7 +550,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 	 	      rf=inFreq(inFreq.nelements()/2);
 
 	 	 // Do the conversions
-	 	 for (uInt k=0; k< inFreq.nelements(); ++k){
+	 	 for (unsigned int k=0; k< inFreq.nelements(); ++k){
 	 		 MDoppler eh = MFrequency(Quantity(inFreq(k), "Hz"), freqFrame).toDoppler(rf);
 	 		 MDoppler eh2 = dopConv(eh);
 	 		 outVel(k)=eh2.getValue().get().getValue();
@@ -558,26 +558,26 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 
 
  }
- void VisBufferUtil::toVelocity(Vector<Double>& outVel,
+ void VisBufferUtil::toVelocity(Vector<double>& outVel,
   				const vi::VisBuffer2& vb,
   				const vi::VisibilityIterator2& iter,
   				const MFrequency::Types freqFrame,
   				const MVFrequency restFreq,
-  				const MDoppler::Types veldef, const Int row){
+  				const MDoppler::Types veldef, const int row){
 
  	 // The input frequencies (a reference)
- 	 Vector<Double> inFreq(vb.getFrequencies(row));
+ 	 Vector<double> inFreq(vb.getFrequencies(row));
  	 MSColumns msc(iter.ms());
 
      MEpoch ep(Quantity(vb.time()(row)/86400.0, "d"), msc.timeMeas()(0).getRef());
  	 MDirection dir(msc.field().phaseDirMeasCol()(vb.fieldId()(row))(IPosition(1,0)));
- 	 Int spw=vb.spectralWindows()(row);
+ 	 int spw=vb.spectralWindows()(row);
  	 MFrequency::Types obsMFreqType=(MFrequency::Types)(msc.spectralWindow().measFreqRef()(spw));
  	 toVelocity(outVel, freqFrame, inFreq, obsMFreqType, ep, dir, restFreq, veldef);
   }
- void VisBufferUtil::toVelocity(Vector<Double>& outVel,
+ void VisBufferUtil::toVelocity(Vector<double>& outVel,
    		  const MFrequency::Types outFreqFrame,
-   		  const Vector<Double>& inFreq,
+   		  const Vector<double>& inFreq,
    		  const MFrequency::Types inFreqFrame,
    		  const MEpoch& ep,
    		  const MDirection& dir,
@@ -616,7 +616,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 	      rf=toNewFrame(inFreq(inFreq.nelements()/2)).getValue();
 
 	 // Do the conversions
-	 for (uInt k=0; k< inFreq.nelements(); ++k){
+	 for (unsigned int k=0; k< inFreq.nelements(); ++k){
 		 MDoppler eh = toNewFrame(inFreq(k)).toDoppler(rf);
 		 MDoppler eh2 = dopConv(eh);
 		 outVel(k)=eh2.getValue().get().getValue();
@@ -627,7 +627,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 
  }
 
- MDirection VisBufferUtil::getPointingDir(const VisBuffer& vb, const Int antid, const Int vbrow){
+ MDirection VisBufferUtil::getPointingDir(const VisBuffer& vb, const int antid, const int vbrow){
 
    Timer tim;
    tim.mark();
@@ -642,34 +642,34 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
        cachedPointingDir_p.resize(oldMSId_p+1, true);
      }
      if(  timeAntIndex_p[oldMSId_p].empty()){
-       Vector<Double> tOrig;
+       Vector<double> tOrig;
        msc.time().getColumn(tOrig);
-       Vector<Double> t;
+       Vector<double> t;
        rejectConsecutive(tOrig, t);
-       Vector<uInt>  uniqIndx;
-       uInt nTimes=GenSortIndirect<Double>::sort (uniqIndx, t, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
-       uInt nAnt=msc.antenna().nrow();
+       Vector<unsigned int>  uniqIndx;
+       unsigned int nTimes=GenSortIndirect<double>::sort (uniqIndx, t, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
+       unsigned int nAnt=msc.antenna().nrow();
        const MSPointingColumns& mspc=msc.pointing();
-       Vector<Double> tUniq(nTimes);
-       for (uInt k=0; k <nTimes; ++k){
+       Vector<double> tUniq(nTimes);
+       for (unsigned int k=0; k <nTimes; ++k){
 	 tUniq[k]= t[uniqIndx[k]];
        }
-       Bool tstor, timcolstor, intcolstor, antcolstor;
-       Double * tuniqptr=tUniq.getStorage(tstor);
-       Int cshape=cachedPointingDir_p[oldMSId_p].shape()[0];
-       cachedPointingDir_p[oldMSId_p].resize(cshape+nTimes*nAnt, True);
-       Vector<Double> timecol;
-       Vector<Double> intervalcol;
-       Vector<Int> antcol;
-       mspc.time().getColumn(timecol, True);
-       mspc.interval().getColumn(intervalcol, True);
-       mspc.antennaId().getColumn(antcol, True);
-       Double *tcolptr=timecol.getStorage(timcolstor);
-       Double *intcolptr=intervalcol.getStorage(intcolstor);
-       Int * antcolptr=antcol.getStorage(antcolstor);
-       Int npointrow=msc.pointing().nrow();
+       bool tstor, timcolstor, intcolstor, antcolstor;
+       double * tuniqptr=tUniq.getStorage(tstor);
+       int cshape=cachedPointingDir_p[oldMSId_p].shape()[0];
+       cachedPointingDir_p[oldMSId_p].resize(cshape+nTimes*nAnt, true);
+       Vector<double> timecol;
+       Vector<double> intervalcol;
+       Vector<int> antcol;
+       mspc.time().getColumn(timecol, true);
+       mspc.interval().getColumn(intervalcol, true);
+       mspc.antennaId().getColumn(antcol, true);
+       double *tcolptr=timecol.getStorage(timcolstor);
+       double *intcolptr=intervalcol.getStorage(intcolstor);
+       int * antcolptr=antcol.getStorage(antcolstor);
+       int npointrow=msc.pointing().nrow();
 #pragma omp parallel for firstprivate(nTimes, tuniqptr, tcolptr, antcolptr, intcolptr, npointrow), shared(mspc)
-       for (uInt a=0; a < nAnt; ++a){
+       for (unsigned int a=0; a < nAnt; ++a){
 
 	 //Double wtime1=omp_get_wtime();
 	 Vector<ssize_t> indices;
@@ -678,7 +678,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 
 #pragma omp critical
 	 {
-	   for (uInt k=0; k <nTimes; ++k){
+	   for (unsigned int k=0; k <nTimes; ++k){
 
 
 	     // std::ostringstream oss;
@@ -701,7 +701,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 
        }
 
-       cachedPointingDir_p[oldMSId_p].resize(cshape, True);
+       cachedPointingDir_p[oldMSId_p].resize(cshape, true);
      }
 
    }
@@ -722,7 +722,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
    */
    /////////////
    std::pair<double, int> index=make_pair(vb.time()(vbrow), antid);
-   Int rowincache=timeAntIndex_p[oldMSId_p][index];
+   int rowincache=timeAntIndex_p[oldMSId_p][index];
 	 ///////TESTOO
 	 /* if(rowincache>=0){
 	   cerr << "msid " << oldMSId_p << " key "<< index << " index " << rowincache<<  "   "  << cachedPointingDir_p[oldMSId_p][rowincache] << endl;
@@ -734,10 +734,10 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
    return cachedPointingDir_p[oldMSId_p][rowincache];
 
  }
-  MDirection VisBufferUtil::getPointingDir(const vi::VisBuffer2& vb, const Int antid, const Int vbrow, const MDirection::Types dirframe, const Bool usePointing){
+  MDirection VisBufferUtil::getPointingDir(const vi::VisBuffer2& vb, const int antid, const int vbrow, const MDirection::Types dirframe, const bool usePointing){
 
     //Double wtime0=omp_get_wtime();
-	 Int rowincache=-1;
+	 int rowincache=-1;
 	 if(usePointing){
 	   if(oldMSId_p != vb.msId()){
 	     MSColumns msc(vb.ms());
@@ -756,40 +756,40 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 	     if (tel.length() == 0 || !casacore::StringContains(tel, "VLA") ||
 		 !MeasTable::Observatory(pos,tel)) {
 	       // unknown observatory, use first antenna
-	       Int ant1=vb.antenna1()(0);
+	       int ant1=vb.antenna1()(0);
 	       pos=vb.subtableColumns().antenna().positionMeas()(ant1);
 	     }
 	     if(  timeAntIndex_p[oldMSId_p].empty()){
-	       Vector<Double> tOrig;
+	       Vector<double> tOrig;
 	       msc.time().getColumn(tOrig);
-	       Vector<Double> t;
+	       Vector<double> t;
 	       rejectConsecutive(tOrig, t);
-	       Vector<uInt>  uniqIndx;
-	       uInt nTimes=GenSortIndirect<Double>::sort (uniqIndx, t, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
-	       uInt nAnt=msc.antenna().nrow();
+	       Vector<unsigned int>  uniqIndx;
+	       unsigned int nTimes=GenSortIndirect<double>::sort (uniqIndx, t, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
+	       unsigned int nAnt=msc.antenna().nrow();
 			 const MSPointingColumns& mspc=msc.pointing();
-			 Vector<Double> tUniq(nTimes);
-			 for (uInt k=0; k <nTimes; ++k){
+			 Vector<double> tUniq(nTimes);
+			 for (unsigned int k=0; k <nTimes; ++k){
 			   tUniq[k]= t[uniqIndx[k]];
 			 }
-			 Bool tstor, timcolstor, intcolstor, antcolstor;
-			 Double * tuniqptr=tUniq.getStorage(tstor);
-			 Int cshape=cachedPointingDir_p[oldMSId_p].shape()[0];
-			 cachedPointingDir_p[oldMSId_p].resize(cshape+nTimes*nAnt, True);
-			 Vector<Double> timecol;
-			 Vector<Double> intervalcol;
-			 Vector<Int> antcol;
-			 mspc.time().getColumn(timecol, True);
-			 mspc.interval().getColumn(intervalcol, True);
-			 mspc.antennaId().getColumn(antcol, True);
-			 Double *tcolptr=timecol.getStorage(timcolstor);
-			 Double *intcolptr=intervalcol.getStorage(intcolstor);
-			 Int * antcolptr=antcol.getStorage(antcolstor);
-			 Int npointrow=vb.ms().pointing().nrow();
+			 bool tstor, timcolstor, intcolstor, antcolstor;
+			 double * tuniqptr=tUniq.getStorage(tstor);
+			 int cshape=cachedPointingDir_p[oldMSId_p].shape()[0];
+			 cachedPointingDir_p[oldMSId_p].resize(cshape+nTimes*nAnt, true);
+			 Vector<double> timecol;
+			 Vector<double> intervalcol;
+			 Vector<int> antcol;
+			 mspc.time().getColumn(timecol, true);
+			 mspc.interval().getColumn(intervalcol, true);
+			 mspc.antennaId().getColumn(antcol, true);
+			 double *tcolptr=timecol.getStorage(timcolstor);
+			 double *intcolptr=intervalcol.getStorage(intcolstor);
+			 int * antcolptr=antcol.getStorage(antcolstor);
+			 int npointrow=vb.ms().pointing().nrow();
 			 //ofstream myfile;
 			 //myfile.open ("POINTING.txt", ios::trunc);
 #pragma omp parallel for firstprivate(nTimes, tuniqptr, tcolptr, antcolptr, intcolptr, npointrow, timeType, timeUnit, pos, dirframe), shared(mspc)
-			 for (uInt a=0; a < nAnt; ++a){
+			 for (unsigned int a=0; a < nAnt; ++a){
 
 			   //Double wtime1=omp_get_wtime();
 			   Vector<ssize_t> indices;
@@ -801,7 +801,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 			     MEpoch timenow(Quantity(tuniqptr[0], timeUnit),timeType);
 			     MeasFrame mframe(timenow, pos);
 			     MDirection::Convert cvt(MDirection(), MDirection::Ref(dirframe, mframe));
-			     for (uInt k=0; k <nTimes; ++k){
+			     for (unsigned int k=0; k <nTimes; ++k){
 
 
 			       /*std::ostringstream oss;
@@ -827,7 +827,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 
 
 			 }
-			 cachedPointingDir_p[oldMSId_p].resize(cshape, True);
+			 cachedPointingDir_p[oldMSId_p].resize(cshape, true);
 	     }
 
 	   }
@@ -852,13 +852,13 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 
  }
 
-  void VisBufferUtil::pointingIndex(Double*& timecol, Int*& antcol, Double*& intervalcol, const rownr_t nrow,  const Int ant, const Int ntimes, Double*& ptime, Vector<ssize_t>& indices){
+  void VisBufferUtil::pointingIndex(double*& timecol, int*& antcol, double*& intervalcol, const rownr_t nrow,  const int ant, const int ntimes, double*& ptime, Vector<ssize_t>& indices){
 
     indices.resize(ntimes);
 
     indices.set(-1);
 
-    for(Int pt=0; pt < ntimes; ++pt){
+    for(int pt=0; pt < ntimes; ++pt){
       //cerr << "  " << guessRow ;
 
       /*for (Int k=0; k< 2; ++k){
@@ -869,7 +869,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 	  end=guessRow;
 	}
       */
-      Double nearval=1e99;
+      double nearval=1e99;
       ssize_t nearestIndx=-1;
       ssize_t start=0;
       ssize_t end=nrow;
@@ -886,15 +886,15 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 
       for (ssize_t i=start; i<end; i++) {
 	  if(ant == antcol[i]){
-	    Double halfInt=0.0;
-	    Bool done=False;
+	    double halfInt=0.0;
+	    bool done=false;
 	    if(intervalcol[i]<=0.0){
 	    //  if(abs(timecol[inx[i]]-ptime[pt]) < nearval){
 	    //	nearestIndx=inx[i];
 	    //  }
 	      ssize_t counter=0;
 	      ssize_t adder=1;
-	      done=False;
+	      done=false;
 		//	      while(!( (timecol[i+counter]!=timecol[i]))){
 	      while(!done){
 		counter=counter+adder;
@@ -909,7 +909,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 		  break;
 		}
 		if( (antcol[i+counter]==ant && timecol[i+counter] != timecol[i]) ){
-		  done=True;
+		  done=true;
 		}
 	      }
 
@@ -954,10 +954,10 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
     //cerr << "ant " << ant << " indices " << indices << endl;
   }
 
-   MDirection VisBufferUtil::getPhaseCenter(const vi::VisBuffer2& vb, const Double timeo){
+   MDirection VisBufferUtil::getPhaseCenter(const vi::VisBuffer2& vb, const double timeo){
      //Timer tim;
 
-     Double timeph = timeo > 0.0 ? timeo : vb.time()(0);
+     double timeph = timeo > 0.0 ? timeo : vb.time()(0);
 	 //MDirection outdir;
 	 if(oldPCMSId_p != vb.msId()){
 	   MSColumns msc(vb.ms());
@@ -966,27 +966,27 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 	   oldPCMSId_p=vb.msId();
 	   if(cachedPhaseCenter_p.shape()(0) < (oldPCMSId_p+1)){
 	     cachedPhaseCenter_p.resize(oldPCMSId_p+1, true);
-	     cachedPhaseCenter_p[oldPCMSId_p]=map<Double, MDirection>();
+	     cachedPhaseCenter_p[oldPCMSId_p]=map<double, MDirection>();
 	   }
 	   if( cachedPhaseCenter_p[oldPCMSId_p].empty()){
-		   Vector<Double> tOrig;
+		   Vector<double> tOrig;
 		   msc.time().getColumn(tOrig);
-		   Vector<Int> fieldId;
+		   Vector<int> fieldId;
 		   msc.fieldId().getColumn(fieldId);
-		   Vector<Double> t;
-		   Vector<Int> origindx;
+		   Vector<double> t;
+		   Vector<int> origindx;
 		   rejectConsecutive(tOrig, t, origindx);
-		   Vector<uInt>  uniqIndx;
+		   Vector<unsigned int>  uniqIndx;
 
-		   uInt nTimes=GenSortIndirect<Double>::sort (uniqIndx, t, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
+		   unsigned int nTimes=GenSortIndirect<double>::sort (uniqIndx, t, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
 		   //cerr << "ntimes " << nTimes << "  " << uniqIndx  << "\n  origInx " << origindx << endl;
 		   const MSFieldColumns& msfc=msc.field();
-		   for (uInt k=0; k <nTimes; ++k){
+		   for (unsigned int k=0; k <nTimes; ++k){
 		     //cerr << t[uniqIndx[k]] << "   " <<  fieldId[origindx[uniqIndx[k]]] << endl;
 		     //cerr << msfc.phaseDirMeas(fieldId[origindx[uniqIndx[k]]], t[uniqIndx[k]]) << endl;
 		     //cerr << "size " <<  cachedPhaseCenter_p[oldPCMSId_p].size() << endl;
                      String ephemIfAny=msfc.ephemPath(fieldId[origindx[uniqIndx[k]]]);
-                     if(ephemIfAny=="" || !Table::isReadable(ephemIfAny, False)){
+                     if(ephemIfAny=="" || !Table::isReadable(ephemIfAny, false)){
 		       (cachedPhaseCenter_p[oldPCMSId_p])[t[uniqIndx[k]]]=msfc.phaseDirMeas(fieldId[origindx[uniqIndx[k]]], t[uniqIndx[k]]);
                      }
                      else{
@@ -1035,10 +1035,10 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
  }
 
 
-  MDirection VisBufferUtil::getEphemBasedPhaseDir(const vi::VisBuffer2& vb, const String& ephemPath, const MDirection&refDir,  const Double t){
+  MDirection VisBufferUtil::getEphemBasedPhaseDir(const vi::VisBuffer2& vb, const String& ephemPath, const MDirection&refDir,  const double t){
     
     
-    if(!Table::isReadable(ephemPath, False))
+    if(!Table::isReadable(ephemPath, false))
       return refDir;
     if(!(vb.getVi()->getImpl())){
       throw(AipsError("VisibilityIterator is not attached to an ms"));
@@ -1055,16 +1055,16 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
     MVDirection mvoutdir(outdir.getAngle());
     MVDirection mvrefdir(refDir.getAngle());
     //copying what ROMSFieldColumns::extractDirMeas  does
-    mvoutdir.shift(mvrefdir.getAngle(), True);
+    mvoutdir.shift(mvrefdir.getAngle(), true);
     return MDirection(mvoutdir, outtype);
   }
 
    MDirection VisBufferUtil::getEphemDir(const vi::VisBuffer2& vb,
-					 const Double timeo){
+					 const double timeo){
 
-     Double timeEphem = timeo > 0.0 ? timeo : vb.time()(0);
+     double timeEphem = timeo > 0.0 ? timeo : vb.time()(0);
      const MSFieldColumns &msfc = vb.subtableColumns().field();
-     Int fieldId=vb.fieldId()(0);
+     int fieldId=vb.fieldId()(0);
      MDirection refDir(Quantity(0, "deg"), Quantity(0, "deg"),(MDirection::Types)msfc.ephemerisDirMeas(fieldId, timeEphem).getRef().getType());
      //Now do the parallax correction
      return getEphemBasedPhaseDir(vb, msfc.ephemPath(fieldId), refDir, timeEphem);
@@ -1073,16 +1073,16 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
    }
 
  //utility to reject consecutive similar value for sorting
- void VisBufferUtil::rejectConsecutive(const Vector<Double>& t, Vector<Double>& retval){
-     uInt n=t.nelements();
+ void VisBufferUtil::rejectConsecutive(const Vector<double>& t, Vector<double>& retval){
+     unsigned int n=t.nelements();
      if(n >0){
        retval.resize(n);
        retval[0]=t[0];
      }
      else
        return;
-     Int prev=0;
-     for (uInt k=1; k < n; ++k){
+     int prev=0;
+     for (unsigned int k=1; k < n; ++k){
        if(t[k] != retval(prev)){
     	   ++prev;
 
@@ -1092,8 +1092,8 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
      retval.resize(prev+1, true);
 
    }
-void VisBufferUtil::rejectConsecutive(const Vector<Double>& t, Vector<Double>& retval, Vector<Int>& indx){
-    uInt n=t.nelements();
+void VisBufferUtil::rejectConsecutive(const Vector<double>& t, Vector<double>& retval, Vector<int>& indx){
+    unsigned int n=t.nelements();
     if(n >0){
       retval.resize(n);
       indx.resize(n);
@@ -1102,8 +1102,8 @@ void VisBufferUtil::rejectConsecutive(const Vector<Double>& t, Vector<Double>& r
     }
     else
       return;
-    Int prev=0;
-    for (uInt k=1; k < n; ++k){
+    int prev=0;
+    for (unsigned int k=1; k < n; ++k){
       if(t[k] != retval(prev)){
 	++prev;
 	//retval.resize(prev+1, true);
@@ -1121,19 +1121,19 @@ void VisBufferUtil::rejectConsecutive(const Vector<Double>& t, Vector<Double>& r
  void   VisBufferUtil::swapyz(Cube<Complex>& out, const Cube<Complex>& in)
 {
   IPosition inShape=in.shape();
-  uInt nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
+  unsigned int nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
   //resize breaks  references...so out better have the right shape
   //if references is not to be broken
   if(out.nelements()==0)
     out.resize(nxx,nyy,nzz);
-  Bool deleteIn,deleteOut;
+  bool deleteIn,deleteOut;
   const Complex* pin = in.getStorage(deleteIn);
   Complex* pout = out.getStorage(deleteOut);
-  uInt i=0, zOffset=0;
-  for (uInt iz=0; iz<nzz; ++iz, zOffset+=nxx) {
-    Int yOffset=zOffset;
-    for (uInt iy=0; iy<nyy; ++iy, yOffset+=nxx*nzz) {
-      for (uInt ix=0; ix<nxx; ++ix){
+  unsigned int i=0, zOffset=0;
+  for (unsigned int iz=0; iz<nzz; ++iz, zOffset+=nxx) {
+    int yOffset=zOffset;
+    for (unsigned int iy=0; iy<nyy; ++iy, yOffset+=nxx*nzz) {
+      for (unsigned int ix=0; ix<nxx; ++ix){
 	pout[i++] = pin[ix+yOffset];
       }
     }
@@ -1143,20 +1143,20 @@ void VisBufferUtil::rejectConsecutive(const Vector<Double>& t, Vector<Double>& r
 }
 
 // helper function to swap the y and z axes of a Cube
-void VisBufferUtil::swapyz(Cube<Bool>& out, const Cube<Bool>& in)
+void VisBufferUtil::swapyz(Cube<bool>& out, const Cube<bool>& in)
 {
   IPosition inShape=in.shape();
-  uInt nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
+  unsigned int nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
   if(out.nelements()==0)
     out.resize(nxx,nyy,nzz);
-  Bool deleteIn,deleteOut;
-  const Bool* pin = in.getStorage(deleteIn);
-  Bool* pout = out.getStorage(deleteOut);
-  uInt i=0, zOffset=0;
-  for (uInt iz=0; iz<nzz; iz++, zOffset+=nxx) {
-    Int yOffset=zOffset;
-    for (uInt iy=0; iy<nyy; iy++, yOffset+=nxx*nzz) {
-      for (uInt ix=0; ix<nxx; ix++) pout[i++] = pin[ix+yOffset];
+  bool deleteIn,deleteOut;
+  const bool* pin = in.getStorage(deleteIn);
+  bool* pout = out.getStorage(deleteOut);
+  unsigned int i=0, zOffset=0;
+  for (unsigned int iz=0; iz<nzz; iz++, zOffset+=nxx) {
+    int yOffset=zOffset;
+    for (unsigned int iy=0; iy<nyy; iy++, yOffset+=nxx*nzz) {
+      for (unsigned int ix=0; ix<nxx; ix++) pout[i++] = pin[ix+yOffset];
     }
   }
   out.putStorage(pout,deleteOut);

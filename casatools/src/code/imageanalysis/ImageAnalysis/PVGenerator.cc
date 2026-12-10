@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <sstream>
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -49,8 +50,8 @@ PVGenerator::PVGenerator(
     const Record *const &regionRec,
     const String& chanInp, const String& stokes,
     const String& maskInp, const String& outname,
-    const Bool overwrite
-) : ImageTask<Float>(
+    const bool overwrite
+) : ImageTask<float>(
         image, "", regionRec, "", chanInp, stokes,
         maskInp, outname, overwrite
     ), _start(), _end(), _width(1), _unit("arcsec") {
@@ -60,14 +61,14 @@ PVGenerator::PVGenerator(
 PVGenerator::~PVGenerator() {}
 
 void PVGenerator::setEndpoints(
-    const std::pair<Double, Double>& start,
-    const std::pair<Double, Double>& end
+    const std::pair<double, double>& start,
+    const std::pair<double, double>& end
 ) {
     *_getLog() << LogOrigin(_class, __func__, WHERE);
-    Double startx = start.first;
-    Double starty = start.second;
-    Double endx = end.first;
-    Double endy = end.second;
+    double startx = start.first;
+    double starty = start.second;
+    double endx = end.first;
+    double endy = end.second;
     ThrowIf(
         startx == endx && starty == endy,
         "Start and end pixels must be different."
@@ -79,9 +80,9 @@ void PVGenerator::setEndpoints(
         "the specified line segment are at " + _pairToString(start) + " and "
         + _pairToString(end)
     );
-    Vector<Int> dirAxes = _getImage()->coordinates().directionAxesNumbers();
-    Int xShape = _getImage()->shape()[dirAxes[0]];
-    Int yShape = _getImage()->shape()[dirAxes[1]];
+    Vector<int> dirAxes = _getImage()->coordinates().directionAxesNumbers();
+    int xShape = _getImage()->shape()[dirAxes[0]];
+    int yShape = _getImage()->shape()[dirAxes[1]];
     ThrowIf(
         startx > xShape-3 || endx > xShape-3
         || starty > yShape-3 || endy > yShape-3,
@@ -90,22 +91,22 @@ void PVGenerator::setEndpoints(
         "the specified line segment are at " + _pairToString(start) + " and "
         + _pairToString(end)
     );
-    _start.reset(new vector<Double>(2));
-    _end.reset(new vector<Double>(2));
+    _start.reset(new vector<double>(2));
+    _end.reset(new vector<double>(2));
     (*_start)[0] = startx;
     (*_start)[1] = starty;
     (*_end)[0] = endx;
     (*_end)[1] = endy;
 }
 
-String PVGenerator::_pairToString(const std::pair<Double, Double>& p) {
+String PVGenerator::_pairToString(const std::pair<double, double>& p) {
     std::ostringstream os;
     os << "[" << p.first << ", " << p.second << "]";
     return os.str();
 }
 
 void PVGenerator::setEndpoints(
-    const std::pair<Double, Double>& center, Double length,
+    const std::pair<double, double>& center, double length,
     const Quantity& pa
 ) {
     ThrowIf(
@@ -116,10 +117,10 @@ void PVGenerator::setEndpoints(
 }
 
 void PVGenerator::setEndpoints(
-    const std::pair<Double, Double>& center, const Quantity& length,
+    const std::pair<double, double>& center, const Quantity& length,
     const Quantity& pa
 ) {
-    Vector<Double> centerV(2);
+    Vector<double> centerV(2);
     const CoordinateSystem csys = _getImage()->coordinates();
     if (csys.isDirectionAbscissaLongitude()) {
         centerV[0] = center.first;
@@ -156,7 +157,7 @@ void PVGenerator::setEndpoints(
 }
 
 void PVGenerator::setEndpoints(
-    const MDirection& center, Double length,
+    const MDirection& center, double length,
     const Quantity& pa
 ) {
     setEndpoints(center, length*_increment(), pa);
@@ -178,8 +179,8 @@ void PVGenerator::setEndpoints(
 ) {
     *_getLog() << LogOrigin(_class, __func__, WHERE);
     const DirectionCoordinate dc = _getImage()->coordinates().directionCoordinate();
-    Vector<Double> sPixel = dc.toPixel(start);
-    Vector<Double> ePixel = dc.toPixel(end);
+    Vector<double> sPixel = dc.toPixel(start);
+    Vector<double> ePixel = dc.toPixel(end);
     *_getLog() << LogIO::NORMAL << "Setting pixel end points "
         << sPixel << ", " << ePixel << LogIO::POST;
     setEndpoints(
@@ -188,7 +189,7 @@ void PVGenerator::setEndpoints(
     );
 }
 
-void PVGenerator::setWidth(uInt width) {
+void PVGenerator::setWidth(unsigned int width) {
     ThrowIf(
         width % 2 == 0,
         "Width must be odd."
@@ -204,7 +205,7 @@ void PVGenerator::setWidth(const Quantity& q) {
         ! q.isConform(inc),
         "Nonconformant units specified for quantity"
     );
-    Double nPixels = (q/inc).getValue("");
+    double nPixels = (q/inc).getValue("");
     if (nPixels < 1) {
         nPixels = 1;
         *_getLog() << LogIO::NORMAL << "Using a width of 1 pixel or "
@@ -222,7 +223,7 @@ void PVGenerator::setWidth(const Quantity& q) {
         *_getLog() << LogIO::NORMAL << "Rounding width up to next odd number of pixels ("
             << nPixels << "), or " << qq.getValue(q.getUnit()) << q.getUnit() << LogIO::POST;
     }
-    setWidth((uInt)nPixels);
+    setWidth((unsigned int)nPixels);
 }
 
 SPIIF PVGenerator::generate() const {
@@ -232,7 +233,7 @@ SPIIF PVGenerator::generate() const {
         "Start and/or end points have not been set"
     );
     SPIIF subImage(
-        SubImageFactory<Float>::createImage(
+        SubImageFactory<float>::createImage(
             *_getImage(), "", *_getRegion(),
             _getMask(), false, false, false, _getStretch()
          )
@@ -240,8 +241,8 @@ SPIIF PVGenerator::generate() const {
     *_getLog() << LogOrigin(_class, __func__, WHERE);
     auto subCoords = subImage->coordinates();
     auto dirAxes = subCoords.directionAxesNumbers();
-    Int xAxis = dirAxes[0];
-    Int yAxis = dirAxes[1];
+    int xAxis = dirAxes[0];
+    int yAxis = dirAxes[1];
     auto subShape = subImage->shape();
     auto origShape = _getImage()->shape();
     ThrowIf(
@@ -255,13 +256,13 @@ SPIIF PVGenerator::generate() const {
     // get the PA of the end points
     auto start = *_start;
     auto end = *_end;
-    Double paInRad = start[1] == end[1] ?
+    double paInRad = start[1] == end[1] ?
         start[0] < end[0]
             ? 0 : M_PI
         : atan2(
             end[0] - start[0], end[1] - start[1]
         ) - M_PI_2;
-    Double halfwidth = (_width - 1)/2;
+    double halfwidth = (_width - 1)/2;
     if (_width > 1) {
         // check already done when setting the points if _width == 1
         _checkWidthSanity(paInRad, halfwidth, start, end, subImage, xAxis, yAxis);
@@ -283,10 +284,10 @@ SPIIF PVGenerator::generate() const {
     }
     // done with this pointer
     subImage.reset();
-    Vector<Double> origStartPixel(subShape.size(), 0);
+    Vector<double> origStartPixel(subShape.size(), 0);
     origStartPixel[xAxis] = start[0];
     origStartPixel[yAxis] = start[1];
-    Vector<Double> origEndPixel(subShape.size(), 0);
+    Vector<double> origEndPixel(subShape.size(), 0);
     origEndPixel[xAxis] = end[0];
     origEndPixel[yAxis] = end[1];
     auto startWorld = subCoords.toWorld(origStartPixel);
@@ -295,14 +296,14 @@ SPIIF PVGenerator::generate() const {
     auto rotPixStart = rotCoords.toPixel(startWorld);
     auto rotPixEnd = rotCoords.toPixel(endWorld);
     if (mustRotate) {
-        Double xdiff = fabs(end[0] - start[0]);
-        Double ydiff = fabs(end[1] - start[1]);
+        double xdiff = fabs(end[0] - start[0]);
+        double ydiff = fabs(end[1] - start[1]);
         _checkRotatedImageSanity(
             rotated, rotPixStart, rotPixEnd,
             xAxis, yAxis, xdiff, ydiff
         );
     }
-    Int collapsedAxis;
+    int collapsedAxis;
     auto collapsed = _doCollapse(
         collapsedAxis, rotated, xAxis, yAxis, rotPixStart, rotPixEnd, halfwidth
     );
@@ -310,18 +311,18 @@ SPIIF PVGenerator::generate() const {
 }
 
 SPIIF PVGenerator::_doCollapse(
-    Int& collapsedAxis, SPCIIF rotated, Int xAxis, Int yAxis, const Vector<Double>& rotPixStart,
-    const Vector<Double>& rotPixEnd, Double halfwidth
+    int& collapsedAxis, SPCIIF rotated, int xAxis, int yAxis, const Vector<double>& rotPixStart,
+    const Vector<double>& rotPixEnd, double halfwidth
 ) const {
     IPosition blc(rotated->ndim(), 0);
     auto trc = rotated->shape() - 1;
-    blc[xAxis] = (Int)(rotPixStart[xAxis] + 0.5);
-    blc[yAxis] = (Int)(rotPixStart[yAxis] + 0.5 - halfwidth);
-    trc[xAxis] = (Int)(rotPixEnd[xAxis] + 0.5);
-    trc[yAxis] = (Int)(rotPixEnd[yAxis] + 0.5 + halfwidth);
+    blc[xAxis] = (int)(rotPixStart[xAxis] + 0.5);
+    blc[yAxis] = (int)(rotPixStart[yAxis] + 0.5 - halfwidth);
+    trc[xAxis] = (int)(rotPixEnd[xAxis] + 0.5);
+    trc[yAxis] = (int)(rotPixEnd[yAxis] + 0.5 + halfwidth);
     auto lcbox = (Record)LCBox(blc, trc, rotated->shape()).toRecord("");
     IPosition axes(1, yAxis);
-    ImageCollapser<Float> collapser(
+    ImageCollapser<float> collapser(
         "mean", rotated, &lcbox, "", axes, false, "", false
     );
     SPIIF collapsed = collapser.collapse();
@@ -332,14 +333,14 @@ SPIIF PVGenerator::_doCollapse(
 
     // to determine the pixel increment of the angular offset axis, get the
     // distance between the end points
-    ImageMetaData<Float> md(collapsed);
-    Vector<Int> dirShape = md.directionShape();
+    ImageMetaData<float> md(collapsed);
+    Vector<int> dirShape = md.directionShape();
     AlwaysAssert(dirShape[1] == 1, AipsError);
     const auto& dc = collCoords.directionCoordinate();
     collapsedAxis = collCoords.directionAxesNumbers()[1];
-    Vector<Double> pixStart(2, 0);
+    Vector<double> pixStart(2, 0);
     auto collapsedStart = dc.toWorld(pixStart);
-    Vector<Double> pixEnd(2, 0);
+    Vector<double> pixEnd(2, 0);
     pixEnd[0] = dirShape[0];
     auto collapsedEnd = dc.toWorld(pixEnd);
     auto separation = collapsedEnd.separation(
@@ -350,12 +351,12 @@ SPIIF PVGenerator::_doCollapse(
     // axis later
     Vector<String> axisName(2, "Offset");
     Vector<String> axisUnit(2, _unit);
-    Vector<Double> crval(2, 0);
-    Vector<Double> cdelt(2, separation.getValue(axisUnit[0])/dirShape[0]);
-    Matrix<Double> xform(2, 2, 1);
+    Vector<double> crval(2, 0);
+    Vector<double> cdelt(2, separation.getValue(axisUnit[0])/dirShape[0]);
+    Matrix<double> xform(2, 2, 1);
     xform(0, 1) = 0;
     xform(1, 0) = 0;
-    Vector<Double> crpix(2, (dirShape[0] - 1)/2);
+    Vector<double> crpix(2, (dirShape[0] - 1)/2);
     LinearCoordinate lc(
         axisName, axisUnit, crval,
         cdelt, xform, crpix
@@ -370,11 +371,11 @@ SPIIF PVGenerator::_doCollapse(
     return collapsed;
 }
 
-SPIIF PVGenerator::_dropDegen(SPIIF collapsed, Int collapsedAxis) const {
+SPIIF PVGenerator::_dropDegen(SPIIF collapsed, int collapsedAxis) const {
     IPosition keep, axisPath;
-    uInt j = 0;
-    for (uInt i=0; i<collapsed->ndim(); ++i) {
-        if ((Int)i != collapsedAxis) {
+    unsigned int j = 0;
+    for (unsigned int i=0; i<collapsed->ndim(); ++i) {
+        if ((int)i != collapsedAxis) {
             axisPath.append(IPosition(1, j));
             j++;
             if (collapsed->shape()[i] == 1) {
@@ -383,31 +384,31 @@ SPIIF PVGenerator::_dropDegen(SPIIF collapsed, Int collapsedAxis) const {
         }
     }
     // now remove the degenerate linear axis
-    std::shared_ptr<const SubImage<Float> > cDropped (SubImageFactory<Float>::createSubImageRO(
+    std::shared_ptr<const SubImage<float> > cDropped (SubImageFactory<float>::createSubImageRO(
         *collapsed, Record(), "", 0, AxesSpecifier(keep, axisPath), false, true
     ));
-    std::unique_ptr<ArrayLattice<Bool> > newMask;
-    if (dynamic_cast<TempImage<Float> *>(collapsed.get())->hasPixelMask()) {
+    std::unique_ptr<ArrayLattice<bool> > newMask;
+    if (dynamic_cast<TempImage<float> *>(collapsed.get())->hasPixelMask()) {
         // because the mask doesn't lose its degenerate axis when subimaging.
-        Array<Bool> newArray = collapsed->pixelMask().get().reform(cDropped->shape());
-        newMask.reset(new ArrayLattice<Bool>(cDropped->shape()));
+        Array<bool> newArray = collapsed->pixelMask().get().reform(cDropped->shape());
+        newMask.reset(new ArrayLattice<bool>(cDropped->shape()));
         newMask->put(newArray);
     }
     return _prepareOutputImage(*cDropped, 0, newMask.get());
 }
 
 SPCIIF PVGenerator::_doRotate(
-    SPIIF subImage, const vector<Double>& start, const vector<Double>& end,
-    Int xAxis, Int yAxis, Double halfwidth, Double paInRad
+    SPIIF subImage, const vector<double>& start, const vector<double>& end,
+    int xAxis, int yAxis, double halfwidth, double paInRad
 ) const {
-    Vector<Double> worldStart, worldEnd;
+    Vector<double> worldStart, worldEnd;
     const auto& dc1 = subImage->coordinates().directionCoordinate();
     ThrowIf(
-        ! dc1.toWorld(worldStart, Vector<Double>(start)),
+        ! dc1.toWorld(worldStart, Vector<double>(start)),
         "dc1.toWorld() of start pixel coordinate failed"
     );
     ThrowIf(
-        ! dc1.toWorld(worldEnd, Vector<Double>(end)),
+        ! dc1.toWorld(worldEnd, Vector<double>(end)),
         "dc1.toWorld() of end coordinate failed"
     );
     std::unique_ptr<DirectionCoordinate> rotCoord(
@@ -415,7 +416,7 @@ SPCIIF PVGenerator::_doRotate(
             dc1.rotate(Quantity(paInRad, "rad"))
         )
     );
-    Vector<Double> startPixRot, endPixRot;
+    Vector<double> startPixRot, endPixRot;
     ThrowIf(
         ! rotCoord->toPixel(startPixRot, worldStart),
         "Error converting start world coordinate to pixel coordinate"
@@ -425,20 +426,20 @@ SPCIIF PVGenerator::_doRotate(
         "Error converting end world coordinate to pixel coordinate"
     );
     AlwaysAssert(abs(startPixRot[1] - endPixRot[1]) < 1e-6, AipsError);
-    Double xdiff = fabs(end[0] - start[0]);
-    Double ydiff = fabs(end[1] - start[1]);
+    double xdiff = fabs(end[0] - start[0]);
+    double ydiff = fabs(end[1] - start[1]);
     AlwaysAssert(
         abs(
             (endPixRot[0] - startPixRot[0])
             - sqrt(xdiff*xdiff + ydiff*ydiff)
         ) < 1e-6, AipsError
     );
-    Double padNumber = max(0.0, 1 - startPixRot[0]);
+    double padNumber = max(0.0, 1 - startPixRot[0]);
     padNumber = max(padNumber, -(startPixRot[1] - halfwidth - 1));
     auto imageToRotate = subImage;
-    Int nPixels = 0;
+    int nPixels = 0;
     if (padNumber > 0) {
-        nPixels = (Int)padNumber + 1;
+        nPixels = (int)padNumber + 1;
         *_getLog() << LogIO::NORMAL
             << "Some pixels will fall outside the rotated image, so "
             << "padding before rotating with " << nPixels << " pixels."
@@ -452,29 +453,29 @@ SPCIIF PVGenerator::_doRotate(
     auto subShape = subImage->shape();
     auto trc = subShape - 1;
     // ensure we have enough real estate after the rotation
-    blc[xAxis] = (Int)min(min(start[0], end[0]) - 1 - halfwidth, 0.0);
-    blc[yAxis] = (Int)min(min(start[1], end[1]) - 1 - halfwidth, 0.0);
-    trc[xAxis] = (Int)max(
+    blc[xAxis] = (int)min(min(start[0], end[0]) - 1 - halfwidth, 0.0);
+    blc[yAxis] = (int)min(min(start[1], end[1]) - 1 - halfwidth, 0.0);
+    trc[xAxis] = (int)max(
         max(start[0], end[0]) + 1 + halfwidth,
-        blc[xAxis] + (Double)subShape[xAxis] - 1
+        blc[xAxis] + (double)subShape[xAxis] - 1
     ) + nPixels;
-    trc[yAxis] = (Int)max(
+    trc[yAxis] = (int)max(
         max(start[1], end[1]) + 1 + halfwidth,
-        (Double)subShape[yAxis] - 1
+        (double)subShape[yAxis] - 1
     ) + nPixels;
     Record lcbox = LCBox(blc, trc, imageToRotate->shape()).toRecord("");
     SPIIF rotated;
     if (paInRad == 0) {
         *_getLog() << LogIO::NORMAL << "Slice is along x-axis, no rotation necessary.";
-        return SubImageFactory<Float>::createSubImageRW(
+        return SubImageFactory<float>::createSubImageRW(
             *imageToRotate, lcbox, "", 0, AxesSpecifier(), true
         );
     }
     else {
         auto outShape = subShape;
-        outShape[xAxis] = (Int)(endPixRot[0] + nPixels + 6);
-        outShape[yAxis] = (Int)(startPixRot[1] + halfwidth) + nPixels + 6;
-        ImageRotator<Float> rotator(imageToRotate, &lcbox, "", "", false);
+        outShape[xAxis] = (int)(endPixRot[0] + nPixels + 6);
+        outShape[yAxis] = (int)(startPixRot[1] + halfwidth) + nPixels + 6;
+        ImageRotator<float> rotator(imageToRotate, &lcbox, "", "", false);
         rotator.setAngle(Quantity(paInRad, "rad"));
         rotator.setShape(outShape);
         return rotator.rotate();
@@ -482,14 +483,14 @@ SPCIIF PVGenerator::_doRotate(
 }
 
 void PVGenerator::_checkRotatedImageSanity(
-    SPCIIF rotated, const Vector<Double>& rotPixStart, const Vector<Double>& rotPixEnd,
-    Int xAxis, Int yAxis, Double xdiff, Double ydiff
+    SPCIIF rotated, const Vector<double>& rotPixStart, const Vector<double>& rotPixEnd,
+    int xAxis, int yAxis, double xdiff, double ydiff
 ) const {
     // sanity checks, can be removed when this is well tested and used without issue
     // The rotated start and end pixels should lie in the image
     auto rotShape = rotated->shape();
-    for (uInt i=0; i<2 ;i++) {
-        Int64 shape = i == 0 ? rotShape[xAxis] : rotShape[yAxis];
+    for (unsigned int i=0; i<2 ;i++) {
+        std::int64_t shape = i == 0 ? rotShape[xAxis] : rotShape[yAxis];
         AlwaysAssert(
             rotPixStart[i] > 0 && rotPixEnd[i] > 0
             && rotPixStart[i] < shape - 1 && rotPixEnd[i] < shape - 1,
@@ -517,20 +518,20 @@ void PVGenerator::_checkRotatedImageSanity(
 }
 
 void PVGenerator::_moveRefPixel(
-    SPIIF subImage, CoordinateSystem& subCoords, const std::vector<Double>& start,
-    const std::vector<Double>& end, Double paInDeg, Int xAxis, Int yAxis
+    SPIIF subImage, CoordinateSystem& subCoords, const std::vector<double>& start,
+    const std::vector<double>& end, double paInDeg, int xAxis, int yAxis
 ) const {
     // rotation occurs about the reference pixel, so move the reference pixel to be
     // on the segment, near the midpoint so that the y value is an integer.
-    std::vector<Double> midpoint(end.size());
+    std::vector<double> midpoint(end.size());
     // THESE CAN EASILLY BE CHANGED TO ONE PASS WITH C++11 AND LAMBDA FUNCTIONS
     std::transform( end.begin( ), end.end( ), start.begin( ), midpoint.begin( ), std::plus<double>( ) );
     std::transform( midpoint.begin( ), midpoint.end( ), midpoint.begin( ), std::bind(std::divides<double>(), std::placeholders::_1, 2.0) );
-    Vector<Double> newRefPix = subCoords.referencePixel();
-    auto useExactMidPoint = True;
+    Vector<double> newRefPix = subCoords.referencePixel();
+    auto useExactMidPoint = true;
     if (abs(end[1] - end[0]) > 1) {
-        Double targety = int(midpoint[1]);
-        Double targetx = (near(targety, midpoint[1], 1e-8))
+        double targety = int(midpoint[1]);
+        double targetx = (near(targety, midpoint[1], 1e-8))
             ? midpoint[0]
             : (
                 start[0]*(end[1] - targety) + end[0]*(targety - start[1])
@@ -544,7 +545,7 @@ void PVGenerator::_moveRefPixel(
         newRefPix[xAxis] = midpoint[0];
         newRefPix[yAxis] = midpoint[1];
     }
-    Vector<Double> newRefVal;
+    Vector<double> newRefVal;
     ThrowIf(
         ! subCoords.toWorld(newRefVal, newRefPix),
         "Failed to find world coordinate value at midpoint of segment"
@@ -568,18 +569,18 @@ void PVGenerator::_moveRefPixel(
 }
 
 void PVGenerator::_checkWidthSanity(
-    Double paInRad, Double halfwidth, const vector<Double>& start,
-    const vector<Double>& end, SPCIIF subImage, Int xAxis, Int yAxis
+    double paInRad, double halfwidth, const vector<double>& start,
+    const vector<double>& end, SPCIIF subImage, int xAxis, int yAxis
 ) const {
-    Double angle1 = paInRad + M_PI/2;
-    Double halfx = halfwidth*cos(angle1);
-    Double halfy = halfwidth*sin(angle1);
-    Vector<Double> xs(4);
+    double angle1 = paInRad + M_PI/2;
+    double halfx = halfwidth*cos(angle1);
+    double halfy = halfwidth*sin(angle1);
+    Vector<double> xs(4);
     xs[0] = start[0] - halfx;
     xs[1] = start[0] + halfx;
     xs[2] = end[0] - halfx;
     xs[3] = end[0] + halfx;
-    Vector<Double> ys(4);
+    Vector<double> ys(4);
     ys[0] = start[1] - halfy;
     ys[1] = start[1] + halfy;
     ys[2] = end[1] - halfy;
@@ -606,20 +607,20 @@ String PVGenerator::getClass() const {
     return _class;
 }
 
-void PVGenerator::_checkWidth(const Int64 xShape, const Int64 yShape) const {
+void PVGenerator::_checkWidth(const std::int64_t xShape, const std::int64_t yShape) const {
     *_getLog() << LogOrigin(_class, __func__, WHERE);
     if (_width == 1) {
         return;
     }
-    vector<Double> start = *_start;
-    vector<Double> end = *_end;
+    vector<double> start = *_start;
+    vector<double> end = *_end;
 
-    Double angle = (start[0] == end[0])
+    double angle = (start[0] == end[0])
         ? 0 : atan2((end[1] - start[1]),(end[0] - start[0])) + M_PI_2;
-    Double halfwidth = (_width - 1)/2;
+    double halfwidth = (_width - 1)/2;
 
-    Double delX = halfwidth * cos(angle);
-    Double delY = halfwidth * sin(angle);
+    double delX = halfwidth * cos(angle);
+    double delY = halfwidth * sin(angle);
     if (
         start[0] - delX < 0 || start[0] + delX > xShape
         || start[1] - delY < 0 || start[1] + delY > yShape

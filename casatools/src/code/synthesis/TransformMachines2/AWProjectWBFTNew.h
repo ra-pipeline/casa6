@@ -41,19 +41,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   class AWProjectWBFTNew : public AWProjectWBFT {
 
   public:
-    AWProjectWBFTNew(casacore::Int nFacets, casacore::Long cachesize,
+    AWProjectWBFTNew(int nFacets, long cachesize,
 		     std::shared_ptr<CFCache>& cfcache,
 		     std::shared_ptr<ConvolutionFunction>& cf,
 		     std::shared_ptr<VisibilityResamplerBase>& visResampler,
-		     casacore::Bool applyPointingOffset=true,
+		     bool applyPointingOffset=true,
 		     vector<float> pointingOffsetSigDev = {10,10},
-		     casacore::Bool doPBCorr=true,
-		     casacore::Int tilesize=16, 
-		     casacore::Float paSteps=5.0, 
-		     casacore::Float pbLimit=5e-4,
-		     casacore::Bool usezero=false,
-		     casacore::Bool conjBeams_p=true,
-		     casacore::Bool doublePrecGrid=false):
+		     bool doPBCorr=true,
+		     int tilesize=16, 
+		     float paSteps=5.0, 
+		     float pbLimit=5e-4,
+		     bool usezero=false,
+		     bool conjBeams_p=true,
+		     bool doublePrecGrid=false):
     AWProjectWBFT(nFacets, cachesize, cfcache, cf, visResampler, applyPointingOffset, pointingOffsetSigDev,
 		    doPBCorr, tilesize, paSteps, pbLimit, usezero, conjBeams_p, doublePrecGrid){}
 
@@ -69,13 +69,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     FTMachine* cloneFTM();
 
-    virtual casacore::Bool useWeightImage()    {return true;};
-    virtual void setDryRun(casacore::Bool val) {isDryRun=val;};
+    virtual bool useWeightImage()    {return true;};
+    virtual void setDryRun(bool val) {isDryRun=val;};
 
   protected:
     void ftWeightImage(casacore::Lattice<casacore::Complex>& wtImage, 
-		       const casacore::Matrix<casacore::Float>& sumWt,
-		       const casacore::Bool& doFFTNorm);
+		       const casacore::Matrix<float>& sumWt,
+		       const bool& doFFTNorm);
 
   private:
 

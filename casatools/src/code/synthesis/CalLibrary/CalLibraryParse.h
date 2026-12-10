@@ -81,9 +81,9 @@ class CalLibraryParse
 
         void reset();
         void addStringParam(casacore::String key, casacore::String val);
-        void addBoolParam(casacore::String key, casacore::Bool val);
-        void addMapParam(casacore::String mapname, casacore::Int val);
-        void addMapParam(casacore::Int val);
+        void addBoolParam(casacore::String key, bool val);
+        void addMapParam(casacore::String mapname, int val);
+        void addMapParam(int val);
         void addMap();
         void addCaltable();
 
@@ -97,8 +97,8 @@ class CalLibraryParse
         casacore::Record paramRec_;
         casacore::String caltableName_;
         casacore::String mapName_;
-        casacore::Vector<casacore::Int> mapList_;
-        casacore::Bool calwt_;
+        casacore::Vector<int> mapList_;
+        bool calwt_;
 };
 
 }

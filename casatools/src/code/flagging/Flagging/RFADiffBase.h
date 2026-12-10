@@ -41,7 +41,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // min number of deviations for which average is considered valid
 const int   RFA_MIN_NAD = 20;
 // significant change in accumulated average
-const casacore::Float RFA_AAD_CHANGE = 0.05;
+const float RFA_AAD_CHANGE = 0.05;
 
 // <summary>
 // RFADiffBase: abstract class for deviation-based flagging
@@ -82,13 +82,13 @@ public:
   RFADiffBase  ( RFChunkStats &ch,const casacore::RecordInterface &parm );
   virtual ~RFADiffBase ();
   
-  virtual casacore::uInt estimateMemoryUse ();  
-  virtual casacore::Bool newChunk ( casacore::Int &maxmem );
+  virtual unsigned int estimateMemoryUse ();  
+  virtual bool newChunk ( int &maxmem );
   virtual void endChunk ();
   virtual void startData (bool verbose);
   virtual void startDry (bool verbose);
-  virtual IterMode iterTime (casacore::uInt it);
-  virtual IterMode iterDry  (casacore::uInt it);
+  virtual IterMode iterTime (unsigned int it);
+  virtual IterMode iterDry  (unsigned int it);
   virtual IterMode endData  ();
   virtual IterMode endDry   ();
 
@@ -96,36 +96,36 @@ public:
   static const casacore::RecordInterface & getDefaults ();
 
 protected:
-  static casacore::Bool dummy_Bool;
+  static bool dummy_Bool;
 
 // prepares for a pass over one data row
-  void startDataRow (casacore::uInt ifr);
+  void startDataRow (unsigned int ifr);
 // updates the diff lattice with a value, and performs clipping
-  casacore::Float setDiff (casacore::uInt ich,casacore::uInt ifr,casacore::Float d,casacore::Bool &flagged = dummy_Bool );
+  float setDiff (unsigned int ich,unsigned int ifr,float d,bool &flagged = dummy_Bool );
 // ends pass over single data row  
-  void endDataRow   (casacore::uInt ifr);
+  void endDataRow   (unsigned int ifr);
   
 // updates noise estimates (sih0), returns the max change
-  casacore::Float updateSigma ();     
+  float updateSigma ();     
   
 // computes a correlations mask. Called once for each chunk (since correlations
 // can change from chunk to chunk)
   virtual RFlagWord newCorrMask () =0;
 
-  casacore::Double clip_level;      // clipping level, in AADs
-  casacore::Double row_clip_level;  // clipping level for rows (based on noise estimates), <0 for disable
-  casacore::Bool   disable_row_clip; // flag: row clipping _disabled_ globally
-  casacore::Bool   clipping_rows;    // flag: row clipping active for this chunk
+  double clip_level;      // clipping level, in AADs
+  double row_clip_level;  // clipping level for rows (based on noise estimates), <0 for disable
+  bool   disable_row_clip; // flag: row clipping _disabled_ globally
+  bool   clipping_rows;    // flag: row clipping active for this chunk
   
   RFFloatLattice diff;   // (Nchan,Nifr,Nt) cube of deviations
   FlagCubeIterator *     pflagiter; // flag iterator used by setDiff()
   RFRowClipper          rowclipper;
   
-  casacore::Vector<casacore::Float> diffrow;   // one row of deviations, for noise computations
+  casacore::Vector<float> diffrow;   // one row of deviations, for noise computations
   int idiffrow;
 
-  casacore::Matrix<casacore::Float> sig;       // current noise estimate for (it,ifr)
-  casacore::Matrix<casacore::Float> sig0;      // reference estimate (boxcar average from previous pass)
+  casacore::Matrix<float> sig;       // current noise estimate for (it,ifr)
+  casacore::Matrix<float> sig0;      // reference estimate (boxcar average from previous pass)
   casacore::LogicalVector sigupdated;
 };
 
@@ -160,7 +160,7 @@ public:
   RFADiffMapBase  ( RFChunkStats &ch,const casacore::RecordInterface &parm );
   virtual ~RFADiffMapBase ();
 
-  virtual IterMode iterTime (casacore::uInt it);
+  virtual IterMode iterTime (unsigned int it);
   
   virtual casacore::String getDesc ();
   

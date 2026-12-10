@@ -109,24 +109,24 @@ public:
     BaselineIndex ();
     ~BaselineIndex ();
 
-    Int operator () (Int antenna1, Int antenna2, Int spectralWindow);
-    void configure (Int nAntennas, Int nSpw, const VisBuffer2 * vb);
+    int operator () (int antenna1, int antenna2, int spectralWindow);
+    void configure (int nAntennas, int nSpw, const VisBuffer2 * vb);
 
 
 private:
 
     enum {Empty = -1};
 
-    class SpwIndex : public Matrix<Int>{
+    class SpwIndex : public Matrix<int>{
 
     public:
 
-        SpwIndex (Int n) : Matrix<Int> (n, n, Empty) {}
+        SpwIndex (int n) : Matrix<int> (n, n, Empty) {}
 
-        Int
-        getBaselineNumber (Int antenna1, Int antenna2, Int & nBaselines)
+        int
+        getBaselineNumber (int antenna1, int antenna2, int & nBaselines)
         {
-            Int i = (* this) (antenna1, antenna2);
+            int i = (* this) (antenna1, antenna2);
 
             if (i == Empty){
 
@@ -143,15 +143,15 @@ private:
 
     typedef vector<SpwIndex *> Index;
 
-    SpwIndex * addSpwIndex (Int spw);
-    Matrix<Int> * createMatrix ();
+    SpwIndex * addSpwIndex (int spw);
+    Matrix<int> * createMatrix ();
     void destroy();
-    SpwIndex * getSpwIndex (Int spw);
+    SpwIndex * getSpwIndex (int spw);
 
     Index index_p;
-    Int nAntennas_p;
-    Int nBaselines_p;
-    Int nSpw_p;
+    int nAntennas_p;
+    int nBaselines_p;
+    int nSpw_p;
 
 };
 
@@ -166,15 +166,15 @@ BaselineIndex::~BaselineIndex ()
     destroy();
 }
 
-Int
-BaselineIndex::operator () (Int antenna1, Int antenna2, Int spectralWindow)
+int
+BaselineIndex::operator () (int antenna1, int antenna2, int spectralWindow)
 {
     SpwIndex * spwIndex = getSpwIndex (spectralWindow);
     if (spwIndex == 0){
         addSpwIndex (spectralWindow);
     }
 
-    Int i = spwIndex->getBaselineNumber (antenna1, antenna2, nBaselines_p);
+    int i = spwIndex->getBaselineNumber (antenna1, antenna2, nBaselines_p);
 
     return i;
 }
@@ -182,7 +182,7 @@ BaselineIndex::operator () (Int antenna1, Int antenna2, Int spectralWindow)
 
 
 BaselineIndex::SpwIndex *
-BaselineIndex::addSpwIndex (Int i)
+BaselineIndex::addSpwIndex (int i)
 {
     // Delete an existing SpwIndex so that we start fresh
 
@@ -196,7 +196,7 @@ BaselineIndex::addSpwIndex (Int i)
 }
 
 void
-BaselineIndex::configure (Int nAntennas, Int nSpw, const VisBuffer2 * vb)
+BaselineIndex::configure (int nAntennas, int nSpw, const VisBuffer2 * vb)
 {
     // Capture the shape parameters
 
@@ -218,9 +218,9 @@ BaselineIndex::configure (Int nAntennas, Int nSpw, const VisBuffer2 * vb)
 
         // Eagerly flesh out the Spw's index
 
-        Int spw = vb->spectralWindows() (i);
-        Int antenna1 = vb->antenna1()(i);
-        Int antenna2 = vb->antenna2()(i);
+        int spw = vb->spectralWindows() (i);
+        int antenna1 = vb->antenna1()(i);
+        int antenna2 = vb->antenna2()(i);
 
         (* this) (antenna1, antenna2, spw);
     }
@@ -241,7 +241,7 @@ BaselineIndex::destroy ()
 }
 
 BaselineIndex::SpwIndex *
-BaselineIndex::getSpwIndex (Int spw)
+BaselineIndex::getSpwIndex (int spw)
 {
     AssertCc (spw < (int) index_p.size());
 
@@ -262,7 +262,7 @@ public:
     PrefilledMatrix () : matrix_p (0, 0, 0), nChannels_p (0), nCorrelations_p (0) {}
 
     const Matrix<T> &
-    getMatrix (Int nCorrelations, Int nChannels, const T & value)
+    getMatrix (int nCorrelations, int nChannels, const T & value)
     {
         if (nCorrelations != nCorrelations_p || nChannels != nChannels_p ||
             value != value_p){
@@ -280,8 +280,8 @@ public:
 private:
 
     Matrix<T> matrix_p;
-    Int nChannels_p;
-    Int nCorrelations_p;
+    int nChannels_p;
+    int nCorrelations_p;
     T value_p;
 
 };
@@ -296,7 +296,7 @@ typedef const Cube<T> & (casa::vi::avg::VbAvg::* Accessor) () const;
 CachedPlaneAvg (Accessor accessor) : accessor_p (accessor) {}
 
 Matrix<T> &
-getCachedPlane (casa::vi::avg::VbAvg * vb, Int row)
+getCachedPlane (casa::vi::avg::VbAvg * vb, int row)
 {
     if (! isCached()){
 
@@ -311,7 +311,7 @@ getCachedPlane (casa::vi::avg::VbAvg * vb, Int row)
 private:
 
     static void
-    referenceMatrix (Matrix<T> & cache, const Cube<T> & src, Int row)
+    referenceMatrix (Matrix<T> & cache, const Cube<T> & src, int row)
     {
         IPosition shape = src.shape ();
         shape.resize (2);
@@ -348,30 +348,30 @@ public:
 
     virtual ~MsRowAvg () {}
 
-    Bool baselinePresent () const;
+    bool baselinePresent () const;
     /// For how many of the rows reachable by changeRow() does baselinePresent(() hold?
     /// That's equivalent to asking how many baselines are being
-    Int nBaselinesPresent () const;
+    int nBaselinesPresent () const;
 
-    Vector<Bool> correlationFlagsMutable ();
-    const Matrix<Int> & counts () const;
-    Int countsBaseline () const;
-    Matrix<Bool> & flagsMutable () { return Vbi2MsRow::flagsMutable();}
-    Double intervalLast () const;
-    Double timeFirst () const;
-    Double timeLast () const;
-    Vector<Double> uvwFirst ();
+    Vector<bool> correlationFlagsMutable ();
+    const Matrix<int> & counts () const;
+    int countsBaseline () const;
+    Matrix<bool> & flagsMutable () { return Vbi2MsRow::flagsMutable();}
+    double intervalLast () const;
+    double timeFirst () const;
+    double timeLast () const;
+    Vector<double> uvwFirst ();
 
-    void setBaselinePresent (Bool isPresent);
-    void setCounts (const Matrix<Int> &);
-    void setCountsBaseline (Int);
-    void setIntervalLast (Double);
-    void setTimeFirst (Double);
-    void setTimeLast (Double);
+    void setBaselinePresent (bool isPresent);
+    void setCounts (const Matrix<int> &);
+    void setCountsBaseline (int);
+    void setIntervalLast (double);
+    void setTimeFirst (double);
+    void setTimeLast (double);
 
-    Double getNormalizationFactor();
-    void setNormalizationFactor(Double normalizationFactor);
-    void accumulateNormalizationFactor(Double normalizationFactor);
+    double getNormalizationFactor();
+    void setNormalizationFactor(double normalizationFactor);
+    void accumulateNormalizationFactor(double normalizationFactor);
 
     /**
      * For bookkeeping. Input row indices that have been added so far in the current row
@@ -379,13 +379,13 @@ public:
      * needed to build the map of input->output row indices when this row is transferred to
      * the output/averaged buffer.
      */
-    std::vector<Int> inputRowIdxs() { return inputRowIdxs_p[row()]; }
+    std::vector<int> inputRowIdxs() { return inputRowIdxs_p[row()]; }
     /**
      * Adds into the 'inputRowIdxs' list the index of an input row from the buffer being
      * averaged.
      * @param idx the index of the input row in the input buffer
      */
-    void addInputRowIdx(Int idx) {
+    void addInputRowIdx(int idx) {
         inputRowIdxs_p[row()].push_back(idx);
     }
     /**
@@ -398,11 +398,11 @@ private:
 
     void configureCountsCache ();
 
-    mutable CachedPlaneAvg<Int> countsCache_p;
-    Vector<Double> normalizationFactor_p;
+    mutable CachedPlaneAvg<int> countsCache_p;
+    Vector<double> normalizationFactor_p;
     VbAvg * vbAvg_p; // [use]
     // map: input buffer row index -> output buffer row index
-    std::map<Int, std::vector<Int>> inputRowIdxs_p;
+    std::map<int, std::vector<int>> inputRowIdxs_p;
 };
 
 /**
@@ -430,19 +430,19 @@ public:
     VbAvg (const AveragingParameters & averagingParameters, ViImplementation2 * vi);
 
     void accumulate (const VisBuffer2 * vb, const Subchunk & subchunk);
-    const Cube<Int> & counts () const;
-    Bool empty () const;
+    const Cube<int> & counts () const;
+    bool empty () const;
     void finalizeBufferFilling ();
     void finalizeAverages ();
-    MsRowAvg * getRow (Int row) const;
-    MsRowAvg * getRowMutable (Int row);
-    Bool isComplete () const;
-    Bool isUsingUvwDistance () const;
+    MsRowAvg * getRow (int row) const;
+    MsRowAvg * getRowMutable (int row);
+    bool isComplete () const;
+    bool isUsingUvwDistance () const;
     void markEmpty ();
     int nSpectralWindowsInBuffer () const;
     void setBufferToFill (VisBufferImpl2 *);
     void startChunk (ViImplementation2 *);
-    Int getBaselineIndex (Int antenna1, Int antenna2, Int spw) const;
+    int getBaselineIndex (int antenna1, int antenna2, int spw) const;
     // Vector with row idx in the averaged/ooutput buffers
     const std::vector<size_t> & row2AvgRow() const { return row2AvgRow_p; };
 
@@ -463,15 +463,15 @@ protected:
           sigmaSpectrumOut_p (false)
         {}
 
-        Bool correctedData_p;
-        Bool modelData_p;
-        Bool observedData_p;
-        Bool floatData_p;
-        Bool onlymetadata_p;
-        Bool weightSpectrumIn_p;
-        Bool sigmaSpectrumIn_p;
-        Bool weightSpectrumOut_p;
-        Bool sigmaSpectrumOut_p;
+        bool correctedData_p;
+        bool modelData_p;
+        bool observedData_p;
+        bool floatData_p;
+        bool onlymetadata_p;
+        bool weightSpectrumIn_p;
+        bool sigmaSpectrumIn_p;
+        bool weightSpectrumOut_p;
+        bool sigmaSpectrumOut_p;
     };
 
     class AccumulationParameters {
@@ -534,13 +534,13 @@ protected:
             return correctedOut_p;
         }
 
-        inline const Float *
+        inline const float *
         floatDataIn ()
         {
             return floatDataIn_p;
         }
 
-        inline Float *
+        inline float *
         floatDataOut ()
         {
             return floatDataOut_p;
@@ -574,69 +574,69 @@ protected:
             return observedOut_p;
         }
 
-        inline const Bool *
+        inline const bool *
         flagCubeIn ()
         {
             assert (flagCubeIn_p != 0);
             return flagCubeIn_p;
         }
 
-        inline Bool *
+        inline bool *
         flagCubeOut ()
         {
             assert (flagCubeOut_p != 0);
             return flagCubeOut_p;
         }
 
-        inline const Float *
+        inline const float *
         sigmaSpectrumIn ()
         {
             return sigmaSpectrumIn_p;
         }
 
-        inline Float *
+        inline float *
         sigmaSpectrumOut ()
         {
             assert (sigmaSpectrumOut_p != 0);
             return sigmaSpectrumOut_p;
         }
 
-        inline const Float *
+        inline const float *
         weightSpectrumIn ()
         {
             assert (weightSpectrumIn_p != 0);
             return weightSpectrumIn_p;
         }
 
-        inline Float *
+        inline float *
         weightSpectrumOut ()
         {
             assert (weightSpectrumOut_p != 0);
             return weightSpectrumOut_p;
         }
 
-        inline const Vector<Float> &
+        inline const Vector<float> &
         weightIn ()
         {
             assert (weightIn_p != 0);
             return *weightIn_p;
         }
 
-        inline Vector<Float> &
+        inline Vector<float> &
         weightOut ()
         {
             assert (weightOut_p != 0);
             return *weightOut_p;
         }
 
-        inline const Vector<Float> &
+        inline const Vector<float> &
         sigmaIn ()
         {
             assert (sigmaIn_p != 0);
             return *sigmaIn_p;
         }
 
-        inline Vector<Float> &
+        inline Vector<float> &
         sigmaOut ()
         {
             assert (sigmaOut_p != 0);
@@ -649,39 +649,39 @@ protected:
 
         const Complex * correctedIn_p;
         Complex * correctedOut_p;
-        const Bool * flagCubeIn_p;
-        Bool * flagCubeOut_p;
-        const Float * floatDataIn_p;
-        Float * floatDataOut_p;
+        const bool * flagCubeIn_p;
+        bool * flagCubeOut_p;
+        const float * floatDataIn_p;
+        float * floatDataOut_p;
         const Complex * modelIn_p;
         Complex * modelOut_p;
         const Complex * observedIn_p;
         Complex * observedOut_p;
-        const Vector<Float> * sigmaIn_p;
-        Vector<Float> * sigmaOut_p;
-        const Float * sigmaSpectrumIn_p;
-        Float * sigmaSpectrumOut_p;
-        const Vector<Float> * weightIn_p;
-        Vector<Float> * weightOut_p;
-        const Float * weightSpectrumIn_p;
-        Float * weightSpectrumOut_p;
+        const Vector<float> * sigmaIn_p;
+        Vector<float> * sigmaOut_p;
+        const float * sigmaSpectrumIn_p;
+        float * sigmaSpectrumOut_p;
+        const Vector<float> * weightIn_p;
+        Vector<float> * weightOut_p;
+        const float * weightSpectrumIn_p;
+        float * weightSpectrumOut_p;
 
 
     };
 
-    std::pair<Bool, Vector<Double> > accumulateCubeData (MsRow * rowInput, MsRowAvg * rowAveraged);
+    std::pair<bool, Vector<double> > accumulateCubeData (MsRow * rowInput, MsRowAvg * rowAveraged);
     void accumulateElementForCubes (AccumulationParameters & accumulationParameters,
-                                    Bool zeroAccumulation);
+                                    bool zeroAccumulation);
     template<typename T>
     void
     accumulateElementForCube (const T * unweightedValue,
-                              Float weight,
-                              Bool zeroAccumulation,
+                              float weight,
+                              bool zeroAccumulation,
                               T * accumulator);
 
     template <typename T>
     T accumulateRowDatum (const T & averagedValue, const T & inputValue,
-                          Bool resetAverage);
+                          bool resetAverage);
 
 
 
@@ -694,21 +694,21 @@ protected:
      * @param iidx index of the input row in the input buffer
      */
     void accumulateOneRow (MsRow * rowInput, MsRowAvg * rowAveraged,
-                           const Subchunk & subchunk, Int iidx);
-    void accumulateRowData (MsRow * rowInput, MsRowAvg * rowAveraged, Double adjustedWeight,
-                            Bool rowFlagged);
+                           const Subchunk & subchunk, int iidx);
+    void accumulateRowData (MsRow * rowInput, MsRowAvg * rowAveraged, double adjustedWeight,
+                            bool rowFlagged);
     void accumulateTimeCentroid (const VisBuffer2 * input);
     void captureIterationInfo (VisBufferImpl2 * dstVb, const VisBuffer2 * srcVb,
                                const Subchunk & subchunk);
-    void copyBaseline (Int sourceBaseline, Int targetBaseline);
+    void copyBaseline (int sourceBaseline, int targetBaseline);
     template<typename T>
-    void copyBaselineScalar (Int sourceBaseline, Int targetBaseline,
+    void copyBaselineScalar (int sourceBaseline, int targetBaseline,
                              Vector<T> & columnVector);
     template<typename T>
-    void copyCubePlaneIf (Bool condition, Int sourceBaseline,
-                          Int targetBaseline, Cube<T> & cube);
+    void copyCubePlaneIf (bool condition, int sourceBaseline,
+                          int targetBaseline, Cube<T> & cube);
     void copyIdValues (MsRow * rowInput, MsRowAvg * rowAveraged);
-    void copyIdValue (Int inputId, Int & averagedId);
+    void copyIdValue (int inputId, int & averagedId);
     void finalizeBaseline (MsRowAvg *);
     void finalizeBaselineIfNeeded (MsRow * rowInput, MsRowAvg * rowAveraged,
                                    const Subchunk & subchunk);
@@ -716,18 +716,18 @@ protected:
     void finalizeRowData (MsRowAvg *);
     AccumulationParameters * getAccumulationParameters (MsRow * rowInput,
                                                         MsRowAvg * rowAveraged);
-    Int getBaselineIndex (const MsRow *) const;
+    int getBaselineIndex (const MsRow *) const;
     void initializeBaseline (MsRow * rowInput, MsRowAvg * rowAveraged,
                              const Subchunk & subchunk);
-    Int nBaselines () const;
+    int nBaselines () const;
     void prepareIds (const VisBuffer2 * vb);
     void removeMissingBaselines ();
 
 private:
 
     void setupVbAvg (const VisBuffer2 *);
-    void setupArrays (Int nCorrelations, Int nChannels, Int nBaselines);
-    void setupBaselineIndices (Int nAntennas, const VisBuffer2 * vb);
+    void setupArrays (int nCorrelations, int nChannels, int nBaselines);
+    void setupBaselineIndices (int nAntennas, const VisBuffer2 * vb);
 
     /// A baseline being averaged into a MSRowAvg is put into the output/averaged buffer and
     /// set as not present
@@ -741,7 +741,7 @@ private:
 
         T distanceSquared = 0;
 
-        for (Int i = 0; i < 3; i++){
+        for (int i = 0; i < 3; i++){
             T delta = p1[i] - p2[i];
             distanceSquared += delta * delta;
         }
@@ -749,34 +749,34 @@ private:
         return distanceSquared;
     }
 
-    Double averagingInterval_p;
+    double averagingInterval_p;
     AveragingOptions averagingOptions_p;
     const ViImplementation2 * averagingVii_p;
     mutable BaselineIndex baselineIndex_p; // map of antenna1,antenna2 to row number in this VB.
-    Vector<Bool> baselinePresent_p; // indicates whether baseline has any data
-    Vector<Double> normalizationFactor_p; // indicates whether baseline has any data
+    Vector<bool> baselinePresent_p; // indicates whether baseline has any data
+    Vector<double> normalizationFactor_p; // indicates whether baseline has any data
     VisBufferImpl2 * bufferToFill_p;
-    Bool complete_p; // average is complete
-    Matrix<Bool> correlationFlags_p; // used for weight accumulation
-    Cube<Int> counts_p; // number of items summed together for each correlation, channel, baseline item.
-    Vector<Int> countsBaseline_p; // number of items summed together for each baseline.
+    bool complete_p; // average is complete
+    Matrix<bool> correlationFlags_p; // used for weight accumulation
+    Cube<int> counts_p; // number of items summed together for each correlation, channel, baseline item.
+    Vector<int> countsBaseline_p; // number of items summed together for each baseline.
     Doing doing_p;
-    Bool empty_p; // true when buffer hasn't seen any data
-    Vector<Double> intervalLast_p;
-    Double maxTimeDistance_p;
-    Double maxUvwDistanceSquared_p;
-    Bool needIterationInfo_p;
+    bool empty_p; // true when buffer hasn't seen any data
+    Vector<double> intervalLast_p;
+    double maxTimeDistance_p;
+    double maxUvwDistanceSquared_p;
+    bool needIterationInfo_p;
     VisBufferComponents2 optionalComponentsToCopy_p;
-    Int rowIdGenerator_p;
-    Double sampleInterval_p;
-    Double startTime_p; // time of the first sample in average
-    Vector<Double> timeFirst_p;
-    Vector<Double> timeLast_p;
-    mutable PrefilledMatrix<Bool> trueBool_p;
-    Matrix<Double> uvwFirst_p;
-    Bool usingUvwDistance_p;
-    mutable PrefilledMatrix<Int> zeroInt_p;
-    mutable PrefilledMatrix<Float> zeroFloat_p;
+    int rowIdGenerator_p;
+    double sampleInterval_p;
+    double startTime_p; // time of the first sample in average
+    Vector<double> timeFirst_p;
+    Vector<double> timeLast_p;
+    mutable PrefilledMatrix<bool> trueBool_p;
+    Matrix<double> uvwFirst_p;
+    bool usingUvwDistance_p;
+    mutable PrefilledMatrix<int> zeroInt_p;
+    mutable PrefilledMatrix<float> zeroFloat_p;
 
     std::vector<size_t> row2AvgRow_p;
 
@@ -852,13 +852,13 @@ MsRowAvg::MsRowAvg (rownr_t row, VbAvg * vb)
     configureCountsCache();
 }
 
-Bool
+bool
 MsRowAvg::baselinePresent () const
 {
     return vbAvg_p->baselinePresent_p (row ());
 }
 
-Int
+int
 MsRowAvg::nBaselinesPresent () const
 {
     return std::count(vbAvg_p->baselinePresent_p.begin(), vbAvg_p->baselinePresent_p.end(),
@@ -871,57 +871,57 @@ MsRowAvg::configureCountsCache ()
     addToCachedArrays (countsCache_p);
 }
 
-const Matrix<Int> &
+const Matrix<int> &
 MsRowAvg::counts () const
 {
     return countsCache_p.getCachedPlane (dynamic_cast<VbAvg *> (getVbi()), row());
 }
 
-Vector<Bool>
+Vector<bool>
 MsRowAvg::correlationFlagsMutable ()
 {
     return vbAvg_p->correlationFlags_p.column (row());
 }
 
-Int
+int
 MsRowAvg::countsBaseline () const
 {
     return vbAvg_p->countsBaseline_p (row ());
 }
 
 void
-MsRowAvg::setBaselinePresent (Bool value)
+MsRowAvg::setBaselinePresent (bool value)
 {
     vbAvg_p->baselinePresent_p (row ()) = value;
 }
 
 
 void
-MsRowAvg::setCountsBaseline (Int value)
+MsRowAvg::setCountsBaseline (int value)
 {
     vbAvg_p->countsBaseline_p (row ()) = value;
 }
 
-Double
+double
 MsRowAvg::intervalLast () const
 {
     return vbAvg_p->intervalLast_p (row ());
 }
 
 
-Double
+double
 MsRowAvg::timeFirst () const
 {
     return vbAvg_p->timeFirst_p (row ());
 }
 
-Double
+double
 MsRowAvg::timeLast () const
 {
     return vbAvg_p->timeLast_p (row ());
 }
 
-Vector<Double>
+Vector<double>
 MsRowAvg::uvwFirst ()
 {
     return vbAvg_p->uvwFirst_p.column (row());
@@ -929,42 +929,42 @@ MsRowAvg::uvwFirst ()
 
 
 void
-MsRowAvg::setCounts (const Matrix<Int> & value)
+MsRowAvg::setCounts (const Matrix<int> & value)
 {
-    Matrix<Int> & theCounts = countsCache_p.getCachedPlane (dynamic_cast<VbAvg *> (getVbi()), row());
+    Matrix<int> & theCounts = countsCache_p.getCachedPlane (dynamic_cast<VbAvg *> (getVbi()), row());
     theCounts = value;
 }
 
 void
-MsRowAvg::setIntervalLast (Double value)
+MsRowAvg::setIntervalLast (double value)
 {
     vbAvg_p->intervalLast_p (row ()) = value;
 }
 
 
 void
-MsRowAvg::setTimeFirst (Double value)
+MsRowAvg::setTimeFirst (double value)
 {
     vbAvg_p->timeFirst_p (row ()) = value;
 }
 
 void
-MsRowAvg::setTimeLast (Double value)
+MsRowAvg::setTimeLast (double value)
 {
     vbAvg_p->timeLast_p (row ()) = value;
 }
 
-Double MsRowAvg::getNormalizationFactor()
+double MsRowAvg::getNormalizationFactor()
 {
 	return vbAvg_p->normalizationFactor_p (row ());
 }
 
-void MsRowAvg::setNormalizationFactor(Double normalizationFactor)
+void MsRowAvg::setNormalizationFactor(double normalizationFactor)
 {
 	vbAvg_p->normalizationFactor_p (row ()) = normalizationFactor;
 }
 
-void MsRowAvg::accumulateNormalizationFactor(Double normalizationFactor)
+void MsRowAvg::accumulateNormalizationFactor(double normalizationFactor)
 {
 	vbAvg_p->normalizationFactor_p (row ()) += normalizationFactor;
 }
@@ -998,8 +998,8 @@ VbAvg::VbAvg (const AveragingParameters & averagingParameters, ViImplementation2
  * @param rowIdGen the rowIdGenerator of the VbAvg, which increases (in a not so clean way)
  *        for every new baseline inside every chunk
  */
-Int
-calcOutRowIdx(Int nrows, Int baselineIndex, const MsRowAvg* rowAveraged, Int rowIdGen)
+int
+calcOutRowIdx(int nrows, int baselineIndex, const MsRowAvg* rowAveraged, int rowIdGen)
 {
     auto nBasePresent = rowAveraged->nBaselinesPresent();
     // check whether multiple time steps are being averaged into the output buffer
@@ -1019,10 +1019,10 @@ calcOutRowIdx(Int nrows, Int baselineIndex, const MsRowAvg* rowAveraged, Int row
     // time step, the rows of the next time steps will get the same id.
     // And to turn it into a valid output id we need the following
     // "divide_with_roundup + multiply + baseline_index"
-    Int rowIdG_div_baselines_roundup = 0;
+    int rowIdG_div_baselines_roundup = 0;
     if (nBasePresent > 0)
         rowIdG_div_baselines_roundup = (rowIdGen + nBasePresent - 1)/ nBasePresent;
-    const Int id = rowIdG_div_baselines_roundup * nBasePresent + baselineIndex;
+    const int id = rowIdG_div_baselines_roundup * nBasePresent + baselineIndex;
 
     return id;
 }
@@ -1049,7 +1049,7 @@ VbAvg::accumulate (const VisBuffer2 * vb, const Subchunk & subchunk)
     for (rownr_t row = 0; row < nrows; ++row){
 
         rowInput->changeRow (row);
-        Int baselineIndex = getBaselineIndex (rowInput);
+        int baselineIndex = getBaselineIndex (rowInput);
 
         rowAveraged->changeRow (baselineIndex);
 
@@ -1066,7 +1066,7 @@ VbAvg::accumulate (const VisBuffer2 * vb, const Subchunk & subchunk)
 
 void
 VbAvg::accumulateOneRow (MsRow * rowInput, MsRowAvg * rowAveraged, const Subchunk & subchunk,
-                         Int iidx)
+                         int iidx)
 {
     finalizeBaselineIfNeeded (rowInput, rowAveraged, subchunk);
 
@@ -1084,13 +1084,13 @@ VbAvg::accumulateOneRow (MsRow * rowInput, MsRowAvg * rowAveraged, const Subchun
     // adjusted for the flag cube.  Get the before and after weight accumulation
     // and the difference is the adjusted weight for this row.
 
-    Vector<Double> adjustedWeights;
-    Bool rowFlagged = false;
+    Vector<double> adjustedWeights;
+    bool rowFlagged = false;
 
     std::tie (rowFlagged, adjustedWeights) = accumulateCubeData (rowInput, rowAveraged);
 
-    Double adjustedWeight = 0;
-    for (Int c = 0; c < nCorrelations(); c++){
+    double adjustedWeight = 0;
+    for (int c = 0; c < nCorrelations(); c++){
 
         adjustedWeight += adjustedWeights (c);
     }
@@ -1152,8 +1152,8 @@ VbAvg::finalizeBufferFilling ()
 template<typename T>
 inline void
 VbAvg::accumulateElementForCube (const T * unweightedValue,
-                                 Float weight,
-                                 Bool zeroAccumulation,
+                                 float weight,
+                                 bool zeroAccumulation,
                                  T * accumulator)
 {
     // Update the sum for this model visibility cube element.
@@ -1167,40 +1167,40 @@ VbAvg::accumulateElementForCube (const T * unweightedValue,
 }
 
 
-std::pair<Bool, Vector<Double> >
+std::pair<bool, Vector<double> >
 VbAvg::accumulateCubeData (MsRow * rowInput, MsRowAvg * rowAveraged)
 {
     // Accumulate the sums needed for averaging of cube data (e.g., visibility).
 
-    const Matrix<Bool> & inputFlags = rowInput->flags ();
-    Matrix<Bool> & averagedFlags = rowAveraged->flagsMutable ();
-    Matrix<Int>  counts = rowAveraged->counts ();
-    Vector<Bool>  correlationFlagged = rowAveraged->correlationFlagsMutable ();
+    const Matrix<bool> & inputFlags = rowInput->flags ();
+    Matrix<bool> & averagedFlags = rowAveraged->flagsMutable ();
+    Matrix<int>  counts = rowAveraged->counts ();
+    Vector<bool>  correlationFlagged = rowAveraged->correlationFlagsMutable ();
 
     AccumulationParameters accumulationParameters (rowInput, rowAveraged, doing_p);
         // is a member variable to reduce memory allocations (jhj)
 
     IPosition shape = inputFlags.shape();
-    const Int nChannels = shape (1);
-    const Int nCorrelations = shape (0);
+    const int nChannels = shape (1);
+    const int nCorrelations = shape (0);
 
-    Bool rowFlagged = true;  // true if all correlations and all channels flagged
+    bool rowFlagged = true;  // true if all correlations and all channels flagged
 
-    for (Int channel = 0; channel < nChannels; channel ++){
+    for (int channel = 0; channel < nChannels; channel ++){
 
-        for (Int correlation = 0; correlation < nCorrelations; correlation ++){
+        for (int correlation = 0; correlation < nCorrelations; correlation ++){
 
             // Based on the current flag state of the accumulation and the current flag
             // state of the correlation,channel, accumulate the data (or not).  Accumulate
             // flagged data until the first unflagged datum appears.  Then restart the
             // accumulation with that datum.
 
-            Bool inputFlagged = inputFlags (correlation, channel);
+            bool inputFlagged = inputFlags (correlation, channel);
             if (rowFlagged && ! inputFlagged){
                 rowFlagged = false;
             }
             //rowFlagged = rowFlagged && inputFlagged;
-            Bool accumulatorFlagged = averagedFlags (correlation, channel);
+            bool accumulatorFlagged = averagedFlags (correlation, channel);
 
             if (! accumulatorFlagged && inputFlagged){
                 accumulationParameters.incrementCubePointers();
@@ -1210,8 +1210,8 @@ VbAvg::accumulateCubeData (MsRow * rowInput, MsRowAvg * rowAveraged)
             // If changing from flagged to unflagged for this cube element, reset the
             // accumulation count to 1; otherwise increment the count.
 
-            Bool flagChange = (accumulatorFlagged && ! inputFlagged);
-            Bool zeroAccumulation = flagChange || counts (correlation, channel) == 0;
+            bool flagChange = (accumulatorFlagged && ! inputFlagged);
+            bool zeroAccumulation = flagChange || counts (correlation, channel) == 0;
 
             if (flagChange){
                 averagedFlags (correlation, channel) = false;
@@ -1239,17 +1239,17 @@ VbAvg::accumulateCubeData (MsRow * rowInput, MsRowAvg * rowAveraged)
         }
     }
 
-    Vector<Double> adjustedWeight = Vector<Double> (nCorrelations, 1);
+    Vector<double> adjustedWeight = Vector<double> (nCorrelations, 1);
     if (doing_p.correctedData_p)
     {
-        for (Int correlation = 0; correlation < nCorrelations; correlation ++)
+        for (int correlation = 0; correlation < nCorrelations; correlation ++)
         {
         	adjustedWeight(correlation) = rowInput->weight(correlation);
         }
     }
     else if (doing_p.observedData_p || doing_p.floatData_p)
     {
-        for (Int correlation = 0; correlation < nCorrelations; correlation ++)
+        for (int correlation = 0; correlation < nCorrelations; correlation ++)
         {
         	adjustedWeight(correlation) = AveragingTvi2::sigmaToWeight(rowInput->sigma (correlation));
         }
@@ -1261,7 +1261,7 @@ VbAvg::accumulateCubeData (MsRow * rowInput, MsRowAvg * rowAveraged)
 
 inline void
 VbAvg::accumulateElementForCubes (AccumulationParameters & accumulationParameters,
-                                  Bool zeroAccumulation)
+                                  bool zeroAccumulation)
 {
 
 	// NOTE: The channelized flag check comes from the calling context (continue statement)
@@ -1372,7 +1372,7 @@ VbAvg::accumulateElementForCubes (AccumulationParameters & accumulationParameter
 
 template <typename T>
 T
-VbAvg::accumulateRowDatum (const T & averagedValue, const T & inputValue, Bool resetAverage)
+VbAvg::accumulateRowDatum (const T & averagedValue, const T & inputValue, bool resetAverage)
 {
     if (resetAverage){
         return inputValue;
@@ -1384,13 +1384,13 @@ VbAvg::accumulateRowDatum (const T & averagedValue, const T & inputValue, Bool r
 
 void
 VbAvg::accumulateRowData (MsRow * rowInput, MsRowAvg * rowAveraged,
-                          Double adjustedWeight, Bool rowFlagged)
+                          double adjustedWeight, bool rowFlagged)
 {
 
     // Grab working copies of the values to be accumulated.
 
-    Bool accumulatorRowFlagged = rowAveraged->isRowFlagged();
-    Bool flagChange = accumulatorRowFlagged != rowFlagged || // actual change
+    bool accumulatorRowFlagged = rowAveraged->isRowFlagged();
+    bool flagChange = accumulatorRowFlagged != rowFlagged || // actual change
                       rowAveraged->countsBaseline() == 0; // first time
 
     if (! accumulatorRowFlagged && rowFlagged){
@@ -1419,7 +1419,7 @@ VbAvg::accumulateRowData (MsRow * rowInput, MsRowAvg * rowAveraged,
         // While accumulating flagged values, the weights will be zero, so accumulate
         // an arithmetic average until the accumulator becomes unflagged.
 
-        Double weightToUse;
+        double weightToUse;
 
         if (accumulatorRowFlagged){
             weightToUse = 1;
@@ -1434,12 +1434,12 @@ VbAvg::accumulateRowData (MsRow * rowInput, MsRowAvg * rowAveraged,
 
         rowAveraged->accumulateNormalizationFactor(weightToUse);
 
-        Double weightedTC = (rowInput->timeCentroid() - rowAveraged->timeFirst()) * weightToUse;
+        double weightedTC = (rowInput->timeCentroid() - rowAveraged->timeFirst()) * weightToUse;
         rowAveraged->setTimeCentroid (accumulateRowDatum (rowAveraged->timeCentroid(),
                                                           weightedTC,
                                                           flagChange));
 
-        Vector<Double> weightedUvw = rowInput->uvw() * weightToUse;
+        Vector<double> weightedUvw = rowInput->uvw() * weightToUse;
 
         rowAveraged->setUvw (accumulateRowDatum (rowAveraged->uvw (),
                                                  weightedUvw,
@@ -1482,7 +1482,7 @@ VbAvg::accumulateRowData (MsRow * rowInput, MsRowAvg * rowAveraged,
 //    return adjustedWeight;
 //}
 
-const Cube<Int> &
+const Cube<int> &
 VbAvg::counts () const
 {
     return counts_p;
@@ -1507,20 +1507,20 @@ VbAvg::copyIdValues (MsRow * rowInput, MsRowAvg * rowAveraged)
 }
 
 void
-VbAvg::copyIdValue (Int inputId, Int & averagedId)
+VbAvg::copyIdValue (int inputId, int & averagedId)
 {
     if (averagedId < 0){
         averagedId = inputId;
     }
 }
 
-Bool
+bool
 VbAvg::empty () const
 {
     return empty_p;
 }
 
-Int
+int
 VbAvg::getBaselineIndex (const MsRow * msRow) const
 {
     // Lookup the baseline index using the prebuilt lookup table.
@@ -1533,19 +1533,19 @@ VbAvg::getBaselineIndex (const MsRow * msRow) const
     // This handles the case where the baseline ordering in the input VB might
     // shift from VB to VB.
 
-    const Int antenna1 = msRow->antenna1 ();
-    const Int antenna2 = msRow->antenna2 ();
-    const Int spw = msRow->spectralWindow ();
+    const int antenna1 = msRow->antenna1 ();
+    const int antenna2 = msRow->antenna2 ();
+    const int spw = msRow->spectralWindow ();
 
-    const Int index = baselineIndex_p (antenna1, antenna2, spw);
+    const int index = baselineIndex_p (antenna1, antenna2, spw);
 
     return index;
 }
 
-Int
-VbAvg::getBaselineIndex (Int antenna1, Int antenna2, Int spw) const
+int
+VbAvg::getBaselineIndex (int antenna1, int antenna2, int spw) const
 {
-    const Int index = baselineIndex_p (antenna1, antenna2, spw);
+    const int index = baselineIndex_p (antenna1, antenna2, spw);
 
     return index;
 }
@@ -1559,7 +1559,7 @@ VbAvg::finalizeAverages ()
 
     MsRowAvg * msRowAvg = getRowMutable (0);
 
-    for (Int baseline = 0; baseline < nBaselines(); baseline ++){
+    for (int baseline = 0; baseline < nBaselines(); baseline ++){
 
         msRowAvg->changeRow (baseline);
 
@@ -1609,22 +1609,22 @@ VbAvg::finalizeCubeData (MsRowAvg * msRowAvg)
 {
     // Divide each of the data cubes in use by the sum of the appropriate weights.
 
-    typedef DividesNonZero <Complex, Float, Complex> DivideOp;
+    typedef DividesNonZero <Complex, float, Complex> DivideOp;
     DivideOp op;
 
     if (doing_p.correctedData_p)
     {
         Matrix<Complex> corrected = msRowAvg->correctedMutable();
-        arrayTransformInPlace<Complex, Float, DivideOp > (corrected,msRowAvg->weightSpectrum (), op);
+        arrayTransformInPlace<Complex, float, DivideOp > (corrected,msRowAvg->weightSpectrum (), op);
     }
 
     if (doing_p.observedData_p)
     {
         Matrix<Complex> observed = msRowAvg->observedMutable();
         if (not doing_p.correctedData_p)
-            arrayTransformInPlace<Complex, Float, DivideOp > (observed,msRowAvg->weightSpectrum (), op);
+            arrayTransformInPlace<Complex, float, DivideOp > (observed,msRowAvg->weightSpectrum (), op);
         else
-            arrayTransformInPlace<Complex, Float, DivideOp > (observed,msRowAvg->sigmaSpectrum (), op);
+            arrayTransformInPlace<Complex, float, DivideOp > (observed,msRowAvg->sigmaSpectrum (), op);
     }
 
     if (doing_p.modelData_p)
@@ -1632,20 +1632,20 @@ VbAvg::finalizeCubeData (MsRowAvg * msRowAvg)
         Matrix<Complex> model = msRowAvg->modelMutable();
 
         if (doing_p.correctedData_p)
-            arrayTransformInPlace<Complex, Float, DivideOp > (model,msRowAvg->weightSpectrum (), op);
+            arrayTransformInPlace<Complex, float, DivideOp > (model,msRowAvg->weightSpectrum (), op);
         else if (doing_p.observedData_p)
-            arrayTransformInPlace<Complex, Float, DivideOp > (model,msRowAvg->sigmaSpectrum (), op);
+            arrayTransformInPlace<Complex, float, DivideOp > (model,msRowAvg->sigmaSpectrum (), op);
         else
-            arrayTransformInPlace<Complex, Int, DivideOp > (model,msRowAvg->counts (), op);
+            arrayTransformInPlace<Complex, int, DivideOp > (model,msRowAvg->counts (), op);
     }
 
     if (doing_p.floatData_p)
     {
-        typedef Divides <Float, Float, Float> DivideOpFloat;
+        typedef Divides <float, float, float> DivideOpFloat;
         DivideOpFloat opFloat;
 
-        Matrix<Float> visCubeFloat = msRowAvg->singleDishDataMutable();
-        arrayTransformInPlace<Float, Float, DivideOpFloat > (visCubeFloat,msRowAvg->weightSpectrum (), opFloat);
+        Matrix<float> visCubeFloat = msRowAvg->singleDishDataMutable();
+        arrayTransformInPlace<float, float, DivideOpFloat > (visCubeFloat,msRowAvg->weightSpectrum (), opFloat);
     }
 
 
@@ -1655,7 +1655,7 @@ VbAvg::finalizeCubeData (MsRowAvg * msRowAvg)
 void
 VbAvg::finalizeRowData (MsRowAvg * msRow)
 {
-    Int n = msRow->countsBaseline ();
+    int n = msRow->countsBaseline ();
 
     // Obtain row-level WEIGHT by calculating the mean of WEIGHT_SPECTRUM
     // msRow->setWeight(partialMedians(msRow->weightSpectrum(),IPosition(1,1),true));
@@ -1668,14 +1668,14 @@ VbAvg::finalizeRowData (MsRowAvg * msRow)
     	// jagonzal: SIGMA is not derived from the mean of SIGMA_SPECTRUM but from the mean
     	// of the WEIGHT format of SIGMA_SPECTRUM turned into SIGMA by using 1/pow(weight,2)
     	// Vector<Float> weight = partialMedians(msRow->sigmaSpectrum(),IPosition(1,1),true);
-    	Vector<Float> weight = AveragingTvi2::average(msRow->sigmaSpectrum(),msRow->flags());
+    	Vector<float> weight = AveragingTvi2::average(msRow->sigmaSpectrum(),msRow->flags());
     	arrayTransformInPlace (weight, AveragingTvi2::weightToSigma);
     	msRow->setSigma (weight);
 
     	// Now convert the DATA weight accumulation stored in sigmaSpectrum into the real SIGMA_SPECTRUM
     	// TODO: This should happen only if we are writing out SIGMA_SPECTRUM but
     	//       multiple column operation is rare and might be forbidden in the future
-    	Matrix<Float> sigmaSpectrun = msRow->sigmaSpectrum(); // Reference copy
+    	Matrix<float> sigmaSpectrun = msRow->sigmaSpectrum(); // Reference copy
     	arrayTransformInPlace (sigmaSpectrun, AveragingTvi2::weightToSigma);
     }
     // Otherwise (doing only DATA/FLOAT_DATA or CORRECTED_DATA) we can derive SIGMA from WEIGHT directly
@@ -1683,19 +1683,19 @@ VbAvg::finalizeRowData (MsRowAvg * msRow)
     {
     	// jagonzal: SIGMA is not derived from the mean of SIGMA_SPECTRUM
     	// but from WEIGHT turned into SIGMA by using 1/pow(weight,2)
-    	Vector<Float> sigma = msRow->sigma(); // Reference copy
+    	Vector<float> sigma = msRow->sigma(); // Reference copy
     	sigma = msRow->weight(); // Normal copy (transfer Weight values to Sigma)
     	arrayTransformInPlace (sigma, AveragingTvi2::weightToSigma);
 
     	// Derive SIGMA_SPECTRUM from computed WEIGHT_SPECTRUM
-    	Matrix<Float> sigmaSpectrun = msRow->sigmaSpectrum(); // Reference copy
+    	Matrix<float> sigmaSpectrun = msRow->sigmaSpectrum(); // Reference copy
     	sigmaSpectrun = msRow->weightSpectrum(); // Normal copy (transfer WeightSpectrum values to SigmaSpectrum)
     	arrayTransformInPlace (sigmaSpectrun, AveragingTvi2::weightToSigma);
     }
 
     // Get the normalization factor for this baseline, containing
     // the accumulation of row-level) weight contributions
-    Double weight = msRow->getNormalizationFactor();
+    double weight = msRow->getNormalizationFactor();
 
     if (n != 0){
 
@@ -1721,9 +1721,9 @@ VbAvg::finalizeRowData (MsRowAvg * msRow)
     // Thus find the center of the averaged interval it is necessary to
     // slide it back by 1/2 an interval.
 
-    Double dT = msRow->timeLast () - msRow->timeFirst();
+    double dT = msRow->timeLast () - msRow->timeFirst();
 
-    Double centerOfInterval = msRow->timeFirst () + dT / 2;
+    double centerOfInterval = msRow->timeFirst () + dT / 2;
 
     msRow->setTime (centerOfInterval);
 
@@ -1733,7 +1733,7 @@ VbAvg::finalizeRowData (MsRowAvg * msRow)
         // the first and the last sample (if dT == 0 then the interval is
         // already the interval of the first sample and is correct)
 
-        Double interval = dT + msRow->interval() / 2 + msRow->intervalLast() / 2;
+        double interval = dT + msRow->interval() / 2 + msRow->intervalLast() / 2;
         msRow->setInterval (interval);
     }
 }
@@ -1748,10 +1748,10 @@ VbAvg::finalizeBaselineIfNeeded (MsRow * rowInput, MsRowAvg * rowAveraged, const
     // Finalization is needed if either the uvw distance or the time distance between the input
     // baseline and the averaged baseline is above the maximum
 
-    Bool needed = usingUvwDistance_p;
+    bool needed = usingUvwDistance_p;
 
     if (needed) {
-        Double deltaUvw = distanceSquared (rowInput->uvw(), rowAveraged->uvwFirst ());
+        double deltaUvw = distanceSquared (rowInput->uvw(), rowAveraged->uvwFirst ());
         needed = deltaUvw > maxUvwDistanceSquared_p;
     }
 
@@ -1767,13 +1767,13 @@ VbAvg::finalizeBaselineIfNeeded (MsRow * rowInput, MsRowAvg * rowAveraged, const
 }
 
 MsRowAvg *
-VbAvg::getRow (Int row) const
+VbAvg::getRow (int row) const
 {
     return new MsRowAvg (row, this);
 }
 
 MsRowAvg *
-VbAvg::getRowMutable (Int row)
+VbAvg::getRowMutable (int row)
 {
     return new MsRowAvg (row, this);
 }
@@ -1794,11 +1794,11 @@ VbAvg::initializeBaseline (MsRow * rowInput, MsRowAvg * rowAveraged,
     rowAveraged->setCountsBaseline (0);
 
     IPosition shape = rowInput->flags().shape();
-    Int nCorrelations = shape (0);
-    Int nChannels = shape (1);
+    int nCorrelations = shape (0);
+    int nChannels = shape (1);
 
     rowAveraged->setCounts (zeroInt_p.getMatrix (nCorrelations, nChannels, 0));
-    rowAveraged->setWeight (Vector<Float> (nCorrelations, 0));
+    rowAveraged->setWeight (Vector<float> (nCorrelations, 0));
     rowAveraged->setTimeCentroid (0.0);
 
     if (doing_p.weightSpectrumOut_p){
@@ -1819,7 +1819,7 @@ VbAvg::initializeBaseline (MsRow * rowInput, MsRowAvg * rowAveraged,
 
     rowAveraged->setRowFlag (true); // only for use during row-value accumulation
     rowAveraged->setFlags(trueBool_p.getMatrix (nCorrelations, nChannels, true));
-    rowAveraged->correlationFlagsMutable() = Vector<Bool> (nCorrelations, true);
+    rowAveraged->correlationFlagsMutable() = Vector<bool> (nCorrelations, true);
 
     rowAveraged->setBaselinePresent(true);
 
@@ -1827,13 +1827,13 @@ VbAvg::initializeBaseline (MsRow * rowInput, MsRowAvg * rowAveraged,
 }
 
 
-Bool
+bool
 VbAvg::isComplete () const
 {
     return complete_p;
 }
 
-Bool
+bool
 VbAvg::isUsingUvwDistance () const
 {
     return usingUvwDistance_p;
@@ -1847,23 +1847,23 @@ VbAvg::isUsingUvwDistance () const
 //    complete_p = false;
 //}
 
-Int
+int
 VbAvg::nBaselines () const
 {
     return countsBaseline_p.nelements();
 }
 
-Int
+int
 VbAvg::nSpectralWindowsInBuffer () const
 {
-    const Vector<Int> & windows = spectralWindows();
-    set <Int> s;
+    const Vector<int> & windows = spectralWindows();
+    set <int> s;
 
-    for (uInt i = 0; i < windows.nelements(); i ++){
+    for (unsigned int i = 0; i < windows.nelements(); i ++){
         s.insert (windows(i));
     }
 
-    return (Int) s.size();
+    return (int) s.size();
 
 }
 
@@ -1949,7 +1949,7 @@ VbAvg::prepareIds (const VisBuffer2 * vb)
 {
     // Set these row ID values to indicate they are unknown
 
-    Vector<Int> minusOne (nBaselines(), -1);
+    Vector<int> minusOne (nBaselines(), -1);
 
     setAntenna1 (minusOne);
     setAntenna2 (minusOne);
@@ -1964,7 +1964,7 @@ VbAvg::prepareIds (const VisBuffer2 * vb)
 
     // Copy the value from the input VB
 
-    Vector<Int> tmp (nBaselines(), vb->arrayId()(0));
+    Vector<int> tmp (nBaselines(), vb->arrayId()(0));
 
     setArrayId (tmp);
 
@@ -2018,31 +2018,31 @@ VbAvg::setupVbAvg (const VisBuffer2 * vb)
 {
     // Configure the index
 
-    Int nAntennas = vb->nAntennas();
+    int nAntennas = vb->nAntennas();
 
     // This is a kluge to allow multiple spectral windows (of the same shape)
     // to be combined into a single VB.  This really shouldn't be allowed!!!
 
-    set<uInt> spwInVb;
+    set<unsigned int> spwInVb;
 
     for (rownr_t i = 0; i < vb->nRows(); i++){
         spwInVb.insert (vb->dataDescriptionIds()(i));
     }
 
-    uInt nSpwInVb = spwInVb.size();
+    unsigned int nSpwInVb = spwInVb.size();
 
-    Int nSpw = averagingVii_p->nSpectralWindows();
+    int nSpw = averagingVii_p->nSpectralWindows();
 
     baselineIndex_p.configure (nAntennas, nSpw, vb);
 
-    Int nBaselines = ((nAntennas * (nAntennas + 1)) / 2)* nSpwInVb;
+    int nBaselines = ((nAntennas * (nAntennas + 1)) / 2)* nSpwInVb;
 
     setShape (vb->nCorrelations(), vb->nChannels(), nBaselines);
 
     setupArrays (vb->nCorrelations(), vb->nChannels(), nBaselines);
 
     baselinePresent_p.resize(nBaselines);
-    baselinePresent_p = False;
+    baselinePresent_p = false;
 
     normalizationFactor_p.resize(nBaselines);
     normalizationFactor_p = 0.0;
@@ -2051,7 +2051,7 @@ VbAvg::setupVbAvg (const VisBuffer2 * vb)
 }
 
 void
-VbAvg::setupArrays (Int nCorrelations, Int nChannels, Int nBaselines)
+VbAvg::setupArrays (int nCorrelations, int nChannels, int nBaselines)
 {
 
     setShape (nCorrelations, nChannels, nBaselines);
@@ -2111,13 +2111,13 @@ VbAvg::setupArrays (Int nCorrelations, Int nChannels, Int nBaselines)
 
     cacheResizeAndZero (including);
 
-    correlationFlags_p.reference (Matrix<Bool> (IPosition (2, nCorrelations, nBaselines), true));
-    counts_p.reference (Cube<Int> (IPosition (3, nCorrelations, nChannels, nBaselines), 0));
-    countsBaseline_p.reference (Vector<Int> (nBaselines, 0)); // number of items summed together for each baseline.
-    intervalLast_p.reference (Vector<Double> (nBaselines, 0));
-    timeFirst_p.reference (Vector<Double> (nBaselines, 0));
-    timeLast_p.reference (Vector<Double> (nBaselines, 0));
-    uvwFirst_p.reference (Matrix<Double> (IPosition (2, 3, nBaselines), 0.0));
+    correlationFlags_p.reference (Matrix<bool> (IPosition (2, nCorrelations, nBaselines), true));
+    counts_p.reference (Cube<int> (IPosition (3, nCorrelations, nChannels, nBaselines), 0));
+    countsBaseline_p.reference (Vector<int> (nBaselines, 0)); // number of items summed together for each baseline.
+    intervalLast_p.reference (Vector<double> (nBaselines, 0));
+    timeFirst_p.reference (Vector<double> (nBaselines, 0));
+    timeLast_p.reference (Vector<double> (nBaselines, 0));
+    uvwFirst_p.reference (Matrix<double> (IPosition (2, 3, nBaselines), 0.0));
 }
 
 void
@@ -2446,13 +2446,13 @@ AveragingTvi2::~AveragingTvi2 ()
 //    return vbSet_p->getFirstReadyDdid();
 //}
 
-Bool
+bool
 AveragingTvi2::more () const
 {
     return more_p;
 }
 
-Bool
+bool
 AveragingTvi2::moreChunks () const
 {
     return getVii()->moreChunks();
@@ -2510,7 +2510,7 @@ AveragingTvi2::origin ()
 }
 
 void
-AveragingTvi2::originChunks (Bool forceRewind)
+AveragingTvi2::originChunks (bool forceRewind)
 {
     // Ensure that the underlying VI is in a state where some metadata
     // can be retrieved
@@ -2595,7 +2595,7 @@ AveragingTvi2::produceSubchunk ()
 
     vbAvg_p->setBufferToFill (vbToFill);
 
-    Int nBaselines = nAntennas() * (nAntennas() -1) / 2;
+    int nBaselines = nAntennas() * (nAntennas() -1) / 2;
         // This is just a heuristic to keep output VBs from being too small
 
     // jagonzal: Handle nBaselines for SD case
@@ -2620,7 +2620,7 @@ AveragingTvi2::produceSubchunk ()
                 break;
             }
         } else {
-            Int nWindows = vbAvg_p->nSpectralWindowsInBuffer ();
+            int nWindows = vbAvg_p->nSpectralWindowsInBuffer ();
             if (! vbAvg_p->isUsingUvwDistance() && vbToFill->appendSize() > 0){
                 // Doing straight average and some data has been produced so
                 // output it to the user
@@ -2685,29 +2685,29 @@ AveragingTvi2::validateInputVi (ViImplementation2 *)
     // No implmented right now
 }
 
-Float AveragingTvi2::weightToSigma (Float weight)
+float AveragingTvi2::weightToSigma (float weight)
 {
     return weight > FLT_MIN ? 1.0 / std::sqrt (weight) : -1.0; // bogosity indicator
 }
 
-Vector<Float>
-AveragingTvi2::average (const Matrix<Float> &data, const Matrix<Bool> &flags)
+Vector<float>
+AveragingTvi2::average (const Matrix<float> &data, const Matrix<bool> &flags)
 {
     IPosition shape = data.shape();
-    Vector<Float> result(shape(0),0);
-    Vector<uInt> samples(shape(0),0);
-    uInt nCorrelations = shape (0);
-    uInt nChannels = shape (1);
+    Vector<float> result(shape(0),0);
+    Vector<unsigned int> samples(shape(0),0);
+    unsigned int nCorrelations = shape (0);
+    unsigned int nChannels = shape (1);
 
-    for (uInt correlation = 0; correlation < nCorrelations; correlation++)
+    for (unsigned int correlation = 0; correlation < nCorrelations; correlation++)
     {
         int nSamples = 0;
         float sum = 0;
         bool accumulatorFlag = true;
 
-        for (uInt channel=0; channel< nChannels; channel++)
+        for (unsigned int channel=0; channel< nChannels; channel++)
         {
-            Bool inputFlag = flags(correlation,channel);
+            bool inputFlag = flags(correlation,channel);
             // true/true or false/false
             if (accumulatorFlag == inputFlag)
             {
@@ -2731,16 +2731,16 @@ AveragingTvi2::average (const Matrix<Float> &data, const Matrix<Bool> &flags)
     return result;
 }
 
-Matrix<Float>
-AveragingTvi2::average (const Cube<Float> &data, const Cube<Bool> &flags)
+Matrix<float>
+AveragingTvi2::average (const Cube<float> &data, const Cube<bool> &flags)
 {
 	IPosition shape = data.shape();
-	uInt nRows = shape(2);
-	uInt nCorrelations = shape (0);
+	unsigned int nRows = shape(2);
+	unsigned int nCorrelations = shape (0);
 
-	Matrix<Float> result(nCorrelations, nRows, 0);
+	Matrix<float> result(nCorrelations, nRows, 0);
 
-	for (uInt row=0; row < nRows; row++)
+	for (unsigned int row=0; row < nRows; row++)
 	{
 		result.column(row) = AveragingTvi2::average (data.xyPlane(row), flags.xyPlane(row));
 	}
@@ -2764,19 +2764,19 @@ AveragingTvi2::average (const Cube<Float> &data, const Cube<Bool> &flags)
  *        calculated by the "VbAvg" when averaging rows and is needed here).
  */
 template <typename Functor>
-void cubePropagateFlags(const Vector<Bool> &flagRow,
-                        Vector<Bool> &flagMapped,
-                        Cube<Bool> &flagCubeMapped,
+void cubePropagateFlags(const Vector<bool> &flagRow,
+                        Vector<bool> &flagMapped,
+                        Cube<bool> &flagCubeMapped,
                         std::vector<size_t> row2AvgRow,
                         Functor propagate)
 {
-    Int nRowsMapped = flagCubeMapped.shape()[2];
-    for(Int rowMapped=0; rowMapped < nRowsMapped; ++rowMapped) {
+    int nRowsMapped = flagCubeMapped.shape()[2];
+    for(int rowMapped=0; rowMapped < nRowsMapped; ++rowMapped) {
         size_t index = row2AvgRow[rowMapped];
         flagMapped(rowMapped) = flagRow(index);
 
-        for (Int chan_i=0; chan_i < flagCubeMapped.shape()[1]; ++chan_i) {
-            for (Int corr_i=0; corr_i<flagCubeMapped.shape()[0]; ++corr_i) {
+        for (int chan_i=0; chan_i < flagCubeMapped.shape()[1]; ++chan_i) {
+            for (int corr_i=0; corr_i<flagCubeMapped.shape()[0]; ++corr_i) {
                 propagate(rowMapped, chan_i, corr_i, index);
             }
         }
@@ -2786,10 +2786,10 @@ void cubePropagateFlags(const Vector<Bool> &flagRow,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void AveragingTvi2::writeFlag (const Cube<Bool> & flag)
+void AveragingTvi2::writeFlag (const Cube<bool> & flag)
 {
     // Calculate FLAG_ROW from flag
-    Vector<Bool> flagRow;
+    Vector<bool> flagRow;
     TransformingVi2::calculateFlagRowFromFlagCube(flag, flagRow);
 
     const auto flagdataFlagPropagation =
@@ -2797,15 +2797,15 @@ void AveragingTvi2::writeFlag (const Cube<Bool> & flag)
 
     // Propagate transformed flags
     getVii()->origin();
-    Int currentBuffer = 0;
+    int currentBuffer = 0;
     while (getVii()->more())
     {
         if ((currentBuffer >= startBuffer_p) and (currentBuffer <= endBuffer_p))
         {
             // Allocated propagated flag vector/cube
-            uInt nOriginalRows = getVii()->getVisBuffer()->nRows();
-            Vector<Bool> flagMapped(nOriginalRows,false);
-            Cube<Bool> flagCubeMapped;
+            unsigned int nOriginalRows = getVii()->getVisBuffer()->nRows();
+            Vector<bool> flagMapped(nOriginalRows,false);
+            Cube<bool> flagCubeMapped;
             flagCubeMapped = getVii()->getVisBuffer()->flagCube();
 
             // Keeping two separate blocks for 'flagdataFlagPropagation' (CAS-12737,
@@ -2815,7 +2815,7 @@ void AveragingTvi2::writeFlag (const Cube<Bool> & flag)
             {
                 cubePropagateFlags(flagRow, flagMapped, flagCubeMapped, vbAvg_p->row2AvgRow(),
                                    [&flag, &flagCubeMapped]
-                                   (uInt rowMapped, uInt chan_i, uInt corr_i, uInt index) {
+                                   (unsigned int rowMapped, unsigned int chan_i, unsigned int corr_i, unsigned int index) {
                                        if (flag(corr_i,chan_i,index))
                                            flagCubeMapped(corr_i,chan_i,rowMapped) = true;
                                    });
@@ -2824,7 +2824,7 @@ void AveragingTvi2::writeFlag (const Cube<Bool> & flag)
             {
                 cubePropagateFlags(flagRow, flagMapped, flagCubeMapped, vbAvg_p->row2AvgRow(),
                                    [&flag, &flagCubeMapped]
-                                   (uInt rowMapped, uInt chan_i, uInt corr_i, uInt index) {
+                                   (unsigned int rowMapped, unsigned int chan_i, unsigned int corr_i, unsigned int index) {
                                        flagCubeMapped(corr_i, chan_i, rowMapped) =
                                            flag(corr_i, chan_i, index);
                                    });
@@ -2844,40 +2844,40 @@ void AveragingTvi2::writeFlag (const Cube<Bool> & flag)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void AveragingTvi2::writeFlagRow (const Vector<Bool> & flagRow)
+void AveragingTvi2::writeFlagRow (const Vector<bool> & flagRow)
 {
 	// Create index map for averaged data
 	VisBuffer2 *avgVB = getVisBuffer();
-	Vector<Int> avgAnt1 = avgVB->antenna1();
-	Vector<Int> avgAnt2 = avgVB->antenna2();
-	Vector<Int> avgSPW = avgVB->spectralWindows();
+	Vector<int> avgAnt1 = avgVB->antenna1();
+	Vector<int> avgAnt2 = avgVB->antenna2();
+	Vector<int> avgSPW = avgVB->spectralWindows();
 
-	std::map< Int, std::map <Int, std::map< Int, uInt> >  > spwAnt1Ant2IndexMap;
-	for (uInt avgRow=0;avgRow<avgAnt1.size();avgRow++)
+	std::map< int, std::map <int, std::map< int, unsigned int> >  > spwAnt1Ant2IndexMap;
+	for (unsigned int avgRow=0;avgRow<avgAnt1.size();avgRow++)
 	{
 		spwAnt1Ant2IndexMap[avgSPW(avgRow)][avgAnt1(avgRow)][avgAnt2(avgRow)] = avgRow;
 	}
 
 	// Propagate transformed flags
 	getVii()->origin();
-	Int currentBuffer = 0;
+	int currentBuffer = 0;
 	while (getVii()->more())
 	{
 		if ((currentBuffer >= startBuffer_p) and (currentBuffer <= endBuffer_p))
 		{
 			// Allocated propagated flag vector/cube
-			uInt nOriginalRows = getVii()->getVisBuffer()->nRows();
-			Vector<Bool> flagMapped(nOriginalRows,false);
+			unsigned int nOriginalRows = getVii()->getVisBuffer()->nRows();
+			Vector<bool> flagMapped(nOriginalRows,false);
 
 			// Get original ant1/ant2/spw cols. to determine the mapped index
-			Vector<Int> orgAnt1 = getVii()->getVisBuffer()->antenna1();
-			Vector<Int> orgAnt2 = getVii()->getVisBuffer()->antenna2();
-			Vector<Int> orgSPW = getVii()->getVisBuffer()->spectralWindows();
+			Vector<int> orgAnt1 = getVii()->getVisBuffer()->antenna1();
+			Vector<int> orgAnt2 = getVii()->getVisBuffer()->antenna2();
+			Vector<int> orgSPW = getVii()->getVisBuffer()->spectralWindows();
 
 			// Fill propagated flag vector/cube
-			for (uInt row=0;row<nOriginalRows;row++)
+			for (unsigned int row=0;row<nOriginalRows;row++)
 			{
-				uInt index = spwAnt1Ant2IndexMap[orgSPW(row)][orgAnt1(row)][orgAnt2(row)];
+				unsigned int index = spwAnt1Ant2IndexMap[orgSPW(row)][orgAnt1(row)][orgAnt2(row)];
 				flagMapped(row) = flagRow(index);
 			}
 
@@ -2925,7 +2925,7 @@ void AveragingTvi2::visibilityModel(casacore::Cube<casacore::Complex>& vis) cons
     return;
 }
 
-void AveragingTvi2::floatData(casacore::Cube<casacore::Float>& fcube) const
+void AveragingTvi2::floatData(casacore::Cube<float>& fcube) const
 {
     if(!getVii()->getVisBuffer()->existsColumn (VisBufferComponent2::VisibilityCubeFloat) ||
         !averagingOptions_p.contains(AveragingOptions::AverageFloat))
@@ -2936,42 +2936,42 @@ void AveragingTvi2::floatData(casacore::Cube<casacore::Float>& fcube) const
     return;
 }
 
-void AveragingTvi2::flag(casacore::Cube<casacore::Bool>& flags) const
+void AveragingTvi2::flag(casacore::Cube<bool>& flags) const
 {
     VisBuffer2* vb = getVisBuffer();
     flags = vb->flagCube();
     return;
 }
 
-void AveragingTvi2::flagRow(casacore::Vector<casacore::Bool>& rowflags) const
+void AveragingTvi2::flagRow(casacore::Vector<bool>& rowflags) const
 {
     VisBuffer2* vb = getVisBuffer();
     rowflags = vb->flagRow();
     return;
 }
 
-void AveragingTvi2::sigma(casacore::Matrix<casacore::Float> & sigmat) const
+void AveragingTvi2::sigma(casacore::Matrix<float> & sigmat) const
 {
     VisBuffer2* vb = getVisBuffer();
     sigmat = vb->sigma();
     return;
 }
 
-void AveragingTvi2::weight (casacore::Matrix<casacore::Float> & wtmat) const
+void AveragingTvi2::weight (casacore::Matrix<float> & wtmat) const
 {
     VisBuffer2* vb = getVisBuffer();
     wtmat = vb->weight();
     return;
 }
 
-void AveragingTvi2::weightSpectrum (casacore::Cube<casacore::Float> & wtsp) const
+void AveragingTvi2::weightSpectrum (casacore::Cube<float> & wtsp) const
 {
     VisBuffer2* vb = getVisBuffer();
     wtsp = vb->weightSpectrum();
     return;
 }
 
-void AveragingTvi2::sigmaSpectrum (casacore::Cube<casacore::Float> & sigsp) const
+void AveragingTvi2::sigmaSpectrum (casacore::Cube<float> & sigsp) const
 {
     VisBuffer2* vb = getVisBuffer();
     sigsp = vb->sigmaSpectrum();
@@ -3020,28 +3020,28 @@ void AveragingTvi2::uvw (casacore::Matrix<double> & uvwmat) const
     return;
 }
 
-void AveragingTvi2::antenna1 (casacore::Vector<casacore::Int> & ant1) const
+void AveragingTvi2::antenna1 (casacore::Vector<int> & ant1) const
 {
     VisBuffer2* vb = getVisBuffer();
     ant1 = vb->antenna1();
     return;
 }
 
-void AveragingTvi2::antenna2 (casacore::Vector<casacore::Int> & ant2) const
+void AveragingTvi2::antenna2 (casacore::Vector<int> & ant2) const
 {
     VisBuffer2* vb = getVisBuffer();
     ant2 = vb->antenna2();
     return;
 }
 
-casacore::Bool AveragingTvi2::weightSpectrumExists () const
+bool AveragingTvi2::weightSpectrumExists () const
 {
   //According to VbAvg::startChunk code comments,
   //there is always an output weightSpectrum. See also CAS-11559.
   return true;
 }
 
-casacore::Bool AveragingTvi2::sigmaSpectrumExists () const
+bool AveragingTvi2::sigmaSpectrumExists () const
 {
   //According to VbAvg::startChunk code comments,
   //there is always an output sigmaSpectrum. See also CAS-11559.

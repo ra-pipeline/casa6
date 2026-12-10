@@ -74,7 +74,7 @@ operator=(const VLAObsModeFilter& other) {
     return *this;
 }
 
-Bool VLAObsModeFilter::passThru(const VLALogicalRecord& record) const {
+bool VLAObsModeFilter::passThru(const VLALogicalRecord& record) const {
     // it must be found in itsSupportedModes
     if (anyEQ(itsSupportedModes,record.SDA().obsMode())) {
         // and itsObsModes must either be empty or this must be found there
@@ -114,7 +114,7 @@ VLAFilter* VLAObsModeFilter::clone() const {
   return tmpPtr;
 }
 
-Bool VLAObsModeFilter::ok() const {
+bool VLAObsModeFilter::ok() const {
   // The LogIO class is only constructed if an error is detected for
   // performance reasons. Both function static and file static variables
   // where considered and rejected for this purpose.

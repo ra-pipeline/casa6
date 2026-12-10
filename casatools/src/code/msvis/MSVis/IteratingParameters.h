@@ -35,19 +35,19 @@ public:
 
   IteratingParameters();
 
-  IteratingParameters(casacore::Double chunkInterval, 
+  IteratingParameters(double chunkInterval, 
 		      const SortColumns& sortColumns=SortColumns(), 
 		      WeightScaling * weightScaling = 0);
   
   IteratingParameters(const IteratingParameters& other);
   IteratingParameters& operator=(const IteratingParameters& other);
 
-  casacore::Double getChunkInterval() const;
+  double getChunkInterval() const;
   const SortColumns& getSortColumns() const;
   WeightScaling* getWeightScaling() const;
   
 
-  void setChunkInterval(casacore::Double);
+  void setChunkInterval(double);
   void setSortColumns(const SortColumns&);
   void setWeightScaling(WeightScaling*);
   
@@ -55,7 +55,7 @@ private:
 
   void validate();
 
-  casacore::Double chunkInterval_p;
+  double chunkInterval_p;
   SortColumns sortColumns_p;
   WeightScaling* weightScaling_p;
   

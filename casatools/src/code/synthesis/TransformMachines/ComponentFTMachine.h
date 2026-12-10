@@ -111,26 +111,26 @@ public:
   virtual ~ComponentFTMachine();
 
   // Get actual coherence : this is the only virtual method
-  virtual void get(VisBuffer& vb, SkyComponent& component, casacore::Int row=-1) = 0;
+  virtual void get(VisBuffer& vb, SkyComponent& component, int row=-1) = 0;
   // Get actual coherence : this is the other only virtual method
-  virtual void get(VisBuffer& vb, const ComponentList& componentList, casacore::Int row=-1) = 0;
+  virtual void get(VisBuffer& vb, const ComponentList& componentList, int row=-1) = 0;
 
   // Rotate the uvw from the observed phase center to the
   // desired phase center.
-  void rotateUVW(casacore::Matrix<casacore::Double>& uvw, casacore::Vector<casacore::Double>& dphase,
+  void rotateUVW(casacore::Matrix<double>& uvw, casacore::Vector<double>& dphase,
 		 const VisBuffer& vb, const casacore::MDirection& mDesired);
   // A version that use pointers to contigous matrix and vector 
-  void rotateUVW(casacore::Double*& uvw, casacore::Double*& dphase, const casacore::Int nrows,
+  void rotateUVW(double*& uvw, double*& dphase, const int nrows,
 		 const VisBuffer& vb, const casacore::MDirection& mDesired);
   // Set number of threads to use when predicting. Setting it to -1 
   // basically tell openmp to use the number it can get
-  void setnumthreads(const casacore::Int numthreads);
+  void setnumthreads(const int numthreads);
   //set and get Time to calculate phasecenter  -1.0 means using the time available at 
   //each iteration..this is used when the phasecenter in the field table is either 
   //a polynomial or has a ephemerides tables associated with it
   //Using double in the units and epoch-frame of the ms(s) ..caller is responsible for conversion
-  void setPhaseCenterTime(const casacore::Double time){phaseCenterTime_p=time;};
-  casacore::Double getPhaseCenterTime(){return phaseCenterTime_p;};
+  void setPhaseCenterTime(const double time){phaseCenterTime_p=time;};
+  double getPhaseCenterTime(){return phaseCenterTime_p;};
 protected:
 
   casacore::LogIO logIO_p;
@@ -141,8 +141,8 @@ protected:
   casacore::MPosition mLocation_p;
   
   virtual void ok();
-  casacore::Int numthreads_p;
-  casacore::Double phaseCenterTime_p;
+  int numthreads_p;
+  double phaseCenterTime_p;
 
 };
 

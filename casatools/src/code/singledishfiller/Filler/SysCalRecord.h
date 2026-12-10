@@ -23,17 +23,17 @@ struct SysCalRecord {
   typedef casacore::MSSysCalColumns AssociatingColumns;
 
   // mandatory
-  casacore::Int antenna_id;
-  casacore::Int feed_id;
-  casacore::Int spw_id;
-  casacore::Double time;
-  casacore::Double interval;
+  int antenna_id;
+  int feed_id;
+  int spw_id;
+  double time;
+  double interval;
 
   // optional
-  casacore::Vector<casacore::Float> tcal;
-  casacore::Matrix<casacore::Float> tcal_spectrum;
-  casacore::Vector<casacore::Float> tsys;
-  casacore::Matrix<casacore::Float> tsys_spectrum;
+  casacore::Vector<float> tcal;
+  casacore::Matrix<float> tcal_spectrum;
+  casacore::Vector<float> tsys;
+  casacore::Matrix<float> tsys_spectrum;
 
   // method
   void clear() {
@@ -65,7 +65,7 @@ struct SysCalRecord {
     table.addRow(1, true);
   }
 
-  casacore::Bool fill(casacore::uInt irow, AssociatingColumns &columns) {
+  bool fill(unsigned int irow, AssociatingColumns &columns) {
     if (columns.nrow() <= irow) {
       return false;
     }
@@ -95,12 +95,12 @@ struct SysCalTableRecord {
   enum Status {
     Spectral, Scalar, NotDefined
   };
-  SysCalTableRecord(casacore::MeasurementSet *ms, casacore::uInt irow, SysCalRecord const &record) :
+  SysCalTableRecord(casacore::MeasurementSet *ms, unsigned int irow, SysCalRecord const &record) :
       ms_(ms), columns_(ms->sysCal()), irow_(irow) {
     antenna_id = record.antenna_id;
     feed_id = record.feed_id;
     spw_id = record.spw_id;
-    casacore::ScalarColumn<casacore::Int> num_chan_column(ms_->spectralWindow(), "NUM_CHAN");
+    casacore::ScalarColumn<int> num_chan_column(ms_->spectralWindow(), "NUM_CHAN");
     num_chan = num_chan_column(spw_id);
     if (record.tsys_spectrum.empty()) {
       num_corr = record.tsys.size();
@@ -141,15 +141,15 @@ struct SysCalTableRecord {
     tsys_nominal = other.tsys_nominal;
     tcal_nominal = other.tcal_nominal;
   }
-  casacore::Int antenna_id;
-  casacore::Int feed_id;
-  casacore::Int spw_id;
-  casacore::Int num_chan;
-  casacore::Int num_corr;
+  int antenna_id;
+  int feed_id;
+  int spw_id;
+  int num_chan;
+  int num_corr;
   Status tsys_status;
   Status tcal_status;
-  casacore::Float tsys_nominal;
-  casacore::Float tcal_nominal;
+  float tsys_nominal;
+  float tcal_nominal;
 
   // returns true if two SysCalTableRecord objects are exactly same
   bool operator==(SysCalTableRecord const &record) {
@@ -175,12 +175,12 @@ struct SysCalTableRecord {
     bool is_tsys_same;
     if (tsys_status == Status::Spectral) {
       is_tsys_same = num_chan > 0
-          && (casacore::uInt) num_chan == record.tsys_spectrum.ncolumn() && num_corr > 0
-          && (casacore::uInt) num_corr == record.tsys_spectrum.nrow()
+          && (unsigned int) num_chan == record.tsys_spectrum.ncolumn() && num_corr > 0
+          && (unsigned int) num_corr == record.tsys_spectrum.nrow()
           && tsys_nominal == record.tsys_spectrum(0, 0)
           && allEQ(columns_.tsysSpectrum()(irow_), record.tsys_spectrum);
     } else if (tsys_status == Status::Scalar) {
-      is_tsys_same = num_corr > 0 && (casacore::uInt) num_corr == record.tsys.size()
+      is_tsys_same = num_corr > 0 && (unsigned int) num_corr == record.tsys.size()
           && tsys_nominal == record.tsys[0]
           && allEQ(columns_.tsys()(irow_), record.tsys);
     } else {
@@ -194,12 +194,12 @@ struct SysCalTableRecord {
     bool is_tcal_same;
     if (tcal_status == Status::Spectral) {
       is_tcal_same = num_chan > 0
-          && (casacore::uInt) num_chan == record.tcal_spectrum.ncolumn() && num_corr > 0
-          && (casacore::uInt) num_corr == record.tcal_spectrum.nrow()
+          && (unsigned int) num_chan == record.tcal_spectrum.ncolumn() && num_corr > 0
+          && (unsigned int) num_corr == record.tcal_spectrum.nrow()
           && tcal_nominal == record.tcal_spectrum(0, 0)
           && allEQ(columns_.tcalSpectrum()(irow_), record.tcal_spectrum);
     } else if (tcal_status == Status::Scalar) {
-      is_tcal_same = num_corr > 0 && (casacore::uInt) num_corr == record.tcal.size()
+      is_tcal_same = num_corr > 0 && (unsigned int) num_corr == record.tcal.size()
           && tcal_nominal == record.tcal[0]
           && allEQ(columns_.tcal()(irow_), record.tcal);
     } else {
@@ -216,7 +216,7 @@ struct SysCalTableRecord {
 private:
   casacore::MeasurementSet *ms_;
   casacore::MSSysCalColumns columns_;
-  casacore::uInt irow_;
+  unsigned int irow_;
 };
 
 } //# NAMESPACE SDFILLER - END

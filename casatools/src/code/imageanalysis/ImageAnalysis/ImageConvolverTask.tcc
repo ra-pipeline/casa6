@@ -32,7 +32,7 @@ template <class T> const casacore::String ImageConvolverTask<T>::CLASS_NAME = "I
 
 template <class T> ImageConvolverTask<T>::ImageConvolverTask(
     const SPCIIT image, const casacore::Record *const &region,
-    const casacore::String& mask, const casacore::String& outname, const casacore::Bool overwrite
+    const casacore::String& mask, const casacore::String& outname, const bool overwrite
 ) : ImageTask<T>(image, "", region, "", "", "", mask, outname, overwrite),
     _kernel(), _scale(0) {
     this->_construct(true);
@@ -47,7 +47,7 @@ template <class T> SPIIT ImageConvolverTask<T>::convolve() {
     );
     casacore::TempImage<T> x(subImage->shape(), subImage->coordinates());
     // Make the convolver
-    casacore::Bool copyMisc = true;
+    bool copyMisc = true;
     auto scaleType = autoScale
         ? ImageConvolver<T>::AUTOSCALE : ImageConvolver<T>::SCALE;
     ImageConvolver<T> aic;

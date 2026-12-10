@@ -32,7 +32,7 @@
 using namespace casacore;
 namespace casa {
 
-Double
+double
 Vi2StatsAmplitudeIterator::operator*() {
 	return std::abs(*array_iter);
 }

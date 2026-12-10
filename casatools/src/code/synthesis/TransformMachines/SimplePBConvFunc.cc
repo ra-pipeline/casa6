@@ -96,7 +96,7 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
     pbClass_p=typeToUse;
     ft_p=FFT2D(true);
   }
-  SimplePBConvFunc::SimplePBConvFunc(const RecordInterface& rec, const Bool calcfluxneeded)
+  SimplePBConvFunc::SimplePBConvFunc(const RecordInterface& rec, const bool calcfluxneeded)
   : nchan_p(-1),npol_p(-1),pointToPix_p(), directionIndex_p(-1), thePix_p(0), filledFluxScale_p(false),
     doneMainConv_p(0), 
     calcFluxScale_p(calcfluxneeded), actualConvIndex_p(-1), convSize_p(0), convSupport_p(0), pointingPix_p()
@@ -116,7 +116,7 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
     //image signature changed...rather simplistic for now
     if((iimage.shape().product() != nx_p*ny_p*nchan_p*npol_p) || nchan_p < 1){
       csys_p=iimage.coordinates();
-      Int coordIndex=csys_p.findCoordinate(Coordinate::DIRECTION);
+      int coordIndex=csys_p.findCoordinate(Coordinate::DIRECTION);
       AlwaysAssert(coordIndex>=0, AipsError);
       directionIndex_p=coordIndex;
       dc_p=csys_p.directionCoordinate(directionIndex_p);
@@ -129,7 +129,7 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
       if (tel.length() == 0 || !casacore::StringContains(tel, "VLA") ||
 	  !MeasTable::Observatory(pos,tel)) {
 	// unknown observatory, use first antenna
-    	  Int ant1=vb.antenna1()(0);
+    	  int ant1=vb.antenna1()(0);
     	  pos=vb.msColumns().antenna().positionMeas()(ant1);
       }
       //cout << "TELESCOPE " << tel << endl;
@@ -147,14 +147,14 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
       pointingPix_p.resize(nx_p, ny_p);
       pointingPix_p.set(false);
       coordIndex=csys_p.findCoordinate(Coordinate::SPECTRAL);
-      Int pixAxis=csys_p.pixelAxes(coordIndex)[0];
+      int pixAxis=csys_p.pixelAxes(coordIndex)[0];
       nchan_p=iimage.shape()(pixAxis);
       coordIndex=csys_p.findCoordinate(Coordinate::STOKES);
       pixAxis=csys_p.pixelAxes(coordIndex)[0];
       npol_p=iimage.shape()(pixAxis);
       if(calcFluxScale_p){
     	  if(fluxScale_p.shape().nelements()==0){
-    		  fluxScale_p=TempImage<Float>(IPosition(4,nx_p,ny_p,npol_p,nchan_p), csys_p);
+    		  fluxScale_p=TempImage<float>(IPosition(4,nx_p,ny_p,npol_p,nchan_p), csys_p);
     		  fluxScale_p.set(0.0);
     	  }
     	  filledFluxScale_p=false;
@@ -175,7 +175,7 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
         if(!casacore::StringContains(tel, "VLA")) {
     		//use first antenna as direction1_p is used to calculate pointing
     		// as only VLA uses observatory pos for calculations
-    	    	  Int ant1=vb.antenna1()(0);
+    	    	  int ant1=vb.antenna1()(0);
     	    	  MPosition pos=vb.msColumns().antenna().positionMeas()(ant1);
     	    	  pointFrame_p.resetPosition(pos);
     	}
@@ -210,7 +210,7 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
     }
   }
 
-  void SimplePBConvFunc::setWeightImage(std::shared_ptr<TempImage<Float> >& wgtimage){
+  void SimplePBConvFunc::setWeightImage(std::shared_ptr<TempImage<float> >& wgtimage){
     convWeightImage_p=wgtimage;
     calcFluxScale_p=true;
 
@@ -228,12 +228,12 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
 
 
 
-  Int SimplePBConvFunc::convIndex(const VisBuffer& vb){
+  int SimplePBConvFunc::convIndex(const VisBuffer& vb){
 	  String elkey=casacore::ValueToString(vb.msId())+"_"+casacore::ValueToString(vb.spectralWindow());
 	  if(vbConvIndex_p.count(elkey) > 0){
 		  return vbConvIndex_p[elkey];
 	  }
-	  Int val=vbConvIndex_p.size();
+	  int val=vbConvIndex_p.size();
 	  vbConvIndex_p[elkey]=val;
 	  return val;
   }
@@ -252,7 +252,7 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
       return ant1PointingCache_p[ant1PointVal_p[elkey]];
 
     }
-    Int val=ant1PointingCache_p.nelements();
+    int val=ant1PointingCache_p.nelements();
     ant1PointingCache_p.resize(val+1, true);
     ant1PointingCache_p[val]=vb.firstDirection1();
     //cerr << "POINTINGDIRANT1 " << vb.firstDirection1() << "   " << vb.direction1()(0) << endl;
@@ -263,16 +263,16 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
   }
 void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage, 
 					const VisBuffer& vb,
-					const Int& convSampling,
-					const Vector<Double>& visFreq, 
+					const int& convSampling,
+					const Vector<double>& visFreq, 
 					  Array<Complex>& convFunc, 
 					  Array<Complex>& weightConvFunc, 
-					  Vector<Int>& convsize,
-					  Vector<Int>& convSupport,
-					  Vector<Int>& convFuncPolMap,
-					  Vector<Int>& convFuncChanMap,
-					  Vector<Int>& convFuncRowMap,
-					  const Bool /*getConjFunc*/
+					  Vector<int>& convsize,
+					  Vector<int>& convSupport,
+					  Vector<int>& convFuncPolMap,
+					  Vector<int>& convFuncChanMap,
+					  Vector<int>& convFuncRowMap,
+					  const bool /*getConjFunc*/
 					  ){
 
 
@@ -286,19 +286,19 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
        << vb.antenna2()(0) << " direction " << vb.direction2()(0).toString() 
        << LogIO::POST ; 
     //////////////////////
-  Int convSamp=2*convSampling;
+  int convSamp=2*convSampling;
   storeImageParams(iimage, vb);
   convFuncChanMap.resize(vb.nChannel());
-  Vector<Double> beamFreqs;
+  Vector<double> beamFreqs;
   findUsefulChannels(convFuncChanMap, beamFreqs, vb, visFreq);
   //cerr << "CHANMAP " << convFuncChanMap << " beamFreqs " << beamFreqs << endl;
-  Int nBeamChans=beamFreqs.nelements();
+  int nBeamChans=beamFreqs.nelements();
   //indgen(convFuncChanMap);
   convFuncPolMap.resize(vb.nCorr());
   convFuncPolMap.set(0);
   //Only one plane in this version
   convFuncRowMap.resize();
-  convFuncRowMap=Vector<Int>(vb.nRow(),0);
+  convFuncRowMap=Vector<int>(vb.nRow(),0);
   //break reference
   convFunc.resize();
   weightConvFunc.resize();
@@ -313,12 +313,12 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
   // Make a two dimensional image to calculate the
   // primary beam. We want this on a fine grid in the
   // UV plane 
-  Int directionIndex=directionIndex_p;
+  int directionIndex=directionIndex_p;
     AlwaysAssert(directionIndex>=0, AipsError);
     
     // Set up the convolution function.
-    Int nx=nx_p;
-    Int ny=ny_p;
+    int nx=nx_p;
+    int ny=ny_p;
     //    convSize_p=max(nx,ny)*convSampling;
     //cerr << "size " << nx << "  " << ny << endl;
     //3 times the support size
@@ -331,13 +331,13 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
     if(!(doneMainConv_p[actualConvIndex_p])){
 
       //convSize_p=4*(sj_p->support(vb, coords));
-      convSize_p=Int(max(nx_p, ny_p)/2)*2*convSamp;
+      convSize_p=int(max(nx_p, ny_p)/2)*2*convSamp;
       //cerr << "convSize_p " << convSize_p << " support " << sj_p->support(vb, coords) << endl;
       // Make this a nice composite number, to speed up FFTs
       //cerr << "convSize_p 0 " <<  convSize_p << " convSamp " << convSamp<< endl;
-      CompositeNumber cn(uInt(convSize_p*2.0));  
+      CompositeNumber cn(static_cast<unsigned int>(convSize_p*2.0));  
      
-      convSize_p  = cn.nextLargerEven(Int(convSize_p));
+      convSize_p  = cn.nextLargerEven(int(convSize_p));
       //cerr << "convSize : " << convSize_p << endl;
 
     }
@@ -351,30 +351,30 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
     DirectionCoordinate dc=dc_p;
 
     //where in the image in pixels is this pointing
-    Vector<Double> pixFieldDir(2);
+    Vector<double> pixFieldDir(2);
     pixFieldDir=thePix_p;
 
     //cerr << "pix of pointing " << pixFieldDir << endl;
     MDirection fieldDir=direction1_p;
     //shift from center
-    pixFieldDir(0) = pixFieldDir(0) - Double(nx / 2);
-    pixFieldDir(1) = pixFieldDir(1) - Double(ny / 2);
+    pixFieldDir(0) = pixFieldDir(0) - double(nx / 2);
+    pixFieldDir(1) = pixFieldDir(1) - double(ny / 2);
 
     //phase gradient per pixel to apply
-    pixFieldDir(0) = -pixFieldDir(0)*2.0*M_PI/Double(nx)/Double(convSampling);
-    pixFieldDir(1) = -pixFieldDir(1)*2.0*M_PI/Double(ny)/Double(convSampling);
+    pixFieldDir(0) = -pixFieldDir(0)*2.0*M_PI/double(nx)/double(convSampling);
+    pixFieldDir(1) = -pixFieldDir(1)*2.0*M_PI/double(ny)/double(convSampling);
 
     //cerr << "DonemainConv " << doneMainConv_p[actualConvIndex_p] << endl;
     if(!doneMainConv_p[actualConvIndex_p]){
-      Vector<Double> sampling;
+      Vector<double> sampling;
       sampling = dc.increment();
-      sampling*=Double(convSamp);
-      sampling(0)*=Double(nx)/Double(convSize_p);
-      sampling(1)*=Double(ny)/Double(convSize_p);
+      sampling*=double(convSamp);
+      sampling(0)*=double(nx)/double(convSize_p);
+      sampling(1)*=double(ny)/double(convSize_p);
       dc.setIncrement(sampling);
       
       
-      Vector<Double> unitVec(2);
+      Vector<double> unitVec(2);
       unitVec=convSize_p/2;
       dc.setReferencePixel(unitVec);
       
@@ -386,27 +386,27 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
       dc.setReferenceValue(fieldDir.getAngle().getValue());
       
       coords.replaceCoordinate(dc, directionIndex);
-      Int spind=coords.findCoordinate(Coordinate::SPECTRAL);
+      int spind=coords.findCoordinate(Coordinate::SPECTRAL);
       SpectralCoordinate spCoord=coords.spectralCoordinate(spind);
-      spCoord.setReferencePixel(Vector<Double>(1,0.0));
-      spCoord.setReferenceValue(Vector<Double>(1, beamFreqs(0)));
+      spCoord.setReferencePixel(Vector<double>(1,0.0));
+      spCoord.setReferenceValue(Vector<double>(1, beamFreqs(0)));
       if(beamFreqs.nelements() >1)
-	spCoord.setIncrement(Vector<Double>(1, beamFreqs(1)-beamFreqs(0)));
+	spCoord.setIncrement(Vector<double>(1, beamFreqs(1)-beamFreqs(0)));
       coords.replaceCoordinate(spCoord, spind);
 
 
       CoordinateSystem coordLastPlane= coords;
-      spCoord.setReferenceValue(Vector<Double>(1, beamFreqs(nBeamChans-1)));
+      spCoord.setReferenceValue(Vector<double>(1, beamFreqs(nBeamChans-1)));
       coordLastPlane.replaceCoordinate(spCoord, spind);
       //cerr << "BEAM freqs " << beamFreqs << endl;
 
       //  coords.list(logIO(), MDoppler::RADIO, IPosition(), IPosition());
       
-      Int tempConvSize=((convSize_p/4/(convSamp/convSampling))/2)*2;
+      int tempConvSize=((convSize_p/4/(convSamp/convSampling))/2)*2;
       IPosition pbShape(4, tempConvSize, tempConvSize, 1, nBeamChans);
       
-      Long memtot=HostInfo::memoryFree();
-      Double memtobeused= Double(memtot)*1024.0;
+      long memtot=HostInfo::memoryFree();
+      double memtobeused= double(memtot)*1024.0;
       //cerr << "Mem to be used " << memtobeused << " arraysize " << Double(convSize_p*convSize_p)*8.0 << endl;;
       //check for 32 bit OS and limit it to 2Gbyte
       if( sizeof(void*) == 4){
@@ -484,7 +484,7 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 	//  }
       //tim.show("after an apply" );
       //tim.mark();
-      TempImage<Float> screen2(TiledShape(IPosition(4, convSize_p, convSize_p, 1, 1)), coordLastPlane, memtobeused/2.2);
+      TempImage<float> screen2(TiledShape(IPosition(4, convSize_p, convSize_p, 1, 1)), coordLastPlane, memtobeused/2.2);
       screen2.set(1.0);
       TempImage<Complex> subout(TiledShape(IPosition(4, convSize_p, convSize_p, 1, 1)), coordLastPlane, memtobeused/2.2);
       
@@ -526,7 +526,7 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
       //making it look like a Complex to Complex FFT
       IPosition iblc(4, 0, 3*subout.shape()(1)/8, 0, 0);
       IPosition itrc(4, 0, 5*subout.shape()(1)/8, 0, 0);
-      for(Int x=subout.shape()(0)/2; x <(5*subout.shape()(0)/8); ++x){
+      for(int x=subout.shape()(0)/2; x <(5*subout.shape()(0)/8); ++x){
 	
 	iblc[0]=x-subout.shape()(0)/2;
 	itrc[0]=x-subout.shape()(0)/2;
@@ -534,7 +534,7 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 	iblc[0]=x;
 	subout.putSlice(subout.getSlice(isl), iblc);
       }
-      for(Int x=subout.shape()(0)/2+1; x <(5*subout.shape()(0)/8); ++x){
+      for(int x=subout.shape()(0)/2+1; x <(5*subout.shape()(0)/8); ++x){
 	
 	iblc[0]=x;
 	itrc[0]=x;
@@ -580,32 +580,32 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 	Matrix<Complex> i1=origPB.get(true);
 	SubImage<Complex> origPB2(twoDPB2, slin, false);
 	Matrix<Complex> i2=origPB2.get(true);
-	Int cenX=i1.shape()(0)/2;
-	Int cenY=i1.shape()(1)/2;
+	int cenX=i1.shape()(0)/2;
+	int cenY=i1.shape()(1)/2;
 	
 	   
-	for (Int kk=0; kk < nBeamChans; ++kk){
-	  Double fratio=beamFreqs(kk)/beamFreqs(nBeamChans-1);
+	for (int kk=0; kk < nBeamChans; ++kk){
+	  double fratio=beamFreqs(kk)/beamFreqs(nBeamChans-1);
 	  //cerr << "fratio " << fratio << endl;
-	  Float convRatio=convSamp/convSampling;
+	  float convRatio=convSamp/convSampling;
 	  blcin[3]=kk;
 	  trcin[3]=kk;
 	  //Slicer slout(blcin, trcin, Slicer::endIsLast);
 	  Matrix<Complex> o1(i1.shape(), Complex(0.0));
 	  Matrix<Complex> o2(i2.shape(), Complex(0.0));
-	  for (Int yy=0;  yy < i1.shape()(1); ++yy){
+	  for (int yy=0;  yy < i1.shape()(1); ++yy){
 	    //Int nyy= (Double(yy-cenY)*fratio) + cenY; 
-	    Double nyy= (Double((yy-cenY)*convRatio)/fratio) + cenY;
-	    Double cyy=ceil(nyy);
-	    Double fyy= floor(nyy);
-	    Int iy=nyy > fyy+0.5 ? Int(cyy) : Int(fyy); 
+	    double nyy= (double((yy-cenY)*convRatio)/fratio) + cenY;
+	    double cyy=ceil(nyy);
+	    double fyy= floor(nyy);
+	    int iy=nyy > fyy+0.5 ? int(cyy) : int(fyy); 
 	    if(cyy <2*cenY && fyy >=0.0)
-	      for(Int xx=0; xx < i1.shape()(0); ++ xx){
+	      for(int xx=0; xx < i1.shape()(0); ++ xx){
 		//Int nxx= Int(Double(xx-cenX)*fratio) + cenX; 
-		Double nxx= Int(Double((xx-cenX)*convRatio)/fratio) + cenX;
-		Double cxx=ceil(nxx);
-		Double fxx= floor(nxx);
-		Int ix=nxx > fxx+0.5 ? Int(cxx) : Int(fxx) ;
+		double nxx= int(double((xx-cenX)*convRatio)/fratio) + cenX;
+		double cxx=ceil(nxx);
+		double fxx= floor(nxx);
+		int ix=nxx > fxx+0.5 ? int(cxx) : int(fxx) ;
 		if(cxx < 2*cenX && fxx >=0.0 ){
 		  //Double dist=sqrt((nxx-cxx)*(nxx-cxx)+(nyy-cyy)*(nyy-cyy))/sqrt(2.0);
 		  //o1(xx, yy)=float(1-dist)*i1(fxx, fyy)+ dist*i1(cxx,cyy);
@@ -725,20 +725,20 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
       weightConvFunc_p.resize();
       weightConvFunc_p=twoDPB2.getSlice(IPosition(4,0,0,0,nBeamChans-1), IPosition(4, tempConvSize, tempConvSize, 1, 1), true);
       //convFunc/=max(abs(convFunc));
-      Float maxAbsConvFunc=max(amplitude(weightConvFunc_p));
+      float maxAbsConvFunc=max(amplitude(weightConvFunc_p));
       
-      Float minAbsConvFunc=min(amplitude(weightConvFunc_p));
+      float minAbsConvFunc=min(amplitude(weightConvFunc_p));
       //cerr << "min max " << minAbsConvFunc << "  " <<  maxAbsConvFunc << endl;
       convSupport_p=-1;
-      Bool found=false;
+      bool found=false;
       //Bool found2=true;
       //Int trial2=0;
-      Int trial=0;
+      int trial=0;
       for (trial=tempConvSize/2-2;trial>0;trial--) {
 	//Searching down a diagonal
 	if(abs(weightConvFunc_p(tempConvSize/2-trial, tempConvSize/2-trial)) >  (1.0e-3*maxAbsConvFunc)) {
 	  found=true;
-	  trial=Int(sqrt(2.0*Float(trial*trial)));
+	  trial=int(sqrt(2.0*float(trial*trial)));
 	  break;
 	}
       }
@@ -753,7 +753,7 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 	trial=( tempConvSize > (10*convSampling)) ? 5*convSampling : (tempConvSize/2 - 4*convSampling);
       
       if(found) {
-	convSupport_p=Int(0.5+Float(trial)/Float(convSampling))+1;
+	convSupport_p=int(0.5+float(trial)/float(convSampling))+1;
       }
       else {
 	os << "Convolution function is misbehaved - support seems to be zero\n"
@@ -767,12 +767,12 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
       // Normalize such that plane 0 sums to 1 (when jumping in
       // steps of convSampling)
       
-      Double pbSum=0.0;
+      double pbSum=0.0;
       //Double pbSum2=0.0;
    
 
-      for (Int iy=-convSupport_p;iy<=convSupport_p;iy++) {
-	for (Int ix=-convSupport_p;ix<=convSupport_p;ix++) {
+      for (int iy=-convSupport_p;iy<=convSupport_p;iy++) {
+	for (int ix=-convSupport_p;ix<=convSupport_p;ix++) {
 	  Complex val=convFunc_p(ix*convSampling+tempConvSize/2,
 				 iy*convSampling+tempConvSize/2);
 	  pbSum+=real(val);
@@ -801,14 +801,14 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
       convSizes_p.resize(actualConvIndex_p+1);
       //Only one beam for now...but later this should be able to
       // take all the beams for the different antennas.
-      convSupportBlock_p[actualConvIndex_p].reset(new Vector<Int>(1));
-      convSizes_p[actualConvIndex_p].reset(new Vector<Int> (1));
+      convSupportBlock_p[actualConvIndex_p].reset(new Vector<int>(1));
+      convSizes_p[actualConvIndex_p].reset(new Vector<int> (1));
       (*(convSupportBlock_p[actualConvIndex_p]))[0]=convSupport_p;
       convFunctions_p.resize(actualConvIndex_p+1);
       convWeights_p.resize(actualConvIndex_p+1);
       convFunctions_p[actualConvIndex_p].reset(new Array<Complex>());
       convWeights_p[actualConvIndex_p].reset(new Array<Complex>());
-      Int newConvSize=2*(convSupport_p+2)*convSampling;
+      int newConvSize=2*(convSupport_p+2)*convSampling;
       //NEED to chop this right ...and in the centre
       if(newConvSize >=tempConvSize)
     	  newConvSize=tempConvSize;
@@ -828,10 +828,10 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
       trc.resize(5,false);
       blc=IPosition(5, 0, 0, 0, 0,0);
       trc=IPosition(5, newConvSize-1, newConvSize-1, 0, 0,0);
-      for (Int bc=0; bc< nBeamChans; ++bc){
+      for (int bc=0; bc< nBeamChans; ++bc){
 	blc[3]=bc;
 	trc[3]=bc;
-	pbSum=real(sum((*convFunctions_p[actualConvIndex_p])(blc,trc)))/Double(convSampling)/Double(convSampling);
+	pbSum=real(sum((*convFunctions_p[actualConvIndex_p])(blc,trc)))/double(convSampling)/double(convSampling);
 	(*convFunctions_p[actualConvIndex_p])(blc,trc)= 	(*convFunctions_p[actualConvIndex_p])(blc,trc)/pbSum;
 	(*convWeights_p[actualConvIndex_p])(blc,trc)= 	(*convWeights_p[actualConvIndex_p])(blc,trc)/pbSum;
       }
@@ -853,23 +853,23 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
     weightConvFunc.resize();
     convFunc.assign(*(convFunctions_p[actualConvIndex_p]));
     weightConvFunc.assign(*(convWeights_p[actualConvIndex_p]));
-    Bool copyconv, copywgt;
+    bool copyconv, copywgt;
     Complex *cv=convFunc.getStorage(copyconv);
     Complex *wcv=weightConvFunc.getStorage(copywgt);
     //cerr << "Field " << vb.fieldId() << " spw " << vb.spectralWindow() << " phase grad: " << pixFieldDir << endl;
    
-    for (Int nc=0; nc < nBeamChans; ++nc){ 
-    	Int planeoffset=nc*convSize_p*convSize_p;
-    	for (Int iy=0;iy<convSize_p;iy++) {
-    		Double cy, sy;
-		Int offset;
+    for (int nc=0; nc < nBeamChans; ++nc){ 
+    	int planeoffset=nc*convSize_p*convSize_p;
+    	for (int iy=0;iy<convSize_p;iy++) {
+    		double cy, sy;
+		int offset;
 	       
-    		SINCOS(Double(iy-convSize_p/2)*pixFieldDir(1), sy, cy);
+    		SINCOS(double(iy-convSize_p/2)*pixFieldDir(1), sy, cy);
     		Complex phy(cy,sy) ;
     		offset = iy*convSize_p+planeoffset;
-    		for (Int ix=0;ix<convSize_p;ix++) {
-    			Double cx, sx;
-    			SINCOS(Double(ix-convSize_p/2)*pixFieldDir(0), sx, cx);
+    		for (int ix=0;ix<convSize_p;ix++) {
+    			double cx, sx;
+    			SINCOS(double(ix-convSize_p/2)*pixFieldDir(0), sx, cx);
     			Complex phx(cx,sx) ;
 			cv[ix+offset]= cv[ix+offset]*phx*phy;
 			wcv[ix+offset]= wcv[ix+offset]*phx*phy;
@@ -891,15 +891,15 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
     sj_p=sj;
   }
 
-  void SimplePBConvFunc::findUsefulChannels(Vector<Int>& chanMap, Vector<Double>& chanFreqs,  const VisBuffer& vb, const Vector<Double>& freq){
+  void SimplePBConvFunc::findUsefulChannels(Vector<int>& chanMap, Vector<double>& chanFreqs,  const VisBuffer& vb, const Vector<double>& freq){
     chanMap.resize(freq.nelements());
-    Vector<Double> localfreq=vb.frequency();
-    Double minfreq=min(freq);
+    Vector<double> localfreq=vb.frequency();
+    double minfreq=min(freq);
     
-    Double origwidth=freq.nelements()==1 ? 1e12 : (max(freq)-min(freq))/(freq.nelements()-1);
+    double origwidth=freq.nelements()==1 ? 1e12 : (max(freq)-min(freq))/(freq.nelements()-1);
     ///Fractional bandwidth which will trigger mutiple PB in one spw
-    Double tol=(max(freq))*0.5/100;
-    Int nchan=Int(lround((max(freq)-min(freq))/tol));
+    double tol=(max(freq))*0.5/100;
+    int nchan=int(lround((max(freq)-min(freq))/tol));
    
     //cerr  << "TOLERA " << tol << " nchan " << nchan << " vb.nchan " << vb.nChannel() << endl;
     //Number of beams that matters are the ones in the data
@@ -908,19 +908,19 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 
     if(tol < origwidth) tol=origwidth;
     chanFreqs.resize();
-    if(nchan >= (Int)(freq.nelements()-1)) { indgen(chanMap); chanFreqs=freq; return;}
-    if((nchan==0) || (freq.nelements()==1)) { chanFreqs=Vector<Double>(1, freq[0]);chanMap.set(0); return;}
+    if(nchan >= (int)(freq.nelements()-1)) { indgen(chanMap); chanFreqs=freq; return;}
+    if((nchan==0) || (freq.nelements()==1)) { chanFreqs=Vector<double>(1, freq[0]);chanMap.set(0); return;}
 
     //readjust the tolerance...
-    tol=(max(freq)-min(freq)+origwidth)/Double(nchan);
+    tol=(max(freq)-min(freq)+origwidth)/double(nchan);
     chanFreqs.resize(nchan);
-    for (Int k=0; k < nchan; ++k)
-      chanFreqs[k]=minfreq-origwidth+tol/2.0+tol*Double(k);
-    Int activechan=0;
+    for (int k=0; k < nchan; ++k)
+      chanFreqs[k]=minfreq-origwidth+tol/2.0+tol*double(k);
+    int activechan=0;
     chanMap.set(-1);
-    for (uInt k=0; k < chanMap.nelements(); ++k){
+    for (unsigned int k=0; k < chanMap.nelements(); ++k){
      
-      while((activechan< nchan) && Float(fabs(freq[k]-chanFreqs[activechan])) > Float(tol/2.0)){
+      while((activechan< nchan) && float(fabs(freq[k]-chanFreqs[activechan])) > float(tol/2.0)){
 	//		cerr << "k " << k << " atcivechan " << activechan << " comparison " 
 	//     << freq[k] << "    " << chanFreqs[activechan]  << endl;	
 	++activechan;
@@ -939,7 +939,7 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
   }
 
 
-  Bool SimplePBConvFunc::checkPBOfField(const VisBuffer& vb){
+  bool SimplePBConvFunc::checkPBOfField(const VisBuffer& vb){
     //Int fieldid=vb.fieldId();
     String msid=vb.msName(true);
     /*
@@ -989,7 +989,7 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 
 
   }
-  ImageInterface<Float>&  SimplePBConvFunc::getFluxScaleImage(){
+  ImageInterface<float>&  SimplePBConvFunc::getFluxScaleImage(){
 
     if(!calcFluxScale_p)
       throw(AipsError("Programmer error: Cannot get flux scale"));
@@ -998,18 +998,18 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
       IPosition trc=fluxScale_p.shape();
       blc(0)=0; blc(1)=0; trc(0)=nx_p-1; trc(1)=ny_p-1;
       
-      for (Int j=0; j < fluxScale_p.shape()(2); ++j){
-	for (Int k=0; k < fluxScale_p.shape()(3) ; ++k){
+      for (int j=0; j < fluxScale_p.shape()(2); ++j){
+	for (int k=0; k < fluxScale_p.shape()(3) ; ++k){
 	  
 	  blc(2)=j; trc(2)=j;
 	  blc(3)=k; trc(3)=k;
 	  Slicer sl(blc, trc, Slicer::endIsLast);
-	  SubImage<Float> fscalesub(fluxScale_p, sl, true);
-	  Float planeMax;
+	  SubImage<float> fscalesub(fluxScale_p, sl, true);
+	  float planeMax;
 	  LatticeExprNode LEN = max( fscalesub );
 	  planeMax =  LEN.getFloat();
 	  if(planeMax !=0){
-	    fscalesub.copyData( (LatticeExpr<Float>) (fscalesub/planeMax));
+	    fscalesub.copyData( (LatticeExpr<float>) (fscalesub/planeMax));
 	    
 	  }
 	}
@@ -1024,16 +1024,16 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
   }
 
 
-  Bool SimplePBConvFunc::toRecord(RecordInterface& rec){
-    Int numConv=convFunctions_p.nelements();
+  bool SimplePBConvFunc::toRecord(RecordInterface& rec){
+    int numConv=convFunctions_p.nelements();
     // not saving the protected variables as they are generated by
     // the first  call to storeImageParams 
     try{
       rec.define("name", "SimplePBConvFunc");
       rec.define("numconv", numConv);
       //cerr << "num of conv " << numConv << "  " << convFunctionMap_p.ndefined() << "  " <<convFunctions_p.nelements() << endl;
-      std::map<String, Int>::iterator it=vbConvIndex_p.begin();
-      for (Int k=0; k < numConv; ++k){
+      std::map<String, int>::iterator it=vbConvIndex_p.begin();
+      for (int k=0; k < numConv; ++k){
 	rec.define("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
 	rec.define("convweights"+casacore::String(casacore::ValueToString(k)), *(convWeights_p[k]));
 	rec.define("convsizes"+casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
@@ -1043,7 +1043,7 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 	rec.define("val"+casacore::ValueToString(k), it->second);
 	it++;
       }
-      rec.define("pbclass", Int(pbClass_p));
+      rec.define("pbclass", int(pbClass_p));
       rec.define("actualconvindex",  actualConvIndex_p);
       rec.define("donemainconv", doneMainConv_p);
       //The following is not needed ..can be regenerated
@@ -1055,8 +1055,8 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
     return true;
   }
 
-  Bool SimplePBConvFunc::fromRecord(String& err, const RecordInterface& rec, Bool calcFluxneeded){
-     Int numConv=0;
+  bool SimplePBConvFunc::fromRecord(String& err, const RecordInterface& rec, bool calcFluxneeded){
+     int numConv=0;
      //make sure storeImageParams is triggered
      nchan_p=0;
      
@@ -1071,17 +1071,17 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
        convSizes_p.resize(numConv, true, false);
        convFunctionMap_p.clear( );
        vbConvIndex_p.erase(vbConvIndex_p.begin(), vbConvIndex_p.end());
-       for (Int k=0; k < numConv; ++k){
+       for (int k=0; k < numConv; ++k){
 	 convFunctions_p[k].reset(new Array<Complex>());
 	 convWeights_p[k].reset(new Array<Complex>());
-	 convSizes_p[k].reset(new Vector<Int>());
-	 convSupportBlock_p[k].reset(new Vector<Int>());
+	 convSizes_p[k].reset(new Vector<int>());
+	 convSupportBlock_p[k].reset(new Vector<int>());
 	 rec.get("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
 	 rec.get("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
 	 rec.get("convweights"+casacore::String(casacore::ValueToString(k)), *(convWeights_p[k]));
 	 rec.get("convsizes"+casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
 	 String key;
-	 Int val;
+	 int val;
 	 rec.get("key"+casacore::ValueToString(k), key);
 	 rec.get("val"+casacore::ValueToString(k), val);
 	 vbConvIndex_p[key]=val;
@@ -1108,16 +1108,16 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
     if(calcFluxScale_p){
       if(fluxScale_p.shape().nelements()==0)
 	{ //cerr << "nx_p " << nx_p << endl;
-	calcFluxScale_p=False;
+	calcFluxScale_p=false;
 	return;
       }
-      Vector<Int> pixdepoint(2, -100000);
+      Vector<int> pixdepoint(2, -100000);
       convertArray(pixdepoint, thePix_p);
       if((pixdepoint(0) >=0) && (pixdepoint(0) < pointingPix_p.shape()[0]) && (pixdepoint(1) >=0) && (pixdepoint(1) < pointingPix_p.shape()[1])  && !pointingPix_p(pixdepoint(0), pixdepoint(1))){
-	 TempImage<Float> thispb(fluxScale_p.shape(), fluxScale_p.coordinates());
+	 TempImage<float> thispb(fluxScale_p.shape(), fluxScale_p.coordinates());
 	 thispb.set(1.0);
 	 sj_p->applySquare(thispb, thispb, vb, 0);
-	 LatticeExpr<Float> le(fluxScale_p+thispb);
+	 LatticeExpr<float> le(fluxScale_p+thispb);
 	 fluxScale_p.copyData(le);
 	 pointingPix_p(pixdepoint(0), pixdepoint(1))=true;
 	 //LatticeExprNode LEN = max(fluxScale_p);
@@ -1146,7 +1146,7 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 
   }
 
-  void SimplePBConvFunc::sliceFluxScale(Int npol) {
+  void SimplePBConvFunc::sliceFluxScale(int npol) {
      IPosition fshp=fluxScale_p.shape();
      if (fshp(2)>npol){
        npol_p=npol;
@@ -1155,9 +1155,9 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
        IPosition trc(4,fluxScale_p.shape()(0)-1, fluxScale_p.shape()(1)-1,npol-1,fluxScale_p.shape()(3)-1);
        Slicer sl=Slicer(blc, trc, Slicer::endIsLast);
        //writeable if possible
-       SubImage<Float> fluxScaleSub = SubImage<Float> (fluxScale_p, sl, true);
-       fluxScale_p = TempImage<Float>(fluxScaleSub.shape(),fluxScaleSub.coordinates());
-       LatticeExpr<Float> le(fluxScaleSub);
+       SubImage<float> fluxScaleSub = SubImage<float> (fluxScale_p, sl, true);
+       fluxScale_p = TempImage<float>(fluxScaleSub.shape(),fluxScaleSub.coordinates());
+       LatticeExpr<float> le(fluxScaleSub);
        fluxScale_p.copyData(le);
      }
   }

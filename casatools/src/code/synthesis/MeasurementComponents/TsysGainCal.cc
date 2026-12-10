@@ -72,7 +72,7 @@ StandardTsys::StandardTsys(VisSet& vs) :
   
 }
 
-StandardTsys::StandardTsys(String msname,Int MSnAnt,Int MSnSpw) :
+StandardTsys::StandardTsys(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   BJones(msname,MSnAnt,MSnSpw),              // immediate parent
@@ -116,7 +116,7 @@ StandardTsys::StandardTsys(const MSMetaInfoForCal& msmc) :
 
 }
 
-StandardTsys::StandardTsys(const Int& nAnt) :
+StandardTsys::StandardTsys(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   BJones(nAnt)
@@ -173,9 +173,9 @@ void StandardTsys::setSpecify(const Record& specify) {
       throw(AipsError("SYSCAL table is incomplete. Cannot proceed."));
 
     if ( !sscol.tsysSpectrum().isNull() && sscol.tsysSpectrum().isDefined(0) )
-      freqDepTsys_ = True;
+      freqDepTsys_ = true;
     else if ( !sscol.tsys().isNull() && sscol.tsys().isDefined(0) )
-      freqDepTsys_ = False;
+      freqDepTsys_ = false;
     else
       throw(AipsError("SYSCAL table has no Tsys measurements. Cannot proceed."));
   }
@@ -200,8 +200,8 @@ void StandardTsys::specify(const Record& specify) {
     throw(AipsError("The SYSCAL subtable is not present in the specified MS. Tsys unavailable."));
 
   // Keep a count of the number of Tsys found per spw/ant
-  Matrix<Int> tsyscount(nSpw(),nAnt(),0);
-  Matrix<Int> negTsys(nSpw(),nAnt(),0);
+  Matrix<int> tsyscount(nSpw(),nAnt(),0);
+  Matrix<int> negTsys(nSpw(),nAnt(),0);
 
   Block<String> columns(2);
   columns[0] = "TIME";
@@ -216,19 +216,19 @@ void StandardTsys::specify(const Record& specify) {
     MSSysCal mssc(sysCalIter.table());
     MSSysCalColumns sccol(mssc);
 
-    Int ispw=sccol.spectralWindowId()(0);
+    int ispw=sccol.spectralWindowId()(0);
     currSpw()=ispw; // registers everything else!
-    Double timestamp=sccol.time()(0);
-    Double interval=sccol.interval()(0);
+    double timestamp=sccol.time()(0);
+    double interval=sccol.interval()(0);
 
-    Vector<Int> ants;
+    Vector<int> ants;
     sccol.antennaId().getColumn(ants);
 
-    Cube<Float> tsys;
+    Cube<float> tsys;
     if (freqDepTsys_) {
       sccol.tsysSpectrum().getColumn(tsys);
     } else {
-      Array<Float> tmp;
+      Array<float> tmp;
       sccol.tsys().getColumn(tmp);
       IPosition shape=tmp.shape();
       tsys=tmp.reform(IPosition(3, shape(0), 1, shape(1)));
@@ -255,12 +255,12 @@ void StandardTsys::specify(const Record& specify) {
     solveAllParErr()=0.1;  // what should we use here?  ~1/bandwidth?
     solveAllParSNR()=1.0;
 
-    Int npol=tsysshape(0);
+    int npol=tsysshape(0);
     IPosition blc(3,0,0,0), trc(3,npol-1,nChanPar()-1,0);
-    for (uInt iant=0;iant<ants.nelements();++iant) {
-      Int thisant=ants(iant);
+    for (unsigned int iant=0;iant<ants.nelements();++iant) {
+      int thisant=ants(iant);
       blc(2)=trc(2)=thisant; // the MS antenna index (not loop index)
-      Array<Float> currtsys(tsys.xyPlane(iant));
+      Array<float> currtsys(tsys.xyPlane(iant));
       solveAllRPar()(blc,trc).nonDegenerate(2)=currtsys;
       solveAllParOK()(blc,trc)=true;
 
@@ -270,8 +270,8 @@ void StandardTsys::specify(const Record& specify) {
       negTsys(ispw,thisant)+=nfalse(currtsys>=FLT_MIN);
 
       // Issue warnings for completely bogus Tsys spectra (per pol)
-      for (Int ipol=0;ipol<npol;++ipol) {
-        if (ntrue(Matrix<Float>(currtsys).row(ipol)>=FLT_MIN)==0)
+      for (int ipol=0;ipol<npol;++ipol) {
+        if (ntrue(Matrix<float>(currtsys).row(ipol)>=FLT_MIN)==0)
 	  logSink() << "  Tsys data for ant id=" 
 		    << thisant << " (pol=" << ipol<< ")"
 		    << " in spw " << ispw
@@ -283,10 +283,10 @@ void StandardTsys::specify(const Record& specify) {
     // Flag any Tsys<=0.0
     
     LogicalArray mask((solveAllRPar()>=FLT_MIN));
-    MaskedArray<Bool> negs(solveAllParOK(),!mask);
+    MaskedArray<bool> negs(solveAllParOK(),!mask);
     negs=false;
 
-    Bool uniform=True;
+    bool uniform=true;
     if (specify.isDefined("uniform"))
       uniform=specify.asBool("uniform");
 
@@ -304,14 +304,14 @@ void StandardTsys::specify(const Record& specify) {
   assignCTScanField(*ct_,msName());
 
   logSink() << "Tsys spectra counts per spw for antenna Ids 0-"<<nElem()-1<<" (per pol):" << LogIO::POST;
-  for (Int ispw=0;ispw<nSpw();++ispw) {
-    Vector<Int> tsyscountspw(tsyscount.row(ispw));
+  for (int ispw=0;ispw<nSpw();++ispw) {
+    Vector<int> tsyscountspw(tsyscount.row(ispw));
     if (sum(tsyscountspw)>0) {
       logSink() << "Spw " << ispw << ": " << tsyscountspw 
 		<< " (=" << sum(tsyscountspw) << " spectra;" 
 		<< " " << nChanParList()(ispw) << " chans per spectra, per pol)" 
       		<< LogIO::POST;
-      for (Int iant=0;iant<nAnt();++iant) {
+      for (int iant=0;iant<nAnt();++iant) {
         if (negTsys(ispw,iant)>0)
 	  logSink() << "  (Found and flagged " << negTsys(ispw,iant) 
 		    << " spurious negative (or zero) Tsys channels for ant id=" 
@@ -325,17 +325,17 @@ void StandardTsys::specify(const Record& specify) {
 
 }
 
-void StandardTsys::keepNCT(const Vector<Int>& ants) {
+void StandardTsys::keepNCT(const Vector<int>& ants) {
 
-  for (uInt iant=0;iant<ants.nelements();++iant) {
-    Int thisant=ants(iant);
+  for (unsigned int iant=0;iant<ants.nelements();++iant) {
+    int thisant=ants(iant);
 
     ct_->addRow(1);
 
     CTMainColumns ncmc(*ct_);
 
     // We are adding to the most-recently added row
-    Int row=ct_->nrow()-1;
+    int row=ct_->nrow()-1;
 
     // Meta-info
     ncmc.time().put(row,refTime());
@@ -357,11 +357,11 @@ void StandardTsys::keepNCT(const Vector<Int>& ants) {
   }
 
   // This spw now has some solutions in it
-  spwOK_(currSpw())=True;
+  spwOK_(currSpw())=true;
 }
 
-void StandardTsys::correct2(vi::VisBuffer2& vb, Bool trial, 
-			    Bool doWtSp, Bool dosync) {
+void StandardTsys::correct2(vi::VisBuffer2& vb, bool trial, 
+			    bool doWtSp, bool dosync) {
 
   // Signal channelized weight calibration downstream
   freqDepCalWt_=doWtSp;
@@ -379,7 +379,7 @@ void StandardTsys::calcPar() {
 
   // Since some interpolation types may unwittingly yield
   //  negative Tsys, we'll trap that here by flagging and zeroing them
-  Cube<Bool> mask(currRPar()<Float(0.0));
+  Cube<bool> mask(currRPar()<float(0.0));
   currParOK()(mask)=false;
   currRPar()(mask)=0.0;  // avoids NaN generation in sqrt, even for flagged points
 }
@@ -445,22 +445,22 @@ void StandardTsys::calcWtScale() {
 
   IPosition ash(currRPar().shape());
   ash(1)=1;  // only on channel weight (so far)
-  Cube<Float> cWS(currWtScale());
+  Cube<float> cWS(currWtScale());
 
   // For each pol and antenna, form 1/mean(Tsys(f))
   IPosition it3(2,0,2);
-  ArrayIterator<Float> Tsys(currRPar(),it3,false);
-  ArrayIterator<Bool> Tok(currParOK(),it3,false);
-  ArrayIterator<Float> cWSi(cWS,it3,false);
+  ArrayIterator<float> Tsys(currRPar(),it3,false);
+  ArrayIterator<bool> Tok(currParOK(),it3,false);
+  ArrayIterator<float> cWSi(cWS,it3,false);
 
   while (!Tsys.pastEnd()) {
 
     // mask out flagged channels
-    MaskedArray<Float> Tsysm(Tsys.array()(Tok.array()));
+    MaskedArray<float> Tsysm(Tsys.array()(Tok.array()));
 
     // If any good Tsys this ant/pol, calc the wt scale (else it remains 1.0)
     if (Tsysm.nelementsValid()>0) {
-      Float meanTsys=mean(Tsysm);
+      float meanTsys=mean(Tsysm);
       if (meanTsys>0.0)
 	cWSi.array().set(1./meanTsys);
     }

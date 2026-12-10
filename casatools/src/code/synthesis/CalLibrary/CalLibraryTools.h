@@ -68,7 +68,7 @@ int calLibraryGramInput (char* buf, int max_size);
 void clearBuf(char* buf, int size);
 
 // Current line number in file, for parse errors
-casacore::Int& calLibLineNum();
+int& calLibLineNum();
 
 // Give the Record
 const casacore::Record* calLibraryRecord();

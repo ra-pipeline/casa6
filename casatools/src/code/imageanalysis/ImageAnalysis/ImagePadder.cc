@@ -42,41 +42,41 @@ ImagePadder::ImagePadder(
     const String& box,
     const String& chanInp, const String& stokes,
     const String& maskInp, const String& outname,
-    const Bool overwrite
-) : ImageTask<Float>(
+    const bool overwrite
+) : ImageTask<float>(
         image, "", regionRec, box, chanInp, stokes,
         maskInp, outname, overwrite
-    ), _nPixels(0), _value(0), _good(False) {
+    ), _nPixels(0), _value(0), _good(false) {
     _construct();
 }
 
 ImagePadder::~ImagePadder() {}
 
 void ImagePadder::setPaddingPixels(
-    const uInt nPixels, const Float value,
-    const Bool good
+    const unsigned int nPixels, const float value,
+    const bool good
 ) {
     _nPixels = nPixels;
     _value = value;
     _good = good;
 }
 
-SPIIF ImagePadder::pad(const Bool wantReturn) const {
+SPIIF ImagePadder::pad(const bool wantReturn) const {
     *_getLog() << LogOrigin(_class, __FUNCTION__, WHERE);
-    std::shared_ptr<const SubImage<Float> > subImage (SubImageFactory<Float>::createSubImageRO(
+    std::shared_ptr<const SubImage<float> > subImage (SubImageFactory<float>::createSubImageRO(
         *this->_getImage(), *_getRegion(), _getMask(),
         _getLog().get(), AxesSpecifier(), _getStretch()
     ));
-    Vector<Int> dirAxes = subImage->coordinates().directionAxesNumbers();
+    Vector<int> dirAxes = subImage->coordinates().directionAxesNumbers();
     IPosition outShape = subImage->shape();
     outShape[dirAxes[0]] += 2*_nPixels;
     outShape[dirAxes[1]] += 2*_nPixels;
     CoordinateSystem newCoords = subImage->coordinates();
-    Vector<Double> refpix = newCoords.referencePixel();
+    Vector<double> refpix = newCoords.referencePixel();
     refpix[dirAxes[0]] += _nPixels;
     refpix[dirAxes[1]] += _nPixels;
     newCoords.setReferencePixel(refpix);
-    ArrayLattice<Bool> mask(outShape);
+    ArrayLattice<bool> mask(outShape);
     mask.set(_good);
     IPosition blc(subImage->ndim(), 0);
     blc[dirAxes[0]] = _nPixels;
@@ -84,13 +84,13 @@ SPIIF ImagePadder::pad(const Bool wantReturn) const {
     if (subImage->isMasked() || ! _good) {
         IPosition end = subImage->shape();
         Slicer slice(blc, end, Slicer::endIsLength);
-        SubLattice<Bool> subLatt(mask, slice, True);
-        ImageTask<Float>::_copyMask(subLatt, *subImage);
+        SubLattice<bool> subLatt(mask, slice, true);
+        ImageTask<float>::_copyMask(subLatt, *subImage);
     }
-    Array<Float> valArray(outShape, _value);
-    ArrayLattice<Float> values(valArray);
+    Array<float> valArray(outShape, _value);
+    ArrayLattice<float> values(valArray);
     values.putSlice(subImage->get(), blc);
-    const Array<Float>& vals = values.get();
+    const Array<float>& vals = values.get();
     this->_reportOldNewImageShapes(outShape);
     SPIIF outImage = _prepareOutputImage(
         *subImage, &vals, &mask, &outShape, &newCoords

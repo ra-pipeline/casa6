@@ -9,7 +9,7 @@ namespace casa {
 
 template<class T> ImageMomentsTask<T>::ImageMomentsTask(
 	const SPCIIT image,	const Record *const region,
-	const String& maskInp, const String& outname, Bool overwrite
+	const String& maskInp, const String& outname, bool overwrite
 ) : ImageTask<T>(
 	image, "", region, "", "", "", maskInp, outname, overwrite
 ), _moments(), _axis(-1), _methods(), _kernels(), _smoothAxes(),
@@ -99,7 +99,7 @@ template<class T> SPIIT ImageMomentsTask<T>::makeMoments() const {
             auto intkernels = VectorKernel::toKernelTypes(Vector<String>(_kernels));
             ThrowIf(
                 ! momentMaker.setSmoothMethod(
-                    Vector<Int>(_smoothAxes), intkernels,
+                    Vector<int>(_smoothAxes), intkernels,
                     Vector<Quantity>(_kernelWidths)
                 ), momentMaker.errorMessage()
             );
@@ -134,7 +134,7 @@ template<class T> SPIIT ImageMomentsTask<T>::makeMoments() const {
         );
         // If no file name given for one moment image, make TempImage.
         // Else PagedImage results
-        Bool doTemp = _momentName.empty() && _moments.size() == 1;
+        bool doTemp = _momentName.empty() && _moments.size() == 1;
         // Create moments
         auto images = momentMaker.createMoments(doTemp, _momentName, _removeAxis);
         for (auto& image: images) {
@@ -164,9 +164,9 @@ template<class T> void ImageMomentsTask<T>::_deleteTempImage(
     }
 }
 
-template<class T> void ImageMomentsTask<T>::setAxis(Int axis) {
+template<class T> void ImageMomentsTask<T>::setAxis(int axis) {
     ThrowIf(
-        axis >= (Int)this->_getImage()->ndim(),
+        axis >= (int)this->_getImage()->ndim(),
         "Axis " + casacore::String(casacore::ValueToString(axis)) + " doesn't exist."
         "Image has only "
         + casacore::String(casacore::ValueToString(this->_getImage()->ndim())) + " dimensions"
@@ -175,7 +175,7 @@ template<class T> void ImageMomentsTask<T>::setAxis(Int axis) {
 }
 
 template<class T> void ImageMomentsTask<T>::setIncludeExcludeRange(
-    const vector<T>& range, Bool isInclude
+    const vector<T>& range, bool isInclude
 ) {
     ThrowIf(
        _range.size() > 2, "range cannot have more than 2 values"
@@ -185,9 +185,9 @@ template<class T> void ImageMomentsTask<T>::setIncludeExcludeRange(
 }
 
 template<class T> void ImageMomentsTask<T>::setMoments(
-    const Vector<Int>& moments
+    const Vector<int>& moments
 ) {
-    uInt nMom = moments.nelements();
+    unsigned int nMom = moments.nelements();
     ThrowIf(nMom == 0, "No moments requested");
     ThrowIf(
         nMom > MomentsBase<T>::NMOMENTS,
@@ -197,7 +197,7 @@ template<class T> void ImageMomentsTask<T>::setMoments(
 }
 
 template<class T> void ImageMomentsTask<T>::setSmoothAxes(
-    const std::vector<uInt>& axes
+    const std::vector<unsigned int>& axes
 ) {
     auto mymax = *max_element(axes.begin(), axes.end());
     ThrowIf(

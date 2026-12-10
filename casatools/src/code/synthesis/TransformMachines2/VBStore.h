@@ -37,23 +37,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
     VBStore():dopsf_p(false) {};
     ~VBStore() {};
-    inline casacore::Int nRow()              {return nRow_p;};
-    inline casacore::Int beginRow()          {return beginRow_p;}
-    inline casacore::Int endRow()            {return endRow_p;}
-    inline casacore::Int spwID()             {return spwID_p;}
-    inline casacore::Bool dopsf()            {return dopsf_p;}
-    inline casacore::Bool useCorrected()     {return useCorrected_p;};
-    casacore::Matrix<casacore::Double>& uvw()          {return uvw_p;};
-    casacore::Vector<casacore::Bool>& rowFlag()        {return rowFlag_p;};
-    casacore::Cube<casacore::Bool>& flagCube()         {return flagCube_p;};
-    casacore::Matrix<casacore::Float>& imagingWeight() {return imagingWeight_p;};
+    inline int nRow()              {return nRow_p;};
+    inline int beginRow()          {return beginRow_p;}
+    inline int endRow()            {return endRow_p;}
+    inline int spwID()             {return spwID_p;}
+    inline bool dopsf()            {return dopsf_p;}
+    inline bool useCorrected()     {return useCorrected_p;};
+    casacore::Matrix<double>& uvw()          {return uvw_p;};
+    casacore::Vector<bool>& rowFlag()        {return rowFlag_p;};
+    casacore::Cube<bool>& flagCube()         {return flagCube_p;};
+    casacore::Matrix<float>& imagingWeight() {return imagingWeight_p;};
     casacore::Cube<casacore::Complex>& visCube()       {return visCube_p;};
-    casacore::Vector<casacore::Double>& freq()         {return freq_p;};
+    casacore::Vector<double>& freq()         {return freq_p;};
     casacore::Cube<casacore::Complex>& modelCube()     {return modelCube_p;};
     casacore::Cube<casacore::Complex>& correctedCube() {return correctedCube_p;};
     casacore::Quantity pa()                  {return paQuant_p;}
     const VisBuffer2& vb()          {return *vb_p;}
-    casacore::Double imRefFreq()             {return imRefFreq_p;}
+    double imRefFreq()             {return imRefFreq_p;}
 
     void reference(const VBStore& other)
     {
@@ -88,23 +88,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // correctedCube_p.assign(other.correctedCube_p);
     }
 
-    casacore::Int nRow_p, beginRow_p, endRow_p, spwID_p, startChan_p, endChan_p,nDataChan_p, nDataPol_p;
-    casacore::Int nWPlanes_p;
-    casacore::Matrix<casacore::Double> uvw_p;
-    casacore::Vector<casacore::Bool> rowFlag_p;
-    casacore::Cube<casacore::Bool> flagCube_p;
-    casacore::Matrix<casacore::Float> imagingWeight_p;
+    int nRow_p, beginRow_p, endRow_p, spwID_p, startChan_p, endChan_p,nDataChan_p, nDataPol_p;
+    int nWPlanes_p;
+    casacore::Matrix<double> uvw_p;
+    casacore::Vector<bool> rowFlag_p;
+    casacore::Cube<bool> flagCube_p;
+    casacore::Matrix<float> imagingWeight_p;
     casacore::Cube<casacore::Complex> visCube_p, modelCube_p, correctedCube_p;
-    casacore::Vector<casacore::Double> freq_p;
-    casacore::Bool dopsf_p,useCorrected_p, conjBeams_p;
-    casacore::Vector<casacore::Int> corrType_p;
+    casacore::Vector<double> freq_p;
+    bool dopsf_p,useCorrected_p, conjBeams_p;
+    casacore::Vector<int> corrType_p;
     casacore::Quantity paQuant_p;
-    casacore::Vector<casacore::Int> antenna1_p, antenna2_p;
+    casacore::Vector<int> antenna1_p, antenna2_p;
     const VisBuffer2 *vb_p;
-    casacore::Double imRefFreq_p;
+    double imRefFreq_p;
     CFBStruct cfBSt_p;
-    casacore::Bool accumCFs_p, wbAWP_p;
-    casacore::Matrix<casacore::uInt> BLCXi, BLCYi, TRCXi, TRCYi;
+    bool accumCFs_p, wbAWP_p;
+    casacore::Matrix<unsigned int> BLCXi, BLCYi, TRCXi, TRCYi;
     int  ftmType_p;
   };
   }

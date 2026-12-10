@@ -54,7 +54,7 @@ imagepol::open(const variant& image){
 			std::unique_ptr<Record> tmp(
 				toRecord(localvar.asRecord())
 			);
-			TempImage<Float> tmpim;
+			TempImage<float> tmpim;
 			String err;
 			if (! tmpim.fromRecord(err, *tmp)) {
 				*itsLog << LogIO::SEVERE << "Could not convert image record"
@@ -100,7 +100,7 @@ imagepol::imagepoltestimage(const std::string& outfile,
     if (rm.size() == 1 and rm[0]==0.0) {
       rmdefault = true;
     }
-    Vector<Double> const rmV(rm);
+    Vector<double> const rmV(rm);
     rstat = itsImPol->imagepoltestimage(outfile, rmV, rmdefault, pa0, sigma,
     					nx, ny, nf, f0, bw);
   } catch (AipsError x) {
@@ -179,11 +179,11 @@ imagepol::depolratio(const std::string& infile, const bool debias, const double 
 	      << LogIO::POST;
       return 0;
     }
-    ImageInterface<Float> *out;
-    Bool rstat(false);
+    ImageInterface<float> *out;
+    bool rstat(false);
     rstat = itsImPol->depolratio(out, infile, debias, clip, sigma, outfile);
     if (rstat) {
-        std::shared_ptr<ImageInterface<Float> > x(out);
+        std::shared_ptr<ImageInterface<float> > x(out);
         return new image(x);
     }
     else {
@@ -250,10 +250,10 @@ imagepol::fraclinpol(const bool debias, const double clip, const double sigma, c
 	      << LogIO::POST;
       return 0;
     }
-    ImageInterface<Float> *out;
-    Bool rstat(false);
-    rstat = itsImPol->fracLinPol(out,debias,Float(clip),
-				 Float(sigma),String(outfile));
+    ImageInterface<float> *out;
+    bool rstat(false);
+    rstat = itsImPol->fracLinPol(out,debias,float(clip),
+				 float(sigma),String(outfile));
     if (rstat) {
         return new image(out);
     }
@@ -276,10 +276,10 @@ imagepol::fractotpol(const bool debias, const double clip, const double sigma, c
 	      << LogIO::POST;
       return 0;
     }
-    ImageInterface<Float> *out;
-    Bool rstat(false);
-    rstat = itsImPol->fracTotPol(out,debias,Float(clip),
-				 Float(sigma),String(outfile));
+    ImageInterface<float> *out;
+    bool rstat(false);
+    rstat = itsImPol->fracTotPol(out,debias,float(clip),
+				 float(sigma),String(outfile));
     if (rstat) {
         return new image(out);
     }
@@ -303,12 +303,12 @@ image * imagepol::linpolint(
                 << LogIO::POST;
             return nullptr;
         }
-        auto myreg = _getRegion(region, False);
-        auto subImage = SubImageFactory<Float>::createSubImageRO(
+        auto myreg = _getRegion(region, false);
+        auto subImage = SubImageFactory<float>::createSubImageRO(
             *itsImPol->getImage(), *myreg, mask,
             itsLog.get(), AxesSpecifier(), stretch, true
         );
-        LinearPolarizationCalculator lpc(subImage, outfile, False);
+        LinearPolarizationCalculator lpc(subImage, outfile, false);
         lpc.setClip(clip);
         lpc.setSigma(sigma);
         lpc.setDebias(debias);
@@ -331,13 +331,13 @@ image * imagepol::linpolposang(
                 << LogIO::POST;
             return nullptr;
         }
-        auto myreg = _getRegion(region, False);
-        auto subImage = SubImageFactory<Float>::createSubImageRO(
+        auto myreg = _getRegion(region, false);
+        auto subImage = SubImageFactory<float>::createSubImageRO(
             *itsImPol->getImage(), *myreg, mask,
             itsLog.get(), AxesSpecifier(), stretch, true
         );
-        LinearPolarizationAngleCalculator lpac(subImage, outfile, False);
-        return new image(lpac.compute(False));
+        LinearPolarizationAngleCalculator lpac(subImage, outfile, false);
+        return new image(lpac.compute(false));
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -377,10 +377,10 @@ imagepol::pol(const std::string& which, const bool debias, const double clip, co
 	      << LogIO::POST;
       return 0;
     }
-    ImageInterface<Float> *out;
+    ImageInterface<float> *out;
     String type(which);
     casacore::ToUpperCaseInPlace(type);
-    Bool rstat(false);
+    bool rstat(false);
     if (type=="LPI") {
         return linpolint(debias, clip, sigma, outfile);
         /*
@@ -393,11 +393,11 @@ imagepol::pol(const std::string& which, const bool debias, const double clip, co
         return linpolposang(outfile);
       //rstat = itsImPol->linPolPosAng(out,String(outfile));
     } else if (type=="FLP") {
-      rstat = itsImPol->fracLinPol(out,debias,Float(clip),
-				   Float(sigma),String(outfile));
+      rstat = itsImPol->fracLinPol(out,debias,float(clip),
+				   float(sigma),String(outfile));
     } else if (type=="FTP") {
-      rstat = itsImPol->fracTotPol(out,debias,Float(clip),
-				   Float(sigma),String(outfile));
+      rstat = itsImPol->fracTotPol(out,debias,float(clip),
+				   float(sigma),String(outfile));
     } else {
       throw(AipsError("Code "+String(which)+" is unrecognized"));
     }
@@ -425,19 +425,19 @@ bool imagepol::rotationmeasure(
         if(! itsImPol) {
             *itsLog << LogIO::SEVERE <<"No attached image, please use open "
                 << LogIO::POST;
-            return False;
+            return false;
         }
         itsImPol->rotationMeasure(
             rm, rmerr, pa0, pa0err, nturns,
             chisq, -1, sigma, rmfq, rmmax, maxpaerr
         );
-        return True;
+        return true;
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
         RETHROW(x);
     }
-    return True;
+    return true;
 }
 
 double
@@ -451,7 +451,7 @@ imagepol::sigma(const double clip)
 	      << LogIO::POST;
       return rvalue;
     }
-    rvalue = itsImPol->sigma(Float(clip));
+    rvalue = itsImPol->sigma(float(clip));
   } catch (AipsError x) {
      *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x);
@@ -469,10 +469,10 @@ imagepol::sigmadepolratio(const std::string& infile, const bool debias, const do
 	      << LogIO::POST;
       return 0;
     }
-    ImageInterface<Float> *out;
-    Bool rstat(false);
+    ImageInterface<float> *out;
+    bool rstat(false);
     rstat = itsImPol->sigmaDepolarizationRatio(out,String(infile), debias,
-					       Float(clip), Float(sigma),
+					       float(clip), float(sigma),
 					       String(outfile));
     if (rstat) {
         return new image(out);
@@ -497,9 +497,9 @@ imagepol::sigmafraclinpol(const double clip, const double sigma, const std::stri
 	      << LogIO::POST;
       return 0;
     }
-    ImageInterface<Float> *out;
-    Bool rstat(false);
-    rstat = itsImPol->sigmaFracLinPol(out, Float(clip), Float(sigma),
+    ImageInterface<float> *out;
+    bool rstat(false);
+    rstat = itsImPol->sigmaFracLinPol(out, float(clip), float(sigma),
 				      String(outfile));
     if (rstat) {
         return new image(out);
@@ -523,10 +523,10 @@ imagepol::sigmafractotpol(const double clip, const double sigma, const std::stri
 	      << LogIO::POST;
       return 0;
     }
-    ImageInterface<Float> *out;
-    Bool rstat(false);
-    rstat = itsImPol->sigmaFracTotPol(out, Float(clip),
-				      Float(sigma), String(outfile));
+    ImageInterface<float> *out;
+    bool rstat(false);
+    rstat = itsImPol->sigmaFracTotPol(out, float(clip),
+				      float(sigma), String(outfile));
     if (rstat) {
         return new image(out);
     }
@@ -569,10 +569,10 @@ imagepol::sigmalinpolposang(const double clip, const double sigma, const std::st
 	      << LogIO::POST;
       return 0;
     }
-    ImageInterface<Float> *out;
-    Bool rstat(false);
-    rstat = itsImPol->sigmaLinPolPosAng(out,Float(clip),
-					Float(sigma),String(outfile));
+    ImageInterface<float> *out;
+    bool rstat(false);
+    rstat = itsImPol->sigmaLinPolPosAng(out,float(clip),
+					float(sigma),String(outfile));
     if (rstat) {
         return new image(out);
     }
@@ -600,13 +600,13 @@ imagepol::sigmastokes(const std::string& which, const double clip)
     String type(which);
     casacore::ToUpperCaseInPlace(type);
     if (type=="I") {
-      rvalue = itsImPol->sigmaStokesI(Float(clip));
+      rvalue = itsImPol->sigmaStokesI(float(clip));
     } else if (type=="Q") {
-      rvalue = itsImPol->sigmaStokesQ(Float(clip));
+      rvalue = itsImPol->sigmaStokesQ(float(clip));
     } else if (type=="U") {
-      rvalue = itsImPol->sigmaStokesU(Float(clip));
+      rvalue = itsImPol->sigmaStokesU(float(clip));
     } else if (type=="V") {
-      rvalue = itsImPol->sigmaStokesV(Float(clip));
+      rvalue = itsImPol->sigmaStokesV(float(clip));
     } else {
       throw(AipsError("Stokes "+String(which)+" is unrecognized"));
     }
@@ -628,7 +628,7 @@ imagepol::sigmastokesi(const double clip)
 	      << LogIO::POST;
       return rvalue;
     }
-    rvalue = itsImPol->sigmaStokesI(Float(clip));
+    rvalue = itsImPol->sigmaStokesI(float(clip));
   } catch (AipsError x) {
      *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x);
@@ -647,7 +647,7 @@ imagepol::sigmastokesq(const double clip)
 	      << LogIO::POST;
       return rvalue;
     }
-    rvalue = itsImPol->sigmaStokesQ(Float(clip));
+    rvalue = itsImPol->sigmaStokesQ(float(clip));
   } catch (AipsError x) {
      *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x);
@@ -666,7 +666,7 @@ imagepol::sigmastokesu(const double clip)
 	      << LogIO::POST;
       return rvalue;
     }
-    rvalue = itsImPol->sigmaStokesU(Float(clip));
+    rvalue = itsImPol->sigmaStokesU(float(clip));
   } catch (AipsError x) {
      *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x);
@@ -685,7 +685,7 @@ imagepol::sigmastokesv(const double clip)
 	      << LogIO::POST;
       return rvalue;
     }
-    rvalue = itsImPol->sigmaStokesV(Float(clip));
+    rvalue = itsImPol->sigmaStokesV(float(clip));
   } catch (AipsError x) {
      *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x);
@@ -704,7 +704,7 @@ imagepol::sigmatotpolint(const double clip, const double sigma)
 	      << LogIO::POST;
       return rvalue;
     }
-    rvalue = itsImPol->sigmaTotPolInt(Float(clip),Float(sigma));
+    rvalue = itsImPol->sigmaTotPolInt(float(clip),float(sigma));
   } catch (AipsError x) {
      *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x);
@@ -722,8 +722,8 @@ imagepol::stokes(const std::string& which, const std::string& outfile)
 	      << LogIO::POST;
       return 0;
     }
-    ImageInterface<Float> *out;
-    Bool rstat(false);
+    ImageInterface<float> *out;
+    bool rstat(false);
     String type(which);
     casacore::ToUpperCaseInPlace(type);
     if (type=="I") {
@@ -759,8 +759,8 @@ imagepol::stokesi(const std::string& outfile)
 	      << LogIO::POST;
       return 0;
     }
-    ImageInterface<Float> *out;
-    Bool rstat(false);
+    ImageInterface<float> *out;
+    bool rstat(false);
     rstat = itsImPol->stokesI(out, String(outfile));
     if (rstat) {
         return new image(out);
@@ -784,8 +784,8 @@ imagepol::stokesq(const std::string& outfile)
 	      << LogIO::POST;
       return 0;
     }
-    ImageInterface<Float> *out;
-    Bool rstat(false);
+    ImageInterface<float> *out;
+    bool rstat(false);
     rstat = itsImPol->stokesQ(out, String(outfile));
     if (rstat) {
         return new image(out);
@@ -809,8 +809,8 @@ imagepol::stokesu(const std::string& outfile)
 	      << LogIO::POST;
       return 0;
     }
-    ImageInterface<Float> *out;
-    Bool rstat(false);
+    ImageInterface<float> *out;
+    bool rstat(false);
     rstat = itsImPol->stokesU(out, String(outfile));
     if (rstat) {
         return new image(out);
@@ -834,8 +834,8 @@ imagepol::stokesv(const std::string& outfile)
 	      << LogIO::POST;
       return 0;
     }
-    ImageInterface<Float> *out;
-    Bool rstat(false);
+    ImageInterface<float> *out;
+    bool rstat(false);
     rstat = itsImPol->stokesV(out, String(outfile));
     if (rstat) {
         return new image(out);
@@ -881,12 +881,12 @@ image* imagepol::totpolint(
                 << LogIO::POST;
             return nullptr;
         }
-        auto myreg = _getRegion(region, False);
-        auto subImage = SubImageFactory<Float>::createSubImageRO(
+        auto myreg = _getRegion(region, false);
+        auto subImage = SubImageFactory<float>::createSubImageRO(
             *itsImPol->getImage(), *myreg, mask,
             itsLog.get(), AxesSpecifier(), stretch, true
         );
-        ImageTotalPolarization itp(subImage, outfile, False);
+        ImageTotalPolarization itp(subImage, outfile, false);
         itp.setClip(clip);
         itp.setSigma(sigma);
         itp.setDebias(debias);
@@ -916,7 +916,7 @@ std::shared_ptr<Record> imagepol::_getRegion(
             new Record(
                 CasacRegionManager::regionFromString(
                     image->coordinates(), region.toString(),
-                    image->name(False), image->shape(), True
+                    image->name(false), image->shape(), true
                 )
             )
         );

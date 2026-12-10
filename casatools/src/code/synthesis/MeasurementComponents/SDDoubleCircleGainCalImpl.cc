@@ -30,11 +30,11 @@ using namespace casacore;
 
 namespace { // anonymous namespace START
 // primary beam size based on observing frequency and antenna diameter in radian
-inline Double getPrimaryBeamSize(Double const observing_frequency,
-    Double const antenna_diameter) {
-  Double beam_size = -1.0;
-  constexpr Double kFactorALMA = 1.13; // measured factor for ALMA
-  Double const speed_of_light = C::c;
+inline double getPrimaryBeamSize(double const observing_frequency,
+    double const antenna_diameter) {
+  double beam_size = -1.0;
+  constexpr double kFactorALMA = 1.13; // measured factor for ALMA
+  double const speed_of_light = C::c;
   //Double const rad2arcsec = 180.0 / M_PI * 3600.0;
 
   if (observing_frequency <= 0.0 || antenna_diameter <= 0.0) {
@@ -49,25 +49,25 @@ inline Double getPrimaryBeamSize(Double const observing_frequency,
 // default smoothing size based on the radius of central region
 // radius will be given in unit of radian but the following formula
 // seems to assume radius in unit of arcsec
-inline Int getDefaultSmoothingSize(Double const radius) {
+inline int getDefaultSmoothingSize(double const radius) {
   auto const radius_in_arcsec = Quantity(radius, "rad").getValue("arcsec");
-  return 2 * static_cast<Int>(round(radius_in_arcsec / 1.5)) + 1;
+  return 2 * static_cast<int>(round(radius_in_arcsec / 1.5)) + 1;
 }
 
 // average
-inline Double average(size_t const index_from, size_t const index_to,
-    Vector<Double> const &data) {
-  Double sum = 0.0;
+inline double average(size_t const index_from, size_t const index_to,
+    Vector<double> const &data) {
+  double sum = 0.0;
   assert(index_from <= index_to);
   //cout << "number of data to be averaged " << index_to - index_from << endl;
   for (size_t i = index_from; i < index_to; ++i) {
     sum += data[i];
   }
-  return sum / static_cast<Double>(index_to - index_from);
+  return sum / static_cast<double>(index_to - index_from);
 }
-inline Double average(size_t const index_from, size_t const index_to,
-    Vector<Double> const &data, Vector<Bool> const &flag) {
-  Double sum = 0.0;
+inline double average(size_t const index_from, size_t const index_to,
+    Vector<double> const &data, Vector<bool> const &flag) {
+  double sum = 0.0;
   size_t count = 0;
   assert(index_from <= index_to);
   //cout << "number of data to be averaged " << index_to - index_from << endl;
@@ -82,12 +82,12 @@ inline Double average(size_t const index_from, size_t const index_to,
     return 0.0;
   }
 
-  return sum / static_cast<Double>(count);
+  return sum / static_cast<double>(count);
 }
 
 // smoothing
-inline void smooth(Int const smooth_size, Vector<Double> const &data,
-    Vector<Double> &smoothed_data) {
+inline void smooth(int const smooth_size, Vector<double> const &data,
+    Vector<double> &smoothed_data) {
   // TODO replace with sakura function
   assert(data.nelements() == smoothed_data.nelements());
   size_t num_data = data.nelements();
@@ -118,8 +118,8 @@ inline void smooth(Int const smooth_size, Vector<Double> const &data,
   }
 }
 
-inline void smooth(Int const smooth_size, Vector<Double> const &data,
-    Vector<Bool> const &flag, Vector<Double> &smoothed_data) {
+inline void smooth(int const smooth_size, Vector<double> const &data,
+    Vector<bool> const &flag, Vector<double> &smoothed_data) {
   // TODO replace with sakura function
   assert(data.nelements() == smoothed_data.nelements());
   size_t num_data = data.nelements();
@@ -193,13 +193,13 @@ SDDoubleCircleGainCalImpl::SDDoubleCircleGainCalImpl() :
 SDDoubleCircleGainCalImpl::~SDDoubleCircleGainCalImpl() {
 }
 
-Double SDDoubleCircleGainCalImpl::getPrimaryBeamSize() const {
+double SDDoubleCircleGainCalImpl::getPrimaryBeamSize() const {
   // ::getPrimaryBeamSize returns the size in radian
   return ::getPrimaryBeamSize(observing_frequency_, antenna_diameter_);
 }
 
-Int SDDoubleCircleGainCalImpl::getDefaultSmoothingSize() const {
-  Int default_size = -1;
+int SDDoubleCircleGainCalImpl::getDefaultSmoothingSize() const {
+  int default_size = -1;
   if (central_region_ > 0.0) {
     default_size = ::getDefaultSmoothingSize(central_region_);
   } else {
@@ -208,12 +208,12 @@ Int SDDoubleCircleGainCalImpl::getDefaultSmoothingSize() const {
   return default_size;
 }
 
-void SDDoubleCircleGainCalImpl::calibrate(Cube<Float> const &data,
-    Vector<Double> const &time, Matrix<Double> const &direction,
-    Vector<Double> &gain_time, Cube<Float> &gain) {
+void SDDoubleCircleGainCalImpl::calibrate(Cube<float> const &data,
+    Vector<double> const &time, Matrix<double> const &direction,
+    Vector<double> &gain_time, Cube<float> &gain) {
 
   // radius of the central region
-  Double radius = getRadius();
+  double radius = getRadius();
 
   LOG << "radius = " << radius << POSTLOG;
 
@@ -221,7 +221,7 @@ void SDDoubleCircleGainCalImpl::calibrate(Cube<Float> const &data,
   auto const data_shape = data.shape();
   size_t const num_pol = ::toUnsigned(data_shape[0]);
   size_t const num_chan = ::toUnsigned(data_shape[1]);
-  assert(time.nelements() == uInt(data_shape[2]));
+  assert(time.nelements() == static_cast<unsigned int>(data_shape[2]));
   assert(direction.shape()[1] == data_shape[2]);
   assert(direction.shape()[0] == 2);
   findDataWithinRadius(radius, time, data, direction, gain_time, gain);
@@ -239,8 +239,8 @@ void SDDoubleCircleGainCalImpl::calibrate(Cube<Float> const &data,
   }
 
   // for each spectral data
-  Vector<Double> work_data(num_gain);
-  Vector<Double> smoothed_data;
+  Vector<double> work_data(num_gain);
+  Vector<double> smoothed_data;
   if (do_smooth_) {
     smoothed_data.resize(num_gain);
   }
@@ -255,7 +255,7 @@ void SDDoubleCircleGainCalImpl::calibrate(Cube<Float> const &data,
 
       // smoothing if necessary
       if (do_smooth_) {
-        Int smooth_size = getEffectiveSmoothingSize();
+        int smooth_size = getEffectiveSmoothingSize();
         if (smooth_size < 2 || static_cast<size_t>(smooth_size) >= num_gain) {
           LOG << LogIO::WARN
               << "data is not smoothed since smoothing size is invalid: "
@@ -293,19 +293,19 @@ void SDDoubleCircleGainCalImpl::calibrate(Cube<Float> const &data,
   }
 }
 
-void SDDoubleCircleGainCalImpl::calibrate(Cube<Float> const &data,
-    Cube<Bool> const &flag, Vector<Double> const &time,
-    Matrix<Double> const &direction, Vector<Double> &gain_time,
-    Cube<Float> &gain, Cube<Bool> &gain_flag) {
+void SDDoubleCircleGainCalImpl::calibrate(Cube<float> const &data,
+    Cube<bool> const &flag, Vector<double> const &time,
+    Matrix<double> const &direction, Vector<double> &gain_time,
+    Cube<float> &gain, Cube<bool> &gain_flag) {
 
   // radius of the central region
-  Double radius = getRadius();
+  double radius = getRadius();
 
   LOG << "radius = " << radius << POSTLOG;
 
   // select data within radius
   auto const data_shape = data.shape();
-  assert(time.nelements() == uInt(data_shape[2]));
+  assert(time.nelements() == static_cast<unsigned int>(data_shape[2]));
   assert(direction.shape()[1] == data_shape[2]);
   assert(direction.shape()[0] == 2);
   findDataWithinRadius(radius, time, data, flag, direction, gain_time, gain,
@@ -313,8 +313,8 @@ void SDDoubleCircleGainCalImpl::calibrate(Cube<Float> const &data,
   doCalibrate(gain_time, gain, gain_flag);
 }
 
-void SDDoubleCircleGainCalImpl::doCalibrate(Vector<Double> &gain_time,
-    Cube<Float> &gain, Cube<Bool> &gain_flag) {
+void SDDoubleCircleGainCalImpl::doCalibrate(Vector<double> &gain_time,
+    Cube<float> &gain, Cube<bool> &gain_flag) {
 
   size_t const num_gain = gain_time.nelements();
   LOG << "num_gain = " << num_gain << POSTLOG;
@@ -335,9 +335,9 @@ void SDDoubleCircleGainCalImpl::doCalibrate(Vector<Double> &gain_time,
   }
 
   // for each spectral data
-  Vector<Double> work_data(num_gain);
-  Vector<Bool> work_flag(num_gain);
-  Vector<Double> smoothed_data(num_gain);
+  Vector<double> work_data(num_gain);
+  Vector<bool> work_flag(num_gain);
+  Vector<double> smoothed_data(num_gain);
   for (size_t ipol = 0; ipol < num_pol; ++ipol) {
     for (size_t ichan = 0; ichan < num_chan; ++ichan) {
       for (size_t idata = 0; idata < num_gain; ++idata) {
@@ -350,7 +350,7 @@ void SDDoubleCircleGainCalImpl::doCalibrate(Vector<Double> &gain_time,
 
       // smoothing if necessary
       if (do_smooth_) {
-        Int smooth_size = getEffectiveSmoothingSize();
+        int smooth_size = getEffectiveSmoothingSize();
         if (smooth_size < 2 || static_cast<size_t>(smooth_size) >= num_gain) {
           LOG << LogIO::WARN
               << "data is not smoothed since smoothing size is invalid: "
@@ -376,7 +376,7 @@ void SDDoubleCircleGainCalImpl::doCalibrate(Vector<Double> &gain_time,
             << "Negative reference value for gain calibration is found. "
             << "No valid calibration solution will be provided" << POSTLOG;
         work_data = 0.0;
-        work_flag = True;
+        work_flag = true;
       } else {
         for (size_t idata = 0; idata < num_gain; ++idata) {
           if (work_data[idata] != 0.0) {
@@ -384,7 +384,7 @@ void SDDoubleCircleGainCalImpl::doCalibrate(Vector<Double> &gain_time,
           }
           else {
             work_data[idata] = 0.0;
-            work_flag[idata] = True;
+            work_flag[idata] = true;
           }
         }
 
@@ -402,7 +402,7 @@ void SDDoubleCircleGainCalImpl::doCalibrate(Vector<Double> &gain_time,
           work_data[idata] = 1.0 / sqrt(work_data[idata]);
         } else {
           work_data[idata] = 0.0;
-          work_flag[idata] = True;
+          work_flag[idata] = true;
         }
       }
 
@@ -417,9 +417,9 @@ void SDDoubleCircleGainCalImpl::doCalibrate(Vector<Double> &gain_time,
   }
 }
 
-Double SDDoubleCircleGainCalImpl::getRadius() {
+double SDDoubleCircleGainCalImpl::getRadius() {
   // radius of the central region
-  Double radius = central_region_;
+  double radius = central_region_;
   if (radius <= 0.0) {
     // use default value: primary beam size
     radius = 0.5 * getPrimaryBeamSize();
@@ -434,10 +434,10 @@ Double SDDoubleCircleGainCalImpl::getRadius() {
   return radius;
 }
 
-Int SDDoubleCircleGainCalImpl::getEffectiveSmoothingSize() {
+int SDDoubleCircleGainCalImpl::getEffectiveSmoothingSize() {
   LOG << "do smoothing with size " << smooth_size_ << POSTLOG;
 
-  Int smooth_size = smooth_size_;
+  int smooth_size = smooth_size_;
   if (smooth_size_ < 0) {
     smooth_size = getDefaultSmoothingSize();
     LOG << "default smoothing size will be used: " << smooth_size
@@ -447,28 +447,28 @@ Int SDDoubleCircleGainCalImpl::getEffectiveSmoothingSize() {
   return smooth_size;
 }
 
-void SDDoubleCircleGainCalImpl::findDataWithinRadius(Double const radius,
-    Vector<Double> const &time, Cube<Float> const &data,
-    Matrix<Double> const &direction, Vector<Double> &gain_time,
-    Cube<Float> &gain) {
-  Cube<Bool> flag(data.shape(), False);
-  Cube<Bool> gain_flag;
+void SDDoubleCircleGainCalImpl::findDataWithinRadius(double const radius,
+    Vector<double> const &time, Cube<float> const &data,
+    Matrix<double> const &direction, Vector<double> &gain_time,
+    Cube<float> &gain) {
+  Cube<bool> flag(data.shape(), false);
+  Cube<bool> gain_flag;
   findDataWithinRadius(radius, time, data, flag, direction, gain_time, gain,
       gain_flag);
 }
 
-void SDDoubleCircleGainCalImpl::findDataWithinRadius(Double const radius,
-    Vector<Double> const &time, Cube<Float> const &data, Cube<Bool> const &flag,
-    Matrix<Double> const &direction, Vector<Double> &gain_time,
-    Cube<Float> &gain, Cube<Bool> &gain_flag) {
+void SDDoubleCircleGainCalImpl::findDataWithinRadius(double const radius,
+    Vector<double> const &time, Cube<float> const &data, Cube<bool> const &flag,
+    Matrix<double> const &direction, Vector<double> &gain_time,
+    Cube<float> &gain, Cube<bool> &gain_flag) {
   size_t num_data = ::toUnsigned(direction.shape()[1]);
   // find data within radius
   Vector<size_t> data_index(num_data);
   size_t num_gain = 0;
   for (size_t i = 0; i < num_data; ++i) {
-    Double x = direction(0, i);
-    Double y = direction(1, i);
-    Double r2 = x * x + y * y;
+    double x = direction(0, i);
+    double y = direction(1, i);
+    double r2 = x * x + y * y;
     if (r2 <= radius * radius) {
       data_index[num_gain] = i;
       num_gain++;
@@ -489,20 +489,20 @@ void SDDoubleCircleGainCalImpl::findDataWithinRadius(Double const radius,
   }
 }
 
-bool SDDoubleCircleGainCalImpl::findTimeRange(Vector<Double> const &time,
-    Vector<Double> const &interval, Matrix<Double> const &direction,
+bool SDDoubleCircleGainCalImpl::findTimeRange(Vector<double> const &time,
+    Vector<double> const &interval, Matrix<double> const &direction,
     TimeRangeList &timerange) {
   // radius of the central region
-  Double radius = getRadius();
+  double radius = getRadius();
 
   // find data within radius
   size_t num_all_data = time.nelements();
   Vector<size_t> data_index(num_all_data);
   size_t num_data = 0;
   for (size_t i = 0; i < num_all_data; ++i) {
-    Double x = direction(0, i);
-    Double y = direction(1, i);
-    Double r2 = x * x + y * y;
+    double x = direction(0, i);
+    double y = direction(1, i);
+    double r2 = x * x + y * y;
     if (r2 <= radius * radius) {
       data_index[num_data] = i;
       num_data++;
@@ -510,8 +510,8 @@ bool SDDoubleCircleGainCalImpl::findTimeRange(Vector<Double> const &time,
   }
 
   // list of time and interval
-  Vector<Double> time_sel(num_data);
-  Vector<Double> interval_sel(num_data);
+  Vector<double> time_sel(num_data);
+  Vector<double> interval_sel(num_data);
   for (size_t i = 0; i < num_data; ++i) {
     time_sel[i] = time[data_index[i]];
     interval_sel[i] = interval[data_index[i]];
@@ -519,20 +519,20 @@ bool SDDoubleCircleGainCalImpl::findTimeRange(Vector<Double> const &time,
 
   // sort
   Sort s(time_sel.data(), num_data);
-  Vector<uInt> index_vector;
-  uInt num_sorted = s.sort(index_vector, num_data);
+  Vector<unsigned int> index_vector;
+  unsigned int num_sorted = s.sort(index_vector, num_data);
   if (num_sorted != index_vector.nelements()) {
     return false;
   }
 
   // conversion from the list of timestamp to TimeRangeList
   timerange.clear();
-  Double time_from = time_sel[index_vector[0]] - 0.5 * interval_sel[index_vector[0]];
-  Double time_to = time_sel[index_vector[0]] + 0.5 * interval_sel[index_vector[0]];
+  double time_from = time_sel[index_vector[0]] - 0.5 * interval_sel[index_vector[0]];
+  double time_to = time_sel[index_vector[0]] + 0.5 * interval_sel[index_vector[0]];
   auto iter = index_vector.begin();
   for (++iter; iter != index_vector.end(); ++iter) {
-    Double current_from = time_sel[*iter] - 0.5 * interval_sel[*iter];
-    Double current_to = time_sel[*iter] + 0.5 * interval_sel[*iter];
+    double current_from = time_sel[*iter] - 0.5 * interval_sel[*iter];
+    double current_to = time_sel[*iter] + 0.5 * interval_sel[*iter];
     if (abs(current_from - time_to) < time_to * DBL_EPSILON) {
       time_to = current_to;
     } else {

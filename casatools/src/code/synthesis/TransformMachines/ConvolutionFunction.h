@@ -41,7 +41,7 @@
 #include <casacore/casa/Logging/LogSink.h>
 #include <casacore/casa/Logging/LogIO.h>
 #include <casacore/casa/Arrays/Vector.h>
-#define CF_TYPE casacore::Double
+#define CF_TYPE double
 
 namespace casa{
   // <summary>  
@@ -79,11 +79,11 @@ namespace casa{
   {
   public:
     ConvolutionFunction():logIO_p(), computeCFAngleRad_p(360.0*M_PI/180.0), rotateCFOTFAngleRad_p(0.1) {};
-    ConvolutionFunction(casacore::Int dim): computeCFAngleRad_p(360.0*M_PI/180.0), rotateCFOTFAngleRad_p(0.1) {nDim=dim;};
+    ConvolutionFunction(int dim): computeCFAngleRad_p(360.0*M_PI/180.0), rotateCFOTFAngleRad_p(0.1) {nDim=dim;};
     virtual ~ConvolutionFunction();
     
     // Set the dimention of the convolution function.
-    virtual void setDimension(casacore::Int n){nDim = n;};
+    virtual void setDimension(int n){nDim = n;};
 
     // Given the pixel co-ordinates and an offset values, this returns
     // the value of the convolution function.  This is however not
@@ -105,38 +105,38 @@ namespace casa{
     // convolution function(s) are computed.
     virtual void makeConvFunction(const casacore::ImageInterface<casacore::Complex>& image,
 				  const VisBuffer& vb,
-				  const casacore::Int wConvSize,
+				  const int wConvSize,
 				  const std::shared_ptr<PolOuterProduct>& pop,
-				  const casacore::Float pa, 
-				  const casacore::Float dpa, 
-				  const casacore::Vector<casacore::Double>& uvScale, const casacore::Vector<casacore::Double>& uvOffset,
-				  const casacore::Matrix<casacore::Double>& vbFreqSelection,
+				  const float pa, 
+				  const float dpa, 
+				  const casacore::Vector<double>& uvScale, const casacore::Vector<double>& uvOffset,
+				  const casacore::Matrix<double>& vbFreqSelection,
 				  CFStore2& cfs,
 				  CFStore2& cfwts,
-				  casacore::Bool fillCF=true) = 0;
+				  bool fillCF=true) = 0;
     // This method computes the average response function.  This is
     // typically image-plane equivalent of the convolution functions,
     // averaged over various axis.  The precise averaging will be
     // implementation dependent in the derived classes.
-    virtual casacore::Bool makeAverageResponse(const VisBuffer& vb, 
+    virtual bool makeAverageResponse(const VisBuffer& vb, 
 				     const casacore::ImageInterface<casacore::Complex>& image,
-				     casacore::ImageInterface<casacore::Float>& theavgPB,
-				     casacore::Bool reset=true) = 0;
-    virtual casacore::Bool makeAverageResponse(const VisBuffer& vb, 
+				     casacore::ImageInterface<float>& theavgPB,
+				     bool reset=true) = 0;
+    virtual bool makeAverageResponse(const VisBuffer& vb, 
 				     const casacore::ImageInterface<casacore::Complex>& image,
 				     casacore::ImageInterface<casacore::Complex>& theavgPB,
-				     casacore::Bool reset=true) = 0;
+				     bool reset=true) = 0;
 
     //
-    virtual void setPolMap(const casacore::Vector<casacore::Int>& polMap) = 0;
-    virtual void setSpwSelection(const casacore::Cube<casacore::Int>& spwChanSelFlag) {spwChanSelFlag_p.assign(spwChanSelFlag);}
-    virtual void setSpwFreqSelection(const casacore::Matrix<casacore::Double>& spwFreqSel) {spwFreqSelection_p.assign(spwFreqSel);}
-    virtual void setRotateCF(const casacore::Double& computeCFAngleRad, const casacore::Double& rotateOTF) 
+    virtual void setPolMap(const casacore::Vector<int>& polMap) = 0;
+    virtual void setSpwSelection(const casacore::Cube<int>& spwChanSelFlag) {spwChanSelFlag_p.assign(spwChanSelFlag);}
+    virtual void setSpwFreqSelection(const casacore::Matrix<double>& spwFreqSel) {spwFreqSelection_p.assign(spwFreqSel);}
+    virtual void setRotateCF(const double& computeCFAngleRad, const double& rotateOTF) 
     {computeCFAngleRad_p=computeCFAngleRad; rotateCFOTFAngleRad_p = rotateOTF;};
 
     //    virtual void setFeedStokes(const casacore::Vector<casacore::Int>& feedStokes) = 0;
-    virtual casacore::Bool findSupport(casacore::Array<casacore::Complex>& func, casacore::Float& threshold,casacore::Int& origin, casacore::Int& R)=0;
-    virtual casacore::Vector<casacore::Double> findPointingOffset(const casacore::ImageInterface<casacore::Complex>& image,
+    virtual bool findSupport(casacore::Array<casacore::Complex>& func, float& threshold,int& origin, int& R)=0;
+    virtual casacore::Vector<double> findPointingOffset(const casacore::ImageInterface<casacore::Complex>& image,
 					      const VisBuffer& vb) = 0;
 
     // virtual void setParams(const casacore::Vector<casacore::Int>& polMap, const casacore::Vector<casacore::Int>& feedStokes)
@@ -144,18 +144,18 @@ namespace casa{
 
     //    virtual void prepareConvFunction(const VisBuffer& vb, CFStore2& cfs)=0;
     virtual void prepareConvFunction(const VisBuffer& vb, VBRow2CFBMapType& theMap)=0;
-    virtual casacore::Matrix<casacore::Int> makeBaselineList(const casacore::Vector<casacore::Int>& antList);
-    virtual casacore::Int mapAntIDToAntType(const casacore::Int& /*ant*/) {return 0;};
+    virtual casacore::Matrix<int> makeBaselineList(const casacore::Vector<int>& antList);
+    virtual int mapAntIDToAntType(const int& /*ant*/) {return 0;};
     virtual void setMiscInfo(const casacore::RecordInterface& /*params*/) {};
     virtual std::shared_ptr<CFTerms> getTerm(const casacore::String& /*name*/) {return NULL;}
   private:
-    casacore::Int nDim;
+    int nDim;
   protected:
     casacore::LogIO& logIO() {return logIO_p;}
     casacore::LogIO logIO_p;
-    casacore::Cube<casacore::Int> spwChanSelFlag_p;
-    casacore::Matrix<casacore::Double> spwFreqSelection_p;
-    casacore::Double computeCFAngleRad_p, rotateCFOTFAngleRad_p;
+    casacore::Cube<int> spwChanSelFlag_p;
+    casacore::Matrix<double> spwFreqSelection_p;
+    double computeCFAngleRad_p, rotateCFOTFAngleRad_p;
   };
 
 };

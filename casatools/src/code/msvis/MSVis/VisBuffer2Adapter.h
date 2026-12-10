@@ -56,7 +56,7 @@ public:
 
     ~VisBuffer2Adapter () {}
 
-    virtual VisBuffer & assign(const VisBuffer &, casacore::Bool = true) {IllegalOperation();}
+    virtual VisBuffer & assign(const VisBuffer &, bool = true) {IllegalOperation();}
 
     virtual VisBuffer * clone () const {IllegalOperation();}
 
@@ -67,28 +67,28 @@ public:
     // <group>
     // Access functions
     //
-    virtual casacore::Int & nCorr() { nCorr_p = vb2_p->nCorrelations(); return nCorr_p;}
-    virtual casacore::Int nCorr() const { return vb2_p-> nCorrelations(); }
+    virtual int & nCorr() { nCorr_p = vb2_p->nCorrelations(); return nCorr_p;}
+    virtual int nCorr() const { return vb2_p-> nCorrelations(); }
 
-    virtual casacore::Int & nChannel() { nChannelsScalar_p = vb2_p-> nChannels(); return nChannelsScalar_p;}
-    virtual casacore::Int nChannel() const { return vb2_p-> nChannels(); }
+    virtual int & nChannel() { nChannelsScalar_p = vb2_p-> nChannels(); return nChannelsScalar_p;}
+    virtual int nChannel() const { return vb2_p-> nChannels(); }
 
-    virtual casacore::Vector<casacore::Int>& channel() { IllegalOperation (); }
-    virtual const casacore::Vector<casacore::Int>& channel() const { IllegalOperation(); }
+    virtual casacore::Vector<int>& channel() { IllegalOperation (); }
+    virtual const casacore::Vector<int>& channel() const { IllegalOperation(); }
 
-    virtual casacore::Int & nRow() { nRows_p = vb2_p->nRows (); return nRows_p;}
+    virtual int & nRow() { nRows_p = vb2_p->nRows (); return nRows_p;}
 
-    virtual casacore::Vector<casacore::Int>& antenna1() { return const_cast<casacore::Vector<casacore::Int>&> (vb2_p-> antenna1());}
-    virtual const casacore::Vector<casacore::Int>& antenna1() const { return vb2_p-> antenna1(); }
+    virtual casacore::Vector<int>& antenna1() { return const_cast<casacore::Vector<int>&> (vb2_p-> antenna1());}
+    virtual const casacore::Vector<int>& antenna1() const { return vb2_p-> antenna1(); }
 
-    virtual casacore::Vector<casacore::Int>& antenna2() { return const_cast<casacore::Vector<casacore::Int>&> (vb2_p-> antenna2());}
-    virtual const casacore::Vector<casacore::Int>& antenna2() const { return vb2_p-> antenna2(); }
+    virtual casacore::Vector<int>& antenna2() { return const_cast<casacore::Vector<int>&> (vb2_p-> antenna2());}
+    virtual const casacore::Vector<int>& antenna2() const { return vb2_p-> antenna2(); }
 
-    virtual casacore::Vector<casacore::Int>& feed1() { return const_cast<casacore::Vector<casacore::Int>&> (vb2_p-> feed1());}
-    virtual const casacore::Vector<casacore::Int>& feed1() const { return vb2_p-> feed1(); }
+    virtual casacore::Vector<int>& feed1() { return const_cast<casacore::Vector<int>&> (vb2_p-> feed1());}
+    virtual const casacore::Vector<int>& feed1() const { return vb2_p-> feed1(); }
 
-    virtual casacore::Vector<casacore::Int>& feed2() { return const_cast<casacore::Vector<casacore::Int>&> (vb2_p-> feed2());}
-    virtual const casacore::Vector<casacore::Int>& feed2() const { return vb2_p-> feed2(); }
+    virtual casacore::Vector<int>& feed2() { return const_cast<casacore::Vector<int>&> (vb2_p-> feed2());}
+    virtual const casacore::Vector<int>& feed2() const { return vb2_p-> feed2(); }
 
     // feed1_pa() and feed2_pa() return an array of parallactic angles
     // (each corresponds to the first receptor of the feed) one for each
@@ -96,17 +96,17 @@ public:
     // the angles for each antenna. These methods are implemented for
     // VisBuffer only to benefit from caching of the feed and antenna IDs.
 
-    virtual casacore::Vector<casacore::Float>& feed1_pa() { IllegalOperation (); }
-    virtual const casacore::Vector<casacore::Float>& feed1_pa() const { return vb2_p-> feedPa1(); }
+    virtual casacore::Vector<float>& feed1_pa() { IllegalOperation (); }
+    virtual const casacore::Vector<float>& feed1_pa() const { return vb2_p-> feedPa1(); }
 
-    virtual casacore::Vector<casacore::Float>& feed2_pa() { IllegalOperation (); }
-    virtual const casacore::Vector<casacore::Float>& feed2_pa() const { return vb2_p-> feedPa2(); }
+    virtual casacore::Vector<float>& feed2_pa() { IllegalOperation (); }
+    virtual const casacore::Vector<float>& feed2_pa() const { return vb2_p-> feedPa2(); }
 
     virtual casacore::Vector<casacore::SquareMatrix<casacore::Complex, 2> >& CJones() { IllegalOperation (); }
     virtual const casacore::Vector<casacore::SquareMatrix<casacore::Complex, 2> >& CJones() const { return vb2_p-> cjones(); }
 
     // Note that feed_pa is a function instead of a cached value
-    virtual casacore::Vector<casacore::Float> feed_pa(casacore::Double time) const{ return vb2_p-> feedPa (time); }
+    virtual casacore::Vector<float> feed_pa(double time) const{ return vb2_p-> feedPa (time); }
 
     // direction1() and direction2() return arrays of directions where
     // the first and the second antenna/feed are pointed to. One value for
@@ -119,75 +119,75 @@ public:
 
 
     // NOMINAL parallactic angle (feed p.a. offset NOT included)
-    virtual casacore::Float parang0(casacore::Double time) const{ return vb2_p-> parang0(time); }
-    virtual casacore::Vector<casacore::Float> parang(casacore::Double time) const{ return vb2_p-> parang(time); }
+    virtual float parang0(double time) const{ return vb2_p-> parang0(time); }
+    virtual casacore::Vector<float> parang(double time) const{ return vb2_p-> parang(time); }
 
     // Note that azel is a function instead of a cached value
-    virtual casacore::MDirection azel0(casacore::Double time) const{ return vb2_p-> azel0(time); }
-    virtual casacore::Vector<casacore::Double>& azel0Vec(casacore::Double , casacore::Vector<casacore::Double>& ) const{ IllegalOperation(); }
-    virtual casacore::Vector<casacore::MDirection> azel(casacore::Double time) const{ return vb2_p-> azel(time); }
-    virtual casacore::Matrix<casacore::Double>& azelMat(casacore::Double , casacore::Matrix<casacore::Double>& ) const{ IllegalOperation(); }
+    virtual casacore::MDirection azel0(double time) const{ return vb2_p-> azel0(time); }
+    virtual casacore::Vector<double>& azel0Vec(double , casacore::Vector<double>& ) const{ IllegalOperation(); }
+    virtual casacore::Vector<casacore::MDirection> azel(double time) const{ return vb2_p-> azel(time); }
+    virtual casacore::Matrix<double>& azelMat(double , casacore::Matrix<double>& ) const{ IllegalOperation(); }
 
     // Hour angle for specified time
-    virtual casacore::Double hourang(casacore::Double time) const{ return vb2_p-> hourang(time); }
+    virtual double hourang(double time) const{ return vb2_p-> hourang(time); }
 
-    virtual casacore::Int fieldId() const { return vb2_p-> fieldId()(0); }
+    virtual int fieldId() const { return vb2_p-> fieldId()(0); }
 
-    virtual casacore::Int& fieldIdRef() { IllegalOperation(); }
+    virtual int& fieldIdRef() { IllegalOperation(); }
 
-    virtual casacore::Int& arrayIdRef() { IllegalOperation(); }
+    virtual int& arrayIdRef() { IllegalOperation(); }
 
-    virtual casacore::Int arrayId() const { return vb2_p-> arrayId()(0); }
+    virtual int arrayId() const { return vb2_p-> arrayId()(0); }
 
     // Return flag for each channel & row
-    virtual casacore::Matrix<casacore::Bool>& flag() { IllegalOperation(); }
-    virtual const casacore::Matrix<casacore::Bool>& flag() const { IllegalOperation(); }
+    virtual casacore::Matrix<bool>& flag() { IllegalOperation(); }
+    virtual const casacore::Matrix<bool>& flag() const { IllegalOperation(); }
 
     // Return flag for each polarization, channel and row
-    virtual casacore::Cube<casacore::Bool>& flagCube() { return const_cast<casacore::Cube<casacore::Bool>&> (vb2_p-> flagCube());}
-    virtual const casacore::Cube<casacore::Bool>& flagCube() const { return vb2_p-> flagCube(); }
+    virtual casacore::Cube<bool>& flagCube() { return const_cast<casacore::Cube<bool>&> (vb2_p-> flagCube());}
+    virtual const casacore::Cube<bool>& flagCube() const { return vb2_p-> flagCube(); }
 
-    virtual casacore::Vector<casacore::Bool>& flagRow() { return const_cast<casacore::Vector<casacore::Bool>&> (vb2_p-> flagRow());}
-    virtual const casacore::Vector<casacore::Bool>& flagRow() const { return vb2_p-> flagRow(); }
+    virtual casacore::Vector<bool>& flagRow() { return const_cast<casacore::Vector<bool>&> (vb2_p-> flagRow());}
+    virtual const casacore::Vector<bool>& flagRow() const { return vb2_p-> flagRow(); }
 
     // Return flags for each polarization, channel, category, and row.
-    virtual casacore::Array<casacore::Bool>& flagCategory() { IllegalOperation (); }
-    virtual const casacore::Array<casacore::Bool>& flagCategory() const { return vb2_p-> flagCategory(); }
+    virtual casacore::Array<bool>& flagCategory() { IllegalOperation (); }
+    virtual const casacore::Array<bool>& flagCategory() const { return vb2_p-> flagCategory(); }
 
-    virtual casacore::Vector<casacore::Int>& scan() { return const_cast<casacore::Vector<casacore::Int>&> (vb2_p-> scan());}
-    virtual const casacore::Vector<casacore::Int>& scan() const { return vb2_p-> scan(); }
+    virtual casacore::Vector<int>& scan() { return const_cast<casacore::Vector<int>&> (vb2_p-> scan());}
+    virtual const casacore::Vector<int>& scan() const { return vb2_p-> scan(); }
 
     // scalar version for convenience, when scan known constant for
     // entire iteration/buffer.
-    virtual casacore::Int scan0() { IllegalOperation(); }
+    virtual int scan0() { IllegalOperation(); }
 
-    virtual casacore::Vector<casacore::Int>& processorId() { return const_cast<casacore::Vector<casacore::Int>&> (vb2_p-> processorId());}
-    virtual const casacore::Vector<casacore::Int>& processorId() const { return vb2_p-> processorId(); }
+    virtual casacore::Vector<int>& processorId() { return const_cast<casacore::Vector<int>&> (vb2_p-> processorId());}
+    virtual const casacore::Vector<int>& processorId() const { return vb2_p-> processorId(); }
 
-    virtual casacore::Vector<casacore::Int>& observationId() { return const_cast<casacore::Vector<casacore::Int>&> (vb2_p-> observationId());}
-    virtual const casacore::Vector<casacore::Int>& observationId() const { return vb2_p-> observationId(); }
+    virtual casacore::Vector<int>& observationId() { return const_cast<casacore::Vector<int>&> (vb2_p-> observationId());}
+    virtual const casacore::Vector<int>& observationId() const { return vb2_p-> observationId(); }
 
-    virtual casacore::Vector<casacore::Int>& stateId() { return const_cast<casacore::Vector<casacore::Int>&> (vb2_p-> stateId());}
-    virtual const casacore::Vector<casacore::Int>& stateId() const { return vb2_p-> stateId(); }
+    virtual casacore::Vector<int>& stateId() { return const_cast<casacore::Vector<int>&> (vb2_p-> stateId());}
+    virtual const casacore::Vector<int>& stateId() const { return vb2_p-> stateId(); }
 
     // Gets SPECTRAL_WINDOW/CHAN_FREQ (in Hz, acc. to the casacore::MS def'n v.2).
-    virtual casacore::Vector<casacore::Double>& frequency() {
-        return const_cast<casacore::Vector<casacore::Double>&> (vb2_p->getFrequencies(0));
+    virtual casacore::Vector<double>& frequency() {
+        return const_cast<casacore::Vector<double>&> (vb2_p->getFrequencies(0));
     }
-    virtual const casacore::Vector<casacore::Double>& frequency() const
+    virtual const casacore::Vector<double>& frequency() const
     {
         return vb2_p->getFrequencies(0);
     }
 
     //if ignoreconv=true..frequency is served as is in the data frame
-    virtual void lsrFrequency(const casacore::Int & spw, casacore::Vector<casacore::Double>& freq, casacore::Bool & convert,
-                              const casacore::Bool ignoreConv = false) const
+    virtual void lsrFrequency(const int & spw, casacore::Vector<double>& freq, bool & convert,
+                              const bool ignoreConv = false) const
     {
         const VisibilityIteratorImpl2 * vi =
 	        dynamic_cast<const VisibilityIteratorImpl2 *>(
 		        dynamic_cast<const VisBufferImpl2 *>(vb2_p)->getViiP());
 
-        casacore::Int frame = -1;
+        int frame = -1;
         if (ignoreConv){
             frame = vi->getObservatoryFrequencyType ();
         }
@@ -200,40 +200,40 @@ public:
         freq = vi->getFrequencies (this->time()(0), frame, spw, vi->msId());
     }
 
-    virtual casacore::Int numberCoh () const { IllegalOperation(); }
+    virtual int numberCoh () const { IllegalOperation(); }
 
     virtual casacore::MDirection & phaseCenter() { IllegalOperation (); }
     virtual casacore::MDirection phaseCenter() const { return vb2_p-> phaseCenter(); }
 
-    virtual casacore::Int polFrame() const { return vb2_p-> polarizationFrame(); }
+    virtual int polFrame() const { return vb2_p-> polarizationFrame(); }
 
-    virtual casacore::Vector<casacore::Int>& corrType() { return const_cast<casacore::Vector<casacore::Int> &> (vb2_p-> correlationTypes()); }
-    virtual const casacore::Vector<casacore::Int>& corrType() const { return vb2_p-> correlationTypes(); }
+    virtual casacore::Vector<int>& corrType() { return const_cast<casacore::Vector<int> &> (vb2_p-> correlationTypes()); }
+    virtual const casacore::Vector<int>& corrType() const { return vb2_p-> correlationTypes(); }
 
-    virtual casacore::Vector<casacore::Float>& sigma() { IllegalOperation (); }
-    virtual const casacore::Vector<casacore::Float>& sigma() const { IllegalOperation(); }
+    virtual casacore::Vector<float>& sigma() { IllegalOperation (); }
+    virtual const casacore::Vector<float>& sigma() const { IllegalOperation(); }
 
-    virtual casacore::Matrix<casacore::Float>& sigmaMat() { IllegalOperation (); }
-    virtual const casacore::Matrix<casacore::Float>& sigmaMat() const { return vb2_p-> sigma(); }
+    virtual casacore::Matrix<float>& sigmaMat() { IllegalOperation (); }
+    virtual const casacore::Matrix<float>& sigmaMat() const { return vb2_p-> sigma(); }
 
-    virtual casacore::Int & spectralWindow() { spectralWindow_p = vb2_p->spectralWindows()(0); return spectralWindow_p;}
-    virtual casacore::Int spectralWindow() const { return vb2_p-> spectralWindows()(0); }
-    virtual casacore::Int polarizationId() const { return vb2_p-> polarizationId(); }
-    virtual casacore::Int& dataDescriptionIdRef() { IllegalOperation(); }
-    virtual casacore::Int dataDescriptionId() const { return vb2_p-> dataDescriptionIds()(0); }
-    virtual casacore::Vector<casacore::Double>& time() { IllegalOperation (); }
-    virtual const casacore::Vector<casacore::Double>& time() const { return vb2_p-> time(); }
+    virtual int & spectralWindow() { spectralWindow_p = vb2_p->spectralWindows()(0); return spectralWindow_p;}
+    virtual int spectralWindow() const { return vb2_p-> spectralWindows()(0); }
+    virtual int polarizationId() const { return vb2_p-> polarizationId(); }
+    virtual int& dataDescriptionIdRef() { IllegalOperation(); }
+    virtual int dataDescriptionId() const { return vb2_p-> dataDescriptionIds()(0); }
+    virtual casacore::Vector<double>& time() { IllegalOperation (); }
+    virtual const casacore::Vector<double>& time() const { return vb2_p-> time(); }
 
-    virtual casacore::Vector<casacore::Double>& timeCentroid() { IllegalOperation (); }
-    virtual const casacore::Vector<casacore::Double>& timeCentroid() const { return vb2_p-> timeCentroid(); }
+    virtual casacore::Vector<double>& timeCentroid() { IllegalOperation (); }
+    virtual const casacore::Vector<double>& timeCentroid() const { return vb2_p-> timeCentroid(); }
 
-    virtual casacore::Vector<casacore::Double>& timeInterval() { IllegalOperation (); }
-    virtual const casacore::Vector<casacore::Double>& timeInterval() const { return vb2_p-> timeInterval(); }
+    virtual casacore::Vector<double>& timeInterval() { IllegalOperation (); }
+    virtual const casacore::Vector<double>& timeInterval() const { return vb2_p-> timeInterval(); }
 
-    virtual casacore::Vector<casacore::Double>& exposure() { IllegalOperation (); }
-    virtual const casacore::Vector<casacore::Double>& exposure() const { return vb2_p-> exposure(); }
+    virtual casacore::Vector<double>& exposure() { IllegalOperation (); }
+    virtual const casacore::Vector<double>& exposure() const { return vb2_p-> exposure(); }
 
-    virtual casacore::Vector<casacore::RigidVector<casacore::Double, 3> >& uvw()
+    virtual casacore::Vector<casacore::RigidVector<double, 3> >& uvw()
     {
         if (uvw_p.empty()){
 
@@ -244,7 +244,7 @@ public:
         return uvw_p;
     }
 
-    virtual const casacore::Vector<casacore::RigidVector<casacore::Double, 3> >& uvw() const
+    virtual const casacore::Vector<casacore::RigidVector<double, 3> >& uvw() const
     {
         if (uvw_p.empty()){
 
@@ -258,14 +258,14 @@ public:
     void
     fillUvw() const {
 
-        const casacore::Matrix<casacore::Double> & u = vb2_p->uvw();
+        const casacore::Matrix<double> & u = vb2_p->uvw();
 
-        casacore::Int nRows = u.shape()(1);
+        int nRows = u.shape()(1);
         uvw_p.resize (nRows);
 
-        for (casacore::Int i = 0; i < nRows; i++){
-            casacore::RigidVector<casacore::Double,3> t;
-            for (casacore::Int j = 0; j < 3; j++){
+        for (int i = 0; i < nRows; i++){
+            casacore::RigidVector<double,3> t;
+            for (int j = 0; j < 3; j++){
                 t (j) = u (j, i);
             }
             uvw_p (i) = t;
@@ -273,8 +273,8 @@ public:
     }
 
 
-    virtual casacore::Matrix<casacore::Double>& uvwMat() { IllegalOperation (); }
-    virtual const casacore::Matrix<casacore::Double>& uvwMat() const { return vb2_p-> uvw(); }
+    virtual casacore::Matrix<double>& uvwMat() { IllegalOperation (); }
+    virtual const casacore::Matrix<double>& uvwMat() const { return vb2_p-> uvw(); }
 
     virtual casacore::Matrix<CStokesVector>& visibility() { IllegalOperation (); }
     virtual const casacore::Matrix<CStokesVector>& visibility() const { IllegalOperation (); }
@@ -290,7 +290,7 @@ public:
 
     virtual casacore::Cube<casacore::Complex>& modelVisCube() { return const_cast<casacore::Cube<casacore::Complex> &> (vb2_p->visCubeModel()); }
 
-    virtual casacore::Cube<casacore::Complex>& modelVisCube(const casacore::Bool & ) { IllegalOperation (); }
+    virtual casacore::Cube<casacore::Complex>& modelVisCube(const bool & ) { IllegalOperation (); }
 
     virtual const casacore::Cube<casacore::Complex>& modelVisCube() const { return vb2_p->visCubeModel(); }
 
@@ -305,27 +305,27 @@ public:
     const casacore::Cube<casacore::Complex>& dataCube(const casacore::MS::PredefinedColumns
                                   whichcol=casacore::MS::DATA) const;
 
-    virtual casacore::Cube<casacore::Float>& floatDataCube() { IllegalOperation(); }
-    virtual const casacore::Cube<casacore::Float>& floatDataCube() const { return vb2_p-> visCubeFloat (); }
+    virtual casacore::Cube<float>& floatDataCube() { IllegalOperation(); }
+    virtual const casacore::Cube<float>& floatDataCube() const { return vb2_p-> visCubeFloat (); }
 
     // Returns the weights for each row averaged over the parallel hand correlations.
-    virtual casacore::Vector<casacore::Float>& weight() { IllegalOperation(); }
-    virtual const casacore::Vector<casacore::Float>& weight() const { IllegalOperation(); }
+    virtual casacore::Vector<float>& weight() { IllegalOperation(); }
+    virtual const casacore::Vector<float>& weight() const { IllegalOperation(); }
 
     // Returns the nPol_p x curNumRow_p weight matrix.
-    virtual casacore::Matrix<casacore::Float>& weightMat() { IllegalOperation(); }
-    virtual const casacore::Matrix<casacore::Float>& weightMat() const { return vb2_p-> weight(); }
+    virtual casacore::Matrix<float>& weightMat() { IllegalOperation(); }
+    virtual const casacore::Matrix<float>& weightMat() const { return vb2_p-> weight(); }
 
     // Is a valid WEIGHT_SPECTRUM available?
-    virtual casacore::Bool existsWeightSpectrum() const { IllegalOperation(); }
+    virtual bool existsWeightSpectrum() const { IllegalOperation(); }
 
-    virtual casacore::Cube<casacore::Float>& weightSpectrum() { IllegalOperation();; }
-    virtual const casacore::Cube<casacore::Float>& weightSpectrum() const { return vb2_p-> weightSpectrum(); }
+    virtual casacore::Cube<float>& weightSpectrum() { IllegalOperation();; }
+    virtual const casacore::Cube<float>& weightSpectrum() const { return vb2_p-> weightSpectrum(); }
 
-    virtual casacore::Matrix<casacore::Float>& imagingWeight(){ IllegalOperation(); }
-    virtual const casacore::Matrix<casacore::Float>& imagingWeight() const{ return vb2_p-> imagingWeight(); }
+    virtual casacore::Matrix<float>& imagingWeight(){ IllegalOperation(); }
+    virtual const casacore::Matrix<float>& imagingWeight() const{ return vb2_p-> imagingWeight(); }
 
-    virtual casacore::Cube<casacore::Float>& weightCube() { IllegalOperation(); }
+    virtual casacore::Cube<float>& weightCube() { IllegalOperation(); }
     //</group>
 
     //<group>
@@ -335,13 +335,13 @@ public:
     // Generic accessor to column ranges of integer type, as specified by
     // enumerations defined in class MSCalEnums. Throws an exception
     // if the enum is not for a recognized integer column.
-    virtual casacore::Vector<casacore::Int> vecIntRange(const MSCalEnums::colDef & ) const{ IllegalOperation(); }
+    virtual casacore::Vector<int> vecIntRange(const MSCalEnums::colDef & ) const{ IllegalOperation(); }
 
     // Antenna id. range (includes both ANTENNA1 and ANTENNA2 columns)
-    virtual casacore::Vector<casacore::Int> antIdRange() const{ IllegalOperation(); }
+    virtual casacore::Vector<int> antIdRange() const{ IllegalOperation(); }
 
     // casacore::Time range
-    virtual casacore::Bool timeRange(casacore::MEpoch & , casacore::MVEpoch & , casacore::MVEpoch & ) const
+    virtual bool timeRange(casacore::MEpoch & , casacore::MVEpoch & , casacore::MVEpoch & ) const
     { IllegalOperation(); }
 
     // Return the row Ids from the original ms. If the ms used is a subset of
@@ -362,31 +362,31 @@ public:
     // MODEL_DATA, CORRECTED_DATA, FLOAT_DATA, FLAG, and WEIGHT_SPECTRUM are
     // present.  It will only treat the first 5 as present if they have already
     // been loaded into the buffer!
-    void channelAve(const casacore::Matrix<casacore::Int>& ){ IllegalOperation(); }
+    void channelAve(const casacore::Matrix<int>& ){ IllegalOperation(); }
 
     // Average channel axis by factor.
-    template<class T> void chanAveVisCube(casacore::Cube<T>& , casacore::Int ){ IllegalOperation(); }
+    template<class T> void chanAveVisCube(casacore::Cube<T>& , int ){ IllegalOperation(); }
 
     // Accumulate channel axis by factor, without applying WEIGHT_SPECTRUM even
     // if it is present.
     // It is primarily intended for averaging WEIGHT_SPECTRUM itself.
-    template<class T> void chanAccCube(casacore::Cube<T>& , casacore::Int ){ IllegalOperation(); }
+    template<class T> void chanAccCube(casacore::Cube<T>& , int ){ IllegalOperation(); }
 
     // This defaults to no conceptual side effects, but usually it is more
     // efficient to let it leave weightSpectrum() in a channel averaged state.
     // restoreWeightSpectrum has no effect if !existsWeightSpectrum().
-    virtual void chanAveFlagCube(casacore::Cube<casacore::Bool>& , const casacore::Int ,
-                         const casacore::Bool  = true){ IllegalOperation(); }
+    virtual void chanAveFlagCube(casacore::Cube<bool>& , const int ,
+                         const bool  = true){ IllegalOperation(); }
 
     // Doesn't do anything if flagcat is degenerate.
-    void chanAveFlagCategory(casacore::Array<casacore::Bool>& flagcat, const casacore::Int nChanOut);
+    void chanAveFlagCategory(casacore::Array<bool>& flagcat, const int nChanOut);
 
     // Form casacore::Stokes parameters from correlations
     //  (these are preliminary versions)
     virtual void formStokes(){ IllegalOperation(); }
     virtual void formStokesWeightandFlag(){ IllegalOperation(); }
     virtual void formStokes(casacore::Cube<casacore::Complex>& ){ IllegalOperation(); }
-    virtual void formStokes(casacore::Cube<casacore::Float>& ){ IllegalOperation(); }    // Will throw up if asked to do all 4.
+    virtual void formStokes(casacore::Cube<float>& ){ IllegalOperation(); }    // Will throw up if asked to do all 4.
 
     // casacore::Sort/unsort the correlations, if necessary
     //  (Rudimentary handling of non-canonically sorted correlations--use with care!)
@@ -395,15 +395,15 @@ public:
 
     // Normalize the visCube by the modelVisCube
     //   (and optionally also divide visCube_p by its normalized amp)
-    virtual void normalize(const casacore::Bool &  = false){ CheckWritability(); vb2Rw_p-> normalize(); }
+    virtual void normalize(const bool &  = false){ CheckWritability(); vb2Rw_p-> normalize(); }
 
     // Fill weightMat according to sigma column
     virtual void resetWeightMat(){ IllegalOperation(); }
 
     // Rotate visibility phase for given vector (dim = nrow of vb) of phases (metres)
-    virtual void phaseCenterShift(const casacore::Vector<casacore::Double>& ){ IllegalOperation(); }
+    virtual void phaseCenterShift(const casacore::Vector<double>& ){ IllegalOperation(); }
     // Rotate visibility phase for phase center offsets (arcsecs)
-    virtual void phaseCenterShift(casacore::Double , casacore::Double ){ IllegalOperation(); }
+    virtual void phaseCenterShift(double , double ){ IllegalOperation(); }
 
     // Update coordinate info - useful for copied VisBuffers that need
     // to retain some state for later reference.
@@ -412,7 +412,7 @@ public:
     // if dirDependent is set to false the expensive direction dependent calculation of parallactic or direction of
     // antenna from pointing table is avoided
     //Add more as needed.
-    virtual void updateCoordInfo(const VisBuffer *  = NULL, const casacore::Bool =true){ IllegalOperation(); }
+    virtual void updateCoordInfo(const VisBuffer *  = NULL, const bool =true){ IllegalOperation(); }
 
     // Set the visibility to a constant, note that this only changes the buffer,
     // no values are written back to tables from here.
@@ -427,10 +427,10 @@ public:
     virtual void setCorrectedVisCube(const casacore::Cube<casacore::Complex>& vis){ CheckWritability(); vb2Rw_p-> setVisCubeCorrected(vis); }
 
     // Like the above, but for FLOAT_DATA, keeping it as real floats.
-    virtual void setFloatDataCube(const casacore::Cube<casacore::Float>& fcube){ CheckWritability(); vb2Rw_p-> setVisCubeFloat(fcube); }
+    virtual void setFloatDataCube(const casacore::Cube<float>& fcube){ CheckWritability(); vb2Rw_p-> setVisCubeFloat(fcube); }
 
     // Set model according to a casacore::Stokes vector
-    virtual void setModelVisCube(const casacore::Vector<casacore::Float>& /*stokes*/){ IllegalOperation (); }
+    virtual void setModelVisCube(const casacore::Vector<float>& /*stokes*/){ IllegalOperation (); }
 
     // Reference external model visibilities
     virtual void refModelVis(const casacore::Matrix<CStokesVector>& ){ IllegalOperation(); }
@@ -445,34 +445,34 @@ public:
         return * msColumns_p;
     }
 
-    virtual  casacore::Int numberAnt () const{ return vb2_p-> nAntennas (); }
+    virtual  int numberAnt () const{ return vb2_p-> nAntennas (); }
 
     // Get all selected spectral windows not just the one in the actual buffer
-    virtual void allSelectedSpectralWindows(casacore::Vector<casacore::Int>& spectralWindows, casacore::Vector<casacore::Int>& nChannels)
+    virtual void allSelectedSpectralWindows(casacore::Vector<int>& spectralWindows, casacore::Vector<int>& nChannels)
     {
         spectralWindows.assign (spectralWindows_p);
         nChannels.assign (nChannels_p);
     }
 
-    virtual void getChannelSelection(casacore::Block< casacore::Vector<casacore::Int> >& ,
-				   casacore::Block< casacore::Vector<casacore::Int> >& ,
-				   casacore::Block< casacore::Vector<casacore::Int> >& ,
-				   casacore::Block< casacore::Vector<casacore::Int> >& ,
-				   casacore::Block< casacore::Vector<casacore::Int> >& ) const { IllegalOperation(); }
-    void allSelectedSpectralWindows(casacore::Vector<casacore::Int>& spws, casacore::Vector<casacore::Int>& nvischan) const ;
+    virtual void getChannelSelection(casacore::Block< casacore::Vector<int> >& ,
+				   casacore::Block< casacore::Vector<int> >& ,
+				   casacore::Block< casacore::Vector<int> >& ,
+				   casacore::Block< casacore::Vector<int> >& ,
+				   casacore::Block< casacore::Vector<int> >& ) const { IllegalOperation(); }
+    void allSelectedSpectralWindows(casacore::Vector<int>& spws, casacore::Vector<int>& nvischan) const ;
 
     // Return the actual msid, useful if using multiple ms to monitor which
     // ms in the  list is being dealt with
-    virtual casacore::Int msId() const { return vb2_p-> msId(); }
+    virtual int msId() const { return vb2_p-> msId(); }
 
     //checked if the ms has changed since the last chunk processed
-    virtual casacore::Bool newMS() const { return vb2_p-> isNewMs(); }
+    virtual bool newMS() const { return vb2_p-> isNewMs(); }
     //get the name of the ms the buffer is at empty string if no visiter is attached
-    virtual casacore::String msName(casacore::Bool =false) const{ return vb2_p-> msName(); }
+    virtual casacore::String msName(bool =false) const{ return vb2_p-> msName(); }
 
-    virtual casacore::Bool newArrayId () const{ return vb2_p-> isNewArrayId (); }
-    virtual casacore::Bool newFieldId () const{ return vb2_p-> isNewFieldId (); }
-    virtual casacore::Bool newSpectralWindow () const{ return vb2_p-> isNewSpectralWindow (); }
+    virtual bool newArrayId () const{ return vb2_p-> isNewArrayId (); }
+    virtual bool newFieldId () const{ return vb2_p-> isNewFieldId (); }
+    virtual bool newSpectralWindow () const{ return vb2_p-> isNewSpectralWindow (); }
 
     //
 
@@ -481,13 +481,13 @@ private:
 
 
     const casacore::MSColumns * msColumns_p; // [use]
-    casacore::Vector<casacore::Int> nChannels_p;
-    casacore::Int nChannelsScalar_p;
-    casacore::Int nCorr_p;
-    casacore::Int nRows_p;
-    casacore::Int spectralWindow_p;
-    casacore::Vector<casacore::Int> spectralWindows_p;
-    mutable casacore::Vector<casacore::RigidVector<casacore::Double, 3> > uvw_p;
+    casacore::Vector<int> nChannels_p;
+    int nChannelsScalar_p;
+    int nCorr_p;
+    int nRows_p;
+    int spectralWindow_p;
+    casacore::Vector<int> spectralWindows_p;
+    mutable casacore::Vector<casacore::RigidVector<double, 3> > uvw_p;
     const vi::VisBuffer2 * vb2_p; // [use]
     vi::VisBuffer2 * vb2Rw_p; // [use]
 

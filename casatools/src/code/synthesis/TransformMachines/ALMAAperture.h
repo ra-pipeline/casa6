@@ -82,44 +82,44 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     virtual void makeFullJones(casacore::ImageInterface<casacore::Complex>& pbImage,
 			       const VisBuffer& vb,
-			       casacore::Bool doSquint, casacore::Int& bandID, casacore::Double freqVal);
+			       bool doSquint, int& bandID, double freqVal);
 
     virtual casacore::String name() {return casacore::String("ALMA Aperture");};
 
-    virtual void applySky(casacore::ImageInterface<casacore::Float>& outputImage,
+    virtual void applySky(casacore::ImageInterface<float>& outputImage,
 			  const VisBuffer& vb, 
-			  const casacore::Bool doSquint=true,
-			  const casacore::Int& cfKey=0,
-			  const casacore::Double freqVal=-1.0)
+			  const bool doSquint=true,
+			  const int& cfKey=0,
+			  const double freqVal=-1.0)
     {
       (void)freqVal;applySky(outputImage, vb, doSquint, cfKey, false);
     };
     virtual void applySky(casacore::ImageInterface<casacore::Complex>& outputImage,
 			  const VisBuffer& vb, 
-			  const casacore::Bool doSquint=true,
-			  const casacore::Int& cfKey=0,
-			  const casacore::Double freqVal=-1.0)
+			  const bool doSquint=true,
+			  const int& cfKey=0,
+			  const double freqVal=-1.0)
     {(void)freqVal;applySky(outputImage, vb, doSquint, cfKey, false);};
 
-    void applySky(casacore::ImageInterface<casacore::Float>& outputImage,
+    void applySky(casacore::ImageInterface<float>& outputImage,
 		  const VisBuffer& vb, 
-		  const casacore::Bool doSquint,
-		  const casacore::Int& cfKey,
-		  const casacore::Bool raytrace); // if true, use raytracing even if canned responses exist
+		  const bool doSquint,
+		  const int& cfKey,
+		  const bool raytrace); // if true, use raytracing even if canned responses exist
     void applySky(casacore::ImageInterface<casacore::Complex>& outputImage,
 		  const VisBuffer& vb, 
-		  const casacore::Bool doSquint,
-		  const casacore::Int& cfKey,
-		  const casacore::Bool raytrace); // if true, use raytracing even if canned responses exist
+		  const bool doSquint,
+		  const int& cfKey,
+		  const bool raytrace); // if true, use raytracing even if canned responses exist
 
-    virtual casacore::Vector<casacore::Int> vbRow2CFKeyMap(const VisBuffer& vb, casacore::Int& nUnique);
+    virtual casacore::Vector<int> vbRow2CFKeyMap(const VisBuffer& vb, int& nUnique);
 
-    void cacheVBInfo(const casacore::String& telescopeName, const casacore::Float& diameter);
+    void cacheVBInfo(const casacore::String& telescopeName, const float& diameter);
     void cacheVBInfo(const VisBuffer& vb);
-    casacore::Int getBandID(const casacore::Double& freq, const casacore::String& telescopeName);
+    int getBandID(const double& freq, const casacore::String& telescopeName);
 
-    virtual void setPolMap(const casacore::Vector<casacore::Int>& polMap) {polMap_p.resize(0);polMap_p=polMap;};
-    virtual void getPolMap(casacore::Vector<casacore::Int>& polMap) {polMap.resize(0);polMap=polMap_p;};
+    virtual void setPolMap(const casacore::Vector<int>& polMap) {polMap_p.resize(0);polMap_p=polMap;};
+    virtual void getPolMap(casacore::Vector<int>& polMap) {polMap.resize(0);polMap=polMap_p;};
     // virtual casacore::Int getConvSize() {return CONVSIZE;};
     // virtual casacore::Int getOversampling() {return OVERSAMPLING;}
     // virtual casacore::Float getConvWeightSizeFactor() {return CONVWTSIZEFACTOR;};
@@ -136,18 +136,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     static ALMAAntennaType antTypeFromName(const casacore::String& name);
     static casacore::String antTypeStrFromType(const ALMAAntennaType& aType);
 
-    static casacore::Int cFKeyFromAntennaTypes(const ALMAAntennaType aT1, const ALMAAntennaType aT2);
-    static casacore::Vector<ALMAAntennaType> antennaTypesFromCFKey(const casacore::Int& cFKey);
+    static int cFKeyFromAntennaTypes(const ALMAAntennaType aT1, const ALMAAntennaType aT2);
+    static casacore::Vector<ALMAAntennaType> antennaTypesFromCFKey(const int& cFKey);
 
     // generate the lists of antenna types for the whole vb
     casacore::Vector<ALMAAntennaType> antTypeList(const VisBuffer& vb);
 
-    casacore::Int getVisParams(const VisBuffer& vb, const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem());
-    casacore::Int makePBPolnCoords(const VisBuffer&vb,
-			 const casacore::Int& convSize,
-			 const casacore::Int& convSampling,
+    int getVisParams(const VisBuffer& vb, const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem());
+    int makePBPolnCoords(const VisBuffer&vb,
+			 const int& convSize,
+			 const int& convSampling,
 			 const casacore::CoordinateSystem& skyCoord,
-			 const casacore::Int& skyNx, const casacore::Int& skyNy,
+			 const int& skyNx, const int& skyNy,
 			 casacore::CoordinateSystem& feedCoord);
 
     void destroyAntResp(){ delete aR_p; aR_p=0;};
@@ -155,9 +155,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   private:
     static AntennaResponses* aR_p; // shared between all instances of this class
-    static casacore::Bool orderMattersInCFKey;
-    casacore::Vector<casacore::Int> polMap_p;
-    casacore::Bool haveCannedResponses_p; // true if there are precalculated response images available
+    static bool orderMattersInCFKey;
+    casacore::Vector<int> polMap_p;
+    bool haveCannedResponses_p; // true if there are precalculated response images available
     casacore::Vector<ALMAAntennaType> antTypeMap_p; // maps antenna id to antenna type
     casacore::Vector<casacore::PagedImage<casacore::Complex>* > respImage_p;
   };

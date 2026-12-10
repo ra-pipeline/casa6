@@ -131,13 +131,13 @@ using FitterType = typename casacore::NumericTraits<T>::PrecisionType;
 
 
     // Constructor.  Fitting weights are assumed all unity.
-    ImageFit1D(std::shared_ptr<const casacore::ImageInterface<T> > image, casacore::uInt axis=0);
+    ImageFit1D(std::shared_ptr<const casacore::ImageInterface<T> > image, unsigned int axis=0);
 
     // Constructor with fitting weights image.  The data and weights images must
     // be the same shape.
     ImageFit1D(
     	std::shared_ptr<const casacore::ImageInterface<T> > image,
-    	std::shared_ptr<const casacore::ImageInterface<T> > weights, casacore::uInt axis=0
+    	std::shared_ptr<const casacore::ImageInterface<T> > weights, unsigned int axis=0
     );
 
     // Destructor
@@ -178,8 +178,8 @@ using FitterType = typename casacore::NumericTraits<T>::PrecisionType;
 
     void setData (
     	const casacore::IPosition& pos, const ImageFit1D<T>::AbcissaType type,
-    	const casacore::Bool doAbs=true, const casacore::Double* const &abscissaDivisor=0,
-    	casacore::Array<casacore::Double> (*xfunc)(const casacore::Array<casacore::Double>&)=0,
+    	const bool doAbs=true, const double* const &abscissaDivisor=0,
+    	casacore::Array<double> (*xfunc)(const casacore::Array<double>&)=0,
     	casacore::Array<FitterType> (*yfunc)(const casacore::Array<FitterType>&)=0
     );
 
@@ -215,7 +215,7 @@ using FitterType = typename casacore::NumericTraits<T>::PrecisionType;
     // All of the parameters created by this function will be solved for
     // by default. You can recover the list of elements with function getList.
     // Status is returned, if false, error message can be recovered with <src>errorMessage</src>
-    void setGaussianElements (casacore::uInt nGauss);
+    void setGaussianElements (unsigned int nGauss);
 
     // Clear the SpectralList of elements to be fit for
     void clearList () {_fitter.clearList();};
@@ -223,19 +223,19 @@ using FitterType = typename casacore::NumericTraits<T>::PrecisionType;
     // Do the fit and return convergence status.  Errors in the fitting
     // process will generate an casacore::AipsError exception and you should catch
     // these yourself.
-    casacore::Bool fit ();
+    bool fit ();
 
     // Get Chi Squared of fit
-    casacore::Double getChiSquared () const {return _fitter.getChiSquared();}
+    double getChiSquared () const {return _fitter.getChiSquared();}
 
     // Get number of iterations for last fit
-    casacore::Double getNumberIterations () const {return _fitter.getNumberIterations();}
+    double getNumberIterations () const {return _fitter.getNumberIterations();}
 
     // Recover the list of elements.  You can get the elements
     // as initially estimated (fit=false), or after fitting 
     // (fit=true).  In the latter case, the SpectralElements
     // hold the parameters and errors of the fit.
-    const SpectralList& getList (casacore::Bool fit=true) const {return _fitter.getList(fit);};
+    const SpectralList& getList (bool fit=true) const {return _fitter.getList(fit);};
 
     // Recover vectors for the estimate, fit and residual.
     // If you don't specify which element, all elements are included
@@ -243,32 +243,32 @@ using FitterType = typename casacore::NumericTraits<T>::PrecisionType;
     // condition exists (e.g. asking for fit before you do one). In this
     // case an error message can be recovered with function <src>errorMessage</src>.
     //<group>
-    casacore::Vector<T> getEstimate (casacore::Int which=-1) const;
-    casacore::Vector<T> getFit (casacore::Int which=-1) const;
-    casacore::Vector<T> getResidual (casacore::Int which=-1, casacore::Bool fit=true)  const;
+    casacore::Vector<T> getEstimate (int which=-1) const;
+    casacore::Vector<T> getFit (int which=-1) const;
+    casacore::Vector<T> getResidual (int which=-1, bool fit=true)  const;
     //</group>
 
-    casacore::Bool setXMask(const std::set<casacore::uInt>& indices, casacore::Bool specifiedPixelsAreGood) {
+    bool setXMask(const std::set<unsigned int>& indices, bool specifiedPixelsAreGood) {
     	return _fitter.setXMask(indices, specifiedPixelsAreGood);
     }
 
     // get data mask
-    casacore::Vector<casacore::Bool> getDataMask () const {return _fitter.getDataMask();};
+    casacore::Vector<bool> getDataMask () const {return _fitter.getDataMask();};
 
     // Get Total Mask (data and range mask)
-    casacore::Vector<casacore::Bool> getTotalMask () const {return _fitter.getTotalMask();};
+    casacore::Vector<bool> getTotalMask () const {return _fitter.getTotalMask();};
 
     // did the fit succeed? should only be called after fit().
-    casacore::Bool succeeded() const;
+    bool succeeded() const;
 
     // did the fit converge? should only be called after fit().
-    casacore::Bool converged() const;
+    bool converged() const;
 
     // Helper function.  Sets up the casacore::CoordinateSystem to reflect the choice of
     // abcissa unit and the doppler (if the axis is spectral).
-    static casacore::Bool setAbcissaState (casacore::String& errMsg, ImageFit1D<T>::AbcissaType& type,
+    static bool setAbcissaState (casacore::String& errMsg, ImageFit1D<T>::AbcissaType& type,
                                  casacore::CoordinateSystem& cSys, const casacore::String& xUnit,
-                                 const casacore::String& doppler, casacore::uInt pixelAxis);
+                                 const casacore::String& doppler, unsigned int pixelAxis);
 
 
     // flag the solution as invalid based on external criteria.
@@ -276,32 +276,32 @@ using FitterType = typename casacore::NumericTraits<T>::PrecisionType;
 
     // is the solution valid? If false, some external logic has
     // called invalidate()
-    casacore::Bool isValid() const;
+    bool isValid() const;
 
     // Set the abscissa values prior to running setData. If this is done, then
     // the abscissa values will not be recomputed when setData is called.
     // This can imporove performance if, for example, you are looping over several fitters for
     // which you know the abscissa values do not change.
-    void setAbscissa(const casacore::Vector<casacore::Double>& x) { _x.assign(x); }
+    void setAbscissa(const casacore::Vector<double>& x) { _x.assign(x); }
 
     // make the abscissa values, <src>x</src>. If <src>type</src>=IN_NATIVE
     // and <src>abscissaDivisor is not null, then divide the native values
     // by the value pointed to by <src>abscissaDivisor</src> in making the abscissa
     // values.
-    casacore::Vector<casacore::Double> makeAbscissa (
+    casacore::Vector<double> makeAbscissa (
 		   ImageFit1D<T>::AbcissaType type,
-		   casacore::Bool doAbs, const casacore::Double* const &abscissaDivisor
+		   bool doAbs, const double* const &abscissaDivisor
    );
 private:
    std::shared_ptr<const casacore::ImageInterface<T> > _image, _weights;
-   casacore::uInt _axis;
+   unsigned int _axis;
 
 // In the future I will be able to template the fitter on T. For now
 // it must be Double.
 
    ProfileFit1D<FitterType> _fitter;
-   casacore::Bool _converged, _success, _isValid;
-   casacore::Vector<casacore::Double> _x, _unityWeights, _weightSlice;
+   bool _converged, _success, _isValid;
+   casacore::Vector<double> _x, _unityWeights, _weightSlice;
    casacore::IPosition _sliceShape;
    
    // Disallow default constructor

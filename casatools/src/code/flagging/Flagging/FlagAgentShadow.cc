@@ -36,13 +36,13 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
 // Definition of static members for common pre-processing
-vector<Int> FlagAgentShadow::shadowedAntennas_p;
+vector<int> FlagAgentShadow::shadowedAntennas_p;
 casa::async::Mutex FlagAgentShadow::staticMembersMutex_p;
 vector<bool> FlagAgentShadow::startedProcessing_p;
 bool FlagAgentShadow::preProcessingDone_p = false;
-uShort FlagAgentShadow::nAgents_p = 0;
+unsigned short FlagAgentShadow::nAgents_p = 0;
 
-FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, Bool writePrivateFlagCube, Bool flag):
+FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, bool writePrivateFlagCube, bool flag):
 				FlagAgentBase(dh,config,ROWS_PREPROCESS_BUFFER,writePrivateFlagCube,flag)
 {
 	setAgentParameters(config);
@@ -71,8 +71,8 @@ FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, Bool writeP
 	// Append the supplied additional antennas to COPIES of existing base-class lists.
 
 	// Append to existing lists of antenna info.
-	Int nAntsInMS = flagDataHandler_p->antennaNames_p->nelements();
-	Int nNewAnts=0;
+	int nAntsInMS = flagDataHandler_p->antennaNames_p->nelements();
+	int nNewAnts=0;
 
 
 	//  antennaNames_p
@@ -87,9 +87,9 @@ FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, Bool writeP
 		//cout << " Additional Antennas : " << recprint.str() << endl;
 
 		// TODO : Verify input Record. If invalid, print warning and proceed with no extra antennas.
-		Bool validants=true;
+		bool validants=true;
 		String errorReason;
-		for(Int anew=0; anew<(Int) additionalAntennas_p.nfields(); anew++)
+		for(int anew=0; anew<(int) additionalAntennas_p.nfields(); anew++)
 		{
 			// Extract the record.
 			Record arec = additionalAntennas_p.subRecord(RecordFieldId(casacore::ValueToString(anew)));
@@ -113,7 +113,7 @@ FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, Bool writeP
 			}
 			else
 			{
-				Array<Double> tpos;
+				Array<double> tpos;
 				arec.get( RecordFieldId(String("position")) , tpos );
 				if(tpos.shape() != IPosition(1,3))
 				{
@@ -142,7 +142,7 @@ FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, Bool writeP
 	shadowAntennaDiameters_p.resize(nAntsInMS+nNewAnts);
 
 	// Copy existing antennas into these arrays
-	for(Int antid=0;antid<nAntsInMS;antid++)
+	for(int antid=0;antid<nAntsInMS;antid++)
 	{
 		shadowAntennaPositions_p[antid] = flagDataHandler_p->antennaPositions_p->operator()(antid);
 		///shadowAntennaNames_p[antid] = flagDataHandler_p->antennaNames_p->operator()(antid);
@@ -150,20 +150,20 @@ FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, Bool writeP
 	}
 
 	// If any additional antennas are given, and are valid, add them to the lists
-	for(Int antid=0;antid<nNewAnts;antid++)
+	for(int antid=0;antid<nNewAnts;antid++)
 	{
 		// Extract the record.
 		Record arec = additionalAntennas_p.subRecord(RecordFieldId(casacore::ValueToString(antid)));
 
 		// Extract and add new positions
-		Array<Double> aposarr;
+		Array<double> aposarr;
 		arec.get( RecordFieldId(String("position")) , aposarr );
-		Vector<Double> aposvec(aposarr);
+		Vector<double> aposvec(aposarr);
 		MVPosition apos(aposvec(0),aposvec(1),aposvec(2));
 		shadowAntennaPositions_p[nAntsInMS+antid] = MPosition(apos,MPosition::Types(MPosition::ITRF));
 
 		// Extract and add new diameters
-		Double adia;
+		double adia;
 		arec.get( RecordFieldId(String("diameter")) , adia );
 		shadowAntennaDiameters_p[nAntsInMS+antid] = adia;
 
@@ -291,23 +291,23 @@ FlagAgentShadow::preProcessBufferCore(const vi::VisBuffer2 &/*visBuffer*/)
 //                The only situation where phasecenter is inaccurate, is on-the-fly mosaicing, but
 //                unless one is doing an on-the-fly mosaic of the whole sky, using a single phase-center (!!!)
 //                this will not adversely affect shadow flags.
-void FlagAgentShadow::calculateShadowedAntennas(const vi::VisBuffer2 &visBuffer, Int rownr)
+void FlagAgentShadow::calculateShadowedAntennas(const vi::VisBuffer2 &visBuffer, int rownr)
 {
 	// Init the list of antennas.
 	shadowedAntennas_p.clear();
-	Double u,v,w, uvDistance;
-	Int nAnt = shadowAntennaDiameters_p.nelements();
+	double u,v,w, uvDistance;
+	int nAnt = shadowAntennaDiameters_p.nelements();
 
 	// Init the list of baselines, to later decide which to read and which to recalculate.
-	Vector<Bool> listBaselines(nAnt*(nAnt-1)/2);
+	Vector<bool> listBaselines(nAnt*(nAnt-1)/2);
 	listBaselines = false;
 
 	// We know the starting row for this timestep. Find the ending row.
 	// This assumes that all baselines are grouped together.
 	// This is guaranteed by the sort-order defined for the visIterator.
-	Int endrownr = rownr;
-	Double timeval = visBuffer.timeCentroid()(rownr) ;
-	for (Int row_i=rownr;row_i<visBuffer.nRows();row_i++)
+	int endrownr = rownr;
+	double timeval = visBuffer.timeCentroid()(rownr) ;
+	for (int row_i=rownr;row_i<visBuffer.nRows();row_i++)
 	{
 		if(timeval < visBuffer.timeCentroid()(row_i)) // we have touched the next timestep
 		{
@@ -325,7 +325,7 @@ void FlagAgentShadow::calculateShadowedAntennas(const vi::VisBuffer2 &visBuffer,
 	// (1) Now, for all rows between 'rownr' and 'endrownr', calculate shadowed Ants.
 	// This row range represents all listed baselines in the "current" timestep.
 	// For those, we take the u,v,w from the UVW column of the MS
-    for (Int row_i=rownr;row_i<=endrownr;row_i++)
+    for (int row_i=rownr;row_i<=endrownr;row_i++)
       {
 	// Retrieve antenna ids
 	auto antenna1 = visBuffer.antenna1()(row_i);
@@ -359,10 +359,10 @@ void FlagAgentShadow::calculateShadowedAntennas(const vi::VisBuffer2 &visBuffer,
 		computeAntUVW(visBuffer, rownr);
 
 		// For all untouched baselines, calculate uvw and check for shadows.
-		for (Int antenna1=0; antenna1<nAnt; antenna1++)
+		for (int antenna1=0; antenna1<nAnt; antenna1++)
 		{
-			Double u1=uvwAnt_p(0,antenna1), v1=uvwAnt_p(1,antenna1), w1=uvwAnt_p(2,antenna1);
-			for (Int antenna2=antenna1; antenna2<nAnt; antenna2++)
+			double u1=uvwAnt_p(0,antenna1), v1=uvwAnt_p(1,antenna1), w1=uvwAnt_p(2,antenna1);
+			for (int antenna2=antenna1; antenna2<nAnt; antenna2++)
 			{
 				// Check if this row corresponds to autocorrelation (Antennas don't shadow themselves)
 				if (antenna1 == antenna2) continue;
@@ -370,7 +370,7 @@ void FlagAgentShadow::calculateShadowedAntennas(const vi::VisBuffer2 &visBuffer,
 				// Proceed only if we don't already have this.
 				if(listBaselines[baselineIndex(nAnt,antenna1,antenna2)] == false)
 				{
-					Double u2=uvwAnt_p(0,antenna2), v2=uvwAnt_p(1,antenna2), w2=uvwAnt_p(2,antenna2);
+					double u2=uvwAnt_p(0,antenna2), v2=uvwAnt_p(1,antenna2), w2=uvwAnt_p(2,antenna2);
 
 					u = u2-u1;
 					v = v2-v1;
@@ -392,17 +392,17 @@ void FlagAgentShadow::calculateShadowedAntennas(const vi::VisBuffer2 &visBuffer,
 
 }// end of calculateShadowedAntennas
 
-uInt FlagAgentShadow::baselineIndex(uInt nAnt, uInt a1, uInt a2)
+unsigned int FlagAgentShadow::baselineIndex(unsigned int nAnt, unsigned int a1, unsigned int a2)
 {
-	uInt bindex = (nAnt-1)*nAnt/2 - ((nAnt-1)-a1)*((nAnt-1)-a1+1)/2 + a2-a1-1 ;
+	unsigned int bindex = (nAnt-1)*nAnt/2 - ((nAnt-1)-a1)*((nAnt-1)-a1+1)/2 + a2-a1-1 ;
 	AlwaysAssert( bindex < nAnt*(nAnt-1)/2 ,AipsError);
 	return bindex;
 }
 
 
-void FlagAgentShadow::decideBaselineShadow(Double uvDistance, Double w, Int antenna1, Int antenna2)
+void FlagAgentShadow::decideBaselineShadow(double uvDistance, double w, int antenna1, int antenna2)
 {
-	Double antennaDiameter1,antennaDiameter2, antennaDistance;
+	double antennaDiameter1,antennaDiameter2, antennaDistance;
 
 	// Get antenna diameter
 	antennaDiameter1 = shadowAntennaDiameters_p[antenna1];
@@ -457,10 +457,10 @@ void FlagAgentShadow::decideBaselineShadow(Double uvDistance, Double w, Int ante
 ///  -- TOCHECK : Should we use vb.timeCentroid() ??  This gives closest results so far, for real and simulated data.
 /// NOTE : We are using vb.phasecenter() instead of vb.direction() because of a performance hit
 ///            and thread-safety problems with vb.direction1().
-Bool FlagAgentShadow::computeAntUVW(const vi::VisBuffer2 &vb, Int rownr)
+bool FlagAgentShadow::computeAntUVW(const vi::VisBuffer2 &vb, int rownr)
 {
 	// Get time and timeinterval from the visbuffer.
-	Double Time;
+	double Time;
 
 	// Centroid gives the closest values to uvws in the MS. For simulated data, gives exact values.
 	Time = vb.timeCentroid()(rownr);
@@ -496,7 +496,7 @@ Bool FlagAgentShadow::computeAntUVW(const vi::VisBuffer2 &vb, Int rownr)
 	if(refdirJ2000.getRef().getType() != MDirection::J2000)
 		throw(AipsError("Internal FlagAgentShadow restriction : Conversion to J2000 did not work"));
 
-	Int nAnt = shadowAntennaDiameters_p.nelements();
+	int nAnt = shadowAntennaDiameters_p.nelements();
 	if(uvwAnt_p.shape() != IPosition(2,3,nAnt))
 	{
 		uvwAnt_p.resize(3,nAnt);
@@ -504,7 +504,7 @@ Bool FlagAgentShadow::computeAntUVW(const vi::VisBuffer2 &vb, Int rownr)
 
 	MBaseline::Convert elconv(basMeas, MBaseline::Ref(MBaseline::J2000));
 	Muvw::Convert uvwconv(Muvw(), Muvw::Ref(Muvw::J2000, measFrame));
-	for(Int k=0; k< nAnt; ++k)
+	for(int k=0; k< nAnt; ++k)
 	{
 		MPosition antpos=shadowAntennaPositions_p(k);   // msc.antenna().positionMeas()(k);
 
@@ -521,7 +521,7 @@ Bool FlagAgentShadow::computeAntUVW(const vi::VisBuffer2 &vb, Int rownr)
 
 
 bool
-FlagAgentShadow::computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &/*flags*/, uInt row)
+FlagAgentShadow::computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &/*flags*/, unsigned int row)
 {
 	// If we have advanced to a new timestep, calculate new antenna UVW values and shadowed antennas
 	// This function resets and fills 'shadowedAntennas_p'.
@@ -533,8 +533,8 @@ FlagAgentShadow::computeRowFlags(const vi::VisBuffer2 &visBuffer, FlagMapper &/*
 
 	bool flagRow = false;
 	// Flag row if either antenna1 or antenna2 are in the list of shadowed antennas
-	Int antenna1 = visBuffer.antenna1()[row];
-	Int antenna2 = visBuffer.antenna2()[row];
+	int antenna1 = visBuffer.antenna1()[row];
+	int antenna2 = visBuffer.antenna2()[row];
 	if (	(std::find (shadowedAntennas_p.begin(), shadowedAntennas_p.end(), antenna1) != shadowedAntennas_p.end()) or
 			(std::find (shadowedAntennas_p.begin(), shadowedAntennas_p.end(), antenna2) != shadowedAntennas_p.end()) )
 	{

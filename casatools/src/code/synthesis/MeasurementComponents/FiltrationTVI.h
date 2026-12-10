@@ -153,7 +153,7 @@ public:
 
   // Methods to control chunk iterator
 
-  virtual void originChunks (casacore::Bool forceRewind = false);
+  virtual void originChunks (bool forceRewind = false);
   virtual void nextChunk ();
 
   // Return the number of rows in the current iteration
@@ -174,11 +174,11 @@ public:
 
   // Return antenna1
 
-  virtual void antenna1(casacore::Vector<casacore::Int> & ant1) const;
+  virtual void antenna1(casacore::Vector<int> & ant1) const;
 
   // Return antenna2
 
-  virtual void antenna2(casacore::Vector<casacore::Int> & ant2) const;
+  virtual void antenna2(casacore::Vector<int> & ant2) const;
 
   // Return actual time interval
 
@@ -186,52 +186,52 @@ public:
 
   // Return feed1
 
-  virtual void feed1(casacore::Vector<casacore::Int> & fd1) const;
+  virtual void feed1(casacore::Vector<int> & fd1) const;
 
   // Return feed2
 
-  virtual void feed2(casacore::Vector<casacore::Int> & fd2) const;
+  virtual void feed2(casacore::Vector<int> & fd2) const;
 
   // Return the current FieldId
 
-  virtual void fieldIds(casacore::Vector<casacore::Int>&) const;
+  virtual void fieldIds(casacore::Vector<int>&) const;
 
   // Return the current ArrayId
 
-  virtual void arrayIds(casacore::Vector<casacore::Int>&) const;
+  virtual void arrayIds(casacore::Vector<int>&) const;
 
   // Return flag for each polarization, channel and row
 
-  virtual void flag(casacore::Cube<casacore::Bool> & flags) const;
+  virtual void flag(casacore::Cube<bool> & flags) const;
 
   // Return flag for each channel & row
 
-  virtual void flag(casacore::Matrix<casacore::Bool> & flags) const;
+  virtual void flag(casacore::Matrix<bool> & flags) const;
 
   // Return flags for each polarization, channel, category, and row.
 
   virtual void flagCategory(
-  casacore::Array<casacore::Bool> & flagCategories) const;
+  casacore::Array<bool> & flagCategories) const;
 
   // Return row flag
 
-  virtual void flagRow(casacore::Vector<casacore::Bool> & rowflags) const;
+  virtual void flagRow(casacore::Vector<bool> & rowflags) const;
 
   // Return the OBSERVATION_IDs
 
-  virtual void observationId(casacore::Vector<casacore::Int> & obsids) const;
+  virtual void observationId(casacore::Vector<int> & obsids) const;
 
   // Return the PROCESSOR_IDs
 
-  virtual void processorId(casacore::Vector<casacore::Int> & procids) const;
+  virtual void processorId(casacore::Vector<int> & procids) const;
 
   // Return scan number
 
-  virtual void scan(casacore::Vector<casacore::Int> & scans) const;
+  virtual void scan(casacore::Vector<int> & scans) const;
 
   // Return the STATE_IDs
 
-  virtual void stateId(casacore::Vector<casacore::Int> & stateids) const;
+  virtual void stateId(casacore::Vector<int> & stateids) const;
 
   // Return feed configuration matrix for specified antenna
 
@@ -240,11 +240,11 @@ public:
 
   // Return sigma
 
-  virtual void sigma(casacore::Matrix<casacore::Float> & sigmat) const;
+  virtual void sigma(casacore::Matrix<float> & sigmat) const;
 
   // Return current SpectralWindow
 
-  virtual void spectralWindows(casacore::Vector<casacore::Int> & spws) const;
+  virtual void spectralWindows(casacore::Vector<int> & spws) const;
 
   // Return MJD midpoint of interval.
 
@@ -272,7 +272,7 @@ public:
 
   // Return FLOAT_DATA as a casacore::Cube (npol, nchan, nrow) if found in the MS.
 
-  virtual void floatData(casacore::Cube<casacore::Float> & fcube) const;
+  virtual void floatData(casacore::Cube<float> & fcube) const;
 
   // Return the shape of the visibility Cube
 
@@ -280,12 +280,12 @@ public:
 
   // Return weight
 
-  virtual void weight(casacore::Matrix<casacore::Float> & wtmat) const;
+  virtual void weight(casacore::Matrix<float> & wtmat) const;
 
   // Return weightspectrum (a weight for each channel)
 
-  virtual void weightSpectrum(casacore::Cube<casacore::Float> & wtsp) const;
-  virtual void sigmaSpectrum(casacore::Cube<casacore::Float> & wtsp) const;
+  virtual void weightSpectrum(casacore::Cube<float> & wtsp) const;
+  virtual void sigmaSpectrum(casacore::Cube<float> & wtsp) const;
 
   //   +=========================+
   //   |                         |
@@ -293,7 +293,7 @@ public:
   //   |                         |
   //   +=========================+
 
-  virtual void dataDescriptionIds(casacore::Vector<casacore::Int> &) const;
+  virtual void dataDescriptionIds(casacore::Vector<int> &) const;
 
 protected:
 
@@ -307,8 +307,8 @@ private:
 
   casacore::Record configuration_p;
   Filter *filter_p;
-  casacore::Int num_filtrates_p;
-  casacore::Vector<casacore::Bool> is_filtrate_p;
+  int num_filtrates_p;
+  casacore::Vector<bool> is_filtrate_p;
 
   // boolean flag for each subchunk in the current chunk (True: valid, False: invalid)
   casacore::Vector<bool> is_valid_subchunk_p;

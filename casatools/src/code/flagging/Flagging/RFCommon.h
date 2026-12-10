@@ -38,7 +38,7 @@
 namespace casa { //# NAMESPACE CASA - BEGIN
 
 // RFAs use bitwise flags
-typedef casacore::uInt RFlagWord;
+typedef unsigned int RFlagWord;
 typedef casacore::Vector<RFlagWord> FlagVector;
 typedef casacore::Matrix<RFlagWord> FlagMatrix;
 
@@ -149,7 +149,7 @@ public:
    
 
 // short inline function for checking the type of a record field
-inline casacore::Bool fieldType ( const casacore::RecordInterface &parm,
+inline bool fieldType ( const casacore::RecordInterface &parm,
                                   const casacore::String &id,casacore::DataType type,
                                   casacore::DataType type2 = casacore::TpNumberOfTypes )
 {
@@ -160,7 +160,7 @@ inline casacore::Bool fieldType ( const casacore::RecordInterface &parm,
 }
     
 // short inline function for checking a field's data type against some function
-inline casacore::Bool isField ( const casacore::RecordInterface &parm,const casacore::String &id,casacore::Bool (*func)(casacore::DataType) )
+inline bool isField ( const casacore::RecordInterface &parm,const casacore::String &id,bool (*func)(casacore::DataType) )
 {
   if( !parm.isDefined(id) )
     return false;
@@ -169,7 +169,7 @@ inline casacore::Bool isField ( const casacore::RecordInterface &parm,const casa
 }
 
 // short inline function for checking that a field is a non-empty record
-inline casacore::Bool isValidRecord ( const casacore::RecordInterface &parm,const casacore::String &id)
+inline bool isValidRecord ( const casacore::RecordInterface &parm,const casacore::String &id)
 {
   if( !parm.isDefined(id) || parm.dataType(id) != casacore::TpRecord )
     return false;
@@ -178,7 +178,7 @@ inline casacore::Bool isValidRecord ( const casacore::RecordInterface &parm,cons
     
 // casacore::Short inline function for checking if a record field is "set",
 // i.e. exists, and is not an empty array or a boolean false.
-inline casacore::Bool isFieldSet ( const casacore::RecordInterface &parm,const casacore::String &id )
+inline bool isFieldSet ( const casacore::RecordInterface &parm,const casacore::String &id )
 {
   return parm.isDefined(id) && parm.shape(id).product() &&
           ( parm.dataType(id) != casacore::TpBool || parm.asBool(id) );
@@ -186,7 +186,7 @@ inline casacore::Bool isFieldSet ( const casacore::RecordInterface &parm,const c
     
 // casacore::Short inline function for returning the number of elements in a field
 // (0 for no field, 1 for scalar, >1 for arrays)
-inline casacore::uInt fieldSize ( const casacore::RecordInterface &parm,const casacore::String &id )
+inline unsigned int fieldSize ( const casacore::RecordInterface &parm,const casacore::String &id )
 {
   return parm.isDefined(id) ? parm.shape(id).product() : 0;
 }

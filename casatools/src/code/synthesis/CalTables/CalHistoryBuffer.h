@@ -108,11 +108,11 @@ class CalHistoryBuffer
   virtual CalHistoryColumns* calHistCol() {return calHistCol_p;};
 
   // Is the buffer connected to an underlying iterator ?
-  casacore::Bool connectedToIter() {return connectedToIter_p;};
+  bool connectedToIter() {return connectedToIter_p;};
 
  private:
   // true if connected to underlying iterator
-  casacore::Bool connectedToIter_p;
+  bool connectedToIter_p;
 
   // Ptr to cal_history columns accessor
   CalHistoryColumns* calHistCol_p;
@@ -124,10 +124,10 @@ class CalHistoryBuffer
   casacore::Vector<casacore::String> calNotes_p;
 
   // Buffer field status flags
-  casacore::Bool calParmsOK_p;
-  casacore::Bool calTablesOK_p;
-  casacore::Bool calSelectOK_p;
-  casacore::Bool calNotesOK_p;
+  bool calParmsOK_p;
+  bool calTablesOK_p;
+  bool calSelectOK_p;
+  bool calNotesOK_p;
 };
 
 

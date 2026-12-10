@@ -127,7 +127,7 @@ image::image() : _log(), _imageF(), _imageC() {}
 // The constructed object will take over management of the provided pointer
 // using a shared_ptr
 
-image::image(casacore::ImageInterface<casacore::Float> *inImage) :
+image::image(casacore::ImageInterface<float> *inImage) :
     _log(), _imageF(inImage), _imageC(), _imageD(), _imageDC() {
 }
 
@@ -135,7 +135,7 @@ image::image(ImageInterface<Complex> *inImage) :
     _log(), _imageF(), _imageC(inImage), _imageD(), _imageDC() {
 }
 
-image::image(casacore::ImageInterface<casacore::Double> *inImage) :
+image::image(casacore::ImageInterface<double> *inImage) :
     _log(), _imageF(), _imageC(), _imageD(inImage), _imageDC() {
 }
 
@@ -246,14 +246,14 @@ bool image::addnoise(
     const variant& region, bool zeroIt, const vector<long>& seeds
 ) {
     try {
-        Vector<Double> const parsV(pars);
+        Vector<double> const parsV(pars);
         _log << LogOrigin("image", __func__);
         if (_detached()) {
             return false;
         }
         auto pRegion = _getRegion(region, false);
-        std::shared_ptr<std::pair<Int, Int> > seedPair(
-            new std::pair<Int, Int>(0, 0)
+        std::shared_ptr<std::pair<int, int> > seedPair(
+            new std::pair<int, int>(0, 0)
         );
         if (seeds.size() >= 2) {
             seedPair->first = seeds[0];
@@ -261,14 +261,14 @@ bool image::addnoise(
         }
         else {
             Time now;
-            Double seedBase = 1e7*now.modifiedJulianDay();
-            seedPair->second = (Int)((uInt)seedBase);
+            double seedBase = 1e7*now.modifiedJulianDay();
+            seedPair->second = (int)((unsigned int)seedBase);
             seedPair->first = seeds.size() == 1
                 ? seeds[0]
-                : (Int)((uInt)(1e7*(seedBase - seedPair->second)));
+                : (int)((unsigned int)(1e7*(seedBase - seedPair->second)));
         }
         if (_imageF) {
-            PixelValueManipulator<Float>::addNoise(
+            PixelValueManipulator<float>::addNoise(
                 _imageF, type, *pRegion,
                 parsV, zeroIt, seedPair.get()
             );
@@ -280,7 +280,7 @@ bool image::addnoise(
             );
         }
         else if (_imageD) {
-            PixelValueManipulator<Double>::addNoise(
+            PixelValueManipulator<double>::addNoise(
                 _imageD, type, *pRegion,
                 parsV, zeroIt, seedPair.get()
             );
@@ -628,7 +628,7 @@ bool image::calc(const std::string& expr, bool verbose) {
         }
         _notSupported(__func__);
         if (_imageF) {
-            ImageExprCalculator<Float>::compute2(_imageF, expr, verbose);
+            ImageExprCalculator<float>::compute2(_imageF, expr, verbose);
         }
         else {
             ImageExprCalculator<Complex>::compute2(_imageC, expr, verbose);
@@ -658,7 +658,7 @@ bool image::calcmask(
         }
         Record region;
         if (_imageF) {
-            ImageMaskHandler<Float> imh(_imageF);
+            ImageMaskHandler<float> imh(_imageF);
             imh.calcmask(mask, region, maskName, makeDefault);
         }
         else if (_imageC){
@@ -666,7 +666,7 @@ bool image::calcmask(
             imh.calcmask(mask, region, maskName, makeDefault);
         }
         else if (_imageD) {
-            ImageMaskHandler<Double> imh(_imageD);
+            ImageMaskHandler<double> imh(_imageD);
             imh.calcmask(mask, region, maskName, makeDefault);
         }
         else if (_imageDC) {
@@ -776,13 +776,13 @@ image* image::collapse(
         if (_imageF) {
             CasacRegionManager rm(_imageF->coordinates());
             String diagnostics;
-            uInt nSelectedChannels;
+            unsigned int nSelectedChannels;
             Record myreg = rm.fromBCS(
                 diagnostics, nSelectedChannels, myStokes, regRec.get(),
                 "", chans, CasacRegionManager::USE_ALL_STOKES, box,
                 _imageF->shape(), mask, false
             );
-            ImageCollapser<Float> collapser(
+            ImageCollapser<float> collapser(
                 aggString, _imageF, &myreg,
                 mask, myAxes, false, outfile, overwrite
             );
@@ -795,7 +795,7 @@ image* image::collapse(
         else {
             CasacRegionManager rm(_imageC->coordinates());
             String diagnostics;
-            uInt nSelectedChannels;
+            unsigned int nSelectedChannels;
             Record myreg = rm.fromBCS(
                 diagnostics, nSelectedChannels, myStokes, regRec.get(),
                 "", chans, CasacRegionManager::USE_ALL_STOKES, box,
@@ -877,11 +877,11 @@ image* image::continuumsub(
                 << LogIO::POST;
         }
         std::shared_ptr<Record> leRegion = _getRegion(region, false);
-        vector<Int> planes(channels.begin(),channels.end());
+        vector<int> planes(channels.begin(),channels.end());
         if (planes.size() == 1 && planes[0] == -1) {
             planes.resize(0);
         }
-        Int spectralAxis = _imageF->coordinates().spectralAxisNumber();
+        int spectralAxis = _imageF->coordinates().spectralAxisNumber();
         ThrowIf(spectralAxis < 0, "This image has no spectral axis");
         ImageProfileFitter fitter(
         _imageF, "", leRegion.get(),
@@ -897,7 +897,7 @@ image* image::continuumsub(
         if (! planes.empty()) {
             std::set<int> myplanes(planes.begin(), planes.end());
             ThrowIf(*myplanes.begin() < 0, "All planes must be nonnegative");
-            fitter.setGoodPlanes(std::set<uInt>(myplanes.begin(), myplanes.end()));
+            fitter.setGoodPlanes(std::set<unsigned int>(myplanes.begin(), myplanes.end()));
         }
         fitter.createResidualImage(true);
         vector<String> names {
@@ -941,8 +941,8 @@ record* image::convertflux(
         casacore::Quantity value = casaQuantity(qvalue);
         casacore::Quantity majorAxis = casaQuantity(major);
         casacore::Quantity minorAxis = casaQuantity(minor);
-        Bool noBeam = false;
-        PeakIntensityFluxDensityConverter<Float> converter(_imageF);
+        bool noBeam = false;
+        PeakIntensityFluxDensityConverter<float> converter(_imageF);
         converter.setSize(
             Angular2DGaussian(majorAxis, minorAxis, casacore::Quantity(0, "deg"))
         );
@@ -1026,14 +1026,14 @@ template <class T> image* image::_convolve(
         const auto kernelVector = kernel.toDoubleVec();
         std::vector<long long> shape(kernel.arrayshape().begin(),kernel.arrayshape().end());
         fkernelArray.resize(IPosition(shape));
-        Vector<Double> localkern(kernelVector);
+        Vector<double> localkern(kernelVector);
         convertArray(fkernelArray, localkern.reform(IPosition(shape)));
     }
     else if (kernel.type() == variant::INTVEC) {
         const auto kernelVector = kernel.toIntVec();
         std::vector<long long> shape(kernel.arrayshape().begin(),kernel.arrayshape().end());
         fkernelArray.resize(IPosition(shape));
-        Vector<Int> localkern(kernelVector);
+        Vector<int> localkern(kernelVector);
         convertArray(fkernelArray, localkern.reform(IPosition(shape)));
     }
     else if (
@@ -1169,7 +1169,7 @@ template<class T> image* image::_convolve2d(
             "Beam must have a 'positionangle' or 'pa' field"
         );
         std::unique_ptr<Record> nbeam(toRecord(beam));
-        for (uInt i=0; i<3; ++i) {
+        for (unsigned int i=0; i<3; ++i) {
             String key = i == 0
                 ? "major"
                 : i == 1
@@ -1181,7 +1181,7 @@ template<class T> image* image::_convolve2d(
             auto type = nbeam->dataType(nbeam->fieldNumber(key));
             String err;
             QuantumHolder z;
-            Bool success;
+            bool success;
             if (type == TpString) {
                 success = z.fromString(err, nbeam->asString(key));
             }
@@ -1211,7 +1211,7 @@ template<class T> image* image::_convolve2d(
         paKernel = _casaQuantityFromVar(pa);
     }
     _log << _ORIGIN;
-    Vector<Int> Axes(axes);
+    Vector<int> Axes(axes);
     if (Axes.size() == 0) {
         Axes.resize(2);
         Axes[0] = 0;
@@ -1262,17 +1262,17 @@ record* image::coordmeasures(
         casacore::Record theDir;
         casacore::Record theFreq;
         casacore::Record theVel;
-        Vector<Double> vpixel;
+        Vector<double> vpixel;
         if (!(pixel.size() == 1 && pixel[0] == -1)) {
-            vpixel = Vector<Double>(pixel);
+            vpixel = Vector<double>(pixel);
         }
         unique_ptr<Record> retval;
         casacore::String error;
         Record R;
         if (_imageF) {
-            casacore::Quantum<Float> intensity;
+            casacore::Quantum<float> intensity;
             retval.reset(
-                PixelValueManipulator<Float>::coordMeasures(
+                PixelValueManipulator<float>::coordMeasures(
                     intensity, theDir, theFreq, theVel,
                     _imageF, vpixel, dframe, sframe
                 )
@@ -1373,9 +1373,9 @@ image* image::crop(
                 _log << "All axes values must be >= 0" << LogIO::EXCEPTION;
             }
         }
-        std::set<uInt> saxes(axes.begin(), axes.end());
+        std::set<unsigned int> saxes(axes.begin(), axes.end());
         std::shared_ptr<Record> regionPtr = _getRegion(region, true);
-        ImageCropper<Float> cropper(
+        ImageCropper<float> cropper(
             _imageF, regionPtr.get(), box,
             chans, stokes, mask, outfile, overwrite
         );
@@ -1515,10 +1515,10 @@ record* image::decompose(
         );
         auto Region = _getRegion(region, false);
         String mask = _getMask(vmask);
-        Matrix<Int> blcs;
-        Matrix<Int> trcs;
+        Matrix<int> blcs;
+        Matrix<int> trcs;
         casacore::Record outrec1;
-        ImageDecomposerTask<Float> idt(_imageF, Region.get(), mask);
+        ImageDecomposerTask<float> idt(_imageF, Region.get(), mask);
         idt.setSimple(simple);
         idt.setDeblendOptions(threshold, ncontour, minrange, naxis);
         idt.setFit(fit);
@@ -1554,7 +1554,7 @@ record* image::deconvolvecomponentlist(
             "Input dictionary is not a valid component list: " + err
         );
         if (_imageF) {
-            ComponentListDeconvolver<Float> cld(_imageF);
+            ComponentListDeconvolver<float> cld(_imageF);
             clOut = cld.deconvolve(cl, channel, polarization);
         }
         else {
@@ -1621,9 +1621,9 @@ record* image::deconvolvefrombeam(
             }
         }
         GaussianBeam myBeam(beamParam[0], beamParam[1], beamParam[2]);
-        Bool success = false;
+        bool success = false;
         Angular2DGaussian decon;
-        Bool retval = false;
+        bool retval = false;
         try {
             retval = GaussianDeconvolver::deconvolve(decon, mySource, myBeam);
             success = true;
@@ -1662,7 +1662,7 @@ bool image::_detached() const {
 
 bool image::dohistory(bool enable) {
     _doHistory = enable;
-    return True;
+    return true;
 }
 
 bool image::done(bool remove, bool verbose) {
@@ -1698,7 +1698,7 @@ record* image::findsources(
         ThrowIf(! _imageF, "This application supports only float-valued images");
         std::shared_ptr<Record> Region(_getRegion(region, false));
         auto mask = _getMask(vmask);
-        ImageSourceFinder<Float> sf(_imageF, Region.get(), mask);
+        ImageSourceFinder<float> sf(_imageF, Region.get(), mask);
         sf.setCutoff(cutoff);
         sf.setDoPoint(point);
         sf.setWidth(width);
@@ -1777,10 +1777,10 @@ template<class T> bool image::_fft(
     if (mask == "[]") {
         mask = "";
     }
-    Vector<uInt> leAxes(0);
+    Vector<unsigned int> leAxes(0);
     if (axes.size() > 1 || (axes.size() == 1 && axes[0] >= 0)) {
         leAxes.resize(axes.size());
-        for (uInt i=0; i<axes.size(); i++) {
+        for (unsigned int i=0; i<axes.size(); i++) {
             ThrowIf(
                 axes[i] < 0,
                 "None of the elements of axes may be less than zero"
@@ -1872,11 +1872,11 @@ template <class T> record* image::_fitcomponents(
     const std::string& summary
 ) {
     auto num = in_includepix.size();
-    Vector<Float> includepix(num);
+    Vector<float> includepix(num);
     num = in_excludepix.size();
-    Vector<Float> excludepix(num);
-    convertArray(includepix, Vector<Double> (in_includepix));
-    convertArray(excludepix, Vector<Double> (in_excludepix));
+    Vector<float> excludepix(num);
+    convertArray(includepix, Vector<double> (in_includepix));
+    convertArray(excludepix, Vector<double> (in_excludepix));
     if (includepix.size() == 1 && includepix[0] == -1) {
         includepix.resize();
     }
@@ -2043,25 +2043,25 @@ record* image::fitprofile(const std::string& box, const variant& region,
             _log << "Too many elements in goodfwhmrange" << LogIO::EXCEPTION;
         }
         String mask = _getMask(vmask);
-        std::unique_ptr<Array<Float> > sigmaArray;
-        std::unique_ptr<PagedImage<Float> > sigmaImage;
+        std::unique_ptr<Array<float> > sigmaArray;
+        std::unique_ptr<PagedImage<float> > sigmaImage;
         if (sigma.type() == variant::STRING) {
             String sigmaName = sigma.toString();
             if (! sigmaName.empty()) {
-                sigmaImage.reset(new PagedImage<Float>(sigmaName));
+                sigmaImage.reset(new PagedImage<float>(sigmaName));
             }
         }
         else if (
             sigma.type() == variant::DOUBLEVEC
             || sigma.type() == variant::INTVEC
         ) {
-            sigmaArray.reset(new Array<Float>());
+            sigmaArray.reset(new Array<float>());
             vector<double> sigmaVector = sigma.getDoubleVec();
-            Vector<Int> shape(sigma.arrayshape());
+            Vector<int> shape(sigma.arrayshape());
             sigmaArray->resize(IPosition(shape));
             convertArray(
                 *sigmaArray,
-                Vector<Double>(sigmaVector).reform(IPosition(shape))
+                Vector<double>(sigmaVector).reform(IPosition(shape))
             );
         }
         else if (sigma.type() == variant::BOOLVEC) {
@@ -2147,7 +2147,7 @@ record* image::fitprofile(const std::string& box, const variant& region,
         if (! planes.empty()) {
             std::set<int> myplanes(planes.begin(), planes.end());
             ThrowIf(*myplanes.begin() < 0, "All planes must be nonnegative");
-            fitter->setGoodPlanes(std::set<uInt>(myplanes.begin(), myplanes.end()));
+            fitter->setGoodPlanes(std::set<unsigned int>(myplanes.begin(), myplanes.end()));
         }
         if (! logfile.empty()) {
             fitter->setLogfile(logfile);
@@ -2264,8 +2264,8 @@ ITUPLE image::_fromarray(
     ThrowIf(
         shape.empty(), "The pixels array cannot be empty"
     );
-    ::casacore::Array<::casacore::Float> floatArray;
-    ::casacore::Array<::casacore::Double> doubleArray;
+    ::casacore::Array<float> floatArray;
+    ::casacore::Array<double> doubleArray;
     ::casacore::Array<::casacore::Complex> complexArray;
     ::casacore::Array<::casacore::DComplex> dcomplexArray;
     auto pixType = pixels.type();
@@ -2274,19 +2274,19 @@ ITUPLE image::_fromarray(
         || pixType == ::casac::variant::INTVEC
         || pixType == ::casac::variant::UINTVEC
     ) {
-        ::casacore::Array<::casacore::Double> dv;
+        ::casacore::Array<double> dv;
         if (pixType == ::casac::variant::DOUBLEVEC) {
-            dv = ::casacore::Vector<::casacore::Double>(
+            dv = ::casacore::Vector<double>(
                 pixels.getDoubleVec()
             ).reform(shape);
         }
         else if (pixType == ::casac::variant::INTVEC) {
-            dv = ::casacore::Vector<::casacore::Double>(
+            dv = ::casacore::Vector<double>(
                 pixels.getIntVec()
             ).reform(shape);
         }
         else if (pixType == ::casac::variant::UINTVEC) {
-            dv = ::casacore::Vector<::casacore::Double>(
+            dv = ::casacore::Vector<double>(
                 pixels.getuIntVec()
             ).reform(shape);
         }
@@ -2368,7 +2368,7 @@ bool image::fromcomplist(
             auto myname = cl.toString();
             ThrowIf(myname.empty(), "Component list table name cannot be empty");
             componentlist cltool;
-            cltool.open(myname, True);
+            cltool.open(myname, true);
             std::unique_ptr<record> myrec(cltool.torecord());
             mycl.reset(toRecord(*myrec));
             cltool.done();
@@ -2376,7 +2376,7 @@ bool image::fromcomplist(
         else {
             ThrowCc("Unsupported type for parameter cl");
         }
-        Vector<Int> const shapeV(shape);
+        Vector<int> const shapeV(shape);
         _imageF = ImageFactory::createComponentListImage(
             outfile, *mycl, shapeV, *coordinates, overwrite, log, cache
         );
@@ -2393,7 +2393,7 @@ bool image::fromcomplist(
             done();
             open(outfile, cache);
         }
-        return True;
+        return true;
     }
     catch (const AipsError& x) {
         _log << LogIO::SEVERE << "Exception Reported: " << x.getMesg()
@@ -2499,7 +2499,7 @@ bool image::fromshape(
     const bool linear, const bool overwrite, const bool log, const std::string& type
 ) {
     try {
-        Vector<Int> const shapeV(shape);
+        Vector<int> const shapeV(shape);
         LogOrigin lor("image", __func__);
         _log << lor;
         _reset();
@@ -2568,12 +2568,12 @@ variant* image::getchunk(
         }
         casacore::Record ret;
         if (_imageF) {
-            ret = _getchunk<Float>(
+            ret = _getchunk<float>(
                 _imageF, blc, trc, inc,
                 axes, list, dropdeg
             );
             if (! getmask) {
-                Array<Float> vals = ret.asArrayFloat("values");
+                Array<float> vals = ret.asArrayFloat("values");
                 vector<double> v(vals.begin(), vals.end());
                 return new variant(v, std::vector<ssize_t>(vals.shape().begin(),vals.shape().end()));
             }
@@ -2590,13 +2590,13 @@ variant* image::getchunk(
             }
         }
         else if (_imageD) {
-            ret = _getchunk<Double> (
+            ret = _getchunk<double> (
                 _imageD, blc, trc, inc,
                 axes, list, dropdeg
             );
             if (! getmask) {
-                Array<Double> vals = ret.asArrayDouble("values");
-                vector<Double> v(vals.begin(), vals.end());
+                Array<double> vals = ret.asArrayDouble("values");
+                vector<double> v(vals.begin(), vals.end());
                 return new variant(v, std::vector<ssize_t>(vals.shape().begin(),vals.shape().end()));
             }
         }
@@ -2615,7 +2615,7 @@ variant* image::getchunk(
             ThrowCc("Logic Error");
         }
         if (getmask) {
-            Array<Bool> pixelMask = ret.asArrayBool("mask");
+            Array<bool> pixelMask = ret.asArrayBool("mask");
             std::vector<bool> s_pixelmask(pixelMask.begin(), pixelMask.end());
             return new variant(s_pixelmask, std::vector<ssize_t>(pixelMask.shape().begin(),pixelMask.shape().end()));
         }
@@ -2636,13 +2636,13 @@ template<class T> Record image::_getchunk(
     bool list, bool dropdeg
 ) {
     Array<T> pixels;
-    Array<Bool> pixelMask;
-    Vector<Int> iaxes(axes);
+    Array<bool> pixelMask;
+    Vector<int> iaxes(axes);
     // if default value change it to empty vector
     if (iaxes.size() == 1 && iaxes[0] < 0) {
         iaxes.resize();
     }
-    uInt ndim = myimage->ndim();
+    unsigned int ndim = myimage->ndim();
 
     if (iaxes.size() == 1 && iaxes[0] < 0) {
         iaxes.resize();
@@ -2657,7 +2657,7 @@ template<class T> Record image::_getchunk(
         mblc = x.asStdVector();
     }
     else {
-        for (uInt i=0; i<ndim; i++) {
+        for (unsigned int i=0; i<ndim; i++) {
             mblc[i] = i < blc.size() ? blc[i] : 0;
         }
     }
@@ -2666,7 +2666,7 @@ template<class T> Record image::_getchunk(
         mtrc = (shape - 1).asStdVector();
     }
     else {
-        for (uInt i=0; i<ndim; i++) {
+        for (unsigned int i=0; i<ndim; i++) {
             mtrc[i] = i < trc.size() ? trc[i] : shape[i] - 1;
         }
     }
@@ -2675,11 +2675,11 @@ template<class T> Record image::_getchunk(
         minc = x.asStdVector();
     }
     else {
-        for (uInt i=0; i<ndim; i++) {
+        for (unsigned int i=0; i<ndim; i++) {
             minc[i] = i < inc.size() ? inc[i] : 1;
         }
     }
-    for (uInt i=0; i<ndim; i++) {
+    for (unsigned int i=0; i<ndim; i++) {
         if (mblc[i] < 0 || mblc[i] > shape[i] - 1) {
             mblc[i] = 0;
         }
@@ -2694,9 +2694,9 @@ template<class T> Record image::_getchunk(
             minc[i] = 1;
         }
     }
-    Vector<Double> vblc(mblc);
-    Vector<Double> vtrc(mtrc);
-    Vector<Double> vinc(minc);
+    Vector<double> vblc(mblc);
+    Vector<double> vtrc(mtrc);
+    Vector<double> vinc(minc);
     LCSlicer slicer(vblc, vtrc, vinc);
     Record rec;
     rec.assign(slicer.toRecord(""));
@@ -2849,7 +2849,7 @@ template<class T> variant* image::_getregion2(
 ) {
     auto Region = _getRegion(region, false);
     auto Mask = _getMask(mask);
-    Vector<Int> iaxes(axes);
+    Vector<int> iaxes(axes);
     // if default value change it to empty vector
     if (iaxes.size() == 1 && iaxes[0] < 0) {
         iaxes.resize();
@@ -2871,10 +2871,10 @@ template<class T> variant* image::_getregion2(
         return new ::casac::variant(s_pixelmask,std::vector<ssize_t>(pixelmask.shape().begin(),pixelmask.shape().end()));
     }
     if (_imageF || _imageD) {
-        std::vector<Double> d_pixels;
+        std::vector<double> d_pixels;
         if (_imageF) {
             auto pixels = ret.asArrayFloat("values");
-            d_pixels = std::vector<Double>(pixels.begin(), pixels.end());
+            d_pixels = std::vector<double>(pixels.begin(), pixels.end());
         }
         else {
             d_pixels = ret.asArrayDouble("values").tovector();
@@ -2907,7 +2907,7 @@ record* image::getslice(
         if (_detached()) {
             return nullptr;
         }
-        Vector<Int> ncoord(coord);
+        Vector<int> ncoord(coord);
         if (ncoord.size() == 1 && ncoord[0] == -1) {
             ncoord.resize(shape().size());
             ncoord.set(0);
@@ -2915,33 +2915,33 @@ record* image::getslice(
         unique_ptr<Record> outRec;
         if (_imageF) {
             outRec.reset(
-                PixelValueManipulator<Float>::getSlice(
-                    _imageF, Vector<Double>(x), Vector<Double>(y),
-                    Vector<Int>(axes), ncoord, npts, method
+                PixelValueManipulator<float>::getSlice(
+                    _imageF, Vector<double>(x), Vector<double>(y),
+                    Vector<int>(axes), ncoord, npts, method
                 )
             );
         }
         else if (_imageC) {
             outRec.reset(
                 PixelValueManipulator<Complex>::getSlice(
-                    _imageC, Vector<Double>(x), Vector<Double>(y),
-                    Vector<Int>(axes), ncoord, npts, method
+                    _imageC, Vector<double>(x), Vector<double>(y),
+                    Vector<int>(axes), ncoord, npts, method
                 )
             );
         }
         else if (_imageD) {
             outRec.reset(
-                PixelValueManipulator<Double>::getSlice(
-                    _imageD, Vector<Double>(x), Vector<Double>(y),
-                    Vector<Int>(axes), ncoord, npts, method
+                PixelValueManipulator<double>::getSlice(
+                    _imageD, Vector<double>(x), Vector<double>(y),
+                    Vector<int>(axes), ncoord, npts, method
                 )
             );
         }
         else if (_imageDC) {
             outRec.reset(
                 PixelValueManipulator<DComplex>::getSlice(
-                    _imageDC, Vector<Double>(x), Vector<Double>(y),
-                    Vector<Int>(axes), ncoord, npts, method
+                    _imageDC, Vector<double>(x), Vector<double>(y),
+                    Vector<int>(axes), ncoord, npts, method
                 )
             );
         }
@@ -3125,7 +3125,7 @@ template <class T> record* image::_histograms(
     const variant& mask, long nbins, const vector<double>& includepix, bool cumu,
     bool log, bool stretch
 ) {
-    vector<uInt> myaxes;
+    vector<unsigned int> myaxes;
     if (axes.size() != 1 || axes[0] != -1) {
         ThrowIf(
             *min_element(axes.begin(), axes.end()) < 0,
@@ -3135,7 +3135,7 @@ template <class T> record* image::_histograms(
     }
     auto regionRec = _getRegion(region, false);
     String Mask = _getMask(mask);
-    vector<Double> myIncludePix;
+    vector<double> myIncludePix;
     if (!(includepix.size() == 1 && includepix[0] == -1)) {
         myIncludePix = includepix;
     }
@@ -3162,7 +3162,7 @@ std::vector<std::string> image::history(bool list) {
             return vector<std::string>();
         }
         if (_imageF) {
-            ImageHistory<Float> hist(_imageF);
+            ImageHistory<float> hist(_imageF);
             return fromVectorString(Vector<String>(hist.get(list)));
         }
         else if (_imageC) {
@@ -3170,7 +3170,7 @@ std::vector<std::string> image::history(bool list) {
             return fromVectorString(Vector<String>(hist.get(list)));
         }
         else if (_imageD) {
-            ImageHistory<Double> hist(_imageD);
+            ImageHistory<double> hist(_imageD);
             return fromVectorString(Vector<String>(hist.get(list)));
         }
         else if (_imageDC) {
@@ -3207,10 +3207,10 @@ image* image::imagecalc(
         if (isReal(ImageExprParse::command(pixels).dataType())) {
             return asFloat
                 ? new image(
-                    _imagecalc<Float>(outfile, pixels, overwrite, imagemd)
+                    _imagecalc<float>(outfile, pixels, overwrite, imagemd)
                 )
                 : new image(
-                    _imagecalc<Double>(outfile, pixels, overwrite, imagemd)
+                    _imagecalc<double>(outfile, pixels, overwrite, imagemd)
                 );
         }
         else {
@@ -3276,7 +3276,7 @@ image* image::imageconcat(
         auto dataType = latt->dataType();
         if (dataType == TpFloat) {
             return new image(
-                _concat<Float>(
+                _concat<float>(
                     outfile, infiles, axis, relax, tempclose,
                     overwrite, reorder, imageNames, mode
                 )
@@ -3292,7 +3292,7 @@ image* image::imageconcat(
         }
         else if (dataType == TpDouble) {
             return new image(
-                _concat<Double>(
+                _concat<double>(
                     outfile, infiles, axis, relax, tempclose,
                     overwrite, reorder, imageNames, mode
                 )
@@ -3363,7 +3363,7 @@ bool image::insert(
             return false;
         }
         _notSupported(__func__);
-        Vector<Double> locatePixel(locate);
+        Vector<double> locatePixel(locate);
         if (locatePixel.size() == 1 && locatePixel[0] < 0) {
             locatePixel.resize(0);
         }
@@ -3374,7 +3374,7 @@ bool image::insert(
             = ImageFactory::fromFile(infile);
         ThrowIf(! (imageF || imageC), "Unsupported image data type");
         if (imageF && _imageF) {
-            PixelValueManipulator<Float>::insert(
+            PixelValueManipulator<float>::insert(
                 *_imageF, *imageF, *Region,
                 locatePixel, verbose
             );
@@ -3453,7 +3453,7 @@ bool image::lock(bool writelock, long nattempts) {
         if (writelock) {
             locker = FileLocker::Write;
         }
-        uInt n = max(0, nattempts);
+        unsigned int n = max(0, nattempts);
         if (_imageF) {
             return _imageF->lock(locker, n);
         }
@@ -3496,12 +3496,12 @@ bool image::makecomplex(
         SPIIC cImage;
         SPIIDC dcImage;
         if (_imageF) {
-            cImage = ImageFactory::makeComplex<Float>(
+            cImage = ImageFactory::makeComplex<float>(
                 _imageF, imageF, outfile, *Region, overwrite
             );
         }
         else if (_imageD) {
-            dcImage = ImageFactory::makeComplex<Double>(
+            dcImage = ImageFactory::makeComplex<double>(
                 _imageD, imageD, outfile, *Region, overwrite
             );
         }
@@ -3554,26 +3554,26 @@ image* image::deviation(
             grid.size() != 2,
             "grid must have exactly two positive integer values"
         );
-        auto useRef = False;
+        auto useRef = false;
         switch (anchor.type()) {
         case variant::INTVEC:
             ThrowIf(
                 anchor.toIntVec().size() != 2,
                 "anchor must have exactly two integer values"
             );
-            useRef = False;
+            useRef = false;
             break;
         case variant::STRING:
             ThrowIf(
                 anchor.toString() != "ref",
                 "Unsupported value for anchor: " + anchor.toString()
             );
-            useRef = True;
+            useRef = true;
             break;
         case variant::BOOLVEC:
             // because the interface always passes in a boolvec by default for a variant,
             // even if specified differently in the XML
-            useRef = True;
+            useRef = true;
             break;
         default:
             ThrowCc("Unsupported type for anchor");
@@ -3583,7 +3583,7 @@ image* image::deviation(
             "Both grid value(s) must be positive"
         );
         String mystatalg = statalg;
-        auto myreg = _getRegion(region, False);
+        auto myreg = _getRegion(region, false);
         auto  myxlen = xlength.type() == variant::INT
             ? casacore::String(casacore::ValueToString(xlength.toInt())) + "pix"
             : xlength.toString();
@@ -3805,7 +3805,7 @@ record* image::maxfit(
             "This method only supports float-valued images"
         );
         auto Region = _getRegion(region, false);
-        ImageMaxFitter<Float> imf(_imageF, Region.get());
+        ImageMaxFitter<float> imf(_imageF, Region.get());
         return fromRecord(imf.fit(doPoint, width, absFind, list));
     }
     catch (const AipsError& x) {
@@ -3910,7 +3910,7 @@ image* image::moments(
         }
         _notSupported(__func__);
         UnitMap::putUser("pix", UnitVal(1.0), "pixel units");
-        Vector<Int> whichmoments(moments);
+        Vector<int> whichmoments(moments);
         std::shared_ptr<Record> Region(_getRegion(region, false));
         auto mask = _getMask(vmask);
         Vector<String> kernels;
@@ -3933,12 +3933,12 @@ image* image::moments(
         for (int i = 0; i < num; ++i) {
             kernelwidths[i] = casacore::Quantity(smoothwidths[i], u);
         }
-        std::vector<Double> includepix;
+        std::vector<double> includepix;
         num = d_includepix.size();
         if (!(num == 1 && d_includepix[0] == -1)) {
             includepix = d_includepix;;
         }
-        std::vector<Double> excludepix;
+        std::vector<double> excludepix;
         num = d_excludepix.size();
         if (!(num == 1 && d_excludepix[0] == -1)) {
             excludepix = d_excludepix;
@@ -3947,7 +3947,7 @@ image* image::moments(
             ! includepix.empty() && ! excludepix.empty(),
             "Only one of includepix or excludepix may be specified, not both"
         );
-        ImageMomentsTask<Float> momentsTask(
+        ImageMomentsTask<float> momentsTask(
             _imageF, Region.get(), mask,
             smoothout, overwrite
         );
@@ -3963,7 +3963,7 @@ image* image::moments(
                 *std::min_element(smoothaxes.begin(), smoothaxes.end()) < 0,
                 "All smoothaxes must be nonnegative"
             );
-            std::vector<uInt> sa;
+            std::vector<unsigned int> sa;
             for (const auto s : smoothaxes) {
                 sa.push_back(s);
             }
@@ -3977,7 +3977,7 @@ image* image::moments(
         }
         if (! includepix.empty() || ! excludepix.empty()) {
             auto vrange = ! includepix.empty() ? includepix : excludepix;
-            std::vector<Float> range;
+            std::vector<float> range;
             for (const auto v : vrange) {
                 range.push_back(v);
             }
@@ -4176,7 +4176,7 @@ image* image::newimagefromshape(
     try {
         _log << _ORIGIN;
         unique_ptr<image> ret(new image());
-        ret->dohistory(False);
+        ret->dohistory(false);
         ThrowIf(
             ! ret->fromshape(
                 outfile, shape, csys, linear, overwrite, log, type
@@ -4190,7 +4190,7 @@ image* image::newimagefromshape(
             outfile, shape, csys, linear,
             overwrite, log, type
         };
-        ret->dohistory(True);
+        ret->dohistory(true);
         if (_doHistory) {
             ret->_addHistory(__func__, names, values);
         }
@@ -4292,16 +4292,16 @@ image* image::pbcor(
             ! _imageF,
             "This method only supports Float valued images"
         );
-        Array<Float> pbPixels;
+        Array<float> pbPixels;
         SPCIIF pb_ptr;
         if (pbimage.type() == variant::DOUBLEVEC) {
-            Vector<Int> shape(pbimage.arrayshape());
+            Vector<int> shape(pbimage.arrayshape());
             pbPixels.resize(IPosition(shape));
-            Vector<Double> localpix(pbimage.getDoubleVec());
+            Vector<double> localpix(pbimage.getDoubleVec());
             casacore::convertArray(pbPixels, localpix.reform(IPosition(shape)));
         }
         else if (pbimage.type() == variant::STRING) {
-            ImageInterface<Float>* pb;
+            ImageInterface<float>* pb;
             ImageUtilities::openImage(pb, pbimage.getString());
             ThrowIf(
                 ! pb, "Unable to open primary beam image " + pbimage.getString()
@@ -4323,7 +4323,7 @@ image* image::pbcor(
         ImagePrimaryBeamCorrector::Mode myMode = modecopy.starts_with("d")
             ? ImagePrimaryBeamCorrector::DIVIDE
             : ImagePrimaryBeamCorrector::MULTIPLY;
-        Bool useCutoff = cutoff >= 0.0;
+        bool useCutoff = cutoff >= 0.0;
         SPCIIF shImage = _imageF;
         std::unique_ptr<ImagePrimaryBeamCorrector> pbcor(
             (!pb_ptr)
@@ -4400,16 +4400,16 @@ record* image::pixelvalue(const vector<long>& pixel) {
         }
         _notSupported(__func__);
         if(_imageF) {
-            PixelValueManipulator<Float> pvm(
+            PixelValueManipulator<float> pvm(
                 _imageF, nullptr, "", false
             );
-            return fromRecord(pvm.pixelValue(Vector<Int> (pixel)));
+            return fromRecord(pvm.pixelValue(Vector<int> (pixel)));
         }
         else {
             PixelValueManipulator<Complex> pvm(
                 _imageC, nullptr, "", false
             );
-            return fromRecord(pvm.pixelValue(Vector<Int> (pixel)));
+            return fromRecord(pvm.pixelValue(Vector<int> (pixel)));
         }
     }
     catch (const AipsError& x) {
@@ -4453,15 +4453,15 @@ bool image::putchunk(
                     // Vector<DComplex> localpix(pixelVector);
                     casacore::convertArray(pixelsArray, reshapedArray);
                     PixelValueManipulator<Complex>::put(
-                        _imageC, pixelsArray, Vector<Int>(blc),
-                        Vector<Int>(inc), list, locking,
+                        _imageC, pixelsArray, Vector<int>(blc),
+                        Vector<int>(inc), list, locking,
                         replicate
                     );
                 }
                 else if (_imageDC) {
                     PixelValueManipulator<DComplex>::put(
-                        _imageDC, reshapedArray, Vector<Int>(blc),
-                        Vector<Int>(inc), list, locking,
+                        _imageDC, reshapedArray, Vector<int>(blc),
+                        Vector<int>(inc), list, locking,
                         replicate
                     );
                 }
@@ -4504,16 +4504,16 @@ template<class T> void image::_putchunk(
     const bool list, const bool locking, const bool replicate
 ) {
     Array<T> pixelsArray;
-    Vector<Int> shape(pixels.arrayshape());
+    Vector<int> shape(pixels.arrayshape());
     pixelsArray.resize(IPosition(shape));
     if (pixels.type() == variant::DOUBLEVEC) {
         std::vector<double> pixelVector = pixels.getDoubleVec();
-        Vector<Double> localpix(pixelVector);
+        Vector<double> localpix(pixelVector);
         casacore::convertArray(pixelsArray, localpix.reform(IPosition(shape)));
     }
     else if (pixels.type() == variant::INTVEC) {
         auto pixelVector = pixels.getIntVec();
-        Vector<Int> localpix(pixelVector);
+        Vector<int> localpix(pixelVector);
         casacore::convertArray(pixelsArray, localpix.reform(IPosition(shape)));
     }
     else {
@@ -4526,8 +4526,8 @@ template<class T> void image::_putchunk(
         );
     }
     PixelValueManipulator<T>::put(
-        myimage, pixelsArray, Vector<Int>(blc),
-        Vector<Int>(inc), list, locking,
+        myimage, pixelsArray, Vector<int>(blc),
+        Vector<int>(inc), list, locking,
         replicate
     );
 }
@@ -4542,7 +4542,7 @@ bool image::putregion(
         if (_detached()) {
             return false;
         }
-        Bool ret;
+        bool ret;
         if (_imageF) {
             ret = _putregionReal(
                 _imageF, v_pixels, v_pixelmask, region,
@@ -4642,12 +4642,12 @@ template<class T> bool image::_putregionReal(
         );
         if (mytype == variant::DOUBLEVEC) {
             _convertArray(
-                pixels, Vector<Double>(v_pixels.getDoubleVec()), shape
+                pixels, Vector<double>(v_pixels.getDoubleVec()), shape
             );
         }
         else if (mytype == variant::INTVEC) {
             _convertArray(
-                pixels, Vector<Int>(v_pixels.getIntVec()), shape
+                pixels, Vector<int>(v_pixels.getIntVec()), shape
             );
         }
         else {
@@ -4665,23 +4665,23 @@ template<class T> bool image::_putregion2(
     const variant& region, bool list, bool usemask,
     bool replicateArray
 ) {
-    Array<Bool> mask;
+    Array<bool> mask;
     if (! _isUnset(v_pixelmask)) {
         IPosition shape(std::vector<long long>(v_pixelmask.arrayshape().begin(),v_pixelmask.arrayshape().end()));
         auto mytype = v_pixelmask.type();
         if (mytype == variant::DOUBLEVEC) {
             _convertArray(
-                mask, Vector<Double>(v_pixelmask.getDoubleVec()), shape
+                mask, Vector<double>(v_pixelmask.getDoubleVec()), shape
             );
         }
         else if (mytype == variant::INTVEC) {
             _convertArray(
-                mask, Vector<Int>(v_pixelmask.getIntVec()), shape
+                mask, Vector<int>(v_pixelmask.getIntVec()), shape
             );
         }
         else if (mytype == ::casac::variant::BOOLVEC) {
             _convertArray(
-                mask, Vector<Bool>(v_pixelmask.getBoolVec()), shape
+                mask, Vector<bool>(v_pixelmask.getBoolVec()), shape
             );
         }
         else {
@@ -4727,9 +4727,9 @@ image* image::pv(
             "This method only supports Float valued images"
         );
         std::shared_ptr<casacore::MDirection> startMD, endMD, centerMD;
-        Vector<Double> startPix, endPix, centerPix;
+        Vector<double> startPix, endPix, centerPix;
         std::shared_ptr<casacore::Quantity> lengthQ;
-        Double lengthD = 0;
+        double lengthD = 0;
         if (! start.empty() && ! end.empty()) {
             ThrowIf(
                 ! center.empty() || ! length.empty()
@@ -4781,7 +4781,7 @@ image* image::pv(
         }
         _log << _ORIGIN;
 
-        uInt intWidth = 0;
+        unsigned int intWidth = 0;
         casacore::Quantity qWidth;
         if (width.type() == variant::INT) {
             intWidth = width.toInt();
@@ -4882,7 +4882,7 @@ image* image::pv(
 }
 
 void image::_processDirection(
-    Vector<Double>& pixel, casacore::MDirection& dir,
+    Vector<double>& pixel, casacore::MDirection& dir,
     const variant& inputDirection, const String& paramName
 ) {
     variant::TYPE myType = inputDirection.type();
@@ -4898,7 +4898,7 @@ void image::_processDirection(
     );
     pixel.resize(0);
     if (myType == variant::INTVEC || myType == variant::DOUBLEVEC) {
-        pixel = Vector<Double>(_toDoubleVec(inputDirection));
+        pixel = Vector<double>(_toDoubleVec(inputDirection));
     }
     else if(myType == variant::STRINGVEC) {
         vector<std::string> x = inputDirection.toStringVec();
@@ -4937,7 +4937,7 @@ image* image::rebin(
     ThrowIf(
         _detached(), "Unable to create image"
     );
-    Vector<Int> mybin(bin);
+    Vector<int> mybin(bin);
     ThrowIf(
         anyTrue(mybin <= 0),
         "All binning factors must be positive."
@@ -4959,7 +4959,7 @@ image* image::rebin(
         auto mask = _getMask(vmask);
         if (_imageF) {
             SPIIF myfloat = _imageF;
-            ImageRebinner<Float> rebinner(
+            ImageRebinner<float> rebinner(
                 myfloat, _getRegion(region, true).get(),
                 mask, outfile, overwrite
             );
@@ -5018,9 +5018,9 @@ image* image::regrid(
         );
         auto regionPtr = _getRegion(region, true);
         String mask = _getMask(vmask);
-        Vector<Int> axes;
+        Vector<int> axes;
         if (!((inaxes.size() == 1) && (inaxes[0] == -1))) {
-            axes = Vector<Int>(inaxes);
+            axes = Vector<int>(inaxes);
         }
         vector<String> msgs;
         if (_doHistory) {
@@ -5037,7 +5037,7 @@ image* image::regrid(
             msgs = _newHistory(__func__, names, values);
         }
         if (_imageF) {
-            ImageRegridder<Float> regridder(
+            ImageRegridder<float> regridder(
                 _imageF, regionPtr.get(), mask, outfile, overwrite,
                 *coordinates, IPosition(axes), IPosition(vector<int>(inshape.begin(),inshape.end()))
             );
@@ -5060,7 +5060,7 @@ image* image::regrid(
             );
         }
         if (_imageD) {
-            ImageRegridder<Double> regridder(
+            ImageRegridder<double> regridder(
                 _imageD, regionPtr.get(), mask, outfile, overwrite,
                 *coordinates, IPosition(vector<int>(axes.begin(),axes.end())),
                 IPosition(vector<int>(inshape.begin(),inshape.end()))
@@ -5204,7 +5204,7 @@ bool image::rename(const std::string& name, bool overwrite) {
         _notSupported(__func__);
         _statsF.reset();
         _statsD.reset();
-        auto oldName = this->name(False);
+        auto oldName = this->name(false);
         if (_imageF) {
             auto myimage = _imageF;
             _imageF.reset();
@@ -5246,7 +5246,7 @@ bool image::replacemaskedpixels(
         auto mask = _getMask(vmask);
         if (_imageF) {
             auto myfloat = _imageF;
-            ImageMaskedPixelReplacer<Float> impr(
+            ImageMaskedPixelReplacer<float> impr(
                 myfloat, regionPtr.get(), mask
             );
             impr.setStretch(stretch);
@@ -5438,7 +5438,7 @@ template <class T> image* image::_rotate(
     const std::string& method, long decimate, bool replicate, bool dropdeg,
     bool overwrite, bool stretch
 ) {
-    Vector<Int> shape(inshape);
+    Vector<int> shape(inshape);
     if (shape.size() == 1 && shape[0] == -1) {
         shape.resize(0);
     }
@@ -5478,7 +5478,7 @@ bool image::rotatebeam(const variant& angle) {
             return false;
         }
         _notSupported(__func__);
-        Quantum<Double> pa(_casaQuantityFromVar(angle));
+        Quantum<double> pa(_casaQuantityFromVar(angle));
         vector<String> msgs;
         if (_doHistory) {
             vector<String> names { "angle" };
@@ -5486,7 +5486,7 @@ bool image::rotatebeam(const variant& angle) {
             msgs = _newHistory(__func__, names, values);
         }
         if (_imageF) {
-            BeamManipulator<Float> bManip(_imageF);
+            BeamManipulator<float> bManip(_imageF);
             bManip.rotate(pa, msgs);
         }
         else {
@@ -5519,11 +5519,11 @@ image* image::sepconvolve(
         UnitMap::putUser("pix", UnitVal(1.0), "pixel units");
         auto pRegion = _getRegion(region, false);
         auto mask = _getMask(vmask);
-        Vector<Int> smoothaxes(axes);
+        Vector<int> smoothaxes(axes);
         auto kernels = toVectorString(types);
 
-        Int num = 0;
-        Vector<Quantum<Double> > kernelwidths;
+        int num = 0;
+        Vector<Quantum<double> > kernelwidths;
         if (widths.type() == ::casac::variant::INTVEC) {
             auto widthsIVec = widths.toIntVec();
             num = widthsIVec.size();
@@ -5573,7 +5573,7 @@ image* image::sepconvolve(
                 smoothaxes[i] = i;
             }
         }
-        SepImageConvolverTask<Float> task(
+        SepImageConvolverTask<float> task(
             _imageF, pRegion.get(), mask,
             outfile, overwrite
         );
@@ -5626,7 +5626,7 @@ bool image::set(
             return false;
         }
         if (
-            PixelValueManipulator<Float>::set(
+            PixelValueManipulator<float>::set(
                 _imageF, pixels, pixelmask, *pRegion, list
             )
         ) {
@@ -5660,7 +5660,7 @@ bool image::setbrightnessunit(const std::string& unit) {
             return false;
         }
         _notSupported(__func__);
-        Bool res = _imageF
+        bool res = _imageF
             ?  _imageF->setUnits(Unit(unit))
             : _imageC->setUnits(Unit(unit));
         ThrowIf(! res, "Unable to set brightness unit");
@@ -5689,7 +5689,7 @@ bool image::setcoordsys(const record& csys) {
         }
         unique_ptr<Record> coordinates(toRecord(csys));
         if (_imageF) {
-            ImageMetaDataRW<Float> md(_imageF);
+            ImageMetaDataRW<float> md(_imageF);
             md.setCsys(*coordinates);
         }
         else if (_imageC) {
@@ -5697,7 +5697,7 @@ bool image::setcoordsys(const record& csys) {
             md.setCsys(*coordinates);
         }
         else if (_imageD) {
-            ImageMetaDataRW<Double> md(_imageD);
+            ImageMetaDataRW<double> md(_imageD);
             md.setCsys(*coordinates);
         }
         else if (_imageDC) {
@@ -5734,11 +5734,11 @@ bool image::sethistory(
         }
         else {
             if(_imageF) {
-                ImageHistory<Float> hist(_imageF);
+                ImageHistory<float> hist(_imageF);
                 hist.addHistory(origin, history);
             }
             else if (_imageD) {
-                ImageHistory<Double> hist(_imageD);
+                ImageHistory<double> hist(_imageD);
                 hist.addHistory(origin, history);
             }
             else if (_imageC) {
@@ -5770,7 +5770,7 @@ bool image::setmiscinfo(const record& info) {
             return false;
         }
         std::unique_ptr<Record> tmp(toRecord(info));
-        auto res = False;
+        auto res = false;
         if (_imageF) {
             res = _imageF->setMiscInfo(*tmp);
         }
@@ -5819,12 +5819,12 @@ bool image::setrestoringbeam(
                 "Neither channel nor polarization can be non-negative if "
                 "imagename is specified"
             );
-            std::unique_ptr<ImageInterface<Float>> k;
+            std::unique_ptr<ImageInterface<float>> k;
             ImageUtilities::openImage(k, imagename);
             if (! k) {
                 // It's not clear to me why the previous two lines are repeated
                 // here. Maybe a different template parameter was intended?
-                std::unique_ptr<ImageInterface<Float>> c;
+                std::unique_ptr<ImageInterface<float>> c;
                 ImageUtilities::openImage(c, imagename);
                 ThrowIf(! c, "Unable to open " + imagename);
                 bs = c->imageInfo().getBeamSet();
@@ -6045,20 +6045,20 @@ template <class T> record* image::_statistics(
     if (mtmp == "false" || mtmp == "[]") {
         mtmp = "";
     }
-    Vector<Int> tmpaxes(axes);
+    Vector<int> tmpaxes(axes);
     if (tmpaxes.size() == 1 && tmpaxes[0] == -1) {
         tmpaxes.resize(0);
     }
     Vector<T> tmpinclude, tmpexclude;
     if (! (includepix.size() == 1 && includepix[0] == -1)) {
         tmpinclude.resize(includepix.size());
-        for (uInt i=0; i<includepix.size(); ++i) {
+        for (unsigned int i=0; i<includepix.size(); ++i) {
             tmpinclude[i] = includepix[i];
         }
     }
     if (!(excludepix.size() == 1 && excludepix[0] == -1)) {
         tmpexclude.resize(excludepix.size());
-        for (uInt i = 0; i < excludepix.size(); ++i) {
+        for (unsigned int i = 0; i < excludepix.size(); ++i) {
             tmpexclude[i] = excludepix[i];
         }
     }
@@ -6085,7 +6085,7 @@ template <class T> record* image::_statistics(
                 << "computation of quantile-related (median, MADM, first/third "
                 << "quartile, IQR) statistics (robust=True). Proceeding "
                 << "without calculating those stats." << LogIO::POST;
-            robust = False;
+            robust = false;
         }
     }
     else if (myalg.starts_with("ch")) {
@@ -6168,7 +6168,7 @@ image* image::subimage(
                 << LogIO::POST;
         }
         if (_imageF) {
-            return _subimage<Float>(
+            return _subimage<float>(
                 _imageF, outfile, region, vmask, dropDegenerateAxes, overwrite,
                 list, stretch, keepaxes, wantreturn
             );
@@ -6180,7 +6180,7 @@ image* image::subimage(
             );
         }
         else if (_imageD) {
-            return _subimage<Double>(
+            return _subimage<double>(
                 _imageD, outfile, region, vmask, dropDegenerateAxes, overwrite,
                 list, stretch, keepaxes, wantreturn
             );
@@ -6220,7 +6220,7 @@ template<class T> image* image::_subimage(
     else {
         im = SubImageFactory<T>::createImage(
             *clone, outfile, *regionRec, mask,
-            AxesSpecifier(IPosition(Vector<Int>(keepaxes))),
+            AxesSpecifier(IPosition(Vector<int>(keepaxes))),
             overwrite, list, stretch
         );
     }
@@ -6326,7 +6326,7 @@ bool image::tofits(
             origin = buffer.str();
 
 	    // sanitize: replace CR and LF by SPACE
-	    const Char *cOrigin = origin.c_str();
+	    const char *cOrigin = origin.c_str();
 	    for(String::size_type i=0; i<origin.length(); i++){
 	      if(cOrigin[i]==10 || cOrigin[i]==13){
 		origin.replace(i, 1, " ");
@@ -6381,7 +6381,7 @@ record* image::torecord() {
     try {
         Record rec;
         String err;
-        Bool ret = false;
+        bool ret = false;
         if (_imageF) {
             ret = _imageF->toRecord(err, rec);
         }
@@ -6439,17 +6439,17 @@ template <class T> record* image::_toworld(
     SPIIT image, const variant& value,
     const std::string& format, bool dovelocity
 ) {
-    Vector<Double> pixel;
+    Vector<double> pixel;
     if (_isUnset(value)) {
         pixel.resize(0);
     }
     else if (value.type() == variant::DOUBLEVEC) {
-        pixel = Vector<Double>(value.getDoubleVec());
+        pixel = Vector<double>(value.getDoubleVec());
     }
     else if (value.type() == variant::INTVEC) {
         variant vcopy = value;
-        Vector<Int> ipixel(vcopy.asIntVec());
-        Int n = ipixel.size();
+        Vector<int> ipixel(vcopy.asIntVec());
+        int n = ipixel.size();
         pixel.resize(n);
         for (int i = 0; i < n; ++i) {
             pixel[i] = ipixel[i];
@@ -6558,9 +6558,9 @@ bool image::twopointcorrelation(
         if (mask == "[]") {
             mask = "";
         }
-        Vector<Int> iAxes;
+        Vector<int> iAxes;
         if (!(axes.size() == 1 && axes[0] == -1)) {
-            iAxes = Vector<Int>(axes);
+            iAxes = Vector<int>(axes);
         }
         vector<String> msgs;
         if (_doHistory) {
@@ -6738,7 +6738,7 @@ String image::_inputsString(
     return out;
 }
 
-Bool image::_isUnset(const variant &theVar) {
+bool image::_isUnset(const variant &theVar) {
     return theVar.type() == variant::BOOLVEC
         && theVar.size() == 0;
 }
@@ -6753,7 +6753,7 @@ vector<String> image::_newHistory(
     os << "Ran ia." << method;
     msgs.push_back(os.str());
     vector<std::pair<String, variant> > inputs;
-    for (uInt i=0; i<names.size(); ++i) {
+    for (unsigned int i=0; i<names.size(); ++i) {
         inputs.push_back(make_pair(names[i], values[i]));
     }
     os.str("");
@@ -6801,7 +6801,7 @@ variant* image::makearray(
 ) {
     auto ndim = shape.size();
     int nelem = 1;
-    for (uInt i = 0; i < ndim; ++i) {
+    for (unsigned int i = 0; i < ndim; ++i) {
         nelem *= shape[i];
     }
     std::vector<double> element(nelem);
@@ -6845,7 +6845,7 @@ image::recordFromQuantity(const casacore::Quantity q) {
 }
 
 ::casac::record*
-image::recordFromQuantity(const Quantum<Vector<Double> >& q) {
+image::recordFromQuantity(const Quantum<Vector<double> >& q) {
     ::casac::record *r = 0;
     try {
         _log << LogOrigin("image", "recordFromQuantity");
@@ -6924,7 +6924,7 @@ bool image::isconform(const std::string& other) {
             : imageC->shape();
         const auto& csys = imageF ? imageF->coordinates()
                 : imageC->coordinates();
-        std::shared_ptr<const ImageInterface<Float> > mine = _imageF;
+        std::shared_ptr<const ImageInterface<float> > mine = _imageF;
         if (
             _imageF->shape().isEqual(shape)
             && _imageF->coordinates().near(csys)
@@ -6934,7 +6934,7 @@ bool image::isconform(const std::string& other) {
             if (mc.size() != axisnames.size()) {
                 return false;
             }
-            for (uInt i = 0; i < mc.size(); ++i) {
+            for (unsigned int i = 0; i < mc.size(); ++i) {
                 if (mc[i] != axisnames[i]) {
                     return false;
                 }
@@ -6983,7 +6983,7 @@ std::shared_ptr<Record> image::_getRegion(
             }
         }
         else {
-            std::unique_ptr<ImageInterface<Float> > image;
+            std::unique_ptr<ImageInterface<float> > image;
             ImageUtilities::openImage(image, otherImageName);
             if (image.get()) {
                 shape = image->shape();
@@ -7006,7 +7006,7 @@ std::shared_ptr<Record> image::_getRegion(
                 : new Record(
                     CasacRegionManager::regionFromString(
                         csys, region.toString(),
-                        _name(false), shape, True
+                        _name(false), shape, true
                     )
                 )
         );
@@ -7032,7 +7032,7 @@ void image::_setImage(casa::ITUPLE mytuple) {
     auto imageC = std::get<1>(mytuple);
     auto imageD = std::get<2>(mytuple);
     auto imageDC = std::get<3>(mytuple);
-    uInt n = 0;
+    unsigned int n = 0;
     if (imageF) {
         ++n;
     }
@@ -7072,7 +7072,7 @@ vector<double> image::_toDoubleVec(const variant& v) {
         std::copy(x.begin(), x.end(), std::back_inserter(output));
     }
     if (type == variant::DOUBLEVEC) {
-        Vector<Double> x(v.toDoubleVec());
+        Vector<double> x(v.toDoubleVec());
         std::copy(x.begin(), x.end(), std::back_inserter(output));
     }
     return output;

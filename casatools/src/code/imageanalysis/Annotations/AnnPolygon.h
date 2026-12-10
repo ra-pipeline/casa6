@@ -59,8 +59,8 @@ public:
 		const casacore::String& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes> stokes,
-		const casacore::Bool annotationOnly,
-		const casacore::Bool requireImageRegion=true
+		const bool annotationOnly,
+		const bool requireImageRegion=true
 	);
 
 	// Simplified constructor.
@@ -75,7 +75,7 @@ public:
 		const casacore::CoordinateSystem& csys,
 		const casacore::IPosition& imShape,
 		const casacore::Vector<casacore::Stokes::StokesTypes>& stokes,
-		const casacore::Bool requireImageRegion=true
+		const bool requireImageRegion=true
 	);
 
 	// implicit copy constructor and destructor are fine
@@ -89,7 +89,7 @@ public:
 	void worldVertices(std::vector<casacore::Quantity>& x, std::vector<casacore::Quantity>& y) const;
 
 	// get the pixel coordinates of the polygon vertices
-	void pixelVertices(std::vector<casacore::Double>& x, std::vector<casacore::Double>& y) const;
+	void pixelVertices(std::vector<double>& x, std::vector<double>& y) const;
 
 
 	virtual std::ostream& print(std::ostream &os) const;
@@ -111,8 +111,8 @@ protected:
 		const casacore::String& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes> stokes,
-		const casacore::Bool annotationOnly,
-		const casacore::Bool requireImageRegion=true
+		const bool annotationOnly,
+		const bool requireImageRegion=true
 	);
 
 	// Simplified constructor.
@@ -130,7 +130,7 @@ protected:
 		const casacore::CoordinateSystem& csys,
 		const casacore::IPosition& imShape,
 		const casacore::Vector<casacore::Stokes::StokesTypes>& stokes,
-		const casacore::Bool requireImageRegion=true
+		const bool requireImageRegion=true
 	);
 
 	// For centered rectangles
@@ -150,8 +150,8 @@ protected:
 		const casacore::String& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes> stokes,
-		const casacore::Bool annotationOnly,
-		const casacore::Bool requireImageRegion=true
+		const bool annotationOnly,
+		const bool requireImageRegion=true
 	);
 
 		// Simplified constructor.
@@ -170,7 +170,7 @@ protected:
 			const casacore::CoordinateSystem& csys,
 			const casacore::IPosition& imShape,
 			const casacore::Vector<casacore::Stokes::StokesTypes>& stokes,
-			const casacore::Bool requireImageRegion=true
+			const bool requireImageRegion=true
 		);
 
 private:

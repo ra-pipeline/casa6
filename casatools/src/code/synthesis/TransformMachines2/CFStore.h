@@ -48,9 +48,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      maxXSupport(-1), maxYSupport(-1),
 	      pa(), mosPointingPos(0) {};
 
-    CFStore(CFType *dataPtr, casacore::CoordinateSystem& cs, casacore::Vector<casacore::Float>& samp,
-	    casacore::Vector<casacore::Int>& xsup, casacore::Vector<casacore::Int>& ysup, casacore::Int maxXSup, casacore::Int maxYSup,
-	    casacore::Quantity PA, casacore::Int mosPointing):
+    CFStore(CFType *dataPtr, casacore::CoordinateSystem& cs, casacore::Vector<float>& samp,
+	    casacore::Vector<int>& xsup, casacore::Vector<int>& ysup, int maxXSup, int maxYSup,
+	    casacore::Quantity PA, int mosPointing):
       data(),rdata(), coordSys(cs), sampling(samp),
       xSupport(xsup), ySupport(ysup), maxXSupport(maxXSup),
       maxYSupport(maxYSup), pa(PA), mosPointingPos(mosPointing)
@@ -60,7 +60,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     CFStore& operator=(const CFStore& other);
     void show(const char *Mesg=NULL,std::ostream &os=std::cerr);
-    casacore::Bool null() {return (data == nullptr);};
+    bool null() {return (data == nullptr);};
     void set(const CFStore& other)
     {
       coordSys = other.coordSys; sampling.assign(other.sampling); 
@@ -68,9 +68,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       maxXSupport=other.maxXSupport;  maxYSupport=other.maxYSupport; pa=other.pa;
       mosPointingPos = other.mosPointingPos;
     }
-    void set(CFType *dataPtr, casacore::CoordinateSystem& cs, casacore::Vector<casacore::Float>& samp,
-	     casacore::Vector<casacore::Int>& xsup, casacore::Vector<casacore::Int>& ysup, casacore::Int maxXSup, casacore::Int maxYSup,
-	     casacore::Quantity PA, const casacore::Int mosPointing=0)
+    void set(CFType *dataPtr, casacore::CoordinateSystem& cs, casacore::Vector<float>& samp,
+	     casacore::Vector<int>& xsup, casacore::Vector<int>& ysup, int maxXSup, int maxYSup,
+	     casacore::Quantity PA, const int mosPointing=0)
     {
       data.reset(dataPtr); coordSys=cs; sampling.assign(samp);
       xSupport.assign(xsup); ySupport.assign(ysup);
@@ -79,18 +79,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       mosPointingPos = mosPointing;
     }
 
-    void resize(casacore::Int nw, casacore::Bool retainValues=false);
-    void resize(casacore::IPosition imShape, casacore::Bool retainValues=false);
+    void resize(int nw, bool retainValues=false);
+    void resize(casacore::IPosition imShape, bool retainValues=false);
 
 
     std::shared_ptr<CFType> data;
     std::shared_ptr<CFTypeReal> rdata;
     casacore::CoordinateSystem coordSys;
-    casacore::Vector<casacore::Float> sampling;
-    casacore::Vector<casacore::Int> xSupport,ySupport;
-    casacore::Int maxXSupport, maxYSupport;
+    casacore::Vector<float> sampling;
+    casacore::Vector<int> xSupport,ySupport;
+    int maxXSupport, maxYSupport;
     casacore::Quantity pa;
-    casacore::Int mosPointingPos;
+    int mosPointingPos;
   };
 } //# NAMESPACE CASA - END
 }

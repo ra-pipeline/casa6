@@ -49,7 +49,7 @@ RFAUVBinner::RFAUVBinner  ( RFChunkStats &ch,const RecordInterface &parm ) :
   {
     if( fieldType(parm,RF_NBINS,TpArrayInt) )
     {
-      Vector<Int> binsize( parm.asArrayInt(RF_NBINS) );
+      Vector<int> binsize( parm.asArrayInt(RF_NBINS) );
       nbin_uv = binsize(0);
       nbin_y  = binsize(1);
     } 
@@ -66,15 +66,15 @@ RFAUVBinner::RFAUVBinner  ( RFChunkStats &ch,const RecordInterface &parm ) :
 // check if a report is requested for a specific channel
 }
 
-uInt RFAUVBinner::estimateMemoryUse () 
+unsigned int RFAUVBinner::estimateMemoryUse () 
 {
   return RFAFlagCubeBase::estimateMemoryUse() +
         yvalue.estimateMemoryUse(num(CHAN),num(IFR),num(TIME)) +
-        num(IFR)*num(TIME)*sizeof(Float)/(1024*1024) +
-        nbin_uv*nbin_y*num(CHAN)*sizeof(Int)/(1024*1024);
+        num(IFR)*num(TIME)*sizeof(float)/(1024*1024) +
+        nbin_uv*nbin_y*num(CHAN)*sizeof(int)/(1024*1024);
 }
 
-Bool RFAUVBinner::newChunk (Int &maxmem)
+bool RFAUVBinner::newChunk (int &maxmem)
 {
 // compute correlations mask, return false if fails
   corrmask = RFDataMapper::corrMask(chunk.visIter());
@@ -85,10 +85,10 @@ Bool RFAUVBinner::newChunk (Int &maxmem)
   }
 // memory management. 
 // bin counts are always in memory
-  maxmem -= nbin_uv*nbin_y*num(CHAN)*sizeof(Int)/(1024*1024) +
-            num(IFR)*num(TIME)*sizeof(Float)/(1024*1024);
+  maxmem -= nbin_uv*nbin_y*num(CHAN)*sizeof(int)/(1024*1024) +
+            num(IFR)*num(TIME)*sizeof(float)/(1024*1024);
 // Estimate the max memory use for the lattices, plus a 5% margin  
-  Int mmdiff = (Int)(1.05*yvalue.estimateMemoryUse(num(CHAN),num(IFR),num(TIME)));
+  int mmdiff = (int)(1.05*yvalue.estimateMemoryUse(num(CHAN),num(IFR),num(TIME)));
   // sufficient memory? reserve it
   if( maxmem>mmdiff ) 
     maxmem -= mmdiff;  
@@ -144,7 +144,7 @@ void RFAUVBinner::startData (bool verbose)
 //  rowclipper.reset();
 }
 
-RFA::IterMode RFAUVBinner::iterTime (uInt it)
+RFA::IterMode RFAUVBinner::iterTime (unsigned int it)
 {
   yvalue.advance(it);
   RFAFlagCubeBase::iterTime(it);
@@ -154,18 +154,18 @@ RFA::IterMode RFAUVBinner::iterTime (uInt it)
   return RFA::CONT;
 }
 
-RFA::IterMode RFAUVBinner::iterRow ( uInt irow )
+RFA::IterMode RFAUVBinner::iterRow ( unsigned int irow )
 {
-  uInt ant1,ant2,ifr;
+  unsigned int ant1,ant2,ifr;
   chunk.ifrToAnt(ant1,ant2,ifr=chunk.ifrNum(irow));
 // skip auto-correlations
   if( ant1==ant2 )
     return RFA::CONT;
 // compute UV distance for this row
-  Float uv = sqrt(square((*puvw)(irow)(0))+square((*puvw)(irow)(1)));
+  float uv = sqrt(square((*puvw)(irow)(0))+square((*puvw)(irow)(1)));
   uvdist(ifr,yvalue.position()) = uv;
 // compute yvalues for every unflagged pixel
-  for( uInt ich=0; ich<num(CHAN); ich++ )
+  for( unsigned int ich=0; ich<num(CHAN); ich++ )
   {
     if( flag.preFlagged(ich,ifr) )
       continue;
@@ -175,7 +175,7 @@ RFA::IterMode RFAUVBinner::iterRow ( uInt irow )
     if( uv > uvmax(ich) )
       uvmax = uv;
     // compute y value and update y ranges
-    Float yval = mapValue(ich,irow);
+    float yval = mapValue(ich,irow);
     yvalue(ich,ifr) = yval;
     if( yval < ymin(ich) )
       ymin(ich) = yval;
@@ -209,16 +209,16 @@ void RFAUVBinner::startDry (bool verbose)
   if( !binned )
   {
     bincounts.resize();
-    bincounts = Cube<Int>(nbin_uv,nbin_y,num(CHAN),0);
+    bincounts = Cube<int>(nbin_uv,nbin_y,num(CHAN),0);
     totcounts.resize();
-    totcounts = Vector<Int>(num(CHAN),0);
+    totcounts = Vector<int>(num(CHAN),0);
   }
 }
 
-IPosition RFAUVBinner::computeBin( Float uv,Float y,uInt ich )
+IPosition RFAUVBinner::computeBin( float uv,float y,unsigned int ich )
 {
-  uInt i = (uInt)((uv-uvmin(ich))/uvbinsize(ich));
-  uInt j = (uInt)((y -ymin(ich))/ybinsize(ich));
+  unsigned int i = (unsigned int)((uv-uvmin(ich))/uvbinsize(ich));
+  unsigned int j = (unsigned int)((y -ymin(ich))/ybinsize(ich));
 // loss of precision near max values can sometimes put us into bin 
 // N+1, so correct for this:
   if( i >= nbin_uv )
@@ -228,23 +228,23 @@ IPosition RFAUVBinner::computeBin( Float uv,Float y,uInt ich )
   return IPosition(3,i,j,ich);
 }
 
-RFA::IterMode RFAUVBinner::iterDry (uInt it)
+RFA::IterMode RFAUVBinner::iterDry (unsigned int it)
 {
   RFAFlagCubeBase::iterDry(it);
   yvalue.advance(it);
 // already binned? Do flagging
   if( binned )
   {
-    for( uInt ifr=0; ifr<num(IFR); ifr++ )
+    for( unsigned int ifr=0; ifr<num(IFR); ifr++ )
     {
-      Float uv = uvdist(ifr,it);
+      float uv = uvdist(ifr,it);
       if( uv>0 )
       {
-        for( uInt ich=0; ich<num(CHAN); ich++ )
+        for( unsigned int ich=0; ich<num(CHAN); ich++ )
         {
           if( !flag.preFlagged(ich,ifr) )
           {
-            Int bc = bincounts(computeBin(uv,yvalue(ich,ifr),ich));
+            int bc = bincounts(computeBin(uv,yvalue(ich,ifr),ich));
             if( bc<0 )
               flag.setFlag(ich,ifr);
             // add point to plot if in low-pop bin
@@ -256,14 +256,14 @@ RFA::IterMode RFAUVBinner::iterDry (uInt it)
 // else compute bins
   else
   {
-    for( uInt ifr=0; ifr<num(IFR); ifr++ )
+    for( unsigned int ifr=0; ifr<num(IFR); ifr++ )
     {
-      Float uv = uvdist(ifr,it);
+      float uv = uvdist(ifr,it);
       if( uv>0 )
-        for( uInt ich=0; ich<num(CHAN); ich++ )
+        for( unsigned int ich=0; ich<num(CHAN); ich++ )
           if( !flag.preFlagged(ich,ifr) )
           {
-            Float y = yvalue(ich,ifr);
+            float y = yvalue(ich,ifr);
             IPosition binpos( computeBin(uv,y,ich) );
             bincounts(binpos)++;
 //            bincounts( computeBin(uv,yvalue(ich,ifr),ich) )++;
@@ -283,35 +283,35 @@ RFA::IterMode RFAUVBinner::endDry ()
   }
 // else compute bad bins
   binned = true;
-  for( uInt ich=0; ich<num(CHAN); ich++ )
+  for( unsigned int ich=0; ich<num(CHAN); ich++ )
   {
     // bins for this channel
-    Matrix<Int> bins( bincounts.xyPlane(ich) );
-    Int maxcount = max(bins);
-    Vector<Int> cumul(maxcount+1,0);
+    Matrix<int> bins( bincounts.xyPlane(ich) );
+    int maxcount = max(bins);
+    Vector<int> cumul(maxcount+1,0);
     // compute total population for each non-zero count
     // (what we compute is actually the total number of points
     // resident in a bin of size N, that is, N*numbins{population=N})
-    for( uInt i=0; i<bins.ncolumn(); i++ )
-      for( uInt j=0; j<bins.nrow(); j++ )
+    for( unsigned int i=0; i<bins.ncolumn(); i++ )
+      for( unsigned int j=0; j<bins.nrow(); j++ )
         if( bins(j,i) )
           cumul( bins(j,i) ) += bins(j,i);
     // convert to cumul(N): number of points residing in a bin of size<=N
     // (cumul(0) is 0 by definition)
-    for( Int i=1; i<=maxcount; i++ )
+    for( int i=1; i<=maxcount; i++ )
       cumul(i) += cumul(i-1);
-    Int thr_count=0;
+    int thr_count=0;
     if( threshold>0 )
     {
       // compute threshold based on cumulative counts
-      Float pop_cutoff = totcounts(ich)*threshold;
+      float pop_cutoff = totcounts(ich)*threshold;
       // find the first bin count value where the cumulative bin population 
       // is higher than the threshold
       while( thr_count<=maxcount && cumul(thr_count)<=pop_cutoff )
         thr_count++; 
     }
     // if the explicit bin cut-off is higher, use it instead
-    if( (Int)thr_count < (Int)min_population )
+    if( (int)thr_count < (int)min_population )
       thr_count = min_population;
     // thr_count is now the first population value exceeding the threshold
     // Bins with populations up to thr_count should be flagged

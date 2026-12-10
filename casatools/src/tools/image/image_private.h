@@ -2,19 +2,19 @@
 public: 
 // The constructed object will take over management
 // of the pointer with a shared_ptr
-image(casacore::ImageInterface<casacore::Float> * inImage);
+image(casacore::ImageInterface<float> * inImage);
 
 image(casacore::ImageInterface<casacore::Complex> * inImage);
 
-image(casacore::ImageInterface<casacore::Double> * inImage);
+image(casacore::ImageInterface<double> * inImage);
 
 image(casacore::ImageInterface<casacore::DComplex> * inImage);
 
-image(std::shared_ptr<casacore::ImageInterface<casacore::Float> > inImage);
+image(std::shared_ptr<casacore::ImageInterface<float> > inImage);
 
 image(std::shared_ptr<casacore::ImageInterface<casacore::Complex> > inImage);
 
-image(std::shared_ptr<casacore::ImageInterface<casacore::Double> > inImage);
+image(std::shared_ptr<casacore::ImageInterface<double> > inImage);
 
 image(std::shared_ptr<casacore::ImageInterface<casacore::DComplex> > inImage);
 
@@ -34,8 +34,8 @@ casa::SPIIC _imageC = casa::SPIIC();
 casa::SPIID _imageD = casa::SPIID();
 casa::SPIIDC _imageDC = casa::SPIIDC();
 
-std::unique_ptr<casa::ImageStatsCalculator<casacore::Float>> _statsF;
-std::unique_ptr<casa::ImageStatsCalculator<casacore::Double>> _statsD;
+std::unique_ptr<casa::ImageStatsCalculator<float>> _statsF;
+std::unique_ptr<casa::ImageStatsCalculator<double>> _statsD;
 
 static const casacore::String _class;
 
@@ -55,7 +55,7 @@ bool _detached() const;
 
 casac::record* recordFromQuantity(casacore::Quantity q);
 
-casac::record* recordFromQuantity(const casacore::Quantum<casacore::Vector<casacore::Double> >& q);
+casac::record* recordFromQuantity(const casacore::Quantum<casacore::Vector<double> >& q);
 
 template<class T> image* _adddegaxes(
 	SPCIIT inImage,
@@ -219,7 +219,7 @@ void _notSupported(const std::string& method) const;
 // the returned value of pixels will have either 0 or two elements, if 0 then the returned
 // value of dir will be set
 void _processDirection(
-	casacore::Vector<casacore::Double>& pixels, casacore::MDirection& dir,
+	casacore::Vector<double>& pixels, casacore::MDirection& dir,
 	const variant& inputDirection, const casacore::String& paramName
 );
 

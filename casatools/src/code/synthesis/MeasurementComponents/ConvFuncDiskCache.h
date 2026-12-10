@@ -112,23 +112,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     ~ConvFuncDiskCache() {};
     void setCacheDir(const char *dir) {Dir = dir;}
     void initCache();
-    void cacheConvFunction(casacore::Int which, casacore::Float pa, casacore::Array<casacore::Complex>& cf, casacore::CoordinateSystem& coords,
-			   casacore::CoordinateSystem& ftcoords, casacore::Int& convSize, casacore::Cube<casacore::Int>& convSupport, 
-			   casacore::Float convSampling, casacore::String nameQualifier="",casacore::Bool savePA=true);
-    void cacheWeightsFunction(casacore::Int which, casacore::Float pa, casacore::Array<casacore::Complex>& cfWt, casacore::CoordinateSystem& coords,
-			      casacore::Int& convSize, casacore::Cube<casacore::Int>& convSupport, casacore::Float convSampling);
-    casacore::Bool searchConvFunction(const VisBuffer& vb, VPSkyJones& vpSJ, casacore::Int& which, casacore::Float &pa);
-    casacore::Bool searchConvFunction(const VisBuffer& vb, ParAngleChangeDetector& vpSJ, 
-			    casacore::Int& which, casacore::Float &pa);
-    casacore::Bool loadConvFunction(casacore::Int where, casacore::Int Nx, casacore::PtrBlock < casacore::Array<casacore::Complex> *> & convFuncCache,
-			  casacore::Cube<casacore::Int> &convSupport, casacore::Vector<casacore::Float>& convSampling,
-			  casacore::Double& cfRefFreq,casacore::CoordinateSystem& coordys, casacore::String prefix="/CF");
+    void cacheConvFunction(int which, float pa, casacore::Array<casacore::Complex>& cf, casacore::CoordinateSystem& coords,
+			   casacore::CoordinateSystem& ftcoords, int& convSize, casacore::Cube<int>& convSupport, 
+			   float convSampling, casacore::String nameQualifier="",bool savePA=true);
+    void cacheWeightsFunction(int which, float pa, casacore::Array<casacore::Complex>& cfWt, casacore::CoordinateSystem& coords,
+			      int& convSize, casacore::Cube<int>& convSupport, float convSampling);
+    bool searchConvFunction(const VisBuffer& vb, VPSkyJones& vpSJ, int& which, float &pa);
+    bool searchConvFunction(const VisBuffer& vb, ParAngleChangeDetector& vpSJ, 
+			    int& which, float &pa);
+    bool loadConvFunction(int where, int Nx, casacore::PtrBlock < casacore::Array<casacore::Complex> *> & convFuncCache,
+			  casacore::Cube<int> &convSupport, casacore::Vector<float>& convSampling,
+			  double& cfRefFreq,casacore::CoordinateSystem& coordys, casacore::String prefix="/CF");
     void finalize();
-    void finalize(casacore::ImageInterface<casacore::Float>& avgPB);
-    void loadAvgPB(casacore::ImageInterface<casacore::Float>& avgPB);
+    void finalize(casacore::ImageInterface<float>& avgPB);
+    void loadAvgPB(casacore::ImageInterface<float>& avgPB);
   private:
-    casacore::Vector<casacore::Float> paList, Sampling;
-    casacore::Cube<casacore::Int> XSup, YSup;
+    casacore::Vector<float> paList, Sampling;
+    casacore::Cube<int> XSup, YSup;
     casacore::String Dir, cfPrefix, aux;
   };
 }

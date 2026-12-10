@@ -91,7 +91,7 @@ StatWtTVI::StatWtTVI(ViImplementation2 * inputVii, const Record &configuration)
 
 StatWtTVI::~StatWtTVI() {}
 
-Bool StatWtTVI::_parseConfiguration(const Record& config) {
+bool StatWtTVI::_parseConfiguration(const Record& config) {
      String field = CHANBIN;
     if (config.isDefined(field)) {
         // channel binning
@@ -107,7 +107,7 @@ Bool StatWtTVI::_parseConfiguration(const Record& config) {
             _setDefaultChanBinMap();
             break;
         case DataType::TpInt:
-            Int binWidth;
+            int binWidth;
             config.get(CHANBIN, binWidth);
             _setChanBinMap(binWidth);
             break;
@@ -164,7 +164,7 @@ Bool StatWtTVI::_parseConfiguration(const Record& config) {
                 + "' array must be non-negative"
             );
             // order the values in case they aren't ordered
-            std::set<Double> rangeset(myrange.begin(), myrange.end());
+            std::set<double> rangeset(myrange.begin(), myrange.end());
             ThrowIf(
                 rangeset.size() == 1, "Values specified in '" + field
                 + "' array must be unique"
@@ -172,10 +172,10 @@ Bool StatWtTVI::_parseConfiguration(const Record& config) {
             auto iter = rangeset.begin();
             auto first = *iter;
             auto second = *(++iter);
-            _wtrange.reset(new std::pair<Double, Double>(first, second));
+            _wtrange.reset(new std::pair<double, double>(first, second));
         }
     }
-    auto excludeChans = False;
+    auto excludeChans = false;
     field = "excludechans";
     if (config.isDefined(field)) {
         ThrowIf(
@@ -208,7 +208,7 @@ Bool StatWtTVI::_parseConfiguration(const Record& config) {
                 const auto& spw = row[0];
                 if (_chanSelFlags.find(spw) == _chanSelFlags.end()) {
                     _chanSelFlags[spw]
-                        = Cube<Bool>(1, nchans[spw], 1, ! excludeChans);
+                        = Cube<bool>(1, nchans[spw], 1, ! excludeChans);
                 }
                 start[1] = row[1];
                 ThrowIf(
@@ -268,11 +268,11 @@ Bool StatWtTVI::_parseConfiguration(const Record& config) {
     );
     switch(mytype) {
     case TpDouble: {
-        _binWidthInSeconds.reset(new Double(config.asDouble(field)));
+        _binWidthInSeconds.reset(new double(config.asDouble(field)));
         break;
     }
     case TpInt:
-        _nTimeStampsInBin.reset(new Int(config.asInt(field)));
+        _nTimeStampsInBin.reset(new int(config.asInt(field)));
         ThrowIf(
             *_nTimeStampsInBin <= 0,
             "Logic Error: nTimeStamps must be positive"
@@ -281,7 +281,7 @@ Bool StatWtTVI::_parseConfiguration(const Record& config) {
     case TpString: {
         QuantumHolder qh(casaQuantity(config.asString(field)));
         _binWidthInSeconds.reset(
-            new Double(getTimeBinWidthInSec(qh.asQuantity()))
+            new double(getTimeBinWidthInSec(qh.asQuantity()))
         );
         break;
     }
@@ -309,7 +309,7 @@ Bool StatWtTVI::_parseConfiguration(const Record& config) {
         );
     }
     _dataAggregator->setMustComputeWtSp(_mustComputeWtSp);
-    return True;
+    return true;
 }
 
 void StatWtTVI::_configureStatAlg(const Record& config) {
@@ -324,18 +324,18 @@ void StatWtTVI::_configureStatAlg(const Record& config) {
         if (alg.starts_with("cl")) {
             _statAlg.reset(
                 new ClassicalStatistics<
-                    Double, Array<Float>::const_iterator,
-                    Array<Bool>::const_iterator, Array<Double>::const_iterator
+                    double, Array<float>::const_iterator,
+                    Array<bool>::const_iterator, Array<double>::const_iterator
                 >()
             );
         }
         else {
             casacore::StatisticsAlgorithmFactory<
-                Double, Array<Float>::const_iterator,
-                Array<Bool>::const_iterator, Array<Double>::const_iterator
+                double, Array<float>::const_iterator,
+                Array<bool>::const_iterator, Array<double>::const_iterator
             > saf;
             if (alg.starts_with("ch")) {
-                Int maxiter = -1;
+                int maxiter = -1;
                 field = "maxiter";
                 if (config.isDefined(field)) {
                     ThrowIf(
@@ -344,7 +344,7 @@ void StatWtTVI::_configureStatAlg(const Record& config) {
                     );
                     maxiter = config.asInt(field);
                 }
-                Double zscore = -1;
+                double zscore = -1;
                 field = "zscore";
                 if (config.isDefined(field)) {
                     ThrowIf(
@@ -392,7 +392,7 @@ void StatWtTVI::_configureStatAlg(const Record& config) {
                 saf.configureFitToHalf(center, ud, 0);
             }
             else if (alg.starts_with("h")) {
-                Double fence = -1;
+                double fence = -1;
                 field = "fence";
                 if (config.isDefined(field)) {
                     ThrowIf(
@@ -413,8 +413,8 @@ void StatWtTVI::_configureStatAlg(const Record& config) {
     else {
         _statAlg.reset(
             new ClassicalStatistics<
-                Double, Array<Float>::const_iterator,
-                Array<Bool>::const_iterator, Array<Double>::const_iterator
+                double, Array<float>::const_iterator,
+                Array<bool>::const_iterator, Array<double>::const_iterator
             >());
     }
     std::set<StatisticsData::STATS> stats {StatisticsData::VARIANCE};
@@ -423,13 +423,13 @@ void StatWtTVI::_configureStatAlg(const Record& config) {
     // FIXME? Does not include exposure weighting
     _wtStats.reset(
         new ClassicalStatistics<
-            Double, Array<Float>::const_iterator,
-            Array<Bool>::const_iterator
+            double, Array<float>::const_iterator,
+            Array<bool>::const_iterator
         >()
     );
     stats.insert(StatisticsData::MEAN);
     _wtStats->setStatsToCalculate(stats);
-    _wtStats->setCalculateAsAdded(True);
+    _wtStats->setCalculateAsAdded(true);
 }
 
 void StatWtTVI::_logUsedChannels() const {
@@ -440,7 +440,7 @@ void StatWtTVI::_logUsedChannels() const {
     log << LogIO::NORMAL << "Weights are being computed using ";
     const auto cend = _chanSelFlags.cend();
     const auto nspw = _samples->size();
-    uInt spwCount = 0;
+    unsigned int spwCount = 0;
     for (const auto& kv: *_samples) {
         const auto spw = kv.first;
         log << "SPW " << spw << ", channels ";
@@ -449,11 +449,11 @@ void StatWtTVI::_logUsedChannels() const {
             log << "0~" << (nchan[spw] - 1);
         }
         else {
-            vector<pair<uInt, uInt>> startEnd;
+            vector<pair<unsigned int, unsigned int>> startEnd;
             const auto flags = flagCube->second.tovector();
             bool started = false;
-            std::unique_ptr<pair<uInt, uInt>> curPair;
-            for (uInt j=0; j<nchan[spw]; ++j) {
+            std::unique_ptr<pair<unsigned int, unsigned int>> curPair;
+            for (unsigned int j=0; j<nchan[spw]; ++j) {
                 if (started) {
                     if (flags[j]) {
                         // found a bad channel, end current range
@@ -468,7 +468,7 @@ void StatWtTVI::_logUsedChannels() const {
                 else if (! flags[j]) {
                     // found a good channel, start new range
                     started = true;
-                    curPair.reset(new pair<uInt, uInt>(j, j));
+                    curPair.reset(new pair<unsigned int, unsigned int>(j, j));
                 }
             }
             if (curPair) {
@@ -478,7 +478,7 @@ void StatWtTVI::_logUsedChannels() const {
                     startEnd.push_back(*curPair);
                 }
                 auto nPairs = startEnd.size();
-                for (uInt i=0; i<nPairs; ++i) {
+                for (unsigned int i=0; i<nPairs; ++i) {
                     log  << startEnd[i].first << "~" << startEnd[i].second;
                     if (i < nPairs - 1) {
                         log << ", ";
@@ -510,14 +510,14 @@ void StatWtTVI::_setChanBinMap(const casacore::Quantity& binWidth) {
     auto chanFreqs = msmd.getChanFreqs();
     auto nspw = chanFreqs.size();
     auto binWidthHz = binWidth.getValue("Hz");
-    for (uInt i=0; i<nspw; ++i) {
+    for (unsigned int i=0; i<nspw; ++i) {
         auto cfs = chanFreqs[i].getValue("Hz");
         auto citer = cfs.begin();
         auto cend = cfs.end();
         StatWtTypes::ChanBin bin;
         bin.start = 0;
         bin.end = 0;
-        uInt chanNum = 0;
+        unsigned int chanNum = 0;
         auto startFreq = *citer;
         auto nchan = cfs.size();
         for (; citer!=cend; ++citer, ++chanNum) {
@@ -538,25 +538,25 @@ void StatWtTVI::_setChanBinMap(const casacore::Quantity& binWidth) {
         }
     }
     // weight spectrum must be computed
-    _mustComputeWtSp.reset(new Bool(True));
+    _mustComputeWtSp.reset(new bool(true));
 }
 
-void StatWtTVI::_setChanBinMap(Int binWidth) {
+void StatWtTVI::_setChanBinMap(int binWidth) {
     ThrowIf(binWidth < 1, "Channel bin width must be positive");
     MSMetaData msmd(&ms(), 100.0);
     auto nchans = msmd.nChans();
     auto nspw = nchans.size();
     StatWtTypes::ChanBin bin;
-    for (uInt i=0; i<nspw; ++i) {
+    for (unsigned int i=0; i<nspw; ++i) {
         auto lastChan = nchans[i]-1;
-        for (uInt j=0; j<nchans[i]; j += binWidth) {
+        for (unsigned int j=0; j<nchans[i]; j += binWidth) {
             bin.start = j;
             bin.end = min(j+binWidth-1, lastChan);
             _chanBins[i].push_back(bin);
         }
     }
     // weight spectrum must be computed
-    _mustComputeWtSp.reset(new Bool(True));
+    _mustComputeWtSp.reset(new bool(true));
 }
 
 void StatWtTVI::_setDefaultChanBinMap() {
@@ -565,7 +565,7 @@ void StatWtTVI::_setDefaultChanBinMap() {
     auto nchans = msmd.nChans();
     auto niter = nchans.begin();
     auto nend = nchans.end();
-    Int i = 0;
+    int i = 0;
     StatWtTypes::ChanBin bin;
     bin.start = 0;
     for (; niter!=nend; ++niter, ++i) {
@@ -574,7 +574,7 @@ void StatWtTVI::_setDefaultChanBinMap() {
     }
 }
 
-Double StatWtTVI::getTimeBinWidthInSec(const casacore::Quantity& binWidth) {
+double StatWtTVI::getTimeBinWidthInSec(const casacore::Quantity& binWidth) {
     ThrowIf(
         ! binWidth.isConform(Unit("s")),
         "Time bin width unit must be a unit of time"
@@ -584,19 +584,19 @@ Double StatWtTVI::getTimeBinWidthInSec(const casacore::Quantity& binWidth) {
     return v;
 }
 
-void StatWtTVI::checkTimeBinWidth(Double binWidth) {
+void StatWtTVI::checkTimeBinWidth(double binWidth) {
     ThrowIf(binWidth <= 0, "time bin width must be positive");
 }
 
-void StatWtTVI::sigmaSpectrum(Cube<Float>& sigmaSp) const {
+void StatWtTVI::sigmaSpectrum(Cube<float>& sigmaSp) const {
     if (_mustComputeSigma) {
         {
-            Cube<Float> wtsp;
+            Cube<float> wtsp;
             // this computes _newWtsp, ignore wtsp
             weightSpectrum(wtsp);
         }
-        sigmaSp = Float(1.0)/sqrt(_newWtSp);
-        if (anyEQ(_newWtSp, Float(0))) {
+        sigmaSp = float(1.0)/sqrt(_newWtSp);
+        if (anyEQ(_newWtSp, float(0))) {
             auto iter = sigmaSp.begin();
             auto end = sigmaSp.end();
             auto witer = _newWtSp.cbegin();
@@ -612,7 +612,7 @@ void StatWtTVI::sigmaSpectrum(Cube<Float>& sigmaSp) const {
     }
 }
 
-void StatWtTVI::weightSpectrum(Cube<Float>& newWtsp) const {
+void StatWtTVI::weightSpectrum(Cube<float>& newWtsp) const {
     ThrowIf(! _weightsComputed, "Weights have not been computed yet");
     if (! _dataAggregator->mustComputeWtSp()) {
         newWtsp.resize(IPosition(3, 0));
@@ -647,14 +647,14 @@ void StatWtTVI::_computeWeightSpectrumAndFlags() const {
         // WEIGHT_SPECTRUM doesn't exist or is empty
         wtsp.resize(flagCube.shape());
     }
-    auto checkFlags = False;
-    Vector<Int> ant1, ant2, spws;
+    auto checkFlags = false;
+    Vector<int> ant1, ant2, spws;
     antenna1(ant1);
     antenna2(ant2);
     spectralWindows(spws);
     Vector<rownr_t> rowIDs;
     getRowIds(rowIDs);
-    Vector<Double> exposures;
+    Vector<double> exposures;
     exposure(exposures);
     _dataAggregator->weightSpectrumFlags(
         wtsp, flagCube, checkFlags, ant1, ant2, spws, exposures, rowIDs
@@ -666,10 +666,10 @@ void StatWtTVI::_computeWeightSpectrumAndFlags() const {
     _newFlag = flagCube;
 }
 
-std::pair<Cube<Float>, Cube<Bool>> StatWtTVI::_getLowerLayerWtSpFlags(
+std::pair<Cube<float>, Cube<bool>> StatWtTVI::_getLowerLayerWtSpFlags(
     size_t& nOrigFlagged
 ) const {
-    auto mypair = std::make_pair(Cube<Float>(), Cube<Bool>());
+    auto mypair = std::make_pair(Cube<float>(), Cube<bool>());
     if (_dataAggregator->mustComputeWtSp()) {
         getVii()->weightSpectrum(mypair.first);
     }
@@ -680,17 +680,17 @@ std::pair<Cube<Float>, Cube<Bool>> StatWtTVI::_getLowerLayerWtSpFlags(
     return mypair;
 }
 
-void StatWtTVI::sigma(Matrix<Float>& sigmaMat) const {
+void StatWtTVI::sigma(Matrix<float>& sigmaMat) const {
     if (_mustComputeSigma) {
         if (_newWt.empty()) {
-            Matrix<Float> wtmat;
+            Matrix<float> wtmat;
             weight(wtmat);
         }
-        sigmaMat = Float(1.0)/sqrt(_newWt);
-        if (anyEQ(_newWt, Float(0))) {
-            Matrix<Float>::iterator iter = sigmaMat.begin();
-            Matrix<Float>::iterator end = sigmaMat.end();
-            Matrix<Float>::iterator witer = _newWt.begin();
+        sigmaMat = float(1.0)/sqrt(_newWt);
+        if (anyEQ(_newWt, float(0))) {
+            Matrix<float>::iterator iter = sigmaMat.begin();
+            Matrix<float>::iterator end = sigmaMat.end();
+            Matrix<float>::iterator witer = _newWt.begin();
             for ( ; iter != end; ++iter, ++witer) {
                 if (*witer == 0) {
                     *iter = -1;
@@ -703,7 +703,7 @@ void StatWtTVI::sigma(Matrix<Float>& sigmaMat) const {
     }
 }
 
-void StatWtTVI::weight(Matrix<Float> & wtmat) const {
+void StatWtTVI::weight(Matrix<float> & wtmat) const {
     ThrowIf(! _weightsComputed, "Weights have not been computed yet");
     if (! _newWt.empty()) {
         if (_updateWeight) {
@@ -719,10 +719,10 @@ void StatWtTVI::weight(Matrix<Float> & wtmat) const {
     if (_dataAggregator->mustComputeWtSp()) {
         // always use classical algorithm to get median for weights
         ClassicalStatistics<
-            Double, Array<Float>::const_iterator, Array<Bool>::const_iterator
+            double, Array<float>::const_iterator, Array<bool>::const_iterator
         > cs;
-        Cube<Float> wtsp;
-        Cube<Bool> flagCube;
+        Cube<float> wtsp;
+        Cube<bool> flagCube;
         // this computes _newWtsP which is what we will use, so
         // just ignore wtsp
         weightSpectrum(wtsp);
@@ -746,7 +746,7 @@ void StatWtTVI::weight(Matrix<Float> & wtmat) const {
                 }
             }
             else {
-                for (uInt corr=0; corr<ncorr; ++corr) {
+                for (unsigned int corr=0; corr<ncorr; ++corr) {
                     blc[0] = corr;
                     trc[0] = corr;
                     auto weights = _newWtSp(blc, trc);
@@ -772,12 +772,12 @@ void StatWtTVI::weight(Matrix<Float> & wtmat) const {
     }
     _newWt = wtmat.copy();
     if (! _updateWeight) {
-        wtmat = Matrix<Float>(wtmat.shape()); 
+        wtmat = Matrix<float>(wtmat.shape()); 
         TransformingVi2::weight(wtmat);
     }
 }
 
-void StatWtTVI::flag(Cube<Bool>& flagCube) const {
+void StatWtTVI::flag(Cube<bool>& flagCube) const {
     ThrowIf(! _weightsComputed, "Weights have not been computed yet");
     if (! _newFlag.empty()) {
         flagCube = _newFlag.copy();
@@ -787,13 +787,13 @@ void StatWtTVI::flag(Cube<Bool>& flagCube) const {
     flagCube = _newFlag.copy();
 }
 
-void StatWtTVI::flagRow(Vector<Bool>& flagRow) const {
+void StatWtTVI::flagRow(Vector<bool>& flagRow) const {
     ThrowIf(! _weightsComputed, "Weights have not been computed yet");
     if (! _newFlagRow.empty()) {
         flagRow = _newFlagRow.copy();
         return;
     }
-    Cube<Bool> flags;
+    Cube<bool> flags;
     flag(flags);
     getVii()->flagRow(flagRow);
     auto nrows = nRows();
@@ -803,12 +803,12 @@ void StatWtTVI::flagRow(Vector<Bool>& flagRow) const {
     _newFlagRow = flagRow.copy();
 }
 
-void StatWtTVI::originChunks(Bool forceRewind) {
+void StatWtTVI::originChunks(bool forceRewind) {
     // Drive next lower layer
     getVii()->originChunks(forceRewind);
-    _weightsComputed = False;
+    _weightsComputed = false;
     _dataAggregator->aggregate();
-    _weightsComputed = True;
+    _weightsComputed = true;
     _clearCache();
     // re-origin this chunk in next layer
     //  (ensures wider scopes see start of the this chunk)
@@ -818,9 +818,9 @@ void StatWtTVI::originChunks(Bool forceRewind) {
 void StatWtTVI::nextChunk() {
     // Drive next lower layer
     getVii()->nextChunk();
-    _weightsComputed = False;
+    _weightsComputed = false;
     _dataAggregator->aggregate();
-    _weightsComputed = True;
+    _weightsComputed = true;
     _clearCache();
     // re-origin this chunk next layer
     //  (ensures wider scopes see start of the this chunk)
@@ -834,9 +834,9 @@ void StatWtTVI::_clearCache() {
     _newFlagRow.resize(0);
 }
 
-Cube<Bool> StatWtTVI::_getResultantFlags(
-    Cube<Bool>& chanSelFlagTemplate, Cube<Bool>& chanSelFlags,
-    Bool& initTemplate, Int spw, const Cube<Bool>& flagCube
+Cube<bool> StatWtTVI::_getResultantFlags(
+    Cube<bool>& chanSelFlagTemplate, Cube<bool>& chanSelFlags,
+    bool& initTemplate, int spw, const Cube<bool>& flagCube
 ) const {
     if (_chanSelFlags.find(spw) == _chanSelFlags.cend()) {
         // no selection of channels to ignore
@@ -848,19 +848,19 @@ Cube<Bool> StatWtTVI::_getResultantFlags(
         // because each subchunk is guaranteed to have a single
         // data description ID.
         chanSelFlagTemplate = _chanSelFlags.find(spw)->second;
-        initTemplate = False;
+        initTemplate = false;
     }
     auto dataShape = flagCube.shape();
-    chanSelFlags.resize(dataShape, False);
+    chanSelFlags.resize(dataShape, false);
     auto ncorr = dataShape[0];
     auto nrows = dataShape[2];
     IPosition start(3, 0);
     IPosition end = dataShape - 1;
     Slicer sl(start, end, Slicer::endIsLast);
-    for (uInt corr=0; corr<ncorr; ++corr) {
+    for (unsigned int corr=0; corr<ncorr; ++corr) {
         start[0] = corr;
         end[0] = corr;
-        for (Int row=0; row<nrows; ++row) {
+        for (int row=0; row<nrows; ++row) {
             start[2] = row;
             end[2] = row;
             sl.setStart(start);
@@ -871,12 +871,12 @@ Cube<Bool> StatWtTVI::_getResultantFlags(
     return flagCube || chanSelFlags;
 }
 
-void StatWtTVI::initWeightSpectrum (const Cube<Float>& wtspec) {
+void StatWtTVI::initWeightSpectrum (const Cube<float>& wtspec) {
     // Pass to next layer down
     getVii()->initWeightSpectrum(wtspec);
 }
 
-void StatWtTVI::initSigmaSpectrum (const Cube<Float>& sigspec) {
+void StatWtTVI::initSigmaSpectrum (const Cube<float>& sigspec) {
     // Pass to next layer down
     getVii()->initSigmaSpectrum(sigspec);
 }
@@ -888,8 +888,8 @@ void StatWtTVI::writeBackChanges(VisBuffer2 *vb) {
 }
 
 void StatWtTVI::summarizeFlagging() const {
-    auto orig = (Double)_nOrigFlaggedPts/(Double)_nTotalPts*100;
-    auto stwt = (Double)_nNewFlaggedPts/(Double)_nTotalPts*100;
+    auto orig = (double)_nOrigFlaggedPts/(double)_nTotalPts*100;
+    auto stwt = (double)_nNewFlaggedPts/(double)_nTotalPts*100;
     auto total = orig + stwt;
     LogIO log(LogOrigin("StatWtTVI", __func__));
     log << LogIO::NORMAL << "Originally, " << orig
@@ -927,7 +927,7 @@ void StatWtTVI::summarizeFlagging() const {
     }
 }
 
-void StatWtTVI::summarizeStats(Double& mean, Double& variance) const {
+void StatWtTVI::summarizeStats(double& mean, double& variance) const {
     LogIO log(LogOrigin("StatWtTVI", __func__));
     _logUsedChannels();
     try {

@@ -86,12 +86,12 @@ public:
 
     ~ImageMetaData() {}
 
-    casacore::Record toRecord(casacore::Bool verbose) const;
+    casacore::Record toRecord(bool verbose) const;
 
     // For ia.summary() moved from ImageAnalysis
     casacore::Record summary(
-        const casacore::String& doppler, const casacore::Bool list,
-        const casacore::Bool pixelorder, const casacore::Bool verbose
+        const casacore::String& doppler, const bool list,
+        const bool pixelorder, const bool verbose
     );
 
 protected:
@@ -126,7 +126,7 @@ protected:
 
     casacore::String _getRefFreqType() const;
 
-    casacore::Vector<casacore::Double> _getRefPixel() const;
+    casacore::Vector<double> _getRefPixel() const;
 
     casacore::Vector<casacore::Quantity> _getRefValue() const;
 
@@ -155,7 +155,7 @@ private:
     mutable casacore::GaussianBeam _beam;
     mutable casacore::Vector<casacore::String> _masks, _stokes;
     mutable casacore::Vector<casacore::String> _axisNames, _axisUnits;
-    mutable casacore::Vector<casacore::Double> _refPixel;
+    mutable casacore::Vector<double> _refPixel;
     mutable std::vector<casacore::Quantity> _refVal, _increment;
     mutable casacore::Record _stats;
 };

@@ -71,30 +71,30 @@ namespace casa{
   //
   //-----------------------------------------------------------------------------------
   //
-  void VisibilityResamplerBase::sgrid(Int& uvwDim,
-				      Double* __restrict__ pos, 
-				      Int* __restrict__ loc, 
-				      Int* __restrict__ off, 
-				      Complex& phasor, const Int& irow,
+  void VisibilityResamplerBase::sgrid(int& uvwDim,
+				      double* __restrict__ pos, 
+				      int* __restrict__ loc, 
+				      int* __restrict__ off, 
+				      Complex& phasor, const int& irow,
 				      // const Matrix<Double>& __restrict__ uvw, 
-				      const Double* __restrict__ uvw, 
-				      const Double&  dphase, 
-				      const Double&  freq, 
-				      const Double* __restrict__ scale, 
-				      const Double* __restrict__ offset,
-				      const Float* __restrict__ sampling) // __restrict__ 
+				      const double* __restrict__ uvw, 
+				      const double&  dphase, 
+				      const double&  freq, 
+				      const double* __restrict__ scale, 
+				      const double* __restrict__ offset,
+				      const float* __restrict__ sampling) // __restrict__ 
 				  // const Vector<Double>& __restrict__ scale, 
 				  // const Vector<Double>& __restrict__ offset,
 				  // const Vector<Float>& __restrict__ sampling) __restrict__ 
   {
-    Double phase;
-    Int ndim=2;
+    double phase;
+    int ndim=2;
 
-    for(Int idim=0;idim<ndim;idim++)
+    for(int idim=0;idim<ndim;idim++)
       {
 	pos[idim]=scale[idim]*uvw[idim+irow*uvwDim]*freq/C::c+offset[idim];
-	loc[idim]=(Int)std::floor(pos[idim]+0.5);
-	off[idim]=(Int)std::floor(((loc[idim]-pos[idim])*sampling[idim])+0.5);
+	loc[idim]=(int)std::floor(pos[idim]+0.5);
+	off[idim]=(int)std::floor(((loc[idim]-pos[idim])*sampling[idim])+0.5);
       }
 
     if (dphase != 0.0)
@@ -109,30 +109,30 @@ namespace casa{
   //
   //-----------------------------------------------------------------------------------
   //
-  Int VisibilityResamplerBase::makeVBRow2CFMap(CFStore2& cfs,
+  int VisibilityResamplerBase::makeVBRow2CFMap(CFStore2& cfs,
 					       ConvolutionFunction& cf,
 					       const VisBuffer& vbs, 
 					       const Quantity& dPA,
-					       const Vector<Int>& /*dataChan2ImChanMap*/,
-					       const Vector<Int>& /*dataPol2ImPolMap*/,
-					       const Vector<Double>& pointingOffset)
+					       const Vector<int>& /*dataChan2ImChanMap*/,
+					       const Vector<int>& /*dataPol2ImPolMap*/,
+					       const Vector<double>& pointingOffset)
   {
     LogIO log_l(LogOrigin("VisibilityResamplerBase", "makeVBRow2CFMap"));
     //    VBRow2CFMapType& vbRow2CFMap_p,
-    const Int nRow=vbs.nRow(); 
+    const int nRow=vbs.nRow(); 
     //UNUSED: nChan=dataChan2ImChanMap.nelements(), 
     //UNUSED: nPol=dataPol2ImPolMap.nelements();
     //    vbRow2CFMap_p.resize(nPol, nChan, nRow);
     vbRow2CFBMap_p.resize(nRow);
     Quantity pa(getPA(vbs),"rad");
     PolOuterProduct outerProduct;
-    Int statusCode=CFDefs::MEMCACHE;
-    for (Int irow=0;irow<nRow;irow++)
+    int statusCode=CFDefs::MEMCACHE;
+    for (int irow=0;irow<nRow;irow++)
       {
 	//
 	// Translate antenna ID to antenna type
 	//
-	Int ant1Type = cf.mapAntIDToAntType(vbs.antenna1()(irow)),
+	int ant1Type = cf.mapAntIDToAntType(vbs.antenna1()(irow)),
 	  ant2Type = cf.mapAntIDToAntType(vbs.antenna2()(irow));
 	//
 	// Get the CFBuffer for the given PA and baseline catagorized

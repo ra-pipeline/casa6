@@ -39,20 +39,20 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
   MSUtil::MSUtil(){};
-  void MSUtil::getSpwInFreqRange(Vector<Int>& spw, Vector<Int>& start,
-				  Vector<Int>& nchan,
+  void MSUtil::getSpwInFreqRange(Vector<int>& spw, Vector<int>& start,
+				  Vector<int>& nchan,
 				  const MeasurementSet& ms, 
-				  const Double freqStart,
-				  const Double freqEnd,
-				  const Double freqStep,
+				  const double freqStart,
+				  const double freqEnd,
+				  const double freqStep,
 			    const MFrequency::Types freqframe,
-			    const Int fieldId)
+			    const int fieldId)
   {
     spw.resize();
     start.resize();
     nchan.resize();
-    Vector<Double> t;
-    ScalarColumn<Double> (ms,MS::columnName(MS::TIME)).getColumn(t);
+    Vector<double> t;
+    ScalarColumn<double> (ms,MS::columnName(MS::TIME)).getColumn(t);
     //Vector<Int> ddId;
     //Vector<Int> fldId;
     
@@ -60,14 +60,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     MSDataDescColumns ddCol(ms.dataDescription());
     MSSpWindowColumns spwCol(ms.spectralWindow());
     ROScalarMeasColumn<MEpoch> timeCol(ms, MS::columnName(MS::TIME));
-    Vector<uInt>  uniqIndx;
-    uInt nTimes=GenSortIndirect<Double>::sort (uniqIndx, t, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
+    Vector<unsigned int>  uniqIndx;
+    unsigned int nTimes=GenSortIndirect<double>::sort (uniqIndx, t, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
 
     t.resize(0);
     //ScalarColumn<Int> (ms,MS::columnName(MS::DATA_DESC_ID)).getColumn(ddId);
     //ScalarColumn<Int> (ms,MS::columnName(MS::FIELD_ID)).getColumn(fldId);
-    ScalarColumn<Int> ddId(ms,MS::columnName(MS::DATA_DESC_ID));
-    ScalarColumn<Int> fldId(ms,MS::columnName(MS::FIELD_ID));
+    ScalarColumn<int> ddId(ms,MS::columnName(MS::DATA_DESC_ID));
+    ScalarColumn<int> fldId(ms,MS::columnName(MS::FIELD_ID));
     //now need to do the conversion to data frame from requested frame
     //Get the epoch mesasures of the first row
     MEpoch ep;
@@ -85,8 +85,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       obsPos=msc.antenna().positionMeas()(0);
     }
     //////
-    Int oldDD=ddId(0);
-    Int newDD=oldDD;
+    int oldDD=ddId(0);
+    int newDD=oldDD;
     //For now we will assume that the field is not moving very far from polynome 0
     MDirection dir =fieldCol.phaseDirMeas(fieldId);
     MFrequency::Types obsMFreqType= (MFrequency::Types) (spwCol.measFreqRef()(ddCol.spectralWindowId()(ddId(0))));
@@ -95,13 +95,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     MeasFrame frame(ep, obsPos, dir);
     MFrequency::Convert toObs(freqframe,
                               MFrequency::Ref(obsMFreqType, frame));
-    Double freqEndMax=freqEnd;
-    Double freqStartMin=freqStart;
+    double freqEndMax=freqEnd;
+    double freqStartMin=freqStart;
     if(freqframe != obsMFreqType){
       freqEndMax=0.0;
       freqStartMin=DBL_MAX;
     }
-    for (uInt j=0; j< nTimes; ++j){
+    for (unsigned int j=0; j< nTimes; ++j){
       if(fldId(uniqIndx[j]) ==fieldId){
 	timeCol.get(uniqIndx[j], ep);
 	newDD=ddId(uniqIndx[j]);
@@ -114,7 +114,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	}
 	if(obsMFreqType != freqframe){
 	  frame.resetEpoch(ep);
-	  Double freqTmp=toObs(Quantity(freqStart, "Hz")).get("Hz").getValue();
+	  double freqTmp=toObs(Quantity(freqStart, "Hz")).get("Hz").getValue();
 	  freqStartMin=(freqStartMin > freqTmp) ? freqTmp : freqStartMin;
 	  freqTmp=toObs(Quantity(freqEnd, "Hz")).get("Hz").getValue();
 	  freqEndMax=(freqEndMax < freqTmp) ? freqTmp : freqEndMax; 
@@ -130,20 +130,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
  
   }
 
-    void MSUtil::getSpwInSourceFreqRange(Vector<Int>& spw, Vector<Int>& start,
-					 Vector<Int>& nchan,
+    void MSUtil::getSpwInSourceFreqRange(Vector<int>& spw, Vector<int>& start,
+					 Vector<int>& nchan,
 					 const MeasurementSet& ms, 
-					 const Double freqStart,
-					 const Double freqEnd,
-					 const Double freqStep,
+					 const double freqStart,
+					 const double freqEnd,
+					 const double freqStep,
 					 const String& ephemtab,
-					 const Int fieldId)
+					 const int fieldId)
   {
     spw.resize();
     start.resize();
     nchan.resize();
-    Vector<Double> t;
-    ScalarColumn<Double> (ms,MS::columnName(MS::TIME)).getColumn(t);
+    Vector<double> t;
+    ScalarColumn<double> (ms,MS::columnName(MS::TIME)).getColumn(t);
     //Vector<Int> ddId;
     //Vector<Int> fldId;
     
@@ -151,14 +151,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     MSDataDescColumns ddCol(ms.dataDescription());
     MSSpWindowColumns spwCol(ms.spectralWindow());
     ROScalarMeasColumn<MEpoch> timeCol(ms, MS::columnName(MS::TIME));
-    Vector<uInt>  uniqIndx;
-    uInt nTimes=GenSortIndirect<Double>::sort (uniqIndx, t, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
+    Vector<unsigned int>  uniqIndx;
+    unsigned int nTimes=GenSortIndirect<double>::sort (uniqIndx, t, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
 
     t.resize(0);
     //ScalarColumn<Int> (ms,MS::columnName(MS::DATA_DESC_ID)).getColumn(ddId);
     //ScalarColumn<Int> (ms,MS::columnName(MS::FIELD_ID)).getColumn(fldId);
-    ScalarColumn<Int> ddId(ms,MS::columnName(MS::DATA_DESC_ID));
-    ScalarColumn<Int> fldId(ms,MS::columnName(MS::FIELD_ID));
+    ScalarColumn<int> ddId(ms,MS::columnName(MS::DATA_DESC_ID));
+    ScalarColumn<int> fldId(ms,MS::columnName(MS::FIELD_ID));
     //now need to do the conversion to data frame from requested frame
     //Get the epoch mesasures of the first row
     MEpoch ep;
@@ -190,10 +190,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     MDoppler toObs;
     MDoppler toSource;
     setupSourceObsVelSystem(ephemtab, ms, fieldId, toSource, toObs,frame);
-    Double  freqEndMax=0.0;
-    Double freqStartMin=DBL_MAX;
+    double  freqEndMax=0.0;
+    double freqStartMin=DBL_MAX;
     
-    for (uInt j=0; j< nTimes; ++j){
+    for (unsigned int j=0; j< nTimes; ++j){
       if(fldId(uniqIndx[j]) ==fieldId){
 	timeCol.get(uniqIndx[j], ep);
 	// newDD=ddId(uniqIndx[j]);  // unused below
@@ -207,10 +207,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	*/
 	//if(obsMFreqType != freqframe){
 	  frame.resetEpoch(ep);
-	  Vector<Double> freqTmp(2);
+	  Vector<double> freqTmp(2);
 	  freqTmp[0]=freqStart;
 	  freqTmp[1]=freqEnd;
-	  Vector<Double> newFreqs=toObs.shiftFrequency(freqTmp);
+	  Vector<double> newFreqs=toObs.shiftFrequency(freqTmp);
 	  //Double freqTmp=toObs(Quantity(freqStart, "Hz")).get("Hz").getValue();
 	  freqStartMin=(freqStartMin > newFreqs[0]) ? newFreqs[0] : freqStartMin;
 	  //freqTmp=toObs(Quantity(freqEnd, "Hz")).get("Hz").getValue();
@@ -226,7 +226,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
  
   }
-  void MSUtil:: setupSourceObsVelSystem(const String& ephemTable, const MeasurementSet& ms,   const Int& fieldid, MDoppler& toSource, MDoppler& toObs, MeasFrame& mFrame){
+  void MSUtil:: setupSourceObsVelSystem(const String& ephemTable, const MeasurementSet& ms,   const int& fieldid, MDoppler& toSource, MDoppler& toObs, MeasFrame& mFrame){
     String ephemtab("");
     const MSColumns mscol(ms);
     if(Table::isReadable(ephemTable)){
@@ -301,15 +301,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	throw(AipsError("Cannot translate to known major solar system object"));
       }
 
-      Vector<Double> planetparam;
-       Vector<Double> earthparam;
+      Vector<double> planetparam;
+       Vector<double> earthparam;
        MEpoch::Convert toTDB(ep, MEpoch::TDB);
        earthparam=MeasTable::Planetary(MeasTable::EARTH, toTDB(ep).get("d").getValue());
        planetparam=MeasTable::Planetary(mtype, toTDB(ep).get("d").getValue());
        //GEOcentric param
        planetparam=planetparam-earthparam;
-       Vector<Double> unitdirvec(3);
-       Double dist=sqrt(planetparam(0)*planetparam(0)+planetparam(1)*planetparam(1)+planetparam(2)*planetparam(2));
+       Vector<double> unitdirvec(3);
+       double dist=sqrt(planetparam(0)*planetparam(0)+planetparam(1)*planetparam(1)+planetparam(2)*planetparam(2));
        unitdirvec(0)=planetparam(0)/dist;
        unitdirvec(1)=planetparam(1)/dist;
        unitdirvec(2)=planetparam(2)/dist;
@@ -322,34 +322,34 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   
-  void MSUtil::getSpwInFreqRangeAllFields(Vector<Int>& outspw, Vector<Int>& outstart,
-  			  Vector<Int>& outnchan,
+  void MSUtil::getSpwInFreqRangeAllFields(Vector<int>& outspw, Vector<int>& outstart,
+  			  Vector<int>& outnchan,
   			  const MeasurementSet& ms,
-  			  const Double freqStart,
-  			  const Double freqEnd,
-  			  const Double freqStep,
+  			  const double freqStart,
+  			  const double freqEnd,
+  			  const double freqStep,
   			  const MFrequency::Types freqframe){
-	  Vector<Int> fldId;
-	  ScalarColumn<Int> (ms, MS::columnName (MS::FIELD_ID)).getColumn (fldId);
-	  const Int option = Sort::HeapSort | Sort::NoDuplicates;
+	  Vector<int> fldId;
+	  ScalarColumn<int> (ms, MS::columnName (MS::FIELD_ID)).getColumn (fldId);
+	  const int option = Sort::HeapSort | Sort::NoDuplicates;
 	  const Sort::Order order = Sort::Ascending;
 
-	  Int nfields = GenSort<Int>::sort (fldId, order, option);
+	  int nfields = GenSort<int>::sort (fldId, order, option);
 
 	  fldId.resize(nfields, true);
 	  outspw.resize();
 	  outstart.resize();
 	  outnchan.resize();
-	  for (Int k=0; k < nfields; ++k){
-		  Vector<Int> locspw, locstart, locnchan;
+	  for (int k=0; k < nfields; ++k){
+		  Vector<int> locspw, locstart, locnchan;
 		  MSUtil::getSpwInFreqRange(locspw, locstart, locnchan, ms, freqStart, freqEnd, freqStep, freqframe, fldId[k]);
-		  for (Int j=0; j< locspw.shape()(0); ++j ){
-			  Bool hasthisspw=false;
-			  for (Int i=0; i< outspw.shape()(0); ++i){
+		  for (int j=0; j< locspw.shape()(0); ++j ){
+			  bool hasthisspw=false;
+			  for (int i=0; i< outspw.shape()(0); ++i){
 				  if(outspw[i]==locspw[j]){
 					  hasthisspw=true;
 					  if(locstart[j] < outstart[i]){
-						  Int endchan=outstart[i]+outnchan[i]-1;
+						  int endchan=outstart[i]+outnchan[i]-1;
 						  outstart[i]=locstart[j];
 						  if(endchan < (locstart[j]+ locnchan[j]-1))
 							  endchan=locstart[j]+ locnchan[j]-1;
@@ -358,7 +358,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				  }
 			  }
 			  if(!hasthisspw){
-			    uInt nout=outspw.nelements();
+			    unsigned int nout=outspw.nelements();
 				  outspw.resize(nout+1, true);
 				  outnchan.resize(nout+1, true);
 				  outstart.resize(nout+1, true);
@@ -375,48 +375,48 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   }
-  void MSUtil::getChannelRangeFromFreqRange(Int& start,
-				  Int& nchan,
+  void MSUtil::getChannelRangeFromFreqRange(int& start,
+				  int& nchan,
 				  const MeasurementSet& ms,
-				  const Int spw,
-				  const Double freqStart,
-				  const Double freqEnd,
-				  const Double freqStep,
+				  const int spw,
+				  const double freqStart,
+				  const double freqEnd,
+				  const double freqStep,
 			    const MFrequency::Types freqframe)
   {
     start=-1;
     nchan=-1;
     MSFieldColumns fieldCol(ms.field());
     MSDataDescColumns ddCol(ms.dataDescription());
-	Vector<Int> dataDescSel=MSDataDescIndex(ms.dataDescription()).matchSpwId(spw);
+	Vector<int> dataDescSel=MSDataDescIndex(ms.dataDescription()).matchSpwId(spw);
 	//cerr << "dataDescSel " << dataDescSel << endl;
 	if(dataDescSel.nelements()==0)
 		return;
-	Vector<Double> t;
-    ScalarColumn<Double> (ms,MS::columnName(MS::TIME)).getColumn(t);
-	Vector<Int> ddId;
-    ScalarColumn<Int> (ms,MS::columnName(MS::DATA_DESC_ID)).getColumn(ddId);
+	Vector<double> t;
+    ScalarColumn<double> (ms,MS::columnName(MS::TIME)).getColumn(t);
+	Vector<int> ddId;
+    ScalarColumn<int> (ms,MS::columnName(MS::DATA_DESC_ID)).getColumn(ddId);
     MSSpWindowColumns spwCol(ms.spectralWindow());
-    Vector<Double> ddIdD(ddId.shape());
+    Vector<double> ddIdD(ddId.shape());
     convertArray(ddIdD, ddId);
     ddIdD+= 1.0; //no zero id
      //we have to do this as one can have multiple dd for the same time. 
     t*=ddIdD;
     //t(fldId != fieldId)=-1.0;
-    Vector<Double> elt;
-    Vector<Int> elindx;
+    Vector<double> elt;
+    Vector<int> elindx;
     //rejecting the large blocks of same time for all baselines
     //this speeds up by a lot GenSort::sort
     rejectConsecutive(t, elt, elindx);
     
     ROScalarMeasColumn<MEpoch> timeCol(ms, MS::columnName(MS::TIME));
-    Vector<uInt>  uniqIndx;
-    uInt nTimes=GenSortIndirect<Double>::sort (uniqIndx, elt, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
+    Vector<unsigned int>  uniqIndx;
+    unsigned int nTimes=GenSortIndirect<double>::sort (uniqIndx, elt, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
 
     t.resize(0);
     
     //ScalarColumn<Int> ddId(ms,MS::columnName(MS::DATA_DESC_ID));
-    ScalarColumn<Int> fldId(ms,MS::columnName(MS::FIELD_ID));
+    ScalarColumn<int> fldId(ms,MS::columnName(MS::FIELD_ID));
     //now need to do the conversion to data frame from requested frame
     //Get the epoch mesasures of the first row
     MEpoch ep;
@@ -434,21 +434,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       obsPos=msc.antenna().positionMeas()(0);
     }
     //////
-    Int oldDD=dataDescSel(0);
-    Int newDD=oldDD;
+    int oldDD=dataDescSel(0);
+    int newDD=oldDD;
     //For now we will assume that the field is not moving very far from polynome 0
     MDirection dir =fieldCol.phaseDirMeas(0);
     MFrequency::Types obsMFreqType= (MFrequency::Types) (spwCol.measFreqRef()(ddCol.spectralWindowId()(dataDescSel(0))));
     MeasFrame frame(ep, obsPos, dir);
     MFrequency::Convert toObs(freqframe,
                               MFrequency::Ref(obsMFreqType, frame));
-    Double freqEndMax=freqEnd+0.5*fabs(freqStep);
-    Double freqStartMin=freqStart-0.5*fabs(freqStep);
+    double freqEndMax=freqEnd+0.5*fabs(freqStep);
+    double freqStartMin=freqStart-0.5*fabs(freqStep);
     if(freqframe != obsMFreqType){
       freqEndMax=0.0;
       freqStartMin=DBL_MAX;
     }
-    for (uInt j=0; j< nTimes; ++j) {
+    for (unsigned int j=0; j< nTimes; ++j) {
         if(anyEQ(dataDescSel, ddId(elindx[uniqIndx[j]]))){
             timeCol.get(elindx[uniqIndx[j]], ep);
             newDD=ddId(elindx[uniqIndx[j]]);
@@ -464,7 +464,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 dir=fieldCol.phaseDirMeas(fldId(elindx[uniqIndx[j]]));
                 frame.resetEpoch(ep);
                 frame.resetDirection(dir);
-                Double freqTmp=toObs(Quantity(freqStart, "Hz")).get("Hz").getValue();
+                double freqTmp=toObs(Quantity(freqStart, "Hz")).get("Hz").getValue();
                 freqStartMin=(freqStartMin > freqTmp) ? freqTmp : freqStartMin;
                 freqTmp=toObs(Quantity(freqEnd, "Hz")).get("Hz").getValue();
                 freqEndMax=(freqEndMax < freqTmp) ? freqTmp : freqEndMax;
@@ -474,13 +474,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     
     MSSpwIndex spwIn(ms.spectralWindow());
-	Vector<Int> spws;
-	Vector<Int> starts;
-	Vector<Int> nchans;
+	Vector<int> spws;
+	Vector<int> starts;
+	Vector<int> nchans;
     if(!spwIn.matchFrequencyRange(freqStartMin-0.5*freqStep, freqEndMax+0.5*freqStep, spws, starts, nchans)){
 			return;
 	}
-	for (uInt k=0; k < spws.nelements(); ++k){
+	for (unsigned int k=0; k < spws.nelements(); ++k){
 			if(spws[k]==spw){
 					start=starts[k];
 					nchan=nchans[k];
@@ -488,64 +488,64 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	
 	}
   }
-  Bool MSUtil::getFreqRangeInSpw( Double& freqStart,
-				  Double& freqEnd, const Vector<Int>& spw, const Vector<Int>& start,
-				  const Vector<Int>& nchan,
+  bool MSUtil::getFreqRangeInSpw( double& freqStart,
+				  double& freqEnd, const Vector<int>& spw, const Vector<int>& start,
+				  const Vector<int>& nchan,
 				  const MeasurementSet& ms, 
 				  const MFrequency::Types freqframe,
-				  const Int fieldId, const Bool fromEdge){
-    Vector<Int> fields(1, fieldId);
+				  const int fieldId, const bool fromEdge){
+    Vector<int> fields(1, fieldId);
     return MSUtil::getFreqRangeInSpw( freqStart, freqEnd, spw, start,
 				      nchan,ms, freqframe,fields, fromEdge);
 
 
   }
-  Bool MSUtil::getFreqRangeInSpw( Double& freqStart,
-				  Double& freqEnd, const Vector<Int>& spw, const Vector<Int>& start,
-				  const Vector<Int>& nchan,
+  bool MSUtil::getFreqRangeInSpw( double& freqStart,
+				  double& freqEnd, const Vector<int>& spw, const Vector<int>& start,
+				  const Vector<int>& nchan,
 				  const MeasurementSet& ms, 
 				  const MFrequency::Types freqframe,
-				  const Bool fromEdge){
-    Vector<Int> fields(0);
+				  const bool fromEdge){
+    Vector<int> fields(0);
     return MSUtil::getFreqRangeInSpw( freqStart, freqEnd, spw, start,
-				      nchan,ms, freqframe,fields, fromEdge, True);
+				      nchan,ms, freqframe,fields, fromEdge, true);
 
 
   }
-  Bool MSUtil::getFreqRangeInSpw( Double& freqStart,
-				  Double& freqEnd, const Vector<Int>& spw, const Vector<Int>& start,
-				  const Vector<Int>& nchan,
+  bool MSUtil::getFreqRangeInSpw( double& freqStart,
+				  double& freqEnd, const Vector<int>& spw, const Vector<int>& start,
+				  const Vector<int>& nchan,
 				  const MeasurementSet& ms, 
 				  const MFrequency::Types freqframe,
-				  const Vector<Int>&  fieldIds, const Bool fromEdge, const Bool useFieldsInMS){
+				  const Vector<int>&  fieldIds, const bool fromEdge, const bool useFieldsInMS){
     
-    Bool retval=False;
+    bool retval=false;
     freqStart=DBL_MAX;
     freqEnd=0.0;
-    Vector<Double> t;
-    ScalarColumn<Double> (ms,MS::columnName(MS::TIME)).getColumn(t);
-    Vector<Int> ddId;
-    Vector<Int> fldId;
-    ScalarColumn<Int> (ms,MS::columnName(MS::DATA_DESC_ID)).getColumn(ddId);
-    ScalarColumn<Int> (ms,MS::columnName(MS::FIELD_ID)).getColumn(fldId);
+    Vector<double> t;
+    ScalarColumn<double> (ms,MS::columnName(MS::TIME)).getColumn(t);
+    Vector<int> ddId;
+    Vector<int> fldId;
+    ScalarColumn<int> (ms,MS::columnName(MS::DATA_DESC_ID)).getColumn(ddId);
+    ScalarColumn<int> (ms,MS::columnName(MS::FIELD_ID)).getColumn(fldId);
     MSFieldColumns fieldCol(ms.field());
     MSDataDescColumns ddCol(ms.dataDescription());
     MSSpWindowColumns spwCol(ms.spectralWindow());
     ROScalarMeasColumn<MEpoch> timeCol(ms, MS::columnName(MS::TIME));
-    Vector<Double> ddIdD(ddId.shape());
+    Vector<double> ddIdD(ddId.shape());
     convertArray(ddIdD, ddId);
     ddIdD+= 1.0; //no zero id
     //we have to do this as one can have multiple dd for the same time. 
     t*=ddIdD;
     //t(fldId != fieldId)=-1.0;
-    Vector<Double> elt;
-    Vector<Int> elindx;
+    Vector<double> elt;
+    Vector<int> elindx;
     //rejecting the large blocks of same time for all baselines
     //this speeds up by a lot GenSort::sort
     rejectConsecutive(t, elt, elindx);
-    Vector<uInt>  uniqIndx;
+    Vector<unsigned int>  uniqIndx;
     
-    uInt nTimes=GenSortIndirect<Double>::sort (uniqIndx, elt, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
+    unsigned int nTimes=GenSortIndirect<double>::sort (uniqIndx, elt, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
     
     MDirection dir;
     if(useFieldsInMS)
@@ -572,14 +572,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     MeasFrame frame(ep, obsPos, dir);
     
 						
-    for (uInt ispw =0 ; ispw < spw.nelements() ; ++ispw){
+    for (unsigned int ispw =0 ; ispw < spw.nelements() ; ++ispw){
 		if(nchan[ispw]>0 && start[ispw] >-1){
-      Double freqStartObs=DBL_MAX;
-      Double freqEndObs=0.0;
-      Vector<Double> chanfreq=spwCol.chanFreq()(spw[ispw]);
-      Vector<Double> chanwid=spwCol.chanWidth()(spw[ispw]);
-      Vector<Int> ddOfSpw=mddin.matchSpwId(spw[ispw]);
-      for (Int ichan=start[ispw]; ichan<start[ispw]+nchan[ispw]; ++ichan){ 
+      double freqStartObs=DBL_MAX;
+      double freqEndObs=0.0;
+      Vector<double> chanfreq=spwCol.chanFreq()(spw[ispw]);
+      Vector<double> chanwid=spwCol.chanWidth()(spw[ispw]);
+      Vector<int> ddOfSpw=mddin.matchSpwId(spw[ispw]);
+      for (int ichan=start[ispw]; ichan<start[ispw]+nchan[ispw]; ++ichan){ 
 		  if(fromEdge){
 			if(freqStartObs > (chanfreq[ichan]-fabs(chanwid[ichan])/2.0)) freqStartObs=chanfreq[ichan]-fabs(chanwid[ichan])/2.0;
 			if(freqEndObs < (chanfreq[ichan]+fabs(chanwid[ichan])/2.0)) freqEndObs=chanfreq[ichan]+fabs(chanwid[ichan])/2.0;   
@@ -595,24 +595,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	if(freqEnd < freqStartObs)  freqEnd=freqStartObs;
 	if(freqStart > freqEndObs)  freqStart=freqEndObs;
 	if(freqEnd < freqEndObs)  freqEnd=freqEndObs;
-	retval=True;
+	retval=true;
       }
       else{
 	MFrequency::Convert toframe(obsMFreqType,
 				    MFrequency::Ref(freqframe, frame));
-	for (uInt j=0; j< nTimes; ++j){
+	for (unsigned int j=0; j< nTimes; ++j){
 	  if((useFieldsInMS || anyEQ(fieldIds, fldId[elindx[uniqIndx[j]]])) && anyEQ(ddOfSpw, ddId[elindx[uniqIndx[j]]])){
 	    timeCol.get(elindx[uniqIndx[j]], ep);
 	    dir=fieldCol.phaseDirMeas(fldId[elindx[uniqIndx[j]]]);
 	    frame.resetEpoch(ep);
 	    frame.resetDirection(dir);
-	    Double freqTmp=toframe(Quantity(freqStartObs, "Hz")).get("Hz").getValue();
+	    double freqTmp=toframe(Quantity(freqStartObs, "Hz")).get("Hz").getValue();
 	    if(freqStart > freqTmp)  freqStart=freqTmp;
 	    if(freqEnd < freqTmp)  freqEnd=freqTmp;
 	    freqTmp=toframe(Quantity(freqEndObs, "Hz")).get("Hz").getValue();
 	    if(freqStart > freqTmp)  freqStart=freqTmp;
 	    if(freqEnd < freqTmp)  freqEnd=freqTmp;
-	    retval=True;
+	    retval=true;
 	  }
 	}
       }
@@ -622,22 +622,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  Bool MSUtil::getFreqRangeAndRefFreqShift( Double& freqStart,
-					    Double& freqEnd, Quantity& sysvel, const MEpoch& refEp, const Vector<Int>& spw, const Vector<Int>& start,
-				  const Vector<Int>& nchan,
+  bool MSUtil::getFreqRangeAndRefFreqShift( double& freqStart,
+					    double& freqEnd, Quantity& sysvel, const MEpoch& refEp, const Vector<int>& spw, const Vector<int>& start,
+				  const Vector<int>& nchan,
 				  const MeasurementSet& ms, 
 				  const String& ephemPath,   const MDirection& trackDir, 
-				  const Bool fromEdge){
+				  const bool fromEdge){
 
     casacore::MDirection::Types planetType=MDirection::castType(trackDir.getRef().getType());
     if( (! Table::isReadable(ephemPath)) &&   ( (planetType <= MDirection::N_Types) || (planetType >= MDirection::COMET)))
       throw(AipsError("getFreqRange in SOURCE frame has to have a valid ephemeris table or major solar system object defined"));
-    Bool isephem=False;
+    bool isephem=false;
     MeasComet mcomet;
     MeasTable::Types mtype=MeasTable::BARYEARTH;
     if(Table::isReadable(ephemPath)){
       mcomet=MeasComet(Path(ephemPath).absoluteName());
-      isephem=True;
+      isephem=true;
     }
     else{
       
@@ -682,41 +682,41 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
 
-    Vector<Double> planetparam;
-    Vector<Double> earthparam;
+    Vector<double> planetparam;
+    Vector<double> earthparam;
     
 
   
 
 
     
-    Bool retval=False;
+    bool retval=false;
     freqStart=DBL_MAX;
     freqEnd=0.0;
-    Vector<Double> t;
-    ScalarColumn<Double> (ms,MS::columnName(MS::TIME)).getColumn(t);
-    Vector<Int> ddId;
-    Vector<Int> fldId;
-    ScalarColumn<Int> (ms,MS::columnName(MS::DATA_DESC_ID)).getColumn(ddId);
-    ScalarColumn<Int> (ms,MS::columnName(MS::FIELD_ID)).getColumn(fldId);
+    Vector<double> t;
+    ScalarColumn<double> (ms,MS::columnName(MS::TIME)).getColumn(t);
+    Vector<int> ddId;
+    Vector<int> fldId;
+    ScalarColumn<int> (ms,MS::columnName(MS::DATA_DESC_ID)).getColumn(ddId);
+    ScalarColumn<int> (ms,MS::columnName(MS::FIELD_ID)).getColumn(fldId);
     MSFieldColumns fieldCol(ms.field());
     MSDataDescColumns ddCol(ms.dataDescription());
     MSSpWindowColumns spwCol(ms.spectralWindow());
     ROScalarMeasColumn<MEpoch> timeCol(ms, MS::columnName(MS::TIME));
-    Vector<Double> ddIdD(ddId.shape());
+    Vector<double> ddIdD(ddId.shape());
     convertArray(ddIdD, ddId);
     ddIdD+= 1.0; //no zero id
     //we have to do this as one can have multiple dd for the same time. 
     t*=ddIdD;
     //t(fldId != fieldId)=-1.0;
-    Vector<Double> elt;
-    Vector<Int> elindx;
+    Vector<double> elt;
+    Vector<int> elindx;
     //rejecting the large blocks of same time for all baselines
     //this speeds up by a lot GenSort::sort
     rejectConsecutive(t, elt, elindx);
-    Vector<uInt>  uniqIndx;
+    Vector<unsigned int>  uniqIndx;
     
-    uInt nTimes=GenSortIndirect<Double>::sort (uniqIndx, elt, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
+    unsigned int nTimes=GenSortIndirect<double>::sort (uniqIndx, elt, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
     
     MDirection dir;
     dir=fieldCol.phaseDirMeas(fldId[0]);
@@ -754,14 +754,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					 MRadialVelocity::Ref(refvel));
     MVRadialVelocity cometvel;
     
-    for (uInt ispw =0 ; ispw < spw.nelements() ; ++ispw){
+    for (unsigned int ispw =0 ; ispw < spw.nelements() ; ++ispw){
       if(nchan[ispw]>0 && start[ispw] >-1){
-	Double freqStartObs=DBL_MAX;
-	Double freqEndObs=0.0;
-	Vector<Double> chanfreq=spwCol.chanFreq()(spw[ispw]);
-	Vector<Double> chanwid=spwCol.chanWidth()(spw[ispw]);
-	Vector<Int> ddOfSpw=mddin.matchSpwId(spw[ispw]);
-	for (Int ichan=start[ispw]; ichan<start[ispw]+nchan[ispw]; ++ichan){ 
+	double freqStartObs=DBL_MAX;
+	double freqEndObs=0.0;
+	Vector<double> chanfreq=spwCol.chanFreq()(spw[ispw]);
+	Vector<double> chanwid=spwCol.chanWidth()(spw[ispw]);
+	Vector<int> ddOfSpw=mddin.matchSpwId(spw[ispw]);
+	for (int ichan=start[ispw]; ichan<start[ispw]+nchan[ispw]; ++ichan){ 
 	  if(fromEdge){
 	    if(freqStartObs > (chanfreq[ichan]-fabs(chanwid[ichan])/2.0)) freqStartObs=chanfreq[ichan]-fabs(chanwid[ichan])/2.0;
 	    if(freqEndObs < (chanfreq[ichan]+fabs(chanwid[ichan])/2.0)) freqEndObs=chanfreq[ichan]+fabs(chanwid[ichan])/2.0;   
@@ -777,10 +777,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	throw(AipsError("cannot do Source frame conversion from REST"));
       MFrequency::Convert toTOPO(obsMFreqType,
 				 MFrequency::Ref(MFrequency::TOPO, mframe));
-      Double diffepoch=1e37;
+      double diffepoch=1e37;
       sysvel=Quantity(0.0,"m/s");
 	
-      for (uInt j=0; j< nTimes; ++j){
+      for (unsigned int j=0; j< nTimes; ++j){
 	  if(anyEQ(ddOfSpw, ddId[elindx[uniqIndx[j]]])){
 	    timeCol.get(elindx[uniqIndx[j]], ep);
 	    dir=fieldCol.phaseDirMeas(fldId[elindx[uniqIndx[j]]], ep.get("s").getValue());
@@ -801,8 +801,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      planetparam=MeasTable::Planetary(mtype, toTDB(ep).get("d").getValue());
 	      //GEOcentric param
 	      planetparam=planetparam-earthparam;
-	      Vector<Double> unitdirvec(3);
-	      Double dist=sqrt(planetparam(0)*planetparam(0)+planetparam(1)*planetparam(1)+planetparam(2)*planetparam(2));
+	      Vector<double> unitdirvec(3);
+	      double dist=sqrt(planetparam(0)*planetparam(0)+planetparam(1)*planetparam(1)+planetparam(2)*planetparam(2));
 	      unitdirvec(0)=planetparam(0)/dist;
 	      unitdirvec(1)=planetparam(1)/dist;
 	      unitdirvec(2)=planetparam(2)/dist;
@@ -810,7 +810,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      mdop=MDoppler(Quantity(-planetradvel.getValue("km/s")+obsvelconv().get("km/s").getValue("km/s") , "km/s"), MDoppler::RELATIVISTIC);
 
 	    }
-	    Vector<Double> range(2); range(0)=freqStartObs; range(1)=freqEndObs;
+	    Vector<double> range(2); range(0)=freqStartObs; range(1)=freqEndObs;
 	    range=mdop.shiftFrequency(range);
 	    if(diffepoch > fabs(ep.get("s").getValue("s")-refEp.get("s").getValue("s"))){
 	      diffepoch= fabs(ep.get("s").getValue("s")-refEp.get("s").getValue("s"));
@@ -824,7 +824,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	
 	    if(freqStart > range[1])  freqStart=range[1];
 	    if(freqEnd < range[1])  freqEnd=range[1];
-	    retval=True;
+	    retval=true;
 	  }
       }
       }
@@ -832,8 +832,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     return retval;
   }
-  void MSUtil::rejectConsecutive(const Vector<Double>& t, Vector<Double>& retval, Vector<Int>& indx){
-    uInt n=t.nelements();
+  void MSUtil::rejectConsecutive(const Vector<double>& t, Vector<double>& retval, Vector<int>& indx){
+    unsigned int n=t.nelements();
     if(n >0){
       retval.resize(n);
       indx.resize(n);
@@ -842,8 +842,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     else
       return;
-    Int prev=0;
-    for (uInt k=1; k < n; ++k){ 
+    int prev=0;
+    for (unsigned int k=1; k < n; ++k){ 
       if(t[k] != retval(prev)){
 	++prev;
 	//retval.resize(prev+1, true);
@@ -860,32 +860,32 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   Vector<String> MSUtil::getSpectralFrames(Vector<MFrequency::Types>& types, const MeasurementSet& ms)
   {
 	  Vector<String> retval;
-	  Vector<Int> typesAsInt=MSSpWindowColumns(ms.spectralWindow()).measFreqRef().getColumn();
+	  Vector<int> typesAsInt=MSSpWindowColumns(ms.spectralWindow()).measFreqRef().getColumn();
 	  if(ms.nrow()==Table(ms.getPartNames()).nrow()){
 		  types.resize(typesAsInt.nelements());
-		  for (uInt k=0; k < types.nelements(); ++k)
+		  for (unsigned int k=0; k < types.nelements(); ++k)
 			  types[k]=MFrequency::castType(typesAsInt[k]);
   	  }
 	  else{
-		  Vector<Int> ddId;
-		  ScalarColumn<Int> (ms,MS::columnName(MS::DATA_DESC_ID)).getColumn(ddId);
-		  Vector<uInt>  uniqIndx;
-		  uInt nTimes=GenSort<Int>::sort (ddId, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
+		  Vector<int> ddId;
+		  ScalarColumn<int> (ms,MS::columnName(MS::DATA_DESC_ID)).getColumn(ddId);
+		  Vector<unsigned int>  uniqIndx;
+		  unsigned int nTimes=GenSort<int>::sort (ddId, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
 		  ddId.resize(nTimes, true);
-		  Vector<Int> spwids(nTimes);
-		  Vector<Int> spwInDD=MSDataDescColumns(ms.dataDescription()).spectralWindowId().getColumn();
-		  for (uInt k=0; k < nTimes; ++k)
+		  Vector<int> spwids(nTimes);
+		  Vector<int> spwInDD=MSDataDescColumns(ms.dataDescription()).spectralWindowId().getColumn();
+		  for (unsigned int k=0; k < nTimes; ++k)
 			  spwids[k]=spwInDD[ddId[k]];
 
-		  nTimes=GenSort<Int>::sort (spwids, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
+		  nTimes=GenSort<int>::sort (spwids, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
 		  spwids.resize(nTimes, true);
 		  types.resize(nTimes);
-		  for(uInt k=0; k <nTimes; ++k)
+		  for(unsigned int k=0; k <nTimes; ++k)
 			  types[k]=MFrequency::castType(typesAsInt[spwids[k]]);
 	  }
 
 	  retval.resize(types.nelements());
-	  for (uInt k=0; k < types.nelements(); ++k){
+	  for (unsigned int k=0; k < types.nelements(); ++k){
 		retval[k]=MFrequency::showType(types[k]);
 	  }
 
@@ -893,45 +893,45 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  return retval;
 
   }
-  void MSUtil::getIndexCombination(const MSColumns& mscol, Matrix<Int>& retval2){
-    Vector<Vector<Int> >retval;
-    Vector<Int> state = mscol.stateId().getColumn();
-    Vector<Int> scan=mscol.scanNumber().getColumn();
-    Vector<Double> t=mscol.time().getColumn();
-    Vector<Int> fldid=mscol.fieldId().getColumn();
-    Vector<Int> ddId=mscol.dataDescId().getColumn();
-    Vector<Int> spwid=mscol.dataDescription().spectralWindowId().getColumn();
-    Vector<uInt>  uniqIndx;
+  void MSUtil::getIndexCombination(const MSColumns& mscol, Matrix<int>& retval2){
+    Vector<Vector<int> >retval;
+    Vector<int> state = mscol.stateId().getColumn();
+    Vector<int> scan=mscol.scanNumber().getColumn();
+    Vector<double> t=mscol.time().getColumn();
+    Vector<int> fldid=mscol.fieldId().getColumn();
+    Vector<int> ddId=mscol.dataDescId().getColumn();
+    Vector<int> spwid=mscol.dataDescription().spectralWindowId().getColumn();
+    Vector<unsigned int>  uniqIndx;
     {
-      Vector<Double> ddIdD(ddId.shape());
+      Vector<double> ddIdD(ddId.shape());
       convertArray(ddIdD, ddId);
       ddIdD+= 1.0; //no zero id
       //we have to do this as one can have multiple dd for the same time. 
       t*=ddIdD;
     }
-    uInt nTimes=GenSortIndirect<Double>::sort (uniqIndx, t, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
-	   Vector<Int> comb(4);
+    unsigned int nTimes=GenSortIndirect<double>::sort (uniqIndx, t, Sort::Ascending, Sort::QuickSort|Sort::NoDuplicates);
+	   Vector<int> comb(4);
 	   
-	   for (uInt k=0; k < nTimes; ++k){
+	   for (unsigned int k=0; k < nTimes; ++k){
 	     comb(0)=fldid[uniqIndx[k]];
 	     comb(1)=spwid[ddId[uniqIndx[k]]];
 	     comb(2)=scan(uniqIndx[k]);
 	     comb(3)=state(uniqIndx[k]);
-	     Bool hasComb=False;
+	     bool hasComb=false;
 	     if(retval.nelements() >0){
-	       for (uInt j=0; j < retval.nelements(); ++j){
+	       for (unsigned int j=0; j < retval.nelements(); ++j){
 		 if(allEQ(retval[j], comb))
-		   hasComb=True;
+		   hasComb=true;
 	       }
 	       
 	     }
 	     if(!hasComb){
-	       retval.resize(retval.nelements()+1, True);
+	       retval.resize(retval.nelements()+1, true);
 	       retval[retval.nelements()-1]=comb;
 	     }
 	   }
 	   retval2.resize(retval.nelements(),4);
-	   for (uInt j=0; j < retval.nelements(); ++j)
+	   for (unsigned int j=0; j < retval.nelements(); ++j)
 	     retval2.row(j)=retval[j];
 
   }

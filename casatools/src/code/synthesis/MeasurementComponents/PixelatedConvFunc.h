@@ -55,13 +55,13 @@ namespace casa{
     virtual int getVisParams(const VisBuffer&,const casacore::CoordinateSystem& ) {return 0;};
     virtual void makeConvFunction(const casacore::ImageInterface<casacore::Complex>&,
 				  const VisBuffer&,
-				  const casacore::Int,
-				  const casacore::Float,
-				  const casacore::Float,
+				  const int,
+				  const float,
+				  const float,
 				  CFStore&,
-				  CFStore&,casacore::Bool ) {};
-    virtual void setPolMap(const casacore::Vector<casacore::Int>& polMap) {(void)polMap;};
-    virtual void setFeedStokes(const casacore::Vector<casacore::Int>& feedStokes){(void)feedStokes;};
+				  CFStore&,bool ) {};
+    virtual void setPolMap(const casacore::Vector<int>& polMap) {(void)polMap;};
+    virtual void setFeedStokes(const casacore::Vector<int>& feedStokes){(void)feedStokes;};
     PixelatedConvFunc& operator=(const PixelatedConvFunc& )
     {
       cerr << "******* PixelatedConvFunc& operator=(PixelatedConvFunc&) called!" << endl;
@@ -72,15 +72,15 @@ namespace casa{
       cerr << "******* PixelatedConvFunc& operator=(ConvolutionFunction&) called!" << endl;
       return *this;
     }
-    virtual casacore::Bool makeAverageResponse(const VisBuffer&, 
+    virtual bool makeAverageResponse(const VisBuffer&, 
 				     const casacore::ImageInterface<casacore::Complex>&,
 				     casacore::ImageInterface<casacore::Complex>&,
-				     casacore::Bool)
+				     bool)
     {throw(casacore::AipsError("PixelatedConvFunc::makeAverageRes(Complex) called"));};
     virtual void prepareConvFunction(const VisBuffer&, CFStore&) {};
 
   private:
-    casacore::Int nDim;
+    int nDim;
     casacore::IPosition shape;
     casacore::Array<T> cache;
   };

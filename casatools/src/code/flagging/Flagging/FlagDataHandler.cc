@@ -38,7 +38,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // -----------------------------------------------------------------------
 // Default constructor
 // -----------------------------------------------------------------------
-FlagDataHandler::FlagDataHandler(std::string tablename, uShort iterationApproach, Double timeInterval):
+FlagDataHandler::FlagDataHandler(std::string tablename, unsigned short iterationApproach, double timeInterval):
 		tablename_p(tablename), iterationApproach_p(iterationApproach)
 {
 	// Initialize logger
@@ -57,7 +57,7 @@ FlagDataHandler::FlagDataHandler(std::string tablename, uShort iterationApproach
 	if (!asyncio_enabled_p)
 	{
 		slurp_p = true;
-		AipsrcValue<Bool>::find (slurp_p,"FlagDataHandler.slurp", true);
+		AipsrcValue<bool>::find (slurp_p,"FlagDataHandler.slurp", true);
 	}
 	else
 	{
@@ -212,7 +212,7 @@ FlagDataHandler::~FlagDataHandler()
 // Set iteration Approach
 // -----------------------------------------------------------------------
 void
-FlagDataHandler::setIterationApproach(uShort iterationApproach)
+FlagDataHandler::setIterationApproach(unsigned short iterationApproach)
 {
 	iterationApproach_p = iterationApproach;
 
@@ -453,19 +453,19 @@ FlagDataHandler::generateAntennaPairMap()
 	antennaPairMap_p = new antennaPairMap();
 
 	// Retrieve antenna vectors
-	Vector<Int> antenna1Vector = visibilityBuffer_p->antenna1();
-	Vector<Int> antenna2Vector = visibilityBuffer_p->antenna2();
+	Vector<int> antenna1Vector = visibilityBuffer_p->antenna1();
+	Vector<int> antenna2Vector = visibilityBuffer_p->antenna2();
 
 	// Fill map
-	Int ant1_i,ant2_i;
-	uInt nRows = antenna1Vector.size();
-	for (uInt row_idx=0;row_idx<nRows;row_idx++)
+	int ant1_i,ant2_i;
+	unsigned int nRows = antenna1Vector.size();
+	for (unsigned int row_idx=0;row_idx<nRows;row_idx++)
 	{
 		ant1_i = antenna1Vector[row_idx];
 		ant2_i = antenna2Vector[row_idx];
 		if (antennaPairMap_p->find(std::make_pair(ant1_i,ant2_i)) == antennaPairMap_p->end())
 		{
-			std::vector<uInt> newPair;
+			std::vector<unsigned int> newPair;
 			newPair.push_back(row_idx);
 			(*antennaPairMap_p)[std::make_pair(ant1_i,ant2_i)] = newPair;
 		}
@@ -490,15 +490,15 @@ FlagDataHandler::generateSubIntegrationMap()
 	subIntegrationMap_p = new subIntegrationMap();
 
 	// Retrieve antenna vectors
-	Vector<Double> timeVector = visibilityBuffer_p->time();
+	Vector<double> timeVector = visibilityBuffer_p->time();
 
 	// Fill map
-	uInt nRows = timeVector.size();
-	for (uInt row_idx=0;row_idx<nRows;row_idx++)
+	unsigned int nRows = timeVector.size();
+	for (unsigned int row_idx=0;row_idx<nRows;row_idx++)
 	{
 		if (subIntegrationMap_p->find(timeVector[row_idx]) == subIntegrationMap_p->end())
 		{
-			std::vector<uInt> newSubIntegration;
+			std::vector<unsigned int> newSubIntegration;
 			newSubIntegration.push_back(row_idx);
 			(*subIntegrationMap_p)[timeVector[row_idx]] = newSubIntegration;
 		}
@@ -524,14 +524,14 @@ FlagDataHandler::generatePolarizationsMap()
 	if (polarizationIndexMap_p) delete polarizationIndexMap_p;
 	polarizationIndexMap_p = new polarizationIndexMap();
 
-	uShort pos = 0;
-	Vector<Int> corrTypes = visibilityBuffer_p->correlationTypes();
+	unsigned short pos = 0;
+	Vector<int> corrTypes = visibilityBuffer_p->correlationTypes();
 
         const auto logprio = logger_p->priority();
         if (logprio <= LogMessage::DEBUG2)
             *logger_p << LogIO::DEBUG2 << " Correlation type: " <<  corrTypes << LogIO::POST;
 
-	for (Vector<Int>::iterator iter = corrTypes.begin(); iter != corrTypes.end();iter++)
+	for (Vector<int>::iterator iter = corrTypes.begin(); iter != corrTypes.end();iter++)
 	{
 		switch (*iter)
 		{
@@ -689,19 +689,19 @@ FlagDataHandler::generateAntennaPointingMap()
 	if (antennaPointingMap_p) delete antennaPointingMap_p;
 	antennaPointingMap_p = new antennaPointingMap();
 
-	Vector<Double> time = visibilityBuffer_p->time();
-	uInt nRows = time.size();
+	Vector<double> time = visibilityBuffer_p->time();
+	unsigned int nRows = time.size();
 	antennaPointingMap_p->reserve(nRows);
-	for (uInt row_i=0;row_i<nRows;row_i++)
+	for (unsigned int row_i=0;row_i<nRows;row_i++)
 	{
 		Vector<MDirection> azimuth_elevation = visibilityBuffer_p->azel(time[row_i]);
-		Int ant1 = visibilityBuffer_p->antenna1()[row_i];
-		Int ant2 = visibilityBuffer_p->antenna1()[row_i];
+		int ant1 = visibilityBuffer_p->antenna1()[row_i];
+		int ant2 = visibilityBuffer_p->antenna1()[row_i];
 
 	    double antenna1_elevation = azimuth_elevation[ant1].getAngle("deg").getValue()[1];
 	    double antenna2_elevation = azimuth_elevation[ant2].getAngle("deg").getValue()[1];
 
-	    vector<Double> item(2);
+	    vector<double> item(2);
 	    item[0] = antenna1_elevation;
 	    item[1] = antenna2_elevation;
 	    antennaPointingMap_p->push_back(item);
@@ -912,7 +912,7 @@ FlagDataHandler::setDataSelection(Record record)
 // Set time interval
 // -----------------------------------------------------------------------
 void
-FlagDataHandler::setTimeInterval(Double timeInterval)
+FlagDataHandler::setTimeInterval(double timeInterval)
 {
 	logger_p->origin(LogOrigin("FlagDataHandler",__FUNCTION__,WHERE));
 	if (timeInterval >= 0)
@@ -933,7 +933,7 @@ FlagDataHandler::setTimeInterval(Double timeInterval)
 // Enable async i/o
 // -----------------------------------------------------------------------
 void
-FlagDataHandler::enableAsyncIO(Bool enable)
+FlagDataHandler::enableAsyncIO(bool enable)
 {
 	if (enable)
 	{
@@ -943,8 +943,8 @@ FlagDataHandler::enableAsyncIO(Bool enable)
 		if (asyncio_enabled_p)
 		{
 			// Check Flag Data Handler config
-			Bool tmp = false;
-			Bool foundSetting = AipsrcValue<Bool>::find (tmp,"FlagDataHandler.asyncio", false);
+			bool tmp = false;
+			bool foundSetting = AipsrcValue<bool>::find (tmp,"FlagDataHandler.asyncio", false);
 			tmp = ! foundSetting || tmp; // let global setting rule if no FlagDataHandler setting
 			if (!tmp)
 			{
@@ -970,7 +970,7 @@ FlagDataHandler::enableAsyncIO(Bool enable)
 	if (!asyncio_enabled_p)
 	{
 		slurp_p = true;
-		AipsrcValue<Bool>::find (slurp_p,"FlagDataHandler.slurp", true);
+		AipsrcValue<bool>::find (slurp_p,"FlagDataHandler.slurp", true);
 	}
 	else
 	{
@@ -1716,7 +1716,7 @@ FlagDataHandler::setTimeAverageIter(bool activated)
 //  Set the channel averaging iterator options for the visibility agents (clip, rflag, tfcrop)
 // ----------------------------------------------------------------------------
 void
-FlagDataHandler::setChanAverageIter(Vector<Int> chanbin)
+FlagDataHandler::setChanAverageIter(Vector<int> chanbin)
 {
     enableChanAvg_p = true;
 
@@ -1743,16 +1743,16 @@ Cube<Complex>&
 FlagDataHandler::weightVisCube()
 {
 
-	Cube<Float> tmp = visibilityBuffer_p->weightSpectrum();
+	Cube<float> tmp = visibilityBuffer_p->weightSpectrum();
 
 	// Transform Cube<Float> into Cube<Complex>
 	Cube<Complex> tmpTrans(tmp.shape());
 	tmpTrans(tmp.shape());
-	for (uInt idx1=0;idx1<tmp.shape()[0];idx1++)
+	for (unsigned int idx1=0;idx1<tmp.shape()[0];idx1++)
 	{
-		for (uInt idx2=0;idx2<tmp.shape()[1];idx2++)
+		for (unsigned int idx2=0;idx2<tmp.shape()[1];idx2++)
 		{
-			for (uInt idx3=0;idx3<tmp.shape()[2];idx3++)
+			for (unsigned int idx3=0;idx3<tmp.shape()[2];idx3++)
 			{
 				tmpTrans(idx1,idx2,idx3) = Complex(tmp(idx1,idx2,idx3),0);
 			}
@@ -1860,7 +1860,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(Stokes::I) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::I]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_i);
@@ -1876,7 +1876,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(Stokes::XX) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::XX]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::linear_xx);
@@ -1892,7 +1892,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(Stokes::YY) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::YY]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::linear_yy);
@@ -1908,7 +1908,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(Stokes::XY) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::XY]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::linear_xy);
@@ -1924,7 +1924,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(Stokes::YX) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::YX]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::linear_yx);
@@ -1940,7 +1940,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(Stokes::RR) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::RR]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::circular_rr);
@@ -1956,7 +1956,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(Stokes::LL) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::LL]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::circular_ll);
@@ -1972,7 +1972,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(Stokes::LR) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::LR]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::circular_lr);
@@ -1988,7 +1988,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(Stokes::RL) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::RL]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::circular_rl);
@@ -2004,7 +2004,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(Stokes::I) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::I]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_i);
@@ -2013,7 +2013,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 		}
 		else if ((polMap_p->find(Stokes::XX) != polMap_p->end()) and (polMap_p->find(Stokes::YY) != polMap_p->end()))
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::XX]);
 			selectedPolarizations.push_back((*polMap_p)[Stokes::YY]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
@@ -2023,7 +2023,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 		}
 		else if ((polMap_p->find(Stokes::RR) != polMap_p->end()) and (polMap_p->find(Stokes::LL) != polMap_p->end()))
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::RR]);
 			selectedPolarizations.push_back((*polMap_p)[Stokes::LL]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
@@ -2040,7 +2040,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(Stokes::Q) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::Q]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_q);
@@ -2049,7 +2049,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 		}
 		else if ((polMap_p->find(Stokes::XX) != polMap_p->end()) and (polMap_p->find(Stokes::YY) != polMap_p->end()))
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::XX]);
 			selectedPolarizations.push_back((*polMap_p)[Stokes::YY]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
@@ -2059,7 +2059,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 		}
 		else if ((polMap_p->find(Stokes::RL) != polMap_p->end()) and (polMap_p->find(Stokes::LR) != polMap_p->end()))
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::RL]);
 			selectedPolarizations.push_back((*polMap_p)[Stokes::LR]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
@@ -2076,7 +2076,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(Stokes::U) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::U]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_u);
@@ -2085,7 +2085,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 		}
 		else if ((polMap_p->find(Stokes::XY) != polMap_p->end()) and (polMap_p->find(Stokes::YX) != polMap_p->end()))
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::XY]);
 			selectedPolarizations.push_back((*polMap_p)[Stokes::YX]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
@@ -2095,7 +2095,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 		}
 		else if ((polMap_p->find(Stokes::RL) != polMap_p->end()) and (polMap_p->find(Stokes::LR) != polMap_p->end()))
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::RL]);
 			selectedPolarizations.push_back((*polMap_p)[Stokes::LR]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
@@ -2112,7 +2112,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(Stokes::V) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::V]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::stokes_v);
@@ -2121,7 +2121,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 		}
 		else if ((polMap_p->find(Stokes::XY) != polMap_p->end()) and (polMap_p->find(Stokes::YX) != polMap_p->end()))
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::XY]);
 			selectedPolarizations.push_back((*polMap_p)[Stokes::YX]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
@@ -2131,7 +2131,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 		}
 		else if ((polMap_p->find(Stokes::RR) != polMap_p->end()) and (polMap_p->find(Stokes::LL) != polMap_p->end()))
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[Stokes::RR]);
 			selectedPolarizations.push_back((*polMap_p)[Stokes::LL]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
@@ -2148,7 +2148,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(VisMapper::CALSOL1) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[VisMapper::CALSOL1]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::calsol1);
@@ -2164,7 +2164,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(VisMapper::CALSOL2) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[VisMapper::CALSOL2]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::calsol2);
@@ -2180,7 +2180,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(VisMapper::CALSOL3) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[VisMapper::CALSOL3]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::calsol3);
@@ -2196,7 +2196,7 @@ VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
 	{
 		if (polMap_p->find(VisMapper::CALSOL4) != polMap_p->end())
 		{
-			vector<uInt> selectedPolarizations;
+			vector<unsigned int> selectedPolarizations;
 			selectedPolarizations.push_back((*polMap_p)[VisMapper::CALSOL4]);
 			selectedCorrelations_p.push_back(selectedPolarizations);
 			selectedCorrelationProducts_p.push_back(&VisMapper::calsol4);
@@ -2224,16 +2224,16 @@ VisMapper::~VisMapper()
 }
 
 
-Float
-VisMapper::operator()(uInt chan, uInt row)
+float
+VisMapper::operator()(unsigned int chan, unsigned int row)
 {
 	Complex val = (*this.*selectedCorrelationProducts_p[0])(chan,row);
 	return (*this.*applyVisExpr_p)(val);
 }
 
 
-Float
-VisMapper::operator()(uInt pol, uInt chan, uInt row)
+float
+VisMapper::operator()(unsigned int pol, unsigned int chan, unsigned int row)
 {
 	Complex val = (*this.*selectedCorrelationProducts_p[pol])(chan,row);
 	return (*this.*applyVisExpr_p)(val);
@@ -2241,112 +2241,112 @@ VisMapper::operator()(uInt pol, uInt chan, uInt row)
 
 
 Complex
-VisMapper::correlationProduct(uInt pol, uInt chan, uInt row)
+VisMapper::correlationProduct(unsigned int pol, unsigned int chan, unsigned int row)
 {
 	return (*this.*selectedCorrelationProducts_p[pol])(chan,row);
 }
 
 
 Complex
-VisMapper::leftVis(uInt pol, uInt chan, uInt row)
+VisMapper::leftVis(unsigned int pol, unsigned int chan, unsigned int row)
 {
 	return leftVis_p->operator()(pol,chan,row);
 }
 
 
 Complex
-VisMapper::diffVis(uInt pol, uInt chan, uInt row)
+VisMapper::diffVis(unsigned int pol, unsigned int chan, unsigned int row)
 {
 	return leftVis_p->operator()(pol,chan,row)-rightVis_p->operator()(pol,chan,row);
 }
 
 
 Complex
-VisMapper::stokes_i(uInt chan, uInt row)
+VisMapper::stokes_i(unsigned int chan, unsigned int row)
 {
 	return (*this.*getVis_p)((*polMap_p)[Stokes::I],chan,row);
 }
 
 
 Complex
-VisMapper::stokes_q(uInt chan, uInt row)
+VisMapper::stokes_q(unsigned int chan, unsigned int row)
 {
 	return (*this.*getVis_p)((*polMap_p)[Stokes::Q],chan,row);
 }
 
 
 Complex
-VisMapper::stokes_u(uInt chan, uInt row)
+VisMapper::stokes_u(unsigned int chan, unsigned int row)
 {
 	return (*this.*getVis_p)((*polMap_p)[Stokes::U],chan,row);
 }
 
 
 Complex
-VisMapper::stokes_v(uInt chan, uInt row)
+VisMapper::stokes_v(unsigned int chan, unsigned int row)
 {
 	return (*this.*getVis_p)((*polMap_p)[Stokes::V],chan,row);
 }
 
 
 Complex
-VisMapper::linear_xx(uInt chan, uInt row)
+VisMapper::linear_xx(unsigned int chan, unsigned int row)
 {
 	return (*this.*getVis_p)((*polMap_p)[Stokes::XX],chan,row);
 }
 
 
 Complex
-VisMapper::linear_yy(uInt chan, uInt row)
+VisMapper::linear_yy(unsigned int chan, unsigned int row)
 {
 	return (*this.*getVis_p)((*polMap_p)[Stokes::YY],chan,row);
 }
 
 
 Complex
-VisMapper::linear_xy(uInt chan, uInt row)
+VisMapper::linear_xy(unsigned int chan, unsigned int row)
 {
 	return (*this.*getVis_p)((*polMap_p)[Stokes::XY],chan,row);
 }
 
 
 Complex
-VisMapper::linear_yx(uInt chan, uInt row)
+VisMapper::linear_yx(unsigned int chan, unsigned int row)
 {
 	return (*this.*getVis_p)((*polMap_p)[Stokes::YX],chan,row);
 }
 
 
 Complex
-VisMapper::circular_rr(uInt chan, uInt row)
+VisMapper::circular_rr(unsigned int chan, unsigned int row)
 {
 	return (*this.*getVis_p)((*polMap_p)[Stokes::RR],chan,row);
 }
 
 
 Complex
-VisMapper::circular_ll(uInt chan, uInt row)
+VisMapper::circular_ll(unsigned int chan, unsigned int row)
 {
 	return (*this.*getVis_p)((*polMap_p)[Stokes::LL],chan,row);
 }
 
 
 Complex
-VisMapper::circular_rl(uInt chan, uInt row)
+VisMapper::circular_rl(unsigned int chan, unsigned int row)
 {
 	return (*this.*getVis_p)((*polMap_p)[Stokes::RL],chan,row);
 }
 
 
 Complex
-VisMapper::circular_lr(uInt chan, uInt row)
+VisMapper::circular_lr(unsigned int chan, unsigned int row)
 {
 	return (*this.*getVis_p)((*polMap_p)[Stokes::LR],chan,row);
 }
 
 
 Complex
-VisMapper::stokes_i_from_linear(uInt chan, uInt row)
+VisMapper::stokes_i_from_linear(unsigned int chan, unsigned int row)
 {
 	// I = (XX+YY)/2
 	return ((*this.*getVis_p)((*polMap_p)[Stokes::XX],chan,row) + (*this.*getVis_p)((*polMap_p)[Stokes::YY],chan,row))/2;
@@ -2354,7 +2354,7 @@ VisMapper::stokes_i_from_linear(uInt chan, uInt row)
 
 
 Complex
-VisMapper::stokes_q_from_linear(uInt chan, uInt row)
+VisMapper::stokes_q_from_linear(unsigned int chan, unsigned int row)
 {
 	// Q = (XX-YY)/2
 	return ((*this.*getVis_p)((*polMap_p)[Stokes::XX],chan,row) - (*this.*getVis_p)((*polMap_p)[Stokes::YY],chan,row))/2;
@@ -2362,7 +2362,7 @@ VisMapper::stokes_q_from_linear(uInt chan, uInt row)
 
 
 Complex
-VisMapper::stokes_u_from_linear(uInt chan, uInt row)
+VisMapper::stokes_u_from_linear(unsigned int chan, unsigned int row)
 {
 	// U = (XY-YX)/2
 	return ((*this.*getVis_p)((*polMap_p)[Stokes::XY],chan,row) - (*this.*getVis_p)((*polMap_p)[Stokes::YX],chan,row))/2;
@@ -2370,7 +2370,7 @@ VisMapper::stokes_u_from_linear(uInt chan, uInt row)
 
 
 Complex
-VisMapper::stokes_v_from_linear(uInt chan, uInt row)
+VisMapper::stokes_v_from_linear(unsigned int chan, unsigned int row)
 {
 	// V = (XY-YX)/2i
     using casacore::operator*;
@@ -2379,7 +2379,7 @@ VisMapper::stokes_v_from_linear(uInt chan, uInt row)
 
 
 Complex
-VisMapper::stokes_i_from_circular(uInt chan, uInt row)
+VisMapper::stokes_i_from_circular(unsigned int chan, unsigned int row)
 {
 	// I = (RR+LL)/2
 	return ((*this.*getVis_p)((*polMap_p)[Stokes::RR],chan,row) + (*this.*getVis_p)((*polMap_p)[Stokes::LL],chan,row))/2;
@@ -2387,7 +2387,7 @@ VisMapper::stokes_i_from_circular(uInt chan, uInt row)
 
 
 Complex
-VisMapper::stokes_q_from_circular(uInt chan, uInt row)
+VisMapper::stokes_q_from_circular(unsigned int chan, unsigned int row)
 {
 	// Q = (RL-LR)/2
 	return ((*this.*getVis_p)((*polMap_p)[Stokes::RL],chan,row) - (*this.*getVis_p)((*polMap_p)[Stokes::LR],chan,row))/2;
@@ -2395,7 +2395,7 @@ VisMapper::stokes_q_from_circular(uInt chan, uInt row)
 
 
 Complex
-VisMapper::stokes_u_from_circular(uInt chan, uInt row)
+VisMapper::stokes_u_from_circular(unsigned int chan, unsigned int row)
 {
     using casacore::operator*;
 
@@ -2405,7 +2405,7 @@ VisMapper::stokes_u_from_circular(uInt chan, uInt row)
 
 
 Complex
-VisMapper::stokes_v_from_circular(uInt chan, uInt row)
+VisMapper::stokes_v_from_circular(unsigned int chan, unsigned int row)
 {
     using casacore::operator*;
 
@@ -2414,28 +2414,28 @@ VisMapper::stokes_v_from_circular(uInt chan, uInt row)
 }
 
 Complex
-VisMapper::calsol1(uInt chan, uInt row)
+VisMapper::calsol1(unsigned int chan, unsigned int row)
 {
 	return (*this.*getVis_p)((*polMap_p)[VisMapper::CALSOL1],chan,row);
 }
 
 
 Complex
-VisMapper::calsol2(uInt chan, uInt row)
+VisMapper::calsol2(unsigned int chan, unsigned int row)
 {
 	return (*this.*getVis_p)((*polMap_p)[VisMapper::CALSOL2],chan,row);
 }
 
 
 Complex
-VisMapper::calsol3(uInt chan, uInt row)
+VisMapper::calsol3(unsigned int chan, unsigned int row)
 {
 	return (*this.*getVis_p)((*polMap_p)[VisMapper::CALSOL3],chan,row);
 }
 
 
 Complex
-VisMapper::calsol4(uInt chan, uInt row)
+VisMapper::calsol4(unsigned int chan, unsigned int row)
 {
 	return (*this.*getVis_p)((*polMap_p)[VisMapper::CALSOL4],chan,row);
 }
@@ -2444,13 +2444,13 @@ VisMapper::calsol4(uInt chan, uInt row)
 //////////////////////////////////////
 /// FlagMapper implementation ////////
 //////////////////////////////////////
-FlagMapper::FlagMapper(Bool flag, 	vector< vector<uInt> > selectedCorrelations,
-									CubeView<Bool> *commonFlagsView,
-									CubeView<Bool> *originalFlagsView,
-									CubeView<Bool> *privateFlagsView,
-									VectorView<Bool> *commonFlagRowView,
-									VectorView<Bool> *originalFlagRowView,
-									VectorView<Bool> *privateFlagRowView)
+FlagMapper::FlagMapper(bool flag, 	vector< vector<unsigned int> > selectedCorrelations,
+									CubeView<bool> *commonFlagsView,
+									CubeView<bool> *originalFlagsView,
+									CubeView<bool> *privateFlagsView,
+									VectorView<bool> *commonFlagRowView,
+									VectorView<bool> *originalFlagRowView,
+									VectorView<bool> *privateFlagRowView)
 {
 	commonFlagsView_p = NULL;
 	originalFlagsView_p = NULL;
@@ -2466,7 +2466,7 @@ FlagMapper::FlagMapper(Bool flag, 	vector< vector<uInt> > selectedCorrelations,
 }
 
 
-FlagMapper::FlagMapper(Bool flag, vector< vector<uInt> > selectedCorrelations)
+FlagMapper::FlagMapper(bool flag, vector< vector<unsigned int> > selectedCorrelations)
 {
 	commonFlagsView_p = NULL;
 	originalFlagsView_p = NULL;
@@ -2481,7 +2481,7 @@ FlagMapper::FlagMapper(Bool flag, vector< vector<uInt> > selectedCorrelations)
 
 
 void
-FlagMapper::setParentCubes(CubeView<Bool> *commonFlagsView,CubeView<Bool> *originalFlagsView,CubeView<Bool> *privateFlagsView)
+FlagMapper::setParentCubes(CubeView<bool> *commonFlagsView,CubeView<bool> *originalFlagsView,CubeView<bool> *privateFlagsView)
 {
 	if (commonFlagsView_p != NULL) delete commonFlagsView_p;
 	if (originalFlagsView_p != NULL) delete originalFlagsView_p;
@@ -2518,7 +2518,7 @@ FlagMapper::setParentCubes(CubeView<Bool> *commonFlagsView,CubeView<Bool> *origi
 
 
 void
-FlagMapper::setParentFlagRow(VectorView<Bool> *commonFlagRowView,VectorView<Bool> *originalFlagRowView,VectorView<Bool> *privateFlagRowView)
+FlagMapper::setParentFlagRow(VectorView<bool> *commonFlagRowView,VectorView<bool> *originalFlagRowView,VectorView<bool> *privateFlagRowView)
 {
 	if (commonFlagRowView_p != NULL) delete commonFlagRowView_p;
 	if (originalFlagRowView_p != NULL) delete originalFlagRowView_p;
@@ -2541,7 +2541,7 @@ FlagMapper::setParentFlagRow(VectorView<Bool> *commonFlagRowView,VectorView<Bool
 
 
 void
-FlagMapper::setExpressionMapping(vector< vector<uInt> > selectedCorrelations)
+FlagMapper::setExpressionMapping(vector< vector<unsigned int> > selectedCorrelations)
 {
 	selectedCorrelations_p = selectedCorrelations;
 	if (selectedCorrelations_p.empty())
@@ -2562,11 +2562,11 @@ FlagMapper::~FlagMapper()
 }
 
 
-Bool
-FlagMapper::getOriginalFlags(uInt channel, uInt row)
+bool
+FlagMapper::getOriginalFlags(unsigned int channel, unsigned int row)
 {
-	Bool combinedFlag = false;
-	for (vector<uInt>::iterator iter=selectedCorrelations_p[0].begin();iter!=selectedCorrelations_p[0].end();iter++)
+	bool combinedFlag = false;
+	for (vector<unsigned int>::iterator iter=selectedCorrelations_p[0].begin();iter!=selectedCorrelations_p[0].end();iter++)
 	{
 		combinedFlag = combinedFlag | originalFlagsView_p->operator ()(*iter,channel,row);
 	}
@@ -2575,10 +2575,10 @@ FlagMapper::getOriginalFlags(uInt channel, uInt row)
 }
 
 
-Bool
-FlagMapper::getModifiedFlags(uInt channel, uInt row)
+bool
+FlagMapper::getModifiedFlags(unsigned int channel, unsigned int row)
 {
-	Bool combinedFlag = false;
+	bool combinedFlag = false;
 	for (auto &elem : selectedCorrelations_p[0])
 	{
 		combinedFlag = combinedFlag | commonFlagsView_p->operator ()(elem, channel, row);
@@ -2588,11 +2588,11 @@ FlagMapper::getModifiedFlags(uInt channel, uInt row)
 }
 
 
-Bool
-FlagMapper::getPrivateFlags(uInt channel, uInt row)
+bool
+FlagMapper::getPrivateFlags(unsigned int channel, unsigned int row)
 {
-	Bool combinedFlag = false;
-	for (vector<uInt>::iterator iter=selectedCorrelations_p[0].begin();iter!=selectedCorrelations_p[0].end();iter++)
+	bool combinedFlag = false;
+	for (vector<unsigned int>::iterator iter=selectedCorrelations_p[0].begin();iter!=selectedCorrelations_p[0].end();iter++)
 	{
 		combinedFlag = combinedFlag | privateFlagsView_p->operator ()(*iter,channel,row);
 	}
@@ -2601,11 +2601,11 @@ FlagMapper::getPrivateFlags(uInt channel, uInt row)
 }
 
 
-Bool
-FlagMapper::getOriginalFlags(uInt pol, uInt channel, uInt row)
+bool
+FlagMapper::getOriginalFlags(unsigned int pol, unsigned int channel, unsigned int row)
 {
-	Bool combinedFlag = false;
-	for (vector<uInt>::iterator iter=selectedCorrelations_p[pol].begin();iter!=selectedCorrelations_p[pol].end();iter++)
+	bool combinedFlag = false;
+	for (vector<unsigned int>::iterator iter=selectedCorrelations_p[pol].begin();iter!=selectedCorrelations_p[pol].end();iter++)
 	{
 		combinedFlag = combinedFlag | originalFlagsView_p->operator ()(*iter,channel,row);
 	}
@@ -2614,10 +2614,10 @@ FlagMapper::getOriginalFlags(uInt pol, uInt channel, uInt row)
 }
 
 
-Bool
-FlagMapper::getModifiedFlags(uInt pol, uInt channel, uInt row)
+bool
+FlagMapper::getModifiedFlags(unsigned int pol, unsigned int channel, unsigned int row)
 {
-	Bool combinedFlag = false;
+	bool combinedFlag = false;
 	for (auto &elem : selectedCorrelations_p[pol])
 	{
 		combinedFlag = combinedFlag | commonFlagsView_p->operator ()(elem, channel, row);
@@ -2627,11 +2627,11 @@ FlagMapper::getModifiedFlags(uInt pol, uInt channel, uInt row)
 }
 
 
-Bool
-FlagMapper::getPrivateFlags(uInt pol, uInt channel, uInt row)
+bool
+FlagMapper::getPrivateFlags(unsigned int pol, unsigned int channel, unsigned int row)
 {
-	Bool combinedFlag = false;
-	for (vector<uInt>::iterator iter=selectedCorrelations_p[pol].begin();iter!=selectedCorrelations_p[pol].end();iter++)
+	bool combinedFlag = false;
+	for (vector<unsigned int>::iterator iter=selectedCorrelations_p[pol].begin();iter!=selectedCorrelations_p[pol].end();iter++)
 	{
 		combinedFlag = combinedFlag | privateFlagsView_p->operator ()(*iter,channel,row);
 	}
@@ -2640,31 +2640,31 @@ FlagMapper::getPrivateFlags(uInt pol, uInt channel, uInt row)
 }
 
 
-Bool
-FlagMapper::getOriginalFlagRow(uInt row)
+bool
+FlagMapper::getOriginalFlagRow(unsigned int row)
 {
 	return originalFlagRowView_p->operator ()(row);
 }
 
 
-Bool
-FlagMapper::getModifiedFlagRow(uInt row)
+bool
+FlagMapper::getModifiedFlagRow(unsigned int row)
 {
 	return commonFlagRowView_p->operator ()(row);
 }
 
 
-Bool
-FlagMapper::getPrivateFlagRow(uInt row)
+bool
+FlagMapper::getPrivateFlagRow(unsigned int row)
 {
 	return privateFlagRowView_p->operator ()(row);
 }
 
 
 void
-FlagMapper::setModifiedFlags(uInt pol, uInt channel, uInt row)
+FlagMapper::setModifiedFlags(unsigned int pol, unsigned int channel, unsigned int row)
 {
-	for (vector<uInt>::iterator iter=selectedCorrelations_p[pol].begin();iter!=selectedCorrelations_p[pol].end();iter++)
+	for (vector<unsigned int>::iterator iter=selectedCorrelations_p[pol].begin();iter!=selectedCorrelations_p[pol].end();iter++)
 	{
 		commonFlagsView_p->operator ()(*iter,channel,row) = flag_p;
 	}
@@ -2672,9 +2672,9 @@ FlagMapper::setModifiedFlags(uInt pol, uInt channel, uInt row)
 
 
 void
-FlagMapper::setPrivateFlags(uInt pol, uInt channel, uInt row)
+FlagMapper::setPrivateFlags(unsigned int pol, unsigned int channel, unsigned int row)
 {
-	for (vector<uInt>::iterator iter=selectedCorrelations_p[pol].begin();iter!=selectedCorrelations_p[pol].end();iter++)
+	for (vector<unsigned int>::iterator iter=selectedCorrelations_p[pol].begin();iter!=selectedCorrelations_p[pol].end();iter++)
 	{
 		privateFlagsView_p->operator ()(*iter,channel,row) = flag_p;
 	}
@@ -2682,9 +2682,9 @@ FlagMapper::setPrivateFlags(uInt pol, uInt channel, uInt row)
 
 
 void
-FlagMapper::applyFlag(uInt channel, uInt row)
+FlagMapper::applyFlag(unsigned int channel, unsigned int row)
 {
-	for (vector<uInt>::iterator iter=selectedCorrelations_p[0].begin();iter!=selectedCorrelations_p[0].end();iter++)
+	for (vector<unsigned int>::iterator iter=selectedCorrelations_p[0].begin();iter!=selectedCorrelations_p[0].end();iter++)
 	{
 		(*this.*applyFlag_p)(*iter,channel,row);
 	}
@@ -2692,9 +2692,9 @@ FlagMapper::applyFlag(uInt channel, uInt row)
 
 
 void
-FlagMapper::applyFlag(uInt pol, uInt channel, uInt row)
+FlagMapper::applyFlag(unsigned int pol, unsigned int channel, unsigned int row)
 {
-	for (vector<uInt>::iterator iter=selectedCorrelations_p[pol].begin();iter!=selectedCorrelations_p[pol].end();iter++)
+	for (vector<unsigned int>::iterator iter=selectedCorrelations_p[pol].begin();iter!=selectedCorrelations_p[pol].end();iter++)
 	{
 		(*this.*applyFlag_p)(*iter,channel,row);
 	}
@@ -2702,21 +2702,21 @@ FlagMapper::applyFlag(uInt pol, uInt channel, uInt row)
 
 
 void
-FlagMapper::applyFlagRow(uInt row)
+FlagMapper::applyFlagRow(unsigned int row)
 {
 	// Flag row
 	(*this.*applyFlagRow_p)(row);
 }
 
 void
-FlagMapper::applyFlagInRow(uInt row)
+FlagMapper::applyFlagInRow(unsigned int row)
 {
 	// Flag cube
-	for (uInt chan_i=0;chan_i<reducedLength_p(0);chan_i++)
+	for (unsigned int chan_i=0;chan_i<reducedLength_p(0);chan_i++)
 	{
-		for (vector< vector<uInt> >::iterator correlations=selectedCorrelations_p.begin();correlations!=selectedCorrelations_p.end();correlations++)
+		for (vector< vector<unsigned int> >::iterator correlations=selectedCorrelations_p.begin();correlations!=selectedCorrelations_p.end();correlations++)
 		{
-			for (vector<uInt>::iterator iter=correlations->begin();iter!=correlations->end();iter++)
+			for (vector<unsigned int>::iterator iter=correlations->begin();iter!=correlations->end();iter++)
 			{
 				(*this.*applyFlag_p)(*iter,chan_i,row);
 			}
@@ -2726,7 +2726,7 @@ FlagMapper::applyFlagInRow(uInt row)
 
 
 void
-FlagMapper::applyCommonFlags(uInt pol, uInt channel, uInt row)
+FlagMapper::applyCommonFlags(unsigned int pol, unsigned int channel, unsigned int row)
 {
 	// NOTE: Notice that the position is pol,channel,row, not the other way around
 	commonFlagsView_p->operator()(pol,channel,row) = flag_p;
@@ -2735,7 +2735,7 @@ FlagMapper::applyCommonFlags(uInt pol, uInt channel, uInt row)
 
 
 void
-FlagMapper::applyPrivateFlags(uInt pol, uInt channel, uInt row)
+FlagMapper::applyPrivateFlags(unsigned int pol, unsigned int channel, unsigned int row)
 {
 	// NOTE: Notice that the position is pol,channel,row, not the other way around
 	commonFlagsView_p->operator()(pol,channel,row) = flag_p;
@@ -2745,7 +2745,7 @@ FlagMapper::applyPrivateFlags(uInt pol, uInt channel, uInt row)
 
 
 void
-FlagMapper::checkCommonFlags(uInt pol, uInt channel, uInt row)
+FlagMapper::checkCommonFlags(unsigned int pol, unsigned int channel, unsigned int row)
 {
 	// NOTE: Notice that the position is pol,channel,row, not the other way around
 	if (commonFlagsView_p->operator()(pol,channel,row) != flag_p)
@@ -2757,7 +2757,7 @@ FlagMapper::checkCommonFlags(uInt pol, uInt channel, uInt row)
 
 
 void
-FlagMapper::applyCommonFlagRow(uInt row)
+FlagMapper::applyCommonFlagRow(unsigned int row)
 {
 	// NOTE: Notice that the position is pol,channel,row, not the other way around
 	commonFlagRowView_p->operator()(row) = flag_p;
@@ -2766,7 +2766,7 @@ FlagMapper::applyCommonFlagRow(uInt row)
 
 
 void
-FlagMapper::applyPrivateFlagRow(uInt row)
+FlagMapper::applyPrivateFlagRow(unsigned int row)
 {
 	// NOTE: Notice that the position is pol,channel,row, not the other way around
 	commonFlagRowView_p->operator()(row) = flag_p;

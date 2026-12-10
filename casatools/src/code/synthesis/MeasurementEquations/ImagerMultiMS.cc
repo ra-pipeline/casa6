@@ -83,17 +83,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
   }
 
-  Bool ImagerMultiMS::setDataToMemory(const String& msname, 
+  bool ImagerMultiMS::setDataToMemory(const String& msname, 
                                       const String& /*mode*/, 
-				   const Vector<Int>& nchan, 
-				   const Vector<Int>& start,
-				   const Vector<Int>& step,
-                                      const Vector<Int>& /*spectralwindowids*/,
-				   const Vector<Int>& /*fieldids*/,
+				   const Vector<int>& nchan, 
+				   const Vector<int>& start,
+				   const Vector<int>& step,
+                                      const Vector<int>& /*spectralwindowids*/,
+				   const Vector<int>& /*fieldids*/,
 				   const String& msSelect,
 				   const String& timerng,
 				   const String& fieldnames,
-                                      const Vector<Int>& /*antIndex*/,
+                                      const Vector<int>& /*antIndex*/,
 				   const String& antnames,
 				   const String& spwstring,
 				   const String& uvdist,
@@ -130,24 +130,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  Bool ImagerMultiMS::setDataPerMS(const String& msname, const String& mode, 
-				   const Vector<Int>& nchan, 
-				   const Vector<Int>& start,
-				   const Vector<Int>& step,
-				   const Vector<Int>& spectralwindowids,
-				   const Vector<Int>& fieldids,
+  bool ImagerMultiMS::setDataPerMS(const String& msname, const String& mode, 
+				   const Vector<int>& nchan, 
+				   const Vector<int>& start,
+				   const Vector<int>& step,
+				   const Vector<int>& spectralwindowids,
+				   const Vector<int>& fieldids,
 				   const String& msSelect,
 				   const String& timerng,
 				   const String& fieldnames,
-				   const Vector<Int>& antIndex,
+				   const Vector<int>& antIndex,
 				   const String& antnames,
 				   const String& spwstring,
 				   const String& uvdist,
                                    const String& scan,
                                    const String& intent,
                                    const String& obs,
-                                   const Bool useModel, 
-				   const Bool readonly){
+                                   const bool useModel, 
+				   const bool readonly){
     useModelCol_p=useModel;
     //    Bool rd=readonly;
     LogIO os(LogOrigin("imager", "setDataPerMS()"), logSink_p);
@@ -181,16 +181,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 
-  Bool ImagerMultiMS::setDataOnThisMS(MeasurementSet& thisms, const String& mode, 
-				   const Vector<Int>& nchan, 
-				   const Vector<Int>& start,
-				   const Vector<Int>& step,
-				   const Vector<Int>& spectralwindowids,
-				   const Vector<Int>& fieldids,
+  bool ImagerMultiMS::setDataOnThisMS(MeasurementSet& thisms, const String& mode, 
+				   const Vector<int>& nchan, 
+				   const Vector<int>& start,
+				   const Vector<int>& step,
+				   const Vector<int>& spectralwindowids,
+				   const Vector<int>& fieldids,
 				   const String& msSelect,
 				   const String& timerng,
 				   const String& fieldnames,
-				   const Vector<Int>& antIndex,
+				   const Vector<int>& antIndex,
 				   const String& antnames,
 				   const String& spwstring,
 				   const String& uvdist,
@@ -240,7 +240,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //if spectralwindowids=-1 take all
       if(mode=="none" && 
 	 (spectralwindowids.nelements()==1 && spectralwindowids[0]<0)){
-	Int nspw=thisms.spectralWindow().nrow();
+	int nspw=thisms.spectralWindow().nrow();
 	dataspectralwindowids_p.resize(nspw);
 	indgen(dataspectralwindowids_p);
 	
@@ -328,7 +328,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       datafieldids_p.resize();
       datafieldids_p=thisSelection.getFieldList();
       if(datafieldids_p.nelements()==0){
-	Int nf=ms_p->field().nrow();
+	int nf=ms_p->field().nrow();
 	datafieldids_p.resize(nf);
 	indgen(datafieldids_p);
       }
@@ -337,37 +337,37 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //Now lets see what was selected as spw and match it with datadesc
       //dataspectralwindowids_p.resize();
       //dataspectralwindowids_p=thisSelection.getSpwList();
-      Matrix<Int> chansels=thisSelection.getChanList(NULL, 1, true);
+      Matrix<int> chansels=thisSelection.getChanList(NULL, 1, true);
       mssFreqSel_p.resize();
       mssFreqSel_p=thisSelection.getChanFreqList(NULL, true);
      
-      uInt nms = numMS_p;
-      uInt nrow = chansels.nrow(); 
+      unsigned int nms = numMS_p;
+      unsigned int nrow = chansels.nrow(); 
       dataspectralwindowids_p.resize();
       const MSSpWindowColumns spwc(thisms.spectralWindow());
-      uInt nspw = spwc.nrow();
-      const ScalarColumn<Int> spwNchans(spwc.numChan());
-      Vector<Int> nchanvec = spwNchans.getColumn();
+      unsigned int nspw = spwc.nrow();
+      const ScalarColumn<int> spwNchans(spwc.numChan());
+      Vector<int> nchanvec = spwNchans.getColumn();
       //cerr<<"SetDataOnThisMS::numMS_p="<<numMS_p<<" nchanvec="<<nchanvec<<endl;
-      Int maxnchan = 0;
+      int maxnchan = 0;
       
-      for (uInt i=0;i<nchanvec.nelements();i++) {
+      for (unsigned int i=0;i<nchanvec.nelements();i++) {
 	maxnchan=max(nchanvec[i],maxnchan);
       }
       //cout<<"spwchansels_p.shape()="<<spwchansels_p.shape()<<endl;
-      uInt maxnspw = 0;
+      unsigned int maxnspw = 0;
       if (numMS_p ==1) {
         maxnspw=nspw;
       }
       else {
-        for (Int i=0;i<numMS_p-1;i++) {
+        for (int i=0;i<numMS_p-1;i++) {
           maxnspw=max(maxnspw,blockSpw_p[i].nelements());
         }
         maxnspw=max(nspw,maxnspw);
       }
       spwchansels_p.resize(nms,maxnspw,maxnchan,true);
       //cout<<"After resize: spwchansels_p.shape()="<<spwchansels_p.shape()<<endl;
-      uInt nselspw=0;
+      unsigned int nselspw=0;
       if (nrow==0) {
         //no channel selection, select all channels
         spwchansels_p.yzPlane(numMS_p-1)=1; 
@@ -375,11 +375,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
       else {
         spwchansels_p.yzPlane(numMS_p-1)=0; 
-        Int prvspwid=-1;
-        Vector<Int> selspw;
-	for (uInt i=0;i<nrow;i++) {
-	  Vector<Int> sel = chansels.row(i);
-	  Int spwid = sel[0];
+        int prvspwid=-1;
+        Vector<int> selspw;
+	for (unsigned int i=0;i<nrow;i++) {
+	  Vector<int> sel = chansels.row(i);
+	  int spwid = sel[0];
 	  if((sel[1] >= nchanvec[spwid]) || (sel[2] >=nchanvec[spwid]))
 	    throw(AipsError("Unexpected selection  in spw selection of spwid "+casacore::ValueToString(spwid)));
 	  if (spwid != prvspwid){
@@ -387,12 +387,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    selspw.resize(nselspw,true);
 	    selspw[nselspw-1]=spwid;
 	  }
-	  uInt minc= sel[1];
-	  uInt maxc = sel[2];
-	  uInt step = sel[3];
+	  unsigned int minc= sel[1];
+	  unsigned int maxc = sel[2];
+	  unsigned int step = sel[3];
 	  // step as the same context as in im.selectvis
 	  // select channels
-	  for (uInt k=minc;k<(maxc+1);k+=step) {
+	  for (unsigned int k=minc;k<(maxc+1);k+=step) {
 	    spwchansels_p(numMS_p-1,spwid,k)=1;
 	  }
 	  prvspwid=spwid;
@@ -402,7 +402,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
       //cout<<"spwchansels_p(before shifting)="<<spwchansels_p<<endl;
       if(dataspectralwindowids_p.nelements()==0){
-        Int nspwinms=thisms.spectralWindow().nrow();
+        int nspwinms=thisms.spectralWindow().nrow();
         dataspectralwindowids_p.resize(nspwinms);
         indgen(dataspectralwindowids_p);
       }
@@ -429,14 +429,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	dataStep_p.resize(dataspectralwindowids_p.nelements());
 	dataStart_p.resize(dataspectralwindowids_p.nelements());
 	dataNchan_p.resize(dataspectralwindowids_p.nelements());
-	Double fmin=DBL_MAX;
-	Double fmax=-(DBL_MAX);
+	double fmin=DBL_MAX;
+	double fmax=-(DBL_MAX);
 	
-	Cube<Int> spwchansels_tmp=spwchansels_p;
-	for (uInt k =0 ; k < dataspectralwindowids_p.nelements(); ++k){
-	  uInt curspwid=dataspectralwindowids_p[k];
-	  Vector<Double> chanFreq=spwc.chanFreq()(curspwid);
-	  Vector<Double> freqResolution = spwc.chanWidth()(curspwid);
+	Cube<int> spwchansels_tmp=spwchansels_p;
+	for (unsigned int k =0 ; k < dataspectralwindowids_p.nelements(); ++k){
+	  unsigned int curspwid=dataspectralwindowids_p[k];
+	  Vector<double> chanFreq=spwc.chanFreq()(curspwid);
+	  Vector<double> freqResolution = spwc.chanWidth()(curspwid);
 	  
           
 	  //dataStep_p[k]=chanselmat.row(k)(3);
@@ -453,10 +453,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  dataNchan_p[k]=nchanvec(curspwid);
 	  //cout<<"SetDataOnThisMS: initial setting dataNchan_p["<<k<<"]="<<dataNchan_p[k]<<endl;
 	  //find start
-	  Bool first = true;
-	  uInt nchn = 0;
-	  uInt lastchan = 0;
-	  for (Int j=0 ; j < nchanvec(curspwid); j++) {
+	  bool first = true;
+	  unsigned int nchn = 0;
+	  unsigned int lastchan = 0;
+	  for (int j=0 ; j < nchanvec(curspwid); j++) {
 	    if (spwchansels_p(numMS_p-1,curspwid,j)==1) {
 	      if(first) {
 		dataStart_p[k]=j;
@@ -468,14 +468,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 	  //dataStart_p[k]=chanselmat.row(k)(1);
 	  //dataNchan_p[k]=Int(ceil(Double(chanselmat.row(k)(2)-dataStart_p[k]))/Double(dataStep_p[k]))+1;
-	  dataNchan_p[k]=Int(ceil(Double(lastchan-dataStart_p[k])/Double(dataStep_p[k])))+1;
+	  dataNchan_p[k]=int(ceil(double(lastchan-dataStart_p[k])/double(dataStep_p[k])))+1;
 	  //cout<<"SetDataOnThisMS: after recalc. of nchan dataNchan_p["<<k<<"]="<<dataNchan_p[k]<<endl;
 	  //if(dataNchan_p[k]<1)
 	  //  dataNchan_p[k]=1;
 	  // 
 	  //Since msselet will be applied to the data before flags from spwchansels_p
 	  //are applied to the data in FTMachine, shift spwchansels_p by dataStart_p
-	  for (Int j=0  ; j < nchanvec(curspwid); j++){
+	  for (int j=0  ; j < nchanvec(curspwid); j++){
 	    if (j<nchanvec(curspwid)-dataStart_p[k]) {
 	      spwchansels_tmp(numMS_p-1,curspwid,j) = spwchansels_p(numMS_p-1,curspwid,j+dataStart_p[k]);
 	    }
@@ -485,7 +485,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 	  //for mfs mode need to keep fmin,max info for later image setup
 	  //Int lastchan=dataStart_p[k]+ dataNchan_p[k]*dataStep_p[k];
-	  Int endchanused;
+	  int endchanused;
 	  if (nrow==0) {
 	    // default spw case
 	    endchanused=nchanvec(curspwid);
@@ -493,7 +493,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  else {
 	    endchanused=lastchan;
 	  }
-	  for(Int j=dataStart_p[k] ; j < endchanused ;  j+=dataStep_p[k]){
+	  for(int j=dataStart_p[k] ; j < endchanused ;  j+=dataStep_p[k]){
 	    fmin=min(fmin,chanFreq[j]-abs(freqResolution[j]*(dataStep_p[k]-0.5)));
 	    fmax=max(fmax,chanFreq[j]+abs(freqResolution[j]*(dataStep_p[k]-0.5)));
 	  }
@@ -539,14 +539,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
       // Tell the user how many channels have been selected.
       // NOTE : This code is replicated in Imager.cc.
-      Vector<Int> chancounts(dataspectralwindowids_p.nelements());
+      Vector<int> chancounts(dataspectralwindowids_p.nelements());
       chancounts=0;
       //    if( spwstring == "" ) os << "Selected all spws and channels" << LogIO::POST;
       //   else os << "Channel selection : " << spwstring << LogIO::POST;
       os << "Selected :";
-      for(uInt k=0;k<dataspectralwindowids_p.nelements();k++)
+      for(unsigned int k=0;k<dataspectralwindowids_p.nelements();k++)
 	{
-	  for(uInt ch=0;ch<uInt(nchanvec(dataspectralwindowids_p[k]));ch++) 
+	  for(unsigned int ch=0;ch<static_cast<unsigned int>(nchanvec(dataspectralwindowids_p[k]));ch++) 
 	    {if(spwchansels_p(numMS_p-1,dataspectralwindowids_p[k],ch)) chancounts[k]++; }
 	  //if(chancounts[k]<1)
 	  //  throw(AipsError("bad selection in spw "+ casacore::String(casacore::ValueToString( dataspectralwindowids_p[k]))));
@@ -559,9 +559,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
       blockMSSel_p[numMS_p-1]=*mssel_p;
       //lets make the visSet now
-      Block<Matrix<Int> > noChanSel;
+      Block<Matrix<int> > noChanSel;
       noChanSel.resize(numMS_p);
-      Block<Int> sort(0);
+      Block<int> sort(0);
       //if(vs_p) delete vs_p; vs_p=0;
       if(rvi_p) delete rvi_p;
       rvi_p=0;
@@ -605,19 +605,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     } //End of setDataPerMS
     
 
-Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
+bool ImagerMultiMS::setimage(const int nx, const int ny,
 			     const Quantity& cellx, const Quantity& celly,
 			     const String& stokes,
-			     Bool doShift,
+			     bool doShift,
 			     const MDirection& phaseCenter, 
 			     const Quantity& shiftx, const Quantity& shifty,
-			     const String& mode, const Int nchan,
-			     const Int start, const Int step,
+			     const String& mode, const int nchan,
+			     const int start, const int step,
 			     const MRadialVelocity& mStart, 
 			     const MRadialVelocity& mStep,
-			     const Vector<Int>& spectralwindowids,
-			     const Int fieldid,
-			     const Int facets,
+			     const Vector<int>& spectralwindowids,
+			     const int fieldid,
+			     const int facets,
 			     const Quantity& distance)
 {
 
@@ -630,7 +630,7 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
 
   }
 
-  Bool returnval=Imager::setimage(nx, ny, cellx, celly, stokes,doShift,
+  bool returnval=Imager::setimage(nx, ny, cellx, celly, stokes,doShift,
 				  phaseCenter, shiftx, shifty, mode, nchan,
 				  start, step, mStart, mStep, 
 				  spectralwindowids, 
@@ -639,16 +639,16 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
   return returnval;
 }
 
-  Bool ImagerMultiMS::lock(){
+  bool ImagerMultiMS::lock(){
     //Do nothing for now as its Autolocked..but a better scheme is necessary
     //for parallel access to same data for modification
 
     return true;
   }
 
-  Bool ImagerMultiMS::unlock(){
+  bool ImagerMultiMS::unlock(){
 
-    for (uInt k=0; k < blockMSSel_p.nelements(); ++k){
+    for (unsigned int k=0; k < blockMSSel_p.nelements(); ++k){
       blockMSSel_p[k].relinquishAutoLocks(true);
     }
     return true;
@@ -656,7 +656,7 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
   }
 
 
-  Bool ImagerMultiMS::selectDataChannel(){
+  bool ImagerMultiMS::selectDataChannel(){
 
     LogIO os(LogOrigin("imager", "selectDataChannel()"), logSink_p);
 
@@ -672,8 +672,8 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
       //Fill default numChan for now
       
       MSSpWindowColumns msSpW(ms_p->spectralWindow());
-      Vector<Int> numChan=msSpW.numChan().getColumn(); 
-      for (uInt k=0; k < dataspectralwindowids_p.nelements(); ++k){
+      Vector<int> numChan=msSpW.numChan().getColumn(); 
+      for (unsigned int k=0; k < dataspectralwindowids_p.nelements(); ++k){
 	blockNChan_p[numMS_p-1][k]=numChan[dataspectralwindowids_p[k]];
 
       }
@@ -684,7 +684,7 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
       if (dataNchan_p.nelements() != dataspectralwindowids_p.nelements()){
 	if(dataNchan_p.nelements()==1){
 	  dataNchan_p.resize(dataspectralwindowids_p.nelements(), true);
-	  for(uInt k=1; k < dataspectralwindowids_p.nelements(); ++k){
+	  for(unsigned int k=1; k < dataspectralwindowids_p.nelements(); ++k){
 	    dataNchan_p[k]=dataNchan_p[0];
 	  }
 	}
@@ -698,7 +698,7 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
       if (dataStart_p.nelements() != dataspectralwindowids_p.nelements()){
 	if(dataStart_p.nelements()==1){
 	  dataStart_p.resize(dataspectralwindowids_p.nelements(), true);
-	  for(uInt k=1; k < dataspectralwindowids_p.nelements(); ++k){
+	  for(unsigned int k=1; k < dataspectralwindowids_p.nelements(); ++k){
 	    dataStart_p[k]=dataStart_p[0];
 	  }
 	}
@@ -712,7 +712,7 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
       if (dataStep_p.nelements() != dataspectralwindowids_p.nelements()){
 	if(dataStep_p.nelements()==1){
 	  dataStep_p.resize(dataspectralwindowids_p.nelements(), true);
-	  for(uInt k=1; k < dataspectralwindowids_p.nelements(); ++k){
+	  for(unsigned int k=1; k < dataspectralwindowids_p.nelements(); ++k){
 	    dataStep_p[k]=dataStep_p[0];
 	  }
 	}
@@ -725,9 +725,9 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
       }
 
        {
-	Int nch=0;
-	for(uInt i=0;i<dataspectralwindowids_p.nelements();i++) {
-	  Int spwid=dataspectralwindowids_p(i);
+	int nch=0;
+	for(unsigned int i=0;i<dataspectralwindowids_p.nelements();i++) {
+	  int spwid=dataspectralwindowids_p(i);
 	  if(dataStart_p[i]<0) {
 	    os << LogIO::SEVERE << "Illegal start pixel = " 
 	       << dataStart_p[i]  << " for spw " << spwid
@@ -738,7 +738,7 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
 	  if(dataNchan_p[i]<=0){
 	    if(dataStep_p[i] <= 0)
 	      dataStep_p[i]=1;
-	    nch=(blockNChan_p[numMS_p-1](i)-dataStart_p[i])/Int(dataStep_p[i])+1;
+	    nch=(blockNChan_p[numMS_p-1](i)-dataStart_p[i])/int(dataStep_p[i])+1;
 	    
 	  }
 	  else nch = dataNchan_p[i];
@@ -746,7 +746,7 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
 		blockNChan_p[numMS_p-1](i)){
 	    --nch;
 	  }
-	  Int end = Int(dataStart_p[i]) + Int(nch-1) * Int(dataStep_p[i]);
+	  int end = int(dataStart_p[i]) + int(nch-1) * int(dataStep_p[i]);
 	  if(end < 0 || end > (blockNChan_p[numMS_p-1](i)-1)) {
 	    os << LogIO::SEVERE << "Illegal step pixel = " << dataStep_p[i]
 	       << " for spw " << spwid
@@ -770,8 +770,8 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
      
      }
  
-     Block<Vector<Int> > blockGroup(numMS_p);
-     for (Int k=0; k < numMS_p; ++k){
+     Block<Vector<int> > blockGroup(numMS_p);
+     for (int k=0; k < numMS_p; ++k){
        blockGroup[k].resize(blockSpw_p[k].nelements());
        blockGroup[k].set(1);
      }
@@ -781,7 +781,7 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
      return true;
   }
 
-  Bool ImagerMultiMS::openSubTables(){
+  bool ImagerMultiMS::openSubTables(){
 
       // Reopen disk-resident tables with the default table lock
 
@@ -836,9 +836,9 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
             name = 0.0; \
         } \
     } while (false)
- Bool ImagerMultiMS::mapExtent(const String &referenceFrame, const String &movingSource,
-          const String &pointingColumn, Vector<Double> &center, Vector<Double> &blc,
-          Vector<Double> &trc, Vector<Double> &extent) {
+ bool ImagerMultiMS::mapExtent(const String &referenceFrame, const String &movingSource,
+          const String &pointingColumn, Vector<double> &center, Vector<double> &blc,
+          Vector<double> &trc, Vector<double> &extent) {
       // initialize if necessary
       INITIALIZE_DIRECTION_VECTOR(center);
       INITIALIZE_DIRECTION_VECTOR(blc);
@@ -846,16 +846,16 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
       INITIALIZE_DIRECTION_VECTOR(extent);
 
       try {
-          Bool isValueSet = false;
+          bool isValueSet = false;
           for (size_t i = 0; i < blockMSSel_p.nelements(); ++i) {
               //cout << "start MS " << i << endl;
               MeasurementSet ms = blockMSSel_p[i];
-              Vector<Double> wcenter(2);
-              Vector<Double> wblc(2);
-              Vector<Double> wtrc(2);
-              Vector<Double> wextent(2);
+              Vector<double> wcenter(2);
+              Vector<double> wblc(2);
+              Vector<double> wtrc(2);
+              Vector<double> wextent(2);
               //cout << "run getMapExtent" << endl;
-              Bool status = getMapExtent(ms, referenceFrame, movingSource, pointingColumn,
+              bool status = getMapExtent(ms, referenceFrame, movingSource, pointingColumn,
                       wcenter, wblc, wtrc, wextent);
               //cout << "done Imager::mapExtent" << endl;
               if (status) {
@@ -886,16 +886,16 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
           extent = trc - blc;
 
           // declination correction factor
-          Double declinationCorrection = cos(center[1]);
+          double declinationCorrection = cos(center[1]);
 
           // center needs to be updated according to specified column name
           // and moving source name
           MDirection::Types refType;
-          Bool status = MDirection::getType(refType, movingSource);
-          Bool doMovingSourceCorrection = (status == true &&
+          bool status = MDirection::getType(refType, movingSource);
+          bool doMovingSourceCorrection = (status == true &&
                   MDirection::N_Types < refType &&
                   refType < MDirection::N_Planets);
-          Bool isOffsetColumn = (casacore::StringContains(pointingColumn, "OFFSET")
+          bool isOffsetColumn = (casacore::StringContains(pointingColumn, "OFFSET")
                   || casacore::StringContains(pointingColumn, "Offset")
                   || casacore::StringContains(pointingColumn, "offset"));
           if (isOffsetColumn) {

@@ -88,9 +88,9 @@ class CalStatsReal : public CalStats {
   public:
 
     // Generic constructor
-    CalStatsReal( const casacore::Cube<casacore::Double>& oValue, const casacore::Cube<casacore::Double>& oValueErr,
-        const casacore::Cube<casacore::Bool>& oFlag, const casacore::Vector<casacore::String>& oFeed,
-        const casacore::Vector<casacore::Double>& oFrequency, const casacore::Vector<casacore::Double>& oTime,
+    CalStatsReal( const casacore::Cube<double>& oValue, const casacore::Cube<double>& oValueErr,
+        const casacore::Cube<bool>& oFlag, const casacore::Vector<casacore::String>& oFeed,
+        const casacore::Vector<double>& oFrequency, const casacore::Vector<double>& oTime,
         const CalStats::AXIS& eAxisIterUserID );
 
     // Destructor
@@ -142,17 +142,17 @@ class CalStatsAmp : public CalStats {
   public:
 
     // Generic constructor
-    CalStatsAmp( const casacore::Cube<casacore::DComplex>& oValue, const casacore::Cube<casacore::Double>& oValueErr,
-        const casacore::Cube<casacore::Bool>& oFlag, const casacore::Vector<casacore::String>& oFeed,
-        const casacore::Vector<casacore::Double>& oFrequency, const casacore::Vector<casacore::Double>& oTime,
-        const CalStats::AXIS& eAxisIterUserID, const casacore::Bool& bNorm );
+    CalStatsAmp( const casacore::Cube<casacore::DComplex>& oValue, const casacore::Cube<double>& oValueErr,
+        const casacore::Cube<bool>& oFlag, const casacore::Vector<casacore::String>& oFeed,
+        const casacore::Vector<double>& oFrequency, const casacore::Vector<double>& oTime,
+        const CalStats::AXIS& eAxisIterUserID, const bool& bNorm );
 
     // Destructor
     ~CalStatsAmp( void );
 
     // Normalize member function
-    static void norm( casacore::Vector<casacore::Double>& oAmp, casacore::Vector<casacore::Double>& oAmpErr,
-        casacore::Vector<casacore::Bool>& oFlag );
+    static void norm( casacore::Vector<double>& oAmp, casacore::Vector<double>& oAmpErr,
+        casacore::Vector<bool>& oFlag );
 
 };
 
@@ -222,39 +222,39 @@ class CalStatsPhase : public CalStats {
   public:
 
     // Generic constructor
-    CalStatsPhase( const casacore::Cube<casacore::DComplex>& oValue, const casacore::Cube<casacore::Double>& oValueErr,
-        const casacore::Cube<casacore::Bool>& oFlag, const casacore::Vector<casacore::String>& oFeed,
-        const casacore::Vector<casacore::Double>& oFrequency, const casacore::Vector<casacore::Double>& oTime,
-        const CalStats::AXIS& eAxisIterUserID, const casacore::Bool& bUnwrap,
-        const casacore::Double& dJumpMax );
+    CalStatsPhase( const casacore::Cube<casacore::DComplex>& oValue, const casacore::Cube<double>& oValueErr,
+        const casacore::Cube<bool>& oFlag, const casacore::Vector<casacore::String>& oFeed,
+        const casacore::Vector<double>& oFrequency, const casacore::Vector<double>& oTime,
+        const CalStats::AXIS& eAxisIterUserID, const bool& bUnwrap,
+        const double& dJumpMax );
 
     // Destructor
     ~CalStatsPhase( void );
 
     // Group-delay unwrapping member function
-    static void unwrapGD( casacore::Vector<casacore::Double>& oPhase,
-        const casacore::Vector<casacore::Double>& oFrequency, const casacore::Vector<casacore::Bool>& oFlag );
+    static void unwrapGD( casacore::Vector<double>& oPhase,
+        const casacore::Vector<double>& oFrequency, const casacore::Vector<bool>& oFlag );
 
     // Simple phase unwrapping member function
-    static void unwrapSimple( casacore::Vector<casacore::Double>& oPhase, const casacore::Double& dJumpMax,
-        const casacore::Vector<casacore::Bool>& oFlag );
+    static void unwrapSimple( casacore::Vector<double>& oPhase, const double& dJumpMax,
+        const casacore::Vector<bool>& oFlag );
 
   private:
 
     // Form the squared-amplitude fringe packet
-    static casacore::Vector<casacore::Double>& fringePacket2( const casacore::Vector<casacore::Double>& oPhase,
-        const casacore::Vector<casacore::Double>& oFrequency, const casacore::Vector<casacore::Double>& oTime );
+    static casacore::Vector<double>& fringePacket2( const casacore::Vector<double>& oPhase,
+        const casacore::Vector<double>& oFrequency, const casacore::Vector<double>& oTime );
 
     // Find the abscissa corresponding to the peak value of an ordinate vector
-    template <typename T> static casacore::Double& maxLocation( const casacore::Vector<T>& oAbs,
+    template <typename T> static double& maxLocation( const casacore::Vector<T>& oAbs,
         const casacore::Vector<T>& oValue );
 
     // The maximum number of iterations for unwrapping
-    static const casacore::uInt NUM_ITER_UNWRAP;
+    static const unsigned int NUM_ITER_UNWRAP;
 
     // The new time range per unwrapping iteration is this factor times the
     // present time increment
-    static const casacore::Double NEW_RANGE_FACTOR;
+    static const double NEW_RANGE_FACTOR;
 
 };
 
@@ -296,20 +296,20 @@ Modification history:
 // -----------------------------------------------------------------------------
 
 template <typename T>
-casacore::Double& CalStatsPhase::maxLocation( const casacore::Vector<T>& oAbs,
+double& CalStatsPhase::maxLocation( const casacore::Vector<T>& oAbs,
     const casacore::Vector<T>& oValue ) {
 
   // Call the minMax() function and return the position of the maximum value
 
-  casacore::Double dValMin = 0.0;
-  casacore::Double dValMax = 0.0;
+  double dValMin = 0.0;
+  double dValMax = 0.0;
 
   casacore::IPosition oPosMin( 1, 0 );
   casacore::IPosition oPosMax( 1, 0 );
 
   minMax( dValMin, dValMax, oPosMin, oPosMax, oValue );
 
-  casacore::Double* pdAbsMax = new casacore::Double;
+  double* pdAbsMax = new double;
   *pdAbsMax = oAbs(oPosMax);
 
   return( *pdAbsMax );

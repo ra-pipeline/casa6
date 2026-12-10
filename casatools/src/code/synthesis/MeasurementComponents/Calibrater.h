@@ -70,8 +70,8 @@ class Calibrater
   virtual ~Calibrater();
 
   // Calibrater factories
-  static Calibrater* factory(casacore::Bool old=true);
-  static Calibrater* factory(casacore::String msname,casacore::Bool old=true);
+  static Calibrater* factory(bool old=true);
+  static Calibrater* factory(casacore::String msname,bool old=true);
   
   // Set uv-data selection via MSSelection
   virtual void selectvis(const casacore::String& time="",
@@ -83,174 +83,174 @@ class Calibrater
 			 const casacore::String& baseline="",
 			 const casacore::String& uvrange="",
 			 const casacore::String& chanmode="none",
-			 const casacore::Int& nchan=1,
-			 const casacore::Int& start=0, 
-			 const casacore::Int& step=1,
+			 const int& nchan=1,
+			 const int& start=0, 
+			 const int& step=1,
 			 const casacore::MRadialVelocity& mStart=casacore::MRadialVelocity(),
 			 const casacore::MRadialVelocity& mStep=casacore::MRadialVelocity(),
 			 const casacore::String& msSelect="");
 
   // Set up to apply calibration (using casacore::MSSelection syntax)
-  casacore::Bool setapply (const casacore::String& type, 
-		 const casacore::Double& t,
+  bool setapply (const casacore::String& type, 
+		 const double& t,
 		 const casacore::String& table,
 		 const casacore::String& spw,
 		 const casacore::String& field,
 		 const casacore::String& interp,
-		 const casacore::Bool& calwt,
-		 const casacore::Vector<casacore::Int>& spwmap,
-		 const casacore::Vector<casacore::Double>& opacity);
+		 const bool& calwt,
+		 const casacore::Vector<int>& spwmap,
+		 const casacore::Vector<double>& opacity);
 
-  virtual casacore::Bool setapply (const casacore::String& type, 
+  virtual bool setapply (const casacore::String& type, 
 				   const casacore::Record& applypar);
 
   // Set up apply-able calibration via a Cal Library
-  virtual casacore::Bool setcallib(casacore::Record /*callib*/) { throw(casacore::AipsError("Calibrater::setcallib not implemented")); };
-  virtual casacore::Bool setcallib2(casacore::Record callib, const casacore::MeasurementSet* ms=0);
-  casacore::Bool validatecallib(casacore::Record callib);
+  virtual bool setcallib(casacore::Record /*callib*/) { throw(casacore::AipsError("Calibrater::setcallib not implemented")); };
+  virtual bool setcallib2(casacore::Record callib, const casacore::MeasurementSet* ms=0);
+  bool validatecallib(casacore::Record callib);
 
-  casacore::Bool setmodel(const casacore::String& modelImage);
-  casacore::Bool setModel(const casacore::Vector<casacore::Double>& stokes);
+  bool setmodel(const casacore::String& modelImage);
+  bool setModel(const casacore::Vector<double>& stokes);
 
   // Arrange to solve (using casacore::MSSelection syntax)
-  casacore::Bool setsolve (const casacore::String& type, 
+  bool setsolve (const casacore::String& type, 
 		 const casacore::String& solint,
 		 const casacore::String& table,
-		 const casacore::Bool append,
-		 const casacore::Double preavg, 
+		 const bool append,
+		 const double preavg, 
 		 const casacore::String& apmode="AP",
-		 const casacore::Int minblperant=4,
+		 const int minblperant=4,
 		 const casacore::String& refant="",
 		 const casacore::String& refantmode="flex",
-		 const casacore::Bool solnorm=false,
+		 const bool solnorm=false,
 		 const casacore::String& normtype="mean",
-		 const casacore::Float minsnr=0.0f,
+		 const float minsnr=0.0f,
 		 const casacore::String& combine="",
-		 const casacore::Int fillgaps=0,
+		 const int fillgaps=0,
 		 const casacore::String& cfcache="",
-		 const casacore::Double painc=360.0,
-                 const casacore::Int fitorder=0,
-                 const casacore::Float fraction=0.1,
-                 const casacore::Int numedge=-1,
+		 const double painc=360.0,
+                 const int fitorder=0,
+                 const float fraction=0.1,
+                 const int numedge=-1,
                  const casacore::String& radius="",
-                 const casacore::Bool smooth=true,
-                 const casacore::Bool zerorates=false,
-       const casacore::Bool globalsolve=true,
-       const casacore::Int niter=100,
+                 const bool smooth=true,
+                 const bool zerorates=false,
+       const bool globalsolve=true,
+       const int niter=100,
        const casacore::String& corrcomb="none",
-       const casacore::Vector<casacore::Double>& delaywindow=casacore::Vector<casacore::Double>(), 
-       const casacore::Vector<casacore::Double>& ratewindow=casacore::Vector<casacore::Double>(),
-       const casacore::Vector<casacore::Bool>& paramactive=casacore::Vector<casacore::Bool>(),
-       const casacore::Bool concatspws=true,
+       const casacore::Vector<double>& delaywindow=casacore::Vector<double>(), 
+       const casacore::Vector<double>& ratewindow=casacore::Vector<double>(),
+       const casacore::Vector<bool>& paramactive=casacore::Vector<bool>(),
+       const bool concatspws=true,
 		 const casacore::String& solmode="",
-		 const casacore::Vector<casacore::Double>& rmsthresh=casacore::Vector<casacore::Double>(),
-     const casacore::Bool reportclosure=true,
-     const casacore::Int numbins=20,
-     const casacore::Float closurethreshold=2.5
+		 const casacore::Vector<double>& rmsthresh=casacore::Vector<double>(),
+     const bool reportclosure=true,
+     const int numbins=20,
+     const float closurethreshold=2.5
 );
 
   // Arrange to solve for BPOLY (using casacore::MSSelection syntax)
-  casacore::Bool setsolvebandpoly(const casacore::String& table,
-			const casacore::Bool& append,
+  bool setsolvebandpoly(const casacore::String& table,
+			const bool& append,
 			const casacore::String& solint,
 			const casacore::String& combine,
-			const casacore::Vector<casacore::Int>& degree,
-			const casacore::Bool& visnorm,
-			const casacore::Bool& solnorm,
-			const casacore::Int& maskcenter,
-			const casacore::Float& maskedge,
+			const casacore::Vector<int>& degree,
+			const bool& visnorm,
+			const bool& solnorm,
+			const int& maskcenter,
+			const float& maskedge,
 			const casacore::String& refant);
 
   // Arrange to solve for GSPLINE (using casacore::MSSelection syntax)
-  casacore::Bool setsolvegainspline(const casacore::String& table,
-			  const casacore::Bool& append,
+  bool setsolvegainspline(const casacore::String& table,
+			  const bool& append,
 			  const casacore::String& mode,
-			  const casacore::Double& splinetime,
-			  const casacore::Double& preavg,
-			  const casacore::Int& numpoint,
-			  const casacore::Double& phasewrap,
+			  const double& splinetime,
+			  const double& preavg,
+			  const int& numpoint,
+			  const double& phasewrap,
 			  const casacore::String& refant);
 
-  virtual casacore::Bool setsolve (const casacore::String& type, 
+  virtual bool setsolve (const casacore::String& type, 
 				   const casacore::Record& solvepar);
 
   // Unset all (default) or one apply calibration component
-  casacore::Bool unsetapply(const casacore::Int& which=-1);
+  bool unsetapply(const int& which=-1);
   // TBD:   casacore::Bool unsetapply(const casacore::String& type);  // by type?
 
   // Unset the solved-for calibration component
-  casacore::Bool unsetsolve();
+  bool unsetsolve();
 
   // Set corrDepFlags toggle
-  casacore::Bool setCorrDepFlags(const casacore::Bool& corrDepFlags = false);
+  bool setCorrDepFlags(const bool& corrDepFlags = false);
 
-  casacore::Bool setCorrcomb(const casacore::String& corrcomb = "none");
+  bool setCorrcomb(const casacore::String& corrcomb = "none");
   
   // Reset the VisCal lists in the Calibrator object
-  casacore::Bool reset(const casacore::Bool& apply=true, 
-		       const casacore::Bool& solve=true);
+  bool reset(const bool& apply=true, 
+		       const bool& solve=true);
 
   // Apply all setapply'd calibration components to DATA and
   //  deposit in the CORRECTED_DATA column
-  virtual casacore::Bool correct(casacore::String /* mode="calflag"*/)  { throw(casacore::AipsError("Calibrater::correct not implemented")); };
-  casacore::Bool correct2(casacore::String mode="calflag");
+  virtual bool correct(casacore::String /* mode="calflag"*/)  { throw(casacore::AipsError("Calibrater::correct not implemented")); };
+  bool correct2(casacore::String mode="calflag");
 
   // Apply all setapply'd calibration components to MODEL_DATA and
   //  deposit in the MODEL_DATA column
-  virtual casacore::Bool corrupt() { return this->corrupt2(); };
-  casacore::Bool corrupt2();
+  virtual bool corrupt() { return this->corrupt2(); };
+  bool corrupt2();
 
   // Initialize sigma/weight, and possibly weight_spectrum
-  casacore::Bool initWeights(casacore::String wtmode, casacore::Bool dowtsp=false);
-  casacore::Bool initWeights(casacore::Bool doBT=true, casacore::Bool dowtsp=false);
-  virtual casacore::Bool initWeightsWithTsys(casacore::String wtmode, casacore::Bool dowtsp=false, casacore::String tsystable="",
+  bool initWeights(casacore::String wtmode, bool dowtsp=false);
+  bool initWeights(bool doBT=true, bool dowtsp=false);
+  virtual bool initWeightsWithTsys(casacore::String wtmode, bool dowtsp=false, casacore::String tsystable="",
 					     casacore::String gainfield="", casacore::String interp="linear", 
-					     casacore::Vector<casacore::Int> spwmap=casacore::Vector<casacore::Int>());
+					     casacore::Vector<int> spwmap=casacore::Vector<int>());
 
   // Solve for a given calibration component
-  virtual casacore::Bool solve();
+  virtual bool solve();
 
   // Modelfit
-  virtual casacore::Vector<casacore::Double> modelfit(const casacore::Int& /*iter*/,
+  virtual casacore::Vector<double> modelfit(const int& /*iter*/,
 						      const casacore::String& /*stype*/,
-						      const casacore::Vector<casacore::Double>& /*par*/,
-						      const casacore::Vector<casacore::Bool>& /*vary*/,
+						      const casacore::Vector<double>& /*par*/,
+						      const casacore::Vector<bool>& /*vary*/,
 						      const casacore::String& /*file*/)  { throw(casacore::AipsError("Calibrater::modelfit not implemented")); };
 
   // Fluxscale (using casacore::MSSelection syntax for fields)
   void fluxscale(const casacore::String& infile, 
 		 const casacore::String& outfile,
 		 const casacore::String& refFields, 
-		 const casacore::Vector<casacore::Int>& refSpwMap,
+		 const casacore::Vector<int>& refSpwMap,
 		 const casacore::String& tranFields,
-		 const casacore::Bool& append,
-                 const casacore::Float& inGainThres,
+		 const bool& append,
+                 const float& inGainThres,
                  const casacore::String& antSel,
                  const casacore::String& timerangeSel,
                  const casacore::String& scanSel,
 		 SolvableVisCal::fluxScaleStruct& oFluxScaleFactor,
-		 casacore::Vector<casacore::Int>& tranidx,
+		 casacore::Vector<int>& tranidx,
 		 const casacore::String& oListFile,
-                 const casacore::Bool& incremental,
-                 const casacore::Int& fitorder,
-                 const casacore::Bool& display);
+                 const bool& incremental,
+                 const int& fitorder,
+                 const bool& display);
 
   // Fluxscale (via field indices)
   virtual void fluxscale(const casacore::String& infile, 
 			 const casacore::String& outfile,
-			 const casacore::Vector<casacore::Int>& refField, 
-			 const casacore::Vector<casacore::Int>& refSpwMap,
-			 const casacore::Vector<casacore::Int>& tranField,
-			 const casacore::Bool& append,
-			 const casacore::Float& inGainThres,
+			 const casacore::Vector<int>& refField, 
+			 const casacore::Vector<int>& refSpwMap,
+			 const casacore::Vector<int>& tranField,
+			 const bool& append,
+			 const float& inGainThres,
 			 const casacore::String& antSel,
 			 const casacore::String& timerangeSel,
 			 const casacore::String& scanSel,
 			 SolvableVisCal::fluxScaleStruct& oFluxScaleFactor,
 			 const casacore::String& oListFile,
-			 const casacore::Bool& incremental,
-			 const casacore::Int& fitorder,
-			 const casacore::Bool& display);
+			 const bool& incremental,
+			 const int& fitorder,
+			 const bool& display);
 
   // Accumulate (using casacore::MSSelection syntax)
   virtual void accumulate(const casacore::String& /*intab*/,
@@ -259,8 +259,8 @@ class Calibrater
 			  const casacore::String& /*fields*/,
 			  const casacore::String& /*calFields*/,
 			  const casacore::String& /*interp="linear"*/,
-			  const casacore::Double& /*t=-1.0*/,
-			  const casacore::Vector<casacore::Int>& /*spwmap=casacore::Vector<casacore::Int>(1,-1)*/)  { throw(casacore::AipsError("Calibrater::accumulate not implemented")); };
+			  const double& /*t=-1.0*/,
+			  const casacore::Vector<int>& /*spwmap=casacore::Vector<casacore::Int>(1,-1)*/)  { throw(casacore::AipsError("Calibrater::accumulate not implemented")); };
 
   // Generate cal table from specified values
   virtual void specifycal(const casacore::String& type,
@@ -269,50 +269,50 @@ class Calibrater
 			  const casacore::String& spw,
 			  const casacore::String& antenna,
 			  const casacore::String& pol,
-			  const casacore::Vector<casacore::Double>& parameter,
+			  const casacore::Vector<double>& parameter,
 			  const casacore::String& infile,
-			  const casacore::Bool& uniform);
+			  const bool& uniform);
 
   // casacore::Smooth  calibration (using casacore::MSSelection syntax
-  virtual casacore::Bool smooth(const casacore::String& infile,
+  virtual bool smooth(const casacore::String& infile,
 				casacore::String& outfile, 
 				const casacore::String& smoothtype, 
-				const casacore::Double& smoothtime,
+				const double& smoothtime,
 				const casacore::String& fields,
         const bool ratesmooth);
 
 
   // Apply new reference antenna to calibration
-  virtual casacore::Bool reRefant(const casacore::String& infile,
+  virtual bool reRefant(const casacore::String& infile,
 				  casacore::String& outfile, 
 				  const casacore::String& refantmode, 
 				  const casacore::String& refant);
 
 
   // casacore::List a calibration table
-  virtual casacore::Bool listCal(const casacore::String& infile,
+  virtual bool listCal(const casacore::String& infile,
 				 const casacore::String& field,
 				 const casacore::String& antenna,
 				 const casacore::String& spw,
 				 const casacore::String& listfile="",
-				 const casacore::Int& pagerows=50);
+				 const int& pagerows=50);
 
   // Initialize the calibrator object from an input MeasurementSet.
   // Optional compression of the calibration columns (MODEL_DATA,
   // and CORRECTED_DATA) is supported.
   //if addScratch=true, optionally one can just add CORRECTED_DATA by
   //setting addModel to false
-  virtual casacore::Bool initialize(casacore::MeasurementSet& inputMS, 
-				    casacore::Bool compress=true,
-				    casacore::Bool addScratch=true, casacore::Bool addModel=true);
+  virtual bool initialize(casacore::MeasurementSet& inputMS, 
+				    bool compress=true,
+				    bool addScratch=true, bool addModel=true);
 
   // Re-initialize the calibration scratch columns
-  virtual casacore::Bool initCalSet(const casacore::Int& /*calSet*/)  { throw(casacore::AipsError("Calibrater::initCalSet not implemented")); };;
+  virtual bool initCalSet(const int& /*calSet*/)  { throw(casacore::AipsError("Calibrater::initCalSet not implemented")); };;
 
   // Display the state in a dictionary
   casacore::Record returndict();
   // Get all selected spws
-  casacore::Vector<casacore::Int> getSelectedSpws();
+  casacore::Vector<int> getSelectedSpws();
   // Get all selected intents
   casacore::Vector<casacore::String> getSelectedIntents();
   // Get all apply tables
@@ -320,31 +320,31 @@ class Calibrater
   // Get solve table
   casacore::Vector<casacore::String> getSolveTable();
   // Get parameters from visibility iterator
-  casacore::Bool getIteratorSelection(casacore::Vector<casacore::Int>*,
-    casacore::Vector<casacore::Int>*, casacore::Vector<casacore::Int>*,
-    casacore::Vector<casacore::Int>*);
+  bool getIteratorSelection(casacore::Vector<int>*,
+    casacore::Vector<int>*, casacore::Vector<int>*,
+    casacore::Vector<int>*);
   // Convert set to casa vector
-  casacore::Vector<casacore::Int> convertSetToVector(const set<casacore::Int>);
+  casacore::Vector<int> convertSetToVector(const set<int>);
   // Report apply/solve state
-  casacore::Bool state();
-  casacore::Bool applystate();
-  casacore::Bool solvestate();
+  bool state();
+  bool applystate();
+  bool solvestate();
 
   casacore::Record& getActRec() {return actRec_;};
 
 
   // Handle caltable backward compatibility
-  static casacore::Bool updateCalTable(const casacore::String& caltable);
+  static bool updateCalTable(const casacore::String& caltable);
 
   // Return access to the VisEquation
   VisEquation* ve() { return ve_p; };
  
   // Returns true if calibrator object is in a valid state
-  virtual casacore::Bool ok();
+  virtual bool ok();
  
  protected:
 
-  casacore::Bool cleanup();
+  bool cleanup();
 
   // Log functions and variables
   casacore::LogIO sink_p;
@@ -352,7 +352,7 @@ class Calibrater
 
   // Method to update casacore::MS HISTORY Table
   void writeHistory(casacore::LogIO& os, 
-		    casacore::Bool cliCommand=false);
+		    bool cliCommand=false);
 
   // casacore::Time functions and variables
   casacore::String timerString();
@@ -362,32 +362,32 @@ class Calibrater
   virtual void selectChannel(const casacore::String& spw);
 
   // Interpret refant index
-  casacore::Vector<casacore::Int> getRefantIdxList(const casacore::String& refant);
+  casacore::Vector<int> getRefantIdxList(const casacore::String& refant);
   
-  casacore::Vector<casacore::Int> getAntIdx(const casacore::String& antenna);
+  casacore::Vector<int> getAntIdx(const casacore::String& antenna);
 
   // Interpret field indices (casacore::MSSelection)
-  casacore::Vector<casacore::Int> getFieldIdx(const casacore::String& fields);
+  casacore::Vector<int> getFieldIdx(const casacore::String& fields);
 
   // Interpret spw indices (casacore::MSSelection)
-  casacore::Vector<casacore::Int> getSpwIdx(const casacore::String& spws);
+  casacore::Vector<int> getSpwIdx(const casacore::String& spws);
 
   // Interpret spw indices (casacore::MSSelection)
-  casacore::Matrix<casacore::Int> getChanIdx(const casacore::String& spws);
+  casacore::Matrix<int> getChanIdx(const casacore::String& spws);
   
   // Query apply types to see if we need to calibrate the weights
-  casacore::Bool calWt();
+  bool calWt();
 
   // Given a (supplied) list of uncalibrated spws, determines and returns if there were
   // any, and if so sends them as a warning message to the logger.
-  casacore::Bool summarize_uncalspws(const casacore::Vector<casacore::Bool>& uncalspw, const casacore::String& origin,
-			   casacore::Bool strictflag=false);
+  bool summarize_uncalspws(const casacore::Vector<bool>& uncalspw, const casacore::String& origin,
+			   bool strictflag=false);
 
   // Create a VisSet for raw phase transfer if needed
-  void getRawPhaseVisSet(casacore::Vector<casacore::Int>& spwid); 
+  void getRawPhaseVisSet(casacore::Vector<int>& spwid); 
 
   // The standard solving mechanism (VI2/SDB version)
-  virtual casacore::Bool genericGatherAndSolve();
+  virtual bool genericGatherAndSolve();
 
   // casacore::Input casacore::MeasurementSet and derived selected MeasurementSet
   casacore::String msname_p;
@@ -411,24 +411,24 @@ class Calibrater
 
   // casacore::MeasurementSet selection parameters
   casacore::String dataMode_p;
-  casacore::Int dataNchan_p, dataStart_p, dataStep_p;
+  int dataNchan_p, dataStart_p, dataStep_p;
   casacore::MRadialVelocity mDataStart_p, mDataStep_p;
 
   //Spline phase wrapping helper params
-  casacore::Double phasewrap_p;
-  casacore::Int splinepoint_p;
+  double phasewrap_p;
+  int splinepoint_p;
 
   //Used to update the casacore::MS HISTORY Table
-  casacore::Int histLockCounter_p;
+  int histLockCounter_p;
   casacore::MSHistoryHandler *hist_p;
   casacore::Table historytab_p;
 
-  casacore::Bool usingCalLibrary_;
+  bool usingCalLibrary_;
 
   // Toggle for correlation-dependent flags
   //  (if false, when one correlation is flagged, all will be treated as flagged, per-antenna, per-channel)
   //  (CASA tradition is false; use cases where some antennas may only have one polarization, e.g., VLBI need true)
-  casacore::Bool corrDepFlags_;
+  bool corrDepFlags_;
  
   casacore::String corrcomb_;
 
@@ -456,9 +456,9 @@ class Calibrater
   void setCalFilterConfiguration(casacore::String const &type,
       casacore::Record const &config);
 
-  void fillClosureHistogram(const SolveDataBuffer& sdb, casacore::Vector<casacore::Float> histogram);
-  void closureStatsPerChunk(SDBList& sdbs, casacore::Double& total_rms, casacore::Double& total_srms, casacore::Int& num_rms, casacore::Float& closure_threshold, casacore::Vector<casacore::Float>& closure_hist);
-  void reportClosureStatistics(const casacore::Vector<casacore::Float>& histogram, const casacore::Float& closure_threshold, const casacore::Float& rms, const casacore::Float& srms);
+  void fillClosureHistogram(const SolveDataBuffer& sdb, casacore::Vector<float> histogram);
+  void closureStatsPerChunk(SDBList& sdbs, double& total_rms, double& total_srms, int& num_rms, float& closure_threshold, casacore::Vector<float>& closure_hist);
+  void reportClosureStatistics(const casacore::Vector<float>& histogram, const float& closure_threshold, const float& rms, const float& srms);
 
 };
 
@@ -474,22 +474,22 @@ class CalCounts {
     virtual ~CalCounts();
     
     // initialize the shapes
-    void initCounts(casacore::Int NSpw, casacore::Int NAnt, casacore::Int NPol);
+    void initCounts(int NSpw, int NAnt, int NPol);
     
     // Methods for incrementing counts, initializing structure, and converting to record
-    void addAntennaCounts(casacore::Int spw, casacore::Int NAnt, casacore::Int NPol, std::map<casacore::Int, std::map<casacore::String, casacore::Vector<casacore::Int>>>);
+    void addAntennaCounts(int spw, int NAnt, int NPol, std::map<int, std::map<casacore::String, casacore::Vector<int>>>);
     
-    void updateRefants(casacore::Int, casacore::Int, std::map<casacore::Int, std::map<casacore::Int, casacore::Int>>);
+    void updateRefants(int, int, std::map<int, std::map<int, int>>);
     
-    void logRecordInfo(casacore::Int NSpw, casacore::Int NAnt, casacore::Int NPol);
+    void logRecordInfo(int NSpw, int NAnt, int NPol);
     
-    casacore::Vector<casacore::Int> antMapVal(casacore::Int spw, casacore::Int ant, casacore::String);
+    casacore::Vector<int> antMapVal(int spw, int ant, casacore::String);
     
-    casacore::Vector<casacore::Int> spwMapVal(casacore::Int spw, casacore::String gate);
+    casacore::Vector<int> spwMapVal(int spw, casacore::String gate);
     
-    casacore::Vector<casacore::Int> totalMapVal(casacore::String);
+    casacore::Vector<int> totalMapVal(casacore::String);
     
-    casacore::Record makeRecord(casacore::Int, casacore::Int);
+    casacore::Record makeRecord(int, int);
     
   private:
     
@@ -499,16 +499,16 @@ class CalCounts {
     
     CalCounts(const CalCounts&) {};
     
-    casacore::Int nSpw, nAnt, nPol;
+    int nSpw, nAnt, nPol;
     
     // Map by spw of maps by ant
     //       SPW                     ANT                     KEY               COUNT
-    std::map<casacore::Int, std::map<casacore::Int, std::map<casacore::String, casacore::Vector<casacore::Int>>>> antennaMap_;
+    std::map<int, std::map<int, std::map<casacore::String, casacore::Vector<int>>>> antennaMap_;
     
     // Map of keys for each spw
-    std::map<casacore::Int, std::map<casacore::String, casacore::Vector<casacore::Int>>> spwMap_;
+    std::map<int, std::map<casacore::String, casacore::Vector<int>>> spwMap_;
     // Map of the whole ms
-    std::map<casacore::String, casacore::Vector<casacore::Int>> totalMap_;
+    std::map<casacore::String, casacore::Vector<int>> totalMap_;
     
 };
 
@@ -539,70 +539,70 @@ class OldCalibrater : public Calibrater
 			 const casacore::String& baseline="",
 			 const casacore::String& uvrange="",
 			 const casacore::String& chanmode="none",
-			 const casacore::Int& nchan=1,
-			 const casacore::Int& start=0, 
-			 const casacore::Int& step=1,
+			 const int& nchan=1,
+			 const int& start=0, 
+			 const int& step=1,
 			 const casacore::MRadialVelocity& mStart=casacore::MRadialVelocity(),
 			 const casacore::MRadialVelocity& mStep=casacore::MRadialVelocity(),
 			 const casacore::String& msSelect="");
 
   // Uses *vs_p to ctor VisCals
   using Calibrater::setapply;
-  virtual casacore::Bool setapply (const casacore::String& type, 
+  virtual bool setapply (const casacore::String& type, 
 				   const casacore::Record& applypar);
 
 
   // Set up apply-able calibration via a Cal Library
-  virtual casacore::Bool setcallib(casacore::Record callib);
-  virtual casacore::Bool setcallib2(casacore::Record callib, const casacore::MeasurementSet* ms=0);
+  virtual bool setcallib(casacore::Record callib);
+  virtual bool setcallib2(casacore::Record callib, const casacore::MeasurementSet* ms=0);
 
   // Uses *vs_p to ctor the SolvableVisCal
-  virtual casacore::Bool setsolve (const casacore::String& type, 
+  virtual bool setsolve (const casacore::String& type, 
 				   const casacore::Record& solvepar);
   
   // Apply all setapply'd calibration components to DATA and
   //  deposit in the CORRECTED_DATA column
-  virtual casacore::Bool correct(casacore::String mode="calflag");
+  virtual bool correct(casacore::String mode="calflag");
 
   // Apply all setapply'd calibration components to MODEL_DATA and
   //  deposit in the MODEL_DATA column
-  virtual casacore::Bool corrupt();
+  virtual bool corrupt();
 
   // Initialize sigma/weight, and possibly weight_spectrum
   // Tsys-specific version (SD)
-  virtual casacore::Bool initWeightsWithTsys(casacore::String wtmode, casacore::Bool dowtsp=false, casacore::String tsystable="",
+  virtual bool initWeightsWithTsys(casacore::String wtmode, bool dowtsp=false, casacore::String tsystable="",
 					     casacore::String gainfield="", casacore::String interp="linear", 
-					     casacore::Vector<casacore::Int> spwmap=casacore::Vector<casacore::Int>());
+					     casacore::Vector<int> spwmap=casacore::Vector<int>());
 
 
   // Solve for a given calibration component
-  virtual casacore::Bool solve();
+  virtual bool solve();
 
 
   // Modelfit
-  virtual casacore::Vector<casacore::Double> modelfit(const casacore::Int& iter,
+  virtual casacore::Vector<double> modelfit(const int& iter,
 						      const casacore::String& stype,
-						      const casacore::Vector<casacore::Double>& par,
-						      const casacore::Vector<casacore::Bool>& vary,
+						      const casacore::Vector<double>& par,
+						      const casacore::Vector<bool>& vary,
 						      const casacore::String& file);
 
   // Fluxscale (via field indices)
   //  NB: uses *vs_p to make SVCs
   virtual void fluxscale(const casacore::String& infile, 
 			 const casacore::String& outfile,
-			 const casacore::Vector<casacore::Int>& refField, 
-			 const casacore::Vector<casacore::Int>& refSpwMap,
-			 const casacore::Vector<casacore::Int>& tranField,
-			 const casacore::Bool& append,
-			 const casacore::Float& inGainThres,
+			 const casacore::Vector<int>& refField, 
+			 const casacore::Vector<int>& refSpwMap,
+			 const casacore::Vector<int>& tranField,
+			 const bool& append,
+			 const float& inGainThres,
 			 const casacore::String& antSel,
 			 const casacore::String& timerangeSel,
 			 const casacore::String& scanSel,
 			 SolvableVisCal::fluxScaleStruct& oFluxScaleFactor,
 			 const casacore::String& oListFile,
-			 const casacore::Bool& incremental,
-			 const casacore::Int& fitorder,
-			 const casacore::Bool& display);
+			 const bool& incremental,
+			 const int& fitorder,
+			 const bool& display);
 
   // Accumulate (using casacore::MSSelection syntax)
   virtual void accumulate(const casacore::String& intab,
@@ -611,8 +611,8 @@ class OldCalibrater : public Calibrater
 			  const casacore::String& fields,
 			  const casacore::String& calFields,
 			  const casacore::String& interp="linear",
-			  const casacore::Double& t=-1.0,
-			  const casacore::Vector<casacore::Int>& spwmap=casacore::Vector<casacore::Int>(1,-1));
+			  const double& t=-1.0,
+			  const casacore::Vector<int>& spwmap=casacore::Vector<int>(1,-1));
 
   // Generate cal table from specified values
   //  NB: creates VCs with *vs_p
@@ -622,26 +622,26 @@ class OldCalibrater : public Calibrater
 			  const casacore::String& spw,
 			  const casacore::String& antenna,
 			  const casacore::String& pol,
-			  const casacore::Vector<casacore::Double>& parameter,
+			  const casacore::Vector<double>& parameter,
 			  const casacore::String& infile,
-			  const casacore::Bool& uniform);
+			  const bool& uniform);
 
   // casacore::Smooth  calibration (using casacore::MSSelection syntax
   // NB: uses *vs_p to create SVC
-  virtual casacore::Bool smooth(const casacore::String& infile,
+  virtual bool smooth(const casacore::String& infile,
 				casacore::String& outfile, 
 				const casacore::String& smoothtype, 
-				const casacore::Double& smoothtime,
+				const double& smoothtime,
 				const casacore::String& fields,
         const bool ratesmooth);
 
   // casacore::List a calibration table
-  virtual casacore::Bool listCal(const casacore::String& infile,
+  virtual bool listCal(const casacore::String& infile,
 				 const casacore::String& field,
 				 const casacore::String& antenna,
 				 const casacore::String& spw,
 				 const casacore::String& listfile="",
-				 const casacore::Int& pagerows=50);
+				 const int& pagerows=50);
 
 
   // Initialize the calibrator object from an input MeasurementSet.
@@ -649,15 +649,15 @@ class OldCalibrater : public Calibrater
   // and CORRECTED_DATA) is supported.
   //if addScratch=true, optionally one can just add CORRECTED_DATA by
   //setting addModel to false
-  virtual casacore::Bool initialize(casacore::MeasurementSet& inputMS, 
-				    casacore::Bool compress=true,
-				    casacore::Bool addScratch=true, 
-				    casacore::Bool addModel=true);
+  virtual bool initialize(casacore::MeasurementSet& inputMS, 
+				    bool compress=true,
+				    bool addScratch=true, 
+				    bool addModel=true);
 
   // Re-initialize the calibration scratch columns
-  virtual casacore::Bool initCalSet(const casacore::Int& calSet);
+  virtual bool initCalSet(const int& calSet);
 
-  casacore::Bool cleanupVisSet();
+  bool cleanupVisSet();
 
  protected:
 
@@ -672,23 +672,23 @@ class OldCalibrater : public Calibrater
 
   // Select on channel in the VisSet
   virtual void selectChannel(const casacore::String& mode, 
-			     const casacore::Int& nchan, const casacore::Int& start, const casacore::Int& step,
+			     const int& nchan, const int& start, const int& step,
 			     const casacore::MRadialVelocity& mStart,
 			     const casacore::MRadialVelocity& mStep);
   
 
   // Returns true if calibrator object is in a valid state
-  virtual casacore::Bool ok();
+  virtual bool ok();
 
   // The standard solving mechanism
-  virtual casacore::Bool genericGatherAndSolve();
+  virtual bool genericGatherAndSolve();
 
   // VisSet that hosts an old VI
   VisSet* vs_p;
   VisSet* rawvs_p;
 
   // channel masking 
-  casacore::PtrBlock<casacore::Vector<casacore::Bool>*> chanmask_;
+  casacore::PtrBlock<casacore::Vector<bool>*> chanmask_;
 
  private:
   // Copy constructor and assignment operator are forbidden

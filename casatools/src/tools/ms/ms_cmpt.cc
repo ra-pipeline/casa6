@@ -123,8 +123,8 @@ ms::ms()
         ifrnumbers_p.resize();
         chansel_p.clear();
         chanselExpr_p = "";
-        initSel_p = False;
-        maxrows_p = False;
+        initSel_p = false;
+        maxrows_p = false;
         nAnt1_p = 0;
     }
     catch (const AipsError& x) {
@@ -152,8 +152,8 @@ ms::~ms()
         ifrnumbers_p.resize();
         chansel_p.clear();
         chanselExpr_p = "";
-        initSel_p = False;
-        maxrows_p = False;
+        initSel_p = false;
+        maxrows_p = false;
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -173,7 +173,7 @@ inline static String m1toBlankCStr_(const ::casac::variant& v)
 
 // Returns whether or not the MS pointed to by itsMS can be written to,
 // avoiding a weird exception from itsMS->isWritable() if no ms is attached.
-inline Bool ms::ready2write_()
+inline bool ms::ready2write_()
 {
     return (!detached() && itsMS->isWritable());
 }
@@ -206,15 +206,15 @@ ms::createmultims(const std::string &outputTableName,
         Block<String> omitSubtables(omitSubtableNames.size());
 
         /* Copy the input vectors into Block */
-        for (uInt idx=0; idx<tableNameVector.nelements(); idx++) {
+        for (unsigned int idx=0; idx<tableNameVector.nelements(); idx++) {
             tableNameVector[idx] = tableNames[idx];
         }
 
-        for (uInt idx=0; idx<subtableVector.nelements(); idx++) {
+        for (unsigned int idx=0; idx<subtableVector.nelements(); idx++) {
             subtableVector[idx] = subtableNames[idx];
         }
 
-        for (uInt idx=0; idx<omitSubtables.nelements(); idx++) {
+        for (unsigned int idx=0; idx<omitSubtables.nelements(); idx++) {
             omitSubtables[idx] = omitSubtableNames[idx];
         }
 
@@ -223,7 +223,7 @@ ms::createmultims(const std::string &outputTableName,
                     << " to the other MMS members." << LogIO::POST;
             Table firstTab(tableNameVector[0]);
 
-            for(uInt idx = 1; idx < tableNameVector.nelements(); idx++){
+            for(unsigned int idx = 1; idx < tableNameVector.nelements(); idx++){
                 Table otherTab(tableNameVector[idx], Table::Update);
                 TableCopy::copySubTables (otherTab, firstTab,
                                           false, // noRows==false, i.e. subtables are copied
@@ -285,7 +285,7 @@ ms::getreferencedtables()
             rvalue.resize(refTables.nelements());
 
             /* Copy the return block to an output vector */
-            for (uInt idx=0; idx<rvalue.size(); idx++) {
+            for (unsigned int idx=0; idx<rvalue.size(); idx++) {
                 rvalue[idx] = refTables[idx];
             }
         }
@@ -311,7 +311,7 @@ ms::nrowold(const bool selected)
             << "ms::nrow()."
             << LogIO::POST;
 
-    Int rstat(0);
+    int rstat(0);
     try {
         if (!detached()) {
             if (!selected) {
@@ -324,11 +324,11 @@ ms::nrowold(const bool selected)
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-        Table::relinquishAutoLocks(True);
+        Table::relinquishAutoLocks(true);
         RETHROW(x);
     }
 
-    Table::relinquishAutoLocks(True);
+    Table::relinquishAutoLocks(true);
     return rstat;
 }
 
@@ -336,7 +336,7 @@ long
 ms::nrow(const bool selected)
 {
     *itsLog << LogOrigin("ms", "nrow");
-    Int rstat(0);
+    int rstat(0);
     try {
         if (!detached()) {
             if (!selected) {
@@ -360,7 +360,7 @@ ms::nrow(const bool selected)
 bool
 ms::iswritable()
 {
-    Bool rstat(false);
+    bool rstat(false);
     try {
         rstat = ready2write_();
     }
@@ -429,7 +429,7 @@ ms::open(const std::string& thems, bool nomodify, bool lock, bool check)
         ifrnumbers_p.resize();
         chansel_p.clear();
         chanselExpr_p = "";
-        initSel_p = False;
+        initSel_p = false;
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -469,8 +469,8 @@ ms::reset()
         ifrnumbers_p.resize();
         chansel_p.clear();
         chanselExpr_p = "";
-        initSel_p = False;
-        maxrows_p = False;
+        initSel_p = false;
+        maxrows_p = false;
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: "
@@ -544,7 +544,7 @@ ms::fromfitsidi(const std::string& msfile, const std::string &fitsidifile, const
 bool
 ms::close()
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (!detached(false)) {
@@ -590,8 +590,8 @@ ms::close()
             wantedpol_p.resize();
             ifrnumbers_p.resize();
             chansel_p.clear();
-            initSel_p = False;
-            maxrows_p = False;
+            initSel_p = false;
+            maxrows_p = false;
             rstat = true;
         }
     }
@@ -646,12 +646,12 @@ ms::tofits(
     bool multisource, bool combinespw,
     bool writestation, bool padwithflags, bool overwrite)
 {
-    Bool rstat(true);
+    bool rstat(true);
 
     try {
         if (!detached()) {
             unique_ptr<MeasurementSet> mssel(new MeasurementSet());
-            Bool subselect=false;
+            bool subselect=false;
             String fieldS(m1toBlankCStr_(field));
             String spwS(m1toBlankCStr_(spw));
             String baselineS = toCasaString(baseline);
@@ -659,9 +659,9 @@ ms::tofits(
             String scanS     = toCasaString(scan);
             String uvrangeS  = toCasaString(uvrange);
             String taqlS     = toCasaString(taql);
-            Int inchan(1);
-            Int istart(0);
-            Int istep(1);
+            int inchan(1);
+            int istart(0);
+            int istep(1);
 
             if (spwS == String("")) {
                 spwS="*";
@@ -678,19 +678,19 @@ ms::tofits(
                 RETHROW(x);
             }
 
-            Vector<Int> fldids = selrec.asArrayInt("field");
+            Vector<int> fldids = selrec.asArrayInt("field");
             ThrowIf(
                 !multisource && fldids.size() > 1,
                 "If multisource is false, no more than one field should be specified"
                 );
 
-            Int fieldID(0);
+            int fieldID(0);
             if (!multisource && fldids.size() == 1) {
                 fieldID = fldids[0];
             }
 
-            Vector<Int> spwids  = selrec.asArrayInt("spw");
-            Matrix<Int> chansel = selrec.asArrayInt("channel");
+            Vector<int> spwids  = selrec.asArrayInt("spw");
+            Matrix<int> chansel = selrec.asArrayInt("channel");
 
             if (chansel.nelements() != 0) {
                 istep = chansel.row(0)(3);
@@ -828,14 +828,14 @@ ms::summary(
             // Restore cout's buffer
             cout.rdbuf(backup);
             String str(ostr.str());
-            Int count = std::count(str.begin(), str.end(), '\n') + 1;
+            int count = std::count(str.begin(), str.end(), '\n') + 1;
             String *s = new String[count];
             static const Regex regx(".*\tINFO\t[+]?\t");
             casacore::split(str, s, count, "\n");
             ofstream file;
             file.open(listfile.data());
 
-            for (Int i = 0; i < count; ++i) {
+            for (int i = 0; i < count; ++i) {
                 // Remove the extra fields (time, severity) from the output string
                 // Write output string to a file
                 int matchLength = 0;
@@ -977,7 +977,7 @@ ms::getfielddirmeas(const std::string& dircolname, long fieldid, double time, co
 bool
 ms::listhistory()
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (!detached()) {
@@ -1013,7 +1013,7 @@ bool
 ms::writehistory(const std::string& message, const std::string& parms,
     const std::string& origin, const std::string& msname, const std::string& app)
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (message.length() > 0 || parms.length() > 0) {
@@ -1046,7 +1046,7 @@ bool
 ms::writehistory_batch(const std::vector<std::string>& messages, const std::string& parms,
     const std::string& origin, const std::string& msname, const std::string& app)
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (messages.size() > 0 || parms.length() > 0) {
@@ -1095,16 +1095,16 @@ ms::rangeold(const std::vector<std::string>& items, const bool useflags, const l
         if (!detached()) {
             MSRange msrange(*itsSel);
             msrange.setBlockSize(blocksize);
-            retval = fromRecord(msrange.range(toVectorString(items), useflags, False));
+            retval = fromRecord(msrange.range(toVectorString(items), useflags, false));
         }
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-        Table::relinquishAutoLocks(True);
+        Table::relinquishAutoLocks(true);
         RETHROW(x);
     }
 
-    Table::relinquishAutoLocks(True);
+    Table::relinquishAutoLocks(true);
     return retval;
 }
 
@@ -1282,7 +1282,7 @@ ms::statisticsold(const std::string& column,
             }
             *itsLog << "..." << LogIO::POST;
 
-            Block<Int> sortColumns;
+            Block<int> sortColumns;
             ROVisIterator vi(*sel_p, sortColumns, 0.0);
             unsigned nrow = sel_p->nrow();
             VisBuffer vb(vi);
@@ -1305,31 +1305,31 @@ ms::statisticsold(const std::string& column,
                converted to float.
             */
             Array<Complex> data_complex;
-            Array<Double> data_double;
-            Array<Float> data_float;
-            Array<Bool> data_bool;
-            Array<Int> data_int;
+            Array<double> data_double;
+            Array<float> data_float;
+            Array<bool> data_bool;
+            Array<int> data_int;
             unsigned length;  // logical length of data array
 
-            Vector<Bool> flagrows;
-            Cube<Bool> flags;
+            Vector<bool> flagrows;
+            Cube<bool> flags;
             unsigned flagrows_length = 0;
             unsigned flags_length = 0;
 
             for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
                 for (vi.origin(); vi.more(); vi++) {
                     Array<Complex> data_complex_chunk;
-                    Array<Double> data_double_chunk;
-                    Array<Float> data_float_chunk;
-                    Array<Bool> data_bool_chunk;
-                    Array<Int> data_int_chunk;
+                    Array<double> data_double_chunk;
+                    Array<float> data_float_chunk;
+                    Array<bool> data_bool_chunk;
+                    Array<int> data_int_chunk;
 
                     if (useflags) {
-                        Cube<Bool> flag_chunk;
-                        vi.flag(static_cast<Cube<Bool>&>(flag_chunk));
+                        Cube<bool> flag_chunk;
+                        vi.flag(static_cast<Cube<bool>&>(flag_chunk));
 
-                        Vector<Bool> flagrow_chunk;
-                        vi.flagRow(static_cast<Vector<Bool>&>(flagrow_chunk));
+                        Vector<bool> flagrow_chunk;
+                        vi.flagRow(static_cast<Vector<bool>&>(flagrow_chunk));
 
                         /* If FLAG_ROW is set, update flags */
                         for (unsigned i = 0; i < flagrow_chunk.nelements(); i++) {
@@ -1337,8 +1337,8 @@ ms::statisticsold(const std::string& column,
                                 flag_chunk.xyPlane(i).set(true);
                         }
 
-                        append<Bool>(flags, flags_length, nrow, flag_chunk, "FLAG");
-                        append<Bool>(flagrows, flagrows_length, nrow, flagrow_chunk,
+                        append<bool>(flags, flags_length, nrow, flag_chunk, "FLAG");
+                        append<bool>(flagrows, flagrows_length, nrow, flagrow_chunk,
                                      "FLAG_ROW");
                     }
 
@@ -1369,90 +1369,90 @@ ms::statisticsold(const std::string& column,
                                         mycolumn);
                     }
                     else if (mycolumn == "UVW") {
-                        Vector<RigidVector<Double, 3> > uvw;
+                        Vector<RigidVector<double, 3> > uvw;
                         vi.uvw(uvw);
 
                         data_double_chunk.resize(IPosition(2, 3, uvw.nelements()));
                         for (unsigned i = 0; i < uvw.nelements(); i++) {
-                            static_cast<Matrix<Double> >(data_double_chunk)(0, i) = uvw(i)(0);
-                            static_cast<Matrix<Double> >(data_double_chunk)(1, i) = uvw(i)(1);
-                            static_cast<Matrix<Double> >(data_double_chunk)(2, i) = uvw(i)(2);
+                            static_cast<Matrix<double> >(data_double_chunk)(0, i) = uvw(i)(0);
+                            static_cast<Matrix<double> >(data_double_chunk)(1, i) = uvw(i)(1);
+                            static_cast<Matrix<double> >(data_double_chunk)(2, i) = uvw(i)(2);
                         }
-                        append<Double>(data_double, length, nrow, data_double_chunk, mycolumn);
+                        append<double>(data_double, length, nrow, data_double_chunk, mycolumn);
                     }
                     else if (mycolumn == "UVRANGE") {
-                        Vector<RigidVector<Double, 3> > uvw;
+                        Vector<RigidVector<double, 3> > uvw;
                         vi.uvw(uvw);
 
                         data_double_chunk.resize(IPosition(1, uvw.nelements()));
                         for (unsigned i = 0; i < uvw.nelements(); i++) {
-                            static_cast<Vector<Double> >(data_double_chunk)(i) =
+                            static_cast<Vector<double> >(data_double_chunk)(i) =
                                 sqrt( uvw(i)(0)*uvw(i)(0) + uvw(i)(1)*uvw(i)(1) );
                         }
-                        append<Double>(data_double, length, nrow, data_double_chunk, mycolumn);
+                        append<double>(data_double, length, nrow, data_double_chunk, mycolumn);
                     }
                     else if (mycolumn == "FLAG") {
-                        vi.flag(static_cast<Cube<Bool>&>(data_bool_chunk));
-                        append<Bool>(data_bool, length, nrow, data_bool_chunk, mycolumn);
+                        vi.flag(static_cast<Cube<bool>&>(data_bool_chunk));
+                        append<bool>(data_bool, length, nrow, data_bool_chunk, mycolumn);
                     }
                     else if (mycolumn == "WEIGHT") {
-                        vi.weightMat(static_cast<Matrix<Float>&>(data_float_chunk));
-                        append<Float>(data_float, length, nrow, data_float_chunk, mycolumn);
+                        vi.weightMat(static_cast<Matrix<float>&>(data_float_chunk));
+                        append<float>(data_float, length, nrow, data_float_chunk, mycolumn);
                     }
                     else if (mycolumn == "SIGMA") {
-                        vi.sigmaMat(static_cast<Matrix<Float>&>(data_float_chunk));
-                        append<Float>(data_float, length, nrow, data_float_chunk, mycolumn);
+                        vi.sigmaMat(static_cast<Matrix<float>&>(data_float_chunk));
+                        append<float>(data_float, length, nrow, data_float_chunk, mycolumn);
                     }
                     else if (mycolumn == "ANTENNA1") {
-                        vi.antenna1(static_cast<Vector<Int>&>(data_int_chunk));
-                        append<Int>(data_int, length, nrow, data_int_chunk, mycolumn);
+                        vi.antenna1(static_cast<Vector<int>&>(data_int_chunk));
+                        append<int>(data_int, length, nrow, data_int_chunk, mycolumn);
                     }
                     else if (mycolumn == "ANTENNA2") {
-                        vi.antenna2(static_cast<Vector<Int>&>(data_int_chunk));
-                        append<Int>(data_int, length, nrow, data_int_chunk, mycolumn);
+                        vi.antenna2(static_cast<Vector<int>&>(data_int_chunk));
+                        append<int>(data_int, length, nrow, data_int_chunk, mycolumn);
                     }
                     else if (mycolumn == "FEED1") {
-                        vi.feed1(static_cast<Vector<Int>&>(data_int_chunk));
-                        append<Int>(data_int, length, nrow, data_int_chunk, mycolumn);
+                        vi.feed1(static_cast<Vector<int>&>(data_int_chunk));
+                        append<int>(data_int, length, nrow, data_int_chunk, mycolumn);
                     }
                     else if (mycolumn == "FEED2") {
-                        vi.feed2(static_cast<Vector<Int>&>(data_int_chunk));
-                        append<Int>(data_int, length, nrow, data_int_chunk, mycolumn);
+                        vi.feed2(static_cast<Vector<int>&>(data_int_chunk));
+                        append<int>(data_int, length, nrow, data_int_chunk, mycolumn);
                     }
                     else if (mycolumn == "FIELD_ID") {
                         data_int_chunk.resize(IPosition(1, 1));
                         data_int_chunk(IPosition(1, 0)) = vi.fieldId();
-                        append<Int>(data_int, length, nrow, data_int_chunk, mycolumn);
+                        append<int>(data_int, length, nrow, data_int_chunk, mycolumn);
                     }
                     else if (mycolumn == "ARRAY_ID") {
                         data_int_chunk.resize(IPosition(1, 1));
                         data_int_chunk(IPosition(1, 0)) = vi.arrayId();
-                        append<Int>(data_int, length, nrow, data_int_chunk, mycolumn);
+                        append<int>(data_int, length, nrow, data_int_chunk, mycolumn);
                     }
                     else if (mycolumn == "DATA_DESC_ID") {
                         data_int_chunk.resize(IPosition(1, 1));
                         data_int_chunk(IPosition(1, 0)) = vi.dataDescriptionId();
-                        append<Int>(data_int, length, nrow, data_int_chunk, mycolumn);
+                        append<int>(data_int, length, nrow, data_int_chunk, mycolumn);
                     }
                     else if (mycolumn == "FLAG_ROW") {
-                        vi.flagRow(static_cast<Vector<Bool>&>(data_bool_chunk));
-                        append<Bool>(data_bool, length, nrow, data_bool_chunk, mycolumn);
+                        vi.flagRow(static_cast<Vector<bool>&>(data_bool_chunk));
+                        append<bool>(data_bool, length, nrow, data_bool_chunk, mycolumn);
                     }
                     else if (mycolumn == "INTERVAL") {
-                        vi.timeInterval(static_cast<Vector<Double>&>(data_double_chunk));
-                        append<Double>(data_double, length, nrow, data_double_chunk, mycolumn);
+                        vi.timeInterval(static_cast<Vector<double>&>(data_double_chunk));
+                        append<double>(data_double, length, nrow, data_double_chunk, mycolumn);
                     }
                     else if (mycolumn == "SCAN_NUMBER" || mycolumn == "SCAN") {
-                        vi.scan(static_cast<Vector<Int>&>(data_int_chunk));
-                        append<Int>(data_int, length, nrow, data_int_chunk, mycolumn);
+                        vi.scan(static_cast<Vector<int>&>(data_int_chunk));
+                        append<int>(data_int, length, nrow, data_int_chunk, mycolumn);
                     }
                     else if (mycolumn == "TIME") {
-                        vi.time(static_cast<Vector<Double>&>(data_double_chunk));
-                        append<Double>(data_double, length, nrow, data_double_chunk, mycolumn);
+                        vi.time(static_cast<Vector<double>&>(data_double_chunk));
+                        append<double>(data_double, length, nrow, data_double_chunk, mycolumn);
                     }
                     else if (mycolumn == "WEIGHT_SPECTRUM") {
-                        vi.weightSpectrum(static_cast<Cube<Float>&>(data_float_chunk));
-                        append<Float>(data_float, length, nrow, data_float_chunk, mycolumn);
+                        vi.weightSpectrum(static_cast<Cube<float>&>(data_float_chunk));
+                        append<float>(data_float, length, nrow, data_float_chunk, mycolumn);
                     }
                     else {
                         std::stringstream ss;
@@ -1489,7 +1489,7 @@ ms::statisticsold(const std::string& column,
                 throw AipsError("No data could be found!");
             }
 
-            Vector<Bool> f;
+            Vector<bool> f;
             if (useflags) {
                 if (dimension == 1) {
                     f = flagrows;
@@ -1507,7 +1507,7 @@ ms::statisticsold(const std::string& column,
                 }
             }
             else {
-                f = Vector<Bool>(n, false);
+                f = Vector<bool>(n, false);
             }
 
             bool supported = true;
@@ -1521,22 +1521,22 @@ ms::statisticsold(const std::string& column,
             else if (data_double.nelements() > 0) {
                 if (dimension == 2) {
                     f.resize(0);
-                    f = Vector<Bool>(data_double.shape()(1), false);
-                    retval = fromRecord(Statistics<Double>::get_stats_array(static_cast<Matrix<Double> >(data_double),
+                    f = Vector<bool>(data_double.shape()(1), false);
+                    retval = fromRecord(Statistics<double>::get_stats_array(static_cast<Matrix<double> >(data_double),
                                                                             f,
                                                                             mycolumn,
                                                                             supported));
 
                 }
                 else {
-                    retval = fromRecord(Statistics<Double>::get_stats(data_double.reform(IPosition(1, data_double.shape().product())),
+                    retval = fromRecord(Statistics<double>::get_stats(data_double.reform(IPosition(1, data_double.shape().product())),
                                                                       f,
                                                                       mycolumn,
                                                                       supported));
                 }
             }
             else if (data_bool.nelements() > 0) {
-                retval = fromRecord(Statistics<Bool>::get_stats(data_bool.reform(IPosition(1, data_bool.shape().product())),
+                retval = fromRecord(Statistics<bool>::get_stats(data_bool.reform(IPosition(1, data_bool.shape().product())),
                                                                 f,
                                                                 mycolumn,
                                                                 supported));
@@ -1544,21 +1544,21 @@ ms::statisticsold(const std::string& column,
             else if (data_float.nelements() > 0) {
                 if (dimension == 2) {
                     f.resize(0);
-                    f = Vector<Bool>(data_float.shape()(1), false);
-                    retval = fromRecord(Statistics<Float>::get_stats_array(static_cast<Matrix<Float> >(data_float),
+                    f = Vector<bool>(data_float.shape()(1), false);
+                    retval = fromRecord(Statistics<float>::get_stats_array(static_cast<Matrix<float> >(data_float),
                                                                            f,
                                                                            mycolumn,
                                                                            supported));
                 }
                 else {
-                    retval = fromRecord(Statistics<Float>::get_stats(data_float.reform(IPosition(1, data_float.shape().product())),
+                    retval = fromRecord(Statistics<float>::get_stats(data_float.reform(IPosition(1, data_float.shape().product())),
                                                                      f,
                                                                      mycolumn,
                                                                      supported));
                 }
             }
             else if (data_int.nelements() > 0) {
-                retval = fromRecord(Statistics<Int>::get_stats(data_int.reform(IPosition(1, data_int.shape().product())),
+                retval = fromRecord(Statistics<int>::get_stats(data_int.reform(IPosition(1, data_int.shape().product())),
                                                                f,
                                                                mycolumn,
                                                                supported));
@@ -1591,7 +1591,7 @@ class StatisticsAccumulator
     std::set<double> quantiles = {quartile1, quartile3};
 
     Record &acc;
-    const vector<Int> &sortColumnIds;
+    const vector<int> &sortColumnIds;
     const set<MSMainEnums::PredefinedColumns> &mergedColumns;
     bool hideTimeAxis;
     bool _doQuantiles;
@@ -1600,7 +1600,7 @@ class StatisticsAccumulator
     static void setNaN(Record &rec) {
         const auto nan = std::numeric_limits<double>::quiet_NaN();
         // ensure all stats inited so far are re-set to 'nan'
-        for (uInt idx=0; idx<rec.size(); ++idx) {
+        for (unsigned int idx=0; idx<rec.size(); ++idx) {
             try {
                 rec.define(idx, nan);
             }
@@ -1619,7 +1619,7 @@ class StatisticsAccumulator
 
 public:
     StatisticsAccumulator(
-        Record &acc, const vector<Int> &sortColumnIds,
+        Record &acc, const vector<int> &sortColumnIds,
         const set<MSMainEnums::PredefinedColumns> &mergedColumns,
         bool hideTimeAxis, bool doQuantiles)
         : acc(acc)
@@ -1675,7 +1675,7 @@ template <class DataProvider,
           template <class A, class D, class M, class W> class Statistics>
 static ::casac::record *
 doStatistics(
-    const vector<Int> &sortColumnIds,
+    const vector<int> &sortColumnIds,
     const set<MSMainEnums::PredefinedColumns> &mergedColumns,
     bool hideTimeAxis, bool doQuantiles,
     DataProvider *dataProvider)
@@ -1705,7 +1705,7 @@ doStatistics(
 template <class DataProvider>
 static ::casac::record *
 doClassicalStatistics(
-    const vector<Int> &sortColumnIds,
+    const vector<int> &sortColumnIds,
     const set<MSMainEnums::PredefinedColumns> &mergedColumns,
     bool hideTimeAxis, bool doQuantiles, DataProvider *dataProvider
 ) {
@@ -1715,7 +1715,7 @@ doClassicalStatistics(
 }
 
 // Convert string provided as a statistics "reporting axis" to MS column id.
-static Int
+static int
 reportingAxisId(const std::string &axis)
 {
     if (axis == "ddid") return MSMainEnums::PredefinedColumns::DATA_DESC_ID;
@@ -1729,21 +1729,21 @@ reportingAxisId(const std::string &axis)
 
 // Convert string of comma-separated values provided as statistics "reporting
 // axes" to vector of MS column ids.
-static vector<Int>
+static vector<int>
 reportingAxisIds(const std::string &s)
 {
     // convert string s to vector of sort column ids
-    vector<Int> result;
+    vector<int> result;
     size_t init = 0;
     size_t sep = s.find(',', init);
     while (sep != std::string::npos) {
-        Int colId = reportingAxisId(s.substr(init, sep - init));
+        int colId = reportingAxisId(s.substr(init, sep - init));
         if (colId >= 0)
             result.push_back(colId);
         init = sep + 1;
         sep = s.find(',', init);
     }
-    Int colId = reportingAxisId(s.substr(init, s.length() - init));
+    int colId = reportingAxisId(s.substr(init, s.length() - init));
     if (colId >= 0)
         result.push_back(colId);
     return result;
@@ -1898,16 +1898,16 @@ ms::statistics(
             // user specifies "integration" as a statistics reporting axis, we
             // will use a small strictly positive value for timeInterval to
             // force every integration into its own chunk.
-            const Double positiveButShorterThanEveryIntegrationSec = 1.0e-4;
-            const Double allTimesInOneChunkSec = 0;
-            Double chunkInterval;
-            Double averagingInterval = 0;
-            vector<Int> sortColumnIds = reportingAxisIds(reportingaxes);
+            const double positiveButShorterThanEveryIntegrationSec = 1.0e-4;
+            const double allTimesInOneChunkSec = 0;
+            double chunkInterval;
+            double averagingInterval = 0;
+            vector<int> sortColumnIds = reportingAxisIds(reportingaxes);
             bool hideTimeAxis = false;
 
             // Set chunkInterval and modify sortColumnIds to support the call to
             // doStatistics.
-            vector<Int>::const_iterator endIter = sortColumnIds.cend();
+            vector<int>::const_iterator endIter = sortColumnIds.cend();
 
             if (find(sortColumnIds.cbegin(), endIter,
                      MSMainEnums::PredefinedColumns::TIME) == endIter) {
@@ -2002,7 +2002,7 @@ ms::statistics(
 
             // create the vi2 instance
             auto sortColumnIdsData = sortColumnIds.data();
-            Block<Int> sortColumnsBlock(
+            Block<int> sortColumnsBlock(
                 sortColumnIds.size(), sortColumnIdsData, false);
             vi::SortColumns sortColumns(sortColumnsBlock, false);
             vi::VisibilityIterator2 *vi2;
@@ -2400,7 +2400,7 @@ ms::lister(const std::string& options,
            const long          pagerows,
            const std::string& listfile)
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (detached()) {
@@ -2426,11 +2426,11 @@ ms::lister(const std::string& options,
     return rstat;
 }
 
-Bool
+bool
 ms::checkinit()
 {
     if (initSel_p) {
-        return True;
+        return true;
     }
 
     // No DDIDs selected, check if data shapes same
@@ -2440,14 +2440,14 @@ ms::checkinit()
     vi2->originChunks();
     vi2->origin();
     IPosition firstShape(vb2->getShape());
-    Bool shapesConform(True);
+    bool shapesConform(true);
 
     for (vi2->originChunks(); vi2->moreChunks(); vi2->nextChunk()) {
         for (vi2->origin(); vi2->more(); vi2->next()) {
             IPosition thisShape = vb2->getShape();
             if (thisShape(0) != firstShape(0) ||
                 thisShape(1) != firstShape(1)) {
-                shapesConform = False;
+                shapesConform = false;
                 break;
             }
         }
@@ -2476,13 +2476,13 @@ ms::selectinitold(const long datadescid, const bool reset)
             << "ms::selectinit()."
             << LogIO::POST;
 
-    Bool retval = False;
+    bool retval = false;
 
     try {
-        Vector<Int> ddId(1, datadescid);
+        Vector<int> ddId(1, datadescid);
 
         if (!detached()) {
-            Int n=ddId.nelements();
+            int n=ddId.nelements();
 
             if (n > 0 && min(ddId) < 0 && !reset) {
                 *itsLog << "The data description id must be a list of "
@@ -2490,7 +2490,7 @@ ms::selectinitold(const long datadescid, const bool reset)
             }
 
             if (n > 0) {
-                Vector<Int> tmp(ddId.nelements());
+                Vector<int> tmp(ddId.nelements());
                 tmp = ddId;
                 retval = itsSel->initSelection(tmp, reset);
             }
@@ -2501,11 +2501,11 @@ ms::selectinitold(const long datadescid, const bool reset)
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-        Table::relinquishAutoLocks(True);
+        Table::relinquishAutoLocks(true);
         RETHROW(x);
     }
 
-    Table::relinquishAutoLocks(True);
+    Table::relinquishAutoLocks(true);
     return retval;
 }
 
@@ -2513,13 +2513,13 @@ bool
 ms::selectinit(const long datadescid, const bool resetsel)
 {
     *itsLog << LogOrigin("ms", "selectinit");
-    Bool retval = false;
+    bool retval = false;
 
     try {
-        Vector<Int> ddId(1, datadescid);
+        Vector<int> ddId(1, datadescid);
 
         if(!detached()){
-            Int n=ddId.nelements();
+            int n=ddId.nelements();
 
             if (n > 0 && min(ddId) < 0 && !resetsel) {
                 *itsLog
@@ -2577,7 +2577,7 @@ ms::selectold(const ::casac::record& items)
             << "ms::select()."
             << LogIO::POST;
 
-    Bool retval = false;
+    bool retval = false;
     try {
         if (!detached()) {
             std::unique_ptr<casacore::Record> myTmp(toRecord(items));
@@ -2586,11 +2586,11 @@ ms::selectold(const ::casac::record& items)
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-        Table::relinquishAutoLocks(True);
+        Table::relinquishAutoLocks(true);
         RETHROW(x);
     }
 
-    Table::relinquishAutoLocks(True);
+    Table::relinquishAutoLocks(true);
     return retval;
 }
 
@@ -2599,7 +2599,7 @@ ms::select(const ::casac::record& items)
 {
     // Use selecttaql and doMSSelection for these selections
     *itsLog << LogOrigin("ms", "select");
-    Bool retval = true;
+    bool retval = true;
 
     try {
         if (!detached()) {
@@ -2607,7 +2607,7 @@ ms::select(const ::casac::record& items)
               *itsLog << LogOrigin("ms", "select");
               std::unique_ptr<Record> selRecord(toRecord(items));
 
-              for (uInt field = 0; field < selRecord->nfields(); ++field) {
+              for (unsigned int field = 0; field < selRecord->nfields(); ++field) {
                 String fieldStr = selRecord->name(field);
                 casacore::ToUpperCaseInPlace(fieldStr);
 
@@ -2632,13 +2632,13 @@ ms::select(const ::casac::record& items)
                   retval = retval & selecttaql(taqlStr);
                 }
                 else if (fieldStr == "IFR_NUMBER") {
-                    Vector<Int> ifrNums = selRecord->asArrayInt(RecordFieldId(field));
+                    Vector<int> ifrNums = selRecord->asArrayInt(RecordFieldId(field));
                     String antennaExpr("");
                     Record antSelRec(Record::Variable);
 
-                    for (uInt nums = 0; nums < ifrNums.nelements(); ++nums) {
-                        Int ant1 = ifrNums(nums) / 1000;
-                        Int ant2 = ifrNums(nums) % 1000;
+                    for (unsigned int nums = 0; nums < ifrNums.nelements(); ++nums) {
+                        int ant1 = ifrNums(nums) / 1000;
+                        int ant2 = ifrNums(nums) % 1000;
                         String bslnExpr = casacore::ValueToString(ant1) + "&" + casacore::ValueToString(ant2);
                         antennaExpr += bslnExpr + ";";
                     }
@@ -2649,7 +2649,7 @@ ms::select(const ::casac::record& items)
                     retval = retval & doMSSelection(*casacRec);
                 }
                 else if (fieldStr == "TIME") {
-                    Vector<Double> times = selRecord->asArrayDouble(RecordFieldId(field));
+                    Vector<double> times = selRecord->asArrayDouble(RecordFieldId(field));
 
                     if (times.nelements() == 2) {
                         MVTime startTime = MVTime(times[0] / 86400.0);
@@ -2669,7 +2669,7 @@ ms::select(const ::casac::record& items)
                 else if (fieldStr == "U" ||
                          fieldStr == "V" ||
                          fieldStr == "W") {
-                    Vector<Double> uvw = selRecord->asArrayDouble(RecordFieldId(field));
+                    Vector<double> uvw = selRecord->asArrayDouble(RecordFieldId(field));
 
                     if (uvw.nelements() == 2) {
                         String uvwStr = "UVW[";
@@ -2694,7 +2694,7 @@ ms::select(const ::casac::record& items)
                     }       
                 }
                 else if (fieldStr == "UVDIST") {
-                    Vector<Double> uvdist = selRecord->asArrayDouble(RecordFieldId(field));
+                    Vector<double> uvdist = selRecord->asArrayDouble(RecordFieldId(field));
 
                     if (uvdist.nelements() == 2) {
                         Record uvdistSelRec(Record::Variable);
@@ -2709,7 +2709,7 @@ ms::select(const ::casac::record& items)
                 }
                 else if (fieldStr == "TIMES") {
                     String column = MS::columnName(MS::TIME);
-                    Vector<Double> time = selRecord->asArrayDouble(RecordFieldId(field));
+                    Vector<double> time = selRecord->asArrayDouble(RecordFieldId(field));
                     MeasurementSet selms = (*itsSelectedMS)((itsSelectedMS->col(column)).in(time));
                     *itsSelectedMS = selms;
 
@@ -2743,7 +2743,7 @@ ms::selecttaqlold(const std::string& msselect)
             << "ms::selecttaql()."
             << LogIO::POST;
 
-    Bool retval(False);
+    bool retval(false);
 
     try {
         if (!detached()) {
@@ -2752,11 +2752,11 @@ ms::selecttaqlold(const std::string& msselect)
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-        Table::relinquishAutoLocks(True);
+        Table::relinquishAutoLocks(true);
         RETHROW(x);
     }
 
-    Table::relinquishAutoLocks(True);
+    Table::relinquishAutoLocks(true);
     return retval;
 }
 
@@ -2764,7 +2764,7 @@ bool
 ms::selecttaql(const std::string& taqlstr)
 {
     *itsLog << LogOrigin("ms", "selecttaql");
-    Bool retval(false);
+    bool retval(false);
 
     try {
         if (!detached()) {
@@ -2802,7 +2802,7 @@ ms::selectchannelold(const long nchan, const long start, const long width, const
             << "ms::selectchannel()."
             << LogIO::POST;
 
-    Bool retval(false);
+    bool retval(false);
 
     try {
         if (!detached()) {
@@ -2811,11 +2811,11 @@ ms::selectchannelold(const long nchan, const long start, const long width, const
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-        Table::relinquishAutoLocks(True);
+        Table::relinquishAutoLocks(true);
         RETHROW(x);
     }
 
-    Table::relinquishAutoLocks(True);
+    Table::relinquishAutoLocks(true);
     return retval;
 }
 
@@ -2824,15 +2824,15 @@ ms::getSpwExpr()
 {
     // Get spw selection
     String spwExpr;
-    Vector<Int> selSpws = getspectralwindows();
-    uInt totalSpws = itsSelectedMS->dataDescription().nrow();
+    Vector<int> selSpws = getspectralwindows();
+    unsigned int totalSpws = itsSelectedMS->dataDescription().nrow();
 
     // if using all spws, use "*"
     if (selSpws.size() == totalSpws) {
         spwExpr = "* : ";
     }
     else {
-        for (uInt spwIdx = 0; spwIdx < selSpws.size(); ++spwIdx) {
+        for (unsigned int spwIdx = 0; spwIdx < selSpws.size(); ++spwIdx) {
             // join spw sels with ';'
             if (spwIdx > 0) {
                 spwExpr += ";";
@@ -2848,7 +2848,7 @@ bool
 ms::selectchannel(const long nchan, const long start, const long width, const long inc)
 {
     *itsLog << LogOrigin("ms", "selectchannel");
-    Bool retval(false);
+    bool retval(false);
 
     try {
         if (!detached()) {
@@ -2856,12 +2856,12 @@ ms::selectchannel(const long nchan, const long start, const long width, const lo
                 *itsLog << LogOrigin("ms", "selectchannel");
 
                 // No averaging = width of 1
-                Int chanbin = (width > 0 ? width : 1 );
-                Bool ok = (nchan > 0 && start >= 0 && width > 0 && inc > 0);
+                int chanbin = (width > 0 ? width : 1 );
+                bool ok = (nchan > 0 && start >= 0 && width > 0 && inc > 0);
 
                 if (!ok) {
                     *itsLog << LogIO::SEVERE << "Illegal channel selection"<<LogIO::POST;
-                    return False;
+                    return false;
                 }
 
                 // Make channel selection string
@@ -2891,13 +2891,13 @@ ms::selectchannel(const long nchan, const long start, const long width, const lo
                 }
 
                 int end = selChans(selChans.size() - 1);
-                Vector<Int> spws = getspectralwindows();
+                Vector<int> spws = getspectralwindows();
                 MSColumns msc(*itsSelectedMS);
-                Int numchans = msc.spectralWindow().numChan().getColumn()(spws(0));
+                int numchans = msc.spectralWindow().numChan().getColumn()(spws(0));
 
                 if (start > numchans || end > numchans) {
                     *itsLog << LogIO::SEVERE << "Illegal channel selection"<<LogIO::POST;
-                    return False;
+                    return false;
                 }
                 
                 // Check spw selection;
@@ -2939,7 +2939,7 @@ ms::selectpolarizationold(const std::vector<std::string>& wantedpol)
             << "calls to ms::selectpolarization()."
             << LogIO::POST;
 
-    Bool retval(False);
+    bool retval(false);
 
     try {
         if (!detached()) {
@@ -2949,11 +2949,11 @@ ms::selectpolarizationold(const std::vector<std::string>& wantedpol)
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-        Table::relinquishAutoLocks(True);
+        Table::relinquishAutoLocks(true);
         RETHROW(x);
     }
 
-    Table::relinquishAutoLocks(True);
+    Table::relinquishAutoLocks(true);
     return retval;
 }
 
@@ -2963,7 +2963,7 @@ ms::selectpolarization(const std::vector<std::string>& wantedpol)
     // polnExpr_p is polarization expression used by MSSelection for selected MS
     // wantedpol_p is polarizations wanted and conversion is required
     *itsLog << LogOrigin("ms", "selectpolarization");
-    Bool retval(false);
+    bool retval(false);
 
     try {
         if (!detached()) {
@@ -2989,7 +2989,7 @@ ms::selectpolarization(const std::vector<std::string>& wantedpol)
             try {
                 wantedpol_p.resize(wantedpol.size());
 
-                for (uInt i = 0; i < wantedpol.size(); ++i) {
+                for (unsigned int i = 0; i < wantedpol.size(); ++i) {
                     Stokes::StokesTypes type = Stokes::type(wantedpol[i]);
 
                     if (type == Stokes::Undefined) {
@@ -3034,7 +3034,7 @@ ms::regridspw(const std::string& outframe,
               const double regrid_chan_width,
               const bool hanning)
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         *itsLog << LogOrigin("ms", "regridspw");
@@ -3049,7 +3049,7 @@ ms::regridspw(const std::string& outframe,
 
         double center = regrid_center;
         if(center > -1E30 && regrid_start > -1E30) {
-            Bool agree(false);
+            bool agree(false);
 
             if( regrid_quantity == "chan" ) {
                 agree = (center == floor(regrid_bandwidth/2. + regrid_start));
@@ -3079,17 +3079,17 @@ ms::regridspw(const std::string& outframe,
         String t_outframe=toCasaString(outframe);
         String t_regridQuantity=toCasaString(regrid_quantity);
         String t_regridInterpMeth=toCasaString(regrid_interp_meth);
-        Int rval;
+        int rval;
         String regridMessage;
 
         if((rval = subms->regridSpw(regridMessage,
                                     t_outframe,
                                     t_regridQuantity,
-                                    Double(regrid_velo_restfrq),
+                                    double(regrid_velo_restfrq),
                                     t_regridInterpMeth,
-                                    Double(center),
-                                    Double(regrid_bandwidth),
-                                    Double(regrid_chan_width),
+                                    double(center),
+                                    double(regrid_bandwidth),
+                                    double(regrid_chan_width),
                                     hanning
                 )
                ) == 1) { // successful modification of the MS took place
@@ -3143,34 +3143,34 @@ ms::cvel(const std::string& mode,
          const std::string& veltype,
          const bool hanning)
 {
-    Bool rstat(false);
-    Bool hanningDone(false);
-    Bool needToClearModel(false);
+    bool rstat(false);
+    bool hanningDone(false);
+    bool needToClearModel(false);
     SubMS *sms = 0;
 
     try {
         *itsLog << LogOrigin("ms", "cvel");
 
-        Bool t_doHanning = hanning;
+        bool t_doHanning = hanning;
 
         String t_phasec = toCasaString(phasec);
 
         String t_mode;
         String t_outframe;
         String t_regridQuantity;
-        Double t_restfreq;
+        double t_restfreq;
         String t_regridInterpMeth;
-        Double t_cstart;
-        Double t_bandwidth;
-        Double t_cwidth;
-        Bool t_centerIsStart;
-        Bool t_startIsEnd;
-        Int t_nchan;
-        Int t_width;
-        Int t_start;
+        double t_cstart;
+        double t_bandwidth;
+        double t_cwidth;
+        bool t_centerIsStart;
+        bool t_startIsEnd;
+        int t_nchan;
+        int t_width;
+        int t_start;
 
         casacore::MDirection  t_phaseCenter;
-        Int t_phasec_fieldid = -1;
+        int t_phasec_fieldid = -1;
 
         //If phasecenter is a simple numeric value then it's taken as a fieldid
         //otherwise its converted to a MDirection
@@ -3180,7 +3180,7 @@ ms::cvel(const std::string& mode,
             || phasec.type()==::casac::variant::INT) {
             t_phasec_fieldid = phasec.toInt();
 
-            if (t_phasec_fieldid >= (Int)itsMS->field().nrow() || t_phasec_fieldid < 0){
+            if (t_phasec_fieldid >= (int)itsMS->field().nrow() || t_phasec_fieldid < 0){
                 *itsLog << LogIO::SEVERE << "Field id " << t_phasec_fieldid
                         << " selected to be used as phasecenter does not exist." << LogIO::POST;
                 return false;
@@ -3238,32 +3238,32 @@ ms::cvel(const std::string& mode,
         String originalName = itsMS->tableName();
 
         // test parameters of input SPWs
-        Bool foundInconsistentSPW = false;
+        bool foundInconsistentSPW = false;
 
         {
             Table spwtable(originalName+"/SPECTRAL_WINDOW");
-            ArrayColumn<Double> chanwidths(spwtable, "CHAN_WIDTH");
-            ArrayColumn<Double> chanfreqs(spwtable, "CHAN_FREQ");
+            ArrayColumn<double> chanwidths(spwtable, "CHAN_WIDTH");
+            ArrayColumn<double> chanfreqs(spwtable, "CHAN_FREQ");
 
             if (spwtable.nrow() > 1) {
                 needToClearModel = true;
             }
 
-            for (uInt ii = 0; ii < spwtable.nrow(); ii++){
-                Vector<Double> cw(chanwidths(ii));
-                Vector<Double> cf(chanfreqs(ii));
-                Int totNumChan = cw.size();
+            for (unsigned int ii = 0; ii < spwtable.nrow(); ii++){
+                Vector<double> cw(chanwidths(ii));
+                Vector<double> cf(chanfreqs(ii));
+                int totNumChan = cw.size();
 
-                Bool isEquidistant = true;
-                for (Int i = 0; i < totNumChan; i++){
+                bool isEquidistant = true;
+                for (int i = 0; i < totNumChan; i++){
                     cw(i) = abs(cw(i)); // ignore sign of width
                     if (abs(cw(i) - cw(0)) > 0.1){
                         isEquidistant = false;
                     }
                 }
 
-                Double minWidth = min(cw);
-                Double maxWidth = max(cw);
+                double minWidth = min(cw);
+                double maxWidth = max(cw);
 
                 std::ostringstream oss;
 
@@ -3286,13 +3286,13 @@ ms::cvel(const std::string& mode,
                     oss << "   Channel center = " << setprecision(9) << setw(9) << cf(0) << " Hz";
                 }
 
-                Double chanOrderSign = 1.;
+                double chanOrderSign = 1.;
                 if ((cf(0) - cf(totNumChan - 1)) > 0.){ // i.e. channel order is descending
                     chanOrderSign = -1.;
                     oss << "\n  i.e. channels are in order of decreasing frequency.\n";
                 }
 
-                for (Int i = 0; i < totNumChan - 2; i++){
+                for (int i = 0; i < totNumChan - 2; i++){
                     if (abs((cf(i) + cw(i) / 2. * chanOrderSign) - (cf(i + 1) - cw(i + 1) / 2. * chanOrderSign)) > 1.0 ){
                         oss << "\n   Internal ERROR: Center of channel " << i <<  " is off nominal center by "
                             << ((cf(i) + cw(i) / 2. * chanOrderSign) - (cf(i + 1) - cw(i + 1) / 2. * chanOrderSign)) << " Hz\n"
@@ -3349,7 +3349,7 @@ ms::cvel(const std::string& mode,
 
         *itsLog << LogIO::NORMAL << "Testing if spectral frame transformation/regridding is needed ..." << LogIO::POST;
 
-        Int rval;
+        int rval;
         String regridMessage;
 
         if((rval = sms->regridSpw(regridMessage,
@@ -3408,22 +3408,22 @@ ms::cvel(const std::string& mode,
         if (rstat) {
             // print parameters of final SPW
             Table spwtable(originalName+"/SPECTRAL_WINDOW");
-            ArrayColumn<Double> chanwidths(spwtable, "CHAN_WIDTH");
-            ArrayColumn<Double> chanfreqs(spwtable, "CHAN_FREQ");
+            ArrayColumn<double> chanwidths(spwtable, "CHAN_WIDTH");
+            ArrayColumn<double> chanfreqs(spwtable, "CHAN_FREQ");
 
-            Vector<Double> cw(chanwidths(0));
-            Vector<Double> cf(chanfreqs(0));
-            Int totNumChan = cw.size();
+            Vector<double> cw(chanwidths(0));
+            Vector<double> cf(chanfreqs(0));
+            int totNumChan = cw.size();
 
-            Bool isEquidistant = true;
-            for (Int i = 0; i < totNumChan; i++){
+            bool isEquidistant = true;
+            for (int i = 0; i < totNumChan; i++){
                 if(abs(cw(i) - cw(0)) > 0.1){
                     isEquidistant = false;
                 }
             }
 
-            Double minWidth = min(cw);
-            Double maxWidth = max(cw);
+            double minWidth = min(cw);
+            double maxWidth = max(cw);
 
             std::ostringstream oss;
 
@@ -3446,13 +3446,13 @@ ms::cvel(const std::string& mode,
                 oss << "Channel center = " << setprecision(9) << setw(9) << cf(0) << " Hz";
             }
 
-            Double chanOrderSign = 1.;
+            double chanOrderSign = 1.;
             if ((cf(0) - cf(totNumChan - 1)) > 0.){ // i.e. channel order is descending
                 chanOrderSign = -1.;
                 oss << "\n  i.e. channels are in order of decreasing frequency.\n";
             }
 
-            for (Int i = 0; i < totNumChan - 2; i++){
+            for (int i = 0; i < totNumChan - 2; i++){
                 if (abs((cf(i) + cw(i) / 2. * chanOrderSign) - (cf(i + 1) - cw(i + 1) / 2. * chanOrderSign)) > 1.0 ){
                     oss << "\n   Internal Error: Center of channel " << i <<  " is off nominal center by "
                         << ((cf(i) + cw(i) / 2.* chanOrderSign) - (cf(i + 1) - cw(i + 1) / 2. * chanOrderSign)) << " Hz\n"
@@ -3517,24 +3517,24 @@ ms::cvelfreqs(const std::vector<long>& spwids,
                 *itsLog << LogIO::NORMAL << "Calculating grid ..." << LogIO::POST;
             }
 
-            Vector<Double> newCHAN_FREQ;
-            Vector<Double> newCHAN_WIDTH;
+            Vector<double> newCHAN_FREQ;
+            Vector<double> newCHAN_WIDTH;
 
             MSMainColumns mainCols(*itsMS);
-            ScalarColumn<Double> timeCol(mainCols.time());
-            ScalarColumn<Int> ddCol(mainCols.dataDescId());
-            ScalarColumn<Int> fieldCol(mainCols.fieldId());
+            ScalarColumn<double> timeCol(mainCols.time());
+            ScalarColumn<int> ddCol(mainCols.dataDescId());
+            ScalarColumn<int> fieldCol(mainCols.fieldId());
 
             MSDataDescColumns DDCols(itsMS->dataDescription());
-            ScalarColumn<Int> spwidCol(DDCols.spectralWindowId());
+            ScalarColumn<int> spwidCol(DDCols.spectralWindowId());
 
             MSSpWindowColumns SPWCols(itsMS->spectralWindow());
             MSFieldColumns FIELDCols(itsMS->field());
             MSAntennaColumns ANTCols(itsMS->antenna());
 
             // extract grid from SPW given by spwids
-            Vector<Double> oldCHAN_FREQ;
-            Vector<Double> oldCHAN_WIDTH;
+            Vector<double> oldCHAN_FREQ;
+            Vector<double> oldCHAN_WIDTH;
 
             if (spwids.size() == 1) { // only one spw selected
                 oldCHAN_FREQ.assign(SPWCols.chanFreq()(spwids[0]));
@@ -3542,7 +3542,7 @@ ms::cvelfreqs(const std::vector<long>& spwids,
             }
             else if (spwids.size() > 1) { // several ids selected
                 SubMS theMS(*itsMS);
-                Vector<Int> spwidv(spwids);
+                Vector<int> spwidv(spwids);
 
                 if (!theMS.combineSpws(spwidv,
                                        true, // dont't modify the MS
@@ -3567,7 +3567,7 @@ ms::cvelfreqs(const std::vector<long>& spwids,
             String t_obstime = toCasaString(obstime);
 
             if (obstime.length() > 0) {
-                Quantum<Double> qt;
+                Quantum<double> qt;
 
                 if (MVTime::read(qt, obstime)) {
                     casacore::MVEpoch mv(qt);
@@ -3582,10 +3582,10 @@ ms::cvelfreqs(const std::vector<long>& spwids,
             else {
                 // take the smallest obstime in the MS given the spw and field selection
                 // determine the relevant DD Ids
-                vector<Int> ddids;
-                for (uInt irow = 0; irow < DDCols.nrow(); irow++){ // loop over DD table
-                    for(uInt i = 0; i < spwids.size(); i++){
-                        Int theSPWId = spwidCol(irow);
+                vector<int> ddids;
+                for (unsigned int irow = 0; irow < DDCols.nrow(); irow++){ // loop over DD table
+                    for(unsigned int i = 0; i < spwids.size(); i++){
+                        int theSPWId = spwidCol(irow);
                         if (theSPWId == spwids[i]) { // SPWId match found
                             ddids.push_back(irow);
                         }
@@ -3593,20 +3593,20 @@ ms::cvelfreqs(const std::vector<long>& spwids,
                 }
 
                 //cout << "DD IDs selected " << Vector<Int>(ddids) << endl;
-                uInt minTimeRow = 0;
-                Double minTime = 1E42;
-                Bool doField = (fieldids.size()!=0);
+                unsigned int minTimeRow = 0;
+                double minTime = 1E42;
+                bool doField = (fieldids.size()!=0);
 
-                for (uInt irow = 0; irow < itsMS->nrow(); irow++) { // loop over main table
+                for (unsigned int irow = 0; irow < itsMS->nrow(); irow++) { // loop over main table
                     if (timeCol(irow) < minTime) {
-                        Int theDDId = ddCol(irow);
+                        int theDDId = ddCol(irow);
 
-                        for (uInt i = 0; i < ddids.size(); i++){
+                        for (unsigned int i = 0; i < ddids.size(); i++){
                             if (theDDId == ddids[i]) { // DD match found
                                 if (doField){
-                                    Int theFieldId = fieldCol(irow);
+                                    int theFieldId = fieldCol(irow);
 
-                                    for (uInt i = 0; i < fieldids.size(); i++) {
+                                    for (unsigned int i = 0; i < fieldids.size(); i++) {
                                         if (theFieldId == fieldids[i]){ // field match found
                                             minTime = timeCol(irow);
                                             minTimeRow = irow;
@@ -3635,7 +3635,7 @@ ms::cvelfreqs(const std::vector<long>& spwids,
             // determine phase center
             casacore::MDirection phaseCenter;
             casacore::MRadialVelocity mRV; // needed when using outframe "SOURCE"
-            Int phasec_fieldid = -1;
+            int phasec_fieldid = -1;
             String t_phasec = toCasaString(phasec);
 
             //If phasecenter is a simple numeric value then it's taken as a fieldid
@@ -3646,7 +3646,7 @@ ms::cvelfreqs(const std::vector<long>& spwids,
                || phasec.type() == ::casac::variant::INT) {
                 phasec_fieldid = phasec.toInt();
 
-                if (phasec_fieldid >= (Int)itsMS->field().nrow() || phasec_fieldid < 0){
+                if (phasec_fieldid >= (int)itsMS->field().nrow() || phasec_fieldid < 0){
                     *itsLog << LogIO::SEVERE << "Field id " << phasec_fieldid
                             << " selected to be used as phasecenter does not exist." << LogIO::POST;
                     return rval;
@@ -3751,32 +3751,32 @@ ms::cvelfreqs(const std::vector<long>& spwids,
     return rval;
 }
 
-Vector<Int>
+Vector<int>
 ms::getCorrTypes(vi::VisBuffer2* vb2)
 {
     Vector<Stokes::StokesTypes> types = vb2->getCorrelationTypesSelected();
     size_t nPol = types.size();
-    Vector<Int> inputPol(nPol);
+    Vector<int> inputPol(nPol);
 
-    for (uInt i = 0; i < nPol; ++i) {
-        inputPol(i) = static_cast<Int>(types(i));
+    for (unsigned int i = 0; i < nPol; ++i) {
+        inputPol(i) = static_cast<int>(types(i));
     }
 
     return inputPol;
 }
 
-Vector<Int>
-ms::addgaps(Vector<Int> ifrnums, Int gap)
+Vector<int>
+ms::addgaps(Vector<int> ifrnums, int gap)
 {
-    Int gapRows = (nAnt1_p - 1) * gap;
-    Vector<Int> ifrgap(ifrnums.size() + gapRows);
-    uInt gapIdx = 0;
+    int gapRows = (nAnt1_p - 1) * gap;
+    Vector<int> ifrgap(ifrnums.size() + gapRows);
+    unsigned int gapIdx = 0;
 
-    for (uInt i = 0; i < ifrnums.size(); ++i) {
+    for (unsigned int i = 0; i < ifrnums.size(); ++i) {
         // look for ant1 change:
         if (i > 0 && (ifrnums(i) / 1000 != ifrnums(i - 1) / 1000)) {
             // add gap(s)
-            for (Int ngap = 0; ngap < gap; ++ngap) {
+            for (int ngap = 0; ngap < gap; ++ngap) {
                ifrgap(gapIdx++) = -1;
             }
         }
@@ -3785,32 +3785,32 @@ ms::addgaps(Vector<Int> ifrnums, Int gap)
     return ifrgap;
 }
 
-Vector<Int>
+Vector<int>
 ms::getifrnumbers()
 {
     // Get vector of ifr numbers in MS
     MSColumns msc(*itsSelectedMS);
     const Sort::Order order = Sort::Ascending;
-    const Int option = Sort::HeapSort | Sort::NoDuplicates;
+    const int option = Sort::HeapSort | Sort::NoDuplicates;
 
     // form ifr numbers
-    Vector<Int> ant1 = msc.antenna1().getColumn();
-    Vector<Int> ant2 = msc.antenna2().getColumn();
-    Vector<Int> ifrnums = (ant1 * 1000) + ant2;  // ifrnums for all rows of MS
+    Vector<int> ant1 = msc.antenna1().getColumn();
+    Vector<int> ant2 = msc.antenna2().getColumn();
+    Vector<int> ifrnums = (ant1 * 1000) + ant2;  // ifrnums for all rows of MS
 
     // now sort and unique (need nAnt1_p for gap)
-    nAnt1_p = GenSort<Int>::sort(ant1, order, option);
-    Int nIfr = GenSort<Int>::sort(ifrnums, order, option);
+    nAnt1_p = GenSort<int>::sort(ant1, order, option);
+    int nIfr = GenSort<int>::sort(ifrnums, order, option);
     return ifrnums(Slice(0, nIfr)); 
 }
 
-Vector<Int>
+Vector<int>
 ms::getbaselines(vi::VisBuffer2* vb2)
 {
     // Get ifr numbers in current visbuffer 
-    Vector<Int> ant1 = vb2->antenna1();
-    Vector<Int> ant2 = vb2->antenna2();
-    Vector<Int> baselines = (ant1 * 1000) + ant2; // form ifrnums vector
+    Vector<int> ant1 = vb2->antenna1();
+    Vector<int> ant2 = vb2->antenna2();
+    Vector<int> baselines = (ant1 * 1000) + ant2; // form ifrnums vector
     return baselines;
 }
 
@@ -3821,14 +3821,14 @@ ms::ifrToArray(Array<T>& ifrarray, vi::VisBuffer2* vb2)
     // resizes per vb and reorders per MS ifr
     IPosition ifrshape = ifrarray.shape();
     ifrshape.setLast(IPosition(1, vb2->nRows()));
-    Int ndim = ifrshape.size();
+    int ndim = ifrshape.size();
     Array<T> outputarray(ifrshape);
     outputarray.set(0);
-    Vector<Int> baselines = getbaselines(vb2);
+    Vector<int> baselines = getbaselines(vb2);
     Slicer outslicer, ifrslicer;
 
-    for (uInt i = 0; i < baselines.size(); ++i) {
-        for (uInt j = 0; j < ifrnumbers_p.size(); ++j) {
+    for (unsigned int i = 0; i < baselines.size(); ++i) {
+        for (unsigned int j = 0; j < ifrnumbers_p.size(); ++j) {
             if (baselines(i) == ifrnumbers_p(j)) {
                 switch (ndim) {
                     case 1: {
@@ -3867,12 +3867,12 @@ ms::getIfrArray(Array<T>& inputarray, vi::VisBuffer2* vb2)
     inshape.setLast(IPosition(1, ifrnumbers_p.size()));
     Array<T> ifrarray(inshape);
     ifrarray.set(0);
-    Int ndim = ifrarray.ndim();
+    int ndim = ifrarray.ndim();
     Slicer inslicer, ifrslicer;
-    Vector<Int> baselines = getbaselines(vb2);
+    Vector<int> baselines = getbaselines(vb2);
 
-    for (uInt i = 0; i < baselines.size(); ++i) {
-        for (uInt j = 0; j < ifrnumbers_p.size(); ++j) {
+    for (unsigned int i = 0; i < baselines.size(); ++i) {
+        for (unsigned int j = 0; j < ifrnumbers_p.size(); ++j) {
             if (baselines(i) == ifrnumbers_p(j)) {
                 switch (ndim) {
                     case 1: {
@@ -3941,11 +3941,11 @@ ms::getdataold(const std::vector<std::string>& items, const bool ifraxis, const 
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-        Table::relinquishAutoLocks(True);
+        Table::relinquishAutoLocks(true);
         RETHROW(x);
     }
 
-    Table::relinquishAutoLocks(True);
+    Table::relinquishAutoLocks(true);
     return retval;
 }
 
@@ -3969,7 +3969,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
           if (checkinit()) {
             Record out(RecordInterface::Variable);
             Vector<String> itemnames(items);
-            Int axisgap = ifraxisgap;
+            int axisgap = ifraxisgap;
             doingAveraging_p = average;
             bool chanAverage = ((chansel_p.size() > 0) && (chansel_p[2] > 1));
 
@@ -3981,7 +3981,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
             // Keep table before increment selection, restore later
             MeasurementSet origSelMS = *itsSelectedMS;
 
-            if ((increment > 1) && (uInt(increment) <= nrows)) {
+            if ((increment > 1) && (static_cast<unsigned int>(increment) <= nrows)) {
                 Vector<rownr_t> rows(nrows / increment);
                 indgen(rows, rownr_t(0), rownr_t(increment));
                 Table selTable = (*itsSelectedMS)(rows);
@@ -3993,7 +3993,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
             }
 
             if (axisgap > 0) {
-                Vector<Int> ifrWithGaps = addgaps(ifrnumbers_p, axisgap);
+                Vector<int> ifrWithGaps = addgaps(ifrnumbers_p, axisgap);
                 ifrnumbers_p.resize(ifrWithGaps.size());
                 ifrnumbers_p = ifrWithGaps;
             }
@@ -4003,55 +4003,55 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
             // Check data columns: empty array if does not exist
             // (issue warning once!)
             MSColumns msc(*itsSelectedMS);
-            Bool noCorrectedCol = msc.correctedData().isNull();
-            Bool noModelCol = msc.modelData().isNull();
-            Bool noFloatCol = msc.floatData().isNull();
-            Bool do_flag_sum(False), do_axis_info(False),
-                 do_info_options(False), do_time(False), do_field(False),
-                 do_flag(False), do_weight(False);
-            Vector<Bool> info_options(3); // [ha, last, ut]
-            info_options = False;
+            bool noCorrectedCol = msc.correctedData().isNull();
+            bool noModelCol = msc.modelData().isNull();
+            bool noFloatCol = msc.floatData().isNull();
+            bool do_flag_sum(false), do_axis_info(false),
+                 do_info_options(false), do_time(false), do_field(false),
+                 do_flag(false), do_weight(false);
+            Vector<bool> info_options(3); // [ha, last, ut]
+            info_options = false;
 
-            for (uInt it = 0; it < itemnames.size(); ++it) {
+            for (unsigned int it = 0; it < itemnames.size(); ++it) {
                 String name = downcase(itemnames(it));
                 itemnames(it) = name;
 
                 if (name == "flag_sum") {
-                    do_flag_sum = True; // added later
+                    do_flag_sum = true; // added later
                 }
                 else if (name == "axis_info") {
-                    do_axis_info = True;
+                    do_axis_info = true;
                 }
                 else if (name == "time") {
-                    do_time = True; // for axis_info
+                    do_time = true; // for axis_info
                 }
                 else if (name == "field_id") {
-                    do_field = True; // for info options
+                    do_field = true; // for info options
                 }
                 else if (name == "flag") {
-                    do_flag = True;
+                    do_flag = true;
                 }
                 else if (name == "weight") {
-                    do_weight = True;
+                    do_weight = true;
                 }
                 else if (name == "ha") {
                   if (ifraxis) {
-                    do_info_options = True;
-                    info_options(0) = True;
+                    do_info_options = true;
+                    info_options(0) = true;
                   }
                   itemnames(it) = "";
                 }
                 else if (name == "last") {
                   if (ifraxis) {
-                    do_info_options = True;
-                    info_options(1) = True;
+                    do_info_options = true;
+                    info_options(1) = true;
                   }
                   itemnames(it) = "";
                 }
                 else if (name == "ut") {
                   if (ifraxis) {
-                    do_info_options = True;
-                    info_options(2) = True;
+                    do_info_options = true;
+                    info_options(2) = true;
                   }
                   itemnames(it) = "";
                 }
@@ -4072,7 +4072,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                         out.define(itemnames(it), Array<Complex>());
                     }
                     else {  // amp, phase, real, imag
-                        out.define(itemnames(it), Array<Float>());
+                        out.define(itemnames(it), Array<float>());
                     }
                     datacolOk = false;
                 }
@@ -4089,7 +4089,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                     if (name.find("data") != std::string::npos) {
                         out.define(itemnames(it), Array<Complex>());
                     } else {
-                        out.define(itemnames(it), Array<Float>());
+                        out.define(itemnames(it), Array<float>());
                     }
                     datacolOk = false;
                 }
@@ -4100,7 +4100,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                     *itsLog << LogIO::WARN << "Requested column does not exist: " + itemnames(it) <<  LogIO::POST;
 
                     // return empty array
-                    out.define(itemnames(it), Array<Float>());
+                    out.define(itemnames(it), Array<float>());
                     datacolOk = false;
                 }
 
@@ -4121,14 +4121,14 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
             if (ifraxis && do_axis_info && !do_time) {
                 // need time for time_axis
                 size_t itemsSize = itemnames.size();
-                itemnames.resize(itemsSize + 1, True);
+                itemnames.resize(itemsSize + 1, true);
                 itemnames(itemsSize) = "time";
             }
 
             if (ifraxis && do_axis_info && do_info_options && !do_field) {
                 // need field for options
                 size_t itemsSize = itemnames.size();
-                itemnames.resize(itemsSize + 1, True);
+                itemnames.resize(itemsSize + 1, true);
                 itemnames(itemsSize) = "field_id";
             }
 
@@ -4137,7 +4137,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                 // (and column exists)
                 bool needAvgData(false);
 
-                for (uInt it = 0; it < itemnames.size(); ++it) {
+                for (unsigned int it = 0; it < itemnames.size(); ++it) {
                     if (itemnames(it).starts_with("avg_")) {
                         needAvgData = true;
                         break;
@@ -4147,13 +4147,13 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                 // add flag and weight items for averaging
                 if ((needAvgData || chanAverage) && !do_flag) {
                     size_t itemsSize = itemnames.size();
-                    itemnames.resize(itemsSize + 1, True);
+                    itemnames.resize(itemsSize + 1, true);
                     itemnames(itemsSize) = "flag";
                 }
 
                 if (needAvgData && !do_weight) {
                     size_t itemsSize = itemnames.size();
-                    itemnames.resize(itemsSize + 1, True);
+                    itemnames.resize(itemsSize + 1, true);
                     itemnames(itemsSize) = "weight";
                 }
             }
@@ -4165,7 +4165,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                 if (maxrows_p) {
                     // this is per visbuffer!
                     // Iteration adjusted in iternext()
-                    for (uInt it = 0; it < itemnames.size(); ++it) {
+                    for (unsigned int it = 0; it < itemnames.size(); ++it) {
                         if (!itemnames(it).empty()) {
                             if (!getitem(itemnames(it), vb2, out, ifraxis)) {
                                 itemnames(it)="";
@@ -4174,7 +4174,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                     }
                 } else {
                     for (itsVI2->origin(); itsVI2->more(); itsVI2->next()) {
-                        for (uInt it = 0; it < itemnames.size(); ++it) {
+                        for (unsigned int it = 0; it < itemnames.size(); ++it) {
                             if (!itemnames(it).empty()) {
                                 if (!getitem(itemnames(it), vb2, out, ifraxis)) {
                                     itemnames(it) = "";
@@ -4201,7 +4201,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
 
                         // handle first chunk
                         for (itsVI2->origin(); itsVI2->more(); itsVI2->next()) {
-                            for (uInt it = 0; it < itemnames.size(); ++it) {
+                            for (unsigned int it = 0; it < itemnames.size(); ++it) {
                                 if (!itemnames(it).empty()) {
                                     if (!getitem(itemnames(it), vb2, out, ifraxis)) {
                                         itemnames(it) = "";
@@ -4215,7 +4215,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                             *itsLog << LogOrigin("ms", "getdata");
 
                             for (itsVI2->origin(); itsVI2->more(); itsVI2->next()) {
-                                for (uInt it = 0; it < itemnames.size(); ++it) {
+                                for (unsigned int it = 0; it < itemnames.size(); ++it) {
                                     if (!itemnames(it).empty()) {
                                         getitem(itemnames(it), vb2, out, ifraxis);
                                     }
@@ -4227,7 +4227,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                         *itsLog << LogOrigin("ms", "getdata");
                     }
                 } else { // use ms columns to get items
-                    for (uInt it = 0; it < itemnames.size(); ++it) {
+                    for (unsigned int it = 0; it < itemnames.size(); ++it) {
                         if (!itemnames(it).empty()) {
                             if (!getitem(itemnames(it), msc, out)) {
                                 itemnames(it) = "";
@@ -4245,17 +4245,17 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                 IPosition onedim(1, nelements);
                 auto flagVector = flagArray.reform(onedim);
 
-                for (uInt it = 0; it < itemnames.size(); ++it) {
+                for (unsigned int it = 0; it < itemnames.size(); ++it) {
                     String name = itemnames(it);
 
                     if (!name.empty() && itemIsData(name)) {
-                        Int fieldnum = out.fieldNumber(name);
+                        int fieldnum = out.fieldNumber(name);
 
                         if (out.type(fieldnum) == TpArrayFloat) {
                             auto dataArray = out.asArrayFloat(name);
                             auto dataVector = dataArray.reform(onedim);
 
-                            for (uInt i = 0; i < nelements; ++i) {
+                            for (unsigned int i = 0; i < nelements; ++i) {
                                 if (flagVector(IPosition(1, i))) { 
                                     dataVector(IPosition(1, i)) = 0.0;
                                 }
@@ -4268,7 +4268,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                             auto dataArray = out.asArrayComplex(name);
                             auto dataVector = dataArray.reform(onedim);
 
-                            for (uInt i = 0; i < nelements; ++i) {
+                            for (unsigned int i = 0; i < nelements; ++i) {
                                 if (flagVector(IPosition(1, i))) {
                                     dataVector(IPosition(1, i)) = 0.0;
                                 }
@@ -4392,7 +4392,7 @@ ms::itemIsData(String item)
 void
 ms::getAveragedValues(Vector<String> fieldnames, Record& rec)
 {
-    for (uInt it = 0; it < fieldnames.size(); ++it) {
+    for (unsigned int it = 0; it < fieldnames.size(); ++it) {
         String field = fieldnames(it);
         String recname(field);
 
@@ -4411,9 +4411,9 @@ ms::getAveragedValues(Vector<String> fieldnames, Record& rec)
             case MSS::RESIDUAL_AMPLITUDE:
             case MSS::OBS_RESIDUAL_AMPLITUDE: {
                 Array<Complex> data = rec.asArrayComplex(recname);
-                Array<Bool> flags = rec.asArrayBool("flag");
-                Array<Float> weight = rec.asArrayFloat("weight");
-                Array<Bool> dataflag;
+                Array<bool> flags = rec.asArrayBool("flag");
+                Array<float> weight = rec.asArrayFloat("weight");
+                Array<bool> dataflag;
                 MSSelUtil2<Complex>::timeAverage(dataflag, data, flags, weight);
 
                 // Averaged amplitude in Record
@@ -4429,9 +4429,9 @@ ms::getAveragedValues(Vector<String> fieldnames, Record& rec)
             case MSS::RESIDUAL_IMAGINARY:
             case MSS::OBS_RESIDUAL_IMAGINARY: {
                 Array<Complex> data = rec.asArrayComplex(recname);
-                Array<Bool> flags = rec.asArrayBool("flag");
-                Array<Float> weight = rec.asArrayFloat("weight");
-                Array<Bool> dataflag;
+                Array<bool> flags = rec.asArrayBool("flag");
+                Array<float> weight = rec.asArrayFloat("weight");
+                Array<bool> dataflag;
                 MSSelUtil2<Complex>::timeAverage(dataflag, data, flags, weight);
 
                 // Averaged imaginary in Record
@@ -4447,9 +4447,9 @@ ms::getAveragedValues(Vector<String> fieldnames, Record& rec)
             case MSS::RESIDUAL_PHASE:
             case MSS::OBS_RESIDUAL_PHASE: {
                 Array<Complex> data = rec.asArrayComplex(recname);
-                Array<Bool> flags = rec.asArrayBool("flag");
-                Array<Float> weight = rec.asArrayFloat("weight");
-                Array<Bool> dataflag;
+                Array<bool> flags = rec.asArrayBool("flag");
+                Array<float> weight = rec.asArrayFloat("weight");
+                Array<bool> dataflag;
                 MSSelUtil2<Complex>::timeAverage(dataflag, data, flags, weight);
 
                 // Averaged phase in Record
@@ -4465,9 +4465,9 @@ ms::getAveragedValues(Vector<String> fieldnames, Record& rec)
             case MSS::RESIDUAL_REAL:
             case MSS::OBS_RESIDUAL_REAL: {
                 Array<Complex> data = rec.asArrayComplex(recname);
-                Array<Bool> flags = rec.asArrayBool("flag");
-                Array<Float> weight = rec.asArrayFloat("weight");
-                Array<Bool> dataflag;
+                Array<bool> flags = rec.asArrayBool("flag");
+                Array<float> weight = rec.asArrayFloat("weight");
+                Array<bool> dataflag;
                 MSSelUtil2<Complex>::timeAverage(dataflag, data, flags, weight);
 
                 // Averaged real in Record
@@ -4477,11 +4477,11 @@ ms::getAveragedValues(Vector<String> fieldnames, Record& rec)
                 break;
             }
             case MSS::FLOAT_DATA: {
-                Array<Float> data = rec.asArrayFloat(recname);
-                Array<Bool> flags = rec.asArrayBool("flag");
-                Array<Float> weight = rec.asArrayFloat("weight");
-                Array<Bool> dataflag;
-                MSSelUtil2<Float>::timeAverage(dataflag, data, flags, weight);
+                Array<float> data = rec.asArrayFloat(recname);
+                Array<bool> flags = rec.asArrayBool("flag");
+                Array<float> weight = rec.asArrayFloat("weight");
+                Array<bool> dataflag;
+                MSSelUtil2<float>::timeAverage(dataflag, data, flags, weight);
 
                 // Averaged float in Record
                 rec.removeField(recname);
@@ -4496,9 +4496,9 @@ ms::getAveragedValues(Vector<String> fieldnames, Record& rec)
             case MSS::RESIDUAL_DATA:
             case MSS::OBS_RESIDUAL_DATA: {
                 Array<Complex> data = rec.asArrayComplex(recname);
-                Array<Bool> flags = rec.asArrayBool("flag");
-                Array<Float> weight = rec.asArrayFloat("weight");
-                Array<Bool> dataflag;
+                Array<bool> flags = rec.asArrayBool("flag");
+                Array<float> weight = rec.asArrayFloat("weight");
+                Array<bool> dataflag;
                 MSSelUtil2<Complex>::timeAverage(dataflag, data, flags, weight);
 
                 // Averaged data in Record
@@ -4517,10 +4517,10 @@ ms::getAveragedValues(Vector<String> fieldnames, Record& rec)
             case MSS::IFR_NUMBER:
             case MSS::SCAN_NUMBER: {
                 // Use common value if allEQ, else -1
-                Vector<Int> intvec = rec.asArrayInt(field);
+                Vector<int> intvec = rec.asArrayInt(field);
 
                 if (intvec.nelements() > 1) {
-                    Int first = intvec(0);
+                    int first = intvec(0);
 
                     if (!allEQ(intvec, first)) {
                         first = -1;
@@ -4535,16 +4535,16 @@ ms::getAveragedValues(Vector<String> fieldnames, Record& rec)
                 break;
             }
             case MSS::SIGMA: {
-                Array<Float> sigma = rec.asArrayFloat(field);
+                Array<float> sigma = rec.asArrayFloat(field);
                 rec.removeField(field);
                 getAvgSigma(sigma); // redefines sigma array
                 rec.define(field, sigma);
                 break; 
             }
             case MSS::TIME: {
-                Vector<Double> times = rec.asArrayDouble(field);
+                Vector<double> times = rec.asArrayDouble(field);
                 auto ntimes = times.nelements();
-                Double avgtime(0.0);
+                double avgtime(0.0);
 
                 for (size_t i = 0; i < ntimes; ++i) {
                     avgtime += times(i);
@@ -4565,8 +4565,8 @@ ms::getAveragedValues(Vector<String> fieldnames, Record& rec)
 }
 
 void
-ms::addAvgFlagWeightToRecord(const Array<Bool>& avgflag,
-    const Array<Float>& avgweight, casacore::Record& outputRec)
+ms::addAvgFlagWeightToRecord(const Array<bool>& avgflag,
+    const Array<float>& avgweight, casacore::Record& outputRec)
 {
     // Averaged flag in Record
     if (!outputRec.isDefined("avgflag")) {
@@ -4580,18 +4580,18 @@ ms::addAvgFlagWeightToRecord(const Array<Bool>& avgflag,
 }
 
 void
-ms::getAvgSigma(Array<Float>& sigma)
+ms::getAvgSigma(Array<float>& sigma)
 {
     IPosition arrayshape = sigma.shape();
-    uInt nCorr(arrayshape(0)), nIfr(0), nRow(0);
+    unsigned int nCorr(arrayshape(0)), nIfr(0), nRow(0);
 
     if (arrayshape.size() == 2) {  // Matrix: no ifraxis
         nRow = arrayshape(1);
-        Vector<Float> sumsquares(nCorr);
+        Vector<float> sumsquares(nCorr);
         sumsquares = 0.0;
 
-        for (uInt j = 0; j < nCorr; j++) {
-            for (uInt i = 0; i < nRow; ++i) {
+        for (unsigned int j = 0; j < nCorr; j++) {
+            for (unsigned int i = 0; i < nRow; ++i) {
                 sumsquares(j) += square(sigma(IPosition(2, j, i)));
             }
             sumsquares(j) = sqrt(sumsquares(j));
@@ -4603,12 +4603,12 @@ ms::getAvgSigma(Array<Float>& sigma)
     else { // Cube: ifraxis
         nIfr = arrayshape(1);
         nRow = arrayshape(2);
-        Matrix<Float> sumsquares(IPosition(2, nCorr, nIfr));
+        Matrix<float> sumsquares(IPosition(2, nCorr, nIfr));
         sumsquares = 0.0;
 
-        for (uInt i = 0; i < nIfr; i++) {
-            for (uInt j = 0; j < nCorr; j++) {
-                for (uInt k = 0; k < nRow; k++) {
+        for (unsigned int i = 0; i < nIfr; i++) {
+            for (unsigned int j = 0; j < nCorr; j++) {
+                for (unsigned int k = 0; k < nRow; k++) {
                     sumsquares(j,i) += square(sigma(IPosition(3, j, i, k)));
                 }
                 sumsquares(j, i) = sqrt(sumsquares(j, i));
@@ -4624,7 +4624,7 @@ void
 ms::convertPoln(Cube<Complex>& inputcube, vi::VisBuffer2* vb)
 {
     auto inputPols = getCorrTypes(vb);
-    std::unique_ptr<StokesConverter> sc(new StokesConverter(wantedpol_p, inputPols, True));
+    std::unique_ptr<StokesConverter> sc(new StokesConverter(wantedpol_p, inputPols, true));
 
     if (sc) {
         Cube<Complex> outputcube;
@@ -4636,7 +4636,7 @@ ms::convertPoln(Cube<Complex>& inputcube, vi::VisBuffer2* vb)
 template <typename T>
 void
 ms::addArrayToRec(Array<T>& inputarray, Record& rec, 
-                  String field, Bool ifraxis)
+                  String field, bool ifraxis)
 {
     Array<T> fieldArray;
 
@@ -4650,7 +4650,7 @@ ms::addArrayToRec(Array<T>& inputarray, Record& rec,
 
     rec.removeField(field); // free up fieldArray for resizing
     IPosition fieldArrayShape = fieldArray.shape();
-    uInt ndim = fieldArrayShape.size();
+    unsigned int ndim = fieldArrayShape.size();
 
     if (ifraxis) {
         if (ndim == inputarray.ndim()) { // add time axis
@@ -4659,7 +4659,7 @@ ms::addArrayToRec(Array<T>& inputarray, Record& rec,
 
         ssize_t timeAxisSize = fieldArrayShape.last();
         fieldArrayShape.setLast(IPosition(1, timeAxisSize + 1));
-        fieldArray.resize(fieldArrayShape, True);
+        fieldArray.resize(fieldArrayShape, true);
 
         // add inputarray to last axis
         fieldArray[timeAxisSize] = inputarray;
@@ -4682,13 +4682,13 @@ ms::addArrayToRec(Array<T>& inputarray, Record& rec,
 }
 
 void
-ms::completeMissingIfrs(Vector<Int>& inputvec, Record& rec, String field)
+ms::completeMissingIfrs(Vector<int>& inputvec, Record& rec, String field)
 {
     // missing antennas result in -1; try to fill in
-    Vector<Int> fields = rec.asArrayInt(field);
+    Vector<int> fields = rec.asArrayInt(field);
     rec.removeField(field);
 
-    for (uInt i = 0; i < fields.size(); ++i) { 
+    for (unsigned int i = 0; i < fields.size(); ++i) { 
         if (fields(i) == -1) {
             fields(i) = inputvec(i);
         }
@@ -4697,23 +4697,23 @@ ms::completeMissingIfrs(Vector<Int>& inputvec, Record& rec, String field)
     rec.define(field, fields);
 }
 
-Array<Int>
-ms::getFlagCount(Array<Bool> flagarray, Bool ifraxis)
+Array<int>
+ms::getFlagCount(Array<bool> flagarray, bool ifraxis)
 {
     IPosition flagshape = flagarray.shape();
-    uInt nPol(flagshape(0)), nChan(flagshape(1)), nIfr(flagshape(2)), nRow(0);
-    Array<Int> flagsum;
+    unsigned int nPol(flagshape(0)), nChan(flagshape(1)), nIfr(flagshape(2)), nRow(0);
+    Array<int> flagsum;
 
     if (ifraxis) {
         nRow = flagshape(3);
         flagsum.resize(IPosition(3, nPol, nChan, nIfr));
 
-        for (uInt j = 0; j < nPol; j++) {
-            for (uInt k = 0; k < nChan; k++) {
-                for (uInt l = 0; l < nIfr; l++) {
-                    Int count(0);
+        for (unsigned int j = 0; j < nPol; j++) {
+            for (unsigned int k = 0; k < nChan; k++) {
+                for (unsigned int l = 0; l < nIfr; l++) {
+                    int count(0);
 
-                    for (uInt m = 0; m < nRow; m++) {
+                    for (unsigned int m = 0; m < nRow; m++) {
                         if (flagarray(IPosition(4, j, k, l, m))) {
                             count++;
                         }
@@ -4727,11 +4727,11 @@ ms::getFlagCount(Array<Bool> flagarray, Bool ifraxis)
     else {
         flagsum.resize(IPosition(2, nPol, nChan));
 
-        for (uInt j = 0; j < nPol; j++) {
-            for (uInt k = 0; k < nChan; k++) {
-                Int count(0);
+        for (unsigned int j = 0; j < nPol; j++) {
+            for (unsigned int k = 0; k < nChan; k++) {
+                int count(0);
 
-                for (uInt l = 0; l < nIfr; l++) {
+                for (unsigned int l = 0; l < nIfr; l++) {
                     if (flagarray(IPosition(3, j, k, l))) {
                         count++;
                     }
@@ -4746,7 +4746,7 @@ ms::getFlagCount(Array<Bool> flagarray, Bool ifraxis)
 }
 
 void
-ms::getInfoOptions(Vector<Bool> info_options, Record& outputRec)
+ms::getInfoOptions(Vector<bool> info_options, Record& outputRec)
 {
     // get [axis_info][time_axis]["MJDseconds"]
     // previously obtained with getdata(["time"])
@@ -4755,12 +4755,12 @@ ms::getInfoOptions(Vector<Bool> info_options, Record& outputRec)
     outputRec.removeField(infoName);
     Record timeAxisRec = axisInfoRec.asRecord("time_axis");
     axisInfoRec.removeField("time_axis");
-    Bool do_ha(info_options(0)), do_last(info_options(1)), do_ut(info_options(2));
-    Vector<Double> times = timeAxisRec.asArrayDouble("MJDseconds");
+    bool do_ha(info_options(0)), do_last(info_options(1)), do_ut(info_options(2));
+    Vector<double> times = timeAxisRec.asArrayDouble("MJDseconds");
 
     // set up arrays for values
     IPosition arraySize = IPosition(1,times.size());
-    Vector<Double>haArray, lastArray, utArray;
+    Vector<double>haArray, lastArray, utArray;
 
     if (do_ha || do_last) {
         if (do_ha) {
@@ -4772,7 +4772,7 @@ ms::getInfoOptions(Vector<Bool> info_options, Record& outputRec)
         }
 
         // these depend on field array
-        Vector<Int> fields = outputRec.asArrayInt("field_id");
+        Vector<int> fields = outputRec.asArrayInt("field_id");
 
         // set up MSDerivedValues
         MSDerivedValues msd;
@@ -4780,8 +4780,8 @@ ms::getInfoOptions(Vector<Bool> info_options, Record& outputRec)
         msd.setAntennas(msCol.antenna());
         MEpoch ep=msCol.timeMeas()(0);
 
-        for (uInt field = 0; field < fields.size(); ++field) {
-            Int fieldId = fields(field);
+        for (unsigned int field = 0; field < fields.size(); ++field) {
+            int fieldId = fields(field);
 
             if (msCol.field().numPoly()(fieldId) == 0) {
                 msd.setFieldCenter(msCol.field().phaseDirMeas(fieldId));
@@ -4814,9 +4814,9 @@ ms::getInfoOptions(Vector<Bool> info_options, Record& outputRec)
     if (do_ut) {
         utArray.resize(arraySize);
         // this depends on time array
-        Double firstTime = times(IPosition(1, 1));
-        Double startOfDay = C::day * int(firstTime / C::day);
-        Array<Double> utArray = times - startOfDay;
+        double firstTime = times(IPosition(1, 1));
+        double startOfDay = C::day * int(firstTime / C::day);
+        Array<double> utArray = times - startOfDay;
         timeAxisRec.define("UT", utArray);
     }
 
@@ -4833,10 +4833,10 @@ ms::getCorrAxis(vi::VisBuffer2* vb2)
 
     if (names.size() == 0) {
         Vector<Stokes::StokesTypes> types = vb2->getCorrelationTypesSelected();
-        uInt typesSize = types.size();
+        unsigned int typesSize = types.size();
         names.resize(typesSize);
 
-        for (uInt i = 0; i < typesSize; ++i) {
+        for (unsigned int i = 0; i < typesSize; ++i) {
             names(i) = Stokes::name(types(i));
         }
     }
@@ -4851,11 +4851,11 @@ ms::getCorrAxis(MSColumns& msc)
     getWantedPolNames(names);  // user selected poln needing conversion
 
     if (names.size() == 0) {
-        Vector<Int> corrTypes = getCorrTypes(msc); // selected corr types (or all)
-        uInt ncorr(corrTypes.size());
+        Vector<int> corrTypes = getCorrTypes(msc); // selected corr types (or all)
+        unsigned int ncorr(corrTypes.size());
         names.resize(ncorr);
 
-        for (uInt i = 0; i < ncorr; ++i) {
+        for (unsigned int i = 0; i < ncorr; ++i) {
             names(i) = Stokes::name(Stokes::type(corrTypes(i)));
         }
     }
@@ -4863,21 +4863,21 @@ ms::getCorrAxis(MSColumns& msc)
     return names;
 }
 
-Vector<Int>
+Vector<int>
 ms::getCorrTypes(MSColumns& msc)
 {
     // return all or selected corr types in POLN table
-    Int ddid = msc.dataDescId()(0);
-    Int polId = msc.dataDescription().polarizationId()(ddid);
-    Vector<Int> corrTypes, allCorrTypes(msc.polarization().corrType()(polId));
+    int ddid = msc.dataDescId()(0);
+    int polId = msc.dataDescription().polarizationId()(ddid);
+    Vector<int> corrTypes, allCorrTypes(msc.polarization().corrType()(polId));
 
     if (polnExpr_p.empty()) { // use all
         corrTypes = allCorrTypes;
     }
     else { // user selected existing poln, get corr_types 
         // The keys are DDIDs, vals are indices in POLN table corrTypes
-        std::map<Int, Vector<Int> > polmap(itsMSS->getPolMap());
-        Vector<Int> corrTypeIdx;
+        std::map<int, Vector<int> > polmap(itsMSS->getPolMap());
+        Vector<int> corrTypeIdx;
 
         for ( auto mapiter = polmap.begin( ); mapiter != polmap.end( ); ++mapiter ) {
             if (mapiter->first == polId) {
@@ -4886,10 +4886,10 @@ ms::getCorrTypes(MSColumns& msc)
             }
         }
 
-        uInt ncorr(corrTypeIdx.size());
+        unsigned int ncorr(corrTypeIdx.size());
         corrTypes.resize(ncorr);
 
-        for (uInt i = 0; i < ncorr; ++i) {
+        for (unsigned int i = 0; i < ncorr; ++i) {
             corrTypes(i) = allCorrTypes(corrTypeIdx(i));
         }
     }
@@ -4900,13 +4900,13 @@ ms::getCorrTypes(MSColumns& msc)
 void
 ms::getWantedPolNames(casacore::Vector<casacore::String>& names)
 {
-    uInt polSize = wantedpol_p.size(); // types for conversion
+    unsigned int polSize = wantedpol_p.size(); // types for conversion
 
     if (polSize > 0) {
         // convert Int to Stokes type to name
         names.resize(polSize);
 
-        for (uInt i = 0; i < polSize; ++i) {
+        for (unsigned int i = 0; i < polSize; ++i) {
             names(i) = Stokes::name(Stokes::type(wantedpol_p(i)));
         }
     }
@@ -4917,16 +4917,16 @@ ms::getFreqAxis()
 {
     // get columns from SPECTRAL_WINDOW table
     MSColumns msCol(*itsSelectedMS);
-    Vector<Int> spws = getspectralwindows();
+    Vector<int> spws = getspectralwindows();
     int nSpw = spws.nelements();
-    Vector<uInt> uSpws(nSpw); // need uInt for RefRows
+    Vector<unsigned int> uSpws(nSpw); // need uInt for RefRows
 
     for (int i = 0; i < nSpw; ++i) {
         uSpws(i) = spws(i);
     }
 
-    Matrix<Double> chanfreqs = msCol.spectralWindow().chanFreq().getColumnCells(RefRows(uSpws));
-    Matrix<Double> resolution = msCol.spectralWindow().resolution().getColumnCells(RefRows(uSpws));
+    Matrix<double> chanfreqs = msCol.spectralWindow().chanFreq().getColumnCells(RefRows(uSpws));
+    Matrix<double> resolution = msCol.spectralWindow().resolution().getColumnCells(RefRows(uSpws));
 
     if (chansel_p.size() > 0) {
         // get channel-selected elements
@@ -4935,8 +4935,8 @@ ms::getFreqAxis()
         int width = chansel_p[2];
         int inc   = chansel_p[3];
 
-        Matrix<Double> selChanFreqs(nChan, nSpw);
-        Matrix<Double> selResolution(nChan, nSpw);
+        Matrix<double> selChanFreqs(nChan, nSpw);
+        Matrix<double> selResolution(nChan, nSpw);
 
         // get values for selected spws and chans
         for (int spw = 0; spw < nSpw; ++spw) {
@@ -4978,15 +4978,15 @@ ms::getIfrAxis()
     // storage
     Vector<String> ifrnames(ifrnumbers_p.size());
     Vector<String> ifrshortnames(ifrnumbers_p.size());
-    Vector<Double> baselines(ifrnumbers_p.size(), 0.0);
+    Vector<double> baselines(ifrnumbers_p.size(), 0.0);
     // read columns from MS
     MSColumns msCol(*itsSelectedMS);
     Vector<String> antnames = msCol.antenna().name().getColumn();
-    Array<Double> antpos = msCol.antenna().position().getColumn();
+    Array<double> antpos = msCol.antenna().position().getColumn();
 
-    Int ant1, ant2;
+    int ant1, ant2;
     String name1, name2, shortname1, shortname2;
-    for (uInt i=0; i<ifrnumbers_p.size(); ++i) {
+    for (unsigned int i=0; i<ifrnumbers_p.size(); ++i) {
         ant1 = ifrnumbers_p(i)/1000;
         ant2 = ifrnumbers_p(i)%1000;
         // name
@@ -5002,8 +5002,8 @@ ms::getIfrAxis()
         else shortname2=name2;
         ifrshortnames(i) = shortname1 + "-" + shortname2;
         // baseline
-        Vector<Double> ant1pos = antpos[ant1];
-        Vector<Double> ant2pos = antpos[ant2];
+        Vector<double> ant1pos = antpos[ant1];
+        Vector<double> ant2pos = antpos[ant2];
         baselines(i) = sqrt(pow((ant1pos[0] - ant2pos[0]), 2) + 
                          pow((ant1pos[1] - ant2pos[1]), 2) +
                          pow((ant1pos[2] - ant2pos[2]), 2));
@@ -5019,7 +5019,7 @@ void
 ms::addTimeAxis(Record& out)
 {
     // copy "time" field to ["axis_info"]["time_axis"]["MJDseconds"]
-    Array<Double> times = out.asArrayDouble("time");
+    Array<double> times = out.asArrayDouble("time");
     Record timeAxisRec;
     timeAxisRec.define("MJDseconds", times);
     String fieldname = "axis_info";
@@ -5036,7 +5036,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
     bool getokay(true);
     String itemname = downcase(item);
     Record intermediateValue(RecordInterface::Variable); // for visibilities, get data first
-    Bool fieldExists = outputRec.isDefined(itemname);
+    bool fieldExists = outputRec.isDefined(itemname);
 
     MSS::Field fld;
     if (itemname.starts_with("avg_")) {
@@ -5052,7 +5052,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::AMPLITUDE: {
             getitem("data", vb2, intermediateValue, ifraxis);
             Cube<Complex> viscube = intermediateValue.asArrayComplex("data");
-            Cube<Float> amp = amplitude(viscube);
+            Cube<float> amp = amplitude(viscube);
 
             if (fieldExists) {
                 addArrayToRec(amp, outputRec, itemname, ifraxis);
@@ -5065,7 +5065,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::CORRECTED_AMPLITUDE: {
             getitem("corrected_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> corrcube = intermediateValue.asArrayComplex("corrected_data");
-            Cube<Float> corramp = amplitude(corrcube);
+            Cube<float> corramp = amplitude(corrcube);
 
             if (fieldExists) {
                 addArrayToRec(corramp, outputRec, itemname, ifraxis);
@@ -5078,7 +5078,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::MODEL_AMPLITUDE: {
             getitem("model_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> modelcube = intermediateValue.asArrayComplex("model_data");
-            Cube<Float> modelamp = amplitude(modelcube);
+            Cube<float> modelamp = amplitude(modelcube);
 
             if (fieldExists) {
                 addArrayToRec(modelamp, outputRec, itemname, ifraxis);
@@ -5091,7 +5091,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::RATIO_AMPLITUDE: {
             getitem("ratio_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> ratiocube = intermediateValue.asArrayComplex("ratio_data");
-            Cube<Float> ratioamp = amplitude(ratiocube);
+            Cube<float> ratioamp = amplitude(ratiocube);
 
             if (fieldExists) {
                 addArrayToRec(ratioamp, outputRec, itemname, ifraxis);
@@ -5104,7 +5104,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::RESIDUAL_AMPLITUDE: {
             getitem("residual_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> rescube = intermediateValue.asArrayComplex("residual_data");
-            Cube<Float> resamp = amplitude(rescube);
+            Cube<float> resamp = amplitude(rescube);
 
             if (fieldExists) {
                 addArrayToRec(resamp, outputRec, itemname, ifraxis);
@@ -5117,7 +5117,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::OBS_RESIDUAL_AMPLITUDE: {
             getitem("obs_residual_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> obsrescube = intermediateValue.asArrayComplex("obs_residual_data");
-            Cube<Float> obsresamp = amplitude(obsrescube);
+            Cube<float> obsresamp = amplitude(obsrescube);
 
             if (fieldExists) {
                 addArrayToRec(obsresamp, outputRec, itemname, ifraxis);
@@ -5128,7 +5128,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::ANTENNA1: {
-            Vector<Int> ant1 = vb2->antenna1();
+            Vector<int> ant1 = vb2->antenna1();
             if (ifraxis) {
                 getIfrArray(ant1, vb2);
                 if (fieldExists) {
@@ -5149,7 +5149,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::ANTENNA2: {
-            Vector<Int> ant2 = vb2->antenna2();
+            Vector<int> ant2 = vb2->antenna2();
             if (ifraxis) {
                 getIfrArray(ant2, vb2);
                 if (fieldExists) {
@@ -5170,9 +5170,9 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::ARRAY_ID: {
-            Vector<Int> arrayIds = vb2->arrayId();
+            Vector<int> arrayIds = vb2->arrayId();
             if (ifraxis) {
-                arrayIds.resize(IPosition(1,1), True);
+                arrayIds.resize(IPosition(1,1), true);
             }
             if (fieldExists) {
                 addArrayToRec(arrayIds, outputRec, itemname);
@@ -5279,9 +5279,9 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::DATA_DESC_ID: {
-            Vector<Int> ddids = vb2->dataDescriptionIds();
+            Vector<int> ddids = vb2->dataDescriptionIds();
             if (ifraxis) {
-                ddids.resize(IPosition(1,1), True);
+                ddids.resize(IPosition(1,1), true);
             }
             if (fieldExists) {
                 addArrayToRec(ddids, outputRec, itemname);
@@ -5292,9 +5292,9 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::FEED1: {
-            Vector<Int> feed1 = vb2->feed1();
+            Vector<int> feed1 = vb2->feed1();
             if (ifraxis) {
-                feed1.resize(IPosition(1,1), True);
+                feed1.resize(IPosition(1,1), true);
             }
             if (fieldExists) {
                 addArrayToRec(feed1, outputRec, itemname);
@@ -5305,9 +5305,9 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::FEED2: {
-            Vector<Int> feed2 = vb2->feed2();
+            Vector<int> feed2 = vb2->feed2();
             if (ifraxis) {
-                feed2.resize(IPosition(1,1), True);
+                feed2.resize(IPosition(1,1), true);
             }
             if (fieldExists) {
                 addArrayToRec(feed2, outputRec, itemname);
@@ -5318,9 +5318,9 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break;
         }
         case MSS::FIELD_ID: {
-            Vector<Int> fieldIds = vb2->fieldId();
+            Vector<int> fieldIds = vb2->fieldId();
             if (ifraxis) {
-                fieldIds.resize(IPosition(1,1), True);
+                fieldIds.resize(IPosition(1,1), true);
             }
             if (fieldExists) {
                 addArrayToRec(fieldIds, outputRec, itemname);
@@ -5332,7 +5332,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         }
         case MSS::FLAG: 
         case MSS::FLAG_SUM: {
-            Cube<Bool> flagcube = vb2->flagCube();
+            Cube<bool> flagcube = vb2->flagCube();
             if (ifraxis) {
                 getIfrArray(flagcube, vb2);
             }
@@ -5345,7 +5345,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::FLAG_ROW: {
-            Vector<Bool> flagrow = vb2->flagRow();
+            Vector<bool> flagrow = vb2->flagRow();
             if (ifraxis) {
                 getIfrArray(flagrow, vb2);
             }
@@ -5358,7 +5358,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::FLOAT_DATA: {
-            Cube<Float> floatcube = vb2->visCubeFloat();
+            Cube<float> floatcube = vb2->visCubeFloat();
             if (ifraxis) {
                 getIfrArray(floatcube, vb2);
             }
@@ -5376,7 +5376,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
                     outputRec.define(itemname, ifrnumbers_p);
                 }
             } else {
-                Vector<Int> ifrs = getbaselines(vb2);
+                Vector<int> ifrs = getbaselines(vb2);
                 if (fieldExists) {
                     addArrayToRec(ifrs, outputRec, itemname);
                 }
@@ -5389,7 +5389,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::IMAGINARY: {
             getitem("data", vb2, intermediateValue, ifraxis);
             Cube<Complex> viscube = intermediateValue.asArrayComplex("data");
-            Cube<Float> imagnry = imag(viscube);
+            Cube<float> imagnry = imag(viscube);
 
             if (fieldExists) {
                 addArrayToRec(imagnry, outputRec, itemname, ifraxis);
@@ -5402,7 +5402,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::CORRECTED_IMAGINARY: {
             getitem("corrected_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> corrcube = intermediateValue.asArrayComplex("corrected_data");
-            Cube<Float> corrimag = imag(corrcube);
+            Cube<float> corrimag = imag(corrcube);
 
             if (fieldExists) {
                 addArrayToRec(corrimag, outputRec, itemname, ifraxis);
@@ -5415,7 +5415,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::MODEL_IMAGINARY: {
             getitem("model_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> modelcube = intermediateValue.asArrayComplex("model_data");
-            Cube<Float> modelimag = imag(modelcube);
+            Cube<float> modelimag = imag(modelcube);
 
             if (fieldExists) {
                 addArrayToRec(modelimag, outputRec, itemname, ifraxis);
@@ -5428,7 +5428,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::RATIO_IMAGINARY: {
             getitem("ratio_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> ratiocube = intermediateValue.asArrayComplex("ratio_data");
-            Cube<Float> ratioimag = imag(ratiocube);
+            Cube<float> ratioimag = imag(ratiocube);
 
             if (fieldExists) {
                 addArrayToRec(ratioimag, outputRec, itemname, ifraxis);
@@ -5441,7 +5441,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::RESIDUAL_IMAGINARY: {
             getitem("residual_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> rescube = intermediateValue.asArrayComplex("residual_data");
-            Cube<Float> resimag = imag(rescube);
+            Cube<float> resimag = imag(rescube);
 
             if (fieldExists) {
                 addArrayToRec(resimag, outputRec, itemname, ifraxis);
@@ -5454,7 +5454,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::OBS_RESIDUAL_IMAGINARY: {
             getitem("obs_residual_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> obsrescube = intermediateValue.asArrayComplex("obs_residual_data");
-            Cube<Float> obsresimag = imag(obsrescube);
+            Cube<float> obsresimag = imag(obsrescube);
 
             if (fieldExists) {
                 addArrayToRec(obsresimag, outputRec, itemname, ifraxis);
@@ -5467,7 +5467,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::PHASE: {
             getitem("data", vb2, intermediateValue, ifraxis);
             Cube<Complex> viscube = intermediateValue.asArrayComplex("data");
-            Cube<Float> visphase = phase(viscube);
+            Cube<float> visphase = phase(viscube);
 
             if (fieldExists) {
                 addArrayToRec(visphase, outputRec, itemname, ifraxis);
@@ -5480,7 +5480,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::CORRECTED_PHASE: {
             getitem("corrected_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> corrcube = intermediateValue.asArrayComplex("corrected_data");
-            Cube<Float> corrphase = phase(corrcube);
+            Cube<float> corrphase = phase(corrcube);
 
             if (fieldExists) {
                 addArrayToRec(corrphase, outputRec, itemname, ifraxis);
@@ -5493,7 +5493,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::MODEL_PHASE: {
             getitem("model_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> modelcube = intermediateValue.asArrayComplex("model_data");
-            Cube<Float> modelphase = phase(modelcube);
+            Cube<float> modelphase = phase(modelcube);
 
             if (fieldExists) {
                 addArrayToRec(modelphase, outputRec, itemname, ifraxis);
@@ -5506,7 +5506,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::RATIO_PHASE: {
             getitem("ratio_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> ratiocube = intermediateValue.asArrayComplex("ratio_data");
-            Cube<Float> ratiophase = phase(ratiocube);
+            Cube<float> ratiophase = phase(ratiocube);
 
             if (fieldExists) {
                 addArrayToRec(ratiophase, outputRec, itemname, ifraxis);
@@ -5519,7 +5519,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::RESIDUAL_PHASE: {
             getitem("residual_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> rescube = intermediateValue.asArrayComplex("residual_data");
-            Cube<Float> resphase = phase(rescube);
+            Cube<float> resphase = phase(rescube);
 
             if (fieldExists) {
                 addArrayToRec(resphase, outputRec, itemname, ifraxis);
@@ -5532,7 +5532,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::OBS_RESIDUAL_PHASE: {
             getitem("obs_residual_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> obsrescube = intermediateValue.asArrayComplex("obs_residual_data");
-            Cube<Float> obsresphase = phase(obsrescube);
+            Cube<float> obsresphase = phase(obsrescube);
 
             if (fieldExists) {
                 addArrayToRec(obsresphase, outputRec, itemname, ifraxis);
@@ -5545,7 +5545,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::REAL: {
             getitem("data", vb2, intermediateValue, ifraxis);
             Cube<Complex> viscube = intermediateValue.asArrayComplex("data");
-            Cube<Float> visreal = real(viscube);
+            Cube<float> visreal = real(viscube);
 
             if (fieldExists) {
                 addArrayToRec(visreal, outputRec, itemname, ifraxis);
@@ -5558,7 +5558,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::CORRECTED_REAL: {
             getitem("corrected_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> corrcube = intermediateValue.asArrayComplex("corrected_data");
-            Cube<Float> corrreal = real(corrcube);
+            Cube<float> corrreal = real(corrcube);
 
             if (fieldExists) {
                 addArrayToRec(corrreal, outputRec, itemname, ifraxis);
@@ -5571,7 +5571,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::MODEL_REAL: {
             getitem("model_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> modelcube = intermediateValue.asArrayComplex("model_data");
-            Cube<Float> modelreal = real(modelcube);
+            Cube<float> modelreal = real(modelcube);
 
             if (fieldExists) {
                 addArrayToRec(modelreal, outputRec, itemname, ifraxis);
@@ -5584,7 +5584,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::RATIO_REAL: {
             getitem("ratio_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> ratiocube = intermediateValue.asArrayComplex("ratio_data");
-            Cube<Float> ratioreal = real(ratiocube);
+            Cube<float> ratioreal = real(ratiocube);
 
             if (fieldExists) {
                 addArrayToRec(ratioreal, outputRec, itemname, ifraxis);
@@ -5597,7 +5597,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::RESIDUAL_REAL: {
             getitem("residual_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> rescube = intermediateValue.asArrayComplex("residual_data");
-            Cube<Float> resreal = real(rescube);
+            Cube<float> resreal = real(rescube);
 
             if (fieldExists) {
                 addArrayToRec(resreal, outputRec, itemname, ifraxis);
@@ -5610,7 +5610,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
         case MSS::OBS_RESIDUAL_REAL: {
             getitem("obs_residual_data", vb2, intermediateValue, ifraxis);
             Cube<Complex> obsrescube = intermediateValue.asArrayComplex("obs_residual_data");
-            Cube<Float> obsresreal = real(obsrescube);
+            Cube<float> obsresreal = real(obsrescube);
 
             if (fieldExists) {
                 addArrayToRec(obsresreal, outputRec, itemname, ifraxis);
@@ -5621,9 +5621,9 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::SCAN_NUMBER: {
-            Vector<Int> scans = vb2->scan();
+            Vector<int> scans = vb2->scan();
             if (ifraxis) {
-                scans.resize(IPosition(1,1), True);
+                scans.resize(IPosition(1,1), true);
             }
             if (fieldExists) {
                 addArrayToRec(scans, outputRec, itemname);
@@ -5634,7 +5634,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::SIGMA: {
-            Matrix<Float> sigma = vb2->sigma();
+            Matrix<float> sigma = vb2->sigma();
             if (ifraxis) {
                 getIfrArray(sigma, vb2);
             }
@@ -5647,9 +5647,9 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::TIME: {
-            Vector<Double> times = vb2->time();
+            Vector<double> times = vb2->time();
             if (ifraxis) {
-                times.resize(IPosition(1,1), True);
+                times.resize(IPosition(1,1), true);
             }
             if (fieldExists) {
                 addArrayToRec(times, outputRec, itemname);
@@ -5660,7 +5660,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::UVW: {
-            Matrix<Double> uvw = vb2->uvw();
+            Matrix<double> uvw = vb2->uvw();
             if (ifraxis) {
                 getIfrArray(uvw, vb2);
             }
@@ -5673,7 +5673,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::U: {
-            Vector<Double> u = vb2->uvw().row(0);
+            Vector<double> u = vb2->uvw().row(0);
             if (ifraxis) {
                 getIfrArray(u, vb2);
             }
@@ -5686,7 +5686,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::V: {
-            Vector<Double> v = vb2->uvw().row(1);
+            Vector<double> v = vb2->uvw().row(1);
             if (ifraxis) {
                 getIfrArray(v, vb2);
             }
@@ -5699,7 +5699,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::W: {
-            Vector<Double> w = vb2->uvw().row(2);
+            Vector<double> w = vb2->uvw().row(2);
             if (ifraxis) {
                 getIfrArray(w, vb2);
             }
@@ -5712,9 +5712,9 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::UVDIST: {
-            Array<Double> u(vb2->uvw().row(0));
-            Array<Double> v(vb2->uvw().row(1));
-            Vector<Double> uvdist = sqrt(u*u+v*v);
+            Array<double> u(vb2->uvw().row(0));
+            Array<double> v(vb2->uvw().row(1));
+            Vector<double> uvdist = sqrt(u*u+v*v);
 
             if (ifraxis) {
                 getIfrArray(uvdist, vb2);
@@ -5728,7 +5728,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::WEIGHT: {
-            Matrix<Float> weight = vb2->weight();
+            Matrix<float> weight = vb2->weight();
             if (ifraxis) {
                 getIfrArray(weight, vb2);
             }
@@ -5827,17 +5827,17 @@ ms::getitem(String item, MSColumns& msc, Record& outputRec)
             break;
         }
         case MSS::ANTENNA1: {
-            Vector<Int> ant1 = msc.antenna1().getColumn();
+            Vector<int> ant1 = msc.antenna1().getColumn();
             outputRec.define(itemname, ant1);
             break;
         }
         case MSS::ANTENNA2: {
-            Vector<Int> ant2 = msc.antenna2().getColumn();
+            Vector<int> ant2 = msc.antenna2().getColumn();
             outputRec.define(itemname, ant2);
             break;
         }
         case MSS::ARRAY_ID: {
-            Vector<Int> arrayId = msc.arrayId().getColumn();
+            Vector<int> arrayId = msc.arrayId().getColumn();
             outputRec.define(itemname, arrayId);
             break;
         }
@@ -5879,43 +5879,43 @@ ms::getitem(String item, MSColumns& msc, Record& outputRec)
             break;
         }
         case MSS::DATA_DESC_ID: {
-            Vector<Int> ddId = msc.dataDescId().getColumn();
+            Vector<int> ddId = msc.dataDescId().getColumn();
             outputRec.define(itemname, ddId);
             break;
         }
         case MSS::FEED1: {
-            Vector<Int> feed1 = msc.feed1().getColumn();
+            Vector<int> feed1 = msc.feed1().getColumn();
             outputRec.define(itemname, feed1);
             break;
         }
         case MSS::FEED2: {
-            Vector<Int> feed2 = msc.feed2().getColumn();
+            Vector<int> feed2 = msc.feed2().getColumn();
             outputRec.define(itemname, feed2);
             break;
         }
         case MSS::FIELD_ID: {
-            Vector<Int> field = msc.fieldId().getColumn();
+            Vector<int> field = msc.fieldId().getColumn();
             outputRec.define(itemname, field);
             break;
         }
         case MSS::FLAG:
         case MSS::FLAG_SUM: {
-            Array<Bool> flag = msc.flag().getColumn();
+            Array<bool> flag = msc.flag().getColumn();
             outputRec.define(itemname, flag);
             break;
         }
         case MSS::FLAG_ROW: {
-            Array<Bool> flagrow = msc.flagRow().getColumn();
+            Array<bool> flagrow = msc.flagRow().getColumn();
             outputRec.define(itemname, flagrow);
             break;
         }
         case MSS::FLOAT_DATA: {
-            Array<Float> floatdata = msc.floatData().getColumn();
+            Array<float> floatdata = msc.floatData().getColumn();
             outputRec.define(itemname, floatdata);
             break;
         }
         case MSS::IFR_NUMBER: {
-            Vector<Int> ifrs = getifrnumbers();
+            Vector<int> ifrs = getifrnumbers();
             outputRec.define(itemname, ifrs);
             break;
         }
@@ -6028,52 +6028,52 @@ ms::getitem(String item, MSColumns& msc, Record& outputRec)
             break;
         }
         case MSS::SCAN_NUMBER: {
-            Vector<Int> scan = msc.scanNumber().getColumn();
+            Vector<int> scan = msc.scanNumber().getColumn();
             outputRec.define(itemname, scan);
             break;
         }
         case MSS::SIGMA: {
-            Array<Float> sigma = msc.sigma().getColumn();
+            Array<float> sigma = msc.sigma().getColumn();
             outputRec.define(itemname, sigma);
             break;
         }
         case MSS::TIME: {
-            Vector<Double> times = msc.time().getColumn();
+            Vector<double> times = msc.time().getColumn();
             outputRec.define(itemname, times);
             break;
         }
         case MSS::UVW: {
-            Array<Double> uvw = msc.uvw().getColumn();
+            Array<double> uvw = msc.uvw().getColumn();
             outputRec.define(itemname, uvw);
             break;
         }
         case MSS::U: {
-            Matrix<Double> uvw = msc.uvw().getColumn();
-            Vector<Double> u = uvw.row(0);
+            Matrix<double> uvw = msc.uvw().getColumn();
+            Vector<double> u = uvw.row(0);
             outputRec.define(itemname, u);
             break;
         }
         case MSS::V: {
-            Matrix<Double> uvw = msc.uvw().getColumn();
-            Vector<Double> v = uvw.row(1);
+            Matrix<double> uvw = msc.uvw().getColumn();
+            Vector<double> v = uvw.row(1);
             outputRec.define(itemname, v);
             break;
         }
         case MSS::W: {
-            Matrix<Double> uvw = msc.uvw().getColumn();
-            Vector<Double> w = uvw.row(2);
+            Matrix<double> uvw = msc.uvw().getColumn();
+            Vector<double> w = uvw.row(2);
             outputRec.define(itemname, w);
             break;
         }
         case MSS::UVDIST: {
-            Matrix<Double> uvw = msc.uvw().getColumn();
-            Vector<Double> u(uvw.row(0)), v(uvw.row(1));
-            Vector<Double> uvdist = sqrt(pow(u, 2.0) + pow(v, 2.0));
+            Matrix<double> uvw = msc.uvw().getColumn();
+            Vector<double> u(uvw.row(0)), v(uvw.row(1));
+            Vector<double> uvdist = sqrt(pow(u, 2.0) + pow(v, 2.0));
             outputRec.define(itemname, uvdist);
             break;
         }
         case MSS::WEIGHT: {
-            Array<Float> weight = msc.weight().getColumn();
+            Array<float> weight = msc.weight().getColumn();
             outputRec.define(itemname, weight);
             break;
         }
@@ -6132,7 +6132,7 @@ ms::putdataold(const ::casac::record& items)
             << "ms::putdata()."
             << LogIO::POST;
 
-    Bool rstat(False);
+    bool rstat(false);
     try {
         if (!detached()){
             std::unique_ptr<Record> myTmp(toRecord(items));
@@ -6141,11 +6141,11 @@ ms::putdataold(const ::casac::record& items)
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-        Table::relinquishAutoLocks(True);
+        Table::relinquishAutoLocks(true);
         RETHROW(x);
     }
 
-    Table::relinquishAutoLocks(True);
+    Table::relinquishAutoLocks(true);
     return rstat;
 }
 
@@ -6157,7 +6157,7 @@ ms::putdata(const ::casac::record& items)
     try {
         if (!detached()) {
             // run some checks!
-            if (nrow(True)==0) {
+            if (nrow(true)==0) {
                 *itsLog << LogIO::SEVERE << "Selected table is empty - use selectinit"
                     << LogIO::POST;
                 return false;
@@ -6184,20 +6184,20 @@ ms::putdata(const ::casac::record& items)
             std::unique_ptr<Record> putRecord(toRecord(items));
 
             // check for valid fields for putdata, issue warning once
-            Vector<Bool> allowed(putRecord->nfields());
-            for (uInt i = 0; i < putRecord->nfields(); ++i) {
+            Vector<bool> allowed(putRecord->nfields());
+            for (unsigned int i = 0; i < putRecord->nfields(); ++i) {
                 String fieldname = downcase(putRecord->name(i));
                 allowed(i) = allowPut(fieldname);
             }
 
             if (anyTrue(allowed)) {
-                Int startrow(0), subchunk(0);
+                int startrow(0), subchunk(0);
 
                 if (itsVI2) {
                     vi::VisBuffer2* vb2 = itsVI2->getVisBuffer();
 
                     for (itsVI2->origin(); itsVI2->more(); itsVI2->next()) {
-                        for (uInt i = 0; i < putRecord->nfields(); ++i) {
+                        for (unsigned int i = 0; i < putRecord->nfields(); ++i) {
                             if (allowed(i)) { 
                                 putitem(i, vb2, *putRecord, startrow, subchunk);
                             }
@@ -6218,7 +6218,7 @@ ms::putdata(const ::casac::record& items)
                             vi::VisBuffer2* vb2 = itsVI2->getVisBuffer();
 
                             for (itsVI2->origin(); itsVI2->more(); itsVI2->next()) {
-                                for (uInt i = 0; i < putRecord->nfields(); ++i) {
+                                for (unsigned int i = 0; i < putRecord->nfields(); ++i) {
                                     if (allowed(i)) { 
                                         putitem(i, vb2, *putRecord, startrow, subchunk);
                                     }
@@ -6232,7 +6232,7 @@ ms::putdata(const ::casac::record& items)
                                 *itsLog << LogOrigin("ms", "putdata");
 
                                 for (itsVI2->origin(); itsVI2->more(); itsVI2->next()) {
-                                    for (uInt i = 0; i < putRecord->nfields(); ++i) {
+                                    for (unsigned int i = 0; i < putRecord->nfields(); ++i) {
                                         if (allowed(i)) {
                                             putitem(i, vb2, *putRecord, startrow, subchunk);
                                         }
@@ -6302,8 +6302,8 @@ ms::allowPut(String fieldname)
 }
 
 void
-ms::putitem(uInt fieldId, vi::VisBuffer2* vb2, Record& inputRecord,
-    Int startrow, Int subchunk)
+ms::putitem(unsigned int fieldId, vi::VisBuffer2* vb2, Record& inputRecord,
+    int startrow, int subchunk)
 {
     String fieldname = inputRecord.name(fieldId);
     MSS::Field fld = MSS::field(downcase(fieldname));
@@ -6369,9 +6369,9 @@ ms::putitem(uInt fieldId, vi::VisBuffer2* vb2, Record& inputRecord,
         }
         */
         case MSS::FLAG: {
-            Array<Bool> flags = inputRecord.toArrayBool(fieldname);
+            Array<bool> flags = inputRecord.toArrayBool(fieldname);
             IPosition shape = flags.shape();
-            Cube<Bool> dataToWrite;
+            Cube<bool> dataToWrite;
 
             if (shape.size()==3) {
                 IPosition start(3,0,0,startrow), 
@@ -6388,9 +6388,9 @@ ms::putitem(uInt fieldId, vi::VisBuffer2* vb2, Record& inputRecord,
             break;
         }
         case MSS::FLAG_ROW: {
-            Array<Bool> flagrow = inputRecord.toArrayBool(fieldname);
+            Array<bool> flagrow = inputRecord.toArrayBool(fieldname);
             IPosition shape = flagrow.shape();
-            Vector<Bool> dataToWrite;
+            Vector<bool> dataToWrite;
 
             if (shape.size()==1) {
                 IPosition start(1,startrow), 
@@ -6408,9 +6408,9 @@ ms::putitem(uInt fieldId, vi::VisBuffer2* vb2, Record& inputRecord,
         }
         case MSS::SIGMA:
         case MSS::WEIGHT: {
-            Array<Float> data = inputRecord.toArrayFloat(fieldname);
+            Array<float> data = inputRecord.toArrayFloat(fieldname);
             IPosition shape = data.shape();
-            Matrix<Float> dataToWrite;
+            Matrix<float> dataToWrite;
 
             if (shape.size()==2) {
                 IPosition start(2,0,startrow), 
@@ -6448,7 +6448,7 @@ bool
 ms::concatenate(const std::string& msfile, const ::casac::variant& freqtol, const ::casac::variant& dirtol,
     const float weightscale, const long handling, const std::string& destmsfile, const bool respectname)
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (!detached()) {
@@ -6469,7 +6469,7 @@ ms::concatenate(const std::string& msfile, const ::casac::variant& freqtol, cons
             const MeasurementSet appendedMS(msfile);
             addephemcol(appendedMS); // add EPHEMERIS_ID column to FIELD table of itsMS if necessary
 
-            Quantum<Double> freqtolerance;
+            Quantum<double> freqtolerance;
             if (freqtol.toString().empty()) {
                 freqtolerance = casacore::Quantity(1.0,"Hz");
             }
@@ -6477,7 +6477,7 @@ ms::concatenate(const std::string& msfile, const ::casac::variant& freqtol, cons
                 freqtolerance = casaQuantity(freqtol);
             }
 
-            Quantum<Double> dirtolerance;
+            Quantum<double> dirtolerance;
             if (dirtol.toString().empty()) {
                 dirtolerance = casacore::Quantity(1.0, "mas");
             }
@@ -6519,7 +6519,7 @@ bool
 ms::testconcatenate(const std::string& msfile, const ::casac::variant& freqtol,
     const ::casac::variant& dirtol, const bool respectname)
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (!detached()) {
@@ -6534,7 +6534,7 @@ ms::testconcatenate(const std::string& msfile, const ::casac::variant& freqtol,
             const MeasurementSet appendedMS(msfile);
             addephemcol(appendedMS); // add EPHEMERIS_ID column to FIELD table of itsMS if necessary
 
-            Quantum<Double> freqtolerance;
+            Quantum<double> freqtolerance;
             if (freqtol.toString().empty()) {
                 freqtolerance = casacore::Quantity(1.0,"Hz");
             }
@@ -6542,7 +6542,7 @@ ms::testconcatenate(const std::string& msfile, const ::casac::variant& freqtol,
                 freqtolerance = casaQuantity(freqtol);
             }
 
-            Quantum<Double> dirtolerance;
+            Quantum<double> dirtolerance;
             if (dirtol.toString().empty()) {
                 dirtolerance = casacore::Quantity(1.0, "mas");
             }
@@ -6581,7 +6581,7 @@ bool
 ms::virtconcatenate(const std::string& msfile, const std::string& auxfile, const ::casac::variant& freqtol,
     const ::casac::variant& dirtol, const float weightscale, const bool respectname)
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (!detached()) {
@@ -6599,7 +6599,7 @@ ms::virtconcatenate(const std::string& msfile, const std::string& auxfile, const
 
             addephemcol(appendedMS); // add EPHEMERIS_ID to FIELD table of itsMS if necessary
 
-            Quantum<Double> freqtolerance;
+            Quantum<double> freqtolerance;
             if (freqtol.toString().empty()) {
                 freqtolerance = casacore::Quantity(1.0,"Hz");
             }
@@ -6607,7 +6607,7 @@ ms::virtconcatenate(const std::string& msfile, const std::string& auxfile, const
                 freqtolerance = casaQuantity(freqtol);
             }
 
-            Quantum<Double> dirtolerance;
+            Quantum<double> dirtolerance;
             if (dirtol.toString().empty()) {
                 dirtolerance = casacore::Quantity(1.0, "mas");
             }
@@ -6648,7 +6648,7 @@ ms::virtconcatenate(const std::string& msfile, const std::string& auxfile, const
 bool
 ms::timesort(const std::string& msname)
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (!detached()) {
@@ -6711,7 +6711,7 @@ ms::timesort(const std::string& msname)
 bool
 ms::sort(const std::string& msname,const std::vector<std::string>& columns)
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (!detached()) {
@@ -6727,7 +6727,7 @@ ms::sort(const std::string& msname,const std::vector<std::string>& columns)
             {
                 // Prepare columns for Table::sort method
                 Block<String> cols(columns.size());
-                for (uInt col = 0; col < columns.size(); col++) {
+                for (unsigned int col = 0; col < columns.size(); col++) {
                     cols[col] = columns.at(col);
                 }
 
@@ -6794,7 +6794,7 @@ ms::contsub(const std::string& outputms,    const ::casac::variant& fitspw,
             const std::string&      intent, const std::string& correlation,
             const std::string&      obs,    const std::string& whichcol)
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try{
         *itsLog << LogOrigin("ms", "contsub");
@@ -6831,7 +6831,7 @@ ms::contsub(const std::string& outputms,    const ::casac::variant& fitspw,
                                     t_scan,
                                     "",                // uvrange
                                     "",                // taql
-                                    Vector<Int>(1, 1), // step
+                                    Vector<int>(1, 1), // step
                                     "",                // subarray
                                     t_correlation,
                                     t_intent,
@@ -6844,13 +6844,13 @@ ms::contsub(const std::string& outputms,    const ::casac::variant& fitspw,
 
         String t_outputms(outputms);
         String t_whichcol(whichcol);
-        Vector<Int> t_tileshape(1, 0);
+        Vector<int> t_tileshape(1, 0);
         const String t_combine = downcase(combine);
 
         subtractor.setFitOrder(fitorder);
         subtractor.setFitSpw(t_fitspw);
         subtractor.setFitOutSpw(t_spw);
-        subtractor.setWantCont(False);
+        subtractor.setWantCont(false);
 
         if (!subtractor.makeSubMS(t_outputms, t_whichcol, t_tileshape, t_combine)) {
             *itsLog << LogIO::SEVERE
@@ -6894,7 +6894,7 @@ ms::oldstatwt(const bool dorms,                    const bool /*byantenna*/,
               const ::casac::variant& subarray,    const std::string& correlation,
               const std::string&      obs,         const std::string& datacol)
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         *itsLog << LogOrigin("ms", __func__);
@@ -6932,7 +6932,7 @@ ms::oldstatwt(const bool dorms,                    const bool /*byantenna*/,
             return false;
         }
 
-        Double timeInSec = casaQuantity(timebin).get("s").getValue();
+        double timeInSec = casaQuantity(timebin).get("s").getValue();
         reweighter.selectTime(timeInSec, String(timerange));
 
         String t_whichcol(datacol);
@@ -6974,7 +6974,7 @@ ms::split(const std::string&      outputms,  const ::casac::variant& field,
           const std::string& correlation,    const std::string&      intent,
           const std::string&      obs)
 {
-    Bool rstat(false);
+    bool rstat(false);
     SubMS *splitter = nullptr;
 
     try {
@@ -7001,7 +7001,7 @@ ms::split(const std::string&      outputms,  const ::casac::variant& field,
         //  t_correlation = "*";   // * doesn't work.
 
         if (!splitter->setmsselect(t_spw, t_field, t_antenna, t_scan, t_uvrange,
-                                   t_taql, Vector<Int>(step), t_subarray, t_correlation,
+                                   t_taql, Vector<int>(step), t_subarray, t_correlation,
                                    t_intent, t_obs)) {
             *itsLog << LogIO::SEVERE
                     << "Error selecting data."
@@ -7010,16 +7010,16 @@ ms::split(const std::string&      outputms,  const ::casac::variant& field,
             return false;
         }
 
-        Double timeInSec = casaQuantity(timebin).get("s").getValue();
+        double timeInSec = casaQuantity(timebin).get("s").getValue();
         splitter->selectTime(timeInSec, String(timerange));
 
         String t_outputms(outputms);
         String t_whichcol(whichcol);
-        Vector<Int> t_tileshape(1, 0);
+        Vector<int> t_tileshape(1, 0);
 
         if (toCasaString(tileShape) != String("")) {
             t_tileshape.resize();
-            t_tileshape=Vector<Int>(tileShape.toIntVec());
+            t_tileshape=Vector<int>(tileShape.toIntVec());
         }
 
         const String t_combine = downcase(combine);
@@ -7041,7 +7041,7 @@ ms::split(const std::string&      outputms,  const ::casac::variant& field,
             String message = toCasaString(outputms) + " split from " + itsMS->tableName();
             std::ostringstream param;
             param << "fieldids=" << t_field << " spwids=" << t_spw
-                  << " step=" << Vector<Int>(step) << " which='" << whichcol << "'";
+                  << " step=" << Vector<int>(step) << " which='" << whichcol << "'";
             String paramstr = param.str();
             writehistory(message, paramstr, "ms::split()", outputms, "ms");
         }
@@ -7073,7 +7073,7 @@ ms::partition(const std::string&      outputms,   const ::casac::variant& field,
               const std::string&      combine,    const std::string&      intent,
               const std::string&      obs)
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         *itsLog << LogOrigin("ms", "partition");
@@ -7104,16 +7104,16 @@ ms::partition(const std::string&      outputms,   const ::casac::variant& field,
             return false;
         }
 
-        Double timeInSec = casaQuantity(timebin).get("s").getValue();
+        double timeInSec = casaQuantity(timebin).get("s").getValue();
         partitioner->selectTime(timeInSec, String(timerange));
 
         String t_outputms(outputms);
         String t_whichcol(whichcol);
-        Vector<Int> t_tileshape(1,0);
+        Vector<int> t_tileshape(1,0);
 
         if (toCasaString(tileShape) != String("")) {
             t_tileshape.resize();
-            t_tileshape=Vector<Int>(tileShape.toIntVec());
+            t_tileshape=Vector<int>(tileShape.toIntVec());
         }
 
         const String t_combine = downcase(combine);
@@ -7142,19 +7142,19 @@ ms::partition(const std::string&      outputms,   const ::casac::variant& field,
     return rstat;
 }
 
-Vector<Int>
+Vector<int>
 ms::getspectralwindows()
 {
     // Get list of selected SPWs from DDID selection
     MSColumns msc(*itsSelectedMS);
-    Vector<Int> allDDIDs = msc.dataDescId().getColumn();
-    Vector<Int> allSPWs = msc.dataDescription().spectralWindowId().getColumn();
+    Vector<int> allDDIDs = msc.dataDescId().getColumn();
+    Vector<int> allSPWs = msc.dataDescription().spectralWindowId().getColumn();
 
-    Int n = GenSort<Int>::sort(allDDIDs, Sort::Ascending, Sort::NoDuplicates);
-    Vector<Int> selDDIDs = allDDIDs(Slice(0,n));
-    Vector<Int> selSPWs(selDDIDs.size());
+    int n = GenSort<int>::sort(allDDIDs, Sort::Ascending, Sort::NoDuplicates);
+    Vector<int> selDDIDs = allDDIDs(Slice(0,n));
+    Vector<int> selSPWs(selDDIDs.size());
 
-    for (uInt i = 0; i < selDDIDs.size(); ++i) {
+    for (unsigned int i = 0; i < selDDIDs.size(); ++i) {
         selSPWs(i) = allSPWs(selDDIDs(i));
     }
     return selSPWs;
@@ -7176,7 +7176,7 @@ ms::iterinitold(const std::vector<std::string>& columns, const double interval,
             << "by calls to ms::iterend()."
             << LogIO::POST;
 
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (!detached()) {
@@ -7191,11 +7191,11 @@ ms::iterinitold(const std::vector<std::string>& columns, const double interval,
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-        Table::relinquishAutoLocks(True);
+        Table::relinquishAutoLocks(true);
         RETHROW(x);
     }
 
-    Table::relinquishAutoLocks(True);
+    Table::relinquishAutoLocks(true);
     return rstat;
 }
 
@@ -7204,7 +7204,7 @@ ms::iterinit(const std::vector<std::string>& columns, const double interval,
     const long maxrows, const bool adddefaultsortcolumns)
 {
     *itsLog << LogOrigin("ms", "iterinit");
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (!detached()) {
@@ -7214,20 +7214,20 @@ ms::iterinit(const std::vector<std::string>& columns, const double interval,
                 itsVI2 = nullptr;
             }
 
-            Bool polnSelection = !polnExpr_p.empty();
-            Bool chanSelection = !chanselExpr_p.empty();
-            Bool chanAverage = ((chansel_p.size() > 0) && (chansel_p[2] > 1));
+            bool polnSelection = !polnExpr_p.empty();
+            bool chanSelection = !chanselExpr_p.empty();
+            bool chanAverage = ((chansel_p.size() > 0) && (chansel_p[2] > 1));
 
             // Iterating parameters for first layer (basic VIImpl2)
             // Process given columns
-            Block<Int> columnIds = Block<Int>();
+            Block<int> columnIds = Block<int>();
             Vector<String> colNames = casa::toVectorString(columns);
-            Int n = colNames.nelements();
+            int n = colNames.nelements();
 
             if ((n > 0) && (colNames(0) != "")) {
                 columnIds.resize(n);
 
-                for (Int i = 0; i < n; ++i) {
+                for (int i = 0; i < n; ++i) {
                     columnIds[i] = MS::columnType(colNames(i));
 
                     if (columnIds[i] == MS::UNDEFINED_COLUMN) {
@@ -7260,11 +7260,11 @@ ms::iterinit(const std::vector<std::string>& columns, const double interval,
                 }
 
                 if (chanSelection) {
-                    Int nchan(chansel_p[0]), start(chansel_p[1]), width(chansel_p[2]), inc(chansel_p[3]);
-                    Vector<Int> spws = getspectralwindows();
+                    int nchan(chansel_p[0]), start(chansel_p[1]), width(chansel_p[2]), inc(chansel_p[3]);
+                    Vector<int> spws = getspectralwindows();
 
-                    for (Int chanbin = 0; chanbin < nchan; ++chanbin) {
-                        for (uInt spwIdx = 0; spwIdx < spws.size(); ++spwIdx) {
+                    for (int chanbin = 0; chanbin < nchan; ++chanbin) {
+                        for (unsigned int spwIdx = 0; spwIdx < spws.size(); ++spwIdx) {
                             freqSelChan.add(spws(spwIdx), start, width, 1);
                         }
 
@@ -7285,7 +7285,7 @@ ms::iterinit(const std::vector<std::string>& columns, const double interval,
                 Record config;
                 config.define("chanbin", (int) chansel_p[2]);
                 chanavglayer.reset(new vi::ChannelAverageTVILayerFactory(config));
-                layers.resize(layers.size() + 1, True);
+                layers.resize(layers.size() + 1, true);
                 layers[1] = chanavglayer.get();
             }
 
@@ -7295,7 +7295,7 @@ ms::iterinit(const std::vector<std::string>& columns, const double interval,
             if (itsVI2 != nullptr) {
                 // Apply max rows
                 if (maxrows > 0) {
-                    maxrows_p = True;
+                    maxrows_p = true;
                     itsVI2->setRowBlocking(maxrows - 1);
                 }
 
@@ -7425,7 +7425,7 @@ bool
 ms::iteroriginold()
 {
     *itsLog << LogOrigin("ms", "iteroriginold");
-    Bool rstat(False);
+    bool rstat(false);
 
     try {
         if (!detached()) {
@@ -7434,11 +7434,11 @@ ms::iteroriginold()
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-        Table::relinquishAutoLocks(True);
+        Table::relinquishAutoLocks(true);
         RETHROW(x);
     }
 
-    Table::relinquishAutoLocks(True);
+    Table::relinquishAutoLocks(true);
     return rstat;
 }
 
@@ -7446,7 +7446,7 @@ bool
 ms::iterorigin()
 {
     *itsLog << LogOrigin("ms", "iterorigin");
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (!detached()) {
@@ -7474,7 +7474,7 @@ bool
 ms::iternextold()
 {
     *itsLog << LogOrigin("ms", "iternextold");
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (!detached()) {
@@ -7483,11 +7483,11 @@ ms::iternextold()
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-        Table::relinquishAutoLocks(True);
+        Table::relinquishAutoLocks(true);
         RETHROW(x);
     }
 
-    Table::relinquishAutoLocks(True);
+    Table::relinquishAutoLocks(true);
     return rstat;
 }
 
@@ -7495,7 +7495,7 @@ bool
 ms::iternext()
 {
     *itsLog << LogOrigin("ms", "iternext");
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (!detached()) {
@@ -7507,7 +7507,7 @@ ms::iternext()
                         itsVI2->nextChunk();
 
                         if (!itsVI2->moreChunks()) {
-                            rstat = False;
+                            rstat = false;
                         }
                         else {
                             itsVI2->origin();
@@ -7542,7 +7542,7 @@ bool
 ms::iterendold()
 {
     *itsLog << LogOrigin("ms", "iterendold");
-    Bool rstat(False);
+    bool rstat(false);
 
     try {
         if (!detached()) {
@@ -7551,11 +7551,11 @@ ms::iterendold()
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-        Table::relinquishAutoLocks(True);
+        Table::relinquishAutoLocks(true);
         RETHROW(x);
     }
 
-    Table::relinquishAutoLocks(True);
+    Table::relinquishAutoLocks(true);
     return rstat;
 }
 
@@ -7563,7 +7563,7 @@ bool
 ms::iterend()
 {
     *itsLog << LogOrigin("ms", "iterend");
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (!detached()) {
@@ -7655,7 +7655,7 @@ ms::asdmref(const std::string& abspath)
                             }
 
                             // modify the bDFNames and write them back
-                            for (uInt i = 0; i < bDFNames.size(); i++) {
+                            for (unsigned int i = 0; i < bDFNames.size(); i++) {
                                 bDFNames[i] = absPath+binDir + "/" + Path(bDFNames[i]).baseName();
                             }
 
@@ -7698,7 +7698,7 @@ ms::continuumsubold(const ::casac::variant& field,
             << "ms::continuumsub()."
             << LogIO::POST;
 
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         *itsLog << LogOrigin("ms", "continuumsub");
@@ -7733,7 +7733,7 @@ ms::continuumsub(const ::casac::variant& field,
                  const long fitorder,
                  const std::string& mode)
 {
-    Bool rstat(False);
+    bool rstat(false);
 
     try {
         *itsLog << LogOrigin("ms", "continuumsub");
@@ -7748,15 +7748,15 @@ ms::continuumsub(const ::casac::variant& field,
         sub.setMode(mode);
         sub.subtract2();
         *itsLog << LogIO::NORMAL2 << "continuumsub finished" << LogIO::POST;
-        rstat = True;
+        rstat = true;
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-        Table::relinquishAutoLocks(True);
+        Table::relinquishAutoLocks(true);
         RETHROW(x);
     }
 
-    Table::relinquishAutoLocks(True);
+    Table::relinquishAutoLocks(true);
     return rstat;
 }
 
@@ -7780,9 +7780,9 @@ ms::done()
 }
 
 bool
-ms::detached(Bool verbose)
+ms::detached(bool verbose)
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         if (itsMS->isNull()) {
@@ -7840,7 +7840,7 @@ ms::msseltoindex(const std::string& vis, const ::casac::variant& spw,
 bool
 ms::hanningsmooth(const std::string& datacolumn)
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         *itsLog << LogOrigin("ms", "hanningsmooth");
@@ -7854,13 +7854,13 @@ ms::hanningsmooth(const std::string& datacolumn)
         }
 
         Block<int> noSort;
-        Matrix<Int> allChannels;
-        Double intrvl = 0;
+        Matrix<int> allChannels;
+        double intrvl = 0;
         String dcol(datacolumn);
         casacore::ToLowerCaseInPlace(dcol);
         // don't add scratch columns if they don't exist already
         // and the requested output column is == "data" or "all"
-        Bool addScratch = !(dcol == "data") && !(dcol == "all");
+        bool addScratch = !(dcol == "data") && !(dcol == "all");
         VisSet vs(*itsMS, noSort, allChannels, addScratch, intrvl, false);
 
         if (dcol=="all") {
@@ -7893,9 +7893,9 @@ ms::hanningsmooth(const std::string& datacolumn)
 }
 
 bool
-ms::uvsub(Bool reverse)
+ms::uvsub(bool reverse)
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         *itsLog << LogOrigin("ms", "uvsub");
@@ -7916,8 +7916,8 @@ ms::uvsub(Bool reverse)
         // because CORRECTED_DATA has already been added above and
         // MODEL_DATA is either present or automatic in VSU::UVSub
         Block<int> noSort;
-        Matrix<Int> allChannels;
-        Double intrvl = 0;
+        Matrix<int> allChannels;
+        double intrvl = 0;
 
         VisSet vs(*itsMS, noSort, allChannels,false, intrvl, false,false);
         VisSetUtil::UVSub(vs, reverse);
@@ -7938,7 +7938,7 @@ bool
 ms::msselect(const ::casac::record& exprs, const bool onlyparse)
 {
     // public: catches exception and prints log mesg rather than traceback
-    Bool retVal(false);
+    bool retVal(false);
 
     try
     {
@@ -7963,19 +7963,19 @@ ms::setNewSel(const MeasurementSet& newSelectedMS)
     }
 }
 
-Bool
+bool
 ms::doMSSelection(const ::casac::record& exprs, const bool onlyparse)
 {
     // for internal use
-    Bool retVal(false);
+    bool retVal(false);
 
     try {
         std::unique_ptr<Record> casaRec(toRecord(exprs));
         String spwExpr, timeExpr, fieldExpr, baselineExpr, scanExpr, scanIntentExpr,
             polnExpr, uvDistExpr, obsExpr, arrayExpr, taQLExpr;
-        Int nFields = casaRec->nfields();
+        int nFields = casaRec->nfields();
 
-        for (Int i = 0; i < nFields; i++) {
+        for (int i = 0; i < nFields; i++) {
             auto name = casaRec->name(i);
 
             if (name == "spw") {
@@ -8083,7 +8083,7 @@ ms::addephemeris(const long id,
                  const std::string& comment,
                  const ::casac::variant& field)
 {
-    Bool rstat(false);
+    bool rstat(false);
 
     try {
         *itsLog << LogOrigin("ms", "addephemeris");
@@ -8092,7 +8092,7 @@ ms::addephemeris(const long id,
         String t_name     = toCasaString(ephemerisname);
         String t_comment = toCasaString(comment);
         Record selrec;
-        Vector<Int> fieldids;
+        Vector<int> fieldids;
 
         if (detached()) {
             return false;
@@ -8111,13 +8111,13 @@ ms::addephemeris(const long id,
             fieldids = selrec.asArrayInt("field");
         }
 
-        Double startTime;
-        Array<Double> timeRanges = MSObservationColumns(itsMS->observation()).timeRange().getColumn();
+        double startTime;
+        Array<double> timeRanges = MSObservationColumns(itsMS->observation()).timeRange().getColumn();
 
         try {
             MeasComet mc(t_name);
             startTime = casacore::Quantity(mc.getStart(),"d").getValue("s");
-            Double endTime = casacore::Quantity(mc.getEnd(),"d").getValue("s");
+            double endTime = casacore::Quantity(mc.getEnd(),"d").getValue("s");
 
             if (startTime > min(timeRanges)) {
                 *itsLog << LogOrigin("ms", "addephemeris")
@@ -8136,7 +8136,7 @@ ms::addephemeris(const long id,
             RETHROW(x);
         }
 
-        uInt theId(0);
+        unsigned int theId(0);
         if (id >= 0) {
             theId = id;
         }
@@ -8144,12 +8144,12 @@ ms::addephemeris(const long id,
             String ephIDName = MSField::columnName(MSField::EPHEMERIS_ID);
 
             if (itsMS->field().actualTableDesc().isColumn(ephIDName)) {
-                ScalarColumn<Int> ephid(itsMS->field(), ephIDName);
-                Vector<Int> ids = ephid.getColumn();
+                ScalarColumn<int> ephid(itsMS->field(), ephIDName);
+                Vector<int> ids = ephid.getColumn();
 
-                for (uInt i = 0; i < ids.size(); i++) {
-                    for (uInt j = 0; j < fieldids.size(); j++) {
-                        if ((Int)i == fieldids[j] && ids[i] >= 0) { // these are the ids to be overwritten
+                for (unsigned int i = 0; i < ids.size(); i++) {
+                    for (unsigned int j = 0; j < fieldids.size(); j++) {
+                        if ((int)i == fieldids[j] && ids[i] >= 0) { // these are the ids to be overwritten
                             ids[i] = -1; // exclude them from the search
                         }
                     }
@@ -8167,8 +8167,8 @@ ms::addephemeris(const long id,
 
         MSFieldColumns msfc(itsMS->field());
 
-        for (uInt i = 0; i < fieldids.size(); i++) {
-            Double presentStartTime = msfc.time()(fieldids(i));
+        for (unsigned int i = 0; i < fieldids.size(); i++) {
+            double presentStartTime = msfc.time()(fieldids(i));
 
             if (presentStartTime<min(timeRanges) || presentStartTime>max(timeRanges)) {
                 // present start time is inconsistent with values of observation table
@@ -8210,10 +8210,10 @@ ms::addephemcol(const casacore::MeasurementSet& appendedMS)
 {
     if (!itsMS->field().actualTableDesc().isColumn(MSField::columnName(MSField::EPHEMERIS_ID))) {
         // if not, test if the other MS uses ephem objects
-        Bool usesEphems = false;
+        bool usesEphems = false;
         const MSFieldColumns otherFldCol(appendedMS.field());
 
-        for (uInt i = 0; i < otherFldCol.nrow(); i++) {
+        for (unsigned int i = 0; i < otherFldCol.nrow(); i++) {
             if (!otherFldCol.ephemPath(i).empty()) {
                 usesEphems = true;
                 break;
@@ -8257,8 +8257,8 @@ ms::niterinit(const std::vector<std::string>& /*columns*/, const double interval
             << "by calls to ms::iterend()."
             << LogIO::POST;
 
-    Bool rstat(false);
-    Block<Int> sort(1);
+    bool rstat(false);
+    Block<int> sort(1);
     sort[0]=MS::TIME;
 
     try {
@@ -8293,7 +8293,7 @@ bool
 ms::niterorigin()
 {
     *itsLog << LogOrigin("ms", "niterorigin");
-    Bool rstat(false);
+    bool rstat(false);
 
     if (!detached()) {
         try {
@@ -8317,7 +8317,7 @@ bool
 ms::niterend()
 {
     *itsLog << LogOrigin("ms", "niterend");
-    Bool rstat(false);
+    bool rstat(false);
 
     if (!detached()) {
         try {
@@ -8335,7 +8335,7 @@ bool
 ms::niternext()
 {
     *itsLog << LogOrigin("ms", "niternext");
-    Bool rstat(false);
+    bool rstat(false);
 
     if (!detached()) {
         try {
@@ -8374,9 +8374,9 @@ ms::ngetdata(const std::vector<std::string>& items, const bool /*ifraxis*/, cons
         // }
 
         casacore::Record rec;
-        Int nItems = items.size();
+        int nItems = items.size();
 
-        for (Int i = 0; i < nItems; i++) {
+        for (int i = 0; i < nItems; i++) {
             String item(items[i]);
             casacore::ToLowerCaseInPlace(item);
             MSS::Field fld=MSS::field(item);
@@ -8401,25 +8401,25 @@ ms::ngetdata(const std::vector<std::string>& items, const bool /*ifraxis*/, cons
                     break;
                 }
                 case MSS::ANTENNA1: {
-                    Vector<Int> a1;
+                    Vector<int> a1;
                     a1 = itsVI->antenna1(a1);
                     rec.define(item,a1);
                     break;
                 }
                 case MSS::ANTENNA2: {
-                    Vector<Int> a;
+                    Vector<int> a;
                     a = itsVI->antenna1(a);
                     rec.define(item,a);
                     break;
                 }
                 case MSS::FLAG: {
-                    Cube<Bool> flag;
+                    Cube<bool> flag;
                     flag = itsVI->flag(flag);
                     rec.define(item,flag);
                     break;
                 }
                 case MSS::TIME: {
-                    Vector<Double> time;
+                    Vector<double> time;
                     time = itsVI->time(time);
                     rec.define(item,time);
                     break;
@@ -8427,9 +8427,9 @@ ms::ngetdata(const std::vector<std::string>& items, const bool /*ifraxis*/, cons
                 case MSS::ROWS: {
                     Vector<rownr_t> rowIds;
                     rowIds = itsVI->rowIds(rowIds);
-                    Vector<Int> tmp(rowIds.shape());
+                    Vector<int> tmp(rowIds.shape());
 
-                    for (Int ii = 0; ii < (Int)tmp.nelements(); ii++) {
+                    for (int ii = 0; ii < (int)tmp.nelements(); ii++) {
                         tmp(ii) = rowIds(ii);
                     }
 
@@ -8437,7 +8437,7 @@ ms::ngetdata(const std::vector<std::string>& items, const bool /*ifraxis*/, cons
                     break;
                 }
                 case MSS::WEIGHT: {
-                    Vector<Float> weight;
+                    Vector<float> weight;
                     weight = itsVI->weight(weight);
                     rec.define(item,weight);
                     break;

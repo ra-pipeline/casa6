@@ -96,8 +96,8 @@ public:
         const casacore::IPosition shape, const casacore::String& prependRegion="",
         const casacore::String& globalOverrideChans="",
         const casacore::String& globalOverrrideStokes="",
-        const casacore::Int requireAtLeastThisVersion=RegionTextParser::CURRENT_VERSION,
-        casacore::Bool verbose=true, casacore::Bool requireImageRegion=true
+        const int requireAtLeastThisVersion=RegionTextParser::CURRENT_VERSION,
+        bool verbose=true, bool requireImageRegion=true
     );
 
     // create a list by reading it from a text string.
@@ -115,7 +115,7 @@ public:
         const casacore::String& prependRegion="",
         const casacore::String& globalOverrideChans="",
         const casacore::String& globalOverrrideStokes="",
-        casacore::Bool verbose=true, casacore::Bool requireImageRegion=true
+        bool verbose=true, bool requireImageRegion=true
     );
     //</group>
 
@@ -125,10 +125,10 @@ public:
     void addLine(const AsciiAnnotationFileLine& line);
 
     // number of lines in the list
-    casacore::uInt nLines() const;
+    unsigned int nLines() const;
 
     // get the line at the specified index
-    AsciiAnnotationFileLine lineAt(const casacore::uInt i) const;
+    AsciiAnnotationFileLine lineAt(const unsigned int i) const;
 
     // get all lines in the list
     inline const casacore::Vector<AsciiAnnotationFileLine>& getLines() const {
@@ -148,10 +148,10 @@ private:
     std::vector<std::shared_ptr<const casacore::WCRegion>> _regions = {};
     casacore::CoordinateSystem _csys = {};
     casacore::IPosition _shape = {};
-    casacore::Bool _canGetRegion = false;
+    bool _canGetRegion = false;
     // if false, then the corresponding region is complementary to
     // the result of the previous region operations in the sequence
-    std::vector<casacore::Bool> _union = {};
+    std::vector<bool> _union = {};
     // _ptrMgr is for memory management only, it holds new pointers that
     // aren't otherwise memory managed
     mutable std::vector<std::shared_ptr<const casacore::WCDifference>> _ptrMgr = {};

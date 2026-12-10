@@ -41,13 +41,13 @@ namespace casa{
   // once (but has to be determined programmatically for each MS and
   // can't be a hard-coded convention here).
   //
-  void PolOuterProduct::initCFMaps(const Vector<Int>& vbPol, const Vector<Int>& visPol2ImMap)
+  void PolOuterProduct::initCFMaps(const Vector<int>& vbPol, const Vector<int>& visPol2ImMap)
   {
-    Int np=0;
+    int np=0;
     //muellerType_p=HYBRID;
-    for (uInt i=0;i<visPol2ImMap.nelements(); i++) 
+    for (unsigned int i=0;i<visPol2ImMap.nelements(); i++) 
       {
-	Int n;
+	int n;
 	if (visPol2ImMap(i) >= 0) 
 	  {
 	    n=translateStokesToGeneric(vbPol(i));
@@ -55,7 +55,7 @@ namespace casa{
 	    if (muellerType_p == DIAGONAL)	  cfIndices_p(n).resize(1);
 	    else if (muellerType_p == FULL)	  cfIndices_p(n).resize(4);
 	
-	    for(uInt j=0;j<cfIndices_p(n).nelements();j++) cfIndices_p(n)(j)=np++;
+	    for(unsigned int j=0;j<cfIndices_p(n).nelements();j++) cfIndices_p(n)(j)=np++;
 		
 	  }
       }	  
@@ -108,22 +108,22 @@ namespace casa{
   // to be used.  This can be dynamic, depending on the meaning of the
   // pol. axis of the visCube in the VB (which can change per VB).
   //
-  PolMapType& PolOuterProduct::makePol2CFMat_p(const Vector<Int>& vbPol, 
-					       const Vector<Int>& vbPol2ImMap,
+  PolMapType& PolOuterProduct::makePol2CFMat_p(const Vector<int>& vbPol, 
+					       const Vector<int>& vbPol2ImMap,
 					       PolMapType& outerProdNdx2VBPolMap)
   {
-    Int nVBPol=vbPol.nelements();
+    int nVBPol=vbPol.nelements();
     outerProdNdx2VBPolMap.resize(nVBPol);
-    for (Int i=0;i<nVBPol; i++)
+    for (int i=0;i<nVBPol; i++)
       if (vbPol2ImMap(i) >= 0)
 	{
-	  Int n = translateStokesToGeneric(vbPol(i));
+	  int n = translateStokesToGeneric(vbPol(i));
 	  outerProdNdx2VBPolMap(i).assign(cfIndices_p(n));
 	  //cout<<"cfIndices_p"<<cfIndices_p<<endl;
 	  if (muellerType_p == HYBRID)
             {
                 outerProdNdx2VBPolMap(i).resize(3);
-                Int n=translateStokesToGeneric(vbPol(i));
+                int n=translateStokesToGeneric(vbPol(i));
                 if (n==GPP)
                 {
                         outerProdNdx2VBPolMap(0)(0)=0; //cfIndices_p(0)(0)=0;
@@ -162,29 +162,29 @@ namespace casa{
     return outerProdNdx2VBPolMap;
   }
 
-  PolMapType& PolOuterProduct::makePol2CFMat(const Vector<Int>& vbPol, 
-					     const Vector<Int>& vbPol2ImMap)
+  PolMapType& PolOuterProduct::makePol2CFMat(const Vector<int>& vbPol, 
+					     const Vector<int>& vbPol2ImMap)
   {return makePol2CFMat_p(vbPol,vbPol2ImMap, outerProductIndex2VBPolMap_p);}
 
-  PolMapType& PolOuterProduct::makeConjPol2CFMat(const Vector<Int>& vbPol, 
-						 const Vector<Int>& /*vbPol2ImMap*/)
+  PolMapType& PolOuterProduct::makeConjPol2CFMat(const Vector<int>& vbPol, 
+						 const Vector<int>& /*vbPol2ImMap*/)
   {
-    Int nVBPol=vbPol.nelements();
+    int nVBPol=vbPol.nelements();
     // Resize the conj. index map.
     conjOuterProductIndex2VBPolMap_p.resize(nVBPol);
-    for (Int i=0;i<nVBPol;i++)
+    for (int i=0;i<nVBPol;i++)
       conjOuterProductIndex2VBPolMap_p(i).assign(outerProductIndex2VBPolMap_p(i));
     //
     // For each conjOuterProduct entry, find the equivalent entry in outerProductMap.
     // Copy of the associated index from outerProductIndex map to conjOuterProductMap
     //
-    for (uInt i=0;i<conjOuterProduct2VBPolMap_p.nelements();i++)
-      for (uInt j=0;j<conjOuterProduct2VBPolMap_p(i).nelements();j++)
+    for (unsigned int i=0;i<conjOuterProduct2VBPolMap_p.nelements();i++)
+      for (unsigned int j=0;j<conjOuterProduct2VBPolMap_p(i).nelements();j++)
 	{
-	  Int el=conjOuterProduct2VBPolMap_p(i)(j);
+	  int el=conjOuterProduct2VBPolMap_p(i)(j);
 
-	  for (uInt ii=0;ii<outerProduct2VBPolMap_p.nelements();ii++)
-	    for (uInt jj=0;jj<outerProduct2VBPolMap_p(ii).nelements();jj++)
+	  for (unsigned int ii=0;ii<outerProduct2VBPolMap_p.nelements();ii++)
+	    for (unsigned int jj=0;jj<outerProduct2VBPolMap_p(ii).nelements();jj++)
 	      if (outerProduct2VBPolMap_p(ii)(jj) == el)
 		{
 		  conjOuterProductIndex2VBPolMap_p(i)(j) = outerProductIndex2VBPolMap_p(ii)(jj); 
@@ -201,22 +201,22 @@ namespace casa{
   //
   // The muellerRows_p mapping is an internal convention and is hard coded in protected method makeMap().
   //
-  PolMapType& PolOuterProduct::makePolMat_p(const Vector<Int>& vbPol, 
-					    const Vector<Int>& vbPol2ImMap,
+  PolMapType& PolOuterProduct::makePolMat_p(const Vector<int>& vbPol, 
+					    const Vector<int>& vbPol2ImMap,
 					    PolMapType& outerProd2VBPolMap,
-					    RigidVector<RigidVector<Int, 4>, 4>& mRows)
+					    RigidVector<RigidVector<int, 4>, 4>& mRows)
   {
-    Int nVBPol=vbPol.nelements();
+    int nVBPol=vbPol.nelements();
     
     outerProd2VBPolMap.resize(nVBPol);
-    for (Int i=0; i<nVBPol; i++)
+    for (int i=0; i<nVBPol; i++)
       {
 	if (vbPol2ImMap(i) >= 0)
 	  {
 	    if (muellerType_p == DIAGONAL)
 	      {
 		outerProd2VBPolMap(i).resize(1);
-		Int n=translateStokesToGeneric(vbPol(i));
+		int n=translateStokesToGeneric(vbPol(i));
 		if (n==GPP) outerProd2VBPolMap(i)(0)=mRows(n)(0);
 		if (n==GPQ) outerProd2VBPolMap(i)(0)=mRows(n)(1);
 		if (n==GQP) outerProd2VBPolMap(i)(0)=mRows(n)(2);
@@ -225,7 +225,7 @@ namespace casa{
 	    else if (muellerType_p == FULL)
 	      {
 		outerProd2VBPolMap(i).resize(4);
-		Int n=translateStokesToGeneric(vbPol(i));
+		int n=translateStokesToGeneric(vbPol(i));
 		outerProd2VBPolMap(i).assign(mRows(n).vector());
 	//	cout<<"\n outerProd2VBPolMap: "<< outerProd2VBPolMap(i);
 	//	cout<<"\n mRows: "<< mRows(n)<< "\n";
@@ -235,7 +235,7 @@ namespace casa{
 	    else if (muellerType_p == HYBRID)
 	    {
 	    	outerProd2VBPolMap(i).resize(3);
-                Int n=translateStokesToGeneric(vbPol(i));
+                int n=translateStokesToGeneric(vbPol(i));
 		if (n==GPP)
 		{
 			outerProd2VBPolMap(0)(0)=mRows(0)(0);
@@ -274,24 +274,24 @@ namespace casa{
       }
     return outerProd2VBPolMap;
   }
-  PolMapType& PolOuterProduct::makePolMat(const Vector<Int>& vbPol, 
-					  const Vector<Int>& vbPol2ImMap)
+  PolMapType& PolOuterProduct::makePolMat(const Vector<int>& vbPol, 
+					  const Vector<int>& vbPol2ImMap)
   {return makePolMat_p(vbPol,vbPol2ImMap, outerProduct2VBPolMap_p, muellerRows_p);}
-  PolMapType& PolOuterProduct::makeConjPolMat(const Vector<Int>& vbPol, 
-					  const Vector<Int>& vbPol2ImMap)
+  PolMapType& PolOuterProduct::makeConjPolMat(const Vector<int>& vbPol, 
+					  const Vector<int>& vbPol2ImMap)
   {return makePolMat_p(vbPol,vbPol2ImMap, conjOuterProduct2VBPolMap_p, conjMuellerRows_p);}
   //
   //---------------------------------------------------------------------
   //
   void PolOuterProduct::makePolMap(const Vector<CrossPolCircular>& pols)
   {
-    for (uInt i=0;i<pols.nelements(); i++)
+    for (unsigned int i=0;i<pols.nelements(); i++)
       setElement(pols(i),i);
   }
   //---------------------------------------------------------------------
   //
   // ToDo:Make hardcoded maps for this
-  PolOuterProduct::GenericVBPol translateStokesToGeneric(const Int& vbPol)
+  PolOuterProduct::GenericVBPol translateStokesToGeneric(const int& vbPol)
   {
     if ((vbPol==Stokes::RR) || (vbPol==Stokes::XX)) return PolOuterProduct::GPP;
     if ((vbPol==Stokes::RL) || (vbPol==Stokes::XY)) return PolOuterProduct::GPQ;
@@ -302,7 +302,7 @@ namespace casa{
   //
   //---------------------------------------------------------------------
   // ToDo: Make hardcoded maps for this
-  Int translateGenericToStokes(const PolOuterProduct::GenericVBPol& gPol,
+  int translateGenericToStokes(const PolOuterProduct::GenericVBPol& gPol,
 			       const MSIter::PolFrame& polFrame)
   {
     if (polFrame==MSIter::Circular)

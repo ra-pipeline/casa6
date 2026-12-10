@@ -46,60 +46,60 @@ public:
     StatWtVarianceAndWeightCalculator(
         const std::shared_ptr<
             casacore::StatisticsAlgorithm<
-                casacore::Double,
-                casacore::Array<casacore::Float>::const_iterator,
-                casacore::Array<casacore::Bool>::const_iterator,
-                casacore::Array<casacore::Double>::const_iterator
+                double,
+                casacore::Array<float>::const_iterator,
+                casacore::Array<bool>::const_iterator,
+                casacore::Array<double>::const_iterator
             >
         > statAlg,
         std::shared_ptr<
-            std::map<casacore::uInt, std::pair<casacore::uInt, casacore::uInt>>
-        > samples, casacore::Int minSamp
+            std::map<unsigned int, std::pair<unsigned int, unsigned int>>
+        > samples, int minSamp
     );
 
     ~StatWtVarianceAndWeightCalculator();
 
     // compute the equivalent exposure weighted varaince,
     // (var_real + var_imag)/2
-    casacore::Double computeVariance(
+    double computeVariance(
         const casacore::Cube<casacore::Complex>& data,
-        const casacore::Cube<casacore::Bool>& flags,
-        const casacore::Vector<casacore::Double>& exposures, casacore::uInt spw
+        const casacore::Cube<bool>& flags,
+        const casacore::Vector<double>& exposures, unsigned int spw
     ) const;
 
     // all the exposures are used in weighting the variance, but the
     // targetExposure is divided by the equivalent variance and returned.
-    casacore::Double computeWeight(
+    double computeWeight(
         const casacore::Cube<casacore::Complex>& data,
-        const casacore::Cube<casacore::Bool>& flags,
-        const casacore::Vector<casacore::Double>& exposures,
-        casacore::uInt spw, casacore::Double targetExposure
+        const casacore::Cube<bool>& flags,
+        const casacore::Vector<double>& exposures,
+        unsigned int spw, double targetExposure
     ) const;
 
 
     // compute the exposure weighted weights.
-    casacore::Vector<casacore::Double> computeWeights(
+    casacore::Vector<double> computeWeights(
         const casacore::Cube<casacore::Complex>& data,
-        const casacore::Cube<casacore::Bool>& flags,
-        const casacore::Vector<casacore::Double>& exposures, casacore::uInt spw
+        const casacore::Cube<bool>& flags,
+        const casacore::Vector<double>& exposures, unsigned int spw
     ) const;
 
 private:
 
     std::unique_ptr<
         casacore::StatisticsAlgorithm<
-            casacore::Double,
-            casacore::Array<casacore::Float>::const_iterator,
-            casacore::Array<casacore::Bool>::const_iterator,
-            casacore::Array<casacore::Double>::const_iterator
+            double,
+            casacore::Array<float>::const_iterator,
+            casacore::Array<bool>::const_iterator,
+            casacore::Array<double>::const_iterator
         >
     > _statAlg {};
 
     mutable std::shared_ptr<
-        std::map<casacore::uInt, std::pair<casacore::uInt, casacore::uInt>>
+        std::map<unsigned int, std::pair<unsigned int, unsigned int>>
     > _samples {};
 
-    casacore::Int _minSamp;
+    int _minSamp;
 
 };
 

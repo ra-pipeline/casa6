@@ -35,7 +35,7 @@ casac::spectralline* spectralline::splattotable(const vector<std::string>& filen
 			throw AipsError("Output table name cannot be blank.");
 		}
 		Vector<String> files(filenames.size());
-		for (uInt i=0; i<filenames.size(); i++) {
+		for (unsigned int i=0; i<filenames.size(); i++) {
 			files[i] = String(filenames[i]);
 		}
 		ListConverter converter(files, tablename);
@@ -63,8 +63,8 @@ bool spectralline::open(const std::string& tablename) {
 		    ROTableRow row;
 		    TableRecord kws;
 		    String rfn[1] = {"FREQUENCY"};
-		    RORecordFieldPtr<Double> rfp[1];
-		    Double dt;
+		    RORecordFieldPtr<double> rfp[1];
+		    double dt;
 		    String vs;
 		    if (
 		    	MeasIERS::getTable(
@@ -177,7 +177,7 @@ spectralline* spectralline::search(
 		Vector<String> myQNs(0);
 		if (qns.size() != 1 || ! qns[0].empty()) {
 			myQNs.resize(qns.size());
-			for (uInt i=0; i<qns.size(); i++) {
+			for (unsigned int i=0; i<qns.size(); i++) {
 				myQNs[i] = qns[i];
 			}
 		}

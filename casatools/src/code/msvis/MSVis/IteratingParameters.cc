@@ -33,7 +33,7 @@ IteratingParameters::IteratingParameters() :
   weightScaling_p(0)
 {}
 
-IteratingParameters::IteratingParameters(Double chunkInterval, 
+IteratingParameters::IteratingParameters(double chunkInterval, 
 					 const SortColumns& sortColumns, 
 					 WeightScaling * weightScaling) :
   chunkInterval_p(chunkInterval),
@@ -59,7 +59,7 @@ IteratingParameters& IteratingParameters::operator=(const IteratingParameters& o
   return *this;
 }
 
-Double IteratingParameters::getChunkInterval() const
+double IteratingParameters::getChunkInterval() const
 {
   return chunkInterval_p;
 }
@@ -73,7 +73,7 @@ WeightScaling* IteratingParameters::getWeightScaling() const
 }
   
 
-void IteratingParameters::setChunkInterval(Double chunkInterval)
+void IteratingParameters::setChunkInterval(double chunkInterval)
 {
   ThrowIf (chunkInterval>=0, "chunkInterval must be >= 0.0");
   chunkInterval_p=chunkInterval;

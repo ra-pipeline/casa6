@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <cstdint>
 #include <nrao/VLA/VLAContinuumRecord.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/IO/ByteIO.h>
@@ -38,7 +39,7 @@ VLAContinuumRecord::VLAContinuumRecord()
 {
 }
 
-VLAContinuumRecord::VLAContinuumRecord(ByteSource& record, uInt offset)
+VLAContinuumRecord::VLAContinuumRecord(ByteSource& record, unsigned int offset)
   :VLABaselineRecord(record, offset)
 {
 }
@@ -46,7 +47,7 @@ VLAContinuumRecord::VLAContinuumRecord(ByteSource& record, uInt offset)
 VLAContinuumRecord::~VLAContinuumRecord() {
 }
 
-void VLAContinuumRecord::attach(ByteSource& record, uInt offset) {
+void VLAContinuumRecord::attach(ByteSource& record, unsigned int offset) {
   VLABaselineRecord::attach(record, offset);
 }
 
@@ -64,18 +65,18 @@ void VLAContinuumRecord::data(Array<Complex>& values) const {
     DebugAssert(values.nelements() == 4, AipsError);
   }
 
-  const Float fscale = scale();
-  const Int64 where = itsOffset + 4;
+  const float fscale = scale();
+  const std::int64_t where = itsOffset + 4;
   itsRecord.seek(where);
-  Bool isACopy;
+  bool isACopy;
   Complex* dataPtr = values.getStorage(isACopy);
   Complex* curDataPtr = dataPtr;
-  Short idata[2];
+  short idata[2];
   // #if defined(AIPS_DEBUG)
   // check on max idata value >= 16384 seems to be wrong, data identified with max value of 0 that otherwise fills OK
   // Short max = 0;
   // #endif
-  for (uInt i = 0; i < 4; i++, curDataPtr++) {
+  for (unsigned int i = 0; i < 4; i++, curDataPtr++) {
     itsRecord.read(2, idata);
     // #if defined(AIPS_DEBUG)
     // Short absData = abs(idata[0]);
@@ -83,7 +84,7 @@ void VLAContinuumRecord::data(Array<Complex>& values) const {
     // absData = abs(idata[1]);
     // if (absData > max) max = absData;
     // #endif
-    *curDataPtr = Complex (Float(idata[0])/fscale, Float(idata[1])/fscale);
+    *curDataPtr = Complex (float(idata[0])/fscale, float(idata[1])/fscale);
     itsRecord.seek(2, ByteIO::Current); // skip over the variance;
   }
   values.putStorage(dataPtr, isACopy);
@@ -92,11 +93,11 @@ void VLAContinuumRecord::data(Array<Complex>& values) const {
   // #endif
 }
 
-Vector<Bool> VLAContinuumRecord::flags() const {
-  Vector<Bool> flags(4);
-  Bool isACopy;
-  Bool* dataPtr = flags.getStorage(isACopy);
-  const Int64 where = itsOffset + 2;
+Vector<bool> VLAContinuumRecord::flags() const {
+  Vector<bool> flags(4);
+  bool isACopy;
+  bool* dataPtr = flags.getStorage(isACopy);
+  const std::int64_t where = itsOffset + 2;
   itsRecord.seek(where);
   itsRecord.read(4, dataPtr);
   flags.putStorage(dataPtr, isACopy);
@@ -113,29 +114,29 @@ Vector<Bool> VLAContinuumRecord::flags() const {
   return flags;
 }
 
-Vector<Float> VLAContinuumRecord::variance() const {
-  const Float fscale = scale();
-  const Int64 where = itsOffset + 8;
+Vector<float> VLAContinuumRecord::variance() const {
+  const float fscale = scale();
+  const std::int64_t where = itsOffset + 8;
   itsRecord.seek(where);
-  Vector<Float> var(4);
-  uShort ivar;
-  for (uInt i = 0; i < 4; i++) {
+  Vector<float> var(4);
+  unsigned short ivar;
+  for (unsigned int i = 0; i < 4; i++) {
     itsRecord >> ivar;
-    var(i) = Float(ivar)/fscale;
+    var(i) = float(ivar)/fscale;
     itsRecord.seek(4, ByteIO::Current); // skip over the data;
   }
   return var;
 }
 
-uInt VLAContinuumRecord::scale() const {
+unsigned int VLAContinuumRecord::scale() const {
   return VLABaselineRecord::scale(0u);
 }
 
-uInt VLAContinuumRecord::ant1() const {
+unsigned int VLAContinuumRecord::ant1() const {
   return VLABaselineRecord::ant1(2u);
 }
 
-uInt VLAContinuumRecord::ant2() const {
+unsigned int VLAContinuumRecord::ant2() const {
   return VLABaselineRecord::ant2(2u);
 }
   

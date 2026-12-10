@@ -47,8 +47,8 @@ Modification history:
 using namespace casacore;
 namespace casa {
 
-const uInt CalStatsPhase::NUM_ITER_UNWRAP = 50;
-const Double CalStatsPhase::NEW_RANGE_FACTOR = 5.0;
+const unsigned int CalStatsPhase::NUM_ITER_UNWRAP = 50;
+const double CalStatsPhase::NEW_RANGE_FACTOR = 5.0;
 
 // -----------------------------------------------------------------------------
 // Start of CalStatsReal class
@@ -125,10 +125,10 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-CalStatsReal::CalStatsReal( const Cube<Double>& oValue,
-    const Cube<Double>& oValueErr, const Cube<Bool>& oFlag,
-    const Vector<String>& oFeed, const Vector<Double>& oFrequency,
-    const Vector<Double>& oTime, const CalStats::AXIS& eAxisIterUserID )
+CalStatsReal::CalStatsReal( const Cube<double>& oValue,
+    const Cube<double>& oValueErr, const Cube<bool>& oFlag,
+    const Vector<String>& oFeed, const Vector<double>& oFrequency,
+    const Vector<double>& oTime, const CalStats::AXIS& eAxisIterUserID )
     : CalStats() {
 
   // Create an instance of the CalStats base class constructor and copy its
@@ -148,22 +148,22 @@ CalStatsReal::CalStatsReal( const Cube<Double>& oValue,
   eAxisNonIterID = poCS->axisNonIterID();
 
   oAxisIterFeed = Vector<String>( poCS->axisIterFeed() );
-  oAxisIterUser = Vector<Double>( poCS->axisIterUser() );
-  oAxisNonIter = Vector<Double>( poCS->axisNonIter() );
+  oAxisIterUser = Vector<double>( poCS->axisIterUser() );
+  oAxisNonIter = Vector<double>( poCS->axisNonIter() );
 
   oStatsShape = IPosition( poCS->statsShape() );
 
-  poValue = new Cube<Double>( poCS->value() );
-  poValueErr = new Cube<Double>( poCS->valueErr() );
-  poFlag = new Cube<Bool>( poCS->flag() );
+  poValue = new Cube<double>( poCS->value() );
+  poValueErr = new Cube<double>( poCS->valueErr() );
+  poFlag = new Cube<bool>( poCS->flag() );
 
-  poValueIter = new ArrayIterator<Double>( *poValue, oAxisIterID, false );
+  poValueIter = new ArrayIterator<double>( *poValue, oAxisIterID, false );
   poValueIter->reset();
 
-  poValueErrIter = new ArrayIterator<Double>( *poValueErr, oAxisIterID, false );
+  poValueErrIter = new ArrayIterator<double>( *poValueErr, oAxisIterID, false );
   poValueErrIter->reset();
 
-  poFlagIter = new ArrayIterator<Bool>( *poFlag, oAxisIterID, false );
+  poFlagIter = new ArrayIterator<bool>( *poFlag, oAxisIterID, false );
   poFlagIter->reset();
 
   delete poCS;
@@ -312,16 +312,16 @@ Modification history:
 // -----------------------------------------------------------------------------
 
 CalStatsAmp::CalStatsAmp( const Cube<DComplex>& oValue,
-    const Cube<Double>& oValueErr, const Cube<Bool>& oFlag,
-    const Vector<String>& oFeed, const Vector<Double>& oFrequency,
-    const Vector<Double>& oTime, const CalStats::AXIS& eAxisIterUserID,
-    const Bool& bNorm ) : CalStats() {
+    const Cube<double>& oValueErr, const Cube<bool>& oFlag,
+    const Vector<String>& oFeed, const Vector<double>& oFrequency,
+    const Vector<double>& oTime, const CalStats::AXIS& eAxisIterUserID,
+    const bool& bNorm ) : CalStats() {
 
   // Calculate the amplitudes and their errors
 
-  Cube<Double> oAmp( amplitude( oValue ) );
+  Cube<double> oAmp( amplitude( oValue ) );
 
-  Cube<Double> oAmpErr = oValueErr.copy();
+  Cube<double> oAmpErr = oValueErr.copy();
 
 
   // Create the iterators.  The input flag cube is copied since it cannot be
@@ -329,18 +329,18 @@ CalStatsAmp::CalStatsAmp( const Cube<DComplex>& oValue,
 
   IPosition oIterShape( 2, (ssize_t) CalStats::FEED, eAxisIterUserID );
 
-  Cube<Bool> oFlagCopy( oFlag.copy() );
-  ArrayIterator<Bool> oFlagIter( oFlagCopy, oIterShape, false );
+  Cube<bool> oFlagCopy( oFlag.copy() );
+  ArrayIterator<bool> oFlagIter( oFlagCopy, oIterShape, false );
 
-  ArrayIterator<Double> oAmpIter( oAmp, oIterShape, false );
-  ArrayIterator<Double> oAmpErrIter( oAmpErr, oIterShape, false );
+  ArrayIterator<double> oAmpIter( oAmp, oIterShape, false );
+  ArrayIterator<double> oAmpErrIter( oAmpErr, oIterShape, false );
 
 
   // If selected, normalize the amplitudes and their errors
 
   while ( bNorm && !oAmpIter.pastEnd() ) {
 
-    uInt uiNumAbs = 0;
+    unsigned int uiNumAbs = 0;
     if ( eAxisIterUserID == CalStats::TIME ) {
       uiNumAbs = oFrequency.nelements();
     } else {
@@ -354,9 +354,9 @@ CalStatsAmp::CalStatsAmp( const Cube<DComplex>& oValue,
 
     IPosition oShape( 1, uiNumAbs );
 
-    Vector<Bool> oFlagV( oFlagIter.array().copy().reform(oShape) );
-    Vector<Double> oAmpV( oAmpIter.array().copy().reform(oShape) );
-    Vector<Double> oAmpErrV( oAmpErrIter.array().copy().reform(oShape) );
+    Vector<bool> oFlagV( oFlagIter.array().copy().reform(oShape) );
+    Vector<double> oAmpV( oAmpIter.array().copy().reform(oShape) );
+    Vector<double> oAmpErrV( oAmpErrIter.array().copy().reform(oShape) );
 
     norm( oAmpV, oAmpErrV, oFlagV );
 
@@ -386,22 +386,22 @@ CalStatsAmp::CalStatsAmp( const Cube<DComplex>& oValue,
   eAxisNonIterID = poCS->axisNonIterID();
 
   oAxisIterFeed = Vector<String>( poCS->axisIterFeed() );
-  oAxisIterUser = Vector<Double>( poCS->axisIterUser() );
-  oAxisNonIter = Vector<Double>( poCS->axisNonIter() );
+  oAxisIterUser = Vector<double>( poCS->axisIterUser() );
+  oAxisNonIter = Vector<double>( poCS->axisNonIter() );
 
   oStatsShape = IPosition( poCS->statsShape() );
 
-  poValue = new Cube<Double>( poCS->value() );
-  poValueErr = new Cube<Double>( poCS->valueErr() );
-  poFlag = new Cube<Bool>( poCS->flag() );
+  poValue = new Cube<double>( poCS->value() );
+  poValueErr = new Cube<double>( poCS->valueErr() );
+  poFlag = new Cube<bool>( poCS->flag() );
 
-  poValueIter = new ArrayIterator<Double>( *poValue, oAxisIterID, false );
+  poValueIter = new ArrayIterator<double>( *poValue, oAxisIterID, false );
   poValueIter->reset();
 
-  poValueErrIter = new ArrayIterator<Double>( *poValueErr, oAxisIterID, false );
+  poValueErrIter = new ArrayIterator<double>( *poValueErr, oAxisIterID, false );
   poValueErrIter->reset();
 
-  poFlagIter = new ArrayIterator<Bool>( *poFlag, oAxisIterID, false );
+  poFlagIter = new ArrayIterator<bool>( *poFlag, oAxisIterID, false );
   poFlagIter->reset();
 
   delete poCS;
@@ -496,21 +496,21 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-void CalStatsAmp::norm( Vector<Double>& oAmp, Vector<Double>& oAmpErr,
-    Vector<Bool>& oFlag ) {
+void CalStatsAmp::norm( Vector<double>& oAmp, Vector<double>& oAmpErr,
+    Vector<bool>& oFlag ) {
 
   // Eliminate the flagged amplitudes and their errors
 
-  MaskedArray<Double> oAmpM( oAmp, !oFlag );
-  Vector<Double> oAmpC( oAmpM.getCompressedArray() );
+  MaskedArray<double> oAmpM( oAmp, !oFlag );
+  Vector<double> oAmpC( oAmpM.getCompressedArray() );
 
-  MaskedArray<Double> oAmpErrM( oAmpErr, !oFlag );
-  Vector<Double> oAmpErrC( oAmpErrM.getCompressedArray() );
+  MaskedArray<double> oAmpErrM( oAmpErr, !oFlag );
+  Vector<double> oAmpErrC( oAmpErrM.getCompressedArray() );
 
 
   // Return if the length of the abscissa is unity
 
-  uInt uiNumAbsC = oAmpC.nelements();
+  unsigned int uiNumAbsC = oAmpC.nelements();
 
   if ( uiNumAbsC <= 1 ) {
     LogIO log( LogOrigin( "CalStatsAmp", "norm", WHERE ) );
@@ -526,14 +526,14 @@ void CalStatsAmp::norm( Vector<Double>& oAmp, Vector<Double>& oAmpErr,
   // Normalize the amplitudes and their errors along the abscissa.  Flag all low
   // amplitudes.
 
-  Double dAmpMax = max( oAmpC );
+  double dAmpMax = max( oAmpC );
 
-  Vector<Bool> oFlagLow( oAmp <= (Double) 1.0E-08*dAmpMax );
+  Vector<bool> oFlagLow( oAmp <= (double) 1.0E-08*dAmpMax );
   oFlag = oFlag || oFlagLow;
 
-  uInt uiNumAbs = oAmp.nelements();
+  unsigned int uiNumAbs = oAmp.nelements();
 
-  for ( uInt a=0; a<uiNumAbs; a++ ) {
+  for ( unsigned int a=0; a<uiNumAbs; a++ ) {
     if ( !oFlag[a] ) {
       oAmp[a] /= dAmpMax;
       oAmpErr[a] /= dAmpMax;
@@ -693,16 +693,16 @@ Modification history:
 // -----------------------------------------------------------------------------
 
 CalStatsPhase::CalStatsPhase( const Cube<DComplex>& oValue,
-    const Cube<Double>& oValueErr, const Cube<Bool>& oFlag,
-    const Vector<String>& oFeed, const Vector<Double>& oFrequency,
-    const Vector<Double>& oTime, const CalStats::AXIS& eAxisIterUserID,
-    const Bool& bUnwrap, const Double& dJumpMax ) : CalStats() {
+    const Cube<double>& oValueErr, const Cube<bool>& oFlag,
+    const Vector<String>& oFeed, const Vector<double>& oFrequency,
+    const Vector<double>& oTime, const CalStats::AXIS& eAxisIterUserID,
+    const bool& bUnwrap, const double& dJumpMax ) : CalStats() {
 
   // Calculate the phases and the initial phase error cube (set to 0.0)
 
-  Cube<Double> oPhase( phase(oValue) );
+  Cube<double> oPhase( phase(oValue) );
 
-  Cube<Double> oPhaseErr( oPhase.shape() );
+  Cube<double> oPhaseErr( oPhase.shape() );
 
 
   // Create the iterators.  The input flag cube is copied since it cannot be
@@ -711,20 +711,20 @@ CalStatsPhase::CalStatsPhase( const Cube<DComplex>& oValue,
   IPosition oIterShape( 2, (ssize_t) CalStats::FEED, eAxisIterUserID );
 
   ReadOnlyArrayIterator<DComplex> oValueIter( oValue, oIterShape, false );
-  ReadOnlyArrayIterator<Double> oValueErrIter( oValueErr, oIterShape, false );
+  ReadOnlyArrayIterator<double> oValueErrIter( oValueErr, oIterShape, false );
 
-  Cube<Bool> oFlagCopy( oFlag.copy() );
-  ArrayIterator<Bool> oFlagIter( oFlagCopy, oIterShape, false );
+  Cube<bool> oFlagCopy( oFlag.copy() );
+  ArrayIterator<bool> oFlagIter( oFlagCopy, oIterShape, false );
 
-  ArrayIterator<Double> oPhaseIter( oPhase, oIterShape, false );
-  ArrayIterator<Double> oPhaseErrIter( oPhaseErr, oIterShape, false );
+  ArrayIterator<double> oPhaseIter( oPhase, oIterShape, false );
+  ArrayIterator<double> oPhaseErrIter( oPhaseErr, oIterShape, false );
 
 
   // If selected, unwrap the phases
 
   while ( bUnwrap && !oPhaseIter.pastEnd() ) {
 
-    uInt uiNumAbs = 0;
+    unsigned int uiNumAbs = 0;
     if ( eAxisIterUserID == CalStats::TIME ) {
       uiNumAbs = oFrequency.nelements();
     } else {
@@ -738,8 +738,8 @@ CalStatsPhase::CalStatsPhase( const Cube<DComplex>& oValue,
 
     IPosition oShape( 1, uiNumAbs );
 
-    Vector<Bool> oFlagV( oFlagIter.array().copy().reform(oShape) );
-    Vector<Double> oPhaseV( oPhaseIter.array().copy().reform(oShape) );
+    Vector<bool> oFlagV( oFlagIter.array().copy().reform(oShape) );
+    Vector<double> oPhaseV( oPhaseIter.array().copy().reform(oShape) );
 
     if ( eAxisIterUserID == CalStats::TIME ) {
       if ( dJumpMax == 0.0 ) {
@@ -771,27 +771,27 @@ CalStatsPhase::CalStatsPhase( const Cube<DComplex>& oValue,
 
   while ( !oValueIter.pastEnd() ) {
 
-    uInt uiNumAbs = oValueIter.array().nelements();
+    unsigned int uiNumAbs = oValueIter.array().nelements();
     IPosition oShape( 1, uiNumAbs );
 
-    Vector<Double> oPhaseErrV( oShape );
+    Vector<double> oPhaseErrV( oShape );
 
     Vector<DComplex> oValueV( oValueIter.array().copy().reform(oShape) );
-    Vector<Double> oValueErrV( oValueErrIter.array().copy().reform(oShape) );
+    Vector<double> oValueErrV( oValueErrIter.array().copy().reform(oShape) );
 
-    Vector<Double> oAmpV( amplitude(oValueV) );
+    Vector<double> oAmpV( amplitude(oValueV) );
 
-    Vector<Bool> oFlagV( oFlagIter.array().copy().reform(oShape) );
-    Vector<Bool> oFlagLow( oAmpV <= oValueErrV/((Double) M_PI) );
+    Vector<bool> oFlagV( oFlagIter.array().copy().reform(oShape) );
+    Vector<bool> oFlagLow( oAmpV <= oValueErrV/((double) M_PI) );
 
     oFlagV = oFlagV || oFlagLow;
     oFlagIter.array() = oFlagV;
 
-    for ( uInt a=0; a<uiNumAbs; a++ ) {
+    for ( unsigned int a=0; a<uiNumAbs; a++ ) {
       if ( !oFlagV[a] ) {
         oPhaseErrV[a] = oValueErrV[a] / oAmpV[a];
       } else {
-        oPhaseErrV[a] = (Double) M_PI;
+        oPhaseErrV[a] = (double) M_PI;
       }
     }
 
@@ -820,22 +820,22 @@ CalStatsPhase::CalStatsPhase( const Cube<DComplex>& oValue,
   eAxisNonIterID = poCS->axisNonIterID();
 
   oAxisIterFeed = Vector<String>( poCS->axisIterFeed() );
-  oAxisIterUser = Vector<Double>( poCS->axisIterUser() );
-  oAxisNonIter = Vector<Double>( poCS->axisNonIter() );
+  oAxisIterUser = Vector<double>( poCS->axisIterUser() );
+  oAxisNonIter = Vector<double>( poCS->axisNonIter() );
 
   oStatsShape = IPosition( poCS->statsShape() );
 
-  poValue = new Cube<Double>( poCS->value() );
-  poValueErr = new Cube<Double>( poCS->valueErr() );
-  poFlag = new Cube<Bool>( poCS->flag() );
+  poValue = new Cube<double>( poCS->value() );
+  poValueErr = new Cube<double>( poCS->valueErr() );
+  poFlag = new Cube<bool>( poCS->flag() );
 
-  poValueIter = new ArrayIterator<Double>( *poValue, oAxisIterID, false );
+  poValueIter = new ArrayIterator<double>( *poValue, oAxisIterID, false );
   poValueIter->reset();
 
-  poValueErrIter = new ArrayIterator<Double>( *poValueErr, oAxisIterID, false );
+  poValueErrIter = new ArrayIterator<double>( *poValueErr, oAxisIterID, false );
   poValueErrIter->reset();
 
-  poFlagIter = new ArrayIterator<Bool>( *poFlag, oAxisIterID, false );
+  poFlagIter = new ArrayIterator<bool>( *poFlag, oAxisIterID, false );
   poFlagIter->reset();
 
   delete poCS;
@@ -926,25 +926,25 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-void CalStatsPhase::unwrapSimple( Vector<Double>& oPhase,
-    const Double& dJumpMax, const Vector<Bool>& oFlag ) {
+void CalStatsPhase::unwrapSimple( Vector<double>& oPhase,
+    const double& dJumpMax, const Vector<bool>& oFlag ) {
 
   // Initialize the number of elements and make an immutable copy of the input
   // phase vector
 
-  uInt uiNumAbs = oPhase.nelements();
+  unsigned int uiNumAbs = oPhase.nelements();
 
-  Vector<Double> oPhaseIn( oPhase.copy() );
+  Vector<double> oPhaseIn( oPhase.copy() );
 
 
   // Perform the simple unwrapping.  The unwrapping occurs if subsequent points
   // are both within dJumpMax of M_PI or -M_PI.  Flagged data are ignored.
 
-  for ( uInt a=1; a<uiNumAbs; a++ ) {
+  for ( unsigned int a=1; a<uiNumAbs; a++ ) {
 
     if ( oFlag[a-1] ) continue;
 
-    uInt a2 = 0;
+    unsigned int a2 = 0;
     for ( a2=a; a2<uiNumAbs; a2++ ) {
       if ( !oFlag[a2] ) break;
     }
@@ -953,13 +953,13 @@ void CalStatsPhase::unwrapSimple( Vector<Double>& oPhase,
     // The first point is a little less than +M_PI and the second point is a
     // little more than -M_PI, add 2.0*M_PI to the second point
     if ( M_PI-oPhaseIn[a-1] <= dJumpMax && M_PI+oPhaseIn[a2] <= dJumpMax ) {
-      for ( uInt a3=a2; a3<uiNumAbs; a3++ ) oPhase[a3] += 2.0 * M_PI;
+      for ( unsigned int a3=a2; a3<uiNumAbs; a3++ ) oPhase[a3] += 2.0 * M_PI;
     }
 
     // The first point is a little more than -M_PI and the second point is a
     // little less than +M_PI, subtract 2.0*M_PI from the second point
     if ( M_PI+oPhaseIn[a-1] <= dJumpMax && M_PI-oPhaseIn[a2] <= dJumpMax ) {
-      for ( uInt a3=a2; a3<uiNumAbs; a3++ ) oPhase[a3] -= 2.0 * M_PI;
+      for ( unsigned int a3=a2; a3<uiNumAbs; a3++ ) oPhase[a3] -= 2.0 * M_PI;
     }
 
   }
@@ -1067,21 +1067,21 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-void CalStatsPhase::unwrapGD( Vector<Double>& oPhase,
-    const Vector<Double>& oFrequency, const Vector<Bool>& oFlag ) {
+void CalStatsPhase::unwrapGD( Vector<double>& oPhase,
+    const Vector<double>& oFrequency, const Vector<bool>& oFlag ) {
 
   // Eliminate the flagged phases and frequencies
 
-  MaskedArray<Double> oPhaseM( oPhase, !oFlag );
-  Vector<Double> oPhaseC( oPhaseM.getCompressedArray() );
+  MaskedArray<double> oPhaseM( oPhase, !oFlag );
+  Vector<double> oPhaseC( oPhaseM.getCompressedArray() );
 
-  MaskedArray<Double> oFrequencyM( oFrequency, !oFlag );
-  Vector<Double> oFrequencyC( oFrequencyM.getCompressedArray() );
+  MaskedArray<double> oFrequencyM( oFrequency, !oFlag );
+  Vector<double> oFrequencyC( oFrequencyM.getCompressedArray() );
 
 
   // Return if the length of the frequency axis is unity
 
-  uInt uiNumFrequencyC = oFrequencyC.nelements();
+  unsigned int uiNumFrequencyC = oFrequencyC.nelements();
 
   if ( uiNumFrequencyC <= 1 ) {
     LogIO log( LogOrigin( "CalStatsPhase", "unwrap", WHERE ) );
@@ -1096,17 +1096,17 @@ void CalStatsPhase::unwrapGD( Vector<Double>& oPhase,
   // spectral windows, some of the frequency increments may be zero if the
   // duplicate channels are not flagged.  Make sure to ignore all zeros.
 
-  Vector<Double> oFreqDeltaC( uiNumFrequencyC-1 );
+  Vector<double> oFreqDeltaC( uiNumFrequencyC-1 );
 
-  for ( uInt f=1; f<uiNumFrequencyC; f++ ) {
+  for ( unsigned int f=1; f<uiNumFrequencyC; f++ ) {
     oFreqDeltaC[f-1] = oFrequencyC[f] - oFrequencyC[f-1];
   }
 
   Sort::Order eOrder = Sort::Ascending;
-  Int iOptions = Sort::QuickSort;
-  GenSort<Double>::sort( oFreqDeltaC, eOrder, (int) iOptions );
+  int iOptions = Sort::QuickSort;
+  GenSort<double>::sort( oFreqDeltaC, eOrder, (int) iOptions );
 
-  uInt fD = 0;
+  unsigned int fD = 0;
   for ( fD=0; fD<uiNumFrequencyC-1; fD++ ) {
     if ( oFreqDeltaC[fD] != 0.0 ) break;
   }
@@ -1116,41 +1116,41 @@ void CalStatsPhase::unwrapGD( Vector<Double>& oPhase,
     log << "Something is very wrong with the frequencies" << LogIO::EXCEPTION;
   }
 
-  Double dFreqDeltaC = oFreqDeltaC[fD];
+  double dFreqDeltaC = oFreqDeltaC[fD];
 
 
   // Calculate the maximum frequency
 
-  Double dFreqMaxC = max( oFrequencyC );
+  double dFreqMaxC = max( oFrequencyC );
 
 
   // Calculate the initial time increment and range
 
-  Double dTimeDelta = 0.5 / dFreqMaxC;
+  double dTimeDelta = 0.5 / dFreqMaxC;
 
-  Double dTimeRange = 1.0 / dFreqDeltaC;
+  double dTimeRange = 1.0 / dFreqDeltaC;
 
 
   // Initialize the time vector.  The center of the time range is zero group
   // delay.
 
-  uInt uiNumTime = (uInt) fabs( dTimeRange/dTimeDelta + 1.0 );
+  unsigned int uiNumTime = (unsigned int) fabs( dTimeRange/dTimeDelta + 1.0 );
 
-  Vector<Double> oTime( uiNumTime );
-  indgen<Double>( oTime, 0.0-0.5*dTimeRange, dTimeDelta );
+  Vector<double> oTime( uiNumTime );
+  indgen<double>( oTime, 0.0-0.5*dTimeRange, dTimeDelta );
 
 
   // Form the squared magnitude of the initial fringe packet and find the group
   // delay
 
-  Vector<Double> oFringePacket( fringePacket2( oPhaseC, oFrequencyC, oTime ) );
+  Vector<double> oFringePacket( fringePacket2( oPhaseC, oFrequencyC, oTime ) );
 
-  Double dGroupDelay = maxLocation<Double>( oTime, oFringePacket );
+  double dGroupDelay = maxLocation<double>( oTime, oFringePacket );
 
 
   // Initialize the number of iterations
 
-  uInt uiNumIter = 0;
+  unsigned int uiNumIter = 0;
 
 
   // Iteratively improve the group delay estimate
@@ -1158,12 +1158,12 @@ void CalStatsPhase::unwrapGD( Vector<Double>& oPhase,
   while ( uiNumIter < NUM_ITER_UNWRAP ) {
 
     dTimeRange = NEW_RANGE_FACTOR * dTimeDelta;
-    Double dTimeDeltaNew = dTimeRange / (uiNumTime+1);
+    double dTimeDeltaNew = dTimeRange / (uiNumTime+1);
 
-    indgen<Double>( oTime, dGroupDelay-0.5*dTimeDelta, dTimeDeltaNew );
+    indgen<double>( oTime, dGroupDelay-0.5*dTimeDelta, dTimeDeltaNew );
 
     oFringePacket = fringePacket2( oPhaseC, oFrequencyC, oTime );
-    Double dGroupDelayNew = maxLocation<Double>( oTime, oFringePacket );
+    double dGroupDelayNew = maxLocation<double>( oTime, oFringePacket );
 
     if ( fabs(dGroupDelayNew-dGroupDelay)/dTimeDelta < 1.0E-08 ) break;
 
@@ -1194,32 +1194,32 @@ void CalStatsPhase::unwrapGD( Vector<Double>& oPhase,
   // Calculate the differential phases, which are the input phases minus the
   // group delay.  Make sure to subtract the initial value from all values.
 
-  uInt uiNumFrequency = oFrequency.nelements();
+  unsigned int uiNumFrequency = oFrequency.nelements();
 
-  Vector<Double> oDiffPhase( oPhase - 2.0*M_PI*oFrequency*dGroupDelay );
+  Vector<double> oDiffPhase( oPhase - 2.0*M_PI*oFrequency*dGroupDelay );
   oDiffPhase -= oDiffPhase[0];
 
 
   // If phase wraps are found, unwrap them.  Flagged data are not unwrapped.
 
-  for ( uInt f=1; f<uiNumFrequency; f++ ) {
+  for ( unsigned int f=1; f<uiNumFrequency; f++ ) {
 
     if ( oFlag[f-1] ) continue;
 
-    uInt f2 = 0;
+    unsigned int f2 = 0;
     for ( f2=f; f2<uiNumFrequency; f2++ ) if ( !oFlag[f2] ) break;
 
     if ( f2 >= uiNumFrequency ) break;
 
-    Double dDiffPhase = oDiffPhase[f2] - oDiffPhase[f-1];
+    double dDiffPhase = oDiffPhase[f2] - oDiffPhase[f-1];
 
-    Int N = 0;
+    int N = 0;
     while ( dDiffPhase + 2.0*M_PI*N <= -M_PI ) N++;
     while ( dDiffPhase + 2.0*M_PI*N > M_PI ) N--;
 
     if ( N == 0 ) continue;
 
-    for ( uInt f3=f2; f3<uiNumFrequency; f3++ ) oPhase[f3] += 2.0 * M_PI * N;
+    for ( unsigned int f3=f2; f3<uiNumFrequency; f3++ ) oPhase[f3] += 2.0 * M_PI * N;
 
   }
 
@@ -1264,25 +1264,25 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<Double>& CalStatsPhase::fringePacket2( const Vector<Double>& oPhase,
-    const Vector<Double>& oFrequency, const Vector<Double>& oTime ) {
+Vector<double>& CalStatsPhase::fringePacket2( const Vector<double>& oPhase,
+    const Vector<double>& oFrequency, const Vector<double>& oTime ) {
 
   // Initialize the pointer to the squared-amplitude fringe packet
 
-  uInt uiNumTime = oTime.nelements();
+  unsigned int uiNumTime = oTime.nelements();
 
-  Vector<Double>* poFringePacket;
-  poFringePacket = new Vector<Double>( uiNumTime, 0.0 );
+  Vector<double>* poFringePacket;
+  poFringePacket = new Vector<double>( uiNumTime, 0.0 );
 
 
   // Calculate the complex fringe packet for all times using all frequencies and
   // phases
 
-  uInt uiNumFrequency = oFrequency.nelements();
+  unsigned int uiNumFrequency = oFrequency.nelements();
 
   Vector<DComplex> oFringePacketC( uiNumTime, DComplex( 0.0, 0.0 ) );
 
-  for ( uInt f=0; f<uiNumFrequency; f++ ) {
+  for ( unsigned int f=0; f<uiNumFrequency; f++ ) {
     Vector<DComplex> oFringePacketCF( uiNumTime, DComplex( 0.0, 0.0 ) );
     setReal( oFringePacketCF, cos( 2.0*M_PI*oFrequency[f]*oTime - oPhase[f] ) );
     setImag( oFringePacketCF, sin( 2.0*M_PI*oFrequency[f]*oTime - oPhase[f] ) );
@@ -1293,7 +1293,7 @@ Vector<Double>& CalStatsPhase::fringePacket2( const Vector<Double>& oPhase,
   // Calculate and return the reference to the squared-amplitude fringe packet
 
   *poFringePacket = square( amplitude( oFringePacketC ) );
-  *poFringePacket /= (Double) uiNumFrequency * uiNumFrequency;
+  *poFringePacket /= (double) uiNumFrequency * uiNumFrequency;
 
   return( *poFringePacket );
 

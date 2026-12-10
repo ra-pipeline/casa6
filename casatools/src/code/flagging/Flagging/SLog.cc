@@ -83,7 +83,7 @@ void SLog::FnPass(String fnname, String clname) {
 void SLog::out(const String &msg, const String& /*fnname*/,
                const String& /*clname*/,
 	       LogMessage::Priority msglevel,
-	       Bool onconsole) {
+	       bool onconsole) {
    if (msglevel >= LOGLEVEL) {
       priority(msglevel);
       output() << (const char *)msg.c_str();

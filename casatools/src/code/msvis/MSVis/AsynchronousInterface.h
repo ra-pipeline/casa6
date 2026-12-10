@@ -62,35 +62,35 @@ public:
 
     ChannelSelection () {}
 
-    ChannelSelection (const casacore::Block< casacore::Vector<casacore::Int> > & blockNGroup,
-                      const casacore::Block< casacore::Vector<casacore::Int> > & blockStart,
-                      const casacore::Block< casacore::Vector<casacore::Int> > & blockWidth,
-                      const casacore::Block< casacore::Vector<casacore::Int> > & blockIncr,
-                      const casacore::Block< casacore::Vector<casacore::Int> > & blockSpw);
+    ChannelSelection (const casacore::Block< casacore::Vector<int> > & blockNGroup,
+                      const casacore::Block< casacore::Vector<int> > & blockStart,
+                      const casacore::Block< casacore::Vector<int> > & blockWidth,
+                      const casacore::Block< casacore::Vector<int> > & blockIncr,
+                      const casacore::Block< casacore::Vector<int> > & blockSpw);
 
     ChannelSelection (const ChannelSelection & other);
     ChannelSelection & operator= (const ChannelSelection & other);
 
 
     void
-    get (casacore::Block< casacore::Vector<casacore::Int> > & blockNGroup,
-         casacore::Block< casacore::Vector<casacore::Int> > & blockStart,
-         casacore::Block< casacore::Vector<casacore::Int> > & blockWidth,
-         casacore::Block< casacore::Vector<casacore::Int> > & blockIncr,
-         casacore::Block< casacore::Vector<casacore::Int> > & blockSpw) const;
+    get (casacore::Block< casacore::Vector<int> > & blockNGroup,
+         casacore::Block< casacore::Vector<int> > & blockStart,
+         casacore::Block< casacore::Vector<int> > & blockWidth,
+         casacore::Block< casacore::Vector<int> > & blockIncr,
+         casacore::Block< casacore::Vector<int> > & blockSpw) const;
 
 protected:
 
-    void copyBlock (const casacore::Block <casacore::Vector<casacore::Int> > & src,
-                    casacore::Block <casacore::Vector<casacore::Int> > & to) const;
+    void copyBlock (const casacore::Block <casacore::Vector<int> > & src,
+                    casacore::Block <casacore::Vector<int> > & to) const;
 
 private:
 
-    casacore::Block< casacore::Vector<casacore::Int> > blockNGroup_p;
-    casacore::Block< casacore::Vector<casacore::Int> > blockStart_p;
-    casacore::Block< casacore::Vector<casacore::Int> > blockWidth_p;
-    casacore::Block< casacore::Vector<casacore::Int> > blockIncr_p;
-    casacore::Block< casacore::Vector<casacore::Int> > blockSpw_p;
+    casacore::Block< casacore::Vector<int> > blockNGroup_p;
+    casacore::Block< casacore::Vector<int> > blockStart_p;
+    casacore::Block< casacore::Vector<int> > blockWidth_p;
+    casacore::Block< casacore::Vector<int> > blockIncr_p;
+    casacore::Block< casacore::Vector<int> > blockSpw_p;
 };
 
 
@@ -98,28 +98,28 @@ class SelectChannelModifier : public RoviaModifier {
 
 public:
 
-    SelectChannelModifier (casacore::Int nGroup, casacore::Int start, casacore::Int width, casacore::Int increment, casacore::Int spectralWindow);
-    SelectChannelModifier (const casacore::Block< casacore::Vector<casacore::Int> > & blockNGroup,
-                           const casacore::Block< casacore::Vector<casacore::Int> > & blockStart,
-                           const casacore::Block< casacore::Vector<casacore::Int> > & blockWidth,
-                           const casacore::Block< casacore::Vector<casacore::Int> > & blockIncr,
-                           const casacore::Block< casacore::Vector<casacore::Int> > & blockSpw);
+    SelectChannelModifier (int nGroup, int start, int width, int increment, int spectralWindow);
+    SelectChannelModifier (const casacore::Block< casacore::Vector<int> > & blockNGroup,
+                           const casacore::Block< casacore::Vector<int> > & blockStart,
+                           const casacore::Block< casacore::Vector<int> > & blockWidth,
+                           const casacore::Block< casacore::Vector<int> > & blockIncr,
+                           const casacore::Block< casacore::Vector<int> > & blockSpw);
 
     void apply (ROVisibilityIterator *) const;
 
 private:
 
-    casacore::Bool channelBlocks_p;
+    bool channelBlocks_p;
     ChannelSelection channelSelection_p;
-    casacore::Int increment_p;
-    casacore::Int nGroup_p;
-    casacore::Int spectralWindow_p;
-    casacore::Int start_p;
-    casacore::Int width_p;
+    int increment_p;
+    int nGroup_p;
+    int spectralWindow_p;
+    int start_p;
+    int width_p;
 
     void print (std::ostream & o) const;
-    casacore::String toCsv (const casacore::Block< casacore::Vector<casacore::Int> > & bv) const;
-    casacore::String toCsv (const casacore::Vector<casacore::Int> & v) const;
+    casacore::String toCsv (const casacore::Block< casacore::Vector<int> > & bv) const;
+    casacore::String toCsv (const casacore::Vector<int> & v) const;
 
 };
 
@@ -127,12 +127,12 @@ class SetIntervalModifier : public RoviaModifier {
 
 public:
 
-    SetIntervalModifier  (casacore::Double timeInterval);
+    SetIntervalModifier  (double timeInterval);
     void apply (ROVisibilityIterator *) const;
 
 private:
 
-    casacore::Double timeInterval_p;
+    double timeInterval_p;
 
     void print (std::ostream & o) const;
 };
@@ -142,16 +142,16 @@ class SetRowBlockingModifier : public RoviaModifier {
 
 public:
 
-    SetRowBlockingModifier (casacore::Int nRows);
+    SetRowBlockingModifier (int nRows);
     void apply (ROVisibilityIterator *) const;
 
 private:
 
-    casacore::Int nRows_p;
-    casacore::Int nGroup_p;
-    casacore::Int spectralWindow_p;
-    casacore::Int start_p;
-    casacore::Int width_p;
+    int nRows_p;
+    int nGroup_p;
+    int spectralWindow_p;
+    int start_p;
+    int width_p;
 
     void print (std::ostream & o) const;
 };
@@ -178,15 +178,15 @@ class SelectVelocityModifier : public RoviaModifier {
 
 public:
 
-    SelectVelocityModifier (casacore::Int nChan, const casacore::MVRadialVelocity& vStart, const casacore::MVRadialVelocity& vInc,
-                            casacore::MRadialVelocity::Types rvType, casacore::MDoppler::Types dType, casacore::Bool precise);
+    SelectVelocityModifier (int nChan, const casacore::MVRadialVelocity& vStart, const casacore::MVRadialVelocity& vInc,
+                            casacore::MRadialVelocity::Types rvType, casacore::MDoppler::Types dType, bool precise);
     void apply (ROVisibilityIterator *) const;
 
 private:
 
     casacore::MDoppler::Types dType_p;
-    casacore::Int nChan_p;
-    casacore::Bool precise_p;
+    int nChan_p;
+    bool precise_p;
     casacore::MRadialVelocity::Types rvType_p;
     casacore::MVRadialVelocity vInc_p;
     casacore::MVRadialVelocity vStart_p;
@@ -261,7 +261,7 @@ public:
     SubChunkPair  getSubChunkPair () const;
     VisBufferAsync * getVisBuffer ();
     //const VisBufferAsync * getVisBuffer () const;
-    casacore::Bool isSubChunk (SubChunkPair) const;
+    bool isSubChunk (SubChunkPair) const;
 
     VisBufferAsync * releaseVisBufferAsync ();
     void reset ();
@@ -370,18 +370,18 @@ class VlaData {
 
 public:
 
-    VlaData (casacore::Int maxNBuffers, async::Mutex & mutex);
+    VlaData (int maxNBuffers, async::Mutex & mutex);
     ~VlaData ();
 
-    casacore::Bool fillCanStart () const;
+    bool fillCanStart () const;
     void fillComplete (VlaDatum * datum);
     VlaDatum * fillStart (SubChunkPair, const ThreadTimes & fillStartTime);
     asyncio::ChannelSelection getChannelSelection () const;
     void initialize (const AsynchronousInterface *);
-    void insertValidChunk (casacore::Int chunkNumber);
+    void insertValidChunk (int chunkNumber);
     void insertValidSubChunk (SubChunkPair);
-    casacore::Bool isValidChunk (casacore::Int chunkNumber) const;
-    casacore::Bool isValidSubChunk (SubChunkPair) const;
+    bool isValidChunk (int chunkNumber) const;
+    bool isValidSubChunk (SubChunkPair) const;
     void readComplete (SubChunkPair);
     VisBufferAsync * readStart (SubChunkPair);
     void resetBufferData ();
@@ -400,7 +400,7 @@ protected:
 private:
 
     typedef std::queue<VlaDatum *> Data;
-    typedef std::queue<casacore::Int> ValidChunks;
+    typedef std::queue<int> ValidChunks;
     typedef std::queue<SubChunkPair> ValidSubChunks;
 
     class Timing {
@@ -424,22 +424,22 @@ private:
     asyncio::ChannelSelection     channelSelection_p; // last channels selected for the VI in use
     Data                          data_p;             // Buffer queue
     const AsynchronousInterface * interface_p;
-    const casacore::Int                     MaxNBuffers_p;
+    const int                     MaxNBuffers_p;
     async::Mutex &                mutex_p; // provided by Asynchronous interface
     Timing                        timing_p;
     mutable ValidChunks           validChunks_p;       // casacore::Queue of valid chunk numbers
     mutable ValidSubChunks        validSubChunks_p; // casacore::Queue of valid subchunk pairs
 
 
-    casacore::Int clock (casacore::Int arg, casacore::Int base);
+    int clock (int arg, int base);
     casacore::String makeReport ();
 
-    casacore::Bool statsEnabled () const;
+    bool statsEnabled () const;
     void terminateSweep ();
 
     //// static Semaphore debugBlockSemaphore_p; // used to block a thread for debugging
 
-    static casacore::Bool initializeLogging ();
+    static bool initializeLogging ();
 
     // Illegal operations
 
@@ -554,7 +554,7 @@ public:
     ~WriteQueue ();
 
     WriteData * dequeue ();
-    casacore::Bool empty (casacore::Bool alreadyLocked = false);
+    bool empty (bool alreadyLocked = false);
     void enqueue (WriteData * writeData);
 
     void initialize (const AsynchronousInterface *);
@@ -589,21 +589,21 @@ public:
     VLAT * getVlat ();
     WriteQueue & getWriteQueue ();
     void initialize ();
-    casacore::Bool isSweepTerminationRequested () const;
-    casacore::Bool isLookaheadTerminationRequested () const;
+    bool isSweepTerminationRequested () const;
+    bool isLookaheadTerminationRequested () const;
     void notifyAllInterfaceChanged () const;
     void requestViReset ();
-    std::pair<casacore::Bool, RoviaModifiers> resetVi ();
+    std::pair<bool, RoviaModifiers> resetVi ();
     void terminate ();
     void terminateLookahead ();
     void terminateSweep ();
     RoviaModifiers transferRoviaModifiers ();
     void viResetComplete ();
-    casacore::Bool viResetRequested ();
+    bool viResetRequested ();
     void waitForInterfaceChange (async::UniqueLock & uniqueLock) const;
 
-    static casacore::Bool initializeLogging ();
-    static casacore::Bool logThis (casacore::Int level);
+    static bool initializeLogging ();
+    static bool logThis (int level);
 
 private:
 
@@ -611,19 +611,19 @@ private:
                                                       // o VisBuffer consumed
                                                       // o Write data queued
                                                       // o Sweep or thread termination requested
-    volatile casacore::Bool             lookaheadTerminationRequested_p; // true to request thread termination
+    volatile bool             lookaheadTerminationRequested_p; // true to request thread termination
     mutable async::Mutex      mutex_p;                // casacore::Mutex protecting access to concurrent data
     asyncio::RoviaModifiers   roviaModifiers_p;
-    volatile casacore::Bool             sweepTerminationRequested_p;     // true to request sweep termination
+    volatile bool             sweepTerminationRequested_p;     // true to request sweep termination
                                                                // (e.g., prior to rewinding
-    volatile casacore::Bool             viResetComplete_p; // VI reset process has completed
-    volatile casacore::Bool             viResetRequested_p; // VI reset has been requested
+    volatile bool             viResetComplete_p; // VI reset process has completed
+    volatile bool             viResetRequested_p; // VI reset has been requested
     VlaData                   vlaData_p;          // Lookahead data
     VLAT *                    vlat_p;             // Lookahead thread
     WriteQueue                writeQueue_p;       // casacore::Data to be written (writable VIs only)
 
-    static casacore::Bool loggingInitialized_p;
-    static casacore::Int logLevel_p;
+    static bool loggingInitialized_p;
+    static int logLevel_p;
 };
 
 } // end namespace asyncio

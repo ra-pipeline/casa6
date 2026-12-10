@@ -68,9 +68,9 @@ public:
 		const std::shared_ptr<casacore::LogIO> log, const casacore::CoordinateSystem& csysIm,
 		const casacore::Array<std::shared_ptr<ProfileFitResults> >* const &fitters,
         const SpectralList& nonPolyEstimates,
-		const std::shared_ptr<const casacore::SubImage<casacore::Float> > subImage, casacore::Int fitAxis, casacore::Int polyOrder,
-		casacore::uInt nGaussSinglets, casacore::uInt nGaussMultiplets, casacore::uInt nLorentzSinglets,
-		casacore::uInt nPLPCoeffs, casacore::uInt nLTPCoeffs, casacore::Bool logResults, casacore::Bool multiFit,
+		const std::shared_ptr<const casacore::SubImage<float> > subImage, int fitAxis, int polyOrder,
+		unsigned int nGaussSinglets, unsigned int nGaussMultiplets, unsigned int nLorentzSinglets,
+		unsigned int nPLPCoeffs, unsigned int nLTPCoeffs, bool logResults, bool multiFit,
 		const std::shared_ptr<LogFile> logfile, const casacore::String& xUnit,
 		const casacore::String& summaryHeader
     );
@@ -86,7 +86,7 @@ public:
     inline casacore::String getClass() const { return _class; };
 
     // stream results to logger? This can be a lot of output.
-    inline void setLogResults(const casacore::Bool logResults) { _logResults = logResults; }
+    inline void setLogResults(const bool logResults) { _logResults = logResults; }
 
     // <group>
     // gaussian amplitude image name
@@ -128,12 +128,12 @@ public:
     const static casacore::String _SUCCEEDED;
     const static casacore::String _VALID;
 
-    const casacore::Array<ImageFit1D<casacore::Float> >& getFitters() const;
+    const casacore::Array<ImageFit1D<float> >& getFitters() const;
     // Returns the center, in pixels of the indexth fit.
-    const casacore::Vector<casacore::Double> getPixelCenter( uint index ) const;
+    const casacore::Vector<double> getPixelCenter( uint index ) const;
     //Converts a pixel value into a world value either in velocity, wavelength, or
     //frequency units.
-    casacore::Double getWorldValue(
+    double getWorldValue(
     	double pixelVal, const casacore::IPosition& imPos, const casacore::String& units,
         bool velocity, bool wavelength
     ) const;
@@ -141,11 +141,11 @@ public:
     void setPLPDivisor(const casacore::String& x) { _plpDivisor = x; }
 
     std::vector<String> logSummary(
-    	casacore::uInt nProfiles, casacore::uInt nAttempted, casacore::uInt nSucceeded,
-    	casacore::uInt nConverged, casacore::uInt nValid
+    	unsigned int nProfiles, unsigned int nAttempted, unsigned int nSucceeded,
+    	unsigned int nConverged, unsigned int nValid
     );
 
-    void writeImages(casacore::Bool someConverged) const;
+    void writeImages(bool someConverged) const;
 
 private:
     enum gaussSols {
@@ -162,26 +162,26 @@ private:
     };
     
     const static casacore::String _class;
-    casacore::Bool _logResults, _multiFit, _doVelocity;
+    bool _logResults, _multiFit, _doVelocity;
    	casacore::String _xUnit, _centerName, _centerErrName, _fwhmName,
         _fwhmErrName, _ampName, _ampErrName,
         _integralName, _integralErrName, _plpName, _plpErrName,
         _ltpName, _ltpErrName, /*_sigmaName, */ _summaryHeader;
-    casacore::uInt _nGaussSinglets, _nGaussMultiplets, _nLorentzSinglets,
+    unsigned int _nGaussSinglets, _nGaussMultiplets, _nLorentzSinglets,
         _nPLPCoeffs, _nLTPCoeffs;
     const casacore::Array<std::shared_ptr<ProfileFitResults> >* const  _fitters;
     SpectralList _nonPolyEstimates;
     // subimage contains the region of the original image
     // on which the fit is performed.
-	const std::shared_ptr<const casacore::SubImage<casacore::Float> > _subImage;
-	casacore::Int _polyOrder, _fitAxis;
+	const std::shared_ptr<const casacore::SubImage<float> > _subImage;
+	int _polyOrder, _fitAxis;
     std::vector<axisType> _axisTypes;
 	casacore::Array<casacore::String> _worldCoords;
 	casacore::Record _results;
-	const static casacore::uInt _nOthers, _gsPlane, _lsPlane;
+	const static unsigned int _nOthers, _gsPlane, _lsPlane;
     std::shared_ptr<LogFile> _logfile;
 	std::shared_ptr<casacore::LogIO> _log;
-   	casacore::Vector<casacore::Double> _goodAmpRange, _goodCenterRange, _goodFWHMRange;
+   	casacore::Vector<double> _goodAmpRange, _goodCenterRange, _goodFWHMRange;
    	const casacore::CoordinateSystem _csysIm;
    	casacore::String _plpDivisor;
 
@@ -189,32 +189,32 @@ private:
 
     void _resultsToLog();
 
-    casacore::String _getTag(const casacore::uInt i) const;
+    casacore::String _getTag(const unsigned int i) const;
 
-    std::unique_ptr<std::vector<vector<casacore::Array<casacore::Double> > > > _createPCFArrays() const;
+    std::unique_ptr<std::vector<vector<casacore::Array<double> > > > _createPCFArrays() const;
 
     casacore::String _elementToString(
-    	const casacore::Double value, const casacore::Double error,
-    	const casacore::String& unit, casacore::Bool isFixed
+    	const double value, const double error,
+    	const casacore::String& unit, bool isFixed
     ) const;
 
     casacore::String _pcfToString(
     	const PCFSpectralElement *const &pcf, const casacore::CoordinateSystem& csys,
-    	const casacore::Vector<casacore::Double>& world, const casacore::IPosition& imPos, casacore::Bool showTypeString=true,
+    	const casacore::Vector<double>& world, const casacore::IPosition& imPos, bool showTypeString=true,
     	const casacore::String& indent=""
     ) const;
 
     casacore::String _gaussianMultipletToString(
         const GaussianMultipletSpectralElement& gm,
-    	const casacore::CoordinateSystem& csys, const casacore::Vector<casacore::Double>& world,
+    	const casacore::CoordinateSystem& csys, const casacore::Vector<double>& world,
     	const casacore::IPosition& imPos
     ) const;
 
-    casacore::Bool _setAxisTypes();
+    bool _setAxisTypes();
 
     casacore::String _polynomialToString(
     	const PolynomialSpectralElement& poly, const casacore::CoordinateSystem& csys,
-    	const casacore::Vector<casacore::Double>& imPix, const casacore::Vector<casacore::Double>& world
+    	const casacore::Vector<double>& imPix, const casacore::Vector<double>& world
     ) const;
 
     casacore::String _powerLogPolyToString(
@@ -226,63 +226,63 @@ private:
     ) const;
 
     void _marshalFitResults(
-    	casacore::Array<casacore::Bool>& attemptedArr, casacore::Array<casacore::Bool>& successArr,
-        casacore::Array<casacore::Bool>& convergedArr, casacore::Array<casacore::Bool>& validArr,
-        casacore::Array<casacore::String>& typeMat, casacore::Array<casacore::Int>& niterArr,
-        casacore::Array<casacore::Int>& nCompArr, std::unique_ptr<std::vector<vector<casacore::Array<casacore::Double> > > >& pcfArrays,
-        std::vector<casacore::Array<casacore::Double> >& plpArrayss, std::vector<casacore::Array<casacore::Double> >& ltpArrays, casacore::Bool returnDirection,
+    	casacore::Array<bool>& attemptedArr, casacore::Array<bool>& successArr,
+        casacore::Array<bool>& convergedArr, casacore::Array<bool>& validArr,
+        casacore::Array<casacore::String>& typeMat, casacore::Array<int>& niterArr,
+        casacore::Array<int>& nCompArr, std::unique_ptr<std::vector<vector<casacore::Array<double> > > >& pcfArrays,
+        std::vector<casacore::Array<double> >& plpArrayss, std::vector<casacore::Array<double> >& ltpArrays, bool returnDirection,
         casacore::Array<casacore::String>& directionInfo /*, casacore::Array<casacore::Bool>& mask */
     ); 
 
     static void _makeSolutionImages(
     	const casacore::String& name, const casacore::CoordinateSystem& csys,
-		const casacore::Array<casacore::Double>& values, const casacore::String& unit,
-		const casacore::Array<casacore::Bool>& mask
+		const casacore::Array<double>& values, const casacore::String& unit,
+		const casacore::Array<bool>& mask
     );
 
     void _insertPCF(
-        vector<vector<casacore::Array<casacore::Double> > >& pcfArrays, /*casacore::Bool& isSolutionSane,*/
+        vector<vector<casacore::Array<double> > >& pcfArrays, /*casacore::Bool& isSolutionSane,*/
         const casacore::IPosition& pixel, const PCFSpectralElement& pcf, 
-        const casacore::uInt row, const casacore::uInt col, 
-        const casacore::Double increment/*, const casacore::uInt npix*/
+        const unsigned int row, const unsigned int col, 
+        const double increment/*, const casacore::uInt npix*/
     ) const;
 
     void _writeImages(
     	const casacore::CoordinateSystem& csys,
-    	const casacore::Array<casacore::Bool>& mask, const casacore::String& yUnit
+    	const casacore::Array<bool>& mask, const casacore::String& yUnit
     ) const;
 
-    casacore::Double _fitAxisIncrement() const;
+    double _fitAxisIncrement() const;
 
-    casacore::Double _centerWorld(
+    double _centerWorld(
     	const PCFSpectralElement& solution, const casacore::IPosition& imPos
     ) const;
 
     //casacore::Bool _inVelocitySpace() const;
 
-    casacore::Vector< casacore::Vector<casacore::Double> > _pixelPositions;
+    casacore::Vector< casacore::Vector<double> > _pixelPositions;
 
-    void _writeLogfile(const casacore::String& str, casacore::Bool open, casacore::Bool close);
+    void _writeLogfile(const casacore::String& str, bool open, bool close);
 
     // the input array must have a degenerate last axis. It will be replicated
     // along this axis n times to form an array with a last axis laength of n.
-    static casacore::Array<casacore::Bool> _replicateMask(const casacore::Array<casacore::Bool>& array, casacore::Int n);
+    static casacore::Array<bool> _replicateMask(const casacore::Array<bool>& array, int n);
 
     void _doWorldCoords(
     	casacore::Array<casacore::String>& directionInfo, const casacore::CoordinateSystem& csysSub,
     	const casacore::IPosition& pixel, const casacore::DirectionCoordinate* const &dcoord,
     	const casacore::SpectralCoordinate* const &spcoord, const casacore::StokesCoordinate* const &polcoord,
-    	casacore::Bool returnDirection, const casacore::String& directionType
+    	bool returnDirection, const casacore::String& directionType
     );
 
     void _processSolutions(
-    	/* casacore::Array<casacore::Bool>& mask, */ casacore::Array<casacore::String>& typeMat, casacore::Array<casacore::Int>& niterArr,
-    	casacore::Array<casacore::Int>& nCompArr, const casacore::IPosition& pixel,
+    	/* casacore::Array<casacore::Bool>& mask, */ casacore::Array<casacore::String>& typeMat, casacore::Array<int>& niterArr,
+    	casacore::Array<int>& nCompArr, const casacore::IPosition& pixel,
         std::shared_ptr<const ProfileFitResults> fitter,
     	/* const casacore::RO_MaskedLatticeIterator<casacore::Float>& inIter, */
-    	std::unique_ptr<std::vector<vector<casacore::Array<casacore::Double> > > >& pcfArrays,
-    	std::vector<casacore::Array<casacore::Double> >& plpArrays, std::vector<casacore::Array<casacore::Double> >& ltpArrays,
-    	casacore::Double increment
+    	std::unique_ptr<std::vector<vector<casacore::Array<double> > > >& pcfArrays,
+    	std::vector<casacore::Array<double> >& plpArrays, std::vector<casacore::Array<double> >& ltpArrays,
+    	double increment
     );
 };
 }

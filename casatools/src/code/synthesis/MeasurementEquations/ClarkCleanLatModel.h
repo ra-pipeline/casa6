@@ -142,7 +142,7 @@ class CCList;
 // </todo>
 
 class ClarkCleanLatModel: 
-  public LinearModel< casacore::Lattice<casacore::Float> >,
+  public LinearModel< casacore::Lattice<float> >,
   public Iterate
 {
 public:
@@ -153,30 +153,30 @@ public:
   ClarkCleanLatModel();
 
   // Construct the ClarkCleanLatModel object and initialise the model.
-  ClarkCleanLatModel(casacore::Lattice<casacore::Float> & model);
+  ClarkCleanLatModel(casacore::Lattice<float> & model);
 
   // Construct the ClarkCleanLatModel object and initialise the model ans mask
-  ClarkCleanLatModel(casacore::Lattice<casacore::Float> & model, casacore::Lattice<casacore::Float> & mask);
+  ClarkCleanLatModel(casacore::Lattice<float> & model, casacore::Lattice<float> & mask);
 
   // Construct the ClarkCleanLatModel object and initialise the model ans mask
-  ClarkCleanLatModel(casacore::Lattice<casacore::Float> & model, casacore::Lattice<casacore::Float> & residual, 
-		     casacore::Lattice<casacore::Float> & mask);
+  ClarkCleanLatModel(casacore::Lattice<float> & model, casacore::Lattice<float> & residual, 
+		     casacore::Lattice<float> & mask);
   // Destroy!
   virtual ~ClarkCleanLatModel();
 
-  virtual const casacore::Lattice<casacore::Float> & getModel() const { return *itsModelPtr; }
-  virtual void setModel(const casacore::Lattice<casacore::Float> & model);
-  virtual void setModel(casacore::Lattice<casacore::Float> & model);
+  virtual const casacore::Lattice<float> & getModel() const { return *itsModelPtr; }
+  virtual void setModel(const casacore::Lattice<float> & model);
+  virtual void setModel(casacore::Lattice<float> & model);
 
-  const casacore::Lattice<casacore::Float> & getMask() const;
-  void setMask(const casacore::Lattice<casacore::Float> & mask);
+  const casacore::Lattice<float> & getMask() const;
+  void setMask(const casacore::Lattice<float> & mask);
 
-  void setResidual( casacore::Lattice<casacore::Float> & residual);
-  virtual const casacore::Lattice<casacore::Float> & getResidual() const { return *itsResidualPtr; }
+  void setResidual( casacore::Lattice<float> & residual);
+  virtual const casacore::Lattice<float> & getResidual() const { return *itsResidualPtr; }
 
-  casacore::Int getNumberIterations(){ return numberIterations(); }
+  int getNumberIterations(){ return numberIterations(); }
 
-  casacore::Float getMaxResidual() { return itsMaxRes;};
+  float getMaxResidual() { return itsMaxRes;};
   // Using a Clark clean deconvolution proceedure solve for an improved
   // estimate of the deconvolved object. The convolution/residual equation
   // contains the psf and dirty image. When called with a ResidualEquation
@@ -184,14 +184,14 @@ public:
   // convolution equation contains functions that speed things up. The
   // functions return false if the deconvolution could not be done.
   // <group>
-  casacore::Bool solve(LatConvEquation & eqn);
-  casacore::Bool singleSolve(LatConvEquation & eqn, casacore::Lattice<casacore::Float> & residual);
+  bool solve(LatConvEquation & eqn);
+  bool singleSolve(LatConvEquation & eqn, casacore::Lattice<float> & residual);
   // </group>
 
   // The user can be asked whether to stop after every minor cycle
   // <group>
-  virtual void setChoose(const casacore::Bool askForChoice);
-  virtual casacore::Bool getChoose();
+  virtual void setChoose(const bool askForChoice);
+  virtual bool getChoose();
   // </group>
 
   // These remaining functions set various "knobs" that the user can tweak and
@@ -211,27 +211,27 @@ public:
   // "active" in a minor iteration. Default value of 1000 is OK for
   // everything except very small cleans.
   // <group>
-  virtual void setHistLength(const casacore::uInt histBins); 
-  virtual casacore::uInt getHistLength();
+  virtual void setHistLength(const unsigned int histBins); 
+  virtual unsigned int getHistLength();
   // </group>
  
   // Set the maximum number of minor iterations to perform for each major
   // cycle. 
   // <group>
-  virtual void setMaxNumberMinorIterations(const casacore::uInt maxNumMinorIterations); 
-  virtual casacore::uInt getMaxNumberMinorIterations();
+  virtual void setMaxNumberMinorIterations(const unsigned int maxNumMinorIterations); 
+  virtual unsigned int getMaxNumberMinorIterations();
   // </group>
 
   // Set and get the initial number of iterations
   // <group>
-  virtual void setInitialNumberIterations(const casacore::uInt initialNumberIterations); 
-  virtual casacore::uInt getInitialNumberIterations();
+  virtual void setInitialNumberIterations(const unsigned int initialNumberIterations); 
+  virtual unsigned int getInitialNumberIterations();
   // </group>
 
   // Set the maximum number of major cycles to perform
   // <group>
-  virtual void setMaxNumberMajorCycles(const casacore::uInt maxNumMajorCycles); 
-  virtual casacore::uInt getMaxNumberMajorCycles();
+  virtual void setMaxNumberMajorCycles(const unsigned int maxNumMajorCycles); 
+  virtual unsigned int getMaxNumberMajorCycles();
   // </group>
 
   // Set the maximum number of active pixels to use in the minor
@@ -240,8 +240,8 @@ public:
   // 10,000 which is suitable for images of 512by512 pixels. Reduce this for
   // smaller images and increase it for larger ones. 
   // <group>
-  virtual void setMaxNumPix(const casacore::uInt maxNumPix ); 
-  virtual casacore::uInt getMaxNumPix(); 
+  virtual void setMaxNumPix(const unsigned int maxNumPix ); 
+  virtual unsigned int getMaxNumPix(); 
   // </group>
 
 
@@ -250,24 +250,24 @@ public:
   // the number set here is only used if this cannot be determined. The
   // default is zero.
   // <group>
-  virtual void setMaxExtPsf(const casacore::Float maxExtPsf ); 
-  virtual casacore::Float getMaxExtPsf(); 
+  virtual void setMaxExtPsf(const float maxExtPsf ); 
+  virtual float getMaxExtPsf(); 
   // </group>
 
   // The total flux density in the model.
-  casacore::Float modelFlux();
+  float modelFlux();
 
   // An exponent on the F(m,n) factor (see Clark[1980]) which influences how
   // quickly active pixels are treated as unreliable. Larger values mean
   // more major iterations. The default is zero. I have no experience on
   // when to use this factor.
   // <group>
-  virtual void setSpeedup(const casacore::Float speedup); 
-  virtual casacore::Float getSpeedup();
+  virtual void setSpeedup(const float speedup); 
+  virtual float getSpeedup();
   // </group>
   //Set the cycle factor....the larger this is the shallower is the minor
   //cycle
-  virtual void setCycleFactor(const casacore::Float factor);
+  virtual void setCycleFactor(const float factor);
 
 
   // Set/get the progress display 
@@ -280,65 +280,65 @@ private:
 // Do all the minor iterations for one major cycle. Cleaning stops
 // when the flux or iteration limit is reached.
   void doMinorIterations(CCList & activePixels,
-			 casacore::Matrix<casacore::Float> & psfPatch,
-			 casacore::Float fluxLimit, 
-			 casacore::uInt & numberIterations, 
-			 casacore::Float Fmn, 
-			 const casacore::uInt totalIterations,
-			 casacore::Float& totalFlux);
+			 casacore::Matrix<float> & psfPatch,
+			 float fluxLimit, 
+			 unsigned int & numberIterations, 
+			 float Fmn, 
+			 const unsigned int totalIterations,
+			 float& totalFlux);
 
   void cacheActivePixels(CCList & activePixels, 
-			const casacore::Lattice<casacore::Float> & residual, casacore::Float fluxLimit);
+			const casacore::Lattice<float> & residual, float fluxLimit);
 
   // make histogram of absolute values in array
-  void absHistogram(casacore::Vector<casacore::Int> & hist, casacore::Float & minVal, 
-		    casacore::Float & maxVal, const casacore::Lattice<casacore::Float> & data);
+  void absHistogram(casacore::Vector<int> & hist, float & minVal, 
+		    float & maxVal, const casacore::Lattice<float> & data);
 
   // Determine the flux limit if we only select the maxNumPix biggest
   // residuals. Flux limit is not exact due to quantising by the histogram
-  casacore::Float biggestResiduals(casacore::Float & maxRes, const casacore::uInt maxNumPix, 
-			 const casacore::Float fluxLimit, 
-			 const casacore::Lattice<casacore::Float> & residual);
+  float biggestResiduals(float & maxRes, const unsigned int maxNumPix, 
+			 const float fluxLimit, 
+			 const casacore::Lattice<float> & residual);
 
 // Work out the size of the Psf patch to use. 
-  casacore::Float getPsfPatch(casacore::Matrix<casacore::Float> & psfPatch, LatConvEquation & eqn);
+  float getPsfPatch(casacore::Matrix<float> & psfPatch, LatConvEquation & eqn);
 
 // The maximum residual is the absolute maximum.
-  casacore::Float maxResidual(const casacore::Lattice<casacore::Float> & residual);
-  void maxVect(casacore::Block<casacore::Float> & maxVal, casacore::Float & absVal, casacore::Int & offset,
+  float maxResidual(const casacore::Lattice<float> & residual);
+  void maxVect(casacore::Block<float> & maxVal, float & absVal, int & offset,
 	       const CCList & activePixels);
-  void subtractComponent(CCList & activePixels, const casacore::Block<casacore::Float> & maxVal,
-			 const casacore::Block<casacore::Int> & maxPos, const casacore::Matrix<casacore::Float> & psf);
-  casacore::Float absMaxBeyondDist(const casacore::IPosition & maxDist, const casacore::IPosition & centre,
-			 const casacore::Lattice<casacore::Float> & psf);
-  casacore::Bool stopnow();
-  casacore::Int  getbig(casacore::Float const * pixValPtr, casacore::Int const * pixPosPtr, const casacore::Int nPix, 
-	      const casacore::Float fluxLimit, 
-	      const casacore::Float * const residualPtr, const casacore::Float * const maskPtr, 
-	      const casacore::uInt npol, const casacore::Int nx, const casacore::Int ny);
+  void subtractComponent(CCList & activePixels, const casacore::Block<float> & maxVal,
+			 const casacore::Block<int> & maxPos, const casacore::Matrix<float> & psf);
+  float absMaxBeyondDist(const casacore::IPosition & maxDist, const casacore::IPosition & centre,
+			 const casacore::Lattice<float> & psf);
+  bool stopnow();
+  int  getbig(float const * pixValPtr, int const * pixPosPtr, const int nPix, 
+	      const float fluxLimit, 
+	      const float * const residualPtr, const float * const maskPtr, 
+	      const unsigned int npol, const int nx, const int ny);
 
   void updateModel(CCList & cleanComponents);
 
-  casacore::Lattice<casacore::Float> * itsModelPtr;
-  casacore::Lattice<casacore::Float> * itsResidualPtr;
-  const casacore::Lattice<casacore::Float> * itsSoftMaskPtr;
-  casacore::uInt itsMaxNumPix;
-  casacore::uInt itsHistBins;
-  casacore::uInt itsMaxNumberMinorIterations;
-  casacore::uInt itsInitialNumberIterations;
-  casacore::Int itsMaxNumberMajorCycles;
-  casacore::Float itsMaxExtPsf;
-  casacore::Float itsMaxRes;
+  casacore::Lattice<float> * itsModelPtr;
+  casacore::Lattice<float> * itsResidualPtr;
+  const casacore::Lattice<float> * itsSoftMaskPtr;
+  unsigned int itsMaxNumPix;
+  unsigned int itsHistBins;
+  unsigned int itsMaxNumberMinorIterations;
+  unsigned int itsInitialNumberIterations;
+  int itsMaxNumberMajorCycles;
+  float itsMaxExtPsf;
+  float itsMaxRes;
   casacore::IPosition itsPsfPatchSize;
-  casacore::Bool itsChoose;
-  casacore::Float itsSpeedup;
-  casacore::Float itsCycleFactor;
+  bool itsChoose;
+  float itsSpeedup;
+  float itsCycleFactor;
   casacore::LogIO itsLog;
   ClarkCleanProgress* itsProgressPtr;
-  casacore::Bool itsJustStarting;
-  casacore::Bool itsWarnFlag;
+  bool itsJustStarting;
+  bool itsWarnFlag;
 
-  casacore::Bool itsLocalResTL;
+  bool itsLocalResTL;
 
 };
 

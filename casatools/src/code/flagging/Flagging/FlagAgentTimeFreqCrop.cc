@@ -34,7 +34,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // TODO : Get rid of this macro ?
 #define MIN(a,b) ((a)<=(b) ? (a) : (b))
 
-FlagAgentTimeFreqCrop::FlagAgentTimeFreqCrop(FlagDataHandler *dh, Record config, Bool writePrivateFlagCube, Bool flag):
+FlagAgentTimeFreqCrop::FlagAgentTimeFreqCrop(FlagDataHandler *dh, Record config, bool writePrivateFlagCube, bool flag):
 		FlagAgentBase(dh,config,ANTENNA_PAIRS,writePrivateFlagCube,flag)
 {
 	setAgentParameters(config);
@@ -229,9 +229,9 @@ bool
 FlagAgentTimeFreqCrop::computeAntennaPairFlags(const vi::VisBuffer2 & /*visBuffer*/,
                                                VisMapper &visibilities,
                                                FlagMapper &flags,
-                                               Int /*antenna1*/,
-                                               Int /*antenna2*/,
-                                               vector<uInt> & /*rows*/)
+                                               int /*antenna1*/,
+                                               int /*antenna2*/,
+                                               vector<unsigned int> & /*rows*/)
 {
 	// Call 'fltBaseAndFlag' as specified by the user.
 	if(flagDimension_p == String("time"))
@@ -266,15 +266,15 @@ void FlagAgentTimeFreqCrop :: fitBaseAndFlag(String fittype, String direction, V
 {    
   // Get shapes
   IPosition flagCubeShape = visibilities.shape();
-  uInt nChannels = flagCubeShape(0);
-  uInt nTimes = flagCubeShape(1);
+  unsigned int nChannels = flagCubeShape(0);
+  unsigned int nTimes = flagCubeShape(1);
 
   // Work variables
-  Vector<Float> avgDat,avgFit;
-  Vector<Bool> avgFlag;
-  Vector<Int> mind(2);
-  Float tol=4.0,mn=1.0,sd=0,tpsd=0.0,tpsum=0.0, mval=0.0;
-  Int mcnt=0;
+  Vector<float> avgDat,avgFit;
+  Vector<bool> avgFlag;
+  Vector<int> mind(2);
+  float tol=4.0,mn=1.0,sd=0,tpsd=0.0,tpsum=0.0, mval=0.0;
+  int mcnt=0;
   
   // Decide which direction to fit the base polynomial
   if(direction==String("freq"))
@@ -298,7 +298,7 @@ void FlagAgentTimeFreqCrop :: fitBaseAndFlag(String fittype, String direction, V
   avgFlag.resize(mind[0]);  avgFlag=false;
 
   // A way to tell if anything is non-zero in this piece.
-  Bool allzeros=true; 
+  bool allzeros=true; 
   
   // STEP 1 : 
   // For each element in the dominant direction (axis0)
@@ -308,9 +308,9 @@ void FlagAgentTimeFreqCrop :: fitBaseAndFlag(String fittype, String direction, V
     {
       // Calc the mean across axes1 (with flags)
       mval=0.0;mcnt=0;
-      for(uInt i1=0;i1<(uInt) mind[1];i1++)
+      for(unsigned int i1=0;i1<(unsigned int) mind[1];i1++)
 	{
-	  if(mind[0]==(Int) nChannels)// if i0 is channel, and i1 is time
+	  if(mind[0]==(int) nChannels)// if i0 is channel, and i1 is time
 	    {
 	      if( ! ( flags.getModifiedFlags(i0,i1) ) ) //C// && usePreFlags_p ) )
 		{
@@ -358,13 +358,13 @@ void FlagAgentTimeFreqCrop :: fitBaseAndFlag(String fittype, String direction, V
       // This time, iterate in reverse order : for each i1, get all i0
       // This is because 'avgFit' is of size mind[0], 
       //     and window stats are to be computed along i0
-      for(uInt i1=0;i1<(uInt) mind[1];i1++)
+      for(unsigned int i1=0;i1<(unsigned int) mind[1];i1++)
 	{
 	  // STEP 3A : Divide out the clean bandpass 
 	  avgDat=0,avgFlag=false; 
 	  for(int i0=0;i0<mind[0];i0++)
 	    {
-	      if(mind[0]==(Int) nChannels)// if i0 is channel, and i1 is time
+	      if(mind[0]==(int) nChannels)// if i0 is channel, and i1 is time
 		{
 		  avgFlag[i0] = flags.getModifiedFlags(i0,i1); //C// && usePreFlags_p;
 		  if(avgFlag[i0]==false) avgDat[i0] = visibilities(i0,i1)/avgFit(i0);
@@ -379,20 +379,20 @@ void FlagAgentTimeFreqCrop :: fitBaseAndFlag(String fittype, String direction, V
 	  // STEP 3B
 	  // Flag outliers based on absolute deviation from the model
 	  // Do this as a robust fit
-	  Float temp=0;
-	  for(Int loop=0;loop<5;loop++)
+	  float temp=0;
+	  for(int loop=0;loop<5;loop++)
 	    {
 	      // Calculate the standard-deviation of the normalized data w.r.to the mean
 	      sd = calcStd(avgDat,avgFlag,mn);
 	      
 	      // Flag if the data differs from mn=1 by N sd
-	      for(Int i0=0;i0<mind[0];i0++)
+	      for(int i0=0;i0<mind[0];i0++)
 		{
 		  if(avgFlag[i0]==false && fabs(avgDat[i0]-mn) > tol*sd) avgFlag[i0]=true ;
 		}
 	      
 	      // Stop iterating if the deviation of the normalized data from the mean is less than 10%
-	      if(fabs(temp-sd) < (Double)0.1)break;
+	      if(fabs(temp-sd) < (double)0.1)break;
 	      // else go on for 5 iterations
 	      temp=sd;
 	    }//for loop
@@ -403,21 +403,21 @@ void FlagAgentTimeFreqCrop :: fitBaseAndFlag(String fittype, String direction, V
 	  if(halfWin_p>0 && (winStats_p != "none") )
 	    {
 	      // Start and end the sliding windows halfWin from the ends.
-	      for(Int i0=halfWin_p;i0<mind[0]-halfWin_p;i0++)
+	      for(int i0=halfWin_p;i0<mind[0]-halfWin_p;i0++)
 		{
 		  tpsum=0.0;tpsd=0.0;
 		  
 		  // Flag point i0  if average of N points around i0 crosses N sd
 		  if(winStats_p=="sum" || winStats_p=="both")
 		    {
-		      for(Int i=i0-halfWin_p; i<i0+halfWin_p+1; i++) tpsum += fabs(avgDat[i]-mn);
+		      for(int i=i0-halfWin_p; i<i0+halfWin_p+1; i++) tpsum += fabs(avgDat[i]-mn);
 		      if(tpsum/(2*halfWin_p+1.0) > tol*sd ) avgFlag[i0]=true;
 		    }
 		  
 		  // Flag point i0 if the N point std around i0 is larger then N sd
 		  if(winStats_p=="std" || winStats_p=="both")
 		    {
-		      for(Int i=i0-halfWin_p; i<i0+halfWin_p+1; i++) tpsd += (avgDat[i]-mn) * (avgDat[i]-mn) ;
+		      for(int i=i0-halfWin_p; i<i0+halfWin_p+1; i++) tpsd += (avgDat[i]-mn) * (avgDat[i]-mn) ;
 		      if(sqrt( tpsd / (2*halfWin_p+1.0) ) > tol*sd)  avgFlag[i0]=true ;
 		    }
 		  
@@ -430,9 +430,9 @@ void FlagAgentTimeFreqCrop :: fitBaseAndFlag(String fittype, String direction, V
 	  // Note : To minimize copies, we can call flags.applyFlag() directly from STEPS 3B and 3C,
 	  //           in addition to filling in avgFlag for STEP 3B.  
 	  //       However, the following ensures minimal calls to flags.applyFlag().
-	  for(Int i0=0;i0<mind[0];i0++)
+	  for(int i0=0;i0<mind[0];i0++)
 	    {
-	      if(mind[0]==(Int) nChannels) // if i0 is channel, and i1 is time
+	      if(mind[0]==(int) nChannels) // if i0 is channel, and i1 is time
 		{
 		  if(avgFlag[i0])
 		  {
@@ -462,11 +462,11 @@ void FlagAgentTimeFreqCrop :: fitBaseAndFlag(String fittype, String direction, V
 
 
 /* Calculate the MEAN of 'vect' ignoring values flagged in 'flag' */
-Float FlagAgentTimeFreqCrop :: calcMean(Vector<Float> &vect, Vector<Bool> &flag)
+float FlagAgentTimeFreqCrop :: calcMean(Vector<float> &vect, Vector<bool> &flag)
 {
-  Float mean=0;
-  Int cnt=0;
-  for(uInt i=0;i<vect.nelements();i++)
+  float mean=0;
+  int cnt=0;
+  for(unsigned int i=0;i<vect.nelements();i++)
     if(flag[i]==false)
       {
 	mean += vect[i];
@@ -481,28 +481,28 @@ Float FlagAgentTimeFreqCrop :: calcMean(Vector<Float> &vect, Vector<Bool> &flag)
  * ignoring values flagged in 'flag' 
  * Use  median ( data - median(data) )   as the estimator of variance
  */
-Float FlagAgentTimeFreqCrop :: calcVar(Vector<Float> &vect, Vector<Bool> &flag, Vector<Float> &fit)
+float FlagAgentTimeFreqCrop :: calcVar(Vector<float> &vect, Vector<bool> &flag, Vector<float> &fit)
 {
   //// Float var=0;
-  uInt n=0,cnt=0;
+  unsigned int n=0,cnt=0;
   n = vect.nelements() < fit.nelements() ? vect.nelements() : fit.nelements();
-  for(uInt i=0;i<n;i++)
+  for(unsigned int i=0;i<n;i++)
     {
       if(flag[i]==false)cnt++;
     }
   
-  Vector<Float> validvals(cnt);
+  Vector<float> validvals(cnt);
   cnt=0;
-  for(uInt i=0;i<n;i++)
+  for(unsigned int i=0;i<n;i++)
     {
       if(flag[i]==false)
 	{
-	  validvals[cnt] = fit[i] < (Double)1e-6 ? (Double)0.0 : fabs( (vect[i] - fit[i])/fit[i] );
+	  validvals[cnt] = fit[i] < (double)1e-6 ? (double)0.0 : fabs( (vect[i] - fit[i])/fit[i] );
 	  cnt++;
 	}
     }
   
-  Float med=0.0;
+  float med=0.0;
   
   if(validvals.nelements())
     {
@@ -511,7 +511,7 @@ Float FlagAgentTimeFreqCrop :: calcVar(Vector<Float> &vect, Vector<Bool> &flag, 
       //cout << "validvals : " << validvals << endl;
       //cout << "median : " << med << endl;
       
-      for(uInt i=0;i<validvals.nelements();i++)
+      for(unsigned int i=0;i<validvals.nelements();i++)
 	validvals[i] = fabs( validvals[i]-med );
       
       med = median(validvals,false);
@@ -525,12 +525,12 @@ Float FlagAgentTimeFreqCrop :: calcVar(Vector<Float> &vect, Vector<Bool> &flag, 
 
 /* Calculate the STANDARD DEVN. of 'vect' w.r.to a given 'fit' 
  * ignoring values flagged in 'flag' */
-Float FlagAgentTimeFreqCrop :: calcStd(Vector<Float> &vect, Vector<Bool> &flag, Vector<Float> &fit)
+float FlagAgentTimeFreqCrop :: calcStd(Vector<float> &vect, Vector<bool> &flag, Vector<float> &fit)
 {
-  Float std=0;
-  uInt n=0,cnt=0;
+  float std=0;
+  unsigned int n=0,cnt=0;
   n = vect.nelements() < fit.nelements() ? vect.nelements() : fit.nelements();
-  for(uInt i=0;i<n;i++)
+  for(unsigned int i=0;i<n;i++)
     if(flag[i]==false)
       {
 	cnt++;
@@ -543,11 +543,11 @@ Float FlagAgentTimeFreqCrop :: calcStd(Vector<Float> &vect, Vector<Bool> &flag, 
 
 /* Calculate the STANDARD DEVN. of 'vect' w.r.to a given mean 
  * ignoring values flagged in 'flag' */
-Float FlagAgentTimeFreqCrop :: calcStd(Vector<Float> &vect, Vector<Bool> &flag, Float mean)
+float FlagAgentTimeFreqCrop :: calcStd(Vector<float> &vect, Vector<bool> &flag, float mean)
 {
-  Float std=0;
-  uInt cnt=0;
-  for(uInt i=0;i<vect.nelements();i++)
+  float std=0;
+  unsigned int cnt=0;
+  for(unsigned int i=0;i<vect.nelements();i++)
     if(flag[i]==false)
       {
 	cnt++;
@@ -557,12 +557,12 @@ Float FlagAgentTimeFreqCrop :: calcStd(Vector<Float> &vect, Vector<Bool> &flag, 
 }
 
 /* Fit Piecewise polynomials to 'data' and get the 'fit' */
-void FlagAgentTimeFreqCrop :: fitPiecewisePoly(Vector<Float> &data, Vector<Bool> &flag, Vector<Float> &fit, uInt maxnpieces, uInt maxdeg)
+void FlagAgentTimeFreqCrop :: fitPiecewisePoly(Vector<float> &data, Vector<bool> &flag, Vector<float> &fit, unsigned int maxnpieces, unsigned int maxdeg)
 {
-  Int deg=0;//,start=0;
-  Int left=0,right=0;
-  Float sd,TOL=3;
-  Vector<Float> tdata;
+  int deg=0;//,start=0;
+  int left=0,right=0;
+  float sd,TOL=3;
+  Vector<float> tdata;
   
   // ALLOC : Another temp array to hold modified data
   tdata.resize(data.nelements());
@@ -571,24 +571,24 @@ void FlagAgentTimeFreqCrop :: fitPiecewisePoly(Vector<Float> &data, Vector<Bool>
   AlwaysAssert(data.nelements()==flag.nelements(), AipsError);    
   
   /* replace empty data values by adjacent values */
-  for(uInt i=0;i<tdata.nelements();i++)
+  for(unsigned int i=0;i<tdata.nelements();i++)
     {
       if(tdata[i]==0)
 	{
 	  if(i==0)// find first non-zero value and set to that.
 	    {
-	      Int ind=0;
-	      for(uInt j=1;j<tdata.nelements();j++)
+	      int ind=0;
+	      for(unsigned int j=1;j<tdata.nelements();j++)
 		if(tdata[j]!=0){ind=j;break;}
 	      if(ind==0) tdata[i]=0;
 	      else tdata[i]=tdata[ind];
 	    }
 	  else// find next non-zero value and interpolate.
 	    {
-	      Int indr=0;
-	      for(uInt j=i+1;j<tdata.nelements();j++)
+	      int indr=0;
+	      for(unsigned int j=i+1;j<tdata.nelements();j++)
 		if(tdata[j]!=0){indr=j;break;}
-	      Int indl=-1;
+	      int indl=-1;
 	      for(int j = i ; j >= 0 ; j--)
 		if(tdata[j]!=0){indl=j;break;}
 	      
@@ -602,7 +602,7 @@ void FlagAgentTimeFreqCrop :: fitPiecewisePoly(Vector<Float> &data, Vector<Bool>
   
   
   /* If there still are empty points (entire spectrum is flagged) flag it. */
-  for(uInt i=0;i<tdata.nelements();i++)
+  for(unsigned int i=0;i<tdata.nelements();i++)
     if(tdata[i]==0) 
       {
 	flag[i]=true;
@@ -610,18 +610,18 @@ void FlagAgentTimeFreqCrop :: fitPiecewisePoly(Vector<Float> &data, Vector<Bool>
   
   fit = tdata;
   
-  Int psize=1;
-  Int leftover=1,leftover_front=0,npieces=1;
+  int psize=1;
+  int leftover=1,leftover_front=0,npieces=1;
   
   deg=1;
   npieces=1;
   
-  for(uInt j=0;j<5;j++)
+  for(unsigned int j=0;j<5;j++)
     {
       npieces = MIN(2*j+1, maxnpieces);
       if(j>1) {deg=2;}
       if(j>2) {deg=3;}
-      deg = MIN(deg,(Int) maxdeg);
+      deg = MIN(deg,(int) maxdeg);
       
       psize = (int)(tdata.nelements()/npieces);
       //     cout << "Iter : " << j << " with Deg : " << deg << " and Piece-size : " << psize << endl;
@@ -631,7 +631,7 @@ void FlagAgentTimeFreqCrop :: fitPiecewisePoly(Vector<Float> &data, Vector<Bool>
       leftover_front = (int)(leftover/2.0);
       
       left=0; right=tdata.nelements()-1;
-      for(Int p=0;p<npieces;p++)
+      for(int p=0;p<npieces;p++)
 	{
 	  if(npieces>1)
 	    {
@@ -653,7 +653,7 @@ void FlagAgentTimeFreqCrop :: fitPiecewisePoly(Vector<Float> &data, Vector<Bool>
       int winstart=0,winend=0;
       float winsum=0.0;
       int offset=2;
-      for(uInt i=offset;i<tdata.nelements()-offset;i++)
+      for(unsigned int i=offset;i<tdata.nelements()-offset;i++)
 	{
 	  winstart = i-offset;
 	  winend = i+offset;
@@ -661,7 +661,7 @@ void FlagAgentTimeFreqCrop :: fitPiecewisePoly(Vector<Float> &data, Vector<Bool>
 	  if(winend>=(int) tdata.nelements())winend=tdata.nelements()-1;
 	  if(winend <= winstart) break;
 	  winsum=0.0;
-	  for(uInt wi=winstart;wi<=(uInt) winend;++wi)
+	  for(unsigned int wi=winstart;wi<=(unsigned int) winend;++wi)
 	    winsum += fit[wi];
 	  fit[i] = winsum/(winend-winstart+1);
 	}
@@ -674,7 +674,7 @@ void FlagAgentTimeFreqCrop :: fitPiecewisePoly(Vector<Float> &data, Vector<Bool>
       
       
       /* Detect outliers */
-      for(uInt i=0;i<tdata.nelements();i++)
+      for(unsigned int i=0;i<tdata.nelements();i++)
 	{
 	  if(tdata[i]-fit[i] > TOL*sd) 
 	    flag[i]=true;
@@ -688,15 +688,15 @@ void FlagAgentTimeFreqCrop :: fitPiecewisePoly(Vector<Float> &data, Vector<Bool>
 
   /* Fit a polynomial to 'data' from lim1 to lim2, of given degree 'deg', 
    * taking care of flags in 'flag', and returning the fitted values in 'fit' */
-void FlagAgentTimeFreqCrop :: polyFit(Vector<Float> &data,Vector<Bool> &flag, Vector<Float> &fit, uInt lim1, uInt lim2,uInt deg)
+void FlagAgentTimeFreqCrop :: polyFit(Vector<float> &data,Vector<bool> &flag, Vector<float> &fit, unsigned int lim1, unsigned int lim2,unsigned int deg)
 {
-  Vector<Double> x;
-  Vector<Double> y;
-  Vector<Double> sig;
-  Vector<Double> solution;
+  Vector<double> x;
+  Vector<double> y;
+  Vector<double> sig;
+  Vector<double> solution;
   
-  uInt cnt=0;
-  for(uInt i=lim1;i<=lim2;i++)
+  unsigned int cnt=0;
+  for(unsigned int i=lim1;i<=lim2;i++)
     if(flag[i]==false) cnt++;
   
   if(cnt <= deg)
@@ -706,8 +706,8 @@ void FlagAgentTimeFreqCrop :: polyFit(Vector<Float> &data,Vector<Bool> &flag, Ve
     }
   
   
-  LinearFit<Double> fitter;
-  Polynomial<Double> combination(deg);
+  LinearFit<double> fitter;
+  Polynomial<double> combination(deg);
   
   combination.setCoefficient(0,0.0);
   if (deg >= 1) combination.setCoefficient(1, 0.0);
@@ -721,7 +721,7 @@ void FlagAgentTimeFreqCrop :: polyFit(Vector<Float> &data,Vector<Bool> &flag, Ve
   sig.resize(lim2-lim1+1);
   solution.resize(deg+1);
   
-  for(uInt i=lim1;i<=lim2;i++)
+  for(unsigned int i=lim1;i<=lim2;i++)
     {
       x[i-lim1] = i+1;
       y[i-lim1] = data[i];
@@ -732,10 +732,10 @@ void FlagAgentTimeFreqCrop :: polyFit(Vector<Float> &data,Vector<Bool> &flag, Ve
   fitter.setFunction(combination);
   solution = fitter.fit(x,y,sig);
   
-  for(uInt i=lim1;i<=lim2;i++)
+  for(unsigned int i=lim1;i<=lim2;i++)
     {
       fit[i]=0;
-      for(uInt j=0;j<deg+1;j++)
+      for(unsigned int j=0;j<deg+1;j++)
 	fit[i] += solution[j]*pow((double)(x[i-lim1]),(double)j);
     }
   
@@ -745,14 +745,14 @@ void FlagAgentTimeFreqCrop :: polyFit(Vector<Float> &data,Vector<Bool> &flag, Ve
 
 /* Fit a LINE to 'data' from lim1 to lim2, taking care of flags in 
  * 'flag', and returning the fitted values in 'fit' */
-void FlagAgentTimeFreqCrop :: lineFit(Vector<Float> &data, Vector<Bool> &flag, Vector<Float> &fit, uInt lim1, uInt lim2)
+void FlagAgentTimeFreqCrop :: lineFit(Vector<float> &data, Vector<bool> &flag, Vector<float> &fit, unsigned int lim1, unsigned int lim2)
 {
   float Sx = 0, Sy = 0, Sxx = 0, Sxy = 0, S = 0, a, b, sd, mn;
   
   mn = calcMean(data, flag);
   sd = calcStd (data, flag, mn);
   
-  for (uInt i = lim1; i <= lim2; i++)
+  for (unsigned int i = lim1; i <= lim2; i++)
     {
       if (flag[i] == false) // if unflagged
 	{
@@ -766,7 +766,7 @@ void FlagAgentTimeFreqCrop :: lineFit(Vector<Float> &data, Vector<Bool> &flag, V
   a = (Sxx * Sy - Sx * Sxy) / (S * Sxx - Sx * Sx);
   b = (S * Sxy - Sx * Sy) / (S * Sxx - Sx * Sx);
   
-  for (uInt i = lim1; i <= lim2; i++)
+  for (unsigned int i = lim1; i <= lim2; i++)
     fit[i] = a + b * i;
   
 }

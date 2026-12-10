@@ -32,11 +32,11 @@ class ImageMaskAttacher {
 public: 
 	// Moved from ImageAnalysis
 	// Make a mask and define it in the image.
-	template <class T> static casacore::Bool makeMask(
+	template <class T> static bool makeMask(
 		casacore::ImageInterface<T>& out,
 		casacore::String& maskName,
-		casacore::Bool init, casacore::Bool makeDefault,
-		casacore::LogIO& os, casacore::Bool list
+		bool init, bool makeDefault,
+		casacore::LogIO& os, bool list
 	);
 
 private:

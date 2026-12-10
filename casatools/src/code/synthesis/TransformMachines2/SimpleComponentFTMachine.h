@@ -89,26 +89,26 @@ class SimpleComponentFTMachine : public ComponentFTMachine {
 public:
 
   // Get actual coherence 
-  virtual void get(vi::VisBuffer2& vb, const ComponentList& compList, casacore::Int row=-1);
+  virtual void get(vi::VisBuffer2& vb, const ComponentList& compList, int row=-1);
   // Get actual coherence 
-  virtual void get(vi::VisBuffer2& vb, SkyComponent& skycomponent, casacore::Int row=-1);
+  virtual void get(vi::VisBuffer2& vb, SkyComponent& skycomponent, int row=-1);
 
 protected:
-  void applyPhasor(const casacore::Int part, const casacore::Block<casacore::Int>& startrow, 
-		   const casacore::Vector<casacore::uInt>& nRowp,  
-		   const casacore::Vector<casacore::Double>& dphase,  const casacore::Vector<casacore::Double>& invLambda, 
-		   const casacore::Int npol, const casacore::Int nchan, 
-		   const casacore::Vector<casacore::Int>& corrType, 
+  void applyPhasor(const int part, const casacore::Block<int>& startrow, 
+		   const casacore::Vector<unsigned int>& nRowp,  
+		   const casacore::Vector<double>& dphase,  const casacore::Vector<double>& invLambda, 
+		   const int npol, const int nchan, 
+		   const casacore::Vector<int>& corrType, 
 		   const casacore::Cube<casacore::DComplex>& dVis, casacore::Complex*& modData);
   
-  void predictVis(casacore::Complex*& modData, const casacore::Vector<casacore::Double>& invLambda, 
-		  const casacore::Vector<casacore::Double>& frequency, 
+  void predictVis(casacore::Complex*& modData, const casacore::Vector<double>& invLambda, 
+		  const casacore::Vector<double>& frequency, 
 		  const ComponentList& compList, 
-		  ComponentType::Polarisation poltype, const casacore::Vector<casacore::Int>& corrType, 
-		  const casacore::uInt startrow, const casacore::uInt nrows, 
-		  const casacore::uInt nchan, const casacore::uInt npol, 
-		  const casacore::Block<casacore::Matrix<casacore::Double> > & uvwcomp, 
-		  const casacore::Block<casacore::Vector<casacore::Double> > & dphasecomp);
+		  ComponentType::Polarisation poltype, const casacore::Vector<int>& corrType, 
+		  const unsigned int startrow, const unsigned int nrows, 
+		  const unsigned int nchan, const unsigned int npol, 
+		  const casacore::Block<casacore::Matrix<double> > & uvwcomp, 
+		  const casacore::Block<casacore::Vector<double> > & dphasecomp);
 
 };
 

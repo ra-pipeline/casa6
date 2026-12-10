@@ -51,7 +51,7 @@ ComponentType::Shape ComponentType::shape(const String & shapeName) {
   casacore::CapitalizeStringInPlace(canonicalCase);
   ComponentType::Shape s;
   String s2;
-  for (uInt i = 0; i < NUMBER_SHAPES; i++) {
+  for (unsigned int i = 0; i < NUMBER_SHAPES; i++) {
     s = static_cast<ComponentType::Shape>(i);
     s2 = ComponentType::name(s);
     if (casacore::StringContains(s2, canonicalCase)) {
@@ -81,7 +81,7 @@ ComponentType::Polarisation ComponentType::polarisation(
   casacore::CapitalizeStringInPlace(canonicalCase);
   ComponentType::Polarisation s;
   String s2;
-  for (uInt i = 0; i < NUMBER_POLARISATIONS; i++) {
+  for (unsigned int i = 0; i < NUMBER_POLARISATIONS; i++) {
     s = static_cast<ComponentType::Polarisation>(i);
     s2 = ComponentType::name(s);
     if (casacore::EqualStringsAndNotEmpty(s2, canonicalCase)) {
@@ -112,7 +112,7 @@ ComponentType::SpectralShape ComponentType::spectralShape(const String &
   casacore::CapitalizeStringInPlace(canonicalCase);
   ComponentType::SpectralShape s;
   String s2;
-  for (uInt i = 0; i < NUMBER_SPECTRAL_SHAPES; i++) {
+  for (unsigned int i = 0; i < NUMBER_SPECTRAL_SHAPES; i++) {
     s = static_cast<ComponentType::SpectralShape>(i);
     s2 = ComponentType::name(s);
     if (casacore::EqualStringsAndNotEmpty(s2, canonicalCase)) {

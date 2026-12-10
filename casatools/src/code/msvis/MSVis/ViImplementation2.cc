@@ -40,7 +40,7 @@ ViImplementation2::getVisBuffer(const VisibilityIterator2 * vi) const
 }
 
 void
-ViImplementation2::azel0Calculate (Double time, MSDerivedValues & msd,
+ViImplementation2::azel0Calculate (double time, MSDerivedValues & msd,
         MDirection & azel0, const MEpoch & mEpoch0)
 {
     // Refactored into a static method to allow VisBufferAsync to use
@@ -62,8 +62,8 @@ ViImplementation2::azel0Calculate (Double time, MSDerivedValues & msd,
 }
 
 void
-ViImplementation2::azelCalculate (Double time, MSDerivedValues & msd, Vector<MDirection> & azel,
-                                        Int nAnt, const MEpoch & mEpoch0)
+ViImplementation2::azelCalculate (double time, MSDerivedValues & msd, Vector<MDirection> & azel,
+                                        int nAnt, const MEpoch & mEpoch0)
 {
     // Refactored into a static method to allow VisBufferAsync to use
 
@@ -77,7 +77,7 @@ ViImplementation2::azelCalculate (Double time, MSDerivedValues & msd, Vector<MDi
 
     azel.resize (nAnt);
 
-    for (Int iant = 0; iant < nAnt; iant++) {
+    for (int iant = 0; iant < nAnt; iant++) {
 
         msd.setAntenna (iant);
         azel (iant) = msd.azel ();
@@ -93,10 +93,10 @@ ViImplementation2::azelCalculate (Double time, MSDerivedValues & msd, Vector<MDi
 }
 
 
-Vector<Float>
-ViImplementation2::feed_paCalculate (Double time, MSDerivedValues & msd,
-                                           Int nAntennas, const MEpoch & mEpoch0,
-                                            const Vector<Float> & receptor0Angle)
+Vector<float>
+ViImplementation2::feed_paCalculate (double time, MSDerivedValues & msd,
+                                           int nAntennas, const MEpoch & mEpoch0,
+                                            const Vector<float> & receptor0Angle)
 {
     MEpoch mEpoch = mEpoch0;
 
@@ -106,9 +106,9 @@ ViImplementation2::feed_paCalculate (Double time, MSDerivedValues & msd,
 
     // Calculate pa for all antennas.
 
-    Vector<Float> feedpa (nAntennas);
+    Vector<float> feedpa (nAntennas);
 
-    for (Int iant = 0; iant < nAntennas; iant++) {
+    for (int iant = 0; iant < nAntennas; iant++) {
 
         msd.setAntenna (iant);
         feedpa (iant) = msd.parAngle ();
@@ -140,8 +140,8 @@ ViImplementation2::feed_paCalculate (Double time, MSDerivedValues & msd,
 // }
 
 
-Double
-ViImplementation2::hourangCalculate (Double time, MSDerivedValues & msd, const MEpoch & mEpoch0)
+double
+ViImplementation2::hourangCalculate (double time, MSDerivedValues & msd, const MEpoch & mEpoch0)
 {
     MEpoch mEpoch = mEpoch0;
 
@@ -151,13 +151,13 @@ ViImplementation2::hourangCalculate (Double time, MSDerivedValues & msd, const M
 
     msd.setAntenna (-1);
 
-    Double hourang = msd.hourAngle ();
+    double hourang = msd.hourAngle ();
 
     return hourang;
 }
 
-Float
-ViImplementation2::parang0Calculate (Double time, MSDerivedValues & msd, const MEpoch & mEpoch0)
+float
+ViImplementation2::parang0Calculate (double time, MSDerivedValues & msd, const MEpoch & mEpoch0)
 {
     MEpoch mEpoch = mEpoch0;
 
@@ -166,7 +166,7 @@ ViImplementation2::parang0Calculate (Double time, MSDerivedValues & msd, const M
 
     // Calculate pa for all antennas.
     msd.setAntenna (-1);
-    Float parang0 = msd.parAngle ();
+    float parang0 = msd.parAngle ();
 
     if (aips_debug)
         cout << "At time: " << MVTime (mEpoch.getValue ()) <<
@@ -175,8 +175,8 @@ ViImplementation2::parang0Calculate (Double time, MSDerivedValues & msd, const M
     return parang0;
 }
 
-Vector<Float>
-ViImplementation2::parangCalculate (Double time, MSDerivedValues & msd, int nAntennas, const MEpoch mEpoch0)
+Vector<float>
+ViImplementation2::parangCalculate (double time, MSDerivedValues & msd, int nAntennas, const MEpoch mEpoch0)
 {
     MEpoch mEpoch = mEpoch0;
     mEpoch.set (MVEpoch (Quantity (time, "s")));
@@ -185,9 +185,9 @@ ViImplementation2::parangCalculate (Double time, MSDerivedValues & msd, int nAnt
 
     // Calculate pa for all antennas.
 
-    Vector<Float> parang (nAntennas);
+    Vector<float> parang (nAntennas);
 
-    for (Int iant = 0; iant < nAntennas; iant++) {
+    for (int iant = 0; iant < nAntennas; iant++) {
 
         msd.setAntenna (iant);
         parang (iant) = msd.parAngle ();
@@ -202,10 +202,10 @@ ViImplementation2::parangCalculate (Double time, MSDerivedValues & msd, int nAnt
 }
 
 void
-ViImplementation2::doWeightScaling (Bool hasWeightScaling,
+ViImplementation2::doWeightScaling (bool hasWeightScaling,
                                     WeightScaling * scaling,
-                                    const Array<Float>& unscaled,
-                                    Array<Float>& scaled)
+                                    const Array<float>& unscaled,
+                                    Array<float>& scaled)
 {
     if (hasWeightScaling){
 
@@ -213,8 +213,8 @@ ViImplementation2::doWeightScaling (Bool hasWeightScaling,
 
         scaled.resize (unscaled.shape());
 
-        std::transform <Array<Float>::const_contiter,
-                        Array<Float>::contiter,
+        std::transform <Array<float>::const_contiter,
+                        Array<float>::contiter,
                         WeightScaling &>
             (unscaled.cbegin(), unscaled.cend(), scaled.cbegin(), * scaling);
 

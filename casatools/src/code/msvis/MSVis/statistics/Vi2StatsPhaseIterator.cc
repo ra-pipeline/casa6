@@ -32,7 +32,7 @@
 using namespace casacore;
 namespace casa {
 
-Double
+double
 Vi2StatsPhaseIterator::operator*() {
 	return std::arg(*array_iter);
 }

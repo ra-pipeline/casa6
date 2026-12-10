@@ -62,7 +62,7 @@ public:
 
     void calcmask(
     	const casacore::String& mask, casacore::Record& regions,
-		const casacore::String& name, casacore::Bool asdefault=true
+		const casacore::String& name, bool asdefault=true
     );
 
     // copy the mask from the specified lattice to the image's (default) mask. The mask
@@ -74,7 +74,7 @@ private:
 
     void _calcmask(
     	const casacore::LatticeExprNode& node,
-		const casacore::String& name, const casacore::Bool makedefault
+		const casacore::String& name, const bool makedefault
     );
 
     // Make a block of regions from a Record

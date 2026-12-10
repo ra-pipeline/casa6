@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <string>
 
 /***
@@ -100,7 +101,7 @@ table::~table()
 bool
 table::open(const std::string& tablename, const ::casac::record& lockoptions, const bool nomodify)
 {
-    Bool rstat(false);
+    bool rstat(false);
     try {
         Record *tlock = toRecord(lockoptions);
         //TableLock *itsLock = getLockOptions(tlock);
@@ -132,7 +133,7 @@ table::create(const std::string& tablename, const ::casac::record& tabledesc,
 	      long nrow,                        // 0 seems like a good default.
   	      const ::casac::record& dminfo)
 {
- Bool rstat(false);
+ bool rstat(false);
  try{
    Record *tlock = toRecord(lockoptions);
    Record *tdesc = toRecord(tabledesc);
@@ -164,7 +165,7 @@ table::flush()
 {
  *itsLog << LogOrigin(__func__, name());
 
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 itsTable->flush( true );
@@ -184,7 +185,7 @@ table::resync()
 {
  *itsLog << LogOrigin(__func__, name());
 
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 itsTable->resync();
@@ -204,7 +205,7 @@ table::close()
 {
  *itsLog << LogOrigin(__func__, name());
 
- Bool rstat(false);
+ bool rstat(false);
  try {
     remove_all_tablerows( );
     itsTable.reset( );
@@ -226,15 +227,15 @@ table::fromfits(const std::string& tablename, const std::string& fitsfile, const
     String inputFilename =String(fitsfile);
     String outputFilename = String(tablename);
     String storageManagerType = String(storage);
-    Int whichHDU = whichhdu;
+    int whichHDU = whichhdu;
     String conv=String(convention);
     casacore::ToLowerCaseInPlace(conv);
     
-    Bool sdfits = casacore::StringContains(conv, "sdfi");
+    bool sdfits = casacore::StringContains(conv, "sdfi");
 
     casacore::ToLowerCaseInPlace(storageManagerType);
 
-    Bool useIncrSM;
+    bool useIncrSM;
     if (storageManagerType == String("incremental")) {
       useIncrSM = true;
     } else 	if ((storageManagerType == String("standard"))||(storageManagerType == String("memory"))) {
@@ -273,7 +274,7 @@ table::fromfits(const std::string& tablename, const std::string& fitsfile, const
     
     if (sdfits) {
       Vector<String> cols(td.columnNames());
-      for (uInt i=0;i<cols.nelements();i++) {
+      for (unsigned int i=0;i<cols.nelements();i++) {
 	if (casacore::RegexMatches(cols(i), Regex("^TDIM.*"))) {
 	  td.removeColumn(cols(i));
 	}
@@ -291,7 +292,7 @@ table::fromfits(const std::string& tablename, const std::string& fitsfile, const
     }
     Table tab(newtab, TableLock::AutoNoReadLocking, infits->nrow());
     TableRow row(tab);
-    uInt rownr = 0;
+    unsigned int rownr = 0;
     
     while (rownr < tab.nrow()) {
       row.putMatchingFields(rownr, TableRecord(infits->currentRow()));
@@ -345,7 +346,7 @@ bool
 table::copyrows(const std::string& outtable, const long startrowin, const long startrowout, const long nrow)
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		Record lockOpts = itsTable->lockOptions();
@@ -367,7 +368,7 @@ bool
 table::done()
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
     rstat = close();
  } catch (AipsError x) {
@@ -381,7 +382,7 @@ bool
 table::iswritable()
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 rstat = itsTable->isWritable();
@@ -399,7 +400,7 @@ bool
 table::isopened(const std::string& tabname)
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
    rstat= casacore::Table::isOpened(casacore::String(tabname));
 	 
@@ -434,7 +435,7 @@ bool
 table::lock(const bool write, const long nattempts)
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 itsTable->lock(write, nattempts);
@@ -453,7 +454,7 @@ bool
 table::unlock()
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 itsTable->unlock();
@@ -472,7 +473,7 @@ bool
 table::datachanged()
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		rstat = itsTable->hasDataChanged(); 
@@ -490,7 +491,7 @@ bool
 table::haslock(const bool write)
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 rstat = itsTable->hasLock(write);
@@ -526,7 +527,7 @@ bool
 table::ismultiused(const bool checksubtables)
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 rstat = itsTable->isMultiUsed(checksubtables);
@@ -544,7 +545,7 @@ bool
 table::browse()
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
          pid_t pID = vfork();
          if(!pID){
@@ -587,7 +588,7 @@ table::createmultitable(const std::string &outputTableName,
     Block<String> subtableVector(0);
 
     /* Copy the input vectors into Block */
-    for (uInt idx=0; idx<tableNameVector.nelements(); idx++)
+    for (unsigned int idx=0; idx<tableNameVector.nelements(); idx++)
        tableNameVector[idx] = tableNames[idx];
 
     TableLock tlock(TableLock::AutoNoReadLocking);
@@ -631,7 +632,7 @@ bool
 table::toasciifmt(const std::string& asciifile, const std::string& headerfile, const std::vector<std::string>& columns, const std::string& sep)
 {
     *itsLog << LogOrigin(__func__, name());
-    Bool rstat(false);
+    bool rstat(false);
     try {
 	if(!itsTable){
 	    *itsLog << LogIO::WARN << "toasciifmt: No table specified, please open first" << LogIO::POST;
@@ -641,9 +642,9 @@ table::toasciifmt(const std::string& asciifile, const std::string& headerfile, c
 	}
 	else {
 	    String message;
-	    Vector<Int> precision; // optional vector describing the output precision for each column in "columns"
+	    Vector<int> precision; // optional vector describing the output precision for each column in "columns"
 	                           // - leave empty for now to use default precision
-	    Bool useBrackets(true); // use bracket format for array output by default
+	    bool useBrackets(true); // use bracket format for array output by default
 	    message = itsTable->toAscii(asciifile, headerfile, toVectorString(columns),
 					String(sep), precision, useBrackets);
 	    if(message.size() > 0){
@@ -757,7 +758,7 @@ table::calc(const std::string& expr, const std::string& prefix, const bool showt
      {
        switch (result.node().getColumnDataType()) {
        case TpBool:{
-	 Array<Bool> oBool;
+	 Array<bool> oBool;
 	 oBool=result.node().getColumnBool(rownrs);
      std::vector<ssize_t> shape(oBool.shape().begin( ),oBool.shape().end( ));
 	 std::vector<bool> s_bool(oBool.begin(), oBool.end());
@@ -765,7 +766,7 @@ table::calc(const std::string& expr, const std::string& prefix, const bool showt
        }
 	 break;
        case TpUChar:{
-	 Array<uChar> ouChar;
+	 Array<unsigned char> ouChar;
 	 ouChar=result.node().getColumnuChar(rownrs);
      std::vector<ssize_t> shape(ouChar.shape().begin( ),ouChar.shape().end( ));
 	 std::vector<long> s_uchar(ouChar.begin(), ouChar.end());
@@ -773,7 +774,7 @@ table::calc(const std::string& expr, const std::string& prefix, const bool showt
        }
 	 break;
        case TpShort:{
-	 Array<Short> oShort;
+	 Array<short> oShort;
 	 oShort=result.node().getColumnShort(rownrs);
      std::vector<ssize_t> shape(oShort.shape().begin( ),oShort.shape().end( ));
 	 std::vector<long> s_short(oShort.begin(), oShort.end());
@@ -781,7 +782,7 @@ table::calc(const std::string& expr, const std::string& prefix, const bool showt
        }
 	 break;
 	case TpUShort:{
-	 Array<uShort> oushort;
+	 Array<unsigned short> oushort;
 	 oushort=result.node().getColumnuShort(rownrs);
      std::vector<ssize_t> shape(oushort.shape().begin( ),oushort.shape().end( ));
 	 std::vector<long> s_ushort(oushort.begin(), oushort.end());
@@ -789,7 +790,7 @@ table::calc(const std::string& expr, const std::string& prefix, const bool showt
        }
 	 break; 
        case TpInt:{
-	 Array<Int> oInt;
+	 Array<int> oInt;
 	 oInt=result.node().getColumnInt(rownrs);
      std::vector<ssize_t> shape(oInt.shape().begin( ),oInt.shape().end( ));
 	 std::vector<long> s_int(oInt.begin(), oInt.end());
@@ -797,7 +798,7 @@ table::calc(const std::string& expr, const std::string& prefix, const bool showt
        }
 	 break;
        case TpInt64:{
-	 Array<Int64> oInt;
+	 Array<std::int64_t> oInt;
 	 oInt=result.node().getColumnInt64(rownrs);
      std::vector<ssize_t> shape(oInt.shape().begin( ),oInt.shape().end( ));
 	 std::vector<long> s_int(oInt.begin(), oInt.end());
@@ -805,7 +806,7 @@ table::calc(const std::string& expr, const std::string& prefix, const bool showt
        }
 	 break;
        case TpUInt:{
-	 Array<uInt> ouInt;
+	 Array<unsigned int> ouInt;
 	 ouInt=result.node().getColumnuInt(rownrs);
      std::vector<ssize_t> shape(ouInt.shape().begin( ),ouInt.shape().end( ));
 	 std::vector<unsigned long> s_uint(ouInt.begin(), ouInt.end());
@@ -813,7 +814,7 @@ table::calc(const std::string& expr, const std::string& prefix, const bool showt
        } 
 	 break;
        case TpFloat:{
-	 Array<Float> oFloat;
+	 Array<float> oFloat;
 	 oFloat=result.node().getColumnFloat(rownrs);
      std::vector<ssize_t> shape(oFloat.shape().begin( ),oFloat.shape().end( ));
 	 std::vector<double> s_float(oFloat.begin(), oFloat.end());
@@ -821,7 +822,7 @@ table::calc(const std::string& expr, const std::string& prefix, const bool showt
        }
 	 break;
        case TpDouble:{
-	 Array<Double> oDouble;
+	 Array<double> oDouble;
 	 oDouble=result.node().getColumnDouble(rownrs);
      std::vector<ssize_t> shape(oDouble.shape().begin( ),oDouble.shape().end( ));
 	 std::vector<double> s_double(oDouble.begin(), oDouble.end());
@@ -861,7 +862,7 @@ table::calc(const std::string& expr, const std::string& prefix, const bool showt
      }
      else{
        Record outrec;
-        for (uInt i=0; i< result.node().nrow(); i++) {
+        for (unsigned int i=0; i< result.node().nrow(); i++) {
 	  switch (result.node().dataType()) {
 	  case TpBool:
 	    outrec.define(casacore::ValueToString(i), result.node().getArrayBool(i));
@@ -908,7 +909,7 @@ table::selectrows(const std::vector<long>& rownrs, const std::string& name)
  ::casac::table *rstat(0);
  try {
 	 if(itsTable){
-         Vector<Int64> const rownrsV(rownrs);
+         Vector<std::int64_t> const rownrsV(rownrs);
 		 rstat = new casac::table(new TableHandle(itsTable->selectRows(rownrsV, String(name))));
 	 } else {
 		 *itsLog << LogIO::WARN << "No table specified, please open first" << LogIO::POST;
@@ -947,7 +948,7 @@ bool
 table::putinfo(const ::casac::record& value)
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 Record *tvalue = toRecord(value);
@@ -968,7 +969,7 @@ bool
 table::addreadmeline(const std::string& value)
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 itsTable->addReadmeLine(value);
@@ -987,7 +988,7 @@ bool
 table::summary(const bool recurse)
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
    if(itsTable){
      *itsLog << LogOrigin("summary",name()) << LogIO::NORMAL
@@ -1115,7 +1116,7 @@ bool
 table::setmaxcachesize(const std::string& columnname, const long nbytes)
 {
  *itsLog << LogOrigin(__func__, columnname);
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 	    if(columnname.size()){
@@ -1142,7 +1143,7 @@ bool
 table::isscalarcol(const std::string& columnname)
 {
  *itsLog << LogOrigin(__func__, columnname);
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 rstat = itsTable->isScalarColumn(columnname);
@@ -1160,7 +1161,7 @@ bool
 table::isvarcol(const std::string& columnname)
 {
  *itsLog << LogOrigin(__func__, columnname);
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 Record myDesc = itsTable->getColumnDescription(columnname, true);
@@ -1205,7 +1206,7 @@ long
 table::ncols()
 {
  *itsLog << LogOrigin(__func__, name());
- Int64 rstat(0);
+ std::int64_t rstat(0);
  try {
 	 if(itsTable){
 	    Vector<long long int> myshape = itsTable->shape();
@@ -1224,7 +1225,7 @@ long
 table::nrows()
 {
  *itsLog << LogOrigin(__func__, name());
- Int64 rstat(0);
+ std::int64_t rstat(0);
  try {
 	 if(itsTable){
 	    Vector<long long int> myshape = itsTable->shape();
@@ -1243,7 +1244,7 @@ bool
 table::addrows(const long nrow)
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 itsTable->addRow(nrow);
@@ -1262,10 +1263,10 @@ bool
 table::removerows(const std::vector<long>& rownrs)
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
-         Vector<Int64> const rownrsV(rownrs);
+         Vector<std::int64_t> const rownrsV(rownrs);
 		 itsTable->removeRow(rownrsV);
 		 rstat = true;
 	 } else {
@@ -1281,7 +1282,7 @@ table::removerows(const std::vector<long>& rownrs)
 bool
 table::addcols(const ::casac::record& desc, const ::casac::record& dminfo)
 {
- Bool rstat(false);
+ bool rstat(false);
  *itsLog << LogOrigin("addcols", name());
  
  try {
@@ -1306,7 +1307,7 @@ bool
 table::renamecol(const std::string& oldname, const std::string& newname)
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 itsTable->renameColumn(oldname, newname);
@@ -1325,7 +1326,7 @@ bool
 table::removecols(const std::vector<std::string>& columnames)
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 itsTable->removeColumns(toVectorString(columnames));
@@ -1344,7 +1345,7 @@ bool
 table::iscelldefined(const std::string& columnname, const long rownr)
 {
  *itsLog << LogOrigin(__func__, columnname);
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 TableColumn tabColumn(itsTable->table(), columnname);
@@ -1477,7 +1478,7 @@ casac::variant* table::getcellslice(
             );
         }
         Vector<int> cblc(ndim), ctrc(ndim), cinc(ndim);
-        for (uInt i=0; i<ndim; ++i) {
+        for (unsigned int i=0; i<ndim; ++i) {
             cblc[i] = (int)blcCopy[i];
             ctrc[i] = (int)trcCopy[i];
             cinc[i] = (int)incrCopy[i];
@@ -1541,9 +1542,9 @@ table::getcolslice(const std::string& columnname, const std::vector<long>& blc, 
  ::casac::variant *rstat(0);
  try {
 	 if(itsTable){
-         Vector<Int> const blcV(blc);
-         Vector<Int> const trcV(trc);
-         Vector<Int> const incrV(incr);
+         Vector<int> const blcV(blc);
+         Vector<int> const trcV(trc);
+         Vector<int> const incrV(incr);
 		 ValueHolder theVal = itsTable->getColumnSlice(columnname, startrow, nrow, rowincr, blcV,
 				                               trcV, incrV);
 		 rstat = fromValueHolder(theVal);
@@ -1561,7 +1562,7 @@ bool
 table::putcell(const std::string& columnname, const std::vector<long>& rownr,
                const ::casac::variant& thevalue)
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   *itsLog << LogOrigin("putcell", columnname);
  
@@ -1575,7 +1576,7 @@ table::putcell(const std::string& columnname, const std::vector<long>& rownr,
       }
 
       ValueHolder *aval = toValueHolder(thevalue);
-      Vector<Int64> const rownrV(rownr);
+      Vector<std::int64_t> const rownrV(rownr);
       itsTable->putCell(columnname, rownrV, *aval);
       delete aval;
       return true;
@@ -1594,7 +1595,7 @@ table::putcellslice(const std::string& columnname, const long rownr,
                     const ::casac::variant& value, const std::vector<long>& blc,
                     const std::vector<long>& trc, const std::vector<long>& incr)
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   *itsLog << LogOrigin("putcellslice", columnname);
  
@@ -1608,9 +1609,9 @@ table::putcellslice(const std::string& columnname, const long rownr,
       }
 
       ValueHolder *aval = toValueHolder(value);
-      Vector<Int> const blcV(blc);
-      Vector<Int> const trcV(trc);
-      Vector<Int> const incrV(incr);
+      Vector<int> const blcV(blc);
+      Vector<int> const trcV(trc);
+      Vector<int> const incrV(incr);
       itsTable->putCellSlice(columnname, rownr, blcV, trcV, incrV, *aval);
       delete aval;
       return true;
@@ -1628,7 +1629,7 @@ bool
 table::putcol(const std::string& columnname, const ::casac::variant& value,
               const long startrow, const long nrow, const long rowincr)
 {
- Bool rstat(false);
+ bool rstat(false);
 
  *itsLog << LogOrigin("putcol", columnname);
  
@@ -1659,7 +1660,7 @@ bool
 table::putvarcol(const std::string& columnname, const ::casac::record& value,
                  const long startrow, const long nrow, const long rowincr)
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   *itsLog << LogOrigin("putvarcol", columnname);
  
@@ -1692,7 +1693,7 @@ table::putcolslice(const std::string& columnname, const ::casac::variant& value,
                    const std::vector<long>& incr, const long startrow,
                    const long nrow, const long rowincr)
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   *itsLog << LogOrigin("putcolslice", columnname);
  
@@ -1706,13 +1707,13 @@ table::putcolslice(const std::string& columnname, const ::casac::variant& value,
       }
 
       ValueHolder *aval = toValueHolder(value);
-      Vector<Int> iinc(incr);
+      Vector<int> iinc(incr);
       if((iinc.nelements()==1) && (iinc[0]==1)){
         iinc.resize(blc.size());
         iinc.set(1);
       }
-      Vector<Int> const blcV(blc);
-      Vector<Int> const trcV(trc);
+      Vector<int> const blcV(blc);
+      Vector<int> const trcV(trc);
       itsTable->putColumnSlice(String(columnname), startrow, nrow, rowincr, blcV, trcV, iinc, *aval);
       delete aval;
       rstat = true;
@@ -1853,7 +1854,7 @@ bool
 table::putkeyword(const ::casac::variant& keyword, const ::casac::variant& value, const bool makesubrecord)
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 ValueHolder *aval = toValueHolder(value);
@@ -1885,7 +1886,7 @@ bool
 table::putkeywords(const ::casac::record& value)
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 Record *tvalue = toRecord(value);
@@ -1906,7 +1907,7 @@ bool
 table::putcolkeyword(const std::string& columnname, const ::casac::variant& keyword, const ::casac::variant& value)
 {
  *itsLog << LogOrigin(__func__, columnname);
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 ValueHolder *aval = toValueHolder(value);
@@ -1938,7 +1939,7 @@ bool
 table::putcolkeywords(const std::string& columnname, const ::casac::record& value)
 {
  *itsLog << LogOrigin(__func__, columnname);
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 Record *tvalue = toRecord(value);
@@ -1959,7 +1960,7 @@ bool
 table::removekeyword(const ::casac::variant& keyword)
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 switch(keyword.type()){
@@ -1990,7 +1991,7 @@ bool
 table::removecolkeyword(const std::string& columnname, const ::casac::variant& keyword)
 {
  *itsLog << LogOrigin(__func__, columnname);
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 switch(keyword.type()){
@@ -2149,18 +2150,18 @@ table::getcoldesc(const std::string& columnname)
 
 bool table::clearlocks()
 {
-	Bool rstat(true);
+	bool rstat(true);
 	Table::relinquishAutoLocks(true);
 	return rstat;
 }
 
 bool table::listlocks()
 {
-	Bool rstat(true);
+	bool rstat(true);
 
 	Vector<String> lockedTables = Table::getLockedTables();
 	cout << "Locked tables: " << endl;
-	for (uInt i=0;i<lockedTables.nelements();++i)
+	for (unsigned int i=0;i<lockedTables.nelements();++i)
 	  cout << "   " << lockedTables(i) << endl;
 	cout << "--" << endl;
 	return rstat;
@@ -2170,7 +2171,7 @@ bool
 table::ok()
 {
  *itsLog << LogOrigin(__func__, name());
- Bool rstat(false);
+ bool rstat(false);
  try {
 	 if(itsTable){
 		 rstat = true;
@@ -2211,8 +2212,8 @@ table::getLockOptions(casac::record &lockoptions){
 	} else {
 		*itsLog << LogIO::WARN << "No lock option set, do default AutoLocking" << LogIO::POST;
 	}
-	Double interval = 5.0;
-	Int maxWait = 0;
+	double interval = 5.0;
+	int maxWait = 0;
 
 	return new TableLock(opt, interval, maxWait);
 }
@@ -2281,14 +2282,14 @@ void write_table(Table &outTab)
     {
 
       ScalarColumn<String>  execBlockId(outTab,"execBlockId");
-      ScalarColumn<Int>    scanNumber(outTab,"scanNumber");
+      ScalarColumn<int>    scanNumber(outTab,"scanNumber");
       ScalarColumn<String> startTime(outTab,"startTime");
       ScalarColumn<String> endTime(outTab,"endTime");
-      ScalarColumn<Int>    numSubScan(outTab,"numSubScan");
-      ScalarColumn<Int>    numIntent(outTab,"numIntent");
+      ScalarColumn<int>    numSubScan(outTab,"numSubScan");
+      ScalarColumn<int>    numIntent(outTab,"numIntent");
       ArrayColumn<String>  scanIntent(outTab,"scanIntent");
-      ScalarColumn<Bool>   flagRow(outTab,"flagRow");
-      ScalarColumn<Int>    numField(outTab,"numField");
+      ScalarColumn<bool>   flagRow(outTab,"flagRow");
+      ScalarColumn<int>    numField(outTab,"numField");
       ScalarColumn<String> sourceName(outTab,"sourceName");
       ArrayColumn<String>  fieldName(outTab,"fieldName");
 
@@ -2311,18 +2312,18 @@ void write_table(Table &outTab)
       ScalarColumn<String> time;
       ScalarColumn<String> execBlockId;
       ArrayColumn<String>  stateId;
-      ScalarColumn<Int>    scanNumber;
-      ScalarColumn<Int>   subscanNumber;
-      ScalarColumn<Int>    integrationNumber;
-      ArrayColumn<Double>  uvw;
+      ScalarColumn<int>    scanNumber;
+      ScalarColumn<int>   subscanNumber;
+      ScalarColumn<int>    integrationNumber;
+      ArrayColumn<double>  uvw;
       ArrayColumn<String>  exposure;
       ArrayColumn<String>  timeCentroid;
       ScalarColumn<String> dataOid;
-      ArrayColumn<Int>    flagAnt;
-      ArrayColumn<Int>    flagPol;
-      ArrayColumn<Int>    flagBaseband;
+      ArrayColumn<int>    flagAnt;
+      ArrayColumn<int>    flagPol;
+      ArrayColumn<int>    flagBaseband;
       ScalarColumn<String> interval;
-      ScalarColumn<Int>    subintegrationNumber;
+      ScalarColumn<int>    subintegrationNumber;
 
       /*cout << "configDesciptionId: " <<  endl;
       cout << "configDesciptionId: " <<  configDesciptionId.getColumn() << endl;
@@ -2391,7 +2392,7 @@ table::statistics(const std::string& column,
                 throw AipsError("Table has zero rows, cannot continue");
             }
 
-            retval = fromRecord(casac::Statistics<Int>::get_statistics(itsTable->table(),
+            retval = fromRecord(casac::Statistics<int>::get_statistics(itsTable->table(),
                                                                   column,
                                                                   complex_value,
                                                                   itsLog));
@@ -2428,7 +2429,7 @@ table::showcache(const bool verbose)
 	     *itsLog << LogIO::NORMAL << "The Table Cache has the following " << openTables.size() << " entries:"  << LogIO::POST;
 	 }	     
      }
-     for (uInt i=0; i<openTables.size(); ++i) {
+     for (unsigned int i=0; i<openTables.size(); ++i) {
 	 if(verbose){
 	     *itsLog << LogIO::NORMAL << "    " << i << ": \"" <<  openTables[i] << "\"" << LogIO::POST;
 	 }
@@ -2443,7 +2444,7 @@ table::showcache(const bool verbose)
 
 bool table::testincrstman(const std::string& column)
 {
-	Bool ok(false);
+	bool ok(false);
 
 	if (itsTable)
 	{
@@ -2500,12 +2501,12 @@ bool table::testincrstman(const std::string& column)
 				return false;
 			}
 
-			uInt offenndingCursor = 0;
+			unsigned int offenndingCursor = 0;
 			rownr_t offendingBucketStartRow = 0;
-			uInt offendingBucketNrow = 0;
-			uInt offendingBucketNr = 0;
-			uInt offendingCol = 0;
-			uInt offendingIndex = 0;
+			unsigned int offendingBucketNrow = 0;
+			unsigned int offendingBucketNr = 0;
+			unsigned int offendingCol = 0;
+			unsigned int offendingIndex = 0;
 			rownr_t offendingRow = 0;
 			rownr_t offendingPrevRow = 0;
 

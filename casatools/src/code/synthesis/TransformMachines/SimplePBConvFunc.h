@@ -81,18 +81,18 @@ namespace casa{
     public:
       SimplePBConvFunc();
       SimplePBConvFunc(const PBMathInterface::PBClass typeToUse);
-      SimplePBConvFunc(const casacore::RecordInterface& rec, casacore::Bool calcFlux_needed);
+      SimplePBConvFunc(const casacore::RecordInterface& rec, bool calcFlux_needed);
       virtual ~SimplePBConvFunc();
       // Inputs are the image, visbuffer, convSampling and skyjones
       // findconv return a cached convvolution function appropriate for this 
       // visbuffer and skyjones ...this one should be superseded 
       // by the one below and call setSkyJones when necessary
       virtual void findConvFunction(const casacore::ImageInterface<casacore::Complex>& , 
-			    const VisBuffer& ,const casacore::Int& ,
+			    const VisBuffer& ,const int& ,
 			    SkyJones& ,
 			    casacore::Matrix<casacore::Complex>& , 
-			    casacore::Matrix<casacore::Complex>& , casacore::Int& ,
-				    casacore::Int& ){};
+			    casacore::Matrix<casacore::Complex>& , int& ,
+				    int& ){};
       
       ////Returns the convfunctions in the Cubes...the casacore::Matrix rowChanMap maps 
       // the vb.row and channel 
@@ -100,90 +100,90 @@ namespace casa{
       //when conjugateFreqFuncs=True the the convFunc contains the conjugate frequency convFunctions
       virtual void findConvFunction(const casacore::ImageInterface<casacore::Complex>& iimage, 
 				    const VisBuffer& vb,
-				    const casacore::Int& convSampling,
-				    const casacore::Vector<casacore::Double>& visFreq,
+				    const int& convSampling,
+				    const casacore::Vector<double>& visFreq,
 				    casacore::Array<casacore::Complex>& convFunc,
 				    casacore::Array<casacore::Complex>& weightConvFunc,
-				    casacore::Vector<casacore::Int>& convsize,
-				    casacore::Vector<casacore::Int>& convSupport,
-				    casacore::Vector<casacore::Int>& polMap, casacore::Vector<casacore::Int>& chanMap, casacore::Vector<casacore::Int>& rowMap, const casacore::Bool conjugateFreqFuncs=false);
+				    casacore::Vector<int>& convsize,
+				    casacore::Vector<int>& convSupport,
+				    casacore::Vector<int>& polMap, casacore::Vector<int>& chanMap, casacore::Vector<int>& rowMap, const bool conjugateFreqFuncs=false);
 	
-      virtual casacore::ImageInterface<casacore::Float>&  getFluxScaleImage();
+      virtual casacore::ImageInterface<float>&  getFluxScaleImage();
       // slice fluxscale image by npol 
-      virtual void sliceFluxScale(casacore::Int npol);
+      virtual void sliceFluxScale(int npol);
       //This is a function to just store the final weight image
       //as FT machines will share this object ...they can get share this too
-      virtual void setWeightImage(std::shared_ptr<casacore::TempImage<casacore::Float> >& wgtimage);
+      virtual void setWeightImage(std::shared_ptr<casacore::TempImage<float> >& wgtimage);
 
       virtual void setSkyJones(SkyJones* sj);
 
-      casacore::Bool findSupport(casacore::Array<casacore::Complex>& /*func*/, casacore::Float& /*threshold*/,casacore::Int& /*origin*/, casacore::Int& /*R*/) 
+      bool findSupport(casacore::Array<casacore::Complex>& /*func*/, float& /*threshold*/,int& /*origin*/, int& /*R*/) 
       {throw(casacore::AipsError("SimplePBConvFunc::findSupport() not implemented"));};
-      virtual casacore::Bool makeAverageResponse(const VisBuffer& /*vb*/, 
+      virtual bool makeAverageResponse(const VisBuffer& /*vb*/, 
 				       const casacore::ImageInterface<casacore::Complex>& /*image*/,
-				       casacore::ImageInterface<casacore::Float>& /*theavgPB*/,
-				       casacore::Bool /*reset=true*/)
+				       casacore::ImageInterface<float>& /*theavgPB*/,
+				       bool /*reset=true*/)
       {throw(casacore::AipsError("SimplePBConvFunc::makeAverageRes() called"));};
 
       //Serialization
-     virtual  casacore::Bool toRecord(casacore::RecordInterface& outRec);
+     virtual  bool toRecord(casacore::RecordInterface& outRec);
       //From record 
       //set calcfluxneeded to true if flux scale need to be computed
-      virtual casacore::Bool fromRecord(casacore::String& err, const casacore::RecordInterface& rec, casacore::Bool calcFluxneeded=false);
+      virtual bool fromRecord(casacore::String& err, const casacore::RecordInterface& rec, bool calcFluxneeded=false);
       //give possibility to erase history
       virtual void reset();
       virtual casacore::String name() {return casacore::String("SimplePBConvFunc");}
     protected:
       SkyJones* sj_p;
-      casacore::TempImage<casacore::Float> fluxScale_p;
-      casacore::Int nx_p; 
-      casacore::Int ny_p;
-      casacore::Int nchan_p;
-      casacore::Int npol_p;
+      casacore::TempImage<float> fluxScale_p;
+      int nx_p; 
+      int ny_p;
+      int nchan_p;
+      int npol_p;
       casacore::CoordinateSystem csys_p;
       casacore::DirectionCoordinate dc_p;
       casacore::MDirection::Convert pointToPix_p;
       casacore::MeasFrame pointFrame_p;
       casacore::MEpoch::Types timeMType_p;
       casacore::Unit timeUnit_p;
-      casacore::Int directionIndex_p;
+      int directionIndex_p;
       casacore::MDirection direction1_p;
       casacore::MDirection direction2_p;
-      casacore::Vector<casacore::Double> thePix_p;
-      casacore::Bool filledFluxScale_p;
-      casacore::Vector<casacore::Bool> doneMainConv_p;
-      casacore::Bool calcFluxScale_p;
-      std::map<casacore::String, casacore::Int> vbConvIndex_p;
-      virtual casacore::Int convIndex(const VisBuffer& vb);
-      std::map<casacore::String, casacore::Int> ant1PointVal_p;
+      casacore::Vector<double> thePix_p;
+      bool filledFluxScale_p;
+      casacore::Vector<bool> doneMainConv_p;
+      bool calcFluxScale_p;
+      std::map<casacore::String, int> vbConvIndex_p;
+      virtual int convIndex(const VisBuffer& vb);
+      std::map<casacore::String, int> ant1PointVal_p;
       casacore::Vector<casacore::MDirection> ant1PointingCache_p;
       const casacore::MDirection& pointingDirAnt1(const VisBuffer& vb);
       virtual void storeImageParams(const casacore::ImageInterface<casacore::Complex>& iimage, const VisBuffer& vb);
-      virtual void findUsefulChannels(casacore::Vector<casacore::Int>& chanMap, casacore::Vector<casacore::Double>& chanFreqs,  const VisBuffer& vb, const casacore::Vector<casacore::Double>& visFreq);
+      virtual void findUsefulChannels(casacore::Vector<int>& chanMap, casacore::Vector<double>& chanFreqs,  const VisBuffer& vb, const casacore::Vector<double>& visFreq);
       //return the direction pixel corresponding to a direction
       virtual void toPix(const VisBuffer& vb);
       FFT2D ft_p;
-      std::shared_ptr<casacore::TempImage<casacore::Float> > convWeightImage_p;
+      std::shared_ptr<casacore::TempImage<float> > convWeightImage_p;
     private:
-      casacore::Bool checkPBOfField(const VisBuffer& vb);
+      bool checkPBOfField(const VisBuffer& vb);
       void addPBToFlux(const VisBuffer& vb);
-      std::map <casacore::String, casacore::Int> convFunctionMap_p;
-      casacore::Int actualConvIndex_p;
+      std::map <casacore::String, int> convFunctionMap_p;
+      int actualConvIndex_p;
       PBMathInterface::PBClass pbClass_p;
 
       casacore::Matrix<casacore::Complex> convFunc_p;
       casacore::Matrix<casacore::Complex> weightConvFunc_p;
       casacore::Matrix<casacore::Complex> convSave_p;
       casacore::Matrix<casacore::Complex> weightSave_p;
-      casacore::Int convSize_p; 
-      casacore::Int convSupport_p;
+      int convSize_p; 
+      int convSupport_p;
       //These are Arrays of 5 dimension (x, y, npol, nchan, nrow)
       //Thus every baseline may have its own.
       casacore::Block <std::shared_ptr<casacore::Array<casacore::Complex> > > convFunctions_p;
       casacore::Block <std::shared_ptr<casacore::Array<casacore::Complex> > > convWeights_p;
-      casacore::Block<std::shared_ptr<casacore::Vector<casacore::Int> > > convSizes_p;
-      casacore::Block <std::shared_ptr<casacore::Vector<casacore::Int> > > convSupportBlock_p;
-      casacore::Matrix<casacore::Bool> pointingPix_p;
+      casacore::Block<std::shared_ptr<casacore::Vector<int> > > convSizes_p;
+      casacore::Block <std::shared_ptr<casacore::Vector<int> > > convSupportBlock_p;
+      casacore::Matrix<bool> pointingPix_p;
       VisBufferUtil vbUtil_p;
       
     };

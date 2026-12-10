@@ -35,17 +35,17 @@ public:
 	// destructor
 	~ImageDecomposerTask() {}
 
-	casacore::Matrix<T> decompose(casacore::Matrix<casacore::Int>& blcs, casacore::Matrix<casacore::Int>& trcs);
+	casacore::Matrix<T> decompose(casacore::Matrix<int>& blcs, casacore::Matrix<int>& trcs);
 
 	casacore::String getClass() const { const static casacore::String s = "ImageDecomposerTask"; return s; }
 
-	void setSimple(casacore::Bool b) { _simple = b; }
+	void setSimple(bool b) { _simple = b; }
 
-	void setDeblendOptions(casacore::Double threshold, casacore::Int nContour, casacore::Int minRange, casacore::Int nAxis);
+	void setDeblendOptions(double threshold, int nContour, int minRange, int nAxis);
 
-	void setFit(casacore::Bool b) { _fit = b; }
+	void setFit(bool b) { _fit = b; }
 
-	void setFitOptions(casacore::Double maxrms, casacore::Int maxRetry, casacore::Int maxIter, casacore::Double convCriteria);
+	void setFitOptions(double maxrms, int maxRetry, int maxIter, double convCriteria);
 
 protected:
 
@@ -57,19 +57,19 @@ protected:
 		return std::vector<casacore::Coordinate::Type>();
 	}
 
-    inline casacore::Bool _supportsMultipleBeams() const {return true;}
+    inline bool _supportsMultipleBeams() const {return true;}
 
 private:
-    casacore::Bool _simple = false;
-    casacore::Double _threshold = -1;
-    casacore::Int _ncontour = 11;
-    casacore::Int _minrange = 1;
-    casacore::Int _naxis = 2;
-    casacore::Bool _fit = true;
-    casacore::Double _maxrms = -1;
-    casacore::Int _maxretry = -1;
-    casacore::Int _maxiter = 256;
-    casacore::Double _convcriteria = 0.0001;
+    bool _simple = false;
+    double _threshold = -1;
+    int _ncontour = 11;
+    int _minrange = 1;
+    int _naxis = 2;
+    bool _fit = true;
+    double _maxrms = -1;
+    int _maxretry = -1;
+    int _maxiter = 256;
+    double _convcriteria = 0.0001;
 };
 }
 

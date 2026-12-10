@@ -41,7 +41,7 @@
 
 namespace casa {
 
-template <class T> void ImageFactory::remove(SPIIT& image, casacore::Bool verbose) {
+template <class T> void ImageFactory::remove(SPIIT& image, bool verbose) {
 	ThrowIf(
 		! image, "Image cannot be null"
 	);
@@ -108,9 +108,9 @@ std::shared_ptr<TempImage<std::complex<T>>> ImageFactory::makeComplexImage(
         newImage->copyData(expr);
     }
     else {
-        newImage->attachMask(casacore::ArrayLattice<Bool>(shape));
+        newImage->attachMask(casacore::ArrayLattice<bool>(shape));
         LogIO os;
-        casacore::LatticeUtilities::copyDataAndMask(os, *newImage, expr, False);
+        casacore::LatticeUtilities::copyDataAndMask(os, *newImage, expr, false);
     }
     ImageUtilities::copyMiscellaneous(*newImage, *realPart);
     return newImage;
@@ -119,7 +119,7 @@ std::shared_ptr<TempImage<std::complex<T>>> ImageFactory::makeComplexImage(
 template <class T>
 std::shared_ptr<casacore::ImageInterface<std::complex<T>>> ImageFactory::makeComplex(
     SPCIIT realPart, SPCIIT imagPart, const String& outfile,
-    const Record& region, Bool overwrite
+    const Record& region, bool overwrite
 ) {
     _checkOutfile(outfile, overwrite);
     const IPosition realShape = realPart->shape();
@@ -150,7 +150,7 @@ std::shared_ptr<casacore::ImageInterface<std::complex<T>>> ImageFactory::makeCom
 template <class T> SPIIT ImageFactory::createImage(
     const casacore::String& outfile,
     const casacore::CoordinateSystem& cSys, const casacore::IPosition& shape,
-    casacore::Bool log, casacore::Bool overwrite,
+    bool log, bool overwrite,
     const vector<std::pair<casacore::LogOrigin, casacore::String> > *const &msgs
 ) {
     _checkOutfile(outfile, overwrite);
@@ -204,7 +204,7 @@ std::shared_ptr<casacore::TempImage<T>> ImageFactory::floatFromComplex(
             mymask = mymask && complexImage->pixelMask().get();
         }
         if (! allTrue(mymask)) {
-            newImage->attachMask(ArrayLattice<Bool>(mymask));
+            newImage->attachMask(ArrayLattice<bool>(mymask));
         }
     }
     ImageUtilities::copyMiscellaneous(*newImage, *complexImage);
@@ -225,9 +225,9 @@ std::shared_ptr<casacore::TempImage<T>> ImageFactory::floatFromComplex(
 
 template <class T> SPIIT ImageFactory::fromShape(
 	const casacore::String& outfile,
-	const casacore::Vector<casacore::Int>& shapeV,
-	const casacore::Record& coordinates, casacore::Bool linear,
-	casacore::Bool overwrite, casacore::Bool verbose,
+	const casacore::Vector<int>& shapeV,
+	const casacore::Record& coordinates, bool linear,
+	bool overwrite, bool verbose,
     const vector<std::pair<casacore::LogOrigin, casacore::String> > *const &msgs
 ) {
 	ThrowIf(
@@ -249,8 +249,8 @@ template <class T> SPIIT ImageFactory::fromShape(
 
 template <class T> SPIIT ImageFactory::imageFromArray(
     const casacore::String& outfile, const casacore::Array<T>& pixels,
-    const casacore::Record& csys, casacore::Bool linear,
-    casacore::Bool overwrite, casacore::Bool verbose,
+    const casacore::Record& csys, bool linear,
+    bool overwrite, bool verbose,
     const vector<std::pair<casacore::LogOrigin, casacore::String> > *const &msgs
 ) {
 	SPIIT myim = fromShape<T>(
@@ -282,7 +282,7 @@ template <class T> SPIIT ImageFactory::_fromRecord(
 
 template <class T> ITUPLE ImageFactory::_rename(
 	SPIIT& image, const casacore::String& name,
-	const casacore::Bool overwrite
+	const bool overwrite
 ) {
 	casacore::LogIO mylog;
 	mylog << casacore::LogOrigin(className(), __func__);
@@ -316,7 +316,7 @@ template <class T> ITUPLE ImageFactory::_rename(
 	// close image before renaming
 	image.reset();
 	// Now try and move it
-	casacore::Bool follow(true);
+	bool follow(true);
 	if (file.isRegular(follow)) {
 		casacore::RegularFile(file).move(name, overwrite);
 	}

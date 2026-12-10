@@ -24,10 +24,10 @@
 using namespace casacore;
 
 namespace {
-Double queryAntennaDiameter(String const &name) {
+double queryAntennaDiameter(String const &name) {
   String capitalized = name;
   casacore::ToUpperCaseInPlace(capitalized);
-  Double diameter = 0.0;
+  double diameter = 0.0;
   if (casacore::RegexMatches(capitalized, Regex(".*(DV|DA|PM)[0-9]+$"))) {
     diameter = 12.0;
   } else if (casacore::RegexMatches(capitalized, Regex(".*CM[0-9]+$"))) {
@@ -65,8 +65,8 @@ U getMapValue(std::map<T, U> const mymap, T const key, U const default_value) {
   }
 }
 
-String getIntent(Int srctype) {
-  static std::map<Int, String> intent_map;
+String getIntent(int srctype) {
+  static std::map<int, String> intent_map;
   if (intent_map.size() == 0) {
     String sep1 = "#";
     String sep2 = ",";
@@ -120,8 +120,8 @@ String getIntent(Int srctype) {
   return getMapValue(intent_map, srctype, default_type);
 }
 
-Int getSubscan(Int srctype) {
-  static std::map<Int, Int> subscan_map;
+int getSubscan(int srctype) {
+  static std::map<int, int> subscan_map;
   if (subscan_map.size() == 0) {
     subscan_map[0] = 1;
     subscan_map[1] = 2;
@@ -153,7 +153,7 @@ Int getSubscan(Int srctype) {
     subscan_map[91] = 2;
     subscan_map[92] = 1;
   }
-  Int default_subscan = 1;
+  int default_subscan = 1;
   return getMapValue(subscan_map, srctype, default_subscan);
 }
 
@@ -659,7 +659,7 @@ MDirection::Types NRO2MSReader::getDirectionFrame() const {
   return res;
 }
 
-Bool NRO2MSReader::getAntennaRowImpl(AntennaRecord &record) {
+bool NRO2MSReader::getAntennaRowImpl(AntennaRecord &record) {
 //  std::cout << "NRO2MSReader::getAntennaRowImpl" << std::endl;
 
   record.station = "";
@@ -680,7 +680,7 @@ Bool NRO2MSReader::getAntennaRowImpl(AntennaRecord &record) {
   return true;
 }
 
-Bool NRO2MSReader::getObservationRowImpl(ObservationRecord &record) {
+bool NRO2MSReader::getObservationRowImpl(ObservationRecord &record) {
 //  std::cout << "NRO2MSReader::getObservationRowImpl" << std::endl;
 
   if (record.time_range.size() != 2) {
@@ -704,7 +704,7 @@ Bool NRO2MSReader::getObservationRowImpl(ObservationRecord &record) {
 }
 
 
-Bool NRO2MSReader::getProcessorRowImpl(ProcessorRecord &/*record*/) {
+bool NRO2MSReader::getProcessorRowImpl(ProcessorRecord &/*record*/) {
 //  std::cout << "NRO2MSReader::getProcessorRowImpl" << std::endl;
 
   // just add empty row once
@@ -715,7 +715,7 @@ Bool NRO2MSReader::getProcessorRowImpl(ProcessorRecord &/*record*/) {
   return true;
 }
 
-Bool NRO2MSReader::getSourceRowImpl(SourceRecord &record) {
+bool NRO2MSReader::getSourceRowImpl(SourceRecord &record) {
   record.name = obs_header_.OBJ0;
   record.source_id = 0;
   record.spw_id = source_spw_id_counter_;
@@ -723,7 +723,7 @@ Bool NRO2MSReader::getSourceRowImpl(SourceRecord &record) {
       Quantity(obs_header_.RA00, "rad"),
       Quantity(obs_header_.DEC00, "rad"),
       getDirectionFrame());
-  record.proper_motion = Vector<Double>(0, 0.0);
+  record.proper_motion = Vector<double>(0, 0.0);
   record.rest_frequency.resize(1);
   record.rest_frequency[0] = getRestFrequency(source_spw_id_counter_);
   //record.transition
@@ -746,7 +746,7 @@ Bool NRO2MSReader::getSourceRowImpl(SourceRecord &record) {
   return true;
 }
 
-Bool NRO2MSReader::getFieldRowImpl(FieldRecord &record) {
+bool NRO2MSReader::getFieldRowImpl(FieldRecord &record) {
   record.name = obs_header_.OBJ0;
   record.field_id = 0;
   // 2018/05/30 TN
@@ -754,8 +754,8 @@ Bool NRO2MSReader::getFieldRowImpl(FieldRecord &record) {
   record.time = jst2utcSec(getMiddleOfTimeRangeSec());
   record.source_name = obs_header_.OBJ0;
   record.frame = getDirectionFrame();
-  Matrix<Double> direction0(2, 2, 0.0);
-  Matrix<Double> direction(direction0(IPosition(2, 0, 0), IPosition(2, 1, 0)));
+  Matrix<double> direction0(2, 2, 0.0);
+  Matrix<double> direction(direction0(IPosition(2, 0, 0), IPosition(2, 1, 0)));
   direction(0, 0) = obs_header_.RA00;
   direction(1, 0) = obs_header_.DEC00;
   record.direction = direction;
@@ -766,12 +766,12 @@ Bool NRO2MSReader::getFieldRowImpl(FieldRecord &record) {
   return true;
 }
 
-Bool NRO2MSReader::getSpectralWindowRowImpl(
+bool NRO2MSReader::getSpectralWindowRowImpl(
     SpectralWindowRecord &record) {
   record.spw_id = spw_id_counter_;
   record.num_chan = obs_header_.NCH0;
   MFrequency::Types frame_type;
-  Bool status = MFrequency::getType(frame_type, convertVRefName(obs_header_.VREF0));
+  bool status = MFrequency::getType(frame_type, convertVRefName(obs_header_.VREF0));
   if (!status) {
     frame_type = MFrequency::N_Types;
   }
@@ -810,7 +810,7 @@ Bool NRO2MSReader::getSpectralWindowRowImpl(
   return true;
 }
 
-Bool NRO2MSReader::getData(size_t irow, DataRecord &record) {
+bool NRO2MSReader::getData(size_t irow, DataRecord &record) {
 //  std::cout << "NRO2MSReader::getData(irow=" << irow << ")" << std::endl;
 
   if (irow >= getNumberOfRows()) {
@@ -835,18 +835,18 @@ Bool NRO2MSReader::getData(size_t irow, DataRecord &record) {
 //  std::cout << "TIME=" << record.time << " INTERVAL=" << record.interval
 //      << std::endl;
 
-  Int srctype = (scan_data.SCNTP0 == "ON") ? 0 : 1;
+  int srctype = (scan_data.SCNTP0 == "ON") ? 0 : 1;
   record.intent = getIntent(srctype);
-  record.scan = (Int)scan_data.ISCN0;
+  record.scan = (int)scan_data.ISCN0;
   record.subscan = getSubscan(srctype);
   record.field_id = 0;
 //  Int ndata_per_ant = obs_header_.NPOL * obs_header_.NSPWIN;
-  record.antenna_id = (Int) getNROArrayBeamId(array_id); //(irow / ndata_per_ant % obs_header_.NBEAM);
+  record.antenna_id = (int) getNROArrayBeamId(array_id); //(irow / ndata_per_ant % obs_header_.NBEAM);
   record.direction_vector(0) = scan_data.SCX0;
   record.direction_vector(1) = scan_data.SCY0;
   record.scan_rate = 0.0;
-  record.feed_id = (Int)0;
-  record.spw_id = (Int) getNROArraySpwId(array_id);//(irow % obs_header_.NSPWIN);
+  record.feed_id = (int)0;
+  record.spw_id = (int) getNROArraySpwId(array_id);//(irow % obs_header_.NSPWIN);
 //  Int ndata_per_scan = obs_header_.NBEAM * obs_header_.NPOL * obs_header_.NSPWIN;
   record.pol = getNROArrayPol(array_id); //getPolNo(obs_header_.RX0[irow % ndata_per_scan]);
   record.pol_type = "linear";

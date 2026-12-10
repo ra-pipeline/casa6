@@ -36,12 +36,12 @@
 namespace casa {
 
 class Vi2StatsImaginaryIterator final
-	: public Vi2StatsDataIterator<casacore::Double,casacore::Complex> {
+	: public Vi2StatsDataIterator<double,casacore::Complex> {
 
 public:
-	using Vi2StatsDataIterator<casacore::Double,casacore::Complex>::Vi2StatsDataIterator;
+	using Vi2StatsDataIterator<double,casacore::Complex>::Vi2StatsDataIterator;
 
-	casacore::Double operator*();
+	double operator*();
 };
 
 } // namespace casa

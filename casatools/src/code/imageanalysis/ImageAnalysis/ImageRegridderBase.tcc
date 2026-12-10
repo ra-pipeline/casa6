@@ -31,7 +31,7 @@ namespace casa {
 template <class T> ImageRegridderBase<T>::ImageRegridderBase(
 	const SPCIIT image, const casacore::Record *const regionRec,
 	const casacore::String& maskInp, const casacore::String& outname,
-	casacore::Bool overwrite, const casacore::CoordinateSystem& csys,
+	bool overwrite, const casacore::CoordinateSystem& csys,
 	const casacore::IPosition& axes, const casacore::IPosition& shape
 ) : ImageTask<T>(
 		image, "", regionRec, "", "", "", maskInp, outname, overwrite
@@ -53,11 +53,11 @@ template <class T> ImageRegridderBase<T>::ImageRegridderBase(
 template <class T> ImageRegridderBase<T>::~ImageRegridderBase() {}
 
 template <class T>
-casacore::Bool ImageRegridderBase<T>::_regriddingDirectionAxes() const {
+bool ImageRegridderBase<T>::_regriddingDirectionAxes() const {
 	auto dirAxesNumbers = _csysTo.directionAxesNumbers();
 	if (! dirAxesNumbers.empty()) {
 		auto v = dirAxesNumbers.tovector();
-		for (casacore::Int i=0; i<(casacore::Int)_axes.size(); ++i) {
+		for (int i=0; i<(int)_axes.size(); ++i) {
 			if (std::find(v.begin(), v.end(), _axes[i]) != v.end()) {
 				return true;
 			}
@@ -66,14 +66,14 @@ casacore::Bool ImageRegridderBase<T>::_regriddingDirectionAxes() const {
 	return false;
 }
 
-template <class T> void ImageRegridderBase<T>::setDecimate(casacore::Int d) {
+template <class T> void ImageRegridderBase<T>::setDecimate(int d) {
 	if (d > 1 && _regriddingDirectionAxes()) {
 		auto dirAxesNumbers = _csysTo.directionAxesNumbers();
 		auto v = dirAxesNumbers.tovector();
-		for (casacore::Int i=0; i<(casacore::Int)_axes.size(); i++) {
-			casacore::Int axis = _axes[i];
+		for (int i=0; i<(int)_axes.size(); i++) {
+			int axis = _axes[i];
 			ThrowIf(
-				(casacore::Int)_shape[axis] < 3*d
+				(int)_shape[axis] < 3*d
 				&& std::find(v.begin(), v.end(), axis) != v.end(),
 				"The output image has only "
 				+ casacore::String(casacore::ValueToString(_shape[axis]))
@@ -87,7 +87,7 @@ template <class T> void ImageRegridderBase<T>::setDecimate(casacore::Int d) {
 }
 
 template <class T> void ImageRegridderBase<T>::_finishConstruction() {
-	casacore::Bool shapeSpecified = ! _shape.empty() && _shape[0] >= 0;
+	bool shapeSpecified = ! _shape.empty() && _shape[0] >= 0;
 	if (! shapeSpecified) {
 		casacore::IPosition imShape = this->_getImage()->shape();
 		_shape.resize(imShape.size());
@@ -111,7 +111,7 @@ template <class T> void ImageRegridderBase<T>::_finishConstruction() {
 		if (
 			(
 				_axes.empty()
-				|| inputPolAxisNumber < (casacore::Int)_axes.size()
+				|| inputPolAxisNumber < (int)_axes.size()
 			) && templateStokes.size() > 1
 		) {
 			if (
@@ -123,9 +123,9 @@ template <class T> void ImageRegridderBase<T>::_finishConstruction() {
 				auto stokesFrom = csysFrom.stokesCoordinate();
 				auto stokesTo = _csysTo.stokesCoordinate();
 				casacore::Stokes::StokesTypes valFrom, valTo;
-				for (casacore::uInt i=0; i<inputStokes.size(); i++) {
+				for (unsigned int i=0; i<inputStokes.size(); i++) {
 					stokesFrom.toWorld(valFrom, i);
-					for (casacore::uInt j=0; j<templateStokes.size(); j++) {
+					for (unsigned int j=0; j<templateStokes.size(); j++) {
 						stokesTo.toWorld(valTo, j);
 						if (valFrom == valTo) {
 							_outputStokes.push_back(
@@ -142,7 +142,7 @@ template <class T> void ImageRegridderBase<T>::_finishConstruction() {
 				);
 				ThrowIf(
 					shapeSpecified && (
-					    (casacore::Int)_outputStokes.size()
+					    (int)_outputStokes.size()
 					    != _shape[inputPolAxisNumber]
 					),
 					"Specified output stokes axis length ("
@@ -160,14 +160,14 @@ template <class T> void ImageRegridderBase<T>::_finishConstruction() {
 			}
 		}
 	}
-	casacore::Int spectralAxisNumber = csysFrom.spectralAxisNumber(false);
+	int spectralAxisNumber = csysFrom.spectralAxisNumber(false);
 	if (
 		csysFrom.hasSpectralAxis() && _csysTo.hasSpectralAxis()
 		&& this->_getImage()->shape()[spectralAxisNumber] == 1
 		&& ! _axes.empty()
 	) {
-		casacore::uInt count = 0;
-		for( casacore::Int axis: _axes ) {
+		unsigned int count = 0;
+		for( int axis: _axes ) {
 			if (axis == spectralAxisNumber) {
 				*this->_getLog() << casacore::LogIO::NORMAL << "You've "
 				    << "specified explicitly that the spectral axis should be "

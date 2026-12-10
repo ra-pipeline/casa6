@@ -48,8 +48,8 @@ AnnAnnulus::AnnAnnulus(
 	const String& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
-	const Bool annotationOnly,
-	const Bool requireImageRegion
+	const bool annotationOnly,
+	const bool requireImageRegion
 ) : AnnRegion(
 		ANNULUS, dirRefFrameString, csys, imShape, beginFreq,
 		endFreq, freqRefFrameString, dopplerString,
@@ -68,7 +68,7 @@ AnnAnnulus::AnnAnnulus(
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
 	const Vector<Stokes::StokesTypes>& stokes,
-	const Bool requireImageRegion
+	const bool requireImageRegion
 ) : AnnRegion(ANNULUS, csys, imShape, stokes, requireImageRegion),
 _convertedRadii(Vector<Quantity>(2)),
 	_xcenter(xcenter), _ycenter(ycenter),
@@ -91,7 +91,7 @@ AnnAnnulus& AnnAnnulus::operator= (
     return *this;
 }
 
-Bool AnnAnnulus::operator==(const AnnAnnulus& other) {
+bool AnnAnnulus::operator==(const AnnAnnulus& other) {
 	return this == &other || (
 		AnnRegion::operator==(other)
 		&& allEQ(_convertedRadii, other._convertedRadii)
@@ -141,7 +141,7 @@ void AnnAnnulus::_init() {
 
 	_checkAndConvertDirections(String(__FUNCTION__), inputCenter);
 
-	Vector<Double> coords = getConvertedDirections()[0].getAngle("rad").getValue();
+	Vector<double> coords = getConvertedDirections()[0].getAngle("rad").getValue();
 
 	Vector<Quantity> qCenter(2);
 	qCenter[0] = Quantity(coords[0], "rad");

@@ -113,10 +113,10 @@ repackStokes(casacore::Array<U>& output, const casacore::Array<T>& input);
 // Floats with each polarization being the casacore::Array of floats multiplied by the
 // corresponding component in the supplied StokesVector.  
 // <group>
-casacore::Array<StokesVector> operator* (const casacore::Array<casacore::Float> & farray,
+casacore::Array<StokesVector> operator* (const casacore::Array<float> & farray,
 			       const StokesVector & sv);
 inline casacore::Array<StokesVector> operator* (const StokesVector & sv,
-			       const casacore::Array<casacore::Float> & farray){
+			       const casacore::Array<float> & farray){
   return farray*sv;
 }
 // </group>
@@ -124,13 +124,13 @@ inline casacore::Array<StokesVector> operator* (const StokesVector & sv,
 // Functions to compare stokesVectors with each other. They are all based on
 // the norm derived using the "length" of the vector in 4-space.
 // <group>
-inline casacore::Float abs(const StokesVector& sv){
+inline float abs(const StokesVector& sv){
   return sqrt(innerProduct(sv,sv));
 }
 
-casacore::Bool operator>(const StokesVector& left,const StokesVector& right);
+bool operator>(const StokesVector& left,const StokesVector& right);
 
-inline casacore::Bool operator<(const StokesVector& left, const StokesVector& right){
+inline bool operator<(const StokesVector& left, const StokesVector& right){
   return !(left>right);
 }
 
@@ -138,11 +138,11 @@ inline casacore::Bool operator<(const StokesVector& left, const StokesVector& ri
 
 // Functions to determine if  one StokesVector is near another
 // <group>
-casacore::Bool nearAbs(const StokesVector& val1, const StokesVector& val2,
-	      casacore::Double tol = 1.0e-5);
+bool nearAbs(const StokesVector& val1, const StokesVector& val2,
+	      double tol = 1.0e-5);
 
-casacore::Bool near(const StokesVector& val1, const StokesVector& val2,
-	  casacore::Double tol = 1.0e-5);
+bool near(const StokesVector& val1, const StokesVector& val2,
+	  double tol = 1.0e-5);
 // </group>
 
 

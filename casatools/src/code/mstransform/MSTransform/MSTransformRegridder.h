@@ -51,37 +51,37 @@ public:
 	~MSTransformRegridder();
 
 	// Make one spectral window from all SPWs given by the SPW Ids vector
-	static casacore::Bool combineSpws(	casacore::LogIO& os,
+	static bool combineSpws(	casacore::LogIO& os,
 								casacore::String msName,
-								const casacore::Vector<casacore::Int>& spwids, // casacore::Vector<casacore::Int>(1,-1) means: use all SPWs
-								casacore::Vector<casacore::Double>& newCHAN_FREQ, // Will return the grid of the resulting SPW
-								casacore::Vector<casacore::Double>& newCHAN_WIDTH,
-								std::vector<std::vector<casacore::Int> >& averageWhichChan,
-								std::vector<std::vector<casacore::Int> >& averageWhichSPW,
-								std::vector<std::vector<casacore::Double> >& averageChanFrac,
-								casacore::Bool verbose = false);
+								const casacore::Vector<int>& spwids, // casacore::Vector<casacore::Int>(1,-1) means: use all SPWs
+								casacore::Vector<double>& newCHAN_FREQ, // Will return the grid of the resulting SPW
+								casacore::Vector<double>& newCHAN_WIDTH,
+								std::vector<std::vector<int> >& averageWhichChan,
+								std::vector<std::vector<int> >& averageWhichSPW,
+								std::vector<std::vector<double> >& averageChanFrac,
+								bool verbose = false);
 
 	// Make one spectral window from all SPWs given by the SPW Ids vector
-	static casacore::Bool combineSpwsCore(	casacore::LogIO& os,
+	static bool combineSpwsCore(	casacore::LogIO& os,
 									casacore::MeasurementSet& ms_p,
-									const casacore::Vector<casacore::Int>& spwids, // casacore::Vector<casacore::Int>(1,-1) means: use all SPWs
-									casacore::Vector<casacore::Double>& newCHAN_FREQ, // Will return the grid of the resulting SPW
-									casacore::Vector<casacore::Double>& newCHAN_WIDTH,
-									std::vector<std::vector<casacore::Int> >& averageWhichChan,
-									std::vector<std::vector<casacore::Int> >& averageWhichSPW,
-									std::vector<std::vector<casacore::Double> >& averageChanFrac,
-									casacore::Bool verbose = false);
+									const casacore::Vector<int>& spwids, // casacore::Vector<casacore::Int>(1,-1) means: use all SPWs
+									casacore::Vector<double>& newCHAN_FREQ, // Will return the grid of the resulting SPW
+									casacore::Vector<double>& newCHAN_WIDTH,
+									std::vector<std::vector<int> >& averageWhichChan,
+									std::vector<std::vector<int> >& averageWhichSPW,
+									std::vector<std::vector<double> >& averageChanFrac,
+									bool verbose = false);
 
 	// A wrapper for regridChanBounds() which takes the user interface type re-gridding parameters
 	// The ready-made grid is returned in newCHAN_FREQ and newCHAN_WIDTH
-	static casacore::Bool calcChanFreqs(	casacore::LogIO& os,
+	static bool calcChanFreqs(	casacore::LogIO& os,
 								// Output
-								casacore::Vector<casacore::Double>& newCHAN_FREQ,
-								casacore::Vector<casacore::Double>& newCHAN_WIDTH,
-								casacore::Double& weightScale,
+								casacore::Vector<double>& newCHAN_FREQ,
+								casacore::Vector<double>& newCHAN_WIDTH,
+								double& weightScale,
 								// casacore::Input (original grid)
-								const casacore::Vector<casacore::Double>& oldCHAN_FREQ,
-								const casacore::Vector<casacore::Double>& oldCHAN_WIDTH,
+								const casacore::Vector<double>& oldCHAN_FREQ,
+								const casacore::Vector<double>& oldCHAN_WIDTH,
 								// Re-gridding parameters
 								const casacore::MDirection  phaseCenter,
 								const casacore::MFrequency::Types theOldRefFrame,
@@ -94,12 +94,12 @@ public:
 								const casacore::String& restfreq,
 								const casacore::String& outframe,
 								const casacore::String& veltype,
-								const casacore::Bool verbose=false,
+								const bool verbose=false,
 								// Additional radial velocity shift to apply, used e.g. when outframe=="SOURCE"
 								const casacore::MRadialVelocity mRV=casacore::MRadialVelocity() );
 
 	  // Helper function for handling the re-gridding parameter user input
-	  static casacore::Bool convertGridPars(casacore::LogIO& os,
+	  static bool convertGridPars(casacore::LogIO& os,
 				      	  	  	  const casacore::String& mode,
 				      	  	  	  const int nchan,
 				      	  	  	  const casacore::String& start,
@@ -111,44 +111,44 @@ public:
 				      	  	  	  casacore::String& t_mode,
 				      	  	  	  casacore::String& t_outframe,
 				      	  	  	  casacore::String& t_regridQuantity,
-				      	  	  	  casacore::Double& t_restfreq,
+				      	  	  	  double& t_restfreq,
 				      	  	  	  casacore::String& t_regridInterpMeth,
-				      	  	  	  casacore::Double& t_cstart,
-				      	  	  	  casacore::Double& t_bandwidth,
-				      	  	  	  casacore::Double& t_cwidth,
-				      	  	  	  casacore::Bool& t_centerIsStart,
-				      	  	  	  casacore::Bool& t_startIsEnd,
-				      	  	  	  casacore::Int& t_nchan,
-				      	  	  	  casacore::Int& t_width,
-				      	  	  	  casacore::Int& t_start);
+				      	  	  	  double& t_cstart,
+				      	  	  	  double& t_bandwidth,
+				      	  	  	  double& t_cwidth,
+				      	  	  	  bool& t_centerIsStart,
+				      	  	  	  bool& t_startIsEnd,
+				      	  	  	  int& t_nchan,
+				      	  	  	  int& t_width,
+				      	  	  	  int& t_start);
 
 	  // Calculate the final new channel boundaries from the re-regridding parameters and
 	  // the old channel boundaries (already transformed to the desired reference frame).
 	  // Returns false if input parameters were invalid and no useful boundaries could be created
-	  static casacore::Bool regridChanBounds(casacore::Vector<casacore::Double>& newChanLoBound,
-				       	   	   	   casacore::Vector<casacore::Double>& newChanHiBound,
-				       	   	   	   const casacore::Double regridCenter,
-				       	   	   	   const casacore::Double regridBandwidth,
-				       	   	   	   const casacore::Double regridChanWidth,
-				       	   	   	   const casacore::Double regridVeloRestfrq,
+	  static bool regridChanBounds(casacore::Vector<double>& newChanLoBound,
+				       	   	   	   casacore::Vector<double>& newChanHiBound,
+				       	   	   	   const double regridCenter,
+				       	   	   	   const double regridBandwidth,
+				       	   	   	   const double regridChanWidth,
+				       	   	   	   const double regridVeloRestfrq,
 				       	   	   	   const casacore::String regridQuant,
-				       	   	   	   const casacore::Vector<casacore::Double>& transNewXin,
-				       	   	   	   const casacore::Vector<casacore::Double>& transCHAN_WIDTH,
+				       	   	   	   const casacore::Vector<double>& transNewXin,
+				       	   	   	   const casacore::Vector<double>& transCHAN_WIDTH,
 				       	   	   	   casacore::String& message, // message to the user, especially in case of error
-				       	   	   	   const casacore::Bool centerIsStart=false, // if true, the parameter regridCenter specifies the start
-				       	   	   	   const casacore::Bool startIsEnd=false, // if true, and centerIsStart is true, regridCenter specifies the upper end in frequency
-				       	   	   	   const casacore::Int nchan=0, // if != 0 : used instead of regridBandwidth, -1 means use all channels
-				       	   	   	   const casacore::Int width=0, // if >0 and regridQuant=="freq": used instead of regridChanWidth
-				       	   	   	   const casacore::Int start=-1); // if >=0 and regridQuant=="freq": used instead of regridCenter
+				       	   	   	   const bool centerIsStart=false, // if true, the parameter regridCenter specifies the start
+				       	   	   	   const bool startIsEnd=false, // if true, and centerIsStart is true, regridCenter specifies the upper end in frequency
+				       	   	   	   const int nchan=0, // if != 0 : used instead of regridBandwidth, -1 means use all channels
+				       	   	   	   const int width=0, // if >0 and regridQuant=="freq": used instead of regridChanWidth
+				       	   	   	   const int start=-1); // if >=0 and regridQuant=="freq": used instead of regridCenter
 
 	  // The following inline convenience methods for regridSpw bypass the whole CASA measure system
 	  // because when they are used, they can assume that the frame stays the same and the units are OK
-	  static casacore::lDouble vrad(const casacore::lDouble freq, const casacore::lDouble rest){ return (casacore::C::c * (1. - freq/rest)); };
-	  static casacore::lDouble vopt(const casacore::lDouble freq, const casacore::lDouble rest){ return (casacore::C::c *(rest/freq - 1.)); };
-	  static casacore::lDouble lambda(const casacore::lDouble freq){ return (casacore::C::c/freq); };
-	  static casacore::lDouble freq_from_vrad(const casacore::lDouble vrad, const casacore::lDouble rest){ return (rest * (1. - vrad/casacore::C::c)); };
-	  static casacore::lDouble freq_from_vopt(const casacore::lDouble vopt, const casacore::lDouble rest){ return (rest / (1. + vopt/casacore::C::c)); };
-	  static casacore::lDouble freq_from_lambda(const casacore::lDouble lambda){ return (casacore::C::c/lambda); };
+	  static long double vrad(const long double freq, const long double rest){ return (casacore::C::c * (1. - freq/rest)); };
+	  static long double vopt(const long double freq, const long double rest){ return (casacore::C::c *(rest/freq - 1.)); };
+	  static long double lambda(const long double freq){ return (casacore::C::c/freq); };
+	  static long double freq_from_vrad(const long double vrad, const long double rest){ return (rest * (1. - vrad/casacore::C::c)); };
+	  static long double freq_from_vopt(const long double vopt, const long double rest){ return (rest / (1. + vopt/casacore::C::c)); };
+	  static long double freq_from_lambda(const long double lambda){ return (casacore::C::c/lambda); };
 };
 
 } //# NAMESPACE CASA - END

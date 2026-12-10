@@ -85,7 +85,7 @@ namespace casa{
     //
     //------------------------------------------------------------------
     //
-    PolOuterProduct (const casacore::Matrix<casacore::Int>& polMap) 
+    PolOuterProduct (const casacore::Matrix<int>& polMap) 
     {
       //      assert(polMap.shape() == casacore::IPosition(2,4,4));
 
@@ -113,61 +113,61 @@ namespace casa{
     //
     //------------------------------------------------------------------
     //
-    inline void setElement(const casacore::RigidVector<casacore::Int,2>& element,const casacore::Int& pos)   
+    inline void setElement(const casacore::RigidVector<int,2>& element,const int& pos)   
     {polMap_p(element(0),element(1)) = pos;}
     //
     //------------------------------------------------------------------
     //
-    inline void setElement(const CrossPolCircular& element, const casacore::Int& pos)             
-    {casacore::RigidVector<casacore::Int,2> loc=getMuellerElement(element); setElement(loc,pos);}
+    inline void setElement(const CrossPolCircular& element, const int& pos)             
+    {casacore::RigidVector<int,2> loc=getMuellerElement(element); setElement(loc,pos);}
     //
     //------------------------------------------------------------------
     //
-    inline casacore::Int getPolEnum(const casacore::RigidVector<casacore::Int, 2>& element)   
+    inline int getPolEnum(const casacore::RigidVector<int, 2>& element)   
     {return invIndexMap_p(element(0), element(1));};
     //
     //------------------------------------------------------------------
     //
-    inline casacore::RigidVector<casacore::Int,2> getMuellerElement(const CrossPolCircular& element) 
+    inline casacore::RigidVector<int,2> getMuellerElement(const CrossPolCircular& element) 
     {return indexMap_p(element);}
     //
     //------------------------------------------------------------------
     //
-    inline casacore::Bool isSet(const casacore::RigidVector<casacore::Int,2> element)
+    inline bool isSet(const casacore::RigidVector<int,2> element)
     {return (polMap_p(element(0), element(1)) >= 0);};
     //
     //------------------------------------------------------------------
     //
-    inline casacore::Bool isSet(const CrossPolCircular& element) 
+    inline bool isSet(const CrossPolCircular& element) 
     {return isSet(getMuellerElement(element));}
     //
     //------------------------------------------------------------------
     //
-    inline casacore::Int countNElements() 
+    inline int countNElements() 
     {
-      casacore::Int n=0;
-      for (casacore::Int i=0;i<4;i++)
-	for (casacore::Int j=0;j<4;j++)
+      int n=0;
+      for (int i=0;i<4;i++)
+	for (int j=0;j<4;j++)
 	  if (polMap_p(i,j) >= 0) n++;
       return n;
     }
     //
     //------------------------------------------------------------------
     //
-    inline casacore::Int nelements() {return nelement_p;};
+    inline int nelements() {return nelement_p;};
     //
     //------------------------------------------------------------------
     //
-    const casacore::Vector<casacore::RigidVector<casacore::Int,2> >& getIndexMap() {return indexMap_p;};
+    const casacore::Vector<casacore::RigidVector<int,2> >& getIndexMap() {return indexMap_p;};
     //
     //------------------------------------------------------------------
     //
-    const casacore::Matrix<casacore::Int>& getPolMap() {return polMap_p;}
-    PolMapType& makePolMat(const casacore::Vector<casacore::Int>& vbPol, const casacore::Vector<casacore::Int>& vbPol2ImMap);
-    PolMapType& makePol2CFMat(const casacore::Vector<casacore::Int>& vbPol, const casacore::Vector<casacore::Int>& vbPol2ImMap);
-    PolMapType& makeConjPolMat(const casacore::Vector<casacore::Int>& vbPol, const casacore::Vector<casacore::Int>& vbPol2ImMap);
-    PolMapType& makeConjPol2CFMat(const casacore::Vector<casacore::Int>& vbPol, const casacore::Vector<casacore::Int>& vbPol2ImMap);
-    void initCFMaps(const casacore::Vector<casacore::Int>& visPol, const casacore::Vector<casacore::Int>& visPolsUsed);
+    const casacore::Matrix<int>& getPolMap() {return polMap_p;}
+    PolMapType& makePolMat(const casacore::Vector<int>& vbPol, const casacore::Vector<int>& vbPol2ImMap);
+    PolMapType& makePol2CFMat(const casacore::Vector<int>& vbPol, const casacore::Vector<int>& vbPol2ImMap);
+    PolMapType& makeConjPolMat(const casacore::Vector<int>& vbPol, const casacore::Vector<int>& vbPol2ImMap);
+    PolMapType& makeConjPol2CFMat(const casacore::Vector<int>& vbPol, const casacore::Vector<int>& vbPol2ImMap);
+    void initCFMaps(const casacore::Vector<int>& visPol, const casacore::Vector<int>& visPolsUsed);
 
     inline PolMapType& getPolMat() {return outerProduct2VBPolMap_p;};
     inline PolMapType& getConjPolMat() {return conjOuterProduct2VBPolMap_p;};
@@ -179,21 +179,21 @@ namespace casa{
   protected:
     // casacore::LogIO& logIO() {return logIO_p;}
     // casacore::LogIO logIO_p;
-    casacore::RigidVector<casacore::RigidVector<casacore::Int, 4>, 4> muellerRows_p, conjMuellerRows_p;
-    casacore::Matrix<casacore::Int> polMap_p, invIndexMap_p;
-    casacore::Vector<casacore::RigidVector<casacore::Int,2> > indexMap_p;
+    casacore::RigidVector<casacore::RigidVector<int, 4>, 4> muellerRows_p, conjMuellerRows_p;
+    casacore::Matrix<int> polMap_p, invIndexMap_p;
+    casacore::Vector<casacore::RigidVector<int,2> > indexMap_p;
     PolMapType outerProduct2VBPolMap_p, outerProductIndex2VBPolMap_p, 
       conjOuterProduct2VBPolMap_p, conjOuterProductIndex2VBPolMap_p, cfIndices_p;
     MuellerType muellerType_p;
-    casacore::Int nelement_p;
+    int nelement_p;
 
-    PolMapType& makePol2CFMat_p(const casacore::Vector<casacore::Int>& vbPol, 
-				const casacore::Vector<casacore::Int>& vbPol2ImMap,
+    PolMapType& makePol2CFMat_p(const casacore::Vector<int>& vbPol, 
+				const casacore::Vector<int>& vbPol2ImMap,
 				PolMapType& outerProdNdx2VBPolMap);
-    PolMapType& makePolMat_p(const casacore::Vector<casacore::Int>& vbPol, 
-			     const casacore::Vector<casacore::Int>& vbPol2ImMap,
+    PolMapType& makePolMat_p(const casacore::Vector<int>& vbPol, 
+			     const casacore::Vector<int>& vbPol2ImMap,
 			     PolMapType& outerProd2VBPolMap,
-			     casacore::RigidVector<casacore::RigidVector<casacore::Int, 4>, 4>& mRows);
+			     casacore::RigidVector<casacore::RigidVector<int, 4>, 4>& mRows);
 
     virtual void makeMap()
     {
@@ -201,7 +201,7 @@ namespace casa{
       // Make the (damn) mappings!  Phew.
       //
 
-      casacore::RigidVector<casacore::Int,4> el;
+      casacore::RigidVector<int,4> el;
       el(0)=PP;     el(1)=PP2Q;   el(2)=P2QP;    el(3)=P2QP2Q;  muellerRows_p(GPP) = el;
       el(0)=PQ2P;   el(1)=PQ;     el(2)=P2QQ2P;  el(3)=P2QQ;    muellerRows_p(GPQ) = el;
       el(0)=Q2PP;   el(1)=Q2PP2Q; el(2)=QP;      el(3)=QP2Q;    muellerRows_p(GQP) = el;
@@ -217,25 +217,25 @@ namespace casa{
       // Pol-enum to 2-index
       indexMap_p.resize(16);
 
-      indexMap_p(RR)     = casacore::RigidVector<casacore::Int,2>(0,0);      
-      indexMap_p(RR2L)   = casacore::RigidVector<casacore::Int,2>(0,1);    
-      indexMap_p(R2LR)   = casacore::RigidVector<casacore::Int,2>(0,2);    
-      indexMap_p(R2LR2L) = casacore::RigidVector<casacore::Int,2>(0,3);
+      indexMap_p(RR)     = casacore::RigidVector<int,2>(0,0);      
+      indexMap_p(RR2L)   = casacore::RigidVector<int,2>(0,1);    
+      indexMap_p(R2LR)   = casacore::RigidVector<int,2>(0,2);    
+      indexMap_p(R2LR2L) = casacore::RigidVector<int,2>(0,3);
 
-      indexMap_p(RL2R)   = casacore::RigidVector<casacore::Int,2>(1,0);      
-      indexMap_p(RL)     = casacore::RigidVector<casacore::Int,2>(1,1);      
-      indexMap_p(R2LL2R) = casacore::RigidVector<casacore::Int,2>(1,2);      
-      indexMap_p(R2LL)   = casacore::RigidVector<casacore::Int,2>(1,3);      
+      indexMap_p(RL2R)   = casacore::RigidVector<int,2>(1,0);      
+      indexMap_p(RL)     = casacore::RigidVector<int,2>(1,1);      
+      indexMap_p(R2LL2R) = casacore::RigidVector<int,2>(1,2);      
+      indexMap_p(R2LL)   = casacore::RigidVector<int,2>(1,3);      
 
-      indexMap_p(L2RR)   = casacore::RigidVector<casacore::Int,2>(2,0);     
-      indexMap_p(L2RR2L) = casacore::RigidVector<casacore::Int,2>(2,1);     
-      indexMap_p(LR)     = casacore::RigidVector<casacore::Int,2>(2,2);     
-      indexMap_p(LR2L)   = casacore::RigidVector<casacore::Int,2>(2,3);     
+      indexMap_p(L2RR)   = casacore::RigidVector<int,2>(2,0);     
+      indexMap_p(L2RR2L) = casacore::RigidVector<int,2>(2,1);     
+      indexMap_p(LR)     = casacore::RigidVector<int,2>(2,2);     
+      indexMap_p(LR2L)   = casacore::RigidVector<int,2>(2,3);     
 
-      indexMap_p(L2RL2R) = casacore::RigidVector<casacore::Int,2>(3,0); 
-      indexMap_p(L2RL)   = casacore::RigidVector<casacore::Int,2>(3,1);
-      indexMap_p(LL2R)   = casacore::RigidVector<casacore::Int,2>(3,2);
-      indexMap_p(LL)     = casacore::RigidVector<casacore::Int,2>(3,3);
+      indexMap_p(L2RL2R) = casacore::RigidVector<int,2>(3,0); 
+      indexMap_p(L2RL)   = casacore::RigidVector<int,2>(3,1);
+      indexMap_p(LL2R)   = casacore::RigidVector<int,2>(3,2);
+      indexMap_p(LL)     = casacore::RigidVector<int,2>(3,3);
 
 
       // 2-Index to Pol-enum
@@ -250,8 +250,8 @@ namespace casa{
   //
   //------------------------------------------------------------------
   //
-    PolOuterProduct::GenericVBPol translateStokesToGeneric(const casacore::Int& stokes) ;
-    casacore::Int translateGenericToStokes2(const PolOuterProduct::GenericVBPol& gPol, 
+    PolOuterProduct::GenericVBPol translateStokesToGeneric(const int& stokes) ;
+    int translateGenericToStokes2(const PolOuterProduct::GenericVBPol& gPol, 
 				  const casacore::MSIter::PolFrame& polFrame=casacore::MSIter::Circular);
 };
 };

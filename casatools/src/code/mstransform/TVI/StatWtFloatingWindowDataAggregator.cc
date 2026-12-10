@@ -38,25 +38,25 @@ namespace vi {
 
 StatWtFloatingWindowDataAggregator::StatWtFloatingWindowDataAggregator(
     ViImplementation2 *const vii,
-    const std::map<casacore::Int, std::vector<StatWtTypes::ChanBin>>& chanBins,
-    std::shared_ptr<map<uInt, pair<uInt, uInt>>>& samples,
-    StatWtTypes::Column column, Bool noModel,
-    const map<uInt, Cube<Bool>>& chanSelFlags, Bool combineCorr,
+    const std::map<int, std::vector<StatWtTypes::ChanBin>>& chanBins,
+    std::shared_ptr<map<unsigned int, pair<unsigned int, unsigned int>>>& samples,
+    StatWtTypes::Column column, bool noModel,
+    const map<unsigned int, Cube<bool>>& chanSelFlags, bool combineCorr,
     shared_ptr<
         ClassicalStatistics<
-            Double, Array<Float>::const_iterator,
-            Array<Bool>::const_iterator
+            double, Array<float>::const_iterator,
+            Array<bool>::const_iterator
         >
     >& wtStats,
-    shared_ptr<const pair<Double, Double>> wtrange,
-    shared_ptr<const Double> binWidthInSeconds,
-    shared_ptr<const Int> nTimeStampsInBin, const Bool timeBlockProcessing,
+    shared_ptr<const pair<double, double>> wtrange,
+    shared_ptr<const double> binWidthInSeconds,
+    shared_ptr<const int> nTimeStampsInBin, const bool timeBlockProcessing,
     shared_ptr<
         StatisticsAlgorithm<
-            Double, Array<Float>::const_iterator,
-            Array<Bool>::const_iterator, Array<Double>::const_iterator
+            double, Array<float>::const_iterator,
+            Array<bool>::const_iterator, Array<double>::const_iterator
         >
-    >& statAlg, Int minSamp
+    >& statAlg, int minSamp
 ) : StatWtDataAggregator(
        vii, chanBins, samples, column, noModel, chanSelFlags, /* mustComputeWtSp,*/
        wtStats, wtrange, combineCorr, statAlg, minSamp
@@ -76,36 +76,36 @@ void StatWtFloatingWindowDataAggregator::aggregate() {
     auto* vb = _vii->getVisBuffer();
     // map of rowID (the index of the vector) to rowIDs that should be used to
     // compute the weight for the key rowID
-    std::vector<std::set<uInt>> rowMap;
-    auto firstTime = True;
+    std::vector<std::set<unsigned int>> rowMap;
+    auto firstTime = true;
     // each subchunk is guaranteed to represent exactly one time stamp
-    std::vector<Double> subChunkToTimeStamp;
+    std::vector<double> subChunkToTimeStamp;
     // Baseline-subchunk number pair to row index in that chunk
-    std::map<std::pair<StatWtTypes::Baseline, uInt>, uInt> baselineSubChunkToIndex;
+    std::map<std::pair<StatWtTypes::Baseline, unsigned int>, unsigned int> baselineSubChunkToIndex;
     // we build up the chunk data in the chunkData and chunkFlags cubes
     Cube<Complex> chunkData;
-    Cube<Bool> chunkFlags;
-    std::vector<Double> exposures;
+    Cube<bool> chunkFlags;
+    std::vector<double> exposures;
     rownr_t subchunkStartRowNum = 0;
-    auto initChanSelTemplate = True;
-    Cube<Bool> chanSelFlagTemplate, chanSelFlags;
+    auto initChanSelTemplate = true;
+    Cube<bool> chanSelFlagTemplate, chanSelFlags;
     // we cannot know the spw until inside the subchunk loop
-    Int spw = -1;
+    int spw = -1;
     _rowIDInMSToRowIndexInChunk.clear();
     Slicer sl(IPosition(3, 0), IPosition(3, 1));
     auto slStart = sl.start();
     auto slEnd = sl.end();
-    std::vector<std::pair<uInt, uInt>> idToChunksNeededByIDMap,
+    std::vector<std::pair<unsigned int, unsigned int>> idToChunksNeededByIDMap,
         chunkNeededToIDsThatNeedChunkIDMap;
     _limits(idToChunksNeededByIDMap, chunkNeededToIDsThatNeedChunkIDMap);
-    uInt subChunkID = 0;
+    unsigned int subChunkID = 0;
     for (_vii->origin(); _vii->more(); _vii->next(), ++subChunkID) {
         if (_checkFirstSubChunk(spw, firstTime, vb)) {
             return;
         }
         if (! _mustComputeWtSp) {
             _mustComputeWtSp.reset(
-                new Bool(
+                new bool(
                     vb->existsColumn(VisBufferComponent2::WeightSpectrum)
                 )
             );
@@ -127,7 +127,7 @@ void StatWtFloatingWindowDataAggregator::aggregate() {
             = chunkNeededToIDsThatNeedChunkIDMap[subChunkID].first;
         auto subchunkTime = vb->time()[0];
         auto rowInChunk = subchunkStartRowNum;
-        pair<StatWtTypes::Baseline, uInt> mypair;
+        pair<StatWtTypes::Baseline, unsigned int> mypair;
         mypair.second = subChunkID;
         for (rownr_t row=0; row<nrows; ++row, ++rowInChunk) {
             // loop over rows in sub chunk, grouping baseline specific data
@@ -135,7 +135,7 @@ void StatWtFloatingWindowDataAggregator::aggregate() {
             const auto baseline = _baseline(ant1[row], ant2[row]);
             mypair.first = baseline;
             baselineSubChunkToIndex[mypair] = rowInChunk;
-            std::set<uInt> neededRowNums;
+            std::set<unsigned int> neededRowNums;
             neededRowNums.insert(rowInChunk);
             if (subChunkID > 0) {
                 auto s = min(
@@ -188,8 +188,8 @@ void StatWtFloatingWindowDataAggregator::aggregate() {
         else {
             auto newShape = chunkData.shape();
             newShape[2] += nrows;
-            chunkData.resize(newShape, True);
-            chunkFlags.resize(newShape, True);
+            chunkData.resize(newShape, true);
+            chunkFlags.resize(newShape, true);
             slStart[2] = subchunkStartRowNum;
             sl.setStart(slStart);
             slEnd = newShape - 1;
@@ -201,12 +201,12 @@ void StatWtFloatingWindowDataAggregator::aggregate() {
         subchunkStartRowNum += nrows;
     }
     _computeWeights(
-        chunkData, chunkFlags, Vector<Double>(exposures), rowMap, spw
+        chunkData, chunkFlags, Vector<double>(exposures), rowMap, spw
     );
 }
 
 void StatWtFloatingWindowDataAggregator::weightSingleChanBin(
-    Matrix<Float>& wtmat, Int nrows
+    Matrix<float>& wtmat, int nrows
 ) const {
     Vector<rownr_t> rowIDs;
     _vii->getRowIds(rowIDs);
@@ -218,12 +218,12 @@ void StatWtFloatingWindowDataAggregator::weightSingleChanBin(
     // this is the row index in the chunk
     auto chunkRowIndex = start->second;
     auto ncorr = wtmat.nrow();
-    for (Int i=0; i<nrows; ++i, ++chunkRowIndex) {
+    for (int i=0; i<nrows; ++i, ++chunkRowIndex) {
         if (_combineCorr) {
             wtmat.column(i) = _weights(0, 0, chunkRowIndex);
         }
         else {
-            for (uInt corr=0; corr<ncorr; ++corr) {
+            for (unsigned int corr=0; corr<ncorr; ++corr) {
                 wtmat(corr, i) = _weights(
                     corr, 0, chunkRowIndex
                 );
@@ -233,15 +233,15 @@ void StatWtFloatingWindowDataAggregator::weightSingleChanBin(
 }
 
 void StatWtFloatingWindowDataAggregator::_computeWeights(
-    const Cube<Complex>& data, const Cube<Bool>& flags,
-    const Vector<Double>& exposures, const std::vector<std::set<uInt>>& rowMap,
-    uInt spw
+    const Cube<Complex>& data, const Cube<bool>& flags,
+    const Vector<double>& exposures, const std::vector<std::set<unsigned int>>& rowMap,
+    unsigned int spw
 ) const {
     auto chunkShape = data.shape();
     const auto nActCorr = chunkShape[0];
     const auto ncorr = _combineCorr ? 1 : nActCorr;
     const auto& chanBins = _chanBins.find(spw)->second;
-    _weights.resize(IPosition(3, ncorr, chanBins.size(), chunkShape[2]), False);
+    _weights.resize(IPosition(3, ncorr, chanBins.size(), chunkShape[2]), false);
     const auto nRows = rowMap.size();
 #ifdef _OPENMP
 #pragma omp parallel for
@@ -267,11 +267,11 @@ void StatWtFloatingWindowDataAggregator::_computeWeights(
         auto dataShape = chunkShape;
         dataShape[2] = rowsToInclude.size();
         Cube<Complex> dataArray(dataShape);
-        Cube<Bool> flagArray(dataShape);
+        Cube<bool> flagArray(dataShape);
         auto siter = rowsToInclude.begin();
         auto send = rowsToInclude.end();
-        Vector<Double> exposureVector(rowsToInclude.size(), 0);
-        uInt n = 0;
+        Vector<double> exposureVector(rowsToInclude.size(), 0);
+        unsigned int n = 0;
         // create an array with only the rows that should
         // be used in the computation of weights for the
         // current row
@@ -290,7 +290,7 @@ void StatWtFloatingWindowDataAggregator::_computeWeights(
         }
         // slice up for correlations and channel binning
         intraChunkSliceEnd[2] = dataShape[2] - 1;
-        for (uInt corr=0; corr<ncorr; ++corr) {
+        for (unsigned int corr=0; corr<ncorr; ++corr) {
             if (! _combineCorr) {
                 intraChunkSliceStart[0] = corr;
                 intraChunkSliceEnd[0] = corr;
@@ -314,9 +314,9 @@ void StatWtFloatingWindowDataAggregator::_computeWeights(
 }
 
 void StatWtFloatingWindowDataAggregator::weightSpectrumFlags(
-    Cube<Float>& wtsp, Cube<Bool>& flagCube, Bool& checkFlags,
-    const Vector<Int>& ant1, const Vector<Int>&,
-    const Vector<Int>& spws, const Vector<Double>&,
+    Cube<float>& wtsp, Cube<bool>& flagCube, bool& checkFlags,
+    const Vector<int>& ant1, const Vector<int>&,
+    const Vector<int>& spws, const Vector<double>&,
     const Vector<rownr_t>& rowIDs
 ) const {
     // fish out the rows relevant to this subchunk
@@ -361,33 +361,33 @@ void StatWtFloatingWindowDataAggregator::weightSpectrumFlags(
 }
 
 void StatWtFloatingWindowDataAggregator::_limits(
-    std::vector<std::pair<uInt, uInt>>& idToChunksNeededByIDMap,
-    std::vector<std::pair<uInt, uInt>>& chunkNeededToIDsThatNeedChunkIDMap
+    std::vector<std::pair<unsigned int, unsigned int>>& idToChunksNeededByIDMap,
+    std::vector<std::pair<unsigned int, unsigned int>>& chunkNeededToIDsThatNeedChunkIDMap
 ) const {
-    pair<uInt, uInt> p, q;
-    const uInt nTimes = _vii->nTimes();
+    pair<unsigned int, unsigned int> p, q;
+    const unsigned int nTimes = _vii->nTimes();
     if (_nTimeStampsInBin) {
         // fixed number of time stamps specified
         if (_timeBlockProcessing) {
             // integer division
-            uInt nBlocks = nTimes/(*_nTimeStampsInBin);
+            unsigned int nBlocks = nTimes/(*_nTimeStampsInBin);
             if (nTimes % *_nTimeStampsInBin > 0) {
                 ++nBlocks;
             }
-            uInt subChunkCount = 0;
-            for (uInt blockCount = 0; blockCount < nBlocks; ++blockCount) {
+            unsigned int subChunkCount = 0;
+            for (unsigned int blockCount = 0; blockCount < nBlocks; ++blockCount) {
                 if ((subChunkCount + *_nTimeStampsInBin <= nTimes)) {
                     p.first = subChunkCount;
                     p.second = subChunkCount + *_nTimeStampsInBin - 1;
                 }
                 else {
                     // chunk upper edge
-                    p.first = nTimes < (uInt)*_nTimeStampsInBin
+                    p.first = nTimes < (unsigned int)*_nTimeStampsInBin
                         ? 0 : nTimes - *_nTimeStampsInBin;
                     p.second = nTimes - 1;
                 }
                 q = p;
-                for (uInt i=subChunkCount; i<=p.second; ++i, ++subChunkCount) {
+                for (unsigned int i=subChunkCount; i<=p.second; ++i, ++subChunkCount) {
                     idToChunksNeededByIDMap.push_back(p);
                     chunkNeededToIDsThatNeedChunkIDMap.push_back(q);
                 }
@@ -398,15 +398,15 @@ void StatWtFloatingWindowDataAggregator::_limits(
             // specified as int
             const auto isEven = *_nTimeStampsInBin % 2 == 0;
             // integer division
-            const uInt halfTimeBin = *_nTimeStampsInBin/2;
+            const unsigned int halfTimeBin = *_nTimeStampsInBin/2;
             const auto nBefore = isEven
                 ? (halfTimeBin - 1) : (*_nTimeStampsInBin - 1)/2;
             const auto nAfter = isEven ? halfTimeBin : nBefore;
             // integer division
             // p.first is the first sub chunk needed by the current index.
             // p.second is the first sub chunk that needs the current index
-            for (uInt i=0; i<nTimes; ++i) {
-                Int begin = i - nBefore;
+            for (unsigned int i=0; i<nTimes; ++i) {
+                int begin = i - nBefore;
                 if (begin < 0) {
                     begin = 0;
                 }
@@ -420,11 +420,11 @@ void StatWtFloatingWindowDataAggregator::_limits(
                 }
                 ThrowIf(begin < 0, "Logic Error: begin < 0");
                 p.first = begin;
-                if ((Int)nTimes <= *_nTimeStampsInBin) {
+                if ((int)nTimes <= *_nTimeStampsInBin) {
                     q = p;
                 }
                 else {
-                    if ((Int)i < *_nTimeStampsInBin) {
+                    if ((int)i < *_nTimeStampsInBin) {
                         q.first = 0;
                     }
                     else if (i > nTimes - *_nTimeStampsInBin) {
@@ -457,11 +457,11 @@ void StatWtFloatingWindowDataAggregator::_limits(
             );
             const auto halfBinWidth = *_binWidthInSeconds/2;
             auto vb = _vii->getVisBuffer();
-            vector<Double> times;
+            vector<double> times;
             for (_vii->origin(); _vii->more(); _vii->next()) {
                 times.push_back(vb->time()[0]);
             }
-            for (uInt i=0; i<nTimes; ++i) {
+            for (unsigned int i=0; i<nTimes; ++i) {
                 auto mytime = times[i];
                 auto loit = std::lower_bound(
                     times.begin(), times.end(), mytime - halfBinWidth

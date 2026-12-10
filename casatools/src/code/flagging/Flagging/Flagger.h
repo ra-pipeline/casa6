@@ -110,7 +110,7 @@ protected:
   void printAgentReports  ( );
 
   void printSummaryReport ( RFChunkStats &chunk );
-  casacore::Bool selectDataChannel();
+  bool selectDataChannel();
  
   casacore::MeasurementSet   ms;
   casacore::MeasurementSet   originalms;
@@ -121,9 +121,9 @@ protected:
   VisSet *vs_p;
   bool scan_looping;     /* Is scan number part of visiter looping? */
   casacore::String msname_p;
-  casacore::Bool nullSelect_p;
-  casacore::Bool setdata_p;
-  casacore::Bool selectdata_p;
+  bool nullSelect_p;
+  bool setdata_p;
+  bool selectdata_p;
   casacore::String dataMode_p;  
 
 //  casacore::Vector<casacore::Int> dataEnd_p;
@@ -131,16 +131,16 @@ protected:
 //  casacore::Vector<casacore::Int> dataspectralwindowids_p;
 //  casacore::Vector<casacore::Int> spwidnchans_p;
   casacore::Vector<casacore::String> correlations_p;
-  casacore::Vector<casacore::Int> datafieldids_p;
-  casacore::Vector<casacore::Int> datadescids_p;
+  casacore::Vector<int> datafieldids_p;
+  casacore::Vector<int> datadescids_p;
   casacore::MRadialVelocity mDataStart_p;
   casacore::MRadialVelocity mDataStep_p;
 
   //
-  casacore::uInt nant,nifr,nfeed,nfeedcorr;
-  casacore::Vector<casacore::Int> ifr2ant1,ifr2ant2;
+  unsigned int nant,nifr,nfeed,nfeedcorr;
+  casacore::Vector<int> ifr2ant1,ifr2ant2;
   casacore::Vector<casacore::String> antnames;
-  casacore::Vector<casacore::Double> spwfreqs;
+  casacore::Vector<double> spwfreqs;
     
   casacore::Record agent_defaults;
 
@@ -155,82 +155,82 @@ public:
   ~Flagger ();
   
 // Change or set the casacore::MS this Flagger refers to.
-  bool attach( casacore::MeasurementSet &ms, casacore::Bool setupAgentDefaults=true );
+  bool attach( casacore::MeasurementSet &ms, bool setupAgentDefaults=true );
 
   // Set the data selection parameters
-  casacore::Bool selectdata(casacore::Bool useoriginalms=false, 
+  bool selectdata(bool useoriginalms=false, 
                   casacore::String field="", casacore::String spw="", casacore::String array="", casacore::String feed="", casacore::String scan="",
 	          casacore::String baseline="", casacore::String uvrange="", casacore::String time="",
 	          casacore::String correlation="", casacore::String intent="", casacore::String observation="");
 
   // Make a data selection
-  casacore::Bool setdata(casacore::String field, casacore::String spw, casacore::String array, casacore::String feed, casacore::String scan,
+  bool setdata(casacore::String field, casacore::String spw, casacore::String array, casacore::String feed, casacore::String scan,
 	       casacore::String baseline, casacore::String uvrange, casacore::String time,
 	       casacore::String correlation, casacore::String intent, casacore::String observation="");
   
   // Make a selection for manual flagging
-  casacore::Bool setmanualflags(casacore::Bool autocorr,
-                      casacore::Bool unflag, 
+  bool setmanualflags(bool autocorr,
+                      bool unflag, 
                       casacore::String clipexpr, 
-                      casacore::Vector<casacore::Double> cliprange, 
+                      casacore::Vector<double> cliprange, 
                       casacore::String clipcolumn, 
-                      casacore::Bool outside, 
-                      casacore::Bool channel_average,
-                      casacore::Double quackinterval=0.0, 
+                      bool outside, 
+                      bool channel_average,
+                      double quackinterval=0.0, 
                       casacore::String quackmode=casacore::String("beg"),
-                      casacore::Bool quackincrement=casacore::Bool(false),
+                      bool quackincrement=bool(false),
                       casacore::String opmode=casacore::String("flag"),
-                      casacore::Double diameter = -1.0,
-                      casacore::Double lowerlimit = -1.0,
-                      casacore::Double upperlimit = 91.0);
+                      double diameter = -1.0,
+                      double lowerlimit = -1.0,
+                      double upperlimit = 91.0);
 
   // Clean up all agents of type "select".
   //casacore::Bool clearflagselections(casacore::Vector<casacore::Int> &recordlist,casacore::Vector<casacore::String> &agentlist);
-  casacore::Bool clearflagselections(casacore::Int recordindex);
-  casacore::Bool printflagselections();
+  bool clearflagselections(int recordindex);
+  bool printflagselections();
 
   // Fill the selection record to attach to the list of agents
-  casacore::Bool fillSelections(casacore::Record &rec);
+  bool fillSelections(casacore::Record &rec);
 
   // Set autoflag params
-  casacore::Bool setautoflagparams(casacore::String algorithm, casacore::Record &parameters);
+  bool setautoflagparams(casacore::String algorithm, casacore::Record &parameters);
 
   // Get default autoflag params
   casacore::Record getautoflagparams(casacore::String algorithm);
 
-  casacore::Bool addAgent(casacore::RecordInterface &newAgent);
+  bool addAgent(casacore::RecordInterface &newAgent);
   
   // Detaches from the casacore::MS  
   void detach();
   
-  casacore::Record run(casacore::Bool trial, casacore::Bool reset);    
+  casacore::Record run(bool trial, bool reset);    
 
   void summary ( const casacore::RecordInterface &agents ); 
 
     // flag version support.
-  casacore::Bool  saveFlagVersion(casacore::String versionname, casacore::String comment, casacore::String merge);
-  casacore::Bool  restoreFlagVersion(casacore::Vector<casacore::String> versionname, casacore::String merge);
-  casacore::Bool  deleteFlagVersion(casacore::Vector<casacore::String> versionname);
-  casacore::Bool  getFlagVersionList( casacore::Vector<casacore::String> &verlist);
+  bool  saveFlagVersion(casacore::String versionname, casacore::String comment, casacore::String merge);
+  bool  restoreFlagVersion(casacore::Vector<casacore::String> versionname, casacore::String merge);
+  bool  deleteFlagVersion(casacore::Vector<casacore::String> versionname);
+  bool  getFlagVersionList( casacore::Vector<casacore::String> &verlist);
  
   
   // returns current MS
   const casacore::MeasurementSet & measSet() const { return ms; }
     
 // number of antennas in MS
-  casacore::uInt numAnt    () const 
+  unsigned int numAnt    () const 
       { return nant; };
 
 // number of IFRs in MS
-  casacore::uInt numIfr    () const 
+  unsigned int numIfr    () const 
       { return nifr; };
 
 // number of feeds in MS
-  casacore::uInt numFeed    () const 
+  unsigned int numFeed    () const 
       { return nfeed; };
 
 // number of feed correlations in MS
-  casacore::uInt numFeedCorr    () const 
+  unsigned int numFeedCorr    () const 
       { return nfeedcorr; };
 
 // names of antennas
@@ -238,13 +238,13 @@ public:
       { return antnames; };
   
 // derives a flat IFR index from two antenna indices
-  casacore::uInt ifrNumber ( casacore::Int ant1,casacore::Int ant2 ) const;
+  unsigned int ifrNumber ( int ant1,int ant2 ) const;
 
 // vector version of above
-  casacore::Vector<casacore::Int> ifrNumbers ( casacore::Vector<casacore::Int> ant1,casacore::Vector<casacore::Int> ant2 ) const;
+  casacore::Vector<int> ifrNumbers ( casacore::Vector<int> ant1,casacore::Vector<int> ant2 ) const;
 
 // derives antenna indices from a flat IFR index
-  void ifrToAnt ( casacore::uInt &ant1,casacore::uInt &ant2,casacore::uInt ifr ) const;
+  void ifrToAnt ( unsigned int &ant1,unsigned int &ant2,unsigned int ifr ) const;
 
 // returns a record with all available agents and their default options
   const casacore::RecordInterface & defaultAgents () const 
@@ -257,9 +257,9 @@ public:
   static casacore::LogIO & logSink ()       { return os; }
 
   /* Get rid of negative indices (meaning negation of antenna) in baselinelist */
-  static void reform_baselinelist(casacore::Matrix<casacore::Int> &baselinelist, unsigned nant);
+  static void reform_baselinelist(casacore::Matrix<int> &baselinelist, unsigned nant);
   
-  static int my_aipspp_sum(const casacore::Array<casacore::Bool> &a);
+  static int my_aipspp_sum(const casacore::Array<bool> &a);
 
 private:
     
@@ -267,7 +267,7 @@ private:
 
   Flagger& operator=(const Flagger &)  { return *this; };
 
-  void printAgentRecord(casacore::String &, casacore::uInt, const casacore::RecordInterface &);
+  void printAgentRecord(casacore::String &, unsigned int, const casacore::RecordInterface &);
 
   // Sink used to store history
   casacore::LogSink logSink_p;
@@ -281,7 +281,7 @@ private:
 
   // casacore::List of Agents
   casacore::Record *agents_p;
-  casacore::Int agentCount_p;
+  int agentCount_p;
 
   // casacore::List of extra options
   casacore::Record *opts_p;
@@ -289,7 +289,7 @@ private:
   // Debug Message flag
   static const bool dbg;
 
-  casacore::Bool quack_agent_exists;
+  bool quack_agent_exists;
   /* More initialization is required, if there exists a quacking agent */
 };
 

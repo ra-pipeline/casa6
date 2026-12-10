@@ -88,7 +88,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //----------------------------------------------------------------
   //
-  String CalSetMetaInfo::getAntName(Int ant)
+  String CalSetMetaInfo::getAntName(int ant)
   {
     return (*calTableMSAC).name().getColumn()(ant);
   }
@@ -102,7 +102,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //----------------------------------------------------------------
   //
-  String CalSetMetaInfo::getFieldName(Int field)
+  String CalSetMetaInfo::getFieldName(int field)
   {
     return (*calTableMSFC).name().getColumn()(field);
   }
@@ -116,7 +116,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //----------------------------------------------------------------
   //
-  String CalSetMetaInfo::getSpwName(Int spw)
+  String CalSetMetaInfo::getSpwName(int spw)
   {
 	return (*calTableMSSpC).name().getColumn()(spw);
   }
@@ -130,16 +130,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //----------------------------------------------------------------
   //
-  Double CalSetMetaInfo::getSpwRefFreq(Int spw)
+  double CalSetMetaInfo::getSpwRefFreq(int spw)
   {
     return (*calTableMSSpC).refFrequency().getColumn()(spw);
   }
   //
   //----------------------------------------------------------------
   //
-  Vector<Double> CalSetMetaInfo::getSpwRefFreqs()
+  Vector<double> CalSetMetaInfo::getSpwRefFreqs()
   {
-    return Vector<Double>((*calTableMSSpC).refFrequency().getColumn());
+    return Vector<double>((*calTableMSSpC).refFrequency().getColumn());
   }
   //
   //----------------------------------------------------------------
@@ -153,7 +153,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //----------------------------------------------------------------
   //
-  Double CalSetMetaInfo::getSpwTotalBandwidth(Int spw)
+  double CalSetMetaInfo::getSpwTotalBandwidth(int spw)
   {
     return (*calTableMSSpC).totalBandwidth().getColumn()(spw);
   }
@@ -190,20 +190,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // this restriction will show up).  However, this is a good first
   // step.
   //
-  Bool CalSetMetaInfo::verify(CalSetMetaInfo& otherCSMI)
+  bool CalSetMetaInfo::verify(CalSetMetaInfo& otherCSMI)
   {
-    Bool spwVerified=false, antennaVerified=false, fieldVerified=false;
+    bool spwVerified=false, antennaVerified=false, fieldVerified=false;
     std::ostringstream spwMesg, antMesg, fieldMesg;
     // Verify that the entires in the SPW table are identical
     {
       Vector<String> thisSpwNames=getSpwNames(),
 	otherSpwNames=otherCSMI.getSpwNames();
-      Vector<Double> thisSpwRefFreq=getSpwRefFreqs(),
+      Vector<double> thisSpwRefFreq=getSpwRefFreqs(),
 	otherSpwRefFreq(otherCSMI.getSpwRefFreqs());
 
-      uInt n=thisSpwNames.nelements();
+      unsigned int n=thisSpwNames.nelements();
       spwVerified = (n <= otherSpwNames.nelements());
-      uInt i=0;
+      unsigned int i=0;
       if (spwVerified)
 	for(i=0;i<n;i++)
 	  {
@@ -220,9 +220,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {
       Vector<String> thisAntNames=getAntNames(),
 	otherAntNames=otherCSMI.getAntNames();
-      uInt n=thisAntNames.nelements();
+      unsigned int n=thisAntNames.nelements();
       antennaVerified = (n <= otherAntNames.nelements());
-      uInt i=0;
+      unsigned int i=0;
       if (antennaVerified)
 	for(i=0;i<n;i++)
 	  {
@@ -237,9 +237,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {
       Vector<String> thisFieldNames=getFieldNames(),
 	otherFieldNames=otherCSMI.getFieldNames();
-      uInt n=thisFieldNames.nelements();
+      unsigned int n=thisFieldNames.nelements();
       fieldVerified = (n <= otherFieldNames.nelements());
-      uInt i = 0;
+      unsigned int i = 0;
       if (fieldVerified)
 	for(i=0;i<n;i++)
 	  {

@@ -73,14 +73,14 @@ template<class T> void RFCubeLatticeIterator<T>::reset()
   return;
 }
 
-template<class T> void RFCubeLatticeIterator<T>::advance(casacore::uInt t1)
+template<class T> void RFCubeLatticeIterator<T>::advance(unsigned int t1)
 {
   iter_pos = t1;
   return;
 }
 
 template<class T> T
-RFCubeLatticeIterator<T>::operator()(casacore::uInt chan, casacore::uInt ifr) const
+RFCubeLatticeIterator<T>::operator()(unsigned int chan, unsigned int ifr) const
 { 
     T val = 0;
     
@@ -118,7 +118,7 @@ RFCubeLatticeIterator<T>::operator()(casacore::uInt chan, casacore::uInt ifr) co
 }
 
 template<class T> void 
-RFCubeLatticeIterator<T>::set( casacore::uInt chan, casacore::uInt ifr, const T &val )
+RFCubeLatticeIterator<T>::set( unsigned int chan, unsigned int ifr, const T &val )
 {
     std::vector<bool> &l = (*lattice)[iter_pos];
 
@@ -148,9 +148,9 @@ RFCubeLatticeIterator<T>::set( casacore::uInt chan, casacore::uInt ifr, const T 
 
 
 template<class T> void
-RFCubeLatticeIterator<T>::set( casacore::uInt ichan, 
-                               casacore::uInt ifr, 
-                               casacore::uInt icorr, 
+RFCubeLatticeIterator<T>::set( unsigned int ichan, 
+                               unsigned int ifr, 
+                               unsigned int icorr, 
                                bool val)
 {
   std::vector<bool> &l = (*lattice)[iter_pos];
@@ -168,19 +168,19 @@ template<class T> RFCubeLattice<T>::RFCubeLattice ()
 {
 }
 
-template<class T> RFCubeLattice<T>::RFCubeLattice ( casacore::uInt nchan,
-                                                    casacore::uInt nifr,
-                                                    casacore::uInt ntime,
-                                                    casacore::uInt ncorr,
-                                                    casacore::uInt nAgent)
+template<class T> RFCubeLattice<T>::RFCubeLattice ( unsigned int nchan,
+                                                    unsigned int nifr,
+                                                    unsigned int ntime,
+                                                    unsigned int ncorr,
+                                                    unsigned int nAgent)
 {
   init(nchan, nifr, ntime, ncorr, nAgent);
 }
-template<class T> RFCubeLattice<T>::RFCubeLattice ( casacore::uInt nchan,
-                                                    casacore::uInt nifr,
-                                                    casacore::uInt ntime,
-                                                    casacore::uInt ncorr,
-                                                    casacore::uInt nAgent,
+template<class T> RFCubeLattice<T>::RFCubeLattice ( unsigned int nchan,
+                                                    unsigned int nifr,
+                                                    unsigned int ntime,
+                                                    unsigned int ncorr,
+                                                    unsigned int nAgent,
                                                     const T &init_val)
 {
   init(nchan, nifr, ntime, ncorr, nAgent, init_val);
@@ -192,11 +192,11 @@ template<class T> RFCubeLattice<T>::~RFCubeLattice ()
 }
 
 template<class T> void
-RFCubeLattice<T>::init(casacore::uInt nchan,
-                       casacore::uInt nifr,
-                       casacore::uInt ntime,
-		       casacore::uInt ncorr,
-		       casacore::uInt nAgent)
+RFCubeLattice<T>::init(unsigned int nchan,
+                       unsigned int nifr,
+                       unsigned int ntime,
+		       unsigned int ncorr,
+		       unsigned int nAgent)
 {
   n_bit = ncorr + nAgent;
 
@@ -224,11 +224,11 @@ template<class T> RFCubeLatticeIterator<T> RFCubeLattice<T>::newIter()
   return RFCubeLatticeIterator<T>(&lat, n_chan, n_ifr, n_time, n_bit, n_corr);
 }
 
-template<class T> void RFCubeLattice<T>::init(casacore::uInt nchan,
-                                              casacore::uInt nifr,
-                                              casacore::uInt ntime,
-					      casacore::uInt ncorr,
-					      casacore::uInt nAgent,
+template<class T> void RFCubeLattice<T>::init(unsigned int nchan,
+                                              unsigned int nifr,
+                                              unsigned int ntime,
+					      unsigned int ncorr,
+					      unsigned int nAgent,
                                               const T &init_val)
 {
   n_chan = nchan;
@@ -238,7 +238,7 @@ template<class T> void RFCubeLattice<T>::init(casacore::uInt nchan,
   n_corr = ncorr;
   init(nchan, nifr, ntime, ncorr, nAgent);
 
-  casacore::uInt nbits = ncorr + nAgent;
+  unsigned int nbits = ncorr + nAgent;
 
   /* Write init_val to every matrix element.
      See above for description of format */
@@ -278,7 +278,7 @@ template<class T> void RFCubeLattice<T>::init(casacore::uInt nchan,
 }
 
 template<class T> void
-RFCubeLattice<T>::set_column( casacore::uInt ifr, const T &val )
+RFCubeLattice<T>::set_column( unsigned int ifr, const T &val )
 {
   for (unsigned chan = 0; chan < n_chan; chan++) {
     set(chan, ifr, val);

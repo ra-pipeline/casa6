@@ -36,42 +36,42 @@ public:
 
     VisBufferAsync & operator= (const VisBufferAsync & other);
 
-    virtual void allSelectedSpectralWindows(casacore::Vector<casacore::Int>& spws, casacore::Vector<casacore::Int>& nvischan);
-    virtual VisBufferAsync & assign (const VisBuffer & vb, casacore::Bool copy);
-    virtual casacore::Vector<casacore::MDirection> azel(casacore::Double time) const;
-    virtual casacore::MDirection azel0(casacore::Double time) const;
+    virtual void allSelectedSpectralWindows(casacore::Vector<int>& spws, casacore::Vector<int>& nvischan);
+    virtual VisBufferAsync & assign (const VisBuffer & vb, bool copy);
+    virtual casacore::Vector<casacore::MDirection> azel(double time) const;
+    virtual casacore::MDirection azel0(double time) const;
     virtual VisBuffer * clone () const;
     //virtual casacore::Int dataDescriptionId() const;
     virtual void detachFromVisIter ();
-    virtual casacore::Vector<casacore::Float> feed_pa(casacore::Double time) const;
-    virtual casacore::Double hourang(casacore::Double time) const;
+    virtual casacore::Vector<float> feed_pa(double time) const;
+    virtual double hourang(double time) const;
     virtual void invalidate (); // This one is booby-trapped right now
     virtual void invalidateAsync (); // Use this one in async code
 //    virtual casacore::Vector<casacore::Double> & lsrFrequency ();
 //    virtual const casacore::Vector<casacore::Double> & lsrFrequency () const;
-    virtual void lsrFrequency(const casacore::Int& spw, casacore::Vector<casacore::Double>& freq, casacore::Bool& convert) const;
+    virtual void lsrFrequency(const int& spw, casacore::Vector<double>& freq, bool& convert) const;
     virtual const casacore::MSColumns& msColumns() const;
-    casacore::Int msId () const;
-    virtual casacore::Bool newArrayId () const;
-    virtual casacore::Bool newFieldId () const;
-    casacore::Bool newMS() const;
-    virtual casacore::Bool newSpectralWindow () const;
-    casacore::Int nRowChunk() const{
+    int msId () const;
+    virtual bool newArrayId () const;
+    virtual bool newFieldId () const;
+    bool newMS() const;
+    virtual bool newSpectralWindow () const;
+    int nRowChunk() const{
       return nRowChunk_p;
     }
 
-    casacore::Int numberAnt () const;
-    casacore::Int numberCoh () const;
-    virtual casacore::Vector<casacore::Float> parang(casacore::Double time) const;
-    virtual casacore::Float parang0(casacore::Double time) const;
-    virtual casacore::Int polarizationId() const;
+    int numberAnt () const;
+    int numberCoh () const;
+    virtual casacore::Vector<float> parang(double time) const;
+    virtual float parang0(double time) const;
+    virtual int polarizationId() const;
     virtual casacore::Vector<casacore::rownr_t>& rowIds(){throw(casacore::AipsError("rowIds() not implemented for VBA."));}
     virtual const casacore::Vector<casacore::rownr_t>& rowIds() const {throw(casacore::AipsError("rowIds() const not implemented for VBA."));}
     virtual void setCorrectedVisCube(casacore::Complex c);
     virtual void setCorrectedVisCube (const casacore::Cube<casacore::Complex> & vis);
     virtual void setModelVisCube(casacore::Complex c);
     virtual void setModelVisCube (const casacore::Cube<casacore::Complex> & vis);
-    virtual void setModelVisCube (const casacore::Vector<casacore::Float> & stokes);
+    virtual void setModelVisCube (const casacore::Vector<float> & stokes);
     virtual void setVisCube(casacore::Complex c);
     virtual void setVisCube (const casacore::Cube<casacore::Complex>& vis);
 
@@ -91,50 +91,50 @@ protected:
     void clear ();
     void construct ();
     virtual void copyAsyncValues (const VisBufferAsync & other);
-    virtual void copyCache (const VisBuffer & other, casacore::Bool force);
+    virtual void copyCache (const VisBuffer & other, bool force);
     template<typename T> void copyVector (const casacore::Vector<T> & from, casacore::Vector<T> & to);
     casacore::Vector<casacore::MDirection>& fillDirection1();
     casacore::Vector<casacore::MDirection>& fillDirection2();
     void fillFrom (const VisBufferAsync & other);
     casacore::MDirection & fillPhaseCenter();
-    casacore::Bool getAllBeamOffsetsZero () const;
+    bool getAllBeamOffsetsZero () const;
     const casacore::Vector <casacore::String> & getAntennaMounts () const;
-    const casacore::Cube <casacore::RigidVector <casacore::Double, 2> > & getBeamOffsets () const;
+    const casacore::Cube <casacore::RigidVector <double, 2> > & getBeamOffsets () const;
     const casacore::MeasurementSet & getMs () const;
-    casacore::Int getNSpw () const;
+    int getNSpw () const;
     casacore::MDirection getPhaseCenter () const;
-    const casacore::Cube <casacore::Double> & getReceptorAngles () const;
-    void setAngleInfo (casacore::Bool allBeamOffsetsZero,
+    const casacore::Cube <double> & getReceptorAngles () const;
+    void setAngleInfo (bool allBeamOffsetsZero,
                        const casacore::Vector<casacore::String> antennaMounts,
-                       casacore::Cube<casacore::RigidVector<casacore::Double, 2> > beamOffsets,
-                       const casacore::Cube<casacore::Double> & receptorAngles);
+                       casacore::Cube<casacore::RigidVector<double, 2> > beamOffsets,
+                       const casacore::Cube<double> & receptorAngles);
     void initializeScalars ();
     /////void setDataDescriptionId (casacore::Int id);
-    void setFilling (casacore::Bool isFilling);
-    void setLsrInfo (const casacore::Block <casacore::Int> & channelGroupNumber,
-                     const casacore::Block <casacore::Int> & channelIncrement,
-                     const casacore::Block <casacore::Int> & channelStart,
-                     const casacore::Block <casacore::Int> & channelWidth,
+    void setFilling (bool isFilling);
+    void setLsrInfo (const casacore::Block <int> & channelGroupNumber,
+                     const casacore::Block <int> & channelIncrement,
+                     const casacore::Block <int> & channelStart,
+                     const casacore::Block <int> & channelWidth,
                      const casacore::MPosition & observatoryPosition,
                      const casacore::MDirection & phaseCenter,
-                     casacore::Bool velocitySelection);
+                     bool velocitySelection);
     void setMeasurementSet (const casacore::MeasurementSet & ms);
-    void setMeasurementSetId (casacore::Int id, bool isNew);
+    void setMeasurementSetId (int id, bool isNew);
     void setMEpoch (const casacore::MEpoch & mEpoch);
     void setMSD (const casacore::MSDerivedValues & msd);
-    void setNAntennas (casacore::Int);
-    void setNCoh (casacore::Int);
-    void setNSpw (casacore::Int);
+    void setNAntennas (int);
+    void setNCoh (int);
+    void setNSpw (int);
     void setNewEntityFlags (bool newArrayId, bool newFieldId, bool newSpectralWindow);
-    void setPolarizationId (casacore::Int);
-    void setNRowChunk (casacore::Int);
-    void setReceptor0Angle (const casacore::Vector<casacore::Float> & receptor0Angle);
+    void setPolarizationId (int);
+    void setNRowChunk (int);
+    void setReceptor0Angle (const casacore::Vector<float> & receptor0Angle);
     void setRowIds (const casacore::Vector<casacore::rownr_t> & rowIds);
-    void setSelectedNVisibilityChannels (const casacore::Vector<casacore::Int> & nVisibilityChannels);
-    void setSelectedSpectralWindows (const casacore::Vector<casacore::Int> & spectralWindows);
-    void setTopoFreqs (const casacore::Vector<casacore::Double> & lsrFreq, const casacore::Vector<casacore::Double> & selFreq_p);
+    void setSelectedNVisibilityChannels (const casacore::Vector<int> & nVisibilityChannels);
+    void setSelectedSpectralWindows (const casacore::Vector<int> & spectralWindows);
+    void setTopoFreqs (const casacore::Vector<double> & lsrFreq, const casacore::Vector<double> & selFreq_p);
     void setVisibilityShape (const casacore::IPosition & pvisibilityShape);
-    void updateCoordInfo (const VisBuffer *, const casacore::Bool dirDependent=true);
+    void updateCoordInfo (const VisBuffer *, const bool dirDependent=true);
 
     static casacore::MDirection unsharedCopyDirection (const casacore::MDirection & direction);
     static void unsharedCopyDirectionVector (casacore::Vector<casacore::MDirection> & direction);
@@ -143,47 +143,47 @@ protected:
 
 private:
 
-    casacore::Bool fillAllBeamOffsetsZero ();
+    bool fillAllBeamOffsetsZero ();
     casacore::Vector <casacore::String> fillAntennaMounts ();
-    casacore::Cube <casacore::RigidVector <casacore::Double, 2> > fillBeamOffsets ();
-    casacore::Cube <casacore::Double> fillReceptorAngles ();
+    casacore::Cube <casacore::RigidVector <double, 2> > fillBeamOffsets ();
+    casacore::Cube <double> fillReceptorAngles ();
 
-    casacore::Bool                           allBeamOffsetsZero_p;
+    bool                           allBeamOffsetsZero_p;
     casacore::Vector<casacore::String>                 antennaMounts_p;
     mutable casacore::Vector<casacore::MDirection>     azelCached_p;      // mutable because it is a cached value
-    mutable casacore::Double                 azelCachedTime_p;  // mutable because it is a cached value
-    casacore::Cube<casacore::RigidVector<casacore::Double, 2> >  beamOffsets_p;
-    casacore::Block<casacore::Int>                     channelGroupNumber_p;
-    casacore::Block<casacore::Int>                     channelIncrement_p;
-    casacore::Block<casacore::Int>                     channelStart_p;
-    casacore::Block<casacore::Int>                     channelWidth_p;
+    mutable double                 azelCachedTime_p;  // mutable because it is a cached value
+    casacore::Cube<casacore::RigidVector<double, 2> >  beamOffsets_p;
+    casacore::Block<int>                     channelGroupNumber_p;
+    casacore::Block<int>                     channelIncrement_p;
+    casacore::Block<int>                     channelStart_p;
+    casacore::Block<int>                     channelWidth_p;
     //casacore::Int                            dataDescriptionId_p;
-    mutable casacore::Vector<casacore::Float>          feedpaCached_p;      // mutable because it is a cached value
-    mutable casacore::Double                 feedpaCachedTime_p;  // mutable because it is a cached value
-    casacore::Bool                           isFilling_p;
-    casacore::Vector<casacore::Double>                 lsrFrequency_p; // calculated by getTopoFreqs if velSelection_p
+    mutable casacore::Vector<float>          feedpaCached_p;      // mutable because it is a cached value
+    mutable double                 feedpaCachedTime_p;  // mutable because it is a cached value
+    bool                           isFilling_p;
+    casacore::Vector<double>                 lsrFrequency_p; // calculated by getTopoFreqs if velSelection_p
     casacore::MEpoch                         mEpoch_p;
     const casacore::MeasurementSet *         measurementSet_p;  // [use]
     mutable casacore::MSColumns *          msColumns_p; // [own]
     casacore::MSDerivedValues *              msd_p; // [own]
-    casacore::Int                            nAntennas_p;
-    casacore::Int                            nCoh_p;
-    casacore::Bool                           newArrayId_p;
-    casacore::Bool                           newFieldId_p;
-    casacore::Bool                           newSpectralWindow_p;
-    casacore::Int                            nRowChunk_p;
-    casacore::Int                            nSpw_p;
+    int                            nAntennas_p;
+    int                            nCoh_p;
+    bool                           newArrayId_p;
+    bool                           newFieldId_p;
+    bool                           newSpectralWindow_p;
+    int                            nRowChunk_p;
+    int                            nSpw_p;
     //const casacore::ScalarColumn<casacore::Int> *    obsMFreqTypes_p; // [use]
     casacore::MPosition                      observatoryPosition_p;
-    mutable casacore::Vector<casacore::Float>          parangCached_p;      // mutable because it is a cached value
-    mutable casacore::Double                 parangCachedTime_p;  // mutable because it is a cached value
-    casacore::Int                            polarizationId_p;
-    casacore::Vector<casacore::Float>                  receptor0Angle_p;
-    casacore::Cube<casacore::Double>                   receptorAngles_p;
-    casacore::Vector<casacore::Double>                 selFreq_p;
-    casacore::Vector<casacore::Int>                    selectedNVisibilityChannels_p;
-    casacore::Vector<casacore::Int>                    selectedSpectralWindows_p;
-    casacore::Bool                           velSelection_p;
+    mutable casacore::Vector<float>          parangCached_p;      // mutable because it is a cached value
+    mutable double                 parangCachedTime_p;  // mutable because it is a cached value
+    int                            polarizationId_p;
+    casacore::Vector<float>                  receptor0Angle_p;
+    casacore::Cube<double>                   receptorAngles_p;
+    casacore::Vector<double>                 selFreq_p;
+    casacore::Vector<int>                    selectedNVisibilityChannels_p;
+    casacore::Vector<int>                    selectedSpectralWindows_p;
+    bool                           velSelection_p;
     casacore::IPosition                      visibilityShape_p;
 };
 

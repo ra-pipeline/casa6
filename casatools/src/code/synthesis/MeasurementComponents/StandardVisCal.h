@@ -51,7 +51,7 @@ public:
 
   // Constructor
   PJones(VisSet& vs);
-  PJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  PJones(casacore::String msname,int MSnAnt,int MSnSpw);
   PJones(const MSMetaInfoForCal& msmc);
 
   virtual ~PJones();
@@ -69,12 +69,12 @@ public:
 protected:
 
   // P has one trivial casacore::Complex parameter
-  virtual casacore::Int nPar() { return 1; };
+  virtual int nPar() { return 1; };
 
-  virtual casacore::Vector<casacore::Float>& pa() { return pa_; };
+  virtual casacore::Vector<float>& pa() { return pa_; };
 
   // Jones matrix elements are NOT trivial
-  virtual casacore::Bool trivialJonesElem() { return false; };
+  virtual bool trivialJonesElem() { return false; };
 
   // Calculate parallactic angle
   virtual void calcPar();
@@ -84,14 +84,14 @@ protected:
   virtual void syncMeta2(const vi::VisBuffer2& vb);
 
   // Calculate a single PJones matrix 
-  virtual void calcOneJones(casacore::Vector<casacore::Complex>& mat, casacore::Vector<casacore::Bool>& mOk,
-			    const casacore::Vector<casacore::Complex>& par, const casacore::Vector<casacore::Bool>& pOk );
+  virtual void calcOneJones(casacore::Vector<casacore::Complex>& mat, casacore::Vector<bool>& mOk,
+			    const casacore::Vector<casacore::Complex>& par, const casacore::Vector<bool>& pOk );
 
 private:
 
   Jones::JonesType pjonestype_;
 
-  casacore::Vector<casacore::Float> pa_;
+  casacore::Vector<float> pa_;
   
 };
 
@@ -114,9 +114,9 @@ public:
 
   // Constructor
   TJones(VisSet& vs);
-  TJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  TJones(casacore::String msname,int MSnAnt,int MSnSpw);
   TJones(const MSMetaInfoForCal& msmc);
-  TJones(const casacore::Int& nAnt);
+  TJones(const int& nAnt);
 
 
   virtual ~TJones();
@@ -135,28 +135,28 @@ public:
   virtual Jones::JonesType jonesType() { return Jones::Scalar; };
 
   // This type is accumulatable
-  virtual casacore::Bool accumulatable() { return true; };
+  virtual bool accumulatable() { return true; };
 
   // This type is smoothable
-  virtual casacore::Bool smoothable() { return true; };
+  virtual bool smoothable() { return true; };
 
   // Hazard a guess at parameters
   virtual void guessPar(VisBuffer& vb);
-  virtual void guessPar(SDBList& sdbs,const casacore::Bool& corrDepFlags=false);  //  VI2
+  virtual void guessPar(SDBList& sdbs,const bool& corrDepFlags=false);  //  VI2
 
   // Set up corruptor
-  virtual void createCorruptor(const VisIter& vi, const casacore::Record& simpar, const casacore::Int nSim);
+  virtual void createCorruptor(const VisIter& vi, const casacore::Record& simpar, const int nSim);
 
 protected:
 
   // T has one trivial complex parameter
-  virtual casacore::Int nPar() { return 1; };
+  virtual int nPar() { return 1; };
 
   // Jones matrix elements are trivial
-  virtual casacore::Bool trivialJonesElem() { return true; };
+  virtual bool trivialJonesElem() { return true; };
 
   // Are diff'd Js trivial?
-  virtual casacore::Bool trivialDJ() { return true; };
+  virtual bool trivialDJ() { return true; };
 
   // Initialize trivial dJs
   virtual void initTrivDJ();
@@ -187,9 +187,9 @@ public:
 
   // Constructor
   TfJones(VisSet& vs);
-  TfJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  TfJones(casacore::String msname,int MSnAnt,int MSnSpw);
   TfJones(const MSMetaInfoForCal& msmc);
-  TfJones(const casacore::Int& nAnt);
+  TfJones(const int& nAnt);
 
   virtual ~TfJones();
 
@@ -202,7 +202,7 @@ public:
 
   // This is the freq-dep version of T
   //   (this is the ONLY fundamental difference from T)
-  virtual casacore::Bool freqDepPar() { return true; };
+  virtual bool freqDepPar() { return true; };
 
 protected:
 
@@ -227,9 +227,9 @@ public:
 
   // Constructor
   GJones(VisSet& vs);
-  GJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  GJones(casacore::String msname,int MSnAnt,int MSnSpw);
   GJones(const MSMetaInfoForCal& msmc);
-  GJones(const casacore::Int& nAnt);
+  GJones(const int& nAnt);
 
   virtual ~GJones();
 
@@ -249,30 +249,30 @@ public:
   virtual Jones::JonesType jonesType() { return Jones::Diagonal; };
 
   // This type is accumulatable
-  virtual casacore::Bool accumulatable() { return true; };
+  virtual bool accumulatable() { return true; };
 
   // This type is smoothable
-  virtual casacore::Bool smoothable() { return true; };
+  virtual bool smoothable() { return true; };
 
   // Nominally, we will only use parallel hands for now
-  virtual casacore::Bool phandonly() { return true; };
+  virtual bool phandonly() { return true; };
 
   // Hazard a guess at parameters
   virtual void guessPar(VisBuffer& vb);
-  virtual void guessPar(SDBList& sdbs,const casacore::Bool& corrDepFlags=false);  //  VI2
+  virtual void guessPar(SDBList& sdbs,const bool& corrDepFlags=false);  //  VI2
 
-  virtual void createCorruptor(const VisIter& vi, const casacore::Record& simpar, const casacore::Int nSim);
+  virtual void createCorruptor(const VisIter& vi, const casacore::Record& simpar, const int nSim);
 
 protected:
 
   // G has two trivial casacore::Complex parameters
-  virtual casacore::Int nPar() { return 2; };
+  virtual int nPar() { return 2; };
 
   // Jones matrix elements are trivial
-  virtual casacore::Bool trivialJonesElem() { return true; };
+  virtual bool trivialJonesElem() { return true; };
 
   // dG/dp are trivial
-  virtual casacore::Bool trivialDJ() { return true; };
+  virtual bool trivialDJ() { return true; };
 
   // Initialize trivial dJs
   virtual void initTrivDJ();
@@ -294,9 +294,9 @@ public:
 
   // Constructor
   BJones(VisSet& vs);
-  BJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  BJones(casacore::String msname,int MSnAnt,int MSnSpw);
   BJones(const MSMetaInfoForCal& msmc);
-  BJones(const casacore::Int& nAnt);
+  BJones(const int& nAnt);
 
   virtual ~BJones();
 
@@ -313,7 +313,7 @@ public:
 
   // This is the freq-dep version of G 
   //   (this is the ONLY fundamental difference from G)
-  virtual casacore::Bool freqDepPar() { return true; };
+  virtual bool freqDepPar() { return true; };
 
   virtual void normalize();
 
@@ -323,7 +323,7 @@ public:
   // Fill in bracketted channel gaps in solutions
   virtual void fillChanGaps();
   virtual void fillChanGapArray(casacore::Array<casacore::Complex>& sol,
-				casacore::Array<casacore::Bool>& solOK);
+				casacore::Array<bool>& solOK);
 
 protected:
 
@@ -333,7 +333,7 @@ protected:
 private:
 
   // widest channel gap to fill by interpolation
-  casacore::Int maxchangap_p;
+  int maxchangap_p;
 
 
 };
@@ -349,9 +349,9 @@ public:
 
   // Constructor
   JJones(VisSet& vs);
-  JJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  JJones(casacore::String msname,int MSnAnt,int MSnSpw);
   JJones(const MSMetaInfoForCal& msmc);
-  JJones(const casacore::Int& nAnt);
+  JJones(const int& nAnt);
 
   virtual ~JJones();
 
@@ -380,13 +380,13 @@ public:
 protected:
 
   // J has four trivial casacore::Complex parameters
-  virtual casacore::Int nPar() { return 4; };
+  virtual int nPar() { return 4; };
 
   // Jones matrix elements are trivial
-  virtual casacore::Bool trivialJonesElem() { return true; };
+  virtual bool trivialJonesElem() { return true; };
 
   // dJ/dp are trivial
-  virtual casacore::Bool trivialDJ() { return true; };
+  virtual bool trivialDJ() { return true; };
 
   // Initialize trivial dJs
   virtual void initTrivDJ();
@@ -407,9 +407,9 @@ public:
 
   // Constructor
   JfJones(VisSet& vs);
-  JfJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  JfJones(casacore::String msname,int MSnAnt,int MSnSpw);
   JfJones(const MSMetaInfoForCal& msmc);
-  JfJones(const casacore::Int& nAnt);
+  JfJones(const int& nAnt);
 
   virtual ~JfJones();
 
@@ -422,7 +422,7 @@ public:
 
   // This is the freq-dep version of J
   //   (this is the ONLY fundamental difference from J)
-  virtual casacore::Bool freqDepPar() { return true; };
+  virtual bool freqDepPar() { return true; };
 
 protected:
 
@@ -546,7 +546,7 @@ public:
 
   // Constructor
   TOpac(VisSet& vs);
-  TOpac(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  TOpac(casacore::String msname,int MSnAnt,int MSnSpw);
   TOpac(const MSMetaInfoForCal& msmc);
 
   virtual ~TOpac();
@@ -574,13 +574,13 @@ public:
 protected:
 
   // TOpac has one casacore::Float par per ant
-  virtual casacore::Int nPar() { return 1; };
+  virtual int nPar() { return 1; };
 
   // Jones matrix elements are NOT trivial
-  virtual casacore::Bool trivialJonesElem() { return false; };
+  virtual bool trivialJonesElem() { return false; };
 
   // Access to z.a. data
-  casacore::Vector<casacore::Double>& za() { return za_; };
+  casacore::Vector<double>& za() { return za_; };
 
   // Detect zenith angle for this vb
   virtual void syncMeta(const VisBuffer& vb);
@@ -598,10 +598,10 @@ private:
   using TJones::setApply;  
 
   // opacity per spw
-  casacore::Vector<casacore::Double> opacity_;
+  casacore::Vector<double> opacity_;
 
   // zenith angle per antenna
-  casacore::Vector<casacore::Double> za_;
+  casacore::Vector<double> za_;
   
 };
 
@@ -615,7 +615,7 @@ public:
 
   // Constructor
   TfOpac(VisSet& vs);
-  TfOpac(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  TfOpac(casacore::String msname,int MSnAnt,int MSnSpw);
   TfOpac(const MSMetaInfoForCal& msmc);
 
   virtual ~TfOpac();
@@ -629,7 +629,7 @@ public:
 
   // This is the freq-dep version of TOpac
   //   (this is the ONLY fundamental difference from TOpac)
-  virtual casacore::Bool freqDepPar() { return true; };
+  virtual bool freqDepPar() { return true; };
 
 protected:
 
@@ -653,9 +653,9 @@ public:
 
   // Constructor
   MMueller(VisSet& vs);
-  MMueller(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  MMueller(casacore::String msname,int MSnAnt,int MSnSpw);
   MMueller(const MSMetaInfoForCal& msmc);
-  MMueller(const casacore::Int& nAnt);
+  MMueller(const int& nAnt);
 
   virtual ~MMueller();
 
@@ -675,11 +675,11 @@ public:
 
   // M gathers/solves for itself under self-determined conditions
   //  Initialization:  VI1: False ; VI2: True
-  virtual casacore::Bool useGenericGatherForSolve() { return useGenGathSolve_p; };
+  virtual bool useGenericGatherForSolve() { return useGenGathSolve_p; };
 
   // When generically gathering (VI2 only!), _don't_ use generic solveOne
   //   (use selfSolveOne below, which is just copy from averaged data)
-  virtual casacore::Bool useGenericSolveOne() { return !useGenGathSolve_p; };
+  virtual bool useGenericSolveOne() { return !useGenGathSolve_p; };
 
   // M solves for itself (by copying averaged data)
   virtual void selfGatherAndSolve(VisSet& vs, VisEquation& ve) { newselfSolve(vs,ve); };
@@ -692,14 +692,14 @@ public:
   virtual void selfSolveOne(SDBList& sdbs);
   using SolvableVisMueller::selfSolveOne;  // VS/VI version (trap)
 
-  virtual void createCorruptor(const VisIter& vi, const casacore::Record& simpar, const casacore::Int nSim);
+  virtual void createCorruptor(const VisIter& vi, const casacore::Record& simpar, const int nSim);
 protected:
 
   // M currently has just 2 complex parameters, i.e., both parallel hands
-  virtual casacore::Int nPar() { return 2; };
+  virtual int nPar() { return 2; };
 
   // Jones matrix elements are trivial
-  virtual casacore::Bool trivialMuellerElem() { return true; };
+  virtual bool trivialMuellerElem() { return true; };
 
   // solve implementation
   virtual void solveOne(SDBList& sdbs);
@@ -722,9 +722,9 @@ public:
 
   // Constructor
   MfMueller(VisSet& vs);
-  MfMueller(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  MfMueller(casacore::String msname,int MSnAnt,int MSnSpw);
   MfMueller(const MSMetaInfoForCal& msmc);
-  MfMueller(const casacore::Int& nAnt);
+  MfMueller(const int& nAnt);
 
   virtual ~MfMueller();
 
@@ -737,7 +737,7 @@ public:
 
   // This is the freq-dep version of M
   //   (this is the ONLY fundamental difference from M)
-  virtual casacore::Bool freqDepPar() { return true; };
+  virtual bool freqDepPar() { return true; };
 
   // Normalize baseline spectra (after B)
   virtual void normalize();

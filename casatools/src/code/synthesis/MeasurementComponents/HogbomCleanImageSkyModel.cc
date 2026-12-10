@@ -59,12 +59,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 #define hclean hclean_
 #endif
 extern "C" {
-  void hclean(Float*, Float*, Float*, int*, Float*, int*, int*, int*,
-              int*, int*, int*, int*, int*, int*, int*, Float*, Float*,
-              Float*, void *, void *);
+  void hclean(float*, float*, float*, int*, float*, int*, int*, int*,
+              int*, int*, int*, int*, int*, int*, int*, float*, float*,
+              float*, void *, void *);
    };
 
-void HogbomCleanImageSkyModelstopnow (Int *yes) {
+void HogbomCleanImageSkyModelstopnow (int *yes) {
   Vector<String> choices(2);
   choices(0)="Continue";
   choices(1)="Stop Now";
@@ -83,8 +83,8 @@ void HogbomCleanImageSkyModelstopnow (Int *yes) {
   }
 }
 
-void HogbomCleanImageSkyModelmsgput(Int *npol, Int* /*pol*/, Int* iter, Int* px, Int* py,
-				    Float* fMaxVal) {
+void HogbomCleanImageSkyModelmsgput(int *npol, int* /*pol*/, int* iter, int* px, int* py,
+				    float* fMaxVal) {
   LogMessage message(LogOrigin("HogbomCleanImageSkyModel","solve"));
   std::ostringstream o;
   LogSink logSink;
@@ -163,7 +163,7 @@ void HogbomCleanImageSkyModelmsgput(Int *npol, Int* /*pol*/, Int* iter, Int* px,
     }
   }
   else {
-    Float maxVal(fMaxVal[0]);
+    float maxVal(fMaxVal[0]);
     if(*iter==0) {
       //      o<<stokes<<": Before iteration, peak is "<<maxVal<<" at "<<*px-1<<","<<*py-1;
       o<<"Before iteration, peak is "<<maxVal<<" at "<<*px-1<<","<<*py-1;
@@ -187,18 +187,18 @@ void HogbomCleanImageSkyModelmsgput(Int *npol, Int* /*pol*/, Int* iter, Int* px,
 }
 
 // Clean solver
-Bool HogbomCleanImageSkyModel::solve(SkyEquation& se) {
+bool HogbomCleanImageSkyModel::solve(SkyEquation& se) {
   
   LogIO os(LogOrigin("HogbomCleanImageSkyModel","solve"));
   
-  Bool converged=false;
+  bool converged=false;
   if(numberOfModels()>1) {
     os << "Cannot process more than one field" << LogIO::EXCEPTION;
   }
   
   // Make the residual image
   if(modified_p)
-    makeNewtonRaphsonStep(se, false, (numberIterations()<1)?true:False);
+    makeNewtonRaphsonStep(se, false, (numberIterations()<1)?true:false);
   
   //Make the PSF
   if(!donePSF_p)
@@ -214,39 +214,39 @@ Bool HogbomCleanImageSkyModel::solve(SkyEquation& se) {
   
   
 
-  Int nx=image(0).shape()(0);
-  Int ny=image(0).shape()(1);
-  Int npol=image(0).shape()(2);
-  Int nchan=image(0).shape()(3);
-  Bool isCubeMask=false; 
+  int nx=image(0).shape()(0);
+  int ny=image(0).shape()(1);
+  int npol=image(0).shape()(2);
+  int nchan=image(0).shape()(3);
+  bool isCubeMask=false; 
   AlwaysAssert((npol==1)||(npol==2)||(npol==3)||(npol==4), AipsError);
   
   // Loop over all channels
   LatticeStepper psfls(PSF(0).shape(), IPosition(4,nx,ny,1,1),
 		       IPosition(4,0,1,2,3));
-  RO_LatticeIterator<Float> psfli(PSF(0),psfls);
+  RO_LatticeIterator<float> psfli(PSF(0),psfls);
   
   // Read the entire image for each spectral channel
   LatticeStepper ls(image(0).shape(),
 		    IPosition(4, nx, ny, npol, 1),
 		    IPosition(4, 0, 1, 2, 3));
-  LatticeIterator<Float> imageStepli(residual(0), ls);
-  LatticeIterator<Float> imageli(image(0), ls);
+  LatticeIterator<float> imageStepli(residual(0), ls);
+  LatticeIterator<float> imageli(image(0), ls);
   
   // Now set up the mask.
-  RO_LatticeIterator<Float>* maskli = 0;
-  Matrix<Float>* lmask= new Matrix<Float>(1,1); 
+  RO_LatticeIterator<float>* maskli = 0;
+  Matrix<float>* lmask= new Matrix<float>(1,1); 
   lmask->set(1.0);
-  Int xbeg, xend;
-  Int ybeg, yend;
-  Int newNx=nx;
-  Int newNy=ny;
+  int xbeg, xend;
+  int ybeg, yend;
+  int newNx=nx;
+  int newNy=ny;
   //default clean support
   xbeg=nx/4; 
   xend=3*nx/4-1;
   ybeg=ny/4; 
   yend=3*ny/4-1;
-  Bool domask=true;
+  bool domask=true;
   if(hasMask(0)) {
     domask=true;
     AlwaysAssert(mask(0).shape()(0)==nx, AipsError);
@@ -266,7 +266,7 @@ Bool HogbomCleanImageSkyModel::solve(SkyEquation& se) {
     LatticeStepper mls(mask(0).shape(),
 		       IPosition(4, nx, ny, 1, 1),
 		       IPosition(4, 0, 1, 2, 3));
-    maskli= new RO_LatticeIterator<Float>(mask(0), mls);
+    maskli= new RO_LatticeIterator<float>(mask(0), mls);
     maskli->reset();
     lmask=makeMaskMatrix(nx, ny, newNx, newNy, *maskli, xbeg, 
 			 xend, ybeg, yend); 
@@ -277,14 +277,14 @@ Bool HogbomCleanImageSkyModel::solve(SkyEquation& se) {
   
   //Some variables if we change the image size
   IPosition newshp(4, newNx, newNy, npol,1);
-  Array<Float> newData;
-  Array<Float> newStep;
-  Array<Float> newPsf;
+  Array<float> newData;
+  Array<float> newStep;
+  Array<float> newPsf;
   //------------------
 
-  Float maxRes=0.0;
-  Int iterUsed=0;
-  Int chan=0;
+  float maxRes=0.0;
+  int iterUsed=0;
+  int chan=0;
   for (imageStepli.reset(),imageli.reset(),psfli.reset();
        !imageStepli.atEnd();
        imageStepli++,imageli++,psfli++,chan++) {
@@ -300,8 +300,8 @@ Bool HogbomCleanImageSkyModel::solve(SkyEquation& se) {
     // Make IPositions and find position of peak of PSF
     IPosition psfposmax(psfli.cursor().ndim());
     IPosition psfposmin(psfli.cursor().ndim());
-    Float psfmax;
-    Float psfmin;
+    float psfmax;
+    float psfmin;
     minMax(psfmin, psfmax, psfposmin, psfposmax, psfli.cursor()); 
     
     if(nchan>1) {
@@ -312,9 +312,9 @@ Bool HogbomCleanImageSkyModel::solve(SkyEquation& se) {
     }
     else {
       
-      Bool delete_iti, delete_its, delete_itp, delete_itm;
-      const Float *lpsf_data, *lmask_data;
-      Float *limage_data, *limageStep_data;
+      bool delete_iti, delete_its, delete_itp, delete_itm;
+      const float *lpsf_data, *lmask_data;
+      float *limage_data, *limageStep_data;
       lmask_data=lmask->getStorage(delete_itm);
       if(newNx==nx){
 	limage_data=imageli.rwCursor().getStorage(delete_iti);
@@ -342,28 +342,28 @@ Bool HogbomCleanImageSkyModel::solve(SkyEquation& se) {
 	limageStep_data=newStep.getStorage(delete_its);
 	lpsf_data=newPsf.getStorage(delete_itp);
       }
-      Int niter=numberIterations();
-      Float g=gain();
-      Float thres=threshold();
+      int niter=numberIterations();
+      float g=gain();
+      float thres=threshold();
       // Fortran indexes at 1
-      Int fxbeg=xbeg+1;
-      Int fxend=xend+1;
-      Int fybeg=ybeg+1;
-      Int fyend=yend+1;
-      Int domaskI;
+      int fxbeg=xbeg+1;
+      int fxend=xend+1;
+      int fybeg=ybeg+1;
+      int fyend=yend+1;
+      int domaskI;
       if (domask) {
 	domaskI = 1;
       } else {
 	domaskI = 0;
       }
       
-      Int starting_iteration = 0;  
-      Int ending_iteration=0;         
+      int starting_iteration = 0;  
+      int ending_iteration=0;         
       //# The const of lpsf and mask has to be cast away for the
       //# fortran function hclean.
-      Float cycleSpeedup = -1; // ie, ignore it
+      float cycleSpeedup = -1; // ie, ignore it
       hclean(limage_data, limageStep_data,
-	     (Float*)lpsf_data, &domaskI, (Float*)lmask_data,
+	     (float*)lpsf_data, &domaskI, (float*)lmask_data,
 	     &newNx, &newNy, &npol,
 	     &fxbeg, &fxend, &fybeg, &fyend, &niter,
 	     &starting_iteration, &ending_iteration,
@@ -387,7 +387,7 @@ Bool HogbomCleanImageSkyModel::solve(SkyEquation& se) {
 	imageStepli.rwCursor().assign(newStep(blc,trc));
       }
       lmask->freeStorage (lmask_data, delete_itm);
-      Float residualmax, residualmin;
+      float residualmax, residualmin;
       minMax(residualmin, residualmax, imageStepli.cursor());
       residualmax=max(residualmax, abs(residualmin));
       maxRes=max(maxRes, residualmax);
@@ -411,14 +411,14 @@ Bool HogbomCleanImageSkyModel::solve(SkyEquation& se) {
   return(converged);
 };
 
-Matrix<Float>* HogbomCleanImageSkyModel::makeMaskMatrix(const Int& nx, 
-						       const Int& ny,
-							Int& newNx, Int& newNy,
-							RO_LatticeIterator<Float>& maskIter,
-							Int& xbeg,
-							Int& xend,
-							Int& ybeg,
-							Int& yend) {
+Matrix<float>* HogbomCleanImageSkyModel::makeMaskMatrix(const int& nx, 
+						       const int& ny,
+							int& newNx, int& newNy,
+							RO_LatticeIterator<float>& maskIter,
+							int& xbeg,
+							int& xend,
+							int& ybeg,
+							int& yend) {
 
   LogIO os(LogOrigin("HogbomCleanImageSkyModel","makeMaskMatrix",WHERE)); 
 
@@ -430,7 +430,7 @@ Matrix<Float>* HogbomCleanImageSkyModel::makeMaskMatrix(const Int& nx,
   
   xend=xbeg+nx/2-1;
   yend=ybeg+ny/2-1;  
-  Matrix<Float>* mask= new Matrix<Float>(maskIter.matrixCursor().shape());
+  Matrix<float>* mask= new Matrix<float>(maskIter.matrixCursor().shape());
   (*mask)=maskIter.matrixCursor();
   // ignore mask if none exists
   if(max(*mask) < 0.000001) {
@@ -448,8 +448,8 @@ Matrix<Float>* HogbomCleanImageSkyModel::makeMaskMatrix(const Int& nx,
   xend=0;
   yend=0;
 
-  for (Int iy=0;iy<ny;iy++) {
-    for (Int ix=0;ix<nx;ix++) {
+  for (int iy=0;iy<ny;iy++) {
+    for (int ix=0;ix<nx;ix++) {
       if((*mask)(ix,iy)>0.000001) {
 	xbeg=min(xbeg,ix);
 	ybeg=min(ybeg,iy);
@@ -461,7 +461,7 @@ Matrix<Float>* HogbomCleanImageSkyModel::makeMaskMatrix(const Int& nx,
   }
   // Now have possible BLC. Make sure that we don't go over the
   // edge later
-  Bool larger_quarter=false;
+  bool larger_quarter=false;
   if((xend - xbeg)>nx/2) {
     //xbeg=nx/4-1; //if larger than quarter take inner of mask
     //os << LogIO::WARN << "Mask span over more than half the x-axis: Considering inner half of the x-axis"  << LogIO::POST;
@@ -475,7 +475,7 @@ Matrix<Float>* HogbomCleanImageSkyModel::makeMaskMatrix(const Int& nx,
   if(larger_quarter){
     newNx=2*nx;
     newNy=2*ny;
-    Matrix<Float> * newMask= new Matrix<Float>(newNx, newNy);
+    Matrix<float> * newMask= new Matrix<float>(newNx, newNy);
     newMask->set(0.0);
     IPosition blc(2, (newNx-nx)/2, (newNy-ny)/2);
     IPosition trc(2, (newNx+nx)/2-1, (newNy+ny)/2-1);

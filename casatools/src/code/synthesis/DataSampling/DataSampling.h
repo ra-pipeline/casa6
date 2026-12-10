@@ -114,24 +114,24 @@ public:
 
   virtual ~DataSampling();
 
-  const casacore::Array<casacore::Float>& getDX() const;
+  const casacore::Array<float>& getDX() const;
 
-  const casacore::Array<casacore::Float>& getData() const;
+  const casacore::Array<float>& getData() const;
 
-  const casacore::Array<casacore::Float>& getSigma() const;
+  const casacore::Array<float>& getSigma() const;
 
-  const casacore::Array<casacore::Float>& getPRF() const;
+  const casacore::Array<float>& getPRF() const;
 
   casacore::String getIDLScript() const {return IDLScript_p;};
 
 protected:
 
-  casacore::Array<casacore::Float> dx_p;
-  casacore::Array<casacore::Float> data_p;
-  casacore::Array<casacore::Float> sigma_p;
-  casacore::Array<casacore::Float> prf_p;
+  casacore::Array<float> dx_p;
+  casacore::Array<float> data_p;
+  casacore::Array<float> sigma_p;
+  casacore::Array<float> prf_p;
 
-  casacore::Int lastRow;
+  int lastRow;
 
   casacore::String IDLScript_p;
 

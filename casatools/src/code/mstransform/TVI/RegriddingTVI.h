@@ -83,24 +83,24 @@ public:
 	void origin ();
 
 	// Frequency specification methods
-    casacore::Int getReportingFrameOfReference () const; // Used by VisBufferImpl2 to determine default ref. frame
-    casacore::Vector<casacore::Double> getFrequencies (	casacore::Double time, casacore::Int frameOfReference,
-    								casacore::Int spectralWindowId, casacore::Int msId) const;
+    int getReportingFrameOfReference () const; // Used by VisBufferImpl2 to determine default ref. frame
+    casacore::Vector<double> getFrequencies (	double time, int frameOfReference,
+    								int spectralWindowId, int msId) const;
     // casacore::Data accessors
-    void flag(casacore::Cube<casacore::Bool>& flagCube) const;
-    void floatData (casacore::Cube<casacore::Float> & vis) const;
+    void flag(casacore::Cube<bool>& flagCube) const;
+    void floatData (casacore::Cube<float> & vis) const;
     void visibilityObserved (casacore::Cube<casacore::Complex> & vis) const;
     void visibilityCorrected (casacore::Cube<casacore::Complex> & vis) const;
     void visibilityModel (casacore::Cube<casacore::Complex> & vis) const;
-    void weightSpectrum(casacore::Cube<casacore::Float> &weightSp) const;
-    void sigmaSpectrum (casacore::Cube<casacore::Float> &sigmaSp) const;
+    void weightSpectrum(casacore::Cube<float> &weightSp) const;
+    void sigmaSpectrum (casacore::Cube<float> &sigmaSp) const;
 
     bool weightSpectrumExists () const {return true;}
     bool sigmaSpectrumExists () const {return true;}
 
 protected:
 
-    casacore::Bool parseConfiguration(const casacore::Record &configuration);
+    bool parseConfiguration(const casacore::Record &configuration);
     void initialize();
 
     void initFrequencyGrid();
@@ -118,11 +118,11 @@ protected:
 	casacore::String interpolationMethodPar_p;
 	casacore::String outputReferenceFramePar_p;
 	casac::variant *phaseCenterPar_p;
-	casacore::uInt regriddingMethod_p;
+	unsigned int regriddingMethod_p;
 
-	casacore::Bool refFrameTransformation_p;
-	casacore::Bool radialVelocityCorrection_p;
-	casacore::Bool radialVelocityCorrectionSignificant_p;
+	bool refFrameTransformation_p;
+	bool radialVelocityCorrection_p;
+	bool radialVelocityCorrectionSignificant_p;
 
 	casacore::MEpoch referenceTime_p;
 	casacore::MDirection phaseCenter_p;
@@ -132,16 +132,16 @@ protected:
 	casacore::MFrequency::Types inputReferenceFrame_p;
 
 	mutable casacore::MFrequency::Convert freqTransEngine_p;
-	mutable casacore::uInt freqTransEngineRowId_p;
+	mutable unsigned int freqTransEngineRowId_p;
 
-	mutable casacore::Double fftShift_p;
-    casacore::FFTServer<casacore::Float, casacore::Complex> fFFTServer_p;
+	mutable double fftShift_p;
+    casacore::FFTServer<float, casacore::Complex> fFFTServer_p;
 
 	casacore::MSColumns *selectedInputMsCols_p;
 	casacore::MSFieldColumns *inputMSFieldCols_p;
 
-	mutable map<casacore::Int,casacore::Float> weightFactorMap_p;
-	mutable map<casacore::Int,casacore::Float> sigmaFactorMap_p;
+	mutable map<int,float> weightFactorMap_p;
+	mutable map<int,float> sigmaFactorMap_p;
 	mutable inputOutputSpwMap inputOutputSpwMap_p;
 };
 
@@ -231,20 +231,20 @@ public:
 
 protected:
 
-	casacore::Vector<casacore::Bool> & getInputFlagVector(DataCubeMap *inputData);
-	casacore::Vector<casacore::Bool> & getOutputFlagVector(DataCubeMap *outputData);
+	casacore::Vector<bool> & getInputFlagVector(DataCubeMap *inputData);
+	casacore::Vector<bool> & getOutputFlagVector(DataCubeMap *outputData);
 	casacore::Vector<T> & getInputDataVector(DataCubeMap *inputData);
 	casacore::Vector<T> & getOutputDataVector(DataCubeMap *outputData);
 
-	casacore::Vector<casacore::Bool> inputDummyFlagVector_p;
-	casacore::Vector<casacore::Bool> outputDummyFlagVector_p;
+	casacore::Vector<bool> inputDummyFlagVector_p;
+	casacore::Vector<bool> outputDummyFlagVector_p;
 	casacore::Vector<T> inputDummyDataVector_p;
 	casacore::Vector<T> outputDummyDataVector_p;
 
-	casacore::Bool inputDummyFlagVectorInitialized_p;
-	casacore::Bool outputDummyFlagVectorInitialized_p;
-	casacore::Bool inputDummyDataVectorInitialized_p;
-	casacore::Bool outputDummyDataVectorInitialized_p;
+	bool inputDummyFlagVectorInitialized_p;
+	bool outputDummyFlagVectorInitialized_p;
+	bool inputDummyDataVectorInitialized_p;
+	bool outputDummyDataVectorInitialized_p;
 
 };
 
@@ -261,9 +261,9 @@ template<class T> class DataInterpolationKernel : public RegriddingKernel<T>
 
 public:
 
-	DataInterpolationKernel(	casacore::uInt interpolationMethod,
-								casacore::Vector<casacore::Double> *inputFreq,
-								casacore::Vector<casacore::Double> *outputFreq);
+	DataInterpolationKernel(	unsigned int interpolationMethod,
+								casacore::Vector<double> *inputFreq,
+								casacore::Vector<double> *outputFreq);
 
 	~DataInterpolationKernel() {}
 
@@ -271,9 +271,9 @@ public:
 
 protected:
 
-	casacore::uInt interpolationMethod_p;
-	casacore::Vector<casacore::Double> *inputFreq_p;
-	casacore::Vector<casacore::Double> *outputFreq_p;
+	unsigned int interpolationMethod_p;
+	casacore::Vector<double> *inputFreq_p;
+	casacore::Vector<double> *outputFreq_p;
 };
 
 //////////////////////////////////////////////////////////////////////////
@@ -289,7 +289,7 @@ template<class T> class DataFFTKernel : public RegriddingKernel<T>
 
 public:
 
-	DataFFTKernel(casacore::Double fftShift);
+	DataFFTKernel(double fftShift);
 
 	~DataFFTKernel() {}
 
@@ -298,18 +298,18 @@ public:
 protected:
 
 	void fftshift(	casacore::Vector<casacore::Complex> &inputDataVector,
-					casacore::Vector<casacore::Bool> &inputFlagVector,
+					casacore::Vector<bool> &inputFlagVector,
 					casacore::Vector<casacore::Complex> &outputDataVector,
-					casacore::Vector<casacore::Bool> &outputFlagVector);
+					casacore::Vector<bool> &outputFlagVector);
 
-	void fftshift(	casacore::Vector<casacore::Float> &inputDataVector,
-					casacore::Vector<casacore::Bool> &inputFlagVector,
-					casacore::Vector<casacore::Float> &outputDataVector,
-					casacore::Vector<casacore::Bool> &outputFlagVector);
+	void fftshift(	casacore::Vector<float> &inputDataVector,
+					casacore::Vector<bool> &inputFlagVector,
+					casacore::Vector<float> &outputDataVector,
+					casacore::Vector<bool> &outputFlagVector);
 
 
-	casacore::Double fftShift_p;
-	casacore::FFTServer<casacore::Float, casacore::Complex> fFFTServer_p;
+	double fftShift_p;
+	casacore::FFTServer<float, casacore::Complex> fFFTServer_p;
 };
 
 } //# NAMESPACE VI - END

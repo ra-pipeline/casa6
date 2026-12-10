@@ -141,22 +141,22 @@ public:
   SkyModel() : itsAlgorithm(""), itsSubAlgorithm(""), imageRegion_p(0), isImageNormalized_p(false) { }  
 
   // Number of models contained
-  virtual casacore::Int numberOfModels() = 0;
+  virtual int numberOfModels() = 0;
 
   // MFS : Number of taylor terms per model
-  virtual casacore::Int numberOfTaylorTerms() = 0;
+  virtual int numberOfTaylorTerms() = 0;
 
   // MFS : Reference Frequency
-  virtual casacore::Double getReferenceFrequency() = 0;
+  virtual double getReferenceFrequency() = 0;
 
   // MFS : Index of Taylor term in array of nmodels x ntaylorterms
-  virtual casacore::Int getTaylorIndex(casacore::Int index=0) = 0;
+  virtual int getTaylorIndex(int index=0) = 0;
 
   // Is this SkyModel solveable?
-  virtual casacore::Bool isSolveable(casacore::Int model=0) = 0;
+  virtual bool isSolveable(int model=0) = 0;
 
   // Is there a flux scale image associated with this model?
-  virtual casacore::Bool doFluxScale(casacore::Int model=0) = 0;
+  virtual bool doFluxScale(int model=0) = 0;
 
   // Initialize for gradient search
   virtual void initializeGradients() = 0;
@@ -168,49 +168,49 @@ public:
   virtual ComponentList& componentList() = 0;
 
   // Return the component list
-  virtual casacore::Bool hasComponentList() = 0;
+  virtual bool hasComponentList() = 0;
 
   // Image interface for this model (casacore::Stokes representation)
-  virtual casacore::ImageInterface<casacore::Float>& image(casacore::Int model=0) = 0;
+  virtual casacore::ImageInterface<float>& image(int model=0) = 0;
 
   // Increment in the image
-  virtual casacore::ImageInterface<casacore::Float>& deltaImage(casacore::Int model=0) = 0;
+  virtual casacore::ImageInterface<float>& deltaImage(int model=0) = 0;
 
   // casacore::Complex image (needed for e.g. RR,RL,LR,LL)
-  virtual casacore::ImageInterface<casacore::Complex>& cImage(casacore::Int model=0) = 0;
+  virtual casacore::ImageInterface<casacore::Complex>& cImage(int model=0) = 0;
 
   // casacore::Complex XFR
-  virtual casacore::ImageInterface<casacore::Complex>& XFR(casacore::Int model=0, casacore::Int numXFR=0) = 0;
-  virtual casacore::Bool hasXFR(casacore::Int model=0) = 0;
+  virtual casacore::ImageInterface<casacore::Complex>& XFR(int model=0, int numXFR=0) = 0;
+  virtual bool hasXFR(int model=0) = 0;
 
   // PSF 
-  virtual casacore::ImageInterface<casacore::Float>& PSF(casacore::Int model=0) = 0;
+  virtual casacore::ImageInterface<float>& PSF(int model=0) = 0;
 
   // Gradient of chi-squared wrt pixels
-  virtual casacore::ImageInterface<casacore::Float>& gS(casacore::Int model=0) = 0;
+  virtual casacore::ImageInterface<float>& gS(int model=0) = 0;
 
   // Grad Grad chi-squared wrt pixels (diagonal elements only)
-  virtual casacore::ImageInterface<casacore::Float>& ggS(casacore::Int model=0) = 0;
+  virtual casacore::ImageInterface<float>& ggS(int model=0) = 0;
 
   // FluxScale image:   image * fluxScale => true brightness distribution
-  virtual casacore::ImageInterface<casacore::Float>& fluxScale(casacore::Int model=0) = 0;
+  virtual casacore::ImageInterface<float>& fluxScale(int model=0) = 0;
   
   // Work image
-  virtual casacore::ImageInterface<casacore::Float>& work(casacore::Int model=0) = 0;
+  virtual casacore::ImageInterface<float>& work(int model=0) = 0;
 
   // Add to Sum weights, Chi-Squared
-  virtual void addStatistics(casacore::Float sumwt, casacore::Float chisq) = 0;
+  virtual void addStatistics(float sumwt, float chisq) = 0;
 
   // Weight per model (channels, polarizations)
-  virtual casacore::Matrix<casacore::Float>& weight(casacore::Int model=0) = 0;
+  virtual casacore::Matrix<float>& weight(int model=0) = 0;
 
   // Solve for this SkyModel
-  virtual casacore::Bool solve (SkyEquation& se) = 0;
+  virtual bool solve (SkyEquation& se) = 0;
 
   // Is this model empty
-  virtual casacore::Bool isEmpty(casacore::Int model=0) = 0;
+  virtual bool isEmpty(int model=0) = 0;
 
-  virtual casacore::Int getModelIndex(casacore::uInt field=0, casacore::uInt taylor=0) = 0;
+  virtual int getModelIndex(unsigned int field=0, unsigned int taylor=0) = 0;
 
   //set Algorithm (e.g clean, mem, nnls)
   void setAlgorithm(const casacore::String& alg) {itsAlgorithm = alg;}
@@ -231,12 +231,12 @@ public:
   void unsetImageRegion() { imageRegion_p = 0; }
   // </group>
 
-  void setImageNormalization(casacore::Bool val) {isImageNormalized_p = val;};
-  casacore::Bool isImageNormalized() {return isImageNormalized_p;};
+  void setImageNormalization(bool val) {isImageNormalized_p = val;};
+  bool isImageNormalized() {return isImageNormalized_p;};
 
   //set and get memory usage model
-  virtual void setMemoryUse(casacore::Bool memuse)=0;
-  virtual casacore::Bool getMemoryUse()=0;
+  virtual void setMemoryUse(bool memuse)=0;
+  virtual bool getMemoryUse()=0;
   
 protected:
   casacore::String itsAlgorithm;
@@ -244,7 +244,7 @@ protected:
   // this casacore::ImageRegion is used to suggest the shape for the
   // XFR.  If null, then just use the shape of image(model)
   casacore::ImageRegion *imageRegion_p;
-  casacore::Bool isImageNormalized_p;
+  bool isImageNormalized_p;
 
 private:
 };

@@ -289,7 +289,7 @@ void BLTableParser::initialize()
 }
 
 uint16_t BLTableParser::GetTypeOrder(size_t const &baseline_type, 
-                                     uInt const irow, uInt const ipol)
+                                     unsigned int const irow, unsigned int const ipol)
 {
   switch (baseline_type)
   {
@@ -301,7 +301,7 @@ uint16_t BLTableParser::GetTypeOrder(size_t const &baseline_type,
     }
   case BaselineType_kCubicSpline:
     {
-      uInt npiece = bt_->getFPar(irow, ipol, baseline_type);
+      unsigned int npiece = bt_->getFPar(irow, ipol, baseline_type);
       AlwaysAssert(npiece <= USHRT_MAX, AipsError);//UINT16_MAX);
       return static_cast<uint16_t>(npiece);
       break;
@@ -319,17 +319,17 @@ uint16_t BLTableParser::GetTypeOrder(size_t const &baseline_type,
 
 void BLTableParser::parse()
 {
-  uInt const npol = 2;
+  unsigned int const npol = 2;
   size_t nrow = bt_->nrow();
-  std::map<std::string, std::map<double, uInt> > sorted;
+  std::map<std::string, std::map<double, unsigned int> > sorted;
 
-  for (uInt irow = 0; irow < nrow; ++irow) {
+  for (unsigned int irow = 0; irow < nrow; ++irow) {
     stringstream ss;
     ss << bt_->getSpw(irow) << "," 
        << bt_->getAntenna(irow) << "," 
        << bt_->getBeam(irow);
     sorted[ss.str()][bt_->getTime(irow)] = irow;
-    for (uInt ipol = 0; ipol < npol; ++ipol) {
+    for (unsigned int ipol = 0; ipol < npol; ++ipol) {
       if (!bt_->getApply(irow, ipol)) continue;
 
       auto curr_type = static_cast<LIBSAKURA_SYMBOL(LSQFitType)>
@@ -351,12 +351,12 @@ void BLTableParser::parse()
     }
   }
 
-  for (std::map<std::string, std::map<double, uInt> >::iterator it = sorted.begin(); it != sorted.end(); ++it) {
+  for (std::map<std::string, std::map<double, unsigned int> >::iterator it = sorted.begin(); it != sorted.end(); ++it) {
     sortedTimes_[it->first].clear();
     timeSortedIdx_[it->first].clear();
     numRows_[it->first] = 0;
     size_t num_rows = 0;
-    for (std::map<double, uInt>::iterator it0 = sorted[it->first].begin(); it0 != sorted[it->first].end(); ++it0) {
+    for (std::map<double, unsigned int>::iterator it0 = sorted[it->first].begin(); it0 != sorted[it->first].end(); ++it0) {
       sortedTimes_[it->first].push_back(it0->first);
       timeSortedIdx_[it->first].push_back(it0->second);
       num_rows++;
@@ -377,9 +377,9 @@ bool BLTableParser::GetFitParameterIdx(double const time, double const interval,
   if (numRows_.count(key) == 0) {
     return false;
   }
-  uInt idx_top = 0;
-  uInt idx_end = numRows_[key] - 1;
-  uInt idx_mid = (idx_top + idx_end)/2;
+  unsigned int idx_top = 0;
+  unsigned int idx_end = numRows_[key] - 1;
+  unsigned int idx_mid = (idx_top + idx_end)/2;
 
   const auto & sorted_times_key = sortedTimes_[key];
 
@@ -480,7 +480,7 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
   size_t const type = bt_->getBaselineType(idx, ipol);
   bl_param.baseline_type = type;
 
-  Vector<Int> fpar(bt_->getFuncParam(idx)[0]);
+  Vector<int> fpar(bt_->getFuncParam(idx)[0]);
   /*
   The apply mode may have polarizations with different baseline
   To avoid the confusion and unify code, the coeff will be resized in all cases

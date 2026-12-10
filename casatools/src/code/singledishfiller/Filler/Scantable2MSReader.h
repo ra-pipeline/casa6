@@ -38,14 +38,14 @@ public:
     return main_table_->nrow();
   }
 
-  casacore::Bool isFloatData() const override {
-    casacore::Bool is_float = true;
+  bool isFloatData() const override {
+    bool is_float = true;
     if (!main_table_) {
       is_float = false;
     } else {
       casacore::String pol_type = main_table_->keywordSet().asString("POLTYPE");
-      casacore::ScalarColumn<casacore::uInt> polno_column(*main_table_, "POLNO");
-      casacore::uInt max_pol = max(polno_column.getColumn());
+      casacore::ScalarColumn<unsigned int> polno_column(*main_table_, "POLNO");
+      unsigned int max_pol = max(polno_column.getColumn());
 //      std::cout << "pol_type=" << pol_type << " max_pol=" << max_pol << std::endl;
       if ((max_pol == 3) && (pol_type == "linear" || pol_type == "circular")) {
         is_float = false;
@@ -64,67 +64,67 @@ public:
   }
 
   // to get OBSERVATION table
-  casacore::Bool getObservationRow(sdfiller::ObservationRecord &record) override {
+  bool getObservationRow(sdfiller::ObservationRecord &record) override {
     POST_START;
 
-    casacore::Bool return_value = get_observation_row_(record);
+    bool return_value = get_observation_row_(record);
 
     POST_END;
     return return_value;
   }
 
   // to get ANTENNA table
-  casacore::Bool getAntennaRow(sdfiller::AntennaRecord &record) override {
+  bool getAntennaRow(sdfiller::AntennaRecord &record) override {
     POST_START;
 
-    casacore::Bool return_value = get_antenna_row_(record);
+    bool return_value = get_antenna_row_(record);
 
     POST_END;
     return return_value;
   }
 
   // to get PROCESSOR table
-  casacore::Bool getProcessorRow(sdfiller::ProcessorRecord &record) override {
+  bool getProcessorRow(sdfiller::ProcessorRecord &record) override {
     POST_START;
 
-    casacore::Bool return_value = get_processor_row_(record);
+    bool return_value = get_processor_row_(record);
 
     POST_END;
     return return_value;
   }
 
   // to get SOURCE table
-  casacore::Bool getSourceRow(sdfiller::SourceRecord &record) override {
+  bool getSourceRow(sdfiller::SourceRecord &record) override {
     POST_START;
 
-    casacore::Bool return_value = get_source_row_(record);
+    bool return_value = get_source_row_(record);
 
     POST_END;
     return return_value;
   }
 
   // to get FIELD table
-  casacore::Bool getFieldRow(sdfiller::FieldRecord &record) override {
+  bool getFieldRow(sdfiller::FieldRecord &record) override {
     POST_START;
 
-    casacore::Bool return_value = get_field_row_(record);
+    bool return_value = get_field_row_(record);
 
     POST_END;
     return return_value;
   }
 
   // to get SOURCE table
-  casacore::Bool getSpectralWindowRow(sdfiller::SpectralWindowRecord &record) override {
+  bool getSpectralWindowRow(sdfiller::SpectralWindowRecord &record) override {
     POST_START;
 
-    casacore::Bool return_value = get_spw_row_(record);
+    bool return_value = get_spw_row_(record);
 
     POST_END;
     return return_value;
   }
 
   // for DataAccumulator
-  casacore::Bool getData(size_t irow, sdfiller::DataRecord &record) override ;
+  bool getData(size_t irow, sdfiller::DataRecord &record) override ;
 
 protected:
   void initializeSpecific() override ;
@@ -135,62 +135,62 @@ private:
   casacore::Table tcal_table_;
   casacore::Table weather_table_;
 
-  casacore::ScalarColumn<casacore::uInt> scan_column_;
-  casacore::ScalarColumn<casacore::uInt> cycle_column_;
-  casacore::ScalarColumn<casacore::uInt> ifno_column_;
-  casacore::ScalarColumn<casacore::uInt> polno_column_;
-  casacore::ScalarColumn<casacore::uInt> beam_column_;
-  casacore::ScalarColumn<casacore::uInt> flagrow_column_;
-  casacore::ScalarColumn<casacore::Double> time_column_;
-  casacore::ScalarColumn<casacore::Double> interval_column_;
-  casacore::ScalarColumn<casacore::Int> srctype_column_;
-  casacore::ArrayColumn<casacore::Float> data_column_;
-  casacore::ArrayColumn<casacore::uChar> flag_column_;
-  casacore::ArrayColumn<casacore::Double> direction_column_;
-  casacore::ArrayColumn<casacore::Double> scanrate_column_;
+  casacore::ScalarColumn<unsigned int> scan_column_;
+  casacore::ScalarColumn<unsigned int> cycle_column_;
+  casacore::ScalarColumn<unsigned int> ifno_column_;
+  casacore::ScalarColumn<unsigned int> polno_column_;
+  casacore::ScalarColumn<unsigned int> beam_column_;
+  casacore::ScalarColumn<unsigned int> flagrow_column_;
+  casacore::ScalarColumn<double> time_column_;
+  casacore::ScalarColumn<double> interval_column_;
+  casacore::ScalarColumn<int> srctype_column_;
+  casacore::ArrayColumn<float> data_column_;
+  casacore::ArrayColumn<unsigned char> flag_column_;
+  casacore::ArrayColumn<double> direction_column_;
+  casacore::ArrayColumn<double> scanrate_column_;
   casacore::ScalarColumn<casacore::String> fieldname_column_;
-  casacore::ArrayColumn<casacore::Float> tsys_column_;
-  casacore::ScalarColumn<casacore::uInt> tcal_id_column_;
-  casacore::ScalarColumn<casacore::uInt> weather_id_column_;
-  casacore::ArrayColumn<casacore::Float> tcal_column_;
-  casacore::ScalarColumn<casacore::Float> temperature_column_;
-  casacore::ScalarColumn<casacore::Float> pressure_column_;
-  casacore::ScalarColumn<casacore::Float> humidity_column_;
-  casacore::ScalarColumn<casacore::Float> wind_speed_column_;
-  casacore::ScalarColumn<casacore::Float> wind_direction_column_;
-  casacore::Vector<casacore::uInt> sorted_rows_;
+  casacore::ArrayColumn<float> tsys_column_;
+  casacore::ScalarColumn<unsigned int> tcal_id_column_;
+  casacore::ScalarColumn<unsigned int> weather_id_column_;
+  casacore::ArrayColumn<float> tcal_column_;
+  casacore::ScalarColumn<float> temperature_column_;
+  casacore::ScalarColumn<float> pressure_column_;
+  casacore::ScalarColumn<float> humidity_column_;
+  casacore::ScalarColumn<float> wind_speed_column_;
+  casacore::ScalarColumn<float> wind_direction_column_;
+  casacore::Vector<unsigned int> sorted_rows_;
   ScantableFieldIterator::Product field_map_;
   ScantableFrequenciesIterator::Product num_chan_map_;
-  std::map<casacore::uInt, casacore::uInt> tcal_id_map_;
-  std::map<casacore::uInt, casacore::uInt> weather_id_map_;
+  std::map<unsigned int, unsigned int> tcal_id_map_;
+  std::map<unsigned int, unsigned int> weather_id_map_;
   casacore::String pol_type_;
 
-  std::function<casacore::Bool(sdfiller::AntennaRecord &)> get_antenna_row_;
-  std::function<casacore::Bool(sdfiller::FieldRecord &)> get_field_row_;
-  std::function<casacore::Bool(sdfiller::ObservationRecord &)> get_observation_row_;
-  std::function<casacore::Bool(sdfiller::ProcessorRecord &)> get_processor_row_;
-  std::function<casacore::Bool(sdfiller::SourceRecord &)> get_source_row_;
-  std::function<casacore::Bool(sdfiller::SpectralWindowRecord &)> get_spw_row_;
+  std::function<bool(sdfiller::AntennaRecord &)> get_antenna_row_;
+  std::function<bool(sdfiller::FieldRecord &)> get_field_row_;
+  std::function<bool(sdfiller::ObservationRecord &)> get_observation_row_;
+  std::function<bool(sdfiller::ProcessorRecord &)> get_processor_row_;
+  std::function<bool(sdfiller::SourceRecord &)> get_source_row_;
+  std::function<bool(sdfiller::SpectralWindowRecord &)> get_spw_row_;
 
   std::unique_ptr<ScantableFieldIterator> field_iter_;
   std::unique_ptr<ScantableFrequenciesIterator> freq_iter_;
   std::unique_ptr<ScantableSourceIterator> source_iter_;
 
-  casacore::Bool getAntennaRowImpl(sdfiller::AntennaRecord &record);
-  casacore::Bool getFieldRowImpl(sdfiller::FieldRecord &record);
-  casacore::Bool getObservationRowImpl(sdfiller::ObservationRecord &record);
-  casacore::Bool getProcessorRowImpl(sdfiller::ProcessorRecord &record);
-  casacore::Bool getSourceRowImpl(sdfiller::SourceRecord &record);
-  casacore::Bool getSpectralWindowRowImpl(sdfiller::SpectralWindowRecord &record);
+  bool getAntennaRowImpl(sdfiller::AntennaRecord &record);
+  bool getFieldRowImpl(sdfiller::FieldRecord &record);
+  bool getObservationRowImpl(sdfiller::ObservationRecord &record);
+  bool getProcessorRowImpl(sdfiller::ProcessorRecord &record);
+  bool getSourceRowImpl(sdfiller::SourceRecord &record);
+  bool getSpectralWindowRowImpl(sdfiller::SpectralWindowRecord &record);
 
   template<class _Record>
-  casacore::Bool noMoreRowImpl(_Record &) {
+  bool noMoreRowImpl(_Record &) {
     POST_START;POST_END;
     return false;
   }
 
   template<class _Iterator, class _Record, class _Func>
-  casacore::Bool getRowImplTemplate(std::unique_ptr<_Iterator> &iter, _Record &record,
+  bool getRowImplTemplate(std::unique_ptr<_Iterator> &iter, _Record &record,
       _Func &func, typename _Iterator::Product *product = nullptr) {
     POST_START;
 
@@ -198,7 +198,7 @@ private:
       iter.reset(new _Iterator(*main_table_));
     }
 
-    casacore::Bool more_data = iter->moreData();
+    bool more_data = iter->moreData();
     if (more_data) {
       iter->getEntry(record);
       iter->next();

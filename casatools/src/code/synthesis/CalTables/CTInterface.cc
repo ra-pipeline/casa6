@@ -74,10 +74,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // These should ideally be just referenced, but I (SB) could not
     // figure out how to do it.
     //
-    Vector<Bool> spwFlagRow=MSSpWindowColumns(spectralWindow()).flagRow().getColumn();
+    Vector<bool> spwFlagRow=MSSpWindowColumns(spectralWindow()).flagRow().getColumn();
     MSDataDescColumns(fakeDDSubTable).flagRow().putColumn(spwFlagRow);
 
-    Vector<Int> spwId(fakeDDSubTable.nrow()); indgen(spwId);
+    Vector<int> spwId(fakeDDSubTable.nrow()); indgen(spwId);
     MSDataDescColumns(fakeDDSubTable).spectralWindowId().putColumn(spwId);
   }
   //
@@ -117,17 +117,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   MSSelectableTable::MSSDataType CTInterface::dataType()
   {
     const NewCalTable* nct = asCT();
-    casacore::ScalarColumn<casacore::Int> ant1col(*nct, "ANTENNA1");
-    casacore::Vector<casacore::Int> ant1 = ant1col.getColumn();
-    casacore::ScalarColumn<casacore::Int> ant2col(*nct, "ANTENNA2");
-    casacore::Vector<casacore::Int> ant2 = ant2col.getColumn();
+    casacore::ScalarColumn<int> ant1col(*nct, "ANTENNA1");
+    casacore::Vector<int> ant1 = ant1col.getColumn();
+    casacore::ScalarColumn<int> ant2col(*nct, "ANTENNA2");
+    casacore::Vector<int> ant2 = ant2col.getColumn();
 
     // Check if ant2 is -1, all antennas, or subset of antennas
     // For SD caltables where ANT1=ANT2 in all rows, treat as pure
     if ((ant2(0) == -1) || allEQ(ant1, ant2)) {
       return MSSelectableTable::PURE_ANTENNA_BASED;
     } else {
-      std::unordered_set<casacore::Int> ant2set(ant2.begin(), ant2.end());
+      std::unordered_set<int> ant2set(ant2.begin(), ant2.end());
       if (ant2set.size() == nct->antenna().nrow()) {
         return MSSelectableTable::BASELINE_BASED;
       } else {

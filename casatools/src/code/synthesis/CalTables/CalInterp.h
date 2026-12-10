@@ -54,28 +54,28 @@ public:
 
 
   // Set non-trivial spw mapping
-  void setSpwMap(const casacore::Vector<casacore::Int>& spwmap) {spwMap_ = spwmap; setSpwOK();};
+  void setSpwMap(const casacore::Vector<int>& spwmap) {spwMap_ = spwmap; setSpwOK();};
 
   // Interpolate, given timestamp, spw, freq list; returns T if new result
-  casacore::Bool interpolate(const casacore::Double& time,
-		   const casacore::Int& spw,
-		   const casacore::Vector<casacore::Double>& freq=casacore::Vector<casacore::Double>());
+  bool interpolate(const double& time,
+		   const int& spw,
+		   const casacore::Vector<double>& freq=casacore::Vector<double>());
 
   // Do time-dep interpolation (called by interpolate)
-  casacore::Bool interpTime(const casacore::Double& time);
+  bool interpTime(const double& time);
 
   // Do freq-dep interpolation (called by interpolate)
-  void interpFreq(const casacore::Vector<casacore::Double>& freq);
+  void interpFreq(const casacore::Vector<double>& freq);
 
   // Timestamp of current Slot
-  casacore::Double slotTime() { return csTimes()(currSlot()); };
+  double slotTime() { return csTimes()(currSlot()); };
 
   // Access to result (by reference)
   inline casacore::Cube<casacore::Complex>& result() { return r; };
-  inline casacore::Cube<casacore::Bool>& resultOK() { return ok; };
+  inline casacore::Cube<bool>& resultOK() { return ok; };
 
   // Spwmap-sensitive spwOK()
-  inline casacore::Vector<casacore::Bool> spwOK() { return spwOK_; };
+  inline casacore::Vector<bool> spwOK() { return spwOK_; };
 
   // Set spwOK_ according to spwmap  RI made public 200910
   void setSpwOK();
@@ -83,13 +83,13 @@ public:
 protected:
 
   // Find the reference timeslot for requested time
-  casacore::Bool findSlot(const casacore::Double& time);
+  bool findSlot(const double& time);
 
   void updTimeCoeff();
 
-  void interpTimeCalc(const casacore::Double& time);
+  void interpTimeCalc(const double& time);
 
-  void initFreqInterp(const casacore::Vector<casacore::Double> freq);
+  void initFreqInterp(const casacore::Vector<double> freq);
 
   void calcAPC();
 
@@ -106,40 +106,40 @@ protected:
   void deflFreqA();
 
   // Access to private shape data (reflecting CalSet)
-  inline casacore::Int& nSpw()  { return cs_->nSpw();  };
-  inline casacore::Int& nPar()  { return cs_->nPar();  };
-  inline casacore::Int& nElem() { return cs_->nElem(); };
+  inline int& nSpw()  { return cs_->nSpw();  };
+  inline int& nPar()  { return cs_->nPar();  };
+  inline int& nElem() { return cs_->nElem(); };
 
   // Access to imutable private data
   inline casacore::String& timeType()  { return timeType_; };
-  inline casacore::Bool   nearestT() { return (timeType()=="nearest"); };
-  inline casacore::Bool   linearT()  { return (timeType()=="linear"); };
-  inline casacore::Bool   aipslinT() { return (timeType()=="aipslin"); };
+  inline bool   nearestT() { return (timeType()=="nearest"); };
+  inline bool   linearT()  { return (timeType()=="linear"); };
+  inline bool   aipslinT() { return (timeType()=="aipslin"); };
   inline casacore::String& freqType()  { return freqType_; };
-  inline casacore::Bool   nearestF() { return (freqType()=="nearest"); };
-  inline casacore::Bool   linearF()  { return (freqType()=="linear"); };
-  inline casacore::Bool   aipslinF() { return (freqType()=="aipslin"); };
+  inline bool   nearestF() { return (freqType()=="nearest"); };
+  inline bool   linearF()  { return (freqType()=="linear"); };
+  inline bool   aipslinF() { return (freqType()=="aipslin"); };
 
-  inline casacore::Vector<casacore::Int>& spwMap()  { return spwMap_; };
-  inline casacore::Int spwMap(const casacore::Int& spw) { return ((spwMap_(spw)>-1) ? spwMap_(spw) : spw); };
+  inline casacore::Vector<int>& spwMap()  { return spwMap_; };
+  inline int spwMap(const int& spw) { return ((spwMap_(spw)>-1) ? spwMap_(spw) : spw); };
 
   // Access to info relevant to currSpw
-  inline casacore::Int& currSpw()     { return currSpw_; };
-  inline casacore::Int currSpwMap()  { return spwMap(currSpw()); };
-  inline casacore::Int& currSlot()    { return currSlot_(currSpw()); };
-  inline casacore::Int& nFreq()       { return nFreq_(currSpw()); };
-  inline casacore::Vector<casacore::Double>& datFreq() { return (*datFreq_[currSpw()]); };
-  inline casacore::Bool& finit()      { return finit_(currSpw()); };
-  inline casacore::Double& lastTime() { return lastTime_(currSpw_); };
-  inline casacore::Bool& exactTime()  { return exactTime_; };
+  inline int& currSpw()     { return currSpw_; };
+  inline int currSpwMap()  { return spwMap(currSpw()); };
+  inline int& currSlot()    { return currSlot_(currSpw()); };
+  inline int& nFreq()       { return nFreq_(currSpw()); };
+  inline casacore::Vector<double>& datFreq() { return (*datFreq_[currSpw()]); };
+  inline bool& finit()      { return finit_(currSpw()); };
+  inline double& lastTime() { return lastTime_(currSpw_); };
+  inline bool& exactTime()  { return exactTime_; };
 
   // Access to in-focus portion of CalSet (spwmap'd)
-  inline casacore::Int& nTime()              { return cs_->nTime(currSpwMap()); };
-  inline casacore::Int& nChan()              { return cs_->nChan(currSpwMap()); }
-  inline casacore::Vector<casacore::Double>& csTimes() { return cs_->time(currSpwMap()); };
-  inline casacore::Vector<casacore::Double>& csFreq()  { return cs_->frequencies(currSpwMap()); };
+  inline int& nTime()              { return cs_->nTime(currSpwMap()); };
+  inline int& nChan()              { return cs_->nChan(currSpwMap()); }
+  inline casacore::Vector<double>& csTimes() { return cs_->time(currSpwMap()); };
+  inline casacore::Vector<double>& csFreq()  { return cs_->frequencies(currSpwMap()); };
   inline casacore::Array<casacore::Complex>& csPar()   { return cs_->par(currSpwMap()); };
-  inline casacore::Array<casacore::Bool>&    csParOK() { return cs_->parOK(currSpwMap()); };
+  inline casacore::Array<bool>&    csParOK() { return cs_->parOK(currSpwMap()); };
 
   // Access to IPositions
   inline casacore::IPosition&  ip4d() { return (*ip4d_[currSpw_]); };
@@ -147,33 +147,33 @@ protected:
   inline casacore::IPosition&  ip2d() { return (*ip2d_[currSpw_]); };
 
   // Access to in-focus interpolation abscissa data
-  inline casacore::Double&         t0()  {return t0_(currSpw_);};
-  inline casacore::Double&         tS()  {return tS_(currSpw_);};
-  inline casacore::Int&        lastlo()  {return lastlo_(currSpw_); };
+  inline double&         t0()  {return t0_(currSpw_);};
+  inline double&         tS()  {return tS_(currSpw_);};
+  inline int&        lastlo()  {return lastlo_(currSpw_); };
 
-  inline casacore::Vector<casacore::Int>&    ch0() {return (*ch0_[currSpw_]); };
-  inline casacore::Vector<casacore::Bool>&   ef()  {return (*ef_[currSpw_]); };
-  inline casacore::Vector<casacore::Double>& df()  {return (*df_[currSpw_]); };
-  inline casacore::Vector<casacore::Double>& fdf() {return (*df_[currSpw_]); };
+  inline casacore::Vector<int>&    ch0() {return (*ch0_[currSpw_]); };
+  inline casacore::Vector<bool>&   ef()  {return (*ef_[currSpw_]); };
+  inline casacore::Vector<double>& df()  {return (*df_[currSpw_]); };
+  inline casacore::Vector<double>& fdf() {return (*df_[currSpw_]); };
 
   // In-focus casacore::Time Interpolation coefficients 
-  inline casacore::Array<casacore::Float>&   tAC() {return (*tAC_[currSpw()]); };
-  inline casacore::Array<casacore::Float>&   tPC() {return (*tPC_[currSpw()]); };
+  inline casacore::Array<float>&   tAC() {return (*tAC_[currSpw()]); };
+  inline casacore::Array<float>&   tPC() {return (*tPC_[currSpw()]); };
   inline casacore::Array<casacore::Complex>& tCC() {return (*tCC_[currSpw()]); };
-  inline casacore::Cube<casacore::Bool>&     tOk() {return (*tOk_[currSpw()]); };
+  inline casacore::Cube<bool>&     tOk() {return (*tOk_[currSpw()]); };
 
   // In-focus Freq Interpolation coefficients
-  inline casacore::Array<casacore::Float>&   fAC() {return (*fAC_[currSpw()]); };
-  inline casacore::Array<casacore::Float>&   fPC() {return (*fPC_[currSpw()]); };
+  inline casacore::Array<float>&   fAC() {return (*fAC_[currSpw()]); };
+  inline casacore::Array<float>&   fPC() {return (*fPC_[currSpw()]); };
   inline casacore::Array<casacore::Complex>& fCC() {return (*fCC_[currSpw()]); };
-  inline casacore::Cube<casacore::Bool>&     fOk() {return (*fOk_[currSpw()]); };
+  inline casacore::Cube<bool>&     fOk() {return (*fOk_[currSpw()]); };
 
-  inline void rPart(casacore::Array<casacore::Complex>& c,casacore::Array<casacore::Float>& rp) { return part(c,0,rp); };
-  inline void iPart(casacore::Array<casacore::Complex>& c,casacore::Array<casacore::Float>& ip) { return part(c,1,ip); };
+  inline void rPart(casacore::Array<casacore::Complex>& c,casacore::Array<float>& rp) { return part(c,0,rp); };
+  inline void iPart(casacore::Array<casacore::Complex>& c,casacore::Array<float>& ip) { return part(c,1,ip); };
 
-  void asFloatArr(const casacore::Array<casacore::Complex>& in, casacore::Array<casacore::Float>& out);
+  void asFloatArr(const casacore::Array<casacore::Complex>& in, casacore::Array<float>& out);
 
-  void part(const casacore::Array<casacore::Complex>& c, const casacore::Int& which, casacore::Array<casacore::Float>& f);
+  void part(const casacore::Array<casacore::Complex>& c, const int& which, casacore::Array<float>& f);
 
 private:
 
@@ -184,33 +184,33 @@ private:
   casacore::String timeType_, freqType_;
 
   // Spw map
-  casacore::Vector<casacore::Int> spwMap_;
+  casacore::Vector<int> spwMap_;
 
   // SpwOK
-  casacore::Vector<casacore::Bool> spwOK_;
+  casacore::Vector<bool> spwOK_;
 
   // Prior interp time, per spw
-  casacore::Vector<casacore::Double> lastTime_;
+  casacore::Vector<double> lastTime_;
 
   // Frequency initialization flag (true if init complete)
-  casacore::Vector<casacore::Bool> finit_;
+  casacore::Vector<bool> finit_;
 
   // Number of channels
-  casacore::Vector<casacore::Int> nFreq_;          // (nSpw_) number of _data_ channels per spw
+  casacore::Vector<int> nFreq_;          // (nSpw_) number of _data_ channels per spw
 
   // Freq lists
-  casacore::PtrBlock<casacore::Vector<casacore::Double>*> solFreq_;   // [nSpw](nChan)
-  casacore::PtrBlock<casacore::Vector<casacore::Double>*> datFreq_;   // [nSpw](nFreq)
+  casacore::PtrBlock<casacore::Vector<double>*> solFreq_;   // [nSpw](nChan)
+  casacore::PtrBlock<casacore::Vector<double>*> datFreq_;   // [nSpw](nFreq)
 
-  casacore::Int currSpw_;
-  casacore::Vector<casacore::Int> currSlot_;
+  int currSpw_;
+  casacore::Vector<int> currSlot_;
 
   // Exact time match flag
-  casacore::Bool exactTime_;
+  bool exactTime_;
 
-  casacore::Cube<casacore::Float> a,p;    // For referencing interp results
+  casacore::Cube<float> a,p;    // For referencing interp results
   casacore::Cube<casacore::Complex> c;
-  casacore::Cube<casacore::Bool> ok;
+  casacore::Cube<bool> ok;
 
   casacore::Cube<casacore::Complex> r, r_;
 
@@ -220,38 +220,38 @@ private:
   casacore::PtrBlock<casacore::IPosition*> ip2d_;     // [nSpw]
 
   // casacore::Time Interpolation ordinate info (per spw)
-  casacore::Vector<casacore::Double>            t0_;         // (nSpw)
-  casacore::Vector<casacore::Double>            tS_;         // (nSpw)
-  casacore::Vector<casacore::Int>               lastlo_;     // (nSpw)
+  casacore::Vector<double>            t0_;         // (nSpw)
+  casacore::Vector<double>            tS_;         // (nSpw)
+  casacore::Vector<int>               lastlo_;     // (nSpw)
 
   // casacore::Time Interpolation coefficients (per spw)
-  casacore::PtrBlock<casacore::Array<casacore::Float>*>   tAC_, tPC_;  // [nSpw](2,nPar,nChan,nElem)
+  casacore::PtrBlock<casacore::Array<float>*>   tAC_, tPC_;  // [nSpw](2,nPar,nChan,nElem)
   casacore::PtrBlock<casacore::Array<casacore::Complex>*> tCC_;        // [nSpw](2,nPar,nChan,nElem)
-  casacore::PtrBlock<casacore::Cube<casacore::Bool>*>     tOk_;        // [nSpw](nPar,nChan,nElem)
+  casacore::PtrBlock<casacore::Cube<bool>*>     tOk_;        // [nSpw](nPar,nChan,nElem)
 
   // casacore::Time Interpolation results (currSpw)
-  casacore::Cube<casacore::Float>    tA_, tP_;    // (nPar,nChan,nElem)
+  casacore::Cube<float>    tA_, tP_;    // (nPar,nChan,nElem)
   casacore::Cube<casacore::Complex>  tC_;         // (nPar,nChan,nElem)
 
   // Freq Interpolation ordinate info (per spw)
-  casacore::PtrBlock<casacore::Vector<casacore::Int>*>    ch0_;        // [nSpw](nFreq)
-  casacore::PtrBlock<casacore::Vector<casacore::Bool>*>   ef_;         // [nSpw](nFreq)
-  casacore::PtrBlock<casacore::Vector<casacore::Double>*> df_;         // [nSpw](nFreq)
-  casacore::PtrBlock<casacore::Vector<casacore::Double>*> fdf_;        // [nSpw](nFreq)
+  casacore::PtrBlock<casacore::Vector<int>*>    ch0_;        // [nSpw](nFreq)
+  casacore::PtrBlock<casacore::Vector<bool>*>   ef_;         // [nSpw](nFreq)
+  casacore::PtrBlock<casacore::Vector<double>*> df_;         // [nSpw](nFreq)
+  casacore::PtrBlock<casacore::Vector<double>*> fdf_;        // [nSpw](nFreq)
 
   // Freq Interpolation coefficients (per spw)
-  casacore::PtrBlock<casacore::Array<casacore::Float>*>   fAC_, fPC_;  // [nSpw](2,nPar,nFreq,nElem)
+  casacore::PtrBlock<casacore::Array<float>*>   fAC_, fPC_;  // [nSpw](2,nPar,nFreq,nElem)
   casacore::PtrBlock<casacore::Array<casacore::Complex>*> fCC_;        // [nSpw](2,nPar,nFreq,nElem)
-  casacore::PtrBlock<casacore::Cube<casacore::Bool>*>     fOk_;        // [nSpw](nPar,nFreq,nElem)
+  casacore::PtrBlock<casacore::Cube<bool>*>     fOk_;        // [nSpw](nPar,nFreq,nElem)
 
   // Freq Interpolation results (currSspw)
-  casacore::Cube<casacore::Float>    fA_, fP_;               // (nPar,nFreq,nElem)
+  casacore::Cube<float>    fA_, fP_;               // (nPar,nFreq,nElem)
   casacore::Cube<casacore::Complex>  fC_;                    // (nPar,nFreq,nElem)
 
   casacore::LogSink logSink_p;
   casacore::LogSink& logSink() {return logSink_p;};
 
-  casacore::Bool verbose_;
+  bool verbose_;
 
 };
 

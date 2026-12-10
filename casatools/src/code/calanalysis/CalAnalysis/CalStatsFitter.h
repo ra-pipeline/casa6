@@ -153,14 +153,14 @@ class CalStatsFitter {
         ORDER eOrder;           // Fit order
         TYPE eType;             // Fit type
         WEIGHT eWeight;         // Fit weight
-        casacore::Bool bValid;            // Fit validity boolean
-        casacore::Vector<casacore::Double> oPars;   // Fit parameters
-        casacore::Matrix<casacore::Double> oCovars; // Fit parameter covariances
-        casacore::Vector<casacore::Double> oModel;  // Fit model
-        casacore::Vector<casacore::Double> oRes;    // Fit residuals
-        casacore::Double dResVar;         // Fit variance of residuals
-        casacore::Double dResMean;        // Fit mean of residuals
-        casacore::Double dRedChi2;        // Fit reduced chi^2
+        bool bValid;            // Fit validity boolean
+        casacore::Vector<double> oPars;   // Fit parameters
+        casacore::Matrix<double> oCovars; // Fit parameter covariances
+        casacore::Vector<double> oModel;  // Fit model
+        casacore::Vector<double> oRes;    // Fit residuals
+        double dResVar;         // Fit variance of residuals
+        double dResMean;        // Fit mean of residuals
+        double dRedChi2;        // Fit reduced chi^2
         FIT( void );
         FIT( const FIT& oFit );
         ~FIT( void );
@@ -168,8 +168,8 @@ class CalStatsFitter {
     };
 
     // User interface to all fitting capabilities
-    static FIT fit( const casacore::Vector<casacore::Double>& oAbs, const casacore::Vector<casacore::Double>& oValue,
-        const casacore::Vector<casacore::Double>& oValueErr, casacore::Vector<casacore::Bool>& oFlag,
+    static FIT fit( const casacore::Vector<double>& oAbs, const casacore::Vector<double>& oValue,
+        const casacore::Vector<double>& oValueErr, casacore::Vector<bool>& oFlag,
         const ORDER& eOrder, const TYPE& eType, const WEIGHT& eWeight );
 
     // The enum names
@@ -180,31 +180,31 @@ class CalStatsFitter {
   private:
 
     // Least-squares fitting function
-    static FIT lsqFit( const casacore::Vector<casacore::Double>& oAbs,
-        const casacore::Vector<casacore::Double>& oValue, const casacore::Vector<casacore::Double>& oValueErr,
-        casacore::Vector<casacore::Bool>& oFlag, const ORDER& eOrder, const WEIGHT& eWeight );
+    static FIT lsqFit( const casacore::Vector<double>& oAbs,
+        const casacore::Vector<double>& oValue, const casacore::Vector<double>& oValueErr,
+        casacore::Vector<bool>& oFlag, const ORDER& eOrder, const WEIGHT& eWeight );
 
     // Robust fitting function
-    static FIT robustFit( const casacore::Vector<casacore::Double>& oAbs,
-        const casacore::Vector<casacore::Double>& oValue, const casacore::Vector<casacore::Double>& oValueErr,
-        casacore::Vector<casacore::Bool>& oFlag, const ORDER& eOrder, const WEIGHT& eWeight,
-        const casacore::Double& dTrim );
+    static FIT robustFit( const casacore::Vector<double>& oAbs,
+        const casacore::Vector<double>& oValue, const casacore::Vector<double>& oValueErr,
+        casacore::Vector<bool>& oFlag, const ORDER& eOrder, const WEIGHT& eWeight,
+        const double& dTrim );
 
     // Functions required to calculate a robust linear fit
-    static casacore::Double& slope( const casacore::Vector<casacore::Double>& oAbs,
-        const casacore::Vector<casacore::Double>& oValue, const casacore::Double& dSlope,
-        const casacore::Double& dSlopeErr, const casacore::Double& dFudge, const casacore::uInt& uiNumSlope,
-        const casacore::uInt& uiNumIter );
-    static casacore::Double& brackFunc( const casacore::Vector<casacore::Double>& oAbs,
-        const casacore::Vector<casacore::Double>& oValue, const casacore::Double& dSlope );
+    static double& slope( const casacore::Vector<double>& oAbs,
+        const casacore::Vector<double>& oValue, const double& dSlope,
+        const double& dSlopeErr, const double& dFudge, const unsigned int& uiNumSlope,
+        const unsigned int& uiNumIter );
+    static double& brackFunc( const casacore::Vector<double>& oAbs,
+        const casacore::Vector<double>& oValue, const double& dSlope );
 
     // Signum functions (also required to calculate a robust linear fit)
-    static casacore::Double& signum( const casacore::Double& dValue );
-    static casacore::Vector<casacore::Double>& signum( const casacore::Vector<casacore::Double>& oValue );
+    static double& signum( const double& dValue );
+    static casacore::Vector<double>& signum( const casacore::Vector<double>& oValue );
 
     // casacore::Function for calculating slope estimate using Theil's method
-    static void theil( const casacore::Vector<casacore::Double>& oAbs, const casacore::Vector<casacore::Double>& oValue,
-        casacore::Double& dSlope, casacore::Double& dSlopeErr );
+    static void theil( const casacore::Vector<double>& oAbs, const casacore::Vector<double>& oValue,
+        double& dSlope, double& dSlopeErr );
 
 };
 

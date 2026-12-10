@@ -25,14 +25,14 @@ class BaseInterface {
    public :
 	BaseInterface(casacore::Record &);
        ~BaseInterface();
-        casacore::Int inputs(casacore::Record &);
+        int inputs(casacore::Record &);
 	bool go(const casacore::Record &);
 	static vector<std::string> &getcommands(){return commands;}
         static vector<std::string> commands;
    private :
 	void init();
 	void parse_it(casacore::Record &params, const char *line);
-	casacore::Bool done;
+	bool done;
 	casacore::Record xmldescribes;  // Name
 	                      // Scope
 			      // Help text

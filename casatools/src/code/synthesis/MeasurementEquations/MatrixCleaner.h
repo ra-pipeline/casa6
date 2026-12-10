@@ -95,7 +95,7 @@ public:
   MatrixCleaner();
 
   // Create a cleaner for a specific dirty image and PSF
-  MatrixCleaner(const casacore::Matrix<casacore::Float> & psf, const casacore::Matrix<casacore::Float> & dirty);
+  MatrixCleaner(const casacore::Matrix<float> & psf, const casacore::Matrix<float> & dirty);
 
   // The copy constructor uses reference semantics
   MatrixCleaner(const MatrixCleaner& other);
@@ -109,26 +109,26 @@ public:
   //just define the scales...nothing else is done
   //the user will need to call setPsf+makePsfScales+setDirty+makeDirtyScales
   //to be in a good state to clean.
-  void defineScales(const casacore::Vector<casacore::Float>& scales);
+  void defineScales(const casacore::Vector<float>& scales);
 
   //Set the dirty image without calculating convolutions..
   //can be done by calling  makeDirtyScales or setscales if one want to redo the
   //psfscales too.
-  void setDirty(const casacore::Matrix<casacore::Float>& dirty);
+  void setDirty(const casacore::Matrix<float>& dirty);
   //Calculate the convolutions for the dirt
   //Obviously the
   void makeDirtyScales();
   // Update the dirty image only (equiv of setDirty + makeDirtyScales)
-  void update(const casacore::Matrix<casacore::Float> & dirty);
+  void update(const casacore::Matrix<float> & dirty);
   
   //helpers for adding and combining images
-  void addScaledBox(casacore::Matrix<casacore::Float> &target, const casacore::Matrix<casacore::Float> &source, casacore::IPosition blcTarget, casacore::IPosition trcTarget, casacore::IPosition blcSource, casacore::IPosition trcSource, casacore::Float factor);
-  void linearCombination(casacore::Matrix<casacore::Float> &out, const casacore::Matrix<casacore::Float> &a, casacore::Float alpha, const casacore::Matrix<casacore::Float> &b, casacore::Float beta);
+  void addScaledBox(casacore::Matrix<float> &target, const casacore::Matrix<float> &source, casacore::IPosition blcTarget, casacore::IPosition trcTarget, casacore::IPosition blcSource, casacore::IPosition trcSource, float factor);
+  void linearCombination(casacore::Matrix<float> &out, const casacore::Matrix<float> &a, float alpha, const casacore::Matrix<float> &b, float beta);
 
   //change the psf
   //don't forget to redo the setscales or run makePsfScales,
   //followed by makeDirtyScales
-  void setPsf(const casacore::Matrix<casacore::Float>& psf);
+  void setPsf(const casacore::Matrix<float>& psf);
   //calculate the convolutions of the psf
   void makePsfScales();
 
@@ -136,10 +136,10 @@ public:
   // The 2 functions below assume you have the dirty image and the psf set
   // the convolutions are calculated automatically and the masks ones too
   // if it is set ....kept so as to be compatible function wise with LatticeCleaner
-  casacore::Bool setscales(const casacore::Int nscales, const casacore::Float scaleInc=1.0);
+  bool setscales(const int nscales, const float scaleInc=1.0);
 
   // Set a specific set of scales
-  casacore::Bool setscales(const casacore::Vector<casacore::Float> & scales);
+  bool setscales(const casacore::Vector<float> & scales);
 
 
 
@@ -155,23 +155,23 @@ public:
   // choose - unused at the moment, specify false. Original meaning is
   // to allow interactive decision on whether to continue iterations.
   // This method always returns true.
-  casacore::Bool setcontrol(casacore::CleanEnums::CleanType cleanType, const casacore::Int niter,
-		  const casacore::Float gain, const casacore::Quantity& aThreshold,
+  bool setcontrol(casacore::CleanEnums::CleanType cleanType, const int niter,
+		  const float gain, const casacore::Quantity& aThreshold,
 		  const casacore::Quantity& fThreshold);
 
   // This version of the method disables stopping on fractional threshold
-  casacore::Bool setcontrol(casacore::CleanEnums::CleanType cleanType, const casacore::Int niter,
-		  const casacore::Float gain, const casacore::Quantity& threshold);
+  bool setcontrol(casacore::CleanEnums::CleanType cleanType, const int niter,
+		  const float gain, const casacore::Quantity& threshold);
 
   // return how many iterations we did do
-  casacore::Int iteration() const { return itsIteration; }
-  casacore::Int numberIterations() const { return itsIteration; }
+  int iteration() const { return itsIteration; }
+  int numberIterations() const { return itsIteration; }
 
   // what iteration number to start on
-  void startingIteration(const casacore::Int starting = 0) {itsStartingIter = starting; }
+  void startingIteration(const int starting = 0) {itsStartingIter = starting; }
 
  //Total flux accumulated so far
-  casacore::Float totalFlux() const {return itsTotalFlux;}
+  float totalFlux() const {return itsTotalFlux;}
 
 
   // Clean an image.
@@ -181,7 +181,7 @@ public:
   // -1 = not converged and stopped on cleaning consecutive smallest scale
   // -2 = not converged and either large scale hit negative or diverging
   // -3 = clean is diverging rather than converging
-  casacore::Int clean(casacore::Matrix<casacore::Float> & model, casacore::Bool doPlotProgress=false);
+  int clean(casacore::Matrix<float> & model, bool doPlotProgress=false);
 
   // Set the mask
   // mask - input mask lattice
@@ -192,9 +192,9 @@ public:
   // to implement cleaning based on the signal-to-noise as opposed to the standard cleaning
   // based on the flux. The default threshold value is 0.9, which ensures the behavior of the
   // code is exactly the same as before this parameter has been introduced.
-  void setMask(casacore::Matrix<casacore::Float> & mask, const casacore::Float& maskThreshold = 0.9);
+  void setMask(casacore::Matrix<float> & mask, const float& maskThreshold = 0.9);
   // Call the function below if the psf is changed ..no need to setMask again
-  casacore::Bool makeScaleMasks();
+  bool makeScaleMasks();
 
   // remove the mask;
   // useful when keeping object and sending a new dirty image to clean
@@ -205,7 +205,7 @@ public:
   // (This is useful when multiscale clean is being used
   // inside a major cycle for MF or WF algorithms)
   // if true, the full image deconvolution will be attempted
-  void ignoreCenterBox(casacore::Bool huh) { itsIgnoreCenterBox = huh; }
+  void ignoreCenterBox(bool huh) { itsIgnoreCenterBox = huh; }
 
   // Consider the case of a point source:
   // the flux on all scales is the same, and the first scale will be chosen.
@@ -215,7 +215,7 @@ public:
   // an ad hoc manner, multiplying the maxima found at each scale by
   // 1.0 - itsSmallScaleBias * itsScaleSizes(scale)/itsScaleSizes(nScalesToClean-1);
   // Typical bias values range from 0.2 to 1.0.
-  void setSmallScaleBias(const casacore::Float x=0.5) { itsSmallScaleBias = x; }
+  void setSmallScaleBias(const float x=0.5) { itsSmallScaleBias = x; }
 
   // During early iterations of a cycled casacore::MS Clean in mosaicing, it common
   // to come across an ocsilatory pattern going between positive and
@@ -226,11 +226,11 @@ public:
   // Some algorithms require that the cycles be terminated when the image
   // is dominated by point sources; if we get nStopPointMode of the
   // smallest scale components in a row, we terminate the cycles
-  void stopPointMode(casacore::Int nStopPointMode) {itsStopPointMode = nStopPointMode; }
+  void stopPointMode(int nStopPointMode) {itsStopPointMode = nStopPointMode; }
 
   // After completion of cycle, querry this to find out if we stopped because
   // of stopPointMode
-  casacore::Bool queryStopPointMode() const {return itsDidStopPointMode; }
+  bool queryStopPointMode() const {return itsDidStopPointMode; }
 
   // speedup() will speed the clean iteration by raising the
   // threshold.  This may be required if the threshold is
@@ -240,20 +240,20 @@ public:
   // threshold(iteration) = threshold(0)
   //                        * ( exp( (iteration - startingiteration)/Ndouble )/ 2.718 )
   // If speedup() is NOT invoked, no effect on threshold
-  void speedup(const casacore::Float Ndouble);
+  void speedup(const float Ndouble);
 
   // Look at what WE think the residuals look like
   // Assumes the first scale is zero-sized
-  casacore::Matrix<casacore::Float>  residual() { return itsDirtyConvScales[0]; }
+  casacore::Matrix<float>  residual() { return itsDirtyConvScales[0]; }
   //slightly better approximation of the residual: it convolves the given model
   //with the psf and remove it from the dirty image put in setdirty
-  casacore::Matrix<casacore::Float>  residual(const casacore::Matrix<casacore::Float>& model);
+  casacore::Matrix<float>  residual(const casacore::Matrix<float>& model);
   // Method to return threshold, including any speedup factors
-  casacore::Float threshold() const;
+  float threshold() const;
 
   // Method to return the strength optimum achieved at the last clean iteration
   // The output of this method makes sense only if it is called after clean
-  casacore::Float strengthOptimum() const { return itsStrengthOptimum; }
+  float strengthOptimum() const { return itsStrengthOptimum; }
 
   // Helper function to optimize adding
   //static void addTo(casacore::Matrix<casacore::Float>& to, const casacore::Matrix<casacore::Float> & add);
@@ -261,33 +261,33 @@ public:
 protected:
   friend class MatrixNACleaner;
   // Make sure that the peak of the Psf is within the image
-  casacore::Bool validatePsf(const casacore::Matrix<casacore::Float> & psf);
+  bool validatePsf(const casacore::Matrix<float> & psf);
 
   // Make an array of the specified scale
-  void makeScale(casacore::Matrix<casacore::Float>& scale, const casacore::Float& scaleSize);
+  void makeScale(casacore::Matrix<float>& scale, const float& scaleSize);
 
   // Make Spheroidal function for scale images
-  casacore::Float spheroidal(casacore::Float nu);
+  float spheroidal(float nu);
 
   // Find the Peak of the matrix
-  static casacore::Bool findMaxAbs(const casacore::Matrix<casacore::Float>& lattice,
-                         casacore::Float& maxAbs, casacore::IPosition& posMax);
+  static bool findMaxAbs(const casacore::Matrix<float>& lattice,
+                         float& maxAbs, casacore::IPosition& posMax);
 
   // This is made static since findMaxAbs is static(!).
   // Why is findMaxAbs static???
   //                       --SB
-  static casacore::Bool findPSFMaxAbs(const casacore::Matrix<casacore::Float>& lattice,
-			    casacore::Float& maxAbs, casacore::IPosition& posMax,
-			    const casacore::Int& supportSize=100);
+  static bool findPSFMaxAbs(const casacore::Matrix<float>& lattice,
+			    float& maxAbs, casacore::IPosition& posMax,
+			    const int& supportSize=100);
 
-  casacore::Int findBeamPatch(const casacore::Float maxScaleSize, const casacore::Int& nx, const casacore::Int& ny,
-		    const casacore::Float psfBeam=4.0, const casacore::Float nBeams=20.0);
+  int findBeamPatch(const float maxScaleSize, const int& nx, const int& ny,
+		    const float psfBeam=4.0, const float nBeams=20.0);
   // Find the Peak of the lattice, applying a mask
-  casacore::Bool findMaxAbsMask(const casacore::Matrix<casacore::Float>& lattice, const casacore::Matrix<casacore::Float>& mask,
-                             casacore::Float& maxAbs, casacore::IPosition& posMax);
+  bool findMaxAbsMask(const casacore::Matrix<float>& lattice, const casacore::Matrix<float>& mask,
+                             float& maxAbs, casacore::IPosition& posMax);
                              
-  casacore::Bool findMaxAbsBox(const casacore::Matrix<casacore::Float>& lattice, const casacore::IPosition& blc, const casacore::IPosition& trc, casacore::Float& maxAbs, casacore::IPosition& posMaxAbs);
-  casacore::Bool findMaxAbsMaskBox(const casacore::Matrix<casacore::Float>& lattice, const casacore::Matrix<casacore::Float>& mask, const casacore::IPosition& blc, const casacore::IPosition& trc, casacore::Float& maxAbs, casacore::IPosition& posMaxAbs);
+  bool findMaxAbsBox(const casacore::Matrix<float>& lattice, const casacore::IPosition& blc, const casacore::IPosition& trc, float& maxAbs, casacore::IPosition& posMaxAbs);
+  bool findMaxAbsMaskBox(const casacore::Matrix<float>& lattice, const casacore::Matrix<float>& mask, const casacore::IPosition& blc, const casacore::IPosition& trc, float& maxAbs, casacore::IPosition& posMaxAbs);
 
   // Helper function to reduce the box sizes until the have the same
   // size keeping the centers intact
@@ -296,17 +296,17 @@ protected:
 
 
   casacore::CleanEnums::CleanType itsCleanType;
-  casacore::Float itsGain;
-  casacore::Int itsMaxNiter;      // maximum possible number of iterations
-  casacore::Quantum<casacore::Double> itsThreshold;
-  std::shared_ptr<casacore::Matrix<casacore::Float> > itsMask;
+  float itsGain;
+  int itsMaxNiter;      // maximum possible number of iterations
+  casacore::Quantum<double> itsThreshold;
+  std::shared_ptr<casacore::Matrix<float> > itsMask;
   casacore::IPosition itsPositionPeakPsf;
-  casacore::Float itsSmallScaleBias;
-  casacore::Block<casacore::Matrix<casacore::Float> > itsScaleMasks;
+  float itsSmallScaleBias;
+  casacore::Block<casacore::Matrix<float> > itsScaleMasks;
   casacore::Block<casacore::Matrix<casacore::Complex> > itsScaleXfrs;
-  casacore::Bool itsScalesValid;
-  casacore::Int itsNscales;
-  casacore::Float itsMaskThreshold;
+  bool itsScalesValid;
+  int itsNscales;
+  float itsMaskThreshold;
   // Per-axis correction for images with an odd number of pixels: 1 on an axis
   // of odd length, 0 on an axis of even length.  Set at the start of each
   // clean() / aspclean() / mtclean() call.  See CAS-14778.
@@ -319,57 +319,57 @@ protected:
   //# because all information must be supplied in the input arguments
 
 
-  std::shared_ptr<casacore::Matrix<casacore::Float> > itsDirty;
+  std::shared_ptr<casacore::Matrix<float> > itsDirty;
   std::shared_ptr<casacore::Matrix<casacore::Complex> >itsXfr;
 
-  casacore::Vector<casacore::Float> itsScaleSizes;
+  casacore::Vector<float> itsScaleSizes;
 
-  casacore::Block<casacore::Matrix<casacore::Float> > itsScales;
-  casacore::Block<casacore::Matrix<casacore::Float> > itsPsfConvScales;
-  casacore::Block<casacore::Matrix<casacore::Float> > itsDirtyConvScales;
-
-
-  casacore::Int itsIteration;	// what iteration did we get to?
-  casacore::Int itsStartingIter;	// what iteration did we get to?
-  casacore::Quantum<casacore::Double> itsFracThreshold;
-
-  casacore::Float itsMaximumResidual;
-  casacore::Float itsStrengthOptimum;
+  casacore::Block<casacore::Matrix<float> > itsScales;
+  casacore::Block<casacore::Matrix<float> > itsPsfConvScales;
+  casacore::Block<casacore::Matrix<float> > itsDirtyConvScales;
 
 
-  casacore::Vector<casacore::Float> itsTotalFluxScale;
-  casacore::Float itsTotalFlux;
+  int itsIteration;	// what iteration did we get to?
+  int itsStartingIter;	// what iteration did we get to?
+  casacore::Quantum<double> itsFracThreshold;
+
+  float itsMaximumResidual;
+  float itsStrengthOptimum;
+
+
+  casacore::Vector<float> itsTotalFluxScale;
+  float itsTotalFlux;
 
   // Calculate index into PsfConvScales
-  casacore::Int index(const casacore::Int scale, const casacore::Int otherscale);
+  int index(const int scale, const int otherscale);
 
-  casacore::Bool destroyScales();
-  casacore::Bool destroyMasks();
+  bool destroyScales();
+  bool destroyMasks();
 
-  casacore::Bool itsIgnoreCenterBox;
-  casacore::Bool itsStopAtLargeScaleNegative;
-  casacore::Int itsStopPointMode;
-  casacore::Bool itsDidStopPointMode;
+  bool itsIgnoreCenterBox;
+  bool itsStopAtLargeScaleNegative;
+  int itsStopPointMode;
+  bool itsDidStopPointMode;
 
   casacore::IPosition psfShape_p;
-  casacore::Bool noClean_p;
+  bool noClean_p;
 
 private:
 
   // casacore::Memory to be allocated per TempLattice
-  casacore::Double itsMemoryMB;
+  double itsMemoryMB;
 
   // Let the user choose whether to stop
-  casacore::Bool itsChoose;
+  bool itsChoose;
 
   // Threshold speedup factors:
-  casacore::Bool  itsDoSpeedup;  // if false, threshold does not change with iteration
-  casacore::Float itsNDouble;
+  bool  itsDoSpeedup;  // if false, threshold does not change with iteration
+  float itsNDouble;
 
   //# Stop now?
   //#//  casacore::Bool stopnow();   Removed on 8-Apr-2004 by GvD
 
-  casacore::Bool itsJustStarting;
+  bool itsJustStarting;
 
   // threshold for masks. If negative, mask values are used as weights and no pixels are
   // discarded (although effectively they would be discarded if the mask value is 0.)

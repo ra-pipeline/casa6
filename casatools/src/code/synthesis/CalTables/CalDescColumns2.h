@@ -87,19 +87,19 @@ class ROCalDescColumns2
   virtual ~ROCalDescColumns2() {};
 
   // Read-only column accessors
-  const casacore::ScalarColumn<casacore::Int>& numSpw() const {return numSpw_p;};
-  const casacore::ArrayColumn<casacore::Int>& numChan() const {return numChan_p;};
-  const casacore::ScalarColumn<casacore::Int>& numReceptors() const {return numReceptors_p;};
-  const casacore::ScalarColumn<casacore::Int>& nJones() const {return nJones_p;};
-  const casacore::ArrayColumn<casacore::Int>& spwId() const {return spwId_p;};
-  const casacore::ArrayColumn<casacore::Double>& chanFreq() const {return chanFreq_p;};
+  const casacore::ScalarColumn<int>& numSpw() const {return numSpw_p;};
+  const casacore::ArrayColumn<int>& numChan() const {return numChan_p;};
+  const casacore::ScalarColumn<int>& numReceptors() const {return numReceptors_p;};
+  const casacore::ScalarColumn<int>& nJones() const {return nJones_p;};
+  const casacore::ArrayColumn<int>& spwId() const {return spwId_p;};
+  const casacore::ArrayColumn<double>& chanFreq() const {return chanFreq_p;};
   const casacore::ROArrayMeasColumn<casacore::MFrequency>& chanFreqMeas() const
     {return chanFreqMeas_p;};
-  const casacore::ScalarColumn<casacore::Int>& measFreqRef() const {return measFreqRef_p;};
-  const casacore::ArrayColumn<casacore::Double>& chanWidth() const {return chanWidth_p;}
-  const casacore::ROArrayQuantColumn<casacore::Double>& chanWidthQuant() const {
+  const casacore::ScalarColumn<int>& measFreqRef() const {return measFreqRef_p;};
+  const casacore::ArrayColumn<double>& chanWidth() const {return chanWidth_p;}
+  const casacore::ROArrayQuantColumn<double>& chanWidthQuant() const {
     return chanWidthQuant_p;}
-  const casacore::ArrayColumn<casacore::Int>& chanRange() const {return chanRange_p;}
+  const casacore::ArrayColumn<int>& chanRange() const {return chanRange_p;}
   const casacore::ArrayColumn<casacore::String>& polznType() const {return polznType_p;}
   const casacore::ScalarColumn<casacore::String>& jonesType() const {return jonesType_p;};
   const casacore::ScalarColumn<casacore::String>& msName() const {return msName_p;};
@@ -116,11 +116,11 @@ class ROCalDescColumns2
 
   // Attach a table column accessor
   void attach (const CalTable2& calTable, casacore::TableColumn& tabCol, 
-	       MSCalEnums::colDef colEnum, const casacore::Bool& optional = false);
+	       MSCalEnums::colDef colEnum, const bool& optional = false);
   void attach (const CalTable2& calTable, casacore::ROTableMeasColumn& tabCol,
-	       MSCalEnums::colDef colEnum, const casacore::Bool& optional = false);
-  void attach (const CalTable2& calTable, casacore::ROArrayQuantColumn<casacore::Double>& tabCol,
-	       MSCalEnums::colDef colEnum, const casacore::Bool& optional = false);
+	       MSCalEnums::colDef colEnum, const bool& optional = false);
+  void attach (const CalTable2& calTable, casacore::ROArrayQuantColumn<double>& tabCol,
+	       MSCalEnums::colDef colEnum, const bool& optional = false);
 
  private:
   // Prohibit copy constructor and assignment operator 
@@ -128,17 +128,17 @@ class ROCalDescColumns2
   ROCalDescColumns2& operator= (const ROCalDescColumns2&);
 
   // Private column accessors
-  casacore::ScalarColumn<casacore::Int> numSpw_p;
-  casacore::ArrayColumn<casacore::Int> numChan_p;
-  casacore::ScalarColumn<casacore::Int> numReceptors_p;
-  casacore::ScalarColumn<casacore::Int> nJones_p;
-  casacore::ArrayColumn<casacore::Int> spwId_p;
-  casacore::ArrayColumn<casacore::Double> chanFreq_p;
+  casacore::ScalarColumn<int> numSpw_p;
+  casacore::ArrayColumn<int> numChan_p;
+  casacore::ScalarColumn<int> numReceptors_p;
+  casacore::ScalarColumn<int> nJones_p;
+  casacore::ArrayColumn<int> spwId_p;
+  casacore::ArrayColumn<double> chanFreq_p;
   casacore::ROArrayMeasColumn<casacore::MFrequency> chanFreqMeas_p;
-  casacore::ScalarColumn<casacore::Int> measFreqRef_p;
-  casacore::ArrayColumn<casacore::Double> chanWidth_p;
-  casacore::ROArrayQuantColumn<casacore::Double> chanWidthQuant_p;
-  casacore::ArrayColumn<casacore::Int> chanRange_p;
+  casacore::ScalarColumn<int> measFreqRef_p;
+  casacore::ArrayColumn<double> chanWidth_p;
+  casacore::ROArrayQuantColumn<double> chanWidthQuant_p;
+  casacore::ArrayColumn<int> chanRange_p;
   casacore::ArrayColumn<casacore::String> polznType_p;
   casacore::ScalarColumn<casacore::String> jonesType_p;
   casacore::ScalarColumn<casacore::String> msName_p;
@@ -188,17 +188,17 @@ class CalDescColumns2
   virtual ~CalDescColumns2() {};
 
   // Read-write column accessors
-  casacore::ScalarColumn<casacore::Int>& numSpw() {return numSpw_p;};
-  casacore::ArrayColumn<casacore::Int>& numChan() {return numChan_p;};
-  casacore::ScalarColumn<casacore::Int>& numReceptors() {return numReceptors_p;};
-  casacore::ScalarColumn<casacore::Int>& nJones() {return nJones_p;};
-  casacore::ArrayColumn<casacore::Int>& spwId() {return spwId_p;};
-  casacore::ArrayColumn<casacore::Double>& chanFreq() {return chanFreq_p;};
+  casacore::ScalarColumn<int>& numSpw() {return numSpw_p;};
+  casacore::ArrayColumn<int>& numChan() {return numChan_p;};
+  casacore::ScalarColumn<int>& numReceptors() {return numReceptors_p;};
+  casacore::ScalarColumn<int>& nJones() {return nJones_p;};
+  casacore::ArrayColumn<int>& spwId() {return spwId_p;};
+  casacore::ArrayColumn<double>& chanFreq() {return chanFreq_p;};
   casacore::ArrayMeasColumn<casacore::MFrequency>& chanFreqMeas() {return chanFreqMeas_p;};
-  casacore::ScalarColumn<casacore::Int>& measFreqRef() {return measFreqRef_p;};
-  casacore::ArrayColumn<casacore::Double>& chanWidth() {return chanWidth_p;}
-  casacore::ArrayQuantColumn<casacore::Double>& chanWidthQuant() {return chanWidthQuant_p;}
-  casacore::ArrayColumn<casacore::Int>& chanRange() {return chanRange_p;}
+  casacore::ScalarColumn<int>& measFreqRef() {return measFreqRef_p;};
+  casacore::ArrayColumn<double>& chanWidth() {return chanWidth_p;}
+  casacore::ArrayQuantColumn<double>& chanWidthQuant() {return chanWidthQuant_p;}
+  casacore::ArrayColumn<int>& chanRange() {return chanRange_p;}
   casacore::ArrayColumn<casacore::String>& polznType() {return polznType_p;}
   casacore::ScalarColumn<casacore::String>& jonesType() {return jonesType_p;};
   casacore::ScalarColumn<casacore::String>& msName() {return msName_p;};
@@ -214,11 +214,11 @@ class CalDescColumns2
 
   // Attach a table column accessor
   void attach (CalTable2& calTable, casacore::TableColumn& tabCol, 
-	       MSCalEnums::colDef colEnum, const casacore::Bool& optional = false);
+	       MSCalEnums::colDef colEnum, const bool& optional = false);
   void attach (CalTable2& calTable, casacore::ROTableMeasColumn& tabCol,
-	       MSCalEnums::colDef colEnum, const casacore::Bool& optional = false);
-  void attach (CalTable2& calTable, casacore::ROArrayQuantColumn<casacore::Double>& tabCol,
-	       MSCalEnums::colDef colEnum, const casacore::Bool& optional = false);
+	       MSCalEnums::colDef colEnum, const bool& optional = false);
+  void attach (CalTable2& calTable, casacore::ROArrayQuantColumn<double>& tabCol,
+	       MSCalEnums::colDef colEnum, const bool& optional = false);
 
  private:
   // Prohibit copy constructor and assignment operator 
@@ -226,17 +226,17 @@ class CalDescColumns2
   CalDescColumns2& operator= (const CalDescColumns2&);
 
   // Private column accessors
-  casacore::ScalarColumn<casacore::Int> numSpw_p;
-  casacore::ArrayColumn<casacore::Int> numChan_p;
-  casacore::ScalarColumn<casacore::Int> numReceptors_p;
-  casacore::ScalarColumn<casacore::Int> nJones_p;
-  casacore::ArrayColumn<casacore::Int> spwId_p;
-  casacore::ArrayColumn<casacore::Double> chanFreq_p;
+  casacore::ScalarColumn<int> numSpw_p;
+  casacore::ArrayColumn<int> numChan_p;
+  casacore::ScalarColumn<int> numReceptors_p;
+  casacore::ScalarColumn<int> nJones_p;
+  casacore::ArrayColumn<int> spwId_p;
+  casacore::ArrayColumn<double> chanFreq_p;
   casacore::ArrayMeasColumn<casacore::MFrequency> chanFreqMeas_p;
-  casacore::ScalarColumn<casacore::Int> measFreqRef_p;
-  casacore::ArrayColumn<casacore::Double> chanWidth_p;
-  casacore::ArrayQuantColumn<casacore::Double> chanWidthQuant_p;
-  casacore::ArrayColumn<casacore::Int> chanRange_p;
+  casacore::ScalarColumn<int> measFreqRef_p;
+  casacore::ArrayColumn<double> chanWidth_p;
+  casacore::ArrayQuantColumn<double> chanWidthQuant_p;
+  casacore::ArrayColumn<int> chanRange_p;
   casacore::ArrayColumn<casacore::String> polznType_p;
   casacore::ScalarColumn<casacore::String> jonesType_p;
   casacore::ScalarColumn<casacore::String> msName_p;

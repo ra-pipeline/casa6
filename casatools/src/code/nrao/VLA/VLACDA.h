@@ -88,8 +88,8 @@ public:
   // where the CDA starts in the logical record. The number of antennas and
   // channels in this CDA, as well as the size of a baseline record, 
   // must also be specified.
-  VLACDA(casacore::ByteSource& record, casacore::uInt offset, casacore::uInt baselineSize, 
-	 casacore::uInt nant, casacore::uInt nChan);
+  VLACDA(casacore::ByteSource& record, unsigned int offset, unsigned int baselineSize, 
+	 unsigned int nant, unsigned int nChan);
 
   // The copy constructor uses copy semantics
   VLACDA(const VLACDA& other);
@@ -105,28 +105,28 @@ public:
   // where the CDA starts in the logical record. The number of antennas and
   // channels in this CDA, as well as the size of a baseline record, 
   // must also be specified.
-  void attach(casacore::ByteSource& record, casacore::uInt offset, casacore::uInt baselineSize, 
-	      casacore::uInt nant, casacore::uInt nChan);
+  void attach(casacore::ByteSource& record, unsigned int offset, unsigned int baselineSize, 
+	      unsigned int nant, unsigned int nChan);
   
   // Return true if the CDA contains valid data. This, and the copy functions,
   // will not throw an exception if the CDA does not contain data.
-  casacore::Bool isValid() const;
+  bool isValid() const;
 
   // return the specified baseline record corresponding to the specified
   // auto-correlation. The index must be less than the number of antennas in
   // this subarray otherwise an exception is thrown.
-  const VLABaselineRecord& autoCorr(casacore::uInt which) const;
+  const VLABaselineRecord& autoCorr(unsigned int which) const;
 
   // return the specified baseline record corresponding to the specified
   // cross-correlation. The index must be less than NANT*(NANT-1)/2 otherwise
   // an exception is thrown.
-  const VLABaselineRecord& crossCorr(casacore::uInt which) const;
+  const VLABaselineRecord& crossCorr(unsigned int which) const;
 
 private: 
   //# delete all the auto-correlation baseline pointers
-  void deleteACorr(casacore::uInt startIndex);
+  void deleteACorr(unsigned int startIndex);
   //# delete all the cross-correlation baseline pointers
-  void deleteXCorr(casacore::uInt startIndex);
+  void deleteXCorr(unsigned int startIndex);
 
   //# Contains a logical record. It is mutable because functions which do not
   //# changes its contents do change its "location"
@@ -134,16 +134,16 @@ private:
 
   // the offset to the start of this CDA in the record. An offset of zero means
   // this CDA is not used in this record.
-  casacore::uInt itsOffset;
+  unsigned int itsOffset;
 
   // A cached value of the size, in bytes, of a baseline record.
-  casacore::uInt itsBaselineSize;
+  unsigned int itsBaselineSize;
 
   // A cached value of the number of antennas that this CDU has data for.
-  casacore::uInt itsNant;
+  unsigned int itsNant;
 
   // A cached value of the number of channels that this CDU has data for.
-  casacore::uInt itsNchan;
+  unsigned int itsNchan;
 
   //# A block containing containing "cached" baseline records for the
   //# autocorrelations. The pointers are null until the data is actually

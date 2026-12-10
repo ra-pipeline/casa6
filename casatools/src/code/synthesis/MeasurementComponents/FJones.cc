@@ -84,7 +84,7 @@ FJones::FJones(VisSet& vs) :
 
 }
 
-FJones::FJones(String msname,Int MSnAnt,Int MSnSpw) :
+FJones::FJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw), 
   VisMueller(msname,MSnAnt,MSnSpw),
   SolvableVisJones(msname,MSnAnt,MSnSpw),
@@ -152,7 +152,7 @@ void FJones::setApply(const Record& apply) {
 	     << ": Overriding with spwmap=[0] since " << this->typeName()
 	     << " is not spw-dependent)"
 	     << LogIO::POST;
-  spwMap().assign(Vector<Int>(1,0));
+  spwMap().assign(Vector<int>(1,0));
 
   // Remove spwmap from input Record, and pass to generic coe
   Record newapply;
@@ -227,7 +227,7 @@ void FJones::setSpecify(const Record& specify) {
             << LogIO::POST;
 
   // Extract user's ionhgt_, if specified
-  Vector<Double> parameters;
+  Vector<double> parameters;
   if (specify.isDefined("parameter")) {
     parameters=specify.asArrayDouble("parameter");
     if (parameters.nelements()==1) {
@@ -269,11 +269,11 @@ void FJones::specify(const Record&) {
 
   logSink() << "Deriving evolving line-of-sight TEC for whole dataset (this may take a little while)" << LogIO::POST;
 
-  PagedImage<Float> tecim(tecimname_);
+  PagedImage<float> tecim(tecimname_);
   CoordinateSystem teccs(tecim.coordinates());
 
   // Specific sort columns for FJones
-  Block<Int> cols(5);
+  Block<int> cols(5);
   cols[0]=MS::ARRAY_ID;
   cols[1]=MS::SCAN_NUMBER;
   cols[2]=MS::TIME;
@@ -304,45 +304,45 @@ void FJones::specify(const Record&) {
   MDirection md;
   MVPosition ionpos;
 
-  Vector<Double> cf(3);
-  Vector<Int> c(3);
+  Vector<double> cf(3);
+  Vector<int> c(3);
   IPosition corner(3,0,0,0),lastcorner(3,0,0,0),twos(3,2,2,2);
 
-  Double day0(-999.0);
-  Vector<Double> refv(teccs.referenceValue());
+  double day0(-999.0);
+  Vector<double> refv(teccs.referenceValue());
   if (refv[2]>0.0)
     day0=0.0;
 
-  Vector<Double> wc(3,0.0);
-  Double &lng(wc(0)), &lat(wc(1));
+  Vector<double> wc(3,0.0);
+  double &lng(wc(0)), &lat(wc(1));
 
   // wc0 evolves in iant loop below to place relevant factors in focus for calculations
-  Vector<Double> wc0(3,0.0);
+  Vector<double> wc0(3,0.0);
   wc0=teccs.toWorld(lastcorner);
   // Scalar referenes into wc0 for calculation below
   //  Memory of wc0 can't be changed!
-  Double &lng0(wc0(0)), &lat0(wc0(1)), &time0(wc0(2));
+  double &lng0(wc0(0)), &lat0(wc0(1)), &time0(wc0(2));
 
   // Fractional location in intervals
-  Double dlng(0.0),dlat(0.0),dtime(0.0);
+  double dlng(0.0),dlat(0.0),dtime(0.0);
 
-  Vector<Double> inc(teccs.increment());
-  Double& dlng0(inc(0)), dlat0(inc(1)), dtime0(inc(2));
+  Vector<double> inc(teccs.increment());
+  double& dlng0(inc(0)), dlat0(inc(1)), dtime0(inc(2));
 
   // tecube evolves in iant loop below to place relevant factor in focus for calculations
-  Cube<Float> tecube(2,2,2,0.0);  // lng, lat, time
+  Cube<float> tecube(2,2,2,0.0);  // lng, lat, time
   tecube=tecim.getSlice(lastcorner,lastcorner+2,false);
   // Scalar referenes into tecube for calculation below
   //  Memory of tecube can't be changed!
-  Float &a0(tecube(0,0,0)), &a1(tecube(1,0,0)), &a2(tecube(1,1,0)), &a3(tecube(0,1,0));
-  Float &b0(tecube(0,0,1)), &b1(tecube(1,0,1)), &b2(tecube(1,1,1)), &b3(tecube(0,1,1));
+  float &a0(tecube(0,0,0)), &a1(tecube(1,0,0)), &a2(tecube(1,1,0)), &a3(tecube(0,1,0));
+  float &b0(tecube(0,0,1)), &b1(tecube(1,0,1)), &b2(tecube(1,1,1)), &b3(tecube(0,1,1));
 
-  Float t0(0.0), u0(0.0), v0(0.0);
-  Float teca(0.0), tecb(0.0), ztec(4e18), tec(4e18);
+  float t0(0.0), u0(0.0), v0(0.0);
+  float teca(0.0), tecb(0.0), ztec(4e18), tec(4e18);
 
-  Double lasttime(-1);
-  Int lastscan(-999);
-  Int isol(0);
+  double lasttime(-1);
+  int lastscan(-999);
+  int isol(0);
   for (vi2.originChunks(); vi2.moreChunks(); vi2.nextChunk()) {
     
     for (vi2.origin(); vi2.more(); vi2.next()) {
@@ -367,8 +367,8 @@ void FJones::specify(const Record&) {
 	// Calculate zenith angle for current time/direction
 	za().resize(nAnt());
 	Vector<MDirection> antazel(vb->azel(refTime()));
-	Double* a=za().data();
-	for (Int iant=0;iant<nAnt();++iant,++a) 
+	double* a=za().data();
+	for (int iant=0;iant<nAnt();++iant,++a) 
 	  (*a)=M_PI_2 - antazel(iant).getAngle().getValue()(1);
 
 	// This vb's direction measure...
@@ -378,7 +378,7 @@ void FJones::specify(const Record&) {
 	when.set(Quantity(refTime(),"s"));
 	mframe.set(when);
 
-	for (Int iant=0;iant<nAnt();++iant) {
+	for (int iant=0;iant<nAnt();++iant) {
 	  mframe.set(antcol.positionMeas()(iant));
 
 	  // Force measures calculation...
@@ -401,7 +401,7 @@ void FJones::specify(const Record&) {
 	    // (2020/12/17, gmoellen) 
 	    // This works:  (wc0's storage stays the same, values copied into it)
 	    // Scalar references used below still work!
-	    Vector<Double> toW(teccs.toWorld(corner));
+	    Vector<double> toW(teccs.toWorld(corner));
 	    wc0=toW;
 
 	    // (2020/12/17 gmoellen)
@@ -411,7 +411,7 @@ void FJones::specify(const Record&) {
 	    // (2020/12/17 gmoellen)
 	    // This works:  (tecube's storage stays the same, values copied into it)
 	    // Scalar references used below still work!
-	    Cube<Float> newtecube(tecim.getSlice(corner,twos,false));
+	    Cube<float> newtecube(tecim.getSlice(corner,twos,false));
 	    tecube=newtecube;
 
 	    lastcorner=corner;
@@ -553,7 +553,7 @@ void FJones::calcPar() {
   BlosG_.resize(nAnt());
 
   // loop over antennas
-  for (Int iant=0;iant<nAnt();++iant) {
+  for (int iant=0;iant<nAnt();++iant) {
 
     // Set this antenna's position in mframe_
     const MPosition& antpos = antpos_p(iant);
@@ -598,18 +598,18 @@ void FJones::calcAllJones() {
   //       << "currJElem().shape() = " << currJElem().shape() << endl;
 
   Complex* J=currJElem().data();
-  Float*  lostec=currRPar().data();
-  Bool*   lostecok=currParOK().data();
-  Double f,rotpers2,tec,del,rot;
+  float*  lostec=currRPar().data();
+  bool*   lostecok=currParOK().data();
+  double f,rotpers2,tec,del,rot;
   Complex cdel;
 
 
-  for (Int iant=0; iant<nAnt(); ++iant,++lostec,++lostecok) {
+  for (int iant=0; iant<nAnt(); ++iant,++lostec,++lostecok) {
     if ((*lostecok)) { 
-      tec = Double(*lostec); 
+      tec = double(*lostec); 
      rotpers2 = radper_*tec*BlosG_(iant);
 
-      for (Int ich=0;ich<nChanMat();++ich) {
+      for (int ich=0;ich<nChanMat();++ich) {
 	f=currFreq()(ich)*1.0e9;   // Hz
 	del = -8.4483e-7*tec/f;   // opposite sign cf rot!
 	rot = rotpers2/f/f;

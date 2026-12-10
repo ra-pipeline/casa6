@@ -251,7 +251,7 @@ public:
 
   // This function returns the specified component of the flux values.
   // The polarisation representation and units are in whatever is current.
-  const typename casacore::NumericTraits<T>::ConjugateType& value(casacore::uInt p) const;
+  const typename casacore::NumericTraits<T>::ConjugateType& value(unsigned int p) const;
 
   // This function returns the flux values after converting it to the Stokes
   // representation. The units of the returned casacore::Vector are the current units.
@@ -277,7 +277,7 @@ public:
 
   // Return the flux value in a casacore::Quantum for the specified Stokes.  Can convert
   // to Jy if requested.  
-  casacore::Quantum<T> value (casacore::Stokes::StokesTypes stokes, casacore::Bool toJy=true);
+  casacore::Quantum<T> value (casacore::Stokes::StokesTypes stokes, bool toJy=true);
 
   // This function sets the Flux values assuming the supplied value represents
   // the casacore::Stokes I flux in the current units. The other casacore::Stokes parameters are
@@ -343,14 +343,14 @@ public:
   // casacore::RecordInterface is malformed and append an error message to the supplied
   // string giving the reason.
   // <group>
-  casacore::Bool fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& record);
-  casacore::Bool toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) const;
+  bool fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& record);
+  bool toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) const;
   // </group>
 
   // casacore::Function which checks the internal data of this class for correct
   // dimensionality and consistent values. Returns true if everything is fine
   // otherwise returns false.
-  casacore::Bool ok() const;
+  bool ok() const;
 
 private:
   casacore::Vector<typename casacore::NumericTraits<T>::ConjugateType> itsVal;
@@ -550,7 +550,7 @@ public:
 
   // This function returns the specified component of the flux values.
   // The polarisation representation and units are in whatever is current.
-  const typename casacore::NumericTraits<T>::ConjugateType& value(casacore::uInt p) const;
+  const typename casacore::NumericTraits<T>::ConjugateType& value(unsigned int p) const;
 
   // This function returns the flux values after converting it to the Stokes
   // representation. The units of the returned casacore::Vector are the current units.
@@ -576,7 +576,7 @@ public:
 
   // Return the flux value in a casacore::Quantum for the specified Stokes. Can convert
   // to Jy if requested.  
-   casacore::Quantum<T> value (casacore::Stokes::StokesTypes stokes, casacore::Bool toJy=true);
+   casacore::Quantum<T> value (casacore::Stokes::StokesTypes stokes, bool toJy=true);
 
   // This function sets the Flux values assuming the supplied value represents
   // the casacore::Stokes I flux in the current units. The other casacore::Stokes parameters are
@@ -642,14 +642,14 @@ public:
   // casacore::RecordInterface is malformed and append an error message to the supplied
   // string giving the reason.
   // <group>
-  casacore::Bool fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& record);
-  casacore::Bool toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) const;
+  bool fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& record);
+  bool toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) const;
   // </group>
 
   // casacore::Function which checks the internal data of this class for correct
   // dimensionality and consistent values. Returns true if everything is fine
   // otherwise returns false.
-  casacore::Bool ok() const;
+  bool ok() const;
 
   // This function converts between a casacore::Vector in casacore::Stokes representation and one
   // in Circular representation.

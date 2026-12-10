@@ -50,30 +50,30 @@ public:
   // From NewCalTable
   CTTimeInterp1(NewCalTable& ct,
 		const casacore::String& timetype,
-		casacore::Array<casacore::Float>& result,
-		casacore::Array<casacore::Bool>& rflag);
+		casacore::Array<float>& result,
+		casacore::Array<bool>& rflag);
 
   // Destructor
   virtual ~CTTimeInterp1();
 
   // Some state info
-  casacore::Double timeRef() const { return timeRef_; };
+  double timeRef() const { return timeRef_; };
   casacore::String timeType() const { return timeType_; };
-  casacore::Vector<casacore::Double> domain() const { return domain_; };
+  casacore::Vector<double> domain() const { return domain_; };
 
   // Interpolate, given timestamp; returns T if new result
-  virtual casacore::Bool interpolate(casacore::Double time);
+  virtual bool interpolate(double time);
 
   // Interpolate, given timestamp and fiducial freq; returns T if new result
-  virtual casacore::Bool interpolate(casacore::Double newtime, casacore::Double freq);
+  virtual bool interpolate(double newtime, double freq);
 
-  virtual void state(casacore::Bool verbose=false);
+  virtual void state(bool verbose=false);
 
   // static factory method to make CTTimeInterp1
   static CTTimeInterp1* factory(NewCalTable& ct,
 				const casacore::String& timetype,
-				casacore::Array<casacore::Float>& result,
-				casacore::Array<casacore::Bool>& rflag) {
+				casacore::Array<float>& result,
+				casacore::Array<bool>& rflag) {
     return new casa::CTTimeInterp1(ct,timetype,result,rflag); }
 
   // Set interpolation type
@@ -82,10 +82,10 @@ public:
 protected:
 
   // Find time registration
-  casacore::Bool findTimeRegistration(casacore::Int& idx,casacore::Bool& exact,casacore::Float newtime);
+  bool findTimeRegistration(int& idx,bool& exact,float newtime);
 
   // Do phase delay math
-  void applyPhaseDelay(casacore::Double freq);
+  void applyPhaseDelay(double freq);
 
 
   // The CalTable 
@@ -99,37 +99,37 @@ protected:
   casacore::String timeType_;
 
   // Current time, idx
-  casacore::Double currTime_;
-  casacore::Int currIdx_;
-  casacore::Bool lastWasExact_;
+  double currTime_;
+  int currIdx_;
+  bool lastWasExact_;
 
   // casacore::Time list
-  casacore::Double timeRef_;
-  casacore::Vector<casacore::Float> timelist_;
-  casacore::Vector<casacore::Double> domain_;
+  double timeRef_;
+  casacore::Vector<float> timelist_;
+  casacore::Vector<double> domain_;
 
   // Flags list
-  casacore::Cube<casacore::Bool> flaglist_;
+  casacore::Cube<bool> flaglist_;
 
   // Pointer to the time interpolator
-  casacore::Interpolate1D<casacore::Float,casacore::Array<casacore::Float> > *tInterpolator_p;
+  casacore::Interpolate1D<float,casacore::Array<float> > *tInterpolator_p;
 
   // Phase-delay correction info
-  casacore::Double cfreq_;
-  casacore::Cube<casacore::Float> cycles_;   // [npar,nchan,ntime]
+  double cfreq_;
+  casacore::Cube<float> cycles_;   // [npar,nchan,ntime]
   
   // Arrays in which to deposit results
   //  (ordinarily, these (CASA-casacore::Array) reference external Arrays)
-  casacore::Array<casacore::Float> result_;
-  casacore::Array<casacore::Bool> rflag_;
+  casacore::Array<float> result_;
+  casacore::Array<bool> rflag_;
 
 };
 
 // Pointer to static factory methods for CTTimeInterp1
 typedef CTTimeInterp1* (*CTTIFactoryPtr)(NewCalTable&,
 					 const casacore::String&,
-					 casacore::Array<casacore::Float>&,
-					 casacore::Array<casacore::Bool>&);
+					 casacore::Array<float>&,
+					 casacore::Array<bool>&);
 
 } //# NAMESPACE CASA - END
 

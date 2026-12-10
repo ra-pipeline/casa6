@@ -29,13 +29,13 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
   ConvolutionFunction::~ConvolutionFunction() {};
-  Matrix<Int> ConvolutionFunction::makeBaselineList(const Vector<Int>& antList)
+  Matrix<int> ConvolutionFunction::makeBaselineList(const Vector<int>& antList)
   {
-    Int na=antList.nelements();
-    Int nb=max(na,na*(na-1));
-    Matrix<Int> baselineList(nb,2);
+    int na=antList.nelements();
+    int nb=max(na,na*(na-1));
+    Matrix<int> baselineList(nb,2);
     nb=0;
-    for(Int ia=0;ia<na;ia++)
+    for(int ia=0;ia<na;ia++)
       for (int ja=ia;ja<na;ja++)
 	{
 	  baselineList(nb,0)=antList[ia];

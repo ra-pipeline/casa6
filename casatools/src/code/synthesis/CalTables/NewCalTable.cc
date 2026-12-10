@@ -108,7 +108,7 @@ NewCalTable::NewCalTable (const String& tableName, CTDesc& ctableDesc,
 
 
 //----------------------------------------------------------------------------
-NewCalTable::NewCalTable (SetupNewTable& newtab, uInt nrow, Bool initialize):
+NewCalTable::NewCalTable (SetupNewTable& newtab, unsigned int nrow, bool initialize):
               Table(newtab, nrow, initialize)
 {
 // Construct from a cal table name, descriptor and access option.
@@ -123,7 +123,7 @@ NewCalTable::NewCalTable (SetupNewTable& newtab, uInt nrow, Bool initialize):
 //----------------------------------------------------------------------------
 // Create an empty NewCalTable conveniently
 NewCalTable::NewCalTable(String tableName,VisCalEnum::VCParType parType,
-			 String typeName,String msName,Bool doSingleChan) : 
+			 String typeName,String msName,bool doSingleChan) : 
   Table()
 {
   // Form CTDesc from parameters
@@ -196,7 +196,7 @@ NewCalTable::NewCalTable (const String& tableName,
 NewCalTable NewCalTable::createCT(const String& tableName, 
 				  Table::TableOption access, 
 				  Table::TableType ttype, 
-				  Bool doBackCompat) {
+				  bool doBackCompat) {
   // Handle back compat
   if (doBackCompat)
     NewCalTable::CTBackCompat(tableName);
@@ -209,7 +209,7 @@ NewCalTable NewCalTable::createCT(const String& tableName,
 NewCalTable* NewCalTable::createCTptr(const String& tableName, 
 				     Table::TableOption access, 
 				     Table::TableType ttype, 
-				     Bool doBackCompat) {
+				     bool doBackCompat) {
   // Handle back compat
   if (doBackCompat)
     NewCalTable::CTBackCompat(tableName);
@@ -221,11 +221,11 @@ NewCalTable* NewCalTable::createCTptr(const String& tableName,
 
 //----------------------------------------------------------------------------
 NewCalTable::NewCalTable(String tableName, String CorF,
-			 Int nObs, Int nScanPerObs, Int nTimePerScan,
-			 Int nAnt, Int nSpw, Vector<Int> nChan, 
-			 Int nFld, 
-			 Double rTime, Double tint,
-			 Bool disk, Bool verbose) :
+			 int nObs, int nScanPerObs, int nTimePerScan,
+			 int nAnt, int nSpw, Vector<int> nChan, 
+			 int nFld, 
+			 double rTime, double tint,
+			 bool disk, bool verbose) :
   Table()
 {
 
@@ -266,7 +266,7 @@ NewCalTable::NewCalTable(String tableName, String CorF,
 // Create an empty NewCalTable from a SimpleSimVi2Parameters object
 NewCalTable::NewCalTable(String tableName, String CorF, String caltype,
 			 const vi::SimpleSimVi2Parameters& ssp,
-			 Bool disk,Bool verbose) :
+			 bool disk,bool verbose) :
   Table()
 {
 
@@ -349,9 +349,9 @@ NewCalTable& NewCalTable::operator= (const NewCalTable& other)
 //----------------------------------------------------------------------------
 
 // Handle backward compatibility
-Bool NewCalTable::CTBackCompat(const String& caltable) {
+bool NewCalTable::CTBackCompat(const String& caltable) {
   
-  Bool doBC(false);
+  bool doBC(false);
 
   // Detect backward compatibility issues 
   Table tab(caltable,Table::Old);
@@ -459,7 +459,7 @@ void NewCalTable::copyMemCalSubtable(const Table & otherCalsubtable, Table & cal
 }
 
 //----------------------------------------------------------------------------
-Bool NewCalTable::isComplex() {
+bool NewCalTable::isComplex() {
   return (this->keywordSet().asString("ParType")=="Complex");
 }
 
@@ -478,7 +478,7 @@ String NewCalTable::CASAvers() {
 }
 
 //----------------------------------------------------------------------------
-Record NewCalTable::getRowMain (const Int& jrow)
+Record NewCalTable::getRowMain (const int& jrow)
 {
 // Get a row from cal_main
 // Input:
@@ -492,7 +492,7 @@ Record NewCalTable::getRowMain (const Int& jrow)
 };
 
 //----------------------------------------------------------------------------
-void NewCalTable::putRowMain (const Int& jrow, CTMainRecord& tableRec)
+void NewCalTable::putRowMain (const int& jrow, CTMainRecord& tableRec)
 {
 // Get a row from cal_main
 // Input:
@@ -500,8 +500,8 @@ void NewCalTable::putRowMain (const Int& jrow, CTMainRecord& tableRec)
 //    tableRec         const CalMainRecord&  Table record 
 //
 // Add rows as required
-  Int nMaxRow = this->nrow();
-  Int nAdd = jrow - nMaxRow + 1;
+  int nMaxRow = this->nrow();
+  int nAdd = jrow - nMaxRow + 1;
   if (nAdd > 0) {
     this->addRow (nAdd);
   };
@@ -555,7 +555,7 @@ void NewCalTable::handleEphObj(const MSField& msfldtab,const String& msName) {
   const String ephColName = MSField::columnName(MSField::EPHEMERIS_ID);
   if (msfldtab.actualTableDesc().isColumn(ephColName)) {
     MSFieldColumns msfcol(msfldtab);
-    Vector<Int> ephid=msfcol.ephemerisId().getColumn();
+    Vector<int> ephid=msfcol.ephemerisId().getColumn();
 
     // Do nothing if no eph objects
     if (max(ephid)<0) return;
@@ -563,9 +563,9 @@ void NewCalTable::handleEphObj(const MSField& msfldtab,const String& msName) {
     const MeasurementSet ms(msName);
     MSMetaData msmd(&ms,-1.0f);
     CTFieldColumns ctfcol(field_p);
-    for (uInt i=0;i<ephid.nelements();++i) {
+    for (unsigned int i=0;i<ephid.nelements();++i) {
       if (ephid(i)>-1) {
-	Matrix<Double> dir(2,1,0.0);
+	Matrix<double> dir(2,1,0.0);
 	// Calculate nominal position from the MS
 	dir=msmd.getReferenceDirection(i).getAngle().getValue();
 	// Write the nominal position into the caltable dir columns
@@ -579,25 +579,25 @@ void NewCalTable::handleEphObj(const MSField& msfldtab,const String& msName) {
 
 
 //----------------------------------------------------------------------------
-Bool NewCalTable::conformant(const TableDesc& tabDesc)
+bool NewCalTable::conformant(const TableDesc& tabDesc)
 {
 // Check if input table description is confomrant with
 // the new caltable format (or should I named this "validate" ...as 
 // in MS case...)
-  Bool eqDType=false;
+  bool eqDType=false;
   CTDesc calTD = CTDesc(false);  // opt out of OBS_ID, because we aren't insisting on it yet
   TableDesc requiredCalTD = calTD.calMainDesc();
-  Bool isCalTableDesc = tabDesc.columnDescSet().isSuperset(requiredCalTD.columnDescSet(), eqDType);
+  bool isCalTableDesc = tabDesc.columnDescSet().isSuperset(requiredCalTD.columnDescSet(), eqDType);
   if (!isCalTableDesc) {
     cerr<<"NewCalTable::conformant: tabDesc is not superset of requiredCalMain"<<endl;
   };
   Vector<String> colNames(requiredCalTD.columnNames());
   Vector<String> incolNames(tabDesc.columnNames());
-  uInt ncols = colNames.nelements();
-  for (uInt j=0; j < ncols; j++) {
+  unsigned int ncols = colNames.nelements();
+  for (unsigned int j=0; j < ncols; j++) {
   }
-  Bool check = true;
-  for (uInt i=0; i < ncols; i++) {
+  bool check = true;
+  for (unsigned int i=0; i < ncols; i++) {
     TableRecord keySet = tabDesc[colNames(i)].keywordSet();
     TableRecord reqKeySet = requiredCalTD[colNames(i)].keywordSet();
     if (reqKeySet.isDefined("QuantumUnits")) {
@@ -629,30 +629,30 @@ void NewCalTable::writeToDisk(const String& outTableName)
   sorted.deepCopy(outTableName,Table::New);
 };
 
-Complex NewCalTable::NCTtestvalueC(Int iant,Int ispw,Double ich,Double time,Double refTime,Double tint) {
+Complex NewCalTable::NCTtestvalueC(int iant,int ispw,double ich,double time,double refTime,double tint) {
 
-  Double a=1.0 + Double(iant)/10.0 + Double(ispw)/100.0 + ich/10000.0;
-  Double dt=(time-refTime)/tint;
-  Double p=dt+ich/100.0; 
-  return Complex(Float(a*cos(p)),Float(a*sin(p)));
+  double a=1.0 + double(iant)/10.0 + double(ispw)/100.0 + ich/10000.0;
+  double dt=(time-refTime)/tint;
+  double p=dt+ich/100.0; 
+  return Complex(float(a*cos(p)),float(a*sin(p)));
 
 }
 
-Float NewCalTable::NCTtestvalueF(Int iant,Int ispw,Double ich,Double time,Double refTime,Double tint) {
+float NewCalTable::NCTtestvalueF(int iant,int ispw,double ich,double time,double refTime,double tint) {
 
-  Double dt=(time-refTime)/tint;
-  Double a=dt + Double(iant)/10.0 + Double(ispw)/100.0 + ich/10000.0;
-  return Float(a);
+  double dt=(time-refTime)/tint;
+  double a=dt + double(iant)/10.0 + double(ispw)/100.0 + ich/10000.0;
+  return float(a);
 
 }
 
 
 //----------------------------------------------------------------------------
-void NewCalTable::fillGenericContents(Int nObs, Int nScanPerObs,Int nTimePerScan,
-				      Int nAnt, Int nSpw, Vector<Int> nChan, 
-				      Int nFld, 
-				      Double rTime, Double tint,
-				      Bool verbose) {
+void NewCalTable::fillGenericContents(int nObs, int nScanPerObs,int nTimePerScan,
+				      int nAnt, int nSpw, Vector<int> nChan, 
+				      int nFld, 
+				      double rTime, double tint,
+				      bool verbose) {
 
   // Cope with unspecified time info
   if (rTime==0.0) rTime=4832568000.0;
@@ -677,81 +677,81 @@ void NewCalTable::fillGenericContents(Int nObs, Int nScanPerObs,Int nTimePerScan
   fillGenericSpw(nSpw,nChan);
 
   // The per-solution antenna indices
-  Vector<Int> antlist(nAnt);
+  Vector<int> antlist(nAnt);
   indgen(antlist);
-  Int refant=0;  // for ANTENNA2
+  int refant=0;  // for ANTENNA2
 
   // T-like
-  Int nPar(1);
+  int nPar(1);
 
-  Double thistime(rTime-tint);  // first sample will be at rTime
+  double thistime(rTime-tint);  // first sample will be at rTime
 
   CTMainColumns ncmc(*this);
 
-  Int thisscan(0);
-  for (Int iobs=0;iobs<nObs;++iobs) {
+  int thisscan(0);
+  for (int iobs=0;iobs<nObs;++iobs) {
     if (verbose) cout << "Obs=" << iobs << endl;
-    Int thisfield(-1);
-    for (Int iscan=0;iscan<nScanPerObs;++iscan) {
+    int thisfield(-1);
+    for (int iscan=0;iscan<nScanPerObs;++iscan) {
       thisscan+=1;    //  unique scans
       thisfield+=1;   // each scan is a new field
       thisfield=thisfield%nFld;   // never more than nFld-1
       if (verbose) cout << " Scan=" << thisscan << "  Field=" <<thisfield << endl; 
-      for (Int itime=0;itime<nTimePerScan;++itime) {
+      for (int itime=0;itime<nTimePerScan;++itime) {
 	thistime+=tint; // every tint
 	if (verbose) cout << "  Time="<< thistime << endl;
 
-	for (Int ispw=0;ispw<nSpw;++ispw) {
+	for (int ispw=0;ispw<nSpw;++ispw) {
 
 	  if (verbose) cout << "   Spw=" << ispw << endl;
 	  
 	  // add rows
-	  Int nAddRows=nAnt;
+	  int nAddRows=nAnt;
 	  RefRows rows(this->nrow(),this->nrow()+nAddRows-1,1); 
 	  this->addRow(nAddRows);
 
 	  if (verbose) cout << "    Adding " << nAnt << " rows; total=" << this->nrow() << endl;
 	  
 	  // fill columns in new rows
-	  ncmc.time().putColumnCells(rows,Vector<Double>(nAddRows,thistime));
-	  ncmc.interval().putColumnCells(rows,Vector<Double>(nAddRows,tint));
-	  ncmc.fieldId().putColumnCells(rows,Vector<Int>(nAddRows,thisfield));
-	  ncmc.spwId().putColumnCells(rows,Vector<Int>(nAddRows,ispw));
+	  ncmc.time().putColumnCells(rows,Vector<double>(nAddRows,thistime));
+	  ncmc.interval().putColumnCells(rows,Vector<double>(nAddRows,tint));
+	  ncmc.fieldId().putColumnCells(rows,Vector<int>(nAddRows,thisfield));
+	  ncmc.spwId().putColumnCells(rows,Vector<int>(nAddRows,ispw));
 	  ncmc.antenna1().putColumnCells(rows,antlist);
-	  ncmc.antenna2().putColumnCells(rows,Vector<Int>(nAddRows,refant));
-	  ncmc.obsId().putColumnCells(rows,Vector<Int>(nAddRows,iobs));
-	  ncmc.scanNo().putColumnCells(rows,Vector<Int>(nAddRows,thisscan));
+	  ncmc.antenna2().putColumnCells(rows,Vector<int>(nAddRows,refant));
+	  ncmc.obsId().putColumnCells(rows,Vector<int>(nAddRows,iobs));
+	  ncmc.scanNo().putColumnCells(rows,Vector<int>(nAddRows,thisscan));
 
 
 	  if (isComplex()) {
 	    Cube<Complex> par(nPar,nChan(ispw),nAddRows);
-	    for (Int iant=0;iant<nAnt;++iant) {
-	      for (Int ich=0;ich<nChan(ispw);++ich) {
+	    for (int iant=0;iant<nAnt;++iant) {
+	      for (int ich=0;ich<nChan(ispw);++ich) {
 		par.xyPlane(iant).column(ich)=NCTtestvalueC(iant,ispw,ich,thistime,rTime,tint);
 	      }
 	    }
 	    ncmc.cparam().putColumnCells(rows,par);
 	  }
 	  else {
-	    Cube<Float> par(nPar,nChan(ispw),nAddRows);
-	    for (Int iant=0;iant<nAnt;++iant) {
-	      for (Int ich=0;ich<nChan(ispw);++ich) {
+	    Cube<float> par(nPar,nChan(ispw),nAddRows);
+	    for (int iant=0;iant<nAnt;++iant) {
+	      for (int ich=0;ich<nChan(ispw);++ich) {
 		par.xyPlane(iant).column(ich)=NCTtestvalueF(iant,ispw,ich,thistime,rTime,tint);
 	      }
 	    }
 	    ncmc.fparam().putColumnCells(rows,par);
 	  }
 
-	  Cube<Float> parerr(nPar,nChan(ispw),nAddRows);
+	  Cube<float> parerr(nPar,nChan(ispw),nAddRows);
 	  parerr=0.001;
 	  ncmc.paramerr().putColumnCells(rows,parerr);
-	  Cube<Float> snr(nPar,nChan(ispw),nAddRows);
+	  Cube<float> snr(nPar,nChan(ispw),nAddRows);
 	  snr=999.0;
 	  ncmc.snr().putColumnCells(rows,snr);
-	  Cube<Float> wt(nPar,nChan(ispw),nAddRows);
+	  Cube<float> wt(nPar,nChan(ispw),nAddRows);
 	  wt=1.0;
 	  ncmc.weight().putColumnCells(rows,wt);
-	  Cube<Bool> flag(nPar,nChan(ispw),nAddRows);
+	  Cube<bool> flag(nPar,nChan(ispw),nAddRows);
 	  flag=false;
 	  ncmc.flag().putColumnCells(rows,flag);
 	}
@@ -762,13 +762,13 @@ void NewCalTable::fillGenericContents(Int nObs, Int nScanPerObs,Int nTimePerScan
 }
 
 //----------------------------------------------------------------------------
-void NewCalTable::fillGenericObs(Int nObs) { 
+void NewCalTable::fillGenericObs(int nObs) { 
 
   this->observation().addRow(nObs);
   MSObservationColumns oc(this->observation());
-  Vector<Double> tr(2,0.0);
+  Vector<double> tr(2,0.0);
   tr(1)=7609161600.0;  // the year 2100 (forever-ish)
-  for (Int iobs=0;iobs<nObs;++iobs) {
+  for (int iobs=0;iobs<nObs;++iobs) {
     oc.timeRange().put(iobs,tr);
     oc.observer().put(iobs,String("unknown"));
     oc.project().put(iobs,String("unknown"));
@@ -778,11 +778,11 @@ void NewCalTable::fillGenericObs(Int nObs) {
 }
 
 //----------------------------------------------------------------------------
-void NewCalTable::fillGenericField(Int nFld) { 
+void NewCalTable::fillGenericField(int nFld) { 
 
   this->field().addRow(nFld);
   MSFieldColumns fc(this->field());
-  for (Int ifld=0;ifld<nFld;++ifld) {
+  for (int ifld=0;ifld<nFld;++ifld) {
     fc.name().put(ifld,("Field_"+casacore::ValueToString(ifld)));
     fc.flagRow().put(ifld,false);
   }
@@ -791,18 +791,18 @@ void NewCalTable::fillGenericField(Int nFld) {
 
 
 //----------------------------------------------------------------------------
-void NewCalTable::fillGenericAntenna(Int nAnt) {
+void NewCalTable::fillGenericAntenna(int nAnt) {
 
   this->antenna().addRow(nAnt);
   MSAntennaColumns ac(this->antenna());
-  for (Int iant=0;iant<nAnt;++iant) {
+  for (int iant=0;iant<nAnt;++iant) {
     ac.name().put(iant,("Antenna_"+casacore::ValueToString(iant)));
     ac.station().put(iant,("Station_"+casacore::ValueToString(iant)));
     ac.type().put(iant,"GROUND-BASED");
     ac.mount().put(iant,"ALT-AZ");
     ac.dishDiameter().put(iant,25.0);
-    ac.offset().put(iant,Vector<Double>(3,0.0));
-    ac.position().put(iant,Vector<Double>(3,0.0));
+    ac.offset().put(iant,Vector<double>(3,0.0));
+    ac.position().put(iant,Vector<double>(3,0.0));
     ac.flagRow().put(iant,false);
   }
 
@@ -810,22 +810,22 @@ void NewCalTable::fillGenericAntenna(Int nAnt) {
 
 
 //----------------------------------------------------------------------------
-void NewCalTable::fillGenericSpw(Int nSpw,Vector<Int>& nChan) {
+void NewCalTable::fillGenericSpw(int nSpw,Vector<int>& nChan) {
 
   this->spectralWindow().addRow(nSpw);
   MSSpWindowColumns sc(this->spectralWindow());
-  for (Int ispw=0;ispw<nSpw;++ispw) {
-    Double refFreq(60.0e9+Double(ispw)*1.0e9);  // Every GHz
-    Double width(1.0e6);  // 1 MHz channels
-    Vector<Double> chanfreq(nChan(ispw),refFreq);
-    for (Int ich=0;ich<nChan(ispw);++ich) chanfreq(ich)+=(Double(ich)+0.5)*width;
+  for (int ispw=0;ispw<nSpw;++ispw) {
+    double refFreq(60.0e9+double(ispw)*1.0e9);  // Every GHz
+    double width(1.0e6);  // 1 MHz channels
+    Vector<double> chanfreq(nChan(ispw),refFreq);
+    for (int ich=0;ich<nChan(ispw);++ich) chanfreq(ich)+=(double(ich)+0.5)*width;
 
     sc.name().put(ispw,("SPW_"+casacore::ValueToString(ispw)));
     sc.refFrequency().put(ispw,refFreq);
     sc.numChan().put(ispw,nChan(ispw));
     sc.chanFreq().put(ispw,chanfreq);
     
-    Vector<Double> res(nChan(ispw),width);
+    Vector<double> res(nChan(ispw),width);
 
     sc.chanWidth().put(ispw,res);
     sc.effectiveBW().put(ispw,res);
@@ -855,23 +855,23 @@ void NewCalTable::fillGenericAntenna(const vi::SimpleSimVi2Parameters& ssp) {
 void NewCalTable::fillGenericSpw(const vi::SimpleSimVi2Parameters& ssp) { 
 
   // Gather info from the SimpleSimVi2Parameters
-  const Int& nSpw(ssp.nSpw_);
-  const Vector<Int>& nChan(ssp.nChan_);
+  const int& nSpw(ssp.nSpw_);
+  const Vector<int>& nChan(ssp.nChan_);
 
   this->spectralWindow().addRow(nSpw);
   MSSpWindowColumns sc(this->spectralWindow());
-  for (Int ispw=0;ispw<nSpw;++ispw) {
-    const Double& refFreq(ssp.refFreq_(ispw));
-    const Double& width(ssp.df_(ispw));
-    Vector<Double> chanfreq(nChan(ispw),refFreq);
-    for (Int ich=0;ich<nChan(ispw);++ich) chanfreq(ich)+=(Double(ich)+0.5)*width;
+  for (int ispw=0;ispw<nSpw;++ispw) {
+    const double& refFreq(ssp.refFreq_(ispw));
+    const double& width(ssp.df_(ispw));
+    Vector<double> chanfreq(nChan(ispw),refFreq);
+    for (int ich=0;ich<nChan(ispw);++ich) chanfreq(ich)+=(double(ich)+0.5)*width;
 
     sc.name().put(ispw,("SPW_"+casacore::ValueToString(ispw)));
     sc.refFrequency().put(ispw,refFreq);
     sc.numChan().put(ispw,nChan(ispw));
     sc.chanFreq().put(ispw,chanfreq);
     
-    Vector<Double> res(nChan(ispw),width);
+    Vector<double> res(nChan(ispw),width);
 
     sc.chanWidth().put(ispw,res);
     sc.effectiveBW().put(ispw,res);
@@ -884,14 +884,14 @@ void NewCalTable::fillGenericSpw(const vi::SimpleSimVi2Parameters& ssp) {
 
 
 //----------------------------------------------------------------------------
-void NewCalTable::fillAntBasedMainRows(uInt nrows, 
-				       Double time,Double interval,
-				       Int fieldId,uInt spwId,Int scanNo,
-				       const Vector<Int>& ant1list, Int refant,
+void NewCalTable::fillAntBasedMainRows(unsigned int nrows, 
+				       double time,double interval,
+				       int fieldId,unsigned int spwId,int scanNo,
+				       const Vector<int>& ant1list, int refant,
 				       const Cube<Complex>& cparam,
-				       const Cube<Bool>& flag,
-				       const Cube<Float>& paramErr,
-				       const Cube<Float>& snr) {
+				       const Cube<bool>& flag,
+				       const Cube<float>& paramErr,
+				       const Cube<float>& snr) {
 
   // Forward to obsId-capable method with obsID=0
   this->fillAntBasedMainRows(nrows,
@@ -902,14 +902,14 @@ void NewCalTable::fillAntBasedMainRows(uInt nrows,
 
 }
 
-void NewCalTable::fillAntBasedMainRows(uInt nrows, 
-				       Double time,Double interval,
-				       Int fieldId,uInt spwId,Int obsId, Int scanNo,
-				       const Vector<Int>& ant1list, Int refant,
+void NewCalTable::fillAntBasedMainRows(unsigned int nrows, 
+				       double time,double interval,
+				       int fieldId,unsigned int spwId,int obsId, int scanNo,
+				       const Vector<int>& ant1list, int refant,
 				       const Cube<Complex>& cparam,
-				       const Cube<Bool>& flag,
-				       const Cube<Float>& paramErr,
-				       const Cube<Float>& snr) {
+				       const Cube<bool>& flag,
+				       const Cube<float>& paramErr,
+				       const Cube<float>& snr) {
   
   // Verify that we are Complex
   TableRecord keywords=this->keywordSet();
@@ -932,13 +932,13 @@ void NewCalTable::fillAntBasedMainRows(uInt nrows,
 
   // Specified indices must be rational
   AlwaysAssert( (spwId<this->spectralWindow().nrow()), AipsError);
-  AlwaysAssert( (fieldId<Int(this->field().nrow())), AipsError);
+  AlwaysAssert( (fieldId<int(this->field().nrow())), AipsError);
 
   // Handle ant1list
-  Vector<Int> ant1;
+  Vector<int> ant1;
   if (ant1list.nelements()>0) {
     AlwaysAssert( (min(ant1list)>0), AipsError); // must be definite
-    AlwaysAssert( (max(ant1list)<Int(this->antenna().nrow())), AipsError);
+    AlwaysAssert( (max(ant1list)<int(this->antenna().nrow())), AipsError);
     ant1.reference(ant1list);
   }
   else {
@@ -954,16 +954,16 @@ void NewCalTable::fillAntBasedMainRows(uInt nrows,
   CTMainColumns mc(*this);
   
   // Meta-info (these are uniform for all rows)
-  mc.time().putColumnCells(rows,Vector<Double>(nrows,time));
-  mc.fieldId().putColumnCells(rows,Vector<Int>(nrows,fieldId));
-  mc.spwId().putColumnCells(rows,Vector<Int>(nrows,spwId));
-  mc.obsId().putColumnCells(rows,Vector<Int>(nrows,obsId));
-  mc.scanNo().putColumnCells(rows,Vector<Int>(nrows,scanNo));
-  mc.interval().putColumnCells(rows,Vector<Double>(nrows,interval));
+  mc.time().putColumnCells(rows,Vector<double>(nrows,time));
+  mc.fieldId().putColumnCells(rows,Vector<int>(nrows,fieldId));
+  mc.spwId().putColumnCells(rows,Vector<int>(nrows,spwId));
+  mc.obsId().putColumnCells(rows,Vector<int>(nrows,obsId));
+  mc.scanNo().putColumnCells(rows,Vector<int>(nrows,scanNo));
+  mc.interval().putColumnCells(rows,Vector<double>(nrows,interval));
   
   // Antenna
   mc.antenna1().putColumnCells(rows,ant1);
-  mc.antenna2().putColumnCells(rows,Vector<Int>(nrows,refant));  // uniform
+  mc.antenna2().putColumnCells(rows,Vector<int>(nrows,refant));  // uniform
 
   // Complex CPARAM column
   mc.cparam().putColumnCells(rows,cparam);
@@ -974,24 +974,24 @@ void NewCalTable::fillAntBasedMainRows(uInt nrows,
     mc.paramerr().putColumnCells(rows,paramErr);
   else
     // zeros, w/ correct shape
-    mc.paramerr().putColumnCells(rows,Cube<Float>(csh,0.0));
+    mc.paramerr().putColumnCells(rows,Cube<float>(csh,0.0));
   if (snr.nelements()>0) 
     mc.snr().putColumnCells(rows,snr);
   else
     // ones, w/ correct shape
-    mc.paramerr().putColumnCells(rows,Cube<Float>(csh,1.0));
+    mc.paramerr().putColumnCells(rows,Cube<float>(csh,1.0));
 
 }
 
-void NewCalTable::setSpwFreqs(Int spw, const Vector<Double>& freq, 
-			      const Vector<Double>& chanwidth) { 
+void NewCalTable::setSpwFreqs(int spw, const Vector<double>& freq, 
+			      const Vector<double>& chanwidth) { 
 
 
   MSSpWindowColumns spwcol(this->spectralWindow());
 
-  AlwaysAssert( (spw<Int(spwcol.nrow())), AipsError );
+  AlwaysAssert( (spw<int(spwcol.nrow())), AipsError );
   
-  uInt nchan=freq.nelements();
+  unsigned int nchan=freq.nelements();
   IPosition sh(1,nchan);
 
   spwcol.numChan().put(spw,nchan);
@@ -1001,8 +1001,8 @@ void NewCalTable::setSpwFreqs(Int spw, const Vector<Double>& freq,
   if (chanwidth.nelements()==0) {
 
     if (nchan>1) {
-      Double width=freq(1)-freq(0);
-      Vector<Double> widthV(nchan,width);
+      double width=freq(1)-freq(0);
+      Vector<double> widthV(nchan,width);
       
       spwcol.chanWidth().setShape(spw,sh);
       spwcol.chanWidth().put(spw,widthV);
@@ -1011,7 +1011,7 @@ void NewCalTable::setSpwFreqs(Int spw, const Vector<Double>& freq,
       spwcol.effectiveBW().setShape(spw,sh);
       spwcol.effectiveBW().put(spw,widthV);
   
-      Double totalBW=nchan*width;
+      double totalBW=nchan*width;
       spwcol.totalBandwidth().put(spw,totalBW);
     }
     else
@@ -1043,17 +1043,17 @@ void NewCalTable::flagAbsentSpws() {
   CTColumns ctcol(*this);
 
   // Extract unique spws in MAIN
-  Vector<Int> spwids;
+  Vector<int> spwids;
   ctcol.spwId().getColumn(spwids);
-  Int nspw=genSort(spwids,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
+  int nspw=genSort(spwids,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
   spwids.resize(nspw,true);
 
   // Revise SPW FLAG_ROW
-  Vector<Bool> spwfr;
+  Vector<bool> spwfr;
   ctcol.spectralWindow().flagRow().getColumn(spwfr);
   spwfr.set(true);
-  for (Int ispw=0;ispw<nspw;++ispw) {
-    uInt thisspw=spwids(ispw);
+  for (int ispw=0;ispw<nspw;++ispw) {
+    unsigned int thisspw=spwids(ispw);
     if (thisspw<spwfr.nelements()) 
       spwfr(thisspw)=false;  // unflagged
     else
@@ -1079,8 +1079,8 @@ void NewCalTable::mergeSpwMetaInfo(const NewCalTable& other) {
     throw(AipsError("NewCalTable::mergeSpwMetaInfo: Attempt to merge unrelated SPW subtables."));
 
   // Loop over other's spws
-  uInt onspw=ospwcols.nrow();
-  for (uInt ispw=0;ispw<onspw;++ispw) {
+  unsigned int onspw=ospwcols.nrow();
+  for (unsigned int ispw=0;ispw<onspw;++ispw) {
 
     // Only if other's ispw is not flagged...
     if (!ospwcols.flagRow()(ispw)) {
@@ -1103,7 +1103,7 @@ void NewCalTable::mergeSpwMetaInfo(const NewCalTable& other) {
       if (spwcols.flagRow()(ispw)) {
 
 	// Copy from other to this:
-	Int nchan=ospwcols.numChan()(ispw);
+	int nchan=ospwcols.numChan()(ispw);
 	IPosition sh(1,nchan);
 
 	spwcols.numChan().put(ispw,nchan);
@@ -1152,7 +1152,7 @@ void NewCalTable::mergeSpwMetaInfo(const NewCalTable& other) {
 
 void NewCalTable::addHistoryMessage(String app, String message) {
 
-  Int row=this->history().nrow();
+  int row=this->history().nrow();
   this->history().addRow(1);
 
   MSHistoryColumns hcol(this->history());
@@ -1179,19 +1179,19 @@ void NewCalTable::makeSpwSingleChan() {
   MSSpWindowColumns spwcol(this->spectralWindow());
 
   // Reset each spw to a single channel
-  for (uInt ispw=0;ispw<spwcol.nrow();++ispw) {
+  for (unsigned int ispw=0;ispw<spwcol.nrow();++ispw) {
 
-    Int nchan;
+    int nchan;
     spwcol.numChan().get(ispw,nchan);
     IPosition ip(1,1);
     if (nchan>1) {
-      Vector<Double> midFreq;
+      Vector<double> midFreq;
       spwcol.chanFreq().get(ispw,midFreq);
       midFreq(0)=midFreq(nchan/2);
       midFreq.resize(1,true);
-      Double totBW;
+      double totBW;
       spwcol.totalBandwidth().get(ispw,totBW);
-      Vector<Double> totBWv(1,totBW);
+      Vector<double> totBWv(1,totBW);
       
       spwcol.numChan().put(ispw,1);
 
@@ -1223,7 +1223,7 @@ void NewCalTable::addPhoneyObs() {
 
     // Add phoney OBSERVATION_ID column and fill with zeros
     if (!this->tableDesc().isColumn(NCT::fieldName(NCT::OBSERVATION_ID))) {
-      ScalarColumnDesc<Int> obscoldesc(NCT::fieldName (NCT::OBSERVATION_ID),ColumnDesc::Direct);
+      ScalarColumnDesc<int> obscoldesc(NCT::fieldName (NCT::OBSERVATION_ID),ColumnDesc::Direct);
       this->addColumn(obscoldesc,false);
       CTMainColumns mc(*this);
       mc.obsId().fillColumn(0);

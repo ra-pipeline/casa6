@@ -90,18 +90,18 @@ public:
   virtual ~CalTableDesc2() {};
   
   // Construct from the Jones table type
-  CalTableDesc2 (const casacore::String& jonesType, const casacore::Int& parType=VisCalEnum::COMPLEX);
+  CalTableDesc2 (const casacore::String& jonesType, const int& parType=VisCalEnum::COMPLEX);
   
   // Return the table descriptors for the main calibration table
   // and the cal_history and cal_desc sub-tables
   virtual casacore::TableDesc& calMainDesc();
   virtual casacore::TableDesc calHistoryDesc();
   virtual casacore::TableDesc calDescDesc();
-  casacore::Int parType() {return parType_;}
+  int parType() {return parType_;}
   // Generate the default table descriptor for fit parameters
   casacore::TableDesc defaultFitDesc();
   void addDesc (const casacore::TableDesc& sourceTableDesc, casacore::TableDesc& targetTableDesc);
-  void init(const casacore::String& jonesType, const casacore::Int& parType);
+  void init(const casacore::String& jonesType, const int& parType);
 protected:
   
   // Generate the default table descriptor for general polynomial parameters
@@ -117,7 +117,7 @@ protected:
 
 private:
   // Generate the default sub-table descriptors
-  casacore::TableDesc defaultCalMain (const casacore::String& jonesType, const casacore::Int& parType);
+  casacore::TableDesc defaultCalMain (const casacore::String& jonesType, const int& parType);
   casacore::TableDesc defaultCalDesc();
   casacore::TableDesc defaultCalHistory();
   
@@ -125,7 +125,7 @@ private:
   casacore::TableDesc itsCalMainDesc;
   casacore::TableDesc itsCalHistoryDesc;
   casacore::TableDesc itsCalDescDesc;
-  casacore::Int parType_;
+  int parType_;
 };
   
   

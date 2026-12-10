@@ -34,8 +34,8 @@
 using namespace casacore;
 namespace casa {
 
-  SteepestDescentSolver::SteepestDescentSolver(Int nParams,Vector<Int> polMap,
-					       Int nIter, Double tol):
+  SteepestDescentSolver::SteepestDescentSolver(int nParams,Vector<int> polMap,
+					       int nIter, double tol):
     Iterate(), polMap_p(polMap)
   {
     setNumberIterations(nIter);
@@ -48,23 +48,23 @@ namespace casa {
   // whichAnt.  It returns N-1 values (fills in the complex conjugate
   // part as well).
   //
-  Vector<Complex> SteepestDescentSolver::getVj(const VisBuffer& vb, Int NAnt, Int whichAnt,
-					       Int whichPol,
-					       Double& sumWt,Int negate,Int weighted)
+  Vector<Complex> SteepestDescentSolver::getVj(const VisBuffer& vb, int NAnt, int whichAnt,
+					       int whichPol,
+					       double& sumWt,int negate,int weighted)
   {
-    Vector<Int> ant1, ant2;
+    Vector<int> ant1, ant2;
     Vector<Complex> Vj;
-    Vector<Int> nPoints;
+    Vector<int> nPoints;
     ant1 = vb.antenna1();
     ant2 = vb.antenna2();
     Vj.resize(NAnt);
     nPoints.resize(NAnt);
-    Int J=0,N;
+    int J=0,N;
     IPosition ndx(3,0);
     Vj = 0;
     nPoints = 0;
     N = vb.nRow();
-    Double wt;
+    double wt;
     sumWt = 0;
     //
     // It will be most useful to use
@@ -77,7 +77,7 @@ namespace casa {
     // vis. ArrayColumn from the MS.
     //
     ndx=0;ndx(0)=whichPol;
-    Int i;
+    int i;
     //#pragma omp parallel default(shared) private(i)
     {
       //#pragma omp for 
@@ -123,10 +123,10 @@ namespace casa {
   // Compute the penalty function (also called the Goodness-of-fit criteria).
   // For us, its the Chi-square function.
   //
-  Double SteepestDescentSolver::getGOF(const VisBuffer& residual, Int& whichPol, Double& sumWt, const char* /*msg*/)
+  double SteepestDescentSolver::getGOF(const VisBuffer& residual, int& whichPol, double& sumWt, const char* /*msg*/)
   {
-    Double Chisq=0.0;
-    Int nRow=residual.nRow();
+    double Chisq=0.0;
+    int nRow=residual.nRow();
     IPosition vbShape(residual.modelVisCube().shape());
     //Int nPoints;
     //nPoints=0;
@@ -144,7 +144,7 @@ namespace casa {
 	    )
 	  {
 	    DComplex Vis;
-	    Float wt;
+	    float wt;
 	    
 	    Vis = residual.modelVisCube()(ndx);
 	    wt  = residual.weight()(ndx(2));
@@ -158,8 +158,8 @@ namespace casa {
  		 << residual.flagRow()(ndx(2))  << " "
  		 << endl;
 */
- 	    sumWt += Double(wt);
-	    Chisq += Double(wt*real(Vis*conj(Vis)));
+ 	    sumWt += double(wt);
+	    Chisq += double(wt*real(Vis*conj(Vis)));
 	   // nPoints++;
 	    /*
 	    if (isnan(Chisq)) 
@@ -214,18 +214,18 @@ namespace casa {
   //of the supplied VisJones for the time-stamp given by SlotNo.  nAnt
   //is the number of antennas per time stamp.
   //
-  Double SteepestDescentSolver::solve(VisEquation& ve, EPJones& epj, VisBuffer& vb, 
-				      Int nAnt, Int SlotNo)
+  double SteepestDescentSolver::solve(VisEquation& ve, EPJones& epj, VisBuffer& vb, 
+				      int nAnt, int SlotNo)
   {
-    Cube<Float> oldOffsets;
+    Cube<float> oldOffsets;
     Vector<Complex> ResidualVj, dAzVj, dElVj;
-    Double Chisq0,Chisq,sumWt;
+    double Chisq0,Chisq,sumWt;
     //Double Time;
     //static Double Time0;
-    Double AzHDiag,ElHDiag;
+    double AzHDiag,ElHDiag;
     Timer timer;
-    Double localGain;
-    Int iPol=0;
+    double localGain;
+    int iPol=0;
     IPosition ndx(2,2,nAnt);
 
     localGain = gain();
@@ -261,9 +261,9 @@ namespace casa {
     //if (SlotNo == 0) Time0 = Time;
 
     timer.mark();
-    Int iter;
+    int iter;
     //Bool Converged=false;
-    Vector<Bool> antFlagged;
+    Vector<bool> antFlagged;
     antFlagged.resize(nAnt);
     logIO() << LogOrigin("PointingCal","SDS::solve()") 
 	    << "Solution interval = " << SlotNo 
@@ -274,7 +274,7 @@ namespace casa {
       {
 	oldOffsets = epj.solveRPar();//Guess;
 	  {
-	    for(Int ant=0;ant<nAnt;ant++)
+	    for(int ant=0;ant<nAnt;ant++)
 	      {
 		ResidualVj = getVj(residual_p, nAnt,ant,iPol,sumWt,0,0);//Get a weighted list
 		dAzVj      = getVj(gradient0_p,nAnt,ant,iPol,sumWt,0,1);// Get an un-weighted list
@@ -285,7 +285,7 @@ namespace casa {
 		  {
 		    ndx(1)=ant;
 
-		    Double coVar1, coVar2;
+		    double coVar1, coVar2;
 		    coVar1 = coVar2 = 0;
  		    if (sumWt > 0) coVar1 = real(innerProduct(dAzVj,dAzVj))/(sumWt*sumWt);
  		    if (sumWt > 0) coVar2 = real(innerProduct(dElVj,dElVj))/(sumWt*sumWt);
@@ -329,7 +329,7 @@ namespace casa {
 		return -1;
 	      }
 	  }
-	  Double dChisq;
+	  double dChisq;
 	  dChisq = (Chisq0-Chisq);
 	  //	  cout << iter << " " << Chisq0 << " " << Chisq << " " << dChisq << endl;
 	  if ((fabs(dChisq) < tolerance()))
@@ -379,17 +379,17 @@ namespace casa {
     return (Chisq < tolerance()? Chisq:-Chisq);
   }
 
-  Double SteepestDescentSolver::solve2(VisEquation& ve, VisIter& vi, EPJones& epj, 
-				       Int nAnt, Int SlotNo)
+  double SteepestDescentSolver::solve2(VisEquation& ve, VisIter& vi, EPJones& epj, 
+				       int nAnt, int SlotNo)
   {
-    Cube<Float> bestSolution;
+    Cube<float> bestSolution;
     Vector<Complex> ResidualVj, dAzVj, dElVj;
-    Vector<Bool> antFlagged;
-    Double Chisq = std::numeric_limits<float>::max( );
-    Double dChisq, bestChisq, sumWt, /*Time,*/ AzHDiag, ElHDiag,localGain, coVar1, coVar2, 
+    Vector<bool> antFlagged;
+    double Chisq = std::numeric_limits<float>::max( );
+    double dChisq, bestChisq, sumWt, /*Time,*/ AzHDiag, ElHDiag,localGain, coVar1, coVar2, 
       stepSize0,stepSize1;
-    Int iPol=0, nPol, iter, axis0=0,axis1=0, iCorr;
-    Bool Converged=false;
+    int iPol=0, nPol, iter, axis0=0,axis1=0, iCorr;
+    bool Converged=false;
     Timer timer;
 
     nPol=polMap_p.nelements();
@@ -399,7 +399,7 @@ namespace casa {
     dElVj.resize(nAnt);
 	
     epj.guessPar();
-    for(Int ia=0;ia<nAnt;ia++)
+    for(int ia=0;ia<nAnt;ia++)
       {
 
 	// epj.solveRPar()(0,0,ia) = -0.001;
@@ -414,7 +414,7 @@ namespace casa {
 	// epj.solveRPar()(1,0,ia) =  4.96e-5;
 	// epj.solveRPar()(3,0,ia) = -0.000139;
       }
-    for(Int ip=0;ip<nPol;ip++)
+    for(int ip=0;ip<nPol;ip++)
       {
 	Converged=false;
 	localGain = gain();
@@ -455,7 +455,7 @@ namespace casa {
 		//
 		// Update the current position
 		//
-		for(Int ant=0;ant<nAnt;ant++)
+		for(int ant=0;ant<nAnt;ant++)
 		  {
 		    // cerr << "Init: " << ant << " " 
 		    // 	 << epj.solveRPar()(axis0,0,ant) << "  "

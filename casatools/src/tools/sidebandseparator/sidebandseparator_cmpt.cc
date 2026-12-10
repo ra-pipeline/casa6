@@ -38,7 +38,7 @@ sidebandseparator::~sidebandseparator()
 bool
 sidebandseparator::open(const vector<std::string>& imagename)
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
 
     // In case already open, close it!
@@ -63,7 +63,7 @@ sidebandseparator::open(const vector<std::string>& imagename)
 bool
 sidebandseparator::close()
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   try {
 
@@ -93,7 +93,7 @@ sidebandseparator::done()
 bool
 sidebandseparator::setshift(const vector<double> &shift, const bool signal)
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
 	  itsSep->setShift(shift, signal);
   } catch  (AipsError x) {
@@ -109,7 +109,7 @@ sidebandseparator::setshift(const vector<double> &shift, const bool signal)
 bool
 sidebandseparator::setlimit(const double limit)
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
 	  itsSep->setThreshold(limit);
   } catch  (AipsError x) {
@@ -125,7 +125,7 @@ sidebandseparator::setlimit(const double limit)
 bool
 sidebandseparator::setboth(const bool getbothside)
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
 	  itsSep->solveBoth(getbothside);
   } catch  (AipsError x) {
@@ -141,7 +141,7 @@ sidebandseparator::setboth(const bool getbothside)
 bool
 sidebandseparator::set_imageband_frequency(const double refpix, const Quantity& refval)
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
 	  itsSep->setImageBandFrequency(refpix, casaQuantity(refval));
   } catch  (AipsError x) {
@@ -157,7 +157,7 @@ sidebandseparator::set_imageband_frequency(const double refpix, const Quantity& 
 bool
 sidebandseparator::setsolveother(const bool subtract_from_other)
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
 	  itsSep->solvefromOther(subtract_from_other);
   } catch  (AipsError x) {
@@ -173,7 +173,7 @@ sidebandseparator::setsolveother(const bool subtract_from_other)
 bool
 sidebandseparator::separate(const std::string& outfile, const bool overwrite)
 {
-  Bool rstat(false);
+  bool rstat(false);
   try {
 	  itsSep->separate(outfile, overwrite);
   } catch  (AipsError x) {

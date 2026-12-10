@@ -65,7 +65,7 @@ VisCal* createVisCal(const String& type, VisSet& vs) {
 };
 
 // Create a specialized VisCal from msname, nAnt, nSpw
-VisCal* createVisCal(const String& type, String msname, Int MSnAnt, Int MSnSpw) {
+VisCal* createVisCal(const String& type, String msname, int MSnAnt, int MSnSpw) {
 
   String uptype=type;
   casacore::ToUpperCaseInPlace(uptype);
@@ -94,7 +94,7 @@ VisCal* createVisCal(const String& type, const MSMetaInfoForCal& msmc) {
 
 
 // Create a specialized VisCal from nAnt
-VisCal* createVisCal(const String& type, const Int& nAnt) {
+VisCal* createVisCal(const String& type, const int& nAnt) {
 
   // TBD: handle P w/out an MS?
   //  if (type=="P") 
@@ -263,7 +263,7 @@ SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
 
 
 // Create a specialized VisCal from msname, nAnt, nSpw
-SolvableVisCal* createSolvableVisCal(const String& type, String msname, Int MSnAnt, Int MSnSpw) {
+SolvableVisCal* createSolvableVisCal(const String& type, String msname, int MSnAnt, int MSnSpw) {
   String uptype=type;
   casacore::ToUpperCaseInPlace(uptype);
   const auto typePrefix = casacore::GetStringUpToExcluding(uptype, "+");
@@ -595,7 +595,7 @@ SolvableVisCal* createSolvableVisCal(const String& type, const MSMetaInfoForCal&
 };
 
 // Create a specialized SolvableVisCal from nAnt
-SolvableVisCal* createSolvableVisCal(const String& type, const Int& nAnt) {
+SolvableVisCal* createSolvableVisCal(const String& type, const int& nAnt) {
 
   if      (type=="B") 
     return new BJones(nAnt);
@@ -638,7 +638,7 @@ Slice calParSliceByType(String caltype, String what, String pol)
   casacore::ToUpperCaseInPlace(caltype);
   casacore::ToUpperCaseInPlace(what);
   casacore::ToUpperCaseInPlace(pol);
-  Int s(0),n(0),i(1);
+  int s(0),n(0),i(1);
 
   if (caltype=="B TSYS") {
     if (what=="TSYS") {

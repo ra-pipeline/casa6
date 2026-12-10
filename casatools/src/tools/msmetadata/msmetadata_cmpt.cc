@@ -97,36 +97,36 @@ vector<long> msmetadata::almaspws(
     bool chavg, bool fdm, bool sqld, bool tdm, bool wvr, bool complement
 ) {
     _FUNC(
-        std::set<uInt> x;
+        std::set<unsigned int> x;
         if (chavg) {
-            std::set<uInt> y = _msmd->getChannelAvgSpw();
+            std::set<unsigned int> y = _msmd->getChannelAvgSpw();
             x.insert(y.begin(), y.end());
         }
         if (fdm) {
-            std::set<uInt> y = _msmd->getFDMSpw();
+            std::set<unsigned int> y = _msmd->getFDMSpw();
             x.insert(y.begin(), y.end());
         }
         if (sqld) {
-            std::set<uInt> y = _msmd->getSQLDSpw();
+            std::set<unsigned int> y = _msmd->getSQLDSpw();
             x.insert(y.begin(), y.end());
         }
         if (tdm) {
-            std::set<uInt> y = _msmd->getTDMSpw();
+            std::set<unsigned int> y = _msmd->getTDMSpw();
             x.insert(y.begin(), y.end());
         }
         if (wvr) {
-            std::set<uInt> y = _msmd->getWVRSpw();
+            std::set<unsigned int> y = _msmd->getWVRSpw();
             x.insert(y.begin(), y.end());
         }
         if (complement) {
-            uInt nspw = _msmd->nSpw(true);
-            set<uInt> allSpws(
+            unsigned int nspw = _msmd->nSpw(true);
+            set<unsigned int> allSpws(
                 counting_iterator<int>(0),
                 counting_iterator<int>(nspw)
             );
-            vector<uInt> mycompl(nspw);
-            vector<uInt>::iterator begin = mycompl.begin();
-            vector<uInt>::iterator end = std::set_difference(
+            vector<unsigned int> mycompl(nspw);
+            vector<unsigned int>::iterator begin = mycompl.begin();
+            vector<unsigned int>::iterator end = std::set_difference(
                 allSpws.begin(), allSpws.end(), x.begin(),
                 x.end(), begin
             );
@@ -166,7 +166,7 @@ record* msmetadata::antennadiameter(const variant& antenna) {
             );
         }
         Record rec;
-        Quantum<Vector<Double> > out = _msmd->getAntennaDiameters();
+        Quantum<Vector<double> > out = _msmd->getAntennaDiameters();
         if (antID >= 0) {
             QuantumHolder qh(casacore::Quantity(out.getValue()[antID], out.getFullUnit()));
             qh.toRecord(rec);
@@ -193,7 +193,7 @@ vector<long> msmetadata::antennaids(
     const variant& maxdiameter, long obsid
 ) {
     _FUNC(
-        _checkObsId(obsid, False);
+        _checkObsId(obsid, false);
         vector<String> myNames;
         // because variants default to boolvecs even when we specify elsewise in the xml.
         casacore::Quantity mind = mindiameter.type() == variant::BOOLVEC ?
@@ -208,7 +208,7 @@ vector<long> msmetadata::antennaids(
             ! maxd.isConform("m"),
             "maxdiameter must have units of length"
         );
-        set<uInt> filteredAnts;
+        set<unsigned int> filteredAnts;
         auto filterObsID = obsid >= 0;
         if (filterObsID) {
             filteredAnts = _antsForObsID(obsid);
@@ -245,10 +245,10 @@ vector<long> msmetadata::antennaids(
         set<casacore::String> foundSet;
         if (foundIDs.empty()) {
             for(String name: myNames) {
-                Bool expand = name.find('*') != std::string::npos;
+                bool expand = name.find('*') != std::string::npos;
                 if (expand) {
                     if (allNames.empty()) {
-                        std::map<String COMMA uInt> namesToIDsMap;
+                        std::map<String COMMA unsigned int> namesToIDsMap;
                         allNames = _msmd->getAntennaNames(namesToIDsMap);
                     }
                     vector<String> matches = _match(allNames, name);
@@ -267,8 +267,8 @@ vector<long> msmetadata::antennaids(
                 }
             }
             auto allFoundIDs = _msmd->getAntennaIDs(foundNames);
-            uInt i = 0;
-            vector<uInt> r;
+            unsigned int i = 0;
+            vector<unsigned int> r;
             for (const auto& idSet: allFoundIDs) {
                 if (filterObsID) {
                     _intersection(r, idSet, filteredAnts);
@@ -290,14 +290,14 @@ vector<long> msmetadata::antennaids(
                 foundIDs = _vectorUIntToVectorInt(r);
             }
         }
-        Quantum<Vector<Double> > diams = _msmd->getAntennaDiameters();
+        Quantum<Vector<double> > diams = _msmd->getAntennaDiameters();
         casacore::Quantity maxAntD(max(diams.getValue()), diams.getUnit());
         casacore::Quantity minAntD(min(diams.getValue()), diams.getUnit());
         if (mind > minAntD || maxd < maxAntD) {
             vector<long> newList;
             String unit = diams.getUnit();
-            Vector<Double> v = diams.getValue();
-            for(uInt id: foundIDs) {
+            Vector<double> v = diams.getValue();
+            for(unsigned int id: foundIDs) {
                 casacore::Quantity d(v[id], unit);
                 if (d >= mind && d <= maxd) {
                     newList.push_back(id);
@@ -310,9 +310,9 @@ vector<long> msmetadata::antennaids(
     return vector<long>();
 }
 
-std::set<uInt> msmetadata::_antsForObsID(Int obsid) const {
-    auto ssprops = _msmd->getSubScanProperties(True);
-    std::set<uInt> filteredAnts;
+std::set<unsigned int> msmetadata::_antsForObsID(int obsid) const {
+    auto ssprops = _msmd->getSubScanProperties(true);
+    std::set<unsigned int> filteredAnts;
     for (const auto& prop: *ssprops) {
         if (prop.first.obsID == obsid) {
             auto ants = prop.second.antennas;
@@ -324,13 +324,13 @@ std::set<uInt> msmetadata::_antsForObsID(Int obsid) const {
 
 vector<std::string> msmetadata::antennanames(const variant& antennaids) {
     _FUNC(
-        vector<uInt> myIDs;
+        vector<unsigned int> myIDs;
         variant::TYPE type = antennaids.type();
         if (((type == variant::INT) && (antennaids.toInt()<0)) || (type == variant::BOOLVEC)) {
             // do nothing, all names will be returned. - BOOLVEC = CASA 5, negative INT is CASA 6
         }
         else if (type == variant::INT) {
-            Int id = antennaids.toInt();
+            int id = antennaids.toInt();
             ThrowIf(id < 0, "Antenna ID must be nonnegative");
             myIDs.push_back(id);
         }
@@ -351,7 +351,7 @@ vector<std::string> msmetadata::antennanames(const variant& antennaids) {
                 "Must be either an integer or integer array"
             );
         }
-        std::map<String COMMA uInt> namesToIDsMap;
+        std::map<String COMMA unsigned int> namesToIDsMap;
         return _vectorStringToStdVectorString(
             _msmd->getAntennaNames(namesToIDsMap COMMA myIDs)
         );
@@ -362,7 +362,7 @@ vector<std::string> msmetadata::antennanames(const variant& antennaids) {
 record* msmetadata::antennaoffset(const variant& which) {
     _FUNC(
         variant::TYPE type = which.type();
-        Quantum<Vector<Double> > out;
+        Quantum<Vector<double> > out;
         if (type == variant::INT) {
             out = _msmd->getAntennaOffset(which.toInt());
         }
@@ -375,7 +375,7 @@ record* msmetadata::antennaoffset(const variant& which) {
                 "Supported types are int and string"
             );
         }
-        Vector<Double> v = out.getValue();
+        Vector<double> v = out.getValue();
         String u = out.getUnit();
         QuantumHolder longitude(casacore::Quantity(v[0], u));
         QuantumHolder latitude(casacore::Quantity(v[1], u));
@@ -405,8 +405,8 @@ record* msmetadata::antennaposition(const variant& which) {
         if (type == variant::BOOLVEC || type == variant::INT) {
             out = MeasureHolder(
                 _msmd->getAntennaPositions(
-                    type == variant::BOOLVEC ? vector<uInt>(1, 0)
-                    : vector<uInt>(1, which.toInt())
+                    type == variant::BOOLVEC ? vector<unsigned int>(1, 0)
+                    : vector<unsigned int>(1, which.toInt())
                 )[0]
             );
         }
@@ -426,8 +426,8 @@ record* msmetadata::antennaposition(const variant& which) {
 
 vector<std::string> msmetadata::antennastations(const variant& ants, long obsid) {
     _FUNC(
-        _checkObsId(obsid, False);
-        std::set<uInt> filteredAnts;
+        _checkObsId(obsid, false);
+        std::set<unsigned int> filteredAnts;
         auto filterObsID = obsid >= 0;
         if (filterObsID) {
             filteredAnts = _antsForObsID(obsid);
@@ -438,7 +438,7 @@ vector<std::string> msmetadata::antennastations(const variant& ants, long obsid)
         variant::TYPE type = ants.type();
         if (type == variant::INT) {
             int id = ants.toInt();
-            vector<uInt> ids;
+            vector<unsigned int> ids;
             if (id >= 0) {
                 if (filterObsID && filteredAnts.find(id) == filteredAnts.end()) {
                     // ant ID not included in obsid
@@ -458,7 +458,7 @@ vector<std::string> msmetadata::antennastations(const variant& ants, long obsid)
             if (ids.empty() || (ids.size() == 1 && ids[0] < 0)) {
                 return _vectorStringToStdVectorString(
                     _msmd->getAntennaStations(
-                        filterObsID ? _setUIntToVectorUInt(filteredAnts) : vector<uInt>()
+                        filterObsID ? _setUIntToVectorUInt(filteredAnts) : vector<unsigned int>()
                     )
                 );
             }
@@ -487,7 +487,7 @@ vector<std::string> msmetadata::antennastations(const variant& ants, long obsid)
         else if (type == variant::STRING) {
             if (filterObsID) {
                 auto antids = _msmd->getAntennaIDs(ants.toString());
-                vector<uInt> ids;
+                vector<unsigned int> ids;
                 _intersection(ids, antids, filteredAnts);
                 return _vectorStringToStdVectorString(
                     _msmd->getAntennaStations(ids)
@@ -509,7 +509,7 @@ vector<std::string> msmetadata::antennastations(const variant& ants, long obsid)
                 auto inputAnts = _vectorStdStringToVectorString(ants.toStringVec());
                 auto allStations = _msmd->getAntennaStations(inputAnts);
                 vector<std::string> lastStations;
-                uInt i = 0;
+                unsigned int i = 0;
                 for (const auto& myStations: allStations) {
                     auto n = myStations.size();
                     if (n > 1) {
@@ -529,7 +529,7 @@ vector<std::string> msmetadata::antennastations(const variant& ants, long obsid)
             }
         }
         else if (type == variant::BOOLVEC) {
-            vector<uInt> myAnts;
+            vector<unsigned int> myAnts;
             if (filterObsID) {
                 myAnts = _setUIntToVectorUInt(filteredAnts);
             }
@@ -572,7 +572,7 @@ variant* msmetadata::bandwidths(const variant& spws) {
             mymax = spws.toInt();
         }
         else if (type == variant::INTVEC) {
-            Vector<Int> tmp(spws.toIntVec());
+            Vector<int> tmp(spws.toIntVec());
             ThrowIf(
                 min(tmp) < 0,
                 "When specified as an array, no element of spws may be < 0"
@@ -580,7 +580,7 @@ variant* msmetadata::bandwidths(const variant& spws) {
             mymax = max(tmp);
         }
         _checkSpwId(mymax, false);
-        vector<Double> bws = _msmd->getBandWidths();
+        vector<double> bws = _msmd->getBandWidths();
         if (type == variant::BOOLVEC) {
             return new variant(bws);
         }
@@ -593,7 +593,7 @@ variant* msmetadata::bandwidths(const variant& spws) {
             }
         }
         else {
-            vector<Double> ret;
+            vector<double> ret;
             for(auto id : spws.toIntVec()) {
                 ret.push_back(bws[id]);
             }
@@ -613,7 +613,7 @@ long msmetadata::baseband(long spw) {
 
 variant* msmetadata::baselines() {
     _FUNC (
-        Matrix<Bool> baselines = _msmd->getUniqueBaselines();
+        Matrix<bool> baselines = _msmd->getUniqueBaselines();
         vector<bool> values = baselines.tovector();
         vector<ssize_t> shape(baselines.shape().begin( ),baselines.shape().end( ));
         return new variant(values, shape);
@@ -639,7 +639,7 @@ vector<double> msmetadata::chaneffbws(long spw, const std::string& unit, bool as
         if (myunit.empty()) {
             myunit = asvel ? "km/s" : "Hz";
         }
-        vector<QVector<Double> > qvd = _msmd->getChanEffectiveBWs(asvel);
+        vector<QVector<double> > qvd = _msmd->getChanEffectiveBWs(asvel);
         return qvd[spw].getValue(Unit(myunit), true).tovector();
     )
     return vector<double>();
@@ -660,7 +660,7 @@ vector<double> msmetadata::chanres(long spw, const std::string& unit, bool asvel
         if (myunit.empty()) {
             myunit = asvel ? "km/s" : "Hz";
         }
-        vector<QVector<Double> > qvd = _msmd->getChanResolutions(asvel);
+        vector<QVector<double> > qvd = _msmd->getChanResolutions(asvel);
         return qvd[spw].getValue(Unit(myunit), true).tovector();
     )
     return vector<double>();
@@ -722,7 +722,7 @@ variant* msmetadata::corrbit(const variant& spw) {
 variant* msmetadata::corrprodsforpol(long polid) {
     _FUNC(
         _checkPolId(polid, true);
-        Array<Int> prods = _msmd->getCorrProducts()[polid];
+        Array<int> prods = _msmd->getCorrProducts()[polid];
         return new variant(
             vector<long>(prods.begin(), prods.end()),
             vector<ssize_t>(prods.shape().begin(),prods.shape().end())
@@ -747,12 +747,12 @@ vector<long> msmetadata::datadescids(long spw, long pol) {
         auto mymap = _msmd->getSpwIDPolIDToDataDescIDMap();
         vector<long> ddids;
         for(auto iter : mymap) {
-            uInt myspw = iter.first.first;
-            uInt mypol = iter.first.second;
-            uInt ddid = iter.second;
+            unsigned int myspw = iter.first.first;
+            unsigned int mypol = iter.first.second;
+            unsigned int ddid = iter.second;
             if (
-                (spw < 0 || (Int)myspw == spw)
-                && (pol < 0 || (Int)mypol == pol)
+                (spw < 0 || (int)myspw == spw)
+                && (pol < 0 || (int)mypol == pol)
             ) {
                 ddids.push_back(ddid);
             }
@@ -791,8 +791,8 @@ record* msmetadata::exposuretime(
             _checkPolId(polid, true);
         }
         else {
-            std::set<uInt> polids = _msmd->getPolarizationIDs(
-                (uInt)obsid, arrayid, scan, (uInt)spwid
+            std::set<unsigned int> polids = _msmd->getPolarizationIDs(
+                (unsigned int)obsid, arrayid, scan, (unsigned int)spwid
             );
             ThrowIf(
                 polids.empty(),
@@ -809,9 +809,9 @@ record* msmetadata::exposuretime(
                 return nullptr;
             }
         }
-        std::map<std::pair<uInt COMMA uInt> COMMA uInt> ddidMap
+        std::map<std::pair<unsigned int COMMA unsigned int> COMMA unsigned int> ddidMap
             = _msmd->getSpwIDPolIDToDataDescIDMap();
-        std::pair<uInt COMMA uInt> mykey;
+        std::pair<unsigned int COMMA unsigned int> mykey;
         mykey.first = spwid;
         mykey.second = polid;
         ThrowIf(
@@ -820,7 +820,7 @@ record* msmetadata::exposuretime(
             + casacore::ValueToString(spwid) + " and polarization ID "
             + casacore::ValueToString(polid)
         );
-        uInt dataDescID = ddidMap[mykey];
+        unsigned int dataDescID = ddidMap[mykey];
         map<ScanKey COMMA MSMetaData::FirstExposureTimeMap> map2
             = _msmd->getScanToFirstExposureTimeMap(false);
         ScanKey scanKey;
@@ -864,11 +864,11 @@ variant* msmetadata::fieldsforintent(
     const std::string& intent, const bool asnames
 ) {
     _FUNC(
-        std::set<Int> ids; 
+        std::set<int> ids; 
         auto expand = intent.find('*') != std::string::npos;
         if (intent == "*" && _msmd->getIntents().empty()) {
             auto nFields = _msmd->nFields();
-            for (uInt i=0; i<nFields; ++i) {
+            for (unsigned int i=0; i<nFields; ++i) {
                 ids.insert(i);
             }
         }
@@ -1085,7 +1085,7 @@ vector<std::string> msmetadata::intentsforfield(const variant& field) {
                 _msmd->getIntentsForField(field.toString())
             );
         case variant::INT: {
-            Int id = field.toInt();
+            int id = field.toInt();
             ThrowIf(id < 0, "field must be nonnegative if an int.");
             return _setStringToVectorString(
                 _msmd->getIntentsForField(id)
@@ -1134,9 +1134,9 @@ double msmetadata::meanfreq(long spw, const std::string& unit) {
 vector<std::string> msmetadata::namesforfields(const variant& fieldids) {
     _FUNC(
         variant::TYPE myType = fieldids.type();
-        vector<uInt> fieldIDs;
+        vector<unsigned int> fieldIDs;
         if (myType == variant::INT) {
-            Int id = fieldids.toInt();
+            int id = fieldids.toInt();
             if (id < 0) {
                 throw AipsError("Field ID must be nonnegative.");
             }
@@ -1144,7 +1144,7 @@ vector<std::string> msmetadata::namesforfields(const variant& fieldids) {
         }
         else if (myType == variant::INTVEC) {
             auto kk = fieldids.toIntVec();
-            if (min(Vector<Int>(kk)) < 0 ) {
+            if (min(Vector<int>(kk)) < 0 ) {
                 throw AipsError("All field IDs must be nonnegative.");
             }
             fieldIDs = _vectorIntToVectorUInt(kk);
@@ -1166,25 +1166,25 @@ vector<std::string> msmetadata::namesforfields(const variant& fieldids) {
 vector<std::string> msmetadata::namesforspws(const variant& spwids) {
     _FUNC(
         variant::TYPE myType = spwids.type();
-        vector<uInt> spwIDs;
+        vector<unsigned int> spwIDs;
         if (myType == variant::INT) {
-            Int id = spwids.toInt();
+            int id = spwids.toInt();
             ThrowIf(id < 0, "Spectral window ID must be nonnegative.");
             ThrowIf(
-                id >= (Int)_msmd->nSpw(true),
+                id >= (int)_msmd->nSpw(true),
                 "Spectral window ID must be less than total number of spws"
             );
             spwIDs.push_back(id);
         }
         else if (myType == variant::INTVEC) {
             auto kk = spwids.toIntVec();
-            Vector<Int> xx(kk);
+            Vector<int> xx(kk);
             ThrowIf(
                 min(xx) < 0,
                 "All spectral window IDs must be nonnegative."
             );
             ThrowIf(
-                max(xx) >= (Int)_msmd->nSpw(true),
+                max(xx) >= (int)_msmd->nSpw(true),
                 "All spectral window IDs must be less than "
                 "the total number of spws"
             );
@@ -1372,8 +1372,8 @@ record* msmetadata::observatoryposition(const long which) {
 
 record* msmetadata::pointingdirection(long rowid, bool const interpolate, long const initialrow) {
     _FUNC(
-        Int ant1 COMMA ant2;
-        Double time;
+        int ant1 COMMA ant2;
+        double time;
         
         std::pair<casacore::MDirection COMMA casacore::MDirection> pDirs = _msmd->getPointingDirection(
             ant1, ant2, time, rowid, interpolate, initialrow
@@ -1442,9 +1442,9 @@ record* msmetadata::propermotions() {
         vector<std::pair<casacore::Quantity COMMA casacore::Quantity> > mu = _msmd->getProperMotions();
         Record rec;
         Record subrec;
-        uInt n = mu.size();
+        unsigned int n = mu.size();
         Vector<Record> v(2);
-        for (uInt i=0; i<n; ++i) {
+        for (unsigned int i=0; i<n; ++i) {
             QuantumHolder q0(mu[i].first);
             QuantumHolder q1(mu[i].second);
             q0.toRecord(v[0]);
@@ -1462,7 +1462,7 @@ record* msmetadata::refdir(
     const variant& field, const record& epoch
 ) {
     _FUNC(
-        Int id;
+        int id;
         switch (field.type()) {
         case variant::STRING:
             id = *(_msmd->getFieldIDsForField(field.toString()).begin());
@@ -1534,7 +1534,7 @@ variant* msmetadata::restfreqs(long sourceid, long spw) {
         if (ptr) {
             Record mr;
             Record r;
-            uInt i = 0;
+            unsigned int i = 0;
             for (const auto& freq : *ptr) {
                 MeasureHolder mh(freq);
                 mh.toRecord(mr);
@@ -1553,25 +1553,25 @@ variant* msmetadata::restfreqs(long sourceid, long spw) {
 vector<long> msmetadata::rxbands(const variant& spwids) {
     _FUNC(
         variant::TYPE myType = spwids.type();
-        vector<uInt> spwIDs;
+        vector<unsigned int> spwIDs;
         if (myType == variant::INT) {
-            Int id = spwids.toInt();
+            int id = spwids.toInt();
             ThrowIf(id < 0, "Spectral window ID must be nonnegative.");
             ThrowIf(
-                id >= (Int)_msmd->nSpw(true),
+                id >= (int)_msmd->nSpw(true),
                 "Spectral window ID must be less than total number of spws"
             );
             spwIDs.push_back(id);
         }
         else if (myType == variant::INTVEC) {
             auto kk = spwids.toIntVec();
-            Vector<Int> xx(kk);
+            Vector<int> xx(kk);
             ThrowIf(
                 min(xx) < 0,
                 "All spectral window IDs must be nonnegative."
             );
             ThrowIf(
-                max(xx) >= (Int)_msmd->nSpw(true),
+                max(xx) >= (int)_msmd->nSpw(true),
                 "All spectral window IDs must be less than "
                 "the total number of spws"
             );
@@ -1634,13 +1634,13 @@ record* msmetadata::scansforfields(long obsid, long arrayid) {
         _checkObsId(obsid, true);
         auto fieldToScans = _msmd->getFieldToScansMap();
         std::unique_ptr<record> ret(new record());
-        uInt n = fieldToScans.size();
+        unsigned int n = fieldToScans.size();
         ArrayKey ak;
         ak.obsID = obsid;
         ak.arrayID = arrayid;
-        for (uInt i=0; i<n; ++i) {
+        for (unsigned int i=0; i<n; ++i) {
             auto scans = filter(fieldToScans[i], ak);
-            std::set<uInt> scanNums;
+            std::set<unsigned int> scanNums;
             for (const auto& scan: scans) {
                 scanNums.insert(scan.scan);
             }
@@ -1657,13 +1657,13 @@ vector<long> msmetadata::scansforintent(const std::string& intent, long obsid, l
     _FUNC(
         _checkObsId(obsid, false);
         _checkArrayId(arrayid, false);
-        Bool expand = intent.find('*') != std::string::npos;
+        bool expand = intent.find('*') != std::string::npos;
         if (expand) {
             auto mymap = _msmd->getIntentToScansMap();
             auto scanKeys = _idsFromExpansion(mymap, intent);
             auto doAllObs = obsid < 0;
             auto doAllArrays = arrayid < 0;
-            std::set<Int> myScanNumbers;
+            std::set<int> myScanNumbers;
             for (const auto k : scanKeys) {
                 if (
                     (doAllObs || k.obsID == obsid)
@@ -1697,13 +1697,13 @@ record* msmetadata::scansforspws(long obsid, long arrayid) {
         _checkObsId(obsid, true);
         auto spwToScans = _msmd->getSpwToScansMap();
         unique_ptr<record> ret(new record());
-        uInt n = spwToScans.size();
+        unsigned int n = spwToScans.size();
            ArrayKey ak;
         ak.obsID = obsid;
         ak.arrayID = arrayid;
-        for (uInt i=0; i<n; ++i) {
+        for (unsigned int i=0; i<n; ++i) {
             auto scans = filter(spwToScans[i], ak);
-            std::set<uInt> scanNums;
+            std::set<unsigned int> scanNums;
             for (const auto& scan: scans) {
                 scanNums.insert(scan.scan);
             }
@@ -1752,7 +1752,7 @@ vector<std::string> msmetadata::schedule(long obsid) {
 long msmetadata::sideband(long spw) {
     _FUNC (
         _checkSpwId(spw, true);
-        Int ret = _msmd->getNetSidebands()[spw] == 2 ? 1 : -1;
+        int ret = _msmd->getNetSidebands()[spw] == 2 ? 1 : -1;
         return ret;
     )
     return 0;
@@ -1761,7 +1761,7 @@ long msmetadata::sideband(long spw) {
 record* msmetadata::sourcedirs() {
     _FUNC(
         std::vector<casacore::MDirection> mdirs = _msmd->getSourceDirections();
-        uInt i = 0;
+        unsigned int i = 0;
         vector<casacore::MDirection>::const_iterator iter = mdirs.begin();
         vector<casacore::MDirection>::const_iterator end = mdirs.end();
         Record r;
@@ -1782,7 +1782,7 @@ record* msmetadata::sourcetimes() {
     _FUNC(
         auto times = _msmd->getSourceTimes();
         Record r;
-        uInt i = 0;
+        unsigned int i = 0;
         Unit u = times->getUnit();
         for (const auto& t: times->getValue()) {
             casacore::Quantity q(t, u);
@@ -1852,7 +1852,7 @@ variant* msmetadata::spwsforbaseband(long bb, const std::string& sqldmode) {
                 + ". Must be either i(nclude), e(xclude), or o(nly)."
             );
         }
-        map<uInt COMMA set<uInt> > x = _msmd->getBBCNosToSpwMap(sqld);
+        map<unsigned int COMMA set<unsigned int> > x = _msmd->getBBCNosToSpwMap(sqld);
         if (bb >= 0) {
             if (x.find(bb) == x.end()) {
                 return new variant(vector<long>(0));
@@ -1863,9 +1863,9 @@ variant* msmetadata::spwsforbaseband(long bb, const std::string& sqldmode) {
         }
         else {
             record out;
-            std::map<uInt COMMA std::set<uInt> >::const_iterator end = x.end();
+            std::map<unsigned int COMMA std::set<unsigned int> >::const_iterator end = x.end();
             for (
-                std::map<uInt COMMA std::set<uInt> >::const_iterator iter=x.begin();
+                std::map<unsigned int COMMA std::set<unsigned int> >::const_iterator iter=x.begin();
                 iter!=end; iter++
             ) {
                 vector<long> v = _setUIntToVectorInt(iter->second);
@@ -1879,10 +1879,10 @@ variant* msmetadata::spwsforbaseband(long bb, const std::string& sqldmode) {
 
 vector<long> msmetadata::spwsforintent(const std::string& intent) {
     _FUNC(
-        Bool expand = intent.find('*') != std::string::npos;
+        bool expand = intent.find('*') != std::string::npos;
         if (expand) {
-            std::map<String COMMA std::set<uInt> > mymap = _msmd->getIntentToSpwsMap();
-            std::set<Int> ids = _idsFromExpansion(mymap, intent);
+            std::map<String COMMA std::set<unsigned int> > mymap = _msmd->getIntentToSpwsMap();
+            std::set<int> ids = _idsFromExpansion(mymap, intent);
             return _setIntToVectorInt(ids);
         }
         else {
@@ -1984,7 +1984,7 @@ vector<long> msmetadata::spwsforscan(long scan, long obsid, long arrayid) {
             throw AipsError("Scan must be nonnegative");
         }
         auto scanKeys = _getScanKeys(scan, obsid, arrayid);
-        std::set<uInt> spws;
+        std::set<unsigned int> spws;
         for (const auto scanKey : scanKeys) {
             auto t = _msmd->getSpwsForScan(scanKey);
             spws.insert(t.begin(), t.end());
@@ -2032,7 +2032,7 @@ record* msmetadata::statesforscans(long obsid, long arrayid) {
     _FUNC(
         _checkObsId(obsid, false);
         _checkArrayId(arrayid, false);
-        std::map<ScanKey COMMA std::set<Int> > mymap = _msmd->getScanToStatesMap();
+        std::map<ScanKey COMMA std::set<int> > mymap = _msmd->getScanToStatesMap();
         ArrayKey arrayKey;
         arrayKey.obsID = obsid;
         arrayKey.arrayID = arrayid;
@@ -2050,25 +2050,25 @@ record* msmetadata::statesforscans(long obsid, long arrayid) {
 vector<long> msmetadata::subwindows(const variant& spwids) {
     _FUNC(
         variant::TYPE myType = spwids.type();
-        vector<uInt> spwIDs;
+        vector<unsigned int> spwIDs;
         if (myType == variant::INT) {
-            Int id = spwids.toInt();
+            int id = spwids.toInt();
             ThrowIf(id < 0, "Spectral window ID must be nonnegative.");
             ThrowIf(
-                id >= (Int)_msmd->nSpw(true),
+                id >= (int)_msmd->nSpw(true),
                 "Spectral window ID must be less than total number of spws"
             );
             spwIDs.push_back(id);
         }
         else if (myType == variant::INTVEC) {
             auto kk = spwids.toIntVec();
-            Vector<Int> xx(kk);
+            Vector<int> xx(kk);
             ThrowIf(
                 min(xx) < 0,
                 "All spectral window IDs must be nonnegative."
             );
             ThrowIf(
-                max(xx) >= (Int)_msmd->nSpw(true),
+                max(xx) >= (int)_msmd->nSpw(true),
                 "All spectral window IDs must be less than "
                 "the total number of spws"
             );
@@ -2143,7 +2143,7 @@ variant* msmetadata::timesforscan(long scan, long obsid, long arrayid, bool pers
         }
         auto scanKeys = _getScanKeys(scan, obsid, arrayid);
         if (perspw) {
-            std::map<uInt COMMA std::set<Double> > spwToTimes;
+            std::map<unsigned int COMMA std::set<double> > spwToTimes;
             Record ret;
             for (const auto scanKey : scanKeys) {
                 auto mymap = _msmd->getSpwToTimesForScan(scanKey);
@@ -2161,7 +2161,7 @@ variant* msmetadata::timesforscan(long scan, long obsid, long arrayid, bool pers
             for (const auto& kv : spwToTimes) {
                 ret.define(
                     casacore::ValueToString(kv.first) COMMA
-                    Vector<Double>(_setDoubleToVectorDouble(kv.second)
+                    Vector<double>(_setDoubleToVectorDouble(kv.second)
                     )
                 );
             }
@@ -2169,7 +2169,7 @@ variant* msmetadata::timesforscan(long scan, long obsid, long arrayid, bool pers
             return new variant(*rec);
         }
         else {
-            std::set<Double> times;
+            std::set<double> times;
             for (const auto& scanKey : scanKeys) {
                 auto t = _msmd->getTimesForScan(scanKey);
                 times.insert(t.begin(), t.end());
@@ -2217,7 +2217,7 @@ variant* msmetadata::timesforspws(const variant& spws) {
     _FUNC(
         auto type = spws.type();
         std::vector<long> myspws;
-        Int nspw = _msmd->nSpw(True);
+        int nspw = _msmd->nSpw(true);
         // in CASA 6, an empty spws is turned into an int = -1 (as specified in the xml)
         // in CASA 5, an empty spws is left empty and ends up here as a BOOLVEC
         // the xml says that all negative ints means all spws to be returned
@@ -2236,7 +2236,7 @@ variant* msmetadata::timesforspws(const variant& spws) {
         }
         else if(type == variant::INTVEC) {
             myspws = spws.toIntVec();
-            Vector<Int> test(myspws);
+            Vector<int> test(myspws);
             ThrowIf(min(test) < 0, "If spws is an array, all values must be non-negative");
             ThrowIf(
                 max(test) >= nspw,
@@ -2248,15 +2248,15 @@ variant* msmetadata::timesforspws(const variant& spws) {
             ThrowCc("Unsupported type for spws");
         }
         variant ret;
-        auto vec = _msmd->getTimesForSpws(True);
+        auto vec = _msmd->getTimesForSpws(true);
         if (myspws.size() == 1) {
             auto spw = myspws[0];
-            return new variant(vector<Double>(vec[spw].begin(), vec[spw].end()));
+            return new variant(vector<double>(vec[spw].begin(), vec[spw].end()));
         }
         else {
             record x;
             for (const auto& spw: myspws) {
-                vector<Double> times(vec[spw].begin(), vec[spw].end());
+                vector<double> times(vec[spw].begin(), vec[spw].end());
                 x[casacore::ValueToString(spw)] = times;
             }
             return new variant(x);
@@ -2327,7 +2327,7 @@ vector<std::string> msmetadata::_fieldNames(const set<int>& ids) {
         throw AipsError("All provided IDs must be greater than 0");
     }
     return _vectorStringToStdVectorString(
-        _msmd->getFieldNamesForFieldIDs(vector<uInt>(ids.begin(), ids.end()))
+        _msmd->getFieldNamesForFieldIDs(vector<unsigned int>(ids.begin(), ids.end()))
     );
 }
 
@@ -2347,7 +2347,7 @@ void msmetadata::_handleException(const AipsError& x) const {
 }
 
 std::vector<double> msmetadata::_setDoubleToVectorDouble(
-    const std::set<casacore::Double>& inset
+    const std::set<double>& inset
 ) {
     vector<double> output;
     std::copy(inset.begin(), inset.end(), std::back_inserter(output));
@@ -2362,19 +2362,19 @@ std::vector<std::string> msmetadata::_setStringToVectorString(
     return output;
 }
 
-std::vector<long> msmetadata::_setUIntToVectorInt(const std::set<casacore::uInt>& inset) {
+std::vector<long> msmetadata::_setUIntToVectorInt(const std::set<unsigned int>& inset) {
     vector<long> output;
     std::copy(inset.begin(), inset.end(), std::back_inserter(output));
     return output;
 }
 
-std::vector<uInt> msmetadata::_setUIntToVectorUInt(const std::set<casacore::uInt>& inset) {
-    vector<uInt> output;
+std::vector<unsigned int> msmetadata::_setUIntToVectorUInt(const std::set<unsigned int>& inset) {
+    vector<unsigned int> output;
     std::copy(inset.begin(), inset.end(), std::back_inserter(output));
     return output;
 }
 
-std::vector<long> msmetadata::_setIntToVectorInt(const std::set<casacore::Int>& inset) {
+std::vector<long> msmetadata::_setIntToVectorInt(const std::set<int>& inset) {
     vector<long> output;
     std::copy(inset.begin(), inset.end(), std::back_inserter(output));
     return output;
@@ -2392,7 +2392,7 @@ std::vector<long> msmetadata::_vectorIntToVectorLong(const std::vector<int>& ins
     return output;
 }
 
-std::vector<long> msmetadata::_vectorUIntToVectorInt(const std::vector<uInt>& inset) {
+std::vector<long> msmetadata::_vectorUIntToVectorInt(const std::vector<unsigned int>& inset) {
     vector<long> output;
     std::copy(inset.begin(), inset.end(), std::back_inserter(output));
     return output;
@@ -2539,10 +2539,10 @@ std::set<T> msmetadata::_idsFromExpansion(
     return ids;
 }
 
-std::set<Int> msmetadata::_idsFromExpansion(
-    const std::map<String, std::set<uInt> >& mymap, const String& matchString
+std::set<int> msmetadata::_idsFromExpansion(
+    const std::map<String, std::set<unsigned int> >& mymap, const String& matchString
 ) {
-    std::set<Int> ids;
+    std::set<int> ids;
     std::regex re;
     re.assign(_escapeExpansion(matchString));
     for(auto kv : mymap) {

@@ -63,14 +63,14 @@ public:
 
     LinearPolarizationAngleCalculator(
         const SPCIIF image, const casacore::String& outname,
-        casacore::Bool overwrite
+        bool overwrite
     );
 
     virtual ~LinearPolarizationAngleCalculator();
 
     String getClass() const;
 
-    SPIIF compute(Bool radians);
+    SPIIF compute(bool radians);
 
 private:
 

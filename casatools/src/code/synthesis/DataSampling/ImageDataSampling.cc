@@ -44,19 +44,19 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-ImageDataSampling::ImageDataSampling(const ImageInterface<Float>& dirty,
-				     const ImageInterface<Float>& psf,
-				     const ImageInterface<Float>& sigma)
+ImageDataSampling::ImageDataSampling(const ImageInterface<float>& dirty,
+				     const ImageInterface<float>& psf,
+				     const ImageInterface<float>& sigma)
 {
   ImageDataSampling::init(dirty, psf, &sigma, 0.0);
   DataSampling::IDLScript_p="@app_image";
 }
 
-ImageDataSampling::ImageDataSampling(const ImageInterface<Float>& dirty,
-				     const ImageInterface<Float>& psf,
-				     const Float sigma)
+ImageDataSampling::ImageDataSampling(const ImageInterface<float>& dirty,
+				     const ImageInterface<float>& psf,
+				     const float sigma)
 {
-  ImageInterface<Float>* sigmaImagePtr=0;
+  ImageInterface<float>* sigmaImagePtr=0;
   ImageDataSampling::init(dirty, psf, sigmaImagePtr, sigma);
   DataSampling::IDLScript_p="@app_image";
 }
@@ -80,16 +80,16 @@ ImageDataSampling::ImageDataSampling(const ImageDataSampling& other):
 ImageDataSampling::~ImageDataSampling() {
 }
 
-void ImageDataSampling::init(const ImageInterface<Float>& dirty,
-			     const ImageInterface<Float>& psf,
-			     const ImageInterface<Float>* sigmaImagePtr,
-			     const Float sigma)
+void ImageDataSampling::init(const ImageInterface<float>& dirty,
+			     const ImageInterface<float>& psf,
+			     const ImageInterface<float>* sigmaImagePtr,
+			     const float sigma)
 {
 
   ok();
 
-  Int nx = dirty.shape()(0);
-  Int ny = dirty.shape()(1);
+  int nx = dirty.shape()(0);
+  int ny = dirty.shape()(1);
 
   dx_p.resize(IPosition(2, 2, nx*ny)); dx_p=0.0;
   data_p.resize(IPosition(2, nx, ny));  data_p=0.0;
@@ -107,11 +107,11 @@ void ImageDataSampling::init(const ImageInterface<Float>& dirty,
     sigma_p=sigmaImagePtr->getSlice(zero, onePlane, true);
   }
 
-  Int row=0;
-  for (Int iy=0;iy<ny;iy++) {
-    for (Int ix=0;ix<nx;ix++) {
-      dx_p(IPosition(2, 0, row))=Float(ix);
-      dx_p(IPosition(2, 1, row))=Float(iy);
+  int row=0;
+  for (int iy=0;iy<ny;iy++) {
+    for (int ix=0;ix<nx;ix++) {
+      dx_p(IPosition(2, 0, row))=float(ix);
+      dx_p(IPosition(2, 1, row))=float(iy);
       row++;
     }
   }

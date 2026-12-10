@@ -34,8 +34,8 @@ public:
       return false;
     }
   };
-  TimeRangeKey(casacore::Int const field_id, casacore::Int const antenna_id,
-  casacore::Int const feed_id) :
+  TimeRangeKey(int const field_id, int const antenna_id,
+  int const feed_id) :
       meta_(3) {
     meta_[0] = field_id;
     meta_[1] = antenna_id;
@@ -43,22 +43,22 @@ public:
   }
   ~TimeRangeKey() = default;
 private:
-  casacore::Block<casacore::Int> meta_;
+  casacore::Block<int> meta_;
   TimeRangeKey() = delete;
 };
 
-typedef std::pair<casacore::Double, casacore::Double> TimeRange;
+typedef std::pair<double, double> TimeRange;
 typedef std::list<TimeRange> TimeRangeList;
 
 class TimeRangeListTool {
 public:
-  static bool InRange(TimeRange const &timerange, casacore::Double const current_time) {
+  static bool InRange(TimeRange const &timerange, double const current_time) {
     auto const time_from = timerange.first * (1.0 - DBL_EPSILON);
     auto const time_to = timerange.second * (1.0 + DBL_EPSILON);
     return time_from < current_time && current_time < time_to;
   }
 
-  static bool InRange(TimeRangeList const &timerange_list, casacore::Double const current_time) {
+  static bool InRange(TimeRangeList const &timerange_list, double const current_time) {
     for (auto iter = timerange_list.begin(); iter != timerange_list.end(); ++iter) {
       if (InRange(*iter, current_time)) {
         return true;
@@ -75,45 +75,45 @@ public:
 
   // getter
   // get size of the central region in radian
-  casacore::Double getCentralRegion() const {
+  double getCentralRegion() const {
     return central_region_;
   }
-  casacore::Bool isSmoothingActive() const {
+  bool isSmoothingActive() const {
     return do_smooth_;
   }
   // get smoothing size
-  casacore::Int getSmoothingSize() const {
+  int getSmoothingSize() const {
     return smooth_size_;
   }
   // get observing frequency in Hz
-  casacore::Double getObservingFrequency() const {
+  double getObservingFrequency() const {
     return observing_frequency_;
   }
   // get antenna diameter in meter
-  casacore::Double getAntennaDiameter() const {
+  double getAntennaDiameter() const {
     return antenna_diameter_;
   }
 
   // primvary beam size in radian
-  casacore::Double getPrimaryBeamSize() const;
+  double getPrimaryBeamSize() const;
 
   // default smoothing size
-  casacore::Int getDefaultSmoothingSize() const;
+  int getDefaultSmoothingSize() const;
 
   // get radius of the central region in radian
-  casacore::Double getRadius();
+  double getRadius();
 
   // get effective smoothing size
-  casacore::Int getEffectiveSmoothingSize();
+  int getEffectiveSmoothingSize();
 
   // setter
   // set radius of the central region in radian
-  void setCentralRegion(casacore::Double value) {
+  void setCentralRegion(double value) {
     central_region_ = value;
   }
 
   // activate smoothing and set smoothing size
-  void setSmoothing(casacore::Int size) {
+  void setSmoothing(int size) {
     do_smooth_ = true;
     smooth_size_ = size;
   }
@@ -125,40 +125,40 @@ public:
   }
 
   // set observing frequency in Hz
-  void setObservingFrequency(casacore::Double value) {
+  void setObservingFrequency(double value) {
     observing_frequency_ = value;
   }
 
   // set antenna diameter in meter
-  void setAntennaDiameter(casacore::Double value) {
+  void setAntennaDiameter(double value) {
     antenna_diameter_ = value;
   }
 
   // gain calibration
   // based on Stephen White's IDL script
-  void calibrate(casacore::Cube<casacore::Float> const &data,
-  casacore::Vector<casacore::Double> const &time,
-  casacore::Matrix<casacore::Double> const &direction,
-  casacore::Vector<casacore::Double> &gain_time,
-  casacore::Cube<casacore::Float> &gain);
+  void calibrate(casacore::Cube<float> const &data,
+  casacore::Vector<double> const &time,
+  casacore::Matrix<double> const &direction,
+  casacore::Vector<double> &gain_time,
+  casacore::Cube<float> &gain);
   // subspecies that take into account flag (false: valid, true: invalid)
-  void calibrate(casacore::Cube<casacore::Float> const &data,
-  casacore::Cube<casacore::Bool> const &flag,
-  casacore::Vector<casacore::Double> const &time,
-  casacore::Matrix<casacore::Double> const &direction,
-  casacore::Vector<casacore::Double> &gain_time,
-  casacore::Cube<casacore::Float> &gain,
-  casacore::Cube<casacore::Bool> &gain_flag);
+  void calibrate(casacore::Cube<float> const &data,
+  casacore::Cube<bool> const &flag,
+  casacore::Vector<double> const &time,
+  casacore::Matrix<double> const &direction,
+  casacore::Vector<double> &gain_time,
+  casacore::Cube<float> &gain,
+  casacore::Cube<bool> &gain_flag);
 
   // gain calibration implementation
-  void doCalibrate(casacore::Vector<casacore::Double> &gain_time,
-  casacore::Cube<casacore::Float> &gain,
-  casacore::Cube<casacore::Bool> &gain_flag);
+  void doCalibrate(casacore::Vector<double> &gain_time,
+  casacore::Cube<float> &gain,
+  casacore::Cube<bool> &gain_flag);
 
   // find time range that observed central region
-  bool findTimeRange(casacore::Vector<casacore::Double> const &time,
-  casacore::Vector<casacore::Double> const &interval,
-  casacore::Matrix<casacore::Double> const &direction,
+  bool findTimeRange(casacore::Vector<double> const &time,
+  casacore::Vector<double> const &interval,
+  casacore::Matrix<double> const &direction,
       TimeRangeList &timerange);
 
   // apply gain factor
@@ -169,39 +169,39 @@ public:
 
 private:
   // radius of the central region [rad]
-  casacore::Double central_region_;
+  double central_region_;
 
   // flag for smoothing
-  casacore::Bool do_smooth_;
+  bool do_smooth_;
 
   // smoothing size
-  casacore::Int smooth_size_;
+  int smooth_size_;
 
   // parameter for primary beam size determination
   // observing frequency [Hz]
-  casacore::Double observing_frequency_;
+  double observing_frequency_;
 
   // antenna diameter [m]
-  casacore::Double antenna_diameter_;
+  double antenna_diameter_;
 
   // logger
   casacore::LogIO logger_;
 
   // find data within radius
-  void findDataWithinRadius(casacore::Double const radius,
-  casacore::Vector<casacore::Double> const &time,
-  casacore::Cube<casacore::Float> const &data,
-  casacore::Matrix<casacore::Double> const &direction,
-  casacore::Vector<casacore::Double> &gain_time,
-  casacore::Cube<casacore::Float> &gain);
-  void findDataWithinRadius(casacore::Double const radius,
-  casacore::Vector<casacore::Double> const &time,
-  casacore::Cube<casacore::Float> const &data,
-  casacore::Cube<casacore::Bool> const &flag,
-  casacore::Matrix<casacore::Double> const &direction,
-  casacore::Vector<casacore::Double> &gain_time,
-  casacore::Cube<casacore::Float> &gain,
-  casacore::Cube<casacore::Bool> &gain_flag);
+  void findDataWithinRadius(double const radius,
+  casacore::Vector<double> const &time,
+  casacore::Cube<float> const &data,
+  casacore::Matrix<double> const &direction,
+  casacore::Vector<double> &gain_time,
+  casacore::Cube<float> &gain);
+  void findDataWithinRadius(double const radius,
+  casacore::Vector<double> const &time,
+  casacore::Cube<float> const &data,
+  casacore::Cube<bool> const &flag,
+  casacore::Matrix<double> const &direction,
+  casacore::Vector<double> &gain_time,
+  casacore::Cube<float> &gain,
+  casacore::Cube<bool> &gain_flag);
 };
 
 } // namespace casa END

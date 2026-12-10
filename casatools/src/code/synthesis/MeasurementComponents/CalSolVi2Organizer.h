@@ -62,9 +62,9 @@ public:
 
   // Add disk-accesing layer factory
   void addDiskIO(casacore::MeasurementSet* ms,float interval,
-		 casacore::Bool combobs=false,casacore::Bool combscan=false,
-		 casacore::Bool combfld=false,casacore::Bool combspw=false,
-		 casacore::Bool useMSIter2=true,
+		 bool combobs=false,bool combscan=false,
+		 bool combfld=false,bool combspw=false,
+		 bool useMSIter2=true,
                  std::shared_ptr<vi::FrequencySelections> freqSel=nullptr);
 
   // Add spoofed data layer factory
@@ -73,7 +73,7 @@ public:
 
   // Add calibrating layer factory (one way or another)
   void addCalForSolving(float calfactor);
-  void addCalForSolving(VisEquation& ve,const casacore::Bool& corrDepFlags);
+  void addCalForSolving(VisEquation& ve,const bool& corrDepFlags);
 
   // Add chan-averaging layer factory
   void addChanAve(casacore::Vector<int> chanbin);

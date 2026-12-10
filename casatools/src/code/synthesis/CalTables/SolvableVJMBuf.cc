@@ -60,8 +60,8 @@ SolvableVisJonesMBuf::SolvableVisJonesMBuf() : TimeVarVisJonesMBuf()
 
 //----------------------------------------------------------------------------
 
-SolvableVisJonesMBuf::SolvableVisJonesMBuf (const Vector<Int>& calIndices,
-					    const Block<Vector<Int> >& 
+SolvableVisJonesMBuf::SolvableVisJonesMBuf (const Vector<int>& calIndices,
+					    const Block<Vector<int> >& 
 					    indexValues) : 
   TimeVarVisJonesMBuf (calIndices, indexValues)
 {
@@ -103,7 +103,7 @@ SolvableVisJonesMBuf::SolvableVisJonesMBuf (CalIterBase& calIter)
 
 //----------------------------------------------------------------------------
 
-Int SolvableVisJonesMBuf::append (CalTable& calTable)
+int SolvableVisJonesMBuf::append (CalTable& calTable)
 {
 // Append the current calibration buffer to a calibration table
 // Input:
@@ -112,11 +112,11 @@ Int SolvableVisJonesMBuf::append (CalTable& calTable)
 //    append             Int                  No. of rows appended
 //
   // Extend the inherited parent method
-  Int nAdded = CalMainBuffer::append(calTable);
+  int nAdded = CalMainBuffer::append(calTable);
 
   // Compute the rows added in the parent class
-  Int endRow = calTable.nRowMain() - 1;
-  Int startRow = endRow - nAdded + 1;
+  int endRow = calTable.nRowMain() - 1;
+  int startRow = endRow - nAdded + 1;
 
   // Attach a cal table columns accessor
   SolvableVisJonesMCol svjMainCol
@@ -138,7 +138,7 @@ Int SolvableVisJonesMBuf::append (CalTable& calTable)
 
 //----------------------------------------------------------------------------
 
-Int SolvableVisJonesMBuf::nRow()
+int SolvableVisJonesMBuf::nRow()
 {
 // Return the maximum number of rows in the cal buffer
 // Input from private data:
@@ -158,11 +158,11 @@ Int SolvableVisJonesMBuf::nRow()
 //    nRow               Int                  Max. no. of rows in the buffer
 //
   // Extend the inherited parent method
-  Int nRowParent = CalMainBuffer::nRow();
+  int nRowParent = CalMainBuffer::nRow();
 
   // Process each local column individually
-  Vector<Int> colLength(9);
-  Int n = 0;
+  Vector<int> colLength(9);
+  int n = 0;
   colLength(n++) = nRowParent;
   colLength(n++) = totalSolnOk().nelements();
   colLength(n++) = totalFit().nelements();
@@ -183,7 +183,7 @@ Int SolvableVisJonesMBuf::nRow()
 
 //----------------------------------------------------------------------------
 
-Vector<Bool>& SolvableVisJonesMBuf::totalSolnOk()
+Vector<bool>& SolvableVisJonesMBuf::totalSolnOk()
 {
 // TOTAL_SOLUTION_OK data field accessor
 // Input from private data:
@@ -201,7 +201,7 @@ Vector<Bool>& SolvableVisJonesMBuf::totalSolnOk()
 
 //----------------------------------------------------------------------------
 
-Vector<Float>& SolvableVisJonesMBuf::totalFit()
+Vector<float>& SolvableVisJonesMBuf::totalFit()
 {
 // TOTAL_FIT data field accessor
 // Input from private data:
@@ -219,7 +219,7 @@ Vector<Float>& SolvableVisJonesMBuf::totalFit()
 
 //----------------------------------------------------------------------------
 
-Vector<Float>& SolvableVisJonesMBuf::totalFitWgt()
+Vector<float>& SolvableVisJonesMBuf::totalFitWgt()
 {
 // TOTAL_FIT_WEIGHT data field accessor
 // Input from private data:
@@ -237,7 +237,7 @@ Vector<Float>& SolvableVisJonesMBuf::totalFitWgt()
 
 //----------------------------------------------------------------------------
 
-Array<Bool>& SolvableVisJonesMBuf::solnOk()
+Array<bool>& SolvableVisJonesMBuf::solnOk()
 {
 // SOLUTION_OK data field accessor
 // Input from private data:
@@ -255,7 +255,7 @@ Array<Bool>& SolvableVisJonesMBuf::solnOk()
 
 //----------------------------------------------------------------------------
 
-Array<Float>& SolvableVisJonesMBuf::fit()
+Array<float>& SolvableVisJonesMBuf::fit()
 {
 // FIT data field accessor
 // Input from private data:
@@ -273,7 +273,7 @@ Array<Float>& SolvableVisJonesMBuf::fit()
 
 //----------------------------------------------------------------------------
 
-Array<Float>& SolvableVisJonesMBuf::fitWgt()
+Array<float>& SolvableVisJonesMBuf::fitWgt()
 {
 // FIT_WGT data field accessor
 // Input from private data:
@@ -291,7 +291,7 @@ Array<Float>& SolvableVisJonesMBuf::fitWgt()
 
 //----------------------------------------------------------------------------
 
-Array<Bool>& SolvableVisJonesMBuf::flag()
+Array<bool>& SolvableVisJonesMBuf::flag()
 {
 // FLAG data field accessor
 // Input from private data:
@@ -309,7 +309,7 @@ Array<Bool>& SolvableVisJonesMBuf::flag()
 
 //----------------------------------------------------------------------------
 
-Array<Float>& SolvableVisJonesMBuf::snr()
+Array<float>& SolvableVisJonesMBuf::snr()
 {
 // SNR data field accessor
 // Input from private data:
@@ -356,7 +356,7 @@ void SolvableVisJonesMBuf::invalidate()
 
 //----------------------------------------------------------------------------
 
-void SolvableVisJonesMBuf::fillAttributes (const Vector<Int>& /*calIndices*/)
+void SolvableVisJonesMBuf::fillAttributes (const Vector<int>& /*calIndices*/)
 {
 // Resize all attribute columns and set to their default values
 // Input:
@@ -372,7 +372,7 @@ void SolvableVisJonesMBuf::fillAttributes (const Vector<Int>& /*calIndices*/)
 //    fitWgt_p           Array<Float>         Fit weight array
 //
   // Use the maximum number of rows currently defined in the cal buffer
-  uInt nrow = nRow();
+  unsigned int nrow = nRow();
 
   // Process each local column separately
   //
@@ -389,9 +389,9 @@ void SolvableVisJonesMBuf::fillAttributes (const Vector<Int>& /*calIndices*/)
   totalFitWgt() = 0;
 
   // Array-based columns; set to default unit dimensions
-  uInt numSpw = 1;
-  uInt numChan = 1;
-  uInt nJones = 1;
+  unsigned int numSpw = 1;
+  unsigned int numChan = 1;
+  unsigned int nJones = 1;
   IPosition sizeA(5, nJones, nJones, numSpw, numChan, nrow);
 
   // SOLUTION_OK
@@ -427,8 +427,8 @@ GJonesMBuf::GJonesMBuf() : SolvableVisJonesMBuf()
 
 //----------------------------------------------------------------------------
 
-GJonesMBuf::GJonesMBuf (const Vector<Int>& calIndices,
-			const Block<Vector<Int> >& indexValues) : 
+GJonesMBuf::GJonesMBuf (const Vector<int>& calIndices,
+			const Block<Vector<int> >& indexValues) : 
   SolvableVisJonesMBuf (calIndices, indexValues)
 {
 // Construct from a set of cal buffer indices and specified index values
@@ -449,11 +449,11 @@ GJonesMBuf::GJonesMBuf (CalIterBase& calIter)
 
 //----------------------------------------------------------------------------
 
-Bool GJonesMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
+bool GJonesMBuf::fillMatchingRows (const Vector<int>& matchingRows,
 				   const String& sFreqGrpName,
 				   const Complex& sGain,
 				   const MFrequency& sRefFreq,
-				   const Int& sRefAnt)
+				   const int& sRefAnt)
 {
 // Update the calibration solution in each of a set of buffer rows
 // Input:
@@ -464,21 +464,21 @@ Bool GJonesMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
 //    sRefAnt             const Int &            Reference antenna id.
 //
   // Initialization
-  Bool retval = false;
-  Int nMatch = matchingRows.nelements();
+  bool retval = false;
+  int nMatch = matchingRows.nelements();
 
   if (nMatch > 0) {
     retval = true;
     // Update each matched row
-    for (Int i=0; i < nMatch; i++) {
-      uInt row = matchingRows(i);
+    for (int i=0; i < nMatch; i++) {
+      unsigned int row = matchingRows(i);
       freqGrpName()(row) = sFreqGrpName;
 
       // Update all array elements
       IPosition gainShape = gain().shape();
 
-      for (Int recep=0; recep < gainShape(0); recep++) {
-	for (Int spw=0; spw < gainShape(1); spw++) {
+      for (int recep=0; recep < gainShape(0); recep++) {
+	for (int spw=0; spw < gainShape(1); spw++) {
 	  IPosition ipos3(3, recep, spw, row);
 	  // Reference frequency and antenna
 	  refFreqMeas()(ipos3) = sRefFreq;
@@ -502,8 +502,8 @@ DJonesMBuf::DJonesMBuf() : SolvableVisJonesMBuf()
 
 //----------------------------------------------------------------------------
 
-DJonesMBuf::DJonesMBuf (const Vector<Int>& calIndices,
-			const Block<Vector<Int> >& indexValues) : 
+DJonesMBuf::DJonesMBuf (const Vector<int>& calIndices,
+			const Block<Vector<int> >& indexValues) : 
   SolvableVisJonesMBuf (calIndices, indexValues)
 {
 // Construct from a set of cal buffer indices and specified index values
@@ -531,8 +531,8 @@ TJonesMBuf::TJonesMBuf() : SolvableVisJonesMBuf()
 
 //----------------------------------------------------------------------------
 
-TJonesMBuf::TJonesMBuf (const Vector<Int>& calIndices,
-			const Block<Vector<Int> >& indexValues) : 
+TJonesMBuf::TJonesMBuf (const Vector<int>& calIndices,
+			const Block<Vector<int> >& indexValues) : 
   SolvableVisJonesMBuf (calIndices, indexValues)
 {
 // Construct from a set of cal buffer indices and specified index values

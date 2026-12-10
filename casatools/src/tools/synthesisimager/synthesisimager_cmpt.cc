@@ -53,7 +53,7 @@ namespace casac {
       bool oldvi // default value = false
   )
 {
-  Bool vi1_l = oldvi;
+  bool vi1_l = oldvi;
   vi1_l = (getenv("VI1") != NULL);
   if ((not itsImager) or forceNew) {
     itsImager = (not vi1_l) ?
@@ -97,7 +97,7 @@ synthesisimager::setdata(const std::string& msname,
 			    const bool usescratch,
 			    const bool readonly,
 			    const bool incrmodel) {
-	Bool rstat=false;
+	bool rstat=false;
 	 try {
 	   //if( ! itsImager ) itsImager = new SynthesisImagerVi2();
                  itsImager = makeSI();
@@ -118,7 +118,7 @@ synthesisimager::setdata(const std::string& msname,
 bool 
 synthesisimager::selectdata(const casac::record& selpars)
 {
-  Bool rstat(false);
+  bool rstat(false);
   
   try 
     {
@@ -162,7 +162,7 @@ synthesisimager::selectdata(const casac::record& selpars)
 
 
       leDataParams=itsImager->tuneSelectData();
-      for (uInt k=0; k < leDataParams.nelements(); ++k){
+      for (unsigned int k=0; k < leDataParams.nelements(); ++k){
           outRec.defineRecord("ms"+casacore::ValueToString(k), leDataParams[k].toRecord() );
 
       }
@@ -201,7 +201,7 @@ synthesisimager::selectdata(const casac::record& selpars)
   }
 bool synthesisimager::defineimage(const casac::record& impars, const casac::record& gridpars)
 {
-  Bool rstat(false);
+  bool rstat(false);
   *itsLog << casacore::LogOrigin("synthesisimager", __func__);
   try {
     //if( ! itsImager ) itsImager = new SynthesisImager();
@@ -217,7 +217,7 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
       //Or A known planet
       //Or special case
       casacore::MDirection::Types refType;
-      Bool trackingNearSource= (Table::isReadable(pcen, False)) ||
+      bool trackingNearSource= (Table::isReadable(pcen, false)) ||
         ((casacore::MDirection::getType(refType, pcen)) &&
         (refType > casacore::MDirection::N_Types && 
          refType < casacore::MDirection:: N_Planets)) ||
@@ -249,14 +249,14 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
     gpars.fromRecord( *grecpars );
 
     if (gpars.gridder == "singledish")
-      ipars.fromRecord(*irecpars, True);
+      ipars.fromRecord(*irecpars, true);
     else
       ipars.fromRecord(*irecpars);
 
-    ipars.trackSource=False;
+    ipars.trackSource=false;
     if(movingSource != casacore::String("")){
       itsImager->setMovingSource(movingSource);
-      ipars.trackSource=True;
+      ipars.trackSource=true;
       ipars.movingSource=movingSource;
       casacore::MDirection::Types refType;
       if((casacore::MDirection::getType(refType, movingSource)) && (refType > casacore::MDirection::N_Types && refType < casacore::MDirection:: N_Planets ))
@@ -326,7 +326,7 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
 			    const float rotatepastep          //=5.0
 			    )
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   try 
     {
@@ -334,7 +334,7 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
       //if( ! itsImager ) itsImager = new SynthesisImager();   // any more here ?
       itsImager = makeSI();
       // Check nx, ny
-      Int nX, nY;
+      int nX, nY;
       nX=nx;
       nY=ny;
       if(nY < 1)
@@ -433,7 +433,7 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
 
 bool synthesisimager::normalizerinfo(const casac::record& normpars)
 {
-  Bool rstat(false);
+  bool rstat(false);
   *itsLog << casacore::LogOrigin("synthesisimager", __func__);
   try 
     {
@@ -472,7 +472,7 @@ bool synthesisimager::setweighting(const std::string& type,
 				   const ::casac::variant& filterbpa */
 				   )
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   try 
     {
@@ -506,7 +506,7 @@ bool synthesisimager::setweighting(const std::string& type,
 
   bool synthesisimager::makepsf()
   {
-    Bool rstat(false);
+    bool rstat(false);
     
     try {
       
@@ -540,7 +540,7 @@ bool synthesisimager::setweighting(const std::string& type,
 
   bool synthesisimager::drygridding(const std::vector<std::string>& cfList)
   {
-    Bool rstat(false);
+    bool rstat(false);
     
     try {
       
@@ -562,7 +562,7 @@ bool synthesisimager::setweighting(const std::string& type,
 				    const bool aTermOn,
 				    const bool conjBeams)
   {
-    Bool rstat(false);
+    bool rstat(false);
     
     try {
       
@@ -580,7 +580,7 @@ bool synthesisimager::setweighting(const std::string& type,
 
   bool synthesisimager::reloadcfcache()
   {
-    Bool rstat(false);
+    bool rstat(false);
     
     try {
       
@@ -596,7 +596,7 @@ bool synthesisimager::setweighting(const std::string& type,
 
   bool synthesisimager::predictmodel()
   {
-    Bool rstat(false);
+    bool rstat(false);
     
     try {
       
@@ -612,7 +612,7 @@ bool synthesisimager::setweighting(const std::string& type,
 
 bool synthesisimager::executemajorcycle(const casac::record& controls)
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   try {
 
@@ -629,7 +629,7 @@ bool synthesisimager::executemajorcycle(const casac::record& controls)
 
   bool synthesisimager::makepb()
   {
-    Bool rstat(false);
+    bool rstat(false);
     
     try {
       
@@ -645,7 +645,7 @@ bool synthesisimager::executemajorcycle(const casac::record& controls)
 
 bool synthesisimager::makesdimage()
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   try {
 
@@ -662,7 +662,7 @@ bool synthesisimager::makesdimage()
 bool synthesisimager::makeimage(const std::string& type, const std::string& image,
                        const std::string& compleximage, const long model)
 {
-  Bool rstat(true);
+  bool rstat(true);
 
   try {
     itsImager = makeSI();
@@ -678,7 +678,7 @@ bool synthesisimager::makeimage(const std::string& type, const std::string& imag
 
 bool synthesisimager::makesdpsf()
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   try {
 
@@ -696,7 +696,7 @@ bool synthesisimager::makesdpsf()
 }
 bool synthesisimager::unlockimages(const long id)
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   try {
 
@@ -731,29 +731,29 @@ std::string synthesisimager::getImageName(const long facetId, const std::string&
         itsImager = makeSI();
         std::shared_ptr<SIImageStore> itsImStore (itsImager->imageStore(facetId));
         if (imageId == "MASK") {
-            rstat = itsImStore->mask((casacore::uInt)taylorTerm)->name();
+            rstat = itsImStore->mask((unsigned int)taylorTerm)->name();
         } else if (imageId == "PSF") {
-            rstat = itsImStore->psf((casacore::uInt)taylorTerm)->name();
+            rstat = itsImStore->psf((unsigned int)taylorTerm)->name();
         } else if (imageId == "MODEL") {
-            rstat = itsImStore->model((casacore::uInt)taylorTerm)->name();
+            rstat = itsImStore->model((unsigned int)taylorTerm)->name();
         } else if (imageId == "RESIDUAL") {
-            rstat = itsImStore->residual((casacore::uInt)taylorTerm)->name();
+            rstat = itsImStore->residual((unsigned int)taylorTerm)->name();
         } else if (imageId == "WEIGHT") {
-            rstat = itsImStore->weight((casacore::uInt)taylorTerm)->name();
+            rstat = itsImStore->weight((unsigned int)taylorTerm)->name();
         } else if (imageId == "IMAGE") {
-            rstat = itsImStore->image((casacore::uInt)taylorTerm)->name();
+            rstat = itsImStore->image((unsigned int)taylorTerm)->name();
         } else if (imageId == "SUMWT") {
-            rstat = itsImStore->sumwt((casacore::uInt)taylorTerm)->name();
+            rstat = itsImStore->sumwt((unsigned int)taylorTerm)->name();
         } else if (imageId == "GRIDWT") {
             throw AipsError("Retrieval of gridwt image name not supported at this time.");
         } else if (imageId == "PB") {
-            rstat = itsImStore->pb((casacore::uInt)taylorTerm)->name();
+            rstat = itsImStore->pb((unsigned int)taylorTerm)->name();
         } else if (imageId == "FORWARDGRID") {
-            rstat = itsImStore->forwardGrid((casacore::uInt)taylorTerm)->name();
+            rstat = itsImStore->forwardGrid((unsigned int)taylorTerm)->name();
         } else if (imageId == "BACKWARDGRID") {
-            rstat = itsImStore->backwardGrid((casacore::uInt)taylorTerm)->name();
+            rstat = itsImStore->backwardGrid((unsigned int)taylorTerm)->name();
         } else if (imageId == "IMAGEPBCOR") {
-            rstat = itsImStore->imagepbcor((casacore::uInt)taylorTerm)->name();
+            rstat = itsImStore->imagepbcor((unsigned int)taylorTerm)->name();
         } else {
             throw AipsError("Image id \""+imageId+"\" not recognized.");
         }
@@ -814,7 +814,7 @@ long synthesisimager::updatenchan()
   }
   bool synthesisimager::setweightdensity(const std::string& wgtdensity )
   {
-    Bool rstat(false);
+    bool rstat(false);
     
     try {
       
@@ -831,7 +831,7 @@ long synthesisimager::updatenchan()
 bool
 synthesisimager::initmpi()
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   try 
     {
@@ -876,7 +876,7 @@ bool synthesisimager::releasempi(){
 
 bool synthesisimager::inithpg()
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   try 
     {
@@ -904,7 +904,7 @@ bool synthesisimager::hpg_enabled()
 bool
 synthesisimager::done()
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   try 
     {

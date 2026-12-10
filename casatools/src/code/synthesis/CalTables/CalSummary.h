@@ -94,42 +94,42 @@ public:
   ~CalSummary();
 
 // Retrieve number of rows
-   casacore::Int nrow() const;
+   int nrow() const;
  
 // Retrieve caltable name
    const casacore::String name() const;
 
 // Set a new CT. 
-   casacore::Bool setCT (CalTable& ct);
+   bool setCT (CalTable& ct);
 
 // List all header information.
-   void list (casacore::LogIO& os, casacore::Bool verbose=false) const;
+   void list (casacore::LogIO& os, bool verbose=false) const;
 
 // List a title for the Summary.
    void listTitle (casacore::LogIO& os) const;
 
 // List convenient groupings of tables:
 // List where CT obtained (Observation table)
-   void listWhere (casacore::LogIO& os, casacore::Bool verbose=false) const;
+   void listWhere (casacore::LogIO& os, bool verbose=false) const;
 // List what was observed (Field and Main tables)
-   void listWhat (casacore::LogIO& os, casacore::Bool verbose=false) const;
+   void listWhat (casacore::LogIO& os, bool verbose=false) const;
 // List how data were obtained (SpectralWindow and Antenna tables)
-   void listHow (casacore::LogIO& os, casacore::Bool verbose=false) const;
+   void listHow (casacore::LogIO& os, bool verbose=false) const;
 
 // List main table
-   void listMain (casacore::LogIO& os, casacore::Bool verbose=false) const;
+   void listMain (casacore::LogIO& os, bool verbose=false) const;
 
 // List subtables
 // <group>
-   void listObservation (casacore::LogIO& os, casacore::Bool verbose=false) const;
-   void listField (casacore::LogIO& os, casacore::Bool verbose=false) const;
-   void listAntenna (casacore::LogIO& os, casacore::Bool verbose=false) const;
-   void listSpectralWindow (casacore::LogIO& os, casacore::Bool verbose=false) const;
+   void listObservation (casacore::LogIO& os, bool verbose=false) const;
+   void listField (casacore::LogIO& os, bool verbose=false) const;
+   void listAntenna (casacore::LogIO& os, bool verbose=false) const;
+   void listSpectralWindow (casacore::LogIO& os, bool verbose=false) const;
    void listHistory (casacore::LogIO& os) const;
 // </group>
 
 // List table size summary
-   void listTables (casacore::LogIO& os, casacore::Bool verbose=false) const;
+   void listTables (casacore::LogIO& os, bool verbose=false) const;
 
 private:
 // Pointer to CalTable 
@@ -153,7 +153,7 @@ private:
    void clearFormatFlags (casacore::LogIO& os) const;
 
 // For keeping track of the number of vis per field
-   mutable casacore::Vector<casacore::Int> nVisPerField_;
+   mutable casacore::Vector<int> nVisPerField_;
 
 };
 

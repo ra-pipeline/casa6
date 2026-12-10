@@ -78,9 +78,9 @@ namespace casa{
       {
 	name << Dir << "/" << aux;
 	File file(name.str());
-	Int Npa=0,Nw=0;
+	int Npa=0,Nw=0;
 	ifstream aux;
-	Bool readFromFile=false;
+	bool readFromFile=false;
 	if (file.exists() && file.isRegular()) 
 	  {
 	    readFromFile=true;
@@ -99,13 +99,13 @@ namespace casa{
 	    XSup.resize(s,true);
 	    YSup.resize(s,true);
 	    Sampling.resize(Npa,true);
-	    for(Int i=0;i<Npa;i++)
+	    for(int i=0;i<Npa;i++)
 	      {
-		Float pa, S;
-		Int XS, YS;
+		float pa, S;
+		int XS, YS;
 		s[2]=i;
 		aux >> pa;
-		for(Int iw=0;iw<Nw;iw++)
+		for(int iw=0;iw<Nw;iw++)
 		  {
 		    s[0]=iw;
 		    aux >> XS >> YS;
@@ -132,9 +132,9 @@ namespace casa{
   {
     if (OTODone()==false)
       {
-	for(Int i=0;i<(Int)memCache2_p.nelements();i++)
+	for(int i=0;i<(int)memCache2_p.nelements();i++)
 	  memCache2_p[i].initPolMaps(polMap, conjPolMap);
-	for(Int i=0;i<(Int)memCacheWt2_p.nelements();i++)
+	for(int i=0;i<(int)memCacheWt2_p.nelements();i++)
 	  memCacheWt2_p[i].initPolMaps(polMap, conjPolMap);
 	OTODone_p=true;
       }
@@ -142,37 +142,37 @@ namespace casa{
   //
   //-----------------------------------------------------------------------
   //
-  void CFCache::summarize(CFStoreCacheType2& memStore, const String& message, const Bool cfsInfo)
+  void CFCache::summarize(CFStoreCacheType2& memStore, const String& message, const bool cfsInfo)
   {
     LogOrigin logOrigin("CFCache", "summarize");
     LogIO log_l(logOrigin);
 
     IPosition cfsShp=memStore[0].getShape();
-    Int ipol=0;
+    int ipol=0;
 
     if (cfsInfo)
       {
 	log_l << "PA: ";
-	for (Int iBL=0; iBL<cfsShp(1); iBL++)
-	  for (Int iPA=0; iPA<cfsShp(0); iPA++)
+	for (int iBL=0; iBL<cfsShp(1); iBL++)
+	  for (int iPA=0; iPA<cfsShp(0); iPA++)
 	    {
-	      Quantity pa; Int ant1, ant2;
+	      Quantity pa; int ant1, ant2;
 	      memStore[0].getParams(pa, ant1, ant2, iPA, iBL);
 	      log_l << pa.getValue("deg") << " ";
 	    }
 	log_l << LogIO::POST;
       }
     log_l << message << LogIO::POST;
-    for(Int iBL=0; iBL<cfsShp(1); iBL++)
-      for(Int iPA=0; iPA<cfsShp(0); iPA++)
+    for(int iBL=0; iBL<cfsShp(1); iBL++)
+      for(int iPA=0; iPA<cfsShp(0); iPA++)
 	{
 	  CFBuffer& cfb=memStore[0](iPA,iBL);
 	  IPosition cfbShp=cfb.getShape();
-	  for (Int iw=0; iw<cfbShp[1]; iw++)
+	  for (int iw=0; iw<cfbShp[1]; iw++)
 	    {
 	      log_l << "Support Size (w:"<< iw << ", PA:" << iPA << ", BL:" << iBL << ", C:*): ";
 	      {
-		for (Int inu=0; inu<cfbShp[0]; inu++)
+		for (int inu=0; inu<cfbShp[0]; inu++)
 		  {
 		    CFCell& cc=cfb(inu,iw,ipol);
 		    if (cc.storage_p != nullptr)
@@ -213,8 +213,8 @@ namespace casa{
   void CFCache::initCacheFromList2(const String& path, 
 				   const Vector<String>& cfFileNames, 
 				   const Vector<String>& cfWtFileNames, 
-				   Float selectedPA, Float dPA,
-				   const Int verbose)
+				   float selectedPA, float dPA,
+				   const int verbose)
   {
     Vector<String> cf, wtcf;
     cf=cfFileNames;
@@ -227,7 +227,7 @@ namespace casa{
     //summarize(memCacheWt2_p, "WTCFS", false);
   }
 
-  void CFCache::setLazyFill(const Bool& lazyFill)
+  void CFCache::setLazyFill(const bool& lazyFill)
   {
     loadPixBuf_p=!lazyFill;
     if (lazyFill)
@@ -237,7 +237,7 @@ namespace casa{
       }
   }
 
-  void CFCache::initCache2(Bool verbose, Float selectedPA, Float dPA)
+  void CFCache::initCache2(bool verbose, float selectedPA, float dPA)
   {
     LogOrigin logOrigin("CFCache", "initCache2");
     LogIO log_l(logOrigin);
@@ -263,7 +263,7 @@ namespace casa{
     memCache2_p[0].primeTheCFB();
     memCacheWt2_p[0].primeTheCFB();
 
-    Double memUsed0,memUsed1;
+    double memUsed0,memUsed1;
     String memUnit="B";
     memUsed0=memCache2_p[0].memUsage();
     memUsed1=memCacheWt2_p[0].memUsage();
@@ -285,13 +285,13 @@ namespace casa{
   //
   void CFCache::fillCFListFromDisk(const Vector<String>& fileNames, 
 				   const String& CFCDir, CFStoreCacheType2& memStore,
-				   Bool showInfo, Float selectPAVal, Float dPA,
-				   const Int verbose)
+				   bool showInfo, float selectPAVal, float dPA,
+				   const int verbose)
   {
     LogOrigin logOrigin("CFCache", "fillCFListFromDisk");
     LogIO log_l(logOrigin);
     (void)showInfo;
-    Bool selectPA = (fabs(selectPAVal) <= 360.0);
+    bool selectPA = (fabs(selectPAVal) <= 360.0);
     try
       {
 	if (memStore.nelements() == 0) memStore.resize(1,true);
@@ -305,17 +305,17 @@ namespace casa{
 	    // Gather the list of PA values
 	    //
 	    {
-	      ProgressMeter pm(1.0, Double(fileNames.nelements()),
+	      ProgressMeter pm(1.0, double(fileNames.nelements()),
 			       "Reading CFCache aux. info.", "","","",true);
-	      for (uInt i=0; i < fileNames.nelements(); i++)
+	      for (unsigned int i=0; i < fileNames.nelements(); i++)
 		{
 		  PagedImage<Complex> thisCF(CFCDir+'/'+fileNames[i]);
 		  TableRecord miscinfo = thisCF.miscInfo();
-		  Double  paVal;
+		  double  paVal;
 		  //UNUSED: Double  wVal; Int mVal;
 		  miscinfo.get("ParallacticAngle",paVal);
 		  paList_p.push_back(paVal);
-		  pm.update(Double(i));
+		  pm.update(double(i));
 		}
 	    }
 	    //
@@ -334,22 +334,22 @@ namespace casa{
 
 	    TableRecord miscInfo;
 	    {
-	      ProgressMeter pm(1.0, Double(fileNames.nelements()),
+	      ProgressMeter pm(1.0, double(fileNames.nelements()),
 			       "Loading CFs", "","","",true);
-	      for (uInt i=0; i < fileNames.nelements(); i++)
+	      for (unsigned int i=0; i < fileNames.nelements(); i++)
 		{
-		  Double paVal, wVal, fVal, sampling, conjFreq; Int mVal, xSupport, ySupport, conjPoln;
+		  double paVal, wVal, fVal, sampling, conjFreq; int mVal, xSupport, ySupport, conjPoln;
 		  CoordinateSystem coordSys;
 
 		  miscInfo = SynthesisUtils::getCFParams(Dir,fileNames[i], pixBuf, coordSys,  sampling, paVal, 
 			      xSupport, ySupport, fVal, wVal, mVal,conjFreq, conjPoln,false);
 		
-		  Bool pickThisCF=true;
+		  bool pickThisCF=true;
 		  if (selectPA) pickThisCF = (fabs(paVal - selectPAVal) <= dPA);
 		  if (pickThisCF)
 		    {
-		      Int ipos; SynthesisUtils::stdNearestValue(paList_p, (Float)paVal,ipos);
-		      uInt paPos=ipos;
+		      int ipos; SynthesisUtils::stdNearestValue(paList_p, (float)paVal,ipos);
+		      unsigned int paPos=ipos;
 		  
 		      if (paPos < paList_p.size())
 			{
@@ -360,10 +360,10 @@ namespace casa{
 			  //cerr << paPos << " " << fileNames[i] << endl;
 			}
 		    }
-		  pm.update(Double(fileNames.nelements()));
+		  pm.update(double(fileNames.nelements()));
 		}
 	    }
-	    for (uInt ipa=0; ipa < cfCacheTable_l.size(); ipa++)
+	    for (unsigned int ipa=0; ipa < cfCacheTable_l.size(); ipa++)
 	      {
 		//
 		// Resize the CFStore (poorly named private variable
@@ -381,9 +381,9 @@ namespace casa{
 		// the current ipa index.  Sort them.  And convert
 		// them into a list of unique entires.
 		//
-		vector<Double> fList(cfCacheTable_l[ipa].freqList), 
+		vector<double> fList(cfCacheTable_l[ipa].freqList), 
 		  wList(cfCacheTable_l[ipa].wList);
-		vector<Int> mList(cfCacheTable_l[ipa].muellerList);
+		vector<int> mList(cfCacheTable_l[ipa].muellerList);
 		sort( fList.begin(), fList.end() );
 		sort( wList.begin(), wList.end() );
 		sort( mList.begin(), mList.end() );
@@ -391,9 +391,9 @@ namespace casa{
 		wList.erase(SynthesisUtils::Unique(wList.begin(), wList.end()), wList.end());
 		mList.erase(SynthesisUtils::Unique(mList.begin(), mList.end()), mList.end());
 		PolMapType muellerElements;
-		Int npol=mList.size();
+		int npol=mList.size();
 		muellerElements.resize(npol);
-		for (Int ii=0;ii<npol;ii++)
+		for (int ii=0;ii<npol;ii++)
 		  {
 		    muellerElements[ii].resize(1);
 		    muellerElements[ii][0]=mList[ii];
@@ -403,10 +403,10 @@ namespace casa{
 		// have no wterm.
 		//
 		//CFB::resize() below also sets the supplied value for all CFCells
-		Double wIncr=0;
+		double wIncr=0;
 		if (miscInfo.isDefined("WIncr")) miscInfo.get("WIncr", wIncr);
-        Vector<Double> const wListV(wList);
-        Vector<Double> const fListV(fList);
+        Vector<double> const wListV(wList);
+        Vector<double> const fListV(fList);
 		cfb->resize(wIncr,0.0,wListV,fListV,
 			    muellerElements,muellerElements,muellerElements,muellerElements);
 		cfb->setPA(paList_p[ipa]);
@@ -415,17 +415,17 @@ namespace casa{
 		// Now go over the list of fileNames corresponding to
 		// the current PA value and them the current CFBuffer.
 		//
-		for (uInt nf=0; nf<fileNames.size(); nf++)
+		for (unsigned int nf=0; nf<fileNames.size(); nf++)
 		  {
-		    Double paVal, wVal, fVal, sampling, conjFreq; 
-		    Int mVal, xSupport, ySupport, conjPoln;
+		    double paVal, wVal, fVal, sampling, conjFreq; 
+		    int mVal, xSupport, ySupport, conjPoln;
 		    CoordinateSystem coordSys;
 		    //
 		    // Get the parameters from the CF file (including the pixel buffer this time)
 		    //
 		    //Bool loadPixBuf=False;
 		    TableRecord miscInfo = SynthesisUtils::getCFParams(Dir,fileNames[nf], pixBuf, coordSys,  sampling, paVal, 
-								       xSupport, ySupport, fVal, wVal, mVal, conjFreq, conjPoln,loadPixBuf_p,True);
+								       xSupport, ySupport, fVal, wVal, mVal, conjFreq, conjPoln,loadPixBuf_p,true);
 		    //
 		    // Get the storage buffer from the CFBuffer and
 		    // fill it in what we got from the getCFParams
@@ -443,7 +443,7 @@ namespace casa{
 		      }
 
 
-		    Int fndx,wndx, mndx;
+		    int fndx,wndx, mndx;
 		    SynthesisUtils::stdNearestValue(fList, fVal, fndx);
 		    SynthesisUtils::stdNearestValue(wList, wVal, wndx);
 		    SynthesisUtils::stdNearestValue(mList, mVal, mndx);
@@ -483,8 +483,8 @@ namespace casa{
   //
   void CFCache::fillCFSFromDisk(const Directory dirObj, const String& pattern, 
 				CFStoreCacheType2& memStore,
-				Bool showInfo, Float selectPAVal, Float dPA, 
-				const Int verbose)
+				bool showInfo, float selectPAVal, float dPA, 
+				const int verbose)
   {
     LogOrigin logOrigin("CFCache", "fillCFSFromDisk");
     LogIO log_l(logOrigin);
@@ -512,12 +512,12 @@ namespace casa{
   TableRecord CFCache::getCFParams(const String& fileName,
 				   Array<Complex>& pixelBuffer,
 				   CoordinateSystem& coordSys, 
-				   Double& sampling,
-				   Double& paVal,
-				   Int& xSupport, Int& ySupport,
-				   Double& fVal, Double& wVal, Int& mVal,
-				   Double& conjFreq, Int& conjPoln,
-				   Bool loadPixels)
+				   double& sampling,
+				   double& paVal,
+				   int& xSupport, int& ySupport,
+				   double& fVal, double& wVal, int& mVal,
+				   double& conjFreq, int& conjPoln,
+				   bool loadPixels)
   {
     try
       {
@@ -533,10 +533,10 @@ namespace casa{
 	miscinfo.get("Sampling", sampling);
 	miscinfo.get("ConjFreq", conjFreq);
 	miscinfo.get("ConjPoln", conjPoln);
-	Int index= thisCF.coordinates().findCoordinate(Coordinate::SPECTRAL);
+	int index= thisCF.coordinates().findCoordinate(Coordinate::SPECTRAL);
 	coordSys = thisCF.coordinates();
 	SpectralCoordinate spCS = coordSys.spectralCoordinate(index);
-	fVal=static_cast<casacore::Float>(spCS.referenceValue()(0));
+	fVal=static_cast<float>(spCS.referenceValue()(0));
 	return miscinfo;
       }
     catch(AipsError& x)
@@ -572,12 +572,12 @@ namespace casa{
   //
   //-----------------------------------------------------------------------
   //
-  Long CFCache::size()
+  long CFCache::size()
   {
-    Long s=0;
-    for(uInt i=0;i<memCache_p.nelements();i++)
+    long s=0;
+    for(unsigned int i=0;i<memCache_p.nelements();i++)
       s+=memCache_p[0].data->size();
-    for(uInt i=0;i<memCacheWt_p.nelements();i++)
+    for(unsigned int i=0;i<memCacheWt_p.nelements();i++)
       s+=memCacheWt_p[0].data->size();
 
     return s*sizeof(Complex);
@@ -586,11 +586,11 @@ namespace casa{
   //-----------------------------------------------------------------------
   //
   void CFCache::makeFTCoordSys(const CoordinateSystem& coords,
-			       const Int& convSize,
-			       const Vector<Double>& ftRef,
+			       const int& convSize,
+			       const Vector<double>& ftRef,
 			       CoordinateSystem& ftCoords)
   {
-    Int directionIndex;
+    int directionIndex;
 
     ftCoords = coords;
     directionIndex=ftCoords.findCoordinate(Coordinate::DIRECTION);
@@ -602,16 +602,16 @@ namespace casa{
     DirectionCoordinate dc;//=coords.directionCoordinate(directionIndex);
     //	AlwaysAssert(directionIndex>=0, AipsError);
     dc=coords.directionCoordinate(directionIndex);
-    Vector<Bool> axes(2); axes(0)=axes(1)=true;//axes(2)=true;
-    Vector<Int> shape(2,convSize);
+    Vector<bool> axes(2); axes(0)=axes(1)=true;//axes(2)=true;
+    Vector<int> shape(2,convSize);
 
     //cerr << "CFC: " << shape << endl;
 
-    Vector<Double>ref(4);
+    Vector<double>ref(4);
     ref(0)=ref(1)=ref(2)=ref(3)=0;
     dc.setReferencePixel(ref);
     Coordinate* ftdc=dc.makeFourierCoordinate(axes,shape);
-    Vector<Double> refVal;
+    Vector<double> refVal;
     refVal=ftdc->referenceValue();
     // refVal(0)=refVal(1)=0;
     // ftdc->setReferenceValue(refVal);
@@ -625,17 +625,17 @@ namespace casa{
   //
   //-------------------------------------------------------------------------
   //
-  Int CFCache::addToMemCache(CFStoreCacheType& memCache_l, 
-			     Float pa, CFType* cf, 
+  int CFCache::addToMemCache(CFStoreCacheType& memCache_l, 
+			     float pa, CFType* cf, 
 			     CoordinateSystem& coords,
-			     Vector<Int>& xConvSupport,
-			     Vector<Int>& yConvSupport,
-			     Float convSampling)
+			     Vector<int>& xConvSupport,
+			     Vector<int>& yConvSupport,
+			     float convSampling)
   {
-    Float dPA=paCD_p.getParAngleTolerance().getValue("rad");
+    float dPA=paCD_p.getParAngleTolerance().getValue("rad");
 
-    Int where=-1, wConvSize = cf->shape()(CFDefs::NWPOS);
-    Bool found=searchConvFunction(where, pa, dPA);
+    int where=-1, wConvSize = cf->shape()(CFDefs::NWPOS);
+    bool found=searchConvFunction(where, pa, dPA);
     //
     // If the PA value was not found, the return value in "where" is
     // the negative of the location in which the PA value should be
@@ -648,10 +648,10 @@ namespace casa{
     // MEM cache.  Note that if the arrays are already of size
     // where+1, Array<>::resize() is a no-op.
     //
-    Int N=memCache_l.nelements();
+    int N=memCache_l.nelements();
 
     memCache_l.resize(max(N,where+1), true);
-    if ((Int)paList.nelements() <= where)
+    if ((int)paList.nelements() <= where)
       {
 	IPosition s(2,wConvSize,where+1);
 	paList.resize(where+1,true);
@@ -665,7 +665,7 @@ namespace casa{
     if (!found)
       {
 	paList[where] = pa;
-	for(Int iw=0;iw<wConvSize;iw++)
+	for(int iw=0;iw<wConvSize;iw++)
 	  {
 	    YSup(iw,where) = xConvSupport(iw);
 	    XSup(iw,where) = yConvSupport(iw);
@@ -677,9 +677,9 @@ namespace casa{
     //
     if (memCache_l[where].null())
       {
-	Vector<Float> sampling(1);sampling[0]=convSampling;
+	Vector<float> sampling(1);sampling[0]=convSampling;
 
-	Int maxXSup=max(xConvSupport), maxYSup=max(yConvSupport);
+	int maxXSup=max(xConvSupport), maxYSup=max(yConvSupport);
 	memCache_l[where] = CFStore(cf,coords,sampling,
 				    xConvSupport,yConvSupport,
 				    maxXSup,maxYSup,Quantity(pa,"rad"),
@@ -691,22 +691,22 @@ namespace casa{
   //-------------------------------------------------------------------------
   // Write the conv. functions from the mem. cache to the disk cache.
   //
-  Int CFCache::cacheConvFunction(Int which,  const Float& pa, CFType& cf, 
+  int CFCache::cacheConvFunction(int which,  const float& pa, CFType& cf, 
 				 CoordinateSystem& coords,
 				 CoordinateSystem& ftCoords,
-				 Int &convSize,
-				 Vector<Int> &xConvSupport, 
-				 Vector<Int> &yConvSupport, 
-				 Float convSampling, 
+				 int &convSize,
+				 Vector<int> &xConvSupport, 
+				 Vector<int> &yConvSupport, 
+				 float convSampling, 
 				 String nameQualifier,
-				 Bool savePA)
+				 bool savePA)
   {
     LogIO log_l(LogOrigin("CFCache","cacheConvFunction"));
-    Int whereCached_l=-1;
+    int whereCached_l=-1;
     if (Dir.length() == 0) return whereCached_l;
     if (which < 0) 
       {
-	Int i;
+	int i;
 	searchConvFunction(i,pa,paCD_p.getParAngleTolerance().get("rad"));
 	//	which = paList.nelements();
 	which = abs(i);
@@ -715,8 +715,8 @@ namespace casa{
     try
       {
 	IPosition newConvShape = cf.shape();
-	Int wConvSize = newConvShape(CFDefs::NWPOS);
-	for(Int iw=0;iw<wConvSize;iw++)
+	int wConvSize = newConvShape(CFDefs::NWPOS);
+	for(int iw=0;iw<wConvSize;iw++)
 	  {
 	    IPosition sliceStart(4,0,0,iw,0), 
 	      sliceLength(4,newConvShape(CFDefs::NXPOS),
@@ -724,7 +724,7 @@ namespace casa{
 			  1,
 			  newConvShape(CFDefs::NPOLPOS));
 
-	    Vector<Double> ftRef(2);
+	    Vector<double> ftRef(2);
 	    ftRef(0)=newConvShape(CFDefs::NXPOS)/2-1;
 	    ftRef(1)=newConvShape(CFDefs::NYPOS)/2-1;
 	    makeFTCoordSys(coords, convSize, ftRef, ftCoords);
@@ -765,15 +765,15 @@ namespace casa{
   //
   //-------------------------------------------------------------------------
   //  
-  void CFCache::cacheConvFunction(const Float pa, CFStore& cfs, 
-				  String nameQualifier,Bool savePA)
+  void CFCache::cacheConvFunction(const float pa, CFStore& cfs, 
+				  String nameQualifier,bool savePA)
   {
     if ((cfs.data == nullptr))
       throw(SynthesisError(LogMessage("Won't cache a NULL CFStore",
 				      LogOrigin("CFCache::cacheConvFunction")).message()));
     CoordinateSystem ftcoords;
-    Int which=-1, whereCached=-1;
-    Int convSize=(Int)cfs.data->shape()(0);
+    int which=-1, whereCached=-1;
+    int convSize=(int)cfs.data->shape()(0);
       
     whereCached = cacheConvFunction(which, pa, *(cfs.data), cfs.coordSys, ftcoords, convSize,
 				    cfs.xSupport, cfs.ySupport, cfs.sampling[0],
@@ -788,15 +788,15 @@ namespace casa{
   //
   //-------------------------------------------------------------------------
   //  
-  Bool CFCache::searchConvFunction(Int& which,
-				   const Float pa, const Float dPA)
+  bool CFCache::searchConvFunction(int& which,
+				   const float pa, const float dPA)
   {
     if (paList.nelements()==0) initCache();
-    Int i,NPA=paList.nelements(); Bool paFound=false;
-    Float iPA;
+    int i,NPA=paList.nelements(); bool paFound=false;
+    float iPA;
     
-    Float paDiff=2*dPA;
-    Int saveNdx=-1;
+    float paDiff=2*dPA;
+    int saveNdx=-1;
 
     saveNdx = -1;
     for(i=0;i<NPA;i++)
@@ -837,14 +837,14 @@ namespace casa{
     std::ostringstream name;
     
     name << Dir << "/aux.dat";
-    Int n=memCache_p.nelements(),nw;
+    int n=memCache_p.nelements(),nw;
     if (n>0)
       try
 	{
 	  nw=memCache_p[0].xSupport.nelements();
 	  ofstream aux(name.str().c_str());
 	  aux << n << " " << nw << endl;
-	  for(Int ipa=0;ipa<n;ipa++)
+	  for(int ipa=0;ipa<n;ipa++)
 	    {
 	      aux << paList[ipa]*180.0/M_PI << " ";
 	      for(int iw=0;iw<nw;iw++)
@@ -862,7 +862,7 @@ namespace casa{
   //-------------------------------------------------------------------------
   //Along with the aux. info., also save the average PB in the disk cache.
   //
-  void CFCache::flush(ImageInterface<Float>& avgPB, String qualifier)
+  void CFCache::flush(ImageInterface<float>& avgPB, String qualifier)
   {
     // If WtImagePrefix is set, no need to save avgPB in the CFCache
     if (WtImagePrefix != "") return;
@@ -889,7 +889,7 @@ namespace casa{
   //-------------------------------------------------------------------------
   //Load the average PB from the disk cache.
   //
-  Int CFCache::loadWtImage(ImageInterface<Float>& avgPB, String qualifier)
+  int CFCache::loadWtImage(ImageInterface<float>& avgPB, String qualifier)
   {
     LogIO log_l(LogOrigin("CFCache", "loadWtImage"));
     std::ostringstream name, sumWtName;
@@ -901,15 +901,15 @@ namespace casa{
       {
 	// First try to load .weight image.  If this fails, AipsError
 	// will be caught and a NOTCACHED returned.
-	PagedImage<Float> tmp(name.str().c_str());
+	PagedImage<float> tmp(name.str().c_str());
 
 	// Now try to load .sumwt.  If .sumwt is not found, this is a
 	// fatal error (inconsistancy on the disk).  So this time
 	// throw a SEVER exception.
-	Float sumwt=1.0;
+	float sumwt=1.0;
 	try
 	  {
-	    PagedImage<Float> sumWtTmp(sumWtName.str().c_str());
+	    PagedImage<float> sumWtTmp(sumWtName.str().c_str());
 	    sumwt=max(sumWtTmp.get());
 	  }
 	catch (AipsError& x)
@@ -936,7 +936,7 @@ namespace casa{
   //-------------------------------------------------------------------------
   //Load the average PB from the disk cache.
   //
-  Int CFCache::loadAvgPB(ImageInterface<Float>& avgPB, String qualifier)
+  int CFCache::loadAvgPB(ImageInterface<float>& avgPB, String qualifier)
   {
     LogIO log_l(LogOrigin("CFCache", "loadAvgPB"));
 
@@ -954,7 +954,7 @@ namespace casa{
     //    cout << name.str() << endl;
     try
       {
-	PagedImage<Float> tmp(name.str().c_str());
+	PagedImage<float> tmp(name.str().c_str());
 	avgPB.resize(tmp.shape());
 	avgPB.put(tmp.get());
       }
@@ -982,26 +982,26 @@ namespace casa{
   //
   // Return TRUE if loaded from disk and FLASE if found in the mem. cache.
   //
-  Int CFCache::loadFromDisk(Int where, Float /*pa*/, Float /*dPA*/,
-			    Int Nw, CFStoreCacheType &convFuncCache,
+  int CFCache::loadFromDisk(int where, float /*pa*/, float /*dPA*/,
+			    int Nw, CFStoreCacheType &convFuncCache,
 			    CFStore& cfs, String nameQualifier)
   {
     LogIO log_l(LogOrigin("CFCache", "loadFromDisk"));
 
-    Vector<Int> xconvSupport,yconvSupport;;
-    Vector<Float> convSampling;
+    Vector<int> xconvSupport,yconvSupport;;
+    Vector<float> convSampling;
     //Double cfRefFreq; 
     CoordinateSystem coordSys;
     Array<Complex> cfBuf;
-    Float samplingFromMisc, paFromMisc;
+    float samplingFromMisc, paFromMisc;
     if (Dir.length() == 0) 
       throw(SynthesisFTMachineError("Cache dir. name not set"));
       
-    if (where < (Int)convFuncCache.nelements() && (convFuncCache[where].data != nullptr))
+    if (where < (int)convFuncCache.nelements() && (convFuncCache[where].data != nullptr))
       return MEMCACHE;
 
-    Int wConvSize, polInUse=2;
-    Int N=convFuncCache.nelements();
+    int wConvSize, polInUse=2;
+    int N=convFuncCache.nelements();
 
     //
     // Re-size the conv. func. memory cache if required, and set the
@@ -1019,7 +1019,7 @@ namespace casa{
     // mem. cache for each computed PA.
     //
     wConvSize = Nw;
-    for(Int iw=0;iw<Nw;iw++)
+    for(int iw=0;iw<Nw;iw++)
       {
 	std::ostringstream name;
 	name << Dir << "/" << cfPrefix << nameQualifier << iw << "_" << where;
@@ -1036,7 +1036,7 @@ namespace casa{
 	    convSampling = samplingFromMisc;
 
 
-	    Int index= tmp.coordinates().findCoordinate(Coordinate::SPECTRAL);
+	    int index= tmp.coordinates().findCoordinate(Coordinate::SPECTRAL);
 	    coordSys = tmp.coordinates();
 	    SpectralCoordinate spCS = coordSys.spectralCoordinate(index);
 
@@ -1077,11 +1077,11 @@ namespace casa{
   //
   //-----------------------------------------------------------------------
   //
-  Int CFCache::locateConvFunction(CFStore& cfs, CFStore& cfwts,
-				  const Int Nw, const Float pa, const Float dPA,
-				  const Int mosXPos, const Int mosYPos)
+  int CFCache::locateConvFunction(CFStore& cfs, CFStore& cfwts,
+				  const int Nw, const float pa, const float dPA,
+				  const int mosXPos, const int mosYPos)
   {
-    Int retVal;
+    int retVal;
     // This assumes that the return state of locateConvFunction() for
     // "CF" and "CFWT" will be the same.  I.e. if "CF" is found in the
     // cache, "CFWT" will be found.  If "CF" is not found "CFWT" won't
@@ -1101,15 +1101,15 @@ namespace casa{
   //          the return value corresponds to the index in the list of
   //          conv. funcs. where this conv. func. should be filled
   //
-  Int CFCache::locateConvFunction(CFStore& cfs, 
-				  const Int Nw, const Float pa, const Float dPA,
+  int CFCache::locateConvFunction(CFStore& cfs, 
+				  const int Nw, const float pa, const float dPA,
 				  const String& nameQualifier,
-				  const Int /*mosXPos*/, const Int /*mosYPos*/)
+				  const int /*mosXPos*/, const int /*mosYPos*/)
   {
     LogIO log_l(LogOrigin("CFCache", "locatedConvFunction"));
 
-    Int paKey,retVal=NOTCACHED; 
-    Bool found;
+    int paKey,retVal=NOTCACHED; 
+    bool found;
     // Search for the PA corresponding to the supplied VB to find a
     // paKey in memCache_p which has a Conv. Func. within dPA (dPA is
     // given by paCD).  If found, return the key in paKey.
@@ -1124,7 +1124,7 @@ namespace casa{
 	  {
 	  case DISKCACHE:
 	    {
-	      if (paKey < (Int)memCacheObj.nelements())
+	      if (paKey < (int)memCacheObj.nelements())
 	      	log_l << "Loaded from disk cache: Conv. func. # "
 		      << paKey << LogIO::POST;
 	      else

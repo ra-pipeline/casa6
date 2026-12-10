@@ -53,8 +53,8 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 namespace vi {  //# NAMESPACE VI - BEGIN
 
-MSSmartInterval::MSSmartInterval(Double interval,
-				 Vector<Double>& timebounds) :
+MSSmartInterval::MSSmartInterval(double interval,
+				 Vector<double>& timebounds) :
   MSInterval(interval),
   interval2_(interval),
   offset2_(0.0),
@@ -75,7 +75,7 @@ MSSmartInterval::MSSmartInterval(Double interval,
   offset2_=timeBounds_(0);
 }
 
-void MSSmartInterval::setOffset(Double offset)
+void MSSmartInterval::setOffset(double offset)
 {
   // Used only for absolute reset of the offset w.r.t.
   //  the bounts list
@@ -87,8 +87,8 @@ void MSSmartInterval::setOffset(Double offset)
 
 int MSSmartInterval::comp(const void * obj1, const void * obj2) const
 {
-  double v1 = *(const Double*)obj1;
-  double v2 = *(const Double*)obj2;
+  double v1 = *(const double*)obj1;
+  double v2 = *(const double*)obj2;
 
   //  cout.precision(6);
   //  cout << " " << Float(v1-3600.0*floor(v1/3600.0)) << " ";
@@ -156,19 +156,19 @@ int MSSmartInterval::comp(const void * obj1, const void * obj2) const
 MSIter2::MSIter2():MSIter() {}
 
 MSIter2::MSIter2(const MeasurementSet& ms,
-		 const Block<Int>& sortColumns,
-		 Double timeInterval,
-		 Bool addDefaultSortColumns,
-		 Bool storeSorted)
+		 const Block<int>& sortColumns,
+		 double timeInterval,
+		 bool addDefaultSortColumns,
+		 bool storeSorted)
   : MSIter(ms,sortColumns,timeInterval,addDefaultSortColumns,storeSorted)
 {}
 
 
 MSIter2::MSIter2(const Block<MeasurementSet>& mss,
-		 const Block<Int>& sortColumns,
-		 Double timeInterval,
-		 Bool addDefaultSortColumns,
-		 Bool storeSorted)
+		 const Block<int>& sortColumns,
+		 double timeInterval,
+		 bool addDefaultSortColumns,
+		 bool storeSorted)
   : MSIter()
 {
   bms_p=mss;
@@ -193,8 +193,8 @@ void MSIter2::origin()
 
 
 
-void MSIter2::construct2(const Block<Int>& sortColumns,
-			 Bool addDefaultSortColumns)
+void MSIter2::construct2(const Block<int>& sortColumns,
+			 bool addDefaultSortColumns)
 {
   This = (MSIter2*)this;
   nMS_p=bms_p.nelements();
@@ -214,38 +214,38 @@ void MSIter2::construct2(const Block<Int>& sortColumns,
   // If these columns are not explicitly sorted on, they will be added
   // BEFORE any others, unless addDefaultSortColumns=False
 
-  Block<Int> cols;
+  Block<int> cols;
   // try to reuse the existing sorted table if we didn't specify
   // any sortColumns
   if (sortColumns.nelements()==0 &&
       bms_p[0].keywordSet().isDefined("SORT_COLUMNS")) {
     // note that we use the order of the first MS for all MS's
     Vector<String> colNames = bms_p[0].keywordSet().asArrayString("SORT_COLUMNS");
-    uInt n=colNames.nelements();
+    unsigned int n=colNames.nelements();
     cols.resize(n);
-    for (uInt i=0; i<n; i++) cols[i]=MS::columnType(colNames(i));
+    for (unsigned int i=0; i<n; i++) cols[i]=MS::columnType(colNames(i));
   } else {
     cols=sortColumns;
   }
 
-  timeInSort_p=False, arrayInSort_p=False, ddInSort_p=False, fieldInSort_p=False;
+  timeInSort_p=false, arrayInSort_p=false, ddInSort_p=false, fieldInSort_p=false;
   bool scanSeen = false;
-  Int nCol=0;
-  for (uInt i=0; i<cols.nelements(); i++) {
+  int nCol=0;
+  for (unsigned int i=0; i<cols.nelements(); i++) {
     if (cols[i]>0 &&
 	cols[i]<MS::NUMBER_PREDEFINED_COLUMNS) {
-      if (cols[i]==MS::ARRAY_ID && !arrayInSort_p) { arrayInSort_p=True; nCol++; }
-      if (cols[i]==MS::FIELD_ID && !fieldInSort_p) { fieldInSort_p=True; nCol++; }
-      if (cols[i]==MS::DATA_DESC_ID && !ddInSort_p) { ddInSort_p=True; nCol++; }
-      if (cols[i]==MS::TIME && !timeInSort_p) { timeInSort_p=True; nCol++; }
-      if (cols[i]==MS::SCAN_NUMBER && !scanSeen) { scanSeen=True; }
+      if (cols[i]==MS::ARRAY_ID && !arrayInSort_p) { arrayInSort_p=true; nCol++; }
+      if (cols[i]==MS::FIELD_ID && !fieldInSort_p) { fieldInSort_p=true; nCol++; }
+      if (cols[i]==MS::DATA_DESC_ID && !ddInSort_p) { ddInSort_p=true; nCol++; }
+      if (cols[i]==MS::TIME && !timeInSort_p) { timeInSort_p=true; nCol++; }
+      if (cols[i]==MS::SCAN_NUMBER && !scanSeen) { scanSeen=true; }
     } else {
       throw(AipsError("MSIter() - invalid sort column"));
     }
   }
   Block<String> columns;
 
-  Int iCol=0;
+  int iCol=0;
   if (addDefaultSortColumns) {
     columns.resize(cols.nelements()+4-nCol);
     if (!arrayInSort_p) {
@@ -263,12 +263,12 @@ void MSIter2::construct2(const Block<Int>& sortColumns,
     if (!timeInSort_p) {
       // add time if it's not there
       columns[iCol++]=MS::columnName(MS::TIME);
-      timeInSort_p = True;
+      timeInSort_p = true;
     }
   } else {
     columns.resize(cols.nelements());
   }
-  for (uInt i=0; i<cols.nelements(); i++) {
+  for (unsigned int i=0; i<cols.nelements(); i++) {
     columns[iCol++]=MS::columnName(MS::PredefinedColumns(cols[i]));
   }
 
@@ -284,18 +284,18 @@ void MSIter2::construct2(const Block<Int>& sortColumns,
 
   // now find the time column and set the compare function
   Block<std::shared_ptr<BaseCompare> > objComp(columns.nelements());
-  Block<Int> sortOrd(columns.nelements());
+  Block<int> sortOrd(columns.nelements());
   timeComp_p = 0;
-  Bool fieldBounded(false);
-  Bool scanBounded=scanSeen;
-  for (uInt i=0; i<columns.nelements(); i++) {
+  bool fieldBounded(false);
+  bool scanBounded=scanSeen;
+  for (unsigned int i=0; i<columns.nelements(); i++) {
 
     // Meaningful if this occurs before TIME
     if (columns[i]==MS::columnName(MS::FIELD_ID)) fieldBounded=true;
 
     if (columns[i]==MS::columnName(MS::TIME)) {
 
-      Vector<Double> timebounds(0);
+      Vector<double> timebounds(0);
       //this->discernEnforcedTimeBounds(timebounds,scanBounded);
       //this->discernEnforcedTimeBounds(timebounds,scanBounded,fieldBounded);
       this->discernEnforcedTimeBounds(timebounds,scanBounded,fieldBounded,interval_p);
@@ -306,12 +306,12 @@ void MSIter2::construct2(const Block<Int>& sortColumns,
     }
     sortOrd[i]=Sort::Ascending;
   }
-  Block<Int> orders(columns.nelements(),TableIterator::Ascending);
+  Block<int> orders(columns.nelements(),TableIterator::Ascending);
 
   // Store the sorted table for future access if possible,
   // reuse it if already there
   for (size_t i=0; i<nMS_p; i++) {
-    Bool useIn=False, store=False, useSorted=False;
+    bool useIn=false, store=false, useSorted=false;
     Table sorted;
     // check if we already have a sorted table consistent with the requested
     // sort order
@@ -331,14 +331,14 @@ void MSIter2::construct2(const Block<Int>& sortColumns,
 	// if input is a sorted subset of the stored sorted table
 	// we can use the input in the iterator
 	if (isSubSet(bms_p[i].rowNumbers(),sorted.rowNumbers())) {
-	  useIn=True;
+	  useIn=true;
 	} else {
 	  // check if #rows in input table is the same as the base table
 	  // i.e., this is the entire table, if so, use sorted version instead
 	  String anttab = bms_p[i].antenna().tableName(); // see comments below
 	  Table base (anttab.erase(anttab.length()-8));
 	  if (base.nrow()==bms_p[i].nrow()) {
-	    useSorted = True;
+	    useSorted = true;
 	  } else {
 	    store=bms_p[i].isWritable();
 	  }
@@ -375,7 +375,7 @@ void MSIter2::construct2(const Block<Int>& sortColumns,
       tabIter_p[i] = new TableIterator(sorted,columns,objComp,orders,
 				       TableIterator::NoSort);
     }
-    tabIterAtStart_p[i]=True;
+    tabIterAtStart_p[i]=true;
   }
   setMSInfo();
 
@@ -401,12 +401,12 @@ void MSIter2::setState()
 {
   setMSInfo();
   if(newMS_p)
-    checkFeed_p=True;
+    checkFeed_p=true;
   curTable_p=tabIter_p[curMS_p]->table();
   colArray_p.attach(curTable_p,MS::columnName(MS::ARRAY_ID));
   // msc_p is already defined here (it is set in setMSInfo)
   if(newMS_p)
-    msc_p->antenna().mount().getColumn(antennaMounts_p,True);
+    msc_p->antenna().mount().getColumn(antennaMounts_p,true);
 
   if(!ddInSort_p)
   {
@@ -505,12 +505,12 @@ void MSIter2::setState()
 }
 
 
-void MSIter2::discernEnforcedTimeBounds(Vector<Double>& timebounds,
-					Bool scanBounded) {
+void MSIter2::discernEnforcedTimeBounds(Vector<double>& timebounds,
+					bool scanBounded) {
 
-  ScalarColumn<Double> timecol;
-  std::map<Int,Double> scanmap;
-  Int nscan(0);
+  ScalarColumn<double> timecol;
+  std::map<int,double> scanmap;
+  int nscan(0);
   for (size_t iMS=0; iMS<nMS_p; iMS++) {
     TableIterator ti(bms_p[iMS],String("SCAN_NUMBER"));
 
@@ -529,28 +529,28 @@ void MSIter2::discernEnforcedTimeBounds(Vector<Double>& timebounds,
   }
 
   timebounds.resize(nscan);
-  for (Int iscan=0;iscan<nscan;++iscan)
+  for (int iscan=0;iscan<nscan;++iscan)
     timebounds[iscan]=scanmap[iscan];
 
   //cout << "timebounds = " << timebounds-86400.0*floor(timebounds(0)/86400.0) << endl;
 }
 
 
-void MSIter2::discernEnforcedTimeBounds(Vector<Double>& timebounds,
-					Bool scanBounded,
-					Bool fieldBounded) {
+void MSIter2::discernEnforcedTimeBounds(Vector<double>& timebounds,
+					bool scanBounded,
+					bool fieldBounded) {
 
-  Int nsort(1+(fieldBounded?1:0));
+  int nsort(1+(fieldBounded?1:0));
   Block<String> cols(nsort);
   cols[0]="SCAN_NUMBER";
   if (fieldBounded) cols[1]="FIELD_ID";
-  ScalarColumn<Double> timecol,expcol;
-  ScalarColumn<Int> fieldcol,scancol;
-  std::map<Int,Double> timemap;
-  Int nscan(0);
+  ScalarColumn<double> timecol,expcol;
+  ScalarColumn<int> fieldcol,scancol;
+  std::map<int,double> timemap;
+  int nscan(0);
   for (size_t iMS=0; iMS<nMS_p; iMS++) {
     TableIterator ti(bms_p[iMS],cols);
-    Int thisScan(-1),thisField(-1),lastScan(-1),lastField(-1);
+    int thisScan(-1),thisField(-1),lastScan(-1),lastField(-1);
     while (!ti.pastEnd()) {
       timecol.attach(ti.table(),MS::columnName(MS::TIME));
       expcol.attach(ti.table(),MS::columnName(MS::EXPOSURE));
@@ -583,29 +583,29 @@ void MSIter2::discernEnforcedTimeBounds(Vector<Double>& timebounds,
   }
 
   timebounds.resize(nscan);
-  for (Int iscan=0;iscan<nscan;++iscan)
+  for (int iscan=0;iscan<nscan;++iscan)
     timebounds[iscan]=timemap[iscan];
 
 }
 
 
-void MSIter2::discernEnforcedTimeBounds(Vector<Double>& timebounds,
-					Bool scanBounded,
-					Bool fieldBounded,
-					Double dt) {
+void MSIter2::discernEnforcedTimeBounds(Vector<double>& timebounds,
+					bool scanBounded,
+					bool fieldBounded,
+					double dt) {
 
-  Int nsort(1+(fieldBounded?1:0));
+  int nsort(1+(fieldBounded?1:0));
   Block<String> cols(nsort);
   cols[0]="SCAN_NUMBER";
   if (fieldBounded) cols[1]="FIELD_ID";
-  ScalarColumn<Double> timecol,expcol;
-  ScalarColumn<Int> fieldcol,scancol;
-  std::map<Int,Double> timemap;
-  Int nscan(0);
+  ScalarColumn<double> timecol,expcol;
+  ScalarColumn<int> fieldcol,scancol;
+  std::map<int,double> timemap;
+  int nscan(0);
   cout.precision(12);
   for (size_t iMS=0; iMS<nMS_p; iMS++) {
     TableIterator ti(bms_p[iMS],cols);
-    Int thisScan(-1),thisField(-1),lastScan(-1),lastField(-1);
+    int thisScan(-1),thisField(-1),lastScan(-1),lastField(-1);
     while (!ti.pastEnd()) {
       timecol.attach(ti.table(),MS::columnName(MS::TIME));
       expcol.attach(ti.table(),MS::columnName(MS::EXPOSURE));
@@ -639,7 +639,7 @@ void MSIter2::discernEnforcedTimeBounds(Vector<Double>& timebounds,
   }
 
   timebounds.resize(nscan);
-  for (Int iscan=0;iscan<nscan;++iscan)
+  for (int iscan=0;iscan<nscan;++iscan)
     timebounds[iscan]=timemap[iscan];
 
 }

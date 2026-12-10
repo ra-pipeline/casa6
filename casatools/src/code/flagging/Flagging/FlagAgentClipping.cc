@@ -25,7 +25,7 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-FlagAgentClipping::FlagAgentClipping(FlagDataHandler *dh, Record config, Bool writePrivateFlagCube, Bool flag):
+FlagAgentClipping::FlagAgentClipping(FlagDataHandler *dh, Record config, bool writePrivateFlagCube, bool flag):
 						FlagAgentBase(dh,config,IN_ROWS,writePrivateFlagCube,flag)
 {
 	setAgentParameters(config);
@@ -98,10 +98,10 @@ FlagAgentClipping::setAgentParameters(Record config)
 			throw( AipsError ( "Parameter 'clipminmax' must be of type 'array double' : [minval,maxval]" ) );
 		}
 
-		Array<Double> cliprange = config.asArrayDouble("clipminmax");
+		Array<double> cliprange = config.asArrayDouble("clipminmax");
 		if (cliprange.size() == 2)
 		{
-			Bool deleteIt = false;
+			bool deleteIt = false;
 			clipmin_p = cliprange.getStorage(deleteIt)[0];
 			clipmax_p = cliprange.getStorage(deleteIt)[1];
 			*logger_p << logLevel_p << " clipmin is " << clipmin_p << LogIO::POST;
@@ -205,16 +205,16 @@ FlagAgentClipping::preProcessBuffer(const vi::VisBuffer2 &visBuffer)
 
 bool
 FlagAgentClipping::computeInRowFlags(const vi::VisBuffer2 &/*visBuffer*/, VisMapper &visibilities,
-		FlagMapper &flags, uInt row)
+		FlagMapper &flags, unsigned int row)
 {
 	// Get flag cube size
-	Float visExpression;
-	Int nPols,nChannels,nTimesteps;
+	float visExpression;
+	int nPols,nChannels,nTimesteps;
 	visibilities.shape(nPols, nChannels, nTimesteps);
 
-	for (uInt chan_i=0;chan_i<(uInt) nChannels;chan_i++)
+	for (unsigned int chan_i=0;chan_i<(unsigned int) nChannels;chan_i++)
 	{
-		for (uInt pol_i=0;pol_i<(uInt) nPols;pol_i++)
+		for (unsigned int pol_i=0;pol_i<(unsigned int) nPols;pol_i++)
 		{
 			visExpression = visibilities(pol_i,chan_i,row);
 			if ((*this.*checkVis_p)(visExpression))
@@ -229,7 +229,7 @@ FlagAgentClipping::computeInRowFlags(const vi::VisBuffer2 &/*visBuffer*/, VisMap
 }
 
 bool
-FlagAgentClipping::checkVisForClipOutside(Float visExpression)
+FlagAgentClipping::checkVisForClipOutside(float visExpression)
 {
 	if ((visExpression >  clipmax_p) or (visExpression <  clipmin_p))
 	{
@@ -242,7 +242,7 @@ FlagAgentClipping::checkVisForClipOutside(Float visExpression)
 }
 
 bool
-FlagAgentClipping::checkVisForClipInside(Float visExpression)
+FlagAgentClipping::checkVisForClipInside(float visExpression)
 {
 	if ((visExpression <=  clipmax_p) and (visExpression >=  clipmin_p))
 	{
@@ -255,7 +255,7 @@ FlagAgentClipping::checkVisForClipInside(Float visExpression)
 }
 
 bool
-FlagAgentClipping::checkVisForClipOutsideAndZeros(Float visExpression)
+FlagAgentClipping::checkVisForClipOutsideAndZeros(float visExpression)
 {
 	if ((visExpression >  clipmax_p) or (visExpression <  clipmin_p))
 	{
@@ -268,7 +268,7 @@ FlagAgentClipping::checkVisForClipOutsideAndZeros(Float visExpression)
 }
 
 bool
-FlagAgentClipping::checkVisForClipInsideAndZeros(Float visExpression)
+FlagAgentClipping::checkVisForClipInsideAndZeros(float visExpression)
 {
 	if ((visExpression <=  clipmax_p) and (visExpression >=  clipmin_p))
 	{
@@ -281,13 +281,13 @@ FlagAgentClipping::checkVisForClipInsideAndZeros(Float visExpression)
 }
 
 bool
-FlagAgentClipping::checkVisForNaNs(Float visExpression)
+FlagAgentClipping::checkVisForNaNs(float visExpression)
 {
 	return isNaN(visExpression);
 }
 
 bool
-FlagAgentClipping::checkVisForNaNsAndZeros(Float visExpression)
+FlagAgentClipping::checkVisForNaNsAndZeros(float visExpression)
 {
 	return isNaNOrZero(visExpression);
 }

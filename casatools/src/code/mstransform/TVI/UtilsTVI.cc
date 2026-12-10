@@ -34,7 +34,7 @@ namespace vi { //# NAMESPACE VI - BEGIN
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-uInt DataCubeHolderBase::getMatrixIndex()
+unsigned int DataCubeHolderBase::getMatrixIndex()
 {
 	return matrixIndex_p;
 }
@@ -42,7 +42,7 @@ uInt DataCubeHolderBase::getMatrixIndex()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-uInt DataCubeHolderBase::getVectorIndex()
+unsigned int DataCubeHolderBase::getVectorIndex()
 {
 	return vectorIndex_p;
 }
@@ -125,7 +125,7 @@ void DataCubeMap::add(MS::PredefinedColumns key,DataCubeHolderBase &dataCubeHold
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Bool DataCubeMap::present(MS::PredefinedColumns key)
+bool DataCubeMap::present(MS::PredefinedColumns key)
 {
 	if (dataCubeMap_p.find(key) != dataCubeMap_p.end())
 	{
@@ -140,7 +140,7 @@ Bool DataCubeMap::present(MS::PredefinedColumns key)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void DataCubeMap::setMatrixIndex(uInt rowIndex)
+void DataCubeMap::setMatrixIndex(unsigned int rowIndex)
 {
 	for (dataCubeMapIter_p = dataCubeMap_p.begin();dataCubeMapIter_p!= dataCubeMap_p.end();dataCubeMapIter_p++)
 	{
@@ -153,7 +153,7 @@ void DataCubeMap::setMatrixIndex(uInt rowIndex)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void DataCubeMap::setVectorIndex(uInt vectorIndex)
+void DataCubeMap::setVectorIndex(unsigned int vectorIndex)
 {
 	for (dataCubeMapIter_p = dataCubeMap_p.begin();dataCubeMapIter_p!= dataCubeMap_p.end();dataCubeMapIter_p++)
 	{
@@ -230,7 +230,7 @@ void DataCubeMap::next()
   return;
 }
 
-casacore::Bool DataCubeMap::pastEnd()
+bool DataCubeMap::pastEnd()
 {
   // All elements in the map are sync'd, so just ask the first one
   return dataCubeMap_p.begin()->second->pastEnd();
@@ -244,16 +244,16 @@ casacore::Bool DataCubeMap::pastEnd()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void accumulateWeightCube (const Cube<Float> &weightCube, const Cube<Bool> &flags, Matrix<Float> &result)
+void accumulateWeightCube (const Cube<float> &weightCube, const Cube<bool> &flags, Matrix<float> &result)
 {
 	IPosition shape = weightCube.shape();
-	uInt nRows = shape(2);
-	uInt nCorrelations = shape (0);
+	unsigned int nRows = shape(2);
+	unsigned int nCorrelations = shape (0);
 
 	result.resize(nCorrelations,nRows,false);
 
-	Vector<Float> currentVector;
-	for (uInt row=0; row < nRows; row++)
+	Vector<float> currentVector;
+	for (unsigned int row=0; row < nRows; row++)
 	{
 		currentVector.reference(result.column(row));
 		accumulateWeightMatrix (weightCube.xyPlane(row), flags.xyPlane(row),currentVector);
@@ -265,23 +265,23 @@ void accumulateWeightCube (const Cube<Float> &weightCube, const Cube<Bool> &flag
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void accumulateWeightMatrix (const Matrix<Float> &weightMatrix, const Matrix<Bool> &flags, Vector<Float> &result)
+void accumulateWeightMatrix (const Matrix<float> &weightMatrix, const Matrix<bool> &flags, Vector<float> &result)
 {
     IPosition shape = weightMatrix.shape();
     result.resize(shape(0),false);
-    Vector<uInt> samples(shape(0),0);
-    uInt nCorrelations = shape (0);
-    uInt nChannels = shape (1);
+    Vector<unsigned int> samples(shape(0),0);
+    unsigned int nCorrelations = shape (0);
+    unsigned int nChannels = shape (1);
 
-    for (uInt correlation = 0; correlation < nCorrelations; correlation++)
+    for (unsigned int correlation = 0; correlation < nCorrelations; correlation++)
     {
         int nSamples = 0;
         float sum = 0;
         bool accumulatorFlag = true;
 
-        for (uInt channel=0; channel< nChannels; channel++)
+        for (unsigned int channel=0; channel< nChannels; channel++)
         {
-            Bool inputFlag = flags(correlation,channel);
+            bool inputFlag = flags(correlation,channel);
             // true/true or false/false
             if (accumulatorFlag == inputFlag)
             {
@@ -308,7 +308,7 @@ void accumulateWeightMatrix (const Matrix<Float> &weightMatrix, const Matrix<Boo
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void accumulateFlagCube (const Cube<Bool> &flagCube, Vector<Bool> &flagRow)
+void accumulateFlagCube (const Cube<bool> &flagCube, Vector<bool> &flagRow)
 {
 	// Get original shape
 	IPosition shape = flagCube.shape();
@@ -320,7 +320,7 @@ void accumulateFlagCube (const Cube<Bool> &flagCube, Vector<Bool> &flagRow)
 	flagRow.resize(nRows,false);
 	flagRow = false;
 
-	Bool rowFlagValue = false;
+	bool rowFlagValue = false;
 	for (size_t row_i =0;row_i<nRows;row_i++)
 	{
 		rowFlagValue = true;

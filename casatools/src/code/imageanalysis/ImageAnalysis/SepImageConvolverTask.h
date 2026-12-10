@@ -76,7 +76,7 @@ public:
 
 	SepImageConvolverTask(
 		const SPCIIT image, const casacore::Record *const &regionPtr,
-	    const casacore::String& mask, const casacore::String& outname, const casacore::Bool overwrite
+	    const casacore::String& mask, const casacore::String& outname, const bool overwrite
 	);
 	
     SepImageConvolverTask(const SepImageConvolverTask<T> &other) = delete;
@@ -91,9 +91,9 @@ public:
 
 	void setKernelWidths(const casacore::Vector<casacore::Quantity>& kernelwidths) { _kernelWidths.assign(kernelwidths); }
 
-	void setScale(casacore::Double d) { _scale = d; }
+	void setScale(double d) { _scale = d; }
 
-	void setSmoothAxes(const casacore::Vector<casacore::Int>& axes) { _axes.assign(axes); }
+	void setSmoothAxes(const casacore::Vector<int>& axes) { _axes.assign(axes); }
 
 	casacore::String getClass() const { return CLASS_NAME; }
 
@@ -107,13 +107,13 @@ protected:
     	return std::vector<casacore::Coordinate::Type>();
     }
 
-    inline casacore::Bool _supportsMultipleRegions() const {return true;}
+    inline bool _supportsMultipleRegions() const {return true;}
 
 private:
     casacore::Vector<casacore::String> _kernels;
     casacore::Vector<casacore::Quantity> _kernelWidths;
-    casacore::Double _scale = 0;
-    casacore::Vector<casacore::Int> _axes;
+    double _scale = 0;
+    casacore::Vector<int> _axes;
 
 };
 

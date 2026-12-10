@@ -80,7 +80,7 @@ class CalIter : public CalIterBase
   // iteration order and iteration sort option. This returns the 
   // input calibration table in its entirety for each iteration, 
   // sorted on the specified iteration indices.
-  CalIter (CalTable& calTable, const casacore::Vector<casacore::Int>& iterIndices,
+  CalIter (CalTable& calTable, const casacore::Vector<int>& iterIndices,
 	   casacore::Sort::Order order = casacore::Sort::Ascending, 
 	   casacore::Sort::Option = casacore::Sort::HeapSort);
 
@@ -89,7 +89,7 @@ class CalIter : public CalIterBase
 
   // Iterator control
   void origin() {};
-  casacore::Bool more() {return true;};
+  bool more() {return true;};
 
   // Current iteration sub-table
   virtual CalTable& subTable();

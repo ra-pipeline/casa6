@@ -412,7 +412,7 @@ template <class T> void Image2DConvolver<T>::_doSingleBeam(
 
 template <class T> void Image2DConvolver<T>::_doMultipleBeams(
     ImageInfo& iiOut, double& kernelVolume, SPIIT imageOut,
-    String& brightnessUnitOut, GaussianBeam& beamOut, Double factor1,
+    String& brightnessUnitOut, GaussianBeam& beamOut, double factor1,
     const ImageInterface<T>& imageIn, const vector<Quantity>& originalParms,
     vector<Quantity>& kernelParms, Array<double>& kernel,
     VectorKernel::KernelTypes kernelType, bool logFactors, double pixelArea

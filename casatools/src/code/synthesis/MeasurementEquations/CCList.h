@@ -91,7 +91,7 @@ public:
   // How many casacore::Stokes per flux casacore::Block?
   // How many spatial dimensions per position?
   // How many total components to allocate for?
-  CCList(const casacore::uInt nPol, const casacore::uInt nDim=2, const casacore::uInt nComp=0);
+  CCList(const unsigned int nPol, const unsigned int nDim=2, const unsigned int nComp=0);
 
   // copy constructor
   CCList(const CCList & other);
@@ -105,62 +105,62 @@ public:
   // get pointer to the casacore::Block<casacore::Int> which holds the CC's positions in pixel 
   // coordinates.  casacore::Block[nDim()*i] holds ith x, casacore::Block[nDim()*i+1] holds ith y
   // <group>
-  casacore::Int * positionPtr();
-  const casacore::Int * positionPtr() const;
+  int * positionPtr();
+  const int * positionPtr() const;
   // </group>
 
   // get pointer to the whichCC'th component's position
-  casacore::Int * pixelPosition(const casacore::uInt whichCC);
+  int * pixelPosition(const unsigned int whichCC);
 
   // Get a pointer into the Position casacore::Block for the next free
   // clean component.
   // <group>
-  casacore::Int * freePositionPtr();
-  const casacore::Int * freePositionPtr() const;
+  int * freePositionPtr();
+  const int * freePositionPtr() const;
   // </group>
 
   // get pointer to the casacore::Block<casacore::Float> which holds the CC's Flux.
   // The flux itself is a casacore::Block, as it may be 1, 2, or 4 Stokes.
   // casacore::Block[nPol()*i + iPol] holds the ith component's iPol Stokes.
   // <group>
-  casacore::Float * fluxPtr();
-  const casacore::Float * fluxPtr() const;
+  float * fluxPtr();
+  const float * fluxPtr() const;
   // </group>
 
   // get pointer to the whichCC'th component's flux
-  casacore::Float * pixelFlux(const casacore::uInt whichCC);
+  float * pixelFlux(const unsigned int whichCC);
 
   // Get a pointer into the Flux casacore::Block for the next free
   // clean component.
   // <group>
-  casacore::Float * freeFluxPtr();
-  const casacore::Float * freeFluxPtr() const;
+  float * freeFluxPtr();
+  const float * freeFluxPtr() const;
   // </group>
 
   // How many polarizations?
-  casacore::uInt nPol() const;
+  unsigned int nPol() const;
 
   // How many dimentions?
-  casacore::uInt nDim() const;
+  unsigned int nDim() const;
 
   // How many components have been filled into the list?
   // <group>
-  casacore::uInt nComp() const;
-  casacore::uInt & nComp();
+  unsigned int nComp() const;
+  unsigned int & nComp();
   // </group>
 
   // How many components have been allocated for this list?
-  casacore::uInt maxComp() const;
+  unsigned int maxComp() const;
 
   // We have free space for how many more components?
-  casacore::uInt freeComp() const;
+  unsigned int freeComp() const;
 
   // Make the list bigger or smaller
-  void resize(const casacore::uInt nComp);
+  void resize(const unsigned int nComp);
 
   // add a Component; if not enough space, resize the storage blocks
   // to 2*maxComp()+1
-  void addComp(const casacore::Block<casacore::Float> & flux, const casacore::Block<casacore::Int> & position);
+  void addComp(const casacore::Block<float> & flux, const casacore::Block<int> & position);
 
   // casacore::Sort components to be organized by tile number.
   // If the position and Flux blocks have free space at the end, it gets cut off.
@@ -172,7 +172,7 @@ public:
   // after a partial operation, and ok() fails; to turn off ok() checking,
   // set  itsSuspendOKCheck = true and remember to reset it to false
   // when the state-changing operation is complete.
-  casacore::Bool ok() const;
+  bool ok() const;
 private:
 
   // turn OFF error checking via "ok()"
@@ -181,31 +181,31 @@ private:
   // turn ON error checking vua "ok()"
   void reactivateOKCheck();
 
-  casacore::uInt itsPol;
-  casacore::uInt itsDim;
-  casacore::uInt itsComp; 
-  casacore::Block<casacore::Float> itsFlux;
-  casacore::Block<casacore::Int> itsPos;
-  casacore::Bool itsSuspendOKCheck;
+  unsigned int itsPol;
+  unsigned int itsDim;
+  unsigned int itsComp; 
+  casacore::Block<float> itsFlux;
+  casacore::Block<int> itsPos;
+  bool itsSuspendOKCheck;
 };
 
 
-inline casacore::uInt CCList::nPol() const {
+inline unsigned int CCList::nPol() const {
   DebugAssert(ok(), casacore::AipsError);
   return itsPol;
 };
 
-inline casacore::uInt CCList::nDim() const {
+inline unsigned int CCList::nDim() const {
   DebugAssert(ok(), casacore::AipsError);
   return itsDim;
 };
 
-inline casacore::uInt CCList::nComp() const {
+inline unsigned int CCList::nComp() const {
   DebugAssert(ok(), casacore::AipsError);
   return itsComp;
 };
 
-inline casacore::uInt & CCList::nComp() {
+inline unsigned int & CCList::nComp() {
   DebugAssert(ok(), casacore::AipsError);
   return itsComp;
 };

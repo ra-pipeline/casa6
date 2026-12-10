@@ -23,6 +23,7 @@
 //#                        520 Edgemont Road
 //#                        Charlottesville, VA 22903-2475 USA
 //#
+#include <cstdint>
 #include <map>
 #include <cstring>
 #include <functional>
@@ -142,7 +143,7 @@ namespace casac {
     // where the "Array<long long int>" come from Array<Int64>
     // Despite the fact that: sizeof(int64_t) == sizeof(long long int) == 8
     //PY_NUM_ARRAY( int64_t, NPY_INT64 )
-    PY_NUM_ARRAY( casacore::Int64, NPY_INT64 )
+    PY_NUM_ARRAY( std::int64_t, NPY_INT64 )
     PY_NUM_ARRAY( uint64_t, NPY_UINT64 )
     PY_NUM_ARRAY( float, NPY_FLOAT )
     PY_NUM_ARRAY( double, NPY_DOUBLE )
@@ -184,7 +185,7 @@ namespace casac {
         auto result = PyDict_New( );
         if ( result == nullptr ) throw PyExc_MemoryError;
         // loop through record fields
-        for ( uInt i=0; i < rec.nfields( ); ++i ) {
+        for ( unsigned int i=0; i < rec.nfields( ); ++i ) {
             auto func = function_map.find( rec.dataType(i) );
             // lookup conversion function
             if ( func != function_map.end( ) ) {

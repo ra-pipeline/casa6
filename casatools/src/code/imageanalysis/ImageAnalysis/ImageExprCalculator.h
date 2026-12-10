@@ -34,7 +34,7 @@ public:
 
     // expression is the lattice expression to compute
 	ImageExprCalculator(
-		const casacore::String& expression, const casacore::String& outname, casacore::Bool overwrite
+		const casacore::String& expression, const casacore::String& outname, bool overwrite
 	);
 
 	~ImageExprCalculator() {}
@@ -50,11 +50,11 @@ public:
 
 
 	// modify image in place
-    static void compute2(SPIIT image, const casacore::String& expr, casacore::Bool verbose);
+    static void compute2(SPIIT image, const casacore::String& expr, bool verbose);
 
 private:
     casacore::String _expr, _copyMetaDataFromImage, _outname;
-    casacore::Bool _overwrite;
+    bool _overwrite;
     mutable casacore::LogIO _log;
 
     SPIIT _imagecalc(

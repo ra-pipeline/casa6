@@ -121,38 +121,38 @@ class CalTable
    void select2 (const casacore::String& calSelect);
 
    // Return number of rows in cal_main, cal_desc or cal_history
-   casacore::Int nRowMain() const;
-   casacore::Int nRowDesc() const;
-   casacore::Int nRowHistory() const;
-   casacore::Int nRowObservation() const;
+   int nRowMain() const;
+   int nRowDesc() const;
+   int nRowHistory() const;
+   int nRowObservation() const;
 
    // Add rows to cal_main, cal_desc or cal_history
-   void addRowMain (casacore::uInt nrrow = 1, casacore::Bool initialize = false) 
+   void addRowMain (unsigned int nrrow = 1, bool initialize = false) 
      {itsMainTable->addRow(nrrow, initialize);};
-   void addRowDesc (casacore::uInt nrrow = 1, casacore::Bool initialize = false)
+   void addRowDesc (unsigned int nrrow = 1, bool initialize = false)
      {itsDescTable->addRow(nrrow, initialize);};
-   void addRowHistory (casacore::uInt nrrow = 1, casacore::Bool initialize = false)
+   void addRowHistory (unsigned int nrrow = 1, bool initialize = false)
      {itsHistoryTable->addRow(nrrow, initialize);};
 
    // Get a row from cal_main, cal_desc or cal_history
-   casacore::Record getRowMain (const casacore::Int& jrow);
-   casacore::Record getRowDesc (const casacore::Int& jrow);
-   casacore::Record getRowHistory (const casacore::Int& jrow);
-   casacore::Record getRowObservation (const casacore::Int& jrow);
+   casacore::Record getRowMain (const int& jrow);
+   casacore::Record getRowDesc (const int& jrow);
+   casacore::Record getRowHistory (const int& jrow);
+   casacore::Record getRowObservation (const int& jrow);
 
    // Put a row to cal_main, cal_desc or cal_history
-   void putRowMain (const casacore::Int& jrow, CalMainRecord& tableRec);
-   void putRowDesc (const casacore::Int& jrow, CalDescRecord& tableRec);
-   void putRowHistory (const casacore::Int& jrow, CalHistoryRecord& tableRec);
+   void putRowMain (const int& jrow, CalMainRecord& tableRec);
+   void putRowDesc (const int& jrow, CalDescRecord& tableRec);
+   void putRowHistory (const int& jrow, CalHistoryRecord& tableRec);
 
    // Return the maximum antenna number in the table
-   virtual casacore::Int maxAntenna();
+   virtual int maxAntenna();
 
    // Return the number of unique time slots in the table
-   casacore::Int numberTimeSlots (const casacore::Double& fracError);
+   int numberTimeSlots (const double& fracError);
 
    // Return the number of rows per CalDescId
-   void rowsPerCalDescId(casacore::Vector<casacore::Int>& rowspercdi);
+   void rowsPerCalDescId(casacore::Vector<int>& rowspercdi);
 
    const casacore::String tableName() { return calMainAsTable().tableName(); }
 

@@ -46,34 +46,34 @@ public:
     StatWtFloatingWindowDataAggregator(
         ViImplementation2 *const vii,
         const std::map<
-            casacore::Int, std::vector<StatWtTypes::ChanBin>
+            int, std::vector<StatWtTypes::ChanBin>
         >& chanBins,
         std::shared_ptr<
-            std::map<casacore::uInt, std::pair<casacore::uInt, casacore::uInt>>
+            std::map<unsigned int, std::pair<unsigned int, unsigned int>>
         >& samples,
-        StatWtTypes::Column column, casacore::Bool noModel,
-        const std::map<casacore::uInt, casacore::Cube<casacore::Bool>>&
+        StatWtTypes::Column column, bool noModel,
+        const std::map<unsigned int, casacore::Cube<bool>>&
             chanSelFlags,
-        casacore::Bool combineCorr,
+        bool combineCorr,
         std::shared_ptr<
-            casacore::ClassicalStatistics<casacore::Double,
-            casacore::Array<casacore::Float>::const_iterator,
-            casacore::Array<casacore::Bool>::const_iterator>
+            casacore::ClassicalStatistics<double,
+            casacore::Array<float>::const_iterator,
+            casacore::Array<bool>::const_iterator>
         >& wtStats,
         std::shared_ptr<
-            const std::pair<casacore::Double, casacore::Double>
+            const std::pair<double, double>
         > wtrange,
-        std::shared_ptr<const casacore::Double> binWidthInSeconds,
-        std::shared_ptr<const casacore::Int> nTimeStampsInBin,
-        const casacore::Bool timeBlockProcessing,
+        std::shared_ptr<const double> binWidthInSeconds,
+        std::shared_ptr<const int> nTimeStampsInBin,
+        const bool timeBlockProcessing,
         std::shared_ptr<
             casacore::StatisticsAlgorithm<
-                casacore::Double,
-                casacore::Array<casacore::Float>::const_iterator,
-                casacore::Array<casacore::Bool>::const_iterator,
-                casacore::Array<casacore::Double>::const_iterator
+                double,
+                casacore::Array<float>::const_iterator,
+                casacore::Array<bool>::const_iterator,
+                casacore::Array<double>::const_iterator
             >
-        >& statAlg, casacore::Int minSamp
+        >& statAlg, int minSamp
     );
 
     ~StatWtFloatingWindowDataAggregator();
@@ -82,41 +82,41 @@ public:
     void aggregate();
 
     void weightSingleChanBin(
-        casacore::Matrix<casacore::Float>& wtmat, casacore::Int nrows
+        casacore::Matrix<float>& wtmat, int nrows
     ) const;
 
     void weightSpectrumFlags(
-        casacore::Cube<casacore::Float>& wtsp,
-        casacore::Cube<casacore::Bool>& flagCube, casacore::Bool& checkFlags,
-        const casacore::Vector<casacore::Int>& ant1,
-        const casacore::Vector<casacore::Int>& ant2,
-        const casacore::Vector<casacore::Int>& spws,
-        const casacore::Vector<casacore::Double>& exposures,
+        casacore::Cube<float>& wtsp,
+        casacore::Cube<bool>& flagCube, bool& checkFlags,
+        const casacore::Vector<int>& ant1,
+        const casacore::Vector<int>& ant2,
+        const casacore::Vector<int>& spws,
+        const casacore::Vector<double>& exposures,
         const casacore::Vector<casacore::rownr_t>& rowIDs
      ) const;
 
 private:
 
-    std::shared_ptr<const casacore::Double> _binWidthInSeconds {};
+    std::shared_ptr<const double> _binWidthInSeconds {};
 
-    mutable casacore::Cube<casacore::Double> _weights {};
+    mutable casacore::Cube<double> _weights {};
 
-    std::shared_ptr<const casacore::Int> _nTimeStampsInBin {};
+    std::shared_ptr<const int> _nTimeStampsInBin {};
 
     // TODO can probably get rid of this in StatWtTVI
     // for running time window, for each subchunk, map the rowID (in the MS)
     // to the row index in the chunk
-    mutable std::map<casacore::uInt, casacore::uInt>
+    mutable std::map<unsigned int, unsigned int>
         _rowIDInMSToRowIndexInChunk {};
 
-    const casacore::Bool _timeBlockProcessing;
+    const bool _timeBlockProcessing;
 
     // TODO can probably get rid of this in StatWtTVI
     void _computeWeights(
         const casacore::Cube<casacore::Complex>& data,
-        const casacore::Cube<casacore::Bool>& flags,
-        const casacore::Vector<casacore::Double>& exposures,
-        const std::vector<std::set<casacore::uInt>>& rowMap, casacore::uInt spw
+        const casacore::Cube<bool>& flags,
+        const casacore::Vector<double>& exposures,
+        const std::vector<std::set<unsigned int>>& rowMap, unsigned int spw
     ) const;
 
     // idToChunksNeededByIDMap maps subchunkIDs to the range of subchunk IDs
@@ -125,10 +125,10 @@ private:
     // in both cases
     void _limits(
         std::vector<
-            std::pair<casacore::uInt, casacore::uInt>
+            std::pair<unsigned int, unsigned int>
         >& idToChunksNeededByIDMap,
         std::vector<
-            std::pair<casacore::uInt, casacore::uInt>
+            std::pair<unsigned int, unsigned int>
         >& chunkNeededToIDsThatNeedChunkIDMap
     ) const;
 

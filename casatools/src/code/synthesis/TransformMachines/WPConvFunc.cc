@@ -25,6 +25,7 @@
 //#
 //#
 //# $Id$
+#include <cstdint>
 #include <sstream>
 #include <iostream>
 #include <iomanip>
@@ -72,7 +73,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   typedef unsigned long long ooLong; 
 
-  WPConvFunc::WPConvFunc(const Double minW, const Double maxW, const Double rmsW):
+  WPConvFunc::WPConvFunc(const double minW, const double maxW, const double rmsW):
    actualConvIndex_p(-1), convSize_p(0), convSupport_p(0), minW_p(minW), maxW_p(maxW), rmsW_p(rmsW) {
    //
   }
@@ -98,13 +99,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   WPConvFunc& WPConvFunc::operator=(const WPConvFunc& other){
     if(this != &other){
-      uInt numConv=other.convFunctions_p.nelements();
+      unsigned int numConv=other.convFunctions_p.nelements();
       convFunctions_p.resize(numConv, true, false);
       convSupportBlock_p.resize(numConv, true, false);
-      for (uInt k=0; k < numConv; ++k){
+      for (unsigned int k=0; k < numConv; ++k){
 	convFunctions_p[k].reset(new Cube<Complex>());
 	*(convFunctions_p[k])=*(other.convFunctions_p[k]);
-	convSupportBlock_p[k].reset(new Vector<Int> ());
+	convSupportBlock_p[k].reset(new Vector<int> ());
 	*(convSupportBlock_p[k]) = *(other.convSupportBlock_p[k]);
       }
      
@@ -133,14 +134,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    
 void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image, 
 				    const VisBuffer& vb,
-				    const Int& wConvSizeUser,
-				    const Vector<Double>& uvScale,
-				    const Vector<Double>& uvOffset, 
-				    const Float& padding,
-				    Int& convSampling,
+				    const int& wConvSizeUser,
+				    const Vector<double>& uvScale,
+				    const Vector<double>& uvOffset, 
+				    const float& padding,
+				    int& convSampling,
 				    Cube<Complex>& convFunc, 
-				    Int& convSize,
-				    Vector<Int>& convSupport, Double& wScale){
+				    int& convSize,
+				    Vector<int>& convSupport, double& wScale){
    if(checkCenterPix(image)){ 
      convFunc.resize();
      convFunc.reference(convFunc_p);
@@ -148,7 +149,7 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
      convSampling=convSampling_p;
      convSupport.resize();
      convSupport=convSupport_p;
-    wScale=Float((convFunc.shape()(2)-1)*(convFunc.shape()(2)-1))/wScaler_p;
+    wScale=float((convFunc.shape()(2)-1)*(convFunc.shape()(2)-1))/wScaler_p;
     return;
    }
    LogIO os;
@@ -157,16 +158,16 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
    
   // Get the coordinate system
    CoordinateSystem coords(image.coordinates());
-   Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
-   nx_p=Int(image.shape()(directionIndex)); 
-   ny_p=Int(image.shape()(directionIndex+1));
+   int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+   nx_p=int(image.shape()(directionIndex)); 
+   ny_p=int(image.shape()(directionIndex+1));
    
-   Int wConvSize=wConvSizeUser;
+   int wConvSize=wConvSizeUser;
    ////Automatic mode
-   Double maxUVW;
+   double maxUVW;
    if(wConvSize < 1){
      maxUVW=rmsW_p < 0.5*(minW_p+maxW_p) ? 1.05*maxW_p: (rmsW_p /(0.5*((minW_p)+maxW_p))*1.05*maxW_p) ;
-     wConvSize=Int(maxUVW*fabs(sin(fabs(image.coordinates().increment()(0))*max(nx_p, ny_p)/2.0)));  
+     wConvSize=int(maxUVW*fabs(sin(fabs(image.coordinates().increment()(0))*max(nx_p, ny_p)/2.0)));  
      convSupport.resize(wConvSize);
    }
    else{    
@@ -182,33 +183,33 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
      os << "Using maximum possible W = " << maxUVW
 	<< " (wavelengths)" << LogIO::POST;
     
-     Double invLambdaC=vb.frequency()(0)/C::c;
+     double invLambdaC=vb.frequency()(0)/C::c;
      os << "Typical wavelength = " << 1.0/invLambdaC
 	<< " (m)" << LogIO::POST;
      
     
-     wScale=Float((wConvSize-1)*(wConvSize-1))/maxUVW;
+     wScale=float((wConvSize-1)*(wConvSize-1))/maxUVW;
      //wScale=Float(wConvSize-1)/maxUVW;
      wScaler_p=maxUVW;;
      os << "Scaling in W (at maximum W) = " << 1.0/wScale
 	<< " wavelengths per pixel" << LogIO::POST;
    }
 
-   Int planesPerChunk=100;
+   int planesPerChunk=100;
 
 
    if(wConvSize>1) {
-     Int maxMemoryMB=min(uInt64(HostInfo::memoryTotal(true)), uInt64(HostInfo::memoryFree()))/1024;
+     int maxMemoryMB=min(std::uint64_t(HostInfo::memoryTotal(true)), std::uint64_t(HostInfo::memoryFree()))/1024;
      ////Common you have to have 4 GB
      if(maxMemoryMB < 4000)
        maxMemoryMB=4000;
-     convSize=max(Int(nx_p*padding),Int(ny_p*padding));
+     convSize=max(int(nx_p*padding),int(ny_p*padding));
      ///Do the same thing as in WProject::init
      CompositeNumber cn(convSize);    
      convSize    = cn.nextLargerEven(convSize);
     //nominal  100 wprojplanes above that you may (or not) go swapping
      //cerr << "maxmem " << maxMemoryMB << " npixels " << sqrt(Double(maxMemoryMB)/8.0*1024.0*1024.0) << endl;
-     planesPerChunk=Int((Double(maxMemoryMB)/8.0*1024.0*1024.0)/Double(convSize)/Double(convSize));
+     planesPerChunk=int((double(maxMemoryMB)/8.0*1024.0*1024.0)/double(convSize)/double(convSize));
      //cerr << "planesPerChunk " << planesPerChunk << endl;
      planesPerChunk=min(planesPerChunk, 100);
      //    CompositeNumber cn(Int(maxConvSizeConsidered/2.0)*2);
@@ -219,82 +220,82 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
    }
    else{
      convSampling_p=1;
-    convSize=max(Int(nx_p*padding),Int(ny_p*padding));
+    convSize=max(int(nx_p*padding),int(ny_p*padding));
    }
    convSampling=convSampling_p;
-   Int maxConvSize=convSize;
+   int maxConvSize=convSize;
    convSupport.resize(wConvSize);
    convSupport.set(-1);
    ////set sampling
    AlwaysAssert(directionIndex>=0, AipsError);
    DirectionCoordinate dc=coords.directionCoordinate(directionIndex);
-   Vector<Double> sampling;
+   Vector<double> sampling;
    sampling = dc.increment();
-   sampling*=Double(convSampling_p);
+   sampling*=double(convSampling_p);
    //sampling*=Double(max(nx,ny))/Double(convSize);
-   sampling[0]*=Double(padding*Float(nx_p))/Double(convSize);
-   sampling[1]*=Double(padding*Float(ny_p))/Double(convSize);
+   sampling[0]*=double(padding*float(nx_p))/double(convSize);
+   sampling[1]*=double(padding*float(ny_p))/double(convSize);
    /////
-   Int inner=convSize/convSampling_p;
-   ConvolveGridder<Double, Complex>
+   int inner=convSize/convSampling_p;
+   ConvolveGridder<double, Complex>
      ggridder(IPosition(2, inner, inner), uvScale, uvOffset, "SF");
    
-   Int nchunk=wConvSize/planesPerChunk;
+   int nchunk=wConvSize/planesPerChunk;
    if((wConvSize%planesPerChunk) !=0)
      nchunk +=1;
-   Vector<Int> chunksize(nchunk, planesPerChunk);
+   Vector<int> chunksize(nchunk, planesPerChunk);
    if((wConvSize%planesPerChunk) !=0)
     chunksize(nchunk-1)=wConvSize%planesPerChunk;
    
-   Int warner=0;
+   int warner=0;
    Vector<Complex> maxes(wConvSize);
   // Bool maxdel;
   // Complex* maxptr=maxes.getStorage(maxdel);
   Matrix<Complex> corr(inner, inner);
   Vector<Complex> correction(inner);
-   for (Int iy=-inner/2;iy<inner/2;iy++) {
+   for (int iy=-inner/2;iy<inner/2;iy++) {
      
      ggridder.correctX1D(correction, iy+inner/2);
      corr.row(iy+inner/2)=correction;
    }
-   Bool cpcor;
+   bool cpcor;
   
    Complex *cor=corr.getStorage(cpcor);
-   Vector<Int>pcsupp;
+   Vector<int>pcsupp;
    pcsupp=convSupport;
-   Bool delsupstor;
-   Int* suppstor=pcsupp.getStorage(delsupstor);
-   Double s1=sampling(1);
-   Double s0=sampling(0);
+   bool delsupstor;
+   int* suppstor=pcsupp.getStorage(delsupstor);
+   double s1=sampling(1);
+   double s0=sampling(0);
    ///////////Por FFTPack
-   Vector<Float> wsave(2*convSize*convSize+15);
-   Int lsav=2*convSize*convSize+15;
-   Bool wsavesave;
-   Float *wsaveptr=wsave.getStorage(wsavesave);
-   Int ier;
+   Vector<float> wsave(2*convSize*convSize+15);
+   int lsav=2*convSize*convSize+15;
+   bool wsavesave;
+   float *wsaveptr=wsave.getStorage(wsavesave);
+   int ier;
    FFTPack::cfft2i(convSize, convSize, wsaveptr, lsav, ier);
    ////////// 
    Matrix<Complex> screen(convSize, convSize);
    makeGWplane(screen, 0, s0, s1, wsaveptr, lsav, inner, cor, wScale);
-   Float maxconv=abs(screen(0,0));
-   for (Int chunkId=nchunk-1; chunkId >= 0;  --chunkId){
+   float maxconv=abs(screen(0,0));
+   for (int chunkId=nchunk-1; chunkId >= 0;  --chunkId){
      //cerr << "chunkId " << chunkId << endl;
      Cube<Complex> convFuncSect( maxConvSize/2-1, maxConvSize/2-1, chunksize(chunkId));
      convFuncSect.set(0.0);
-     Bool convFuncStor=false;
+     bool convFuncStor=false;
      Complex *convFuncPtr=convFuncSect.getStorage(convFuncStor);
       //////openmp like to share reference param ...but i don't like to share
-     Int cpConvSize=maxConvSize;
+     int cpConvSize=maxConvSize;
      //cerr << "orig convsize " << convSize << endl;
      // Int cpWConvSize=wConvSize;
-     Double cpWscale=wScale;
-     Int wstart=planesPerChunk*chunkId;
-     Int wend=wstart+chunksize(chunkId)-1;
+     double cpWscale=wScale;
+     int wstart=planesPerChunk*chunkId;
+     int wend=wstart+chunksize(chunkId)-1;
 #ifdef _OPENMP
      omp_set_nested(0);
 #endif
 #pragma omp parallel for default(none) firstprivate(/*cpWConvSize,*/ cpConvSize, convFuncPtr, s0, s1, wsaveptr, lsav, cor, inner, cpWscale,  wstart, wend) 
-     for (Int iw=wstart; iw < (wend+1)  ; ++iw) {
+     for (int iw=wstart; iw < (wend+1)  ; ++iw) {
        Matrix<Complex> screen1(cpConvSize, cpConvSize);
        makeGWplane(screen1, iw, s0, s1, wsaveptr, lsav, inner, cor, cpWscale);
        ooLong offset=ooLong(ooLong(iw-wstart)*ooLong(cpConvSize/2-1)*ooLong(cpConvSize/2-1));
@@ -307,16 +308,16 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
 
      }//iw
      convFuncSect.putStorage(convFuncPtr, convFuncStor);
-     for (uInt iw=0; iw< uInt(chunksize(chunkId)); ++iw){
+     for (unsigned int iw=0; iw< static_cast<unsigned int>(chunksize(chunkId)); ++iw){
        convFuncSect.xyPlane(iw)=convFuncSect.xyPlane(iw)/(maxconv);
      }
      convFuncPtr=convFuncSect.getStorage(convFuncStor);
-     Int thischunkSize=chunksize(chunkId);
+     int thischunkSize=chunksize(chunkId);
      //cerr << "chunkId* planesPerChunk " << chunkId* planesPerChunk << "  chunksize " << thischunkSize << endl;
 #pragma omp parallel for default(none) firstprivate(suppstor, cpConvSize, /*cpWConvSize,*/ convFuncPtr, maxConvSize, thischunkSize, wstart, planesPerChunk, chunkId) reduction(+: warner)      
-     for (Int iw=0; iw<thischunkSize; iw++) {
-       Bool found=false;
-       Int trial=0;
+     for (int iw=0; iw<thischunkSize; iw++) {
+       bool found=false;
+       int trial=0;
        ooLong ploffset=(ooLong)(cpConvSize/2-1)*(ooLong)(cpConvSize/2-1)*(ooLong)iw;
        for (trial=cpConvSize/2-2;trial>0;trial--) {
 	 // if((abs(convFunc(trial,0,iw))>1e-3)||(abs(convFunc(0,trial,iw))>1e-3) ) {
@@ -327,9 +328,9 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
 	   break;
 	 }
        }
-       Int trueIw=iw+chunkId* planesPerChunk;
+       int trueIw=iw+chunkId* planesPerChunk;
        if(found) {
-	 suppstor[trueIw]=Int(0.5+Float(trial)/Float(convSampling_p))+1;
+	 suppstor[trueIw]=int(0.5+float(trial)/float(convSampling_p))+1;
 	 if(suppstor[trueIw]*convSampling_p*2 >= maxConvSize){
 	   suppstor[trueIw]=cpConvSize/2/convSampling_p-1;
 	   ++warner;
@@ -342,7 +343,7 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
      }
      convFuncSect.putStorage(convFuncPtr, convFuncStor);
      if(chunkId==(nchunk-1)){
-	 Int newConvSize=2*(suppstor[wConvSize-1]+2)*convSampling;
+	 int newConvSize=2*(suppstor[wConvSize-1]+2)*convSampling;
 	 if(newConvSize < convSize){
 	   convFunc.resize((newConvSize/2-1),
 		  (newConvSize/2-1),
@@ -365,9 +366,9 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
    corr.putStorage(cor, cpcor);
    pcsupp.putStorage(suppstor, delsupstor);
    convSupport=pcsupp;
-   Double pbSum=0.0;
-   for (Int iy=-convSupport(0);iy<=convSupport(0);iy++) {
-     for (Int ix=-convSupport(0);ix<=convSupport(0);ix++) {
+   double pbSum=0.0;
+   for (int iy=-convSupport(0);iy<=convSupport(0);iy++) {
+     for (int ix=-convSupport(0);ix<=convSupport(0);ix++) {
        pbSum+=real(convFunc(abs(ix)*convSampling_p,abs(iy)*convSampling_p,0));
      }
    }
@@ -384,47 +385,47 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
 	  << " pixels in Fourier plane"
 	  << LogIO::POST;
     convSupportBlock_p.resize(actualConvIndex_p+1);
-    convSupportBlock_p[actualConvIndex_p].reset(new Vector<Int>());
+    convSupportBlock_p[actualConvIndex_p].reset(new Vector<int>());
     convSupportBlock_p[actualConvIndex_p]->assign(convSupport);
     convFunctions_p.resize(actualConvIndex_p+1);
     convFunctions_p[actualConvIndex_p].reset(new Cube<Complex>(convFunc));
     convSizes_p.resize(actualConvIndex_p+1, true);
     convSizes_p(actualConvIndex_p)=convSize;
-    Int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
-  Int memoryMB;
-  memoryMB = Int(Double(convSize/2-1)*Double(convSize/2-1)*
-		 Double(wConvSize)*8.0/1024.0/1024.0);
+    int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
+  int memoryMB;
+  memoryMB = int(double(convSize/2-1)*double(convSize/2-1)*
+		 double(wConvSize)*8.0/1024.0/1024.0);
   os << "Memory used in gridding function = "
      << memoryMB << " MB from maximum "
 	  << maxMemoryMB << " MB" << LogIO::POST;
   convSampling=convSampling_p;
-  wScale=Float((wConvSize-1)*(wConvSize-1))/wScaler_p;
+  wScale=float((wConvSize-1)*(wConvSize-1))/wScaler_p;
 
 }//end func
 
-  void WPConvFunc::makeGWplane(Matrix<Complex>& screen, const Int iw, Double s0, Double s1, Float *& wsaveptr, Int& lsav, Int& inner, Complex*& cor, Double&cpWscale){
+  void WPConvFunc::makeGWplane(Matrix<Complex>& screen, const int iw, double s0, double s1, float *& wsaveptr, int& lsav, int& inner, Complex*& cor, double&cpWscale){
 
-    Int cpConvSize=screen.shape()(0);
+    int cpConvSize=screen.shape()(0);
     //cerr << "cpConvSize " << cpConvSize << "   shape " << screen.shape() << endl;
     screen.set(0.0);
-     Bool cpscr;
+     bool cpscr;
      Complex *scr=screen.getStorage(cpscr);
-      Double twoPiW=2.0*M_PI*Double(iw*iw)/cpWscale;
-	 for (Int iy=-inner/2;iy<inner/2;iy++) {
-	   Double m=s1*Double(iy);
-	   Double msq=m*m;
+      double twoPiW=2.0*M_PI*double(iw*iw)/cpWscale;
+	 for (int iy=-inner/2;iy<inner/2;iy++) {
+	   double m=s1*double(iy);
+	   double msq=m*m;
 	   //////Int offset= (iy+convSize/2)*convSize;
 	   ///fftpack likes it flipped
 	   ooLong offset= (iy>-1 ? ooLong(iy) : ooLong(iy+cpConvSize))*ooLong(cpConvSize);
-	   for (Int ix=-inner/2;ix<inner/2;ix++) {
+	   for (int ix=-inner/2;ix<inner/2;ix++) {
 	     //////	  Int ind=offset+ix+convSize/2;
 	     ///fftpack likes it flipped
 	     ooLong ind=offset+(ix > -1 ? ooLong(ix) : ooLong(ix+cpConvSize));
-	     Double l=s0*Double(ix);
-	     Double rsq=l*l+msq;
+	     double l=s0*double(ix);
+	     double rsq=l*l+msq;
 	     if(rsq<1.0) {
-	       Double phase=twoPiW*(sqrt(1.0-rsq)-1.0);
-	       Double cval, sval;
+	       double phase=twoPiW*(sqrt(1.0-rsq)-1.0);
+	       double cval, sval;
 	       SINCOS(phase, sval, cval);
 	       Complex comval(cval, sval);
 	       scr[ind]=(cor[ix+inner/2+ (iy+inner/2)*inner])*comval;
@@ -433,11 +434,11 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
 	   }
 	 }
 	 ////Por FFTPack
-	 Vector<Float>work(2*cpConvSize*cpConvSize);
-	 Int lenwrk=2*cpConvSize*cpConvSize;
-	 Bool worksave;
-	 Float *workptr=work.getStorage(worksave);
-	 Int ier;
+	 Vector<float>work(2*cpConvSize*cpConvSize);
+	 int lenwrk=2*cpConvSize*cpConvSize;
+	 bool worksave;
+	 float *workptr=work.getStorage(worksave);
+	 int ier;
 	 FFTPack::cfft2f(cpConvSize, cpConvSize, cpConvSize, scr, wsaveptr, lsav, workptr, lenwrk, ier);
        
        screen.putStorage(scr, cpscr);
@@ -445,14 +446,14 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
   } 
   void WPConvFunc::findConvFunction2(const ImageInterface<Complex>& image, 
 				    const VisBuffer& vb,
-				    const Int& wConvSizeUser,
-				    const Vector<Double>& uvScale,
-				    const Vector<Double>& uvOffset, 
-				    const Float& padding,
-				    Int& convSampling,
+				    const int& wConvSizeUser,
+				    const Vector<double>& uvScale,
+				    const Vector<double>& uvOffset, 
+				    const float& padding,
+				    int& convSampling,
 				    Cube<Complex>& convFunc, 
-				    Int& convSize,
-				    Vector<Int>& convSupport, Double& wScale){
+				    int& convSize,
+				    Vector<int>& convSupport, double& wScale){
 
 
 
@@ -464,7 +465,7 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
     convSampling=convSampling_p;
     convSupport.resize();
     convSupport=convSupport_p;
-    wScale=Float((convFunc.shape()(2)-1)*(convFunc.shape()(2)-1))/wScaler_p;
+    wScale=float((convFunc.shape()(2)-1)*(convFunc.shape()(2)-1))/wScaler_p;
     return;
   }
 
@@ -475,18 +476,18 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
   
   // Get the coordinate system
   CoordinateSystem coords(image.coordinates());
-  Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
-  nx_p=Int(image.shape()(directionIndex)); 
-  ny_p=Int(image.shape()(directionIndex+1));
+  int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+  nx_p=int(image.shape()(directionIndex)); 
+  ny_p=int(image.shape()(directionIndex+1));
 
-  Int wConvSize=wConvSizeUser;
+  int wConvSize=wConvSizeUser;
   ////Automatic mode
-  Double maxUVW;
+  double maxUVW;
   if(wConvSize < 1){
     //cerr << "max, min, rms " << maxW_p << "  " << minW_p << "  " << rmsW_p << endl;
     maxUVW=rmsW_p < 0.5*(minW_p+maxW_p) ? 1.05*maxW_p: (rmsW_p /(0.5*((minW_p)+maxW_p))*1.05*maxW_p) ;
     //maxUVW=min(maxUVW, 0.25/abs(image.coordinates().increment()(0)));
-    wConvSize=Int(maxUVW*fabs(sin(fabs(image.coordinates().increment()(0))*max(nx_p, ny_p)/2.0)));
+    wConvSize=int(maxUVW*fabs(sin(fabs(image.coordinates().increment()(0))*max(nx_p, ny_p)/2.0)));
     //maxUVW=1.05*maxW_p;
     //wConvSize=100*(maxUVW*maxUVW*image.coordinates().increment()(0)*image.coordinates().increment()(0));
     //cerr << "wConvSize 0 " << wConvSize << " nx_p " << nx_p << endl;
@@ -510,13 +511,13 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
     os << "Using maximum possible W = " << maxUVW
 	    << " (wavelengths)" << LogIO::POST;
     
-    Double invLambdaC=vb.frequency()(0)/C::c;
+    double invLambdaC=vb.frequency()(0)/C::c;
     os << "Typical wavelength = " << 1.0/invLambdaC
 	    << " (m)" << LogIO::POST;
     
     //    uvScale(2)=sqrt(Float(wConvSize-1))/maxUVW;
     //    uvScale(2)=(Float(wConvSize-1))/maxUVW;
-    wScale=Float((wConvSize-1)*(wConvSize-1))/maxUVW;
+    wScale=float((wConvSize-1)*(wConvSize-1))/maxUVW;
     //wScale=Float(wConvSize-1)/maxUVW;
     wScaler_p=maxUVW;;
     os << "Scaling in W (at maximum W) = " << 1.0/wScale
@@ -546,40 +547,40 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
     }
     */
     // use memory size defined in aipsrc if exists
-    Int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
+    int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
     //nominal  512 wprojplanes above that you may (or not) go swapping
-    Double maxConvSizeConsidered=sqrt(Double(maxMemoryMB)/8.0*1024.0*1024.0/Double(wConvSize));
-    CompositeNumber cn(Int(maxConvSizeConsidered/2.0)*2);
+    double maxConvSizeConsidered=sqrt(double(maxMemoryMB)/8.0*1024.0*1024.0/double(wConvSize));
+    CompositeNumber cn(int(maxConvSizeConsidered/2.0)*2);
     
     convSampling_p=4;
-    convSize=max(Int(nx_p*padding),Int(ny_p*padding));
-    convSize=min(convSize,(Int)cn.nearestEven(Int(maxConvSizeConsidered/2.0)*2));
+    convSize=max(int(nx_p*padding),int(ny_p*padding));
+    convSize=min(convSize,(int)cn.nearestEven(int(maxConvSizeConsidered/2.0)*2));
 
     
   }
   else {
     convSampling_p=1;
-    convSize=max(Int(nx_p*padding),Int(ny_p*padding));
+    convSize=max(int(nx_p*padding),int(ny_p*padding));
   }
   convSampling=convSampling_p;
-  Int maxConvSize=convSize;
+  int maxConvSize=convSize;
   
   
   // Make a two dimensional image to calculate the
   // primary beam. We want this on a fine grid in the
   // UV plane 
-  CompositeNumber cn(uInt(nx_p*2)); 
+  CompositeNumber cn(static_cast<unsigned int>(nx_p*2)); 
   AlwaysAssert(directionIndex>=0, AipsError);
   DirectionCoordinate dc=coords.directionCoordinate(directionIndex);
-  Vector<Double> sampling;
+  Vector<double> sampling;
   sampling = dc.increment();
-  sampling*=Double(convSampling_p);
+  sampling*=double(convSampling_p);
   //sampling*=Double(max(nx,ny))/Double(convSize);
-  sampling[0]*=Double(cn.nextLargerEven(Int(padding*Float(nx_p)-0.5)))/Double(convSize);
-  sampling[1]*=Double(cn.nextLargerEven(Int(padding*Float(ny_p)-0.5)))/Double(convSize);
+  sampling[0]*=double(cn.nextLargerEven(int(padding*float(nx_p)-0.5)))/double(convSize);
+  sampling[1]*=double(cn.nextLargerEven(int(padding*float(ny_p)-0.5)))/double(convSize);
   dc.setIncrement(sampling);
   
-  Vector<Double> unitVec(2);
+  Vector<double> unitVec(2);
   unitVec=convSize/2;
   dc.setReferencePixel(unitVec);
   
@@ -587,7 +588,7 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
   {
     // dc.setReferenceValue(mTangent_p.getAngle().getValue());
     MDirection wcenter;  
-    Vector<Double> pcenter(2);
+    Vector<double> pcenter(2);
     pcenter(0) = nx_p/2;
     pcenter(1) = ny_p/2;    
     coords.directionCoordinate(directionIndex).toWorld( wcenter, pcenter );
@@ -599,8 +600,8 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
   IPosition pbShape(4, convSize, convSize, 1, 1);
   TempImage<Complex> twoDPB(pbShape, coords);
 
-  Int inner=convSize/convSampling_p;
-  ConvolveGridder<Double, Complex>
+  int inner=convSize/convSampling_p;
+  ConvolveGridder<double, Complex>
     ggridder(IPosition(2, inner, inner), uvScale, uvOffset, "SF");
   /*
   ConvolveGridder<Double, Complex>
@@ -611,77 +612,77 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
   convFunc.resize(); // break any reference 
   convFunc.resize(convSize/2-1, convSize/2-1, wConvSize);
   convFunc.set(0.0);
-  Bool convFuncStor=false;
+  bool convFuncStor=false;
   Complex *convFuncPtr=convFunc.getStorage(convFuncStor);
 
   IPosition start(4, 0, 0, 0, 0);
   IPosition pbSlice(4, convSize, convSize, 1, 1);
   
   //Bool writeResults=false;
-  Int warner=0;
+  int warner=0;
 
 
   // Accumulate terms 
   //Matrix<Complex> screen(convSize, convSize);
   //screen.set(Complex(0.0));
   Vector<Complex> maxes(wConvSize);
-  Bool maxdel;
+  bool maxdel;
   Complex* maxptr=maxes.getStorage(maxdel);
   Matrix<Complex> corr(inner, inner);
   Vector<Complex> correction(inner);
-   for (Int iy=-inner/2;iy<inner/2;iy++) {
+   for (int iy=-inner/2;iy<inner/2;iy++) {
      
      ggridder.correctX1D(correction, iy+inner/2);
      corr.row(iy+inner/2)=correction;
    }
-   Bool cpcor;
+   bool cpcor;
   
    Complex *cor=corr.getStorage(cpcor);
-   Double s1=sampling(1);
-   Double s0=sampling(0);
+   double s1=sampling(1);
+   double s0=sampling(0);
    ///////////Por FFTPack
-   Vector<Float> wsave(2*convSize*convSize+15);
-   Int lsav=2*convSize*convSize+15;
-   Bool wsavesave;
-   Float *wsaveptr=wsave.getStorage(wsavesave);
-   Int ier;
+   Vector<float> wsave(2*convSize*convSize+15);
+   int lsav=2*convSize*convSize+15;
+   bool wsavesave;
+   float *wsaveptr=wsave.getStorage(wsavesave);
+   int ier;
    FFTPack::cfft2i(convSize, convSize, wsaveptr, lsav, ier);
    //////////
 #ifdef _OPENMP
    omp_set_nested(0);
 #endif
    //////openmp like to share reference param ...but i don't like to share
-   Int cpConvSize=convSize;
-   Int cpWConvSize=wConvSize;
-   Double cpWscale=wScale;
+   int cpConvSize=convSize;
+   int cpWConvSize=wConvSize;
+   double cpWscale=wScale;
    //Float max0=1.0;
 #pragma omp parallel for default(none) firstprivate(cpWConvSize, cpConvSize, convFuncPtr, s0, s1, wsaveptr, ier, lsav, cor, inner, maxptr, cpWscale )
 
-  for (Int iw=0; iw< cpWConvSize;iw++) {
+  for (int iw=0; iw< cpWConvSize;iw++) {
     // First the w term
     Matrix<Complex> screen(cpConvSize, cpConvSize);
     screen=0.0;
-    Bool cpscr;
+    bool cpscr;
     Complex *scr=screen.getStorage(cpscr);
     if(cpWConvSize>1) {
       //      Double twoPiW=2.0*M_PI*sqrt(Double(iw))/uvScale(2);
       //Double twoPiW=2.0*M_PI*Double(iw)/wScale_p;
-      Double twoPiW=2.0*M_PI*Double(iw*iw)/cpWscale;
-      for (Int iy=-inner/2;iy<inner/2;iy++) {
-	Double m=s1*Double(iy);
-	Double msq=m*m;
+      double twoPiW=2.0*M_PI*double(iw*iw)/cpWscale;
+      for (int iy=-inner/2;iy<inner/2;iy++) {
+	double m=s1*double(iy);
+	double msq=m*m;
 	//////Int offset= (iy+convSize/2)*convSize;
 	///fftpack likes it flipped
 	ooLong offset= (iy>-1 ? ooLong(iy) : ooLong(iy+cpConvSize))*ooLong(cpConvSize);
-	for (Int ix=-inner/2;ix<inner/2;ix++) {
+	for (int ix=-inner/2;ix<inner/2;ix++) {
 	  //////	  Int ind=offset+ix+convSize/2;
 	  ///fftpack likes it flipped
 	  ooLong ind=offset+(ix > -1 ? ooLong(ix) : ooLong(ix+cpConvSize));
-	  Double l=s0*Double(ix);
-	  Double rsq=l*l+msq;
+	  double l=s0*double(ix);
+	  double rsq=l*l+msq;
 	  if(rsq<1.0) {
-	    Double phase=twoPiW*(sqrt(1.0-rsq)-1.0);
-	    Double cval, sval;
+	    double phase=twoPiW*(sqrt(1.0-rsq)-1.0);
+	    double cval, sval;
 	    SINCOS(phase, sval, cval);
 	    Complex comval(cval, sval);
 	    scr[ind]=(cor[ix+inner/2+ (iy+inner/2)*inner])*comval;
@@ -720,10 +721,10 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
  // Now FFT and get the result back
     //LatticeFFT::cfft2d(twoDPB);
     /////////Por FFTPack
-    Vector<Float>work(2*cpConvSize*cpConvSize);
-    Int lenwrk=2*cpConvSize*cpConvSize;
-    Bool worksave;
-    Float *workptr=work.getStorage(worksave);
+    Vector<float>work(2*cpConvSize*cpConvSize);
+    int lenwrk=2*cpConvSize*cpConvSize;
+    bool worksave;
+    float *workptr=work.getStorage(worksave);
     FFTPack::cfft2f(cpConvSize, cpConvSize, cpConvSize, scr, wsaveptr, lsav, workptr, lenwrk, ier);
    
     screen.putStorage(scr, cpscr);
@@ -773,24 +774,24 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
  Complex maxconv=max(abs(maxes));
  //cerr << maxes << " maxconv " << maxconv << endl;
  //Do it by plane as the / operator makes a copy of the whole array
- for (uInt iw=0; iw< uInt(wConvSize); ++iw)
+ for (unsigned int iw=0; iw< static_cast<unsigned int>(wConvSize); ++iw)
    convFunc.xyPlane(iw)=convFunc.xyPlane(iw)/real(maxconv);
  //tim.show("After convFunc norming ");
   // Find the edge of the function by stepping in from the
   // uv plane edge. We do this for each plane to save time on the
   // gridding (about a factor of two)
   convSupport=-1;
-  Vector<Int> pcsupp=convSupport;
+  Vector<int> pcsupp=convSupport;
 #ifdef _OPENMP
   omp_set_nested(0);
 #endif
-  Bool delsupstor;
-  Int* suppstor=pcsupp.getStorage(delsupstor);
+  bool delsupstor;
+  int* suppstor=pcsupp.getStorage(delsupstor);
   convFuncPtr=convFunc.getStorage(convFuncStor);
 #pragma omp parallel for default(none) firstprivate(suppstor, cpConvSize, cpWConvSize, convFuncPtr, maxConvSize) reduction(+: warner) 
-  for (Int iw=0;iw<cpWConvSize;iw++) {
-    Bool found=false;
-    Int trial=0;
+  for (int iw=0;iw<cpWConvSize;iw++) {
+    bool found=false;
+    int trial=0;
     ooLong ploffset=(ooLong)(cpConvSize/2-1)*(ooLong)(cpConvSize/2-1)*(ooLong)iw;
     for (trial=cpConvSize/2-2;trial>0;trial--) {
       // if((abs(convFunc(trial,0,iw))>1e-3)||(abs(convFunc(0,trial,iw))>1e-3) ) {
@@ -802,7 +803,7 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
       }
     }
     if(found) {
-      suppstor[iw]=Int(0.5+Float(trial)/Float(convSampling_p))+1;
+      suppstor[iw]=int(0.5+float(trial)/float(convSampling_p))+1;
       if(suppstor[iw]*convSampling_p*2 >= maxConvSize){
 	suppstor[iw]=cpConvSize/2/convSampling_p-1;
 	++warner;
@@ -851,9 +852,9 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
 
   // Normalize such that plane 0 sums to 1 (when jumping in
   // steps of convSampling)
-  Double pbSum=0.0;
-  for (Int iy=-convSupport(0);iy<=convSupport(0);iy++) {
-    for (Int ix=-convSupport(0);ix<=convSupport(0);ix++) {
+  double pbSum=0.0;
+  for (int iy=-convSupport(0);iy<=convSupport(0);iy++) {
+    for (int ix=-convSupport(0);ix<=convSupport(0);ix++) {
       pbSum+=real(convFunc(abs(ix)*convSampling_p,abs(iy)*convSampling_p,0));
     }
   }
@@ -871,11 +872,11 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
   //tim.show("After pbsumming ");
 
   convSupportBlock_p.resize(actualConvIndex_p+1);
-  convSupportBlock_p[actualConvIndex_p].reset(new Vector<Int>());
+  convSupportBlock_p[actualConvIndex_p].reset(new Vector<int>());
   convSupportBlock_p[actualConvIndex_p]->assign(convSupport);
   convFunctions_p.resize(actualConvIndex_p+1);
   convFunctions_p[actualConvIndex_p].reset(new Cube<Complex>());
-  Int newConvSize=2*(max(convSupport)+2)*convSampling;
+  int newConvSize=2*(max(convSupport)+2)*convSampling;
   
   if(newConvSize < convSize){
     IPosition blc(3, 0,0,0);
@@ -891,10 +892,10 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
     *(convFunctions_p[actualConvIndex_p])=convFunc;
   }
   // read out memory size from aisprc if exists
-  Int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
-  Int memoryMB;
-  memoryMB = Int(Double(convSize/2-1)*Double(convSize/2-1)*
-		 Double(wConvSize)*8.0/1024.0/1024.0);
+  int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
+  int memoryMB;
+  memoryMB = int(double(convSize/2-1)*double(convSize/2-1)*
+		 double(wConvSize)*8.0/1024.0/1024.0);
   os << "Memory used in gridding function = "
 	  << memoryMB << " MB from maximum "
 	  << maxMemoryMB << " MB" << LogIO::POST;
@@ -904,21 +905,21 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
   convSizes_p(actualConvIndex_p)=convSize;
 
   convSampling=convSampling_p;
-  wScale=Float((wConvSize-1)*(wConvSize-1))/wScaler_p;
+  wScale=float((wConvSize-1)*(wConvSize-1))/wScaler_p;
   //tim.show("After calculating WConv funx ");
 
 
 
   }
 
-Bool WPConvFunc::checkCenterPix(const ImageInterface<Complex>& image){
+bool WPConvFunc::checkCenterPix(const ImageInterface<Complex>& image){
 
   CoordinateSystem imageCoord=image.coordinates();
   MDirection wcenter;  
-  Int directionIndex=imageCoord.findCoordinate(Coordinate::DIRECTION);
+  int directionIndex=imageCoord.findCoordinate(Coordinate::DIRECTION);
   DirectionCoordinate
     directionCoord=imageCoord.directionCoordinate(directionIndex);
-  Vector<Double> incr=directionCoord.increment();
+  Vector<double> incr=directionCoord.increment();
   nx_p=image.shape()(directionIndex);
   ny_p=image.shape()(directionIndex+1);
 
@@ -932,14 +933,14 @@ Bool WPConvFunc::checkCenterPix(const ImageInterface<Complex>& image){
   String imageKey(oos.str());
 
   if(convFunctionMap_p.size( ) == 0){
-    convFunctionMap_p.insert(std::pair<casacore::String, casacore::Int>(imageKey, 0));
+    convFunctionMap_p.insert(std::pair<casacore::String, int>(imageKey, 0));
     actualConvIndex_p=0;
     return false;
   }
    
   if( convFunctionMap_p.find(imageKey) == convFunctionMap_p.end( ) ){
     actualConvIndex_p=convFunctionMap_p.size( );
-    convFunctionMap_p.insert(std::pair<casacore::String, casacore::Int>(imageKey,actualConvIndex_p));
+    convFunctionMap_p.insert(std::pair<casacore::String, int>(imageKey,actualConvIndex_p));
     return false;
   }
   else{
@@ -955,13 +956,13 @@ Bool WPConvFunc::checkCenterPix(const ImageInterface<Complex>& image){
   return true;
 }
 
-Bool WPConvFunc::toRecord(RecordInterface& rec){
+bool WPConvFunc::toRecord(RecordInterface& rec){
 
-  Int numConv=convFunctions_p.nelements();
+  int numConv=convFunctions_p.nelements();
   try{
     rec.define("numconv", numConv);
     auto convptr = convFunctionMap_p.begin( );
-    for (Int k=0; k < numConv; ++k, ++convptr){
+    for (int k=0; k < numConv; ++k, ++convptr){
       rec.define("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
       rec.define("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
       rec.define("key"+casacore::String(casacore::ValueToString(k)), convptr->first);
@@ -986,24 +987,24 @@ Bool WPConvFunc::toRecord(RecordInterface& rec){
 
 }
 
- Bool WPConvFunc::fromRecord(String& err, const RecordInterface& rec){
+ bool WPConvFunc::fromRecord(String& err, const RecordInterface& rec){
   
-  Int numConv=0;
+  int numConv=0;
   try{
     rec.get("numconv", numConv);
     convFunctions_p.resize(numConv, true, false);
     convSupportBlock_p.resize(numConv, true, false);
     convFunctionMap_p.clear( );
-    for (Int k=0; k < numConv; ++k){
+    for (int k=0; k < numConv; ++k){
       convFunctions_p[k].reset(new Cube<Complex>());
-      convSupportBlock_p[k].reset(new Vector<Int>());
+      convSupportBlock_p[k].reset(new Vector<int>());
       rec.get("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
       rec.get("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
       String key;
-      Int val;
+      int val;
       rec.get("key"+casacore::String(casacore::ValueToString(k)), key);
       rec.get("val"+casacore::String(casacore::ValueToString(k)), val);
-      convFunctionMap_p.insert(std::pair<casacore::String, casacore::Int>(key,val));
+      convFunctionMap_p.insert(std::pair<casacore::String, int>(key,val));
     }
     rec.get("convsizes", convSizes_p);
     rec.get("actualconvIndex",actualConvIndex_p);

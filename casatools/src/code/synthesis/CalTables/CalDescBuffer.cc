@@ -159,7 +159,7 @@ void CalDescBuffer::invalidate()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalDescBuffer::numSpw()
+Vector<int>& CalDescBuffer::numSpw()
 {
 // NUM_SPW data field accessor
 // Input from private data:
@@ -178,7 +178,7 @@ Vector<Int>& CalDescBuffer::numSpw()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalDescBuffer::numChan()
+Vector<int>& CalDescBuffer::numChan()
 {
 // NUM_CHAN data field accessor
 // Input from private data:
@@ -197,7 +197,7 @@ Vector<Int>& CalDescBuffer::numChan()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalDescBuffer::numReceptors()
+Vector<int>& CalDescBuffer::numReceptors()
 {
 // NUM_RECEPTORS data field accessor
 // Input from private data:
@@ -216,7 +216,7 @@ Vector<Int>& CalDescBuffer::numReceptors()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalDescBuffer::nJones()
+Vector<int>& CalDescBuffer::nJones()
 {
 // N_JONES data field accessor
 // Input from private data:
@@ -235,7 +235,7 @@ Vector<Int>& CalDescBuffer::nJones()
 
 //----------------------------------------------------------------------------
 
-Matrix<Int>& CalDescBuffer::spwId()
+Matrix<int>& CalDescBuffer::spwId()
 {
 // NUM_SPW data field accessor
 // Input from private data:
@@ -264,7 +264,7 @@ Array<MFrequency>& CalDescBuffer::chanFreqMeas()
   // Fill local cache for this column if cache not valid
   if (connectedToIter()) {
     if (!chanFreqMeasOK_p) {
-      uInt nrow = calDescCol()->numSpw().nrow();
+      unsigned int nrow = calDescCol()->numSpw().nrow();
 
       // Assume fixed shape for Array calibration columns
       Array<MFrequency> rowChanFreq;
@@ -274,7 +274,7 @@ Array<MFrequency>& CalDescBuffer::chanFreqMeas()
       chanFreqMeas_p.resize(rowShape);
       IPosition start = rowShape;
       
-      for (uInt row = 0; row < nrow; row++) {
+      for (unsigned int row = 0; row < nrow; row++) {
 	start(0) = row;
 	calDescCol()->chanFreqMeas().get (row, rowChanFreq);
 	chanFreqMeas_p(start,rowShape) = rowChanFreq.copy();
@@ -287,7 +287,7 @@ Array<MFrequency>& CalDescBuffer::chanFreqMeas()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalDescBuffer::measFreqRef()
+Vector<int>& CalDescBuffer::measFreqRef()
 {
 // MEAS_FREQ_REF data field accessor
 // Input from private data:
@@ -316,7 +316,7 @@ Array<Quantity>& CalDescBuffer::chanWidthQuant()
   // Fill local cache for this column if cache not valid
   if (connectedToIter()) {
     if (!chanWidthQuantOK_p) {
-      uInt nrow = calDescCol()->numSpw().nrow();
+      unsigned int nrow = calDescCol()->numSpw().nrow();
 
       // Assume fixed shape for Array calibration columns
       Array<Quantity> rowChanWidth;
@@ -326,7 +326,7 @@ Array<Quantity>& CalDescBuffer::chanWidthQuant()
       chanWidthQuant_p.resize(rowShape);
       IPosition start = rowShape;
       
-      for (uInt row = 0; row < nrow; row++) {
+      for (unsigned int row = 0; row < nrow; row++) {
 	start(0) = row;
 	calDescCol()->chanWidthQuant().get (row, rowChanWidth);
 	chanWidthQuant_p(start,rowShape) = rowChanWidth.copy();
@@ -339,7 +339,7 @@ Array<Quantity>& CalDescBuffer::chanWidthQuant()
 
 //----------------------------------------------------------------------------
 
-Array<Int>& CalDescBuffer::chanRange()
+Array<int>& CalDescBuffer::chanRange()
 {
 // CHAN_RANGE data field accessor
 // Input from private data:

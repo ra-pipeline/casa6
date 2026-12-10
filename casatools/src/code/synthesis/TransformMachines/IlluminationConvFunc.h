@@ -43,7 +43,7 @@ namespace casa{
   public:
     IlluminationConvFunc(): TabulatedConvFunc() 
     {expTableReady=cexpTableReady=sigmaReady=false;pa_p=1000.0;};
-    IlluminationConvFunc(casacore::Int n): TabulatedConvFunc(n)
+    IlluminationConvFunc(int n): TabulatedConvFunc(n)
     {expTableReady=cexpTableReady=sigmaReady=false;pa_p=1000.0;};
     ~IlluminationConvFunc() {};
 
@@ -55,14 +55,14 @@ namespace casa{
     {
       return *this;
     }
-    void initExpTable(casacore::Int n, CF_TYPE step)  {ExpTable.build(n,step);expTableReady=true;};
-    void initCExpTable(casacore::Int n)               {CExpTable.build(n);cexpTableReady=true;};
-    void setSigma(casacore::Double s)                 {sigma = s;sigmaReady=true;}
+    void initExpTable(int n, CF_TYPE step)  {ExpTable.build(n,step);expTableReady=true;};
+    void initCExpTable(int n)               {CExpTable.build(n);cexpTableReady=true;};
+    void setSigma(double s)                 {sigma = s;sigmaReady=true;}
 
-    casacore::Bool isReady() {return (expTableReady & cexpTableReady & sigmaReady);}
+    bool isReady() {return (expTableReady & cexpTableReady & sigmaReady);}
 
-    CF_TYPE area(casacore::Vector<casacore::Int>& convSupport, casacore::Vector<casacore::Double>& uvScale);
-    casacore::Vector<casacore::Int> supportSize(casacore::Vector<casacore::Double>& uvScale);
+    CF_TYPE area(casacore::Vector<int>& convSupport, casacore::Vector<double>& uvScale);
+    casacore::Vector<int> supportSize(casacore::Vector<double>& uvScale);
 
     CF_TYPE getValue(casacore::Vector<CF_TYPE>& coord, casacore::Vector<CF_TYPE>& offset) 
     {
@@ -70,57 +70,57 @@ namespace casa{
       throw(casacore::AipsError("This version of IlluminationConvFunc::getValue() is not useful."));
       return 0;
     };
-    virtual CF_TYPE getValue(casacore::Double *coord,
-			     casacore::Double *raoff1,  casacore::Double *raoff2, 
-			     casacore::Double *decoff1, casacore::Double *decoff2,
-			     casacore::Double *area,
-			     casacore::Int *doGrad,
+    virtual CF_TYPE getValue(double *coord,
+			     double *raoff1,  double *raoff2, 
+			     double *decoff1, double *decoff2,
+			     double *area,
+			     int *doGrad,
 			     casacore::Complex& weight,
 			     casacore::Complex& dweight1,
 			     casacore::Complex& dweight2,
-			     casacore::Double& currentCFPA
+			     double& currentCFPA
 			     //		  ,casacore::Double lsigma
 			     );
     int getVisParams(const casa::VisBuffer& vb, const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem())
     {(void)vb;(void)skyCoord;return 0;};
     void makeConvFunction(const casacore::ImageInterface<std::complex<float> >&,
-			  const casa::VisBuffer&, casacore::Int,
+			  const casa::VisBuffer&, int,
 			  const std::shared_ptr<PolOuterProduct>& ,//pop,
-			  casacore::Float, casacore::Float,
-			  const casacore::Vector<casacore::Double>& /*uvScale*/, const casacore::Vector<casacore::Double>& /*uvOffset*/,
-			  const casacore::Matrix<casacore::Double>& /*freqSelection*/,
-			  casa::CFStore2&, casa::CFStore2&, casacore::Bool /*fillCF=true*/ ) {};
+			  float, float,
+			  const casacore::Vector<double>& /*uvScale*/, const casacore::Vector<double>& /*uvOffset*/,
+			  const casacore::Matrix<double>& /*freqSelection*/,
+			  casa::CFStore2&, casa::CFStore2&, bool /*fillCF=true*/ ) {};
     void setPolMap(const casacore::Vector<int>&polMap) {(void)polMap;};
     void setFeedStokes(const casacore::Vector<int>&feedStokes) {(void)feedStokes;};
     void setParams(const casacore::Vector<int>& polMap, const casacore::Vector<int>& feedStokes)
     {(void)polMap;(void)feedStokes;};
 
-    casacore::Bool findSupport(casacore::Array<casacore::Complex>&, casacore::Float& ,casacore::Int&, casacore::Int&) 
+    bool findSupport(casacore::Array<casacore::Complex>&, float& ,int&, int&) 
     {throw(casacore::AipsError("IlluminationConvFunc::findSupport() not implemented"));};
-    virtual casacore::Vector<casacore::Double> findPointingOffset(const casacore::ImageInterface<casacore::Complex>& /*image*/,
+    virtual casacore::Vector<double> findPointingOffset(const casacore::ImageInterface<casacore::Complex>& /*image*/,
 					      const VisBuffer& /*vb*/)
     {throw(casacore::AipsError("IlluminationConvFunc::findPointingOffset() not implemented"));};
     virtual void prepareConvFunction(const VisBuffer& /*vb*/, VBRow2CFBMapType& /*theMap*/)
     {throw(casacore::AipsError("IlluminationConvFunc::prepareConvFunction() not implemented"));};
 
-    virtual casacore::Bool makeAverageResponse(const VisBuffer&,
+    virtual bool makeAverageResponse(const VisBuffer&,
 				     const casacore::ImageInterface<casacore::Complex>&,
-				     casacore::ImageInterface<casacore::Float>&,
-				     casacore::Bool)
+				     casacore::ImageInterface<float>&,
+				     bool)
       {throw(casacore::AipsError("IlluminationConvFunc::makeAverageRes() called"));};
 
-    virtual casacore::Bool makeAverageResponse(const VisBuffer&,
+    virtual bool makeAverageResponse(const VisBuffer&,
 				     const casacore::ImageInterface<casacore::Complex>&,
 				     casacore::ImageInterface<casacore::Complex>&,
-				     casacore::Bool)
+				     bool)
       {throw(casacore::AipsError("IlluminationConvFunc::makeAverageRes() called"));};
 
 		  
   private:
     ExpCache<CF_TYPE> ExpTable;
     CExp3<CF_TYPE> CExpTable;
-    casacore::Double sigma, pa_p;
-    casacore::Bool expTableReady,cexpTableReady,sigmaReady;
+    double sigma, pa_p;
+    bool expTableReady,cexpTableReady,sigmaReady;
   };
 
 };

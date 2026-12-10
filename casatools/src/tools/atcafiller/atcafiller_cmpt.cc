@@ -59,7 +59,7 @@ bool atcafiller::select(long firstScan, long lastScan,
 		   const std::vector<std::string>& fieldList,float edge)
 {
     itsATCAFiller->scanRange(firstScan,lastScan);
-    Vector<Int> const spwV(spw);
+    Vector<int> const spwV(spw);
     itsATCAFiller->freqSel(spwV);
     itsATCAFiller->freqRange(casaQuantity(lowFreq).getValue("Hz"),
 			    casaQuantity(highFreq).getValue("Hz"));
@@ -72,8 +72,8 @@ bool atcafiller::select(long firstScan, long lastScan,
 std::vector<double> atcafiller::opacities(const std::vector<double>& fGHz,float tempK,
   float humi, float press, float height)
 {
-  Vector<Double> const fGHzV(fGHz);
-  Vector<Double> v=itsATCAFiller->opacities(fGHzV,tempK,humi,press,height);
+  Vector<double> const fGHzV(fGHz);
+  Vector<double> v=itsATCAFiller->opacities(fGHzV,tempK,humi,press,height);
   std::vector<double> out(0);
   v.tovector(out);
   return out;  

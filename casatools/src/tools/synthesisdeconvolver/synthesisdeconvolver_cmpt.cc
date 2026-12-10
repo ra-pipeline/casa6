@@ -42,7 +42,7 @@ synthesisdeconvolver::~synthesisdeconvolver()
 
   bool synthesisdeconvolver::setupdeconvolution(const casac::record& decpars)
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   try 
     {
@@ -173,7 +173,7 @@ bool synthesisdeconvolver::checkrestoringbeam()
 bool
 synthesisdeconvolver::done()
 {
-  Bool rstat(false);
+  bool rstat(false);
 
   try 
     {

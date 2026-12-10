@@ -161,10 +161,10 @@ private:
 
   vi::IteratingParameters* iterpar_p;
   vi::AveragingParameters* avepar_p;
-  casacore::Bool doCal_p;
+  bool doCal_p;
   casacore::String callib_p;
   casacore::Record calrec_p;
-  casacore::Int nlayer_p;
+  int nlayer_p;
   CalibratingVi2FactoryI* calvi2factory_p;
 
 };

@@ -36,7 +36,7 @@ RFFloatLatticeIterator::RFFloatLatticeIterator ()
   : n_chan(0), n_ifr(0), /* n_time(0),*/ n_bit(0), n_corr(0)
 {
   iter_pos = 0;
-  curs = Matrix<Float>();
+  curs = Matrix<float>();
   lattice = NULL;
 }
 
@@ -157,7 +157,7 @@ void RFFloatLatticeIterator::flush_curs()
   }
 }
 
-Matrix<Float> * RFFloatLatticeIterator::reset()
+Matrix<float> * RFFloatLatticeIterator::reset()
 {
   if (iter_pos != 0) flush_curs();
   iter_pos = 0;
@@ -165,7 +165,7 @@ Matrix<Float> * RFFloatLatticeIterator::reset()
   return cursor();
 }
 
-Matrix<Float> * RFFloatLatticeIterator::advance(uInt t1)
+Matrix<float> * RFFloatLatticeIterator::advance(unsigned int t1)
 {
   if (iter_pos != t1) flush_curs();
   iter_pos = t1;
@@ -173,13 +173,13 @@ Matrix<Float> * RFFloatLatticeIterator::advance(uInt t1)
   return cursor();
 }
 
-Matrix<Float> * RFFloatLatticeIterator::cursor()
+Matrix<float> * RFFloatLatticeIterator::cursor()
 {
   return &curs;
   //return &((*lattice)[iter_pos]);
 }
 
-Float & RFFloatLatticeIterator::operator()(uInt i,uInt j)
+float & RFFloatLatticeIterator::operator()(unsigned int i,unsigned int j)
 { 
   return curs(i, j);
   //return (*lattice)[iter_pos](i, j);
@@ -192,22 +192,22 @@ RFFloatLattice::RFFloatLattice ()
 {
 }
 
-RFFloatLattice::RFFloatLattice ( uInt nchan,
-                                 uInt nifr,
-                                 uInt ntime,
-                                 uInt ncorr,
-                                 uInt nAgent,
-                                 Int maxmem )
+RFFloatLattice::RFFloatLattice ( unsigned int nchan,
+                                 unsigned int nifr,
+                                 unsigned int ntime,
+                                 unsigned int ncorr,
+                                 unsigned int nAgent,
+                                 int maxmem )
 {
   init(nchan, nifr, ntime, ncorr, nAgent, maxmem);
 }
-RFFloatLattice::RFFloatLattice ( uInt nchan,
-                                 uInt nifr,
-                                 uInt ntime,
-                                 uInt ncorr,
-                                 uInt nAgent,
-                                 const Float &init_val,
-                                 Int maxmem )
+RFFloatLattice::RFFloatLattice ( unsigned int nchan,
+                                 unsigned int nifr,
+                                 unsigned int ntime,
+                                 unsigned int ncorr,
+                                 unsigned int nAgent,
+                                 const float &init_val,
+                                 int maxmem )
 {
     init(nchan, nifr, ntime, ncorr, nAgent, init_val, maxmem);
 }
@@ -217,13 +217,13 @@ RFFloatLattice::~RFFloatLattice ()
 }
 
 void 
-RFFloatLattice::init(uInt nchan,
-                     uInt nifr,
-                     uInt ntime,
-                     uInt ncorr,
-                     uInt nAgent,
-                     Int /*maxmem*/,
-                     Int /*tile_mb*/)
+RFFloatLattice::init(unsigned int nchan,
+                     unsigned int nifr,
+                     unsigned int ntime,
+                     unsigned int ncorr,
+                     unsigned int nAgent,
+                     int /*maxmem*/,
+                     int /*tile_mb*/)
 {
   n_bit = ncorr + nAgent;
   
@@ -253,14 +253,14 @@ RFFloatLatticeIterator RFFloatLattice::newIter()
   return RFFloatLatticeIterator(&lat, n_chan, n_ifr, n_time, n_bit, n_corr);
 }
 
-void RFFloatLattice::init(uInt nchan,
-                                            uInt nifr,
-                                            uInt ntime,
-                                            uInt ncorr,
-                                            uInt nAgent,
-                                            const Float &init_val,
-                                            Int maxmem,
-                                            Int tile_mb)
+void RFFloatLattice::init(unsigned int nchan,
+                                            unsigned int nifr,
+                                            unsigned int ntime,
+                                            unsigned int ncorr,
+                                            unsigned int nAgent,
+                                            const float &init_val,
+                                            int maxmem,
+                                            int tile_mb)
 {
   n_chan = nchan;
   n_ifr = nifr;
@@ -270,7 +270,7 @@ void RFFloatLattice::init(uInt nchan,
   init(nchan, nifr, ntime, ncorr, nAgent, maxmem, tile_mb);
   //  lat.set(init_val);
 
-  uInt nbits = ncorr + nAgent;
+  unsigned int nbits = ncorr + nAgent;
 
   /* Write init_val to every matrix element.
      See above for description of format */
@@ -309,7 +309,7 @@ void RFFloatLattice::cleanup ()
   lat_shape.resize(0);
 }
 
-Matrix<Float> * RFFloatLattice::reset ( Bool /*r*/,Bool /*w*/ )
+Matrix<float> * RFFloatLattice::reset ( bool /*r*/,bool /*w*/ )
 {
   return iter.reset();
 }

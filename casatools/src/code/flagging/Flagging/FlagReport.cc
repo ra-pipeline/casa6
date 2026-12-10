@@ -49,7 +49,7 @@ FlagReport::FlagReport(String type,String name, String title, String xlabel,
 
     if( type == "list" ) // List of reports
     {
-        define( RecordFieldId("nreport") , (Int)0 );
+        define( RecordFieldId("nreport") , (int)0 );
     }
     else // One report
     {
@@ -62,7 +62,7 @@ FlagReport::FlagReport(String type,String name, String title, String xlabel,
         define( RecordFieldId("title") , title );
         define( RecordFieldId("xlabel") , xlabel );
         define( RecordFieldId("ylabel") , ylabel );
-        define( RecordFieldId("ndata") , (Int)0 );
+        define( RecordFieldId("ndata") , (int)0 );
     }
 
 }
@@ -120,7 +120,7 @@ FlagReport::~FlagReport()
 // Add a FlagReport of any type to a FlagReport of type "list".
 // If it is a single report, add as a subRecord
 // If it is a list of reports, append this list, and re-index.
-Bool
+bool
 FlagReport::addReport(FlagReport inpReport)
 {
     logger_p.origin(LogOrigin("FlagReport",__FUNCTION__,WHERE));
@@ -139,7 +139,7 @@ FlagReport::addReport(FlagReport inpReport)
     }
 
     // Now that we know it's of type list, read nreport
-    Int numReport = nReport();
+    int numReport = nReport();
 
     // React to different types of input FlagReports
     if( inpReport.reportType() != String("list")) // It's not a list.
@@ -147,30 +147,30 @@ FlagReport::addReport(FlagReport inpReport)
         if ( inpReport.reportType() != String("none") ) // It's not empty either. Add as a subRecord.
         {
             defineRecord( RecordFieldId("report"+casacore::ValueToString(numReport)) , inpReport );
-            define( RecordFieldId("nreport") , (Int)(numReport+1) );
+            define( RecordFieldId("nreport") , (int)(numReport+1) );
         }
     }
     else // It's a list. Append the input list to the current one, re-indexing appropriately
     {
-        Int nInpReps = inpReport.nReport();
+        int nInpReps = inpReport.nReport();
 
-        for(Int rep=0;rep<nInpReps;rep++)
+        for(int rep=0;rep<nInpReps;rep++)
         {
             defineRecord( RecordFieldId("report"+casacore::ValueToString(numReport+rep)) , inpReport.asRecord( ("report"+casacore::ValueToString(rep)) ) );
         }
-        define( RecordFieldId("nreport") , (Int)(numReport + nInpReps) );
+        define( RecordFieldId("nreport") , (int)(numReport + nInpReps) );
     }
     return true;
 }// end of addReport
 
 //----------------------------------------------------------------------------------------------
-Bool
-FlagReport::addData(Array<Float> data)
+bool
+FlagReport::addData(Array<float> data)
 {
     logger_p.origin(LogOrigin("FlagReport",__FUNCTION__,WHERE));
 
     String thisType = reportType();
-    Bool retval = true;
+    bool retval = true;
 
     if( thisType != "plotraster" )
     {
@@ -180,7 +180,7 @@ FlagReport::addData(Array<Float> data)
     }
     else
     {
-        Int numData = nData();
+        int numData = nData();
         if(numData == 1)
         {
             logger_p << LogIO::WARN << "Cannot overlay raster plots." << LogIO::POST;
@@ -191,7 +191,7 @@ FlagReport::addData(Array<Float> data)
         else
         {
             define( RecordFieldId("data"+casacore::ValueToString(numData)) , data );
-            define( RecordFieldId("ndata") , (Int)(numData+1) );
+            define( RecordFieldId("ndata") , (int)(numData+1) );
             retval = true;
         }
     }
@@ -200,8 +200,8 @@ FlagReport::addData(Array<Float> data)
 }
 
 //----------------------------------------------------------------------------------------------
-Bool
-FlagReport::addData(String plottype, Vector<Float> xdata, Vector<Float> ydata, String errortype, Vector<Float> error, String label)
+bool
+FlagReport::addData(String plottype, Vector<float> xdata, Vector<float> ydata, String errortype, Vector<float> error, String label)
 {
     logger_p.origin(LogOrigin("FlagReport",__FUNCTION__,WHERE));
 
@@ -213,12 +213,12 @@ FlagReport::addData(String plottype, Vector<Float> xdata, Vector<Float> ydata, S
     }
     else
     {
-        Int numData = nData();
+        int numData = nData();
         define( RecordFieldId("plottype"+casacore::ValueToString(numData)) , plottype );
         define( RecordFieldId("xdata"+casacore::ValueToString(numData)) , xdata );
         define( RecordFieldId("ydata"+casacore::ValueToString(numData)) , ydata );
         define( RecordFieldId("label"+casacore::ValueToString(numData)) , label );
-        define( RecordFieldId("ndata") , (Int)(numData+1) );
+        define( RecordFieldId("ndata") , (int)(numData+1) );
 
         if( error.nelements() > 0 )
         {
@@ -248,7 +248,7 @@ FlagReport::reportType()
     return thisType;
 }
 
-Int
+int
 FlagReport::nReport()
 {
     if( reportType() != "list" )
@@ -257,13 +257,13 @@ FlagReport::nReport()
     }
     else
     {
-        Int nrep;
+        int nrep;
         get( RecordFieldId("nreport") , nrep );
         return nrep;
     }
 }
 
-Int
+int
 FlagReport::nData()
 {
     String thisType = reportType();
@@ -274,14 +274,14 @@ FlagReport::nData()
     }
     else
     {
-        Int ndat;
+        int ndat;
         get( RecordFieldId("ndata") , ndat );
         return ndat;
     }
 }
 
-Bool
-FlagReport::accessReport(Int index, FlagReport &outReport)
+bool
+FlagReport::accessReport(int index, FlagReport &outReport)
 {
     // Verify and read type of current record
     if( !verifyFields() )
@@ -308,7 +308,7 @@ FlagReport::accessReport(Int index, FlagReport &outReport)
 //----------------------------------------------------------------------------------------------
 
 // Check that all required fields have valid values.
-Bool
+bool
 FlagReport::verifyFields()
 {
     logger_p.origin(LogOrigin("FlagReport",__FUNCTION__,WHERE));
@@ -333,9 +333,9 @@ FlagReport::verifyFields()
         }
         else // check that nreport subRecords exist, and verify each one.
         {
-            Int nReps;
+            int nReps;
             get( RecordFieldId("nreport") , nReps );
-            for(Int rep=0; rep<nReps; rep++)
+            for(int rep=0; rep<nReps; rep++)
             {
                 String repname = "report"+casacore::ValueToString(rep);
                 if( ! isDefined(repname) )
@@ -365,10 +365,10 @@ FlagReport::verifyFields()
             return false;
         }
 
-        Int numData;
+        int numData;
         get( RecordFieldId("ndata") , numData);
 
-        for(Int dat=0;dat<numData;dat++)
+        for(int dat=0;dat<numData;dat++)
         {
             if(  (thisType=="plotraster" && ! isDefined("data"+casacore::ValueToString(dat)) )  ||
                     ( (thisType=="plotpoints")  && (!isDefined("xdata"+casacore::ValueToString(dat)) || !isDefined("ydata"+casacore::ValueToString(dat)) ) ) )

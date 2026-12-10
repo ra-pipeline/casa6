@@ -39,30 +39,30 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //-------------------------------------------------------------------------
   //	       
   void PSTerm::init(const IPosition shape, 
-		    const Vector<Double>& uvScale,
-		    const Vector<Double>& uvOffset,
-		    const Double& psScale)
+		    const Vector<double>& uvScale,
+		    const Vector<double>& uvOffset,
+		    const double& psScale)
   {
     shape_p = shape;
     uvScale_p=uvScale;
     uvOffset_p = uvOffset;
     psScale_p = psScale;
     
-    psCtor_p.reset(new ConvolveGridder<Double, Complex>(shape_p, uvScale_p, uvOffset_p, "SF"));
+    psCtor_p.reset(new ConvolveGridder<double, Complex>(shape_p, uvScale_p, uvOffset_p, "SF"));
     sampling_p = (*psCtor_p).cSupport();
     support_p  = (*psCtor_p).cSampling();
   }
   void PSTerm::reinit(const IPosition shape, 
-		      const Vector<Double>& uvScale,
-		      const Vector<Double>& uvOffset,
-		      const Double& psScale)
+		      const Vector<double>& uvScale,
+		      const Vector<double>& uvOffset,
+		      const double& psScale)
   {
     if (shape.nelements() > 0) shape_p = shape;
     if (uvScale.nelements() > 0) uvScale_p=uvScale;
     if (uvOffset.nelements() > 0) uvOffset_p = uvOffset;
     if (psScale > 0) psScale_p = psScale;
     
-    psCtor_p.reset(new ConvolveGridder<Double, Complex>(shape_p, uvScale_p, uvOffset_p, "SF"));
+    psCtor_p.reset(new ConvolveGridder<double, Complex>(shape_p, uvScale_p, uvOffset_p, "SF"));
     sampling_p = (*psCtor_p).cSupport();
     support_p  = (*psCtor_p).cSampling();
   }
@@ -85,19 +85,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //-------------------------------------------------------------------------
   //	       
-  void PSTerm::applySky(Matrix<Complex>& screen, Bool multiply)
+  void PSTerm::applySky(Matrix<Complex>& screen, bool multiply)
   {
     //    AlwaysAssert(psCtor_p.null()==false, SynthesisFTMachineError);
-    Int nx=screen.shape()(0), ny=screen.shape()(1);
-    Int convOrig=nx/2;
-    Float xpart, psScale_local=psScale_p;
+    int nx=screen.shape()(0), ny=screen.shape()(1);
+    int convOrig=nx/2;
+    float xpart, psScale_local=psScale_p;
 #ifdef _OPENMP
-    Int Nth=max(omp_get_max_threads()-2,1);
+    int Nth=max(omp_get_max_threads()-2,1);
 #endif
 
     if (!isNoOp())
       {
-	for (Int i=0; i<nx;i++)
+	for (int i=0; i<nx;i++)
 	  {
 	    xpart = square(i-convOrig);
 #ifdef _OPENMP
@@ -108,11 +108,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 #ifdef _OPENMP
 #pragma omp for
 #endif
-	    for (Int j=0;j<ny;j++)
+	    for (int j=0;j<ny;j++)
 	      {
-		Float ypart;
+		float ypart;
 		ypart = sqrt(xpart + square(j-convOrig))*psScale_local;
-		Float val = SynthesisUtils::libreSpheroidal(ypart)*(1.0-ypart*ypart);;
+		float val = SynthesisUtils::libreSpheroidal(ypart)*(1.0-ypart*ypart);;
 		if (val > 0)
 		  {
 		    if (multiply)  screen(i, j) *= val;
@@ -125,8 +125,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   void PSTerm::applySky(Matrix<Complex>& screen, 
-			const Vector<Double>& sampling,
-			const Int inner)
+			const Vector<double>& sampling,
+			const int inner)
   {
     //GG: convsize: 2048 inner: 512 uvscale: [-0.0397159, 0.0397159, 2.33547e-310] uvoffset:[1024, 1024, 0]
     // Vector<Double> uvScale(3);uvScale[0]=-0.0397159;uvScale[1]=0.0397159;uvScale[2]=0.0;
@@ -138,16 +138,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     AlwaysAssert((psCtor_p == nullptr)==false, SynthesisFTMachineError);
 
-    Int convSize = screen.shape()[0];
+    int convSize = screen.shape()[0];
     //    Vector<Complex> correction(inner);
     Vector<Complex> correction;
     if (!isNoOp())
       {
-	for (Int iy=-inner/2;iy<inner/2;iy++) 
+	for (int iy=-inner/2;iy<inner/2;iy++) 
 	  {
 	    psCtor_p->correctX1D(correction, iy+inner/2);
-	    Int k=0;
-	    for (Int ix=-inner/2;ix<inner/2;ix++) 
+	    int k=0;
+	    for (int ix=-inner/2;ix<inner/2;ix++) 
 	      {
 		screen(ix+convSize/2,iy+convSize/2)=correction(k++);//correction(ix+inner/2);
 	      }
@@ -159,9 +159,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //-------------------------------------------------------------------------
   //	       
   void PSTerm::normalizeImage(Lattice<Complex>& skyImage,
-			      const Matrix<Float>& weights)
+			      const Matrix<float>& weights)
   {
-    Int inx = skyImage.shape()(0);
+    int inx = skyImage.shape()(0);
     //    Int iny = skyImage.shape()(1);
     Vector<Complex> correction(inx);
     correction=Complex(1.0, 0.0);
@@ -172,11 +172,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     for(lix.reset();!lix.atEnd();lix++) 
       {
-	Int pol=lix.position()(2), chan=lix.position()(3);
+	int pol=lix.position()(2), chan=lix.position()(3);
 
 	if(weights(pol, chan)!=0.0) 
 	  {
-	    Int iy=lix.position()(1);
+	    int iy=lix.position()(1);
 	    psCtor_p->correctX1D(correction,iy);
 	    // for (Int ix=0;ix<inx;ix++) 
 	    //   correction(ix)*=sincConv(ix)*sincConv(iy);

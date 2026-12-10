@@ -43,46 +43,46 @@
 
 namespace casa
 {
-  casacore::Int getPhaseCenter(casacore::MeasurementSet& ms, casacore::MDirection& dir0, casacore::Int whichField=-1);
-  casacore::Bool findMaxAbsLattice(const casacore::ImageInterface<casacore::Float>& lattice,
-			 casacore::Float& maxAbs,casacore::IPosition& posMaxAbs);
-  casacore::Bool findMaxAbsLattice(const casacore::ImageInterface<casacore::Float>& masklat,
-			 const casacore::Lattice<casacore::Float>& lattice,
-			 casacore::Float& maxAbs,casacore::IPosition& posMaxAbs, 
-			 casacore::Bool flip=false);
-  casacore::Double getCurrentTimeStamp(const VisBuffer& vb);
-  void makeStokesAxis(casacore::Int npol_p, casacore::Vector<casacore::String>& polType, casacore::Vector<casacore::Int>& whichStokes);
-  casacore::Double getPA(const VisBuffer& vb);
-  void storeImg(casacore::String fileName,casacore::ImageInterface<casacore::Complex>& theImg, casacore::Bool writeReIm=false);
-  void storeImg(casacore::String fileName,casacore::ImageInterface<casacore::Float>& theImg);
+  int getPhaseCenter(casacore::MeasurementSet& ms, casacore::MDirection& dir0, int whichField=-1);
+  bool findMaxAbsLattice(const casacore::ImageInterface<float>& lattice,
+			 float& maxAbs,casacore::IPosition& posMaxAbs);
+  bool findMaxAbsLattice(const casacore::ImageInterface<float>& masklat,
+			 const casacore::Lattice<float>& lattice,
+			 float& maxAbs,casacore::IPosition& posMaxAbs, 
+			 bool flip=false);
+  double getCurrentTimeStamp(const VisBuffer& vb);
+  void makeStokesAxis(int npol_p, casacore::Vector<casacore::String>& polType, casacore::Vector<int>& whichStokes);
+  double getPA(const VisBuffer& vb);
+  void storeImg(casacore::String fileName,casacore::ImageInterface<casacore::Complex>& theImg, bool writeReIm=false);
+  void storeImg(casacore::String fileName,casacore::ImageInterface<float>& theImg);
   void storeArrayAsImage(casacore::String fileName, const casacore::CoordinateSystem& coords, const casacore::Array<casacore::Complex>& cf);
   void storeArrayAsImage(casacore::String fileName, const casacore::CoordinateSystem& coords, const casacore::Array<casacore::DComplex>& cf);
-  void storeArrayAsImage(casacore::String fileName, const casacore::CoordinateSystem& coords, const casacore::Array<casacore::Float>& cf);
+  void storeArrayAsImage(casacore::String fileName, const casacore::CoordinateSystem& coords, const casacore::Array<float>& cf);
 			 
-  casacore::Bool isVBNaN(const VisBuffer& vb, casacore::String& mesg);
+  bool isVBNaN(const VisBuffer& vb, casacore::String& mesg);
   namespace SynthesisUtils
   {
     void rotateComplexArray(casacore::LogIO& logIO, casacore::Array<casacore::Complex>& inArray, 
 			    casacore::CoordinateSystem& inCS,
 			    casacore::Array<casacore::Complex>& outArray, 
-			    casacore::Double dAngleRad, 
+			    double dAngleRad, 
 			    casacore::String interpMathod=casacore::String("CUBIC"),
-			    casacore::Bool modifyInCS=true);
+			    bool modifyInCS=true);
     void findLatticeMax(const casacore::Array<casacore::Complex>& lattice,
-			casacore::Vector<casacore::Float>& maxAbs,
+			casacore::Vector<float>& maxAbs,
 			casacore::Vector<casacore::IPosition>& posMaxAbs) ;
     void findLatticeMax(const casacore::ImageInterface<casacore::Complex>& lattice,
-			casacore::Vector<casacore::Float>& maxAbs,
+			casacore::Vector<float>& maxAbs,
 			casacore::Vector<casacore::IPosition>& posMaxAbs) ;
-    void findLatticeMax(const casacore::ImageInterface<casacore::Float>& lattice,
-			casacore::Vector<casacore::Float>& maxAbs,
+    void findLatticeMax(const casacore::ImageInterface<float>& lattice,
+			casacore::Vector<float>& maxAbs,
 			casacore::Vector<casacore::IPosition>& posMaxAbs) ;
-    inline  casacore::Int nint(const casacore::Double& v) {return (casacore::Int)std::floor(v+0.5);}
-    inline  casacore::Int nint(const casacore::Float& v) {return (casacore::Int)std::floor(v+0.5);}
-    inline  casacore::Bool near(const casacore::Double& d1, const casacore::Double& d2, 
-		      const casacore::Double EPS=1E-6) 
+    inline  int nint(const double& v) {return (int)std::floor(v+0.5);}
+    inline  int nint(const float& v) {return (int)std::floor(v+0.5);}
+    inline  bool near(const double& d1, const double& d2, 
+		      const double EPS=1E-6) 
     {
-      casacore::Bool b1=(fabs(d1-d2) < EPS);
+      bool b1=(fabs(d1-d2) < EPS);
       return b1;
     }
     template <class T>
@@ -94,35 +94,35 @@ namespace casa
 
     template <class T>
     T getenv(const char *name, const T defaultVal);
-    casacore::Float libreSpheroidal(casacore::Float nu);
-    casacore::Double getRefFreq(const VisBuffer& vb);
+    float libreSpheroidal(float nu);
+    double getRefFreq(const VisBuffer& vb);
     void makeFTCoordSys(const casacore::CoordinateSystem& coords,
-			const casacore::Int& convSize,
-			const casacore::Vector<casacore::Double>& ftRef,
+			const int& convSize,
+			const casacore::Vector<double>& ftRef,
 			casacore::CoordinateSystem& ftCoords);
 
-    void expandFreqSelection(const casacore::Matrix<casacore::Double>& freqSelection,
-			     casacore::Matrix<casacore::Double>& expandedFreqList,
-			     casacore::Matrix<casacore::Double>& expandedConjFreqList);
+    void expandFreqSelection(const casacore::Matrix<double>& freqSelection,
+			     casacore::Matrix<double>& expandedFreqList,
+			     casacore::Matrix<double>& expandedConjFreqList);
 
     template <class T>
     void libreConvolver(casacore::Array<T>& c1, const casacore::Array<T>& c2);
-    inline casacore::Double conjFreq(const casacore::Double& freq, const casacore::Double& refFreq) 
+    inline double conjFreq(const double& freq, const double& refFreq) 
     {return sqrt(2*refFreq*refFreq - freq*freq);};
 
-    casacore::Double nearestValue(const casacore::Vector<casacore::Double>& list, const casacore::Double& val, casacore::Int& index);
+    double nearestValue(const casacore::Vector<double>& list, const double& val, int& index);
 
     template <class T>
-    T stdNearestValue(const std::vector<T>& list, const T& val, casacore::Int& index);
+    T stdNearestValue(const std::vector<T>& list, const T& val, int& index);
 
     casacore::CoordinateSystem makeUVCoords(casacore::CoordinateSystem& imageCoordSys,
 				  casacore::IPosition& shape);
 
-    casacore::Vector<casacore::Int> mapSpwIDToDDID(const VisBuffer& vb, const casacore::Int& spwID);
-    casacore::Vector<casacore::Int> mapSpwIDToPolID(const VisBuffer& vb, const casacore::Int& spwID);
-    void calcIntersection(const casacore::Int blc1[2], const casacore::Int trc1[2], const casacore::Float blc2[2], const casacore::Float trc2[2],
-			  casacore::Float blc[2], casacore::Float trc[2]);
-    casacore::Bool checkIntersection(const casacore::Int blc1[2], const casacore::Int trc1[2], const casacore::Float blc2[2], const casacore::Float trc2[2]);
+    casacore::Vector<int> mapSpwIDToDDID(const VisBuffer& vb, const int& spwID);
+    casacore::Vector<int> mapSpwIDToPolID(const VisBuffer& vb, const int& spwID);
+    void calcIntersection(const int blc1[2], const int trc1[2], const float blc2[2], const float trc2[2],
+			  float blc[2], float trc[2]);
+    bool checkIntersection(const int blc1[2], const int trc1[2], const float blc2[2], const float trc2[2]);
 
     casacore::String mjdToString(casacore::Time& mjd);
 
@@ -137,16 +137,16 @@ namespace casa
     casacore::TableRecord getCFParams(const casacore::String& dirName,const casacore::String& fileName,
 				      casacore::Array<casacore::Complex>& pixelBuffer,
 				      casacore::CoordinateSystem& coordSys, 
-				      casacore::Double& sampling,
-				      casacore::Double& paVal,
-				      casacore::Int& xSupport, casacore::Int& ySupport,
-				      casacore::Double& fVal, casacore::Double& wVal, casacore::Int& mVal,
-				      casacore::Double& conjFreq, casacore::Int& conjPoln,
-				      casacore::Bool loadPixels,
-				      casacore::Bool loadMiscInfo=true);
+				      double& sampling,
+				      double& paVal,
+				      int& xSupport, int& ySupport,
+				      double& fVal, double& wVal, int& mVal,
+				      double& conjFreq, int& conjPoln,
+				      bool loadPixels,
+				      bool loadMiscInfo=true);
   }
 
-  void getHADec(casacore::MeasurementSet& ms, const VisBuffer& vb, casacore::Double &HA, casacore::Double& RA, casacore::Double& Dec);
+  void getHADec(casacore::MeasurementSet& ms, const VisBuffer& vb, double &HA, double& RA, double& Dec);
   /////////////////////////////////////////////////////////////////////////////
   // 
   // An interface class to detect changes in the VisBuffer
@@ -154,9 +154,9 @@ namespace casa
   //
   struct IChangeDetector {
      // return true if a change occurs in the given row since the last call of update
-     virtual casacore::Bool changed(const VisBuffer &vb, casacore::Int row) const = 0;
+     virtual bool changed(const VisBuffer &vb, int row) const = 0;
      // start looking for a change from the given row of the VisBuffer
-     virtual void update(const VisBuffer &vb, casacore::Int row) = 0;
+     virtual void update(const VisBuffer &vb, int row) = 0;
      
      // reset to the state which exists just after construction
      virtual void reset() = 0;
@@ -164,11 +164,11 @@ namespace casa
      // some derived methods, which use the abstract virtual function changed(vb,row)
      
      // return true if a change occurs somewhere in the buffer
-     casacore::Bool changed(const VisBuffer &vb) const;
+     bool changed(const VisBuffer &vb) const;
      // return true if a change occurs somewhere in the buffer starting from row1
      // up to row2 (row2=-1 means up to the end of the buffer). The row number, 
      // where the change occurs is returned in the row2 parameter
-     casacore::Bool changedBuffer(const VisBuffer &vb, casacore::Int row1, casacore::Int &row2) const;
+     bool changedBuffer(const VisBuffer &vb, int row1, int &row2) const;
   protected:
      // a virtual destructor to make the compiler happy
      virtual ~IChangeDetector();
@@ -182,9 +182,9 @@ namespace casa
   //                          angle. 
   //
   class ParAngleChangeDetector : public IChangeDetector {
-     casacore::Double pa_tolerance_p;   // a parallactic angle tolerance. If exeeded, 
+     double pa_tolerance_p;   // a parallactic angle tolerance. If exeeded, 
                               // the angle is considered to be changed.
-     casacore::Double last_pa_p;        // last value of the parallactic angle
+     double last_pa_p;        // last value of the parallactic angle
   public:
      // The default constructor
      ParAngleChangeDetector():pa_tolerance_p(0.0) {};
@@ -202,9 +202,9 @@ namespace casa
      // implementation of the base class' virtual functions
      
      // return true if a change occurs in the given row since the last call of update
-     virtual casacore::Bool changed(const VisBuffer &vb, casacore::Int row) const;
+     virtual bool changed(const VisBuffer &vb, int row) const;
      // start looking for a change from the given row of the VisBuffer
-     virtual void update(const VisBuffer &vb, casacore::Int row);
+     virtual void update(const VisBuffer &vb, int row);
   };
 
   //

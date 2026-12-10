@@ -43,25 +43,25 @@ class MSMetaInfoForCal;
 VisCal* createVisCal(const casacore::String& type, VisSet& vs);
 
 // Create a specialized VisCal from msname, nAnt, nSpw
-VisCal* createVisCal(const casacore::String& type, casacore::String msname, casacore::Int MSnAnt, casacore::Int MSnSpw);
+VisCal* createVisCal(const casacore::String& type, casacore::String msname, int MSnAnt, int MSnSpw);
 
 // Create a specialized VisCal from MSMetaInfoForCal
 VisCal* createVisCal(const casacore::String& type, const MSMetaInfoForCal& msmc);
 
 // Create a specialized VisCal from nAnt
-VisCal* createVisCal(const casacore::String& type, const casacore::Int& nAnt);
+VisCal* createVisCal(const casacore::String& type, const int& nAnt);
 
 // Create a specialized SolvableVisCal from VisSet
 SolvableVisCal* createSolvableVisCal(const casacore::String& type, VisSet& vs);
 
 // Create a specialized SolvableVisCal from msname, nAnt, nSpw
-SolvableVisCal* createSolvableVisCal(const casacore::String& type, casacore::String msname, casacore::Int MSnAnt, casacore::Int MSnSpw);
+SolvableVisCal* createSolvableVisCal(const casacore::String& type, casacore::String msname, int MSnAnt, int MSnSpw);
 
 // Create a specialized SolvableVisCal from MSMetaInfoForCal
 SolvableVisCal* createSolvableVisCal(const casacore::String& type, const MSMetaInfoForCal& msmc);
 
 // Create a specialized SolvableVisCal from nAnt
-SolvableVisCal* createSolvableVisCal(const casacore::String& type, const casacore::Int& nAnt);
+SolvableVisCal* createSolvableVisCal(const casacore::String& type, const int& nAnt);
 
 // Parameter axis slicer for caltables
 //   (experimental)

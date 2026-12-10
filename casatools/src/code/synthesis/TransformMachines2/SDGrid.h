@@ -141,20 +141,20 @@ public:
   // when using it in conjuction with interferometer gridding then set useImagingWeight to true
   // this is to allow for proper non natural weighting scheme while imaging
   // <group>
-  SDGrid(SkyJones& sj, casacore::Int cachesize, casacore::Int tilesize,
-	 casacore::String convType="BOX", casacore::Int userSupport=-1, casacore::Bool useImagingWeight=false);
-  SDGrid(casacore::MPosition& ml, SkyJones& sj, casacore::Int cachesize,
-	 casacore::Int tilesize, casacore::String convType="BOX", casacore::Int userSupport=-1,
-	 casacore::Float minweight=0., casacore::Bool clipminmax=false, casacore::Bool useImagingWeight=false);
-  SDGrid(casacore::Int cachesize, casacore::Int tilesize,
-	 casacore::String convType="BOX", casacore::Int userSupport=-1, casacore::Bool useImagingWeight=false);
-  SDGrid(casacore::MPosition& ml, casacore::Int cachesize, casacore::Int tilesize,
-	 casacore::String convType="BOX", casacore::Int userSupport=-1, casacore::Float minweight=0., casacore::Bool clipminmax=false,
-	 casacore::Bool useImagingWeight=false);
-  SDGrid(casacore::MPosition& ml, casacore::Int cachesize, casacore::Int tilesize,
-	 casacore::String convType="TGAUSS", casacore::Float truncate=-1.0,
-	 casacore::Float gwidth=0.0, casacore::Float jwidth=0.0, casacore::Float minweight=0., casacore::Bool clipminmax=false,
-	 casacore::Bool useImagingWeight=false);
+  SDGrid(SkyJones& sj, int cachesize, int tilesize,
+	 casacore::String convType="BOX", int userSupport=-1, bool useImagingWeight=false);
+  SDGrid(casacore::MPosition& ml, SkyJones& sj, int cachesize,
+	 int tilesize, casacore::String convType="BOX", int userSupport=-1,
+	 float minweight=0., bool clipminmax=false, bool useImagingWeight=false);
+  SDGrid(int cachesize, int tilesize,
+	 casacore::String convType="BOX", int userSupport=-1, bool useImagingWeight=false);
+  SDGrid(casacore::MPosition& ml, int cachesize, int tilesize,
+	 casacore::String convType="BOX", int userSupport=-1, float minweight=0., bool clipminmax=false,
+	 bool useImagingWeight=false);
+  SDGrid(casacore::MPosition& ml, int cachesize, int tilesize,
+	 casacore::String convType="TGAUSS", float truncate=-1.0,
+	 float gwidth=0.0, float jwidth=0.0, float minweight=0., bool clipminmax=false,
+	 bool useImagingWeight=false);
   // </group>
 
   // Copy constructor
@@ -175,7 +175,7 @@ public:
   void finalizeToVis();
 
   // Initialize transform to Sky plane: initializes the image
-  void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,  casacore::Matrix<casacore::Float>& weight,
+  void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,  casacore::Matrix<float>& weight,
 		       const vi::VisBuffer2& vb);
 
   // Finalize transform to Sky plane: flushes the image
@@ -184,10 +184,10 @@ public:
   void finalizeToSky();
 
   // Get actual coherence from grid by degridding
-  void get(vi::VisBuffer2& vb, casacore::Int row=-1);
+  void get(vi::VisBuffer2& vb, int row=-1);
 
   // Put coherence to grid by gridding.
-  void put(const vi::VisBuffer2& vb, casacore::Int row=-1, casacore::Bool dopsf=false,
+  void put(const vi::VisBuffer2& vb, int row=-1, bool dopsf=false,
 	   FTMachine::Type type=FTMachine::OBSERVED);
 
   // Make the entire image using a ROVisIter...
@@ -197,27 +197,27 @@ public:
   virtual void makeImage(FTMachine::Type type,
 			 vi::VisibilityIterator2& vi,
 			 casacore::ImageInterface<casacore::Complex>& image,
-			 casacore::Matrix<casacore::Float>& weight);
+			 casacore::Matrix<float>& weight);
 
   // Get the final image:
   //  optionally normalize by the summed weights
-  casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<casacore::Float>&, casacore::Bool normalize=true);
+  casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<float>&, bool normalize=true);
   virtual void normalizeImage(casacore::Lattice<casacore::Complex>& /*skyImage*/,
-			      const casacore::Matrix<casacore::Double>& /*sumOfWts*/,
-			      casacore::Lattice<casacore::Float>& /*sensitivityImage*/,
-			      casacore::Bool /*fftNorm*/)
+			      const casacore::Matrix<double>& /*sumOfWts*/,
+			      casacore::Lattice<float>& /*sensitivityImage*/,
+			      bool /*fftNorm*/)
     {throw(casacore::AipsError("SDGrid::normalizeImage() called"));}
 
   // SDGrid needs to fill weightimage
-  virtual casacore::Bool useWeightImage(){return true;};
+  virtual bool useWeightImage(){return true;};
 
   // Get the final weights image
-  void getWeightImage(casacore::ImageInterface<casacore::Float>&, casacore::Matrix<casacore::Float>&);
+  void getWeightImage(casacore::ImageInterface<float>&, casacore::Matrix<float>&);
 
   // Has this operator changed since the last application?
-  virtual casacore::Bool changed(const vi::VisBuffer2& vb);
-  virtual void setMiscInfo(const casacore::Int qualifier){(void)qualifier;};
-  virtual void ComputeResiduals(vi::VisBuffer2& /*vb*/, casacore::Bool /*useCorrected*/) {};
+  virtual bool changed(const vi::VisBuffer2& vb);
+  virtual void setMiscInfo(const int qualifier){(void)qualifier;};
+  virtual void ComputeResiduals(vi::VisBuffer2& /*vb*/, bool /*useCorrected*/) {};
 
   // Interpolation-Conversion processing scheme
   enum class ConvertFirst {
@@ -232,7 +232,7 @@ public:
   virtual casacore::String name() const;
 
 private:
-  casacore::Bool isSD() const override {return true;}
+  bool isSD() const override {return true;}
 
   virtual void initUVWMachine(const vi::VisBuffer2& vb) override;
 
@@ -243,8 +243,8 @@ private:
   SkyJones* sj_p;
 
   // Get the appropriate data pointer
-  casacore::Array<casacore::Complex>* getDataPointer(const casacore::IPosition&, casacore::Bool);
-  casacore::Array<casacore::Float>* getWDataPointer(const casacore::IPosition&, casacore::Bool);
+  casacore::Array<casacore::Complex>* getDataPointer(const casacore::IPosition&, bool);
+  casacore::Array<float>* getWDataPointer(const casacore::IPosition&, bool);
 
   void ok();
 
@@ -252,25 +252,25 @@ private:
 
   // Image cache
   casacore::LatticeCache<casacore::Complex> * imageCache;
-  casacore::LatticeCache<casacore::Float> * wImageCache;
+  casacore::LatticeCache<float> * wImageCache;
 
   // Sizes
-  casacore::Int cachesize, tilesize;
+  int cachesize, tilesize;
 
   // Is this tiled?
-  casacore::Bool isTiled;
+  bool isTiled;
 
   // Storage for weights
-  casacore::ImageInterface<casacore::Float>* wImage;
+  casacore::ImageInterface<float>* wImage;
 
   // casacore::Array lattice
   casacore::Lattice<casacore::Complex> * arrayLattice;
-  casacore::Lattice<casacore::Float> * wArrayLattice;
+  casacore::Lattice<float> * wArrayLattice;
 
   // Lattice. For non-tiled gridding, this will point to arrayLattice,
   //  whereas for tiled gridding, this points to the image
   casacore::Lattice<casacore::Complex>* lattice;
-  casacore::Lattice<casacore::Float>* wLattice;
+  casacore::Lattice<float>* wLattice;
 
   casacore::String convType;
 
@@ -278,49 +278,49 @@ private:
   casacore::IPosition centerLoc, offsetLoc;
 
   // casacore::Array for non-tiled gridding
-  casacore::Array<casacore::Float> wGriddedData;
+  casacore::Array<float> wGriddedData;
 
 
   casacore::DirectionCoordinate directionCoord;
 
   casacore::MDirection::Convert* pointingToImage;
 
-  casacore::Vector<casacore::Double> xyPos;
+  casacore::Vector<double> xyPos;
   //Original xypos of moving source
-  casacore::Vector<casacore::Double> xyPosMovingOrig_p;
+  casacore::Vector<double> xyPosMovingOrig_p;
 
   casacore::MDirection worldPosMeas;
 
-  casacore::Cube<casacore::Int> flags;
+  casacore::Cube<int> flags;
 
-  casacore::Vector<casacore::Float> convFunc;
-  casacore::Int convSampling;
-  casacore::Int convSize;
-  casacore::Int convSupport;
-  casacore::Int userSetSupport_p;
+  casacore::Vector<float> convFunc;
+  int convSampling;
+  int convSize;
+  int convSupport;
+  int userSetSupport_p;
 
-  casacore::Float truncate_p;
-  casacore::Float gwidth_p;
-  casacore::Float jwidth_p;
+  float truncate_p;
+  float gwidth_p;
+  float jwidth_p;
 
-  casacore::Float minWeight_p;
+  float minWeight_p;
 
-  casacore::Int lastIndex_p;
-  casacore::Vector<casacore::Int> lastIndexPerAnt_p;
-  casacore::Bool useImagingWeight_p;
-  casacore::Int lastAntID_p;
-  casacore::Int msId_p;
+  int lastIndex_p;
+  casacore::Vector<int> lastIndexPerAnt_p;
+  bool useImagingWeight_p;
+  int lastAntID_p;
+  int msId_p;
 
-  casacore::Bool isSplineInterpolationReady;
+  bool isSplineInterpolationReady;
   SDPosInterpolator* interpolator;
 
   // for minmax clipping
-  casacore::Bool clipminmax_;
+  bool clipminmax_;
   casacore::Array<casacore::Complex> gmin_;
   casacore::Array<casacore::Complex> gmax_;
-  casacore::Array<casacore::Float> wmin_;
-  casacore::Array<casacore::Float> wmax_;
-  casacore::Array<casacore::Int> npoints_;
+  casacore::Array<float> wmin_;
+  casacore::Array<float> wmax_;
+  casacore::Array<int> npoints_;
   void clipMinMax();
 
   // Interpolation-Conversion processing scheme
@@ -332,23 +332,23 @@ private:
           const MSPointingEnums::PredefinedColumns columnToConvert,
           const MDirection::Types directionRef
   );
-  casacore::Bool mustConvertPointingColumn(const casacore::MeasurementSet &ms);
+  bool mustConvertPointingColumn(const casacore::MeasurementSet &ms);
   void handleNewMs(const MeasurementSet &ms, ImageInterface<Complex>& image);
   void handleNewMs(const casacore::MeasurementSet & ms,
                    std::shared_ptr<SIImageStore> imstore);
 
-  casacore::Int getIndex(const casacore::MSPointingColumns& mspc, const casacore::Double& time,
-	       const casacore::Double& interval=-1.0, const casacore::Int& antid=-1);
+  int getIndex(const casacore::MSPointingColumns& mspc, const double& time,
+	       const double& interval=-1.0, const int& antid=-1);
 
-  casacore::Bool getXYPos(const vi::VisBuffer2& vb, casacore::Int row);
+  bool getXYPos(const vi::VisBuffer2& vb, int row);
 
   //get the casacore::MDirection from a chosen column of pointing table
-  casacore::MDirection directionMeas(const casacore::MSPointingColumns& mspc, const casacore::Int& index);
-  casacore::MDirection directionMeas(const casacore::MSPointingColumns& mspc, const casacore::Int& index, const casacore::Double& time);
-  casacore::MDirection interpolateDirectionMeas(const casacore::MSPointingColumns& mspc, const casacore::Double& time,
-                                  const casacore::Int& index, const casacore::Int& index1, const casacore::Int& index2);
+  casacore::MDirection directionMeas(const casacore::MSPointingColumns& mspc, const int& index);
+  casacore::MDirection directionMeas(const casacore::MSPointingColumns& mspc, const int& index, const double& time);
+  casacore::MDirection interpolateDirectionMeas(const casacore::MSPointingColumns& mspc, const double& time,
+                                  const int& index, const int& index1, const int& index2);
 
-  void pickWeights(const vi::VisBuffer2&vb, casacore::Matrix<casacore::Float>& weight);
+  void pickWeights(const vi::VisBuffer2&vb, casacore::Matrix<float>& weight);
 
   //for debugging
   //FILE *pfile;

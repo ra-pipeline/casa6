@@ -107,42 +107,42 @@ public:
 	virtual SpectralElement* clone() const = 0;
 
 	// Evaluate the value of the element at x
-	virtual casacore::Double operator()(const casacore::Double x) const;
+	virtual double operator()(const double x) const;
 
-	casacore::Bool operator==(const SpectralElement& other) const;
+	bool operator==(const SpectralElement& other) const;
 
 	// Get parameter n
 	// <thrown>
 	//  <li> casacore::AipsError if illegal n
 	// </thrown>
-	virtual casacore::Double operator[](const casacore::uInt n) const;
+	virtual double operator[](const unsigned int n) const;
 
 	// Get all the types available as casacore::String and codes, and number available
-	static const casacore::String* allTypes(casacore::Int &nall,
+	static const casacore::String* allTypes(int &nall,
 			const SpectralElement::Types *&typ);
 	// Get a string from the type
 	static const casacore::String &fromType(SpectralElement::Types tp);
 	// Get a type from a (non-case sensitive; minimum match) String
-	static casacore::Bool toType(SpectralElement::Types &tp,
+	static bool toType(SpectralElement::Types &tp,
 			const casacore::String &typName);
 
 	// Get type of this element
 	SpectralElement::Types getType() const { return _type; }
 
 	// Get all parameters
-	void get(casacore::Vector<casacore::Double>& params) const;
+	void get(casacore::Vector<double>& params) const;
 
-	casacore::Vector<casacore::Double> get() const;
+	casacore::Vector<double> get() const;
 
 	// Get error estimates of parameters
-	void getError(casacore::Vector<casacore::Double> &err) const;
-	casacore::Vector<casacore::Double> getError() const;
+	void getError(casacore::Vector<double> &err) const;
+	casacore::Vector<double> getError() const;
 
 	// Get the order (i.e. the number of parameters)
-	casacore::uInt getOrder() const { return _params.size(); };
+	unsigned int getOrder() const { return _params.size(); };
 
 	// Set the error fields
-	virtual void setError(const casacore::Vector<casacore::Double> &err);
+	virtual void setError(const casacore::Vector<double> &err);
 
 	// Set fixed parameters (true) or unset them (false)
 	// <thrown>
@@ -150,34 +150,34 @@ public:
 	// </thrown>
 
 	// Fix/unfix all in one go
-	virtual void fix(const casacore::Vector<casacore::Bool>& fix);
+	virtual void fix(const casacore::Vector<bool>& fix);
 
 	// Get the fix state[s]
-	const casacore::Vector<casacore::Bool> &fixed() const;
+	const casacore::Vector<bool> &fixed() const;
 
 	// Save to a record.
-	virtual casacore::Bool toRecord(casacore::RecordInterface& out) const;
+	virtual bool toRecord(casacore::RecordInterface& out) const;
 
 	// set parameters
-	virtual void set(const casacore::Vector<casacore::Double>& params);
+	virtual void set(const casacore::Vector<double>& params);
 
 protected:
 
 	SpectralElement() {}
 
-	SpectralElement(Types type, const casacore::Vector<casacore::Double>& parms=casacore::Vector<casacore::Double>(0));
+	SpectralElement(Types type, const casacore::Vector<double>& parms=casacore::Vector<double>(0));
 
 	SpectralElement(const SpectralElement& other);
 
 	SpectralElement &operator=(const SpectralElement& other);
 
-	void _set(const casacore::Vector<casacore::Double>& params);
+	void _set(const casacore::Vector<double>& params);
 
 	void _setType(const Types type);
 
-	void _setFunction(const std::shared_ptr<casacore::Function<casacore::Double, casacore::Double> >& f);
+	void _setFunction(const std::shared_ptr<casacore::Function<double, double> >& f);
 
-	virtual std::shared_ptr<casacore::Function<casacore::Double, casacore::Double> > _getFunction() const {
+	virtual std::shared_ptr<casacore::Function<double, double> > _getFunction() const {
 		return _function;
 	}
 
@@ -188,22 +188,22 @@ private:
 
 	// The parameters of the function. I.e. the polynomial coefficients;
 	// amplitude, center and sigma of a Gaussian.
-	casacore::Vector<casacore::Double> _params;
+	casacore::Vector<double> _params;
 	// The errors of the parameters
-	casacore::Vector<casacore::Double> _errors;
+	casacore::Vector<double> _errors;
 	// The indication if the parameter has to be fixed (true) or solved (false).
 	// Solved is the default.
-	casacore::Vector<casacore::Bool> _fixed;
+	casacore::Vector<bool> _fixed;
 
-	std::shared_ptr<casacore::Function<casacore::Double, casacore::Double> > _function;
+	std::shared_ptr<casacore::Function<double, double> > _function;
 
 };
 
 std::ostream &operator<<(std::ostream& os, const SpectralElement& elem);
 
-bool near(const SpectralElement& s1, const SpectralElement& s2, const casacore::Double tol);
+bool near(const SpectralElement& s1, const SpectralElement& s2, const double tol);
 
-bool nearAbs(const SpectralElement& s1, const SpectralElement& s2, const casacore::Double tol);
+bool nearAbs(const SpectralElement& s1, const SpectralElement& s2, const double tol);
 
 
 } //# NAMESPACE CASA - END

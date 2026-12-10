@@ -60,7 +60,7 @@ AMueller::AMueller(VisSet& vs) :
   init();
 }
 
-AMueller::AMueller(String msname,Int MSnAnt,Int MSnSpw) :
+AMueller::AMueller(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   MMueller(msname,MSnAnt,MSnSpw),            // immediate parent
@@ -88,7 +88,7 @@ AMueller::AMueller(const MSMetaInfoForCal& msmc) :
 }
 
 
-AMueller::AMueller(const Int& nAnt) :
+AMueller::AMueller(const int& nAnt) :
   VisCal(nAnt),
   VisMueller(nAnt),
   MMueller(nAnt),            // immediate parent
@@ -136,7 +136,7 @@ void AMueller::setSolve(const Record& solvepar) {
 
 void AMueller::setSolveChannelization(VisSet& vs)
 {
-  Vector<Int> startDatChan(vs.startChan());
+  Vector<int> startDatChan(vs.startChan());
 
   // If fitorder_p != 0, this is frequency dependent.
   if(fitorder_p){
@@ -160,8 +160,8 @@ void AMueller::setSolveChannelization(VisSet& vs)
       startChanList() = startDatChan;
     } else {
       // cal has no freq dep at all
-      nChanMatList()  = Vector<Int>(nSpw(),1);
-      startChanList() = Vector<Int>(nSpw(),0);
+      nChanMatList()  = Vector<int>(nSpw(),1);
+      startChanList() = Vector<int>(nSpw(),0);
     }
   }
 
@@ -175,7 +175,7 @@ void AMueller::setSolveChannelization(VisSet& vs)
   //     solve parameters depend (e.g. polynomial order != 1)
 }
 
-Int AMueller::sizeUpSolve(VisSet& vs, Vector<Int>& nChunkPerSol)
+int AMueller::sizeUpSolve(VisSet& vs, Vector<int>& nChunkPerSol)
 {
   sortVisSet(vs);
   VisIter& vi(vs.iter());
@@ -219,13 +219,13 @@ void AMueller::storeNCT() {
     CTColumns ncc(*ct_);
 
     // We are expecting nSpw rows...
-    AlwaysAssert( Int(ncc.spectralWindow().chanFreq().nrow())==nSpw(), AipsError);
+    AlwaysAssert( int(ncc.spectralWindow().chanFreq().nrow())==nSpw(), AipsError);
 
     // We store the freq domain as a pair of values in chanFreq(),
     //  and reset numChan()=fitorder_p
 
-    Vector<Double> freqrange(2);
-    for (Int ispw=0;ispw<nSpw();++ispw) {
+    Vector<double> freqrange(2);
+    for (int ispw=0;ispw<nSpw();++ispw) {
       // Only if values are ok...
       if (lofreq_p[ispw]>0.0 &&
 	  hifreq_p[ispw]>0.0) {
@@ -288,25 +288,25 @@ void AMueller::setApply(const Record& applypar)
 
     // Access to SPW subtable..
     ROCTColumns ncc(*ct_);
-    Vector<Bool> spwflrow;
+    Vector<bool> spwflrow;
     ncc.spectralWindow().flagRow().getColumn(spwflrow);
-    Int nspw=spwflrow.nelements();
+    int nspw=spwflrow.nelements();
 
     // TBD: What if caltable contains more or less than nSpw() (from MS) spws?
 
     lofreq_p.resize(nspw);
     hifreq_p.resize(nspw);
 
-    Vector<Double> freqrange(2);
+    Vector<double> freqrange(2);
     if (spwMap()(0)==-999) {  // auto-fan-out
-      Int ispw=0;
+      int ispw=0;
       while (spwflrow(ispw)) ++ispw;  // find first good spw
       ncc.spectralWindow().chanFreq().get(ispw,freqrange);
       lofreq_p.set(freqrange(0));
       hifreq_p.set(freqrange(1));
     }
     else {  // fill lo/hifreq per spw (only good ones)
-      for (Int ispw=0;ispw<nspw;++ispw) {
+      for (int ispw=0;ispw<nspw;++ispw) {
 	if (!spwflrow(ispw)) {
 	  ncc.spectralWindow().chanFreq().get(ispw,freqrange);
 	  lofreq_p[ispw]=freqrange(0);
@@ -320,7 +320,7 @@ void AMueller::setApply(const Record& applypar)
 }
 
 // Apply this calibration to VisBuffer visibilities
-void AMueller::applyCal(VisBuffer& vb, Cube<Complex>& Vout,Bool trial)
+void AMueller::applyCal(VisBuffer& vb, Cube<Complex>& Vout,bool trial)
 {
   LogIO os(LogOrigin("AMueller", "applyCal()", WHERE));
 
@@ -334,7 +334,7 @@ void AMueller::applyCal(VisBuffer& vb, Cube<Complex>& Vout,Bool trial)
     if (trial)
       throw(AipsError("trial apply not supported by AMueller with fitorder_p>0"));
     
-    Int cspw = currSpw();
+    int cspw = currSpw();
     VBContinuumSubtractor vbcs;
 
     if (lofreq_p[cspw]>0.0 &&
@@ -357,8 +357,8 @@ void AMueller::applyCal(VisBuffer& vb, Cube<Complex>& Vout,Bool trial)
 
 // Apply this calibration to VisBuffer visibilities
 void AMueller::applyCal2(vi::VisBuffer2& vb, 
-                         casacore::Cube<casacore::Complex>& Vout,casacore::Cube<casacore::Float>& Wout,
-                         casacore::Bool trial)
+                         casacore::Cube<casacore::Complex>& Vout,casacore::Cube<float>& Wout,
+                         bool trial)
 
 {
   LogIO os(LogOrigin("AMueller", "applyCal2()", WHERE));
@@ -373,7 +373,7 @@ void AMueller::applyCal2(vi::VisBuffer2& vb,
     if (trial)
       throw(AipsError("trial apply not supported by AMueller with fitorder_p>0"));
     
-    Int cspw = currSpw();
+    int cspw = currSpw();
     VBContinuumSubtractor vbcs;
 
     if (lofreq_p[cspw]>0.0 &&
@@ -411,13 +411,13 @@ void AMueller::corrupt(VisBuffer& vb)
   else{
     // Ensure weight calibration off internally for corrupt
     //   (corruption doesn't re-scale the data!)
-    Bool userCalWt=calWt();
+    bool userCalWt=calWt();
     calWt()=false;
 
     // Bring calibration up-to-date with the vb, with inversion turned OFF
     syncCal(vb,false);
 
-    Int cspw = currSpw();
+    int cspw = currSpw();
     VBContinuumSubtractor vbcs;
     if (lofreq_p[cspw]>0.0 &&
 	hifreq_p[cspw]>0.0)
@@ -437,7 +437,7 @@ void AMueller::corrupt(VisBuffer& vb)
   }
 }
 
-void ANoise::createCorruptor(const VisIter& vi, const Record& simpar, const Int nSim)
+void ANoise::createCorruptor(const VisIter& vi, const Record& simpar, const int nSim)
 {
   if (prtlev()>2) cout << " AN::createCorruptor()" << endl;
   AlwaysAssert((isSimulated()),AipsError);
@@ -448,12 +448,12 @@ void ANoise::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
   // call generic parent to set corr,spw,etc info
   SolvableVisCal::createCorruptor(vi,simpar,nSim);
 
-  Int Seed(1234);
+  int Seed(1234);
   if (simpar.isDefined("seed")) {    
     Seed=simpar.asInt("seed");
   }
 
-  Float Amp(1.0);
+  float Amp(1.0);
   if (simpar.isDefined("amplitude")) {    
     Amp=simpar.asFloat("amplitude");
   }
@@ -480,7 +480,7 @@ ANoise::ANoise(VisSet& vs) :
   if (prtlev()>2) cout << "ANoise::ANoise(vs)" << endl;
 }
 
-ANoise::ANoise(String msname,Int MSnAnt,Int MSnSpw) :
+ANoise::ANoise(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisMueller(msname,MSnAnt,MSnSpw)  // immediate parent
@@ -496,7 +496,7 @@ ANoise::ANoise(const MSMetaInfoForCal& msmc) :
   if (prtlev()>2) cout << "ANoise::ANoise(msmc)" << endl;
 }
 
-ANoise::ANoise(const Int& nAnt) :
+ANoise::ANoise(const int& nAnt) :
   VisCal(nAnt),
   VisMueller(nAnt),
   SolvableVisMueller(nAnt)
@@ -518,18 +518,18 @@ void ANoise::calcAllMueller() {
   //  do Mueller calc if OK
 
   Vector<Complex> oneMueller;
-  Vector<Bool> oneMOK;
+  Vector<bool> oneMOK;
   Vector<Complex> onePar;
-  Vector<Bool> onePOK;
+  Vector<bool> onePOK;
 
   ArrayIterator<Complex> Miter(currMElem(),1);
-  ArrayIterator<Bool>    MOKiter(currMElemOK(),1);
+  ArrayIterator<bool>    MOKiter(currMElemOK(),1);
   ArrayIterator<Complex> Piter(currCPar(),1);
-  ArrayIterator<Bool>    POKiter(currParOK(),1);
+  ArrayIterator<bool>    POKiter(currParOK(),1);
   
   // All required baselines
-  Int iant1(0), iant2(-1);
-  for (Int ibln=0; ibln<nCalMat(); ibln++) {
+  int iant1(0), iant2(-1);
+  for (int ibln=0; ibln<nCalMat(); ibln++) {
     // update antenna numbers of the current baseline (assumes iant1 <= iant2)
     iant2++;
     if (iant2 == nAnt()) {
@@ -541,7 +541,7 @@ void ANoise::calcAllMueller() {
 
     // The following assumes that nChanPar()=1 or nChanMat()
 
-    for (Int ich=0; ich<nChanMat(); ich++) {
+    for (int ich=0; ich<nChanMat(); ich++) {
 
       oneMueller.reference(Miter.array());
       oneMOK.reference(MOKiter.array());
@@ -574,8 +574,8 @@ void ANoise::calcAllMueller() {
 
 
 
-void ANoise::calcOneMueller(Vector<Complex>& mat, Vector<Bool>& mOk,
-			    const Vector<Complex>& par, const Vector<Bool>& pOk) {
+void ANoise::calcOneMueller(Vector<Complex>& mat, Vector<bool>& mOk,
+			    const Vector<Complex>& par, const Vector<bool>& pOk) {
   
   if(prtlev() > 10)
     cout << "        AN::calcOneMueller()\n"
@@ -587,9 +587,9 @@ void ANoise::calcOneMueller(Vector<Complex>& mat, Vector<Bool>& mOk,
   if (trivialMuellerElem()) 
     throw(AipsError("Trivial Mueller Matrix logic error."));
   else {
-    Int len=0;
+    int len=0;
     mat.shape(len);
-    for (Int i=0; i<len; i++) {
+    for (int i=0; i<len; i++) {
       mat[i]=acorruptor_p->simPar(); // single complex #
       mOk[i]=true;
     }    

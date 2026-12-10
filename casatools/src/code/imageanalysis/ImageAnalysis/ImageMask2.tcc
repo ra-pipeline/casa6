@@ -30,7 +30,7 @@
 
 namespace casa {
 
-template <class T> casacore::Bool ImageMask::isAllMaskFalse(const casacore::ImageInterface<T>& image) {
+template <class T> bool ImageMask::isAllMaskFalse(const casacore::ImageInterface<T>& image) {
 	if (! image.isMasked() && ! image.hasPixelMask()) {
 		return false;
 	}
@@ -47,7 +47,7 @@ template <class T> casacore::Bool ImageMask::isAllMaskFalse(const casacore::Imag
 	return true;
 }
 
-template <class T> casacore::Bool ImageMask::isAllMaskTrue(
+template <class T> bool ImageMask::isAllMaskTrue(
 	const casacore::MaskedLattice<T>& image
 ) {
 	if (! image.isMasked()) {

@@ -62,7 +62,7 @@ public:
 	virtual ~ImageRegridderBase();
 
 	// regrid the spectral axis in velocity space rather than frequency space?
-	void setSpecAsVelocity(casacore::Bool v) { _specAsVelocity = v; }
+	void setSpecAsVelocity(bool v) { _specAsVelocity = v; }
 
 	// Set interpolation method.
 	void setMethod(const casacore::String& method) {
@@ -71,14 +71,14 @@ public:
 
 	void setMethod(casacore::Interpolate2D::Method method) { _method = method; }
 
-	void setDoRefChange(casacore::Bool d) { _doRefChange = d; }
+	void setDoRefChange(bool d) { _doRefChange = d; }
 
-	void setReplicate(casacore::Bool r) { _replicate = r; }
+	void setReplicate(bool r) { _replicate = r; }
 
 	// throws exception if 3*decimate > length of an axis that will be regridded
-	void setDecimate(casacore::Int d);
+	void setDecimate(int d);
 
-	void setForceRegrid(casacore::Bool f) { _forceRegrid = f; }
+	void setForceRegrid(bool f) { _forceRegrid = f; }
 
 	void setShape(const casacore::IPosition s) { _shape = s; }
 
@@ -91,19 +91,19 @@ protected:
 	ImageRegridderBase(
 		const SPCIIT image, const casacore::Record *const regionRec,
 		const casacore::String& maskInp, const casacore::String& outname,
-		casacore::Bool overwrite, const casacore::CoordinateSystem& csys,
+		bool overwrite, const casacore::CoordinateSystem& csys,
 		const casacore::IPosition& axes, const casacore::IPosition& shape
 	);
 
 	casacore::Interpolate2D::Method _getMethod() const { return _method; }
 
-	casacore::Bool _getDoRefChange() const { return _doRefChange; }
+	bool _getDoRefChange() const { return _doRefChange; }
 
-	casacore::Bool _getReplicate() const { return _replicate; }
+	bool _getReplicate() const { return _replicate; }
 
-	casacore::Int _getDecimate() const { return _decimate;}
+	int _getDecimate() const { return _decimate;}
 
-	casacore::Bool _getForceRegrid() const { return _forceRegrid; }
+	bool _getForceRegrid() const { return _forceRegrid; }
 
 	inline CasacRegionManager::StokesControl _getStokesControl() const {
 		return CasacRegionManager::USE_ALL_STOKES;
@@ -113,7 +113,7 @@ protected:
 		return std::vector<casacore::Coordinate::Type>(0);
 	}
 
-	casacore::Bool _getSpecAsVelocity() const { return _specAsVelocity; }
+	bool _getSpecAsVelocity() const { return _specAsVelocity; }
 
 	casacore::IPosition _getShape() const {return _shape;}
 
@@ -127,18 +127,18 @@ protected:
 
 	std::vector<casacore::String> _getOutputStokes() const { return _outputStokes; }
 
-	casacore::uInt _getNReplicatedChans() const { return _nReplicatedChans; }
+	unsigned int _getNReplicatedChans() const { return _nReplicatedChans; }
 
-	casacore::Bool _regriddingDirectionAxes() const;
+	bool _regriddingDirectionAxes() const;
 
 private:
 	const casacore::CoordinateSystem _csysTo;
 	casacore::IPosition _axes, _shape, _kludgedShape;
-	casacore::Bool _specAsVelocity, _doRefChange, _replicate, _forceRegrid;
-	casacore::Int _decimate;
+	bool _specAsVelocity, _doRefChange, _replicate, _forceRegrid;
+	int _decimate;
 	casacore::Interpolate2D::Method _method;
 	std::vector<casacore::String> _outputStokes;
-	casacore::uInt _nReplicatedChans;
+	unsigned int _nReplicatedChans;
 
 	void _finishConstruction();
 

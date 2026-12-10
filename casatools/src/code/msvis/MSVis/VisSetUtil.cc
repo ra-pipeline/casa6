@@ -97,18 +97,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // <todo asof="">
 // </todo>
 // Calculate sensitivity
-void VisSetUtil::Sensitivity(VisSet &vs, Matrix<Double>& mssFreqSel,
-                             Matrix<Int>& mssChanSel,
+void VisSetUtil::Sensitivity(VisSet &vs, Matrix<double>& mssFreqSel,
+                             Matrix<int>& mssChanSel,
                              Quantity& pointsourcesens,
-                             Double& relativesens,
-                             Double& sumwt,
-                             Double& effectiveBandwidth,
-                             Double& effectiveIntegration,
-                             Int& nBaselines,
-                             Vector<Vector<Int> >& nData,
-                             Vector<Vector<Double> >& sumwtChan,
-                             Vector<Vector<Double> >& sumwtsqChan,
-                             Vector<Vector<Double> >& sumInverseVarianceChan)
+                             double& relativesens,
+                             double& sumwt,
+                             double& effectiveBandwidth,
+                             double& effectiveIntegration,
+                             int& nBaselines,
+                             Vector<Vector<int> >& nData,
+                             Vector<Vector<double> >& sumwtChan,
+                             Vector<Vector<double> >& sumwtsqChan,
+                             Vector<Vector<double> >& sumInverseVarianceChan)
 {
     ROVisIter& vi(vs.iter());
     VisSetUtil::Sensitivity(vi, mssFreqSel, mssChanSel, pointsourcesens, relativesens,
@@ -116,31 +116,31 @@ void VisSetUtil::Sensitivity(VisSet &vs, Matrix<Double>& mssFreqSel,
                             nData, sumwtChan, sumwtsqChan, sumInverseVarianceChan);
 
 }
-void VisSetUtil::Sensitivity(ROVisIter &vi, Matrix<Double>& /*mssFreqSel*/,
-                             Matrix<Int>& mssChanSel,
+void VisSetUtil::Sensitivity(ROVisIter &vi, Matrix<double>& /*mssFreqSel*/,
+                             Matrix<int>& mssChanSel,
                              Quantity& pointsourcesens,
-                             Double& relativesens,
-                             Double& sumwt,
-                             Double& effectiveBandwidth,
-                             Double& effectiveIntegration,
-                             Int& nBaselines,
-                             Vector<Vector<Int> >& nData,
-                             Vector<Vector<Double> >& sumwtChan,
-                             Vector<Vector<Double> >& sumwtsqChan,
-                             Vector<Vector<Double> >& sumInverseVarianceChan)
+                             double& relativesens,
+                             double& sumwt,
+                             double& effectiveBandwidth,
+                             double& effectiveIntegration,
+                             int& nBaselines,
+                             Vector<Vector<int> >& nData,
+                             Vector<Vector<double> >& sumwtChan,
+                             Vector<Vector<double> >& sumwtsqChan,
+                             Vector<Vector<double> >& sumInverseVarianceChan)
 {
     LogIO os(LogOrigin("VisSetUtil", "Sensitivity()", WHERE));
 
     sumwt=0.0;
-    Vector<Double> timeInterval, chanWidth;
-    Double sumwtsq=0.0;
-    Double sumInverseVariance=0.0;
+    Vector<double> timeInterval, chanWidth;
+    double sumwtsq=0.0;
+    double sumInverseVariance=0.0;
     //  Vector<Vector<Double> > sumwtChan, sumwtsqChan, sumInverseVarianceChan;
     VisBuffer vb(vi);
-    Int nd=0,totalRows=0,spw=0;
+    int nd=0,totalRows=0,spw=0;
     nBaselines=0;
     effectiveBandwidth=effectiveIntegration=0.0;
-    Vector<Double> bwList;
+    Vector<double> bwList;
     bwList.resize(mssChanSel.shape()(0)); bwList=0.0;
 
     sumwtChan.resize(mssChanSel.shape()(0));
@@ -149,7 +149,7 @@ void VisSetUtil::Sensitivity(ROVisIter &vi, Matrix<Double>& /*mssFreqSel*/,
     nData.resize(mssChanSel.shape()(0));
     for (spw=0; spw<mssChanSel.shape()(0); spw++)
     {
-        Int nc=mssChanSel(spw,2)-mssChanSel(spw,1)+1;
+        int nc=mssChanSel(spw,2)-mssChanSel(spw,1)+1;
         for (int c=0; c<nc; c++)
         {
             sumwtChan(spw).resize(nc); sumwtChan(spw)=0.0;
@@ -163,10 +163,10 @@ void VisSetUtil::Sensitivity(ROVisIter &vi, Matrix<Double>& /*mssFreqSel*/,
     // sumInverseVarianceChan=0.0;
 
     // Now iterate through the data
-    Int nant=vi.msColumns().antenna().nrow();
-    Matrix<Int> baselines(nant,nant); baselines=0;
-    Vector<Int> a1,a2;
-    Vector<Double> t0, spwIntegTime;
+    int nant=vi.msColumns().antenna().nrow();
+    Matrix<int> baselines(nant,nant); baselines=0;
+    Vector<int> a1,a2;
+    Vector<double> t0, spwIntegTime;
     t0.resize(mssChanSel.shape()(0));
     spwIntegTime.resize(mssChanSel.shape()(0));
     t0 = spwIntegTime = 0.0;
@@ -175,31 +175,31 @@ void VisSetUtil::Sensitivity(ROVisIter &vi, Matrix<Double>& /*mssFreqSel*/,
     {
         for (vi.origin();vi.more();vi++)
         {
-            Int nRow=vb.nRow();
+            int nRow=vb.nRow();
             vb.nChannel();
-            Int spwIndex;
+            int spwIndex;
             spw=vb.spectralWindow();
             spwIndex=-1;
-            for (Int i=0;i<mssChanSel.shape()(0); i++)
+            for (int i=0;i<mssChanSel.shape()(0); i++)
                 if (mssChanSel(i,0) == spw) {spwIndex=i; break;}
             if (spwIndex == -1)
                 os << "Internal error:  Could not locate the SPW index in the list of selected SPWs."
                 << LogIO::EXCEPTION;
 
             timeInterval.assign(vb.timeInterval());
-            Vector<Bool> rowFlags=vb.flagRow();
-            Matrix<Bool> flag = vb.flag();
+            Vector<bool> rowFlags=vb.flagRow();
+            Matrix<bool> flag = vb.flag();
             //	  cerr << "SPW shape = " << vb.msColumns().spectralWindow().chanWidth().shape(spw) << " ";
             chanWidth.assign(vb.msColumns().spectralWindow().chanWidth().get(spw));
             a1.assign(vb.antenna1()); a2.assign(vb.antenna2());
 
-            for (Int row=0; row<nRow; row++)
+            for (int row=0; row<nRow; row++)
             {
                 // TBD: Should probably use weight() here, which updates with calibration
                 if (!rowFlags(row))
                 {
                     //		  Double variance=square(vb.sigma()(row));
-                    Double variance=1.0/(vb.weight()(row));
+                    double variance=1.0/(vb.weight()(row));
                     if (abs(vb.time()(row) - t0(spwIndex)) > timeInterval(row))
                     {
                         t0(spwIndex)=vb.time()(row);
@@ -207,7 +207,7 @@ void VisSetUtil::Sensitivity(ROVisIter &vi, Matrix<Double>& /*mssFreqSel*/,
                     }
                     totalRows++;
                     baselines(a1(row), a2(row))++;
-                    for (Int chn=mssChanSel(spwIndex,1); chn<mssChanSel(spwIndex,2); chn+=mssChanSel(spwIndex,3))
+                    for (int chn=mssChanSel(spwIndex,1); chn<mssChanSel(spwIndex,2); chn+=mssChanSel(spwIndex,3))
                     {
                         if(!flag(chn,row)&&(variance>0.0))
                         {
@@ -233,24 +233,24 @@ void VisSetUtil::Sensitivity(ROVisIter &vi, Matrix<Double>& /*mssFreqSel*/,
     if (totalRows == 0)
         os << "Cannot calculate sensitivty:  No unflagged rows found" << LogIO::EXCEPTION;
 
-    for (uInt spwndx=0; spwndx<bwList.nelements(); spwndx++)
+    for (unsigned int spwndx=0; spwndx<bwList.nelements(); spwndx++)
     {
         // cerr << spwndx << " " << bwList(spwndx) << " " << nData(spwndx) << endl;
         // cerr << spwndx << " " << spwIntegTime(spwndx) << " " << endl;
         spw=mssChanSel(spwndx,0); // Get the SPW ID;
         chanWidth.assign(vi.msColumns().spectralWindow().chanWidth().get(spw)); // Extract the list of chan widths
 
-        Int nchan=nData(spwndx).nelements();
+        int nchan=nData(spwndx).nelements();
         // If a channel from the current SPW was used, uses its width
         // for effective bandwidth calculation.
-        for (Int j=0; j<nchan; j++)
+        for (int j=0; j<nchan; j++)
             if (nData(spwndx)(j) > 0)
                 effectiveBandwidth += abs(chanWidth(j));
         effectiveIntegration += spwIntegTime(spwndx)/bwList.nelements();
     }
 
-    for (Int i=0; i<nant; i++)
-        for (Int j=0; j<nant; j++)
+    for (int i=0; i<nant; i++)
+        for (int j=0; j<nant; j++)
             if (baselines(i,j) > 0)
                 nBaselines++;
 
@@ -271,25 +271,25 @@ void VisSetUtil::Sensitivity(ROVisIter &vi, Matrix<Double>& /*mssFreqSel*/,
     //  cerr << "sumwt, sumwtsq, nd: " << sumwt << " " << sumwtsq << " " << nd << endl;
     relativesens=sqrt(nd*sumwtsq)/sumwt;
     //Double naturalsens=1.0/sqrt(sumInverseVariance);
-    Double KB=1.3806488e-23;
+    double KB=1.3806488e-23;
     pointsourcesens=Quantity((10e26*2*KB*relativesens/sqrt(nBaselines*effectiveIntegration*effectiveBandwidth)), "Jy m^2/K");
 
     //  cerr << "Pt src. = " << pointsourcesens << " " << integTime << " " << bandWidth/totalRows << endl;
     //  cerr << baselines << endl;
 }
-void VisSetUtil::HanningSmooth(VisSet &vs, const String& dataCol, const Bool& doFlagAndWeight)
+void VisSetUtil::HanningSmooth(VisSet &vs, const String& dataCol, const bool& doFlagAndWeight)
 {
     VisIter& vi(vs.iter());
     VisSetUtil::HanningSmooth(vi, dataCol, doFlagAndWeight);
 }
-void VisSetUtil::HanningSmooth(VisIter &vi, const String& dataCol, const Bool& doFlagAndWeight)
+void VisSetUtil::HanningSmooth(VisIter &vi, const String& dataCol, const bool& doFlagAndWeight)
 {
     using casacore::operator*;
 
     LogIO os(LogOrigin("VisSetUtil", "HanningSmooth()"));
 
     VisBuffer vb(vi);
-    Int row, chn, pol;
+    int row, chn, pol;
 
     for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
         if (vi.existsWeightSpectrum()) {
@@ -297,16 +297,16 @@ void VisSetUtil::HanningSmooth(VisIter &vi, const String& dataCol, const Bool& d
 
                 Cube<Complex>& vc = ( dataCol=="data" ? vb.visCube() : vb.correctedVisCube());
 
-                Cube<Bool>& fc= vb.flagCube();
-                Cube<Float>& wc= vb.weightSpectrum();
+                Cube<bool>& fc= vb.flagCube();
+                Cube<float>& wc= vb.weightSpectrum();
 
-                Int nRow=vb.nRow();
-                Int nChan=vb.nChannel();
+                int nRow=vb.nRow();
+                int nChan=vb.nChannel();
                 if (nChan < 3) break;
-                Int nPol=vi.visibilityShape()(0);
+                int nPol=vi.visibilityShape()(0);
                 Cube<Complex> smoothedData(nPol,nChan,nRow);
-                Cube<Bool> newFlag(nPol,nChan,nRow);
-                Cube<Float> newWeight(nPol,nChan,nRow);
+                Cube<bool> newFlag(nPol,nChan,nRow);
+                Cube<float> newWeight(nPol,nChan,nRow);
                 for (row=0; row<nRow; row++) {
                     for (pol=0; pol<nPol; pol++) {
                         ///Handle first channel and flag it
@@ -361,16 +361,16 @@ void VisSetUtil::HanningSmooth(VisIter &vi, const String& dataCol, const Bool& d
 
                 Cube<Complex>& vc = (dataCol=="data" ? vb.visCube() : vb.correctedVisCube());
 
-                Cube<Bool>& fc= vb.flagCube();
-                Matrix<Float>& wm = vb.weightMat();
+                Cube<bool>& fc= vb.flagCube();
+                Matrix<float>& wm = vb.weightMat();
 
-                Int nRow=vb.nRow();
-                Int nChan=vb.nChannel();
+                int nRow=vb.nRow();
+                int nChan=vb.nChannel();
                 if (nChan < 3) break;
-                Int nPol=vi.visibilityShape()(0);
+                int nPol=vi.visibilityShape()(0);
                 Cube<Complex> smoothedData(nPol,nChan,nRow);
-                Cube<Bool> newFlag(nPol,nChan,nRow);
-                Matrix<Float> newWeight(nPol, nRow);
+                Cube<bool> newFlag(nPol,nChan,nRow);
+                Matrix<float> newWeight(nPol, nRow);
                 for (row=0; row<nRow; row++) {
                     for (pol=0; pol<nPol; pol++) {
                         ///Handle first channel and flag it
@@ -416,8 +416,8 @@ void VisSetUtil::HanningSmooth(VisIter &vi, const String& dataCol, const Bool& d
 }
 
 
-void VisSetUtil::addScrCols(MeasurementSet& ms, Bool addModel, Bool addCorr, 
-                            Bool alsoinit, Bool compress) {
+void VisSetUtil::addScrCols(MeasurementSet& ms, bool addModel, bool addCorr, 
+                            bool alsoinit, bool compress) {
 
     // Add but DO NOT INITIALIZE calibration set (comprising a set of CORRECTED_DATA
     // and MODEL_DATA columns) to the MeasurementSet.
@@ -464,7 +464,7 @@ void VisSetUtil::addScrCols(MeasurementSet& ms, Bool addModel, Bool addCorr,
         TableColumn* data;
         const bool data_is_float = ms.tableDesc().isColumn(MS::columnName(MS::FLOAT_DATA));
         if (data_is_float) {
-            data = new ArrayColumn<Float> (ms, MS::columnName(MS::FLOAT_DATA));
+            data = new ArrayColumn<float> (ms, MS::columnName(MS::FLOAT_DATA));
         } else {
             data = new ArrayColumn<Complex> (ms, MS::columnName(MS::DATA));
         };
@@ -477,17 +477,17 @@ void VisSetUtil::addScrCols(MeasurementSet& ms, Bool addModel, Bool addCorr,
         String dataManGroup = cdesc.dataManagerGroup();
 
         IPosition dataTileShape;
-        Bool tiled = (casacore::StringContains(dataManType, "Tiled"));
-        Bool simpleTiling = false;
+        bool tiled = (casacore::StringContains(dataManType, "Tiled"));
+        bool simpleTiling = false;
 
         if (!tiled || !simpleTiling) {
             // Untiled, or tiled at a higher than expected dimensionality
             // Use a canonical tile shape of 1 MB size
 
             MSSpWindowColumns msspwcol(ms.spectralWindow());
-            Int maxNchan = max (msspwcol.numChan().getColumn());
-            Int tileSize = maxNchan/10 + 1;
-            Int nCorr = data->shape(0)(0);
+            int maxNchan = max (msspwcol.numChan().getColumn());
+            int tileSize = maxNchan/10 + 1;
+            int nCorr = data->shape(0)(0);
             dataTileShape = IPosition(3, nCorr, tileSize, 131072/nCorr/tileSize + 1);
         };
 
@@ -503,10 +503,10 @@ void VisSetUtil::addScrCols(MeasurementSet& ms, Bool addModel, Bool addCorr,
             td.addColumn(ArrayColumnDesc<Complex>(colModel,"model data", 2));
             IPosition modelTileShape = dataTileShape;
             if (compress) {
-                tdModelComp.addColumn(ArrayColumnDesc<Int>(colModel+"_COMPRESSED",
+                tdModelComp.addColumn(ArrayColumnDesc<int>(colModel+"_COMPRESSED",
                                                            "model data compressed",2));
-                tdModelScale.addColumn(ScalarColumnDesc<Float>(colModel+"_SCALE"));
-                tdModelScale.addColumn(ScalarColumnDesc<Float>(colModel+"_OFFSET"));
+                tdModelScale.addColumn(ScalarColumnDesc<float>(colModel+"_SCALE"));
+                tdModelScale.addColumn(ScalarColumnDesc<float>(colModel+"_OFFSET"));
                 ccModel = new CompressComplex(colModel, colModel+"_COMPRESSED",
                                               colModel+"_SCALE", colModel+"_OFFSET", true);
 
@@ -562,10 +562,10 @@ void VisSetUtil::addScrCols(MeasurementSet& ms, Bool addModel, Bool addCorr,
             tdCorr.addColumn(ArrayColumnDesc<Complex>(colCorr,"corrected data", 2));
             IPosition corrTileShape = dataTileShape;
             if (compress) {
-                tdCorrComp.addColumn(ArrayColumnDesc<Int>(colCorr+"_COMPRESSED",
+                tdCorrComp.addColumn(ArrayColumnDesc<int>(colCorr+"_COMPRESSED",
                                                           "corrected data compressed",2));
-                tdCorrScale.addColumn(ScalarColumnDesc<Float>(colCorr+"_SCALE"));
-                tdCorrScale.addColumn(ScalarColumnDesc<Float>(colCorr+"_OFFSET"));
+                tdCorrScale.addColumn(ScalarColumnDesc<float>(colCorr+"_SCALE"));
+                tdCorrScale.addColumn(ScalarColumnDesc<float>(colCorr+"_OFFSET"));
                 ccCorr = new CompressComplex(colCorr, colCorr+"_COMPRESSED",
                                              colCorr+"_SCALE", colCorr+"_OFFSET", true);
 
@@ -638,18 +638,18 @@ void VisSetUtil::addScrCols(MeasurementSet& ms, Bool addModel, Bool addCorr,
 
 }
 
-void VisSetUtil::remScrCols(MeasurementSet& ms, Bool remModel, Bool remCorr) {
+void VisSetUtil::remScrCols(MeasurementSet& ms, bool remModel, bool remCorr) {
 
     Vector<String> colNames(2);
     colNames(0)=MS::columnName(MS::MODEL_DATA);
     colNames(1)=MS::columnName(MS::CORRECTED_DATA);
 
-    Vector<Bool> doCol(2);
+    Vector<bool> doCol(2);
     doCol(0)=remModel;
     doCol(1)=remCorr;
 
 
-    for (uInt j=0; j<colNames.nelements(); j++) {
+    for (unsigned int j=0; j<colNames.nelements(); j++) {
         if (doCol(j)) {
             if (ms.tableDesc().isColumn(colNames(j))) {
                 ms.removeColumn(colNames(j));
@@ -675,7 +675,7 @@ void VisSetUtil::remOTFModel(MeasurementSet& ms) {
     visModelData->clearModelI(ms);
 }
 
-void VisSetUtil::initScrCols(MeasurementSet& ms, Bool initModel, Bool initCorr) {
+void VisSetUtil::initScrCols(MeasurementSet& ms, bool initModel, bool initCorr) {
 
     // Sense if anything is to be done (relevant scr cols must be present)
     initModel=initModel && ms.tableDesc().isColumn("MODEL_DATA");
@@ -694,14 +694,14 @@ void VisSetUtil::initScrCols(MeasurementSet& ms, Bool initModel, Bool initCorr) 
      */
 
     // Create ordinary (un-row-selected) VisibilityIterator from the MS
-    VisibilityIterator vi(ms,Block<Int>(),0.0);
+    VisibilityIterator vi(ms,Block<int>(),0.0);
 
     // Pass to VisibilityIterator-oriented method
     VisSetUtil::initScrCols(vi,initModel,initCorr);
 }
 
 
-void VisSetUtil::initScrCols(VisibilityIterator& vi, Bool initModel, Bool initCorr) {
+void VisSetUtil::initScrCols(VisibilityIterator& vi, bool initModel, bool initCorr) {
 
     // Sense if anything is to be done (relevant scr cols must be present)
     initModel=initModel && vi.ms().tableDesc().isColumn("MODEL_DATA");
@@ -731,14 +731,14 @@ void VisSetUtil::initScrCols(VisibilityIterator& vi, Bool initModel, Bool initCo
     LogMessage message(initMessage,LogOrigin("VisSetUtil","initScrCols"));
     logSink.post(message);
 
-    Vector<Int> lastCorrType;
-    Vector<Bool> zero;
-    Int nRows(0);
+    Vector<int> lastCorrType;
+    Vector<bool> zero;
+    int nRows(0);
     vi.setRowBlocking(10000);
     for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
 
-        Vector<Int> corrType; vi.corrType(corrType);
-        uInt nCorr = corrType.nelements();
+        Vector<int> corrType; vi.corrType(corrType);
+        unsigned int nCorr = corrType.nelements();
         if (initModel) {
             // figure out which correlations to set to 1. and 0. for the model.
             if (nCorr != lastCorrType.nelements() ||
@@ -748,7 +748,7 @@ void VisSetUtil::initScrCols(VisibilityIterator& vi, Bool initModel, Bool initCo
                 lastCorrType=corrType;
                 zero.resize(nCorr);
 
-                for (uInt i=0; i<nCorr; i++)
+                for (unsigned int i=0; i<nCorr; i++)
                 {
                     zero[i]=(corrType[i]==Stokes::RL || corrType[i]==Stokes::LR ||
                             corrType[i]==Stokes::XY || corrType[i]==Stokes::YX);
@@ -768,7 +768,7 @@ void VisSetUtil::initScrCols(VisibilityIterator& vi, Bool initModel, Bool initCo
                 // Set MODEL_DATA
                 data.set(1.0);
                 if (ntrue(zero)>0) {
-                    for (uInt i=0; i < nCorr; i++) {
+                    for (unsigned int i=0; i < nCorr; i++) {
                         if (zero[i]) data(Slice(i), Slice(), Slice()) = Complex(0.0,0.0);
                     }
                 }
@@ -788,7 +788,7 @@ void VisSetUtil::initScrCols(VisibilityIterator& vi, Bool initModel, Bool initCo
 
 }  
 
-void VisSetUtil::removeCalSet(MeasurementSet& ms, Bool removeModel) {
+void VisSetUtil::removeCalSet(MeasurementSet& ms, bool removeModel) {
     // Remove an existing calibration set (comprising a set of CORRECTED_DATA
     // and MODEL_DATA columns) from the MeasurementSet.
 
@@ -801,19 +801,19 @@ void VisSetUtil::removeCalSet(MeasurementSet& ms, Bool removeModel) {
 }
 
 
-void VisSetUtil::UVSub(VisSet &vs, Bool reverse)
+void VisSetUtil::UVSub(VisSet &vs, bool reverse)
 {
     VisIter& vi(vs.iter());
     VisSetUtil::UVSub(vi, reverse);
 }
-void VisSetUtil::UVSub(VisIter &vi, Bool reverse)
+void VisSetUtil::UVSub(VisIter &vi, bool reverse)
 {
     LogIO os(LogOrigin("VisSetUtil", "UVSub()"));
 
 
     VisBuffer vb(vi);
 
-    Int row, chn, pol;
+    int row, chn, pol;
 
     for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
         for (vi.origin();vi.more();vi++) {
@@ -821,9 +821,9 @@ void VisSetUtil::UVSub(VisIter &vi, Bool reverse)
             Cube<Complex>& vc= vb.correctedVisCube();
             Cube<Complex>& mc= vb.modelVisCube();
 
-            Int nRow=vb.nRow();
-            Int nChan=vb.nChannel();
-            Int nPol=vi.visibilityShape()(0);
+            int nRow=vb.nRow();
+            int nChan=vb.nChannel();
+            int nPol=vi.visibilityShape()(0);
             Cube<Complex> residualData(nPol,nChan,nRow);
             if (reverse) {
                 for (row=0; row<nRow; row++) {

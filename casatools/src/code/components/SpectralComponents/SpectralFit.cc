@@ -53,7 +53,7 @@ SpectralFit &SpectralFit::operator=(const SpectralFit &other) {
   return *this;
 }
 
-void SpectralFit::setFitElement(uInt index, const SpectralElement &elem) {
+void SpectralFit::setFitElement(unsigned int index, const SpectralElement &elem) {
   slist_p.set(elem, index);
   iter_p = 0;
 }
@@ -83,26 +83,26 @@ void SpectralFit::clear() {
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
-template Bool SpectralFit::fit<Double>(Vector<Double> const &,
-			       Vector<Double> const &,
-			       const Vector<Bool> *);
-template Bool SpectralFit::fit<Float>(Vector<Float> const &,
-			       Vector<Float> const &,
-			       const Vector<Bool> *);
-template Bool SpectralFit::fit<Float>(Vector<Float> const &,
-			       Vector<Float> const &,
-			       Vector<Bool> const &);
-template Bool SpectralFit::fit<Double>(Vector<Double> const &,
-			       Vector<Double> const &,
-			       Vector<Double> const &,
-			       const Vector<Bool> *);
-template Bool SpectralFit::fit<Float>(Vector<Float> const &,
-			       Vector<Float> const &,
-			       Vector<Float> const &,
-			       const Vector<Bool> *);
-template Bool SpectralFit::fit<Float>(Vector<Float> const &,
-			       Vector<Float> const &,
-			       Vector<Float> const &,
-			       Vector<Bool> const &);
+template bool SpectralFit::fit<double>(Vector<double> const &,
+			       Vector<double> const &,
+			       const Vector<bool> *);
+template bool SpectralFit::fit<float>(Vector<float> const &,
+			       Vector<float> const &,
+			       const Vector<bool> *);
+template bool SpectralFit::fit<float>(Vector<float> const &,
+			       Vector<float> const &,
+			       Vector<bool> const &);
+template bool SpectralFit::fit<double>(Vector<double> const &,
+			       Vector<double> const &,
+			       Vector<double> const &,
+			       const Vector<bool> *);
+template bool SpectralFit::fit<float>(Vector<float> const &,
+			       Vector<float> const &,
+			       Vector<float> const &,
+			       const Vector<bool> *);
+template bool SpectralFit::fit<float>(Vector<float> const &,
+			       Vector<float> const &,
+			       Vector<float> const &,
+			       Vector<bool> const &);
 } //# NAMESPACE CASA - END
 #endif

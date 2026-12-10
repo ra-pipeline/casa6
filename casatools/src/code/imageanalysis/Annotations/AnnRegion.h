@@ -57,10 +57,10 @@ public:
 
 	virtual ~AnnRegion();
 
-	void setAnnotationOnly(const casacore::Bool isAnnotationOnly);
+	void setAnnotationOnly(const bool isAnnotationOnly);
 
 	// is this region an annotation only? ie just for graphical rendering?
-	casacore::Bool isAnnotationOnly() const;
+	bool isAnnotationOnly() const;
 
 	virtual casacore::TableRecord asRecord() const;
 
@@ -73,20 +73,20 @@ public:
 	virtual std::shared_ptr<const casacore::WCRegion> getRegion2() const;
 
 	// returns true unless overridden.
-	virtual casacore::Bool isRegion() const;
+	virtual bool isRegion() const;
 
-	void setDifference(const casacore::Bool difference);
+	void setDifference(const bool difference);
 
-	casacore::Bool isDifference() const;
+	bool isDifference() const;
 
 	// get the pixel range included in the spectral selection.
 	// If there is no spectral axis, a zero length vector is returned. Otherwise,
 	// a vector of two values is returned. The zeroth value will always be less
 	// than or equal to the first.
-    std::vector<casacore::Double> getSpectralPixelRange() const;
+    std::vector<double> getSpectralPixelRange() const;
 
 
-	casacore::Bool setFrequencyLimits(
+	bool setFrequencyLimits(
 		const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
 		const casacore::String& freqRefFrame,
@@ -124,8 +124,8 @@ protected:
 		const casacore::String& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes> stokes,
-		const casacore::Bool annotationOnly,
-		casacore::Bool requireImageRegion=true
+		const bool annotationOnly,
+		bool requireImageRegion=true
 	);
 
 	// use if all coordinate values will be specified in
@@ -138,7 +138,7 @@ protected:
 		const casacore::CoordinateSystem& csys,
 		const casacore::IPosition& imShape,
 		const casacore::Vector<casacore::Stokes::StokesTypes>& stokes,
-		casacore::Bool requireImageRegion=true
+		bool requireImageRegion=true
 	);
 
 	// copy constructor
@@ -147,10 +147,10 @@ protected:
 	// assignment operator
 	AnnRegion& operator= (const AnnRegion& rhs);
 
-	casacore::Bool operator== (const AnnRegion& other) const;
+	bool operator== (const AnnRegion& other) const;
 
 	// check if image region has a region
-	casacore::Bool hasImageRegion() const;
+	bool hasImageRegion() const;
 
 	// extend the direction plane region over spectral and/or polarization
 	// coordinates
@@ -160,7 +160,7 @@ protected:
 
 	// convert a length in pixels to an angle.
 	casacore::Quantity _lengthToAngle(
-		const casacore::Quantity& quantity, const casacore::uInt pixelAxis
+		const casacore::Quantity& quantity, const unsigned int pixelAxis
 	) const;
 
 	virtual void _printPrefix(std::ostream& os) const;
@@ -169,15 +169,15 @@ protected:
 	// defined in the direction plane
 	void _setDirectionRegion(const casacore::ImageRegion& region);
 
-	casacore::Bool _requireImageRegion;
+	bool _requireImageRegion;
 	casacore::ImageRegion _imageRegion, _directionRegion;
 
 private:
 
-	casacore::Bool _isAnnotationOnly;
-	casacore::Bool _isDifference, _constructing;
+	bool _isAnnotationOnly;
+	bool _isDifference, _constructing;
 	casacore::IPosition _imShape;
-	std::vector<casacore::Double> _spectralPixelRange;
+	std::vector<double> _spectralPixelRange;
 
 	static const casacore::String _class;
 
@@ -189,7 +189,7 @@ private:
 
 	void _init();
 
-	casacore::Bool _hasDirectionRegion();
+	bool _hasDirectionRegion();
 
 };
 

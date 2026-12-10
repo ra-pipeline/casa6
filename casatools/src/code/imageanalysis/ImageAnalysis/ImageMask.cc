@@ -33,12 +33,12 @@ namespace casa {
 
 ImageMask::~ImageMask() {}
 
-Bool ImageMask::isAllMaskTrue(
-	const Lattice<Bool>& mask
+bool ImageMask::isAllMaskTrue(
+	const Lattice<bool>& mask
 ) {
 	auto cursorShape = mask.niceCursorShape(4096*4096);
 	LatticeStepper stepper(mask.shape(), cursorShape, LatticeStepper::RESIZE);
-	RO_LatticeIterator<Bool> iter(mask, stepper);
+	RO_LatticeIterator<bool> iter(mask, stepper);
 	for (iter.reset(); ! iter.atEnd(); ++iter) {
 		if (! allTrue(iter.cursor())) {
 			return false;

@@ -53,7 +53,7 @@ namespace casa {
 template <class T> ImageMetaDataRW<T>::ImageMetaDataRW(SPIIT image)
     : ImageMetaDataBase<T>(image), _image(image) {}
 
-template <class T> Record ImageMetaDataRW<T>::toRecord(Bool verbose) const {
+template <class T> Record ImageMetaDataRW<T>::toRecord(bool verbose) const {
     if (_header.empty()) {
         _header = this->_makeHeader();
     }
@@ -63,11 +63,11 @@ template <class T> Record ImageMetaDataRW<T>::toRecord(Bool verbose) const {
     return _header;
 }
 
-template <class T> Bool ImageMetaDataRW<T>::_isWritable() const {
+template <class T> bool ImageMetaDataRW<T>::_isWritable() const {
     return _image->isWritable();
 }
 
-template <class T> Bool ImageMetaDataRW<T>::_setUnit(const String& unit) {
+template <class T> bool ImageMetaDataRW<T>::_setUnit(const String& unit) {
     return _image->setUnits(unit);
 }
 
@@ -83,7 +83,7 @@ template <class T> void ImageMetaDataRW<T>::_setMiscInfo(const TableRecord& rec)
     );
 }
 
-template <class T> Bool ImageMetaDataRW<T>::add(const String& key, const ValueHolder& value) {
+template <class T> bool ImageMetaDataRW<T>::add(const String& key, const ValueHolder& value) {
     ThrowIf(
         ! _isWritable(),
         "This image is not writable; metadata may not be added to it"
@@ -242,7 +242,7 @@ template <class T> Bool ImageMetaDataRW<T>::add(const String& key, const ValueHo
 }
 
 
-template <class T> Bool ImageMetaDataRW<T>::remove(const String& key) {
+template <class T> bool ImageMetaDataRW<T>::remove(const String& key) {
     ThrowIf(
         ! _isWritable(),
         "This image is not writable; metadata may not be removed from it"
@@ -405,11 +405,11 @@ template <class T> Bool ImageMetaDataRW<T>::remove(const String& key) {
     return true;
 }
 
-template <class T> Bool ImageMetaDataRW<T>::_hasRegion(const String& maskName) const {
+template <class T> bool ImageMetaDataRW<T>::_hasRegion(const String& maskName) const {
     return _image->hasRegion(maskName, RegionHandler::Masks);
 }
 
-template <class T> Bool ImageMetaDataRW<T>::removeMask(const String& maskName) {
+template <class T> bool ImageMetaDataRW<T>::removeMask(const String& maskName) {
     ThrowIf(
         ! _isWritable(),
         "This image is not writable; a mask(s) may not be removed from it"
@@ -488,11 +488,11 @@ template <class T> std::unique_ptr<CoordinateSystem> ImageMetaDataRW<T>::_makeCo
     return pCS;
 }
 
-template <class T> Bool ImageMetaDataRW<T>::_setCsys(const CoordinateSystem& csys) {
+template <class T> bool ImageMetaDataRW<T>::_setCsys(const CoordinateSystem& csys) {
     return _image->setCoordinateInfo(csys);
 }
 
-template <class T> Bool ImageMetaDataRW<T>::_setImageInfo(const ImageInfo& info) {
+template <class T> bool ImageMetaDataRW<T>::_setImageInfo(const ImageInfo& info) {
     return _image->setImageInfo(info);
 }
 
@@ -524,7 +524,7 @@ template <class T> Quantity ImageMetaDataRW<T>::_getQuantity(const ValueHolder& 
     }
 }
 
-template <class T> Bool ImageMetaDataRW<T>::set(
+template <class T> bool ImageMetaDataRW<T>::set(
     const String& key, const ValueHolder& value
 ) {
     ThrowIf(
@@ -660,7 +660,7 @@ template <class T> Bool ImageMetaDataRW<T>::set(
             // nothing to do
             return true;
         }
-        Vector<Double> curParms = curProj.parameters();
+        Vector<double> curParms = curProj.parameters();
         Projection projection(ptype, curParms);
         old = ValueHolder(dircoord.projection().name());
         dircoord.setProjection(projection);
@@ -712,7 +712,7 @@ template <class T> Bool ImageMetaDataRW<T>::set(
         CoordinateSystem csys = _getCoords();
         SpectralCoordinate sp = csys.spectralCoordinate();
         DataType type = value.dataType();
-        Double v = (
+        double v = (
             type == TpShort || type == TpUShort
             || type == TpInt || type == TpUInt
             || type == TpFloat || type == TpDouble
@@ -882,17 +882,17 @@ template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
     LogIO log = this->_getLog();
     String prefix = key.substr(0, 5);
     CoordinateSystem csys = _getCoords();
-    uInt n = this->_getAxisNumber(key);
+    unsigned int n = this->_getAxisNumber(key);
     ValueHolder old;
-    Bool isStokes = csys.hasPolarizationCoordinate()
-        && (Int)n == csys.polarizationAxisNumber(false) + 1;
+    bool isStokes = csys.hasPolarizationCoordinate()
+        && (int)n == csys.polarizationAxisNumber(false) + 1;
     if (prefix == ImageMetaDataConstants::_CDELT) {
         ThrowIf(
             isStokes,
             "A polarization axis cannot have an increment"
         );
         Quantity qinc = _getQuantity(value);
-        Vector<Double> increments = csys.increment();
+        Vector<double> increments = csys.increment();
         auto oldUnit = _getAxisUnits()[n-1];
         if (qinc.getFullUnit().empty()) {
             qinc.setUnit(oldUnit);
@@ -912,7 +912,7 @@ template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
             "A polarization axis cannot have a reference pixel"
         );
         DataType t = value.dataType();
-        Double x = 0;
+        double x = 0;
         if (t == TpString) {
             const auto text = value.asString();
             // Keep conversion failures in the tool's AipsError logging path.
@@ -946,13 +946,13 @@ template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
             && value.asString().empty(),
             key + " value not specified"
         );
-        Vector<Double> refval = csys.referenceValue();
+        Vector<double> refval = csys.referenceValue();
         if (isStokes) {
             ThrowIf(
                 dType != TpString && dType != TpArrayString,
                 "Data type to put must be either a string array or string"
             );
-            uInt nStokes = csys.stokesCoordinate().stokes().size();
+            unsigned int nStokes = csys.stokesCoordinate().stokes().size();
             Vector<String> stokesTypes;
             if (dType == TpString) {
                 ThrowIf(
@@ -972,13 +972,13 @@ template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
                 );
                 stokesTypes = value.asArrayString();
             }
-            Vector<Int> stokesNumbers(nStokes);
+            Vector<int> stokesNumbers(nStokes);
             Vector<String>::const_iterator begin = stokesTypes.begin();
             Vector<String>::const_iterator typeIter = stokesTypes.begin();
             Vector<String>::const_iterator end = stokesTypes.end();
-            Vector<Int>::iterator numberIter = stokesNumbers.begin();
+            Vector<int>::iterator numberIter = stokesNumbers.begin();
             while (typeIter != end) {
-                *numberIter = (Int)Stokes::type(*typeIter);
+                *numberIter = (int)Stokes::type(*typeIter);
                 typeIter++;
                 numberIter++;
             }
@@ -1105,9 +1105,9 @@ template <class T> String ImageMetaDataRW<T>::_getImType() const {
 
 template <class T> vector<Quantity> ImageMetaDataRW<T>::_getIncrements() const {
     if (_increment.size() == 0) {
-        Vector<Double> incs = _getCoords().increment();
+        Vector<double> incs = _getCoords().increment();
         Vector<String> units = _getAxisUnits();
-        for (uInt i=0; i<incs.size(); i++) {
+        for (unsigned int i=0; i<incs.size(); i++) {
             _increment.push_back(Quantity(incs[i], units[i]));
         }
     }
@@ -1157,7 +1157,7 @@ template <class T> String ImageMetaDataRW<T>::_getProjection() const {
     return _projection;
 }
 
-template <class T> Vector<Double> ImageMetaDataRW<T>::_getRefPixel() const {
+template <class T> Vector<double> ImageMetaDataRW<T>::_getRefPixel() const {
     if (_refPixel.size() == 0) {
         _refPixel = _getCoords().referencePixel();
     }
@@ -1178,9 +1178,9 @@ template <class T> Vector<String> ImageMetaDataRW<T>::_getStokes() const {
 
 template <class T> Vector<Quantity> ImageMetaDataRW<T>::_getRefValue() const {
     if (_refVal.size() == 0) {
-        Vector<Double> vals = _getCoords().referenceValue();
+        Vector<double> vals = _getCoords().referenceValue();
         Vector<String> units = _getAxisUnits();
-        for (uInt i=0; i<vals.size(); i++) {
+        for (unsigned int i=0; i<vals.size(); i++) {
             _refVal.push_back(Quantity(vals[i], units[i]));
         }
     }

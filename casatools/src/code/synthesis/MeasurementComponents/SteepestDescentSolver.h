@@ -48,31 +48,31 @@ namespace casa {
   class SteepestDescentSolver: public Iterate
   {
   public:
-    SteepestDescentSolver(casacore::Int nParams, casacore::Vector<casacore::Int> polMap, 
-			  casacore::Int nIter=20, casacore::Double tol=1E-5);
+    SteepestDescentSolver(int nParams, casacore::Vector<int> polMap, 
+			  int nIter=20, double tol=1E-5);
     ~SteepestDescentSolver(){};
 
-    void setMaxParams(casacore::Int nParams){maxParams=nParams;};
+    void setMaxParams(int nParams){maxParams=nParams;};
     
-    casacore::Double solve(VisEquation& ve, EPJones& vj, VisBuffer& vb,
-		 casacore::Int nAnt, casacore::Int SlotNo);
+    double solve(VisEquation& ve, EPJones& vj, VisBuffer& vb,
+		 int nAnt, int SlotNo);
 
-    casacore::Double solve2(VisEquation& ve, VisIter& vi, EPJones& epj, casacore::Int nAnt, casacore::Int SlotNo);
+    double solve2(VisEquation& ve, VisIter& vi, EPJones& epj, int nAnt, int SlotNo);
 
     casacore::LogIO& logIO() {return logIO_p;};
     
   private:
-    casacore::Vector<casacore::Complex> getVj(const VisBuffer& vb, casacore::Int NAnt, casacore::Int whichAnt, casacore::Int whichPol,
-			  casacore::Double& sumWt,casacore::Int negate=0, casacore::Int weighted=1);
-    casacore::Double getGOF(const VisBuffer& residual,casacore::Int& whichPol, casacore::Double& sumWt,const char *msg="");
+    casacore::Vector<casacore::Complex> getVj(const VisBuffer& vb, int NAnt, int whichAnt, int whichPol,
+			  double& sumWt,int negate=0, int weighted=1);
+    double getGOF(const VisBuffer& residual,int& whichPol, double& sumWt,const char *msg="");
 
-    casacore::Int /*maxIter,*/ maxParams;
+    int /*maxIter,*/ maxParams;
     
     VisBuffer residual_p,gradient0_p,gradient1_p;
-    casacore::Matrix<casacore::Bool> flags;
+    casacore::Matrix<bool> flags;
 
     casacore::LogIO logIO_p;
-    casacore::Vector<casacore::Int> polMap_p;
+    casacore::Vector<int> polMap_p;
   };
 };
 

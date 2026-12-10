@@ -60,7 +60,7 @@ namespace casa {
     killOn_p=false;
   }
 
-  Bool SigHandler::gotStopSignal(){
+  bool SigHandler::gotStopSignal(){
     return killOn_p;    
   }
 
@@ -71,7 +71,7 @@ namespace casa {
     killOn_p=true;
   }
 
-  void SigHandler::setStopSignal(Bool lala){
+  void SigHandler::setStopSignal(bool lala){
     killOn_p=lala;
   }
   

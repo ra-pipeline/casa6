@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <cstdint>
 #include <nrao/VLA/VLASpectralLineRecord.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/BasicMath/Math.h>
@@ -40,7 +41,7 @@ VLASpectralLineRecord::VLASpectralLineRecord()
 }
 
 VLASpectralLineRecord::
-VLASpectralLineRecord(ByteSource& record, uInt offset, uInt nChan)
+VLASpectralLineRecord(ByteSource& record, unsigned int offset, unsigned int nChan)
   :VLABaselineRecord(record, offset),
    itsNchan(nChan)
 {
@@ -51,35 +52,35 @@ VLASpectralLineRecord::~VLASpectralLineRecord() {
 }
 
 void VLASpectralLineRecord::
-attach(ByteSource& record, uInt offset, uInt nChan) {
+attach(ByteSource& record, unsigned int offset, unsigned int nChan) {
   VLABaselineRecord::attach(record, offset);
   DebugAssert(nChan != 0, AipsError);
   itsNchan = nChan;
 }
 
 Vector<Complex> VLASpectralLineRecord::data() const {
-  const uInt trueChan = itsNchan-1;
+  const unsigned int trueChan = itsNchan-1;
   Vector<Complex> v(trueChan);
   data(v);
   return v;
 }
 
 void VLASpectralLineRecord::data(Array<Complex>& values) const {
-  const uInt trueChan = itsNchan-1;
+  const unsigned int trueChan = itsNchan-1;
   if (values.nelements() == 0) {
     values.resize(IPosition(1,trueChan));
   } else {
     DebugAssert(values.nelements() == trueChan, AipsError);
   }
 
-  const Float fscale = scale();
-  const Int64 where = itsOffset + 2*((itsNchan+15)/16 + 4);
+  const float fscale = scale();
+  const std::int64_t where = itsOffset + 2*((itsNchan+15)/16 + 4);
   itsRecord.seek(where);
-  Bool isACopy;
+  bool isACopy;
   Complex* dataPtr = values.getStorage(isACopy);
   Complex* curDataPtr = dataPtr + trueChan;
-  uInt n = 2*trueChan;
-  Short *idata = new Short[n];
+  unsigned int n = 2*trueChan;
+  short *idata = new short[n];
   itsRecord.read(n, idata);
   // #if defined(AIPS_DEBUG)
   // check on max idata value >= 16384 seems to be wrong, data identified with max value of 0 that otherwise fills OK
@@ -92,13 +93,13 @@ void VLASpectralLineRecord::data(Array<Complex>& values) const {
     // Short absData = abs(idata[n]);
     // if (absData > max) max = absData;
     // #endif
-    Float tmpval = Float(idata[n])/fscale;
+    float tmpval = float(idata[n])/fscale;
     n--;
     // #if defined(AIPS_DEBUG)
     // absData = abs(idata[n]);
     // if (absData > max) max = absData;
     // #endif
-    *curDataPtr = Complex (Float(idata[n])/fscale, tmpval);
+    *curDataPtr = Complex (float(idata[n])/fscale, tmpval);
   }
   DebugAssert(curDataPtr == dataPtr, AipsError);
   values.putStorage(dataPtr, isACopy);
@@ -108,9 +109,9 @@ void VLASpectralLineRecord::data(Array<Complex>& values) const {
   delete [] idata;
 }
 
-Vector<Bool> VLASpectralLineRecord::flags() const {
-  const uInt trueChan = itsNchan-1;
-  Vector<Bool> flags(trueChan, false);
+Vector<bool> VLASpectralLineRecord::flags() const {
+  const unsigned int trueChan = itsNchan-1;
+  Vector<bool> flags(trueChan, false);
 //   Bool isACopy;
 //   Bool* dataPtr = flags.getStorage(isACopy);
 //   const Int64 where = itsOffset;
@@ -129,18 +130,18 @@ Vector<Bool> VLASpectralLineRecord::flags() const {
   return flags;
 }
 
-uInt VLASpectralLineRecord::scale() const {
-  const uInt offset = 2*((itsNchan+15)/16);
+unsigned int VLASpectralLineRecord::scale() const {
+  const unsigned int offset = 2*((itsNchan+15)/16);
   return VLABaselineRecord::scale(offset);
 }
 
-uInt VLASpectralLineRecord::ant1() const {
-  const uInt offset = 2*((itsNchan+15)/16);
+unsigned int VLASpectralLineRecord::ant1() const {
+  const unsigned int offset = 2*((itsNchan+15)/16);
   return VLABaselineRecord::ant1(offset + 2u);
 }
 
-uInt VLASpectralLineRecord::ant2() const {
-  const uInt offset = 2*((itsNchan+15)/16);
+unsigned int VLASpectralLineRecord::ant2() const {
+  const unsigned int offset = 2*((itsNchan+15)/16);
   return VLABaselineRecord::ant2(offset + 2u);
 }
   

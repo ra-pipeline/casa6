@@ -180,14 +180,14 @@ public:
   // size centered on the specified direction. Because this is a point shape
   // the returned value is either zero or one.  It is one if the specified
   // direction is less than half a pixelSize away from the reference direction.
-  virtual casacore::Double sample(const casacore::MDirection& direction, 
+  virtual double sample(const casacore::MDirection& direction, 
 			const casacore::MVAngle& pixelLatSize,
 			const casacore::MVAngle& pixelLongSize) const;
 
   // Same as the previous function except that many directions can be sampled
   // at once. The reference frame and pixel size must be the same for all the
   // specified directions. This is a customised version.
-  virtual void sample(casacore::Vector<casacore::Double>& scale, 
+  virtual void sample(casacore::Vector<double>& scale, 
 		      const casacore::Vector<casacore::MDirection::MVType>& directions, 
 		      const casacore::MDirection::Ref& refFrame, 
 		      const casacore::MVAngle& pixelLatSize,
@@ -204,23 +204,23 @@ public:
   // component. Hence the returned value is always a constant real value of
   // one.  The input arguments are ignored except in debug mode where the
   // length of the uvw casacore::Vector and sign of the frequency variable are checked.
-  virtual casacore::DComplex visibility(const casacore::Vector<casacore::Double>& uvw,
-			      const casacore::Double& frequency) const;
+  virtual casacore::DComplex visibility(const casacore::Vector<double>& uvw,
+			      const double& frequency) const;
 
   // Same as the previous function except that many (u,v,w) points can be
   // sampled at once. As with the previous function the returned value is
   // always a constant real vector of one.  The input arguments are ignored
   // except in debug mode where the shape of the uvw casacore::Matrix and the scale
   // casacore::Vector are checked as is the  sign of the frequency variable.
-  virtual void visibility(casacore::Vector<casacore::DComplex>& scale, const casacore::Matrix<casacore::Double>& uvw,
-			  const casacore::Double& frequency) const;
+  virtual void visibility(casacore::Vector<casacore::DComplex>& scale, const casacore::Matrix<double>& uvw,
+			  const double& frequency) const;
 
   //Same as above except with many frequencies
-  virtual void visibility(casacore::Matrix<casacore::DComplex>& scale, const casacore::Matrix<casacore::Double>& uvw,
-			  const casacore::Vector<casacore::Double>& frequency) const;
+  virtual void visibility(casacore::Matrix<casacore::DComplex>& scale, const casacore::Matrix<double>& uvw,
+			  const casacore::Vector<double>& frequency) const;
 
   // A point shape is symmetric so this function always returns true;
-  virtual casacore::Bool isSymmetric() const;
+  virtual bool isSymmetric() const;
 
   // Return a pointer to a copy of this object upcast to a ComponentShape
   // object. The class that uses this function is responsible for deleting the
@@ -235,13 +235,13 @@ public:
   // <src>parameters</src> and <src>errors</src> functions will always return
   // zero length Vectors.
   // <group>
-  virtual casacore::uInt nParameters() const;
-  virtual void setParameters(const casacore::Vector<casacore::Double>& newParms);
-  virtual casacore::Vector<casacore::Double> parameters() const;
-  virtual void setErrors(const casacore::Vector<casacore::Double>& newParms);
-  virtual casacore::Vector<casacore::Double> errors() const;
-  virtual casacore::Vector<casacore::Double> optParameters() const;
-  virtual void setOptParameters(const casacore::Vector<casacore::Double>& newOptParms);
+  virtual unsigned int nParameters() const;
+  virtual void setParameters(const casacore::Vector<double>& newParms);
+  virtual casacore::Vector<double> parameters() const;
+  virtual void setErrors(const casacore::Vector<double>& newParms);
+  virtual casacore::Vector<double> errors() const;
+  virtual casacore::Vector<double> optParameters() const;
+  virtual void setOptParameters(const casacore::Vector<double>& newOptParms);
   // </group>
 
   // This functions convert between a casacore::Record and a PointShape. These functions
@@ -249,21 +249,21 @@ public:
   // the synopsis above.  They return false if the supplied casacore::Record is malformed
   // and append an error message to the supplied casacore::String giving the reason.
   // <group>
-  virtual casacore::Bool fromRecord(casacore::String& errorMessage,
+  virtual bool fromRecord(casacore::String& errorMessage,
 			  const casacore::RecordInterface& record);
-  virtual casacore::Bool toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) const;
+  virtual bool toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) const;
   // </group>
 
   // Convert the parameters of the component to the specified units. As a point
   // component has no parameters this function does nothing and always returns
   // true.
-  virtual casacore::Bool convertUnit(casacore::String&, const casacore::RecordInterface&);
+  virtual bool convertUnit(casacore::String&, const casacore::RecordInterface&);
 
 
 
   // casacore::Function which checks the internal data of this class for consistent
   // values. Returns true if everything is fine otherwise returns false.
-  virtual casacore::Bool ok() const;
+  virtual bool ok() const;
 
   // return a pointer to this object.
   virtual const ComponentShape* getPtr() const; 
@@ -273,7 +273,7 @@ public:
 private:
 
 // FInd out if a direction is located within a pixel 
-   casacore::Double dirIsInPixel (casacore::Double longSize, casacore::Double latSize, casacore::Double nearSize,
+   double dirIsInPixel (double longSize, double latSize, double nearSize,
                                     const casacore::MDirection::MVType& dirValue,
                                     const casacore::MDirection::MVType* compDirValue) const;
 };

@@ -89,7 +89,7 @@ public:
 
   // Creates a filter that filters all records except those with a calibrator
   // number that matches the specified value.
-  VLACalibratorFilter(const casacore::Char calcode);
+  VLACalibratorFilter(const char calcode);
 
   // The copy constructor uses copy semantics.
   VLACalibratorFilter(const VLACalibratorFilter& other);
@@ -102,7 +102,7 @@ public:
 
   // returns true if the supplied record has an calibrator id that matches 
   // the calibrator id specified in the constructor.
-  virtual casacore::Bool passThru(const VLALogicalRecord& record) const;
+  virtual bool passThru(const VLALogicalRecord& record) const;
 
   // Return a pointer to a copy of the VLACalibratorFilter object upcast to a
   // VLAFilter object. The class that uses this function is responsible for
@@ -113,10 +113,10 @@ public:
   // casacore::Function which checks the internal data of this class for correct
   // dimensionality and consistant values. Returns true if everything is fine
   // otherwise returns false.
-  virtual casacore::Bool ok() const;
+  virtual bool ok() const;
 
 private:
-  casacore::Char itsCode;
+  char itsCode;
 };
 #endif
 

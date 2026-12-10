@@ -39,8 +39,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   }
-  ImageMSCleaner::ImageMSCleaner(ImageInterface<Float>& psf, 
-				 ImageInterface<Float>& dirty): psf_p(&psf), 
+  ImageMSCleaner::ImageMSCleaner(ImageInterface<float>& psf, 
+				 ImageInterface<float>& dirty): psf_p(&psf), 
 								      dirty_p(&dirty), mask_p(0), 
 								      nMaskChan_p(0), nMaskPol_p(0),
 								maskThresh_p(0.9), maxResidual_p(0.0){
@@ -87,7 +87,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     return *this;
   }
-  void ImageMSCleaner::update(ImageInterface<Float>& dirty){
+  void ImageMSCleaner::update(ImageInterface<float>& dirty){
     dirty_p=&dirty;
     chanAxis_p=CoordinateUtil::findSpectralAxis(dirty_p->coordinates());
     Vector<Stokes::StokesTypes> whichPols;
@@ -104,11 +104,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       nImPol_p=0;
   }
 
-  void ImageMSCleaner::setPsf(ImageInterface<Float> & psf){
+  void ImageMSCleaner::setPsf(ImageInterface<float> & psf){
     psf_p=&psf;
-    Int chanAxis=CoordinateUtil::findSpectralAxis(psf_p->coordinates());
+    int chanAxis=CoordinateUtil::findSpectralAxis(psf_p->coordinates());
     Vector<Stokes::StokesTypes> whichPols;
-    Int polAxis=CoordinateUtil::findStokesAxis(whichPols, psf_p->coordinates());
+    int polAxis=CoordinateUtil::findStokesAxis(whichPols, psf_p->coordinates());
     if(chanAxis > -1){
       nPsfChan_p=psf_p->shape()(chanAxis);
     }
@@ -121,9 +121,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       nPsfPol_p=0;
   }
   
-  void ImageMSCleaner::setscales(const Int nscs, const Float scaleInc){
+  void ImageMSCleaner::setscales(const int nscs, const float scaleInc){
     LogIO os(LogOrigin("ImageMSCleaner", "setscales()", WHERE));
-    Int nscales=nscs;
+    int nscales=nscs;
 
     if(nscales<1) {
       os << "Using default of 5 scales" << LogIO::POST;
@@ -136,48 +136,48 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     os << "Creating " << nscales << " scales" << LogIO::POST;
     scales_p(0) = 0.00001 * scaleInc;
     os << "scale 0 = 0.0 arcsec" << LogIO::POST;
-    for (Int scale=1; scale<nscales;scale++) {
+    for (int scale=1; scale<nscales;scale++) {
     scales_p(scale) =
-      scaleInc * pow(10.0, (Float(scale)-2.0)/2.0);
+      scaleInc * pow(10.0, (float(scale)-2.0)/2.0);
     os << "scale " << scale << " = " << scales_p(scale)
        << " arcsec" << LogIO::POST;
     }
 
   }
-  void  ImageMSCleaner::setscales(const Vector<Float> & scales){
+  void  ImageMSCleaner::setscales(const Vector<float> & scales){
     scales_p.resize(scales.nelements());
     scales_p=scales;
   }
 
-  Bool ImageMSCleaner::setcontrol(CleanEnums::CleanType cleanType, const Int niter,
-		  const Float gain, const Quantity& aThreshold,
+  bool ImageMSCleaner::setcontrol(CleanEnums::CleanType cleanType, const int niter,
+		  const float gain, const Quantity& aThreshold,
 				  const Quantity& fThreshold){
     return matClean_p.setcontrol(cleanType, niter, gain, aThreshold, fThreshold);
   }
-  Bool ImageMSCleaner::setcontrol(CleanEnums::CleanType cleanType, const Int niter,
-				  const Float gain, const Quantity& threshold){
+  bool ImageMSCleaner::setcontrol(CleanEnums::CleanType cleanType, const int niter,
+				  const float gain, const Quantity& threshold){
 
     return matClean_p.setcontrol(cleanType, niter, gain, threshold);
 
   }
-  Int ImageMSCleaner::iteration() const{
+  int ImageMSCleaner::iteration() const{
     return matClean_p.iteration();
   }
-  Int ImageMSCleaner::numberIterations() const{
+  int ImageMSCleaner::numberIterations() const{
     return matClean_p.numberIterations();
   }
-  void ImageMSCleaner::startingIteration(const Int starting){
+  void ImageMSCleaner::startingIteration(const int starting){
     matClean_p.startingIteration(starting);
   }
 
-  void ImageMSCleaner::setMask(ImageInterface<Float> & mask, 
-			       const Float& maskThreshold){
+  void ImageMSCleaner::setMask(ImageInterface<float> & mask, 
+			       const float& maskThreshold){
   
     maskThresh_p=maskThreshold;
     mask_p=&mask;
-    Int chanAxis=CoordinateUtil::findSpectralAxis(mask_p->coordinates());
+    int chanAxis=CoordinateUtil::findSpectralAxis(mask_p->coordinates());
     Vector<Stokes::StokesTypes> whichPols;
-    Int polAxis=CoordinateUtil::findStokesAxis(whichPols, mask_p->coordinates());
+    int polAxis=CoordinateUtil::findStokesAxis(whichPols, mask_p->coordinates());
     if(chanAxis > -1){
       nMaskChan_p=mask_p->shape()(chanAxis);
     }
@@ -192,27 +192,27 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  void ImageMSCleaner::ignoreCenterBox(Bool ign){
+  void ImageMSCleaner::ignoreCenterBox(bool ign){
     matClean_p.ignoreCenterBox(ign);
   }
-  void ImageMSCleaner::setSmallScaleBias(const Float x){
+  void ImageMSCleaner::setSmallScaleBias(const float x){
     matClean_p.setSmallScaleBias(x);
   }
   void ImageMSCleaner::stopAtLargeScaleNegative(){
     matClean_p.stopAtLargeScaleNegative();
   }
-  void ImageMSCleaner::stopPointMode(Int nStopPointMode) {
+  void ImageMSCleaner::stopPointMode(int nStopPointMode) {
     matClean_p.stopPointMode(nStopPointMode);
   }
-  Bool ImageMSCleaner::queryStopPointMode() const{
+  bool ImageMSCleaner::queryStopPointMode() const{
     return matClean_p.queryStopPointMode();
   }
-  void ImageMSCleaner::speedup(const Float Ndouble){
+  void ImageMSCleaner::speedup(const float Ndouble){
     matClean_p.speedup(Ndouble);
   }
 
-  Bool ImageMSCleaner::setupMatCleaner(const String& alg, const Int niter,
-				       const Float gain, const Quantity& threshold, const Quantity& fthresh){
+  bool ImageMSCleaner::setupMatCleaner(const String& alg, const int niter,
+				       const float gain, const Quantity& threshold, const Quantity& fthresh){
 
     LogIO os(LogOrigin("ImageMSCleaner", "setupclean()", WHERE));
     
@@ -229,7 +229,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       matClean_p.setcontrol(CleanEnums::MULTISCALE, niter, gain, threshold, fthresh);
     }
     else if (algorithm=="hogbom") {
-      scales_p=Vector<Float>(1,0.0);
+      scales_p=Vector<float>(1,0.0);
       matClean_p.defineScales(scales_p);
       matClean_p.setcontrol(CleanEnums::HOGBOM, niter, gain, threshold, fthresh);
     } else {
@@ -243,15 +243,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return true;
   }
 
-  Int ImageMSCleaner::clean(ImageInterface<Float> & modelimage, const String& algorithm, 
-			    const Int niter,
-			    const Float gain, const Quantity& threshold, const Quantity& fthresh, Bool /*doPlotProgress*/){
+  int ImageMSCleaner::clean(ImageInterface<float> & modelimage, const String& algorithm, 
+			    const int niter,
+			    const float gain, const Quantity& threshold, const Quantity& fthresh, bool /*doPlotProgress*/){
 
 
     
     
     
-    Int result=0;
+    int result=0;
     ///case of single plane mask
     //now may be a time to set stuff  scales will be done later
     if(!setupMatCleaner(algorithm, niter, gain, threshold, fthresh))
@@ -262,8 +262,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if( (nMaskPol_p >1) && (nMaskPol_p != nImPol_p))
       throw(AipsError("Donot know how to deal with mask that has different pol axis as Image")); 
     if(mask_p && nMaskChan_p < 2 && nMaskPol_p < 2){
-      Matrix<Float> maskMat;
-      Array<Float> mbuf;
+      Matrix<float> maskMat;
+      Array<float> mbuf;
       mask_p->get(mbuf, true);
       maskMat.reference(mbuf);
      
@@ -273,8 +273,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       throw(AipsError("No PSF defined "));
     ///case of single plane psf
     if(nPsfChan_p < 2){
-      Matrix<Float> psfMat;
-      Array<Float> mbuf;
+      Matrix<float> psfMat;
+      Array<float> mbuf;
       if(nPsfPol_p > 1){
 	///First stokes psf is good enough
 	IPosition blc(dirty_p->ndim(),0);
@@ -297,16 +297,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     //has cube axis
     if(chanAxis_p > -1 && nImChan_p > 0){
-      Int npol=1;
+      int npol=1;
       if(polAxis_p > -1 && nImPol_p >0){
 	npol=nImPol_p;
       }
-      Matrix<Float> subModel;
-      Bool getModel=false;
+      Matrix<float> subModel;
+      bool getModel=false;
       IPosition blc(dirty_p->ndim(), 0);
       IPosition trc=dirty_p->shape() -1;
-      for (Int k=0; k < nImChan_p ; ++k){
-	for (Int j=0; j < npol; ++j){
+      for (int k=0; k < nImChan_p ; ++k){
+	for (int j=0; j < npol; ++j){
 	  if(npol > 1 ){
 	    blc(polAxis_p)=j;
 	    trc(polAxis_p)=j;
@@ -314,18 +314,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  blc(chanAxis_p)=k;
 	  trc(chanAxis_p)=k;
 	  Slicer sl(blc, trc, Slicer::endIsLast);
-	  Matrix<Float> dirtySub ;
-	  Array<Float> buf;
+	  Matrix<float> dirtySub ;
+	  Array<float> buf;
 	  dirty_p->getSlice(buf, sl, true);
 	  dirtySub.reference(buf);
 	  matClean_p.setDirty(dirtySub);
-	  Array<Float> bufMod;
+	  Array<float> bufMod;
 	  getModel=modelimage.getSlice(bufMod, sl, true);
 	  subModel.reference(bufMod);
 	  
 	  if((nPsfChan_p>1) && (k<(nPsfChan_p-1))){
-	    Matrix<Float> psfSub;
-	    Array<Float> buf1;
+	    Matrix<float> psfSub;
+	    Array<float> buf1;
 	    psf_p->getSlice(buf1, sl, true);
 	    psfSub.reference(buf1);
 	    matClean_p.setPsf(psfSub);
@@ -334,8 +334,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  matClean_p.makeDirtyScales();
 	  if(mask_p !=0){
 	    if((nMaskChan_p >1) && (k<(nMaskChan_p-1))){
-	      Matrix<Float> maskSub;
-	      Array<Float> buf2;
+	      Matrix<float> maskSub;
+	      Array<float> buf2;
 	      mask_p->getSlice(buf2, sl, true);
 	      maskSub.reference(buf2);
 	      matClean_p.setMask(maskSub, maskThresh_p);
@@ -344,8 +344,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    //use one plane mask to all planes
 	    else if(nMaskChan_p==1){
 	      if((nMaskPol_p >1) && (mask_p !=0) ){
-		Matrix<Float> maskSub;
-		Array<Float> buf2;
+		Matrix<float> maskSub;
+		Array<float> buf2;
 		mask_p->getSlice(buf2, sl, true);
 		maskSub.reference(buf2);
 		matClean_p.setMask(maskSub, maskThresh_p);
@@ -369,27 +369,27 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else if(polAxis_p > -1 && nImPol_p > 1){
       //The psf should have been set above before the if loop
       //for this case
-      Matrix<Float> subModel;
-      Bool getModel=false;
+      Matrix<float> subModel;
+      bool getModel=false;
       IPosition blc(dirty_p->ndim(), 0);
       IPosition trc=dirty_p->shape() -1;
-      for (Int j=0; j < nImPol_p; ++j){
+      for (int j=0; j < nImPol_p; ++j){
 	blc(polAxis_p)=j;
 	trc(polAxis_p)=j;
 	Slicer sl(blc, trc, Slicer::endIsLast);
-	Matrix<Float> dirtySub ;
-	Array<Float> buf;
+	Matrix<float> dirtySub ;
+	Array<float> buf;
 	dirty_p->getSlice(buf, sl, true);
 	dirtySub.reference(buf);
 	matClean_p.setDirty(dirtySub);
 	matClean_p.makeDirtyScales();
-	Array<Float> bufMod;
+	Array<float> bufMod;
 	getModel=modelimage.getSlice(bufMod, sl, true);
 	subModel.reference(bufMod);
 	if(mask_p !=0){
 	  if((nMaskPol_p >1)){
-	    Matrix<Float> maskSub;
-	    Array<Float> buf2;
+	    Matrix<float> maskSub;
+	    Array<float> buf2;
 	    mask_p->getSlice(buf2, sl, true);
 	    maskSub.reference(buf2);
 	    matClean_p.setMask(maskSub, maskThresh_p);
@@ -406,8 +406,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //1 pol or less
     else{
       //psf and mask should have been set above if 
-      Matrix<Float> dirtySub ;
-      Array<Float> buf;
+      Matrix<float> dirtySub ;
+      Array<float> buf;
       dirty_p->get(buf, true);
       if(buf.shape().nelements() != 2){
 	throw(AipsError("Non-expected axes in this image"));
@@ -415,9 +415,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       dirtySub.reference(buf);
       matClean_p.setDirty(dirtySub);
       matClean_p.makeDirtyScales();
-      Matrix<Float> subModel;
-      Array<Float> buf0;
-      Bool getModel=false;
+      Matrix<float> subModel;
+      Array<float> buf0;
+      bool getModel=false;
       getModel=modelimage.get(buf0, true);
       subModel.reference(buf0);
       result=matClean_p.clean(subModel, true);

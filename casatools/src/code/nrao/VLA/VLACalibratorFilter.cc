@@ -39,7 +39,7 @@ VLACalibratorFilter::VLACalibratorFilter()
   DebugAssert(ok(), AipsError);
 }
 
-VLACalibratorFilter::VLACalibratorFilter(const Char calcode) 
+VLACalibratorFilter::VLACalibratorFilter(const char calcode) 
   :itsCode(calcode)
 {
   itsCode = upcase(String(1, calcode)).at(std::string::size_type(0));
@@ -65,9 +65,9 @@ operator=(const VLACalibratorFilter& other) {
   return *this;
 }
 
-Bool VLACalibratorFilter::passThru(const VLALogicalRecord& record) const {
+bool VLACalibratorFilter::passThru(const VLALogicalRecord& record) const {
   DebugAssert(ok(), AipsError);
-  const Char thisCode = record.SDA().calCode().at(std::string::size_type(0));
+  const char thisCode = record.SDA().calCode().at(std::string::size_type(0));
 //   cerr << "This record:" << thisCode
 //         << ": required code: " << itsCode;
   if (itsCode == '#') {
@@ -93,7 +93,7 @@ VLAFilter* VLACalibratorFilter::clone() const {
   return tmpPtr;
 }
 
-Bool VLACalibratorFilter::ok() const {
+bool VLACalibratorFilter::ok() const {
   // The LogIO class is only constructed if an error is detected for
   // performance reasons. Both function static and file static variables
   // where considered and rejected for this purpose.

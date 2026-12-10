@@ -71,9 +71,9 @@ PBMath1D::PBMath1D()
 
 PBMath1D::PBMath1D(Quantity maximumRadius,
 		   Quantity refFreq,
-		   Bool isThisVP,
+		   bool isThisVP,
 		   BeamSquint squint,
-		   Bool useSymmetricBeam) :
+		   bool useSymmetricBeam) :
   PBMathInterface(isThisVP, squint, useSymmetricBeam),
   wideFit_p(false),maximumRadius_p(maximumRadius),
   refFreq_p(refFreq),
@@ -95,23 +95,23 @@ PBMath1D::~PBMath1D()
 
 ImageRegion* 
 PBMath1D::extent (const ImageInterface<Complex>& in, const MDirection& pointDir,
-		  const Int row, const Float fPad,  const Int iChan,  
+		  const int row, const float fPad,  const int iChan,  
 		  const SkyJones::SizeType sizeType)
 {
   if (row) {} // Not used yet
 
   CoordinateSystem  coords=in.coordinates();  
 
-  Vector<Float> blc(4);
-  Vector<Float> trc(4);
+  Vector<float> blc(4);
+  Vector<float> trc(4);
   blc.set(0.0);
   trc.set(0.0);
   {
-    Int stokesIndex, k1, k2;
+    int stokesIndex, k1, k2;
     CoordinateUtil::findStokesAxis(stokesIndex, k1, k2, coords);
     blc(stokesIndex) = 0.0;
     trc(stokesIndex) = in.shape()(stokesIndex)-1;
-    Int spectralIndex=CoordinateUtil::findSpectralAxis(coords); 
+    int spectralIndex=CoordinateUtil::findSpectralAxis(coords); 
     blc(spectralIndex) = 0.0;
     trc(spectralIndex) = in.shape()(spectralIndex)-1;
   }
@@ -121,22 +121,22 @@ PBMath1D::extent (const ImageInterface<Complex>& in, const MDirection& pointDir,
   return  ( new ImageRegion(lcs) );
 };
 ImageRegion* 
-PBMath1D::extent (const ImageInterface<Float>& in, const MDirection& pointDir,
-                  const Int row, const Float fPad, const Int iChan, 
+PBMath1D::extent (const ImageInterface<float>& in, const MDirection& pointDir,
+                  const int row, const float fPad, const int iChan, 
 		  const SkyJones::SizeType sizeType)
 {
   if (row) {} // unused
   CoordinateSystem  coords=in.coordinates();
-  Vector<Float> blc(4);
-  Vector<Float> trc(4);
+  Vector<float> blc(4);
+  Vector<float> trc(4);
   blc.set(0.0);
   trc.set(0.0);
   {
-    Int stokesIndex, k1, k2;
+    int stokesIndex, k1, k2;
     CoordinateUtil::findStokesAxis(stokesIndex, k1, k2, coords);
     blc(stokesIndex) = 0.0;
     trc(stokesIndex) = in.shape()(stokesIndex)-1;
-    Int spectralIndex=CoordinateUtil::findSpectralAxis(coords);
+    int spectralIndex=CoordinateUtil::findSpectralAxis(coords);
     blc(spectralIndex) = 0.0;
     trc(spectralIndex) = in.shape()(spectralIndex)-1;
   }
@@ -148,17 +148,17 @@ PBMath1D::extent (const ImageInterface<Float>& in, const MDirection& pointDir,
 
 
 
-Int PBMath1D::support(const CoordinateSystem& cs){
-Int directionIndex=cs.findCoordinate(Coordinate::DIRECTION);
+int PBMath1D::support(const CoordinateSystem& cs){
+int directionIndex=cs.findCoordinate(Coordinate::DIRECTION);
  AlwaysAssert(directionIndex>=0, AipsError);
  DirectionCoordinate
    directionCoord=cs.directionCoordinate(directionIndex);
  
  Vector<String> dirunit=directionCoord.worldAxisUnits();
 
- Double freq;
+ double freq;
  {
-   Int spectralIndex=cs.findCoordinate(Coordinate::SPECTRAL);
+   int spectralIndex=cs.findCoordinate(Coordinate::SPECTRAL);
    AlwaysAssert(spectralIndex>=0, AipsError);
    SpectralCoordinate
      spectralCoord=cs.spectralCoordinate(spectralIndex);
@@ -168,8 +168,8 @@ Int directionIndex=cs.findCoordinate(Coordinate::DIRECTION);
    units = "Hz";
    spectralCoord.setWorldAxisUnits(units);
 
-   Vector<Double> spectralWorld(1);
-   Vector<Double> spectralPixel(1);
+   Vector<double> spectralWorld(1);
+   Vector<double> spectralPixel(1);
    spectralPixel(0) = 0;
    spectralCoord.toWorld(spectralWorld, spectralPixel);  
    freq  = spectralWorld(0);
@@ -182,26 +182,26 @@ Int directionIndex=cs.findCoordinate(Coordinate::DIRECTION);
 
 
   //Number of pix at freq
-  Double numpix=maximumRadius_p.getValue(dirunit(0))/fabs(directionCoord.increment()(0))*2.0*1.0e9/freq ;
+  double numpix=maximumRadius_p.getValue(dirunit(0))/fabs(directionCoord.increment()(0))*2.0*1.0e9/freq ;
   
  
-  return Int(floor(numpix));
+  return int(floor(numpix));
 
 
 }
-void  PBMath1D::refineSize(Vector<Float>& blc, Vector<Float>& trc, const IPosition& shape, 
+void  PBMath1D::refineSize(Vector<float>& blc, Vector<float>& trc, const IPosition& shape, 
 			    SkyJones::SizeType sizeType)
 {
   // Round Down and Up for BLC and TRC, make them integers
-  Vector<Bool> blcTrouble(blc.nelements(), false);
-  Vector<Bool> trcTrouble(blc.nelements(), false);
-  Vector<Float> d1(2);
-  Vector<Float> d2(2);
+  Vector<bool> blcTrouble(blc.nelements(), false);
+  Vector<bool> trcTrouble(blc.nelements(), false);
+  Vector<float> d1(2);
+  Vector<float> d2(2);
 
-  for (Int i=0; i<2; i++) {
+  for (int i=0; i<2; i++) {
 
-    blc(i) = (Int)(blc(i));
-    trc(i) = (Int)(trc(i)+0.99);  // OK, its ALMOST rounding up    
+    blc(i) = (int)(blc(i));
+    trc(i) = (int)(trc(i)+0.99);  // OK, its ALMOST rounding up    
 
    if (blc(i) < 0) {
       blc(i) = 0;
@@ -215,9 +215,9 @@ void  PBMath1D::refineSize(Vector<Float>& blc, Vector<Float>& trc, const IPositi
     d1(i) = trc(i) - blc(i) + 1;
 
     if (sizeType == SkyJones::POWEROF2) {
-      d2(i) = (Int)( pow( 2.0, (Double)(Int)(log((Double)d1(i))/log(2.0) + 1.0) )+0.01);
+      d2(i) = (int)( pow( 2.0, (double)(int)(log((double)d1(i))/log(2.0) + 1.0) )+0.01);
     } else if (sizeType == SkyJones::COMPOSITE) {
-      d2(i) = composite_p.nextLarger( (Int)d1(i) );      
+      d2(i) = composite_p.nextLarger( (int)d1(i) );      
     } else {
       d2(i) = d1(i);
     }
@@ -242,8 +242,8 @@ void  PBMath1D::refineSize(Vector<Float>& blc, Vector<Float>& trc, const IPositi
     } else {
       // requested subimage does not exceed starting image
       // ----- do appropriate thing, based on even or odd
-      Float diff = d2(i) - d1(i);
-      Bool even = (Bool)( (Int)diff == 2 * (Int)(diff/2) );
+      float diff = d2(i) - d1(i);
+      bool even = (bool)( (int)diff == 2 * (int)(diff/2) );
       if (even) {
 	blc(i) = blc(i) - diff/2;
 	trc(i) = trc(i) + diff/2;
@@ -260,10 +260,10 @@ void  PBMath1D::refineSize(Vector<Float>& blc, Vector<Float>& trc, const IPositi
 
 void
 PBMath1D::extentguts (const CoordinateSystem& coords, const MDirection& pointDir,
-                  const Float fPad, const Int iChan, Vector<Float>& blc, Vector<Float>& trc)
+                  const float fPad, const int iChan, Vector<float>& blc, Vector<float>& trc)
 
 {
-  Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+  int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
   AlwaysAssert(directionIndex>=0, AipsError);
   DirectionCoordinate
     directionCoord=coords.directionCoordinate(directionIndex);
@@ -283,9 +283,9 @@ PBMath1D::extentguts (const CoordinateSystem& coords, const MDirection& pointDir
     pointDirE = pointDir;
   }
 
-  Double freq;
+  double freq;
   {
-    Int spectralIndex=coords.findCoordinate(Coordinate::SPECTRAL);
+    int spectralIndex=coords.findCoordinate(Coordinate::SPECTRAL);
     AlwaysAssert(spectralIndex>=0, AipsError);
     SpectralCoordinate
       spectralCoord=coords.spectralCoordinate(spectralIndex);
@@ -294,20 +294,20 @@ PBMath1D::extentguts (const CoordinateSystem& coords, const MDirection& pointDir
     units = "Hz";
     spectralCoord.setWorldAxisUnits(units);
 
-    Vector<Double> spectralWorld(1);
-    Vector<Double> spectralPixel(1);
+    Vector<double> spectralWorld(1);
+    Vector<double> spectralPixel(1);
     spectralPixel(0) = iChan;
     spectralCoord.toWorld(spectralWorld, spectralPixel);  
     freq  = spectralWorld(0);
   }
 
-  Vector<Double> edgeWorld(2);
-  Vector<Double> edge1Pixel(2);
-  Vector<Double> edge2Pixel(2);
+  Vector<double> edgeWorld(2);
+  Vector<double> edge1Pixel(2);
+  Vector<double> edge2Pixel(2);
 
 
   // maximumRadius_p: maximum radius at 1 GHz frequency
-  Double delta = maximumRadius_p.getValue("rad") *  1.0e+9 / freq;
+  double delta = maximumRadius_p.getValue("rad") *  1.0e+9 / freq;
   {
     MDirection edgeDir( pointDirE );
     edgeDir.shift( delta, 0.0, true);
@@ -325,7 +325,7 @@ PBMath1D::extentguts (const CoordinateSystem& coords, const MDirection& pointDir
   blc(0) = min( edge1Pixel(0), edge2Pixel(0) );
   trc(0) = max( edge1Pixel(0), edge2Pixel(0) );
   if (fPad > 0.1) {
-    Float pad = (trc(0) - blc(0)) * (fPad - 1.0)/2;
+    float pad = (trc(0) - blc(0)) * (fPad - 1.0)/2;
     blc(0) = blc(0) - pad;
     trc(0) = trc(0) + pad;
   }
@@ -346,7 +346,7 @@ PBMath1D::extentguts (const CoordinateSystem& coords, const MDirection& pointDir
   blc(1) = min( edge1Pixel(1), edge2Pixel(1) );
   trc(1) = max( edge1Pixel(1), edge2Pixel(1) );
   if (fPad > 0.1) {
-    Float pad = (trc(1) - blc(1)) * (fPad - 1.0)/2;
+    float pad = (trc(1) - blc(1)) * (fPad - 1.0)/2;
     blc(1) = blc(1) - pad;
     trc(1) = trc(1) + pad;
   }
@@ -373,11 +373,11 @@ PBMath1D::apply(const ImageInterface<Complex>& in,
 		const MDirection& pointDir,
 		const Quantity parAngle,       
 		const BeamSquint::SquintType doSquint,
-		Bool inverse,
-		Bool conjugate,
-		Int iPower,  
-		Float cutoff,
-		Bool forward)
+		bool inverse,
+		bool conjugate,
+		int iPower,  
+		float cutoff,
+		bool forward)
 {
   LogIO os(LogOrigin("PBMath1D", "apply"));
   // Check that in and out are comparable:
@@ -389,7 +389,7 @@ PBMath1D::apply(const ImageInterface<Complex>& in,
     throw(AipsError("PBMath1D::apply(ImageInterface...) - in and out images have different coordinates"));    
   }
 
-  Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+  int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
   AlwaysAssert(directionIndex>=0, AipsError);
   DirectionCoordinate
     directionCoord=coords.directionCoordinate(directionIndex);
@@ -411,12 +411,12 @@ PBMath1D::apply(const ImageInterface<Complex>& in,
     pointDirE = pointDir;
   }
 
-  Int stokesIndex=coords.findCoordinate(Coordinate::STOKES);
+  int stokesIndex=coords.findCoordinate(Coordinate::STOKES);
   AlwaysAssert(stokesIndex>=0, AipsError);
   StokesCoordinate
     stokesCoord=coords.stokesCoordinate(stokesIndex);
  
-  Int spectralIndex=coords.findCoordinate(Coordinate::SPECTRAL);
+  int spectralIndex=coords.findCoordinate(Coordinate::SPECTRAL);
   AlwaysAssert(spectralIndex>=0, AipsError);
   SpectralCoordinate
     spectralCoord=coords.spectralCoordinate(spectralIndex);
@@ -425,30 +425,30 @@ PBMath1D::apply(const ImageInterface<Complex>& in,
   units = "Hz";
   spectralCoord.setWorldAxisUnits(units);
  
-  Int nchan=in.shape()(3);
+  int nchan=in.shape()(3);
     
-  Vector<Double> pointingCenterWorld(2);
-  Vector<Double> pointingCenterPixel(2);
-  Vector<Double> directionPixel(2);
+  Vector<double> pointingCenterWorld(2);
+  Vector<double> pointingCenterPixel(2);
+  Vector<double> directionPixel(2);
 
   pointingCenterWorld(0) = pointDirE.getAngle().getValue("deg")(0);
   pointingCenterWorld(1) = pointDirE.getAngle().getValue("deg")(1);
   directionCoord.toPixel(pointingCenterPixel, pointingCenterWorld);
   MDirection newpointDirE;
-  Vector<Double> nonSquintedPointingPixel = pointingCenterPixel.copy();
+  Vector<double> nonSquintedPointingPixel = pointingCenterPixel.copy();
 
   os << "pointingCenterWorld " << pointingCenterWorld << LogIO::DEBUGGING;
   os << "pointingCenterPixel " << pointingCenterPixel << LogIO::DEBUGGING;
   
   // Fill in a cache of the frequencies & squints
-  Vector<Double> spectralWorld(1);
-  Vector<Double> spectralPixel(1);
-  Matrix<Double> xSquintPixCache(2, nchan);
-  Matrix<Double> ySquintPixCache(2, nchan);
-  Vector<Double> spectralCache(nchan);
+  Vector<double> spectralWorld(1);
+  Vector<double> spectralPixel(1);
+  Matrix<double> xSquintPixCache(2, nchan);
+  Matrix<double> ySquintPixCache(2, nchan);
+  Vector<double> spectralCache(nchan);
 
   {
-    for(Int chan=0;chan<nchan;chan++) {
+    for(int chan=0;chan<nchan;chan++) {
       spectralPixel(0)=chan;
       if(!spectralCoord.toWorld(spectralWorld, spectralPixel)) {
         os  << "Cannot find frequency for this plane" << LogIO::EXCEPTION;
@@ -507,9 +507,9 @@ PBMath1D::apply(const ImageInterface<Complex>& in,
   //Float r2=0.0;
   //Float r=0.0;
 
-  Vector<Double> increment = directionCoord.increment();
-  Int rrplane = -1;
-  Int llplane = -1;
+  Vector<double> increment = directionCoord.increment();
+  int rrplane = -1;
+  int llplane = -1;
   stokesCoord.toPixel( rrplane, Stokes::RR );
   stokesCoord.toPixel( llplane, Stokes::LL );
 
@@ -518,13 +518,13 @@ PBMath1D::apply(const ImageInterface<Complex>& in,
   cout << "rr plane = " << rrplane << "   ll plane = " << llplane << endl;
 
   */
-  Double xPixel;  Double yPixel;
+  double xPixel;  double yPixel;
 
-  Int laststokes = -1;
-  Int lastChan = -1;
-  Int ichan;
-  Int istokes;
-  Int ix0, iy0;
+  int laststokes = -1;
+  int lastChan = -1;
+  int ichan;
+  int istokes;
+  int ix0, iy0;
   //Int indx;
   for(li.reset(),oli.reset();!li.atEnd();li++,oli++) {
 
@@ -559,8 +559,8 @@ PBMath1D::apply(const ImageInterface<Complex>& in,
       laststokes = istokes;
     }
 
-    Double factor = 60.0 * spectralCache(ichan)/1.0e+9 ;  // arcminutes * GHz
-    Double rmax2 = square( maximumRadius_p.getValue("'") / factor );
+    double factor = 60.0 * spectralCache(ichan)/1.0e+9 ;  // arcminutes * GHz
+    double rmax2 = square( maximumRadius_p.getValue("'") / factor );
     if (wideFit_p) {
       // fill vp with interpolated values for current frequency
       if (ichan!=lastChan) {
@@ -569,32 +569,32 @@ PBMath1D::apply(const ImageInterface<Complex>& in,
       }
     }
 		       
-    Vector<Float> rx2(itsShape(0));
-    Vector<Float> ry2(itsShape(1));
-    for(Int ix=0;ix<itsShape(0);ix++) {
-      rx2(ix) =  square( increment(0)*((Double)(ix+ix0) - xPixel) );
+    Vector<float> rx2(itsShape(0));
+    Vector<float> ry2(itsShape(1));
+    for(int ix=0;ix<itsShape(0);ix++) {
+      rx2(ix) =  square( increment(0)*((double)(ix+ix0) - xPixel) );
     }
-    for(Int iy=0;iy<itsShape(1);iy++) {
-      ry2(iy) =  square( increment(1)*((Double)(iy+iy0) - yPixel) );
+    for(int iy=0;iy<itsShape(1);iy++) {
+      ry2(iy) =  square( increment(1)*((double)(iy+iy0) - yPixel) );
     }
    
     const Matrix<Complex>& inmat = li.matrixCursor();
     Matrix<Complex>& outmat=oli.rwMatrixCursor();
 
-    Bool incopy, outcopy, del;
+    bool incopy, outcopy, del;
     const Complex * inpoint = inmat.getStorage(incopy);
     Complex *outpoint =outmat.getStorage(outcopy);
-    Float * rx2point = rx2.getStorage(del);
-    Float * ry2point= ry2.getStorage(del);
+    float * rx2point = rx2.getStorage(del);
+    float * ry2point= ry2.getStorage(del);
     Complex* vppoint=vp_p.getStorage(del);
-    Int nx=itsShape(0);
-    Int ny=itsShape(1);
-    Double inverseIncrementRadius=inverseIncrementRadius_p;
+    int nx=itsShape(0);
+    int ny=itsShape(1);
+    double inverseIncrementRadius=inverseIncrementRadius_p;
 #pragma omp parallel default(none) firstprivate(inpoint, outpoint, rx2point, ry2point, vppoint, iPower, conjugate, inverse, forward, nx, ny, rmax2, factor, inverseIncrementRadius, cutoff)
     {
 #pragma omp for   
-    for(Int iy=0;iy<ny;iy++) {
-      Float ry2val=ry2point[iy];
+    for(int iy=0;iy<ny;iy++) {
+      float ry2val=ry2point[iy];
       applyXLine(inpoint, outpoint , rx2point , vppoint , ry2val, iPower, conjugate, inverse, forward, nx, iy, rmax2, 
 		 factor, inverseIncrementRadius, cutoff);
       /*for(Int ix=0;ix<itsShape(0);ix++) {
@@ -647,21 +647,21 @@ PBMath1D::apply(const ImageInterface<Complex>& in,
 
 };
 
-  void PBMath1D::applyXLine(const Complex*& in, Complex*& out, Float*& rx2, Complex*& vp, const Float ry2, const Int ipower, const Bool conjugate, const Bool inverse, const Bool forward, const Int nx, const Int iy, const Double rmax2, const Double factor, const Double inverseIncrementRadius, const Float cutoff)
+  void PBMath1D::applyXLine(const Complex*& in, Complex*& out, float*& rx2, Complex*& vp, const float ry2, const int ipower, const bool conjugate, const bool inverse, const bool forward, const int nx, const int iy, const double rmax2, const double factor, const double inverseIncrementRadius, const float cutoff)
 { 
-  Float r;
-  Int indx;
+  float r;
+  int indx;
   Complex taper;
-  for(Int ix=0;ix<nx;ix++) {
+  for(int ix=0;ix<nx;ix++) {
     
-    Float r2 =  rx2[ix] +  ry2;
+    float r2 =  rx2[ix] +  ry2;
 	
     if (r2 > rmax2){
       out[ix+iy*nx] = 0.0;
     } 
     else {
       r = sqrt(r2) * factor;
-      indx = Int(r*inverseIncrementRadius);
+      indx = int(r*inverseIncrementRadius);
       if (norm(vp[indx]) > 0.0) {
 	if(ipower==2) {
 	  taper = vp[indx] * conj(vp[indx]);
@@ -694,13 +694,13 @@ PBMath1D::apply(const ImageInterface<Complex>& in,
   }
 };
 
-ImageInterface<Float>& 
-PBMath1D::apply(const ImageInterface<Float>& in,
-		ImageInterface<Float>& out,
+ImageInterface<float>& 
+PBMath1D::apply(const ImageInterface<float>& in,
+		ImageInterface<float>& out,
 		const MDirection& pointDir,
 		const Quantity parAngle,
 		const BeamSquint::SquintType doSquint,
-		Float /*cutoff*/, const Int ipower)
+		float /*cutoff*/, const int ipower)
 {
   LogIO os(LogOrigin("PBMath1D", "apply"));
  
@@ -715,7 +715,7 @@ PBMath1D::apply(const ImageInterface<Float>& in,
     throw(AipsError("PBMath1D::apply(ImageInterface...) - in and out images have different coordinates"));
   }
 
-  Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+  int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
   AlwaysAssert(directionIndex>=0, AipsError);
   DirectionCoordinate
     directionCoord=coords.directionCoordinate(directionIndex);
@@ -735,12 +735,12 @@ PBMath1D::apply(const ImageInterface<Float>& in,
   } else {
     pointDirE = pointDir;
   }
-  Int stokesIndex=coords.findCoordinate(Coordinate::STOKES);
+  int stokesIndex=coords.findCoordinate(Coordinate::STOKES);
   AlwaysAssert(stokesIndex>=0, AipsError);
   StokesCoordinate
     stokesCoord=coords.stokesCoordinate(stokesIndex);
  
-  Int spectralIndex=coords.findCoordinate(Coordinate::SPECTRAL);
+  int spectralIndex=coords.findCoordinate(Coordinate::SPECTRAL);
   AlwaysAssert(spectralIndex>=0, AipsError);
   SpectralCoordinate
     spectralCoord=coords.spectralCoordinate(spectralIndex);
@@ -749,30 +749,30 @@ PBMath1D::apply(const ImageInterface<Float>& in,
   units = "Hz";
   spectralCoord.setWorldAxisUnits(units);
  
-  Int nchan=in.shape()(3);
+  int nchan=in.shape()(3);
     
-  Vector<Double> pointingCenterWorld(2);
-  Vector<Double> pointingCenterPixel(2);
-  Vector<Double> directionPixel(2);
+  Vector<double> pointingCenterWorld(2);
+  Vector<double> pointingCenterPixel(2);
+  Vector<double> directionPixel(2);
 
   pointingCenterWorld(0) = pointDirE.getAngle().getValue("deg")(0);
   pointingCenterWorld(1) = pointDirE.getAngle().getValue("deg")(1);
   directionCoord.toPixel(pointingCenterPixel, pointingCenterWorld);
   MDirection newpointDirE;
-  Vector<Double> nonSquintedPointingPixel = pointingCenterPixel.copy();
+  Vector<double> nonSquintedPointingPixel = pointingCenterPixel.copy();
 
   os << "pointingCenterWorld " << pointingCenterWorld << LogIO::DEBUGGING;
   os << "pointingCenterPixel " << pointingCenterPixel << LogIO::DEBUGGING;
 
   // Fill in a cache of the frequencies & squints
-  Vector<Double> spectralWorld(1);
-  Vector<Double> spectralPixel(1);
-  Matrix<Double> xSquintPixCache(2, nchan);  // kludge: prevent errors when nchan = 1
-  Matrix<Double> ySquintPixCache(2, nchan);
-  Vector<Double> spectralCache(nchan);
+  Vector<double> spectralWorld(1);
+  Vector<double> spectralPixel(1);
+  Matrix<double> xSquintPixCache(2, nchan);  // kludge: prevent errors when nchan = 1
+  Matrix<double> ySquintPixCache(2, nchan);
+  Vector<double> spectralCache(nchan);
 
   {
-    for(Int chan=0;chan<nchan;chan++) {
+    for(int chan=0;chan<nchan;chan++) {
       spectralPixel(0)=chan;
       if(!spectralCoord.toWorld(spectralWorld, spectralPixel)) {
         os  << "Cannot find frequency for this plane" << LogIO::EXCEPTION;
@@ -817,28 +817,28 @@ PBMath1D::apply(const ImageInterface<Float>& in,
   // IPosition ncs=in.shape();
   ncs(2) = 1; ncs(3) = 1;
   ncs(2) = 1; ncs(3) = 1;
-  RO_LatticeIterator<Float> li(in, LatticeStepper(in.shape(), ncs, IPosition(4,0,1,2,3) )  );
-  LatticeIterator<Float> oli(out, LatticeStepper(in.shape(), ncs, IPosition(4,0,1,2,3)) );
+  RO_LatticeIterator<float> li(in, LatticeStepper(in.shape(), ncs, IPosition(4,0,1,2,3) )  );
+  LatticeIterator<float> oli(out, LatticeStepper(in.shape(), ncs, IPosition(4,0,1,2,3)) );
 
   //Vector<Float> taper(vp_p.nelements());
-  Float taper=0.0;
-  Float r2=0.0;
-  Float r=0.0;
+  float taper=0.0;
+  float r2=0.0;
+  float r=0.0;
 
-  Vector<Double> increment = directionCoord.increment();
-  Int rrplane = -1;
-  Int llplane = -1;
+  Vector<double> increment = directionCoord.increment();
+  int rrplane = -1;
+  int llplane = -1;
   stokesCoord.toPixel( rrplane, Stokes::RR );
   stokesCoord.toPixel( llplane, Stokes::LL );
 
-  Double xPixel;  Double yPixel;
+  double xPixel;  double yPixel;
 
-  Int laststokes = -1;
-  Int lastChan   = -1;
-  Int ichan;
-  Int istokes;
-  Int ix0, iy0;
-  Int indx;
+  int laststokes = -1;
+  int lastChan   = -1;
+  int ichan;
+  int istokes;
+  int ix0, iy0;
+  int indx;
 
   for(li.reset(),oli.reset();!li.atEnd();li++,oli++) {
 
@@ -869,8 +869,8 @@ PBMath1D::apply(const ImageInterface<Float>& in,
       laststokes = istokes;
     }
 
-    Double factor = 60.0 * spectralCache(ichan)/1.0e+9 ;  // arcminutes * GHz
-    Double rmax2 = square( maximumRadius_p.getValue("'") / factor );
+    double factor = 60.0 * spectralCache(ichan)/1.0e+9 ;  // arcminutes * GHz
+    double rmax2 = square( maximumRadius_p.getValue("'") / factor );
     if (wideFit_p) {
       // fill vp with interpolated values for current frequency
       if (ichan!=lastChan) {
@@ -890,24 +890,24 @@ PBMath1D::apply(const ImageInterface<Float>& in,
     } 
     */
 
-    Vector<Float> rx2(itsShape(0));
-    Vector<Float> ry2(itsShape(1));
-    for(Int ix=0;ix<itsShape(0);ix++) {
-      rx2(ix) =  square( increment(0)*((Double)(ix+ix0) - xPixel) );
+    Vector<float> rx2(itsShape(0));
+    Vector<float> ry2(itsShape(1));
+    for(int ix=0;ix<itsShape(0);ix++) {
+      rx2(ix) =  square( increment(0)*((double)(ix+ix0) - xPixel) );
     }
-    for(Int iy=0;iy<itsShape(1);iy++) {
-      ry2(iy) =  square( increment(1)*((Double)(iy+iy0) - yPixel) );
+    for(int iy=0;iy<itsShape(1);iy++) {
+      ry2(iy) =  square( increment(1)*((double)(iy+iy0) - yPixel) );
     }
 
-    for(Int iy=0;iy<itsShape(1);iy++) {
-      for(Int ix=0;ix<itsShape(0);ix++) {
+    for(int iy=0;iy<itsShape(1);iy++) {
+      for(int ix=0;ix<itsShape(0);ix++) {
 
 	r2 =  rx2(ix) +  ry2(iy);
 	if (r2 > rmax2) {
 	  oli.rwMatrixCursor()(ix, iy) = 0.0;
 	} else {
 	  r = sqrt(r2) * factor;
-	  indx = Int(r*inverseIncrementRadius_p);
+	  indx = int(r*inverseIncrementRadius_p);
 	  if (norm(vp_p(indx)) > 0.0) {
 	    taper = real(vp_p(indx)) * real(vp_p(indx))+ imag(vp_p(indx)) * imag(vp_p(indx));
 	    if(ipower==4)
@@ -936,11 +936,11 @@ PBMath1D::apply(SkyComponent& in,
 		const Quantity frequency,
 		const Quantity parAngle,          
 		const BeamSquint::SquintType doSquint,
-		Bool inverse,
-		Bool conjugate,
-		Int iPower,
-		Float cutoff,
-		Bool /*forward*/)
+		bool inverse,
+		bool conjugate,
+		int iPower,
+		float cutoff,
+		bool /*forward*/)
 {
   // if ( doSquint == NONE ) we can deal with any polarisation representation
   // if ( doSquint == GOFIGURE) an exception is thrown if polarisation is not CIRCULAR
@@ -986,7 +986,7 @@ PBMath1D::apply(SkyComponent& in,
   //Float lfit=0;
   //Int nFreq=wFreqs_p.nelements();
   if (wideFit_p) {
-    Double freq = frequency.getValue("Hz");
+    double freq = frequency.getValue("Hz");
     nearestVPArray(freq);
     /* for (ifit=0; ifit<nFreq; ifit++) {
       if (freq<=wFreqs_p(ifit)) break;
@@ -998,7 +998,7 @@ PBMath1D::apply(SkyComponent& in,
   }
   
   MDirection newpointDirE;
-  for (Int pol=0;pol<4;pol++) {
+  for (int pol=0;pol<4;pol++) {
     Stokes::StokesTypes stokes=Stokes::type(pol+5);
 
     if (stokes == Stokes::RR &&  doSquint == BeamSquint::GOFIGURE) {
@@ -1016,9 +1016,9 @@ PBMath1D::apply(SkyComponent& in,
     Quantity sep =  mvd1.separation(mvd2, "'"); 
     double r = sep.getValue("'") * frequency.getValue("Hz") / 1.0e+9;  // arcminutes * GHz 
     Complex taper;
-    Int ir = Int(r*inverseIncrementRadius_p);
+    int ir = int(r*inverseIncrementRadius_p);
     //vp_p is interpolated wvp_p from above 
-    Complex vpVal = ir >= Int(vp_p.nelements()) ? Complex(0) : vp_p(ir);
+    Complex vpVal = ir >= int(vp_p.nelements()) ? Complex(0) : vp_p(ir);
     /*if (wideFit_p) {
       if (ifit==0) {
 	vpVal = wbvp_p(ir,0);
@@ -1069,7 +1069,7 @@ PBMath1D::apply(SkyComponent& in,
 
 };
 
-void PBMath1D::summary(Int nValues)
+void PBMath1D::summary(int nValues)
 {
   String  name;
   namePBClass(name);
@@ -1080,10 +1080,10 @@ void PBMath1D::summary(Int nValues)
   if (nValues > 0) {
     os << "Primary Beam Sampled Data: " <<  LogIO::POST;
     os << "  r[']      pb[@ 1 GHz] " <<  LogIO::POST;
-    Vector<Float> rr;
-    Vector<Float> pb;
+    Vector<float> rr;
+    Vector<float> pb;
     viewPB(rr, pb, nValues);
-    for (Int ii=0;ii<nValues;ii++) { 
+    for (int ii=0;ii<nValues;ii++) { 
       os << rr(ii) << " " << pb(ii) <<  LogIO::POST; 
     }
   }
@@ -1093,7 +1093,7 @@ void PBMath1D::summary(Int nValues)
 };
 
 
-Bool PBMath1D::ok()
+bool PBMath1D::ok()
 {
   if (vp_p.nelements() == 0) {
     return false;
@@ -1109,24 +1109,24 @@ Bool PBMath1D::ok()
 };
 
 
-void PBMath1D::viewPB(Vector<Float>& r, Vector<Float>& pb, Int n_pb, const Double freq)
+void PBMath1D::viewPB(Vector<float>& r, Vector<float>& pb, int n_pb, const double freq)
 {
   r.resize(n_pb);
   pb.resize(n_pb);
   if(wideFit_p)
     nearestVPArray(freq);
-  Int nSamples= vp_p.nelements();
-  for (Int i=0; i< n_pb; i++) {
-    pb(i) = norm( vp_p( (Int) ((nSamples-1)* (((Float)i)/(n_pb-1) ) ) ) );
-    r(i) =  maximumRadius_p.getValue("'") *  (((Float)i)/(n_pb-1));
+  int nSamples= vp_p.nelements();
+  for (int i=0; i< n_pb; i++) {
+    pb(i) = norm( vp_p( (int) ((nSamples-1)* (((float)i)/(n_pb-1) ) ) ) );
+    r(i) =  maximumRadius_p.getValue("'") *  (((float)i)/(n_pb-1));
   }
 
 };
-void PBMath1D::nearestVPArray(Double freq, bool printINFO){
+void PBMath1D::nearestVPArray(double freq, bool printINFO){
     LogIO os(LogOrigin("PBMATH1D", "nearestVPArray"));
-    Int ifit=0;
+    int ifit=0;
   
-  Int nFreq=wFreqs_p.nelements();
+  int nFreq=wFreqs_p.nelements();
   for (ifit=0; ifit<nFreq; ifit++) {
     if (freq <=wFreqs_p(ifit)) break;
   }
@@ -1137,7 +1137,7 @@ void PBMath1D::nearestVPArray(Double freq, bool printINFO){
   } else if (ifit==nFreq) {
     vp_p = wbvp_p.column(nFreq-1);
   } else {
-    Float l = (freq - wFreqs_p(ifit-1))/
+    float l = (freq - wFreqs_p(ifit-1))/
       (wFreqs_p(ifit)-wFreqs_p(ifit-1));
     vp_p = wbvp_p.column(ifit-1)*(1-l) + wbvp_p.column(ifit)*l;
   }

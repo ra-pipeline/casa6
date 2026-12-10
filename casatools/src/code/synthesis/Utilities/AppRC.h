@@ -46,8 +46,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {init("", addPID_p, deleteFile_p);};
     
     AppRC(const string& filename, 
-	  const casacore::Bool addPID=false,
-	  const casacore::Bool deleteFile=false)
+	  const bool addPID=false,
+	  const bool deleteFile=false)
       :rc_p(NULL), deleteFile_p(deleteFile), id_p()
     {init(filename,addPID,deleteFile_p);};
     
@@ -55,25 +55,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
  
     ///The environment variable is assumed  in MB if that is used
     //returns Bytes available (reason why it is a double)
-    static casacore::Double getMemoryAvailable(string envVarName="CASA_MAX_MEMORY");
+    static double getMemoryAvailable(string envVarName="CASA_MAX_MEMORY");
     void setID(const string& id) {id_p=id;};
-    void init(const string& filename, const casacore::Bool addPID=false, 
-	      const casacore::Bool deleteFile=true);
+    void init(const string& filename, const bool addPID=false, 
+	      const bool deleteFile=true);
 
     string get(const string& name);
-    string get(const string& name, casacore::Int& val);
-    string get(const string& name, casacore::Float& val);
-    string get(const string& name, casacore::Double& val);
+    string get(const string& name, int& val);
+    string get(const string& name, float& val);
+    string get(const string& name, double& val);
     void put(const string& name, const string& val);
-    void put(const string& name, const casacore::Int& val);
-    void put(const string& name, const casacore::Float& val);
-    void put(const string& name, const casacore::Double& val);
+    void put(const string& name, const int& val);
+    void put(const string& name, const float& val);
+    void put(const string& name, const double& val);
     
   private:
     casacore::Casarc *rc_p;
     casacore::CasarcCleanup rcCleanup;
     pid_t myPID_p /*, myTID_p*/;
-    casacore::Bool addPID_p,deleteFile_p;
+    bool addPID_p,deleteFile_p;
     string fileName_p, id_p;
     void setPID() {/*myTID_p = gettid_p ();*/ myPID_p = getpid ();}
   };

@@ -27,6 +27,7 @@
 #ifndef FLAGGING_RFAFLAGEXAMINER_H
 #define FLAGGING_RFAFLAGEXAMINER_H
 
+#include <cstdint>
 #include <flagging/Flagging/RFAFlagCubeBase.h> 
 #include <flagging/Flagging/RFASelector.h> 
 #include <flagging/Flagging/RFDataMapper.h>
@@ -71,9 +72,9 @@ public:
   RFAFlagExaminer ( RFChunkStats &ch,const casacore::RecordInterface &parm ); 
   virtual ~RFAFlagExaminer ();
   
-  virtual void iterFlag( casacore::uInt it );
-  virtual IterMode iterRow( casacore::uInt irow );
-  virtual casacore::Bool newChunk(casacore::Int &maxmem);
+  virtual void iterFlag( unsigned int it );
+  virtual IterMode iterRow( unsigned int irow );
+  virtual bool newChunk(int &maxmem);
   virtual void endChunk();
 
 
@@ -82,8 +83,8 @@ public:
   virtual void endFlag();
   virtual void finalize();
   virtual void initialize();
-  virtual void initializeIter(casacore::uInt it);
-  virtual void finalizeIter(casacore::uInt it);
+  virtual void initializeIter(unsigned int it);
+  virtual void finalizeIter(unsigned int it);
   virtual casacore::String getID() {return casacore::String("FlagExaminer");};
 
   virtual casacore::Record getResult();
@@ -92,18 +93,18 @@ public:
 //  static const casacore::RecordInterface & getDefaults ();
 
 private:
-    void processRow  ( casacore::uInt ifr,casacore::uInt it ) ;
-    casacore::uInt64 totalflags,totalcount;
-    casacore::uInt64 totalrowflags,totalrowcount;
+    void processRow  ( unsigned int ifr,unsigned int it ) ;
+    std::uint64_t totalflags,totalcount;
+    std::uint64_t totalrowflags,totalrowcount;
 
     // accumulated over all chunks
-    casacore::uInt64 
+    std::uint64_t 
       accumTotalFlags, accumTotalCount, /* accumRowFlags, */
       accumTotalRowCount, accumTotalRowFlags;
 
     // per chunk
-    casacore::uInt64 inTotalFlags, inTotalCount, inTotalRowFlags, inTotalRowCount;
-    casacore::uInt64 outTotalFlags, outTotalCount, outTotalRowFlags, outTotalRowCount;
+    std::uint64_t inTotalFlags, inTotalCount, inTotalRowFlags, inTotalRowCount;
+    std::uint64_t outTotalFlags, outTotalCount, outTotalRowFlags, outTotalRowCount;
     
     // Statistics per antenna, baseline, spw, etc.
     // These maps of maps is used e.g. like:
@@ -112,13 +113,13 @@ private:
     //        accumflags["spw"     ]["0"   ] == 17
     //
     // which means that there were 42 flags on baseline 2 - 7, etc.
-    std::map<std::string, std::map<std::string, casacore::uInt64> > accumflags;
-    std::map<std::string, std::map<std::string, casacore::uInt64> > accumtotal;
+    std::map<std::string, std::map<std::string, std::uint64_t> > accumflags;
+    std::map<std::string, std::map<std::string, std::uint64_t> > accumtotal;
     
-    std::vector<casacore::uInt64> accumflags_channel;
-    std::vector<casacore::uInt64> accumtotal_channel;
-    std::vector<casacore::uInt64> accumflags_correlation;
-    std::vector<casacore::uInt64> accumtotal_correlation;
+    std::vector<std::uint64_t> accumflags_channel;
+    std::vector<std::uint64_t> accumtotal_channel;
+    std::vector<std::uint64_t> accumflags_correlation;
+    std::vector<std::uint64_t> accumtotal_correlation;
 
 };
 

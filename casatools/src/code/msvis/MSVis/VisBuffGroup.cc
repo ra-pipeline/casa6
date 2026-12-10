@@ -44,22 +44,22 @@ VisBuffGroup::~VisBuffGroup()
   // Null default destructor
 
   // Delete all VBs.
-  for(uInt i = 0; i < nBuf_p; ++i)
+  for(unsigned int i = 0; i < nBuf_p; ++i)
     if(VB_p[i])
       delete VB_p[i];
 
   VB_p.resize(0);
 }
 
-Bool VisBuffGroup::store(const VisBuffer& vb)
+bool VisBuffGroup::store(const VisBuffer& vb)
 {
   // Int spw=vb.spectralWindow();
   // Int fld=vb.fieldId();
   // Int ibuf=spwfldids_p(spw,fld);
 
   LogIO os(LogOrigin("VisBuffGroup", "store"));
-  uInt ibuf = nBuf_p;
-  Bool retval = false;
+  unsigned int ibuf = nBuf_p;
+  bool retval = false;
 
   // realize channel shape inside vb
   vb.nChannel();
@@ -90,35 +90,35 @@ void VisBuffGroup::endChunk()
   endChunk_p[nBuf_p - 1] = true;
 }
 
-VisBuffer& VisBuffGroup::operator()(const Int buf) 
+VisBuffer& VisBuffGroup::operator()(const int buf) 
 {
-  if(buf < 0 || buf >= static_cast<Int>(nBuf_p))
+  if(buf < 0 || buf >= static_cast<int>(nBuf_p))
     throw(AipsError("VisBuffGroup: operator(buf) index out of range."));
 
   return *(VB_p[buf]);
 }
 
-Bool VisBuffGroup::applyChanMask(Cube<Bool>& chanmaskedflags,
-                                 const Vector<Bool> *chanmask,
+bool VisBuffGroup::applyChanMask(Cube<bool>& chanmaskedflags,
+                                 const Vector<bool> *chanmask,
                                  const VisBuffer& vb)
 {
-  Bool retval = true;
-  Int chan0 = vb.channel()(0);
-  Int nchan = vb.nChannel();
+  bool retval = true;
+  int chan0 = vb.channel()(0);
+  int nchan = vb.nChannel();
   //initialize
   chanmaskedflags.resize(vb.flagCube().shape());
   chanmaskedflags.set(false);
   if(sum((*chanmask)(Slice(chan0, nchan))) > 0){
     // There are some channels to mask...
-    Vector<Bool> fr(vb.flagRow());
-    Vector<Bool> fc;
-    Vector<Bool> chm((*chanmask)(Slice(chan0, nchan)));
-    uInt nr = vb.nRow();
-    uInt ncor = vb.nCorr();
+    Vector<bool> fr(vb.flagRow());
+    Vector<bool> fc;
+    Vector<bool> chm((*chanmask)(Slice(chan0, nchan)));
+    unsigned int nr = vb.nRow();
+    unsigned int ncor = vb.nCorr();
 
     chanmaskedflags = vb.flagCube();
-    for(uInt irow = 0; irow < nr; ++irow){
-      for(uInt corr = 0; corr < ncor; ++corr){
+    for(unsigned int irow = 0; irow < nr; ++irow){
+      for(unsigned int corr = 0; corr < ncor; ++corr){
         if(!fr[irow]){
           //fc.reference(chanmaskedflags.xzPlane(corr).column(irow));
           fc.reference(chanmaskedflags.yzPlane(corr).column(irow));

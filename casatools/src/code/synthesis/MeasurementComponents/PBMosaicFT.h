@@ -55,12 +55,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // 12, 16 works in most cases). 
     // <group>
     PBMosaicFT(casacore::MeasurementSet& ms, 
-	       casacore::Int nFacets, casacore::Long cachesize, casacore::String& cfCacheDirName,
-	       casacore::Bool applyPointingOffset=true,
-	       casacore::Bool doPBCorr=true,
-	       casacore::Int tilesize=16, 
-	       casacore::Float paSteps=5.0, casacore::Float pbLimit=5e-2,
-	       casacore::Bool usezero=false);
+	       int nFacets, long cachesize, casacore::String& cfCacheDirName,
+	       bool applyPointingOffset=true,
+	       bool doPBCorr=true,
+	       int tilesize=16, 
+	       float paSteps=5.0, float pbLimit=5e-2,
+	       bool usezero=false);
     // </group>
     
     // Construct from a casacore::Record containing the PBMosaicFT state
@@ -74,86 +74,86 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     ~PBMosaicFT() {};
 
-    casacore::Bool makeAveragePB0(const VisBuffer& vb, 
+    bool makeAveragePB0(const VisBuffer& vb, 
 			const casacore::ImageInterface<casacore::Complex>& image,
-			casacore::Int& polInUse,
-			casacore::TempImage<casacore::Float>& avgPB);
-    casacore::Int findPointingOffsets(const VisBuffer& vb, 
-			    casacore::Array<casacore::Float> &l_off,
-			    casacore::Array<casacore::Float> &m_off,
-			    casacore::Bool Evaluate);
+			int& polInUse,
+			casacore::TempImage<float>& avgPB);
+    int findPointingOffsets(const VisBuffer& vb, 
+			    casacore::Array<float> &l_off,
+			    casacore::Array<float> &m_off,
+			    bool Evaluate);
     void normalizeAvgPB();
-    void normalizePB(casacore::ImageInterface<casacore::Float> &pb,const casacore::Float& nSamp=1);
-    virtual casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<casacore::Float>&, casacore::Bool normalize=true);
-    inline virtual casacore::Float pbFunc(casacore::Float& a) {return (a);};
+    void normalizePB(casacore::ImageInterface<float> &pb,const float& nSamp=1);
+    virtual casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<float>&, bool normalize=true);
+    inline virtual float pbFunc(float& a) {return (a);};
     void setObservatoryLocation(const casacore::MPosition& mLocation) {mLocation_p=mLocation;};
     virtual void finalizeToSky();
-    virtual void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,  casacore::Matrix<casacore::Float>& weight,
+    virtual void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,  casacore::Matrix<float>& weight,
 				 const VisBuffer& vb);
     virtual casacore::String name() {return "PBMosaicFT";};
-    virtual casacore::Bool verifyShapes(casacore::IPosition , casacore::IPosition )
+    virtual bool verifyShapes(casacore::IPosition , casacore::IPosition )
     {return true;};
 
   private:
     casacore::Complex nApertures;
-    casacore::Vector<casacore::Int> fieldIds_p;
+    casacore::Vector<int> fieldIds_p;
     casacore::TempImage<casacore::Complex> griddedWeights;
     //casacore::Float pbNorm;
-    virtual void runFortranGet(casacore::Matrix<casacore::Double>& uvw,casacore::Vector<casacore::Double>& dphase,
+    virtual void runFortranGet(casacore::Matrix<double>& uvw,casacore::Vector<double>& dphase,
 		       casacore::Cube<casacore::Complex>& visdata,
 		       casacore::IPosition& s,
 		       //casacore::Cube<casacore::Complex>& gradVisAzData,
 		       //casacore::Cube<casacore::Complex>& gradVisElData,
 		       //casacore::IPosition& gradS,
-		       casacore::Int& Conj,
-		       casacore::Cube<casacore::Int>& flags,casacore::Vector<casacore::Int>& rowFlags,
-		       casacore::Int& rownr,casacore::Vector<casacore::Double>& actualOffset,
+		       int& Conj,
+		       casacore::Cube<int>& flags,casacore::Vector<int>& rowFlags,
+		       int& rownr,casacore::Vector<double>& actualOffset,
 		       casacore::Array<casacore::Complex>* dataPtr,
-		       casacore::Int& aNx, casacore::Int& aNy, casacore::Int& npol, casacore::Int& nchan,
-		       VisBuffer& vb,casacore::Int& Nant_p, casacore::Int& scanNo,
-		       casacore::Double& sigma,
-		       casacore::Array<casacore::Float>& raoffsets,
-		       casacore::Array<casacore::Float>& decoffsets,
-		       casacore::Double area,
-		       casacore::Int& doGrad,casacore::Int paIndex);
-    virtual void runFortranPut(casacore::Matrix<casacore::Double>& uvw,casacore::Vector<casacore::Double>& dphase,
+		       int& aNx, int& aNy, int& npol, int& nchan,
+		       VisBuffer& vb,int& Nant_p, int& scanNo,
+		       double& sigma,
+		       casacore::Array<float>& raoffsets,
+		       casacore::Array<float>& decoffsets,
+		       double area,
+		       int& doGrad,int paIndex);
+    virtual void runFortranPut(casacore::Matrix<double>& uvw,casacore::Vector<double>& dphase,
 		       const casacore::Complex& visdata_p,
 		       casacore::IPosition& s,
 		       //casacore::Cube<casacore::Complex>& gradVisAzData,
 		       //casacore::Cube<casacore::Complex>& gradVisElData,
 		       //casacore::IPosition& gradS,
-		       casacore::Int& Conj,
-		       casacore::Cube<casacore::Int>& flags,casacore::Vector<casacore::Int>& rowFlags,
-		       const casacore::Matrix<casacore::Float>& weight,
-		       casacore::Int& rownr,casacore::Vector<casacore::Double>& actualOffset,
+		       int& Conj,
+		       casacore::Cube<int>& flags,casacore::Vector<int>& rowFlags,
+		       const casacore::Matrix<float>& weight,
+		       int& rownr,casacore::Vector<double>& actualOffset,
 		       casacore::Array<casacore::Complex>& dataPtr,
-		       casacore::Int& aNx, casacore::Int& aNy, casacore::Int& npol, casacore::Int& nchan,
-		       const VisBuffer& vb,casacore::Int& Nant_p, casacore::Int& scanNo,
-		       casacore::Double& sigma,
-		       casacore::Array<casacore::Float>& raoffsets,
-		       casacore::Array<casacore::Float>& decoffsets,
-		       casacore::Matrix<casacore::Double>& sumWeight,
-		       casacore::Double& area,
-		       casacore::Int& doGrad,
-		       casacore::Int& doPSF,casacore::Int paIndex);
-    virtual void runFortranGetGrad(casacore::Matrix<casacore::Double>& uvw,casacore::Vector<casacore::Double>& dphase,
+		       int& aNx, int& aNy, int& npol, int& nchan,
+		       const VisBuffer& vb,int& Nant_p, int& scanNo,
+		       double& sigma,
+		       casacore::Array<float>& raoffsets,
+		       casacore::Array<float>& decoffsets,
+		       casacore::Matrix<double>& sumWeight,
+		       double& area,
+		       int& doGrad,
+		       int& doPSF,int paIndex);
+    virtual void runFortranGetGrad(casacore::Matrix<double>& uvw,casacore::Vector<double>& dphase,
 			 casacore::Cube<casacore::Complex>& visdata,
 			 casacore::IPosition& s,
 			 casacore::Cube<casacore::Complex>& gradVisAzData,
 			 casacore::Cube<casacore::Complex>& gradVisElData,
 			 //			 casacore::IPosition& gradS,
-			 casacore::Int& Conj,
-			 casacore::Cube<casacore::Int>& flags,casacore::Vector<casacore::Int>& rowFlags,
-			 casacore::Int& rownr,casacore::Vector<casacore::Double>& actualOffset,
+			 int& Conj,
+			 casacore::Cube<int>& flags,casacore::Vector<int>& rowFlags,
+			 int& rownr,casacore::Vector<double>& actualOffset,
 			 casacore::Array<casacore::Complex>* dataPtr,
-			 casacore::Int& aNx, casacore::Int& aNy, casacore::Int& npol, casacore::Int& nchan,
-			 VisBuffer& vb,casacore::Int& Nant_p, casacore::Int& scanNo,
-			 casacore::Double& sigma,
-			 casacore::Array<casacore::Float>& l_off,
-			 casacore::Array<casacore::Float>& m_off,
-			 casacore::Double area,
-			 casacore::Int& doGrad,
-			 casacore::Int paIndex);
+			 int& aNx, int& aNy, int& npol, int& nchan,
+			 VisBuffer& vb,int& Nant_p, int& scanNo,
+			 double& sigma,
+			 casacore::Array<float>& l_off,
+			 casacore::Array<float>& m_off,
+			 double area,
+			 int& doGrad,
+			 int paIndex);
 
   };
 

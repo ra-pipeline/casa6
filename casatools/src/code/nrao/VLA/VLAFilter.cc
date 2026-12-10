@@ -33,7 +33,7 @@ VLAFilter::~VLAFilter() {
   DebugAssert(ok(), AipsError);
 }
 
-Bool VLAFilter::ok() const {
+bool VLAFilter::ok() const {
   return true;
 }
 

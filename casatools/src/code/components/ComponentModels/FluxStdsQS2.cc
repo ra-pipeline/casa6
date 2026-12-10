@@ -48,9 +48,9 @@ namespace NSTDS { //# NAMESPACE NSTDS - BEGIN
 // estimated.
 
 
-Bool FluxStdBaars::setSourceCoeffs()
+bool FluxStdBaars::setSourceCoeffs()
 {
-  Bool found = true;
+  bool found = true;
   
   setFreqUnit("MHz");
   FSS::Source srcEnum = FCVQS::getSrcEnum();
@@ -72,9 +72,9 @@ Bool FluxStdBaars::setSourceCoeffs()
   return found;
 }
 
-Bool FluxStdPerley90::setSourceCoeffs()
+bool FluxStdPerley90::setSourceCoeffs()
 {
-  Bool found = true;
+  bool found = true;
   
   setFreqUnit("MHz");
   FSS::Source srcEnum = FCVQS::getSrcEnum();
@@ -96,9 +96,9 @@ Bool FluxStdPerley90::setSourceCoeffs()
   return found;
 }
 
-Bool FluxStdPerleyTaylor95::setSourceCoeffs()
+bool FluxStdPerleyTaylor95::setSourceCoeffs()
 {
-  Bool found = true;
+  bool found = true;
   
   setFreqUnit("MHz");
   FSS::Source srcEnum = FCVQS::getSrcEnum();
@@ -120,9 +120,9 @@ Bool FluxStdPerleyTaylor95::setSourceCoeffs()
   return found;
 }
 
-Bool FluxStdPerleyTaylor99::setSourceCoeffs()
+bool FluxStdPerleyTaylor99::setSourceCoeffs()
 {
-  Bool found = true;
+  bool found = true;
   
   setFreqUnit("GHz");
   FSS::Source srcEnum = FCVQS::getSrcEnum();
@@ -155,9 +155,9 @@ Bool FluxStdPerleyTaylor99::setSourceCoeffs()
   return found;
 }
 
-Bool FluxStdPerleyButler2010::setSourceCoeffs()
+bool FluxStdPerleyButler2010::setSourceCoeffs()
 {
-  Bool found = true;
+  bool found = true;
   
   setFreqUnit("GHz");
   FSS::Source srcEnum = FCVQS::getSrcEnum();
@@ -188,9 +188,9 @@ Bool FluxStdPerleyButler2010::setSourceCoeffs()
 }
 
 // If more sources are added in future, turn this into table based one
-Bool FluxStdStevensReynolds2016::setSourceCoeffs()
+bool FluxStdStevensReynolds2016::setSourceCoeffs()
 {
-  Bool found = true;
+  bool found = true;
 
   setFreqUnit("GHz");
   FSS::Source srcEnum = FCVQS::getSrcEnum();
@@ -209,10 +209,10 @@ Bool FluxStdStevensReynolds2016::setSourceCoeffs()
   return found;
 }
 
-Bool FluxStdPerleyButler2013::setSourceCoeffs()
+bool FluxStdPerleyButler2013::setSourceCoeffs()
 {
-  Bool found = true;
-  Bool timevar = true;
+  bool found = true;
+  bool timevar = true;
   setFreqUnit("GHz");
   FSS::Source srcEnum = FCVQS::getSrcEnum();
   String stddatapath;
@@ -267,9 +267,9 @@ Bool FluxStdPerleyButler2013::setSourceCoeffs()
   return found;
 }
 
-Bool FluxStdScaifeHeald2012::setSourceCoeffs()
+bool FluxStdScaifeHeald2012::setSourceCoeffs()
 {
-  Bool found = true;
+  bool found = true;
 
   setFreqUnit( "GHz" );
   FSS::Source srcEnum = FCVQS::getSrcEnum();
@@ -343,10 +343,10 @@ Bool FluxStdScaifeHeald2012::setSourceCoeffs()
   return found;
 }
 
-Bool FluxStdPerleyButler2017::setSourceCoeffs()
+bool FluxStdPerleyButler2017::setSourceCoeffs()
 {
-  Bool found = true;
-  Bool timevar = false;
+  bool found = true;
+  bool timevar = false;
   setFreqUnit("GHz");
   FSS::Source srcEnum = FCVQS::getSrcEnum();
   String stddatapath;

@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <memory>
 //# VisibilityIterator2.cc: Step through MeasurementEquation by visibility
 //# Copyright (C) 1996-2012
@@ -77,10 +78,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 namespace vi {
 
-Bool
+bool
 operator!=(const Slice & a, const Slice & b)
 {
-	Bool result = a.start() != b.start()||
+	bool result = a.start() != b.start()||
 		a.length() != b.length() ||
 		a.inc() != b.inc();
 
@@ -105,26 +106,26 @@ public:
 		: subslicer_p()
 		{}
 
-	ChannelSubslicer(Int n)
+	ChannelSubslicer(int n)
 		: subslicer_p(n)
 		{}
 
 	ChannelSubslicer(const Vector<Slice> & axis)
 		: subslicer_p(axis.nelements())
 		{
-			for (uInt i = 0; i < axis.nelements(); i++) {
+			for (unsigned int i = 0; i < axis.nelements(); i++) {
 				subslicer_p[i] = axis(i);
 			}
 		}
 
-	Bool
+	bool
 	operator==(const ChannelSubslicer & other) const
 		{
 			if (other.nelements() != nelements()) {
 				return false;
 			}
 
-			for (uInt i = 0; i < nelements(); i++) {
+			for (unsigned int i = 0; i < nelements(); i++) {
 
 				if (!slicesEqual(subslicer_p[i], other.subslicer_p[i])) {
 					return false;
@@ -134,14 +135,14 @@ public:
 			return true;
 		}
 
-	Bool
+	bool
 	operator!=(const ChannelSubslicer & other) const
 		{
 			return !(* this == other);
 		}
 
 	const Slice &
-	getSlice(Int i) const
+	getSlice(int i) const
 		{
 			return subslicer_p[i];
 		}
@@ -158,14 +159,14 @@ public:
 		}
 
 	void
-	setSlice(Int i, const Slice & slice)
+	setSlice(int i, const Slice & slice)
 		{
 			subslicer_p[i] = slice;
 		}
 
 protected:
 
-	static Bool
+	static bool
 	slicesEqual(const Slice & a, const Slice & b) {
 
 		return a.start() == b.start() &&
@@ -198,7 +199,7 @@ public:
 		: slicer_p()
 		{}
 
-	ChannelSlicer(Int nAxes)
+	ChannelSlicer(int nAxes)
 		: slicer_p(nAxes)
 		{}
 
@@ -211,7 +212,7 @@ public:
 			}
 
 
-			for (uInt i = 0; i < nelements(); i++) {
+			for (unsigned int i = 0; i < nelements(); i++) {
 
 				if (slicer_p[i] != other.slicer_p[i]) {
 					return false;
@@ -236,7 +237,7 @@ public:
 
 			CoreRep rep(nelements());
 
-			for (uInt i = 0; i < nelements(); i++) {
+			for (unsigned int i = 0; i < nelements(); i++) {
 
 				const ChannelSubslicer & subslicer = slicer_p[i];
 
@@ -265,30 +266,30 @@ public:
 
 			IPosition start(2), length(2), increment(2);
 
-			uInt nCorrelationSlices = slicing(0).size();
-			uInt nChannelSlices = channelSlices.size();
-			uInt nSlices = nCorrelationSlices * nChannelSlices;
+			unsigned int nCorrelationSlices = slicing(0).size();
+			unsigned int nChannelSlices = channelSlices.size();
+			unsigned int nSlices = nCorrelationSlices * nChannelSlices;
 
 			Vector<Slicer *> dataSlices(nSlices, 0);
 			Vector<Slicer *> destinationSlices(nSlices, 0);
 			IPosition shape(2, 0);
 
-			uInt outputSlice = 0;
-			const uInt Channel = 1;
-			const uInt Correlation = 0;
+			unsigned int outputSlice = 0;
+			const unsigned int Channel = 1;
+			const unsigned int Correlation = 0;
 
-			uInt correlationDestination = 0;
+			unsigned int correlationDestination = 0;
 
-			for (uInt correlationSlice = 0;
+			for (unsigned int correlationSlice = 0;
 			     correlationSlice < nCorrelationSlices;
 			     correlationSlice++) {
 
 				const Slice & aSlice = correlationSlices(correlationSlice);
 
 
-				uInt channelDestination = 0;
+				unsigned int channelDestination = 0;
 
-				for (uInt channelSlice = 0;
+				for (unsigned int channelSlice = 0;
 				     channelSlice < nChannelSlices; channelSlice++) {
 
 					const Slice & bSlice = channelSlices(channelSlice);
@@ -334,7 +335,7 @@ public:
 		}
 
 	const ChannelSubslicer &
-	getSubslicer(Int i) const
+	getSubslicer(int i) const
 		{
 			return slicer_p[i];
 		}
@@ -345,7 +346,7 @@ public:
 		}
 
 	void
-	setSubslicer(Int i, const ChannelSubslicer & subslice)
+	setSubslicer(int i, const ChannelSubslicer & subslice)
 		{
 			slicer_p[i] = subslice;
 		}
@@ -364,7 +365,7 @@ public:
 
 				const ChannelSubslicer & subslicer = * i;
 
-				for (uInt j = 0; j < subslicer.nelements(); j++) {
+				for (unsigned int j = 0; j < subslicer.nelements(); j++) {
 
 					const Slice & slice = subslicer.getSlice(j);
 					result += casacore::FormatString(
@@ -395,10 +396,10 @@ class ChannelSelector
 public:
 
 	ChannelSelector(
-		Double time,
-		Int _msId,
-		Int _spectralWindowId,
-		Int _polarizationId,
+		double time,
+		int _msId,
+		int _spectralWindowId,
+		int _polarizationId,
 		const ChannelSlicer & slicer)
 		: msId(_msId)
 		, polarizationId(_polarizationId)
@@ -412,7 +413,7 @@ public:
 
 			nFrequencies_p = 0;
 
-			for (Int i = 0; i < (int) frequencySlicer.nelements(); i++) {
+			for (int i = 0; i < (int) frequencySlicer.nelements(); i++) {
 
 				nFrequencies_p += frequencySlicer.getSlice(i).length();
 			}
@@ -423,13 +424,13 @@ public:
 			createFlagCategorySlicer();
 		}
 
-	Bool
+	bool
 	equals(const ChannelSelector & other) const
 		{
 			// To be equal the other ChannelSelector must be for the same
 			// MS and spectral window
 
-			Bool equal = msId == other.msId &&
+			bool equal = msId == other.msId &&
 				spectralWindowId == other.spectralWindowId;
 
 			// If the timestamps match, then they're equal
@@ -460,12 +461,12 @@ public:
 
 	// Returns a list of channels to be extracted.
 
-	Vector<Int>
+	Vector<int>
 	getChannels() const
 		{
 
 			// create result of appropriate size
-			Vector<Int> frequencies(nFrequencies_p);
+			Vector<int> frequencies(nFrequencies_p);
 
 			// get channel axis of slicer
 			const ChannelSubslicer & channelSlices = slicer_p.getSubslicer(1);
@@ -481,9 +482,9 @@ public:
 			for (int i = 0; i < (int) channelSlices.nelements(); i++) {
 
 				const Slice & slice = channelSlices.getSlice(i);
-				Int channel = slice.start();
-				Int increment = slice.inc();
-				Int nChannels = slice.length();
+				int channel = slice.start();
+				int increment = slice.inc();
+				int nChannels = slice.length();
 
 				assert(k + nChannels - 1 <= nFrequencies_p);
 
@@ -498,18 +499,18 @@ public:
 			return frequencies;
 		}
 
-	Vector<Int>
+	Vector<int>
 	getCorrelations() const {
 
 		const ChannelSubslicer & correlationAxis = slicer_p.getSubslicer(0);
 
-		vector<Int> correlations;
+		vector<int> correlations;
 
-		for (uInt i = 0; i < correlationAxis.nelements(); i++) {
+		for (unsigned int i = 0; i < correlationAxis.nelements(); i++) {
 
 			const Slice & slice = correlationAxis.getSlice(i);
 
-			for (uInt j = slice.start(), n = 0;
+			for (unsigned int j = slice.start(), n = 0;
 			     n < slice.length();
 			     j += slice.inc()) {
 
@@ -519,16 +520,16 @@ public:
 			}
 		}
 
-		Vector<Int> result(correlations.size());
+		Vector<int> result(correlations.size());
 
-		for (uInt i = 0; i < correlations.size(); i++) {
+		for (unsigned int i = 0; i < correlations.size(); i++) {
 			result[i] = correlations[i];
 		}
 
 		return result;
 	}
 
-	Int
+	int
 	getNFrequencies() const
 		{
 			return nFrequencies_p;
@@ -549,14 +550,14 @@ public:
 			return slicerFlagCategories_p;
 		}
 
-	const Int msId;
-	const Int polarizationId;
-	const Int spectralWindowId;
-	const Double timeStamp;
+	const int msId;
+	const int polarizationId;
+	const int spectralWindowId;
+	const double timeStamp;
 
 private:
 
-	Int nFrequencies_p;
+	int nFrequencies_p;
 	ChannelSlicer slicer_p;
 	ChannelSlicer slicerFlagCategories_p;
 };
@@ -565,7 +566,7 @@ class ChannelSelectorCache
 {
 public:
 
-    ChannelSelectorCache(Int maxEntries = 200)
+    ChannelSelectorCache(int maxEntries = 200)
         : frameOfReference_p(FrequencySelection::Unknown)
         , maxEntries_p(maxEntries)
         , msId_p(-1)
@@ -573,7 +574,7 @@ public:
 
     ~ChannelSelectorCache() {};
 
-    void add(std::shared_ptr<ChannelSelector> entry, Int frameOfReference)
+    void add(std::shared_ptr<ChannelSelector> entry, int frameOfReference)
     {
         if (entry->msId != msId_p
             || frameOfReference != frameOfReference_p) {
@@ -596,7 +597,7 @@ public:
             cache_p.erase(cache_p.begin());
         }
 
-        Double time =
+        double time =
             ((frameOfReference_p == FrequencySelection::ByChannel)
              ? -1 // channel selection not function of time
              : entry->timeStamp);
@@ -606,8 +607,8 @@ public:
     }
 
     std::shared_ptr<ChannelSelector>
-    find(Double time, Int msId, Int frameOfReference,
-         Int spectralWindowId) const {
+    find(double time, int msId, int frameOfReference,
+         int spectralWindowId) const {
 
         std::shared_ptr<ChannelSelector> result = nullptr;
 
@@ -633,13 +634,13 @@ public:
 
 private:
 
-    typedef pair<Double, Int> Key; // (time, spectralWindowId)
+    typedef pair<double, int> Key; // (time, spectralWindowId)
     typedef map <Key, std::shared_ptr<ChannelSelector>> Cache;
 
     Cache cache_p;          // the cache itself
-    Int frameOfReference_p; // cache's frame of reference
-    const uInt maxEntries_p;   // max # of entries to keep in the cache
-    Int msId_p;             // cache's MS ID
+    int frameOfReference_p; // cache's frame of reference
+    const unsigned int maxEntries_p;   // max # of entries to keep in the cache
+    int msId_p;             // cache's MS ID
 
 };
 
@@ -654,37 +655,37 @@ public:
 		, width_p(-1)
 		{}
 
-	SpectralWindowChannel(Int channel, Double frequency, Double width)
+	SpectralWindowChannel(int channel, double frequency, double width)
 		: channel_p(channel)
 		, frequency_p(frequency)
 		, width_p(width)
 		{}
 
-	Bool
+	bool
 	operator<(const SpectralWindowChannel other) const
 		{
 			return frequency_p < other.frequency_p;
 		}
 
-	Bool
-	operator<(Double other) const
+	bool
+	operator<(double other) const
 		{
 			return frequency_p < other;
 		}
 
-	Int
+	int
 	getChannel() const
 		{
 			return channel_p;
 		}
 
-	Double
+	double
 	getFrequency() const
 		{
 			return frequency_p;
 		}
 
-	Double
+	double
 	getWidth() const
 		{
 			return width_p;
@@ -692,19 +693,19 @@ public:
 
 private:
 
-	Int channel_p;
-	Double frequency_p;
-	Double width_p;
+	int channel_p;
+	double frequency_p;
+	double width_p;
 };
 
-Bool
-operator<(Double frequency, const SpectralWindowChannel & swc)
+bool
+operator<(double frequency, const SpectralWindowChannel & swc)
 {
 	return frequency < swc.getFrequency();
 }
 
-Bool
-operator>(Double frequency, const SpectralWindowChannel & swc)
+bool
+operator>(double frequency, const SpectralWindowChannel & swc)
 {
 	return frequency > swc.getFrequency();
 }
@@ -713,8 +714,8 @@ class SpectralWindowChannels : public std::vector <SpectralWindowChannel>
 {
 public:
 
-	SpectralWindowChannels(const Vector<Double> & frequencies,
-	                       const Vector<Double> widths)
+	SpectralWindowChannels(const Vector<double> & frequencies,
+	                       const Vector<double> widths)
 		: std::vector <SpectralWindowChannel>()
 		{
 			reserve(frequencies.nelements());
@@ -723,8 +724,8 @@ public:
 			// The first indices of frequency are the channel numbers.
 
 			int channel = 0;
-			Array<Double>::const_iterator frequency = frequencies.begin();
-			Array<Double>::const_iterator width = widths.begin();
+			Array<double>::const_iterator frequency = frequencies.begin();
+			Array<double>::const_iterator width = widths.begin();
 			int nChannels = frequencies.size();
 
 			for (; channel < nChannels; ++channel, ++frequency, ++width) {
@@ -848,7 +849,7 @@ public:
 		}
 
 	void
-	add(const SpectralWindowChannels * entry, Int msId, Int spectralWindowId)
+	add(const SpectralWindowChannels * entry, int msId, int spectralWindowId)
 		{
 			if (msId != msId_p) {
 				flush();
@@ -866,7 +867,7 @@ public:
 		}
 
 	const SpectralWindowChannels *
-	find(Int msId, Int spectralWindowId)
+	find(int msId, int spectralWindowId)
 		{
 			const SpectralWindowChannels * result = 0;
 
@@ -896,19 +897,19 @@ public:
 
 private:
 
-	typedef map<Int, const SpectralWindowChannels *> Map;
+	typedef map<int, const SpectralWindowChannels *> Map;
 	// spectralWindowId->SpectralWindowChannels *
 
 	Map map_p;
-	Int msId_p;
-	Int nBytes_p;
+	int msId_p;
+	int nBytes_p;
 
 };
 
 Subchunk
 Subchunk::noMoreData()
 {
-	Int maxInt = std::numeric_limits<Int>::max();
+	int maxInt = std::numeric_limits<int>::max();
 	return Subchunk(maxInt, maxInt);
 }
 
@@ -954,7 +955,7 @@ template <typename T>
 void
 VisibilityIteratorImpl2::getColumnRowsMatrix(const ArrayColumn<T> & column,
                                              Matrix<T> & array,
-                                             Bool correlationSlicing) const
+                                             bool correlationSlicing) const
 {
     if (correlationSlicing) {
 
@@ -971,9 +972,9 @@ VisibilityIteratorImpl2::getColumnRowsMatrix(const ArrayColumn<T> & column,
         Vector<Slicer *> destinationSlicers(correlationSlices.size(), 0);
 
         IPosition start(1, 0), length(1, 0), increment(1, 0);
-        uInt sliceStart = 0;
+        unsigned int sliceStart = 0;
 
-        for (uInt i = 0; i < correlationSlices.size(); i++) {
+        for (unsigned int i = 0; i < correlationSlices.size(); i++) {
 
             start(0) = correlationSlices(i).start();
             length(0) = correlationSlices(i).length();
@@ -1022,9 +1023,9 @@ VisibilityIteratorImpl2::getColumnRowsMatrix(const ArrayColumn<T> & column,
         Vector<Slicer *> destinationSlicers(correlationSlices.size(), 0);
 
         IPosition start(1, 0), length(1, 0), increment(1, 0);
-        uInt sliceStart = 0;
+        unsigned int sliceStart = 0;
 
-        for (uInt i = 0; i < correlationSlices.size(); i++) {
+        for (unsigned int i = 0; i < correlationSlices.size(); i++) {
 
             start(0) = correlationSlices(i).start();
             length(0) = correlationSlices(i).length();
@@ -1096,9 +1097,9 @@ VisibilityIteratorImpl2::putColumnRows(
 VisibilityIteratorImpl2::VisibilityIteratorImpl2(
         const Block<const MeasurementSet *> &mss,
         const SortColumns & sortColumns,
-        Double timeInterval,
-        Bool writable,
-        Bool useMSIter2)
+        double timeInterval,
+        bool writable,
+        bool useMSIter2)
 : ViImplementation2(),
   channelSelectors_p(),
   channelSelectorCache_p(new ChannelSelectorCache()),
@@ -1130,7 +1131,7 @@ VisibilityIteratorImpl2::VisibilityIteratorImpl2(
 {
     // Set the default subchunk iteration sorting scheme, i.e.
     // unique timestamps in each subchunk.
-    auto singleTimeCompare = std::make_shared<ObjCompare<Double> >();
+    auto singleTimeCompare = std::make_shared<ObjCompare<double> >();
     subchunkSortColumns_p.addSortingColumn(MS::TIME, singleTimeCompare);
     timeScope_p = SubchunkScope;
 
@@ -1226,7 +1227,7 @@ VisibilityIteratorImpl2::operator=(const VisibilityIteratorImpl2& vii)
     // get frame of reference for current MS
     const FrequencySelection &selection =
     vii.frequencySelections_p->get(vii.msId());
-    Int frameOfReference = selection.getFrameOfReference();
+    int frameOfReference = selection.getFrameOfReference();
 
     // initialize channelSelectorCache_p with current channelSelectors_p
     channelSelectorCache_p->flush();
@@ -1412,7 +1413,7 @@ VisibilityIteratorImpl2::addDataSelection(const MeasurementSet & ms)
 
 	FrequencySelectionUsingChannels selection;
 
-	for (uInt spectralWindow = 0;
+	for (unsigned int spectralWindow = 0;
 	     spectralWindow < channelSlices.nelements();
 	     spectralWindow++) {
 
@@ -1420,7 +1421,7 @@ VisibilityIteratorImpl2::addDataSelection(const MeasurementSet & ms)
 
 		Vector<Slice> & slices = channelSlices[spectralWindow];
 
-		for (uInt s = 0; s < slices.nelements(); s++) {
+		for (unsigned int s = 0; s < slices.nelements(); s++) {
 
 			// Add each frequency slice to the selection for this spectral
 			// window
@@ -1440,7 +1441,7 @@ VisibilityIteratorImpl2::addDataSelection(const MeasurementSet & ms)
 
 void
 VisibilityIteratorImpl2::initialize(const Block<const MeasurementSet *> &mss,
-                                    Bool useMSIter2)
+                                    bool useMSIter2)
 {
 
     ThrowIf(!sortColumns_p.usingDefaultSortingFunctions(),
@@ -1452,11 +1453,11 @@ VisibilityIteratorImpl2::initialize(const Block<const MeasurementSet *> &mss,
 
     frequencySelections_p = new FrequencySelections();
 
-    Int nMs = mss.nelements();
+    int nMs = mss.nelements();
     measurementSets_p.resize(nMs);
     tileCacheIsSet_p->resize(nMs);
 
-    for (Int k = 0; k < nMs; ++k) {
+    for (int k = 0; k < nMs; ++k) {
         measurementSets_p[k] = * mss[k];
         addDataSelection(measurementSets_p[k]);
         (*tileCacheIsSet_p)[k] = false;
@@ -1506,7 +1507,7 @@ VisibilityIteratorImpl2::initialize(const Block<const MeasurementSet *> &mss,
     }
 
 
-    casacore::AipsrcValue<Bool>::find(
+    casacore::AipsrcValue<bool>::find(
             autoTileCacheSizing_p,
             VisibilityIterator2::getAipsRcBase() + ".AutoTileCacheSizing", false);
 }
@@ -1520,11 +1521,11 @@ VisibilityIteratorImpl2::initialize(const Block<const MeasurementSet *> &mss)
 
     frequencySelections_p = new FrequencySelections();
 
-    Int nMs = mss.nelements();
+    int nMs = mss.nelements();
     measurementSets_p.resize(nMs);
     tileCacheIsSet_p->resize(nMs);
 
-    for (Int k = 0; k < nMs; ++k) {
+    for (int k = 0; k < nMs; ++k) {
         measurementSets_p[k] = * mss[k];
         addDataSelection(measurementSets_p[k]);
         (*tileCacheIsSet_p)[k] = false;
@@ -1538,7 +1539,7 @@ VisibilityIteratorImpl2::initialize(const Block<const MeasurementSet *> &mss)
     // Set the scope of each of the metadata to track
     setMetadataScope();
 
-    casacore::AipsrcValue<Bool>::find(
+    casacore::AipsrcValue<bool>::find(
             autoTileCacheSizing_p,
             VisibilityIterator2::getAipsRcBase() + ".AutoTileCacheSizing", false);
 }
@@ -1581,12 +1582,12 @@ void VisibilityIteratorImpl2::setMetadataScope()
     bool uniqueDDIdInSubchunk = false;
     for(auto& sortDef : sortColumns_p.sortingDefinition())
         if(sortDef.first == MS::columnName(MS::DATA_DESC_ID) &&
-           dynamic_cast<ObjCompare<Int>*>(sortDef.second.get()))
+           dynamic_cast<ObjCompare<int>*>(sortDef.second.get()))
             uniqueDDIdInChunk = true;
 
     for(auto& sortDef : subchunkSortColumns_p.sortingDefinition())
         if(sortDef.first == MS::columnName(MS::DATA_DESC_ID) &&
-           dynamic_cast<ObjCompare<Int>*>(sortDef.second.get()))
+           dynamic_cast<ObjCompare<int>*>(sortDef.second.get()))
             uniqueDDIdInSubchunk = true;
 
     if(uniqueDDIdInChunk)
@@ -1600,12 +1601,12 @@ void VisibilityIteratorImpl2::setMetadataScope()
     bool uniqueTimeInChunk = false, uniqueTimeInSubchunk = false;
     for(auto& sortDef : sortColumns_p.sortingDefinition())
         if(sortDef.first == MS::columnName(MS::TIME) &&
-           dynamic_cast<ObjCompare<Int>*>(sortDef.second.get()))
+           dynamic_cast<ObjCompare<int>*>(sortDef.second.get()))
             uniqueTimeInChunk = true;
 
     for(auto& sortDef : subchunkSortColumns_p.sortingDefinition())
         if(sortDef.first == MS::columnName(MS::TIME) &&
-           dynamic_cast<ObjCompare<Int>*>(sortDef.second.get()))
+           dynamic_cast<ObjCompare<int>*>(sortDef.second.get()))
             uniqueTimeInSubchunk = true;
 
     if(uniqueTimeInChunk)
@@ -1659,7 +1660,7 @@ VisibilityIteratorImpl2::Cache::flush()
 	parang0Time_p = -1;
 }
 
-const Cube<RigidVector<Double, 2> > &
+const Cube<RigidVector<double, 2> > &
 VisibilityIteratorImpl2::getBeamOffsets() const
 {
 	return msIter_p->getBeamOffsets();
@@ -1680,9 +1681,9 @@ VisibilityIteratorImpl2::getPointingAngle(int antenna, double time) const
 }
 
 
-Vector<Double>
-VisibilityIteratorImpl2::getFrequencies(Double time, Int frameOfReference,
-                                        Int spectralWindowId, Int msId) const
+Vector<double>
+VisibilityIteratorImpl2::getFrequencies(double time, int frameOfReference,
+                                        int spectralWindowId, int msId) const
 {
 	const SpectralWindowChannels & spectralWindowChannels =
 		getSpectralWindowChannels(msId, spectralWindowId);
@@ -1691,10 +1692,10 @@ VisibilityIteratorImpl2::getFrequencies(Double time, Int frameOfReference,
 	// MS index are assumed to be the same as those currently pointed to by the
 	// MSIter).
 
-	Vector<Int> channels =
+	Vector<int> channels =
 		getChannels(time, frameOfReference, spectralWindowId, msId);
 
-	Vector<Double> frequencies(channels.nelements());
+	Vector<double> frequencies(channels.nelements());
 //    MFrequency::Types observatoryFrequencyType =
 //         getObservatoryFrequencyType();
 
@@ -1708,9 +1709,9 @@ VisibilityIteratorImpl2::getFrequencies(Double time, Int frameOfReference,
 		// necessary.  Just copy each selected channel's observed frequency over
 		// to the result.
 
-		for (Int i = 0; i < (int) channels.nelements(); i++) {
+		for (int i = 0; i < (int) channels.nelements(); i++) {
 
-			Int channelNumber = channels[i];
+			int channelNumber = channels[i];
 
 			frequencies[i] = spectralWindowChannels.getFrequency(channelNumber);
 		}
@@ -1728,14 +1729,14 @@ VisibilityIteratorImpl2::getFrequencies(Double time, Int frameOfReference,
 	// the frequency in the requested frame.  Put the result into the
 	// corresponding slot of "frequencies".
 
-	for (Int i = 0; i < (int) channels.nelements(); i++) {
+	for (int i = 0; i < (int) channels.nelements(); i++) {
 
-		Int channelNumber = channels[i];
+		int channelNumber = channels[i];
 
-		Double fO = spectralWindowChannels.getFrequency(channelNumber);
+		double fO = spectralWindowChannels.getFrequency(channelNumber);
 		// Observed frequency
 
-		Double fF = fromObserved(fO).getValue();
+		double fF = fromObserved(fO).getValue();
 		// Frame frequency
 
 		frequencies[i] = fF;
@@ -1744,9 +1745,9 @@ VisibilityIteratorImpl2::getFrequencies(Double time, Int frameOfReference,
 	return frequencies;
 }
 
-Vector<Double>
-VisibilityIteratorImpl2::getChanWidths(Double time, Int frameOfReference,
-				       Int spectralWindowId, Int msId) const
+Vector<double>
+VisibilityIteratorImpl2::getChanWidths(double time, int frameOfReference,
+				       int spectralWindowId, int msId) const
 {
   // This gets the native frame channel widths (no frame conversions performed, for now)
 
@@ -1757,14 +1758,14 @@ VisibilityIteratorImpl2::getChanWidths(Double time, Int frameOfReference,
 	// MS index are assumed to be the same as those currently pointed to by the
 	// MSIter).
 
-	Vector<Int> channels =
+	Vector<int> channels =
 		getChannels(time, frameOfReference, spectralWindowId, msId);
 
-	Vector<Double> widths(channels.nelements());
+	Vector<double> widths(channels.nelements());
 
-	for (Int i = 0; i < (int) channels.nelements(); i++) {
+	for (int i = 0; i < (int) channels.nelements(); i++) {
 
-	  Int channelNumber = channels[i];
+	  int channelNumber = channels[i];
 
 	  widths[i] = spectralWindowChannels.getWidth(channelNumber);
 
@@ -1773,16 +1774,16 @@ VisibilityIteratorImpl2::getChanWidths(Double time, Int frameOfReference,
 	return widths;
 }
 
-Vector<Int>
-VisibilityIteratorImpl2::getChannels(Double time, Int /*frameOfReference*/,
-                                     Int spectralWindowId, Int msId) const
+Vector<int>
+VisibilityIteratorImpl2::getChannels(double time, int /*frameOfReference*/,
+                                     int spectralWindowId, int msId) const
 {
 	std::shared_ptr<ChannelSelector> channelSelector (determineChannelSelection(time, spectralWindowId, -1, msId));
 
 	return channelSelector->getChannels();
 }
 
-Vector<Int>
+Vector<int>
 VisibilityIteratorImpl2::getCorrelations() const
 {
     assert(!channelSelectors_p.empty());
@@ -1795,13 +1796,13 @@ VisibilityIteratorImpl2::getCorrelationTypesDefined() const
 {
     assert(!channelSelectors_p.empty());
 
-    Vector<Int> typesAsInt;
-    Int polarizationId = channelSelectors_p[0]->polarizationId;
+    Vector<int> typesAsInt;
+    int polarizationId = channelSelectors_p[0]->polarizationId;
     subtableColumns_p->polarization().corrType().get(
     polarizationId, typesAsInt, true);
     Vector<Stokes::StokesTypes> correlationTypesDefined(typesAsInt.size());
 
-    for (uInt i = 0; i < typesAsInt.size(); i++) {
+    for (unsigned int i = 0; i < typesAsInt.size(); i++) {
         correlationTypesDefined(i) =
             static_cast<Stokes::StokesTypes>(typesAsInt(i));
     }
@@ -1814,13 +1815,13 @@ VisibilityIteratorImpl2::getCorrelationTypesSelected() const
 {
     assert(!channelSelectors_p.empty());
 
-    Vector<Int> correlationIndices = getCorrelations();
+    Vector<int> correlationIndices = getCorrelations();
     Vector<Stokes::StokesTypes> correlationTypesDefined =
     getCorrelationTypesDefined();
     Vector<Stokes::StokesTypes> correlationTypesSelected(
     correlationIndices.size());
 
-    for (uInt i = 0; i < correlationIndices.size(); i++) {
+    for (unsigned int i = 0; i < correlationIndices.size(); i++) {
         correlationTypesSelected(i) =
             correlationTypesDefined(correlationIndices(i));
     }
@@ -1828,7 +1829,7 @@ VisibilityIteratorImpl2::getCorrelationTypesSelected() const
     return correlationTypesSelected;
 }
 
-Double
+double
 VisibilityIteratorImpl2::getInterval() const
 {
 	return timeInterval_p;
@@ -1844,31 +1845,31 @@ VisibilityIteratorImpl2::getMeasurementFrame(int spectralWindowId) const
 }
 
 
-Bool
+bool
 VisibilityIteratorImpl2::isNewArrayId() const
 {
 	return msIter_p->newArray();
 }
 
-Bool
+bool
 VisibilityIteratorImpl2::isNewFieldId() const
 {
 	return msIter_p->newField();
 }
 
-Bool
+bool
 VisibilityIteratorImpl2::isNewMs() const
 {
 	return msIter_p->newMS();
 }
 
-Bool
+bool
 VisibilityIteratorImpl2::isNewSpectralWindow() const
 {
 	return msIter_p->newSpectralWindow();
 }
 
-Bool
+bool
 VisibilityIteratorImpl2::allBeamOffsetsZero() const
 {
 	return msIter_p->allBeamOffsetsZero();
@@ -1892,13 +1893,13 @@ VisibilityIteratorImpl2::nRowsPerShape () const
     return nRowsPerShape_p;
 }
 
-const casacore::Vector<casacore::Int>&
+const casacore::Vector<int>&
 VisibilityIteratorImpl2::nChannelsPerShape () const
 {
     return nChannPerShape_p;
 }
 
-const casacore::Vector<casacore::Int>&
+const casacore::Vector<int>&
 VisibilityIteratorImpl2::nCorrelationsPerShape () const
 {
     return nCorrsPerShape_p;
@@ -1909,20 +1910,20 @@ rownr_t VisibilityIteratorImpl2::nRowsInChunk() const
     return msIter_p->table().nrow();
 }
 
-Int VisibilityIteratorImpl2::nTimes() const {
+int VisibilityIteratorImpl2::nTimes() const {
     static const auto timeName = MeasurementSet::columnName(MSMainEnums::TIME);
-    auto times = ScalarColumn<Double>(msIter_p->table(), timeName).getColumn();
-    std::set<Double> uniqueTimes(times.cbegin(), times.cend());
+    auto times = ScalarColumn<double>(msIter_p->table(), timeName).getColumn();
+    std::set<double> uniqueTimes(times.cbegin(), times.cend());
     return uniqueTimes.size();
 }
 
-Bool
+bool
 VisibilityIteratorImpl2::more() const
 {
 	return more_p;
 }
 
-Bool
+bool
 VisibilityIteratorImpl2::moreChunks() const
 {
 	return msIter_p->more();
@@ -1945,7 +1946,7 @@ VisibilityIteratorImpl2::msColumnsKluge() const
 	return & msIter_p->msColumns();
 }
 
-Int
+int
 VisibilityIteratorImpl2::msId() const
 {
 	return msIter_p->msId();
@@ -1965,7 +1966,7 @@ VisibilityIteratorImpl2::msName() const
 }
 
 void
-VisibilityIteratorImpl2::fieldIds(Vector<Int> & fieldIds) const
+VisibilityIteratorImpl2::fieldIds(Vector<int> & fieldIds) const
 {
 	getColumnRows(columns_p.field_p, fieldIds);
 }
@@ -1973,7 +1974,7 @@ VisibilityIteratorImpl2::fieldIds(Vector<Int> & fieldIds) const
 // Return the current ArrayId
 
 void
-VisibilityIteratorImpl2::arrayIds(Vector<Int> & arrayIds) const
+VisibilityIteratorImpl2::arrayIds(Vector<int> & arrayIds) const
 {
 	getColumnRows(columns_p.array_p, arrayIds);
 }
@@ -1999,7 +2000,7 @@ VisibilityIteratorImpl2::antennaMounts() const
 }
 
 void
-VisibilityIteratorImpl2::setInterval(Double timeInterval)
+VisibilityIteratorImpl2::setInterval(double timeInterval)
 {
 	pendingChanges_p->setInterval(timeInterval);
 }
@@ -2022,22 +2023,22 @@ VisibilityIteratorImpl2::phaseCenter() const
 	return msIter_p->phaseCenter();
 }
 
-Int
+int
 VisibilityIteratorImpl2::polFrame() const
 {
 	return msIter_p->polFrame();
 }
 
 void
-VisibilityIteratorImpl2::spectralWindows(Vector<Int> & spws) const
+VisibilityIteratorImpl2::spectralWindows(Vector<int> & spws) const
 {
     // Get's the list of spectral windows for each row in the VB window
 
-    Vector<Int> ddis;
+    Vector<int> ddis;
     dataDescriptionIds(ddis);
     spws.resize(ddis.size());
 
-    for (uInt idx = 0; idx < ddis.size(); idx++) {
+    for (unsigned int idx = 0; idx < ddis.size(); idx++) {
         spws(idx) = subtableColumns_p->dataDescription().spectralWindowId()(
             ddis(idx));
     }
@@ -2046,15 +2047,15 @@ VisibilityIteratorImpl2::spectralWindows(Vector<Int> & spws) const
 }
 
 void
-VisibilityIteratorImpl2::polarizationIds(Vector<Int> & polIds) const
+VisibilityIteratorImpl2::polarizationIds(Vector<int> & polIds) const
 {
     // Get's the list of polarization Ids for each row in the VB window
 
-    Vector<Int> ddis;
+    Vector<int> ddis;
     dataDescriptionIds(ddis);
     polIds.resize(ddis.size());
 
-    for (uInt idx = 0; idx < ddis.size(); idx++) {
+    for (unsigned int idx = 0; idx < ddis.size(); idx++) {
         polIds(idx) = subtableColumns_p->dataDescription().polarizationId()(
             ddis(idx));
     }
@@ -2063,47 +2064,47 @@ VisibilityIteratorImpl2::polarizationIds(Vector<Int> & polIds) const
 }
 
 // Return current Polarization Id
-Int
+int
 VisibilityIteratorImpl2::polarizationId() const
 {
 	return msIter_p->polarizationId();
 }
 
 // Return current DataDescription Id
-Int
+int
 VisibilityIteratorImpl2::dataDescriptionId() const
 {
 	return msIter_p->dataDescriptionId();
 }
 
 void
-VisibilityIteratorImpl2::dataDescriptionIds(Vector<Int> & ddis) const
+VisibilityIteratorImpl2::dataDescriptionIds(Vector<int> & ddis) const
 {
 	getColumnRows(columns_p.dataDescription_p, ddis);
 }
 
-Bool
+bool
 VisibilityIteratorImpl2::newFieldId() const
 {
 	return (rowBounds_p.subchunkBegin_p == 0 && msIter_p->newField());
 }
 
-Bool
+bool
 VisibilityIteratorImpl2::newArrayId() const
 {
 	return (rowBounds_p.subchunkBegin_p == 0 && msIter_p->newArray());
 }
 
-Bool
+bool
 VisibilityIteratorImpl2::newSpectralWindow() const
 {
 	return (rowBounds_p.subchunkBegin_p == 0 && msIter_p->newSpectralWindow());
 }
 
-Bool
+bool
 VisibilityIteratorImpl2::existsColumn(VisBufferComponent2 id) const
 {
-  Bool result;
+  bool result;
   switch (id) {
 
   case VisBufferComponent2::VisibilityCorrected:
@@ -2166,12 +2167,12 @@ VisibilityIteratorImpl2::subtableColumns() const
 
 void
 VisibilityIteratorImpl2::allSpectralWindowsSelected(
-	Vector<Int> & selectedWindows,
-	Vector<Int> & nChannels) const
+	Vector<int> & selectedWindows,
+	Vector<int> & nChannels) const
 {
 
-	Vector<Int> firstChannels; // ignored
-	Vector<Int> channelIncrement; // ignored
+	Vector<int> firstChannels; // ignored
+	Vector<int> channelIncrement; // ignored
 
 	// info generation should not use time as input
 	std::tie(selectedWindows, nChannels, firstChannels, channelIncrement) =
@@ -2225,7 +2226,7 @@ VisibilityIteratorImpl2::applyPendingChanges()
 {
     if (!pendingChanges_p->empty()) {
 
-        Bool exists;
+        bool exists;
 
         // Handle a pending frequency selection if it exists.
 
@@ -2243,7 +2244,7 @@ VisibilityIteratorImpl2::applyPendingChanges()
 
         // Handle any pending interval change
 
-        Double newInterval;
+        double newInterval;
         std::tie(exists, newInterval) = pendingChanges_p->popInterval();
 
         if (exists) {
@@ -2254,7 +2255,7 @@ VisibilityIteratorImpl2::applyPendingChanges()
 
         // Handle any row-blocking change
 
-        Int newBlocking;
+        int newBlocking;
         std::tie(exists, newBlocking) = pendingChanges_p->popNRowBlocking();
 
         if (exists) {
@@ -2269,7 +2270,7 @@ VisibilityIteratorImpl2::applyPendingChanges()
 }
 
 void
-VisibilityIteratorImpl2::originChunks(Bool forceRewind)
+VisibilityIteratorImpl2::originChunks(bool forceRewind)
 {
 	subchunk_p.resetToOrigin();
 
@@ -2361,14 +2362,14 @@ VisibilityIteratorImpl2::throwIfPendingChanges()
 
 }
 
-Bool
+bool
 VisibilityIteratorImpl2::isInASelectedSpectralWindow() const
 {
 	return frequencySelections_p->isSpectralWindowSelected(
 		msIter_p->msId(), msIter_p->spectralWindowId());
 }
 
-Bool
+bool
 VisibilityIteratorImpl2::isWritable() const
 {
 	return writable_p;
@@ -2432,7 +2433,7 @@ VisibilityIteratorImpl2::configureNewSubchunk()
         // Scan the subchunk to see if the same channels are selected in each
         // row.  End the subchunk when a row using different channels is
         // encountered.
-        Double previousRowTime =
+        double previousRowTime =
                 rowBounds_p.times_p(rowBounds_p.subchunkBegin_p);
         channelSelectors_p.clear();
         channelSelectorsNrows_p.clear();
@@ -2440,11 +2441,11 @@ VisibilityIteratorImpl2::configureNewSubchunk()
         channelSelectors_p.push_back(determineChannelSelection(previousRowTime,
             -1, polarizationId(), msId()));
 
-        for (Int i = rowBounds_p.subchunkBegin_p + 1;
+        for (int i = rowBounds_p.subchunkBegin_p + 1;
                 i <= rowBounds_p.subchunkEnd_p;
                 i++) {
 
-            Double rowTime = rowBounds_p.times_p(i);
+            double rowTime = rowBounds_p.times_p(i);
 
             if (rowTime == previousRowTime) {
                 continue; // Same time means same rows.
@@ -2523,11 +2524,11 @@ VisibilityIteratorImpl2::configureNewSubchunk()
         {
             channelSelectors_p.clear();
             channelSelectorsNrows_p.clear();
-            Vector<Int> spws, polIds;
+            Vector<int> spws, polIds;
             spectralWindows(spws);
             polarizationIds(polIds);
             double timeStamp = -1;
-            for(Int irow = 0 ; irow < rowBounds_p.subchunkNRows_p; ++irow)
+            for(int irow = 0 ; irow < rowBounds_p.subchunkNRows_p; ++irow)
             {
                 if(frequencySelections_p->getFrameOfReference() != FrequencySelection::ByChannel)
                     timeStamp = columns_p.time_p.asdouble(0);
@@ -2564,7 +2565,7 @@ VisibilityIteratorImpl2::configureNewSubchunk()
 
     // Set flags for current subchunk
 
-    Vector<Int> correlations = channelSelectors_p[0]->getCorrelations();
+    Vector<int> correlations = channelSelectors_p[0]->getCorrelations();
     nCorrelations_p = correlations.nelements();
 
     Vector<Stokes::StokesTypes> correlationsDefined =
@@ -2575,7 +2576,7 @@ VisibilityIteratorImpl2::configureNewSubchunk()
     String msName = ms().tableName();
 
     auto nShapes = channelSelectors_p.size();
-    nRowsPerShape_p = Vector<uInt64>(channelSelectorsNrows_p);
+    nRowsPerShape_p = Vector<std::uint64_t>(channelSelectorsNrows_p);
     nChannPerShape_p.resize(nShapes);
     nCorrsPerShape_p.resize(nShapes);
 
@@ -2599,10 +2600,10 @@ VisibilityIteratorImpl2::configureNewSubchunk()
 
 std::shared_ptr<ChannelSelector>
 VisibilityIteratorImpl2::determineChannelSelection(
-	Double time,
-	Int spectralWindowId,
-	Int polarizationId,
-	Int msId) const
+	double time,
+	int spectralWindowId,
+	int polarizationId,
+	int msId) const
 {
 // --> The channels selected will need to be identical for all members of the
 //     subchunk; otherwise the underlying fetch method won't work since it takes
@@ -2611,7 +2612,7 @@ VisibilityIteratorImpl2::determineChannelSelection(
 	assert(frequencySelections_p != 0);
 
 	if (spectralWindowId == -1) {
-        Vector<Int> spws;
+        Vector<int> spws;
         this->spectralWindows(spws);
 		spectralWindowId = spws[0];
 	}
@@ -2621,7 +2622,7 @@ VisibilityIteratorImpl2::determineChannelSelection(
 	}
 
 	const FrequencySelection & selection = frequencySelections_p->get(msId);
-	Int frameOfReference = selection.getFrameOfReference();
+	int frameOfReference = selection.getFrameOfReference();
 
 	// See if the appropriate channel selector is in the cache.
 
@@ -2665,8 +2666,8 @@ VisibilityIteratorImpl2::determineChannelSelection(
 	return newSelector;
 }
 
-Int
-VisibilityIteratorImpl2::getPolarizationId(Int spectralWindowId, Int msId) const
+int
+VisibilityIteratorImpl2::getPolarizationId(int spectralWindowId, int msId) const
 {
     ThrowIf(msId != this->msId(),
         casacore::FormatString("Requested MS number is %d but current is %d", msId,
@@ -2678,15 +2679,15 @@ VisibilityIteratorImpl2::getPolarizationId(Int spectralWindowId, Int msId) const
     // This will break if the same spectral window is referenced by two
     // different data_descrption IDs.  Ideally, this whole thing should be
     // reworked to used DDIDs with spectral window ID only used internally.
-    Int polID = -1;
-    for (uInt idd = 0; idd < ddCols.spectralWindowId().nrow(); idd++) {
+    int polID = -1;
+    for (unsigned int idd = 0; idd < ddCols.spectralWindowId().nrow(); idd++) {
         if(ddCols.spectralWindowId()(idd) == spectralWindowId)
             polID = ddCols.polarizationId()(idd);
     }
 
     // If the SPW is not found in the DD it will return -1, rather than failing.
     // This can happen for the so-called phantom SPWs. See CAS-11734
-    if(spectralWindowId < (Int)nSpw)
+    if(spectralWindowId < (int)nSpw)
         return polID;
 
     // spectralWindowId is not present in subtables
@@ -2701,10 +2702,10 @@ VisibilityIteratorImpl2::getPolarizationId(Int spectralWindowId, Int msId) const
 std::shared_ptr<vi::ChannelSelector>
 VisibilityIteratorImpl2::makeChannelSelectorC(
     const FrequencySelection & selectionIn,
-    Double time,
-    Int msId,
-    Int spectralWindowId,
-    Int polarizationId) const
+    double time,
+    int msId,
+    int spectralWindowId,
+    int polarizationId) const
 {
     const FrequencySelectionUsingChannels & selection =
     dynamic_cast<const FrequencySelectionUsingChannels &>(selectionIn);
@@ -2737,7 +2738,7 @@ VisibilityIteratorImpl2::makeChannelSelectorC(
     if (frequencySlices.empty())
     {
         // And empty selection implies all channels
-        Int nChannels =
+        int nChannels =
             subtableColumns_p->spectralWindow().numChan()(spectralWindowId);
         frequencySlices.push_back(Slice(0, nChannels, 1));
     }
@@ -2752,7 +2753,7 @@ VisibilityIteratorImpl2::makeChannelSelectorC(
 
         if (correlationSlices.empty())
         {
-            Int nCorrelations =
+            int nCorrelations =
                 subtableColumns_p->polarization().numCorr().get(polarizationId);
             correlationSlices = Vector<Slice>(1, Slice(0, nCorrelations));
         }
@@ -2763,7 +2764,7 @@ VisibilityIteratorImpl2::makeChannelSelectorC(
 
     // Create and install the frequency selections
     ChannelSubslicer frequencyAxis(frequencySlices.size());
-    for (Int i = 0; i <(int) frequencySlices.size(); i++)
+    for (int i = 0; i <(int) frequencySlices.size(); i++)
     {
         frequencyAxis.setSlice(i, frequencySlices[i]);
     }
@@ -2780,8 +2781,8 @@ VisibilityIteratorImpl2::makeChannelSelectorC(
 std::shared_ptr<ChannelSelector>
 VisibilityIteratorImpl2::makeChannelSelectorF(
 	const FrequencySelection & selectionIn,
-	Double time, Int msId, Int spectralWindowId,
-	Int polarizationId) const
+	double time, int msId, int spectralWindowId,
+	int polarizationId) const
 {
 	// Make a ChannelSelector from a frame-based frequency selection.
 
@@ -2809,11 +2810,11 @@ VisibilityIteratorImpl2::makeChannelSelectorF(
 	     i != selection.end();
 	     i++) {
 
-		Double f = i->getBeginFrequency();
-		Double lowerFrequency = convertToObservedFrame(f).getValue();
+		double f = i->getBeginFrequency();
+		double lowerFrequency = convertToObservedFrame(f).getValue();
 
 		f = i->getEndFrequency();
-		Double upperFrequency = convertToObservedFrame(f).getValue();
+		double upperFrequency = convertToObservedFrame(f).getValue();
 
 		Slice s =
 			findChannelsInRange(lowerFrequency, upperFrequency,
@@ -2837,7 +2838,7 @@ VisibilityIteratorImpl2::makeChannelSelectorF(
 		selection.getCorrelationSlices(polarizationId);
 	if (correlationSlices.empty()) {
 
-		Int nCorrelations;
+		int nCorrelations;
 		subtableColumns_p->polarization().numCorr().get(
 			polarizationId, nCorrelations);
 
@@ -2848,7 +2849,7 @@ VisibilityIteratorImpl2::makeChannelSelectorF(
 
 	ChannelSubslicer frequencyAxis(frequencySlices.size());
 
-	for (Int i = 0; i <(int) frequencySlices.size(); i++) {
+	for (int i = 0; i <(int) frequencySlices.size(); i++) {
 		frequencyAxis.setSlice(i, frequencySlices[i]);
 	}
 
@@ -2864,10 +2865,10 @@ VisibilityIteratorImpl2::makeChannelSelectorF(
 
 MFrequency::Convert
 VisibilityIteratorImpl2::makeFrequencyConverter(
-	Double time,
+	double time,
 	int spectralWindowId,
-	Int otherFrameOfReference,
-	Bool toObservedFrame,
+	int otherFrameOfReference,
+	bool toObservedFrame,
 	Unit unit) const
 {
 
@@ -2914,7 +2915,7 @@ VisibilityIteratorImpl2::makeFrequencyConverter(
 
 Slice
 VisibilityIteratorImpl2::findChannelsInRange(
-    Double lowerFrequency, Double upperFrequency,
+    double lowerFrequency, double upperFrequency,
     const vi::SpectralWindowChannels & spectralWindowChannels) const
 {
     ThrowIf(spectralWindowChannels.empty(),
@@ -2924,7 +2925,7 @@ VisibilityIteratorImpl2::findChannelsInRange(
     return spectralWindowChannels.getIntersection(lowerFrequency, upperFrequency);
 }
 
-Int
+int
 VisibilityIteratorImpl2::getNMs() const
 {
 	return measurementSets_p.nelements();
@@ -2934,9 +2935,9 @@ VisibilityIteratorImpl2::getNMs() const
 MFrequency::Types
 VisibilityIteratorImpl2::getObservatoryFrequencyType() const
 {
-    Int const spwId = msIter_p->spectralWindowId();
-    Int const measFreqRef = getMeasurementFrame(spwId);
-    return (measFreqRef >= 0) ? MFrequency::castType((uInt)measFreqRef)
+    int const spwId = msIter_p->spectralWindowId();
+    int const measFreqRef = getMeasurementFrame(spwId);
+    return (measFreqRef >= 0) ? MFrequency::castType((unsigned int)measFreqRef)
                               : MFrequency::DEFAULT;
 }
 
@@ -2948,8 +2949,8 @@ VisibilityIteratorImpl2::getObservatoryPosition() const
 
 const SpectralWindowChannels &
 VisibilityIteratorImpl2::getSpectralWindowChannels(
-	Int msId,
-	Int spectralWindowId) const
+	int msId,
+	int spectralWindowId) const
 {
 	const SpectralWindowChannels * cached =
 		spectralWindowChannelsCache_p->find(msId, spectralWindowId);
@@ -2965,12 +2966,12 @@ VisibilityIteratorImpl2::getSpectralWindowChannels(
 	const MSSpWindowColumns& spectralWindow =
 		subtableColumns_p->spectralWindow();
 
-	const ArrayColumn<Double>& frequenciesColumn = spectralWindow.chanFreq();
-	Vector<Double> frequencies;
+	const ArrayColumn<double>& frequenciesColumn = spectralWindow.chanFreq();
+	Vector<double> frequencies;
 	frequenciesColumn.get(spectralWindowId, frequencies, true);
 
-	const ArrayColumn<Double>& widthsColumn = spectralWindow.chanWidth();
-	Vector<Double> widths;
+	const ArrayColumn<double>& widthsColumn = spectralWindow.chanWidth();
+	Vector<double> widths;
 	widthsColumn.get(spectralWindowId, widths, true);
 
 	Assert(!frequencies.empty());
@@ -2986,7 +2987,7 @@ VisibilityIteratorImpl2::getSpectralWindowChannels(
 		new SpectralWindowChannels(frequencies, widths);
 	bool inOrder = true;
 
-	for (Int i = 0; i <(int) frequencies.nelements(); i++) {
+	for (int i = 0; i <(int) frequencies.nelements(); i++) {
 		(*result)[i] = SpectralWindowChannel(i, frequencies[i], abs(widths[i]));
 		inOrder = inOrder &&(i == 0 || frequencies[i] > frequencies[i - 1]);
 	}
@@ -2994,7 +2995,7 @@ VisibilityIteratorImpl2::getSpectralWindowChannels(
 	// Sanity check for frequencies that aren't monotonically
 	// increasing/decreasing.
 
-	for (Int i = 1; i <(int) frequencies.nelements(); i++) {
+	for (int i = 1; i <(int) frequencies.nelements(); i++) {
 		ThrowIf(
 			abs((*result)[i].getChannel() -(*result)[i-1].getChannel()) != 1,
 			casacore::FormatString(
@@ -3184,9 +3185,9 @@ VisibilityIteratorImpl2::setMsColumnCacheSizes(const MeasurementSet & partMs,
 	// set the cache size appropriately.
 
 	ROTiledStManAccessor accessor(partMs, column, true);
-	uInt nHypercubes = accessor.nhypercubes();
+	unsigned int nHypercubes = accessor.nhypercubes();
 
-	for (uInt cube = 0; cube != nHypercubes; cube++) {
+	for (unsigned int cube = 0; cube != nHypercubes; cube++) {
 
 		// Get hypercube shape(includes row axis) and tile shape(does not
 		// include the row axis).
@@ -3194,7 +3195,7 @@ VisibilityIteratorImpl2::setMsColumnCacheSizes(const MeasurementSet & partMs,
 		const IPosition tileShape(accessor.getTileShape(cube));
 		const IPosition hypercubeShape(accessor.getHypercubeShape(cube));
 
-		uInt nAxes = hypercubeShape.size();  // how many axes
+		unsigned int nAxes = hypercubeShape.size();  // how many axes
 		if (nAxes < 1) {
 
 			// Empty hypercube so skip it. Can't rely on loop below to handle
@@ -3212,14 +3213,14 @@ VisibilityIteratorImpl2::setMsColumnCacheSizes(const MeasurementSet & partMs,
 
 		// Doubling to handle case where baselines span tiles in the row
 		// direction
-		uInt cacheSize = 2;
+		unsigned int cacheSize = 2;
 
 		// Compute the number of tiles required to span the non-row axes of the
 		// hypercube.
 
-		for (uInt axis = 0; axis < nAxes - 1; ++axis) {
+		for (unsigned int axis = 0; axis < nAxes - 1; ++axis) {
 			cacheSize *=
-				(uInt)ceil(hypercubeShape[axis] /(Float)(tileShape[axis]));
+				(unsigned int)ceil(hypercubeShape[axis] /(float)(tileShape[axis]));
 		}
 
 		// Apply the cache size(in tiles).
@@ -3229,12 +3230,12 @@ VisibilityIteratorImpl2::setMsColumnCacheSizes(const MeasurementSet & partMs,
 }
 
 
-Bool
+bool
 VisibilityIteratorImpl2::usesTiledDataManager(
 	const String & columnName,
 	const MeasurementSet & theMs) const
 {
-	Bool noData = false;
+	bool noData = false;
 
 	// Have to do something special about weight_spectrum as it tend to exist
 	// but has no valid data.
@@ -3277,7 +3278,7 @@ VisibilityIteratorImpl2::usesTiledDataManager(
 		(columnName == MS::columnName(MS::UVW) &&
 		 (columns_p.uvw_p.isNull() || !columns_p.uvw_p.isDefined(0)));
 
-	Bool usesTiles = false;
+	bool usesTiles = false;
 
 	if (!noData) {
 		String dataManType =
@@ -3305,12 +3306,12 @@ VisibilityIteratorImpl2::getEpoch() const
 	return mEpoch;
 }
 
-Vector<Float>
+Vector<float>
 VisibilityIteratorImpl2::getReceptor0Angle()
 {
-	Int nAntennas = this->nAntennas();
+	int nAntennas = this->nAntennas();
 
-	Vector<Float> receptor0Angle(nAntennas);
+	Vector<float> receptor0Angle(nAntennas);
 
 	for (int i = 0; i < nAntennas; i++) {
 		receptor0Angle[i] = msIter_p->receptorAngle()(0, i);
@@ -3340,7 +3341,7 @@ VisibilityIteratorImpl2::getRowIds(Vector<rownr_t> & rowIds) const
 
         // Using chunkRowIds_p as a map from chunk rows to MS rows replace the
         // chunk-relative row numbers with the actual row number from the MS.
-        for (uInt i = 0; i < rowIds.nelements(); i++) {
+        for (unsigned int i = 0; i < rowIds.nelements(); i++) {
             rowIds(i) = cache_p.chunkRowIds_p(rowIds(i));
         }
     }
@@ -3368,75 +3369,75 @@ VisibilityIteratorImpl2::getRowIds(Vector<rownr_t> & rowIds) const
         // Now, for each row in the subchunk (i), get the row in the outer loop
         // table (subchunkRowId(i)) and use cache_p.chunkRowIds_p to get the row
         // in the original MS.
-        for (uInt i = 0; i < rowIds.size(); i++)
+        for (unsigned int i = 0; i < rowIds.size(); i++)
             rowIds(i) = cache_p.chunkRowIds_p(subchunkRowIds(i));
     }
 }
 
 void
-VisibilityIteratorImpl2::antenna1(Vector<Int> & ant1) const
+VisibilityIteratorImpl2::antenna1(Vector<int> & ant1) const
 {
 	getColumnRows(columns_p.antenna1_p, ant1);
 }
 
 void
-VisibilityIteratorImpl2::antenna2(Vector<Int> & ant2) const
+VisibilityIteratorImpl2::antenna2(Vector<int> & ant2) const
 {
 	getColumnRows(columns_p.antenna2_p, ant2);
 }
 
 void
-VisibilityIteratorImpl2::feed1(Vector<Int> & fd1) const
+VisibilityIteratorImpl2::feed1(Vector<int> & fd1) const
 {
 	getColumnRows(columns_p.feed1_p, fd1);
 }
 
 void
-VisibilityIteratorImpl2::feed2(Vector<Int> & fd2) const
+VisibilityIteratorImpl2::feed2(Vector<int> & fd2) const
 {
 	getColumnRows(columns_p.feed2_p, fd2);
 }
 
 void
-VisibilityIteratorImpl2::corrType(Vector<Int> & corrTypes) const
+VisibilityIteratorImpl2::corrType(Vector<int> & corrTypes) const
 {
-	Int polId = msIter_p->polarizationId();
+	int polId = msIter_p->polarizationId();
 
 	subtableColumns_p->polarization().corrType().get(polId, corrTypes, true);
 }
 
 void
-VisibilityIteratorImpl2::flag(Cube<Bool> & flags) const
+VisibilityIteratorImpl2::flag(Cube<bool> & flags) const
 {
     getColumnRows(columns_p.flag_p, flags);
 }
 
 void
-VisibilityIteratorImpl2::flag(Vector<Cube<Bool>> & flags) const
+VisibilityIteratorImpl2::flag(Vector<Cube<bool>> & flags) const
 {
     getColumnRows(columns_p.flag_p, flags);
 }
 
 void
-VisibilityIteratorImpl2::flag(Matrix<Bool> & flags) const
+VisibilityIteratorImpl2::flag(Matrix<bool> & flags) const
 {
-	Cube<Bool> flagCube;
+	Cube<bool> flagCube;
 
 	flag(flagCube);
 
 	getColumnRows(columns_p.flag_p, flagCube);
 
-	uInt nChannels = flagCube.shape()(1);
+	unsigned int nChannels = flagCube.shape()(1);
 
 	flags.resize(nChannels, rowBounds_p.subchunkNRows_p);
 
-	for (Int row = 0; row < rowBounds_p.subchunkNRows_p; row++) {
+	for (int row = 0; row < rowBounds_p.subchunkNRows_p; row++) {
 
-		for (uInt channel = 0; channel < nChannels; channel++) {
+		for (unsigned int channel = 0; channel < nChannels; channel++) {
 
-			Bool flagIt = flagCube(0, channel, row);
+			bool flagIt = flagCube(0, channel, row);
 
-			for (Int correlation = 1;
+			for (int correlation = 1;
 			     correlation < nCorrelations_p && not flagIt;
 			     correlation++) {
 
@@ -3448,7 +3449,7 @@ VisibilityIteratorImpl2::flag(Matrix<Bool> & flags) const
 	}
 }
 
-Bool
+bool
 VisibilityIteratorImpl2::flagCategoryExists() const
 {
 	if (msIter_p->newMS()) { // Cache to avoid testing unnecessarily.
@@ -3458,7 +3459,7 @@ VisibilityIteratorImpl2::flagCategoryExists() const
 }
 
 void
-VisibilityIteratorImpl2::flagCategory(Array<Bool> & /*flagCategories*/) const
+VisibilityIteratorImpl2::flagCategory(Array<bool> & /*flagCategories*/) const
 {
 	ThrowIf(true, "The flag_category column is not supported.");
 //    if (columns_p.flagCategory_p.isNull() ||
@@ -3483,55 +3484,55 @@ VisibilityIteratorImpl2::flagCategory(Array<Bool> & /*flagCategories*/) const
 }
 
 void
-VisibilityIteratorImpl2::flagRow(Vector<Bool> & rowflags) const
+VisibilityIteratorImpl2::flagRow(Vector<bool> & rowflags) const
 {
 	getColumnRows(columns_p.flagRow_p, rowflags);
 }
 
 void
-VisibilityIteratorImpl2::observationId(Vector<Int> & obsIDs) const
+VisibilityIteratorImpl2::observationId(Vector<int> & obsIDs) const
 {
 	getColumnRows(columns_p.observation_p, obsIDs);
 }
 
 void
-VisibilityIteratorImpl2::processorId(Vector<Int> & procIDs) const
+VisibilityIteratorImpl2::processorId(Vector<int> & procIDs) const
 {
 	getColumnRows(columns_p.processor_p, procIDs);
 }
 
 void
-VisibilityIteratorImpl2::scan(Vector<Int> & scans) const
+VisibilityIteratorImpl2::scan(Vector<int> & scans) const
 {
 	getColumnRows(columns_p.scan_p, scans);
 }
 
 void
-VisibilityIteratorImpl2::stateId(Vector<Int> & stateIds) const
+VisibilityIteratorImpl2::stateId(Vector<int> & stateIds) const
 {
 	getColumnRows(columns_p.state_p, stateIds);
 }
 
 void
-VisibilityIteratorImpl2::time(Vector<Double> & t) const
+VisibilityIteratorImpl2::time(Vector<double> & t) const
 {
 	getColumnRows(columns_p.time_p, t);
 }
 
 void
-VisibilityIteratorImpl2::timeCentroid(Vector<Double> & t) const
+VisibilityIteratorImpl2::timeCentroid(Vector<double> & t) const
 {
 	getColumnRows(columns_p.timeCentroid_p, t);
 }
 
 void
-VisibilityIteratorImpl2::timeInterval(Vector<Double> & t) const
+VisibilityIteratorImpl2::timeInterval(Vector<double> & t) const
 {
 	getColumnRows(columns_p.timeInterval_p, t);
 }
 
 void
-VisibilityIteratorImpl2::exposure(Vector<Double> & expo) const
+VisibilityIteratorImpl2::exposure(Vector<double> & expo) const
 {
 	getColumnRows(columns_p.exposure_p, expo);
 }
@@ -3581,7 +3582,7 @@ VisibilityIteratorImpl2::visibilityObserved(Cube<Complex> & vis) const
         // Since there is a floating data column, read that and convert it into
         // the expected Complex form.
 
-        Cube<Float> dataFloat;
+        Cube<float> dataFloat;
 
         getColumnRows(columns_p.floatVis_p, dataFloat);
 
@@ -3604,7 +3605,7 @@ VisibilityIteratorImpl2::visibilityObserved(Vector<Cube<Complex>> & vis) const
         // Since there is a floating data column, read that and convert it into
         // the expected Complex form.
 
-        Vector<Cube<Float>> dataFloat;
+        Vector<Cube<float>> dataFloat;
 
         getColumnRows(columns_p.floatVis_p, dataFloat);
 
@@ -3626,7 +3627,7 @@ VisibilityIteratorImpl2::visibilityObserved(Vector<Cube<Complex>> & vis) const
 }
 
 void
-VisibilityIteratorImpl2::floatData(Cube<Float> & fcube) const
+VisibilityIteratorImpl2::floatData(Cube<float> & fcube) const
 {
     if (floatDataFound_p) {
         getColumnRows(columns_p.floatVis_p, fcube);
@@ -3637,7 +3638,7 @@ VisibilityIteratorImpl2::floatData(Cube<Float> & fcube) const
 }
 
 void
-VisibilityIteratorImpl2::floatData(Vector<Cube<Float>> & fcubes) const
+VisibilityIteratorImpl2::floatData(Vector<Cube<float>> & fcubes) const
 {
     if (floatDataFound_p) {
         getColumnRows(columns_p.floatVis_p, fcubes);
@@ -3649,18 +3650,18 @@ VisibilityIteratorImpl2::floatData(Vector<Cube<Float>> & fcubes) const
 }
 
 void
-VisibilityIteratorImpl2::uvw(Matrix<Double> & uvwmat) const
+VisibilityIteratorImpl2::uvw(Matrix<double> & uvwmat) const
 {
 	getColumnRowsMatrix(columns_p.uvw_p, uvwmat, false);
 }
 
 // Fill in parallactic angle.
-const Vector<Float> &
-VisibilityIteratorImpl2::feed_pa(Double time) const
+const Vector<float> &
+VisibilityIteratorImpl2::feed_pa(double time) const
 {
 	// Absolute UT
 
-	Double ut = time;
+	double ut = time;
 
 	if (ut != cache_p.feedpaTime_p) {
 
@@ -3669,10 +3670,10 @@ VisibilityIteratorImpl2::feed_pa(Double time) const
 
 		MEpoch mEpoch = getEpoch();
 
-		const Matrix<Double> & angles = receptorAngles().xyPlane(0);
-		Int nAnt = angles.shape()(1);
+		const Matrix<double> & angles = receptorAngles().xyPlane(0);
+		int nAnt = angles.shape()(1);
 
-		Vector<Float> receptor0Angle(nAnt, 0);
+		Vector<float> receptor0Angle(nAnt, 0);
 
 		for (int i = 0; i < nAnt; i++) {
 			receptor0Angle[i] = angles(0, i);
@@ -3687,8 +3688,8 @@ VisibilityIteratorImpl2::feed_pa(Double time) const
 }
 
 // Fill in parallactic angle.
-const Float &
-VisibilityIteratorImpl2::parang0(Double time) const
+const float &
+VisibilityIteratorImpl2::parang0(double time) const
 {
 	if (time != cache_p.parang0Time_p) {
 
@@ -3703,8 +3704,8 @@ VisibilityIteratorImpl2::parang0(Double time) const
 }
 
 // Fill in parallactic angle(NO FEED PA offset!).
-const Vector<Float> &
-VisibilityIteratorImpl2::parang(Double time) const
+const Vector<float> &
+VisibilityIteratorImpl2::parang(double time) const
 {
 	if (time != cache_p.parangTime_p) {
 
@@ -3714,7 +3715,7 @@ VisibilityIteratorImpl2::parang(Double time) const
 		// reference from the column
 
 		MEpoch mEpoch = getEpoch();
-		Int nAnt = msIter_p->receptorAngle().shape()(1);
+		int nAnt = msIter_p->receptorAngle().shape()(1);
 
 		cache_p.parang_p = parangCalculate(time, msd_p, nAnt, mEpoch);
 
@@ -3725,13 +3726,13 @@ VisibilityIteratorImpl2::parang(Double time) const
 // Fill in azimuth/elevation of the antennas.  Cloned from feed_pa, we need to
 // check that this is all correct!
 const Vector<MDirection> &
-VisibilityIteratorImpl2::azel(Double ut) const
+VisibilityIteratorImpl2::azel(double ut) const
 {
 	if (ut != cache_p.azelTime_p) {
 
 		cache_p.azelTime_p = ut;
 
-		Int nAnt = msIter_p->receptorAngle().shape()(1);
+		int nAnt = msIter_p->receptorAngle().shape()(1);
 
 		MEpoch mEpoch = getEpoch();
 
@@ -3745,11 +3746,11 @@ VisibilityIteratorImpl2::azel(Double ut) const
 // Fill in azimuth/elevation of the antennas.  Cloned from feed_pa, we need to
 // check that this is all correct!
 MDirection
-VisibilityIteratorImpl2::azel0(Double time) const
+VisibilityIteratorImpl2::azel0(double time) const
 {
 	// Absolute UT
 
-	Double ut = time;
+	double ut = time;
 
 	if (ut != cache_p.azel0Time_p) {
 
@@ -3765,12 +3766,12 @@ VisibilityIteratorImpl2::azel0(Double time) const
 
 
 // Hour angle at specified time.
-Double
-VisibilityIteratorImpl2::hourang(Double time) const
+double
+VisibilityIteratorImpl2::hourang(double time) const
 {
 	// Absolute UT
 
-	Double ut = time;
+	double ut = time;
 
 	if (ut != cache_p.hourangTime_p) {
 
@@ -3789,30 +3790,30 @@ VisibilityIteratorImpl2::hourang(Double time) const
 
 
 void
-VisibilityIteratorImpl2::sigma(Matrix<Float> & sigma) const
+VisibilityIteratorImpl2::sigma(Matrix<float> & sigma) const
 {
     getColumnRowsMatrix(columns_p.sigma_p, sigma, true);
 }
 
 void
-VisibilityIteratorImpl2::sigma(Vector<Matrix<Float>> & sigma) const
+VisibilityIteratorImpl2::sigma(Vector<Matrix<float>> & sigma) const
 {
     getColumnRowsMatrix(columns_p.sigma_p, sigma);
 }
 
 void
-VisibilityIteratorImpl2::weight(Matrix<Float> & wt) const
+VisibilityIteratorImpl2::weight(Matrix<float> & wt) const
 {
     getColumnRowsMatrix(columns_p.weight_p, wt, true);
 }
 
 void
-VisibilityIteratorImpl2::weight(Vector<Matrix<Float>> & wt) const
+VisibilityIteratorImpl2::weight(Vector<Matrix<float>> & wt) const
 {
     getColumnRowsMatrix(columns_p.weight_p, wt);
 }
 
-Bool
+bool
 VisibilityIteratorImpl2::weightSpectrumExists() const
 {
 	if (msIter_p->newSpectralWindow()) {
@@ -3823,7 +3824,7 @@ VisibilityIteratorImpl2::weightSpectrumExists() const
 	return cache_p.msHasWeightSpectrum_p;
 }
 
-Bool
+bool
 VisibilityIteratorImpl2::sigmaSpectrumExists() const
 {
 	if (msIter_p->newMS()) { // Cache to avoid testing unnecessarily.
@@ -3836,7 +3837,7 @@ VisibilityIteratorImpl2::sigmaSpectrumExists() const
 }
 
 void
-VisibilityIteratorImpl2::weightSpectrum(Cube<Float> & spectrum) const
+VisibilityIteratorImpl2::weightSpectrum(Cube<float> & spectrum) const
 {
     if (weightSpectrumExists())
         getColumnRows(columns_p.weightSpectrum_p, spectrum);
@@ -3845,7 +3846,7 @@ VisibilityIteratorImpl2::weightSpectrum(Cube<Float> & spectrum) const
 }
 
 void
-VisibilityIteratorImpl2::weightSpectrum(Vector<Cube<Float>> & spectrum) const
+VisibilityIteratorImpl2::weightSpectrum(Vector<Cube<float>> & spectrum) const
 {
     if (weightSpectrumExists())
         getColumnRows(columns_p.weightSpectrum_p, spectrum);
@@ -3857,7 +3858,7 @@ VisibilityIteratorImpl2::weightSpectrum(Vector<Cube<Float>> & spectrum) const
 }
 
 void
-VisibilityIteratorImpl2::sigmaSpectrum(Cube<Float> & spectrum) const
+VisibilityIteratorImpl2::sigmaSpectrum(Cube<float> & spectrum) const
 {
     if (sigmaSpectrumExists())
         getColumnRows(columns_p.sigmaSpectrum_p, spectrum);
@@ -3866,7 +3867,7 @@ VisibilityIteratorImpl2::sigmaSpectrum(Cube<Float> & spectrum) const
 }
 
 void
-VisibilityIteratorImpl2::sigmaSpectrum(Vector<Cube<Float>> & spectrum) const
+VisibilityIteratorImpl2::sigmaSpectrum(Vector<Cube<float>> & spectrum) const
 {
     if (sigmaSpectrumExists())
         getColumnRows(columns_p.sigmaSpectrum_p, spectrum);
@@ -3884,7 +3885,7 @@ VisibilityIteratorImpl2::setWeightScaling(
 	weightScaling_p = weightScaling;
 }
 
-Bool
+bool
 VisibilityIteratorImpl2::hasWeightScaling() const
 {
 	return weightScaling_p != nullptr;
@@ -3909,10 +3910,10 @@ VisibilityIteratorImpl2::getMeasurementSets() const
 	return measurementSets_p;
 }
 
-Int
+int
 VisibilityIteratorImpl2::getReportingFrameOfReference() const
 {
-    Int frame;
+    int frame;
     if (reportingFrame_p == VisBuffer2::FrameNotSpecified) {
 
         if (frequencySelections_p != 0) {
@@ -3924,7 +3925,7 @@ VisibilityIteratorImpl2::getReportingFrameOfReference() const
                 // Since selection was done by channels, the frequencies are
                 // native.
 
-                Vector<Int> spws;
+                Vector<int> spws;
                 spectralWindows(spws);
                 measurementFrame_p = getMeasurementFrame(spws[0]);
                 frame = measurementFrame_p;
@@ -3942,7 +3943,7 @@ VisibilityIteratorImpl2::getReportingFrameOfReference() const
 }
 
 void
-VisibilityIteratorImpl2::setReportingFrameOfReference(Int frame)
+VisibilityIteratorImpl2::setReportingFrameOfReference(int frame)
 {
 	ThrowIf(frame < 0 || frame >= MFrequency::N_Types,
 	        casacore::FormatString("Unknown frame: id=%d", frame));
@@ -3965,25 +3966,25 @@ VisibilityIteratorImpl2::getVisBuffer(const VisibilityIterator2 * vi) const
 }
 
 
-Int
+int
 VisibilityIteratorImpl2::nAntennas() const
 {
 	return subtableColumns_p->antenna().nrow(); // for single(sub)array only..
 }
 
-Int
+int
 VisibilityIteratorImpl2::nSpectralWindows() const
 {
 	return subtableColumns_p->spectralWindow().nrow();
 }
 
-Int
+int
 VisibilityIteratorImpl2::nDataDescriptionIds() const
 {
 	return subtableColumns_p->dataDescription().nrow();
 }
 
-Int
+int
 VisibilityIteratorImpl2::nPolarizationIds() const
 {
 	return subtableColumns_p->polarization().nrow();
@@ -3992,8 +3993,8 @@ VisibilityIteratorImpl2::nPolarizationIds() const
 rownr_t
 VisibilityIteratorImpl2::nRowsViWillSweep() const
 {
-	Int numcoh = 0;
-	for (uInt k = 0; k < uInt(msIter_p->numMS()) ; ++k) {
+	int numcoh = 0;
+	for (unsigned int k = 0; k < static_cast<unsigned int>(msIter_p->numMS()) ; ++k) {
 		numcoh += msIter_p->ms(k).nrow();
 	}
 	return numcoh;
@@ -4058,8 +4059,8 @@ VisibilityIteratorImpl2::slurp() const
 					String dm_type;
 					dmInfo.subRecord(i).get("TYPE", dm_type);
 
-					Bool can_exceed_nr_buckets = false;
-					uInt num_buckets = msIter_p->ms().nrow();
+					bool can_exceed_nr_buckets = false;
+					unsigned int num_buckets = msIter_p->ms().nrow();
 					// One bucket is at least one row, so this is enough
 
 					if (dm_type == "IncrementalStMan") {
@@ -4092,7 +4093,7 @@ VisibilityIteratorImpl2::slurp() const
 	return;
 }
 
-const Cube<Double> &
+const Cube<double> &
 VisibilityIteratorImpl2::receptorAngles() const
 {
 	return msIter_p->receptorAngles();
@@ -4132,7 +4133,7 @@ VisibilityIteratorImpl2::jonesC(
 }
 
 void
-VisibilityIteratorImpl2::writeFlag(const Cube<Bool> & flags)
+VisibilityIteratorImpl2::writeFlag(const Cube<bool> & flags)
 {
 	ThrowIf(!isWritable(), "This visibility iterator is not writable");
 
@@ -4140,7 +4141,7 @@ VisibilityIteratorImpl2::writeFlag(const Cube<Bool> & flags)
 }
 
 void
-VisibilityIteratorImpl2::writeFlagCategory(const Array<Bool>& flagCategory)
+VisibilityIteratorImpl2::writeFlagCategory(const Array<bool>& flagCategory)
 {
 	ThrowIf(!isWritable(), "This visibility iterator is not writable");
 
@@ -4156,7 +4157,7 @@ VisibilityIteratorImpl2::writeFlagCategory(const Array<Bool>& flagCategory)
 }
 
 void
-VisibilityIteratorImpl2::writeFlagRow(const Vector<Bool> & rowflags)
+VisibilityIteratorImpl2::writeFlagRow(const Vector<bool> & rowflags)
 {
 	ThrowIf(!isWritable(), "This visibility iterator is not writable");
 
@@ -4189,7 +4190,7 @@ VisibilityIteratorImpl2::writeVisObserved(const Cube<Complex> & vis)
 		// This MS has float data; convert the cube to float
 		// and right it out
 
-		Cube<Float> dataFloat = real(vis);
+		Cube<float> dataFloat = real(vis);
 		putColumnRows(columns_p.floatVis_p, dataFloat);
 
 	}
@@ -4200,7 +4201,7 @@ VisibilityIteratorImpl2::writeVisObserved(const Cube<Complex> & vis)
 }
 
 void
-VisibilityIteratorImpl2::writeWeight(const Matrix<Float> & weight)
+VisibilityIteratorImpl2::writeWeight(const Matrix<float> & weight)
 {
 	ThrowIf(!isWritable(), "This visibility iterator is not writable");
 
@@ -4208,7 +4209,7 @@ VisibilityIteratorImpl2::writeWeight(const Matrix<Float> & weight)
 }
 
 void
-VisibilityIteratorImpl2::writeWeightSpectrum(const Cube<Float> & weightSpectrum)
+VisibilityIteratorImpl2::writeWeightSpectrum(const Cube<float> & weightSpectrum)
 {
 	ThrowIf(!isWritable(), "This visibility iterator is not writable");
 
@@ -4218,7 +4219,7 @@ VisibilityIteratorImpl2::writeWeightSpectrum(const Cube<Float> & weightSpectrum)
 }
 
 void
-VisibilityIteratorImpl2::initWeightSpectrum(const Cube<Float> & weightSpectrum)
+VisibilityIteratorImpl2::initWeightSpectrum(const Cube<float> & weightSpectrum)
 {
 	ThrowIf(!isWritable(), "This visibility iterator is not writable");
 
@@ -4229,7 +4230,7 @@ VisibilityIteratorImpl2::initWeightSpectrum(const Cube<Float> & weightSpectrum)
 }
 
 void
-VisibilityIteratorImpl2::writeSigmaSpectrum(const Cube<Float> & sigmaSpectrum)
+VisibilityIteratorImpl2::writeSigmaSpectrum(const Cube<float> & sigmaSpectrum)
 {
 	ThrowIf(!isWritable(), "This visibility iterator is not writable");
 
@@ -4239,7 +4240,7 @@ VisibilityIteratorImpl2::writeSigmaSpectrum(const Cube<Float> & sigmaSpectrum)
 }
 
 void
-VisibilityIteratorImpl2::initSigmaSpectrum(const Cube<Float> & sigmaSpectrum)
+VisibilityIteratorImpl2::initSigmaSpectrum(const Cube<float> & sigmaSpectrum)
 {
 	ThrowIf(!isWritable(), "This visibility iterator is not writable");
 
@@ -4250,7 +4251,7 @@ VisibilityIteratorImpl2::initSigmaSpectrum(const Cube<Float> & sigmaSpectrum)
 }
 
 void
-VisibilityIteratorImpl2::writeSigma(const Matrix<Float> & sigma)
+VisibilityIteratorImpl2::writeSigma(const Matrix<float> & sigma)
 {
 	ThrowIf(!isWritable(), "This visibility iterator is not writable");
 
@@ -4259,7 +4260,7 @@ VisibilityIteratorImpl2::writeSigma(const Matrix<Float> & sigma)
 
 void
 VisibilityIteratorImpl2::writeModel(
-	const RecordInterface& rec, Bool iscomponentlist, Bool incremental)
+	const RecordInterface& rec, bool iscomponentlist, bool incremental)
 {
 
 	ThrowIf(!isWritable(), "This visibility iterator is not writable");
@@ -4276,16 +4277,16 @@ VisibilityIteratorImpl2::writeModel(
 	fields.resize(nFields, true);
 	*/
 
-	Matrix<Int>  combiIndex;
+	Matrix<int>  combiIndex;
 	MSUtil::getIndexCombination(MSColumns(ms()), combiIndex);
-	Vector<Int> selectedWindows;
-	Vector<Int> nChannels;
-	Vector<Int> firstChannels;
-	Vector<Int> channelIncrement;
+	Vector<int> selectedWindows;
+	Vector<int> nChannels;
+	Vector<int> firstChannels;
+	Vector<int> channelIncrement;
 
 	std::tie(selectedWindows, nChannels, firstChannels, channelIncrement) =
 		getChannelInformation();
-	 Matrix<Int> chansel(selectedWindows.nelements(),4);
+	 Matrix<int> chansel(selectedWindows.nelements(),4);
 	 chansel.column(0)=selectedWindows;
 	 chansel.column(1)=firstChannels;
 	 chansel.column(2)=nChannels;
@@ -4309,27 +4310,27 @@ VisibilityIteratorImpl2::getChannelInformationUsingFrequency() const
     if (!frequencySelection)
         throw(AipsError(
             "Programmer Error channel info with wrong object called"));
-    set<Int> windows = frequencySelection->getSelectedWindows();
+    set<int> windows = frequencySelection->getSelectedWindows();
 
-    Vector<Int> spectralWindow(windows.size());
-    Vector<Int> nChannels(windows.size(), -1);
-    Vector<Int> firstChannel(windows.size(), -1);
-    Vector<Int> channelIncrement(windows.size(), -1);
+    Vector<int> spectralWindow(windows.size());
+    Vector<int> nChannels(windows.size(), -1);
+    Vector<int> firstChannel(windows.size(), -1);
+    Vector<int> channelIncrement(windows.size(), -1);
 
 
-    Int i = 0;
+    int i = 0;
     map<int, pair<int, int> > spwRanges=frequencySelection->getChannelRange ( measurementSets_p [msId()]) ;
 
-    for (set<Int>::iterator j = windows.begin(); j != windows.end(); j++){
+    for (set<int>::iterator j = windows.begin(); j != windows.end(); j++){
 
         //spectralWindow [i] = * j;
         auto sel = spwRanges.find(*j);
 
         if(sel != spwRanges.end()){
-            spectralWindow.resize(i+1, True);
-            nChannels.resize(i+1,True);
-            firstChannel.resize(i+1, True);
-            channelIncrement.resize(i+1,True);
+            spectralWindow.resize(i+1, true);
+            nChannels.resize(i+1,true);
+            firstChannel.resize(i+1, true);
+            channelIncrement.resize(i+1,true);
             spectralWindow [i] = * j;
             nChannels [i] = (sel->second).first;
             firstChannel [i] =(sel->second).second;
@@ -4356,10 +4357,10 @@ VisibilityIteratorImpl2::getChannelInformation() const
         return getChannelInformationUsingFrequency();
     }
 
-    Vector<Int> spectralWindow;
-    Vector<Int> nChannels;
-    Vector<Int> firstChannel;
-    Vector<Int> channelIncrement;
+    Vector<int> spectralWindow;
+    Vector<int> nChannels;
+    Vector<int> firstChannel;
+    Vector<int> channelIncrement;
 
     if (frequencySelection->empty()) {
 
@@ -4372,7 +4373,7 @@ VisibilityIteratorImpl2::getChannelInformation() const
         firstChannel.resize(spectralWindows.size());
         channelIncrement.resize(spectralWindows.size());
 
-        Int i = 0;
+        int i = 0;
 
         for(casa::ms::SpectralWindows::const_iterator s =
             spectralWindows.begin();
@@ -4396,7 +4397,7 @@ VisibilityIteratorImpl2::getChannelInformation() const
         firstChannel.resize(frequencySelection->size());
         channelIncrement.resize(frequencySelection->size());
 
-        Int i = 0;
+        int i = 0;
         for (FrequencySelectionUsingChannels::const_iterator j =
              frequencySelection->begin();
              j != frequencySelection->end();
@@ -4415,12 +4416,12 @@ VisibilityIteratorImpl2::getChannelInformation() const
                            channelIncrement);
 }
 
-Vector<casacore::Vector<Int> > VisibilityIteratorImpl2::getAllSelectedSpws() const{
+Vector<casacore::Vector<int> > VisibilityIteratorImpl2::getAllSelectedSpws() const{
 
-	Vector<Vector<Int> > retval(	 frequencySelections_p->size());
-	for (uInt k=0; k < retval.nelements(); ++k){
-		std::set<Int> spw=(frequencySelections_p->get(k)).getSelectedWindows();
-		retval[k]=Vector<Int>(std::vector<Int>(spw.begin(), spw.end()));
+	Vector<Vector<int> > retval(	 frequencySelections_p->size());
+	for (unsigned int k=0; k < retval.nelements(); ++k){
+		std::set<int> spw=(frequencySelections_p->get(k)).getSelectedWindows();
+		retval[k]=Vector<int>(std::vector<int>(spw.begin(), spw.end()));
 	}
 	return retval;
 }
@@ -4516,22 +4517,22 @@ VisibilityIteratorImpl2::PendingChanges::clone() const
 
 
 
-Bool
+bool
 VisibilityIteratorImpl2::PendingChanges::empty() const
 {
-	Bool result = frequencySelections_p == 0 &&
+	bool result = frequencySelections_p == 0 &&
 		interval_p == Empty &&
 		nRowBlocking_p == Empty;
 
 	return result;
 }
 
-pair<Bool, FrequencySelections *>
+pair<bool, FrequencySelections *>
 VisibilityIteratorImpl2::PendingChanges::popFrequencySelections()
 {
 	// yields ownership
 	FrequencySelections * result = frequencySelections_p;
-	Bool wasPending = frequencySelectionsPending_p;
+	bool wasPending = frequencySelectionsPending_p;
 
 	frequencySelections_p = 0;
 	frequencySelectionsPending_p = false;
@@ -4539,20 +4540,20 @@ VisibilityIteratorImpl2::PendingChanges::popFrequencySelections()
 	return make_pair(wasPending, result);
 }
 
-pair<Bool, Double>
+pair<bool, double>
 VisibilityIteratorImpl2::PendingChanges::popInterval()
 {
-	pair<Bool,Double> result = make_pair(interval_p != Empty, interval_p);
+	pair<bool,double> result = make_pair(interval_p != Empty, interval_p);
 
 	interval_p = Empty;
 
 	return result;
 }
 
-pair<Bool, Int>
+pair<bool, int>
 VisibilityIteratorImpl2::PendingChanges::popNRowBlocking()
 {
-	pair<Bool,Int> result = make_pair(nRowBlocking_p != Empty, nRowBlocking_p);
+	pair<bool,int> result = make_pair(nRowBlocking_p != Empty, nRowBlocking_p);
 
 	nRowBlocking_p = Empty;
 
@@ -4571,7 +4572,7 @@ VisibilityIteratorImpl2::PendingChanges::setFrequencySelections(
 }
 
 void
-VisibilityIteratorImpl2::PendingChanges::setInterval(Double interval)
+VisibilityIteratorImpl2::PendingChanges::setInterval(double interval)
 {
 	Assert(interval_p == Empty);
 
@@ -4579,7 +4580,7 @@ VisibilityIteratorImpl2::PendingChanges::setInterval(Double interval)
 }
 
 void
-VisibilityIteratorImpl2::PendingChanges::setNRowBlocking(Int nRowBlocking)
+VisibilityIteratorImpl2::PendingChanges::setNRowBlocking(int nRowBlocking)
 {
 	Assert(nRowBlocking_p == Empty);
 
@@ -4593,12 +4594,12 @@ VisibilityIteratorImpl2::fillFromVirtualModel(Cube <Complex> & value) const
 	// model defined in the MS.
 
 	String modelKey = "definedmodel_field_" + casacore::ValueToString(vb_p->fieldId());
-	Int sourceRow;
-	Bool hasModelKey= !(modelDataGenerator_p == 0) &&
+	int sourceRow;
+	bool hasModelKey= !(modelDataGenerator_p == 0) &&
 		modelDataGenerator_p->isModelDefinedI(vb_p->fieldId()(0), ms(),
 		                                      modelKey, sourceRow);
 
-	Bool isVirtual = hasModelKey || !(ms().tableDesc().isColumn("MODEL_DATA"));
+	bool isVirtual = hasModelKey || !(ms().tableDesc().isColumn("MODEL_DATA"));
 
 	if (isVirtual) {
 	  modelDataGenerator_p->init(*vb_p);
@@ -4624,7 +4625,7 @@ VisibilityIteratorImpl2::fillFromVirtualModel(Cube <Complex> & value) const
 					    modelKey, modelRecord, ms())) {
 
 					modelDataGenerator_p->addModel(
-						modelRecord, Vector<Int>(1, msId()), * vb_p);
+						modelRecord, Vector<int>(1, msId()), * vb_p);
 				}
 			}
 		}
@@ -4633,7 +4634,7 @@ VisibilityIteratorImpl2::fillFromVirtualModel(Cube <Complex> & value) const
 		// Now use the model data generator to fill in the model data.
 		// Temporarily make the VisBuffer writable, if it wasn't already.
 
-		Bool wasWritable = vb_p->setWritability(true);
+		bool wasWritable = vb_p->setWritability(true);
 		modelDataGenerator_p->getModelVis(const_cast <VisBuffer2 &>(* vb_p));
 		vb_p->setWritability(wasWritable);
 

@@ -63,7 +63,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 VisCal::VisCal(VisSet& vs) :
   msName_(vs.msName()),
   msmc_( new MSMetaInfoForCal(vs.msName()) ),  // a local one
-  delmsmc_(True),                              // must be delete in dtor
+  delmsmc_(true),                              // must be delete in dtor
   nSpw_(vs.numberSpw()),
   nAnt_(vs.numberAnt()),
   nBln_(0),
@@ -98,10 +98,10 @@ VisCal::VisCal(VisSet& vs) :
   initVisCal();
 }
 
-VisCal::VisCal(String msname,Int MSnAnt,Int MSnSpw) :
+VisCal::VisCal(String msname,int MSnAnt,int MSnSpw) :
   msName_(msname),
   msmc_( new MSMetaInfoForCal(msname) ),       // a local one
-  delmsmc_(True),                              // must be delete in dtor
+  delmsmc_(true),                              // must be delete in dtor
   nSpw_(MSnSpw),
   nAnt_(MSnAnt),
   nBln_(0),
@@ -139,7 +139,7 @@ VisCal::VisCal(String msname,Int MSnAnt,Int MSnSpw) :
 VisCal::VisCal(const MSMetaInfoForCal& msmc) :
   msName_(msmc.msname()),  // from the msmc (it is still used in some places)
   msmc_(&msmc),
-  delmsmc_(False),   //  not local, don't delete
+  delmsmc_(false),   //  not local, don't delete
   nSpw_(msmc.nSpw()),
   nAnt_(msmc.nAnt()),
   nBln_(0),
@@ -157,13 +157,13 @@ VisCal::VisCal(const MSMetaInfoForCal& msmc) :
   nChanMat_(nSpw_,1),
   startChan_(nSpw_,0),
   interval_(0.0),
-  applied_(False),
+  applied_(false),
   V_(nSpw_,NULL),
   currCPar_(nSpw_,NULL),
   currRPar_(nSpw_,NULL),
   currParOK_(nSpw_,NULL),
-  PValid_(nSpw_,False),
-  calWt_(False),
+  PValid_(nSpw_,false),
+  calWt_(false),
   currWtScale_(nSpw_,NULL),
   prtlev_(PRTLEV),
   extratag_("")
@@ -174,10 +174,10 @@ VisCal::VisCal(const MSMetaInfoForCal& msmc) :
   initVisCal();
 }
 
-VisCal::VisCal(const Int& nAnt) :
+VisCal::VisCal(const int& nAnt) :
   msName_(""),
   msmc_(NULL),
-  delmsmc_(False),
+  delmsmc_(false),
   nSpw_(1),
   nAnt_(nAnt),
   nBln_(0),
@@ -229,7 +229,7 @@ void VisCal::setApply() {
   setApplied(true);
 
   // Establish non-trivial paramter arrays
-  for (Int ispw=0;ispw<nSpw();ispw++) {
+  for (int ispw=0;ispw<nSpw();ispw++) {
     currSpw()=ispw;
 
     if (nChanPar()>0) {
@@ -291,7 +291,7 @@ String VisCal::applyinfo() {
 
 }
 
-void VisCal::correct(VisBuffer& vb, Bool trial) {
+void VisCal::correct(VisBuffer& vb, bool trial) {
 
   if (prtlev()>3) cout << "VC::correct(vb)" << endl;
 
@@ -306,7 +306,7 @@ void VisCal::correct(VisBuffer& vb, Bool trial) {
 
 }
 
-void VisCal::correct2(vi::VisBuffer2& vb, Bool trial, Bool doWtSp, Bool dosync) {
+void VisCal::correct2(vi::VisBuffer2& vb, bool trial, bool doWtSp, bool dosync) {
 
   if (prtlev()>3) cout << "VC::correct2(vb)" << endl;
 
@@ -326,7 +326,7 @@ void VisCal::correct2(vi::VisBuffer2& vb, Bool trial, Bool doWtSp, Bool dosync) 
     syncCal2(vb,true);
 
   // Organize for weight calibration
-  Cube<Float> wtcube;
+  Cube<float> wtcube;
   if (doWtSp) {
     // refer directly to weightSpectrum
     wtcube.reference(vb.weightSpectrum());
@@ -373,7 +373,7 @@ void VisCal::corrupt2(vi::VisBuffer2& vb) {
   corrupt2(vb,m);
 }
 
-void VisCal::correct(VisBuffer& vb, Cube<Complex>& Vout, Bool trial) {
+void VisCal::correct(VisBuffer& vb, Cube<Complex>& Vout, bool trial) {
 
   if (prtlev()>3) cout << " VC::correct(vb,Vout)" << endl;
   
@@ -398,7 +398,7 @@ void VisCal::corrupt(VisBuffer& vb, Cube<Complex>& Mout) {
 
   // Ensure weight calibration off internally for corrupt
   //   (corruption doesn't re-scale the data!)
-  Bool userCalWt=calWt();
+  bool userCalWt=calWt();
   calWt()=false;
 
   // Prepare output Cube<Complex> for its own in-place apply:
@@ -424,8 +424,8 @@ void VisCal::corrupt2(vi::VisBuffer2& vb, Cube<Complex>& Mout) {
 
   // Ensure weight calibration off internally for corrupt
   //   (corruption doesn't re-scale the data!)
-  Bool userCalWt=calWt();
-  calWt()=False;
+  bool userCalWt=calWt();
+  calWt()=false;
 
   // Prepare output Cube<Complex> for its own in-place apply:
   //  (this is a no-op if referencing same storage)
@@ -433,10 +433,10 @@ void VisCal::corrupt2(vi::VisBuffer2& vb, Cube<Complex>& Mout) {
 
   // Bring calibration up-to-date with the vb, 
   //   with inversion turned OFF
-  syncCal2(vb,False);
+  syncCal2(vb,false);
 
   // Call generic row-by-row apply, with inversion turned OFF
-  Cube<Float> w0;  // place-holder
+  Cube<float> w0;  // place-holder
   applyCal2(vb,Mout,w0);
 
   // Restore user's calWt()
@@ -446,9 +446,9 @@ void VisCal::corrupt2(vi::VisBuffer2& vb, Cube<Complex>& Mout) {
 
 // VI2-related refactorings-----------
 
-void VisCal::setMeta(Int obs, Int scan, Double time,
-		     Int spw, const Vector<Double>& freq,
-		     Int fld) {
+void VisCal::setMeta(int obs, int scan, double time,
+		     int spw, const Vector<double>& freq,
+		     int fld) {
 
   // Call internal method
   syncMeta(spw,time,fld,freq,freq.nelements());	
@@ -458,14 +458,14 @@ void VisCal::setMeta(Int obs, Int scan, Double time,
 }
 
 // Setup solvePar shape for a spw
-void VisCal::sizeApplyParCurrSpw(Int nVisChan) {
+void VisCal::sizeApplyParCurrSpw(int nVisChan) {
 
   // Sizes the solvePar arrays for the currSpw()
   
   if (prtlev()>3) cout << " VC::sizeApplyParCurrSpw()" << endl;
 
   // Use nVisChan only for freqDepPar() types
-  Int nChan = ( freqDepPar() ? nVisChan : 1);
+  int nChan = ( freqDepPar() ? nVisChan : 1);
 
   // Keep old way informed (needed?)
   nChanPar()=nChan;
@@ -490,11 +490,11 @@ void VisCal::sizeApplyParCurrSpw(Int nVisChan) {
   }
     
   currParOK().resize(parsh);
-  currParOK()=True;
+  currParOK()=true;
 
 }
 
-void VisCal::setDefApplyParCurrSpw(Bool sync, Bool doInv) {
+void VisCal::setDefApplyParCurrSpw(bool sync, bool doInv) {
 
   // TBD: generalize for type-dep def values, etc.
   switch (parType()) {
@@ -513,7 +513,7 @@ void VisCal::setDefApplyParCurrSpw(Bool sync, Bool doInv) {
 		    "COMPLEXREAL found in VC::setDefApplyParCurrSpw()"));
   }
 
-  currParOK().set(True);
+  currParOK().set(true);
   validateP();
   
   if (sync)
@@ -542,7 +542,7 @@ void VisCal::setApplyParCurrSpw(const Cube<Complex> cpar,
 		    "COMPLEXREAL found in VC::setDefApplyParCurrSpw()"));
   }
 
-  currParOK().set(True);
+  currParOK().set(true);
   validateP();
   
   // Synchronize matrices
@@ -570,7 +570,7 @@ void VisCal::setApplyParCurrSpw(const Cube<float> rpar,
 		    "COMPLEXREAL found in VC::setDefApplyParCurrSpw()"));
   }
 
-  currParOK().set(True);
+  currParOK().set(true);
   validateP();
   
   // Synchronize matrices
@@ -652,7 +652,7 @@ void VisCal::currMetaNote() {
 
 
 void VisCal::countInFlag(const VisBuffer& vb) {
-  Int ncorr=vb.nCorr();
+  int ncorr=vb.nCorr();
   ndataIn_+=(vb.flag().nelements()*ncorr);
   nflagIn_+=(ntrue(vb.flag())*ncorr);
 }
@@ -670,7 +670,7 @@ void VisCal::countOutFlag2(const vi::VisBuffer2& vb){
 }
 
 void VisCal::syncCal(const VisBuffer& vb,
-		     const Bool& doInv) {
+		     const bool& doInv) {
   
   if (prtlev()>4) cout << "   VC::syncCal(vb)" << endl;
 
@@ -686,7 +686,7 @@ void VisCal::syncCal(const VisBuffer& vb,
 }
 
 void VisCal::syncCal2(const vi::VisBuffer2& vb,
-		      const Bool& doInv) {
+		      const bool& doInv) {
   
   if (prtlev()>4) cout << "   VC::syncCal2(vb)" << endl;
 
@@ -739,7 +739,7 @@ void VisCal::syncMeta(const VisBuffer& vb) {
 
 
   // Ensure VisVector for data acces has correct form
-  Int ncorr(vb.corrType().nelements());
+  int ncorr(vb.corrType().nelements());
   if (V().type() != ncorr)
     V().setType(visType(ncorr));
 
@@ -760,7 +760,7 @@ void VisCal::syncMeta2(const vi::VisBuffer2& vb) {
   currIntent()=vb.stateId()(0);
 
   // Ensure VisVector for data acces has correct form
-  Int ncorr(vb.nCorrelations());
+  int ncorr(vb.nCorrelations());
   if (V().type() != ncorr)
     V().setType(visType(ncorr));
 
@@ -784,11 +784,11 @@ void VisCal::syncMeta(VisCal& vc) {
 
 }
 
-void VisCal::syncMeta(const Int& spw,
-		      const Double& time,
-		      const Int& field,
-		      const Vector<Double>& freq,
-		      const Int& nchan) {
+void VisCal::syncMeta(const int& spw,
+		      const double& time,
+		      const int& field,
+		      const Vector<double>& freq,
+		      const int& nchan) {
 
   if (prtlev()>4) cout << "     VC::syncMeta(...)" << endl;
 
@@ -813,7 +813,7 @@ void VisCal::syncMeta(const Int& spw,
   if (prtlev()>5) cout << "      meta: t,fld,freq=" << time << field << freq << endl;
 }
 
-void VisCal::setCalChannelization(const Int& nChanDat) {
+void VisCal::setCalChannelization(const int& nChanDat) {
 
   if (prtlev()>4) cout << "     VC::setCalChannelization()" << endl;
 
@@ -881,7 +881,7 @@ void VisCal::checkCurrCal() {
 
 }
 
-void VisCal::syncCal(const Bool& doInv) {
+void VisCal::syncCal(const bool& doInv) {
 
   if (prtlev()>4) cout << "    VC::syncCal(doInv)" << endl;
 
@@ -958,12 +958,12 @@ void VisCal::initVisCal() {
   // Number of baselines (including ACs)
   nBln_ = nAnt_*(nAnt_+1)/2;
 
-  for (Int ispw=0;ispw<nSpw(); ispw++) {
+  for (int ispw=0;ispw<nSpw(); ispw++) {
     currCPar_[ispw] = new Cube<Complex>();
-    currRPar_[ispw] = new Cube<Float>();
-    currParOK_[ispw] = new Cube<Bool>();
+    currRPar_[ispw] = new Cube<float>();
+    currParOK_[ispw] = new Cube<bool>();
     V_[ispw] = new VisVector(VisVector::Four);
-    currWtScale_[ispw] = new Cube<Float>();
+    currWtScale_[ispw] = new Cube<float>();
   }
 
 }
@@ -972,7 +972,7 @@ void VisCal::deleteVisCal() {
 
   if (prtlev()>2) cout << " VC::deleteVisCal()" << endl;
 
-  for (Int ispw=0; ispw<nSpw(); ispw++) {
+  for (int ispw=0; ispw<nSpw(); ispw++) {
     if (currCPar_[ispw])     delete currCPar_[ispw];
     if (currRPar_[ispw])     delete currRPar_[ispw];
     if (currParOK_[ispw])    delete currParOK_[ispw];
@@ -986,7 +986,7 @@ void VisCal::deleteVisCal() {
   currWtScale_=NULL;
 }
 
-void VisCal::setCurrField(const Int& ifld) {
+void VisCal::setCurrField(const int& ifld) {
   currField_.set(ifld);
 }
 
@@ -1007,7 +1007,7 @@ VisMueller::VisMueller(VisSet& vs) :
   initVisMueller();
 }
 
-VisMueller::VisMueller(String msname,Int MSnAnt,Int MSnSpw) :
+VisMueller::VisMueller(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),
   M_(MSnSpw,NULL),
   currMElem_(MSnSpw,NULL),
@@ -1025,7 +1025,7 @@ VisMueller::VisMueller(const MSMetaInfoForCal& msmc) :
   M_(nSpw(),NULL),
   currMElem_(nSpw(),NULL),
   currMElemOK_(nSpw(),NULL),
-  MValid_(nSpw(),False)
+  MValid_(nSpw(),false)
 {
 
   if (prtlev()>2) cout << "VM::VM(MSMetaInfoForCal)" << endl;
@@ -1034,7 +1034,7 @@ VisMueller::VisMueller(const MSMetaInfoForCal& msmc) :
 }
 
 
-VisMueller::VisMueller(const Int& nAnt) :
+VisMueller::VisMueller(const int& nAnt) :
   VisCal(nAnt),
   M_(1,NULL),
   currMElem_(1,NULL),
@@ -1080,7 +1080,7 @@ void VisMueller::state() {
 
 // Apply this calibration to VisBuffer visibilities
 void VisMueller::applyCal(VisBuffer& vb, Cube<Complex>& Vout,
-			  Bool trial) {
+			  bool trial) {
 
   if (prtlev()>3) cout << "  VM::applyCal()" << endl;
 
@@ -1094,19 +1094,19 @@ void VisMueller::applyCal(VisBuffer& vb, Cube<Complex>& Vout,
   */
 
   // Data info/indices
-  Int* dataChan;
-  Bool* flagR=&vb.flagRow()(0);
-  Bool* flag=&vb.flag()(0,0);
-  Int* a1=&vb.antenna1()(0);
-  Int* a2=&vb.antenna2()(0);
-  Matrix<Float> wtmat;
+  int* dataChan;
+  bool* flagR=&vb.flagRow()(0);
+  bool* flag=&vb.flag()(0,0);
+  int* a1=&vb.antenna1()(0);
+  int* a2=&vb.antenna2()(0);
+  Matrix<float> wtmat;
 
   // Access to weights
   if (calWt() && !trial) 
     wtmat.reference(vb.weightMat());
 
-  ArrayIterator<Float> wt(wtmat,1);
-  Vector<Float> wtvec;
+  ArrayIterator<float> wt(wtmat,1);
+  Vector<float> wtvec;
 
   if (V().type()==VisVector::One) {
     M().setScalarData(true);
@@ -1115,16 +1115,16 @@ void VisMueller::applyCal(VisBuffer& vb, Cube<Complex>& Vout,
     M().setScalarData(false);
 
   // iterate rows
-  Int& nRow(vb.nRow());
-  Int& nChanDat(vb.nChannel());
-  Int ibln;
-  for (Int row=0; row<nRow; row++,flagR++,a1++,a2++) {
+  int& nRow(vb.nRow());
+  int& nChanDat(vb.nChannel());
+  int ibln;
+  for (int row=0; row<nRow; row++,flagR++,a1++,a2++) {
     
     // The basline number
     ibln=blnidx(*a1,*a2);
     
     // Solution channel registration
-    Int solCh0(0);
+    int solCh0(0);
     dataChan=&vb.channel()(0);
     
     // If cal _parameters_ are not freqDep (e.g., a delay)
@@ -1138,7 +1138,7 @@ void VisMueller::applyCal(VisBuffer& vb, Cube<Complex>& Vout,
       V().sync(Vout(0,0,row));
     
     
-    for (Int chn=0; chn<nChanDat; chn++,flag++,V()++,dataChan++) {
+    for (int chn=0; chn<nChanDat; chn++,flag++,V()++,dataChan++) {
       
       if (trial) 
 	M().applyFlag(*flag);
@@ -1167,8 +1167,8 @@ void VisMueller::applyCal(VisBuffer& vb, Cube<Complex>& Vout,
 
 // Apply this calibration to VisBuffer visibilities
 void VisMueller::applyCal2(vi::VisBuffer2& vb, 
-			   Cube<Complex>& Vout, Cube<Float>& Wout,
-			   Bool trial) {
+			   Cube<Complex>& Vout, Cube<float>& Wout,
+			   bool trial) {
 
   if (prtlev()>3) cout << "  VM::applyCal()" << endl;
 
@@ -1181,22 +1181,22 @@ void VisMueller::applyCal2(vi::VisBuffer2& vb,
        << endl;
   */
 
-  Vector<Bool> flagRv(vb.flagRow());
-  Vector<Int>  a1v(vb.antenna1());
-  Vector<Int>  a2v(vb.antenna2());
-  Cube<Bool> flagCube(vb.flagCube());
+  Vector<bool> flagRv(vb.flagRow());
+  Vector<int>  a1v(vb.antenna1());
+  Vector<int>  a2v(vb.antenna2());
+  Cube<bool> flagCube(vb.flagCube());
   Cube<Complex> visCube(Vout);
-  ArrayIterator<Float> wt(Wout,2);
-  Matrix<Float> wtmat;
+  ArrayIterator<float> wt(Wout,2);
+  Matrix<float> wtmat;
 
   // Data info/indices
-  Int* dataChan;
-  Bool* flagR=&flagRv(0);
-  Int* a1=&a1v(0);
-  Int* a2=&a2v(0);
+  int* dataChan;
+  bool* flagR=&flagRv(0);
+  int* a1=&a1v(0);
+  int* a2=&a2v(0);
 
   // Ensure VisVector for data acces has correct form
-  Int ncorr(vb.nCorrelations());
+  int ncorr(vb.nCorrelations());
   if (V().type() != ncorr)
     V().setType(visType(ncorr));
 
@@ -1207,17 +1207,17 @@ void VisMueller::applyCal2(vi::VisBuffer2& vb,
     M().setScalarData(false);
 
   // iterate rows
-  Int nRow=vb.nRows();
-  Int nChanDat=vb.nChannels();
-  Int ibln;
-  Vector<Int> dataChanv(vb.getChannelNumbers(0));  // All rows have same chans
-  for (Int row=0; row<nRow; row++,flagR++,a1++,a2++) {
+  int nRow=vb.nRows();
+  int nChanDat=vb.nChannels();
+  int ibln;
+  Vector<int> dataChanv(vb.getChannelNumbers(0));  // All rows have same chans
+  for (int row=0; row<nRow; row++,flagR++,a1++,a2++) {
     
     // The basline number
     ibln=blnidx(*a1,*a2);
     
     // Solution channel registration
-    Int solCh0(0);
+    int solCh0(0);
     dataChan=&dataChanv(0);
     
     // If cal _parameters_ are not freqDep (e.g., a delay)
@@ -1229,7 +1229,7 @@ void VisMueller::applyCal2(vi::VisBuffer2& vb,
     M().sync(currMElem()(0,solCh0,ibln),currMElemOK()(0,solCh0,ibln));
     V().sync(visCube(0,0,row),flagCube(0,0,row));
     
-    for (Int chn=0; chn<nChanDat; chn++,V()++,dataChan++) {
+    for (int chn=0; chn<nChanDat; chn++,V()++,dataChan++) {
       
       if (trial) 
 	M().flag(V());
@@ -1257,7 +1257,7 @@ void VisMueller::applyCal2(vi::VisBuffer2& vb,
 
 }
 
-void VisMueller::syncCalMat(const Bool& doInv) {
+void VisMueller::syncCalMat(const bool& doInv) {
 
   if (prtlev()>5) cout << "     VM::syncCalMat()" 
 		       << " (MValid()=" << MValid() << ")" << endl;
@@ -1267,7 +1267,7 @@ void VisMueller::syncCalMat(const Bool& doInv) {
 
 }
 
-void VisMueller::syncMueller(const Bool& doInv) {
+void VisMueller::syncMueller(const bool& doInv) {
 
   // RI
   //prtlev()=10;
@@ -1328,21 +1328,21 @@ void VisMueller::calcAllMueller() {
   //  do Mueller calc if OK
 
   Vector<Complex> oneMueller;
-  Vector<Bool> oneMOK;
+  Vector<bool> oneMOK;
   Vector<Complex> onePar;
-  Vector<Bool> onePOK;
+  Vector<bool> onePOK;
 
   ArrayIterator<Complex> Miter(currMElem(),1);
-  ArrayIterator<Bool>    MOKiter(currMElemOK(),1);
+  ArrayIterator<bool>    MOKiter(currMElemOK(),1);
   ArrayIterator<Complex> Piter(currCPar(),1);
-  ArrayIterator<Bool>    POKiter(currParOK(),1);
+  ArrayIterator<bool>    POKiter(currParOK(),1);
   
   // All required baselines
-  for (Int ibln=0; ibln<nCalMat(); ibln++) {
+  for (int ibln=0; ibln<nCalMat(); ibln++) {
 
     // The following assumes that nChanPar()=1 or nChanMat()
 
-    for (Int ich=0; ich<nChanMat(); ich++) {
+    for (int ich=0; ich<nChanMat(); ich++) {
 
       oneMueller.reference(Miter.array());
       oneMOK.reference(MOKiter.array());
@@ -1372,8 +1372,8 @@ void VisMueller::calcAllMueller() {
 
 }
 
-void VisMueller::calcOneMueller(Vector<Complex>& /*mat*/, Vector<Bool>& /*mOk*/,
-				const Vector<Complex>& /*par*/, const Vector<Bool>& /*pOk*/) {
+void VisMueller::calcOneMueller(Vector<Complex>& /*mat*/, Vector<bool>& /*mOk*/,
+				const Vector<Complex>& /*par*/, const Vector<bool>& /*pOk*/) {
 
   if (prtlev()>10) cout << "        VM::calcOneMueller()" << endl;
 
@@ -1395,8 +1395,8 @@ void VisMueller::invMueller() {
   if (prtlev()>6) cout << "       VM::invMueller()" << endl;
 
   M().sync(currMElem()(0,0,0),currMElemOK()(0,0,0));
-  for (Int ibln=0;ibln<nCalMat();ibln++) 
-    for (Int ichan=0; ichan<nChanMat(); ++ichan, M()++) 
+  for (int ibln=0;ibln<nCalMat();ibln++) 
+    for (int ichan=0; ichan<nChanMat(); ++ichan, M()++) 
       // If matrix elements look ok so far, attempt to invert
       //  (if invert fails, matrix is zeroed and meOk is set accordingly)
       M().invert();
@@ -1412,8 +1412,8 @@ void VisMueller::setMatByOk() {
     cout << "       VM::setMatByOk()" << endl;
 
   M().sync(currMElem()(0,0,0),currMElemOK()(0,0,0));
-  for (Int ibln=0;ibln<nCalMat();ibln++) 
-    for (Int ichan=0; ichan<nChanMat(); ++ichan, M()++) 
+  for (int ibln=0;ibln<nCalMat();ibln++) 
+    for (int ichan=0; ichan<nChanMat(); ++ichan, M()++) 
       // If matrix elements look ok so far, attempt to invert
       //  (if invert fails, matrix is zeroed and meOk is set accordingly)
       M().setMatByOk();
@@ -1450,7 +1450,7 @@ void VisMueller::syncWtScale() {
   switch (this->muellerType()) {
   case Mueller::Scalar: 
   case Mueller::Diagonal: {
-    Int nWtCorr=muellerNPar(muellerType());
+    int nWtCorr=muellerNPar(muellerType());
     currWtScale().resize(nWtCorr,1,nBln());
     break;
   }
@@ -1475,7 +1475,7 @@ void VisMueller::calcWtScale() {
   // Insist on single channel operation
   AlwaysAssert( (nChanMat()==1), AipsError );
 
-  Cube<Float> cWS;
+  Cube<float> cWS;
   cWS.reference(currWtScale());
 
   // Simple pre-inversion square of currMElem
@@ -1484,21 +1484,21 @@ void VisMueller::calcWtScale() {
 
 }
 
-void VisMueller::updateWt(Vector<Float>& wt,const Int& a1,const Int& a2) {
+void VisMueller::updateWt(Vector<float>& wt,const int& a1,const int& a2) {
 
   // Assumes single channel
-  Vector<Float> ws(currWtScale().xyPlane(blnidx(a1,a2)).column(0));
+  Vector<float> ws(currWtScale().xyPlane(blnidx(a1,a2)).column(0));
 
   switch (V().type()) {
   case VisVector::One: {
     wt(0)*=ws(0);
   }
   case VisVector::Two: {
-    for (uInt ip=0;ip<2;++ip) 
+    for (unsigned int ip=0;ip<2;++ip) 
       wt(ip)*=ws(ip*3);
   }
   default: {
-  for (uInt ip=0;ip<wt.nelements();++ip)
+  for (unsigned int ip=0;ip<wt.nelements();++ip)
     wt(ip)*=ws(ip);
   }
   }
@@ -1510,9 +1510,9 @@ void VisMueller::initVisMueller() {
 
   if (prtlev()>2) cout << " VM::initVisMueller()" << endl;
 
-  for (Int ispw=0;ispw<nSpw(); ispw++) {
+  for (int ispw=0;ispw<nSpw(); ispw++) {
     currMElem_[ispw] = new Cube<Complex>();
-    currMElemOK_[ispw] = new Cube<Bool>();
+    currMElemOK_[ispw] = new Cube<bool>();
   }
 }
 
@@ -1520,7 +1520,7 @@ void VisMueller::deleteVisMueller() {
 
   if (prtlev()>2) cout << " VM::deleteVisMueller()" << endl;
 
-  for (Int ispw=0; ispw<nSpw(); ispw++) {
+  for (int ispw=0; ispw<nSpw(); ispw++) {
     if (currMElem_[ispw])   delete currMElem_[ispw];
     if (currMElemOK_[ispw]) delete currMElemOK_[ispw];
     if (M_[ispw]) delete M_[ispw];
@@ -1550,7 +1550,7 @@ VisJones::VisJones(VisSet& vs) :
   initVisJones();
 }
 
-VisJones::VisJones(String msname,Int MSnAnt,Int MSnSpw) :
+VisJones::VisJones(String msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw), 
   VisMueller(msname,MSnAnt,MSnSpw),
   J1_(MSnSpw,NULL),
@@ -1572,14 +1572,14 @@ VisJones::VisJones(const MSMetaInfoForCal& msmc) :
   J2_(nSpw(),NULL),
   currJElem_(nSpw(),NULL),
   currJElemOK_(nSpw(),NULL),
-  JValid_(nSpw(),False)
+  JValid_(nSpw(),false)
 {
   if (prtlev()>2) cout << "VJ::VJ(MSMetaInfoForCal)" << endl;
 
   initVisJones();
 }
 
-VisJones::VisJones(const Int& nAnt) :
+VisJones::VisJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   J1_(1,NULL),
@@ -1635,7 +1635,7 @@ void VisJones::state() {
 
 // Apply this calibration to VisBuffer visibilities
 void VisJones::applyCal(VisBuffer& vb, Cube<Complex>& Vout,
-			Bool trial) {
+			bool trial) {
 
   if (prtlev()>3) cout << "  VJ::applyCal()" << endl;
 
@@ -1656,19 +1656,19 @@ void VisJones::applyCal(VisBuffer& vb, Cube<Complex>& Vout,
     // TBD: applyByJones()=true necessarily
 
     // Data info/indices
-    Int* dataChan;
-    Bool* flagR=&vb.flagRow()(0);
-    Bool* flag=&vb.flag()(0,0);
-    Int* a1=&vb.antenna1()(0);
-    Int* a2=&vb.antenna2()(0);
-    Matrix<Float> wtmat;
+    int* dataChan;
+    bool* flagR=&vb.flagRow()(0);
+    bool* flag=&vb.flag()(0,0);
+    int* a1=&vb.antenna1()(0);
+    int* a2=&vb.antenna2()(0);
+    Matrix<float> wtmat;
 
     // Prepare to cal weights
     if (!trial)
       wtmat.reference(vb.weightMat());
   
-    ArrayIterator<Float> wt(wtmat,1);
-    Vector<Float> wtvec;
+    ArrayIterator<float> wt(wtmat,1);
+    Vector<float> wtvec;
 
     // Alert Jones matrices to whether data is scalar or not
     //  (this is relevant only for proper handling of flags
@@ -1683,13 +1683,13 @@ void VisJones::applyCal(VisBuffer& vb, Cube<Complex>& Vout,
     }
 
     // iterate rows
-    Int& nRow(vb.nRow());
-    Int& nChanDat(vb.nChannel());
+    int& nRow(vb.nRow());
+    int& nChanDat(vb.nChannel());
     //    cout << currSpw() << " startChan() = " << startChan() << " nChanMat() = " << nChanMat() << " nChanDat="<<nChanDat <<endl;
-    for (Int row=0; row<nRow; row++,flagR++,a1++,a2++) {
+    for (int row=0; row<nRow; row++,flagR++,a1++,a2++) {
       
       // Solution channel registration
-      Int solCh0(0);
+      int solCh0(0);
       dataChan=&vb.channel()(0);
       
       // If cal _parameters_ are not freqDep (e.g., a delay)
@@ -1704,7 +1704,7 @@ void VisJones::applyCal(VisBuffer& vb, Cube<Complex>& Vout,
 	V().sync(Vout(0,0,row));
 
 
-      for (Int chn=0; chn<nChanDat; chn++,flag++,V()++,dataChan++) {
+      for (int chn=0; chn<nChanDat; chn++,flag++,V()++,dataChan++) {
 	  
 	if (trial) {
 	  // only update flag info
@@ -1743,8 +1743,8 @@ void VisJones::applyCal(VisBuffer& vb, Cube<Complex>& Vout,
 
 // Apply this calibration to VisBuffer visibilities
 void VisJones::applyCal2(vi::VisBuffer2& vb, 
-			 Cube<Complex>& Vout, Cube<Float>& Wout,
-			 Bool trial) {
+			 Cube<Complex>& Vout, Cube<float>& Wout,
+			 bool trial) {
 
   if (prtlev()>3) cout << "  VJ::applyCal()" << endl;
 
@@ -1766,22 +1766,22 @@ void VisJones::applyCal2(vi::VisBuffer2& vb,
     // TBD: applyByJones()=true necessarily
 
     // References to VB2's contents' _data_
-    Vector<Bool> flagRv(vb.flagRow());
-    Vector<Int>  a1v(vb.antenna1());
-    Vector<Int>  a2v(vb.antenna2());
-    Cube<Bool> flagCube(vb.flagCube());
+    Vector<bool> flagRv(vb.flagRow());
+    Vector<int>  a1v(vb.antenna1());
+    Vector<int>  a2v(vb.antenna2());
+    Cube<bool> flagCube(vb.flagCube());
     Cube<Complex> visCube(Vout);
-    ArrayIterator<Float> wt(Wout,2);
-    Matrix<Float> wtmat;
+    ArrayIterator<float> wt(Wout,2);
+    Matrix<float> wtmat;
 
     // Data info/indices
-    Int* dataChan;
-    Bool* flagR=&flagRv(0);
-    Int* a1=&a1v(0);
-    Int* a2=&a2v(0);
+    int* dataChan;
+    bool* flagR=&flagRv(0);
+    int* a1=&a1v(0);
+    int* a2=&a2v(0);
 
     // Ensure VisVector for data acces has correct form
-    Int ncorr(vb.nCorrelations());
+    int ncorr(vb.nCorrelations());
     if (V().type() != ncorr)
       V().setType(visType(ncorr));
 
@@ -1799,14 +1799,14 @@ void VisJones::applyCal2(vi::VisBuffer2& vb,
     }
 
     // iterate rows
-    Int nRow=vb.nRows();
-    Int nChanDat=vb.nChannels();
-    Vector<Int> dataChanv(vb.getChannelNumbers(0));  // All rows have same chans
+    int nRow=vb.nRows();
+    int nChanDat=vb.nChannels();
+    Vector<int> dataChanv(vb.getChannelNumbers(0));  // All rows have same chans
     //    cout << currSpw() << " startChan() = " << startChan() << " nChanMat() = " << nChanMat() << " nChanDat="<<nChanDat <<endl;
-    for (Int row=0; row<nRow; row++,flagR++,a1++,a2++) {
+    for (int row=0; row<nRow; row++,flagR++,a1++,a2++) {
       
       // Solution channel registration
-      Int solCh0(0);
+      int solCh0(0);
       dataChan=&dataChanv(0);
       
       // If cal _parameters_ are not freqDep (e.g., a delay)
@@ -1819,7 +1819,7 @@ void VisJones::applyCal2(vi::VisBuffer2& vb,
       J2().sync(currJElem()(0,solCh0,*a2),currJElemOK()(0,solCh0,*a2));
       V().sync(visCube(0,0,row),flagCube(0,0,row));
 
-      for (Int chn=0; chn<nChanDat; chn++,V()++,dataChan++) {
+      for (int chn=0; chn<nChanDat; chn++,V()++,dataChan++) {
 	  
 	if (trial) {
 	  // only update flag info
@@ -1857,7 +1857,7 @@ void VisJones::applyCal2(vi::VisBuffer2& vb,
 }
 
 
-void VisJones::syncCalMat(const Bool& doInv) {
+void VisJones::syncCalMat(const bool& doInv) {
 
   if (prtlev()>5) cout << "     VJ::syncCalMat()"
 		       << " (JValid()=" << JValid() << ")" << endl;
@@ -1882,7 +1882,7 @@ void VisJones::syncCalMat(const Bool& doInv) {
 }
 
 
-void VisJones::syncJones(const Bool& doInv) {
+void VisJones::syncJones(const bool& doInv) {
 
   if (prtlev()>6) cout << "      VJ::syncJones()" << endl;
 
@@ -1955,20 +1955,20 @@ void VisJones::calcAllJones() {
   //  do Jones calc if OK
 
   Vector<Complex> oneJones;
-  Vector<Bool> oneJOK;
+  Vector<bool> oneJOK;
   Vector<Complex> onePar;
-  Vector<Bool> onePOK;
+  Vector<bool> onePOK;
 
   ArrayIterator<Complex> Jiter(currJElem(),1);
-  ArrayIterator<Bool>    JOKiter(currJElemOK(),1);
+  ArrayIterator<bool>    JOKiter(currJElemOK(),1);
   ArrayIterator<Complex> Piter(currCPar(),1);
-  ArrayIterator<Bool>    POKiter(currParOK(),1);
+  ArrayIterator<bool>    POKiter(currParOK(),1);
   
-  for (Int iant=0; iant<nAnt(); iant++) {
+  for (int iant=0; iant<nAnt(); iant++) {
 
     // The following assumes that nChanPar()=1 or nChanMat()
 
-    for (Int ich=0; ich<nChanMat(); ich++) {
+    for (int ich=0; ich<nChanMat(); ich++) {
       
       oneJones.reference(Jiter.array());
       oneJOK.reference(JOKiter.array());
@@ -1995,8 +1995,8 @@ void VisJones::calcAllJones() {
   }
 }
 
-void VisJones::calcOneJones(Vector<Complex>& /*mat*/, Vector<Bool>& /*mOk*/,
-			    const Vector<Complex>& /*par*/, const Vector<Bool>& /*pOk*/ ) {
+void VisJones::calcOneJones(Vector<Complex>& /*mat*/, Vector<bool>& /*mOk*/,
+			    const Vector<Complex>& /*par*/, const Vector<bool>& /*pOk*/ ) {
 
   if (prtlev()>10) cout << "        VJ::calcOneJones()" << endl;
 
@@ -2015,8 +2015,8 @@ void VisJones::invJones() {
   if (prtlev()>6) cout << "       VJ::invJones()" << endl;
 
   J1().sync(currJElem()(0,0,0),currJElemOK()(0,0,0));
-  for (Int iant=0;iant<nAnt();iant++) 
-    for (Int ichan=0; ichan<nChanMat();++ichan,J1()++) 
+  for (int iant=0;iant<nAnt();iant++) 
+    for (int ichan=0; ichan<nChanMat();++ichan,J1()++) 
       // If matrix elements look ok so far, attempt to invert
       //  (if invert fails, currJElemOK will be set accordingly)
       J1().invert();
@@ -2029,8 +2029,8 @@ void VisJones::setMatByOk() {
     cout << "       VJ::setMatByOk" << endl;
 
   J1().sync(currJElem()(0,0,0),currJElemOK()(0,0,0));
-  for (Int iant=0;iant<nAnt();iant++) 
-    for (Int ichan=0; ichan<nChanMat();++ichan,J1()++) 
+  for (int iant=0;iant<nAnt();iant++) 
+    for (int ichan=0; ichan<nChanMat();++ichan,J1()++) 
       // If matrix elements look ok so far, attempt to invert
       //  (if invert fails, currJElemOK will be set accordingly)
       J1().setMatByOk();
@@ -2042,11 +2042,11 @@ void VisJones::calcAllMueller() {
   if (prtlev()>6) cout << "       VJ::calcAllMueller()" << endl;
 
   M().sync(currMElem()(0,0,0));
-  for (Int a1=0;a1<nAnt();++a1) {
+  for (int a1=0;a1<nAnt();++a1) {
     J1().sync(currJElem()(0,0,a1),currJElemOK()(0,0,a1));
-    for (Int a2=a1;a2<nAnt();++a2) {
+    for (int a2=a1;a2<nAnt();++a2) {
       J2().sync(currJElem()(0,0,a2),currJElemOK()(0,0,a2));
-      for (Int ich=0;ich<nChanMat();ich++,J1()++,J2()++,M()++)
+      for (int ich=0;ich<nChanMat();ich++,J1()++,J2()++,M()++)
 	M().fromJones(J1(),J2());
     }
   }
@@ -2091,7 +2091,7 @@ void VisJones::syncWtScale() {
   switch (this->jonesType()) {
   case Jones::Scalar: 
   case Jones::Diagonal: {
-    Int nWtScale=jonesNPar(jonesType());
+    int nWtScale=jonesNPar(jonesType());
     currWtScale().resize(nWtScale,1,nAnt());
     break;
   }
@@ -2120,7 +2120,7 @@ void VisJones::calcWtScale() {
   AlwaysAssert( (nChanMat()==1), AipsError );
 
   // Just a reference
-  Cube<Float> cWS(currWtScale());
+  Cube<float> cWS(currWtScale());
 
   // We use simple (pre-inversion) square of currJElem
   cWS=real(currJElem()*conj(currJElem()));
@@ -2128,10 +2128,10 @@ void VisJones::calcWtScale() {
 
 }
 
-void VisJones::updateWt(Vector<Float>& wt,const Int& a1,const Int& a2) {
+void VisJones::updateWt(Vector<float>& wt,const int& a1,const int& a2) {
 
-  Vector<Float> ws1(currWtScale().xyPlane(a1).column(0));
-  Vector<Float> ws2(currWtScale().xyPlane(a2).column(0));
+  Vector<float> ws1(currWtScale().xyPlane(a1).column(0));
+  Vector<float> ws2(currWtScale().xyPlane(a2).column(0));
 
 /*
   if (a1==0 && a2==1) {
@@ -2154,20 +2154,20 @@ void VisJones::updateWt(Vector<Float>& wt,const Int& a1,const Int& a2) {
   case Jones::Scalar: {
     // pol-indep corrections very simple; all correlations
     //  corrected by same value
-    Float ws=(ws1(0)*ws2(0));
+    float ws=(ws1(0)*ws2(0));
     wt*=ws;
     break;
   }
   case Jones::Diagonal: {
     switch (V().type()) {
     case VisVector::Two: {
-      for (uInt ip=0;ip<2;++ip) 
+      for (unsigned int ip=0;ip<2;++ip) 
 	wt(ip)*=(ws1(ip)*ws2(ip));
       break;
     }
     default: {
       // NB: This always will apply the first weight scale info the a single corr
-      for (uInt ip=0;ip<wt.nelements();++ip) {
+      for (unsigned int ip=0;ip<wt.nelements();++ip) {
 	wt(ip)*=ws1(ip/2);
 	wt(ip)*=ws2(ip%2);
       }
@@ -2188,15 +2188,15 @@ void VisJones::updateWt(Vector<Float>& wt,const Int& a1,const Int& a2) {
 }
 
 // WEIGHT_SPECTRUM-capable version
-void VisJones::updateWt2(Matrix<Float>& wt,const Int& a1,const Int& a2) {
+void VisJones::updateWt2(Matrix<float>& wt,const int& a1,const int& a2) {
 
-  Int nVco=wt.shape()[0];  // ==nChanDat()?
-  Int nVch=wt.shape()[1];  // ==nCorrDat()?
+  int nVco=wt.shape()[0];  // ==nChanDat()?
+  int nVch=wt.shape()[1];  // ==nCorrDat()?
 
-  Matrix<Float> ws1(currWtScale().xyPlane(a1));
-  Matrix<Float> ws2(currWtScale().xyPlane(a2));
+  Matrix<float> ws1(currWtScale().xyPlane(a1));
+  Matrix<float> ws2(currWtScale().xyPlane(a2));
 
-  Int nCch=ws1.shape()[1];  //  ==nChanMat()?
+  int nCch=ws1.shape()[1];  //  ==nChanMat()?
 
   // Channel counts either idential, or single-chan calibration
   //  alwaysAssert( nVch==nCch || nCch==1, AipsError);
@@ -2205,20 +2205,20 @@ void VisJones::updateWt2(Matrix<Float>& wt,const Int& a1,const Int& a2) {
   case Jones::Scalar: {
     // pol-indep corrections very simple; all correlations
     //  corrected by same value, per channel
-    for (Int ich=0;ich<nVch;++ich) {
-      Int iCch=ich%nCch;  // 0 or ich
-      Float ws=(ws1(0,iCch)*ws2(0,iCch));
-      Matrix<Float> wtm(wt(Slice(),Slice(ich,1,1)));
+    for (int ich=0;ich<nVch;++ich) {
+      int iCch=ich%nCch;  // 0 or ich
+      float ws=(ws1(0,iCch)*ws2(0,iCch));
+      Matrix<float> wtm(wt(Slice(),Slice(ich,1,1)));
       wtm*=ws;
     }
     break;
   }
   case Jones::Diagonal: {
 
-    Int nCorrPerPol=max(nVco/2,1);  // >=1
-    for (Int ich=0;ich<nVch;++ich) {
-      Int iCch=ich%nCch;  // 0 or ich
-      for (Int ico=0;ico<nVco;++ico) 
+    int nCorrPerPol=max(nVco/2,1);  // >=1
+    for (int ich=0;ich<nVch;++ich) {
+      int iCch=ich%nCch;  // 0 or ich
+      for (int ico=0;ico<nVco;++ico) 
 	wt(ico,ich) *= ( ws1(ico/nCorrPerPol,iCch) *
 			 ws2(ico%2,iCch) );
     }
@@ -2235,9 +2235,9 @@ void VisJones::initVisJones() {
 
   if (prtlev()>2) cout << " VJ::initVisJones()" << endl;
 
-  for (Int ispw=0;ispw<nSpw(); ispw++) {
+  for (int ispw=0;ispw<nSpw(); ispw++) {
     currJElem_[ispw] = new Cube<Complex>();
-    currJElemOK_[ispw] = new Cube<Bool>();
+    currJElemOK_[ispw] = new Cube<bool>();
   }
 }
 
@@ -2245,7 +2245,7 @@ void VisJones::deleteVisJones() {
   
   if (prtlev()>2) cout << " VJ::deleteVisJones()" << endl;
 
-  for (Int ispw=0; ispw<nSpw(); ispw++) {
+  for (int ispw=0; ispw<nSpw(); ispw++) {
     if (currJElem_[ispw])   delete currJElem_[ispw];   
     if (currJElemOK_[ispw]) delete currJElemOK_[ispw]; 
     if (J1_[ispw])          delete J1_[ispw];

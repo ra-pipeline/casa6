@@ -68,10 +68,10 @@ inline NullLogger &operator<<(NullLogger &logger, T /*value*/) {
 
 namespace {
 inline void fillNChanParList(casacore::String const &msName,
-casacore::Vector<casacore::Int> &nChanParList) {
+casacore::Vector<int> &nChanParList) {
   casacore::MeasurementSet const ms(msName);
   casacore::MSSpectralWindow const &msspw = ms.spectralWindow();
-  casacore::ScalarColumn<casacore::Int> nchanCol(msspw, "NUM_CHAN");
+  casacore::ScalarColumn<int> nchanCol(msspw, "NUM_CHAN");
   debuglog << "nchanCol=" << nchanCol.getColumn() << debugpost;
   nChanParList = nchanCol.getColumn()(
   casacore::Slice(0, nChanParList.nelements()));
@@ -111,10 +111,10 @@ public:
   casacore::String const colName = "DATA") :
       dataCol_(ms, colName) {
   }
-  casacore::Matrix<casacore::Float> operator()(size_t irow) {
+  casacore::Matrix<float> operator()(size_t irow) {
     return casacore::real(dataCol_(irow));
   }
-  casacore::Cube<casacore::Float> getColumn() {
+  casacore::Cube<float> getColumn() {
     return casacore::real(dataCol_.getColumn());
   }
 private:
@@ -128,22 +128,22 @@ public:
   FloatDataColumnAccessor(casacore::Table const &ms) :
       dataCol_(ms, "FLOAT_DATA") {
   }
-  casacore::Matrix<casacore::Float> operator()(size_t irow) {
+  casacore::Matrix<float> operator()(size_t irow) {
     return dataCol_(irow);
   }
-  casacore::Cube<casacore::Float> getColumn() {
+  casacore::Cube<float> getColumn() {
     return dataCol_.getColumn();
   }
 private:
   FloatDataColumnAccessor() {
   }
-  casacore::ArrayColumn<casacore::Float> dataCol_;
+  casacore::ArrayColumn<float> dataCol_;
 };
 
 inline bool isEphemeris(casacore::String const &name) {
   // Check if given name is included in MDirection types
-  casacore::Int nall, nextra;
-  const casacore::uInt *typ;
+  int nall, nextra;
+  const unsigned int *typ;
   auto *types = casacore::MDirection::allMyTypes(nall, nextra, typ);
   auto start_extra = nall - nextra;
   auto capital_name = name;
@@ -167,7 +167,7 @@ inline void updateWeight(casa::NewCalTable &ct) {
   }
 }
 
-casacore::Double rad2arcsec(casacore::Double value_in_rad) {
+double rad2arcsec(double value_in_rad) {
   return casacore::Quantity(value_in_rad, "rad").getValue("arcsec");
 }
 }
@@ -177,13 +177,13 @@ namespace casa {
 SDDoubleCircleGainCal::SDDoubleCircleGainCal(VisSet &vs) :
     VisCal(vs),             // virtual base
     VisMueller(vs),         // virtual base
-    GJones(vs), central_disk_size_(0.0), smooth_(True), currAnt_() {
+    GJones(vs), central_disk_size_(0.0), smooth_(true), currAnt_() {
 }
 
 SDDoubleCircleGainCal::SDDoubleCircleGainCal(const MSMetaInfoForCal& msmc) :
     VisCal(msmc),             // virtual base
     VisMueller(msmc),         // virtual base
-    GJones(msmc), central_disk_size_(0.0), smooth_(True), currAnt_() {
+    GJones(msmc), central_disk_size_(0.0), smooth_(true), currAnt_() {
 }
 
 SDDoubleCircleGainCal::~SDDoubleCircleGainCal() {
@@ -191,7 +191,7 @@ SDDoubleCircleGainCal::~SDDoubleCircleGainCal() {
 
 void SDDoubleCircleGainCal::setSolve() {
   central_disk_size_ = 0.0;
-  smooth_ = True;
+  smooth_ = true;
 
   // call parent setSolve
   SolvableVisCal::setSolve();
@@ -252,11 +252,11 @@ void SDDoubleCircleGainCal::globalPostSolveTinker() {
   // set of spectral data required for the calibration
 
   // setup worker_
-  ROScalarQuantColumn<Double> antennaDiameterColumn(ct_->antenna(),
+  ROScalarQuantColumn<double> antennaDiameterColumn(ct_->antenna(),
       "DISH_DIAMETER");
-  ROArrayQuantColumn<Double> observingFrequencyColumn(ct_->spectralWindow(),
+  ROArrayQuantColumn<double> observingFrequencyColumn(ct_->spectralWindow(),
       "CHAN_FREQ");
-  Int smoothingSize = -1;// use default smoothing size
+  int smoothingSize = -1;// use default smoothing size
   worker_.setCentralRegion(central_disk_size_);
   if (smooth_) {
     worker_.setSmoothing(smoothingSize);
@@ -275,13 +275,13 @@ void SDDoubleCircleGainCal::globalPostSolveTinker() {
 
   Vector<rownr_t> to_be_removed;
   while (!ctiter.pastEnd()) {
-    Int const thisAntenna = ctiter.thisAntenna1();
+    int const thisAntenna = ctiter.thisAntenna1();
     Quantity antennaDiameterQuant = antennaDiameterColumn(thisAntenna); // nominal
     worker_.setAntennaDiameter(antennaDiameterQuant.getValue("m"));
     debuglog<< "antenna diameter = " << worker_.getAntennaDiameter() << "m" << debugpost;
-    Int const thisSpw = ctiter.thisSpw();
+    int const thisSpw = ctiter.thisSpw();
     Vector<Quantity> observingFrequencyQuant = observingFrequencyColumn(thisSpw);
-    Double meanFrequency = 0.0;
+    double meanFrequency = 0.0;
     auto numChan = observingFrequencyQuant.nelements();
     debuglog<< "numChan = " << numChan << debugpost;
     assert(numChan > 0);
@@ -295,16 +295,16 @@ void SDDoubleCircleGainCal::globalPostSolveTinker() {
     debuglog<< "mean frequency " << meanFrequency << debugpost;
     worker_.setObservingFrequency(meanFrequency);
     debuglog<< "observing frequency = " << worker_.getObservingFrequency() / 1e9 << "GHz" << debugpost;
-    Double primaryBeamSize = worker_.getPrimaryBeamSize();
+    double primaryBeamSize = worker_.getPrimaryBeamSize();
     debuglog<< "primary beam size = " << rad2arcsec(primaryBeamSize) << " arcsec" << debugpost;
 
     // get table entry sorted by TIME
-    Vector<Double> time(ctiter.time());
+    Vector<double> time(ctiter.time());
     Cube<Complex> p(ctiter.cparam());
-    Cube<Bool> fl(ctiter.flag());
+    Cube<bool> fl(ctiter.flag());
 
     // take real part of CPARAM
-    Cube<Float> preal = real(p);
+    Cube<float> preal = real(p);
 
     // execute double-circle gain calibration
     worker_.doCalibrate(time, preal, fl);
@@ -316,7 +316,7 @@ void SDDoubleCircleGainCal::globalPostSolveTinker() {
       auto rows = ctiter.table().rowNumbers();
       size_t nelem = to_be_removed.nelements();
       size_t nelem_add = rows.nelements();
-      to_be_removed.resize(nelem + nelem_add, True);
+      to_be_removed.resize(nelem + nelem_add, true);
       to_be_removed(Slice(nelem, nelem_add)) = rows;
       ctiter.next();
       continue;
@@ -345,7 +345,7 @@ void SDDoubleCircleGainCal::keepNCT() {
     cout << " SDDoubleCircleGainCal::keepNCT" << endl;
 
   // Set proper antenna id
-  Vector<Int> a1(nAnt());
+  Vector<int> a1(nAnt());
   a1 = currAnt_;
   //indgen(a1);
 
@@ -362,7 +362,7 @@ void SDDoubleCircleGainCal::syncWtScale()
   currWtScale().resize(currJElem().shape());
 
   // We use simple (pre-inversion) square of currJElem
-  Cube<Float> cWS(currWtScale());
+  Cube<float> cWS(currWtScale());
   cWS=real(currJElem()*conj(currJElem()));
   cWS(!currJElemOK())=1.0;
 }
@@ -388,7 +388,7 @@ void SDDoubleCircleGainCal::selfGatherAndSolve(VisSet& vs,
   initSolvePar();
 
   // re-initialize calibration solution to 0.0 and calibration flags to false
-  for (Int ispw=0;ispw<nSpw();++ispw) {
+  for (int ispw=0;ispw<nSpw();++ispw) {
     currSpw() = ispw;
     solveAllParOK() = false;
     solveAllCPar() = Complex(0.0);
@@ -430,7 +430,7 @@ void SDDoubleCircleGainCal::selfSolveOne(SDBList &sdbs) {
   // do nothing at this moment
   auto const nSDB = sdbs.nSDB();
   debuglog << "nSDB = " << nSDB << debugpost;
-  for (Int i = 0; i < nSDB; ++i) {
+  for (int i = 0; i < nSDB; ++i) {
     auto const &sdb = sdbs(i);
     debuglog << "SDB" << i << ": ";
     debuglog << "fld " << sdb.fieldId()
@@ -484,7 +484,7 @@ void SDDoubleCircleGainCal::executeDoubleCircleGainCal(
   // setup worker class
       SDDoubleCircleGainCalImpl worker;
 
-      Int smoothingSize = -1;// use default smoothing size
+      int smoothingSize = -1;// use default smoothing size
       worker.setCentralRegion(central_disk_size_);
       if (smooth_) {
         worker.setSmoothing(smoothingSize);
@@ -498,12 +498,12 @@ void SDDoubleCircleGainCal::executeDoubleCircleGainCal(
 //
       // make a map between SOURCE_ID and source NAME
       auto const &sourceTable = ms.source();
-      ScalarColumn<Int> idCol(sourceTable,
+      ScalarColumn<int> idCol(sourceTable,
           sourceTable.columnName(MSSource::MSSourceEnums::SOURCE_ID));
       ScalarColumn<String> nameCol(sourceTable,
           sourceTable.columnName(MSSource::MSSourceEnums::NAME));
-      std::map<Int, String> sourceMap;
-      for (uInt irow = 0; irow < sourceTable.nrow(); ++irow) {
+      std::map<int, String> sourceMap;
+      for (unsigned int irow = 0; irow < sourceTable.nrow(); ++irow) {
         auto sourceId = idCol(irow);
         if (sourceMap.find(sourceId) == sourceMap.end()) {
           sourceMap[sourceId] = nameCol(irow);
@@ -515,33 +515,33 @@ void SDDoubleCircleGainCal::executeDoubleCircleGainCal(
       idCol.attach(fieldTable,
           fieldTable.columnName(MSField::MSFieldEnums::SOURCE_ID));
       ROArrayMeasColumn<MDirection> dirCol(fieldTable, "REFERENCE_DIR");
-      std::map<Int, Int> fieldMap;
-      for (uInt irow = 0; irow < fieldTable.nrow(); ++irow) {
+      std::map<int, int> fieldMap;
+      for (unsigned int irow = 0; irow < fieldTable.nrow(); ++irow) {
         auto sourceId = idCol(irow);
-        fieldMap[static_cast<Int>(irow)] = sourceId;
+        fieldMap[static_cast<int>(irow)] = sourceId;
       }
 
       // access to subtable columns
-      ROScalarQuantColumn<Double> antennaDiameterColumn(ms.antenna(),
+      ROScalarQuantColumn<double> antennaDiameterColumn(ms.antenna(),
           "DISH_DIAMETER");
-      ROArrayQuantColumn<Double> observingFrequencyColumn(ms.spectralWindow(),
+      ROArrayQuantColumn<double> observingFrequencyColumn(ms.spectralWindow(),
           "CHAN_FREQ");
 
       // traverse MS
-      Int cols[] = {MS::FIELD_ID, MS::ANTENNA1, MS::FEED1, MS::DATA_DESC_ID};
-      Int *colsp = cols;
-      Block<Int> sortCols(4, colsp, false);
+      int cols[] = {MS::FIELD_ID, MS::ANTENNA1, MS::FEED1, MS::DATA_DESC_ID};
+      int *colsp = cols;
+      Block<int> sortCols(4, colsp, false);
       MSIter msIter(ms, sortCols, 0.0, false, false);
       for (msIter.origin(); msIter.more(); msIter++) {
         MeasurementSet const currentMS = msIter.table();
 
-        uInt nrow = currentMS.nrow();
+        unsigned int nrow = currentMS.nrow();
         debuglog<< "nrow = " << nrow << debugpost;
         if (nrow == 0) {
           debuglog<< "Skip" << debugpost;
           continue;
         }
-        Int ispw = msIter.spectralWindowId();
+        int ispw = msIter.spectralWindowId();
         if (nChanParList()[ispw] == 4) {
           // Skip WVR
           debuglog<< "Skip " << ispw
@@ -552,11 +552,11 @@ void SDDoubleCircleGainCal::executeDoubleCircleGainCal(
         logSink() << "Process spw " << ispw
         << "(nchan " << nChanParList()[ispw] << ")" << LogIO::POST;
 
-        Int ifield = msIter.fieldId();
-        ScalarColumn<Int> antennaCol(currentMS, "ANTENNA1");
+        int ifield = msIter.fieldId();
+        ScalarColumn<int> antennaCol(currentMS, "ANTENNA1");
         //currAnt_ = antennaCol(0);
-        Int iantenna = antennaCol(0);
-        ScalarColumn<Int> feedCol(currentMS, "FEED1");
+        int iantenna = antennaCol(0);
+        ScalarColumn<int> feedCol(currentMS, "FEED1");
         debuglog<< "FIELD_ID " << msIter.fieldId()
         << " ANTENNA1 " << iantenna//currAnt_
         << " FEED1 " << feedCol(0)
@@ -570,13 +570,13 @@ void SDDoubleCircleGainCal::executeDoubleCircleGainCal(
         pcalc.setDirectionListMatrixShape(PointingDirectionCalculator::ROW_MAJOR);
     debuglog<< "SOURCE_ID " << fieldMap[ifield] << " SOURCE_NAME " << sourceMap[fieldMap[ifield]] << debugpost;
     auto const isEphem = ::isEphemeris(sourceMap[fieldMap[ifield]]);
-    Matrix<Double> offset_direction;
+    Matrix<double> offset_direction;
     if (isEphem) {
       pcalc.setMovingSource(sourceMap[fieldMap[ifield]]);
       offset_direction = pcalc.getDirection();
     } else {
       pcalc.unsetMovingSource();
-      Matrix<Double> direction = pcalc.getDirection();
+      Matrix<double> direction = pcalc.getDirection();
 
       // absolute coordinate -> offset from center
       OrthographicProjector projector(1.0f);
@@ -601,24 +601,24 @@ void SDDoubleCircleGainCal::executeDoubleCircleGainCal(
 //      debuglog<< "offset_direction[" << i << "]=" << direction_p[i] << debugpost;
 //    }
 
-    ScalarColumn<Double> timeCol(currentMS, "TIME");
-    Vector<Double> time = timeCol.getColumn();
+    ScalarColumn<double> timeCol(currentMS, "TIME");
+    Vector<double> time = timeCol.getColumn();
     Accessor dataCol(currentMS);
-    Cube<Float> data = dataCol.getColumn();
-    ArrayColumn<Bool> flagCol(currentMS, "FLAG");
-    Cube<Bool> flag = flagCol.getColumn();
+    Cube<float> data = dataCol.getColumn();
+    ArrayColumn<bool> flagCol(currentMS, "FLAG");
+    Cube<bool> flag = flagCol.getColumn();
 //    debuglog<< "data = " << data << debugpost;
 
-    Vector<Double> gainTime;
-    Cube<Float> gain;
-    Cube<Bool> gain_flag;
+    Vector<double> gainTime;
+    Cube<float> gain;
+    Cube<bool> gain_flag;
 
     // tell some basic information to worker object
     Quantity antennaDiameterQuant = antennaDiameterColumn(iantenna);
     worker.setAntennaDiameter(antennaDiameterQuant.getValue("m"));
     debuglog<< "antenna diameter = " << worker.getAntennaDiameter() << "m" << debugpost;
     Vector<Quantity> observingFrequencyQuant = observingFrequencyColumn(ispw);
-    Double meanFrequency = 0.0;
+    double meanFrequency = 0.0;
     auto numChan = observingFrequencyQuant.nelements();
     debuglog<< "numChan = " << numChan << debugpost;
     assert(numChan > 0);
@@ -632,7 +632,7 @@ void SDDoubleCircleGainCal::executeDoubleCircleGainCal(
     debuglog<< "mean frequency " << meanFrequency << debugpost;
     worker.setObservingFrequency(meanFrequency);
     debuglog<< "observing frequency = " << worker.getObservingFrequency() / 1e9 << "GHz" << debugpost;
-    Double primaryBeamSize = worker.getPrimaryBeamSize();
+    double primaryBeamSize = worker.getPrimaryBeamSize();
     debuglog<< "primary beam size = " << rad2arcsec(primaryBeamSize) << " arcsec" << debugpost;
 
     auto const effective_radius = worker.getRadius();

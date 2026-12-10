@@ -104,7 +104,7 @@ public:
     // Assignment, optionally without copying the data across; with copy=true
     // this is identical to normal assignment operator
 
-    virtual VisBufferAsyncWrapper & assign(const VisBuffer & vb, casacore::Bool copy = true);
+    virtual VisBufferAsyncWrapper & assign(const VisBuffer & vb, bool copy = true);
 
     // subtraction: return the difference of the visibilities, flags of
     // this and other are or-ed. An exception is thrown if the number of
@@ -124,50 +124,50 @@ public:
     // <group>
     // Access functions
     //
-    virtual casacore::Int & nCorr();
-    casacore::Int nCorr() const;
+    virtual int & nCorr();
+    int nCorr() const;
 
-    casacore::Int & nChannel();
-    casacore::Int nChannel() const;
+    int & nChannel();
+    int nChannel() const;
 
-    casacore::Vector<casacore::Int>& channel();
-    const casacore::Vector<casacore::Int>& channel() const;
+    casacore::Vector<int>& channel();
+    const casacore::Vector<int>& channel() const;
 
-    casacore::Bool newArrayId () const;
-    casacore::Bool newFieldId () const;
-    casacore::Bool newSpectralWindow () const;
+    bool newArrayId () const;
+    bool newFieldId () const;
+    bool newSpectralWindow () const;
 
-    casacore::Int & nRow();
-    casacore::Int nRow() const;
+    int & nRow();
+    int nRow() const;
 
-    casacore::Vector<casacore::Int>& antenna1();
-    const casacore::Vector<casacore::Int>& antenna1() const;
+    casacore::Vector<int>& antenna1();
+    const casacore::Vector<int>& antenna1() const;
 
-    casacore::Vector<casacore::Int>& antenna2();
-    const casacore::Vector<casacore::Int>& antenna2() const;
+    casacore::Vector<int>& antenna2();
+    const casacore::Vector<int>& antenna2() const;
 
-    casacore::Vector<casacore::Int>& feed1();
-    const casacore::Vector<casacore::Int>& feed1() const;
+    casacore::Vector<int>& feed1();
+    const casacore::Vector<int>& feed1() const;
 
-    casacore::Vector<casacore::Int>& feed2();
-    const casacore::Vector<casacore::Int>& feed2() const;
+    casacore::Vector<int>& feed2();
+    const casacore::Vector<int>& feed2() const;
 
     // feed1_pa() and feed2_pa() return an array of parallactic angles
     // (each corresponds to the first receptor of the feed) one for each
     // row in the current buffer. In contrast, feed_pa() calculates
     // the angles for each antenna. These methods are implemented for
     // VisBuffer only to benefit from caching of the feed and antenna IDs.
-    casacore::Vector<casacore::Float>& feed1_pa();
-    const casacore::Vector<casacore::Float>& feed1_pa() const;
+    casacore::Vector<float>& feed1_pa();
+    const casacore::Vector<float>& feed1_pa() const;
 
-    casacore::Vector<casacore::Float>& feed2_pa();
-    const casacore::Vector<casacore::Float>& feed2_pa() const;
+    casacore::Vector<float>& feed2_pa();
+    const casacore::Vector<float>& feed2_pa() const;
 
     casacore::Vector<casacore::SquareMatrix<casacore::Complex, 2> >& CJones();
     const casacore::Vector<casacore::SquareMatrix<casacore::Complex, 2> >& CJones() const;
 
     // Note that feed_pa is a function instead of a cached value
-    virtual casacore::Vector<casacore::Float> feed_pa(casacore::Double time) const;
+    virtual casacore::Vector<float> feed_pa(double time) const;
 
     // direction1() and direction2() return arrays of directions where
     // the first and the second antenna/feed are pointed to. One value for
@@ -180,58 +180,58 @@ public:
 
 
     // NOMINAL parallactic angle (feed p.a. offset NOT included)
-    virtual casacore::Float parang0(casacore::Double time) const;
-    virtual casacore::Vector<casacore::Float> parang(casacore::Double time) const;
+    virtual float parang0(double time) const;
+    virtual casacore::Vector<float> parang(double time) const;
 
     // Note that azel is a function instead of a cached value
-    virtual casacore::MDirection azel0(casacore::Double time) const;
-    casacore::Vector<casacore::Double>& azel0Vec(casacore::Double time, casacore::Vector<casacore::Double>& azelVec) const;
-    virtual casacore::Vector<casacore::MDirection> azel(casacore::Double time) const;
-    casacore::Matrix<casacore::Double>& azelMat(casacore::Double time, casacore::Matrix<casacore::Double>& azelMat) const;
+    virtual casacore::MDirection azel0(double time) const;
+    casacore::Vector<double>& azel0Vec(double time, casacore::Vector<double>& azelVec) const;
+    virtual casacore::Vector<casacore::MDirection> azel(double time) const;
+    casacore::Matrix<double>& azelMat(double time, casacore::Matrix<double>& azelMat) const;
 
     // Hour angle for specified time
-    virtual casacore::Double hourang(casacore::Double time) const;
+    virtual double hourang(double time) const;
 
-    casacore::Int fieldId() const;
+    int fieldId() const;
 
-    casacore::Int arrayId() const;
+    int arrayId() const;
 
-    casacore::Int polarizationId() const;
+    int polarizationId() const;
 
     // Return flag for each channel & row
-    casacore::Matrix<casacore::Bool>& flag();
-    const casacore::Matrix<casacore::Bool>& flag() const;
+    casacore::Matrix<bool>& flag();
+    const casacore::Matrix<bool>& flag() const;
 
     // Return flag for each polarization, channel and row
-    casacore::Cube<casacore::Bool>& flagCube();
-    const casacore::Cube<casacore::Bool>& flagCube() const;
+    casacore::Cube<bool>& flagCube();
+    const casacore::Cube<bool>& flagCube() const;
 
-    casacore::Vector<casacore::Bool>& flagRow();
-    const casacore::Vector<casacore::Bool>& flagRow() const;
+    casacore::Vector<bool>& flagRow();
+    const casacore::Vector<bool>& flagRow() const;
 
     // Return flags for each polarization, channel, category, and row.
-    casacore::Array<casacore::Bool>& flagCategory();
-    const casacore::Array<casacore::Bool>& flagCategory() const;
+    casacore::Array<bool>& flagCategory();
+    const casacore::Array<bool>& flagCategory() const;
 
-    casacore::Vector<casacore::Int>& scan();
-    const casacore::Vector<casacore::Int>& scan() const;
+    casacore::Vector<int>& scan();
+    const casacore::Vector<int>& scan() const;
 
     // scalar version for convenience, when scan known constant for
     // entire iteration/buffer.
-    casacore::Int scan0();
+    int scan0();
 
-    casacore::Vector<casacore::Int>& processorId();
-    const casacore::Vector<casacore::Int>& processorId() const;
+    casacore::Vector<int>& processorId();
+    const casacore::Vector<int>& processorId() const;
 
-    casacore::Vector<casacore::Int>& observationId();
-    const casacore::Vector<casacore::Int>& observationId() const;
+    casacore::Vector<int>& observationId();
+    const casacore::Vector<int>& observationId() const;
 
-    casacore::Vector<casacore::Int>& stateId();
-    const casacore::Vector<casacore::Int>& stateId() const;
+    casacore::Vector<int>& stateId();
+    const casacore::Vector<int>& stateId() const;
 
     // Gets SPECTRAL_WINDOW/CHAN_FREQ (in Hz, acc. to the casacore::MS def'n v.2).
-    casacore::Vector<casacore::Double>& frequency();
-    const casacore::Vector<casacore::Double>& frequency() const;
+    casacore::Vector<double>& frequency();
+    const casacore::Vector<double>& frequency() const;
 
 //    casacore::Vector<casacore::Double>& lsrFrequency();
 //    const casacore::Vector<casacore::Double>& lsrFrequency() const;
@@ -241,44 +241,44 @@ public:
     // This conversion may not be accurate for some frame
     // conversion like topo to lsr except if the spw is in the actual buffer
 
-    virtual void lsrFrequency(const casacore::Int & spw, casacore::Vector<casacore::Double>& freq, casacore::Bool & convert) const;
+    virtual void lsrFrequency(const int & spw, casacore::Vector<double>& freq, bool & convert) const;
 
-    virtual casacore::Int numberCoh () const;
+    virtual int numberCoh () const;
 
     casacore::MDirection & phaseCenter();
     casacore::MDirection phaseCenter() const;
 
-    casacore::Int polFrame() const;
+    int polFrame() const;
 
-    casacore::Vector<casacore::Int>& corrType();
-    const casacore::Vector<casacore::Int>& corrType() const;
+    casacore::Vector<int>& corrType();
+    const casacore::Vector<int>& corrType() const;
 
-    casacore::Vector<casacore::Float>& sigma();
-    const casacore::Vector<casacore::Float>& sigma() const;
+    casacore::Vector<float>& sigma();
+    const casacore::Vector<float>& sigma() const;
 
-    casacore::Matrix<casacore::Float>& sigmaMat();
-    const casacore::Matrix<casacore::Float>& sigmaMat() const;
+    casacore::Matrix<float>& sigmaMat();
+    const casacore::Matrix<float>& sigmaMat() const;
 
-    casacore::Int & spectralWindow();
-    casacore::Int spectralWindow() const;
-    virtual casacore::Int dataDescriptionId() const;
-    casacore::Vector<casacore::Double>& time();
-    const casacore::Vector<casacore::Double>& time() const;
+    int & spectralWindow();
+    int spectralWindow() const;
+    virtual int dataDescriptionId() const;
+    casacore::Vector<double>& time();
+    const casacore::Vector<double>& time() const;
 
-    casacore::Vector<casacore::Double>& timeCentroid();
-    const casacore::Vector<casacore::Double>& timeCentroid() const;
+    casacore::Vector<double>& timeCentroid();
+    const casacore::Vector<double>& timeCentroid() const;
 
-    casacore::Vector<casacore::Double>& timeInterval();
-    const casacore::Vector<casacore::Double>& timeInterval() const;
+    casacore::Vector<double>& timeInterval();
+    const casacore::Vector<double>& timeInterval() const;
 
-    casacore::Vector<casacore::Double>& exposure();
-    const casacore::Vector<casacore::Double>& exposure() const;
+    casacore::Vector<double>& exposure();
+    const casacore::Vector<double>& exposure() const;
 
-    casacore::Vector<casacore::RigidVector<casacore::Double, 3> >& uvw();
-    const casacore::Vector<casacore::RigidVector<casacore::Double, 3> >& uvw() const;
+    casacore::Vector<casacore::RigidVector<double, 3> >& uvw();
+    const casacore::Vector<casacore::RigidVector<double, 3> >& uvw() const;
 
-    casacore::Matrix<casacore::Double>& uvwMat();
-    const casacore::Matrix<casacore::Double>& uvwMat() const;
+    casacore::Matrix<double>& uvwMat();
+    const casacore::Matrix<double>& uvwMat() const;
 
     casacore::Matrix<CStokesVector>& visibility();
     const casacore::Matrix<CStokesVector>& visibility() const;
@@ -294,7 +294,7 @@ public:
 
     casacore::Cube<casacore::Complex>& modelVisCube();
 
-    casacore::Cube<casacore::Complex>& modelVisCube(const casacore::Bool & matchVisCubeShape);
+    casacore::Cube<casacore::Complex>& modelVisCube(const bool & matchVisCubeShape);
 
     const casacore::Cube<casacore::Complex>& modelVisCube() const;
 
@@ -309,27 +309,27 @@ public:
     const casacore::Cube<casacore::Complex>& dataCube(const casacore::MS::PredefinedColumns
                                   whichcol=casacore::MS::DATA) const;
 
-    casacore::Cube<casacore::Float>& floatDataCube();
-    const casacore::Cube<casacore::Float>& floatDataCube() const;
+    casacore::Cube<float>& floatDataCube();
+    const casacore::Cube<float>& floatDataCube() const;
 
     // Returns the weights for each row averaged over the parallel hand correlations.
-    casacore::Vector<casacore::Float>& weight();
-    const casacore::Vector<casacore::Float>& weight() const;
+    casacore::Vector<float>& weight();
+    const casacore::Vector<float>& weight() const;
 
     // Returns the nPol_p x curNumRow_p weight matrix.
-    casacore::Matrix<casacore::Float>& weightMat();
-    const casacore::Matrix<casacore::Float>& weightMat() const;
+    casacore::Matrix<float>& weightMat();
+    const casacore::Matrix<float>& weightMat() const;
 
     // Is a valid WEIGHT_SPECTRUM available?
-    casacore::Bool existsWeightSpectrum() const;
+    bool existsWeightSpectrum() const;
 
-    casacore::Cube<casacore::Float>& weightSpectrum();
-    const casacore::Cube<casacore::Float>& weightSpectrum() const;
+    casacore::Cube<float>& weightSpectrum();
+    const casacore::Cube<float>& weightSpectrum() const;
 
-    const casacore::Matrix<casacore::Float>& imagingWeight() const;
-    casacore::Matrix<casacore::Float> & imagingWeight ();
+    const casacore::Matrix<float>& imagingWeight() const;
+    casacore::Matrix<float> & imagingWeight ();
 
-    casacore::Cube<casacore::Float>& weightCube();
+    casacore::Cube<float>& weightCube();
     //</group>
 
     //<group>
@@ -339,13 +339,13 @@ public:
     // Generic accessor to column ranges of integer type, as specified by
     // enumerations defined in class MSCalEnums. Throws an exception
     // if the enum is not for a recognized integer column.
-    casacore::Vector<casacore::Int> vecIntRange(const MSCalEnums::colDef & calEnum) const;
+    casacore::Vector<int> vecIntRange(const MSCalEnums::colDef & calEnum) const;
 
     // Antenna id. range (includes both ANTENNA1 and ANTENNA2 columns)
-    casacore::Vector<casacore::Int> antIdRange() const;
+    casacore::Vector<int> antIdRange() const;
 
     // casacore::Time range
-    casacore::Bool timeRange(casacore::MEpoch & rTime, casacore::MVEpoch & rTimeEP, casacore::MVEpoch & rInterval) const;
+    bool timeRange(casacore::MEpoch & rTime, casacore::MVEpoch & rTimeEP, casacore::MVEpoch & rInterval) const;
 
     // Return the row Ids from the original ms. If the ms used is a subset of
     // another ms then rowIds() return the row ids of the original ms.
@@ -365,28 +365,28 @@ public:
     // MODEL_DATA, CORRECTED_DATA, FLOAT_DATA, FLAG, and WEIGHT_SPECTRUM are
     // present.  It will only treat the first 5 as present if they have already
     // been loaded into the buffer!
-    void channelAve(const casacore::Matrix<casacore::Int>& chanavebounds);
+    void channelAve(const casacore::Matrix<int>& chanavebounds);
 
     // Average channel axis by factor.
-    template<class T> void chanAveVisCube(casacore::Cube<T>& data, casacore::Int nChanOut);
+    template<class T> void chanAveVisCube(casacore::Cube<T>& data, int nChanOut);
 
     // Accumulate channel axis by factor, without applying WEIGHT_SPECTRUM even
     // if it is present.
     // It is primarily intended for averaging WEIGHT_SPECTRUM itself.
-    template<class T> void chanAccCube(casacore::Cube<T>& data, casacore::Int nChanOut);
+    template<class T> void chanAccCube(casacore::Cube<T>& data, int nChanOut);
 
     // This defaults to no conceptual side effects, but usually it is more
     // efficient to let it leave weightSpectrum() in a channel averaged state.
     // restoreWeightSpectrum has no effect if !existsWeightSpectrum().
-    void chanAveFlagCube(casacore::Cube<casacore::Bool>& flagcube, const casacore::Int nChanOut,
-                         const casacore::Bool restoreWeightSpectrum = true);
+    void chanAveFlagCube(casacore::Cube<bool>& flagcube, const int nChanOut,
+                         const bool restoreWeightSpectrum = true);
 
     // Form casacore::Stokes parameters from correlations
     //  (these are preliminary versions)
     void formStokes();
     void formStokesWeightandFlag();
     void formStokes(casacore::Cube<casacore::Complex>& vis);
-    void formStokes(casacore::Cube<casacore::Float>& fcube);    // Will throw up if asked to do all 4.
+    void formStokes(casacore::Cube<float>& fcube);    // Will throw up if asked to do all 4.
 
     // casacore::Sort/unsort the correlations, if necessary
     //  (Rudimentary handling of non-canonically sorted correlations--use with care!)
@@ -395,13 +395,13 @@ public:
 
     // Normalize the visCube by the modelVisCube
     //   (and optionally also divide visCube_p by its normalized amp)
-    void normalize(const casacore::Bool & phaseOnly = false);
+    void normalize(const bool & phaseOnly = false);
 
     // Fill weightMat according to sigma column
     void resetWeightMat();
 
     // Rotate visibility phase for phase center offsets
-    void phaseCenterShift(casacore::Double dx, casacore::Double dy);
+    void phaseCenterShift(double dx, double dy);
 
     // Update coordinate info - useful for copied VisBuffers that need
     // to retain some state for later reference.
@@ -422,10 +422,10 @@ public:
     void setCorrectedVisCube(const casacore::Cube<casacore::Complex>& vis);
 
     // Like the above, but for FLOAT_DATA, keeping it as real floats.
-    void setFloatDataCube(const casacore::Cube<casacore::Float>& fcube);
+    void setFloatDataCube(const casacore::Cube<float>& fcube);
 
     // Set model according to a casacore::Stokes vector
-    void setModelVisCube(const casacore::Vector<casacore::Float>& stokes);
+    void setModelVisCube(const casacore::Vector<float>& stokes);
 
     // Reference external model visibilities
     void refModelVis(const casacore::Matrix<CStokesVector>& mvis);
@@ -436,31 +436,31 @@ public:
     // Access the current casacore::MSColumns object via VisIter
     virtual const casacore::MSColumns & msColumns() const;
 
-    virtual  casacore::Int numberAnt () const;
+    virtual  int numberAnt () const;
 
 
 
     // Get all selected spectral windows not just the one in the actual buffer
-    virtual void allSelectedSpectralWindows(casacore::Vector<casacore::Int>& spws, casacore::Vector<casacore::Int>& nvischan);
+    virtual void allSelectedSpectralWindows(casacore::Vector<int>& spws, casacore::Vector<int>& nvischan);
 
-    void allSelectedSpectralWindows(casacore::Vector<casacore::Int>& spws, casacore::Vector<casacore::Int>& nvischan) const;
+    void allSelectedSpectralWindows(casacore::Vector<int>& spws, casacore::Vector<int>& nvischan) const;
 
     // Return the actual msid, useful if using multiple ms to monitor which
     // ms in the  list is being dealt with
-    virtual casacore::Int msId() const;
+    virtual int msId() const;
 
     //checked if the ms has changed since the last chunk processed
-    virtual casacore::Bool newMS() const;
+    virtual bool newMS() const;
 
     void wrap (VisBufferAsync * vba);
 
 protected:
 
-    virtual casacore::Bool checkMSId();
+    virtual bool checkMSId();
     virtual void checkVisIter (const char * func, const char * file, int line) const;
-    void copyCache (const VisBuffer & other, casacore::Bool force);
+    void copyCache (const VisBuffer & other, bool force);
     const VisImagingWeight & getImagingWeightGenerator () const;
-    casacore::Int getOldMsId () const;
+    int getOldMsId () const;
     ROVisibilityIterator * getVisibilityIterator () const;
     VisBufferAsync * releaseVba ();
 
@@ -540,10 +540,10 @@ private:
     void setAllCacheStatuses (bool status);
 
 
-    casacore::Bool nonCanonCorr(); // Are correlations in non-canonical order?
+    bool nonCanonCorr(); // Are correlations in non-canonical order?
 
     // Filter index arrays for unique elements
-    casacore::Vector<casacore::Int> unique(const casacore::Vector<casacore::Int>& indices) const;
+    casacore::Vector<int> unique(const casacore::Vector<int>& indices) const;
 
     // +-------------------------------------------------+
     // | Cache Declarations (fillers, statuses and data) |
@@ -569,51 +569,51 @@ private:
     // attached.  The filler must also set the cache status variable to true during
     // its execution.
 
-    casacore::Vector<casacore::Int>& fillAnt1();
-    casacore::Vector<casacore::Int>& fillAnt2();
-    casacore::Int & fillArrayId();
+    casacore::Vector<int>& fillAnt1();
+    casacore::Vector<int>& fillAnt2();
+    int & fillArrayId();
     //casacore::Matrix<casacore::Int>& fillChanAveBounds();
-    casacore::Vector<casacore::Int>& fillChannel();
+    casacore::Vector<int>& fillChannel();
     casacore::Vector<casacore::SquareMatrix<casacore::Complex, 2> >& fillCjones();
-    casacore::Vector<casacore::Int>& fillCorrType();
+    casacore::Vector<int>& fillCorrType();
     virtual casacore::Vector<casacore::MDirection>& fillDirection1();
     virtual casacore::Vector<casacore::MDirection>& fillDirection2();
-    casacore::Vector<casacore::Double>& fillExposure();
-    casacore::Vector<casacore::Int>& fillFeed1();
-    casacore::Vector<casacore::Float>& fillFeed1_pa();
-    casacore::Vector<casacore::Int>& fillFeed2();
-    casacore::Vector<casacore::Float>& fillFeed2_pa();
-    casacore::Int & fillFieldId();
-    casacore::Matrix<casacore::Bool>& fillFlag();
-    casacore::Array<casacore::Bool>& fillFlagCategory();
-    casacore::Cube<casacore::Bool>& fillFlagCube();
-    casacore::Vector<casacore::Bool> & fillFlagRow();
-    casacore::Cube<casacore::Float>& fillFloatDataCube();
-    casacore::Vector<casacore::Double>& fillFreq();         // Puts SPECTRAL_WINDOW/CHAN_FREQ in frequency_p.
+    casacore::Vector<double>& fillExposure();
+    casacore::Vector<int>& fillFeed1();
+    casacore::Vector<float>& fillFeed1_pa();
+    casacore::Vector<int>& fillFeed2();
+    casacore::Vector<float>& fillFeed2_pa();
+    int & fillFieldId();
+    casacore::Matrix<bool>& fillFlag();
+    casacore::Array<bool>& fillFlagCategory();
+    casacore::Cube<bool>& fillFlagCube();
+    casacore::Vector<bool> & fillFlagRow();
+    casacore::Cube<float>& fillFloatDataCube();
+    casacore::Vector<double>& fillFreq();         // Puts SPECTRAL_WINDOW/CHAN_FREQ in frequency_p.
     //casacore::Matrix<casacore::Float>& fillImagingWeight();
     //casacore::Vector<casacore::Double>& fillLSRFreq();
-    casacore::Int & fillnChannel();
-    casacore::Int & fillnCorr();
-    casacore::Int & fillnRow();
-    casacore::Vector<casacore::Int> & fillObservationId();
+    int & fillnChannel();
+    int & fillnCorr();
+    int & fillnRow();
+    casacore::Vector<int> & fillObservationId();
     virtual casacore::MDirection & fillPhaseCenter();
-    casacore::Int & fillPolFrame();
-    casacore::Vector<casacore::Int> & fillProcessorId();
-    casacore::Vector<casacore::Int> & fillScan();
-    casacore::Vector<casacore::Float>& fillSigma();
-    casacore::Matrix<casacore::Float>& fillSigmaMat();
-    casacore::Int & fillSpW();
-    casacore::Vector<casacore::Int> & fillStateId();
-    casacore::Vector<casacore::Double>& fillTime();
-    casacore::Vector<casacore::Double>& fillTimeCentroid();
-    casacore::Vector<casacore::Double>& fillTimeInterval();
-    casacore::Vector<casacore::RigidVector<casacore::Double, 3> >& filluvw();
-    casacore::Matrix<casacore::Double>& filluvwMat();
+    int & fillPolFrame();
+    casacore::Vector<int> & fillProcessorId();
+    casacore::Vector<int> & fillScan();
+    casacore::Vector<float>& fillSigma();
+    casacore::Matrix<float>& fillSigmaMat();
+    int & fillSpW();
+    casacore::Vector<int> & fillStateId();
+    casacore::Vector<double>& fillTime();
+    casacore::Vector<double>& fillTimeCentroid();
+    casacore::Vector<double>& fillTimeInterval();
+    casacore::Vector<casacore::RigidVector<double, 3> >& filluvw();
+    casacore::Matrix<double>& filluvwMat();
     casacore::Matrix<CStokesVector>& fillVis(VisibilityIterator::DataColumn whichOne);
     casacore::Cube<casacore::Complex>& fillVisCube(VisibilityIterator::DataColumn whichOne);
-    casacore::Vector<casacore::Float>& fillWeight();
-    casacore::Matrix<casacore::Float>& fillWeightMat();
-    casacore::Cube<casacore::Float>& fillWeightSpectrum();
+    casacore::Vector<float>& fillWeight();
+    casacore::Matrix<float>& fillWeightMat();
+    casacore::Cube<float>& fillWeightSpectrum();
 
 };
 

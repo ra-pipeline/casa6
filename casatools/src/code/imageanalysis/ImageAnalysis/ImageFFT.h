@@ -157,7 +157,7 @@ public:
 	// Masked pixels are set to zero before the FT
 	void fft (
 	    const casacore::ImageInterface<T>& in,
-	    const casacore::Vector<casacore::Bool>& axes
+	    const casacore::Vector<bool>& axes
 	);
 
 	// Return the FFT (from the last call to fftsky or fft) in the
@@ -182,12 +182,12 @@ public:
 private:
 	SPIICT _tempImagePtr = nullptr;
 	SPIIT _image = nullptr;
-	casacore::Bool _done = casacore::False;
+	bool _done = false;
 
     // Check axes for multi-dim FFT
     void checkAxes(
-        const casacore::CoordinateSystem& cSys, casacore::uInt ndim,
-        const casacore::Vector<casacore::Bool>& axes
+        const casacore::CoordinateSystem& cSys, unsigned int ndim,
+        const casacore::Vector<bool>& axes
     );
 
     // Copy the  mask to the output
@@ -210,21 +210,21 @@ private:
     template <class U> static void _fftsky(
         casacore::ImageInterface<U>& out,
         const casacore::ImageInterface<T>& in,
-        const casacore::Vector<casacore::Int>& pixelAxes
+        const casacore::Vector<int>& pixelAxes
     );
 
     // U must be a complex type (Complex, DComplex)
     template <class U> static void _fft(
         casacore::ImageInterface<U>& out,
         const casacore::ImageInterface<T>& in,
-        const casacore::Vector<casacore::Bool>& axes
+        const casacore::Vector<bool>& axes
     );
 
     // Find the sky axes in this CoordinateSystem
-    static casacore::Bool _findSky(
-        casacore::Int& dC, casacore::Vector<casacore::Int>& pixelAxes,
-        casacore::Vector<casacore::Int>& worldAxes,
-        const casacore::CoordinateSystem& cSys, casacore::Bool throwIt
+    static bool _findSky(
+        int& dC, casacore::Vector<int>& pixelAxes,
+        casacore::Vector<int>& worldAxes,
+        const casacore::CoordinateSystem& cSys, bool throwIt
     );
 
     // Overwrite the coordinate system with
@@ -232,7 +232,7 @@ private:
     static void _setSkyCoordinates (
         casacore::ImageInterface<ComplexType>& out,
         const casacore::CoordinateSystem& csys,
-        const casacore::IPosition& shape, casacore::uInt dC
+        const casacore::IPosition& shape, unsigned int dC
     );
 
     // Overwrite the coordinate system with Fourier coordinates for all
@@ -240,7 +240,7 @@ private:
     void _setCoordinates (
         casacore::ImageInterface<ComplexType>& out,
         const casacore::CoordinateSystem& cSys,
-        const casacore::Vector<casacore::Bool>& axes,
+        const casacore::Vector<bool>& axes,
         const casacore::IPosition& shape
     );
 };

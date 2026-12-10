@@ -91,7 +91,7 @@ class ImageNACleaner
   //Default
   ImageNACleaner();
   // Create a cleaner with a psf and dirty image
-  ImageNACleaner(casacore::ImageInterface<casacore::Float>& psf, casacore::ImageInterface<casacore::Float>& dirty);
+  ImageNACleaner(casacore::ImageInterface<float>& psf, casacore::ImageInterface<float>& dirty);
   //assignmemnt constructor
   ImageNACleaner(const ImageNACleaner& other);
   //assignment operator
@@ -101,9 +101,9 @@ class ImageNACleaner
   ~ImageNACleaner();
   
   // Update the dirty image only
-  void setDirty(casacore::ImageInterface<casacore::Float> & dirty);
+  void setDirty(casacore::ImageInterface<float> & dirty);
   // Change the psf image 
-  void setPsf(casacore::ImageInterface<casacore::Float> & psf);
+  void setPsf(casacore::ImageInterface<float> & psf);
 
  
  
@@ -114,17 +114,17 @@ class ImageNACleaner
   // masksupport is +-number of pixel around a peak to remember
   // memtype is memory function to use 0- no memory standard clean, 1 weak memory, 2 medium, 3 strong
   // numsigma: keep memory of position if peak is above this value 
-  void setcontrol(const casacore::Int niter,
-		  const casacore::Float gain, const casacore::Quantity& aThreshold,
-		  const casacore::Int masksupp=3, const casacore::Int memtype=2, const casacore::Float numSigma=5.0);
+  void setcontrol(const int niter,
+		  const float gain, const casacore::Quantity& aThreshold,
+		  const int masksupp=3, const int memtype=2, const float numSigma=5.0);
   
   
   // return how many iterations we did do
-  casacore::Int iteration() const ;
+  int iteration() const ;
  
   
   // what iteration number to start on
-  void startingIteration(const casacore::Int starting = 0);
+  void startingIteration(const int starting = 0);
 
   // Clean an image. 
   //return value gives you a hint of what's happening
@@ -133,35 +133,35 @@ class ImageNACleaner
   // -1 = not converged and stopped on cleaning consecutive smallest scale
   // -2 = not converged and either large scale hit negative or diverging 
   // -3 = clean is diverging rather than converging 
-  casacore::Int clean(casacore::ImageInterface<casacore::Float> & model, 
-	    const casacore::Int niter, const casacore::Float gain, const casacore::Quantity& threshold, const casacore::Int masksupp=3,
-	    const casacore::Int memType=2, const casacore::Float numsigma=5.0);
+  int clean(casacore::ImageInterface<float> & model, 
+	    const int niter, const float gain, const casacore::Quantity& threshold, const int masksupp=3,
+	    const int memType=2, const float numsigma=5.0);
   // Set the mask
   // mask - input mask lattice
   // This is where the algorithm searched...the value of the mask shows the weight 
   //importance
   // code is exactly the same as before this parameter has been introduced.
-  void setMask(casacore::ImageInterface<casacore::Float> & mask);
+  void setMask(casacore::ImageInterface<float> & mask);
   //Max residual after last clean
-  casacore::Float maxResidual() {return maxResidual_p;};
+  float maxResidual() {return maxResidual_p;};
 
  private:
   //Helper function to setup some param
-  casacore::Bool setupMatCleaner(const casacore::Int niter, const casacore::Float gain, 
-		       const casacore::Quantity& threshold, const casacore::Int supp=3, const casacore::Int memType=2, const casacore::Float numsigma=5.0);
+  bool setupMatCleaner(const int niter, const float gain, 
+		       const casacore::Quantity& threshold, const int supp=3, const int memType=2, const float numsigma=5.0);
   MatrixNACleaner matClean_p;
-  std::shared_ptr<casacore::ImageInterface<casacore::Float> > psf_p;
-  std::shared_ptr<casacore::ImageInterface<casacore::Float> >dirty_p;
-  std::shared_ptr<casacore::ImageInterface<casacore::Float> > mask_p;
-  casacore::Int nPsfChan_p;
-  casacore::Int nImChan_p;
-  casacore::Int nPsfPol_p;
-  casacore::Int nImPol_p;
-  casacore::Int chanAxis_p;
-  casacore::Int polAxis_p;
-  casacore::Int nMaskChan_p;
-  casacore::Int nMaskPol_p;
-  casacore::Float maxResidual_p;
+  std::shared_ptr<casacore::ImageInterface<float> > psf_p;
+  std::shared_ptr<casacore::ImageInterface<float> >dirty_p;
+  std::shared_ptr<casacore::ImageInterface<float> > mask_p;
+  int nPsfChan_p;
+  int nImChan_p;
+  int nPsfPol_p;
+  int nImPol_p;
+  int chanAxis_p;
+  int polAxis_p;
+  int nMaskChan_p;
+  int nMaskPol_p;
+  float maxResidual_p;
 
 };
 

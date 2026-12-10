@@ -40,7 +40,7 @@ namespace vi {
 
 ViImplementation2 * ViiLayerFactory::createViImpl2 (Vector<ViiLayerFactory*> viifactories) const {
 
-  Int nfactory=viifactories.nelements();
+  int nfactory=viifactories.nelements();
 
   ViImplementation2* vii(nullptr);
   if (nfactory>0)

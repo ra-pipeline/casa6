@@ -80,7 +80,7 @@ public:
   // isFloatData should return
   // *True* if resulting MS should have FLOAT_DATA column, while
   // *False* if the MS require DATA column instead
-  virtual casacore::Bool isFloatData() const = 0;
+  virtual bool isFloatData() const = 0;
 
   // getDirectionFrame should return appropriate direction
   // frame information as a form of MDirection::Types enum
@@ -102,35 +102,35 @@ public:
   // to get OBSERVATION table
   // The method should return true if row entry is available.
   // If it return false, row will be invalid so it should not be used.
-  virtual casacore::Bool getObservationRow(sdfiller::ObservationRecord &record) = 0;
+  virtual bool getObservationRow(sdfiller::ObservationRecord &record) = 0;
 
   // to get ANTENNA table
   // The method should return true if row entry is available.
   // If it return false, row will be invalid so it should not be used.
-  virtual casacore::Bool getAntennaRow(sdfiller::AntennaRecord &record) = 0;
+  virtual bool getAntennaRow(sdfiller::AntennaRecord &record) = 0;
 
   // to get PROCESSOR table
   // The method should return true if row entry is available.
   // If it return false, row will be invalid so it should not be used.
-  virtual casacore::Bool getProcessorRow(sdfiller::ProcessorRecord &record) = 0;
+  virtual bool getProcessorRow(sdfiller::ProcessorRecord &record) = 0;
 
   // to get SOURCE table
   // The method should return true if row entry is available.
   // If it return false, row will be invalid so it should not be used.
-  virtual casacore::Bool getSourceRow(sdfiller::SourceRecord &row) = 0;
+  virtual bool getSourceRow(sdfiller::SourceRecord &row) = 0;
 
   // to get FIELD table
   // The method should return true if row entry is available.
   // If it return false, row will be invalid so it should not be used.
-  virtual casacore::Bool getFieldRow(sdfiller::FieldRecord &row) = 0;
+  virtual bool getFieldRow(sdfiller::FieldRecord &row) = 0;
 
   // to get SPECTRAL WINDOW table
   // The method should return true if row entry is available.
   // If it return false, row will be invalid so it should not be used.
-  virtual casacore::Bool getSpectralWindowRow(sdfiller::SpectralWindowRecord &row) = 0;
+  virtual bool getSpectralWindowRow(sdfiller::SpectralWindowRecord &row) = 0;
 
   // for DataAccumulator
-  virtual casacore::Bool getData(size_t irow, sdfiller::DataRecord &record) = 0;
+  virtual bool getData(size_t irow, sdfiller::DataRecord &record) = 0;
 
 protected:
   virtual void initializeSpecific() = 0;

@@ -112,7 +112,7 @@ Array<String> asdmCasaSaxHandler::sSplit(char *str)
         return wTag;
 }
 
-Array<Double> asdmCasaSaxHandler::sSplit_d(char *str)
+Array<double> asdmCasaSaxHandler::sSplit_d(char *str)
 {
         char ch;
         //nMaxBuffer is maximum size for a word, so far I am using 100
@@ -125,7 +125,7 @@ Array<Double> asdmCasaSaxHandler::sSplit_d(char *str)
 
 
         nWords=countIt(str);
-        Vector<Double> wTag(nWords);
+        Vector<double> wTag(nWords);
 
 
         do {
@@ -146,7 +146,7 @@ Array<Double> asdmCasaSaxHandler::sSplit_d(char *str)
 }
 
 
-Array<Int> asdmCasaSaxHandler::sSplit_i(char *str)
+Array<int> asdmCasaSaxHandler::sSplit_i(char *str)
 {
         char ch;
         char buffer[nMaxBuffer];
@@ -157,7 +157,7 @@ Array<Int> asdmCasaSaxHandler::sSplit_i(char *str)
 
 
         nWords=countIt(str);
-        Vector<Int> wTag(nWords);
+        Vector<int> wTag(nWords);
 
 
         do {
@@ -176,7 +176,7 @@ Array<Int> asdmCasaSaxHandler::sSplit_i(char *str)
 
         return wTag;
 }
-void asdmCasaSaxHandler::assignColumn(char *str, Array<Bool> &boolColumn)
+void asdmCasaSaxHandler::assignColumn(char *str, Array<bool> &boolColumn)
 {
 
         Vector<String> temp=sSplit(str);
@@ -186,7 +186,7 @@ void asdmCasaSaxHandler::assignColumn(char *str, Array<Bool> &boolColumn)
                 shape[i]=atoi(temp[i+1].c_str());
         if (size==1){
 	   //Arbitrary decision, I am initializing the array as false
-           Vector<Bool> bColumn(shape[0],false);
+           Vector<bool> bColumn(shape[0],false);
            for (int k=size+1; k<(shape[0]+size+1); ++k){
 	     if (temp[k]=="true")
                  bColumn(k-(size+1))=true;
@@ -197,7 +197,7 @@ void asdmCasaSaxHandler::assignColumn(char *str, Array<Bool> &boolColumn)
 
         }
         if (size==2){
-           Matrix<Bool> bColumn(shape[0],shape[1],false);
+           Matrix<bool> bColumn(shape[0],shape[1],false);
            for (int k=size+1; k<(shape[0]*shape[1]+size+1); ++k){
              if (temp[k]=="true")
                  bColumn(int((k-(size+1))/shape[1]),(k-(size+1))%shape[1])=true;
@@ -259,16 +259,16 @@ void asdmCasaSaxHandler::assignColumn(char *str, Array<String> &stringColumn)
 
 
 
-void asdmCasaSaxHandler::assignColumn(char *str, Array<Int> &intColumn)
+void asdmCasaSaxHandler::assignColumn(char *str, Array<int> &intColumn)
 {
 
-        Vector<Int> temp=sSplit_i(str);
+        Vector<int> temp=sSplit_i(str);
         const int size=temp(0);
         int shape[size];
         for (int i=0; i<size; ++i)
                 shape[i]=temp[i+1];
         if (size==1){
-           Vector<Int> iColumn(shape[0],0);
+           Vector<int> iColumn(shape[0],0);
            for (int k=size+1; k<(shape[0]+size+1); ++k){
              iColumn(k-(size+1))=temp[k];
            }
@@ -277,7 +277,7 @@ void asdmCasaSaxHandler::assignColumn(char *str, Array<Int> &intColumn)
         }
 
         if (size==2){
-           Matrix<Int> iColumn(shape[0],shape[1],0);
+           Matrix<int> iColumn(shape[0],shape[1],0);
            for (int k=size+1; k<(shape[0]*shape[1]+size+1); ++k){
              iColumn(int((k-(size+1))/shape[1]),(k-(size+1))%shape[1])=
                      temp[k];
@@ -285,7 +285,7 @@ void asdmCasaSaxHandler::assignColumn(char *str, Array<Int> &intColumn)
 	   intColumn=iColumn;
         }
         else if (size==3){
-           Cube<Int> iColumn(shape[0],shape[1],shape[2],0);
+           Cube<int> iColumn(shape[0],shape[1],shape[2],0);
            for (int k=size+1; 
                     k<((shape[0]*shape[1]*shape[2])+size+1); 
                     ++k){
@@ -298,16 +298,16 @@ void asdmCasaSaxHandler::assignColumn(char *str, Array<Int> &intColumn)
 }
 
 
-void  asdmCasaSaxHandler::assignColumn(char *str, Array<Double> &doubleColumn)
+void  asdmCasaSaxHandler::assignColumn(char *str, Array<double> &doubleColumn)
 {
 	
-	Vector<Double> temp=sSplit_d(str);
+	Vector<double> temp=sSplit_d(str);
         const int size=int(temp(0));
         int shape[size];
 	for (int i=0; i<size; ++i)
 		shape[i]=int(temp[i+1]);
         if (size==1){
-           Vector<Double> dColumn(shape[0],0.0);
+           Vector<double> dColumn(shape[0],0.0);
            for (int k=size+1; k<(shape[0]+size+1); ++k){
              dColumn(k-(size+1))=temp[k];
            }
@@ -315,7 +315,7 @@ void  asdmCasaSaxHandler::assignColumn(char *str, Array<Double> &doubleColumn)
         }
 
         if (size==2){
-           Matrix<Double> dColumn(shape[0],shape[1],0.0);
+           Matrix<double> dColumn(shape[0],shape[1],0.0);
 	   for (int k=size+1; k<(shape[0]*shape[1]+size+1); ++k){
 	     dColumn(int((k-(size+1))/shape[1]),(k-(size+1))%shape[1])=
                      temp[k];
@@ -323,7 +323,7 @@ void  asdmCasaSaxHandler::assignColumn(char *str, Array<Double> &doubleColumn)
 	   doubleColumn=dColumn;
         }
 	else if (size==3){
-           Cube<Double> dColumn(shape[0],shape[1],shape[2],0.0);
+           Cube<double> dColumn(shape[0],shape[1],shape[2],0.0);
            for (int k=size+1;
                     k<((shape[0]*shape[1]*shape[2])+size+1);
                     ++k){
@@ -340,7 +340,7 @@ void  asdmCasaSaxHandler::assignColumn(char *str, Array<Double> &doubleColumn)
 void  asdmCasaSaxHandler::assignColumn(char *str, Array<Complex> &complexColumn)
 {
 
-        Vector<Double> temp=sSplit_d(str);
+        Vector<double> temp=sSplit_d(str);
         const int size=int(temp(0));
         int shape[size],l=0;
         for (int i=0; i<size; ++i)
@@ -388,14 +388,14 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 	{
            TableDesc td("ScanTable","1",TableDesc::Scratch);
 	   td.addColumn(ScalarColumnDesc<String>("execBlockId",""));
-           td.addColumn(ScalarColumnDesc<Int>("scanNumber",""));
+           td.addColumn(ScalarColumnDesc<int>("scanNumber",""));
            td.addColumn(ScalarColumnDesc<String>("startTime",""));
            td.addColumn(ScalarColumnDesc<String>("endTime",""));
-           td.addColumn(ScalarColumnDesc<Int>("numSubScan",""));
-           td.addColumn(ScalarColumnDesc<Int>("numIntent",""));
+           td.addColumn(ScalarColumnDesc<int>("numSubScan",""));
+           td.addColumn(ScalarColumnDesc<int>("numIntent",""));
            td.addColumn(ArrayColumnDesc<String >("scanIntent","",1,2));
-           td.addColumn(ScalarColumnDesc<Bool> ("flagRow",""));
-           td.addColumn(ScalarColumnDesc<Int> ("numField",""));
+           td.addColumn(ScalarColumnDesc<bool> ("flagRow",""));
+           td.addColumn(ScalarColumnDesc<int> ("numField",""));
            td.addColumn(ScalarColumnDesc<String> ("sourceName",""));
            td.addColumn(ArrayColumnDesc<String >("fieldName",""));
  
@@ -426,19 +426,19 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String>("time",""));
            td.addColumn(ScalarColumnDesc<String>("execBlockId",""));
            td.addColumn(ArrayColumnDesc<String>("stateId",""));
-           td.addColumn(ScalarColumnDesc<Int>("scanNumber",""));
-           td.addColumn(ScalarColumnDesc<Int>("subscanNumber",""));
-           td.addColumn(ScalarColumnDesc<Int> ("integrationNumber",""));
-           td.addColumn(ArrayColumnDesc<Double> ("uvw",""));
+           td.addColumn(ScalarColumnDesc<int>("scanNumber",""));
+           td.addColumn(ScalarColumnDesc<int>("subscanNumber",""));
+           td.addColumn(ScalarColumnDesc<int> ("integrationNumber",""));
+           td.addColumn(ArrayColumnDesc<double> ("uvw",""));
            td.addColumn(ArrayColumnDesc<String> ("exposure",""));
            td.addColumn(ArrayColumnDesc<String> ("timeCentroid",""));
            td.addColumn(ScalarColumnDesc<String> ("dataOid",""));
-           td.addColumn(ArrayColumnDesc<Int>("flagAnt",""));
-           td.addColumn(ArrayColumnDesc<Int>("flagPol",""));
-           td.addColumn(ArrayColumnDesc<Int>("flagBaseband",""));
-           td.addColumn(ScalarColumnDesc<Bool> ("flagRow",""));
+           td.addColumn(ArrayColumnDesc<int>("flagAnt",""));
+           td.addColumn(ArrayColumnDesc<int>("flagPol",""));
+           td.addColumn(ArrayColumnDesc<int>("flagBaseband",""));
+           td.addColumn(ScalarColumnDesc<bool> ("flagRow",""));
            td.addColumn(ScalarColumnDesc<String> ("interval",""));
-           td.addColumn(ScalarColumnDesc<Int> ("subintegrationNumber",""));
+           td.addColumn(ScalarColumnDesc<int> ("subintegrationNumber",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -471,14 +471,14 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            
            TableDesc td("AlmaCorrelatorModeTable","1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String>("AlmaCorrelatorModeId",""));
-           td.addColumn(ScalarColumnDesc<Int>("numBaseband",""));
-           td.addColumn(ArrayColumnDesc<Int>("basebandIndex",""));
+           td.addColumn(ScalarColumnDesc<int>("numBaseband",""));
+           td.addColumn(ArrayColumnDesc<int>("basebandIndex",""));
            td.addColumn(ScalarColumnDesc<String>("accumMode",""));
-           td.addColumn(ArrayColumnDesc<Int> ("basebandConfig",""));
-           td.addColumn(ScalarColumnDesc<Int> ("binMode",""));
-           td.addColumn(ScalarColumnDesc<Bool>("quantization",""));
+           td.addColumn(ArrayColumnDesc<int> ("basebandConfig",""));
+           td.addColumn(ScalarColumnDesc<int> ("binMode",""));
+           td.addColumn(ScalarColumnDesc<bool>("quantization",""));
            td.addColumn(ScalarColumnDesc<String>("windowFunction",""));
-           td.addColumn(ArrayColumnDesc<Int>("axesOrderArray",""));
+           td.addColumn(ArrayColumnDesc<int>("axesOrderArray",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -507,15 +507,15 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String>("stationId",""));
            td.addColumn(ScalarColumnDesc<String>("name",""));
            td.addColumn(ScalarColumnDesc<String>("type",""));
-           td.addColumn(ScalarColumnDesc<Double>("xPosition",""));
-           td.addColumn(ScalarColumnDesc<Double>("yPosition",""));
-           td.addColumn(ScalarColumnDesc<Double>("zPosition",""));
+           td.addColumn(ScalarColumnDesc<double>("xPosition",""));
+           td.addColumn(ScalarColumnDesc<double>("yPosition",""));
+           td.addColumn(ScalarColumnDesc<double>("zPosition",""));
            td.addColumn(ScalarColumnDesc<String>("time",""));
-           td.addColumn(ScalarColumnDesc<Double>("xOffset",""));
-           td.addColumn(ScalarColumnDesc<Double>("yOffset",""));
-           td.addColumn(ScalarColumnDesc<Double>("zOffset",""));
-           td.addColumn(ScalarColumnDesc<Double>("dishDiameter",""));
-           td.addColumn(ScalarColumnDesc<Bool>("flagRow",""));
+           td.addColumn(ScalarColumnDesc<double>("xOffset",""));
+           td.addColumn(ScalarColumnDesc<double>("yOffset",""));
+           td.addColumn(ScalarColumnDesc<double>("zOffset",""));
+           td.addColumn(ScalarColumnDesc<double>("dishDiameter",""));
+           td.addColumn(ScalarColumnDesc<bool>("flagRow",""));
            td.addColumn(ScalarColumnDesc<String>("assocAntennaId",""));
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -551,21 +551,21 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            // 
            td.addColumn(ArrayColumnDesc<String> ("antennaId",""));
            td.addColumn(ArrayColumnDesc<String> ("dataDescriptionId",""));
-           td.addColumn(ArrayColumnDesc<Int>    ("feedId",""));
+           td.addColumn(ArrayColumnDesc<int>    ("feedId",""));
            td.addColumn(ScalarColumnDesc<String>("processorId",""));
            td.addColumn(ArrayColumnDesc<String> ("switchCycleId",""));
-           td.addColumn(ScalarColumnDesc<Int>   ("numAntenna",""));
-           td.addColumn(ScalarColumnDesc<Int>   ("numFeed",""));
-           td.addColumn(ArrayColumnDesc<Int>    ("numSubBand",""));
-           td.addColumn(ScalarColumnDesc<Int>   ("correlationMode",""));
-           td.addColumn(ScalarColumnDesc<Int>   ("atmPhaseCode",""));
-           td.addColumn(ArrayColumnDesc<Int>    ("phasedArrayList",""));
+           td.addColumn(ScalarColumnDesc<int>   ("numAntenna",""));
+           td.addColumn(ScalarColumnDesc<int>   ("numFeed",""));
+           td.addColumn(ArrayColumnDesc<int>    ("numSubBand",""));
+           td.addColumn(ScalarColumnDesc<int>   ("correlationMode",""));
+           td.addColumn(ScalarColumnDesc<int>   ("atmPhaseCode",""));
+           td.addColumn(ArrayColumnDesc<int>    ("phasedArrayList",""));
 	   //
            //Certain tags such as flagAnt, have conflicting datatypes.
            //at MainTable, it is declared as vector<int>, here is 
            //vector<bool>. Is this a bug in the ASDM definition
            //
-           td.addColumn(ArrayColumnDesc<Bool>    ("flagAnt",""));
+           td.addColumn(ArrayColumnDesc<bool>    ("flagAnt",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -596,7 +596,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String>("dataDescriptionId",""));
            td.addColumn(ScalarColumnDesc<String>("polOrHoloId",""));
            td.addColumn(ScalarColumnDesc<String>("spectralWindowId",""));
-           td.addColumn(ScalarColumnDesc<Bool>  ("flagRow",""));
+           td.addColumn(ScalarColumnDesc<bool>  ("flagRow",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -621,23 +621,23 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ArrayColumnDesc<String>  ("antennaId",""));
            td.addColumn(ScalarColumnDesc<String> ("telescopeName",""));
            td.addColumn(ScalarColumnDesc<String> ("configName",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numAntenna",""));
-           td.addColumn(ScalarColumnDesc<Double> ("baseRangeMin",""));
-           td.addColumn(ScalarColumnDesc<Double> ("baseRangeMax",""));
-           td.addColumn(ScalarColumnDesc<Double> ("baseRangeMinor",""));
-           td.addColumn(ScalarColumnDesc<Double> ("baseRangeMajor",""));
-           td.addColumn(ScalarColumnDesc<Double> ("basePa",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numAntenna",""));
+           td.addColumn(ScalarColumnDesc<double> ("baseRangeMin",""));
+           td.addColumn(ScalarColumnDesc<double> ("baseRangeMax",""));
+           td.addColumn(ScalarColumnDesc<double> ("baseRangeMinor",""));
+           td.addColumn(ScalarColumnDesc<double> ("baseRangeMajor",""));
+           td.addColumn(ScalarColumnDesc<double> ("basePa",""));
            td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
            td.addColumn(ScalarColumnDesc<String> ("observerName",""));
            td.addColumn(ArrayColumnDesc<String>  ("observingLog",""));
            td.addColumn(ArrayColumnDesc<String>  ("schedulerMode",""));
            td.addColumn(ScalarColumnDesc<String> ("projectId",""));
-           td.addColumn(ScalarColumnDesc<Double> ("siteLongitude",""));
-           td.addColumn(ScalarColumnDesc<Double> ("siteLatitude",""));
-           td.addColumn(ScalarColumnDesc<Double> ("siteAltitude",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("flagRow",""));
+           td.addColumn(ScalarColumnDesc<double> ("siteLongitude",""));
+           td.addColumn(ScalarColumnDesc<double> ("siteLatitude",""));
+           td.addColumn(ScalarColumnDesc<double> ("siteAltitude",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
            td.addColumn(ScalarColumnDesc<String> ("execBlockUID",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("aborted",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("aborted",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -675,24 +675,24 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
           else if (tabName=="FeedTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<Int>    ("feedId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("feedId",""));
            td.addColumn(ArrayColumnDesc<String>  ("timeInterval",""));
            td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
            td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
-           td.addColumn(ArrayColumnDesc<Int>     ("receiverId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numReceptors",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("beamOffset",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("focusReference",""));
+           td.addColumn(ArrayColumnDesc<int>     ("receiverId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
+           td.addColumn(ArrayColumnDesc<double>  ("beamOffset",""));
+           td.addColumn(ArrayColumnDesc<double>  ("focusReference",""));
            td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
            td.addColumn(ArrayColumnDesc<Complex> ("polResponse",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("receptorAngle",""));
+           td.addColumn(ArrayColumnDesc<double>  ("receptorAngle",""));
            td.addColumn(ArrayColumnDesc<String>  ("beamId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("feedNum",""));
-           td.addColumn(ScalarColumnDesc<Float>  ("illumOffset",""));
-           td.addColumn(ScalarColumnDesc<Float>  ("illumOffsetPa",""));
-           td.addColumn(ScalarColumnDesc<Double> ("xPosition",""));
-           td.addColumn(ScalarColumnDesc<Double> ("yPosition",""));
-           td.addColumn(ScalarColumnDesc<Double> ("zPosition",""));
+           td.addColumn(ScalarColumnDesc<int>    ("feedNum",""));
+           td.addColumn(ScalarColumnDesc<float>  ("illumOffset",""));
+           td.addColumn(ScalarColumnDesc<float>  ("illumOffsetPa",""));
+           td.addColumn(ScalarColumnDesc<double> ("xPosition",""));
+           td.addColumn(ScalarColumnDesc<double> ("yPosition",""));
+           td.addColumn(ScalarColumnDesc<double> ("zPosition",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -730,14 +730,14 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("fieldName",""));
            td.addColumn(ScalarColumnDesc<String> ("code",""));
            td.addColumn(ScalarColumnDesc<String> ("time",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numPoly",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("delayDir",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("phaseDir",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("referenceDir",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("flagRow",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numPoly",""));
+           td.addColumn(ArrayColumnDesc<double>  ("delayDir",""));
+           td.addColumn(ArrayColumnDesc<double>  ("phaseDir",""));
+           td.addColumn(ArrayColumnDesc<double>  ("referenceDir",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
            td.addColumn(ArrayColumnDesc<String>  ("assocFieldId",""));
            td.addColumn(ScalarColumnDesc<String> ("ephemerisId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("sourceId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("sourceId",""));
            td.addColumn(ScalarColumnDesc<String> ("assocNature",""));
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -768,10 +768,10 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("polarizationId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numCorr",""));
-           td.addColumn(ArrayColumnDesc<Int>     ("corrType",""));
-           td.addColumn(ArrayColumnDesc<Int>     ("corrProduct",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("flagRow",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numCorr",""));
+           td.addColumn(ArrayColumnDesc<int>     ("corrType",""));
+           td.addColumn(ArrayColumnDesc<int>     ("corrProduct",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -797,7 +797,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("almaCorrelatorModeId",""));
            td.addColumn(ScalarColumnDesc<String> ("type",""));
            td.addColumn(ScalarColumnDesc<String> ("subType",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("flagRow",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -818,19 +818,19 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
           else if (tabName=="ReceiverTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<Int>    ("receiverId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("receiverId",""));
            td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
            td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numLo",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numLo",""));
            td.addColumn(ScalarColumnDesc<String> ("name",""));
            td.addColumn(ScalarColumnDesc<String> ("frequencyBand",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("freqLo",""));
-           td.addColumn(ScalarColumnDesc<Double> ("stability",""));
-           td.addColumn(ArrayColumnDesc<Int>     ("sidebandLo",""));
-           td.addColumn(ScalarColumnDesc<Double> ("tDewar",""));
+           td.addColumn(ArrayColumnDesc<double>  ("freqLo",""));
+           td.addColumn(ScalarColumnDesc<double> ("stability",""));
+           td.addColumn(ArrayColumnDesc<int>     ("sidebandLo",""));
+           td.addColumn(ScalarColumnDesc<double> ("tDewar",""));
            td.addColumn(ScalarColumnDesc<String> ("stabilityDuration",""));
            td.addColumn(ScalarColumnDesc<String> ("dewarName",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("stabilityflag",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("stabilityflag",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -866,14 +866,14 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("sbIntent",""));
            td.addColumn(ScalarColumnDesc<String> ("sbType",""));
            td.addColumn(ScalarColumnDesc<String> ("sbDuration",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numScan",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numScan",""));
            td.addColumn(ArrayColumnDesc<String>  ("scanIntent",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numberRepeats",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numberRepeats",""));
            td.addColumn(ArrayColumnDesc<String>  ("weatherConstraint",""));
            td.addColumn(ArrayColumnDesc<String>  ("scienceGoal",""));
-           td.addColumn(ScalarColumnDesc<Double> ("raCenter",""));
-           td.addColumn(ScalarColumnDesc<Double> ("decCenter",""));
-           td.addColumn(ScalarColumnDesc<Double> ("frequency",""));
+           td.addColumn(ScalarColumnDesc<double> ("raCenter",""));
+           td.addColumn(ScalarColumnDesc<double> ("decCenter",""));
+           td.addColumn(ScalarColumnDesc<double> ("frequency",""));
            td.addColumn(ScalarColumnDesc<String> ("frequencyBand",""));
            td.addColumn(ArrayColumnDesc<String>  ("observingMode",""));
  
@@ -908,24 +908,24 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="SourceTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<Int>    ("sourceId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("sourceId",""));
            td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
            td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numLines",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numLines",""));
            td.addColumn(ScalarColumnDesc<String> ("sourceName",""));
            td.addColumn(ScalarColumnDesc<String> ("code",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("direction",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("properMotion",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("sourceParameterId",""));
+           td.addColumn(ArrayColumnDesc<double>  ("direction",""));
+           td.addColumn(ArrayColumnDesc<double>  ("properMotion",""));
+           td.addColumn(ScalarColumnDesc<int>    ("sourceParameterId",""));
            td.addColumn(ScalarColumnDesc<String> ("catalog",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("calibrationGroup",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("position",""));
+           td.addColumn(ScalarColumnDesc<int>    ("calibrationGroup",""));
+           td.addColumn(ArrayColumnDesc<double>  ("position",""));
            td.addColumn(ArrayColumnDesc<String>  ("transition",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("restFrequency",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("sysVel",""));
+           td.addColumn(ArrayColumnDesc<double>  ("restFrequency",""));
+           td.addColumn(ArrayColumnDesc<double>  ("sysVel",""));
            td.addColumn(ScalarColumnDesc<String> ("sourceModel",""));
-           td.addColumn(ScalarColumnDesc<Double> ("deltaVel",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("rangeVel",""));
+           td.addColumn(ScalarColumnDesc<double> ("deltaVel",""));
+           td.addColumn(ArrayColumnDesc<double>  ("rangeVel",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -961,23 +961,23 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numChan",""));
-           td.addColumn(ScalarColumnDesc<Double> ("refFreq",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("chanFreq",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("chanWidth",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("effectiveBw",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("resolution",""));
-           td.addColumn(ScalarColumnDesc<Double> ("totBandwidth",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("netSideband",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("flagRow",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numChan",""));
+           td.addColumn(ScalarColumnDesc<double> ("refFreq",""));
+           td.addColumn(ArrayColumnDesc<double>  ("chanFreq",""));
+           td.addColumn(ArrayColumnDesc<double>  ("chanWidth",""));
+           td.addColumn(ArrayColumnDesc<double>  ("effectiveBw",""));
+           td.addColumn(ArrayColumnDesc<double>  ("resolution",""));
+           td.addColumn(ScalarColumnDesc<double> ("totBandwidth",""));
+           td.addColumn(ScalarColumnDesc<int>    ("netSideband",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
            td.addColumn(ArrayColumnDesc<String>  ("assocSpectralWindowId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("dopplerId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("dopplerId",""));
            td.addColumn(ScalarColumnDesc<String> ("name",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("measFreqRef",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("bbcNo",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("bbcSideband",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("ifConvChain",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("freqGroup",""));
+           td.addColumn(ScalarColumnDesc<int>    ("measFreqRef",""));
+           td.addColumn(ScalarColumnDesc<int>    ("bbcNo",""));
+           td.addColumn(ScalarColumnDesc<int>    ("bbcSideband",""));
+           td.addColumn(ScalarColumnDesc<int>    ("ifConvChain",""));
+           td.addColumn(ScalarColumnDesc<int>    ("freqGroup",""));
            td.addColumn(ScalarColumnDesc<String> ("freqGroupName",""));
            td.addColumn(ArrayColumnDesc<String>  ("assocNature",""));
 
@@ -1017,13 +1017,13 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("stateId",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("sig",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("ref",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("calloadNum",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("sig",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("ref",""));
+           td.addColumn(ScalarColumnDesc<int>    ("calloadNum",""));
            td.addColumn(ScalarColumnDesc<String> ("obsMode",""));
            td.addColumn(ScalarColumnDesc<String> ("obsIntent",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("flagRow",""));
-           td.addColumn(ScalarColumnDesc<Float>  ("weight",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
+           td.addColumn(ScalarColumnDesc<float>  ("weight",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1051,7 +1051,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("stationId",""));
            td.addColumn(ScalarColumnDesc<String> ("name",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("position",""));
+           td.addColumn(ArrayColumnDesc<double>  ("position",""));
            td.addColumn(ScalarColumnDesc<String> ("type",""));
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -1075,14 +1075,14 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("execBlockId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("scanNumber",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("subscanNumber",""));
+           td.addColumn(ScalarColumnDesc<int>    ("scanNumber",""));
+           td.addColumn(ScalarColumnDesc<int>    ("subscanNumber",""));
            td.addColumn(ScalarColumnDesc<String> ("startTime",""));
            td.addColumn(ScalarColumnDesc<String> ("endTime",""));
            td.addColumn(ScalarColumnDesc<String> ("subscanIntent",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numberIntegration",""));
-           td.addColumn(ArrayColumnDesc<Int>     ("numberSubintegration",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("flagRow",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numberIntegration",""));
+           td.addColumn(ArrayColumnDesc<int>     ("numberSubintegration",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
            td.addColumn(ScalarColumnDesc<String> ("fieldName",""));
            td.addColumn(ScalarColumnDesc<String> ("subscanMode",""));
 
@@ -1113,10 +1113,10 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("switchCycleId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numStep",""));
-           td.addColumn(ArrayColumnDesc<Double>   ("weightArray",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("offsetArray",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("freqOffsetArray",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numStep",""));
+           td.addColumn(ArrayColumnDesc<double>   ("weightArray",""));
+           td.addColumn(ArrayColumnDesc<double>  ("offsetArray",""));
+           td.addColumn(ArrayColumnDesc<double>  ("freqOffsetArray",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1141,13 +1141,13 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
            td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
            td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numPoly",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numReceptors",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numPoly",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("typeCurve",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("curve",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("frequencyRange",""));
+           td.addColumn(ArrayColumnDesc<double>  ("curve",""));
+           td.addColumn(ArrayColumnDesc<double>  ("frequencyRange",""));
            td.addColumn(ScalarColumnDesc<String> ("refAntennaName",""));
            td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
            td.addColumn(ScalarColumnDesc<String> ("receiverBand",""));
@@ -1184,13 +1184,13 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numScan",""));
-           td.addColumn(ArrayColumnDesc<Int>     ("scanSet",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numScan",""));
+           td.addColumn(ArrayColumnDesc<int>     ("scanSet",""));
            td.addColumn(ScalarColumnDesc<String> ("calType",""));
            td.addColumn(ScalarColumnDesc<String> ("startTimeObserved",""));
            td.addColumn(ScalarColumnDesc<String> ("endTimeObserved",""));
            td.addColumn(ScalarColumnDesc<String> ("calDataType",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("frequencyGroup",""));
+           td.addColumn(ScalarColumnDesc<int>    ("frequencyGroup",""));
            td.addColumn(ScalarColumnDesc<String> ("freqGroupName",""));
            td.addColumn(ScalarColumnDesc<String> ("fieldName",""));
            td.addColumn(ArrayColumnDesc<String>  ("fieldCode",""));
@@ -1234,18 +1234,18 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
            td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
            td.addColumn(ScalarColumnDesc<String> ("basebandName",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numReceptors",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numBaseline",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numBaseline",""));
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("frequencyRange",""));
+           td.addColumn(ArrayColumnDesc<double>  ("frequencyRange",""));
            td.addColumn(ArrayColumnDesc<String>  ("antennaNames",""));
            td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("decorrelationFactor",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("uncorrPhaseRms",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("corrPhaseRms",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("statPhaseRms",""));
-           td.addColumn(ArrayColumnDesc<Bool>    ("corrValidity",""));
+           td.addColumn(ArrayColumnDesc<double>  ("decorrelationFactor",""));
+           td.addColumn(ArrayColumnDesc<double>  ("uncorrPhaseRms",""));
+           td.addColumn(ArrayColumnDesc<double>  ("corrPhaseRms",""));
+           td.addColumn(ArrayColumnDesc<double>  ("statPhaseRms",""));
+           td.addColumn(ArrayColumnDesc<bool>    ("corrValidity",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1277,8 +1277,8 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numApplied",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numParam",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numApplied",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numParam",""));
            td.addColumn(ScalarColumnDesc<String> ("timeReduced",""));
            td.addColumn(ArrayColumnDesc<String>  ("calAppliedArray",""));
            td.addColumn(ArrayColumnDesc<String>  ("paramSet",""));
@@ -1314,17 +1314,17 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
            td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numBaseLength",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numBaseLength",""));
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("frequencyRange",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("baseLength",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("uncorrPhaseRms",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("corrPhaseRms",""));
-           td.addColumn(ScalarColumnDesc<Double> ("seeing",""));
-           td.addColumn(ScalarColumnDesc<Double> ("seeingFrequency",""));
-           td.addColumn(ScalarColumnDesc<Double> ("seeingFreqBandwidth",""));
-           td.addColumn(ScalarColumnDesc<Double> ("exponent",""));
+           td.addColumn(ArrayColumnDesc<double>  ("frequencyRange",""));
+           td.addColumn(ArrayColumnDesc<double>  ("baseLength",""));
+           td.addColumn(ArrayColumnDesc<double>  ("uncorrPhaseRms",""));
+           td.addColumn(ArrayColumnDesc<double>  ("corrPhaseRms",""));
+           td.addColumn(ScalarColumnDesc<double> ("seeing",""));
+           td.addColumn(ScalarColumnDesc<double> ("seeingFrequency",""));
+           td.addColumn(ScalarColumnDesc<double> ("seeingFreqBandwidth",""));
+           td.addColumn(ScalarColumnDesc<double> ("exponent",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1373,31 +1373,31 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
            td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
            td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numReceptors",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numFreq",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numFreq",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("frequencyRange",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("frequencySpectrum",""));
+           td.addColumn(ArrayColumnDesc<double>  ("frequencyRange",""));
+           td.addColumn(ArrayColumnDesc<double>  ("frequencySpectrum",""));
            td.addColumn(ScalarColumnDesc<String> ("syscalType",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tSysSpectrum",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tRecSpectrum",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tAtmSpectrum",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tauSpectrum",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("sbGainSpectrum",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("forwardEffSpectrum",""));
-           td.addColumn(ScalarColumnDesc<Double> ("groundPressure",""));
-           td.addColumn(ScalarColumnDesc<Double> ("groundTemperature",""));
-           td.addColumn(ScalarColumnDesc<Double> ("groundRelHumidity",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tSysSpectrum",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tRecSpectrum",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tAtmSpectrum",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tauSpectrum",""));
+           td.addColumn(ArrayColumnDesc<double>  ("sbGainSpectrum",""));
+           td.addColumn(ArrayColumnDesc<double>  ("forwardEffSpectrum",""));
+           td.addColumn(ScalarColumnDesc<double> ("groundPressure",""));
+           td.addColumn(ScalarColumnDesc<double> ("groundTemperature",""));
+           td.addColumn(ScalarColumnDesc<double> ("groundRelHumidity",""));
            td.addColumn(ScalarColumnDesc<String> ("subType",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tSys",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tRec",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tAtm",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("sbGain",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("water",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("forwardEfficiency",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tau",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tSys",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tRec",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tAtm",""));
+           td.addColumn(ArrayColumnDesc<double>  ("sbGain",""));
+           td.addColumn(ArrayColumnDesc<double>  ("water",""));
+           td.addColumn(ArrayColumnDesc<double>  ("forwardEfficiency",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tau",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1444,15 +1444,15 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
            td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
            td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numReceptors",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("frequencyRange",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("apertureEfficiencyError",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("uncorrectedApertureEfficiency",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("correctedApertureEfficiency",""));
-           td.addColumn(ArrayColumnDesc<Bool>    ("correctionValidity",""));
+           td.addColumn(ArrayColumnDesc<double>  ("frequencyRange",""));
+           td.addColumn(ArrayColumnDesc<double>  ("apertureEfficiencyError",""));
+           td.addColumn(ArrayColumnDesc<double>  ("uncorrectedApertureEfficiency",""));
+           td.addColumn(ArrayColumnDesc<double>  ("correctedApertureEfficiency",""));
+           td.addColumn(ArrayColumnDesc<bool>    ("correctionValidity",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1488,14 +1488,14 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
            td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("freqLimits",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numReceptors",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numPhasePoly",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numAmpliPoly",""));
+           td.addColumn(ArrayColumnDesc<double>  ("freqLimits",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numPhasePoly",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numAmpliPoly",""));
            td.addColumn(ScalarColumnDesc<String> ("receiverBand",""));
            td.addColumn(ScalarColumnDesc<String> ("refAntennaName",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("phaseCurve",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("ampliCurve",""));
+           td.addColumn(ArrayColumnDesc<double>  ("phaseCurve",""));
+           td.addColumn(ArrayColumnDesc<double>  ("ampliCurve",""));
       
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1527,7 +1527,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("modeId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numBand",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numBand",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1549,13 +1549,13 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
            td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
            td.addColumn(ScalarColumnDesc<String> ("basebandName",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numReceptors",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("delayOffset",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("delayError",""));
-           td.addColumn(ScalarColumnDesc<Double> ("crossDelayOffset",""));
-           td.addColumn(ScalarColumnDesc<Double> ("crossDelayOffsetError",""));
+           td.addColumn(ArrayColumnDesc<double>  ("delayOffset",""));
+           td.addColumn(ArrayColumnDesc<double>  ("delayError",""));
+           td.addColumn(ScalarColumnDesc<double> ("crossDelayOffset",""));
+           td.addColumn(ScalarColumnDesc<double> ("crossDelayOffsetError",""));
            td.addColumn(ScalarColumnDesc<String> ("receiverBand",""));
            td.addColumn(ScalarColumnDesc<String> ("refAntennaName",""));
            td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
@@ -1589,13 +1589,13 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("feedId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("feedId",""));
            td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
            td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numCalload",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("noiseCal",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("temperatureLoad",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("calEff",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numCalload",""));
+           td.addColumn(ArrayColumnDesc<double>  ("noiseCal",""));
+           td.addColumn(ArrayColumnDesc<double>  ("temperatureLoad",""));
+           td.addColumn(ArrayColumnDesc<double>  ("calEff",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1622,21 +1622,21 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
            td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
            td.addColumn(ScalarColumnDesc<String> ("sourceName",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numFreq",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numStokes",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numFreq",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numStokes",""));
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ArrayColumnDesc<Int>     ("Stokes",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("frequency",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("frequencyWidth",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("flux",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("fluxError",""));
+           td.addColumn(ArrayColumnDesc<int>     ("Stokes",""));
+           td.addColumn(ArrayColumnDesc<double>  ("frequency",""));
+           td.addColumn(ArrayColumnDesc<double>  ("frequencyWidth",""));
+           td.addColumn(ArrayColumnDesc<double>  ("flux",""));
+           td.addColumn(ArrayColumnDesc<double>  ("fluxError",""));
            td.addColumn(ScalarColumnDesc<String> ("fluxMethod",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("size",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("sizeError",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("PA",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("PAError",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("direction",""));
+           td.addColumn(ArrayColumnDesc<double>  ("size",""));
+           td.addColumn(ArrayColumnDesc<double>  ("sizeError",""));
+           td.addColumn(ArrayColumnDesc<double>  ("PA",""));
+           td.addColumn(ArrayColumnDesc<double>  ("PAError",""));
+           td.addColumn(ArrayColumnDesc<double>  ("direction",""));
    
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1673,14 +1673,14 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
            td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
            td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("frequencyRange",""));
+           td.addColumn(ArrayColumnDesc<double>  ("frequencyRange",""));
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("offset",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("error",""));
+           td.addColumn(ArrayColumnDesc<double>  ("offset",""));
+           td.addColumn(ArrayColumnDesc<double>  ("error",""));
            td.addColumn(ScalarColumnDesc<String> ("method",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("pointingDirection",""));
-           td.addColumn(ArrayColumnDesc<Bool>    ("wasFixed",""));
+           td.addColumn(ArrayColumnDesc<double>  ("pointingDirection",""));
+           td.addColumn(ArrayColumnDesc<bool>    ("wasFixed",""));
            td.addColumn(ScalarColumnDesc<String> ("receiverBand",""));
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -1712,17 +1712,17 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
            td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
            td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numCoeff",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numCoeff",""));
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("focusRMS",""));
+           td.addColumn(ArrayColumnDesc<double>  ("focusRMS",""));
            td.addColumn(ArrayColumnDesc<String>  ("coeffName",""));
            td.addColumn(ArrayColumnDesc<String>  ("coeffFormula",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("coeffValue",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("coeffError",""));
-           td.addColumn(ArrayColumnDesc<Bool>    ("coeffFixed",""));
+           td.addColumn(ArrayColumnDesc<double>  ("coeffValue",""));
+           td.addColumn(ArrayColumnDesc<double>  ("coeffError",""));
+           td.addColumn(ArrayColumnDesc<bool>    ("coeffFixed",""));
            td.addColumn(ScalarColumnDesc<String> ("focusModel",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numSourceObs",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numSourceObs",""));
            td.addColumn(ScalarColumnDesc<String> ("receiverBand",""));
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -1758,13 +1758,13 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("gain",""));
-           td.addColumn(ArrayColumnDesc<Bool>    ("gainValid",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("fit",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("fitWeight",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("totalGainValid",""));
-           td.addColumn(ScalarColumnDesc<Double> ("totalFit",""));
-           td.addColumn(ScalarColumnDesc<Double> ("totalFitWeight",""));
+           td.addColumn(ArrayColumnDesc<double>  ("gain",""));
+           td.addColumn(ArrayColumnDesc<bool>    ("gainValid",""));
+           td.addColumn(ArrayColumnDesc<double>  ("fit",""));
+           td.addColumn(ArrayColumnDesc<double>  ("fitWeight",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("totalGainValid",""));
+           td.addColumn(ScalarColumnDesc<double> ("totalFit",""));
+           td.addColumn(ScalarColumnDesc<double> ("totalFitWeight",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1794,18 +1794,18 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
            td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
            td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numScrew",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numReceptors",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numScrew",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("focusPosition",""));
-           td.addColumn(ScalarColumnDesc<Double> ("rawRms",""));
-           td.addColumn(ScalarColumnDesc<Double> ("weightedRms",""));
+           td.addColumn(ArrayColumnDesc<double>  ("focusPosition",""));
+           td.addColumn(ScalarColumnDesc<double> ("rawRms",""));
+           td.addColumn(ScalarColumnDesc<double> ("weightedRms",""));
            td.addColumn(ArrayColumnDesc<String>  ("screwName",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("screwMotion",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("screwMotionError",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("panelModes",""));
-           td.addColumn(ScalarColumnDesc<Double> ("frequency",""));
+           td.addColumn(ArrayColumnDesc<double>  ("screwMotion",""));
+           td.addColumn(ArrayColumnDesc<double>  ("screwMotionError",""));
+           td.addColumn(ScalarColumnDesc<int>    ("panelModes",""));
+           td.addColumn(ScalarColumnDesc<double> ("frequency",""));
            td.addColumn(ScalarColumnDesc<String> ("beamMapUID",""));
            td.addColumn(ScalarColumnDesc<String> ("surfaceMapUID",""));
            td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
@@ -1847,18 +1847,18 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("receiverBand",""));
-	   td.addColumn(ArrayColumnDesc<Double>  ("frequencyRange",""));
-	   td.addColumn(ArrayColumnDesc<Double>  ("direction",""));
-	   td.addColumn(ArrayColumnDesc<Double>  ("collOffset",""));
-	   td.addColumn(ArrayColumnDesc<Double>  ("collError",""));
+	   td.addColumn(ArrayColumnDesc<double>  ("frequencyRange",""));
+	   td.addColumn(ArrayColumnDesc<double>  ("direction",""));
+	   td.addColumn(ArrayColumnDesc<double>  ("collOffset",""));
+	   td.addColumn(ArrayColumnDesc<double>  ("collError",""));
            td.addColumn(ScalarColumnDesc<String> ("pointingMethod",""));
            td.addColumn(ScalarColumnDesc<String> ("mode",""));
-	   td.addColumn(ArrayColumnDesc<Double>  ("beamWidth",""));
-	   td.addColumn(ArrayColumnDesc<Double>  ("beamWidthError",""));
-           td.addColumn(ScalarColumnDesc<Double> ("beamPA",""));
-           td.addColumn(ScalarColumnDesc<Double> ("beamPAError",""));
-           td.addColumn(ScalarColumnDesc<Double> ("peakIntensity",""));
-           td.addColumn(ScalarColumnDesc<Double> ("peakIntensityError",""));
+	   td.addColumn(ArrayColumnDesc<double>  ("beamWidth",""));
+	   td.addColumn(ArrayColumnDesc<double>  ("beamWidthError",""));
+           td.addColumn(ScalarColumnDesc<double> ("beamPA",""));
+           td.addColumn(ScalarColumnDesc<double> ("beamPAError",""));
+           td.addColumn(ScalarColumnDesc<double> ("peakIntensity",""));
+           td.addColumn(ScalarColumnDesc<double> ("peakIntensityError",""));
    
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1895,18 +1895,18 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
            td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
            td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numObs",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numCoeff",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numObs",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numCoeff",""));
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numFormula",""));
-           td.addColumn(ScalarColumnDesc<Double> ("azimuthRms",""));
-           td.addColumn(ScalarColumnDesc<Double> ("elevationRms",""));
-           td.addColumn(ScalarColumnDesc<Double> ("skyRms",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numFormula",""));
+           td.addColumn(ScalarColumnDesc<double> ("azimuthRms",""));
+           td.addColumn(ScalarColumnDesc<double> ("elevationRms",""));
+           td.addColumn(ScalarColumnDesc<double> ("skyRms",""));
            td.addColumn(ArrayColumnDesc<String>  ("coeffName",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("coeffVal",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("coeffError",""));
-           td.addColumn(ArrayColumnDesc<Bool>    ("coeffFixed",""));
+           td.addColumn(ArrayColumnDesc<double>  ("coeffVal",""));
+           td.addColumn(ArrayColumnDesc<double>  ("coeffError",""));
+           td.addColumn(ArrayColumnDesc<bool>    ("coeffFixed",""));
            td.addColumn(ArrayColumnDesc<String>  ("coeffFormula",""));
            td.addColumn(ScalarColumnDesc<String> ("pointingModel",""));
            td.addColumn(ScalarColumnDesc<String> ("receiverBand",""));
@@ -1947,16 +1947,16 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
            td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
            td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numAntenna",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numAntenna",""));
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("positionOffset",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("positionErr",""));
+           td.addColumn(ArrayColumnDesc<double>  ("positionOffset",""));
+           td.addColumn(ArrayColumnDesc<double>  ("positionErr",""));
            td.addColumn(ScalarColumnDesc<String> ("delayRms",""));
-           td.addColumn(ScalarColumnDesc<Double> ("phaseRms",""));
-           td.addColumn(ScalarColumnDesc<Double> ("axesOffset",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("axesOffsetFixed",""));
-           td.addColumn(ScalarColumnDesc<Double> ("axesOffsetErr",""));
+           td.addColumn(ScalarColumnDesc<double> ("phaseRms",""));
+           td.addColumn(ScalarColumnDesc<double> ("axesOffset",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("axesOffsetFixed",""));
+           td.addColumn(ScalarColumnDesc<double> ("axesOffsetErr",""));
            td.addColumn(ScalarColumnDesc<String> ("positionMethod",""));
            td.addColumn(ArrayColumnDesc<String>  ("refAntennaNames",""));
 
@@ -1992,22 +1992,22 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
            td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
            td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numPixelX",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numPixelY",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numReceptors",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numPixelX",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numPixelY",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
            td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("frequencyRange",""));
-           td.addColumn(ScalarColumnDesc<Double> ("refX",""));
-           td.addColumn(ScalarColumnDesc<Double> ("refY",""));
-           td.addColumn(ScalarColumnDesc<Double> ("valX",""));
-           td.addColumn(ScalarColumnDesc<Double> ("valY",""));
-           td.addColumn(ScalarColumnDesc<Double> ("incX",""));
-	   td.addColumn(ScalarColumnDesc<Double> ("incY",""));
+           td.addColumn(ArrayColumnDesc<double>  ("frequencyRange",""));
+           td.addColumn(ScalarColumnDesc<double> ("refX",""));
+           td.addColumn(ScalarColumnDesc<double> ("refY",""));
+           td.addColumn(ScalarColumnDesc<double> ("valX",""));
+           td.addColumn(ScalarColumnDesc<double> ("valY",""));
+           td.addColumn(ScalarColumnDesc<double> ("incX",""));
+	   td.addColumn(ScalarColumnDesc<double> ("incY",""));
            td.addColumn(ScalarColumnDesc<String> ("receiverBand",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("amplitude",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("phase",""));
+           td.addColumn(ArrayColumnDesc<double>  ("amplitude",""));
+           td.addColumn(ArrayColumnDesc<double>  ("phase",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -2044,15 +2044,15 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
            td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
            td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numPoly",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numChan",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numPoly",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numChan",""));
            td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
            td.addColumn(ScalarColumnDesc<String> ("WVRMethod",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("freqLimits",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("pathCoeff",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("chanFreq",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("chanWidth",""));
+           td.addColumn(ArrayColumnDesc<double>  ("freqLimits",""));
+           td.addColumn(ArrayColumnDesc<double>  ("pathCoeff",""));
+           td.addColumn(ArrayColumnDesc<double>  ("chanFreq",""));
+           td.addColumn(ArrayColumnDesc<double>  ("chanWidth",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -2080,10 +2080,10 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="DopplerTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<Int>    ("dopplerId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("sourceId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("transitionIndex",""));
-           td.addColumn(ScalarColumnDesc<Double> ("velDef",""));
+           td.addColumn(ScalarColumnDesc<int>    ("dopplerId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("sourceId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("transitionIndex",""));
+           td.addColumn(ScalarColumnDesc<double> ("velDef",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -2140,9 +2140,9 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
            td.addColumn(ScalarColumnDesc<String> ("type",""));
            td.addColumn(ScalarColumnDesc<String> ("reason",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("level",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("severity",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("applied",""));
+           td.addColumn(ScalarColumnDesc<int>    ("level",""));
+           td.addColumn(ScalarColumnDesc<int>    ("severity",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("applied",""));
            td.addColumn(ScalarColumnDesc<String> ("command",""));
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -2167,16 +2167,16 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("feedId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("feedId",""));
            td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
            td.addColumn(ScalarColumnDesc<String> ("focusModelId",""));
-           td.addColumn(ScalarColumnDesc<Double> ("xFocusPosition",""));
-           td.addColumn(ScalarColumnDesc<Double> ("yFocusPosition",""));
-           td.addColumn(ScalarColumnDesc<Double> ("zFocusPosition",""));
-           td.addColumn(ScalarColumnDesc<Double> ("focusTracking",""));
-           td.addColumn(ScalarColumnDesc<Double> ("xFocusOffset",""));
-           td.addColumn(ScalarColumnDesc<Double> ("yFocusOffset",""));
-           td.addColumn(ScalarColumnDesc<Double> ("zFocusOffset",""));
+           td.addColumn(ScalarColumnDesc<double> ("xFocusPosition",""));
+           td.addColumn(ScalarColumnDesc<double> ("yFocusPosition",""));
+           td.addColumn(ScalarColumnDesc<double> ("zFocusPosition",""));
+           td.addColumn(ScalarColumnDesc<double> ("focusTracking",""));
+           td.addColumn(ScalarColumnDesc<double> ("xFocusOffset",""));
+           td.addColumn(ScalarColumnDesc<double> ("yFocusOffset",""));
+           td.addColumn(ScalarColumnDesc<double> ("zFocusOffset",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -2222,10 +2222,10 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("feedId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("feedId",""));
            td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
            td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
-           td.addColumn(ScalarColumnDesc<Double> ("offset",""));
+           td.addColumn(ScalarColumnDesc<double> ("offset",""));
 
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -2248,18 +2248,18 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("feedId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("feedId",""));
            td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
            td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
-           td.addColumn(ScalarColumnDesc<Double> ("attenuator",""));
+           td.addColumn(ScalarColumnDesc<double> ("attenuator",""));
            td.addColumn(ScalarColumnDesc<String> ("delayoff1",""));
            td.addColumn(ScalarColumnDesc<String> ("delayoff2",""));
-           td.addColumn(ScalarColumnDesc<Double> ("phaseoff1",""));
-           td.addColumn(ScalarColumnDesc<Double> ("phaseoff2",""));
-           td.addColumn(ScalarColumnDesc<Double> ("rateoff1",""));
-           td.addColumn(ScalarColumnDesc<Double> ("rateoff2",""));
-           td.addColumn(ScalarColumnDesc<Double> ("samplingLevel",""));
-           td.addColumn(ScalarColumnDesc<Double> ("phaseRefOffset",""));
+           td.addColumn(ScalarColumnDesc<double> ("phaseoff1",""));
+           td.addColumn(ScalarColumnDesc<double> ("phaseoff2",""));
+           td.addColumn(ScalarColumnDesc<double> ("rateoff1",""));
+           td.addColumn(ScalarColumnDesc<double> ("rateoff2",""));
+           td.addColumn(ScalarColumnDesc<double> ("samplingLevel",""));
+           td.addColumn(ScalarColumnDesc<double> ("phaseRefOffset",""));
 
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -2320,11 +2320,11 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("holographyId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numCorr",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numCorr",""));
            td.addColumn(ArrayColumnDesc<String>  ("type",""));
-           td.addColumn(ScalarColumnDesc<Double> ("distance",""));
-           td.addColumn(ScalarColumnDesc<Double> ("focus",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("flagRow",""));
+           td.addColumn(ScalarColumnDesc<double> ("distance",""));
+           td.addColumn(ScalarColumnDesc<double> ("focus",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
 
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -2349,18 +2349,18 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
            td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("pointingModelId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numPoly",""));
+           td.addColumn(ScalarColumnDesc<int>    ("pointingModelId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numPoly",""));
            td.addColumn(ScalarColumnDesc<String> ("timeOrigin",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("pointingDirection",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("target",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("offset",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("encoder",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("pointingTracking",""));
+           td.addColumn(ArrayColumnDesc<double>  ("pointingDirection",""));
+           td.addColumn(ArrayColumnDesc<double>  ("target",""));
+           td.addColumn(ArrayColumnDesc<double>  ("offset",""));
+           td.addColumn(ArrayColumnDesc<double>  ("encoder",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("pointingTracking",""));
            td.addColumn(ScalarColumnDesc<String> ("name",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("sourceOffset",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("phaseTracking",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("overTheTop",""));
+           td.addColumn(ArrayColumnDesc<double>  ("sourceOffset",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("phaseTracking",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("overTheTop",""));
 
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -2392,11 +2392,11 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("pointingModelId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numCoeff",""));
+           td.addColumn(ScalarColumnDesc<int>    ("pointingModelId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numCoeff",""));
            td.addColumn(ArrayColumnDesc<String>  ("coeffName",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("coeffVal",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numFormula",""));
+           td.addColumn(ArrayColumnDesc<double>  ("coeffVal",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numFormula",""));
            td.addColumn(ArrayColumnDesc<String>  ("coeffFormula",""));
 
 
@@ -2422,11 +2422,11 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numBaseLength",""));
-           td.addColumn(ArrayColumnDesc<Int>     ("baseLength",""));
-           td.addColumn(ArrayColumnDesc<Int>     ("phaseRms",""));
-           td.addColumn(ScalarColumnDesc<Double> ("seeing",""));
-           td.addColumn(ScalarColumnDesc<Double> ("exponent",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numBaseLength",""));
+           td.addColumn(ArrayColumnDesc<int>     ("baseLength",""));
+           td.addColumn(ArrayColumnDesc<int>     ("phaseRms",""));
+           td.addColumn(ScalarColumnDesc<double> ("seeing",""));
+           td.addColumn(ScalarColumnDesc<double> ("exponent",""));
 
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -2449,22 +2449,22 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="SourceParameterTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<Int>    ("sourceParameterId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("sourceId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("sourceParameterId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("sourceId",""));
            td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numFreq",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numStokes",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numDep",""));
-           td.addColumn(ArrayColumnDesc<Int>     ("stokeParameter",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("flux",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("frequency",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("frequencyInterval",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("fluxErr",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("size",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("positionAngle",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("sizeErr",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("positionAngleErr",""));
-           td.addColumn(ArrayColumnDesc<Int>     ("depSourceParameterId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numFreq",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numStokes",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numDep",""));
+           td.addColumn(ArrayColumnDesc<int>     ("stokeParameter",""));
+           td.addColumn(ArrayColumnDesc<double>  ("flux",""));
+           td.addColumn(ArrayColumnDesc<double>  ("frequency",""));
+           td.addColumn(ArrayColumnDesc<double>  ("frequencyInterval",""));
+           td.addColumn(ArrayColumnDesc<double>  ("fluxErr",""));
+           td.addColumn(ArrayColumnDesc<double>  ("size",""));
+           td.addColumn(ArrayColumnDesc<double>  ("positionAngle",""));
+           td.addColumn(ArrayColumnDesc<double>  ("sizeErr",""));
+           td.addColumn(ArrayColumnDesc<double>  ("positionAngleErr",""));
+           td.addColumn(ArrayColumnDesc<int>     ("depSourceParameterId",""));
 
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -2498,7 +2498,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("squareLawDetectorId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numBand",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numBand",""));
            td.addColumn(ScalarColumnDesc<String> ("bandType",""));
    
            SetupNewTable newtab(tName, td, Table::New);
@@ -2519,52 +2519,52 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("feedId",""));
+           td.addColumn(ScalarColumnDesc<int>    ("feedId",""));
            td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
            td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numLoad",""));
-           td.addColumn(ArrayColumnDesc<Int>     ("calLoad",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("feff",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("aeff",""));
-           td.addColumn(ScalarColumnDesc<Double> ("phaseDiff",""));
-           td.addColumn(ScalarColumnDesc<Double> ("sbgain",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tau",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tcal",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("trx",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tsky",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tant",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tantTsys",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("pwvPath",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("dpwvPath",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("feffSpectrum",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("sbgainSpectrum",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tauSpectrum",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tcalSpectrum",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("trxSpectrum",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tskySpectrum",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tsysSpectrum",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tantSpectrum",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("tantTsysSpectrum",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("pwvPathSpectrum",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("dpwvPathSpectrum",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numPoly",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numPolyFreq",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numLoad",""));
+           td.addColumn(ArrayColumnDesc<int>     ("calLoad",""));
+           td.addColumn(ArrayColumnDesc<double>  ("feff",""));
+           td.addColumn(ArrayColumnDesc<double>  ("aeff",""));
+           td.addColumn(ScalarColumnDesc<double> ("phaseDiff",""));
+           td.addColumn(ScalarColumnDesc<double> ("sbgain",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tau",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tcal",""));
+           td.addColumn(ArrayColumnDesc<double>  ("trx",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tsky",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tant",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tantTsys",""));
+           td.addColumn(ArrayColumnDesc<double>  ("pwvPath",""));
+           td.addColumn(ArrayColumnDesc<double>  ("dpwvPath",""));
+           td.addColumn(ArrayColumnDesc<double>  ("feffSpectrum",""));
+           td.addColumn(ArrayColumnDesc<double>  ("sbgainSpectrum",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tauSpectrum",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tcalSpectrum",""));
+           td.addColumn(ArrayColumnDesc<double>  ("trxSpectrum",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tskySpectrum",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tsysSpectrum",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tantSpectrum",""));
+           td.addColumn(ArrayColumnDesc<double>  ("tantTsysSpectrum",""));
+           td.addColumn(ArrayColumnDesc<double>  ("pwvPathSpectrum",""));
+           td.addColumn(ArrayColumnDesc<double>  ("dpwvPathSpectrum",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numPoly",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numPolyFreq",""));
            td.addColumn(ScalarColumnDesc<String> ("timeOrigin",""));
-           td.addColumn(ScalarColumnDesc<Double> ("freqOrigin",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("phaseCurve",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("delayCurve",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("ampliCurve",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("bandpassCurve",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("phasediffFlag",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("sbgainFlag",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("tauFlag",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("tcalFlag",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("trxFlag",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("tskyFlag",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("tsysFlag",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("tantFlag",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("tantTsysFlag",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("pwvPathFlag",""));
+           td.addColumn(ScalarColumnDesc<double> ("freqOrigin",""));
+           td.addColumn(ArrayColumnDesc<double>  ("phaseCurve",""));
+           td.addColumn(ArrayColumnDesc<double>  ("delayCurve",""));
+           td.addColumn(ArrayColumnDesc<double>  ("ampliCurve",""));
+           td.addColumn(ArrayColumnDesc<double>  ("bandpassCurve",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("phasediffFlag",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("sbgainFlag",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("tauFlag",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("tcalFlag",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("trxFlag",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("tskyFlag",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("tsysFlag",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("tantFlag",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("tantTsysFlag",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("pwvPathFlag",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -2632,18 +2632,18 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("time",""));
            td.addColumn(ScalarColumnDesc<String> ("execBlockId",""));
            td.addColumn(ArrayColumnDesc<String>  ("stateId",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("scanNumber",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("subscanNumber",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("integrationNumber",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("uvw",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("exposure",""));
+           td.addColumn(ScalarColumnDesc<int>    ("scanNumber",""));
+           td.addColumn(ScalarColumnDesc<int>    ("subscanNumber",""));
+           td.addColumn(ScalarColumnDesc<int>    ("integrationNumber",""));
+           td.addColumn(ArrayColumnDesc<double>  ("uvw",""));
+           td.addColumn(ArrayColumnDesc<double>  ("exposure",""));
            td.addColumn(ArrayColumnDesc<String>  ("timeCentroid",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("floatData",""));
-           td.addColumn(ArrayColumnDesc<Int>     ("flagAnt",""));
-           td.addColumn(ArrayColumnDesc<Int>     ("flagPol",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("flagRow",""));
+           td.addColumn(ArrayColumnDesc<double>  ("floatData",""));
+           td.addColumn(ArrayColumnDesc<int>     ("flagAnt",""));
+           td.addColumn(ArrayColumnDesc<int>     ("flagPol",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
            td.addColumn(ScalarColumnDesc<String> ("interval",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("subintegrationNumber",""));
+           td.addColumn(ScalarColumnDesc<int>    ("subintegrationNumber",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -2679,12 +2679,12 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
            td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
            td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("numPoly",""));
-           td.addColumn(ScalarColumnDesc<Double> ("freqOrigin",""));
-           td.addColumn(ArrayColumnDesc<Double>  ("pathCoeff",""));
+           td.addColumn(ScalarColumnDesc<int>    ("numPoly",""));
+           td.addColumn(ScalarColumnDesc<double> ("freqOrigin",""));
+           td.addColumn(ArrayColumnDesc<double>  ("pathCoeff",""));
            td.addColumn(ScalarColumnDesc<String> ("calibrationMode",""));
            td.addColumn(ScalarColumnDesc<String> ("operationMode",""));
-           td.addColumn(ScalarColumnDesc<Double> ("wvrefModel",""));
+           td.addColumn(ScalarColumnDesc<double> ("wvrefModel",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -2711,20 +2711,20 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("stationId",""));
            td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
-           td.addColumn(ScalarColumnDesc<Double> ("pressure",""));
-           td.addColumn(ScalarColumnDesc<Double> ("relHumidity",""));
-           td.addColumn(ScalarColumnDesc<Double> ("temperature",""));
-           td.addColumn(ScalarColumnDesc<Double> ("windDirection",""));
-           td.addColumn(ScalarColumnDesc<Double> ("windSpeed",""));
-           td.addColumn(ScalarColumnDesc<Double> ("windMax",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("pressureFlag",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("relHumidityFlag",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("temperatureFlag",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("windDirectionFlag",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("windSpeedFlag",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("windMaxFlag",""));
-           td.addColumn(ScalarColumnDesc<Double> ("dewPoint",""));
-           td.addColumn(ScalarColumnDesc<Bool>   ("dewPointFlag",""));
+           td.addColumn(ScalarColumnDesc<double> ("pressure",""));
+           td.addColumn(ScalarColumnDesc<double> ("relHumidity",""));
+           td.addColumn(ScalarColumnDesc<double> ("temperature",""));
+           td.addColumn(ScalarColumnDesc<double> ("windDirection",""));
+           td.addColumn(ScalarColumnDesc<double> ("windSpeed",""));
+           td.addColumn(ScalarColumnDesc<double> ("windMax",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("pressureFlag",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("relHumidityFlag",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("temperatureFlag",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("windDirectionFlag",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("windSpeedFlag",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("windMaxFlag",""));
+           td.addColumn(ScalarColumnDesc<double> ("dewPoint",""));
+           td.addColumn(ScalarColumnDesc<bool>   ("dewPointFlag",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -2757,7 +2757,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<String> ("Name",""));
-           td.addColumn(ScalarColumnDesc<Int>    ("NumberRows",""));
+           td.addColumn(ScalarColumnDesc<int>    ("NumberRows",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -3027,7 +3027,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           } else if(itsElement=="subintegrationNumber"){
 		subintegrationNumber.put(nRow,atoi(xmlValue));
           } else if (itsElement == "uvw") {
-                Array<Double> temp;
+                Array<double> temp;
 		assignColumn(xmlValue,temp);
                 uvw.put(nRow,temp);
           } else if (itsElement == "exposure") {
@@ -3043,21 +3043,21 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
                 itsEntityRef=true;
           } else if (itsElement == "flagAnt") {
 		if (xmlTableName=="MainTable"){
-		    Array<Int> temp;
+		    Array<int> temp;
 		    assignColumn(xmlValue,temp);
 		    flagAnt.put(nRow,temp);
                 }
 		else if (xmlTableName=="ConfigDescriptionTable"){
-		    Array<Bool> temp;
+		    Array<bool> temp;
 		    assignColumn(xmlValue,temp);
 		    flagAntAUX.put(nRow,temp);
                 }
           } else if (itsElement == "flagPol") {
-		Array<Int> temp;
+		Array<int> temp;
 		assignColumn(xmlValue,temp);
 		flagPol.put(nRow,temp);
           } else if (itsElement == "flagBaseband") {
-                Array<Int> temp;
+                Array<int> temp;
 		assignColumn(xmlValue,temp);
 		flagBaseband.put(nRow,temp);
           } else if (itsElement == "interval") {
@@ -3073,13 +3073,13 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           } else if(itsElement=="numBaseband"){
 		numBaseband.put(nRow,atoi(xmlValue));
  	  } else if (itsElement == "basebandIndex") {
-		Array<Int> temp;
+		Array<int> temp;
 		assignColumn(xmlValue,temp);
                 basebandIndex.put(nRow,temp);
 	  } else if(itsElement=="accumMode") {
 		accumMode.put(nRow,value);
  	  } else if (itsElement == "basebandConfig") {
-		Array<Int> temp;
+		Array<int> temp;
 		assignColumn(xmlValue,temp);
                 basebandConfig.put(nRow,temp);
           } else if(itsElement=="binMode"){
@@ -3092,7 +3092,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           } else if(itsElement=="windowFunction"){
 		windowFunction.put(nRow,value);
  	  } else if (itsElement == "axesOrderArray") {
-		Array<Int> temp;
+		Array<int> temp;
 		assignColumn(xmlValue,temp);
                 axesOrderArray.put(nRow,temp);
 	  }
@@ -3147,7 +3147,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
               }
           } else if(itsElement=="feedId"){
               if (xmlTableName=="ConfigDescriptionTable"){
-		Array<Int> temp;
+		Array<int> temp;
 		assignColumn(xmlValue,temp);
                 feedId.put(nRow,temp);
 	      } else if(xmlTableName=="FeedIdTable"){
@@ -3169,7 +3169,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           } else if(itsElement=="numFeed"){
 		numFeed.put(nRow,atoi(xmlValue));
           } else if(itsElement=="numSubBand"){
-		Array<Int> temp;
+		Array<int> temp;
 		assignColumn(xmlValue,temp);
                 numSubBand.put(nRow,temp);
           } else if(itsElement=="correlationMode"){
@@ -3177,7 +3177,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           } else if(itsElement=="atmPhaseCode"){
 		atmPhaseCode.put(nRow,atoi(xmlValue));
           } else if(itsElement=="phasedArrayList"){
-		Array<Int> temp;
+		Array<int> temp;
 		assignColumn(xmlValue,temp);
                 phasedArrayList.put(nRow,temp);
           }
@@ -3245,7 +3245,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 		    if (xmlTableName=="ReceiverTable")
 			receiverIdAUX.put(nRow,atoi(xmlValue));
 		    else if(xmlTableName=="FeedTable"){
-			Array<Int> temp;
+			Array<int> temp;
 			assignColumn(xmlValue,temp);
 		        receiverId.put(nRow,temp);
 		    }
@@ -3253,11 +3253,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 		numReceptors.put(nRow,atoi(xmlValue));
 		cout << "Done: " << itsElement << endl;
           } else if (itsElement=="beamOffset"){
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
 		beamOffset.put(nRow,temp);
           } else if (itsElement=="focusReference"){
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
 		focusReference.put(nRow,temp);
           } else if (itsElement=="polarizationType"){
@@ -3275,7 +3275,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 		assignColumn(xmlValue,temp);
 		polResponse.put(nRow,temp);
           } else if (itsElement=="receptorAngle"){
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
 		receptorAngle.put(nRow,temp);
           } else if (itsElement=="beamId"){
@@ -3304,15 +3304,15 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 		numPoly.put(nRow,atoi(xmlValue));
 		cout << "Done: " << itsElement << endl;
           } else if (itsElement=="delayDir"){
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
 		delayDir.put(nRow,temp);
           } else if (itsElement=="phaseDir"){
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
 		phaseDir.put(nRow,temp);
           } else if (itsElement=="referenceDir"){
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
 		referenceDir.put(nRow,temp);
           } else if (itsElement=="assocFieldId"){
@@ -3340,11 +3340,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           } else if (itsElement=="numCorr"){
 		numCorr.put(nRow,atoi(xmlValue));
           } else if (itsElement=="corrType"){
-		Array<Int> temp;
+		Array<int> temp;
 		assignColumn(xmlValue,temp);
 		corrType.put(nRow,temp);
           } else if (itsElement=="corrProduct"){
-		Array<Int> temp;
+		Array<int> temp;
 		assignColumn(xmlValue,temp);
 		corrProduct.put(nRow,temp);
           }
@@ -3362,11 +3362,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           } else if (itsElement=="frequencyBand"){
 		frequencyBand.put(nRow,value);
           } else if (itsElement=="freqLo"){
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
 		freqLo.put(nRow,temp);
           } else if (itsElement=="sidebandLo"){
-		Array<Int> temp;
+		Array<int> temp;
 		assignColumn(xmlValue,temp);
 		sidebandLo.put(nRow,temp);
           } else if (itsElement=="tDewar"){
@@ -3416,7 +3416,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
                 decCenter.put(nRow,atof(xmlValue)); 
           } else if (itsElement == "frequency") {
 	          if (xmlTableName=="CalFluxTable"){
-		     Array<Double> temp;
+		     Array<double> temp;
 		     assignColumn(xmlValue,temp);
                      frequencyAUX.put(nRow,temp); 
                   } else if (xmlTableName=="SBSummaryTable"){
@@ -3435,11 +3435,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
             else if (itsElement == "numLines") {
                 numLines.put(nRow,atoi(xmlValue)); 
           } else if (itsElement == "direction") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 direction.put(nRow,temp); 
           } else if (itsElement == "properMotion") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 properMotion.put(nRow,temp); 
           } else if (itsElement == "sourceParameterId") {
@@ -3449,7 +3449,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           } else if (itsElement == "calibrationGroup") {
                 calibrationGroup.put(nRow,atoi(xmlValue)); 
           } else if (itsElement == "position") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 position.put(nRow,temp); 
           } else if (itsElement == "transition") {
@@ -3457,7 +3457,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 		assignColumn(xmlValue,temp);
                 transition.put(nRow,temp); 
           } else if (itsElement == "restFrequency") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 restFrequency.put(nRow,temp); 
           } else if (itsElement == "sysVel") {
@@ -3467,7 +3467,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           } else if (itsElement == "deltaVel") {
                 deltaVel.put(nRow,atof(xmlValue)); 
           } else if (itsElement == "rangeVel") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 rangeVel.put(nRow,temp); 
           }
@@ -3479,19 +3479,19 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           } else if (itsElement == "refFreq") {
                 refFreq.put(nRow,atof(xmlValue)); 
           } else if (itsElement == "chanFreq") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 chanFreq.put(nRow,temp); 
           } else if (itsElement == "chanWidth") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 chanWidth.put(nRow,temp); 
           } else if (itsElement == "effectiveBw") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 effectiveBw.put(nRow,temp); 
           } else if (itsElement == "resolution") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 resolution.put(nRow,temp); 
           } else if (itsElement == "totBandwidth") {
@@ -3552,7 +3552,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           }  else if (itsElement == "numberIntegration") {
                 numberIntegration.put(nRow,atoi(xmlValue));
           }  else if (itsElement == "numberSubintegration") {
-		Array<Int> temp;
+		Array<int> temp;
 		assignColumn(xmlValue,temp);
                 numberSubintegration.put(nRow,temp);
           }  else if (itsElement == "subscanMode") {
@@ -3564,15 +3564,15 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
              else if (itsElement == "numStep") {
                 numStep.put(nRow,atoi(xmlValue));
           }  else if (itsElement == "weightArray") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 weightArray.put(nRow,temp);
           }  else if (itsElement == "offsetArray") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 offsetArray.put(nRow,temp);
           }  else if (itsElement == "freqOffsetArray") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 freqOffsetArray.put(nRow,temp);
           }
@@ -3592,11 +3592,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           }  else if (itsElement == "typeCurve") {
                 typeCurve.put(nRow,value);
           }  else if (itsElement == "curve") {
-                Array<Double>  temp;
+                Array<double>  temp;
                 assignColumn(xmlValue,temp);
                 curve.put(nRow,temp);
           }  else if (itsElement == "frequencyRange") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 frequencyRange.put(nRow,temp);
           }  else if (itsElement == "refAntennaName") {
@@ -3612,7 +3612,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 	//
 
              else if (itsElement == "scanSet") {
-		Array<Int> temp;
+		Array<int> temp;
 		assignColumn(xmlValue,temp);
                 scanSet.put(nRow,temp);
           }  else if (itsElement == "calType") {
@@ -3654,23 +3654,23 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 		assignColumn(xmlValue,temp);
                 antennaNames.put(nRow,temp);
           }  else if (itsElement == "decorrelationFactor") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 decorrelationFactor.put(nRow,temp);
           }  else if (itsElement == "uncorrPhaseRms") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 uncorrPhaseRms.put(nRow,temp);
           }  else if (itsElement == "corrPhaseRms") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 corrPhaseRms.put(nRow,temp);
           }  else if (itsElement == "statPhaseRms") {
-		Array<Double> temp;
+		Array<double> temp;
 		assignColumn(xmlValue,temp);
                 statPhaseRms.put(nRow,temp);
           }  else if (itsElement == "corrValidity") {
-		Array<Bool> temp;
+		Array<bool> temp;
 		assignColumn(xmlValue,temp);
                 corrValidity.put(nRow,temp);
           }
@@ -3705,7 +3705,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 	     else if (itsElement == "numBaseLength") {
 	      numBaseLength.put(nRow,atoi(xmlValue));
 	   } else if (itsElement == "baseLength") {
-	      Array<Double> temp;
+	      Array<double> temp;
 	      assignColumn(xmlValue,temp);
 	      baseLength.put(nRow,temp);
 	   } else if (itsElement == "seeing") {
@@ -3723,33 +3723,33 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 	     else if (itsElement == "numFreq") {
 	      numFreq.put(nRow,atoi(xmlValue));
 	   } else if (itsElement == "frequencySpectrum") {
-	      Array<Double> temp;
+	      Array<double> temp;
               assignColumn(xmlValue,temp);
 	      frequencySpectrum.put(nRow,temp);
 	   } else if (itsElement == "syscalType") {
 	      syscalType.put(nRow,value);
 	   } else if (itsElement == "tSysSpectrum") {
-	      Array<Double> temp;
+	      Array<double> temp;
               assignColumn(xmlValue,temp);
 	      tSysSpectrum.put(nRow,temp);
 	   } else if (itsElement == "tRecSpectrum") {
-	      Array<Double> temp;
+	      Array<double> temp;
               assignColumn(xmlValue,temp);
 	      tRecSpectrum.put(nRow,temp);
 	   } else if (itsElement == "tAtmSpectrum") {
-	      Array<Double> temp;
+	      Array<double> temp;
               assignColumn(xmlValue,temp);
 	      tAtmSpectrum.put(nRow,temp);
 	   } else if (itsElement == "tauSpectrum") {
-	      Array<Double> temp;
+	      Array<double> temp;
               assignColumn(xmlValue,temp);
 	      tauSpectrum.put(nRow,temp);
 	   } else if (itsElement == "sbGainSpectrum") {
-	      Array<Double> temp;
+	      Array<double> temp;
               assignColumn(xmlValue,temp);
 	      sbGainSpectrum.put(nRow,temp);
 	   } else if (itsElement == "forwardEffSpectrum") {
-	      Array<Double> temp;
+	      Array<double> temp;
               assignColumn(xmlValue,temp);
 	      forwardEffSpectrum.put(nRow,temp);
 	   } else if (itsElement == "groundPressure") {
@@ -3759,27 +3759,27 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 	   } else if (itsElement == "groundRelHumidity") {
 	      groundRelHumidity.put(nRow,atof(xmlValue));
 	   } else if (itsElement == "tSys") {
-	      Array<Double> temp;
+	      Array<double> temp;
               assignColumn(xmlValue,temp);
 	      tSys.put(nRow,temp);
 	   } else if (itsElement == "tRec") {
-	      Array<Double> temp;
+	      Array<double> temp;
               assignColumn(xmlValue,temp);
 	      tRec.put(nRow,temp);
 	   } else if (itsElement == "tAtm") {
-	      Array<Double> temp;
+	      Array<double> temp;
               assignColumn(xmlValue,temp);
 	      tAtm.put(nRow,temp);
 	   } else if (itsElement == "sbGain") {
-	      Array<Double> temp;
+	      Array<double> temp;
               assignColumn(xmlValue,temp);
 	      sbGain.put(nRow,temp);
 	   } else if (itsElement == "forwardEfficiency") {
-	      Array<Double> temp;
+	      Array<double> temp;
               assignColumn(xmlValue,temp);
 	      forwardEfficiency.put(nRow,temp);
 	   } else if (itsElement == "tau") {
-	      Array<Double> temp;
+	      Array<double> temp;
               assignColumn(xmlValue,temp);
 	      tau.put(nRow,temp);
            }
@@ -3787,19 +3787,19 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 	//CalAmpli Table
 	//
 	     else if (itsElement == "apertureEfficiencyError") {
-	      Array<Double> temp;
+	      Array<double> temp;
               assignColumn(xmlValue,temp);
 	      apertureEfficiencyError.put(nRow,temp);
 	   } else if (itsElement == "uncorrectedApertureEfficiency") {
-	      Array<Double> temp;
+	      Array<double> temp;
               assignColumn(xmlValue,temp);
 	      uncorrectedApertureEfficiency.put(nRow,temp);
 	   } else if (itsElement == "correctedApertureEfficiency") {
-	      Array<Double> temp;
+	      Array<double> temp;
               assignColumn(xmlValue,temp);
 	      correctedApertureEfficiency.put(nRow,temp);
 	   } else if (itsElement == "correctionValidity") {
-	      Array<Bool> temp;
+	      Array<bool> temp;
               assignColumn(xmlValue,temp);
 	      correctionValidity.put(nRow,temp);
            }
@@ -3807,7 +3807,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
         //CalBandpass Table
         //
              else if (itsElement == "freqLimits") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               freqLimits.put(nRow,temp);
            } else if (itsElement == "numPhasePoly") {
@@ -3815,11 +3815,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
            } else if (itsElement == "numAmpliPoly") {
               numAmpliPoly.put(nRow,atoi(xmlValue));
            } else if (itsElement == "phaseCurve") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               phaseCurve.put(nRow,temp);
            } else if (itsElement == "ampliCurve") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               ampliCurve.put(nRow,temp);
            }
@@ -3835,11 +3835,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
         //CalDelay Table
         //
              else if (itsElement == "delayOffset") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               delayOffset.put(nRow,temp);
            } else if (itsElement == "delayError") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               delayError.put(nRow,temp);
            } else if (itsElement == "crossDelayOffset") {
@@ -3853,15 +3853,15 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
              else if (itsElement == "numCalload") {
 	      numCalload.put(nRow,atoi(xmlValue));
            } else if (itsElement == "noiseCal") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               noiseCal.put(nRow,temp);
            } else if (itsElement == "temperatureLoad") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               temperatureLoad.put(nRow,temp);
            } else if (itsElement == "calEff") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               calEff.put(nRow,temp);
            }
@@ -3871,37 +3871,37 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
              else if (itsElement == "numStokes") {
 	      numStokes.put(nRow,atoi(xmlValue));
            } else if (itsElement == "Stokes") {
-              Array<Int> temp;
+              Array<int> temp;
               assignColumn(xmlValue,temp);
               Stokes.put(nRow,temp);
            } else if (itsElement == "frequencyWidth") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               frequencyWidth.put(nRow,temp);
            } else if (itsElement == "flux") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               flux.put(nRow,temp);
            } else if (itsElement == "fluxError") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               fluxError.put(nRow,temp);
            } else if (itsElement == "fluxMethod") {
 	      fluxMethod.put(nRow,value);
            } else if (itsElement == "size") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               size.put(nRow,temp);
            } else if (itsElement == "sizeError") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               sizeError.put(nRow,temp);
            } else if (itsElement == "PA") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               PA.put(nRow,temp);
            } else if (itsElement == "PAError") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               PAError.put(nRow,temp);
            }
@@ -3909,21 +3909,21 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
         //CalFocus Table
         //
              else if (itsElement == "offset") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               offset.put(nRow,temp);
            } else if (itsElement == "error") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               error.put(nRow,temp);
            } else if (itsElement == "method") {
 	      method.put(nRow,value);
            } else if (itsElement == "pointingDirection") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               pointingDirection.put(nRow,temp);
            } else if (itsElement == "wasFixed") {
-              Array<Bool> temp;
+              Array<bool> temp;
               assignColumn(xmlValue,temp);
               wasFixed.put(nRow,temp);
            }
@@ -3933,7 +3933,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
              else if (itsElement == "numCoeff") {
 	      numCoeff.put(nRow,atoi(xmlValue));
            } else if (itsElement == "focusRMS") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               focusRMS.put(nRow,temp);
            } else if (itsElement == "coeffName") {
@@ -3945,15 +3945,15 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
               assignColumn(xmlValue,temp);
               coeffFormula.put(nRow,temp);
            } else if (itsElement == "coeffValue") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               coeffValue.put(nRow,temp);
            } else if (itsElement == "coeffError") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               coeffError.put(nRow,temp);
            } else if (itsElement == "coeffFixed") {
-              Array<Bool> temp;
+              Array<bool> temp;
               assignColumn(xmlValue,temp);
               coeffFixed.put(nRow,temp);
            } else if (itsElement == "focusModel") {
@@ -3965,19 +3965,19 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
         //CalGain Table
         //
              else if (itsElement == "gain") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               gain.put(nRow,temp);
            } else if (itsElement == "gainValid") {
-              Array<Bool> temp;
+              Array<bool> temp;
               assignColumn(xmlValue,temp);
               gainValid.put(nRow,temp);
            } else if (itsElement == "fit") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               fit.put(nRow,temp);
            } else if (itsElement == "fitWeight") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               fitWeight.put(nRow,temp);
            } else if (itsElement == "totalGainValid") {
@@ -3996,7 +3996,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
              else if (itsElement == "numScrew") {
 	      numScrew.put(nRow,atoi(xmlValue));
            } else if (itsElement == "focusPosition") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               focusPosition.put(nRow,temp);
            } else if (itsElement == "rawRms") {
@@ -4006,11 +4006,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
               assignColumn(xmlValue,temp);
               screwName.put(nRow,temp);
            } else if (itsElement == "screwMotion") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               screwMotion.put(nRow,temp);
            } else if (itsElement == "screwMotionError") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               screwMotionError.put(nRow,temp);
            } else if (itsElement == "panelModes") {
@@ -4024,11 +4024,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
         //CalPointing Table
         //
              else if (itsElement == "collError") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               collError.put(nRow,temp);
            } else if (itsElement == "collOffset") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               collOffset.put(nRow,temp);
            } else if (itsElement == "pointingMethod") {
@@ -4036,11 +4036,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
            } else if (itsElement == "mode") {
               mode.put(nRow,value);
            } else if (itsElement == "beamWidth") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               beamWidth.put(nRow,temp);
            } else if (itsElement == "beamWidthError") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               beamWidthError.put(nRow,temp);
            } else if (itsElement == "beamPA") {
@@ -4066,7 +4066,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
            } else if (itsElement == "skyRms") {
               skyRms.put(nRow,atof(xmlValue));
            } else if (itsElement == "coeffVal") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               coeffVal.put(nRow,temp);
            } else if (itsElement == "pointingModel") {
@@ -4076,11 +4076,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
         //CalPosition Table
         //
              else if (itsElement == "positionOffset") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               positionOffset.put(nRow,temp);
            } else if (itsElement == "positionErr") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               positionErr.put(nRow,temp);
            } else if (itsElement == "delayRms") {
@@ -4089,7 +4089,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 		     if (xmlTableName=="CalPositionTable")
                         phaseRms.put(nRow,atof(xmlValue));
                      else if (xmlTableName=="SeeingTable"){
-			Array<Int> temp;
+			Array<int> temp;
 			assignColumn(xmlValue,temp);
 			phaseRmsAUX.put(nRow,temp);
                      }
@@ -4129,11 +4129,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
            } else if (itsElement == "incY") {
               incY.put(nRow,atof(xmlValue));
            } else if (itsElement == "amplitude") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               amplitude.put(nRow,temp);
            } else if (itsElement == "phase") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               phase.put(nRow,temp);
            }
@@ -4143,7 +4143,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
              else if (itsElement == "WVRMethod") {
               WVRMethod.put(nRow,value);
            } else if (itsElement == "pathCoeff") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               pathCoeff.put(nRow,temp);
            }
@@ -4260,11 +4260,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
              else if (itsElement == "pointingModelId") {
               pointingModelId.put(nRow,atoi(xmlValue));
            } else if (itsElement == "target") {
-	      Array<Double> temp;
+	      Array<double> temp;
 	      assignColumn(xmlValue,temp);
               target.put(nRow,temp);
            } else if (itsElement == "encoder") {
-	      Array<Double> temp;
+	      Array<double> temp;
 	      assignColumn(xmlValue,temp);
               encoder.put(nRow,temp);
            } else if (itsElement == "pointingTracking") {
@@ -4273,7 +4273,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 	      else
                  pointingTracking.put(nRow,false);
            } else if (itsElement == "sourceOffset") {
-	      Array<Double> temp;
+	      Array<double> temp;
 	      assignColumn(xmlValue,temp);
               sourceOffset.put(nRow,temp);
            } else if (itsElement == "phaseTracking") {
@@ -4293,31 +4293,31 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
              else if (itsElement == "numDep") {
               numDep.put(nRow,atoi(xmlValue));
            } else if (itsElement == "stokeParameter") {
-              Array<Int> temp;
+              Array<int> temp;
               assignColumn(xmlValue,temp);
               stokeParameter.put(nRow,temp);
            } else if (itsElement == "frequencyInterval") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               frequencyInterval.put(nRow,temp);
            } else if (itsElement == "fluxErr") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               fluxErr.put(nRow,temp);
            } else if (itsElement == "positionAngle") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               positionAngle.put(nRow,temp);
            } else if (itsElement == "sizeErr") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               sizeErr.put(nRow,temp);
            } else if (itsElement == "positionAngleErr") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               positionAngleErr.put(nRow,temp);
            } else if (itsElement == "depSourceParameterId") {
-              Array<Int> temp;
+              Array<int> temp;
               assignColumn(xmlValue,temp);
               depSourceParameterId.put(nRow,temp);
            }
@@ -4335,15 +4335,15 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
              else if (itsElement == "numLoad") {
               numLoad.put(nRow,atoi(xmlValue));
            } else if (itsElement == "calLoad") {
-              Array<Int> temp;
+              Array<int> temp;
               assignColumn(xmlValue,temp);
               calLoad.put(nRow,temp);
            } else if (itsElement == "feff") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               feff.put(nRow,temp);
            } else if (itsElement == "aeff") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               aeff.put(nRow,temp);
            } else if (itsElement == "phaseDiff") {
@@ -4351,75 +4351,75 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
            } else if (itsElement == "sbgain") {
               sbgain.put(nRow,atof(xmlValue));
            } else if (itsElement == "tcal") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               tcal.put(nRow,temp);
            } else if (itsElement == "trx") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               trx.put(nRow,temp);
            } else if (itsElement == "tsky") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               tsky.put(nRow,temp);
            } else if (itsElement == "tant") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               tant.put(nRow,temp);
            } else if (itsElement == "tantTsys") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               tantTsys.put(nRow,temp);
            } else if (itsElement == "pwvPath") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               pwvPath.put(nRow,temp);
            } else if (itsElement == "dpwvPath") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               dpwvPath.put(nRow,temp);
            } else if (itsElement == "feffSpectrum") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               feffSpectrum.put(nRow,temp);
            } else if (itsElement == "sbgainSpectrum") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               sbgainSpectrum.put(nRow,temp);
            } else if (itsElement == "tauSpectrum") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               tauSpectrum.put(nRow,temp);
            } else if (itsElement == "tcalSpectrum") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               tcalSpectrum.put(nRow,temp);
            } else if (itsElement == "trxSpectrum") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               trxSpectrum.put(nRow,temp);
            } else if (itsElement == "tskySpectrum") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               tskySpectrum.put(nRow,temp);
            } else if (itsElement == "tsysSpectrum") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               tsysSpectrum.put(nRow,temp);
            } else if (itsElement == "tantSpectrum") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               tantSpectrum.put(nRow,temp);
            } else if (itsElement == "tantTsysSpectrum") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               tantTsysSpectrum.put(nRow,temp);
            } else if (itsElement == "pwvPathSpectrum") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               pwvPathSpectrum.put(nRow,temp);
            } else if (itsElement == "dpwvPathSpectrum") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               dpwvPathSpectrum.put(nRow,temp);
            } else if (itsElement == "numPolyFreq") {
@@ -4427,11 +4427,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
            } else if (itsElement == "freqOrigin") {
               freqOrigin.put(nRow,atof(xmlValue));
            } else if (itsElement == "delayCurve") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               delayCurve.put(nRow,temp);
            } else if (itsElement == "bandpassCurve") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               bandpassCurve.put(nRow,temp);
            } else if (itsElement == "phasediffFlag") {
@@ -4489,7 +4489,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 	//TotalPower Table
 	//
              else if (itsElement == "floatData") {
-              Array<Double> temp;
+              Array<double> temp;
               assignColumn(xmlValue,temp);
               floatData.put(nRow,temp);
            }

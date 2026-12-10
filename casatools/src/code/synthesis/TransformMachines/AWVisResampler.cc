@@ -57,39 +57,39 @@ namespace casa{
   //
   template 
   void AWVisResampler::addTo4DArray(DComplex* __restrict__ & store,
-				    const Int* __restrict__ & iPos, 
-				    const Vector<Int>& inc, 
+				    const int* __restrict__ & iPos, 
+				    const Vector<int>& inc, 
 				    Complex& nvalue, Complex& wt) __restrict__ ;
   template 
   void AWVisResampler::addTo4DArray(Complex* __restrict__ & store,
-				    const Int* __restrict__ & iPos, 
-				    const Vector<Int>& inc, 
+				    const int* __restrict__ & iPos, 
+				    const Vector<int>& inc, 
 				    Complex& nvalue, Complex& wt) __restrict__;
   template
   void AWVisResampler::DataToGridImpl_p(Array<DComplex>& grid, VBStore& vbs, 
-  					Matrix<Double>& sumwt,const Bool& dopsf,
-  					Bool useConjFreqCF); // __restrict__;
+  					Matrix<double>& sumwt,const bool& dopsf,
+  					bool useConjFreqCF); // __restrict__;
   template
   void AWVisResampler::DataToGridImpl_p(Array<Complex>& grid, VBStore& vbs, 
-					Matrix<Double>& sumwt,const Bool& dopsf,
-					Bool useConjFreqCF); // __restrict__;
+					Matrix<double>& sumwt,const bool& dopsf,
+					bool useConjFreqCF); // __restrict__;
 
   template
   Complex AWVisResampler::accumulateOnGrid(Array<DComplex>& grid, Complex* __restrict__& convFuncV, 
-					  Complex& nvalue, Double& wVal, 
-					  Vector<Int>& scaledSupport, Vector<Float>& scaledSampling, 
-					  Vector<Double>& off, Vector<Int>& convOrigin, 
-					  Vector<Int>& /*cfShape*/, Vector<Int>& loc, Vector<Int>& igrdpos,
-					   Double& /*sinDPA*/, Double& /*cosDPA*/,
-					  Bool& pointingOffset, Bool dopsf);
+					  Complex& nvalue, double& wVal, 
+					  Vector<int>& scaledSupport, Vector<float>& scaledSampling, 
+					  Vector<double>& off, Vector<int>& convOrigin, 
+					  Vector<int>& /*cfShape*/, Vector<int>& loc, Vector<int>& igrdpos,
+					   double& /*sinDPA*/, double& /*cosDPA*/,
+					  bool& pointingOffset, bool dopsf);
   template
   Complex AWVisResampler::accumulateOnGrid(Array<Complex>& grid, Complex* __restrict__& convFuncV, 
-					  Complex& nvalue, Double& wVal, 
-					  Vector<Int>& scaledSupport, Vector<Float>& scaledSampling, 
-					  Vector<Double>& off, Vector<Int>& convOrigin, 
-					  Vector<Int>& /*cfShape*/, Vector<Int>& loc, Vector<Int>& igrdpos,
-					   Double& /*sinDPA*/, Double& /*cosDPA*/,
-					  Bool& pointingOffset, Bool dopsf);
+					  Complex& nvalue, double& wVal, 
+					  Vector<int>& scaledSupport, Vector<float>& scaledSampling, 
+					  Vector<double>& off, Vector<int>& convOrigin, 
+					  Vector<int>& /*cfShape*/, Vector<int>& loc, Vector<int>& igrdpos,
+					   double& /*sinDPA*/, double& /*cosDPA*/,
+					  bool& pointingOffset, bool dopsf);
   // template
   // void AWVisResampler::accumulateFromGrid(Complex& nvalue, const DComplex* __restrict__& grid, 
   // 					  Vector<Int>& iGrdPos,
@@ -105,57 +105,57 @@ namespace casa{
   // 					  Bool dopsf);
   template
   void AWVisResampler::accumulateFromGrid(Complex& nvalue, const Complex* __restrict__&  grid, 
-					  Vector<Int>& iGrdPos,
+					  Vector<int>& iGrdPos,
 					  Complex* __restrict__& convFuncV, 
-					  Double& wVal, Vector<Int>& scaledSupport, 
-					  Vector<Float>& scaledSampling, Vector<Double>& off,
-					  Vector<Int>& convOrigin, Vector<Int>& cfShape,
-					  Vector<Int>& loc, 
+					  double& wVal, Vector<int>& scaledSupport, 
+					  Vector<float>& scaledSampling, Vector<double>& off,
+					  Vector<int>& convOrigin, Vector<int>& cfShape,
+					  Vector<int>& loc, 
 					  Complex& phasor, 
-					  Double& sinDPA, Double& cosDPA,
-					  Bool& finitePointingOffset, 
+					  double& sinDPA, double& cosDPA,
+					  bool& finitePointingOffset, 
 					  Matrix<Complex>& cached_phaseGrad_p);
   
   template 
-  void AWVisResampler::XInnerLoop(const Int *scaledSupport, const Float* scaledSampling,
-  				  const Double* off,
-  				  const Int* loc, Complex& cfArea,  
-  				  const Int * __restrict__ iGrdPosPtr,
+  void AWVisResampler::XInnerLoop(const int *scaledSupport, const float* scaledSampling,
+  				  const double* off,
+  				  const int* loc, Complex& cfArea,  
+  				  const int * __restrict__ iGrdPosPtr,
   				  Complex *__restrict__& convFuncV,
-				  const Int* convOrigin,
+				  const int* convOrigin,
   				  Complex& nvalue,
-				  Double& wVal,
-  				  Bool& /*finitePointingOffset*/,
-  				  Bool& /*doPSFOnly*/,
+				  double& wVal,
+  				  bool& /*finitePointingOffset*/,
+  				  bool& /*doPSFOnly*/,
   				  Complex* __restrict__ gridStore,
-  				  Int* iloc,
+  				  int* iloc,
   				  Complex& norm,
-  				  Int* igrdpos);
+  				  int* igrdpos);
   template 
-  void AWVisResampler::XInnerLoop(const Int *scaledSupport, const Float* scaledSampling,
-  				  const Double* off,
-  				  const Int* loc, Complex& cfArea,  
-  				  const Int * __restrict__ iGrdPosPtr,
+  void AWVisResampler::XInnerLoop(const int *scaledSupport, const float* scaledSampling,
+  				  const double* off,
+  				  const int* loc, Complex& cfArea,  
+  				  const int * __restrict__ iGrdPosPtr,
   				  Complex *__restrict__& convFuncV,
-				  const Int* convOrigin,
+				  const int* convOrigin,
   				  Complex& nvalue,
-				  Double& wVal,
-  				  Bool& /*finitePointingOffset*/,
-  				  Bool& /*doPSFOnly*/,
+				  double& wVal,
+  				  bool& /*finitePointingOffset*/,
+  				  bool& /*doPSFOnly*/,
   				  DComplex* __restrict__ gridStore,
-  				  Int* iloc,
+  				  int* iloc,
   				  Complex& norm,
-  				  Int* igrdpos);
+  				  int* igrdpos);
 
-  Complex* AWVisResampler::getConvFunc_p(const double& vbPA, Vector<Int>& cfShape,
+  Complex* AWVisResampler::getConvFunc_p(const double& vbPA, Vector<int>& cfShape,
 					 Vector<int>& support,
 					 int& muellerElement,
 					 CFBuffer& cfb,
-					 Double& wVal, Int& fndx, Int& wndx,
+					 double& wVal, int& fndx, int& wndx,
 					 PolMapType& mNdx, PolMapType& conjMNdx,
-					 Int& ipol, uInt& mRow)
+					 int& ipol, unsigned int& mRow)
   {
-    Bool Dummy;
+    bool Dummy;
     Array<Complex> *convFuncV;
     CFCell *cfcell;
     //
@@ -231,28 +231,28 @@ namespace casa{
   };
 
   template <class T>
-  void AWVisResampler::XInnerLoop(const Int *scaledSupport, const Float* scaledSampling,
-  				  const Double* off,
-  				  const Int* loc,  Complex& cfArea,  
-  				  const Int * __restrict__ iGrdPosPtr,
+  void AWVisResampler::XInnerLoop(const int *scaledSupport, const float* scaledSampling,
+  				  const double* off,
+  				  const int* loc,  Complex& cfArea,  
+  				  const int * __restrict__ iGrdPosPtr,
   				  Complex *__restrict__& convFuncV,
-				  const Int* convOrigin,
+				  const int* convOrigin,
   				  Complex& nvalue,
-				  Double& wVal,
-  				  Bool& /*finitePointingOffset*/,
-  				  Bool& /*doPSFOnly*/,
+				  double& wVal,
+  				  bool& /*finitePointingOffset*/,
+  				  bool& /*doPSFOnly*/,
   				  T* __restrict__ gridStore,
-  				  Int* iloc,
+  				  int* iloc,
   				  Complex& norm,
-  				  Int* igrdpos)
+  				  int* igrdpos)
   {
     Complex wt;
-    const Int *tt=iloc;
-    Bool Dummy;
-    const Int *cfInc_ptr=cfInc_p.getStorage(Dummy);
-    for(Int ix=-scaledSupport[0]; ix <= scaledSupport[0]; ix++) 
+    const int *tt=iloc;
+    bool Dummy;
+    const int *cfInc_ptr=cfInc_p.getStorage(Dummy);
+    for(int ix=-scaledSupport[0]; ix <= scaledSupport[0]; ix++) 
       {
-  	iloc[0]=(Int)((scaledSampling[0]*ix+off[0])-1)+convOrigin[0];
+  	iloc[0]=(int)((scaledSampling[0]*ix+off[0])-1)+convOrigin[0];
   	igrdpos[0]=loc[0]+ix;
 
   	{
@@ -272,21 +272,21 @@ namespace casa{
 
   template <class T>
   Complex AWVisResampler::accumulateOnGrid(Array<T>& grid,Complex* __restrict__& convFuncV, 
-					   Complex& nvalue,Double& wVal, 
-					   Vector<Int>& scaledSupport, Vector<Float>& scaledSampling, 
-					   Vector<Double>& off, Vector<Int>& convOrigin, 
-					   Vector<Int>& /*cfShape*/, Vector<Int>& loc, Vector<Int>& igrdpos,
-					   Double& /*sinDPA*/, Double& /*cosDPA*/,
-					   Bool& finitePointingOffset,
-					   Bool doPSFOnly)
+					   Complex& nvalue,double& wVal, 
+					   Vector<int>& scaledSupport, Vector<float>& scaledSampling, 
+					   Vector<double>& off, Vector<int>& convOrigin, 
+					   Vector<int>& /*cfShape*/, Vector<int>& loc, Vector<int>& igrdpos,
+					   double& /*sinDPA*/, double& /*cosDPA*/,
+					   bool& finitePointingOffset,
+					   bool doPSFOnly)
   {
-    Vector<Int> iloc(4,0), tiloc(4);
-    Bool Dummy;
+    Vector<int> iloc(4,0), tiloc(4);
+    bool Dummy;
     // wt no longer appears to be used
     // Complex wt
     Complex cfArea=1.0; 
     Complex norm=0.0;
-    const Int * __restrict__ iGrdPosPtr = igrdpos.getStorage(Dummy);
+    const int * __restrict__ iGrdPosPtr = igrdpos.getStorage(Dummy);
     T* __restrict__ gridStore = grid.getStorage(Dummy);
     // Nth no longer appears to be used
     // Int Nth = 1;
@@ -294,17 +294,17 @@ namespace casa{
 //    Nth=max(omp_get_max_threads()-2,1);
 //#endif
 
-    const Int* scaledSupport_ptr=scaledSupport.getStorage(Dummy);
-    const Float *scaledSampling_ptr=scaledSampling.getStorage(Dummy);
-    const Double *off_ptr=off.getStorage(Dummy);
-    const Int *loc_ptr = loc.getStorage(Dummy);
-    const Int* convOrigin_ptr=convOrigin.getStorage(Dummy);
-    Int *iloc_ptr=iloc.getStorage(Dummy);
-    Int *igrdpos_ptr=igrdpos.getStorage(Dummy);
+    const int* scaledSupport_ptr=scaledSupport.getStorage(Dummy);
+    const float *scaledSampling_ptr=scaledSampling.getStorage(Dummy);
+    const double *off_ptr=off.getStorage(Dummy);
+    const int *loc_ptr = loc.getStorage(Dummy);
+    const int* convOrigin_ptr=convOrigin.getStorage(Dummy);
+    int *iloc_ptr=iloc.getStorage(Dummy);
+    int *igrdpos_ptr=igrdpos.getStorage(Dummy);
 
-    Bool finitePointingOffset_l=finitePointingOffset;
-    Bool doPSFOnly_l=doPSFOnly;
-    Double wVal_l=wVal;
+    bool finitePointingOffset_l=finitePointingOffset;
+    bool doPSFOnly_l=doPSFOnly;
+    double wVal_l=wVal;
     Complex nvalue_l=nvalue;
     Complex *convFuncV_l=convFuncV;
     //
@@ -326,9 +326,9 @@ namespace casa{
 // 	       iloc_ptr, norm,igrdpos_ptr) num_threads(Nth)
      {
 // #pragma omp for
-    for(Int iy=-scaledSupport[1]; iy <= scaledSupport[1]; iy++) 
+    for(int iy=-scaledSupport[1]; iy <= scaledSupport[1]; iy++) 
       {
-	iloc_ptr[1]=(Int)((scaledSampling[1]*iy+off[1])-1)+convOrigin[1];
+	iloc_ptr[1]=(int)((scaledSampling[1]*iy+off[1])-1)+convOrigin[1];
 	igrdpos[1]=loc[1]+iy;
 	XInnerLoop(scaledSupport_ptr, scaledSampling_ptr,
 		   off_ptr,
@@ -380,12 +380,12 @@ namespace casa{
   //
   //-----------------------------------------------------------------------------------
   //
-  void AWVisResampler::cachePhaseGrad_p(const Vector<Double>& pointingOffset,
-					const Vector<Int>&cfShape,
-					const Vector<Int>& convOrigin,
-					const Double& /*cfRefFreq*/,
-                                        const Double& /*imRefFreq*/,
-					const Int& spwID, const Int& fieldId)
+  void AWVisResampler::cachePhaseGrad_p(const Vector<double>& pointingOffset,
+					const Vector<int>&cfShape,
+					const Vector<int>& convOrigin,
+					const double& /*cfRefFreq*/,
+                                        const double& /*imRefFreq*/,
+					const int& spwID, const int& fieldId)
   {
     LogIO log_l(LogOrigin("AWVisResampler","cachePhaseGrad[R&D]"));
     //cout << "# " << cfRefFreq << " " << imRefFreq << endl;
@@ -399,24 +399,24 @@ namespace casa{
 	      << pointingOffset << cfShape << " " << cached_phaseGrad_p.shape() 
 	      << "(SPW: " << spwID << " Field: " << fieldId << ")"
 	      << LogIO::DEBUGGING << LogIO::POST;
-	Int nx=cfShape(0), ny=cfShape(1);
-	Double grad;
+	int nx=cfShape(0), ny=cfShape(1);
+	double grad;
 	Complex phx,phy;
 
 	cached_phaseGrad_p.resize(nx,ny);
 	cached_PointingOffset_p = pointingOffset;
 	
-	for(Int ix=0;ix<nx;ix++)
+	for(int ix=0;ix<nx;ix++)
 	  {
 	    grad = (ix-convOrigin[0])*pointingOffset[0];
-	    Double sx,cx;
+	    double sx,cx;
 	    SINCOS(grad,sx,cx);
 	    //	    phx = Complex(cos(grad),sin(grad));
 	    phx = Complex(cx,sx);
-	    for(Int iy=0;iy<ny;iy++)
+	    for(int iy=0;iy<ny;iy++)
 	      {
 		grad = (iy-convOrigin[1])*pointingOffset[1];
-		Double sy,cy;
+		double sy,cy;
 		SINCOS(grad,sy,cy);
 		//		phy = Complex(cos(grad),sin(grad));
 		phy = Complex(cy,sy);
@@ -455,26 +455,26 @@ namespace casa{
   //
   template <class T>
   void AWVisResampler::DataToGridImpl_p(Array<T>& grid,  VBStore& vbs, 
-					Matrix<Double>& sumwt,const Bool& dopsf,
-					Bool /*useConjFreqCF*/)
+					Matrix<double>& sumwt,const bool& dopsf,
+					bool /*useConjFreqCF*/)
   {
     LogIO log_l(LogOrigin("AWVisResampler[R&D]","DataToGridImpl_p"));
-    Int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny, nw;//, nCFFreq;
-    Int targetIMChan, targetIMPol, rbeg, rend;//, PolnPlane, ConjPlane;
-    Int startChan, endChan;
+    int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny, nw;//, nCFFreq;
+    int targetIMChan, targetIMPol, rbeg, rend;//, PolnPlane, ConjPlane;
+    int startChan, endChan;
     
-    Vector<Float> sampling(2),scaledSampling(2);
-    Vector<Int> support(2),loc(3), iloc(4),tiloc(4),scaledSupport(2);
-    Vector<Double> pos(3), off(3);
-    Vector<Int> igrdpos(4);
+    Vector<float> sampling(2),scaledSampling(2);
+    Vector<int> support(2),loc(3), iloc(4),tiloc(4),scaledSupport(2);
+    Vector<double> pos(3), off(3);
+    Vector<int> igrdpos(4);
 
     Complex phasor, nvalue, wt;
     Complex norm;
-    Vector<Int> cfShape;
+    Vector<int> cfShape;
     cfShape=vbRow2CFBMap_p(0)->getStorage()(0,0,0)->getStorage()->shape().asVector();
 
-    Vector<Int> convOrigin = (cfShape)/2;
-    Double sinDPA=0.0, cosDPA=1.0, cfRefFreq;
+    Vector<int> convOrigin = (cfShape)/2;
+    double sinDPA=0.0, cosDPA=1.0, cfRefFreq;
     //    Double cfScale=1.0;
 
     timer_p.mark();
@@ -488,22 +488,22 @@ namespace casa{
     nDataPol  = vbs.flagCube_p.shape()[0];
     nDataChan = vbs.flagCube_p.shape()[1];
 
-    Bool Dummy, gDummy, 
+    bool Dummy, gDummy, 
       accumCFs=((vbs.uvw_p.nelements() == 0) && dopsf);
 
     T* __restrict__ gridStore = grid.getStorage(gDummy);
       
-    Double *freq=vbs.freq_p.getStorage(Dummy);
+    double *freq=vbs.freq_p.getStorage(Dummy);
 
     cacheAxisIncrements(grid.shape().asVector(), gridInc_p);
 
-    Bool * __restrict__ flagCube_ptr=vbs.flagCube_p.getStorage(Dummy);
-    Bool * __restrict__ rowFlag_ptr = vbs.rowFlag_p.getStorage(Dummy);;
-    Float * __restrict__ imgWts_ptr = vbs.imagingWeight_p.getStorage(Dummy);
+    bool * __restrict__ flagCube_ptr=vbs.flagCube_p.getStorage(Dummy);
+    bool * __restrict__ rowFlag_ptr = vbs.rowFlag_p.getStorage(Dummy);;
+    float * __restrict__ imgWts_ptr = vbs.imagingWeight_p.getStorage(Dummy);
     Complex * __restrict__ visCube_ptr = vbs.visCube_p.getStorage(Dummy);
 
-    Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
-    Double fIncr, wIncr;
+    Vector<double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
+    double fIncr, wIncr;
     CFBuffer& cfb = *vbRow2CFBMap_p(0);
     // CFBStruct cfbst;
     // cfb.getAsStruct(cfbst);
@@ -522,7 +522,7 @@ namespace casa{
 
 
     cfb.getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
-    Vector<Double> pointingOffset(cfb.getPointingOffset());
+    Vector<double> pointingOffset(cfb.getPointingOffset());
     runTimeG1_p += timer_p.real();
 
     nw = wVals.nelements();
@@ -531,14 +531,14 @@ namespace casa{
 
     // timer.mark();
     IPosition shp=vbs.flagCube_p.shape();
-    Cube<Bool> allPolNChanDone_l(shp(0),shp(1),1);
+    Cube<bool> allPolNChanDone_l(shp(0),shp(1),1);
    if (accumCFs)
      {
-       for (Int ipol=0;ipol<nDataPol;ipol++)
+       for (int ipol=0;ipol<nDataPol;ipol++)
          {
            if (polMap_p(ipol) < 0)
              {
-               for (Int ichan=0;ichan<nDataChan;ichan++)
+               for (int ichan=0;ichan<nDataChan;ichan++)
                  //for (Int irow=rbeg;irow<rend;irow++)
                    allPolNChanDone_l(ipol,ichan,0)=true;
              }
@@ -553,22 +553,22 @@ namespace casa{
 	endChan = nDataChan;
       }
 
-   Bool finitePointingOffsets=(
+   bool finitePointingOffsets=(
 			      (fabs(pointingOffset(0))>0) ||  
 			      (fabs(pointingOffset(1))>0)
 			      );
-   Bool isGridSinglePrecision=(typeid(gridStore[0]) == typeid(wt));
-   Int vbSpw = (vbs.vb_p)->spectralWindow();
+   bool isGridSinglePrecision=(typeid(gridStore[0]) == typeid(wt));
+   int vbSpw = (vbs.vb_p)->spectralWindow();
 
    //   cerr << "-------------------BEGIN VB-------------------------" << endl;
 
-   for(Int irow=rbeg; irow< rend; irow++){   
+   for(int irow=rbeg; irow< rend; irow++){   
       //      if ((vbs.uvw_p.nelements() == 0)) 
       //if (accumCFs) if (allTrue(allPolNChanDone_l)) break;
       
       if(!(*(rowFlag_ptr+irow)))
 	{   
-	  for(Int ichan=startChan; ichan< endChan; ichan++)
+	  for(int ichan=startChan; ichan< endChan; ichan++)
 	    {
 	      if (*(imgWts_ptr + ichan+irow*nDataChan)!=0.0) 
 		{  
@@ -577,12 +577,12 @@ namespace casa{
 		  if((targetIMChan>=0) && (targetIMChan<nGridChan)) 
 		    {
 		      timer_p.mark();
-		      Double dataWVal = vbs.vb_p->uvw()(irow)(2);
-		      Int wndx = cfb.nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
-		      Int cfFreqNdx = cfb.nearestFreqNdx(vbSpw,ichan,vbs.conjBeams_p);
+		      double dataWVal = vbs.vb_p->uvw()(irow)(2);
+		      int wndx = cfb.nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
+		      int cfFreqNdx = cfb.nearestFreqNdx(vbSpw,ichan,vbs.conjBeams_p);
 		      runTimeG3_p += timer_p.real();
 		      
-		      Float s;
+		      float s;
 		      //
 		      //------------------------------------------------------------------------------
 		      //
@@ -605,7 +605,7 @@ namespace casa{
 		      //if (onGrid(nx, ny, nw, loc, support)) 
 			{
 			  // Loop over all image-plane polarization planes.
-			  for(Int ipol=0; ipol< nDataPol; ipol++) 
+			  for(int ipol=0; ipol< nDataPol; ipol++) 
 			    { 
 			      if((!(*(flagCube_ptr + ipol + ichan*nDataPol + irow*nDataPol*nDataChan))))
 				{  
@@ -629,7 +629,7 @@ namespace casa{
 				      // ipol determines the targetIMPol.  Each targetIMPol gets a row of CFs (mRow).
 				      // visVecElements is gridded using the convFuncV and added to the target grid.
 
-				      for (uInt mCols=0;mCols<conjMRow.nelements(); mCols++) 
+				      for (unsigned int mCols=0;mCols<conjMRow.nelements(); mCols++) 
 					{
 					  int visVecElement=mCols, muellerElement;
 
@@ -663,10 +663,10 @@ namespace casa{
 					  runTimeG6_p += timer_p.real();
 
 					  convOrigin=cfShape/2;
-					  Bool psfOnly=((dopsf==true) && (accumCFs==false));
+					  bool psfOnly=((dopsf==true) && (accumCFs==false));
 					  if (finitePointingOffsets )
 					    cachePhaseGrad_p(pointingOffset, cfShape, convOrigin, cfRefFreq, vbs.imRefFreq(),
-							     ((const Int)(vbs.vb_p)->spectralWindow()),((const Int)((vbs.vb_p)->fieldId())));
+							     ((const int)(vbs.vb_p)->spectralWindow()),((const int)((vbs.vb_p)->fieldId())));
 					  
 					  cacheAxisIncrements(cfShape, cfInc_p);
 					  
@@ -699,22 +699,22 @@ namespace casa{
   //
   void AWVisResampler::GridToData(VBStore& vbs, const Array<Complex>& grid)
   {
-    Int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny,nw;//, nCFFreq;
-    Int achan, apol, rbeg, rend;//, PolnPlane, ConjPlane;
-    Vector<Float> sampling(2);//scaledSampling(2);
-    Vector<Int> support(2),loc(3), iloc(4),tiloc(4);// scaledSupport(2);
-    Vector<Double> pos(3), off(3);
+    int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny,nw;//, nCFFreq;
+    int achan, apol, rbeg, rend;//, PolnPlane, ConjPlane;
+    Vector<float> sampling(2);//scaledSampling(2);
+    Vector<int> support(2),loc(3), iloc(4),tiloc(4);// scaledSupport(2);
+    Vector<double> pos(3), off(3);
     
     IPosition grdpos(4);
     
     Vector<Complex> norm(4,0.0);
     Complex phasor, nvalue;
-    Vector<Int> cfShape=vbRow2CFBMap_p(0)->getStorage()(0,0,0)->getStorage()->shape().asVector();
-    Vector<Double> pointingOffset((*vbRow2CFBMap_p(0)).getPointingOffset());
+    Vector<int> cfShape=vbRow2CFBMap_p(0)->getStorage()(0,0,0)->getStorage()->shape().asVector();
+    Vector<double> pointingOffset((*vbRow2CFBMap_p(0)).getPointingOffset());
     
     //    Vector<Int> convOrigin = (cfShape-1)/2;
-    Vector<Int> convOrigin = (cfShape)/2;
-    Double sinDPA=0.0, cosDPA=1.0, cfRefFreq;//cfScale=1.0
+    Vector<int> convOrigin = (cfShape)/2;
+    double sinDPA=0.0, cosDPA=1.0, cfRefFreq;//cfScale=1.0
     //    Int wndx = 0, fndx=0;
     
     rbeg=0;
@@ -734,18 +734,18 @@ namespace casa{
     // difference in the run-time performance compared to Vector,
     // Matrix and Cube indexing.
     //
-    Bool Dummy;
+    bool Dummy;
     const Complex* __restrict__ gridStore = grid.getStorage(Dummy);
     (void)gridStore;
-    Vector<Int> igrdpos(4);
-    Double *freq=vbs.freq_p.getStorage(Dummy);
-    Bool *rowFlag=vbs.rowFlag_p.getStorage(Dummy);
+    Vector<int> igrdpos(4);
+    double *freq=vbs.freq_p.getStorage(Dummy);
+    bool *rowFlag=vbs.rowFlag_p.getStorage(Dummy);
     
-    Matrix<Double>& uvw=vbs.uvw_p;
+    Matrix<double>& uvw=vbs.uvw_p;
     Cube<Complex>&  visCube=vbs.visCube_p;
-    Cube<Bool>&     flagCube=vbs.flagCube_p;
+    Cube<bool>&     flagCube=vbs.flagCube_p;
     
-    Vector<Int> gridInc, cfInc;
+    Vector<int> gridInc, cfInc;
     
     cacheAxisIncrements(grid.shape().asVector(), gridInc_p);
     //    cacheAxisIncrements(cfShape, cfInc_p);
@@ -754,30 +754,30 @@ namespace casa{
     // 1).  The last two axis were formerly the W-, and
     // Polarization-axis.
     iloc = 0;
-    Bool finitePointingOffset=(
+    bool finitePointingOffset=(
 			       (fabs(pointingOffset(0))>0) ||  
 			       (fabs(pointingOffset(1))>0)
 			       );
-    Int vbSpw = (vbs.vb_p)->spectralWindow();
+    int vbSpw = (vbs.vb_p)->spectralWindow();
 
-    for(Int irow=rbeg; irow<rend; irow++) {
+    for(int irow=rbeg; irow<rend; irow++) {
       if(!rowFlag[irow]) {
 	CFBuffer& cfb = *vbRow2CFBMap_p(irow);
-	Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
-	Double fIncr, wIncr;
+	Vector<double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
+	double fIncr, wIncr;
 	cfb.getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
 	nw = wVals.nelements();
 	//	nCFFreq = fVals.nelements()-1;
 	
-	for (Int ichan=0; ichan < nDataChan; ichan++) {
+	for (int ichan=0; ichan < nDataChan; ichan++) {
 	  achan=chanMap_p[ichan];
 	  
 	  if((achan>=0) && (achan<nGridChan)) {
 	    //	    lambda = C::c/freq[ichan];
-	    Double dataWVal = (vbs.vb_p->uvw()(irow)(2));
-	    Int wndx = cfb.nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
+	    double dataWVal = (vbs.vb_p->uvw()(irow)(2));
+	    int wndx = cfb.nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
 	    //Int fndx = cfb.nearestFreqNdx(freq[ichan]);
-	    Int fndx = cfb.nearestFreqNdx(vbSpw,ichan);
+	    int fndx = cfb.nearestFreqNdx(vbSpw,ichan);
 
 	    //	    cerr << "DG: " << fndx << " " << wndx << " " << ichan << " " << vbSpw << " " << freq[ichan] << endl;
 	    
@@ -785,7 +785,7 @@ namespace casa{
 	    
 	    // if (nw > 1) wndx=SynthesisUtils::nint((dataWVal*freq[ichan]/C::c)/wIncr-1);
 	    // if (nCFFreq > 0) fndx = SynthesisUtils::nint((freq[ichan])/fIncr-1);
-	    Float s;
+	    float s;
 	    // CoordinateSystem cs; 
 	    // cfb.getParams(cs,s,support(0),support(1),0,wndx,0);
 	    cfb.getParams(cfRefFreq,s,support(0),support(1),fndx,wndx,0);
@@ -803,10 +803,10 @@ namespace casa{
 	    
 	    //	    iloc[2]=max(0, min(nw, loc[2]));
 	     
-	    Bool isOnGrid;
+	    bool isOnGrid;
 	    //if ((isOnGrid=onGrid(nx, ny, nw, loc, support)))
 	      {
-	      for(Int ipol=0; ipol < nDataPol; ipol++) {
+	      for(int ipol=0; ipol < nDataPol; ipol++) {
 		
 		if(!flagCube(ipol,ichan,irow)) { 
 		  apol=polMap_p[ipol];
@@ -816,7 +816,7 @@ namespace casa{
 		    nvalue=0.0;      norm(ipol)=0.0;
 
 		    // With VBRow2CFMap in use, CF for each pol. plane is a separate 2D Array.  
-		    for (uInt mCol=0; mCol<conjMNdx[ipol].nelements(); mCol++)
+		    for (unsigned int mCol=0; mCol<conjMNdx[ipol].nelements(); mCol++)
 		      {
 			int visGridElement, muellerElement;
 			//
@@ -852,7 +852,7 @@ namespace casa{
 			convOrigin = (cfShape)/2;
 			if (finitePointingOffset)
 			  cachePhaseGrad_p(pointingOffset, cfShape, convOrigin, cfRefFreq, vbs.imRefFreq(),
-					   ((const Int)(vbs.vb_p)->spectralWindow()),((const Int)((vbs.vb_p)->fieldId())));
+					   ((const int)(vbs.vb_p)->spectralWindow()),((const int)((vbs.vb_p)->fieldId())));
 			
 			// accumulateFromGrid() is a local C++ method with the inner loops.  The include
 			// file (FortanizedLoopsFromGrid.cc) has the interface code to call the inner 
@@ -892,24 +892,24 @@ namespace casa{
 //
 //-----------------------------------------------------------------------------------
 //
-void AWVisResampler::sgrid(Vector<Double>& pos, Vector<Int>& loc, 
-			   Vector<Double>& off, Complex& phasor, 
-			   const Int& irow, const Matrix<Double>& uvw, 
-			   const Double& dphase, const Double& freq, 
-			   const Vector<Double>& scale, 
-			   const Vector<Double>& offset,
-			   const Vector<Float>& sampling)
+void AWVisResampler::sgrid(Vector<double>& pos, Vector<int>& loc, 
+			   Vector<double>& off, Complex& phasor, 
+			   const int& irow, const Matrix<double>& uvw, 
+			   const double& dphase, const double& freq, 
+			   const Vector<double>& scale, 
+			   const Vector<double>& offset,
+			   const Vector<float>& sampling)
 {
-  Double phase;
-  Vector<Double> uvw_l(3,0); // This allows gridding of weights
+  double phase;
+  Vector<double> uvw_l(3,0); // This allows gridding of weights
   // centered on the uv-origin
-  if (uvw.nelements() > 0) for(Int i=0;i<3;i++) uvw_l[i]=uvw(i,irow);
+  if (uvw.nelements() > 0) for(int i=0;i<3;i++) uvw_l[i]=uvw(i,irow);
   
   pos(2)=sqrt(abs(scale[2]*uvw_l(2)*freq/C::c))+offset[2];
   loc(2)=SynthesisUtils::nint(pos[2]);
   off(2)=0;
   
-  for(Int idim=0;idim<2;idim++)
+  for(int idim=0;idim<2;idim++)
     {
       pos[idim]=scale[idim]*uvw_l(idim)*freq/C::c+(offset[idim]);
       loc[idim]=SynthesisUtils::nint(pos[idim]);
@@ -920,7 +920,7 @@ void AWVisResampler::sgrid(Vector<Double>& pos, Vector<Int>& loc,
   if (dphase != 0.0)
     {
       phase=-2.0*M_PI*dphase*freq/C::c;
-      Double sp,cp;
+      double sp,cp;
       SINCOS(phase,sp,cp);
       //      phasor=Complex(cos(phase), sin(phase));
       phasor=Complex(cp,sp);
@@ -933,13 +933,13 @@ void AWVisResampler::sgrid(Vector<Double>& pos, Vector<Int>& loc,
 //
 //-----------------------------------------------------------------------------------
 //
-Bool AWVisResampler::reindex(const Vector<Int>& in, Vector<Int>& out,
-			     const Double& sinDPA, const Double& cosDPA,
-			     const Vector<Int>& Origin, const Vector<Int>& size)
+bool AWVisResampler::reindex(const Vector<int>& in, Vector<int>& out,
+			     const double& sinDPA, const double& cosDPA,
+			     const Vector<int>& Origin, const Vector<int>& size)
 {
   
-  Bool onGrid=false;
-  Int ix=in[0], iy=in[1];
+  bool onGrid=false;
+  int ix=in[0], iy=in[1];
   if (sinDPA != 0.0)
     {
       ix = SynthesisUtils::nint(cosDPA*in[0] + sinDPA*in[1]);
@@ -987,34 +987,34 @@ Bool AWVisResampler::reindex(const Vector<Int>& in, Vector<Int>& out,
 // }
 
 Complex AWVisResampler::getCFArea(Complex* __restrict__& convFuncV, 
-				  Double& wVal, 
-				  Vector<Int>& scaledSupport, 
-				  Vector<Float>& scaledSampling,
-				  Vector<Double>& off,
-				  Vector<Int>& convOrigin, 
-				  Vector<Int>& cfShape,
-				  Double& sinDPA, 
-				  Double& cosDPA)
+				  double& wVal, 
+				  Vector<int>& scaledSupport, 
+				  Vector<float>& scaledSampling,
+				  Vector<double>& off,
+				  Vector<int>& convOrigin, 
+				  Vector<int>& cfShape,
+				  double& sinDPA, 
+				  double& cosDPA)
 {
-  Vector<Int> iloc(4,0),tiloc(4);
+  Vector<int> iloc(4,0),tiloc(4);
   Complex cfArea=0, wt;
-  Bool dummy;
-  Int *supportPtr=scaledSupport.getStorage(dummy);
-  Double *offPtr=off.getStorage(dummy);
-  Float *samplingPtr=scaledSampling.getStorage(dummy);
-  Int Nth=1;
+  bool dummy;
+  int *supportPtr=scaledSupport.getStorage(dummy);
+  double *offPtr=off.getStorage(dummy);
+  float *samplingPtr=scaledSampling.getStorage(dummy);
+  int Nth=1;
   Vector<Complex> cfAreaArr(Nth);
   Complex *cfAreaArrPtr=cfAreaArr.getStorage(dummy);
   
-  for(Int iy=-supportPtr[1]; iy <= supportPtr[1]; iy++) 
+  for(int iy=-supportPtr[1]; iy <= supportPtr[1]; iy++) 
     {
-      iloc(1)=(Int)((samplingPtr[1]*iy+offPtr[1])-1);//+convOrigin[1];
-      for (Int th=0;th<Nth;th++)
+      iloc(1)=(int)((samplingPtr[1]*iy+offPtr[1])-1);//+convOrigin[1];
+      for (int th=0;th<Nth;th++)
 	{
 	  cfAreaArr[th]=0.0;
-	  for(Int ix=-supportPtr[0]; ix <= supportPtr[0]; ix++) 
+	  for(int ix=-supportPtr[0]; ix <= supportPtr[0]; ix++) 
 	    {
-	      iloc[0]=(Int)((samplingPtr[0]*ix+offPtr[0])-1);//+convOrigin[0];
+	      iloc[0]=(int)((samplingPtr[0]*ix+offPtr[0])-1);//+convOrigin[0];
 	      tiloc=iloc;
 	      if (reindex(iloc,tiloc,sinDPA, cosDPA, 
 			  convOrigin, cfShape))

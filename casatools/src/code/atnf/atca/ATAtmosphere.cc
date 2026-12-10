@@ -49,7 +49,7 @@ namespace casa{
  * @param[in] nLayers number of plane parallel layers in the model (essentially for a numberical integration),
  *            default is 50 to match MIRIAD.
  **/
-ATAtmosphere::ATAtmosphere(Double wvScale, Double maxAlt, Int nLayers) :
+ATAtmosphere::ATAtmosphere(double wvScale, double maxAlt, int nLayers) :
    itsHeights(nLayers), itsTemperatures(nLayers), 
    itsDryPressures(nLayers), itsVapourPressures(nLayers),
    itsGndTemperature(288.), itsPressure(101325.), itsGndHumidity(0.5), 
@@ -72,8 +72,8 @@ ATAtmosphere::ATAtmosphere(Double wvScale, Double maxAlt, Int nLayers) :
  * @param[in] nLayers number of plane parallel layers in the model (essentially for a numberical integration),
  *            default is 50 to match MIRIAD.
  **/
-ATAtmosphere::ATAtmosphere(Double temperature, Double pressure, Double humidity, Double lapseRate, 
-               Double wvScale, Double maxAlt, Int nLayers) :
+ATAtmosphere::ATAtmosphere(double temperature, double pressure, double humidity, double lapseRate, 
+               double wvScale, double maxAlt, int nLayers) :
    itsHeights(nLayers), itsTemperatures(nLayers), 
    itsDryPressures(nLayers), itsVapourPressures(nLayers),
    itsGndTemperature(temperature), itsPressure(pressure), itsGndHumidity(humidity), 
@@ -90,7 +90,7 @@ ATAtmosphere::ATAtmosphere(Double temperature, Double pressure, Double humidity,
  *            is set to 0 (Pascals)
  * @param[in] humidity air humidity at the observatory (fraction)
  **/
-void ATAtmosphere::setWeather(Double temperature, Double pressure, Double humidity)
+void ATAtmosphere::setWeather(double temperature, double pressure, double humidity)
 {
   itsGndTemperature = temperature;
   itsPressure = pressure;
@@ -108,7 +108,7 @@ void ATAtmosphere::setWeather(Double temperature, Double pressure, Double humidi
  * By default, 200m is assumed and the pressure should be a mean sea level pressure..
  * @param[in] elev elevation in metres
  **/
-void ATAtmosphere::setObservatoryElevation(Double elev)
+void ATAtmosphere::setObservatoryElevation(double elev)
 {
   itsObsHeight = elev;
   recomputeAtmosphereModel();  
@@ -127,20 +127,20 @@ void ATAtmosphere::recomputeAtmosphereModel()
   AlwaysAssert(itsMaxAlt > 0., AipsError);
   AlwaysAssert(itsWVScale > 0., AipsError);
   
-  const Double heightStep = itsMaxAlt/Double(nLayers());
+  const double heightStep = itsMaxAlt/double(nLayers());
   // molar mass of the air
-  const Double M = 28.96e-3;
+  const double M = 28.96e-3;
   // free-fall acceleration
-  const Double g = 9.81;
+  const double g = 9.81;
   
-  const Double wvGndSaturationPressure = wvSaturationPressure(itsGndTemperature);
-  const Double gndPressure = itsPressure*exp(-M*g/(QC::R( ).get().getValue()*itsGndTemperature)*
+  const double wvGndSaturationPressure = wvSaturationPressure(itsGndTemperature);
+  const double gndPressure = itsPressure*exp(-M*g/(QC::R( ).get().getValue()*itsGndTemperature)*
                    (itsObsHeight+0.5*itsLapseRate*itsObsHeight*itsObsHeight/itsGndTemperature));
-  for (Int layer = 0; layer < nLayers(); ++layer) {
-       const Double height = Double(layer)*heightStep;
+  for (int layer = 0; layer < nLayers(); ++layer) {
+       const double height = double(layer)*heightStep;
        itsHeights[layer] = height;
        itsTemperatures[layer] = itsGndTemperature/(1.+itsLapseRate*height/itsGndTemperature);
-       const Double pressure = gndPressure * exp(-M*g/(QC::R( ).get().getValue()*itsGndTemperature)*
+       const double pressure = gndPressure * exp(-M*g/(QC::R( ).get().getValue()*itsGndTemperature)*
                    (height+0.5*itsLapseRate*height*height/itsGndTemperature));
        itsVapourPressures[layer] = casacore::min(itsGndHumidity*exp(-height/itsWVScale)*wvGndSaturationPressure,
                                              wvSaturationPressure(itsTemperatures[layer]));
@@ -155,9 +155,9 @@ void ATAtmosphere::recomputeAtmosphereModel()
  * resized accordingly
  * @retrun number of model layers
  **/
-Int ATAtmosphere::nLayers() const
+int ATAtmosphere::nLayers() const
 {
-  const Int result = itsHeights.size();
+  const int result = itsHeights.size();
   DebugAssert(result > 2, AipsError);
   DebugAssert(itsTemperatures.size() == result, AipsError);
   DebugAssert(itsDryPressures.size() == result, AipsError);
@@ -175,12 +175,12 @@ Int ATAtmosphere::nLayers() const
  * @param[in] temperature temperature in K
  * @return vapour saturation pressure (Pascals) 
  **/
-Double ATAtmosphere::wvSaturationPressure(Double temperature)
+double ATAtmosphere::wvSaturationPressure(double temperature)
 {
   if (temperature <= 215.) {
       return 0.;
   }
-  const Double theta = 300.0/temperature;
+  const double theta = 300.0/temperature;
   return 1e5/(41.51/std::pow(theta,5)*std::pow(10.,9.834*theta-10.0));
 }
 
@@ -197,14 +197,14 @@ Double ATAtmosphere::wvSaturationPressure(Double temperature)
  * Liebe, An updated model for millimeter wave propogation in moist air,
  * Radio Science, 20, 1069-1089 (1985).
  **/
-DComplex ATAtmosphere::dryRefractivity(Double freq, Double temperature, 
-                     Double pDry, Double pVapour)
+DComplex ATAtmosphere::dryRefractivity(double freq, double temperature, 
+                     double pDry, double pVapour)
 {
   // the number of parameters per atmospheric line and the number of lines taken into account
-  const Int nLineParams = 7;
-  const Int nLines = 48;
+  const int nLineParams = 7;
+  const int nLines = 48;
   // actual tabulated values
-  const Double lines[nLines][nLineParams] = 
+  const double lines[nLines][nLineParams] = 
     {{49.452379,    0.12E-6, 11.830,  8.40E-3, 0.0,  5.60E-3,  1.7},
      {49.962257,    0.34E-6, 10.720,  8.50E-3, 0.0,  5.60E-3,  1.7},
      {50.474238,    0.94E-6,  9.690,  8.60E-3, 0.0,  5.60E-3,  1.7},
@@ -255,14 +255,14 @@ DComplex ATAtmosphere::dryRefractivity(Double freq, Double temperature,
      {834.145330,  180.00E-6,  0.079, 18.10E-3, 0.6,  0.00E00,  1.0}};
      
   // convert to the units of Liebe
-  const Double theta = 300./temperature;
-  const Double kPaPVap = 0.001*pVapour;
-  const Double kPaPDry = 0.001*pDry;
-  const Double fGHz = freq * 1e-9;
+  const double theta = 300./temperature;
+  const double kPaPVap = 0.001*pVapour;
+  const double kPaPDry = 0.001*pDry;
+  const double fGHz = freq * 1e-9;
   
   // some coefficients
-  const Double ap = 1.4e-10*(1-1.2e-5*std::pow(fGHz,1.5));
-  const Double gamma0 = 5.6e-3*(kPaPDry + 1.1*kPaPVap)*std::pow(theta,0.8);
+  const double ap = 1.4e-10*(1-1.2e-5*std::pow(fGHz,1.5));
+  const double gamma0 = 5.6e-3*(kPaPDry + 1.1*kPaPVap)*std::pow(theta,0.8);
   // initial refractivity
   DComplex result(2.588*kPaPDry*theta +
          3.07e-4*(1.0/(1.0+std::pow(fGHz/gamma0,2))-1)*kPaPDry*theta*theta,
@@ -270,13 +270,13 @@ DComplex ATAtmosphere::dryRefractivity(Double freq, Double temperature,
           ap*kPaPDry*std::pow(theta,2.5))*fGHz*kPaPDry*theta*theta);
           
   // sum the contributions of all the lines
-  for (Int l = 0; l < nLines; ++l) {
-       const Double S = lines[l][1]*kPaPDry*std::pow(theta,3)*exp(lines[l][2]*(1.-theta));
-       const Double gamma = lines[l][3]*(kPaPDry*std::pow(theta,0.8-lines[l][4]) + 1.1*kPaPVap*theta);
-       const Double delta = lines[l][5]*kPaPDry*std::pow(theta,lines[l][6]);
-       const Double x = (lines[l][0]-fGHz)*(lines[l][0]-fGHz) + gamma*gamma;
-       const Double y = (lines[l][0]+fGHz)*(lines[l][0]+fGHz) + gamma*gamma;
-       const Double z = (lines[l][0]+gamma*gamma/lines[l][0]);
+  for (int l = 0; l < nLines; ++l) {
+       const double S = lines[l][1]*kPaPDry*std::pow(theta,3)*exp(lines[l][2]*(1.-theta));
+       const double gamma = lines[l][3]*(kPaPDry*std::pow(theta,0.8-lines[l][4]) + 1.1*kPaPVap*theta);
+       const double delta = lines[l][5]*kPaPDry*std::pow(theta,lines[l][6]);
+       const double x = (lines[l][0]-fGHz)*(lines[l][0]-fGHz) + gamma*gamma;
+       const double y = (lines[l][0]+fGHz)*(lines[l][0]+fGHz) + gamma*gamma;
+       const double z = (lines[l][0]+gamma*gamma/lines[l][0]);
        result += DComplex (S*( (z-fGHz)/x + (z+fGHz)/y - 2./lines[l][0] + 
                                   delta*(1/x-1/y)*gamma*fGHz/lines[l][0]),
                S*( (1/x+1/y)*gamma*fGHz/lines[l][0] -
@@ -299,14 +299,14 @@ DComplex ATAtmosphere::dryRefractivity(Double freq, Double temperature,
  * Liebe, An updated model for millimeter wave propogation in moist air,
  * Radio Science, 20, 1069-1089 (1985).
  **/
-DComplex ATAtmosphere::vapourRefractivity(Double freq, Double temperature, 
-                     Double pDry, Double pVapour)
+DComplex ATAtmosphere::vapourRefractivity(double freq, double temperature, 
+                     double pDry, double pVapour)
 {
   // the number of parameters per atmospheric line and the number of lines taken into account
-  const Int nLineParams = 4;
-  const Int nLines = 30;
+  const int nLineParams = 4;
+  const int nLines = 30;
   // actual tabulated values
-  const Double lines[nLines][nLineParams] = 
+  const double lines[nLines][nLineParams] = 
     {{22.235080,  0.1090, 2.143, 27.84E-3},
      {67.813960,  0.0011, 8.730, 27.60E-3},
      {119.995940,  0.0007, 8.347, 27.00E-3},
@@ -339,10 +339,10 @@ DComplex ATAtmosphere::vapourRefractivity(Double freq, Double temperature,
      {987.926764, 138.000, 0.178, 28.60E-3}};
 
   // convert to the units of Liebe
-  const Double theta = 300./temperature;
-  const Double kPaPVap = 0.001*pVapour;
-  const Double kPaPDry = 0.001*pDry;
-  const Double fGHz = freq * 1e-9;
+  const double theta = 300./temperature;
+  const double kPaPVap = 0.001*pVapour;
+  const double kPaPDry = 0.001*pDry;
+  const double fGHz = freq * 1e-9;
  
   // initial refractivity
   DComplex result(2.39*kPaPVap*theta + 41.6*kPaPVap*theta*theta +
@@ -351,12 +351,12 @@ DComplex ATAtmosphere::vapourRefractivity(Double freq, Double temperature,
              fGHz*kPaPVap*std::pow(theta,2.5));
              
   // sum contributions of all the lines 
-  for (Int l = 0; l < nLines; ++l) {
-       const Double S = lines[l][1]*kPaPVap*std::pow(theta,3.5)*exp(lines[l][2]*(1.-theta));
-       const Double gamma = lines[l][3]*(kPaPDry*std::pow(theta,0.8) + 4.80*kPaPVap*theta);
-       const Double x = (lines[l][0]-fGHz)*(lines[l][0]-fGHz) + gamma*gamma;
-       const Double y = (lines[l][0]+fGHz)*(lines[l][0]+fGHz) + gamma*gamma;
-       const Double z = (lines[l][0]+gamma*gamma/lines[l][0]);
+  for (int l = 0; l < nLines; ++l) {
+       const double S = lines[l][1]*kPaPVap*std::pow(theta,3.5)*exp(lines[l][2]*(1.-theta));
+       const double gamma = lines[l][3]*(kPaPDry*std::pow(theta,0.8) + 4.80*kPaPVap*theta);
+       const double x = (lines[l][0]-fGHz)*(lines[l][0]-fGHz) + gamma*gamma;
+       const double y = (lines[l][0]+fGHz)*(lines[l][0]+fGHz) + gamma*gamma;
+       const double z = (lines[l][0]+gamma*gamma/lines[l][0]);
        result += DComplex(S*((z-fGHz)/x + (z+fGHz)/y - 2./lines[l][0]),
                            S*((1./x+1./y)*gamma*fGHz/lines[l][0]));
   }
@@ -372,12 +372,12 @@ DComplex ATAtmosphere::vapourRefractivity(Double freq, Double temperature,
  * @param[in] freq frequency of interest in Hz
  * @return zenith opacity (nepers, i.e. dimensionless)
  **/
-Double ATAtmosphere::zenithOpacity(Double freq) const
+double ATAtmosphere::zenithOpacity(double freq) const
 {
   // essentially a numerical integration with the Trapezium method
-  Double tau = 0.;
-  for (Int layer = Int(nLayers()) - 1; layer>=0; --layer) {
-       Double dH = 0.;
+  double tau = 0.;
+  for (int layer = int(nLayers()) - 1; layer>=0; --layer) {
+       double dH = 0.;
        if (layer == 0) {
            dH = 0.5*(itsHeights[1]-itsHeights[0]);
        } else if (layer + 1 == int(nLayers())) {
@@ -386,7 +386,7 @@ Double ATAtmosphere::zenithOpacity(Double freq) const
            dH = 0.5*(itsHeights[layer+1]-itsHeights[layer-1]);
        }
        // imaginary part of the total complex refractivity
-       const Double nImag = 1e-6*std::imag(dryRefractivity(freq,itsTemperatures[layer],itsDryPressures[layer],
+       const double nImag = 1e-6*std::imag(dryRefractivity(freq,itsTemperatures[layer],itsDryPressures[layer],
              itsVapourPressures[layer])+vapourRefractivity(freq,itsTemperatures[layer],itsDryPressures[layer],
              itsVapourPressures[layer]));
        tau += dH*4.*M_PI/QC::c( ).get().getValue()*freq*nImag;
@@ -400,10 +400,10 @@ Double ATAtmosphere::zenithOpacity(Double freq) const
  * @param[in] freqs vector of frequencies in Hz
  * @return vector of zenith opacities, one value per frequency (nepers, i.e. dimensionless)
  **/
-Vector<Double> ATAtmosphere::zenithOpacities(const Vector<Double> &freqs) const
+Vector<double> ATAtmosphere::zenithOpacities(const Vector<double> &freqs) const
 {
-  Vector<Double> result(freqs.size());
-  for (uInt ch = 0; ch<freqs.size(); ++ch) {
+  Vector<double> result(freqs.size());
+  for (unsigned int ch = 0; ch<freqs.size(); ++ch) {
        result[ch] = zenithOpacity(freqs[ch]);
   }
   return result;
@@ -418,13 +418,13 @@ Vector<Double> ATAtmosphere::zenithOpacities(const Vector<Double> &freqs) const
  * @param[in] el elevation in radians
  * @return zenith opacity (nepers, i.e. dimensionless)
  **/ 
-Double ATAtmosphere::opacity(Double freq, Double el) const
+double ATAtmosphere::opacity(double freq, double el) const
 {
   // essentially a numerical integration with the Trapezium method
-  Double tau = 0.;
-  const Double sineEl = sin(el);
-  for (Int layer = Int(nLayers()) - 1; layer>=0; --layer) {
-       Double dH = 0.;
+  double tau = 0.;
+  const double sineEl = sin(el);
+  for (int layer = int(nLayers()) - 1; layer>=0; --layer) {
+       double dH = 0.;
        if (layer == 0) {
            dH = 0.5*(itsHeights[1]-itsHeights[0]);
        } else if (layer + 1 == int(nLayers())) {
@@ -438,10 +438,10 @@ Double ATAtmosphere::opacity(Double freq, Double el) const
                                       vapourRefractivity(freq,itsTemperatures[layer],itsDryPressures[layer],
                                                       itsVapourPressures[layer]);
        // real and imaginary part of the total complex refractivity scaled appropriately
-       const Double nImag = 1e-6*std::imag(n);
-       const Double nReal = 1. + 1e-6*std::real(n);
+       const double nImag = 1e-6*std::imag(n);
+       const double nReal = 1. + 1e-6*std::real(n);
        // length increment
-       const Double dL = dH*nReal/sqrt(nReal*nReal+sineEl*sineEl-1.);
+       const double dL = dH*nReal/sqrt(nReal*nReal+sineEl*sineEl-1.);
        tau += dL*4.*M_PI/QC::c( ).get().getValue()*freq*nImag;
   }
   return tau;  
@@ -454,10 +454,10 @@ Double ATAtmosphere::opacity(Double freq, Double el) const
  * @param[in] el elevation in radians
  * @return vector of opacities, one value per frequency (nepers, i.e. dimensionless)
  **/
-Vector<Double> ATAtmosphere::opacities(const Vector<Double> &freqs, Double el) const
+Vector<double> ATAtmosphere::opacities(const Vector<double> &freqs, double el) const
 {
-  Vector<Double> result(freqs.size());
-  for (uInt ch = 0; ch<freqs.size(); ++ch) {
+  Vector<double> result(freqs.size());
+  for (unsigned int ch = 0; ch<freqs.size(); ++ch) {
        result[ch] = opacity(freqs[ch],el);
   }
   return result;

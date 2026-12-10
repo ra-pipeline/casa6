@@ -31,12 +31,12 @@
   timer_p.mark();
   //  T *gridPtr;
   Complex *cfPtr, *phaseGradPtr;
-  Int *supportPtr, *cfShapePtr,
+  int *supportPtr, *cfShapePtr,
     *locPtr, *igrdposPtr, *ilocPtr, *tilocPtr,
     *convOriginPtr;
-  Float  *samplingPtr;
-  Double *offPtr;
-  Bool dummy;
+  float  *samplingPtr;
+  double *offPtr;
+  bool dummy;
   //  gridPtr       = grid.getStorage(dummy);
   cfPtr         = convFuncV;
   phaseGradPtr  = cached_phaseGrad_p.getStorage(dummy);
@@ -53,11 +53,11 @@
   (void)ilocPtr;
   (void)tilocPtr;
 
-  Int finitePointingOffsets_int = (finitePointingOffsets?1:0),
+  int finitePointingOffsets_int = (finitePointingOffsets?1:0),
     psfOnly_int = (psfOnly?1:0);
-  Int cf0=cfShape(0), cf1=cfShape(1), cf2=cfShape(2), cf3=cfShape(3);
-  Int gnx = nx, gny = ny, gnp = nGridPol, gnc=nGridChan;
-  Int phx=cached_phaseGrad_p.shape()[0], phy=cached_phaseGrad_p.shape()[1];
+  int cf0=cfShape(0), cf1=cfShape(1), cf2=cfShape(2), cf3=cfShape(3);
+  int gnx = nx, gny = ny, gnp = nGridPol, gnc=nGridChan;
+  int phx=cached_phaseGrad_p.shape()[0], phy=cached_phaseGrad_p.shape()[1];
 
   runTimeG2_p += timer_p.real();   
 

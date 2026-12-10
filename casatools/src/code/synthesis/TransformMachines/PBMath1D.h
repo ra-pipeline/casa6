@@ -161,24 +161,24 @@ public:
 
   PBMath1D(casacore::Quantity maximumRadius,
 	   casacore::Quantity refFreq,
-	   casacore::Bool isThisVP,
+	   bool isThisVP,
 	   BeamSquint squint,
-	   casacore::Bool useSymmetricBeam);
+	   bool useSymmetricBeam);
 
   virtual ~PBMath1D() = 0;
 
   // Get the PB in a vector to look at
   // Concerning n_elements: they are evenly spaced between 0 and maxradius.
   // r is in units of arcminutes at 1 GHz
-  void viewPB(casacore::Vector<casacore::Float>& r, casacore::Vector<casacore::Float>& PB, 
-              casacore::Int n_elements, const casacore::Double freq=1.0e9);
+  void viewPB(casacore::Vector<float>& r, casacore::Vector<float>& PB, 
+              int n_elements, const double freq=1.0e9);
   
   // Summarize the Voltage Pattern;
   // For PBMath1D, list nValues worth of the VP array
-  virtual void summary(casacore::Int nValues=0);
+  virtual void summary(int nValues=0);
 
   // Is state of PBMath OK?
-  virtual casacore::Bool ok();
+  virtual bool ok();
 
   // Get the casacore::ImageRegion of the primary beam on an Image for a given pointing
   // Note: casacore::ImageRegion is not necesarily constrained to lie within the
@@ -191,19 +191,19 @@ public:
   // present in the input image.
   casacore::ImageRegion* extent (const casacore::ImageInterface<casacore::Complex>& in, 
 		       const casacore::MDirection& pointing,
-		       const casacore::Int irow,	
-		       const casacore::Float fPad,  
-		       const casacore::Int iChan,  
+		       const int irow,	
+		       const float fPad,  
+		       const int iChan,  
 		       const SkyJones::SizeType sizeType);
-  casacore::ImageRegion* extent (const casacore::ImageInterface<casacore::Float>& in, 
+  casacore::ImageRegion* extent (const casacore::ImageInterface<float>& in, 
 		       const casacore::MDirection& pointing,
-		       const casacore::Int irow,	
-		       const casacore::Float fPad,  
-		       const casacore::Int iChan,  
+		       const int irow,	
+		       const float fPad,  
+		       const int iChan,  
 		       const SkyJones::SizeType sizeType);
 
 
-  virtual casacore::Int support(const casacore::CoordinateSystem& cs);
+  virtual int support(const casacore::CoordinateSystem& cs);
 
 
 protected:
@@ -215,7 +215,7 @@ protected:
   // return in blc and trc (which are NOT contrained to be inside
   // the image
   void extentguts (const casacore::CoordinateSystem& coords, const casacore::MDirection& pointing,
-                    const casacore::Float fPad,  const casacore::Int iChan, casacore::Vector<casacore::Float> &blc, casacore::Vector<casacore::Float>& trc);
+                    const float fPad,  const int iChan, casacore::Vector<float> &blc, casacore::Vector<float>& trc);
 
   // push blc lower, trc higher such that they define an image which is
   // a power of 2 in size.
@@ -223,7 +223,7 @@ protected:
   // Adjust blc and trc such that they are within the image and such that they
   // create an image with power of 2 (SkyJones::POWEROF2) shape or
   // composite number  (SkyJones::COMPOSITE) shape 
-  void refineSize(casacore::Vector<casacore::Float>& blc, casacore::Vector<casacore::Float>& trc, 
+  void refineSize(casacore::Vector<float>& blc, casacore::Vector<float>& trc, 
 		  const casacore::IPosition& shape, SkyJones::SizeType);
 
 
@@ -232,20 +232,20 @@ protected:
 				 const casacore::MDirection& sp,
 				 const casacore::Quantity parAngle,	      
 				 const BeamSquint::SquintType doSquint,
-				 casacore::Bool inverse,
-				 casacore::Bool conjugate,
-				 casacore::Int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
-				 casacore::Float cutoff,
-				 casacore::Bool forward); 
+				 bool inverse,
+				 bool conjugate,
+				 int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
+				 float cutoff,
+				 bool forward); 
 
 
-  casacore::ImageInterface<casacore::Float>& apply(const casacore::ImageInterface<casacore::Float>& in,
-			       casacore::ImageInterface<casacore::Float>& out,
+  casacore::ImageInterface<float>& apply(const casacore::ImageInterface<float>& in,
+			       casacore::ImageInterface<float>& out,
 			       const casacore::MDirection& sp,
 			       const casacore::Quantity parAngle,	      
 			       const BeamSquint::SquintType doSquint,
-			       casacore::Float cutoff, 
-			       const casacore::Int ipower=4); //only 2 values allowed 2 and 4
+			       float cutoff, 
+			       const int ipower=4); //only 2 values allowed 2 and 4
                                               //PB and PB^2
 
   SkyComponent& apply(SkyComponent& in,
@@ -254,11 +254,11 @@ protected:
 		      const casacore::Quantity frequency,	      
 		      const casacore::Quantity parAngle,	      
 		      const BeamSquint::SquintType doSquint,
-		      casacore::Bool inverse,
-		      casacore::Bool conjugate,
-		      casacore::Int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
-		      casacore::Float cutoff,
-		      casacore::Bool forward); 
+		      bool inverse,
+		      bool conjugate,
+		      int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
+		      float cutoff,
+		      bool forward); 
 
 
   // Fill in PB_p array from construction parameters, rescale construction
@@ -279,7 +279,7 @@ protected:
   // VP' = sqrt(PB')
   void symmetrizeSquintedBeam();
   
-  void applyXLine(const casacore::Complex*& in, casacore::Complex*& out, casacore::Float*& rx2, casacore::Complex*& vp, const casacore::Float ry2, const casacore::Int ipower, const casacore::Bool conjugate, const casacore::Bool inverse, const casacore::Bool forward, const casacore::Int nx, const casacore::Int iy, const casacore::Double rmax2, const casacore::Double factor, const casacore::Double inverseIncrementRadius, const casacore::Float cutoff);
+  void applyXLine(const casacore::Complex*& in, casacore::Complex*& out, float*& rx2, casacore::Complex*& vp, const float ry2, const int ipower, const bool conjugate, const bool inverse, const bool forward, const int nx, const int iy, const double rmax2, const double factor, const double inverseIncrementRadius, const float cutoff);
   // The parameterized representation is for the VP, not the PB.
   // Internally, a reference frequency of 1 GHz is used, and the
   // radius is in units of arcminutes.
@@ -302,11 +302,11 @@ protected:
   casacore::Matrix<casacore::Complex> wbvp_p;
 
   // Switch to use wideband beam fits
-  casacore::Bool wideFit_p;
+  bool wideFit_p;
 
   // Wideband beam fit frequencies.
   // Equally spaced beam fits across frequency range of the feed 
-  casacore::Vector<casacore::Double> wFreqs_p;
+  casacore::Vector<double> wFreqs_p;
 
   // Maximum radius allowed in tabulated model
   casacore::Quantity maximumRadius_p;
@@ -318,13 +318,13 @@ protected:
   casacore::Quantity refFreq_p;
 
   // internal scaling from refFreq_p to 1GHz; used during construction
-  casacore::Double fScale_p;
+  double fScale_p;
 
   // Increment in radius
-  casacore::Double inverseIncrementRadius_p;
+  double inverseIncrementRadius_p;
 
   // Scale to convert to tabulated units
-  casacore::Double scale_p;
+  double scale_p;
 
   // casacore::CompositeNumber (for beam application and the like)
   casacore::CompositeNumber composite_p;

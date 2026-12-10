@@ -51,9 +51,9 @@ public:
 
   // Constructor
   XMueller(VisSet& vs);
-  XMueller(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  XMueller(casacore::String msname,int MSnAnt,int MSnSpw);
   XMueller(const MSMetaInfoForCal& msmc);
-  XMueller(const casacore::Int& nAnt);
+  XMueller(const int& nAnt);
 
   virtual ~XMueller();
 
@@ -76,10 +76,10 @@ public:
   void setSolve(const casacore::Record& solvepar);
 
   // Turn off normalization by model....
-  virtual casacore::Bool normalizable() { return false; };
+  virtual bool normalizable() { return false; };
 
   // X gathers/solves for itself
-  virtual casacore::Bool useGenericGatherForSolve() { return false; };
+  virtual bool useGenericGatherForSolve() { return false; };
 
   // X gathers/solves for itself 
   virtual void selfGatherAndSolve(VisSet& vs, VisEquation& ve) { newselfSolve(vs,ve); };
@@ -89,10 +89,10 @@ public:
 protected:
 
   // X has just 1 complex parameter, storing a phase
-  virtual casacore::Int nPar() { return 1; };
+  virtual int nPar() { return 1; };
 
   // Jones matrix elements are trivial
-  virtual casacore::Bool trivialMuellerElem() { return false; };
+  virtual bool trivialMuellerElem() { return false; };
 
   // Calculate the X matrix for all ants
   virtual void calcAllMueller();
@@ -116,9 +116,9 @@ public:
 
   // Constructor
   XJones(VisSet& vs);
-  XJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  XJones(casacore::String msname,int MSnAnt,int MSnSpw);
   XJones(const MSMetaInfoForCal& msmc);
-  XJones(const casacore::Int& nAnt);
+  XJones(const int& nAnt);
 
 
   virtual ~XJones();
@@ -142,11 +142,11 @@ public:
   void setSolve(const casacore::Record& solvepar);
 
   // X is normalizable by the model
-  virtual casacore::Bool normalizable() { return true; };
+  virtual bool normalizable() { return true; };
 
   // X generically gathers, but solves for itself per solution
-  virtual casacore::Bool useGenericGatherForSolve() { return true; };
-  virtual casacore::Bool useGenericSolveOne() { return false; }
+  virtual bool useGenericGatherForSolve() { return true; };
+  virtual bool useGenericSolveOne() { return false; }
 
   // X gathers/solves for itself 
   virtual void selfGatherAndSolve(VisSet& vs, VisEquation& ve) { newselfSolve(vs,ve); };
@@ -160,10 +160,10 @@ public:
 protected:
 
   // X has just 1 complex parameter, storing a phase
-  virtual casacore::Int nPar() { return 1; };
+  virtual int nPar() { return 1; };
 
   // Jones matrix elements are trivial
-  virtual casacore::Bool trivialJonesElem() { return false; };
+  virtual bool trivialJonesElem() { return false; };
 
   // Calculate the X matrix for all ants
   virtual void calcAllJones();
@@ -189,9 +189,9 @@ public:
 
   // Constructor
   XfJones(VisSet& vs);
-  XfJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  XfJones(casacore::String msname,int MSnAnt,int MSnSpw);
   XfJones(const MSMetaInfoForCal& msmc);
-  XfJones(const casacore::Int& nAnt);
+  XfJones(const int& nAnt);
 
   virtual ~XfJones();
 
@@ -204,7 +204,7 @@ public:
 
   // This is the freq-dep version of X 
   //   (this is the ONLY fundamental difference from X)
-  virtual casacore::Bool freqDepPar() { return true; };
+  virtual bool freqDepPar() { return true; };
 
 protected:
 
@@ -222,9 +222,9 @@ public:
 
   // Constructor
   XparangJones(VisSet& vs);
-  XparangJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  XparangJones(casacore::String msname,int MSnAnt,int MSnSpw);
   XparangJones(const MSMetaInfoForCal& msmc);
-  XparangJones(const casacore::Int& nAnt);
+  XparangJones(const int& nAnt);
 
   virtual ~XparangJones();
 
@@ -240,14 +240,14 @@ public:
   virtual void setApply(const casacore::Record& apply);
 
   // NOT FreqDep
-  virtual casacore::Bool freqDepPar() { return false; };
+  virtual bool freqDepPar() { return false; };
 
   // Requires cross-hands!
-  virtual casacore::Bool phandonly() { return false; };
+  virtual bool phandonly() { return false; };
 
   // XparangJones specialization
-  virtual casacore::Bool useGenericGatherForSolve() { return true; }; 
-  virtual casacore::Bool useGenericSolveOne() { return false; }
+  virtual bool useGenericGatherForSolve() { return true; }; 
+  virtual bool useGenericSolveOne() { return false; }
 
   virtual void selfGatherAndSolve(VisSet& vs, VisEquation& ve);
 
@@ -262,13 +262,13 @@ public:
   virtual casacore::Record solveActionRec();
 
   // Overide model division stuff...
-  virtual casacore::Bool normalizable() { return false; };
-  virtual casacore::Bool divideByStokesIModelForSolve() { return true; };
+  virtual bool normalizable() { return false; };
+  virtual bool divideByStokesIModelForSolve() { return true; };
 
 protected:
 
   // X has just 1 complex parameter, storing a phase
-  virtual casacore::Int nPar() { return 1; };
+  virtual int nPar() { return 1; };
 
   // Solver for one VB, that collapses baselines and cross-hands first,
   //  then solves for XY-phase and QU
@@ -276,7 +276,7 @@ protected:
   virtual void solveOne(SDBList& sdbs);
 
   // Derived QU_ info
-  casacore::Matrix<casacore::Float> QU_;
+  casacore::Matrix<float> QU_;
 
   // Activity record
   casacore::Record QURec_;
@@ -291,9 +291,9 @@ public:
 
   // Constructor
   XfparangJones(VisSet& vs);
-  XfparangJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  XfparangJones(casacore::String msname,int MSnAnt,int MSnSpw);
   XfparangJones(const MSMetaInfoForCal& msmc);
-  XfparangJones(const casacore::Int& nAnt);
+  XfparangJones(const int& nAnt);
 
 
   virtual ~XfparangJones();
@@ -304,7 +304,7 @@ public:
 
   // This is the freq-dep version of XparangJones
   //   (this is the ONLY fundamental difference from XparangJones)
-  virtual casacore::Bool freqDepPar() { return true; };
+  virtual bool freqDepPar() { return true; };
 
 
 };
@@ -318,9 +318,9 @@ public:
 
   // Constructor
   PosAngJones(VisSet& vs);
-  PosAngJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  PosAngJones(casacore::String msname,int MSnAnt,int MSnSpw);
   PosAngJones(const MSMetaInfoForCal& msmc);
-  PosAngJones(const casacore::Int& nAnt);
+  PosAngJones(const int& nAnt);
 
   virtual ~PosAngJones();
 
@@ -338,7 +338,7 @@ public:
   virtual Jones::JonesType jonesType() { return jonestype_; };
 
   // FreqDep
-  virtual casacore::Bool freqDepPar() { return true; };
+  virtual bool freqDepPar() { return true; };
 
   // Local setApply
   using XJones::setApply;
@@ -349,13 +349,13 @@ public:
   void setSolve(const casacore::Record& solvepar);
 
   // PosAng is NOT normalizable by the model (per correlation)
-  virtual casacore::Bool normalizable() { return false; };
+  virtual bool normalizable() { return false; };
   // ...but we can divide by the I model!
-  virtual casacore::Bool divideByStokesIModelForSolve() { return true; };
+  virtual bool divideByStokesIModelForSolve() { return true; };
 
   // X generically gathers, but solves for itself per solution
-  virtual casacore::Bool useGenericGatherForSolve() { return true; };
-  virtual casacore::Bool useGenericSolveOne() { return false; }
+  virtual bool useGenericGatherForSolve() { return true; };
+  virtual bool useGenericSolveOne() { return false; }
 
   // Actually do the solve on ths SDBs
   virtual void selfSolveOne(SDBList& sdbs) { this->solveOne(sdbs); };
@@ -364,10 +364,10 @@ public:
 protected:
 
   // PosAng has just 1 float parameter, storing an angle
-  virtual casacore::Int nPar() { return 1; };
+  virtual int nPar() { return 1; };
 
   // Jones matrix elements are NOT trivial
-  virtual casacore::Bool trivialJonesElem() { return false; };
+  virtual bool trivialJonesElem() { return false; };
 
   // Detect basis for this vb
   virtual void syncMeta(const VisBuffer& vb);
@@ -378,8 +378,8 @@ protected:
   virtual void calcAllJones(); //  { VisJones::calcAllJones(); };
 
   // Calculate a single PosAngJones matrix 
-  virtual void calcOneJonesRPar(casacore::Vector<casacore::Complex>& mat, casacore::Vector<casacore::Bool>& mOk,
-                            const casacore::Vector<casacore::Float>& par, const casacore::Vector<casacore::Bool>& pOk );
+  virtual void calcOneJonesRPar(casacore::Vector<casacore::Complex>& mat, casacore::Vector<bool>& mOk,
+                            const casacore::Vector<float>& par, const casacore::Vector<bool>& pOk );
 
   virtual void solveOne(SDBList& sdbs);
 
@@ -415,9 +415,9 @@ public:
 
   // Constructor
   GlinXphJones(VisSet& vs);
-  GlinXphJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  GlinXphJones(casacore::String msname,int MSnAnt,int MSnSpw);
   GlinXphJones(const MSMetaInfoForCal& msmc);
-  GlinXphJones(const casacore::Int& nAnt);
+  GlinXphJones(const int& nAnt);
 
   virtual ~GlinXphJones();
 
@@ -433,14 +433,14 @@ public:
   virtual void setApply(const casacore::Record& apply);
 
   // NOT FreqDep
-  virtual casacore::Bool freqDepPar() { return false; };
+  virtual bool freqDepPar() { return false; };
 
   // Though derived from GJones, this type actually uses the cross-hands
-  virtual casacore::Bool phandonly() { return false; };
+  virtual bool phandonly() { return false; };
 
   // GlinXphJones specialization
-  virtual casacore::Bool useGenericGatherForSolve() { return true; }; 
-  virtual casacore::Bool useGenericSolveOne() { return false; }
+  virtual bool useGenericGatherForSolve() { return true; }; 
+  virtual bool useGenericSolveOne() { return false; }
 
   virtual void selfGatherAndSolve(VisSet& vs, VisEquation& ve);
 
@@ -460,7 +460,7 @@ protected:
   virtual void globalPostSolveTinker();
 
   // Derived QU_ info
-  casacore::Matrix<casacore::Float> QU_;
+  casacore::Matrix<float> QU_;
 
 
 };
@@ -472,9 +472,9 @@ public:
 
   // Constructor
   GlinXphfJones(VisSet& vs);
-  GlinXphfJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  GlinXphfJones(casacore::String msname,int MSnAnt,int MSnSpw);
   GlinXphfJones(const MSMetaInfoForCal& msmc);
-  GlinXphfJones(const casacore::Int& nAnt);
+  GlinXphfJones(const int& nAnt);
 
 
   virtual ~GlinXphfJones();
@@ -485,7 +485,7 @@ public:
 
   // This is the freq-dep version of GlinXphJones
   //   (this is the ONLY fundamental difference from GlinXphJones)
-  virtual casacore::Bool freqDepPar() { return true; };
+  virtual bool freqDepPar() { return true; };
 
 
 };

@@ -93,10 +93,10 @@ CalStats::DATA::DATA( void ) {
 
   // Initialize the public variables and return
 
-  oAbs = Vector<Double>();
-  oValue = Vector<Double>();
-  oValueErr = Vector<Double>();
-  oFlag = Vector<Bool>();
+  oAbs = Vector<double>();
+  oValue = Vector<double>();
+  oValueErr = Vector<double>();
+  oFlag = Vector<bool>();
 
   return;
 
@@ -135,10 +135,10 @@ CalStats::DATA::DATA( const CalStats::DATA& oDataIn ) {
   // Copy the public variables from the input instance to this instance and
   // return
 
-  oAbs = Vector<Double>( oDataIn.oAbs.copy() );
-  oValue = Vector<Double>( oDataIn.oValue.copy() );
-  oValueErr = Vector<Double>( oDataIn.oValueErr.copy() );
-  oFlag = Vector<Bool>( oDataIn.oFlag.copy() );
+  oAbs = Vector<double>( oDataIn.oAbs.copy() );
+  oValue = Vector<double>( oDataIn.oValue.copy() );
+  oValueErr = Vector<double>( oDataIn.oValueErr.copy() );
+  oFlag = Vector<bool>( oDataIn.oFlag.copy() );
 
   return;
 
@@ -207,10 +207,10 @@ CalStats::DATA& CalStats::DATA::operator=( const CalStats::DATA& oDataIn ) {
   // variables to this one and return
 
   if ( this != &oDataIn ) {
-    oAbs = Vector<Double>( oDataIn.oAbs.copy() );
-    oValue = Vector<Double>( oDataIn.oValue.copy() );
-    oValueErr = Vector<Double>( oDataIn.oValueErr.copy() );
-    oFlag = Vector<Bool>( oDataIn.oFlag.copy() );
+    oAbs = Vector<double>( oDataIn.oAbs.copy() );
+    oValue = Vector<double>( oDataIn.oValue.copy() );
+    oValueErr = Vector<double>( oDataIn.oValueErr.copy() );
+    oFlag = Vector<bool>( oDataIn.oFlag.copy() );
   }
 
   return( *this );

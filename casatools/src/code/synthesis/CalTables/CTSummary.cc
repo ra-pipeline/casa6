@@ -63,7 +63,7 @@ CTSummary::~CTSummary ()
 //
 // Retrieve number of rows
 //
-Int CTSummary::nrow () const
+int CTSummary::nrow () const
 {
     return pNCT->nrow();
 }
@@ -81,15 +81,15 @@ String CTSummary::name () const
 //
 // Reassign pointer.
 //
-Bool CTSummary::setNCT (const NewCalTable& nct)
+bool CTSummary::setNCT (const NewCalTable& nct)
 {
     const NewCalTable* pTemp;
     pTemp = &nct;
     if (pTemp == 0) {
-        return False;
+        return false;
     } else {
         pNCT = pTemp;
-        return True;
+        return true;
     }
 }
 
@@ -97,7 +97,7 @@ Bool CTSummary::setNCT (const NewCalTable& nct)
 //
 // List information about a ct to the logger
 //
-void CTSummary::list (LogIO& os, Bool verbose) const
+void CTSummary::list (LogIO& os, bool verbose) const
 {
     // List a title for the Summary
     listTitle (os);
@@ -133,19 +133,19 @@ void CTSummary::listTitle (LogIO& os) const
 //
 // Convenient table groupings
 //
-void CTSummary::listWhere (LogIO& os, Bool verbose) const
+void CTSummary::listWhere (LogIO& os, bool verbose) const
 {
     listObservation (os,verbose);
 }
 
-void CTSummary::listWhat (LogIO& os, Bool verbose) const
+void CTSummary::listWhat (LogIO& os, bool verbose) const
 {
     listMain(os, verbose);
     os << dashlin1 << endl;
     listField(os, verbose);
 }
 
-void CTSummary::listHow (LogIO& os, Bool verbose) const
+void CTSummary::listHow (LogIO& os, bool verbose) const
 {
     listSpectralWindow(os, verbose);
     os << dashlin1 << endl;
@@ -155,7 +155,7 @@ void CTSummary::listHow (LogIO& os, Bool verbose) const
 //
 // SUBTABLES
 //
-void CTSummary::listMain (LogIO& os, Bool verbose) const
+void CTSummary::listMain (LogIO& os, bool verbose) const
 {
     if (nrow()<=0) {
         os << "The MAIN table is empty: there are no data!!!" << endl << LogIO::POST;
@@ -166,10 +166,10 @@ void CTSummary::listMain (LogIO& os, Bool verbose) const
     ROCTColumns ctsub(*pNCT);
 
     // Time:
-    casacore::Vector<casacore::Double> times = ctmain.time().getColumn();
-    casacore::Double startTime = times(0);
-    casacore::Double stopTime = times(times.size()-1);
-    casacore::Double exposTime = stopTime - startTime;
+    casacore::Vector<double> times = ctmain.time().getColumn();
+    double startTime = times(0);
+    double stopTime = times(times.size()-1);
+    double exposTime = stopTime - startTime;
     MVTime startMVT(startTime/86400.0), stopMVT(stopTime/86400.0);
     casacore::String timeref = ctmain.time().keywordSet().subRecord("MEASINFO").asString("Ref");
     // Output info
@@ -187,10 +187,10 @@ void CTSummary::listMain (LogIO& os, Bool verbose) const
         // Field names:
         casacore::Vector<casacore::String> fieldnames = ctsub.field().name().getColumn();
         // Spw Ids
-        casacore::Vector<casacore::Int> specwindids(ctmain.spwId().getColumn());
+        casacore::Vector<int> specwindids(ctmain.spwId().getColumn());
 
         // Field widths for printing:
-        casacore::Int width_lead(2),
+        int width_lead(2),
             width_scan(4),
             width_btime(22),
             width_etime(10),
@@ -205,10 +205,10 @@ void CTSummary::listMain (LogIO& os, Bool verbose) const
         icols[2] = "FIELD_ID";
         ROCTIter* iter = new ROCTIter(*pNCT, icols);
         iter->reset();
-        casacore::Int obsid(-2);       // print obsid when changes
-        casacore::Double lastday(0.0); // print date when changes
+        int obsid(-2);       // print obsid when changes
+        double lastday(0.0); // print date when changes
         while (!iter->pastEnd()) {
-            casacore::Int thisobs = iter->thisObs();
+            int thisobs = iter->thisObs();
             if (thisobs != obsid) {
                 obsid = thisobs;
                 lastday = 0.0; // force printing date
@@ -226,20 +226,20 @@ void CTSummary::listMain (LogIO& os, Bool verbose) const
             }
             os.output().precision(3);
             // get values for this iteration
-            casacore::Vector<casacore::Double> times = iter->time();
-            casacore::Double btime = times(0);
-            casacore::Double etime = times(times.size()-1);
-            casacore::Double day = floor(MVTime(btime/C::day).day());
-            casacore::Int scan = iter->thisScan();
-            casacore::Int fieldid = iter->thisField();
+            casacore::Vector<double> times = iter->time();
+            double btime = times(0);
+            double etime = times(times.size()-1);
+            double day = floor(MVTime(btime/C::day).day());
+            int scan = iter->thisScan();
+            int fieldid = iter->thisField();
             casacore::String fieldname;
             if (fieldid >= 0)
                 fieldname = fieldnames(fieldid);
-            casacore::Int nrow = iter->nrow();
-            std::vector<casacore::Int> spws = iter->spw().tovector();
-            std::set<casacore::Int> spwset = std::set<casacore::Int>(spws.begin(), spws.end());
-            std::vector<casacore::Double> intervals = iter->interval().tovector();
-            std::set<casacore::Double> intervalset = std::set<casacore::Double>(intervals.begin(), intervals.end());
+            int nrow = iter->nrow();
+            std::vector<int> spws = iter->spw().tovector();
+            std::set<int> spwset = std::set<int>(spws.begin(), spws.end());
+            std::vector<double> intervals = iter->interval().tovector();
+            std::set<double> intervalset = std::set<double>(intervals.begin(), intervals.end());
             // print line
             os.output().setf(ios::right, ios::adjustfield);
             os.output().width(width_lead); os << "  ";
@@ -293,7 +293,7 @@ void CTSummary::listMain (LogIO& os, Bool verbose) const
     clearFormatFlags(os);
 }
 
-void CTSummary::listAntenna (LogIO& os, Bool verbose) const
+void CTSummary::listAntenna (LogIO& os, bool verbose) const
 {
     // Is antenna table present?
     ROCTColumns ctc(*pNCT);
@@ -303,21 +303,21 @@ void CTSummary::listAntenna (LogIO& os, Bool verbose) const
     } else {
         // Determine antennas  present in the main table
         ROCTMainColumns ctmain(*pNCT);
-        std::vector<casacore::Int> ant1col = ctmain.antenna1().getColumn().tovector();
-        std::set<casacore::Int> antIds = std::set<casacore::Int>(ant1col.begin(), ant1col.end());
-        std::vector<casacore::Int> ant2col = ctmain.antenna2().getColumn().tovector();
-        std::set<casacore::Int> ant2ids = std::set<casacore::Int>(ant2col.begin(), ant2col.end());
-        for (std::set<Int>::const_iterator iter=ant2ids.begin(); iter!= ant2ids.end(); ++iter) {
+        std::vector<int> ant1col = ctmain.antenna1().getColumn().tovector();
+        std::set<int> antIds = std::set<int>(ant1col.begin(), ant1col.end());
+        std::vector<int> ant2col = ctmain.antenna2().getColumn().tovector();
+        std::set<int> ant2ids = std::set<int>(ant2col.begin(), ant2col.end());
+        for (std::set<int>::const_iterator iter=ant2ids.begin(); iter!= ant2ids.end(); ++iter) {
             antIds.insert(*iter);
         }
         antIds.erase(-1); // remove invalid antenna id
-        uInt nAnt = antIds.size();
+        unsigned int nAnt = antIds.size();
         casacore::Vector<casacore::String> names = ctAC.name().getColumn();
         casacore::Vector<casacore::String> stations = ctAC.station().getColumn();
         if (verbose) {
             // Detailed antenna list
             casacore::String indent("  ");
-            casacore::uInt indwidth(5),
+            unsigned int indwidth(5),
                 namewidth(6),
                 statwidth(10),
                 diamwidth(5),
@@ -325,25 +325,25 @@ void CTSummary::listAntenna (LogIO& os, Bool verbose) const
                 longwidth(14),
                 offsetwidth(14),
                 positionwidth(17);
-            casacore::Int diamprec(1);
+            int diamprec(1);
 
             // Position and diameter values for each antenna
             casacore::ROScalarMeasColumn<casacore::MPosition> antPos = ctAC.positionMeas();
-            Bool posIsITRF = (antPos(0).getRef().getType() == MPosition::ITRF);
-            casacore::ROScalarQuantColumn<casacore::Double> diameters = ctAC.dishDiameterQuant();
+            bool posIsITRF = (antPos(0).getRef().getType() == MPosition::ITRF);
+            casacore::ROScalarQuantColumn<double> diameters = ctAC.dishDiameterQuant();
             // Get observatory position info for antenna offsets 
             // *not read from antenna table OFFSET column!*
             casacore::MPosition obsPos;
             casacore::String telname;
             bool doOffset = getObservatoryPosition(obsPos, telname);
-            casacore::Double rObs = 0.0, longObs = 0.0, latObs = 0.0;
+            double rObs = 0.0, longObs = 0.0, latObs = 0.0;
             if (!doOffset) {
                 os << "Warning: Telescope name '" << telname << "' is not recognized by CASA.  Cannot compute offsets." << endl << endl;
             } else {
-                casacore::Vector<casacore::Double> obsXYZ = obsPos.get("m").getValue();
-                casacore::Double xo(obsXYZ[0]), yo(obsXYZ[1]), zo(obsXYZ[2]);
+                casacore::Vector<double> obsXYZ = obsPos.get("m").getValue();
+                double xo(obsXYZ[0]), yo(obsXYZ[1]), zo(obsXYZ[2]);
                 rObs = sqrt(xo*xo + yo*yo + zo*zo);
-                casacore::Vector<casacore::Double> obsLongLat = obsPos.getAngle("rad").getValue();
+                casacore::Vector<double> obsLongLat = obsPos.getAngle("rad").getValue();
                 longObs = obsLongLat[0];
                 latObs = obsLongLat[1];
             }
@@ -382,26 +382,26 @@ void CTSummary::listAntenna (LogIO& os, Bool verbose) const
             os << endl;
             // Iterator through antennas and log info for each
             const static Unit diamUnit("m");
-            std::set<Int>::const_iterator iter = antIds.begin();
-            std::set<Int>::const_iterator end = antIds.end();
+            std::set<int>::const_iterator iter = antIds.begin();
+            std::set<int>::const_iterator end = antIds.end();
             for (; iter!=end; ++iter) {
-              Int antId = *iter;
+              int antId = *iter;
               // diameter
               const Quantity& diam = diameters(antId);
               // xyz
-              casacore::Vector<casacore::Double> xyz = antPos(antId).get("m").getValue();
-              casacore::Double x = xyz(0);
-              casacore::Double y = xyz(1);
-              casacore::Double z = xyz(2);
-              casacore::Double rAnt = sqrt(x*x + y*y + z*z);
+              casacore::Vector<double> xyz = antPos(antId).get("m").getValue();
+              double x = xyz(0);
+              double y = xyz(1);
+              double z = xyz(2);
+              double rAnt = sqrt(x*x + y*y + z*z);
               // offsets
               const MPosition& mLongLat = antPos(antId);
-              casacore::Vector<casacore::Double> antOffset;
+              casacore::Vector<double> antOffset;
               if (doOffset) {
-                  casacore::Vector<casacore::Double> longLatRad = mLongLat.getAngle("rad").getValue();
-                  casacore::Double longAnt = longLatRad(0);
-                  casacore::Double latAnt = longLatRad(1);
-                  casacore::Vector<casacore::Double> offset(3);
+                  casacore::Vector<double> longLatRad = mLongLat.getAngle("rad").getValue();
+                  double longAnt = longLatRad(0);
+                  double latAnt = longLatRad(1);
+                  casacore::Vector<double> offset(3);
                   offset[0] = (longAnt - longObs) * rObs * cos(latObs);
                   offset[1] = (latAnt - latObs) * rObs;
                   offset[2] = rAnt - rObs;
@@ -451,12 +451,12 @@ void CTSummary::listAntenna (LogIO& os, Bool verbose) const
             os << "Antennas: " << nAnt << " ('name'@'station') " <<  endl;
             casacore::String line, leader;
             // track last id of previous line for leader
-            casacore::Int lastIdInLine = *antIds.begin() - 1;
-            std::set<casacore::Int>::const_iterator iter = antIds.begin();
-            std::set<casacore::Int>::const_iterator end = antIds.end();
-            casacore::Int maxAnt = *std::max_element(antIds.begin(), antIds.end());
+            int lastIdInLine = *antIds.begin() - 1;
+            std::set<int>::const_iterator iter = antIds.begin();
+            std::set<int>::const_iterator end = antIds.end();
+            int maxAnt = *std::max_element(antIds.begin(), antIds.end());
             for (; iter!=end; ++iter) {
-                Int antId = *iter;
+                int antId = *iter;
                 // Build the line
                 line = line + "'" + names(antId) + "'" + "@";
                 line = line + "'" + stations(antId) + "'";
@@ -495,7 +495,7 @@ bool CTSummary::getObservatoryPosition(casacore::MPosition& obspos,
     return obsposOk;
 }
 
-void CTSummary::listField (LogIO& os, Bool verbose) const
+void CTSummary::listField (LogIO& os, bool verbose) const
 {
     // Is field table present?
     ROCTColumns ctc(*pNCT);
@@ -505,10 +505,10 @@ void CTSummary::listField (LogIO& os, Bool verbose) const
     } else {
         // only list fields in main table
         ROCTMainColumns ctmain(*pNCT);
-        std::vector<casacore::Int> fieldcol = ctmain.fieldId().getColumn().tovector();
-        std::set<casacore::Int> fieldIds = std::set<casacore::Int>(fieldcol.begin(), fieldcol.end());
+        std::vector<int> fieldcol = ctmain.fieldId().getColumn().tovector();
+        std::set<int> fieldIds = std::set<int>(fieldcol.begin(), fieldcol.end());
         os << "Fields: " << fieldIds.size() << endl;
-        casacore::Int widthLead(2),
+        int widthLead(2),
             widthField(6),
             widthCode(5),
             widthName(20),
@@ -534,14 +534,14 @@ void CTSummary::listField (LogIO& os, Bool verbose) const
         casacore::Vector<casacore::String> fieldNames = ctFC.name().getColumn();
         casacore::Vector<casacore::String> codes = ctFC.code().getColumn();
         casacore::ROArrayMeasColumn<casacore::MDirection> phaseDirs = ctFC.phaseDirMeasCol();
-        casacore::Vector<casacore::Int> sourceIds = ctFC.sourceId().getColumn();
+        casacore::Vector<int> sourceIds = ctFC.sourceId().getColumn();
         // loop through fields
-        std::set<Int>::const_iterator fiter = fieldIds.begin();
-        std::set<Int>::const_iterator fend = fieldIds.end();
+        std::set<int>::const_iterator fiter = fieldIds.begin();
+        std::set<int>::const_iterator fend = fieldIds.end();
         static const MEpoch ezero(Quantity(0, "s"));
         //vector<Int> sourceIDs = _msmd->getFieldTableSourceIDs();
         for (; fiter!=fend; ++fiter) {
-            Int fieldId = *fiter;
+            int fieldId = *fiter;
             if (fieldId >=0) {
                 casacore::MDirection mRaDec = phaseDirs(fieldId)(IPosition(1,0));
                 MVAngle mvRa = mRaDec.getAngle().getValue()(0);
@@ -572,7 +572,7 @@ void CTSummary::listField (LogIO& os, Bool verbose) const
     clearFormatFlags(os);
 }
 
-void CTSummary::listObservation (LogIO& os, Bool verbose) const
+void CTSummary::listObservation (LogIO& os, bool verbose) const
 {
     ROCTColumns ctc(*pNCT);
     const ROCTObservationColumns& ctOC(ctc.observation());
@@ -585,14 +585,14 @@ void CTSummary::listObservation (LogIO& os, Bool verbose) const
       if (verbose) {
         // only list obsids in main table
         ROCTMainColumns ctmain(*pNCT);
-        std::vector<casacore::Int> obsidcol = ctmain.obsId().getColumn().tovector();
-        std::set<casacore::Int> obsIds = std::set<casacore::Int>(obsidcol.begin(), obsidcol.end());
+        std::vector<int> obsidcol = ctmain.obsId().getColumn().tovector();
+        std::set<int> obsIds = std::set<int>(obsidcol.begin(), obsidcol.end());
         // for timeranges
         casacore::IPosition first(1,0);
         casacore::IPosition second(1,1);
         casacore::String timeref = ctOC.timeRange().keywordSet().subRecord("MEASINFO").asString("Ref");
         // time range (Date) format is e.g. 00:00:46.0-01:43:50.2
-        casacore::Int widthTel(10), widthDate(36), widthObs(20), widthProj(15);
+        int widthTel(10), widthDate(36), widthObs(20), widthProj(15);
         // column headings
         os.output().setf(ios::left, ios::adjustfield);
         os.output().width(widthTel);    os << "Telescope";
@@ -603,19 +603,19 @@ void CTSummary::listObservation (LogIO& os, Bool verbose) const
         os << endl;
         // get columns
         casacore::Vector<casacore::String> telname = ctOC.telescopeName().getColumn();
-        casacore::Array<casacore::Double> timerange = ctOC.timeRange().getColumn();
+        casacore::Array<double> timerange = ctOC.timeRange().getColumn();
         casacore::Vector<casacore::String> observer = ctOC.observer().getColumn();
         casacore::Vector<casacore::String> project = ctOC.project().getColumn();
         // print each obsid row
-        std::set<casacore::Int>::const_iterator iter = obsIds.begin();
-        std::set<casacore::Int>::const_iterator end = obsIds.end();
+        std::set<int>::const_iterator iter = obsIds.begin();
+        std::set<int>::const_iterator end = obsIds.end();
         for (; iter!=end; ++iter) {
-          casacore::Int obsid = *iter;
+          int obsid = *iter;
           if (obsid >= 0) {
             os.output().setf(ios::left, ios::adjustfield);
             os.output().width(widthTel);  os << telname(obsid);
-            casacore::Double start = timerange(IPosition(2, 0, obsid));
-            casacore::Double end = timerange(IPosition(2, 1, obsid));
+            double start = timerange(IPosition(2, 0, obsid));
+            double end = timerange(IPosition(2, 1, obsid));
             casacore::String range = MVTime(start/C::day).string(MVTime::YMD,7) + " - " 
               + MVTime(end/C::day).string(MVTime::TIME,7);
             os.output().width(widthDate); os << range;
@@ -631,7 +631,7 @@ void CTSummary::listObservation (LogIO& os, Bool verbose) const
 }
 
 
-String formatTime(const Double time) {
+String formatTime(const double time) {
     MVTime mvtime(Quantity(time, "s"));
     Time t=mvtime.getTime();
     std::ostringstream os;
@@ -648,13 +648,13 @@ void CTSummary::listHistory (LogIO& os) const
         os << "The HISTORY table is empty" << endl;
     }
     else {
-        uInt nmessages = ctHist.time().nrow();
+        unsigned int nmessages = ctHist.time().nrow();
         os << "History table entries: " << nmessages << endl << LogIO::POST;
-        const ScalarColumn<Double> &theTimes((ctHist.time()));
+        const ScalarColumn<double> &theTimes((ctHist.time()));
         const ScalarColumn<String> &messOrigin((ctHist.origin()));
         const ScalarColumn<String> &messString((ctHist.message()));
         const ScalarColumn<String> &messPriority((ctHist.priority()));
-        for (uInt i=0 ; i < nmessages; i++) {
+        for (unsigned int i=0 ; i < nmessages; i++) {
             Quantity tmpq(theTimes(i), "s");
             MVTime mvtime(tmpq);
             Time messTime(mvtime.getTime());
@@ -697,7 +697,7 @@ void CTSummary::listHistory (LogIO& os) const
     }
 }
 
-void CTSummary::listSpectralWindow (LogIO& os, Bool verbose) const
+void CTSummary::listSpectralWindow (LogIO& os, bool verbose) const
 {
     ROCTColumns ctc(*pNCT);
     const ROCTSpWindowColumns& ctSW(ctc.spectralWindow());
@@ -707,10 +707,10 @@ void CTSummary::listSpectralWindow (LogIO& os, Bool verbose) const
     if (ctSW.refFrequency().nrow()<=0) {
         os << "The SPECTRAL_WINDOW table is empty" << endl;
     } else {
-        casacore::uInt nrow = ctSW.refFrequency().nrow();
+        unsigned int nrow = ctSW.refFrequency().nrow();
         os << "Spectral Windows: " << nrow << endl;
         // Header: SpwId  Ref.Freq    #Chans  Resolution  TotalBW
-        casacore::Int widthLead(2), widthId(7), widthFreq(18), widthNumChan(8);
+        int widthLead(2), widthId(7), widthFreq(18), widthNumChan(8);
         os.output().setf(ios::left, ios::adjustfield);
         os.output().width(widthLead);    os << "  ";
         os.output().width(widthId); os << "SpwId";
@@ -721,7 +721,7 @@ void CTSummary::listSpectralWindow (LogIO& os, Bool verbose) const
         os << endl;
 
         // For each row of the SpWin subtable, write the info
-        for (uInt row=0; row<nrow; row++) {
+        for (unsigned int row=0; row<nrow; row++) {
             os.output().setf(ios::left, ios::adjustfield);
             os.output().width(widthLead); os << "  ";
             os.output().width(widthId); os << row;
@@ -740,10 +740,10 @@ void CTSummary::listSpectralWindow (LogIO& os, Bool verbose) const
     clearFormatFlags(os);
 }
 
-void CTSummary::listTables (LogIO& os, Bool verbose) const
+void CTSummary::listTables (LogIO& os, bool verbose) const
 {
     // Get nrows for each table (=-1 if table absent)
-    casacore::Vector<casacore::Int> tableRows(6);
+    casacore::Vector<int> tableRows(6);
     tableRows(0) = nrow();
     tableRows(1) = pNCT->observation().nrow();
     tableRows(2) = pNCT->antenna().nrow();
@@ -762,7 +762,7 @@ void CTSummary::listTables (LogIO& os, Bool verbose) const
     // Just to make things read better
     casacore::Vector<casacore::String> rowStrings(6);
     rowStrings = " rows";
-    for (uInt i=0; i<6; i++) {
+    for (unsigned int i=0; i<6; i++) {
         if (tableRows(i)==1) rowStrings(i) = " row";
         // if table exists, but empty:
         if (tableRows(i)==0) rowStrings(i) = " <empty>";
@@ -772,7 +772,7 @@ void CTSummary::listTables (LogIO& os, Bool verbose) const
 
     if (verbose) {
         os << "   Tables" << endl;
-        for (uInt i=0; i<6; i++) {
+        for (unsigned int i=0; i<6; i++) {
             os.output().setf(ios::left, ios::adjustfield);
             os.output().width(3);  os << "   ";
             os.output().width(20); os << tableStrings(i);
@@ -784,11 +784,11 @@ void CTSummary::listTables (LogIO& os, Bool verbose) const
         }
     } else {
         os << "   Tables (rows):    (-1 = table absent)" << endl;
-        for (uInt i=0; i<6; i++) {
+        for (unsigned int i=0; i<6; i++) {
             casacore::String tableinfo = tableStrings(i) + " (" +
                 casacore::String(casacore::ValueToString(tableRows(i))) + ")";
             os.output().setf(ios::left, ios::adjustfield);
-            casacore::Int infowidth = 15;
+            int infowidth = 15;
             if (i==1 || i==4) infowidth = 25;
             os.output().width(infowidth);
             os << tableinfo;

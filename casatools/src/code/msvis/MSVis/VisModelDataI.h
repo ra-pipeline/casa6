@@ -30,7 +30,7 @@ class VisModelDataI {
 
   typedef VisModelDataI * (* Factory) ();
 
-  static bool setFactory (Factory, casacore::Int whichone=0);
+  static bool setFactory (Factory, int whichone=0);
 
   //empty constructor
   VisModelDataI() {}
@@ -50,24 +50,24 @@ class VisModelDataI {
   // 		    const casacore::Vector<casacore::Int>& msIds);
 
   // //add componentlists or ftmachines 
-  virtual void addModel(const casacore::RecordInterface& rec,  const casacore::Vector<casacore::Int>& msids, const VisBuffer& vb) = 0;
-  virtual void addModel(const casacore::RecordInterface& rec,  const casacore::Vector<casacore::Int>& msids, const vi::VisBuffer2& vb) = 0;
+  virtual void addModel(const casacore::RecordInterface& rec,  const casacore::Vector<int>& msids, const VisBuffer& vb) = 0;
+  virtual void addModel(const casacore::RecordInterface& rec,  const casacore::Vector<int>& msids, const vi::VisBuffer2& vb) = 0;
   virtual VisModelDataI * clone () = 0;
 
   static VisModelDataI * create ();
   static VisModelDataI * create2 ();
   // //put the model data for this VisBuffer in the modelVisCube
-  virtual casacore::Bool getModelVis(VisBuffer& vb) = 0;
-  virtual casacore::Bool getModelVis(vi::VisBuffer2& vb) = 0;
+  virtual bool getModelVis(VisBuffer& vb) = 0;
+  virtual bool getModelVis(vi::VisBuffer2& vb) = 0;
   // //this is a helper function that writes the model record to the ms 
 
   virtual void putModelI (const casacore::MeasurementSet& thems, const casacore::RecordInterface& rec,
-		  	  const casacore::Vector<casacore::Int>& validfields, const casacore::Vector<casacore::Int>& spws,
-			  const casacore::Vector<casacore::Int>& starts, const casacore::Vector<casacore::Int>& nchan,
-			  const casacore::Vector<casacore::Int>& incr, casacore::Bool iscomponentlist=true, casacore::Bool incremental=false) = 0;
+		  	  const casacore::Vector<int>& validfields, const casacore::Vector<int>& spws,
+			  const casacore::Vector<int>& starts, const casacore::Vector<int>& nchan,
+			  const casacore::Vector<int>& incr, bool iscomponentlist=true, bool incremental=false) = 0;
 			  //Version 2 record to keep track of state and scan number
-  virtual void putModelI(const casacore::MeasurementSet& thems,const casacore::RecordInterface& rec, const casacore::Matrix<casacore::Int>& indexComb, const casacore::Matrix<casacore::Int>& chansel,
-					  casacore::Bool iscomponentlist=true, casacore::Bool incremental=false)=0;
+  virtual void putModelI(const casacore::MeasurementSet& thems,const casacore::RecordInterface& rec, const casacore::Matrix<int>& indexComb, const casacore::Matrix<int>& chansel,
+					  bool iscomponentlist=true, bool incremental=false)=0;
 
   // //helper function to clear the keywordSet of the ms of the model  for the fields 
   // //in that ms
@@ -76,12 +76,12 @@ class VisModelDataI {
   // static void clearModel(const casacore::MeasurementSet& thems, const casacore::String field, const casacore::String spws=casacore::String(""));
 
   // //Functions to see if model is defined in the casacore::MS either in the SOURCE table or else in the MAIN
-  virtual casacore::Bool isModelDefinedI(const casacore::Int fieldId, const casacore::MeasurementSet& thems, casacore::String& key, casacore::Int& sourceRow) = 0;
+  virtual bool isModelDefinedI(const int fieldId, const casacore::MeasurementSet& thems, casacore::String& key, int& sourceRow) = 0;
   // static casacore::Bool isModelDefined(const casacore::String& elkey, const casacore::MeasurementSet& thems);
 
   // //Get a given model that is defined by key
   // //Forcing user to use a casacore::TableRecord rather than Generic casacore::RecordInterface ...just so as to avoid a copy.
-  virtual casacore::Bool getModelRecordI(const casacore::String& theKey, casacore::TableRecord& theRec, const casacore::MeasurementSet& theMs) = 0;
+  virtual bool getModelRecordI(const casacore::String& theKey, casacore::TableRecord& theRec, const casacore::MeasurementSet& theMs) = 0;
 
   // // casacore::List the fields
   // static void listModel(const casacore::MeasurementSet& thems);
@@ -93,9 +93,9 @@ class VisModelDataI {
   // //returns a -1 if there is no model for this combination of ms,field,spw...but has not been  // checked yet if there is one
   // //returns a -2 if it has been tested before but does have it.
   // //returns a 1 if it has a model stored 
-  virtual casacore::Int hasModel(casacore::Int msid, casacore::Int field, casacore::Int spw) = 0; 
+  virtual int hasModel(int msid, int field, int spw) = 0; 
   
-  virtual casacore::Bool isVersion2() = 0;
+  virtual bool isVersion2() = 0;
   ///Make sure that VisModel has been called once loaded checks and
   ///detection of version 1 or 2 is valid
   virtual void init(const VisBuffer& vb) = 0;

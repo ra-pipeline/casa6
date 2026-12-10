@@ -67,8 +67,8 @@ public:
 		const casacore::String& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes> stokes,
-		const casacore::Bool annotationOnly,
-		const casacore::Bool requireImageRegion=true
+		const bool annotationOnly,
+		const bool requireImageRegion=true
 	);
 
 	// Simplified constructor.
@@ -85,14 +85,14 @@ public:
 		const casacore::CoordinateSystem& csys,
 		const casacore::IPosition& imShape,
 		const casacore::Vector<casacore::Stokes::StokesTypes>& stokes,
-		const casacore::Bool requireImageRegion=true
+		const bool requireImageRegion=true
 	);
 
 	// the default copy constructor and destructor are fine
 
 	AnnAnnulus& operator=(const AnnAnnulus& other);
 
-	casacore::Bool operator==(const AnnAnnulus& other);
+	bool operator==(const AnnAnnulus& other);
 
 
 	// get the center position, converted to the frame

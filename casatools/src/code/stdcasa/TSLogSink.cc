@@ -149,9 +149,9 @@ LogSinkInterface& TSLogSink::filter (const LogFilterInterface& newfilter)
 	return logsink->filter(newfilter); 
 }
 
-Bool TSLogSink::postLocally (const LogMessage& message)
+bool TSLogSink::postLocally (const LogMessage& message)
 {
-  Bool posted = false;
+  bool posted = false;
   if (this->filter().pass(message)) {
     String tmp;
     message.origin().objectID().toString(tmp);
@@ -244,7 +244,7 @@ Bool TSLogSink::postLocally (const LogMessage& message)
   return posted;
 }
 
-void TSLogSink::cerrToo(Bool cerr2){
+void TSLogSink::cerrToo(bool cerr2){
 	send2cerr = cerr2;
 }
 

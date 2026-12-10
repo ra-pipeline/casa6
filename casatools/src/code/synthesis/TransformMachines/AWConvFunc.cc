@@ -62,8 +62,8 @@ namespace casa{
   AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
 			 const std::shared_ptr<PSTerm> psTerm,
 			 const std::shared_ptr<WTerm> wTerm,
-			 const casacore::Bool wbAWP,
-			 const casacore::Bool conjPB):
+			 const bool wbAWP,
+			 const bool conjPB):
     ConvolutionFunction(),aTerm_p(aTerm),psTerm_p(psTerm), wTerm_p(wTerm), pixFieldGrad_p(), 
     wbAWP_p(wbAWP), conjPB_p(conjPB), baseCFB_p()
   {
@@ -131,24 +131,24 @@ namespace casa{
   //----------------------------------------------------------------------
   //
   void AWConvFunc::makeConjPolAxis(CoordinateSystem& cs,
-				   Int conjStokes_in)
+				   int conjStokes_in)
   {
     LogIO log_l(LogOrigin("AWConvFunc", "makeConjPolAxis[R&D]"));
     IPosition dummy;
     Vector<String> csList;
-    Vector<Int> stokes, conjStokes;
+    Vector<int> stokes, conjStokes;
 
     // cout << "CoordSys: ";
     // csList = cs.list(log_l,MDoppler::RADIO,dummy,dummy);
     // cout << csList << endl;
-    Int stokesIndex=cs.findCoordinate(Coordinate::STOKES);
+    int stokesIndex=cs.findCoordinate(Coordinate::STOKES);
     StokesCoordinate sc=cs.stokesCoordinate(stokesIndex);
 
     if (conjStokes_in == -1)
       {
 	stokes=sc.stokes();
 	conjStokes.resize(stokes.shape());
-	for (uInt i=0; i<stokes.nelements(); i++)
+	for (unsigned int i=0; i<stokes.nelements(); i++)
 	  {
 	    if (stokes(i) == Stokes::RR) conjStokes(i) = Stokes::LL;
 	    if (stokes(i) == Stokes::LL) conjStokes(i) = Stokes::RR;
@@ -173,17 +173,17 @@ namespace casa{
   //----------------------------------------------------------------------
   //
   void AWConvFunc::fillConvFuncBuffer(CFBuffer& cfb, CFBuffer& cfWtb,
-				      const Int& nx, const Int& ny, 
-				      const Vector<Double>& freqValues,
-				      const Vector<Double>& wValues,
-				      const Double& wScale,
-				      const Double& vbPA, const Double& freqHi,
+				      const int& nx, const int& ny, 
+				      const Vector<double>& freqValues,
+				      const Vector<double>& wValues,
+				      const double& wScale,
+				      const double& vbPA, const double& freqHi,
 				      const PolMapType& muellerElements,
 				      const PolMapType& muellerElementsIndex,
 				      const VisBuffer& vb, 
-				      const Float& psScale,
+				      const float& psScale,
 				      PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm,
-				      Bool isDryRun)
+				      bool isDryRun)
   {
     // Unused variable from the dark-ages era interface that should ultimately go.
     (void)psScale;
@@ -196,14 +196,14 @@ namespace casa{
     Complex cpeak,wtcpeak;
     aTerm.cacheVBInfo(vb);
 
-    for (uInt imx=0;imx<muellerElements.nelements();imx++) // Loop over all MuellerElements
-      for (uInt imy=0;imy<muellerElements(imx).nelements();imy++)
+    for (unsigned int imx=0;imx<muellerElements.nelements();imx++) // Loop over all MuellerElements
+      for (unsigned int imy=0;imy<muellerElements(imx).nelements();imy++)
     	{
 	  {
-	    for (uInt inu=0;inu<freqValues.nelements();inu++) // All freq. channels
+	    for (unsigned int inu=0;inu<freqValues.nelements();inu++) // All freq. channels
 	      {
-		Float sampling, samplingWt;
-		Int xSupport, ySupport, xSupportWt, ySupportWt;
+		float sampling, samplingWt;
+		int xSupport, ySupport, xSupportWt, ySupportWt;
 		CoordinateSystem cs_l;
 		// Extract the parameters index by (MuellerElement, Freq, W)
 		cfWtb.getParams(cs_l, samplingWt, xSupportWt, ySupportWt, 
@@ -219,8 +219,8 @@ namespace casa{
 		//
 		// Cache the A-Term for this polarization and frequency
 		//
-		Double conjFreq=SynthesisUtils::conjFreq(freqValues(inu),imRefFreq_p);
-		Int conjFreqIndex;
+		double conjFreq=SynthesisUtils::conjFreq(freqValues(inu),imRefFreq_p);
+		int conjFreqIndex;
 		conjFreq=SynthesisUtils::nearestValue(freqValues, conjFreq, conjFreqIndex);
 
 //		cout<<"Muller Array = "<<muellerElements(imx)(imy)<<"\n" ;
@@ -233,8 +233,8 @@ namespace casa{
 
 		CoordinateSystem conjPolCS_l=cs_l;  AWConvFunc::makeConjPolAxis(conjPolCS_l);
 		TempImage<Complex> ftATerm_l(pbshp, cs_l), ftATermSq_l(pbshp,conjPolCS_l);
-		Int index;
-		Vector<Int> conjPol;
+		int index;
+		Vector<int> conjPol;
 		index = conjPolCS_l.findCoordinate(Coordinate::STOKES);
 		conjPol = conjPolCS_l.stokesCoordinate(index).stokes();
 		//cerr << "ConjPol = " << conjPol << endl;
@@ -251,11 +251,11 @@ namespace casa{
 		// }
 
 
-		Bool doSquint=true;
+		bool doSquint=true;
 		//		Bool doSquint=false; Complex tt;
 		ftATerm_l.set(Complex(1.0,0.0));   ftATermSq_l.set(Complex(1.0,0.0));
 
-		Int me=muellerElements(imx)(imy);
+		int me=muellerElements(imx)(imy);
 		if (!isDryRun)
 		  {
 		    aTerm.applySky(ftATerm_l, vb, doSquint, 0, me, freqValues(inu));//freqHi);
@@ -282,16 +282,16 @@ namespace casa{
 		// tt=max(ftATermSq_l.get());
 		// ftATermSq_l.put(ftATermSq_l.get()/tt);
 
-		Int directionIndex=cs_l.findCoordinate(Coordinate::DIRECTION);
+		int directionIndex=cs_l.findCoordinate(Coordinate::DIRECTION);
 		DirectionCoordinate dc=cs_l.directionCoordinate(directionIndex);
-		Vector<Double> cellSize;
+		Vector<double> cellSize;
 		cellSize = dc.increment();
 
 		//
 		// Now compute the PS x W-Term and apply the cached
 		// A-Term to build the full CF.
 		//
-    		for (uInt iw=0;iw<wValues.nelements();iw++)     // All w-planes
+    		for (unsigned int iw=0;iw<wValues.nelements();iw++)     // All w-planes
     		  {
 		    if (!isDryRun)
 		      log_l << " CF("
@@ -316,7 +316,7 @@ namespace casa{
 		    cfWtBuf.resize(pbshp);
 		    cfBuf.resize(pbshp);
 
-		    const Vector<Double> sampling_l(2,sampling);
+		    const Vector<double> sampling_l(2,sampling);
 		    //		    Double wval = wValues[iw];
 		    Matrix<Complex> cfBufMat(cfBuf.nonDegenerate()), 
 		      cfWtBufMat(cfWtBuf.nonDegenerate());
@@ -324,7 +324,7 @@ namespace casa{
 		    // Apply the Prolate Spheroidal and W-Term kernels
 		    //
 
-		    Vector<Double> s(2); s=sampling;
+		    Vector<double> s(2); s=sampling;
 		    //		    Int inner = cfBufMat.shape()(0)/aTerm.getOversampling();
 		    //		    Float inner = 2.0*aTerm.getOversampling()/cfBufMat.shape()(0);
 
@@ -398,7 +398,7 @@ namespace casa{
 
 		    // To accumulate avgPB2, call this function. 
 		    // PBSQWeight
-		    Bool PBSQ = false;
+		    bool PBSQ = false;
 		    if(PBSQ) makePBSq(twoDPBSq_l); 
 		    
 
@@ -408,11 +408,11 @@ namespace casa{
 		    //
 		    //tim.mark();
     		    CoordinateSystem cs=twoDPB_l.coordinates();
-    		    Int index= twoDPB_l.coordinates().findCoordinate(Coordinate::SPECTRAL);
+    		    int index= twoDPB_l.coordinates().findCoordinate(Coordinate::SPECTRAL);
     		    SpectralCoordinate SpCS = twoDPB_l.coordinates().spectralCoordinate(index);
 		    
-    		    Double cfRefFreq=SpCS.referenceValue()(0);
-    		    Vector<Double> refValue; refValue.resize(1); refValue(0)=cfRefFreq;
+    		    double cfRefFreq=SpCS.referenceValue()(0);
+    		    Vector<double> refValue; refValue.resize(1); refValue(0)=cfRefFreq;
     		    SpCS.setReferenceValue(refValue);
     		    cs.replaceCoordinate(SpCS,index);
 		    //tim.show("CSStuff:");
@@ -468,7 +468,7 @@ namespace casa{
 		    // support sizes.
 		    //
 		    //tim.mark();
-		    Int supportBuffer = (Int)(getOversampling(psTerm, wTerm, aTerm)*2.0);
+		    int supportBuffer = (int)(getOversampling(psTerm, wTerm, aTerm)*2.0);
 		    if (!isDryRun)
 		      {
 			if (iw==0) wtcpeak = max(cfWtBuf);
@@ -483,7 +483,7 @@ namespace casa{
 		    //tim.show("Resize:");
 
 		    //tim.mark();
-		    Vector<Double> ftRef(2);
+		    Vector<double> ftRef(2);
 		    ftRef(0)=cfWtBuf.shape()(0)/2.0;
 		    ftRef(1)=cfWtBuf.shape()(1)/2.0;
 		    CoordinateSystem ftCoords=cs_l;
@@ -584,13 +584,13 @@ namespace casa{
   //----------------------------------------------------------------------
   //
   Complex AWConvFunc::cfArea(Matrix<Complex>& cf, 
-			     const Int& xSupport, const Int& ySupport,
-			     const Float& sampling)
+			     const int& xSupport, const int& ySupport,
+			     const float& sampling)
   {
     LogIO log_l(LogOrigin("AWConvFunc","cfArea"));
     Complex cfNorm=0;
-    Int origin=cf.shape()(0)/2;
-    Float peak=0;
+    int origin=cf.shape()(0)/2;
+    float peak=0;
     IPosition ndx(4,0,0,0,0);
     IPosition peakPix(ndx);
     peakPix = 0;
@@ -606,11 +606,11 @@ namespace casa{
 	log_l << "Peak not at the center " << origin << " " << cf(IPosition(4,origin,origin,0,0)) << " " << peakPix << " " << peak << LogIO::NORMAL1;
 	//	peakNIC=1e7;
       }
-    for (Int ix=-xSupport;ix<xSupport;ix++)
+    for (int ix=-xSupport;ix<xSupport;ix++)
       for (int iy=-ySupport;iy<ySupport;iy++)
 	{
 	  //cfNorm += Complex(real(cf(ix*(Int)sampling+origin, iy*(Int)sampling+origin)),0.0);
-	  cfNorm += (cf(ix*(Int)sampling+origin, iy*(Int)sampling+origin));
+	  cfNorm += (cf(ix*(int)sampling+origin, iy*(int)sampling+origin));
 	  // cerr << cfNorm << " " << ix << " " << iy << " " << ix*(Int)sampling+origin << " " << iy*(Int)sampling+origin
 	  //      << real(cf(ix*(Int)sampling+origin, iy*(Int)sampling+origin)) << endl;
 	}
@@ -621,39 +621,39 @@ namespace casa{
   //
   //----------------------------------------------------------------------
   //
-  Vector<Double> AWConvFunc::makeWValList(const Double &dW, const Int &nW)
+  Vector<double> AWConvFunc::makeWValList(const double &dW, const int &nW)
   {
-    Vector<Double> wValues(nW);
+    Vector<double> wValues(nW);
     //    for (Int iw=0;iw<nW;iw++) wValues[iw]=iw*dW;
     wValues = 0.0;
     if (dW > 0.0)
-      for (Int iw=0;iw<nW;iw++) wValues[iw]=iw*iw/dW;
+      for (int iw=0;iw<nW;iw++) wValues[iw]=iw*iw/dW;
     return wValues;
   }
 
   // This methods is depcricated.  Keeping it here since it *might*
   // have use sometime later and therefore want to push it on to SVN
   // before deleting it form the active version of this file.
-  Matrix<Double> AWConvFunc::getFreqRangePerSpw(const VisBuffer& vb)
+  Matrix<double> AWConvFunc::getFreqRangePerSpw(const VisBuffer& vb)
   {
     //
     // Find the total effective bandwidth
     //
-    Cube<Double> fminmax;
-    Double fMax=0, fMin=MAX_FREQ;
-    ArrayColumn<Double> spwCol=vb.msColumns().spectralWindow().chanFreq();
+    Cube<double> fminmax;
+    double fMax=0, fMin=MAX_FREQ;
+    ArrayColumn<double> spwCol=vb.msColumns().spectralWindow().chanFreq();
     fminmax.resize(spwChanSelFlag_p.shape()(0),spwChanSelFlag_p.shape()(1),2);
     fminmax=0;
-    for (uInt ims=0; ims<spwChanSelFlag_p.shape()(0); ims++)
-      for(uInt ispw=0; ispw<spwChanSelFlag_p.shape()(1); ispw++)
+    for (unsigned int ims=0; ims<spwChanSelFlag_p.shape()(0); ims++)
+      for(unsigned int ispw=0; ispw<spwChanSelFlag_p.shape()(1); ispw++)
 	{
 	  fMax=0, fMin=MAX_FREQ;
-	  for(uInt ichan=0; ichan<spwChanSelFlag_p.shape()(2); ichan++)
+	  for(unsigned int ichan=0; ichan<spwChanSelFlag_p.shape()(2); ichan++)
 	    {
 	      if (spwChanSelFlag_p(ims,ispw,ichan)==1)
 		{
 		  Slicer slicer(IPosition(1,ichan), IPosition(1,1));
-		  Vector<Double> freq = spwCol(ispw)(slicer);
+		  Vector<double> freq = spwCol(ispw)(slicer);
 		  if (freq(0) < fMin) fMin = freq(0);
 		  if (freq(0) > fMax) fMax = freq(0);
 		}
@@ -662,18 +662,18 @@ namespace casa{
 	  fminmax(ims,ispw,1)=fMax;
 	}
 
-    Matrix<Double> freqRangePerSpw(fminmax.shape()(1),2);
-    for (uInt j=0;j<fminmax.shape()(1);j++) // SPW
+    Matrix<double> freqRangePerSpw(fminmax.shape()(1),2);
+    for (unsigned int j=0;j<fminmax.shape()(1);j++) // SPW
       {
 	freqRangePerSpw(j,0)=0; 
 	freqRangePerSpw(j,1)=MAX_FREQ; 
-	for (uInt i=0;i<fminmax.shape()(0);i++) //MSes
+	for (unsigned int i=0;i<fminmax.shape()(0);i++) //MSes
 	  {
 	    if (freqRangePerSpw(j,0) < fminmax(i,j,0)) freqRangePerSpw(j,0)=fminmax(i,j,0);
 	    if (freqRangePerSpw(j,1) > fminmax(i,j,1)) freqRangePerSpw(j,1)=fminmax(i,j,1);
 	  }
       }
-    for(uInt i=0;i<freqRangePerSpw.shape()(0);i++)
+    for(unsigned int i=0;i<freqRangePerSpw.shape()(0);i++)
       {
 	if (freqRangePerSpw(i,0) == MAX_FREQ) freqRangePerSpw(i,0)=-1;
 	if (freqRangePerSpw(i,1) == 0) freqRangePerSpw(i,1)=-1;
@@ -691,13 +691,13 @@ namespace casa{
   // Translating max. distance from the phase center to field-of-view
   // of the supplied image, and converting Resolution Element to
   // 1/Cellsize, this expression translates to deltaNU<FMin/Nx (!)
-  Vector<Double> AWConvFunc::makeFreqValList(Double &dNU,
+  Vector<double> AWConvFunc::makeFreqValList(double &dNU,
 					     const VisBuffer& vb, 
 					     const ImageInterface<Complex>& uvGrid,
 					     Vector<String>& bandNames)
   {
     (void)uvGrid; (void)dNU; (void)vb;
-    Vector<Double> fValues;
+    Vector<double> fValues;
     if (wbAWP_p==false)
       {
 	// Return the sky-image ref. freq.
@@ -713,7 +713,7 @@ namespace casa{
       }
     else
       {
-	Int nSpw;
+	int nSpw;
 
 	// USEFUL DEBUG MESSAGE
 	//cerr << "##### Min. Max. Freq. per Spw: " << spwFreqSelection_p << " " << spwFreqSelection_p.shape() <<endl;
@@ -723,7 +723,7 @@ namespace casa{
 	bandNames.resize(nSpw);
 	//	dNU = (spwFreqSelection_p(0,1) - spwFreqSelection_p(0,2));
 	ScalarColumn<String> spwNames=vb.msColumns().spectralWindow().name();
-	for(Int i=0;i<nSpw;i++) 
+	for(int i=0;i<nSpw;i++) 
 	  {
 	    int s=spwFreqSelection_p(i,0);
 	    cerr << "Spw"<<s<<": " << spwNames.getColumn()[s] << endl;
@@ -748,25 +748,25 @@ namespace casa{
   //
   void AWConvFunc::makeConvFunction(const ImageInterface<Complex>& image,
 				    const VisBuffer& vb,
-				    const Int wConvSize,
+				    const int wConvSize,
 				    const std::shared_ptr<PolOuterProduct>& pop,
-				    const Float pa,
-				    const Float dpa,
-				    const Vector<Double>& uvScale, const Vector<Double>& /*uvOffset*/,
-				    const Matrix<Double>& ,//vbFreqSelection,
+				    const float pa,
+				    const float dpa,
+				    const Vector<double>& uvScale, const Vector<double>& /*uvOffset*/,
+				    const Matrix<double>& ,//vbFreqSelection,
 				    CFStore2& cfs2,
 				    CFStore2& cfwts2,
-				    Bool fillCF)
+				    bool fillCF)
   {
     LogIO log_l(LogOrigin("AWConvFunc", "makeConvFunction[R&D]"));
-    Int convSize, convSampling, polInUse;
-    Double wScale=0.0; Int bandID_l=-1;
+    int convSize, convSampling, polInUse;
+    double wScale=0.0; int bandID_l=-1;
     Array<Complex> convFunc_l, convWeights_l;
-    Double cfRefFreq=-1, freqScale=1e8;
+    double cfRefFreq=-1, freqScale=1e8;
     Quantity paQuant(pa,"rad");
 
     
-    Int nx=image.shape()(0);//, ny=image.shape()(1);
+    int nx=image.shape()(0);//, ny=image.shape()(1);
     if (bandID_l == -1) bandID_l=getVisParams(vb,image.coordinates());
     
     log_l << "Making a new convolution function for PA="
@@ -781,18 +781,18 @@ namespace casa{
     if(wConvSize>0) 
       {
 	log_l << "Using " << wConvSize << " planes for W-projection" << LogIO::POST;
-	Double maxUVW;
+	double maxUVW;
 	maxUVW=0.25/abs(image.coordinates().increment()(0));
 	log_l << "Estimating maximum possible W = " << maxUVW
 	      << " (wavelengths)" << LogIO::POST;
 	
-	Double invLambdaC=vb.frequency()(0)/C::c;
-	Double invMinL = vb.frequency()((vb.frequency().nelements())-1)/C::c;
+	double invLambdaC=vb.frequency()(0)/C::c;
+	double invMinL = vb.frequency()((vb.frequency().nelements())-1)/C::c;
 	log_l << "wavelength range = " << 1.0/invLambdaC << " (m) to " 
 	      << 1.0/invMinL << " (m)" << LogIO::POST;
 	if (wConvSize > 1)
 	  {
-	    wScale=Float((wConvSize-1)*(wConvSize-1))/maxUVW;
+	    wScale=float((wConvSize-1)*(wConvSize-1))/maxUVW;
 	    log_l << "Scaling in W (at maximum W) = " << 1.0/wScale
 		  << " wavelengths per pixel" << LogIO::POST;
 	  }
@@ -814,22 +814,22 @@ namespace casa{
     // the ideal illumination pattern. We want this on a fine grid in
     // the UV plane
     //
-    Int index= coords.findCoordinate(Coordinate::SPECTRAL);
+    int index= coords.findCoordinate(Coordinate::SPECTRAL);
     SpectralCoordinate spCS = coords.spectralCoordinate(index);
     imRefFreq_p=spCS.referenceValue()(0);
 
     index=coords.findCoordinate(Coordinate::DIRECTION);
     AlwaysAssert(index>=0, AipsError);
     DirectionCoordinate dc=coords.directionCoordinate(index);
-    Vector<Double> sampling;
+    Vector<double> sampling;
     sampling = dc.increment();
 //    cout<<"The image sampling is set to :"<<sampling<<endl; 
-    sampling*=Double(convSampling);
-    sampling*=Double(nx)/Double(convSize);
+    sampling*=double(convSampling);
+    sampling*=double(nx)/double(convSize);
 //    cout<<"The resampled increment is :"<<sampling<<endl;
     dc.setIncrement(sampling);
     
-    Vector<Double> unitVec(2);
+    Vector<double> unitVec(2);
     unitVec=convSize/2;
     dc.setReferencePixel(unitVec);
     
@@ -894,7 +894,7 @@ namespace casa{
     // "templated" to be of type Circular or Linear.
     //
     StokesCoordinate skyStokesCo=coords.stokesCoordinate(coords.findCoordinate(Coordinate::STOKES));
-    Vector<Int> skyStokes=skyStokesCo.stokes();
+    Vector<int> skyStokes=skyStokesCo.stokes();
     //Vector<PolOuterProduct::CrossPolCircular> pp(skyStokes.nelements());
     PolMapType polMap, polIndexMap, conjPolMap, conjPolIndexMap;
     polMap = pop->getPolMat();
@@ -910,9 +910,9 @@ namespace casa{
     // PolOuterProduct pOP; pOP.makePolMap(pp);
     // const Matrix<Int> muellerMatrix=pOP.getPolMap();
     
-    Vector<Double> wValues    = makeWValList(wScale, wConvSize);
+    Vector<double> wValues    = makeWValList(wScale, wConvSize);
     Vector<String> bandNames;
-    Vector<Double> freqValues = makeFreqValList(freqScale,vb,image,bandNames);
+    Vector<double> freqValues = makeFreqValList(freqScale,vb,image,bandNames);
     log_l << "Making " << wValues.nelements() << " w plane(s). " << LogIO::POST;
     log_l << "Making " << freqValues.nelements() << " frequency plane(s)." << LogIO::POST;
     //
@@ -938,15 +938,15 @@ namespace casa{
     // list of unique baselines (all possible pairs of unique antenna
     // types).
     //
-    Matrix<Int> uniqueBaselineTypeList=makeBaselineList(aTerm_p->getAntTypeList());
+    Matrix<int> uniqueBaselineTypeList=makeBaselineList(aTerm_p->getAntTypeList());
     //Quantity dPA(360.0,"deg");
     Quantity dPA(dpa,"rad");
-    Int totalCFs=uniqueBaselineTypeList.shape().product()*wConvSize*freqValues.nelements()*polMap.shape().product();
-    ProgressMeter pm(1.0, Double(totalCFs), "makeCF", "","","",true);
+    int totalCFs=uniqueBaselineTypeList.shape().product()*wConvSize*freqValues.nelements()*polMap.shape().product();
+    ProgressMeter pm(1.0, double(totalCFs), "makeCF", "","","",true);
     int cfDone=0;
-    for(Int ib=0;ib<uniqueBaselineTypeList.shape()(0);ib++)
+    for(int ib=0;ib<uniqueBaselineTypeList.shape()(0);ib++)
       {
-	Vector<Int> pos;
+	Vector<int> pos;
 	pos=cfs2.resize(paQuant, dPA, uniqueBaselineTypeList(ib,0), uniqueBaselineTypeList(ib,1)); 
 	pos=cfwts2.resize(paQuant, dPA, uniqueBaselineTypeList(ib,0), uniqueBaselineTypeList(ib,1)); 
 	//
@@ -976,11 +976,11 @@ namespace casa{
 	//access the PS function implementation (in Utils.h
 	//SynthesisUtils::libreSpheroidal() - but this needs more
 	//testing).
-	Int inner=convSize/(convSampling);
+	int inner=convSize/(convSampling);
 	// Float psScale= (image.coordinates().increment()(0)*nx) /
 	//   (coords.increment()(0)*screen.shape()(0));
 
-	Float psScale = (2*coords.increment()(0))/(nx*image.coordinates().increment()(0)),
+	float psScale = (2*coords.increment()(0))/(nx*image.coordinates().increment()(0)),
 	  innerQuaterFraction=1.0;
 	// psScale when using SynthesisUtils::libreSpheroidal() is
 	// 2.0/nSupport.  nSupport is in pixels and the 2.0 is due to
@@ -988,7 +988,7 @@ namespace casa{
 
 	// by the sky-image and is equal to convSize/convSampling.
 	psScale = 2.0/(innerQuaterFraction*convSize/convSampling);// nx*image.coordinates().increment()(0)*convSampling/2;
-	Vector<Double> uvOffset_cf(3,0); uvOffset_cf(0)=uvOffset_cf(2)=convSize/2; 
+	Vector<double> uvOffset_cf(3,0); uvOffset_cf(0)=uvOffset_cf(2)=convSize/2; 
 	psTerm_p->init(IPosition(2,inner,inner), uvScale, uvOffset_cf,psScale);
 
 	MuellerElementType muellerElement(0,0);
@@ -998,24 +998,24 @@ namespace casa{
 	// wvalues in the CFBuffer for the currenct CFStore object.
 	//
 	//cerr<<"Mueller matrix of row length:"<<polMap.nelements()<<" at the start of the CFBuf Loop" <<endl;
-	for (Int iw=0;iw<wConvSize;iw++) 
+	for (int iw=0;iw<wConvSize;iw++) 
 	  {
-	    for(uInt inu=0;inu<freqValues.nelements(); inu++)
+	    for(unsigned int inu=0;inu<freqValues.nelements(); inu++)
 	      {
-		Int npol=0;
-		for (uInt ipolx=0;ipolx<polMap.nelements();ipolx++)
+		int npol=0;
+		for (unsigned int ipolx=0;ipolx<polMap.nelements();ipolx++)
 		  {
 		    npol=0;
-		  for (uInt ipoly=0;ipoly<polMap(ipolx).nelements();ipoly++)
+		  for (unsigned int ipoly=0;ipoly<polMap(ipolx).nelements();ipoly++)
 		    {
 		      // Now make a CS with a single appropriate
 		      // polarization axis per Mueller element
-		      Vector<Int> whichStokes(1,skyStokes(npol++));
-		      Int sIndex=cfb_cs.findCoordinate(Coordinate::STOKES);
+		      Vector<int> whichStokes(1,skyStokes(npol++));
+		      int sIndex=cfb_cs.findCoordinate(Coordinate::STOKES);
 		      StokesCoordinate stokesCS=cfb_cs.stokesCoordinate(sIndex);
-		      Int fIndex=coords.findCoordinate(Coordinate::SPECTRAL);
+		      int fIndex=coords.findCoordinate(Coordinate::SPECTRAL);
 		      SpectralCoordinate spCS = coords.spectralCoordinate(fIndex);
-		      Vector<Double> refValue, incr; 
+		      Vector<double> refValue, incr; 
 		      refValue = spCS.referenceValue();
 		      incr = spCS.increment();
 		      cfRefFreq=freqValues(inu);
@@ -1028,7 +1028,7 @@ namespace casa{
 		      //
 		      // Set the various axis-parameters for the CFBuffer.
 		      //
-		      Float s=convSampling;
+		      float s=convSampling;
 		      // cfb_p->setParams(convSize,convSize,cfb_cs,s,
 		      // 		       convSize, convSize, 
 		      // 		       freqValues(inu), wValues(iw), polMap(ipolx)(ipoly));
@@ -1041,7 +1041,7 @@ namespace casa{
 		      cfwtb_p->setParams(inu, iw, ipolx,ipoly,//polMap(ipolx)(ipoly),
 					 freqValues(inu), bandNames(inu), wValues(iw), polMap(ipolx)(ipoly),
 					 cfb_cs, s, convSize, convSize);
-		      pm.update((Double)cfDone++);
+		      pm.update((double)cfDone++);
 		    }
 	      }
 		} // End of loop over Mueller elements.
@@ -1054,13 +1054,13 @@ namespace casa{
 	if (fillCF) log_l << "Making CFs for baseline type " << ib << LogIO::POST;
 	else        log_l << "Making empty CFs for baseline type " << ib << LogIO::POST;
 	{
-	  Double vbPA = getPA(vb), freqHi;
+	  double vbPA = getPA(vb), freqHi;
 
 	  
-	  Vector<Double> chanFreq = vb.frequency();
+	  Vector<double> chanFreq = vb.frequency();
 	  index = image.coordinates().findCoordinate(Coordinate::SPECTRAL);
 	  SpectralCoordinate SpC = cfb_cs.spectralCoordinate(index);
-	  Vector<Double> refVal = SpC.referenceValue();
+	  Vector<double> refVal = SpC.referenceValue();
 	
 	  freqHi = refVal[0];
 	  fillConvFuncBuffer(*cfb_p, *cfwtb_p, convSize, convSize, freqValues, wValues, wScale,
@@ -1076,7 +1076,7 @@ namespace casa{
     
     index=coords.findCoordinate(Coordinate::SPECTRAL);
     spCS = coords.spectralCoordinate(index);
-    Vector<Double> refValue; refValue.resize(1);refValue(0)=cfRefFreq;
+    Vector<double> refValue; refValue.resize(1);refValue(0)=cfRefFreq;
     spCS.setReferenceValue(refValue);
     coords.replaceCoordinate(spCS,index);
     
@@ -1088,8 +1088,8 @@ namespace casa{
   //
   //----------------------------------------------------------------------
   //
-  Bool AWConvFunc::setUpCFSupport(Array<Complex>& cfVals, Int& xSupport, Int& ySupport,
-				  const Float& sampling, const Complex& peak)
+  bool AWConvFunc::setUpCFSupport(Array<Complex>& cfVals, int& xSupport, int& ySupport,
+				  const float& sampling, const Complex& peak)
   {
     LogIO log_l(LogOrigin("AWConvFunc", "setUpCFSupport[R&D]"));
     //
@@ -1098,9 +1098,9 @@ namespace casa{
     // they are same for all poln. planes).
     //
     xSupport = ySupport = -1;
-    Int convFuncOrigin=cfVals.shape()[0]/2, R; 
-    Bool found=false;
-    Float threshold;
+    int convFuncOrigin=cfVals.shape()[0]/2, R; 
+    bool found=false;
+    float threshold;
     // Threshold as a fraction of the peak (presumed to be the center pixel).
     if (abs(peak) != 0) threshold = real(abs(peak));
     else 
@@ -1119,7 +1119,7 @@ namespace casa{
     // Timer tim;
     // tim.mark();
     if ((found = AWConvFunc::awFindSupport(cfVals,threshold,convFuncOrigin,R)))
-      xSupport=ySupport=Int(0.5+Float(R)/sampling)+1;
+      xSupport=ySupport=int(0.5+float(R)/sampling)+1;
     // tim.show("findSupport:");
 
     // If the support size overflows, give a warning and set the
@@ -1136,7 +1136,7 @@ namespace casa{
 	log_l << "Convolution function support size > N/2.  Limiting it to N/2 "
 	      << "(threshold = " << threshold << ")."
 	      << LogIO::WARN;
-	xSupport = ySupport = (Int)(convFuncOrigin/sampling-1);
+	xSupport = ySupport = (int)(convFuncOrigin/sampling-1);
       }
 
     if(xSupport<1) 
@@ -1147,17 +1147,17 @@ namespace casa{
   //
   //----------------------------------------------------------------------
   //
-  Bool AWConvFunc::resizeCF(Array<Complex>& cfVals, Int& xSupport, Int& ySupport,
-			    const Int& supportBuffer, const Float& sampling, const Complex& peak)
+  bool AWConvFunc::resizeCF(Array<Complex>& cfVals, int& xSupport, int& ySupport,
+			    const int& supportBuffer, const float& sampling, const Complex& peak)
   {
     LogIO log_l(LogOrigin("AWConvFunc", "resizeCF[R&D]"));
-    Int ConvFuncOrigin=cfVals.shape()[0]/2;  // Conv. Func. is half that size of convSize
+    int ConvFuncOrigin=cfVals.shape()[0]/2;  // Conv. Func. is half that size of convSize
     
-    Bool found = setUpCFSupport(cfVals, xSupport, ySupport, sampling,peak);
+    bool found = setUpCFSupport(cfVals, xSupport, ySupport, sampling,peak);
 
     //Int supportBuffer = (Int)(aTerm_p->getOversampling()*1.5);
-    Int bot=(Int)(ConvFuncOrigin-sampling*xSupport-supportBuffer),//-convSampling/2, 
-      top=(Int)(ConvFuncOrigin+sampling*xSupport+supportBuffer);//+convSampling/2;
+    int bot=(int)(ConvFuncOrigin-sampling*xSupport-supportBuffer),//-convSampling/2, 
+      top=(int)(ConvFuncOrigin+sampling*xSupport+supportBuffer);//+convSampling/2;
     //    bot *= 2; top *= 2;
     bot = max(0,bot);
     top = min(top, cfVals.shape()(0)-1);
@@ -1177,19 +1177,19 @@ namespace casa{
   //----------------------------------------------------------------------
   // A global method for use in OMP'ed findSupport() below
   //
-  void archPeak(const Float& threshold, const Int& origin, const Block<Int>& cfShape, const Complex* cfValsPtr, 
-		const Int& nCFS, const Int& PixInc,const Int& th, const Int& R, Block<Int>& maxR)
+  void archPeak(const float& threshold, const int& origin, const Block<int>& cfShape, const Complex* cfValsPtr, 
+		const int& nCFS, const int& PixInc,const int& th, const int& R, Block<int>& maxR)
   {
     Block<Complex> vals;
-    Block<Int> ndx(nCFS);	ndx=0;
-    Int NSteps;
+    Block<int> ndx(nCFS);	ndx=0;
+    int NSteps;
     //Check every PixInc pixel along a circle of radius R
     NSteps = 90*R/PixInc; 
-    vals.resize((Int)(NSteps+0.5));
-    uInt valsNelements=vals.nelements();
+    vals.resize((int)(NSteps+0.5));
+    unsigned int valsNelements=vals.nelements();
     vals=0;
 
-    for(Int pix=0;pix<NSteps;pix++)
+    for(int pix=0;pix<NSteps;pix++)
       {
 	ndx[0]=(int)(origin + R*sin(2.0*M_PI*pix*PixInc/R));
 	ndx[1]=(int)(origin + R*cos(2.0*M_PI*pix*PixInc/R));
@@ -1200,7 +1200,7 @@ namespace casa{
       }
 
     maxR[th]=-R;
-    for (uInt i=0;i<valsNelements;i++)
+    for (unsigned int i=0;i<valsNelements;i++)
       if (fabs(vals[i]) > threshold)
 	{
 	  maxR[th]=R;
@@ -1211,25 +1211,25 @@ namespace casa{
   //
   //----------------------------------------------------------------------
   //
-  Bool AWConvFunc::findSupport(Array<Complex>& cfVals, Float& threshold, 
-			       Int& origin, Int& radius)
+  bool AWConvFunc::findSupport(Array<Complex>& cfVals, float& threshold, 
+			       int& origin, int& radius)
   {
     return awFindSupport(cfVals, threshold, origin, radius);
   }
-  Bool AWConvFunc::awFindSupport(Array<Complex>& cfVals, Float& threshold, 
-			       Int& origin, Int& radius)
+  bool AWConvFunc::awFindSupport(Array<Complex>& cfVals, float& threshold, 
+			       int& origin, int& radius)
   {
     LogIO log_l(LogOrigin("AWConvFunc", "findSupport[R&D]"));
 
-    Int nCFS=cfVals.shape().nelements(),
+    int nCFS=cfVals.shape().nelements(),
       PixInc=1, R0, R1, R, convSize;
-    Block<Int> cfShape(nCFS);
-    Bool found=false;
+    Block<int> cfShape(nCFS);
+    bool found=false;
     Complex *cfValsPtr;
-    Bool dummy;
-    uInt Nth=1, threadID=0;
+    bool dummy;
+    unsigned int Nth=1, threadID=0;
 
-    for (Int i=0;i<nCFS;i++)
+    for (int i=0;i<nCFS;i++)
     	cfShape[i]=cfVals.shape()[i];
     convSize = cfShape[0];
 
@@ -1237,7 +1237,7 @@ namespace casa{
     Nth = max(omp_get_max_threads()-2,1);
 #endif
     
-    Block<Int> maxR(Nth);
+    Block<int> maxR(Nth);
 
     cfValsPtr = cfVals.getStorage(dummy);
 
@@ -1260,7 +1260,7 @@ namespace casa{
 		}
 	    }///omp 	    
 
-	    for (uInt th=0;th<Nth;th++)
+	    for (unsigned int th=0;th<Nth;th++)
 	      if (maxR[th] > 0)
 		{found=true; radius=maxR[th]; return found;}
       }
@@ -1304,13 +1304,13 @@ namespace casa{
   //
   //----------------------------------------------------------------------
   //
-  Bool AWConvFunc::makeAverageResponse(const VisBuffer& vb, 
+  bool AWConvFunc::makeAverageResponse(const VisBuffer& vb, 
 				       const ImageInterface<Complex>& image,
-				       ImageInterface<Float>& theavgPB,
-				       Bool reset)
+				       ImageInterface<float>& theavgPB,
+				       bool reset)
   {
     TempImage<Complex> complexPB;
-    Bool pbMade;
+    bool pbMade;
     pbMade = makeAverageResponse(vb, image, complexPB,reset);
     normalizeAvgPB(complexPB, theavgPB);	
     return pbMade;
@@ -1318,10 +1318,10 @@ namespace casa{
   //
   //----------------------------------------------------------------------
   //
-  Bool AWConvFunc::makeAverageResponse(const VisBuffer& vb, 
+  bool AWConvFunc::makeAverageResponse(const VisBuffer& vb, 
 				       const ImageInterface<Complex>& image,
 				       ImageInterface<Complex>& theavgPB,
-				       Bool reset)
+				       bool reset)
   {
     LogIO log_l(LogOrigin("AWConvFunc","makeAverageResponse(Complex)[R&D]"));
     
@@ -1345,7 +1345,7 @@ namespace casa{
   //----------------------------------------------------------------------
   //
   void AWConvFunc::normalizeAvgPB(ImageInterface<Complex>& inImage,
-				  ImageInterface<Float>& outImage)
+				  ImageInterface<float>& outImage)
   {
     LogIO log_l(LogOrigin("AWConvFunc", "normalizeAvgPB[R&D]"));
     
@@ -1357,9 +1357,9 @@ namespace casa{
     outImage.resize(inShape);
     outImage.setCoordinateInfo(inImage.coordinates());
     
-    Bool isRefIn;
+    bool isRefIn;
     Array<Complex> inBuf;
-    Array<Float> outBuf;
+    Array<float> outBuf;
     
     isRefIn  = inImage.get(inBuf);
     //isRefOut = outImage.get(outBuf);
@@ -1415,13 +1415,13 @@ namespace casa{
   // Legacy code.  Should ultimately be deleteted after re-facatoring
   // is finished.
   //
-  Bool AWConvFunc::makeAverageResponse_org(const VisBuffer& vb, 
+  bool AWConvFunc::makeAverageResponse_org(const VisBuffer& vb, 
 					   const ImageInterface<Complex>& image,
-					   ImageInterface<Float>& theavgPB,
-					   Bool reset)
+					   ImageInterface<float>& theavgPB,
+					   bool reset)
   {
     LogIO log_l(LogOrigin("AWConvFunc", "makeAverageResponse_org[R&D]"));
-    TempImage<Float> localPB;
+    TempImage<float> localPB;
     
     log_l << "Making the average response for " 
 	  << aTerm_p->name() 
@@ -1448,10 +1448,10 @@ namespace casa{
     IPosition twoDPBShape(localPB.shape());
     TempImage<Complex> localTwoDPB(twoDPBShape,localPB.coordinates());
     //    localTwoDPB.setMaximumCacheSize(cachesize);
-    Int NAnt;
+    int NAnt;
     NAnt=1;
     
-    for(Int ant=0;ant<NAnt;ant++)
+    for(int ant=0;ant<NAnt;ant++)
       { //Ant loop
 	{
 	  IPosition ndx(4,0,0,0,0);
@@ -1465,8 +1465,8 @@ namespace casa{
 	// Accumulate the shifted PBs
 	//
 	{
-	  Bool isRefF;
-	  Array<Float> fbuf;
+	  bool isRefF;
+	  Array<float> fbuf;
 	  Array<Complex> cbuf;
 	  isRefF=theavgPB.get(fbuf);
 	  //isRefC=localTwoDPB.get(cbuf);
@@ -1478,7 +1478,7 @@ namespace casa{
 	      for(ndx(0)=0,avgNDX(0)=0;ndx(0)<fs(0);ndx(0)++,avgNDX(0)++)
 		for(ndx(1)=0,avgNDX(1)=0;ndx(1)<fs(1);ndx(1)++,avgNDX(1)++)
 		  {
-		    Float val;
+		    float val;
 		    val = real(cbuf(ndx));
 		    fbuf(avgNDX) += val;
 		  }
@@ -1494,7 +1494,7 @@ namespace casa{
   void AWConvFunc::prepareConvFunction(const VisBuffer& vb, VBRow2CFBMapType& theMap)
   {
     if (aTerm_p->rotationallySymmetric() == false) return;
-    Int nRow=theMap.nelements();
+    int nRow=theMap.nelements();
     // std::shared_ptr<CFBuffer> cfb, cbPtr;
     // std::shared_ptr<CFCell>  cfc;
     // std::shared_ptr<ATerm> aTerm_l=aTerm_p;
@@ -1504,8 +1504,8 @@ namespace casa{
     
     cfb=&*(theMap(0));
     cfc = &*(cfb->getCFCellPtr(0,0,0));
-    Double actualPA = getPA(vb), currentCFPA = cfc->pa_p.getValue("rad");
-    Double dPA = currentCFPA-actualPA;
+    double actualPA = getPA(vb), currentCFPA = cfc->pa_p.getValue("rad");
+    double dPA = currentCFPA-actualPA;
 
     if (fabs(dPA) <= fabs(rotateCFOTFAngleRad_p)) return;
 
@@ -1515,7 +1515,7 @@ namespace casa{
 // #ifdef _OPENMP
 //     Nth=max(omp_get_max_threads()-2,1);
 // #endif
-    for (Int irow=0;irow<nRow;irow++)
+    for (int irow=0;irow<nRow;irow++)
       {
 	cfb=&*(theMap(irow));
 	//	if ((!cfb.null()) && (cfb != cbPtr))
@@ -1534,12 +1534,12 @@ namespace casa{
 
 	    IPosition shp(cfb->shape());
 	    cbPtr = cfb;
-	    for(Int k=0;k<shp(2);k++)   // Mueller-loop
-	      for(Int j=0;j<shp(1);j++)     // W-loop
+	    for(int k=0;k<shp(2);k++)   // Mueller-loop
+	      for(int j=0;j<shp(1);j++)     // W-loop
 // #pragma omp parallel default(none) firstprivate(j,k) shared(shp,cfb,aTerm_l) num_threads(Nth)
      {
 // #pragma omp for
-		for (Int i=0;i<shp(0);i++)      // Chan-loop
+		for (int i=0;i<shp(0);i++)      // Chan-loop
 		  {
 		    cfc = &*(cfb->getCFCellPtr(i,j,k));
 
@@ -1572,20 +1572,20 @@ namespace casa{
   //----------------------------------------------------------------------
   //
   void AWConvFunc::fillConvFuncBuffer2(CFBuffer& cfb, CFBuffer& cfWtb,
-				       const Int& nx, const Int& ny, 
+				       const int& nx, const int& ny, 
 				       const ImageInterface<Complex>& skyImage,
 				       //const CoordinateSystem& skyCoords,
 				       const CFCStruct& miscInfo,
 				       PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm,
-				       Bool conjPB)
+				       bool conjPB)
 
   {
     LogIO log_l(LogOrigin("AWConvFunc", "fillConvFuncBuffer2[R&D]"));
     Complex cfNorm, cfWtNorm;
     Complex cpeak;
     {
-      Float sampling, samplingWt;
-      Int xSupport, ySupport, xSupportWt, ySupportWt;
+      float sampling, samplingWt;
+      int xSupport, ySupport, xSupportWt, ySupportWt;
       CoordinateSystem cs_l;
       // Extract the parameters index by (MuellerElement, Freq, W)
       cfWtb.getParams(cs_l, samplingWt, xSupportWt, ySupportWt, 
@@ -1600,16 +1600,16 @@ namespace casa{
       //
       // Cache the A-Term for this polarization and frequency
       //
-      Double conjFreq, vbPA;
+      double conjFreq, vbPA;
       std::shared_ptr<CFCell> thisCell(cfb.getCFCellPtr(miscInfo.freqValue, miscInfo.wValue, miscInfo.muellerElement));
       vbPA = thisCell->pa_p.getValue("rad");
       conjFreq = thisCell->conjFreq_p;
       CoordinateSystem conjPolCS_l=cs_l;  AWConvFunc::makeConjPolAxis(conjPolCS_l, thisCell->conjPoln_p);
       IPosition pbshp(4,nx,ny,1,1);
       TempImage<Complex> ftATerm_l(pbshp, cs_l), ftATermSq_l(pbshp,conjPolCS_l);
-      Bool doSquint=true;
+      bool doSquint=true;
       ftATerm_l.set(Complex(1.0,0.0));   ftATermSq_l.set(Complex(1.0,0.0));
-      Double freq_l=miscInfo.freqValue;
+      double freq_l=miscInfo.freqValue;
 
       {
 	aTerm.applySky(ftATerm_l, vbPA, doSquint, 0, miscInfo.muellerElement,freq_l);//freqHi);
@@ -1618,12 +1618,12 @@ namespace casa{
 	else aTerm.applySky(ftATermSq_l, vbPA, doSquint, 0,miscInfo.muellerElement,freq_l);
       }
 
-      Vector<Double> cellSize;
+      Vector<double> cellSize;
       {
 	CoordinateSystem skyCoords(skyImage.coordinates());
-	Int directionIndex=skyCoords.findCoordinate(Coordinate::DIRECTION);
+	int directionIndex=skyCoords.findCoordinate(Coordinate::DIRECTION);
 	DirectionCoordinate dc=skyCoords.directionCoordinate(directionIndex);
-	cellSize = dc.increment()*(Double)(miscInfo.sampling*skyImage.shape()(0)/nx); // nx is the size of the CF buffer
+	cellSize = dc.increment()*(double)(miscInfo.sampling*skyImage.shape()(0)/nx); // nx is the size of the CF buffer
       }
 
       //
@@ -1641,13 +1641,13 @@ namespace casa{
 	cfWtBuf.resize(pbshp);
 	cfBuf.resize(pbshp);
 
-	const Vector<Double> sampling_l(2,sampling);
+	const Vector<double> sampling_l(2,sampling);
 	Matrix<Complex> cfBufMat(cfBuf.nonDegenerate()), 
 	  cfWtBufMat(cfWtBuf.nonDegenerate());
 	//
 	// Apply the Prolate Spheroidal and W-Term kernels
 	//
-	Vector<Double> s(2); s=sampling;
+	Vector<double> s(2); s=sampling;
 	//Timer tim;
 	//tim.mark();
 	if (psTerm.isNoOp())
@@ -1698,11 +1698,11 @@ namespace casa{
 	//
 	//tim.mark();
 	CoordinateSystem cs=twoDPB_l.coordinates();
-	Int index= twoDPB_l.coordinates().findCoordinate(Coordinate::SPECTRAL);
+	int index= twoDPB_l.coordinates().findCoordinate(Coordinate::SPECTRAL);
 	SpectralCoordinate SpCS = twoDPB_l.coordinates().spectralCoordinate(index);
 		    
-	Double cfRefFreq=SpCS.referenceValue()(0);
-	Vector<Double> refValue; refValue.resize(1); refValue(0)=cfRefFreq;
+	double cfRefFreq=SpCS.referenceValue()(0);
+	Vector<double> refValue; refValue.resize(1); refValue(0)=cfRefFreq;
 	SpCS.setReferenceValue(refValue);
 	cs.replaceCoordinate(SpCS,index);
 	
@@ -1730,13 +1730,13 @@ namespace casa{
 	//tim.show("Slicer*2:");
 
 	//tim.mark();
-	Int supportBuffer = (Int)(AWConvFunc::getOversampling(psTerm, wTerm, aTerm)*2.0);
+	int supportBuffer = (int)(AWConvFunc::getOversampling(psTerm, wTerm, aTerm)*2.0);
 
 	AWConvFunc::resizeCF(cfWtBuf, xSupportWt, ySupportWt, supportBuffer, samplingWt,0.0);
 	//tim.show("Resize:");
 
 	//tim.mark();
-	Vector<Double> ftRef(2);
+	Vector<double> ftRef(2);
 	ftRef(0)=cfWtBuf.shape()(0)/2.0;
 	ftRef(1)=cfWtBuf.shape()(1)/2.0;
 	CoordinateSystem ftCoords=cs_l;
@@ -1821,16 +1821,16 @@ namespace casa{
   //----------------------------------------------------------------------
   //
   void AWConvFunc::makeConvFunction2(const String& cfCachePath,
-				     const Vector<Double>& uvScale, const Vector<Double>& uvOffset,
-				     const Matrix<Double>& ,//vbFreqSelection,
+				     const Vector<double>& uvScale, const Vector<double>& uvOffset,
+				     const Matrix<double>& ,//vbFreqSelection,
 				     CFStore2& cfs2,
 				     CFStore2& cfwts2,
-				     const Bool psTermOn,
-				     const Bool aTermOn,
-				     const Bool conjBeams)
+				     const bool psTermOn,
+				     const bool aTermOn,
+				     const bool conjBeams)
   {
     LogIO log_l(LogOrigin("AWConvFunc", "makeConvFunction2[R&D]"));
-    Int convSize, convSampling;//, polInUse;
+    int convSize, convSampling;//, polInUse;
     Array<Complex> convFunc_l, convWeights_l;
     //  
     // Get the coordinate system
@@ -1846,7 +1846,7 @@ namespace casa{
     IPosition wCFStShape = cfwts2.getShape();
 
     //Matrix<Int> uniqueBaselineTypeList=makeBaselineList(aTerm_p->getAntTypeList());
-    Bool wbAWP, wTermOn;
+    bool wbAWP, wTermOn;
 
     for (int iPA=0; iPA<cfsShape[0]; iPA++)
       for (int iB=0; iB<cfsShape[1]; iB++)
@@ -1863,8 +1863,8 @@ namespace casa{
 		  {
 		    CFCStruct miscInfo;
 		    CoordinateSystem cs_l;
-		    Int xSupport, ySupport;
-		    Float sampling;
+		    int xSupport, ySupport;
+		    float sampling;
 
 		    std::shared_ptr<CFCell>& tt=(*cfb_p).getCFCellPtr(iNu, iW, iPol);
 		    //cerr << "####@#$#@$@ " << iNu << " " << iW << " " << iPol << endl;
@@ -1873,11 +1873,11 @@ namespace casa{
 		       {
 			 (*cfb_p)(iNu,iW,iPol).getAsStruct(miscInfo); // Get misc. info. for this CFCell
 
-			 wbAWP=True; // Always true since the Freq. value is got from the coord. sys.
+			 wbAWP=true; // Always true since the Freq. value is got from the coord. sys.
 			 wTermOn=(miscInfo.wValue > 0.0);
 
 			 std::shared_ptr<ConvolutionFunction> awCF (AWProjectFT::makeCFObject(miscInfo.telescopeName,
-											  aTermOn, psTermOn, wTermOn, True, wbAWP, conjBeams));
+											  aTermOn, psTermOn, wTermOn, true, wbAWP, conjBeams));
 			 (static_cast<AWConvFunc &>(*awCF)).aTerm_p->cacheVBInfo(miscInfo.telescopeName, miscInfo.diameter);
 			 //aTerm_p->cacheVBInfo(miscInfo.telescopeName, miscInfo.diameter);
 
@@ -1899,11 +1899,11 @@ namespace casa{
 			 
 			 Matrix<Complex> screen(convSize, convSize);
 			 
-			 Int inner=convSize/(convSampling);
+			 int inner=convSize/(convSampling);
 			 //Float psScale = (2*coords.increment()(0))/(nx*image.coordinates().increment()(0));
-			 Float innerQuaterFraction=1.0;
+			 float innerQuaterFraction=1.0;
 			 
-			 Float psScale = 2.0/(innerQuaterFraction*convSize/convSampling);// nx*image.coordinates().increment()(0)*convSampling/2;
+			 float psScale = 2.0/(innerQuaterFraction*convSize/convSampling);// nx*image.coordinates().increment()(0)*convSampling/2;
 			 ((static_cast<AWConvFunc &>(*awCF)).psTerm_p)->init(IPosition(2,inner,inner), uvScale, uvOffset,psScale);
 			 
 			 //
@@ -1937,9 +1937,9 @@ namespace casa{
     // dir.removeRecursive(false);
     // dir.remove();
   }
-  Int AWConvFunc::getOversampling(PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm)
+  int AWConvFunc::getOversampling(PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm)
   {
-    Int os;
+    int os;
     if (!aTerm.isNoOp()) os=aTerm.getOversampling();
     else if (!wTerm.isNoOp()) os=wTerm.getOversampling();
     else os=psTerm.getOversampling();

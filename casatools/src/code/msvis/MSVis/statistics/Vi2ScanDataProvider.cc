@@ -34,7 +34,7 @@ namespace casa {
 Vi2ScanDataProvider::Vi2ScanDataProvider(
 	vi::VisibilityIterator2 *vi2,
 	const std::set<MSMainEnums::PredefinedColumns> &mergedColumns,
-	Bool omit_flagged_data)
+	bool omit_flagged_data)
 	: Vi2DataProvider(
 		vi2,
 		mergedColumns,
@@ -42,7 +42,7 @@ Vi2ScanDataProvider::Vi2ScanDataProvider(
 		omit_flagged_data,
 		false) {}
 
-const Vector<Int>&
+const Vector<int>&
 Vi2ScanDataProvider::dataArray() {
 	return vi2->getVisBuffer()->scan();
 }

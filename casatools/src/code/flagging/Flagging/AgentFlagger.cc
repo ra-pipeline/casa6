@@ -138,7 +138,7 @@ AgentFlagger::done()
 // attach it to the tool.
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::open(String msname, Double ntime)
+AgentFlagger::open(String msname, double ntime)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
@@ -321,7 +321,7 @@ AgentFlagger::parseAgentParameters(Record agent_params)
 	// Default values for some parameters
 	String mode = "";
 	String agent_name = "";
-	Bool apply = true;
+	bool apply = true;
 	String datacolumn = "DATA";
 
 	// create a temporary vector of agents
@@ -390,7 +390,7 @@ AgentFlagger::parseAgentParameters(Record agent_params)
 	// If there is a tfcrop, extend or rflag agent in the list,
 	// get the maximum value of ntime and the combinescans parameter
 	if (mode.compare("tfcrop") == 0 or mode.compare("extend") == 0 or mode.compare("rflag") == 0) {
-		Double ntime;
+		double ntime;
 		if (agentParams_p.isDefined("ntime")){
 			agentParams_p.get("ntime", ntime);
 			getMax(ntime);
@@ -398,7 +398,7 @@ AgentFlagger::parseAgentParameters(Record agent_params)
 
 		// Get the combinescans parameter. If any of them is true,
 		// it will be true for the whole list
-		Bool combine = false;
+		bool combine = false;
 		if (agentParams_p.isDefined("combinescans"))
 			agentParams_p.get("combinescans", combine);
 
@@ -583,13 +583,13 @@ std::string buildListAgentNames(const std::vector<Record> &agents) {
  */
 void AgentFlagger::checkAveragingConfig(const std::string &mode, const Record &agent_rec,
                                         const std::string &anyNotAvg) {
-    Bool tavg = false;
+    bool tavg = false;
     int exists = agent_rec.fieldNumber ("timeavg");
     if (exists >= 0) {
         agent_rec.get("timeavg", tavg);
     }
 
-    Bool cavg = false;
+    bool cavg = false;
     exists = agent_rec.fieldNumber ("channelavg");
     if (exists >= 0) {
         agent_rec.get("channelavg", cavg);
@@ -680,7 +680,7 @@ AgentFlagger::initAgents()
 
 	// Send the logging of the re-applying agents to the debug
 	// as we are only interested in seeing the unapply action (flagcmd)
-	Bool retstate = true;
+	bool retstate = true;
         // Just to log this info
         std::vector<Record> agents_config_list_filtered;
         // To set some parameters only once
@@ -713,7 +713,7 @@ AgentFlagger::initAgents()
 
         // If quack mode with quackincrement = true, skip it
         if (mode.compare("quack") == 0 and i > 0 and list_size > 1){
-        	Bool quackincrement = false;
+        	bool quackincrement = false;
         	int exists = agent_rec.fieldNumber ("quackincrement");
         	if (exists >= 0) agent_rec.get("quackincrement", quackincrement);
 
@@ -750,7 +750,7 @@ AgentFlagger::initAgents()
 		try
 		{
 			// CAS-3943 (flagdata seg-faults when non-existent data column is to be read)
-			Bool createAgent = true;
+			bool createAgent = true;
 			if (((mode.compare("tfcrop") == 0 or mode.compare("rflag") == 0
 					or mode.compare("clip") == 0 or mode.compare("display") == 0 or
 			      mode.compare("antint") == 0))
@@ -841,7 +841,7 @@ AgentFlagger::initAgents()
 // It assumes that initAgents has been called first
 // ---------------------------------------------------------------------
 Record
-AgentFlagger::run(Bool writeflags, Bool sequential)
+AgentFlagger::run(bool writeflags, bool sequential)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
@@ -983,7 +983,7 @@ AgentFlagger::getExpressionFunction(String expression)
 // assign it to the max_p class member.
 // ---------------------------------------------------------------------
 void
-AgentFlagger::getMax(Double value)
+AgentFlagger::getMax(double value)
 {
 	if (value > max_p)
 		max_p = value;
@@ -1014,7 +1014,7 @@ AgentFlagger::getFlagVersionList(Vector<String> &verlist)
 		}
 
 		verlist.resize(0);
-		Int num;
+		int num;
 
 		FlagVersion fv(fdh_p->getTableName(),"FLAG","FLAG_ROW");
 		Vector<String> vlist = fv.getVersionList();
@@ -1023,7 +1023,7 @@ AgentFlagger::getFlagVersionList(Vector<String> &verlist)
 		verlist.resize( num + vlist.nelements() + 1, true );
 		verlist[num] = String("\nMS : ") + fdh_p->getTableName() + String("\n");
 
-		for(Int j=0; j<(Int)vlist.nelements(); j++)
+		for(int j=0; j<(int)vlist.nelements(); j++)
 			verlist[num+j+1] = vlist[j];
 	}
 	catch (AipsError x)
@@ -1112,7 +1112,7 @@ AgentFlagger::restoreFlagVersion(Vector<String> versionname, String merge)
 	try
 	{
 		FlagVersion fv(fdh_p->getTableName(),"FLAG","FLAG_ROW");
-		for(Int j=0;j<(Int)versionname.nelements();j++)
+		for(int j=0;j<(int)versionname.nelements();j++)
 			fv.restoreFlagVersion(versionname[j], merge);
 	}
 	catch (AipsError x)
@@ -1143,7 +1143,7 @@ AgentFlagger::deleteFlagVersion(Vector<String> versionname)
 	try
 	{
 		FlagVersion fv(fdh_p->getTableName(),"FLAG","FLAG_ROW");
-		for(Int j=0;j<(Int)versionname.nelements();j++)
+		for(int j=0;j<(int)versionname.nelements();j++)
 			fv.deleteFlagVersion(versionname[j]);
 	}
 	catch (AipsError x)
@@ -1199,12 +1199,12 @@ AgentFlagger::isModeValid(String mode)
 }
 
 
-Bool
+bool
 AgentFlagger::validateDataColumn(String datacol)
 {
 
     String datacolumn = "";
-    Bool ret = false;
+    bool ret = false;
     casacore::ToUpperCaseInPlace(datacol);
 
     LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
@@ -1274,8 +1274,8 @@ bool
 AgentFlagger::parseManualParameters(String field, String spw, String array,
 		String feed, String scan, String antenna,
 		String uvrange,  String timerange, String correlation,
-		String intent, String observation, Bool autocorr,
-		Bool apply)
+		String intent, String observation, bool autocorr,
+		bool apply)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
@@ -1320,8 +1320,8 @@ bool
 AgentFlagger::parseClipParameters(String field, String spw, String array, String feed, String scan,
 		String antenna, String uvrange, String timerange, String correlation,
 		String intent, String observation, String datacolumn,
-		Vector<Double> clipminmax, Bool clipoutside, Bool channelavg, casac::variant chanbin, Bool timeavg,
-		String timebin, Bool clipzeros, Bool apply)
+		Vector<double> clipminmax, bool clipoutside, bool channelavg, casac::variant chanbin, bool timeavg,
+		String timebin, bool clipzeros, bool apply)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
@@ -1364,7 +1364,7 @@ AgentFlagger::parseClipParameters(String field, String spw, String array, String
 		auto cb = chanbin.toIntVec( );
         std::vector<int> vec;
         std::for_each( cb.begin( ), cb.end( ), [&](long x){vec.push_back((int)x);} );
-		agent_record.define("chanbin", Array<Int>(vec));
+		agent_record.define("chanbin", Array<int>(vec));
 	}
 
     agent_record.define("timeavg", timeavg);
@@ -1387,8 +1387,8 @@ AgentFlagger::parseClipParameters(String field, String spw, String array, String
 bool
 AgentFlagger::parseQuackParameters(String field, String spw, String array, String feed, String scan,
 		String antenna, String uvrange, String timerange, String correlation,
-		String intent, String observation, String quackmode, Double quackinterval,
-		Bool quackincrement, Bool apply)
+		String intent, String observation, String quackmode, double quackinterval,
+		bool quackincrement, bool apply)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
@@ -1434,7 +1434,7 @@ AgentFlagger::parseQuackParameters(String field, String spw, String array, Strin
 bool
 AgentFlagger::parseElevationParameters(String field, String spw, String array, String feed, String scan,
 		String antenna, String uvrange, String timerange,String correlation,
-		String intent, String observation, Double lowerlimit, Double upperlimit, Bool apply)
+		String intent, String observation, double lowerlimit, double upperlimit, bool apply)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
@@ -1479,10 +1479,10 @@ AgentFlagger::parseElevationParameters(String field, String spw, String array, S
 bool
 AgentFlagger::parseTfcropParameters(String field, String spw, String array, String feed, String scan,
 		String antenna, String uvrange, String timerange, String correlation,
-		String intent, String observation, Double ntime, Bool combinescans,
-		String datacolumn, Double timecutoff, Double freqcutoff, String timefit,
-		String freqfit, Int maxnpieces, String flagdimension, String usewindowstats, Int halfwin,
-		Bool extendflags, Bool apply, Bool channelavg, casac::variant chanbin, Bool timeavg,
+		String intent, String observation, double ntime, bool combinescans,
+		String datacolumn, double timecutoff, double freqcutoff, String timefit,
+		String freqfit, int maxnpieces, String flagdimension, String usewindowstats, int halfwin,
+		bool extendflags, bool apply, bool channelavg, casac::variant chanbin, bool timeavg,
    	    String timebin)
 {
 
@@ -1535,7 +1535,7 @@ AgentFlagger::parseTfcropParameters(String field, String spw, String array, Stri
 		auto cb = chanbin.toIntVec( );
         std::vector<int> vec;
         std::for_each( cb.begin( ), cb.end( ), [&](long x){vec.push_back((int)x);} );
-		agent_record.define("chanbin", Array<Int>(vec));
+		agent_record.define("chanbin", Array<int>(vec));
 	}
 
 	agent_record.define("channelavg", channelavg);
@@ -1560,8 +1560,8 @@ AgentFlagger::parseAntIntParameters(String field, String spw, String /* array */
 				    String uvrange, String timerange, 
 				    String correlation, String intent,
 				    String observation, String antint_ref_antenna,
-				    Double minchanfrac,
-				    Bool verbose, Bool apply)
+				    double minchanfrac,
+				    bool verbose, bool apply)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
@@ -1607,8 +1607,8 @@ AgentFlagger::parseAntIntParameters(String field, String spw, String /* array */
 bool
 AgentFlagger::parseExtendParameters(String field, String spw, String array, String feed, String scan,
 		String antenna, String uvrange, String timerange, String correlation, String intent,
-		String observation, Double ntime, Bool combinescans, Bool extendpols, Double growtime,
-		Double growfreq, Bool growaround, Bool flagneartime, Bool flagnearfreq, Bool apply)
+		String observation, double ntime, bool combinescans, bool extendpols, double growtime,
+		double growfreq, bool growaround, bool flagneartime, bool flagnearfreq, bool apply)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
@@ -1664,7 +1664,7 @@ AgentFlagger::parseSummaryParameters(String field, String spw, String array,
 		String feed, String scan, String antenna,
 		String uvrange,  String timerange, String correlation,
 		String intent, String observation,
-		Bool spwchan, Bool spwcorr, Bool basecnt, Bool fieldcnt, String name)
+		bool spwchan, bool spwcorr, bool basecnt, bool fieldcnt, String name)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));

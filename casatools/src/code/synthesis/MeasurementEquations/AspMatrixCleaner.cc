@@ -127,8 +127,8 @@ AspMatrixCleaner::~AspMatrixCleaner()
     itsMask=0;
 }
 
-Bool AspMatrixCleaner::setaspcontrol(const Int niter,
-           const Float gain,
+bool AspMatrixCleaner::setaspcontrol(const int niter,
+           const float gain,
            const Quantity& aThreshold,
            const Quantity& fThreshold)
 {
@@ -140,8 +140,8 @@ Bool AspMatrixCleaner::setaspcontrol(const Int niter,
 }
 
 // Do the clean as set up
-Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
-                         Bool /*showProgress*/)
+int AspMatrixCleaner::aspclean(Matrix<float>& model,
+                         bool /*showProgress*/)
 {
   AlwaysAssert(model.shape()==itsDirty->shape(), AipsError);
 
@@ -153,7 +153,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
 
   AlwaysAssert(itsScalesValid, AipsError);
   //no need to use all cores if possible
-  Int nth = itsNscales;
+  int nth = itsNscales;
 #ifdef _OPENMP
 
     nth = min(nth, omp_get_max_threads());
@@ -248,12 +248,12 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   LCBox centerBox(blcDirty, trcDirty, model.shape());*/
 
   // Start the iteration
-  Float totalFlux=0.0;
-  Int converged=0;
-  Int stopPointModeCounter = 0;
-  Float tmpMaximumResidual = 0.0;
+  float totalFlux=0.0;
+  int converged=0;
+  int stopPointModeCounter = 0;
+  float tmpMaximumResidual = 0.0;
   //Float minMaximumResidual = 1000.0;
-  Float initRMSResidual = 1000.0;
+  float initRMSResidual = 1000.0;
   float initModelFlux = 0.0;
 
   // Odd-length axes need the psf shifted by two pixels (itsPsfConvScale is the
@@ -262,32 +262,32 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   itsOddShift = IPosition(2, psfShape_p(0) % 2, psfShape_p(1) % 2);
 
   os <<LogIO::NORMAL3<< "Starting iteration"<< LogIO::POST;
-  vector<Float> tempScaleSizes;
+  vector<float> tempScaleSizes;
   itsIteration = itsStartingIter; // 0
 
-  Matrix<Float> itsScale0 = Matrix<Float>(psfShape_p);
+  Matrix<float> itsScale0 = Matrix<float>(psfShape_p);
   Matrix<Complex>itsScaleXfr0 = Matrix<Complex> ();
 
-  Matrix<Float> itsScale = Matrix<Float>(psfShape_p);
+  Matrix<float> itsScale = Matrix<float>(psfShape_p);
   Matrix<Complex>itsScaleXfr = Matrix<Complex> ();
 
   // Define a subregion so that the peak is centered
   IPosition support(model.shape());
-  support(0) = max(Int(itsInitScaleSizes[itsNInitScales-1] + 0.5), support(0));
-  support(1) = max(Int(itsInitScaleSizes[itsNInitScales-1] + 0.5), support(1));
+  support(0) = max(int(itsInitScaleSizes[itsNInitScales-1] + 0.5), support(0));
+  support(1) = max(int(itsInitScaleSizes[itsNInitScales-1] + 0.5), support(1));
   IPosition inc(model.shape().nelements(), 1);
 
   // get init peakres
   // this is important so we have correct peakres for each channel in cube imaging
-  Float maxVal=0;
+  float maxVal=0;
   IPosition posmin((*itsDirty).shape().nelements(), 0);
-  Float minVal=0;
+  float minVal=0;
   IPosition posmax((*itsDirty).shape().nelements(), 0);
   minMaxMasked(minVal, maxVal, posmin, posmax, (*itsDirty), itsInitScaleMasks[0]);
   itsPeakResidual = (fabs(maxVal) > fabs(minVal)) ? fabs(maxVal) : fabs(minVal);
 
-  vector<Float> vecItsStrengthOptimum;
-  vector<Float> vecItsOptimumScaleSize;
+  vector<float> vecItsStrengthOptimum;
+  vector<float> vecItsOptimumScaleSize;
   vecItsStrengthOptimum.clear();
   vecItsOptimumScaleSize.clear();
 
@@ -309,7 +309,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   initModelFlux = sum(model); 
   //os << LogIO::NORMAL3 << "initial model flux " << initModelFlux << LogIO::POST; 
 
-  for (Int ii = itsStartingIter; ii < itsMaxNiter; ii++)
+  for (int ii = itsStartingIter; ii < itsMaxNiter; ii++)
   {
     //cout << "cur iter " << itsIteration << " max iter is "<< itsMaxNiter << endl;
     itsIteration++;
@@ -552,7 +552,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     //trcDirty = trc;
 
     // Update the model image
-    Float scaleFactor;
+    float scaleFactor;
     scaleFactor = itsGain * itsStrengthOptimum;
     
     addScaledBox(model, itsScale, blc, trc, blcPsf, trcPsf, scaleFactor);
@@ -561,16 +561,16 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     // PSF * model
     Matrix<Complex> cWork;
     cWork = ((*itsXfr)*(itsScaleXfr)); //Asp's
-    Matrix<Float> itsPsfConvScale = Matrix<Float>(psfShape_p);
+    Matrix<float> itsPsfConvScale = Matrix<float>(psfShape_p);
     fft.fft0(itsPsfConvScale, cWork, false);
     fft.flip(itsPsfConvScale, false, false); //need this if conv with 1 scale; don't need this if conv with 2 scales
     //Avoid pixel shifting error for odd number of pixels
     if (itsOddShift != IPosition(2, 0)) {
       const IPosition origin(2, 0);
       const IPosition shift = itsOddShift*2;
-      Matrix<Float> unshifted(psfShape_p);
+      Matrix<float> unshifted(psfShape_p);
       unshifted.assign_conforming(itsPsfConvScale);
-      Matrix<Float> sub = itsPsfConvScale(shift, support-1);
+      Matrix<float> sub = itsPsfConvScale(shift, support-1);
       sub.assign_conforming(unshifted(origin, support-1-shift));
     }
 
@@ -727,8 +727,8 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   }
   // End of iteration
 
-   vector<Float> sumFluxByBins(itsBinSizeForSumFlux,0.0);
-   vector<Float> rangeFluxByBins(itsBinSizeForSumFlux+1,0.0);
+   vector<float> sumFluxByBins(itsBinSizeForSumFlux,0.0);
+   vector<float> rangeFluxByBins(itsBinSizeForSumFlux+1,0.0);
 
    getFluxByBins(vecItsOptimumScaleSize,vecItsStrengthOptimum,itsBinSizeForSumFlux,sumFluxByBins,rangeFluxByBins);
 
@@ -736,7 +736,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
 
   os << " The number of bins for collecting the sum of Flux: " << itsBinSizeForSumFlux << endl;
 
-  for (Int ii = 0; ii < itsBinSizeForSumFlux ; ii++)
+  for (int ii = 0; ii < itsBinSizeForSumFlux ; ii++)
   {
     os << " Bin " << ii << "(" << rangeFluxByBins[ii] * itsGain << " , " << rangeFluxByBins[ii+1] * itsGain << "). Sum of Flux : " << sumFluxByBins[ii] * itsGain << LogIO :: POST;
   }
@@ -752,12 +752,12 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
 }
 
 
-Bool AspMatrixCleaner::destroyAspScales()
+bool AspMatrixCleaner::destroyAspScales()
 {
 	destroyInitScales();
   destroyScales();
 
-  for(uInt scale=0; scale < itsDirtyConvInitScales.nelements(); scale++)
+  for(unsigned int scale=0; scale < itsDirtyConvInitScales.nelements(); scale++)
     itsDirtyConvInitScales[scale].resize();
 
   itsDirtyConvInitScales.resize(0, true);
@@ -765,13 +765,13 @@ Bool AspMatrixCleaner::destroyAspScales()
   return true;
 }
 
-Bool AspMatrixCleaner::destroyInitScales()
+bool AspMatrixCleaner::destroyInitScales()
 {
-  for(uInt scale=0; scale < itsInitScales.nelements(); scale++)
+  for(unsigned int scale=0; scale < itsInitScales.nelements(); scale++)
     itsInitScales[scale].resize();
-  for(uInt scale=0; scale < itsInitScaleXfrs.nelements(); scale++)
+  for(unsigned int scale=0; scale < itsInitScaleXfrs.nelements(); scale++)
     itsInitScaleXfrs[scale].resize();
-  for(uInt scale=0; scale < itsPsfConvInitScales.nelements(); scale++)
+  for(unsigned int scale=0; scale < itsPsfConvInitScales.nelements(); scale++)
     itsPsfConvInitScales[scale].resize();
 
   itsInitScales.resize(0, true);
@@ -781,9 +781,9 @@ Bool AspMatrixCleaner::destroyInitScales()
   return true;
 }
 
-Bool AspMatrixCleaner::destroyInitMasks()
+bool AspMatrixCleaner::destroyInitMasks()
 {
-  for(uInt scale=0; scale<itsInitScaleMasks.nelements();scale++)
+  for(unsigned int scale=0; scale<itsInitScaleMasks.nelements();scale++)
     itsInitScaleMasks[scale].resize();
 
   itsInitScaleMasks.resize(0);
@@ -792,7 +792,7 @@ Bool AspMatrixCleaner::destroyInitMasks()
 }
 
 
-float AspMatrixCleaner::getPsfGaussianWidth(ImageInterface<Float>& psf)
+float AspMatrixCleaner::getPsfGaussianWidth(ImageInterface<float>& psf)
 {
 	LogIO os( LogOrigin("AspMatrixCleaner","getPsfGaussianWidth",WHERE) );
 
@@ -829,19 +829,19 @@ float AspMatrixCleaner::getPsfGaussianWidth(ImageInterface<Float>& psf)
 }
 
 // Make a single initial scale size image by Gaussian
-void AspMatrixCleaner::makeInitScaleImage(Matrix<Float>& iscale, const Float& scaleSize)
+void AspMatrixCleaner::makeInitScaleImage(Matrix<float>& iscale, const float& scaleSize)
 {
   LogIO os( LogOrigin("AspMatrixCleaner","makeInitScaleImage",WHERE) );
 
-  const Int nx = iscale.shape()(0);
-  const Int ny = iscale.shape()(1);
+  const int nx = iscale.shape()(0);
+  const int ny = iscale.shape()(1);
   iscale = 0.0;
 
-  const Double refi = nx/2;
-  const Double refj = ny/2;
+  const double refi = nx/2;
+  const double refj = ny/2;
 
   if(scaleSize == 0.0)
-    iscale(Int(refi), Int(refj)) = 1.0;
+    iscale(int(refi), int(refj)) = 1.0;
   else
   {
     AlwaysAssert(scaleSize>0.0, AipsError);
@@ -873,15 +873,15 @@ void AspMatrixCleaner::makeInitScaleImage(Matrix<Float>& iscale, const Float& sc
 }
 
 // Make a single scale size image by Gaussian
-void AspMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSize, const Float& amp, const IPosition& center)
+void AspMatrixCleaner::makeScaleImage(Matrix<float>& iscale, const float& scaleSize, const float& amp, const IPosition& center)
 {
 
-  const Int nx = iscale.shape()(0);
-  const Int ny = iscale.shape()(1);
+  const int nx = iscale.shape()(0);
+  const int ny = iscale.shape()(1);
   iscale = 0.0;
 
   if(scaleSize == 0.0)
-    iscale(Int(center[0]), Int(center[1])) = 1.0;
+    iscale(int(center[0]), int(center[1])) = 1.0;
   else
   {
     AlwaysAssert(scaleSize>0.0, AipsError);
@@ -923,15 +923,15 @@ void AspMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleS
 }
 
 
-void AspMatrixCleaner::getLargestScaleSize(ImageInterface<Float>& psf)
+void AspMatrixCleaner::getLargestScaleSize(ImageInterface<float>& psf)
 {
   LogIO os( LogOrigin("AspMatrixCleaner","getLargestScaleSize",WHERE) );
 
   //cout << "user's largest scale " << itsUserLargestScale << endl;
 
   itsLargestInitScale = 5.0 * itsPsfWidth; // default in pixels
-  const Int nx = psfShape_p(0);
-  const Int ny = psfShape_p(1);
+  const int nx = psfShape_p(0);
+  const int ny = psfShape_p(1);
 
   CoordinateSystem cs = psf.coordinates();
   String dirunit = cs.worldAxisUnits()(0);
@@ -946,13 +946,13 @@ void AspMatrixCleaner::getLargestScaleSize(ImageInterface<Float>& psf)
 
   const float baseline = 100.0; // default shortest baseline = 100m (for both ALMA and VLA)
 
-  for (uInt i = 0; i < cs.nCoordinates(); i++)
+  for (unsigned int i = 0; i < cs.nCoordinates(); i++)
   {
     if (cs.type(i) == Coordinate::SPECTRAL)
     {
       SpectralCoordinate speccoord(cs.spectralCoordinate(i));
       //Double startfreq = 0.0, startpixel = -0.5;
-      Double endfreq = 0.0, endpixel = 0.5;
+      double endfreq = 0.0, endpixel = 0.5;
       //speccoord.toWorld(startfreq, startpixel);
       speccoord.toWorld(endfreq, endpixel);
       //Double midfreq = (endfreq + startfreq) / 2.0;
@@ -1010,8 +1010,8 @@ void AspMatrixCleaner::setInitScales()
   }
   else
   {
-    const Int nx = psfShape_p(0);
-    const Int ny = psfShape_p(1);
+    const int nx = psfShape_p(0);
+    const int ny = psfShape_p(1);
     
     // ensure the largest scale is smaller than imsize/4/sqrt(2pi) = imsize/10 (could try imsize/4 later)
     if(itsUserLargestScale> min(nx/10, ny/10))
@@ -1033,7 +1033,7 @@ void AspMatrixCleaner::setInitScales()
       itsInitScaleSizes.resize(1, false);
       itsInitScaleSizes[0] = 0.0f;
 
-      Int scale = 1;
+      int scale = 1;
       while (((itsPsfWidth * pow(2, scale-1)) < itsUserLargestScale) && (scale < 5))
       {
         itsInitScaleSizes.push_back(itsPsfWidth * pow(2, scale-1));
@@ -1103,7 +1103,7 @@ void AspMatrixCleaner::setInitScalesOld()
 }
 */
 
-void AspMatrixCleaner::setInitScaleXfrs(const Float width)
+void AspMatrixCleaner::setInitScaleXfrs(const float width)
 {
   if(itsInitScales.nelements() > 0)
     destroyAspScales();
@@ -1130,10 +1130,10 @@ void AspMatrixCleaner::setInitScaleXfrs(const Float width)
 
   itsInitScales.resize(itsNInitScales, false);
   itsInitScaleXfrs.resize(itsNInitScales, false);
-  fft = FFTServer<Float,Complex>(psfShape_p);
+  fft = FFTServer<float,Complex>(psfShape_p);
   for (int scale = 0; scale < itsNInitScales; scale++)
   {
-    itsInitScales[scale] = Matrix<Float>(psfShape_p);
+    itsInitScales[scale] = Matrix<float>(psfShape_p);
     makeInitScaleImage(itsInitScales[scale], itsInitScaleSizes[scale]);
     //cout << "made itsInitScales[" << scale << "] = " << itsInitScaleSizes[scale] << endl;
     itsInitScaleXfrs[scale] = Matrix<Complex> ();
@@ -1149,22 +1149,22 @@ void AspMatrixCleaner::setInitScalePsfs()
 
   Matrix<Complex> cWork;
 
-  for (Int scale=0; scale < itsNInitScales; scale++)
+  for (int scale=0; scale < itsNInitScales; scale++)
   {
     //cout << "Calculating convolutions of psf for initial scale size " << itsInitScaleSizes[scale] << endl;
     //PSF * scale
-    itsPsfConvInitScales[scale] = Matrix<Float>(psfShape_p);
+    itsPsfConvInitScales[scale] = Matrix<float>(psfShape_p);
     cWork=((*itsXfr)*(itsInitScaleXfrs[scale])*(itsInitScaleXfrs[scale]));
     fft.fft0((itsPsfConvInitScales[scale]), cWork, false);
     fft.flip(itsPsfConvInitScales[scale], false, false);
 
-    for (Int otherscale = scale; otherscale < itsNInitScales; otherscale++)
+    for (int otherscale = scale; otherscale < itsNInitScales; otherscale++)
     {
-      AlwaysAssert(index(scale, otherscale) < Int(itsPsfConvInitScales.nelements()),
+      AlwaysAssert(index(scale, otherscale) < int(itsPsfConvInitScales.nelements()),
        AipsError);
 
       // PSF *  scale * otherscale
-      itsPsfConvInitScales[index(scale,otherscale)] = Matrix<Float>(psfShape_p);
+      itsPsfConvInitScales[index(scale,otherscale)] = Matrix<float>(psfShape_p);
       cWork=((*itsXfr)*(itsInitScaleXfrs[scale])*(itsInitScaleXfrs[otherscale]));
       fft.fft0(itsPsfConvInitScales[index(scale,otherscale)], cWork, false);
     }
@@ -1172,14 +1172,14 @@ void AspMatrixCleaner::setInitScalePsfs()
 }
 
 // Set up the masks for the initial scales (i.e. 0, 1.5width, 5width and 10width)
-Bool AspMatrixCleaner::setInitScaleMasks(const Array<Float> arrmask, const Float& maskThreshold)
+bool AspMatrixCleaner::setInitScaleMasks(const Array<float> arrmask, const float& maskThreshold)
 {
   LogIO os(LogOrigin("AspMatrixCleaner", "setInitScaleMasks()", WHERE));
 
   destroyMasks();
 
-  Matrix<Float> mask(arrmask);
-  itsMask.reset(new Matrix<Float>(mask.shape()));
+  Matrix<float> mask(arrmask);
+  itsMask.reset(new Matrix<float>(mask.shape()));
   itsMask->assign(mask);
   itsMaskThreshold = maskThreshold;
   noClean_p=(max(*itsMask) < itsMaskThreshold) ? true : false;
@@ -1206,19 +1206,19 @@ Bool AspMatrixCleaner::setInitScaleMasks(const Array<Float> arrmask, const Float
     // Mask * scale
     // Allow only 10% overlap by default, hence 0.9 is a default mask threshold
     // if thresholding is not used, just extract the real part of the complex mask
-    itsInitScaleMasks[scale] = Matrix<Float>(itsMask->shape());
+    itsInitScaleMasks[scale] = Matrix<float>(itsMask->shape());
     cWork=((maskFT)*(itsInitScaleXfrs[scale]));
     fft.fft0(itsInitScaleMasks[scale], cWork, false);
     fft.flip(itsInitScaleMasks[scale], false, false);
-    for (Int j=0 ; j < (itsMask->shape())(1); ++j)
+    for (int j=0 ; j < (itsMask->shape())(1); ++j)
     {
-      for (Int k =0 ; k < (itsMask->shape())(0); ++k)
+      for (int k =0 ; k < (itsMask->shape())(0); ++k)
       {
         if(itsMaskThreshold > 0)
           (itsInitScaleMasks[scale])(k,j) =  (itsInitScaleMasks[scale])(k,j) > itsMaskThreshold ? 1.0 : 0.0;
       }
     }
-    Float mysum = sum(itsInitScaleMasks[scale]);
+    float mysum = sum(itsInitScaleMasks[scale]);
     if (mysum <= 0.1) {
       os << LogIO::WARN << "Ignoring initial scale " << itsInitScaleSizes[scale] <<
   " since it is too large to fit within the mask" << LogIO::POST;
@@ -1226,14 +1226,14 @@ Bool AspMatrixCleaner::setInitScaleMasks(const Array<Float> arrmask, const Float
 
   }
 
-   Int nx = itsInitScaleMasks[0].shape()(0);
-   Int ny = itsInitScaleMasks[0].shape()(1);
+   int nx = itsInitScaleMasks[0].shape()(0);
+   int ny = itsInitScaleMasks[0].shape()(1);
 
    /* Set the edges of the masks according to the scale size */
    // Set the values OUTSIDE the box to zero....
-  for(Int scale=0; scale < itsNInitScales; scale++)
+  for(int scale=0; scale < itsNInitScales; scale++)
   {
-    Int border = (Int)(itsInitScaleSizes[scale]*1.5);
+    int border = (int)(itsInitScaleSizes[scale]*1.5);
     // bottom
     IPosition blc1(2, 0 , 0 );
     IPosition trc1(2, nx-1, border);
@@ -1283,13 +1283,13 @@ Bool AspMatrixCleaner::setInitScaleMasks(const Array<Float> arrmask, const Float
 
     AlwaysAssert(itsMask->shape()(0) == nx, AipsError);
     AlwaysAssert(itsMask->shape()(1) == ny, AipsError);
-    Int xbeg=nx-1;
-    Int ybeg=ny-1;
-    Int xend=0;
-    Int yend=0;
-    for (Int iy=0;iy<ny;iy++)
+    int xbeg=nx-1;
+    int ybeg=ny-1;
+    int xend=0;
+    int yend=0;
+    for (int iy=0;iy<ny;iy++)
     {
-      for (Int ix=0;ix<nx;ix++)
+      for (int ix=0;ix<nx;ix++)
       {
         if((*itsMask)(ix,iy)>0.000001)
         {
@@ -1372,7 +1372,7 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
     os << LogIO::NORMAL3 << "Finding initial scales using the entire image" << LogIO::POST;  */
 
 
-  Vector<Float> maxima(itsNInitScales);
+  Vector<float> maxima(itsNInitScales);
   Block<IPosition> posMaximum(itsNInitScales);
 
   /*int nth = itsNInitScales;
@@ -1963,7 +1963,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 
 // ALGLIB - gold - not "log"
 
-vector<Float> AspMatrixCleaner::getActiveSetAspen()
+vector<float> AspMatrixCleaner::getActiveSetAspen()
 {
   LogIO os(LogOrigin("AspMatrixCleaner", "getActiveSetAspen()", WHERE));
 
@@ -1992,7 +1992,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
   {
     Matrix<Complex> cWork;
 
-    itsDirtyConvInitScales[scale] = Matrix<Float>(itsDirty->shape());
+    itsDirtyConvInitScales[scale] = Matrix<float>(itsDirty->shape());
     cWork=((dirtyFT)*(itsInitScaleXfrs[scale]));
     fft.fft0((itsDirtyConvInitScales[scale]), cWork, false);
     fft.flip((itsDirtyConvInitScales[scale]), false, false);
@@ -2028,7 +2028,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
   else
   {
     // the new aspen is always added to the active-set
-    vector<Float> tempx;
+    vector<float> tempx;
     vector<IPosition> activeSetCenter;
 
     tempx.push_back(strengthOptimum);
@@ -2337,23 +2337,23 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 }*/
 
 // Define the Asp scales without doing anything else
-void AspMatrixCleaner::defineAspScales(vector<Float>& scaleSizes)
+void AspMatrixCleaner::defineAspScales(vector<float>& scaleSizes)
 {
   sort(scaleSizes.begin(), scaleSizes.end());
   // No longe needed since we only update with the latest Aspen. Remove the duplicated scales
   // scaleSizes.erase(unique(scaleSizes.begin(),scaleSizes.end(),[](Float l, Float r) { return abs(l - r) < 1e-3; }), scaleSizes.end());
 
-  itsNscales = Int(scaleSizes.size());
+  itsNscales = int(scaleSizes.size());
   itsScaleSizes.resize(itsNscales);
-  itsScaleSizes = Vector<Float>(scaleSizes);  // make a copy that we can call our own
+  itsScaleSizes = Vector<float>(scaleSizes);  // make a copy that we can call our own
 
   // analytically calculate component scale by Asp 2016
   if (itsUseZhang)
   {
-    for (Int i = 0; i < itsNscales; i++)
+    for (int i = 0; i < itsNscales; i++)
     {
       if (itsScaleSizes[i] >= itsPsfWidth)
-        itsScaleSizes[i] = sqrt(pow(itsScaleSizes[i], 2) - pow(Float(itsPsfWidth), 2));
+        itsScaleSizes[i] = sqrt(pow(itsScaleSizes[i], 2) - pow(float(itsPsfWidth), 2));
     }
   }
   // end Asp 2016
@@ -2385,28 +2385,28 @@ void AspMatrixCleaner::switchedToHogbom(bool runlong)
   os << LogIO::NORMAL3 << "Run hogbom for " << itsNumHogbomIter << " iterations." << LogIO::POST;
 }
 
-void AspMatrixCleaner::setOrigDirty(const Matrix<Float>& dirty){
-  itsOrigDirty.reset(new Matrix<Float>(dirty.shape()));
+void AspMatrixCleaner::setOrigDirty(const Matrix<float>& dirty){
+  itsOrigDirty.reset(new Matrix<float>(dirty.shape()));
   itsOrigDirty->assign(dirty);
 }
 
 
-void AspMatrixCleaner::getFluxByBins(const vector<Float>& scaleSizes,const vector<Float>& optimum, Int binSize, vector<Float>&  sumFluxByBins,vector<Float>& rangeFluxByBins) {
+void AspMatrixCleaner::getFluxByBins(const vector<float>& scaleSizes,const vector<float>& optimum, int binSize, vector<float>&  sumFluxByBins,vector<float>& rangeFluxByBins) {
 
   double maxScaleSize = *std::max_element(scaleSizes.begin(),scaleSizes.end());
   double minScaleSize = *std::min_element(scaleSizes.begin(),scaleSizes.end());
   double deltaScale = (maxScaleSize-minScaleSize) / binSize;
 
 
-  for(Int j=0; j < binSize+1; j++)
+  for(int j=0; j < binSize+1; j++)
   {
     rangeFluxByBins[j] = minScaleSize+j*deltaScale;
     if ( j == binSize)
       rangeFluxByBins[j] = maxScaleSize;
   }
 
-  for(Int i=0; i < Int(scaleSizes.size()); i++)
-    for(Int j=0; j < binSize+1; j++)
+  for(int i=0; i < int(scaleSizes.size()); i++)
+    for(int j=0; j < binSize+1; j++)
   {
     if ( scaleSizes[i] < rangeFluxByBins[j+1]  && (scaleSizes[i] >= rangeFluxByBins[j] ))
         sumFluxByBins[j] += optimum[i];

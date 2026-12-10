@@ -26,22 +26,22 @@ private:
   int nY;
   unsigned int AspLen;
   double itsrescale;
-  casacore::Matrix<casacore::Float> itsMatDirty;
+  casacore::Matrix<float> itsMatDirty;
   casacore::Matrix<casacore::Complex> itsPsfFT;
   std::vector<casacore::IPosition> center;
-  casacore::Matrix<casacore::Float> newResidual;
-  casacore::Matrix<casacore::Float> AspConvPsf;
-  casacore::Matrix<casacore::Float> dAspConvPsf;
-  casacore::Matrix<casacore::Float> Asp;
-  casacore::Matrix<casacore::Float> dAsp;
+  casacore::Matrix<float> newResidual;
+  casacore::Matrix<float> AspConvPsf;
+  casacore::Matrix<float> dAspConvPsf;
+  casacore::Matrix<float> Asp;
+  casacore::Matrix<float> dAsp;
 
 public:
-  casacore::FFTServer<casacore::Float,casacore::Complex> fft;
+  casacore::FFTServer<float,casacore::Complex> fft;
 
-  ParamAlglibObj(const casacore::Matrix<casacore::Float>& dirty,
+  ParamAlglibObj(const casacore::Matrix<float>& dirty,
     const casacore::Matrix<casacore::Complex>& psf,
     const std::vector<casacore::IPosition>& positionOptimum,
-    const casacore::FFTServer<casacore::Float,casacore::Complex>& fftin,
+    const casacore::FFTServer<float,casacore::Complex>& fftin,
     const double& rescale ) :
     itsMatDirty(dirty),
     itsPsfFT(psf),
@@ -61,21 +61,21 @@ public:
 
   ~ParamAlglibObj() = default;
 
-  casacore::Matrix<casacore::Float>  getterDirty() { return itsMatDirty; }
+  casacore::Matrix<float>  getterDirty() { return itsMatDirty; }
   casacore::Matrix<casacore::Complex> getterPsfFT() { return itsPsfFT; }
   std::vector<casacore::IPosition> getterCenter() {return center;}
   unsigned int getterAspLen() { return AspLen; }
   int getterNX() { return nX; }
   int getterNY() { return nY; }
   double getterRescale() {return itsrescale; }
-  casacore::Matrix<casacore::Float>  getterRes() { return newResidual; }
-  void setterRes(const casacore::Matrix<casacore::Float>& res) { newResidual = res; }
-  casacore::Matrix<casacore::Float>  getterAspConvPsf() { return AspConvPsf; }
-  void setterAspConvPsf(const casacore::Matrix<casacore::Float>& m) { AspConvPsf = m; }
-  casacore::Matrix<casacore::Float>  getterDAspConvPsf() { return dAspConvPsf; }
-  casacore::Matrix<casacore::Float>  getterAsp() { return Asp; }
-  void setterAsp(const casacore::Matrix<casacore::Float>& m) { Asp = m; }
-  casacore::Matrix<casacore::Float>  getterDAsp() { return dAsp; }
+  casacore::Matrix<float>  getterRes() { return newResidual; }
+  void setterRes(const casacore::Matrix<float>& res) { newResidual = res; }
+  casacore::Matrix<float>  getterAspConvPsf() { return AspConvPsf; }
+  void setterAspConvPsf(const casacore::Matrix<float>& m) { AspConvPsf = m; }
+  casacore::Matrix<float>  getterDAspConvPsf() { return dAspConvPsf; }
+  casacore::Matrix<float>  getterAsp() { return Asp; }
+  void setterAsp(const casacore::Matrix<float>& m) { Asp = m; }
+  casacore::Matrix<float>  getterDAsp() { return dAsp; }
 };
 
 void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib::real_1d_array &grad, void *ptr) 
@@ -83,18 +83,18 @@ void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib::real_1
     // retrieve params for GSL bfgs optimization
     casa::ParamAlglibObj *MyP = (casa::ParamAlglibObj *) ptr; //re-cast back to ParamAlglibObj to retrieve images
 
-    casacore::Matrix<casacore::Float> itsMatDirty(MyP->getterDirty());
+    casacore::Matrix<float> itsMatDirty(MyP->getterDirty());
     casacore::Matrix<casacore::Complex> itsPsfFT(MyP->getterPsfFT());
     std::vector<casacore::IPosition> center = MyP->getterCenter();
     const unsigned int AspLen = MyP->getterAspLen();
     const int nX = MyP->getterNX();
     const int nY = MyP->getterNY();
     const double rescale = MyP->getterRescale();
-    casacore::Matrix<casacore::Float> newResidual(MyP->getterRes());
-    casacore::Matrix<casacore::Float> AspConvPsf(MyP->getterAspConvPsf());
-    casacore::Matrix<casacore::Float> Asp(MyP->getterAsp());
-    casacore::Matrix<casacore::Float> dAspConvPsf(MyP->getterDAspConvPsf());
-    casacore::Matrix<casacore::Float> dAsp(MyP->getterDAsp());
+    casacore::Matrix<float> newResidual(MyP->getterRes());
+    casacore::Matrix<float> AspConvPsf(MyP->getterAspConvPsf());
+    casacore::Matrix<float> Asp(MyP->getterAsp());
+    casacore::Matrix<float> dAspConvPsf(MyP->getterDAspConvPsf());
+    casacore::Matrix<float> dAsp(MyP->getterDAsp());
 
     func = 0;
     double amp = 1;

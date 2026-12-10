@@ -28,25 +28,25 @@ class SpectralChannel {
 
 public:
 
-    SpectralChannel (casacore::Double frequency, casacore::Double width,
-                     casacore::Double effectiveBandwidth, casacore::Double resolution)
+    SpectralChannel (double frequency, double width,
+                     double effectiveBandwidth, double resolution)
     : effectiveBandwidth_p (effectiveBandwidth),
       frequency_p (frequency),
       resolution_p (resolution),
       width_p (width)
     {}
 
-    casacore::Double effectiveBandwidth () const;
-    casacore::Double frequency () const;
-    casacore::Double resolution () const;
-    casacore::Double width () const;
+    double effectiveBandwidth () const;
+    double frequency () const;
+    double resolution () const;
+    double width () const;
 
 private:
 
-    casacore::Double effectiveBandwidth_p;
-    casacore::Double frequency_p;
-    casacore::Double resolution_p;
-    casacore::Double width_p;
+    double effectiveBandwidth_p;
+    double frequency_p;
+    double resolution_p;
+    double width_p;
 
 };
 
@@ -57,29 +57,29 @@ public:
     typedef std::vector<SpectralChannel> Channels;
     typedef Channels::const_iterator const_iterator;
 
-    SpectralWindow (const casacore::MSSpWindowColumns & columns, casacore::Int spectralWindowId);
+    SpectralWindow (const casacore::MSSpWindowColumns & columns, int spectralWindowId);
 
     const_iterator begin () const;
     bool empty () const;
     const_iterator end () const;
-    const SpectralChannel & get (casacore::Int i) const;
+    const SpectralChannel & get (int i) const;
 
-    casacore::Int id () const;
-    casacore::Bool isFlagged () const;
-    casacore::Int frequencyGroup () const;
+    int id () const;
+    bool isFlagged () const;
+    int frequencyGroup () const;
     casacore::String frequencyGroupName () const;
-    casacore::Int frequencyMeasureReference () const;
-    casacore::Int ifConversionChain () const;
+    int frequencyMeasureReference () const;
+    int ifConversionChain () const;
     casacore::String name () const;
     int nChannels () const;
     int netSideband () const;
-    casacore::Double totalBandwidth () const;
-    casacore::Double referenceFrequency () const;
+    double totalBandwidth () const;
+    double referenceFrequency () const;
 
 protected:
 
     void fillArrays(const casacore::MSSpWindowColumns & columns);
-    casacore::Vector<casacore::Double> getArray (const casacore::ArrayColumn<casacore::Double> & arrayColumn);
+    casacore::Vector<double> getArray (const casacore::ArrayColumn<double> & arrayColumn);
     void fillScalars (const casacore::MSSpWindowColumns & columns);
     template<typename T>
     T getScalar (const casacore::ScalarColumn<T> & column);
@@ -87,17 +87,17 @@ protected:
 private:
 
     Channels channels_p;
-    casacore::Bool flagged_p;
-    casacore::Int frequencyGroup_p;
+    bool flagged_p;
+    int frequencyGroup_p;
     casacore::String frequencyGroupName_p;
-    casacore::Int frequencyMeasureReference_p;
-    casacore::Int id_p;
-    casacore::Int ifConversionChain_p;
+    int frequencyMeasureReference_p;
+    int id_p;
+    int ifConversionChain_p;
     casacore::String name_p;
     int nChannels_p;
     int netSideband_p;
-    casacore::Double totalBandwidth_p;
-    casacore::Double referenceFrequency_p;
+    double totalBandwidth_p;
+    double referenceFrequency_p;
 };
 
 class SpectralWindows {
@@ -112,7 +112,7 @@ public:
     const_iterator begin () const;
     bool empty () const;
     const_iterator end () const;
-    const SpectralWindow & get (casacore::Int id) const;
+    const SpectralWindow & get (int id) const;
     size_t size () const;
 
 protected:

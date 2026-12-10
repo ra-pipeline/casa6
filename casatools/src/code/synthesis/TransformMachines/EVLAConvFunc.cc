@@ -62,7 +62,7 @@ namespace casa{
       }
     return *this;
   }
-  Int EVLAConvFunc::getVLABandID(Double& freq,String&telescopeName)
+  int EVLAConvFunc::getVLABandID(double& freq,String&telescopeName)
   {
     if (telescopeName=="VLA")
       {
@@ -106,17 +106,17 @@ namespace casa{
     throw(SynthesisError(mesg.str()));
   }
   
-  void EVLAConvFunc::setPolMap(const Vector<Int>& polMap) 
+  void EVLAConvFunc::setPolMap(const Vector<int>& polMap) 
   {polMap_p.resize(0);polMap_p=polMap;};
-  void EVLAConvFunc::setFeedStokes(const Vector<Int>& feedStokes) 
+  void EVLAConvFunc::setFeedStokes(const Vector<int>& feedStokes) 
   {feedStokes_p.resize(0);feedStokes_p=feedStokes;};
   
   int EVLAConvFunc::getVisParams(const VisBuffer& vb)
   {
-    Double Freq;
+    double Freq;
 
     Vector<String> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
-    for(uInt nt=0;nt<telescopeNames.nelements();nt++)
+    for(unsigned int nt=0;nt<telescopeNames.nelements();nt++)
       {
 	if ((telescopeNames(nt) != "VLA") && (telescopeNames(nt) != "EVLA"))
 	  {
@@ -137,7 +137,7 @@ namespace casa{
     Freq = vb.msColumns().spectralWindow().refFrequency()(0);
     Diameter_p=0;
     Nant_p     = vb.msColumns().antenna().nrow();
-    for (Int i=0; i < Nant_p; i++)
+    for (int i=0; i < Nant_p; i++)
       if (!vb.msColumns().antenna().flagRow()(i))
 	{
 	  Diameter_p = vb.msColumns().antenna().dishDiameter()(i);
@@ -153,22 +153,22 @@ namespace casa{
 	Diameter_p=25.0;
       }
     
-    Double Lambda=C::c/Freq;
+    double Lambda=C::c/Freq;
     HPBW = Lambda/(Diameter_p*sqrt(log(2.0)));
     sigma = 1.0/(HPBW*HPBW);
     //    awEij.setSigma(sigma);
-    Int bandID = getVLABandID(Freq,telescopeNames(0));
+    int bandID = getVLABandID(Freq,telescopeNames(0));
     return bandID;
   }
   
-  Int EVLAConvFunc::makePBPolnCoords(const VisBuffer&vb,
-				     const Vector<Int>& polMap,
-				     const Int& convSize,
-				     const Int& convSampling,
+  int EVLAConvFunc::makePBPolnCoords(const VisBuffer&vb,
+				     const Vector<int>& polMap,
+				     const int& convSize,
+				     const int& convSampling,
 				     const CoordinateSystem& skyCoord,
-				     const Int& skyNx, const Int& /*skyNy*/,
+				     const int& skyNx, const int& /*skyNy*/,
 				     CoordinateSystem& feedCoord,
-				     Vector<Int>& cfStokes)
+				     Vector<int>& cfStokes)
   {
     feedCoord = skyCoord;
     //
@@ -176,17 +176,17 @@ namespace casa{
     // the ideal illumination pattern. We want this on a fine grid in
     // the UV plane
     //
-    Int directionIndex=skyCoord.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex=skyCoord.findCoordinate(Coordinate::DIRECTION);
     AlwaysAssert(directionIndex>=0, AipsError);
     DirectionCoordinate dc=skyCoord.directionCoordinate(directionIndex);
-    Vector<Double> sampling;
+    Vector<double> sampling;
     sampling = dc.increment();
-    sampling*=Double(convSampling);
-    sampling*=Double(skyNx)/Double(convSize);
+    sampling*=double(convSampling);
+    sampling*=double(skyNx)/double(convSize);
     dc.setIncrement(sampling);
     
     
-    Vector<Double> unitVec(2);
+    Vector<double> unitVec(2);
     unitVec=convSize/2;
     dc.setReferencePixel(unitVec);
     
@@ -196,21 +196,21 @@ namespace casa{
     //
     // Make an image with circular polarization axis.
     //
-    Int NPol=0,M,N=0;
+    int NPol=0,M,N=0;
     M=polMap.nelements();
-    for(Int i=0;i<M;i++) if (polMap(i) > -1) NPol++;
-    Vector<Int> poln(NPol);
+    for(int i=0;i<M;i++) if (polMap(i) > -1) NPol++;
+    Vector<int> poln(NPol);
     
-    Int index;
-    Vector<Int> inStokes;
+    int index;
+    Vector<int> inStokes;
     index = feedCoord.findCoordinate(Coordinate::STOKES);
     inStokes = feedCoord.stokesCoordinate(index).stokes();
     N = 0;
     try
       {
-	for(Int i=0;i<M;i++) if (polMap(i) > -1) {poln(N) = vb.corrType()(i);N++;}
+	for(int i=0;i<M;i++) if (polMap(i) > -1) {poln(N) = vb.corrType()(i);N++;}
 	StokesCoordinate polnCoord(poln);
-	Int StokesIndex = feedCoord.findCoordinate(Coordinate::STOKES);
+	int StokesIndex = feedCoord.findCoordinate(Coordinate::STOKES);
 	feedCoord.replaceCoordinate(polnCoord,StokesIndex);
 	cfStokes = poln;
       }
@@ -223,22 +223,22 @@ namespace casa{
     return NPol;
   }
   
-  Bool EVLAConvFunc::findSupport(Array<Complex>& func, Float& threshold,Int& origin, Int& R)
+  bool EVLAConvFunc::findSupport(Array<Complex>& func, float& threshold,int& origin, int& R)
   {
-    Double NSteps;
-    Int PixInc=1;
+    double NSteps;
+    int PixInc=1;
     Vector<Complex> vals;
     IPosition ndx(4,origin,0,0,0);
-    Bool found=false;
+    bool found=false;
     IPosition cfShape=func.shape();
-    Int convSize = cfShape(0);
+    int convSize = cfShape(0);
     for(R=convSize/4;R>1;R--)
       {
 	NSteps = 90*R/PixInc; //Check every PixInc pixel along a
 	//circle of radious R
-	vals.resize((Int)(NSteps+0.5));
+	vals.resize((int)(NSteps+0.5));
 	vals=0;
-	for(Int th=0;th<NSteps;th++)
+	for(int th=0;th<NSteps;th++)
 	  {
 	    ndx(0)=(int)(origin + R*sin(2.0*M_PI*th*PixInc/R));
 	    ndx(1)=(int)(origin + R*cos(2.0*M_PI*th*PixInc/R));
@@ -254,22 +254,22 @@ namespace casa{
   
   void EVLAConvFunc::makeConvFunction(const ImageInterface<Complex>& image,
 				      const VisBuffer& vb,
-				      const Int wConvSize,
+				      const int wConvSize,
 				      //				      const Vector<Int>& polMap,
-				      Float pa,
-				      Float dpa,
+				      float pa,
+				      float dpa,
 				      //				      Vector<Int>& cfStokes,
 				      CFStore& cfs,
-				      CFStore& cfwts,Bool /*fillCF*/)
+				      CFStore& cfwts,bool /*fillCF*/)
   {
     LogIO log_l(LogOrigin("EVLAConvFunc", "makeConvFunction"));
-    Int convSize, convSampling, polInUse;
-    Double wScale=1;
+    int convSize, convSampling, polInUse;
+    double wScale=1;
     Array<Complex> convFunc_l, convWeights_l;
 
     (void)dpa;
     
-    Int nx=image.shape()(0);
+    int nx=image.shape()(0);
     if (bandID_p == -1) bandID_p=getVisParams(vb);
     
     log_l << "Making a new convolution function for PA="
@@ -278,18 +278,18 @@ namespace casa{
     
     if(wConvSize>0) {
       log_l << "Using " << wConvSize << " planes for W-projection" << LogIO::POST;
-      Double maxUVW;
+      double maxUVW;
       maxUVW=0.25/abs(image.coordinates().increment()(0));
       log_l << "Estimating maximum possible W = " << maxUVW
 	    << " (wavelengths)" << LogIO::POST;
       
-      Double invLambdaC=vb.frequency()(0)/C::c;
-      Double invMinL = vb.frequency()((vb.frequency().nelements())-1)/C::c;
+      double invLambdaC=vb.frequency()(0)/C::c;
+      double invMinL = vb.frequency()((vb.frequency().nelements())-1)/C::c;
       log_l << "wavelength range = " << 1.0/invLambdaC << " (m) to " 
 	    << 1.0/invMinL << " (m)" << LogIO::POST;
       if (wConvSize > 1)
 	{
-	  wScale=Float((wConvSize-1)*(wConvSize-1))/maxUVW;
+	  wScale=float((wConvSize-1)*(wConvSize-1))/maxUVW;
 	  log_l << "Scaling in W (at maximum W) = " << 1.0/wScale
 		<< " wavelengths per pixel" << LogIO::POST;
 	}
@@ -328,21 +328,21 @@ namespace casa{
     // the UV plane
     //
     
-    Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
     AlwaysAssert(directionIndex>=0, AipsError);
     DirectionCoordinate dc=coords.directionCoordinate(directionIndex);
-    Vector<Double> sampling;
+    Vector<double> sampling;
     sampling = dc.increment();
     //    sampling /= Double(2.0);
     
-    sampling*=Double(convSampling);
-    sampling*=Double(nx)/Double(convSize);
+    sampling*=double(convSampling);
+    sampling*=double(nx)/double(convSize);
     
     // cerr << "Sampling on the sky = " << dc.increment() << " " << nx << "x" << ny << endl;
     // cerr << "Sampling on the PB  = " << sampling << " " << convSize << "x" << convSize << endl;
     dc.setIncrement(sampling);
     
-    Vector<Double> unitVec(2);
+    Vector<double> unitVec(2);
     unitVec=convSize/2;
     dc.setReferencePixel(unitVec);
     
@@ -386,7 +386,7 @@ namespace casa{
     //
     //------------------------------------------------------------------
     
-    Int inner=convSize/convSampling;
+    int inner=convSize/convSampling;
     //    inner = convSize/2;
     
     // Vector<Double> cfUVScale(3,0),cfUVOffset(3,0);
@@ -427,10 +427,10 @@ namespace casa{
     //    if (paChangeDetector.changed(vb,0)) paChangeDetector.update(vb,0);
     VLACalcIlluminationConvFunc vlaPB;
     WTerm wterm;
-    Long cachesize=(HostInfo::memoryTotal(true)/8)*1024;
+    long cachesize=(HostInfo::memoryTotal(true)/8)*1024;
     vlaPB.setMaximumCacheSize(cachesize);
     
-    for (Int iw=0;iw<wConvSize;iw++) 
+    for (int iw=0;iw<wConvSize;iw++) 
       {
 	screen = 1.0;
 	
@@ -461,7 +461,7 @@ namespace casa{
 	IPosition PolnPlane(4,0,0,0,0);
 	IPosition ndx(4,0,0,0,0);
 	
-	for(Int i=0;i<polInUse;i++)
+	for(int i=0;i<polInUse;i++)
 	  {
 	    PolnPlane(2)=i;
 	    twoDPB.putSlice(screen, PolnPlane);
@@ -470,8 +470,8 @@ namespace casa{
 	//
 	// Apply the PB...
 	//
-	Bool doSquint=true;
-	Double pa=getPA(vb);
+	bool doSquint=true;
+	double pa=getPA(vb);
 	vlaPB.applyPB(twoDPB, pa, bandID_p, doSquint);
 	doSquint = false;
 	//	vlaPB.applyPBSq(twoDPBSq, vb, bandID_p, doSquint);
@@ -497,11 +497,11 @@ namespace casa{
 	// }
 	
 	CoordinateSystem cs=twoDPB.coordinates();
-	Int index= twoDPB.coordinates().findCoordinate(Coordinate::SPECTRAL);
+	int index= twoDPB.coordinates().findCoordinate(Coordinate::SPECTRAL);
 	SpectralCoordinate SpCS = twoDPB.coordinates().spectralCoordinate(index);
 	
-	Double cfRefFreq=SpCS.referenceValue()(0);
-	Vector<Double> refValue; refValue.resize(1); refValue(0)=cfRefFreq;
+	double cfRefFreq=SpCS.referenceValue()(0);
+	Vector<double> refValue; refValue.resize(1); refValue(0)=cfRefFreq;
 	SpCS.setReferenceValue(refValue);
 	cs.replaceCoordinate(SpCS,index);
 	//
@@ -554,16 +554,16 @@ namespace casa{
     // they are same for all poln. planes).
     //
     
-    Int maxConvSupport=-1;
-    Int ConvFuncOrigin=convFunc_l.shape()[0]/2;  // Conv. Func. is half that size of convSize
+    int maxConvSupport=-1;
+    int ConvFuncOrigin=convFunc_l.shape()[0]/2;  // Conv. Func. is half that size of convSize
     IPosition ndx(4,ConvFuncOrigin,0,0,0);
     
-    Int maxConvWtSupport=0, supportBuffer;
-    for (Int iw=0;iw<wConvSize;iw++)
+    int maxConvWtSupport=0, supportBuffer;
+    for (int iw=0;iw<wConvSize;iw++)
       {
-	Bool found=false;
-	Float threshold;
-	Int R;
+	bool found=false;
+	float threshold;
+	int R;
 	ndx(2) = iw;
 	
 	ndx(0)=ndx(1)=ConvFuncOrigin;
@@ -573,7 +573,7 @@ namespace casa{
 	//
 	// Find the support size of the conv. function in pixels
 	//
-	Int wtR;
+	int wtR;
 	found = findSupport(convWeights_l,threshold,ConvFuncOrigin,wtR);
 	found = findSupport(convFunc_l,threshold,ConvFuncOrigin,R);
 	
@@ -587,14 +587,14 @@ namespace casa{
 	  {
 	    //	    Int maxR=R;//max(ndx(0),ndx(1));
 	    cfs.sampling(0)=cfwts.sampling(0)=convSampling;
-	    for(Int ipol=0;ipol<polInUse;ipol++)
+	    for(int ipol=0;ipol<polInUse;ipol++)
 	      {
-		cfs.xSupport(iw)=cfs.ySupport(iw)=Int(R/cfs.sampling(0));
-		cfs.xSupport(iw)=cfs.ySupport(iw)=Int(0.5+Float(R)/cfs.sampling(0))+1;
+		cfs.xSupport(iw)=cfs.ySupport(iw)=int(R/cfs.sampling(0));
+		cfs.xSupport(iw)=cfs.ySupport(iw)=int(0.5+float(R)/cfs.sampling(0))+1;
 
-		cfwts.xSupport(iw)=cfwts.ySupport(iw)=Int(R*CONVWTSIZEFACTOR/
+		cfwts.xSupport(iw)=cfwts.ySupport(iw)=int(R*CONVWTSIZEFACTOR/
 							  cfwts.sampling(0));
-		cfwts.xSupport(iw)=cfwts.ySupport(iw)=Int(0.5+Float(R)*CONVWTSIZEFACTOR/
+		cfwts.xSupport(iw)=cfwts.ySupport(iw)=int(0.5+float(R)*CONVWTSIZEFACTOR/
 							  cfwts.sampling(0))+1;
 
 		if (cfs.maxXSupport == -1)
@@ -614,8 +614,8 @@ namespace casa{
     
     {
       supportBuffer = OVERSAMPLING;
-      Int bot=(Int)(ConvFuncOrigin-cfs.sampling[0]*maxConvSupport-supportBuffer),//-convSampling/2, 
-	top=(Int)(ConvFuncOrigin+cfs.sampling[0]*maxConvSupport+supportBuffer);//+convSampling/2;
+      int bot=(int)(ConvFuncOrigin-cfs.sampling[0]*maxConvSupport-supportBuffer),//-convSampling/2, 
+	top=(int)(ConvFuncOrigin+cfs.sampling[0]*maxConvSupport+supportBuffer);//+convSampling/2;
       bot = max(0,bot);
       top = min(top, convFunc_l.shape()(0)-1);
       {
@@ -631,9 +631,9 @@ namespace casa{
 	convFunc_l.reference(*cfs.data);
       }
       
-      supportBuffer = (Int)(OVERSAMPLING*CONVWTSIZEFACTOR);
-      bot=(Int)(ConvFuncOrigin-cfwts.sampling[0]*maxConvWtSupport-supportBuffer);
-      top=(Int)(ConvFuncOrigin+cfwts.sampling[0]*maxConvWtSupport+supportBuffer);
+      supportBuffer = (int)(OVERSAMPLING*CONVWTSIZEFACTOR);
+      bot=(int)(ConvFuncOrigin-cfwts.sampling[0]*maxConvWtSupport-supportBuffer);
+      top=(int)(ConvFuncOrigin+cfwts.sampling[0]*maxConvWtSupport+supportBuffer);
       bot=max(0,bot);
       top=min(top,convWeights_l.shape()(0)-1);
       {
@@ -659,10 +659,10 @@ namespace casa{
     Complex pbSum=0.0;
     IPosition peakPix(ndx);
     
-    Int Nx = convFunc_l.shape()(0), Ny=convFunc_l.shape()(1);
+    int Nx = convFunc_l.shape()(0), Ny=convFunc_l.shape()(1);
     
-    for(Int nw=0;nw<wConvSize;nw++)
-      for(Int np=0;np<polInUse;np++)
+    for(int nw=0;nw<wConvSize;nw++)
+      for(int np=0;np<polInUse;np++)
 	{
 	  ndx(2) = nw; ndx(3)=np;
 	  {
@@ -670,7 +670,7 @@ namespace casa{
 	    // Locate the pixel with the peak value.  That's the
 	    // origin in pixel co-ordinates.
 	    //
-	    Float peak=0;
+	    float peak=0;
 	    peakPix = 0;
 	    for(ndx(1)=0;ndx(1)<convFunc_l.shape()(1);ndx(1)++)
 	      for(ndx(0)=0;ndx(0)<convFunc_l.shape()(0);ndx(0)++)
@@ -680,14 +680,14 @@ namespace casa{
 	  ConvFuncOrigin = peakPix(0);
 	  //	  ConvFuncOrigin = convFunc.shape()(0)/2+1;
 	  //	  Int thisConvSupport=convSampling*convSupport(nw,np,lastPASlot);
-	  Int thisConvSupport=cfs.xSupport(nw);
+	  int thisConvSupport=cfs.xSupport(nw);
 	  pbSum=0.0;
 	  
-	  for(Int iy=-thisConvSupport;iy<thisConvSupport;iy++)
-	    for(Int ix=-thisConvSupport;ix<thisConvSupport;ix++)
+	  for(int iy=-thisConvSupport;iy<thisConvSupport;iy++)
+	    for(int ix=-thisConvSupport;ix<thisConvSupport;ix++)
 	      {
-		ndx(0)=ix*(Int)cfs.sampling[0]+ConvFuncOrigin;
-		ndx(1)=iy*(Int)cfs.sampling[0]+ConvFuncOrigin;
+		ndx(0)=ix*(int)cfs.sampling[0]+ConvFuncOrigin;
+		ndx(1)=iy*(int)cfs.sampling[0]+ConvFuncOrigin;
 		pbSum += real(convFunc_l(ndx));
 	      }
 	  if(pbSum>0.0)  
@@ -712,14 +712,14 @@ namespace casa{
 	  else 
 	    throw(SynthesisFTMachineError("Convolution function integral is not positive"));
 	  
-	  Vector<Float> maxVal(convWeights_l.shape()(2));
+	  Vector<float> maxVal(convWeights_l.shape()(2));
 	  Vector<IPosition> posMax(convWeights_l.shape()(2));
 	  SynthesisUtils::findLatticeMax(convWeights_l,maxVal,posMax); 
 	}
     
-    Int index=coords.findCoordinate(Coordinate::SPECTRAL);
+    int index=coords.findCoordinate(Coordinate::SPECTRAL);
     SpectralCoordinate spCS = coords.spectralCoordinate(index);
-    Vector<Double> refValue; refValue.resize(1);refValue(0)=spCS.referenceValue()(0);
+    Vector<double> refValue; refValue.resize(1);refValue(0)=spCS.referenceValue()(0);
     spCS.setReferenceValue(refValue);
     coords.replaceCoordinate(spCS,index);
 

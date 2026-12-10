@@ -63,9 +63,9 @@ PBMathInterface::~PBMathInterface()
 
 
 
-PBMathInterface::PBMathInterface(Bool isThisVP,
+PBMathInterface::PBMathInterface(bool isThisVP,
 				 BeamSquint squint,
-				 Bool useSymmetricBeam) :
+				 bool useSymmetricBeam) :
 isThisVP_p(isThisVP),
 squint_p(squint),
 useSymmetricBeam_p(useSymmetricBeam), bandOrFeedName_p("")
@@ -157,10 +157,10 @@ PBMathInterface::applyVP(const ImageInterface<Complex>& in,
 			 const MDirection& sp,
 			 const Quantity parAngle,
 			 const BeamSquint::SquintType doSquint,
-			 Bool inverse,
-			 Bool conjugate,
-			 Float cutoff,
-			 Bool forward)
+			 bool inverse,
+			 bool conjugate,
+			 float cutoff,
+			 bool forward)
 {
   return apply(in, out, sp, parAngle, doSquint, inverse, conjugate, 1, cutoff,
 	       forward); 
@@ -173,31 +173,31 @@ PBMathInterface::applyPB(const ImageInterface<Complex>& in,
 			 const MDirection& sp,
 			 const Quantity parAngle,
 			 const BeamSquint::SquintType doSquint,
-			 Bool inverse,
-			 Float cutoff,
-			 Bool forward)
+			 bool inverse,
+			 float cutoff,
+			 bool forward)
 {
   return apply(in, out, sp, parAngle, doSquint, inverse, false, 2, cutoff, forward);
 };
 
-ImageInterface<Float>&  
-PBMathInterface::applyPB(const ImageInterface<Float>& in,
-			  ImageInterface<Float>& out,
+ImageInterface<float>&  
+PBMathInterface::applyPB(const ImageInterface<float>& in,
+			  ImageInterface<float>& out,
 			  const MDirection& sp,
 			  const Quantity parAngle,
 			  const BeamSquint::SquintType doSquint,
-			  Float cutoff)
+			  float cutoff)
 {
   return apply(in, out, sp, parAngle, doSquint, cutoff, 2);
 };
 
-ImageInterface<Float>&  
-PBMathInterface::applyPB2(const ImageInterface<Float>& in,
-			  ImageInterface<Float>& out,
+ImageInterface<float>&  
+PBMathInterface::applyPB2(const ImageInterface<float>& in,
+			  ImageInterface<float>& out,
 			  const MDirection& sp,
 			  const Quantity parAngle,
 			  const BeamSquint::SquintType doSquint,
-			  Float cutoff)
+			  float cutoff)
 {
   return apply(in, out, sp, parAngle, doSquint, cutoff);
 };
@@ -209,10 +209,10 @@ PBMathInterface::applyVP(SkyComponent& in,
 			 const Quantity frequency,
 			 const Quantity parAngle,
 			 const BeamSquint::SquintType doSquint,
-			 Bool inverse,
-			 Bool conjugate,
-			 Float cutoff,
-			 Bool forward)
+			 bool inverse,
+			 bool conjugate,
+			 float cutoff,
+			 bool forward)
 {
   return apply(in, out, sp, frequency, parAngle, doSquint, inverse, conjugate, 1, cutoff,
 	       forward);
@@ -225,9 +225,9 @@ PBMathInterface::applyPB(SkyComponent& in,
 			 const Quantity frequency,
 			 const Quantity parAngle,
 			 const BeamSquint::SquintType doSquint,
-			 Bool inverse,
-			 Float cutoff,
-			 Bool forward)
+			 bool inverse,
+			 float cutoff,
+			 bool forward)
 {
   return apply(in, out, sp, frequency, parAngle, doSquint, inverse, false, 2, cutoff,
 	       forward);
@@ -246,7 +246,7 @@ PBMathInterface::applyPB2(SkyComponent& in,
 
 
 void
-PBMathInterface::summary(Int /*nValues*/)
+PBMathInterface::summary(int /*nValues*/)
 {
   LogIO os(LogOrigin("PBMathInterface", "summary"));
   if (isThisVP_p) {

@@ -95,33 +95,33 @@ using namespace casa::refim;
 
 extern "C" {
 void sectdgridjy(Complex*,
-                const Int*,
-                const Int*,
-		const Int*,
-		const Int*,
-		const Int*,
+                const int*,
+                const int*,
+		const int*,
+		const int*,
+		const int*,
 		const Complex*,
-                const Int*,
-		const Int*,
-		const Int *,
-		const Int *,
+                const int*,
+		const int*,
+		const int *,
+		const int *,
 		 //support
-                const Int*,
-		const Int*,
-		const Double*,
-		const Int*,
-		 const Int*,
+                const int*,
+		const int*,
+		const double*,
+		const int*,
+		 const int*,
 		 //rbeg, rend, loc, off, phasor
-		 const Int*,
-		 const Int*,
-		 const Int*,
-		 const Int*,
+		 const int*,
+		 const int*,
+		 const int*,
+		 const int*,
 		 const Complex*,
-		 const Double*);
+		 const double*);
 }
-SetJyGridFT::SetJyGridFT(Long icachesize, Int itilesize, String iconvType,
-	       	   MPosition mLocation, MDirection mTangent, Float padding,
-	       	   Bool usezero, Bool useDoublePrec,const Vector<Double>& frequencyscale, const Vector<Double>& scale):GridFT(icachesize, itilesize, iconvType,
+SetJyGridFT::SetJyGridFT(long icachesize, int itilesize, String iconvType,
+	       	   MPosition mLocation, MDirection mTangent, float padding,
+	       	   bool usezero, bool useDoublePrec,const Vector<double>& frequencyscale, const Vector<double>& scale):GridFT(icachesize, itilesize, iconvType,
 	       			   mLocation, mTangent, padding, usezero,	useDoublePrec), freqscale_p(frequencyscale),
 	       			   scale_p(scale) {
 
@@ -165,7 +165,7 @@ SetJyGridFT& SetJyGridFT::operator=(const SetJyGridFT& other)
 FTMachine* SetJyGridFT::cloneFTM(){
     return new SetJyGridFT(*this);
 }
-void SetJyGridFT::setScale(const Vector<Double>& freq, const Vector<Double>& scale){
+void SetJyGridFT::setScale(const Vector<double>& freq, const Vector<double>& scale){
   freqscale_p.resize();
   freqscale_p=freq;
   scale_p.resize();
@@ -182,8 +182,8 @@ void SetJyGridFT::initializeToVis(ImageInterface<Complex>& image,
 	GridFT::initializeToVis(image, vb);
 }
 
-Bool SetJyGridFT::toRecord(String& error,
-			   RecordInterface& outRec, Bool withImage, const String diskimage)
+bool SetJyGridFT::toRecord(String& error,
+			   RecordInterface& outRec, bool withImage, const String diskimage)
 {
   if(!GridFT::toRecord(error, outRec, withImage, diskimage))
     return false;
@@ -191,7 +191,7 @@ Bool SetJyGridFT::toRecord(String& error,
   outRec.define("scaleamp", scale_p);
   return true;
 }
-Bool SetJyGridFT::fromRecord(String& error,
+bool SetJyGridFT::fromRecord(String& error,
 			const RecordInterface& inRec)
 {
   
@@ -204,14 +204,14 @@ Bool SetJyGridFT::fromRecord(String& error,
   machineName_p="SetJyGridFT";
   return true;
 }
-  void SetJyGridFT::get(vi::VisBuffer2& vb, Int row){
+  void SetJyGridFT::get(vi::VisBuffer2& vb, int row){
   //Did somebody really want this version.
   if(scale_p.nelements()==0)
     return GridFT::get(vb,row);
 
   gridOk(gridder->cSupport()(0));
   // If row is -1 then we pass through all rows
-  Int startRow, endRow, nRow;
+  int startRow, endRow, nRow;
   if (row < 0) {
     nRow=vb.nRows();
     startRow=0;
@@ -227,8 +227,8 @@ Bool SetJyGridFT::fromRecord(String& error,
   }
 
 	  // Get the uvws in a form that Fortran can use
-  Matrix<Double> uvw(negateUV(vb));
-  Vector<Double> dphase(vb.nRows());
+  Matrix<double> uvw(negateUV(vb));
+  Vector<double> dphase(vb.nRows());
   dphase=0.0;
   rotateUVW(uvw, dphase, vb);
   refocus(uvw, vb.antenna1(), vb.antenna2(), dphase, vb);
@@ -257,52 +257,52 @@ Bool SetJyGridFT::fromRecord(String& error,
     return;
   
   Cube<Complex> data;
-  Cube<Int> flags;
+  Cube<int> flags;
   getInterpolateArrays(vb, data, flags);
 
-  Vector<Double> lsrfreq;
+  Vector<double> lsrfreq;
   //Bool convert;
 
-  InterpolateArray1D<Double, Double>::InterpolationMethod  meth= InterpolateArray1D<Double, Double>::nearestNeighbour;
+  InterpolateArray1D<double, double>::InterpolationMethod  meth= InterpolateArray1D<double, double>::nearestNeighbour;
   if(freqscale_p.nelements() > 2)
-    meth= InterpolateArray1D<Double, Double>::linear;
+    meth= InterpolateArray1D<double, double>::linear;
   
   lsrfreq=vb.getFrequencies(0,MFrequency::LSRK);
   //vb.lsrFrequency(vb.spectralWindow(), lsrfreq, convert);
   interpscale_p.resize(lsrfreq.nelements());
-  InterpolateArray1D<Double,Double>::
+  InterpolateArray1D<double,double>::
 	        interpolate(interpscale_p,lsrfreq, freqscale_p, scale_p,meth);
  
   //    IPosition s(data.shape());
-  Int nvp=data.shape()(0);
-  Int nvc=data.shape()(1);
-  Int nvisrow=data.shape()(2);
+  int nvp=data.shape()(0);
+  int nvc=data.shape()(1);
+  int nvisrow=data.shape()(2);
 
   
   //cerr << "get flags " << min(flags) << "  " << max(flags) << endl;
   Complex *datStorage;
-  Bool isCopy;
+  bool isCopy;
   datStorage=data.getStorage(isCopy);
   
   ///
-  Cube<Int> loc(2, nvc, nvisrow);
-  Cube<Int> off(2, nvc, nRow);
+  Cube<int> loc(2, nvc, nvisrow);
+  Cube<int> off(2, nvc, nRow);
   Matrix<Complex> phasor(nvc, nRow);
-  Int csamp=gridder->cSampling();
-  Bool delphase;
-  Bool del;
+  int csamp=gridder->cSampling();
+  bool delphase;
+  bool del;
   Complex * phasorstor=phasor.getStorage(delphase);
-  const Double * visfreqstor=interpVisFreq_p.getStorage(del);
-  const Double * scalestor=uvScale.getStorage(del);
-  const Double * offsetstor=uvOffset.getStorage(del);
-  const Double* uvstor= uvw.getStorage(del);
-  Int * locstor=loc.getStorage(del);
-  Int * offstor=off.getStorage(del);
-  const Double *dpstor=dphase.getStorage(del);
-  const Double *freqscalestor=interpscale_p.getStorage(del);
+  const double * visfreqstor=interpVisFreq_p.getStorage(del);
+  const double * scalestor=uvScale.getStorage(del);
+  const double * offsetstor=uvOffset.getStorage(del);
+  const double* uvstor= uvw.getStorage(del);
+  int * locstor=loc.getStorage(del);
+  int * offstor=off.getStorage(del);
+  const double *dpstor=dphase.getStorage(del);
+  const double *freqscalestor=interpscale_p.getStorage(del);
   //Vector<Double> f1=interpVisFreq_p.copy();
-  Int nvchan=nvc;
-  Int irow;
+  int nvchan=nvc;
+  int irow;
 #pragma omp parallel default(none) private(irow) firstprivate(visfreqstor, nvchan, scalestor, offsetstor, csamp, phasorstor, uvstor, locstor, offstor, dpstor) shared(startRow, endRow) num_threads(4)
   {
 #pragma omp for
@@ -314,15 +314,15 @@ Bool SetJyGridFT::fromRecord(String& error,
     
   }//end pragma parallel
   
-  Int rbeg=startRow+1;
-  Int rend=endRow+1;
+  int rbeg=startRow+1;
+  int rend=endRow+1;
 
 
-  Vector<Int> rowFlags(vb.nRows());
+  Vector<int> rowFlags(vb.nRows());
   rowFlags=0;
   rowFlags(vb.flagRow())=true;
   if(!usezero_p) {
-    for (Int rownr=startRow; rownr<=endRow; rownr++) {
+    for (int rownr=startRow; rownr<=endRow; rownr++) {
       if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
     }
   }
@@ -331,24 +331,24 @@ Bool SetJyGridFT::fromRecord(String& error,
   //cerr <<"offset " << min(off) << "  " <<max(off) << " length " << gridder->cFunction().shape() << endl;
   
   {
-    Bool delgrid;
+    bool delgrid;
     const Complex* gridstor=griddedData.getStorage(delgrid);
-    const Double * convfuncstor=(gridder->cFunction()).getStorage(del);
+    const double * convfuncstor=(gridder->cFunction()).getStorage(del);
     
-    const Int* pmapstor=polMap.getStorage(del);
-    const Int *cmapstor=chanMap.getStorage(del);
-    Int nc=nchan;
-    Int np=npol;
-    Int nxp=nx;
-    Int nyp=ny;
-    Int csupp=gridder->cSupport()(0);
-    const Int * flagstor=flags.getStorage(del);
-    const Int * rowflagstor=rowFlags.getStorage(del);
+    const int* pmapstor=polMap.getStorage(del);
+    const int *cmapstor=chanMap.getStorage(del);
+    int nc=nchan;
+    int np=npol;
+    int nxp=nx;
+    int nyp=ny;
+    int csupp=gridder->cSupport()(0);
+    const int * flagstor=flags.getStorage(del);
+    const int * rowflagstor=rowFlags.getStorage(del);
     
     
-    Int npart=1;
+    int npart=1;
 #ifdef _OPENMP
-    Int nthreads=omp_get_max_threads();
+    int nthreads=omp_get_max_threads();
     if (nthreads >3){
       npart=4;
     }
@@ -356,7 +356,7 @@ Bool SetJyGridFT::fromRecord(String& error,
       npart=2;
     }
 #endif
-    Int ix=0;
+    int ix=0;
 #pragma omp parallel default(none) private(ix, rbeg, rend) firstprivate(datStorage, flagstor, rowflagstor, convfuncstor, pmapstor, cmapstor, gridstor, nxp, nyp, np, nc, csamp, csupp, nvp, nvc, nvisrow, phasorstor, locstor, offstor, freqscalestor) shared(npart) num_threads(npart)
     {
 #pragma omp for 

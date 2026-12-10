@@ -73,27 +73,27 @@ public:
 
     enum {Invalid = -1};
 
-    SubchunkIndex (casacore::Int chunkNumber = Invalid, casacore::Int subChunkNumber = Invalid, casacore::Int iteration = Invalid);
+    SubchunkIndex (int chunkNumber = Invalid, int subChunkNumber = Invalid, int iteration = Invalid);
 
     // Comparison Operators
     //
     // Comparison is in lexicographic order by chunk, subchunk and iteration.
 
-    casacore::Bool operator< (const SubchunkIndex & other) const;
-    casacore::Bool operator== (const SubchunkIndex & other) const { return ! (* this < other || other < * this);}
-    casacore::Bool operator!= (const SubchunkIndex & other) const { return ! (* this == other);}
+    bool operator< (const SubchunkIndex & other) const;
+    bool operator== (const SubchunkIndex & other) const { return ! (* this < other || other < * this);}
+    bool operator!= (const SubchunkIndex & other) const { return ! (* this == other);}
 
-    casacore::Int getChunkNumber () const;
-    casacore::Int getIteration () const;
-    casacore::Int getSubchunkNumber () const;
+    int getChunkNumber () const;
+    int getIteration () const;
+    int getSubchunkNumber () const;
 
     casacore::String toString () const;
 
 private:
 
-    casacore::Int chunkNumber_p;        // -1 for invalid
-    casacore::Int iteration_p;          // -1 for invalid
-    casacore::Int subChunkNumber_p;
+    int chunkNumber_p;        // -1 for invalid
+    int iteration_p;          // -1 for invalid
+    int subChunkNumber_p;
 };
 
 class VbPtr : public std::shared_ptr<casa::VisBuffer> {
@@ -130,15 +130,15 @@ public:
     VpPort (VisibilityProcessor * vp, const casacore::String & name, Type type);
     ~VpPort () {}
 
-    casacore::Bool operator< (const VpPort & other) const;
-    casacore::Bool operator== (const VpPort & other) const;
+    bool operator< (const VpPort & other) const;
+    bool operator== (const VpPort & other) const;
 
-    casacore::Bool empty () const;
+    bool empty () const;
     casacore::String getFullName () const; // returns Vp0.Vp1...VpN.portName
     casacore::String getName () const; // returns portName
     Type getType () const; // Returns the port's type as something from the Type enum
-    casacore::Bool isConnectedInput () const; // true if port has been connected up as an input
-    casacore::Bool isConnectedOutput () const; // true if port has been connected up as an output
+    bool isConnectedInput () const; // true if port has been connected up as an input
+    bool isConnectedOutput () const; // true if port has been connected up as an output
 
     // Used to check the type of the port as defined in the Type enum.  InOut ports
     // return true for both casacore::Input and Output types.
@@ -156,8 +156,8 @@ protected:
 
 private:
 
-    casacore::Bool connectedInput_p;
-    casacore::Bool connectedOutput_p;
+    bool connectedInput_p;
+    bool connectedOutput_p;
     casacore::String name_p;
     VisibilityProcessor * visibilityProcessor_p; // [use]
     Type type_p;
@@ -171,8 +171,8 @@ class VpPorts : public std::vector<VpPort> {
 
 public:
 
-    casacore::Bool contains (const casacore::String & name) const;
-    casacore::Bool contains (const VpPort & port) const;
+    bool contains (const casacore::String & name) const;
+    bool contains (const VpPort & port) const;
     VpPort get (const casacore::String & name) const;
     casacore::String toString () const;
 
@@ -249,7 +249,7 @@ public:
     VisibilityProcessor (const casacore::String & name,
                          const std::vector<casacore::String> & inputNames,
                          const std::vector<casacore::String> & outputNames = std::vector<casacore::String>(),
-                         casacore::Bool makeIoPorts = false);
+                         bool makeIoPorts = false);
     virtual ~VisibilityProcessor () {}
 
     // chunkStart is called to inform the VP that a new chunk is starting.
@@ -280,7 +280,7 @@ public:
     // Returns a collection of the input ports for this VP; optionally only the
     // connected ports are returned.
 
-    VpPorts getInputs (casacore::Bool connectedOnly = false) const;
+    VpPorts getInputs (bool connectedOnly = false) const;
 
     // Returns the name of this VP
 
@@ -288,12 +288,12 @@ public:
 
     // Returns the number of Subchunks processed (mainly for testing)
 
-    casacore::Int getNSubchunksProcessed () const;
+    int getNSubchunksProcessed () const;
 
     // Returns the number of unique Subchunks (i.e., iteration ignored) processed.
     // (mainly for testing)
 
-    casacore::Int getNSubchunksUniqueProcessed () const;
+    int getNSubchunksUniqueProcessed () const;
 
     // Returns the output port having the specified name.  Exception if port is undefined.
 
@@ -302,7 +302,7 @@ public:
     // Returns a collection of the output ports for this VP; optionally only the
     // connected ports are returned.
 
-    VpPorts getOutputs (casacore::Bool connectedOnly = false) const;
+    VpPorts getOutputs (bool connectedOnly = false) const;
 
     // Returns the collection of columns that need to be prefetched if this node
     // is used with async I/O.
@@ -347,7 +347,7 @@ protected:
     // Returns a collection of the ports that are not connected using the provided connection
     // method; some ports may also be excluded from this list by name.
 
-    VpPorts portsUnconnected (const VpPorts & ports, casacore::Bool (VpPort::* isConnected) () const,
+    VpPorts portsUnconnected (const VpPorts & ports, bool (VpPort::* isConnected) () const,
                               const std::vector<casacore::String> & except = std::vector<casacore::String> ()) const;
 
     // Called when data processing is about to beging; this allows the VP to perform any
@@ -379,8 +379,8 @@ private:
 
     const VpContainer * container_p; // [use]
     casacore::String name_p; // name of this VP
-    casacore::Int nSubchunks_p; // number of subchunks processed
-    casacore::Int nSubchunksUnique_p; // number of unique subchunks processed
+    int nSubchunks_p; // number of subchunks processed
+    int nSubchunksUnique_p; // number of unique subchunks processed
     VpEngine * vpEngine_p; // pointer to VpEngine processing this VP (can be null)
     VpPorts vpInputs_p; // collection of input ports
     VpPorts vpOutputs_p; // collection of output ports
@@ -460,7 +460,7 @@ public:
 
     WriterVp (const casacore::String & name,
               VisibilityIterator * vi = NULL,
-              casacore::Bool advanceVi = false,
+              bool advanceVi = false,
               const casacore::String & input = "In",
               const casacore::String & output = "Out");
 
@@ -468,7 +468,7 @@ public:
     // and then programmatically decide at run time whether data should be actually
     // output on this particular run.
 
-    casacore::Bool setDisableOutput (casacore::Bool disableIt);
+    bool setDisableOutput (bool disableIt);
 
 protected:
 
@@ -480,9 +480,9 @@ protected:
 
 private:
 
-    casacore::Bool advanceVi_p; // true is VI is to be advanced after each write.
+    bool advanceVi_p; // true is VI is to be advanced after each write.
                       // N.B., advancing the flow graphs VI is prohibited
-    casacore::Bool disableOutput_p; // true if output is disabled.
+    bool disableOutput_p; // true if output is disabled.
     VisibilityIterator * vi_p; // VI to use for output.
 };
 
@@ -536,11 +536,11 @@ protected:
     iterator begin();
     const_iterator begin() const;
 
-    casacore::Bool contains (const VisibilityProcessor *) const;
+    bool contains (const VisibilityProcessor *) const;
     virtual ProcessingResult doProcessingImpl (ProcessingType processingType,
                                                VpData & inputData,
                                                const SubchunkIndex & subChunkIndex);
-    casacore::Bool empty () const;
+    bool empty () const;
     iterator end();
     const_iterator end() const;
     virtual void processingStartImpl ();
@@ -599,7 +599,7 @@ public:
                   ROVisibilityIterator & vi,
                   const VpPort & inputPort = VpPort ());
 
-    static casacore::Int getLogLevel ();
+    static int getLogLevel ();
     static void log (const casacore::String & format, ...);
     static casacore::String getAipsRcBase ();
 
@@ -607,12 +607,12 @@ private:
 
     ROVisibilityIterator * vi_p; // [use]
 
-    static casacore::Int logLevel_p;
+    static int logLevel_p;
     static casacore::LogIO * logIo_p;
-    static casacore::Bool loggingInitialized_p;
+    static bool loggingInitialized_p;
     static casacore::LogSink * logSink_p;
 
-    static casacore::Bool initializeLogging ();
+    static bool initializeLogging ();
 
     ROVisibilityIterator * getVi ();
 

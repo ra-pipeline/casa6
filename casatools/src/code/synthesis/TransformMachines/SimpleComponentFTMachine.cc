@@ -53,28 +53,28 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
 void SimpleComponentFTMachine::get(VisBuffer& vb, SkyComponent& component,
-				   Int row)
+				   int row)
 {
   // If row is -1 then we pass through all rows
-  uInt startRow, endRow;
+  unsigned int startRow, endRow;
   if (row < 0) {
     startRow = 0;
     endRow = vb.nRow() - 1;
   } else {
     startRow = endRow = row;
   }
-  const uInt nRow = endRow - startRow + 1;
+  const unsigned int nRow = endRow - startRow + 1;
    
   component.flux().convertUnit(Unit("Jy"));
    // Rotate the uvw
-  Matrix<Double> uvw(3, nRow);
-  Vector<Double> dphase(nRow);
+  Matrix<double> uvw(3, nRow);
+  Vector<double> dphase(nRow);
   {
-    const Vector<RigidVector<Double,3> >& uvwBuff = vb.uvw();
-    for (uInt i = startRow, n = 0; i <= endRow; i++, n++) {
-      const RigidVector<Double,3>& uvwValue = uvwBuff(i);
+    const Vector<RigidVector<double,3> >& uvwBuff = vb.uvw();
+    for (unsigned int i = startRow, n = 0; i <= endRow; i++, n++) {
+      const RigidVector<double,3>& uvwValue = uvwBuff(i);
       //NEGATING THE UV to be consitent with the GridFT::get
-      for (Int idim = 0; idim < 2; idim++) {
+      for (int idim = 0; idim < 2; idim++) {
 	uvw(idim, n) = -uvwValue(idim);
       }
       uvw(2, n) = uvwValue(2);
@@ -82,20 +82,20 @@ void SimpleComponentFTMachine::get(VisBuffer& vb, SkyComponent& component,
     rotateUVW(uvw, dphase, vb, component.shape().refDirection());
     dphase *= -(2.0*M_PI);
   }
-  uInt npol=vb.modelVisCube().shape()(0);
-  uInt nChan=vb.modelVisCube().shape()(1);
+  unsigned int npol=vb.modelVisCube().shape()(0);
+  unsigned int nChan=vb.modelVisCube().shape()(1);
   Cube<Complex> modelData;
   modelData.reference(vb.modelVisCube());
   Vector<Complex> visibility(4);
   //UNUSED: Double phase;
   //UNUSED: Double phaseMult;
-  Vector<Double>& frequency = vb.frequency();
-  Vector<Double> invLambda = frequency/C::c;
+  Vector<double>& frequency = vb.frequency();
+  Vector<double> invLambda = frequency/C::c;
    
   // Find the offsets in polarization. 
-  Vector<Int> corrType = vb.corrType().copy();
+  Vector<int> corrType = vb.corrType().copy();
   {
-    Int startPol = corrType(0);
+    int startPol = corrType(0);
     if((startPol > 4) && (startPol < 9)) {
       component.flux().convertPol(ComponentType::CIRCULAR);
       corrType -= 5;
@@ -111,32 +111,32 @@ void SimpleComponentFTMachine::get(VisBuffer& vb, SkyComponent& component,
   }
 
 
-  uInt npart=1;
+  unsigned int npart=1;
 #ifdef _OPENMP
   npart= numthreads_p <0 ? omp_get_max_threads() : min(numthreads_p, omp_get_max_threads());
 #endif
   if((nRow/npart)==0) npart=1;
   Block<Cube<DComplex> > dVisp(npart);
-  Vector<uInt> nRowp(npart);
-  Block<Matrix<Double> > uvwp(npart);
+  Vector<unsigned int> nRowp(npart);
+  Block<Matrix<double> > uvwp(npart);
   Block<SkyComponent> compp(npart);
-  Block<Int> startrow(npart);
+  Block<int> startrow(npart);
   startrow[0]=0;
 
   nRowp.set(nRow/npart);
   nRowp(npart-1) += nRow%npart;
-  Int sumrow=0;
+  int sumrow=0;
   Record lala;
   String err;
   component.toRecord(err, lala);
-  for (uInt k=0; k < npart; ++k){
+  for (unsigned int k=0; k < npart; ++k){
     dVisp[k].resize(4, nChan, nRowp(k));
     uvwp[k].resize(3, nRowp(k));
     uvwp[k]=uvw(IPosition(2,0, sumrow  ), IPosition(2, 2, sumrow+nRowp(k)-1));
     compp[k].fromRecord(err, lala);
     sumrow+=nRowp(k);
     startrow[k]=0;
-    for (uInt j=0; j < k; ++j) startrow[k]+=nRowp(j);
+    for (unsigned int j=0; j < k; ++j) startrow[k]+=nRowp(j);
   }
 
   
@@ -145,7 +145,7 @@ void SimpleComponentFTMachine::get(VisBuffer& vb, SkyComponent& component,
 {
 
 #pragma omp for
-  for (Int k=0; k < Int(npart); ++k){
+  for (int k=0; k < int(npart); ++k){
     //Cube<DComplex> dVis(4, nChan, nRow);
     compp[k].visibility(dVisp[k], uvwp[k], frequency);
   }
@@ -155,13 +155,13 @@ void SimpleComponentFTMachine::get(VisBuffer& vb, SkyComponent& component,
   // Loop over all rows
   sumrow=0;
   
-  Bool isCopy;  
+  bool isCopy;  
   Complex *modData=modelData.getStorage(isCopy);
  
 #pragma omp parallel default(none)  firstprivate(npart, npol, nChan, modData, corrType, nRowp, dphase, invLambda) shared(startrow,  dVisp) num_threads(npart)
   {
 #pragma omp for
-    for (Int k = 0; k < Int(npart); ++k) {
+    for (int k = 0; k < int(npart); ++k) {
     
 
     
@@ -175,20 +175,20 @@ void SimpleComponentFTMachine::get(VisBuffer& vb, SkyComponent& component,
   
 }
 
-void SimpleComponentFTMachine::applyPhasor(Int part, const Block<Int>& startrow, const Vector<uInt>& nRowp,  const Vector<Double>& dphase, const Vector<Double>& invLambda, const Int npol, const Int nchan, const Vector<Int>& corrType, const Cube<DComplex>& dVis, Complex*& modData){
+void SimpleComponentFTMachine::applyPhasor(int part, const Block<int>& startrow, const Vector<unsigned int>& nRowp,  const Vector<double>& dphase, const Vector<double>& invLambda, const int npol, const int nchan, const Vector<int>& corrType, const Cube<DComplex>& dVis, Complex*& modData){
 
-  Int r;
-  Int rowoff;
-  Double phaseMult;
-  Double phase;
-  for (uInt j=0; j< nRowp[part]; ++j){  
+  int r;
+  int rowoff;
+  double phaseMult;
+  double phase;
+  for (unsigned int j=0; j< nRowp[part]; ++j){  
     r=startrow[part]+j;
     rowoff=r*nchan*npol; 
     phaseMult = dphase(r);
-    for (Int chn = 0; chn < nchan; chn++) {
+    for (int chn = 0; chn < nchan; chn++) {
       phase = phaseMult * invLambda(chn);
       Complex phasor(cos(phase), sin(phase));
-      for (Int pol=0; pol < npol; pol++) {
+      for (int pol=0; pol < npol; pol++) {
 	const DComplex& val = dVis(corrType(pol), chn, j);
 	modData[rowoff+chn*npol+pol] = Complex(val.real(), val.imag()) * conj(phasor);
       }
@@ -201,37 +201,37 @@ void SimpleComponentFTMachine::applyPhasor(Int part, const Block<Int>& startrow,
 
 
 void SimpleComponentFTMachine::get(VisBuffer& vb, const ComponentList& compList,
-				   Int row)
+				   int row)
 {
   // If row is -1 then we pass through all rows
-  uInt startRow, endRow;
+  unsigned int startRow, endRow;
   if (row < 0) {
     startRow = 0;
     endRow = vb.nRow() - 1;
   } else {
     startRow = endRow = row;
   }
-  const uInt nRow = endRow - startRow + 1;
+  const unsigned int nRow = endRow - startRow + 1;
    
    // Rotate the uvw
-  Matrix<Double> uvw0(3, nRow);
-  Matrix<Double> uvw(3, nRow); 
-  Vector<Double> dphase(nRow);
+  Matrix<double> uvw0(3, nRow);
+  Matrix<double> uvw(3, nRow); 
+  Vector<double> dphase(nRow);
 
-  const Vector<RigidVector<Double,3> >& uvwBuff = vb.uvw();
-  for (uInt i = startRow, n = 0; i <= endRow; i++, n++) {
-    const RigidVector<Double,3>& uvwValue = uvwBuff(i);
+  const Vector<RigidVector<double,3> >& uvwBuff = vb.uvw();
+  for (unsigned int i = startRow, n = 0; i <= endRow; i++, n++) {
+    const RigidVector<double,3>& uvwValue = uvwBuff(i);
     //NEGATING the UV to be consitent with GridFT::get
-    for (Int idim = 0; idim < 2; idim++) {
+    for (int idim = 0; idim < 2; idim++) {
       uvw(idim, n) = -uvwValue(idim);
     }
     uvw(2, n) = uvwValue(2);
   }
   uvw0=uvw.copy();
   
-  uInt ncomponents=compList.nelements();
-  uInt npol=vb.modelVisCube().shape()(0);
-  uInt nChan=vb.modelVisCube().shape()(1);
+  unsigned int ncomponents=compList.nelements();
+  unsigned int npol=vb.modelVisCube().shape()(0);
+  unsigned int nChan=vb.modelVisCube().shape()(1);
   Cube<Complex> modelData;
   modelData.reference(vb.modelVisCube());
   modelData=0.0;
@@ -239,18 +239,18 @@ void SimpleComponentFTMachine::get(VisBuffer& vb, const ComponentList& compList,
   Vector<Complex> visibility(4);
   //UNUSED: Double phase;
   //UNUSED: Double phaseMult;
-  Vector<Double> frequency;
+  Vector<double> frequency;
   frequency= vb.frequency();
-  Vector<Double> invLambda = frequency/C::c;
+  Vector<double> invLambda = frequency/C::c;
   // Find the offsets in polarization. 
-  Vector<Int> corrTypeL = vb.corrType().copy();
-  Vector<Int> corrTypeC = vb.corrType().copy();
-  Vector<Int> corrType = vb.corrType().copy();
+  Vector<int> corrTypeL = vb.corrType().copy();
+  Vector<int> corrTypeC = vb.corrType().copy();
+  Vector<int> corrType = vb.corrType().copy();
   corrTypeL -= 9;
   corrTypeC -= 5;
   Cube<DComplex> dVis(4, nChan, nRow);
   ComponentType::Polarisation poltype=ComponentType::CIRCULAR;
-  if(anyGT(Int(Stokes::RR), vb.corrType())){
+  if(anyGT(int(Stokes::RR), vb.corrType())){
     poltype=ComponentType::STOKES;
     corrType = vb.corrType()-1;
   }
@@ -262,7 +262,7 @@ void SimpleComponentFTMachine::get(VisBuffer& vb, const ComponentList& compList,
     corrType = corrTypeC;
   }
 
- uInt npart=1;
+ unsigned int npart=1;
 #ifdef _OPENMP
  npart= numthreads_p <0 ? omp_get_max_threads() : min(numthreads_p, omp_get_max_threads());
 #endif
@@ -271,33 +271,33 @@ void SimpleComponentFTMachine::get(VisBuffer& vb, const ComponentList& compList,
 
   if((nRow/npart)==0) npart=1;
   Block<Cube<DComplex> > dVisp(npart);
-  Vector<uInt> nRowp(npart);
-  Block<Matrix<Double> > uvwp(npart);
+  Vector<unsigned int> nRowp(npart);
+  Block<Matrix<double> > uvwp(npart);
   Block<ComponentList> compp(npart);
   Block<MeasFrame> mFramep(npart);
   Block<MDirection> mDir(npart);
-  Block<uInt> startrow(npart);
+  Block<unsigned int> startrow(npart);
 
   nRowp.set(nRow/npart);
   nRowp(npart-1) += nRow%npart;
 
   
-  Block<Vector<Double> > dphasecomp(ncomponents);
-  Block<Matrix<Double> > uvwcomp(ncomponents);
-  Block<Block<Vector<Double> > > dphasecomps(npart);
-  Block<Block<Matrix<Double> > > uvwcomps(npart);
-  for (uInt jj=0; jj < npart; ++jj){
+  Block<Vector<double> > dphasecomp(ncomponents);
+  Block<Matrix<double> > uvwcomp(ncomponents);
+  Block<Block<Vector<double> > > dphasecomps(npart);
+  Block<Block<Matrix<double> > > uvwcomps(npart);
+  for (unsigned int jj=0; jj < npart; ++jj){
     dphasecomps[jj].resize(ncomponents);
     uvwcomps[jj].resize(ncomponents);
   }
   ///Have to do this in one thread as MeasFrame and thus uvwmachine is not thread safe
-  for (uInt k=0; k < ncomponents; ++k){
+  for (unsigned int k=0; k < ncomponents; ++k){
     uvwcomp[k]=uvw;
     dphasecomp[k].resize(nRow);
     rotateUVW(uvwcomp[k], dphasecomp[k],  vb, compList.component(k).shape().refDirection());
     dphasecomp[k] *= -(2.0*M_PI);
-    Int sumrow=0;
-    for (uInt jj=0; jj < npart; ++jj){
+    int sumrow=0;
+    for (unsigned int jj=0; jj < npart; ++jj){
       dphasecomps[jj][k]=dphasecomp[k](IPosition(1,sumrow), IPosition(1, sumrow+nRowp(jj)-1));
       uvwcomps[jj][k]=uvwcomp[k](IPosition(2,0, sumrow  ), IPosition(2, 2, sumrow+nRowp(jj)-1));
       sumrow+=nRowp(jj);
@@ -311,12 +311,12 @@ void SimpleComponentFTMachine::get(VisBuffer& vb, const ComponentList& compList,
   Record lala;
   String err;
   compList.toRecord(err, lala);
-  for (uInt k=0; k < npart; ++k){
+  for (unsigned int k=0; k < npart; ++k){
     compp[k].fromRecord(err, lala);
     startrow[k]=0;
-    for (uInt j=0; j < k; ++j) startrow[k]+=nRowp(j);
+    for (unsigned int j=0; j < k; ++j) startrow[k]+=nRowp(j);
   }
-  Bool isCopy;
+  bool isCopy;
   Complex *modData=modelData.getStorage(isCopy);
   MDirection dataMDir=vb.phaseCenter(phaseCenterTime_p);
 
@@ -324,7 +324,7 @@ void SimpleComponentFTMachine::get(VisBuffer& vb, const ComponentList& compList,
   {
 #pragma omp for
 
-    for (Int k=0; k < Int(npart); ++k){
+    for (int k=0; k < int(npart); ++k){
 
     predictVis(modData, invLambda, frequency, compp[k],  poltype, corrType, 
 	       startrow[k], nRowp[k], nChan, npol, uvwcomps[k], dphasecomps[k]);
@@ -338,38 +338,38 @@ void SimpleComponentFTMachine::get(VisBuffer& vb, const ComponentList& compList,
 }
 
 
-  void SimpleComponentFTMachine::predictVis(Complex*& modData, const Vector<Double>& invLambda, 
-					    const Vector<Double>& frequency, const ComponentList& compList,   
-					    ComponentType::Polarisation poltype, const Vector<Int>& corrType, 
-					    const uInt startrow, const uInt nrows, const uInt nchan, const uInt npol, const Block<Matrix<Double> > & uvwcomp, const Block<Vector<Double> > & dphasecomp){
+  void SimpleComponentFTMachine::predictVis(Complex*& modData, const Vector<double>& invLambda, 
+					    const Vector<double>& frequency, const ComponentList& compList,   
+					    ComponentType::Polarisation poltype, const Vector<int>& corrType, 
+					    const unsigned int startrow, const unsigned int nrows, const unsigned int nchan, const unsigned int npol, const Block<Matrix<double> > & uvwcomp, const Block<Vector<double> > & dphasecomp){
     Cube<DComplex> dVis(4, nchan, nrows);
-    uInt ncomponents=compList.nelements();
-    Vector<Double> dphase(nrows);
+    unsigned int ncomponents=compList.nelements();
+    Vector<double> dphase(nrows);
     
-    for (uInt icomp=0;icomp<ncomponents; ++icomp) {
+    for (unsigned int icomp=0;icomp<ncomponents; ++icomp) {
       SkyComponent component=compList.component(icomp);
       component.flux().convertUnit(Unit("Jy"));
       component.flux().convertPol(poltype);
       MDirection compdir=component.shape().refDirection();
-      Vector<Double> thisRow(3);
+      Vector<double> thisRow(3);
       thisRow=0.0;
       //UNUSED: uInt i;
-      Matrix<Double> uvw;
+      Matrix<double> uvw;
       uvw=uvwcomp[icomp];
-      Vector<Double> dphase;
+      Vector<double> dphase;
       dphase=dphasecomp[icomp];
       component.visibility(dVis, uvw, frequency);
-      Double phaseMult;
-      Double phase;
-      uInt realrow;
+      double phaseMult;
+      double phase;
+      unsigned int realrow;
       //// Loop over all rows
-      for (uInt r = 0; r < nrows ; r++) {
+      for (unsigned int r = 0; r < nrows ; r++) {
 	phaseMult = dphase(r);
 	realrow=r+startrow;
-	for (uInt chn = 0; chn < nchan; chn++) {
+	for (unsigned int chn = 0; chn < nchan; chn++) {
 	  phase = phaseMult * invLambda(chn);	
 	  Complex phasor(cos(phase), sin(phase));
-	  for (uInt pol=0; pol < npol; pol++) {
+	  for (unsigned int pol=0; pol < npol; pol++) {
 	    const DComplex& val = dVis(corrType(pol), chn, r);
 	    modData[realrow*npol*nchan+chn*npol + pol] += Complex(val.real(), val.imag()) * conj(phasor);
 	  }

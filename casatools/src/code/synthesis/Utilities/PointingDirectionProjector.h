@@ -12,76 +12,76 @@ public:
   Projector();
   virtual ~Projector() {
   }
-  void setDirection(const casacore::Matrix<casacore::Double> &dir);
-  void setReferenceCoordinate(casacore::Double const lat, casacore::Double const lon);
-  void setReferencePixel(casacore::Double const refx, casacore::Double const refy);
+  void setDirection(const casacore::Matrix<double> &dir);
+  void setReferenceCoordinate(double const lat, double const lon);
+  void setReferencePixel(double const refx, double const refy);
   void unsetReferenceCoordinate();
   void unsetReferencePixel();
-  casacore::Bool isReferenceCoordinateSet() const {return user_defined_center_;}
-  casacore::Bool isReferencePixelSet() const {return user_defined_pcenter_;}
-  void getUserDefinedReferenceCoordinate(casacore::Double &lat, casacore::Double &lon) {
+  bool isReferenceCoordinateSet() const {return user_defined_center_;}
+  bool isReferencePixelSet() const {return user_defined_pcenter_;}
+  void getUserDefinedReferenceCoordinate(double &lat, double &lon) {
     lat = cenx_user_;
     lon = ceny_user_;
   }
-  void getUserDefinedReferencePixel(casacore::Double &refx, casacore::Double &refy) {
+  void getUserDefinedReferencePixel(double &refx, double &refy) {
     refx = pcenx_user_;
     refy = pceny_user_;
   }
-  virtual const casacore::Matrix<casacore::Double>& project() = 0;
+  virtual const casacore::Matrix<double>& project() = 0;
 protected:
   // From asap/src/MathUtils
-  void rotateRA(casacore::Vector<casacore::Double> &v);
+  void rotateRA(casacore::Vector<double> &v);
   // casacore::Input data
-  casacore::Matrix<casacore::Double> dir_;
+  casacore::Matrix<double> dir_;
 
   // logging
   casacore::LogIO os_;
 
 private:
   // private attributes
-  casacore::Double cenx_user_;
-  casacore::Double ceny_user_;
-  casacore::Bool user_defined_center_;
-  casacore::Double pcenx_user_;
-  casacore::Double pceny_user_;
-  casacore::Bool user_defined_pcenter_;
+  double cenx_user_;
+  double ceny_user_;
+  bool user_defined_center_;
+  double pcenx_user_;
+  double pceny_user_;
+  bool user_defined_pcenter_;
 };
 
 class OrthographicProjector: public Projector {
 public:
-  OrthographicProjector(casacore::Float pixel_scale = 0.5);
+  OrthographicProjector(float pixel_scale = 0.5);
   virtual ~OrthographicProjector();
-  const casacore::Matrix<casacore::Double>& project();
-  const casacore::Vector<casacore::Double>& p_center() const {
+  const casacore::Matrix<double>& project();
+  const casacore::Vector<double>& p_center() const {
     return p_center_;
   }
-  const casacore::Vector<casacore::Double>& p_size() const {
+  const casacore::Vector<double>& p_size() const {
     return p_size_;
   }
-  casacore::Double pixel_size() const {
+  double pixel_size() const {
     return dy_;
   }
 
 private:
   void scale_and_center();
   // options
-  casacore::Float pixel_scale_;
+  float pixel_scale_;
   // pixel info
-  casacore::Double cenx_;
-  casacore::Double ceny_;
-  casacore::Double pcenx_;
-  casacore::Double pceny_;
-  casacore::uInt nx_;
-  casacore::uInt ny_;
-  casacore::Double dx_;
-  casacore::Double dy_;
+  double cenx_;
+  double ceny_;
+  double pcenx_;
+  double pceny_;
+  unsigned int nx_;
+  unsigned int ny_;
+  double dx_;
+  double dy_;
 
   // storage for projection
-  casacore::Matrix<casacore::Double> pdir_;
+  casacore::Matrix<double> pdir_;
 
   // projection parameters computed from input directions
-  casacore::Vector<casacore::Double> p_center_;
-  casacore::Vector<casacore::Double> p_size_;
+  casacore::Vector<double> p_center_;
+  casacore::Vector<double> p_size_;
 };
 
 } // end of namespace casa

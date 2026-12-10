@@ -111,7 +111,7 @@ class CalInterpolation
   virtual CalInterpolation& operator= (const CalInterpolation& other);
 
   // Set interpolation axes
-  virtual void setAxes (const casacore::Vector<casacore::Int>& axes) {axes_p = axes;}
+  virtual void setAxes (const casacore::Vector<int>& axes) {axes_p = axes;}
 
   // Set interpolation type
   virtual void setType (const Type& type) {type_p = type;};
@@ -125,7 +125,7 @@ class CalInterpolation
     {windows_p = windows;};
 
   // Set polynomial order
-  virtual void setNpoly (const casacore::Int& npoly) {npoly_p = npoly;};
+  virtual void setNpoly (const int& npoly) {npoly_p = npoly;};
 
   // Set interpolation index mapping
   virtual void setIndexMap (const casacore::Vector<casacore::MSSelection>& msIndex,
@@ -133,8 +133,8 @@ class CalInterpolation
     {msIndex_p = msIndex; calIndex_p = calIndex;};   
 
   // Get number and type of interpolation axes
-  virtual casacore::Vector<casacore::Int> axes() {return axes_p;};
-  virtual casacore::Int nAxes() {return axes_p.nelements();};
+  virtual casacore::Vector<int> axes() {return axes_p;};
+  virtual int nAxes() {return axes_p.nelements();};
 
   // Get interpolation type
   virtual Type type() {return type_p;};
@@ -146,7 +146,7 @@ class CalInterpolation
   virtual casacore::Vector<casacore::Quantity> windows() {return windows_p;};
 
   // Get polynomial order
-  virtual casacore::Int nPoly() {return npoly_p;};
+  virtual int nPoly() {return npoly_p;};
 
   // Get interpolation index mapping
   virtual casacore::Vector<casacore::MSSelection> msIndex() {return msIndex_p;};
@@ -156,7 +156,7 @@ class CalInterpolation
 
  private:
   // Interpolation axes
-  casacore::Vector<casacore::Int> axes_p;
+  casacore::Vector<int> axes_p;
 
   // Interpolation type
   Type type_p;
@@ -168,7 +168,7 @@ class CalInterpolation
   casacore::Vector<casacore::Quantity> windows_p;
 
   // casacore::Polynomial order
-  casacore::Int npoly_p;
+  int npoly_p;
 
   // Interpolation index mapping
   casacore::Vector<casacore::MSSelection> msIndex_p, calIndex_p;

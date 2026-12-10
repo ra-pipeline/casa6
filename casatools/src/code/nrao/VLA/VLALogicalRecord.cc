@@ -78,26 +78,26 @@ ByteSource& VLALogicalRecord::logicalRecord() {
   return itsRecordPtr->logicalRecord();
 }
 
-Bool VLALogicalRecord::read() {
+bool VLALogicalRecord::read() {
   DebugAssert(isValid(), AipsError);
   if (itsRecordPtr->read() == false) return false;
   ByteSource& itsRecord = itsRecordPtr->logicalRecord();
   itsRCA.attach(itsRecord);
   itsSDA.attach(itsRecord, itsRCA.SDAOffset());
-  const uInt nant = itsRCA.nAntennas();
+  const unsigned int nant = itsRCA.nAntennas();
   itsADA.resize(nant, false, false);
-  for (uInt i = 0; i < nant; i++) {
+  for (unsigned int i = 0; i < nant; i++) {
     itsADA[i].attach(itsRecord, itsRCA.ADAOffset(i));
   }
-  for (uInt i = 0; i < 4; i++) {
-    const uInt nchan = itsSDA.trueChannels(VLAEnum::CDA(i));
-    const uInt size = itsRCA.CDABaselineBytes(i);
+  for (unsigned int i = 0; i < 4; i++) {
+    const unsigned int nchan = itsSDA.trueChannels(VLAEnum::CDA(i));
+    const unsigned int size = itsRCA.CDABaselineBytes(i);
     itsCDA[i].attach(itsRecord, itsRCA.CDAOffset(i), size, nant, nchan);
   }
   return true;
 }
 
-Bool VLALogicalRecord::isValid() const {
+bool VLALogicalRecord::isValid() const {
   return itsRecordPtr != nullptr;
 }
 
@@ -111,13 +111,13 @@ const VLASDA& VLALogicalRecord::SDA() const {
   return itsSDA;
 }
 
-const VLACDA& VLALogicalRecord::CDA(uInt which) const {
+const VLACDA& VLALogicalRecord::CDA(unsigned int which) const {
   DebugAssert(isValid(), AipsError);
   DebugAssert(which < 4, AipsError);
   return itsCDA[which];
 }
 
-const VLAADA& VLALogicalRecord::ADA(uInt which) const {
+const VLAADA& VLALogicalRecord::ADA(unsigned int which) const {
   DebugAssert(isValid(), AipsError);
   DebugAssert(which < itsRCA.nAntennas(), AipsError);
   return itsADA[which];
@@ -125,11 +125,11 @@ const VLAADA& VLALogicalRecord::ADA(uInt which) const {
 
 
 Vector<Stokes::StokesTypes> 
-VLALogicalRecord::polarisations(VLAEnum::CDA cda, uInt ant1, uInt ant2) const {
+VLALogicalRecord::polarisations(VLAEnum::CDA cda, unsigned int ant1, unsigned int ant2) const {
   const Matrix<VLAEnum::IF> ifs = itsSDA.ifUsage(cda);
-  const uInt nPol = ifs.ncolumn();
+  const unsigned int nPol = ifs.ncolumn();
   Vector<Stokes::StokesTypes> retVal(nPol);
-  for (uInt p = 0; p < nPol; p++) {
+  for (unsigned int p = 0; p < nPol; p++) {
     const Stokes::StokesTypes if1= itsADA[ant1].ifPol(ifs(0,p));
     const Stokes::StokesTypes if2= itsADA[ant2].ifPol(ifs(1,p));
     if ((if1 == Stokes::RCircular) && (if2 == Stokes::RCircular)) {

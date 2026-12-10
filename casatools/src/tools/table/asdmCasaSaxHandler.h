@@ -47,21 +47,21 @@ class asdmCasaSaxHandler : public DefaultHandler {
 		void setDescriptor (const casacore::String tabName);
                 int countIt(char *str);
                 casacore::Array<casacore::String> sSplit(char *str);
-                casacore::Array<casacore::Double> sSplit_d(char *str);
-                casacore::Array<casacore::Int>    sSplit_i(char *str);
+                casacore::Array<double> sSplit_d(char *str);
+                casacore::Array<int>    sSplit_i(char *str);
 
-		void    assignColumn(char *str, casacore::Array<casacore::Double> &doubleColumn);
-                void    assignColumn(char *str, casacore::Array<casacore::Int> &intColumn);
+		void    assignColumn(char *str, casacore::Array<double> &doubleColumn);
+                void    assignColumn(char *str, casacore::Array<int> &intColumn);
                 void    assignColumn(char *str, casacore::Array<casacore::String> &stringColumn);
-                void    assignColumn(char *str, casacore::Array<casacore::Bool> &stringColumn);
+                void    assignColumn(char *str, casacore::Array<bool> &stringColumn);
                 void    assignColumn(char *str, casacore::Array<casacore::Complex> &stringColumn);
 
 	private :
-		casacore::Bool flagIn;
-		casacore::Bool isRow;
-		casacore::Bool itsEntityRef;
-                casacore::Int  nRow;
-		casacore::Int nElements;
+		bool flagIn;
+		bool isRow;
+		bool itsEntityRef;
+                int  nRow;
+		int nElements;
 		casacore::String itsElement;
 		casacore::String currentElement;
 		casacore::String valueName;
@@ -71,7 +71,7 @@ class asdmCasaSaxHandler : public DefaultHandler {
 		casacore::Table &itsTable;
 		std::string  itsTag;
 		std::string  tagList;
-                const casacore::Int nMaxBuffer;
+                const int nMaxBuffer;
                 
 
 		//
@@ -97,14 +97,14 @@ class asdmCasaSaxHandler : public DefaultHandler {
 	        //Scan table definition
 		//
 		casacore::ScalarColumn<casacore::String> execBlockId;
-                casacore::ScalarColumn<casacore::Int>    scanNumber;
+                casacore::ScalarColumn<int>    scanNumber;
                 casacore::ScalarColumn<casacore::String> startTime;
                 casacore::ScalarColumn<casacore::String> endTime;
-                casacore::ScalarColumn<casacore::Int>    numSubScan;
-                casacore::ScalarColumn<casacore::Int>    numIntent;
+                casacore::ScalarColumn<int>    numSubScan;
+                casacore::ScalarColumn<int>    numIntent;
                 casacore::ArrayColumn<casacore::String>  scanIntent;
-                casacore::ScalarColumn<casacore::Bool>   flagRow;
-                casacore::ScalarColumn<casacore::Int>    numField;
+                casacore::ScalarColumn<bool>   flagRow;
+                casacore::ScalarColumn<int>    numField;
                 casacore::ScalarColumn<casacore::String> sourceName;
                 casacore::ArrayColumn<casacore::String>  fieldName;
 
@@ -114,29 +114,29 @@ class asdmCasaSaxHandler : public DefaultHandler {
                 casacore::ScalarColumn<casacore::String> fieldId;
                 casacore::ScalarColumn<casacore::String> time;
                 casacore::ArrayColumn<casacore::String>  stateId;
-                casacore::ScalarColumn<casacore::Int>    subscanNumber;
-                casacore::ScalarColumn<casacore::Int>    integrationNumber;
-                casacore::ArrayColumn<casacore::Double>  uvw;
+                casacore::ScalarColumn<int>    subscanNumber;
+                casacore::ScalarColumn<int>    integrationNumber;
+                casacore::ArrayColumn<double>  uvw;
                 casacore::ArrayColumn<casacore::String>  exposure;
                 casacore::ArrayColumn<casacore::String>  timeCentroid;
                 casacore::ScalarColumn<casacore::String>  dataOid;
-                casacore::ArrayColumn<casacore::Int>     flagAnt;
-                casacore::ArrayColumn<casacore::Int>     flagPol;
-                casacore::ArrayColumn<casacore::Int>     flagBaseband;
+                casacore::ArrayColumn<int>     flagAnt;
+                casacore::ArrayColumn<int>     flagPol;
+                casacore::ArrayColumn<int>     flagBaseband;
                 casacore::ScalarColumn<casacore::String> interval;
-                casacore::ScalarColumn<casacore::Int>    subintegrationNumber;
+                casacore::ScalarColumn<int>    subintegrationNumber;
                
                 //AlmaCorrelatorModeId Table
 
                 casacore::ScalarColumn<casacore::String> almaCorrelatorModeId;
-                casacore::ScalarColumn<casacore::Int>    numBaseband;
-                casacore::ArrayColumn<casacore::Int>     basebandIndex;
+                casacore::ScalarColumn<int>    numBaseband;
+                casacore::ArrayColumn<int>     basebandIndex;
                 casacore::ScalarColumn<casacore::String> accumMode;
-                casacore::ArrayColumn<casacore::Int>     basebandConfig;
-                casacore::ScalarColumn<casacore::Int>    binMode;
-                casacore::ScalarColumn<casacore::Bool>   quantization;
+                casacore::ArrayColumn<int>     basebandConfig;
+                casacore::ScalarColumn<int>    binMode;
+                casacore::ScalarColumn<bool>   quantization;
                 casacore::ScalarColumn<casacore::String> windowFunction;
-                casacore::ArrayColumn<casacore::Int>     axesOrderArray;
+                casacore::ArrayColumn<int>     axesOrderArray;
 
 		//Antenna Table
 
@@ -144,13 +144,13 @@ class asdmCasaSaxHandler : public DefaultHandler {
                 casacore::ScalarColumn<casacore::String> stationId;
                 casacore::ScalarColumn<casacore::String> name;
                 casacore::ScalarColumn<casacore::String> type;
-                casacore::ScalarColumn<casacore::Double> xPosition;
-                casacore::ScalarColumn<casacore::Double> yPosition;
-                casacore::ScalarColumn<casacore::Double> zPosition;
-                casacore::ScalarColumn<casacore::Double> xOffset;
-                casacore::ScalarColumn<casacore::Double> yOffset;
-                casacore::ScalarColumn<casacore::Double> zOffset;
-                casacore::ScalarColumn<casacore::Double> dishDiameter;
+                casacore::ScalarColumn<double> xPosition;
+                casacore::ScalarColumn<double> yPosition;
+                casacore::ScalarColumn<double> zPosition;
+                casacore::ScalarColumn<double> xOffset;
+                casacore::ScalarColumn<double> yOffset;
+                casacore::ScalarColumn<double> zOffset;
+                casacore::ScalarColumn<double> dishDiameter;
                 casacore::ScalarColumn<casacore::String> assocAntennaId;
 
                 //ConfigDescription Table
@@ -159,16 +159,16 @@ class asdmCasaSaxHandler : public DefaultHandler {
                 
                 casacore::ArrayColumn <casacore::String>  dataDescriptionId;
                 casacore::ArrayColumn <casacore::String>  antennaIdAUX;
-                casacore::ArrayColumn <casacore::Int>     feedId;
+                casacore::ArrayColumn <int>     feedId;
                 casacore::ScalarColumn<casacore::String>  processorId;
                 casacore::ArrayColumn <casacore::String>  switchCycleId;
-                casacore::ScalarColumn<casacore::Int>     numAntenna;
-                casacore::ScalarColumn<casacore::Int>     numFeed;
-                casacore::ArrayColumn <casacore::Int>     numSubBand;
-                casacore::ScalarColumn<casacore::Int>     correlationMode;
-                casacore::ScalarColumn<casacore::Int>     atmPhaseCode;
-                casacore::ArrayColumn <casacore::Int>     phasedArrayList;
-                casacore::ArrayColumn <casacore::Bool>    flagAntAUX;
+                casacore::ScalarColumn<int>     numAntenna;
+                casacore::ScalarColumn<int>     numFeed;
+                casacore::ArrayColumn <int>     numSubBand;
+                casacore::ScalarColumn<int>     correlationMode;
+                casacore::ScalarColumn<int>     atmPhaseCode;
+                casacore::ArrayColumn <int>     phasedArrayList;
+                casacore::ArrayColumn <bool>    flagAntAUX;
 		
 		//DataDescription Table
 
@@ -180,56 +180,56 @@ class asdmCasaSaxHandler : public DefaultHandler {
 
                 casacore::ScalarColumn<casacore::String> telescopeName;
                 casacore::ScalarColumn<casacore::String> configName;
-                casacore::ScalarColumn<casacore::Double> baseRangeMin;
-                casacore::ScalarColumn<casacore::Double> baseRangeMax;
-                casacore::ScalarColumn<casacore::Double> baseRangeMinor;
-                casacore::ScalarColumn<casacore::Double> baseRangeMajor;
-                casacore::ScalarColumn<casacore::Double> basePa;
+                casacore::ScalarColumn<double> baseRangeMin;
+                casacore::ScalarColumn<double> baseRangeMax;
+                casacore::ScalarColumn<double> baseRangeMinor;
+                casacore::ScalarColumn<double> baseRangeMajor;
+                casacore::ScalarColumn<double> basePa;
                 casacore::ScalarColumn<casacore::String> timeInterval;
                 casacore::ScalarColumn<casacore::String> observerName;
                 casacore::ArrayColumn<casacore::String>  observingLog;
                 casacore::ArrayColumn<casacore::String>  schedulerMode;
                 casacore::ScalarColumn<casacore::String> projectId;
-                casacore::ScalarColumn<casacore::Double> siteLongitude;
-                casacore::ScalarColumn<casacore::Double> siteLatitude;
-                casacore::ScalarColumn<casacore::Double> siteAltitude;
+                casacore::ScalarColumn<double> siteLongitude;
+                casacore::ScalarColumn<double> siteLatitude;
+                casacore::ScalarColumn<double> siteAltitude;
                 casacore::ScalarColumn<casacore::String> execBlockUID;
-                casacore::ScalarColumn<casacore::Bool>   aborted;
+                casacore::ScalarColumn<bool>   aborted;
 
 		//Feed Table
 
-                casacore::ScalarColumn<casacore::Int>    feedIdFT;
-                casacore::ArrayColumn<casacore::Int>     receiverId;
-                casacore::ScalarColumn<casacore::Int>    numReceptors;
-                casacore::ArrayColumn<casacore::Double>  beamOffset;
-                casacore::ArrayColumn<casacore::Double>  focusReference;
+                casacore::ScalarColumn<int>    feedIdFT;
+                casacore::ArrayColumn<int>     receiverId;
+                casacore::ScalarColumn<int>    numReceptors;
+                casacore::ArrayColumn<double>  beamOffset;
+                casacore::ArrayColumn<double>  focusReference;
                 casacore::ArrayColumn<casacore::String>  polarizationType;
                 casacore::ArrayColumn<casacore::Complex> polResponse;
-                casacore::ArrayColumn<casacore::Double>  receptorAngle;
+                casacore::ArrayColumn<double>  receptorAngle;
                 casacore::ArrayColumn<casacore::String>  beamId;
-                casacore::ScalarColumn<casacore::Int>    feedNum;
-                casacore::ScalarColumn<casacore::Float>  illumOffset;
-                casacore::ScalarColumn<casacore::Float>  illumOffsetPa;
+                casacore::ScalarColumn<int>    feedNum;
+                casacore::ScalarColumn<float>  illumOffset;
+                casacore::ScalarColumn<float>  illumOffsetPa;
 
 	        //Field Table
 
                 casacore::ScalarColumn<casacore::String> fieldNameAUX;
                 casacore::ScalarColumn<casacore::String> code;
-                casacore::ScalarColumn<casacore::Int>    numPoly;
-                casacore::ArrayColumn<casacore::Double>  delayDir;
-                casacore::ArrayColumn<casacore::Double>  phaseDir;
-                casacore::ArrayColumn<casacore::Double>  referenceDir;
+                casacore::ScalarColumn<int>    numPoly;
+                casacore::ArrayColumn<double>  delayDir;
+                casacore::ArrayColumn<double>  phaseDir;
+                casacore::ArrayColumn<double>  referenceDir;
                 casacore::ArrayColumn<casacore::String>  assocFieldId;
                 casacore::ScalarColumn<casacore::String> ephemerisId;
-                casacore::ScalarColumn<casacore::Int>    sourceId;
+                casacore::ScalarColumn<int>    sourceId;
                 casacore::ScalarColumn<casacore::String> assocNature;
 
 		//Polarization Table
 
 		casacore::ScalarColumn<casacore::String> polarizationId;
-                casacore::ScalarColumn<casacore::Int>    numCorr;
-                casacore::ArrayColumn<casacore::Int>     corrType;
-                casacore::ArrayColumn<casacore::Int>     corrProduct;
+                casacore::ScalarColumn<int>    numCorr;
+                casacore::ArrayColumn<int>     corrType;
+                casacore::ArrayColumn<int>     corrProduct;
 
                 //Processor Table
 
@@ -237,16 +237,16 @@ class asdmCasaSaxHandler : public DefaultHandler {
 
 		//Reciever Table
 
-                casacore::ScalarColumn<casacore::Int>    receiverIdAUX;
-                casacore::ScalarColumn<casacore::Int>    numLo;
+                casacore::ScalarColumn<int>    receiverIdAUX;
+                casacore::ScalarColumn<int>    numLo;
                 casacore::ScalarColumn<casacore::String> frequencyBand;
-                casacore::ArrayColumn<casacore::Double>  freqLo;
-                casacore::ScalarColumn<casacore::Double> stability;
-                casacore::ArrayColumn<casacore::Int>     sidebandLo;
-                casacore::ScalarColumn<casacore::Double> tDewar;
+                casacore::ArrayColumn<double>  freqLo;
+                casacore::ScalarColumn<double> stability;
+                casacore::ArrayColumn<int>     sidebandLo;
+                casacore::ScalarColumn<double> tDewar;
                 casacore::ScalarColumn<casacore::String> stabilityDuration;
                 casacore::ScalarColumn<casacore::String> dewarName;
-                casacore::ScalarColumn<casacore::Bool>   stabilityflag;
+                casacore::ScalarColumn<bool>   stabilityflag;
 
 		//SBSummary Table
 
@@ -255,75 +255,75 @@ class asdmCasaSaxHandler : public DefaultHandler {
                 casacore::ScalarColumn<casacore::String> sbIntent;
                 casacore::ScalarColumn<casacore::String> sbType;
                 casacore::ScalarColumn<casacore::String> sbDuration;
-                casacore::ScalarColumn<casacore::Int>    numScan;
-                casacore::ScalarColumn<casacore::Int>    numberRepeats;
+                casacore::ScalarColumn<int>    numScan;
+                casacore::ScalarColumn<int>    numberRepeats;
                 casacore::ArrayColumn<casacore::String>  weatherConstraint;
                 casacore::ArrayColumn<casacore::String>  scienceGoal;
-                casacore::ScalarColumn<casacore::Double> raCenter;
-                casacore::ScalarColumn<casacore::Double> decCenter;
-                casacore::ScalarColumn<casacore::Double> frequency;
+                casacore::ScalarColumn<double> raCenter;
+                casacore::ScalarColumn<double> decCenter;
+                casacore::ScalarColumn<double> frequency;
                 casacore::ArrayColumn<casacore::String>  observingMode;
 
 		//Source Table
 
-                casacore::ScalarColumn<casacore::Int>    numLines;
-                casacore::ArrayColumn<casacore::Double>  direction;
-                casacore::ArrayColumn<casacore::Double>  properMotion;
-                casacore::ScalarColumn<casacore::Int>    sourceParameterId;
+                casacore::ScalarColumn<int>    numLines;
+                casacore::ArrayColumn<double>  direction;
+                casacore::ArrayColumn<double>  properMotion;
+                casacore::ScalarColumn<int>    sourceParameterId;
                 casacore::ScalarColumn<casacore::String> catalog;
-                casacore::ScalarColumn<casacore::Int>    calibrationGroup;
-                casacore::ArrayColumn<casacore::Double>  position;
+                casacore::ScalarColumn<int>    calibrationGroup;
+                casacore::ArrayColumn<double>  position;
                 casacore::ArrayColumn<casacore::String>  transition;
-                casacore::ArrayColumn<casacore::Double>  restFrequency;
-                casacore::ArrayColumn<casacore::Double>  sysVel;
+                casacore::ArrayColumn<double>  restFrequency;
+                casacore::ArrayColumn<double>  sysVel;
                 casacore::ScalarColumn<casacore::String> sourceModel;
-                casacore::ScalarColumn<casacore::Double> deltaVel;
-                casacore::ArrayColumn<casacore::Double>  rangeVel;
+                casacore::ScalarColumn<double> deltaVel;
+                casacore::ArrayColumn<double>  rangeVel;
 
 		//SpectralWindow Table
 
-                casacore::ScalarColumn<casacore::Int>    numChan;
-                casacore::ScalarColumn<casacore::Double> refFreq;
-                casacore::ArrayColumn<casacore::Double>  chanFreq;
-                casacore::ArrayColumn<casacore::Double>  chanWidth;
-                casacore::ArrayColumn<casacore::Double>  effectiveBw;
-                casacore::ArrayColumn<casacore::Double>  resolution;
-                casacore::ScalarColumn<casacore::Double> totBandwidth;
-                casacore::ScalarColumn<casacore::Int>    netSideband;
+                casacore::ScalarColumn<int>    numChan;
+                casacore::ScalarColumn<double> refFreq;
+                casacore::ArrayColumn<double>  chanFreq;
+                casacore::ArrayColumn<double>  chanWidth;
+                casacore::ArrayColumn<double>  effectiveBw;
+                casacore::ArrayColumn<double>  resolution;
+                casacore::ScalarColumn<double> totBandwidth;
+                casacore::ScalarColumn<int>    netSideband;
                 casacore::ArrayColumn<casacore::String>  assocSpectralWindowId;
-                casacore::ScalarColumn<casacore::Int>    dopplerId;
-                casacore::ScalarColumn<casacore::Int>    measFreqRef;
-                casacore::ScalarColumn<casacore::Int>    bbcNo;
-                casacore::ScalarColumn<casacore::Int>    bbcSideband;
-                casacore::ScalarColumn<casacore::Int>    ifConvChain;
-                casacore::ScalarColumn<casacore::Int>    freqGroup;
+                casacore::ScalarColumn<int>    dopplerId;
+                casacore::ScalarColumn<int>    measFreqRef;
+                casacore::ScalarColumn<int>    bbcNo;
+                casacore::ScalarColumn<int>    bbcSideband;
+                casacore::ScalarColumn<int>    ifConvChain;
+                casacore::ScalarColumn<int>    freqGroup;
                 casacore::ScalarColumn<casacore::String> freqGroupName;
                 casacore::ArrayColumn<casacore::String>  assocNatureAUX;
 
 		//State Table
 
                 casacore::ScalarColumn<casacore::String> stateIdAUX;
-                casacore::ScalarColumn<casacore::Bool>   sig;
-                casacore::ScalarColumn<casacore::Bool>   ref;
-                casacore::ScalarColumn<casacore::Int>    calloadNum;
+                casacore::ScalarColumn<bool>   sig;
+                casacore::ScalarColumn<bool>   ref;
+                casacore::ScalarColumn<int>    calloadNum;
                 casacore::ScalarColumn<casacore::String> obsMode;
                 casacore::ScalarColumn<casacore::String> obsIntent;
-                casacore::ScalarColumn<casacore::Float>  weight;
+                casacore::ScalarColumn<float>  weight;
 
 		//Subscan Table
 
                 casacore::ScalarColumn<casacore::String> subscanIntent;
-                casacore::ScalarColumn<casacore::Int>    numberIntegration;
-                casacore::ArrayColumn<casacore::Int>     numberSubintegration;
+                casacore::ScalarColumn<int>    numberIntegration;
+                casacore::ArrayColumn<int>     numberSubintegration;
                 casacore::ScalarColumn<casacore::String> subscanMode;
 
 		//SwitchCycle Table
 
                 casacore::ScalarColumn<casacore::String> switchCycleIdAUX;
-                casacore::ScalarColumn<casacore::Int>    numStep;
-                casacore::ArrayColumn<casacore::Double>   weightArray;
-                casacore::ArrayColumn<casacore::Double>  offsetArray;
-                casacore::ArrayColumn<casacore::Double>  freqOffsetArray;
+                casacore::ScalarColumn<int>    numStep;
+                casacore::ArrayColumn<double>   weightArray;
+                casacore::ArrayColumn<double>  offsetArray;
+                casacore::ArrayColumn<double>  freqOffsetArray;
 
 		//CalCurve Table
 
@@ -333,8 +333,8 @@ class asdmCasaSaxHandler : public DefaultHandler {
                 casacore::ScalarColumn<casacore::String> startValidTime;
                 casacore::ScalarColumn<casacore::String> endValidTime;
                 casacore::ScalarColumn<casacore::String> typeCurve;
-                casacore::ArrayColumn<casacore::Double>  curve;
-                casacore::ArrayColumn<casacore::Double>  frequencyRange;
+                casacore::ArrayColumn<double>  curve;
+                casacore::ArrayColumn<double>  frequencyRange;
                 casacore::ScalarColumn<casacore::String> refAntennaName;
                 casacore::ScalarColumn<casacore::String> receiverBand;
                 casacore::ScalarColumn<casacore::String> timeOrigin;
@@ -342,12 +342,12 @@ class asdmCasaSaxHandler : public DefaultHandler {
 
 		//CalData Table
 
-                casacore::ArrayColumn<casacore::Int>     scanSet;
+                casacore::ArrayColumn<int>     scanSet;
                 casacore::ScalarColumn<casacore::String> calType;
                 casacore::ScalarColumn<casacore::String> startTimeObserved;
                 casacore::ScalarColumn<casacore::String> endTimeObserved;
                 casacore::ScalarColumn<casacore::String> calDataType;
-                casacore::ScalarColumn<casacore::Int>    frequencyGroup;
+                casacore::ScalarColumn<int>    frequencyGroup;
                 casacore::ArrayColumn<casacore::String>  fieldCode;
                 casacore::ArrayColumn<casacore::String>  sourceNameAUX;
                 casacore::ArrayColumn<casacore::String>  sourceCode;
@@ -357,18 +357,18 @@ class asdmCasaSaxHandler : public DefaultHandler {
 		//CalPhase Table
 
                 casacore::ScalarColumn<casacore::String> basebandName;
-                casacore::ScalarColumn<casacore::Int>    numBaseline;
+                casacore::ScalarColumn<int>    numBaseline;
                 casacore::ArrayColumn<casacore::String>  antennaNames;
-                casacore::ArrayColumn<casacore::Double>  decorrelationFactor;
-                casacore::ArrayColumn<casacore::Double>  uncorrPhaseRms;
-                casacore::ArrayColumn<casacore::Double>  corrPhaseRms;
-                casacore::ArrayColumn<casacore::Double>  statPhaseRms;
-                casacore::ArrayColumn<casacore::Bool>    corrValidity;
+                casacore::ArrayColumn<double>  decorrelationFactor;
+                casacore::ArrayColumn<double>  uncorrPhaseRms;
+                casacore::ArrayColumn<double>  corrPhaseRms;
+                casacore::ArrayColumn<double>  statPhaseRms;
+                casacore::ArrayColumn<bool>    corrValidity;
 
 		//CalReduction Table
 
-                casacore::ScalarColumn<casacore::Int>    numApplied;
-                casacore::ScalarColumn<casacore::Int>    numParam;
+                casacore::ScalarColumn<int>    numApplied;
+                casacore::ScalarColumn<int>    numParam;
                 casacore::ScalarColumn<casacore::String> timeReduced;
                 casacore::ArrayColumn<casacore::String>  calAppliedArray;
                 casacore::ArrayColumn<casacore::String>  paramSet;
@@ -379,188 +379,188 @@ class asdmCasaSaxHandler : public DefaultHandler {
 
 		//CalSeeingTable
 
-                casacore::ScalarColumn<casacore::Int>    numBaseLength;
-                casacore::ArrayColumn<casacore::Double>  baseLength;
-                casacore::ScalarColumn<casacore::Double> seeing;
-                casacore::ScalarColumn<casacore::Double> seeingFrequency;
-                casacore::ScalarColumn<casacore::Double> seeingFreqBandwidth;
-                casacore::ScalarColumn<casacore::Double> exponent;
+                casacore::ScalarColumn<int>    numBaseLength;
+                casacore::ArrayColumn<double>  baseLength;
+                casacore::ScalarColumn<double> seeing;
+                casacore::ScalarColumn<double> seeingFrequency;
+                casacore::ScalarColumn<double> seeingFreqBandwidth;
+                casacore::ScalarColumn<double> exponent;
 
 		//CalAtmosphere Table
 
-                casacore::ScalarColumn<casacore::Int>    numFreq;
-                casacore::ArrayColumn<casacore::Double>  frequencySpectrum;
+                casacore::ScalarColumn<int>    numFreq;
+                casacore::ArrayColumn<double>  frequencySpectrum;
                 casacore::ScalarColumn<casacore::String> syscalType;
-                casacore::ArrayColumn<casacore::Double>  tSysSpectrum;
-                casacore::ArrayColumn<casacore::Double>  tRecSpectrum;
-                casacore::ArrayColumn<casacore::Double>  tAtmSpectrum;
-                casacore::ArrayColumn<casacore::Double>  tauSpectrum;
-                casacore::ArrayColumn<casacore::Double>  sbGainSpectrum;
-                casacore::ArrayColumn<casacore::Double>  forwardEffSpectrum;
-                casacore::ScalarColumn<casacore::Double> groundPressure;
-                casacore::ScalarColumn<casacore::Double> groundTemperature;
-                casacore::ScalarColumn<casacore::Double> groundRelHumidity;
-                casacore::ArrayColumn<casacore::Double>  tSys;
-                casacore::ArrayColumn<casacore::Double>  tRec;
-                casacore::ArrayColumn<casacore::Double>  tAtm;
-                casacore::ArrayColumn<casacore::Double>  sbGain;
-                casacore::ArrayColumn<casacore::Double>  water;
-                casacore::ArrayColumn<casacore::Double>  forwardEfficiency;
-                casacore::ArrayColumn<casacore::Double>  tau;
+                casacore::ArrayColumn<double>  tSysSpectrum;
+                casacore::ArrayColumn<double>  tRecSpectrum;
+                casacore::ArrayColumn<double>  tAtmSpectrum;
+                casacore::ArrayColumn<double>  tauSpectrum;
+                casacore::ArrayColumn<double>  sbGainSpectrum;
+                casacore::ArrayColumn<double>  forwardEffSpectrum;
+                casacore::ScalarColumn<double> groundPressure;
+                casacore::ScalarColumn<double> groundTemperature;
+                casacore::ScalarColumn<double> groundRelHumidity;
+                casacore::ArrayColumn<double>  tSys;
+                casacore::ArrayColumn<double>  tRec;
+                casacore::ArrayColumn<double>  tAtm;
+                casacore::ArrayColumn<double>  sbGain;
+                casacore::ArrayColumn<double>  water;
+                casacore::ArrayColumn<double>  forwardEfficiency;
+                casacore::ArrayColumn<double>  tau;
 
 		//CalAmpli Table
 
-                casacore::ArrayColumn<casacore::Double>  apertureEfficiencyError;
-                casacore::ArrayColumn<casacore::Double>  uncorrectedApertureEfficiency;
-                casacore::ArrayColumn<casacore::Double>  correctedApertureEfficiency;
-                casacore::ArrayColumn<casacore::Bool>    correctionValidity;
+                casacore::ArrayColumn<double>  apertureEfficiencyError;
+                casacore::ArrayColumn<double>  uncorrectedApertureEfficiency;
+                casacore::ArrayColumn<double>  correctedApertureEfficiency;
+                casacore::ArrayColumn<bool>    correctionValidity;
 
                 //CalBandpass Table
 
-                casacore::ArrayColumn<casacore::Double>  freqLimits;
-                casacore::ScalarColumn<casacore::Int>    numPhasePoly;
-                casacore::ScalarColumn<casacore::Int>    numAmpliPoly;
-                casacore::ArrayColumn<casacore::Double>  phaseCurve;
-                casacore::ArrayColumn<casacore::Double>  ampliCurve;
+                casacore::ArrayColumn<double>  freqLimits;
+                casacore::ScalarColumn<int>    numPhasePoly;
+                casacore::ScalarColumn<int>    numAmpliPoly;
+                casacore::ArrayColumn<double>  phaseCurve;
+                casacore::ArrayColumn<double>  ampliCurve;
         
                 //AlmaRadiometer Table
 
                 casacore::ScalarColumn<casacore::String> modeId;
-                casacore::ScalarColumn<casacore::Int>    numBand;
+                casacore::ScalarColumn<int>    numBand;
 
 		//CalDelay Table
 
-                casacore::ArrayColumn<casacore::Double>  delayOffset;
-                casacore::ArrayColumn<casacore::Double>  delayError;
-                casacore::ScalarColumn<casacore::Double> crossDelayOffset;
-                casacore::ScalarColumn<casacore::Double> crossDelayOffsetError;
+                casacore::ArrayColumn<double>  delayOffset;
+                casacore::ArrayColumn<double>  delayError;
+                casacore::ScalarColumn<double> crossDelayOffset;
+                casacore::ScalarColumn<double> crossDelayOffsetError;
 
 		//CalDevice Table
 
-                casacore::ScalarColumn<casacore::Int>    numCalload;
-                casacore::ArrayColumn<casacore::Double>  noiseCal;
-                casacore::ArrayColumn<casacore::Double>  temperatureLoad;
-                casacore::ArrayColumn<casacore::Double>  calEff;
+                casacore::ScalarColumn<int>    numCalload;
+                casacore::ArrayColumn<double>  noiseCal;
+                casacore::ArrayColumn<double>  temperatureLoad;
+                casacore::ArrayColumn<double>  calEff;
 
                 //CalFlux Table
 
-                casacore::ScalarColumn<casacore::Int>    numStokes;
-                casacore::ArrayColumn<casacore::Int>     Stokes;
-                casacore::ArrayColumn<casacore::Double>  frequencyAUX;
-                casacore::ArrayColumn<casacore::Double>  frequencyWidth;
-                casacore::ArrayColumn<casacore::Double>  flux;
-                casacore::ArrayColumn<casacore::Double>  fluxError;
+                casacore::ScalarColumn<int>    numStokes;
+                casacore::ArrayColumn<int>     Stokes;
+                casacore::ArrayColumn<double>  frequencyAUX;
+                casacore::ArrayColumn<double>  frequencyWidth;
+                casacore::ArrayColumn<double>  flux;
+                casacore::ArrayColumn<double>  fluxError;
                 casacore::ScalarColumn<casacore::String> fluxMethod;
-                casacore::ArrayColumn<casacore::Double>  size;
-                casacore::ArrayColumn<casacore::Double>  sizeError;
-                casacore::ArrayColumn<casacore::Double>  PA;
-                casacore::ArrayColumn<casacore::Double>  PAError;
+                casacore::ArrayColumn<double>  size;
+                casacore::ArrayColumn<double>  sizeError;
+                casacore::ArrayColumn<double>  PA;
+                casacore::ArrayColumn<double>  PAError;
 
 
                 //CalFocus Table
 
-                casacore::ArrayColumn<casacore::Double>  offset;
-                casacore::ArrayColumn<casacore::Double>  error;
+                casacore::ArrayColumn<double>  offset;
+                casacore::ArrayColumn<double>  error;
                 casacore::ScalarColumn<casacore::String> method;
-                casacore::ArrayColumn<casacore::Double>  pointingDirection;
-                casacore::ArrayColumn<casacore::Bool>    wasFixed;
+                casacore::ArrayColumn<double>  pointingDirection;
+                casacore::ArrayColumn<bool>    wasFixed;
 
 
                 //CalFocusModel Table
 
-                casacore::ScalarColumn<casacore::Int>    numCoeff;
-                casacore::ArrayColumn<casacore::Double>  focusRMS;
+                casacore::ScalarColumn<int>    numCoeff;
+                casacore::ArrayColumn<double>  focusRMS;
                 casacore::ArrayColumn<casacore::String>  coeffName;
                 casacore::ArrayColumn<casacore::String>  coeffFormula;
-                casacore::ArrayColumn<casacore::Double>  coeffValue;
-                casacore::ArrayColumn<casacore::Double>  coeffError;
-                casacore::ArrayColumn<casacore::Bool>    coeffFixed;
+                casacore::ArrayColumn<double>  coeffValue;
+                casacore::ArrayColumn<double>  coeffError;
+                casacore::ArrayColumn<bool>    coeffFixed;
                 casacore::ScalarColumn<casacore::String> focusModel;
-                casacore::ScalarColumn<casacore::Int>    numSourceObs;
+                casacore::ScalarColumn<int>    numSourceObs;
 
 
                 //CalGain Table
 
-                casacore::ArrayColumn<casacore::Double>  gain;
-                casacore::ArrayColumn<casacore::Bool>    gainValid;
-                casacore::ArrayColumn<casacore::Double>  fit;
-                casacore::ArrayColumn<casacore::Double>  fitWeight;
-                casacore::ScalarColumn<casacore::Bool>   totalGainValid;
-                casacore::ScalarColumn<casacore::Double> totalFit;
-                casacore::ScalarColumn<casacore::Double> totalFitWeight;
+                casacore::ArrayColumn<double>  gain;
+                casacore::ArrayColumn<bool>    gainValid;
+                casacore::ArrayColumn<double>  fit;
+                casacore::ArrayColumn<double>  fitWeight;
+                casacore::ScalarColumn<bool>   totalGainValid;
+                casacore::ScalarColumn<double> totalFit;
+                casacore::ScalarColumn<double> totalFitWeight;
 
                 //CalHolography Table
  
-                casacore::ScalarColumn<casacore::Int>    numScrew;
-                casacore::ArrayColumn<casacore::Double>  focusPosition;
-                casacore::ScalarColumn<casacore::Double> rawRms;
-                casacore::ScalarColumn<casacore::Double> weightedRms;
+                casacore::ScalarColumn<int>    numScrew;
+                casacore::ArrayColumn<double>  focusPosition;
+                casacore::ScalarColumn<double> rawRms;
+                casacore::ScalarColumn<double> weightedRms;
                 casacore::ArrayColumn<casacore::String>  screwName;
-                casacore::ArrayColumn<casacore::Double>  screwMotion;
-                casacore::ArrayColumn<casacore::Double>  screwMotionError;
-                casacore::ScalarColumn<casacore::Int>    panelModes;
+                casacore::ArrayColumn<double>  screwMotion;
+                casacore::ArrayColumn<double>  screwMotionError;
+                casacore::ScalarColumn<int>    panelModes;
                 casacore::ScalarColumn<casacore::String> beamMapUID;
                 casacore::ScalarColumn<casacore::String> surfaceMapUID;
 
 
                 //CalPointing Table
 
-                casacore::ArrayColumn<casacore::Double>  collOffset;
-                casacore::ArrayColumn<casacore::Double>  collError;
+                casacore::ArrayColumn<double>  collOffset;
+                casacore::ArrayColumn<double>  collError;
                 casacore::ScalarColumn<casacore::String> pointingMethod;
                 casacore::ScalarColumn<casacore::String> mode;
-                casacore::ArrayColumn<casacore::Double>  beamWidth;
-                casacore::ArrayColumn<casacore::Double>  beamWidthError;
-                casacore::ScalarColumn<casacore::Double> beamPA;
-                casacore::ScalarColumn<casacore::Double> beamPAError;
-                casacore::ScalarColumn<casacore::Double> peakIntensity;
-                casacore::ScalarColumn<casacore::Double> peakIntensityError;
+                casacore::ArrayColumn<double>  beamWidth;
+                casacore::ArrayColumn<double>  beamWidthError;
+                casacore::ScalarColumn<double> beamPA;
+                casacore::ScalarColumn<double> beamPAError;
+                casacore::ScalarColumn<double> peakIntensity;
+                casacore::ScalarColumn<double> peakIntensityError;
 
                 //CalPointingModel Table
 
 
-                casacore::ScalarColumn<casacore::Int>    numObs;
-                casacore::ScalarColumn<casacore::Int>    numFormula;
-                casacore::ScalarColumn<casacore::Double> azimuthRms;
-                casacore::ScalarColumn<casacore::Double> elevationRms;
-                casacore::ScalarColumn<casacore::Double> skyRms;
-                casacore::ArrayColumn<casacore::Double>  coeffVal;
+                casacore::ScalarColumn<int>    numObs;
+                casacore::ScalarColumn<int>    numFormula;
+                casacore::ScalarColumn<double> azimuthRms;
+                casacore::ScalarColumn<double> elevationRms;
+                casacore::ScalarColumn<double> skyRms;
+                casacore::ArrayColumn<double>  coeffVal;
                 casacore::ScalarColumn<casacore::String> pointingModel;
 
 		//CalPosition Table
 
-                casacore::ArrayColumn<casacore::Double>  positionOffset;
-                casacore::ArrayColumn<casacore::Double>  positionErr;
+                casacore::ArrayColumn<double>  positionOffset;
+                casacore::ArrayColumn<double>  positionErr;
                 casacore::ScalarColumn<casacore::String> delayRms;
-                casacore::ScalarColumn<casacore::Double> phaseRms;
-                casacore::ScalarColumn<casacore::Double> axesOffset;
-                casacore::ScalarColumn<casacore::Bool>   axesOffsetFixed;
-                casacore::ScalarColumn<casacore::Double> axesOffsetErr;
+                casacore::ScalarColumn<double> phaseRms;
+                casacore::ScalarColumn<double> axesOffset;
+                casacore::ScalarColumn<bool>   axesOffsetFixed;
+                casacore::ScalarColumn<double> axesOffsetErr;
                 casacore::ScalarColumn<casacore::String> positionMethod;
                 casacore::ArrayColumn<casacore::String>  refAntennaNames;
 
                 //CalPrimaryBeam Table
 
-                casacore::ScalarColumn<casacore::Int>    numPixelX;
-                casacore::ScalarColumn<casacore::Int>    numPixelY;
-                casacore::ScalarColumn<casacore::Double> refX;
-                casacore::ScalarColumn<casacore::Double> refY;
-                casacore::ScalarColumn<casacore::Double> valX;
-                casacore::ScalarColumn<casacore::Double> valY;
-                casacore::ScalarColumn<casacore::Double> incX;
-                casacore::ScalarColumn<casacore::Double> incY;
-                casacore::ArrayColumn<casacore::Double>  amplitude;
-                casacore::ArrayColumn<casacore::Double>  phase;
+                casacore::ScalarColumn<int>    numPixelX;
+                casacore::ScalarColumn<int>    numPixelY;
+                casacore::ScalarColumn<double> refX;
+                casacore::ScalarColumn<double> refY;
+                casacore::ScalarColumn<double> valX;
+                casacore::ScalarColumn<double> valY;
+                casacore::ScalarColumn<double> incX;
+                casacore::ScalarColumn<double> incY;
+                casacore::ArrayColumn<double>  amplitude;
+                casacore::ArrayColumn<double>  phase;
 
 	        //CalWVR Table
        
                 casacore::ScalarColumn<casacore::String> WVRMethod;
-                casacore::ArrayColumn<casacore::Double>  pathCoeff;
+                casacore::ArrayColumn<double>  pathCoeff;
 
 		//Doppler Table
 
-                casacore::ScalarColumn<casacore::Int>    transitionIndex;
-                casacore::ScalarColumn<casacore::Double> velDef;
+                casacore::ScalarColumn<int>    transitionIndex;
+                casacore::ScalarColumn<double> velDef;
 		
 		//Observation Table
 
@@ -569,33 +569,33 @@ class asdmCasaSaxHandler : public DefaultHandler {
                 //FlagCmd Table
 
                 casacore::ScalarColumn<casacore::String> reason;
-                casacore::ScalarColumn<casacore::Int>    level;
-                casacore::ScalarColumn<casacore::Int>    severity;
-                casacore::ScalarColumn<casacore::Bool>   applied;
+                casacore::ScalarColumn<int>    level;
+                casacore::ScalarColumn<int>    severity;
+                casacore::ScalarColumn<bool>   applied;
                 casacore::ScalarColumn<casacore::String> command;
 
 		//Focus Table
 
                 casacore::ScalarColumn<casacore::String> focusModelId;
-                casacore::ScalarColumn<casacore::Double> xFocusPosition;
-                casacore::ScalarColumn<casacore::Double> yFocusPosition;
-                casacore::ScalarColumn<casacore::Double> zFocusPosition;
-                casacore::ScalarColumn<casacore::Double> focusTracking;
-                casacore::ScalarColumn<casacore::Double> xFocusOffset;
-                casacore::ScalarColumn<casacore::Double> yFocusOffset;
-                casacore::ScalarColumn<casacore::Double> zFocusOffset;
+                casacore::ScalarColumn<double> xFocusPosition;
+                casacore::ScalarColumn<double> yFocusPosition;
+                casacore::ScalarColumn<double> zFocusPosition;
+                casacore::ScalarColumn<double> focusTracking;
+                casacore::ScalarColumn<double> xFocusOffset;
+                casacore::ScalarColumn<double> yFocusOffset;
+                casacore::ScalarColumn<double> zFocusOffset;
 
 		//GainTracking Table
 
-                casacore::ScalarColumn<casacore::Double> attenuator;
+                casacore::ScalarColumn<double> attenuator;
                 casacore::ScalarColumn<casacore::String> delayoff1;
                 casacore::ScalarColumn<casacore::String> delayoff2;
-                casacore::ScalarColumn<casacore::Double> phaseoff1;
-                casacore::ScalarColumn<casacore::Double> phaseoff2;
-                casacore::ScalarColumn<casacore::Double> rateoff1;
-                casacore::ScalarColumn<casacore::Double> rateoff2;
-                casacore::ScalarColumn<casacore::Double> samplingLevel;
-                casacore::ScalarColumn<casacore::Double> phaseRefOffset;
+                casacore::ScalarColumn<double> phaseoff1;
+                casacore::ScalarColumn<double> phaseoff2;
+                casacore::ScalarColumn<double> rateoff1;
+                casacore::ScalarColumn<double> rateoff2;
+                casacore::ScalarColumn<double> samplingLevel;
+                casacore::ScalarColumn<double> phaseRefOffset;
 
 		//History Table
 
@@ -610,34 +610,34 @@ class asdmCasaSaxHandler : public DefaultHandler {
 		//Holography Table
 
                 casacore::ScalarColumn<casacore::String> holographyId;
-                casacore::ScalarColumn<casacore::Double> distance;
-                casacore::ScalarColumn<casacore::Double> focus;
+                casacore::ScalarColumn<double> distance;
+                casacore::ScalarColumn<double> focus;
 
 		//Pointing Table
 
-                casacore::ScalarColumn<casacore::Int>    pointingModelId;
-                casacore::ArrayColumn<casacore::Double>  target;
-                casacore::ArrayColumn<casacore::Double>  encoder;
-                casacore::ScalarColumn<casacore::Bool>   pointingTracking;
-                casacore::ArrayColumn<casacore::Double>  sourceOffset;
-                casacore::ScalarColumn<casacore::Bool>   phaseTracking;
-                casacore::ScalarColumn<casacore::Bool>   overTheTop;
+                casacore::ScalarColumn<int>    pointingModelId;
+                casacore::ArrayColumn<double>  target;
+                casacore::ArrayColumn<double>  encoder;
+                casacore::ScalarColumn<bool>   pointingTracking;
+                casacore::ArrayColumn<double>  sourceOffset;
+                casacore::ScalarColumn<bool>   phaseTracking;
+                casacore::ScalarColumn<bool>   overTheTop;
 
 
 		//Pointing Table
 
-                casacore::ArrayColumn<casacore::Int>     phaseRmsAUX;
+                casacore::ArrayColumn<int>     phaseRmsAUX;
 
 		//SourceParameter Table
 
-                casacore::ScalarColumn<casacore::Int>    numDep;
-                casacore::ArrayColumn<casacore::Int>     stokeParameter;
-                casacore::ArrayColumn<casacore::Double>  frequencyInterval;
-                casacore::ArrayColumn<casacore::Double>  fluxErr;
-                casacore::ArrayColumn<casacore::Double>  positionAngle;
-                casacore::ArrayColumn<casacore::Double>  sizeErr;
-                casacore::ArrayColumn<casacore::Double>  positionAngleErr;
-                casacore::ArrayColumn<casacore::Int>     depSourceParameterId;
+                casacore::ScalarColumn<int>    numDep;
+                casacore::ArrayColumn<int>     stokeParameter;
+                casacore::ArrayColumn<double>  frequencyInterval;
+                casacore::ArrayColumn<double>  fluxErr;
+                casacore::ArrayColumn<double>  positionAngle;
+                casacore::ArrayColumn<double>  sizeErr;
+                casacore::ArrayColumn<double>  positionAngleErr;
+                casacore::ArrayColumn<int>     depSourceParameterId;
 
 
                 //SquareLawDetector Table
@@ -646,76 +646,76 @@ class asdmCasaSaxHandler : public DefaultHandler {
                 casacore::ScalarColumn<casacore::String> bandType;
 
 		//SysCal Table
-                casacore::ScalarColumn<casacore::Int>    numLoad;
-                casacore::ArrayColumn<casacore::Int>     calLoad;
-                casacore::ArrayColumn<casacore::Double>  feff;
-                casacore::ArrayColumn<casacore::Double>  aeff;
-                casacore::ScalarColumn<casacore::Double> phaseDiff;
-                casacore::ScalarColumn<casacore::Double> sbgain;
-                casacore::ArrayColumn<casacore::Double>  tcal;
-                casacore::ArrayColumn<casacore::Double>  trx;
-                casacore::ArrayColumn<casacore::Double>  tsys;
-                casacore::ArrayColumn<casacore::Double>  tsky;
-                casacore::ArrayColumn<casacore::Double>  tant;
-                casacore::ArrayColumn<casacore::Double>  tantTsys;
-                casacore::ArrayColumn<casacore::Double>  pwvPath;
-                casacore::ArrayColumn<casacore::Double>  dpwvPath;
-                casacore::ArrayColumn<casacore::Double>  feffSpectrum;
-                casacore::ArrayColumn<casacore::Double>  tcalSpectrum;
-                casacore::ArrayColumn<casacore::Double>  sbgainSpectrum;
-                casacore::ArrayColumn<casacore::Double>  trxSpectrum;
-                casacore::ArrayColumn<casacore::Double>  tskySpectrum;
-                casacore::ArrayColumn<casacore::Double>  tsysSpectrum;
-                casacore::ArrayColumn<casacore::Double>  tantSpectrum;
-                casacore::ArrayColumn<casacore::Double>  tantTsysSpectrum;
-                casacore::ArrayColumn<casacore::Double>  pwvPathSpectrum;
-                casacore::ArrayColumn<casacore::Double>  dpwvPathSpectrum;
-                casacore::ScalarColumn<casacore::Int>    numPolyFreq;
-                casacore::ScalarColumn<casacore::Double> freqOrigin;
-                casacore::ArrayColumn<casacore::Double>  delayCurve;
-                casacore::ArrayColumn<casacore::Double>  bandpassCurve;
-                casacore::ScalarColumn<casacore::Bool>   phasediffFlag;
-                casacore::ScalarColumn<casacore::Bool>   sbgainFlag;
-                casacore::ScalarColumn<casacore::Bool>   tauFlag;
-                casacore::ScalarColumn<casacore::Bool>   tcalFlag;
-                casacore::ScalarColumn<casacore::Bool>   trxFlag;
-                casacore::ScalarColumn<casacore::Bool>   tskyFlag;
-                casacore::ScalarColumn<casacore::Bool>   tsysFlag;
-                casacore::ScalarColumn<casacore::Bool>   tantFlag;
-                casacore::ScalarColumn<casacore::Bool>   tantTsysFlag;
-                casacore::ScalarColumn<casacore::Bool>   pwvPathFlag;
+                casacore::ScalarColumn<int>    numLoad;
+                casacore::ArrayColumn<int>     calLoad;
+                casacore::ArrayColumn<double>  feff;
+                casacore::ArrayColumn<double>  aeff;
+                casacore::ScalarColumn<double> phaseDiff;
+                casacore::ScalarColumn<double> sbgain;
+                casacore::ArrayColumn<double>  tcal;
+                casacore::ArrayColumn<double>  trx;
+                casacore::ArrayColumn<double>  tsys;
+                casacore::ArrayColumn<double>  tsky;
+                casacore::ArrayColumn<double>  tant;
+                casacore::ArrayColumn<double>  tantTsys;
+                casacore::ArrayColumn<double>  pwvPath;
+                casacore::ArrayColumn<double>  dpwvPath;
+                casacore::ArrayColumn<double>  feffSpectrum;
+                casacore::ArrayColumn<double>  tcalSpectrum;
+                casacore::ArrayColumn<double>  sbgainSpectrum;
+                casacore::ArrayColumn<double>  trxSpectrum;
+                casacore::ArrayColumn<double>  tskySpectrum;
+                casacore::ArrayColumn<double>  tsysSpectrum;
+                casacore::ArrayColumn<double>  tantSpectrum;
+                casacore::ArrayColumn<double>  tantTsysSpectrum;
+                casacore::ArrayColumn<double>  pwvPathSpectrum;
+                casacore::ArrayColumn<double>  dpwvPathSpectrum;
+                casacore::ScalarColumn<int>    numPolyFreq;
+                casacore::ScalarColumn<double> freqOrigin;
+                casacore::ArrayColumn<double>  delayCurve;
+                casacore::ArrayColumn<double>  bandpassCurve;
+                casacore::ScalarColumn<bool>   phasediffFlag;
+                casacore::ScalarColumn<bool>   sbgainFlag;
+                casacore::ScalarColumn<bool>   tauFlag;
+                casacore::ScalarColumn<bool>   tcalFlag;
+                casacore::ScalarColumn<bool>   trxFlag;
+                casacore::ScalarColumn<bool>   tskyFlag;
+                casacore::ScalarColumn<bool>   tsysFlag;
+                casacore::ScalarColumn<bool>   tantFlag;
+                casacore::ScalarColumn<bool>   tantTsysFlag;
+                casacore::ScalarColumn<bool>   pwvPathFlag;
 
 		//TotalPower Table
 
-                casacore::ArrayColumn<casacore::Double>  floatData;
+                casacore::ArrayColumn<double>  floatData;
 
 		//WVMCal Table
 
                 casacore::ScalarColumn<casacore::String> calibrationMode;
                 casacore::ScalarColumn<casacore::String> operationMode;
-                casacore::ScalarColumn<casacore::Double> wvrefModel;
+                casacore::ScalarColumn<double> wvrefModel;
 
 		//Weather Table
 
-                casacore::ScalarColumn<casacore::Double> pressure;
-                casacore::ScalarColumn<casacore::Double> relHumidity;
-                casacore::ScalarColumn<casacore::Double> temperature;
-                casacore::ScalarColumn<casacore::Double> windDirection;
-                casacore::ScalarColumn<casacore::Double> windSpeed;
-                casacore::ScalarColumn<casacore::Double> windMax;
-                casacore::ScalarColumn<casacore::Bool>   pressureFlag;
-                casacore::ScalarColumn<casacore::Bool>   relHumidityFlag;
-                casacore::ScalarColumn<casacore::Bool>   temperatureFlag;
-                casacore::ScalarColumn<casacore::Bool>   windDirectionFlag;
-                casacore::ScalarColumn<casacore::Bool>   windSpeedFlag;
-                casacore::ScalarColumn<casacore::Bool>   windMaxFlag;
-                casacore::ScalarColumn<casacore::Double> dewPoint;
-                casacore::ScalarColumn<casacore::Bool>   dewPointFlag;
+                casacore::ScalarColumn<double> pressure;
+                casacore::ScalarColumn<double> relHumidity;
+                casacore::ScalarColumn<double> temperature;
+                casacore::ScalarColumn<double> windDirection;
+                casacore::ScalarColumn<double> windSpeed;
+                casacore::ScalarColumn<double> windMax;
+                casacore::ScalarColumn<bool>   pressureFlag;
+                casacore::ScalarColumn<bool>   relHumidityFlag;
+                casacore::ScalarColumn<bool>   temperatureFlag;
+                casacore::ScalarColumn<bool>   windDirectionFlag;
+                casacore::ScalarColumn<bool>   windSpeedFlag;
+                casacore::ScalarColumn<bool>   windMaxFlag;
+                casacore::ScalarColumn<double> dewPoint;
+                casacore::ScalarColumn<bool>   dewPointFlag;
 
 		//ASDM Table
 
                 casacore::ScalarColumn<casacore::String> Name;
-                casacore::ScalarColumn<casacore::Int>    NumberRows;
+                casacore::ScalarColumn<int>    NumberRows;
 
 
 

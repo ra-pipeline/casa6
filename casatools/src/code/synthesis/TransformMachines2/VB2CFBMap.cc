@@ -43,7 +43,7 @@
 namespace casa{
   using namespace vi;
   namespace refim{
-    Int mapAntIDToAntType(const casacore::Int& /*ant*/) {return 0;};
+    int mapAntIDToAntType(const int& /*ant*/) {return 0;};
 
     VB2CFBMap::VB2CFBMap(): vb2CFBMap_p(), cfPhaseGrad_p(), baselineType_p(), vectorPhaseGradCalculator_p(), doPointing_p(false), cachedFieldId_p(-1), vbRow2BLMap_p(), vbRows_p(0), sigmaDev(2), cachedCFBPtr_p(), maxCFShape_p(2), timer_p(),computePhaseScreen_p(true)
     {
@@ -121,16 +121,16 @@ namespace casa{
 
     //______________________________________________________
     
-    Int VB2CFBMap::makeVBRow2CFBMap(CFStore2& cfs,
+    int VB2CFBMap::makeVBRow2CFBMap(CFStore2& cfs,
 				    const VisBuffer2& vb, 
 				    const Quantity& dPA,
-				    const Vector<Int>& /*dataChan2ImChanMap*/,
-				    const Vector<Int>& /*dataPol2ImPolMap*/,
+				    const Vector<int>& /*dataChan2ImChanMap*/,
+				    const Vector<int>& /*dataPol2ImPolMap*/,
 				    const std::shared_ptr<PointingOffsets>& pointingOffsets_p)
     //const Bool& /*doPointing*/)
     {
       //    VBRow2CFMapType& vbRow2CFMap_p,
-      const Int nRow=vb.nRows(); 
+      const int nRow=vb.nRows(); 
       //UNUSED: nChan=dataChan2ImChanMap.nelements(), 
       //UNUSED: nPol=dataPol2ImPolMap.nelements();
       //    vbRow2CFMap_p.resize(nPol, nChan, nRow);
@@ -167,7 +167,7 @@ namespace casa{
 
       Quantity pa(getPA(vb),"rad");
       //PolOuterProduct outerProduct;
-      Int statusCode=CFDefs::MEMCACHE;
+      int statusCode=CFDefs::MEMCACHE;
 
       // baselineType_p->setCacheGroups(vbRows_p, vb);
       // baselineType_p->setCachedGroups(true);
@@ -177,9 +177,9 @@ namespace casa{
       if(doPointing_p)
 	{
 	  // cerr<<"VB2CFBMap::makeVBRow2CFBMap DoP = T"<<endl;
-	  Float A2R = 4.848137E-06;
-	  Vector<Double> poIncrement = pointingOffsets_p->getIncrement();
-	  Double offsetDeviation;
+	  float A2R = 4.848137E-06;
+	  Vector<double> poIncrement = pointingOffsets_p->getIncrement();
+	  double offsetDeviation;
 	  if(sigmaDev[0] > 0)
 	    offsetDeviation = sigmaDev[0] * A2R / sqrt(poIncrement[0]*poIncrement[0] + poIncrement[1]*poIncrement[1]);
 	  else
@@ -208,11 +208,11 @@ namespace casa{
 	  // cerr << "baselineType->cachedGroups_p : "<< baselineType_p->cachedGroups_p <<endl;
 	  if(baselineType_p->getCachedGroups())
 	    {
-	      Vector < Vector <Double> > cachedAntPO_l = baselineType_p->getCachedAntennaPO();
+	      Vector < Vector <double> > cachedAntPO_l = baselineType_p->getCachedAntennaPO();
 	      auto const po_l_v =  pointingOffsets_p->fetchAntOffsetToPix(vb, doPointing_p) ;
-	      Vector < Vector <Double> > po_l(po_l_v.size());
+	      Vector < Vector <double> > po_l(po_l_v.size());
           for (size_t i = 0; i < po_l_v.size(); ++i) {
-              po_l[i] = Vector<Double>(po_l_v[i]);
+              po_l[i] = Vector<double>(po_l_v[i]);
           }
 
 	      unsigned int poShape_X = po_l.shape()[0];
@@ -220,7 +220,7 @@ namespace casa{
 	      unsigned int cachedPOShape_X = cachedAntPO_l.shape()[0];
 	      unsigned int cachedPOShape_Y = cachedAntPO_l(0).shape()[0];
 
-	      Vector<Double> sumResPO_l(2,0), sumAntPO_l(2,0), sumPO_l(2,0);
+	      Vector<double> sumResPO_l(2,0), sumAntPO_l(2,0), sumPO_l(2,0);
 	      double avgResPO_l = 0.0;
 // 	      sumResPO_l.resize(2,0);
 // 	      sumAntPO_l.resize(2,0);
@@ -235,7 +235,7 @@ namespace casa{
 
 	      if(poShape_X == cachedPOShape_X && poShape_Y == cachedPOShape_Y)
 		{
-		  Vector < Vector <Double> > residualPointingOffsets_l = cachedAntPO_l - po_l;
+		  Vector < Vector <double> > residualPointingOffsets_l = cachedAntPO_l - po_l;
 // 		  cerr << "residualPointingOffsets_l : " << residualPointingOffsets_l << endl;
 // 		  cerr <<"___________________________________________________________________"<<endl;
 		  for(unsigned int ii=0; ii < poShape_X; ii++) 
@@ -288,12 +288,12 @@ namespace casa{
 	  sigmaDev[1] = 0;
 	}
       
-      for (Int irow=0;irow<nRow;irow++)
+      for (int irow=0;irow<nRow;irow++)
 	{
 	  //
 	  // Translate antenna ID to antenna type
 	  //
-	  Int ant1Type = mapAntIDToAntType(vb.antenna1()(irow)),
+	  int ant1Type = mapAntIDToAntType(vb.antenna1()(irow)),
 	    ant2Type = mapAntIDToAntType(vb.antenna2()(irow));
 	  //
 	  // Get the CFBuffer for the given PA and baseline catagorized

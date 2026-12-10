@@ -37,7 +37,7 @@ public:
 	ImageMomentsTask(
 		const SPCIIT image, const casacore::Record *const region,
 		const casacore::String& mask, const casacore::String& smoothImageName,
-		casacore::Bool overwrite
+		bool overwrite
 	);
 
 	~ImageMomentsTask() {}
@@ -48,13 +48,13 @@ public:
 	SPIIT makeMoments() const;
 
 	// set moments axis number
-	void setAxis(casacore::Int axis);
+	void setAxis(int axis);
 
 	// set the include or exclude range. An empty vector means no range is set,
 	// a one element vector means -range[0] to range[0] is set. If the vector
 	// contains more than two elements, an exception is thrown. If isInclude is
 	// true, then the range is the range to be included, excluded if false.
-	void setIncludeExcludeRange(const std::vector<T>& range, casacore::Bool isInclude);
+	void setIncludeExcludeRange(const std::vector<T>& range, bool isInclude);
 
 	// Set smoothing kernels
 	void setKernels(const std::vector<casacore::String>& kernels) { _kernels = kernels; }
@@ -68,7 +68,7 @@ public:
 	void setMethods(const std::vector<casacore::String>& methods) { _methods = methods; }
 
 	// set moments to compute
-	void setMoments(const casacore::Vector<casacore::Int>& moments);
+	void setMoments(const casacore::Vector<int>& moments);
 
 	void setMomentsProgressMonitor(ImageMomentsProgressMonitor* progressMonitor ) {
 	    _imageMomentsProgressMonitor = progressMonitor;
@@ -84,18 +84,18 @@ public:
 	// the output CoordinateSystem.  If <src>remove=false</src> then the axis
 	// is retained with shape=1 and with its original coordinate information (which
 	// is probably meaningless).
-	void setRemoveAxis(casacore::Bool remove) { _removeAxis = remove; }
+	void setRemoveAxis(bool remove) { _removeAxis = remove; }
 
 	// set smoothing axes
-	void setSmoothAxes(const std::vector<casacore::uInt>& axes);
+	void setSmoothAxes(const std::vector<unsigned int>& axes);
 
 	// set desired signal-to-noise. Less than or equal to zero means
 	// use the default value.
-	void setSNR(casacore::Double snr) { _snr = snr; }
+	void setSNR(double snr) { _snr = snr; }
 
 	// set desired standard deviation. Less than or equal to zero means
 	// set to 0.
-	void setStdDev(casacore::Double stddev) { _stddev = stddev; }
+	void setStdDev(double stddev) { _stddev = stddev; }
 
 	// set the velocity type.
 	void setVelocityType(const casacore::String& type) { _velocityType = type; }
@@ -110,19 +110,19 @@ protected:
 		return std::vector<casacore::Coordinate::Type>();
 	}
 
-    casacore::Bool _supportsMultipleBeams() const {return true;}
+    bool _supportsMultipleBeams() const {return true;}
 
-    casacore::Bool _supportsMultipleRegions() const {return true;}
+    bool _supportsMultipleRegions() const {return true;}
 
 private:
-    casacore::Vector<casacore::Int> _moments;
-    casacore::Int _axis;
+    casacore::Vector<int> _moments;
+    int _axis;
     std::vector<casacore::String> _methods, _kernels;
-    std::vector<casacore::uInt> _smoothAxes;
+    std::vector<unsigned int> _smoothAxes;
     std::vector<casacore::Quantity> _kernelWidths;
     std::vector<T> _range;
-    casacore::Bool _isIncludeRange, _removeAxis;
-    casacore::Double _snr, _stddev;
+    bool _isIncludeRange, _removeAxis;
+    double _snr, _stddev;
     casacore::String _velocityType, _momentName;
     ImageMomentsProgressMonitor* _imageMomentsProgressMonitor;
 

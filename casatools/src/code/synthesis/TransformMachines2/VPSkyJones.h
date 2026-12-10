@@ -100,7 +100,7 @@ public:
 
   // constructor for default PB type associated with MS
   VPSkyJones(const casacore::MSColumns& msc, 
-	     casacore::Bool makeDefaultPBsFromMS = true,
+	     bool makeDefaultPBsFromMS = true,
 	     const casacore::Quantity &parallacticAngleIncrement = casacore::Quantity(720.0, "deg"),
 	     BeamSquint::SquintType doSquint = BeamSquint::NONE,
 	     const casacore::Quantity &skyPositionThreshold = casacore::Quantity(180.,"deg"));
@@ -128,7 +128,7 @@ public:
   ::casa::SkyJones::Type type() {return ::casa::SkyJones::E;};
 
   // Is this solveable?
-  virtual casacore::Bool isSolveable() {return false;};
+  virtual bool isSolveable() {return false;};
  
 
 

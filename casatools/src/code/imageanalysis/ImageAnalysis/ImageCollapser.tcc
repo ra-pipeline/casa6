@@ -48,8 +48,8 @@ template<class T> ImageCollapser<T>::ImageCollapser(
     const casacore::String & aggString, const SPCIIT image,
     const casacore::Record * const regionRec,
     const casacore::String & maskInp, const casacore::IPosition & axes,
-    casacore::Bool invertAxesSelection,
-    const casacore::String & outname, casacore::Bool overwrite
+    bool invertAxesSelection,
+    const casacore::String & outname, bool overwrite
 ) : ImageTask<T>(
         image, "", regionRec, "", "", "",
         maskInp, outname, overwrite
@@ -62,9 +62,9 @@ template<class T> ImageCollapser<T>::ImageCollapser(
 
 template<class T> ImageCollapser<T>::ImageCollapser(
     const SPCIIT image,
-    const casacore::IPosition & axes, const casacore::Bool invertAxesSelection,
+    const casacore::IPosition & axes, const bool invertAxesSelection,
     const ImageCollapserData::AggregateType aggregateType,
-    const casacore::String & outname, const casacore::Bool overwrite
+    const casacore::String & outname, const bool overwrite
 ) : ImageTask<T>(image, "", 0, "", "", "", "", outname, overwrite),
     _invertAxesSelection(invertAxesSelection),
     _axes(axes), _aggType(aggregateType) {
@@ -97,7 +97,7 @@ template<class T> SPIIT ImageCollapser<T>::collapse() const {
         _checkFlux(subImage);
     }
     // Set the compressed axis reference pixel and reference value
-    Vector<Double> blc, trc;
+    Vector<double> blc, trc;
     IPosition pixblc(inShape.nelements(), 0);
     auto pixtrc = inShape - 1;
     ThrowIf(
@@ -169,8 +169,8 @@ template<class T> void ImageCollapser<T>::_checkFlux(
     );
     auto dirAxes = outCoords.directionAxesNumbers();
     const auto naxes = _axes.size();
-    for (uInt i = 0; i < naxes; ++i) {
-        Int axis = _axes[i];
+    for (unsigned int i = 0; i < naxes; ++i) {
+        int axis = _axes[i];
         ThrowIf(
             ! anyTrue(dirAxes == axis)
             && subImage->shape()[axis] > 1,
@@ -226,14 +226,14 @@ template<class T> void ImageCollapser<T>::_doDegenerateAxesCase(
     }
     if (subImage->isMasked() && ! ImageMask::isAllMaskTrue(*subImage)) {
         if (! tmpIm.isMasked()) {
-            TempLattice<Bool> mask(tmpIm.shape());
+            TempLattice<bool> mask(tmpIm.shape());
             this->_copyMask(mask, *subImage);
             tmpIm.attachMask(mask);
         }
         // This works because the underlying pixel data are cloned by reference
         SPIIT myclone(tmpIm.cloneII());
         ImageMaskedPixelReplacer<T> impr(myclone);
-        impr.replace("0", False, False);
+        impr.replace("0", false, false);
     }
 }
 
@@ -250,7 +250,7 @@ template<class T> void ImageCollapser<T>::_doFluxUnits(
      else {
          unit = "Jy";
          if (casacore::StringContains(sbunit, "/beam")) {
-             uInt iBeam = sbunit.find("/beam");
+             unsigned int iBeam = sbunit.find("/beam");
              unit = sbunit.substr(0, iBeam) + sbunit.substr(iBeam + 5);
          }
      }
@@ -266,12 +266,12 @@ template<class T> void ImageCollapser<T>::_doHighPerf(
     ThrowIf(
         ! doMedian && ! doMADM,
         "Logic error, unsupported aggregate type "
-        + String(ImageCollapserData::funcNameMap()->at((uInt)_aggType)) + " for method "
+        + String(ImageCollapserData::funcNameMap()->at((unsigned int)_aggType)) + " for method "
         + String(__func__)
     );
     IPosition cursorShape(image->ndim(), 1);
-    for (uInt i = 0; i < cursorShape.size(); ++i) {
-        for (uInt j = 0; j < _axes.size(); ++j) {
+    for (unsigned int i = 0; i < cursorShape.size(); ++i) {
+        for (unsigned int j = 0; j < _axes.size(); ++j) {
             if (_axes[j] == i) {
                 cursorShape[i] = image->shape()[i];
                 break;
@@ -279,11 +279,11 @@ template<class T> void ImageCollapser<T>::_doHighPerf(
         }
     }
     LatticeStepper stepper(image->shape(), cursorShape);
-    std::unique_ptr<Array<Bool>> outMask;
+    std::unique_ptr<Array<bool>> outMask;
     // accumtype being the same precision as the input data type is ok here,
     // since we are only computing the median/madm and not actually accumulating
     ClassicalStatistics<
-        T, typename Array<T>::const_iterator, Array<Bool>::const_iterator
+        T, typename Array<T>::const_iterator, Array<bool>::const_iterator
     > stats;
     auto hasMaskedPixels = ! ImageMask::isAllMaskTrue(*image);
     for (stepper.reset(); !stepper.atEnd(); stepper++) {
@@ -291,8 +291,8 @@ template<class T> void ImageCollapser<T>::_doHighPerf(
             stepper.position(), stepper.endPosition(), casacore::Slicer::endIsLast
         );
         auto data = image->getSlice(slicer);
-        Bool isMasked = False;
-        Array<Bool> maskSlice;
+        bool isMasked = false;
+        Array<bool> maskSlice;
         if (hasMaskedPixels) {
             maskSlice = image->getMaskSlice(slicer);
             isMasked = ! allTrue(maskSlice);
@@ -300,7 +300,7 @@ template<class T> void ImageCollapser<T>::_doHighPerf(
         if (isMasked) {
             if (! anyTrue(maskSlice)) {
                 if (! outMask) {
-                    outMask.reset(new Array<Bool>(outImage.shape(), true));
+                    outMask.reset(new Array<bool>(outImage.shape(), true));
                 }
                 (*outMask)(stepper.position()) = false;
                 outImage.putAt(0, stepper.position());
@@ -334,12 +334,12 @@ template<class T> void ImageCollapser<T>::_doHighPerf(
         }
     }
     if (outMask) {
-        outImage.attachMask(ArrayLattice<Bool>(*outMask));
+        outImage.attachMask(ArrayLattice<bool>(*outMask));
     }
 }
 
-template<class T> Bool ImageCollapser<T>::_doMultipleBeams(
-    TempImage<T>& tmpIm, SPCIIT subImage, Bool hasDir,
+template<class T> bool ImageCollapser<T>::_doMultipleBeams(
+    TempImage<T>& tmpIm, SPCIIT subImage, bool hasDir,
     const CoordinateSystem & outCoords
 ) const {
     auto naxes = _axes.size();
@@ -355,7 +355,7 @@ template<class T> Bool ImageCollapser<T>::_doMultipleBeams(
         auto polAxis = outCoords.polarizationAxisNumber(false);
         dirAxesOnlyCollapse = true;
         auto shape = subImage->shape();
-        for (uInt i = 0; i < naxes; ++i) {
+        for (unsigned int i = 0; i < naxes; ++i) {
             auto axis = _axes[i];
             if (
                 (axis == specAxis || axis == polAxis)
@@ -421,7 +421,7 @@ template<class T> void ImageCollapser<T>::_doLowPerf(
     // flux or mask with one or more false values, must use lower performance methods
     auto lattStatType = _getStatsType();
     Array<T> data;
-    Array<Bool> mask;
+    Array<bool> mask;
     if (_aggType == ImageCollapserData::FLUX) {
         ImageStatistics<T> stats(*subImage, false);
         stats.setAxes(_axes.asVector());
@@ -470,8 +470,8 @@ template<class T> void ImageCollapser<T>::_doLowPerf(
     auto unAlteredCount = 0;
     const auto ndim = tmpIm.ndim();
     const auto naxes = nAltered;
-    for (uInt i = 0; i < ndim; ++i) {
-        for (uInt j = 0; j < naxes; ++j) {
+    for (unsigned int i = 0; i < ndim; ++i) {
+        for (unsigned int j = 0; j < naxes; ++j) {
             if (i == _axes[j]) {
                 newOrder[i] = alteredCount;
                 alteredCount++;
@@ -490,7 +490,7 @@ template<class T> void ImageCollapser<T>::_doLowPerf(
                 : mask.addDegenerate(_axes.size() - 1
         );
         auto mCopy = reorderArray(maskCopy, newOrder);
-        tmpIm.attachMask(ArrayLattice<Bool>(mCopy));
+        tmpIm.attachMask(ArrayLattice<bool>(mCopy));
     }
 }
 

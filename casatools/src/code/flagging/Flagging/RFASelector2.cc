@@ -44,37 +44,37 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-Bool dbg2 = false;
-Bool verbose2 = false;
+bool dbg2 = false;
+bool verbose2 = false;
         
 // -----------------------------------------------------------------------
 // reformRange
 // Reforms an array of 2N elements into a [2,N] matrix
 // -----------------------------------------------------------------------
 
-template<> Array<Int> fieldToArray<Int>( const RecordInterface &parm,const String &id )
+template<> Array<int> fieldToArray<int>( const RecordInterface &parm,const String &id )
 { return parm.toArrayInt(id); }
-template<> Array<Double> fieldToArray<Double>( const RecordInterface &parm,const String &id )
+template<> Array<double> fieldToArray<double>( const RecordInterface &parm,const String &id )
 { return parm.toArrayDouble(id); }
 template<> Array<String> fieldToArray<String>( const RecordInterface &parm,const String &id )
 { return parm.toArrayString(id); }
 
 
-template Bool RFASelector::reformRange<Int>( Matrix<Int>&,const Array<Int>& );
-template Bool RFASelector::reformRange<Double>( Matrix<Double>&,const Array<Double>& );
-template Bool RFASelector::reformRange<String>( Matrix<String>&,const Array<String>& );
-template Bool RFASelector::parseRange<Int>( Matrix<Int>&,const RecordInterface&,const String&);
-template Bool RFASelector::parseRange<Double>( Matrix<Double>&,const RecordInterface&,const String&);
-template Bool RFASelector::parseRange<String>( Matrix<String>&,const RecordInterface&,const String&);
+template bool RFASelector::reformRange<int>( Matrix<int>&,const Array<int>& );
+template bool RFASelector::reformRange<double>( Matrix<double>&,const Array<double>& );
+template bool RFASelector::reformRange<String>( Matrix<String>&,const Array<String>& );
+template bool RFASelector::parseRange<int>( Matrix<int>&,const RecordInterface&,const String&);
+template bool RFASelector::parseRange<double>( Matrix<double>&,const RecordInterface&,const String&);
+template bool RFASelector::parseRange<String>( Matrix<String>&,const RecordInterface&,const String&);
 
 // -----------------------------------------------------------------------
 // RFA_selector::find
 // Helper templated method to find an object in an array
 // -----------------------------------------------------------------------
 
-template Bool RFASelector::find<uInt>(uInt&,const uInt&,const Vector<uInt>&);
-template Bool RFASelector::find<Int>(uInt&,const Int&,const Vector<Int>&);
-template Bool RFASelector::find<String>(uInt&,const String&,const Vector<String>&);
+template bool RFASelector::find<unsigned int>(unsigned int&,const unsigned int&,const Vector<unsigned int>&);
+template bool RFASelector::find<int>(unsigned int&,const int&,const Vector<int>&);
+template bool RFASelector::find<String>(unsigned int&,const String&,const Vector<String>&);
 
 // parseTimes
 // Converts a field that is an array of Int/Double or Strings into 
@@ -82,7 +82,7 @@ template Bool RFASelector::find<String>(uInt&,const String&,const Vector<String>
 // are fed through MVTime::read to convert into MJDs (or MJSs, if 
 // secs is true).
 // -----------------------------------------------------------------------
-Bool RFASelector::parseTimes ( Array<Double> &times,const RecordInterface &parm,const String &id,Bool secs )
+bool RFASelector::parseTimes ( Array<double> &times,const RecordInterface &parm,const String &id,bool secs )
 {
   LogIO os(LogOrigin("RFASelector", "parseTimes()", WHERE));
   if( !isFieldSet(parm,id) )
@@ -91,17 +91,17 @@ Bool RFASelector::parseTimes ( Array<Double> &times,const RecordInterface &parm,
   {
     Array<String> tt( parm.asArrayString(id) );
     times.resize(tt.shape());
-    Bool deltt,deltimes;
+    bool deltt,deltimes;
     const String *ptt = tt.getStorage(deltt);
-    Double *ptimes = times.getStorage(deltimes);
-    Int scale = secs ? 24*3600 : 1;
-    for( uInt i=0; i<tt.nelements(); i++ )
+    double *ptimes = times.getStorage(deltimes);
+    int scale = secs ? 24*3600 : 1;
+    for( unsigned int i=0; i<tt.nelements(); i++ )
     {
       Quantity q;
       if( !MVTime::read(q,ptt[i]) ) {
         os<<"bad "<<id<<" specified: "<<ptt[i]<<endl<<LogIO::EXCEPTION;
       }
-      ptimes[i] = scale*(Double)MVTime(q);
+      ptimes[i] = scale*(double)MVTime(q);
     }
     tt.freeStorage(ptt,deltt);
     times.putStorage(ptimes,deltimes);
@@ -131,12 +131,12 @@ void RFASelector::addString( String &str,const String &s1,const char *sep )
 // parseMinMax
 // Helper function to parse a range specification
 // -----------------------------------------------------------------------
-Bool RFASelector::parseMinMax( Float &vmin,Float &vmax,const RecordInterface &spec,uInt f0 )
+bool RFASelector::parseMinMax( float &vmin,float &vmax,const RecordInterface &spec,unsigned int f0 )
 {
     
   vmin = -FLT_MAX; vmax=FLT_MAX;
 // Option 1: fields named min/max exist... so use them
-  Bool named = false;
+  bool named = false;
   if( spec.isDefined(RF_MIN) )
     { vmin = spec.asFloat(RF_MIN); named = true; }
   if( spec.isDefined(RF_MAX) )
@@ -150,7 +150,7 @@ Bool RFASelector::parseMinMax( Float &vmin,Float &vmax,const RecordInterface &sp
   }
   if( spec.shape(f0).nelements()==1 && spec.shape(f0)(0) == 2 )
   {
-    Vector<Double> mm = spec.toArrayDouble(f0);
+    Vector<double> mm = spec.toArrayDouble(f0);
     vmin=mm(0); vmax=mm(1);
     return true;
   }
@@ -165,7 +165,7 @@ Bool RFASelector::parseMinMax( Float &vmin,Float &vmax,const RecordInterface &sp
   return true;
 }
 
-Bool RFASelector::fortestingonly_parseMinMax( Float &vmin,Float &vmax,const RecordInterface &spec,uInt f0 )
+bool RFASelector::fortestingonly_parseMinMax( float &vmin,float &vmax,const RecordInterface &spec,unsigned int f0 )
 {
     return parseMinMax( vmin, vmax, spec, f0 );
 }
@@ -177,7 +177,7 @@ Bool RFASelector::fortestingonly_parseMinMax( Float &vmin,Float &vmax,const Reco
 // the interval [base,base+cycle) by adding/subtarcting an integer
 // number of cycles
 // -----------------------------------------------------------------------
-static Double normalize( Double value,Double base,Double cycle )
+static double normalize( double value,double base,double cycle )
 {
   if( value < base )
     value += (floor((base-value)/cycle)+1)*cycle;
@@ -191,9 +191,9 @@ static Double normalize( Double value,Double base,Double cycle )
 // addClipInfo
 // -----------------------------------------------------------------------
 void RFASelector::addClipInfo( const Vector<String> &expr,
-                               Float vmin,Float vmax,
-                               Bool clip,
-                               Bool channel_average)
+                               float vmin,float vmax,
+                               bool clip,
+                               bool channel_average)
 {
     // create mapper and clipinfo block
     RFDataMapper *mapper = new RFDataMapper(expr,sel_column);
@@ -204,10 +204,10 @@ void RFASelector::addClipInfo( const Vector<String> &expr,
                           clip,0.0 };
 
     // if dealing with cyclic values, normalize min/max accordingly
-    Double cycle = mapper->getValueCycle();  // e.g. 360 for angles
+    double cycle = mapper->getValueCycle();  // e.g. 360 for angles
 
     if (cycle > 0)  {
-        Double base = mapper->getValueBase();  // e.g. -180 for angles
+        double base = mapper->getValueBase();  // e.g. -180 for angles
 
         // normalize min/max angle into [base,base+cycle)
         clipinfo.vmin = normalize(clipinfo.vmin, base, cycle);
@@ -225,7 +225,7 @@ void RFASelector::addClipInfo( const Vector<String> &expr,
     }
     // add block to appropriate list  
     Block<ClipInfo> & block( mapper->type()==RFDataMapper::MAPROW ? sel_clip_row : sel_clip );
-    uInt ncl = block.nelements();
+    unsigned int ncl = block.nelements();
     block.resize(ncl+1,false,true);
     block[ncl] = clipinfo;
 }
@@ -234,7 +234,7 @@ void RFASelector::addClipInfo( const Vector<String> &expr,
 // parseClipField
 // Helper function to parse a clip specification
 // -----------------------------------------------------------------------
-void RFASelector::parseClipField( const RecordInterface &spec,Bool clip )
+void RFASelector::parseClipField( const RecordInterface &spec,bool clip )
 {
     //cerr << "spec: " << spec << endl;
     //cerr << "clip: " << clip << endl;
@@ -251,7 +251,7 @@ void RFASelector::parseClipField( const RecordInterface &spec,Bool clip )
     {
       Vector<String> expr = spec.asArrayString(0);
 
-      Float vmin,vmax;
+      float vmin,vmax;
       if( !parseMinMax(vmin,vmax,spec,1))
         throw(AipsError(""));
       addClipInfo(expr, vmin, vmax, clip, ca);
@@ -259,13 +259,13 @@ void RFASelector::parseClipField( const RecordInterface &spec,Bool clip )
 // Syntax two: we have a record of { expr1=[min,max],expr2=[min,max],.. }
     else
     {
-      for( uInt i=0; i<spec.nfields(); i++ )
+      for( unsigned int i=0; i<spec.nfields(); i++ )
       {
         Vector<String> expr(1,spec.name(i));
-        Float vmin=-FLT_MAX,vmax=FLT_MAX;
+        float vmin=-FLT_MAX,vmax=FLT_MAX;
         if( spec.dataType(i) == TpRecord )
         {
-          uInt f0=0;
+          unsigned int f0=0;
           if( spec.asRecord(i).name(0) == RF_EXPR )
           {
             expr = spec.asRecord(i).asArrayString(0);
@@ -278,7 +278,7 @@ void RFASelector::parseClipField( const RecordInterface &spec,Bool clip )
         {
           if( isArray( spec.type(i)))
           {
-            Vector<Double> vec = spec.toArrayDouble(i);
+            Vector<double> vec = spec.toArrayDouble(i);
             if( vec.nelements() == 1 )
               vmax=vec(0);
             else if( vec.nelements() == 2 )
@@ -302,14 +302,14 @@ void RFASelector::parseClipField( const RecordInterface &spec,Bool clip )
   }
 }
 
-void RFASelector::fortestingonly_parseClipField( const RecordInterface &spec,Bool clip )
+void RFASelector::fortestingonly_parseClipField( const RecordInterface &spec,bool clip )
 {
     parseClipField(spec, clip);
 }
 
 void RFASelector::addClipInfoDesc ( const Block<ClipInfo> &clip)
 {
-  for( uInt i=0; i<clip.nelements(); i++ )
+  for( unsigned int i=0; i<clip.nelements(); i++ )
   {
     String ss;
     char s1[32]="",s2[32]="";
@@ -369,10 +369,10 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
     parseRange(sfq,parm,RF_FREQS);
     sel_freq.resize( sfq.shape()) ;
     // parse array of String frequency quanta
-    for( uInt i=0; i<sfq.nrow(); i++)  
-      for( uInt j=0; i<sfq.ncolumn(); j++)  
+    for( unsigned int i=0; i<sfq.nrow(); i++)  
+      for( unsigned int j=0; i<sfq.ncolumn(); j++)  
       {
-        Float q; char unit[32];
+        float q; char unit[32];
         if( sscanf(sfq(i,j).c_str(),"%f%s",&q,unit)<2)
           os<<"Illegal \""<<RF_FREQS<<"\" array\n"<<LogIO::EXCEPTION;
         Quantity qq(q,unit);
@@ -387,7 +387,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
   if( sel_freq.nelements()) 
   {
     String fq;
-    for( uInt i=0; i<sel_freq.ncolumn(); i++) 
+    for( unsigned int i=0; i<sel_freq.ncolumn(); i++) 
     {
       sprintf(s,"%.2f-%.2f",sel_freq(0,i)*1e-6,sel_freq(1,i)*1e-6);
       addString(fq,s,",");
@@ -399,13 +399,13 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
   if( parseRange(sel_chan,parm,RF_CHANS)) 
   {
     String sch;
-    for( uInt i=0; i<sel_chan.ncolumn(); i++) 
+    for( unsigned int i=0; i<sel_chan.ncolumn(); i++) 
     {
       sprintf(s,"%d:%d",sel_chan(0,i),sel_chan(1,i));
       addString(sch,s,",");
     }
     addString(desc_str,String(RF_CHANS)+"="+sch);
-    sel_chan(sel_chan>=0) += -(Int)indexingBase();
+    sel_chan(sel_chan>=0) += -(int)indexingBase();
   }
   
   // parse input arguments: correlations
@@ -414,7 +414,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
     String ss;
     Vector<String> scorr( parm.asArrayString(RF_CORR)) ;
     sel_corr.resize( scorr.nelements()) ;
-    for( uInt i=0; i<scorr.nelements(); i++) 
+    for( unsigned int i=0; i<scorr.nelements(); i++) 
     {
       sel_corr(i) = Stokes::type( scorr(i)) ;
       if( sel_corr(i) == Stokes::Undefined) 
@@ -435,10 +435,10 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
   {
     parm.get(RF_SPWID,sel_spwid);
     String ss;
-    for( uInt i=0; i<sel_spwid.nelements(); i++) 
+    for( unsigned int i=0; i<sel_spwid.nelements(); i++) 
       addString(ss,casacore::ValueToString(sel_spwid(i)),",");
     addString(desc_str,String(RF_SPWID)+"="+ss);
-    sel_spwid -= (Int)indexingBase();
+    sel_spwid -= (int)indexingBase();
   }
 
   // parse input arguments: Field names or ID(s)
@@ -447,7 +447,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
     parm.get(RF_FIELD,sel_fieldnames);
     sel_fieldnames.apply(stringUpper);
     String ss;
-    for( uInt i=0; i<sel_fieldnames.nelements(); i++) 
+    for( unsigned int i=0; i<sel_fieldnames.nelements(); i++) 
       addString(ss,sel_fieldnames(i),",");
     addString(desc_str,String(RF_FIELD)+"="+ss);
   }
@@ -455,64 +455,64 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
   {
     parm.get(RF_FIELD,sel_fieldid);
     String ss;
-    for( uInt i=0; i<sel_fieldid.nelements(); i++) 
+    for( unsigned int i=0; i<sel_fieldid.nelements(); i++) 
       addString(ss,casacore::ValueToString(sel_fieldid(i)),",");
     addString(desc_str,String(RF_FIELD)+"="+ss);
-    sel_fieldid -= (Int)indexingBase();
+    sel_fieldid -= (int)indexingBase();
   }
 // parse input arguments: Scan Number(s)
   if( fieldType(parm,RF_SCAN,TpInt,TpArrayInt)) 
   {
     parm.get(RF_SCAN,sel_scannumber);
     String ss;
-    for( uInt i=0; i<sel_scannumber.nelements(); i++) 
+    for( unsigned int i=0; i<sel_scannumber.nelements(); i++) 
       addString(ss,casacore::ValueToString(sel_scannumber(i)),",");
     addString(desc_str,String(RF_SCAN)+"="+ss);
-    sel_scannumber -= (Int)indexingBase();
+    sel_scannumber -= (int)indexingBase();
   }
 // parse input arguments: Scan intent
   if ( fieldType(parm,RF_INTENT,TpInt,TpArrayInt))
   {  
     parm.get(RF_INTENT,sel_stateid);
     String ss;
-    for( uInt i=0; i<sel_stateid.nelements(); i++) 
+    for( unsigned int i=0; i<sel_stateid.nelements(); i++) 
       addString(ss,casacore::ValueToString(sel_stateid(i)),",");
     addString(desc_str,String(RF_INTENT)+"="+ss);
-    sel_stateid -= (Int)indexingBase();
+    sel_stateid -= (int)indexingBase();
   }
 // parse input arguments: Array ID(s)
   if( fieldType(parm,RF_ARRAY,TpInt,TpArrayInt)) 
   {
     parm.get(RF_ARRAY,sel_arrayid);
     String ss;
-    for( uInt i=0; i<sel_arrayid.nelements(); i++) 
+    for( unsigned int i=0; i<sel_arrayid.nelements(); i++) 
       addString(ss,casacore::ValueToString(sel_arrayid(i)),",");
     addString(desc_str,String(RF_ARRAY)+"="+ss);
-    sel_arrayid -= (Int)indexingBase();
+    sel_arrayid -= (int)indexingBase();
   }
   // parse input arguments: Observation ID(s)
     if( fieldType(parm,RF_OBSERVATION,TpInt,TpArrayInt))
     {
       parm.get(RF_OBSERVATION,sel_observation);
       String ss;
-      for( uInt i=0; i<sel_observation.nelements(); i++)
+      for( unsigned int i=0; i<sel_observation.nelements(); i++)
         addString(ss,casacore::ValueToString(sel_observation(i)),",");
       addString(desc_str,String(RF_OBSERVATION)+"="+ss);
-      sel_observation -= (Int)indexingBase();
+      sel_observation -= (int)indexingBase();
     }
 // parse input: specific time ranges 
-  Array<Double> rng;
-  Matrix<Double> timerng;
+  Array<double> rng;
+  Matrix<double> timerng;
   if( parseTimes(rng,parm,RF_TIMERANGE)) 
   {
       if( !reformRange(timerng,rng)) 
 	  os << "Illegal \"" << RF_TIMERANGE << "\" array\n" << LogIO::EXCEPTION;
-      sel_timerng = timerng*(Double)(24*3600);
+      sel_timerng = timerng*(double)(24*3600);
 
       String s(String(RF_TIMERANGE) + "("); // + casacore::String(casacore::ValueToString(timerng.ncolumn())));
 
-      Bool del;
-      Double *ptimes = rng.getStorage(del);
+      bool del;
+      double *ptimes = rng.getStorage(del);
       for (unsigned i = 0; i < rng.nelements(); i++) {
 	  s += casacore::ValueToString(ptimes[i]);
 	  if (i < rng.nelements()-1) {
@@ -526,8 +526,8 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
   }
 
   // parse input: specific UV ranges 
-  Array<Double> uvrng;
-  Matrix<Double> uvrange;
+  Array<double> uvrng;
+  Matrix<double> uvrange;
   if( parseTimes(uvrng,parm,RF_UVRANGE)) 
   {
     if( !reformRange(uvrange,uvrng)) 
@@ -543,9 +543,9 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
     Vector<String> sant( parm.asArrayString(RF_ANT)) ;
     sant.apply(stringUpper);
     const Vector<String> &names( chunk.antNames()) ;
-    for( uInt i=0; i<sant.nelements(); i++) 
+    for( unsigned int i=0; i<sant.nelements(); i++) 
     {
-      uInt iant;
+      unsigned int iant;
       if( !find( iant,sant(i),names)) 
         os<<"Illegal antenna ID "<<sant(i)<<endl<<LogIO::EXCEPTION;
       sel_ant(iant)=true;
@@ -554,14 +554,14 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
 // else ANT specified directly by indexes
   else if( fieldType(parm,RF_ANT,TpInt,TpArrayInt)) 
   {
-    Vector<Int> sant = parm.asArrayInt(RF_ANT);
-    for( uInt i=0; i<sant.nelements(); i++) 
-      sel_ant( sant(i) - (Int)indexingBase())  = true;
+    Vector<int> sant = parm.asArrayInt(RF_ANT);
+    for( unsigned int i=0; i<sant.nelements(); i++) 
+      sel_ant( sant(i) - (int)indexingBase())  = true;
   }
   if( sum(sel_ant)) 
   {
     String sant;
-    for( uInt i=0; i<num(ANT); i++) 
+    for( unsigned int i=0; i<num(ANT); i++) 
       if( sel_ant(i)) 
         addString(sant, chunk.antNames()(i),",");
     addString(desc_str, String(RF_ANT)+"="+sant);
@@ -575,30 +575,30 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
   {
     Vector<String> ss(parm.asArrayString(RF_BASELINE));
     ss.apply(stringUpper);
-    for( uInt i=0; i<ss.nelements(); i++) 
+    for( unsigned int i=0; i<ss.nelements(); i++) 
     {
-      uInt ant1,ant2;
+      unsigned int ant1,ant2;
       String ants[2];
-      Int res = split(ss(i),ants,2,"-");
-      Bool wild1 = (ants[0]=="*" || ants[0]=="") ;  // is it a wildcard instead of ID?
-      Bool wild2 = (ants[1]=="*" || ants[1]=="") ;
+      int res = split(ss(i),ants,2,"-");
+      bool wild1 = (ants[0]=="*" || ants[0]=="") ;  // is it a wildcard instead of ID?
+      bool wild2 = (ants[1]=="*" || ants[1]=="") ;
       if( res<2 || ( wild1 && wild2)) 
         os<<"Illegal baseline specification "<<ss(i)<<endl<<LogIO::EXCEPTION;
-      Bool val1 = wild1 || find(ant1,ants[0],names);
-      Bool val2 = wild2 || find(ant2,ants[1],names);
+      bool val1 = wild1 || find(ant1,ants[0],names);
+      bool val2 = wild2 || find(ant2,ants[1],names);
       // if both antenna IDs are valid, use them
       if( val1 && val2) 
       {
         if( wild1) 
         {
           addString(ifrdesc,ants[1]+"-*",",");
-          for( uInt a=0; a<num(ANT); a++)  
+          for( unsigned int a=0; a<num(ANT); a++)  
             sel_ifr( chunk.antToIfr(a,ant2))  = true;
         }
         else if( wild2) 
         {
           addString(ifrdesc,ants[0]+"-*",",");
-          for( uInt a=0; a<num(ANT); a++)  
+          for( unsigned int a=0; a<num(ANT); a++)  
             sel_ifr( chunk.antToIfr(ant1,a))  = true;
         }
         else
@@ -612,7 +612,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
         if( sscanf(ss(i).c_str(),"%d-%d",&ant1,&ant2)<2 ||
             ant1>=num(ANT) || ant2>=num(ANT)) 
           os<<"Illegal baseline specification "<<ss(i)<<endl<<LogIO::EXCEPTION;
-        sel_ifr( chunk.antToIfr(ant1-(Int)indexingBase(),ant2-(Int)indexingBase()))  = true;
+        sel_ifr( chunk.antToIfr(ant1-(int)indexingBase(),ant2-(int)indexingBase()))  = true;
         addString(ifrdesc,ss(i),",");
       }
     }
@@ -620,23 +620,23 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
 // parse input: baselines as [[x1,y1],[x2,y2],... etc.
   else if( fieldType(parm,RF_BASELINE,TpInt,TpArrayInt)) 
   {
-    Matrix<Int> ant;
+    Matrix<int> ant;
     if( parseRange(ant,parm,RF_BASELINE))
     {
-      ant -= (Int)indexingBase();
-      for( uInt i=0; i<ant.ncolumn(); i++)
+      ant -= (int)indexingBase();
+      for( unsigned int i=0; i<ant.ncolumn(); i++)
       {
         if( ant(0,i)==-1)
         {
           if( ant(1,i)==-1)
             os<<"Illegal baseline specification [-1,-1]"<<LogIO::EXCEPTION<<endl;
-          for( uInt a=0; a<num(ANT); a++) 
+          for( unsigned int a=0; a<num(ANT); a++) 
             sel_ifr( chunk.antToIfr(a,ant(1,i))) = true;
           addString(ifrdesc,names(ant(1,i))+"-*",",");
         }
         else if( ant(1,i)==-1)
         {
-          for( uInt a=0; a<num(ANT); a++) 
+          for( unsigned int a=0; a<num(ANT); a++) 
             sel_ifr( chunk.antToIfr(ant(0,i),a)) = true;
           addString(ifrdesc,names(ant(0,i))+"-*",",");
         }
@@ -662,9 +662,9 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
   {
     if( sum(sel_ant)) // antennas specified? flag only their baselines
     {
-      for( uInt a1=0; a1<num(ANT); a1++)
+      for( unsigned int a1=0; a1<num(ANT); a1++)
         if( sel_ant(a1))
-          for( uInt a2=0; a2<num(ANT); a2++)
+          for( unsigned int a2=0; a2<num(ANT); a2++)
             sel_ifr(chunk.antToIfr(a1,a2)) = true;
     }
     else // no antennas either? flag everything
@@ -676,23 +676,23 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
   {
     sel_feed = LogicalVector(num(FEEDCORR),false);
     String feeddesc;
-    Matrix<Int> feed;
+    Matrix<int> feed;
     if( parseRange(feed,parm,RF_FEED))
     {
-      feed -= (Int)indexingBase();
-      for( uInt i=0; i<feed.ncolumn(); i++)
+      feed -= (int)indexingBase();
+      for( unsigned int i=0; i<feed.ncolumn(); i++)
       {
         if( feed(0,i)==-1)
         {
           if( feed(1,i)==-1)
             os<<"Illegal feed specification [-1,-1]"<<LogIO::EXCEPTION<<endl;
-          for( uInt a=0; a<num(FEED); a++) 
+          for( unsigned int a=0; a<num(FEED); a++) 
             sel_feed( chunk.antToIfr(a,feed(1,i))) = true;
           addString(feeddesc,names(feed(1,i))+"-*",",");
         }
         else if( feed(1,i)==-1)
         {
-          for( uInt a=0; a<num(FEED); a++) 
+          for( unsigned int a=0; a<num(FEED); a++) 
             sel_feed( chunk.antToIfr(feed(0,i),a)) = true;
           addString(feeddesc,names(feed(0,i))+"-*",",");
         }
@@ -707,7 +707,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
 
 // now, all selection-related arguments are accounted for.
 // set flag if some subset has been selected
-  Bool have_subset = ( desc_str.length());
+  bool have_subset = ( desc_str.length());
 
   if (have_subset)
     desc_str+=";";
@@ -731,13 +731,13 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
  
 // now, scan arguments for what to flag within the selection
 // specific times (specified by center times)
-  Vector<Double> ctimes;
-  Double timedelta = 10;
+  Vector<double> ctimes;
+  double timedelta = 10;
   if (parseTimes(ctimes,parm,RF_CENTERTIME))
   {
-    ctimes *= (Double)(24*3600);
+    ctimes *= (double)(24*3600);
     String ss (String(RF_CENTERTIME)+"("+casacore::String(casacore::ValueToString(ctimes.nelements()))+")");
-    Vector<Double> dt;
+    Vector<double> dt;
     if (parseTimes(dt,parm,RF_TIMEDELTA,true))
     {
       timedelta = dt(0);
@@ -745,7 +745,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
       ss += s;
     }
     addString(desc_str,ss);
-    uInt n = ctimes.nelements();
+    unsigned int n = ctimes.nelements();
     sel_time.resize(2,n);
     sel_time.row(0) = ctimes - timedelta;
     sel_time.row(1) = ctimes + timedelta;
@@ -763,7 +763,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
       quack_dt = 10.0; // dt to flag at start of scan
  
       // are specific values given? 
-      Vector<Double> qt;
+      Vector<double> qt;
       if (parseTimes(qt, parm, RF_QUACK, true)) {
 
           if (qt.nelements() > 3) {
@@ -784,7 +784,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
           
       }
       sprintf(s, "%s=%ds", // %s=%s; %s=%s", 
-              RF_QUACK, (Int)quack_si);
+              RF_QUACK, (int)quack_si);
               //RF_QUACKMODE, quack_mode,
               //RF_QUACKINC, quack_increment ? "true" : "false");
       addString(desc_str, s);
@@ -842,7 +842,7 @@ RFASelector::~RFASelector ()
 {
   delete ac;
 
-  for( uInt i=0; i<sel_clip.nelements(); i++ )
+  for( unsigned int i=0; i<sel_clip.nelements(); i++ )
     if( sel_clip[i].mapper )
       delete sel_clip[i].mapper;
 }
@@ -857,7 +857,7 @@ void RFASelector::startData(bool verbose)
     if (flag_everything) os << " all" ;
     os << LogIO::POST;
     
-    Bool have_subset = ( desc_str.length() );
+    bool have_subset = ( desc_str.length() );
     
     if( flag_everything && !shadow)
         {
@@ -875,10 +875,10 @@ void RFASelector::startData(bool verbose)
 // newChunk
 // At each new chunk, figure out what goes where 
 // -----------------------------------------------------------------------
-Bool RFASelector::newChunk (Int &maxmem)
+bool RFASelector::newChunk (int &maxmem)
 {
 // check correlations and figure out the active correlations mask
-  Vector<Int> corrtype;
+  Vector<int> corrtype;
   chunk.visIter().corrType(corrtype);
   corrmask = 0;
   if( sel_corr.nelements() )
@@ -894,7 +894,7 @@ Bool RFASelector::newChunk (Int &maxmem)
     corrmask = chunk.fullCorrMask();
   
 // check field IDs and spectral window IDs
-  uInt dum;
+  unsigned int dum;
   if( sel_spwid.nelements() && !find(dum,chunk.visBuf().spectralWindow(),sel_spwid) )
   {
     if(verbose2) os<<"Spectral window does not match in this chunk\n"<<LogIO::POST;
@@ -940,9 +940,9 @@ Bool RFASelector::newChunk (Int &maxmem)
   
   // Get the times at the beginning and end of this scan.
   
-  const Vector<Int> &scans(chunk.visBuf().scan());
+  const Vector<int> &scans(chunk.visBuf().scan());
 
-  Int s0 = scans(0);
+  int s0 = scans(0);
 
   if (!allEQ(scans, s0) && quack_si > 0) {
       os << "RFASelector: VisBuffer has given us different scans (in this chunk)." 
@@ -960,14 +960,14 @@ Bool RFASelector::newChunk (Int &maxmem)
   if( sel_freq.ncolumn() || sel_chan.ncolumn() )
   {
     flagchan = LogicalVector(num(CHAN),false);
-    const Vector<Double> & fq( chunk.frequency() );
-    for( uInt i=0; i<sel_freq.ncolumn(); i++ )
+    const Vector<double> & fq( chunk.frequency() );
+    for( unsigned int i=0; i<sel_freq.ncolumn(); i++ )
       flagchan = flagchan || ( fq >= sel_freq(0,i) && fq <= sel_freq(1,i) );
-    Vector<Int> ch( num(CHAN) );
+    Vector<int> ch( num(CHAN) );
     indgen(ch);
-    Matrix<Int> schan = sel_chan;
-    schan( sel_chan<0 ) += (Int)num(CHAN);
-    for( uInt i=0; i<sel_chan.ncolumn(); i++ )
+    Matrix<int> schan = sel_chan;
+    schan( sel_chan<0 ) += (int)num(CHAN);
+    for( unsigned int i=0; i<sel_chan.ncolumn(); i++ )
     {
       flagchan = flagchan || ( ch >= schan(0,i) && ch <= schan(1,i) );
     }
@@ -985,7 +985,7 @@ Bool RFASelector::newChunk (Int &maxmem)
     // see which mappers are active for this chunk, and accumulate their
     // masks in clip_corrmask
     RFlagWord clip_corrmask=0;
-    for( uInt i=0; i<sel_clip.nelements(); i++ ) 
+    for( unsigned int i=0; i<sel_clip.nelements(); i++ ) 
     {
       RFlagWord mask = sel_clip[i].mapper->corrMask(chunk.visIter());
       sel_clip_active(i) = (mask!=0);
@@ -1021,7 +1021,7 @@ Bool RFASelector::newChunk (Int &maxmem)
 // processRow
 // Raises/clears flags for a single row, depending on current selection
 // -----------------------------------------------------------------------
-void RFASelector::processRow(uInt ifr,uInt it)
+void RFASelector::processRow(unsigned int ifr,unsigned int it)
 {
    if(dbg2)   cout << ifr << ",";
    // does the selection include whole rows?
@@ -1029,13 +1029,13 @@ void RFASelector::processRow(uInt ifr,uInt it)
        
        unflag ? flag.clearRowFlag(ifr,it) : flag.setRowFlag(ifr,it);
        // apply this to the entire row...
-       for( uInt ich=0; ich<num(CHAN); ich++ )
+       for( unsigned int ich=0; ich<num(CHAN); ich++ )
 	   unflag ? flag.clearFlag(ich,ifr) : flag.setFlag(ich,ifr);
        
    }
    else {
        // else apply data flags to selection
-       for( uInt ich=0; ich<num(CHAN); ich++ )
+       for( unsigned int ich=0; ich<num(CHAN); ich++ )
 	   if( !flagchan.nelements() || flagchan(ich) )
 	       unflag ? flag.clearFlag(ich,ifr) : flag.setFlag(ich,ifr);
    }
@@ -1046,27 +1046,27 @@ void RFASelector::processRow(uInt ifr,uInt it)
 // There is one MS row per baseline
 //  
 // -----------------------------------------------------------------------
-RFA::IterMode RFASelector::iterTime (uInt it)
+RFA::IterMode RFASelector::iterTime (unsigned int it)
 {
   RFAFlagCubeBase::iterTime(it);
 
   // setup each correlation clip mapper
-  for (uInt i=0; i<sel_clip.nelements(); i++) 
+  for (unsigned int i=0; i<sel_clip.nelements(); i++) 
       if (sel_clip_active(i))
           sel_clip[i].mapper->setVisBuffer(chunk.visBuf());
   
   // extract time
-  const Vector<Double> &times( chunk.visBuf().time() );
-  const Vector<Double> &dtimes( chunk.visBuf().timeInterval() );
-  Double t0 = times(0);
-  Double dt0 = dtimes(0);
+  const Vector<double> &times( chunk.visBuf().time() );
+  const Vector<double> &dtimes( chunk.visBuf().timeInterval() );
+  double t0 = times(0);
+  double dt0 = dtimes(0);
   if( !allEQ(times,t0) )
     os << "RFASelector: VisBuffer has given us different times." << LogIO::EXCEPTION;
   
   // extract scan number
-  const Vector<Int> &scans( chunk.visBuf().scan() );
+  const Vector<int> &scans( chunk.visBuf().scan() );
 
-  Int s0 = scans(0);
+  int s0 = scans(0);
 
   if (!allEQ(scans,s0) && quack_si > 0) {
       os << "RFASelector: crash&burn, VisBuffer's given us different scans."
@@ -1077,7 +1077,7 @@ RFA::IterMode RFASelector::iterTime (uInt it)
   bool scanselect = true;
   if (sel_scannumber.nelements()) {
       bool sel = false;
-      for (uInt i = 0;
+      for (unsigned int i = 0;
            i < sel_scannumber.nelements();
            i++) {
           if( sel_scannumber(i) == s0 ) {
@@ -1103,12 +1103,12 @@ RFA::IterMode RFASelector::iterTime (uInt it)
       return RFA::CONT;
   }
   
-  const Vector<Int> &ifrs( chunk.ifrNums() );
-  const Vector<Int> &feeds( chunk.feedNums() );
-  const Vector<casacore::RigidVector<casacore::Double, 3> >&uvw( chunk.visBuf().uvw() );
+  const Vector<int> &ifrs( chunk.ifrNums() );
+  const Vector<int> &feeds( chunk.feedNums() );
+  const Vector<casacore::RigidVector<double, 3> >&uvw( chunk.visBuf().uvw() );
   // Vector<Vector<Double> > &uvw=NULL;//( chunk.visIter.uvw(uvw) );
   //chunk.visIter().uvw(uvw);
-  Double uvdist=0.0;
+  double uvdist=0.0;
 
   if( ifrs.nelements() != feeds.nelements() || 
       ifrs.nelements() != uvw.nelements() ) 
@@ -1122,14 +1122,14 @@ RFA::IterMode RFASelector::iterTime (uInt it)
       if (elevation) {
           const Vector<MDirection> &azimuth_elevation = chunk.visIter().azel(t0);
 
-	  for (uInt i = 0; i < ifrs.nelements(); i++) {
+	  for (unsigned int i = 0; i < ifrs.nelements(); i++) {
 	      
 	      unsigned a1, a2;
 	      chunk.ifrToAnt(a1, a2, chunk.ifrNum(i));
 
-	      Bool inrange = false;
+	      bool inrange = false;
 	      uvdist = sqrt( uvw(i)(0)*uvw(i)(0) + uvw(i)(1)*uvw(i)(1) );
-	      for (uInt j = 0; j < sel_uvrange.ncolumn(); j++)
+	      for (unsigned int j = 0; j < sel_uvrange.ncolumn(); j++)
 		  if (uvdist >= sel_uvrange(0, j) && uvdist <= sel_uvrange(1, j))
 		      inrange |= true;
 	      
@@ -1162,7 +1162,7 @@ RFA::IterMode RFASelector::iterTime (uInt it)
 	   
           std::vector<bool> shadowed(diameters.nelements(), false);
 
-	  for (uInt i = 0; i < ifrs.nelements(); i++) {
+	  for (unsigned int i = 0; i < ifrs.nelements(); i++) {
 	      
 	      unsigned a1, a2;
 	      chunk.ifrToAnt(a1, a2, chunk.ifrNum(i));
@@ -1178,7 +1178,7 @@ RFA::IterMode RFASelector::iterTime (uInt it)
                     d2 = diameter;
                   }
 		  
-		  Double uvdist2 = 
+		  double uvdist2 = 
 		      uvw(i)(0) * uvw(i)(0) + 
 		      uvw(i)(1) * uvw(i)(1);
 		  
@@ -1209,14 +1209,14 @@ RFA::IterMode RFASelector::iterTime (uInt it)
 	      cout << endl;
 	  }
 
-	  for (uInt i = 0; i < ifrs.nelements(); i++) {
+	  for (unsigned int i = 0; i < ifrs.nelements(); i++) {
 	      
 	      unsigned a1, a2;
 	      chunk.ifrToAnt(a1, a2, chunk.ifrNum(i));
 
-	      Bool inrange = false;
+	      bool inrange = false;
 	      uvdist = sqrt( uvw(i)(0)*uvw(i)(0) + uvw(i)(1)*uvw(i)(1) );
-	      for (uInt j = 0; j < sel_uvrange.ncolumn(); j++)
+	      for (unsigned int j = 0; j < sel_uvrange.ncolumn(); j++)
 		  if (uvdist >= sel_uvrange(0, j) && uvdist <= sel_uvrange(1, j))
 		      inrange |= true;
 	      
@@ -1233,17 +1233,17 @@ RFA::IterMode RFASelector::iterTime (uInt it)
       
       // flag autocorrelations
       if (sel_autocorr) { 
-	  for (uInt i=0; i < ifrs.nelements(); i++) {
-	      Bool inrange=false;
+	  for (unsigned int i=0; i < ifrs.nelements(); i++) {
+	      bool inrange=false;
 	      uvdist = sqrt( uvw(i)(0)*uvw(i)(0) + uvw(i)(1)*uvw(i)(1) );
-	      for( uInt j=0; j<sel_uvrange.ncolumn(); j++)
+	      for( unsigned int j=0; j<sel_uvrange.ncolumn(); j++)
 		  if( uvdist >= sel_uvrange(0,j) && uvdist <= sel_uvrange(1,j) ) inrange |= true;
 	      //    if( inrange ) cout << "x selected : " << i << " : " << uvdist << endl;
 	      if ((!sel_ifr.nelements() || sel_ifr(ifrs(i))) && 
 		  (!sel_feed.nelements() || sel_feed(feeds(i))) &&
 		  (!sel_uvrange.nelements() || inrange ))
 		  {
-		      uInt a1,a2;
+		      unsigned int a1,a2;
 		      chunk.ifrToAnt(a1,a2,ifrs(i));
 		      if( a1==a2 )
 			  processRow(ifrs(i),it);
@@ -1294,12 +1294,12 @@ RFA::IterMode RFASelector::iterTime (uInt it)
       // flag for specific row-based clipping expressions
       if (sel_clip_row.nelements()) {
 
-        for( uInt i=0; i < ifrs.nelements(); i++ ) {// loop over rows
-          for( uInt j=0; j < sel_clip_row.nelements(); j++ ) {
+        for( unsigned int i=0; i < ifrs.nelements(); i++ ) {// loop over rows
+          for( unsigned int j=0; j < sel_clip_row.nelements(); j++ ) {
 
-              Float vmin = sel_clip_row[j].vmin;
-              Float vmax = sel_clip_row[j].vmax;
-              Float val  = sel_clip_row[j].mapper->mapValue(i) - sel_clip_row[j].offset;
+              float vmin = sel_clip_row[j].vmin;
+              float vmax = sel_clip_row[j].vmax;
+              float val  = sel_clip_row[j].mapper->mapValue(i) - sel_clip_row[j].offset;
               if( (sel_clip_row[j].clip  && ( val<vmin || val>vmax ) ) ||
                   (!sel_clip_row[j].clip && val>=vmin && val<=vmax ) )
                 processRow(ifrs(i),it);
@@ -1323,14 +1323,14 @@ RFA::IterMode RFASelector::iterTime (uInt it)
 
           const MSSysCal syscal(chunk.measSet().sysCal());
 
-          ScalarColumn<uInt> sc_antenna_id(syscal, "ANTENNA_ID");
-          ScalarColumn<uInt> sc_spwid     (syscal, "SPECTRAL_WINDOW_ID");
-          ScalarColumn<Double> sc_time   (syscal, "TIME");
-          ArrayColumn<Float> sc_tsys     (syscal, "TSYS");
+          ScalarColumn<unsigned int> sc_antenna_id(syscal, "ANTENNA_ID");
+          ScalarColumn<unsigned int> sc_spwid     (syscal, "SPECTRAL_WINDOW_ID");
+          ScalarColumn<double> sc_time   (syscal, "TIME");
+          ArrayColumn<float> sc_tsys     (syscal, "TSYS");
                     
           unsigned spwid = chunk.visBuf().spectralWindow();
           
-          for (uInt i = 0; i < ifrs.nelements(); i++) {
+          for (unsigned int i = 0; i < ifrs.nelements(); i++) {
           
               unsigned a1, a2;
               chunk.ifrToAnt(a1, a2, chunk.ifrNum(i));
@@ -1359,18 +1359,18 @@ RFA::IterMode RFASelector::iterTime (uInt it)
       }
       // scan intent based flagging (check match per antenna/baseline) 
       if(sel_stateid.nelements()) {
-          const Vector<Int> &stateids( chunk.visBuf().stateId() );
+          const Vector<int> &stateids( chunk.visBuf().stateId() );
           //for (uInt i = 0; i < ifrs.nelements(); i++) {
           //    for (uInt j = 0; j < sel_stateid.nelements(); j++) {
           //        if( sel_stateid(j) == stateid0 )
-          for (uInt i = 0; i < stateids.nelements(); i++) {
+          for (unsigned int i = 0; i < stateids.nelements(); i++) {
 
-	      Bool inrange=false;
+	      bool inrange=false;
 	      uvdist = sqrt( uvw(i)(0)*uvw(i)(0) + uvw(i)(1)*uvw(i)(1) );
-	      for( uInt j=0; j<sel_uvrange.ncolumn(); j++) 
+	      for( unsigned int j=0; j<sel_uvrange.ncolumn(); j++) 
 	           if( uvdist >= sel_uvrange(0,j) && uvdist <= sel_uvrange(1,j) ) inrange |= true;
 
-              for (uInt j = 0; j < sel_stateid.nelements(); j++) {
+              for (unsigned int j = 0; j < sel_stateid.nelements(); j++) {
                   if( stateids(i) == sel_stateid(j) && 
                       ifrs.nelements()==stateids.nelements() &&
                       (!sel_ifr.nelements()||sel_ifr(ifrs(i))) &&
@@ -1385,11 +1385,11 @@ RFA::IterMode RFASelector::iterTime (uInt it)
   // flag whole selection, if still needed
   if (flagall)
   {
-    for (uInt i=0; i<ifrs.nelements(); i++) // loop over rows
+    for (unsigned int i=0; i<ifrs.nelements(); i++) // loop over rows
     {
-        Bool inrange=false;
+        bool inrange=false;
         uvdist = sqrt( uvw(i)(0)*uvw(i)(0) + uvw(i)(1)*uvw(i)(1) );
-        for( uInt j=0; j<sel_uvrange.ncolumn(); j++)
+        for( unsigned int j=0; j<sel_uvrange.ncolumn(); j++)
                 if( uvdist >= sel_uvrange(0,j) && uvdist <= sel_uvrange(1,j) ) inrange |= true;
         if( (!sel_ifr.nelements() || sel_ifr(ifrs(i))) && 
             (!sel_feed.nelements() || sel_feed(feeds(i))) &&
@@ -1404,21 +1404,21 @@ RFA::IterMode RFASelector::iterTime (uInt it)
 // -----------------------------------------------------------------------
 // iterRow
 // -----------------------------------------------------------------------
-RFA::IterMode RFASelector::iterRow (uInt ir)
+RFA::IterMode RFASelector::iterRow (unsigned int ir)
 {
-  uInt ifr = chunk.ifrNum(ir);
+  unsigned int ifr = chunk.ifrNum(ir);
 
   if( sel_clip.nelements() && sum_sel_clip_active )
   {
       // apply data flags
-      for( uInt j=0; j<sel_clip.nelements(); j++ ) {
+      for( unsigned int j=0; j<sel_clip.nelements(); j++ ) {
       
           if (sel_clip[j].channel_average) {
               // Compute average
-              Float average = 0;
+              float average = 0;
               unsigned n_unflagged = 0;
 
-              for (uInt ich=0; ich < num(CHAN); ich++ ) {
+              for (unsigned int ich=0; ich < num(CHAN); ich++ ) {
                 
                   // if active channel, and not flagged...
                   if ((!flagchan.nelements() || flagchan(ich))
@@ -1439,9 +1439,9 @@ RFA::IterMode RFASelector::iterRow (uInt ir)
                 
                   //cout << " average = " << average << endl;
                   
-                  Float vmin = sel_clip[j].vmin;
-                  Float vmax = sel_clip[j].vmax;
-                  Float val = average;
+                  float vmin = sel_clip[j].vmin;
+                  float vmax = sel_clip[j].vmax;
+                  float val = average;
 
                   if( ( sel_clip[j].clip && ( val <  vmin || val > vmax ) ) ||
                       (!sel_clip[j].clip &&   vmin <= val && val <= vmax   ) )
@@ -1459,7 +1459,7 @@ RFA::IterMode RFASelector::iterRow (uInt ir)
                       flag.setRowFlag(ifr, it);
                       */
                       
-                      for (uInt ich = 0; ich < num(CHAN); ich++) {
+                      for (unsigned int ich = 0; ich < num(CHAN); ich++) {
                         if (!flagchan.nelements() || flagchan(ich)) {
                             unflag ?
                               flag.clearFlag(ich, ifr) :
@@ -1473,11 +1473,11 @@ RFA::IterMode RFASelector::iterRow (uInt ir)
           }
           else {
             /* No averaging */
-            for( uInt ich=0; ich<num(CHAN); ich++ ) {
+            for( unsigned int ich=0; ich<num(CHAN); ich++ ) {
               if( !flagchan.nelements() || flagchan(ich) ) {
-                Float vmin = sel_clip[j].vmin;
-                Float vmax = sel_clip[j].vmax;
-                Float val  = sel_clip[j].mapper->mapValue(ich,ir);
+                float vmin = sel_clip[j].vmin;
+                float vmax = sel_clip[j].vmax;
+                float val  = sel_clip[j].mapper->mapValue(ich,ir);
 
                 // jagonzal: Added ISO isnan check to catch extremely large values (CAS-3355)
                 if( ( sel_clip[j].clip && (val<vmin || val>vmax || std::isnan(val)) ) ||
@@ -1493,7 +1493,7 @@ RFA::IterMode RFASelector::iterRow (uInt ir)
 }
 
 /* Flush flags after each time stamp, if in kiss mode */
-void RFASelector::endRows(uInt it)
+void RFASelector::endRows(unsigned int it)
 {
     if (only_selector) {
         flag.advance(it);
@@ -1501,7 +1501,7 @@ void RFASelector::endRows(uInt it)
     }
 }
     
-void RFASelector::iterFlag(uInt it)
+void RFASelector::iterFlag(unsigned int it)
 {
     if (!only_selector) {
         RFAFlagCubeBase::iterFlag(it);

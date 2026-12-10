@@ -45,13 +45,13 @@ namespace casa
     VLAIlluminationConvFunc()
       :IlluminationConvFunc(),convFunc_p(),resolution()
     {pbRead_p=false;};
-    VLAIlluminationConvFunc(casacore::Int n):IlluminationConvFunc(n)    {pbRead_p=false;};
+    VLAIlluminationConvFunc(int n):IlluminationConvFunc(n)    {pbRead_p=false;};
     ~VLAIlluminationConvFunc() {};
 
-    void load(casacore::String &fileName,casacore::Vector<casacore::Int>& whichStokes, 
-	      casacore::Float overSampling=20,casacore::Bool putCoords=true);
+    void load(casacore::String &fileName,casacore::Vector<int>& whichStokes, 
+	      float overSampling=20,bool putCoords=true);
     void storeImg(casacore::String &fileName,casacore::ImageInterface<casacore::Complex>& img);
-    void storeImg(casacore::String &fileName,casacore::ImageInterface<casacore::Float>& img);
+    void storeImg(casacore::String &fileName,casacore::ImageInterface<float>& img);
     void store(casacore::String &fileName);
     void loadFromImage(casacore::String &fileName);
     void getIdealConvFunc(casacore::Array<casacore::Complex>& buf);
@@ -59,16 +59,16 @@ namespace casa
     void ftAperture() {ftAperture(convFunc_p); pbRead_p=true;};
     void storePB(casacore::String& fileName);
 
-    casacore::Bool pbReady() {return pbRead_p;}
+    bool pbReady() {return pbRead_p;}
 
     casacore::CoordinateSystem makeUVCoords(casacore::CoordinateSystem& imageCoordSys,
 				   casacore::IPosition& shape);
     void regridApeture(casacore::CoordinateSystem& skyCS, casacore::IPosition& skyShape, casacore::TempImage<casacore::Complex>& uvGrid, 
-		       const VisBuffer2& vb,casacore::Bool doSquint=true);
-    void applyPB(casacore::ImageInterface<casacore::Float>& pbImage, const VisBuffer2& vb);
+		       const VisBuffer2& vb,bool doSquint=true);
+    void applyPB(casacore::ImageInterface<float>& pbImage, const VisBuffer2& vb);
     void applyPB(casacore::ImageInterface<casacore::Complex>& pbImage, const VisBuffer2& vb);
-    void ftAperture(casacore::String& fileName, casacore::Vector<casacore::Int>& whichStokes,
-		   casacore::Float& overSampling, const casacore::CoordinateSystem& coordSys);
+    void ftAperture(casacore::String& fileName, casacore::Vector<int>& whichStokes,
+		   float& overSampling, const casacore::CoordinateSystem& coordSys);
 
     /*
     virtual CF_TYPE getValue(casacore::Double *coord,
@@ -84,14 +84,14 @@ namespace casa
     */	  
   private:
     
-    void fillPB(casacore::ImageInterface<casacore::Complex>& inImg, casacore::ImageInterface<casacore::Float>& outImg);
+    void fillPB(casacore::ImageInterface<casacore::Complex>& inImg, casacore::ImageInterface<float>& outImg);
     void fillPB(casacore::ImageInterface<casacore::Complex>& inImg, casacore::ImageInterface<casacore::Complex>& outImg);
 
     casacore::TempImage<casacore::Complex> convFunc_p;
     //    casacore::TempImage<casacore::Float> reAperture_p, imAperture_p;
-    casacore::Vector<casacore::Double> resolution;
-    casacore::Bool pbRead_p;
-    casacore::Float freq_p;
+    casacore::Vector<double> resolution;
+    bool pbRead_p;
+    float freq_p;
   };
   };
 };

@@ -62,14 +62,14 @@ template <class T> ImageFitterResults<T>::~ImageFitterResults() {}
 
 template <class T> void ImageFitterResults<T>::writeNewEstimatesFile(const String& filename) const {
 	std::ostringstream out;
-	uInt ndim = _image->ndim();
+	unsigned int ndim = _image->ndim();
 	const CoordinateSystem csys = _image->coordinates();
-	Vector<Int> dirAxesNumbers = csys.directionAxesNumbers();
-	Vector<Double> world(ndim, 0), pixel(ndim, 0);
+	Vector<int> dirAxesNumbers = csys.directionAxesNumbers();
+	Vector<double> world(ndim, 0), pixel(ndim, 0);
 	csys.toWorld(world, pixel);
 	*_log << LogOrigin(_class, __func__);
-	uInt n = _convolvedList.nelements();
-	for (uInt i=0; i<n; ++i) {
+	unsigned int n = _convolvedList.nelements();
+	for (unsigned int i=0; i<n; ++i) {
 		MDirection mdir = _convolvedList.getRefDirection(i);
 		Quantity lat = mdir.getValue().getLat("rad");
 		Quantity longitude = mdir.getValue().getLong("rad");
@@ -135,7 +135,7 @@ template <class T> void ImageFitterResults<T>::writeCompList(
 }
 
 template <class T> String ImageFitterResults<T>::resultsHeader(
-	const String& chans, const Vector<uInt>& chanVec,
+	const String& chans, const Vector<unsigned int>& chanVec,
 	const String& region, const String& mask,
 	std::shared_ptr<std::pair<T, T>> includePixelRange,
 	std::shared_ptr<std::pair<T, T>> excludePixelRange,
@@ -185,7 +185,7 @@ template <class T> String ImageFitterResults<T>::resultsHeader(
 }
 
 template <class T> String ImageFitterResults<T>::fluxToString(
-	uInt compNumber, Bool hasBeam
+	unsigned int compNumber, bool hasBeam
 ) const {
 	auto unitPrefix = unitPrefixes(false);
 	std::ostringstream fluxes;
@@ -196,7 +196,7 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 	    ? Quantity(1.0, "beam")
 	    : Quantity(1.0, "pixel");
 	String baseUnit = "Jy";
-	Bool hasTemperatureUnits = fluxDensity.isConform("K*rad2");
+	bool hasTemperatureUnits = fluxDensity.isConform("K*rad2");
 	if (hasTemperatureUnits) {
 		String areaUnit = "rad*rad";
 		baseUnit = "K." + areaUnit;
@@ -204,8 +204,8 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 	}
 	String usedPrefix;
 	String unit;
-	uInt n = unitPrefix.size();
-	for (uInt i=0; i<n; ++i) {
+	unsigned int n = unitPrefix.size();
+	for (unsigned int i=0; i<n; ++i) {
 		usedPrefix = unitPrefix[i];
 		unit = usedPrefix + baseUnit;
 		if (fluxDensity.getValue(unit) > 1) {
@@ -214,7 +214,7 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 			break;
 		}
 	}
-	Vector<Double> fd(2);
+	Vector<double> fd(2);
 	fd[0] = fluxDensity.getValue();
 	fd[1] = fluxDensityError.getValue();
 	Quantity peakIntensity = _peakIntensities[compNumber];
@@ -223,11 +223,11 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 
 	Quantity peakIntensityError = _peakIntensityErrors[compNumber];
 	Quantity tmpFluxError = peakIntensityError * intensityToFluxConversion;
-	uInt precision = 0;
+	unsigned int precision = 0;
 	fluxes << "Flux ---" << endl;
 
 	if (hasBeam) {
-		precision = precisionForValueErrorPairs(fd, Vector<Double>());
+		precision = precisionForValueErrorPairs(fd, Vector<double>());
 		fluxes << std::fixed << std::setprecision(precision);
 		fluxes << "       --- Integrated:   " << fluxDensity.getValue();
 		if (
@@ -240,7 +240,7 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 			fluxes << " +/- " << fluxDensityError << endl;
 		}
 	}
-	for (uInt i=0; i<n; ++i) {
+	for (unsigned int i=0; i<n; ++i) {
 		usedPrefix = unitPrefix[i];
 		String unit = usedPrefix + tmpFlux.getUnit();
 		if (tmpFlux.getValue(unit) > 1) {
@@ -258,10 +258,10 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 		peakIntensity.setUnit(usedPrefix + "K");
 		peakIntensityError.setUnit(usedPrefix + "K");
 	}
-	Vector<Double> pi(2);
+	Vector<double> pi(2);
 	pi[0] = peakIntensity.getValue();
 	pi[1] = peakIntensityError.getValue();
-	precision = precisionForValueErrorPairs(pi, Vector<Double>());
+	precision = precisionForValueErrorPairs(pi, Vector<double>());
 	fluxes << std::fixed << std::setprecision(precision);
 	fluxes << "       --- Peak:         " << peakIntensity.getValue();
 	if (casacore::StringContains(_fixed[compNumber], "f")) {
@@ -274,7 +274,7 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 	return fluxes.str();
 }
 
-template <class T> std::vector<String> ImageFitterResults<T>::unitPrefixes(Bool includeCenti) {
+template <class T> std::vector<String> ImageFitterResults<T>::unitPrefixes(bool includeCenti) {
 	if (_prefixes.empty()) {
 #if __cplusplus >= 201103L
 		_prefixesWithCenti = std::vector<String> {"T","G","M","k","","c","m","u","n"};
@@ -297,8 +297,8 @@ template <class T> void ImageFitterResults<T>::writeSummaryFile(
 ) const {
     std::ostringstream oss;
     auto fluxUnit = _fluxDensities[0].getUnit();
-    uInt planeWidth = 6;
-    uInt fluxWidth = max(12, fluxUnit.size());
+    unsigned int planeWidth = 6;
+    unsigned int fluxWidth = max(12, fluxUnit.size());
     auto peakUnit = _peakIntensities[0].getUnit();
     auto peakWidth = max(12, peakUnit.size());
     String ref = _convolvedList.getRefDirection(0).getRefString();
@@ -314,12 +314,12 @@ template <class T> void ImageFitterResults<T>::writeSummaryFile(
     auto longErrLabel = longLabel + "err";
     auto latErrLabel = latLabel + "err";
 
-    uInt longWidth = max(16, longLabel.size());
-    uInt latWidth = max(16, latLabel.size());
-    uInt longErrWidth = max(16, longErrLabel.size());
-    uInt latErrWidth = max(16, latErrLabel.size());
-    uInt sizeWidth = 12;
-    uInt freqWidth = 15;
+    unsigned int longWidth = max(16, longLabel.size());
+    unsigned int latWidth = max(16, latLabel.size());
+    unsigned int longErrWidth = max(16, longErrLabel.size());
+    unsigned int latErrWidth = max(16, latErrLabel.size());
+    unsigned int sizeWidth = 12;
+    unsigned int freqWidth = 15;
     auto doDecon = _deconvolvedList.nelements() > 0;
     auto doFreq = csys.hasSpectralAxis();
 
@@ -380,7 +380,7 @@ template <class T> void ImageFitterResults<T>::writeSummaryFile(
     oss << endl;
 
     auto n = _convolvedList.nelements();
-    for (uInt i=0; i<n; ++i) {
+    for (unsigned int i=0; i<n; ++i) {
         const auto* comp = _convolvedList.getShape(i);
         if (comp->type() != ComponentType::GAUSSIAN) {
             continue;
@@ -428,12 +428,12 @@ template <class T> void ImageFitterResults<T>::writeSummaryFile(
             const auto* decGauss = dynamic_cast<const GaussianShape*>(
                 _deconvolvedList.getShape(i)
             );
-            Double deconMajor = 0;
-            Double deconMinor = 0;
-            Double deconPA = 0;
-            Double deconMajErr = 0;
-            Double deconMinErr = 0;
-            Double deconPAErr = 0;
+            double deconMajor = 0;
+            double deconMinor = 0;
+            double deconPA = 0;
+            double deconMajErr = 0;
+            double deconMinErr = 0;
+            double deconPAErr = 0;
             if (decGauss) {
                 deconMajor = decGauss->majorAxis().getValue("arcsec");
                 deconMinor = decGauss->minorAxis().getValue("arcsec");
@@ -456,7 +456,7 @@ template <class T> void ImageFitterResults<T>::writeSummaryFile(
                 << std::setprecision(sizeWidth-6) << std::noshowpos << deconPAErr << " ";
         }
         if (doFreq) {
-            Double freq;
+            double freq;
             csys.spectralCoordinate().toWorld(freq, _channels[i]);
             oss << std::setw(freqWidth) << std::right << std::scientific
                 << std::setprecision(freqWidth-6) << std::noshowpos << freq << " ";

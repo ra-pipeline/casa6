@@ -87,7 +87,7 @@ public:
   // Creates a filter that filters all records except those with a subarray
   // number that matches the specified value. The specified value must be less
   // than 28 otherwise an exception is thrown (in Debug Mode)
-  VLASubarrayFilter(const casacore::uInt subArray);
+  VLASubarrayFilter(const unsigned int subArray);
 
   // The copy constructor uses copy semantics.
   VLASubarrayFilter(const VLASubarrayFilter& other);
@@ -100,7 +100,7 @@ public:
 
   // returns true if the supplied record has an subarray id that matches 
   // the subarray id specified in the constructor.
-  virtual casacore::Bool passThru(const VLALogicalRecord& record) const;
+  virtual bool passThru(const VLALogicalRecord& record) const;
 
   // Return a pointer to a copy of the VLASubarrayFilter object upcast to a
   // VLAFilter object. The class that uses this function is responsible for
@@ -111,10 +111,10 @@ public:
   // casacore::Function which checks the internal data of this class for correct
   // dimensionality and consistant values. Returns true if everything is fine
   // otherwise returns false.
-  virtual casacore::Bool ok() const;
+  virtual bool ok() const;
 
 private:
-  casacore::uInt itsArray;
+  unsigned int itsArray;
 };
 #endif
 

@@ -56,14 +56,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 //----------------------------------------------------------------------
 IncCEMemModel::IncCEMemModel(IncEntropy &ent, 
-			     Lattice<Float> & model,
-			     Lattice<Float> & deltaModel,
-			     uInt nIntegrations,
-			     Float sigma,
-			     Float targetFlux,
-			     Bool useFluxConstraint,
-			     Bool initializeModel,
-			     Bool doImageplane) :
+			     Lattice<float> & model,
+			     Lattice<float> & deltaModel,
+			     unsigned int nIntegrations,
+			     float sigma,
+			     float targetFlux,
+			     bool useFluxConstraint,
+			     bool initializeModel,
+			     bool doImageplane) :
   itsEntropy_ptr(&ent),
   itsResidualEquation_ptr(0),
   itsModel_ptr(&model),
@@ -97,15 +97,15 @@ IncCEMemModel::IncCEMemModel(IncEntropy &ent,
 
 //----------------------------------------------------------------------
 IncCEMemModel::IncCEMemModel(IncEntropy &ent, 
-			     Lattice<Float> & model,
-			     Lattice<Float> & deltaModel,
-			     Lattice<Float> & prior,
-			     uInt nIntegrations,
-			     Float sigma,
-			     Float targetFlux,
-			     Bool useFluxConstraint,
-			     Bool initializeModel,
-			     Bool doImageplane) :
+			     Lattice<float> & model,
+			     Lattice<float> & deltaModel,
+			     Lattice<float> & prior,
+			     unsigned int nIntegrations,
+			     float sigma,
+			     float targetFlux,
+			     bool useFluxConstraint,
+			     bool initializeModel,
+			     bool doImageplane) :
   itsEntropy_ptr(&ent),
   itsResidualEquation_ptr(0),
   itsModel_ptr(&model),
@@ -139,16 +139,16 @@ IncCEMemModel::IncCEMemModel(IncEntropy &ent,
 
 //----------------------------------------------------------------------
 IncCEMemModel::IncCEMemModel(IncEntropy &ent, 
-		       Lattice<Float> & model,
-		       Lattice<Float> & deltaModel,
-		       Lattice<Float> & prior,
-		       Lattice<Float> & mask,
-		       uInt nIntegrations,
-		       Float sigma,
-		       Float targetFlux,
-		       Bool useFluxConstraint,
-		       Bool initializeModel,
-		       Bool doImageplane)
+		       Lattice<float> & model,
+		       Lattice<float> & deltaModel,
+		       Lattice<float> & prior,
+		       Lattice<float> & mask,
+		       unsigned int nIntegrations,
+		       float sigma,
+		       float targetFlux,
+		       bool useFluxConstraint,
+		       bool initializeModel,
+		       bool doImageplane)
   :
   itsEntropy_ptr(&ent),
   itsResidualEquation_ptr(0),
@@ -184,15 +184,15 @@ IncCEMemModel::IncCEMemModel(IncEntropy &ent,
 
 //----------------------------------------------------------------------
 IncCEMemModel::IncCEMemModel(IncEntropy &ent, 
-		       Lattice<Float> & model,
-		       Lattice<Float> & deltaModel,
-		       uInt nIntegrations,
-		       Lattice<Float> & mask,
-		       Float sigma,
-		       Float targetFlux,
-		       Bool useFluxConstraint,
-		       Bool initializeModel,
-		       Bool doImageplane)
+		       Lattice<float> & model,
+		       Lattice<float> & deltaModel,
+		       unsigned int nIntegrations,
+		       Lattice<float> & mask,
+		       float sigma,
+		       float targetFlux,
+		       bool useFluxConstraint,
+		       bool initializeModel,
+		       bool doImageplane)
   :
   itsEntropy_ptr(&ent),
   itsResidualEquation_ptr(0),
@@ -237,7 +237,7 @@ IncCEMemModel::~IncCEMemModel()
 
 
 //----------------------------------------------------------------------
-void IncCEMemModel::setPrior(Lattice<Float> & prior)
+void IncCEMemModel::setPrior(Lattice<float> & prior)
 {
   checkImages(itsModel_ptr, &prior); 
   itsPrior_ptr = &prior; 
@@ -245,20 +245,20 @@ void IncCEMemModel::setPrior(Lattice<Float> & prior)
 }
 
 //----------------------------------------------------------------------
-Float IncCEMemModel::getThreshold()
+float IncCEMemModel::getThreshold()
 {
   if (itsThresholdSpeedup<= 0.0) {
     return itsThreshold0;
   } else {
-    Float factor = pow(2.0, (Float)(itsIteration - itsFirstIteration)
-		       / ((Float)(itsThresholdSpeedup)) );
+    float factor = pow(2.0, (float)(itsIteration - itsFirstIteration)
+		       / ((float)(itsThresholdSpeedup)) );
     return (itsThreshold0 * factor);
   }
 };
 
 
 //----------------------------------------------------------------------
-Bool IncCEMemModel::initStuff()
+bool IncCEMemModel::initStuff()
 {
   checkImage(itsModel_ptr);
   checkImage(itsDeltaModel_ptr);
@@ -278,24 +278,24 @@ Bool IncCEMemModel::initStuff()
   String entType;
   itsEntropy_ptr->entropyName(entType);
 
-  Float clipVal = 1.0e-7;
+  float clipVal = 1.0e-7;
   if (itsPrior_ptr != 0) {
     itsDefaultLevel = 0.0;
     if (entType == "ENTROPY") {
-      Lattice<Float> &prior = *itsPrior_ptr;
-      prior.copyData(  (LatticeExpr<Float>) (iif(prior < clipVal, clipVal, prior)) );     
+      Lattice<float> &prior = *itsPrior_ptr;
+      prior.copyData(  (LatticeExpr<float>) (iif(prior < clipVal, clipVal, prior)) );     
     }
   } else {
     itsDefaultLevel = abs(itsTargetFlux) / itsNumberPixels;
   }
 
-  Lattice<Float> &model = *itsModel_ptr;
-  Lattice<Float> &delta = *itsDeltaModel_ptr;
+  Lattice<float> &model = *itsModel_ptr;
+  Lattice<float> &delta = *itsDeltaModel_ptr;
   if (itsInitializeModel) {    
     if (itsFirstIteration == 0) {
       delta.set(itsDefaultLevel);
       if (entType == "ENTROPY") {
-	delta.copyData( (LatticeExpr<Float>) (iif( (model+delta)<clipVal, (clipVal-model), delta)) );
+	delta.copyData( (LatticeExpr<float>) (iif( (model+delta)<clipVal, (clipVal-model), delta)) );
       }
     } else {
       delta.set(0.0);
@@ -303,7 +303,7 @@ Bool IncCEMemModel::initStuff()
   } else {
      if (entType == "ENTROPY") {
        // use the model passed in, but clip it to avoid negativity
-       delta.copyData( (LatticeExpr<Float>) (iif((model+delta)<clipVal, (clipVal-model), delta)) );     
+       delta.copyData( (LatticeExpr<float>) (iif((model+delta)<clipVal, (clipVal-model), delta)) );     
      }
   }
 
@@ -314,14 +314,14 @@ Bool IncCEMemModel::initStuff()
   itsMaxNormGrad = 100.0;
 
   itsDoInit = true;
-  Bool isOK = true;
+  bool isOK = true;
 
   //Create temporary images
 
   if(itsStep_ptr) delete itsStep_ptr; itsStep_ptr=0;
-  itsStep_ptr = new TempLattice<Float> (itsModel_ptr->shape(), 2);
+  itsStep_ptr = new TempLattice<float> (itsModel_ptr->shape(), 2);
   if(itsResidual_ptr) delete itsResidual_ptr; itsResidual_ptr=0;
-  itsResidual_ptr = new TempLattice<Float> (itsModel_ptr->shape(), 2);
+  itsResidual_ptr = new TempLattice<float> (itsModel_ptr->shape(), 2);
 
   if (itsStep_ptr &&  itsResidual_ptr) {
     itsStep_ptr->set(0.0);
@@ -346,7 +346,7 @@ void IncCEMemModel::initializeAlphaBeta()
     itsAlpha = max(0.0,  itsGDG(H,C)/ itsGDG(C,C) );
     itsBeta = 0.0;
   } else {
-    Double det = itsGDG(C,C)*itsGDG(F,F) - itsGDG(C,F)*itsGDG(C,F);
+    double det = itsGDG(C,C)*itsGDG(F,F) - itsGDG(C,F)*itsGDG(C,F);
     itsAlpha = (itsGDG(F,F)*itsGDG(H,C) - itsGDG(C,F)*itsGDG(H,F) )/det;
     itsBeta =  (itsGDG(C,C)*itsGDG(H,F) - itsGDG(C,F)*itsGDG(H,C) )/det;
   }
@@ -357,13 +357,13 @@ void IncCEMemModel::updateAlphaBeta()
 {
 
   // code stolen from SDE's mem.f
-  Double a = itsGDG(C,J)/itsGDG(C,C);
-  Double b = square(a) - (itsGDG(J, J) - itsGain*itsLength)/ itsGDG(C, C);
+  double a = itsGDG(C,J)/itsGDG(C,C);
+  double b = square(a) - (itsGDG(J, J) - itsGain*itsLength)/ itsGDG(C, C);
 
-  Double dAMax;
-  Double dAMin;
-  Double dBMax;
-  Double dBMin;
+  double dAMax;
+  double dAMin;
+  double dBMax;
+  double dBMin;
 
   if (b > 0.0) {
     b = sqrt(b);
@@ -374,10 +374,10 @@ void IncCEMemModel::updateAlphaBeta()
     dAMin = 0.0;
   }
 
-  Double dChisq;
-  Double dAlpha;
-  Double dBeta;
-  Double dFlux;
+  double dChisq;
+  double dAlpha;
+  double dBeta;
+  double dFlux;
 
   if ( ! itsUseFluxConstraint ) {
     dChisq =  itsChisq -  itsTargetChisq + itsGDG (C, J);
@@ -399,7 +399,7 @@ void IncCEMemModel::updateAlphaBeta()
     
     dChisq = itsChisq - itsTargetChisq + itsGDG(C, J);
     dFlux = itsFlux - itsTargetFlux +  itsGDG(F, J);
-    Double det = itsGDG(C, C)*itsGDG(F, F) - square(itsGDG(F, C));
+    double det = itsGDG(C, C)*itsGDG(F, F) - square(itsGDG(F, C));
     dAlpha = (itsGDG(F, F)*dChisq - itsGDG(C, F)*dFlux)/det;
     dBeta =  (itsGDG(C, C)*dFlux  - itsGDG(C, F)*dChisq)/det;
     
@@ -435,7 +435,7 @@ void IncCEMemModel::changeAlphaBeta()
 
 
 //----------------------------------------------------------------------
-Bool IncCEMemModel::checkImage(const Lattice<Float> * /*im*/)
+bool IncCEMemModel::checkImage(const Lattice<float> * /*im*/)
 {
   // I guess we don't have anything to do
   return true;
@@ -444,11 +444,11 @@ Bool IncCEMemModel::checkImage(const Lattice<Float> * /*im*/)
 
 
 //----------------------------------------------------------------------
-Bool IncCEMemModel::checkImages(const Lattice<Float> *one, const Lattice<Float> *other)
+bool IncCEMemModel::checkImages(const Lattice<float> *one, const Lattice<float> *other)
 {
-  Bool isOK = true;
+  bool isOK = true;
 
-  for (uInt i = 0; i < one->ndim(); i++) {
+  for (unsigned int i = 0; i < one->ndim(); i++) {
     AlwaysAssert(one->shape()(i) == other->shape()(i), AipsError);
   }
   return isOK;
@@ -456,9 +456,9 @@ Bool IncCEMemModel::checkImages(const Lattice<Float> *one, const Lattice<Float> 
 
 
 //----------------------------------------------------------------------
-Bool IncCEMemModel::ok() 
+bool IncCEMemModel::ok() 
 {
-  Bool isOK = true;
+  bool isOK = true;
   if (!itsModel_ptr) {
     isOK = false;
   } else if (!itsDeltaModel_ptr) {
@@ -487,7 +487,7 @@ Bool IncCEMemModel::ok()
   return isOK;
 };
 
-void IncCEMemModel::setMask(Lattice<Float> & mask)
+void IncCEMemModel::setMask(Lattice<float> & mask)
 { 
   checkImages(itsModel_ptr, &mask); 
   itsMask_ptr = &mask;
@@ -508,12 +508,12 @@ void IncCEMemModel::state()
 }
 
 //----------------------------------------------------------------------
-Bool IncCEMemModel::solve(ResidualEquation<Lattice<Float> >  & eqn) 
+bool IncCEMemModel::solve(ResidualEquation<Lattice<float> >  & eqn) 
 {
 
   itsResidualEquation_ptr = &eqn;
-  Bool converged = false;
-  Bool endNow = false;
+  bool converged = false;
+  bool endNow = false;
   state();
 
   itsEntropy_ptr->infoBanner();
@@ -558,9 +558,9 @@ Bool IncCEMemModel::solve(ResidualEquation<Lattice<Float> >  & eqn)
   return converged;
 };
 
-Bool IncCEMemModel::testConvergenceThreshold()
+bool IncCEMemModel::testConvergenceThreshold()
 { 
-  Bool less = false; 
+  bool less = false; 
   if (getThreshold() > 0.0) {
    if (itsCurrentPeakResidual < getThreshold() ) {
      less = true;
@@ -569,9 +569,9 @@ Bool IncCEMemModel::testConvergenceThreshold()
   return less;
 };
 
-Bool IncCEMemModel::applyMask( Lattice<Float> & lat ) {
+bool IncCEMemModel::applyMask( Lattice<float> & lat ) {
   if (itsMask_ptr) {
-    LatticeExpr<Float> exp = ( (*itsMask_ptr) * (lat) );
+    LatticeExpr<float> exp = ( (*itsMask_ptr) * (lat) );
     lat.copyData( exp );
     return true;
   } else {
@@ -607,8 +607,8 @@ void  IncCEMemModel::oneIteration()
   relaxMin();
   
   // limit the step to less than the gain
-  Float scale = 1.0;
-  Float scalem = 1.0;
+  float scale = 1.0;
+  float scalem = 1.0;
   if (itsNormGrad > 0.0)
     scalem = itsGain/itsNormGrad;
   scale = min(1.0f, scalem);
@@ -630,9 +630,9 @@ void  IncCEMemModel::oneIteration()
 
   if (itsThreshold0 > 0.0) {
     LatticeExprNode LEN = max(*itsResidual_ptr);
-    Float rmax = LEN.getFloat();
+    float rmax = LEN.getFloat();
     LEN = min(*itsResidual_ptr);
-    Float rmin = LEN.getFloat();
+    float rmin = LEN.getFloat();
     itsCurrentPeakResidual =  max (abs(rmax), abs(rmin));
   }
 
@@ -641,10 +641,10 @@ void  IncCEMemModel::oneIteration()
   
 
   // determine optimal step
-  Double eps = 1.0;
+  double eps = 1.0;
   if (itsGradDotStep0 != itsGradDotStep1) 
     eps = itsGradDotStep0/(itsGradDotStep0-itsGradDotStep1);
-  if (scale != 0.0f) eps = min(eps, (Double)(scalem/scale) );
+  if (scale != 0.0f) eps = min(eps, (double)(scalem/scale) );
   if (eps <= 0.0) {
     eps = 1.0;
     itsLog << LogIO::WARN << "Step is zero" << LogIO::POST;
@@ -671,9 +671,9 @@ void  IncCEMemModel::oneIteration()
 
     if (itsThreshold0 > 0.0) {
       LatticeExprNode LEN = max(*itsResidual_ptr);
-      Float rmax = LEN.getFloat();
+      float rmax = LEN.getFloat();
       LEN = min(*itsResidual_ptr);
-      Float rmin = LEN.getFloat();
+      float rmin = LEN.getFloat();
       itsCurrentPeakResidual =  max (abs(rmax), abs(rmin));
     }    
   }
@@ -707,11 +707,11 @@ void IncCEMemModel::calculateStep()
 
 
 //----------------------------------------------------------------------
-void IncCEMemModel::takeStep(Float wt1, Float wt2)
+void IncCEMemModel::takeStep(float wt1, float wt2)
 {
-  Lattice<Float> &model = *itsModel_ptr;
-  Lattice<Float> &delta = *itsDeltaModel_ptr;
-  Lattice<Float> &step  = *itsStep_ptr;
+  Lattice<float> &model = *itsModel_ptr;
+  Lattice<float> &delta = *itsDeltaModel_ptr;
+  Lattice<float> &step  = *itsStep_ptr;
   LatticeExprNode  node;
   String entType;
   itsEntropy_ptr->entropyName(entType);
@@ -722,10 +722,10 @@ void IncCEMemModel::takeStep(Float wt1, Float wt2)
     node = iif( (model + wt1*delta  + wt2*step) > itsRequiredModelMin,
 		(wt1*delta  + wt2*step),
 		itsRequiredModelMin - model);
-    delta.copyData( (LatticeExpr<Float>)node);
+    delta.copyData( (LatticeExpr<float>)node);
   } else if (entType == "EMPTINESS") {
 
-    delta.copyData( (LatticeExpr<Float>)( wt1*delta  + wt2*step ) );
+    delta.copyData( (LatticeExpr<float>)( wt1*delta  + wt2*step ) );
 
   } else {
     cout << "UNKNOWN ENTROPY TYPE" << endl;
@@ -739,7 +739,7 @@ void IncCEMemModel::takeStep(Float wt1, Float wt2)
 
 
 //----------------------------------------------------------------------
-Float IncCEMemModel::formFlux()
+float IncCEMemModel::formFlux()
 {
   itsFlux = 0.0;
   itsModelFlux = 0.0;
@@ -747,15 +747,15 @@ Float IncCEMemModel::formFlux()
   itsModelMin =  1e+20;
   itsModelMax = -1e+20;
 
-  Lattice<Float> &model = *itsModel_ptr;
-  Lattice<Float> &delta = *itsDeltaModel_ptr;
+  Lattice<float> &model = *itsModel_ptr;
+  Lattice<float> &delta = *itsDeltaModel_ptr;
   TiledLineStepper mtls(model.shape(), model.niceCursorShape(), 0);
-  RO_LatticeIterator<Float> mod( model, mtls); 
-  RO_LatticeIterator<Float> del( delta, mtls); 
-  Float pixsum = 0.0;
+  RO_LatticeIterator<float> mod( model, mtls); 
+  RO_LatticeIterator<float> del( delta, mtls); 
+  float pixsum = 0.0;
 
   for (mod.reset(), del.reset(); !mod.atEnd(); mod++, del++) {
-    for (uInt i=0;i<mod.vectorCursor().nelements();i++) {
+    for (unsigned int i=0;i<mod.vectorCursor().nelements();i++) {
       itsModelFlux +=  mod.vectorCursor()(i);
       itsDeltaFlux +=  del.vectorCursor()(i);
       pixsum = mod.vectorCursor()(i) + del.vectorCursor()(i);      

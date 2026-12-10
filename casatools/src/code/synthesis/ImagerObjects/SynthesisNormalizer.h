@@ -69,7 +69,7 @@ class SynthesisNormalizer
   void setupNormalizer(casacore::Record normpars);
 
   // Gather all part images to the 'full' one
-  void gatherImages(casacore::Bool dopsf, casacore::Bool doresidual, casacore::Bool dodensity);
+  void gatherImages(bool dopsf, bool doresidual, bool dodensity);
 
   // 'Gather' the pb ( just one node makes it.. )
   void gatherPB();
@@ -102,13 +102,13 @@ protected:
 
   // Normalize. This can later change to be more general, i.e. used for PB-correction too...
   // Check if images exist on disk and are all the same shape
-  casacore::Bool setupImagesOnDisk();
-  casacore::Bool doImagesExist( casacore::String imagename );
+  bool setupImagesOnDisk();
+  bool doImagesExist( casacore::String imagename );
 
   std::shared_ptr<SIImageStore> makeImageStore( const casacore::String &imagename, const bool useweightimage=true);
   std::shared_ptr<SIImageStore> makeImageStore( const casacore::String &imagename,
-                                           const casacore::PagedImage<casacore::Float> &part,
-                                           casacore::Bool useweightimage );
+                                           const casacore::PagedImage<float> &part,
+                                           bool useweightimage );
 
   void setPsfFromOneFacet();
   //Merge the imageinfo from the part image weightdensities to the gathered weight density
@@ -125,18 +125,18 @@ protected:
   casacore::String itsImageName;
   casacore::Vector<casacore::String> itsPartImageNames;
   casacore::String itsStartingModelName;
-  casacore::Float itsPBLimit;
+  float itsPBLimit;
 
   casacore::String itsMapperType;
-  casacore::uInt itsNTaylorTerms, itsNFacets;
+  unsigned int itsNTaylorTerms, itsNFacets;
 
   casacore::String itsNormType;
 
   casacore::String itsUseBeam;
 
-  casacore::Float itsPsfcutoff;
+  float itsPsfcutoff;
 
-  casacore::Bool itsIsSingleDish;
+  bool itsIsSingleDish;
 
 };
 

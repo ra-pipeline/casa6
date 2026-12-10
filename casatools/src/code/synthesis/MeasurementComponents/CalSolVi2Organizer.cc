@@ -94,7 +94,7 @@ int CalSolVi2Organizer::countSolutions(casacore::Vector<int>& nChunkPerSolve) {
 
   // Q: is MS sort init cost too high here?
 
-  Int nchunks(0);
+  int nchunks(0);
   for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
     ++nchunks;
   }
@@ -111,10 +111,10 @@ int CalSolVi2Organizer::countSolutions(casacore::Vector<int>& nChunkPerSolve) {
 }
 
 
-void CalSolVi2Organizer::addDiskIO(MeasurementSet* ms,Float interval,
-				   Bool combobs,Bool combscan,
-				   Bool combfld,Bool combspw,
-				   Bool useMSIter2,
+void CalSolVi2Organizer::addDiskIO(MeasurementSet* ms,float interval,
+				   bool combobs,bool combscan,
+				   bool combfld,bool combspw,
+				   bool useMSIter2,
                                    std::shared_ptr<FrequencySelections> freqSel) 
 {
 
@@ -122,11 +122,11 @@ void CalSolVi2Organizer::addDiskIO(MeasurementSet* ms,Float interval,
   AlwaysAssert(factories_.nelements()==0, AipsError);
 
 
-  Block<Int> sc;
+  Block<int> sc;
   deriveVI2Sort(sc,combobs,combscan,combfld,combspw);
   IteratingParameters iterpar(interval,SortColumns(sc));
 
-  auto diskLayerFactory=new VisIterImpl2LayerFactory(ms,iterpar,True,useMSIter2);
+  auto diskLayerFactory=new VisIterImpl2LayerFactory(ms,iterpar,true,useMSIter2);
 
   if(freqSel)
     diskLayerFactory->setFrequencySelections(freqSel);
@@ -160,7 +160,7 @@ void CalSolVi2Organizer::addSimIO(const SimpleSimVi2Parameters& ss) {
   factories_[0]=data_;
 }
 
-void CalSolVi2Organizer::addCalForSolving(Float calfactor) {
+void CalSolVi2Organizer::addCalForSolving(float calfactor) {
 
   // Must not have added one already!
   AlwaysAssert(!cal_, AipsError);
@@ -178,7 +178,7 @@ void CalSolVi2Organizer::addCalForSolving(Float calfactor) {
 }
 
 //
-void CalSolVi2Organizer::addCalForSolving(VisEquation& ve, const Bool& corrDepFlags) {
+void CalSolVi2Organizer::addCalForSolving(VisEquation& ve, const bool& corrDepFlags) {
 
   // Must not have added one already!
   AlwaysAssert(!cal_, AipsError);
@@ -195,7 +195,7 @@ void CalSolVi2Organizer::addCalForSolving(VisEquation& ve, const Bool& corrDepFl
 }
 
 
-void CalSolVi2Organizer::addChanAve(Vector<Int> chanbin) {
+void CalSolVi2Organizer::addChanAve(Vector<int> chanbin) {
 
   // Must not have added one already!
   AlwaysAssert(!chanave_, AipsError);
@@ -219,7 +219,7 @@ void CalSolVi2Organizer::addChanAve(Vector<Int> chanbin) {
 }
 
 // Add time-averaging layer factory
-void CalSolVi2Organizer::addTimeAve(Float timebin) {
+void CalSolVi2Organizer::addTimeAve(float timebin) {
 
   // Must not have added one already!
   AlwaysAssert(!timeave_, AipsError);
@@ -253,10 +253,10 @@ void CalSolVi2Organizer::addCalFilter(Record const &config) {
   Record configuration(config);
   String const mode = configuration.asString("mode");
   if (mode == "SDGAIN_OTFD") {
-    configuration.define("type", (Int)FilteringType::SDDoubleCircleFilter);
+    configuration.define("type", (int)FilteringType::SDDoubleCircleFilter);
   } else {
     // not supported
-    configuration.define("type", (Int)FilteringType::NoTypeFilter);
+    configuration.define("type", (int)FilteringType::NoTypeFilter);
   }
 
   calfilter_ = new FiltrationTVILayerFactory(configuration);
@@ -281,8 +281,8 @@ void CalSolVi2Organizer::addCorrCombine(String corrcombmode) {
 
 void CalSolVi2Organizer::appendFactory(ViiLayerFactory* f) {
 
-  Int nf=factories_.nelements();
-  factories_.resize(nf+1,True);  // copies exising values
+  int nf=factories_.nelements();
+  factories_.resize(nf+1,true);  // copies exising values
   factories_[nf]=f;
 
 }
@@ -314,9 +314,9 @@ void CalSolVi2Organizer::barf() {
 
 }
 
-void CalSolVi2Organizer::deriveVI2Sort(Block<Int>& sortcols, 
-				       Bool combobs,Bool combscan,
-				       Bool combfld,Bool combspw) 
+void CalSolVi2Organizer::deriveVI2Sort(Block<int>& sortcols, 
+				       bool combobs,bool combscan,
+				       bool combfld,bool combspw) 
 {
 
 /*  NB: interval is now just the prescribed averaging interval: min(solint,preavg)
@@ -329,7 +329,7 @@ void CalSolVi2Organizer::deriveVI2Sort(Block<Int>& sortcols,
     interval()=DBL_MAX;
   }
 */  
-  Bool verbose(False);
+  bool verbose(false);
   if (verbose) {
     //cout << "   interval()=" << interval() ;
     cout << boolalpha << "; combobs =" << combobs;
@@ -339,9 +339,9 @@ void CalSolVi2Organizer::deriveVI2Sort(Block<Int>& sortcols,
     cout << endl;
   }
   
-  Int nsortcol(4+(combscan?0:1)+(combobs?0:1) );  // include room for scan,obs
+  int nsortcol(4+(combscan?0:1)+(combobs?0:1) );  // include room for scan,obs
   sortcols.resize(nsortcol);
-  Int i(0);
+  int i(0);
   sortcols[i++]=MS::ARRAY_ID;
   if (!combobs) sortcols[i++]=MS::OBSERVATION_ID;  // force obsid boundaries
   if (!combscan) sortcols[i++]=MS::SCAN_NUMBER;  // force scan boundaries

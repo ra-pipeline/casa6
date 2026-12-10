@@ -198,7 +198,7 @@ void MSTransformBufferImpl::generateWeights() const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Int> & MSTransformBufferImpl::dataDescriptionIds () const
+const Vector<int> & MSTransformBufferImpl::dataDescriptionIds () const
 {
 	if (not dataDescIdOk_p)
 	{
@@ -222,7 +222,7 @@ const Vector<Int> & MSTransformBufferImpl::dataDescriptionIds () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Int> & MSTransformBufferImpl::spectralWindows () const
+const Vector<int> & MSTransformBufferImpl::spectralWindows () const
 {
 	if (not spectralWindowsOk_p)
 	{
@@ -254,7 +254,7 @@ const Vector<Int> & MSTransformBufferImpl::spectralWindows () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Int> & MSTransformBufferImpl::observationId () const
+const Vector<int> & MSTransformBufferImpl::observationId () const
 {
 	if (not observationIdOk_p)
 	{
@@ -279,7 +279,7 @@ const Vector<Int> & MSTransformBufferImpl::observationId () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Int> & MSTransformBufferImpl::arrayId () const
+const Vector<int> & MSTransformBufferImpl::arrayId () const
 {
 	if (not arrayIdOk_p)
 	{
@@ -304,7 +304,7 @@ const Vector<Int> & MSTransformBufferImpl::arrayId () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Int> & MSTransformBufferImpl::fieldId () const
+const Vector<int> & MSTransformBufferImpl::fieldId () const
 {
 	if (not fieldIdOk_p)
 	{
@@ -329,7 +329,7 @@ const Vector<Int> & MSTransformBufferImpl::fieldId () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Int> & MSTransformBufferImpl::stateId () const
+const Vector<int> & MSTransformBufferImpl::stateId () const
 {
 	if (not stateIdOk_p)
 	{
@@ -355,7 +355,7 @@ const Vector<Int> & MSTransformBufferImpl::stateId () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Int> & MSTransformBufferImpl::antenna1 () const
+const Vector<int> & MSTransformBufferImpl::antenna1 () const
 {
 	if (not antenna1Ok_p)
 	{
@@ -380,7 +380,7 @@ const Vector<Int> & MSTransformBufferImpl::antenna1 () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Int> & MSTransformBufferImpl::antenna2 () const
+const Vector<int> & MSTransformBufferImpl::antenna2 () const
 {
 	if (not antenna2Ok_p)
 	{
@@ -405,7 +405,7 @@ const Vector<Int> & MSTransformBufferImpl::antenna2 () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Int> & MSTransformBufferImpl::scan () const
+const Vector<int> & MSTransformBufferImpl::scan () const
 {
 	if (not scanOk_p)
 	{
@@ -429,7 +429,7 @@ const Vector<Int> & MSTransformBufferImpl::scan () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Int> & MSTransformBufferImpl::processorId () const
+const Vector<int> & MSTransformBufferImpl::processorId () const
 {
 	if (not processorIdOk_p)
 	{
@@ -453,7 +453,7 @@ const Vector<Int> & MSTransformBufferImpl::processorId () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Int> & MSTransformBufferImpl::feed1 () const
+const Vector<int> & MSTransformBufferImpl::feed1 () const
 {
 	if (not feed1Ok_p)
 	{
@@ -477,7 +477,7 @@ const Vector<Int> & MSTransformBufferImpl::feed1 () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Int> & MSTransformBufferImpl::feed2 () const
+const Vector<int> & MSTransformBufferImpl::feed2 () const
 {
 	if (not feed2Ok_p)
 	{
@@ -501,7 +501,7 @@ const Vector<Int> & MSTransformBufferImpl::feed2 () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Double> & MSTransformBufferImpl::time () const
+const Vector<double> & MSTransformBufferImpl::time () const
 {
 	if (not timeOk_p)
 	{
@@ -525,7 +525,7 @@ const Vector<Double> & MSTransformBufferImpl::time () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Double> & MSTransformBufferImpl::timeCentroid () const
+const Vector<double> & MSTransformBufferImpl::timeCentroid () const
 {
 	if (not timeCentroidOk_p)
 	{
@@ -549,7 +549,7 @@ const Vector<Double> & MSTransformBufferImpl::timeCentroid () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Double> & MSTransformBufferImpl::timeInterval () const
+const Vector<double> & MSTransformBufferImpl::timeInterval () const
 {
 	if (not timeIntervalOk_p)
 	{
@@ -573,7 +573,7 @@ const Vector<Double> & MSTransformBufferImpl::timeInterval () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Double> & MSTransformBufferImpl::exposure () const
+const Vector<double> & MSTransformBufferImpl::exposure () const
 {
 	if (not exposureOk_p)
 	{
@@ -604,7 +604,7 @@ const Vector<Double> & MSTransformBufferImpl::exposure () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Bool> & MSTransformBufferImpl::flagRow () const
+const Vector<bool> & MSTransformBufferImpl::flagRow () const
 {
 	if (not flagRowOk_p)
 	{
@@ -635,7 +635,7 @@ const Vector<Bool> & MSTransformBufferImpl::flagRow () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Matrix<Double> & MSTransformBufferImpl::uvw () const
+const Matrix<double> & MSTransformBufferImpl::uvw () const
 {
 	if (not uvwOk_p)
 	{
@@ -666,7 +666,7 @@ const Matrix<Double> & MSTransformBufferImpl::uvw () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Matrix<Float> & MSTransformBufferImpl::weight () const
+const Matrix<float> & MSTransformBufferImpl::weight () const
 {
 	if (not weightOk_p)
 	{
@@ -729,7 +729,7 @@ const Matrix<Float> & MSTransformBufferImpl::weight () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Matrix<Float> & MSTransformBufferImpl::sigma () const
+const Matrix<float> & MSTransformBufferImpl::sigma () const
 {
 	if (not sigmaOk_p)
 	{
@@ -806,7 +806,7 @@ const Matrix<Float> & MSTransformBufferImpl::sigma () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Cube<Bool> & MSTransformBufferImpl::flagCube () const
+const Cube<bool> & MSTransformBufferImpl::flagCube () const
 {
 	if (not manager_p->cubeTransformation_p)
 	{
@@ -818,19 +818,19 @@ const Cube<Bool> & MSTransformBufferImpl::flagCube () const
 		{
 			// Setup input data map
 			DataCubeMap inputDataCubeMap;
-			Cube<Bool> inputFlagCube = manager_p->getVisBuffer()->flagCube();
-			DataCubeHolder<Bool> inputFlagDataHolder(inputFlagCube);
+			Cube<bool> inputFlagCube = manager_p->getVisBuffer()->flagCube();
+			DataCubeHolder<bool> inputFlagDataHolder(inputFlagCube);
 			inputDataCubeMap.add(MS::FLAG,static_cast<DataCubeHolderBase*>(&inputFlagDataHolder));
 
 			// Setup output data map
 			DataCubeMap outputDataCubeMap;
 			flagCube_p.resize(getShape(),false);
-			DataCubeHolder<Bool> outputFlagDataHolder(flagCube_p);
+			DataCubeHolder<bool> outputFlagDataHolder(flagCube_p);
 			outputDataCubeMap.add(MS::FLAG,static_cast<DataCubeHolderBase*>(&outputFlagDataHolder));
 
 			// Setup transformation
-			Int inputSpw = manager_p->getVisBuffer()->spectralWindows()(0);
-			uInt chanbin = manager_p->freqbinMap_p[inputSpw];
+			int inputSpw = manager_p->getVisBuffer()->spectralWindows()(0);
+			unsigned int chanbin = manager_p->freqbinMap_p[inputSpw];
 			inputDataCubeMap.setWindowShape(IPosition(1,chanbin));
 
 			// Transform data
@@ -897,7 +897,7 @@ const Cube<Complex> & MSTransformBufferImpl::visCube () const
 		RefRows dummyRefRows(0,0);
 		ArrayColumn<Complex> dummyDataCol;
 
-		const Cube<Float> &applicableSpectrum = manager_p->getApplicableSpectrum(manager_p->getVisBuffer(),MS::DATA);
+		const Cube<float> &applicableSpectrum = manager_p->getApplicableSpectrum(manager_p->getVisBuffer(),MS::DATA);
 
 		manager_p->dataBuffer_p = MSTransformations::visCube;
 		manager_p->transformCubeOfData(	manager_p->getVisBuffer(),
@@ -947,7 +947,7 @@ const Cube<Complex> & MSTransformBufferImpl::visCubeCorrected () const
 		RefRows dummyRefRows(0,0);
 		ArrayColumn<Complex> dummyDataCol;
 
-		const Cube<Float> &applicableSpectrum = manager_p->getApplicableSpectrum(manager_p->getVisBuffer(),MS::CORRECTED_DATA);
+		const Cube<float> &applicableSpectrum = manager_p->getApplicableSpectrum(manager_p->getVisBuffer(),MS::CORRECTED_DATA);
 
 		manager_p->dataBuffer_p = MSTransformations::visCubeCorrected;
 		manager_p->transformCubeOfData(	manager_p->getVisBuffer(),
@@ -998,7 +998,7 @@ const Cube<Complex> & MSTransformBufferImpl::visCubeModel () const
 		RefRows dummyRefRows(0,0);
 		ArrayColumn<Complex> dummyDataCol;
 
-		const Cube<Float> &applicableSpectrum = manager_p->getApplicableSpectrum(manager_p->getVisBuffer(),MS::MODEL_DATA);
+		const Cube<float> &applicableSpectrum = manager_p->getApplicableSpectrum(manager_p->getVisBuffer(),MS::MODEL_DATA);
 
 		manager_p->dataBuffer_p = MSTransformations::visCubeModel;
 		manager_p->transformCubeOfData(	manager_p->getVisBuffer(),
@@ -1017,7 +1017,7 @@ const Cube<Complex> & MSTransformBufferImpl::visCubeModel () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Cube<Float> & MSTransformBufferImpl::visCubeFloat () const
+const Cube<float> & MSTransformBufferImpl::visCubeFloat () const
 {
 	if (not manager_p->floatDataColumnAvailable_p)
 	{
@@ -1038,9 +1038,9 @@ const Cube<Float> & MSTransformBufferImpl::visCubeFloat () const
 		manager_p->flagCube_p = &flagCube_p;
 
 		RefRows dummyRefRows(0,0);
-		ArrayColumn<Float> dummyDataCol;
+		ArrayColumn<float> dummyDataCol;
 
-		const Cube<Float> &applicableSpectrum = manager_p->getApplicableSpectrum(manager_p->getVisBuffer(),MS::FLOAT_DATA);
+		const Cube<float> &applicableSpectrum = manager_p->getApplicableSpectrum(manager_p->getVisBuffer(),MS::FLOAT_DATA);
 
 		manager_p->dataBuffer_p = MSTransformations::visCubeFloat;
 		manager_p->transformCubeOfData(	manager_p->getVisBuffer(),
@@ -1060,7 +1060,7 @@ const Cube<Float> & MSTransformBufferImpl::visCubeFloat () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Cube<Float> & MSTransformBufferImpl::weightSpectrum () const
+const Cube<float> & MSTransformBufferImpl::weightSpectrum () const
 {
 	if (not manager_p->cubeTransformation_p)
 	{
@@ -1078,7 +1078,7 @@ const Cube<Float> & MSTransformBufferImpl::weightSpectrum () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Cube<Float> & MSTransformBufferImpl::sigmaSpectrum () const
+const Cube<float> & MSTransformBufferImpl::sigmaSpectrum () const
 {
 	if (not manager_p->cubeTransformation_p)
 	{
@@ -1096,7 +1096,7 @@ const Cube<Float> & MSTransformBufferImpl::sigmaSpectrum () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Array<Bool> & MSTransformBufferImpl::flagCategory () const
+const Array<bool> & MSTransformBufferImpl::flagCategory () const
 {
 	if (not manager_p->inputFlagCategoryAvailable_p)
 	{
@@ -1110,7 +1110,7 @@ const Array<Bool> & MSTransformBufferImpl::flagCategory () const
 	}
 	else if (not flagCategoryOk_p)
 	{
-		uInt nCategories = manager_p->getVisBuffer()->flagCategory().shape()(2); // [nC,nF,nCategories,nR]
+		unsigned int nCategories = manager_p->getVisBuffer()->flagCategory().shape()(2); // [nC,nF,nCategories,nR]
 		IPosition flagCategoryShape(4,nCorrelations_p,nChannels_p,nCategories,nRows_p);
 		flagCategory_p.resize(flagCategoryShape,false);
 		flagCategoryOk_p = true;
@@ -1122,7 +1122,7 @@ const Array<Bool> & MSTransformBufferImpl::flagCategory () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Float> & MSTransformBufferImpl::feedPa (Double time) const
+const Vector<float> & MSTransformBufferImpl::feedPa (double time) const
 {
 	return manager_p->getVisBuffer()->feedPa(time);
 }
@@ -1130,7 +1130,7 @@ const Vector<Float> & MSTransformBufferImpl::feedPa (Double time) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Float MSTransformBufferImpl::parang0 (Double time) const
+float MSTransformBufferImpl::parang0 (double time) const
 {
 	return manager_p->getVisBuffer()->parang0(time);
 }
@@ -1138,7 +1138,7 @@ Float MSTransformBufferImpl::parang0 (Double time) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Float> & MSTransformBufferImpl::parang(Double time) const
+const Vector<float> & MSTransformBufferImpl::parang(double time) const
 {
 	return manager_p->getVisBuffer()->parang(time);
 }
@@ -1146,7 +1146,7 @@ const Vector<Float> & MSTransformBufferImpl::parang(Double time) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-MDirection MSTransformBufferImpl::azel0 (Double time) const
+MDirection MSTransformBufferImpl::azel0 (double time) const
 {
 	return manager_p->getVisBuffer()->azel0(time);
 }
@@ -1154,7 +1154,7 @@ MDirection MSTransformBufferImpl::azel0 (Double time) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<MDirection> & MSTransformBufferImpl::azel(Double time) const
+const Vector<MDirection> & MSTransformBufferImpl::azel(double time) const
 {
 	return manager_p->getVisBuffer()->azel(time);
 }
@@ -1169,7 +1169,7 @@ const Vector<MDirection> & MSTransformBufferImpl::direction1() const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Double MSTransformBufferImpl::hourang(Double time) const
+double MSTransformBufferImpl::hourang(double time) const
 {
 	return manager_p->getVisBuffer()->hourang(time);
 }
@@ -1177,7 +1177,7 @@ Double MSTransformBufferImpl::hourang(Double time) const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Vector<Int> MSTransformBufferImpl::getCorrelationTypes () const
+Vector<int> MSTransformBufferImpl::getCorrelationTypes () const
 {
 	return manager_p->getVisBuffer()->getCorrelationTypes();
 }
@@ -1185,7 +1185,7 @@ Vector<Int> MSTransformBufferImpl::getCorrelationTypes () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Int> & MSTransformBufferImpl::correlationTypes () const
+const Vector<int> & MSTransformBufferImpl::correlationTypes () const
 {
 	return manager_p->getVisBuffer()->correlationTypes();
 }
@@ -1209,9 +1209,9 @@ Vector<Stokes::StokesTypes> MSTransformBufferImpl::getCorrelationTypesSelected (
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Double MSTransformBufferImpl::getFrequency (Int rowInBuffer, Int frequencyIndex, Int frame) const
+double MSTransformBufferImpl::getFrequency (int rowInBuffer, int frequencyIndex, int frame) const
 {
-	Bool newFrequencies = 	manager_p->combinespws_p ||
+	bool newFrequencies = 	manager_p->combinespws_p ||
 							manager_p->refFrameTransformation_p ||
 							manager_p->channelAverage_p ||
 							(manager_p->nspws_p > 1);
@@ -1230,10 +1230,10 @@ Double MSTransformBufferImpl::getFrequency (Int rowInBuffer, Int frequencyIndex,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Double> & MSTransformBufferImpl::getFrequencies (Int rowInBuffer,Int frame) const
+const Vector<double> & MSTransformBufferImpl::getFrequencies (int rowInBuffer,int frame) const
 {
 	// CAS-7699: Check if frequencies have to be transformed to a new ref. frame
-	Bool freqRefFrameTransRequested  = false;
+	bool freqRefFrameTransRequested  = false;
 	MFrequency::Types requestedFreqRefFrame = static_cast<MFrequency::Types> (frame);
 	if (frame != FrameNotSpecified and requestedFreqRefFrame != freqRefFrameType())
 	{
@@ -1244,7 +1244,7 @@ const Vector<Double> & MSTransformBufferImpl::getFrequencies (Int rowInBuffer,In
 
 	if (not frequenciesOk_p)
 	{
-		Bool newFrequencies = 	manager_p->combinespws_p ||
+		bool newFrequencies = 	manager_p->combinespws_p ||
 								manager_p->refFrameTransformation_p ||
 								manager_p->channelAverage_p ||
 								(manager_p->nspws_p > 1);
@@ -1265,8 +1265,8 @@ const Vector<Double> & MSTransformBufferImpl::getFrequencies (Int rowInBuffer,In
 			}
 			else
 			{
-				uInt inputSPWIndex = spectralWindows_p(rowInBuffer);
-				uInt outputSPWIndex = inputOutputSPWIndexMap_p.find(inputSPWIndex)->second;
+				unsigned int inputSPWIndex = spectralWindows_p(rowInBuffer);
+				unsigned int outputSPWIndex = inputOutputSPWIndexMap_p.find(inputSPWIndex)->second;
 				frequencies_p = spwFrequencies_p(outputSPWIndex);
 			}
 
@@ -1274,7 +1274,7 @@ const Vector<Double> & MSTransformBufferImpl::getFrequencies (Int rowInBuffer,In
 			{
 
 				MFrequency::Convert freqRefTranEngine = generateFreqRefTranEngine(time()(rowInBuffer),frame,false);
-				for (uInt chan_i=0;chan_i<frequencies_p.size();chan_i++)
+				for (unsigned int chan_i=0;chan_i<frequencies_p.size();chan_i++)
 				{
 					frequencies_p(chan_i) = freqRefTranEngine (Quantity (frequencies_p(chan_i), "Hz")).get ("Hz").getValue();
 				}
@@ -1312,7 +1312,7 @@ const MFrequency::Types & MSTransformBufferImpl::freqRefFrameType () const
 	{
 		spectralWindows();
 
-		uInt inputSPWIndex;
+		unsigned int inputSPWIndex;
 		if ( (manager_p->reindex_p) or inputOutputSPWIndexMap_p.size() == 0)
 		{
 			inputSPWIndex = spectralWindows_p(0);
@@ -1333,9 +1333,9 @@ const MFrequency::Types & MSTransformBufferImpl::freqRefFrameType () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-MFrequency::Convert MSTransformBufferImpl::generateFreqRefTranEngine (	Double time,
-																	Int outputRefFrame,
-																	Bool toObservedFrame) const
+MFrequency::Convert MSTransformBufferImpl::generateFreqRefTranEngine (	double time,
+																	int outputRefFrame,
+																	bool toObservedFrame) const
 {
     // Construct input (observed) ref. frame object
     MDirection direction = phaseCenter();
@@ -1365,9 +1365,9 @@ MFrequency::Convert MSTransformBufferImpl::generateFreqRefTranEngine (	Double ti
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Int MSTransformBufferImpl::getChannelNumber (Int rowInBuffer, Int frequencyIndex) const
+int MSTransformBufferImpl::getChannelNumber (int rowInBuffer, int frequencyIndex) const
 {
-	Bool newFrequencies = 	manager_p->combinespws_p ||
+	bool newFrequencies = 	manager_p->combinespws_p ||
 							manager_p->refFrameTransformation_p ||
 							manager_p->channelAverage_p ||
 							(manager_p->nspws_p > 1);
@@ -1383,11 +1383,11 @@ Int MSTransformBufferImpl::getChannelNumber (Int rowInBuffer, Int frequencyIndex
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<Int> & MSTransformBufferImpl::getChannelNumbers (Int rowInBuffer) const
+const Vector<int> & MSTransformBufferImpl::getChannelNumbers (int rowInBuffer) const
 {
 	if (not channelNumbersOk_p)
 	{
-		Bool newFrequencies = 	manager_p->combinespws_p ||
+		bool newFrequencies = 	manager_p->combinespws_p ||
 								manager_p->refFrameTransformation_p ||
 								manager_p->channelAverage_p ||
 								(manager_p->nspws_p > 1);
@@ -1401,7 +1401,7 @@ const Vector<Int> & MSTransformBufferImpl::getChannelNumbers (Int rowInBuffer) c
 			getShape();
 			channelNumbers_p.resize(nChannels_p,false);
 
-			for (uInt chanIdx = 0; chanIdx<nChannels_p;chanIdx++)
+			for (unsigned int chanIdx = 0; chanIdx<nChannels_p;chanIdx++)
 			{
 				channelNumbers_p(chanIdx) = chanIdx;
 			}
@@ -1423,50 +1423,50 @@ const Vector<Int> & MSTransformBufferImpl::getChannelNumbers (Int rowInBuffer) c
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Vector<Int> MSTransformBufferImpl::getChannelNumbersSelected (Int outputChannelIndex) const
+Vector<int> MSTransformBufferImpl::getChannelNumbersSelected (int outputChannelIndex) const
 {
 	if (not channelNumbersSelectedOk_p)
 	{
 		// Make sure output channel numbers are filled in and map is cleared
 		outputInputChannelMap_p.clear();
-		Vector<Int> channelNumbers = getChannelNumbers(0); // Sometimes is FW directly from the inner VB
+		Vector<int> channelNumbers = getChannelNumbers(0); // Sometimes is FW directly from the inner VB
 
 		// Get current SPW
-		Int inputSpw = manager_p->getVisBuffer()->spectralWindows()[0];
+		int inputSpw = manager_p->getVisBuffer()->spectralWindows()[0];
 
 		// If there is no chan. selection for this SPW create a dummy selection
 		if (manager_p->inputOutputChanIndexMap_p.find(inputSpw) == manager_p->inputOutputChanIndexMap_p.end())
 		{
-			manager_p->inputOutputChanIndexMap_p[inputSpw] = vector<Int>(manager_p->getVisBuffer()->nChannels(),0);
-			for (Int idx=0;idx<manager_p->getVisBuffer()->nChannels();idx++)
+			manager_p->inputOutputChanIndexMap_p[inputSpw] = vector<int>(manager_p->getVisBuffer()->nChannels(),0);
+			for (int idx=0;idx<manager_p->getVisBuffer()->nChannels();idx++)
 			{
 				manager_p->inputOutputChanIndexMap_p[inputSpw].at(idx) = idx;
 			}
 		}
 
 		// If there is no channel average just map input-output channel
-		Int selectedChannel;
+		int selectedChannel;
 		if (not manager_p->channelAverage_p)
 		{
-			for (uInt outChanIdx=0;outChanIdx<channelNumbers.size();outChanIdx++)
+			for (unsigned int outChanIdx=0;outChanIdx<channelNumbers.size();outChanIdx++)
 			{
 				selectedChannel = manager_p->inputOutputChanIndexMap_p[inputSpw].at(outChanIdx);
 				// CAS-8018: If there is not channel average (also trigger by chanbin=1)
 				//           Then getChannelNumbers are not an index ranging from 0 to nOutChans
 				//           but the actual channel selection from the inner VI/VB
-				outputInputChannelMap_p[outChanIdx] = Vector<Int>(1,selectedChannel);
+				outputInputChannelMap_p[outChanIdx] = Vector<int>(1,selectedChannel);
 			}
 		}
 		// If there channel average map all selected channels falling in each bin
 		else
 		{
-			for (uInt outChanIdx=0;outChanIdx<channelNumbers.size();outChanIdx++)
+			for (unsigned int outChanIdx=0;outChanIdx<channelNumbers.size();outChanIdx++)
 			{
 				// CAS-8018: If there is channel average then getChannelNumbers
 				//           is just an index ranging from 0 to nOutChans so there
 				//           is no need to re-map it.
 				outputInputChannelMap_p[outChanIdx] =
-                  Vector<Int>(manager_p->dataHandler_p->getSelectedChannelsMap()[inputSpw][outChanIdx]);
+                  Vector<int>(manager_p->dataHandler_p->getSelectedChannelsMap()[inputSpw][outChanIdx]);
 			}
 		}
 
@@ -1483,7 +1483,7 @@ const Vector<rownr_t> & MSTransformBufferImpl::rowIds () const
 {
 	if (not rowIdsOk_p)
 	{
-		Bool newFrequencies = 	manager_p->combinespws_p ||
+		bool newFrequencies = 	manager_p->combinespws_p ||
 								manager_p->refFrameTransformation_p ||
 								manager_p->channelAverage_p ||
 								(manager_p->nspws_p > 1);
@@ -1497,7 +1497,7 @@ const Vector<rownr_t> & MSTransformBufferImpl::rowIds () const
 			getShape();
 			rowIds_p.resize(nRows_p,false);
 
-			for (uInt rowIdx = 0; rowIdx<nRows_p;rowIdx++)
+			for (unsigned int rowIdx = 0; rowIdx<nRows_p;rowIdx++)
 			{
 				rowIds_p(rowIdx) = rowIdOffset_p + rowIdx;
 			}
@@ -1551,7 +1551,7 @@ rownr_t MSTransformBufferImpl::nRows () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Int MSTransformBufferImpl::nChannels () const
+int MSTransformBufferImpl::nChannels () const
 {
 	if (not nChannelsOk_p)
 	{
@@ -1565,7 +1565,7 @@ Int MSTransformBufferImpl::nChannels () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Int MSTransformBufferImpl::nCorrelations () const
+int MSTransformBufferImpl::nCorrelations () const
 {
 	if (not nCorrelationsOk_p)
 	{
@@ -1579,7 +1579,7 @@ Int MSTransformBufferImpl::nCorrelations () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-Int MSTransformBufferImpl::nAntennas () const
+int MSTransformBufferImpl::nAntennas () const
 {
 	if (not nAntennasOk_p)
 	{
@@ -1596,7 +1596,7 @@ Int MSTransformBufferImpl::nAntennas () const
 // phase*(-2*pi*f/c) gives phase for the channel of the given baseline in radian
 // sign convention will _correct_ data
 // -----------------------------------------------------------------------
-void MSTransformBufferImpl::phaseCenterShift(const Vector<Double>& phase)
+void MSTransformBufferImpl::phaseCenterShift(const Vector<double>& phase)
 {
 	// Trigger phase center shift in the inner buffer as it always has to happen before any averaging
 	manager_p->getVisBuffer()->phaseCenterShift(phase);
@@ -1612,7 +1612,7 @@ void MSTransformBufferImpl::phaseCenterShift(const Vector<Double>& phase)
 // -----------------------------------------------------------------------
 // Rotate visibility phase for phase center offsets
 // -----------------------------------------------------------------------
-void MSTransformBufferImpl::phaseCenterShift(Double dx, Double dy)
+void MSTransformBufferImpl::phaseCenterShift(double dx, double dy)
 {
 	// Trigger phase center shift in the inner buffer as it always has to happen before any averaging
 	manager_p->getVisBuffer()->phaseCenterShift(dx,dy);
@@ -1633,16 +1633,16 @@ void MSTransformBufferImpl::transformDataCube(	vi::VisBuffer2 *vb,
 												DataCubeMap &outputDataCubeMap,
 												TransformFunction funcPointer) const
 {
-	uInt nRows = vb->nRows();
-	uInt nCorrs = vb->nCorrelations();
+	unsigned int nRows = vb->nRows();
+	unsigned int nCorrs = vb->nCorrelations();
 
-	for (uInt rowIndex=0; rowIndex < nRows; rowIndex++)
+	for (unsigned int rowIndex=0; rowIndex < nRows; rowIndex++)
 	{
 		// Switch input data to current row
 		inputDataCubeMap.setMatrixIndex(rowIndex);
 		outputDataCubeMap.setMatrixIndex(rowIndex);
 
-		for (uInt corrIndex=0; corrIndex < nCorrs; corrIndex++)
+		for (unsigned int corrIndex=0; corrIndex < nCorrs; corrIndex++)
 		{
 			// Switch input data to current row
 			inputDataCubeMap.setVectorIndex(corrIndex);
@@ -1664,14 +1664,14 @@ void MSTransformBufferImpl::decimationWindow(	vi::VisBuffer2 *vb,
 												DataCubeMap &outputDataCubeMap,
 												TransformKernel1D kernelPointer) const
 {
-	uInt width = inputDataCubeMap.getWindowShape()(0);
-	uInt inputSize = inputDataCubeMap.getVectorShape()(0);
-	uInt outputSize = outputDataCubeMap.getVectorShape()(0);
+	unsigned int width = inputDataCubeMap.getWindowShape()(0);
+	unsigned int inputSize = inputDataCubeMap.getVectorShape()(0);
+	unsigned int outputSize = outputDataCubeMap.getVectorShape()(0);
 
-	uInt outputIndex = 0;
-	uInt inputStartIndex = 0;
-	uInt tail = inputSize % width;
-	uInt limit = inputSize - tail;
+	unsigned int outputIndex = 0;
+	unsigned int inputStartIndex = 0;
+	unsigned int tail = inputSize % width;
+	unsigned int limit = inputSize - tail;
 
 	while (inputStartIndex < limit)
 	{
@@ -1716,15 +1716,15 @@ void MSTransformBufferImpl::channelAverage(	vi::VisBuffer2 *vb,
 void MSTransformBufferImpl::flagAverageKernel(	vi::VisBuffer2 *,
 												DataCubeMap &inputDataCubeMap,
 												DataCubeMap &outputDataCubeMap,
-												uInt &inputPos,
-												uInt &outputPos,
-												uInt &kernelSize) const
+												unsigned int &inputPos,
+												unsigned int &outputPos,
+												unsigned int &kernelSize) const
 {
-	Vector<Bool> inputFlags =  inputDataCubeMap.getVector<Bool>(MS::FLAG);
-	Vector<Bool> outputFlags =  outputDataCubeMap.getVector<Bool>(MS::FLAG);
+	Vector<bool> inputFlags =  inputDataCubeMap.getVector<bool>(MS::FLAG);
+	Vector<bool> outputFlags =  outputDataCubeMap.getVector<bool>(MS::FLAG);
 
-	Bool outputFlag = true;
-	for (uInt deltaPos=0;deltaPos<kernelSize;deltaPos++)
+	bool outputFlag = true;
+	for (unsigned int deltaPos=0;deltaPos<kernelSize;deltaPos++)
 	{
 		if (not inputFlags(inputPos+deltaPos))
 		{

@@ -47,7 +47,7 @@
 
 namespace {
   // Max number of rows to get in each iteration
-  constexpr casacore::Int kNRowBlocking = 1000;
+  constexpr int kNRowBlocking = 1000;
   // Sinusoid
   constexpr int SinusoidWaveNumber_kUpperLimit = -999;
   // Weight
@@ -64,17 +64,16 @@ double gettimeofday_sec() {
 using casa::vi::VisBuffer2;
 using casacore::Matrix;
 using casacore::Cube;
-using casacore::Float;
 using casacore::Complex;
 using casacore::AipsError;
 
 template<class CUBE_ACCESSOR>
 struct DataAccessorInterface {
-  static void GetCube(VisBuffer2 const &vb, Cube<Float> &cube) {
+  static void GetCube(VisBuffer2 const &vb, Cube<float> &cube) {
     real(cube, CUBE_ACCESSOR::GetVisCube(vb));
   }
   static void GetSlice(VisBuffer2 const &vb, size_t const iPol,
-      Matrix<Float> &cubeSlice) {
+      Matrix<float> &cubeSlice) {
     real(cubeSlice, CUBE_ACCESSOR::GetVisCube(vb).yzPlane(iPol));
   }
 };
@@ -92,32 +91,32 @@ struct CorrectedDataAccessor: public DataAccessorInterface<CorrectedDataAccessor
 };
 
 struct FloatDataAccessor {
-  static void GetCube(VisBuffer2 const &vb, Cube<Float> &cube) {
+  static void GetCube(VisBuffer2 const &vb, Cube<float> &cube) {
     cube = GetVisCube(vb);
   }
   static void GetSlice(VisBuffer2 const &vb, size_t const iPol,
-      Matrix<Float> &cubeSlice) {
+      Matrix<float> &cubeSlice) {
     cubeSlice = GetVisCube(vb).yzPlane(iPol);
   }
 private:
-  static Cube<Float> GetVisCube(VisBuffer2 const &vb) {
+  static Cube<float> GetVisCube(VisBuffer2 const &vb) {
     return vb.visCubeFloat();
   }
 };
 
-inline void GetCubeFromData(VisBuffer2 const &vb, Cube<Float> &cube) {
+inline void GetCubeFromData(VisBuffer2 const &vb, Cube<float> &cube) {
   DataAccessor::GetCube(vb, cube);
 }
 
-inline void GetCubeFromCorrected(VisBuffer2 const &vb, Cube<Float> &cube) {
+inline void GetCubeFromCorrected(VisBuffer2 const &vb, Cube<float> &cube) {
   CorrectedDataAccessor::GetCube(vb, cube);
 }
 
-inline void GetCubeFromFloat(VisBuffer2 const &vb, Cube<Float> &cube) {
+inline void GetCubeFromFloat(VisBuffer2 const &vb, Cube<float> &cube) {
   FloatDataAccessor::GetCube(vb, cube);
 }
 
-inline void GetCubeDefault(VisBuffer2 const& /*vb*/, Cube<Float>& /*cube*/) {
+inline void GetCubeDefault(VisBuffer2 const& /*vb*/, Cube<float>& /*cube*/) {
   throw AipsError("Data accessor for VB2 is not properly configured.");
 }
 
@@ -281,10 +280,10 @@ void SingleDishMS::setSelection(Record const &selection, bool const verbose) {
       os << "- TaQL: " << taQLExpr << LogIO::POST;
     }
     {// reindex
-      Int ifield;
+      int ifield;
       ifield = selection_.fieldNumber(String("reindex"));
       if (ifield > -1) {
-        Bool reindex = selection_.asBool(ifield);
+        bool reindex = selection_.asBool(ifield);
         os << "- Reindex: " << (reindex ? "ON" : "OFF" ) << LogIO::POST;
       }
     }
@@ -304,7 +303,7 @@ void SingleDishMS::setAverage(Record const &average, bool const verbose) {
 
   if (verbose && !average_.empty()) {
     LogIO os(_ORIGIN);
-    Int ifield;
+    int ifield;
     ifield = average_.fieldNumber(String("timeaverage"));
     os << "[Averaging Settings]" << LogIO::POST;
     if (ifield < 0 || !average_.asBool(ifield)) {
@@ -340,7 +339,7 @@ void SingleDishMS::setPolAverage(Record const &average, bool const verbose) {
 
   if (verbose && !pol_average_.empty()) {
     LogIO os(_ORIGIN);
-    Int ifield;
+    int ifield;
     ifield = pol_average_.fieldNumber(String("polaverage"));
     os << "[Polarization Averaging Settings]" << LogIO::POST;
     if (ifield < 0 || !pol_average_.asBool(ifield)) {
@@ -358,7 +357,7 @@ void SingleDishMS::setPolAverage(Record const &average, bool const verbose) {
 
 String SingleDishMS::get_field_as_casa_string(Record const &in_data,
                                               string const &field_name) {
-  Int ifield;
+  int ifield;
   ifield = in_data.fieldNumber(String(field_name));
   if (ifield > -1)
     return in_data.asString(ifield);
@@ -368,12 +367,12 @@ String SingleDishMS::get_field_as_casa_string(Record const &in_data,
 bool SingleDishMS::prepare_for_process(string const &in_column_name,
                                        string const &out_ms_name) {
   // Sort by single dish default
-  return prepare_for_process(in_column_name, out_ms_name, Block<Int>(), true);
+  return prepare_for_process(in_column_name, out_ms_name, Block<int>(), true);
 }
 
 bool SingleDishMS::prepare_for_process(string const &in_column_name,
                                        string const &out_ms_name,
-                                       Block<Int> const &sortColumns,
+                                       Block<int> const &sortColumns,
                                        bool const addDefaultSortCols) {
   LogIO os(_ORIGIN);
   AlwaysAssert(msname_ != "", AipsError);
@@ -443,7 +442,7 @@ bool SingleDishMS::prepare_for_process(string const &in_column_name,
   sdh_->open();
   sdh_->getOutputMs()->flush();
   // set large timebin if not averaging
-  Double timeBin;
+  double timeBin;
   int exists = configure_param.fieldNumber("timebin");
   if (exists < 0) {
     // Avoid TIME col being added to sort columns in MSIter::construct.
@@ -455,9 +454,9 @@ bool SingleDishMS::prepare_for_process(string const &in_column_name,
     configure_param.get(exists, timebin_string);
     timeBin = casaQuantity(timebin_string).get("s").getValue();
 
-    Int ifield;
+    int ifield;
     ifield = configure_param.fieldNumber(String("timeaverage"));
-    Bool average_time = ifield < 0 ? false : configure_param.asBool(ifield);
+    bool average_time = ifield < 0 ? false : configure_param.asBool(ifield);
     if (timeBin < 0 || (average_time && timeBin == 0.0))
       throw(AipsError("time bin should be positive"));
   }
@@ -499,10 +498,10 @@ void SingleDishMS::format_selection(Record &selection) {
     MSSelection theSelection;
     theSelection.setAntennaExpr(antennaSel);
     TableExprNode exprNode = theSelection.toTableExprNode(theMS);
-    Vector<Int> ant1Vec = theSelection.getAntenna1List();
+    Vector<int> ant1Vec = theSelection.getAntenna1List();
     os << LogIO::DEBUG1 << ant1Vec.nelements()
        << " antenna(s) are selected. ID = ";
-    for (uInt i = 0; i < ant1Vec.nelements(); ++i) {
+    for (unsigned int i = 0; i < ant1Vec.nelements(); ++i) {
       os << ant1Vec[i] << ", ";
       if (autoCorrSel != "")
         autoCorrSel += ";";
@@ -517,7 +516,7 @@ void SingleDishMS::format_selection(Record &selection) {
 }
 
 void SingleDishMS::get_data_cube_float(vi::VisBuffer2 const &vb,
-                                       Cube<Float> &data_cube) {
+                                       Cube<float> &data_cube) {
 //  if (in_column_ == MS::FLOAT_DATA) {
 //    data_cube = vb.visCubeFloat();
 //  } else { //need to convert Complex cube to Float
@@ -533,7 +532,7 @@ void SingleDishMS::get_data_cube_float(vi::VisBuffer2 const &vb,
   (*visCubeAccessor_)(vb, data_cube);
 }
 
-void SingleDishMS::convertArrayC2F(Array<Float> &to,
+void SingleDishMS::convertArrayC2F(Array<float> &to,
                                    Array<Complex> const &from) {
   if (to.nelements() == 0 && from.nelements() == 0) {
     return;
@@ -543,7 +542,7 @@ void SingleDishMS::convertArrayC2F(Array<Float> &to,
   }
   Array<Complex>::const_iterator endFrom = from.end();
   Array<Complex>::const_iterator iterFrom = from.begin();
-  for (Array<Float>::iterator iterTo = to.begin(); iterFrom != endFrom; ++iterFrom, ++iterTo) {
+  for (Array<float>::iterator iterTo = to.begin(); iterFrom != endFrom; ++iterFrom, ++iterTo) {
     *iterTo = iterFrom->real();
   }
 }
@@ -577,10 +576,10 @@ bool SingleDishMS::file_exists(string const &filename) {
 }
 
 void SingleDishMS::parse_spw(string const &in_spw,
-                             Vector<Int> &rec_spw,
-                             Matrix<Int> &rec_chan,
+                             Vector<int> &rec_spw,
+                             Matrix<int> &rec_chan,
                              Vector<size_t> &nchan,
-                             Vector<Vector<Bool> > &mask,
+                             Vector<Vector<bool> > &mask,
                              Vector<bool> &nchan_set) {
   Record selrec = sdh_->getSelRec(in_spw);
   rec_spw = selrec.asArrayInt("spw");
@@ -593,12 +592,12 @@ void SingleDishMS::parse_spw(string const &in_spw,
   }
 }
 
-void SingleDishMS::get_nchan_and_mask(Vector<Int> const &rec_spw,
-                                      Vector<Int> const &data_spw,
-                                      Matrix<Int> const &rec_chan,
+void SingleDishMS::get_nchan_and_mask(Vector<int> const &rec_spw,
+                                      Vector<int> const &data_spw,
+                                      Matrix<int> const &rec_chan,
                                       size_t const num_chan,
                                       Vector<size_t> &nchan,
-                                      Vector<Vector<Bool> > &mask,
+                                      Vector<Vector<bool> > &mask,
                                       Vector<bool> &nchan_set,
                                       bool &new_nchan) {
   new_nchan = false;
@@ -629,9 +628,9 @@ void SingleDishMS::get_nchan_and_mask(Vector<Int> const &rec_spw,
   }
 }
 
-void SingleDishMS::get_mask_from_rec(Int spwid,
-                                     Matrix<Int> const &rec_chan,
-                                     Vector<Bool> &mask,
+void SingleDishMS::get_mask_from_rec(int spwid,
+                                     Matrix<int> const &rec_chan,
+                                     Vector<bool> &mask,
                                      bool initialize) {
   if (initialize) {
     for (size_t j = 0; j < mask.nelements(); ++j) {
@@ -640,7 +639,7 @@ void SingleDishMS::get_mask_from_rec(Int spwid,
   }
   //construct a list of (start, end, stride, start, end, stride, ...)
   //from rec_chan for the spwid
-  std::vector<uInt> edge;
+  std::vector<unsigned int> edge;
   edge.clear();
   for (size_t j = 0; j < rec_chan.nrow(); ++j) {
     if (rec_chan.row(j)(0) == spwid) {
@@ -659,12 +658,12 @@ void SingleDishMS::get_mask_from_rec(Int spwid,
 
 void SingleDishMS::get_masklist_from_mask(size_t const num_chan,
                                           bool const *mask,
-                                          Vector<uInt> &masklist) {
+                                          Vector<unsigned int> &masklist) {
   size_t const max_num_masklist = num_chan + 1;
   masklist.resize(max_num_masklist);  // clear
-  uInt last_idx = num_chan - 1;
-  uInt num_masklist = 0;
-  auto append = [&](uInt i){
+  unsigned int last_idx = num_chan - 1;
+  unsigned int num_masklist = 0;
+  auto append = [&](unsigned int i){
     masklist[num_masklist] = i;
     num_masklist++;
   };
@@ -672,7 +671,7 @@ void SingleDishMS::get_masklist_from_mask(size_t const num_chan,
   if (mask[0]) {
     append(0);
   }
-  for (uInt i = 1; i < last_idx; ++i) {
+  for (unsigned int i = 1; i < last_idx; ++i) {
     if (!mask[i]) continue;
 
     // The following if-statements must be judged independently.
@@ -813,7 +812,7 @@ void SingleDishMS::check_baseline_status(LIBSAKURA_SYMBOL(LSQFitStatus) const bl
   }
 }
 
-void SingleDishMS::get_spectrum_from_cube(Cube<Float> &data_cube,
+void SingleDishMS::get_spectrum_from_cube(Cube<float> &data_cube,
                                           size_t const row,
                                           size_t const plane,
                                           size_t const num_data,
@@ -823,34 +822,34 @@ void SingleDishMS::get_spectrum_from_cube(Cube<Float> &data_cube,
     out_data[i] = static_cast<float>(data_cube(plane, i, row));
 }
 
-void SingleDishMS::set_spectrum_to_cube(Cube<Float> &data_cube,
+void SingleDishMS::set_spectrum_to_cube(Cube<float> &data_cube,
                                         size_t const row,
                                         size_t const plane,
                                         size_t const num_data,
                                         float *in_data) {
   AlwaysAssert(static_cast<size_t>(data_cube.ncolumn()) == num_data, AipsError);
   for (size_t i = 0; i < num_data; ++i)
-    data_cube(plane, i, row) = static_cast<Float>(in_data[i]);
+    data_cube(plane, i, row) = static_cast<float>(in_data[i]);
 }
 
 void SingleDishMS::get_weight_matrix(vi::VisBuffer2 const &vb,
-                                     Matrix<Float> &weight_matrix) {
+                                     Matrix<float> &weight_matrix) {
   weight_matrix = vb.weight();
 }
 
-void SingleDishMS::set_weight_to_matrix(Matrix<Float> &weight_matrix,
+void SingleDishMS::set_weight_to_matrix(Matrix<float> &weight_matrix,
                                         size_t const row,
                                         size_t const plane,
                                         float in_weight) {
-  weight_matrix(plane, row) = static_cast<Float>(in_weight);
+  weight_matrix(plane, row) = static_cast<float>(in_weight);
 }
 
 void SingleDishMS::get_flag_cube(vi::VisBuffer2 const &vb,
-                                 Cube<Bool> &flag_cube) {
+                                 Cube<bool> &flag_cube) {
   flag_cube = vb.flagCube();
 }
 
-void SingleDishMS::get_flag_from_cube(Cube<Bool> &flag_cube,
+void SingleDishMS::get_flag_from_cube(Cube<bool> &flag_cube,
                                       size_t const row,
                                       size_t const plane,
                                       size_t const num_flag,
@@ -860,21 +859,21 @@ void SingleDishMS::get_flag_from_cube(Cube<Bool> &flag_cube,
     out_flag[i] = static_cast<bool>(flag_cube(plane, i, row));
 }
 
-void SingleDishMS::set_flag_to_cube(Cube<Bool> &flag_cube,
+void SingleDishMS::set_flag_to_cube(Cube<bool> &flag_cube,
                                     size_t const row,
                                     size_t const plane,
                                     size_t const num_flag,
                                     bool *in_flag) {
   AlwaysAssert(static_cast<size_t>(flag_cube.ncolumn()) == num_flag, AipsError);
   for (size_t i = 0; i < num_flag; ++i)
-    flag_cube(plane, i, row) = static_cast<Bool>(in_flag[i]);
+    flag_cube(plane, i, row) = static_cast<bool>(in_flag[i]);
 }
 
-void SingleDishMS::flag_spectrum_in_cube(Cube<Bool> &flag_cube,
+void SingleDishMS::flag_spectrum_in_cube(Cube<bool> &flag_cube,
                                          size_t const row,
                                          size_t const plane) {
-  uInt const num_flag = flag_cube.ncolumn();
-  for (uInt ichan = 0; ichan < num_flag; ++ichan)
+  unsigned int const num_flag = flag_cube.ncolumn();
+  for (unsigned int ichan = 0; ichan < num_flag; ++ichan)
     flag_cube(plane, ichan, row) = true;
 }
 
@@ -1166,10 +1165,10 @@ void SingleDishMS::exec_fft(size_t const num_chan,
                             bool const get_real_imag,
                             bool const get_ampl_only,
                             std::vector<float> &fourier_spec) {
-  Vector<Float> spec;
+  Vector<float> spec;
   interpolate_constant(static_cast<int>(num_chan), in_spec, in_mask, spec);
 
-  FFTServer<Float, Complex> ffts;
+  FFTServer<float, Complex> ffts;
   Vector<Complex> fftres;
   ffts.fft0(fftres, spec);
 
@@ -1192,7 +1191,7 @@ void SingleDishMS::exec_fft(size_t const num_chan,
 void SingleDishMS::interpolate_constant(int const num_chan,
                                         float const *in_spec,
                                         bool const *in_mask,
-                                        Vector<Float> &spec) {
+                                        Vector<float> &spec) {
   spec.resize(num_chan);
   for (int i = 0; i < num_chan; ++i) {
     spec[i] = in_spec[i];
@@ -1220,7 +1219,7 @@ void SingleDishMS::interpolate_constant(int const num_chan,
       // (2) for a masked region at the spectral edge, replace the values
       //     with the one at the nearest non-masked channel.
       //     (ZOH, but bilateral)
-      Float interp = 0.0;
+      float interp = 0.0;
       int idx_left_next = idx_left - 1;
       int idx_right_next = idx_right + 1;
       if (idx_left_next < 0) {
@@ -1319,7 +1318,7 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
   // 3. fit baseline to each spectrum and subtract it
   // 4. put single spectrum (or a block of spectra) to out_column
 
-  Block<Int> columns(1);
+  Block<int> columns(1);
   columns[0] = MS::DATA_DESC_ID;
   prepare_for_process(in_column_name, out_ms_name, columns, false);
   vi::VisibilityIterator2 *vi = sdh_->getVisIter();
@@ -1344,10 +1343,10 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
     bt = new BaselineTable(vi->ms());
   }
 
-  Vector<Int> recspw;
-  Matrix<Int> recchan;
+  Vector<int> recspw;
+  Matrix<int> recchan;
   Vector<size_t> nchan;
-  Vector<Vector<Bool> > in_mask;
+  Vector<Vector<bool> > in_mask;
   Vector<bool> nchan_set;
   parse_spw(in_spw, recspw, recchan, nchan, in_mask, nchan_set);
 
@@ -1362,17 +1361,17 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
 
   for (vi->originChunks(); vi->moreChunks(); vi->nextChunk()) {
     for (vi->origin(); vi->more(); vi->next()) {
-      Vector<Int> scans = vb->scan();
-      Vector<Double> times = vb->time();
-      Vector<Int> beams = vb->feed1();
-      Vector<Int> antennas = vb->antenna1();
-      Vector<Int> data_spw = vb->spectralWindows();
+      Vector<int> scans = vb->scan();
+      Vector<double> times = vb->time();
+      Vector<int> beams = vb->feed1();
+      Vector<int> antennas = vb->antenna1();
+      Vector<int> data_spw = vb->spectralWindows();
       size_t const num_chan = static_cast<size_t>(vb->nChannels());
       size_t const num_pol = static_cast<size_t>(vb->nCorrelations());
       size_t const num_row = static_cast<size_t>(vb->nRows());
-      Cube<Float> data_chunk(num_pol, num_chan, num_row, Array<Float>::uninitialized);
+      Cube<float> data_chunk(num_pol, num_chan, num_row, Array<float>::uninitialized);
       SakuraAlignedArray<float> spec(num_chan);
-      Cube<Bool> flag_chunk(num_pol, num_chan, num_row, Array<Bool>::uninitialized);
+      Cube<bool> flag_chunk(num_pol, num_chan, num_row, Array<bool>::uninitialized);
       SakuraAlignedArray<bool> flag(num_chan);
       SakuraAlignedArray<bool> mask(num_chan);
       SakuraAlignedArray<bool> mask_after_clipping(num_chan);
@@ -1380,12 +1379,12 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
       bool *flag_data = flag.data();
       bool *mask_data = mask.data();
       bool *mask_after_clipping_data = mask_after_clipping.data();
-      Matrix<Float> weight_matrix(num_pol, num_row, Array<Float>::uninitialized);
+      Matrix<float> weight_matrix(num_pol, num_row, Array<float>::uninitialized);
 
       auto get_wavenumber_upperlimit = [&](){ return static_cast<int>(num_chan) / 2 - 1; };
 
-      uInt final_mask[num_pol];
-      uInt final_mask_after_clipping[num_pol];
+      unsigned int final_mask[num_pol];
+      unsigned int final_mask_after_clipping[num_pol];
       final_mask[0] = 0;
       final_mask[1] = 0;
       final_mask_after_clipping[0] = 0;
@@ -1442,21 +1441,21 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
         }
 
         //prepare variables for writing baseline table
-        Array<Bool> apply_mtx(IPosition(2, num_pol, 1), true);
-        Array<uInt> bltype_mtx(IPosition(2, num_pol, 1), (uInt)bltype);
+        Array<bool> apply_mtx(IPosition(2, num_pol, 1), true);
+        Array<unsigned int> bltype_mtx(IPosition(2, num_pol, 1), (unsigned int)bltype);
         //Array<Int> fpar_mtx(IPosition(2, num_pol, 1), (Int)blparam[blparam.size()-1]);
         std::vector<std::vector<size_t> > fpar_mtx_tmp(num_pol);
         std::vector<std::vector<double> > ffpar_mtx_tmp(num_pol);
-        std::vector<std::vector<uInt> > masklist_mtx_tmp(num_pol);
+        std::vector<std::vector<unsigned int> > masklist_mtx_tmp(num_pol);
         std::vector<std::vector<double> > coeff_mtx_tmp(num_pol);
 
-        Array<Float> rms_mtx(IPosition(2, num_pol, 1), (Float)0);
-        Array<Float> cthres_mtx(IPosition(2, num_pol, 1), Array<Float>::uninitialized);
-        Array<uInt> citer_mtx(IPosition(2, num_pol, 1), Array<uInt>::uninitialized);
-        Array<Bool> uself_mtx(IPosition(2, num_pol, 1), Array<Bool>::uninitialized);
-        Array<Float> lfthres_mtx(IPosition(2, num_pol, 1), Array<Float>::uninitialized);
-        Array<uInt> lfavg_mtx(IPosition(2, num_pol, 1), Array<uInt>::uninitialized);
-        Array<uInt> lfedge_mtx(IPosition(2, num_pol, 2), Array<uInt>::uninitialized);
+        Array<float> rms_mtx(IPosition(2, num_pol, 1), (float)0);
+        Array<float> cthres_mtx(IPosition(2, num_pol, 1), Array<float>::uninitialized);
+        Array<unsigned int> citer_mtx(IPosition(2, num_pol, 1), Array<unsigned int>::uninitialized);
+        Array<bool> uself_mtx(IPosition(2, num_pol, 1), Array<bool>::uninitialized);
+        Array<float> lfthres_mtx(IPosition(2, num_pol, 1), Array<float>::uninitialized);
+        Array<unsigned int> lfavg_mtx(IPosition(2, num_pol, 1), Array<unsigned int>::uninitialized);
+        Array<unsigned int> lfedge_mtx(IPosition(2, num_pol, 2), Array<unsigned int>::uninitialized);
 
         size_t num_apply_true = 0;
         size_t num_fpar_max = 0;
@@ -1583,7 +1582,7 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
               coeff_mtx_tmp[ipol][icoeff] = coeff_data[icoeff];
             }
 
-            Vector<uInt> masklist;
+            Vector<unsigned int> masklist;
             get_masklist_from_mask(num_chan, mask_after_clipping_data, masklist);
             if (masklist.size() > num_masklist_max) {
               num_masklist_max = masklist.size();
@@ -1600,7 +1599,7 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
             rms_mtx[0][ipol] = rms;
 
             cthres_mtx[0][ipol] = clip_threshold_sigma;
-            citer_mtx[0][ipol] = (uInt)num_fitting_max - 1;
+            citer_mtx[0][ipol] = (unsigned int)num_fitting_max - 1;
             uself_mtx[0][ipol] = false;
             lfthres_mtx[0][ipol] = 0.0;
             lfavg_mtx[0][ipol] = 0;
@@ -1630,30 +1629,30 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
 
         // output results of fitting
         if (num_apply_true == 0) continue;
-        Array<Int> fpar_mtx(IPosition(2, num_pol, num_fpar_max),
-                            Array<Int>::uninitialized);
-        set_matrix_for_bltable<size_t, Int>(num_pol, num_fpar_max,
+        Array<int> fpar_mtx(IPosition(2, num_pol, num_fpar_max),
+                            Array<int>::uninitialized);
+        set_matrix_for_bltable<size_t, int>(num_pol, num_fpar_max,
                                             fpar_mtx_tmp, fpar_mtx);
-        Array<Float> ffpar_mtx(IPosition(2, num_pol, num_ffpar_max),
-                               Array<Float>::uninitialized);
-        set_matrix_for_bltable<double, Float>(num_pol, num_ffpar_max,
+        Array<float> ffpar_mtx(IPosition(2, num_pol, num_ffpar_max),
+                               Array<float>::uninitialized);
+        set_matrix_for_bltable<double, float>(num_pol, num_ffpar_max,
                                               ffpar_mtx_tmp, ffpar_mtx);
-        Array<uInt> masklist_mtx(IPosition(2, num_pol, num_masklist_max),
-                                 Array<uInt>::uninitialized);
-        set_matrix_for_bltable<uInt, uInt>(num_pol, num_masklist_max,
+        Array<unsigned int> masklist_mtx(IPosition(2, num_pol, num_masklist_max),
+                                 Array<unsigned int>::uninitialized);
+        set_matrix_for_bltable<unsigned int, unsigned int>(num_pol, num_masklist_max,
                                            masklist_mtx_tmp, masklist_mtx);
-        Array<Float> coeff_mtx(IPosition(2, num_pol, num_coeff_max),
-                               Array<Float>::uninitialized);
-        set_matrix_for_bltable<double, Float>(num_pol, num_coeff_max,
+        Array<float> coeff_mtx(IPosition(2, num_pol, num_coeff_max),
+                               Array<float>::uninitialized);
+        set_matrix_for_bltable<double, float>(num_pol, num_coeff_max,
                                               coeff_mtx_tmp, coeff_mtx);
-        Matrix<uInt> masklist_mtx2 = masklist_mtx;
-        Matrix<Bool> apply_mtx2 = apply_mtx;
+        Matrix<unsigned int> masklist_mtx2 = masklist_mtx;
+        Matrix<bool> apply_mtx2 = apply_mtx;
 
         if (write_baseline_table) {
-          bt->appenddata((uInt)scans[irow], (uInt)beams[irow], (uInt)antennas[irow],
-                         (uInt)data_spw[irow], 0, times[irow],
+          bt->appenddata((unsigned int)scans[irow], (unsigned int)beams[irow], (unsigned int)antennas[irow],
+                         (unsigned int)data_spw[irow], 0, times[irow],
                          apply_mtx, bltype_mtx, fpar_mtx, ffpar_mtx, masklist_mtx,
-                         coeff_mtx, rms_mtx, (uInt)num_chan, cthres_mtx, citer_mtx,
+                         coeff_mtx, rms_mtx, (unsigned int)num_chan, cthres_mtx, citer_mtx,
                          uself_mtx, lfthres_mtx, lfavg_mtx, lfedge_mtx);
         }
 
@@ -1661,9 +1660,9 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
           for (size_t ipol = 0; ipol < num_pol; ++ipol) {
             if (apply_mtx2(ipol, 0) == false) continue;
 
-            ofs_txt << "Scan" << '[' << (uInt)scans[irow] << ']' << ' '
-                    << "Beam" << '[' << (uInt)beams[irow] << ']' << ' '
-                    << "Spw"  << '[' << (uInt)data_spw[irow] << ']' << ' '
+            ofs_txt << "Scan" << '[' << (unsigned int)scans[irow] << ']' << ' '
+                    << "Beam" << '[' << (unsigned int)beams[irow] << ']' << ' '
+                    << "Spw"  << '[' << (unsigned int)data_spw[irow] << ']' << ' '
                     << "Pol"  << '[' << ipol << ']' << ' '
                     << "Time" << '[' << MVTime(times[irow]/ 24. / 3600.).string(MVTime::YMD, 8) << ']'
                     << endl;
@@ -1686,28 +1685,28 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
             ofs_txt << ']' << endl;
             ofs_txt << endl;
 
-            Matrix<uInt> bltype_mtx2 = bltype_mtx[0][ipol];
-            Matrix<Int> fpar_mtx2 = fpar_mtx[0][ipol];
-            Matrix<Float> rms_mtx2 = rms_mtx[0][ipol];
+            Matrix<unsigned int> bltype_mtx2 = bltype_mtx[0][ipol];
+            Matrix<int> fpar_mtx2 = fpar_mtx[0][ipol];
+            Matrix<float> rms_mtx2 = rms_mtx[0][ipol];
             string bltype_name;
 
             string blparam_name ="order";
-            if (bltype_mtx2(0, 0) == (uInt)0) {
+            if (bltype_mtx2(0, 0) == (unsigned int)0) {
               bltype_name = "poly";
-            } else if (bltype_mtx2(0, 0) == (uInt)1) {
+            } else if (bltype_mtx2(0, 0) == (unsigned int)1) {
               bltype_name = "chebyshev";
-            } else if (bltype_mtx2(0, 0) == (uInt)2) {
+            } else if (bltype_mtx2(0, 0) == (unsigned int)2) {
                 blparam_name = "npiece";
                 bltype_name = "cspline";
-            } else if (bltype_mtx2(0, 0) == (uInt)3) {
+            } else if (bltype_mtx2(0, 0) == (unsigned int)3) {
                 blparam_name = "nwave";
                 bltype_name = "sinusoid";
             }
 
             ofs_txt << "Baseline parameters  Function = "
                     << bltype_name << "  " << blparam_name << " = ";
-            Matrix<Int> fpar_mtx3 = fpar_mtx;
-            if (bltype_mtx2(0,0) == (uInt)3) {
+            Matrix<int> fpar_mtx3 = fpar_mtx;
+            if (bltype_mtx2(0,0) == (unsigned int)3) {
               for (size_t num = 0; num < num_fpar_max; ++num) {
                 ofs_txt << fpar_mtx3(ipol, num) << " ";
               }
@@ -1719,13 +1718,13 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
             ofs_txt << endl;
             ofs_txt << "Results of baseline fit" << endl;
             ofs_txt << endl;
-            Matrix<Float> coeff_mtx2 = coeff_mtx;
+            Matrix<float> coeff_mtx2 = coeff_mtx;
 
-            if (bltype_mtx2(0,0) == (uInt)0 || bltype_mtx2(0,0) == (uInt)1 || bltype_mtx2(0,0) == (uInt)2){
+            if (bltype_mtx2(0,0) == (unsigned int)0 || bltype_mtx2(0,0) == (unsigned int)1 || bltype_mtx2(0,0) == (unsigned int)2){
               for (size_t icoeff = 0; icoeff < num_coeff_max; ++icoeff) {
                 ofs_txt << "p" << icoeff << " = " << setprecision(8) << coeff_mtx2(ipol, icoeff) << "  ";
               }
-            } else if (bltype_mtx2(0,0) == (uInt)3) {
+            } else if (bltype_mtx2(0,0) == (unsigned int)3) {
               size_t wn=0;
               string c_s ="s";
               //if (blparam[0] == 0) {
@@ -1771,8 +1770,8 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
           for (size_t ipol = 0; ipol < num_pol; ++ipol) {
             if (apply_mtx2(ipol, 0) == false) continue;
 
-            ofs_csv << (uInt)scans[irow] << ',' << (uInt)beams[irow] << ','
-                    << (uInt)data_spw[irow] << ',' << ipol << ','
+            ofs_csv << (unsigned int)scans[irow] << ',' << (unsigned int)beams[irow] << ','
+                    << (unsigned int)data_spw[irow] << ',' << ipol << ','
                     << setprecision(12) << times[irow] << ',';
             ofs_csv << '[';
             for (size_t imasklist = 0; imasklist < num_masklist_max / 2; ++imasklist) {
@@ -1788,20 +1787,20 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
               }
             }
             ofs_csv << ']' << ',';
-            Matrix<uInt> bltype_mtx2 = bltype_mtx[0][ipol];
+            Matrix<unsigned int> bltype_mtx2 = bltype_mtx[0][ipol];
             string bltype_name;
-            if (bltype_mtx2(0, 0) == (uInt)0) {
+            if (bltype_mtx2(0, 0) == (unsigned int)0) {
               bltype_name = "poly";
-            } else if (bltype_mtx2(0, 0) == (uInt)1) {
+            } else if (bltype_mtx2(0, 0) == (unsigned int)1) {
               bltype_name = "chebyshev";
-            } else if (bltype_mtx2(0, 0) == (uInt)2) {
+            } else if (bltype_mtx2(0, 0) == (unsigned int)2) {
               bltype_name = "cspline";
-            } else if (bltype_mtx2(0, 0) == (uInt)3) {
+            } else if (bltype_mtx2(0, 0) == (unsigned int)3) {
               bltype_name = "sinusoid";
             }
             // TODO: revisit this line in CAS-13671
-            Matrix<Int> fpar_mtx2 = fpar_mtx;
-            if (bltype_mtx2(0, 0) == (uInt)3) {
+            Matrix<int> fpar_mtx2 = fpar_mtx;
+            if (bltype_mtx2(0, 0) == (unsigned int)3) {
               ofs_csv << bltype_name.c_str() << ',' << fpar_mtx2(ipol, 0);
               for (size_t i = 1; i < num_fpar_max; ++i) {
                 ofs_csv << ';' << fpar_mtx2(ipol, i);
@@ -1812,8 +1811,8 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
                       << ',';
             }
 
-            Matrix<Float> coeff_mtx2 = coeff_mtx;
-            if (bltype_mtx2(0, 0) == (uInt)3) {
+            Matrix<float> coeff_mtx2 = coeff_mtx;
+            if (bltype_mtx2(0, 0) == (unsigned int)3) {
               for (size_t icoeff = 0; icoeff < coeff_mtx_tmp[ipol].size(); ++icoeff) {
                 ofs_csv << setprecision(8) << coeff_mtx2(ipol, icoeff) << ',';
               }
@@ -1823,7 +1822,7 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
               }
             }
 
-            Matrix<Float> rms_mtx2 = rms_mtx;
+            Matrix<float> rms_mtx2 = rms_mtx;
             ofs_csv << setprecision(8) << rms_mtx2(ipol, 0) << ',';
             ofs_csv << final_mask_after_clipping[ipol] - final_mask[ipol];
             ofs_csv << endl;
@@ -2231,16 +2230,16 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
       ++iter;
     }
   }
-  Block<Int> columns(1);
+  Block<int> columns(1);
   columns[0] = MS::DATA_DESC_ID;  // (CAS-9918, 2017/4/27 WK)   //columns[0] = MS::TIME;
   prepare_for_process(in_column_name, out_ms_name, columns, false);
   vi::VisibilityIterator2 *vi = sdh_->getVisIter();
   vi->setRowBlocking(kNRowBlocking);
   vi::VisBuffer2 *vb = vi->getVisBuffer();
-  Vector<Int> recspw;
-  Matrix<Int> recchan;
+  Vector<int> recspw;
+  Matrix<int> recchan;
   Vector<size_t> nchan;
-  Vector<Vector<Bool> > in_mask;
+  Vector<Vector<bool> > in_mask;
   Vector<bool> nchan_set;
   parse_spw(in_spw, recspw, recchan, nchan, in_mask, nchan_set);
   // Baseline Contexts reservoir
@@ -2261,24 +2260,24 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
 
   for (vi->originChunks(); vi->moreChunks(); vi->nextChunk()) {
     for (vi->origin(); vi->more(); vi->next()) {
-      Vector<Int> scans = vb->scan();
-      Vector<Double> times = vb->time();
-      Vector<Double> intervals = vb->timeInterval();
-      Vector<Int> beams = vb->feed1();
-      Vector<Int> antennas = vb->antenna1();
-      Vector<Int> data_spw = vb->spectralWindows();
+      Vector<int> scans = vb->scan();
+      Vector<double> times = vb->time();
+      Vector<double> intervals = vb->timeInterval();
+      Vector<int> beams = vb->feed1();
+      Vector<int> antennas = vb->antenna1();
+      Vector<int> data_spw = vb->spectralWindows();
       size_t const num_chan = static_cast<size_t>(vb->nChannels());
       size_t const num_pol = static_cast<size_t>(vb->nCorrelations());
       size_t const num_row = static_cast<size_t>(vb->nRows());
-      Cube<Float> data_chunk(num_pol, num_chan, num_row);
+      Cube<float> data_chunk(num_pol, num_chan, num_row);
       SakuraAlignedArray<float> spec(num_chan);
       float *spec_data = spec.data();
-      Cube<Bool> flag_chunk(num_pol, num_chan, num_row);
+      Cube<bool> flag_chunk(num_pol, num_chan, num_row);
       SakuraAlignedArray<bool> flag(num_chan);
       bool *flag_data = flag.data();
       SakuraAlignedArray<bool> mask(num_chan);
       bool *mask_data = mask.data();
-      Matrix<Float> weight_matrix(num_pol, num_row, Array<Float>::uninitialized);
+      Matrix<float> weight_matrix(num_pol, num_row, Array<float>::uninitialized);
 
       bool new_nchan = false;
       get_nchan_and_mask(recspw, data_spw, recchan, num_chan, nchan, in_mask, nchan_set, new_nchan);
@@ -2454,7 +2453,7 @@ void SingleDishMS::fitLine(string const& in_column_name,
     throw(AipsError("temporary file unexpectedly exists."));
   }
 
-  Block<Int> columns(1);
+  Block<int> columns(1);
   columns[0] = MS::DATA_DESC_ID;
   prepare_for_process(in_column_name, temp_out_ms_name, columns, false);
   vi::VisibilityIterator2 *vi = sdh_->getVisIter();
@@ -2462,10 +2461,10 @@ void SingleDishMS::fitLine(string const& in_column_name,
   vi::VisBuffer2 *vb = vi->getVisBuffer();
   ofstream ofs(tempfile_name);
 
-  Vector<Int> recspw;
-  Matrix<Int> recchan;
+  Vector<int> recspw;
+  Matrix<int> recchan;
   Vector<size_t> nchan;
-  Vector<Vector<Bool> > in_mask;
+  Vector<Vector<bool> > in_mask;
   Vector<bool> nchan_set;
   parse_spw(in_spw, recspw, recchan, nchan, in_mask, nchan_set);
 
@@ -2484,18 +2483,18 @@ void SingleDishMS::fitLine(string const& in_column_name,
   size_t num_noline = 0;
   for (vi->originChunks(); vi->moreChunks(); vi->nextChunk()) {
     for (vi->origin(); vi->more(); vi->next()) {
-      Vector<Int> scans = vb->scan();
-      Vector<Double> times = vb->time();
-      Vector<Int> beams = vb->feed1();
-      Vector<Int> antennas = vb->antenna1();
+      Vector<int> scans = vb->scan();
+      Vector<double> times = vb->time();
+      Vector<int> beams = vb->feed1();
+      Vector<int> antennas = vb->antenna1();
 
-      Vector<Int> data_spw = vb->spectralWindows();
+      Vector<int> data_spw = vb->spectralWindows();
       size_t const num_chan = static_cast<size_t>(vb->nChannels());
       size_t const num_pol = static_cast<size_t>(vb->nCorrelations());
       size_t const num_row = static_cast<size_t>(vb->nRows());
-      Cube<Float> data_chunk(num_pol, num_chan, num_row);
+      Cube<float> data_chunk(num_pol, num_chan, num_row);
       SakuraAlignedArray<float> spec(num_chan);
-      Cube<Bool> flag_chunk(num_pol, num_chan, num_row);
+      Cube<bool> flag_chunk(num_pol, num_chan, num_row);
       SakuraAlignedArray<bool> mask(num_chan);
       // CAUTION!!!
       // data() method must be used with special care!!!
@@ -2580,20 +2579,20 @@ void SingleDishMS::fitLine(string const& in_column_name,
             }
           }
 
-          Vector<Float> x_;
+          Vector<float> x_;
           x_.resize(num_chan);
-          Vector<Float> y_;
+          Vector<float> y_;
           y_.resize(num_chan);
-          Vector<Bool> m_;
+          Vector<bool> m_;
           m_.resize(num_chan);
           for (size_t ichan = 0; ichan < num_chan; ++ichan) {
-            x_[ichan] = static_cast<Float>(ichan);
+            x_[ichan] = static_cast<float>(ichan);
             y_[ichan] = spec_data[ichan];
           }
-          Vector<Float> parameters_;
-          Vector<Float> error_;
+          Vector<float> parameters_;
+          Vector<float> error_;
 
-          PtrBlock<Function<Float>*> funcs_;
+          PtrBlock<Function<float>*> funcs_;
           std::vector<std::string> funcnames_;
           std::vector<int> funccomponents_;
           std::string expr;
@@ -2622,16 +2621,16 @@ void SingleDishMS::fitLine(string const& in_column_name,
             }
 
             //initial guesss
-            Vector<Float> peak;
-            Vector<Float> cent;
-            Vector<Float> fwhm;
+            Vector<float> peak;
+            Vector<float> cent;
+            Vector<float> fwhm;
             peak.resize(nfit[ifit]);
             cent.resize(nfit[ifit]);
             fwhm.resize(nfit[ifit]);
             if (nfit[ifit] == 1) {
-              Float sum = 0.0;
-              Float max_spec = fabs(y_[fitrange_start[ifit]]);
-              Float max_spec_x = x_[fitrange_start[ifit]];
+              float sum = 0.0;
+              float max_spec = fabs(y_[fitrange_start[ifit]]);
+              float max_spec_x = x_[fitrange_start[ifit]];
               bool is_positive = true;
               for (size_t ichan = fitrange_start[ifit];
                    ichan <= fitrange_end[ifit]; ++ichan) {
@@ -2654,9 +2653,9 @@ void SingleDishMS::fitLine(string const& in_column_name,
                   x_end = fitrange_end[ifit] + 1;
                 }
 
-                Float sum = 0.0;
-                Float max_spec = fabs(y_[x_start]);
-                Float max_spec_x = x_[x_start];
+                float sum = 0.0;
+                float max_spec = fabs(y_[x_start]);
+                float max_spec_x = x_[x_start];
                 bool is_positive = true;
                 for (size_t ichan = x_start; ichan < x_end; ++ichan) {
                   sum += y_[ichan];
@@ -2681,9 +2680,9 @@ void SingleDishMS::fitLine(string const& in_column_name,
             funccomponents_.clear();
             for (size_t icomp = 0; icomp < funcs_.nelements(); ++icomp) {
               if (expr == "gauss") {
-                funcs_[icomp] = new Gaussian1D<Float>();
+                funcs_[icomp] = new Gaussian1D<float>();
               } else if (expr == "lorentz") {
-                funcs_[icomp] = new Lorentzian1D<Float>();
+                funcs_[icomp] = new Lorentzian1D<float>();
               }
               (funcs_[icomp]->parameters())[0] = peak[icomp]; //initial guess (peak)
               (funcs_[icomp]->parameters())[1] = cent[icomp]; //initial guess (centre)
@@ -2693,8 +2692,8 @@ void SingleDishMS::fitLine(string const& in_column_name,
             }
 
             //actual fitting
-            NonLinearFitLM<Float> fitter;
-            CompoundFunction<Float> func;
+            NonLinearFitLM<float> fitter;
+            CompoundFunction<float> func;
             for (size_t icomp = 0; icomp < funcs_.nelements(); ++icomp) {
               func.addFunction(*funcs_[icomp]);
             }
@@ -2767,7 +2766,7 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
   os << "Fitting and subtracting baseline using parameters in file "
      << param_file << LogIO::POST;
 
-  Block<Int> columns(1);
+  Block<int> columns(1);
   columns[0] = MS::DATA_DESC_ID;
   prepare_for_process(in_column_name, out_ms_name, columns, false);
   vi::VisibilityIterator2 *vi = sdh_->getVisIter();
@@ -2792,10 +2791,10 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
     bt = new BaselineTable(vi->ms());
   }
 
-  Vector<Int> recspw;
-  Matrix<Int> recchan;
+  Vector<int> recspw;
+  Matrix<int> recchan;
   Vector<size_t> nchan;
-  Vector<Vector<Bool> > in_mask;
+  Vector<Vector<bool> > in_mask;
   Vector<bool> nchan_set;
   parse_spw(in_spw, recspw, recchan, nchan, in_mask, nchan_set);
 
@@ -2850,18 +2849,18 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
 
   for (vi->originChunks(); vi->moreChunks(); vi->nextChunk()) {
     for (vi->origin(); vi->more(); vi->next()) {
-      Vector<Int> scans = vb->scan();
-      Vector<Double> times = vb->time();
-      Vector<Int> beams = vb->feed1();
-      Vector<Int> antennas = vb->antenna1();
-      Vector<Int> data_spw = vb->spectralWindows();
+      Vector<int> scans = vb->scan();
+      Vector<double> times = vb->time();
+      Vector<int> beams = vb->feed1();
+      Vector<int> antennas = vb->antenna1();
+      Vector<int> data_spw = vb->spectralWindows();
       size_t const num_chan = static_cast<size_t>(vb->nChannels());
       size_t const num_pol = static_cast<size_t>(vb->nCorrelations());
       size_t const num_row = static_cast<size_t>(vb->nRows());
       auto orig_rows = vb->rowIds();
-      Cube<Float> data_chunk(num_pol, num_chan, num_row);
+      Cube<float> data_chunk(num_pol, num_chan, num_row);
       SakuraAlignedArray<float> spec(num_chan);
-      Cube<Bool> flag_chunk(num_pol, num_chan, num_row);
+      Cube<bool> flag_chunk(num_pol, num_chan, num_row);
       SakuraAlignedArray<bool> flag(num_chan);
       SakuraAlignedArray<bool> mask(num_chan);
       SakuraAlignedArray<bool> mask_after_clipping(num_chan);
@@ -2871,10 +2870,10 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
       bool *flag_data = flag.data();
       bool *mask_data = mask.data();
       bool *mask_after_clipping_data = mask_after_clipping.data();
-      Matrix<Float> weight_matrix(num_pol, num_row, Array<Float>::uninitialized);
+      Matrix<float> weight_matrix(num_pol, num_row, Array<float>::uninitialized);
 
-      uInt final_mask[num_pol];
-      uInt final_mask_after_clipping[num_pol];
+      unsigned int final_mask[num_pol];
+      unsigned int final_mask_after_clipping[num_pol];
       final_mask[0] = 0;
       final_mask[1] = 0;
       final_mask_after_clipping[0] = 0;
@@ -2903,19 +2902,19 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
         }
 
         //prepare varables for writing baseline table
-        Array<Bool> apply_mtx(IPosition(2, num_pol, 1), true);
-        Array<uInt> bltype_mtx(IPosition(2, num_pol, 1));
-        Array<Int> fpar_mtx(IPosition(2, num_pol, 1));
+        Array<bool> apply_mtx(IPosition(2, num_pol, 1), true);
+        Array<unsigned int> bltype_mtx(IPosition(2, num_pol, 1));
+        Array<int> fpar_mtx(IPosition(2, num_pol, 1));
         std::vector<std::vector<double> > ffpar_mtx_tmp(num_pol);
-        std::vector<std::vector<uInt> > masklist_mtx_tmp(num_pol);
+        std::vector<std::vector<unsigned int> > masklist_mtx_tmp(num_pol);
         std::vector<std::vector<double> > coeff_mtx_tmp(num_pol);
-        Array<Float> rms_mtx(IPosition(2, num_pol, 1));
-        Array<Float> cthres_mtx(IPosition(2, num_pol, 1));
-        Array<uInt> citer_mtx(IPosition(2, num_pol, 1));
-        Array<Bool> uself_mtx(IPosition(2, num_pol, 1));
-        Array<Float> lfthres_mtx(IPosition(2, num_pol, 1));
-        Array<uInt> lfavg_mtx(IPosition(2, num_pol, 1));
-        Array<uInt> lfedge_mtx(IPosition(2, num_pol, 2));
+        Array<float> rms_mtx(IPosition(2, num_pol, 1));
+        Array<float> cthres_mtx(IPosition(2, num_pol, 1));
+        Array<unsigned int> citer_mtx(IPosition(2, num_pol, 1));
+        Array<bool> uself_mtx(IPosition(2, num_pol, 1));
+        Array<float> lfthres_mtx(IPosition(2, num_pol, 1));
+        Array<unsigned int> lfavg_mtx(IPosition(2, num_pol, 1));
+        Array<unsigned int> lfedge_mtx(IPosition(2, num_pol, 2));
 
         size_t num_apply_true = 0;
         size_t num_ffpar_max = 0;
@@ -2973,8 +2972,8 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
             std::stringstream local_spw;
             local_spw << data_spw[irow] << ":" << fit_param.baseline_mask;
             Record selrec = sdh_->getSelRec(local_spw.str());
-            Matrix<Int> local_rec_chan = selrec.asArrayInt("channel");
-            Vector<Bool> local_mask(num_chan, false);
+            Matrix<int> local_rec_chan = selrec.asArrayInt("channel");
+            Vector<bool> local_mask(num_chan, false);
             get_mask_from_rec(data_spw[irow], local_rec_chan, local_mask, false);
             for (size_t ichan = 0; ichan < num_chan; ++ichan) {
               mask_data[ichan] = mask_data[ichan] && local_mask[ichan];
@@ -3054,19 +3053,19 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
 
           if (write_baseline_text || write_baseline_csv || write_baseline_table) {
             num_apply_true++;
-            bltype_mtx[0][ipol] = (uInt)fit_param.baseline_type;
-            Vector<Int> fpar_tmp(1,0);
+            bltype_mtx[0][ipol] = (unsigned int)fit_param.baseline_type;
+            Vector<int> fpar_tmp(1,0);
             switch (bltype) {
             case BaselineType_kPolynomial:
             case BaselineType_kChebyshev:
-              fpar_tmp = (Int)fit_param.order;
+              fpar_tmp = (int)fit_param.order;
               break;
             case BaselineType_kCubicSpline:
-              fpar_tmp = (Int)fit_param.npiece;
+              fpar_tmp = (int)fit_param.npiece;
               break;
             case BaselineType_kSinusoid:
               fpar_tmp.resize(fit_param.nwave.size());
-              fpar_tmp = casacore::Vector<Int>(std::vector<int>(fit_param.nwave.begin(), 
+              fpar_tmp = casacore::Vector<int>(std::vector<int>(fit_param.nwave.begin(), 
                                                 fit_param.nwave.end()));
               break;
             default:
@@ -3168,7 +3167,7 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
               coeff_mtx_tmp[ipol].push_back(coeff_data[icoeff]);
             }
 
-            Vector<uInt> masklist;
+            Vector<unsigned int> masklist;
             get_masklist_from_mask(num_chan, mask_after_clipping_data, masklist);
             if (masklist.size() > num_masklist_max) {
               num_masklist_max = masklist.size();
@@ -3209,8 +3208,8 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
             rms_mtx[0][ipol] = rms;
 
             cthres_mtx[0][ipol] = fit_param.clip_threshold_sigma;
-            citer_mtx[0][ipol] = (uInt)fit_param.num_fitting_max - 1;
-            uself_mtx[0][ipol] = (Bool)fit_param.line_finder.use_line_finder;
+            citer_mtx[0][ipol] = (unsigned int)fit_param.num_fitting_max - 1;
+            uself_mtx[0][ipol] = (bool)fit_param.line_finder.use_line_finder;
             lfthres_mtx[0][ipol] = fit_param.line_finder.threshold;
             lfavg_mtx[0][ipol] = fit_param.line_finder.chan_avg_limit;
             for (size_t iedge = 0; iedge < 2; ++iedge) {
@@ -3266,23 +3265,23 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
         // output results of fitting
         if (num_apply_true == 0) continue;
 
-        Array<Float> ffpar_mtx(IPosition(2, num_pol, num_ffpar_max));
-        set_matrix_for_bltable<double, Float>(num_pol, num_ffpar_max,
+        Array<float> ffpar_mtx(IPosition(2, num_pol, num_ffpar_max));
+        set_matrix_for_bltable<double, float>(num_pol, num_ffpar_max,
                                               ffpar_mtx_tmp, ffpar_mtx);
-        Array<uInt> masklist_mtx(IPosition(2, num_pol, num_masklist_max));
-        set_matrix_for_bltable<uInt, uInt>(num_pol, num_masklist_max,
+        Array<unsigned int> masklist_mtx(IPosition(2, num_pol, num_masklist_max));
+        set_matrix_for_bltable<unsigned int, unsigned int>(num_pol, num_masklist_max,
                                            masklist_mtx_tmp, masklist_mtx);
-        Array<Float> coeff_mtx(IPosition(2, num_pol, num_coeff_max));
-        set_matrix_for_bltable<double, Float>(num_pol, num_coeff_max,
+        Array<float> coeff_mtx(IPosition(2, num_pol, num_coeff_max));
+        set_matrix_for_bltable<double, float>(num_pol, num_coeff_max,
                                               coeff_mtx_tmp, coeff_mtx);
-        Matrix<uInt> masklist_mtx2 = masklist_mtx;
-        Matrix<Bool> apply_mtx2 = apply_mtx;
+        Matrix<unsigned int> masklist_mtx2 = masklist_mtx;
+        Matrix<bool> apply_mtx2 = apply_mtx;
 
         if (write_baseline_table) {
-          bt->appenddata((uInt)scans[irow], (uInt)beams[irow], (uInt)antennas[irow],
-                         (uInt)data_spw[irow], 0, times[irow],
+          bt->appenddata((unsigned int)scans[irow], (unsigned int)beams[irow], (unsigned int)antennas[irow],
+                         (unsigned int)data_spw[irow], 0, times[irow],
                          apply_mtx, bltype_mtx, fpar_mtx, ffpar_mtx, masklist_mtx,
-                         coeff_mtx, rms_mtx, (uInt)num_chan, cthres_mtx, citer_mtx,
+                         coeff_mtx, rms_mtx, (unsigned int)num_chan, cthres_mtx, citer_mtx,
                          uself_mtx, lfthres_mtx, lfavg_mtx, lfedge_mtx);
         }
 
@@ -3290,9 +3289,9 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
           for (size_t ipol = 0; ipol < num_pol; ++ipol) {
             if (apply_mtx2(ipol, 0) == false) continue;
 
-            ofs_txt << "Scan" << '[' << (uInt)scans[irow] << ']' << ' '
-                    << "Beam" << '[' << (uInt)beams[irow] << ']' << ' '
-                    << "Spw"  << '[' << (uInt)data_spw[irow] << ']' << ' '
+            ofs_txt << "Scan" << '[' << (unsigned int)scans[irow] << ']' << ' '
+                    << "Beam" << '[' << (unsigned int)beams[irow] << ']' << ' '
+                    << "Spw"  << '[' << (unsigned int)data_spw[irow] << ']' << ' '
                     << "Pol"  << '[' << ipol << ']' << ' '
                     << "Time" << '[' << MVTime(times[irow]/ 24. / 3600.).string(MVTime::YMD, 8) << ']'
                     << endl;
@@ -3315,13 +3314,13 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
             ofs_txt << ']' << endl;
             ofs_txt << endl;
 
-            Matrix<uInt> bltype_mtx2 = bltype_mtx[0][ipol];
+            Matrix<unsigned int> bltype_mtx2 = bltype_mtx[0][ipol];
             //Matrix<Int> fpar_mtx2 = fpar_mtx[0][ipol];
-            Matrix<Int> fpar_mtx2 = fpar_mtx;
-            Matrix<Float> rms_mtx2 = rms_mtx[0][ipol];
+            Matrix<int> fpar_mtx2 = fpar_mtx;
+            Matrix<float> rms_mtx2 = rms_mtx[0][ipol];
             string bltype_name;
             string blparam_name = "order";
-            uInt bltype_idx = bltype_mtx2(0, 0);
+            unsigned int bltype_idx = bltype_mtx2(0, 0);
             if (bltype_idx == BaselineType_kPolynomial) {
               bltype_name = "poly";
             } else if (bltype_idx == BaselineType_kChebyshev) {
@@ -3346,7 +3345,7 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
             ofs_txt << endl;
             ofs_txt << "Results of baseline fit" << endl;
             ofs_txt << endl;
-            Matrix<Float> coeff_mtx2 = coeff_mtx;
+            Matrix<float> coeff_mtx2 = coeff_mtx;
             for (size_t icoeff = 0; icoeff < numcoeff[ipol]; ++icoeff) {
               ofs_txt << "p" << icoeff << " = "
                       << setprecision(8) << coeff_mtx2(ipol, icoeff) << "  ";
@@ -3369,8 +3368,8 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
           for (size_t ipol = 0; ipol < num_pol; ++ipol) {
             if (apply_mtx2(ipol, 0) == false) continue;
 
-            ofs_csv << (uInt)scans[irow] << ',' << (uInt)beams[irow] << ','
-                    << (uInt)data_spw[irow] << ',' << ipol << ','
+            ofs_csv << (unsigned int)scans[irow] << ',' << (unsigned int)beams[irow] << ','
+                    << (unsigned int)data_spw[irow] << ',' << ipol << ','
                     << setprecision(12) << times[irow] << ',';
             ofs_csv << '[';
             for (size_t imasklist = 0; imasklist < num_masklist_max / 2; ++imasklist) {
@@ -3387,9 +3386,9 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
             }
 
             ofs_csv << ']' << ',';
-            Matrix<uInt> bltype_mtx2 = bltype_mtx[0][ipol];
+            Matrix<unsigned int> bltype_mtx2 = bltype_mtx[0][ipol];
             string bltype_name;
-            uInt bltype_idx = bltype_mtx2(0, 0);
+            unsigned int bltype_idx = bltype_mtx2(0, 0);
             if (bltype_idx == BaselineType_kPolynomial) {
               bltype_name = "poly";
             } else if (bltype_idx == BaselineType_kChebyshev) {
@@ -3400,8 +3399,8 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
               bltype_name = "sinusoid";
             }
             
-            Matrix<Int> fpar_mtx2 = fpar_mtx;
-            Matrix<Float> coeff_mtx2 = coeff_mtx;
+            Matrix<int> fpar_mtx2 = fpar_mtx;
+            Matrix<float> coeff_mtx2 = coeff_mtx;
             if (bltype_idx == BaselineType_kSinusoid) {
               size_t nwave_size = fpar_mtx2.ncolumn();
               ofs_csv << bltype_name.c_str() << ',' << fpar_mtx2(ipol, 0);
@@ -3417,7 +3416,7 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
             for (size_t icoeff = 0; icoeff < numcoeff[ipol]; ++icoeff) {
               ofs_csv << setprecision(8) << coeff_mtx2(ipol, icoeff) << ',';
             }
-            Matrix<Float> rms_mtx2 = rms_mtx;
+            Matrix<float> rms_mtx2 = rms_mtx;
             ofs_csv << setprecision(8) << rms_mtx2(ipol, 0) << ',';
             ofs_csv << final_mask_after_clipping[ipol] - final_mask[ipol];
             ofs_csv << endl;
@@ -3576,22 +3575,22 @@ void SingleDishMS::atmcor(Record const &config, string const &columnName, string
   os << LogIO::DEBUGGING << "config summry:";
   atmCorConfig_.print(os.output(), 25, "    ");
   os << LogIO::POST;
-  Block<Int> sortCols(4);
+  Block<int> sortCols(4);
   sortCols[0] = MS::OBSERVATION_ID;
   sortCols[1] = MS::ARRAY_ID;
   sortCols[2] = MS::FEED1;
   sortCols[3] = MS::DATA_DESC_ID;
-  prepare_for_process(columnName, outMSName, sortCols, False);
+  prepare_for_process(columnName, outMSName, sortCols, false);
 
   // get VI/VB2 access
   vi::VisibilityIterator2 *visIter = sdh_->getVisIter();
   // for parallel processing: set row blocking (common multiple of 3 and 4)
   // TODO: optimize row blocking size
   constexpr rownr_t kNrowBlocking = 360u;
-  std::vector<Int> antenna1 = ScalarColumn<Int>(visIter->ms(), "ANTENNA1").getColumn().tovector();
+  std::vector<int> antenna1 = ScalarColumn<int>(visIter->ms(), "ANTENNA1").getColumn().tovector();
   std::sort(antenna1.begin(), antenna1.end());
   auto const result = std::unique(antenna1.begin(), antenna1.end());
-  Int const nAntennas = std::distance(antenna1.begin(), result);
+  int const nAntennas = std::distance(antenna1.begin(), result);
   visIter->setRowBlocking(kNrowBlocking * nAntennas);
   os << "There are " << nAntennas << " antennas in MAIN table. "
      << "Set row-blocking size " << kNrowBlocking * nAntennas

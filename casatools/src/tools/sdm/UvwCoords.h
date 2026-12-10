@@ -80,7 +80,7 @@ namespace casac {
                      double timeCentroid,
                      Enum<CorrelationModeMod::CorrelationMode> correlationMode,
                      bool reverse, bool autoTrailing,
-                     std::vector<casacore::Vector<casacore::Double> >& v_uvw,
+                     std::vector<casacore::Vector<double> >& v_uvw,
                      casacore::MSFieldColumns* msfc_p=0);
 
         /** Determine the baseline-based uvw in case timeCentroid may change vs  baseline, spw or bin within a dump
@@ -111,7 +111,7 @@ namespace casac {
                      const std::vector<double>& v_timeCentroid,
                      Enum<CorrelationModeMod::CorrelationMode> correlationMode,
                      bool reverse, bool autoTrailing, 
-                     std::vector<casacore::Vector<casacore::Double> >& v_uvw,
+                     std::vector<casacore::Vector<double> >& v_uvw,
                      casacore::MSFieldColumns* msfc_p=0);
 
         /** Determine the baseline-based uvw for a sequence of epochs
@@ -153,7 +153,7 @@ namespace casac {
         */
         void uvw_bl( asdm::MainRow* mainRow, std::vector<std::pair<unsigned int,double> > v_tci, 
                      Enum<CorrelationModeMod::CorrelationMode> correlationMode,
-                     std::pair<bool,bool> dataOrder, std::vector<casacore::Vector<casacore::Double> >& v_uvw);
+                     std::pair<bool,bool> dataOrder, std::vector<casacore::Vector<double> >& v_uvw);
 
 
         /** Determine the baseline-based uvw for a sequence of epochs
@@ -180,7 +180,7 @@ namespace casac {
         void uvw_bl( asdm::MainRow* mainRow, std::vector<double> v_timeCentroid, 
                      Enum<CorrelationModeMod::CorrelationMode> correlationMode,
                      std::pair<bool,bool> dataOrder,
-                     std::vector<casacore::Vector<casacore::Double> >& v_uvw,
+                     std::vector<casacore::Vector<double> >& v_uvw,
                      casacore::MSFieldColumns* msfc_p=0 );
 
       private:
@@ -221,14 +221,14 @@ namespace casac {
 
         std::map<asdm::Tag,ArrayParam>            m_array_;
         std::map<asdm::Tag,casacore::MPosition>             m_antPos_;
-        std::map<asdm::Tag,casacore::Vector<casacore::Double> > m_antUVW_;
+        std::map<asdm::Tag,casacore::Vector<double> > m_antUVW_;
 
         // the 3 fundamental attributes of the state machine
         double                         timeCentroid_;
         std::vector<std::vector<asdm::Angle> >         phaseDir_; 
         asdm::Tag                            subarrayId_;
 
-        casacore::Vector<casacore::Double>           sduvw_;
+        casacore::Vector<double>           sduvw_;
 
         /** ITRF coordinates of an ITRF point on which is added an offset defined in a ASCS.
             @param stationPos ITRF position of a station
@@ -282,7 +282,7 @@ namespace casac {
             corresponding to reverse=false.
             @warning This function will destroy the previous content of v_uvw.
         */
-        void uvw_bl( const std::vector<asdm::Tag>& v_antennaId, unsigned int nrep, bool reverse, std::vector<casacore::Vector<casacore::Double> >& v_uvw);
+        void uvw_bl( const std::vector<asdm::Tag>& v_antennaId, unsigned int nrep, bool reverse, std::vector<casacore::Vector<double> >& v_uvw);
 
     };
 }

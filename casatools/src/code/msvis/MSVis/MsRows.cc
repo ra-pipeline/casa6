@@ -33,13 +33,13 @@ MsRow::MsRow (rownr_t row, VisBuffer2 * vb)
     ThrowIf (vb == 0, "VisBuffer cannot be null.");
 }
 
-Bool
+bool
 MsRow::isWritable () const
 {
     return isWritable_p;
 }
 
-uInt
+unsigned int
 MsRow::row () const
 {
     return row_p;

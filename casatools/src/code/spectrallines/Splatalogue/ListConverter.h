@@ -90,12 +90,12 @@ private:
 	casacore::Vector<casacore::RegularFile> _listFiles;
 	casacore::String _tableName, _freqUnit, _smu2Unit, _elUnit, _euUnit;
 	casacore::Vector<casacore::String> _species, _chemName, _qns, _lineList;
-	casacore::Vector<casacore::Bool> _recommended;
-	casacore::Vector<casacore::Double> _frequency;
-	casacore::Vector<casacore::Float> _intensity, _smu2, _logA, _eL, _eU;
+	casacore::Vector<bool> _recommended;
+	casacore::Vector<double> _frequency;
+	casacore::Vector<float> _intensity, _smu2, _logA, _eL, _eU;
 
 	void _parseLists();
-	SplatalogueTable* _defineTable(const casacore::uInt nrows);
+	SplatalogueTable* _defineTable(const unsigned int nrows);
 	void _addData(const SplatalogueTable* table) const;
 };
 

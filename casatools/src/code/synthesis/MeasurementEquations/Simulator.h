@@ -117,178 +117,178 @@ public:
  
   ~Simulator();
   
-  casacore::Bool close();
+  bool close();
 
 
   // Select the data to be predicted or corrupted
-  casacore::Bool setdata(const casacore::Vector<casacore::Int>& spectralwindowids,
-	       const casacore::Vector<casacore::Int>& fieldids,
+  bool setdata(const casacore::Vector<int>& spectralwindowids,
+	       const casacore::Vector<int>& fieldids,
 	       const casacore::String& msSelect);
   
-  casacore::Bool settimes(const casacore::Quantity& integrationTime, 
-		const casacore::Bool      useHourAngle,
+  bool settimes(const casacore::Quantity& integrationTime, 
+		const bool      useHourAngle,
 		const casacore::MEpoch&   refTime);
 
   // set the configuration; NOTE: the telname used
   // here will determine the Voltage Pattern to be used in the
   // simulation
-  casacore::Bool setconfig(const casacore::String& telname,
-		 const casacore::Vector<casacore::Double>& x, 
-		 const casacore::Vector<casacore::Double>& y, 
-		 const casacore::Vector<casacore::Double>& z,
-		 const casacore::Vector<casacore::Double>& dishDiameter,
-		 const casacore::Vector<casacore::Double>& offset,
+  bool setconfig(const casacore::String& telname,
+		 const casacore::Vector<double>& x, 
+		 const casacore::Vector<double>& y, 
+		 const casacore::Vector<double>& z,
+		 const casacore::Vector<double>& dishDiameter,
+		 const casacore::Vector<double>& offset,
 		 const casacore::Vector<casacore::String>& mount,
 		 const casacore::Vector<casacore::String>& antName,
 		 const casacore::Vector<casacore::String>& padName,
 		 const casacore::String& coordsystem,
 		 const casacore::MPosition& referenceLocation);
   // get info back from e.g. loaded ms in newmssimulator
-  casacore::Bool getconfig();
+  bool getconfig();
 
   // set the observed fields for the simulation
-  casacore::Bool setfield(const casacore::String& sourceName,           
+  bool setfield(const casacore::String& sourceName,           
 		const casacore::MDirection& sourceDirection,  
 		const casacore::String& calCode,
 		const casacore::Quantity& distance);
 
 
   // set automatic fields for a mosaic
-  casacore::Bool setmosaicfield(const casacore::String& sourcename, const casacore::String& calcode, 
+  bool setmosaicfield(const casacore::String& sourcename, const casacore::String& calcode, 
 		      const casacore::MDirection& fieldcenter, 
-		      const casacore::Int xmosp, const casacore::Int ymosp, 
+		      const int xmosp, const int ymosp, 
 		      const casacore::Quantity& mosspacing, const casacore::Quantity& distance);
 
 
   // set one or more spectral windows and their characteristics
-  casacore::Bool setspwindow(const casacore::String& spwName,
+  bool setspwindow(const casacore::String& spwName,
 		   const casacore::Quantity& freq,
 		   const casacore::Quantity& deltafreq,
 		   const casacore::Quantity& freqresolution,
 		   const casacore::MFrequency::Types& freqType,
-		   const casacore::Int nchannels,
+		   const int nchannels,
 		   const casacore::String& stokes);
 
   // Set the simulated feed characteristics
-  casacore::Bool setfeed(const casacore::String& mode,
-	       const casacore::Vector<casacore::Double>& x,
-	       const casacore::Vector<casacore::Double>& y,
+  bool setfeed(const casacore::String& mode,
+	       const casacore::Vector<double>& x,
+	       const casacore::Vector<double>& y,
 	       const casacore::Vector<casacore::String>& pol);		
 
   // Set the voltage pattern
-  casacore::Bool setvp(const casacore::Bool dovp,
-             const casacore::Bool defaultVP,
+  bool setvp(const bool dovp,
+             const bool defaultVP,
              const casacore::String& vpTable,
-             const casacore::Bool doSquint,
+             const bool doSquint,
              const casacore::Quantity &parAngleInc,
 	     const casacore::Quantity &skyPosThreshold,
-	     const casacore::Float &pbLimit);
+	     const float &pbLimit);
 
   // Set the random number generator seed for the addition of errors
-  casacore::Bool setseed(const casacore::Int seed);
+  bool setseed(const int seed);
 
   // Arrange to corrupt with existing calibration
   //   (cf Calibrater setapply)
-  casacore::Bool setapply (const casacore::String& type,
-                 const casacore::Double& t,
+  bool setapply (const casacore::String& type,
+                 const double& t,
                  const casacore::String& table,
                  const casacore::String& spw,
                  const casacore::String& field,
                  const casacore::String& interp,
-                 const casacore::Bool& calwt,
-                 const casacore::Vector<casacore::Int>& spwmap,
-                 const casacore::Float& opacity);
+                 const bool& calwt,
+                 const casacore::Vector<int>& spwmap,
+                 const float& opacity);
 
   // Apply antenna-based gain errors
-  casacore::Bool setgain(const casacore::String& mode, 
+  bool setgain(const casacore::String& mode, 
 	       const casacore::String& table,
 	       const casacore::Quantity& interval,
-	       const casacore::Vector<casacore::Double>& amplitude);
+	       const casacore::Vector<double>& amplitude);
 
-  casacore::Bool settrop(const casacore::String& mode, 
+  bool settrop(const casacore::String& mode, 
 	       const casacore::String& table,
-	       const casacore::Float pwv,
-	       const casacore::Float deltapwv,
-	       const casacore::Float beta,
-	       const casacore::Float windspeed,
-	       const casacore::Float simintsec);
+	       const float pwv,
+	       const float deltapwv,
+	       const float beta,
+	       const float windspeed,
+	       const float simintsec);
 
   // Apply antenna pointing and squint errors
-  casacore::Bool setpointingerror(const casacore::String& epJTableName,
-			const casacore::Bool applyPointingOffsets,
-			const casacore::Bool doPBCorrection);
+  bool setpointingerror(const casacore::String& epJTableName,
+			const bool applyPointingOffsets,
+			const bool doPBCorrection);
 
   // Apply polarization leakage errors
-  casacore::Bool setleakage(const casacore::String& mode, const casacore::String& table,
+  bool setleakage(const casacore::String& mode, const casacore::String& table,
 		  //const casacore::Quantity& interval, 
-		  const casacore::Vector<casacore::Double>& amplitude,
-		  const casacore::Vector<casacore::Double>& offset);
+		  const casacore::Vector<double>& amplitude,
+		  const casacore::Vector<double>& offset);
 
   // Apply bandpass errors
-  casacore::Bool setbandpass(const casacore::String& mode, const casacore::String& table,
-		   const casacore::Quantity& interval, const casacore::Vector<casacore::Double>& amplitude);
+  bool setbandpass(const casacore::String& mode, const casacore::String& table,
+		   const casacore::Quantity& interval, const casacore::Vector<double>& amplitude);
 
   // Simulate the parallactic angle phase effect
-  casacore::Bool setpa(const casacore::String& mode, const casacore::String& table,
+  bool setpa(const casacore::String& mode, const casacore::String& table,
 	     const casacore::Quantity& interval);
 
   // Simulate quasi-realistic thermal noise, which can depend upon
   // elevation, bandwidth, antenna diameter, as expected
-  casacore::Bool oldsetnoise(const casacore::String& mode, 
+  bool oldsetnoise(const casacore::String& mode, 
 		   const casacore::String& table,
 		   const casacore::Quantity& simplenoise,
-		   const casacore::Float antefficiency,
-		   const casacore::Float correfficiency,
-		   const casacore::Float spillefficiency,
-		   const casacore::Float tau,
-		   const casacore::Float trx,
-		   const casacore::Float tatmos, 
-		   const casacore::Float tcmb);
+		   const float antefficiency,
+		   const float correfficiency,
+		   const float spillefficiency,
+		   const float tau,
+		   const float trx,
+		   const float tatmos, 
+		   const float tcmb);
 
-  casacore::Bool setnoise(const casacore::String& mode,
+  bool setnoise(const casacore::String& mode,
 		const casacore::String& caltable,
 		const casacore::Quantity& simplenoise,
 		// if blank, not stored
 		// or ATM calculation
 		const casacore::Quantity& pground,
-		const casacore::Float relhum,
+		const float relhum,
 		const casacore::Quantity& altitude,
 		const casacore::Quantity& waterheight,
 		const casacore::Quantity& pwv,
 		// user-specified tau and tatmos 
-		const casacore::Float tatmos,
-		const casacore::Float tau,
+		const float tatmos,
+		const float tau,
 		//
-		const casacore::Float antefficiency,
-		const casacore::Float spillefficiency,
-		const casacore::Float correfficiency,
-		const casacore::Float trx,
-		const casacore::Float tground,
-		const casacore::Float tcmb,
-		const casacore::Bool OTF,
-		const casacore::Float senscoeff,
-		const casacore::Int rxtype);
+		const float antefficiency,
+		const float spillefficiency,
+		const float correfficiency,
+		const float trx,
+		const float tground,
+		const float tcmb,
+		const bool OTF,
+		const float senscoeff,
+		const int rxtype);
 
   // apply errors to the data in our MS
   //  casacore::Bool corrupt();
-  casacore::Bool corrupt();
+  bool corrupt();
 
   // Set limits
-  casacore::Bool setlimits(const casacore::Double shadowFraction,
+  bool setlimits(const double shadowFraction,
 		 const casacore::Quantity& elevationLimit);
 
   // Set autocorrelation weight
-  casacore::Bool setauto(const casacore::Double autocorrwt);
+  bool setauto(const double autocorrwt);
 
 
   // add new visibilities as described by the set methods to an existing
   // or just created measurement set
-  casacore::Bool observe(const casacore::String& sourcename, const casacore::String& spwname,
+  bool observe(const casacore::String& sourcename, const casacore::String& spwname,
 	       const casacore::Quantity& startTime, 
 	       const casacore::Quantity& stopTime,
-	       const casacore::Bool add_observationn=true,
-	       const casacore::Bool state_sig=true,
-	       const casacore::Bool state_ref=true,
+	       const bool add_observationn=true,
+	       const bool state_sig=true,
+	       const bool state_ref=true,
 	       const double& state_cal=0.,
 	       const double& state_load=0.,
 	       const unsigned int state_sub_scan=1,
@@ -297,13 +297,13 @@ public:
 	       const casacore::String& projectname="CASA simulation");
 
 
-  casacore::Bool observemany(const casacore::Vector<casacore::String>& sourcenames, const casacore::String& spwname,
+  bool observemany(const casacore::Vector<casacore::String>& sourcenames, const casacore::String& spwname,
 		   const casacore::Vector<casacore::Quantity>& startTimes, 
 		   const casacore::Vector<casacore::Quantity>& stopTimes,
 		   const casacore::Vector<casacore::MDirection>& directions,
-		   const casacore::Bool add_observation,
-		   const casacore::Bool state_sig,
-		   const casacore::Bool state_ref,
+		   const bool add_observation,
+		   const bool state_sig,
+		   const bool state_ref,
 		   const double& state_cal,
 		   const double& state_load,
 		   const unsigned int state_sub_scan,
@@ -314,34 +314,34 @@ public:
 
   // Given a model image, predict the visibilities onto the (u,v) coordinates
   // of our MS
-  casacore::Bool predict(const casacore::Vector<casacore::String>& modelImage, 
+  bool predict(const casacore::Vector<casacore::String>& modelImage, 
 	       const casacore::String& compList, 
-	       const casacore::Bool incremental);
+	       const bool incremental);
 
   casacore::String state();
 
-  casacore::Bool summary();
+  bool summary();
 
-  casacore::Bool resetviscal();
-  casacore::Bool resetimcal();
-  casacore::Bool reset();
+  bool resetviscal();
+  bool resetimcal();
+  bool reset();
 
   // Set the processing options
-  casacore::Bool setoptions(const casacore::String& ftmachine, 
-			    const casacore::Int cache, 
-			    const casacore::Int tile,
+  bool setoptions(const casacore::String& ftmachine, 
+			    const int cache, 
+			    const int tile,
 			    const casacore::String& gridfunction, 
 			    const casacore::MPosition& mLocation,
-			    const casacore::Float padding, 
-			    const casacore::Int facets,
-			    const casacore::Double maxData,
-			    const casacore::Int wprojPlanes);
+			    const float padding, 
+			    const int facets,
+			    const double maxData,
+			    const int wprojPlanes);
 
  
   // Set the print level
-  inline void setPrtlev(const casacore::Int& prtlev) { prtlev_=prtlev; };
+  inline void setPrtlev(const int& prtlev) { prtlev_=prtlev; };
   // Return print (cout) level
-  inline casacore::Int& prtlev() { return prtlev_; };
+  inline int& prtlev() { return prtlev_; };
 
   
 private:
@@ -351,10 +351,10 @@ private:
   
   // Arrange to corrupt with simulated calibration
   //   (cf Calibrater setapply)
-  casacore::Bool create_corrupt(casacore::Record& simpar);
+  bool create_corrupt(casacore::Record& simpar);
 
   // Prints an error message if the newsimulator DO is detached and returns true.
-  casacore::Bool detached() const;
+  bool detached() const;
 
   // set up some defaults
   void defaults();
@@ -367,29 +367,29 @@ private:
   casacore::String formatDirection(const casacore::MDirection& direction);
 
   // casacore::Format time nicely
-  casacore::String formatTime(const casacore::Double time);
+  casacore::String formatTime(const double time);
   
   // individual summary() functions
   // <group>
-  casacore::Bool createSummary(casacore::LogIO& os);
-  casacore::Bool configSummary(casacore::LogIO& os);
-  casacore::Bool fieldSummary(casacore::LogIO& os);
-  casacore::Bool spWindowSummary(casacore::LogIO& os);
-  casacore::Bool feedSummary(casacore::LogIO& os);
-  casacore::Bool timeSummary(casacore::LogIO& os);
+  bool createSummary(casacore::LogIO& os);
+  bool configSummary(casacore::LogIO& os);
+  bool fieldSummary(casacore::LogIO& os);
+  bool spWindowSummary(casacore::LogIO& os);
+  bool feedSummary(casacore::LogIO& os);
+  bool timeSummary(casacore::LogIO& os);
 
-  casacore::Bool predictSummary(casacore::LogIO& os);
-  casacore::Bool vpSummary(casacore::LogIO& os);
-  casacore::Bool optionsSummary(casacore::LogIO& os);
+  bool predictSummary(casacore::LogIO& os);
+  bool vpSummary(casacore::LogIO& os);
+  bool optionsSummary(casacore::LogIO& os);
 
-  casacore::Bool corruptSummary(casacore::LogIO& os);
-  casacore::Bool noiseSummary(casacore::LogIO& os);
+  bool corruptSummary(casacore::LogIO& os);
+  bool noiseSummary(casacore::LogIO& os);
   // </group>
 
 
   // SkyEquation management
   // <group>
-  casacore::Bool createSkyEquation( const casacore::Vector<casacore::String>& image, const casacore::String complist);
+  bool createSkyEquation( const casacore::Vector<casacore::String>& image, const casacore::String complist);
   void destroySkyEquation();
   // </group>
 
@@ -398,7 +398,7 @@ private:
   casacore::MeasurementSet* mssel_p;
   VisSet* vs_p;
 
-  casacore::Int seed_p;
+  int seed_p;
 
   ACoh     *ac_p;
 
@@ -407,29 +407,29 @@ private:
   FTMachine *ft_p;
   ComponentFTMachine *cft_p;
 
-  casacore::Int nmodels_p;
-  casacore::PtrBlock<casacore::PagedImage<casacore::Float>* > images_p;
+  int nmodels_p;
+  casacore::PtrBlock<casacore::PagedImage<float>* > images_p;
   ComponentList *componentList_p;
 
   casacore::String ftmachine_p, gridfunction_p;
-  casacore::Int cache_p, tile_p;
+  int cache_p, tile_p;
   casacore::MPosition mLocation_p;
-  casacore::Float padding_p;
+  float padding_p;
   //casacore::Bool MSMayBeOK;
-  casacore::Int facets_p;
-  casacore::Int wprojPlanes_p;
+  int facets_p;
+  int wprojPlanes_p;
   //casacore::Long maxData_p;
 
 
   // info for coordinates and station locations
   // <group>
-  casacore::Bool           areStationCoordsSet_p;
+  bool           areStationCoordsSet_p;
   casacore::String         telescope_p;
-  casacore::Vector<casacore::Double> x_p;
-  casacore::Vector<casacore::Double> y_p;
-  casacore::Vector<casacore::Double> z_p;
-  casacore::Vector<casacore::Double>  diam_p;
-  casacore::Vector<casacore::Double>  offset_p;
+  casacore::Vector<double> x_p;
+  casacore::Vector<double> y_p;
+  casacore::Vector<double> z_p;
+  casacore::Vector<double>  diam_p;
+  casacore::Vector<double>  offset_p;
   casacore::Vector<casacore::String> mount_p;
   casacore::Vector<casacore::String> antName_p;
   casacore::Vector<casacore::String> padName_p;
@@ -440,7 +440,7 @@ private:
   // info for observed field parameters
   // <group>
 
-  casacore::Int nField;
+  int nField;
   casacore::Vector<casacore::String> 	sourceName_p;
   casacore::Vector<casacore::String>        calCode_p;
   casacore::Vector<casacore::MDirection>	sourceDirection_p;
@@ -461,9 +461,9 @@ private:
   // we'll at least get some functionality here, but there are probably
   // combinations of pols etc that won't properly report here. 
   // better than now, when it doesn't even report more than one spw.
-  casacore::Int nSpw;
+  int nSpw;
   casacore::Vector<casacore::String> 	spWindowName_p; 
-  casacore::Vector<casacore::Int>		nChan_p;
+  casacore::Vector<int>		nChan_p;
   casacore::Vector<casacore::Quantity>     	startFreq_p;
   casacore::Vector<casacore::Quantity>     	freqInc_p;
   casacore::Vector<casacore::Quantity>     	freqRes_p;
@@ -475,26 +475,26 @@ private:
   // Feed information (there will be much more coming,
   // but we are brain dead at this moment).
   casacore::String feedMode_p;
-  casacore::Int nFeeds_p;
-  casacore::Bool feedsHaveBeenSet;
-  casacore::Bool feedsInitialized;
+  int nFeeds_p;
+  bool feedsHaveBeenSet;
+  bool feedsInitialized;
 
   // Some times which are required for settimes
   // <group>
   casacore::Quantity integrationTime_p;
-  casacore::Bool     useHourAngle_p;
+  bool     useHourAngle_p;
   casacore::MEpoch   refTime_p;
-  casacore::Bool timesHaveBeenSet_p;
+  bool timesHaveBeenSet_p;
   // </group>
 
   // Some parameters for voltage pattern (vp):
   // <group>
-  casacore::Bool doVP_p;			// Do we apply VP or not?
-  casacore::Bool doDefaultVP_p;		// Do we use the default VP for this telescope?
+  bool doVP_p;			// Do we apply VP or not?
+  bool doDefaultVP_p;		// Do we use the default VP for this telescope?
   casacore::String vpTableStr_p;		// Otherwise, use the VP specified in this Table
   casacore::Quantity  parAngleInc_p;	// Parallactic Angle increment
   casacore::Quantity  skyPosThreshold_p;  // a tolerance in the pointing center position
-  casacore::Float pbLimit_p;              // The PB level (in percentage) after which the PB is assumed to be zero
+  float pbLimit_p;              // The PB level (in percentage) after which the PB is assumed to be zero
   BeamSquint::SquintType  squintType_p;	// Control of squint to use
   VPSkyJones* vp_p;		// pointer to VPSkyJones for the sky equation
   VPSkyJones* gvp_p;		// pointer to VPSkyJones for the sky equation
@@ -516,11 +516,11 @@ private:
   // <group>
   //  EPJones *epJ_p;
   casacore::String epJTableName_p;
-  casacore::Bool applyPointingOffsets_p;
-  casacore::Bool doPBCorrection_p;
+  bool applyPointingOffsets_p;
+  bool doPBCorrection_p;
   // </group>
   
-  casacore::Int prtlev_;
+  int prtlev_;
 
 };
 

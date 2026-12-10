@@ -109,12 +109,12 @@ using namespace casa::vi;
   struct CFBStruct {
     CFCStruct *CFBStorage;
     int shape[3];
-    casacore::Double *freqValues, *wValues, *pointingOffset;
-    casacore::Double fIncr, wIncr;
-    casacore::Int **muellerElementsIndex, **muellerElements, 
+    double *freqValues, *wValues, *pointingOffset;
+    double fIncr, wIncr;
+    int **muellerElementsIndex, **muellerElements, 
       **conjMuellerElementsIndex, **conjMuellerElements,
       **conjFreqNdxMap, **freqNdxMap;
-    casacore::Int nMueller;
+    int nMueller;
     
 
     CFCStruct* getCFB(int i, int j, int k)
@@ -133,7 +133,7 @@ using namespace casa::vi;
 		freqNdxMapsReady_p(false), freqNdxMap_p(), conjFreqNdxMap_p(), cfCacheDirName_p(), maxCFSize_p(-1)
     {};
     
-    CFBuffer(casacore::Int maxXSup, casacore::Int maxYSup):
+    CFBuffer(int maxXSup, int maxYSup):
       wValues_p(), maxXSupport_p(maxXSup), maxYSupport_p(maxYSup), pointingOffset_p(), cfHitsStats(),
       freqNdxMapsReady_p(false), freqNdxMap_p(), conjFreqNdxMap_p(), cfCacheDirName_p()
     {
@@ -166,38 +166,38 @@ using namespace casa::vi;
     //
     //-------------------------------------------------------------------------
     //
-    inline casacore::Int nChan() {return nChan_p;}
-    inline casacore::Int nW() {return nW_p;}
-    inline casacore::Int nMuellerElements() {return nPol_p;}
+    inline int nChan() {return nChan_p;}
+    inline int nW() {return nW_p;}
+    inline int nMuellerElements() {return nPol_p;}
     inline casacore::IPosition shape() {casacore::IPosition shp(3,nChan_p, nW_p, nPol_p); return shp;}
     
-    inline casacore::Vector<casacore::Double> getFreqList() {return freqValues_p;};
-    inline casacore::Vector<casacore::Double> getWList() {return wValues_p;};
+    inline casacore::Vector<double> getFreqList() {return freqValues_p;};
+    inline casacore::Vector<double> getWList() {return wValues_p;};
     
-    CFCell& getCFCell(const casacore::Double& freqVal, const casacore::Double& wValue, 
-		      const casacore::Int & muellerElement); 
+    CFCell& getCFCell(const double& freqVal, const double& wValue, 
+		      const int & muellerElement); 
     // muellerElement: (i,j) of the Mueller Matrix
-    std::shared_ptr<CFCell>& getCFCellPtr(const casacore::Double& freqVal, const casacore::Double& wValue,
-				     const casacore::Int & muellerElement); 
-    CFCell& operator()(const casacore::Int& i, const casacore::Int& j, const casacore::Int& k) {return *cfCells_p(i,j,k);}
-    CFCell& getCFCell(const casacore::Int& i, const casacore::Int& j, const casacore::Int& k);
+    std::shared_ptr<CFCell>& getCFCellPtr(const double& freqVal, const double& wValue,
+				     const int & muellerElement); 
+    CFCell& operator()(const int& i, const int& j, const int& k) {return *cfCells_p(i,j,k);}
+    CFCell& getCFCell(const int& i, const int& j, const int& k);
 
-    std::shared_ptr<CFCell >& getCFCellPtr(const casacore::Int& i, const casacore::Int& j, const casacore::Int& k);
+    std::shared_ptr<CFCell >& getCFCellPtr(const int& i, const int& j, const int& k);
     
     //=========================================================================
-    casacore::Array<TT>& getCF(const casacore::Double& freqVal, const casacore::Double& wValue, 
-		     const casacore::Int & muellerElement)
+    casacore::Array<TT>& getCF(const double& freqVal, const double& wValue, 
+		     const int & muellerElement)
     {return *(getCFCell(freqVal, wValue, muellerElement).storage_p);}
     // muellerElement: (i,j) of the Mueller Matrix
     
-    std::shared_ptr<casacore::Array<TT> >& getCFPtr(const casacore::Double& freqVal, const casacore::Double& wValue,
-				     const casacore::Int & muellerElement) 
+    std::shared_ptr<casacore::Array<TT> >& getCFPtr(const double& freqVal, const double& wValue,
+				     const int & muellerElement) 
     {return getCFCellPtr(freqVal, wValue, muellerElement)->storage_p;}
     
-    casacore::Array<TT>& getCF(const casacore::Int& i, const casacore::Int& j, const casacore::Int& k)
+    casacore::Array<TT>& getCF(const int& i, const int& j, const int& k)
     {return *(getCFCell(i,j,k).storage_p);}
     
-    std::shared_ptr<casacore::Array<TT> >& getCFPtr(const casacore::Int& i, const casacore::Int& j, const casacore::Int& k)
+    std::shared_ptr<casacore::Array<TT> >& getCFPtr(const int& i, const int& j, const int& k)
     {return getCFCellPtr(i,j,k)->storage_p;}
     
     
@@ -208,15 +208,15 @@ using namespace casa::vi;
     // expensive!).  So do not use this in tight loops.  If it is
     // required, use the version without the co-ordinate system below.
     //
-    void getParams(casacore::CoordinateSystem& cs, casacore::Float& sampling, 
-		   casacore::Int& xSupport, casacore::Int& ySupport, casacore::String& bandName,
-		   const casacore::Double& freqVal, const casacore::Double& wValue, 
-		   const casacore::Int& muellerElement);
+    void getParams(casacore::CoordinateSystem& cs, float& sampling, 
+		   int& xSupport, int& ySupport, casacore::String& bandName,
+		   const double& freqVal, const double& wValue, 
+		   const int& muellerElement);
     //-------------------------------------------------------------------------
     // Get CF by directly indexing in the list of CFs (data vector)
-    inline void getParams(casacore::CoordinateSystem& cs, casacore::Float& sampling, 
-			  casacore::Int& xSupport, casacore::Int& ySupport, casacore::String& bandName,
-			  const casacore::Int& i, const casacore::Int& j, const casacore::Int& k)
+    inline void getParams(casacore::CoordinateSystem& cs, float& sampling, 
+			  int& xSupport, int& ySupport, casacore::String& bandName,
+			  const int& i, const int& j, const int& k)
     {
       cs = cfCells_p(i,j,k)->coordSys_p;
       sampling = cfCells_p(i,j,k)->sampling_p;
@@ -224,9 +224,9 @@ using namespace casa::vi;
       ySupport = cfCells_p(i,j,k)->ySupport_p;
       bandName = cfCells_p(i,j,k)->bandName_p;
     }
-    void getParams(casacore::Double& freqVal, casacore::Float& sampling, 
-		   casacore::Int& xSupport, casacore::Int& ySupport, 
-		   const casacore::Int& iFreq, const casacore::Int& iW, const casacore::Int& iPol)
+    void getParams(double& freqVal, float& sampling, 
+		   int& xSupport, int& ySupport, 
+		   const int& iFreq, const int& iW, const int& iPol)
     {
       sampling = cfCells_p(iFreq,iW,iPol)->sampling_p;
       xSupport = cfCells_p(iFreq,iW,iPol)->xSupport_p;
@@ -234,10 +234,10 @@ using namespace casa::vi;
       freqVal = freqValues_p(iFreq);
     }
     
-    inline void getCoordList(casacore::Vector<casacore::Double>& freqValues, casacore::Vector<casacore::Double>& wValues,
+    inline void getCoordList(casacore::Vector<double>& freqValues, casacore::Vector<double>& wValues,
 			     PolMapType& muellerElementsIndex, PolMapType& muellerElements, 
 			     PolMapType& conjMuellerElementsIndex, PolMapType& conjMuellerElements, 
-			     casacore::Double& fIncr, casacore::Double& wIncr)
+			     double& fIncr, double& wIncr)
     {
       freqValues.assign(freqValues_p);wValues.assign(wValues_p);
       muellerElements.assign(muellerElements_p);         muellerElementsIndex.assign(muellerElementsIndex_p);
@@ -245,11 +245,11 @@ using namespace casa::vi;
       fIncr = freqValIncr_p; wIncr = wValIncr_p;
     }
     
-    casacore::Int nearestNdx(const casacore::Double& val, const casacore::Vector<casacore::Double>& valList, const casacore::Double& incr);
+    int nearestNdx(const double& val, const casacore::Vector<double>& valList, const double& incr);
     
-    casacore::Int nearestFreqNdx(const casacore::Double& freqVal) ;
+    int nearestFreqNdx(const double& freqVal) ;
     
-    inline casacore::Int nearestWNdx(const casacore::Double& wVal) 
+    inline int nearestWNdx(const double& wVal) 
     {
       return max(0,
 		 min(
@@ -260,12 +260,12 @@ using namespace casa::vi;
       //return max(0,min((int)round(sqrt(abs(wVal)/wValIncr_p)),(int)(wValues_p.nelements()-1))); // CAS-13191
     }
     
-    casacore::Double nearest(casacore::Bool& found, const casacore::Double& val, const casacore::Vector<casacore::Double>& valList, const casacore::Double& incr);
+    double nearest(bool& found, const double& val, const casacore::Vector<double>& valList, const double& incr);
     
-    inline casacore::Double nearestFreq(casacore::Bool& found, const casacore::Double& freqVal)
+    inline double nearestFreq(bool& found, const double& freqVal)
     {return nearest(found, freqVal, freqValues_p, freqValIncr_p);}
     
-    inline casacore::Double nearestWVal(casacore::Bool& found, const casacore::Double& wVal)
+    inline double nearestWVal(bool& found, const double& wVal)
     {return nearest(found, wVal, wValues_p, wValIncr_p);}
     
     //-------------------------------------------------------------------------
@@ -274,8 +274,8 @@ using namespace casa::vi;
     // to the index in the internal list of CFs.  This can be used in
     // tight loops to get get direct access to the required CF.
     //
-    void makeCFBufferMap(const casacore::Vector<casacore::Double>& freqVals, 
-			 const casacore::Vector<casacore::Double>& wValues,
+    void makeCFBufferMap(const casacore::Vector<double>& freqVals, 
+			 const casacore::Vector<double>& wValues,
 			 const MuellerMatrixType& muellerElements);
     //-------------------------------------------------------------------------
     //
@@ -283,68 +283,68 @@ using namespace casa::vi;
     //
     void addCF(casacore::Array<TT>*, //dataPtr, 
 	       casacore::CoordinateSystem&,// cs, 
-	       casacore::Float& ,//sampling, 
-	       casacore::Int& ,//xSupport, 
-	       casacore::Int& ,//ySupport,
-	       casacore::Double& ,//freqValue, 
-	       casacore::Double& ,//wValue, 
-	       casacore::Int& //muellerElement
+	       float& ,//sampling, 
+	       int& ,//xSupport, 
+	       int& ,//ySupport,
+	       double& ,//freqValue, 
+	       double& ,//wValue, 
+	       int& //muellerElement
 	       )
     {throw(casacore::AipsError("CFBuffer::addCF called"));}
     //-------------------------------------------------------------------------
     //
     void resize(const casacore::IPosition& size) {cfCells_p.resize(size);};
-    void resize(const casacore::Double& wIncr, const casacore::Double& freqIncr,
-		const casacore::Vector<casacore::Double>& wValues, 
-		const casacore::Vector<casacore::Double>& freqValues,
+    void resize(const double& wIncr, const double& freqIncr,
+		const casacore::Vector<double>& wValues, 
+		const casacore::Vector<double>& freqValues,
 		const PolMapType& muellerElements,
 		const PolMapType& muellerElementsIndex,
 		const PolMapType& conjMuellerElements,
 		const PolMapType& conjMuellerElementsIndex);
-    casacore::Int noOfMuellerElements(const PolMapType& muellerElements);
+    int noOfMuellerElements(const PolMapType& muellerElements);
     //-------------------------------------------------------------------------
     // Set only the CF parameters.  Return to index of the CF that was set.
     //
-    casacore::RigidVector<casacore::Int, 3> setParams(const casacore::Int& inu, const casacore::Int& iw, const casacore::Int& ipx, const casacore::Int& ipy,
-					    const casacore::Double& freqValue,
-					    const casacore::Double& wValue,
-					    const casacore::Int& muellerElement,
+    casacore::RigidVector<int, 3> setParams(const int& inu, const int& iw, const int& ipx, const int& ipy,
+					    const double& freqValue,
+					    const double& wValue,
+					    const int& muellerElement,
 					    casacore::CoordinateSystem& cs,
 					    const casacore::TableRecord& miscInfo);
 
 
-    casacore::RigidVector<casacore::Int, 3> setParams(const casacore::Int& i, const casacore::Int& j, const casacore::Int& ipx, const casacore::Int& ipy,
-						      const casacore::Double& freqValue, const casacore::String& bandName,
-						      const casacore::Double& wValue, 
-						      const casacore::Int& muellerElement,
+    casacore::RigidVector<int, 3> setParams(const int& i, const int& j, const int& ipx, const int& ipy,
+						      const double& freqValue, const casacore::String& bandName,
+						      const double& wValue, 
+						      const int& muellerElement,
 						      casacore::CoordinateSystem& cs,
-						      casacore::Float& sampling,
-						      casacore::Int& xSupport, casacore::Int& ySupport,
+						      float& sampling,
+						      int& xSupport, int& ySupport,
 						      const casacore::String& fileName=casacore::String(),
-						      const casacore::Double& conjFreq=0.0,
-						      const casacore::Int& conjPol=-1,
+						      const double& conjFreq=0.0,
+						      const int& conjPol=-1,
 						      const casacore::String& telescopeName=casacore::String("EVLA"),
-						      const casacore::Float& diameter=25.0);
+						      const float& diameter=25.0);
     // casacore::RigidVector<casacore::Int, 3> setParams(const casacore::Int& inu, const casacore::Int& iw, const casacore::Int& muellerElement,
     // 				  const casacore::TableRecord& miscInfo);
-    void setPointingOffset(const casacore::Vector<casacore::Vector<casacore::Double> >& offset) 
+    void setPointingOffset(const casacore::Vector<casacore::Vector<double> >& offset) 
     {pointingOffset_p.assign(offset);};
-    casacore::Vector<casacore::Vector<casacore::Double> > getPointingOffset() {return pointingOffset_p;};
+    casacore::Vector<casacore::Vector<double> > getPointingOffset() {return pointingOffset_p;};
     //
     // Also set the size of the CF in x and y.
     //
-    void setParams(casacore::Int& nx, casacore::Int& ny, casacore::CoordinateSystem& cs, casacore::Float& sampling, 
-		   casacore::Int& xSupport, casacore::Int& ySupport, 
-		   const casacore::Double& freqVal, const casacore::Double& wValue, 
-		   const casacore::Int& muellerElement,
+    void setParams(int& nx, int& ny, casacore::CoordinateSystem& cs, float& sampling, 
+		   int& xSupport, int& ySupport, 
+		   const double& freqVal, const double& wValue, 
+		   const int& muellerElement,
 		   const casacore::String& fileName);
-    void setPA(casacore::Float& pa);
+    void setPA(float& pa);
     void setDir(const casacore::String& Dir) {cfCacheDirName_p=Dir;}
     void clear();
     const casacore::String& getCFCacheDir() {return cfCacheDirName_p;};
 
-    casacore::RigidVector<casacore::Int,3> getIndex(const casacore::Double& freqVal, const casacore::Double& wValue, 
-				const casacore::Int& muellerElement);
+    casacore::RigidVector<int,3> getIndex(const double& freqVal, const double& wValue, 
+				const int& muellerElement);
     //-------------------------------------------------------------------------
     //
     // Copy just the parameters from other to this.
@@ -366,19 +366,19 @@ using namespace casa::vi;
     //
     // Returns true if the internal storage is not yet initialized.
     //
-    casacore::Bool null() {return (cfCells_p.nelements() == 0);};
+    bool null() {return (cfCells_p.nelements() == 0);};
     
     casacore::Cube<std::shared_ptr<CFCell> >& getStorage() {return cfCells_p;};
     void makePersistent(const char *dir, const char *cfName="");
     
     void primeTheCache();
-    void initMaps(const VisBuffer2& vb,const casacore::Matrix<casacore::Double>& freqSelection,const casacore::Double& imRefFreq);
+    void initMaps(const VisBuffer2& vb,const casacore::Matrix<double>& freqSelection,const double& imRefFreq);
     void initPolMaps(PolMapType& polMap, PolMapType& conjPolMap);
     //
     // For CUDA kernel
     //
-    void getFreqNdxMaps(casacore::Vector<casacore::Vector<casacore::Int> >& freqNdx, casacore::Vector<casacore::Vector<casacore::Int> >& conjFreqNdx);
-    inline casacore::Int nearestFreqNdx(const casacore::Int& spw, const casacore::Int& chan, const casacore::Bool conj=false)
+    void getFreqNdxMaps(casacore::Vector<casacore::Vector<int> >& freqNdx, casacore::Vector<casacore::Vector<int> >& conjFreqNdx);
+    inline int nearestFreqNdx(const int& spw, const int& chan, const bool conj=false)
     {
       // Single pixel along the freq. axis but chan, spw > 0 indicates
       // use of W-only projection on a wide-band data.
@@ -401,9 +401,9 @@ using namespace casa::vi;
       cfbSt.shape[0]=cfbSt.shape[1]=cfbSt.shape[2]=0;
       cfbSt.fIncr=cfbSt.wIncr=0.0;
     }
-    void fill(const casacore::Int& nx, const casacore::Int& ny, 
-	      const casacore::Vector<casacore::Double>& freqValues,
-	      const casacore::Vector<casacore::Double>& wValues,
+    void fill(const int& nx, const int& ny, 
+	      const casacore::Vector<double>& freqValues,
+	      const casacore::Vector<double>& wValues,
 	      const PolMapType& muellerElements);
     
     casacore::IPosition getShape() {return cfCells_p.shape();}
@@ -422,17 +422,17 @@ using namespace casa::vi;
     // values.
     //
     casacore::Cube<std::shared_ptr<CFCell> > cfCells_p;// freqValues x wValues x muellerElements
-    casacore::Vector<casacore::Double> wValues_p, freqValues_p;
+    casacore::Vector<double> wValues_p, freqValues_p;
     PolMapType muellerElements_p, muellerElementsIndex_p,conjMuellerElements_p,conjMuellerElementsIndex_p; 
-    casacore::Double wValIncr_p, freqValIncr_p;
+    double wValIncr_p, freqValIncr_p;
     MuellerMatrixType muellerMask_p;
     
-    casacore::Int nPol_p, nChan_p, nW_p, maxXSupport_p, maxYSupport_p;
-    casacore::Vector<casacore::Vector<casacore::Double> > pointingOffset_p;
-    casacore::Cube<casacore::Int> cfHitsStats;
-    casacore::Bool freqNdxMapsReady_p;
-    casacore::Vector<casacore::Vector<casacore::Int> > freqNdxMap_p, conjFreqNdxMap_p;
-    void ASSIGNVVofI(casacore::Int** &target,casacore::Vector<casacore::Vector<casacore::Int> >& source, casacore::Bool& doAlloc);
+    int nPol_p, nChan_p, nW_p, maxXSupport_p, maxYSupport_p;
+    casacore::Vector<casacore::Vector<double> > pointingOffset_p;
+    casacore::Cube<int> cfHitsStats;
+    bool freqNdxMapsReady_p;
+    casacore::Vector<casacore::Vector<int> > freqNdxMap_p, conjFreqNdxMap_p;
+    void ASSIGNVVofI(int** &target,casacore::Vector<casacore::Vector<int> >& source, bool& doAlloc);
     casacore::String cfCacheDirName_p;
 
     int maxCFSize_p;

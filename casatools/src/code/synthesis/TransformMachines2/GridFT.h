@@ -140,17 +140,17 @@ public:
   // that location iso the image center.
   // <group>
   GridFT();
-  GridFT(casacore::Long cachesize, casacore::Int tilesize, casacore::String convType="SF",
-	 casacore::Float padding=1.0, casacore::Bool usezero=true, casacore::Bool useDoublePrec=false);
-  GridFT(casacore::Long cachesize, casacore::Int tilesize, casacore::String convType,
-	 casacore::MPosition mLocation, casacore::Float padding=1.0, casacore::Bool usezero=true, 
-	 casacore::Bool useDoublePrec=false);
-  GridFT(casacore::Long cachesize, casacore::Int tilesize, casacore::String convType,
-	 casacore::MDirection mTangent, casacore::Float padding=1.0, casacore::Bool usezero=true,
-	 casacore::Bool useDoublePrec=false);
-  GridFT(casacore::Long cachesize, casacore::Int tilesize, casacore::String convType,
-	 casacore::MPosition mLocation, casacore::MDirection mTangent, casacore::Float passing=1.0,
-	 casacore::Bool usezero=true, casacore::Bool useDoublePrec=false);
+  GridFT(long cachesize, int tilesize, casacore::String convType="SF",
+	 float padding=1.0, bool usezero=true, bool useDoublePrec=false);
+  GridFT(long cachesize, int tilesize, casacore::String convType,
+	 casacore::MPosition mLocation, float padding=1.0, bool usezero=true, 
+	 bool useDoublePrec=false);
+  GridFT(long cachesize, int tilesize, casacore::String convType,
+	 casacore::MDirection mTangent, float padding=1.0, bool usezero=true,
+	 bool useDoublePrec=false);
+  GridFT(long cachesize, int tilesize, casacore::String convType,
+	 casacore::MPosition mLocation, casacore::MDirection mTangent, float passing=1.0,
+	 bool usezero=true, bool useDoublePrec=false);
   // </group>
 
   // Construct from a casacore::Record containing the GridFT state
@@ -178,7 +178,7 @@ public:
 
   // Initialize transform to Sky plane: initializes the image
 
-  virtual void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,  casacore::Matrix<casacore::Float>& weight,
+  virtual void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,  casacore::Matrix<float>& weight,
   		       const vi::VisBuffer2& vb);
   
   // Finalize transform to Sky plane: flushes the image
@@ -189,55 +189,55 @@ public:
 
   // Get actual coherence from grid by degridding
 
-  virtual void get(vi::VisBuffer2& vb, casacore::Int row=-1);
+  virtual void get(vi::VisBuffer2& vb, int row=-1);
 
   // Put coherence to grid by gridding.
 
-  virtual void put(const vi::VisBuffer2& vb, casacore::Int row=-1, casacore::Bool dopsf=false,
+  virtual void put(const vi::VisBuffer2& vb, int row=-1, bool dopsf=false,
   	   FTMachine::Type type=FTMachine::OBSERVED);
   
   // Make the entire image
   void makeImage(FTMachine::Type type,
 		 vi::VisibilityIterator2& vi,
 		 casacore::ImageInterface<casacore::Complex>& image,
-		 casacore::Matrix<casacore::Float>& weight);
+		 casacore::Matrix<float>& weight);
   
   // Get the final image: do the Fourier transform and
   // grid-correct, then optionally normalize by the summed weights
-  casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<casacore::Float>&, casacore::Bool normalize=true);
+  casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<float>&, bool normalize=true);
   virtual void normalizeImage(casacore::Lattice<casacore::Complex>& /*skyImage*/,
-			      const casacore::Matrix<casacore::Double>& /*sumOfWts*/,
-			      casacore::Lattice<casacore::Float>& /*sensitivityImage*/,
-			      casacore::Bool /*fftNorm*/)
+			      const casacore::Matrix<double>& /*sumOfWts*/,
+			      casacore::Lattice<float>& /*sensitivityImage*/,
+			      bool /*fftNorm*/)
     {throw(casacore::AipsError("GridFT::normalizeImage() called"));}
 
   // Get the final weights image
-  void getWeightImage(casacore::ImageInterface<casacore::Float>&, casacore::Matrix<casacore::Float>&);
+  void getWeightImage(casacore::ImageInterface<float>&, casacore::Matrix<float>&);
 
   // Save and restore the GridFT to and from a record
-  virtual casacore::Bool toRecord(casacore::String& error, casacore::RecordInterface& outRec, 
-			casacore::Bool withImage=false, const casacore::String diskimage="");
-  virtual casacore::Bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
+  virtual bool toRecord(casacore::String& error, casacore::RecordInterface& outRec, 
+			bool withImage=false, const casacore::String diskimage="");
+  virtual bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
 
   // Can this FTMachine be represented by Fourier convolutions?
-  virtual casacore::Bool isFourier() {return true;}
+  virtual bool isFourier() {return true;}
 
-  virtual void setNoPadding(casacore::Bool nopad){noPadding_p=nopad;};
-  virtual void modifyConvFunc(const casacore::Vector<casacore::Double>& convFunc, casacore::Int convSupport, casacore::Int convSampling);
+  virtual void setNoPadding(bool nopad){noPadding_p=nopad;};
+  virtual void modifyConvFunc(const casacore::Vector<double>& convFunc, int convSupport, int convSampling);
   virtual casacore::String name() const;
-  virtual void setMiscInfo(const casacore::Int qualifier){(void)qualifier;};
-  virtual void ComputeResiduals(vi::VisBuffer2&/*vb*/, casacore::Bool /*useCorrected*/) {};
+  virtual void setMiscInfo(const int qualifier){(void)qualifier;};
+  virtual void ComputeResiduals(vi::VisBuffer2&/*vb*/, bool /*useCorrected*/) {};
   ///estimate of memory necessary in kB
-   virtual casacore::Long estimateRAM(const std::shared_ptr<SIImageStore>& imstore);
+   virtual long estimateRAM(const std::shared_ptr<SIImageStore>& imstore);
   
 protected:
 
 
   // Padding in FFT
-  casacore::Float padding_p;
+  float padding_p;
 
   // Get the appropriate data pointer
-  casacore::Array<casacore::Complex>* getDataPointer(const casacore::IPosition&, casacore::Bool);
+  casacore::Array<casacore::Complex>* getDataPointer(const casacore::IPosition&, bool);
 
   virtual void ok();
 
@@ -255,14 +255,14 @@ protected:
   casacore::LatticeCache<casacore::Complex> * imageCache;
 
   // Sizes
-  casacore::Long cachesize;
-  casacore::Int  tilesize;
+  long cachesize;
+  int  tilesize;
 
   // Gridder
-  casacore::ConvolveGridder<casacore::Double, casacore::Complex>* gridder;
+  casacore::ConvolveGridder<double, casacore::Complex>* gridder;
 
   // Is this tiled?
-  casacore::Bool isTiled;
+  bool isTiled;
 
   // casacore::Array lattice
   std::shared_ptr<casacore::Lattice<casacore::Complex> > arrayLattice;
@@ -273,33 +273,33 @@ protected:
 
   casacore::String convType;
 
-  casacore::Float maxAbsData;
+  float maxAbsData;
 
   // Useful IPositions
   casacore::IPosition centerLoc, offsetLoc;
 
   // Image Scaling and offset
-  casacore::Vector<casacore::Double> uvScale, uvOffset;
+  casacore::Vector<double> uvScale, uvOffset;
 
  
-  casacore::Int priorCacheSize;
+  int priorCacheSize;
 
   // Grid/degrid zero spacing points?
 
-  casacore::Bool usezero_p;
+  bool usezero_p;
 
   //force no padding
-  casacore::Bool noPadding_p;
+  bool noPadding_p;
 
   //Check if using put that avoids non-necessary reads
-  casacore::Bool usePut2_p;
+  bool usePut2_p;
 
   //machine name
   casacore::String machineName_p;
 
-  casacore::Double timemass_p, timegrid_p, timedegrid_p;
-  casacore::Vector<casacore::Double> convFunc_p;
-  casacore::Int convSampling_p, convSupport_p;
+  double timemass_p, timegrid_p, timedegrid_p;
+  casacore::Vector<double> convFunc_p;
+  int convSampling_p, convSupport_p;
   //  casa::async::SynthesisAsyncPeek *peek;
 
 };

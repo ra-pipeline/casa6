@@ -25,15 +25,16 @@
 //#
 //# $Id$
 
+#include <cstdint>
 #include <nrao/VLA/VLATapeInput.h>
 #include <casacore/casa/Utilities/Assert.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/IO/MemoryIO.h>
 
-const uInt VLATapeInput::ReadSize = VLAArchiveInput::BlockSize *
+const unsigned int VLATapeInput::ReadSize = VLAArchiveInput::BlockSize *
                                    VLAArchiveInput::MaxBlocksPerPhysicalRecord;
 
-VLATapeInput::VLATapeInput(const Path& device, uInt whichFile)
+VLATapeInput::VLATapeInput(const Path& device, unsigned int whichFile)
   :VLAArchiveInput(),
    itsTape(device),
    itsFiles(1,whichFile),
@@ -47,7 +48,7 @@ VLATapeInput::VLATapeInput(const Path& device, uInt whichFile)
   }
 }
 
-VLATapeInput::VLATapeInput(const Path& device, const Block<uInt>& whichFiles)
+VLATapeInput::VLATapeInput(const Path& device, const Block<unsigned int>& whichFiles)
   :VLAArchiveInput(),
    itsTape(device),
    itsFiles(whichFiles),
@@ -55,13 +56,13 @@ VLATapeInput::VLATapeInput(const Path& device, const Block<uInt>& whichFiles)
    itsBuffer(VLATapeInput::ReadSize)
 {
   itsTape.setVariableBlockSize();
-  const uInt nFiles = itsFiles.nelements();
+  const unsigned int nFiles = itsFiles.nelements();
   if (nFiles == 0) {
     throw(AipsError("VLATapeInput:: no tape file specified"));
   }
-  uInt lastFile = 0;
-  for (uInt i = 0; i < nFiles; i++) {
-    uInt& thisFile = itsFiles[i];
+  unsigned int lastFile = 0;
+  for (unsigned int i = 0; i < nFiles; i++) {
+    unsigned int& thisFile = itsFiles[i];
     if ((thisFile == 0) && (lastFile != 0)) {
       thisFile = lastFile + 1;
     }
@@ -80,7 +81,7 @@ VLATapeInput::VLATapeInput(const Path& device, const Block<uInt>& whichFiles)
 VLATapeInput::~VLATapeInput() {
 }
 
-Bool VLATapeInput::read() {
+bool VLATapeInput::read() {
   while (nextRecord() == false && nextFile() == true);
   return hasData();
 }
@@ -89,13 +90,13 @@ Bool VLATapeInput::read() {
 // as 1 and the next 2-byte integer as a number greater than zero. If we have
 // not found an initial record after searching 5MBytes worth of data then just
 // give up.
-Bool VLATapeInput::findFirstRecord(Short& m) {
-  const uInt maxBytesToSearch = 5*1024*1024;
-  Short n = 0 ;
+bool VLATapeInput::findFirstRecord(short& m) {
+  const unsigned int maxBytesToSearch = 5*1024*1024;
+  short n = 0 ;
   m = 0;
-  uInt bytesSearched = 0;
+  unsigned int bytesSearched = 0;
   // Search for the correct sequence number or give up after a while.
-  uInt bytesRead = 0;
+  unsigned int bytesRead = 0;
   while (!(n == 1 && m > 0) && (bytesSearched <= maxBytesToSearch)) {
     bytesSearched += bytesRead;
     bytesRead = VLATapeInput::ReadSize;
@@ -114,7 +115,7 @@ Bool VLATapeInput::findFirstRecord(Short& m) {
   }
   // OK so we have found the beginning of the first record. Copy the rest of
   // the buffer into the record.
-  uInt bytesToCopy;
+  unsigned int bytesToCopy;
   if (m != 1) { // Need to copy VLATapeInput::ReadSize bytes
     bytesToCopy = VLATapeInput::ReadSize - VLAArchiveInput::HeaderSize;
   } else {// If m=1 we probably can copy less bytes than the amount of
@@ -122,7 +123,7 @@ Bool VLATapeInput::findFirstRecord(Short& m) {
     itsRecord.seek(0);
     itsRecord.write(4, itsBuffer.storage() + VLAArchiveInput::HeaderSize);
     itsRecord.seek(0);
-    Int logicalRecordSize;
+    int logicalRecordSize;
     itsRecord >> logicalRecordSize;
     bytesToCopy = logicalRecordSize * 2;
   }
@@ -134,11 +135,11 @@ Bool VLATapeInput::findFirstRecord(Short& m) {
   return true;
 }
 
-Bool VLATapeInput::fillBuffer(uInt& bytesToRead) {
+bool VLATapeInput::fillBuffer(unsigned int& bytesToRead) {
 //   cerr << "  Trying to read " << bytesToRead << " bytes" << endl;
   DebugAssert(bytesToRead <= VLATapeInput::ReadSize, AipsError);
   DebugAssert(bytesToRead%VLAArchiveInput::BlockSize == 0, AipsError);
-  const Int bytesRead = itsTape.read(bytesToRead, itsBuffer.storage(), false);
+  const int bytesRead = itsTape.read(bytesToRead, itsBuffer.storage(), false);
 //   cerr << "  Bytes read: " << bytesRead
 //        << " Position: " << itsInputPtr->seek(0L, ByteIO::Current)
 //        << " Length: " << itsInputPtr->length()
@@ -151,9 +152,9 @@ Bool VLATapeInput::fillBuffer(uInt& bytesToRead) {
   return true;
 }
 
-Bool VLATapeInput::nextFile() {
-  if (itsCurFile == static_cast<Int>(itsFiles.nelements()) - 1) return false;
-  Int skip;
+bool VLATapeInput::nextFile() {
+  if (itsCurFile == static_cast<int>(itsFiles.nelements()) - 1) return false;
+  int skip;
   if (itsCurFile < 0) {
     itsCurFile = 0;
     if (itsFiles[0] > 0) {
@@ -163,9 +164,9 @@ Bool VLATapeInput::nextFile() {
       skip = 0;
     }
   } else {
-    const Int curFile = itsFiles[itsCurFile];
+    const int curFile = itsFiles[itsCurFile];
     itsCurFile++;
-    const Int nextFile = itsFiles[itsCurFile];
+    const int nextFile = itsFiles[itsCurFile];
     if ((nextFile != 0) && (curFile == 0)) {
       itsTape.rewind();
       skip = nextFile - 1;
@@ -178,13 +179,13 @@ Bool VLATapeInput::nextFile() {
   return true;
 }
 
-Bool VLATapeInput::nextRecord() {
+bool VLATapeInput::nextRecord() {
   // Clear the internal buffers and reset the flags as we will try to read some
   // more data.
-  const Bool gotDataPrev = itsMemIO->length() > 0 ? true : false;
+  const bool gotDataPrev = itsMemIO->length() > 0 ? true : false;
   itsMemIO->clear();
   // Find an initial record.
-  Short n = 1, m;
+  short n = 1, m;
   if (findFirstRecord(m) == false) {
     if (gotDataPrev) return false; // End of file
     throw(AipsError("VLATapeInput::nextRecord - Cannot find the start of the "
@@ -195,22 +196,22 @@ Bool VLATapeInput::nextRecord() {
 		    "* you have a corrupted tape."));
 
   }
-  uInt thisReadSize = itsMemIO->length();
+  unsigned int thisReadSize = itsMemIO->length();
   DebugAssert(thisReadSize >= VLAArchiveInput::HeaderSize, AipsError);
   // We have the first physical record in Memory. Now decode how long this
   // logical record is.
   itsRecord.seek(0);
-  Int logicalRecordSize;
+  int logicalRecordSize;
   itsRecord >> logicalRecordSize;
   logicalRecordSize *= 2;
   itsRecord.seek(0, ByteIO::End);
-  Int bytesToRead = logicalRecordSize - thisReadSize;
+  int bytesToRead = logicalRecordSize - thisReadSize;
 //   cerr << "Still have " << bytesToRead << " bytes to read out of "
 //        << logicalRecordSize << " bytes in this record."
 //        << " The buffer contains " << itsMemIO->length() << " bytes"
 //        << endl;
   while (bytesToRead > 0) {
-    if (bytesToRead < static_cast<Int>(VLATapeInput::ReadSize)) {
+    if (bytesToRead < static_cast<int>(VLATapeInput::ReadSize)) {
       thisReadSize = (bytesToRead-1)/VLAArchiveInput::BlockSize + 1;
       thisReadSize *= VLAArchiveInput::BlockSize;
     } else {
@@ -221,9 +222,9 @@ Bool VLATapeInput::nextRecord() {
     // Check the sequence numbers
     {
       itsRecord.write(VLAArchiveInput::HeaderSize, itsBuffer.storage());
-      itsRecord.seek(-static_cast<Int64>(VLAArchiveInput::HeaderSize),
+      itsRecord.seek(-static_cast<std::int64_t>(VLAArchiveInput::HeaderSize),
 		     ByteIO::End);
-      Short newn, newm;
+      short newn, newm;
       itsRecord >> newn;
       itsRecord >> newm;
 //       cerr << "Sequence numbers: Found m = " << newm << " n = " << newn;
@@ -232,11 +233,11 @@ Bool VLATapeInput::nextRecord() {
 	itsMemIO->clear();
 	return false;
       }
-      itsRecord.seek(-static_cast<Int64>(VLAArchiveInput::HeaderSize),
+      itsRecord.seek(-static_cast<std::int64_t>(VLAArchiveInput::HeaderSize),
                      ByteIO::End);
     }
     // The sequence numbers are OK so write the rest of the data
-    const uInt bytesToWrite = thisReadSize -4u;
+    const unsigned int bytesToWrite = thisReadSize -4u;
     //const uInt bytesToWrite = thisReadSize < static_cast<uInt>(bytesToRead) ?
                               //(thisReadSize - 4u): thisReadSize;
 

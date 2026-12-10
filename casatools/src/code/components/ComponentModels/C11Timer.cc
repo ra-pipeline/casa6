@@ -34,15 +34,15 @@ C11Timer::C11Timer()
 
 C11Timer::~C11Timer() {}
 
-Double C11Timer::duration() const {
+double C11Timer::duration() const {
 	return _duration.count();
 }
 
-Double C11Timer::meanDuration() const {
+double C11Timer::meanDuration() const {
 	return _duration.count()/_nCycles;
 }
 
-uInt C11Timer::nCycles() const {
+unsigned int C11Timer::nCycles() const {
 	return _nCycles;
 }
 
@@ -61,7 +61,7 @@ void C11Timer::stop() {
 	++_nCycles;
 }
 
-Double C11Timer::totalDuration() const {
+double C11Timer::totalDuration() const {
 	return _totalDuration.count();
 }
 

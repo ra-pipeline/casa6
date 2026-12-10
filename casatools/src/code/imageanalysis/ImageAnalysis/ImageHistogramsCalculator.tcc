@@ -60,7 +60,7 @@ template <class T> Record ImageHistogramsCalculator<T>::compute() const {
     );
     ImageHistograms<T> histograms(*subImage, *log, true, _disk);
     ThrowIf(
-        !histograms.setAxes(Vector<Int>(_axes)), histograms.errorMessage()
+        !histograms.setAxes(Vector<int>(_axes)), histograms.errorMessage()
     );
     if(
         image->coordinates().hasDirectionCoordinate()
@@ -69,7 +69,7 @@ template <class T> Record ImageHistogramsCalculator<T>::compute() const {
         auto dirAxes = image->coordinates().directionAxesNumbers();
         for (auto d: dirAxes) {
             for (auto axis: _axes) {
-                if ((Int)axis == d) {
+                if ((int)axis == d) {
                     *log << LogIO::WARN << "Specified cursor axis " << axis
                          << " is a direction axis and image has per plane "
                          << "beams. Care should be used when interpreting the "

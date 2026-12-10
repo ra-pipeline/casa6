@@ -80,14 +80,14 @@ public:
     
     virtual ~ImageMetaDataBase() {}
 
-    casacore::CoordinateSystem coordsys(const std::vector<casacore::Int>& axes) const;
+    casacore::CoordinateSystem coordsys(const std::vector<int>& axes) const;
 
     casacore::DataType dataType() const;
 
-    casacore::uInt nChannels() const;
+    unsigned int nChannels() const;
 
     // Is the specified channel number valid for this image?
-    casacore::Bool isChannelNumberValid(const casacore::uInt chan) const;
+    bool isChannelNumberValid(const unsigned int chan) const;
 
     // Get the pixel number on the polarization axis of the specified stokes parameter.
     // If the specified stokes parameter does not exist in the image, the value returned
@@ -95,37 +95,37 @@ public:
     // inclusive. Return -1 if the specified stokes parameter is not present or
     // if this image does not have a polarization axis.
  
-    casacore::Int stokesPixelNumber(const casacore::String& stokesString) const;
+    int stokesPixelNumber(const casacore::String& stokesString) const;
 
     // get the stokes parameter at the specified pixel value on the polarization axis.
     // returns "" if the specified pixel is out of range or if no polarization axis.
 
-    casacore::String stokesAtPixel(const casacore::uInt pixel) const;
+    casacore::String stokesAtPixel(const unsigned int pixel) const;
 
     // Get the number of stokes parameters in this image.
-    casacore::uInt nStokes() const;
+    unsigned int nStokes() const;
 
     // is the specified stokes parameter present in the image?
-    casacore::Bool isStokesValid(const casacore::String& stokesString) const;
+    bool isStokesValid(const casacore::String& stokesString) const;
 
     // Get the shape of the direction axes. Returns a two element
     // casacore::Vector if there is a direction coordinate, if not returns a zero element
     // vector.
 
-    casacore::Vector<casacore::Int> directionShape() const;
+    casacore::Vector<int> directionShape() const;
 
     // if the specified stokes parameter is valid. A message suitable for
     // error notification is returned in the form of an in-out parameter
     //if one or both of these is invalid.
-    casacore::Bool areChannelAndStokesValid(
-        casacore::String& message, const casacore::uInt chan, const casacore::String& stokesString
+    bool areChannelAndStokesValid(
+        casacore::String& message, const unsigned int chan, const casacore::String& stokesString
     ) const;
 
     // get the bounding box in the image for the specified region.
     casacore::Record* getBoundingBox(const casacore::Record& region) const;
 
     // convert the header info to a casacore::Record and list to logger if verbose=true
-    virtual casacore::Record toRecord(casacore::Bool verbose) const = 0;
+    virtual casacore::Record toRecord(bool verbose) const = 0;
 
     // get the value of the datum corresponding to the given casacore::FITS keyword.
     casacore::ValueHolder getFITSValue(const casacore::String& key) const;
@@ -139,7 +139,7 @@ public:
     // or casacore::MFrequency::showType().
     casacore::Record toWorld(
         const casacore::Vector<double>& value, const casacore::String& format = "n",
-        casacore::Bool doVelocity=true, const casacore::String& dirFrame="cl",
+        bool doVelocity=true, const casacore::String& dirFrame="cl",
         const casacore::String& freqFrame="cl"
     ) const;
 
@@ -180,7 +180,7 @@ protected:
 
     virtual casacore::String _getRefFreqType() const = 0;
 
-    virtual casacore::Vector<casacore::Double> _getRefPixel() const = 0;
+    virtual casacore::Vector<double> _getRefPixel() const = 0;
 
     virtual casacore::Vector<casacore::Quantity> _getRefValue() const = 0;
 
@@ -196,13 +196,13 @@ protected:
 
     void _toLog(const casacore::Record& header) const;
 
-    casacore::uInt _getAxisNumber(const casacore::String& key) const;
+    unsigned int _getAxisNumber(const casacore::String& key) const;
 
     casacore::Record _calcStats() const;
 
     const casacore::TableRecord _miscInfo() const;
 
-    casacore::uInt _ndim() const;
+    unsigned int _ndim() const;
 
     virtual casacore::Vector<casacore::String> _getStokes() const = 0;
 
@@ -212,24 +212,24 @@ private:
     mutable casacore::IPosition _shape;
 
     // precision < 0 => use default precision when printing numbers
-    void _fieldToLog(const casacore::Record& header, const casacore::String& field, casacore::Int precision=-1) const;
+    void _fieldToLog(const casacore::Record& header, const casacore::String& field, int precision=-1) const;
 
-    casacore::String _doStandardFormat(casacore::Double value, const casacore::String& unit) const;
+    casacore::String _doStandardFormat(double value, const casacore::String& unit) const;
 
     casacore::Record _calcStatsT(
         std::shared_ptr<const casacore::ImageInterface<T> > image
     ) const;
 
     static casacore::Record _worldVectorToRecord(
-        const casacore::CoordinateSystem& csys, const casacore::Vector<casacore::Double>& world, casacore::Int c,
+        const casacore::CoordinateSystem& csys, const casacore::Vector<double>& world, int c,
         const casacore::String& format,
-        casacore::Bool isAbsolute, casacore::Bool showAsAbsolute, casacore::Bool doVelocity,
+        bool isAbsolute, bool showAsAbsolute, bool doVelocity,
         casacore::MDirection::Types dirFrame, casacore::MFrequency::Types freqFrame
     );
 
     static casacore::Record _worldVectorToMeasures(
         const casacore::CoordinateSystem& csys,
-        const casacore::Vector<casacore::Double>& world, casacore::Int c, casacore::Bool abs, casacore::Bool doVelocity,
+        const casacore::Vector<double>& world, int c, bool abs, bool doVelocity,
         casacore::MDirection::Types dirFrame, casacore::MFrequency::Types freqFrame
     );
 

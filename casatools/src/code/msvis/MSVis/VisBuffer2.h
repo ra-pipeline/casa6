@@ -48,7 +48,7 @@ using casa::vi::VisBufferComponents2;
 namespace casacore{
 
 class MDirection;
-template <typename T, Int N> class SquareMatrix;
+template <typename T, int N> class SquareMatrix;
 class MeasurementSet;
 }
 
@@ -162,8 +162,8 @@ public:
 
     virtual ~VisBuffer2() {}
 
-    virtual ms::MsRow * getRow (casacore::Int row) const;
-    virtual ms::MsRow * getRowMutable (casacore::Int row);
+    virtual ms::MsRow * getRow (int row) const;
+    virtual ms::MsRow * getRowMutable (int row);
 
     //---------------------------------------------------------------------
     //
@@ -178,7 +178,7 @@ public:
     // Copies all of the components from the specified VisBuffer into this one.
     // Uncached values will be cleared in this VB.
 
-    virtual void copy (const VisBuffer2 & other, casacore::Bool fetchIfNeeded) = 0;
+    virtual void copy (const VisBuffer2 & other, bool fetchIfNeeded) = 0;
 
     // Copies the specified components (or just the ones in the cache if
     // fetchIfNeeded is false) from the specified VisBuffer into this one.
@@ -188,8 +188,8 @@ public:
 
     virtual void copyComponents (const VisBuffer2 & other,
 				 const VisBufferComponents2 & components,
-				 casacore::Bool allowShapeChange = false,
-				 casacore::Bool fetchIfNeeded = true) = 0;
+				 bool allowShapeChange = false,
+				 bool fetchIfNeeded = true) = 0;
 
     // Copies the coordinate components (or just the ones in the cache if
     // fetchIfNeeded is false) from the specified VisBuffer into this one.
@@ -203,11 +203,11 @@ public:
     //   Direction1, Direction2, FeedPa1, FeedPa2
 
     virtual void copyCoordinateInfo(const VisBuffer2 * other,
-                                    casacore::Bool includeDirections,
-                                    casacore::Bool allowShapeChange = false,
-                                    casacore::Bool fetchIfNeeded = true) = 0;
+                                    bool includeDirections,
+                                    bool allowShapeChange = false,
+                                    bool fetchIfNeeded = true) = 0;
 
-    virtual void setShape (casacore::Int nCorrelations, casacore::Int nChannels, casacore::rownr_t nRows, casacore::Bool clearCache = false) = 0;
+    virtual void setShape (int nCorrelations, int nChannels, casacore::rownr_t nRows, bool clearCache = false) = 0;
     virtual void validateShapes () const = 0;
 
     // For attached VBs this returns the VI the VB is attached to.  For free VBs
@@ -217,10 +217,10 @@ public:
 
     virtual const casacore::MeasurementSet& ms() const { ThrowCc ("Should be overridden"); } // Kluge
     virtual const vi::SubtableColumns & subtableColumns () const { ThrowCc ("Should be overridden"); } // Kluge
-	virtual casacore::Bool existsColumn (VisBufferComponent2 id) const = 0;
+	virtual bool existsColumn (VisBufferComponent2 id) const = 0;
     
-    virtual casacore::Bool isAttached () const = 0;
-    virtual casacore::Bool isFillable () const = 0;
+    virtual bool isAttached () const = 0;
+    virtual bool isFillable () const = 0;
 
     //---------------------------------------------------------------------
     //
@@ -242,8 +242,8 @@ public:
     //    in the future.
 
     virtual void writeChangesBack () = 0;
-    virtual void initWeightSpectrum (const casacore::Cube<casacore::Float>& wtspec) = 0;
-    virtual void initSigmaSpectrum (const casacore::Cube<casacore::Float>& sigspec) = 0;
+    virtual void initWeightSpectrum (const casacore::Cube<float>& wtspec) = 0;
+    virtual void initSigmaSpectrum (const casacore::Cube<float>& sigspec) = 0;
 
     virtual void dirtyComponentsAdd (const VisBufferComponents2 & additionalDirtyComponents) = 0;
     virtual void dirtyComponentsAdd (VisBufferComponent2 component) = 0;
@@ -256,8 +256,8 @@ public:
     // If an imaging weight generator has not been supplied to the associated
     // VisibilityIterator then this method will throw an exception.
 
-    virtual const casacore::Matrix<casacore::Float> & imagingWeight() const = 0;
-    virtual void setImagingWeight (const casacore::Matrix<casacore::Float> & newImagingWeights) = 0;
+    virtual const casacore::Matrix<float> & imagingWeight() const = 0;
+    virtual void setImagingWeight (const casacore::Matrix<float> & newImagingWeights) = 0;
 
     //---------------------------------------------------------------------------
     //
@@ -283,14 +283,14 @@ public:
 
     virtual casacore::Vector<casacore::Stokes::StokesTypes> getCorrelationTypesDefined () const = 0;
     virtual casacore::Vector<casacore::Stokes::StokesTypes> getCorrelationTypesSelected () const = 0;
-    virtual casacore::Vector<casacore::Int> getCorrelationTypes () const = 0;
-    virtual casacore::Double getFrequency (casacore::Int rowInBuffer, casacore::Int frequencyIndex,
-                                 casacore::Int frame = FrameNotSpecified) const = 0;
-    virtual const casacore::Vector<casacore::Double> & getFrequencies (casacore::Int rowInBuffer,
-                                                   casacore::Int frame = FrameNotSpecified) const = 0;
-    virtual casacore::Int getChannelNumber (casacore::Int rowInBuffer, casacore::Int frequencyIndex) const = 0;
-    virtual const casacore::Vector<casacore::Int> & getChannelNumbers (casacore::Int rowInBuffer) const = 0;
-    virtual casacore::Vector<casacore::Int> getChannelNumbersSelected (casacore::Int outputChannelIndex) const = 0;
+    virtual casacore::Vector<int> getCorrelationTypes () const = 0;
+    virtual double getFrequency (int rowInBuffer, int frequencyIndex,
+                                 int frame = FrameNotSpecified) const = 0;
+    virtual const casacore::Vector<double> & getFrequencies (int rowInBuffer,
+                                                   int frame = FrameNotSpecified) const = 0;
+    virtual int getChannelNumber (int rowInBuffer, int frequencyIndex) const = 0;
+    virtual const casacore::Vector<int> & getChannelNumbers (int rowInBuffer) const = 0;
+    virtual casacore::Vector<int> getChannelNumbersSelected (int outputChannelIndex) const = 0;
 
     // casacore::Sort/unsort the correlations, if necessary
     //  (Rudimentary handling of non-canonically sorted correlations--use with care!)
@@ -310,9 +310,9 @@ public:
     virtual void normalize() = 0;
 
     // Rotate visibility phase for given vector (dim = nrow of vb) of phases (metres)
-    virtual void phaseCenterShift(const casacore::Vector<casacore::Double>& phase) = 0;
+    virtual void phaseCenterShift(const casacore::Vector<double>& phase) = 0;
     // Rotate visibility phase for phase center offsets (arcsecs)
-    virtual void phaseCenterShift(casacore::Double dx, casacore::Double dy) = 0;
+    virtual void phaseCenterShift(double dx, double dy) = 0;
 
     // Set the weight cube using the sigma cube.  Each weight will be
     // the reciprocal of the square of the corresponding element in the model
@@ -342,13 +342,13 @@ public:
     //  A rekeyable VB is one that could be used to create data for a brand new
     //  MS.
 
-    virtual casacore::Bool isNewArrayId () const = 0;
-    virtual casacore::Bool isNewFieldId () const = 0;
-    virtual casacore::Bool isNewMs() const = 0;
-    virtual casacore::Bool isNewSpectralWindow () const = 0;
-    virtual casacore::Bool isWritable () const = 0;
-    virtual casacore::Int msId() const /*__attribute__((deprecated))*/ = 0;
-    virtual casacore::String msName (casacore::Bool stripPath = false) const /*__attribute__((deprecated))*/ = 0;
+    virtual bool isNewArrayId () const = 0;
+    virtual bool isNewFieldId () const = 0;
+    virtual bool isNewMs() const = 0;
+    virtual bool isNewSpectralWindow () const = 0;
+    virtual bool isWritable () const = 0;
+    virtual int msId() const /*__attribute__((deprecated))*/ = 0;
+    virtual casacore::String msName (bool stripPath = false) const /*__attribute__((deprecated))*/ = 0;
     virtual Subchunk getSubchunk () const = 0;
 
     //////////////////////////////////////////////////////////////////////
@@ -379,75 +379,75 @@ public:
     //  cached value in a different representation (e.g., weightMat or
     //  visCube).  This should not be a problem in normal usage.
 
-    virtual const casacore::Vector<casacore::Int> & antenna1 () const = 0; // [nR]
-    virtual void setAntenna1 (const casacore::Vector<casacore::Int> & value) = 0; // [nR]
-    virtual const casacore::Vector<casacore::Int> & antenna2 () const = 0; // [nR]
-    virtual void setAntenna2 (const casacore::Vector<casacore::Int> & value) = 0; // [nR]
-    virtual const casacore::Vector<casacore::Int> & arrayId () const = 0;
-    virtual void setArrayId (const casacore::Vector<casacore::Int> & ) = 0;
+    virtual const casacore::Vector<int> & antenna1 () const = 0; // [nR]
+    virtual void setAntenna1 (const casacore::Vector<int> & value) = 0; // [nR]
+    virtual const casacore::Vector<int> & antenna2 () const = 0; // [nR]
+    virtual void setAntenna2 (const casacore::Vector<int> & value) = 0; // [nR]
+    virtual const casacore::Vector<int> & arrayId () const = 0;
+    virtual void setArrayId (const casacore::Vector<int> & ) = 0;
     //virtual casacore::Int dataDescriptionId () const = 0;
     //virtual void setDataDescriptionId (casacore::Int value) = 0;
-    virtual const casacore::Vector<casacore::Int> & dataDescriptionIds () const = 0; // [nR]
-    virtual void setDataDescriptionIds (const casacore::Vector<casacore::Int> & ) = 0; // [nR]
+    virtual const casacore::Vector<int> & dataDescriptionIds () const = 0; // [nR]
+    virtual void setDataDescriptionIds (const casacore::Vector<int> & ) = 0; // [nR]
     virtual const casacore::Vector<casacore::MDirection> & direction1 () const = 0; // [nR]
     virtual const casacore::Vector<casacore::MDirection> & direction2 () const = 0; // [nR]
-    virtual const casacore::Vector<casacore::Double> & exposure () const = 0; // [nR]
-    virtual void setExposure (const casacore::Vector<casacore::Double> & value) = 0; // [nR]
-    virtual const casacore::Vector<casacore::Int> & feed1 () const = 0; // [nR]
-    virtual void setFeed1 (const casacore::Vector<casacore::Int> & value) = 0; // [nR]
-    virtual const casacore::Vector<casacore::Int> & feed2 () const = 0; // [nR]
-    virtual void setFeed2 (const casacore::Vector<casacore::Int> & value) = 0; // [nR]
-    virtual const casacore::Vector<casacore::Int> & fieldId () const = 0;
-    virtual void setFieldId (const casacore::Vector<casacore::Int> &) = 0;
+    virtual const casacore::Vector<double> & exposure () const = 0; // [nR]
+    virtual void setExposure (const casacore::Vector<double> & value) = 0; // [nR]
+    virtual const casacore::Vector<int> & feed1 () const = 0; // [nR]
+    virtual void setFeed1 (const casacore::Vector<int> & value) = 0; // [nR]
+    virtual const casacore::Vector<int> & feed2 () const = 0; // [nR]
+    virtual void setFeed2 (const casacore::Vector<int> & value) = 0; // [nR]
+    virtual const casacore::Vector<int> & fieldId () const = 0;
+    virtual void setFieldId (const casacore::Vector<int> &) = 0;
     //virtual const casacore::Matrix<casacore::Bool> & flag () const = 0; // [nF,nR]
     //virtual void setFlag (const casacore::Matrix<casacore::Bool>& value) = 0; // [nF,nR]
-    virtual const casacore::Array<casacore::Bool> & flagCategory () const = 0; // [nC,nF,nCategories,nR]
-    virtual void setFlagCategory (const casacore::Array<casacore::Bool>& value) = 0; // [nC,nF,nCategories,nR]
-    virtual const casacore::Vector<casacore::Array<casacore::Bool>> & flagCategories () const = 0; // [nC,nF,nCategories,nR]
-    virtual void setFlagCategories (const casacore::Vector<casacore::Array<casacore::Bool>>& value) = 0; // [nC,nF,nCategories,nR]
-    virtual const casacore::Cube<casacore::Bool> & flagCube () const = 0; // [nC,nF,nR]
-    virtual void setFlagCube (const casacore::Cube<casacore::Bool>& value) = 0; // [nC,nF,nR]
-    virtual const casacore::Vector<casacore::Cube<casacore::Bool>> & flagCubes () const = 0; // [nC,nF,nR]
-    virtual void setFlagCubes (const casacore::Vector<casacore::Cube<casacore::Bool>>& value) = 0; // [nC,nF,nR]
-    virtual const casacore::Vector<casacore::Bool> & flagRow () const = 0; // [nR]
-    virtual void setFlagRow (const casacore::Vector<casacore::Bool>& value) = 0; // [nR]
-    virtual const casacore::Vector<casacore::Int> & observationId () const = 0; // [nR]
-    virtual void setObservationId (const casacore::Vector<casacore::Int> & value) = 0; // [nR]
-    virtual const casacore::Vector<casacore::Int> & processorId () const = 0; // [nR]
-    virtual void setProcessorId (const casacore::Vector<casacore::Int> & value) = 0; // [nR]
-    virtual const casacore::Vector<casacore::Int> & scan () const = 0; // [nR]
-    virtual void setScan (const casacore::Vector<casacore::Int> & value) = 0; // [nR]
-    virtual const casacore::Matrix<casacore::Float> & sigma () const = 0; // [nC, nR]
-    virtual void setSigma (const casacore::Matrix <casacore::Float> & value) = 0; // [nC, nR]
-    virtual const casacore::Vector<casacore::Matrix<casacore::Float>> & sigmas () const = 0; // [nC, nR]
-    virtual void setSigmas (const casacore::Vector<casacore::Matrix <casacore::Float>> & value) = 0; // [nC, nR]
+    virtual const casacore::Array<bool> & flagCategory () const = 0; // [nC,nF,nCategories,nR]
+    virtual void setFlagCategory (const casacore::Array<bool>& value) = 0; // [nC,nF,nCategories,nR]
+    virtual const casacore::Vector<casacore::Array<bool>> & flagCategories () const = 0; // [nC,nF,nCategories,nR]
+    virtual void setFlagCategories (const casacore::Vector<casacore::Array<bool>>& value) = 0; // [nC,nF,nCategories,nR]
+    virtual const casacore::Cube<bool> & flagCube () const = 0; // [nC,nF,nR]
+    virtual void setFlagCube (const casacore::Cube<bool>& value) = 0; // [nC,nF,nR]
+    virtual const casacore::Vector<casacore::Cube<bool>> & flagCubes () const = 0; // [nC,nF,nR]
+    virtual void setFlagCubes (const casacore::Vector<casacore::Cube<bool>>& value) = 0; // [nC,nF,nR]
+    virtual const casacore::Vector<bool> & flagRow () const = 0; // [nR]
+    virtual void setFlagRow (const casacore::Vector<bool>& value) = 0; // [nR]
+    virtual const casacore::Vector<int> & observationId () const = 0; // [nR]
+    virtual void setObservationId (const casacore::Vector<int> & value) = 0; // [nR]
+    virtual const casacore::Vector<int> & processorId () const = 0; // [nR]
+    virtual void setProcessorId (const casacore::Vector<int> & value) = 0; // [nR]
+    virtual const casacore::Vector<int> & scan () const = 0; // [nR]
+    virtual void setScan (const casacore::Vector<int> & value) = 0; // [nR]
+    virtual const casacore::Matrix<float> & sigma () const = 0; // [nC, nR]
+    virtual void setSigma (const casacore::Matrix <float> & value) = 0; // [nC, nR]
+    virtual const casacore::Vector<casacore::Matrix<float>> & sigmas () const = 0; // [nC, nR]
+    virtual void setSigmas (const casacore::Vector<casacore::Matrix <float>> & value) = 0; // [nC, nR]
     //virtual const casacore::Matrix<casacore::Float> & sigmaMat () const = 0; // [nC,nR]
-    virtual const casacore::Vector<casacore::Int> & stateId () const = 0; // [nR]
-    virtual void setStateId (const casacore::Vector<casacore::Int> & value) = 0; // [nR]
-    virtual const casacore::Vector<casacore::Double> & time () const = 0; // [nR]
-    virtual void setTime (const casacore::Vector<casacore::Double> & value) = 0; // [nR]
-    virtual const casacore::Vector<casacore::Double> & timeCentroid () const = 0; // [nR]
-    virtual void setTimeCentroid (const casacore::Vector<casacore::Double> & value) = 0; // [nR]
-    virtual const casacore::Vector<casacore::Double> & timeInterval () const = 0; // [nR]
-    virtual void setTimeInterval (const casacore::Vector<casacore::Double> & value) = 0; // [nR]
-    virtual const casacore::Matrix<casacore::Double> & uvw () const = 0; // [3,nR]
-    virtual void setUvw (const casacore::Matrix<casacore::Double> & value) = 0; // [3,nR]
-    virtual const casacore::Matrix<casacore::Float> & weight () const = 0; // [nC, nR]
-    virtual void setWeight (const casacore::Matrix <casacore::Float>& value) = 0; // [nC, nR]
-    virtual const casacore::Vector<casacore::Matrix<casacore::Float>> & weights () const = 0; // [nC, nR]
-    virtual void setWeights (const casacore::Vector<casacore::Matrix <casacore::Float>>& value) = 0; // [nC, nR]
+    virtual const casacore::Vector<int> & stateId () const = 0; // [nR]
+    virtual void setStateId (const casacore::Vector<int> & value) = 0; // [nR]
+    virtual const casacore::Vector<double> & time () const = 0; // [nR]
+    virtual void setTime (const casacore::Vector<double> & value) = 0; // [nR]
+    virtual const casacore::Vector<double> & timeCentroid () const = 0; // [nR]
+    virtual void setTimeCentroid (const casacore::Vector<double> & value) = 0; // [nR]
+    virtual const casacore::Vector<double> & timeInterval () const = 0; // [nR]
+    virtual void setTimeInterval (const casacore::Vector<double> & value) = 0; // [nR]
+    virtual const casacore::Matrix<double> & uvw () const = 0; // [3,nR]
+    virtual void setUvw (const casacore::Matrix<double> & value) = 0; // [3,nR]
+    virtual const casacore::Matrix<float> & weight () const = 0; // [nC, nR]
+    virtual void setWeight (const casacore::Matrix <float>& value) = 0; // [nC, nR]
+    virtual const casacore::Vector<casacore::Matrix<float>> & weights () const = 0; // [nC, nR]
+    virtual void setWeights (const casacore::Vector<casacore::Matrix <float>>& value) = 0; // [nC, nR]
     //virtual const casacore::Matrix<casacore::Float> & weightMat () const = 0; // [nC,nR]
     //virtual void setWeightMat (const casacore::Matrix<casacore::Float>& value) = 0; // [nC,nR]
 
-    virtual const casacore::Cube<casacore::Float> & weightSpectrum () const = 0; // [nC,nF,nR]
-    virtual void setWeightSpectrum (const casacore::Cube<casacore::Float>& value) = 0; // [nC,nF,nR]
-    virtual const casacore::Vector<casacore::Cube<casacore::Float>> & weightSpectra () const = 0; // [nC,nF,nR]
-    virtual void setWeightSpectra (const casacore::Vector<casacore::Cube<casacore::Float>>& value) = 0; // [nC,nF,nR]
+    virtual const casacore::Cube<float> & weightSpectrum () const = 0; // [nC,nF,nR]
+    virtual void setWeightSpectrum (const casacore::Cube<float>& value) = 0; // [nC,nF,nR]
+    virtual const casacore::Vector<casacore::Cube<float>> & weightSpectra () const = 0; // [nC,nF,nR]
+    virtual void setWeightSpectra (const casacore::Vector<casacore::Cube<float>>& value) = 0; // [nC,nF,nR]
 
-    virtual const casacore::Cube<casacore::Float> & sigmaSpectrum () const = 0; // [nC,nF,nR]
-    virtual void setSigmaSpectrum (const casacore::Cube<casacore::Float>& value) = 0; // [nC,nF,nR]
-    virtual const casacore::Vector<casacore::Cube<casacore::Float>> & sigmaSpectra () const = 0; // [nC,nF,nR]
-    virtual void setSigmaSpectra (const casacore::Vector<casacore::Cube<casacore::Float>>& value) = 0; // [nC,nF,nR]
+    virtual const casacore::Cube<float> & sigmaSpectrum () const = 0; // [nC,nF,nR]
+    virtual void setSigmaSpectrum (const casacore::Cube<float>& value) = 0; // [nC,nF,nR]
+    virtual const casacore::Vector<casacore::Cube<float>> & sigmaSpectra () const = 0; // [nC,nF,nR]
+    virtual void setSigmaSpectra (const casacore::Vector<casacore::Cube<float>>& value) = 0; // [nC,nF,nR]
 
     // --------------------------------------------------------------
     // Visibility data accessors in order of observed, corrected,
@@ -468,27 +468,27 @@ public:
 //    virtual const casacore::Matrix<CStokesVector> & visCorrected () const = 0; // [nF,nR]
 //    virtual void setVisCorrected (const casacore::Matrix<CStokesVector> &) = 0; // [nF,nR]
 
-    virtual const casacore::Cube<casacore::Float> & visCubeFloat () const = 0; // [nC,nF,nR]
-    virtual void setVisCubeFloat (const casacore::Cube<casacore::Float> &) = 0; // [nC,nF,nR]
-    virtual const casacore::Vector<casacore::Cube<casacore::Float>> & visCubesFloat () const = 0; // [nC,nF,nR]
-    virtual void setVisCubesFloat (const casacore::Vector<casacore::Cube<casacore::Float>> &) = 0; // [nC,nF,nR]
+    virtual const casacore::Cube<float> & visCubeFloat () const = 0; // [nC,nF,nR]
+    virtual void setVisCubeFloat (const casacore::Cube<float> &) = 0; // [nC,nF,nR]
+    virtual const casacore::Vector<casacore::Cube<float>> & visCubesFloat () const = 0; // [nC,nF,nR]
+    virtual void setVisCubesFloat (const casacore::Vector<casacore::Cube<float>> &) = 0; // [nC,nF,nR]
 
     virtual const casacore::Cube<casacore::Complex> & visCubeModel () const = 0; // [nC,nF,nR]
     virtual void setVisCubeModel(const casacore::Complex & c) = 0;
     virtual void setVisCubeModel(const casacore::Cube<casacore::Complex>& vis) = 0; // [nC,nF,nR]
-    virtual void setVisCubeModel(const casacore::Vector<casacore::Float>& stokes) = 0; // [1..4]
+    virtual void setVisCubeModel(const casacore::Vector<float>& stokes) = 0; // [1..4]
     virtual const casacore::Vector<casacore::Cube<casacore::Complex>> & visCubesModel () const = 0; // [nC,nF,nR]
     //virtual void setVisCubesModel(const casacore::Complex & c) = 0;
     virtual void setVisCubesModel(const casacore::Vector<casacore::Cube<casacore::Complex>>& vis) = 0; // [nC,nF,nR]
 //    virtual const casacore::Matrix<CStokesVector> & visModel () const = 0; // [nF,nR]
 //    virtual void setVisModel (casacore::Matrix<CStokesVector> &) = 0; // [nF,nR]
 
-    virtual casacore::Float getWeightScaled (casacore::Int row) const = 0;
-    virtual casacore::Float getWeightScaled (casacore::Int correlation, casacore::Int row) const = 0;
-    virtual casacore::Float getWeightScaled (casacore::Int correlation, casacore::Int channel, casacore::Int row) const = 0;
-    virtual casacore::Float getSigmaScaled (casacore::Int row) const = 0;
-    virtual casacore::Float getSigmaScaled (casacore::Int correlation, casacore::Int row) const = 0;
-    virtual casacore::Float getSigmaScaled (casacore::Int correlation, casacore::Int channel, casacore::Int row) const = 0;
+    virtual float getWeightScaled (int row) const = 0;
+    virtual float getWeightScaled (int correlation, int row) const = 0;
+    virtual float getWeightScaled (int correlation, int channel, int row) const = 0;
+    virtual float getSigmaScaled (int row) const = 0;
+    virtual float getSigmaScaled (int correlation, int row) const = 0;
+    virtual float getSigmaScaled (int correlation, int channel, int row) const = 0;
 
     //--------------------------------------------------------
     //
@@ -497,12 +497,12 @@ public:
     // Returns the pointing angle for the array as a whole at the
     // specified time.
 
-    virtual casacore::MDirection azel0 (casacore::Double time) const = 0;
+    virtual casacore::MDirection azel0 (double time) const = 0;
 
     // Returns the pointing angle for each antenna in the array
     // at the specified time.
 
-    virtual const casacore::Vector<casacore::MDirection> & azel(casacore::Double time) const = 0; // [nA]
+    virtual const casacore::Vector<casacore::MDirection> & azel(double time) const = 0; // [nA]
 
     // Returns the Jones C matrix for each antenna.
 
@@ -511,39 +511,39 @@ public:
     // Returns the correlation type of each correlation in the
     // VisCube.
 
-    virtual const casacore::Vector<casacore::Int> & correlationTypes () const = 0; // [nC]
+    virtual const casacore::Vector<int> & correlationTypes () const = 0; // [nC]
 
     // Calculates the parallactic angle for the first receptor of
     // each antenna at the specified time.
 
-    virtual const casacore::Vector<casacore::Float> & feedPa(casacore::Double time) const = 0; // [nR]
+    virtual const casacore::Vector<float> & feedPa(double time) const = 0; // [nR]
 
     // Calculates the parallactic angle for feed 0 of the
     // row's Antenna1.
 
-    virtual const casacore::Vector<casacore::Float> & feedPa1 () const = 0; // [nR]
+    virtual const casacore::Vector<float> & feedPa1 () const = 0; // [nR]
 
     // Calculates the parallactic angle for feed 0 of the
     // row's Antenna2.
 
-    virtual const casacore::Vector<casacore::Float> & feedPa2 () const = 0; // [nR]
+    virtual const casacore::Vector<float> & feedPa2 () const = 0; // [nR]
 
     virtual casacore::IPosition getShape () const = 0;
 
     // Returns the hour angle of the array at the specified time.
 
-    virtual casacore::Double hourang(casacore::Double time) const = 0;
+    virtual double hourang(double time) const = 0;
 
-    virtual casacore::Int nAntennas () const = 0;
+    virtual int nAntennas () const = 0;
 
-    virtual casacore::Int nChannels () const = 0;
+    virtual int nChannels () const = 0;
 
     // Returns the number of correlations along the visCube
     // correlation axis.  This comes from the "channel" selection and thus can
     // be anything positive integer (e.g., user could select the same
     // correlation more than once).
 
-    virtual casacore::Int nCorrelations () const = 0;
+    virtual int nCorrelations () const = 0;
 
     // Returns the number of rows in this VisBuffer
     virtual casacore::rownr_t nRows () const = 0;
@@ -555,20 +555,20 @@ public:
     virtual const casacore::Vector<casacore::rownr_t>& nRowsPerShape () const = 0;
 
     // Returns the number of channels per distinct cube/array shapes in this VisBuffer
-    virtual const casacore::Vector<casacore::Int>& nChannelsPerShape () const = 0;
+    virtual const casacore::Vector<int>& nChannelsPerShape () const = 0;
 
     // Returns the number of correlation per distinct cube/array shapes in this VisBuffer
-    virtual const casacore::Vector<casacore::Int>& nCorrelationsPerShape () const = 0;
+    virtual const casacore::Vector<int>& nCorrelationsPerShape () const = 0;
 
     // Calculates the parallactic angle of the array as a whole
     // at the specified time.
 
-    virtual casacore::Float parang0(casacore::Double time) const = 0;
+    virtual float parang0(double time) const = 0;
 
     // Calculates the parallactic angle of each antenna in the
     // array at the specified time.
 
-    virtual const casacore::Vector<casacore::Float> & parang(casacore::Double time) const = 0; // [nA]
+    virtual const casacore::Vector<float> & parang(double time) const = 0; // [nA]
 
     // Returns the phase center of the array for the specified
     // row.
@@ -577,9 +577,9 @@ public:
 
     // Returns the polarization frame for the specified row.
 
-    virtual casacore::Int polarizationFrame () const = 0;
+    virtual int polarizationFrame () const = 0;
 
-    virtual casacore::Int polarizationId () const = 0;
+    virtual int polarizationId () const = 0;
 
     // The returned casacore::Vector serves as a map between the rows in
     // the VisBuffer and the row IDs in the underlying casacore::MS main
@@ -588,43 +588,43 @@ public:
     virtual const casacore::Vector<casacore::rownr_t> & rowIds () const = 0; // [nR]
 
     // Returns the spectral window ID for each row.
-    virtual const casacore::Vector<casacore::Int> & spectralWindows () const = 0; // [nR]
-    virtual void setSpectralWindows (const casacore::Vector<casacore::Int> & spectralWindows) = 0;
+    virtual const casacore::Vector<int> & spectralWindows () const = 0; // [nR]
+    virtual void setSpectralWindows (const casacore::Vector<int> & spectralWindows) = 0;
 
     virtual std::shared_ptr<WeightScaling> getWeightScaling () const = 0;
 
 protected:
 
     virtual void associateWithVi2 (const VisibilityIterator2 *);
-    virtual void configureNewSubchunk (casacore::Int msId, const casacore::String & msName, casacore::Bool isNewMs,
-                                       casacore::Bool isNewArrayId, casacore::Bool isNewFieldId,
-                                       casacore::Bool isNewSpectralWindow, const Subchunk & subchunk,
+    virtual void configureNewSubchunk (int msId, const casacore::String & msName, bool isNewMs,
+                                       bool isNewArrayId, bool isNewFieldId,
+                                       bool isNewSpectralWindow, const Subchunk & subchunk,
                                        const casacore::Vector<casacore::rownr_t>& nRowsPerShape,
-                                       const casacore::Vector<casacore::Int>& nChannelsPerShape, 
-                                       const casacore::Vector<casacore::Int>& nCorrelationsPerShape,
-                                       const casacore::Vector<casacore::Int> & correlations,
+                                       const casacore::Vector<int>& nChannelsPerShape, 
+                                       const casacore::Vector<int>& nCorrelationsPerShape,
+                                       const casacore::Vector<int> & correlations,
                                        const casacore::Vector<casacore::Stokes::StokesTypes> & correlationsDefined,
                                        const casacore::Vector<casacore::Stokes::StokesTypes> & correlationsSelected,
                                        std::shared_ptr<WeightScaling> weightScaling) = 0;
     virtual void invalidate() = 0;
-    virtual casacore::Bool isRekeyable () const = 0;
-    virtual void setFillable (casacore::Bool isFillable) = 0;
-    virtual void setRekeyable (casacore::Bool isRekeable) = 0;
+    virtual bool isRekeyable () const = 0;
+    virtual void setFillable (bool isFillable) = 0;
+    virtual void setRekeyable (bool isRekeable) = 0;
     virtual bool setWritability (bool /*newWritability*/) { ThrowCc ("Should be overridden"); } // Kluge
 
-    virtual casacore::Vector<casacore::Bool> & flagRowRef () = 0;  // [nR]
-    virtual casacore::Cube<casacore::Bool> & flagCubeRef () = 0;  // [nC,nF,nR]
-    virtual casacore::Vector<casacore::Cube<casacore::Bool>> & flagCubesRef () = 0;  // [nC,nF,nR]
+    virtual casacore::Vector<bool> & flagRowRef () = 0;  // [nR]
+    virtual casacore::Cube<bool> & flagCubeRef () = 0;  // [nC,nF,nR]
+    virtual casacore::Vector<casacore::Cube<bool>> & flagCubesRef () = 0;  // [nC,nF,nR]
     virtual casacore::Cube<casacore::Complex> & visCubeRef () = 0; // [nC,nF,nR]
     virtual casacore::Vector<casacore::Cube<casacore::Complex>> & visCubesRef () = 0; // [nC,nF,nR]
     virtual casacore::Cube<casacore::Complex> & visCubeCorrectedRef () = 0; // [nC,nF,nR]
     virtual casacore::Vector<casacore::Cube<casacore::Complex>> & visCubesCorrectedRef () = 0; // [nC,nF,nR]
     virtual casacore::Cube<casacore::Complex> & visCubeModelRef () = 0; // [nC,nF,nR]
     virtual casacore::Vector<casacore::Cube<casacore::Complex>> & visCubesModelRef () = 0; // [nC,nF,nR]
-    virtual casacore::Cube<casacore::Float> & weightSpectrumRef () = 0; // [nC,nF,nR]
-    virtual casacore::Vector<casacore::Cube<casacore::Float>> & weightSpectraRef () = 0; // [nC,nF,nR]
-    virtual casacore::Cube<casacore::Float> & sigmaSpectrumRef () = 0; // [nC,nF,nR]
-    virtual casacore::Vector<casacore::Cube<casacore::Float>> & sigmaSpectraRef () = 0; // [nC,nF,nR]
+    virtual casacore::Cube<float> & weightSpectrumRef () = 0; // [nC,nF,nR]
+    virtual casacore::Vector<casacore::Cube<float>> & weightSpectraRef () = 0; // [nC,nF,nR]
+    virtual casacore::Cube<float> & sigmaSpectrumRef () = 0; // [nC,nF,nR]
+    virtual casacore::Vector<casacore::Cube<float>> & sigmaSpectraRef () = 0; // [nC,nF,nR]
 
 private:
 
@@ -636,8 +636,8 @@ class VisBufferUtil2 {
 
 public:
 
-  static void phaseCenterShift(VisBuffer2 & vb, const casacore::Vector<casacore::Double>& phase);
-  static void phaseCenterShift(VisBuffer2 & vb, casacore::Double dx, casacore::Double dy);
+  static void phaseCenterShift(VisBuffer2 & vb, const casacore::Vector<double>& phase);
+  static void phaseCenterShift(VisBuffer2 & vb, double dx, double dy);
 };
 
 

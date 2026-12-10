@@ -31,7 +31,7 @@ VisBuffer2::associateWithVi2 (const VisibilityIterator2 * vi)
 
 
 ms::MsRow *
-VisBuffer2::getRow (Int) const
+VisBuffer2::getRow (int) const
 {
     ThrowIf (true, "Not implemented by this subclass.");
 
@@ -39,7 +39,7 @@ VisBuffer2::getRow (Int) const
 }
 
 ms::MsRow *
-VisBuffer2::getRowMutable (Int)
+VisBuffer2::getRowMutable (int)
 {
     ThrowIf (true, "Not implemented by this subclass.");
 
@@ -53,7 +53,7 @@ VisBuffer2::getVi () const
 }
 
 // Rotate visibility phase for phase center offsets
-void VisBufferUtil2::phaseCenterShift (VisBuffer2 & /*vb*/, const Vector<Double>& /*phase*/)
+void VisBufferUtil2::phaseCenterShift (VisBuffer2 & /*vb*/, const Vector<double>& /*phase*/)
 {
 
   // AlwaysAssert(static_cast<Int>(phase.nelements()) == vb.nRows(), AipsError);
@@ -98,7 +98,7 @@ void VisBufferUtil2::phaseCenterShift (VisBuffer2 & /*vb*/, const Vector<Double>
 
 // Rotate visibility phase for phase center offsets
 void
-VisBufferUtil2::phaseCenterShift (VisBuffer2 & /*vb*/, Double /*dx*/, Double /*dy*/)
+VisBufferUtil2::phaseCenterShift (VisBuffer2 & /*vb*/, double /*dx*/, double /*dy*/)
 {
 
   // // no-op if no net shift

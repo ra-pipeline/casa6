@@ -172,7 +172,7 @@ public:
   // containing data (ie ignoring the tape header file) is file 1. An exception
   // is thrown if there is any problem opening (readonly) the tape device or if
   // the tape cannot be positioned to the start of the specified file.
-  VLATapeInput(const casacore::Path& device, casacore::uInt whichFile=0);
+  VLATapeInput(const casacore::Path& device, unsigned int whichFile=0);
     
   // Create an object that reads its data from the specified files on the
   // specified tape device. The tape is rewound and only the specified file is
@@ -182,7 +182,7 @@ public:
   // cannot be positioned to the start of the first specified file. The file
   // numbers should be in increasing order as only one pass through the tape is
   // made.
-  VLATapeInput(const casacore::Path& device, const casacore::Block<casacore::uInt>& whichFiles);
+  VLATapeInput(const casacore::Path& device, const casacore::Block<unsigned int>& whichFiles);
     
   // The destructor closes the tape device.
   ~VLATapeInput();
@@ -190,14 +190,14 @@ public:
   // Reads the next logical record from specified tape. Returns false if
   // there was a problem assembling the next record ie., it returns the value
   // of the hasData() member function.
-  virtual casacore::Bool read();
+  virtual bool read();
 
 private: 
   //# This is the amount data that is read with every system call. It needs to
   //# be at least as big as the biggest record on tape. However it can bigger
   //# as this code will not complain if less data was read (although all data
   //# read must be in multiples of the BlockSize)
-  static const casacore::uInt ReadSize;
+  static const unsigned int ReadSize;
 
   //# The default constructor is private and undefined
   VLATapeInput();
@@ -212,38 +212,38 @@ private:
   //# logical record. Returns false if the first record could not be found. If
   //# It was found then this function also returns the number of physical
   //# records in this logical record.
-  casacore::Bool findFirstRecord(casacore::Short& m);
+  bool findFirstRecord(short& m);
 
   //# Positions the tape to the beginning of the next file. Uses and
   //# manipulates the itsFiles and itsCurFile data members. Returns false if
   //# the tape could not be positioned.
-  casacore::Bool nextFile();
+  bool nextFile();
 
   //# Reads the next record from the tape. Skips over bad data but not
   //# filemarks.  Throws an exception if no valid records could be read.
-  casacore::Bool nextRecord();
+  bool nextRecord();
 
   //# Read the specified number of bytes from the current ByteIO. Returns false
   //# if no data was written, a read error was detected or the data read was
   //# not a multiple of the BlockSize.  Sets the appropriate Flags when
   //# returning false. Writes the data into an internal buffer.
-  casacore::Bool fillBuffer(casacore::uInt& bytesToRead);
+  bool fillBuffer(unsigned int& bytesToRead);
 
   //# This object that provides the data input. Usually a Tape, casacore::File, Socket
   //# etc.
   casacore::TapeIO itsTape;
 
   //# This object indicates which files we are to read on the tape;
-  casacore::Block<casacore::uInt> itsFiles;
+  casacore::Block<unsigned int> itsFiles;
 
   //# An index into the itsFiles block indicating which file, in tape, we
   //# are currently reading. A negative number indicates that the tape has not
   //# been positioned yet.
-  casacore::Int itsCurFile;
+  int itsCurFile;
 
   //# A temporary buffer that is used to store the data prior to copying it
   //# into the casacore::MemoryIO object. This is necessary because the casacore::MemoryIO object
   //# does not allow you low level access to its data.
-  casacore::Block<casacore::uChar> itsBuffer;
+  casacore::Block<unsigned char> itsBuffer;
 };
 #endif

@@ -59,7 +59,7 @@ String VLAOnlineInput::getTodaysFile(int relDay){
 
 // simple function see what today is
 
-Int VLAOnlineInput::whatsToday(){
+int VLAOnlineInput::whatsToday(){
   time_t LeapSeconds = LEAP_SECONDS;
   time_t curTime, holdTime;          /* time vars */
   struct tm *tmTime;                 /* time structure */
@@ -70,7 +70,7 @@ Int VLAOnlineInput::whatsToday(){
 
 // Here's the online version to read data from the VLA online data repository
 
-VLAOnlineInput::VLAOnlineInput(String &onlineFlag, Int afiles)
+VLAOnlineInput::VLAOnlineInput(String &onlineFlag, int afiles)
   :VLAArchiveInput()
 {
    // Need to check for :-x to set the relative day.
@@ -100,11 +100,11 @@ VLAOnlineInput::~VLAOnlineInput() {
   // The StreamIO destructor closes the port.
 }
 
-Bool VLAOnlineInput::read() {
-	Bool rstatus(true);
+bool VLAOnlineInput::read() {
+	bool rstatus(true);
   itsMemIO->clear();
-  Long logicalRecordSize(MAX_LOGICAL_RECORD_SIZE);
-  Char* recordPtr = (Char *)itsMemIO->setBuffer(logicalRecordSize);
+  long logicalRecordSize(MAX_LOGICAL_RECORD_SIZE);
+  char* recordPtr = (char *)itsMemIO->setBuffer(logicalRecordSize);
   logicalRecordSize = readVLALogRec(recordPtr);
   itsMemIO->setUsed(logicalRecordSize);
   itsRecord.seek(0);

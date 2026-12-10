@@ -117,17 +117,17 @@ public:
   virtual void data(casacore::Array<casacore::Complex>& values) const = 0;
 
   // returns the flags for the correlations for this baseline.
-  virtual casacore::Vector<casacore::Bool> flags() const = 0;
+  virtual casacore::Vector<bool> flags() const = 0;
 
   // returns the scaling factor used to convert the internal data to the actual
   // values.
-  virtual casacore::uInt scale() const = 0;
+  virtual unsigned int scale() const = 0;
 
   // returns the antenna 1 index for this baseline.
-  virtual casacore::uInt ant1() const = 0;
+  virtual unsigned int ant1() const = 0;
 
   // returns the antenna 2 index for this baseline.
-  virtual casacore::uInt ant2() const = 0;
+  virtual unsigned int ant2() const = 0;
   
   // return the type of this class
   virtual VLABaselineRecord::Type type() const = 0;
@@ -145,28 +145,28 @@ protected:
 
   //# Initialise this VLABaselineRecord from the given record with the
   //# specified offset.
-  VLABaselineRecord(casacore::ByteSource& record, casacore::uInt offset);
+  VLABaselineRecord(casacore::ByteSource& record, unsigned int offset);
   
   //# Initialise this VLABaselineRecord from the given record with the
   //# specified offset.
-  void attach(casacore::ByteSource& record, casacore::uInt offset);
+  void attach(casacore::ByteSource& record, unsigned int offset);
 
   //# reads the scaling factor given the offset from the start of the record
-  casacore::uInt scale(casacore::uInt headerOffset) const;
+  unsigned int scale(unsigned int headerOffset) const;
 
   //# returns the antenna 1 index for this baseline given the offset in bytes
   //# from the start of the record.
-  casacore::uInt ant1(casacore::uInt headerOffset) const;
+  unsigned int ant1(unsigned int headerOffset) const;
 
   //# returns the antenna 2 index for this baseline given the offset in bytes
   //# from the start of the record.
-  casacore::uInt ant2(casacore::uInt headerOffset) const;
+  unsigned int ant2(unsigned int headerOffset) const;
   
   //# Contains a VLA record
   mutable casacore::ByteSource itsRecord;
 
   //# the offset to the start of the data for this object in the VLA record.
-  casacore::uInt itsOffset;
+  unsigned int itsOffset;
 private:
   //# The copy constructor is private and undefined
   VLABaselineRecord(const VLABaselineRecord& other);

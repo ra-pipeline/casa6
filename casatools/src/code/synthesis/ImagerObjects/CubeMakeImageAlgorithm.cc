@@ -36,7 +36,7 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 extern Applicator applicator;
 
-CubeMakeImageAlgorithm::CubeMakeImageAlgorithm() : myName_p("CubeMakeImageAlgorithm"), polRep_p(0), status_p(False){
+CubeMakeImageAlgorithm::CubeMakeImageAlgorithm() : myName_p("CubeMakeImageAlgorithm"), polRep_p(0), status_p(false){
 	
 }
 CubeMakeImageAlgorithm::~CubeMakeImageAlgorithm() {
@@ -67,7 +67,7 @@ void CubeMakeImageAlgorithm::get() {
 	//Somewhere before this we have to make sure that vecSelPars has more than 0 fields)
 	dataSel_p.resize(vecSelParsRec.nfields());
 	/// Fill the private variables
-	for (Int k=0; k < Int(dataSel_p.nelements()); ++k){
+	for (int k=0; k < int(dataSel_p.nelements()); ++k){
 		(dataSel_p[k]).fromRecord(vecSelParsRec.asRecord(casacore::ValueToString(k)));
 		//cerr << k << "datasel " << vecSelParsRec.asRecord(casacore::ValueToString(k)) << endl;
 	}
@@ -91,7 +91,7 @@ void CubeMakeImageAlgorithm::put() {
 }
 	
 void CubeMakeImageAlgorithm::task(){
-	status_p = False;
+	status_p = false;
 	//SynthesisImagerVi2 imgr;
 	//imgr.selectData(dataSel_p);
 	// We do not use chanchunking in this model
@@ -105,9 +105,9 @@ void CubeMakeImageAlgorithm::task(){
 	//std::shared_ptr<SIImageStore> subImStor=imstor->getSubImageStore(0, 1, chanId_p, nchan, 0,1);
 	
 	SynthesisImagerVi2 subImgr;
-	for (Int k=0; k < Int(dataSel_p.nelements()); ++k){
+	for (int k=0; k < int(dataSel_p.nelements()); ++k){
 		//model is already cleared in original SythesisImagerVi2
-		dataSel_p[k].incrmodel=True;
+		dataSel_p[k].incrmodel=true;
 		subImgr.selectData(dataSel_p[k]);
 	}
 	subImgr.defineImage(imSel_p, gridSel_p);
@@ -127,10 +127,10 @@ void CubeMakeImageAlgorithm::task(){
 	PagedImage<Complex> origCImage(cimageName_p, TableLock::UserNoReadLocking);
 	shared_ptr<ImageInterface<Complex> > subCimage;
 	subCimage.reset(SpectralImageUtil::getChannel(origCImage, chanRange_p[0], chanRange_p[1], true));
-	Matrix<Float> weight;
+	Matrix<float> weight;
 	ift->makeImage(seType, *vi, *subCimage, weight);
         ift->cleanupTempFiles("");
-	status_p = True;
+	status_p = true;
 }
 String&	CubeMakeImageAlgorithm::name(){
 	return myName_p;

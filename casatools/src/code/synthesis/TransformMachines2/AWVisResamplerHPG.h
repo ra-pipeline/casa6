@@ -91,7 +91,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::tuple<String, hpg::Device> getHPGDevice();
 
     virtual String name(){return String("HPGResampler");};
-    virtual Bool needCFPhaseScreen() {return false;};
+    virtual bool needCFPhaseScreen() {return false;};
     // virtual VisibilityResamplerBase* clone()
     // {
     //   return new AWVisResamplerHPG(*this);
@@ -118,17 +118,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       return *this;
     }
 
-    virtual void setCFMaps(const casacore::Vector<casacore::Int>& cfMap, const casacore::Vector<casacore::Int>& conjCFMap)
+    virtual void setCFMaps(const casacore::Vector<int>& cfMap, const casacore::Vector<int>& conjCFMap)
     {SETVEC(cfMap_p,cfMap);SETVEC(conjCFMap_p,conjCFMap);}
 
 
-    virtual void DataToGrid(casacore::Array<casacore::DComplex>& griddedData, VBStore& vbs, casacore::Matrix<casacore::Double>& sumwt,
-    			    const casacore::Bool& dopsf,casacore::Bool useConjFreqCF=false)
+    virtual void DataToGrid(casacore::Array<casacore::DComplex>& griddedData, VBStore& vbs, casacore::Matrix<double>& sumwt,
+    			    const bool& dopsf,bool useConjFreqCF=false)
     {DataToGridImpl2_p(griddedData, vbs, *awConvHolder_p, sumwt, dopsf);};
    // {DataToGridImpl_p(griddedData, vbs, sumwt,dopsf,useConjFreqCF);}
 
-    virtual void DataToGrid(casacore::Array<casacore::Complex>& griddedData, VBStore& vbs, casacore::Matrix<casacore::Double>& sumwt,
-			    const casacore::Bool& dopsf,casacore::Bool useConjFreqCF=false)
+    virtual void DataToGrid(casacore::Array<casacore::Complex>& griddedData, VBStore& vbs, casacore::Matrix<double>& sumwt,
+			    const bool& dopsf,bool useConjFreqCF=false)
     {DataToGridImpl2_p(griddedData, vbs, *awConvHolder_p,  sumwt, dopsf);};
   //  {DataToGridImpl_p(griddedData, vbs, sumwt,dopsf,useConjFreqCF);}
 
@@ -143,10 +143,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //---------------------------------------------------------------------------------------------------------------------
     // These specialized methods reterive the products from the external Device and do the necessary finalization for it.
     //
-    virtual void finalizeToSky(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt);
-    virtual void GatherGrids(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt);
+    virtual void finalizeToSky(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<double>& sumwt);
+    virtual void GatherGrids(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<double>& sumwt);
 
-    virtual void finalizeToSky(casacore::Array<casacore::Complex>& griddedData, casacore::Matrix<casacore::Double>& sumwt)
+    virtual void finalizeToSky(casacore::Array<casacore::Complex>& griddedData, casacore::Matrix<double>& sumwt)
     {
       LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","finalizeToSky(Complex)"));
       log_l << "Single precision AWVisResamplerHPG::finalizeToSky() is not yet supported for HPG" << LogIO::POST << LogIO::EXCEPTION;
@@ -154,14 +154,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     };
     //---------------------------------------------------------------------------------------------------------------------
 
-    virtual void initGridder(const uInt& NProcs,
+    virtual void initGridder(const unsigned int& NProcs,
 			     const hpg::CFArray* cfArray_ptr,
 			     const std::array<unsigned, 4>& grid_size,
 			     const std::array<float, 2>& grid_scale);
 
   template <unsigned N>
   hpg::Gridder* initGridder2(const hpg::Device HPGDevice_l,
-			     const uInt& NProcs,
+			     const unsigned int& NProcs,
 			     const hpg::CFArray* cfArray_ptr,
 			     const std::array<unsigned, 4>& grid_size,
 			     const std::array<double, 2>& grid_scale,
@@ -176,7 +176,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			     );
   template<unsigned N>
   hpg::Gridder* initGridder3(const hpg::Device HPGDevice_l,
-			     const uInt& NProcs,
+			     const unsigned int& NProcs,
 			     const hpg::CFArray* cfArray_ptr,
 			     const std::array<unsigned, 4>& grid_size,
 			     const std::array<double, 2>& grid_scale,
@@ -185,12 +185,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			     );
     //    hpg::CFSimpleIndexer loadCFOld(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
     //    hpg::CFSimpleIndexer loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
-    std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
-								    Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
+    std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> loadCF(VBStore& vbs, int& nGridPol, int& nDataPol,
+								    Vector<int>& wNdxList, Vector<int>& spwNdxList,
 								    bool send_to_device=false);
     std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> loadCF(std::shared_ptr<casa::refim::CFBuffer>& cfb,
-								    VBStore& vbs, Int& nGridPol, Int& nDataPol,
-								    Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
+								    VBStore& vbs, int& nGridPol, int& nDataPol,
+								    Vector<int>& wNdxList, Vector<int>& spwNdxList,
 								    bool send_to_device=false);
     
     std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> 
@@ -209,11 +209,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     hpg::Gridder* hpgGridder_p;
     template <class T>
     void DataToGridImpl_p(casacore::Array<T>& griddedData, VBStore& vb,
-			  casacore::Matrix<casacore::Double>& sumwt,const casacore::Bool& dopsf,
-			  casacore::Bool /*useConjFreqCF*/);
+			  casacore::Matrix<double>& sumwt,const bool& dopsf,
+			  bool /*useConjFreqCF*/);
     template <class T>
     void DataToGridImpl2_p(casacore::Array<T>& griddedData, VBStore& vb, AWConvFuncHolder& awh,
-			  casacore::Matrix<casacore::Double>& sumwt,const casacore::Bool& dopsf);
+			  casacore::Matrix<double>& sumwt,const bool& dopsf);
     MyCFArray cfArray;
 
     std::vector<std::complex<hpg::visibility_fp>> vis;
@@ -224,8 +224,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::vector<hpg::vis_phase_fp> hpgPhases;
     std::vector<hpg::vis_uvw_t> visUVW;
     //    uInt hpgCFInit;
-    uInt nVBS_p, maxVBList_p;
-    Int cachedVBSpw_p;
+    unsigned int nVBS_p, maxVBList_p;
+    int cachedVBSpw_p;
     //    Vector<casa::refim::VBStoreHPG> vbsList_p;
     std::vector < std::vector<hpg::VisData<HPGNPOL> > > hpgVBList_p;
     //std::unique_ptr<hpg::GridValueArray> HPGModelImage_p;

@@ -83,12 +83,12 @@ class MJonesMRec : public CalMainRecord
 
    // Field accessors
    // a) define
-   void defineAntenna2 (const casacore::Int& antenna2);
-   void defineFeed2 (const casacore::Int& feed2);
+   void defineAntenna2 (const int& antenna2);
+   void defineFeed2 (const int& feed2);
 
    // b) get
-   void getAntenna2 (casacore::Int& antenna2);
-   void getFeed2 (casacore::Int& feed2);
+   void getAntenna2 (int& antenna2);
+   void getFeed2 (int& feed2);
 
  };
 

@@ -76,52 +76,52 @@ class MPITransport : public PTransport {
   virtual ~MPITransport();
 
   // Construct from argv
-  MPITransport(casacore::Int, casacore::Char *argv[]);
+  MPITransport(int, char *argv[]);
 
   // Default source and message tag values
-  virtual casacore::Int anyTag();
-  virtual casacore::Int anySource();
+  virtual int anyTag();
+  virtual int anySource();
   
   // Define the rank of the controller process
-  virtual casacore::Int controllerRank() {return 0;};
+  virtual int controllerRank() {return 0;};
   
   // Get and put functions on the parallel data transport layer
-  virtual casacore::Int put(const casacore::Array<casacore::Float> &);
-  virtual casacore::Int put(const casacore::Array<casacore::Double> &);
-  virtual casacore::Int put(const casacore::Array<casacore::Complex> &);
-  virtual casacore::Int put(const casacore::Array<casacore::DComplex> &);
-  virtual casacore::Int put(const casacore::Array<casacore::Int> &);
-  virtual casacore::Int put(const casacore::Float &);
-  virtual casacore::Int put(const casacore::Double &);
-  virtual casacore::Int put(const casacore::Complex &);
-  virtual casacore::Int put(const casacore::DComplex &);
-  virtual casacore::Int put(const casacore::Int &);
-  virtual casacore::Int put(const casacore::String &);
-  virtual casacore::Int put(const casacore::Bool &);
-  virtual casacore::Int put(const casacore::Record &);
+  virtual int put(const casacore::Array<float> &);
+  virtual int put(const casacore::Array<double> &);
+  virtual int put(const casacore::Array<casacore::Complex> &);
+  virtual int put(const casacore::Array<casacore::DComplex> &);
+  virtual int put(const casacore::Array<int> &);
+  virtual int put(const float &);
+  virtual int put(const double &);
+  virtual int put(const casacore::Complex &);
+  virtual int put(const casacore::DComplex &);
+  virtual int put(const int &);
+  virtual int put(const casacore::String &);
+  virtual int put(const bool &);
+  virtual int put(const casacore::Record &);
 
-  virtual casacore::Int get(casacore::Array<casacore::Float> &);
-  virtual casacore::Int get(casacore::Array<casacore::Double> &);
-  virtual casacore::Int get(casacore::Array<casacore::Complex> &);
-  virtual casacore::Int get(casacore::Array<casacore::DComplex> &);
-  virtual casacore::Int get(casacore::Array<casacore::Int> &);
-  virtual casacore::Int get(casacore::Float &);
-  virtual casacore::Int get(casacore::Double &);
-  virtual casacore::Int get(casacore::Complex &);
-  virtual casacore::Int get(casacore::DComplex &);
-  virtual casacore::Int get(casacore::Int &);
-  virtual casacore::Int get(casacore::String &);
-  virtual casacore::Int get(casacore::Bool &);
-  virtual casacore::Int get(casacore::Record &);
+  virtual int get(casacore::Array<float> &);
+  virtual int get(casacore::Array<double> &);
+  virtual int get(casacore::Array<casacore::Complex> &);
+  virtual int get(casacore::Array<casacore::DComplex> &);
+  virtual int get(casacore::Array<int> &);
+  virtual int get(float &);
+  virtual int get(double &);
+  virtual int get(casacore::Complex &);
+  virtual int get(casacore::DComplex &);
+  virtual int get(int &);
+  virtual int get(casacore::String &);
+  virtual int get(bool &);
+  virtual int get(casacore::Record &);
 
-  virtual casacore::Bool isFinalized();
+  virtual bool isFinalized();
  private:
   // Local work variables
-  casacore::Int sendTo, myOp, getFrom;
+  int sendTo, myOp, getFrom;
 
   // Utility functions to set default source/destination and tag values
-  void setSourceAndTag (casacore::Int &source, casacore::Int &tag);
-  void setDestAndTag (casacore::Int &dest, casacore::Int &tag);
+  void setSourceAndTag (int &source, int &tag);
+  void setDestAndTag (int &dest, int &tag);
 };
 #endif
 

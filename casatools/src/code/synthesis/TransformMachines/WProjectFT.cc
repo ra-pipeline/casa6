@@ -26,6 +26,7 @@
 //# $Id$
 
 
+#include <cstdint>
 #include <casacore/casa/Quanta/UnitMap.h>
 #include <casacore/casa/Quanta/MVTime.h>
 #include <casacore/casa/Quanta/UnitVal.h>
@@ -83,8 +84,8 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-WProjectFT::WProjectFT( Int nWPlanes, Long icachesize, Int itilesize, 
-			Bool usezero, Bool useDoublePrec, const Double minW, const Double maxW, const Double rmsW)
+WProjectFT::WProjectFT( int nWPlanes, long icachesize, int itilesize, 
+			bool usezero, bool useDoublePrec, const double minW, const double maxW, const double rmsW)
   : FTMachine(), padding_p(1.0), nWPlanes_p(nWPlanes),
     imageCache(0), cachesize(icachesize), tilesize(itilesize),
     gridder(0), isTiled(false), 
@@ -98,10 +99,10 @@ WProjectFT::WProjectFT( Int nWPlanes, Long icachesize, Int itilesize,
   wpConvFunc_p.reset(new WPConvFunc(minW, maxW, rmsW));
 
 }
-WProjectFT::WProjectFT(Int nWPlanes, 
+WProjectFT::WProjectFT(int nWPlanes, 
 		       MPosition mLocation, 
-		       Long icachesize, Int itilesize, 
-		       Bool usezero, Float padding, Bool useDoublePrec, const Double minW, const Double maxW, const Double rmsW)
+		       long icachesize, int itilesize, 
+		       bool usezero, float padding, bool useDoublePrec, const double minW, const double maxW, const double rmsW)
   : FTMachine(), padding_p(padding), nWPlanes_p(nWPlanes),
     imageCache(0), cachesize(icachesize), tilesize(itilesize),
     gridder(0), isTiled(false),  
@@ -118,10 +119,10 @@ WProjectFT::WProjectFT(Int nWPlanes,
   useDoubleGrid_p=useDoublePrec;
 }
 WProjectFT::WProjectFT(
-		       Int nWPlanes, MDirection mTangent, 
+		       int nWPlanes, MDirection mTangent, 
 		       MPosition mLocation, 
-		       Long icachesize, Int itilesize, 
-		       Bool usezero, Float padding, Bool useDoublePrec, const Double minW, const Double maxW, const Double rmsW)
+		       long icachesize, int itilesize, 
+		       bool usezero, float padding, bool useDoublePrec, const double minW, const double maxW, const double rmsW)
   : FTMachine(), padding_p(padding), nWPlanes_p(nWPlanes),
     imageCache(0), cachesize(icachesize), tilesize(itilesize),
     gridder(0), isTiled(false),  
@@ -168,7 +169,7 @@ WProjectFT& WProjectFT::operator=(const WProjectFT& other)
       uvOffset.resize();
       uvScale=other.uvScale;
       uvOffset=other.uvOffset;
-      gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
+      gridder = new ConvolveGridder<double, Complex>(IPosition(2, nx, ny),
 						     uvScale, uvOffset,
 						     "SF");
     }
@@ -218,9 +219,9 @@ void WProjectFT::init() {
   else {*/
     // We are padding.
     isTiled=false;
-    CompositeNumber cn(uInt(image->shape()(0)*2));    
-    nx    = cn.nextLargerEven(Int(padding_p*Float(image->shape()(0))-0.5));
-    ny    = cn.nextLargerEven(Int(padding_p*Float(image->shape()(1))-0.5));
+    CompositeNumber cn(static_cast<unsigned int>(image->shape()(0)*2));    
+    nx    = cn.nextLargerEven(int(padding_p*float(image->shape()(0))-0.5));
+    ny    = cn.nextLargerEven(int(padding_p*float(image->shape()(1))-0.5));
     //cerr << "INIT shape " <<  image->shape()(0) << " " << image->shape()(1) << " new " << nx << " "  << ny << endl;
     npol  = image->shape()(2);
     nchan = image->shape()(3);
@@ -244,10 +245,10 @@ void WProjectFT::init() {
 
   uvScale.resize(3);
   uvScale=0.0;
-  uvScale(0)=Float(nx)*image->coordinates().increment()(0); 
-  uvScale(1)=Float(ny)*image->coordinates().increment()(1); 
+  uvScale(0)=float(nx)*image->coordinates().increment()(0); 
+  uvScale(1)=float(ny)*image->coordinates().increment()(1); 
   if(savedWScale_p==0.0){
-    uvScale(2)=Float(wConvSize)*abs(image->coordinates().increment()(0));
+    uvScale(2)=float(wConvSize)*abs(image->coordinates().increment()(0));
   }
   else{
     uvScale(2)=savedWScale_p;
@@ -260,7 +261,7 @@ void WProjectFT::init() {
   
 
   if(gridder) delete gridder; gridder=0;
-  gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
+  gridder = new ConvolveGridder<double, Complex>(IPosition(2, nx, ny),
 						 uvScale, uvOffset,
 						 "SF");
 
@@ -270,14 +271,14 @@ void WProjectFT::init() {
   // The tile size should be large enough that the
   // extended convolution function can fit easily
   if(isTiled) {
-    Float tileOverlap=0.5;
+    float tileOverlap=0.5;
     tilesize=min(256,tilesize);
     IPosition tileShape=IPosition(4,tilesize,tilesize,npol,nchan);
-    Vector<Float> tileOverlapVec(4);
+    Vector<float> tileOverlapVec(4);
     tileOverlapVec=0.0;
     tileOverlapVec(0)=tileOverlap;
     tileOverlapVec(1)=tileOverlap;
-    Int tmpCacheVal=static_cast<Int>(cachesize);
+    int tmpCacheVal=static_cast<int>(cachesize);
     imageCache=new LatticeCache <Complex> (*image, tmpCacheVal, tileShape, 
 					   tileOverlapVec,
 					   (tileOverlap>0.0));
@@ -393,9 +394,9 @@ void WProjectFT::prepGridForDegrid(){
   logIO() << LogIO::DEBUGGING << "Starting FFT of image" << LogIO::POST;
   
   
-  Vector<Float> sincConvX(nx);
-  for (Int ix=0;ix<nx;ix++) {
-    Float x=M_PI*Float(ix-nx/2)/(Float(nx)*Float(convSampling));
+  Vector<float> sincConvX(nx);
+  for (int ix=0;ix<nx;ix++) {
+    float x=M_PI*float(ix-nx/2)/(float(nx)*float(convSampling));
     if(ix==nx/2) {
       sincConvX(ix)=1.0;
     }
@@ -403,9 +404,9 @@ void WProjectFT::prepGridForDegrid(){
       sincConvX(ix)=sin(x)/x;
     }
   }
-  Vector<Float> sincConvY(ny);
-  for (Int ix=0;ix<ny;ix++) {
-    Float x=M_PI*Float(ix-ny/2)/(Float(ny)*Float(convSampling));
+  Vector<float> sincConvY(ny);
+  for (int ix=0;ix<ny;ix++) {
+    float x=M_PI*float(ix-ny/2)/(float(ny)*float(convSampling));
     if(ix==ny/2) {
       sincConvY(ix)=1.0;
     }
@@ -423,9 +424,9 @@ void WProjectFT::prepGridForDegrid(){
   LatticeStepper lsx(lattice->shape(), cursorShape, axisPath);
   LatticeIterator<Complex> lix(*lattice, lsx);
   for(lix.reset();!lix.atEnd();lix++) {
-    Int iy=lix.position()(1);
+    int iy=lix.position()(1);
     gridder->correctX1D(correction,iy);
-    for (Int ix=0;ix<nx;ix++) {
+    for (int ix=0;ix<nx;ix++) {
       correction(ix)/=(sincConvX(ix)*sincConvY(iy));
     }
     lix.rwVectorCursor()/=correction;
@@ -466,7 +467,7 @@ void WProjectFT::finalizeToVis()
 // Initialize the FFT to the Sky. Here we have to setup and initialize the
 // grid. 
 void WProjectFT::initializeToSky(ImageInterface<Complex>& iimage,
-			       Matrix<Float>& weight,
+			       Matrix<float>& weight,
 			       const VisBuffer& vb)
 {
   // image always points to the image
@@ -550,7 +551,7 @@ void WProjectFT::finalizeToSky()
 }
 
 Array<Complex>* WProjectFT::getDataPointer(const IPosition& centerLoc2D,
-					 Bool readonly) {
+					 bool readonly) {
   Array<Complex>* result;
   // Is tiled: get tiles and set up offsets
   centerLoc(0)=centerLoc2D(0);
@@ -572,192 +573,192 @@ Array<Complex>* WProjectFT::getDataPointer(const IPosition& centerLoc2D,
 #endif
 
 extern "C" { 
-  void locuvw(const Double*, const Double*, const Double*, const Int*, const Double*, const Double*, const Int*, 
-	      Int*, Int*, Complex*, const Int*, const Int*, const Double*);
+  void locuvw(const double*, const double*, const double*, const int*, const double*, const double*, const int*, 
+	      int*, int*, Complex*, const int*, const int*, const double*);
   //Double precision gridding
-  void gwgrid(const Double*,
-	      Double*,
+  void gwgrid(const double*,
+	      double*,
 	      const Complex*,
-	      Int*,
-	      Int*,
-	      Int*,
-	      const Int*,
-	      const Int*,
-	      const Float*,
-	      Int*,
-	      Int*,
-	      Double*,
-	      Double*,
+	      int*,
+	      int*,
+	      int*,
+	      const int*,
+	      const int*,
+	      const float*,
+	      int*,
+	      int*,
+	      double*,
+	      double*,
 	      DComplex*,
-	      Int*,
-	      Int*,
-	      Int *,
-	      Int *,
-	      const Double*,
-	      const Double*,
-	      Int*,
-	      Int*,
-	      Int*,
-	      Int*,
+	      int*,
+	      int*,
+	      int *,
+	      int *,
+	      const double*,
+	      const double*,
+	      int*,
+	      int*,
+	      int*,
+	      int*,
 	      const Complex*,
-	      Int*,
-	      Int*,
-	      Double*);
+	      int*,
+	      int*,
+	      double*);
 
-  void sectgwgridd(const Double*,
+  void sectgwgridd(const double*,
 		   const Complex*,
-	      const Int*,
-	      const Int*,
-	      const Int*,
-	      const Int*,
-	      const Int*,
-	      const Float*,
-	      const Int*,
+	      const int*,
+	      const int*,
+	      const int*,
+	      const int*,
+	      const int*,
+	      const float*,
+	      const int*,
 	      DComplex*,
-	      const Int*,
-	      const Int*,
-	      const Int *,
-	      const Int *,
+	      const int*,
+	      const int*,
+	      const int *,
+	      const int *,
 		   //support
-	      const Int*,
-	      const Int*,
-	      const Int*,
-	      const Int*,
+	      const int*,
+	      const int*,
+	      const int*,
+	      const int*,
 	      const Complex*,
-	      const Int*,
-	      const Int*,
-		   Double*,
+	      const int*,
+	      const int*,
+		   double*,
 		   //x0
-		   const Int*,
-		   const Int*,
-		   const Int*, 
-		   const Int*, 
-		   const Int*, 
-		   const Int*,
-		   const Int*,
-		   const Int*,
+		   const int*,
+		   const int*,
+		   const int*, 
+		   const int*, 
+		   const int*, 
+		   const int*,
+		   const int*,
+		   const int*,
 		   const Complex*
 		   );
 
   //Single precision gridding
-    void sectgwgrids(const Double*,
+    void sectgwgrids(const double*,
 		   const Complex*,
-	      const Int*,
-	      const Int*,
-	      const Int*,
-	      const Int*,
-	      const Int*,
-	      const Float*,
-	      const Int*,
+	      const int*,
+	      const int*,
+	      const int*,
+	      const int*,
+	      const int*,
+	      const float*,
+	      const int*,
 	      Complex*,
-	      const Int*,
-	      const Int*,
-	      const Int *,
-	      const Int *,
+	      const int*,
+	      const int*,
+	      const int *,
+	      const int *,
 		   //support
-	      const Int*,
-	      const Int*,
-	      const Int*,
-	      const Int*,
+	      const int*,
+	      const int*,
+	      const int*,
+	      const int*,
 	      const Complex*,
-	      const Int*,
-	      const Int*,
-		   Double*,
+	      const int*,
+	      const int*,
+		   double*,
 		   //x0
-		   const Int*,
-		   const Int*,
-		   const Int*, 
-		   const Int*, 
-		   const Int*, 
-		   const Int*,
-		   const Int*,
-		   const Int*,
+		   const int*,
+		   const int*,
+		   const int*, 
+		   const int*, 
+		   const int*, 
+		   const int*,
+		   const int*,
+		   const int*,
 		   const Complex*
 		   );
 
 
-  void gwproj(const Double*,
-	      Double*,
+  void gwproj(const double*,
+	      double*,
 	      const Complex*,
-	      Int*,
-	      Int*,
-	      Int*,
-	      const Int*,
-	      const Int*,
-	      const Float*,
-	      Int*,
-	      Int*,
-	      Double*,
-	      Double*,
+	      int*,
+	      int*,
+	      int*,
+	      const int*,
+	      const int*,
+	      const float*,
+	      int*,
+	      int*,
+	      double*,
+	      double*,
 	      Complex*,
-	      Int*,
-	      Int*,
-	      Int *,
-	      Int *,
-	      const Double*,
-	      const Double*,
-	      Int*,
-	      Int*,
-	      Int*,
-	      Int*,
+	      int*,
+	      int*,
+	      int *,
+	      int *,
+	      const double*,
+	      const double*,
+	      int*,
+	      int*,
+	      int*,
+	      int*,
 	      const Complex*,
-	      Int*,
-	      Int*,
-	      Double*);
+	      int*,
+	      int*,
+	      double*);
 
-  void sectdwgrid(const Double*,
+  void sectdwgrid(const double*,
 		  Complex*,
-		  const Int*,
-		  const Int*,
-		  const Int*,
-		  const Int*,
-		  const Int*,
+		  const int*,
+		  const int*,
+		  const int*,
+		  const int*,
+		  const int*,
 		  const Complex*,
-		  const Int*,
-		  const Int*,
-		  const Int *,
-		  const Int *,
+		  const int*,
+		  const int*,
+		  const int *,
+		  const int *,
 		  //support
-		  const Int*,
-		  const Int*,
-		  const Int*,
-		  const Int*,
+		  const int*,
+		  const int*,
+		  const int*,
+		  const int*,
 		  const Complex*,
-		  const Int*,
-		  const Int*,
+		  const int*,
+		  const int*,
 		  //rbeg, rend, loc, off, phasor
-		  const Int*,
-		  const Int*,
-		  const Int*,
-		  const Int*,
+		  const int*,
+		  const int*,
+		  const int*,
+		  const int*,
 		  const Complex*);
-  void dwproj(const Double*,
-	      Double*,
+  void dwproj(const double*,
+	      double*,
 	      Complex*,
-	      Int*,
-	      Int*,
-	      const Int*,
-	      const Int*,
-	      Int*,
-	      Int*,
-	      Double*,
-	      Double*,
+	      int*,
+	      int*,
+	      const int*,
+	      const int*,
+	      int*,
+	      int*,
+	      double*,
+	      double*,
 	      const Complex*,
-	      Int*,
-	      Int*,
-	      Int *,
-	      Int *,
-	      const Double*,
-	      const Double*,
-	      Int*,
-	      Int*,
-	      Int*,
-	      Int*,
+	      int*,
+	      int*,
+	      int *,
+	      int *,
+	      const double*,
+	      const double*,
+	      int*,
+	      int*,
+	      int*,
+	      int*,
 	      const Complex*,
-	      Int*,
-	      Int*);
+	      int*,
+	      int*);
 }
-void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
+void WProjectFT::put(const VisBuffer& vb, int row, bool dopsf,
 		     FTMachine::Type type)
 {
   
@@ -783,24 +784,24 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
    Timer tim;
    tim.mark();
 
-  const Matrix<Float> *imagingweight;
+  const Matrix<float> *imagingweight;
   imagingweight=&(vb.imagingWeight());
 
   if(dopsf) type=FTMachine::PSF;
 
   Cube<Complex> data;
   //Fortran gridder need the flag as ints 
-  Cube<Int> flags;
-  Matrix<Float> elWeight;
+  Cube<int> flags;
+  Matrix<float> elWeight;
   interpolateFrequencyTogrid(vb, *imagingweight,data, flags, elWeight, type);
   
   
-  Bool iswgtCopy;
-  const Float *wgtStorage;
+  bool iswgtCopy;
+  const float *wgtStorage;
   wgtStorage=elWeight.getStorage(iswgtCopy);
 
 
-  Bool isCopy;
+  bool isCopy;
   const Complex *datStorage=0;
 
   if(!dopsf)
@@ -808,7 +809,7 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
 
 
   // If row is -1 then we pass through all rows
-  Int startRow, endRow, nRow;
+  int startRow, endRow, nRow;
   if (row==-1) {
     nRow=vb.nRow();
     startRow=0;
@@ -824,13 +825,13 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   // when null, this step takes about 50us per uvw point. This
   // is just barely noticeable for Stokes I continuum and
   // irrelevant for other cases.
-  Matrix<Double> uvw(3, vb.uvw().nelements());
+  Matrix<double> uvw(3, vb.uvw().nelements());
   uvw=0.0;
-  Vector<Double> dphase(vb.uvw().nelements());
+  Vector<double> dphase(vb.uvw().nelements());
   dphase=0.0;
   //NEGATING to correct for an image inversion problem
-  for (Int i=startRow;i<=endRow;i++) {
-    for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+  for (int i=startRow;i<=endRow;i++) {
+    for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
     uvw(2,i)=vb.uvw()(i)(2);
   }
   
@@ -840,50 +841,50 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
 
   
   // Take care of translation of Bools to Integer
-  Int idopsf=0;
+  int idopsf=0;
   if(dopsf) idopsf=1;
   
-  Vector<Int> rowFlags(vb.nRow());
+  Vector<int> rowFlags(vb.nRow());
   rowFlags=0;
   rowFlags(vb.flagRow())=true;
   if(!usezero_p) {
-    for (Int rownr=startRow; rownr<=endRow; rownr++) {
+    for (int rownr=startRow; rownr<=endRow; rownr++) {
       if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
     }
   }
   
   
-  Bool del;
+  bool del;
   //    IPosition s(flags.shape());
-  Vector<Int> s(flags.shape().nelements());
+  Vector<int> s(flags.shape().nelements());
   convertArray(s, flags.shape().asVector());
-  Int nvp=s[0];
-  Int nvc=s[1];
-  Int nvisrow=s[2];
+  int nvp=s[0];
+  int nvc=s[1];
+  int nvisrow=s[2];
 
-  Int csamp=convSampling;
+  int csamp=convSampling;
   
-  Bool uvwcopy; 
-  const Double *uvwstor=uvw.getStorage(uvwcopy);
-  Bool gridcopy;
-  Bool convcopy;
+  bool uvwcopy; 
+  const double *uvwstor=uvw.getStorage(uvwcopy);
+  bool gridcopy;
+  bool convcopy;
   const Complex *convstor=convFunc.getStorage(convcopy);
-  Cube<Int> loc(3, nvc, nRow);
-  Cube<Int> off(3, nvc, nRow);
+  Cube<int> loc(3, nvc, nRow);
+  Cube<int> off(3, nvc, nRow);
   Matrix<Complex> phasor(nvc, nRow);
-  Bool delphase;
+  bool delphase;
   Complex * phasorstor=phasor.getStorage(delphase);
-  const Double * visfreqstor=interpVisFreq_p.getStorage(del);
-  const Double * scalestor=uvScale.getStorage(del);
-  const Double * offsetstor=uvOffset.getStorage(del);
-  Bool delloc, deloff;
-  Int * locstor=loc.getStorage(delloc);
-  Int * offstor=off.getStorage(deloff);
-  const Double *dpstor=dphase.getStorage(del);
-  Double cinv=Double(1.0)/C::c;
-  Int irow;
-  Int dow=1;
-  Int nth=1;
+  const double * visfreqstor=interpVisFreq_p.getStorage(del);
+  const double * scalestor=uvScale.getStorage(del);
+  const double * offsetstor=uvOffset.getStorage(del);
+  bool delloc, deloff;
+  int * locstor=loc.getStorage(delloc);
+  int * offstor=off.getStorage(deloff);
+  const double *dpstor=dphase.getStorage(del);
+  double cinv=double(1.0)/C::c;
+  int irow;
+  int dow=1;
+  int nth=1;
 #ifdef _OPENMP
   if(numthreads_p >0){
     nth=min(numthreads_p, omp_get_max_threads());
@@ -912,9 +913,9 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
 
  }//end pragma parallel
   //Int maxx=0; 
-  Int minx=1000000;
+  int minx=1000000;
   //Int maxy=0;
-  Int miny=1000000;
+  int miny=1000000;
   //Int maxsupp=max(convSupport);
   /*loc.putStorage(locstor, delloc);
   maxx=max(loc.yzPlane(0))+convSize;
@@ -930,7 +931,7 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   //cerr << "dels " << delloc << "  " << deloff << endl;
   //cerr << "LOC " << min(loc.xzPlane(0)) << "  max " << loc.shape() << endl;
   timemass_p +=tim.real();
-  Int ixsub, iysub, icounter;
+  int ixsub, iysub, icounter;
   ixsub=1;
   iysub=1;
   if(nth > 4){
@@ -951,27 +952,27 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   //nysub=ny;
   //nxsub=maxx-minx+1;
   //nysub=maxy-miny+1;
-  Int rbeg=startRow+1;
-  Int rend=endRow+1;
-  const Int* pmapstor=polMap.getStorage(del);
-  const Int *cmapstor=chanMap.getStorage(del);
-  Int nc=nchan;
-  Int np=npol;
+  int rbeg=startRow+1;
+  int rend=endRow+1;
+  const int* pmapstor=polMap.getStorage(del);
+  const int *cmapstor=chanMap.getStorage(del);
+  int nc=nchan;
+  int np=npol;
   ////For now no limitation
   minx=0;
   miny=0; 
-  Int nxp=nx;
-  Int nyp=ny;
+  int nxp=nx;
+  int nyp=ny;
  
   
-  Int nxcopy=nx;
-  Int nycopy=ny;
+  int nxcopy=nx;
+  int nycopy=ny;
   
-  Int csize=convSize;
-   Int wcsize=wConvSize;
-  const Int * flagstor=flags.getStorage(del);
-  const Int * rowflagstor=rowFlags.getStorage(del);
-  const Int * suppstor=convSupport.getStorage(del);
+  int csize=convSize;
+   int wcsize=wConvSize;
+  const int * flagstor=flags.getStorage(del);
+  const int * rowflagstor=rowFlags.getStorage(del);
+  const int * suppstor=convSupport.getStorage(del);
   //for (Int biba=4; biba < 60; biba+=2){
   // cerr << "biba 0 " << biba << endl;
   //  ixsub=biba;
@@ -983,9 +984,9 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   //time_t now;
   //time(&now);
   
-  Vector<Int> x0p, y0p, nxpsub, nypsub;
+  Vector<int> x0p, y0p, nxpsub, nypsub;
 
-  Block<Matrix<Double> > sumwgt(ixsub*iysub);
+  Block<Matrix<double> > sumwgt(ixsub*iysub);
   //  if(timegrid_p==0.0 && dopsf){
   {
     xsect_p.resize(ixsub*iysub);
@@ -1012,7 +1013,7 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
     sumwgt[icounter].resize(sumWeight.shape());
     sumwgt[icounter].set(0.0);
   }
-  Vector<Int> xsect, ysect, nxsect, nysect;
+  Vector<int> xsect, ysect, nxsect, nysect;
   xsect=xsect_p; ysect=ysect_p; nxsect=nxsect_p; nysect=nysect_p;
   //cerr << "useDoubleGrid " << useDoubleGrid_p << endl;
   if(!useDoubleGrid_p){
@@ -1023,10 +1024,10 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
     for(icounter=0; icounter < ixsub*iysub; ++icounter){
       //Int realicounter=icounter%2==0 ? ixsub*iysub/2+icounter/2 :  ixsub*iysub/2-icounter/2-1;
       //findGridSector(nxp, nyp, ixsub, iysub, minx, miny, icounter, x0, y0, nxsub, nysub, true);
-      Int x0=xsect(icounter);
-      Int y0=ysect(icounter);
-      Int nxsub=nxsect(icounter);
-      Int nysub=nysect(icounter);
+      int x0=xsect(icounter);
+      int y0=ysect(icounter);
+      int nxsub=nxsect(icounter);
+      int nysub=nysect(icounter);
 
       sectgwgrids(uvwstor,
 	   datStorage,
@@ -1074,10 +1075,10 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
       //Int realicounter=icounter%2==0 ? ixsub*iysub/2+icounter/2 :  ixsub*iysub/2-icounter/2-1;
       // findGridSector(nxp, nyp, ixsub, iysub, minx, miny, icounter, x0, y0, nxsub, nysub, true);
       //Double wt0=omp_get_wtime();
-      Int x0=xsect(icounter);
-      Int y0=ysect(icounter);
-      Int nxsub=nxsect(icounter);
-      Int nysub=nysect(icounter);
+      int x0=xsect(icounter);
+      int y0=ysect(icounter);
+      int nxsub=nxsect(icounter);
+      int nysub=nysect(icounter);
       
        sectgwgridd(uvwstor,
 	   datStorage,
@@ -1134,7 +1135,7 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   //timegrid_p+=difftime(now1, now);
   }
 
-void WProjectFT::findGridSector(const Int& nxp, const Int& nyp, const Int& ixsub, const Int& iysub, const Int& minx, const Int& miny, const Int& icounter, Int& x0, Int& y0, Int&  nxsub, Int& nysub, const Bool linear){
+void WProjectFT::findGridSector(const int& nxp, const int& nyp, const int& ixsub, const int& iysub, const int& minx, const int& miny, const int& icounter, int& x0, int& y0, int&  nxsub, int& nysub, const bool linear){
   /* Vector<Int> ord(36);
        ord(0)=14; 
       ord(1)=15;
@@ -1165,20 +1166,20 @@ void WProjectFT::findGridSector(const Int& nxp, const Int& nyp, const Int& ixsub
          
          
       {
-	Int elrow=icounter/ixsub;
-	Int elcol=(icounter-elrow*ixsub);
+	int elrow=icounter/ixsub;
+	int elcol=(icounter-elrow*ixsub);
 	//cerr << "row "<< elrow << " col " << elcol; 
 	//nxsub=Int(floor(((ceil(fabs(float(2*elcol+1-ixsub)/2.0))-1.0)*5 +1)*nxp/36.0 + 0.5));
-	Float factor=0;
-	for (Int k=0; k < ixsub/2; ++k)
-	  factor= linear ? factor+(k+1): factor+sqrt(Float(k+1));
+	float factor=0;
+	for (int k=0; k < ixsub/2; ++k)
+	  factor= linear ? factor+(k+1): factor+sqrt(float(k+1));
 	  //factor= linear ? factor+(k+1): factor+(k+1)*(k+1)*(k+1);
 	factor *= 2.0;
 	if(linear)
-	  nxsub=Int(floor((ceil(fabs(float(2*elcol+1-ixsub)/2.0))/factor)*nxp + 0.5));
+	  nxsub=int(floor((ceil(fabs(float(2*elcol+1-ixsub)/2.0))/factor)*nxp + 0.5));
 	else
 	  //nxsub=Int(floor((ceil(fabs(float(2*elcol+1-ixsub)/2.0))*ceil(fabs(float(2*elcol+1-ixsub)/2.0))*ceil(fabs(float(2*elcol+1-ixsub)/2.0))/factor)*nxp + 0.5));
-	  nxsub=Int(floor((sqrt(ceil(fabs(float(2*elcol+1-ixsub)/2.0)))/factor)*nxp + 0.5));
+	  nxsub=int(floor((sqrt(ceil(fabs(float(2*elcol+1-ixsub)/2.0)))/factor)*nxp + 0.5));
         //cerr << nxp << " col " << elcol << " nxsub " << nxsub << endl;
 	x0=minx;
 	elcol-=1;
@@ -1186,22 +1187,22 @@ void WProjectFT::findGridSector(const Int& nxp, const Int& nyp, const Int& ixsub
 	  //x0+=Int(floor(((ceil(fabs(float(2*elcol+1-ixsub)/2.0))-1.0)*5 +1)*nxp/36.0+0.5));
 
 	  if(linear)
-	    x0+=Int(floor((ceil(fabs(float(2*elcol+1-ixsub)/2.0))/factor)*nxp + 0.5));
+	    x0+=int(floor((ceil(fabs(float(2*elcol+1-ixsub)/2.0))/factor)*nxp + 0.5));
 	  else
 	    //x0+=Int(floor((ceil(fabs(float(2*elcol+1-ixsub)/2.0))*ceil(fabs(float(2*elcol+1-ixsub)/2.0))*ceil(fabs(float(2*elcol+1-ixsub)/2.0))/factor)*nxp + 0.5));
-	    x0+=Int(floor((sqrt(ceil(fabs(float(2*elcol+1-ixsub)/2.0)))/factor)*nxp + 0.5));
+	    x0+=int(floor((sqrt(ceil(fabs(float(2*elcol+1-ixsub)/2.0)))/factor)*nxp + 0.5));
 	  elcol-=1;
 	}
 	factor=0;
-	for (Int k=0; k < iysub/2; ++k)
+	for (int k=0; k < iysub/2; ++k)
 	  //factor=linear ? factor+(k+1): factor+(k+1)*(k+1)*(k+1);
-	  factor= linear ? factor+(k+1): factor+sqrt(Float(k+1));
+	  factor= linear ? factor+(k+1): factor+sqrt(float(k+1));
 	factor *= 2.0;
 	//nysub=Int(floor(((ceil(fabs(float(2*elrow+1-iysub)/2.0))-1.0)*5 +1)*nyp/36.0+0.5));
 	if(linear)
-	  nysub=Int(floor((ceil(fabs(float(2*elrow+1-iysub)/2.0))/factor)*nyp + 0.5));
+	  nysub=int(floor((ceil(fabs(float(2*elrow+1-iysub)/2.0))/factor)*nyp + 0.5));
 	else
-	  nysub=Int(floor((sqrt(ceil(fabs(float(2*elrow+1-iysub)/2.0)))/factor)*nyp + 0.5));
+	  nysub=int(floor((sqrt(ceil(fabs(float(2*elrow+1-iysub)/2.0)))/factor)*nyp + 0.5));
 	  //nysub=Int(floor((ceil(fabs(float(2*elrow+1-iysub)/2.0))*ceil(fabs(float(2*elrow+1-iysub)/2.0))*ceil(fabs(float(2*elrow+1-iysub)/2.0))/factor)*nyp + 0.5));
 	y0=miny;
 	elrow-=1;
@@ -1209,9 +1210,9 @@ void WProjectFT::findGridSector(const Int& nxp, const Int& nyp, const Int& ixsub
 	while(elrow >=0){
 	  //y0+=Int(floor(((ceil(fabs(float(2*elrow+1-iysub)/2.0))-1.0)*5 +1)*nyp/36.0+0.5));
 	  if(linear)
-	    y0+=Int(floor((ceil(fabs(float(2*elrow+1-iysub)/2.0))/factor)*nyp + 0.5));
+	    y0+=int(floor((ceil(fabs(float(2*elrow+1-iysub)/2.0))/factor)*nyp + 0.5));
 	  else
-	    y0+=Int(floor((sqrt(ceil(fabs(float(2*elrow+1-iysub)/2.0)))/factor)*nyp + 0.5));
+	    y0+=int(floor((sqrt(ceil(fabs(float(2*elrow+1-iysub)/2.0)))/factor)*nyp + 0.5));
 	    //y0+=Int(floor((ceil(fabs(float(2*elrow+1-iysub)/2.0))*ceil(fabs(float(2*elrow+1-iysub)/2.0))*ceil(fabs(float(2*elrow+1-iysub)/2.0))/factor)*nyp + 0.5));
 	  elrow-=1;
 	}
@@ -1224,10 +1225,10 @@ void WProjectFT::findGridSector(const Int& nxp, const Int& nyp, const Int& ixsub
    
 }
 
-void WProjectFT::tweakGridSector(const Int& nx, const Int& ny, const Int& ixsub, const Int& iysub, Vector<Int>& xsect, Vector<Int>& ysect, Vector<Int>&  nxsect, Vector<Int>& nysect){
-  Vector<Int> x0, y0, nxsub, nysub;
-  Vector<Float> xcut(nx/2);
-  Vector<Float> ycut(ny/2);
+void WProjectFT::tweakGridSector(const int& nx, const int& ny, const int& ixsub, const int& iysub, Vector<int>& xsect, Vector<int>& ysect, Vector<int>&  nxsect, Vector<int>& nysect){
+  Vector<int> x0, y0, nxsub, nysub;
+  Vector<float> xcut(nx/2);
+  Vector<float> ycut(ny/2);
   if(griddedData2.nelements() >0 ){
     //cerr << "shapes " << xcut.shape() << "   gd " << amplitude(griddedData2(IPosition(4, 0, ny/2-1, 0, 0), IPosition(4, nx/2-1, ny/2-1, 0,0))).shape() << endl;
     convertArray(xcut, amplitude(griddedData2(IPosition(4, 0, ny/2-1, 0, 0), IPosition(4, nx/2-1, ny/2-1, 0,0))).reform(xcut.shape()));
@@ -1238,11 +1239,11 @@ void WProjectFT::tweakGridSector(const Int& nx, const Int& ny, const Int& ixsub,
     ycut=amplitude(griddedData(IPosition(4, nx/2-1, 0, 0, 0), IPosition(4, nx/2-1, ny/2-1, 0,0)));
   }
   //cerr << griddedData2.shape() << "   " << griddedData.shape() << endl;
-  Vector<Float> cumSumX(nx/2, 0);
+  Vector<float> cumSumX(nx/2, 0);
   //Vector<Float> cumSumX2(nx/2,0);
   cumSumX(0)=xcut(0);
   //cumSumX2(0)=cumSumX(0)*cumSumX(0);
-  Float sumX=sum(xcut);
+  float sumX=sum(xcut);
   if(sumX==0.0)
     return;
   //cerr << "sumX " << sumX << endl;
@@ -1252,11 +1253,11 @@ void WProjectFT::tweakGridSector(const Int& nx, const Int& ny, const Int& ixsub,
   nxsub.resize(ixsub);
   nxsub=0;
   x0(0)=0;
-  Int counter=1;
-  for (Int k=1; k < nx/2; ++k){
+  int counter=1;
+  for (int k=1; k < nx/2; ++k){
     cumSumX(k)=cumSumX(k-1)+xcut(k);
     //cumSumX2(k)=cumSumX(k)*cumSumX(k);
-    Float nextEdge=sumX/(Float(ixsub/2)*Float(ixsub/2))*Float(counter)*Float(counter);
+    float nextEdge=sumX/(float(ixsub/2)*float(ixsub/2))*float(counter)*float(counter);
     if(cumSumX(k-1) < nextEdge && cumSumX(k) >= nextEdge){
       x0(counter)=k;
       //cerr << counter << "    "   << k << " diff " << x0(counter)-x0(counter-1) << endl;
@@ -1267,17 +1268,17 @@ void WProjectFT::tweakGridSector(const Int& nx, const Int& ny, const Int& ixsub,
   
   x0(ixsub/2)=nx/2-1;
   nxsub(ixsub/2)=nxsub(ixsub/2-1)=nx/2-1-x0(ixsub/2-1);
-  for(Int k=ixsub/2+1; k < ixsub; ++k){
+  for(int k=ixsub/2+1; k < ixsub; ++k){
     x0(k)=x0(k-1)+ nxsub(ixsub-k);
     nxsub(k)=nxsub(ixsub-k-1);
   }
   nxsub(ixsub-1)+=1;
   
-  Vector<Float> cumSumY(ny/2, 0);
+  Vector<float> cumSumY(ny/2, 0);
   //Vector<Float> cumSumY2(ny/2,0);
   cumSumY(0)=ycut(0);
   //cumSumY2(0)=cumSumY(0)*cumSumY(0);
-  Float sumY=sum(ycut);
+  float sumY=sum(ycut);
   if(sumY==0.0)
     return;
   //sumY *=sumY;
@@ -1287,10 +1288,10 @@ void WProjectFT::tweakGridSector(const Int& nx, const Int& ny, const Int& ixsub,
   nysub=0;
   y0(0)=0;
   counter=1;
-  for (Int k=1; k < ny/2; ++k){
+  for (int k=1; k < ny/2; ++k){
     cumSumY(k)=cumSumY(k-1)+ycut(k);
     //cumSumY2(k)=cumSumY(k)*cumSumY(k);
-    Float nextEdge=sumY/(Float(iysub/2)*Float(iysub/2))*Float(counter)*Float(counter);
+    float nextEdge=sumY/(float(iysub/2)*float(iysub/2))*float(counter)*float(counter);
     if(cumSumY(k-1) < nextEdge && cumSumY(k) >= nextEdge){
       y0(counter)=k;
       nysub(counter-1)=y0(counter)-y0(counter-1);
@@ -1300,7 +1301,7 @@ void WProjectFT::tweakGridSector(const Int& nx, const Int& ny, const Int& ixsub,
  
   y0(ixsub/2)=ny/2-1;
   nysub(iysub/2)=nysub(iysub/2-1)=ny/2-1-y0(iysub/2-1);
-  for(Int k=iysub/2+1; k < iysub; ++k){
+  for(int k=iysub/2+1; k < iysub; ++k){
     y0(k)=y0(k-1)+ nysub(iysub-k);
     nysub(k)=nysub(iysub-k-1);
   }
@@ -1315,8 +1316,8 @@ void WProjectFT::tweakGridSector(const Int& nx, const Int& ny, const Int& ixsub,
   ysect.resize(ixsub*iysub);
   nxsect.resize(ixsub*iysub);
   nysect.resize(ixsub*iysub);
-  for (Int iy=0; iy < iysub; ++iy){
-    for (Int ix=0; ix< ixsub; ++ix){
+  for (int iy=0; iy < iysub; ++iy){
+    for (int ix=0; ix< ixsub; ++ix){
       
       xsect(iy*ixsub+ix)=x0[ix];
       ysect(iy*ixsub+ix)=y0[iy];
@@ -1330,13 +1331,13 @@ void WProjectFT::tweakGridSector(const Int& nx, const Int& ny, const Int& ixsub,
 }
 
 
-void WProjectFT::get(VisBuffer& vb, Int row)
+void WProjectFT::get(VisBuffer& vb, int row)
 {
   
   ///This is needed here as virtual model column may not call initializeToVis
   findConvFunction(*image, vb);
   // If row is -1 then we pass through all rows
-  Int startRow, endRow, nRow;
+  int startRow, endRow, nRow;
   if (row==-1) {
     nRow=vb.nRow();
     startRow=0;
@@ -1350,13 +1351,13 @@ void WProjectFT::get(VisBuffer& vb, Int row)
   }
   
   // Get the uvws in a form that Fortran can use
-  Matrix<Double> uvw(3, vb.uvw().nelements());
+  Matrix<double> uvw(3, vb.uvw().nelements());
   uvw=0.0;
-  Vector<Double> dphase(vb.uvw().nelements());
+  Vector<double> dphase(vb.uvw().nelements());
   dphase=0.0;
   //NEGATING to correct for an image inversion problem
-  for (Int i=startRow;i<=endRow;i++) {
-    for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+  for (int i=startRow;i<=endRow;i++) {
+    for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
     uvw(2,i)=vb.uvw()(i)(2);
   }
   
@@ -1386,59 +1387,59 @@ void WProjectFT::get(VisBuffer& vb, Int row)
     return;
 
   Cube<Complex> data;
-  Cube<Int> flags;
+  Cube<int> flags;
   getInterpolateArrays(vb, data, flags);
 
 
   
   Complex *datStorage;
-  Bool isCopy;
+  bool isCopy;
   datStorage=data.getStorage(isCopy);
 
-  Vector<Int> rowFlags(vb.nRow());
+  Vector<int> rowFlags(vb.nRow());
   rowFlags=0;
   rowFlags(vb.flagRow())=true;
   if(!usezero_p) {
-    for (Int rownr=startRow; rownr<=endRow; rownr++) {
+    for (int rownr=startRow; rownr<=endRow; rownr++) {
       if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
     }
   }
   
-  Int nvp=data.shape()(0);
-  Int nvc=data.shape()(1);
-  Int nvisrow=data.shape()(2);
-  Int nc=nchan;
-  Int np=npol;
-  Int nxp=nx;
-  Int nyp=ny;
-  Cube<Int> loc(3, nvc, nvisrow);
-  Cube<Int> off(3, nvc, nRow);
-  Int csamp=convSampling;
-  Int csize=convSize;
-  Int wcsize=wConvSize;
+  int nvp=data.shape()(0);
+  int nvc=data.shape()(1);
+  int nvisrow=data.shape()(2);
+  int nc=nchan;
+  int np=npol;
+  int nxp=nx;
+  int nyp=ny;
+  Cube<int> loc(3, nvc, nvisrow);
+  Cube<int> off(3, nvc, nRow);
+  int csamp=convSampling;
+  int csize=convSize;
+  int wcsize=wConvSize;
   Matrix<Complex> phasor(nvc, nRow);
-  Bool delphase;
-  Bool del;
+  bool delphase;
+  bool del;
   Complex * phasorstor=phasor.getStorage(delphase);
-  const Double * visfreqstor=interpVisFreq_p.getStorage(del);
-  const Double * scalestor=uvScale.getStorage(del);
-  const Double * offsetstor=uvOffset.getStorage(del);
-  Int * locstor=loc.getStorage(del);
-  Int * offstor=off.getStorage(del);
-  const Int * flagstor=flags.getStorage(del);
-  const Int * rowflagstor=rowFlags.getStorage(del);
-  const Double *dpstor=dphase.getStorage(del);
-  Bool uvwcopy; 
-  const Double *uvwstor=uvw.getStorage(uvwcopy);
-  Bool gridcopy;
+  const double * visfreqstor=interpVisFreq_p.getStorage(del);
+  const double * scalestor=uvScale.getStorage(del);
+  const double * offsetstor=uvOffset.getStorage(del);
+  int * locstor=loc.getStorage(del);
+  int * offstor=off.getStorage(del);
+  const int * flagstor=flags.getStorage(del);
+  const int * rowflagstor=rowFlags.getStorage(del);
+  const double *dpstor=dphase.getStorage(del);
+  bool uvwcopy; 
+  const double *uvwstor=uvw.getStorage(uvwcopy);
+  bool gridcopy;
   const Complex *gridstor=griddedData.getStorage(gridcopy);
-  Bool convcopy;
+  bool convcopy;
   const Complex *convstor=convFunc.getStorage(convcopy);
-  const Int* pmapstor=polMap.getStorage(del);
-  const Int *cmapstor=chanMap.getStorage(del);
-  const Int * suppstor=convSupport.getStorage(del);
-  Int irow;
-  Int nth=1;
+  const int* pmapstor=polMap.getStorage(del);
+  const int *cmapstor=chanMap.getStorage(del);
+  const int * suppstor=convSupport.getStorage(del);
+  int irow;
+  int nth=1;
 #ifdef _OPENMP
   if(numthreads_p >0){
     nth=min(numthreads_p, omp_get_max_threads());
@@ -1448,8 +1449,8 @@ void WProjectFT::get(VisBuffer& vb, Int row)
   }
   // nth=min(4,nth);
 #endif
-  Int dow=1;
-  Double cinv=Double(1.0)/C::c;
+  int dow=1;
+  double cinv=double(1.0)/C::c;
 
     #pragma omp parallel default(none) private(irow) firstprivate(visfreqstor, nvc, scalestor, offsetstor, csamp, phasorstor, uvwstor, locstor, offstor, dpstor, dow, cinv) shared(startRow, endRow) num_threads(nth) 
   {
@@ -1462,14 +1463,14 @@ void WProjectFT::get(VisBuffer& vb, Int row)
   }  
 
   }//end pragma parallel
-  Int rbeg=startRow+1;
-  Int rend=endRow+1;
-  Int npart=nth*2;
+  int rbeg=startRow+1;
+  int rend=endRow+1;
+  int npart=nth*2;
   
  Timer tim;
   tim.mark();
   
-  Int ix=0;
+  int ix=0;
   #pragma omp parallel default(none) private(ix, rbeg, rend) firstprivate(uvwstor, datStorage, flagstor, rowflagstor, convstor, pmapstor, cmapstor, gridstor, nxp, nyp, np, nc, suppstor, csamp, csize, wcsize, nvp, nvc, nvisrow, phasorstor, locstor, offstor) shared(npart) num_threads(nth)
   {
 #pragma omp for schedule(dynamic,1) 
@@ -1513,8 +1514,8 @@ void WProjectFT::get(VisBuffer& vb, Int row)
 
 // Finalize the FFT to the Sky. Here we actually do the FFT and
 // return the resulting image
-ImageInterface<Complex>& WProjectFT::getImage(Matrix<Float>& weights,
-					      Bool normalize) 
+ImageInterface<Complex>& WProjectFT::getImage(Matrix<float>& weights,
+					      bool normalize) 
 {
   //AlwaysAssert(lattice, AipsError);
   AlwaysAssert(image, AipsError);
@@ -1567,13 +1568,13 @@ ImageInterface<Complex>& WProjectFT::getImage(Matrix<Float>& weights,
     
     
     {
-      Int inx = lattice->shape()(0);
-      Int iny = lattice->shape()(1);
+      int inx = lattice->shape()(0);
+      int iny = lattice->shape()(1);
       Vector<Complex> correction(inx);
       correction=Complex(1.0, 0.0);
-      Vector<Float> sincConvX(nx);
-      for (Int ix=0;ix<nx;ix++) {
-	Float x=M_PI*Float(ix-nx/2)/(Float(nx)*Float(convSampling));
+      Vector<float> sincConvX(nx);
+      for (int ix=0;ix<nx;ix++) {
+	float x=M_PI*float(ix-nx/2)/(float(nx)*float(convSampling));
 	if(ix==nx/2) {
 	  sincConvX(ix)=1.0;
 	}
@@ -1581,9 +1582,9 @@ ImageInterface<Complex>& WProjectFT::getImage(Matrix<Float>& weights,
 	  sincConvX(ix)=sin(x)/x;
 	}
       }
-      Vector<Float> sincConvY(ny);
-      for (Int ix=0;ix<ny;ix++) {
-	Float x=M_PI*Float(ix-ny/2)/(Float(ny)*Float(convSampling));
+      Vector<float> sincConvY(ny);
+      for (int ix=0;ix<ny;ix++) {
+	float x=M_PI*float(ix-ny/2)/(float(ny)*float(convSampling));
 	if(ix==ny/2) {
 	  sincConvY(ix)=1.0;
 	}
@@ -1599,21 +1600,21 @@ ImageInterface<Complex>& WProjectFT::getImage(Matrix<Float>& weights,
       LatticeStepper lsx(lattice->shape(), cursorShape, axisPath);
       LatticeIterator<Complex> lix(*lattice, lsx);
       for(lix.reset();!lix.atEnd();lix++) {
-	Int pol=lix.position()(2);
-	Int chan=lix.position()(3);
+	int pol=lix.position()(2);
+	int chan=lix.position()(3);
 	if(weights(pol, chan)!=0.0) {
-	  Int iy=lix.position()(1);
+	  int iy=lix.position()(1);
 	  gridder->correctX1D(correction,iy);
-	  for (Int ix=0;ix<nx;ix++) {
+	  for (int ix=0;ix<nx;ix++) {
 	    correction(ix)*=sincConvX(ix)*sincConvY(iy);
 	  }
 	  lix.rwVectorCursor()/=correction;
 	  if(normalize) {
-	    Complex rnorm(Float(inx)*Float(iny)/weights(pol,chan));
+	    Complex rnorm(float(inx)*float(iny)/weights(pol,chan));
 	    lix.rwCursor()*=rnorm;
 	  }
 	  else {
-	    Complex rnorm(Float(inx)*Float(iny));
+	    Complex rnorm(float(inx)*float(iny));
 	    lix.rwCursor()*=rnorm;
 	  }
 	}
@@ -1643,8 +1644,8 @@ ImageInterface<Complex>& WProjectFT::getImage(Matrix<Float>& weights,
 }
 
 // Get weight image
-void WProjectFT::getWeightImage(ImageInterface<Float>& weightImage,
-			      Matrix<Float>& weights) 
+void WProjectFT::getWeightImage(ImageInterface<float>& weightImage,
+			      Matrix<float>& weights) 
 {
   
   logIO() << LogOrigin("WProjectFT", "getWeightImage") << LogIO::NORMAL;
@@ -1654,23 +1655,23 @@ void WProjectFT::getWeightImage(ImageInterface<Float>& weightImage,
   
   const IPosition latticeShape = weightImage.shape();
   
-  Int inx=latticeShape(0);
-  Int iny=latticeShape(1);
+  int inx=latticeShape(0);
+  int iny=latticeShape(1);
   
   IPosition loc(2, 0);
   IPosition cursorShape(4, inx, iny, 1, 1);
   IPosition axisPath(4, 0, 1, 2, 3);
   LatticeStepper lsx(latticeShape, cursorShape, axisPath);
-  LatticeIterator<Float> lix(weightImage, lsx);
+  LatticeIterator<float> lix(weightImage, lsx);
   for(lix.reset();!lix.atEnd();lix++) {
-    Int pol=lix.position()(2);
-    Int chan=lix.position()(3);
+    int pol=lix.position()(2);
+    int chan=lix.position()(3);
     lix.rwCursor()=weights(pol,chan);
   }
 }
 
-Bool WProjectFT::toRecord(String& error,
-			  RecordInterface& outRec, Bool withImage, const String diskimage)
+bool WProjectFT::toRecord(String& error,
+			  RecordInterface& outRec, bool withImage, const String diskimage)
 {  
 
   /*
@@ -1679,14 +1680,14 @@ Bool WProjectFT::toRecord(String& error,
   */
 
   // Save the current WProjectFT object to an output state record
-  Bool retval = true;
+  bool retval = true;
   //save the base class variables
   //this is a memory hog and slow on saving and recovering...better to recompute convfunctions
   /* Record wpconvrec;
   if(wpConvFunc_p->toRecord(wpconvrec))
     outRec.defineRecord("wpconvfunc", wpconvrec);
   */
-  Float elpadd=padding_p;
+  float elpadd=padding_p;
   if(toVis_p && withImage)
     elpadd=1.0;
   if(!FTMachine::toRecord(error, outRec, withImage, diskimage))
@@ -1695,11 +1696,11 @@ Bool WProjectFT::toRecord(String& error,
   outRec.define("uvscale", uvScale);
   outRec.define("uvoffset", uvOffset);
   outRec.define("istiled", isTiled);
-  outRec.define("cachesize", Int64(cachesize));
+  outRec.define("cachesize", std::int64_t(cachesize));
   outRec.define("tilesize", tilesize);
   outRec.define("maxabsdata", maxAbsData);
-  Vector<Int> center_loc(4), offset_loc(4);
-  for (Int k=0; k<4 ; k++){
+  Vector<int> center_loc(4), offset_loc(4);
+  for (int k=0; k<4 ; k++){
     center_loc(k)=centerLoc(k);
     offset_loc(k)=offsetLoc(k);
   }
@@ -1725,13 +1726,13 @@ Bool WProjectFT::toRecord(String& error,
   return retval;
 }
 
-Bool WProjectFT::fromRecord(String& error,
+bool WProjectFT::fromRecord(String& error,
 			    const RecordInterface& inRec)
 {
   if(!FTMachine::fromRecord(error, inRec))
     return false;
   machineName_p="WProjectFT";
-  Bool retval = true;
+  bool retval = true;
   imageCache=0; lattice=0; arrayLattice=0;
   inRec.get("uvscale", uvScale);
   inRec.get("uvoffset", uvOffset);
@@ -1739,10 +1740,10 @@ Bool WProjectFT::fromRecord(String& error,
   cachesize=inRec.asInt64("cachesize");
   inRec.get("tilesize", tilesize);
   inRec.get("maxabsdata", maxAbsData);
-  Vector<Int> center_loc(4), offset_loc(4);
+  Vector<int> center_loc(4), offset_loc(4);
   inRec.get("centerloc", center_loc);
   inRec.get("offsetloc", offset_loc);
-  uInt ndim4 = 4;
+  unsigned int ndim4 = 4;
   centerLoc=IPosition(ndim4, center_loc(0), center_loc(1), center_loc(2), 
 		      center_loc(3));
   offsetLoc=IPosition(ndim4, offset_loc(0), offset_loc(1), offset_loc(2), 
@@ -1790,7 +1791,7 @@ void WProjectFT::ok() {
 void WProjectFT::makeImage(FTMachine::Type type, 
 			 VisSet& vs,
 			 ImageInterface<Complex>& theImage,
-			 Matrix<Float>& weight) {
+			 Matrix<float>& weight) {
   
   
   logIO() << LogOrigin("WProjectFT", "makeImage") << LogIO::NORMAL;
@@ -1860,27 +1861,27 @@ String WProjectFT::name() const {
 
 }
 
-  void WProjectFT::wStat(ROVisibilityIterator& vi, Double& minW, Double& maxW, Double& rmsW){
+  void WProjectFT::wStat(ROVisibilityIterator& vi, double& minW, double& maxW, double& rmsW){
      VisBuffer vb(vi);
     maxW=0.0;
     minW=1e99;
-    Double nval=0;
+    double nval=0;
     rmsW=0.0;
     for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
       for (vi.origin();vi.more();vi++) {
 	maxW=max(maxW, max(abs(vb.uvwMat().row(2)*max(vb.frequency())))/C::c);
 	minW=min(minW, min(abs(vb.uvwMat().row(2)*min(vb.frequency())))/C::c);
 	///////////some shenanigans as some compilers is confusing * operator for vector
-	Vector<Double> elw;
+	Vector<double> elw;
 	elw=vb.uvwMat().row(2);
 	elw*=vb.uvwMat().row(2);
 	//////////////////////////////////////////////////
 	rmsW+=sum(elw);
 
-	nval+=Double(vb.nRow());
+	nval+=double(vb.nRow());
       }
     }
-    rmsW=sqrt(rmsW/Double(nval))*max(vb.frequency())/C::c;
+    rmsW=sqrt(rmsW/double(nval))*max(vb.frequency())/C::c;
 
   }
 

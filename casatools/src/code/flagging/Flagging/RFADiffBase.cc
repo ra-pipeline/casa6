@@ -35,7 +35,7 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-Bool RFADiffBase::dummy_Bool;
+bool RFADiffBase::dummy_Bool;
 
 // -----------------------------------------------------------------------
 // RFADiffBase constructor
@@ -68,9 +68,9 @@ const RecordInterface & RFADiffBase::getDefaults ()
   if( !rec.nfields() )
   {
     rec = RFAFlagCubeBase::getDefaults();
-    rec.define(RF_THR,(Double)5);
-    rec.define(RF_ROW_THR,(Double)10);
-    rec.define(RF_ROW_HW,(Int)6);
+    rec.define(RF_THR,(double)5);
+    rec.define(RF_ROW_THR,(double)10);
+    rec.define(RF_ROW_HW,(int)6);
     rec.define(RF_ROW_DISABLE,false);
     rec.setComment(RF_THR,"Pixel flagging threshold, in AADs");
     rec.setComment(RF_ROW_THR,"Row flagging threshold, in AADs");
@@ -95,7 +95,7 @@ String RFADiffBase::getDesc ()
   return str+" "+RFAFlagCubeBase::getDesc();
 }
 
-uInt RFADiffBase::estimateMemoryUse ()
+unsigned int RFADiffBase::estimateMemoryUse ()
 {
   return diff.estimateMemoryUse(num(CHAN),num(IFR),num(TIME)) + 
         RFAFlagCubeBase::estimateMemoryUse() + 2;
@@ -105,7 +105,7 @@ uInt RFADiffBase::estimateMemoryUse ()
 // RFADiffBase::newChunk
 // Sets up for new chunk of data
 // -----------------------------------------------------------------------
-Bool RFADiffBase::newChunk (Int &maxmem)
+bool RFADiffBase::newChunk (int &maxmem)
 {
 // compute correlations mask
   corrmask = newCorrMask();
@@ -116,7 +116,7 @@ Bool RFADiffBase::newChunk (Int &maxmem)
   }
 // memory management. Estimate the max memory use for the diff 
 // lattice, plus a 5% margin
-  Int mmdiff = (Int)(1.05*diff.estimateMemoryUse(num(CHAN),num(IFR),num(TIME)));
+  int mmdiff = (int)(1.05*diff.estimateMemoryUse(num(CHAN),num(IFR),num(TIME)));
   // sufficient memory? reserve it
   if( maxmem>mmdiff ) 
     maxmem -= mmdiff;  
@@ -185,7 +185,7 @@ void RFADiffBase::startDry (bool verbose)
 // Default version of iter time just keeps the diff and flag lattices
 // in sync with the time slot.
 // -----------------------------------------------------------------------
-RFA::IterMode RFADiffBase::iterTime (uInt it)
+RFA::IterMode RFADiffBase::iterTime (unsigned int it)
 {
   RFAFlagCubeBase::iterTime(it);
   diff.advance(it);
@@ -196,29 +196,29 @@ RFA::IterMode RFADiffBase::iterTime (uInt it)
 // RFADiffBase::iterDry
 // Dry run iterator: recomputes the AAD and does flagging
 // -----------------------------------------------------------------------
-RFA::IterMode RFADiffBase::iterDry ( uInt it )
+RFA::IterMode RFADiffBase::iterDry ( unsigned int it )
 {
   RFAFlagCubeBase::iterDry(it);
   diff.advance(it);
   
-  for( uInt ifr=0; ifr<num(IFR); ifr++ ) // outer loop over IFRs
+  for( unsigned int ifr=0; ifr<num(IFR); ifr++ ) // outer loop over IFRs
   {
     if( flag.rowFlagged(ifr,it) ) // skip if whole row is flagged
     {
       continue;
     }
-    Float thr = clip_level*rowclipper.sigma0(ifr,it);
+    float thr = clip_level*rowclipper.sigma0(ifr,it);
     idiffrow=0;
-    Bool updated=false;
-    for( uInt ich=0; ich<num(CHAN); ich++ ) // loop over channels
+    bool updated=false;
+    for( unsigned int ich=0; ich<num(CHAN); ich++ ) // loop over channels
     {
       if( flag.preFlagged(ich,ifr) ) // skip pixel if pre-flagged
         continue;
 
-      Float d = diff(ich,ifr);
+      float d = diff(ich,ifr);
       if( d > thr )   // should be clipped?
       {
-        Bool res = flag.setFlag(ich,ifr);
+        bool res = flag.setFlag(ich,ifr);
         updated |= res;
       }
       else
@@ -240,7 +240,7 @@ RFA::IterMode RFADiffBase::iterDry ( uInt it )
 RFA::IterMode RFADiffBase::endData ()
 {
   RFAFlagCubeBase::endData();
-  uInt dum;
+  unsigned int dum;
   rowclipper.updateSigma(dum, dum, true, false);
   
   return RFA::DRY;
@@ -252,8 +252,8 @@ RFA::IterMode RFADiffBase::endDry ()
 {
   RFAFlagCubeBase::endDry();
 // update the reference AAD
-  uInt ifrmax,itmax;
-  Float dmax =   rowclipper.updateSigma(ifrmax,itmax, true, false);
+  unsigned int ifrmax,itmax;
+  float dmax =   rowclipper.updateSigma(ifrmax,itmax, true, false);
   
   dprintf(os,"Max diff (%f) at ifr %d (%s), it %d: new sigma is %f\n",
       dmax,ifrmax,chunk.ifrString(ifrmax).c_str(),itmax,rowclipper.sigma0(ifrmax,itmax));
@@ -266,17 +266,17 @@ RFA::IterMode RFADiffBase::endDry ()
   return RFA::DRY;
 }
 
-void RFADiffBase::startDataRow (uInt)
+void RFADiffBase::startDataRow (unsigned int)
 {
   idiffrow=0;
 }
 
-void RFADiffBase::endDataRow (uInt ifr)
+void RFADiffBase::endDataRow (unsigned int ifr)
 {
 //  if( !idiffrow )
 //    dprintf(os,"No data points at ifr %d\n",ifr);
-  Float sigma = idiffrow ? median( diffrow( Slice(0,idiffrow) ) ) : -1;
-  uInt it = diff.position();
+  float sigma = idiffrow ? median( diffrow( Slice(0,idiffrow) ) ) : -1;
+  unsigned int it = diff.position();
   rowclipper.setSigma(ifr,it,sigma);
 }
 
@@ -289,11 +289,11 @@ void RFADiffBase::endDataRow (uInt ifr)
 // Returns the threshold used for flagging, or 0 if no threshold is
 // yet available.
 // -----------------------------------------------------------------------
-Float RFADiffBase::setDiff ( uInt ich,uInt ifr,Float d,Bool &flagged )
+float RFADiffBase::setDiff ( unsigned int ich,unsigned int ifr,float d,bool &flagged )
 {
-  Float thr = 0;
+  float thr = 0;
   d = abs(d);
-  uInt it = diff.position();
+  unsigned int it = diff.position();
   
   // write diff to lattice
   diff(ich,ifr) = d;
@@ -363,7 +363,7 @@ const RecordInterface & RFADiffMapBase::getDefaults ()
 // RFADiffMapBase::iterTime
 // Sets up mapper
 // -----------------------------------------------------------------------
-RFA::IterMode RFADiffMapBase::iterTime (uInt it)
+RFA::IterMode RFADiffMapBase::iterTime (unsigned int it)
 {
   setupMapper();
   return RFADiffBase::iterTime(it);

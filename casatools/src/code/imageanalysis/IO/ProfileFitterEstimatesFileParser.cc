@@ -81,7 +81,7 @@ void ProfileFitterEstimatesFileParser::_parseFile(
 
 	RegularFileIO fileIO(myFile);
 	// I doubt a genuine estimates file will ever have this many characters
-	Int bufSize = 4096;
+	int bufSize = 4096;
 	char *buffer = new char[bufSize];
 	int nRead;
 
@@ -102,7 +102,7 @@ void ProfileFitterEstimatesFileParser::_parseFile(
 			// ignore comments and blank lines
 			continue;
 		}
-		uInt commaCount = std::count((*iter).begin(), (*iter).end(), ',');
+		unsigned int commaCount = std::count((*iter).begin(), (*iter).end(), ',');
 		if (commaCount < 2 || commaCount > 3) {
 			_log << "bad format for line " << *iter << LogIO::EXCEPTION;
 		}
@@ -157,7 +157,7 @@ void ProfileFitterEstimatesFileParser::_parseFile(
 }
 
 void ProfileFitterEstimatesFileParser::_createSpectralList() {
-	for (uInt i=0; i<_peakValues.size(); i++) {
+	for (unsigned int i=0; i<_peakValues.size(); i++) {
 		GaussianSpectralElement se(
 			_peakValues[i],
 			_centerValues[i],

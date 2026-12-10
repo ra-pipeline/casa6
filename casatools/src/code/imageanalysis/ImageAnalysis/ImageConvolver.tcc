@@ -82,8 +82,8 @@ void ImageConvolver<T>::convolve(casacore::LogIO& os,
                                  casacore::ImageInterface<T>& imageOut,
                                  const casacore::ImageInterface<T>& imageIn,
                                  const casacore::ImageInterface<T>& kernel,
-                                 ScaleTypes scaleType, casacore::Double scale,
-                                 casacore::Bool copyMiscellaneous, casacore::Bool warnOnly)
+                                 ScaleTypes scaleType, double scale,
+                                 bool copyMiscellaneous, bool warnOnly)
 {
 // Check Coordinates
     checkCoordinates (os, imageIn.coordinates(), kernel.coordinates(),
@@ -100,8 +100,8 @@ void ImageConvolver<T>::convolve(casacore::LogIO& os,
                                  casacore::ImageInterface<T>& imageOut,
                                  const casacore::ImageInterface<T>& imageIn,
                                  const casacore::Array<T>& kernel,
-                                 ScaleTypes scaleType, casacore::Double scale,
-                                 casacore::Bool copyMiscellaneous)
+                                 ScaleTypes scaleType, double scale,
+                                 bool copyMiscellaneous)
 {
     casacore::ArrayLattice<T> kernelLattice(kernel);
     convolve (os, imageOut, imageIn, kernelLattice, 
@@ -114,8 +114,8 @@ void ImageConvolver<T>::convolve(casacore::LogIO& os,
                                  casacore::ImageInterface<T>& imageOut,
                                  const casacore::ImageInterface<T>& imageIn,
                                  const casacore::Lattice<T>& kernel,
-                                 ScaleTypes scaleType, casacore::Double scale,
-                                 casacore::Bool copyMiscellaneous)
+                                 ScaleTypes scaleType, double scale,
+                                 bool copyMiscellaneous)
 {
 
 // Check
@@ -205,26 +205,26 @@ void ImageConvolver<T>::makeMask(casacore::ImageInterface<T>& out, casacore::Log
 template <class T>
 void ImageConvolver<T>::checkCoordinates (casacore::LogIO& os, const casacore::CoordinateSystem& cSysImage,
                                           const casacore::CoordinateSystem& cSysKernel,
-                                          casacore::Bool warnOnly) const
+                                          bool warnOnly) const
 {
-   const casacore::uInt nPixelAxesK = cSysKernel.nPixelAxes();
-   const casacore::uInt nPixelAxesI = cSysImage.nPixelAxes();
+   const unsigned int nPixelAxesK = cSysKernel.nPixelAxes();
+   const unsigned int nPixelAxesI = cSysImage.nPixelAxes();
    if (nPixelAxesK > nPixelAxesI) {
         os << "Kernel has more pixel axes than the image" << casacore::LogIO::EXCEPTION;
     }
 //
-   const casacore::uInt nWorldAxesK = cSysKernel.nWorldAxes();
-   const casacore::uInt nWorldAxesI = cSysImage.nWorldAxes();
+   const unsigned int nWorldAxesK = cSysKernel.nWorldAxes();
+   const unsigned int nWorldAxesI = cSysImage.nWorldAxes();
    if (nWorldAxesK > nWorldAxesI) {
         os << "Kernel has more world axes than the image" << casacore::LogIO::EXCEPTION;
     }
 //
-   const casacore::Vector<casacore::Double>& incrI = cSysImage.increment();
-   const casacore::Vector<casacore::Double>& incrK = cSysKernel.increment();
+   const casacore::Vector<double>& incrI = cSysImage.increment();
+   const casacore::Vector<double>& incrK = cSysKernel.increment();
    const casacore::Vector<casacore::String>& unitI = cSysImage.worldAxisUnits();
    const casacore::Vector<casacore::String>& unitK = cSysKernel.worldAxisUnits();
 //
-   for (casacore::uInt i=0; i<nWorldAxesK; i++) {
+   for (unsigned int i=0; i<nWorldAxesK; i++) {
 
 // Compare casacore::Coordinate types and reference
 
@@ -253,8 +253,8 @@ void ImageConvolver<T>::checkCoordinates (casacore::LogIO& os, const casacore::C
 // values in the LinearTransform inside the coordinate.  Should really
 // convert some values...  See how we go.
 
-      casacore::Quantum<casacore::Double> q2(incrK[i], u2);
-      casacore::Double val2 = q2.getValue(u1);
+      casacore::Quantum<double> q2(incrK[i], u2);
+      double val2 = q2.getValue(u1);
       if (!casacore::near(incrI[i], val2, 1.0e-6)) {
          if (warnOnly) {
             os << casacore::LogIO::WARN << "Axis increments are not consistent for axis " << i+1 << casacore::LogIO::POST;

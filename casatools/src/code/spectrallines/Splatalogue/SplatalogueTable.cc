@@ -70,7 +70,7 @@ const String SplatalogueTable::RECORD_EU = "eu";
 const String SplatalogueTable::RECORD_LINE_LIST = "linelist";
 
 SplatalogueTable::SplatalogueTable(
-	SetupNewTable& snt, uInt nrow,
+	SetupNewTable& snt, unsigned int nrow,
 	const String& freqUnit, const String& smu2Unit,
 	const String& elUnit, const String& euUnit  
 ) : Table(snt, nrow), _freqUnit(freqUnit), _smu2Unit(smu2Unit),
@@ -96,15 +96,15 @@ String SplatalogueTable::getFrequencyUnit() const {
 
 String SplatalogueTable::list() const {
 	ScalarColumn<String> species(*this, SPECIES);
-	ScalarColumn<Bool> recommended(*this, RECOMMENDED);
+	ScalarColumn<bool> recommended(*this, RECOMMENDED);
 	ScalarColumn<String> chemName(*this, CHEMICAL_NAME);
-	ScalarColumn<Double> freq(*this, FREQUENCY);
+	ScalarColumn<double> freq(*this, FREQUENCY);
 	ScalarColumn<String> qns(*this, QUANTUM_NUMBERS);
-	ScalarColumn<Float> intensity(*this, INTENSITY);
-	ScalarColumn<Float> smu2(*this, SMU2);
-	ScalarColumn<Float> logA(*this, LOGA);
-	ScalarColumn<Float> el(*this, EL);
-	ScalarColumn<Float> eu(*this, EU);
+	ScalarColumn<float> intensity(*this, INTENSITY);
+	ScalarColumn<float> smu2(*this, SMU2);
+	ScalarColumn<float> logA(*this, LOGA);
+	ScalarColumn<float> el(*this, EL);
+	ScalarColumn<float> eu(*this, EU);
 	ScalarColumn<String> linelist(*this, LINELIST);
 
 	char cspecies[15], crec[11], cchemName[21], cfreq[12], cqns[21],
@@ -117,7 +117,7 @@ String SplatalogueTable::list() const {
 		<< QUANTUM_NUMBERS << "  " << INTENSITY << "      "
 		<< SMU2 << "      " << LOGA << "        "
 		<< EL  << "        " << EU << "  " << LINELIST << endl;
-    for (uInt i=0; i<nrow(); i++) {
+    for (unsigned int i=0; i<nrow(); i++) {
         sprintf(cspecies, "%-14.14s", species.asString(i).c_str());
     	rec = recommended.asBool(i) ? "*" : " ";
         sprintf(crec, "%10.10s", rec.c_str());
@@ -170,15 +170,15 @@ extract (const TableExprNode & col, Extractor extractor)
 Record SplatalogueTable::toRecord() const {
 
 	Array<String> species = Kluge<String>::extract (col(SPECIES), & TableExprNode::getColumnString);
-	Array<Bool> recommended = Kluge<Bool>::extract (col(RECOMMENDED), & TableExprNode::getColumnBool);
+	Array<bool> recommended = Kluge<bool>::extract (col(RECOMMENDED), & TableExprNode::getColumnBool);
 	Array<String> chemName = Kluge<String>::extract (col(CHEMICAL_NAME), & TableExprNode::getColumnString);
-	Array<Double> freq = Kluge<Double>::extract (col(FREQUENCY), & TableExprNode::getColumnDouble);
+	Array<double> freq = Kluge<double>::extract (col(FREQUENCY), & TableExprNode::getColumnDouble);
 	Array<String> qns = Kluge<String>::extract (col(QUANTUM_NUMBERS), & TableExprNode::getColumnString);
-	Array<Float> intensity = Kluge<Float>::extract (col(INTENSITY), & TableExprNode::getColumnFloat);
-	Array<Float> smu2 = Kluge<Float>::extract (col(SMU2), & TableExprNode::getColumnFloat);
-	Array<Float> loga = Kluge<Float>::extract (col(LOGA), & TableExprNode::getColumnFloat);
-	Array<Float> el = Kluge<Float>::extract (col(EL), & TableExprNode::getColumnFloat);
-	Array<Float> eu = Kluge<Float>::extract (col(EU), & TableExprNode::getColumnFloat);
+	Array<float> intensity = Kluge<float>::extract (col(INTENSITY), & TableExprNode::getColumnFloat);
+	Array<float> smu2 = Kluge<float>::extract (col(SMU2), & TableExprNode::getColumnFloat);
+	Array<float> loga = Kluge<float>::extract (col(LOGA), & TableExprNode::getColumnFloat);
+	Array<float> el = Kluge<float>::extract (col(EL), & TableExprNode::getColumnFloat);
+	Array<float> eu = Kluge<float>::extract (col(EU), & TableExprNode::getColumnFloat);
 	Array<String> linelist = Kluge<String>::extract (col(LINELIST), & TableExprNode::getColumnString);
 
 //	Array<String> species = col(SPECIES).getColumnString();
@@ -206,7 +206,7 @@ Record SplatalogueTable::toRecord() const {
 	qel.define(RECORD_UNIT, _elUnit);
 	Record qeu = qSmu2;
 	qeu.define(RECORD_UNIT, _euUnit);
-	for (uInt i=0; i<species.size(); i++) {
+	for (unsigned int i=0; i<species.size(); i++) {
 		idx[0] = i;
 		Record line;
 		line.define(RECORD_SPECIES, species(idx));
@@ -229,7 +229,7 @@ Record SplatalogueTable::toRecord() const {
 	return rec;
 }
 
-void SplatalogueTable::_construct(const Bool setup) {
+void SplatalogueTable::_construct(const bool setup) {
 	if (
 		! setup
 		&& (
@@ -260,7 +260,7 @@ void SplatalogueTable::_construct(const Bool setup) {
 		Vector<String>::const_iterator riter=reqColNames.begin();
 			riter!=reqColNames.end(); riter++
 	) {
-		Bool found = false;
+		bool found = false;
 		for (
 			Vector<String>::const_iterator iter=colNames.begin();
 				iter!=colNames.end(); iter++
@@ -276,26 +276,26 @@ void SplatalogueTable::_construct(const Bool setup) {
 	}
 	// TODO also check column data types
 	if (setup) {
-		Bool writable = isWritable();
+		bool writable = isWritable();
 		if (! writable) {
 			reopenRW();
 		}
 		_addKeywords();
 	}
 	else {
-		ScalarColumn<Double> freq(*this, FREQUENCY);
+		ScalarColumn<double> freq(*this, FREQUENCY);
 		_freqUnit = freq.keywordSet().asString("Unit");
-		ScalarColumn<Float> smu2(*this, SMU2);
+		ScalarColumn<float> smu2(*this, SMU2);
 		_smu2Unit = smu2.keywordSet().asString("Unit");
 		if (_smu2Unit.empty()) {
 			_smu2Unit = "Debye2";
 		}
-		ScalarColumn<Float> el(*this, EL);
+		ScalarColumn<float> el(*this, EL);
 		_elUnit = el.keywordSet().asString("Unit");
 		if (_elUnit.empty()) {
 			_elUnit = "K";
 		}
-		ScalarColumn<Float> eu(*this, EU);
+		ScalarColumn<float> eu(*this, EU);
 		_euUnit = eu.keywordSet().asString("Unit");
 		if (_euUnit.empty()) {
 			_euUnit = "K";
@@ -308,13 +308,13 @@ void SplatalogueTable::_addKeywords() {
 	if (_freqUnit.empty()) {
 		_freqUnit = "GHz";
 	}
-	ScalarColumn<Double> freq(*this, FREQUENCY);
+	ScalarColumn<double> freq(*this, FREQUENCY);
 	freq.rwKeywordSet().define("Unit", _freqUnit);
-	ScalarColumn<Float> smu2(*this, SMU2);
+	ScalarColumn<float> smu2(*this, SMU2);
 	smu2.rwKeywordSet().define("Unit", _smu2Unit);
-	ScalarColumn<Float> el(*this, EL);
+	ScalarColumn<float> el(*this, EL);
 	el.rwKeywordSet().define("Unit", _elUnit);
-	ScalarColumn<Float> eu(*this, EU);
+	ScalarColumn<float> eu(*this, EU);
 	eu.rwKeywordSet().define("Unit", _euUnit);
 	rwKeywordSet().define(ISSPLAT, true);
 	Time now;

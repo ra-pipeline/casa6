@@ -22,8 +22,8 @@ struct ProcessorRecord {
   // mandatory
   casacore::String type;
   casacore::String sub_type;
-  casacore::Int type_id;
-  casacore::Int mode_id;
+  int type_id;
+  int mode_id;
 
   // method
   void clear() {
@@ -45,7 +45,7 @@ struct ProcessorRecord {
     table.addRow(1, true);
   }
 
-  casacore::Bool fill(casacore::uInt irow, AssociatingColumns &columns) {
+  bool fill(unsigned int irow, AssociatingColumns &columns) {
     if (columns.nrow() <= irow) {
       return false;
     }

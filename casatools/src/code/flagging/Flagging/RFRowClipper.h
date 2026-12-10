@@ -68,52 +68,52 @@ public:
   // construct from a chunk accessor and flag cube. Clip is the clipping
   // level, HW is the sliding median window half-width, MAXP is maximum
   // iterative passes.
-  RFRowClipper  ( RFChunkStats &chunk,RFFlagCube &flag,casacore::Float clip,casacore::uInt hw=6,casacore::uInt maxp=5 );
+  RFRowClipper  ( RFChunkStats &chunk,RFFlagCube &flag,float clip,unsigned int hw=6,unsigned int maxp=5 );
   // destructor
   ~RFRowClipper () {}; 
   
   // initialize for an [NI,NT] matrix
-  void init     ( casacore::uInt ni,casacore::uInt nt );
+  void init     ( unsigned int ni,unsigned int nt );
   // deallocate matrices
   void cleanup  ();
   // reset at start of pass
   void reset    ();
   
   // returns the current noise estimate
-  casacore::Float sigma0   ( casacore::uInt ifr,casacore::uInt it );
+  float sigma0   ( unsigned int ifr,unsigned int it );
   // sets a new noise estimate
-  void  setSigma ( casacore::uInt ifr,casacore::uInt it,casacore::Float level );
+  void  setSigma ( unsigned int ifr,unsigned int it,float level );
   // marks a noise estimate as updated without changing it
-  void  markSigma ( casacore::uInt ifr );
+  void  markSigma ( unsigned int ifr );
 
   // recompute updated estimates and optionally do row flagging
-  casacore::Float updateSigma (casacore::uInt &ifrmax,casacore::uInt &itmax,casacore::Bool flagrows = true, bool clear_flags = true );
+  float updateSigma (unsigned int &ifrmax,unsigned int &itmax,bool flagrows = true, bool clear_flags = true );
         
 private:
   RFChunkStats &chunk;
   RFFlagCube   &flag;
-  casacore::Float clip_level;
-  casacore::uInt halfwin,maxpass;
+  float clip_level;
+  unsigned int halfwin,maxpass;
   
-  casacore::uInt nifr,ntime;
-  casacore::Matrix<casacore::Float> sig,sig0;
-  casacore::Vector<casacore::Bool> sigupdated;
+  unsigned int nifr,ntime;
+  casacore::Matrix<float> sig,sig0;
+  casacore::Vector<bool> sigupdated;
   
   casacore::LogIO &os;
 };
 
-inline casacore::Float RFRowClipper::sigma0 (casacore::uInt ifr,casacore::uInt it)
+inline float RFRowClipper::sigma0 (unsigned int ifr,unsigned int it)
 {
   return sig0(it,ifr);
 }
 
-inline void RFRowClipper::setSigma (casacore::uInt ifr,casacore::uInt it,casacore::Float level) 
+inline void RFRowClipper::setSigma (unsigned int ifr,unsigned int it,float level) 
 {
   sig(it,ifr) = level;
   sigupdated(ifr) = true;
 }
 
-inline void RFRowClipper::markSigma (casacore::uInt ifr) 
+inline void RFRowClipper::markSigma (unsigned int ifr) 
 {
   sigupdated(ifr) = true;
 }

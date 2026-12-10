@@ -239,7 +239,7 @@ class CalStats {
         AXIS eAxisIterUserID; // User-defined iteration axis ID
         AXIS eAxisNonIterID;  // Non-iteration axis ID
         casacore::String sFeed;         // FEED axis value
-        casacore::Double dAxisIterUser; // User-defined iteration axis value
+        double dAxisIterUser; // User-defined iteration axis value
         AXES( void );
         AXES( const AXES& oAxes );
         ~AXES( void );
@@ -249,10 +249,10 @@ class CalStats {
     // DATA nested class
     class DATA {
       public:
-        casacore::Vector<casacore::Double> oAbs;      // The abscissae (non-iteration axis values) 
-        casacore::Vector<casacore::Double> oValue;    // The values
-        casacore::Vector<casacore::Double> oValueErr; // The value errors
-        casacore::Vector<casacore::Bool> oFlag;       // The flags
+        casacore::Vector<double> oAbs;      // The abscissae (non-iteration axis values) 
+        casacore::Vector<double> oValue;    // The values
+        casacore::Vector<double> oValueErr; // The value errors
+        casacore::Vector<bool> oFlag;       // The flags
         DATA( void );
         DATA( const DATA& oDataIn );
         ~DATA( void );
@@ -284,9 +284,9 @@ class CalStats {
     };
 
     // Generic constructor
-    CalStats( const casacore::Cube<casacore::Double>& oValue, const casacore::Cube<casacore::Double>& oValueErr,
-        const casacore::Cube<casacore::Bool>& oFlag, const casacore::Vector<casacore::String>& oFeed,
-        const casacore::Vector<casacore::Double>& oFrequency, const casacore::Vector<casacore::Double>& oTime,
+    CalStats( const casacore::Cube<double>& oValue, const casacore::Cube<double>& oValueErr,
+        const casacore::Cube<bool>& oFlag, const casacore::Vector<casacore::String>& oFeed,
+        const casacore::Vector<double>& oFrequency, const casacore::Vector<double>& oTime,
         const AXIS& eAxisIterUser );
 
     // Copy constructor and operator=() function
@@ -302,16 +302,16 @@ class CalStats {
 
     // Axis value states
     casacore::Vector<casacore::String> axisIterFeed( void ) const;
-    casacore::Vector<casacore::Double> axisIterUser( void ) const;
-    casacore::Vector<casacore::Double> axisNonIter( void ) const;
+    casacore::Vector<double> axisIterUser( void ) const;
+    casacore::Vector<double> axisNonIter( void ) const;
 
     // Output statistics cube shape state
     casacore::IPosition statsShape( void ) const;
 
     // casacore::Input data states
-    casacore::Cube<casacore::Double>& value( void ) const;
-    casacore::Cube<casacore::Double>& valueErr( void ) const;
-    casacore::Cube<casacore::Bool>& flag( void ) const;
+    casacore::Cube<double>& value( void ) const;
+    casacore::Cube<double>& valueErr( void ) const;
+    casacore::Cube<bool>& flag( void ) const;
 
     // The axis names
     static casacore::String axisName( const AXIS& eAxis );
@@ -322,9 +322,9 @@ class CalStats {
     // stats() is the main user interface and statsWrap() is the supporting
     // wrapper.
     template <typename T> casacore::Matrix<OUT<T> > stats( const ARG<T>& oArg );
-    template <typename T> T statsWrap( const casacore::Vector<casacore::Double>& oAbs,
-        const casacore::Vector<casacore::Double>& oValue, const casacore::Vector<casacore::Double>& oValueErr,
-        casacore::Vector<casacore::Bool>& oFlag, const ARG<T>& oArg );
+    template <typename T> T statsWrap( const casacore::Vector<double>& oAbs,
+        const casacore::Vector<double>& oValue, const casacore::Vector<double>& oValueErr,
+        casacore::Vector<bool>& oFlag, const ARG<T>& oArg );
 
   protected:
 
@@ -336,21 +336,21 @@ class CalStats {
 
     // Internal copies of the iteration and non-iteration axis values
     casacore::Vector<casacore::String> oAxisIterFeed; // Feed axis iteration axis values
-    casacore::Vector<casacore::Double> oAxisIterUser; // User-defined iteration axis values
-    casacore::Vector<casacore::Double> oAxisNonIter;  // Non-iteration axis values
+    casacore::Vector<double> oAxisIterUser; // User-defined iteration axis values
+    casacore::Vector<double> oAxisNonIter;  // Non-iteration axis values
 
     // Shape of the output statistics cubes
     casacore::IPosition oStatsShape;
 
     // Internal copies of input parameter cubes
-    casacore::Cube<casacore::Double>* poValue;
-    casacore::Cube<casacore::Double>* poValueErr;
-    casacore::Cube<casacore::Bool>* poFlag;
+    casacore::Cube<double>* poValue;
+    casacore::Cube<double>* poValueErr;
+    casacore::Cube<bool>* poFlag;
 
     // casacore::Input parameter cube iterators
-    casacore::ArrayIterator<casacore::Double>* poValueIter;
-    casacore::ArrayIterator<casacore::Double>* poValueErrIter;
-    casacore::ArrayIterator<casacore::Bool>* poFlagIter;
+    casacore::ArrayIterator<double>* poValueIter;
+    casacore::ArrayIterator<double>* poValueErrIter;
+    casacore::ArrayIterator<bool>* poFlagIter;
 
     // Unused constructor
     CalStats( void );
@@ -486,13 +486,13 @@ casacore::Matrix<CalStats::OUT<T>> CalStats::stats( const CalStats::ARG<T>& oArg
 
     casacore::IPosition oPos( poValueIter->pos() );
 
-    casacore::uInt uiLength = poValueIter->array().nelements();
+    unsigned int uiLength = poValueIter->array().nelements();
     casacore::IPosition oShape( 1, uiLength );
 
-    casacore::Vector<casacore::Double> oAbs( oAxisNonIter.copy() );
-    casacore::Vector<casacore::Double> oValue( poValueIter->array().copy().reform(oShape) );
-    casacore::Vector<casacore::Double> oValueErr( poValueErrIter->array().copy().reform(oShape) );
-    casacore::Vector<casacore::Bool> oFlag( poFlagIter->array().copy().reform(oShape) );
+    casacore::Vector<double> oAbs( oAxisNonIter.copy() );
+    casacore::Vector<double> oValue( poValueIter->array().copy().reform(oShape) );
+    casacore::Vector<double> oValueErr( poValueErrIter->array().copy().reform(oShape) );
+    casacore::Vector<bool> oFlag( poFlagIter->array().copy().reform(oShape) );
 
     CalStats::OUT<T> oOut;
 
@@ -502,9 +502,9 @@ casacore::Matrix<CalStats::OUT<T>> CalStats::stats( const CalStats::ARG<T>& oArg
     oOut.oAxes.sFeed = casacore::String( oAxisIterFeed[oPos[0]] );
     oOut.oAxes.dAxisIterUser = oAxisIterUser[oPos[oAxisIterID[1]]];
 
-    oOut.oData.oAbs = casacore::Vector<casacore::Double>( oAbs );
-    oOut.oData.oValue = casacore::Vector<casacore::Double>( oValue );
-    oOut.oData.oValueErr = casacore::Vector<casacore::Double>( oValueErr );
+    oOut.oData.oAbs = casacore::Vector<double>( oAbs );
+    oOut.oData.oValue = casacore::Vector<double>( oValue );
+    oOut.oData.oValueErr = casacore::Vector<double>( oValueErr );
 
     try {
       oOut.oT = statsWrap<T>( oAbs, oValue, oValueErr, oFlag, oArg );
@@ -518,7 +518,7 @@ casacore::Matrix<CalStats::OUT<T>> CalStats::stats( const CalStats::ARG<T>& oArg
     }
 
     // The flag output vector is set here because robust fitting can change them
-    oOut.oData.oFlag = casacore::Vector<casacore::Bool>( oFlag );
+    oOut.oData.oFlag = casacore::Vector<bool>( oFlag );
 
     oOutIter.array() = casacore::Vector<CalStats::OUT<T> >( 1, oOut );
 

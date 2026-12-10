@@ -136,8 +136,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void init()
     {freqList.resize(0); wList.resize(0); muellerList.resize(0); cfNameList.resize(0);}
 
-    std::vector<casacore::Double> freqList, wList;
-    std::vector<casacore::Int> muellerList;
+    std::vector<double> freqList, wList;
+    std::vector<int> muellerList;
     std::vector<casacore::String> cfNameList;
   };
   //
@@ -154,8 +154,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       memCache2_p(), memCacheWt2_p(),memCache_p(), memCacheWt_p(), 
       cfCacheTable_p(), XSup(), YSup(), paList(), 
       paList_p(), key2IndexMap(),
-      Dir(""), WtImagePrefix(""), cfPrefix(cfDir), aux("aux.dat"), paCD_p(), avgPBReady_p(False),
-      avgPBReadyQualifier_p(""), OTODone_p(False), loadPixBuf_p(True)
+      Dir(""), WtImagePrefix(""), cfPrefix(cfDir), aux("aux.dat"), paCD_p(), avgPBReady_p(false),
+      avgPBReadyQualifier_p(""), OTODone_p(false), loadPixBuf_p(true)
     {};
     CFCache& operator=(const CFCache& other);
     ~CFCache();
@@ -168,24 +168,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void setWtImagePrefix(const char *prefix) {WtImagePrefix = prefix;}
     casacore::String getWtImagePrefix() {return WtImagePrefix;};
 
-    void setLazyFill(const Bool& val);
-    Bool isLazyFillOn() {return loadPixBuf_p;};
+    void setLazyFill(const bool& val);
+    bool isLazyFillOn() {return loadPixBuf_p;};
     //
     // Method to initialize the internal memory cache.
     //
     void initCache();
-    void initCache2(casacore::Bool verbose=false, casacore::Float selectedPA=400.0, casacore::Float dPA=-1.0);
+    void initCache2(bool verbose=false, float selectedPA=400.0, float dPA=-1.0);
     void initCacheFromList2(const casacore::String& path, 
 			    const casacore::Vector<casacore::String>& cfFileNames, 
 			    const casacore::Vector<casacore::String>& cfWtFileNames, 
-			    casacore::Float selectedPA, casacore::Float dPA,
-			    const casacore::Int verbose=1);
+			    float selectedPA, float dPA,
+			    const int verbose=1);
     void initPolMaps(PolMapType& polMap, PolMapType& conjPolMap);
-    inline casacore::Bool OTODone() {return OTODone_p;}
+    inline bool OTODone() {return OTODone_p;}
     //
     // Compute the size of the memory cache in bytes
     //
-    casacore::Long size();
+    long size();
     //
     // Method to set the class to caluclate the differential
     // Parallactic Angle.  The ParAngleChangeDetector also holds the
@@ -198,39 +198,39 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Top level method interfacing with the CFStore object
     //-------------------------------------------------------------------
     void cacheConvFunction(CFStore& cfs, 
-			   casacore::String nameQualifier="",casacore::Bool savePA=true)
+			   casacore::String nameQualifier="",bool savePA=true)
     {cacheConvFunction(cfs.pa, cfs,nameQualifier,savePA);}
     //-------------------------------------------------------------------
     // One level lower - the Parallactic angle can be separately
     // provided.
     void cacheConvFunction(const casacore::Quantity pa, CFStore& cfs,
-			   casacore::String nameQualifier="",casacore::Bool savePA=true)
+			   casacore::String nameQualifier="",bool savePA=true)
     {cacheConvFunction(pa.getValue("rad"), cfs, nameQualifier,savePA);}
     //-------------------------------------------------------------------
     // The Parallactic angle as a floating point number in radians.
-    void cacheConvFunction(const casacore::Float pa, CFStore& cfs, 
-			   casacore::String nameQualifier="",casacore::Bool savePA=true);
+    void cacheConvFunction(const float pa, CFStore& cfs, 
+			   casacore::String nameQualifier="",bool savePA=true);
     //-------------------------------------------------------------------
     // Lowest level - all information about CFStore is explicitly
     // provided as basic types
-    casacore::Int cacheConvFunction(casacore::Int which, const casacore::Float& pa, CFType& cf, 
+    int cacheConvFunction(int which, const float& pa, CFType& cf, 
 			  casacore::CoordinateSystem& coords, casacore::CoordinateSystem& ftcoords, 
-			  casacore::Int& convSize, 
-			  casacore::Vector<casacore::Int>& xConvSupport, casacore::Vector<casacore::Int>& yConvSupport, 
-			  casacore::Float convSampling, casacore::String nameQualifier="",casacore::Bool savePA=true);
+			  int& convSize, 
+			  casacore::Vector<int>& xConvSupport, casacore::Vector<int>& yConvSupport, 
+			  float convSampling, casacore::String nameQualifier="",bool savePA=true);
     //-------------------------------------------------------------------
     // Methods to sarch for a convolution function in the caches (disk
     // or memory) for the give Parallactic Angle value.
     //
-    casacore::Bool searchConvFunction(casacore::Int& which, const casacore::Quantity pa, const casacore::Quantity dPA )
+    bool searchConvFunction(int& which, const casacore::Quantity pa, const casacore::Quantity dPA )
     {return searchConvFunction(which, pa.getValue("rad"), dPA.getValue("rad"));};
 
-    casacore::Bool searchConvFunction(casacore::Int& which, const casacore::Float pa, const casacore::Float dPA );
+    bool searchConvFunction(int& which, const float pa, const float dPA );
     //
     // Lower level method to load a convolution function from the disk.
     //
-    casacore::Int loadFromDisk(casacore::Int where, casacore::Float pa, casacore::Float dPA,
-		     casacore::Int Nx, CFStoreCacheType & convFuncCache,
+    int loadFromDisk(int where, float pa, float dPA,
+		     int Nx, CFStoreCacheType & convFuncCache,
 		     CFStore& cfs, casacore::String nameQualifier="");
     //
     // Method to locate a convolution function for the given w-term
@@ -243,34 +243,34 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // found in the cache, CFDefs::MEMCACHE or CFDefs::DISKCACHE if
     // the function was found in memory or disk cache respectively.
     //
-    casacore::Int locateConvFunction(CFStore& cfs, CFStore& cftws, const casacore::Int Nw, 
+    int locateConvFunction(CFStore& cfs, CFStore& cftws, const int Nw, 
 			   const casacore::Quantity pa, const casacore::Quantity dPA, 
-			   const casacore::Int mosXPos=0, const casacore::Int mosYPos=0)
+			   const int mosXPos=0, const int mosYPos=0)
     {return locateConvFunction(cfs, cftws, Nw,pa.getValue("rad"), dPA.getValue("rad"),mosXPos,mosYPos);};
 
-    casacore::Int locateConvFunction(CFStore& cfs, const casacore::Int Nw, 
+    int locateConvFunction(CFStore& cfs, const int Nw, 
 			   const casacore::Quantity pa, const casacore::Quantity dPA, 
 			   const casacore::String& nameQualifier="",
-			   const casacore::Int mosXPos=0, const casacore::Int mosYPos=0)
+			   const int mosXPos=0, const int mosYPos=0)
     {return locateConvFunction(cfs, Nw,pa.getValue("rad"), dPA.getValue("rad"),nameQualifier, mosXPos,mosYPos);};
 
-    casacore::Int locateConvFunction(CFStore& cfs, CFStore& cfwts,
-			   const casacore::Int Nw, const casacore::Float pa, const casacore::Float dPA,
-			   const casacore::Int mosXPos=0, const casacore::Int mosYPos=0);
+    int locateConvFunction(CFStore& cfs, CFStore& cfwts,
+			   const int Nw, const float pa, const float dPA,
+			   const int mosXPos=0, const int mosYPos=0);
 
-    casacore::Int locateConvFunction(CFStore& cfs, const casacore::Int Nw, const casacore::Float pa, const casacore::Float dPA, 
+    int locateConvFunction(CFStore& cfs, const int Nw, const float pa, const float dPA, 
 			   const casacore::String& nameQualifier="",
-			   const casacore::Int mosXPos=0, const casacore::Int mosYPos=0);
+			   const int mosXPos=0, const int mosYPos=0);
 
     casacore::TableRecord getCFParams(const casacore::String& fileName,
 		     casacore::Array<casacore::Complex>& pixelBuffer,
 		     casacore::CoordinateSystem& coordSys, 
-		     casacore::Double& sampling,
-		     casacore::Double& paVal,
-		     casacore::Int& xSupport, casacore::Int& ySupport,
-		     casacore::Double& fVal, casacore::Double& wVal, casacore::Int& mVal,
-		     casacore::Double& conjFreq, casacore::Int& conjPoln,
-		     casacore::Bool loadPixels=true);
+		     double& sampling,
+		     double& paVal,
+		     int& xSupport, int& ySupport,
+		     double& fVal, double& wVal, int& mVal,
+		     double& conjFreq, int& conjPoln,
+		     bool loadPixels=true);
     //
     // Methods to write the auxillary information from the memory
     // cache to the disk cache.  Without this call, the disk cache
@@ -278,18 +278,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // anytime during the life of this object.
     //
     void flush();
-    void flush(casacore::ImageInterface<casacore::Float>& avgPB, casacore::String qualifier=casacore::String(""));
-    casacore::Int loadAvgPB(casacore::ImageInterface<casacore::Float>& avgPB, casacore::String qualifier=casacore::String(""));
-    casacore::Int loadAvgPB(std::shared_ptr<casacore::ImageInterface<casacore::Float> > & avgPB, casacore::String qualifier=casacore::String(""))
-    {if ((avgPB == nullptr)) avgPB.reset(new casacore::TempImage<casacore::Float>()); return loadAvgPB(*avgPB,qualifier);};
+    void flush(casacore::ImageInterface<float>& avgPB, casacore::String qualifier=casacore::String(""));
+    int loadAvgPB(casacore::ImageInterface<float>& avgPB, casacore::String qualifier=casacore::String(""));
+    int loadAvgPB(std::shared_ptr<casacore::ImageInterface<float> > & avgPB, casacore::String qualifier=casacore::String(""))
+    {if ((avgPB == nullptr)) avgPB.reset(new casacore::TempImage<float>()); return loadAvgPB(*avgPB,qualifier);};
 
     // loadAvgPB calls the method below if WtImgPrefix was set.
-    casacore::Int loadWtImage(casacore::ImageInterface<casacore::Float>& avgPB, casacore::String qualifier);
+    int loadWtImage(casacore::ImageInterface<float>& avgPB, casacore::String qualifier);
 
-    casacore::Bool avgPBReady(const casacore::String& qualifier=casacore::String("")) 
+    bool avgPBReady(const casacore::String& qualifier=casacore::String("")) 
     {return (avgPBReady_p && (avgPBReadyQualifier_p == qualifier));};
 
-    void summarize(CFStoreCacheType2& memCache, const casacore::String& message, const casacore::Bool cfsInfo=true);
+    void summarize(CFStoreCacheType2& memCache, const casacore::String& message, const bool cfsInfo=true);
 
     CFStoreCacheType2 memCache2_p, memCacheWt2_p;
 
@@ -297,10 +297,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     CFStoreCacheType memCache_p, memCacheWt_p;
     CFCacheTableType cfCacheTable_p;
 
-    casacore::Matrix<casacore::Int> XSup, YSup;
-    casacore::Vector<casacore::Float> paList, Sampling;
-    std::vector<casacore::Float> paList_p;
-    casacore::Matrix<casacore::Float> key2IndexMap; // Nx2 [PAVal, Freq]
+    casacore::Matrix<int> XSup, YSup;
+    casacore::Vector<float> paList, Sampling;
+    std::vector<float> paList_p;
+    casacore::Matrix<float> key2IndexMap; // Nx2 [PAVal, Freq]
     casacore::String Dir, WtImagePrefix, cfPrefix, aux;
     ParAngleChangeDetector paCD_p;
     //
@@ -308,32 +308,32 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // given casacore::CoordinateSystem to its Fourier conjuguate co-ordinates.
     //
     void makeFTCoordSys(const casacore::CoordinateSystem& coords,
-			const casacore::Int& convSize,
-			const casacore::Vector<casacore::Double>& ftRef,
+			const int& convSize,
+			const casacore::Vector<double>& ftRef,
 			casacore::CoordinateSystem& ftCoords);
     //
     // Internal method to add the given convolution function to the
     // memory cache.
     //
-    casacore::Int addToMemCache(CFStoreCacheType& cfCache, 
-		      casacore::Float pa, CFType* cf, casacore::CoordinateSystem& coords,
-		      casacore::Vector<casacore::Int>& xConvSupport,
-		      casacore::Vector<casacore::Int>& yConvSupport,
-		      casacore::Float convSampling);
+    int addToMemCache(CFStoreCacheType& cfCache, 
+		      float pa, CFType* cf, casacore::CoordinateSystem& coords,
+		      casacore::Vector<int>& xConvSupport,
+		      casacore::Vector<int>& yConvSupport,
+		      float convSampling);
     CFStoreCacheType& getMEMCacheObj(const casacore::String& nameQualifier);
 
     void fillCFSFromDisk(const casacore::Directory dirObj, const casacore::String& pattern, 
-			 CFStoreCacheType2& memStore, casacore::Bool showInfo=false, 
-			 casacore::Float selectPAVal=400.0, casacore::Float dPA=-1.0,
-			 const casacore::Int verbose=1);
+			 CFStoreCacheType2& memStore, bool showInfo=false, 
+			 float selectPAVal=400.0, float dPA=-1.0,
+			 const int verbose=1);
     void fillCFListFromDisk(const casacore::Vector<casacore::String>& fileNames, const casacore::String& CFCDir,
 			    CFStoreCacheType2& memStore,
-			    casacore::Bool showInfo, casacore::Float selectPAVal, casacore::Float dPA,
-			    const casacore::Int verbose=1);
+			    bool showInfo, float selectPAVal, float dPA,
+			    const int verbose=1);
 
-    casacore::Bool avgPBReady_p;
+    bool avgPBReady_p;
     casacore::String avgPBReadyQualifier_p;
-    casacore::Bool OTODone_p, loadPixBuf_p;
+    bool OTODone_p, loadPixBuf_p;
   };
 }
 

@@ -73,10 +73,10 @@ public:
 
   enum Type { MEAN, MEDIAN, UNKNOWN };
 
-  SolNorm(casacore::Bool donorm=false, casacore::String normtype=casacore::String("mean"));
+  SolNorm(bool donorm=false, casacore::String normtype=casacore::String("mean"));
   SolNorm(const SolNorm& other);
 
-  inline casacore::Bool donorm() const { return donorm_; };
+  inline bool donorm() const { return donorm_; };
   inline Type normtype() const { return normtype_; };
   inline casacore::String normtypeString() const { return normTypeAsString(normtype_); };
 
@@ -85,7 +85,7 @@ public:
 private:
 
   // data 
-  casacore::Bool donorm_;
+  bool donorm_;
   Type normtype_;
 
   static Type normTypeFromString(casacore::String name);
@@ -103,39 +103,39 @@ public:
   FreqMetaData();
 
   // Calculate appropriately decimated freq meta info from supplied info
-  void calcFreqMeta(const casacore::Vector< casacore::Vector<casacore::Double> >& msfreq,
-		    const casacore::Vector< casacore::Vector<casacore::Double> >& mswidth,
-		    const casacore::Vector<casacore::uInt>& selspw,
-		    casacore::Bool freqdep,casacore::Bool combspw,
-		    const casacore::Vector<casacore::Int>& spwfanin);
+  void calcFreqMeta(const casacore::Vector< casacore::Vector<double> >& msfreq,
+		    const casacore::Vector< casacore::Vector<double> >& mswidth,
+		    const casacore::Vector<unsigned int>& selspw,
+		    bool freqdep,bool combspw,
+		    const casacore::Vector<int>& spwfanin);
 
   // Public access to freq meta info
-  const casacore::Vector<casacore::Double>& freq(casacore::Int spw) const;
-  const casacore::Vector<casacore::Double>& width(casacore::Int spw) const;
-  const casacore::Vector<casacore::Double>& effBW(casacore::Int spw) const;
+  const casacore::Vector<double>& freq(int spw) const;
+  const casacore::Vector<double>& width(int spw) const;
+  const casacore::Vector<double>& effBW(int spw) const;
 
   // Public access to spw fan-in
-  casacore::Int fannedInSpw(casacore::Int spw) const;
+  int fannedInSpw(int spw) const;
 
   // Has freq meta data been calculated?
-  casacore::Bool ok() const;
+  bool ok() const;
 
   // Return list of valid spws
-  const casacore::Vector<casacore::Int>& validSpws() const;
+  const casacore::Vector<int>& validSpws() const;
 
 private:
 
   // true if we have run calcFreqMeta (indicates valid freq info contained herein
-  casacore::Bool ok_;
+  bool ok_;
 
   // List of valid spws (calc'd in calcFreqMeta)
-  casacore::Vector<casacore::Int> validspws_;
+  casacore::Vector<int> validspws_;
 
   // The freq meta data arrays  [nSpw][nChan]
-  casacore::Vector< casacore::Vector<casacore::Double> > freq_, width_, effBW_;
+  casacore::Vector< casacore::Vector<double> > freq_, width_, effBW_;
 
   // When combspw=true, store spw fan-in 
-  casacore::Vector<casacore::Int> spwfanin_;
+  casacore::Vector<int> spwfanin_;
 
 };
 
@@ -145,108 +145,108 @@ class SolvableVisCal : virtual public VisCal {
 public:
 
   typedef struct fluxScaleStruct {
-    casacore::Matrix<casacore::Double> fd;
-    casacore::Matrix<casacore::Double> fderr;
-    casacore::Matrix<casacore::Int> numSol;
-    casacore::Vector<casacore::Double> freq;
-    casacore::Matrix<casacore::Double> spidx;
-    casacore::Matrix<casacore::Double> spidxerr;
-    casacore::Vector<casacore::Double> fitfd;
-    casacore::Vector<casacore::Double> fitfderr;
-    casacore::Vector<casacore::Double> fitreffreq;
+    casacore::Matrix<double> fd;
+    casacore::Matrix<double> fderr;
+    casacore::Matrix<int> numSol;
+    casacore::Vector<double> freq;
+    casacore::Matrix<double> spidx;
+    casacore::Matrix<double> spidxerr;
+    casacore::Vector<double> fitfd;
+    casacore::Vector<double> fitfderr;
+    casacore::Vector<double> fitreffreq;
     //casacore::Matrix<casacore::Double> covarmat;
     //casacore::PtrBlock<casacore::Matrix<casacore::Double>* >  covarmat;
-    casacore::Vector<casacore::Matrix<casacore::Double> >  covarmat;
+    casacore::Vector<casacore::Matrix<double> >  covarmat;
   } fluxScaleStruct;
 
 
   SolvableVisCal(VisSet& vs);
   
-  SolvableVisCal(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  SolvableVisCal(casacore::String msname,int MSnAnt,int MSnSpw);
 
   SolvableVisCal(const MSMetaInfoForCal& msmc);
 
-  SolvableVisCal(const casacore::Int& nAnt);
+  SolvableVisCal(const int& nAnt);
 
   virtual ~SolvableVisCal();
 
   // Access to user-supplied parameters
   inline casacore::String&      calTableName()   { return calTableName_; };
   inline casacore::String&      calTableSelect() { return calTableSelect_; };
-  inline casacore::Bool&        append()         { return append_; };
+  inline bool&        append()         { return append_; };
   inline casacore::String&      tInterpType()    { return tInterpType_; };
   inline casacore::String&      fInterpType()    { return fInterpType_; };
-  inline casacore::Vector<casacore::Int>& spwMap()         { return spwMap_; };
+  inline casacore::Vector<int>& spwMap()         { return spwMap_; };
   inline casacore::String&      refantmode()     { return refantmode_; };
-  inline casacore::Int&         refant()         { return refantlist()(0); };
-  inline casacore::Vector<casacore::Int>& refantlist()     { return urefantlist_; };
-  inline casacore::Int&         minblperant()    { return minblperant_; };
+  inline int&         refant()         { return refantlist()(0); };
+  inline casacore::Vector<int>& refantlist()     { return urefantlist_; };
+  inline int&         minblperant()    { return minblperant_; };
   inline casacore::String&      apmode()         { return apmode_; };
   inline casacore::String&      solmode()        { return solmode_; };
-  inline casacore::Vector<casacore::Float>& rmsthresh()      { return rmsthresh_; };
+  inline casacore::Vector<float>& rmsthresh()      { return rmsthresh_; };
   inline casacore::String&      solint()         { return solint_; };
   inline casacore::String&      fsolint()        { return fsolint_; };
-  inline casacore::Double&      preavg()         { return preavg_; };
+  inline double&      preavg()         { return preavg_; };
   inline casacore::String&      corrcomb()       { return corrcomb_; };
   inline const SolNorm&         solNorm()        { return solnorm_;};
-  inline casacore::Bool         solnorm()        { return solnorm_.donorm();};
-  inline casacore::Float&       minSNR()         { return minSNR_; };
-  inline casacore::Bool&        reportClosure()  { return reportclosure_; };
-  inline casacore::Int&         numBins()        { return numbins_; };
-  inline casacore::Float&       closureThreshold()  { return closurethreshold_; };
+  inline bool         solnorm()        { return solnorm_.donorm();};
+  inline float&       minSNR()         { return minSNR_; };
+  inline bool&        reportClosure()  { return reportclosure_; };
+  inline int&         numBins()        { return numbins_; };
+  inline float&       closureThreshold()  { return closurethreshold_; };
 
   inline casacore::String&      combine()        { return combine_; };
-  inline casacore::Bool         combspw()        { return casacore::StringContains(upcase(combine_), "SPW"); };
-  inline casacore::Bool         combfld()        { return casacore::StringContains(upcase(combine_), "FIELD"); };
-  inline casacore::Bool         combscan()       { return casacore::StringContains(upcase(combine_), "SCAN"); };
-  inline casacore::Bool         combobs()        { return casacore::StringContains(upcase(combine_), "OBS"); };
+  inline bool         combspw()        { return casacore::StringContains(upcase(combine_), "SPW"); };
+  inline bool         combfld()        { return casacore::StringContains(upcase(combine_), "FIELD"); };
+  inline bool         combscan()       { return casacore::StringContains(upcase(combine_), "SCAN"); };
+  inline bool         combobs()        { return casacore::StringContains(upcase(combine_), "OBS"); };
 
   // Total number of (complex) parameters per solve
   //  (specialize to jive with ant- or bln-basedness, etc.)
-  virtual casacore::Int nTotalPar()=0;
+  virtual int nTotalPar()=0;
 
   // Report if calibration available for specified spw
   //  (if no CalInterp available, assume true)
 
   // Use generic data gathering mechanism for solve
-  virtual casacore::Bool useGenericGatherForSolve() { return true; };
+  virtual bool useGenericGatherForSolve() { return true; };
 
   // Use generic solution engine for a single solve
   //  (usually inside the generic gathering mechanism)
-  virtual casacore::Bool useGenericSolveOne() { return useGenericGatherForSolve(); };
+  virtual bool useGenericSolveOne() { return useGenericGatherForSolve(); };
 
   // Solve for point-source X or Q,U?
   //  nominally no (0)
-  virtual casacore::Int solvePol() { return 0; };
+  virtual int solvePol() { return 0; };
 
   // Does normalization by MODEL_DATA commute with this VisCal?
   //   (if so, permits pre-solve time-averaging)
-  virtual casacore::Bool normalizable()=0;
+  virtual bool normalizable()=0;
 
   // Should data and model be divided by Stokes I model  before average+solve?
   //   (Nominally false, for now)
-  virtual casacore::Bool divideByStokesIModelForSolve() { return false; };
+  virtual bool divideByStokesIModelForSolve() { return false; };
 
   // Is this type capable of accumulation?  (nominally no)
-  virtual casacore::Bool accumulatable() { return false; };
+  virtual bool accumulatable() { return false; };
 
   // Is this type capable of smoothing?  (nominally no)
-  virtual casacore::Bool smoothable() { return false; };
+  virtual bool smoothable() { return false; };
 
   // Should only parallel-hands be used in solving?
   //  (generally no (default=false), but GJones and related
   //   will override, and eventually this will be a user-set-able
   //   parameter)
-  virtual casacore::Bool phandonly() { return false; }
+  virtual bool phandonly() { return false; }
 
   // Access to focus channel
-  inline casacore::Int&         focusChan()      { return focusChan_; };
+  inline int&         focusChan()      { return focusChan_; };
 
   // Is this ready to solve?
-  inline casacore::Bool isSolved() {return solved_;};
+  inline bool isSolved() {return solved_;};
 
   // Is this solveable? (via this interface, nominally yes)
-  virtual casacore::Bool isSolvable() {return true;};
+  virtual bool isSolvable() {return true;};
 
   // Set the application parameters 
   virtual void setApply();
@@ -270,12 +270,12 @@ public:
   virtual void setAccumulate(VisSet& vs,
 			     const casacore::String& table,
 			     const casacore::String& select,
-			     const casacore::Double& t,
-			     const casacore::Int& refAnt=-1);
+			     const double& t,
+			     const int& refAnt=-1);
 
   // Default value for parameters
   virtual casacore::Complex defaultPar() { return casacore::Complex(1.0); };
-  virtual casacore::Float defaultRPar() { return casacore::Float(0.0); };
+  virtual float defaultRPar() { return float(0.0); };
   virtual casacore::Complex defaultCPar() { return casacore::Complex(1.0); };
 
   // Arrange to build a cal table from specified values
@@ -285,72 +285,72 @@ public:
   virtual void specify(const casacore::Record& specify);
 
   // Size up the solving arrays, etc.  (supports combine)
-  virtual casacore::Int sizeUpSolve(VisSet& vs, casacore::Vector<casacore::Int>& nChunkPerSol);
+  virtual int sizeUpSolve(VisSet& vs, casacore::Vector<int>& nChunkPerSol);
 
   // These inflate methods soon to deprecate (gmoellen, 20121212)
   // Inflate the pristine CalSet (from VisSet info)
-  void inflate(VisSet& vs, const casacore::Bool& fillMeta=false);
+  void inflate(VisSet& vs, const bool& fillMeta=false);
   // Inflate the pristine CalSet (generically)
-  virtual void inflate(const casacore::Vector<casacore::Int>& nChanDat,
-		       const casacore::Vector<casacore::Int>& startChanDat,
-		       const casacore::Vector<casacore::Int>& nSlot);
+  virtual void inflate(const casacore::Vector<int>& nChanDat,
+		       const casacore::Vector<int>& startChanDat,
+		       const casacore::Vector<int>& nSlot);
 
 
   // Hazard a guess at the parameters (solveCPar) given the data
   virtual void guessPar(VisBuffer& vb)=0;
-  virtual void guessPar(SDBList&,const casacore::Bool&) { throw(casacore::AipsError("SVC::guessPar(SDBList&) NYI!!")); };  // VI2
+  virtual void guessPar(SDBList&,const bool&) { throw(casacore::AipsError("SVC::guessPar(SDBList&) NYI!!")); };  // VI2
 
   // Time-dep solution interval  (VI2)
   inline double solTimeInterval() const { return solTimeInterval_; };
 
   // Freq-dep solint values (const?!)
-  inline casacore::Double& fintervalHz() { return fintervalHz_; };
-  inline casacore::Double& fintervalCh() { return fintervalCh_(currSpw()); };  // for current Spw
-  const inline casacore::Vector<casacore::Double>& fintervalChV() { return fintervalCh_; };  // all spws
-  casacore::Matrix<casacore::Int> chanAveBounds()  { return chanAveBounds_(currSpw()); }; // for current Spw
-  casacore::Matrix<casacore::Int> chanAveBounds(casacore::Int spw)  { return chanAveBounds_(spw); }; 
+  inline double& fintervalHz() { return fintervalHz_; };
+  inline double& fintervalCh() { return fintervalCh_(currSpw()); };  // for current Spw
+  const inline casacore::Vector<double>& fintervalChV() { return fintervalCh_; };  // all spws
+  casacore::Matrix<int> chanAveBounds()  { return chanAveBounds_(currSpw()); }; // for current Spw
+  casacore::Matrix<int> chanAveBounds(int spw)  { return chanAveBounds_(spw); }; 
 
   // Access to current solution parameters and matrices
   inline virtual casacore::Cube<casacore::Complex>& solveCPar()   {return (*solveCPar_[currSpw()]);};
-  inline virtual casacore::Cube<casacore::Float>&   solveRPar()   {return (*solveRPar_[currSpw()]);};
-  inline virtual casacore::Cube<casacore::Bool>&    solveParOK()  {return (*solveParOK_[currSpw()]);};
-  inline virtual casacore::Cube<casacore::Float> &  solveParErr() {return (*solveParErr_[currSpw()]);};
-  inline virtual casacore::Cube<casacore::Float> &  solveParSNR() {return (*solveParSNR_[currSpw()]);};
+  inline virtual casacore::Cube<float>&   solveRPar()   {return (*solveRPar_[currSpw()]);};
+  inline virtual casacore::Cube<bool>&    solveParOK()  {return (*solveParOK_[currSpw()]);};
+  inline virtual casacore::Cube<float> &  solveParErr() {return (*solveParErr_[currSpw()]);};
+  inline virtual casacore::Cube<float> &  solveParSNR() {return (*solveParSNR_[currSpw()]);};
 
   inline virtual casacore::Cube<casacore::Complex>& solveAllCPar()   {return (*solveAllCPar_[currSpw()]);};
-  inline virtual casacore::Cube<casacore::Float>&   solveAllRPar()   {return (*solveAllRPar_[currSpw()]);};
-  inline virtual casacore::Cube<casacore::Bool>&    solveAllParOK()  {return (*solveAllParOK_[currSpw()]);};
-  inline virtual casacore::Cube<casacore::Float> &  solveAllParErr() {return (*solveAllParErr_[currSpw()]);};
-  inline virtual casacore::Cube<casacore::Float> &  solveAllParSNR() {return (*solveAllParSNR_[currSpw()]);};
+  inline virtual casacore::Cube<float>&   solveAllRPar()   {return (*solveAllRPar_[currSpw()]);};
+  inline virtual casacore::Cube<bool>&    solveAllParOK()  {return (*solveAllParOK_[currSpw()]);};
+  inline virtual casacore::Cube<float> &  solveAllParErr() {return (*solveAllParErr_[currSpw()]);};
+  inline virtual casacore::Cube<float> &  solveAllParSNR() {return (*solveAllParSNR_[currSpw()]);};
 
   // Access to per-spw solution parameters and matrices
-  inline virtual void solveAllCPar(casacore::Int spw, casacore::Cube<casacore::Complex>& cparSpw)
+  inline virtual void solveAllCPar(int spw, casacore::Cube<casacore::Complex>& cparSpw)
   	{ if (spw<nSpw()) cparSpw = (*solveAllCPar_[spw]);}
-  inline virtual void solveAllRPar(casacore::Int spw, casacore::Cube<casacore::Float>& rparSpw)
+  inline virtual void solveAllRPar(int spw, casacore::Cube<float>& rparSpw)
     { if (spw<nSpw()) rparSpw = (*solveAllRPar_[spw]);}
-  inline virtual void solveAllParOK(casacore::Int spw, casacore::Cube<casacore::Bool>& parokSpw)
+  inline virtual void solveAllParOK(int spw, casacore::Cube<bool>& parokSpw)
     { if (spw<nSpw()) parokSpw = (*solveAllParOK_[spw]);}
-  inline virtual void solveAllParErr(casacore::Int spw, casacore::Cube<casacore::Float>& parerrSpw) 
+  inline virtual void solveAllParErr(int spw, casacore::Cube<float>& parerrSpw) 
     { if (spw<nSpw()) parerrSpw = (*solveAllParErr_[spw]);}
-  inline virtual void solveAllParSNR(casacore::Int spw, casacore::Cube<casacore::Float>& parsnrSpw) 
+  inline virtual void solveAllParSNR(int spw, casacore::Cube<float>& parsnrSpw) 
     { if (spw<nSpw()) parsnrSpw = (*solveAllParSNR_[spw]);}
 
   // Access to source pol parameters
   inline casacore::Vector<casacore::Complex>& srcPolPar() { return srcPolPar_; };
     
   // get antenna map
-  virtual std::map<casacore::Int, std::map<casacore::String, casacore::Vector<casacore::Int>>> getAntennaMap() {return antennaMap_;};
-  virtual std::map<casacore::Int, std::map<casacore::Int, casacore::Vector<casacore::Float>>> getAntennaNormMap() {return antennaNormMap_;};
+  virtual std::map<int, std::map<casacore::String, casacore::Vector<int>>> getAntennaMap() {return antennaMap_;};
+  virtual std::map<int, std::map<int, casacore::Vector<float>>> getAntennaNormMap() {return antennaNormMap_;};
   // get refant map
-  virtual std::map<casacore::Int, std::map<casacore::Int, casacore::Int>> getRefantMap() {return refantMap_;};
+  virtual std::map<int, std::map<int, int>> getRefantMap() {return refantMap_;};
 
   // Synchronize the meta data with a solvable VisBuffer
   //   (returns false if VisBuffer has no valid data)
-  casacore::Bool syncSolveMeta(VisBuffer& vb, const casacore::Int& fieldId);
-  casacore::Bool syncSolveMeta(VisBuffGroupAcc& vbga);
+  bool syncSolveMeta(VisBuffer& vb, const int& fieldId);
+  bool syncSolveMeta(VisBuffGroupAcc& vbga);
   void syncSolveMeta(SDBList& sdbs);  // VI2   (valid data now checked elsewhere)
   // Provide for override of currScan and currObs
-  void overrideObsScan(casacore::Int obs, casacore::Int scan);
+  void overrideObsScan(int obs, int scan);
 
   // If apmode() is "A", convert vb's visibilities to amp + 0i.
   // If it is "P", convert them to phase + 0i.
@@ -364,9 +364,9 @@ public:
   void clearRefantMap();
 
   // Verify VisBuffer data sufficient for solving (wts, etc.)
-  virtual casacore::Bool verifyConstraints(VisBuffGroupAcc& vbag);
-  virtual casacore::Bool verifyConstraints(SDBList& sdbs);  // VI2 
-  virtual casacore::Bool verifyForSolve(VisBuffer& vb);
+  virtual bool verifyConstraints(VisBuffGroupAcc& vbag);
+  virtual bool verifyConstraints(SDBList& sdbs);  // VI2 
+  virtual bool verifyForSolve(VisBuffer& vb);
   
   // Self- gather and/or solve prototypes
   //  (triggered by useGenericGatherForSolve=F or useGenericSolveOne=F; 
@@ -388,11 +388,11 @@ public:
   virtual void differentiate(VisBuffer& vb,        
 			     casacore::Cube<casacore::Complex>& V,     
 			     casacore::Array<casacore::Complex>& dV,
-			     casacore::Matrix<casacore::Bool>& Vflg)=0;
+			     casacore::Matrix<bool>& Vflg)=0;
   virtual void differentiate(VisBuffer& ,          // vb.visCube() has the obs. data.  vb.modelVisCube() will receive the residuals
                              VisBuffer&   ,       // 1st. Derivative w.r.t. first parameter
                              VisBuffer& ,         // 1st. Derivative w.r.t. second parameter
-                             casacore::Matrix<casacore::Bool>& ){ throw(casacore::AipsError("Invalid use of differentiate(vb,dV0,dv1)")); };
+                             casacore::Matrix<bool>& ){ throw(casacore::AipsError("Invalid use of differentiate(vb,dV0,dv1)")); };
 
 
   // Differentiate VB model w.r.t. Source parameters
@@ -420,11 +420,11 @@ public:
 
   // Accumulate another VisCal onto this one
   virtual void accumulate(SolvableVisCal* incr,
-			  const casacore::Vector<casacore::Int>& fields)=0;
+			  const casacore::Vector<int>& fields)=0;
 
-  virtual void smooth(casacore::Vector<casacore::Int>& fields,
+  virtual void smooth(casacore::Vector<int>& fields,
 		      const casacore::String& smtype,
-		      const casacore::Double& smtime,
+		      const double& smtime,
           const bool ratesmooth);
 
   // Report solved-for QU
@@ -433,21 +433,21 @@ public:
 
   // New CalTable handling
   virtual void createMemCalTable();
-  virtual void keep1(casacore::Int ichan);
+  virtual void keep1(int ichan);
   virtual void keepNCT();
   virtual void storeNCT();
-  void storeNCT(const casacore::String& tableName,const casacore::Bool& append);
+  void storeNCT(const casacore::String& tableName,const bool& append);
 
   virtual void loadMemCalTable(casacore::String ctname,casacore::String field="");
 
   // New spwOK
-  virtual casacore::Bool spwOK(casacore::Int ispw);
+  virtual bool spwOK(int ispw);
 
   //Is VB OK for calibration? 
-  virtual casacore::Bool VBOKforCalApply(vi::VisBuffer2& vb);
+  virtual bool VBOKforCalApply(vi::VisBuffer2& vb);
 
   // Calibration available?
-  virtual casacore::Bool calAvailable(vi::VisBuffer2&);
+  virtual bool calAvailable(vi::VisBuffer2&);
 
   // Post solve tinkering (generic version)
   virtual void globalPostSolveTinker();
@@ -464,19 +464,19 @@ public:
 
   // Determine and apply flux density scaling
   virtual void fluxscale(const casacore::String& outfile,
-                         const casacore::Vector<casacore::Int>& refFieldIn,
-			 const casacore::Vector<casacore::Int>& tranFieldIn,
-			 const casacore::Vector<casacore::Int>& inRefSpwMap,
+                         const casacore::Vector<int>& refFieldIn,
+			 const casacore::Vector<int>& tranFieldIn,
+			 const casacore::Vector<int>& inRefSpwMap,
 			 const casacore::Vector<casacore::String>& fldNames,
-                         const casacore::Float& inGainThres,
+                         const float& inGainThres,
                          const casacore::String& antSel,
                          const casacore::String& timerangeSel,
                          const casacore::String& scanSel,
 			 fluxScaleStruct& oFluxScaleStruct,
 			 const casacore::String& oListFile,
-                         const casacore::Bool& incremental,
-                         const casacore::Int& fitorder,
-                         const casacore::Bool& display)=0;
+                         const bool& incremental,
+                         const int& fitorder,
+                         const bool& display)=0;
 
   // Report state:
   inline virtual void state() { stateSVC(true); };
@@ -485,24 +485,24 @@ public:
   {parType_ = type;return (VisCalEnum::VCParType)parType_;};
   virtual void currMetaNote();
 
-  virtual void listCal(const casacore::Vector<casacore::Int> ufldids, const casacore::Vector<casacore::Int> uantids,
-		       const casacore::Matrix<casacore::Int> uchanids,  //const casacore::Int& spw, const casacore::Int& chan,
-		       const casacore::String& listfile="",const casacore::Int& pagerows=50)=0;
+  virtual void listCal(const casacore::Vector<int> ufldids, const casacore::Vector<int> uantids,
+		       const casacore::Matrix<int> uchanids,  //const casacore::Int& spw, const casacore::Int& chan,
+		       const casacore::String& listfile="",const int& pagerows=50)=0;
 
   // Handle external channel mask
-  inline void setChanMask(casacore::PtrBlock<casacore::Vector<casacore::Bool>*>& chanmask) { chanmask_=&chanmask; };
+  inline void setChanMask(casacore::PtrBlock<casacore::Vector<bool>*>& chanmask) { chanmask_=&chanmask; };
   inline void clearChanMask() { chanmask_=NULL; };
   void applyChanMask(VisBuffer& vb);
   // Log periodic solver activity
-  virtual void printActivity(const casacore::Int nSlots, const casacore::Int slotNo, 
-			     const casacore::Int fieldId, const casacore::Int spw, 
-			     const casacore::Int nSolutions);
+  virtual void printActivity(const int nSlots, const int slotNo, 
+			     const int fieldId, const int spw, 
+			     const int nSolutions);
   virtual void markTimer() {timer_p.mark();};
 
 
   // -------------
   // Set the simulation parameters
-  virtual void setSimulate(VisSet& vs, casacore::Record& simpar, casacore::Vector<casacore::Double>& solTimes);
+  virtual void setSimulate(VisSet& vs, casacore::Record& simpar, casacore::Vector<double>& solTimes);
 
   // make a corruptor in a VC-specific way
   virtual void createCorruptor(const VisIter& vi,const casacore::Record& simpar, const int nSim);
@@ -514,13 +514,13 @@ public:
   virtual casacore::String siminfo();
 
   // Is this calibration simulated?
-  inline casacore::Bool isSimulated() {return simulated_;};
+  inline bool isSimulated() {return simulated_;};
 
   // object that can simulate the corruption terms
   CalCorruptor *corruptor_p;
 
   // calculate # required slots to simulate this SVC
-  casacore::Int sizeUpSim(VisSet& vs, casacore::Vector<casacore::Int>& nChunkPerSol, casacore::Vector<casacore::Double>& solTimes);
+  int sizeUpSim(VisSet& vs, casacore::Vector<int>& nChunkPerSol, casacore::Vector<double>& solTimes);
 
 
   // VI2-related refactor--------------------------------------
@@ -555,17 +555,17 @@ public:
 
   // Discern frequency meta info for solutions (solve context)
   virtual void discernAndSetSolnFrequencies(const casa::vi::VisibilityIterator2& vi,
-					    const casacore::Vector<casacore::uInt>& selspws);
+					    const casacore::Vector<unsigned int>& selspws);
 
   // Set frequencies in the Caltable (according to discernAndSetSolnFrequencies)
-  virtual void setCTFrequencies(casacore::Int netspw);
+  virtual void setCTFrequencies(int netspw);
 
   
 
 protected:
 
   // Set to-be-solved-for flag
-  inline void setSolved(const casacore::Bool& flag) {solved_=flag;};
+  inline void setSolved(const bool& flag) {solved_=flag;};
 
   // Initialize solve parameters (shape)
   virtual void initSolvePar()=0;
@@ -603,14 +603,14 @@ protected:
   virtual void syncDiffMat()=0;
 
   // Report the SVC-specific state, w/ option for VC::state()
-  virtual void stateSVC(const casacore::Bool& doVC);
+  virtual void stateSVC(const bool& doVC);
 
   // Normalize a (complex) solution array (generic)
   casacore::Complex normSolnArray(casacore::Array<casacore::Complex>& sol,
-				  const casacore::Array<casacore::Bool>& solOK,
-				  const casacore::Bool doPhase=false);
+				  const casacore::Array<bool>& solOK,
+				  const bool doPhase=false);
 
-  virtual casacore::Float calcPowerNorm(casacore::Array<casacore::Float>& amp, const casacore::Array<casacore::Bool>& ok)=0;
+  virtual float calcPowerNorm(casacore::Array<float>& amp, const casacore::Array<bool>& ok)=0;
 
   // Logger
   casacore::LogIO& logSink() { return logsink_p; };
@@ -618,29 +618,29 @@ protected:
   // Check if a cal table is appropriate
   void verifyCalTable(const casacore::String& caltablename);
 
-  void sortVisSet(VisSet& vs, const casacore::Bool verbose=false);
+  void sortVisSet(VisSet& vs, const bool verbose=false);
 
-  casacore::Int parType_;
+  int parType_;
 
   // New CalTable 
   NewCalTable *ct_;
   CTPatchedInterp *ci_;
   CLPatchPanel *cpp_;
-  casacore::Vector<casacore::Bool> spwOK_;
+  casacore::Vector<bool> spwOK_;
 
-  casacore::Double maxTimePerSolution_p, minTimePerSolution_p, avgTimePerSolution_p;
-  casacore::Float userPrintActivityInterval_p, userPrintActivityFraction_p;
-  casacore::uInt caiRC_p, cafRC_p;
+  double maxTimePerSolution_p, minTimePerSolution_p, avgTimePerSolution_p;
+  float userPrintActivityInterval_p, userPrintActivityFraction_p;
+  unsigned int caiRC_p, cafRC_p;
   casacore::Timer timer_p;
   // Map for refant information SPW || ANT || VAL
-  std::map<casacore::Int, std::map<casacore::Int, casacore::Int>> refantMap_;
+  std::map<int, std::map<int, int>> refantMap_;
 
   // Set state flag to simulate cal terms
-  inline void setSimulated(const casacore::Bool& flag) {simulated_=flag;};
+  inline void setSimulated(const bool& flag) {simulated_=flag;};
 
   // RI todo implement calcOneJones like calcAllMueller
   // calculate terms during apply, or up front during setSim?
-  inline casacore::Bool& simOnTheFly() { 
+  inline bool& simOnTheFly() { 
     //    cout << "simOTF=" << onthefly_ << endl;
     return onthefly_; };
     
@@ -667,36 +667,36 @@ private:
   // Cal table name
   casacore::String calTableName_;
   casacore::String calTableSelect_;
-  casacore::Bool append_;
+  bool append_;
 
   // Interpolation types
   casacore::String tInterpType_;
   casacore::String fInterpType_;
 
   // Spw mapping
-  casacore::Vector<casacore::Int> spwMap_;
+  casacore::Vector<int> spwMap_;
 
   // Refant mode
   casacore::String refantmode_;
 
   // Refant
-  casacore::Vector<casacore::Int> urefantlist_;
+  casacore::Vector<int> urefantlist_;
 
   // Min baselines per ant for solve
-  casacore::Int minblperant_;
+  int minblperant_;
 
   // Solved-for flag
-  casacore::Bool solved_;
+  bool solved_;
 
   // Signal apply by callib
-  casacore::Bool byCallib_;
+  bool byCallib_;
 
   // Solving mode
   casacore::String apmode_;
 
   // Solver iteration mode
   casacore::String solmode_;
-  casacore::Vector<casacore::Float> rmsthresh_;
+  casacore::Vector<float> rmsthresh_;
 
   // User-specified full solint string
   casacore::String usolint_;
@@ -711,15 +711,15 @@ private:
   casacore::String fsolint_;
 
   // Derived frequency intervals
-  casacore::Double fintervalHz_;
-  casacore::Vector<casacore::Double> fintervalCh_;   // (nSpw)
+  double fintervalHz_;
+  casacore::Vector<double> fintervalCh_;   // (nSpw)
 
 
   // Channel averaging bounds
-  casacore::Vector<casacore::Matrix<casacore::Int> > chanAveBounds_;  // (nSpw)(2,nOutChan)
+  casacore::Vector<casacore::Matrix<int> > chanAveBounds_;  // (nSpw)(2,nOutChan)
 
   // Preavering interval
-  casacore::Double preavg_;
+  double preavg_;
 
   // Combine polarizations
   casacore::String corrcomb_;
@@ -728,64 +728,64 @@ private:
   SolNorm solnorm_;
 
   // SNR threshold
-  casacore::Float minSNR_;
+  float minSNR_;
 
   // Report closure statistics
-  casacore::Bool reportclosure_;
+  bool reportclosure_;
 
   // Number of bins for the closure statistics
-  casacore::Int numbins_;
+  int numbins_;
 
   // Threshold for the closure statistics (rms)
-  casacore::Float closurethreshold_;
+  float closurethreshold_;
 
   // axes to combine for solve
   casacore::String combine_;
 
   // In-focus channel for single-chan solves on multi-chan data
-  casacore::Int focusChan_;
+  int focusChan_;
 
   // Solving meta-data
-  casacore::Double dataInterval_;
-  casacore::Double fitWt_;
-  casacore::Double fit_;
+  double dataInterval_;
+  double fitWt_;
+  double fit_;
 
   // Current parameters
   casacore::PtrBlock<casacore::Cube<casacore::Complex>*> solveCPar_;  // [nSpw](nPar,1,{1|nElem})
-  casacore::PtrBlock<casacore::Cube<casacore::Float>*>   solveRPar_;  // [nSpw](nPar,1,{1|nElem})
-  casacore::PtrBlock<casacore::Cube<casacore::Bool>*>    solveParOK_; // [nSpw](nPar,1,{1|nElm})
-  casacore::PtrBlock<casacore::Cube<casacore::Float>*>   solveParErr_; // [nSpw](nPar,1,{1|nElm})
-  casacore::PtrBlock<casacore::Cube<casacore::Float>*>   solveParSNR_; // [nSpw](nPar,1,{1|nElm})
+  casacore::PtrBlock<casacore::Cube<float>*>   solveRPar_;  // [nSpw](nPar,1,{1|nElem})
+  casacore::PtrBlock<casacore::Cube<bool>*>    solveParOK_; // [nSpw](nPar,1,{1|nElm})
+  casacore::PtrBlock<casacore::Cube<float>*>   solveParErr_; // [nSpw](nPar,1,{1|nElm})
+  casacore::PtrBlock<casacore::Cube<float>*>   solveParSNR_; // [nSpw](nPar,1,{1|nElm})
 
   casacore::PtrBlock<casacore::Cube<casacore::Complex>*> solveAllCPar_;   // [nSpw](nPar,nChan,{1|nElem})
-  casacore::PtrBlock<casacore::Cube<casacore::Float>*>   solveAllRPar_;   // [nSpw](nPar,nChan,{1|nElem})
-  casacore::PtrBlock<casacore::Cube<casacore::Bool>*>    solveAllParOK_;  // [nSpw](nPar,nChan,{1|nElm})
-  casacore::PtrBlock<casacore::Cube<casacore::Float>*>   solveAllParErr_; // [nSpw](nPar,nChan,{1|nElm})
-  casacore::PtrBlock<casacore::Cube<casacore::Float>*>   solveAllParSNR_; // [nSpw](nPar,nChan,{1|nElm})
+  casacore::PtrBlock<casacore::Cube<float>*>   solveAllRPar_;   // [nSpw](nPar,nChan,{1|nElem})
+  casacore::PtrBlock<casacore::Cube<bool>*>    solveAllParOK_;  // [nSpw](nPar,nChan,{1|nElm})
+  casacore::PtrBlock<casacore::Cube<float>*>   solveAllParErr_; // [nSpw](nPar,nChan,{1|nElm})
+  casacore::PtrBlock<casacore::Cube<float>*>   solveAllParSNR_; // [nSpw](nPar,nChan,{1|nElm})
 
   casacore::Vector<casacore::Complex> srcPolPar_;
     
   // Map for antenna information
   // ANT KEY VALUE
-  std::map<casacore::Int, std::map<casacore::String, casacore::Vector<casacore::Int>>> antennaMap_;
+  std::map<int, std::map<casacore::String, casacore::Vector<int>>> antennaMap_;
   // SPW ANT VALUE
-  std::map<casacore::Int, std::map<casacore::Int, casacore::Vector<casacore::Float>>> antennaNormMap_;
+  std::map<int, std::map<int, casacore::Vector<float>>> antennaNormMap_;
   // Map for refant information SPW || ANT || VAL
   // std::map<casacore::Int, std::map<casacore::Int, casacore::Int>> refantMap_;
 
   // A _pointer_ to the external channel mask
-  casacore::PtrBlock<casacore::Vector<casacore::Bool>*> *chanmask_;
+  casacore::PtrBlock<casacore::Vector<bool>*> *chanmask_;
 
   // LogIO
   casacore::LogIO logsink_p;
 
   // Simulation flag
-  casacore::Bool simulated_;
+  bool simulated_;
 
   // simulation interval
   casacore::String simint_;
 
-  casacore::Bool onthefly_;  
+  bool onthefly_;  
 
 };
 
@@ -802,20 +802,20 @@ public:
 
   SolvableVisMueller(VisSet& vs);
 
-  SolvableVisMueller(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  SolvableVisMueller(casacore::String msname,int MSnAnt,int MSnSpw);
 
   SolvableVisMueller(const MSMetaInfoForCal& msmc);
 
-  SolvableVisMueller(const casacore::Int& nAnt);
+  SolvableVisMueller(const int& nAnt);
 
   virtual ~SolvableVisMueller();
 
   // Total number of (complex) parameters per solve
   //  Mueller version:  just return number of per-Bln parameters
-  virtual casacore::Int nTotalPar() { return nPar(); };
+  virtual int nTotalPar() { return nPar(); };
 
   // Does normalization by MODEL_DATA commute with this VisCal?
-  virtual casacore::Bool normalizable() { return (this->muellerType() < Mueller::General); };
+  virtual bool normalizable() { return (this->muellerType() < Mueller::General); };
 
   // Hazard a guess at the parameters (solvePar) given the data
   virtual void guessPar(VisBuffer& ) { throw(casacore::AipsError("NYI")); };
@@ -826,7 +826,7 @@ public:
   virtual void differentiate(VisBuffer& ,          // input data
 			     casacore::Cube<casacore::Complex>& ,       // trial apply (nCorr,nChan,nRow)
 			     casacore::Array<casacore::Complex>& ,     // 1st deriv   (nCorr,nPar,nChan,nRow)
-			     casacore::Matrix<casacore::Bool>& ) { throw(casacore::AipsError("NYI")); };
+			     casacore::Matrix<bool>& ) { throw(casacore::AipsError("NYI")); };
   using SolvableVisCal::differentiate;
 
   // Differentiate VB model w.r.t. Source parameters
@@ -838,23 +838,23 @@ public:
 
   // Accumulate another VisCal onto this one
   virtual void accumulate(SolvableVisCal* ,
-			  const casacore::Vector<casacore::Int>& ) { throw(casacore::AipsError("NYI")); };
+			  const casacore::Vector<int>& ) { throw(casacore::AipsError("NYI")); };
 
   // Scale solutions
   virtual void fluxscale(const casacore::String&,
-                         const casacore::Vector<casacore::Int>& ,
-			 const casacore::Vector<casacore::Int>& ,
-			 const casacore::Vector<casacore::Int>& ,
+                         const casacore::Vector<int>& ,
+			 const casacore::Vector<int>& ,
+			 const casacore::Vector<int>& ,
 			 const casacore::Vector<casacore::String>& ,
-                         const casacore::Float& ,
+                         const float& ,
                          const casacore::String& ,
                          const casacore::String& ,
                          const casacore::String& ,
 			 SolvableVisCal::fluxScaleStruct&,
 			 const casacore::String&,
-                         const casacore::Bool&,
-                         const casacore::Int&,
-                         const casacore::Bool&)
+                         const bool&,
+                         const int&,
+                         const bool&)
 	{ throw(casacore::AipsError("NYI")); };
 
   // SVM-specific write to caltable
@@ -864,21 +864,21 @@ public:
   inline virtual void state() { stateSVM(true); };
 
   // casacore::List calibration solutions in tabular form.
-  virtual void listCal(const casacore::Vector<casacore::Int> ,
-                       const casacore::Vector<casacore::Int> ,
-                       const casacore::Matrix<casacore::Int> ,
+  virtual void listCal(const casacore::Vector<int> ,
+                       const casacore::Vector<int> ,
+                       const casacore::Matrix<int> ,
    		               const casacore::String& ,
-                       const casacore::Int& )
+                       const int& )
   { throw(casacore::AipsError(casacore::String("Calibration listing not supported for "+typeName()))); };
 
 protected:
 
   // Number of Cal Matrices to form on baseline axis
   //  (Mueller, solve context: 1)
-  virtual casacore::Int nCalMat() { return isSolved() ? 1 : nBln(); };
+  virtual int nCalMat() { return isSolved() ? 1 : nBln(); };
 
   // Are differentiated M matrices constant in chan & bln?
-  virtual casacore::Bool trivialDM() { return false; };
+  virtual bool trivialDM() { return false; };
 
   // Initialize solve parameter shape
   //  Mueller version:  (nPar(),1,1)   (one chan, one baseline)
@@ -896,7 +896,7 @@ protected:
   // Validation of diffMueller matrices
   inline void invalidateDM() {DMValid_=false;};
   inline void validateDM()   {DMValid_=true;};
-  inline casacore::Bool DMValid()      {return DMValid_;};
+  inline bool DMValid()      {return DMValid_;};
 
   // Synchronize the differentiated calibration (specialization for Mueller);
   virtual void syncDiffMat();
@@ -920,11 +920,11 @@ protected:
   virtual void initTrivDM();
 
   // SVM-specific state
-  virtual void stateSVM(const casacore::Bool& doVC);
+  virtual void stateSVM(const bool& doVC);
 
   // atomic power normalization calculation
   //   Mueller version assumes amp in power units
-  virtual casacore::Float calcPowerNorm(casacore::Array<casacore::Float>& amp, const casacore::Array<casacore::Bool>& ok);
+  virtual float calcPowerNorm(casacore::Array<float>& amp, const casacore::Array<bool>& ok);
 
 private:
 
@@ -938,7 +938,7 @@ private:
   casacore::Array<casacore::Complex> diffMElem_;    // (nDMEl,nPar,nChanMat,nBln)
 
   // diffMueller validation
-  casacore::Bool DMValid_;
+  bool DMValid_;
 
 
 };
@@ -953,9 +953,9 @@ public:
 
   SolvableVisJones(VisSet& vs);
 
-  SolvableVisJones(casacore::String msname,casacore::Int MSnAnt,casacore::Int MSnSpw);
+  SolvableVisJones(casacore::String msname,int MSnAnt,int MSnSpw);
 
-  SolvableVisJones(const casacore::Int& nAnt);
+  SolvableVisJones(const int& nAnt);
 
   SolvableVisJones(const MSMetaInfoForCal& msmc);
 
@@ -963,10 +963,10 @@ public:
 
   // Total number of (complex) parameters per solve
   //  Jones version:  nPar()*nAnt()
-  virtual casacore::Int nTotalPar() { return nPar()*nAnt(); };
+  virtual int nTotalPar() { return nPar()*nAnt(); };
 
   // Does normalization by MODEL_DATA commute with this VisCal?
-  virtual casacore::Bool normalizable() { return (this->jonesType() < Jones::GenLinear); };
+  virtual bool normalizable() { return (this->jonesType() < Jones::GenLinear); };
 
   // Differentiate VB model w.r.t. Jones parameters
   virtual void differentiate(CalVisBuffer& cvb);
@@ -974,7 +974,7 @@ public:
   virtual void differentiate(VisBuffer& vb,          // input data
 			     casacore::Cube<casacore::Complex>& V,       // trial apply (nCorr,nChan,nRow)
 			     casacore::Array<casacore::Complex>& dV,     // 1st deriv   (nCorr,nPar,nChan,nRow,2)
-			     casacore::Matrix<casacore::Bool>& Vflg);
+			     casacore::Matrix<bool>& Vflg);
   using SolvableVisMueller::differentiate;
 
   // Differentiate VB model w.r.t. Source parameters
@@ -986,7 +986,7 @@ public:
 
   // Accumulate another VisCal onto this one
   virtual void accumulate(SolvableVisCal* incr,
-			  const casacore::Vector<casacore::Int>& fields);
+			  const casacore::Vector<int>& fields);
 
   // Post solve tinkering (Jones version: includes refant application)
   virtual void globalPostSolveTinker();
@@ -996,19 +996,19 @@ public:
 
   // Fluxscale is implemented here
   void fluxscale(const casacore::String& outfile,
-                 const casacore::Vector<casacore::Int>& refFieldIn,
-		 const casacore::Vector<casacore::Int>& tranFieldIn,
-		 const casacore::Vector<casacore::Int>& inRefSpwMap,
+                 const casacore::Vector<int>& refFieldIn,
+		 const casacore::Vector<int>& tranFieldIn,
+		 const casacore::Vector<int>& inRefSpwMap,
 		 const casacore::Vector<casacore::String>& fldNames,
-                 const casacore::Float& inGainThres,
+                 const float& inGainThres,
                  const casacore::String& antSel,
                  const casacore::String& timerangeSel,
                  const casacore::String& scanSel,
 		 SolvableVisCal::fluxScaleStruct& oFluxScaleStruct,
 		 const casacore::String& oListFile,
-                 const casacore::Bool& incremental=false,
-                 const casacore::Int& fitorder=1,
-                 const casacore::Bool& display=false);
+                 const bool& incremental=false,
+                 const int& fitorder=1,
+                 const bool& display=false);
 
   // SVJ-specific write to caltable
   virtual void keepNCT();
@@ -1017,34 +1017,34 @@ public:
   inline virtual void state() { stateSVJ(true); };
 
   // Write calibration solutions to the terminal
-  virtual void listCal(const casacore::Vector<casacore::Int> ufldids, const casacore::Vector<casacore::Int> uantids,
-                       const casacore::Matrix<casacore::Int> uchanids,
-                       const casacore::String& listfile="",const casacore::Int& pagerows=50);
+  virtual void listCal(const casacore::Vector<int> ufldids, const casacore::Vector<int> uantids,
+                       const casacore::Matrix<int> uchanids,
+                       const casacore::String& listfile="",const int& pagerows=50);
 
   // Write header for listCal output
-  int writeHeader(const casacore::uInt numAntCols, 
-                  const casacore::uInt numAnts,
-                  const casacore::uInt iElem);
+  int writeHeader(const unsigned int numAntCols, 
+                  const unsigned int numAnts,
+                  const unsigned int iElem);
 
-  virtual void nearest(const casacore::Double , casacore::Array<casacore::Float>& ) {};
-  virtual void nearest(const casacore::Double , casacore::Array<casacore::Complex>& ) {};
+  virtual void nearest(const double , casacore::Array<float>& ) {};
+  virtual void nearest(const double , casacore::Array<casacore::Complex>& ) {};
 
   //plotting historgram
   void setupPlotter();
-  void plotHistogram(const casacore::String& title, const casacore::Int index,
-                     const casacore::Vector<casacore::Double>& data, const casacore::Int nbin);
+  void plotHistogram(const casacore::String& title, const int index,
+                     const casacore::Vector<double>& data, const int nbin);
 
 protected:
  
   // Number of Cal Matrices to form on baseline axis
   //  (Jones, all contexts: nAnt())
-  virtual casacore::Int nCalMat() { return nAnt(); };
+  virtual int nCalMat() { return nAnt(); };
 
   // DM never trivial for SVJ
-  virtual casacore::Bool trivialDM() { return false; };
+  virtual bool trivialDM() { return false; };
 
   // Are differentiated J matrices constant in chan & ant?
-  inline virtual casacore::Bool trivialDJ() { return false; };
+  inline virtual bool trivialDJ() { return false; };
 
   // Initialize solve parameter shape
   //  Jones version:  (nPar(),1,nAnt())   (one chan, all antennas)
@@ -1064,7 +1064,7 @@ protected:
   // Validation of Jones matrix derivatives
   inline void invalidateDJ() {DJValid_=false;};
   inline void validateDJ()   {DJValid_=true;};
-  inline casacore::Bool DJValid()      {return DJValid_;};
+  inline bool DJValid()      {return DJValid_;};
 
   // Synchronize the differentiated calibration (specialization for Jones)
   virtual void syncDiffMat();
@@ -1087,11 +1087,11 @@ protected:
   // Initialize trivial diff'd Jones
   virtual void initTrivDJ();
 
-  virtual void stateSVJ(const casacore::Bool& doVC);
+  virtual void stateSVJ(const bool& doVC);
 
   // atomic power normalization calculation
   //   SVJ version assumes amp in voltage units
-  virtual casacore::Float calcPowerNorm(casacore::Array<casacore::Float>& amp, const casacore::Array<casacore::Bool>& ok);
+  virtual float calcPowerNorm(casacore::Array<float>& amp, const casacore::Array<bool>& ok);
 			     
 private:
 
@@ -1106,10 +1106,10 @@ private:
   casacore::Array<casacore::Complex> diffJElem_;    // (nJME,nPar,nChanMat,nAnt,2)
 
   // Validity of Jones matrix derivatives
-  casacore::Bool DJValid_;
+  bool DJValid_;
 
   // Column widths for listing
-  casacore::uInt wTime_p,  wField_p, wChan_p, wAmp_p, 
+  unsigned int wTime_p,  wField_p, wChan_p, wAmp_p, 
        wPhase_p, wFlag_p,  wPol_p,  wAntCol_p, 
        wTotal_p, wPreAnt_p;
 

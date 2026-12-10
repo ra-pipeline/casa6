@@ -134,12 +134,12 @@ public:
 
     using AccumType = typename casacore::NumericTraits<T>::PrecisionType;
     using DataIterator = typename casacore::Vector<T>::const_iterator;
-    using MaskIterator = casacore::Vector<casacore::Bool>::const_iterator;
+    using MaskIterator = casacore::Vector<bool>::const_iterator;
 
     virtual ~MomentCalcBase();
 
     // Returns the number of failed fits if doing fitting
-    virtual inline casacore::uInt nFailedFits() const { return nFailed_p; }
+    virtual inline unsigned int nFailedFits() const { return nFailed_p; }
 
 protected:
 
@@ -154,11 +154,11 @@ protected:
     // can be calculated.  They are in the order given by the MomentsBase
     // enum MomentTypes
     casacore::Vector<T> calcMoments_p;
-    casacore::Vector<casacore::Bool> calcMomentsMask_p;
+    casacore::Vector<bool> calcMomentsMask_p;
 
     // This vector tells us which elements of the calcMoments_p vector
     // we wish to select
-    casacore::Vector<casacore::Int> selectMoments_p;
+    casacore::Vector<int> selectMoments_p;
 
     // Although the general philosophy of these classes is to compute
     // all the posisble moments and then select the ones we want,
@@ -166,21 +166,21 @@ protected:
     // really wanted.  These are the median moments and those that
     // require a second pass.  These control Bools tell us whether
     // we really want to compute the expensive ones.
-    casacore::Bool doMedianI_p, doMedianV_p, doAbsDev_p;
+    bool doMedianI_p, doMedianV_p, doAbsDev_p;
 
     // These vectors are used to transform coordinates between pixel and world
-    casacore::Vector<casacore::Double> pixelIn_p, worldOut_p;
+    casacore::Vector<double> pixelIn_p, worldOut_p;
 
     // All computations involving casacore::Coordinate conversions are relatively expensive
     // These Bools signifies whether we need coordinate calculations or not for
     // the full profile, and for some occaisional calculations
-    casacore::Bool doCoordProfile_p, doCoordRandom_p;
+    bool doCoordProfile_p, doCoordRandom_p;
 
     // This vector houses the world coordinate values for the profile if it
     // was from a separable axis. This means this vector can be pre computed
     // just once, instead of working out the coordinates for each profile
     // (expensive).  It should only be filled if doCoordCalc_p is true
-    casacore::Vector<casacore::Double> sepWorldCoord_p;
+    casacore::Vector<double> sepWorldCoord_p;
 
     // This vector is used to hold the abscissa values
     casacore::Vector<T> abcissa_p;
@@ -189,14 +189,14 @@ protected:
     casacore::String momAxisType_p;
 
     // This is the number of Gaussian fits that failed.
-    casacore::uInt nFailed_p;
+    unsigned int nFailed_p;
 
     // This scale factor is the increment along the moment axis
     // applied so that units for the Integrated moment are like
     // Jy/beam.km/s (or whatever is needed for the moment axis units)
     // For non-linear velocities (e.g. optical) this is approximate
     // only and is computed at the reference pixel
-    casacore::Double integratedScaleFactor_p;
+    double integratedScaleFactor_p;
 
     // Accumulate statistical sums from a vector
     inline void accumSums(
@@ -204,8 +204,8 @@ protected:
         typename casacore::NumericTraits<T>::PrecisionType& s0Sq,
         typename casacore::NumericTraits<T>::PrecisionType& s1,
         typename casacore::NumericTraits<T>::PrecisionType& s2,
-        casacore::Int& iMin, casacore::Int& iMax, T& dMin, T& dMax,
-        casacore::Int i, T datum, casacore::Double coord
+        int& iMin, int& iMax, T& dMin, T& dMax,
+        int i, T datum, double coord
     ) const {
         // Accumulate statistical sums from this datum
         //
@@ -237,9 +237,9 @@ protected:
     }
 
     // Determine if the spectrum is pure noise
-    casacore::uInt allNoise(T& dMean,
+    unsigned int allNoise(T& dMean,
         const casacore::Vector<T>& data,
-        const casacore::Vector<casacore::Bool>& mask,
+        const casacore::Vector<bool>& mask,
         T peakSNR,
         T stdDeviation
     ) const;
@@ -247,69 +247,69 @@ protected:
     // Check validity of constructor inputs
     void constructorCheck(
         casacore::Vector<T>& calcMoments,
-        casacore::Vector<casacore::Bool>& calcMomentsMask,
-        const casacore::Vector<casacore::Int>& selectMoments,
-        casacore::uInt nLatticeOut
+        casacore::Vector<bool>& calcMomentsMask,
+        const casacore::Vector<int>& selectMoments,
+        unsigned int nLatticeOut
     ) const;
 
     // Find out from the selectMoments array whether we want
     // to compute the more expensive moments
     void costlyMoments(
-        MomentsBase<T>& iMom, casacore::Bool& doMedianI,
-        casacore::Bool& doMedianV, casacore::Bool& doAbsDev
+        MomentsBase<T>& iMom, bool& doMedianI,
+        bool& doMedianV, bool& doAbsDev
     ) const;
 
     // Return the casacore::Bool saying whether we need to compute coordinates
     // or not for the requested moments
     void doCoordCalc(
-        casacore::Bool& doCoordProfile,
-        casacore::Bool& doCoordRandom,
+        bool& doCoordProfile,
+        bool& doCoordRandom,
         const MomentsBase<T>& iMom
     ) const;
 
     // Return the casacore::Bool from the ImageMoments or MSMoments object saying whether we
     // are going to fit Gaussians to the profiles or not.
-    casacore::Bool doFit(const MomentsBase<T>& iMom) const;
+    bool doFit(const MomentsBase<T>& iMom) const;
 
     // Find the next masked or unmasked point in a vector
-    casacore::Bool findNextDatum(
-        casacore::uInt& iFound, const casacore::uInt& n,
-        const casacore::Vector<casacore::Bool>& mask, const casacore::uInt& iStart,
-        const casacore::Bool& findGood
+    bool findNextDatum(
+        unsigned int& iFound, const unsigned int& n,
+        const casacore::Vector<bool>& mask, const unsigned int& iStart,
+        const bool& findGood
     ) const;
 
     // Fit a Gaussian to x and y arrays given guesses for the gaussian parameters
-    casacore::Bool fitGaussian(
-        casacore::uInt& nFailed, T& peak, T& pos,
+    bool fitGaussian(
+        unsigned int& nFailed, T& peak, T& pos,
         T& width, T& level, const casacore::Vector<T>& x,
-        const casacore::Vector<T>& y, const casacore::Vector<casacore::Bool>& mask,
+        const casacore::Vector<T>& y, const casacore::Vector<bool>& mask,
         T peakGuess, T posGuess, T widthGuess,
         T levelGuess
     ) const;
 
     // Automatically fit a Gaussian to a spectrum, including finding the
     // starting guesses.
-    casacore::Bool getAutoGaussianFit(
-        casacore::uInt& nFailed, casacore::Vector<T>& gaussPars,
+    bool getAutoGaussianFit(
+        unsigned int& nFailed, casacore::Vector<T>& gaussPars,
         const casacore::Vector<T>& x, const casacore::Vector<T>& y,
-        const casacore::Vector<casacore::Bool>& mask, T peakSNR,
+        const casacore::Vector<bool>& mask, T peakSNR,
         T stdDeviation
     ) const;
 
     // Automatically work out a guess for the Gaussian parameters
     // Returns false if all pixels masked.
-    casacore::Bool getAutoGaussianGuess(
+    bool getAutoGaussianGuess(
         T& peakGuess, T& posGuess,
         T& widthGuess, T& levelGuess,
         const casacore::Vector<T>& x, const casacore::Vector<T>& y,
-        const casacore::Vector<casacore::Bool>& mask
+        const casacore::Vector<bool>& mask
     ) const;
 
     // Compute the world coordinate for the given moment axis pixel
-    inline casacore::Double getMomentCoord(
-        const MomentsBase<T>& iMom, casacore::Vector<casacore::Double>& pixelIn,
-        casacore::Vector<casacore::Double>& worldOut, casacore::Double momentPixel,
-        casacore::Bool asVelocity=false
+    inline double getMomentCoord(
+        const MomentsBase<T>& iMom, casacore::Vector<double>& pixelIn,
+        casacore::Vector<double>& worldOut, double momentPixel,
+        bool asVelocity=false
     ) const {
         // Find the value of the world coordinate on the moment axis
         // for the given moment axis pixel value.
@@ -328,7 +328,7 @@ protected:
         pixelIn[iMom.momentAxis_p] = momentPixel;
         cSys_p.toWorld(worldOut, pixelIn);
         if (asVelocity) {
-            casacore::Double velocity;
+            double velocity;
             cSys_p.spectralCoordinate().frequencyToVelocity(
                 velocity, worldOut(iMom.worldMomentAxis_p)
             );
@@ -340,12 +340,12 @@ protected:
     // Examine a mask and determine how many segments of unmasked points
     // it consists of.
     void lineSegments (
-        casacore::uInt& nSeg, casacore::Vector<casacore::uInt>& start,
-        casacore::Vector<casacore::uInt>& nPts, const casacore::Vector<casacore::Bool>& mask
+        unsigned int& nSeg, casacore::Vector<unsigned int>& start,
+        casacore::Vector<unsigned int>& nPts, const casacore::Vector<bool>& mask
     ) const;
 
     // Return the moment axis from the ImageMoments object
-    casacore::Int& momentAxis(MomentsBase<T>& iMom) const;
+    int& momentAxis(MomentsBase<T>& iMom) const;
 
     // Return the name of the moment/profile axis
     casacore::String momentAxisName(
@@ -361,29 +361,29 @@ protected:
     // object and the Bools describing whether it is inclusion or exclusion
     void selectRange(
         casacore::Vector<T>& pixelRange,
-        casacore::Bool& doInclude,
-        casacore::Bool& doExlude,
+        bool& doInclude,
+        bool& doExlude,
         MomentsBase<T>& iMom
     ) const;
 
     // The MomentCalculators compute a vector of all possible moments.
     // This function returns a vector which selects the desired moments from that
     // "all moment" vector.
-    casacore::Vector<casacore::Int> selectMoments(MomentsBase<T>& iMom) const;
+    casacore::Vector<int> selectMoments(MomentsBase<T>& iMom) const;
 
     // Fill the ouput moments array
     void setCalcMoments(
         const MomentsBase<T>& iMom, casacore::Vector<T>& calcMoments,
-        casacore::Vector<casacore::Bool>& calcMomentsMask, casacore::Vector<casacore::Double>& pixelIn,
-        casacore::Vector<casacore::Double>& worldOut, casacore::Bool doCoord,
-        casacore::Double integratedScaleFactor, T dMedian,
-        T vMedian, casacore::Int nPts,
+        casacore::Vector<bool>& calcMomentsMask, casacore::Vector<double>& pixelIn,
+        casacore::Vector<double>& worldOut, bool doCoord,
+        double integratedScaleFactor, T dMedian,
+        T vMedian, int nPts,
         typename casacore::NumericTraits<T>::PrecisionType s0,
         typename casacore::NumericTraits<T>::PrecisionType s1,
         typename casacore::NumericTraits<T>::PrecisionType s2,
         typename casacore::NumericTraits<T>::PrecisionType s0Sq,
         typename casacore::NumericTraits<T>::PrecisionType sumAbsDev,
-        T dMin, T dMax, casacore::Int iMin, casacore::Int iMax
+        T dMin, T dMax, int iMin, int iMax
     ) const;
 
     // Fill a string with the position of the cursor
@@ -398,11 +398,11 @@ protected:
     // Set up separable moment axis coordinate vector and
     // conversion vectors if not separable
     void setUpCoords(
-        const MomentsBase<T>& iMom, casacore::Vector<casacore::Double>& pixelIn,
-        casacore::Vector<casacore::Double>& worldOut, casacore::Vector<casacore::Double>& sepWorldCoord,
-        casacore::LogIO& os, casacore::Double& integratedScaleFactor,
-        const casacore::CoordinateSystem& cSys, casacore::Bool doCoordProfile,
-        casacore::Bool doCoordRandom
+        const MomentsBase<T>& iMom, casacore::Vector<double>& pixelIn,
+        casacore::Vector<double>& worldOut, casacore::Vector<double>& sepWorldCoord,
+        casacore::LogIO& os, double& integratedScaleFactor,
+        const casacore::CoordinateSystem& cSys, bool doCoordProfile,
+        bool doCoordRandom
     ) const;
 
     // Return standard deviation of image from ImageMoments or MSMoments object
@@ -410,7 +410,7 @@ protected:
 
 protected:
     // Check if #pixels is indeed 1.
-    virtual void init (casacore::uInt nOutPixelsPerCollapse);
+    virtual void init (unsigned int nOutPixelsPerCollapse);
 };
 
 }

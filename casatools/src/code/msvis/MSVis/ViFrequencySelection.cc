@@ -19,19 +19,19 @@ FrequencySelection::addCorrelationSlices (const Vector <Vector <Slice> > & slice
 }
 
 void
-FrequencySelection::filterByWindow (Int windowId) const
+FrequencySelection::filterByWindow (int windowId) const
 {
     filterWindowId_p = windowId;
 }
 
-Int
+int
 FrequencySelection::filterWindow() const
 {
     return filterWindowId_p;
 }
 
 String
-FrequencySelection::frameName (Int referenceFrame)
+FrequencySelection::frameName (int referenceFrame)
 {
     String result;
 
@@ -50,7 +50,7 @@ FrequencySelection::frameName (Int referenceFrame)
 }
 
 Vector <Slice>
-FrequencySelection::getCorrelationSlices (Int polarizationId) const
+FrequencySelection::getCorrelationSlices (int polarizationId) const
 {
     if (correlationSlices_p.nelements() == 0){
         return Vector<Slice> (); // empty vector implies all elements
@@ -61,15 +61,15 @@ FrequencySelection::getCorrelationSlices (Int polarizationId) const
     return correlationSlices_p [polarizationId];
 }
 
-Int
+int
 FrequencySelection::getFrameOfReference () const
 {
     return referenceFrame_p;
 }
 
 void
-FrequencySelectionUsingChannels::add (Int spectralWindow, Int firstChannel,
-                                      Int nChannels, Int increment)
+FrequencySelectionUsingChannels::add (int spectralWindow, int firstChannel,
+                                      int nChannels, int increment)
 {
     Assert (spectralWindow >= 0);
     Assert (firstChannel >= 0);
@@ -103,11 +103,11 @@ FrequencySelectionUsingChannels::add (const MSSelection & msSelectionConst,
     MSSelection & msSelection = const_cast <MSSelection &> (msSelectionConst);
         // Needed because many msSelection methods are not const for some reason
 
-    Matrix<Int> channelList = msSelection.getChanList();
+    Matrix<int> channelList = msSelection.getChanList();
 
-    for (Int row = 0; row < (Int) channelList.nrow(); row ++){
+    for (int row = 0; row < (int) channelList.nrow(); row ++){
 
-        Int nChannels = channelList (row, StopChannel) - channelList (row, FirstChannel);
+        int nChannels = channelList (row, StopChannel) - channelList (row, FirstChannel);
         nChannels = nChannels / channelList (row, Step) + 1;
 
         add (channelList (row, SpectralWindowId),
@@ -149,7 +149,7 @@ FrequencySelectionUsingChannels::clone () const
     return new FrequencySelectionUsingChannels (* this);
 }
 
-Bool
+bool
 FrequencySelectionUsingChannels::empty () const
 {
     return elements_p.empty();
@@ -177,11 +177,11 @@ FrequencySelectionUsingChannels::getSelectedWindows () const
     return result;
 }
 
-Int
-FrequencySelectionUsingChannels::getNChannels (Int spectralWindowId) const
+int
+FrequencySelectionUsingChannels::getNChannels (int spectralWindowId) const
 {
 
-    Int result = 0;
+    int result = 0;
 
     if (elements_p.empty()){
 
@@ -310,8 +310,8 @@ FrequencySelectionUsingFrame::FrequencySelectionUsingFrame (MFrequency::Types fr
 {}
 
 void
-FrequencySelectionUsingFrame::add (Int spectralWindow, Double bottomFrequency,
-                                   Double topFrequency)
+FrequencySelectionUsingFrame::add (int spectralWindow, double bottomFrequency,
+                                   double topFrequency)
 {
     elements_p.push_back (Element (spectralWindow, bottomFrequency, topFrequency));
 }
@@ -347,7 +347,7 @@ FrequencySelectionUsingFrame::clone () const
     return new FrequencySelectionUsingFrame (* this);
 }
 
-Bool
+bool
 FrequencySelectionUsingFrame::empty () const
 {
     return elements_p.empty();
@@ -374,13 +374,13 @@ FrequencySelectionUsingFrame::getSelectedWindows () const
     return result;
 }
 
-Double
+double
 FrequencySelectionUsingFrame::Element::getBeginFrequency () const
 {
     return beginFrequency_p;
 }
 
-Double
+double
 FrequencySelectionUsingFrame::Element::getEndFrequency () const
 {
     return endFrequency_p;
@@ -416,17 +416,17 @@ FrequencySelectionUsingFrame::toString () const
 	 
 	 map<int, pair<int, int> > retval;
 	 MFrequency::Types freqframe=MFrequency::castType(getFrameOfReference());
-	 Vector<Int> outspw;
-	 Vector<Int> outstart;
-	 Vector<Int> outnchan;
+	 Vector<int> outspw;
+	 Vector<int> outstart;
+	 Vector<int> outnchan;
 	 for (Elements::const_iterator j = elements_p.begin(); j != elements_p.end(); j++){
 		//cerr << "elements " << (j->spectralWindow_p) <<  "  " << (j->beginFrequency_p)<< "  " <<  (j->endFrequency_p)<< endl;
 
-		Int outstart;
-		Int outnchan;
-		Int spw=j->spectralWindow_p;
-		Double begFreq=j->beginFrequency_p;
-		Double endFreq=j->endFrequency_p;
+		int outstart;
+		int outnchan;
+		int spw=j->spectralWindow_p;
+		double begFreq=j->beginFrequency_p;
+		double endFreq=j->endFrequency_p;
 		//cerr << "spw " << spw << " BegFreq " << begFreq << "  EndFreq " << endFreq << endl;
 		MSUtil::getChannelRangeFromFreqRange(outstart,
   			  outnchan, ms, spw, begFreq, endFreq, 1.0e-6,freqframe); 
@@ -495,7 +495,7 @@ FrequencySelections::add (const FrequencySelection & selection)
     }
 
     selections_p.push_back (selection.clone());
-    Int msIndex = selections_p.size() - 1;
+    int msIndex = selections_p.size() - 1;
     set<int> windows = selection.getSelectedWindows();
 
     for (set<int>::const_iterator w = windows.begin(); w != windows.end(); w++){
@@ -511,7 +511,7 @@ FrequencySelections::clone () const
 }
 
 const FrequencySelection &
-FrequencySelections::get (Int msIndex) const
+FrequencySelections::get (int msIndex) const
 {
     if (selections_p.empty()){
         return defaultSelection_p;
@@ -524,7 +524,7 @@ FrequencySelections::get (Int msIndex) const
 }
 
 
-Int
+int
 FrequencySelections::getFrameOfReference () const
 {
     if (selections_p.empty()){
@@ -535,8 +535,8 @@ FrequencySelections::getFrameOfReference () const
     }
 }
 
-Bool
-FrequencySelections::isSpectralWindowSelected (Int msIndex, Int spectralWindowId) const
+bool
+FrequencySelections::isSpectralWindowSelected (int msIndex, int spectralWindowId) const
 {
     // Empty selections means everything is selected
 
@@ -557,10 +557,10 @@ FrequencySelections::isSpectralWindowSelected (Int msIndex, Int spectralWindowId
 }
 
 
-Int
+int
 FrequencySelections::size () const
 {
-    return (Int) selections_p.size();
+    return (int) selections_p.size();
 }
 
 } // end namespace vi

@@ -45,7 +45,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 typedef casacore::SquareMatrix<casacore::Complex,2> mjJones2;
 typedef casacore::SquareMatrix<casacore::Complex,4> mjJones4;
-typedef casacore::SquareMatrix<casacore::Float,2> mjJones2F;
+typedef casacore::SquareMatrix<float,2> mjJones2F;
 
 // <summary> 2-D Image Primary Beam Model </summary>
 
@@ -107,9 +107,9 @@ public:
   PBMath2DImage();
 
   // Instantiation from arguments; only an image is needed
-  PBMath2DImage(casacore::ImageInterface<casacore::Float>& reJonesImage);
-  PBMath2DImage(casacore::ImageInterface<casacore::Float>& reJonesImage,
-		casacore::ImageInterface<casacore::Float>& imJonesImage);
+  PBMath2DImage(casacore::ImageInterface<float>& reJonesImage);
+  PBMath2DImage(casacore::ImageInterface<float>& reJonesImage,
+		casacore::ImageInterface<float>& imJonesImage);
 
   PBMath2DImage(const casacore::ImageInterface<casacore::Complex>& jonesImage);
 
@@ -126,7 +126,7 @@ public:
   PBMathInterface::PBClass whichPBClass() { return PBMathInterface::IMAGE; }  
   
   // Summarize the construction data for this primary beam
-  void summary(casacore::Int nValues=0);
+  void summary(int nValues=0);
 
 protected:
 
@@ -135,18 +135,18 @@ protected:
 				 const casacore::MDirection& sp,
 				 const casacore::Quantity parAngle,	      
 				 const BeamSquint::SquintType doSquint,
-				 casacore::Bool inverse,
-				 casacore::Bool conjugate,
-				 casacore::Int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
-				 casacore::Float cutoff,
-				 casacore::Bool forward); 
+				 bool inverse,
+				 bool conjugate,
+				 int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
+				 float cutoff,
+				 bool forward); 
 
-  virtual casacore::ImageInterface<casacore::Float>& apply(const casacore::ImageInterface<casacore::Float>& in,
-			       casacore::ImageInterface<casacore::Float>& out,
+  virtual casacore::ImageInterface<float>& apply(const casacore::ImageInterface<float>& in,
+			       casacore::ImageInterface<float>& out,
 			       const casacore::MDirection& sp,
 			       const casacore::Quantity parAngle,	      
 			       const BeamSquint::SquintType doSquint,
-			       casacore::Float cutoff, casacore::Int ipower);
+			       float cutoff, int ipower);
 
   virtual SkyComponent& apply(SkyComponent& in,
 		      SkyComponent& out,
@@ -154,22 +154,22 @@ protected:
 		      const casacore::Quantity frequency,	      
 		      const casacore::Quantity parAngle,	      
 		      const BeamSquint::SquintType doSquint,
-		      casacore::Bool inverse,
-		      casacore::Bool conjugate,
-		      casacore::Int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
-		      casacore::Float cutoff,
-		      casacore::Bool forward); 
+		      bool inverse,
+		      bool conjugate,
+		      int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
+		      float cutoff,
+		      bool forward); 
 
-  virtual casacore::Int support(const casacore::CoordinateSystem& cs);
+  virtual int support(const casacore::CoordinateSystem& cs);
 
 
 
 private:    
 
   // Check for congruency
-  void checkJonesCongruent(casacore::ImageInterface<casacore::Float>& reJones,
-			   casacore::ImageInterface<casacore::Float>& imJones);
-  void checkImageCongruent(casacore::ImageInterface<casacore::Float>& image);
+  void checkJonesCongruent(casacore::ImageInterface<float>& reJones,
+			   casacore::ImageInterface<float>& imJones);
+  void checkImageCongruent(casacore::ImageInterface<float>& image);
 
 
   // Update the Jones Matrix
@@ -179,65 +179,65 @@ private:
 		   const casacore::Quantity& paAngle);
 
   // casacore::Complex to Complex
-  void applyJones(const casacore::Array<casacore::Float>* reJones,
-		  const casacore::Array<casacore::Float>* imJones,
+  void applyJones(const casacore::Array<float>* reJones,
+		  const casacore::Array<float>* imJones,
 		  const casacore::Array<casacore::Complex>& in,
 		  casacore::Array<casacore::Complex>& out,
-		  casacore::Vector<casacore::Int>& polmap,
-		  casacore::Bool inverse,
-		  casacore::Bool conjugate,
-		  casacore::Int ipower,  // ie, 1=VP, 2=PB
-		  casacore::Float cutoff,
-		  casacore::Bool circular=true,
-		  casacore::Bool forward=true);
+		  casacore::Vector<int>& polmap,
+		  bool inverse,
+		  bool conjugate,
+		  int ipower,  // ie, 1=VP, 2=PB
+		  float cutoff,
+		  bool circular=true,
+		  bool forward=true);
 
- void applyJonesFast(const casacore::Float*& reJones,
-			  const casacore::Float*& imJones,
+ void applyJonesFast(const float*& reJones,
+			  const float*& imJones,
 			  const casacore::Array<casacore::Complex>& in,
 			  casacore::Array<casacore::Complex>& out,
-			  casacore::Vector<casacore::Int>& polmap,
-			  casacore::Bool /*inverse*/,
-			  casacore::Bool /*conjugate*/,
-			  casacore::Int ipower,  // ie, 1=VP, 2=PB
-			  casacore::Float /*cutoff*/,
-			  casacore::Bool circular,
-		     casacore::Bool forward);
- void applyJonesFastX(const casacore::Float*& reJones,
-			  const casacore::Float*& imJones,
+			  casacore::Vector<int>& polmap,
+			  bool /*inverse*/,
+			  bool /*conjugate*/,
+			  int ipower,  // ie, 1=VP, 2=PB
+			  float /*cutoff*/,
+			  bool circular,
+		     bool forward);
+ void applyJonesFastX(const float*& reJones,
+			  const float*& imJones,
 			  const casacore::Complex*& in,
 			  casacore::Complex*& outstor,
-			  const casacore::Int*& polmap,
-			  casacore::Bool /*inverse*/,
-			  casacore::Bool /*conjugate*/,
-			  casacore::Int ipower,  // ie, 1=VP, 2=PB
-			  casacore::Float /*cutoff*/,
-		      casacore::Bool circular,
-		      casacore::Bool forward,
-		      const casacore::Int ix, const casacore::Int nx, const casacore::Int ny, const casacore::Int npol);
+			  const int*& polmap,
+			  bool /*inverse*/,
+			  bool /*conjugate*/,
+			  int ipower,  // ie, 1=VP, 2=PB
+			  float /*cutoff*/,
+		      bool circular,
+		      bool forward,
+		      const int ix, const int nx, const int ny, const int npol);
 
 
   // casacore::Float to Float
-  void applyJones(const casacore::Array<casacore::Float>* reJones,
-		  const casacore::Array<casacore::Float>* imJones,
-		  const casacore::Array<casacore::Float>& in,
-		  casacore::Array<casacore::Float>& out,
-		  casacore::Vector<casacore::Int>& polmap,
-		  casacore::Float cutoff,
-		  casacore::Bool circular=true);
+  void applyJones(const casacore::Array<float>* reJones,
+		  const casacore::Array<float>* imJones,
+		  const casacore::Array<float>& in,
+		  casacore::Array<float>& out,
+		  casacore::Vector<int>& polmap,
+		  float cutoff,
+		  bool circular=true);
 
 
-  casacore::TempImage<casacore::Float>* reJonesImage_p;
-  casacore::TempImage<casacore::Float>* reRegridJonesImage_p;
-  casacore::TempImage<casacore::Float>* imJonesImage_p;
-  casacore::TempImage<casacore::Float>* imRegridJonesImage_p;
+  casacore::TempImage<float>* reJonesImage_p;
+  casacore::TempImage<float>* reRegridJonesImage_p;
+  casacore::TempImage<float>* imJonesImage_p;
+  casacore::TempImage<float>* imRegridJonesImage_p;
 
-  casacore::Vector<casacore::Double>* incrementsReJones_p;
-  casacore::Vector<casacore::Double>* incrementsImJones_p;
+  casacore::Vector<double>* incrementsReJones_p;
+  casacore::Vector<double>* incrementsImJones_p;
 
-  casacore::Vector<casacore::Double>* referencePixelReJones_p;
-  casacore::Vector<casacore::Double>* referencePixelImJones_p;
+  casacore::Vector<double>* referencePixelReJones_p;
+  casacore::Vector<double>* referencePixelImJones_p;
 
-  casacore::Float pa_p;
+  float pa_p;
 };
 
 

@@ -56,7 +56,7 @@ public:
     };
 
     AveragingOptions () : options_p (AverageObserved) {}
-    AveragingOptions (casacore::Int options) : options_p ((Options) options) {}
+    AveragingOptions (int options) : options_p ((Options) options) {}
     explicit AveragingOptions (Options o) : options_p (o) {}
 
     AveragingOptions operator& (const AveragingOptions & other) const
@@ -88,15 +88,15 @@ public:
         return AveragingOptions (~ options_p);
     }
 
-    casacore::Bool contains (Options o) const { return (o & options_p) != 0; }
+    bool contains (Options o) const { return (o & options_p) != 0; }
 
-    casacore::Int
-    nSet (casacore::Int o) const
+    int
+    nSet (int o) const
     {
-        casacore::Int result = o & options_p;
-        casacore::Int nSet = 0;
+        int result = o & options_p;
+        int nSet = 0;
 
-        for (casacore::Int mask = 1; mask < MarksLast; mask = mask << 1){
+        for (int mask = 1; mask < MarksLast; mask = mask << 1){
 
             nSet += (result & mask) != 0 ? 1 : 0;
 
@@ -117,53 +117,53 @@ public:
 
     AveragingParameters ();
 
-    AveragingParameters (casacore::Double averagingInterval,
-                         casacore::Double chunkInterval,
+    AveragingParameters (double averagingInterval,
+                         double chunkInterval,
                          const SortColumns & sortColumns = SortColumns (),
                          const AveragingOptions & options = AveragingOptions (),
-                         casacore::Double maxUvwDistance = 0,
+                         double maxUvwDistance = 0,
                          WeightScaling * weightScalingForAveraging = 0,
-                         casacore::Bool isWriteable = false,
-                         casacore::Double dx = 0,
-                         casacore::Double dy = 0);
+                         bool isWriteable = false,
+                         double dx = 0,
+                         double dy = 0);
 
     AveragingParameters (const AveragingParameters & other);
 
     AveragingParameters & operator= (const AveragingParameters & other);
 
-    casacore::Double getAveragingInterval () const;
-    casacore::Double getChunkInterval () const;
-    casacore::Double getMaxUvwDistance () const;
+    double getAveragingInterval () const;
+    double getChunkInterval () const;
+    double getMaxUvwDistance () const;
     const AveragingOptions & getOptions() const;
     const SortColumns & getSortColumns () const;
     WeightScaling * getWeightScaling () const;
-    casacore::Double getXpcOffset () const;
-    casacore::Double getYpcOffset () const;
-    casacore::Bool isWriteable () const;
+    double getXpcOffset () const;
+    double getYpcOffset () const;
+    bool isWriteable () const;
 
-    void setAveragingInterval (casacore::Double);
-    void setChunkInterval (casacore::Double);
+    void setAveragingInterval (double);
+    void setChunkInterval (double);
     void setSortColumns (const SortColumns &);
     void setOptions (const AveragingOptions &);
-    void setMaxUvwDistance (casacore::Double);
+    void setMaxUvwDistance (double);
     void setWeightScaling (WeightScaling *);
-    void setWritable (casacore::Bool isWritable);
-    void setPhaseShift (casacore::Double dx, casacore::Double dy);
+    void setWritable (bool isWritable);
+    void setPhaseShift (double dx, double dy);
 
 private:
 
     void validate ();
     void validateOptions ();
 
-    casacore::Double averagingInterval_p;
+    double averagingInterval_p;
     AveragingOptions averagingOptions_p;
-    casacore::Double chunkInterval_p;
-    casacore::Double maxUvwDistance_p;
+    double chunkInterval_p;
+    double maxUvwDistance_p;
     SortColumns sortColumns_p;
     WeightScaling * weightScaling_p;
-    casacore::Bool isWritable_p;
-    casacore::Double XpcOffset_p;
-    casacore::Double YpcOffset_p;
+    bool isWritable_p;
+    double XpcOffset_p;
+    double YpcOffset_p;
 
     VisBufferComponents2 allDataColumns () const;
 
