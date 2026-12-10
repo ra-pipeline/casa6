@@ -1316,6 +1316,69 @@ class test_regridms_multiple_spws(test_base_compare):
         self.assertTrue(os.path.isdir(self.outvis))
 
 
+class test_regridms_default_phasecenter_multiple_fields(test_base):
+    '''Tests for the per-field default phasecenter in regridms'''
+
+    def setUp(self):
+        self.setUp_CAS_5172()
+        self.outvis = 'test_regrid_default_phasecenter_multi.ms'
+        self.field2vis = 'test_regrid_default_phasecenter_field2.ms'
+        self.field3vis = 'test_regrid_default_phasecenter_field3.ms'
+        os.system('rm -rf ' + ' '.join(
+            [self.outvis, self.field2vis, self.field3vis]))
+
+    def tearDown(self):
+        os.system('rm -rf ' + ' '.join(
+            [self.outvis, self.field2vis, self.field3vis]))
+
+    @staticmethod
+    def _get_data(visname, field):
+        mslocal = ms()
+        mslocal.open(visname)
+        try:
+            mslocal.msselect({'spw': '0', 'field': str(field)})
+            return mslocal.getdata(['data', 'flag'])
+        finally:
+            mslocal.close()
+
+    def test_default_phasecenter_is_per_field(self):
+        '''mstransform: the default phasecenter follows each field'''
+
+        # The input MS has data for two fields with different directions.
+        # Use a fixed output grid (start is inside the data frequency range
+        # of both fields), so that the only expected difference is the phase
+        # center used in the reference-frame transformation.
+        common = dict(vis=self.vis, datacolumn='data', regridms=True, spw='0',
+                      mode='frequency', nchan=64, start='36392.0MHz',
+                      width='250kHz', outframe='LSRK', veltype='radio')
+
+        mstransform(outputvis=self.outvis, field='2,3', **common)
+        mstransform(outputvis=self.field2vis, field='2', **common)
+        mstransform(outputvis=self.field3vis, field='3', **common)
+
+        # Fields are reindexed in the output MS, in input order.
+        multi_field2 = self._get_data(self.outvis, 0)
+        single_field2 = self._get_data(self.field2vis, 0)
+        multi_field3 = self._get_data(self.outvis, 1)
+        single_field3 = self._get_data(self.field3vis, 0)
+
+        for multi, single, field in (
+                (multi_field2, single_field2, 2),
+                (multi_field3, single_field3, 3)):
+            self.assertEqual(
+                multi['data'].shape, single['data'].shape,
+                f'Multi-field and single-field data shapes differ for '
+                f'field {field}')
+            numpy.testing.assert_allclose(
+                multi['data'], single['data'], rtol=1e-5, atol=1e-6,
+                err_msg=f'The default phase center is not per-field for '
+                        f'field {field}')
+            numpy.testing.assert_array_equal(
+                multi['flag'], single['flag'],
+                err_msg=f'The default phase center gives different flags for '
+                        f'field {field}')
+
+
 class test_regridms_spw_with_different_number_of_channels(test_base):
     '''Tests for regridms w/o combining SPWS'''
 
