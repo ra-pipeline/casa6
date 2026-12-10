@@ -399,7 +399,7 @@ Statistics<T>::get_statistics(const casacore::Table &table,
     {
         std::ostringstream formatter;
         formatter << dt1;
-        type += casacore::String(formatter);
+        type += formatter.str();
     }
     
     if (rotc.columnDesc().isScalar()) {

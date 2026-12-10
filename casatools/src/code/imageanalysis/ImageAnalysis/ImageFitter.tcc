@@ -926,7 +926,7 @@ template <class T> void ImageFitter<T>::_finishConstruction(const String& estima
         : -1;
 
     String iquv = "IQUV";
-    _kludgedStokes = (iquv.index(this->_getStokes()) == String::npos)
+    _kludgedStokes = (iquv.find(this->_getStokes()) == String::npos)
         || this->_getStokes().empty()
         ? "I" : String(this->_getStokes());
     // </todo>
