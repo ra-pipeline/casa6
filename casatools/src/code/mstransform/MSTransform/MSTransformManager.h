@@ -473,10 +473,11 @@ protected:
 					      casacore::Vector<casacore::Double> &intermediateChanFreq,
 					      casacore::Vector<casacore::Double> &intermediateChanWidth);
 
-	void initGridForRegridTClean(const Vector<Double> &originalCHAN_FREQ,
-				     const Vector<Double> &regriddedCHAN_FREQ,
-				     const Vector<Double> &regriddedCHAN_WIDTH,
-				     Double widthFactor);
+	void initGridForRegridTClean(int spwId,
+				     const Vector<double> &originalCHAN_FREQ,
+				     const Vector<double> &regriddedCHAN_FREQ,
+				     const Vector<double> &regriddedCHAN_WIDTH,
+				     double widthFactor);
 
 
 	void calculateWeightAndSigmaFactors();
@@ -1249,9 +1250,9 @@ protected:
 
 	template <class T> void interpolateByChannelMap(Int spw,
 							const Vector<T> &inputDataStripe,
-							const Vector<Bool> &inputFlagsStripe,
+							const Vector<bool> &inputFlagsStripe,
 							Vector<T> &outputDataStripe,
-							Vector<Bool> &outputFlagsStripe);
+							Vector<bool> &outputFlagsStripe);
 
 	template <class T> void averageRegrid(casacore::Int inputSpw,
 					      const casacore::Vector<T> &inputDataStripe,
@@ -1333,6 +1334,11 @@ protected:
 	// Frequency transformation parameters
   casacore::uInt nspws_p = 1;
 	casacore::Int ddiStart_p = 0;
+	// True when this is an internally generated sub-MS process (ddistart >= 0,
+	// as opposed to the user-facing default of -1). Such processes only take a
+	// subset of the input SPWs. So per-SPW dictionary keys for "other" SPWs are
+	// expected and should not trigger the "not selected" warning.
+	bool isSubMSJob_p = false;
 	bool combinespws_p = false;
 	bool enableChanPreAverage_p = false;
 	bool channelAverage_p = false;
@@ -1341,9 +1347,12 @@ protected:
 	casacore::Vector<casacore::Int> freqbin_p = casacore::Vector<Int>(1,-1);
 	// For when the interpolation needs to be done the tclean way
 	// (output width > 2 input width). CAS-9853, CAS-9852
-	bool regridTClean_p = false;
-	Vector<Double> regridTCleanCHAN_FREQ_p;
-	Vector<Int> regridTCleanChanMap_p;
+	// The fake grid and channel map depend on the output grid of each SPW,
+	// which can differ when regridding parameters are given per SPW.
+	std::map<int, casacore::Vector<double> >
+		regridTCleanCHAN_FREQPerSpw_p;
+	std::map<int, casacore::Vector<int> >
+		regridTCleanChanMapPerSpw_p;
 	casacore::String useweights_p = "flags";
 	casacore::uInt weightmode_p = MSTransformations::flags;
 	// Options are: nearest, linear, cubic, spline, fftshift
@@ -1360,12 +1369,19 @@ protected:
 	// List of SPW to transform when performing Hanning smooth. If empty then it means smooth all
 	std::vector<int> smooth_spw_p;
 
-	// Frequency specification parameters
+	// Frequency specification parameters (regridding/regridms)
 	casacore::String mode_p;
 	casacore::String start_p;
 	casacore::String width_p;
 	int nChan_p;
 	casacore::String velocityType_p;
+	// Per-SPW generalizations for the frequency specification parameters. When a key
+	// (taken from an input dictionary) is not present the scalar value above is
+	// still used for those SPWs.
+	std::map<int, int> nChanPerSpw_p;
+	std::map<int, casacore::String> startPerSpw_p;
+	std::map<int, casacore::String> widthPerSpw_p;
+
 
 	// Phase shifting parameters
 	// CAS-12706 To run phase shift via a TVI which has

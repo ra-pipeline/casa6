@@ -28,6 +28,7 @@
 #include <mstransform/TVI/PointingInterpolationTVI.h>
 #include <mstransform/TVI/SDAtmosphereCorrectionTVI.h>
 
+#include <iomanip>
 #include <limits>
 
 using namespace casacore;
@@ -745,10 +746,14 @@ void MSTransformManager::parseFreqTransParams(Record &configuration)
 	}
 
 	exists = -1;
+	isSubMSJob_p = false;
 	exists = configuration.fieldNumber ("ddistart");
 	if (exists >= 0)
 	{
 		configuration.get (exists, ddiStart_p);
+		// The user-facing default is -1; internally generated sub-MS jobs
+		// pass the actual starting DDI index (0 for the first sub-MS).
+		isSubMSJob_p = (ddiStart_p >= 0);
 		if (ddiStart_p > 0)
 		{
 			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
@@ -947,12 +952,140 @@ void MSTransformManager::parseRefFrameTransParams(Record &configuration)
 	return;
 }
 
+namespace
+{
+// Parse helpers for dict regridding parameters (nchan/start/width), with internal linkage
+
+// Parse one SPW ID used as a key in a per-SPW regridding dictionary.
+int parsePerSpwKey(const String &key, const String &paramName)
+{
+  long spwId = -1;
+  size_t pos = 0;
+  try {
+    spwId = std::stol(key, &pos);
+  } catch (const std::exception &) {
+    throw AipsError("Invalid SPW ID '" + key + "' in the '" + paramName +
+		    "' dictionary. Keys must be integer SPW IDs.");
+  }
+
+  if (pos != key.size() || spwId < 0) {
+    throw AipsError("Invalid SPW ID '" + key + "' in the '" + paramName +
+		    "' dictionary. Keys must be non-negative integer SPW IDs.");
+  }
+
+  return static_cast<int>(spwId);
+}
+
+String perSpwStringValue(const Record &rec, int id,
+			 const String &key, const String &paramName)
+{
+  // The Python tool interface only passes string, int, and double values
+  // here.
+  switch (rec.type(id)) {
+  case TpString:
+    return rec.asString(RecordFieldId(id));
+  case TpInt:
+    return String::toString(rec.asInt(RecordFieldId(id)));
+  case TpDouble:
+    {
+      // Doubles are formatted with full precision. The default
+      // ostringstream precision (6 significant digits) truncates
+      // frequencies.
+      std::ostringstream os;
+      os << std::setprecision(std::numeric_limits<double>::max_digits10)
+	 << rec.asDouble(RecordFieldId(id));
+      return os.str();
+    }
+  default:
+    throw AipsError("Invalid value for SPW " + key + " in the '" + paramName +
+		    "' dictionary. Values must be strings or numbers.");
+  }
+}
+
+int perSpwIntValue(const Record &rec, int id,
+		   const String &key, const String &paramName)
+{
+  if (rec.type(id) != TpInt) {
+    throw AipsError("Invalid value for SPW " + key + " in the '" + paramName +
+		    "' dictionary. Values must be integers.");
+  }
+  return rec.asInt(RecordFieldId(id));
+}
+
+void parsePerSpwStringDict(const Record &rec, const String &paramName,
+			   std::map<int, String> &out)
+{
+  // An empty dictionary is valid: it means that no SPW overrides the
+  // scalar (default) value.
+  out.clear();
+  for (unsigned int i = 0; i < rec.nfields(); ++i) {
+    const String key = rec.name(RecordFieldId(i));
+    const int spwId = parsePerSpwKey(key, paramName);
+    const String value = perSpwStringValue(rec, static_cast<int>(i),
+					   key, paramName);
+    if (!out.insert(std::make_pair(spwId, value)).second) {
+      throw AipsError("SPW " + key + " is given more than once in the '" +
+		      paramName + "' dictionary.");
+    }
+  }
+}
+
+void parsePerSpwIntDict(const Record &rec, const String &paramName,
+			std::map<int, int> &out)
+{
+  // An empty dictionary is valid: it means that no SPW overrides the
+  // scalar (default) value.
+  out.clear();
+  for (unsigned int i = 0; i < rec.nfields(); ++i) {
+    const String key = rec.name(RecordFieldId(i));
+    const int spwId = parsePerSpwKey(key, paramName);
+    const int value = perSpwIntValue(rec, static_cast<int>(i),
+				     key, paramName);
+    if (!out.insert(std::make_pair(spwId, value)).second) {
+      throw AipsError("SPW " + key + " is given more than once in the '" +
+		      paramName + "' dictionary.");
+    }
+  }
+}
+
+String perSpwDictToString(const std::map<int, String> &values)
+{
+  std::ostringstream oss;
+  for (const auto &entry : values) {
+    oss << entry.first << ":" << entry.second << " ";
+  }
+
+  return oss.str();
+}
+
+String perSpwDictToString(const std::map<int, int> &values)
+{
+  std::ostringstream oss;
+  for (const auto &entry : values) {
+    oss << entry.first << ":" << entry.second << " ";
+  }
+  return oss.str();
+
+}
+
+} // namespace
+
 // -----------------------------------------------------------------------
 // Method to parse the frequency selection specification
 // -----------------------------------------------------------------------
 void MSTransformManager::parseFreqSpecParams(Record &configuration)
 {
 	int exists = -1;
+
+	// configure() can be called more than once on the same manager, so reset the
+	// frequency specification parameters to their defaults. SPWs missing from a
+	// per-SPW dictionary also use these defaults.
+	nChan_p = -1;
+	start_p = String("0");
+	width_p = String("1");
+	nChanPerSpw_p.clear();
+	startPerSpw_p.clear();
+	widthPerSpw_p.clear();
 
 	exists = -1;
 	exists = configuration.fieldNumber ("mode");
@@ -973,17 +1106,40 @@ void MSTransformManager::parseFreqSpecParams(Record &configuration)
 	exists = configuration.fieldNumber ("nchan");
 	if (exists >= 0)
 	{
-		configuration.get (exists, nChan_p);
-		if (nspws_p > 1)
+		const auto type = configuration.type(exists);
+		if (type == TpInt or type == TpInt64)
 		{
+			if (type == TpInt)
+			{
+				configuration.get (exists, nChan_p);
+			}
+			else
+			{
+				nChan_p = static_cast<int>(configuration.asInt64(exists));
+			}
+			if (nspws_p > 1)
+			{
+				logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
+						<< "Number of output channels per output spw is " << nChan_p << LogIO::POST;
+				nChan_p *=  nspws_p;
+			}
+			else
+			{
+				logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
+						<< "Number of output channels is " << nChan_p<< LogIO::POST;
+			}
+		}
+		else if (type == TpRecord)
+		{
+			parsePerSpwIntDict(configuration.asRecord(exists), "nchan", nChanPerSpw_p);
 			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
-					<< "Number of output channels per output spw is " << nChan_p << LogIO::POST;
-			nChan_p *=  nspws_p;
+					<< "Number of output channels per SPW is: "
+					<< perSpwDictToString(nChanPerSpw_p) << LogIO::POST;
 		}
 		else
 		{
-			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
-					<< "Number of output channels is " << nChan_p<< LogIO::POST;
+			throw AipsError("Wrong format for the 'nchan' parameter. Only an integer "
+					"or a dictionary keyed by SPW ID are supported.");
 		}
 	}
 
@@ -991,18 +1147,49 @@ void MSTransformManager::parseFreqSpecParams(Record &configuration)
 	exists = configuration.fieldNumber ("start");
 	if (exists >= 0)
 	{
-		configuration.get (exists, start_p);
-		logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
-				<< "Start is " << start_p << LogIO::POST;
+		const auto type = configuration.type(exists);
+		if (type == TpRecord)
+		{
+			parsePerSpwStringDict(configuration.asRecord(exists), "start", startPerSpw_p);
+			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
+					<< "Start per SPW is: " << perSpwDictToString(startPerSpw_p)
+					<< LogIO::POST;
+		}
+		else
+		{
+			start_p = perSpwStringValue(configuration, exists,
+						    String::toString(exists), "start");
+			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
+					<< "Start is " << start_p << LogIO::POST;
+		}
 	}
 
 	exists = -1;
 	exists = configuration.fieldNumber ("width");
 	if (exists >= 0)
 	{
-		configuration.get (exists, width_p);
-		logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
-				<< "Width is " << width_p << LogIO::POST;
+		const auto type = configuration.type(exists);
+		if (type == TpRecord)
+		{
+			parsePerSpwStringDict(configuration.asRecord(exists), "width", widthPerSpw_p);
+			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
+					<< "Width per SPW is: " << perSpwDictToString(widthPerSpw_p)
+					<< LogIO::POST;
+		}
+		else
+		{
+			width_p = perSpwStringValue(configuration, exists,
+						    String::toString(exists), "width");
+			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
+					<< "Width is " << width_p << LogIO::POST;
+		}
+	}
+
+	if (combinespws_p and (!nChanPerSpw_p.empty() or !startPerSpw_p.empty() or
+			       !widthPerSpw_p.empty()))
+	{
+		throw AipsError("Per-SPW dictionaries for 'nchan', 'start' or 'width' "
+				"cannot be used together with combinespws=True or nspw>1.");
 	}
 
 	exists = -1;
@@ -2595,6 +2782,10 @@ casacore::MDirection MSTransformManager::determinePhaseCenter() {
 // -----------------------------------------------------------------------
 void MSTransformManager::regridSpwSubTable()
 {
+  // Forget any tclean-style grids from a previous regridding pass.
+  regridTCleanCHAN_FREQPerSpw_p.clear();
+  regridTCleanChanMapPerSpw_p.clear();
+
   // Access Spectral Window sub-table
   MSSpectralWindow spwTable = outputMs_p->spectralWindow();
   auto nInputSpws = spwTable.nrow();
@@ -2609,6 +2800,32 @@ void MSTransformManager::regridSpwSubTable()
   ScalarColumn<Double> refFrequencyCol = spwCols.refFrequency();
   ScalarColumn<Double> totalBandwidthCol = spwCols.totalBandwidth();
   ScalarColumn<Int> measFreqRefCol = spwCols.measFreqRef();
+
+  // Validate the SPW IDs used as keys in the per-SPW regridding dictionaries.
+  if (!nChanPerSpw_p.empty() or !startPerSpw_p.empty() or !widthPerSpw_p.empty()) {
+    // numOfInpChanMap_p contains one entry per input SPW and is filled in
+    // getInputNumberOfChannels() before the output MS structure is created.
+    const int nInputMsSpws = static_cast<int>(numOfInpChanMap_p.size());
+    auto validateSpwKey = [&](int key) {
+      if (key < 0 or key >= nInputMsSpws) {
+        throw AipsError("Invalid SPW ID " + String::toString(key) +
+			" in a per-SPW regridding dictionary. The input MS has SPW IDs 0 to " +
+			String::toString(nInputMsSpws - 1) + ".");
+      }
+      // In an internally generated sub-MS job only a subset of the SPWs is
+      // processed; dictionary entries for the other SPWs are expected and
+      // are applied by the other sub-MS jobs.
+      if (!isSubMSJob_p and
+	  numOfSelChanMap_p.find(static_cast<unsigned int>(key)) == numOfSelChanMap_p.end()) {
+        logger_p << LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
+		 << "SPW " << key << " is given in a per-SPW regridding dictionary "
+		 << "but is not selected; its value will be ignored." << LogIO::POST;
+      }
+    };
+    for (const auto &entry : nChanPerSpw_p) validateSpwKey(entry.first);
+    for (const auto &entry : startPerSpw_p) validateSpwKey(entry.first);
+    for (const auto &entry : widthPerSpw_p) validateSpwKey(entry.first);
+  }
 
   Int spwId;
   for(rownr_t spw_idx=0; spw_idx<nInputSpws; ++spw_idx) {
@@ -2686,6 +2903,10 @@ void MSTransformManager::regridSpwSubTable()
 void MSTransformManager::regridAndCombineSpwSubtable()
 {
     /// Determine input SPW structure ////////////////////
+
+    // Forget any tclean-style grids from a previous regridding pass.
+    regridTCleanCHAN_FREQPerSpw_p.clear();
+    regridTCleanChanMapPerSpw_p.clear();
 
     // Access Spectral Window sub-table
     MSSpectralWindow spwTable = outputMs_p->spectralWindow();
@@ -2915,14 +3136,32 @@ void MSTransformManager::regridSpwAux(Int spwId, MFrequency::Types spwInputRefFr
   logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
 	   << "Calculate frequencies in output reference frame " << LogIO::POST;
 
+  // Resolve the regridding parameters for this SPW. A per-SPW dictionary
+  // entry takes precedence over the scalar (global) value.
+  int nChan = nChan_p;
+  const auto nChanIt = nChanPerSpw_p.find(spwId);
+  if (nChanIt != nChanPerSpw_p.end()) {
+    nChan = nChanIt->second;
+  }
+  String start = start_p;
+  const auto startIt = startPerSpw_p.find(spwId);
+  if (startIt != startPerSpw_p.end()) {
+    start = startIt->second;
+  }
+  String width = width_p;
+  const auto widthIt = widthPerSpw_p.find(spwId);
+  if (widthIt != widthPerSpw_p.end()) {
+    width = widthIt->second;
+  }
+
   Double weightScale;
   bool ret = MSTransformRegridder::calcChanFreqs(logger_p,
 						 regriddedCHAN_FREQ, regriddedCHAN_WIDTH,
 						 weightScale, inputCHAN_FREQ,
 						 inputCHAN_WIDTH, phaseCenter_p,
 						 spwInputRefFrame, referenceTime_p,
-						 observatoryPosition_p, mode_p, nChan_p,
-						 start_p, width_p, restFrequency_p,
+						 observatoryPosition_p, mode_p, nChan,
+						 start, width, restFrequency_p,
 						 outputReferenceFramePar_p,
 						 velocityType_p,
 						 true, // verbose
@@ -2939,9 +3178,9 @@ void MSTransformManager::regridSpwAux(Int spwId, MFrequency::Types spwInputRefFr
 	    << " referenceTime_p=" << referenceTime_p << endl
 	    << " observatoryPosition_p=" << observatoryPosition_p << endl
 	    << " mode_p=" << mode_p << endl
-	    << " nChan_p=" << nChan_p << endl
-	    << " start_p=" << start_p << endl
-	    << " width_p=" << width_p << endl
+	    << " nChan=" << nChan << endl
+	    << " start=" << start << endl
+	    << " width=" << width << endl
 	    << " restFrequency_p=" << restFrequency_p << endl
 	    << " outputReferenceFrame_p=" << outputReferenceFrame_p << endl
 	    << " velocityType_p=" << velocityType_p << endl
@@ -4117,7 +4356,7 @@ void MSTransformManager::checkAndPreaverageChannelsIfNeeded(Int spwId,
 		 << " ratio between the output and input widths is >2."
 		 << LogIO::POST;
 
-	initGridForRegridTClean(originalCHAN_FREQ, regriddedCHAN_FREQ,
+	initGridForRegridTClean(spwId, originalCHAN_FREQ, regriddedCHAN_FREQ,
 				regriddedCHAN_WIDTH, widthFactor);
 
       } else {
@@ -4211,60 +4450,66 @@ void MSTransformManager::calculateIntermediateFrequencies(	Int spwId,
  * Irrespective of channel widths, we want as many channels as in the
  * original input, with their (lower) width, but projected/aligned
  * with the output grid. As the output grid is fixed based on the
- * first row timestamp, this only need to be done once, at init time.
+ * first row timestamp, this only needs to be done once per SPW, at
+ * init time. The grid is kept per SPW because the output grid can
+ * differ between SPWs when the regridding parameters are given per SPW.
  *
  * After this method is run, the interpolation methods can use
- * regridTCleanChanMap_p to interpolate the tclean way.
+ * regridTCleanChanMapPerSpw_p to interpolate the tclean way.
  *
+ * @param spwId input SPW ID
  * @param originalCHAN_FREQ initial input channel frequencies
  * @param outCHAN_FREQ final output channel frequencies
  * @param outCHAN_WIDTH final output channel widths
  * @param widthFactor avg(output_widths) / avg(input_widths)
  */
-void MSTransformManager::initGridForRegridTClean(const Vector<Double> &originalCHAN_FREQ,
-						 const Vector<Double> &outCHAN_FREQ,
-						 const Vector<Double> &outCHAN_WIDTH,
-						 Double widthFactor)
+void MSTransformManager::initGridForRegridTClean(int spwId,
+						 const Vector<double> &originalCHAN_FREQ,
+						 const Vector<double> &outCHAN_FREQ,
+						 const Vector<double> &outCHAN_WIDTH,
+						 double widthFactor)
 {
   // build grid with widths of the input channels but aligned with the output
   // grid
-  regridTCleanCHAN_FREQ_p.resize(originalCHAN_FREQ.size());
-  Vector<Double> regridTCleanCHAN_WIDTH_p;
-  regridTCleanCHAN_WIDTH_p.resize(regridTCleanCHAN_FREQ_p.size());
+  Vector<double> gridFreqs(originalCHAN_FREQ.size());
+  Vector<double> gridWidths;
+  gridWidths.resize(gridFreqs.size());
 
   const auto &outputFreqs = outCHAN_FREQ;
   bool negativeWidths = outputFreqs[0] > outputFreqs[outputFreqs.size()-1];
 
   // swap first/last if "negative width" (decreasing frequencies)
   auto startIdx = negativeWidths ? (outCHAN_FREQ.size() -1) : 0;
-  regridTCleanCHAN_FREQ_p[0] = outCHAN_FREQ[startIdx] - outCHAN_WIDTH[startIdx]/2.;
-  regridTCleanCHAN_WIDTH_p[0] = outCHAN_WIDTH[startIdx] / widthFactor;
-  Double widthFactorIdx = static_cast<Double>(regridTCleanCHAN_FREQ_p.size()) /
+  gridFreqs[0] = outCHAN_FREQ[startIdx] - outCHAN_WIDTH[startIdx]/2.;
+  gridWidths[0] = outCHAN_WIDTH[startIdx] / widthFactor;
+  double widthFactorIdx = static_cast<double>(gridFreqs.size()) /
     outCHAN_FREQ.size();
 
-  for (size_t idx = 1; idx < regridTCleanCHAN_FREQ_p.size(); ++idx) {
-    Int outIdx = static_cast<Int>(idx / widthFactorIdx);
-    regridTCleanCHAN_WIDTH_p[idx] = outCHAN_WIDTH[outIdx] / widthFactorIdx;
-    regridTCleanCHAN_FREQ_p[idx] = regridTCleanCHAN_FREQ_p[idx-1] +
-      regridTCleanCHAN_WIDTH_p[idx];
+  for (size_t idx = 1; idx < gridFreqs.size(); ++idx) {
+    int outIdx = static_cast<int>(idx / widthFactorIdx);
+    gridWidths[idx] = outCHAN_WIDTH[outIdx] / widthFactorIdx;
+    gridFreqs[idx] = gridFreqs[idx-1] + gridWidths[idx];
   }
 
 
   // Build map from fake input channels => output channels
-  regridTCleanChanMap_p.resize(regridTCleanCHAN_FREQ_p.size());
-  regridTCleanChanMap_p = -1;
-  const auto &intermFreqs = regridTCleanCHAN_FREQ_p;
+  Vector<int> chanMap(gridFreqs.size(), -1);
+  const auto &intermFreqs = gridFreqs;
   const auto &outputWidths = outCHAN_WIDTH;
-  for (uInt mapIdx = 0; mapIdx < regridTCleanChanMap_p.size(); ++mapIdx) {
-    for (uInt outIdx = 0; outIdx < outputFreqs.size(); ++outIdx) {
+  for (unsigned int mapIdx = 0; mapIdx < chanMap.size(); ++mapIdx) {
+    for (unsigned int outIdx = 0; outIdx < outputFreqs.size(); ++outIdx) {
       if (intermFreqs[mapIdx] >= outputFreqs[outIdx] - outputWidths[outIdx]/2. and
 	  intermFreqs[mapIdx] < outputFreqs[outIdx] + outputWidths[outIdx]/2.) {
-	regridTCleanChanMap_p(mapIdx) = outIdx;
+	chanMap(mapIdx) = outIdx;
 	break;
       }
     }
   }
-  regridTClean_p = true;
+
+  // Store the grid and map for this SPW, as different SPWs can have different
+  // output grids when the regridding parameters are given per SPW.
+  regridTCleanCHAN_FREQPerSpw_p[spwId] = gridFreqs;
+  regridTCleanChanMapPerSpw_p[spwId] = chanMap;
 }
 
 // -----------------------------------------------------------------------
@@ -9003,7 +9248,8 @@ template <class T> void MSTransformManager::interpol1D(Int inputSpw,
     return;
   }
 
-  if (!regridTClean_p) {
+  if (regridTCleanChanMapPerSpw_p.find(inputSpw) ==
+      regridTCleanChanMapPerSpw_p.end()) {
     InterpolateArray1D<Double,T>::interpolate(outputDataStripe, // Output data
 					      outputFlagsStripe, // Output flags
 					      inputOutputSpwMap_p[inputSpw].second.CHAN_FREQ, // Out chan freq
@@ -9047,13 +9293,16 @@ template <class T> void MSTransformManager::interpolateByChannelMap(Int spw,
 								    Vector<T> &outputDataStripe,
 								    Vector<bool> &outputFlagsStripe)
 {
+  const Vector<double> &gridFreqs = regridTCleanCHAN_FREQPerSpw_p[spw];
+  const Vector<int> &chanMap = regridTCleanChanMapPerSpw_p[spw];
+
   Vector<T> intermDataStripe;
   Vector<bool> intermFlagsStripe;
   // Bring frequencies from input grid to fake output grid ( the
   // one with same widths as the original input channels).
-  InterpolateArray1D<Double,T>::interpolate(intermDataStripe,
+  InterpolateArray1D<double,T>::interpolate(intermDataStripe,
 					    intermFlagsStripe,
-					    regridTCleanCHAN_FREQ_p, // Out channel freqs
+					    gridFreqs, // Out channel freqs
 					    inputOutputSpwMap_p[spw].first.CHAN_FREQ_aux, // Input chan freqs
 					    inputDataStripe,
 					    inputFlagsStripe,
@@ -9065,12 +9314,12 @@ template <class T> void MSTransformManager::interpolateByChannelMap(Int spw,
   // Aggregate fine grain fake output channels into the final
   // output channels
   outputDataStripe = 0;
-  Vector<Double> outWeights;
+  Vector<double> outWeights;
   outWeights.resize(outputDataStripe.size());
   outWeights = 0.;
-  for (uInt mapIdx = 0; mapIdx < regridTCleanChanMap_p.size(); ++mapIdx) {
-    Int outIdx = regridTCleanChanMap_p[mapIdx];
-    if (outIdx < 0)
+  for (unsigned int mapIdx = 0; mapIdx < chanMap.size(); ++mapIdx) {
+    auto outIdx = chanMap[mapIdx];
+    if (outIdx < 0 or outIdx >= static_cast<int>(outputDataStripe.size()))
       continue;
 
     outputDataStripe[outIdx] = (outputDataStripe[outIdx] * outWeights[outIdx] +

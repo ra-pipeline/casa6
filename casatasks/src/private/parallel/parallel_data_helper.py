@@ -6,6 +6,7 @@ import string
 import copy
 import time
 import subprocess
+from typing import Any, Dict, Iterator, Optional, Tuple, Union
 
 from numpy.f2py.auxfuncs import throw_error
 
@@ -1413,59 +1414,128 @@ class ParallelDataHelper(ParallelTaskHelper):
 
         return retval
 
-    def defaultRegridParams(self):
+    def defaultRegridParams(self) -> Tuple[Any, Any]:
         """ Reset the default values of the regridms transformation parameters based on the mode.
             Specific for mstransform task.
             This method must use the local class self.__args parameters.
+            The start and width parameters can be given as a single value
+            (applied to all SPWs) or as a dictionary keyed by SPW ID.
             TBD: make it a static method
         """
 
         casalog.origin("ParallelDataHelper")
 
-        if self.__args['mode'] == 'channel' or self.__args['mode'] == 'channel_b':
-            self.__args['start'] = str(self.__args['start'])
-            self.__args['width'] = str(self.__args['width'])
-            
-        elif self.__args['mode'] == 'velocity':
+        mode = self.__args['mode']
+        if mode == 'velocity':
             restfreq = self.__args['restfreq']
             if restfreq == "" or restfreq.isspace():
                 raise ValueError("Parameter restfreq must be set when mode='velocity'")
-            
-            if self.__args['start'] == 0:
-                self.__args['start'] = ''
-                
-            if self.__args['width'] == 1:
-                self.__args['width'] = ''
-                
 
-            # Check if the parameter has valid velocity units
-            if not self.__args['start'] == '':
-                if (_qa.quantity(self.__args['start'])['unit'].find('m/s') < 0):
-                    raise TypeError('Parameter start does not have valid velocity units')
-            
-            if not self.__args['width'] == '':
-                if (_qa.quantity(self.__args['width'])['unit'].find('m/s') < 0):
-                    raise TypeError('Parameter width does not have valid velocity units')
-                                            
-        elif self.__args['mode'] == 'frequency':
-            if self.__args['start'] == 0:
-                self.__args['start'] = ''
-            if self.__args['width'] == 1:
-                self.__args['width'] = ''
-    
-            # Check if the parameter has valid frequency units
-            if not self.__args['start'] == '':
-                if (_qa.quantity(self.__args['start'])['unit'].find('Hz') < 0):
-                    raise TypeError('Parameter start does not have valid frequency units')
-    
-            if not self.__args['width'] == '':
-                if (_qa.quantity(self.__args['width'])['unit'].find('Hz') < 0):
-                    raise TypeError('Parameter width does not have valid frequency units')
-        
-        start = self.__args['start']
-        width = self.__args['width']
-        
+        start = self.__normalizeRegridParam(self.__args['start'], mode, 'start',
+                                            is_start=True)
+        width = self.__normalizeRegridParam(self.__args['width'], mode, 'width',
+                                            is_start=False)
+
+        self.__args['start'] = start
+        self.__args['width'] = width
+
         return start, width
+
+    @staticmethod
+    def __toPythonScalar(value: Any) -> Any:
+        """ Convert numpy scalar types, which define .item(), to Python types.
+
+        This is needed because, for example, numpy.int64 is not a Python int;
+        without it nchan=numpy.int64(8) would be rejected. Strings and other
+        objects are returned unchanged. """
+        try:
+            return value.item()
+        except (ValueError, AttributeError):
+            return value
+
+    @staticmethod
+    def __spwDictItems(value: Dict[Any, Any],
+                       param_name: str) -> Iterator[Tuple[str, Any]]:
+        """ Yield validated (SPW key, value) pairs from a parameter dict.
+
+        The string key is returned with the value because it becomes the key
+        of the normalized dictionary and is also used in per-SPW error
+        messages. Keys that normalize to the same string (for example 1 and
+        '1') are rejected as duplicates. """
+        seen = set()
+        for spw, spw_value in value.items():
+            spw_key = str(spw)
+            if not spw_key.isdigit():
+                raise ValueError(
+                    f"Keys of the '{param_name}' dictionary must be integer "
+                    f"SPW IDs; got {spw!r}")
+            if spw_key in seen:
+                raise ValueError(
+                    f"SPW {spw_key} is given more than once in the "
+                    f"'{param_name}' dictionary")
+            seen.add(spw_key)
+            yield spw_key, spw_value
+
+    def __normalizeRegridParam(self, value: Any, mode: str, param_name: str,
+                               is_start: bool) -> Any:
+        """ Normalize the 'start' or 'width' regridding parameter, given as a
+            scalar or a per-SPW dictionary. nchan is handled by
+            normalizeNChanParam(). """
+        def normalize(spw_value: Any, spw: Optional[str] = None) -> Any:
+            spw_value = self.__toPythonScalar(spw_value)
+            if mode in ('channel', 'channel_b'):
+                return str(spw_value)
+
+            # In velocity/frequency modes the default values (0 for start,
+            # 1 for width) mean that mstransform should calculate them.
+            if spw_value == (0 if is_start else 1):
+                return ''
+
+            if spw_value == '' or spw_value is None:
+                return spw_value
+
+            unit, unit_name = (('m/s', 'velocity') if mode == 'velocity'
+                               else ('Hz', 'frequency'))
+            where = '' if spw is None else f" for SPW {spw}"
+            try:
+                value_unit = _qa.quantity(spw_value)['unit']
+            except Exception as exc:
+                raise TypeError(
+                    f"Parameter {param_name}{where} does not have valid "
+                    f"{unit_name} units: {exc}") from exc
+
+            if not value_unit or value_unit.find(unit) < 0:
+                raise TypeError(
+                    f"Parameter {param_name}{where} does not have valid "
+                    f"{unit_name} units; got unit '{value_unit}'")
+
+            return spw_value
+
+        if isinstance(value, dict):
+            return {spw: normalize(spw_value, spw)
+                    for spw, spw_value in self.__spwDictItems(value, param_name)}
+        else:
+            return normalize(value)
+
+    def normalizeNChanParam(self, nchan: Any) -> Union[int, Dict[str, int]]:
+        """ Normalize the nchan parameter, given as a scalar or a per-SPW
+            dictionary. """
+        def normalize(value: Any, spw: Optional[str] = None) -> int:
+            value = self.__toPythonScalar(value)
+            if isinstance(value, float) and value.is_integer():
+                value = int(value)
+            if isinstance(value, bool) or not isinstance(value, int):
+                where = '' if spw is None else f" for SPW {spw}"
+                raise ValueError(
+                    f"The 'nchan' parameter must be an integer{where}; "
+                    f"got {value!r}")
+            return value
+
+        if isinstance(nchan, dict):
+            return {spw: normalize(value, spw)
+                    for spw, value in self.__spwDictItems(nchan, 'nchan')}
+        else:
+            return normalize(nchan)
 
     def postExecution(self):
         """ This method overrides the postExecution method of ParallelTaskHelper,

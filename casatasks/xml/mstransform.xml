@@ -256,19 +256,63 @@
             </allowed>
         </param>
 
-        <param type="int" name="nchan" subparam="true"><shortdescription>Number of channels in the output spw (-1=all). Used for regridding, together with \'start\' and \'width\'.</shortdescription><description>Number of channels in the output spw (-1=all). Used for regridding, together with \'start\' and \'width\'.</description>
-            
-            <value>-1</value>
+        <param type="any" name="nchan" subparam="true"><shortdescription>Number of channels in the output spw (-1=all). Can be a single value or a dictionary of values by SPW ID.</shortdescription><description>Number of channels in the output spw (-1=all). Used for regridding, together with \'start\' and \'width\'.
+
+            It can be given as a single integer, applied to all selected SPWs, or as
+            a dictionary where the keys are SPW IDs (given as integers or
+            strings) and the values are
+            the number of output channels for the respective SPW. For example (in
+	    'frequency' mode):
+
+                nchan={'17': 2048, '19': 2048, '25': 128}
+
+            SPWs that are not present in the dictionary use the parameter
+            default (-1, i.e. all input channels, in every mode). An empty
+            dictionary is allowed and means that all SPWs use the default.
+            </description>
+
+            <any type="variant"/>
+            <value type="int">-1</value>
         </param>
 
-        <param type="any" name="start" subparam="true"><shortdescription>Start of the output visibilities. Used for regridding, together with \'width\' and \'nchan\'. It can be in different units, depending on the regridding mode: first input channel (mode=\'channel\'), first velocity (mode=\'velocity\'), or first frequency (mode=\'frequency\'). Example values: \'5\', \'0.0km/s\', \'1.4GHz\', for channel, velocity, and frequency modes, respectively.</shortdescription><description>Start of the output visibilities. Used for regridding, together with \'width\' and \'nchan\'. It can be in different units, depending on the regridding mode: first input channel (mode=\'channel\'), first velocity (mode=\'velocity\'), or first frequency (mode=\'frequency\'). Example values: \'5\', \'0.0km/s\', \'1.4GHz\', for channel, velocity, and frequency modes, respectively.</description>
-            
+        <param type="any" name="start" subparam="true"><shortdescription>Start of the output visibilities. Can be a single value or a dictionary of values by SPW ID. Used for regridding, together with \'width\' and \'nchan\'.</shortdescription><description>Start of the output visibilities. Used for regridding, together with \'width\' and \'nchan\'. It can be in different units, depending on the regridding mode: first input channel (mode=\'channel\'), first velocity (mode=\'velocity\'), or first frequency (mode=\'frequency\'). Example values: \'5\', \'0.0km/s\', \'1.4GHz\', for channel, velocity, and frequency modes, respectively.
+
+            It can be given as a single value, applied to all selected SPWs, or as a
+            dictionary where the keys are SPW IDs (given as integers or
+            strings) and the values are
+            the start value for the respective SPW. For example (in 'frequency'
+	    mode):
+
+                start={'17': '218250351541.21094Hz',
+                       '25': '231512254200.0Hz'}
+
+            SPWs that are not present in the dictionary use the parameter
+            default: 0 in channel mode, or the start of the input SPW in
+            velocity/frequency mode. An empty dictionary is allowed and means
+            that all SPWs use the default.
+            </description>
+
             <any type="variant"/>
             <value type="int">0</value>
         </param>
 
-        <param type="any" name="width" subparam="true"><shortdescription>Channel width of the output visibilities. Used for regridding, together with \'start\', and \'nchan\'. It can be in different units, depending on the regridding mode: number of input channels (mode=\'channel\'), velocity (mode=\'velocity\'), or frequency (mode=\'frequency\'. Example values: \'2\', \'1.0km/s\', \'1.0kHz\', for channel, velocity, and frequency modes, respectively.</shortdescription><description>Channel width of the output visibilities. Used for regridding, together with \'start\', and \'nchan\'. It can be in different units, depending on the regridding mode: number of input channels (mode=\'channel\'), velocity (mode=\'velocity\'), or frequency (mode=\'frequency\'. Example values: \'2\', \'1.0km/s\', \'1.0kHz\', for channel, velocity, and frequency modes, respectively.</description>
-        
+        <param type="any" name="width" subparam="true"><shortdescription>Channel width of the output visibilities. Can be a single value or a dictionary of values by SPW ID. Used for regridding, together with \'start\' and \'nchan\'.</shortdescription><description>Channel width of the output visibilities. Used for regridding, together with \'start\', and \'nchan\'. It can be in different units, depending on the regridding mode: number of input channels (mode=\'channel\'), velocity (mode=\'velocity\'), or frequency (mode=\'frequency\'. Example values: \'2\', \'1.0km/s\', \'1.0kHz\', for channel, velocity, and frequency modes, respectively.
+
+            It can be given as a single value, applied to all selected SPWs, or as a
+            dictionary where the keys are SPW IDs (given as integers or
+            strings) and the values are
+            the channel width for the respective SPW. For example (in 'frequency'
+	    mode):
+
+                width={'17': '-30517.578125Hz',
+                       '25': '15625000.0Hz'}
+
+            SPWs that are not present in the dictionary use the parameter
+            default: 1 in channel mode, or the input channel width in
+            velocity/frequency mode. An empty dictionary is allowed and means
+            that all SPWs use the default.
+            </description>
+
             <any type="variant"/>
             <value type="int">1</value>
         </param>
@@ -779,8 +823,15 @@
             in the respective units. When set to channel_b it means an alternative 'channel' 
             mode that does not force an equidistant grid. It is faster.
 
-        nchan -- Number of channels in the output spw (int).
+        nchan -- Number of channels in the output spw (int or dict).
             default: -1
+
+            It can be a single integer, applied to all selected SPWs, or a dictionary
+            by SPW ID (as string) with the number of output channels for each
+            SPW. For example: nchan={'17': 2048, '19': 2048, '25': 128}.
+            SPWs not present in the dictionary use the parameter default
+            (-1, i.e. all input channels, in every mode). An empty dictionary
+            is allowed.
 
         start -- First channel to use in the output spw (depends on the mode)
             default: 0 --&gt; when mode='channel'
@@ -791,15 +842,25 @@
             channel. If this information is not available, leave it blank and mstransform
             will calculate it.
 
+            Like nchan, it can be a dictionary by SPW ID, for example:
+            start={'17': '218250351541.21094Hz', '25': '231512254200.0Hz'}.
+
         width -- Width of input channels that are used to create an output channel. 
             default: 1
 
-            Note that mstransform will only shift spws with channel widths of the same 
-            sign in a single operation. If you are regridding spws with mixed positive 
-            and negative channel widths, you should run this task separated for each 
-            group of spws. You can verify the channel widths for your MS using 
-            listobs for example, and looking at the SPW table, column ChanWid.
-            
+            It can be a dictionary by SPW ID, for example:
+            width={'17': '-30517.578125Hz', '25': '15625000.0Hz'}.
+
+            When width is a single value it is applied to all the selected SPWs. Using
+            a per-SPW dictionary allows SPWs with different channel widths, including
+            mixed positive and negative widths, to be regridded in a single operation.
+            You can verify the channel widths for your MS using listobs for example,
+            and looking at the SPW table, column ChanWid.
+
+            Per-SPW dictionaries for nchan, start and width cannot be combined with
+            combinespws=True or nspw greater than 1, because those options reshape
+            and renumber the spectral windows.
+
         nspw -- Number of output spws to create in the output MS/MMS (int). 
             default: 1  --&gt; it means, do not separate the spws.
 
@@ -966,20 +1027,33 @@ http://www.eso.org/~scastro/ALMA/casa/MST/MSTransformDocs/MSTransformDocs.html
                 combinespws=True, regridms=True, mode='frequency', nchan=21, start='229587.0MHz',
                 width='1600kHz', phasecenter=&quot;J2000 18h25m56.09 -12d04m28.20&quot;)
 
-5) Only apply Hanning smoothing to MS.
+5) Regrid selected spws independently, giving nchan, start and width per SPW.
+    mstransform(vis='uid___A002_X1344b1c_X2a6db.ms', outputvis='targets.ms',
+                field='10', spw='17,19,21,23,25', datacolumn='data',
+                regridms=True, mode='frequency',
+                nchan={'17': 2048, '19': 2048, '21': 2048, '23': 2048, '25': 128},
+                start={'17': '218250351541.21094Hz', '19': '219588573841.21094Hz',
+                       '21': '220426841041.21094Hz', '23': '230410748135.15625Hz',
+                       '25': '231512254200.0Hz'},
+                width={'17': '-30517.578125Hz', '19': '-30517.578125Hz',
+                       '21': '-30517.578125Hz', '23': '122070.3125Hz',
+                       '25': '15625000.0Hz'},
+                outframe='LSRK')
+
+6) Only apply Hanning smoothing to MS.
     mstransform(vis='g19_d2usb_targets_line.ms', outputvis='test3.ms', datacolumn='DATA',
                 hanning=True)
  
-6) Change the reference frame and apply Hanning smoothing after combining all spws.
+7) Change the reference frame and apply Hanning smoothing after combining all spws.
     mstransform(vis='g19_d2usb_targets_line.ms', outputvis='test4.ms', datacolumn='DATA',
                 combinespws=True, regridms=True, mode=&quot;channel&quot;, outframe=&quot;BARY&quot;,
                 phasecenter=&quot;J2000 18h25m56.09 -12d04m28.20&quot;, hanning = True)
 
-7) Apply time averaging using a bin of 30 seconds on the default CORRECTED column.
+8) Apply time averaging using a bin of 30 seconds on the default CORRECTED column.
     mstransform(vis='g19_d2usb_targets_line.ms', outputvis='test5.ms', timeaverage=True,
                 timebin='30s')
                 
-8) Apply OTF calibration to ng5921 using a calibration library
+9) Apply OTF calibration to ng5921 using a calibration library
     mstransform(vis='ngc5921.ms', outputvis='ngc5921_calibrated.ms',docallib=True,
                 callib='unittest/mstransform/ngc5921_regression/ngc5921_callib.txt')                
 
