@@ -336,7 +336,7 @@
             </allowed>
         </param>
 
-        <param type="any" name="phasecenter" subparam="true"><shortdescription>Phase center direction to be used for the spectral coordinate transformation: direction measure or field index</shortdescription><description>Phase center direction to be used for the spectral coordinate transformation: direction measure or field index</description>
+        <param type="any" name="phasecenter" subparam="true"><shortdescription>Phase center direction to be used for the spectral coordinate transformation: direction measure or field index</shortdescription><description>Phase center direction to be used for the spectral coordinate transformation. It can be given as a direction measure or a field index. By default, the phase center of each field is taken from the FIELD subtable.</description>
             
             <any type="variant"/>
             <value type="string"/>
@@ -878,7 +878,7 @@
 
         phasecenter -- Direction measure  or fieldid. To be used in mosaics to indicate
                the center direction to be used in the spectral coordinate transformation.
-            default: '' (first selected field)
+            default: '' (the phase center of each field is used)
             options: FIELD_ID (int) or center coordinate measure (str).
             example: phasecenter=6 or phasecenter='J2000 19h30m00 -40d00m00'
 

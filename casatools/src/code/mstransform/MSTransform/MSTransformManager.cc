@@ -831,6 +831,12 @@ void MSTransformManager::parseRefFrameTransParams(Record &configuration)
 		}
 	}
 
+	// configure() can be called more than once on the same manager, so reset
+	// the phase center to its per-field default before parsing it.
+	perFieldPhaseCenter_p = true;
+	if (phaseCenterPar_p) delete phaseCenterPar_p;
+	phaseCenterPar_p = new casac::variant("");
+
 	exists = -1;
 	exists = configuration.fieldNumber ("phasecenter");
 	if (exists >= 0)
@@ -845,6 +851,7 @@ void MSTransformManager::parseRefFrameTransParams(Record &configuration)
     				<< "Field Id for phase center is " << fieldIdForPhaseCenter << LogIO::POST;
     		if (phaseCenterPar_p) delete phaseCenterPar_p;
     		phaseCenterPar_p = new casac::variant((long)fieldIdForPhaseCenter);
+		perFieldPhaseCenter_p = false;
         }
         else
         {
@@ -854,7 +861,16 @@ void MSTransformManager::parseRefFrameTransParams(Record &configuration)
     				<< "Phase center is " << phaseCenter << LogIO::POST;
     		if (phaseCenterPar_p) delete phaseCenterPar_p;
     		phaseCenterPar_p = new casac::variant(phaseCenter);
+		perFieldPhaseCenter_p = phaseCenter.empty();
         }
+	}
+
+	if (perFieldPhaseCenter_p)
+	{
+		logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
+				<< "Using the phase center of each field for the spectral "
+				<< "coordinate transformation where no explicit phase center "
+				<< "was given" << LogIO::POST;
 	}
 
 	exists = -1;
@@ -6210,9 +6226,14 @@ void MSTransformManager::initFrequencyTransGrid(vi::VisBuffer2 *vb)
 	MFrequency::Ref inputFrameRef = MFrequency::Ref(inputReferenceFrame_p,
 													MeasFrame(inputFieldDirection, observatoryPosition_p, currentRowTime));
 
+	// By default each field is transformed using its own phase center. An
+	// explicit phasecenter still overrides this with a single direction.
+	const MDirection outputFieldDirection =
+			perFieldPhaseCenter_p ? inputFieldDirection : phaseCenter_p;
+
 	MFrequency::Ref outputFrameRef;
 	outputFrameRef = MFrequency::Ref(outputReferenceFrame_p,
-			MeasFrame(phaseCenter_p, observatoryPosition_p, referenceTime_p));
+			MeasFrame(outputFieldDirection, observatoryPosition_p, referenceTime_p));
 
 	freqTransEngine_p = MFrequency::Convert(MSTransformations::Hz, inputFrameRef, outputFrameRef);
 
@@ -6227,6 +6248,34 @@ void MSTransformManager::initFrequencyTransGrid(vi::VisBuffer2 *vb)
 
 	if (fftShiftEnabled_p)
 	{
+		if (perFieldPhaseCenter_p)
+		{
+			// The reference-time grid in the SPW map was built with the first
+			// selected field. Rebuild it for this field, at the reference
+			// time, so that fftshift uses the same direction as the per-field
+			// transformation.
+			const MDirection referenceFieldDirection =
+					inputMSFieldCols_p->phaseDirMeas(
+						vb->fieldId()(0), referenceTime_p.get("s").getValue());
+			MFrequency::Ref refInputFrameRef(inputReferenceFrame_p,
+					MeasFrame(referenceFieldDirection, observatoryPosition_p,
+						  referenceTime_p));
+			MFrequency::Ref refOutputFrameRef(outputReferenceFrame_p,
+					MeasFrame(outputFieldDirection, observatoryPosition_p,
+						  referenceTime_p));
+			MFrequency::Convert refTimeFreqTransEngine(MSTransformations::Hz,
+					refInputFrameRef, refOutputFrameRef);
+			for (uInt chan_idx = 0;
+			     chan_idx < inputOutputSpwMap_p[spwIndex].first.CHAN_FREQ.size();
+			     ++chan_idx)
+			{
+				inputOutputSpwMap_p[spwIndex].first.CHAN_FREQ_aux[chan_idx] =
+						refTimeFreqTransEngine(
+							inputOutputSpwMap_p[spwIndex].first.CHAN_FREQ[chan_idx]).
+						get(MSTransformations::Hz).getValue();
+			}
+		}
+
 		uInt centralChan = inputOutputSpwMap_p[spwIndex].first.CHAN_FREQ.size()/2;
 
 		Double oldCentralFrequencyBeforeRegridding = inputOutputSpwMap_p[spwIndex].first.CHAN_FREQ[centralChan];

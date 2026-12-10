@@ -1358,6 +1358,9 @@ protected:
 	// Options are: nearest, linear, cubic, spline, fftshift
 	casacore::String interpolationMethodPar_p = casacore::String("linear");
 	casac::variant *phaseCenterPar_p = new casac::variant("");
+	// True when no explicit phasecenter was given, so each visibility
+	// buffer's field center is used in the spectral coordinate transformation.
+	bool perFieldPhaseCenter_p = true;
 	casacore::String restFrequency_p = casacore::String("");
 	// Options are: LSRK, LSRD, BARY, GALACTO, LGROUP, CMB, GEO, or TOPO
 	casacore::String outputReferenceFramePar_p = String("");
