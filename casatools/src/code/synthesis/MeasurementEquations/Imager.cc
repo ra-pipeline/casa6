@@ -365,7 +365,7 @@ Imager::Imager(const Imager & other)
 
 Imager &Imager::operator=(const Imager & other)
 {
-  if (!(ms_p == nullptr) && this != &other) {
+  if (ms_p != nullptr && this != &other) {
     *ms_p = *(other.ms_p);
   }
   if(this != &other){
@@ -387,7 +387,7 @@ Imager &Imager::operator=(const Imager & other)
     trackDir_p=other.trackDir_p;
     smallScaleBias_p=other.smallScaleBias_p;
     numMS_p=other.numMS_p;
-    if (!(mssel_p == nullptr) && this != &other) {
+    if (mssel_p != nullptr && this != &other) {
       *mssel_p = *(other.mssel_p);
     }
     if (vs_p && this != &other) {
@@ -468,8 +468,10 @@ Imager::~Imager()
     //somebody is erasing a TempLattice before desturctor.
     //will keep this in place till i figure it out...its benign
     if(casacore::StringContains(mess, "does not exist") && casacore::StringContains(mess, "TempLattice")){
-      String rootpath="/"+casacore::String(std::string(casacore::GetStringUpToExcluding(String(casacore::String(std::string(casacore::GetStringAfter(mess, "/")))), "TempLattice")));
-      String pid=casacore::String(std::string(casacore::GetStringUpToExcluding(String(casacore::String(std::string(casacore::GetStringAfter(mess, "TempLattice")))), "_")));
+      const auto latticePath = casacore::GetStringAfter(mess, "/");
+      const auto latticeName = casacore::GetStringAfter(mess, "TempLattice");
+      String rootpath = "/" + std::string(casacore::GetStringUpToExcluding(latticePath, "TempLattice"));
+      String pid = std::string(casacore::GetStringUpToExcluding(latticeName, "_"));
       DirectoryIterator dir(rootpath, Regex(Regex::fromPattern("TempLattice"+pid+"*")));
       while(!dir.pastEnd()){
 	  Directory ledir(rootpath+"/"+dir.name());
@@ -495,11 +497,11 @@ Bool Imager::open(MeasurementSet& theMs, Bool /*compress*/, Bool useModelCol)
 
   LogIO os(LogOrigin("Imager", "open()", WHERE));
   
-  if (!(ms_p == nullptr)) {
+  if (ms_p != nullptr) {
     *ms_p = theMs;
   } else {
     ms_p.reset(new MeasurementSet(theMs));
-    AlwaysAssert(!(ms_p == nullptr), AipsError);
+    AlwaysAssert(ms_p != nullptr, AipsError);
   }
   
 
@@ -682,7 +684,7 @@ Bool Imager::setimage(const Int nx, const Int ny,
   ostringstream clicom;
   clicom << " phaseCenter='" << phaseCenter;
   clicom << "' mStart='" << mStart << "' mStep='" << mStep << "'";
-  os << String(clicom.str());
+  os << clicom.str();
   
   try {
     
@@ -867,7 +869,7 @@ Bool Imager::defineImage(const Int nx, const Int ny,
   }
   clicom << "' mStart='" << mStart << "' qStep='" << qStep << "'";
   clicom << "' mFreqStart='" << mFreqStart;
-  os << String(clicom.str());
+  os << clicom.str();
   os << LogIO::POST;
   
   try {
@@ -1293,7 +1295,7 @@ Bool Imager::setdata(const String& mode, const Vector<Int>& nchan,
      <<  " start=" << start << " step=" << step;
   ostringstream clicom;
   clicom <<  " mstart='" << mStart << "' mstep='" << mStep;
-  os << String(clicom.str()) ;
+  os << clicom.str() ;
   os <<  "' spectralwindowids=" << spectralwindowids
      << " fieldids=" << fieldids << " msselect=" << msSelect;
 
@@ -1595,7 +1597,7 @@ Bool Imager::setdata(const String& mode, const Vector<Int>& nchan,
       mssel_p.reset(new MeasurementSet(*ms_p));
     }
 
-    AlwaysAssert(!(mssel_p == nullptr), AipsError);
+    AlwaysAssert(mssel_p != nullptr, AipsError);
     if(mssel_p->nrow()==0) {
       //delete mssel_p; 
       mssel_p=0;
@@ -2741,7 +2743,7 @@ Bool Imager::uvrange(const Double& uvmin, const Double& uvmax)
 	    << LogIO::POST;
 	 delete mssel_p2;
      } else {
-       if (!(mssel_p == nullptr)) {
+       if (mssel_p != nullptr) {
 	     os << LogIO::NORMAL // Loglevel INFO
                 << "By UVRANGE selection previously selected number of rows "
                 << mssel_p->nrow() << "  are now reduced to "
@@ -3329,7 +3331,7 @@ Bool Imager::updateresidual(const Vector<String>& model,
 	throw(AipsError("Could not do an updateresidual please use restore"));      
     addResiduals(residual);
     for (Int thismodel=0;thismodel<Int(residuals_p.nelements());++thismodel) {
-      if(!(residuals_p[thismodel] == nullptr))
+      if(residuals_p[thismodel] != nullptr)
 	sm_p->addResidual(thismodel, *residuals_p[thismodel]);   
     }
     sm_p->solveResiduals(*se_p);
@@ -3921,7 +3923,7 @@ Record Imager::clean(const String& algorithm,
       ostringstream oos;
       oos << "Clean gain = " <<gain<<", Niter = "<<niter<<", Threshold = "
 	  << threshold;
-      os << LogIO::NORMAL << String(oos.str()) << LogIO::POST; // More for the
+      os << LogIO::NORMAL << oos.str() << LogIO::POST; // More for the
                                                          // logfile than the
                                                          // log window.
     }
@@ -4148,7 +4150,7 @@ Bool Imager::mem(const String& algorithm,
       ostringstream oos;
       oos << "MEM algorithm = " <<algorithm<<", Niter = "<<niter<<", Sigma = "
 	  <<sigma << ", Target Flux = " << targetFlux;
-      os << LogIO::DEBUG1 << String(oos.str()) << LogIO::POST;
+      os << LogIO::DEBUG1 << oos.str() << LogIO::POST;
     }
  
     //    if (!se_p)
@@ -7181,7 +7183,7 @@ Int Imager::interactivemask(const String& image, const String& mask,
     logSink_p.clearLocally();
     LogIO os(LogOrigin("imager", "iClean()"), logSink_p);
 
-    if(!(ms_p == nullptr)) {
+    if(ms_p != nullptr) {
       //try
        {
        
@@ -7224,7 +7226,7 @@ Int Imager::interactivemask(const String& image, const String& mask,
 	  Int elniter=npercycle;
 	  ostringstream oos;
 	  threshold.print(oos);
-	  String thresh=String(oos.str());
+	  String thresh=oos.str();
 	  if(String(masktemplate) != String("")){
 	    continter=interactivemask(masktemplate, amask[0], 
 						 elniter, nloop, thresh);

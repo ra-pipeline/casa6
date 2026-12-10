@@ -89,7 +89,7 @@ public:
     // Convenience methods for setting the line for this shape.
     // <group>
     virtual void setLine(const PlotLinePtr l) {
-        if(!(l == nullptr)) setLine(*l);
+        if(l != nullptr) setLine(*l);
         else          setLineShown(false);
     }
     virtual void setLine(const casacore::String& color,
@@ -105,7 +105,7 @@ public:
     // Convenience methods for setting the area fill.
     // <group>
     virtual void setAreaFill(const PlotAreaFillPtr f) {
-        if(!(f == nullptr)) setAreaFill(*f);
+        if(f != nullptr) setAreaFill(*f);
         else          setAreaFilled(false);
     }
     virtual void setAreaFill(const casacore::String& color,
@@ -354,7 +354,7 @@ public:
     // Convenience methods for setting the symbol.
     // </group>
     virtual void setSymbol(const PlotSymbolPtr symbol) {
-        if(!(symbol == nullptr)) setSymbol(*symbol); }
+        if(symbol != nullptr) setSymbol(*symbol); }
     virtual void setSymbol(PlotSymbol::Symbol sym) {
         PlotSymbolPtr s = symbol();
         s->setSymbol(sym);

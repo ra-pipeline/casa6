@@ -1011,7 +1011,7 @@ Bool SynthesisImagerVi2::defineImage(std::shared_ptr<SIImageStore> imstor,
 		  //Construct imwgt_p with old vi for now if old vi is in use as constructing with vi2 is slower
 		  //Determine if any image is cube
 		  if(useCubeBriggs){
-		    String outstr=String("Doing spectral cube Briggs weighting formula --  " + rmode + (rmode=="abs" ? " with estimated noise "+ casacore::String(casacore::ValueToString(noise.getValue()))+noise.getUnit()  : ""));
+		    String outstr="Doing spectral cube Briggs weighting formula --  " + rmode + (rmode=="abs" ? " with estimated noise "+ casacore::String(casacore::ValueToString(noise.getValue()))+noise.getUnit()  : "");
 		    os << outstr << LogIO::POST;
 		    //VisImagingWeight nat("natural");
 		    //vi_p->useImagingWeight(nat);
@@ -3273,7 +3273,7 @@ void SynthesisImagerVi2::unlockMSs()
       // useful to extend it to other projection FTMs -- but later.
       // String ftmName = ((*(itsMappers.getFTM(whichFTM)))).name();
 
-      if ( !(ftmName.substr(0, 3)=="awp") &&
+      if ( ftmName.substr(0, 3) != "awp" &&
 	  !casacore::StringContains(ftmName, "multitermftnew")) return;
       //if (!ftmName.contains("awproject")) return;
       

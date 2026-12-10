@@ -914,9 +914,9 @@ void quanta::mapInsert(Record &out,
                        const std::map<String, UnitName> &mp) {
   std::ostringstream osn;
   osn <<  mp.size();
-  out.define(RecordFieldId(String("== ") + type + String(" ==")),
-	     String("== ") + type +
-	     String(" ==== ") + String(osn.str()) + String(" ===="));
+  const std::string name = "== " + type;
+  out.define(RecordFieldId(name + " =="),
+             name + " ==== " + osn.str() + " ====");
   for (std::map<String, UnitName>::const_iterator i=mp.begin();
        i != mp.end(); ++i) {
     std::ostringstream oss;

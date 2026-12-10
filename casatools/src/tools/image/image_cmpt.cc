@@ -6323,7 +6323,7 @@ bool image::tofits(
             std::ostringstream buffer;
             buffer << "CASA ";
             VersionInfo::report(buffer);
-            origin = String(buffer.str());
+            origin = buffer.str();
 
 	    // sanitize: replace CR and LF by SPACE
 	    const Char *cOrigin = origin.c_str();

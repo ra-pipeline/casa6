@@ -265,7 +265,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (cachesize > hostRAM) cachesize=hostRAM;
     sigma=1.0;
     canComputeResiduals_p=DORES;
-    if (!(cfCache_p == nullptr))
+    if (cfCache_p != nullptr)
       {
 	cfs2_p = std::shared_ptr<CFStore2>(&(cfCache_p->memCache2_p)[0], [](auto*) {});//new CFStore2;
 	cfwts2_p =  std::shared_ptr<CFStore2>(&cfCache_p->memCacheWt2_p[0], [](auto*) {});//new CFStore2;
@@ -296,7 +296,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     visResampler_p->init(useDoubleGrid_p);
     //convSize=CONVSIZE;
     canComputeResiduals_p=DORES;
-    if (!(cfCache_p == nullptr))
+    if (cfCache_p != nullptr)
       {
 	cfs2_p = std::shared_ptr<CFStore2>(&cfCache_p->memCache2_p[0], [](auto*) {});//new CFStore2;
 	cfwts2_p =  std::shared_ptr<CFStore2>(&cfCache_p->memCacheWt2_p[0], [](auto*) {});//new CFStore2;
@@ -1532,8 +1532,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    cerr << "De-gridding run time = " << visResampler_p->runTimeDG_p << endl;
     visResampler_p->runTimeDG_p=0.0;
 
-  if(!(arrayLattice == nullptr)) arrayLattice=0;
-  if(!(lattice == nullptr)) lattice=0;
+  if(arrayLattice != nullptr) arrayLattice=0;
+  if(lattice != nullptr) lattice=0;
   griddedData.resize();
 
     if(isTiled) 
@@ -2025,8 +2025,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    image->put(griddedData(blc, trc));
 	    
 
-	    if(!(arrayLattice == nullptr)) arrayLattice=0;
-	    if(!(lattice == nullptr)) lattice=0;
+	    if(arrayLattice != nullptr) arrayLattice=0;
+	    if(lattice != nullptr) lattice=0;
 	    griddedData.resize(IPosition(1,0));
 	  }
       }

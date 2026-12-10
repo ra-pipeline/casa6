@@ -186,7 +186,7 @@ Bool FlagVersion::attachFlagColumns(String version,
 
    Table currentflagtable;//, subflagtable;
    
-   if(exists && !(version == "main"))
+   if(exists && version != "main")
    {
       String tabvername = flagtablename_p + version;
       currentflagtable = Table(tabvername, Table::Update);
@@ -221,9 +221,9 @@ Bool FlagVersion::saveFlagsInto( Table &fromFTab, Table &toFTab, String merge )
              fnname, clname, LogMessage::DEBUGGING);
 #endif
 
-        if( ! (merge == "replace") &&
-            ! (merge == "and") &&
-            ! (merge == "or") ) merge = String("replace");
+        if( merge != "replace" &&
+            merge != "and" &&
+            merge != "or" ) merge = String("replace");
         
    if(frcol_p)
    {
@@ -403,7 +403,7 @@ Bool FlagVersion::saveFlagVersion( String versionname ,
    }
    
    /* Save current main flags into this version. */
-   if(exists && !(versionname == "main"))
+   if(exists && versionname != "main")
    {
       Table ftab(tabvername, Table::Update);
       if( ftab.nrow() != tab_p.nrow() ) 
@@ -416,7 +416,7 @@ Bool FlagVersion::saveFlagVersion( String versionname ,
       listfile.open(verlistfile_p.data());
       for(Int i=0;i<(Int)versionlist_p.nelements();i++)
       {
-         if( ! (versionlist_p[i] == "main") )
+         if( versionlist_p[i] != "main" )
          {
             if(casacore::EqualStringsAndNotEmpty(versionlist_p[i], versionname) && comment.length()>0)
                commentlist_p[i] = versionname + String(" : ") + comment;
@@ -446,7 +446,7 @@ Bool FlagVersion::restoreFlagVersion( String versionname, String merge )
    }
    
    /* Save current flags from this version to the main table. */
-   if(exists && !(versionname == "main"))
+   if(exists && versionname != "main")
    {
       Table ftab(tabvername, Table::Update);
       saveFlagsInto( ftab, tab_p, merge );
@@ -486,7 +486,7 @@ Bool FlagVersion::deleteFlagVersion( String versionname )
    listfile.open(verlistfile_p.data());
    for(Int i=0;i<(Int)versionlist_p.nelements();i++)
    {
-      if( ! (versionlist_p[i] == "main") )
+      if( versionlist_p[i] != "main" )
       {
          if(casacore::EqualStringsAndNotEmpty(versionlist_p[i], versionname))
          {
@@ -576,7 +576,7 @@ Bool FlagVersion::readVersionList()
       {
          versionlist_p.resize(vcount+1,true);
          commentlist_p.resize(vcount+1,true);
-         versionlist_p[vcount] = casacore::String(std::string(casacore::GetStringUpToExcluding(String(vers), " : ")));
+         versionlist_p[vcount] = std::string(casacore::GetStringUpToExcluding(String(vers), " : "));
          commentlist_p[vcount] = String(vers);
          vcount++;
       }
@@ -592,7 +592,7 @@ Bool FlagVersion::readVersionList()
          
          String tabvername = flagtablename_p + versionlist_p[i];
          Table tab;
-         if(!(versionlist_p[i] == "main") && ! tab.isReadable(tabvername))
+         if(versionlist_p[i] != "main" && ! tab.isReadable(tabvername))
          log->out(String("Flag Table ") + tabvername + 
                  " does not exist. Please check your flag version file",
                  fnname, clname, LogMessage::WARN);

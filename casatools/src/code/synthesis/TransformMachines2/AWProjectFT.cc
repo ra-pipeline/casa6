@@ -267,7 +267,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (cachesize > hostRAM) cachesize=hostRAM;
     sigma=1.0;
     canComputeResiduals_p=DORES;
-    if (!(cfCache_p == nullptr))
+    if (cfCache_p != nullptr)
       {
 	cfs2_p = std::shared_ptr<CFStore2>(&(cfCache_p->memCache2_p)[0], [](auto*) {});//new CFStore2;
 	cfwts2_p =  std::shared_ptr<CFStore2>(&cfCache_p->memCacheWt2_p[0], [](auto*) {});//new CFStore2;
@@ -305,7 +305,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     visResampler_p->init(useDoubleGrid_p);
     //convSize=CONVSIZE;
     canComputeResiduals_p=DORES;
-    if (!(cfCache_p == nullptr))
+    if (cfCache_p != nullptr)
       {
 	cfs2_p = std::shared_ptr<CFStore2>(&cfCache_p->memCache2_p[0], [](auto*) {});//new CFStore2;
 	cfwts2_p =  std::shared_ptr<CFStore2>(&cfCache_p->memCacheWt2_p[0], [](auto*) {});//new CFStore2;
@@ -1430,7 +1430,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     logIO()<< LogIO::WARN << "Time degrid " << timedegrid_p << LogIO::POST;
     timedegrid_p=0.0;
 
-  if(!(lattice == nullptr)) lattice=0;
+  if(lattice != nullptr) lattice=0;
   griddedData.resize();
   
     if(isTiled) 
@@ -1881,7 +1881,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    image->put(griddedData(blc, trc));
 	    
 
-	    if(!(lattice == nullptr)) lattice=0;
+	    if(lattice != nullptr) lattice=0;
 	    griddedData.resize(IPosition(1,0));
 	  }
       }
@@ -2247,7 +2247,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// Likewise release the flat PSF CFs once we leave the PSF pass. Reset the
 	// ready flag too, so a later PSF pass rebuilds them (they're guarded by
 	// cfpsfReady_p, unlike cfwts2_p which rebuilds via the PA-change detector).
-	if (!(cfpsf2_p == nullptr) && cfpsf2_p->memUsage() > 1000) {cfpsf2_p->clear(); cfpsfReady_p=false;}
+	if (cfpsf2_p != nullptr && cfpsf2_p->memUsage() > 1000) {cfpsf2_p->clear(); cfpsfReady_p=false;}
 
 	cleanup_setup(cfs2_p,vb);
       }

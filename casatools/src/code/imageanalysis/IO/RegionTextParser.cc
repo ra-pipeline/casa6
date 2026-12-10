@@ -49,7 +49,7 @@ namespace {
 String throughRegexMatch(const std::string& text, const Regex& pattern) {
     int matchLength = 0;
     const auto position = pattern.search(text.c_str(), text.size(), matchLength);
-    return String(text.substr(0, position == std::string::npos ? position : position + matchLength));
+    return text.substr(0, position == std::string::npos ? position : position + matchLength);
 }
 } // namespace
 
@@ -1258,7 +1258,7 @@ Vector<Quantity> RegionTextParser::_extractNQuantityPairs (
 std::pair<Quantity, Quantity> RegionTextParser::_extractSingleQuantityPair(
     const String& pairString, const String& preamble
 ) const {
-    String mySubstring = casacore::String(std::string(casacore::GetStringUpToIncluding(String(pairString), sOnePair, 0)));
+    String mySubstring = std::string(casacore::GetStringUpToIncluding(String(pairString), sOnePair, 0));
     Vector<String> pair = _extractSinglePair(mySubstring);
     std::pair<Quantity, Quantity> quantities;
     for (uInt i=0; i<2; ++i) {

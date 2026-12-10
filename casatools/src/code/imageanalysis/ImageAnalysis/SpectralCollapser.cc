@@ -89,12 +89,12 @@ Bool SpectralCollapser::collapse(const Vector<Float> &specVals, const Float star
 	Int startIndex, endIndex;
 	if (ascending){
 		if (endVal < specVals(0)){
-			msg = String("Start value: ") + casacore::String(casacore::ValueToString(endVal)) + String(" is smaller than all spectral values!");
+			msg = "Start value: " + casacore::ValueToString(endVal) + " is smaller than all spectral values!";
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}
 		if (startVal > specVals(specVals.size()-1)){
-			msg = String("End value: ") + casacore::String(casacore::ValueToString(startVal)) + String(" is larger than all spectral values!");
+			msg = "End value: " + casacore::ValueToString(startVal) + " is larger than all spectral values!";
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}
@@ -108,12 +108,12 @@ Bool SpectralCollapser::collapse(const Vector<Float> &specVals, const Float star
 	}
 	else {
 		if (endVal < specVals(specVals.size()-1)){
-			msg = String("Start value: ") + casacore::String(casacore::ValueToString(endVal)) + String(" is smaller than all spectral values!");
+			msg = "Start value: " + casacore::ValueToString(endVal) + " is smaller than all spectral values!";
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}
 		if (startVal > specVals(0)){
-			msg = String("End value: ") + casacore::String(casacore::ValueToString(startVal)) + String(" is larger than all spectral values!");
+			msg = "End value: " + casacore::ValueToString(startVal) + " is larger than all spectral values!";
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}

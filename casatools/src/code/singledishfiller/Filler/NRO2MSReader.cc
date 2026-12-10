@@ -666,7 +666,7 @@ Bool NRO2MSReader::getAntennaRowImpl(AntennaRecord &record) {
   String header_antenna_name = obs_header_.SITE0;
   std::ostringstream oss;
   oss << header_antenna_name << "-BEAM" << beam_id_counter_;
-  record.name = String(oss.str());
+  record.name = oss.str();
   record.mount = "ALT-AZ";
   record.dish_diameter = queryAntennaDiameter(header_antenna_name);
   record.type = "GROUND-BASED";

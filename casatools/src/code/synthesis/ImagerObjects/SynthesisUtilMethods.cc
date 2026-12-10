@@ -817,8 +817,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       g_startTimestamp = timestr;
     }
 
-    return String("casa.synthesis.imager.memprofile." + casacore::String(casacore::ValueToString(pid)) +
-		  "." + g_hostname + "." + g_startTimestamp + ".txt");
+    return "casa.synthesis.imager.memprofile." + casacore::String(casacore::ValueToString(pid)) +
+		  "." + g_hostname + "." + g_startTimestamp + ".txt";
   }
 
     Bool SynthesisUtilMethods::adviseChanSel(Double& freqStart, Double& freqEnd, 
@@ -1272,8 +1272,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Int nms=selpars.nfields();
       Record partRec;
       for(Int j=0; j < nms; ++j){
-          if(selpars.isDefined(String("ms"+casacore::ValueToString(j)))){
-                  Record msRec=selpars.asRecord(String("ms"+casacore::ValueToString(j)));
+          if(selpars.isDefined("ms"+casacore::ValueToString(j))){
+                  Record msRec=selpars.asRecord("ms"+casacore::ValueToString(j));
     		  if(!msRec.isDefined("msname"))
     			  throw(AipsError("No msname key in ms record"));
     		  String msname=msRec.asString("msname");
@@ -1326,7 +1326,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  //String newspw=mergeSpwSel(freqSpw, freqStart, freqNchan, spwsel);
 		  if(newspw=="") newspw="-1";
     		  msRec.define("spw", newspw);
-                  partRec.defineRecord(String("ms"+casacore::ValueToString(j)),msRec);
+                  partRec.defineRecord("ms"+casacore::ValueToString(j),msRec);
     	  }
 
       }
@@ -1419,7 +1419,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     oos.width(widthDec); oos << mvDec.string(MVAngle::DIG2,8);
     oos << "     "
         << MDirection::showType(direction.getRefPtr()->getType());
-    return String(oos.str());
+    return oos.str();
   }
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -2397,7 +2397,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         MDoppler dop(Quantity(val,unit), mdType);
         MRadialVelocity mRadVel(MRadialVelocity::fromDoppler(dop, mvType));
         Double velval = mRadVel.get("m/s").getValue();
-        return start = casacore::String(casacore::ValueToString(velval)) + String("m/s");
+        return start = casacore::ValueToString(velval) + "m/s";
       }
       else { return String("");}
     }
@@ -2430,15 +2430,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       err += "specmode=mfs cannot have nchan="+casacore::ValueToString(nchan)+" (must be 1)\n";
     }
 
-    if(! (stokes == "I") && ! (stokes == "Q") &&
-       ! (stokes == "U") && ! (stokes == "V") &&
-       ! (stokes == "RR") && ! (stokes == "LL") &&
-       ! (stokes == "XX") && ! (stokes == "YY") &&
-       ! (stokes == "IV") && ! (stokes == "IQ") &&
-       ! (stokes == "RRLL") && ! (stokes == "XXYY") &&
-       ! (stokes == "QU") && ! (stokes == "UV") &&
-       ! (stokes == "IQU") && ! (stokes == "IUV") &&
-       ! (stokes == "IQUV")){
+    if(stokes != "I" && stokes != "Q" &&
+       stokes != "U" && stokes != "V" &&
+       stokes != "RR" && stokes != "LL" &&
+       stokes != "XX" && stokes != "YY" &&
+       stokes != "IV" && stokes != "IQ" &&
+       stokes != "RRLL" && stokes != "XXYY" &&
+       stokes != "QU" && stokes != "UV" &&
+       stokes != "IQU" && stokes != "IUV" &&
+       stokes != "IQUV"){
 
       err += "Stokes " + stokes + " is an unsupported option \n";
     }
@@ -3640,7 +3640,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
          << LogIO::POST;
       std::ostringstream ostr;
       ostr << " phaseCenter='" << phaseCenter;
-      os << String(ostr.str())<<"' ";
+      os << ostr.str()<<"' ";
 
       Double dummy; // dummy variable  - weightScale is not used here
       Bool rst=MSTransformRegridder::calcChanFreqs(os,
@@ -4632,7 +4632,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           // FIXME ! usebeam.length() == 0 is a poorly formed conditional, it
           // probably needs simplification or parenthesis, the compiler is
           // compaining about it
-		  if( (! (usebeam == "common")) && usebeam.length()!=0 )
+		  if( (usebeam != "common") && usebeam.length()!=0 )
 		    {
 		      Quantity bsize;
 		      err += readVal( inrec, String("restoringbeam"), bsize );

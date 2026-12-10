@@ -323,7 +323,7 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
 	      if(nchan>1) {
 		os << LogIO::NORMAL    // Loglevel PROGRESS
                    <<"Processing channel "<<chan<<" of 0 to "<<nchan-1<<LogIO::POST;
-		if(!(cleaner[model] == nullptr)) cleaner[model]=0;
+		if(cleaner[model] != nullptr) cleaner[model]=0;
 	      }
 	      
 	      blcDirty(3) = chan;
@@ -355,7 +355,7 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
 		  }
 		}
 		if(!skipThisPlane){
-		  if(!(cleaner[model] == nullptr)) {
+		  if(cleaner[model] != nullptr) {
 		    os << LogIO::NORMAL2    // Loglevel PROGRESS
                        << "Updating multiscale cleaner with new residual images"
 		       << LogIO::POST;

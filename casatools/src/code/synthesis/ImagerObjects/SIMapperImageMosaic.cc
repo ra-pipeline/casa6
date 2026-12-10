@@ -414,8 +414,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Bool internalChanges=false;  // Does this VB change inside itself?
       Bool firstOneChanges=false;  // Has this VB changed from the previous one?
       
-      if((!(ft2_p == nullptr) && (ft2_p->name() != "MosaicFT")    && (ft2_p->name() != "PBWProjectFT") &&
-	  (ft2_p->name() != "AWProjectFT") && (ft2_p->name() != "AWProjectWBFT")) || (!(cft2_p == nullptr))) {
+      if((ft2_p != nullptr && (ft2_p->name() != "MosaicFT")    && (ft2_p->name() != "PBWProjectFT") &&
+	  (ft2_p->name() != "AWProjectFT") && (ft2_p->name() != "AWProjectWBFT")) || (cft2_p != nullptr)) {
 	ft2_p->changedSkyJonesLogic(vb, firstOneChanges, internalChanges);
       }
       //anyways right now we are allowing only 1 ftmachine for GridBoth
@@ -476,8 +476,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Bool internalChanges=false;  // Does this VB change inside itself?
       Bool firstOneChanges=false;  // Has this VB changed from the previous one?
       
-      if((!(ft_p == nullptr) && (ft_p->name() != "MosaicFT")    && (ft_p->name() != "PBWProjectFT") &&
-	  (ft_p->name() != "AWProjectFT") && (ft_p->name() != "AWProjectWBFT")) || (!(cft_p == nullptr))) {
+      if((ft_p != nullptr && (ft_p->name() != "MosaicFT")    && (ft_p->name() != "PBWProjectFT") &&
+	  (ft_p->name() != "AWProjectFT") && (ft_p->name() != "AWProjectWBFT")) || (cft_p != nullptr)) {
 	ft_p->changedSkyJonesLogic(vb, firstOneChanges, internalChanges);
       }
       //anyways right now we are allowing only 1 ftmachine for GridBoth

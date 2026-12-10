@@ -714,7 +714,7 @@ std::vector<long> calanalysis::numchannel( void ) {
           return( poRecord );
 	}
 
-        std::string sNumIter( casacore::ValueToString(uiNumIter).c_str() );
+        std::string sNumIter( casacore::ValueToString(uiNumIter) );
         poRecord->insert( sNumIter, oRecIter );
 
         uiNumIter++;
@@ -844,7 +844,7 @@ std::vector<long> calanalysis::numchannel( void ) {
           return( poRecord );
 	}
 
-        std::string sNumIter( casacore::ValueToString(uiNumIter).c_str() );
+        std::string sNumIter( casacore::ValueToString(uiNumIter) );
         poRecord->insert( sNumIter, oRecIter );
 
         uiNumIter++;

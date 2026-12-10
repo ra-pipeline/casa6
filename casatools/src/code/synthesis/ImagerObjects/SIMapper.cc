@@ -266,8 +266,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
       Cube<Complex> mod(vb.nCorrelations(), vb.nChannels(), vb.nRows(), Complex(0.0));
       vb.setVisCubeModel( mod);
-      if( ! (ft2_p == nullptr) ) { ft2_p->get(vb); }
-      if( ! (cft2_p == nullptr) ) { cft2_p->get(vb, cl_p); }
+      if( ft2_p != nullptr ) { ft2_p->get(vb); }
+      if( cft2_p != nullptr ) { cft2_p->get(vb, cl_p); }
       
       origCube+=vb.visCubeModel();
       vb.setVisCubeModel(origCube);
@@ -318,8 +318,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       vb.setModelVisCube( Complex(0.0,0.0) );
       
-      if( ! (ft_p == nullptr) ) { ft_p->get(vb); }
-      if( ! (cft_p == nullptr) ) { cft_p->get(vb, cl_p); }
+      if( ft_p != nullptr ) { ft_p->get(vb); }
+      if( cft_p != nullptr ) { cft_p->get(vb, cl_p); }
       
       vb.modelVisCube()+=origCube;
 

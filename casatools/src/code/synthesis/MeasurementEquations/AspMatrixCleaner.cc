@@ -123,7 +123,7 @@ AspMatrixCleaner::~AspMatrixCleaner()
   destroyAspScales();
   destroyInitMasks();
   destroyInitScales();
-  if(!(itsMask == nullptr))
+  if(itsMask != nullptr)
     itsMask=0;
 }
 
@@ -437,7 +437,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
       itsMaximumResidual = abs(itsPeakResidual);
       tmpMaximumResidual = itsMaximumResidual;
       os <<LogIO::NORMAL3 << "Initial maximum residual is " << itsMaximumResidual;
-      if( !(itsMask == nullptr) )
+      if( itsMask != nullptr )
         os <<LogIO::NORMAL3 << " within the mask ";
 
       os <<LogIO::NORMAL3 << LogIO::POST;
@@ -1261,7 +1261,7 @@ Bool AspMatrixCleaner::setInitScaleMasks(const Array<Float> arrmask, const Float
   blcDirty = IPosition(itsInitScaleMasks[0].shape().nelements(), 0);
   trcDirty = IPosition(itsInitScaleMasks[0].shape() - 1);
 
-  if(!(itsMask == nullptr))
+  if(itsMask != nullptr)
   {
     os << LogIO::NORMAL3 << "Finding initial scales for Asp using given mask" << LogIO::POST;
     if (itsMaskThreshold < 0)
@@ -1422,7 +1422,7 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
 
       // Note, must find peak from the (blcDirty, trcDirty) subregion to ensure components are within mask
       // this is using patch already
-      if (!(itsMask == nullptr))
+      if (itsMask != nullptr)
       {
         findMaxAbsMaskBox(itsDirtyConvInitScales[scale], itsInitScaleMasks[scale], blcDirty, trcDirty, maxima(scale), posMaximum[scale]);
       }

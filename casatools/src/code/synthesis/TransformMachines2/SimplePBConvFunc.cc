@@ -247,7 +247,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
     Int SimplePBConvFunc::convIndex(const vi::VisBuffer2& vb, const uInt nchan) {
-      String elkey = casacore::String(casacore::ValueToString(vb.msId())) + String("_") + casacore::String(casacore::ValueToString(vb.spectralWindows()[0])) + String("_") + casacore::String(casacore::ValueToString(nchan));
+      String elkey = casacore::ValueToString(vb.msId()) + "_" + casacore::ValueToString(vb.spectralWindows()[0]) + "_" + casacore::ValueToString(nchan);
       if (vbConvIndex_p.count(elkey) > 0) {
         return vbConvIndex_p[elkey];
       }
@@ -1195,8 +1195,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           rec.define("convsizes" + casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
           rec.define("convsupportblock" + casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
           //cerr << "k " << k << " key " << convFunctionMap_p.getKey(k) << " val " << convFunctionMap_p.getVal(k) << endl;
-          rec.define(String("key") + casacore::String(casacore::ValueToString(k)), it->first);
-          rec.define(String("val") + casacore::String(casacore::ValueToString(k)), it->second);
+          rec.define("key" + casacore::ValueToString(k), it->first);
+          rec.define("val" + casacore::ValueToString(k), it->second);
           it++;
         }
         rec.define("pbclass", Int(pbClass_p));
@@ -1239,8 +1239,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           rec.get("convsizes" + casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
           String key;
           Int val;
-          rec.get(String("key") + casacore::String(casacore::ValueToString(k)), key);
-          rec.get(String("val") + casacore::String(casacore::ValueToString(k)), val);
+          rec.get("key" + casacore::ValueToString(k), key);
+          rec.get("val" + casacore::ValueToString(k), val);
           vbConvIndex_p[key] = val;
           ant1PointVal_p.clear();
           ant1PointingCache_p.resize();

@@ -433,7 +433,7 @@ String Simulator::state()
   if(doVP_p) {
     os << "  Primary beam correction is enabled" << endl;
   }
-  return String(os.str());
+  return os.str();
 }
 
 Bool Simulator::summary()
@@ -896,7 +896,7 @@ Bool Simulator::setmosaicfield(const String& sourcename, const String& calcode, 
 	    oos << sourcename << "_" << k ;
   
 
-           setfield(String(oos.str()), newdir, calcode, distance);
+           setfield(oos.str(), newdir, calcode, distance);
     
             ++k;
           }
@@ -2705,7 +2705,7 @@ String Simulator::formatDirection(const MDirection& direction) {
   oss.width(14);
   oss << mvDec.string(MVAngle::DIG2,8);
   oss << "     " << MDirection::showType(direction.getRefPtr()->getType());
-  return String(oss.str());
+  return oss.str();
 }
 
 String Simulator::formatTime(const Double time) {

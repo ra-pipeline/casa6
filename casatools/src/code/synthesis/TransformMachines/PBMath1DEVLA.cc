@@ -68,7 +68,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	
 	if(refim::SynthesisUtils::parseBandName(bandOrFeedName_p).nelements() > 0){
 		band=refim::SynthesisUtils::parseBandName(bandOrFeedName_p)[0];
-		band=casacore::String(std::string(casacore::GetStringAfter(band, "EVLA_")));
+		band=std::string(casacore::GetStringAfter(band, "EVLA_"));
 	}
 	if(band==""){
        band=feed(freq);

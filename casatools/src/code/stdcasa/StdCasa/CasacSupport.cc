@@ -168,7 +168,7 @@ Bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
   for (uInt k=0; k < lesStrings.nelements(); ++k){
     //Drat QuantumHolder does not handle pix
     if(casacore::StringContains(lesStrings[k], "pix")){
-      lesStrings[k]=casacore::String(std::string(casacore::GetStringUpToExcluding(lesStrings[k], "pix")));
+      lesStrings[k]=std::string(casacore::GetStringUpToExcluding(lesStrings[k], "pix"));
       Double value=atof(lesStrings[k].c_str());
       theQuants[k]=casacore::Quantity(value, "pix");
     }

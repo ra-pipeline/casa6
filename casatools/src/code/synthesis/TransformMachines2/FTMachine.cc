@@ -528,7 +528,7 @@ using namespace casa::vi;
 
   void FTMachine::initBriggsWeightor(vi::VisibilityIterator2& vi){
     ///Lastly initialized Briggs cube weighting scheme
-    if(!(briggsWeightor_p == nullptr)){
+    if(briggsWeightor_p != nullptr){
       String error;
       Record rec;
       AlwaysAssert(image, AipsError);
@@ -855,7 +855,7 @@ using namespace casa::vi;
         //If BriggsWeightor is used weight is already interpolated so we can bypass this
          InterpolateArray1D<casacore::Double,casacore::Complex>::InterpolationMethod weightinterp=freqInterpMethod_p;
 
-  if(!(briggsWeightor_p == nullptr)){
+  if(briggsWeightor_p != nullptr){
     weightinterp= InterpolateArray1D<casacore::Double,casacore::Complex>::nearestNeighbour;
   }
       //InterpolateArray1D<casacore::Double,casacore::Complex>::InterpolationMethod weightinterp=InterpolateArray1D<casacore::Double,casacore::Complex>::nearestNeighbour;
@@ -1571,7 +1571,7 @@ using namespace casa::vi;
 	throw(AipsError(String("Failure to load ")+theDiskImage+String(" image from disk")));
       }
     }
-    if(toVis_p && !(cmplxImage_p == nullptr)) {
+    if(toVis_p && cmplxImage_p != nullptr) {
 	griddedData.resize(image->shape());
 	griddedData=image->get();
     }

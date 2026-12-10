@@ -215,9 +215,9 @@ void EGainCurve::setSpecify(const Record& specify) {
     for (uInt iant=0;iant<antnames_.nelements();++iant) {
       int matchLength = 0;
       const auto numberStart = RXint.search(antnames_(iant).c_str(), antnames_(iant).size(), matchLength);
-      antnames_(iant) = numberStart == String::npos ? String() : String(antnames_(iant).substr(numberStart));
+      antnames_(iant) = numberStart == String::npos ? String() : antnames_(iant).substr(numberStart);
       if (antnames_(iant).find('0')==0)
-	antnames_(iant)=casacore::String(std::string(casacore::GetStringAfter(antnames_(iant), std::string(1, '0'))));
+	antnames_(iant)=std::string(casacore::GetStringAfter(antnames_(iant), "0"));
     }
   }
   // Unspecified and not VLA: gain curve unsupported...
@@ -237,8 +237,10 @@ void EGainCurve::setSpecify(const Record& specify) {
     Vector<Double> chanfreqs=spwcol.chanFreq()(ispw);
     spwfreqs_(ispw)=chanfreqs(chanfreqs.nelements()/2);
     String bname=spwcol.name()(ispw);
-    if (casacore::StringContains(bname, "EVLA"))
-      spwbands_(ispw)=casacore::String(std::string(casacore::GetStringAfter(String(casacore::String(std::string(casacore::GetStringUpToExcluding(bname, "#")))), "EVLA_")));
+    if (casacore::StringContains(bname, "EVLA")) {
+      const auto band = casacore::GetStringUpToExcluding(bname, "#");
+      spwbands_(ispw) = std::string(casacore::GetStringAfter(band, "EVLA_"));
+    }
   }
   //  cout << "spwfreqs_ = " << spwfreqs_ << endl;
   //  cout << "spwbands_ = " << spwbands_ << endl;

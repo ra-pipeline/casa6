@@ -446,8 +446,8 @@ void WProjectFT::finalizeToVis()
   
   //cerr <<"Time to degrid " << timedegrid_p << endl;
   timedegrid_p=0.0;
-  if(!(arrayLattice == nullptr)) arrayLattice=0;
-  if(!(lattice == nullptr)) lattice=0;
+  if(arrayLattice != nullptr) arrayLattice=0;
+  if(lattice != nullptr) lattice=0;
   griddedData.resize();
   if(isTiled) {
     
@@ -1636,8 +1636,8 @@ ImageInterface<Complex>& WProjectFT::getImage(Matrix<Float>& weights,
       griddedData.resize(IPosition(1,0));
     }
   }
-  if(!(arrayLattice == nullptr)) arrayLattice=0;
-  if(!(lattice == nullptr)) lattice=0;
+  if(arrayLattice != nullptr) arrayLattice=0;
+  if(lattice != nullptr) lattice=0;
   griddedData.resize();
   return *image;
 }

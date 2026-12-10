@@ -2129,7 +2129,7 @@ uInt VLAFiller::addSpectralWindow(const VLAEnum::CDA cda,
 	<< "*" << std::setprecision(3) << qChanWidth
 	<< " channels @ " << qRefFreq 
 	<< " (" << refFreq.getRefString() << ")";
-    spw.name().put(newRow, String(str.str()));
+    spw.name().put(newRow, str.str());
   }
   if (sda.smoothed() || nChan == 1) {
     // the effective resolution is just the channel width
@@ -2422,14 +2422,14 @@ void VLAFiller::fixFieldDuplicates(MSField& msFld) {
       {
 	std::ostringstream newname;
 	newname << thisname << "_" << suffix;
-	name(nameMatches(0))=String(newname.str());
+	name(nameMatches(0))=newname.str();
 	fldcol.name().put(nameMatches(0),name(nameMatches(0)));
       }
       for (Int imatch=1;imatch<nMatch;++imatch) {
 	suffix++;
 	std::ostringstream newname;
 	newname << thisname << "_" << suffix;
-	name(nameMatches(imatch))=String(newname.str());
+	name(nameMatches(imatch))=newname.str();
 	fldcol.name().put(nameMatches(imatch),name(nameMatches(imatch)));
       }
     }

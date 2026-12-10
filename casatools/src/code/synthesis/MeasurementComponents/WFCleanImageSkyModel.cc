@@ -83,7 +83,7 @@ Int WFCleanImageSkyModel::add(ImageInterface<Float>& image,
     facetImages_p.resize(nfacets_p);
     for (Int facet=0;facet<nfacets_p;facet++) {
       facetImages_p[facet].reset(makeFacet(facet, image));
-      AlwaysAssert(!(facetImages_p[facet] == nullptr), AipsError);
+      AlwaysAssert(facetImages_p[facet] != nullptr, AipsError);
       AlwaysAssert(MFCleanImageSkyModel::add(*facetImages_p[facet], maxNumXfr)==facet,
 		   AipsError);
     }
@@ -106,7 +106,7 @@ Bool WFCleanImageSkyModel::addMask(Int image, ImageInterface<Float>& mask)
     facetMaskImages_p.resize(nfacets_p);
     for (Int facet=0;facet<nfacets_p;facet++) {
       facetMaskImages_p[facet].reset(makeFacet(facet, mask));
-      AlwaysAssert(!(facetMaskImages_p[facet] == nullptr), AipsError);
+      AlwaysAssert(facetMaskImages_p[facet] != nullptr, AipsError);
       AlwaysAssert(MFCleanImageSkyModel::addMask(facet, *facetMaskImages_p[facet]),
 		   AipsError);
     }
@@ -129,7 +129,7 @@ Bool WFCleanImageSkyModel::addResidual(Int image,
     facetResidualImages_p.resize(nfacets_p);
     for (Int facet=0;facet<nfacets_p;facet++) {
       facetResidualImages_p[facet].reset(makeFacet(facet, residual));
-      AlwaysAssert(!(facetResidualImages_p[facet] == nullptr), AipsError);
+      AlwaysAssert(facetResidualImages_p[facet] != nullptr, AipsError);
       AlwaysAssert(MFCleanImageSkyModel::addResidual(facet, *facetResidualImages_p[facet]),
 		   AipsError);
     }
@@ -188,7 +188,7 @@ ImageInterface<Float>& WFCleanImageSkyModel::getResidual(Int trueMod){
       facetResidualImages_p.resize(nfacets_p);
       for (Int facet=0;facet<nfacets_p; ++facet) {
 	facetResidualImages_p[facet].reset(makeFacet(facet, *residualImage_p));
-	AlwaysAssert(!(facetResidualImages_p[facet] == nullptr), AipsError);
+	AlwaysAssert(facetResidualImages_p[facet] != nullptr, AipsError);
       }
       
     }

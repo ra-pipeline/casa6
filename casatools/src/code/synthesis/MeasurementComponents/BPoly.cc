@@ -1324,7 +1324,7 @@ Vector<Int> BJonesPoly::spwIdsInGroup (const String& freqGrpName)
 //
   // Open a SPECTRAL_WINDOW sub-table index
   if (!vs_p) throw(AipsError("Error in BJones::spwIdsInGroup"));
-  MeasurementSet ms(casacore::String(std::string(casacore::GetStringUpToExcluding(vs_p->msName(), "/SELECTED"))));
+  MeasurementSet ms(std::string(casacore::GetStringUpToExcluding(vs_p->msName(), "/SELECTED")));
   MSSpWindowIndex spwIndex(ms.spectralWindow());
   return spwIndex.matchFreqGrpName(freqGrpName);
 }

@@ -38,7 +38,7 @@ namespace casa {
 // Constructors/Destructors //
 
 SimplePlotter::SimplePlotter(PlotFactoryPtr factory): m_factory(factory) {
-    if(!(m_factory == nullptr)) {
+    if(m_factory != nullptr) {
         m_plotter = m_factory->plotter();
         m_canvas = m_plotter->canvas();
         m_mouseTools = m_canvas->standardMouseTools();

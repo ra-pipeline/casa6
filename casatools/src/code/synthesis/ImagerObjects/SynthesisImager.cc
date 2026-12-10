@@ -1478,7 +1478,7 @@ bool SynthesisImager::unlockImages()
     if( facets==1 ) { facetList[0] = imagestore;  return facetList; }
 
     // Remember, only the FIRST field in each run can have facets. So, check for this.
-    if( ! (unFacettedImStore_p == nullptr) ) {
+    if( unFacettedImStore_p != nullptr ) {
 	throw( AipsError("A facetted image has already been set. Facets are supported only for the main (first) field. Please submit a feature-request if you need multiple facets for outlier fields as well. ") );
       }
     
@@ -1573,7 +1573,7 @@ bool SynthesisImager::unlockImages()
     if( chanchunks==1 ) { chunkList[0] = imagestore;  return chunkList; }
 
     // Remember, only the FIRST field in each run can have chanchunks. So, check for this.
-    if( ! (unChanChunkedImStore_p == nullptr) ) {
+    if( unChanChunkedImStore_p != nullptr ) {
 	throw( AipsError("A channel chunked image has already been set. Chanchunks are supported only for the main (first) field. Please submit a feature-request if you need multiple chanchunks for outlier fields as well. ") );
       }
     

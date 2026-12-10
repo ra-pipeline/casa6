@@ -38,7 +38,7 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-#define _ORIGIN  String("GaussianMultipletSpectralElement::") + __FUNCTION__ + ":" + casacore::String(casacore::ValueToString(__LINE__)) + ": "
+#define _ORIGIN  std::string("GaussianMultipletSpectralElement::") + __FUNCTION__ + ":" + casacore::ValueToString(__LINE__) + ": "
 
 GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
 	const vector<GaussianSpectralElement>& estimates,

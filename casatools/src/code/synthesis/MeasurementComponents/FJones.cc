@@ -184,7 +184,7 @@ String FJones::applyinfo() {
   o << typeName();
   o << ": table=" << calTableName();
 
-  return String(o.str());
+  return o.str();
 
 }
 

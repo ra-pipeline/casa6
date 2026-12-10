@@ -362,7 +362,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         if (nSubPols > 1) {
             for (uInt tix=0; tix<itsNTerms; tix++)
             {
-                if( !((imagestore->image(tix)->getDefaultMask()) == "mask0") ) {
+                if( imagestore->image(tix)->getDefaultMask() != "mask0" ) {
                     SIImageStore::copyMask(imagestore->residual(tix),imagestore->image(tix));
                 }
             }

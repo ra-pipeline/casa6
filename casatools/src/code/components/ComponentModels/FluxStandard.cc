@@ -183,7 +183,7 @@ Bool FluxStandard::compute(const String& sourceName,
     if (interpmethod_p=="") {
       std::ostringstream oss;
       oss << "Unset interpmethod. Please set the method first";
-      throw(AipsError(String(oss.str())));
+      throw(AipsError(oss.str()));
     }
   }
   else if(itsFluxScale == SCAIFE_HEALD_2012)
@@ -196,7 +196,7 @@ Bool FluxStandard::compute(const String& sourceName,
     if (interpmethod_p=="") {
       std::ostringstream oss;
       oss << "Unset interpmethod. Please set the method first";
-      throw(AipsError(String(oss.str())));
+      throw(AipsError(oss.str()));
     }
   }
   else{
@@ -319,7 +319,7 @@ Bool FluxStandard::computeCL(const String& sourceName,
         std::ostringstream oss;
 
         oss << ComponentType::name(cmpshape) << " is not a supported component type.";
-        throw(AipsError(String(oss.str())));
+        throw(AipsError(oss.str()));
       }
       }
     }
@@ -345,7 +345,7 @@ void FluxStandard::setInterpMethod(const String& interpmethod)
   else {
     std::ostringstream oss;
     oss << interpmethod << " is not a supported interpolation method";
-    throw(AipsError(String(oss.str())));
+    throw(AipsError(oss.str()));
   }  
 }
 

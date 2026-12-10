@@ -214,7 +214,7 @@ MatrixCleaner & MatrixCleaner::operator=(const MatrixCleaner & other) {
 MatrixCleaner::~MatrixCleaner()
 {
   destroyScales();
-  if(!(itsMask == nullptr)) itsMask=0;
+  if(itsMask != nullptr) itsMask=0;
 }
 
 
@@ -396,7 +396,7 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
   IPosition blcDirty(model.shape().nelements(), 0);
   IPosition trcDirty(model.shape()-1);
 
-  if(!(itsMask == nullptr)){
+  if(itsMask != nullptr){
     os << "Cleaning using given mask" << LogIO::POST;
     if (itsMaskThreshold<0) {
         os << LogIO::NORMAL
@@ -470,7 +470,7 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
   LCBox centerBox(blcDirty, trcDirty, model.shape());
 
   Block<Matrix<Float> > scaleMaskSubs;
-  if (!(itsMask == nullptr))  {
+  if (itsMask != nullptr)  {
     scaleMaskSubs.resize(itsNscales);
     for (Int is=0; is < itsNscales; is++) {
       scaleMaskSubs[is] = ((itsScaleMasks[is]))(blcDirty, trcDirty);
@@ -530,7 +530,7 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
 	}*/
 	maxima(scale)=0;
 	posMaximum[scale]=IPosition(model.shape().nelements(), 0);
-	if (!(itsMask == nullptr)) {
+	if (itsMask != nullptr) {
 		findMaxAbsMaskBox(itsDirtyConvScales[scale], itsScaleMasks[scale], blcDirty, trcDirty, maxima(scale), posMaximum[scale]);
 	} else {
 		findMaxAbsBox(itsDirtyConvScales[scale], blcDirty, trcDirty, maxima(scale), posMaximum[scale]);
@@ -578,7 +578,7 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
       itsMaximumResidual=abs(itsStrengthOptimum);
       tmpMaximumResidual=itsMaximumResidual;
       os << "Initial maximum residual is " << itsMaximumResidual;
-      if( !(itsMask == nullptr) ) { os << " within the mask "; }
+      if( itsMask != nullptr ) { os << " within the mask "; }
       os << LogIO::POST;
     }
 
@@ -1092,7 +1092,7 @@ Bool MatrixCleaner::setscales(const Vector<Float>& scaleSizes)
     itsPsfConvScales[scale].resize();
   }
 
-  AlwaysAssert(!(itsDirty == nullptr), AipsError);
+  AlwaysAssert(itsDirty != nullptr, AipsError);
 
   FFTServer<Float,Complex> fft(itsDirty->shape());
 
@@ -1166,7 +1166,7 @@ Bool MatrixCleaner::setscales(const Vector<Float>& scaleSizes)
 
   itsScalesValid=true;
 
-  if (!(itsMask == nullptr)) {
+  if (itsMask != nullptr) {
     makeScaleMasks();
   }
 
@@ -1334,7 +1334,7 @@ Bool MatrixCleaner::destroyMasks()
 void MatrixCleaner::unsetMask()
 {
   destroyMasks();
-  if(!(itsMask == nullptr))
+  if(itsMask != nullptr)
     itsMask=0;
   noClean_p=false;
 }
@@ -1435,7 +1435,7 @@ Bool MatrixCleaner::makeScaleMasks()
 
   Matrix<casacore::Float>  MatrixCleaner::residual(const Matrix<Float>& model){
     FFTServer<Float,Complex> fft(model.shape());
-    if(!(itsDirty == nullptr) && (model.shape() != (itsDirty->shape())))
+    if(itsDirty != nullptr && (model.shape() != (itsDirty->shape())))
       throw(AipsError("MatrixCleaner: model size has to be consistent with dirty image size"));
     if((itsXfr == nullptr))
       throw(AipsError("MatrixCleaner: need to know the psf to calculate the residual"));

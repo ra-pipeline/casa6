@@ -110,6 +110,7 @@ SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
 
   String uptype=type;
   casacore::ToUpperCaseInPlace(uptype);
+  const auto typePrefix = casacore::GetStringUpToExcluding(uptype, "+");
 
   if      (uptype=="B" || uptype=="B JONES") 
     return new BJones(vs);
@@ -129,31 +130,31 @@ SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
   else if (uptype=="T" || uptype=="T JONES" || uptype=="T NOISE") 
     return new TJones(vs);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DLIN" ||
-	   casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="D" ||
+  else if (typePrefix=="DLIN" ||
+	   typePrefix=="D" ||
 	   uptype=="D JONES") 
     return new DlinJones(vs);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DFLIN" ||
-	   casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DF" ||
+  else if (typePrefix=="DFLIN" ||
+	   typePrefix=="DF" ||
 	   uptype=="DF JONES") 
     return new DflinJones(vs);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DLLS" ||
+  else if (typePrefix=="DLLS" ||
 	   uptype=="DLLS JONES")
     return new DllsJones(vs);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DFLLS" ||
+  else if (typePrefix=="DFLLS" ||
 	   uptype=="DFLLS JONES")
     return new DfllsJones(vs);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DGEN" ||
-	   casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DGENERAL" ||
+  else if (typePrefix=="DGEN" ||
+	   typePrefix=="DGENERAL" ||
 	   uptype=="DGEN JONES") 
     return new DJones(vs);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DFGEN" ||
-	   casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DFGENERAL" ||
+  else if (typePrefix=="DFGEN" ||
+	   typePrefix=="DFGENERAL" ||
 	   uptype=="DFGEN JONES") 
     return new DfJones(vs);
 
@@ -265,6 +266,7 @@ SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
 SolvableVisCal* createSolvableVisCal(const String& type, String msname, Int MSnAnt, Int MSnSpw) {
   String uptype=type;
   casacore::ToUpperCaseInPlace(uptype);
+  const auto typePrefix = casacore::GetStringUpToExcluding(uptype, "+");
 
   if      (uptype=="B" || uptype=="B JONES") 
     return new BJones(msname,MSnAnt,MSnSpw);
@@ -286,31 +288,31 @@ SolvableVisCal* createSolvableVisCal(const String& type, String msname, Int MSnA
   else if (uptype=="T" || uptype=="T JONES" || uptype=="T NOISE") 
     return new TJones(msname,MSnAnt,MSnSpw);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DLIN" ||
-	   casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="D" ||
+  else if (typePrefix=="DLIN" ||
+	   typePrefix=="D" ||
 	   uptype=="D JONES") 
     return new DlinJones(msname,MSnAnt,MSnSpw);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DFLIN" ||
-	   casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DF" ||
+  else if (typePrefix=="DFLIN" ||
+	   typePrefix=="DF" ||
 	   uptype=="DF JONES") 
     return new DflinJones(msname,MSnAnt,MSnSpw);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DLLS" ||
+  else if (typePrefix=="DLLS" ||
 	   uptype=="DLLS JONES")
     return new DllsJones(msname,MSnAnt,MSnSpw);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DFLLS" ||
+  else if (typePrefix=="DFLLS" ||
 	   uptype=="DFLLS JONES")
     return new DfllsJones(msname,MSnAnt,MSnSpw);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DGEN" ||
-	   casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DGENERAL" ||
+  else if (typePrefix=="DGEN" ||
+	   typePrefix=="DGENERAL" ||
 	   uptype=="DGEN JONES") 
     return new DJones(msname,MSnAnt,MSnSpw);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DFGEN" ||
-	   casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DFGENERAL" ||
+  else if (typePrefix=="DFGEN" ||
+	   typePrefix=="DFGENERAL" ||
 	   uptype=="DFGEN JONES") 
     return new DfJones(msname,MSnAnt,MSnSpw);
 
@@ -425,6 +427,7 @@ SolvableVisCal* createSolvableVisCal(const String& type, String msname, Int MSnA
 SolvableVisCal* createSolvableVisCal(const String& type, const MSMetaInfoForCal& msmc) {
   String uptype=type;
   casacore::ToUpperCaseInPlace(uptype);
+  const auto typePrefix = casacore::GetStringUpToExcluding(uptype, "+");
 
   if      (uptype=="B" || uptype=="B JONES") 
     return new BJones(msmc);
@@ -446,31 +449,31 @@ SolvableVisCal* createSolvableVisCal(const String& type, const MSMetaInfoForCal&
   else if (uptype=="T" || uptype=="T JONES" || uptype=="T NOISE") 
     return new TJones(msmc);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DLIN" ||
-	   casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="D" ||
+  else if (typePrefix=="DLIN" ||
+	   typePrefix=="D" ||
 	   uptype=="D JONES") 
     return new DlinJones(msmc);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DFLIN" ||
-	   casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DF" ||
+  else if (typePrefix=="DFLIN" ||
+	   typePrefix=="DF" ||
 	   uptype=="DF JONES") 
     return new DflinJones(msmc);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DLLS" ||
+  else if (typePrefix=="DLLS" ||
 	   uptype=="DLLS JONES")
     return new DllsJones(msmc);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DFLLS" ||
+  else if (typePrefix=="DFLLS" ||
 	   uptype=="DFLLS JONES")
     return new DfllsJones(msmc);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DGEN" ||
-	   casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DGENERAL" ||
+  else if (typePrefix=="DGEN" ||
+	   typePrefix=="DGENERAL" ||
 	   uptype=="DGEN JONES") 
     return new DJones(msmc);
 
-  else if (casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DFGEN" ||
-	   casacore::String(std::string(casacore::GetStringUpToExcluding(uptype, std::string(1, '+'))))=="DFGENERAL" ||
+  else if (typePrefix=="DFGEN" ||
+	   typePrefix=="DFGENERAL" ||
 	   uptype=="DFGEN JONES") 
     return new DfJones(msmc);
 

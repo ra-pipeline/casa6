@@ -1174,7 +1174,7 @@ Bool ComponentList::toRecord(String& error, RecordInterface& outRec) const {
   for (uInt k=0; k < itsNelements; ++k){ 
     Record componentContainer;
     retval= (retval && component(k).toRecord(error, componentContainer));
-    String componentId=String("component")+casacore::String(casacore::ValueToString(k));
+    String componentId="component"+casacore::ValueToString(k);
     outRec.defineRecord(componentId, componentContainer);
 
   }
@@ -1199,7 +1199,7 @@ Bool ComponentList::fromRecord(String& error, const RecordInterface& inRec){
 		inRec.get("nelements", nelements);
 		if(nelements >0){
 			for(uInt k=0; k < nelements; ++k){
-				String componentId=String("component")+casacore::String(casacore::ValueToString(k));
+				String componentId="component"+casacore::ValueToString(k);
 				Record componentRecord=inRec.asRecord(componentId);
 				SkyComponent  tempComponent;
 				retval=(retval && tempComponent.fromRecord(error, componentRecord));

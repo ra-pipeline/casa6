@@ -79,14 +79,14 @@ Bool SpectralFitter::fit(const Vector<Float> &spcVals,
 	uInt startIndex, endIndex;
 	if (ascending) {
 		if (endVal < spcVals(0)) {
-			msg = String("Start value: ") + casacore::String(casacore::ValueToString(endVal)) + String(
-					" is smaller than all spectral values!");
+			msg = "Start value: " + casacore::ValueToString(endVal) +
+					" is smaller than all spectral values!";
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}
 		if (startVal > spcVals(spcVals.size() - 1)) {
-			msg = String("End value: ") + casacore::String(casacore::ValueToString(startVal)) + String(
-					" is larger than all spectral values!");
+			msg = "End value: " + casacore::ValueToString(startVal) +
+					" is larger than all spectral values!";
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}
@@ -99,14 +99,14 @@ Bool SpectralFitter::fit(const Vector<Float> &spcVals,
 			endIndex--;
 	} else {
 		if (endVal < spcVals(spcVals.size() - 1)) {
-			msg = String("Start value: ") + casacore::String(casacore::ValueToString(endVal)) + String(
-					" is smaller than all spectral values!");
+			msg = "Start value: " + casacore::ValueToString(endVal) +
+					" is smaller than all spectral values!";
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}
 		if (startVal > spcVals(0)) {
-			msg = String("End value: ") + casacore::String(casacore::ValueToString(startVal)) + String(
-					" is larger than all spectral values!");
+			msg = "End value: " + casacore::ValueToString(startVal) +
+					" is larger than all spectral values!";
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}
@@ -474,7 +474,7 @@ String SpectralFitter::_report(LogIO &os, const SpectralList &list, const String
 			//returnMsg += " Equ.Width: "+ casacore::String(casacore::ValueToString(-1.0*gaussAreaV/centVal));
 		}
 	}
-	return String(sstream.str());
+	return sstream.str();
 }
 }
 

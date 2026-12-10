@@ -323,8 +323,8 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
 	else if(vpTable_p != String("")){
 	  ////When we get vpmanager to give beams on antenna name we
 	  //should change this key to antenna name and loop over all antenna names
-      if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+String("_")+casacore::String(casacore::ValueToString(dishDiam(0)))) != antDiam2IndexMap_p.end( ) ) {
-	    antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+String("_")+casacore::String(casacore::ValueToString(dishDiam(0)))]);
+      if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0)))) != antDiam2IndexMap_p.end( ) ) {
+	    antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0)))]);
 	  }
 	  else{
 		 antDiam2IndexMap_p.insert(std::pair<casacore::String, casacore::Int>(telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0))), diamIndex));
@@ -344,8 +344,8 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
             ///Have to use telescop part as string as in multims case different
             //telescopes may have same dish size but different commonpb
             // VLA and EVLA for e.g.
-            if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+String("_")+casacore::String(casacore::ValueToString(dishDiam(0)))) != antDiam2IndexMap_p.end( )) {
-                antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+String("_")+casacore::String(casacore::ValueToString(dishDiam(0)))]);
+            if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0)))) != antDiam2IndexMap_p.end( )) {
+                antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0)))]);
             }
             else {
                 antDiam2IndexMap_p.insert(std::pair<casacore::String, casacore::Int>(telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0))), diamIndex));
@@ -440,7 +440,7 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 
     }
     /////TESTOO elkey
-    String elkey=casacore::String(casacore::ValueToString(vb.msId()))+String("_")+casacore::String(casacore::ValueToString(vb.spectralWindows()[0]))+String("_")+casacore::String(casacore::ValueToString(visFreq.nelements()));
+    String elkey=casacore::ValueToString(vb.msId())+"_"+casacore::ValueToString(vb.spectralWindows()[0])+"_"+casacore::ValueToString(visFreq.nelements());
 
     /////////////////
     actualConvIndex_p=convIndex(vb, visFreq.nelements());
@@ -1149,8 +1149,8 @@ Bool HetArrayConvFunc::toRecord(RecordInterface& rec) {
             rec.define("convweights"+casacore::String(casacore::ValueToString(k)), *(convWeights_p[k]));
             rec.define("convsizes"+casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
             rec.define("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
-            rec.define(String("key")+casacore::String(casacore::ValueToString(k)), it->first);
-            rec.define(String("val")+casacore::String(casacore::ValueToString(k)), it->second);
+            rec.define("key"+casacore::ValueToString(k), it->first);
+            rec.define("val"+casacore::ValueToString(k), it->second);
             it++;
         }
         rec.define("actualconvindex",  actualConvIndex_p);
@@ -1192,8 +1192,8 @@ Bool HetArrayConvFunc::fromRecord(String& err, const RecordInterface& rec, Bool 
             rec.get("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
             String key;
             Int val;
-            rec.get(String("key")+casacore::String(casacore::ValueToString(k)), key);
-            rec.get(String("val")+casacore::String(casacore::ValueToString(k)), val);
+            rec.get("key"+casacore::ValueToString(k), key);
+            rec.get("val"+casacore::ValueToString(k), val);
             vbConvIndex_p[key]=val;
         }
         //Now that we are calculating all phase gradients on the fly ..

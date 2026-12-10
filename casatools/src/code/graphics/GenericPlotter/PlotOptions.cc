@@ -101,7 +101,7 @@ const String PlotFont::REC_UNDERLINE = "underline";
 PlotFont::PlotFont() { }
 PlotFont::~PlotFont() { }
 
-void PlotFont::setColor(const PlotColorPtr c) { if(!(c == nullptr)) setColor(*c); }
+void PlotFont::setColor(const PlotColorPtr c) { if(c != nullptr) setColor(*c); }
 void PlotFont::setColor(const String& col) {
     PlotColorPtr c = color();
     c->setAsHexadecimalOrName(col);
@@ -114,7 +114,7 @@ Record PlotFont::toRecord() const {
     rec.define(REC_PIXELSIZE, pixelSize());
     rec.define(REC_FAMILY, fontFamily());
     PlotColorPtr c = color();
-    if(!(c == nullptr)) rec.defineRecord(REC_COLOR, color()->toRecord());
+    if(c != nullptr) rec.defineRecord(REC_COLOR, color()->toRecord());
     rec.define(REC_ITALICS, italics());
     rec.define(REC_BOLD, bold());
     rec.define(REC_UNDERLINE, underline());
@@ -135,7 +135,7 @@ void PlotFont::fromRecord(const Record& record) {
     
     if(record.isDefined(REC_COLOR) && record.dataType(REC_COLOR) == TpRecord) {
         PlotColorPtr c = color();
-        if(!(c == nullptr)) {
+        if(c != nullptr) {
             c->fromRecord(record.asRecord(REC_COLOR));
             setColor(c);
         }
@@ -183,7 +183,7 @@ const String PlotAreaFill::REC_PATTERN = "pattern";
 PlotAreaFill::PlotAreaFill() { }
 PlotAreaFill::~PlotAreaFill() { }
 
-void PlotAreaFill::setColor(const PlotColorPtr c){ if(!(c == nullptr)) setColor(*c);}
+void PlotAreaFill::setColor(const PlotColorPtr c){ if(c != nullptr) setColor(*c);}
 void PlotAreaFill::setColor(const String& co) {
     PlotColorPtr c = color();
     c->setAsHexadecimalOrName(co);
@@ -211,7 +211,7 @@ void PlotAreaFill::setPattern( const String& descriptor ){
 Record PlotAreaFill::toRecord() const {
     Record rec;
     PlotColorPtr c = color();
-    if(!(c == nullptr)) rec.defineRecord(REC_COLOR, c->toRecord());
+    if(c != nullptr) rec.defineRecord(REC_COLOR, c->toRecord());
     rec.define(REC_PATTERN, (int)pattern());
     return rec;
 }
@@ -219,7 +219,7 @@ Record PlotAreaFill::toRecord() const {
 void PlotAreaFill::fromRecord(const Record& record) {
     if(record.isDefined(REC_COLOR) && record.dataType(REC_COLOR) == TpRecord) {
         PlotColorPtr c = color();
-        if(!(c == nullptr)) {
+        if(c != nullptr) {
             c->fromRecord(record.asRecord(REC_COLOR));
             setColor(c);
         }
@@ -257,7 +257,7 @@ const String PlotLine::REC_COLOR = "color";
 PlotLine::PlotLine() { }
 PlotLine::~PlotLine() { }
 
-void PlotLine::setColor(const PlotColorPtr c) { if(!(c == nullptr)) setColor(*c); }
+void PlotLine::setColor(const PlotColorPtr c) { if(c != nullptr) setColor(*c); }
 void PlotLine::setColor(const String& col) {
     PlotColorPtr c = color();
     c->setAsHexadecimalOrName(col);
@@ -269,7 +269,7 @@ Record PlotLine::toRecord() const {
     rec.define(REC_WIDTH, width());
     rec.define(REC_STYLE, (int)style());
     PlotColorPtr c = color();
-    if(!(c == nullptr)) rec.defineRecord(REC_COLOR, c->toRecord());
+    if(c != nullptr) rec.defineRecord(REC_COLOR, c->toRecord());
     return rec;
 }
 
@@ -282,7 +282,7 @@ void PlotLine::fromRecord(const Record& record) {
     
     if(record.isDefined(REC_COLOR) && record.dataType(REC_COLOR) == TpRecord) {
         PlotColorPtr c = color();
-        if(!(c == nullptr)) {
+        if(c != nullptr) {
             c->fromRecord(record.asRecord(REC_COLOR));
             setColor(c);
         }
@@ -330,7 +330,7 @@ void PlotSymbol::setSize(psize_t size) {
 bool PlotSymbol::isCharacter() const { return symbol() == CHARACTER; }
 
 void PlotSymbol::setLine(const PlotLinePtr l) {
-    if(!(l == nullptr)) setLine(*l);
+    if(l != nullptr) setLine(*l);
     else          setLine(DEFAULT_COLOR, PlotLine::NOLINE);
 }
 
@@ -344,7 +344,7 @@ void PlotSymbol::setLine(const String& color, PlotLine::Style style,
 }
 
 void PlotSymbol::setAreaFill(const PlotAreaFillPtr a) {
-    if(!(a == nullptr)) setAreaFill(*a);
+    if(a != nullptr) setAreaFill(*a);
     else          setAreaFill(DEFAULT_COLOR, PlotAreaFill::NOFILL);
 }
 
@@ -370,7 +370,7 @@ void PlotSymbol::setColor(const PlotColor& color) {
 }
 
 void PlotSymbol::setColor(const PlotColorPtr color) {
-    if(!(color == nullptr)) setColor(*color);
+    if(color != nullptr) setColor(*color);
 }
 
 String PlotSymbol::getColor() const {
@@ -402,10 +402,10 @@ Record PlotSymbol::toRecord() const {
     rec.define(REC_COLOR, currentColor);
     
     PlotLinePtr l = line();
-    if(!(l == nullptr)) rec.defineRecord(REC_LINE, l->toRecord());
+    if(l != nullptr) rec.defineRecord(REC_LINE, l->toRecord());
     
     PlotAreaFillPtr a = areaFill();
-    if(!(a == nullptr)) rec.defineRecord(REC_AREAFILL, a->toRecord());
+    if(a != nullptr) rec.defineRecord(REC_AREAFILL, a->toRecord());
 
     return rec;
 }
@@ -454,7 +454,7 @@ void PlotSymbol::fromRecord(const Record& record) {
     
     if(record.isDefined(REC_LINE) && record.dataType(REC_LINE) == TpRecord) {
         PlotLinePtr l = line();
-        if(!(l == nullptr)) {
+        if(l != nullptr) {
             l->fromRecord(record.asRecord(REC_LINE));
             setLine(l);
         }
@@ -463,7 +463,7 @@ void PlotSymbol::fromRecord(const Record& record) {
     if(record.isDefined(REC_AREAFILL) &&
        record.dataType(REC_AREAFILL) == TpRecord) {
         PlotAreaFillPtr a = areaFill();
-        if(!(a == nullptr)) {
+        if(a != nullptr) {
             a->fromRecord(record.asRecord(REC_AREAFILL));
             setAreaFill(a);
         }

@@ -100,7 +100,7 @@ FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, Bool writeP
 							arec.type(arec.fieldNumber("diameter")) != casacore::TpDouble  ) )
 			{
 				validants=false;
-				errorReason += String("Input Record [") + casacore::String(casacore::ValueToString(anew)) + ("] needs a field 'diameter' of type <double> \n");
+				errorReason += "Input Record [" + casacore::ValueToString(anew) + ("] needs a field 'diameter' of type <double> \n");
 			}
 
 			if( ! arec.isDefined("position") ||
@@ -109,7 +109,7 @@ FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, Bool writeP
 							arec.type(arec.fieldNumber("position")) != casacore::TpArrayDouble  ) )
 			{
 				validants=false;
-				errorReason += String("Input Record [") + casacore::String(casacore::ValueToString(anew)) + ("] needs a field 'position' of type Array<double>\n");
+				errorReason += "Input Record [" + casacore::ValueToString(anew) + ("] needs a field 'position' of type Array<double>\n");
 			}
 			else
 			{
@@ -118,7 +118,7 @@ FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, Bool writeP
 				if(tpos.shape() != IPosition(1,3))
 				{
 					validants=false;
-					errorReason += String("'position' for Record [") + casacore::String(casacore::ValueToString(anew))+ ("] must be a vector of 3 floats or doubles\n");
+					errorReason += "'position' for Record [" + casacore::ValueToString(anew)+ ("] must be a vector of 3 floats or doubles\n");
 				}
 			}
 

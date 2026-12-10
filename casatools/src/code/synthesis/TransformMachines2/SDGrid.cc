@@ -482,7 +482,7 @@ void SDGrid::findPBAsConvFunction(const ImageInterface<Complex>& image,
       std::ostringstream o;
       o << "Failed to find pointing information for time " <<
 	MVTime(vb.time()(row)/86400.0);
-      logIO_p << String(o.str()) << LogIO::EXCEPTION;
+      logIO_p << o.str() << LogIO::EXCEPTION;
     }
 
     MEpoch epoch(Quantity(vb.time()(row), "s"));

@@ -686,7 +686,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	Record subFTContainer;
 	String elimage="";
 	if(diskimage != ""){
-	  elimage=diskimage+String("_term_")+casacore::String(casacore::ValueToString(tix));
+	  elimage=diskimage+"_term_"+casacore::String(casacore::ValueToString(tix));
 	}
 	subftms_p[tix]->toRecord(error, subFTContainer,withImage, elimage);
 	outRec.defineRecord("subftm_"+casacore::String(casacore::ValueToString(tix)),subFTContainer);

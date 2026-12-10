@@ -190,7 +190,7 @@ namespace casa{
 		for (Int inu=0; inu<cfbShp[0]; inu++)
 		  {
 		    CFCell& cc=cfb(inu,iw,ipol);
-		    if (!(cc.storage_p == nullptr))
+		    if (cc.storage_p != nullptr)
 		      log_l << cfb(inu, iw, ipol).xSupport_p << " ";
 		  }
 		log_l << LogIO::NORMAL1;
@@ -1154,7 +1154,7 @@ namespace casa{
     if (Dir.length() == 0) 
       throw(SynthesisFTMachineError("Cache dir. name not set"));
       
-    if (where < (Int)convFuncCache.nelements() && (!(convFuncCache[where].data == nullptr)))
+    if (where < (Int)convFuncCache.nelements() && (convFuncCache[where].data != nullptr))
       return MEMCACHE;
 
     Int wConvSize, polInUse=2;

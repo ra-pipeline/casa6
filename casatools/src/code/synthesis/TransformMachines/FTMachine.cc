@@ -1281,7 +1281,7 @@ void  FTMachine::girarUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
 	throw(AipsError(String("Failure to load ")+theDiskImage+String(" image from disk")));
       }
     }
-    if(toVis_p && !(cmplxImage_p == nullptr)) {
+    if(toVis_p && cmplxImage_p != nullptr) {
 	griddedData.resize(image->shape());
 	griddedData=image->get();
     }

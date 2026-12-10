@@ -1007,7 +1007,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Directory immodel( modelname ); //  +String(".model") );
     if( !immodel.exists() ) 
       {
-	os << "Starting model image " << modelname <<  " does not exist. No initial prediction will be done" << ((multiterm)?String(" for term")+casacore::String(casacore::ValueToString(nterm)) :"") << LogIO::POST;
+	os << "Starting model image " << modelname <<  " does not exist. No initial prediction will be done" << ((multiterm)?" for term"+casacore::ValueToString(nterm) :"") << LogIO::POST;
 	return;
       }
 

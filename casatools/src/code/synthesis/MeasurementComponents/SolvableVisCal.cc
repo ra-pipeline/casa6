@@ -785,8 +785,8 @@ void SolvableVisCal::setApply(const Record& apply) {
   if (apply.isDefined("interp")) {
     String interp=apply.asString("interp");
     if ((interp.find(',') != std::string::npos)) {
-      tInterpType()=String(casacore::String(std::string(casacore::GetStringUpToExcluding(interp, std::string(1, ',')))));
-      fInterpType() = casacore::String(std::string(casacore::GetStringAfter(interp, std::string(1, ','))));
+      tInterpType()=std::string(casacore::GetStringUpToExcluding(interp, ","));
+      fInterpType() = std::string(casacore::GetStringAfter(interp, ","));
     }
     else
       tInterpType()=interp;
@@ -1455,7 +1455,7 @@ String SolvableVisCal::siminfo() {
     << ": output table="      << calTableName()
     << " simint="     << simint()
     << " t="          << interval();
-  return String(o.str());
+  return o.str();
 }
 
 // ===================================================
@@ -1485,7 +1485,7 @@ String SolvableVisCal::applyinfo() {
   o << boolalpha << " calWt=" << calWt();
     //    << " t="      << interval();
 
-  return String(o.str());
+  return o.str();
 
 }
 
@@ -1528,8 +1528,8 @@ void SolvableVisCal::setSolve(const Record& solve)
     usolint_=solve.asString("solint");
     if ((usolint_.find(',') != std::string::npos)) {
       // both time and freq solint specified
-      solint()=casacore::String(std::string(casacore::GetStringUpToExcluding(usolint_, std::string(1, ','))));
-      fsolint()=casacore::String(std::string(casacore::GetStringAfter(usolint_, std::string(1, ','))));
+      solint()=std::string(casacore::GetStringUpToExcluding(usolint_, ","));
+      fsolint()=std::string(casacore::GetStringAfter(usolint_, ","));
     }
     else
       // interpret as only time-dep solint
@@ -1577,7 +1577,7 @@ void SolvableVisCal::setSolve(const Record& solve)
       // Try to parse it
       if (casacore::StringContains(upcase(fsolint()), "CH")) {
 	String fsolintstr=upcase(fsolint());
-	fintervalCh_.set(casacore::StringToDouble(casacore::String(std::string(casacore::GetStringUpToExcluding(upcase(fsolint()), "CH")))));
+	fintervalCh_.set(casacore::StringToDouble(std::string(casacore::GetStringUpToExcluding(upcase(fsolint()), "CH"))));
 	fintervalHz_=-1.0;  // Don't know in Hz, and don't really care
 	fsolint()=downcase(fsolint());
       }
@@ -1708,7 +1708,7 @@ String SolvableVisCal::solveinfo() {
     << " apmode="  << apmode()
     << " solnorm=" << solnorm()
     << (solnorm() ? " normtype="+solNorm().normtypeString() : "");
-  return String(o.str());
+  return o.str();
 
 }
 
@@ -2693,8 +2693,8 @@ void SolvableVisCal::reParseSolintForVI2() {
   fsolint()="none";
   if ((usolint_.find(',') != std::string::npos)) {
     // both time and freq solint specified
-    solint()=casacore::String(std::string(casacore::GetStringUpToExcluding(usolint_, std::string(1, ','))));
-    fsolint()=casacore::String(std::string(casacore::GetStringAfter(usolint_, std::string(1, ','))));
+    solint()=std::string(casacore::GetStringUpToExcluding(usolint_, ","));
+    fsolint()=std::string(casacore::GetStringAfter(usolint_, ","));
   }
   else
     // interpret as only time-dep solint
@@ -2755,7 +2755,7 @@ void SolvableVisCal::reParseSolintForVI2() {
       // Try to parse it
       if (casacore::StringContains(upcase(fsolint()), "CH")) {
 	String fsolintstr=upcase(fsolint());
-	fintervalCh_.set(casacore::StringToDouble(casacore::String(std::string(casacore::GetStringUpToExcluding(upcase(fsolint()), "CH")))));
+	fintervalCh_.set(casacore::StringToDouble(std::string(casacore::GetStringUpToExcluding(upcase(fsolint()), "CH"))));
 	fintervalHz_=-1.0;  // Don't know in Hz, and don't really care
 	fsolint()=downcase(fsolint());
       }
@@ -5177,7 +5177,7 @@ void SolvableVisCal::verifyCalTable(const String& caltablename) {
     o << "Table " << caltablename 
       << " has wrong Calibration type: " << calType
       << " (expected: " << typeName() << ")";
-    throw(AipsError(String(o.str())));
+    throw(AipsError(o.str()));
   }
 }
 
@@ -8965,7 +8965,7 @@ String calTableType(const String& tablename) {
     std::ostringstream o;
     o << "Table " << tablename
       << " does not exist.";
-    throw(AipsError(String(o.str())));
+    throw(AipsError(o.str()));
   }
 
   // Table exists...
@@ -8979,7 +8979,7 @@ String calTableType(const String& tablename) {
       << " is not a valid Calibration table."
       << " (expected type = \"Calibration\"; type found = \""
       << ti.type() << "\")";
-    throw(AipsError(String(o.str())));
+    throw(AipsError(o.str()));
     
   }
   

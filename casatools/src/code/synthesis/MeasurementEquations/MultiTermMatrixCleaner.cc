@@ -1408,7 +1408,7 @@ Int MultiTermMatrixCleaner::checkConvergence(Int /*criterion*/, Float &fluxlimit
     {
       LogIO os(LogOrigin("MultiTermMatrixCleaner", "mtclean()", WHERE));
       os << "Reached stopping threshold at iteration " << totalIters_p << ". Peak residual " << fabs(rmaxval) ;
-      if( ! (itsMask == nullptr) ){os << " (within mask) " ;}
+      if( itsMask != nullptr ){os << " (within mask) " ;}
 	os << LogIO::POST;
        convergedflag=1; 
     }
@@ -1477,7 +1477,7 @@ Int MultiTermMatrixCleaner::checkConvergence(Int /*criterion*/, Float &fluxlimit
 	 //        os << "Peak convolved residual : " << rmaxval << "    Minor cycle stopping threshold : " << itsThreshold.getValue("Jy")  << LogIO::POST;
 	 LogIO os(LogOrigin("MultiTermMatrixCleaner", "mtclean()", WHERE));
 	 os << "Peak convolved residual" ;
-	 if( ! (itsMask == nullptr) ){os << " (within mask) ";}
+	 if( itsMask != nullptr ){os << " (within mask) ";}
 	 os << " : " << rmaxval;
 	 if( fluxlimit > 0.0 ){ os << "  : Minor cycle stopping threshold : " << fluxlimit;}
 	 os << LogIO::POST;

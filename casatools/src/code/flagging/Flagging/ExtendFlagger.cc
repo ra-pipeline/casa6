@@ -610,10 +610,10 @@ String ExtendFlagger::ableSpw(const Int spw) {
       Int nchan = chanNum[spw];
       for (Int i = 0; i < nspw; i++) {
          if (chanNum[i] == nchan) {
-            ex += String(";") + casacore::String(casacore::ValueToString(i));
+            ex += ";" + casacore::ValueToString(i);
          }
       }
-      return casacore::String(std::string(casacore::GetStringAfter(ex, ";")));
+      return std::string(casacore::GetStringAfter(ex, ";"));
    }
    return "";
 }

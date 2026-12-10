@@ -70,11 +70,11 @@ PlotCanvasPtr PlotLayoutSingle::canvasAt(const PlotLayoutCoordinate& coord)
 
 std::vector<PlotCanvasPtr> PlotLayoutSingle::allCanvases() const {
     std::vector<PlotCanvasPtr> v((m_canvas == nullptr) ? 0 : 1);
-    if(!(m_canvas == nullptr)) v[0] = m_canvas;
+    if(m_canvas != nullptr) v[0] = m_canvas;
     return v;
 }
 
-bool PlotLayoutSingle::isValid() const { return !(m_canvas == nullptr); }
+bool PlotLayoutSingle::isValid() const { return m_canvas != nullptr; }
 
 
 
@@ -117,7 +117,7 @@ int PlotLayoutGrid::coordToIndex(const PlotLayoutCoordinate& coord) const {
 
 void PlotLayoutGrid::setCanvasAt(const PlotLayoutCoordinate& coord,
                                  PlotCanvasPtr canvas) {
-    if(!(canvas == nullptr) && coordIsValid(coord)) {
+    if(canvas != nullptr && coordIsValid(coord)) {
         const PlotGridCoordinate* c = dynamic_cast<const
                                       PlotGridCoordinate*>(&coord);
         m_panels[c->row][c->col] = canvas;
@@ -144,7 +144,7 @@ std::vector<PlotCanvasPtr> PlotLayoutGrid::allCanvases() const {
     unsigned int count = 0;
     for(unsigned int i = 0; i < m_rows; i++)
         for(unsigned int j = 0; j < m_cols; j++)
-            if(!(m_panels[i][j] == nullptr))
+            if(m_panels[i][j] != nullptr)
                 count++;
 
     std::vector<PlotCanvasPtr> v(count);
@@ -152,7 +152,7 @@ std::vector<PlotCanvasPtr> PlotLayoutGrid::allCanvases() const {
     count = 0;
     for(unsigned int i = 0; i < m_rows; i++)
         for(unsigned int j = 0; j < m_cols; j++)
-            if(!(m_panels[i][j] == nullptr))
+            if(m_panels[i][j] != nullptr)
                 v[count++] = m_panels[i][j];
 
     return v;

@@ -183,22 +183,22 @@ Plotter::~Plotter() { }
 
 PlotCanvasPtr Plotter::canvasAt(const PlotLayoutCoordinate& coord) {
     PlotCanvasLayoutPtr layout = canvasLayout();
-    if(!(layout == nullptr)) return layout->canvasAt(coord);
+    if(layout != nullptr) return layout->canvasAt(coord);
     else               return PlotCanvasPtr();
 }
 
 PlotCanvasPtr Plotter::canvas() {
     PlotCanvasLayoutPtr layout = canvasLayout();
-    if(!(layout == nullptr)) return layout->canvas();
+    if(layout != nullptr) return layout->canvas();
     else               return PlotCanvasPtr();
 }
 
 void Plotter::setCanvasCachedAxesStackImageSize( int width, int height ){
 	PlotCanvasLayoutPtr layout = canvasLayout();
-	if ( !(layout == nullptr) ) {
+	if ( layout != nullptr ) {
 		vector<PlotCanvasPtr> canv = layout->allCanvases();
 	    for(unsigned int i = 0; i < canv.size(); i++){
-                if(!(canv[i] == nullptr)){
+                if(canv[i] != nullptr){
 	    		canv[i]->setCachedAxesStackImageSize(width,height);
 	    	}
 	    }
@@ -206,7 +206,7 @@ void Plotter::setCanvasCachedAxesStackImageSize( int width, int height ){
 }
 
 void Plotter::setCanvas(PlotCanvasPtr canvas) {
-    if(!(canvas == nullptr))
+    if(canvas != nullptr)
         setCanvasLayout(PlotCanvasLayoutPtr(new PlotLayoutSingle(canvas)));
 }
 

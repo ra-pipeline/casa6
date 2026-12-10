@@ -222,8 +222,8 @@ ImageInterface<Complex>& MosaicFTNew::getImage(Matrix<Float>& weights,
     }
   }
   
-  if(!(arrayLattice == nullptr)) arrayLattice=0;
-  if(!(lattice == nullptr)) lattice=0;
+  if(arrayLattice != nullptr) arrayLattice=0;
+  if(lattice != nullptr) lattice=0;
   griddedData.resize();
   image->clearCache();
   return *image;

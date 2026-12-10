@@ -197,7 +197,7 @@ ImageInterface<Complex> &AWProjectWBFTHPG::getImage(Matrix<Float> &weights,
     //cerr << "blc" << blc << " trc " << trc << " min max " << min(griddedData) << "  max " << max(griddedData) << endl;
     image->put(griddedData(blc, trc));
 
-    if (!(lattice == nullptr))
+    if (lattice != nullptr)
       lattice = 0;
     griddedData.resize(IPosition(1, 0));
   }

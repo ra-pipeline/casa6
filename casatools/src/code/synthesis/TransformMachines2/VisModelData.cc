@@ -156,7 +156,7 @@ void VisModelData::deleteDiskImage(MeasurementSet& theMS, const String& theKey){
     Int numft=0;
     numft=theRec.asInt("numft");
     for (Int k=0; k < numft; ++k){
-      String ftname=String("ft_")+casacore::String(casacore::ValueToString(k));
+      String ftname="ft_"+casacore::ValueToString(k);
       const Record& ftrec=theRec.asRecord(ftname);
       if(ftrec.asRecord("container").isDefined("diskimage")){
 	String diskim=ftrec.asRecord("container").asString("diskimage");
@@ -430,7 +430,7 @@ void VisModelData::clearModel(const MeasurementSet& thems){
 			       hasField=true;
 			   }
 			   if(hasField && !removeSpwFromMachineRec(ftrec, spws)){
-			     toberemoved[numrem]=String(keyval[j]+casacore::String(casacore::ValueToString(k)));
+			     toberemoved[numrem]=keyval[j]+casacore::String(casacore::ValueToString(k));
 			     ++numrem;
 			   }
 			 }
@@ -455,7 +455,7 @@ void VisModelData::clearModel(const MeasurementSet& thems){
 			     }
 			   }
 			   if(newComb.nrow()==0){
-			     toberemoved[numrem]=String(keyval[j]+casacore::String(casacore::ValueToString(k)));
+			     toberemoved[numrem]=keyval[j]+casacore::String(casacore::ValueToString(k));
 			     ++numrem;	
 			   }
 			   else{
@@ -689,7 +689,7 @@ Bool VisModelData::addToRec(TableRecord& therec, const Matrix<Int>& combind){
   
 Bool VisModelData::isModelDefined(const Int fieldId, const MeasurementSet& thems, String& thekey, Int& sourceRow){
   sourceRow=-1;
-  String modelkey=String("definedmodel_field_")+casacore::String(casacore::ValueToString(fieldId));
+  String modelkey="definedmodel_field_"+casacore::ValueToString(fieldId);
   thekey="";
   if(Table::isReadable(thems.sourceTableName()) && thems.source().nrow() > 0 && (thems.source().keywordSet().isDefined(modelkey))){
       {
@@ -1459,7 +1459,7 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
     if( cl.nelements()>0){
       //     cerr << "In cft " << cl.nelements() << endl;
       for (uInt k=0; k < cl.nelements(); ++k)
-	if(!(cl[k] == nullptr)){
+	if(cl[k] != nullptr){
 	  cft_p->get(vb, *(cl[k]), -1); 
 	  //cerr << "max " << max(vb.visCubeModel()) << endl;
 	  //cout << "max " << max(vb.visCubeModel()) << endl;
@@ -1472,7 +1472,7 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
 	tmpModel.assign(vb.visCubeModel());
       Bool allnull=true;
       for (uInt k=0; k < ft.nelements(); ++k){
-	if(!(ft[k] == nullptr)){
+	if(ft[k] != nullptr){
 	  if(k >0) vb.setVisCubeModel(Cube<Complex> (vb.nCorrelations(), vb.nChannels(), vb.nRows(), Complex(0.0)));
     
 	  ft[k]->get(vb, -1);

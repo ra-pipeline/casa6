@@ -42,7 +42,7 @@ PlotterPtr PlotFactory::plotter(PlotCanvasPtr canvas,const String& windowTitle,
         bool showGUI, int logEventFlags, bool smartDelete) {
     PlotterPtr p = plotter(windowTitle, false, showGUI, logEventFlags,
                            smartDelete);
-    if(!(canvas == nullptr)) p->setCanvasLayout(std::make_shared<PlotLayoutSingle>(canvas));
+    if(canvas != nullptr) p->setCanvasLayout(std::make_shared<PlotLayoutSingle>(canvas));
     return p;
 }
 
@@ -157,23 +157,23 @@ PlotPointPtr PlotFactory::point(unsigned int x, unsigned int y,
 
 PlotColorPtr PlotFactory::color(const PlotColorPtr copy,
         bool smartDelete) const {
-    if(!(copy == nullptr)) return color(*copy, smartDelete);
+    if(copy != nullptr) return color(*copy, smartDelete);
     else             return copy;
 }
 
 PlotFontPtr PlotFactory::font(const PlotFontPtr copy, bool smartDelete) const {
-    if(!(copy == nullptr)) return font(*copy, smartDelete);
+    if(copy != nullptr) return font(*copy, smartDelete);
     else             return copy;
 }
 
 PlotAreaFillPtr PlotFactory::areaFill(const PlotAreaFillPtr copy,
         bool smartDelete) const {
-    if(!(copy == nullptr)) return areaFill(*copy, smartDelete);
+    if(copy != nullptr) return areaFill(*copy, smartDelete);
     else             return copy;
 }
 
 PlotLinePtr PlotFactory::line(const PlotLinePtr copy, bool smartDelete) const {
-    if(!(copy == nullptr)) return line(*copy, smartDelete);
+    if(copy != nullptr) return line(*copy, smartDelete);
     else             return copy;
 }
 
@@ -208,7 +208,7 @@ PlotSymbolPtr PlotFactory::uSymbol(unsigned short unicode,
 
 PlotSymbolPtr PlotFactory::symbol(const PlotSymbolPtr copy,
         bool smartDelete) const {
-    if(!(copy == nullptr)) return symbol(*copy, smartDelete);
+    if(copy != nullptr) return symbol(*copy, smartDelete);
     else             return copy;
 }
 

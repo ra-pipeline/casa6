@@ -399,8 +399,8 @@ void GridFT::finalizeToVis()
   //cerr <<"Time to degrid " << timedegrid_p << endl;
   timedegrid_p=0.0;
 
-  if(!(arrayLattice == nullptr)) arrayLattice=0;
-  if(!(lattice == nullptr)) lattice=0;
+  if(arrayLattice != nullptr) arrayLattice=0;
+  if(lattice != nullptr) lattice=0;
   griddedData.resize();
 
   if(isTiled) {
@@ -1310,8 +1310,8 @@ ImageInterface<Complex>& GridFT::getImage(Matrix<Float>& weights, Bool normalize
   image->flush();
   image->clearCache();
 
-  if(!(arrayLattice == nullptr)) arrayLattice=0;
-  if(!(lattice == nullptr)) lattice=0;
+  if(arrayLattice != nullptr) arrayLattice=0;
+  if(lattice != nullptr) lattice=0;
   griddedData.resize();
 
   return *image;

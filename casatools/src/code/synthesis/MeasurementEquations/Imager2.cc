@@ -625,7 +625,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 	    << " channels, starting at radio velocity " << mImageStart_p
 	    << "  stepped by " << mImageStep_p << endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos.str()); // Loglevel INFO
+           << oos.str(); // Loglevel INFO
       }
      
       MFrequency::Types mfreqref=MFrequency::LSRK;
@@ -664,7 +664,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 	oos << "Rest frequency is " 
 	    << MFrequency(Quantity(restFreq, "Hz")).get("GHz").getValue()
 	    << " GHz" << endl;
-	os << LogIO::NORMAL << String(oos.str()) << LogIO::POST; // Loglevel INFO
+	os << LogIO::NORMAL << oos.str() << LogIO::POST; // Loglevel INFO
       }
       
     }
@@ -685,7 +685,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 	    << " channels, starting at optical velocity " << mImageStart_p
 	    << "  stepped by " << mImageStep_p << endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos.str()); // Loglevel INFO
+           << oos.str(); // Loglevel INFO
       }
       
       // Use this next line when non-linear is working
@@ -714,7 +714,7 @@ Bool Imager::imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose)
 	    << " Ghz, " 
             <<" frequency frame= "<<MFrequency::showType(imfreqref)<<endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos.str()) << LogIO::POST; // Loglevel INFO
+           << oos.str() << LogIO::POST; // Loglevel INFO
       }
     }
     else {
@@ -1170,7 +1170,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	    << " channels, starting at radio velocity " << mImageStart_p
 	    << "  stepped by " << mImageStep_p << endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos.str()); // Loglevel INFO
+           << oos.str(); // Loglevel INFO
       }
       Vector<Double> freqs(2);
       freqs=0.0;
@@ -1214,7 +1214,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	oos << "Rest frequency is " 
 	    << MFrequency(Quantity(restFreq, "Hz")).get("GHz").getValue()
 	    << " GHz" << endl;
-	os << LogIO::NORMAL << String(oos.str()) << LogIO::POST; // Loglevel INFO
+	os << LogIO::NORMAL << oos.str() << LogIO::POST; // Loglevel INFO
       }
       
     }
@@ -1235,7 +1235,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	    << " channels, starting at optical velocity " << mImageStart_p
 	    << "  stepped by " << mImageStep_p << endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos.str()); // Loglevel INFO
+           << oos.str(); // Loglevel INFO
       }
       Vector<Double> freqs(imageNchan_p);
       freqs=0.0;
@@ -1289,7 +1289,7 @@ Bool Imager::imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose)
 	    << " Ghz, " 
             <<" frequency frame= "<<MFrequency::showType(imfreqref)<<endl;
 	os << (verbose ? LogIO::NORMAL : LogIO::NORMAL3)
-           << String(oos.str()) << LogIO::POST; // Loglevel INFO
+           << oos.str() << LogIO::POST; // Loglevel INFO
       }
     }
     else {
@@ -1639,7 +1639,7 @@ String Imager::state()
        << LogIO::EXCEPTION;
 
   } 
-  return String(os.str());
+  return os.str();
 }
 
 
@@ -2125,7 +2125,7 @@ Bool Imager::restoreImages(const Vector<String>& restoredNames, Bool modresidual
 	       << thismodel << ", cannot restore image" << LogIO::POST;
 	  }
 	  
-	  if(!((residuals_p[thismodel] == nullptr)) && residuals_p[thismodel]->ok()){
+	  if(residuals_p[thismodel] != nullptr && residuals_p[thismodel]->ok()){
 	    residuals_p[thismodel]->table().relinquishAutoLocks(true);
 	    residuals_p[thismodel]->table().unlock();
 	    //detaching residual so that other processes can use it
@@ -2888,7 +2888,7 @@ String Imager::tangentPoint()
   oos.width(widthDec); oos << mvDec.string(MVAngle::DIG2,8);
   oos << "     "
       << MDirection::showType(phaseCenter_p.getRefPtr()->getType());
-  return String(oos.str());
+  return oos.str();
 }
 
 Bool Imager::removeTable(const String& tablename) {
@@ -2949,7 +2949,7 @@ Bool Imager::updateSkyModel(const Vector<String>& model,
     }
     images_p[thismodel]=0;
     images_p[thismodel].reset(new PagedImage<Float>(model(thismodel)));
-    AlwaysAssert(!(images_p[thismodel] == nullptr), AipsError);
+    AlwaysAssert(images_p[thismodel] != nullptr, AipsError);
     sm_p->updatemodel(thismodel, *images_p[thismodel]);
   } 
   if((complist !="") && Table::isReadable(complist)){
@@ -3115,7 +3115,7 @@ Bool Imager::createSkyEquation(const Vector<String>& image,
       }
       images_p[model]=0;
       images_p[model].reset(new PagedImage<Float>(image(model)));
-      AlwaysAssert(!(images_p[model] == nullptr), AipsError);
+      AlwaysAssert(images_p[model] != nullptr, AipsError);
 
       //Determining the number of XFR
       Int numOfXFR=nmodels_p+1;
@@ -3137,7 +3137,7 @@ Bool Imager::createSkyEquation(const Vector<String>& image,
       fluxMasks_p[model]=0;
       if(fluxMask(model)!=""&&Table::isReadable(fluxMask(model))) {
 	fluxMasks_p[model].reset(new PagedImage<Float>(fluxMask(model)));
-	AlwaysAssert(!(fluxMasks_p[model] == nullptr), AipsError);
+	AlwaysAssert(fluxMasks_p[model] != nullptr, AipsError);
         if(!sm_p->addFluxMask(model, *fluxMasks_p[model])) {
 	  os << LogIO::SEVERE << "Error adding flux mask " << model
 	     << " : " << fluxMask(model) << LogIO::POST;
@@ -3278,7 +3278,7 @@ Bool Imager::addResiduals(const Vector<String>& imageNames) {
 					    images_p[thismodel]->niceCursorShape()),
 			       images_p[thismodel]->coordinates(),
 				 imageNames(thismodel)));
-	AlwaysAssert(!(residuals_p[thismodel] == nullptr), AipsError);
+	AlwaysAssert(residuals_p[thismodel] != nullptr, AipsError);
 	residuals_p[thismodel]->setUnits(Unit("Jy/beam"));
       }
       if((residuals_p[thismodel] == nullptr))
@@ -3314,16 +3314,16 @@ void Imager::destroySkyEquation()
   for (Int model=0;model<Int(nmodels_p); ++model) {
     //As these are shared pointers....just assigning them to NULL
     //get the objects out of context
-    if(!(images_p[model] == nullptr))
+    if(images_p[model] != nullptr)
       images_p[model]=0;
     
-    if(!(masks_p[model] == nullptr))
+    if(masks_p[model] != nullptr)
       masks_p[model]=0;
  
-   if(!(fluxMasks_p[model] == nullptr))
+   if(fluxMasks_p[model] != nullptr)
      fluxMasks_p[model]=0;
     
-   if(!(residuals_p[model] == nullptr))
+   if(residuals_p[model] != nullptr)
      residuals_p[model]=0;
   }
   
@@ -3379,7 +3379,7 @@ Bool Imager::addMasksToSkyEquation(const Vector<String>& mask, const Vector<Bool
     */
       if(mask(model)!=""&&Table::isReadable(mask(model))) {
 	masks_p[model].reset(new PagedImage<Float>(mask(model)));
-	AlwaysAssert(!(masks_p[model] == nullptr), AipsError);
+	AlwaysAssert(masks_p[model] != nullptr, AipsError);
         if(!sm_p->addMask(model, *masks_p[model])) {
 	  os << LogIO::SEVERE << "Error adding mask " << model
 	     << " : " << mask(model) << LogIO::POST;
@@ -3531,15 +3531,15 @@ Bool Imager::unlock(){
       weathertab_p.unlock();
   }
   for (Int thismodel=0;thismodel<Int(images_p.nelements());++thismodel) {
-    if ((images_p.nelements() > uInt(thismodel)) && (!(images_p[thismodel] == nullptr))) {
+    if ((images_p.nelements() > uInt(thismodel)) && (images_p[thismodel] != nullptr)) {
       images_p[thismodel]->table().relinquishAutoLocks(true);
       images_p[thismodel]->table().unlock();
     }
-    if ((residuals_p.nelements()> uInt(thismodel)) && (!(residuals_p[thismodel] == nullptr))) {
+    if ((residuals_p.nelements()> uInt(thismodel)) && (residuals_p[thismodel] != nullptr)) {
       residuals_p[thismodel]->table().relinquishAutoLocks(true);
       residuals_p[thismodel]->table().unlock();
     }
-    if ((masks_p.nelements()> uInt(thismodel)) && (!(masks_p[thismodel] == nullptr))) {
+    if ((masks_p.nelements()> uInt(thismodel)) && (masks_p[thismodel] != nullptr)) {
       masks_p[thismodel]->table().relinquishAutoLocks(true);
       masks_p[thismodel]->table().unlock();
     }
@@ -3851,7 +3851,7 @@ void Imager::writeHistory(LogIO& os){
   try{
 
     os.postLocally();
-    if(!(hist_p == nullptr))
+    if(hist_p != nullptr)
       hist_p->addMessage(os);
   }catch (AipsError x) {
     oslocal << LogIO::SEVERE << "Caught exception: " << x.getMesg()
@@ -3864,7 +3864,7 @@ void Imager::writeCommand(LogIO& os){
   LogIO oslocal(LogOrigin("Imager", "writeCommand"));
   try{
     os.postLocally();
-    if(!(hist_p == nullptr))
+    if(hist_p != nullptr)
       hist_p->cliCommand(os);
   }catch (AipsError x) {
     oslocal << LogIO::SEVERE << "Caught exception: " << x.getMesg()
@@ -4040,7 +4040,7 @@ void Imager::transferHistory(LoggerHolder& imagelog, MSHistoryColumns& msHis){
 	      try{
 		std::ostringstream oos;
 		oos << cli_col(i);
-		LogMessage msg1(String("CLI_COMM: " + String(oos.str()) + "; MESSAGE: " +message_col(i)), LogOrigin(origin_col(i)), prio.find(priority_col(i)) != prio.end() ? prio[priority_col(i)] :LogMessage::NORMAL);
+		LogMessage msg1("CLI_COMM: " + oos.str() + "; MESSAGE: " + std::string(message_col(i)), LogOrigin(origin_col(i)), prio.find(priority_col(i)) != prio.end() ? prio[priority_col(i)] :LogMessage::NORMAL);
 		msg1.messageTime( MVTime(Quantity(time_col(i), "s")).getTime());
 	   
 		/*	String tmp=frmtTime(time_col(i));

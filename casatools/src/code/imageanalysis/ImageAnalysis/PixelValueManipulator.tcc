@@ -286,9 +286,9 @@ template<class T> SPIIT PixelValueManipulator<T>::_doComposite(
                 : "/";
     // have to make a copy, because after not const :(
     auto f = function;
-    casacore::String func0 = casacore::String(std::string(casacore::GetStringUpToExcluding(f, x)));
+    casacore::String func0 = std::string(casacore::GetStringUpToExcluding(f, x));
     casacore::TrimInPlace(func0);
-    casacore::String func1 = casacore::String(std::string(casacore::GetStringAfter(f, x)));
+    casacore::String func1 = std::string(casacore::GetStringAfter(f, x));
     casacore::TrimInPlace(func1);
     auto im0 = _doSingle(axis, func0);
     auto im1 = func0 == func1 ? im0 : _doSingle(axis, func1);
@@ -761,7 +761,7 @@ template<class T> Bool PixelValueManipulator<T>::putRegion(
                     << ") including inc, does not"
                     << " match the shape of the region bounding box ("
                     << latRegionShape << ")" << endl;
-                ThrowCc(casacore::String(oss.str()));
+                ThrowCc(oss.str());
             }
         }
     }

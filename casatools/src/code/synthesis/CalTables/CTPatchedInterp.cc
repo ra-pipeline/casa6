@@ -160,7 +160,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
     byObs_=false;
     LogIO log;
     std::ostringstream msg;
-    msg << "For " << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")))
+    msg << "For " << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")
 	<< " 'perscan' interpolation supercedes 'perobs' interpolation. ";
     log << msg.str() << LogIO::WARN;
   }
@@ -185,7 +185,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
     if (nctobsavail==1) {
       byObs_=false;
       msg << "Only one ObsId found in "
-	  << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")))
+	  << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")
 	  << "; ignoring 'perobs' interpolation.";
       log << msg.str() << LogIO::WARN;
     }
@@ -202,7 +202,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 	// only 1 obs, or available nobs doesn't match MS
 	byObs_=false;
 	msg << "Multiple ObsIds found in "
-	    << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")))
+	    << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")
 	    << ", but they do not match the MS ObsIds;"
 	    << " turning off 'perobs'.";
 	log << msg.str() << LogIO::WARN;
@@ -226,7 +226,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
     if (minScan == -1) {
       byScan_=false;
       msg << "No scan numbers found in "
-	  << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")))
+	  << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")
 	  << "; ignoring 'perscan' interpolation.";
       log << msg.str() << LogIO::WARN;
     } else {
@@ -387,7 +387,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
     byObs_=false;
     LogIO log;
     std::ostringstream msg;
-    msg << "For " << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")))
+    msg << "For " << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")
 	<< " 'perscan' interpolation supercedes 'perobs' interpolation. ";
     log << msg.str() << LogIO::WARN;
   }
@@ -411,7 +411,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
     if (nctobsavail==1) {
       byObs_=false;
       msg << "Only one ObsId found in "
-	  << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")))
+	  << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")
 	  << "; ignoring 'perobs' interpolation.";
       log << msg.str() << LogIO::WARN;
     }
@@ -428,7 +428,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 	// only 1 obs, or available nobs doesn't match MS
 	byObs_=false;
 	msg << "Multiple ObsIds found in "
-	    << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")))
+	    << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")
 	    << ", but they do not match the MS ObsIds;"
 	    << " turning off 'perobs'.";
 	log << msg.str() << LogIO::WARN;
@@ -451,7 +451,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
     if (minScan == -1) {
       byScan_=false;
       msg << "No scan numbers found in "
-	  << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")))
+	  << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")
 	  << "; ignoring 'perscan' interpolation.";
       log << msg.str() << LogIO::WARN;
     } else {
@@ -762,7 +762,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
         if (nctobsavail==1) {
             byObs_=false;
             msg << "Only one ObsId found in "
-            << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")))
+            << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")
             << "; ignoring 'perobs' interpolation.";
             log << msg.str() << LogIO::WARN;
         }
@@ -779,7 +779,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
                 // only 1 obs, or available nobs doesn't match MS
                 byObs_=false;
                 msg << "Multiple ObsIds found in "
-                << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")))
+                << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")
                 << ", but they do not match the MS ObsIds;"
                 << " turning off 'perobs'.";
                 log << msg.str() << LogIO::WARN;
@@ -965,12 +965,12 @@ Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, D
 	std::ostringstream spwmapstr;
 	spwmapstr << " (mapped to CT spw=" << spwMap_(msspw) << ")";
 	msg << "In caltable "
-	    << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")))
+	    << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")
 	    << " (" << ct_.keywordSet().asString("VisCal") << ")"
 	    << ":" << endl
 	    << " Insufficient solution channel sampling (nchan=" << nSolChan << ") for frequency-dependent LINEAR interpolation " << endl
 	    << " of calibration for MS spw=" << msspw
-	    << ( msspw!=spwMap_(msspw) ? String(spwmapstr.str()) : "" )
+	    << ( msspw!=spwMap_(msspw) ? spwmapstr.str() : "" )
 	    << "; using NEAREST instead.";
 	log << LogOrigin("CTPatchedInterp","interpolate") << msg.str() << LogIO::WARN;
       }
@@ -983,12 +983,12 @@ Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, D
 	std::ostringstream spwmapstr;
 	spwmapstr << " (mapped to CT spw=" << spwMap_(msspw) << ")";
 	msg << "In caltable "
-	    << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")))
+	    << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")
 	    << " (" << ct_.keywordSet().asString("VisCal") << ")"
 	    << ":" << endl
 	    << " Insufficient solution channel sampling (nchan=" << nSolChan << ") for frequency-dependent CUBIC/SPLINE interpolation " << endl
 	    << " of calibration for MS spw=" << msspw
-	    << ( msspw!=spwMap_(msspw) ? String(spwmapstr.str()) : "" )
+	    << ( msspw!=spwMap_(msspw) ? spwmapstr.str() : "" )
 	    << "; using NEAREST instead.";
 	log << LogOrigin("CTPatchedInterp","interpolate") << msg.str() << LogIO::WARN;
       }
@@ -997,12 +997,12 @@ Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, D
 	std::ostringstream spwmapstr;
 	spwmapstr << " (mapped to CT spw=" << spwMap_(msspw) << ")";
 	msg << "In caltable "
-	    << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")))
+	    << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")
 	    << " (" << ct_.keywordSet().asString("VisCal") << ")"
 	    << ":" << endl
 	    << " Insufficient solution channel sampling (nchan=" << nSolChan << ") for frequency-dependent CUBIC/SPLINE interpolation " << endl
 	    << " of calibration for MS spw=" << msspw
-	    << ( msspw!=spwMap_(msspw) ? String(spwmapstr.str()) : "" )
+	    << ( msspw!=spwMap_(msspw) ? spwmapstr.str() : "" )
 	    << "; using LINEAR instead.";
 	log << LogOrigin("CTPatchedInterp","interpolate") << msg.str() << LogIO::WARN;
       }
@@ -1126,7 +1126,7 @@ void CTPatchedInterp::state() {
   if (CTPATCHEDINTERPVERB) cout << "CTPatchedInterp::state()" << endl;
 
   cout << "-state--------" << endl;
-  cout << " ct_      = " << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal"))) << endl;
+  cout << " ct_      = " << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal") << endl;
   cout << boolalpha;
   cout << " isCmplx_ = " << isCmplx_ << endl;
   cout << " nPar_    = " << nPar_ << endl;
@@ -1428,7 +1428,7 @@ void CTPatchedInterp::setFldMap(const MSFieldColumns& fcol) {
    LogIO log;
    std::ostringstream msg;
    msg << "Calibration field mapping for "
-       << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")))
+       << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")
        << " (via gainfield='nearest'): "
        << fldMap_ << endl
        << " Separations (deg): " << fseps;
@@ -1469,7 +1469,7 @@ void CTPatchedInterp::setFldMap(Vector<Int>& fldmap) {
    LogIO log;
    std::ostringstream msg;
    msg << "Calibration field mapping for "
-       << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")))
+       << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal")
        << " (via user specification): "
        << fldMap_;
    log << msg.str() << LogIO::POST;
@@ -1528,7 +1528,7 @@ void CTPatchedInterp::setSpwMap(Vector<Int>& spwmap) {
     if (anyGE(spwmap,nCTSpw_)) {
       std::ostringstream o;
       o << "Please specify spw indices <= maximum available ("
-	<< (nCTSpw_-1) << " in " << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal"))) << ")";
+	<< (nCTSpw_-1) << " in " << casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCal") << ")";
       throw(AipsError(o.str()));
     }
 

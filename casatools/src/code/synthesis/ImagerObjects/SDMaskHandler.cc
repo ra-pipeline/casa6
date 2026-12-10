@@ -1200,9 +1200,9 @@ itsTooLongForFname = false;
           testres->attachMask(blat);
               
           if (ntrue(testres->getMask()) > 0 ) {
-              String pbname = imstore->getName()+".pb";
+              const std::string pbname = imstore->getName()+".pb";
               if (doAnnulus) { 
-                  LELmask=pbname+"<"+casacore::String(casacore::ValueToString(innerRadius))+" && "+pbname+">"+casacore::String(casacore::ValueToString(outerRadius));
+                  LELmask=pbname+"<"+casacore::ValueToString(innerRadius)+" && "+pbname+">"+casacore::ValueToString(outerRadius);
               }
           }
           delete testres; testres=0;

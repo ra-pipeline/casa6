@@ -527,7 +527,7 @@ LogMessage::Priority PlotLogger::filterMinPriority() const {
 void PlotLogger::setFilterMinPriority(PlotLogMessage::Priority minPriority) {
     if(minPriority != m_filter.minimumPriority()) {
         m_filter.setMinimumPriority(minPriority);
-        if(!(m_logger == nullptr)) m_logger->filter(m_filter);
+        if(m_logger != nullptr) m_logger->filter(m_filter);
     }
 }
 
@@ -543,13 +543,13 @@ int PlotLogger::filterEventFlags() const { return m_filter.eventFlags(); }
 void PlotLogger::setFilterEventFlags(int flags) {
     if(flags != m_filter.eventFlags()) {
         m_filter.setEventFlags(flags);
-        if(!(m_logger == nullptr)) m_logger->filter(m_filter);
+        if(m_logger != nullptr) m_logger->filter(m_filter);
     }
 }
 
 void PlotLogger::postMessage(const PlotLogMessage& message) {
     try {
-        if(!(m_logger == nullptr)) {
+        if(m_logger != nullptr) {
             // Do events type check here.
             int type = message.eventType();
             if(type <= 0 || m_filter.eventFlags() & type)

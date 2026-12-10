@@ -3887,7 +3887,7 @@ VisibilityIteratorImpl2::setWeightScaling(
 Bool
 VisibilityIteratorImpl2::hasWeightScaling() const
 {
-	return !(weightScaling_p == nullptr);
+	return weightScaling_p != nullptr;
 }
 
 std::shared_ptr<WeightScaling>

@@ -188,14 +188,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     for(uInt tix=0;tix<2*itsNTerms-1;tix++) 
       {
 	if( tix<itsNTerms ) {
-	    exists &= ( doesImageExist( itsImageName+String(".residual.tt")+casacore::String(casacore::ValueToString(tix)) ) ||
-			doesImageExist( itsImageName+String(".psf.tt")+casacore::String(casacore::ValueToString(tix)) )  );
-	    modelexists &= ( doesImageExist( itsImageName+String(".model.tt")+casacore::String(casacore::ValueToString(tix)) ) ||
-			doesImageExist( itsImageName+String(".model.tt")+casacore::String(casacore::ValueToString(tix)) )  );
-	    sumwtexists &= ( doesImageExist( itsImageName+String(".sumwt.tt")+casacore::String(casacore::ValueToString(tix)) ) );
+	    exists &= ( doesImageExist( itsImageName+".residual.tt"+casacore::String(casacore::ValueToString(tix)) ) ||
+			doesImageExist( itsImageName+".psf.tt"+casacore::String(casacore::ValueToString(tix)) )  );
+	    modelexists &= ( doesImageExist( itsImageName+".model.tt"+casacore::String(casacore::ValueToString(tix)) ) ||
+			doesImageExist( itsImageName+".model.tt"+casacore::String(casacore::ValueToString(tix)) )  );
+	    sumwtexists &= ( doesImageExist( itsImageName+".sumwt.tt"+casacore::String(casacore::ValueToString(tix)) ) );
 	  }else {
-	    exists &= ( doesImageExist( itsImageName+String(".psf.tt")+casacore::String(casacore::ValueToString(tix)) ) );
-	    sumwtexists &= ( doesImageExist( itsImageName+String(".sumwt.tt")+casacore::String(casacore::ValueToString(tix)) ) );
+	    exists &= ( doesImageExist( itsImageName+".psf.tt"+casacore::String(casacore::ValueToString(tix)) ) );
+	    sumwtexists &= ( doesImageExist( itsImageName+".sumwt.tt"+casacore::String(casacore::ValueToString(tix)) ) );
 	  }
       }
 
@@ -910,7 +910,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    Float scalepb = fabs(pblimit) * itsPBScaleFactor * itsPBScaleFactor ;
 	    if( normtype=="flatnoise"){
 	      LatticeExpr<Float> deno = LatticeExpr<Float> ( sqrt( abs(*(weight(0)) ) ) * itsPBScaleFactor );
-	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+String(".residual.tt")+casacore::String(casacore::ValueToString(tix)) ;
+	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+".residual.tt"+casacore::String(casacore::ValueToString(tix)) ;
 	      os << " by [ sqrt(weightimage) * " << itsPBScaleFactor ;
 	      os << " ] to get flat noise with unit pb peak."<< LogIO::POST;
 	      LatticeExpr<Float> mask( iif( (deno) > scalepb , 1.0, 0.0 ) );
@@ -919,7 +919,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    }
 	    else if(normtype=="pbsquare"){
 	      Float deno =  itsPBScaleFactor*itsPBScaleFactor ;
-	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+String(".residual.tt")+casacore::String(casacore::ValueToString(tix)) ;
+	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+".residual.tt"+casacore::String(casacore::ValueToString(tix)) ;
 	      os  << deno ;
 	      os << " ] to get optimal sig/noise with unit pb peak."<< LogIO::POST;
 	      
@@ -930,7 +930,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    }
 	    else if( normtype=="flatsky") {
 	       LatticeExpr<Float> deno( *(weight(0)) );
-	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+String(".residual.tt")+casacore::String(casacore::ValueToString(tix)) ;
+	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+".residual.tt"+casacore::String(casacore::ValueToString(tix)) ;
 	      os << " by [ weight ] to get flat sky"<< LogIO::POST;
 	      LatticeExpr<Float> mask( iif( (deno) > scalepb , 1.0, 0.0 ) );
 	      LatticeExpr<Float> maskinv( iif( (deno) > scalepb , 0.0, 1.0 ) );
@@ -975,14 +975,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	for(uInt tix=0;tix<itsNTerms;tix++)
 	  { LatticeExpr<Float> deno;
 	    if(normtype=="flatnoise"){
-	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+String(".model")+casacore::String(casacore::ValueToString(tix));
+	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+".model"+casacore::String(casacore::ValueToString(tix));
 	      os << " by [ sqrt(weight) / " << itsPBScaleFactor ;
 	      os <<" ] to get to flat sky model before prediction" << LogIO::POST;
 	    
 	      deno = LatticeExpr<Float> ( sqrt( abs(*(weight(0))) ) / itsPBScaleFactor );
 	    }
 	    else if(normtype=="pbsquare"){
-	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+String(".model")+casacore::String(casacore::ValueToString(tix));
+	      os << LogIO::NORMAL1 << "Dividing " << itsImageName+".model"+casacore::String(casacore::ValueToString(tix));
 	      os << " by [ (weight) / " << itsPBScaleFactor*itsPBScaleFactor ;
 	      os <<" ] to get an optimal sig/noise  model before prediction" << LogIO::POST;
 	    
@@ -1018,14 +1018,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    LatticeExpr<Float> deno;
 	    if( normtype=="flatnoise") {
-	      os << LogIO::NORMAL1 << "Multiplying " << itsImageName+String(".model")+casacore::String(casacore::ValueToString(tix));
+	      os << LogIO::NORMAL1 << "Multiplying " << itsImageName+".model"+casacore::String(casacore::ValueToString(tix));
 	      os << " by [ sqrt(weight) / " << itsPBScaleFactor;
 	      os <<  " ] to take model back to flat noise with unit pb peak." << LogIO::POST;
 	  
 	      deno=LatticeExpr<Float> ( sqrt( abs(*(weight(0)) ) ) / itsPBScaleFactor );
 	    }
 	    else if ( normtype=="pbsquare"){
-	      os << LogIO::NORMAL1 << "Multiplying " << itsImageName+String(".model")+casacore::String(casacore::ValueToString(tix));
+	      os << LogIO::NORMAL1 << "Multiplying " << itsImageName+".model"+casacore::String(casacore::ValueToString(tix));
 	      os << " by [ weight / " << itsPBScaleFactor*itsPBScaleFactor;
 	      os <<  " ] to take model back to optima sig/noise with unit pb peak." << LogIO::POST;
 	  
@@ -1312,7 +1312,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     for(uInt tix=0;tix<itsNTerms;tix++)
       {
 	//if( fabs( getModelFlux(tix) ) > 1e-08  ) emptymodel=false;
-	if( doesImageExist(itsImageName+String(".model.tt")+casacore::String(casacore::ValueToString(tix))) &&
+	if( doesImageExist(itsImageName+".model.tt"+casacore::String(casacore::ValueToString(tix))) &&
 	    fabs( getModelFlux(tix) ) > 1e-08  ) emptymodel=false;
       } 
     return  emptymodel;

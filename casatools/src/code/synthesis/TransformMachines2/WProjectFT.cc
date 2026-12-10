@@ -449,8 +449,8 @@ void WProjectFT::finalizeToVis()
   logIO() << LogOrigin("WProjectFT", "finalizeToVis")  << LogIO::NORMAL;
   logIO() <<LogIO::NORMAL2<< "Time to degrid " << timedegrid_p << LogIO::POST ;
   timedegrid_p=0.0;
-  if(!(arrayLattice == nullptr)) arrayLattice=0;
-  if(!(lattice == nullptr)) lattice=0;
+  if(arrayLattice != nullptr) arrayLattice=0;
+  if(lattice != nullptr) lattice=0;
   griddedData.resize();
   if(isTiled) {
     
@@ -1367,8 +1367,8 @@ ImageInterface<Complex>& WProjectFT::getImage(Matrix<Float>& weights,
       griddedData.resize(IPosition(1,0));
     }
   }
-  if(!(lattice == nullptr)) lattice=nullptr;
-  if(!(arrayLattice == nullptr)) lattice=nullptr;
+  if(lattice != nullptr) lattice=nullptr;
+  if(arrayLattice != nullptr) lattice=nullptr;
   griddedData.resize();
   return *image;
 }

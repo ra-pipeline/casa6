@@ -79,7 +79,7 @@ public:
     // Convenience methods for setting line.
     // <group>
     virtual void setLine(const PlotLinePtr line) {
-        if(!(line == nullptr)) setLine(*line);
+        if(line != nullptr) setLine(*line);
         else             setLinesShown(false);
     }
     virtual void setLine(const casacore::String& color,
@@ -127,7 +127,7 @@ public:
     // PlotPointData functionality.
     virtual ppoint_t pointAt(unsigned int i) const {
         PlotPointDataPtr data = pointData();
-        if(!(data == nullptr)) return ppoint_t(data->xAt(i), data->yAt(i));
+        if(data != nullptr) return ppoint_t(data->xAt(i), data->yAt(i));
         else             return ppoint_t(0, 0);
     }
     
@@ -168,7 +168,7 @@ public:
     // Convenience methods for setting symbol.
     // <group>
     virtual void setSymbol(const PlotSymbolPtr symbol) {
-        if(!(symbol == nullptr)) setSymbol(*symbol);
+        if(symbol != nullptr) setSymbol(*symbol);
         else               setSymbolsShown(false);
     }
     virtual void setSymbol(PlotSymbol::Symbol s) {
@@ -192,7 +192,7 @@ public:
         setSymbol(*sym);
     }
     virtual void setSymbolLine(const PlotLinePtr line) {
-        if(!(line == nullptr)) setSymbolLine(*line); }
+        if(line != nullptr) setSymbolLine(*line); }
     virtual void setSymbolLine(const casacore::String& color,
             PlotLine::Style style = PlotLine::SOLID, double width = 1.0) {
         PlotSymbolPtr sym = symbol();
@@ -205,7 +205,7 @@ public:
         setSymbol(*sym);
     }
     virtual void setSymbolAreaFill(const PlotAreaFillPtr fill) {
-        if(!(fill == nullptr)) setSymbolAreaFill(*fill); }
+        if(fill != nullptr) setSymbolAreaFill(*fill); }
     virtual void setSymbolAreaFill(const casacore::String& color,
             PlotAreaFill::Pattern pattern = PlotAreaFill::FILL) {
         PlotSymbolPtr sym = symbol();
@@ -234,7 +234,7 @@ public:
     // thin layer over the PlotMaskedPointData functionality.
     virtual bool maskedAt(unsigned int index) const {
         PlotMaskedPointDataPtr data = maskedData();
-        return !(data == nullptr) && data->maskedAt(index);
+        return data != nullptr && data->maskedAt(index);
     }
     
     
@@ -266,7 +266,7 @@ public:
     // Convenience methods for setting line for masked points.
     // <group>
     virtual void setMaskedLine(const PlotLinePtr line) {
-        if(!(line == nullptr)) setMaskedLine(*line);
+        if(line != nullptr) setMaskedLine(*line);
         else             setMaskedLinesShown(false);
     }
     virtual void setMaskedLine(const casacore::String& color,
@@ -320,7 +320,7 @@ public:
     // Convenience methods for setting symbol for masked points.
     // <group>
     virtual void setMaskedSymbol(const PlotSymbolPtr symbol) {
-        if(!(symbol == nullptr)) setMaskedSymbol(*symbol);
+        if(symbol != nullptr) setMaskedSymbol(*symbol);
         else               setMaskedSymbolsShown(false);
     }
     virtual void setMaskedSymbol(PlotSymbol::Symbol s) {
@@ -344,7 +344,7 @@ public:
         setMaskedSymbol(*sym);
     }
     virtual void setMaskedSymbolLine(const PlotLinePtr line) {
-        if(!(line == nullptr)) setMaskedSymbolLine(*line); }
+        if(line != nullptr) setMaskedSymbolLine(*line); }
     virtual void setMaskedSymbolLine(const casacore::String& color,
             PlotLine::Style style = PlotLine::SOLID, double width = 1.0) {
         PlotSymbolPtr sym = maskedSymbol();
@@ -357,7 +357,7 @@ public:
         setMaskedSymbol(*sym);
     }
     virtual void setMaskedSymbolAreaFill(const PlotAreaFillPtr fill) {
-        if(!(fill == nullptr)) setMaskedSymbolAreaFill(*fill); }
+        if(fill != nullptr) setMaskedSymbolAreaFill(*fill); }
     virtual void setMaskedSymbolAreaFill(const casacore::String& color,
             PlotAreaFill::Pattern pattern = PlotAreaFill::FILL) {
         PlotSymbolPtr sym = maskedSymbol();
@@ -403,7 +403,7 @@ public:
     // Convenience methods for setting error line.
     // <group>
     virtual void setErrorLine(const PlotLinePtr line) {
-        if(!(line == nullptr)) setErrorLine(*line);
+        if(line != nullptr) setErrorLine(*line);
         else             setErrorLineShown(false);
     }
     virtual void setErrorLine(const casacore::String& color,
@@ -488,7 +488,7 @@ public:
     // PlotPointData functionality.
     virtual ppoint_t pointAt(unsigned int i) const {
         PlotPointDataPtr data = pointData();
-        if(!(data == nullptr)) return ppoint_t(data->xAt(i), data->yAt(i));
+        if(data != nullptr) return ppoint_t(data->xAt(i), data->yAt(i));
         else             return ppoint_t(0, 0);
     }
     
@@ -522,7 +522,7 @@ public:
     // Convenience methods for setting area fill.
     // <group>
     virtual void setAreaFill(const PlotAreaFillPtr areaFill) {
-        if(!(areaFill == nullptr)) setAreaFill(*areaFill);
+        if(areaFill != nullptr) setAreaFill(*areaFill);
         else                 setAreaFilled(false);
     }
     virtual void setAreaFill(const casacore::String& color,
@@ -554,7 +554,7 @@ public:
     // functionality.
     virtual double valueAt(double x, double y) const {
         PlotRasterDataPtr data = rasterData();
-        if(!(data == nullptr)) return data->valueAt(x, y);
+        if(data != nullptr) return data->valueAt(x, y);
         else             return 0;
     }
     

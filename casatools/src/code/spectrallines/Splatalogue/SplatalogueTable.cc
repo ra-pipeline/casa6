@@ -321,7 +321,7 @@ void SplatalogueTable::_addKeywords() {
 	MVTime mv(now);
 	mv.setFormat(MVTime::YMD, 3);
 	String timeString = mv.string();
-	timeString = String(timeString.substr(0, timeString.size() - 1));
+	timeString = timeString.substr(0, timeString.size() - 1);
 	// These are required by the standard measures loading code.
 	rwKeywordSet().define("VS_CREATE", timeString);
 	rwKeywordSet().define("VS_DATE", timeString);

@@ -229,7 +229,7 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
 
 
   Int SimplePBConvFunc::convIndex(const VisBuffer& vb){
-	  String elkey=casacore::String(casacore::ValueToString(vb.msId()))+String("_")+casacore::String(casacore::ValueToString(vb.spectralWindow()));
+	  String elkey=casacore::ValueToString(vb.msId())+"_"+casacore::ValueToString(vb.spectralWindow());
 	  if(vbConvIndex_p.count(elkey) > 0){
 		  return vbConvIndex_p[elkey];
 	  }
@@ -1039,8 +1039,8 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 	rec.define("convsizes"+casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
 	rec.define("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
 	//cerr << "k " << k << " key " << convFunctionMap_p.getKey(k) << " val " << convFunctionMap_p.getVal(k) << endl;
-	rec.define(String("key")+casacore::String(casacore::ValueToString(k)), it->first);
-	rec.define(String("val")+casacore::String(casacore::ValueToString(k)), it->second);
+	rec.define("key"+casacore::ValueToString(k), it->first);
+	rec.define("val"+casacore::ValueToString(k), it->second);
 	it++;
       }
       rec.define("pbclass", Int(pbClass_p));
@@ -1082,8 +1082,8 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 	 rec.get("convsizes"+casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
 	 String key;
 	 Int val;
-	 rec.get(String("key")+casacore::String(casacore::ValueToString(k)), key);
-	 rec.get(String("val")+casacore::String(casacore::ValueToString(k)), val);
+	 rec.get("key"+casacore::ValueToString(k), key);
+	 rec.get("val"+casacore::ValueToString(k), val);
 	 vbConvIndex_p[key]=val;
 	 ant1PointVal_p.clear();
 	 ant1PointingCache_p.resize();

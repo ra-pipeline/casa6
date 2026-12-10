@@ -510,8 +510,8 @@ FlagAgentSummary::buildFlagCountPlots()
             Int antId1 = 0, antId2=0;
             String antName1,antName2;
             antName1 = antName2 = String(basekey.first);
-            antName1 = casacore::String(std::string(casacore::GetStringUpToExcluding(antName1, "&&")));
-            antName2 = casacore::String(std::string(casacore::GetStringAfter(antName2, "&&")));
+            antName1 = std::string(casacore::GetStringUpToExcluding(antName1, "&&"));
+            antName2 = std::string(casacore::GetStringAfter(antName2, "&&"));
             for(Int antId=0; antId<(Int) flagDataHandler_p->antennaNames_p->nelements(); antId++)
             {
                 if( flagDataHandler_p->antennaNames_p->operator()(antId) == antName1 ) antId1 = antId;

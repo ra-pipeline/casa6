@@ -3332,7 +3332,7 @@ namespace casa {
       String sbsUid("uid://SAFFEC0C0/X1/X1");
       std::ostringstream oss;
       oss << sbKey;
-      sbsUid = sbsUid + String(oss.str());
+      sbsUid += oss.str();
       EntityRef sbSummaryUID(sbsUid.c_str(), "", "ASDM", asdmVersion_p); // will be reset later when linking the ASDM to an APDM 
       EntityRef projectUID("uid://SAFFEC0C0/X1/X2", "", "ASDM", asdmVersion_p); // dto.
       EntityRef obsUnitSetId("uid://SAFFEC0C0/X1/X3", "", "ASDM", asdmVersion_p); // dto. 

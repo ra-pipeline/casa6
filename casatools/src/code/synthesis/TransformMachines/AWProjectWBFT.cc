@@ -1485,7 +1485,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void AWProjectWBFT::setCFCache(std::shared_ptr<CFCache>& cfc, const Bool resetCFC)
   {
     if (resetCFC) cfCache_p = cfc;
-    if (!(cfCache_p == nullptr))
+    if (cfCache_p != nullptr)
       {
 	cfs2_p = std::shared_ptr<CFStore2>(&cfCache_p->memCache2_p[0], [](auto*) {});//new CFStore2;
 	cfwts2_p =  std::shared_ptr<CFStore2>(&cfCache_p->memCacheWt2_p[0], [](auto*) {});//new CFStore2;

@@ -50,7 +50,7 @@ String afterLastDot(const String& value) {
   const Regex suffix(".*\\.");
   int matchLength = 0;
   const auto position = suffix.search(value.c_str(), value.size(), matchLength);
-  return position == std::string::npos ? String() : String(value.substr(position + matchLength));
+  return position == std::string::npos ? String() : value.substr(position + matchLength);
 }
 } // namespace
 
@@ -689,9 +689,9 @@ Bool ATCAFiller::fill() {
         if (entry == currentFile_p) {
           os_p << LogIO::NORMAL << " No new file..."<< LogIO::POST;
         } else {
-          String oldstr = String(currentFile_p.substr(std::min<std::string::size_type>(1, currentFile_p.size()), currentFile_p.length()));
+          String oldstr = currentFile_p.substr(std::min<std::string::size_type>(1, currentFile_p.size()), currentFile_p.length());
           os_p << LogIO::DEBUGGING << " oldstr... "<< oldstr << LogIO::POST;
-          String newstr = String(entry.substr(std::min<std::string::size_type>(1, entry.size()), entry.length()));
+          String newstr = entry.substr(std::min<std::string::size_type>(1, entry.size()), entry.length());
           os_p << LogIO::DEBUGGING << " newstr... "<< newstr << LogIO::POST;
           
           if (afterLastDot(oldstr) != afterLastDot(newstr)) {
@@ -1573,7 +1573,7 @@ void ATCAFiller::checkObservation() {
                                      withoutTrailingSpaces(String(names_.rp_observer,16)));
     // decode project from rpfits file name..
     String project=afterLastDot(rpfitsFiles_p(0));
-    if (casacore::StringContains(project, ";")) project=casacore::String(std::string(casacore::GetStringUpToExcluding(project, ";")));
+    if (casacore::StringContains(project, ";")) project=std::string(casacore::GetStringUpToExcluding(project, ";"));
     msc_p->observation().project().put(obsId_p,project);
   }
 }

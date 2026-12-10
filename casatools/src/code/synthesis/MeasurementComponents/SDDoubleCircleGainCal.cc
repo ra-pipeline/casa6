@@ -87,7 +87,7 @@ inline casacore::String toString(casacore::Vector<T> const &v) {
     delimiter = ",";
   }
   oss << "]";
-  return casacore::String(oss.str());
+  return oss.str();
 }
 
 inline casacore::String selectOnSourceAutoCorr(
@@ -102,7 +102,7 @@ casacore::MeasurementSet const &ms) {
   oss << "SELECT FROM $1 WHERE ANTENNA1 == ANTENNA2 && STATE_ID IN "
       << toString(stateIdList)
       << " ORDER BY FIELD_ID, ANTENNA1, FEED1, DATA_DESC_ID, TIME";
-  return casacore::String(oss.str());
+  return oss.str();
 }
 
 class DataColumnAccessor {
@@ -239,7 +239,7 @@ String SDDoubleCircleGainCal::solveinfo() {
     o << " (half of primary beam will be used)";
   }
   o << endl;
-  return String(o.str());
+  return o.str();
 }
 
 void SDDoubleCircleGainCal::globalPostSolveTinker() {

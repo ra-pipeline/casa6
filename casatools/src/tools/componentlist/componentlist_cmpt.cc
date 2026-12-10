@@ -995,7 +995,7 @@ bool componentlist::convertfluxpol(const long which, const std::string& polariza
       casacore::MDirection refdir = itsList->component(which).shape().refDirection();
       std::ostringstream oss;
       refdir.print(oss);
-      *itsLog << LogIO::NORMAL3 << String(oss.str()) << LogIO::POST;
+      *itsLog << LogIO::NORMAL3 << oss.str() << LogIO::POST;
       MeasureHolder dirhold(refdir);
       Record outRec;
       String error;

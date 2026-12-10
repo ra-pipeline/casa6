@@ -754,7 +754,7 @@ void BriggsCubeWeightor::weightUniform(Matrix<Float> &imweight,
 
   // cout << "BriggsCubeWeightor::weightUniform" << endl;
 
-  if (!(wgtTab_p == nullptr))
+  if (wgtTab_p != nullptr)
     return readWeightColumn(imweight, vb);
 
   if (multiFieldMap_p.size() == 0)

@@ -89,10 +89,10 @@ String ImageInputProcessor::_stokesFromRecord(
 			Record blcRec = region.asRecord("blc");
 			Record trcRec = region.asRecord("trc");
 			stokesBegin = (Int)blcRec.asRecord(
-				String("*" + casacore::String(casacore::ValueToString(polAxis - 1)))
+				"*" + casacore::ValueToString(polAxis - 1)
 			).asDouble("value");
 			stokesEnd = (Int)trcRec.asRecord(
-				String("*" + casacore::String(casacore::ValueToString(polAxis - 1)))
+				"*" + casacore::ValueToString(polAxis - 1)
 			).asDouble("value");
 		}
 

@@ -134,7 +134,7 @@ imager::advise( const bool takeadvice, const double amplitudeloss, const ::casac
 	      subRec.define("spw", spw[k]);
 	      subRec.define("start", start[k]);
 	      subRec.define("nchan", nchan[k]);
-	      outRec.defineRecord(String("ms_")+casacore::String(casacore::ValueToString(k)), subRec);
+	      outRec.defineRecord("ms_"+casacore::ValueToString(k), subRec);
 	    }
 	  }
 	  else{

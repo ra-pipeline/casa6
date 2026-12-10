@@ -98,7 +98,7 @@ Bool VLALogicalRecord::read() {
 }
 
 Bool VLALogicalRecord::isValid() const {
-  return !(itsRecordPtr == nullptr);
+  return itsRecordPtr != nullptr;
 }
 
 const VLARCA& VLALogicalRecord::RCA() const {

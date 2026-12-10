@@ -500,7 +500,7 @@ coordsys::coordinatetype(const long which)
     if (which2 < 0 || which2+1 > n) {
       std::ostringstream oss;
       oss << "There are only " << n << " coordinates available";
-      *_log << String(oss.str()) << LogIO::EXCEPTION;
+      *_log << oss.str() << LogIO::EXCEPTION;
     }
     types.resize(1);
     types(0) = _csys->showType(which2);
@@ -3270,7 +3270,7 @@ coordsys::addCoordinate (CoordinateSystem& cSys, Bool direction, Bool spectral,
     for (Int i=0; i<linear; i++) {
       std::ostringstream oss;
       oss << i; //+1;
-      names(i) = "LinAxis" + String(oss.str());
+      names(i) = "LinAxis" + oss.str();
       units(i) = "km";
       refVal(i) = 0.0;
       refPix(i) = 0.0;

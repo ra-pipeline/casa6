@@ -550,7 +550,7 @@ String CalLibSlice::state() {
     << "         antmap=" << antmap.vmap()
     << endl;
 
-  return String(o.str());
+  return o.str();
 }
 
 
@@ -963,7 +963,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
   for (uInt ikey=0;ikey<nkey;++ikey) {
 
     // CalTable name might be needed below (eg, for log messages)
-    String ctname=casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.getPartNames()[0]).baseName(), ".tempMemCalTable")));
+    String ctname=std::string(casacore::GetStringUpToExcluding(Path(ct_.getPartNames()[0]).baseName(), ".tempMemCalTable"));
 
     // Ignore non-Record members in the callib
     if (callib.type(ikey)!=TpRecord)
@@ -1426,7 +1426,7 @@ CLPatchPanel::~CLPatchPanel() {
   if (!passcal_.empty()) {
     logsink_ << " " << endl << LogIO::POST;
     logsink_ << LogIO::WARN << "The cal library instructions for caltable = " << endl;
-    logsink_ << ct_.keywordSet().asString("VisCal") << ": " << casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMem"))) << endl;
+    logsink_ << ct_.keywordSet().asString("VisCal") << ": " << std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMem")) << endl;
     logsink_ << "...excluded calibration instructions for the following joint data selection(s):" << LogIO::POST;
     for (std::map<MSCalPatchKey,String>::iterator it=passcal_.begin(); it!=passcal_.end(); ++it)
       logsink_ << LogIO::WARN << "   " << it->second << LogIO::POST;
@@ -1538,9 +1538,10 @@ Bool CLPatchPanel::interpolate(Cube<Float>& resultR, Cube<Bool>& resFlag,
 
   // Trap lack of available calibration for requested obs,fld,intent,spw
   if (msTres_.count(ires)==0) {
-    throw(AipsError("No calibration arranged for "+ires.print()+
-		    " in callib for caltable="+
-		    casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCalTable"))) ));
+    const String tableName = std::string(casacore::GetStringUpToExcluding(
+        Path(ct_.tableName()).baseName(), ".tempMemCalTable"));
+    throw AipsError("No calibration arranged for " + ires.print() +
+                    " in callib for caltable=" + tableName);
   }
 
   // If result_ is at a new address (cf last time, this spw), treat as new
@@ -1585,9 +1586,10 @@ Bool CLPatchPanel::interpolate(Cube<Float>& resultR, Cube<Bool>& resFlag,
 
   // Trap lack of available calibration for requested obs,scan,fld,intent,spw
   if (msTres_.count(ires)==0) {
-    throw(AipsError("No calibration arranged for "+ires.print()+
-		    " in callib for caltable="+
-		    casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCalTable"))) ));
+    const String tableName = std::string(casacore::GetStringUpToExcluding(
+        Path(ct_.tableName()).baseName(), ".tempMemCalTable"));
+    throw AipsError("No calibration arranged for " + ires.print() +
+                    " in callib for caltable=" + tableName);
   }
 
   // If result_ is at a new address (cf last time, this msspw), treat as new
@@ -1646,10 +1648,12 @@ Bool CLPatchPanel::getTresult(Cube<Float>& resultR, Cube<Bool>& resFlag,
 
   MSCalPatchKey mskey(obs,scan,fld,ent,spw,-1);
 
-  if (msTres_.count(mskey)==0)
-    throw(AipsError("(CLPP::getTresult) No calibration arranged for "+mskey.print()+
-		    " in callib for caltable="+
-		    casacore::String(std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMemCalTable"))) ));
+  if (msTres_.count(mskey)==0) {
+    const String tableName = std::string(casacore::GetStringUpToExcluding(
+        Path(ct_.tableName()).baseName(), ".tempMemCalTable"));
+    throw AipsError("(CLPP::getTresult) No calibration arranged for " + mskey.print() +
+                    " in callib for caltable=" + tableName);
+  }
 
   // Reference the requested Cube
   resultR.reference(msTres_[mskey].result_);

@@ -2106,7 +2106,7 @@ String TOpac::applyinfo() {
     o << ": opacity=" << opacity_;
     o << boolalpha
     << " calWt=" << calWt();
-    return String(o.str());
+    return o.str();
   }
 }
 

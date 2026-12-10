@@ -1405,9 +1405,9 @@ FlagAgentBase::setAgentParameters(Record config)
 
 				String new_expression;
 				if (expression_p.find("_") != std::string::npos)
-					new_expression = casacore::String(std::string(casacore::GetStringAfter(expression_p, "_")));
+					new_expression = std::string(casacore::GetStringAfter(expression_p, "_"));
 				else
-					new_expression = casacore::String(std::string(casacore::GetStringAfter(expression_p, " ")));
+					new_expression = std::string(casacore::GetStringAfter(expression_p, " "));
 
 				expression_p = "REAL " + new_expression;
 			}

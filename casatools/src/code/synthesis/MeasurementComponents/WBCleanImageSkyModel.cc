@@ -1029,7 +1029,7 @@ Int WBCleanImageSkyModel::makeSpectralPSFs(SkyEquation& se, Bool writeToDisk)
 	      //same workingdir
 	      String tmpName=image_p[thismodel]->name();
 	      casacore::EraseStringFrom(tmpName, String(".model.tt0"), 0);
-	      storeAsImg(tmpName+String(".TempPsf.")+casacore::String(casacore::ValueToString(taylor)),PSF(index));
+	      storeAsImg(tmpName+".TempPsf."+casacore::String(casacore::ValueToString(taylor)),PSF(index));
 	    }
 	}
       

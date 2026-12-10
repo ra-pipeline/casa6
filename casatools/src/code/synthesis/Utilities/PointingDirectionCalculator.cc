@@ -286,9 +286,9 @@ void PointingDirectionCalculator::selectData(String const &antenna,
 
 void PointingDirectionCalculator::configureMovingSourceCorrection() {
 #if 0   // Causes Crash //
-    if (!(movingSource_ == nullptr) || casacore::StringContains(directionColumnName_, "OFFSET")) {
+    if (movingSource_ != nullptr || casacore::StringContains(directionColumnName_, "OFFSET")) {
 #else   // FIXED //
-    if ( !(movingSource_ == nullptr) && !casacore::StringContains(directionColumnName_, "OFFSET") )
+    if ( movingSource_ != nullptr && !casacore::StringContains(directionColumnName_, "OFFSET") )
     {
 #endif
         debuglog << "configureMovingSourceCorrection::Perfrom." << debugpost;
@@ -423,14 +423,14 @@ void PointingDirectionCalculator::setMovingSource(
 }
 
 void PointingDirectionCalculator::unsetMovingSource() {
-  if (!(movingSource_ == nullptr)) {
+  if (movingSource_ != nullptr) {
     movingSource_ = nullptr;
   }
 }
 
 
 Matrix<Double> PointingDirectionCalculator::getDirection() {
-    assert(!(selectedMS_ == nullptr));
+    assert(selectedMS_ != nullptr);
     uInt const nrow = selectedMS_->nrow();
     debuglog << "selectedMS_->nrow() = " << nrow << debugpost;
     Vector<Double> outDirectionFlattened(2 * nrow);
@@ -712,7 +712,7 @@ void PointingDirectionCalculator::inspectAntenna() {
 }
 
 void PointingDirectionCalculator::initPointingTable(Int const antennaId) {
-    if (!(pointingTable_ == nullptr) && !(pointingColumns_ == nullptr)
+    if (pointingTable_ != nullptr && pointingColumns_ != nullptr
             && pointingTable_->nrow() > 0
             && pointingColumns_->antennaId()(0) == antennaId) {
         // no need to update

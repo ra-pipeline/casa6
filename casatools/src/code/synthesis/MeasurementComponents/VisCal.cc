@@ -287,7 +287,7 @@ String VisCal::applyinfo() {
   std::ostringstream o;
   o << typeName() << " <pre-computed>";
 
-  return String(o.str());
+  return o.str();
 
 }
 

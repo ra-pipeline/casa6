@@ -62,7 +62,7 @@ miriadfiller::fill(const std::string& vis,
       throw(AipsError("No miriad file given"));
     
     String visfile=vis, infile=inputfile;
-    if(vis.size()==0) visfile=casacore::String(std::string(casacore::GetStringUpToExcluding(infile, std::string(1, '.')))) + ".ms";
+    if(vis.size()==0) visfile=std::string(casacore::GetStringUpToExcluding(infile, ".")) + ".ms";
     // convert vector to Block to make Importmiriad happy
     Block<Int> spws(spw.size()), wides(wide.size());
     for (uint i=0; i<spw.size(); i++) spws[i]=spw[i];

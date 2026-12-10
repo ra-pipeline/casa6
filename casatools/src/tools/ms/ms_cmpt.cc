@@ -1271,7 +1271,7 @@ ms::statisticsold(const std::string& column,
                 sel_p = itsMS;
             }
 
-            String mycolumn(casacore::String(std::string(casacore::GetStringUpToExcluding(upcase(column), "_DATA"))));
+            String mycolumn(std::string(casacore::GetStringUpToExcluding(upcase(column), "_DATA")));
 
             *itsLog << "Use " << itsMS->tableName() <<
                 ", useflags = " << useflags << LogIO::POST;
@@ -1878,7 +1878,7 @@ ms::statistics(
                 sel_p = itsMS;
             }
 
-            String mycolumn(casacore::String(std::string(casacore::GetStringUpToExcluding(upcase(column), "_DATA"))));
+            String mycolumn(std::string(casacore::GetStringUpToExcluding(upcase(column), "_DATA")));
 
             *itsLog << "Use " << itsMS->tableName() <<
                 ", useflags = " << useflags <<

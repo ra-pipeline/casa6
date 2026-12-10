@@ -516,7 +516,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// Null take all the ms ...setdata() blank means that
 	mssel_p.reset(new MeasurementSet(thisms));
       } 
-      AlwaysAssert(!(mssel_p == nullptr), AipsError);
+      AlwaysAssert(mssel_p != nullptr, AipsError);
       if(mssel_p->nrow()==0) {
 	//delete mssel_p; 
 	mssel_p=0;

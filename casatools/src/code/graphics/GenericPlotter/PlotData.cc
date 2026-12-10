@@ -78,13 +78,13 @@ PlotHistogramData::~PlotHistogramData() { }
 
 
 bool PlotHistogramData::isValid() const {
-    return !(m_data == nullptr) && m_data->isValid() && m_bins.size() > 0; }
+    return m_data != nullptr && m_data->isValid() && m_bins.size() > 0; }
 
 bool PlotHistogramData::willDeleteData() const {
-    return !(m_data == nullptr) && m_data->willDeleteData(); }
+    return m_data != nullptr && m_data->willDeleteData(); }
 
 void PlotHistogramData::setDeleteData(bool del) {
-    if(!(m_data == nullptr)) m_data->setDeleteData(del); }
+    if(m_data != nullptr) m_data->setDeleteData(del); }
 
 double PlotHistogramData::xAt(unsigned int i) const {
     return (m_ranges[i].second + m_ranges[i].first) / 2;

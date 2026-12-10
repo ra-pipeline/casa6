@@ -294,8 +294,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	///Have to use telescop part as string as in multims case different
 	//telescopes may have same dish size but different commonpb
 	// VLA and EVLA for e.g.
-    if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+String("_")+casacore::String(casacore::ValueToString(dishDiam(0)))) != antDiam2IndexMap_p.end( )){
-	  antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+String("_")+casacore::String(casacore::ValueToString(dishDiam(0)))]);
+    if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0)))) != antDiam2IndexMap_p.end( )){
+	  antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0)))]);
 	  //cerr << " 0 telescop " << telescop << " index " << antDiam2IndexMap_p(telescop+String("_")+casacore::String(casacore::ValueToString(dishDiam(0)))) << endl;
 	}
 	else{   
@@ -854,8 +854,8 @@ typedef unsigned long long ooLong;
 	 rec.define("convweights"+casacore::String(casacore::ValueToString(k)), *(convWeights_p[k]));
 	 rec.define("convsizes"+casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
 	 rec.define("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
-	 rec.define(String("key")+casacore::String(casacore::ValueToString(k)), it->first);
-	rec.define(String("val")+casacore::String(casacore::ValueToString(k)), it->second);
+	 rec.define("key"+casacore::ValueToString(k), it->first);
+	rec.define("val"+casacore::ValueToString(k), it->second);
 	it++;
        }
        rec.define("actualconvindex",  actualConvIndex_p);
@@ -897,8 +897,8 @@ typedef unsigned long long ooLong;
 	rec.get("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
 	String key;
 	Int val;
-	rec.get(String("key")+casacore::String(casacore::ValueToString(k)), key);
-	rec.get(String("val")+casacore::String(casacore::ValueToString(k)), val);
+	rec.get("key"+casacore::ValueToString(k), key);
+	rec.get("val"+casacore::ValueToString(k), val);
 	vbConvIndex_p[key]=val;
       }
       //Now that we are calculating all phase gradients on the fly ..

@@ -116,7 +116,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     ~CFCell() 
     {
-      if (!(storage_p == nullptr))
+      if (storage_p != nullptr)
 	{
 	  //cerr << "############### " << "~CFCell() called " << storage_p->shape() << endl;
 	  storage_p->resize();

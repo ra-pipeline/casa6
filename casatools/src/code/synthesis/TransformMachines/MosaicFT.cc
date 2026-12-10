@@ -150,7 +150,7 @@ MosaicFT& MosaicFT::operator=(const MosaicFT& other)
     doneWeightImage_p=other.doneWeightImage_p;
     pbConvFunc_p=other.pbConvFunc_p;
     stokes_p=other.stokes_p;
-    if(!(other.skyCoverage_p == nullptr))
+    if(other.skyCoverage_p != nullptr)
       skyCoverage_p=other.skyCoverage_p;
     else
       skyCoverage_p=0;
@@ -424,8 +424,8 @@ void MosaicFT::prepGridForDegrid(){
 
 void MosaicFT::finalizeToVis()
 {
-  if(!(arrayLattice == nullptr)) arrayLattice=0;
-  if(!(lattice == nullptr)) lattice=0;
+  if(arrayLattice != nullptr) arrayLattice=0;
+  if(lattice != nullptr) lattice=0;
   griddedData.resize();
 
   /*
@@ -690,7 +690,7 @@ void MosaicFT::finalizeToSky()
 
   }
 
-  if(!(weightLattice == nullptr)) weightLattice=0;
+  if(weightLattice != nullptr) weightLattice=0;
   griddedWeight.resize();
 
   if(pointingToImage) delete pointingToImage; pointingToImage=0;
@@ -1792,8 +1792,8 @@ ImageInterface<Complex>& MosaicFT::getImage(Matrix<Float>& weights,
       image->put(griddedData(blc, trc));
     }
   }
-  if(!(arrayLattice == nullptr)) arrayLattice=0;
-  if(!(lattice == nullptr)) lattice=0;
+  if(arrayLattice != nullptr) arrayLattice=0;
+  if(lattice != nullptr) lattice=0;
    griddedData.resize();
   image->clearCache();
   return *image;
@@ -1900,7 +1900,7 @@ Bool MosaicFT::toRecord(String&  error,
   outRec.define("convsizeplanes", convSizePlanes_p);
   outRec.define("convRowMap",  convRowMap_p);
   outRec.define("stokes", stokes_p);
-  if(!(pbConvFunc_p == nullptr)){
+  if(pbConvFunc_p != nullptr){
     Record subRec;
     //cerr << "Doing pbconvrec " << endl;
     pbConvFunc_p->toRecord(subRec);
