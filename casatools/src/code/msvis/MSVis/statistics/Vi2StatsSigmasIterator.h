@@ -32,6 +32,7 @@
 #include <casacore/casa/aips.h>
 #include <msvis/MSVis/VisibilityIterator2.h>
 #include <msvis/MSVis/VisBuffer2.h>
+#include <cstddef>
 #include <iterator>
 
 namespace casa {
@@ -41,10 +42,15 @@ namespace casa {
 // are converted from sigmas according to 1/(sigma^2) (except for sigma == 0).
 //
 template<class T>
-class Vi2StatsSigmasIterator
-	: public std::iterator<std::input_iterator_tag,float> {
+class Vi2StatsSigmasIterator {
 
 public:
+	using iterator_category = std::input_iterator_tag;
+	using value_type = float;
+	using difference_type = std::ptrdiff_t;
+	using pointer = value_type*;
+	using reference = value_type&;
+
 	Vi2StatsSigmasIterator& operator++();
 
 	Vi2StatsSigmasIterator operator++(int);

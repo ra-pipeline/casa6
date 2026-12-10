@@ -48,6 +48,8 @@
 #include <msvis/MSVis/MSChecker.h>
 
 #include <algorithm>
+#include <cstddef>
+#include <iterator>
 #include <regex>
 
 #include <casacore/casa/namespace.h>
@@ -81,7 +83,13 @@ using namespace casa;
 
 namespace casac {
 
-template<class T> struct counting_iterator : public std::iterator<std::input_iterator_tag, T> {
+template<class T> struct counting_iterator {
+    using iterator_category = std::input_iterator_tag;
+    using value_type = T;
+    using difference_type = std::ptrdiff_t;
+    using pointer = value_type*;
+    using reference = value_type&;
+
     bool operator!=(const counting_iterator &other) { return val != other.val; }
     T operator*( ) { return val; }
     void operator++( ) { ++val; }

@@ -32,6 +32,7 @@
 #include <cstdint>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Array.h>
+#include <cstddef>
 #include <iterator>
 
 
@@ -44,10 +45,15 @@ namespace casa {
 // example, visibility amplitudes during iteration over visibilities.
 //
 template<class Transformed, class Data>
-class Vi2StatsDataIterator
-	: public std::iterator<std::input_iterator_tag,Transformed> {
+class Vi2StatsDataIterator {
 
 public:
+	using iterator_category = std::input_iterator_tag;
+	using value_type = Transformed;
+	using difference_type = std::ptrdiff_t;
+	using pointer = value_type*;
+	using reference = value_type&;
+
 	typedef Transformed AccumType;
 	typedef Data DataType;
 

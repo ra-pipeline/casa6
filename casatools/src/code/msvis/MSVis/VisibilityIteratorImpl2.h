@@ -1280,7 +1280,7 @@ protected:
 
 	private:
 
-		enum {Empty = -1};
+		static constexpr int Empty = -1;
 
 		FrequencySelections * frequencySelections_p;
 		bool frequencySelectionsPending_p;

@@ -32,15 +32,20 @@
 #include <cstdint>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Array.h>
+#include <cstddef>
 #include <iterator>
 #include <cmath>
 
 namespace casa {
 
-class Vi2StatsUVRangeIterator final
-	: public std::iterator<std::input_iterator_tag,double> {
+class Vi2StatsUVRangeIterator final {
 
 public:
+	using iterator_category = std::input_iterator_tag;
+	using value_type = double;
+	using difference_type = std::ptrdiff_t;
+	using pointer = value_type*;
+	using reference = value_type&;
 
 	typedef double AccumType;
 	typedef double DataType;

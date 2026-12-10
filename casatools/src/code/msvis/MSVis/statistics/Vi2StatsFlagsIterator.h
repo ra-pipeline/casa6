@@ -34,6 +34,7 @@
 #include <msvis/MSVis/VisibilityIterator2.h>
 #include <msvis/MSVis/VisBuffer2.h>
 #include <memory>
+#include <cstddef>
 #include <iterator>
 
 namespace casa {
@@ -42,10 +43,15 @@ namespace casa {
 // efficiency in iterator operations.
 //
 template <class T>
-class Vi2StatsFlagsIterator
-	: public std::iterator<std::input_iterator_tag,bool> {
+class Vi2StatsFlagsIterator {
 
 public:
+	using iterator_category = std::input_iterator_tag;
+	using value_type = bool;
+	using difference_type = std::ptrdiff_t;
+	using pointer = value_type*;
+	using reference = value_type&;
+
 	Vi2StatsFlagsIterator& operator++();
 
 	Vi2StatsFlagsIterator operator++(int);

@@ -33,13 +33,18 @@
 
 namespace casa {
 
-class ParamFieldIterator
-	: public std::iterator<std::forward_iterator_tag, casacore::Record *, int> {
+class ParamFieldIterator {
 	casacore::Record *record;
 	casacore::String prefix;
 	unsigned int field_index;
 
 public:
+	using iterator_category = std::forward_iterator_tag;
+	using value_type = casacore::Record *;
+	using difference_type = int;
+	using pointer = value_type*;
+	using reference = value_type&;
+
 	ParamFieldIterator()
 		: record(nullptr)
 		, prefix("")

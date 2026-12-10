@@ -35,14 +35,18 @@
 namespace casa {
 
 template<size_t N>
-class MultiParamFieldIterator
-	: public std::iterator<std::forward_iterator_tag, std::array<casacore::Record *,N>,
-	                       int> {
+class MultiParamFieldIterator {
 	std::array<casacore::Record *,N> records;
 	casacore::String prefix;
 	unsigned int field_index;
 
 public:
+	using iterator_category = std::forward_iterator_tag;
+	using value_type = std::array<casacore::Record *,N>;
+	using difference_type = int;
+	using pointer = value_type*;
+	using reference = value_type&;
+
 	MultiParamFieldIterator()
 		: records(std::array<casacore::Record *,N> {})
 		, prefix(casacore::String(""))
