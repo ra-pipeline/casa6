@@ -233,7 +233,7 @@ bool MFCleanImageSkyModel::solve(SkyEquation& se) {
   mergeOverlappingMasks();
   
 
-  PtrBlock<Matrix<float> *>  lmaskCube(nmodels*nchan);
+  Block<Matrix<float> *>  lmaskCube(nmodels*nchan);
 
   for (model=0;model<numberOfModels();model++) {
     

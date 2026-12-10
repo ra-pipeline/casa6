@@ -40,6 +40,7 @@
 #include <casacore/coordinates/Coordinates/Projection.h>
 #include <casacore/lattices/Lattices/LatticeLocker.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
+#include <casacore/tables/Tables/TableUtil.h>
 #include <casacore/casa/BasicSL/Constants.h>
 #include <synthesis/TransformMachines2/FTMachine.h>
 #include <synthesis/TransformMachines2/SkyJones.h>
@@ -2036,7 +2037,7 @@ using namespace casa::vi;
       if(Table::isReadable(tempFileNames_p[k])){
 	if(mess.size()==0){
 	  try{
-	    Table::deleteTable(tempFileNames_p[k]);
+	    TableUtil::deleteTable(tempFileNames_p[k]);
 	  }
 	  catch(AipsError &x){
 	    logIO() << LogOrigin("FTMachine", "cleanupTempFiles") << LogIO::NORMAL;

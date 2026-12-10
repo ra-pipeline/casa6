@@ -967,7 +967,7 @@ template<class T> bool PixelValueManipulator<T>::set(
         );
         casacore::Block<casacore::LatticeExprNode> temps;
         casacore::String exprName;
-        casacore::PtrBlock<const casacore::ImageRegion*> tempRegs;
+        casacore::Block<const casacore::ImageRegion*> tempRegs;
         makeRegionBlock(tempRegs, tempRegions);
         auto node = casacore::ImageExprParse::command(pixels, temps, tempRegs);
         // Delete the ImageRegions
@@ -1002,7 +1002,7 @@ template<class T> bool PixelValueManipulator<T>::set(
 }
 
 template<class T> void PixelValueManipulator<T>::makeRegionBlock(
-    casacore::PtrBlock<const casacore::ImageRegion*>& regions,
+    casacore::Block<const casacore::ImageRegion*>& regions,
     const casacore::Record& Regions
 ) {
     auto n = regions.size();

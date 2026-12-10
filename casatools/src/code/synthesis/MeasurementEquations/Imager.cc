@@ -2042,7 +2042,7 @@ bool Imager::boxmask(const String& mask, const Vector<int>& blc,
       throw(AipsError("Need a list of 4 elements to define a box"));
     int nrow=blctrcs.shape()(0);
     Vector<int> absRel(2, RegionType::Abs); 
-    PtrBlock<const WCRegion *> lesbox(nrow);
+    Block<const WCRegion *> lesbox(nrow);
     for (int k=0; k < nrow; ++k){
       blc(0) = blctrcs(k,0);
       blc(1) = blctrcs(k,1);

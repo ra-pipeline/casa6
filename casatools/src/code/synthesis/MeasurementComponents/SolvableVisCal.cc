@@ -5186,7 +5186,7 @@ void SolvableVisCal::applyChanMask(VisBuffer& vb) {
   if (chanmask_) {
 
     // A reference to de-referenced pointer
-    PtrBlock<Vector<bool>*>& chmask(*chanmask_);
+    Block<Vector<bool>*>& chmask(*chanmask_);
   
     int spw=vb.spectralWindow();
     int chan0=vb.channel()(0);
@@ -7126,13 +7126,13 @@ void SolvableVisJones::fluxscale(const String& outfile,
   //  LogIO oss(LogOrigin("calibrater", "fluxscale()"), logSink_p);
 
   // PtrBlocks to hold mean gain moduli and related
-  PtrBlock< Cube<bool>* >   MGOK;
-  PtrBlock< Cube<double>* > MG;
-  PtrBlock< Cube<double>* > MG2;
-  PtrBlock< Cube<double>* > MGWT;
-  PtrBlock< Cube<double>* > MGVAR;
-  PtrBlock< Cube<int>* >    MGN;
-  PtrBlock< Cube<int>* >    MGNALL;
+  Block< Cube<bool>* >   MGOK;
+  Block< Cube<double>* > MG;
+  Block< Cube<double>* > MG2;
+  Block< Cube<double>* > MGWT;
+  Block< Cube<double>* > MGVAR;
+  Block< Cube<int>* >    MGN;
+  Block< Cube<int>* >    MGNALL;
 
   int nMSFld; fldNames.shape(nMSFld);
 

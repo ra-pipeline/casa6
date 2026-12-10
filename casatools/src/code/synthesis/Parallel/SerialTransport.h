@@ -117,7 +117,7 @@ class SerialTransport : public PTransport {
   unsigned int inQue;
   unsigned int outQue;
   unsigned int lastInQue;
-  casacore::PtrBlock<void *> _data;
+  casacore::Block<void *> _data;
   
   int add2Queue(void *);
   void *getFromQueue();

@@ -87,7 +87,7 @@ class CubeSkyEquation : public SkyEquation {
   void isLargeCube(casacore::ImageInterface<casacore::Complex>& theIm, int& nCubeSlice);
   //void makeApproxPSF(casacore::Int model, casacore::ImageInterface<casacore::Float>& psf);
   //virtual void makeApproxPSF(casacore::Int model, casacore::ImageInterface<casacore::Float>& psf); 
-  void makeApproxPSF(casacore::PtrBlock<casacore::ImageInterface<float> * >& psfs);
+  void makeApproxPSF(casacore::Block<casacore::ImageInterface<float> * >& psfs);
 
   //Get the flux scale that the ftmachines have if they have
   virtual void getCoverageImage(int model, casacore::ImageInterface<float>& im);
@@ -104,8 +104,8 @@ class CubeSkyEquation : public SkyEquation {
   void configureAsyncIo (ROVisibilityIterator * & oldRvi, VisibilityIterator * & oldWvi);
 
   //Different versions of psf making
-  void makeSimplePSF(casacore::PtrBlock<casacore::ImageInterface<float> * >& psfs);
-  void makeMosaicPSF(casacore::PtrBlock<casacore::ImageInterface<float> * >& psfs);
+  void makeSimplePSF(casacore::Block<casacore::ImageInterface<float> * >& psfs);
+  void makeMosaicPSF(casacore::Block<casacore::ImageInterface<float> * >& psfs);
   virtual void fixImageScale();
   casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > >imGetSlice_p;
   casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > >imPutSlice_p;

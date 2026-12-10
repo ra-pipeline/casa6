@@ -482,7 +482,7 @@ namespace casa{
   //it like this for now.
   //
   bool ConvFuncDiskCache::loadConvFunction(int where, int Nw, 
-					   PtrBlock < Array<Complex> *> &convFuncCache,
+					   Block < Array<Complex> *> &convFuncCache,
 					   Cube<int> &convSupport,
 					   Vector<float>& convSampling,
 					   double& cfRefFreq, CoordinateSystem& coordSys,

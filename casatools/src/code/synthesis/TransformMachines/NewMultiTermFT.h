@@ -80,7 +80,7 @@ public:
   {throw(casacore::AipsError("NewMultiTermFT::initializeToVis called without vectors !"));};
 
    // Vectorized InitializeToVis
-  void initializeToVis(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec,casacore::PtrBlock<casacore::SubImage<float> *> & modelImageVec, casacore::PtrBlock<casacore::SubImage<float> *>& weightImageVec, casacore::PtrBlock<casacore::SubImage<float> *>& fluxScaleVec, casacore::Block<casacore::Matrix<float> >& weightsVec, const VisBuffer& vb);
+  void initializeToVis(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec,casacore::Block<casacore::SubImage<float> *> & modelImageVec, casacore::Block<casacore::SubImage<float> *>& weightImageVec, casacore::Block<casacore::SubImage<float> *>& fluxScaleVec, casacore::Block<casacore::Matrix<float> >& weightsVec, const VisBuffer& vb);
 
   // Called at the end of de-gridding : subftm->finalizeToVis()
   void finalizeToVis();
@@ -96,7 +96,7 @@ public:
   // Called at the end of gridding : subftm->finalizeToSky()
   void finalizeToSky(){throw(casacore::AipsError("NewMultiTermFT::finalizeToSky() called without arguments!"));};
 
-  void finalizeToSky(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec, casacore::PtrBlock<casacore::SubImage<float> *> & resImageVec, casacore::PtrBlock<casacore::SubImage<float> *>& weightImageVec, casacore::PtrBlock<casacore::SubImage<float> *>& fluxScaleVec, bool dopsf, casacore::Block<casacore::Matrix<float> >& weightsVec, const VisBuffer& vb);
+  void finalizeToSky(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec, casacore::Block<casacore::SubImage<float> *> & resImageVec, casacore::Block<casacore::SubImage<float> *>& weightImageVec, casacore::Block<casacore::SubImage<float> *>& fluxScaleVec, bool dopsf, casacore::Block<casacore::Matrix<float> >& weightsVec, const VisBuffer& vb);
 
   //  void normalizeToSky(casacore::ImageInterface<casacore::Complex>& compImage, casacore::ImageInterface<casacore::Float>& resImage, casacore::ImageInterface<casacore::Float>& weightImage, casacore::Bool dopsf, casacore::Matrix<casacore::Float>& weights)
   // {throw(casacore::AipsError("NewMultiTermFT::normalizeToSky should not get called !"));};
@@ -191,15 +191,15 @@ protected:
   void restoreImagingWeights(VisBuffer &vb);
 
   // Use sumwts to make a Hessian, invert it, apply to weight images, fill in pbcoeffs_p
-  void normAvgPBs(casacore::PtrBlock<casacore::SubImage<float> *> & weightImageVec);
-  void calculateTaylorPBs(casacore::PtrBlock<casacore::SubImage<float> *> & weightImageVec);
+  void normAvgPBs(casacore::Block<casacore::SubImage<float> *> & weightImageVec);
+  void calculateTaylorPBs(casacore::Block<casacore::SubImage<float> *> & weightImageVec);
   // Make pixel-by-pixel matrices from pbcoeffs, invert, apply to residuals
   //  void normalizeWideBandPB2(casacore::PtrBlock<casacore::SubImage<casacore::Float> *> & resImageVec);
   //  void normalizeWideBandPB(casacore::PtrBlock<casacore::SubImage<casacore::Float> *> & resImageVec, casacore::PtrBlock<casacore::SubImage<casacore::Float> *>& scratchImageVec);
-  void applyWideBandPB(casacore::String action, casacore::PtrBlock<casacore::SubImage<float> *> & imageVec);
+  void applyWideBandPB(casacore::String action, casacore::Block<casacore::SubImage<float> *> & imageVec);
 
-  void multiplyHMatrix( casacore::Matrix<double> &hmat, casacore::PtrBlock<casacore::SubImage<float>* > &invec,
-			casacore::PtrBlock<casacore::SubImage<float>* > &outvec, casacore::String saveImagePrefix );
+  void multiplyHMatrix( casacore::Matrix<double> &hmat, casacore::Block<casacore::SubImage<float>* > &invec,
+			casacore::Block<casacore::SubImage<float>* > &outvec, casacore::String saveImagePrefix );
 
   // Helper function to write ImageInterfaces to disk
   bool storeAsImg(casacore::String fileName, casacore::ImageInterface<float> & theImg);
@@ -226,7 +226,7 @@ protected:
   casacore::Matrix<double> hess_p, invhess_p; // casacore::Block is for the pol axis
 
   casacore::Block<std::shared_ptr<casacore::ImageInterface<float> > > sensitivitymaps_p;
-  casacore::PtrBlock<casacore::SubImage<float>* > pbcoeffs_p;
+  casacore::Block<casacore::SubImage<float>* > pbcoeffs_p;
 
   bool dbg_p,dotime_p;
   casacore::Timer tmr_p;

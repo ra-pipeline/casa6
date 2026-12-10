@@ -316,8 +316,8 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   // weights. 
   std::map<String,int> timeValueMap;
   Vector<double> timeValues;
-  PtrBlock<Matrix<Complex>* > visTimeSeries;
-  PtrBlock<Matrix<double>* > weightTimeSeries;
+  Block<Matrix<Complex>* > visTimeSeries;
+  Block<Matrix<double>* > weightTimeSeries;
   int nTimeSeries = 0;
 
   // Initialize antenna indices

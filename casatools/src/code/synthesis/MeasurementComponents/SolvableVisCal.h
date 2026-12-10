@@ -490,7 +490,7 @@ public:
 		       const casacore::String& listfile="",const int& pagerows=50)=0;
 
   // Handle external channel mask
-  inline void setChanMask(casacore::PtrBlock<casacore::Vector<bool>*>& chanmask) { chanmask_=&chanmask; };
+  inline void setChanMask(casacore::Block<casacore::Vector<bool>*>& chanmask) { chanmask_=&chanmask; };
   inline void clearChanMask() { chanmask_=NULL; };
   void applyChanMask(VisBuffer& vb);
   // Log periodic solver activity
@@ -751,17 +751,17 @@ private:
   double fit_;
 
   // Current parameters
-  casacore::PtrBlock<casacore::Cube<casacore::Complex>*> solveCPar_;  // [nSpw](nPar,1,{1|nElem})
-  casacore::PtrBlock<casacore::Cube<float>*>   solveRPar_;  // [nSpw](nPar,1,{1|nElem})
-  casacore::PtrBlock<casacore::Cube<bool>*>    solveParOK_; // [nSpw](nPar,1,{1|nElm})
-  casacore::PtrBlock<casacore::Cube<float>*>   solveParErr_; // [nSpw](nPar,1,{1|nElm})
-  casacore::PtrBlock<casacore::Cube<float>*>   solveParSNR_; // [nSpw](nPar,1,{1|nElm})
+  casacore::Block<casacore::Cube<casacore::Complex>*> solveCPar_;  // [nSpw](nPar,1,{1|nElem})
+  casacore::Block<casacore::Cube<float>*>   solveRPar_;  // [nSpw](nPar,1,{1|nElem})
+  casacore::Block<casacore::Cube<bool>*>    solveParOK_; // [nSpw](nPar,1,{1|nElm})
+  casacore::Block<casacore::Cube<float>*>   solveParErr_; // [nSpw](nPar,1,{1|nElm})
+  casacore::Block<casacore::Cube<float>*>   solveParSNR_; // [nSpw](nPar,1,{1|nElm})
 
-  casacore::PtrBlock<casacore::Cube<casacore::Complex>*> solveAllCPar_;   // [nSpw](nPar,nChan,{1|nElem})
-  casacore::PtrBlock<casacore::Cube<float>*>   solveAllRPar_;   // [nSpw](nPar,nChan,{1|nElem})
-  casacore::PtrBlock<casacore::Cube<bool>*>    solveAllParOK_;  // [nSpw](nPar,nChan,{1|nElm})
-  casacore::PtrBlock<casacore::Cube<float>*>   solveAllParErr_; // [nSpw](nPar,nChan,{1|nElm})
-  casacore::PtrBlock<casacore::Cube<float>*>   solveAllParSNR_; // [nSpw](nPar,nChan,{1|nElm})
+  casacore::Block<casacore::Cube<casacore::Complex>*> solveAllCPar_;   // [nSpw](nPar,nChan,{1|nElem})
+  casacore::Block<casacore::Cube<float>*>   solveAllRPar_;   // [nSpw](nPar,nChan,{1|nElem})
+  casacore::Block<casacore::Cube<bool>*>    solveAllParOK_;  // [nSpw](nPar,nChan,{1|nElm})
+  casacore::Block<casacore::Cube<float>*>   solveAllParErr_; // [nSpw](nPar,nChan,{1|nElm})
+  casacore::Block<casacore::Cube<float>*>   solveAllParSNR_; // [nSpw](nPar,nChan,{1|nElm})
 
   casacore::Vector<casacore::Complex> srcPolPar_;
     
@@ -774,7 +774,7 @@ private:
   // std::map<casacore::Int, std::map<casacore::Int, casacore::Int>> refantMap_;
 
   // A _pointer_ to the external channel mask
-  casacore::PtrBlock<casacore::Vector<bool>*> *chanmask_;
+  casacore::Block<casacore::Vector<bool>*> *chanmask_;
 
   // LogIO
   casacore::LogIO logsink_p;

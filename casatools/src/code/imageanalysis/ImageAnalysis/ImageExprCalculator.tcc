@@ -40,7 +40,7 @@ template<class T> SPIIT ImageExprCalculator<T>::compute() const {
 
     casacore::Block<casacore::LatticeExprNode> temps;
     casacore::String exprName;
-    casacore::PtrBlock<const casacore::ImageRegion*> tempRegs;
+    casacore::Block<const casacore::ImageRegion*> tempRegs;
     _makeRegionBlock(tempRegs, regions);
     casacore::LatticeExprNode node = casacore::ImageExprParse::command(_expr, temps, tempRegs);
     // Delete the ImageRegions (by using an empty casacore::Record).
@@ -77,7 +77,7 @@ template<class T> void ImageExprCalculator<T>::compute2(
     ThrowIf(expr.empty(), "You must specify an expression");
     casacore::Record regions;
     casacore::Block<casacore::LatticeExprNode> temps;
-    casacore::PtrBlock<const casacore::ImageRegion*> tempRegs;
+    casacore::Block<const casacore::ImageRegion*> tempRegs;
     PixelValueManipulator<T>::makeRegionBlock(tempRegs, regions);
     auto node = casacore::ImageExprParse::command(expr, temps, tempRegs);
     auto type = node.dataType();
@@ -293,7 +293,7 @@ template<class T> SPIIT ImageExprCalculator<T>::_imagecalc(
 }
 
 template<class T> void ImageExprCalculator<T>::_makeRegionBlock(
-    casacore::PtrBlock<const casacore::ImageRegion*>& regions,
+    casacore::Block<const casacore::ImageRegion*>& regions,
     const casacore::Record& Regions
 ) {
     for (unsigned int j = 0; j < regions.nelements(); j++) {

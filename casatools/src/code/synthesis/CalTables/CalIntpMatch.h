@@ -165,7 +165,7 @@ class CalIntpMatch
   casacore::Block<casacore::Vector<int> > cbIndex_p;
 
   // casacore::List of visibility and calibration match keys
-  casacore::PtrBlock<casacore::Record* > matchKeys_p;
+  casacore::Block<casacore::Record* > matchKeys_p;
 
   // Pointer to the current VisBuffer
   VisBuffer* vb_p;

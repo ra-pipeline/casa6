@@ -396,8 +396,8 @@ private:
 // These blocks are always size 4, with IQUV in slots 0,1,2,3
 // If your image is IV only, they still use slots 0 and 3
 
-   casacore::PtrBlock<casacore::ImageInterface<float>*> _stokes {};
-   casacore::PtrBlock<casacore::LatticeStatistics<float>*>
+   casacore::Block<casacore::ImageInterface<float>*> _stokes {};
+   casacore::Block<casacore::LatticeStatistics<float>*>
        _stokesStats {};
 
    casacore::Matrix<bool> _beamsEqMat {};

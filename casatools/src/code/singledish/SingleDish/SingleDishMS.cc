@@ -2592,7 +2592,7 @@ void SingleDishMS::fitLine(string const& in_column_name,
           Vector<float> parameters_;
           Vector<float> error_;
 
-          PtrBlock<Function<float>*> funcs_;
+          Block<Function<float>*> funcs_;
           std::vector<std::string> funcnames_;
           std::vector<int> funccomponents_;
           std::string expr;

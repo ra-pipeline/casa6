@@ -339,7 +339,7 @@ private:
   int nSDB_;
 
   // Keep SDBs as a list of pointers
-  casacore::PtrBlock<SolveDataBuffer*> SDB_;
+  casacore::Block<SolveDataBuffer*> SDB_;
 
   // Aggregate frequency storage (so we can calculate once-ish and return a reference)
   mutable casacore::Vector<double> freqs_;

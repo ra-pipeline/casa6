@@ -1849,7 +1849,7 @@ bool Calibrater::initWeightsWithTsys(String wtmode, bool dowtsp,
 		vc.setApply(applypar);
 
 		logSink() << LogIO::NORMAL << ".   " << vc.applyinfo() << LogIO::POST;
-		PtrBlock<VisCal*> vcb(1, &vc);
+		Block<VisCal*> vcb(1, &vc);
 		// Maintain sort of apply list
 		ve_p->setapply(vcb);
 
@@ -4921,7 +4921,7 @@ bool OldCalibrater::initWeightsWithTsys(String wtmode, bool dowtsp,
 		vc.setApply(applypar);
 
 		logSink() << LogIO::NORMAL << ".   " << vc.applyinfo() << LogIO::POST;
-		PtrBlock<VisCal*> vcb(1, &vc);
+		Block<VisCal*> vcb(1, &vc);
 		// Maintain sort of apply list
 		ve_p->setapply(vcb);
 

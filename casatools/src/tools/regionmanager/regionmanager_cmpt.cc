@@ -725,7 +725,7 @@ casacore::ImageRegion* regionmanager::dounion(const std::unique_ptr<casacore::Re
     	"need 2 or more regions to make a union"
     );
 
-    PtrBlock<const ImageRegion*> unionRegions;
+    Block<const ImageRegion*> unionRegions;
     unsigned int nreg = regions->nfields();
     unionRegions.resize(nreg);
     for (unsigned int i = 0; i < nreg; i++) {

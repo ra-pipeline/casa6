@@ -341,7 +341,7 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
 
   int nPH(0);
   double minfreq(DBL_MAX), maxfreq(0.0), maxdf(0.0);
-  PtrBlock<Vector<double>*> freq; freq.resize(nSpw()); freq=0;
+  Block<Vector<double>*> freq; freq.resize(nSpw()); freq=0;
 
   for (int ibuf=0;ibuf<vbga.nBuf();++ibuf) {
 
@@ -454,10 +454,10 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
   ant1idx.resize(nBln());
   ant2idx.resize(nBln());
 
-  PtrBlock<Matrix<Complex>*> accumVis(nPH,NULL);
-  PtrBlock<Matrix<double>*> accumWeight(nPH,NULL);
-  PtrBlock<Vector<Complex>*> normVis(nPH,NULL);
-  PtrBlock<Vector<double>*> normWeight(nPH,NULL);
+  Block<Matrix<Complex>*> accumVis(nPH,NULL);
+  Block<Matrix<double>*> accumWeight(nPH,NULL);
+  Block<Vector<Complex>*> normVis(nPH,NULL);
+  Block<Vector<double>*> normWeight(nPH,NULL);
 
   for (int i=0;i<nPH;++i) {
     accumVis[i] = new Matrix<Complex>(nFreqGrid, nBln()); (*accumVis[i])=Complex(0.0,0.0);
@@ -612,7 +612,7 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
   Matrix<double> ampCoeff(nAnt(), 2*(degamp_p+1),0.0);       // solutions stored here later
   Matrix<double> phaseCoeff(nAnt(), 2*(degphase_p+1), 0.0);  // solutions stored here later
 
-  PtrBlock<Matrix<double>*> totalWeight(nPH,NULL), totalPhase(nPH,NULL), totalAmp(nPH,NULL);
+  Block<Matrix<double>*> totalWeight(nPH,NULL), totalPhase(nPH,NULL), totalAmp(nPH,NULL);
 
   for (int iph=0;iph<nPH;++iph) {
 

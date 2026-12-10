@@ -168,7 +168,7 @@ private:
   double globalTimeStamp_p;
 
   // Averaging buffer  (length = nSpw_p x nFld_p)
-  casacore::PtrBlock<VisBuffAccumulator*> VBA_p;
+  casacore::Block<VisBuffAccumulator*> VBA_p;
   
   // casacore::Map spw,fld to the buffer id
   casacore::Matrix<int> spwfldids_p;

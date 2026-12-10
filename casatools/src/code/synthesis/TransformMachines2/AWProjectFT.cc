@@ -1226,9 +1226,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // achieve with fewer operations and same memory buffers....but that
   // for later (SB)
   void AWProjectFT::initializeToVis(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,
-				    PtrBlock<SubImage<float> *> & modelImageVec, 
-				    PtrBlock<SubImage<float> *>& weightImageVec, 
-				    PtrBlock<SubImage<float> *>& /*fluxScaleVec*/, 
+				    Block<SubImage<float> *> & modelImageVec, 
+				    Block<SubImage<float> *>& weightImageVec, 
+				    Block<SubImage<float> *>& /*fluxScaleVec*/, 
 				    Block<Matrix<float> >& weightsVec,
 				    const VisBuffer2& vb)
   {

@@ -797,7 +797,7 @@ void SkyEquation::makeApproxPSF(int model, ImageInterface<float>& psf) {
   
 }
 
-void SkyEquation::makeApproxPSF(PtrBlock<ImageInterface<float> *>& PSFs) {
+void SkyEquation::makeApproxPSF(Block<ImageInterface<float> *>& PSFs) {
 
   int nmodels=PSFs.nelements();
   for (int model=0; model < nmodels; ++model){

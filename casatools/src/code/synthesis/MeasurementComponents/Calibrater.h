@@ -406,7 +406,7 @@ class Calibrater
   VisEquation* ve_p;
 
   // VisCals for applying and solving:
-  casacore::PtrBlock<VisCal*> vc_p;
+  casacore::Block<VisCal*> vc_p;
   SolvableVisCal* svc_p;
 
   // casacore::MeasurementSet selection parameters
@@ -688,7 +688,7 @@ class OldCalibrater : public Calibrater
   VisSet* rawvs_p;
 
   // channel masking 
-  casacore::PtrBlock<casacore::Vector<bool>*> chanmask_;
+  casacore::Block<casacore::Vector<bool>*> chanmask_;
 
  private:
   // Copy constructor and assignment operator are forbidden

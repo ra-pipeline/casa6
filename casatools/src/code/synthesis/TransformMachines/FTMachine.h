@@ -156,9 +156,9 @@ public:
 
   // Vectorized InitializeToVis
   virtual void initializeToVis(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec,
-			       casacore::PtrBlock<casacore::SubImage<float> *> & modelImageVec, 
-			       casacore::PtrBlock<casacore::SubImage<float> *>& weightImageVec, 
-			       casacore::PtrBlock<casacore::SubImage<float> *>& fluxScaleVec, 
+			       casacore::Block<casacore::SubImage<float> *> & modelImageVec, 
+			       casacore::Block<casacore::SubImage<float> *>& weightImageVec, 
+			       casacore::Block<casacore::SubImage<float> *>& fluxScaleVec, 
 			       casacore::Block<casacore::Matrix<float> >& weightsVec,
 			       const VisBuffer& vb);
 
@@ -195,9 +195,9 @@ public:
 
   // Vectorized finalizeToSky
   virtual void finalizeToSky(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec,
-			     casacore::PtrBlock<casacore::SubImage<float> *> & resImageVec, 
-			     casacore::PtrBlock<casacore::SubImage<float> *>& weightImageVec, 
-			     casacore::PtrBlock<casacore::SubImage<float> *>& fluxScaleVec, 
+			     casacore::Block<casacore::SubImage<float> *> & resImageVec, 
+			     casacore::Block<casacore::SubImage<float> *>& weightImageVec, 
+			     casacore::Block<casacore::SubImage<float> *>& fluxScaleVec, 
 			     bool dopsf, 
 			     casacore::Block<casacore::Matrix<float> >& weightsVec, const VisBuffer& vb);
 

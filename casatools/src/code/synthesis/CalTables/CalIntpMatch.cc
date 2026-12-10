@@ -247,7 +247,7 @@ void CalIntpMatch::setVisBuffer (VisBuffer& vb)
   // Refill the visibility buffer index; loop over all vis. buffer rows
   for (int row=0; row < vb_p->nRow(); row++) {
     // Define the keys for this row
-    PtrBlock<Record* > keys(indexDim_p);
+    Block<Record* > keys(indexDim_p);
 
     switch (type_p) {
     case MATCHING_ANT_SPW:
@@ -296,7 +296,7 @@ void CalIntpMatch::setCalBuffer (CalMainBuffer& cb)
   // Refill the calibration buffer index; loop over all cal. buffer rows
   for (int row=0; row < cb_p->nRow(); row++) {
     // Define the keys for this row
-    PtrBlock<Record* > keys;
+    Block<Record* > keys;
 
     // Extract cal_desc buffer reference and cal_desc id.
     CalDescBuffer& cdb = cb.calDescBuffer();

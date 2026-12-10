@@ -1229,7 +1229,7 @@ unsigned int ImageDecomposer<T>::identifyRegions(T thrval, int naxis)
     int seta = -1;   //index of highest established anchor
     int geta = -1;   //index of highest analyzed anchor
                      //the active surface is all anchors geta < a < seta
-    casacore::PtrBlock<casacore::Matrix<int> *> aindex(pageexpsize);  //anchor structure
+    casacore::Block<casacore::Matrix<int> *> aindex(pageexpsize);  //anchor structure
     int setblock = -1;  //index of page containing highest established anchor
     int getblock = -1;  //index of page containing highest analyzed anchor
     setCell(pos,cnum);

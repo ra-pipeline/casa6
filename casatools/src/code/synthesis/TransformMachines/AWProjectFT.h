@@ -209,9 +209,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // pointer to specific types such that this methods gets called
     // when the FTMachine pointer is of type AWProjectFT.
     virtual void initializeToVis(casacore::Block<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > > & compImageVec,
-				 casacore::PtrBlock<casacore::SubImage<float> *> & modelImageVec, 
-				 casacore::PtrBlock<casacore::SubImage<float> *>& weightImageVec, 
-				 casacore::PtrBlock<casacore::SubImage<float> *>& fluxScaleVec, 
+				 casacore::Block<casacore::SubImage<float> *> & modelImageVec, 
+				 casacore::Block<casacore::SubImage<float> *>& weightImageVec, 
+				 casacore::Block<casacore::SubImage<float> *>& fluxScaleVec, 
 				 casacore::Block<casacore::Matrix<float> >& weightsVec,
 				 const VisBuffer& vb);
 

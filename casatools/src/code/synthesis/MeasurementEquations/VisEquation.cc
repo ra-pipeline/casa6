@@ -87,7 +87,7 @@ VisEquation::VisEquation(const VisEquation& other)
 
 
 //----------------------------------------------------------------------
-void VisEquation::setapply(PtrBlock<VisCal*>& vcin) {
+void VisEquation::setapply(Block<VisCal*>& vcin) {
 
   if (prtlev()>0) cout << "VE::setapply()" << endl;
 
@@ -104,7 +104,7 @@ void VisEquation::setapply(PtrBlock<VisCal*>& vcin) {
     if (napp_>1) {
       
       // A temporary local copy for sorting:
-      PtrBlock<VisCal*> lvc;
+      Block<VisCal*> lvc;
       lvc.resize(napp_,true,true);
       lvc=vc();
       

@@ -773,7 +773,7 @@ int WBCleanImageSkyModel::writeResultsToDisk()
   
   for(int field=0;field<nfields_p;field++)
     {
-      PtrBlock<TempLattice<float>* > smoothed;
+      Block<TempLattice<float>* > smoothed;
       if(ntaylor_p>2) smoothed.resize(3);
       else if(ntaylor_p==2) smoothed.resize(2);
       
@@ -804,7 +804,7 @@ int WBCleanImageSkyModel::writeResultsToDisk()
       
       int tindex;
       LatticeExprNode len_p;
-      PtrBlock<TempLattice<float>* > coeffresiduals(ntaylor_p); //,smoothresiduals(ntaylor_p);
+      Block<TempLattice<float>* > coeffresiduals(ntaylor_p); //,smoothresiduals(ntaylor_p);
       for(int taylor1=0;taylor1<ntaylor_p;taylor1++)
 	{
 	  coeffresiduals[taylor1] = new TempLattice<float>(gip,memoryMB_p);

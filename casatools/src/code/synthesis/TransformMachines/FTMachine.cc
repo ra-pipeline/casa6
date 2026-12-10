@@ -1896,9 +1896,9 @@ void  FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
  
   // Vectorized InitializeToVis
   void FTMachine::initializeToVis(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,
-				  PtrBlock<SubImage<float> *> & modelImageVec, 
-				  PtrBlock<SubImage<float> *>& weightImageVec, 
-				  PtrBlock<SubImage<float> *>& fluxScaleVec, 
+				  Block<SubImage<float> *> & modelImageVec, 
+				  Block<SubImage<float> *>& weightImageVec, 
+				  Block<SubImage<float> *>& fluxScaleVec, 
 				  Block<Matrix<float> >& weightsVec,
 				  const VisBuffer& vb)
   {
@@ -1938,9 +1938,9 @@ void  FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
   
   // Vectorized finalizeToSky
   void FTMachine::finalizeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,
-				PtrBlock<SubImage<float> *> & resImageVec, 
-				PtrBlock<SubImage<float> *>& weightImageVec, 
-				PtrBlock<SubImage<float> *>& fluxScaleVec, 
+				Block<SubImage<float> *> & resImageVec, 
+				Block<SubImage<float> *>& weightImageVec, 
+				Block<SubImage<float> *>& fluxScaleVec, 
 				bool dopsf, 
 				Block<Matrix<float> >& weightsVec, const VisBuffer& vb)
   {

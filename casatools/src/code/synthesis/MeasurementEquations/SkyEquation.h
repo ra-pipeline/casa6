@@ -198,7 +198,7 @@ public:
   virtual void makeApproxPSF(int model, casacore::ImageInterface<float>& PSF);
 
   // make all the approx psfs in one go
-  virtual void makeApproxPSF(casacore::PtrBlock<casacore::ImageInterface<float> *>& PSFs);
+  virtual void makeApproxPSF(casacore::Block<casacore::ImageInterface<float> *>& PSFs);
 
   // Make complex XFRs needed for incrementGradientChiSquared
   virtual void makeComplexXFRs();

@@ -417,7 +417,7 @@ vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMom
         }
     }
     unsigned int n = outPt.size();
-    casacore::PtrBlock<casacore::MaskedLattice<T>* > ptrBlock(n);
+    casacore::Block<casacore::MaskedLattice<T>* > ptrBlock(n);
     for (unsigned int i=0; i<n; ++i) {
         ptrBlock[i] = outPt[i].get();
     }

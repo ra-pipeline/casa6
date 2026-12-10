@@ -408,7 +408,7 @@ private:
   ComponentFTMachine *cft_p;
 
   int nmodels_p;
-  casacore::PtrBlock<casacore::PagedImage<float>* > images_p;
+  casacore::Block<casacore::PagedImage<float>* > images_p;
   ComponentList *componentList_p;
 
   casacore::String ftmachine_p, gridfunction_p;
@@ -450,7 +450,7 @@ private:
   // VisEquation handles corruption by visibility calibration effects
   VisEquation ve_p;
   // Generic container for any number of calibration effects to corrupt with
-  casacore::PtrBlock<VisCal*> vc_p;
+  casacore::Block<VisCal*> vc_p;
 
   // info for spectral window parameters
   // <group>

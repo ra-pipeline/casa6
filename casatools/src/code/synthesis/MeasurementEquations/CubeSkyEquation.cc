@@ -463,7 +463,7 @@ void  CubeSkyEquation::predict(bool incremental, MS::PredefinedColumns col) {
   
 }
 
-void CubeSkyEquation::makeApproxPSF(PtrBlock<ImageInterface<float> * >& psfs) 
+void CubeSkyEquation::makeApproxPSF(Block<ImageInterface<float> * >& psfs) 
 {
 
   if(iftm_p[0]->name()=="MosaicFT")
@@ -472,7 +472,7 @@ void CubeSkyEquation::makeApproxPSF(PtrBlock<ImageInterface<float> * >& psfs)
     makeSimplePSF(psfs);
 
 }
-void CubeSkyEquation::makeMosaicPSF(PtrBlock<ImageInterface<float> * >& psfs){
+void CubeSkyEquation::makeMosaicPSF(Block<ImageInterface<float> * >& psfs){
   //lets try to make the psf directly
   LogIO os(LogOrigin("SkyEquation", "makeMosaicPSF"));
   bool centered=true;
@@ -542,7 +542,7 @@ void CubeSkyEquation::makeMosaicPSF(PtrBlock<ImageInterface<float> * >& psfs){
   ift_=ift_back;
 }
 
-void CubeSkyEquation::makeSimplePSF(PtrBlock<ImageInterface<float> * >& psfs) {
+void CubeSkyEquation::makeSimplePSF(Block<ImageInterface<float> * >& psfs) {
 
     int nmodels=psfs.nelements();
     LogIO os(LogOrigin("CubeSkyEquation", "makeSimplePSF"));
@@ -1343,9 +1343,9 @@ void CubeSkyEquation::newFinalizePutSlice(const VisBuffer& vb,  bool dopsf,
 	  if(dopsf) ntaylors = 2 * sm_->numberOfTaylorTerms() - 1;
 
 	  // Build a list of reference images to send into FTMachine
-	  PtrBlock<SubImage<float> *> gSSliceVec(ntaylors);
-	  PtrBlock<SubImage<float> *> ggSSliceVec(ntaylors);
-	  PtrBlock<SubImage<float> *> fluxScaleVec(ntaylors);
+	  Block<SubImage<float> *> gSSliceVec(ntaylors);
+	  Block<SubImage<float> *> ggSSliceVec(ntaylors);
+	  Block<SubImage<float> *> fluxScaleVec(ntaylors);
 	  Block<std::shared_ptr<ImageInterface<Complex> > > imPutSliceVec(ntaylors);
 	  Block<Matrix<float> > weightSliceVec(ntaylors); // this is by value
 	  for (int taylor=0; taylor < ntaylors; ++taylor)
@@ -1488,9 +1488,9 @@ void CubeSkyEquation::newInitializeGetSlice(const VisBuffer& vb,
       ift_=&(*iftm_p[field]);
       
       Block<std::shared_ptr<ImageInterface<Complex> > > imGetSliceVec(sm_->numberOfTaylorTerms());
-      PtrBlock<SubImage<float> *> modelSliceVec(sm_->numberOfTaylorTerms());
-      PtrBlock<SubImage<float> *> weightSliceVec(sm_->numberOfTaylorTerms());
-      PtrBlock<SubImage<float> *> fluxScaleVec(sm_->numberOfTaylorTerms());
+      Block<SubImage<float> *> modelSliceVec(sm_->numberOfTaylorTerms());
+      Block<SubImage<float> *> weightSliceVec(sm_->numberOfTaylorTerms());
+      Block<SubImage<float> *> fluxScaleVec(sm_->numberOfTaylorTerms());
       Block<Matrix<float> > weightVec(sm_->numberOfTaylorTerms()); // this is by value
       
       for(int taylor=0; taylor < sm_->numberOfTaylorTerms(); ++taylor)

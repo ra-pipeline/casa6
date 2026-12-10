@@ -341,7 +341,7 @@ class AtmosCorruptor : public CalCorruptor {
    casacore::Vector<unsigned int> ATMnChan_;
    casacore::Vector<casacore::Vector<unsigned int> > ATMchanMap_;
 
-   casacore::PtrBlock<casacore::Vector<float>*> pwv_p;
+   casacore::Block<casacore::Vector<float>*> pwv_p;
    casacore::Vector<float> antx_,anty_;  // antenna positions in units of screen resl
 
    casacore::Vector<float> airMass_; // length= nAnt, recalculated if ness
@@ -380,7 +380,7 @@ class GJonesCorruptor : public CalCorruptor {
 
  private:   
    float tsys_;
-   casacore::PtrBlock<casacore::Matrix<casacore::Complex>*> drift_p;
+   casacore::Block<casacore::Matrix<casacore::Complex>*> drift_p;
    // RI todo rearrange so there's a Gauss corruptor for AN,D,G, a fBMcorrupt,etc
    casacore::MLCG *rndGen_p;
    casacore::Normal *nDist_p;

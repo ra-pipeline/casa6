@@ -284,7 +284,7 @@ void AnnRegion::_extend() {
 			_imageRegion = ImageRegion(WCExtension(_directionRegion, wbox));
 		}
 		else {
-			PtrBlock<const WCRegion*> regions(nBoxes);
+			Block<const WCRegion*> regions(nBoxes);
 			for (unsigned int i=0; i<nBoxes; i++) {
 				Vector<Stokes::StokesTypes> stokesRange(2);
 				stokesRange[0] = stokesRanges[2*i];

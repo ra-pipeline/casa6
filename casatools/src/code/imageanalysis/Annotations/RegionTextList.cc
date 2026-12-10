@@ -138,7 +138,7 @@ std::shared_ptr<const WCRegion> RegionTextList::getRegion() const {
     }
     const auto end = _union.cend();
     const auto foundDifference = std::find(_union.cbegin(), end, false) != end;
-    PtrBlock<const WCRegion *> unionRegions;
+    Block<const WCRegion *> unionRegions;
     if (! foundDifference) {
         // no complementary regions, just union the whole lot
         unionRegions.resize(_regions.size());

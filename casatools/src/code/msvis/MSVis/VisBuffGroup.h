@@ -147,7 +147,7 @@ private:
   unsigned int nBuf_p;
 
   // The list of buffers.
-  casacore::PtrBlock<VisBuffer*> VB_p;
+  casacore::Block<VisBuffer*> VB_p;
   
   casacore::Vector<bool> endChunk_p;
 

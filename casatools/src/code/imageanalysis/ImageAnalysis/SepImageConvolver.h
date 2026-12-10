@@ -153,7 +153,7 @@ private:
 	casacore::ImageInterface<T>* itsImagePtr;
 	casacore::LogIO itsOs;
 	casacore::Vector<unsigned int> itsAxes;
-	casacore::PtrBlock<casacore::Vector<T>* > itsVectorKernels;
+	casacore::Block<casacore::Vector<T>* > itsVectorKernels;
 	bool itsShowProgress;
 
 	void _checkAxis(unsigned int axis);

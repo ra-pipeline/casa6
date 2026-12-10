@@ -120,7 +120,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     bool searchConvFunction(const VisBuffer& vb, VPSkyJones& vpSJ, int& which, float &pa);
     bool searchConvFunction(const VisBuffer& vb, ParAngleChangeDetector& vpSJ, 
 			    int& which, float &pa);
-    bool loadConvFunction(int where, int Nx, casacore::PtrBlock < casacore::Array<casacore::Complex> *> & convFuncCache,
+    bool loadConvFunction(int where, int Nx, casacore::Block < casacore::Array<casacore::Complex> *> & convFuncCache,
 			  casacore::Cube<int> &convSupport, casacore::Vector<float>& convSampling,
 			  double& cfRefFreq,casacore::CoordinateSystem& coordys, casacore::String prefix="/CF");
     void finalize();

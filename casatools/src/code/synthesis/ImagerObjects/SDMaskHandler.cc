@@ -421,7 +421,7 @@ itsTooLongForFname = false;
     Vector<Quantum<double> > trc(2);
     int nrow=blctrcs.shape()(0);
     Vector<int> absRel(2, RegionType::Abs);
-    PtrBlock<const WCRegion *> lesbox(nrow);
+    Block<const WCRegion *> lesbox(nrow);
     for (int k=0; k < nrow; ++k){
       blc(0) = blctrcs(k,0);
       blc(1) = blctrcs(k,1);
@@ -3511,7 +3511,7 @@ itsTooLongForFname = false;
       os<<" j="<<j<<" blcs="<<blcs[j]<<" trcs="<<trcs[j]<<LogIO::POST;
     }
     Vector<int> absRel(ndim, RegionType::Abs);
-    PtrBlock<const WCRegion *> wbox;
+    Block<const WCRegion *> wbox;
     unsigned int iSubComp=0;
     unsigned int removeByNMask=0;
     unsigned int removeBySize=0;
@@ -3698,7 +3698,7 @@ itsTooLongForFname = false;
         }
       }
       Vector<int> absRel(ndim, RegionType::Abs);
-      PtrBlock<const WCRegion *> wbox;
+      Block<const WCRegion *> wbox;
       unsigned int iSubComp=0;
       unsigned int removeByNMask=0;
       unsigned int removeBySize=0;

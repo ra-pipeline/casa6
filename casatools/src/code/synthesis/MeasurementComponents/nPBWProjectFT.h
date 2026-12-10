@@ -454,7 +454,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // convolution function itself is a complex 3D array (U,V,W) per
     // PA.
     //
-    casacore::PtrBlock < casacore::Array<casacore::Complex> *> convFuncCache, convWeightsCache;
+    casacore::Block < casacore::Array<casacore::Complex> *> convFuncCache, convWeightsCache;
     //    casacore::Array<casacore::Complex>* convFunc_p;
 
     //

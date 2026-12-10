@@ -327,12 +327,12 @@ protected:
     casacore::Vector<double> interval_;
 
     // Single Dish Calibration algebra wrapper (per Spw)
-    casacore::PtrBlock<SkyCal<casacore::Complex, casacore::Complex> *> engineC_;
-    casacore::PtrBlock<SkyCal<float, float> *> engineF_;
+    casacore::Block<SkyCal<casacore::Complex, casacore::Complex> *> engineC_;
+    casacore::Block<SkyCal<float, float> *> engineF_;
 
     // Current Sky spectra
-    casacore::PtrBlock<casacore::Cube<casacore::Complex> *> currentSky_; // [nSpw]([1,2],nChanMat,nAnt)
-    casacore::PtrBlock<casacore::Cube<bool> *> currentSkyOK_;  // [nSpw]([1,2],nChanMat,nAnt)
+    casacore::Block<casacore::Cube<casacore::Complex> *> currentSky_; // [nSpw]([1,2],nChanMat,nAnt)
+    casacore::Block<casacore::Cube<bool> *> currentSkyOK_;  // [nSpw]([1,2],nChanMat,nAnt)
 
 private:
     void initializeSky();
