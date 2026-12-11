@@ -896,15 +896,15 @@ def sdintimaging(
 
                 deconvolvertool.updateMask()
 
-                ## Get summary from iterbot
-                # if type(interactive) != bool:
-                # retrec=imager.getSummary();
-                retrec = deconvolvertool.getSummary(fullsummary)
-                retrec["nmajordone"] = imager.majorCnt
-                if calcres == True:
-                    retrec["nmajordone"] = (
-                        retrec["nmajordone"] + 1
-                    )  ## To be consistent with tclean. Remove, when we can change the meaning of nmajordone to exclude the initial major cycles.
+            ## Get the final summary after hasConverged() has set the final stop code.
+            # if type(interactive) != bool:
+            # retrec = imager.getSummary()
+            retrec = deconvolvertool.getSummary(fullsummary)
+            retrec["nmajordone"] = imager.majorCnt
+            if calcres == True:
+                retrec["nmajordone"] = (
+                    retrec["nmajordone"] + 1
+                )  ## To be consistent with tclean. Remove, when we can change the meaning of nmajordone to exclude the initial major cycles.
 
             ## Restore images.
             if restoration == True:
