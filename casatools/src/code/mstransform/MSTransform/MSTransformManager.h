@@ -67,6 +67,7 @@
 #include <casacore/scimath/Mathematics/Convolver.h>
 
 #include <map>
+#include <string>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
@@ -408,6 +409,7 @@ protected:
 	void initRefFrameTransParams();
 	casacore::MFrequency::Types determineInputRefFrame();
 	casacore::MDirection determinePhaseCenter();
+	void initPhaseCenterPerField();
 	void regridSpwSubTable();
 	void regridAndCombineSpwSubtable();
 	/// Regrids one SPW
@@ -1361,6 +1363,12 @@ protected:
 	// True when no explicit phasecenter was given, so each visibility
 	// buffer's field center is used in the spectral coordinate transformation.
 	bool perFieldPhaseCenter_p = true;
+	// Per-field phasecenter inputs, kept by value type because a dictionary
+	// may mix field IDs and direction strings. initPhaseCenterPerField()
+	// resolves them once the FIELD sub-table is available.
+	std::map<int, int> inputPhaseCenterFieldIdPerField_p;
+	std::map<int, std::string> inputPhaseCenterStringPerField_p;
+	std::map<int, casacore::MDirection> phaseCenterPerField_p;
 	casacore::String restFrequency_p = casacore::String("");
 	// Options are: LSRK, LSRD, BARY, GALACTO, LGROUP, CMB, GEO, or TOPO
 	casacore::String outputReferenceFramePar_p = String("");
