@@ -121,6 +121,7 @@ casacore-configure:
 		-DBUILD_TESTING=ON \
 		-DBUILD_PYTHON3=OFF \
 		-DBUILD_DYSCO=ON \
+		-DBUILD_SISCO=OFF \
 		-DPORTABLE=ON \
 		-DUSE_PCH=OFF \
 		-DUseCcache=1 \
