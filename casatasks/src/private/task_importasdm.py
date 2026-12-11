@@ -24,14 +24,24 @@ def _parse_spw(spw):
             try:
                 for item in iter(spw):
                     # but more than one depth isn't allowed. this is either an integer or a string
-                    if isinstance(spw, int):
-                        result.append(int)
-                    elif isinstance(spw, str):
-                        result = result + _parse_spw_string(spw)
+                    if isinstance(item, int):
+                        result.append(item)
+                    elif isinstance(item, str):
+                        result = result + _parse_spw_string(item)
                     else:
                         raise Exception("spw iterable elements must consist of only strings or integers")
             except TypeError:
                 raise Exception("spw argument must be an integer, string, or an iterable object (list, tuple, array)") from None
+
+    # the only time a negative value is allowed here is if it's the only value and its -1
+    # tuples can have a -1 as the second value, but that's handled below, there the -1 is added during the parsing, not by the user
+    if len(result) == 1:
+        if result[0] < -1:
+            raise Exception("spw argument must not contain any negative values except -1")
+    else:
+        for item in result:
+            if (not isinstance(item, tuple)) and (item < 0):
+                raise Exception("negative spw elements are not allowed except when -1 is the only element")
 
     # extract tuples from the list, they should all be end-of-list selections to be gathered into one and handed off to
     # the tool to turn into a full list using the asdm info
@@ -104,11 +114,16 @@ def _parse_spw_int(spw_str):
     # after striping the leading and trailing whitespace
     result = None
     if len(spw_str) > 0:
-        # after stripping any leading and trailing whitespace, what remains must be only digits
-        spw_str_stripped = spw_str.strip()
-        if not spw_str_stripped.isdigit():
-            raise Exception("the individual parts of spw must contain only digits")
-        result = int(spw_str_stripped)
+        # after stripping any leading and trailing whitespace, what remains must be only digit
+        # special case, it equals "-1" translate that to -1, additional checks happen above
+        if spw_str == "-1":
+            result = -1
+        else:
+            spw_str_stripped = spw_str.strip()
+            if not spw_str_stripped.isdigit():
+                raise Exception("the individual parts of spw must contain only digits")
+            result = int(spw_str_stripped)
+            
     return result
 
 def importasdm(
@@ -377,8 +392,14 @@ def importasdm(
                 casalog.post('A tabulation timestep of <= 1 days is recommended.', 'WARN')
             # one more addition to the asdm2MS execution string
 
+
+    spwids = []
     try:
         spwids = _parse_spw(spw)
+    except Exception as instance:
+        raise RuntimeError(f'There was a problem parsing the spw value : {instance}')
+
+    try:
         exitcode = sdmlocal.toms( vis, createmms, separationaxis, numsubms, corr_mode, srt, time_sampling,
                                     ocorr_mode, compression, lazy, asis, wvr_corrected_data, scans,
                                     ignore_time, process_syspower, process_caldevice, process_pointing,
@@ -397,6 +418,25 @@ def importasdm(
         casalog.post("The MS should only be used for looking into why the fill failed, it should not be used for any additional processing", 'SEVERE')
         raise Exception('ASDM conversion error. Check the logs for additional details.') from instance
 
+    # if the produces MS is empty, log that and do not continue as there's nothing more to do here
+    # check the first element in vistoproc that exists
+    for vischeck in vistoproc:
+        if os.path.exists(vischeck):
+            try:
+                checktab = table()
+                checktab.open(vischeck)
+                nrows = checktab.nrows()
+                checktab.close()
+                if nrows == 0:
+                    casalog.post("The data selection criteria resulted in an empty filled MS", 'WARN')
+                    return
+                break
+            except Exception as instance:
+                # this is unexpected
+                casalog.post("the created MS exists but could not be opened, this is unexpected and SEVERE", 'SEVERE')
+                raise Exception('ASDM conversion error. Checkthe logs for additional details.') from instance
+
+    
 
     #
     # Possibly remove the name of the measurement set expected to contain the corrected data from the list of of produced measurement
