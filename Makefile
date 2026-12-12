@@ -128,7 +128,6 @@ casacore-configure:
 		$(CASASRC)/casatools/casacore \
 		-B $(CASABUILD)/casacore
 
-
 casacore-build : casacore-configure
 	$(MAKE) -C $(CASABUILD)/casacore install -j $(NCORES)
 
