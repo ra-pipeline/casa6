@@ -1090,7 +1090,7 @@ std::vector<long>
 table::rownumbers(const ::casac::record& /*tab*/, const long /*nbytes*/)
 {
  *itsLog << LogOrigin(__func__, name());
- std::vector<long long int> rstat(0);
+ std::vector<std::int64_t> rstat(0);
  try {
 	 if(itsTable){
 		 TableProxy dummy;
@@ -1209,7 +1209,7 @@ table::ncols()
  std::int64_t rstat(0);
  try {
 	 if(itsTable){
-	    Vector<long long int> myshape = itsTable->shape();
+	    const auto myshape = itsTable->shape();
 	    rstat = myshape[0] >= INT_MIN && myshape[0] <= INT_MAX ? myshape[0] : -1;
 	 } else {
 		 *itsLog << LogIO::WARN << "No table specified, please open first" << LogIO::POST;
@@ -1228,7 +1228,7 @@ table::nrows()
  std::int64_t rstat(0);
  try {
 	 if(itsTable){
-	    Vector<long long int> myshape = itsTable->shape();
+	    const auto myshape = itsTable->shape();
 	    rstat = myshape[1] >= INT_MIN && myshape[1] <= INT_MAX ? myshape[1] : -1;
 	 } else {
 		 *itsLog << LogIO::WARN << "No table specified, please open first" << LogIO::POST;

@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <string>
 #include <image_cmpt.h>
 
@@ -1024,14 +1025,14 @@ template <class T> image* image::_convolve(
     String kernelFileName = "";
     if (kernel.type() == variant::DOUBLEVEC) {
         const auto kernelVector = kernel.toDoubleVec();
-        std::vector<long long> shape(kernel.arrayshape().begin(),kernel.arrayshape().end());
+        std::vector<std::int64_t> shape(kernel.arrayshape().begin(),kernel.arrayshape().end());
         fkernelArray.resize(IPosition(shape));
         Vector<double> localkern(kernelVector);
         convertArray(fkernelArray, localkern.reform(IPosition(shape)));
     }
     else if (kernel.type() == variant::INTVEC) {
         const auto kernelVector = kernel.toIntVec();
-        std::vector<long long> shape(kernel.arrayshape().begin(),kernel.arrayshape().end());
+        std::vector<std::int64_t> shape(kernel.arrayshape().begin(),kernel.arrayshape().end());
         fkernelArray.resize(IPosition(shape));
         Vector<int> localkern(kernelVector);
         convertArray(fkernelArray, localkern.reform(IPosition(shape)));
@@ -2260,7 +2261,7 @@ ITUPLE image::_fromarray(
         "Supported values are \"d\" and \"f\""
     );
     auto doFloat = mytype == "f";
-    ::casacore::IPosition shape(std::vector<long long>(pixels.arrayshape().begin(),pixels.arrayshape().end()));
+    ::casacore::IPosition shape(std::vector<std::int64_t>(pixels.arrayshape().begin(),pixels.arrayshape().end()));
     ThrowIf(
         shape.empty(), "The pixels array cannot be empty"
     );
@@ -4445,7 +4446,7 @@ bool image::putchunk(
                 pixels.type() == variant::COMPLEXVEC
             ) {
                 Vector<DComplex> pixelVector(pixels.getComplexVec());
-                std::vector<long long> shape(pixels.arrayshape().begin(),pixels.arrayshape().end());
+                std::vector<std::int64_t> shape(pixels.arrayshape().begin(),pixels.arrayshape().end());
                 auto reshapedArray = pixelVector.reform(IPosition(shape));
                 if (_imageC) {
                     Array<Complex> pixelsArray;
@@ -4606,7 +4607,7 @@ template<class T> bool image::_putregionComplex(
 ) {
     Array<T> pixels;
     if (! _isUnset(v_pixels)) {
-        IPosition shape(std::vector<long long>(v_pixels.arrayshape().begin(),v_pixels.arrayshape().end()));
+        IPosition shape(std::vector<std::int64_t>(v_pixels.arrayshape().begin(),v_pixels.arrayshape().end()));
         auto mytype = v_pixels.type();
         ThrowIf(
             mytype == variant::DOUBLEVEC || mytype == variant::INTVEC,
@@ -4634,7 +4635,7 @@ template<class T> bool image::_putregionReal(
 ) {
     Array<T> pixels;
     if (! _isUnset(v_pixels)) {
-        IPosition shape(std::vector<long long>(v_pixels.arrayshape().begin(),v_pixels.arrayshape().end()));
+        IPosition shape(std::vector<std::int64_t>(v_pixels.arrayshape().begin(),v_pixels.arrayshape().end()));
         auto mytype = v_pixels.type();
         ThrowIf(
             mytype == variant::COMPLEXVEC,
@@ -4667,7 +4668,7 @@ template<class T> bool image::_putregion2(
 ) {
     Array<bool> mask;
     if (! _isUnset(v_pixelmask)) {
-        IPosition shape(std::vector<long long>(v_pixelmask.arrayshape().begin(),v_pixelmask.arrayshape().end()));
+        IPosition shape(std::vector<std::int64_t>(v_pixelmask.arrayshape().begin(),v_pixelmask.arrayshape().end()));
         auto mytype = v_pixelmask.type();
         if (mytype == variant::DOUBLEVEC) {
             _convertArray(
