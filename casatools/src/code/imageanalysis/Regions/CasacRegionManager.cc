@@ -48,6 +48,8 @@
 #include <casacore/lattices/LRegions/LCSlicer.h>
 
 #include <casacore/casa/namespace.h>
+#include <algorithm>
+#include <cstddef>
 #include <memory>
 
 using namespace casacore;
@@ -637,9 +639,9 @@ ImageRegion CasacRegionManager::_fromBCS(
     unsigned int count = 0;
 
     if (csysSupports2DBox) {
-        for (unsigned int i=0; i<max(static_cast<unsigned int>(1), xCorners.size()/2); i++) {
-            for (unsigned int j=0; j<max((unsigned int)1, polEndPts.size()/2); j++) {
-                for (unsigned int k=0; k<max(static_cast<unsigned int>(1), chanEndPts.size()/2); k++) {
+        for (unsigned int i=0; i<std::max<std::size_t>(1, xCorners.size()/2); i++) {
+            for (unsigned int j=0; j<std::max<std::size_t>(1, polEndPts.size()/2); j++) {
+                for (unsigned int k=0; k<std::max<std::size_t>(1, chanEndPts.size()/2); k++) {
                     if (
                         csys.hasDirectionCoordinate()
                         || csys.hasLinearCoordinate()
@@ -666,8 +668,8 @@ ImageRegion CasacRegionManager::_fromBCS(
     else {
         // here we have neither a direction nor linear coordinate with two
         // pixel axes which are greater than 0
-        for (unsigned int j=0; j<max((unsigned int)1, polEndPts.size()/2); j++) {
-            for (unsigned int k=0; k<max(static_cast<unsigned int>(1), chanEndPts.size()/2); k++) {
+        for (unsigned int j=0; j<std::max<std::size_t>(1, polEndPts.size()/2); j++) {
+            for (unsigned int k=0; k<std::max<std::size_t>(1, chanEndPts.size()/2); k++) {
                 if (csys.hasPolarizationCoordinate()) {
                     extPolEndPts[2*count] = polEndPtsDouble[2*j];
                     extPolEndPts[2*count + 1] = polEndPtsDouble[2*j + 1];
