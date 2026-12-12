@@ -2541,13 +2541,14 @@ class asdm_spwids(test_base):
             if os.path.isdir(thisfile):
                 shutil.rmtree(thisfile)
 
-    def test_sdmutil(self):
+    def test_spwsel(self):
         # fill a reference MS without spw selection and then two different selections to check that
         # the expected rows are filled and agree with the equivalent rows in the reference MS
 
-        sdmPath = os.path.join(datapath,'uid___A002_X71e4ae_X317_short')
+        sdmname = 'uid___A002_X71e4ae_X317_short'
+        sdmPath = os.path.join(datapath,sdmname)
         mysdm = sdm(sdmPath)
-        refMsPath = sdmPath + ".ref.ms"
+        refMsPath = sdmname + ".ref.ms"
         self.res = mysdm.toms(vis=refMsPath, bdfflags=True)
         self.assertTrue(self.res)
 
@@ -2559,7 +2560,7 @@ class asdm_spwids(test_base):
         self.assertTrue(numpy.unique(ddidRef).tolist() == list(range(0,17)))
 
         # select spectral window 3, which selects only these SPECTRAL_WINDOW_ID all from scan 1 : 1,3,5,7
-        spwMsPath = sdmPath + ".spw.ms"
+        spwMsPath = sdmname + ".spw.ms"
         self.res = mysdm.toms(vis=spwMsPath, bdfflags=True, spwids=[1,3,5,7], overwrite=True)
         self.assertTrue(self.res)
         spwMain = table()
