@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <cstddef>
 #include <memory>
 #include <cassert>
 #include <memory>
@@ -244,9 +246,9 @@ bool SingleDishBeamUtil::getMapPointings(Matrix<double> &pointingList) {
 	  typical_lat(i) = median(latitude(Slice(start_idx, num_dump)));
 	}
 	os << LogIO::DEBUG1 << "Typical longitude of scan row (first 10 at max) = "
-	   << typical_lon(Slice(0, min(typical_lon.size(), 10))) << LogIO::POST;
+	   << typical_lon(Slice(0, std::min<std::size_t>(typical_lon.size(), 10))) << LogIO::POST;
 	os << LogIO::DEBUG1 << "Typical latitude of scan row (first 10 at max) = "
-	   << typical_lat(Slice(0, min(typical_lat.size(), 10))) << LogIO::POST;
+	   << typical_lat(Slice(0, std::min<std::size_t>(typical_lat.size(), 10))) << LogIO::POST;
 	Vector<double> orth_dist(typical_lon.size()-1);
 	for (unsigned int i = 0; i < typical_lon.size()-1; ++i) {
 	  double delta_row_lon, delta_row_lat;

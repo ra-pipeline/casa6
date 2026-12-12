@@ -42,6 +42,8 @@
 #include <components/ComponentModels/GaussianShape.h>
 #include <imageanalysis/IO/LogFile.h>
 
+#include <algorithm>
+#include <cstddef>
 #include <iomanip>
 
 using namespace casacore;
@@ -298,9 +300,9 @@ template <class T> void ImageFitterResults<T>::writeSummaryFile(
     std::ostringstream oss;
     auto fluxUnit = _fluxDensities[0].getUnit();
     unsigned int planeWidth = 6;
-    unsigned int fluxWidth = max(12, fluxUnit.size());
+    unsigned int fluxWidth = std::max<std::size_t>(12, fluxUnit.size());
     auto peakUnit = _peakIntensities[0].getUnit();
-    auto peakWidth = max(12, peakUnit.size());
+    auto peakWidth = std::max<std::size_t>(12, peakUnit.size());
     String ref = _convolvedList.getRefDirection(0).getRefString();
     String longLabel, latLabel;
     if (ref == "J2000" || ref == "B1950") {
@@ -314,10 +316,10 @@ template <class T> void ImageFitterResults<T>::writeSummaryFile(
     auto longErrLabel = longLabel + "err";
     auto latErrLabel = latLabel + "err";
 
-    unsigned int longWidth = max(16, longLabel.size());
-    unsigned int latWidth = max(16, latLabel.size());
-    unsigned int longErrWidth = max(16, longErrLabel.size());
-    unsigned int latErrWidth = max(16, latErrLabel.size());
+    unsigned int longWidth = std::max<std::size_t>(16, longLabel.size());
+    unsigned int latWidth = std::max<std::size_t>(16, latLabel.size());
+    unsigned int longErrWidth = std::max<std::size_t>(16, longErrLabel.size());
+    unsigned int latErrWidth = std::max<std::size_t>(16, latErrLabel.size());
     unsigned int sizeWidth = 12;
     unsigned int freqWidth = 15;
     auto doDecon = _deconvolvedList.nelements() > 0;

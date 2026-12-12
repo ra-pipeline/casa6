@@ -40,6 +40,8 @@
 #include <casacore/casa/OS/Memory.h>
 #include <casacore/casa/OS/Path.h>
 
+#include <algorithm>
+#include <cstddef>
 #include <sstream>
 
 #include <casacore/casa/Logging/LogMessage.h>
@@ -1050,7 +1052,7 @@ void VisCalSolver2::getErrors() {
 
   // Number of *REAL* dof
   //  Int nDOF=2*(nWt()-ntrue(parOK()));  // !!!! this is zero for 3 antennas!
-  int nDOF=max(2*(nWt()-ntrue(parOK())), 1u);
+  int nDOF=std::max<std::size_t>(2*(nWt()-ntrue(parOK())), 1u);
 
   double k2=chiSq()/double(nDOF);
 

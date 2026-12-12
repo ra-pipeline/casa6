@@ -26,7 +26,9 @@
 //#
 //# $Id$
 
+#include <algorithm>
 #include <cassert>
+#include <cstddef>
 
 #include <synthesis/MeasurementEquations/ImagerMultiMS.h>
 #include <synthesis/TransformMachines/VisModelData.h>
@@ -361,7 +363,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
       else {
         for (int i=0;i<numMS_p-1;i++) {
-          maxnspw=max(maxnspw,blockSpw_p[i].nelements());
+          maxnspw=std::max<std::size_t>(maxnspw,blockSpw_p[i].nelements());
         }
         maxnspw=max(nspw,maxnspw);
       }
