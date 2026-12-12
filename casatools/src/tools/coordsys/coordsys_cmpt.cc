@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <string>
 /***
  * Framework independent implementation file for coordsys...
@@ -337,7 +338,7 @@ coordsys::convert(const std::vector<double>& coordin,
     unitsOut.resize(n);
     unitsOut = _csys->worldAxisUnits();
   }
-  Vector<long long> shape(in_shape.begin(),in_shape.end());
+  Vector<std::int64_t> shape(in_shape.begin(),in_shape.end());
   if (shape.size()==1 && shape[0]==-1) {
     shape.resize(0);
   }
@@ -408,7 +409,7 @@ coordsys::convertmany(const ::casac::variant& coordin,
   _setup(__func__);
   int n = naxes();
   // form Array<Double> coordIn
-  Vector<long long> coord_shape(coordin.arrayshape());
+  Vector<std::int64_t> coord_shape(coordin.arrayshape());
   std::vector<double> coord_vec = coordin.toDoubleVec();
   Array<double> coordIn;
   coordIn.resize(IPosition(coord_shape));
@@ -442,7 +443,7 @@ coordsys::convertmany(const ::casac::variant& coordin,
     unitsOut = _csys->worldAxisUnits();
   }
 
-  Vector<long long> shape(in_shape);
+  Vector<std::int64_t> shape(in_shape);
   if (shape.size()==1 && shape[0]==-1) {
     shape.resize(0);
   }
@@ -1327,7 +1328,7 @@ coordsys::setdirection(const std::string& in_ref,
     xform(1,0) = 0.0; xform(1,1) = 1.0;
   } else {
     if (iv_xform.type() == ::casac::variant::DOUBLEVEC) {
-      Vector<long long> shape(iv_xform.arrayshape());
+      Vector<std::int64_t> shape(iv_xform.arrayshape());
       std::vector<double> xformVec = iv_xform.getDoubleVec();
       xform.resize(IPosition(shape));
       int i = 0;
@@ -1598,7 +1599,7 @@ coordsys::setlineartransform(const std::string& coordinateType,
     *_log << "You must specify the coordinate type" << LogIO::EXCEPTION;
   }
 
-  Vector<long long> shape(v_value.arrayshape());
+  Vector<std::int64_t> shape(v_value.arrayshape());
   if (shape.size() == 0) {
     *_log << "The value array is empty" << LogIO::EXCEPTION;
   }
@@ -2635,7 +2636,7 @@ coordsys::toabsmany(const ::casac::variant& value, const long isworld)
   Array<double> valueIn;
 
   if (value.type() == ::casac::variant::DOUBLEVEC) {
-    Vector<long long> value_shape(value.arrayshape());
+    Vector<std::int64_t> value_shape(value.arrayshape());
     std::vector<double> value_vec = value.getDoubleVec();
     valueIn.resize(IPosition(value_shape));
     int i = 0;
@@ -2829,7 +2830,7 @@ coordsys::topixelmany(const ::casac::variant& value)
   _setup(__func__);
 
   //
-  Vector<long long> value_shape(value.arrayshape());
+  Vector<std::int64_t> value_shape(value.arrayshape());
   std::vector<double> value_vec = value.getDoubleVec();
   Array<double> world;
   world.resize(IPosition(value_shape));
@@ -2994,7 +2995,7 @@ coordsys::torelmany(const ::casac::variant& value, const long isWorld)
   _setup(__func__);
 
   // form Array<Double> valueIn
-  Vector<long long> value_shape(value.arrayshape());
+  Vector<std::int64_t> value_shape(value.arrayshape());
   std::vector<double> value_vec = value.getDoubleVec();
   Array<double> valueIn;
   valueIn.resize(IPosition(value_shape));
@@ -3087,7 +3088,7 @@ record* coordsys::toworldmany(const variant& value) {
 	try {
 		  _setup(__func__);
 
-		Vector<long long> value_shape(value.arrayshape());
+		Vector<std::int64_t> value_shape(value.arrayshape());
 	    if(value.type() != variant::DOUBLEVEC) {
 	        *_log
 	  	      << "You must provide a vector of doubles."
