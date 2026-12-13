@@ -2559,38 +2559,60 @@ class asdm_spwids(test_base):
         # a quick sanity change that this is all spws from 0 through 16
         self.assertTrue(numpy.unique(ddidRef).tolist() == list(range(0,17)))
 
-        # select spectral window 3, which selects only these SPECTRAL_WINDOW_ID all from scan 1 : 1,3,5,7
-        spwMsPath = sdmname + ".spw.ms"
-        self.res = mysdm.toms(vis=spwMsPath, bdfflags=True, spwids=[1,3,5,7], overwrite=True)
-        self.assertTrue(self.res)
-        spwMain = table()
-        spwMain.open(spwMsPath)
-        ddidSpw = spwMain.getcol("DATA_DESC_ID")
-        self.assertTrue(numpy.unique(ddidSpw).tolist() == [1,3,5,7])
+        # do each of these with lazy False and True
 
-        # select the rows from each for comparison of DATA and FLAG column values
-        for this_id in [1,3,5,7]:
-            queryStr = f"DATA_DESC_ID={this_id}"
-            refId = refMain.query(queryStr)
-            spwId = spwMain.query(queryStr)
-            self.assertTrue(refId.nrows()==spwId.nrows())
-            self.assertTrue(numpy.array_equal(refId.getcol('DATA'), spwId.getcol('DATA')))
-            self.assertTrue(numpy.array_equal(refId.getcol('FLAG'), spwId.getcol('FLAG')))
-            refId.close()
-            spwId.close()
+        for dolazy in [False, True]:
 
-        spwMain.close()
+            # select spectral window 3, which selects only these SPECTRAL_WINDOW_ID all from scan 1 : 1,3,5,7
+            spwMsPath = sdmname + ".spw.ms"
+            self.res = mysdm.toms(vis=spwMsPath, lazy=dolazy, bdfflags=True, spwids=[1,3,5,7], overwrite=True)
+            self.assertTrue(self.res)
+            spwMain = table()
+            spwMain.open(spwMsPath)
+            ddidSpw = spwMain.getcol("DATA_DESC_ID")
+            self.assertTrue(numpy.unique(ddidSpw).tolist() == [1,3,5,7])
 
-        # test the special case needed for importasdm [0,-1] seelcts the entire range
-        # this should be identical to the null case
-        self.res = mysdm.toms(vis=spwMsPath, bdfflags=True, spwids=[0,-1], overwrite=True)
-        self.assertTrue(self.res)
-        spwMain.open(spwMsPath)
-        self.assertTrue(spwMain.nrows()==refMain.nrows())
-        ddidSpw = spwMain.getcol('DATA_DESC_ID')
-        self.assertTrue(numpy.array_equal(ddidRef,ddidSpw))
-        spwMain.close()
+            # select the rows from each for comparison of DATA and FLAG column values
+            for this_id in [1,3,5,7]:
+                queryStr = f"DATA_DESC_ID={this_id}"
+                refId = refMain.query(queryStr)
+                spwId = spwMain.query(queryStr)
+                self.assertTrue(refId.nrows()==spwId.nrows())
+                self.assertTrue(numpy.array_equal(refId.getcol('DATA'), spwId.getcol('DATA')))
+                self.assertTrue(numpy.array_equal(refId.getcol('FLAG'), spwId.getcol('FLAG')))
+                refId.close()
+                spwId.close()
 
+            spwMain.close()
+
+            # test the special case needed for importasdm [0,-1] seelcts the entire range
+            # this should be identical to the null case
+            self.res = mysdm.toms(vis=spwMsPath, lazy=dolazy, bdfflags=True, spwids=[0,-1], overwrite=True)
+            self.assertTrue(self.res)
+            spwMain.open(spwMsPath)
+            self.assertTrue(spwMain.nrows()==refMain.nrows())
+            ddidSpw = spwMain.getcol('DATA_DESC_ID')
+            self.assertTrue(numpy.array_equal(ddidRef,ddidSpw))
+            spwMain.close()
+
+            # it's not an error to select past the end
+            self.res = mysdm.toms(vis=spwMsPath, lazy=dolazy, spwids=[16,99], bdfflags=True, overwrite=True)
+            self.assertTrue(self.res)
+            spwMain.open(spwMsPath)
+            uniqueDd = numpy.unique(spwMain.getcol("DATA_DESC_ID"))
+            self.assertTrue(uniqueDd.tolist() == [10,12,14,16])
+            spwMain.close()
+
+            # this selects all spws
+            self.res = mysdm.toms(vis=spwMsPath, lazy=dolazy, spwids=-1, bdfflags=True, overwrite=True)
+            self.assertTrue(self.res)
+            spwMain.open(spwMsPath)
+            ddidSpw = spwMain.getcol('DATA_DESC_ID')
+            self.assertTrue(numpy.array_equal(ddidRef, ddidSpw))
+            spwMain.close()
+
+        # end of dolazy loop
+        
         # incompatible selection, these spwids are not in scvan 1
         self.res = mysdm.toms(vis=spwMsPath, scans="0:1", bdfflags=True, spwids=[11,12], overwrite=True)
         self.assertTrue(self.res)
@@ -2605,22 +2627,6 @@ class asdm_spwids(test_base):
         except Exception as instance:
             exceptionSeen = True
         self.assertTrue(exceptionSeen)
-
-        # it's not an error to select past the end
-        self.res = mysdm.toms(vis=spwMsPath, spwids=[16,99], bdfflags=True, overwrite=True)
-        self.assertTrue(self.res)
-        spwMain.open(spwMsPath)
-        uniqueDd = numpy.unique(spwMain.getcol("DATA_DESC_ID"))
-        self.assertTrue(uniqueDd.tolist() == [10,12,14,16])
-        spwMain.close()
-
-        # this selects all spws
-        self.res = mysdm.toms(vis=spwMsPath, spwids=-1, bdfflags=True, overwrite=True)
-        self.assertTrue(self.res)
-        spwMain.open(spwMsPath)
-        ddidSpw = spwMain.getcol('DATA_DESC_ID')
-        self.assertTrue(numpy.array_equal(ddidRef, ddidSpw))
-        spwMain.close()
 
         # this is an exceptione
         exceptionSeen = False

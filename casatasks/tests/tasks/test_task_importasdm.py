@@ -4091,37 +4091,41 @@ class asdm_import_spws(test_base):
         self.res = importasdm(asdm=sdmPath, vis="ref.ms", bdfflags=True)
         self.assertEqual(self.res, None)
 
-        # a single SPW
+        # test each of these with lazy False and True
+        for dolazy in [False, True]:
+            # a single SPW
         
-        # select SPW 14 -> also gets 10, 12, 16
-        self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", bdfflags=True, spw=14)
-        self.assertEqual(self.res, None)
+            # select SPW 14 -> also gets 10, 12, 16
+            self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", lazy=dolazy, bdfflags=True, spw=14)
+            self.assertEqual(self.res, None)
+            
+            self.check_main_spw("ref.ms", "spw_sel.ms", [10,12,14,16])
 
-        self.check_main_spw("ref.ms", "spw_sel.ms", [10,12,14,16])
+            shutil.rmtree("spw_sel.ms")
+            shutil.rmtree("spw_sel.ms.flagversions")
 
-        shutil.rmtree("spw_sel.ms")
-        shutil.rmtree("spw_sel.ms.flagversions")
+            # all SPWs using the "-1" syntax
+            self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", lazy=dolazy, bdfflags=True, spw="-1")
+            self.assertEqual(self.res, None)
 
-        # all SPWs using the "-1" syntax
-        self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", bdfflags=True, spw="-1")
-        self.assertEqual(self.res, None)
+            self.check_main_spw("ref.ms", "spw_sel.ms", [])
 
-        self.check_main_spw("ref.ms", "spw_sel.ms", [])
+            shutil.rmtree("spw_sel.ms")
+            shutil.rmtree("spw_sel.ms.flagversions")
 
-        shutil.rmtree("spw_sel.ms")
-        shutil.rmtree("spw_sel.ms.flagversions")
+            # a range to the end, plus 1/2 of the SPWs in the first set by selecting spw=3
+            # 3 -> 1,3,5,7
+            # 12: -> 9,10,11,12,13,14,15,16
+            self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", lazy=dolazy, bdfflags=True, spw="3,12~")
+            self.assertEqual(self.res, None)
 
-        # a range to the end, plus 1/2 of the SPWs in the first set by selecting spw=3
-        # 3 -> 1,3,5,7
-        # 12: -> 9,10,11,12,13,14,15,16
-        self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", bdfflags=True, spw="3,12~")
-        self.assertEqual(self.res, None)
+            self.check_main_spw("ref.ms", "spw_sel.ms", [1,3,5,7,9,10,11,12,13,14,15,16])
 
-        self.check_main_spw("ref.ms", "spw_sel.ms", [1,3,5,7,9,10,11,12,13,14,15,16])
+            shutil.rmtree("spw_sel.ms")
+            shutil.rmtree("spw_sel.ms.flagversions")
 
-        shutil.rmtree("spw_sel.ms")
-        shutil.rmtree("spw_sel.ms.flagversions")
-
+        # end of dolazy loop
+        
         # an incompatible combination of spw and scan selection
         # scan 7 only has spws 0,1,2,3,4,5,6,7,8
         self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", bdfflags=True, scans="0:7", spw="12")
