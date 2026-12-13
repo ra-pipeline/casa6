@@ -467,18 +467,21 @@ class advisechansel_test(sutest_base):
         su = synthesisutils()
         inputms ='alma_ephemobj_icrs.ms'
         tol  = 122070.3125 # chan width in Hz
-        refdict = {'freqend': {'unit': 'Hz', 'value': 220344661518.86124}, 'freqstart': {'unit': 'Hz', 'value': 220295510184.3427}}
+        # Reference values with uncached dUT1 corrections (casacore PR #1563).
+        refdict = {'freqend': {'unit': 'Hz', 'value': 220344661518.8612}, 'freqstart': {'unit': 'Hz', 'value': 220295510184.34268}}
         res = su.advisechansel(freqframe='SOURCE', fieldid=1, getfreqrange=True, spwselection='2:251~652', ephemtable='TRACKFIELD', msname=inputms)   
         shutil.copytree(inputms+'/FIELD/EPHEM0_Uranus_57362.91000000.tab', 'external_EPHEM0_Uranus_57362.91000000.tab')
         resext = su.advisechansel(freqframe='SOURCE', fieldid=1, getfreqrange=True, spwselection='2:251~652',  ephemtable='external_EPHEM0_Uranus_57362.91000000.tab', msname=inputms)   
      
         shutil.rmtree('external_EPHEM0_Uranus_57362.91000000.tab')
 
-        # res and resext should be identical as it effectively uses the same ephem table
-        self.assertEqual(res['freqstart']['value'], refdict['freqstart']['value'])
-        self.assertEqual(res['freqend']['value'], refdict['freqend']['value'])
-        self.assertEqual(resext['freqstart']['value'], refdict['freqstart']['value'])
-        self.assertEqual(resext['freqend']['value'], refdict['freqend']['value'])
+        # Allow platform rounding within 1 mHz when comparing to the reference.
+        frequency_tolerance_hz = 1e-3
+        self.assertAlmostEqual(res['freqstart']['value'], refdict['freqstart']['value'], delta=frequency_tolerance_hz)
+        self.assertAlmostEqual(res['freqend']['value'], refdict['freqend']['value'], delta=frequency_tolerance_hz)
+        # The attached ephemeris and its identical external copy must agree exactly.
+        self.assertEqual(res['freqstart'], resext['freqstart'])
+        self.assertEqual(res['freqend'], resext['freqend'])
 
         # or alternatively use the default table of the object known by CASA
         resdef = su.advisechansel(freqframe='SOURCE', fieldid=1, getfreqrange=True, spwselection='2:251~652', ephemtable='Uranus', msname=inputms)   
