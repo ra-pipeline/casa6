@@ -25,6 +25,7 @@
 //#
 //# $Id: tRegionHandler.cc 20600 2009-05-11 09:33:40Z gervandiepen $
 
+#include <string>
 #include <imageanalysis/Regions/CasacRegionManager.h>
 
 #include <casa/OS/EnvVar.h>
@@ -36,7 +37,7 @@
 
 using namespace casa;
 
-void writeTestString(const String& test) {
+void writeTestString(const std::string& test) {
     cout << "\n" << "*** " << test << " ***" << endl;
 }
 
@@ -63,16 +64,16 @@ void compVecs(Vector<Double>& got, Vector<Double>& exp) {
 }
 
 int main() {
-	String *parts = new String[2];
-	split(EnvironmentVariable::get("CASAPATH"), parts, 2, String(" "));
-	String datadir = parts[0] + "/data/regression/unittest/imageanalysis/Regions/";
+	std::string *parts = new std::string[2];
+	split(EnvironmentVariable::get("CASAPATH"), parts, 2, std::string(" "));
+	std::string datadir = parts[0] + "/data/regression/unittest/imageanalysis/Regions/";
 	delete [] parts;
 
 	  const ImageInterface<Float> *myImage = new FITSImage(datadir + "imregion.fits");
 	  const ImageInterface<Float> *myImageNoSpec = new FITSImage(datadir + "imregion_nospec.fits");
 	  const ImageInterface<Float> *myImageDirOnly = new FITSImage(datadir + "imregion_dironly.fits");
 
-	  String test, diagnostics, stokes, chans, box;
+	  std::string test, diagnostics, stokes, chans, box;
 	  uInt nSelectedChannels;
 	  Vector<uInt> chanEndPoints, polEndPoints;
 	  CasacRegionManager::StokesControl stokesControl;
@@ -792,7 +793,7 @@ int main() {
 		  {
 			  CasacRegionManager rm(myImageDirOnly->coordinates());
 			  IPosition imShape = myImageDirOnly->shape();
-			  String imname = myImageDirOnly->name();
+			  std::string imname = myImageDirOnly->name();
 			  diagnostics = "";
 			  nSelectedChannels = 0;
 			  stokes = "";
@@ -836,7 +837,7 @@ int main() {
 			  chans = "";
 			  stokesControl = CasacRegionManager::USE_ALL_STOKES;
 			  box = "";
-			  String region = "box[[1pix, 1pix], [4pix, 4pix]]";
+			  std::string region = "box[[1pix, 1pix], [4pix, 4pix]]";
 			  writeTestString("Test CAS-3603 fix");
 			  regRec = rm.fromBCS(
 			      diagnostics, nSelectedChannels, stokes,
@@ -862,11 +863,11 @@ int main() {
 		  {
 			  writeTestString("Test setSpectralRanges does the right thing when region record supplied.");
 			  uInt nSelectedChannels;
-			  String regionName = "";
-			  String box = "";
+			  std::string regionName = "";
+			  std::string box = "";
 			  regRec = rm.fromBCS(
 			      diagnostics, nSelectedChannels, stokes,
-			      0, regionName, String("5~10,15,18"),
+			      0, regionName, std::string("5~10,15,18"),
 			      CasacRegionManager::USE_ALL_STOKES, box,
 			      imShape
 			  );

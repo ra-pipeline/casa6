@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <casa/iostream.h>
 #include <casa/aips.h>
 #include <coordinates/Coordinates/CoordinateUtil.h>
@@ -36,23 +37,23 @@
 using namespace std;
 using namespace casacore;
 
-Bool copyImages(const String& dirname, Vector<String>& images){
+Bool copyImages(const std::string& dirname, Vector<std::string>& images){
   
   {
     File elfil(dirname);
     if(elfil.exists()){
-      String command = "rm -rf "+dirname;  
+      std::string command = "rm -rf "+dirname;
       system(command.c_str());
 
     }
   }
   Directory eldir(dirname);
   eldir.create();
-  String rootdir=eldir.path().absoluteName();
+  std::string rootdir=eldir.path().absoluteName();
   for (uInt k=0; k< images.nelements(); ++k){
     Path elpath(images[k]);
-    String newimage=rootdir+"/"+elpath.baseName();
-    system(String("cp -rf "+images[k]+ " "+ newimage).c_str());
+    std::string newimage=rootdir+"/"+elpath.baseName();
+    system(std::string("cp -rf "+images[k]+ " "+ newimage).c_str());
     
   }
 
@@ -60,7 +61,7 @@ Bool copyImages(const String& dirname, Vector<String>& images){
 
 }
 
-Bool testImage(const String& image){
+Bool testImage(const std::string& image){
   LatticeBase * latt=nullptr;
   latt=ImageOpener::openImage(image);
   AlwaysAssertExit(latt);
@@ -129,7 +130,7 @@ int main() {
 	ml3.pixelMask().put(lc.getMask());
       }
       }
-      Vector<String> images(3);
+      Vector<std::string> images(3);
       images[0]="tImageConcat_tmp1.img";
       images[1]="tImageConcat_tmp2.img";
       images[2]="virtualConcat1.image";

@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <synthesis/MeasurementEquations/Simulator.h>
@@ -39,7 +40,7 @@ class MakeMS {
 
 public:
 
-    static inline void makems( casacore::String msname, casacore::MDirection thedir, casacore::Double freq=1.5e9,
+    static inline void makems( std::string msname, casacore::MDirection thedir, casacore::Double freq=1.5e9,
                         casacore::Double chanwidth=1e6, casacore::Int nchan=100, casacore::Int nInteg=200 ) {
 
         std::vector<Double> stnx={ 41.1100006,  134.110001,   268.309998,  439.410004,  
@@ -66,17 +67,17 @@ public:
         xpos *=5.0; ypos *=5.0;
         xpos-=mean(xpos); ypos-=mean(ypos); zpos-=mean(zpos);
         Vector<Double> diam(27, 25.0);
-        Vector<String> antnames(27, "EVLA");
-        Vector<String> padnames(27, "KotZot");
+        Vector<std::string> antnames(27, "EVLA");
+        Vector<std::string> padnames(27, "KotZot");
         for ( Int k=0; k <27; ++k ) {
-            antnames[k] =antnames[k]+ casacore::String(casacore::ValueToString(k));
-            padnames[k]=padnames[k]+casacore::String(casacore::ValueToString(k));
+            antnames[k] =antnames[k]+ std::string(casacore::ValueToString(k));
+            padnames[k]=padnames[k]+std::string(casacore::ValueToString(k));
         }
         MPosition obsPos;
         casacore::MeasTable::Observatory(obsPos, "EVLA");
         Simulator sm(msname);
         sm.setconfig( "EVLA", xpos, ypos, zpos, diam, Vector<Double>(27,0.0), 
-                      Vector<String>(27, "ALT-AZ"), antnames, padnames, "local", obsPos );
+                      Vector<std::string>(27, "ALT-AZ"), antnames, padnames, "local", obsPos );
   
         sm.setspwindow( "Bandobast", Quantity(freq, "Hz"), Quantity(chanwidth, "Hz"),
                         Quantity(chanwidth, "Hz"), MFrequency::LSRK,  nchan, "RR RL LR LL" );
@@ -85,7 +86,7 @@ public:
         MDirection thedir_hadec=MDirection::Convert(thedir, MDirection::Ref(MDirection::HADEC, mframe))();
         MEpoch lst=MEpoch::Convert(refdate, MEpoch::Ref(MEpoch::LAST, mframe))();
         MEpoch refepo(lst.get("d")-thedir_hadec.getValue().getLong("d"), MEpoch::UTC);
-        sm.setfeed("perfect R L", Vector<Double>(), Vector<Double>(), Vector<String>(1, ""));
+        sm.setfeed("perfect R L", Vector<Double>(), Vector<Double>(), Vector<std::string>(1, ""));
         sm.setlimits(0.01, Quantity(10.0, "deg"));
         sm.setauto(0.0);
         sm.setfield("2C666", thedir, "T", Quantity(0.0, "m"));

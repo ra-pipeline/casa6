@@ -25,6 +25,7 @@
 //#
 //# $Id: tNewCalTable.cc 18164 2012-02-13 00:55:19Z george.moellenbrock $
 
+#include <string>
 #include <synthesis/CalTables/NewCalTable.h>
 #include <casa/Arrays/Cube.h>
 #include <casa/Exceptions/Error.h>
@@ -42,13 +43,13 @@ Bool foundError = false;
 
 void doTest1 () 
 {
-  String casapath = getenv("CASAPATH");
-  String datapath = casapath.substr(0,casapath.find(" "));
-  String msdata = "/data/regression/unittest/clean/point_spw1.ms";
+  std::string casapath = getenv("CASAPATH");
+  std::string datapath = casapath.substr(0,casapath.find(" "));
+  std::string msdata = "/data/regression/unittest/clean/point_spw1.ms";
 
-  String msname=datapath+msdata;
+  std::string msname=datapath+msdata;
 
-  String tableName("tCTGenericFill");
+  std::string tableName("tCTGenericFill");
   NewCalTable ct(tableName,VisCalEnum::COMPLEX,"T Jones",msname,true);
 
   Int nAnt(5);  // from the above ms

@@ -27,6 +27,7 @@
 //#
 //# $Id: tImageInfo.cc 20491 2009-01-16 08:33:56Z gervandiepen $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/Image2DConvolver.h>
 
 #include <casa/Arrays/ArrayMath.h>
@@ -43,15 +44,15 @@ using namespace casa;
 int main() {
 	LogIO log;
 	try {
-		String casapath = EnvironmentVariable::get("CASAPATH");
+		std::string casapath = EnvironmentVariable::get("CASAPATH");
 		if (casapath.empty()) {
 			cerr << "CASAPATH env variable not defined. Can't find fixtures. Did you source the casainit.(c)sh file?" << endl;
 			return 1;
 		}
 
-		String *parts = new String[2];
-		split(casapath, parts, 2, String(" "));
-		String datadir = parts[0] + "/data/regression/unittest/imageanalysis/ImageAnalysis/";
+		std::string *parts = new std::string[2];
+		split(casapath, parts, 2, std::string(" "));
+		std::string datadir = parts[0] + "/data/regression/unittest/imageanalysis/ImageAnalysis/";
 		delete [] parts;
 
 		{
@@ -118,7 +119,7 @@ int main() {
 			const Double fac = 4*std::log(2);
 			cout << "*** Test targetres parameter for single beam image" << endl;
 			CoordinateSystem csys = CoordinateUtil::defaultCoords2D();
-			csys.setWorldAxisUnits(Vector<String>(2, "arcsec"));
+			csys.setWorldAxisUnits(Vector<std::string>(2, "arcsec"));
 			csys.setIncrement(Vector<Double>(2, 1.0));
 			SPIIF tim(new TempImage<Float>(TiledShape(IPosition(2, 100, 100)), csys));
 			tim->setUnits("Jy/beam");

@@ -27,6 +27,7 @@
  *  Created on: Oct 9, 2019
  *      Author: kgolap
  */
+#include <string>
 #include <synthesis/ImagerObjects/CubeMakeImageAlgorithm.h>
 #include "MakeMS.h"
 #include <synthesis/ImagerObjects/SynthesisImagerVi2.h>
@@ -41,7 +42,7 @@ int main()
 	
 	
 	
-	String msname("TestCube.ms");
+	std::string msname("TestCube.ms");
 	const Int numchan=10;
 	MDirection phasecenter;
 	Quantity freqBeg;
@@ -79,10 +80,10 @@ int main()
 		imSel.imsize.resize(2); imSel.imsize.set(100);
 		imSel.cellsize.resize(2); imSel.cellsize.set( Quantity(10.0,"arcsec") );
 		imSel.stokes="I";imSel.phaseCenter=phasecenter;imSel.phaseCenterFieldId=-1;
-		imSel.projection=Projection::SIN;imSel.useNCP=False;imSel.startModel=Vector<String>(0);
+		imSel.projection=Projection::SIN;imSel.useNCP=False;imSel.startModel=Vector<std::string>(0);
 		imSel.overwrite=False;imSel.pseudoi=False;imSel.nchan=numchan;imSel.mode="cube";
 		imSel.start="";imSel.step="";imSel.chanStart=0;imSel.chanStep=1;    imSel.freqStart=freqBeg;imSel.freqStep=freqWidth;imSel.velStart=Quantity(0,"");
-        imSel.velStep=Quantity(0,"");imSel.veltype=String("radio");
+        imSel.velStep=Quantity(0,"");imSel.veltype=std::string("radio");
         imSel.restFreq=Vector<Quantity>(1,Quantity(1.420, "GHz"));
         imSel.refFreq = Quantity(0,"Hz");imSel.frame = ""; imSel.freqFrame=MFrequency::LSRK;imSel.sysvel="";imSel.sysvelframe=""; imSel.sysvelvalue=Quantity(0.0,"m/s");imSel.nTaylorTerms=1;imSel.deconvolver="hogbom";
 	}	

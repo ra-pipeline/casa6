@@ -27,6 +27,7 @@
  *  test binaryDilation
  */
 
+#include <string>
 #include <casacore/images/Images/ImageUtilities.h>
 #include <casa/iostream.h>
 #include <casa/aips.h>
@@ -58,8 +59,8 @@ int main(int argc, char **argv)
 
     Timer timer;
 
-    String imagename, constraintimagename;
-    String outMaskName("testBinaryDilationOut.im");
+    std::string imagename, constraintimagename;
+    std::string outMaskName("testBinaryDilationOut.im");
     CoordinateSystem csys;
     IPosition shape;
 

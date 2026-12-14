@@ -23,6 +23,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <casa/aips.h>
 #include <imageanalysis/Annotations/RegionTextList.h>
 #include <imageanalysis/Annotations/AnnCircle.h>
@@ -45,20 +46,20 @@ int main () {
 		CoordinateSystem csys = CoordinateUtil::defaultCoords4D();
 		Vector<Double> refVal = csys.referenceValue();
 		cout << refVal << endl;
-		Vector<String> units = csys.worldAxisUnits();
+		Vector<std::string> units = csys.worldAxisUnits();
 		units[0] = units[1] = "rad";
 		csys.setWorldAxisUnits(units);
 		refVal[0] = 4.296556;
 		refVal[1] = 0.240673;
 		csys.setReferenceValue(refVal);
 		AnnotationBase::unitInit();
-		String *parts = new String[2];
-		split(EnvironmentVariable::get("CASAPATH"), parts, 2, String(" "));
-		String goodFile = parts[0]
+		std::string *parts = new std::string[2];
+		split(EnvironmentVariable::get("CASAPATH"), parts, 2, std::string(" "));
+		std::string goodFile = parts[0]
 		    + "/data/regression/unittest/imageanalysis/Annotations/goodAsciiAnnotationsFile.txt";
-		String imageName = parts[0]
+		std::string imageName = parts[0]
 		    + "/data/regression/unittest/imageanalysis/Annotations/test.im";
-		String circleFile = parts[0]
+		std::string circleFile = parts[0]
 		    + "/data/regression/unittest/imageanalysis/Annotations/circle.crtf";
 		delete [] parts;
 

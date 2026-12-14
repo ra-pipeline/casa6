@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <components/ComponentModels/ComponentList.h>
 #include <components/ComponentModels/ComponentShape.h>
@@ -59,7 +60,7 @@ main(int argc, char **argv){
     
     MeasurementSet myms(argv[1],Table::Update);
 
-    String spwsel=String("*");
+    std::string spwsel=std::string("*");
     MSSelection selector;
     //selector.setFieldExpr(MSSelection::indexExprStr(field));
     selector.setSpwExpr(spwsel);

@@ -1,6 +1,7 @@
 
 // -----------------------------------------------------------------------------
 
+#include <string>
 #include <cstdlib>
 
 #include <math.h>
@@ -59,7 +60,7 @@ int main( void ) {
 
   // Initialize the polarization (feed) abscissa
 
-  Vector<String> oFeed( uiNumPol );
+  Vector<std::string> oFeed( uiNumPol );
   oFeed[0] = "R";
   oFeed[1] = "L";
 

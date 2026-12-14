@@ -25,6 +25,8 @@
 //#
 //# $Id: tPointShape.cc 18093 2004-11-30 17:51:10Z ddebonis $
 
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casa/aips.h>
 #include <components/ComponentModels/PointShape.h>
 #include <components/ComponentModels/ComponentType.h>
@@ -206,7 +208,7 @@ int main() {
 	throw(AipsError("Incorrect parameter vector exception NOT thrown"));
       }
       catch (AipsError x) {
-	if(!x.getMesg().contains("newParms.nelements() == nParameters()")) {
+	if(!casacore::StringContains(x.getMesg(), "newParms.nelements() == nParameters()")) {
 	  throw;
 	}
       }
@@ -216,7 +218,7 @@ int main() {
 	throw(AipsError("Incorrect parameter vector exception NOT thrown"));
       }
       catch (AipsError x) {
-	if(!x.getMesg().contains("newErrors.nelements() == nParameters()")) {
+	if(!casacore::StringContains(x.getMesg(), "newErrors.nelements() == nParameters()")) {
 	  throw;
 	}
       }
@@ -224,13 +226,13 @@ int main() {
       cout << "Passed the parameter interface test" << endl;
     }
     {
-      String errorMsg;
+      std::string errorMsg;
       Record rec;
       shapePtr->toRecord(errorMsg, rec);
       AlwaysAssert(errorMsg.length() == 0, AipsError);
       AlwaysAssert(rec.isDefined("type"), AipsError);
       AlwaysAssert(rec.isDefined("direction"), AipsError);
-      String type;
+      std::string type;
       rec.get(RecordFieldId("type"), type);
       AlwaysAssert(type == "Point", AipsError);
       Record dirRec = rec.asRecord(RecordFieldId("direction"));

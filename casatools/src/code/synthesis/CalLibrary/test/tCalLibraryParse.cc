@@ -23,6 +23,8 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/casa/aips.h>
 #include <synthesis/CalLibrary/CalLibraryTools.h>
 #include <casacore/casa/Containers/Record.h>
@@ -33,7 +35,7 @@ using namespace casacore;
 using namespace casa;
 using namespace std;
 
-int parseString(String callibString, Bool testString=true) {
+int parseString(std::string callibString, Bool testString=true) {
   /* Return value of 1 = parsing succeeded */
   try {
     cout << "\ntCalLibraryParse STRING " << endl;
@@ -79,7 +81,7 @@ int parseString(String callibString, Bool testString=true) {
   }
 }
 
-int parseFile(String callibName) {
+int parseFile(std::string callibName) {
   /* Return value of 1 = parsing succeeded */
   cout << "\ntCalLibraryParse FILE " << callibName << endl;
 
@@ -132,7 +134,7 @@ int parseFile(String callibName) {
 
 int main(int argc, const char* argv[])
 {
-    String callib;
+    std::string callib;
     if (argc == 2) {
         callib = argv[1];
         if (casacore::StringContains(callib, "="))
@@ -140,15 +142,15 @@ int main(int argc, const char* argv[])
         else
             parseFile(callib);
     } else {
-        String cal1 = "caltable='ngc5921.bcal' calwt=false tinterp='nearest'";
-        String cal2 = "caltable='ngc5921.fluxscale' calwt=T tinterp='nearest' fldmap='nearest'";
-        String cal3 = "caltable='ngc5921.gcal' calwt=true field='0' tinterp='nearest' fldmap=[0]";
-        String cal4 = "calwt=false field='1,2' tinterp='linear' fldmap=[0,1,1,3] caltable='ngc5921.gcal'";
-        String cal5 = "# this is a comment";
+        std::string cal1 = "caltable='ngc5921.bcal' calwt=false tinterp='nearest'";
+        std::string cal2 = "caltable='ngc5921.fluxscale' calwt=T tinterp='nearest' fldmap='nearest'";
+        std::string cal3 = "caltable='ngc5921.gcal' calwt=true field='0' tinterp='nearest' fldmap=[0]";
+        std::string cal4 = "calwt=false field='1,2' tinterp='linear' fldmap=[0,1,1,3] caltable='ngc5921.gcal'";
+        std::string cal5 = "# this is a comment";
 
         int ok_string = parseString(cal1);
 
-        String multistring = cal1 + "," + cal2;
+        std::string multistring = cal1 + "," + cal2;
         // Don't check Record, just make sure it parses without error
         int ok_string2 = parseString(multistring, false);
 

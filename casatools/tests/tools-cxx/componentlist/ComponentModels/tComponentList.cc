@@ -25,6 +25,8 @@
 //#
 //# $Id: tComponentList.cc 19477 2006-06-15 22:32:06Z kgolap $
 
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casa/aips.h>
 #include <components/ComponentModels/ComponentList.h>
 #include <components/ComponentModels/ComponentType.h>
@@ -105,7 +107,7 @@ int main() {
       }
 
 
-      String error;
+      std::string error;
       Record myrecord;
       Bool ok=mymodel.toRecord(error, myrecord);
       ComponentList model;
@@ -338,18 +340,18 @@ int main() {
 // 		   AipsError);
 
        cout << "Passed the sampling & projection tests" << endl;
-       crux.rename(Path(String("tComponentList_tmp.model")), Table::New);
+       crux.rename(Path(std::string("tComponentList_tmp.model")), Table::New);
        //       image.table().markForDelete();
     }
      {
        // Create a model by reading the previous one from disk
-       Path path0(String("tComponentList_tmp.model"));
+       Path path0(std::string("tComponentList_tmp.model"));
        ComponentList model0(path0);
        AlwaysAssert(model0.nelements()==6, AipsError);
 //
        AlwaysAssert(model0.component(2).shape().type()==ComponentType::POINT, AipsError);
        AlwaysAssert(model0.component(3).shape().type()==ComponentType::GAUSSIAN, AipsError);
-       model0.rename(Path(String("tComponentList_tmp_renamed.model")));
+       model0.rename(Path(std::string("tComponentList_tmp_renamed.model")));
        model0.component(1).flux().convertUnit("WU");
        model0.component(2).flux().convertUnit("WU");
        model0.component(3).flux().convertUnit("WU");
@@ -359,13 +361,13 @@ int main() {
      }
     {
       // Check that the Table has been renamed and not copied
-      AlwaysAssert(Table::isWritable(String("tComponentList_tmp.model")) == false,
+      AlwaysAssert(Table::isWritable(std::string("tComponentList_tmp.model")) == false,
   		   AipsError);
-      AlwaysAssert(Table::isReadable(String("tComponentList_tmp.model")) == false,
+      AlwaysAssert(Table::isReadable(std::string("tComponentList_tmp.model")) == false,
   		   AipsError);
 
       // Open (readonly) the renamed model and copy it so we can mess with.
-      Path path0(String("tComponentList_tmp_renamed.model"));
+      Path path0(std::string("tComponentList_tmp_renamed.model"));
       const ComponentList model0(path0,true);
       AlwaysAssert(model0.nelements() == 6, AipsError);
       AlwaysAssert(model0.component(2).shape().type() == ComponentType::POINT,
@@ -376,7 +378,7 @@ int main() {
       try {
   	RO_Model.remove(0);
       } catch (AipsError x) {
- 	if (!x.getMesg().contains("ROFlag == false")) {
+        if (!casacore::StringContains(x.getMesg(), "ROFlag == false")) {
  	  cout << x.getMesg() << endl << "FAIL" << endl;
  	  return 1;
   	}
@@ -406,14 +408,14 @@ int main() {
 		   ComponentType::POINT, AipsError);
       AlwaysAssert(RW_Model.component(2).shape().type() == 
 		   ComponentType::GAUSSIAN, AipsError);
-      RW_Model.rename(Path(String("tComponentList_tmp_copied.model")));
+      RW_Model.rename(Path(std::string("tComponentList_tmp_copied.model")));
       cout << "Passed the Table reading/writing tests" << endl;
     }
     {
-      Path path0(String("tComponentList_tmp_renamed.model"));
+      Path path0(std::string("tComponentList_tmp_renamed.model"));
       ComponentList original(path0);
 //
-      Path path1(String("tComponentList_tmp_copied.model"));
+      Path path1(std::string("tComponentList_tmp_copied.model"));
       ComponentList modified(path1, false);
 //
       AlwaysAssert(original.nelements() == 6, AipsError);

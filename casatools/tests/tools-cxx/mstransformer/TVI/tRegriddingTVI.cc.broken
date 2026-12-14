@@ -21,6 +21,7 @@
 //# $Id: $
 
 
+#include <string>
 #include "tRegriddingTVI.h"
 
 using namespace std;
@@ -38,8 +39,8 @@ using namespace casa::vi;
 // -----------------------------------------------------------------------
 void RegriddingTVITest::generateTestFile()
 {
-    String path("");
-    if (autoMode_p) path = String("/data/regression/unittest/mstransform/");
+    std::string path("");
+    if (autoMode_p) path = std::string("/data/regression/unittest/mstransform/");
     copyTestFile(path,inpFile_p,testFile_p);
 
     return;
@@ -50,8 +51,8 @@ void RegriddingTVITest::generateTestFile()
 // -----------------------------------------------------------------------
 void RegriddingTVITest::generateReferenceFile()
 {
-    String path("");
-    if (autoMode_p) path = String("/data/regression/unittest/mstransform/");
+    std::string path("");
+    if (autoMode_p) path = std::string("/data/regression/unittest/mstransform/");
     copyTestFile(path,inpFile_p,referenceFile_p);
 
     return;
@@ -85,9 +86,9 @@ void RegriddingTVITest::initReferenceConfiguration(Record &configuration)
 // -----------------------------------------------------------------------
 RegriddingTVITest::RegriddingTVITest(): FreqAxisTVITest ()
 {
-    inpFile_p = String("CAS-7382.ms");
-    testFile_p = String("CAS-7382.ms.test");
-    referenceFile_p = String("CAS-7382.ms.ref");
+    inpFile_p = std::string("CAS-7382.ms");
+    testFile_p = std::string("CAS-7382.ms.test");
+    referenceFile_p = std::string("CAS-7382.ms.ref");
 
     Record configuration;
     configuration.define ("spw", "1");
@@ -97,7 +98,7 @@ RegriddingTVITest::RegriddingTVITest(): FreqAxisTVITest ()
     configuration.define ("interpolation", "linear");
     configuration.define ("restfreq", "349.45370GHz");
     configuration.define ("outframe", "SOURCE");
-    configuration.define ("datacolumn", String("ALL"));
+    configuration.define ("datacolumn", std::string("ALL"));
     configuration.define ("reindex", false);
 
     init(configuration);

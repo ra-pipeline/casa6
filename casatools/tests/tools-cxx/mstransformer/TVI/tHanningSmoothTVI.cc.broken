@@ -21,6 +21,7 @@
 //# $Id: $
 
 
+#include <string>
 #include "tHanningSmoothTVI.h"
 #include <msvis/MSVis/PassThroughTVI.h>
 
@@ -39,8 +40,8 @@ using namespace casa::vi;
 // -----------------------------------------------------------------------
 void HanningSmoothTVITest::generateTestFile()
 {
-    String path("");
-    if (autoMode_p) path = String("/data/regression/unittest/flagdata/");
+    std::string path("");
+    if (autoMode_p) path = std::string("/data/regression/unittest/flagdata/");
     copyTestFile(path,inpFile_p,testFile_p);
 
     return;
@@ -51,8 +52,8 @@ void HanningSmoothTVITest::generateTestFile()
 // -----------------------------------------------------------------------
 void HanningSmoothTVITest::generateReferenceFile()
 {
-    String path("");
-    if (autoMode_p) path = String("/data/regression/unittest/flagdata/");
+    std::string path("");
+    if (autoMode_p) path = std::string("/data/regression/unittest/flagdata/");
     copyTestFile(path,inpFile_p,referenceFile_p);
 
     return;
@@ -78,7 +79,7 @@ void HanningSmoothTVITest::initReferenceConfiguration(Record &configuration)
     refConfiguration_p.define ("inputms", referenceFile_p);
     refConfiguration_p.define ("reindex", false);
     refConfiguration_p.define ("hanning", true);
-    refConfiguration_p.define ("datacolumn", String("ALL"));
+    refConfiguration_p.define ("datacolumn", std::string("ALL"));
 
     return;
 }
@@ -88,9 +89,9 @@ void HanningSmoothTVITest::initReferenceConfiguration(Record &configuration)
 // -----------------------------------------------------------------------
 HanningSmoothTVITest::HanningSmoothTVITest(): FreqAxisTVITest ()
 {
-    inpFile_p = String("Four_ants_3C286.ms");
-    testFile_p = String("Four_ants_3C286.ms.test");
-    referenceFile_p = String("Four_ants_3C286.ms.ref");
+    inpFile_p = std::string("Four_ants_3C286.ms");
+    testFile_p = std::string("Four_ants_3C286.ms.test");
+    referenceFile_p = std::string("Four_ants_3C286.ms.ref");
 
     Record configuration;
     configuration.define ("spw", "1");

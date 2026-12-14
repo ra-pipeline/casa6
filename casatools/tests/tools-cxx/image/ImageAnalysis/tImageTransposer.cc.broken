@@ -25,6 +25,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageTransposer.h>
 
 #include <casa/OS/Directory.h>
@@ -40,13 +41,13 @@
 
 using namespace casa;
 
-void writeTestString(const String& test) {
+void writeTestString(const std::string& test) {
     cout << "\n" << "*** " << test << " ***" << endl;
 }
 
 void testException(
-	const String& test, const std::unique_ptr<ImageInterface<Float> > &image,
-	const String& order, const String outname
+	const std::string& test, const std::unique_ptr<ImageInterface<Float> > &image,
+	const std::string& order, const std::string outname
 ) {
 	writeTestString(test);
 	try {
@@ -58,8 +59,8 @@ void testException(
 }
 
 void testException(
-	const String& test, const std::unique_ptr<ImageInterface<Float> > &image,
-	const Vector<String>& order, const String outname
+	const std::string& test, const std::unique_ptr<ImageInterface<Float> > &image,
+	const Vector<std::string>& order, const std::string outname
 ) {
 	writeTestString(test);
 	try {
@@ -71,8 +72,8 @@ void testException(
 }
 
 void testException(
-	const String& test, const std::unique_ptr<ImageInterface<Float> > &image,
-	uInt order, const String outname
+	const std::string& test, const std::unique_ptr<ImageInterface<Float> > &image,
+	uInt order, const std::string outname
 ) {
 	writeTestString(test);
 	try {
@@ -99,7 +100,7 @@ void testBeam(
 
 void testNoReorder(
 	const std::unique_ptr<ImageInterface<Float> > &image,
-	const String& outname
+	const std::string& outname
 ) {
 	PagedImage<Float> outImage(outname);
 	AlwaysAssert(image->shape() == outImage.shape(), AipsError);
@@ -128,7 +129,7 @@ void testNoReorder(
 
 void test201Reordering(
 	const std::unique_ptr<ImageInterface<Float> > &image,
-	const String& outname
+	const std::string& outname
 ) {
 	PagedImage<Float> outImage(outname);
 	IPosition inShape = image->shape();
@@ -168,7 +169,7 @@ void test201Reordering(
 
 void test_20_1Reordering(
 	const std::unique_ptr<ImageInterface<Float> > &image,
-	const String& outname
+	const std::string& outname
 ) {
 	PagedImage<Float> outImage(outname);
 	IPosition inShape = image->shape();
@@ -216,11 +217,11 @@ int main() {
     pid_t pid = getpid();
     ostringstream os;
     os << "tImageReorderer_tmp_" << pid;
-    String dirName = os.str();
+    std::string dirName = os.str();
 	Directory workdir(dirName);
-	String *parts = new String[2];
-	split(EnvironmentVariable::get("CASAPATH"), parts, 2, String(" "));
-	String datadir = parts[0] + "/data/regression/unittest/imtrans/";
+	std::string *parts = new std::string[2];
+	split(EnvironmentVariable::get("CASAPATH"), parts, 2, std::string(" "));
+	std::string datadir = parts[0] + "/data/regression/unittest/imtrans/";
 	delete [] parts;
 	std::unique_ptr<ImageInterface<Float> > goodInputImage(
 		new FITSImage(datadir + "reorder_in.fits")
@@ -264,7 +265,7 @@ int main() {
 			"test specifying an axis number in order int not in the image throws an exception",
 			goodInputImage, 103, "out.im"
 		);
-		Vector<String> bogusOrder(2);
+		Vector<std::string> bogusOrder(2);
 		bogusOrder[0] = "d";
 		bogusOrder[1] = "r";
 		testException(
@@ -298,7 +299,7 @@ int main() {
 		workdir.create();
 		{
 			writeTestString("test no reordering using string of digits");
-			String outname = dirName + "/reorder_012_out.im";
+			std::string outname = dirName + "/reorder_012_out.im";
 			ImageTransposer reorderer(goodInputImage.get(), "012", outname);
 			reorderer.transpose();
 			testNoReorder(goodInputImage, outname);
@@ -306,14 +307,14 @@ int main() {
 
 		{
 			writeTestString("test \"201\" reordering using order string");
-			String outname = dirName +  "/reorder_201_out.im";
+			std::string outname = dirName +  "/reorder_201_out.im";
 			ImageTransposer reorderer(goodInputImage.get(), "201", outname);
 			reorderer.transpose();
 			test201Reordering(goodInputImage, outname);
 		}
 		{
 			writeTestString("test \"-20-1\" reordering using order string");
-			String outname = dirName +  "/reorder_-20-1_out.im";
+			std::string outname = dirName +  "/reorder_-20-1_out.im";
 			ImageTransposer reorderer(goodInputImage.get(), "-20-1", outname);
 			reorderer.transpose();
 			test_20_1Reordering(goodInputImage, outname);
@@ -321,7 +322,7 @@ int main() {
 
 		{
 			writeTestString("test no reordering using order int");
-			String outname = dirName + "/reorder_12_out.im";
+			std::string outname = dirName + "/reorder_12_out.im";
 			ImageTransposer reorderer(goodInputImage.get(), 12, outname);
 			reorderer.transpose();
 			testNoReorder(goodInputImage, outname);
@@ -329,7 +330,7 @@ int main() {
 
 		{
 			writeTestString("test reordering using order int");
-			String outname = dirName +  "/reorder_201_x_out.im";
+			std::string outname = dirName +  "/reorder_201_x_out.im";
 			ImageTransposer reorderer(goodInputImage.get(), 201, outname);
 			reorderer.transpose();
 			test201Reordering(goodInputImage, outname);
@@ -337,8 +338,8 @@ int main() {
 
 		{
 			writeTestString("test no reordering using vector of strings specification");
-			String outname = dirName + "/reorder_rdf_out.im";
-			Vector<String> order(3);
+			std::string outname = dirName + "/reorder_rdf_out.im";
+			Vector<std::string> order(3);
 			order[0] = "r";
 			order[1] = "d";
 			order[2] = "f";
@@ -348,13 +349,13 @@ int main() {
 		}
 
 		{
-			Vector<String> order(3);
+			Vector<std::string> order(3);
 			order[0] = "f";
 			order[1] = "r";
 			order[2] = "d";
 			ostringstream ostream;
 			ostream << dirName <<  "/reorder" << order << "_out.im";
-			String outname = ostream.str();
+			std::string outname = ostream.str();
 			ostream.str("");
 			ostream << "test " << order << " reordering";
 			writeTestString(ostream.str());
@@ -364,13 +365,13 @@ int main() {
 		}
 
 		{
-			Vector<String> order(3);
+			Vector<std::string> order(3);
 			order[0] = "-f";
 			order[1] = "r";
 			order[2] = "-d";
 			ostringstream ostream;
 			ostream << dirName <<  "/reorder" << order << "_out.im";
-			String outname = ostream.str();
+			std::string outname = ostream.str();
 			ostream.str("");
 			ostream << "test " << order << " reordering";
 			writeTestString(ostream.str());
@@ -380,13 +381,13 @@ int main() {
 		}
 
 		{
-			Vector<String> order(3);
+			Vector<std::string> order(3);
 			order[0] = "fr";
 			order[1] = "rig";
 			order[2] = "decl";
 			ostringstream ostream;
 			ostream << dirName <<  "/reorder" << order << "_out.im";
-			String outname = ostream.str();
+			std::string outname = ostream.str();
 			ostream.str("");
 			ostream << "test " << order << " reordering";
 			writeTestString(ostream.str());
@@ -396,13 +397,13 @@ int main() {
 		}
 
 		{
-			Vector<String> order(3);
+			Vector<std::string> order(3);
 			order[0] = "-fr";
 			order[1] = "rig";
 			order[2] = "-decl";
 			ostringstream ostream;
 			ostream << dirName <<  "/reorder" << order << "_out.im";
-			String outname = ostream.str();
+			std::string outname = ostream.str();
 			ostream.str("");
 			ostream << "test " << order << " reordering";
 			writeTestString(ostream.str());

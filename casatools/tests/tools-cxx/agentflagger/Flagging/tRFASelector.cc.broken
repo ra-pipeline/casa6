@@ -1,3 +1,4 @@
+#include <string>
 #include <flagging/Flagging/RFASelector.h>
 
 #include <msvis/MSVis/VisSet.h>
@@ -18,8 +19,8 @@ MeasurementSet create_ms()
     TableDesc simpleDesc = MS::requiredTableDesc();
 
     MS::addColumnToDesc(simpleDesc, MS::DATA, 2);
-    const Vector<String> coordCols(0);
-    const Vector<String> idCols(0);
+    const Vector<std::string> coordCols(0);
+    const Vector<std::string> idCols(0);
     simpleDesc.defineHypercolumn("TiledData", 
                                  3, stringToVector(MS::columnName(MS::DATA)),
                                  coordCols, idCols);
@@ -127,7 +128,7 @@ MeasurementSet create_ms()
         unsigned num_receptors = 2;
 
         Vector<Double>   receptorAngle(num_receptors);
-        Vector<String>   polarizationType(num_receptors);
+        Vector<std::string>   polarizationType(num_receptors);
         Matrix<Double>   beamOffset(2, num_receptors);
         Matrix<Complex>  polResponse(num_receptors,
                                      num_receptors);
@@ -180,7 +181,7 @@ MeasurementSet create_ms()
         double df = 10000;
 
         msspwinCol.numChan().put(crow, num_chan);
-        msspwinCol.name().put(crow, String("a sprectral window"));
+        msspwinCol.name().put(crow, std::string("a sprectral window"));
         msspwinCol.refFrequency().put(crow, f0);
   
         for (unsigned i=0; i < num_chan; i++) {

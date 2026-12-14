@@ -23,6 +23,8 @@
 #ifndef TestUtilsTVI_H_
 #define TestUtilsTVI_H_
 
+#include <string>
+
 // Google test
 #include <gtest/gtest.h>
 
@@ -67,9 +69,9 @@ protected:
 
     casacore::Bool autoMode_p;
     casacore::Bool testResult_p;
-    casacore::String inpFile_p;
-    casacore::String testFile_p;
-    casacore::String referenceFile_p;
+    std::string inpFile_p;
+    std::string testFile_p;
+    std::string referenceFile_p;
     casacore::Record refConfiguration_p;
     casacore::Record testConfiguration_p;
 };
@@ -208,7 +210,7 @@ void compareVisibilityIterators(VisibilityIterator2 &testTVI,
                                 VisibilityIterator2 &refTVI,
                                 std::function<void(VisBuffer2* testVb, VisBuffer2* refVb)> visitor);
 
-void copyTestFile(casacore::String &path,casacore::String &filename,casacore::String &outfilename);
+void copyTestFile(std::string &path,std::string &filename,std::string &outfilename);
 
 const casacore::Cube<casacore::Complex> & getViscube(VisBuffer2 &vb,
                                                      casacore::MS::PredefinedColumns datacol,

@@ -23,6 +23,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <casacore/casa/aips.h>
 #include <imageanalysis/Annotations/AnnText.h>
 
@@ -46,9 +47,9 @@ int main () {
 			Bool thrown = true;
 			Quantity x(0.01, "pix");
 			Quantity y(0, "deg");
-			String t = "blah";
+			std::string t = "blah";
 
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
 			try {
@@ -72,8 +73,8 @@ int main () {
 			Bool thrown = true;
 			Quantity x(0.01, "km/s");
 			Quantity y(0, "deg");
-			String t = "blah";
-			String dirTypeString = MDirection::showType(
+			std::string t = "blah";
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
 			try {
@@ -95,8 +96,8 @@ int main () {
 				<< LogIO::POST;
 			Quantity x(0.05, "deg");
 			Quantity y(0, "deg");
-			String t = "blah";
-			String dirTypeString = MDirection::showType(
+			std::string t = "blah";
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
 			AnnText text(
@@ -124,8 +125,8 @@ int main () {
 				<< LogIO::POST;
 			Quantity x(0.05, "deg");
 			Quantity y(0, "deg");
-			String t = "blah";
-			String dirTypeString = "B1950";
+			std::string t = "blah";
+			std::string dirTypeString = "B1950";
 			AnnText text(
 				x, y, dirTypeString,
 				csys, t, Quantity(0, "Hz"), Quantity(0, "Hz"), "", "", Quantity(0, "Hz"),

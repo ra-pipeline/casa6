@@ -25,6 +25,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageProfileFitter.h>
 
 #include <casa/IO/FiledesIO.h>
@@ -48,17 +49,17 @@ using namespace casa;
 
 uInt testNumber = 0;
 
-void writeTestString(const String& test) {
+void writeTestString(const std::string& test) {
     cout << "\n" << "*** " << testNumber << ": "
     	<< test << " ***" << endl;
     testNumber++;
 }
 
-String dirName;
+std::string dirName;
 
 
 void checkImage(
-	const ImageInterface<Float> *gotImage, const String& expectedName
+	const ImageInterface<Float> *gotImage, const std::string& expectedName
 ) {
 	Float ftol = 2e-11; // 3.0e-13 is too small.
 
@@ -114,20 +115,20 @@ void checkImage(
 }
 
 void checkImage(
-	const String& gotName, const String& expectedName
+	const std::string& gotName, const std::string& expectedName
 ) {
 	PagedImage<Float> gotImage(gotName);
 	checkImage(&gotImage, expectedName);
 }
 
 void testException(
-	const String& test,
-    const ImageInterface<Float>& image, const String& region,
-    const String& box, const String& chans,
-    const String& stokes, const String& mask,
+	const std::string& test,
+    const ImageInterface<Float>& image, const std::string& region,
+    const std::string& box, const std::string& chans,
+    const std::string& stokes, const std::string& mask,
     const uInt axis,
     const uInt ngauss,
-    const String& estimatesFilename=""
+    const std::string& estimatesFilename=""
 ) {
 	writeTestString(test);
 	Bool exceptionThrown = true;
@@ -153,9 +154,9 @@ int main() {
     os << "tImageProfileFitter_tmp_" << pid;
     dirName = os.str();
 	Directory workdir(dirName);
-	String *parts = new String[2];
-	split(EnvironmentVariable::get("CASAPATH"), parts, 2, String(" "));
-	String datadir = parts[0] + "/data/regression/unittest/specfit/";
+	std::string *parts = new std::string[2];
+	split(EnvironmentVariable::get("CASAPATH"), parts, 2, std::string(" "));
+	std::string datadir = parts[0] + "/data/regression/unittest/specfit/";
     FITSImage goodImage(datadir + "specfit_multipix_2gauss.fits");
     FITSImage goodPolyImage(datadir + "specfit_multipix_poly_2gauss.fits");
     FITSImage gaussTripletImage(datadir + "gauss_triplet.fits");
@@ -243,7 +244,7 @@ int main() {
 
     		writeTestString("  -- It is a gaussian and not something else");
     		cout << results << endl;
-    		AlwaysAssert(((Vector<String>)results.asArrayString("type"))[0] == "GAUSSIAN", AipsError);
+                AlwaysAssert(((Vector<std::string>)results.asArrayString("type"))[0] == "GAUSSIAN", AipsError);
     		IPosition expShape(goodImage.ndim() + 1, 1);
     		expShape[expShape.nelements() - 1] = 2;
     		cout << "*** exp " << expShape << endl;
@@ -295,8 +296,8 @@ int main() {
     		}
 
     		writeTestString("  -- Test fit component types");
-    		Array<String> types = results.asArrayString("type");
-    		AlwaysAssert(ntrue(types == Array<String>(types.shape(), "GAUSSIAN")) == 2*81-1, AipsError);
+                Array<std::string> types = results.asArrayString("type");
+                AlwaysAssert(ntrue(types == Array<std::string>(types.shape(), "GAUSSIAN")) == 2*81-1, AipsError);
     		cout << "types " << types << endl;
     		AlwaysAssert(types(IPosition(5, 0, 0, 0, 0, 1)) == "UNDEF", AipsError);
 
@@ -307,14 +308,14 @@ int main() {
 
     	{
     		writeTestString("test writing result images of multi-pixel two gaussian fit");
-    		String center = dirName + "/center";
-    		String centerErr = dirName + "/centerErr";
-    		String fwhm = dirName + "/fwhm";
-    		String fwhmErr = dirName + "/fwhmErr";
-    		String amp = dirName + "/amp";
-    		String ampErr = dirName + "/ampErr";
-    		String integral = dirName + "/integral";
-    		String integralErr = dirName + "/integralErr";
+                std::string center = dirName + "/center";
+                std::string centerErr = dirName + "/centerErr";
+                std::string fwhm = dirName + "/fwhm";
+                std::string fwhmErr = dirName + "/fwhmErr";
+                std::string amp = dirName + "/amp";
+                std::string ampErr = dirName + "/ampErr";
+                std::string integral = dirName + "/integral";
+                std::string integralErr = dirName + "/integralErr";
 
     		ImageProfileFitter fitter(
     			&goodImage, "", 0, "", "", "", "", 2,
@@ -332,7 +333,7 @@ int main() {
 
     		Record results = fitter.fit();
 
-    		Vector<String> names(8);
+                Vector<std::string> names(8);
     		names[0] = "center";
     		names[1] = "centerErr";
        		names[2] = "amp";
@@ -479,7 +480,7 @@ int main() {
     		AlwaysAssert(((Vector<Int>)results.asArrayInt("ncomps"))[0] == 1, AipsError);
 
     		writeTestString("  -- It is a gaussian and not something else");
-    		AlwaysAssert(((Vector<String>)results.asArrayString("type"))[0] == "GAUSSIAN", AipsError);
+                AlwaysAssert(((Vector<std::string>)results.asArrayString("type"))[0] == "GAUSSIAN", AipsError);
 
     		writeTestString("  -- Various tests of the fit values");
     		AlwaysAssert((((Vector<Double>)results.asRecord("gs").asArrayDouble("amp"))[0] - (49.7) < 0.1), AipsError);
@@ -515,7 +516,7 @@ int main() {
     		AlwaysAssert(((Vector<Int>)results.asArrayInt("ncomps"))[0] == 1, AipsError);
 
     		writeTestString("  -- It is a gaussian and not something else");
-    		AlwaysAssert(((Vector<String>)results.asArrayString("type"))[0] == "GAUSSIAN", AipsError);
+                AlwaysAssert(((Vector<std::string>)results.asArrayString("type"))[0] == "GAUSSIAN", AipsError);
 
     		writeTestString("  -- Various tests of the fit values");
     		AlwaysAssert((((Vector<Double>)results.asRecord("gs").asArrayDouble("amp"))[0] - (45) < 1e-6), AipsError);
@@ -548,7 +549,7 @@ int main() {
     	    Record results = fitter.fit();
             writeTestString("Test component type");
             AlwaysAssert(
-                ((Vector<String>)results.asArrayString("type"))[0]
+                ((Vector<std::string>)results.asArrayString("type"))[0]
                     == "GAUSSIAN MULTIPLET",
                 AipsError
             );
@@ -665,8 +666,8 @@ int main() {
     	        1, "", triplet
     	    );
     	    fitter.setDoMultiFit(true);
-            Vector<String> names(8);
-            String s = dirName + "/";
+            Vector<std::string> names(8);
+            std::string s = dirName + "/";
             names[0] = "center";
     		names[1] = "centerErr";
     		names[2] = "fwhm";
@@ -685,7 +686,7 @@ int main() {
     		fitter.setAmpErrName(s + names[5]);
     		fitter.setIntegralName(s + names[6]);
     		fitter.setIntegralErrName(s + names[7]);
-    		String logfile = "mylog.txt";
+                std::string logfile = "mylog.txt";
     		fitter.setLogfile(logfile);
 
     	    Record results = fitter.fit();
@@ -711,8 +712,8 @@ int main() {
     			1, "", myList
     		);
 			fitter.setDoMultiFit(true);
-			Vector<String> names(8);
-			String s = dirName + "/";
+			Vector<std::string> names(8);
+			std::string s = dirName + "/";
 			names[0] = "center";
 			names[1] = "centerErr";
 			names[2] = "fwhm";
@@ -731,7 +732,7 @@ int main() {
 			fitter.setAmpErrName(s + names[5]);
 			fitter.setIntegralName(s + names[6]);
 			fitter.setIntegralErrName(s + names[7]);
-			String logfile = "lorentzians_fit.log";
+			std::string logfile = "lorentzians_fit.log";
 			fitter.setLogfile(logfile);
 
 			Record results = fitter.fit();

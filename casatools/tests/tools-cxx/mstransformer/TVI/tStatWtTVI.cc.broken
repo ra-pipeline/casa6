@@ -20,6 +20,7 @@
 //#  MA 02111-1307  USA
 //# $Id: $
 
+#include <string>
 #include "tStatWtTVI.h"
 
 #include <../casacore/casa/Exceptions/Error.h>
@@ -37,11 +38,11 @@ using namespace casa::vi;
 StatWtTVITest::StatWtTVITest(): FreqAxisTVITest () {
     auto casapath = EnvironmentVariable::get("CASAPATH");
     ThrowIf(casapath.empty(), "Only works for CASA 5");
-    String *parts = new String[2];
-    split(EnvironmentVariable::get("CASAPATH"), parts, 2, String(" "));
+    std::string *parts = new std::string[2];
+    split(EnvironmentVariable::get("CASAPATH"), parts, 2, std::string(" "));
     auto x = parts[0];
     delete [] parts;
-    String data = "/data/casa-data-req/visibilities/vla";
+    std::string data = "/data/casa-data-req/visibilities/vla";
     casacore::File f(x + data);
     if (f.exists()) {
         _dataDir = data;
@@ -75,12 +76,12 @@ StatWtTVITest::StatWtTVITest(Record configuration): FreqAxisTVITest(configuratio
 }
 
 void StatWtTVITest::generateTestFile() {
-    String path = autoMode_p ? _dataDir : "";
+    std::string path = autoMode_p ? _dataDir : "";
     copyTestFile(path, inpFile_p, testFile_p);
 }
 
 void StatWtTVITest::generateReferenceFile() {
-    String path = autoMode_p ? _dataDir : "";
+    std::string path = autoMode_p ? _dataDir : "";
     copyTestFile(path, referenceFile_p, referenceFile_p);
 }
 

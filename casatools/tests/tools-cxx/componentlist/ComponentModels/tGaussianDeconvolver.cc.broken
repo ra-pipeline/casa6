@@ -23,6 +23,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <casacore/casa/BasicMath/Math.h>
 #include <components/ComponentModels/GaussianDeconvolver.h>
 
@@ -34,7 +35,7 @@ using namespace casacore;
 
 int main() {
 	typedef GaussianBeam Angular2DGaussian;
-	const String rad = "rad";
+	const std::string rad = "rad";
 	try {
 		{
 			// Easy test 1 - P.A. = 0

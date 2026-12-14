@@ -26,6 +26,7 @@
 //# $Id: $
 
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageStatsCalculator.h>
 #include <images/Images/FITSImage.h>
 #include <casa/namespace.h>
@@ -33,7 +34,7 @@
 
 using namespace casa;
 
-void writeTestString(const String& test) {
+void writeTestString(const std::string& test) {
     cout << "\n" << "*** " << test << " ***" << endl;
 }
 
@@ -41,15 +42,15 @@ void writeTestString(const String& test) {
 int main() {
 	Bool ok = true;
 	try {
-         String casapath = EnvironmentVariable::get("CASAPATH");
+         std::string casapath = EnvironmentVariable::get("CASAPATH");
          if (casapath.empty()) {
             cerr << "CASAPATH env variable not defined. Can't find fixtures. Did you source the casainit.(c)sh file?" << endl;
             return 1;
         }
 
-        String *parts = new String[2];
-        split(casapath, parts, 2, String(" "));
-        String datadir = parts[0] + "/data/regression/unittest/imageanalysis/ImageAnalysis/";
+        std::string *parts = new std::string[2];
+        split(casapath, parts, 2, std::string(" "));
+        std::string datadir = parts[0] + "/data/regression/unittest/imageanalysis/ImageAnalysis/";
         delete [] parts;
 		writeTestString("Verify fix for CAS-2195: error if image has no direction coordinate but does have linear coordiante");
 		SPCIIF fits(new FITSImage(datadir + "/linearCoords.fits"));

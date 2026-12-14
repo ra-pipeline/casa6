@@ -25,6 +25,7 @@
 //#
 //# $Id: tImageMetaData.cc 20749 2009-09-30 14:24:05Z gervandiepen $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageMetaData.h>
 #include <images/Images/FITSImage.h>
 #include <casa/OS/Path.h>
@@ -36,15 +37,15 @@ using namespace casa;
 
 int main() {
     try {
-    	String casapath = EnvironmentVariable::get("CASAPATH");
+        std::string casapath = EnvironmentVariable::get("CASAPATH");
     	if (casapath.empty()) {
     		cerr << "CASAPATH env variable not defined. Can't find fixtures. Did you source the casainit.(c)sh file?" << endl;
     		return 1;
     	}
 
-    	String *parts = new String[2];
-    	split(casapath, parts, 2, String(" "));
-    	String datadir = parts[0] + "/data/regression/unittest/imageanalysis/ImageAnalysis/";
+        std::string *parts = new std::string[2];
+        split(casapath, parts, 2, std::string(" "));
+        std::string datadir = parts[0] + "/data/regression/unittest/imageanalysis/ImageAnalysis/";
     	delete [] parts;
 
         FITSImage fourAxesImage(datadir + "ngc5921.clean.fits");
@@ -100,7 +101,7 @@ int main() {
         } 
 
         {
-            String message;
+            std::string message;
             AlwaysAssert(fourAxesImageMetaData.areChannelAndStokesValid(message, 1, "I"), AipsError);
             AlwaysAssert(! fourAxesImageMetaData.areChannelAndStokesValid(message, 15, "I"), AipsError);
             AlwaysAssert(! fourAxesImageMetaData.areChannelAndStokesValid(message, 1, "Q"), AipsError);

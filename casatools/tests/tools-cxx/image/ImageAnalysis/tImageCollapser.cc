@@ -25,6 +25,8 @@
 //#
 //# $Id: $
 
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageCollapser.h>
 
 #include <images/Images/ImageUtilities.h>
@@ -47,21 +49,21 @@ using namespace casa;
 
 uInt testNumber = 0;
 
-void writeTestString(const String& test) {
+void writeTestString(const std::string& test) {
     cout << "\n" << "*** " << testNumber << ": "
     	<< test << " ***" << endl;
     testNumber++;
 }
 
-String dirName;
+std::string dirName;
 
-String outname() {
-	return dirName + "/" + "test_" + String::toString(testNumber) + ".im";
+std::string outname() {
+	return dirName + "/" + "test_" + casacore::ValueToString(testNumber) + ".im";
 
 }
 
 void checkImage(
-	SPCIIF gotImage, const String& expectedName
+	SPCIIF gotImage, const std::string& expectedName
 ) {
 	FITSImage expectedImage(expectedName);
 	AlwaysAssert(gotImage->shape() == expectedImage.shape(), AipsError);
@@ -83,7 +85,7 @@ void checkImage(
 }
 
 void checkImage(
-	const String& gotName, const String& expectedName
+	const std::string& gotName, const std::string& expectedName
 ) {
 	SPCIIF gotImage(new PagedImage<Float>(gotName));
 	checkImage(gotImage, expectedName);
@@ -91,8 +93,8 @@ void checkImage(
 
 
 void testException(
-	const String& test, const String& aggString,
-    SPCIIF image, const String& mask,
+	const std::string& test, const std::string& aggString,
+    SPCIIF image, const std::string& mask,
     const uInt compressionAxis
 ) {
 	writeTestString(test);
@@ -116,15 +118,15 @@ void testException(
 int main() {
     pid_t pid = getpid();
     ostringstream os;
-	String *parts = new String[2];
-	split(EnvironmentVariable::get("CASAPATH"), parts, 2, String(" "));
-	String datadir = parts[0] + "/data/regression/unittest/imageanalysis/ImageAnalysis/";
+	std::string *parts = new std::string[2];
+	split(EnvironmentVariable::get("CASAPATH"), parts, 2, std::string(" "));
+	std::string datadir = parts[0] + "/data/regression/unittest/imageanalysis/ImageAnalysis/";
 	delete [] parts;
     os << "tImageCollapser_tmp_" << pid;
     dirName = os.str();
 	Directory workdir(dirName);
     SPCIIF goodImage(new FITSImage(datadir + "collapse_in.fits"));
-    const String ALL = CasacRegionManager::ALL;
+    const std::string ALL = CasacRegionManager::ALL;
 	workdir.create();
 	uInt retVal = 0;
     try {
@@ -156,12 +158,12 @@ int main() {
     	}
     	{
     		writeTestString("sum subimage collapse along axis 1");
-    		String diagnostics;
+                std::string diagnostics;
     		uInt nSelectedChannels;
-    		String stokes = "qu";
-    		String mask;
-    		String chans = "1~2";
-    		String box = "1,1,2,2";
+                std::string stokes = "qu";
+                std::string mask;
+                std::string chans = "1~2";
+                std::string box = "1,1,2,2";
     		CasacRegionManager rm(goodImage->coordinates());
     		auto region = rm.fromBCS(
     			diagnostics, nSelectedChannels, stokes,

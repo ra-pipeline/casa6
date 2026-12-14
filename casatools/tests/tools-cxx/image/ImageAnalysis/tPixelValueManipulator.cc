@@ -26,6 +26,7 @@
 //# $Id: $
 
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/PixelValueManipulator.h>
 #include <imageanalysis/ImageAnalysis/ImageCollapserData.h>
 #include <coordinates/Coordinates/CoordinateSystem.h>
@@ -34,7 +35,7 @@
 
 using namespace casa;
 
-void writeTestString(const String& test) {
+void writeTestString(const std::string& test) {
     cout << "\n" << "*** " << test << " ***" << endl;
 }
 

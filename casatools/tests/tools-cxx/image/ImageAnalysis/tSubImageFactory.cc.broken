@@ -25,6 +25,7 @@
 //#
 //# $Id: tSubImage.cc 20567 2009-04-09 23:12:39Z gervandiepen $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/SubImageFactory.h>
 
 #include <coordinates/Coordinates/CoordinateUtil.h>
@@ -48,7 +49,7 @@ void testExtend() {
     indgen(maskarr);
     maskImage.put (maskarr);
     Record empty;
-    String maskExpr = "mask_tmp.pa > 10";
+    std::string maskExpr = "mask_tmp.pa > 10";
     SubImage<Float> myim2 = SubImageFactory<Float>::createSubImage(
     	pa, empty, maskExpr, new LogIO(), false,
     	AxesSpecifier(), true

@@ -20,6 +20,7 @@
 //#  MA 02111-1307  USA
 //# $Id: $
 
+#include <string>
 #include "tMSTransformIterator.h"
 
 using namespace std;
@@ -37,8 +38,8 @@ using namespace casa::vi;
 // -----------------------------------------------------------------------
 void MSTransformIteratorTest::generateTestFile()
 {
-	String path("");
-	if (autoMode_p) path = String("/data/regression/unittest/flagdata/");
+	std::string path("");
+	if (autoMode_p) path = std::string("/data/regression/unittest/flagdata/");
 	copyTestFile(path,inpFile_p,testFile_p);
 
 	return;
@@ -51,7 +52,7 @@ void MSTransformIteratorTest::generateReferenceFile()
 {
 	if (autoMode_p)
 	{
-		String path("/data/regression/unittest/flagdata/");
+		std::string path("/data/regression/unittest/flagdata/");
 		copyTestFile(path,inpFile_p,inpFile_p);
 	}
 
@@ -113,9 +114,9 @@ void MSTransformIteratorTest::initReferenceConfiguration(Record &configuration)
 // -----------------------------------------------------------------------
 MSTransformIteratorTest::MSTransformIteratorTest(): FreqAxisTVITest ()
 {
-	inpFile_p = String("Four_ants_3C286.ms");
-    testFile_p = String("Four_ants_3C286.ms.test");
-    referenceFile_p = String("Four_ants_3C286.ms.ref");
+	inpFile_p = std::string("Four_ants_3C286.ms");
+    testFile_p = std::string("Four_ants_3C286.ms.test");
+    referenceFile_p = std::string("Four_ants_3C286.ms.ref");
 
     Record configuration;
 	configuration.define ("spw", "1");
@@ -143,8 +144,8 @@ MSTransformIteratorTest::~MSTransformIteratorTest()
 {
 	if (autoMode_p)
 	{
-		String rm_command;
-		rm_command = String ("rm -rf ") + inpFile_p;
+		std::string rm_command;
+		rm_command = std::string ("rm -rf ") + inpFile_p;
 		system(rm_command.c_str());
 	}
 }

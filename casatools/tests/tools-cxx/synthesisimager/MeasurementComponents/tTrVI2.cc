@@ -25,6 +25,8 @@
 //#
 //# $Id$
 
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casa/aips.h>
 #include <casa/Exceptions/Error.h>
 #include <casa/iostream.h>
@@ -56,7 +58,7 @@ using namespace casa::vi;
 
 // MS to use:
 //String msname="ngc5921.ms";      // This does have CORRECTED_DATA column
-String msname="ngc5921_noCD.ms";   // This does NOT have CORRECTED_DATA column
+std::string msname="ngc5921_noCD.ms";   // This does NOT have CORRECTED_DATA column
 
 //String msname="Four_ants_3C286.ms";  // (This has CORRECTED_DATA, and has more iterations)
 
@@ -65,7 +67,7 @@ String msname="ngc5921_noCD.ms";   // This does NOT have CORRECTED_DATA column
 
 // Set which datacol(s) is arranged for the MSTransformIteratorFactory configuration
 //String datacol("ALL");      //  this works ok (despite MSTransformDataHandler?)
-String datacol("CORRECTED");  //  this is trapped in MSTransformDataHandler if no physical CORRECTED_DATA column
+std::string datacol("CORRECTED");  //  this is trapped in MSTransformDataHandler if no physical CORRECTED_DATA column
 
       //  NB: Strictly, we need to set "datacolumn" to "ALL" above to make sure both 
       //      DATA and CORRECTED are both properly averaged (because we ask for both
@@ -179,7 +181,7 @@ int main() {
     // Basic use of the CalibratingVi2 (alone, via synthesis)
     if (doCalVi2synth)
     {
-      String title="CalibratingVi2 via synthesis";
+      std::string title="CalibratingVi2 via synthesis";
       cout << endl << "Testing "+title+"------------------------------" << endl;
 
       timer.mark();
@@ -211,7 +213,7 @@ int main() {
     // Basic use of the CalibratingVi2 (alone, via msvis interfaces)
     if (doCalVi2msvis)
     {
-      String title="CalibratingVi2 via msvis interfaces (static init)";
+      std::string title="CalibratingVi2 via msvis interfaces (static init)";
       cout << endl << "Testing "+title+"------------------------------" << endl;
 
       timer.mark();
@@ -245,7 +247,7 @@ int main() {
     if (doLayeredVi2) 
     {
 
-      String title="LayeredVi2Factory with cal+ave";
+      std::string title="LayeredVi2Factory with cal+ave";
       cout << endl << "Testing "+title+"------------------------------" << endl;
 
       timer.mark();
@@ -289,7 +291,7 @@ int main() {
     //  Use MSTranformIteratorFactory w/ calibration and averaging
     if (doMSTransVi2)
     {
-      String title="MSTransformIteratorFactory with cal+ave";
+      std::string title="MSTransformIteratorFactory with cal+ave";
       cout << endl << "Testing "+title+"------------------------------" << endl;
 
       cout << "(Setup is same as 'Testing LayeredVi2Factory with cal+ave')" << endl;
@@ -306,7 +308,7 @@ int main() {
       config.define("inputms",msname);
       config.define("datacolumn",datacol);  //  from above
       config.define("timeaverage",true);
-      config.define("timebin",String::toString(avetime)+"s"); 
+      config.define("timebin",casacore::ValueToString(avetime)+"s");
       config.defineRecord("callib",calrec);
 
       // Construct the VI2

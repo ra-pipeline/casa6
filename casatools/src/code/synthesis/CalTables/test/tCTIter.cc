@@ -25,6 +25,7 @@
 //#
 //# $Id: tNewCalTable.cc 15602 2011-07-14 00:03:34Z tak.tsutsumi $
 
+#include <string>
 #include <synthesis/CalTables/NewCalTable.h>
 #include <synthesis/CalTables/CTMainColumns.h>
 #include <synthesis/CalTables/CTIter.h>
@@ -71,7 +72,7 @@ void doTest1 (Bool verbose=false) {
   AlwaysAssert( (tnct.nrow()==nObs*nScan*nTime*nSpw*nAnt), AipsError);
   
   // Set up iteration
-  Block<String> sortcol(2);
+  Block<std::string> sortcol(2);
   sortcol[0]="SPECTRAL_WINDOW_ID";
   sortcol[1]="ANTENNA1";
   ROCTIter nctiter(tnct,sortcol);
@@ -189,7 +190,7 @@ void doTest2 (Bool verbose=false) {
   AlwaysAssert( (tnct.nrow()==nObs*nScan*nTime*nSpw*nAnt), AipsError);
   
   // Set up iteration
-  Block<String> sortcol(3);
+  Block<std::string> sortcol(3);
   sortcol[0]="OBSERVATION_ID";
   sortcol[1]="SPECTRAL_WINDOW_ID";
   sortcol[2]="ANTENNA1";

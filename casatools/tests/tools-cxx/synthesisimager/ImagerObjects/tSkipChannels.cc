@@ -27,6 +27,7 @@
  *  test skioChannel
  */
 
+#include <string>
 #include <casacore/images/Images/ImageUtilities.h>
 #include <casa/iostream.h>
 #include <casa/aips.h>
@@ -58,8 +59,8 @@ int main(int argc, char **argv)
 
     Timer timer;
 
-    String curimname, previmname;
-    String outMaskName("testSkipChannels.im");
+    std::string curimname, previmname;
+    std::string outMaskName("testSkipChannels.im");
     CoordinateSystem csys;
     IPosition shape;
 
@@ -103,7 +104,7 @@ int main(int argc, char **argv)
     SDMaskHandler maskhandler;
     Vector<Bool> chanflag(nchan);
     Vector<Bool> zeromask(nchan);
-    Matrix<String> type(1,nchan);
+    Matrix<std::string> type(1,nchan);
     Bool isthresholdreached(false);
     type.set("noise");
     chanflag.set(false);

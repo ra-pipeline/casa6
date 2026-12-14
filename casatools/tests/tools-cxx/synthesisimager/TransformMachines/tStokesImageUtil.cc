@@ -24,6 +24,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casa/OS/EnvVar.h>
 #include <images/Images/FITSImage.h>
 #include <images/Images/TempImage.h>
@@ -36,10 +37,10 @@ using namespace casacore;
 
 int main() {
 	try {
-		String casapath = EnvironmentVariable::get("CASAPATH");
-		String *parts = new String[2];
-		split(casapath, parts, 2, String(" "));
-		String datadir = parts[0] + "/data/regression/unittest/synthesis/";
+		std::string casapath = EnvironmentVariable::get("CASAPATH");
+		std::string *parts = new std::string[2];
+		split(casapath, parts, 2, std::string(" "));
+		std::string datadir = parts[0] + "/data/regression/unittest/synthesis/";
 		delete [] parts;
 		FITSImage gaussianModel(datadir + "gaussian_model.fits");
 		Vector<Float> beam(3, 0);

@@ -24,6 +24,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/IO/RegionTextParser.h>
 #include <casa/Utilities/Assert.h>
 #include <casa/OS/EnvVar.h>
@@ -43,7 +44,7 @@ int main() {
 		CoordinateSystem csys = CoordinateUtil::defaultCoords4D();
 		Vector<Double> refVal = csys.referenceValue();
 		cout << refVal << endl;
-		Vector<String> units = csys.worldAxisUnits();
+		Vector<std::string> units = csys.worldAxisUnits();
 		units[0] = units[1] = "rad";
 		csys.setWorldAxisUnits(units);
 		refVal[0] = 4.296556;
@@ -59,13 +60,13 @@ int main() {
 		catch(AipsError x) {
 			cout << "Caught expected exception: " << x.getMesg() << endl;
 		}
-		String *parts = new String[2];
-		split(EnvironmentVariable::get("CASAPATH"), parts, 2, String(" "));
-		String goodFile = parts[0]
+		std::string *parts = new std::string[2];
+		split(EnvironmentVariable::get("CASAPATH"), parts, 2, std::string(" "));
+		std::string goodFile = parts[0]
 		    + "/data/regression/unittest/imageanalysis/IO/goodAsciiAnnotationsFile.txt";
-		String goodFile2 = parts[0]
+		std::string goodFile2 = parts[0]
 		    + "/data/regression/unittest/imageanalysis/IO/goodAsciiAnnotationsFile2.txt";
-		String goodFile3 = parts[0]
+		std::string goodFile3 = parts[0]
 		    + "/data/regression/unittest/imageanalysis/IO/goodAsciiAnnotationsFile3.txt";
 		delete [] parts;
 
@@ -116,14 +117,14 @@ int main() {
 			Quantity x(0, "deg");
 			Quantity y(0, "deg");
 
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
 			AnnSymbol symbol(
 				x, y, csys,
 			    AnnSymbol::POINT, Vector<Stokes::StokesTypes>(1, Stokes::I)
 			);
-			String label = "mylabel";
+			std::string label = "mylabel";
 			symbol.setLabel(label);
 			AlwaysAssert(symbol.getLabel() == label, AipsError);
 			symbol.setLabelPosition("bottom");
@@ -132,7 +133,7 @@ int main() {
 			offset[1] = 4;
 			symbol.setLabelOffset(offset);
 			AlwaysAssert(symbol.getLabelOffset() == offset, AipsError);
-			String labelcolor = "orange";
+			std::string labelcolor = "orange";
 			symbol.setLabelColor(labelcolor);
 			cout << symbol << endl;
 			ostringstream oss;

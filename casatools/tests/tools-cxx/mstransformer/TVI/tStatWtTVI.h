@@ -23,6 +23,8 @@
 #ifndef TSTATWTTVI_H_
 #define TSTATWTTVI_H_
 
+#include <string>
+
 #include "TestUtilsTVI.h"
 #include <mstransform/TVI/StatWtTVI.h>
 
@@ -49,7 +51,7 @@ protected:
     void initReferenceConfiguration(casacore::Record &configuration);
 
 private:
-    casacore::String _dataDir;
+    std::string _dataDir;
 
 };
 

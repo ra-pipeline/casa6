@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/iostream.h>
@@ -46,7 +47,7 @@ int main(int argc, char **argv) {
     std::string source_input_ms;
     if (argc < 2)
     {
-      String casadata = EnvironmentVariable::get("CASADATA");
+      std::string casadata = EnvironmentVariable::get("CASADATA");
       if (casadata.empty()) {
           throw(AipsError("CASADATA env variable not defined and no file given in command line"));
       }
@@ -60,7 +61,7 @@ int main(int argc, char **argv) {
 
     // Make a copy of the MS in the working directory
     // TODO: Use C++17 filesystem copy https://en.cppreference.com/w/cpp/filesystem/copy
-    String cp_command = std::string("cp -RL ") + source_input_ms + " .";
+    std::string cp_command = std::string("cp -RL ") + source_input_ms + " .";
     auto cmd_ecode = system(cp_command.c_str());
     if (!cmd_ecode)
         std::cerr << "Failed to copy " << copy_input_ms << " to current directory" <<std::endl;
@@ -119,7 +120,7 @@ int main(int argc, char **argv) {
   }
   
   //TODO: Use C++ remove_all https://en.cppreference.com/w/cpp/filesystem/remove
-  String rm_command = std::string("rm -rf ") + copy_input_ms;
+  std::string rm_command = std::string("rm -rf ") + copy_input_ms;
   auto cmd_ecode = system(rm_command.c_str());
   if (!cmd_ecode)
       std::cerr << "Failed to remove temporary copy " << copy_input_ms <<std::endl;

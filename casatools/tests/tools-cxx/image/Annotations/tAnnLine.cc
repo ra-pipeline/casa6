@@ -25,6 +25,7 @@
 //#
 //# $Id: tWCLELMask.cc 20567 2009-04-09 23:12:39Z gervandiepen $
 
+#include <string>
 #include <casa/aips.h>
 #include <imageanalysis/Annotations/AnnLine.h>
 #include <casacore/casa/BasicMath/Math.h>
@@ -54,13 +55,13 @@ int main () {
 			Quantity trcy(0.01, "pix");
 
 			Quantity beginFreq, endFreq;
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
-			String freqRefFrameString = MFrequency::showType(
+			std::string freqRefFrameString = MFrequency::showType(
 				csys.spectralCoordinate().frequencySystem()
 			);
-			String dopplerString = MDoppler::showType(
+			std::string dopplerString = MDoppler::showType(
 				csys.spectralCoordinate().velocityDoppler()
 			);
 			Quantity restfreq(
@@ -90,7 +91,7 @@ int main () {
 			Quantity blcy(0, "deg");
 			Quantity trcx(0, "deg");
 			Quantity trcy(0.01, "deg");
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
 			try {
@@ -114,7 +115,7 @@ int main () {
 			Quantity blcy(0, "deg");
 			Quantity trcx(0.015, "deg");
 			Quantity trcy(0.01, "deg");
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
 			AnnLine line(
@@ -156,7 +157,7 @@ int main () {
 			Quantity blcy(0, "deg");
 			Quantity trcx(0.015, "deg");
 			Quantity trcy(0.01, "deg");
-			String refFrame = "B1950";
+			std::string refFrame = "B1950";
 			AnnLine line(
 				blcx, blcy, trcx, trcy, refFrame,
 				csys, Quantity(0,"Hz"), Quantity(0, "Hz"),

@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <mstransform/MSTransform/StatWt.h>
 #include <casa/namespace.h>
 
@@ -35,7 +36,7 @@ int main(int argc, char **argv) {
 		cout <<"Usage: tMSBin ms-table-name "<<endl;
 	    exit(1);
 	}
-	String msname(argv[1]);
+	std::string msname(argv[1]);
     MeasurementSet ms(msname, Table::Update);
     casa::StatWt statwt(&ms);
     statwt.writeWeights();

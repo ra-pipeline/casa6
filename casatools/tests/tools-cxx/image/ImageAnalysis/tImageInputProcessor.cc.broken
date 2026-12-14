@@ -25,6 +25,8 @@
 //#
 //# $Id: $
 
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageInputProcessor.h>
 #include <images/Images/FITSImage.h>
 #include <casa/OS/EnvVar.h>
@@ -34,7 +36,7 @@
 
 using namespace casa;
 
-void writeTestString(const String& test) {
+void writeTestString(const std::string& test) {
     LogIO log;
     log << LogIO::NORMAL << "*** " << test << " ***" << LogIO::POST;
 }
@@ -43,7 +45,7 @@ void _checkCorner(const Record& gotRecord, const Vector<Double>& expected) {
 	for (uInt i=0; i<expected.size(); i++) {
 		uInt fieldNumber = i+1;
 		Double got = gotRecord.asRecord(RecordFieldId(
-				"*" + String::toString(fieldNumber))
+				"*" + casacore::ValueToString(fieldNumber))
 			).asDouble(RecordFieldId("value"));
 		/*
 		cout << setprecision(10);
@@ -55,18 +57,18 @@ void _checkCorner(const Record& gotRecord, const Vector<Double>& expected) {
 }
 
 void testException(
-	const String& test,
+	const std::string& test,
 	vector<OutputDestinationChecker::OutputStruct> *outputStruct,
-	const String& imagename, const Record *regionPtr,
-	const String& regionName, const String& box,
-	const String& chans, String& stokes,
+	const std::string& imagename, const Record *regionPtr,
+	const std::string& regionName, const std::string& box,
+	const std::string& chans, std::string& stokes,
 	const CasacRegionManager::StokesControl& stokesControl,
 	const Bool allowMultipleBoxes
 ) {
 	ImageInputProcessor processor;
 	ImageInterface<Float> *image = 0;
 	Record region;
-	String diagnostics;
+	std::string diagnostics;
 	Bool fail = true;
 	try {
 		writeTestString(test);
@@ -88,11 +90,11 @@ void testException(
 }
 
 void testSuccess(
-	const String& test,
+	const std::string& test,
 	vector<OutputDestinationChecker::OutputStruct> *outputStruct,
-	const String& imagename, const Record *regionPtr,
-	const String& regionName, const String& box,
-	const String& chans, String& stokes,
+	const std::string& imagename, const Record *regionPtr,
+	const std::string& regionName, const std::string& box,
+	const std::string& chans, std::string& stokes,
 	const CasacRegionManager::StokesControl& stokesControl,
 	const Bool allowMultipleBoxes,
 	const Vector<Double>& expectedBlc,
@@ -101,7 +103,7 @@ void testSuccess(
 	ImageInputProcessor processor;
 	ImageInterface<Float> *image = 0;
 	Record region;
-	String diagnostics;
+	std::string diagnostics;
 	writeTestString(test);
 	processor.process(
 		image, region, diagnostics, outputStruct, stokes,
@@ -114,18 +116,18 @@ void testSuccess(
 }
 
 void runProcess(
-	const String& test,
+	const std::string& test,
 	vector<OutputDestinationChecker::OutputStruct> *outputStruct,
-	const String& imagename, const Record *regionPtr,
-	const String& regionName, const String& box,
-	const String& chans, String& stokes,
+	const std::string& imagename, const Record *regionPtr,
+	const std::string& regionName, const std::string& box,
+	const std::string& chans, std::string& stokes,
 	const CasacRegionManager::StokesControl& stokesControl,
 	const Bool allowMultipleBoxes
 ) {
 	ImageInputProcessor processor;
 	ImageInterface<Float> *image = 0;
 	Record region;
-	String diagnostics;
+	std::string diagnostics;
 	writeTestString(test);
 	processor.process(
 		image, region, diagnostics, outputStruct, stokes,
@@ -137,17 +139,17 @@ void runProcess(
 
 int main() {
     try {
-    	String *parts = new String[2];
-    	split(EnvironmentVariable::get("CASAPATH"), parts, 2, String(" "));
-    	String datadir = parts[0] + "/data/regression/unittest/imageanalysis/ImageAnalysis/";
+        std::string *parts = new std::string[2];
+        split(EnvironmentVariable::get("CASAPATH"), parts, 2, std::string(" "));
+        std::string datadir = parts[0] + "/data/regression/unittest/imageanalysis/ImageAnalysis/";
     	delete [] parts;
-    	String goodImage = datadir + "image_input_processor.im";
+        std::string goodImage = datadir + "image_input_processor.im";
     	ImageInputProcessor processor;
     	ImageInterface<Float> *image = 0;
     	Record region;
-    	String diagnostics;
+        std::string diagnostics;
     	Bool fail = true;
-        String none = "";
+        std::string none = "";
     	testException("Bad image name throws exception",
     		0, "bogus_image", 0, "", "", "", none,
     		CasacRegionManager::USE_ALL_STOKES, true
@@ -227,7 +229,7 @@ int main() {
         	0, goodImage, 0, "", "0, 0,10 ,10",
         	"<5", none, CasacRegionManager::USE_ALL_STOKES, true
         );
-        String stokes = "b";
+        std::string stokes = "b";
     	testException(
     		"Valid box spec with invalid stokes spec #1 throws exception",
         	0, goodImage, 0, "", "0, 0,10 ,10",
@@ -253,7 +255,7 @@ int main() {
         }
        	{
         	OutputDestinationChecker::OutputStruct output;
-        	String out = "/cannot_create";
+                std::string out = "/cannot_create";
         	output.label = "file";
         	output.outputFile = &out;
         	output.required = true;
@@ -268,7 +270,7 @@ int main() {
        	{
         	writeTestString("Non-overwriteable output file throws exception");
         	OutputDestinationChecker::OutputStruct output;
-        	String out = "/usr";
+                std::string out = "/usr";
         	output.label = "file";
         	output.outputFile = &out;
         	output.required = true;
@@ -284,7 +286,7 @@ int main() {
        	{
         	writeTestString("Non-replaceable output file throws exception");
         	OutputDestinationChecker::OutputStruct output;
-        	String out = datadir + "input_image_processor_dont_replace_me";
+                std::string out = datadir + "input_image_processor_dont_replace_me";
         	output.label = "file";
         	output.outputFile = &out;
         	output.required = true;
@@ -470,7 +472,7 @@ int main() {
         	expectedTrc[2] = 1;
         	expectedTrc[3] = 3;
             stokes = "";
-            String regionFile = goodImage + "/mybox.rgn";
+            std::string regionFile = goodImage + "/mybox.rgn";
         	testSuccess(
         		"Valid region file",
         		0, goodImage, 0, regionFile, "",
@@ -486,7 +488,7 @@ int main() {
         	expectedTrc[2] = 1;
         	expectedTrc[3] = 3;
             stokes = "";
-            String region = goodImage + ":" + "mybox2";
+            std::string region = goodImage + ":" + "mybox2";
         	testSuccess(
         		"Valid region description from image table",
         		0, goodImage, 0, region, "",
@@ -497,7 +499,7 @@ int main() {
        	{
         	writeTestString("Non-required, non-overwriteable output file is set to blank");
         	OutputDestinationChecker::OutputStruct output;
-        	String out = "/usr";
+                std::string out = "/usr";
         	output.label = "file";
         	output.outputFile = &out;
         	output.required = false;
@@ -512,7 +514,7 @@ int main() {
        	}
        	{
         	OutputDestinationChecker::OutputStruct output;
-        	String out = "/cannot_write_me";
+                std::string out = "/cannot_write_me";
         	output.label = "file";
         	output.outputFile = &out;
         	output.required = false;
@@ -527,7 +529,7 @@ int main() {
        	}
        	{
         	OutputDestinationChecker::OutputStruct output;
-        	String out = datadir + "input_image_processor_dont_replace_me";
+                std::string out = datadir + "input_image_processor_dont_replace_me";
         	output.required = false;
         	output.label = "file";
         	output.outputFile = &out;
@@ -544,8 +546,8 @@ int main() {
        	{
         	OutputDestinationChecker::OutputStruct output;
         	output.label = "file";
-        	String name = "youcanwritemedddslsl";
-        	String save = name;
+                std::string name = "youcanwritemedddslsl";
+                std::string save = name;
         	output.outputFile = &name;
         	output.required = true;
         	output.replaceable = false;

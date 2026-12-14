@@ -25,6 +25,7 @@
 //#
 //# $Id: tNewCalTable.cc 15602 2011-07-14 00:03:34Z tak.tsutsumi $
 
+#include <string>
 #include <synthesis/CalTables/NewCalTable.h>
 #include <synthesis/CalTables/CTTimeInterp1.h>
 #include <synthesis/CalTables/CTPatchedInterp.h>
@@ -75,7 +76,7 @@ void doTest1 (Bool verbose=false) {
   Matrix<Float> result(2,1);
   result(0,0)=1.0; result(1,0)=0.0;
   Matrix<Bool> rflag(1,1); rflag.set(false);
-  String itype("nearest");
+  std::string itype("nearest");
   CTTimeInterp1 sci(tnct,itype,result,rflag);
 
   if (verbose)

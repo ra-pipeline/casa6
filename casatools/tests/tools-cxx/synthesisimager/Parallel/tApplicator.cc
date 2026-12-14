@@ -1,3 +1,4 @@
+#include <string>
 #include <synthesis/Parallel/Applicator.h>
 #include <synthesis/Parallel/Algorithm.h>
 #include <synthesis/Parallel/PTransport.h>
@@ -14,20 +15,20 @@ const double VALDOUBLE = 3.141592654;
 
 class TestAlgorithm : public casa::Algorithm {
    public :
-    TestAlgorithm(bool multiproc): myName(String("Test Algorithm")),
+    TestAlgorithm(bool multiproc): myName(std::string("Test Algorithm")),
                                    m_multiproc(multiproc){}
      ~TestAlgorithm(){};
 
       void get();
       void put();
-      String &name(){return myName;}
+      std::string &name(){return myName;}
    private :
       Int      one;
       Float    two;
       Double   three;
       Complex  four;
       DComplex five;
-      String   six;
+      std::string   six;
       Bool     seven;
       
       Vector<Int>      aOne;
@@ -37,7 +38,7 @@ class TestAlgorithm : public casa::Algorithm {
       Vector<DComplex> aFive;
       Record           rec;
       void             task();
-      String           myName;
+      std::string           myName;
     Int m_multiproc;
 };
 
@@ -160,7 +161,7 @@ int main(Int argc, Char *argv[]){
       Double   three(3.0);
       Complex  four(4.0,4.0);
       DComplex five(5.0,5.0);
-      String   six("Six");
+      std::string   six("Six");
       Bool     seven(true);
       cout << "one " << one << '\n';
       cout << "two " << two << '\n';

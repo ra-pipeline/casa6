@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/CalTables/CLPatchPanel.h>
 #include <casa/Arrays/Array.h>
 #include <casa/Arrays/ArrayMath.h>
@@ -78,7 +79,7 @@ void tMSCalPatchKey (Bool verbose=false) {
       cout << "cpk0 < cpk3 = " << (cpk0<cpk3) << " (should be false)"<< endl;
     }
 
-    std::map<MSCalPatchKey,String> m;
+    std::map<MSCalPatchKey,std::string> m;
 
     m[cpk0] = "<"+cpk0.print()+">";
     m[cpk2] = "<"+cpk2.print()+">";
@@ -92,7 +93,7 @@ void tMSCalPatchKey (Bool verbose=false) {
       cout << "m.count(cpk2) = " << m.count(cpk0) << endl;
       cout << "m.count(cpk3) = " << m.count(cpk3) << endl;
       
-      for (std::map<MSCalPatchKey,String>::iterator it=m.begin(); 
+      for (std::map<MSCalPatchKey,std::string>::iterator it=m.begin();
 	   it!=m.end(); ++it) {
 	cout << it->first.print() << " => " << it->second << endl;
       //      cout << "test: " << it->operator[](cpk0) << endl;
@@ -115,8 +116,8 @@ void tMSCalPatchKey2 (Bool verbose=false) {
   {
     MSCalPatchKey cpk0(0,-1,1,-1,3,5);
 
-    std::map<MSCalPatchKey,String> c;
-    std::map<MSCalPatchKey,String> m;
+    std::map<MSCalPatchKey,std::string> c;
+    std::map<MSCalPatchKey,std::string> m;
 
     c[cpk0]="Hello";
     m[cpk0]=c[cpk0];
@@ -232,12 +233,12 @@ void tCalLibSlice1 (Bool verbose=false) {
 
   {
     
-    String obs("");
-    String scan("");
-    String fld("1");
-    String ent("");
-    String spw("0,1,2");
-    String tinterp("linear"),finterp("linear");
+    std::string obs("");
+    std::string scan("");
+    std::string fld("1");
+    std::string ent("");
+    std::string spw("0,1,2");
+    std::string tinterp("linear"),finterp("linear");
     Vector<Int> spwmap(3,0);
     spwmap(1)=spwmap(2)=1;
     Vector<Int> obsmap(1,-1), scanmap(1, -1), fldmap(1,-1), antmap(1,-1);
@@ -371,20 +372,20 @@ void tCLPatchPanel1 (Bool verbose=true) {
     cout << "Created " << tnct.tableName() << endl;
 
 
-    String obs("0,1");
-    String scan("");
-    String ent("");
-    String spw("");
-    String tinterp("linear"),finterp("linear");
+    std::string obs("0,1");
+    std::string scan("");
+    std::string ent("");
+    std::string spw("");
+    std::string tinterp("linear"),finterp("linear");
     Vector<Int> obsmap(1,-1), scanmap(1,-1), fldmap(1,-1),antmap(1,-1);
 
-    String fld0("0,1"); 
+    std::string fld0("0,1");
     Vector<Int> spwmap0(nSpw,0); indgen(spwmap0); spwmap0(1)=spwmap0(2)=1;
     Vector<Int> fldmap0(nFld,1); //fldmap0(2)=-1;
     CalLibSlice cls0(obs,scan,fld0,ent,spw,tinterp,finterp,
 		     obsmap,scanmap,fldmap0,spwmap0,antmap);
 
-    String fld1("2");
+    std::string fld1("2");
     Vector<Int> obsmap1(nObs,0); indgen(obsmap1);
     Vector<Int> spwmap1(nSpw,2); indgen(spwmap1); spwmap1(0)=spwmap1(1)=0;
     Vector<Int> antmap1(nAnt,0); indgen(antmap1); antmap1(0)=2; antmap1(1)=1;antmap1(2)=0;

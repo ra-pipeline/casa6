@@ -26,6 +26,7 @@
 //# $Id: tImageFFT.cc 20567 2009-04-09 23:12:39Z gervandiepen $
 // 
 //
+#include <string>
 #include <casa/aips.h>
 #include <casa/Arrays/MaskArrLogi.h>
 #include <casa/Arrays/ArrayMath.h>
@@ -72,27 +73,27 @@ try {
    Input inputs(1);
    inputs.version ("$Revision: 20567 $");
 
-   String casapath = EnvironmentVariable::get("CASAPATH");
+   std::string casapath = EnvironmentVariable::get("CASAPATH");
    if (casapath.empty()) {
        cerr << "CASAPATH env variable not defined. Can't find fixtures. Did you source the casainit.(c)sh file?" << endl;
        return 1;
    }
 
-   String *parts = new String[2];
-   split(casapath, parts, 2, String(" "));
-   String datadir = parts[0] + "/data/regression/unittest/imageanalysis/ImageAnalysis/";
+   std::string *parts = new std::string[2];
+   split(casapath, parts, 2, std::string(" "));
+   std::string datadir = parts[0] + "/data/regression/unittest/imageanalysis/ImageAnalysis/";
    delete [] parts;
 
 
 
 // Get inputs
 
-   String name = datadir + "test_image.im";
+   std::string name = datadir + "test_image.im";
    inputs.create("in", name, "Input file name");
    inputs.create("axes", "-10", "axes");
    inputs.readArguments(argc, argv);
 
-   const String in = inputs.getString("in");
+   const std::string in = inputs.getString("in");
    const Block<Int> axes = inputs.getIntArray("axes");
    LogOrigin lor("tImageFFT", "main()", WHERE);
    LogIO os(lor);
@@ -217,17 +218,17 @@ try {
 
 // Delete output files
 
-      Table::deleteTable(String("tImageFFT_tmp_real.img"), true);
-      Table::deleteTable(String("tImageFFT_tmp_imag.img"), true);
-      Table::deleteTable(String("tImageFFT_tmp_amp.img"), true);
-      Table::deleteTable(String("tImageFFT_tmp_phase.img"), true);      
-      Table::deleteTable(String("tImageFFT_tmp_complex.img"), true);
+      Table::deleteTable(std::string("tImageFFT_tmp_real.img"), true);
+      Table::deleteTable(std::string("tImageFFT_tmp_imag.img"), true);
+      Table::deleteTable(std::string("tImageFFT_tmp_amp.img"), true);
+      Table::deleteTable(std::string("tImageFFT_tmp_phase.img"), true);
+      Table::deleteTable(std::string("tImageFFT_tmp_complex.img"), true);
 //
-      Table::deleteTable(String("tImageFFT_tmp_real2.img"), true);
-      Table::deleteTable(String("tImageFFT_tmp_imag2.img"), true);
-      Table::deleteTable(String("tImageFFT_tmp_amp2.img"), true);
-      Table::deleteTable(String("tImageFFT_tmp_phase2.img"), true);      
-      Table::deleteTable(String("tImageFFT_tmp_complex2.img"), true);
+      Table::deleteTable(std::string("tImageFFT_tmp_real2.img"), true);
+      Table::deleteTable(std::string("tImageFFT_tmp_imag2.img"), true);
+      Table::deleteTable(std::string("tImageFFT_tmp_amp2.img"), true);
+      Table::deleteTable(std::string("tImageFFT_tmp_phase2.img"), true);
+      Table::deleteTable(std::string("tImageFFT_tmp_complex2.img"), true);
    } else {
       os << LogIO::NORMAL << "images of type " << Int(imageType)
 	 << " not yet supported" << LogIO::POST;

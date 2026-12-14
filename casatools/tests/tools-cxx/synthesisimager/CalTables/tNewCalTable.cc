@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <synthesis/CalTables/NewCalTable.h>
 #include <synthesis/CalTables/CTDesc.h>
 #include <synthesis/CalTables/CTMainRecord.h>
@@ -60,9 +61,9 @@ void doTest1 ()
   cout << "*** Creat a new caltable on disk: testNewCal.tab ***"<<endl;
   NewCalTable caltab("testDiskCal1.tab",caltabdesc,Table::New);
   cout << "setMetaInfo(): attach meta data from a parent MS"<<endl;
-  String casapath = getenv("CASAPATH");
-  String datapath = casapath.substr(0,casapath.find(" "));
-  String msdata = "/data/regression/unittest/clean/point_spw1.ms";
+  std::string casapath = getenv("CASAPATH");
+  std::string datapath = casapath.substr(0,casapath.find(" "));
+  std::string msdata = "/data/regression/unittest/clean/point_spw1.ms";
   cout<<"MS:"<<datapath<<msdata<<endl;
   caltab.setMetaInfo(datapath+msdata);
   
@@ -94,7 +95,7 @@ void doTest1 ()
   CTAntenna calantab1 = caltab.antenna(); 
   cerr<<"calling MSAntennaColumns"<<endl;
   ROCTAntennaColumns antcols1(calantab1);
-  ScalarColumn<String> antnames1=antcols1.name();
+  ScalarColumn<std::string> antnames1=antcols1.name();
   cerr<<"Anatenna name ========>"<<antnames1(0)<<endl;
 
   if (NewCalTable::conformant(caltab3.tableDesc())) {
@@ -169,20 +170,20 @@ void doTest4 ()
   caltab.addRow(1);
 
   //attach parent MS info
-  String casapath = getenv("CASAPATH");
-  String datapath = casapath.substr(0,casapath.find(" "));
+  std::string casapath = getenv("CASAPATH");
+  std::string datapath = casapath.substr(0,casapath.find(" "));
   cerr<<"setMetainfo"<<endl;
   caltab.setMetaInfo(datapath+"/data/regression/unittest/clean/point_spw1.ms");
   CTAntenna calantab = caltab.antenna(); 
   ROCTAntennaColumns antcols(calantab);
-  ScalarColumn<String> antnames=antcols.name();
+  ScalarColumn<std::string> antnames=antcols.name();
   cout<<"antnames="<<antnames(0)<<endl;
    
   cout<<"Try in another copied caltable obj..."<<endl;
   NewCalTable caltab2(caltab);
   CTAntenna calantab2 (caltab.antenna());
   ROCTAntennaColumns antcols2(calantab2);
-  ScalarColumn<String> antnames2=antcols2.name();
+  ScalarColumn<std::string> antnames2=antcols2.name();
   cout<<"antnames(from copied caltable)="<<antnames2(0)<<endl;
   
   // from table obj

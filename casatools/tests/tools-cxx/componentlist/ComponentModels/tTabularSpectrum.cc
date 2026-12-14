@@ -25,6 +25,7 @@
 //#
 //# $Id: tTabularSpectrum.cc 21130 2011-10-18 07:39:05Z gervandiepen $
 
+#include <string>
 #include <casa/aips.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/TabularSpectrum.h>
@@ -103,14 +104,14 @@ int main() {
     
     
     Record rec;
-    String errMsg;
+    std::string errMsg;
     AlwaysAssert(siPtr->toRecord(errMsg, rec), AipsError); 
     AlwaysAssert(errMsg == "", AipsError); 
     AlwaysAssert(rec.isDefined("type"), AipsError);
     AlwaysAssert(rec.isDefined("frequency"), AipsError);
     AlwaysAssert(rec.isDefined("freqRef"), AipsError);
     AlwaysAssert(rec.isDefined("tabFreqVal"), AipsError);
-    String type;
+    std::string type;
     rec.get(RecordFieldId("type"), type);
     AlwaysAssert(type == "Tabular Spectrum", AipsError);
     Record rc=rec.asRecord("freqRef");

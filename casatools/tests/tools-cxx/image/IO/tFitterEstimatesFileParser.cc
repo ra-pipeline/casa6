@@ -25,6 +25,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/IO/FitterEstimatesFileParser.h>
 
 #include <casa/Utilities/Assert.h>
@@ -38,15 +39,15 @@ using namespace std;
 using namespace casa;
 using namespace casacore;
 
-void writeTestString(const String& test) {
+void writeTestString(const std::string& test) {
     cout << "\n" << "*** " << test << " ***" << endl;
 }
 
 
 int main() {
-	String *parts = new String[2];
-	split(EnvironmentVariable::get("CASAPATH"), parts, 2, String(" "));
-	String datadir = parts[0] + "/data/regression/unittest/imageanalysis/IO/";
+	std::string *parts = new std::string[2];
+	split(EnvironmentVariable::get("CASAPATH"), parts, 2, std::string(" "));
+	std::string datadir = parts[0] + "/data/regression/unittest/imageanalysis/IO/";
 	delete [] parts;
 	FITSImage fitsImage(datadir + "gaussian_model_with_noise.fits");
 
@@ -129,7 +130,7 @@ int main() {
             Vector<Double> expectedPA(2);
             expectedPA[0] = 60.0;
             expectedPA[1] = 95.11;
-            Vector<String> expectedFixed(2);
+            Vector<std::string> expectedFixed(2);
             expectedFixed[0] = "";
             expectedFixed[1] = "a";
             for (uInt i=0; i<compList.nelements(); i++) {
@@ -156,7 +157,7 @@ int main() {
                 	AipsError
                 );
             }
-           	Vector<String> fixed = parser.getFixed();
+                Vector<std::string> fixed = parser.getFixed();
            	for(uInt i=0; i<fixed.size(); i++) {
            		AlwaysAssert(fixed[i] == expectedFixed[i], AipsError);
            	}

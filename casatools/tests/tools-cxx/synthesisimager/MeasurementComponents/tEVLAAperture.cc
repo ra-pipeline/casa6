@@ -27,6 +27,7 @@
 //# $Id$
 
 //# Includes
+#include <string>
 #include <casa/aips.h>
 #include <casa/Exceptions/Error.h>
 #include <casa/BasicSL/Constants.h>
@@ -100,7 +101,7 @@ int main()
 					 xform,                              
 					 63.5, 63.5);  
 
-      Vector<String> units(2); units = "deg";                       
+      Vector<std::string> units(2); units = "deg";
       dirCoords.setWorldAxisUnits(units);                               
       
 
@@ -164,7 +165,7 @@ int main()
 
     }
     
-    String name("tab1");
+    std::string name("tab1");
     TiledShape ts(IPosition(4,128,128,1,1));
     TiledShape ts2(IPosition(4,128,128,4,1));
 
@@ -195,7 +196,7 @@ int main()
 	if (aipsPath == NULL)
 	  throw(AipsError("CASAPATH not found."));
 	
-	String msFileName(aipsPath);
+	std::string msFileName(aipsPath);
 	msFileName = msFileName + "/data/regression/unittest/concat/input/A2256LC2_4.5s-1.ms";
 	
 	cout << "Reading " << msFileName << endl;
@@ -327,7 +328,7 @@ int main()
 	if (aipsPath == NULL)
 	  throw(AipsError("CASAPATH not found."));
 	
-	String msFileName(aipsPath);
+	std::string msFileName(aipsPath);
 	msFileName = msFileName + "/data/regression/cvel/input/evla-highres-sample.ms";
 	
 	cout << "Reading " << msFileName << endl;

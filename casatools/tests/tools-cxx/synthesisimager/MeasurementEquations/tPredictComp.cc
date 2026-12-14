@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casa/iostream.h>
 #include <casa/aips.h>
 #include <casa/Exceptions/Error.h>
@@ -52,7 +53,7 @@ using namespace casacore;
     
     
     MDirection thedir(Quantity(20.0, "deg"), Quantity(20.0, "deg"));
-    String msname("Test.ms");
+    std::string msname("Test.ms");
     casa::test::MakeMS::makems(msname, thedir);
     //Bool compress = false;
     Bool useModel = True;
@@ -83,10 +84,10 @@ using namespace casacore;
       otherPoint.flux() = Flux<Double>(1.0);
       otherPoint.shape().setRefDirection(thedir1);
       cl.add(otherPoint);
-      cl.rename(String("p.cl"));
+      cl.rename(std::string("p.cl"));
     }
     imgr->pb("pb.image", "applypb.image", "p.cl", "", "apply", thedir, Quantity(360.0, "deg"),"pb");
-    imgr->ft(Vector<String>(0), "p.cl");
+    imgr->ft(Vector<std::string>(0), "p.cl");
     imgr->makeimage("model", "model.image");
     PagedImage<Float> mod("model.image");
     DirectionCoordinate dc=mod.coordinates().directionCoordinate();

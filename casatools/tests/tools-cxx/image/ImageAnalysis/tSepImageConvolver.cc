@@ -25,6 +25,7 @@
 //#
 //# $Id: tSepImConvolver.cc 20329 2008-06-06 07:59:22Z gervandiepen $
 //
+#include <string>
 #include <casa/aips.h>
 #include <scimath/Functionals/Gaussian1D.h>
 #include <casa/Arrays/Vector.h>
@@ -56,7 +57,7 @@ try {
 
 // Get inputs
 
-   String name = "test_image.im";
+   std::string name = "test_image.im";
    inputs.create("in", name, "Input file name");
    inputs.create("out", "tSepImConvolver_tmp", "Output root image name");
    inputs.create("axis", "-1", "axis to convolve (default is all)");
@@ -66,9 +67,9 @@ try {
    inputs.create("show", "F", "Show kernel");
    inputs.readArguments(argc, argv);
 
-   const String in = inputs.getString("in");
-   const String out = inputs.getString("out");
-   const String kernelType = inputs.getString("type");
+   const std::string in = inputs.getString("in");
+   const std::string out = inputs.getString("out");
+   const std::string kernelType = inputs.getString("type");
    Int axis = inputs.getInt("axis");
    Double fwhm = inputs.getDouble("width");
    Bool autoScale = inputs.getBool("autoscale");
@@ -104,8 +105,8 @@ try {
       return 1;
    }
 //
-   String out1(out+String("_a"));
-   String out2(out+String("_b"));
+   std::string out1(out+std::string("_a"));
+   std::string out2(out+std::string("_b"));
    {
      PagedImage<Float> outImage1(TiledShape(inImage.shape()),
                                 inImage.coordinates(), out1);

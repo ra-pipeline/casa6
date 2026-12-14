@@ -23,6 +23,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <casacore/casa/aips.h>
 #include <imageanalysis/Annotations/AnnAnnulus.h>
 
@@ -56,13 +57,13 @@ int main () {
 			Quantity inner(30, "arcsec");
 			Quantity outer(40, "arcsec");
 			Quantity beginFreq, endFreq;
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
-			String freqRefFrameString = MFrequency::showType(
+			std::string freqRefFrameString = MFrequency::showType(
 				csys.spectralCoordinate().frequencySystem()
 			);
-			String dopplerString = MDoppler::showType(
+			std::string dopplerString = MDoppler::showType(
 				csys.spectralCoordinate().velocityDoppler()
 			);
 			Quantity restfreq(
@@ -94,13 +95,13 @@ int main () {
 			Quantity outer(40, "arcsec");
 
 			Quantity beginFreq, endFreq;
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
-			String freqRefFrameString = MFrequency::showType(
+			std::string freqRefFrameString = MFrequency::showType(
 				csys.spectralCoordinate().frequencySystem()
 			);
-			String dopplerString = MDoppler::showType(
+			std::string dopplerString = MDoppler::showType(
 				csys.spectralCoordinate().velocityDoppler()
 			);
 			Quantity restfreq(
@@ -132,13 +133,13 @@ int main () {
 			Quantity outer(20, "arcsec");
 
 			Quantity beginFreq, endFreq;
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
-			String freqRefFrameString = MFrequency::showType(
+			std::string freqRefFrameString = MFrequency::showType(
 				csys.spectralCoordinate().frequencySystem()
 			);
-			String dopplerString = MDoppler::showType(
+			std::string dopplerString = MDoppler::showType(
 				csys.spectralCoordinate().velocityDoppler()
 			);
 			Quantity restfreq(
@@ -170,13 +171,13 @@ int main () {
 			Quantity outer(40, "arcsec");
 
 			Quantity beginFreq, endFreq;
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
-			String freqRefFrameString = MFrequency::showType(
+			std::string freqRefFrameString = MFrequency::showType(
 				csys.spectralCoordinate().frequencySystem()
 			);
-			String dopplerString = MDoppler::showType(
+			std::string dopplerString = MDoppler::showType(
 				csys.spectralCoordinate().velocityDoppler()
 			);
 			Quantity restfreq(
@@ -269,13 +270,13 @@ int main () {
 			Quantity outer(40, "arcsec");
 
 			Quantity beginFreq, endFreq;
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
-			String freqRefFrameString = MFrequency::showType(
+			std::string freqRefFrameString = MFrequency::showType(
 				csys.spectralCoordinate().frequencySystem()
 			);
-			String dopplerString = MDoppler::showType(
+			std::string dopplerString = MDoppler::showType(
 				csys.spectralCoordinate().velocityDoppler()
 			);
 			Quantity restfreq(
@@ -303,7 +304,7 @@ int main () {
 			);
 			TableRecord regionRec = annulus.asRecord();
 			QuantumHolder qh;
-			String err;
+			std::string err;
 			for (uInt i=0; i<2; i++) {
 				qh.fromRecord(
 					err,
@@ -338,11 +339,11 @@ int main () {
 			Quantity outer(40, "arcsec");
 
 			Quantity beginFreq, endFreq;
-			String dirTypeString = "B1950";
-			String freqRefFrameString = MFrequency::showType(
+			std::string dirTypeString = "B1950";
+			std::string freqRefFrameString = MFrequency::showType(
 				csys.spectralCoordinate().frequencySystem()
 			);
-			String dopplerString = MDoppler::showType(
+			std::string dopplerString = MDoppler::showType(
 				csys.spectralCoordinate().velocityDoppler()
 			);
 			Quantity restfreq(
@@ -371,7 +372,7 @@ int main () {
 			);
 			TableRecord regionRec = annulus.asRecord();
 			QuantumHolder qh;
-			String err;
+			std::string err;
 			for (uInt i=0; i<2; i++) {
 				qh.fromRecord(
 					err,
@@ -406,13 +407,13 @@ int main () {
 			Quantity outer(40, "pix");
 
 			Quantity beginFreq, endFreq;
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
-			String freqRefFrameString = MFrequency::showType(
+			std::string freqRefFrameString = MFrequency::showType(
 				csys.spectralCoordinate().frequencySystem()
 			);
-			String dopplerString = MDoppler::showType(
+			std::string dopplerString = MDoppler::showType(
 				csys.spectralCoordinate().velocityDoppler()
 			);
 			Quantity restfreq(
@@ -451,13 +452,13 @@ int main () {
 			Quantity beginFreq(1415, "MHz");
 			Quantity endFreq(1450e6, "Hz");
 
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
-			String freqRefFrameString = MFrequency::showType(
+			std::string freqRefFrameString = MFrequency::showType(
 				csys.spectralCoordinate().frequencySystem()
 			);
-			String dopplerString = MDoppler::showType(
+			std::string dopplerString = MDoppler::showType(
 				csys.spectralCoordinate().velocityDoppler()
 			);
 			Quantity restfreq(
@@ -504,11 +505,11 @@ int main () {
 			Quantity beginFreq(1415, "MHz");
 			Quantity endFreq(1450e6, "Hz");
 
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
-			String freqRefFrameString = "GALACTO";
-			String dopplerString = MDoppler::showType(
+			std::string freqRefFrameString = "GALACTO";
+			std::string dopplerString = MDoppler::showType(
 				csys.spectralCoordinate().velocityDoppler()
 			);
 			Quantity restfreq(
@@ -532,7 +533,7 @@ int main () {
 			);
 			annulus[1].setAnnotationOnly(false);
 			AlwaysAssert(annulus[0] == annulus[1], AipsError);
-			vector<String> s(2);
+			vector<std::string> s(2);
 			ostringstream os;
 			os << annulus[0];
 			s[0] = os.str();
@@ -568,13 +569,13 @@ int main () {
 			Quantity beginFreq(250000000, "m/s");
 			Quantity endFreq(-250000, "km/s");
 
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
-			String freqRefFrameString = MFrequency::showType(
+			std::string freqRefFrameString = MFrequency::showType(
 				csys.spectralCoordinate().frequencySystem()
 			);
-			String dopplerString = MDoppler::showType(
+			std::string dopplerString = MDoppler::showType(
 				csys.spectralCoordinate().velocityDoppler()
 			);
 			Quantity restfreq(
@@ -611,13 +612,13 @@ int main () {
 			Quantity beginFreq(20000, "m/s");
 			Quantity endFreq(-20, "km/s");
 
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
-			String freqRefFrameString = MFrequency::showType(
+			std::string freqRefFrameString = MFrequency::showType(
 				csys.spectralCoordinate().frequencySystem()
 			);
-			String dopplerString = MDoppler::showType(
+			std::string dopplerString = MDoppler::showType(
 				csys.spectralCoordinate().velocityDoppler()
 			);
 			Quantity restfreq(
@@ -653,13 +654,13 @@ int main () {
 			Quantity beginFreq(2013432.1736247784, "m/s");
 			Quantity endFreq(-1986.7458583077, "km/s");
 
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
-			String freqRefFrameString = MFrequency::showType(
+			std::string freqRefFrameString = MFrequency::showType(
 				csys.spectralCoordinate().frequencySystem()
 			);
-			String dopplerString = "OPTICAL";
+			std::string dopplerString = "OPTICAL";
 			Quantity restfreq(
 				csys.spectralCoordinate().restFrequency(), "Hz"
 			);
@@ -691,13 +692,13 @@ int main () {
 			Quantity outer(40, "arcsec");
 
 			Quantity beginFreq, endFreq;
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
-			String freqRefFrameString = MFrequency::showType(
+			std::string freqRefFrameString = MFrequency::showType(
 				csys.spectralCoordinate().frequencySystem()
 			);
-			String dopplerString = MDoppler::showType(
+			std::string dopplerString = MDoppler::showType(
 				csys.spectralCoordinate().velocityDoppler()
 			);
 			Quantity restfreq(

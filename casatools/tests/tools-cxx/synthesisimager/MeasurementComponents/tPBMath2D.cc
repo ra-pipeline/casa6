@@ -26,6 +26,7 @@
 //# $Id$
 
 //# Includes
+#include <string>
 #include <casa/aips.h>
 #include <casa/Exceptions/Error.h>
 #include <casa/BasicSL/Constants.h>
@@ -89,7 +90,7 @@ int main()
 				      unitVec(1));*/
       // reference position is in lower left corner; easier for beam inspection!
       
-      Vector<String> units(2); units = "deg";                       
+      Vector<std::string> units(2); units = "deg";
       dirCoords.setWorldAxisUnits(units);                               
       Vector<Int> stokes(4);
       stokes(0)=Stokes::XX; stokes(1)=Stokes::XY; stokes(2)=Stokes::YX;

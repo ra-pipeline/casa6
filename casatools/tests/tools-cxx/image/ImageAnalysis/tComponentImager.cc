@@ -25,6 +25,7 @@
 //#
 //# $Id: tComponentImager.cc 20622 2009-06-11 13:52:35Z gervandiepen $
 
+#include <string>
 #include <casa/aips.h>
 #include <imageanalysis/ImageAnalysis/ComponentImager.h>
 #include <components/ComponentModels/ComponentList.h>
@@ -79,7 +80,7 @@ int main() {
 			clist.add(c1);
 		}
 		Record rec;
-		String err;
+		std::string err;
 		clist.toRecord(err, rec);
 		CoordinateSystem coords2D;
 		{
@@ -91,7 +92,7 @@ int main() {
 				refPix(1) = ny/2;
 				dirCoord.setReferencePixel(refPix);
 			}
-			dirCoord.setWorldAxisUnits(Vector<String>(2, "arcsec"));
+			dirCoord.setWorldAxisUnits(Vector<std::string>(2, "arcsec"));
 			dirCoord.setIncrement(Vector<Double>(2, 1.0));
 			coords2D.replaceCoordinate(dirCoord, 0);
 		}
@@ -119,7 +120,7 @@ int main() {
 			coords3D.addCoordinate(coords2D.coordinate(0));
 			{
 				SpectralCoordinate specCoord = coords3D.spectralCoordinate(0);
-				specCoord.setWorldAxisUnits(Vector<String>(1, "GHz"));
+				specCoord.setWorldAxisUnits(Vector<std::string>(1, "GHz"));
 				specCoord.setIncrement(Vector<Double>(1, 1.0));
 				specCoord.setReferencePixel(Vector<Double>(1, nFreq/2));
 				specCoord.setReferenceValue(Vector<Double>(1, 2.0));

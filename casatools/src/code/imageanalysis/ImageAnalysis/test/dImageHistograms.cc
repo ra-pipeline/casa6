@@ -95,6 +95,7 @@
 //   add keyword exclude ?  Bit hard as requires restucturing of min/max
 //   storage image
 //
+#include <string>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -127,17 +128,17 @@ try {
 
 
 // Get inputs
-    String casadata = EnvironmentVariable::get("CASADATA");
+    std::string casadata = EnvironmentVariable::get("CASADATA");
     if (casadata.empty()) {
         cerr << "CASADATA env variable not defined. Can't find fixtures. Did you source the casainit.(c)sh file?" << endl;
         return 1;
     }
-    String *parts = new String[2];
-    split(casadata, parts, 2, String(" "));
-    String datadir = parts[0] + "/unittest/image/";
+    std::string *parts = new std::string[2];
+    split(casadata, parts, 2, std::string(" "));
+    std::string datadir = parts[0] + "/unittest/image/";
     delete [] parts;
 
-   String name = datadir + "test_image.im";
+   std::string name = datadir + "test_image.im";
    inputs.create("in", name, "Input image name");
    inputs.create("axes", "-10", "Cursor axes");
    inputs.create("blc", "-10", "blc");
@@ -154,7 +155,7 @@ try {
    inputs.create("disk", "false", "Force storage image to be disk based");
    inputs.readArguments(argc, argv);
 
-   const String in = inputs.getString("in");
+   const std::string in = inputs.getString("in");
    const Block<Int> cursorAxesB(inputs.getIntArray("axes"));
    const Block<Int> blcB(inputs.getIntArray("blc"));
    const Block<Int> trcB(inputs.getIntArray("trc"));
@@ -166,7 +167,7 @@ try {
    const Block<Double> includeB = inputs.getDoubleArray("include");
    const Bool doList = inputs.getBool("list");
    const Block<Int> nxyB(inputs.getIntArray("nxy"));
-   const String device = inputs.getString("plotter");
+   const std::string device = inputs.getString("plotter");
    const Bool force = inputs.getBool("disk");
 
 

@@ -25,6 +25,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageFitter.h>
 
 #include <casa/BasicMath/Math.h>
@@ -50,17 +51,17 @@
 
 using namespace casa;
 
-void writeTestString(const String& test) {
+void writeTestString(const std::string& test) {
     cout << "\n" << "*** " << test << " ***" << endl;
 }
 
 void checkImage(
-		const String& gotImage, const String& expectedImage,
-		const String& differenceImage
+		const std::string& gotImage, const std::string& expectedImage,
+		const std::string& differenceImage
 	) {
 	cout << "dif im " << differenceImage << endl;
     auto image = ImageFactory::fromFile(gotImage);
-    String expr = "\"" + gotImage + "\" - \"" + expectedImage + "\"";
+    std::string expr = "\"" + gotImage + "\" - \"" + expectedImage + "\"";
     cout << "*** before " << endl;
     ImageExprCalculator<Float> calc(expr, differenceImage, True);
     auto x = calc.compute();
@@ -71,7 +72,7 @@ void checkImage(
     axes[0] = 0;
     axes[1] = 1;
     Record region;
-    Vector<String> plotstats(0);
+    Vector<std::string> plotstats(0);
     ImageStatsCalculator<Float> statscalc(x, 0, "", false);
     Record stats = statscalc.statistics();
     statscalc.statistics();
@@ -90,7 +91,7 @@ void checkImage(
 }
 
 int main() {
-	String casapath = EnvironmentVariable::get("CASAPATH");
+	std::string casapath = EnvironmentVariable::get("CASAPATH");
 	if (casapath.empty()) {
 		cerr << "CASAPATH env variable not defined. Can't find fixtures. Did you source the casainit.(c)sh file?" << endl;
 		return 1;
@@ -98,15 +99,15 @@ int main() {
     pid_t pid = getpid();
     ostringstream os;
     os << "tImageFitter_tmp_" << pid;
-    String dirName = os.str();
+    std::string dirName = os.str();
 	Directory workdir(dirName);
 	workdir.create(true);
   	const Double DEGREES_PER_RADIAN = 180/C::pi;
     Double arcsecsPerRadian = DEGREES_PER_RADIAN*3600;
-    String test;
-	String *parts = new String[2];
-	split(casapath, parts, 2, String(" "));
-	String datadir = parts[0] + "/data/regression/unittest/imfit/";
+    std::string test;
+	std::string *parts = new std::string[2];
+	split(casapath, parts, 2, std::string(" "));
+	std::string datadir = parts[0] + "/data/regression/unittest/imfit/";
 	delete [] parts;
     SPCIIF gaussianModel(new FITSImage(datadir + "gaussian_model.fits"));
     SPCIIF noisyImage(new FITSImage(datadir + "gaussian_model_with_noise.fits"));
@@ -258,11 +259,11 @@ int main() {
         }
         {
             cout << "*** test fitter using an includepix (i=0) and excludepix (i=1) range with model with noise" << endl;
-        	String outname = dirName + "/myout.im";
+                std::string outname = dirName + "/myout.im";
             auto outIm = ImageFactory::fromFITS(
                 outname, noisyImage->name(), 0, 0, False, True
             );
-        	String goodMask = "\"" + outname + "\">40";
+                std::string goodMask = "\"" + outname + "\">40";
         	Record r;
             ImageMaskHandler<Float> mh(outIm);
             mh.calcmask(goodMask, r, "mymask", True);
@@ -270,7 +271,7 @@ int main() {
         	// the new mask the default mask
         	outIm->setDefaultMask("mymask");
             for (uInt i=0; i<4; i++) {
-                String mask;
+                std::string mask;
                 std::pair<Float, Float> includepix, excludepix;
                 Vector<SPCIIF> images(4, noisyImage);
                 images[3] = outIm;
@@ -337,10 +338,10 @@ int main() {
         }
         {
             writeTestString("test writing of residual and mdoel images");
-            String residImage = dirName + "/residualImage";
-            String modelImage = dirName + "/modelImage";
-            String residDiff = dirName + "/residualImage.diff";
-            String modelDiff = dirName + "/modelImage.diff";
+            std::string residImage = dirName + "/residualImage";
+            std::string modelImage = dirName + "/modelImage";
+            std::string residDiff = dirName + "/residualImage.diff";
+            std::string modelDiff = dirName + "/modelImage.diff";
             ImageFitter<Float> fitter(
             	noisyImage, "", 0, "100,100,200,200", "0", "I", ""
             );
@@ -422,8 +423,8 @@ int main() {
         }
         {
         	writeTestString(
-        		String("test fitting model gaussian that has been convolved with a beam and fix ")
-        		+ String("the peak intensity to be artificially low")
+                        std::string("test fitting model gaussian that has been convolved with a beam and fix ")
+                        + std::string("the peak intensity to be artificially low")
         	);
             ImageFitter<Float> fitter(
             	convolvedModel, "", 0, "", "0", "I", "",
@@ -514,7 +515,7 @@ int main() {
         }
         {
         	writeTestString("Test of fitting in a multi-polarization image");
-        	Vector<String> stokes(4);
+                Vector<std::string> stokes(4);
         	stokes[0] = "I";
         	stokes[1] = "Q";
         	stokes[2] = "U";
@@ -664,9 +665,9 @@ int main() {
         {
 			writeTestString("Test multiplane fitting");
         	{
-				String residImage = dirName + "/residualImage_multi";
-				String modelImage = dirName + "/modelImage_multi";
-        		String mask = "'" + datadir + "gauss_multiplane.fits'<15";
+				std::string residImage = dirName + "/residualImage_multi";
+				std::string modelImage = dirName + "/modelImage_multi";
+                        std::string mask = "'" + datadir + "gauss_multiplane.fits'<15";
         		ImageFitter<Float> fitter(
         			multiplane, "", 0, "", "0~3", "I", mask,
         			datadir + "estimates_2gauss_multiplane.txt",

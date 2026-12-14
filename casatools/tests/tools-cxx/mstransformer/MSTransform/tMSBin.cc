@@ -31,6 +31,7 @@
  *  Created on: Jan 16, 2014
  *      Author: kgolap
  */
+#include <string>
 #include <coordinates/Coordinates/CoordinateSystem.h>
 #include <coordinates/Coordinates/DirectionCoordinate.h>
 #include <coordinates/Coordinates/SpectralCoordinate.h>
@@ -137,7 +138,7 @@ int main(int argc, char **argv) {
 	    exit(1);
 	}
 	//////////////
-	casacore::String msname(argv[1]);
+	std::string msname(argv[1]);
 	casacore::MeasurementSet myms(msname, casacore::Table::Old);
 
 	cerr << "spec type" << casacore::MSSpWindowColumns(myms.spectralWindow()).measFreqRef().getColumn() << endl;
@@ -147,7 +148,7 @@ int main(int argc, char **argv) {
 	//		256, 63, 2, Quantity(15,"arcsec"), Quantity(15,"arcsec"), Quantity(1412.665,"MHz"), Quantity(24.414,"kHz"));
 	casa::MSUVBin binner(phasecenter, 512,
 				512, 63, 2, casacore::Quantity(15.,"arcsec"), casacore::Quantity(15.,"arcsec"), casacore::Quantity(1412.665,"MHz"), casacore::Quantity(24.414,"kHz"));
-	binner.selectData(casacore::String(argv[1]), "0","0");
+	binner.selectData(std::string(argv[1]), "0","0");
 	binner.setOutputMS("OutMS.ms");
 	binner.fillOutputMS();
 //	MeasurementSet myms(argv[1],Table::Old);

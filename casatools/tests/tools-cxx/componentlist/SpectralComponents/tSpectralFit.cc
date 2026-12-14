@@ -26,6 +26,7 @@
 //# $Id: tSpectralFit.cc 20652 2009-07-06 05:04:32Z Malte.Marquarding $
 
 //# Includes
+#include <string>
 #include <casa/aips.h>
 #include <casa/Arrays/MaskArrLogi.h>
 #include <casa/Arrays/ArrayMath.h>
@@ -60,7 +61,7 @@ int main() {
 		list.toRecord(rec);
 		cout << "fromRecord" << endl;
 		SpectralList list2;
-		String errMsg;
+		std::string errMsg;
 		if (!list2.fromRecord(errMsg, rec)) {
 			throw(AipsError(errMsg));
 		}

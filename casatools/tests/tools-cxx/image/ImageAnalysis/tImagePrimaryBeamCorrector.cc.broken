@@ -25,6 +25,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImagePrimaryBeamCorrector.h>
 
 #include <images/Images/ImageUtilities.h>
@@ -115,12 +116,12 @@ void testException(
 int main() {
     pid_t pid = getpid();
     ostringstream os;
-	String *parts = new String[2];
-	split(EnvironmentVariable::get("CASAPATH"), parts, 2, String(" "));
-	String datadir = parts[0] + "/data/regression/unittest/imageanalysis/ImageAnalysis/";
+	std::string *parts = new std::string[2];
+	split(EnvironmentVariable::get("CASAPATH"), parts, 2, std::string(" "));
+	std::string datadir = parts[0] + "/data/regression/unittest/imageanalysis/ImageAnalysis/";
 	delete [] parts;
     os << "tImagePrimaryBeamCorrector_tmp_" << pid;
-    String dirName = os.str();
+    std::string dirName = os.str();
 	Directory workdir(dirName);
     std::unique_ptr<FITSImage> im1(new FITSImage(datadir + "pbtest1_im.fits"));
     std::unique_ptr<FITSImage> pb1(new FITSImage(datadir + "pbtest1_pb.fits"));

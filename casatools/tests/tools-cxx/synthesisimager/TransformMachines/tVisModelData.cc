@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casa/Arrays/ArrayMath.h>
 #include <components/ComponentModels/ComponentList.h>
 #include <components/ComponentModels/ComponentShape.h>
@@ -74,7 +75,7 @@ main(int argc, char **argv){
     otherPoint.shape().setRefDirection(myDir);
     cl.add(otherPoint);
     Record container;
-    String err;
+    std::string err;
     cl.toRecord(err, container);
     Record clrec;
     clrec.define("type", "componentlist");
@@ -99,7 +100,7 @@ main(int argc, char **argv){
       GridFT ftm(1000000, 16, "SF", loc, 1.0, false, false);
       ftm.initializeToVis(cmod, vb);
       Record elrec;
-      String err;
+      std::string err;
       ftm.toRecord(err, elrec, true);
       Record ftrec;
       ftrec.define("type", "ftmachine");

@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casa/aips.h>
 #include <casa/Arrays/IPosition.h>
 #include <lattices/Lattices/TempLattice.h>
@@ -45,7 +46,7 @@ using namespace std;
 using namespace casa;
 using namespace casacore;
 
-void plotLattice(Lattice<Float>* latp, const String& title);
+void plotLattice(Lattice<Float>* latp, const std::string& title);
 
 int main()
 {
@@ -344,7 +345,7 @@ int main()
 }
 
 
-void plotLattice(Lattice<Float>* latp, const String & title) {
+void plotLattice(Lattice<Float>* latp, const std::string & title) {
   cout << title << endl;
   uInt i;
   uInt j;    

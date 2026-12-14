@@ -26,6 +26,7 @@
 //# $Id: tImagePolarimetry.cc 20329 2008-06-06 07:59:22Z gervandiepen $
 // 
 //
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImagePolarimetry.h>
 
 #include <casa/aips.h>
@@ -64,8 +65,8 @@ void setStokes (ImageInterface<Float>*& pIm, uInt stokesAxis,
                 uInt spectralAxis, Float rm, Float pa0);
 void traditionalRotationMeasure (Double rm, Double rmFg, Double rmMax, Double pa0,
                                  Double dF, Int nchan,
-                                 LogIO& os, const String& plotter);
-void fourierRotationMeasure (Double rm, const String& plotter, LogIO& os);
+                                 LogIO& os, const std::string& plotter);
+void fourierRotationMeasure (Double rm, const std::string& plotter, LogIO& os);
 
 int main (int argc, const char* argv[])
 {
@@ -85,7 +86,7 @@ try {
    inputs.create("dF", "128e6", "dF (Hz)");
    inputs.create("nchan", "32", "nchan");
    inputs.readArguments(argc, argv);
-   const String plotter = inputs.getString("plotter");
+   const std::string plotter = inputs.getString("plotter");
    const Double rm = inputs.getDouble("rm");            // rad/m/m
    const Double rmMax = inputs.getDouble("rmmax");      // rad/m/m
    const Double rmFg = inputs.getDouble("rmfg");        // rad/m/m
@@ -744,7 +745,7 @@ ImageInterface<Float>* makeQUImage (Double& sigma, Double pa0, Double rm,
 
 void traditionalRotationMeasure (Double rm, Double rmFg, Double rmMax, 
                                  Double pa0, Double dF, Int nchan, LogIO& os,
-                                 const String& plotter)
+                                 const std::string& plotter)
 {
 
 // Make image with Q and U
@@ -840,7 +841,7 @@ void traditionalRotationMeasure (Double rm, Double rmFg, Double rmMax,
 }
 
 
-void fourierRotationMeasure (Double rm, const String& plotter, LogIO& os)
+void fourierRotationMeasure (Double rm, const std::string& plotter, LogIO& os)
 {
 
 // Make image with Q and U

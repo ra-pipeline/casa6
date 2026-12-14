@@ -29,6 +29,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <casa/aips.h>
 #include <casa/System/Aipsrc.h>
 //#include <components/ComponentModels/ComponentType.h>
@@ -56,7 +57,7 @@ int main(int argc, char* argv[])
   // Parse argument(s), if any.
   Bool require_ephems = true;
   if(argc > 1){
-    const String arg(argv[1]);
+    const std::string arg(argv[1]);
 
     if(arg == "y"){
       require_ephems = true;
@@ -85,16 +86,16 @@ int main(int argc, char* argv[])
 int main() {
 ***/
   try {
-    String fluxScaleName;
+    std::string fluxScaleName;
     Bool matchedScale=false;
 
     //leave possibility to expand
-    Vector<String> qsScNames(1);          Vector<FluxStandard::FluxScale> qsScEnums(1);
+    Vector<std::string> qsScNames(1);          Vector<FluxStandard::FluxScale> qsScEnums(1);
     qsScNames[0] = "Perley-Butler 2013";  qsScEnums[0] = FluxStandard::PERLEY_BUTLER_2013;
 
     //Vector<String> srcNames(2);
     //Vector<String> srcNames(3);
-    Vector<String> srcNames(4);
+    Vector<std::string> srcNames(4);
     srcNames[0] = "3C196"; // model with 5th order
     srcNames[1] = "3C286";    
     srcNames[2] = "3C123";    
@@ -138,7 +139,7 @@ int main() {
 // test if the standard table exist
     cout << "AIPSROOT: " << Aipsrc::aipsRoot() << endl;
 
-    String horpath;
+    std::string horpath;
     Bool foundStd = false;
     const string coeffpath = "nrao/VLA/standards/PerleyButler2013Coeffs";
     string resolvepath = casatools::get_state( ).resolve(coeffpath);

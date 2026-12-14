@@ -26,6 +26,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <casa/aips.h>
 #include <synthesis/MeasurementEquations/AntennaResponses.h>
 #include <casa/Arrays/Vector.h>
@@ -59,7 +60,7 @@ int main() {
 
       // table creation from scratch
       
-      Vector<String> bName(3);
+      Vector<std::string> bName(3);
       bName(0) = "band_1";
       bName(1) = "band_2";
       bName(2) = "band_3";
@@ -83,7 +84,7 @@ int main() {
 
       Vector<AntennaResponses::FuncTypes> fTyp(3, AntennaResponses::EFP);
 
-      Vector<String> funcName(3);
+      Vector<std::string> funcName(3);
       funcName(0) = "tAntennaResponses1.in";
       funcName(1) = "tAntennaResponses2.in";
       funcName(2) = "tAntennaResponses3.in";
@@ -92,7 +93,7 @@ int main() {
       
       Vector<AntennaResponses::FuncTypes> fTypB(3, AntennaResponses::VP);
 
-      Vector<String> funcNameB(3);
+      Vector<std::string> funcNameB(3);
       funcNameB(0) = "tAntennaResponses1B.in";
       funcNameB(1) = "tAntennaResponses2B.in";
       funcNameB(2) = "tAntennaResponses3B.in";
@@ -223,7 +224,7 @@ int main() {
     cout << "init 7" << endl;
     AlwaysAssert(aR.init("testAntennaResponses_tmp.dat"), AipsError);
 
-    String theImageName;
+    std::string theImageName;
     uInt theImageChannel;
     MFrequency theNomFreq;
     AntennaResponses::FuncTypes theFType;
@@ -339,7 +340,7 @@ int main() {
 				  AntennaResponses::AIF), // wrong image type
 		 AipsError);
 
-    String myBandName;
+    std::string myBandName;
     AlwaysAssert(!aR.getBandName(myBandName, 
 				 "ALMA",
 				 MVFrequency( Quantity(9., "GHz"))), // too low freq
@@ -458,7 +459,7 @@ int main() {
 
     // getting the AntennaResponses table location from MeasTable
 
-    String theAntRespPath;
+    std::string theAntRespPath;
     AlwaysAssert(!MeasTable::AntennaResponsesPath(theAntRespPath, "whatever"), AipsError);
 
     theAntRespPath = "dummy_to_be_overwritten";

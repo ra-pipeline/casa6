@@ -21,6 +21,7 @@
 //# $Id: $
 
 
+#include <string>
 #include "tUVContSubTVI.h"
 
 using namespace std;
@@ -38,8 +39,8 @@ using namespace casa::vi;
 // -----------------------------------------------------------------------
 void UVContSubTVITest::generateTestFile()
 {
-    String path("");
-    if (autoMode_p) path = String("/data/regression/unittest/flagdata/");
+    std::string path("");
+    if (autoMode_p) path = std::string("/data/regression/unittest/flagdata/");
     copyTestFile(path,inpFile_p,testFile_p);
 
     return;
@@ -51,14 +52,14 @@ void UVContSubTVITest::generateTestFile()
 void UVContSubTVITest::generateReferenceFile()
 {
     // Set path
-    String path("");
-    if (autoMode_p) path = String("/data/regression/unittest/flagdata/");
+    std::string path("");
+    if (autoMode_p) path = std::string("/data/regression/unittest/flagdata/");
     copyTestFile(path,inpFile_p,inpFile_p);
 
     // Get parameters
     uInt fitorder;
-    String datacolumn;
-    String fitspw;
+    std::string datacolumn;
+    std::string fitspw;
     Bool want_cont;
     refConfiguration_p.get (refConfiguration_p.fieldNumber ("fitorder"), fitorder);
     refConfiguration_p.get (refConfiguration_p.fieldNumber ("datacolumn"), datacolumn);
@@ -117,9 +118,9 @@ void UVContSubTVITest::initReferenceConfiguration(Record &configuration)
 // -----------------------------------------------------------------------
 UVContSubTVITest::UVContSubTVITest(): FreqAxisTVITest ()
 {
-    inpFile_p = String("Four_ants_3C286.ms");
-    testFile_p = String("Four_ants_3C286.test");
-    referenceFile_p = String("Four_ants_3C286.ms.ref");
+    inpFile_p = std::string("Four_ants_3C286.ms");
+    testFile_p = std::string("Four_ants_3C286.test");
+    referenceFile_p = std::string("Four_ants_3C286.ms.ref");
 
     Record configuration;
     //configuration.define ("spw", "0");
@@ -127,7 +128,7 @@ UVContSubTVITest::UVContSubTVITest(): FreqAxisTVITest ()
     configuration.define ("fitorder", 1);
     configuration.define ("want_cont", False);
     configuration.define ("fitspw", "*:0~30");
-    configuration.define ("datacolumn", String("CORRECTED_DATA"));
+    configuration.define ("datacolumn", std::string("CORRECTED_DATA"));
 
     init(configuration);
 }
@@ -162,7 +163,7 @@ void UVContSubTVITest::testCompareTransformedData()
 
     // Generate configuration record for reference file
     Record refConfiguration;
-    refConfiguration.define ("datacolumn", String("DATA"));
+    refConfiguration.define ("datacolumn", std::string("DATA"));
     refConfiguration.define ("inputms", referenceFile_p);
 
     // Prepare datacolmap

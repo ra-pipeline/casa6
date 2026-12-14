@@ -23,6 +23,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <casa/aips.h>
 #include <imageanalysis/Annotations/AnnSymbol.h>
 #include <casacore/casa/BasicMath/Math.h>
@@ -48,7 +49,7 @@ int main () {
 			Quantity y(0, "deg");
 			Char s = 'o';
 
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
 			try {
@@ -74,7 +75,7 @@ int main () {
 			Quantity y(0, "deg");
 			Char s = 'o';
 
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
 			try {
@@ -99,7 +100,7 @@ int main () {
 			Quantity y(0, "deg");
 			Char c = '?';
 
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
 			try {
@@ -123,7 +124,7 @@ int main () {
 			Quantity y(0, "deg");
 			Char s = 'o';
 
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
 			AnnSymbol symbol(
@@ -154,7 +155,7 @@ int main () {
 			Quantity y(0, "deg");
 			Char s = 'o';
 
-			String refFrame = "B1950";
+			std::string refFrame = "B1950";
 			AnnSymbol symbol(
 				x, y, refFrame,
 				csys, s,
@@ -185,7 +186,7 @@ int main () {
 			Quantity y(0, "deg");
 			Char s = 'o';
 
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
 			AnnSymbol symbol(
@@ -193,7 +194,7 @@ int main () {
 				csys, AnnSymbol::charToSymbol(s),
 				Vector<Stokes::StokesTypes>(0)
 			);
-			String label = "mylabel";
+			std::string label = "mylabel";
 			symbol.setLabel(label);
 			AlwaysAssert(symbol.getLabel() == label, AipsError);
 			symbol.setLabelPosition("bottom");

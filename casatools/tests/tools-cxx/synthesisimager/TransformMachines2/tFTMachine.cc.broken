@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <measures/Measures/Stokes.h>
 #include <coordinates/Coordinates/CoordinateSystem.h>
 #include <coordinates/Coordinates/DirectionCoordinate.h>
@@ -59,7 +60,7 @@ using namespace casacore;
 using namespace casa::refim;
 using namespace casa::test;
 
-FTMachine* makeFTM(String ftmachine, MPosition loc, MDirection dir){
+FTMachine* makeFTM(std::string ftmachine, MPosition loc, MDirection dir){
   if(ftmachine=="GridFT")
     return new refim::GridFT(1000000, 16, "SF", loc, 1.0, false, false);
   if(ftmachine=="SetJyGridFT")
@@ -73,7 +74,7 @@ FTMachine* makeFTM(String ftmachine, MPosition loc, MDirection dir){
 Int main(/*int argc, char **argv*/){
   try{
     MDirection thedir(Quantity(20.0, "deg"), Quantity(20.0, "deg"));
-    String msname("Test.ms");
+    std::string msname("Test.ms");
     MakeMS::makems(msname, thedir);
     MeasurementSet thems(msname, Table::Update);
     thems.markForDelete();
@@ -99,7 +100,7 @@ Int main(/*int argc, char **argv*/){
     CoordinateSystem cs;
     cs.addCoordinate(dc); cs.addCoordinate(stc); cs.addCoordinate(spc);
     TempImage<Complex> im(IPosition(4,100,100,1,1), cs);//, "gulu.image");
-    std::vector<String> ftmachines={"GridFT", "WProjectFT", "SetJyGridFT"};
+    std::vector<std::string> ftmachines={"GridFT", "WProjectFT", "SetJyGridFT"};
     FTMachine * ftm=nullptr;
     for (uInt k=0; k < ftmachines.size(); ++k){
      cerr << "########### Test " << ftmachines[k] << endl; 

@@ -25,6 +25,7 @@
 //#
 //# $Id: tImageDecomposer.cc 20622 2009-06-11 13:52:35Z gervandiepen $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageDecomposer.h>
 
 #include <casa/iostream.h>
@@ -281,7 +282,7 @@ TempImage<Double> createtestimage(const Matrix<Double>& components,
   Vector<Double> cdelt(1);     cdelt = inc;
   Matrix<Double> pc(1,1);      pc = 1.0;
   Vector<Double> crpix(1);     crpix = 0.0;
-  Vector<String> emptystrv(1); emptystrv = "";
+  Vector<std::string> emptystrv(1); emptystrv = "";
   Vector<Double> xminv(1);     xminv = originworldcoord(0);
   Vector<Double> yminv(1);     yminv = originworldcoord(1);
   Vector<Double> zminv(1);     if (dim == 3) zminv = originworldcoord(2);

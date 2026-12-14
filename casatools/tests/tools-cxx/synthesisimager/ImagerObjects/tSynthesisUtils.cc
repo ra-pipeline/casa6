@@ -32,6 +32,7 @@
 
 
 
+#include <string>
 #include <casa/iostream.h>
 #include <casa/aips.h>
 #include <casa/Exceptions/Error.h>
@@ -63,7 +64,7 @@ using namespace casacore;
 
 
 
-    String msname(argv[1]);
+    std::string msname(argv[1]);
     Record msrec;
     msrec.define("msname", msname);
     msrec.define("field", "0");

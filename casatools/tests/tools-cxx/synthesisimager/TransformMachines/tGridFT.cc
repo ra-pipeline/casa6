@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <measures/Measures/Stokes.h>
 #include <coordinates/Coordinates/CoordinateSystem.h>
 #include <coordinates/Coordinates/DirectionCoordinate.h>
@@ -59,7 +60,7 @@ using namespace casa::test;
 Int main(/*int argc, char **argv*/){
 
   MDirection thedir(Quantity(20.0, "deg"), Quantity(20.0, "deg"));
-  String msname("Test.ms");
+  std::string msname("Test.ms");
   MakeMS::makems(msname, thedir);
   MeasurementSet thems(msname, Table::Update);
   thems.markForDelete();

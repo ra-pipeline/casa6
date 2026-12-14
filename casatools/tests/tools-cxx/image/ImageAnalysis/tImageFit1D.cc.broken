@@ -26,6 +26,7 @@
 //# $Id: tImageFit1D.cc 20622 2009-06-11 13:52:35Z gervandiepen $
 
 
+#include <string>
 #include <casa/aips.h>
 #include<imageanalysis/ImageAnalysis/ImageFit1D.h>
 
@@ -188,7 +189,7 @@ void testSpectral (uInt abcType, Bool doVector, Double fac)
 SpectralCoordinate makeSpectralCoordinate(Double fac)
 {
    SpectralCoordinate c(MFrequency::TOPO, 1.4e9, 1.0e3, 0.0, 1.41421e9);
-   Vector<String> units(1);
+   Vector<std::string> units(1);
    units = "GHz";
    Bool ok = c.setWorldAxisUnits(units);
    AlwaysAssert(ok, AipsError);

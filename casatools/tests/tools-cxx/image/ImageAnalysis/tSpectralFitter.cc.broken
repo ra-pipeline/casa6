@@ -25,6 +25,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/SpectralFitter.h>
 
 #include <images/Images/ImageUtilities.h>
@@ -48,9 +49,9 @@ using namespace casa;
 Bool allNear (const Vector<Double>& data, const Vector<Double>& templ, Double tol=1.0e-5);
 
 int main() {
-	String *parts = new String[2];
-	split(EnvironmentVariable::get("CASAPATH"), parts, 2, String(" "));
-	String datadir = parts[0] + "/data/regression/viewertest/";
+	std::string *parts = new std::string[2];
+	split(EnvironmentVariable::get("CASAPATH"), parts, 2, std::string(" "));
+	std::string datadir = parts[0] + "/data/regression/viewertest/";
 	delete [] parts;
 	// FITSQualityImage *goodQualImage = new FITSQualityImage(datadir + "3DVisTestIDL.fits", 1, 2);
 
@@ -83,7 +84,7 @@ int main() {
 			Bool fitGauss(true);
 			Bool fitPoly(true);
 			uInt nPoly(1);
-			String msg;
+			std::string msg;
 
 			// create the fitter and do a "normal" fit
 			SpectralFitter *specFit=new SpectralFitter();
@@ -110,7 +111,7 @@ int main() {
 
 			// go over all elements
 			Vector<Double> params, errors;
-			String spTypeStr;
+			std::string spTypeStr;
 			for (uInt index=0; index < spcList.nelements(); index++){
 
 				// get the element type, parameters and errors
@@ -149,7 +150,7 @@ int main() {
 			Bool fitGauss(true);
 			Bool fitPoly(true);
 			uInt nPoly(1);
-			String msg;
+			std::string msg;
 
 			// create the fitter and do the fit with the error
 			SpectralFitter *specFit=new SpectralFitter();
@@ -176,7 +177,7 @@ int main() {
 
 			// go over all elements
 			Vector<Double> params, errors;
-			String spTypeStr;
+			std::string spTypeStr;
 			for (uInt index=0; index < spcList.nelements(); index++){
 
 				// get the element type, parameters and errors
@@ -215,7 +216,7 @@ int main() {
 			Bool fitGauss(true);
 			Bool fitPoly(true);
 			uInt nPoly(1);
-			String msg;
+			std::string msg;
 
 			// create the fitter and do the fit with the error
 			SpectralFitter *specFit=new SpectralFitter();
@@ -243,7 +244,7 @@ int main() {
 
 			// go over all elements
 			Vector<Double> params, errors;
-			String spTypeStr;
+			std::string spTypeStr;
 			for (uInt index=0; index < spcList.nelements(); index++){
 
 				// get the element type, parameters and errors

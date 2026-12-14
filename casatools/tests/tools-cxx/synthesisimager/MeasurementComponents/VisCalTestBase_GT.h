@@ -27,6 +27,8 @@
 #ifndef SYNTHESIS_MC_TEST_VISCALTESTBASE_H
 #define SYNTHESIS_MC_TEST_VISCALTESTBASE_H
 
+#include <string>
+
 #include <casa/Arrays/Array.h>
 //#include <casa/Arrays/ArrayMath.h>
 #include <casa/iostream.h>
@@ -49,7 +51,7 @@ public:
  VisCalTestBase(int nFld_=1,int nScan_=1,int nSpw_=1,
 		int nAnt_=4,int nCorr_=4,int nChan_=8,
 		int nTime_=1,bool doPol=false,
-		casacore::String polBasis="circ",bool doAC=false) :
+		std::string polBasis="circ",bool doAC=false) :
     nFld(nFld_),nScan(nScan_),nSpw(nSpw_),
     nAnt(nAnt_),nCorr(nCorr_),nChan(nChan_),nTime(nTime_),
     ssvp(nFld,nScan,nSpw,nAnt,nCorr,
@@ -62,7 +64,7 @@ public:
     msmc(ssvp)
   {}
   
-  void summary(casacore::String name) {
+  void summary(std::string name) {
     cout << name << ":" << endl
 	 << " nFld =" << nFld << endl
 	 << " nScan=" << nScan << endl

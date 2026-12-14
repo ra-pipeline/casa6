@@ -25,6 +25,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/IO/FitterEstimatesFileParser.h>
 #include <components/SpectralComponents/SpectralList.h>
 #include <casa/Utilities/Assert.h>
@@ -39,8 +40,8 @@
 using namespace casa;
 
 void test1(){
-	String pixelBox("100,100,115,115");
-	String channelStr( "17~27");
+	std::string pixelBox("100,100,115,115");
+	std::string channelStr( "17~27");
 	int spectralAxisNumber = 3;
 	int nGauss = 1;
 	SpectralList spectralList;
@@ -63,7 +64,7 @@ ImageRegion* getEllipsoid(const CoordinateSystem& cSys,
 		const Vector<Double>& x, const Vector<Double>& y){
 	Vector<Quantity> center(2);
 	Vector<Quantity> radius(2);
-	const String radUnits( "rad");
+	const std::string radUnits( "rad");
 	center[0] = Quantity( (x[0]+x[1])/2, radUnits );
 	center[1] = Quantity( (y[0]+y[1])/2, radUnits );
 

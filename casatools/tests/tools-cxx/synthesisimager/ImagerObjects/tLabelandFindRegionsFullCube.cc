@@ -32,6 +32,7 @@
 
 
 
+#include <string>
 #include <casacore/images/Images/ImageUtilities.h>
 #include <casa/iostream.h>
 #include <casa/aips.h>
@@ -64,7 +65,7 @@ int main(int argc, char **argv)
 
     Timer timer;
 
-    String imagename;
+    std::string imagename;
     if (argc > 1) {
       imagename=argv[1];
     }

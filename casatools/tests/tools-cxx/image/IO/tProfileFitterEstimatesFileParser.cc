@@ -25,6 +25,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/IO/ProfileFitterEstimatesFileParser.h>
 
 #include <components/SpectralComponents/GaussianSpectralElement.h>
@@ -37,15 +38,15 @@ using namespace std;
 using namespace casa;
 using namespace casacore;
 
-void writeTestString(const String& test) {
+void writeTestString(const std::string& test) {
     cout << "\n" << "*** " << test << " ***" << endl;
 }
 
 
 int main() {
-	String *parts = new String[2];
-	split(EnvironmentVariable::get("CASAPATH"), parts, 2, String(" "));
-	String datadir = parts[0] + "/data/regression/unittest/specfit/";
+	std::string *parts = new std::string[2];
+	split(EnvironmentVariable::get("CASAPATH"), parts, 2, std::string(" "));
+	std::string datadir = parts[0] + "/data/regression/unittest/specfit/";
 	delete [] parts;
 
     try {
@@ -117,7 +118,7 @@ int main() {
             Vector<Double> expectedFWHM(2);
             expectedFWHM[0] = 3.0;
             expectedFWHM[1] = 4.1;
-            Vector<String> expectedFixed(2);
+            Vector<std::string> expectedFixed(2);
             expectedFixed[0] = "";
             expectedFixed[1] = "p";
             for (uInt i=0; i<compList.nelements(); i++) {

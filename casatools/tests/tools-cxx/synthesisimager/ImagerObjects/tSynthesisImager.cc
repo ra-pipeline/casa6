@@ -32,6 +32,7 @@
 
 
 
+#include <string>
 #include <casa/iostream.h>
 #include <casa/aips.h>
 #include <casa/Exceptions/Error.h>
@@ -69,12 +70,12 @@ using namespace casacore;
 		  exit(1);
 	  }
     */	 
-	  String imtype=String("continuum");
+	  std::string imtype=std::string("continuum");
 	  if(argc>1)
-		  imtype=String(argv[1]);
+		  imtype=std::string(argv[1]);
 
 	  MDirection thedir(Quantity(20.0, "deg"), Quantity(20.0, "deg"));
-	  String msname("Test.ms");
+	  std::string msname("Test.ms");
 	  const Int numchan=10;
 	  MakeMS::makems(msname, thedir, 1.5e9, 1e6, numchan, 20);
 	  MeasurementSet thems(msname, Table::Update);
@@ -97,7 +98,7 @@ using namespace casacore;
 	  Quantity cellx( 0.5, "arcsec" );
 	  Quantity celly( 0.5, "arcsec" );
 	  Vector<Int> spwids(2);
-	  String stokes="I";
+	  std::string stokes="I";
 	  Int nchan=1;
 	  cerr << "nx=" << nx << " ny=" << ny
 			  << " cellx='" << cellx.getValue() << cellx.getUnit()
@@ -107,7 +108,7 @@ using namespace casacore;
 	  ////lets do a cube of ndatachan
 	  //nchan=ndataChan;
 	  freqWidth /= Double(nchan);
-	  if(imtype==String("continuum")){
+	  if(imtype==std::string("continuum")){
 
 	    system("rm -rf test_cont_image.*");
 	    imgr->defineImage(/*imagename*/"test_cont_image", nx, ny, cellx, celly,
@@ -123,7 +124,7 @@ using namespace casacore;
 					       Quantity(90.0, "deg")))
 		   */
 	  }
-	  else if(imtype==String("cube")){
+	  else if(imtype==std::string("cube")){
 
 		  ////lets do a cube of ndatachan
 		  nchan=ndataChan;
@@ -133,7 +134,7 @@ using namespace casacore;
 				  freqBeg, freqWidth, Vector<Quantity>(1,Quantity(1.420, "GHz")), 1);
 
 	  }
-	  else if(imtype==String("widefield")){
+	  else if(imtype==std::string("widefield")){
 		  nx = 300;
 		  ny = 300;
 
@@ -149,14 +150,14 @@ using namespace casacore;
 				    MDirection(Quantity(0.0, "deg"), Quantity(90.0, "deg")), false, 
 				    1.0, /*useauto*/false,  /*doubleprec*/true, 64, "SF" );
 	  }
-	  else if(imtype==String("facet")){
+	  else if(imtype==std::string("facet")){
 		  nx = 300;
 	  		  ny = 300;
 	  		  imgr->defineImage(/*imagename*/"test_facet_image", nx, ny, cellx, celly,
 	  				  stokes,phasecenter, nchan,
 	  				  freqBeg, freqWidth, Vector<Quantity>(1,Quantity(1.420, "GHz")), 2);
 	  }
-	  else if(imtype==String("cubeslice")){
+	  else if(imtype==std::string("cubeslice")){
 
 	  		  nx = 100;
 	  		  ny = 100;
@@ -190,8 +191,8 @@ using namespace casacore;
 			    CountedPtr<SIImageStore> subImStor=new SIImageStore(submod, subresid, subpsf, subwgt, subrestor, nullptr, nullptr, resid->coordinates(), "");
 			    */
 			    std::shared_ptr<SIImageStore> subImStor=si->getSubImageStore(0, 1, k, nchan, 0,1);
-			    String freqBeg=String::toString(SpectralImageUtil::worldFreq((subImStor->residual())->coordinates(), Double(-0.5)))+"Hz";
-			    String freqEnd=String::toString(SpectralImageUtil::worldFreq((subImStor->residual())->coordinates(), Double(0.5)))+"Hz";
+			    std::string freqBeg=casacore::ValueToString(SpectralImageUtil::worldFreq((subImStor->residual())->coordinates(), Double(-0.5)))+"Hz";
+			    std::string freqEnd=casacore::ValueToString(SpectralImageUtil::worldFreq((subImStor->residual())->coordinates(), Double(0.5)))+"Hz";
 			    SynthesisImager subImgr;
 	  			  //can select the right channel to match subimage
 			    subImgr.selectData(msname, /*spw=*/"0", freqBeg, freqEnd, MFrequency::LSRK, /*field=*/"0",  /*antenna=*/"",  /*timestr*/"", /*scan*/"", /*obs*/"", /*state*/"",/*uvdist*/"", 
@@ -216,7 +217,7 @@ using namespace casacore;
 	  		  delete imgr;
               return 0;
 	  	  }
-	  else if(imtype==String("predictimage")){
+	  else if(imtype==std::string("predictimage")){
 
 
 		  imgr->defineImage(/*imagename*/"test_cont_image", nx, ny, cellx, celly,

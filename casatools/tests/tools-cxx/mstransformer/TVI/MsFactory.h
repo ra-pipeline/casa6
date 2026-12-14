@@ -1,6 +1,7 @@
 #if ! defined (CASA_VI_TEST_MsFactory_H_130114_1357)
 #define CASA_VI_TEST_MsFactory_H_130114_1357
 
+#include <string>
 #include <casa/string.h>
 #include <ms/MeasurementSets.h>
 #include <msvis/MSVis/UtilJ.h>
@@ -319,7 +320,7 @@ class MsFactory {
 
 public:
 
-    MsFactory (const casacore::String & name);
+    MsFactory (const std::string & name);
 
     ~MsFactory ();
 
@@ -332,18 +333,18 @@ public:
     void addFloatData (casacore::Bool addIt);
 
     void addCubeColumn (casacore::MSMainEnums::PredefinedColumns columnId,
-                        const casacore::String & dataStorageMangerName);
+                        const std::string & dataStorageMangerName);
 
     void removeColumn (casacore::MSMainEnums::PredefinedColumns columnId);
 
     void addFeeds (casacore::Int nFeeds);
-    void addField (const casacore::String & name,
+    void addField (const std::string & name,
                    const casacore::MDirection & direction);
-    void addSpectralWindow (const casacore::String & name,
+    void addSpectralWindow (const std::string & name,
                             casacore::Int nChannels,
                             casacore::Double frequency,
                             casacore::Double frequencyDelta,
-                            const casacore::String & stokes,
+                            const std::string & stokes,
                             casacore::Double endingTime = -1);
     void addSpectralWindows (int nSpectralWindows);
 
@@ -483,7 +484,7 @@ private:
             GeneratorMap::const_iterator i = generatorMap_p.find (key);
 
             ThrowIf (i == generatorMap_p.end(),
-                     casacore::String::format ("No such key: %d", key));
+                     casacore::FormatString ("No such key: %d", key));
 
             return i->second;
         }
@@ -524,7 +525,7 @@ private:
     std::map<casacore::Int, casacore::Double> endingTimePerSpw_p;
 };
 
-inline MsFactory::MsFactory (const casacore::String & msName)
+inline MsFactory::MsFactory (const std::string & msName)
  : addWeightSpectrum_p (true),
    addFloatData_p (false),
    includeAutocorrelations_p (false),
@@ -544,7 +545,7 @@ inline void MsFactory::addAntennas (casacore::Int nAntennas)
     casacore::Vector<casacore::Double> x (nAntennas), y (nAntennas), z (nAntennas),
                    diameter (nAntennas), offset (nAntennas);
 
-    casacore::Vector<casacore::String> mount (nAntennas), name (nAntennas), pad (nAntennas);
+    casacore::Vector<std::string> mount (nAntennas), name (nAntennas), pad (nAntennas);
 
     for (casacore::Int i = 0; i < nAntennas; i++){
 
@@ -555,8 +556,8 @@ inline void MsFactory::addAntennas (casacore::Int nAntennas)
         y [i] = radius * sin (angle);
         z [i] = 0;
 
-        name [i] = casacore::String::format ("a%02d", i);
-        pad [i] = casacore::String::format ("p%02d", i);
+        name [i] = casacore::FormatString ("a%02d", i);
+        pad [i] = casacore::FormatString ("p%02d", i);
     }
 
     diameter = 10;
@@ -579,9 +580,9 @@ inline void MsFactory::addDefaults ()
     // Configure fields if not present.
 
     casacore::Int nFields;
-    casacore::Vector<casacore::String> sourceName;
+    casacore::Vector<std::string> sourceName;
     casacore::Vector<casacore::MDirection> sourceDirection;
-    casacore::Vector<casacore::String> calCode;
+    casacore::Vector<std::string> calCode;
 
     simulator_p->getFields (nFields, sourceName, sourceDirection, calCode);
 
@@ -596,15 +597,15 @@ inline void MsFactory::addDefaults ()
 
     // Configure antennas if not present
 
-    casacore::String telescope;
+    std::string telescope;
     casacore::Int nAntennas;
     casacore::Matrix<casacore::Double> xyz;
     casacore::Vector<casacore::Double> diameter;
     casacore::Vector<casacore::Double> offset;
-    casacore::Vector<casacore::String> mount;
-    casacore::Vector<casacore::String> name;
-    casacore::Vector<casacore::String> pad;
-    casacore::String coordinateSystem;
+    casacore::Vector<std::string> mount;
+    casacore::Vector<std::string> name;
+    casacore::Vector<std::string> pad;
+    std::string coordinateSystem;
     casacore::MPosition referenceLocation;
 
     casacore::Bool ok = simulator_p->getAnt (telescope, nAntennas, & xyz, diameter, offset,
@@ -617,7 +618,7 @@ inline void MsFactory::addDefaults ()
     // Configure feeds
 
     casacore::Vector<casacore::Double> x (2) , y (2);
-    casacore::Vector<casacore::String> polarization (2);
+    casacore::Vector<std::string> polarization (2);
 
     x[0] = 0;
     y[0] = .005;
@@ -630,11 +631,11 @@ inline void MsFactory::addDefaults ()
     simulator_p->initFeeds ("", x, y, polarization);
 
     casacore::Int nSpectralWindows;
-    casacore::Vector<casacore::String> spWindowNames;
+    casacore::Vector<std::string> spWindowNames;
     casacore::Vector<casacore::Int> nChannels;
     casacore::Vector<casacore::Quantity> startFrequencies;
     casacore::Vector<casacore::Quantity> frequencyDeltas;
-    casacore::Vector<casacore::String> stokesString;
+    casacore::Vector<std::string> stokesString;
 
     ok = simulator_p->getSpWindows(nSpectralWindows,
                                    spWindowNames,
@@ -656,7 +657,7 @@ inline void MsFactory::addDefaults ()
 
 }
 
-inline void MsFactory::addField (const casacore::String & name,
+inline void MsFactory::addField (const std::string & name,
                      const casacore::MDirection & direction)
 {
     simulator_p->initFields (name, direction, "");
@@ -665,7 +666,7 @@ inline void MsFactory::addField (const casacore::String & name,
 inline void MsFactory::addFeeds (casacore::Int nFeeds)
 {
     casacore::Vector<casacore::Double> x (nFeeds, 0);
-    casacore::Vector<casacore::String> polarization (nFeeds, "RR");
+    casacore::Vector<std::string> polarization (nFeeds, "RR");
     simulator_p->initFeeds ("", x, x, polarization);
 }
 
@@ -673,7 +674,7 @@ inline void MsFactory::addSpectralWindows (int nSpectralWindows)
 {
     for (casacore::Int i = 0; i < nSpectralWindows; i++){
 
-        casacore::String name = casacore::String::format ("sp%d", i);
+        std::string name = casacore::FormatString ("sp%d", i);
 
         addSpectralWindow (name,
                            10 + i,
@@ -683,11 +684,11 @@ inline void MsFactory::addSpectralWindows (int nSpectralWindows)
     }
 }
 
-inline void MsFactory::addSpectralWindow (const casacore::String & name,
+inline void MsFactory::addSpectralWindow (const std::string & name,
                               casacore::Int nChannels,
                               casacore::Double frequency,
                               casacore::Double frequencyDelta,
-                              const casacore::String & stokes,
+                              const std::string & stokes,
                               casacore::Double endingTime)
 {
     simulator_p->initSpWindows (name,
@@ -703,11 +704,11 @@ inline void MsFactory::addSpectralWindow (const casacore::String & name,
     {
       // Get how many SPWs are present
       casacore::Int currentNSpectralWindows;
-      casacore::Vector<casacore::String> currentSpWindowNames;
+      casacore::Vector<std::string> currentSpWindowNames;
       casacore::Vector<casacore::Int> currentNChannels;
       casacore::Vector<casacore::Quantity> currentStartFrequencies;
       casacore::Vector<casacore::Quantity> currentFrequencyDeltas;
-      casacore::Vector<casacore::String> currentStokesString;
+      casacore::Vector<std::string> currentStokesString;
 
       simulator_p->getSpWindows(currentNSpectralWindows,
                                 currentSpWindowNames,
@@ -742,7 +743,7 @@ inline void MsFactory::addColumns ()
 }
 
 inline void MsFactory::addCubeColumn (casacore::MSMainEnums::PredefinedColumns columnId,
-                          const casacore::String & dataStorageManagerName)
+                          const std::string & dataStorageManagerName)
 {
     casacore::TableDesc tableDescription;// = ms_p->actualTableDesc ();
 
@@ -758,7 +759,7 @@ inline void MsFactory::addCubeColumn (casacore::MSMainEnums::PredefinedColumns c
 
 inline void MsFactory::removeColumn (casacore::MSMainEnums::PredefinedColumns columnId)
 {
-    casacore::String columnName = casacore::MS::columnName(columnId);
+    std::string columnName = casacore::MS::columnName(columnId);
 
     ms_p->removeColumn(columnName);
 
@@ -854,11 +855,11 @@ inline void MsFactory::fillData ()
     casacore::Double time = timeStart_p;
 
     casacore::Int nSpectralWindows;
-    casacore::Vector<casacore::String> spWindowNames;
+    casacore::Vector<std::string> spWindowNames;
     casacore::Vector<casacore::Int> nChannels;
     casacore::Vector<casacore::Quantity> startFrequencies;
     casacore::Vector<casacore::Quantity> frequencyDeltas;
-    casacore::Vector<casacore::String> stokesString;
+    casacore::Vector<std::string> stokesString;
 
     simulator_p->getSpWindows(nSpectralWindows,
                               spWindowNames,
@@ -880,7 +881,7 @@ inline void MsFactory::fillData ()
             {
                 fillState.spectralWindow_p = j;
                 fillState.nChannels_p = nChannels [j];
-                vector<casacore::String> stokesComponents = utilj::split (stokesString [j], " ", true);
+                vector<std::string> stokesComponents = utilj::split (stokesString [j], " ", true);
                 fillState.nCorrelations_p = stokesComponents.size();
                 fillRows (fillState);
             }
@@ -963,7 +964,7 @@ void MsFactory::fillScalar (ScalarColumn<T> & column, const FillState & fillStat
     ThrowIf (generator == 0, "Bad return type on generator");
 
     ThrowIf (column.isNull(),
-             casacore::String::format ("Column is not attached (%s)", typeid (column).name()));
+             casacore::FormatString ("Column is not attached (%s)", typeid (column).name()));
 
     T value = (* generator) (fillState, -1, -1);
 

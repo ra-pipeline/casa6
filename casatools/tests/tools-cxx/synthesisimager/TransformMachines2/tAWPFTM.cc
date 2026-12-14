@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <measures/Measures/Stokes.h>
 #include <coordinates/Coordinates/CoordinateSystem.h>
 #include <coordinates/Coordinates/DirectionCoordinate.h>
@@ -63,7 +64,7 @@ using namespace casacore;
 using namespace casa::test;
 
 void createAWPFTMachine(CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::FTMachine>& theIFT, 
-			const String& telescopeName,
+			const std::string& telescopeName,
 			MPosition& observatoryLocation,
 			const Int cfBufferSize=1024,
 			const Int cfOversampling=20,
@@ -76,7 +77,7 @@ void createAWPFTMachine(CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::F
 			const Bool psTermOn= true,
 			const Bool mTermOn= false,
 			const Bool wbAWP= true,
-			const String cfCache= "testCF.cf",
+			const std::string cfCache= "testCF.cf",
 			const Bool doPointing= false,
 			const Bool doPBCorr= true,
 			const Bool conjBeams= true,
@@ -84,7 +85,7 @@ void createAWPFTMachine(CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::F
 			const Float rotatePAStep=5.0,
 			const Int cache=1000000000,
 			const Int tile=16,
-			const String imageNamePrefix=String(""))
+			const std::string imageNamePrefix=std::string(""))
   
 {
   LogIO os( LogOrigin("tAWPFTM","createAWPFTMachine",WHERE));
@@ -168,7 +169,7 @@ Int main(int argc, char **argv)
   try
     {
       MDirection thedir(Quantity(20.0, "deg"), Quantity(20.0, "deg"));
-      String msname("Test.ms");
+      std::string msname("Test.ms");
       MakeMS::makems(msname, thedir);
       MeasurementSet thems(msname, Table::Update);
       thems.markForDelete();
@@ -200,11 +201,11 @@ Int main(int argc, char **argv)
       MPosition loc;
       MeasTable::Observatory(loc, MSColumns(thems).observation().telescopeName()(0));
       createAWPFTMachine(ftm, iftm,
-			 String("EVLA"),
+			 std::string("EVLA"),
 			 loc, cfBufferSize, cfOversampling);
       {
 	MSSelection thisSelection;
-	thisSelection.setSpwExpr(String("*"));
+	thisSelection.setSpwExpr(std::string("*"));
 	TableExprNode exprNode=thisSelection.toTableExprNode(&thems);
 	
 	Matrix<Double> mssFreqSel;

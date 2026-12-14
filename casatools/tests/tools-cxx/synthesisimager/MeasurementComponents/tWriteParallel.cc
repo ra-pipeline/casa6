@@ -1,4 +1,5 @@
 
+#include <string>
 #include <casa/Arrays/Array.h>
 #include <casa/Arrays/Vector.h>
 #include <casa/Arrays/ArrayMath.h>
@@ -26,7 +27,7 @@ if(casa::applicator.isController()){
     cout <<"Usage: tWriteParallel ms-table-name  "<<endl;
     exit(0);
   }
-  String msname(argv[1]);
+  std::string msname(argv[1]);
   if(!Table::isWritable(msname))
     cout << msname << " is not a writable Table"<< endl;
   {

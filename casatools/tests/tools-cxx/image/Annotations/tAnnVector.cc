@@ -23,6 +23,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <casacore/casa/aips.h>
 #include <imageanalysis/Annotations/AnnVector.h>
 
@@ -50,13 +51,13 @@ int main () {
 			Quantity trcy(0.01, "pix");
 
 			Quantity beginFreq, endFreq;
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
-			String freqRefFrameString = MFrequency::showType(
+			std::string freqRefFrameString = MFrequency::showType(
 				csys.spectralCoordinate().frequencySystem()
 			);
-			String dopplerString = MDoppler::showType(
+			std::string dopplerString = MDoppler::showType(
 				csys.spectralCoordinate().velocityDoppler()
 			);
 			Quantity restfreq(
@@ -86,7 +87,7 @@ int main () {
 			Quantity blcy(0, "deg");
 			Quantity trcx(0, "deg");
 			Quantity trcy(0.01, "deg");
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
 			try {
@@ -110,7 +111,7 @@ int main () {
 			Quantity blcy(0, "deg");
 			Quantity trcx(0.015, "deg");
 			Quantity trcy(0.01, "deg");
-			String dirTypeString = MDirection::showType(
+			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
 			);
 			AnnVector vector(
@@ -152,7 +153,7 @@ int main () {
 			Quantity blcy(0, "deg");
 			Quantity trcx(0.015, "deg");
 			Quantity trcy(0.01, "deg");
-			String dirTypeString = "B1950";
+			std::string dirTypeString = "B1950";
 			AnnVector vector(
 				blcx, blcy, trcx, trcy, dirTypeString,
 				csys, Quantity(0, "Hz"), Quantity(0, "Hz"),

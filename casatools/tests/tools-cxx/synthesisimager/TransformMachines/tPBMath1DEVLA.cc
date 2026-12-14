@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <synthesis/TransformMachines/PBMath1DEVLA.h>
 #include <synthesis/TransformMachines/PBMath1DPoly.h>
 #include <casa/namespace.h>
@@ -54,7 +55,7 @@ Int main(){
   PagedImage<Complex> im(IPosition(4, 1000, 1000, 1, 1), cs, "GULU");
   PBMath1DEVLA pbm(Quantity(0.7, "deg"), True, 1.425e9);
   std::vector<double> freqs={1.e9, 2.e9, 4.e9, 8.e9, 16.e9, 32.e9, 48.e9};
-  std::vector<String> band={"L", "S", "C", "X", "U", "K", "A", "Q"};
+  std::vector<std::string> band={"L", "S", "C", "X", "U", "K", "A", "Q"};
   pbm.summary(10);
   std::vector<Complex> refval={Complex(0.998942792416,0), Complex(0.995834052563,0), Complex(0.983281731606), Complex(0.937161207199,0), Complex(0.770893454552,0), Complex(0.316897362471,0), Complex(0.0408035330474,0)};
   for (unsigned int k=0; k< freqs.size(); ++k){
